@@ -51,8 +51,8 @@ const PAPELES = {
   libro: [['maestra']],
   musica: [['musico'], () => ({ carga: true })],
   globo: [['globero', 'osezno', 'osezna'], (quien, rol) => (quien === 'globero' ? {} : { ...libre, bd: { a: -124, b: -24, det: true, cosa: globoEnMano(rol % 2 ? '#e2452f' : ORO) } })],
-  camara: [['cartero', 'pescador'], () => ({ ...libre, bi: { a: -26, b: -64 }, bd: { a: -20, b: -78, cosa: CAMARA } })],
-  cometa: [['osezno', 'osezna'], () => ({ ...libre, bd: { a: -118, b: -26, det: true, cosa: CARRETE } })], // la piscucha vuela aparte
+  camara: [['cartero', 'pescador'], () => ({ ...libre, bi: { a: -26, b: -64 }, bd: { a: -20, b: -78, dedo: 0, cosa: CAMARA } })],
+  cometa: [['osezno', 'osezna'], () => ({ ...libre, bd: { a: -118, b: -26, det: true, dedo: 0, cosa: CARRETE } })], // la piscucha vuela aparte
   pelota: [['osezno', 'osezna'], () => enDerecha(PELOTA, -20, -50)],
   juguete: [['osezno', 'osezna'], () => ({})],
   regalo: [['pescador', 'maestra', 'cartero'], () => enDerecha(REGALO, -24, -74)],

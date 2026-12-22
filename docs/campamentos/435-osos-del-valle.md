@@ -47,6 +47,16 @@ El dueño vio «raritos» algunos sombreros. Se rehicieron todos en `app/static/
 - Las orejas asoman siempre: sobre el ala o, con gorra, chacó y gorro de panadera, por detrás y a los lados. Un sombrero que las coloca él mismo devuelve `1` como tercer valor. El gorro de Navidad y las capuchas las tapan.
 - De espaldas se dibuja la parte de atrás: sin visera, sin estrella y con el pelo o el pañuelo cayendo.
 - El corcho de pesca es solo del pescador (`pesca`); los demás llevan `palma`.
+- El ala o la visera nunca tapan los ojos: el sombrero se apoya en la frente, tres unidades más arriba que la primera vez.
+- El cartero lleva gorra de plato, con un sobre dorado y cordón. La visera es una media luna de frente y sale hacia el hocico de lado.
+
+## Las caras y las manos
+
+El dueño pidió mirar con ojo crítico todo el oso, no solo el sombrero:
+
+- Cada vecino tiene su cara: ancho de cabeza (`cab.w`), nariz (`nariz`), separación de ojos (`sep`), pestañas, cejas y boca. El pescador es canoso, con barba y bigote; la abuela, arrugas de reír; los cristales de los lentes son casi transparentes.
+- La mano agarra: los dedos van por encima de lo que lleva. En algo ancho que tapa la mano (el regalo, la canasta, la cámara) se quita con `dedo: 0`.
+- Los zapatos van separados y con punta redonda. El overol sigue la forma del cuerpo. El tambor lleva chaqueta.
 
 ## El color
 

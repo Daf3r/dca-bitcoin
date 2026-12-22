@@ -20,19 +20,19 @@ export const OSOS={
  /** El guía: túnica marina, bandolera roja y la montaña bordada. */
  grande:(o={})=>con({w:1.130,piel:'blanco',ropa:MAR,puno:NAR,pant:CAQ,sentado:true,bi:{a:26,b:-34},bd:{a:-24,b:30},frente:botas(CAQ,'#6f3f24'),
   cuerpo:pa('M-16-53 -6-53 23-23 20-14Z',ROJ,bor('#8f2620',1.100))+li('M-10-52 22-20','#ff8d70',1.300)+pico(-9,-29,.820,NAR,'#ffe9c8')+li('M-24-19Q0-11 24.500-19',NAR,3.600)+li('M-24-21.500Q0-13.500 24.500-21.500','#ffd9a0',1)+pa('M-14-52.500Q2-43 17-52.500L15-46.500 5-41.500 2-45-1-41.500-12-46Z','#fffaf2',bor('#c9b8a6',1)),
-  espalda:cadera(CAQ,'#7d5a30')+pa('M16-53 6-53 -23-23 -20-14Z',ROJ,bor('#8f2620',1.100))+li('M-24-19Q0-11 24.500-19',NAR,3.600),cab:{cejas:'#c79a78',boca:'son',k:1.050,grande:1.080}},o),
+  espalda:cadera(CAQ,'#7d5a30')+pa('M16-53 6-53 -23-23 -20-14Z',ROJ,bor('#8f2620',1.100))+li('M-24-19Q0-11 24.500-19',NAR,3.600),cab:{cejas:'#b98a66',cejaW:3.200,boca:'lado',k:1.050,w:1.050,nariz:1.140,grande:1}},o),
  /** El de la camisita celeste (en la app, `mameluco`): lo demás es pelaje blanco. */
  mameluco:(o={})=>con({k:.790,piel:'blanco',ropa:CEL,puno:B,pant:BLA,sentado:true,bi:{a:26,b:-30},bd:{a:-22,b:26},frente:patas,
   cuerpo:pa('M-24-21Q0-13 25-21C26-16 23-12.500 20-12Q0-7-20-12C-23-12.500-25-16-24-21Z',BLA,bor(SOM,1.100))+pa('M-24-21Q-17-18.500-10-17.500L-9-10.300-20-12C-23-12.500-25-16-24-21Z',SOM,'opacity=".55"')+li('M-24-21.500Q0-13.500 25-21.500',B,3)+li('M2-51V-18','#3f8fb8',1.500)+[-45,-38].map(y=>el(2,y,2.100,2.100,B,bor('#7fb3cc',.9))).join('')+pa('M-7-33.500H11V-25.500Q10-20.500 2-20.500-6-20.500-7-25.500Z',B,bor('#a9c7d6',1.100))+pico(2,-25.500,.500,NAR,'#ffe9c8')+li('M-12-50Q2-42 15-50.500',B,3),
-  espalda:cadera(BLA,SOM)+li('M-23-20Q0-13 24-20',B,3)+li('M2-51V-17','#3f8fb8',1.500),cab:{k:1.190,grande:1.160,cejas:'#c79a78',boca:'risa'}},o),
+  espalda:cadera(BLA,SOM)+li('M-23-20Q0-13 24-20',B,3)+li('M2-51V-17','#3f8fb8',1.500),cab:{k:1.190,grande:1.240,sep:.800,cejas:'#c79a78',boca:'risa'}},o),
  /** El chiquitín: todo pelaje blanco, sin ropa. */
  chico:(o={})=>con({k:.640,piel:'blanco',ropa:BLA,puno:'no',pant:BLA,sentado:true,bi:{a:26,b:-26},bd:{a:-24,b:24},frente:patas,
-  cuerpo:pa('M-13-36C-15-24-11-14 2-14 15-14 19-24 16-36 12-45-9-45-13-36Z','#fff0e2')+li('M2-22.500q-2 1.500-.500 3',SOM,1.500),espalda:cadera(BLA,SOM),cab:{k:1.260,gorro:'mechon',grande:1.240,cejas:'#c79a78',boca:'diente'}},o),
+  cuerpo:pa('M-13-36C-15-24-11-14 2-14 15-14 19-24 16-36 12-45-9-45-13-36Z','#fff0e2')+li('M2-22.500q-2 1.500-.500 3',SOM,1.500),espalda:cadera(BLA,SOM),cab:{k:1.260,gorro:'mechon',grande:1.360,sep:1.700,nariz:.860,cejas:'#d3b08f',boca:'diente'}},o),
  /** «Tú»: gorra con rombo, pañuelo rojo, mochila naranja y bastón. Ahora va de pie, subiendo. */
  tu:(o={})=>con({piel:'blanco',ropa:MAR,puno:'#fffaf2',pant:'#28375a',bota:'#8a4a24',alta:true,media:ROJ,tras:mochila(-23),bi:{a:26,b:-46},bd:{a:-56,b:42,cosa:BASTON},
   cuerpo:li('M2-40V-15',os(MAR,.3),1.500)+[-31,-23].map(y=>el(6,y,1.900,1.900,ORO)).join('')+li('M-24-19Q0-11 24-19','#8a4a24',3.600)+pa('M-1.500-18.500H7V-11.500H-1.500Z',ORO,bor('#a87416',1))+pa('M-14-52C-21-44-23-36-23-28L-17-27C-17-37-13-45-7-51Z',NAR,bor('#a8500f',1.100))+pa('M14-52C20-44 23-36 23-28L18-27C18-37 14-45 9-51Z',NAR,bor('#a8500f',1.100))
    +pa('M-17-51Q2-41 19-52L16-44Q3-36-15-43Z',ROJ,bor('#8f2620',1.100))+pa('M-3-41 3-24 13-39Z',ROJ,bor('#8f2620',1.100))+li('M-13-48Q2-40 16-49','#ff8d70',1.300)+el(4,-41,2.700,2.700,ORO,bor('#a87416',1)),
-  espalda:`<g transform="translate(1 0)">${mochila(0,1.080)}</g>`,cab:{gorro:'gorra',cejas:'#c79a78',boca:'son',grande:1.060}},o),
+  espalda:`<g transform="translate(1 0)">${mochila(0,1.080)}</g>`,cab:{gorro:'gorra',cejas:'#c79a78',boca:'son',w:.980,sep:.600,grande:1.120}},o),
 };
 /** Uno dormido: ojos cerrados y la cabeza vencida. */
 export const duerme=g=>({cls:'d2',cab:{ojos:'dormido',boca:'calma',giro:g}});
