@@ -17,7 +17,9 @@ const CAB={ // contornos de la cabeza: mechón arriba y patillas a los lados
  tres:'M-20-89C-14-95-7-97-1-97L-1.500-101 3-98 6-102.500 7.500-97.500C18-95.500 26-87 28-76 28.700-71 30-67.500 32-64.500C32-63 31-62 30-61.500C31-59.500 30-57.500 26.500-56.500C21-48.500 12-45.500 2-45.500C-9-45.500-18-48-24-54C-27-53.500-28.500-55-28-57C-31-57.500-32.500-59.500-31.500-61.500C-32.500-63.500-31.500-66-29.700-67.500C-30.500-77-27-84.500-20-89Z',
  perfil:'M-25-71C-26-87-13-97 0-97L-.500-101 4-98 7-102 8.500-96.500C17-93.500 21.500-86 23.500-78.500 31-78.500 40-73.500 40-66 40-58 32-53.500 23-52.500 16-46.500 7-45.500-3-46L-6-42.500-9.500-47-16-44.500-16.500-50C-22-54.500-24.700-62-25-71Z',
  espalda:'M-22-88C-16-95-7-97-2-97L-1-101.500 2.500-98 6-102 7-97C15-96 21-93 24-87 29-80 30.500-73 29.700-67.500C31.500-66 32.500-63.500 31.500-61.500C32.500-59.500 31-57.500 28-57C28.500-55 27-53.500 24-54C18-48 10-45.500 0-45.500C-10-45.500-18-48-24-54C-27-53.500-28.500-55-28-57C-31-57.500-32.500-59.500-31.500-61.500C-32.500-63.500-31.500-66-29.700-67.500C-30.500-74-28-81.500-22-88Z'};
-export const DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(CAB).map(([k,d])=>`<clipPath id="k-${k}"><path d="${d}"/></clipPath>`).join('')}<radialGradient id="g-halo"><stop offset="0" stop-color="rgb(255,220,130)" stop-opacity=".75"/><stop offset="1" stop-color="rgb(255,190,80)" stop-opacity="0"/></radialGradient><clipPath id="k-cuerpo"><path d="M-14-52C-21-43-25-30-23-19-20-13 20-13 23-19 25-30 21-43 14-52Z"/></clipPath></defs></svg>`;
+/** La misma cabeza sin el mechón de arriba. */
+const sinPelo=d=>d.replace(/L[^C]* ([^ C]+)C/,'Q3-98 $1C');
+export const DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(CAB).map(([k,d])=>`<clipPath id="k-${k}"><path d="${d}"/></clipPath><clipPath id="l-${k}"><path d="${sinPelo(d)}"/></clipPath>`).join('')}<radialGradient id="g-halo"><stop offset="0" stop-color="rgb(255,220,130)" stop-opacity=".75"/><stop offset="1" stop-color="rgb(255,190,80)" stop-opacity="0"/></radialGradient><clipPath id="k-cuerpo"><path d="M-14-52C-21-43-25-30-23-19-20-13 20-13 23-19 25-30 21-43 14-52Z"/></clipPath></defs></svg>`;
 const TORSO='M-14-52C-21-43-25-30-23-19-20-13 20-13 23-19 25-30 21-43 14-52Z';
 const FALDA='M-19-35C-25-25-30-14-31-6Q0 3 31-6C30-14 25-25 19-35Z';
 
@@ -60,7 +62,7 @@ function oreja(c,x,y,r,den,cls){return `<g class="ore ${cls}">${el(x,y,r,n1(r*1.
 function cabeza(v,c,o={}){
   const g=o.gorro?GORROS[o.gorro](v,c):['',''];
   const orejas=v==='perfil'||g[2]?'':oreja(c,-20.500,-90,9.600,v!=='espalda','oi')+oreja(c,20.500,-91.500,9,v!=='espalda','od');
-  const base=pa(CAB[v],c.som)+`<g clip-path="url(#k-${v})">${v==='perfil'?el(14,-75,31,28,c.pelo):el(v==='espalda'?9:8,-74.500,30,28,c.pelo)}${v==='perfil'?pa('M8-98C20-95 24-86 25-79 21-86 16-92 5-95Z',c.luz):pa('M10-98C24-95 32-82 31-66 28-80 21-91 6-95Z',c.luz)}${v==='espalda'?li('M-8-62q3 4 0 8M0-60q3 4 0 9M8-62q3 4 0 8',c.som,1.700,'opacity=".7"'):''}</g>`;
+  const base=pa(o.liso?sinPelo(CAB[v]):CAB[v],c.som)+`<g clip-path="url(#${o.liso?'l':'k'}-${v})">${v==='perfil'?el(14,-75,31,28,c.pelo):el(v==='espalda'?9:8,-74.500,30,28,c.pelo)}${v==='perfil'?pa('M8-98C20-95 24-86 25-79 21-86 16-92 5-95Z',c.luz):pa('M10-98C24-95 32-82 31-66 28-80 21-91 6-95Z',c.luz)}${v==='espalda'?li('M-8-62q3 4 0 8M0-60q3 4 0 9M8-62q3 4 0 8',c.som,1.700,'opacity=".7"'):''}</g>`;
   return `<g class="cab ${o.cls||''}" transform="translate(0-47) rotate(${o.giro||0}) scale(${o.k||1})"><g class="cabm"><g transform="translate(0 47)${o.w?` scale(${o.w} 1)`:''}">${g[1]}${orejas}${base}${v==='perfil'&&!g[2]?oreja(c,-7,-91,9.300,true,'oi'):''}${v==='espalda'?'':rasgos(v,c,o)}${g[0]}</g></g></g>`;
 }
 const B='#fffdf6';
