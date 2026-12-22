@@ -1766,11 +1766,13 @@ try {
       ok(await p.locator('#indice').isVisible(), 'índice: a 1600 px sale al lado');
       eq(await p.locator('#indice a:visible').count(), 4, 'índice: Saldo, Gráfico, Reportes y Movimientos');
       await p.click('#indice a[data-s="compras"]');
-      await p.waitForTimeout(900);
+      // El salto es suave y sin tarjeta gráfica tarda más de dos segundos: se espera a que llegue y se pare.
+      await p.waitForFunction(() => { const y = document.getElementById('t-compras').getBoundingClientRect().y, quieta = y === window.__y; window.__y = y; return quieta && y < 200; }, null, { timeout: 12_000, polling: 150 }).catch(() => {});
       ok((await p.locator('#t-compras').boundingBox()).y < 200, 'índice: «Movimientos» lleva a esa sección');
+      await p.waitForFunction(() => document.querySelector('#indice a[aria-current="true"]')?.dataset.s === 'compras', null, { timeout: 5000 }).catch(() => {});
       eq(await html(() => document.querySelector('#indice a[aria-current="true"]')?.dataset.s), 'compras', 'índice: resalta la sección que se ve');
       await p.click('#indice a[data-s="escena"]');
-      await p.waitForTimeout(900);
+      await p.waitForFunction(() => scrollY < 200, null, { timeout: 12_000, polling: 150 }).catch(() => {});
       ok(await html(() => scrollY < 200), 'índice: «Saldo» sube');
       await p.setViewportSize({ width: 1280, height: 900 });
       ok(!(await p.locator('#indice').isVisible()), 'índice: a 1280 px no sale (no roba espacio)');

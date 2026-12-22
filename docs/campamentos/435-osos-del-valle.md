@@ -42,4 +42,6 @@ Los vecinos del pueblo, los que caminan y los que están en su sitio, pasan al d
 
 `tests/diecinueve_osos.mjs` (en el CI): los 121 tipos con tres luces, sin `style` en línea; el director manda; la bicicleta y los encuentros no dan saltos; monitor, teléfono y sin motor; turno nuevo, «Esenciales» y cubierta de privacidad.
 
+En `test_ui`, el salto del índice a «Movimientos» se espera hasta que llega: el desplazamiento suave tarda más de dos segundos sin tarjeta gráfica y la espera fija de 900 ms fallaba a veces.
+
 Sin probar aquí: una tarjeta gráfica real con la app completa y Safari de iOS.
