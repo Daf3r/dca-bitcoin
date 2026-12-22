@@ -38,6 +38,10 @@ Los vecinos del pueblo, los que caminan y los que están en su sitio, pasan al d
 - Al cambiar de turno ya no camina un vecino de un sitio a otro (campamento 49): con motor, entran y salen fundiéndose.
 - El contorno engorda cuando el oso se ve pequeño, para que se siga leyendo de lejos.
 
+## El color
+
+**Todos los osos son blancos** (dicho por el dueño el 22 dic). Los cuatro pelajes de `arte-oso.js: PELOS` cambian solo en el tono de la sombra; a cada vecino se le reconoce por su ropa. De noche el filtro los lleva a un blanco azulado, no al rosa.
+
 ## Pruebas
 
 `tests/diecinueve_osos.mjs` (en el CI): los 121 tipos con tres luces, sin `style` en línea; el director manda; la bicicleta y los encuentros no dan saltos; monitor, teléfono y sin motor; turno nuevo, «Esenciales» y cubierta de privacidad.
