@@ -19,6 +19,8 @@ La primera tanda del «Plan de pulido» (88 puntos, repaso del 21 y 22 de diciem
 - `tests/diecinueve_pulido.mjs` (nueva, en el CI): ningún módulo lee el primer aviso; la franja con avisos juntos y con el procesador a la sexta parte; el saludo a 1100, 1440, 1920 y 2560 px; el balance en los dos temas; la misma cifra en los tres sitios.
 - `test_lib`: el velo en las noches del 23 al 25 y del 30 al 1. `rumbo_del_libro`: `tramoDeCompra` con cada compra de un libro. `test_ui`, bloque 69: el saludo se va con el paisaje y un aviso del libro queda abajo.
 
+- **Pruebas que caducaban** (22 dic): los libros de las expediciones terminan el 12 de diciembre, pero la app cuenta la racha desde hoy. El lunes 21 la última compra quedó a dos semanas y `catorce_agilidad` y `undecima_constancia` empezaron a fallar, también en `main`. `segunda_base.mjs` pone ahora el día del navegador en el de los datos; la hora y `Date.now()` siguen siendo las reales, porque se comparan con el servidor. `diecisiete_movimientos` valida fechas contra el servidor y pide `diaReal`.
+
 ## Sin tocar
 
 - `#mv-diferencia` (comparar dos meses) y `#dh-diferencia` (dos fechas, en Historia) también usan verde o rojo. Hablan de sats y no de ganancia, así que quedaron como estaban.

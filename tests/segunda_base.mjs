@@ -7,6 +7,15 @@ import { setTimeout as esperar } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 export const raiz = fileURLToPath(new URL('..', import.meta.url));
+/** El último día de los libros de prueba. La racha y los plazos se cuentan desde hoy, así que el navegador vive en ese mismo día:
+ * con el día real, las mismas compras salían atrasadas a la semana siguiente. `p.clock` sigue mandando donde se usa.
+ * Lo que compara fechas con el servidor (que está en el día real) pide `diaReal`. */
+export const DIA_DATOS = '2026-12-12';
+function diaDeLosDatos(dia) {
+  const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' }).format(Date.now());
+  const salto = Date.parse(dia) - Date.parse(hoy); // días enteros: la hora y `Date.now()` (que se compara con el servidor) son las reales
+  window.Date = new Proxy(Date, { construct: (D, args, nuevo) => Reflect.construct(D, args.length ? args : [D.now() + salto], nuevo) });
+}
 export async function servidor(escenario='anio', cwd=raiz, red='al-dia') {
   const puerto = await new Promise(resolve=>{
     const s=net.createServer().listen(0,'127.0.0.1',()=>{
@@ -16,7 +25,7 @@ export async function servidor(escenario='anio', cwd=raiz, red='al-dia') {
   });
   const url='http://127.0.0.1:'+puerto;
   const hijo=spawn(process.env.PYTHON||'python3',['tests/servidor_prueba.py',String(puerto),escenario],{
-    cwd,env:{...process.env,FECHA_PRUEBA:'2026-12-12',RED:red},stdio:'ignore'
+    cwd,env:{...process.env,FECHA_PRUEBA:DIA_DATOS,RED:red},stdio:'ignore'
   });
   const parar=()=>hijo.kill();
   for(let i=0;i<100;i++){
@@ -28,9 +37,10 @@ export async function servidor(escenario='anio', cwd=raiz, red='al-dia') {
   throw new Error('No se pudo abrir el libro de prueba.');
 }
 
-export async function pagina(browser,url,{width=390,height=844,escala=1,lector=false,muestra=false,tema='claro',hora='12',dia='2026-03-10',efectos='todos',config={},movil=width<500}={}){
+export async function pagina(browser,url,{width=390,height=844,escala=1,lector=false,muestra=false,tema='claro',hora='12',dia='2026-03-10',efectos='todos',config={},movil=width<500,diaReal=false}={}){
   const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:escala,isMobile:movil,hasTouch:movil,timezoneId:'America/El_Salvador',locale:'es-SV'});
   const data=lector?{usuario:'Ana',clave:'lectora-de-prueba'}:{usuario:muestra?'Luna':'Daf3r',clave:'clave-de-prueba-12'};
+  if(!diaReal)await ctx.addInitScript(diaDeLosDatos, DIA_DATOS);
   assert.ok((await ctx.request.post(url+'/api/login',{headers:{Origin:url,'X-Libro':'1'},data})).ok());
   const p=await ctx.newPage();
   p.setDefaultTimeout(12000);

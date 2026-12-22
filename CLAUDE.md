@@ -112,6 +112,7 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 - Cierra «Qué hay de nuevo» al entrar. Lee con `innerText` (`textContent` trae también las formas cortas ocultas).
 - Usa los ayudantes que ya hay: `verVista`, `ponerFecha`, `editarFila`, `abrirFiltros`, `abrirFechas`, `masAjustes`, `vigilarPiezas`. Abre `#ley-det` antes de tocar la leyenda.
 - Una prueba que simule una base vieja borra también su fila de `esquema`.
+- Las expediciones (`tests/segunda_base.mjs`) viven en el 12 dic 2026: `new Date()` y los datos son de ese día, así que no caducan. Si una compara fechas con el servidor, abre su página con `diaReal: true`.
 - Espera por una condición, no por un tiempo fijo. Si algo falla solo en paralelo, repítelo solo antes de tocar la prueba.
 
 ## Definición de terminado (regla del dueño, para todo campamento nuevo)
