@@ -13945,7 +13945,7 @@ html[data-abrigo=lluvia] #m-yo .oso-tu .oso-capote { display:inline; fill:var(--
 html:is([data-discreto],[data-mueve="fiesta-hito"]) .v-lamina { display:none; }
 html[data-cielo="noche"] .v-lamina { opacity:.85; }
 /* La calle está delante del fundido y de las flores del primer plano. */
-.montana > .v-paseantes, .montana > .m-reparto { position:absolute; z-index:1; pointer-events:none; user-select:none; }
+.montana > :is(.v-paseantes, .v-osos, .v-paseantes-frente), .montana > .m-reparto { position:absolute; z-index:1; pointer-events:none; user-select:none; }
 .m-reparto { top:0; left:0; }
 .m-reparto canvas { position:absolute; contain:paint; }
 .m-reparto .rep-camina { will-change:transform; }
@@ -13964,8 +13964,9 @@ html[data-cielo="noche"] .v-lamina { opacity:.85; }
 @media (max-width:479px) {
   .escena[data-pesca] #m-fauna > svg { transform-origin:center bottom; transform:scale(.58); }
 }
-html:not([data-efectos=todos]) .v-paseantes,
-html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-paseantes { display:none; }
+html:not([data-efectos=todos]) :is(.v-paseantes, .v-osos, .v-paseantes-frente),
+html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) :is(.v-paseantes, .v-osos, .v-paseantes-frente),
+:is(.v-osos, .v-paseantes-frente)[hidden] { display:none; }
 /* En «Todo junto» la franja del botón también se descuenta del
    paisaje. El cielo y la plaza comparten la altura que queda libre. */
 @media (max-width:1099px) and (max-height:520px) and (min-aspect-ratio:3/2) {

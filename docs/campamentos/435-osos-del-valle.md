@@ -1,0 +1,45 @@
+# Campamento 435 · Los osos del valle, con dibujo nuevo y con motor (22 dic 2026)
+
+Los vecinos del pueblo, los que caminan y los que están en su sitio, pasan al dibujo del boceto «Osos del valle» ([docs/pulido-visual/osos-del-valle](../pulido-visual/osos-del-valle/LEEME.md)). Los pinta PixiJS, el mismo motor de la sierra.
+
+## Decidido (no se vuelve a preguntar)
+
+- **Motor solo para el valle.** El dueño lo midió en su PC (Brave, 1697 × 781 a 1.5×, 36 osos): 236 cuadros por segundo con motor y 49 sin él. El resto de la app sigue sin motor.
+- **También los vecinos del fondo**, no solo los de la calle.
+- **No cambian** los osos de la cumbre, «Tú» ni la familia que baja a jugar (guía, grande, chico y mameluco): son los de siempre, también en la calle.
+- **Sin motor siguen los osos de siempre**: `?motor=svg`, sin aceleración, «Esenciales», «Ninguno», la tele, la película y el ahorro de datos.
+
+## Cómo funciona
+
+`arte-vecinos.js` y `calle-viva.js` siguen decidiendo quién está, dónde, con qué ropa y qué hace. Lo nuevo solo les da cuerpo.
+
+| Archivo | Qué hace |
+|---|---|
+| `arte-oso.js` | El oso: SVG como texto, con clases en cada articulación (`bz`, `co`, `pi`, `cab`, `ojo`…) y su eje en `data-p`. Tres vistas y nueve vecinos |
+| `vestuario-oso.js` | Los papeles de quien camina (pan, correo, farol, flores…), la lluvia y la Navidad. `repartir` no repite oso |
+| `vestuario-vecinos.js` | Los 121 tipos de vecino quieto: `elenco` mira lo que lleva cada uno (`arte-vecinos.js: despiece`) y le pone el oso que toca. Lo que carga y no tiene dibujo propio conserva su forma de siempre |
+| `muneco.js` | Convierte ese SVG en una lámina de piezas, una sola vez (unos 7 ms por oso). La CSP no deja usar un SVG como imagen, así que lo recorre y lo pinta con Canvas 2D |
+| `postura-oso.js` | Los gestos de quien camina: grados de cada articulación, sin estado |
+| `vida-quieta.js` | Lo que se mueve en cada vecino quieto. Lo decide el director (`data-mueve`, `data-ambiente`); los demás respiran y parpadean, y cada 11 segundos saluda uno |
+| `osos-calle.js` | El escenario: un lienzo con todos, de atrás a delante, con la pila de la fuente en medio |
+
+- **Se cargan al final.** `osos-calle.js` se pide cuando la calle ya se ve; nada de esto está en la apertura.
+- **El relevo.** Los quietos se preparan de uno en uno, uno por cuadro. Cuando están todos entran fundiéndose y entonces `montana.js` los quita del SVG (`calle.enLienzo`). Un turno nuevo hace lo mismo sin volver al dibujo de antes: quien no cambia de sitio no parpadea.
+- **La vuelta.** Con la fiesta del hito, la cubierta de privacidad, menos efectos o si se pierde el contexto, los vecinos regresan al SVG.
+- **Los animales** (gallo, zanates, garrobo, tecolote y perro) se quedan en el SVG: ahí se tocan.
+- **Tres lienzos en la calle**: el de siempre (fondo), los osos y uno delante para el agua y lo que se pasan de mano en mano. En los juegos y talleres los quietos van detrás.
+- **Tope**: el lienzo de los osos no pasa de 1.6 millones de píxeles. Respirar va a la mitad de cuadros que caminar.
+- Al salir se guarda 4 segundos por si la calle vuelve (al girar o al cambiar el saldo); después suelta la memoria.
+
+## Detalles
+
+- El brillo del farol, la estrella y la cámara sale de la mano de cada oso (`muneco.js: manoDeMuneco`).
+- Los dos que se encuentran dejan más sitio (`calle-viva.js: dejarSitio`): los osos nuevos son más anchos.
+- Al cambiar de turno ya no camina un vecino de un sitio a otro (campamento 49): con motor, entran y salen fundiéndose.
+- El contorno engorda cuando el oso se ve pequeño, para que se siga leyendo de lejos.
+
+## Pruebas
+
+`tests/diecinueve_osos.mjs` (en el CI): los 121 tipos con tres luces, sin `style` en línea; el director manda; la bicicleta y los encuentros no dan saltos; monitor, teléfono y sin motor; turno nuevo, «Esenciales» y cubierta de privacidad.
+
+Sin probar aquí: una tarjeta gráfica real con la app completa y Safari de iOS.

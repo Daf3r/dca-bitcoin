@@ -4,7 +4,7 @@ import { situarVigias, saludarGuia, terminarSaludo, turnoVigias, pasoDelGuia, ll
 import { perfil, fachada, casaEnColor } from './arte-altura.js';
 import { dibujarLaguna, luzSobreAgua } from './laguna.js';
 import { sitioFauna, visitaFauna } from './arte-fauna.js';
-import { montarSierra, pasoDelTren, prepararVia } from './motor.js';
+import { montarSierra, pasoDelTren, prepararVia, hayMotor } from './motor.js';
 import { trazado, trenDeLaSierra } from './sierra.js';
 import { hoyISO, MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, satsEnAltitud, descripcionMontana, nombreHito, rotuloHito, nombreRefugio, refugioDeHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
 import { sinMovimiento, conAmbiente, quietudCalle, modoCalle, tallerCalle } from './movimiento.js';
@@ -885,7 +885,8 @@ export function fijarValleSiguePrecio(si) {
  * (Campamento 49) Lo que va al dibujo grande de cada vecino cuando hay capas: el actor (o su parte quieta, `quedaT`: los postes de la
  * hamaca, el cuerpo de la tortillera), sin la abuela de la ronda y sin la chispa de las estrellitas; `sin`: el que va caminando (204).
  */
-function enDibujo(todos, conCapa, sin = null) {
+function enDibujo(todos, conCapa, sin = null, enLienzo = false) {
+  if (enLienzo) return todos.filter((v) => v.animal); // (435) los demás los pinta el motor (osos-calle.js)
   if (!conCapa) return todos;
   return todos.filter((v) => v !== sin && !v.ronda && (!v.actor || v.quedaT)).map((v) => (v.actor ? { ...v, t: v.quedaT } : v.t === 'oseznoLuz' ? { ...v, t: 'oseznoLuzSin' } : v));
 }
@@ -893,11 +894,11 @@ function htmlVecinos(info, t, { sin = null, todos = null } = {}) {
   const { lug, sol, cometas, conCapa = false } = info;
   todos ??= reparto(lug, t, opcionesReparto(info, t));
   info.lista = todos; // (49, 204) lo que está dibujado: de aquí sale el que camina al cambiar de turno
-  const lista = enDibujo(todos, conCapa, sin);
-  const manos = lista.filter((v) => v.hilo).map(manoDe);
+  const lista = enDibujo(todos, conCapa, sin, info.enLienzo);
+  const manos = todos.filter((v) => v !== sin && v.hilo).map(manoDe);
   const mx = cometas.reduce((a, q) => a + q.x, 0) / Math.max(1, cometas.length);
   const poste = [...lug.poste].sort((a, b) => Math.abs(a[0] - mx) - Math.abs(b[0] - mx))[0];
-  const luz = luzPupusa(lista);
+  const luz = luzPupusa(todos);
   return `${luz ? `<path class="v-charco v-vo-luz" d="${elipseV(luz[0], luz[1], luz[2], luz[2] * 0.32)}"/>` : ''}${svgVecinos(lista, { sol })}${hilosPiscuchas(cometas, cometas.map((_, i) => manos[i] ?? poste))}`;
 }
 /** (37, 49) Una capa de vecino: un <svg> pequeño con las coordenadas de la escena, hermano del principal y debajo del frente. */
@@ -940,6 +941,7 @@ function capaVecino(host, info, t) {
   host.querySelectorAll(':scope > svg:is(.v-capa-vecino, .v-amb-estrellitas)').forEach((x) => x.remove());
   const todos = info.lista ?? reparto(info.lug, t, opcionesReparto(info, t));
   const actor = todos.find((v) => v.actor);
+  if (info.enLienzo && actor?.actor !== 'cruza') return; // (435) se mueven en el motor; del que cruza, aquí solo se mide su tramo
   if (actor) {
     const vars = {};
     if (actor.actor === 'cruza') {
@@ -951,8 +953,9 @@ function capaVecino(host, info, t) {
       const ida = lejos ? tramoLibre(actor, lejos[0], otros) : 0;
       vars['--ida'] = `${f1(ida)}px`;
       // Mira hacia donde va (el `scaleX(-1)` de la vuelta lo da la animación); sin tramo libre, quieto y sin animación.
-      if (ida) actor.anda = { f: Math.sign(ida) }; else actor.anda = { quieto: true };
+      if (ida) actor.anda = { f: Math.sign(ida), ida }; else actor.anda = { quieto: true };
     }
+    if (info.enLienzo) return;
     const nombre = actor.anda?.quieto ? 'quieto' : actor.actor;
     capaDeVecinos(host, `v-capa-vecino v-actor-${nombre}`, [{ ...actor, ...(actor.anda?.f ? { f: actor.anda.f } : {}), t: actor.capaT ?? actor.t }], info.sol, { arriba: actor.actor === 'pelota' ? 3 * actor.k : 0, giro: actor.giro ?? null, vars });
   }
@@ -982,7 +985,7 @@ function pararCamino() {
 function caminar(h, v, t, antes) {
   pararCamino();
   const todos = reparto(v.lug, t, opcionesReparto(v, t)), g = h.querySelector('.v-vecinos');
-  const rec = v.conCapa && conAmbiente() && !sinMovimiento() && document.visibilityState === 'visible' && h === estado?.host && !estado.pelicula && puedeCaminar() ? recorrido(antes, todos, v.lug) : null;
+  const rec = v.conCapa && !v.enLienzo && conAmbiente() && !sinMovimiento() && document.visibilityState === 'visible' && h === estado?.host && !estado.pelicula && puedeCaminar() ? recorrido(antes, todos, v.lug) : null;
   g.innerHTML = htmlVecinos(v, t, { todos, sin: rec?.v ?? null });
   v.turno = t;
   capaVecino(h, v, t);
@@ -1071,7 +1074,17 @@ function prepararCalle(host,sit,lug,W,H,vecinos,lago,ruta) {
   escenarioCalle=null;
   if(!lug.pino||!lug.kiosko)return;
   const calle={
-    W,H,lago,ruta,yg:sit.yg,fondo:sit.fondoCalle,viento:vientoEnPlaza,pasaTren:()=>pasoDelTren(host),presentes:()=>vecinos.lista,u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
+    W,H,lago,ruta,motor:hayMotor,yg:sit.yg,fondo:sit.fondoCalle,viento:vientoEnPlaza,pasaTren:()=>pasoDelTren(host),presentes:()=>vecinos.lista,
+    // (435) El motor avisa cuando ya pinta a los del turno, y cuando los deja.
+    enLienzo:(si)=>{
+      const g=host.querySelector('.v-vecinos');
+      if(!g||!vecinos.lista||Boolean(vecinos.enLienzo)===si)return;
+      if(caminando?.host===host)pararCamino();
+      vecinos.enLienzo=si;
+      g.innerHTML=htmlVecinos(vecinos,vecinos.turno,{todos:vecinos.lista});
+      if(vecinos.conCapa)capaVecino(host,vecinos,vecinos.turno);
+    },
+   u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
     iglesia:lug.atrio[3]?.[0],kiosko:lug.kiosko,puertas:(lug.umbrales??[]).map(c=>c.puerta[0]),
     umbrales:lug.umbrales??[],fuente:lug.fuente,escuela:lug.escuela?.lado,portal:lug.nacimiento,
     limites:lug.borde,pino:(lug.pino.x1-lug.pino.x0)/18.8,
@@ -1175,6 +1188,7 @@ export function vecinosFiesta(cuadro) {
   const h = estado.host, v = vecinosVivos.get(h), g = h.isConnected && h.querySelector('.v-vecinos');
   if (!v || !g) return;
   pararCamino(); // (49) la fiesta corta al que caminaba: queda en su sitio
+  if (cuadro) v.enLienzo = false; // (435) y los osos vuelven a este dibujo mientras dura
   if (!cuadro) {
     const t = turnoDelPueblo();
     g.innerHTML = htmlVecinos(v, t); v.turno = t; if (v.conCapa) capaVecino(h, v, t);

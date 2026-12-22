@@ -294,9 +294,21 @@ function ambiente(ctx,{calle,programa:p,luces},t,invierno) {
     }
   }
 }
-function acento(ctx,actor,k,t){
+// Desde la mano, dónde brilla cada cosa en el dibujo nuevo de los osos.
+const brilla={farol:18,estrella:-92,camara:2,plato:-12};
+function acento(ctx,actor,k,t,ropa){
   const {tipo,lado,x,y}=actor;
   if(actor.abrazo||!actor.luz)return;
+  const mano=tipo in brilla&&ropa?.mano(actor);
+  if(mano){
+    // El mismo destello, llevado a donde este oso tiene la mano.
+    const viejo={farol:[4.3,4.81],estrella:[3.84,9],camara:[2.61,3.46],plato:[4,5]}[tipo];
+    ctx.save();
+    ctx.translate(mano[0]-x-lado*viejo[0]*k,mano[1]+brilla[tipo]*mano[2]-y+viejo[1]*k);
+    acento(ctx,actor,k,t);
+    ctx.restore();
+    return;
+  }
   if(tipo==='farol')destello(ctx,x+lado*4.3*k,y-4.81*k,3.75*k,actor.luz*(.59+.13*Math.sin(t*3.9)));
   if(tipo==='estrella')destello(ctx,x+lado*3.84*k,y-9*k,3.17*k,actor.luz*(.61+.15*Math.sin(t*2.6)));
   if(tipo==='camara'&&actor.intercambio>.2){
@@ -323,6 +335,20 @@ function acento(ctx,actor,k,t){
     }
     ctx.restore();
   }
+}
+
+// 435 · Los osos nuevos son más anchos. Los dos que se encuentran dejan
+// un poco más de sitio mientras están juntos: se separan y vuelven a su
+// ruta poco a poco, y solo en los ratos en que no se cruzan.
+export function dejarSitio({calle:{u},programa:p},vecinos,tramo){
+  if(p.motivo==='posada')return;
+  const [a,b]=[0,1].map(r=>vecinos.find(v=>v.rol===r&&v.tipo!=='gato'));
+  if(!a||!b||a.abrazo||b.abrazo)return;
+  const entra=[[1.4,17],[48,62]].map(([i,f])=>cap(Math.min(tramo-i,f-tramo)/1.5,0,1)).find(Boolean)??0;
+  const falta=8.4*u*(a.k+b.k)/2-Math.abs(b.x-a.x);
+  if(!entra||falta<=0)return;
+  const paso=Math.sign(b.x-a.x)*falta/2*entra*entra*(3-2*entra);
+  a.x-=paso;b.x+=paso;
 }
 
 // Una entrega tiene dos pares de manos y un solo objeto. Durante el
@@ -470,6 +496,70 @@ export function montarCalle(host,calle,previa) {
     // El molde y su origen deben compartir la misma cuadrícula de píxeles.
     ctx.setTransform(escala,0,0,escala,-Math.round(x*escala),-Math.round(y*escala));
   }
+  // 435 · Los osos con el motor gráfico. El lienzo de siempre queda de
+  // fondo, encima van los osos y delante el agua y lo que se pasan de
+  // mano en mano. Sin aceleración no se crea ninguno de los dos.
+  let tablado=null,ropa=null,vestir=null,pideOsos=false,enTablado=false;
+  const delantera=document.createElement('canvas'),ctxFrente=delantera.getContext('2d');
+  delantera.className='v-paseantes-frente';
+  delantera.setAttribute('aria-hidden','true');
+  function llamarOsos(){
+    if(pideOsos||!ctxFrente||!calle.motor?.())return;
+    pideOsos=true;
+    const usar=(m,t)=>{
+      if(!t||baja.signal.aborted)return;
+      tablado=t;vestir=m.vestuario;
+      cambiarRopa();
+    };
+    const taller=tallerCalle('osos-calle'),listo=taller.modulo?.escenarioListo();
+    if(listo){usar(taller.modulo,listo);return;}
+    taller.pendiente.then(async m=>usar(m,await m.escenario(()=>baja.signal.aborted)))
+      .catch(e=>console.warn('La calle sigue con los osos de siempre.',e));
+  }
+  function cambiarRopa(){
+    if(!tablado||!obra)return;
+    ropa?.liberar();
+    ropa=vestir(obra,plaza.escala);
+    tablado.vestir(ropa,{x,...plaza},pasoDelante(calle)?null:calle.fuente);
+    delantera.width=Math.ceil(plaza.w*plaza.escala);
+    delantera.height=Math.ceil(plaza.h*plaza.escala);
+    Object.assign(delantera.style,{left:x+'px',top:plaza.y+'px',width:plaza.w+'px',height:plaza.h+'px'});
+    ctxFrente.setTransform(plaza.escala,0,0,plaza.escala,-Math.round(x*plaza.escala),-Math.round(plaza.y*plaza.escala));
+  }
+  // Los del turno también pasan al motor: salen del dibujo grande cuando
+  // ya se ven aquí y vuelven a él si este lienzo se va.
+  function devolverQuietos(){
+    calle.enLienzo?.(false);
+    tablado?.despedir();
+  }
+  function guardarOsos(){
+    enTablado=false;
+    devolverQuietos();
+    tablado?.guardar();
+    delantera.remove();
+    delantera.width=delantera.height=1;
+    ropa?.liberar();
+    tablado=ropa=null;
+    pideOsos=false;
+  }
+  function pintarOso(g,vecino,escala){
+    if(!ropa?.pintar(g,vecino))material.pintar(g,vecino,escala);
+  }
+  // Entre dos cuadros de la calle, los osos siguen su paso a 60 por segundo.
+  function ososAhora(ahora){
+    const t=tiempo+Math.min(.2,Math.max(0,ahora-anterior)/1000),curso=recreo(plan,t);
+    const andan=curso.escena==='calle'?vecindario(t,curso.t).vecinos:[];
+    tablado.quietos(calle.presentes?.()??[],calle.enLienzo&&(()=>calle.enLienzo(true)));
+    return {vecinos:andan,t:ahora/1000,calma:bajo||!andan.length};
+  }
+  function alTablado(si){
+    if(tablado&&!tablado.vivo)devolverQuietos();
+    si&&=Boolean(tablado?.vivo);
+    if(si===enTablado)return;
+    enTablado=si;
+    delantera.toggleAttribute('hidden',!si);
+  }
+
   let nivel=0,patioJuego;
   const reloj=previa?.reloj??{ahora:0};
   // La primera entrega sale después de la subida inicial. Compartir el
@@ -560,9 +650,10 @@ export function montarCalle(host,calle,previa) {
     material=telar(obra,plaza.escala,host);
     relato=relatoEnCalle(obra,plaza.escala);
     juegos=prepararRecreo(obra,plan,ctx);
+    cambiarRopa();
   }
   function pintarRecreo(g,vecino){
-    material.pintar(g,vecino,franja.escala);
+    pintarOso(g,vecino,franja.escala);
   }
   function dibujar(ahora) {
     if(!activo)return;
@@ -598,17 +689,26 @@ export function montarCalle(host,calle,previa) {
     senales(q.escena==='taller'?plan.taller.id:'',q.t,ahora);
     const pesca=franja===muelle;
     if(escena&&escena.hasAttribute('data-pesca')!==pesca)escena.toggleAttribute('data-pesca',pesca);
+    llamarOsos();
+    alTablado(q.escena==='calle');
     if(q.escena==='calle')barrio(q.t);
     else {
       const barco=q.escena==='cuento'&&plan.episodio.pieza==='barco';
       if(calle.fuente)aguaDeLaPila(ctx,calle.fuente,reloj.ahora,obra.programa,!barco);
-      if(viento)broma(ctx,patioJuego,viento,material.pintar);
+      if(viento)broma(ctx,patioJuego,viento,pintarOso);
       else juegos(q,pintarRecreo,destello,avisos);
     }
     // El primer drawImage en un lienzo conectado puede obligar al navegador
     // a medir toda la montaña antes de tiempo. Insertarlo ya pintado, en el
     // mismo cuadro y detrás del sendero, evita también un lienzo en blanco.
     if(!l.isConnected)host.insertBefore(l,host.querySelector(':scope > svg.frente'));
+    // En la calle los osos van encima; en un juego o un taller, detrás de
+    // quienes lo hacen, que se pintan en el lienzo de siempre.
+    if(tablado?.vivo){
+      if(enTablado){if(tablado.canvas.previousSibling!==l)l.after(tablado.canvas,delantera);}
+      else if(tablado.canvas.nextSibling!==l)l.before(tablado.canvas);
+      tablado.correr(ososAhora);
+    }
     // La pantalla puede refrescar a 240 Hz. Solo hace falta otro cuadro
     // cuando se pueda distinguir el siguiente apoyo de las patas.
     programado=setTimeout(()=>{if(activo)cuadro=requestAnimationFrame(dibujar);},bajo?72:44);
@@ -621,15 +721,23 @@ export function montarCalle(host,calle,previa) {
     }
     return mira;
   }
-  function barrio(tramo){
-    const {y,w,h}=plaza;
-    relato.fondo(ctx,tiempo,tramo,destello);
-    const vecinos=instante(obra,tiempo,tramo);
+  // Quién está en la calle en este instante y qué hace.
+  function vecindario(t,tramo){
+    const vecinos=instante(obra,t,tramo);
+    if(ropa)dejarSitio(obra,vecinos,tramo);
     if(tramo>17&&tramo<22)pausaEnPlaza(obra,vecinos,tramo,silbato);
     else mira=false;
     if(tramo>54)respuesta(obra,vecinos,tramo);
-    const recado=tramo>7&&tramo<11?encuentro(obra,vecinos):null;
+    return {vecinos,recado:tramo>7&&tramo<11?encuentro(obra,vecinos):null};
+  }
+  function barrio(tramo){
+    const {y,w,h}=plaza;
+    relato.fondo(ctx,tiempo,tramo,destello);
+    const {vecinos,recado}=vecindario(tiempo,tramo);
     const delante=pasoDelante(calle);
+    // Lo que va por delante de los osos.
+    const g=enTablado?ctxFrente:ctx;
+    if(enTablado)ctxFrente.clearRect(x-1,y-1,w+2,h+2);
     if(calle.fuente&&delante)aguaDeLaPila(ctx,calle.fuente,reloj.ahora,obra.programa);
     if(calle.fuente&&!delante) {
       const [cx,cy,k]=calle.fuente;
@@ -645,21 +753,22 @@ export function montarCalle(host,calle,previa) {
     }
     relato.juegos(ctx,tiempo,vecinos);
     for(const vecino of vecinos){
-      material.pintar(ctx,vecino);
-      if(!vecino.trato||vecino.trato==='canta')acento(ctx,vecino,u*vecino.k,tiempo);
+      if(!enTablado)pintarOso(ctx,vecino);
+      if(!vecino.trato||vecino.trato==='canta')acento(g,vecino,u*vecino.k,tiempo,ropa);
     }
-    if(recado)pasarRecado(ctx,recado);
+    if(recado)pasarRecado(g,recado);
     if(calle.fuente&&!delante){
       ctx.restore();
-      aguaDeLaPila(ctx,calle.fuente,reloj.ahora,obra.programa);
+      aguaDeLaPila(g,calle.fuente,reloj.ahora,obra.programa);
     }
-    relato.frente(ctx,tiempo,tramo,vecinos,material.pintar);
+    relato.frente(g,tiempo,tramo,vecinos,pintarOso);
   }
   function parar(conservar = false){
     reparto?.guardar();
     clearTimeout(programado);
     cancelAnimationFrame(cuadro);
     anterior=0;
+    tablado?.parar();
     if (conservar !== true) {
       bronce?.removeAttribute('data-repique');
       orilla('');
@@ -670,6 +779,7 @@ export function montarCalle(host,calle,previa) {
     parar();
     escena?.removeAttribute('data-pesca');
     boton?.removeAttribute('aria-description');
+    guardarOsos();
     l.remove();
     l.width=l.height=1;
     franja=null;
@@ -686,6 +796,7 @@ export function montarCalle(host,calle,previa) {
     const seVe=aLaVista&&!document.hidden&&host.isConnected&&!host.hasAttribute('data-en-pueblo')
       &&!escena?.hasAttribute('data-desliza')&&!host.closest('[hidden]')
       &&!raiz.matches('[data-reposo],[data-tv-duerme],[data-discreto],[data-escena-fuera],[data-lente],[data-sala],[data-mueve=fiesta-hito],[data-sin]');
+    if(raiz.matches('[data-discreto],[data-mueve=fiesta-hito]'))devolverQuietos();
     if(!seVe){parar();return;}
     turno();
     bajo=raiz.hasAttribute('data-ligero');

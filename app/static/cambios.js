@@ -11,6 +11,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-osos-del-valle',
+    items: [
+      'Los vecinos del pueblo tienen dibujo nuevo: cada uno con su cara, su ropa y su oficio.',
+      'Ahora mueven brazos y piernas: saludan, conversan, barren y se pasan la cesta.',
+      'En Navidad, algunos llevan gorro.',
+      'Con menos efectos, el pueblo sigue como siempre.',
+    ],
+  },
+  {
     id: '2026-12-noches-de-fiesta',
     items: [
       'La Nochebuena y el fin de año se ven con toda su luz, también a medianoche.',

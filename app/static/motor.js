@@ -30,15 +30,11 @@ function retirar() {
   if (motor?.escena?.hayVia && vista.geo.hayVia) fijarVia(vista.host, vista.geo.trazado, motor.escena.fase());
   vista.host.removeAttribute('data-motor');
   if (!motor) return;
-  const { canvas, escena, renderer } = motor;
+  const suelto = motor;
   motor = null;
-  canvas.removeEventListener('webglcontextlost', perdido);
-  canvas.remove();
-  escena?.destruir();
-  // Pixi 8 intenta perder el contexto al destruirse incluso si ya se perdió.
-  if (renderer.gl.isContextLost()) renderer.context.extensions.loseContext = null;
-  renderer.destroy();
-  canvas.width=canvas.height=0;
+  suelto.canvas.removeEventListener('webglcontextlost', perdido);
+  suelto.escena?.destruir();
+  apagar(suelto);
 }
 function perdido() {
   error = true;
@@ -73,20 +69,23 @@ function avanzar(ahora) {
   } catch (e) { respaldo(e); }
 }
 
-async function iniciar() {
+/** (435) Si aquí se puede pintar con la tarjeta gráfica: la sierra y los osos de la plaza siguen la misma regla. */
+export const hayMotor = permitido;
+/** Un lienzo de Pixi, o `null` sin aceleración o si `sigue()` ya dice que no. Lo usan la sierra y los osos de la plaza. */
+export async function encender(clase, sigue) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  canvas.className = 'sierra-gl';
+  canvas.className = clase;
   const forzar = modo === 'pixi';
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power', stencil: true, failIfMajorPerformanceCaveat: !forzar });
-  if (!gl) { error = true; return; }
+  if (!gl) { error = true; return null; }
   // Algunos navegadores ofrecen WebGL por CPU incluso con la opción anterior.
   // Se descartan antes de descargar Pixi. No se guarda ni envía el modelo.
   const info = !forzar && gl.getExtension('WEBGL_debug_renderer_info');
   if (info && /SwiftShader|llvmpipe|softpipe|Software Rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) {
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     error = true;
-    return;
+    return null;
   }
   const url = new URL('./pixi-valle.js', import.meta.url);
   url.search = new URL(import.meta.url).search;
@@ -94,19 +93,33 @@ async function iniciar() {
     const pixi = await import(url.href);
     // La descarga diferida puede terminar tras un cambio de preferencias.
     // No construir el renderer si ya no va a usarse.
-    if (!permitido() || !visible()) {
+    if (!sigue()) {
       gl.getExtension('WEBGL_lose_context')?.loseContext();
-      return;
+      return null;
     }
     const renderer = new pixi.WebGLRenderer();
     await renderer.init({ canvas, context: gl, width: 1, height: 1, backgroundAlpha: 0, autoDensity: false, manageImports: false });
-    motor = { canvas, renderer, pixi, coste: costeDelLienzo() };
-    canvas.addEventListener('webglcontextlost', perdido, { once: true });
-    if (gl.isContextLost()) perdido();
+    return { canvas, renderer, pixi };
   } catch (e) {
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     throw e;
   }
+}
+/** Suelta un lienzo de `encender` y su memoria. */
+export function apagar({ canvas, renderer }) {
+  canvas.remove();
+  // Pixi 8 intenta perder el contexto al destruirse incluso si ya se perdió.
+  if (renderer.gl.isContextLost()) renderer.context.extensions.loseContext = null;
+  renderer.destroy();
+  canvas.width = canvas.height = 0;
+}
+
+async function iniciar() {
+  const lienzo = await encender('sierra-gl', () => permitido() && visible());
+  if (!lienzo) return;
+  motor = { ...lienzo, coste: costeDelLienzo() };
+  motor.canvas.addEventListener('webglcontextlost', perdido, { once: true });
+  if (motor.renderer.gl.isContextLost()) perdido();
 }
 
 function sincronizar() {
