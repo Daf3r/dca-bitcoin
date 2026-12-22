@@ -162,8 +162,7 @@ Lo marcado «Decidido … no se vuelve a preguntar» en un documento **no se vue
 **Descartado en noviembre y hecho después.** Está en la app y no es un error: el Anuario, el cuaderno de avistamientos, la cubierta de privacidad, los sonidos, el presupuesto por mes, las postales, los patos, las golondrinas, el arcoíris, el cafetal, las alfombras de Semana Santa, la carga de módulos al pedirlos (`import(url.href)`) y `content-visibility`.
 
 ## Estado (22 dic 2026)
-- En `main`, hasta el campamento 433 ([decimoctava expedición](docs/decimoctava-expedicion.md)). En la rama de trabajo, sin desplegar, el [434](docs/campamentos/434-pulido-del-monitor.md): siete arreglos para el monitor.
-- **El último CI de `main` está en rojo** por «Navegador 2/3» (`tests/dieciocho_ruta.mjs`, con `#cuenta-btn` tapado por `#minicab`). El 434 lo arregla: `minicab.js` leía el primer aviso del observador en vez del último.
+- En `main`, hasta el campamento 434: la [decimoctava expedición](docs/decimoctava-expedicion.md) y los [siete arreglos para el monitor](docs/campamentos/434-pulido-del-monitor.md). El 434 arregló también el CI de `main`, en rojo desde el 433: `minicab.js` leía el primer aviso del observador en vez del último.
 - El dueño usa la app sobre todo en un monitor de 1920 × 1080: lo nuevo se mira primero ahí y después en el teléfono.
 - PR de Dependabot abiertos: #20 y #21 (acciones de GitHub) y #22 (Playwright 1.65), ya superado porque el repositorio usa una versión más nueva.
 - Lo que solo puede hacer el dueño (iPhone, tele, Cloudflare, restauración de ensayo) está en [docs/pendientes.md](docs/pendientes.md).
