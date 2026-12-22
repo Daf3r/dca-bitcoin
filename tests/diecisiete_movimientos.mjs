@@ -6,7 +6,7 @@ import { pagina, servidor } from './segunda_base.mjs';
 
 const srv = await servidor('vacio'), b = await chromium.launch();
 try {
-  const {p, abrir, cerrar, foto} = await pagina(b,srv.url,{width:390,height:820,efectos:'ninguno'});
+  const {p, abrir, cerrar, foto} = await pagina(b,srv.url,{diaReal:true,width:390,height:820,efectos:'ninguno'});
   p.setDefaultTimeout(15000);
   await p.goto(srv.url+'/healthz');
   async function api(ruta, data, method=data?'POST':'GET', cliente=p) {
@@ -159,7 +159,7 @@ try {
   assert.deepEqual(await api('compras'),previas);
   await cerrar();
   // Desde un perfil limpio, usar los controles reales y volver a abrir el libro.
-  const pc = await pagina(b,srv.url,{width:1366,height:850,tema:'oscuro',efectos:'ninguno'});
+  const pc = await pagina(b,srv.url,{diaReal:true,width:1366,height:850,tema:'oscuro',efectos:'ninguno'});
   const q=pc.p;
   q.setDefaultTimeout(30000);
   const saldo=()=>q.evaluate(async()=>{
@@ -231,7 +231,7 @@ try {
   assert.ok(historial.includes('$'+corregido+' → $0.93'));
   // Dos sesiones, una sola wallet. Una venta externa llega con la ficha abierta.
   await pc.abrir();
-  const otro = await pagina(b,srv.url,{efectos:'ninguno'});
+  const otro = await pagina(b,srv.url,{diaReal:true,efectos:'ninguno'});
   await otro.p.goto(srv.url+'/healthz');
   await q.click('#anotar');
   await q.click('#h-tipo [data-tipo=venta]');

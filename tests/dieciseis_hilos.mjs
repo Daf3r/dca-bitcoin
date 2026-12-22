@@ -53,7 +53,7 @@ const b=await chromium.launch(),s=await servidor('portafolio');
 try {
   for(const width of [430,320,1280]) {
     const grande=width===320;
-    const {p,abrir,cerrar}=await pagina(b,s.url,{width,height:grande?680:920,
+    const {p,abrir,cerrar}=await pagina(b,s.url,{hoy:'2026-12-15',width,height:grande?680:920,
       muestra:true,dia:'2026-12-15',tema:grande?'claro':'oscuro',
       config:grande?{letra:'muy-grande',contraste:'alto'}:{}});
     if(grande)await p.emulateMedia({reducedMotion:'reduce'});

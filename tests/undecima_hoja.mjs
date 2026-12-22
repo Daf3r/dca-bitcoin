@@ -22,6 +22,11 @@ try{
         await p.click('#hoja .cerrar');
         await p.waitForSelector('#hoja',{state:'hidden'});
       }
+      // Los sats de un atajo se recalculan al llegar el cierre de ese día: se espera al histórico para no comparar con el número provisional.
+      await p.waitForFunction(async()=>{
+        const {S}=await import(document.querySelector('link[href*="/estado.js"]').href);
+        return S.histEstado==='ok'&&S.historico.length>0;
+      });
       await abrirFicha();
       assert.ok(await p.isVisible('#h-usd'));
       assert.equal(await p.isVisible('#h-precio'),false);

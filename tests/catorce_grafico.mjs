@@ -8,7 +8,7 @@ const precios=Array.from({length:151},(_,i)=>[new Date(Date.parse(hoy)-(150-i)*8
 try{
   for(const [width,height] of [[390,844],[320,720],[1440,900],[844,390]]){
     const lector=width===320;
-    const {p,abrir,cerrar,foto}=await pagina(b,s.url,{width,height,muestra:true,lector,tema:lector?'claro':'oscuro',
+    const {p,abrir,cerrar,foto}=await pagina(b,s.url,{diaReal:true,width,height,muestra:true,lector,tema:lector?'claro':'oscuro',
       dia:hoy,efectos:lector?'ninguno':'todos',config:{delDia:hoy,...lector?{letra:'muy-grande',contraste:'alto'}:{}}});
     p.setDefaultTimeout(45000);
     await p.route('**/api/historico?*',ruta=>ruta.fulfill({json:{precios}}));
