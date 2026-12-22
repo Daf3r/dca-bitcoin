@@ -6,7 +6,7 @@ export const mez=(a,b,t)=>{const A=rgb(a),B=rgb(b);return hex(A.map((v,i)=>v+(B[
 const os=(c,t=.24)=>mez(c,rgb(c).reduce((a,b)=>a+b)>600?'#5c2c12':'#2a1030',t), cl=(c,t=.2)=>mez(c,'#fff3d0',t);
 /** Misma luz para todos: cada color pasa por el mismo filtro de noche o de tarde. */
 export const luz=(svg,m)=>m==='dia'?svg:m==='lluvia'?svg.replace(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi,h=>{const c=rgb(h);return hex([c[0]*.900+4,c[1]*.920+5,c[2]*.950+9])}):svg.replace(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi,h=>{const c=rgb(h);return m==='noche'?hex([c[0]*.86+4,c[1]*.77+6,c[2]*.77+20]):hex([c[0]*.97+3,c[1]*.90+4,c[2]*.89+8])});
-const PELOS={blanco:{pelo:'#fff0da',som:'#dcb999',luz:'#fffcf2',hoc:'#fffaf0'},crema:{pelo:'#fbe3c0',som:'#d2a67c',luz:'#fff3da',hoc:'#fff6e6'},perla:{pelo:'#f4ece6',som:'#c3b2b4',luz:'#ffffff',hoc:'#fffdfa'},miel:{pelo:'#fbe6c8',som:'#d6ab7e',luz:'#fff5e0',hoc:'#fff8ea'}};
+const PELOS={nieve:{pelo:'#fffaf1',som:'#cdb9ac',luz:'#ffffff',hoc:'#fffdf8'},blanco:{pelo:'#fff0da',som:'#dcb999',luz:'#fffcf2',hoc:'#fffaf0'},crema:{pelo:'#fbe3c0',som:'#d2a67c',luz:'#fff3da',hoc:'#fff6e6'},perla:{pelo:'#f4ece6',som:'#c3b2b4',luz:'#ffffff',hoc:'#fffdfa'},miel:{pelo:'#fbe6c8',som:'#d6ab7e',luz:'#fff5e0',hoc:'#fff8ea'}};
 const RAS='#2a1512',ORE='#ea9f86',MEJ='#f08a6c',LIN='#43241a';
 const el=(cx,cy,rx,ry,f,x='')=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${x}/>`;
 const pa=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;

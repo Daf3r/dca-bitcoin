@@ -1,5 +1,6 @@
 // La montaña con vida, encima de la de hoy: nada de esto toca su forma. Todo va en las medidas de la escena a 1920 px (de x=560 a 1920).
 import {VECINOS as V} from '../osos-del-valle/oso.mjs';
+import {OSOS as O,duerme,zetas} from './osos-cumbre.mjs';
 export const CAJA='560 0 1360 880';
 const HECHO='M653 805.2L1018.7 731.8Q1121.8 711.1 1049.6 690.5L865.7 637.8Q793.5 617.1 870.6 596.4L1066.9 543.7Q1144 523 1096.2 502.3L974.6 449.7Q926.8 429 979.5 408.3L1122 352';
 const TONO={
@@ -18,12 +19,19 @@ const ave=(x,y,k,i)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M
 const venado=(x,y,k,t)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-14-16v16M-9-15v15M8-15v15M12-16v16" stroke="${t.ciervo}" stroke-width="3" stroke-linecap="round"/><path d="M-17-24q2-6 12-5 12 1 17-3 6 6 2 15-14 6-29 1-4-3-2-8z" fill="${t.ciervo}"/><path d="M-13-17q12 5 25 0l-2 3q-11 3-21 0z" fill="${t.ciervo2}"/><path d="M-18-23l-4-3 1 6z" fill="${t.ciervo2}"/><g class="pasta"><path d="M9-27q5-8 6-15l7-2q8 3 9 7l-9 3q-2 10-9 15z" fill="${t.ciervo}"/><path d="M17-43q-4-6-1-13m1 9q-5-1-7-5m10 4q5-6 3-12m-2 8q5 0 7-4" fill="none" stroke="${t.ciervo2}" stroke-width="1.8" stroke-linecap="round"/><circle cx="23" cy="-40" r="1.2" fill="#1c1a1a"/></g></g>`;
 const parapente=(m)=>`<g class="vuela"><g class="mece2"><path d="M-46-40Q0-78 46-40Q38-47 30-44Q22-52 14-49Q7-55 0-52Q-7-55-14-49Q-22-52-30-44Q-38-47-46-40Z" fill="#ff8a34" stroke="#5c2616" stroke-width="2.4" stroke-linejoin="round"/><path d="M-14-49Q-7-55 0-52Q7-55 14-49L9-59Q0-62-9-59Z" fill="#ffe2b0"/><path d="M-44-41L-3-8M-15-49L-2-8M15-49L2-8M44-41L3-8" stroke="#5c2616" stroke-width="1" opacity=".7"/>${V.osezno({x:0,y:26,k:.36,luz:m})}</g></g>`;
 
-/** Los osos de la cumbre y «Tú», con su mismo dibujo: aquí solo respiran, miran, saltan y se inclinan. */
-export function familia(c,m){
- const dibujo=c.osos.h.replace(/ opacity="0"/,'').replace('class="oso oso-grande','class="vive grande oso-grande').replace('class="oso oso-mameluco','class="vive mameluco').replace('class="oso oso-chico','class="vive chico');
- return dibujo.replace(/id="[^"]+"/g,'');
+/** Los de la cumbre de hoy, para comparar. */
+export const familiaHoy=c=>c.osos.h.replace(/ opacity="0"/,'').replace(/id="[^"]+"/g,'');
+export const tuHoy=c=>c.yo.h.replace(/transform="translate\([^"]+\)"/,'transform="translate(1130 348)"').replace(/id="[^"]+"/g,'').replace(/<circle class="efecto-ambiente linterna"[^>]*><\/circle>/,'');
+/** Los tres de la cumbre, cada uno a lo suyo según la hora. */
+const K=.358,vive=(c,x,y,s)=>`<g transform="translate(${x} ${y})"><g class="vive ${c}">${s}</g></g>`;
+export function familia(m){
+ const n=m==='noche',o={esc:K,luz:m};
+ return vive('grande',1182.500,195.500,O.grande({...o,cls:'d1',...(n?{cab:{giro:-4}}:{cab:{boca:'risa'}})}))
+  +vive(n?'duerme':'mameluco',1163,199,O.mameluco({...o,...(n?duerme(9):{cls:'saludai d3',bi:{a:138,b:16}})}))
+  +vive(n?'duerme b':'chico',1198.500,205,O.chico({...o,...(n?duerme(-8):{cls:'d2',cab:{ojos:m==='tarde'?'feliz':'normal'}})}))+(n?zetas(1203,164,.300):'');
 }
-export const tu=(c)=>`<g transform="translate(1130 348)"><ellipse class="aro" rx="17" ry="4.8" cy="1.2" cx="0" fill="none" stroke="#ffb35c" stroke-width="2"/></g>`+c.yo.h.replace(/transform="translate\([^"]+\)"/,'transform="translate(1130 348)"').replace(/id="[^"]+"/g,'').replace(/<circle class="efecto-ambiente linterna"[^>]*><\/circle>/,'').replace('class="oso oso-tu"','class="vive viajero"');
+/** «Tú»: la pisada naranja marca la altura exacta, como hoy. */
+export const tu=m=>`<g transform="translate(1130 349)"><ellipse class="aro" rx="17" ry="4.8" fill="none" stroke="#ffb35c" stroke-width="2"/><ellipse rx="17.500" ry="5" fill="#fffaf0"/><ellipse rx="15.300" ry="3.700" fill="#ff8f2e"/></g>`+vive('viajero',1130,348.500,O.tu({esc:.415,luz:m,cls:'d2'}));
 
 export function vida(m,c,rio){
  const t=TONO[m],a=r(77),noche=m==='noche';let o='';
@@ -50,11 +58,20 @@ export function vida(m,c,rio){
  if(noche)o+=`<circle class="farolito" cx="899" cy="570" r="20" fill="url(#farolito-noche)"/>`+Array.from({length:12},(_,i)=>`<circle class="luciernaga" ${espera(a()*9)} cx="${(1200+a()*420).toFixed(0)}" cy="${(620+a()*130).toFixed(0)}" r="1.9" fill="#ffe98a"/>`).join('');
  // el pinar del pie
  o+=[[822,813,.7],[862,817,.92],[905,811,.7],[968,818,.96],[1022,812,.72],[1062,820,.88],[1108,815,.66],[1160,822,.8]].map(([x,y,k],i)=>pino(x,y,k,t,i)).join('');
- o+=cima(2.4)+familia(c,m)+tu(c);
+ o+=cima(2.4)+familia(m)+tu(m);
  return `<svg class="viva" viewBox="${CAJA}" aria-hidden="true"><defs>${defs}${c.defs??''}</defs>${o}</svg>`;
 }
-/** Un recorte de cerca, con los mismos osos. */
-export const deCerca=(caja,c,m,que)=>`<svg class="viva" viewBox="${caja}" aria-hidden="true">${que==='cumbre'?cima(2.4)+familia(c,m):naranja(1060.5,312.5,.98,3.1)+V.osezno({x:1085,y:367,k:.25,cls:'salta',luz:m})+tu(c)}</svg>`;
+/** Un recorte de cerca: los de hoy, o los nuevos. */
+export const deCerca=(caja,c,m,que,hoy)=>`<svg class="viva" viewBox="${caja}" aria-hidden="true">${que==='cumbre'?cima(2.4)+(hoy?familiaHoy(c):familia(m)):naranja(1060.5,312.5,.98,3.1)+(hoy?tuHoy(c):V.osezno({x:1085,y:367,k:.25,cls:'salta',luz:m})+tu(m))}</svg>`;
+/** Los momentos que ya viven en la cumbre, con el dibujo nuevo. */
+export const MOMENTOS=[
+ ['Saludan','Cuando te falta el último tramo.','#bfe3df',O.mameluco({x:-68,y:2,cls:'saludai d1',bi:{a:138,b:16}})+O.grande({cls:'saluda',bd:{a:-118,b:-36},cab:{ojos:'feliz',boca:'risa'}})+O.chico({x:72,y:4,cls:'salta',cab:{ojos:'feliz',boca:'risa'}})],
+ ['Duermen','De diez de la noche a cinco.','#1d3350',O.mameluco({x:-58,y:2,luz:'noche',...duerme(10)})+O.grande({luz:'noche',...duerme(-5)})+O.chico({x:56,y:4,luz:'noche',...duerme(-10)})+zetas(44,-92,.9)],
+ ['Miran el atardecer','A las cinco y media, de espaldas.','#f2b183',O.mameluco({x:-62,y:2,v:'espalda',luz:'tarde',cls:'d1'})+O.grande({v:'espalda',luz:'tarde',cls:'d2'})+O.chico({x:60,y:4,v:'espalda',luz:'tarde',cls:'d3'})],
+ ['Navidad','Con su bufanda roja.','#c9dcec',O.mameluco({x:-62,y:2,frio:1,cls:'d1'})+O.grande({frio:1,cls:'d2'})+O.chico({x:60,y:4,frio:1,cls:'curioso'})],
+ ['Cumpleaños','El guía, con su gorrito.','#ffe0a8',O.mameluco({x:-62,y:2,cls:'d1',bi:{a:140,b:14},bd:{a:-140,b:-14}})+O.grande({cls:'d2',cab:{gorro:'fiesta',ojos:'feliz',boca:'risa'}})+O.chico({x:60,y:4,cls:'salta'})],
+ ['Marzo y abril','Sombrero de palma contra el sol.','#cfe9c9',O.mameluco({x:-66,y:2,cls:'curioso'})+O.grande({cls:'d2',cab:{gorro:'palma'}})+O.chico({x:64,y:4,cls:'d3'})],
+];
 export const CSSVIDA=`
 .vive,.pinito,.pasta,.vela,.salta-pez,.anillo,.brisa,.humito,.cose,.fugaz,.pasa,.mece2,.aro{transform-box:fill-box}
 .vive{transform-origin:50% 100%;animation:respira 3.6s ease-in-out infinite}
@@ -62,6 +79,9 @@ export const CSSVIDA=`
 .grande{animation:grande 9s ease-in-out infinite}@keyframes grande{0%,16%,32%,46%,100%{transform:none}8%,24%,39%{transform:scale(1.01,1.028)}54%,72%{transform:rotate(-7deg)}60%,66%{transform:rotate(-7deg) scale(1.01,1.03)}80%{transform:rotate(3deg)}88%{transform:none}}
 .mameluco{animation:mameluco 7s ease-in-out infinite -2s}@keyframes mameluco{0%,30%,62%,100%{transform:none}10%,20%{transform:rotate(6deg)}15%{transform:rotate(6deg) scale(1.02,1.04)}40%,52%{transform:rotate(-6deg)}46%{transform:rotate(-6deg) scale(1.02,1.04)}80%{transform:scale(1.012,1.03)}}
 .chico{animation:chico 5.4s ease-in-out infinite -1s}@keyframes chico{0%,44%,100%{transform:none}20%{transform:scale(1.02,1.04)}48%{transform:scale(1.1,.88)}54%{transform:translateY(-6px) scale(.95,1.07)}60%{transform:scale(1.08,.9)}66%{transform:translateY(-4px) scale(.97,1.05)}72%{transform:scale(1.06,.93)}77%{transform:none}}
+.duerme{animation:sueno 5.2s ease-in-out infinite}.duerme.b{animation-delay:-2.1s}@keyframes sueno{0%,100%{transform:none}50%{transform:scale(1.02,1.035)}}
+.saludai .bi .bzm{animation:saluda 2.8s ease-in-out infinite reverse}
+.zetas{animation:zetas 4.4s ease-out infinite}@keyframes zetas{0%{opacity:0}30%,70%{opacity:1}100%{opacity:0}}
 .viajero{animation:viajero 8s ease-in-out infinite}@keyframes viajero{0%,18%,36%,100%{transform:none}9%,27%{transform:scale(1.012,1.028)}42%{transform:scale(1.07,.92)}47%{transform:translateY(-9px) scale(.96,1.06)}52%{transform:scale(1.06,.93)}56%{transform:none}64%,76%{transform:rotate(7deg)}70%{transform:rotate(7deg) scale(1.01,1.03)}84%{transform:rotate(-3deg)}90%{transform:none}}
 .aro{transform-origin:50% 50%;animation:aro 4s ease-out infinite}@keyframes aro{0%{opacity:.9;transform:none}70%,100%{opacity:0;transform:scale(1.9)}}
 .cose{transform-origin:100% 50%;animation:cose 2.5s ease-in-out infinite}@keyframes cose{0%,100%{transform:none}35%{transform:translateY(-.7px) rotate(3deg)}70%{transform:translateY(.6px) rotate(-3deg)}}
