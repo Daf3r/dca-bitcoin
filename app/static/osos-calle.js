@@ -2,7 +2,8 @@
 // cuerpo: elige al oso de cada papel, lo arma una vez (`muneco.js`) y le da la postura del momento. Hay dos maneras de pintarlos:
 // `pintar`, en el lienzo 2D de siempre (los juegos, el taller, el cuento), y `escenario`, con Pixi, para la calle.
 import { armar, enlazar, gesto, manoDeMuneco, pintarMuneco } from './muneco.js';
-import { conoce, figura, repartir } from './vestuario-oso.js';
+import { conoce as deLaCalle, figura, repartir } from './vestuario-oso.js';
+import { deLaFamilia, enLaPlaza } from './arte-cumbre.js';
 import { accionDe, postura, vista } from './postura-oso.js';
 import { apagar, encender, hayMotor } from './motor.js';
 import { COSAS, E, SIN_PIE, cajaVecino } from './arte-vecinos.js';
@@ -11,6 +12,14 @@ import { saludaSolo, turnoDeSaludo, vidaQuieta } from './vida-quieta.js';
 
 /** Unidades de calle por unidad del dibujo: un oso adulto mide 9.4, como los de antes. */
 const ALTO = 0.094;
+/** (436) También la familia de la montaña cuando baja a jugar, con la talla que le toca a cada uno. */
+const conoce = (tipo) => deLaCalle(tipo) || deLaFamilia(tipo);
+const FAMILIA = { guia: 0.98, grande: 0.98, mameluco: 0.93, chico: 0.9 };
+/** Uno de la familia: la mano derecha va delante, quieta, porque el juego dibuja ahí lo que lleva. */
+function familiar(tipo, v, { luz, navidad, mojado }) {
+  const { traje = '' } = document.querySelector('#m-yo .oso-tu')?.dataset ?? {};
+  return { svg: enLaPlaza(tipo, { v, luz, frio: navidad, traje, capote: mojado && tipo === 'guia' }), talla: FAMILIA[tipo], carga: false };
+}
 const luzDe = (p) => (p.noche ? 'noche' : p.mojado ? 'lluvia' : p.claro ? 'dia' : 'tarde');
 /** Los papeles menores iban encogidos para parecer niños; ahora los niños son otros osos y a los demás se les devuelve talla. */
 const talla = (k) => k * 0.35 + 0.6;
@@ -25,10 +34,11 @@ export function vestuario(obra, densidad) {
     const clave = [actor.tipo, actor.rol, v, sentado ? 'sentado' : '', actor.sinGorra ? 'sin' : ''].join('/');
     let m = armados.get(clave);
     if (!m) {
-      const f = figura(actor, quien(actor), v, { luz, navidad: programa.navidad, mojado: programa.mojado, sentado, sinGorra: actor.sinGorra });
+      const f = deLaFamilia(actor.tipo) ? familiar(actor.tipo, v, { luz, navidad: programa.navidad, mojado: programa.mojado }) : figura(actor, quien(actor), v, { luz, navidad: programa.navidad, mojado: programa.mojado, sentado, sinGorra: actor.sinGorra });
       // Media vez más de detalle: así las piezas no pierden nitidez al girar.
       m = enlazar(armar(f.svg, Math.min(3, Math.max(0.5, u * ALTO * f.talla * densidad * 1.5))));
       Object.assign(m, { talla: f.talla, carga: f.carga, clave });
+      if (deLaFamilia(actor.tipo)) m.manos.d = true;
       armados.set(clave, m);
     }
     return m;

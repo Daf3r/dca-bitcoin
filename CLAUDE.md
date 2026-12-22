@@ -13,7 +13,7 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 | El motor WebGL (`motor.js`, `sierra.js`, `macizo.js`) | [72](docs/campamentos/72-motor-y-sierra.md), [73](docs/campamentos/73-la-sierra.md), [74](docs/campamentos/74-el-macizo.md) |
 | La montaña, la cumbre o la bandera | [21-montana](docs/campamentos/21-montana-asentada.md), con sus tres rondas de «Decidido» |
 | «Tú», los osos de la cumbre o los vecinos | [31](docs/campamentos/31-tu-sube-como-oso.md), [47](docs/campamentos/47-los-osos-de-la-cumbre.md), [48](docs/campamentos/48-tu-con-mas-gestos.md), [35](docs/campamentos/35-pueblo-de-los-osos.md), [52](docs/campamentos/52-vecinos-con-oficio.md) |
-| Los osos del pueblo (dibujo, ropa, gestos, motor) | [435](docs/campamentos/435-osos-del-valle.md) |
+| El dibujo, la ropa, los gestos o el motor de los osos | [435, el pueblo](docs/campamentos/435-osos-del-valle.md), [436, la montaña](docs/campamentos/436-los-cuatro-de-la-montana.md) |
 | Qué se mueve en el valle y cuándo | [51, el director](docs/campamentos/51-el-director-del-valle.md), [39b, el tempo](docs/campamentos/39b-el-tempo.md) |
 | Fiestas, temporadas, historias o visitas del pueblo | [40](docs/campamentos/40-el-dia-entero-del-pueblo.md) a [44](docs/campamentos/44-lluvia-y-verano.md), [53c](docs/campamentos/53c-historias-de-varios-dias.md), [54](docs/campamentos/54-la-memoria-del-dia.md), [55](docs/campamentos/55-encuentros-raros.md) |
 | Una meta: paradas, etapas o cumbres | [258, paradas](docs/campamentos/258-paradas-a-tu-ritmo.md), [21-etapas](docs/campamentos/21-etapas-mas-cercanas.md), [83](docs/campamentos/83-mapa-de-metas.md) |

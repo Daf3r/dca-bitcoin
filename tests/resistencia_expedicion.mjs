@@ -146,6 +146,15 @@ async function vueltas(p) {
         return c && Math.abs(c.clientWidth-innerWidth)<=1 && document.querySelectorAll('canvas.sierra-gl').length===1;
       });
       await p.waitForTimeout(480);
+      // 435 · Los osos se preparan de uno en uno: se cuenta cuando ya no llega ninguna textura más.
+      await p.evaluate(async()=>{
+        let igual = 0, antes = -1;
+        for (let i=0; i<60 && igual<8; i++) {
+          await new Promise((ok)=>setTimeout(ok,150));
+          igual = window.medidaGL.Texture===antes ? igual+1 : 0;
+          antes = window.medidaGL.Texture;
+        }
+      });
       const foto = await p.evaluate(async()=>{
         const { pintadas:inicio } = window.medidaGL;
         await new Promise((ok)=>requestAnimationFrame(()=>requestAnimationFrame(ok)));

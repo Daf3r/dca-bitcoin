@@ -209,7 +209,7 @@ function cuerpo(g,oso,t,id){
     if(objeto==='mameluco'&&id==='pesca')en(2.36,-2.97,.78,()=>cubeta(g,t));
     if(objeto==='mameluco'&&paseo)en(2.27,-1.21,.49,()=>veleta(g,2.04*t));
     if(objeto==='grande')en(1.8,-2.68-.42*onda(t),.97,()=>lente(g,onda(t*.56)**8));
-    if(id==='siesta'||paseo&&objeto==='chico')en(.85,-2.96,.94,()=>cojin(g));
+    if(id==='siesta'||paseo&&objeto==='chico')en(2.7,-2.96,.72,()=>cojin(g)); // delante de la mano: sobre la barriga parecía una camisa
     if(objeto==='chico'&&id==='comal'&&t>10){
       o(1.61,-2.77,2.1,leche,.53);
       o(1.66,-3.13,1.88,oro,.55);

@@ -4,7 +4,7 @@ import { situarVigias, saludarGuia, terminarSaludo, turnoVigias, pasoDelGuia, ll
 import { perfil, fachada, casaEnColor } from './arte-altura.js';
 import { dibujarLaguna, luzSobreAgua } from './laguna.js';
 import { sitioFauna, visitaFauna } from './arte-fauna.js';
-import { montarSierra, pasoDelTren, prepararVia, hayMotor } from './motor.js';
+import { montarSierra, pasoDelTren, prepararVia, hayMotor, acompanar } from './motor.js';
 import { trazado, trenDeLaSierra } from './sierra.js';
 import { hoyISO, MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, satsEnAltitud, descripcionMontana, nombreHito, rotuloHito, nombreRefugio, refugioDeHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
 import { sinMovimiento, conAmbiente, quietudCalle, modoCalle, tallerCalle } from './movimiento.js';
@@ -1820,7 +1820,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // del último yield puede intentar encenderse en la generación anterior.
   montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, vetas: roca.vetas, quebrada: ladera.quebrada });
   instalarMoneda(host);
-  estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, dibujarGuia, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, asiento: asientoEco, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
+  estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, dibujarGuia, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, asiento: asientoEco, sats: eco.sats } : null, etapaDesc: etapa, silueta: [...cimaPts, [derX + W, H], [izqX - W, H]], valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
   estado.papel = sitioPapelV && host.querySelector('.papel-picado') ? sitioPapelV : null;
   estado.franjaTren = hayVia ? { x: 0, y: via.via - 48 * via.k, w: via.tunel + 16 * via.k, h: 56 * via.k } : null;
   estado.sendero = elementosSendero(host, L);
@@ -1881,7 +1881,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
     const familia = {
       host, W, H, c, ec, esc, etapaInicial: tocable ? inicio : sats,
       inicio: pelicula || inicio <= 0 ? sats : Math.min(inicio, sats), campos, nieveMedidas, camino, L,
-      silueta: [...cimaPts, [derX + W, H], [izqX - W, H]],
+      silueta: estado.silueta,
       cara: [[c.sx, c.sy], ...cuerno.slice(N_CARA), ...der.filter((p) => p[0] > c.sx + 48 * ecC), [derX + W, H], ...[...quiebre].reverse()],
       aurora, arriba: Boolean(hoyC && (Cc.geminidas?.(hoyC, 23) || Cc.geminidas?.(hoyC, 1))),
       cumple: cumples.length > 0, hola: tocable && !pelicula && ultimoTramo(sats), tazas: tocable && !pelicula && tazas,
@@ -2056,11 +2056,12 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
   g.innerHTML = osos(sitio.lista, { k: ec * 1.1, aurora, cumple, sombrero, gala, escarcha, hola: hola && caben, asoma: asoma.quien });
   // (47, idea 24) Las zetas del sueño, junto a la cabeza del grande (o del que haya), del lado que quepan dentro de la montaña.
   const cab = grande ?? sitio.lista[0], ez = ec * 1.1 * (cab.s ?? 1) * K_OSO;
+  let sueno = null;
   for (const [ux, uy] of [[6.6, -15.5], [-12.9, -15.5], [7.6, -9.5], [-13.9, -9.5]]) {
     const X = cab.x + ux * ez, Y = cab.y + uy * ez;
     const zb = [X + CAJA_ZETAS.x0 * ez - 2, Y + CAJA_ZETAS.y0 * ez - 2, X + CAJA_ZETAS.x1 * ez + 2, Y + CAJA_ZETAS.y1 * ez + 2]; // (con su aire: ni rótulos, ni «Tú», ni el eco, ni la meta)
     if ([meta, ...textos].some((q) => zb[0] < q[2] && zb[2] > q[0] && zb[1] < q[3] && zb[3] > q[1])) continue;
-    if ([[CAJA_ZETAS.x0, CAJA_ZETAS.y0], [CAJA_ZETAS.x1, CAJA_ZETAS.y0], [CAJA_ZETAS.x0, CAJA_ZETAS.y1], [CAJA_ZETAS.x1, CAJA_ZETAS.y1]].every(([u, v]) => conAire(X + u * ez, Y + v * ez))) { g.insertAdjacentHTML('beforeend', zetas(X, Y, ez)); break; }
+    if ([[CAJA_ZETAS.x0, CAJA_ZETAS.y0], [CAJA_ZETAS.x1, CAJA_ZETAS.y0], [CAJA_ZETAS.x0, CAJA_ZETAS.y1], [CAJA_ZETAS.x1, CAJA_ZETAS.y1]].every(([u, v]) => conAire(X + u * ez, Y + v * ez))) { g.insertAdjacentHTML('beforeend', zetas(X, Y, ez)); sueno = { x: X, y: Y, e: ez }; break; }
   }
   // (Campamento 53C, 242) El martes del globo, el globo que se escapó del pueblo está en la cumbre: ocupa el único sitio junto a los osos
   // (ese día no se planta nada más).
@@ -2089,8 +2090,22 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
     for (let i = 0; i < 18; i++) { const m = (a + b) / 2; if (cubre(m)) b = m; else a = m; }
     nieve = b;
   }
-  return { cajas, n: sitio.lista.length, zona: sitio.zona, nieve };
+  return { cajas, n: sitio.lista.length, zona: sitio.zona, nieve, geo: { lista: sitio.lista, zetas: sueno, conAire, evitar: [[meta[0] + 8, meta[1] + 8, meta[2] - 8, meta[3] - 8], ...textos, ...puestas, ...(cajaRegalos ? [cajaRegalos] : [])] } };
 }
+
+// (Campamento 436) Los cuatro osos con el motor: `cumbre-viva.js` los pinta sobre el SVG, al compás de la sierra y solo donde ella pinta.
+let monte = null, sinMonte = false;
+function ososDelMonte(host) {
+  if (monte && (!host || !monte.sirve())) { monte.quitar(); monte = null; }
+  if (!host || sinMonte || host !== estado?.host || 'colocando' in host.dataset) return;
+  if (!monte) {
+    const taller = tallerCalle('cumbre-viva');
+    if (!taller.modulo) { taller.pendiente.catch(() => { sinMonte = true; }); return; } // se quedan los del SVG
+    monte = taller.modulo.montarOsos({ host, ec: estado.ec || 1, silueta: estado.silueta, familia: estado.osos?.geo, llegada: estado.camino.getPointAtLength(estado.enAltura(altitud(estado.sats, estado.esc))) });
+  }
+  monte.pintar();
+}
+acompanar(ososDelMonte);
 
 /** (67b; 56 · 271) Lo de la semana de la cumbre (`cielo.js: BAUL`). */
 const SEMANA_CUMBRE = ['libro', 'cartas', 'termo', 'binoculares'];
@@ -3269,6 +3284,7 @@ function colocar(sats, animado, { conHuellas = true, rotulos = true, familia = n
   hecho.style.strokeDashoffset = recorrido;
   if (luz) luz.style.strokeDashoffset = recorrido;
   yo.setAttribute('transform', `translate(${f1(p.x)} ${f1(p.y)})`);
+  monte?.mover(p.x, p.y); // (436)
   // La fogata y el humo acompañan al primer campamento pendiente.
   const sig = estado.campos.find((x) => x.m > sats)?.m;
   for (const { g, m } of campos) {

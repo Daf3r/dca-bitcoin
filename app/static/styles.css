@@ -8505,6 +8505,16 @@ html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var
 #montana[data-motor="pixi"] :is(.v-loma-lejos, .monte, .monte-sombra, .facetas, .arista, .relieve),
 #montana[data-motor="pixi"] #m-v-ladera > [class^="lb-"] { display: none; }
 
+/* 436 · Los cuatro osos de la montaña con el motor (cumbre-viva.js): dos lienzos pequeños sobre el frente. Los del SVG siguen ahí, quietos y
+   sin verse: de ellos salen el sitio y lo que toca. Con la carpa puesta, «Tú» duerme dentro y se queda el dibujo de siempre. */
+.montana > canvas.osos-monte { position: absolute; left: 0; top: 0; pointer-events: none; }
+.montana > canvas.m-ayer { opacity: .6; }
+.montana[data-osos="motor"] #m-osos.osos,
+.montana[data-osos="motor"] #m-osos.osos *,
+.montana[data-osos="motor"] .eco-fantasma .oso-tu,
+html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
+.montana[data-osos="motor"] #m-yo:is(.anda, .festeja, .estira) .oso-tu { visibility: hidden; animation: none !important; }
+
 /* 84 · El álbum del valle. Mismo papel que la gráfica. El lado ilustrado
    mantiene su encuadre con letra grande y al cambiar de orientación. */
 .dh-album {

@@ -27,7 +27,7 @@ const globoEnMano = (q) => `<g class="ramo"><path d="M0 4Q3-26 0-52" fill="none"
 export { FLORES, CANTARO, FAROL, CARRETE, PELOTA, CAMARA, REGALO, ESTRELLA, PLATO, MANGOS, FRUTAS, HOJA, BANDERA, paraguas, globoEnMano };
 
 // ------------------------------------------------------------------------------------------------ ropa de lluvia y de diciembre
-const abrigo = (q, det = '') => pa('M-15-53C-25-44-29-28-31-13Q1-3 31-13C29-28 25-44 16-53Z', q, bor(q)) + pa('M-15-53C-25-44-29-28-31-13Q-22-10-14-8.900C-18-24-16-40-7-53Z', os(q, 0.18)) + det;
+export const abrigo = (q, det = '') => pa('M-15-53C-25-44-29-28-31-13Q1-3 31-13C29-28 25-44 16-53Z', q, bor(q)) + pa('M-15-53C-25-44-29-28-31-13Q-22-10-14-8.900C-18-24-16-40-7-53Z', os(q, 0.18)) + det;
 const oreja = (x, y, r, q) => el(x, y, r, r, q, bor(q)) + el(x + 0.6, y + 1, r * 0.54, r * 0.58, os(q, 0.2));
 export const capucha = (q) => (v) => (v === 'perfil'
   ? [oreja(-8, -96, 10.5, q) + pa('M12-50C0-41-24-42-31-58-36-86-22-105 1-105.500 15-106 25-99 27-91 18-93 11-91 9.500-84 7-74 7.500-61 12-50Z', q, bor(q)) + pa('M12-50C0-41-24-42-31-58-34-76-29-91-19-99-23-84-22-60 1-48Z', os(q, 0.18)) + li('M27-91C18-93 11-91 9.500-84 7-74 7.500-61 12-50', cl(q, 0.45), 2), '', 1]

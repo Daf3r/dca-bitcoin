@@ -8,7 +8,13 @@ const modo = new URLSearchParams(location.search).get('motor');
 let vista, motor, iniciando, error = false;
 let siguiente = 0, previo = 0, reloj = 0;
 let deriva = 0;
+let compas = null;
 
+/**
+ * (436) Quien pinta al compás de la sierra (los osos de la montaña): `f(host)` tras cada cuadro suyo, con sus mismas pausas, y `f(null)`
+ * cuando la sierra se retira o la escena se dibuja de nuevo.
+ */
+export function acompanar(f) { compas = f; }
 export function desplazarSierra(x) {
   deriva = x;
 }
@@ -27,6 +33,7 @@ function parar() {
 // Quitamos primero nuestro listener para que ese cierre no impida reactivarlo.
 function retirar() {
   parar();
+  compas?.(null);
   if (motor?.escena?.hayVia && vista.geo.hayVia) fijarVia(vista.host, vista.geo.trazado, motor.escena.fase());
   vista.host.removeAttribute('data-motor');
   if (!motor) return;
@@ -64,6 +71,7 @@ function avanzar(ahora) {
       previo = ahora;
       motor.escena.mover(reloj, deriva, motor);
       motor.renderer.render(motor.escena.raiz);
+      compas?.(vista.host);
     }
     siguiente = requestAnimationFrame(avanzar);
   } catch (e) { respaldo(e); }
@@ -172,6 +180,7 @@ function sincronizar() {
     // Conserva las capas SVG hasta tener un fotograma válido de esta vista.
     if (motor.renderer.gl.isContextLost()) { perdido(); return; }
     host.dataset.motor = 'pixi';
+    compas?.(host);
     // Las variaciones del cielo, los efectos y la llegada del tren pintan
     // su cuadro también en segundo plano. El bucle espera al salir del pueblo.
     if (!siguiente && !host.hasAttribute('data-en-pueblo')) siguiente = requestAnimationFrame(avanzar);
@@ -190,6 +199,7 @@ export function montarSierra(host, geo) {
     window.addEventListener('pageshow', sincronizar);
   }
   host.removeAttribute('data-motor');
+  compas?.(null);
   vista = { host, geo };
   // Evitar que crear el contexto WebGL prolongue la misma tarea que
   // compone el SVG. Al redibujar, un motor listo sigue el mismo fotograma.

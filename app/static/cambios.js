@@ -13,10 +13,11 @@ export const CAMBIOS = [
   {
     id: '2026-12-osos-del-valle',
     items: [
-      'Los vecinos del pueblo tienen dibujo nuevo: cada uno con su cara, su ropa y su oficio.',
+      'Los osos del pueblo y de la montaña tienen dibujo nuevo: cada uno con su cara y su ropa.',
       'Ahora mueven brazos y piernas: saludan, conversan, barren y se pasan la cesta.',
+      'En la cumbre se turnan para saludar, mirar por el catalejo y sacar el farol.',
       'En Navidad, algunos llevan gorro.',
-      'Con menos efectos, el pueblo sigue como siempre.',
+      'Con menos efectos, todo sigue como siempre.',
     ],
   },
   {

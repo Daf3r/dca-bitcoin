@@ -6,7 +6,7 @@ Los vecinos del pueblo, los que caminan y los que están en su sitio, pasan al d
 
 - **Motor solo para el valle.** El dueño lo midió en su PC (Brave, 1697 × 781 a 1.5×, 36 osos): 236 cuadros por segundo con motor y 49 sin él. El resto de la app sigue sin motor.
 - **También los vecinos del fondo**, no solo los de la calle.
-- **No cambian** los osos de la cumbre, «Tú» ni la familia que baja a jugar (guía, grande, chico y mameluco): son los de siempre, también en la calle.
+- Los osos de la cumbre, «Tú» y la familia que baja a jugar pasaron al dibujo nuevo después, en el [436](436-los-cuatro-de-la-montana.md).
 - **Sin motor siguen los osos de siempre**: `?motor=svg`, sin aceleración, «Esenciales», «Ninguno», la tele, la película y el ahorro de datos.
 
 ## Cómo funciona
