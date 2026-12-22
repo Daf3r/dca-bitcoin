@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 export const raiz = fileURLToPath(new URL('..', import.meta.url));
 /** El último día de los libros de prueba. La racha y los plazos se cuentan desde hoy, así que el navegador vive en ese mismo día:
  * con el día real, las mismas compras salían atrasadas a la semana siguiente. `p.clock` sigue mandando donde se usa.
- * Lo que compara fechas con el servidor (que está en el día real) pide `diaReal`. */
+ * Lo que compara fechas con el servidor (que está en el día real) pide `diaReal`; lo que necesita otra semana, su día en `hoy`. */
 export const DIA_DATOS = '2026-12-12';
 function diaDeLosDatos(dia) {
   const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' }).format(Date.now());
@@ -37,10 +37,10 @@ export async function servidor(escenario='anio', cwd=raiz, red='al-dia') {
   throw new Error('No se pudo abrir el libro de prueba.');
 }
 
-export async function pagina(browser,url,{width=390,height=844,escala=1,lector=false,muestra=false,tema='claro',hora='12',dia='2026-03-10',efectos='todos',config={},movil=width<500,diaReal=false}={}){
+export async function pagina(browser,url,{width=390,height=844,escala=1,lector=false,muestra=false,tema='claro',hora='12',dia='2026-03-10',efectos='todos',config={},movil=width<500,diaReal=false,hoy=DIA_DATOS}={}){
   const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:escala,isMobile:movil,hasTouch:movil,timezoneId:'America/El_Salvador',locale:'es-SV'});
   const data=lector?{usuario:'Ana',clave:'lectora-de-prueba'}:{usuario:muestra?'Luna':'Daf3r',clave:'clave-de-prueba-12'};
-  if(!diaReal)await ctx.addInitScript(diaDeLosDatos, DIA_DATOS);
+  if(!diaReal)await ctx.addInitScript(diaDeLosDatos,hoy);
   assert.ok((await ctx.request.post(url+'/api/login',{headers:{Origin:url,'X-Libro':'1'},data})).ok());
   const p=await ctx.newPage();
   p.setDefaultTimeout(12000);

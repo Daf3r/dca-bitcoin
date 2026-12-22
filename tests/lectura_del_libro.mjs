@@ -352,7 +352,7 @@ async function movimientos(p,lector) {
 const browser=await chromium.launch(),s=await servidor('portafolio');
 try {
   for(const width of [390,1360,320]){
-    const {p,abrir,cerrar}=await pagina(browser,s.url,{width,height:width===320?665:914,muestra:true,
+    const {p,abrir,cerrar}=await pagina(browser,s.url,{diaReal:true,width,height:width===320?665:914,muestra:true,
       tema:width===320?'claro':'oscuro',dia:'2026-12-13',lector:width===320,
       efectos:width===390?'todos':'ninguno',config:width===320?{letra:'muy-grande'}:{}});
     p.setDefaultTimeout(23000);

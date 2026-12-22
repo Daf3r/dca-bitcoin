@@ -6,7 +6,7 @@ import {pagina,servidor} from './segunda_base.mjs';
 
 const navegador=await chromium.launch(),srv=await servidor('portafolio');
 try {
-  const {p,abrir,cerrar}=await pagina(navegador,srv.url,{width:390,height:844,dia:'2026-12-14',
+  const {p,abrir,cerrar}=await pagina(navegador,srv.url,{diaReal:true,width:390,height:844,dia:'2026-12-14',
     hora:9,tema:'oscuro',efectos:'ninguno',muestra:true});
   const errores=[],envios=[];
   p.on('pageerror',e=>errores.push(e.message));
