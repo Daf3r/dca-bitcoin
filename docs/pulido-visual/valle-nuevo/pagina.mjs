@@ -1,0 +1,84 @@
+// Arma la página del boceto: node docs/pulido-visual/valle-nuevo/pagina.mjs <carpeta> <osos.json>. En esa carpeta, i/ lleva las capturas de hoy.
+// osos.json: el dibujo de los osos de la cumbre y de «Tú» copiado de la app a cada hora ({dia,tarde,noche: {osos,yo,defs}, rio}).
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {vida,deCerca,CSSVIDA} from './montana-viva.mjs';
+import {valle,DEFS} from './valle.mjs';
+import {VECINOS as V,DEFS as DEFOSO} from '../osos-del-valle/oso.mjs';
+import {CSSOSO} from '../osos-del-valle/estilo.mjs';
+const dir=process.argv[2],CUMBRE=JSON.parse(readFileSync(process.argv[3],'utf8'));mkdirSync(dir+'/i',{recursive:true});
+const NOMBRES={dia:'Día',tarde:'Tarde',noche:'Noche'};
+const svg=c=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 444"><defs>${DEFS}</defs>${c}</svg>`;
+const humo=`<g class="humo">${[0,1,2].map(i=>`<ellipse class="h${i}" cx="767" cy="140" rx="9" ry="7" fill="#fff6e8"/>`).join('')}</g>`;
+/** Quién está a cada hora. Pies en la plaza, de atrás a delante. */
+const GENTE={
+ dia:[['osezna',{x:404,y:306,k:.40,cls:'d1'}],['osezno',{x:446,y:311,k:.42,cls:'salta'}],['panadera',{x:688,y:312,k:.60,cls:'saluda'}],['novio',{x:842,y:322,k:.56,f:-1,cls:'d3'}],['abuela',{x:1118,y:316,k:.60,f:-1,cls:'d2'}],['maestra',{x:560,y:394,k:.80,cls:'d1'}],['osezno',{x:622,y:397,k:.52,f:-1,cls:'curioso'}],['cartero',{x:812,y:398,k:.80,f:-1,cls:'anda'}]],
+ tarde:[['abuela',{x:404,y:308,k:.56,cls:'d1'}],['pescador',{x:884,y:322,k:.60,f:-1,cls:'d2'}],['panadera',{x:688,y:312,k:.60,cls:'d3'}],['musico',{x:560,y:392,k:.82,cls:'toca rasguea'}],['osezna',{x:640,y:398,k:.50,f:-1,cls:'baila'}],['osezno',{x:694,y:402,k:.50,f:-1,cls:'salta'}],['maestra',{x:1090,y:318,k:.60,f:-1,cls:'d1'}]],
+ noche:[['osezna',{x:404,y:308,k:.40,cls:'curioso'}],['osezno',{x:446,y:312,k:.42,cls:'d2'}],['panadera',{x:688,y:312,k:.60,cls:'d3'}],['musico',{x:566,y:390,k:.82,cls:'toca rasguea'}],['novia',{x:664,y:396,k:.74,cls:'d1'}],['novio',{x:722,y:397,k:.76,f:-1,cls:'d2'}],['abuela',{x:1116,y:316,k:.60,f:-1,cls:'d1'}]]};
+const lumbre=[[422,196,46],[637,194,48],[1108,266,40],[166,156,34]].map(([x,y,r],i)=>`<circle class="lumbre l${i}" cx="${x}" cy="${y}" r="${r}" fill="url(#h-luz)"/>`).join('');
+const vivo=m=>{const v=valle(m),g=GENTE[m].map(([n,o])=>[o.y,V[n]({...o,luz:m})]);
+ return `<svg class="viva" viewBox="0 0 1280 444" aria-hidden="true">${m==='noche'?lumbre:humo}${[...g,[367,v.cerca]].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}</svg>`};
+for(const m in NOMBRES){const v=valle(m);writeFileSync(`${dir}/i/${m}.svg`,svg(v.medio));writeFileSync(`${dir}/i/${m}-frente.svg`,svg(v.frente))}
+const PARES=[['casas','Casas y tiendas','Teja por teja, puerta con marco, macetas y el pan en la ventana. Cada tienda se reconoce de lejos.'],['iglesia','Iglesia y fuente','El mismo sitio y la misma silueta, con campana, vitral y buganvilla. El agua se mueve.'],['arbol','La ceiba y el kiosko','Copa con volumen, raíces y una guirnalda de luces entre los faroles.'],['luces','La noche','Las ventanas encendidas, luz en el suelo y faroles que titilan apenas.']];
+const css=`
+:root{color-scheme:light dark;--bg:light-dark(#f8f3e9,#06171f);--ink:light-dark(#0c3139,#fff7e8);--ink2:light-dark(#41595d,#bcd0d3);--raya:light-dark(#d6dcd2,#28505c);--hoja:light-dark(#fffdf7,#0e2832);--nar:#ff902f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:clamp(26px,3vw,34px)}h3{font-size:21px}p{margin:0;max-width:66ch}
+.banda{padding-inline:max(5vw,16px)}.banda>*{max-width:1240px;margin-inline:auto}
+header{background:#0c3a44;color:#fff7e8}header .banda{padding-block:clamp(20px,2.6vw,32px) 10px}header p{color:#d5e4e4;font-size:17px;margin-top:8px}
+.barra{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#0c3a44;color:#fff7e8;padding-block:8px}.barra>div{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}
+.osc{background:#0c3a44;color:#fff7e8;padding-block:clamp(18px,2.4vw,30px)!important;border:0!important}.osc p{color:#d5e4e4;margin-top:6px}.osc .corte{margin-top:6px}
+.monte{position:relative;width:min(100%,calc(82vh*1.5455));min-width:760px;aspect-ratio:1360/880;margin-inline:auto;overflow:hidden}
+.monte .hora img:nth-of-type(2){opacity:0}.monte.antes .hora img:nth-of-type(2){opacity:1}.monte.antes svg.viva{visibility:hidden}
+.lupas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;margin-top:18px}.lupas figure{position:relative;border:0}.lupas .foto{position:relative;aspect-ratio:160/134}.lupas .foto>*{position:absolute;inset:0;width:100%;height:100%}
+.horas{display:flex;background:#082a32;border-radius:16px;padding:4px}.horas button{font:600 16px "Instrument Sans",system-ui,sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:12px;background:none;color:#fff7e8;cursor:pointer}.horas button[aria-pressed=true]{background:#fff7e8;color:#0c3139}
+.corte{display:flex;align-items:center;gap:12px;font-weight:600;flex:1 1 300px;max-width:520px}.corte input{flex:1;height:48px;accent-color:var(--nar);cursor:ew-resize}
+button:focus-visible,input:focus-visible{outline:3px solid var(--nar);outline-offset:2px}
+.marco{overflow-x:auto;overscroll-behavior-x:contain;background:#0c3a44}.escena{position:relative;width:100%;min-width:760px;aspect-ratio:1280/444;overflow:hidden}
+.hora{position:absolute;inset:0}.hora[hidden]{display:none}.hora img,.hora svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nuevo{position:absolute;inset:0;clip-path:inset(0 0 0 var(--c,0%))}.raya{position:absolute;top:0;bottom:0;left:var(--c,0%);width:4px;margin-left:-2px;background:#fff7e8;box-shadow:0 0 0 1px #0c313966}.raya.fin{display:none}
+.rot{position:absolute;top:12px;padding:5px 13px;border-radius:11px;background:#0c3a44;color:#fff7e8;font-weight:600;font-size:15px}.rot.a{left:14px}.rot.b{right:14px}
+.pares{display:grid;gap:34px;margin-top:22px!important}.pares article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px}.pares article>div{grid-column:1/-1}.pares p{color:var(--ink2);margin-top:4px}
+figure{margin:0;border-radius:18px;overflow:hidden;background:var(--hoja);border:1px solid var(--raya)}figure img{display:block;width:100%;height:auto}figcaption{padding:8px 14px;font-weight:600}
+section{padding-block:clamp(30px,4vw,54px)}section+section{border-top:1px solid var(--raya)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:26px 40px}.cols ul{margin:10px 0 0;padding-left:20px;color:var(--ink2)}.cols li{margin-top:7px}
+${CSSOSO}
+${CSSVIDA}
+.humo ellipse{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:humo 6s ease-out infinite}.humo .h1{animation-delay:-2s}.humo .h2{animation-delay:-4s}@keyframes humo{0%{opacity:0;transform:translateY(6px) scale(.5)}20%{opacity:.75}100%{opacity:0;transform:translate(16px,-46px) scale(1.9)}}
+.onda{animation:onda 3.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}@keyframes onda{from{transform:scale(.9);opacity:.5}to{transform:scale(1.06);opacity:1}}
+.chorro{animation:chorro .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}@keyframes chorro{from{transform:scaleY(.985)}to{transform:scaleY(1.02)}}.barco{animation:barco 4.6s ease-in-out infinite alternate}@keyframes barco{from{transform:translate(-3px,.6px)}to{transform:translate(9px,-.8px)}}
+.lumbre{animation:lumbre 3.2s ease-in-out infinite alternate}.l1{animation-delay:-1.3s}.l2{animation-delay:-2.2s}.l3{animation-delay:-.7s}@keyframes lumbre{0%{opacity:.25}45%{opacity:.6}60%{opacity:.4}100%{opacity:.7}}
+@media(prefers-reduced-motion:reduce){.viva *{animation:none!important}}
+@media(max-width:600px){.barra>div{flex-wrap:nowrap;gap:6px}.barra .horas{flex:3}.barra .horas+.horas{flex:2.3}.horas button{flex:1;padding:0 3px;font-size:14px;line-height:1.1}}`;
+writeFileSync(dir+'/index.html',`<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Valle y montaña con vida</title>
+<meta name="claude:search" content="Boceto animado de una montaña con osos y su pueblo: río, nubes, banderas, pájaros y faroles se mueven. Abajo, iglesia, kiosko, ceiba, fuente y tiendas en la plaza. Se cambia entre día, tarde y noche y una barra compara el dibujo de hoy con el nuevo. Colores cálidos con contorno marrón.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>${css}</style></head><body>${DEFOSO}<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${DEFS}</defs></svg>
+<header><div class="banda"><div><h1>El valle y la montaña, con vida</h1><p>La montaña conserva su forma y cada cosa sigue en su sitio. Elige la hora: cambia todo lo de abajo.</p></div></div></header>
+<div class="barra banda"><div><div class="horas" role="group" aria-label="Hora del día">${Object.entries(NOMBRES).map(([m,t])=>`<button type="button" data-h="${m}" aria-pressed="${m==='dia'}">${t}</button>`).join('')}</div>
+<div class="horas" role="group" aria-label="La montaña"><button type="button" data-v="1" aria-pressed="true">Con vida</button><button type="button" data-v="0" aria-pressed="false">Como hoy</button></div></div></div>
+<div class="marco" id="m1"><div class="monte" id="monte">${Object.keys(NOMBRES).map(m=>`<div class="hora" data-e="${m}"${m==='dia'?'':' hidden'}><img src="i/monte-${m}.webp" alt="La montaña con vida, ${NOMBRES[m].toLowerCase()}" loading="lazy"><img src="i/montehoy-${m}.webp" alt="" loading="lazy">${vida(m,CUMBRE[m],CUMBRE.rio)}</div>`).join('')}</div></div>
+<section class="banda osc"><div><h2>Los osos, de cerca</h2><p>Es su mismo dibujo. Ahora respiran, miran a los lados y se inclinan; el chico salta de alegría y «Tú» da un brinco de vez en cuando.</p>
+<div class="lupas"><figure><div class="foto"><img src="i/cumbre.webp" alt="Los tres osos de la cumbre" loading="lazy">${deCerca('1090 84 160 134',CUMBRE.dia,'dia','cumbre')}</div></figure><figure><div class="foto"><img src="i/tu.webp" alt="«Tú» en el sendero, con un osezno que lo saluda" loading="lazy">${deCerca('1050 292 160 134',CUMBRE.dia,'dia','tu')}</div></figure></div></div></section>
+<section class="banda osc"><div><h2>El valle, con el estilo de los osos</h2><p>Mueve la barra para comparar con el de hoy.</p><label class="corte" for="corte">Hoy <input id="corte" type="range" min="0" max="100" value="0" aria-label="Cuánto se ve del valle de hoy"></label></div></section>
+<div class="marco"><div class="escena" id="escena">${Object.keys(NOMBRES).map(m=>`<div class="hora" data-e="${m}"${m==='dia'?'':' hidden'}><img src="i/hoy-${m}.webp" alt="La plaza como es hoy, ${NOMBRES[m].toLowerCase()}" loading="lazy"><div class="nuevo"><img src="i/${m}.svg" alt="La plaza con el dibujo nuevo, ${NOMBRES[m].toLowerCase()}" loading="lazy">${vivo(m)}<img src="i/${m}-frente.svg" alt="" loading="lazy"></div></div>`).join('')}<div class="raya fin" id="raya"></div><span class="rot a" id="ra" hidden>Hoy</span><span class="rot b" id="rb">Nuevo</span></div></div>
+<main><section class="banda"><div><h2>De cerca</h2><div class="pares">${PARES.map(([f,t,d])=>`<article><div><h3>${t}</h3><p>${d}</p></div><figure><img src="i/${f}-a.webp" width="840" height="560" alt="${t}, hoy" loading="lazy"><figcaption>Hoy</figcaption></figure><figure><img src="i/${f}-b.webp" width="840" height="560" alt="${t}, con el dibujo nuevo" loading="lazy"><figcaption>Nuevo</figcaption></figure></article>`).join('')}</div></div></section>
+<section class="banda"><div class="cols"><div><h2>Lo que no cambia</h2><ul><li>La forma de la montaña, el camino y la cumbre.</li><li>Dónde está cada cosa y a qué hora pasa.</li><li>El director: pocas cosas se mueven a la vez.</li><li>Con menos efectos o sin tarjeta gráfica, el valle se queda quieto.</li></ul></div>
+<div><h2>Cómo iría en la app</h2><ul><li>Aquí se ve todo a la vez para que lo juzgues. En la app se turnaría: un protagonista y tres cosas lentas.</li><li>El pueblo se pinta una sola vez y el motor mueve solo la luz, el agua, el humo y los osos.</li><li>Lluvia, Navidad y las fiestas se dibujan después, con las mismas piezas.</li><li>Primero en tu monitor. Luego, la versión del teléfono.</li></ul></div>
+<div><h2>Lo que quiero saber</h2><ul><li>Si la montaña tiene el movimiento justo, o quieres más o menos.</li><li>Si te gusta el contorno grueso en las casas o lo prefieres más fino.</li><li>Si el empedrado va bien o prefieres el suelo liso de hoy.</li><li>Si la noche está bien de luz.</li></ul></div></div></section></main>
+<script>{
+const $=i=>document.getElementById(i),c=$('corte'),e=$('escena');
+const corta=()=>{const v=+c.value;e.style.setProperty('--c',v+'%');$('raya').classList.toggle('fin',v<1||v>99);$('ra').hidden=v<8;$('rb').hidden=v>92};
+c.addEventListener('input',corta);
+const marca=(q,b)=>{for(const x of document.querySelectorAll(q))x.setAttribute('aria-pressed',x===b)};
+document.querySelector('.barra').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+if(b.dataset.h){marca('[data-h]',b);for(const x of document.querySelectorAll('[data-e]'))x.hidden=x.dataset.e!==b.dataset.h}
+else{marca('[data-v]',b);$('monte').classList.toggle('antes',b.dataset.v==='0')}});
+const menos=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mira=new IntersectionObserver(l=>{for(const x of l){const q=menos||!x.isIntersecting;x.target.classList.toggle('quieta',q);if(q)x.target.pauseAnimations();else x.target.unpauseAnimations()}});
+for(const v of document.querySelectorAll('svg.viva'))mira.observe(v);
+const m1=$('m1');m1.scrollLeft=(m1.scrollWidth-m1.clientWidth)*.42;
+corta();
+}</script></body></html>`);
