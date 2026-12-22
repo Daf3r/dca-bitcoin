@@ -129,6 +129,7 @@ const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
   eq([avance(29, 100), avance(.29, 1), avance(2099999999999999, 2100000000000000)],
     ['29%', '29%', '99%'], 'fracciones decimales y saldo elevado');
   eq(L69.textoTramo(.9981, .99999, '1M sats'), 'Etapa de 1M sats · de 99.8% a 99.9%.', 'el comprobante no adelanta la llegada');
+  eq(L69.textoTramo(.2, .43, '1,217,500 sats', 'Parada'), 'Parada de 1,217,500 sats · de 20% a 43%.', '(434) y con una parada, lo dice');
 }
 // 85 · Comprobación independiente. Una venta y el gasto de la comisión
 // dejan el mismo precio medio. El traslado no es otra salida.
@@ -828,6 +829,12 @@ eq(ubicacionSats([tr(600)], 1000).partes, [{ id: 0, nombre: 'Mi wallet', sats: 6
     eq([en(23), C.madrugadaPref()], [false, false], 'madrugada: apagada a mano no se pone');
     C.fijarMadrugada(true);
     eq([en(23), C.madrugadaPref()], [true, true], 'madrugada: al volver a automático se pone');
+    // (434) Las noches del 24 y del 31, enteras y hasta las 5:00 del día siguiente, no se atenúa; las de al lado, como siempre.
+    const noche = (d) => { almacen['libro.dia'] = d; return en(23.9); };
+    const madruga = (d) => { almacen['libro.dia'] = d; return en(0.5); };
+    eq(['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-30', '2026-12-31', '2027-01-01'].map(noche), [true, false, true, true, false, true], 'madrugada: ni el 24 ni el 31 por la noche');
+    eq(['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-31', '2027-01-01', '2027-01-02'].map(madruga), [true, false, true, true, false, true], 'madrugada: ni pasada la medianoche de esas dos fiestas');
+    delete almacen['libro.dia'];
     delete almacen['libro.hora'];
   }
   almacen['libro.hora'] = '14.5';

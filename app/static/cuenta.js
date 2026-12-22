@@ -524,7 +524,7 @@ function vestirAjuste(b) {
       }
       sincronizarAccesos();
     };
-    new IntersectionObserver(([entrada]) => $('dc-quien').toggleAttribute('data-visible', entrada.isIntersecting),
+    new IntersectionObserver((avisos) => $('dc-quien').toggleAttribute('data-visible', avisos.at(-1).isIntersecting),
       { root: dCuenta }).observe($('dc-quien'));
     $('cuenta-btn').addEventListener('click', () => {
       actualizarMarca();

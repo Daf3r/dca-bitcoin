@@ -305,7 +305,8 @@ function actualizarParada() {
 }
 const tiempoValle = new MutationObserver(actualizarParada);
 window.addEventListener('libro:dia', actualizarParada);
-new IntersectionObserver(([entrada]) => {
+new IntersectionObserver((avisos) => {
+  const entrada = avisos.at(-1);
   valle.toggleAttribute('data-visible', entrada.isIntersecting);
   if (entrada.isIntersecting) {
     tiempoValle.observe(document.documentElement, { attributeFilter: ['data-cielo', 'data-fase-lluvia', 'data-fiesta'] });

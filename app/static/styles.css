@@ -1628,6 +1628,7 @@ html[data-efectos="todos"] .aviso[data-sello] .osito-sella > .oso { animation: s
   /* En escritorio no flota sobre el contenido: va pegajoso en la columna derecha. */
   .anotar { position: sticky; top: 16px; left: auto; bottom: auto; translate: none; justify-self: start; z-index: 2; }
   .aviso { left: auto; right: 32px; transform: none; bottom: var(--aviso-abajo, 32px); } /* (69) `--aviso-abajo`: por encima de la barra si está abajo (avisar.js) */
+  #aviso[data-efemeride] { position: absolute; top: var(--aviso-arriba, 32px); bottom: auto; } /* 434 · en el borde del paisaje */
 }
 
 /* ------------------------------------------------------------ celebración en la montaña */
@@ -1965,7 +1966,7 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
 .nov-lista li::marker { color: var(--naranja); }
 .nov-resumen { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 18px; padding-top: 12px; border-top: 1px solid var(--s3); }
 .nov-resumen dt { color: var(--txt2); }
-.nov-resumen dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.nov-resumen dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; text-wrap: balance; }
 #nov-ok { background: var(--naranja); border-color: transparent; color: var(--naranja-osc); }
 
 /* Probar la celebración (solo admin, en «Estado del sistema»; campamento 20). */
@@ -4389,7 +4390,7 @@ html[data-contraste="alto"] .cp-papel { --cp-tinta: #17100a; --cp-tinta2: #3d322
 .cp-antes, .cp-despues { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; box-sizing: border-box; }
 .cp-antes { left: calc(var(--p, 0) * 100%); border: 2px solid var(--cp-acento); background: var(--cp-papel); }
 .cp-despues { left: calc(var(--q, 0) * 100%); background: var(--cp-acento); box-shadow: 0 0 0 2px var(--cp-papel); }
-.d-comp .cp-papel .cp-alt p { color: var(--cp-tinta2); }
+.d-comp .cp-papel .cp-alt p { color: var(--cp-tinta2); text-wrap: balance; }
 .d-comp .cp-papel .cp-nota { padding: 10px 0 12px; border-top: 1.5px dashed var(--cp-linea); font: italic 500 1.125rem/1.4 var(--serif); overflow-wrap: anywhere; text-align: center; }
 .cp-etq { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: -4px 0 12px; padding: 0; list-style: none; }
 .cp-etq li { padding: 1px 9px; border: 1px solid var(--cp-linea); border-radius: 999px; font-size: 0.8125rem; color: var(--cp-tinta2); overflow-wrap: anywhere; }
@@ -14103,8 +14104,9 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { di
   #bm-valor { display:block; min-height:1.3em; }
 }
 #bm-sello { width:clamp(38px,16cqi,74px); aspect-ratio:16/13; }
-#bm-valor[data-signo=positivo] { color:var(--sube); }
-#bm-valor[data-signo=negativo] { color:var(--baja); }
+/* 434 · En tinta, con su signo y su lado de la barra. El verde y el rojo, solo si se piden en «Tu cuenta». */
+html[data-ganancia=color] #bm-valor[data-signo=positivo] { color:var(--sube); }
+html[data-ganancia=color] #bm-valor[data-signo=negativo] { color:var(--baja); }
 #bm-sello svg { width:100%; display:block; }
 #bm-calendario {
   justify-content:center; height:var(--toque,48px); min-width:var(--toque,48px);
@@ -14164,8 +14166,8 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { di
 .bm-cuentas summary { padding:12px 0; cursor:pointer; font-size:.89rem; width:fit-content; color:var(--txt); }
 .bm-cuentas summary::marker { color:var(--naranja-txt); }
 .bm-cuentas dt svg { flex:none; width:24px; height:24px; }
-.bm-cuentas [data-signo=positivo] { --bm-tono:var(--sube); }
-.bm-cuentas [data-signo=negativo] { --bm-tono:var(--baja); }
+html[data-ganancia=color] .bm-cuentas [data-signo=positivo] { --bm-tono:var(--sube); }
+html[data-ganancia=color] .bm-cuentas [data-signo=negativo] { --bm-tono:var(--baja); }
 .bm-cuentas dd, #ob-hoja .bm-cuentas dd, .bm-cuentas > strong {
   color:var(--bm-tono,var(--txt)); font-variant-numeric:tabular-nums;
 }

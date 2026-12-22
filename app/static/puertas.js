@@ -52,7 +52,8 @@ $('bm-calendario').addEventListener('click', () => abrirInforme(mesAbierto()));
 $('ob-atajo').addEventListener('click', () => abrirInforme());
 const entrada = $('ob-abrir');
 entrada.addEventListener('click', () => abrirInforme());
-new IntersectionObserver(([v]) => {
+new IntersectionObserver((avisos) => {
+  const v = avisos.at(-1);
   if (v.isIntersecting && !$('ob-portada').firstChild) $('ob-portada').innerHTML = portadaObservatorio();
   entrada.toggleAttribute('data-visible', v.isIntersecting);
 }).observe(entrada);

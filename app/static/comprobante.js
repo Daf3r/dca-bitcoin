@@ -1,9 +1,10 @@
 import { referencia } from './cuentas.js';
-import { satsConUnidad, unidadSats, comisionesDeRed, comprobante, entero, fechaEscrita, hoyISO, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, textoTramo, usdMovimiento, usd, usd0, usdSigno } from './lib.js';
+import { satsConUnidad, unidadSats, textoMeta, comisionesDeRed, comprobante, entero, fechaEscrita, hoyISO, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, textoTramo, usdMovimiento, usd, usd0, usdSigno } from './lib.js';
 import { billete } from './arte-editorial.js';
 import { apacheta } from './arte.js';
 import { selloSemana } from './arte-sellos.js';
 import { copiarTexto } from './copiar.js';
+import { tramoDeCompra } from './rumbo.js';
 import { ico } from './iconos.js';
 import { $, R, S, esAdmin, precioVigente, vozLibro } from './estado.js';
 import { abrirAnularTraslado, abrirHoja } from './hoja.js';
@@ -91,16 +92,24 @@ function avisarEnPapel(texto) {
   a.textContent = texto;
   setTimeout(() => { if (a.textContent === texto) a.textContent = ''; }, 2500);
 }
-/** La regla de la etapa: dónde estaba el saldo antes de este movimiento y dónde quedó (solo compras). */
+/**
+ * La regla del avance: dónde estaba el saldo antes de este movimiento y dónde quedó (solo compras). Si cruzó una etapa de la montaña se
+ * dice la etapa. Si no, la parada de aquel día, la misma meta del Resumen y de la hoja de anotar (434). Sin paradas, la etapa.
+ */
 function pintarAltitud(c) {
   const caja = $('cp-alt');
   caja.hidden = c.tipo !== 'compra';
   if (caja.hidden) return;
-  caja.style.setProperty('--p', c.p.toFixed(3));
-  caja.style.setProperty('--q', c.q.toFixed(3));
+  const parada = c.etapa ? null : tramoDeCompra(R.items, c.id);
+  const { p, q } = parada ?? c;
+  caja.style.setProperty('--p', p.toFixed(3));
+  caja.style.setProperty('--q', q.toFixed(3));
   const meta = (m) => (m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`);
-  $('cp-alt-t').textContent = c.etapa ? `Con esta compra ${vozLibro() ? 'el libro llegó' : 'llegaste'} a ${meta(c.etapa)}.`
-    : textoTramo(c.p, c.q, meta(c.meta));
+  const llega = `Con esta compra ${vozLibro() ? 'el libro llegó' : 'llegaste'} a`;
+  $('cp-alt-t').textContent = c.etapa ? `${llega} ${meta(c.etapa)}.`
+    : !parada ? textoTramo(p, q, meta(c.meta))
+    : parada.llega ? `${llega} la parada de ${textoMeta(parada.m)}.`
+    : q ? textoTramo(p, q, textoMeta(parada.m), 'Parada') : `Próxima parada: ${textoMeta(parada.m)}.`;
 }
 
 // El precio anotado ya incluye la ejecución y los costes de compra.

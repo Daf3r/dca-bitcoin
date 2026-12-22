@@ -204,7 +204,7 @@ $('bm-antes').addEventListener('click',()=>paso(-1));
 $('bm-despues').addEventListener('click',()=>paso(1));
 export function mesAbierto(){return mes;}
 tarjeta.addEventListener('focusin',()=>{if(pendiente)dibujar();});
-new IntersectionObserver(([v])=>{
-  visible=v.isIntersecting;
+new IntersectionObserver(avisos=>{
+  visible=avisos.at(-1).isIntersecting;
   if(visible&&pendiente)dibujar();
 },{rootMargin:'360px 0px'}).observe(tarjeta);

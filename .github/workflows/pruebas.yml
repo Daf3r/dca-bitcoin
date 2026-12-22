@@ -204,6 +204,9 @@ jobs:
         run: |
           node tests/quinta_filtros.mjs
           node tests/quinta_cierre.mjs
+      - name: Decimonovena expedición · Pulido del monitor
+        if: matrix.parte == '3/3'
+        run: node tests/diecinueve_pulido.mjs
       - name: Comparador de informes sin conexión
         if: matrix.parte == '3/3'
         run: node tests/quinta_comparador.mjs

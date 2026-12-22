@@ -1,4 +1,4 @@
-import { satsConUnidad, usdMovimiento, aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, textoMeta, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, parteCustodia, ubicacionSats, usd, usd0 } from './lib.js';
+import { satsConUnidad, avanceEnTexto, usdMovimiento, aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, textoMeta, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, parteCustodia, ubicacionSats, usd, usd0 } from './lib.js';
 import { diaCorto, domingo, rachaTxt } from './cadencia.js';
 export { rachaTxt, semanas } from './cadencia.js';
 import { cuadrar,enPausa } from './cuentas.js';
@@ -17,6 +17,12 @@ import { visitarEstrella } from './historia.js';
 // --------------------------------------------------------------- reportes
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 export const nombreMeta = (m) => (m >= 1e8 ? nombreHito(m) : `${nombreHito(m)} sats`);
+/** 434 · El avance en una frase, hacia la misma parada que enseña el Resumen. Sin paradas, hacia la etapa de la montaña. */
+export function avanceCercano() {
+  const p = rutaCercana().paradas[0];
+  return p ? `Parada de ${textoMeta(p.m)} · ${avanceEnTexto(R.sats, p.m, p.desde)}`
+    : `Etapa de ${nombreMeta(R.etapa)} · ${avanceEnTexto(R.sats, R.etapa, R.etapaPrev)}`;
+}
 
 
 function pintarGanancia() {
@@ -278,12 +284,12 @@ function prepararMirador(tira) {
     window.removeEventListener('beforeprint', dibujar);
   };
   if (typeof IntersectionObserver !== 'function') { dibujar(); return; }
-  ventana = new IntersectionObserver(([e]) => {
-    if (e.isIntersecting) dibujar();
+  ventana = new IntersectionObserver((avisos) => {
+    if (avisos.at(-1).isIntersecting) dibujar();
   }, {rootMargin:'320px 0px'});
   ventana.observe(tira.closest('.rep-const'));
   window.addEventListener('beforeprint', dibujar);
-  new IntersectionObserver(([e]) => vista.classList.toggle('activo', e.isIntersecting)).observe(vista);
+  new IntersectionObserver((avisos) => vista.classList.toggle('activo', avisos.at(-1).isIntersecting)).observe(vista);
 }
 
 // La racha sigue el ritmo habitual. Las compras extra también se pueden visitar,

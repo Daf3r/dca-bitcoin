@@ -2,7 +2,7 @@
 // en el dispositivo a partir de los movimientos ya ordenados del libro.
 import assert from 'node:assert/strict';
 import {textoMeta, textoApertura, resumen,etapaSiguiente,semana} from '../app/static/lib.js';
-import {paradaEstrenada, plazoCercano, rumboDelLibro} from '../app/static/rumbo.js';
+import {paradaEstrenada, plazoCercano, rumboDelLibro, tramoDeCompra} from '../app/static/rumbo.js';
 
 const dia = i=>new Date(Date.UTC(2026,0,5+i)).toISOString().slice(0,10);
 const mov = (d,sats,opts={})=>({id:d+100,fecha:dia(d),tipo:'compra',sats,monto:sats/2000,precio:50000,...opts});
@@ -21,6 +21,29 @@ const valida = (r,saldo)=>{
   }
   assert.ok(!r.ritmo || (Number.isFinite(r.ritmo.porSemana)&&r.ritmo.porSemana>0));
 };
+
+// 434 · El comprobante enseña la parada que la compra tenía delante aquel día.
+{
+  const xs=habitual(14), libro=resumen(xs,50000,xs.at(-1).fecha);
+  const ultima=libro.items.at(-1), hoy=rumboDelLibro(libro,ultima.fecha).paradas[0];
+  const t=tramoDeCompra(libro.items,ultima.id);
+  if(!t.llega)assert.deepEqual([t.m,t.desde],[hoy.m,hoy.desde],'La última compra comparte la meta del Resumen');
+  let llegadas=0;
+  for(const [i,c] of libro.items.entries()){
+    const tr=tramoDeCompra(libro.items,c.id);
+    if(!tr)continue;
+    assert.ok(tr.p>=0&&tr.q<=1&&tr.p<=tr.q,'El avance no retrocede con una compra');
+    assert.equal(tr.llega,tr.q===1);
+    assert.equal(tr.llega?c.satsAcum>=tr.m:c.satsAcum<tr.m,true);
+    if(tr.llega){llegadas++;assert.ok(c.satsAcum-c.sats<tr.m,'La llegada pertenece a la compra que la cruza');}
+    // Lo que se anote después no cambia un recibo ya emitido.
+    assert.deepEqual(tr,tramoDeCompra(libro.items.slice(0,i+1),c.id));
+  }
+  assert.ok(llegadas>=2);
+  assert.equal(tramoDeCompra(libro.items,9999),null);
+  const conVenta=resumen([...xs,mov(14*7,5000,{tipo:'venta'})],50000,dia(14*7));
+  assert.equal(tramoDeCompra(conVenta.items,conVenta.items.at(-1).id),null);
+}
 
 {
   const vacio=plan([]);

@@ -17,8 +17,8 @@ let simulando = false, objetivos = [], clave = '';
 let personalizada = null;
 let hitos = [], visitas = [], enLugares=false;
 let jornadas = [], indice = 0, registro = '', movimientos = null;
-const enVista = new IntersectionObserver(([e]) => {
-  escena.toggleAttribute('data-visible', e.isIntersecting && ventana.open);
+const enVista = new IntersectionObserver((avisos) => {
+  escena.toggleAttribute('data-visible', avisos.at(-1).isIntersecting && ventana.open);
 }, { root: $('ru-contenido') });
 
 function metas() {

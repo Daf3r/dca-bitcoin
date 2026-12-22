@@ -1515,7 +1515,8 @@
 
   /** `libro.madrugada` = `0` lo apaga en este dispositivo; por defecto es automático. */
   const madrugadaPref = () => { try { return localStorage.getItem('libro.madrugada') !== '0'; } catch { return true; } };
-  const madrugadaActiva = (h) => madrugadaPref() && (h >= 22 || h < 5);
+  // 434 · Las noches del 24 y del 31 de diciembre no se atenúa: a las doce el pueblo está de fiesta, con todas sus luces.
+  const madrugadaActiva = (f, h) => madrugadaPref() && (h >= 22 || h < 5) && !/-12-(24|31)$/.test(nocheDe(f, h));
   function fijarMadrugada(on) {
     try { if (on) localStorage.removeItem('libro.madrugada'); else localStorage.setItem('libro.madrugada', '0'); } catch { /* vale para esta visita */ }
     aplicar();
@@ -1623,7 +1624,7 @@
     raiz.toggleAttribute('data-canicula', canicula(d));
     raiz.toggleAttribute('data-cerco', cerco(d, h));
     // Modo madrugada (idea 20): de 22:00 a 5:00 la página se atenúa y se calienta un poco (un velo en el CSS), para abrirla en la cama.
-    raiz.toggleAttribute('data-madrugada', madrugadaActiva(h));
+    raiz.toggleAttribute('data-madrugada', madrugadaActiva(d, h));
     // (Campamento 28) Los osos de la interfaz se duermen de 22:00 a 5:00 aunque el velo esté apagado, y las tardes (13:00 a 18:00) de la
     // época lluviosa sacan su paraguas.
     raiz.toggleAttribute('data-sueno', h >= 22 || h < 5);

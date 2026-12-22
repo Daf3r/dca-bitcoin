@@ -22,8 +22,8 @@ let avisoTimer = 0;
 export const TIEMPO_AVISO = 3500;
 let reconectando = false;
 // La efeméride pertenece al paisaje. No retirar avisos de datos, deshacer ni errores.
-const vistaValle = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([e])=>{
-  if (!e.isIntersecting && $('aviso').hasAttribute('data-efemeride')) avisar('');
+const vistaValle = typeof IntersectionObserver === 'function' ? new IntersectionObserver(avisos=>{
+  if (!avisos.at(-1).isIntersecting && $('aviso').hasAttribute('data-efemeride')) avisar('');
 }) : null;
 
 // En «Todo junto» el botón vive en su propia columna y la barra está
@@ -33,6 +33,17 @@ function situarAviso() {
   const caja = $('aviso');
   if (!caja || caja.hidden || !avisoAncho.matches) return;
   const { left, right, height } = caja.getBoundingClientRect();
+  // 434 · El saludo del calendario cuelga del borde del paisaje y se desplaza con él (el CSS lo pone `absolute`). Fijo abajo a la derecha
+  // caía sobre «Anotar un traslado» a 1920 px, y a 2560 lejos de la montaña de la que habla.
+  if (caja.hasAttribute('data-efemeride')) {
+    let pie = Math.min($('montana').getBoundingClientRect().bottom + height / 2, innerHeight - 12);
+    for (const id of ['barra', 'anotar']) {
+      const r = $(id)?.getBoundingClientRect();
+      if (r?.height && r.right > left && r.left < right && r.top < pie + 12 && r.bottom > pie - height) pie = r.top - 12;
+    }
+    caja.style.setProperty('--aviso-arriba', `${Math.round(pie - height + scrollY)}px`);
+    return;
+  }
   let abajo = 32;
   for (const id of ['barra', 'anotar']) {
     const r = $(id)?.getBoundingClientRect();
@@ -96,7 +107,8 @@ export function avisar(texto, accion = null, temporal = false, { etiqueta = null
   if (texto) {
     situarAviso();
     window.addEventListener('resize', situarAviso);
-    window.addEventListener('scroll', situarAviso, { passive: true });
+    if (efemeride) window.removeEventListener('scroll', situarAviso); // ya va con la página
+    else window.addEventListener('scroll', situarAviso, { passive: true });
   } else {
     window.removeEventListener('resize', situarAviso);
     window.removeEventListener('scroll', situarAviso);
