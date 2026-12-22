@@ -376,10 +376,9 @@ try {
   const conflicto=q.waitForResponse(r=>r.request().method()==='DELETE');
   await q.click('#d-borrar [value=si]');
   assert.equal((await conflicto).status(),409);
-  await q.waitForFunction(async esperado=>{
-    const {R}=await import(document.querySelector('link[href*="/estado.js"]').href);
-    return R.sats===esperado;
-  },inicio-9600);
+  // Con una función async no esperaría: la promesa ya cuenta como cierta. `R` se reasigna, así que se mira en el módulo.
+  const estado=await q.evaluateHandle(()=>import(document.querySelector('link[href*="/estado.js"]').href));
+  await q.waitForFunction(({estado:m,esperado})=>m.R.sats===esperado,{estado,esperado:inicio-9600});
   assert.match(await q.innerText('#hoja-error'),/saldo/i);
   assert.equal(await q.inputValue('#h-sats'),'50,000');
   await q.click('#h-borrar');

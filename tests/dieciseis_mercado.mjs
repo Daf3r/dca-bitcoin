@@ -147,10 +147,9 @@ try {
       const antes=await posicion();
       assert.ok(antes.activo);
       cierres.resolve();
-      await p.waitForFunction(async()=>{
-        const {S}=await import(document.querySelector('link[href^="/estado.js"]').href);
-        return S.histEstado!=='cargando';
-      });
+      // Con una función async no esperaría: la promesa ya cuenta como cierta.
+      const estado=await p.evaluateHandle(async()=>(await import(document.querySelector('link[href^="/estado.js"]').href)).S);
+      await p.waitForFunction(s=>s.histEstado!=='cargando',estado);
       const despues=await posicion();
       assert.ok(despues.activo && Math.abs(antes.y-despues.y)<=1,JSON.stringify({width,antes,despues}));
       assert.equal(await primera.inputValue(),'2026-12');
