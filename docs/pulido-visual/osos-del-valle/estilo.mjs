@@ -1,4 +1,4 @@
-export const CSSOSO=`.sil *{fill:var(--l)!important;stroke:var(--l)!important;stroke-width:3.200;stroke-linejoin:round;opacity:1!important}.sil .m,.sil path[fill="none"]{fill:none!important;stroke-width:var(--w,3.200)}
+export const CSSOSO=`.sil .halo{display:none}.sil *{fill:var(--l)!important;stroke:var(--l)!important;stroke-width:3.200;stroke-linejoin:round;opacity:1!important}.sil .m,.sil path[fill="none"]{fill:none!important;stroke-width:var(--w,3.200)}
 .contra{transform:translate(0,-2.600px)}.contra *{stroke-width:5}
 .ojo{transform-box:fill-box;transform-origin:50% 60%;animation:parpadea 4.800s infinite}.cue{animation:respira 3.600s ease-in-out infinite}
 .oi{transform-box:fill-box;transform-origin:70% 90%;animation:orejea 7s infinite}.od{transform-box:fill-box;transform-origin:30% 90%;animation:orejea 7s -2.300s infinite}

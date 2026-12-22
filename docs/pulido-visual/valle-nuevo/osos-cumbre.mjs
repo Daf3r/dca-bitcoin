@@ -1,5 +1,5 @@
 // Los osos de la montaña con el dibujo de los del valle: los tres de la cumbre y «Tú». Cada uno conserva lo que lo hace él.
-import {oso,GORROS,el,pa,li,bor,os,cl,B} from '../osos-del-valle/oso.mjs';
+import {oso,el,pa,li,bor,os,cl,B} from '../osos-del-valle/oso.mjs';
 import '../osos-del-valle/ropa.mjs';
 const NAR='#ff8f2e',ROJ='#d8432f',MAR='#1c4d70',CEL='#79c4e8',ORO='#ffce5a',BLA='#fffaf2',SOM='#d6c5b9',PIEL='#f0a98e',CAQ='#b98b54';
 /** Sentado con pantalón: el bajo de la pernera y la suela de la bota, con su dibujo. */
@@ -10,14 +10,6 @@ const planta=(x,g)=>`<g transform="translate(${x} -5) rotate(${g})">${el(0,0,9.6
 const patas=planta(-19,-12)+planta(19.500,12);
 /** La montaña bordada: el emblema del guía y el parche de la gorra de «Tú». */
 const pico=(x,y,k,a,b)=>`<g transform="translate(${x} ${y}) scale(${k})">${pa('M-9 6-2-7 2-1 4.500-4.500 10 6Z',a,bor(a,1))}${pa('M-4.500-2.300-2-7 .500-3.300-1.200-1.700-2.700-3Z',b)}</g>`;
-Object.assign(GORROS,{
- // la gorra azul de «Tú»: cinta roja y rombo naranja
- gorra:v=>v==='espalda'?[pa('M-26-78C-27-100-11-107 1-107 14-107 28-100 27-79 12-72-12-72-26-78Z',MAR,bor('#0f3149'))+li('M-26-80Q0-72 27-81',ROJ,5.500),'']
-  :[pa('M-25-83C-28-103-10-108.500 4-107.500 21-106 30-96 27.500-83 10-90-8-90-25-83Z',MAR,bor('#0f3149'))+pa('M-25-83C-28-99-17-105.500-8-107-15-99-16-92-12.500-87Z',os(MAR,.28))+pa('M14-106C22-103 28-95 27-85L22-87C23-95 20-101 14-106Z',cl(MAR,.18))+pa('M-25.500-88Q1-96.500 28-88V-82Q1-90.500-25.500-81.500Z',ROJ,bor('#8f2620',1))+li('M-22-86.500Q1-93.500 25-86.500','#ff8d70',1.200)
-   +`<g transform="translate(5-98.500)">${pa('M0-6.200 7.200 0 0 6.200-7.200 0Z',NAR,bor('#a8500f',1.100))}${pa('M0-3.400 3.900 0 0 3.400-3.900 0Z','#ffd9a0')}</g>`,''],
- // la palma del guía en marzo y abril, y el gorrito de cumpleaños
- fiesta:()=>[`<g transform="translate(4-94) rotate(8)">${pa('M-12 0Q0 4 12 0L0-27Z',NAR,bor('#a8500f'))}${pa('M-12 0Q-8 1.500-4 1.900L0-27Z',os(NAR,.18))}${[[-3,-6],[3,-11],[1,-2],[-1,-15]].map(([x,y])=>el(x,y,1.700,1.700,B)).join('')}${el(0,-28,4,4,ORO,bor('#c98a24',1))}</g>`,''],
-});
 const bufanda=pa('M-21-52C-10-45 14-44 26-53L27-45C14-35-10-35-22-43Z',ROJ,bor('#8f2620'))+pa('M-21-52C-14-47.500-8-46-2-45.700L-3-37.500C-11-37.700-18-40-22-43Z',os(ROJ,.2))+pa('M9-43 6-21 16-19.500 19-43Z',ROJ,bor('#8f2620'))+li('M7.500-33 17.500-32M6.800-27 16.800-25.500','#ffe3b0',2.200)+li('M7-20.500v4M11-20v4M15-19.500v4',ROJ,1.600);
 const con=(base,{esc=1,...o})=>oso({...base,...o,k:(base.k||1)*esc,bi:{...base.bi,...o.bi},bd:{...base.bd,...o.bd},cab:{...base.cab,...o.cab},frente:(o.v==='espalda'?'':base.frente||'')+(o.frio?bufanda:'')+(o.frente||'')});
 /** Sentados de espaldas: la cadera redonda y los talones que asoman. */

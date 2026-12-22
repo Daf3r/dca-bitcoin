@@ -1,6 +1,7 @@
 // Los osos del valle. Cada función devuelve SVG como texto. Los pies van en (0,0), el oso mide unos 100 de alto y mira a la
 // derecha. Las articulaciones llevan clase (`bz`, `co`, `cosa`, `pi`, `pie`, `cab`, `ojo`, `oreja`…) y su eje en `data-p`: `muneco.js`
 // pinta cada pieza una sola vez y después mueve las articulaciones. El boceto está en docs/pulido-visual/osos-del-valle.
+import { sombreros } from './arte-gorros.js';
 const n1=(n)=>+n.toFixed(2);
 const rgb=h=>{h=h.slice(1);if(h.length===3)h=[...h].map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
 const hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
@@ -58,24 +59,18 @@ function rasgos(v,c,o){
     +(arruga?li('M-10.500-71.500l-3-1M-10.200-69l-3 .800',c.som,1.39):'')+(harina?el(-7,-66,3.400,2.200,'#ffffff')+el(-3.500,-64,1.300,1.100,'#ffffff')+el(21,-89,2,1.300,'#ffffff'):'')
     +(gafas?`<circle cx="-2" cy="-${o.gafaY||72}" r="8" fill="#ffffff" fill-opacity=".26" stroke="${gafas}" stroke-width="2"/><circle cx="20" cy="-${(o.gafaY||72)+1}" r="7.200" fill="#ffffff" fill-opacity=".26" stroke="${gafas}" stroke-width="2"/>`+li(`M6-${(o.gafaY||72)+1.500}q3.300-2.400 6.800 0M-10-${(o.gafaY||72)+1}l-15-2.500`,gafas,1.900)+li(`M-6.500-${(o.gafaY||72)+3}l3-2.500`,'#ffffff',1.39):'');
 }
+function oreja(c,x,y,r,den,cls){return `<g class="oreja ${cls}" data-p="${n1(x+(cls==='oi'?.4:-.4)*r)} ${n1(y+.8*r)}">${el(x,y,r,n1(r*1.020),c.pelo,bor(c.som,1))}${den?el(n1(x+.59),n1(y+1),n1(r*.560),n1(r*.59),ORE):pa(`M${x-r} ${y}a${r} ${r} 0 0 1 ${r} ${-r}q-3 ${r} 0 ${2*r}a${r} ${r} 0 0 1 ${-r} ${-r}z`,c.som,'opacity=".6"')}</g>`;}
 function cabeza(v,c,o={}){
-  const g=o.gorro?GORROS[o.gorro](v,c):['',''],oreja=(x,y,r,den,cls)=>`<g class="oreja ${cls}" data-p="${n1(x+(cls==='oi'?.4:-.4)*r)} ${n1(y+.8*r)}">${el(x,y,r,n1(r*1.020),c.pelo,bor(c.som,1))}${den?el(n1(x+.59),n1(y+1),n1(r*.560),n1(r*.59),ORE):pa(`M${x-r} ${y}a${r} ${r} 0 0 1 ${r} ${-r}q-3 ${r} 0 ${2*r}a${r} ${r} 0 0 1 ${-r} ${-r}z`,c.som,'opacity=".6"')}</g>`;
-  const orejas=v==='perfil'||g[2]?'':oreja(-20.500,-90,9.600,v!=='espalda','oi')+oreja(20.500,-91.500,9,v!=='espalda','od');
+  const g=o.gorro?GORROS[o.gorro](v,c):['',''];
+  const orejas=v==='perfil'||g[2]?'':oreja(c,-20.500,-90,9.600,v!=='espalda','oi')+oreja(c,20.500,-91.500,9,v!=='espalda','od');
   const base=pa(CAB[v],c.som)+`<g clip-path="url(#k-${v})">${v==='perfil'?el(14,-75,31,28,c.pelo):el(v==='espalda'?9:8,-74.500,30,28,c.pelo)}${v==='perfil'?pa('M8-98C20-95 24-86 25-79 21-86 16-92 5-95Z',c.luz):pa('M10-98C24-95 32-82 31-66 28-80 21-91 6-95Z',c.luz)}${v==='espalda'?li('M-8-62q3 4 0 8M0-60q3 4 0 9M8-62q3 4 0 8',c.som,1.700,'opacity=".7"'):''}</g>`;
-  return `<g class="cab" transform="translate(0 -47)" data-r="${o.giro||0}" data-k="${o.k||1}"><g transform="translate(0 47)">${g[1]}${orejas}${base}${v==='perfil'&&!g[2]?oreja(-7,-91,9.300,true,'oi'):''}${v==='espalda'?'':rasgos(v,c,o)}${g[0]}</g></g>`;
+  return `<g class="cab" transform="translate(0 -47)" data-r="${o.giro||0}" data-k="${o.k||1}"><g transform="translate(0 47)">${g[1]}${orejas}${base}${v==='perfil'&&!g[2]?oreja(c,-7,-91,9.300,true,'oi'):''}${v==='espalda'?'':rasgos(v,c,o)}${g[0]}</g></g>`;
 }
 const B='#fffdf6';
-const GORROS={ // [delante, detrás]
- pan:()=>[pa('M-19-87C-33-90-33-109-17-109-15-121 4-123 8-114 18-121 33-112 28-101 34-95 29-87 20-87.500Z',B,bor('#e2d5c4',1.100))+pa('M-19-87C-33-90-33-109-17-109-22-101-19-93-12-87.600Z','#e0d2c2')+li('M-8-103q-2 8 0 14M4-107q0 9 1 17M16-103q2 7 0 13','#d8c9b8',1.700)+pa('M-20-90Q0-83.500 21-91.500L20-82Q0-75-19-81Z','#f6ecdd',bor('#e2d5c4',1.100))+pa('M11-88.300 21-91.500 20-82 11-79.300Z',B),''],
- palma:()=>[pa('M-43-83C-28-93 28-94 46-85 34-74.500-26-73-43-83Z','#e6b458',bor('#b98134'))+pa('M-43-83C-26-77.500 28-78.500 46-85 34-74.500-26-73-43-83Z','#b9803a')+pa('M-19-85C-20-106-9-111 0-106 10-111 23-106 22-87 9-81.500-8-81-19-85Z','#f2c971',bor('#b98134'))+pa('M-19-85C-20-103-12-109-4-107.500-12-100-13-90-10-82.600Z','#cf9a45')+li('M-3-103q-3 8-2 16M7-105q0 9 1 18M15-102q2 7 1 13','#d8a24b',1.200)+pa('M-19.500-90Q2-83 22-92V-86.500Q2-77.500-19-84.500Z','#b23f2c')+`<g transform="translate(15-89) rotate(-10)">${el(0,0,3.200,4.200,'#ffffff')}${pa('M-3.200 0a3.200 4.200 0 0 0 6.400 0z','#e2452f')}${li('M0-4v-4','#7a5a3a',1.200)}</g>`,''],
- paja:()=>[pa('M-34-85C-18-91 20-92 37-87 22-79.500-18-78-34-85Z','#eec56c',bor('#b98134'))+pa('M-34-85C-18-81 20-82 37-87 22-79.500-18-78-34-85Z','#c08a3e')+pa('M-17-86V-103Q2-107.500 20-104.500V-88Q2-81.500-17-86Z','#f7da92',bor('#b98134'))+pa('M-17-86V-103L-8-104.700V-84.200Z','#dcb05c')+pa('M-17-93Q2-88 20-95V-87.500Q2-81.500-17-86Z','#146a75')+pa('M-17-93Q-13-91.900-8-91.300V-84.200L-17-86Z','#0e4c57'),''],
- cartero:(v)=>v==='espalda'?[pa('M-25-80C-26-102-10-107 1-107 13-107 27-101 27-81Q2-74-25-80Z','#2c69a8',bor('#2c69a8'))+pa('M-25-80C-26-97-17-104-8-106-15-97-15-86-11-77.500Z','#1f4d80')+li('M1-107V-77','#1f4d80',1.300)+el(1,-107,2.400,1.700,'#1f4d80'),'']
-  :[pa('M-24-84C-27-103-9-108 4-106 20-105 28-95 26-85 9-90-8-90-24-84Z','#2c69a8',bor('#2c69a8'))+pa('M-24-84C-27-98-17-104.500-8-106-15-98-16-91-13-87.200Z','#1f4d80')+li('M4-106q8 6 9 17','#1f4d80',1.200)+pa('M-24-87.500Q0-95 26-88.500V-84Q0-90.500-24-83Z','#17233a')+pa('M3-88.500C16-91 33-87.500 38-80 27-80.500 13-82 2-83.500Z','#17233a',bor('#17233a'))+li('M10-86.500q12-.500 20 3','#45587a',1.300)+pa('M5-101.500 7.300-98 11.300-97.500 8.500-94.500 9-90.500 5-92.300 1.300-90.500 2-94.500-1-97.500 3-98Z','#ffce5a',bor('#c98a24',.9)),''],
- mono:()=>[pa('M-22-84C-20-95-8-99 3-98 15-98 24-93 26-84 18-91 10-92 2-89-8-92-16-90-22-84Z','#cfc5c8',bor('#a898a0',1))+li('M2-89q2-5 1-9M-12-90q-1-4 3-7M15-91q0-4-4-6.500','#b4a6ac',1.200),el(-5,-104,11,9.500,'#cfc5c8',bor('#a898a0',1))+pa('M-15.500-104a10.500 9.500 0 0 1 9-9.300q-4 9 1 18.600a10.500 9.500 0 0 1-10-9.300z','#b4a6ac')+li('M-8-108q7-2 10 3M-9-103q6-2 10 2','#a898a0',1.100)+li('M-20-110 10-99','#c0392b',2)+el(-20,-110,2.600,2.600,'#ffce5a')],
+const GORROS={ // [delante, detrás, 1 si el sombrero pone las orejas]
  flor:()=>[`<g transform="translate(-18-91)">${pa('M5 6q9 0 11 7-9 2-13-3z','#1f8f6b')}${[0,72,144,216,288].map(a=>`<g transform="rotate(${a})">${pa('M0 0C-6-3-5-11 0-11 5-11 6-3 0 0Z','#ef5a4c',bor('#ef5a4c',.9))}</g>`).join('')}${el(0,0,3,3,'#ffce5a')}</g>`,''],
- charro:()=>[pa('M-47-89C-43-79-22-76 1-76 26-76 45-80 49-91 38-84 24-85 19-87L12-113Q2-118-9-113L-17-87C-23-85-38-82-47-89Z','#5b2430',bor('#5b2430'))+pa('M-47-89C-43-79-22-76 1-76 26-76 45-80 49-91 45-86 28-80 1-80-22-80-41-83-47-89Z','#3e1622')+li('M-41-83.500C-28-78.500 28-78 43-85','#ffce5a',1.700,'stroke-dasharray=".1 4.200"')+pa('M-17-90Q1-84 19-91V-86.500Q1-79.500-17-86Z','#ffce5a')+li('M-3-109q4 4 8 0M1-106v12','#ffce5a',1.500)+pa('M-17-87-9-113Q-6-114.500-3-115-9-100-8-84.500Z','#3e1622','opacity=".55"'),''],
  mechon:()=>[li('M3-97q-6-6-1-11M5-97q4-4 7-6','#a9897a',3.200)+li('M3-97q-6-6-1-11M5-97q4-4 7-6','#fffaf2',2),''],
- lazo:(v)=>[`<g transform="translate(${v==='espalda'?0:-9}-97) rotate(-8)">${pa('M0 0C-15-12-19 8 0 1 19 8 15-12 0 0Z','#ef6f8f',bor('#ef6f8f'))}${el(0,0,3.400,3.400,'#ffce5a',bor('#c98a24',.9))}</g>`,''],
+ ...sombreros({el,pa,li,bor,os,cl,B,oreja}),
 };
 function brazo(x,y,{a=8,b=-8,cosa='',puno,corta,col,l='d',det,mano='',rayas},c){
   const e=bor(col),p=bor(c.som,1.100);
@@ -126,7 +121,7 @@ export const VECINOS={
  pescador:(o={})=>con({w:.930,piel:'crema',ropa:'#f3ead8',pant:'#e3a72f',bota:'#2f6b57',alta:true,rayas:'#2a5f87',puno:'#2a5f87',bi:{a:40,b:-52,cosa:PEZ},bd:{a:-22,b:-72,cosa:CANA},
   cuerpo:li('M-22-44H22M-24-38H24M-24-32H-12M12-32H24','#2a5f87',2.600)+pa('M-13-42H15L17-30C24-28 24-21 22-17Q0-10-22-17C-24-22-22-28-15-30Z','#f0b63c',bor('#c98a1e'))+pa('M-13-42H-6C-11-30-11-20-8-13.500L-22-17C-24-22-22-28-15-30Z','#cf9426')+li('M-11-41-14-52M13-41 15-52','#f0b63c',4.200)+el(-10.500,-39.500,1.900,1.900,'#5b6b7a')+el(12.500,-39.500,1.900,1.900,'#5b6b7a')+pa('M-5-33H9V-25Q2-21.500-5-25Z','#e0a22c',bor('#c98a1e',1)),
   espalda:li('M-22-44H22M-24-38H24','#2a5f87',2.600)+pa('M-22-32Q0-28 22-32L22-17Q0-10-22-17Z','#f0b63c',bor('#c98a1e'))+li('M-14-31 12-52M14-31-12-52','#e0a22c',4.200),
-  cab:{gorro:'palma',cejas:'#a87b58',cejaW:3.400,barba:'#efe2d2',ojos:'entre',boca:'calma'}},o),
+  cab:{gorro:'pesca',cejas:'#a87b58',cejaW:3.400,barba:'#efe2d2',ojos:'entre',boca:'calma'}},o),
  globero:(o={})=>con({w:1.020,ropa:'#fff8ea',pant:'#17757e',puno:'#d3432f',bi:{a:24,b:-46},bd:{a:-112,b:-34,cosa:RAMO,det:true},
   cuerpo:['M-14-52C-21-43-25-30-23-19-20-15.500-14-14-7-13.700L-5-50Z','M14-52C21-43 25-30 23-19 20-15.500 16-14 11-13.700L8-50Z'].map((d,i)=>pa(d,i?'#e04a35':'#b9362a',bor('#8f2620'))).join('')+li('M-14-46q-5 14-4 29M14-47q5 14 4 30','#ffe1c4',2)+el(1.500,-34,1.500,1.500,'#c9a56a')+el(2,-27,1.500,1.500,'#c9a56a')+el(2,-20,1.500,1.500,'#c9a56a')+pa('M1.500-46C-8-53-10-40 1.500-44.500 13-40 11-53 1.500-46Z','#17233a',bor('#17233a',.900))+pa('M8-25H18L17-16Q13-14 9-16Z','#8a5626',bor('#5a3013'))+li('M9-23.500h8','#ffce5a',1.500),
   espalda:pa('M-14-52C-21-43-25-30-23-19-20-13 20-13 23-19 25-30 21-43 14-52Z','#e04a35',bor('#8f2620'))+li('M0-51V-15M-11-50q-4 16-3 34M11-50q4 16 3 34','#ffe1c4',2)+li('M-9-26H9','#8f2620',3),

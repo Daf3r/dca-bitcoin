@@ -5,6 +5,7 @@ Boceto del 22 dic 2026. **Ya está en la app**: el dibujo pasó a `arte-oso.js` 
 | Archivo | Qué tiene |
 |---|---|
 | `oso.mjs` | El oso (tres vistas, brazos y piernas con articulación, gestos de la cara), los ocho vecinos y la luz de día, tarde, noche y lluvia |
+| `gorros.mjs` | Los sombreros: es el archivo de la app (`app/static/arte-gorros.js`) |
 | `ropa.mjs` | El ropero: lluvia, Nochebuena, disfraces de diciembre y 15 de septiembre |
 | `estilo.mjs` | Los movimientos, en CSS: solo `transform` y `opacity` |
 | `pagina.mjs` | La página con los cinco eventos (globos, Nochebuena, aguacero, cine y boda), el reparto y los gestos |

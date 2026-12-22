@@ -16,6 +16,7 @@ Los vecinos del pueblo, los que caminan y los que están en su sitio, pasan al d
 | Archivo | Qué hace |
 |---|---|
 | `arte-oso.js` | El oso: SVG como texto, con clases en cada articulación (`bz`, `co`, `pi`, `cab`, `ojo`…) y su eje en `data-p`. Tres vistas y nueve vecinos |
+| `arte-gorros.js` | Los sombreros, tocados y peinados, en sus tres vistas |
 | `vestuario-oso.js` | Los papeles de quien camina (pan, correo, farol, flores…), la lluvia y la Navidad. `repartir` no repite oso |
 | `vestuario-vecinos.js` | Los 121 tipos de vecino quieto: `elenco` mira lo que lleva cada uno (`arte-vecinos.js: despiece`) y le pone el oso que toca. Lo que carga y no tiene dibujo propio conserva su forma de siempre |
 | `muneco.js` | Convierte ese SVG en una lámina de piezas, una sola vez (unos 7 ms por oso). La CSP no deja usar un SVG como imagen, así que lo recorre y lo pinta con Canvas 2D |
@@ -37,6 +38,15 @@ Los vecinos del pueblo, los que caminan y los que están en su sitio, pasan al d
 - Los dos que se encuentran dejan más sitio (`calle-viva.js: dejarSitio`): los osos nuevos son más anchos.
 - Al cambiar de turno ya no camina un vecino de un sitio a otro (campamento 49): con motor, entran y salen fundiéndose.
 - El contorno engorda cuando el oso se ve pequeño, para que se siga leyendo de lejos.
+
+## Los sombreros
+
+El dueño vio «raritos» algunos sombreros. Se rehicieron todos en `app/static/arte-gorros.js`, y el boceto usa ese mismo archivo: hay un solo dibujo. Las reglas:
+
+- El ala es un óvalo con canto en sombra y la copa es redonda; nada de tiras planas.
+- Las orejas asoman siempre: sobre el ala o, con gorra, chacó y gorro de panadera, por detrás y a los lados. Un sombrero que las coloca él mismo devuelve `1` como tercer valor. El gorro de Navidad y las capuchas las tapan.
+- De espaldas se dibuja la parte de atrás: sin visera, sin estrella y con el pelo o el pañuelo cayendo.
+- El corcho de pesca es solo del pescador (`pesca`); los demás llevan `palma`.
 
 ## El color
 

@@ -53,7 +53,7 @@ const escenas={
    [262,N.reno({...T,x:196,y:262,k:M*.680,cls:'d1 baila'})],
    [284,N.gorro({...T,x:152,y:286,k:F,cls:'toca'})],[286,N.estrellita({...T,x:236,y:289,k:F*.620,f:1,cls:'baila d2'})],
    [276,V.panadera({...T,x:428,y:278,k:M,cls:'d1 junto2',frente:'',bi:{a:16,b:-12},bd:{a:-58,b:-40},cab:{gorro:'navidad',...fel}})],
-   [277,V.cartero({...T,x:460,y:279,k:M,f:-1,cls:'junto2',cuerpo:'',ropa:'#1f8f6b',puno:'#fffdf6',bi:{a:16,b:-12},bd:{a:-58,b:-40},cab:{gorro:'navidadV',...fel}})],
+   [277,V.cartero({...T,x:460,y:279,k:M,f:-1,cls:'junto2',cuerpo:'',ropa:'#1f8f6b',puno:'#fffdf6',bi:{a:16,b:-12},bd:{a:-58,b:-40},cab:{gorro:'navidadVerde',...fel}})],
    [285,N.taza({...T,x:522,y:286,k:F*.840,f:-1,cls:'d3 curioso'})],[262,D.metal({...T,x:496,y:254,k:M*.680,f:-1,cls:'d2'})],
    [287,`<g class="r0">${N.regalo({...T,x:300,y:288,k:F*.940,cls:'d1'})}</g><g class="r1">${N.regalo({...T,x:300,y:288,k:F*.940,cls:'d1',bd:{a:-18,b:-14,cosa:''},cab:{ojos:'feliz'}})}</g>`],
    [288,`<g class="r0">${D.indita({...T,x:347,y:290,k:F*.620,f:-1,cls:'curioso',bd:{a:-60,b:-40,cosa:''},cab:{gorro:'lazo'}})}</g><g class="r1">${D.indita({...T,x:347,y:290,k:F*.620,f:-1,cls:'salta',bi:{a:44,b:-88,cosa:''},bd:{a:-36,b:-70,cosa:cinta},cab:{gorro:'lazo',...fel}})}</g>`],

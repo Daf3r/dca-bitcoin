@@ -5,6 +5,7 @@ import {vida,deCerca,MOMENTOS,CSSVIDA} from './montana-viva.mjs';
 import {valle,DEFS} from './valle.mjs';
 import {VECINOS as V,DEFS as DEFOSO} from '../osos-del-valle/oso.mjs';
 import {CSSOSO} from '../osos-del-valle/estilo.mjs';
+import {ROPERO as R} from '../osos-del-valle/ropa.mjs';
 const dir=process.argv[2],CUMBRE=JSON.parse(readFileSync(process.argv[3],'utf8'));mkdirSync(dir+'/i',{recursive:true});
 const NOMBRES={dia:'Día',tarde:'Tarde',noche:'Noche'};
 const svg=c=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 444"><defs>${DEFS}</defs>${c}</svg>`;
@@ -18,6 +19,7 @@ const lumbre=[[422,196,46],[637,194,48],[1108,266,40],[166,156,34]].map(([x,y,r]
 const vivo=m=>{const v=valle(m),g=GENTE[m].map(([n,o])=>[o.y,V[n]({...o,luz:m})]);
  return `<svg class="viva" viewBox="0 0 1280 444" aria-hidden="true">${m==='noche'?lumbre:humo}${[...g,[367,v.cerca]].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}</svg>`};
 for(const m in NOMBRES){const v=valle(m);writeFileSync(`${dir}/i/${m}.svg`,svg(v.medio));writeFileSync(`${dir}/i/${m}-frente.svg`,svg(v.frente))}
+const SOMBREROS=[['Panadera',V.panadera()],['Cartero',V.cartero()],['Pescador',V.pescador()],['Vendedor',V.globero()],['Músico',V.musico()],['Abuela',V.abuela({k:1})],['Novia',V.novia({y:-22})],['Osezna',V.osezna({k:1,y:-4})],['Nochebuena',R.navidad.q.regalo({y:4})],['Pastor',R.disfraz.q.pastor({k:1})],['Indita',R.disfraz.q.indita({k:1})],['Desfile',R.septiembre.q.tambor({y:0,k:.9})]];
 const PARES=[['casas','Casas y tiendas','Teja por teja, puerta con marco, macetas y el pan en la ventana. Cada tienda se reconoce de lejos.'],['iglesia','Iglesia y fuente','El mismo sitio y la misma silueta, con campana, vitral y buganvilla. El agua se mueve.'],['arbol','La ceiba y el kiosko','Copa con volumen, raíces y una guirnalda de luces entre los faroles.'],['luces','La noche','Las ventanas encendidas, luz en el suelo y faroles que titilan apenas.']];
 const css=`
 :root{color-scheme:light dark;--bg:light-dark(#f8f3e9,#06171f);--ink:light-dark(#0c3139,#fff7e8);--ink2:light-dark(#41595d,#bcd0d3);--raya:light-dark(#d6dcd2,#28505c);--hoja:light-dark(#fffdf7,#0e2832);--nar:#ff902f}
@@ -30,7 +32,7 @@ header{background:#0c3a44;color:#fff7e8}header .banda{padding-block:clamp(20px,2
 .osc{background:#0c3a44;color:#fff7e8;padding-block:clamp(18px,2.4vw,30px)!important;border:0!important}.osc p{color:#d5e4e4;margin-top:6px}.osc .corte{margin-top:6px}
 .monte{position:relative;width:min(100%,calc(82vh*1.5455));min-width:760px;aspect-ratio:1360/880;margin-inline:auto;overflow:hidden}
 .monte .hora img:nth-of-type(2){opacity:0}.monte.antes .hora img:nth-of-type(2){opacity:1}.monte.antes svg.viva{visibility:hidden}
-.lupas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}.lupas figure,.momentos figure{border:0;color:var(--ink)}.lupas .foto{position:relative;aspect-ratio:1}.sub{margin-top:28px}.momentos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}.momentos svg{display:block;width:100%}.momentos small{display:block;font:400 15px/1.35 "Instrument Sans",system-ui,sans-serif;color:var(--ink2)}.lupas .foto>*{position:absolute;inset:0;width:100%;height:100%}
+.sombreros{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:18px}.sombreros figure{border:0;color:var(--ink)}.sombreros svg{display:block;width:100%;background:#bfe3df}.lupas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}.lupas figure,.momentos figure{border:0;color:var(--ink)}.lupas .foto{position:relative;aspect-ratio:1}.sub{margin-top:28px}.momentos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}.momentos svg{display:block;width:100%}.momentos small{display:block;font:400 15px/1.35 "Instrument Sans",system-ui,sans-serif;color:var(--ink2)}.lupas .foto>*{position:absolute;inset:0;width:100%;height:100%}
 .horas{display:flex;background:#082a32;border-radius:16px;padding:4px}.horas button{font:600 16px "Instrument Sans",system-ui,sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:12px;background:none;color:#fff7e8;cursor:pointer}.horas button[aria-pressed=true]{background:#fff7e8;color:#0c3139}
 .corte{display:flex;align-items:center;gap:12px;font-weight:600;flex:1 1 300px;max-width:520px}.corte input{flex:1;height:48px;accent-color:var(--nar);cursor:ew-resize}
 button:focus-visible,input:focus-visible{outline:3px solid var(--nar);outline-offset:2px}
@@ -49,7 +51,7 @@ ${CSSVIDA}
 .chorro{animation:chorro .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}@keyframes chorro{from{transform:scaleY(.985)}to{transform:scaleY(1.02)}}.barco{animation:barco 4.6s ease-in-out infinite alternate}@keyframes barco{from{transform:translate(-3px,.6px)}to{transform:translate(9px,-.8px)}}
 .lumbre{animation:lumbre 3.2s ease-in-out infinite alternate}.l1{animation-delay:-1.3s}.l2{animation-delay:-2.2s}.l3{animation-delay:-.7s}@keyframes lumbre{0%{opacity:.25}45%{opacity:.6}60%{opacity:.4}100%{opacity:.7}}
 @media(prefers-reduced-motion:reduce){.viva *{animation:none!important}}
-@media(max-width:900px){.lupas,.momentos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lupas,.momentos{grid-template-columns:repeat(2,minmax(0,1fr))}.sombreros{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.lupas figcaption,.momentos figcaption{padding:7px 9px;font-size:15px}.barra>div{flex-wrap:nowrap;gap:6px}.barra .horas{flex:3}.barra .horas+.horas{flex:2.3}.horas button{flex:1;padding:0 3px;font-size:14px;line-height:1.1}}`;
 writeFileSync(dir+'/index.html',`<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Valle y montaña con vida</title>
@@ -64,7 +66,9 @@ writeFileSync(dir+'/index.html',`<!DOCTYPE html>
 <section class="banda osc"><div><h2>Los osos de la montaña</h2><p>Los mismos cuatro, blancos y dibujados como los del valle. Arriba, el de la camisita celeste, el guía y el chiquitín, todo blanco. En el sendero, «Tú», que ahora sube de pie.</p>
 <div class="lupas">${[['cumbre','1132 128 90 90','Cumbre'],['tu','1072 288 90 90','«Tú»']].flatMap(([q,caja,t])=>[1,0].map(h=>`<figure><div class="foto"><img src="i/${q}-cerca.webp" alt="${t}, ${h?'como hoy':'con el dibujo nuevo'}" loading="lazy">${deCerca(caja,CUMBRE.dia,'dia',q,h)}</div><figcaption>${t} · ${h?'Hoy':'Nuevo'}</figcaption></figure>`)).join('')}</div>
 <h3 class="sub">Sus momentos</h3><p>Todo lo que ya hacen en la app sigue ahí, con el dibujo nuevo.</p>
-<div class="momentos">${MOMENTOS.map(([t,s,f,d])=>`<figure><svg class="viva" viewBox="-112 -142 224 156" style="background:${f}" role="img" aria-label="${t}">${d}</svg><figcaption>${t}<small>${s}</small></figcaption></figure>`).join('')}</div></div></section>
+<div class="momentos">${MOMENTOS.map(([t,s,f,d])=>`<figure><svg class="viva" viewBox="-112 -142 224 156" style="background:${f}" role="img" aria-label="${t}">${d}</svg><figcaption>${t}<small>${s}</small></figcaption></figure>`).join('')}</div>
+<h3 class="sub">Los sombreros</h3><p>Rehechos todos: el ala tiene grosor, la copa es redonda y las orejas asoman.</p>
+<div class="sombreros">${SOMBREROS.map(([t,d])=>`<figure><svg class="viva" viewBox="-60 -152 120 124" role="img" aria-label="${t}">${d}</svg><figcaption>${t}</figcaption></figure>`).join('')}</div></div></section>
 <section class="banda osc"><div><h2>El valle, con el estilo de los osos</h2><p>Mueve la barra para comparar con el de hoy.</p><label class="corte" for="corte">Hoy <input id="corte" type="range" min="0" max="100" value="0" aria-label="Cuánto se ve del valle de hoy"></label></div></section>
 <div class="marco"><div class="escena" id="escena">${Object.keys(NOMBRES).map(m=>`<div class="hora" data-e="${m}"${m==='dia'?'':' hidden'}><img src="i/hoy-${m}.webp" alt="La plaza como es hoy, ${NOMBRES[m].toLowerCase()}" loading="lazy"><div class="nuevo"><img src="i/${m}.svg" alt="La plaza con el dibujo nuevo, ${NOMBRES[m].toLowerCase()}" loading="lazy">${vivo(m)}<img src="i/${m}-frente.svg" alt="" loading="lazy"></div></div>`).join('')}<div class="raya fin" id="raya"></div><span class="rot a" id="ra" hidden>Hoy</span><span class="rot b" id="rb">Nuevo</span></div></div>
 <main><section class="banda"><div><h2>De cerca</h2><div class="pares">${PARES.map(([f,t,d])=>`<article><div><h3>${t}</h3><p>${d}</p></div><figure><img src="i/${f}-a.webp" width="840" height="560" alt="${t}, hoy" loading="lazy"><figcaption>Hoy</figcaption></figure><figure><img src="i/${f}-b.webp" width="840" height="560" alt="${t}, con el dibujo nuevo" loading="lazy"><figcaption>Nuevo</figcaption></figure></article>`).join('')}</div></div></section>
