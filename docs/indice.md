@@ -11,6 +11,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [docs/interfaz.md](interfaz.md): «Interfaz», la base de la app: entrada, montaña y cimas progresivas, saldo, gráfico, valor, anotar y celebración, ventas y costo promedio, etapas, compra extra, traslados, **avisos push** y su horario, «te toca», gran caída, constancia, novedades, racha, tema. **Antes de tocar reglas de negocio o un aviso push.**
 - [docs/decisiones-roadmap.md](decisiones-roadmap.md): «Decisiones tomadas (roadmap 18–24)» con el motivo de cada idea que entró o se descartó (resumen abajo).
 - [docs/pulido-visual/](pulido-visual/): investigación visual y maquetas de la pasada «Hora dorada» (el prototipo del cielo en shader **no está conectado**).
+- [docs/pulido-visual/osos-del-valle/](pulido-visual/osos-del-valle/LEEME.md): boceto de los vecinos nuevos (caras, ropa y cinco eventos) y prueba del motor en la PC del dueño (22 dic 2026). **La app no lo usa todavía.** Léelo antes de cambiar el dibujo de los vecinos.
 
 **Por campamento** (`docs/campamentos/`, en orden; **«D»** = tiene bloque «Decidido … no se vuelve a preguntar»)
 - [01-efectos-cielo-atmosfera.md](campamentos/01-efectos-cielo-atmosfera.md): «Efectos», «Cielo por hora», «Atmósfera» (niveles de efectos, `cielo.js`, parallax, nubes, aves). Antes de tocar efectos, colores del cielo o ambiente.
