@@ -40,6 +40,8 @@ FOTOS = {
     # El puente de «Pulso de la red», sin el sol ni la luna (quedan a la derecha del corte): el astro lo pone la app, con la fase de esa noche.
     'via-dia': (80, 1, 1, (0, 0, 1254, 760)), 'via-tarde': (80, 1.04, 1, (0, 0, 1254, 760)), 'via-noche': (80, 1.14, 1.02, (0, 0, 1254, 760)),
     **{f'mas-{k}-{h}': (74, {'dia': 1, 'tarde': 1.04, 'noche': 1.14}[h], 1, None) for k in ('bajo', 'alto') for h in ('dia', 'tarde', 'noche')},
+    # «Año por año» (464): el prado junto al lago; los pinos van aparte.
+    'prado-dia': (76, 1, 1, None), 'prado-tarde': (76, 1.04, 1, None), 'prado-noche': (76, 1.14, 1.02, None),
     # Fondos de pantalla (fondos.json): van a tamaño completo porque se descargan.
     **{f'fondo-{k}{x}': (76, 1.14 if 'noche' in k else 1.04 if 'azul' in k else 1, 1, None)
        for k in 'alba alba-navidad dia dia-navidad ocaso ocaso-navidad azul azul-navidad noche noche-navidad'.split() for x in ('', '-alta')},
@@ -131,11 +133,13 @@ for k, caja, ancho in (('carga', (108, 112, 768, 840), 240), ('telescopio', (192
         foto.resize((ancho, round(foto.height * ancho / foto.width)), Image.LANCZOS).save(os.path.join(APP, f'oso-{k}.webp'), quality=82, method=6)
         print('oso', k)
 
-# Los pinos de los meses (pinos.json, con `retratos.mjs`): tres verdes, el de diciembre y la piedra de un mes sin compras.
-for k in (f'{n}-{h}' for h in ('dia', 'noche') for n in range(5)):
+# Los pinos de los meses (pinos.json, con `retratos.mjs`): tres verdes, el de diciembre, la piedra de un mes sin compras, el que todavía
+# crece y el claro con flores (estos dos, de «Año por año», 464).
+for k in (f'{n}-{h}' for h in ('dia', 'noche') for n in range(7)):
     ruta = os.path.join(sys.argv[1], f'pino-{k}.png')
     if os.path.exists(ruta):
-        Image.open(ruta).convert('RGBA').save(os.path.join(APP, f'foto-pino-{k}.webp'), quality=82, alpha_quality=90, method=6)
+        pino = Image.open(ruta).convert('RGBA')
+        (pino.crop((45, 12, 200, 78)) if k[0] == '6' else pino).save(os.path.join(APP, f'foto-pino-{k}.webp'), quality=82, alpha_quality=90, method=6)
         print('pino', k)
 
 # (464) Lo que se mueve en los gráficos (graficos.json, con `retratos.mjs`): la cabina de «Sats por dólar», cortada para que el rodillo quede

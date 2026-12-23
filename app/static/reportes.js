@@ -74,13 +74,16 @@ function importesMes(a, i) {
   return enSats ? [sats, dolares] : [dolares, sats];
 }
 
+const claveMes = (a, i) => `${a.anio}-${String(i+1).padStart(2,'0')}`;
+
 // Los doce detalles y sus enlaces solo existen mientras se lee el año.
 function mesesDelAnio(a) {
+  const enCurso = hoyISO().slice(0, 7);
   const importes = a.nMes.map((n, i) => {
+    const mes = claveMes(a, i);
     if (!n) return `<div><dt>${MESES[i]}</dt><dd>—</dd></div>`;
-    const mes = `${a.anio}-${String(i+1).padStart(2,'0')}`;
     const [v, otro] = importesMes(a, i);
-    return `<div><dt>${MESES[i]}</dt><dd><button type="button" data-periodo="${mes}"><span class="sr">Ver ${nCompras(n)} de ${MESES[i]} de ${a.anio}, </span>${v} <small>${otro}</small></button></dd></div>`;
+    return `<div><dt>${MESES[i]}${mes === enCurso ? ' <small>en curso</small>' : ''}</dt><dd><button type="button" data-periodo="${mes}"><span class="sr">Ver ${nCompras(n)} de ${MESES[i]} de ${a.anio}, </span>${v} <small>${otro}</small></button></dd></div>`;
   }).join('');
   return `<dl aria-label="Compras por mes de ${a.anio}">${importes}</dl>`;
 }
@@ -89,7 +92,8 @@ function pintarAnios() {
   const anios = $('anios');
   const mostrar = R.anios.reduce((t, a) => t + a.nMes.filter(Boolean).length, 0) >= 2;
   $('rep-anios').hidden = !mostrar;
-  const serie = mostrar ? JSON.stringify([enSats, R.anios]) : '';
+  const enCurso = hoyISO().slice(0, 7), primero = R.items[0]?.fecha.slice(0, 7);
+  const serie = mostrar ? JSON.stringify([enSats, enCurso, R.anios]) : '';
   if (serie === ultimaSerie) return;
   ultimaSerie = serie;
   if (!mostrar) { anios.replaceChildren(); return; }
@@ -107,19 +111,22 @@ function pintarAnios() {
     const [total, otra] = enSats ? [`${entero(a.sats)} sats`, usd(a.usd)] : [usd(a.usd), `${entero(a.sats)} sats`];
     const tope = unico ? valores(a).indexOf(maxMes) : -1;
     const destacado = tope >= 0 ? `<span class="sr">Máximo mensual del libro en ${MESES[tope]} de ${a.anio}, ${importesMes(a,tope)[0]}.</span>` : '';
-    const barras = valores(a).map((v,i) => {
-      const proporcion = maxMes ? v / maxMes : 0;
-      const clase = !a.nMes[i] ? 'an-vacio' : i === tope ? 'an-tope' : proporcion < .065 ? 'an-punto' : '';
-      const texto = a.nMes[i] ? importesMes(a,i).join(' · ') : 'Sin compras';
-      return `<i class="${clase}" data-h="${proporcion}" data-mes="${MESES[i].slice(0,3)}" title="${MESES[i]} · ${texto}">${clase === 'an-tope' ? '<span></span>' : ''}</i>`;
+    // 464 · Cada mes es un pino y su altura, lo que se juntó. Sin compras hay
+    // un claro con flores; antes de la primera compra y lo que aún no llega,
+    // solo prado. El de diciembre lleva sus luces y el del mes en curso, más
+    // tierno, todavía crece.
+    const pinos = valores(a).map((v,i) => {
+      const mes = claveMes(a, i), n = a.nMes[i], ahora = mes === enCurso, fuera = mes < primero ? 'Antes de la primera compra' : mes > enCurso ? 'Aún no llega' : '';
+      const clase = [n ? i === 11 ? 'an-luces' : ahora ? 'an-tierno' : '' : fuera ? 'an-falta' : 'an-vacio', ahora && 'an-ahora', i === tope && 'an-tope'].filter(Boolean).join(' ');
+      const texto = n ? importesMes(a,i).join(' · ') : fuera || 'Sin compras';
+      const cartel = i === tope ? `<span>${enSats ? `${entero(v)} sats` : usd0(v)}</span>` : '';
+      return `<i class="${clase}" data-h="${maxMes ? v / maxMes : 0}" data-mes="${MESES[i].slice(0,3)}" data-letra="${MESES[i][0]}" title="${MESES[i]} · ${texto}${ahora && n ? ' · en curso' : ''}">${cartel}</i>`;
     }).join('');
     return `<div class="anio"><details data-anio="${a.anio}"${abierto?' open':''}>
       <summary>
         <span class="an-y"><span class="sr">Detalle mensual de </span>${a.anio}</span>
         <span class="an-imp"><b>${total}</b><span>${otra}<span class="an-separador"> · </span><span class="an-cuenta">${nCompras(a.n)}</span></span>${destacado}</span>
-        <span class="an-barras" aria-hidden="true">
-          <svg viewBox="0 0 320 92" preserveAspectRatio="none"><use href="#an-sierra"/></svg>${barras}
-        </span>
+        <span class="an-bosque" aria-hidden="true">${pinos}</span>
       </summary>
       ${abierto ? mesesDelAnio(a) : ''}</details></div>`;
   }).join('');
@@ -127,6 +134,13 @@ function pintarAnios() {
   if (foco) (mesActivo && anios.querySelector(`[data-periodo="${mesActivo}"]`) || anios.querySelector(`details[data-anio="${foco}"] summary`))?.focus({preventScroll:true});
 }
 
+// El bosque crece una vez, cuando se llega a él; luego se queda quieto.
+const alBosque = new IntersectionObserver(avisos => {
+  if (!avisos.at(-1).isIntersecting) return;
+  alBosque.disconnect();
+  $('anios').dataset.crece = '';
+}, {rootMargin:'0px 0px -15% 0px'});
+alBosque.observe($('anios'));
 $('an-usd').addEventListener('click', () => { enSats = false; pintarAnios(); });
 $('an-sats').addEventListener('click', () => { enSats = true; pintarAnios(); });
 

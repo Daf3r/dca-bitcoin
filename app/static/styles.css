@@ -1090,8 +1090,8 @@ html[data-cielo="noche"] .cs-sombra { display:inline; }
   .hitos li:last-child::before { right: auto; width: 14px; }
   .hitos li::after { left: -2px; top: 6px; }
 }
-/* 241 · Las compras ocupan el primer plano. La sierra y las estrellas
-   quedan detrás del gráfico y nunca forman parte de la escala. */
+/* 241, 464 · Un bosque por año: cada mes es un pino y su altura, del pie
+   a la punta, lo que se juntó. El prado queda detrás y no entra en la escala. */
 .rep-anios { container:anios / inline-size; }
 .an-unidad, .an-unidad [role=group] { display:flex; align-items:center; justify-content:space-between; gap:4px; }
 .an-unidad { flex-wrap:wrap; gap:8px 12px; }
@@ -1106,25 +1106,47 @@ html[data-cielo="noche"] .cs-sombra { display:inline; }
 .an-y { font:460 1.75rem/1 var(--serif); color:var(--naranja-txt); }
 .an-imp { text-align:right; font-size:.8rem; line-height:1.4; text-wrap:balance; overflow-wrap:anywhere; }
 .an-imp b { display:block; color:var(--txt); font-size:1.07rem; line-height:1.4; font-weight:680; }
-.an-barras {
-  grid-column:1/-1; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); align-items:end; gap:clamp(2px,1cqi,9px);
-  isolation:isolate; position:relative; padding:20px 2.2% 7px; margin-bottom:1.34rem; height:100px; color:var(--txt2);
-  background:linear-gradient(180deg,#132939,#295a6a 54%,#488591); border-radius:13px;
+.an-bosque {
+  grid-column:1/-1; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); align-items:end;
+  isolation:isolate; position:relative; padding:33px 1.6% 11px; margin-bottom:1.5rem; height:142px; color:var(--txt2);
+  background:#9fd4d3 url("foto-prado-dia.webp") 62% 100%/cover no-repeat; border-radius:14px; clip-path:inset(0 0 -2.4rem);
 }
-.an-barras svg { position:absolute; inset:0; height:100%; width:100%; border-radius:inherit; z-index:-1; }
-.an-barras::before { content:""; position:absolute; top:10%; left:14%; width:12px; height:12px; border-radius:50%; box-shadow:-4px 3px 0 0 #ffe4a2; }
-.an-barras i { display:block; position:relative; justify-self:center; width:min(100%,34px); height:100%; }
-.an-barras i::before { content:""; position:absolute; bottom:0; width:100%; height:var(--an-alto); border-radius:4px 4px 2px 2px; background:linear-gradient(#ffd488,#ff973e 78%); box-shadow:0 0 0 1px #0a2c38a8; }
-.an-barras .an-vacio::before { height:3px; border-radius:3px; background:#87aeb5; }
-.an-barras .an-punto::before { width:6px; height:6px; left:calc(50% - 3px); border-radius:50%; background:#ffc260; }
-.an-barras .an-tope::before { box-shadow:inset 0 3px #fff0b9,0 0 0 1px #1e303390; }
-.an-barras .an-tope span { position:absolute; top:-14px; left:calc(50% - 4px); width:11px; height:14px; background:linear-gradient(90deg,#fff9d0 2px,#ffaf46 2px); clip-path:polygon(0 0,100% 0,78% 28%,100% 55%,17% 55%,17% 100%,0 100%); }
-.an-barras i.an-tope::after { font-weight:750; color:var(--naranja-txt); }
-.an-barras i::after { content:attr(data-mes); text-align:center; font:560 .72rem/1 var(--sans); position:absolute; left:50%; transform:translateX(-50%); top:calc(100% + 14px); }
+.an-bosque i { display:block; position:relative; height:100%; }
+/* La foto de cada pino deja aire a los lados y arriba: su punta está al 88 % y el pie, a 6 px del borde de 354. */
+.an-bosque i::before {
+  content:""; position:absolute; left:50%; translate:-50% 0; bottom:-1.7%; height:max(16px,calc(1.157 * var(--an-alto))); aspect-ratio:200/354;
+  background:url("foto-pino-0-dia.webp") 50% 100%/100% 100% no-repeat, radial-gradient(closest-side,rgb(9 38 34 / .42),transparent) 50% 100%/88% 7% no-repeat; transform-origin:50% 98%;
+}
+.an-bosque i:nth-child(3n+2)::before { background-image:url("foto-pino-1-dia.webp"), radial-gradient(closest-side,rgb(9 38 34 / .42),transparent); }
+.an-bosque i:nth-child(3n)::before { background-image:url("foto-pino-2-dia.webp"), radial-gradient(closest-side,rgb(9 38 34 / .42),transparent); }
+.an-bosque i.an-luces::before { background-image:url("foto-pino-3-dia.webp"), radial-gradient(closest-side,rgb(9 38 34 / .42),transparent); }
+.an-bosque i.an-tierno::before { background-image:url("foto-pino-5-dia.webp"), radial-gradient(closest-side,rgb(9 38 34 / .42),transparent); }
+.an-bosque i.an-vacio::before { height:auto; width:min(118%,46px); aspect-ratio:155/66; bottom:-3px; background:url("foto-pino-6-dia.webp") 50% 100%/100% 100% no-repeat; }
+.an-bosque i.an-falta::before { content:none; }
+.an-bosque i.an-ahora { z-index:1; }
+.an-bosque i > span {
+  position:absolute; z-index:2; bottom:calc(100% + 3px); left:50%; translate:-50% 0; padding:3px 7px 4px; border-radius:8px;
+  background:#14303d; color:#fff8e6; font:680 .74rem/1 var(--sans); font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.an-bosque i.an-luces > span { bottom:calc(110% + 3px); }
+.an-bosque i:nth-child(-n+2) > span { left:0; translate:none; }
+.an-bosque i:nth-child(n+11) > span { left:auto; right:0; translate:none; }
+.an-bosque i::after { content:attr(data-mes); text-align:center; font:560 .72rem/1 var(--sans); position:absolute; left:50%; translate:-50% 0; top:calc(100% + 19px); }
+.an-bosque i.an-ahora::after { color:var(--txt); font-weight:760; }
+.an-bosque i.an-falta::after { color:var(--txt3); }
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) .an-bosque { background-color:#8a4f7c; background-image:url("foto-prado-tarde.webp"); }
+html[data-cielo="noche"] .an-bosque { background-color:#1d2f5c; background-image:url("foto-prado-noche.webp"); }
+html[data-cielo="noche"] .an-bosque i::before { background-image:url("foto-pino-0-noche.webp"), radial-gradient(closest-side,rgb(4 14 30 / .5),transparent); }
+html[data-cielo="noche"] .an-bosque i:nth-child(3n+2)::before { background-image:url("foto-pino-1-noche.webp"), radial-gradient(closest-side,rgb(4 14 30 / .5),transparent); }
+html[data-cielo="noche"] .an-bosque i:nth-child(3n)::before { background-image:url("foto-pino-2-noche.webp"), radial-gradient(closest-side,rgb(4 14 30 / .5),transparent); }
+html[data-cielo="noche"] .an-bosque i.an-luces::before { background-image:url("foto-pino-3-noche.webp"), radial-gradient(closest-side,rgb(4 14 30 / .5),transparent); }
+html[data-cielo="noche"] .an-bosque i.an-tierno::before { background-image:url("foto-pino-5-noche.webp"), radial-gradient(closest-side,rgb(4 14 30 / .5),transparent); }
+html[data-cielo="noche"] .an-bosque i.an-vacio::before { background-image:url("foto-pino-6-noche.webp"); }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos]:not([data-discreto]) .an-barras i:not(.an-vacio)::before { transform-origin:50% 100%; animation:an-crece .36s cubic-bezier(.2,.68,.32,1) both; }
+  html[data-efectos=todos]:not([data-discreto]) #anios[data-crece] .an-bosque i:not(.an-vacio)::before { animation:an-crece 1.4s cubic-bezier(.22,.61,.36,1); }
+  html[data-efectos=todos]:not([data-discreto]) #anios[data-crece] .an-bosque i.an-ahora:not(.an-vacio)::before { animation-duration:4.6s; }
 }
-@keyframes an-crece { from { transform:scaleY(.06); } }
+@keyframes an-crece { from { transform:scale(.12); } }
 /* Cuando hay sitio, la comparación se recorre en vertical con las
    etiquetas de enero a diciembre alineadas en los distintos años. */
 @container anios (min-width:35rem) {
@@ -1135,22 +1157,19 @@ html[data-cielo="noche"] .cs-sombra { display:inline; }
   #anios:has(.anio + .anio) .an-cuenta { display:block; }
   #anios:has(.anio + .anio) .an-imp { grid-area:2/1; text-align:left; align-self:start; }
   #anios:has(.anio + .anio) summary::after { grid-area:1/3/3/4; }
-  #anios:has(.anio + .anio) .an-barras { grid-area:1/2/3/3; height:76px; }
+  #anios:has(.anio + .anio) .an-bosque { grid-area:1/2/3/3; height:130px; }
 }
 @container anios (max-width:21.5rem) {
-  .an-barras i::after { transform-origin:left center; transform:translateX(-1em) rotate(-48deg); top:calc(100% + 24px); }
-  .an-barras { margin-bottom:calc(1.2rem + 16px); }
+  .an-bosque i::after { content:attr(data-letra); font-size:.84rem; }
+  .an-bosque i::before { aspect-ratio:170/354; }
 }
 @container anios (max-width:16rem) {
   .an-imp { grid-area:2/1/3/-1; text-align:left; display:flex; flex-wrap:wrap; gap:0 7px; align-items:baseline; }
-  .an-barras { grid-row:3; }
+  .an-bosque { grid-row:3; }
 }
 @media (forced-colors:active) {
   .an-unidad button[aria-pressed=true] { outline:2px solid Highlight; }
-  .an-barras { background:Canvas; }
-  .an-barras svg { display:none; }
-  .an-barras i::before { background:CanvasText; forced-color-adjust:none; }
-  .an-barras .an-vacio::before { background:GrayText; }
+  .an-bosque i > span { border:1px solid CanvasText; }
 }
 .anio dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); gap:6px; margin:16px 0 2px; font-size:.88rem; }
 .anio dl div { display:flex; flex-direction:column; justify-content:center; border-radius:10px; padding:8px 11px; }

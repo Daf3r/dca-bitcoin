@@ -82,5 +82,8 @@
   {"nombre": "foto-mas-bajo-noche", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "p": [31, 4.6, 112], "o": [36.5, 3.4, 95], "fov": 33, "horas": ["noche"], "altitud": 0.62, "reparto": {"sin": ["tu"]}}},
   {"nombre": "foto-mas-alto-dia", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "junto": "osos", "p": [1.6, 4.4, 20], "o": [0.2, 6.1, 0], "fov": 40, "horas": ["dia"]}},
   {"nombre": "foto-mas-alto-tarde", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "junto": "osos", "p": [1.6, 4.4, 20], "o": [0.2, 6.1, 0], "fov": 40, "horas": ["tarde"]}},
-  {"nombre": "foto-mas-alto-noche", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "junto": "osos", "p": [1.6, 4.4, 20], "o": [0.2, 6.1, 0], "fov": 40, "horas": ["noche"]}}
+  {"nombre": "foto-mas-alto-noche", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "junto": "osos", "p": [1.6, 4.4, 20], "o": [0.2, 6.1, 0], "fov": 40, "horas": ["noche"]}},
+  {"nombre": "foto-prado-dia", "an": 1280, "al": 360, "dia": {}, "foto": {"t": 6, "p": [-125, 4, 78], "o": [-174, 9.5, 0], "fov": 26, "horas": ["dia"], "altitud": 0.62, "reparto": {"sin": "todos", "vacio": true}}},
+  {"nombre": "foto-prado-tarde", "an": 1280, "al": 360, "dia": {}, "foto": {"t": 6, "p": [-125, 4, 78], "o": [-174, 9.5, 0], "fov": 26, "horas": ["tarde"], "altitud": 0.62, "reparto": {"sin": "todos", "vacio": true}}},
+  {"nombre": "foto-prado-noche", "an": 1280, "al": 360, "dia": {}, "foto": {"t": 6, "p": [-125, 4, 78], "o": [-174, 9.5, 0], "fov": 26, "horas": ["noche"], "altitud": 0.62, "reparto": {"sin": "todos", "vacio": true}}}
 ]
