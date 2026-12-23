@@ -10417,15 +10417,15 @@ html[data-cohetes] .agua-cohetes { display: inline; }
   #ca-meses { margin-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"]:not([data-ligero]) :is(.pu-fiesta, .sl-fiesta) .ca-rueda { animation: ca-vuelta 30s linear infinite; }
-  html[data-efectos="todos"]:not([data-ligero]) :is(.pu-fiesta, .sl-fiesta) .ca-cabina { animation: ca-vuelta 30s linear infinite reverse; }
-  html[data-efectos="todos"]:not([data-ligero]) :is(.pu-fiesta, .sl-fiesta) :is(.ca-tela,.ca-pinata) {
+  html[data-efectos="todos"]:not([data-ligero]) .pu-fiesta .ca-rueda { animation: ca-vuelta 30s linear infinite; }
+  html[data-efectos="todos"]:not([data-ligero]) .pu-fiesta .ca-cabina { animation: ca-vuelta 30s linear infinite reverse; }
+  html[data-efectos="todos"]:not([data-ligero]) .pu-fiesta :is(.ca-tela,.ca-pinata) {
     transform-box: fill-box; transform-origin: 50% top; animation: ca-mecer 4s ease-in-out infinite alternate;
   }
-  html[data-efectos="todos"]:not([data-ligero]) :is(.pu-fiesta,.sl-fiesta) .ca-llama {
+  html[data-efectos="todos"]:not([data-ligero]) .pu-fiesta .ca-llama {
     transform-box: fill-box; transform-origin: 50% bottom; animation: ca-vela 2.6s ease-in-out infinite alternate;
   }
-  html[data-efectos="todos"]:not([data-ligero]) :is(.pu-fiesta,.sl-fiesta) .ca-fuego { animation: ca-flor 4.8s ease-out infinite; }
+  html[data-efectos="todos"]:not([data-ligero]) .pu-fiesta .ca-fuego { animation: ca-flor 4.8s ease-out infinite; }
   html[data-efectos="todos"][data-cohetes]:not([data-ligero],[data-tv]) .agua-cohetes path { animation: ca-onda 2.3s ease-in-out infinite alternate; }
   html[data-efectos="todos"][data-cohetes] .agua-cohetes path:nth-child(2) { animation-delay: -1.8s; }
 }
@@ -10435,7 +10435,7 @@ html[data-cohetes] .agua-cohetes { display: inline; }
   html[data-efectos="todos"]:not([data-ligero],[data-discreto]) :is(
     #red[data-anden] #red-ciclos[open] #red-lista[data-vista] details[open],
     #red[data-anden] #guia-postal[data-vista],
-    #d-pueblo[open] .pu-hito, .sl-fiesta
+    #d-pueblo[open] .pu-hito
   ) {
     --ca-aire:ca-aire 5.4s ease-in-out infinite;
     --ca-sol:ca-ocaso 6s ease-in-out infinite;
