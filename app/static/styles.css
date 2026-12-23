@@ -16648,4 +16648,21 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .dpr-graf[data-entr
 html[data-contraste="alto"] #d-precio { box-shadow: inset 0 0 0 1.5px var(--txt2); }
 @media (forced-colors: active) { #d-precio { border: 1px solid CanvasText; } .dpr-graf { forced-color-adjust: none; } :is(.dpr-rangos, .dpr-rapidos) button[aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: -3px; } }
 
+/* 443 · Las pestañas en el monitor: el contenido se alinea con el saldo, y en «Gráficos» manda el gráfico, a todo el ancho. */
+.col-ancha { display: none; }
+@media (min-width: 1600px) {
+  html[data-pestanas]:not([data-tv]) .cuerpo { max-width: 1240px; padding-inline: 20px; }
+  html[data-ancha] .cuerpo[data-pestana="graficos"] { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; row-gap: 36px; }
+  html[data-ancha] .cuerpo[data-pestana="graficos"] > .col-ancha { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 32px 36px; }
+  .col-ancha > :is(.vistas, .mercado, .valor) { grid-column: 1 / -1; }
+  .col-ancha > .vistas { justify-self: start; width: min(100%, 46rem); }
+  .cuerpo > .col-ancha > .reportes { grid-column: auto; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .col-ancha .rep-ext { grid-column: auto; }
+  .col-ancha > .ob-abrir { grid-column: auto; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 24px; gap: 0 10px; padding: 0 18px 0 0; }
+  .col-ancha #ob-portada { grid-column: 1 / -1; align-self: stretch; margin-right: -18px; overflow: hidden; }
+  .col-ancha #ob-portada { display: grid; align-items: end; }
+  .col-ancha > .ob-abrir > span + span { padding: 14px 0 16px 20px; }
+  .cuerpo[data-pestana="movimientos"] > .pie { width: 100%; max-width: 56rem; margin-inline: auto; }
+}
+
 :root { --fin-estilos: 1; }

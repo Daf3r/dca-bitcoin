@@ -107,6 +107,17 @@ export function colocarMedallas() {
   if (alLado === medallas.parentElement.classList.contains('col-lateral')) return;
   mudar(medallas, alLado, el => $('capsulas').after(el));
 }
+/**
+ * (Campamento 443) En el monitor (desde 1600 px) «Gráficos» abre con el gráfico a todo el ancho y, bajo él, «Precio de BTC al comprar»
+ * junto al Observatorio; lo demás queda en dos columnas parejas. Antes el gráfico ocupaba un tercio de la pantalla y la columna derecha
+ * se acababa a media página. Se mudan de verdad (el orden que se ve es el del teclado), con su marca para volver.
+ */
+const A_LO_ANCHO = ['vistas', 'mercado', 'valor', 'costo-prom', 'sats-acum', 'reportes', 'ob-abrir'];
+function colocarAncha() {
+  const si = porPestanas && MEDIA_ANCHA.matches;
+  for (const id of A_LO_ANCHO) mudar($(id), si, (el) => $('col-ancha').append(el));
+  document.documentElement.toggleAttribute('data-ancha', si);
+}
 function colocarTarjetas() {
   const constLado = porPestanas && MEDIA_ESCRITORIO.matches;
   mudar(document.querySelector('.rep-const'), constLado, (el) => $('ubicacion').after(el));
@@ -116,7 +127,11 @@ function colocarTarjetas() {
   // 372 · En escritorio el puesto aprovecha el espacio libre bajo el nodo
   // o los años. Las dos columnas conservan sus cabeceras y el mismo
   // selector mantiene el mes, el presupuesto y el foco al girar la pantalla.
-  mudar($('mercado-valle'), porPestanas && MEDIA_ESCRITORIO.matches, el => document.querySelector('.col-lateral').append(el));
+  // (443) A todo el ancho, el nodo llena una columna y «Sats por dólar» encabeza la otra; sin nodo, el puesto se queda a la izquierda.
+  const ancha = porPestanas && MEDIA_ANCHA.matches;
+  mudar($('spd'), ancha && conNodo, (el) => document.querySelector('.col-lateral').prepend(el));
+  mudar($('mercado-valle'), porPestanas && MEDIA_ESCRITORIO.matches && (!ancha || conNodo), el => document.querySelector('.col-lateral').append(el));
+  colocarAncha();
   mudar($('rep-anios'), porPestanas && !MEDIA_ANCHA.matches && (conNodo || !MEDIA_ESCRITORIO.matches), (el) => $('reportes').after(el));
 }
 if ($('red')) new MutationObserver(colocarTarjetas).observe($('red'), { attributes: true, attributeFilter: ['hidden'] });
