@@ -67,6 +67,7 @@ export const MOMENTOS = {
   sombra: ['El sol de mediodía', 'La abuela se pasó a la sombra de la ceiba y se echa aire con su soplador.'],
   siesta: ['La hora de la siesta', 'El osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.'],
   trompo: ['Tarde de trompos', 'Dos trompos bailan en el suelo. Gana el que cae de último.'],
+  fogata: ['La fogata del viernes', 'La abuela cuenta algo que da un poquito de miedo. Los oseznos asan bombones.'],
   fresca: ['Chocolate y plática', 'Los mayores conversan y los oseznos persiguen luciérnagas. No alcanzan ninguna.'],
   noche: ['La ronda de la noche', 'Casi todos duermen. El cartero da la vuelta con su farolito.'],
   pupusas: ['Pupusas al comal', 'La panadera palmea la masa y el comal humea. Todos esperan con su vaso.'],

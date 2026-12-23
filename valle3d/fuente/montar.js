@@ -12,6 +12,7 @@ import { F, HORIZONTE, OJO } from './encuadre.js';
 import { LISTAS, mezclaHoras } from './horas.js';
 import { vidaDelAgua } from './laguna.js';
 import { lejania } from './lejania.js';
+import { MIRADOR } from './fogata.js';
 import { LAMPARAS, mate, U } from './materiales.js';
 import { pueblo } from './pueblo.js';
 import { materialSuelo } from './suelo.js';
@@ -186,9 +187,10 @@ export async function montar(lienzo, op) {
   };
   /** Qué toca en la plaza: la fiesta de una meta manda; luego lo del calendario, y si es un día cualquiera, lo del precio. */
   /** Los momentos que ya llenan la plaza: esos días los faroles se encienden sin ronda. */
-  const EN_GRANDE = new Set(['meta', 'posada', 'cena', 'misa', 'doce', 'finde', 'desfile', 'farolitos', 'antorcha', 'calabiuza', 'velitas', 'boda', 'aniversario', 'cine', 'baile', 'plaza', 'musicos', 'fotografo', 'retrato']);
+  const EN_GRANDE = new Set(['meta', 'posada', 'cena', 'misa', 'doce', 'finde', 'desfile', 'farolitos', 'antorcha', 'calabiuza', 'velitas', 'boda', 'aniversario', 'cine', 'baile', 'plaza', 'musicos', 'fotografo', 'retrato', 'fogata']);
   const momentoDe = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
   function ponDia(d) {
+    const antes = momentoDe(dia);
     dia = { ...dia, ...d };
     if (dia.navidad && !nav) {
       nav = navidad(veg.userData.pinos);
@@ -211,6 +213,8 @@ export async function montar(lienzo, op) {
       mom.pon(momento, d.apie ? false : FOTO || !cuadro || reposo.matches, dia.meta || (momento === 'retrato' ? String(dia.anio ?? '') : ''), dia.navidad); // `apie`: también en una foto (los videos)
       mom.ponDias(dia.navidad ? dia : {});
     }
+    // Si se está mirando la plaza y el pueblo se va al prado (o vuelve), la cámara lo sigue.
+    if (antes !== momento && [antes, momento].includes('fogata') && cual === 'plaza' && !libre && cuadro && !FOTO) ve('plaza', 2.2);
     if (nav) {
       nav.visible = Boolean(dia.navidad);
       nav.regalos.visible = Boolean(dia.regalos);
@@ -312,7 +316,8 @@ export async function montar(lienzo, op) {
   const VISTAS = {
     cumbre: { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 },
     get tu() { const { x, y, z } = tu.p; return { p: [x - 8, y + 9, z + 32], o: [x - 1, y + 3.7, z], fov: 27 }; },
-    plaza: { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 },
+    // Los viernes por la noche el pueblo está en el prado: la vista de la plaza se va con ellos.
+    get plaza() { return momentoDe(dia) === 'fogata' ? MIRADOR : { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
     milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
     tren: { p: [-70, 15, 70], o: [-60, 6.3, 30], fov: 40 },

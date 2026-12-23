@@ -5,6 +5,7 @@ import * as T from 'three';
 import { conGente, entre, gira, largoDe, mapa, paseo, ruta, SALIDAS, suelo } from './camina.js';
 import { cajones, chisporroteo, EN_MANO, escalera, mesa, olla, pelota, puertaAbierta, reyes, trencito } from './enseres.js';
 import { finDeAno } from './fin-de-ano.js';
+import { fogata } from './fogata.js';
 import { fotoDeAno } from './foto-ano.js';
 import { TOMA } from './gestos.js';
 import { delAnio, MOMENTO_ANO } from './guiones.js';
@@ -18,7 +19,7 @@ const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#4a97ea', V 
 export const MOMENTO = {
   'tp-posada': 'posada', posada: 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde',
   'nb-tamales': 'tamales', 'nb-compras': 'compras', 'f31-limpia': 'limpia', 'f31-foto': 'retrato', 'n25-polvora': 'limpia', 'e1-barre': 'limpia', 'n25-estrena': 'estrena', 'n25-recalentado': 'recalentado', 'e6-guarda': 'guarda',
-  ...MOMENTO_ANO,
+  fogata: 'fogata', ...MOMENTO_ANO,
 };
 const curva = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 /** Hasta dónde llega lo que se repite: [cuánto lleva del ciclo, en qué vuelta va]. */
@@ -190,6 +191,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
       lleva: () => [lleva('cartero', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja), lleva('osezna', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja), lleva('osezno', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja)],
     }),
   };
+  GUION.fogata = fogata({ pieza, lleva });
   GUION.retrato = fotoDeAno({ pieza });
   GUION.finde = finDeAno({ pieza, lleva, chispa, conChispa, abraza, brasas, reloj });
   Object.assign(GUION, delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, chispa, copas, mano, brinda, canta, pasa, barre, cosas, de, LARGO, RUTA, MESA, puertaDeLaIglesia: () => pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2), extra: (o) => G.add(o) }));

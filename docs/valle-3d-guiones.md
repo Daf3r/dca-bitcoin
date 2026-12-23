@@ -316,6 +316,7 @@ La escena dibujada no las cuenta. Una fiesta, una visita o la lluvia de ese día
 | `calabiuza` | 1 de noviembre, 17:45 a 21:00 | Ayotes con luz y ayote en miel junto al fuego. Sin sangre ni sustos | la carreta de papel |
 | `musicos` | 22 de noviembre, 16:00 a 20:00 | Guitarra, tambor y dos parejas | más instrumentos |
 | `retrato` | 31 de diciembre, 15:30 a 17:45 | La foto de fin de año: dos filas sobre una tarima, el letrero con el año y el fotógrafo que corre a su hueco antes del destello. Cuatro repartos que se turnan ([469](campamentos/469-la-foto-de-fin-de-ano.md)) | que salgan el perro y el gato |
+| `fogata` | Los viernes de 20:00 a 22:00 | En el prado: la abuela cuenta un cuento con susto, todos lo contestan, los oseznos asan bombones y al del osezno se le prende la punta ([471](campamentos/471-la-fogata-del-viernes.md)) | que se sienten en los troncos; un cuento distinto cada viernes |
 | `aniversario` | 23 de diciembre, 7:00 a 18:30 y 20:00 a 22:00 (en medio, la posada) | Una pareja vestida de fiesta (`dama` y `galan`) baila un vals frente al corazón de rosas; cada 24 s se detiene y se abraza de cara a la plaza, y todos aplauden. Guitarra, pétalos y banderines | un ramo que se entrega; otras fechas de la familia |
 
 ## Las fotos de las tarjetas
