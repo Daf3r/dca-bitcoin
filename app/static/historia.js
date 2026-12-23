@@ -95,10 +95,7 @@ export function colgarObra(caja,d,i=null) {
 function prepararGaleria() {
   if ($('dh-vistas').querySelector('.dh-emblema')) return;
   for (const b of $('dh-vistas').children) b.insertAdjacentHTML('afterbegin',emblemaHistoria(b.dataset.vh));
-  const marcas = ['medallas','lacre','pasaporte','linea'];
-  for (const [i, h] of [...$('dh-v-linea').querySelectorAll('.dh-sec-t')].entries()) {
-    h.insertAdjacentHTML('afterbegin', emblemaHistoria(marcas[i]));
-  }
+  for (const h of $('dh-v-linea').querySelectorAll('.dh-sec-t')) h.insertAdjacentHTML('afterbegin', emblemaHistoria(h.dataset.emblema));
 }
 
 function rotulosGaleria(d) {
