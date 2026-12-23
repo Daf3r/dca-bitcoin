@@ -16,7 +16,8 @@ import { materialSuelo } from './suelo.js';
 import { carpa, sitioParada } from './parada.js';
 import { TABLON, tablon } from './tablon.js';
 import { ESTACION, teleferico } from './teleferico.js';
-import { altura, enCamino, mallaTerreno, rellanos } from './terreno.js';
+import { temporada } from './temporada.js';
+import { AGUA, altura, enCamino, mallaTerreno, rellanos } from './terreno.js';
 import { tren, viaducto } from './tren.js';
 import { papelillos } from './enseres-ano.js';
 import { DIARIO } from './guiones.js';
@@ -67,8 +68,8 @@ export async function montar(lienzo, op) {
   const via = viaducto(), tr = tren(), lag = vidaDelAgua(), osos = vida();
   e.add(via, tr, lag, osos.grupo, halos([via.userData.farol], '#ffb04a', 0.6));
   await espera();
-  const vis = visitas(), tel = teleferico(), tab = tablon(op.laminas, () => pide());
-  e.add(vis.grupo, tel, tab);
+  const vis = visitas(), tel = teleferico(), tab = tablon(op.laminas, () => pide()), epo = temporada(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
+  e.add(vis.grupo, tel, tab, epo.grupo);
   op.alArmar?.({ e, osos }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
   sinEspejo(pue, osos.grupo, tel, ref.vidrio, ...veg.userData.menudo);
   const lago = agua(16, 16);
@@ -219,6 +220,10 @@ export async function montar(lienzo, op) {
     if (!dia.meta && !dia.navidad) osos.festeja(false);
     osos.abriga(Boolean(dia.navidad));
     tiempo.pon(dia.tiempo, FOTO || !cuadro);
+    // Las mañanas de faena, quien pesca está en la milpa.
+    if (epo.enFaena) delMuelle.visible = true;
+    epo.pon(dia.temporada);
+    if (epo.enFaena) delMuelle.visible = false;
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
     if (FOTO || !cuadro) alumbra();
     vis.pon({ fauna: dia.fauna, animal: dia.animal, solos: !momento }, FOTO || !cuadro);
@@ -297,6 +302,7 @@ export async function montar(lienzo, op) {
     cumbre: { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 },
     get tu() { const { x, y, z } = tu.p; return { p: [x - 8, y + 9, z + 32], o: [x - 1, y + 3.7, z], fov: 27 }; },
     plaza: { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 },
+    milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
     tren: { p: [-70, 15, 70], o: [-60, 6.3, 30], fov: 40 },
   };
@@ -457,6 +463,7 @@ export async function montar(lienzo, op) {
     lag.userData.mueve(reloj);
     tel.userData.mueve(reloj, FOTO ? 0 : dt, dia.teleferico !== false);
     vis.mueve(reloj, dt);
+    epo.mueve(reloj);
     if (mom) {
       mom.mueve(reloj, dt);
       LAMPARAS[16].copy(mom.luz);
@@ -620,7 +627,15 @@ export async function montar(lienzo, op) {
     /** El osito de (x, y) saluda; devuelve su nombre. */
     toca(x, y) {
       const s = quien(x, y);
-      if (!s) return null;
+      if (!s) {
+        // El agua de la laguna: salta un pez.
+        v3.set(33.8, AGUA, 97.8).project(cam);
+        const lejos = cam.position.distanceTo(v3.clone().unproject(cam)), k = ((al - pie) / 2 / Math.tan((cam.fov * Math.PI) / 360)) / lejos;
+        if (v3.z > 1 || Math.abs((v3.x * 0.5 + 0.5) * an - x) > 6.5 * k || Math.abs((0.5 - v3.y * 0.5) * al - y) > 2 * k) return null;
+        epo.salta(reloj);
+        pide();
+        return 'Un pez';
+      }
       s.toque = reloj;
       pide();
       return s.nombre;

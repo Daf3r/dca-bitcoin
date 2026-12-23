@@ -1,20 +1,19 @@
 // (453) El Modo ambiental con el valle en 3D: la misma pantalla de visitas, a toda la ventana y sin una sola cifra. La cámara pasea despacio por
 // el valle y un cartel cuenta qué pasa en la plaza. No importa el libro: el caminante sube con las horas del día, no con el saldo.
-import { CAMBIAN, diaDelValle, HORA, MOMENTOS } from './dia-3d.js';
+import { CAMBIAN, cartelDeLaguna, cartelDeMilpa, diaDelValle, HORA, MOMENTOS } from './dia-3d.js';
 
 const $ = (id) => document.getElementById(id), raiz = document.documentElement, cielo = window.libroCielo;
 /** @type {Record<string, [string, string]>} */
 const LUGARES = {
   portada: ['El valle', ''],
   cumbre: ['La cumbre', 'El guía, el de la camisita y el chiquitín guardan el lugar desde el primer día.'],
-  laguna: ['La laguna', 'El pescador tantea la caña desde el muelle. Los patos pasan de largo.'],
   tren: ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.'],
   tu: ['El caminante', 'Sale con el alba y sube con las horas, hasta que se esconde el sol.'],
   gira: ['Mira por donde quieras', 'Arrastra para girar y acércate.'],
 };
 /** El paseo: de lejos entre lugar y lugar, y cuántos segundos se queda en cada uno. @type {[string, number][]} */
-const PASEO = [['portada', 60], ['plaza', 45], ['portada', 40], ['tu', 26], ['cumbre', 30], ['portada', 40], ['laguna', 30], ['tren', 26]];
-const A_MANO = ['plaza', 'tu', 'cumbre', 'laguna', 'tren', 'gira', 'portada'];
+const PASEO = [['portada', 60], ['plaza', 45], ['portada', 40], ['tu', 26], ['cumbre', 30], ['portada', 40], ['laguna', 30], ['milpa', 24], ['tren', 26]];
+const A_MANO = ['plaza', 'tu', 'cumbre', 'milpa', 'laguna', 'tren', 'gira', 'portada'];
 
 /** Hasta dónde ha subido el caminante: sale a las 5 y a las 18 llega a la torre, donde no tapa a los osos de la cumbre. Ahí se queda hasta
  * que el valle se duerme. */
@@ -40,7 +39,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
 
   /** Lo que se ve: el momento de la plaza o el nombre del lugar. Se retira solo. */
   function cuenta() {
-    const [titulo, linea] = lugar === 'plaza' ? MOMENTOS[valle.momento] ?? MOMENTOS[''] : LUGARES[lugar], caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
+    const [titulo, linea] = lugar === 'plaza' ? MOMENTOS[valle.momento] ?? MOMENTOS[''] : lugar === 'milpa' ? cartelDeMilpa() : lugar === 'laguna' ? cartelDeLaguna() : LUGARES[lugar], caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
     clearTimeout(tCartel);
     h.textContent = titulo;
     p.textContent = linea;

@@ -2,7 +2,7 @@
 // ahí. Se pide al tocar el pueblo (puertas.js) y solo existe con el valle en 3D encendido. Lo que ocurre lo decide el valle de siempre.
 import { R, reducido, rutaCercana, vozLibro } from './estado.js';
 import { entero, escalaMontana, nombreHito, textoMeta } from './lib.js';
-import { MOMENTOS } from './dia-3d.js';
+import { cartelDeLaguna, cartelDeMilpa, MOMENTOS } from './dia-3d.js';
 import { mudar } from './paisaje-3d.js';
 
 const I = {
@@ -10,6 +10,7 @@ const I = {
   tu: '<path d="M12 21s6-5.6 6-10a6 6 0 0 0-12 0c0 4.4 6 10 6 10Z"/><circle cx="12" cy="11" r="2.2"/>',
   cumbre: '<path d="M2.5 20 10 8l3.6 5.6L16 10.5 21.5 20ZM10 8V2.8l5 1.8-5 1.8"/>',
   laguna: '<path d="M3 15.5c1.5-1.4 3-1.4 4.5 0s3 1.4 4.5 0 3-1.4 4.5 0 3 1.4 4.5 0M3 20c1.5-1.4 3-1.4 4.5 0s3 1.4 4.5 0 3-1.4 4.5 0 3 1.4 4.5 0M8 11.5h8l-1.6-3H12V4"/>',
+  milpa: '<path d="M12 21V5m0 4.5C8.6 9.5 7 7.4 7 4.5c3 0 5 1.6 5 5Zm0 5c3.4 0 5-2.1 5-5-3 0-5 1.6-5 5Zm0 5c-3.4 0-5-2.1-5-5 3 0 5 1.6 5 5ZM12 5c-1-.8-1-2.2 0-3 1 .8 1 2.2 0 3Z"/>',
   tren: '<rect x="5" y="4" width="14" height="12.5" rx="3"/><path d="M5 10.5h14M8.6 13.6h.01M15.4 13.6h.01M8 20l1.6-3.5M16 20l-1.6-3.5"/>',
   gira: '<path d="M20 11a8 8 0 0 0-14.3-3.6L3.5 9.6M3.5 4.6v5h5M4 13a8 8 0 0 0 14.3 3.6l2.2-2.2m0 5v-5h-5"/>',
 };
@@ -22,7 +23,8 @@ const LUGARES = [
     return [vozLibro() ? 'Aquí vamos' : 'Aquí vas', p ? `${entero(R.sats)} sats. La próxima parada es ${textoMeta(p.m)}, y ya tiene su carpa.` : `${entero(R.sats)} sats en el camino.`];
   }],
   ['cumbre', 'Cumbre', () => [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, 'El guía, el de la camisita y el chiquitín guardan el lugar desde el primer día.']],
-  ['laguna', 'Laguna', () => ['La laguna', 'El pescador tantea la caña desde el muelle. Los patos pasan de largo.']],
+  ['milpa', 'Milpa', cartelDeMilpa],
+  ['laguna', 'Laguna', cartelDeLaguna],
   ['tren', 'Tren', () => ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.']],
   ['gira', 'Girar', () => ['Mira por donde quieras', matchMedia('(pointer: coarse)').matches ? 'Arrastra para girar y pellizca para acercarte.' : 'Arrastra para girar y usa la rueda para acercarte.']],
 ];

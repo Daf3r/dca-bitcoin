@@ -20,8 +20,20 @@ export function diaDelValle({ fauna = '', traje, cumple = false } = {}) {
     navidad: raiz.hasAttribute('data-navidad'), regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
     turno: momentoDelDia(turno, C.dia(), C.hora(), cumple), animo: animo ?? '', meta: fiestaHito ?? '', flor: raiz.dataset.flor ?? '',
+    // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
+    temporada: { milpa: C.milpa(C.dia()), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(C.dia(), C.hora()).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
     tiempo: tiempoDelValle(raiz.dataset, C.marNiebla(C.hora(), C.dia())), luna: C.faseLunar(),
   };
+}
+
+/** Quién está en la laguna. @returns {[string, string]} */
+export const cartelDeLaguna = () => ['La laguna', window.libroCielo.temporadaDelPueblo(window.libroCielo.dia(), window.libroCielo.hora()).milpa
+  ? 'Hoy el muelle está solo: el pescador anda en la milpa. Los patos aprovechan.' : 'El pescador tantea la caña desde el muelle. Los patos pasan de largo y, si tocas el agua, salta un pez.'];
+/** Qué se ve en la milpa este mes, y quién la trabaja. @returns {[string, string]} */
+export function cartelDeMilpa() {
+  const C = window.libroCielo, faena = C.temporadaDelPueblo(C.dia(), C.hora()).milpa;
+  if (faena) return ['La milpa', { siembra: 'Hoy se siembra: el pescador abre la tierra con el chuzo y cuenta los granos.', dobla: 'El pescador vino temprano a doblar la caña, para que la lluvia no entre en la mazorca.', tapisca: 'Es la tapisca: el canasto ya va por la mitad y sobran ayotes.' }[faena]];
+  return ['La milpa', { siembra: 'El maíz apenas asoma. El espantapájaros ya tiene trabajo.', jilote: 'Está más alta que el pescador y ya tiene jilotes.', doblada: 'La caña está doblada y la mazorca se seca al sol. Entre los surcos crecen los ayotes.', tapisca: 'Quedan pocas mazorcas por recoger.', rastrojo: 'Ya se recogió la cosecha. La caña seca descansa en manojos hasta mayo.' }[C.milpa(C.dia())]];
 }
 
 /** Qué se ve en la plaza: el título y una línea por cada momento (`valle3d/fuente/momentos.js` y `guiones.js`). La prueba comprueba que no falta

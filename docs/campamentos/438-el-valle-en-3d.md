@@ -20,7 +20,7 @@ El dueño probó el valle en 3D y pidió llevarlo a la app con todos sus compone
 | `paisaje-3d.js` | Lo monta sobre la portada cuando ya está lista. Avisa con `libro:tresd-listo`; si falla, queda el dibujo |
 | `dia-3d.js` | Lo que el valle necesita saber del día (hora, tiempo, fiesta, flor, ánimo, traje) y lo que se cuenta de él. Lo usan la portada, el recorrido y el Modo ambiental |
 | `fechas-3d.js` | Las fechas que solo tienen escena en 3D. El dibujo no las cuenta |
-| `recorrido.js` | «Recorrer el valle» a pantalla completa: seis lugares y un cartel con lo que pasa |
+| `recorrido.js` | «Recorrer el valle» a pantalla completa: siete lugares y un cartel con lo que pasa |
 | `ambiente-3d.js` | El Modo ambiental: la cámara pasea sola y no hay cifras |
 
 **Quién manda en la plaza** (`montar.js: momentoDe`): la meta cruzada, después el turno del calendario, después el ánimo del precio y, si no hay nada, la vida diaria.
@@ -32,7 +32,7 @@ El dueño probó el valle en 3D y pidió llevarlo a la app con todos sus compone
 - Los osos nunca comparten sitio: los de la fuente se reparten en su turno.
 - Todo sale del reloj (`vida.js`, `momentos.js`): no hay estado guardado, así que dos aparatos ven lo mismo a la misma hora.
 - Un guion nuevo va en `guiones.js`, con su ficha en [valle-3d-guiones.md](../valle-3d-guiones.md); si su fecha no existe en `cielo.js`, también en `fechas-3d.js`.
-- Tope: 250 llamadas de pintado por cuadro (`tests/valle_3d.mjs`).
+- Tope: 320 llamadas de pintado por cuadro (`tests/valle_3d.mjs`).
 - El plano cercano de la cámara corta lo que está a menos de 3 o 4 metros: para un primer plano, más lejos y con `fov` menor.
 
 ## La barra y el farolero (439 y 440)

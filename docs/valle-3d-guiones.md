@@ -75,7 +75,27 @@ Esto se ve cuando no toca ningún momento de los de abajo.
 ### La plaza · `visitas.js: PLAZA`
 - **Siempre**: el gato en la banca de la ceiba, junto a la abuela, y el perro en la entrada. Durante los momentos de Navidad descansan, para no estorbar.
 - **A su hora** (`cielo.js: animalDelPueblo`): el gallo de 5:00 a 6:00; el garrobo de 11:00 a 14:00 en la época seca; tres zanates de 17:30 a 18:30; el tecolote, algunas noches, en la rama baja de la ceiba.
-- *Se puede mejorar*: que el gato se baje y se estire; que el perro siga al cartero; los azacuanes que cruzan en octubre.
+- *Se puede mejorar*: que el gato se baje y se estire; que el perro siga al cartero.
+
+## La milpa · `temporada.js`
+- **Dónde**: en el prado, entre el arranque del sendero y la laguna: cuatro surcos y un espantapájaros con sombrero de palma. Es un lugar de «Recorrer el valle» y del paseo del Modo ambiental, con su texto (`dia-3d.js: cartelDeMilpa`).
+- **Cuándo** (`cielo.js: milpa`):
+
+| Desde | Etapa | Cómo se ve |
+|---|---|---|
+| 1 de mayo | `siembra` | Tierra negra y matitas que crecen un poco cada día hasta el 30 de junio |
+| 1 de julio | `jilote` | Más alta que el pescador, con espiga, jilotes y flor de ayote |
+| 15 de agosto | `doblada` | La caña quebrada y la mazorca boca abajo; ayotes entre los surcos |
+| 1 de noviembre | `tapisca` | La mazorca seca se asoma de la tusa y faltan matas |
+| 1 de diciembre | `rastrojo` | Tocones y tres manojos de caña parados, hasta mayo |
+
+- **Quién** (`cielo.js: temporadaDelPueblo`): las mañanas de faena, el pescador deja el muelle. En la siembra clava el chuzo y espera a que caiga el grano; en la dobla y la tapisca, está junto al canasto de mazorcas y los ayotes, y se hace sombra con la mano. El muelle queda solo y el cartel de la laguna lo cuenta.
+- *Se puede mejorar*: que alguien le lleve el desayuno; que un zanate se pare en el espantapájaros; que en la tapisca el canasto se llene con los días.
+
+## Los azacuanes y el pez · `temporada.js`
+- **Los azacuanes**: del 10 al 31 de octubre hacia el sur y del 1 al 20 de abril de vuelta, de 8:00 a 16:00, cuando el director les da el turno (`data-mueve` = `azacuanes`). Son 27 en una fila larga que se abre y se cierra; planean casi todo el tiempo y cruzan en 95 segundos detrás de la cumbre.
+- **El pez**: salta cada 46 segundos junto a la barca, con sus dos anillos en el agua. Si se toca la laguna, salta en ese momento.
+- *Se puede mejorar*: la sombra de la bandada sobre el lago; que los patos se aparten del pez.
 
 ## El teleférico · `teleferico.js`
 - **Dónde**: por la ladera de la derecha, de la orilla de la laguna al hombro de la montaña. No cruza el sendero, el río ni una cifra. Debajo del cable y frente a las estaciones no crece ningún árbol (`estorba`).
@@ -282,9 +302,7 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 ## Lo que falta pasar al 3D
 | Qué | Su guion de hoy |
 |---|---|
-| La milpa que crece y la canícula | [43](campamentos/43-temporadas-del-pueblo.md), [44](campamentos/44-lluvia-y-verano.md) |
-| Los azacuanes de octubre | [45](campamentos/45-animales-de-aqui.md) |
-| El pez que salta al tocar el agua | [35](campamentos/35-pueblo-de-los-osos.md) |
+| La canícula de julio | [44](campamentos/44-lluvia-y-verano.md) |
 | Las historias de varios días y el viajero | [53c](campamentos/53c-historias-de-varios-dias.md), [55](campamentos/55-encuentros-raros.md) |
 | El sábado de Gloria en la laguna | [42](campamentos/42-las-fiestas-del-ano.md) |
 | La tele en vivo (hoy pasa fotos del valle; `/ambiente` ya es 3D) | [21b](campamentos/21b-tele-de-la-sala.md) |

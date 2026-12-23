@@ -16468,6 +16468,13 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 }
 #d-recorrido button:focus-visible { outline: 3px solid #ffd58c; outline-offset: 2px; }
 @media (hover: hover) { .rv-barra button[aria-pressed="false"]:hover { background: #ffffff14; color: #fff; } }
+/* En el teléfono son siete: cada uno con su dibujo, y el nombre solo en el elegido, que se abre para que quepa con cualquier letra. */
+@media (max-width: 480px) {
+  .rv-barra { display: flex; }
+  .rv-barra button { flex: 1 1 0; }
+  .rv-barra button[aria-pressed="true"] { flex-grow: 1.9; }
+  .rv-barra button[aria-pressed="false"] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 @media (max-width: 480px) { .rv-barra button { font-size: .8125rem; min-height: 56px; } .rv-cartel > div { padding: 13px 16px 14px; border-radius: 20px; } .rv-cartel h2 { font-size: 1.1875rem; } .rv-cartel p { font-size: .9375rem; } }
 @media (max-height: 520px) { .rv-barra button { grid-auto-flow: column; gap: 8px; min-height: var(--toque); } .rv-cartel { width: min(18rem, 42vw); } .rv-cartel p { font-size: .875rem; } }
 @media (prefers-reduced-motion: no-preference) {

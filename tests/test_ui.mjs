@@ -9094,6 +9094,8 @@ try {
       // ronda de la abuela (la misma duración que el actor), las estrellitas y el que camina al cambiar de turno (0.4 s por paso).
       ['svg.v-actor-cruza', 'vo-cruza', '40s'], ['svg.v-actor-palmea', 'vo-palmea', '1s'], ['svg.v-capa-campana', 'vo-campana', '2s'], ['svg.v-actor-hamaca', 'vo-hamaca', '3s'], ['svg.v-actor-mece', 'vo-mece', '4s'], // (42) la piñata del Día del Niño
       ['svg.v-ronda', 'vo-ronda-barre', '7.2s'], ['svg.v-ronda', 'vo-ronda-pelota', '9s'], ['svg.v-amb-estrellitas', 'vo-titila', '12s'], ['svg.v-capa-camina', 'vo-camina', '3.2s'],
+      // (Campamento 456) Las fotos de las seis paradas, con lo suyo en marcha: el velero, la rueda, el tren, las nubes y la cabina.
+      ['.vivo-faro > i:nth-child(2)', 'vivo-velero', '32s'], ['.vivo-molino > i:nth-child(2)', 'vivo-rueda', '2.16s'], ['.vivo-tren > i:nth-child(2)', 'vivo-tren', '30.4s'], ['.vivo-nido > i:nth-child(2)', 'vivo-nubes', '48s'], ['.vivo-cabina > i:nth-child(2)', 'vivo-cabina', '38.4s'],
     ];
     // Lo que no se alarga: la interfaz, que responde a tu dedo, y el paso de «Tú» al anotar (decisión del dueño: la subida sigue en 1.4 s).
     const INTERFAZ = [

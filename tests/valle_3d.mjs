@@ -36,7 +36,7 @@ try {
   const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 1100, height: 700, hora: '10', config: { 'valle.precio': '0' } });
   await abrir('/?motor=svg');
   // Todos los turnos de un año entero, cada media hora.
-  const { turnos, sabe, malos, pesa, tapados } = await p.evaluate(async () => {
+  const { turnos, sabe, malos, pesa, tapados, campo } = await p.evaluate(async () => {
     const C = window.libroCielo, turnos = new Set(), malos = [];
     for (let i = 0; i < 365; i++) for (let h = 0; h < 24; h += 0.5) turnos.add(C.turno(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), h));
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), sabe = V.TURNOS, pesa = {}, tapados = [], CARA = 3, QUIENES = ['La panadera', 'La abuela', 'El globero', 'La maestra', 'El músico', 'El cartero', 'La osezna', 'El osezno'];
@@ -59,7 +59,16 @@ try {
         pesa[m] = v.info.calls;
       } catch (e) { malos.push(`${m}: ${e.message}`); }
     }
-    return { turnos: [...turnos], sabe, malos, pesa, tapados };
+    // (458) La milpa en sus cinco etapas, con quien la trabaja, los azacuanes y el pez que salta al tocar el agua.
+    const campo = {};
+    for (const [milpa, faena, azacuanes] of [['siembra', 'siembra', 'norte'], ['jilote', '', ''], ['doblada', 'dobla', 'sur'], ['tapisca', 'tapisca', ''], ['rastrojo', '', ''], ['', '', '']]) {
+      try {
+        v.ponDia({ temporada: { milpa, brote: 0.4, faena, azacuanes } });
+        for (const t of [2, 22]) v.cuadro({ t, horas: ['dia'] });
+        campo[milpa] = v.info.calls;
+      } catch (e) { malos.push(`milpa ${milpa}: ${e.message}`); }
+    }
+    return { turnos: [...turnos], sabe, malos, pesa, tapados, campo };
   });
   assert.deepEqual(malos, [], 'cada momento se arma y se mueve sin errores');
   assert.deepEqual(tapados, [], 'un oso le tapa la cara a otro');
@@ -74,6 +83,7 @@ try {
   const [mas, cuantas] = Object.entries(pesa).sort((x, y) => y[1] - x[1])[0];
   if (process.env.PESA) console.log(Object.entries(pesa).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${n}`).join(" · "));
   assert.ok(cuantas <= 320, `el momento que más dibuja (${mas}) pasa de 320 llamadas por cuadro: ${cuantas}`);
+  assert.ok(campo.siembra > campo[''] && Object.values(campo).every((n) => n <= 320), JSON.stringify(campo));
   // En la app: se enciende, sigue al reloj con la página abierta y no deja errores.
   await cerrar();
   await b.close(); // (sin tarjeta gráfica, la escena suelta tarda en irse: la app se abre en un navegador limpio)
@@ -90,7 +100,7 @@ try {
   await q.evaluate(() => { const b = document.getElementById('m-pueblo'); b.focus(); b.click(); });
   await q.waitForSelector('#d-recorrido[open] > canvas');
   assert.match(await q.innerText('.rv-cartel'), /Llueve en el valle[\s\S]*Entrar a las casas/);
-  for (const [k, dice] of [['tu', /Aquí vas\s+[\d,]+ sats/], ['cumbre', /La cumbre/], ['gira', /Arrastra/]]) {
+  for (const [k, dice] of [['tu', /Aquí vas\s+[\d,]+ sats/], ['cumbre', /La cumbre/], ['milpa', /La milpa\s+El maíz apenas asoma/], ['laguna', /salta un pez/], ['gira', /Arrastra/]]) {
     await q.evaluate((k) => document.querySelector(`[data-lugar=${k}]`).click(), k);
     assert.match(await q.innerText('.rv-cartel'), dice);
     assert.equal(await q.locator('.rv-barra [aria-pressed="true"]').count(), 1);
