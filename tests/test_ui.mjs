@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { conCalma } from './calma.mjs';
 import { tieneAjuste, tocarAjuste, verAjuste } from './cuenta.mjs';
 
 const require = createRequire(import.meta.url);
@@ -397,7 +398,7 @@ async function bloque(fn) {
 }
 if (PARTE) console.log(`Parte ${PARTE.k}/${PARTE.de}: ${REPARTO.parte.filter((x) => x === PARTE.k).length} de ${TITULOS.length} bloques (~${Math.round(REPARTO.carga[PARTE.k - 1] / 60)} min según PESOS)`);
 
-const navegador = await chromium.launch();
+const navegador = conCalma(await chromium.launch());
 if (process.env.ESPERAS) { // cuenta cada `waitForTimeout` (de cualquier página): se envuelve el método de la clase una sola vez
   const c = await navegador.newContext(), pg = await c.newPage(), proto = Object.getPrototypeOf(pg), orig = proto.waitForTimeout;
   proto.waitForTimeout = function (ms) { gasto.espera += ms; gasto.esperas++; return orig.call(this, ms); };
@@ -9874,6 +9875,7 @@ try {
         if (w < 700) ok(g.fila && g.bajoLectura && g.sobreDibujo && g.desborde === 0, `64·313 ${w}: el rango a la izquierda y «Ampliar» a la derecha, bajo la lectura y pegados al dibujo (${JSON.stringify(g)})`);
         else ok(g.junto && g.desborde === 0, `64·313 ${w}: en escritorio el rango sigue junto al título (${JSON.stringify(g)})`);
         // El tabulador sigue lo que se ve: el último rango, «Ampliar», «Medir» (campamento 474) y el gráfico
+        await r.p.waitForSelector('#g-medir:not([hidden])'); // llega con el histórico del precio
         await r.p.focus('#rangos button[data-r="0"]');
         const orden = [];
         for (let k = 0; k < 3; k++) { await r.p.keyboard.press('Tab'); orden.push(await r.p.evaluate(() => document.activeElement.id)); }

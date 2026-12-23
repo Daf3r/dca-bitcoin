@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { conCalma } from './calma.mjs';
 import { tocarAjuste, verAjuste } from './cuenta.mjs';
 
 // (Campamento 63) En el teléfono los tipos y «Fechas y orden» de la lista van bajo «Filtros»: se abren antes de tocarlos (en escritorio no hace falta).
@@ -92,7 +93,7 @@ const toca = () => {
   if (process.env.TIEMPOS) console.log(`apartado ${apartado}: ${Math.round(performance.now() / 1000)} s`);
   return !PARTE || (apartado <= CORTE) === (PARTE === '1/2');
 };
-const navegador = await chromium.launch();
+const navegador = conCalma(await chromium.launch());
 const anio = await servidor('anio');
 const hoy = await servidor('hoy');
 const ballena = await servidor('ballena');
@@ -797,7 +798,9 @@ try {
       await auditar(p, `medidas de los aparatos ${esquema}`);
       await p.click('#sis-med-borrar'); await p.waitForTimeout(200);
       await auditar(p, `borrar las medidas, segundo toque ${esquema}`);
-      await p.click('#sis-med-borrar'); await p.waitForFunction(() => /Aún no hay medidas/.test(document.getElementById('sis-med').textContent), null, { timeout: 5000 });
+      // El «Sí, borrar» se desarma a los 6 s y la revisión de arriba puede tardar más: si ya se desarmó, se vuelve a pedir y se confirma de seguido.
+      await p.evaluate(() => { const b = document.getElementById('sis-med-borrar'); if (!b.dataset.confirmar) b.click(); b.click(); });
+      await p.waitForFunction(() => /Aún no hay medidas/.test(document.getElementById('sis-med').textContent), null, { timeout: 5000 });
       await auditar(p, `medidas de los aparatos, vacía ${esquema}`);
       await ctx.close();
     }

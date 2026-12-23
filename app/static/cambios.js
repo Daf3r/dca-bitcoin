@@ -12,12 +12,21 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-vitrina-y-libro',
+    items: [
+      'Tus medallas están en una vitrina, tus años son una sierra y tus recuerdos, un libro que se abre.',
+      'Con el valle en 3D, la película del ascenso recorre el valle y cada etapa tiene su letrero.',
+      'En la computadora anotas escribiendo una línea y dejas el valle en una ventanita.',
+      'El domingo pasa el periódico y la tormenta se ve venir. En la computadora corre más ligero.',
+    ],
+  },
+  {
     id: '2026-12-viajar-por-el-ano',
     items: [
-      'En el Modo ambiental, toca la fecha y viaja a cualquier día del año, o mira un día entero en medio minuto.',
+      'En el Modo ambiental viajas a cualquier día del año, o ves un día entero en medio minuto.',
+      'En Gráficos mides lo que pasó entre dos días. En Movimientos tocas un mes y la lista va ahí.',
       'Con el valle en 3D hay un modo foto: mueves la cámara y la luz, y guardas tu fondo de pantalla.',
-      'Los viernes por la noche encienden una fogata en el prado.',
-      'El 31 de diciembre el pueblo se junta para la foto del año, y se cuelga en Historia.',
+      'Los viernes hay fogata en el prado, y el 31 de diciembre el pueblo se junta para la foto del año.',
     ],
   },
   {

@@ -66,6 +66,7 @@ try {
     p.on('pageerror',e=>errores.push(e.message));
     await abrir();
     await p.click('#pestanas [data-pestana="historia"]');
+    await p.waitForSelector('#dh-fotos[data-clave]'); // la pared de fotos, ya colgada: lo de abajo no se mueve más
     const vista=v=>p.click('#dh-vistas [data-vh="'+v+'"]');
     const mes=p.locator('#dh-grupo'),campo=p.locator('#dh-recorrer');
     const svg=p.locator('#dh-lienzo>svg'),trazo=svg.locator('.hv-trazo');
