@@ -12668,11 +12668,12 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
   #d-pauta #dh-extremos svg { grid-row:1/3; margin:0; border-radius:8px; }
   #d-pauta #dh-extremos :is(span,strong) { padding-inline:10px 3px; }
 }
-#dia-tiempo { display:none; }
-@container (min-width:30rem) {
-  #dia-hace-b[hidden] ~ .dia-bloque #dia-tiempo { display:block; aspect-ratio:230/82; margin-top:14px; }
-  #dia-tiempo svg { display:block; width:100%; border-radius:12px; }
-}
+/* 491 · El pronóstico con el valle: el pueblo con el mismo tiempo que anuncia el Diario. */
+#dia-tiempo { aspect-ratio: 23 / 10; margin-top: 12px; border-radius: 12px; background-color: var(--s2); background-position: 50% 50%; background-size: cover; }
+.tiempo-lluviosa-0 { background-image: url("foto-tiempo-lluviosa-0.webp"); } .tiempo-lluviosa-1 { background-image: url("foto-tiempo-lluviosa-1.webp"); }
+.tiempo-lluviosa-2 { background-image: url("foto-tiempo-lluviosa-2.webp"); } .tiempo-lluviosa-3 { background-image: url("foto-tiempo-lluviosa-3.webp"); }
+.tiempo-seca-0 { background-image: url("foto-tiempo-seca-0.webp"); } .tiempo-seca-1 { background-image: url("foto-tiempo-seca-1.webp"); }
+.tiempo-seca-2 { background-image: url("foto-tiempo-seca-2.webp"); } .tiempo-seca-3 { background-image: url("foto-tiempo-seca-3.webp"); }
 
 /* 185 · Dos estampas en la vereda. Las miniaturas también sirven de acceso
    en Historia. Los originales se piden al abrir la colección. */

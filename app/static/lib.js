@@ -2298,7 +2298,7 @@ export function diario(R, hoy = hoyISO(), destino = R?.etapa) {
   ];
   if (sem % 2) clasificados.reverse();
   const epoca = Number(hoy.slice(5, 7)) >= 5 && Number(hoy.slice(5, 7)) <= 10 ? 'lluviosa' : 'seca';
-  const clima = epoca === 'lluviosa' ? 'lluvia' : ['dia','dia','tarde','noche'][sem % 4];
+  const clima = `${epoca}-${sem % 4}`; // la foto del valle con ese mismo tiempo (491)
   const pronostico = `${PRONOSTICOS[epoca][sem % 4].replace(/^./, (ch) => ch.toUpperCase())}. Es el clima, no un consejo: la montaña no adivina nada.`;
   const esc = escalaMontana(R.sats);
   const primera = compras[0].fecha;

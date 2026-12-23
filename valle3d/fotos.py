@@ -27,6 +27,8 @@ FOTOS = {
     'familia-flor': (76, 1, 1, None), 'familia-lluvia': (76, 1, 1, None), 'familia-luz': (76, 1.14, 1.02, None),
     'medalla-dia': (72, 1, 1, None), 'medalla-noche': (72, 1.1, 1.02, None), 'cert': (74, 1, 1, None),
     'baul': (74, 1, 1.02, None),
+    # El pronóstico del Diario (491): una foto por cada tiempo.
+    **{f'tiempo-{e}-{i}': (74, 1.12 if (e, i) == ('seca', 3) else 1, 1.02, None) for e in ('lluviosa', 'seca') for i in range(4)},
     # «Todo de un vistazo» sin 3D: la misma franja que enseña la cámara (483).
     'franja-dia': (72, 1, 1, None), 'franja-tarde': (72, 1.04, 1, None), 'franja-noche': (72, 1.14, 1.02, None),
     **{f'recibo-{k}': (72, 1, 1, None) for k in 'compra venta traslado'.split()},
