@@ -1,10 +1,23 @@
 // La postura de un oso en un instante: grados de cada articulación (ver `muneco.js: gesto`). Es una función pura de lo que dice la
 // coreografía (`calle-viva.js`): paso, gesto y fase. Un ángulo negativo lleva el brazo hacia donde mira el oso.
-const { sin, cos, abs, max } = Math;
+const { sin, cos, abs, max, floor } = Math;
 /** Con qué vista se dibuja cada gesto: de perfil al andar y al darse algo; de tres cuartos cuando mira a la plaza. */
 const PERFIL = new Set(['anda', 'ofrece', 'abrazo', 'silbato', 'patea']);
 export const vista = (accion) => (PERFIL.has(accion) ? 'perfil' : 'tres');
 export const accionDe = (a) => a.trato ?? (a.abrazo > 0.21 ? 'abrazo' : a.marcha ? 'anda' : a.gesto === 'saludo' ? 'saluda' : 'mira');
+
+const suave = (e) => { const x = max(0, Math.min(1, e)); return x * x * (3 - 2 * x); };
+const dado = (a, b) => { const v = sin(a * 127.1 + b * 311.7) * 43758.5453; return v - floor(v); };
+/**
+ * (437) Hacia dónde mira quien no tiene nada que hacer: casi siempre al frente y, cada tres a seis segundos, a un lado. La cabeza se
+ * gira rápido, se queda un rato y parpadea en el giro, como cualquiera. Devuelve { faz: [x, y] de −1 a 1, gira: true si va girando }.
+ */
+export function mirada(t, n) {
+  const dura = 3.2 + 2.6 * dado(n, 1), turno = t / dura + n * 0.37, j = floor(turno), p = (turno - j) * dura;
+  const sitio = (i) => { const a = dado(i, n); return a < 0.4 ? [0, 0] : [(a - 0.7) * 3, (dado(i + 0.5, n) - 0.4) * 1.1]; };
+  const de = sitio(j - 1), a = sitio(j), e = suave(p / 0.42);
+  return { faz: de.map((v, i) => v + (a[i] - v) * e), gira: p > 0.06 && p < 0.2 && abs(a[0] - de[0]) > 0.45 };
+}
 
 /**
  * `actor`: el de `instante` · `t`: segundos · `carga`: tiene los dos brazos ocupados · `manos`: las que llevan algo ({ i, d }).
@@ -14,6 +27,11 @@ export function postura(actor, t, { carga = false, manos = {} } = {}) {
   const accion = accionDe(actor), f = actor.fase, n = (actor.rol + 1) * 1.7;
   const respira = sin(t * 1.75 + n);
   const q = { y: 0, sx: 1 - 0.006 * respira, sy: 1 + 0.009 * respira, cab: 2.4 * sin(t * 0.9 + n), ramo: 4.5 * sin(t * 0.83 + n), gira: t * 128, cola: 0, oreja: (t + n * 2) % 7 < 0.24 ? -12 : 0, parpado: (t + n * 3) % 4.7 < 0.12 ? 0.1 : 1, vaiven: { i: 1.8 * respira, d: -1.8 * respira }, bz: {} };
+  if (accion === 'mira' || accion === 'descanso') {
+    const { faz, gira } = mirada(t, n);
+    q.faz = faz; q.cab += 2.2 * faz[0];
+    if (gira) q.parpado = 0.1;
+  }
   const brazo = (l, a, b) => { if (!carga && !manos[l]) q.bz[l] = [a, b]; };
   // Con una mano ocupada saluda la otra.
   const libre = manos.d ? 'i' : 'd', lado = libre === 'd' ? 1 : -1;
@@ -26,6 +44,8 @@ export function postura(actor, t, { carga = false, manos = {} } = {}) {
       q.sx = 1; q.sy = 1 - 0.018 * abs(p);
       q.cab = 2.6 * sin(2 * f - 0.6);
       q.cola = 9 * sin(f - 0.8);
+      q.oreja = 5 * sin(2 * f - 1.5); // las orejas llegan un poco después que el paso
+      q.lean = 2.2 + 0.9 * sin(2 * f);
       q.ramo = 5 * sin(f * 0.5 + n) - 4;
       const v = { i: -21 * p, d: 21 * p };
       for (const l of ['i', 'd']) q.vaiven[l] = carga ? 0 : manos[l] ? v[l] * 0.16 : v[l];
@@ -77,10 +97,11 @@ export function postura(actor, t, { carga = false, manos = {} } = {}) {
       brazo('d', -10, 24); brazo('i', 10, -24);
       q.cab = 3 * sin(t * 0.7 + n);
       break;
-    case 'lee': q.cab = 8 + 1.6 * sin(f * 0.5); q.boca = sin(f) > 0.3 ? 'oh' : 'son'; break;
+    case 'lee': q.faz = [0.5 * sin(t * 1.6), 1]; q.cab = 8 + 1.6 * sin(f * 0.5); q.boca = sin(f) > 0.3 ? 'oh' : 'son'; break;
     default:
   }
-  if (actor.sueno) { q.ojos = 'dormido'; q.cab = 11 + 1.5 * respira; }
+  if (accion === 'saluda' || accion === 'gracias' || accion === 'ofrece') q.faz = [0.5, 0.1];
+  if (actor.sueno) { q.faz = [0, 0.6]; q.ojos = 'dormido'; q.cab = 11 + 1.5 * respira; }
   if (actor.sorpresa) {
     q.boca = 'oh'; q.ojos = 'normal';
     brazo('d', -128 + 5 * sin(f), -20); brazo('i', 128 - 5 * sin(f), 20);

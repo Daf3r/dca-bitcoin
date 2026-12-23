@@ -615,7 +615,7 @@ function empedrado(add,sit){
   const {u,yg,x0,xFin}=sit;
   const fondo=sit.fondoCalle??5.6*u;
   const fin=(xFin-x0)/u,h=fondo/u;
-  const m=(a,b)=>[x0+a*u,yg+b*u],{p,pol}=trazos(m,u);
+  const m=(a,b)=>[x0+a*u,yg+b*u],{p}=trazos(m,u);
   // El borde se estrecha como un camino gastado, se pierde entre
   // las matas y deja libre la bajada al río por el lado derecho.
   add('calle',`M${p(-1,.09)}L${p(fin,.09)}Q${p(fin+3.2,.6)} ${p(fin+2.85,h*.43)}L${p(fin+3.69,h*.52)}Q${p(fin+6.37,h*.57)} ${p(fin+5.8,h*.71)}L${p(fin+2.15,h*.78)}Q${p(fin+1.33,h+.75)} ${p(fin-6,h-.11)}C${p(fin*.81,h-1.14)} ${p(fin*.46,h+.28)} ${p(fin*.25,h-.24)}L${p(3,h-.49)}Q${p(-6.45,h-.61)} ${p(-3.87,h*.59)}Q${p(-4.8,.05)} ${p(-1,.09)}Z`);

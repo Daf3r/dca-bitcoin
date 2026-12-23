@@ -7,6 +7,7 @@ import { armar, enlazar, pintarMuneco } from './muneco.js';
 import { figura, TALLAS } from './arte-cumbre.js';
 import { postura } from './postura-oso.js';
 import { dentroDe } from './arte-osos.js';
+import { atender, escuchar } from './puntero-osos.js';
 
 const raiz = globalThis.document?.documentElement, { sin, max, min, abs, round, ceil, floor, hypot } = Math;
 const ROL = { grande: 1, mameluco: 2, chico: 5, tu: 8 };
@@ -102,7 +103,8 @@ function suavizar(s, q, m, dt) {
   for (const l of ['i', 'd']) { const n = m.natural[l], v = q.vaiven?.[l] ?? 0; meta[l] = q.bz?.[l] ?? [n[0] + v, n[1]]; }
   s.bz = { i: meta.i.map((b, k) => va(s.bz?.i[k], b)), d: meta.d.map((b, k) => va(s.bz?.d[k], b)) };
   s.cab = va(s.cab, q.cab ?? 0); s.y = va(s.y, q.y ?? 0); s.lean = va(s.lean, q.lean ?? 0);
-  return { ...q, bz: s.bz, cab: s.cab, y: s.y, lean: s.lean, detras: { i: q.detras?.i && s.bz.i[0] > 60, d: q.detras?.d && s.bz.d[0] < -60 } };
+  s.faz = (q.faz ?? [0, 0]).map((v, i) => va(s.faz?.[i], v));
+  return { ...q, bz: s.bz, faz: s.faz, cab: s.cab, y: s.y, lean: s.lean, detras: { i: q.detras?.i && s.bz.i[0] > 60, d: q.detras?.d && s.bz.d[0] < -60 } };
 }
 /** El salto al guardar: se encoge, sube y cae. `t`: segundos desde que empezó. */
 function salto(q, t, alto) {
@@ -140,7 +142,7 @@ export function posturaCumbre(quien, e, t, m, { dir = 1, desde = 0, alza: sube =
   const alza = () => { if (sube) { q.bz = { ...ARRIBA }; q.detras = DETRAS; } };
   if (e.cumbre === 'duermen') {
     const r = sin(t * 1.1 + rol);
-    return { ...q, ojos: 'dormido', boca: 'calma', parpado: 1, oreja: (t + rol * 3) % 13 < 0.2 ? -10 : 0, cab: { grande: -5, mameluco: 11, chico: -10 }[quien] * dir + 1.4 * r, sx: 1 - 0.008 * r, sy: 1 + 0.014 * r };
+    return { ...q, faz: [0, 0.7], ojos: 'dormido', boca: 'calma', parpado: 1, oreja: (t + rol * 3) % 13 < 0.2 ? -10 : 0, cab: { grande: -5, mameluco: 11, chico: -10 }[quien] * dir + 1.4 * r, sx: 1 - 0.008 * r, sy: 1 + 0.014 * r };
   }
   if (e.cumbre === 'espaldas') return { ...q, cab: 1.6 * sin(t * 0.5 + rol) + (quien === 'chico' ? -4 : quien === 'mameluco' ? 4 : 0) };
   if (e.papel && e.quien === quien) {
@@ -155,9 +157,9 @@ export function posturaCumbre(quien, e, t, m, { dir = 1, desde = 0, alza: sube =
     return q;
   }
   if (e.estira.includes(quien)) { alza(); q.ojos = 'dormido'; q.boca = 'oh'; q.cab = -8; q.sy *= 1.035; return q; }
-  if (e.aurora) return { ...q, cab: -13 + 1.5 * sin(t * 0.6 + rol), boca: (t + rol * 2) % 9 < 5 ? 'oh' : 'son' };
+  if (e.aurora) return { ...q, faz: [0.3, -1], cab: -13 + 1.5 * sin(t * 0.6 + rol), boca: (t + rol * 2) % 9 < 5 ? 'oh' : 'son' };
   if (e.acomoda && quien !== 'grande') { q.lean = 6 * (quien === 'mameluco' ? 1 : -1); q.ojos = 'feliz'; q.boca = 'calma'; return q; }
-  if (e.mira && e.asoma === quien) return { ...q, cab: 9, lean: 3 * dir, boca: 'oh' };
+  if (e.mira && e.asoma === quien) return { ...q, faz: [0.8, 0.8], cab: 9, lean: 3 * dir, boca: 'oh' };
   if (e.hola && quien === 'grande') { q.bz = { d: [-122 + 9 * sin(t * 5), -20 - 10 * sin(t * 5)] }; q.detras = { d: true }; q.boca = 'risa'; return q; }
   // Por turnos: el guía señala el valle, el de la camisita saluda y el chiquitín se ríe.
   const ronda = floor(t / 11), p = t % 11, toca = ['mameluco', 'grande', 'chico'][ronda % 3];
@@ -189,11 +191,11 @@ export function posturaTu(e, t, m, { paso = 0, desde = 0 } = {}) {
   }
   if (e.estira) return { ...q, bz: { i: [122, 22], d: [-112, -30] }, detras: { i: true }, ojos: 'dormido', boca: 'oh', cab: -8 };
   if (e.responde) return { ...q, bz: { i: [128 + 9 * sin(t * 8), 20 + 12 * sin(t * 8)] }, detras: { i: true }, ojos: 'feliz', boca: 'risa', cab: 4 };
-  if (e.pausa === 'mapa') return { ...q, cab: 9 + 2 * sin(t * 0.8) };
+  if (e.pausa === 'mapa') return { ...q, faz: [0.4 * sin(t * 1.3), 1], cab: 9 + 2 * sin(t * 0.8) };
   if (e.pausa === 'chocolate') { const b = t % 5 < 1.6; return { ...q, cab: b ? -5 : 4, ojos: b ? 'dormido' : 'feliz', boca: 'calma', ...(b ? { bz: { i: [-6, -118] } } : {}) }; }
   if (e.pausa === 'siesta') return { ...q, cab: 12 + 1.5 * sin(t * 1.1), ojos: 'dormido', boca: 'calma', parpado: 1 };
   // De vez en cuando mira a la cumbre.
-  if (t % 17 < 2.6) { q.cab = -11; q.boca = 'risa'; }
+  if (t % 17 < 2.6) { q.faz = [0.4, -1]; q.cab = -11; q.boca = 'risa'; }
   return q;
 }
 
@@ -303,7 +305,9 @@ export function montarOsos({ host, ec, silueta, familia: geo, llegada }) {
       const dir = e.mira && e.asoma === quien && v === 'tres' ? e.haciaPueblo : mano === 'catalejo' && sitio ? (sitio[0] < x ? -1 : 1) : mano ? o.lado || 1 : 1;
       const s = memoria(quien);
       if (s.m !== m) { s.m = m; if (mano || s.mano) s.bz = null; s.mano = mano; }
-      poner(alto.g, m, suavizar(s, posturaCumbre(quien, e, t, m, { dir, desde: pasa, alza: o.alza, lejos: o.lado === 1 }), m, dt), x, y, u, dir);
+      const q = posturaCumbre(quien, e, t, m, { dir, desde: pasa, alza: o.alza, lejos: o.lado === 1 });
+      if (v === 'tres' && !e.salta && e.cumbre !== 'duermen') q.faz = atender(s, q.faz ?? [0, 0], x, y - 70 * u, dir, t);
+      poner(alto.g, m, suavizar(s, q, m, dt), x, y, u, dir);
       hacen.push(`${quien}:${v}${mano && `:${mano}`}`);
     }
     if (e.cumbre === 'duermen' && sueno) zetas(alto.g, sueno, t);
@@ -320,7 +324,9 @@ export function montarOsos({ host, ec, silueta, familia: geo, llegada }) {
     const s = memoria('tu');
     if (s.m !== m) { s.m = m; s.bz = null; }
     limpiar(bajo);
-    poner(bajo.g, m, suavizar(s, posturaTu(e, t, m, { paso, desde: pasa }), m, dt), 0, 0, uTu, e.anda ? lado : 1, false);
+    const q = posturaTu(e, t, m, { paso, desde: pasa });
+    if (v === 'tres' && sitio && e.pausa !== 'siesta') q.faz = atender(s, q.faz ?? [0, 0], sitio[0], sitio[1] - 70 * uTu, 1, t);
+    poner(bajo.g, m, suavizar(s, q, m, dt), 0, 0, uTu, e.anda ? lado : 1, false);
     if (e.pausa === 'siesta') zetas(bajo.g, { x: 20 * uTu, y: -88 * uTu, e: 5 * uTu }, t);
     return [v, mano, e.traje].filter(Boolean).join(':');
   }
@@ -334,6 +340,7 @@ export function montarOsos({ host, ec, silueta, familia: geo, llegada }) {
     sitio = [x, y];
     if (bajo) bajo.c.style.transform = `translate(${round((x + bajo.x) * dpr) / dpr}px, ${round((y + bajo.y) * dpr) / dpr}px)`;
   }
+  escuchar(host);
   const donde = yo?.getAttribute('transform')?.match(/-?[\d.]+/g)?.map(Number);
   if (donde) mover(donde[0], donde[1]);
 

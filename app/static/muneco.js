@@ -4,7 +4,7 @@
 import { RECORTES } from './arte-oso.js';
 
 const LINEA = '#43241a', GROSOR = 3.2, AIRE = 2;
-const ARTICULA = ['bz', 'co', 'cosa', 'hueco', 'pi', 'pie', 'cab', 'ojo', 'oreja', 'cola', 'ramo', 'tela', 'gira', 'pez', 'bolsa', 'ojos', 'boca'];
+const ARTICULA = ['faz', 'bz', 'co', 'cosa', 'hueco', 'pi', 'pie', 'cab', 'ojo', 'oreja', 'cola', 'ramo', 'tela', 'gira', 'pez', 'bolsa', 'ojos', 'boca'];
 /** Lo que va dentro de la cara no asoma: no lleva contorno. */
 const SIN_CONTORNO = new Set(['ojo', 'ojos', 'boca']);
 const numeros = (s) => (s?.match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/gi) ?? []).map(Number);
@@ -187,7 +187,9 @@ export function gesto(n, q, detras = false) {
     case 'pie': return { r: q.pie?.[l] ?? 0 };
     case 'cab': return { r: n.r + (q.cab ?? 0), sx: n.k, sy: n.k };
     case 'ojo': return { sy: q.parpado ?? 1 };
-    case 'oreja': return { r: q.oreja ?? 0 };
+    // (437) La cara se corre dentro de la cabeza y las orejas un poco al revés: la cabeza parece redonda y se gira.
+    case 'faz': { const [x, y] = q.faz ?? [0, 0]; return { x: x * (x > 0 ? 2.3 : 4.4), y: y * 2.2 }; } // (ya mira algo a la derecha: hacia ese lado queda menos sitio)
+    case 'oreja': return { r: q.oreja ?? 0, x: (q.faz?.[0] ?? 0) * -1.1 };
     case 'cola': return { r: q.cola ?? 0 };
     case 'bolsa': return { r: (q.cola ?? 0) * 0.5 };
     case 'ramo': return { r: q.ramo ?? 0 };
@@ -234,6 +236,7 @@ export function pintarMuneco(ctx, { raiz, lamina, escala }, q) {
       if (!g) return;
       ctx.save();
       ctx.transform(...n.m);
+      if (g.x || g.y) ctx.translate(g.x ?? 0, g.y ?? 0);
       if (g.r || g.sx || g.sy) {
         ctx.translate(n.px, n.py);
         if (g.r) ctx.rotate(g.r * Math.PI / 180);

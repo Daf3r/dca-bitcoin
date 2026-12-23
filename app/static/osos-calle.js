@@ -8,7 +8,8 @@ import { accionDe, postura, vista } from './postura-oso.js';
 import { apagar, encender, hayMotor } from './motor.js';
 import { COSAS, E, SIN_PIE, cajaVecino } from './arte-vecinos.js';
 import { elenco, PASO } from './vestuario-vecinos.js';
-import { saludaSolo, turnoDeSaludo, vidaQuieta } from './vida-quieta.js';
+import { saludaSolo, turnoDeCharla, turnoDeSaludo, vidaQuieta } from './vida-quieta.js';
+import { atender, escuchar } from './puntero-osos.js';
 
 /** Unidades de calle por unidad del dibujo: un oso adulto mide 9.4, como los de antes. */
 const ALTO = 0.094;
@@ -82,7 +83,7 @@ export function vestuario(obra, densidad) {
 function colocar(ctx, actor, q, k, u) {
   ctx.scale(actor.lado * k, k);
   ctx.translate(0, q.y - (actor.salto ?? 0) * u * actor.k / k);
-  if (actor.inclina || actor.abrazo) ctx.rotate((actor.inclina ?? 0) + 0.06 * (actor.abrazo ?? 0));
+  if (actor.inclina || actor.abrazo || q.lean) ctx.rotate((actor.inclina ?? 0) + 0.06 * (actor.abrazo ?? 0) + (q.lean ?? 0) * Math.PI / 180);
   ctx.scale(q.sx, q.sy);
 }
 
@@ -235,7 +236,23 @@ export async function escenario(ajenos) {
     canvas.dataset.quietos = String(pedido.nuevos.size);
     canvas.dataset.relevo = String(Number(canvas.dataset.relevo ?? 0) + 1);
     pedido = null;
+    emparejar();
+    if (canvas.parentElement) escuchar(canvas.parentElement);
     encuadrar();
+  }
+  /** (437) Quién tiene a alguien al lado para platicar. */
+  let parejas = [];
+  function emparejar() {
+    const libres = [];
+    for (const q of puestos.values()) if (q.sale === undefined && !q.v.actor && !q.v.ronda) for (const p of q.partes) {
+      if (!p.quieta && !p.rueda && !p.gesto && p.vista === 'tres' && !p.dy) libres.push({ p, x: q.v.x + (p.dx ?? 0) * (q.v.f ?? 1) * q.v.k * E, y: q.v.y, k: q.v.k });
+    }
+    libres.sort((a, b) => a.x - b.x);
+    parejas = [];
+    for (let i = 1; i < libres.length; i++) {
+      const [a, b] = [libres[i - 1], libres[i]];
+      if (b.x - a.x < 8 * a.k && Math.abs(a.y - b.y) < 3 * a.k && parejas.at(-1)?.[1] !== a.p) parejas.push([a.p, b.p]);
+    }
   }
   function moverQuietos(t) {
     prepararQuietos(t);
@@ -249,11 +266,13 @@ export async function escenario(ajenos) {
     // Respirar no pide 60 cuadros por segundo: sus articulaciones se mueven en uno de cada dos.
     alterno = !alterno;
     if (alterno && !pedido) return;
-    const [toca, fuerza] = turnoDeSaludo(saludan.length, t);
+    const [toca, fuerza] = turnoDeSaludo(saludan.length, t), [par, habla, gana] = turnoDeCharla(parejas.length, t);
     for (const { v, caja, partes } of puestos.values()) {
       const kk = v.k * (v.s ?? 1) * E * PASO;
       for (const p of partes) {
-        const { q, caja: z } = vidaQuieta(v, p, p.m, p.n, t, { mueve, ambiente, saludo: p === saludan[toca] ? fuerza : 0 }), s = p.s ?? 1, f = p.f ?? 1;
+        const s = p.s ?? 1, f = p.f ?? 1, espejo = Math.sign((v.anda?.f ?? v.f ?? 1) * f), cual = parejas[par]?.indexOf(p) ?? -1;
+        const { q, caja: z } = vidaQuieta(v, p, p.m, p.n, t, { mueve, ambiente, saludo: p === saludan[toca] ? fuerza : 0, charla: cual < 0 ? null : { lado: (cual ? -1 : 1) * espejo, habla: cual === habla, fuerza: gana } });
+        if (q.faz && !p.quieta) q.faz = atender(p, q.faz, v.x + (p.dx ?? 0) * espejo * kk / PASO, v.y + ((p.dy ?? 0) / PASO - 70 * s) * kk, espejo, t);
         if (p.rueda || p.gesto === 'pedalea') caja.position.x = v.x + z.x;
         const lado = (v.anda?.f ?? v.f ?? 1) * (z.vuelta ? -1 : 1);
         caja.scale.set(lado * kk, kk);
@@ -268,9 +287,10 @@ export async function escenario(ajenos) {
           if (!g) continue;
           let r = g.r ?? 0;
           if (n.art === 'cosa') r = (q.cosa ?? 0) - (n.padre.ahora ?? n.padre.r) - (n.codo.ahora ?? n.codo.r);
-          else if (n.art === 'bz' || n.art === 'co') { r = q.peso && q.bz?.[n.l] ? n.r + (r - n.r) * q.peso : n.r; n.ahora = r; if (n.hueco) n.par.ahora = r; }
+          else if (n.art === 'bz' || n.art === 'co') { { const suelto = n.r + (n.art === 'bz' ? q.vaiven?.[n.l] ?? 0 : 0); r = q.peso && q.bz?.[n.l] ? suelto + (r - suelto) * q.peso : suelto; } n.ahora = r; if (n.hueco) n.par.ahora = r; }
           d.rotation = r * RAD;
           d.scale.set(g.sx ?? 1, g.sy ?? 1);
+          if (g.x !== undefined) d.position.set(n.px + g.x, n.py + (g.y ?? 0));
         }
       }
     }
@@ -291,12 +311,13 @@ export async function escenario(ajenos) {
       let oso = c.modelos.get(ve);
       if (!oso) { oso = cuerpo(ve); c.modelos.set(ve, oso); raiz.addChild(oso.pie, oso.todo); }
       for (const [otro, o] of c.modelos) o.todo.visible = o.pie.visible = otro === ve;
-      const q = postura(atras && ve !== c.m ? { ...actor, trato: undefined, gesto: undefined, marcha: false, abrazo: 0 } : actor, t, ve);
-      const k = ropero.escalaDe(actor, ve), mezcla = c.cambio < 0 ? 1 : Math.min(1, (t - c.cambio) / 0.28), e = mezcla * mezcla * (3 - 2 * mezcla);
+      const q = postura(atras && ve !== c.m ? { ...actor, trato: undefined, gesto: undefined, marcha: false, abrazo: 0 } : actor, t, ve), k = ropero.escalaDe(actor, ve);
+      if (!actor.marcha && !actor.sueno) q.faz = atender(c, q.faz ?? [0, 0], actor.x, actor.y - 70 * k, lado, t);
+      const mezcla = c.cambio < 0 ? 1 : Math.min(1, (t - c.cambio) / 0.28), e = mezcla * mezcla * (3 - 2 * mezcla);
       oso.pie.position.set(actor.x, actor.y);
       oso.pie.width = 58 * k; oso.pie.height = 11 * k; oso.pie.alpha = 0.34 * actor.luz;
       oso.todo.position.set(actor.x, actor.y + q.y * k - (actor.salto ?? 0) * ropero.obra.calle.u * actor.k);
-      oso.todo.rotation = ((actor.inclina ?? 0) + 0.06 * (actor.abrazo ?? 0)) * lado;
+      oso.todo.rotation = ((actor.inclina ?? 0) + 0.06 * (actor.abrazo ?? 0) + (q.lean ?? 0) * RAD) * lado;
       oso.todo.scale.set(lado * k * q.sx * angosto, k * q.sy);
       for (const [d, n] of oso.mueve) {
         const z = gesto(n, q, n.hueco);
@@ -313,6 +334,7 @@ export async function escenario(ajenos) {
         }
         d.rotation = r * RAD;
         d.scale.set(z.sx ?? 1, z.sy ?? 1);
+        if (z.x !== undefined) d.position.set(n.px + z.x, n.py + (z.y ?? 0));
       }
       if (e >= 1 && c.cambio >= 0) c.cambio = -1;
       orden.push([oso, actor]);

@@ -17,7 +17,7 @@ export function turnoDeSaludo(n, t) {
  * La postura de una figura quieta y, en `caja`, lo que se mueve entera: { x, y (en unidades de vecino), giro (grados), pivote (altura
  * del giro, en unidades de vecino), alfa }. `peso`: cuánto del gesto se ve (0 a 1). `mueve`: el actor principal del valle ahora.
  */
-export function vidaQuieta(v, parte, muneco, n, t, { mueve = '', ambiente = '', saludo = 0 } = {}) {
+export function vidaQuieta(v, parte, muneco, n, t, { mueve = '', ambiente = '', saludo = 0, charla = null } = {}) {
   const q = postura({ rol: n, fase: t * 5, tipo: v.t }, t, muneco), caja = { x: 0, y: 0, giro: 0, pivote: 0, alfa: 1 };
   q.cab *= 0.4; q.ramo *= 0.45; q.gira = 0; q.boca = q.ojos = undefined; q.peso = 0;
   const toca = Boolean(v.actor) && mueve === v.actor;
@@ -42,6 +42,8 @@ export function vidaQuieta(v, parte, muneco, n, t, { mueve = '', ambiente = '', 
     caja.giro = caja.x * 60;
   } else if (toca && v.actor === 'chispea') caja.alfa = 0.78 + 0.22 * sin(t * 9) * sin(t * 5.3);
   if (parte.quieta) return { q, caja };
+  // (437) De pie, el peso pasa de un pie al otro muy despacio.
+  if (!parte.sentado && !parte.gesto && !parte.cuelga && !v.actor && !v.ronda) caja.giro = 0.9 * sin(t * 0.55 + n * 1.9);
 
   if (v.ronda && (mueve === 'barre' || mueve === 'pelota')) { caja.giro = 2.6 * sin(t * 1.5); q.cab += 2 * sin(t * 1.5 - 0.6); }
   if (toca && parte.gesto === 'barre') {
@@ -57,7 +59,21 @@ export function vidaQuieta(v, parte, muneco, n, t, { mueve = '', ambiente = '', 
   else if (saludo > 0) {
     q.bz = { d: [-(134 + 7 * sin(t * 7)), -(18 + 19 * sin(t * 7))] }; q.peso = saludo; q.detras = saludo > 0.45 ? { d: true } : undefined; q.boca = 'risa';
   }
+  // `charla`: { lado: dónde está el otro en el dibujo, habla, fuerza }. Se miran; uno habla y el otro asiente.
+  if (charla && !(saludo > 0)) {
+    const { lado, habla, fuerza } = charla, faz = q.faz ?? [0, 0];
+    q.faz = [faz[0] + (0.95 * lado - faz[0]) * fuerza, faz[1] + (0.05 - faz[1]) * fuerza];
+    q.cab += fuerza * (3 * lado + (habla ? 1.6 * sin(t * 5) : 2.4 * max(0, sin(t * 3.4))));
+    if (habla && fuerza > 0.6) q.boca = sin(t * 11) + sin(t * 7.3) > 0 ? 'risa' : 'son';
+  }
   return { q, caja };
+}
+/** (437) Los que están juntos platican por turnos, una pareja a la vez: [pareja, cuál de los dos habla, con cuánta fuerza]. */
+const CHARLA = { cada: 9, dura: 6 };
+export function turnoDeCharla(n, t) {
+  if (!n) return [-1, 0, 0];
+  const i = floor(t / CHARLA.cada), x = t - i * CHARLA.cada;
+  return x > CHARLA.dura ? [-1, 0, 0] : [(i * 5 + 2) % n, floor(x / 2) % 2, suave(x / 0.45) * suave((CHARLA.dura - x) / 0.45)];
 }
 /** ¿Puede saludar? Un oso de pie, de frente y con la mano derecha libre. */
 export const saludaSolo = (v, parte, muneco) => !parte.quieta && !parte.rueda && !parte.gesto && !parte.sentado && parte.vista === 'tres' && !muneco.manos.d && !muneco.lleno && !v.hilo && !v.actor;

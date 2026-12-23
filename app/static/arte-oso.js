@@ -67,7 +67,7 @@ function cabeza(v,c,o={}){
   const g=o.gorro?GORROS[o.gorro](v,c):['',''];
   const orejas=v==='perfil'||g[2]?'':oreja(c,-20.500,-90,9.600,v!=='espalda','oi')+oreja(c,20.500,-91.500,9,v!=='espalda','od');
   const base=pa(o.liso?sinPelo(CAB[v]):CAB[v],c.som)+`<g clip-path="url(#${o.liso?'l':'k'}-${v})">${v==='perfil'?el(14,-75,31,28,c.pelo):el(v==='espalda'?9:8,-74.500,30,28,c.pelo)}${v==='perfil'?pa('M8-98C20-95 24-86 25-79 21-86 16-92 5-95Z',c.luz):pa('M10-98C24-95 32-82 31-66 28-80 21-91 6-95Z',c.luz)}${v==='espalda'?li('M-8-62q3 4 0 8M0-60q3 4 0 9M8-62q3 4 0 8',c.som,1.700,'opacity=".7"'):''}</g>`;
-  return `<g class="cab" transform="translate(0 -47)" data-r="${o.giro||0}" data-k="${o.k||1}"><g transform="translate(0 47)${o.w?` scale(${o.w} 1)`:''}">${g[1]}${orejas}${base}${v==='perfil'&&!g[2]?oreja(c,-7,-91,9.300,true,'oi'):''}${v==='espalda'?'':rasgos(v,c,o)}${g[0]}</g></g>`;
+  return `<g class="cab" transform="translate(0 -47)" data-r="${o.giro||0}" data-k="${o.k||1}"><g transform="translate(0 47)${o.w?` scale(${o.w} 1)`:''}">${g[1]}${orejas}${base}${v==='perfil'&&!g[2]?oreja(c,-7,-91,9.300,true,'oi'):''}${v==='espalda'?'':`<g class="faz">${rasgos(v,c,o)}</g>`}${g[0]}</g></g>`;
 }
 const B='#fffdf6';
 const GORROS={ // [delante, detrás, 1 si el sombrero pone las orejas]
