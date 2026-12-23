@@ -4,7 +4,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { NIEBLA, RUIDO, U } from './materiales.js';
 import { AGUA, LIMITE, mapaAlturas } from './terreno.js';
 
-export const UA = { uAgua: { value: new T.Color() }, uAguaBaja: { value: new T.Color() }, uBrillo: { value: new T.Color() } };
+export const UA = { uAgua: { value: new T.Color() }, uAguaBaja: { value: new T.Color() }, uBrillo: { value: new T.Color() }, uRio: { value: new T.Color() }, uRioBajo: { value: new T.Color() }, uEspuma: { value: new T.Color() } };
 export function agua(w, h) {
   const g = new T.PlaneGeometry(3400, 1500), propios = { uAlturas: { value: mapaAlturas() }, uLim: { value: new T.Vector4(LIMITE.x0, LIMITE.z0, LIMITE.x1 - LIMITE.x0, LIMITE.z1 - LIMITE.z0) } };
   const m = new Reflector(g, {

@@ -120,11 +120,12 @@ export function rio() {
   const m = new T.ShaderMaterial({
     uniforms: { ...U, ...UA }, side: T.DoubleSide,
     vertexShader: 'attribute float tipo; varying vec2 vS; varying vec3 vMundo; varying float vT; void main(){ vS = uv; vT = tipo; vMundo = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: `varying vec2 vS; varying vec3 vMundo; varying float vT; uniform vec3 uAgua, uAguaBaja, uBrillo, uLuz; ${NIEBLA} ${RUIDO}
+    fragmentShader: `varying vec2 vS; varying vec3 vMundo; varying float vT; uniform vec3 uRio, uRioBajo, uEspuma, uBrillo; ${NIEBLA} ${RUIDO}
       void main(){ float s = abs(vS.x); float v = mix(1.1, 5.2, vT); float y = vS.y*mix(1., .55, vT) - uTiempo*v;
-      vec3 c = mix(uAguaBaja*1.12, uAgua, .22 + .2*ruido(vec2(vS.x*3., vS.y*.6)));
-      float f = ruido(vec2(vS.x*mix(4.5, 8., vT), y*.8)); c = mix(c, uBrillo*.82, smoothstep(mix(.64,.42,vT), mix(.80,.74,vT), f)*mix(.7, .9, vT));
-      c = mix(c, uBrillo*.8, smoothstep(.72, .98, s + (ruido(vec2(vS.y*1.6, uTiempo*.6 + vS.x*9.)) - .5)*.25)*.75);
+      vec3 c = mix(uRio, uRioBajo, .25 + .5*ruido(vec2(vS.x*2.4, vS.y*.5 - uTiempo*.5)));
+      float f = ruido(vec2(vS.x*mix(4.5, 8., vT), y*.8)); c = mix(c, uEspuma, smoothstep(mix(.70,.36,vT), mix(.84,.70,vT), f)*mix(.62, .95, vT));
+      c += uBrillo*smoothstep(.80, .92, ruido(vec2(vS.x*2.2 + uTiempo*.3, vS.y*2.6 - uTiempo*1.6)))*.30*(1. - vT);
+      c = mix(c, uEspuma, smoothstep(.80, 1., s + (ruido(vec2(vS.y*1.6, uTiempo*.6 + vS.x*9.)) - .5)*.25)*.55);
       gl_FragColor = vec4(conNiebla(c, vMundo), 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -151,7 +152,7 @@ export function rio() {
     q.p.y = mezcla(q.p.y, AGUA + 0.05, t);
     q.k *= 1 - t;
   });
-  G.add(cinta(rioAlto, 0.42, 0.85, -0.12), cinta(rioBajo, 0.8, 1.0, -0.16));
+  G.add(cinta(rioAlto, 0.42, 0.8, -0.3), cinta(rioBajo, 0.72, 0.95, -0.34));
   // El salto: una cortina que cae del final del tramo alto a la poza.
   const a = rioAlto.at(-1).p.clone(), b = rellanos.poza.clone(), n = 10, pos = [], uv = [], ix = [], tipo = [];
   a.y -= 0.05;
@@ -212,7 +213,7 @@ export function roca(i) {
 /** Refugio de 100k, torre de 1M y observatorio de la cumbre. Devuelve la malla, los vidrios y las banderas. */
 export function refugios() {
   const m = new Modelo(), v = new Modelo(), b = [], ha = [];
-  const NAR = '#ef7f33', MAD = '#a8683a', MADO = '#7a4526', MADC = '#d39a5b';
+  const MAD = '#a8683a', MADO = '#7a4526', MADC = '#d39a5b';
   const repisa = (p, rx, rz, nieve) => {
     // Un zócalo de bloques de piedra remata el rellano por delante.
     const az = semilla(Math.round(p.x * 10)), n = Math.round(rx * 5.2);
@@ -244,7 +245,7 @@ export function refugios() {
     for (const x of [-1.25, 1.35]) ventana(m, v, x, 1.15, 1.58, 0.75, 0.75, MADC);
     m.bloque(1.7, 0.16, 0.8, '#cdbb95', { x: 0.1, y: 0.06, z: 2.05, r: 0.05 });
   });
-  b.push([c.x + 3.9, c.y, c.z - 0.9, 6.6, 1.05, NAR]);
+  b.push([c.x + 3.9, c.y, c.z - 0.9, 7, 1.25, NARANJA]);
   ha.push([c.x + 0.3, c.y + 1.6, c.z + 2, 4.6]);
   // 1M: la torre vigía sobre patas.
   const t = rellanos.torre;
@@ -269,7 +270,7 @@ export function refugios() {
     }
     m.cil(2.05, 0.18, 1.35, '#2f8a72', { y: 4.78, n: 8 }).cil(2.12, 2.05, 0.14, '#246b5a', { y: 4.1, n: 8 }).esfera(0.2, '#ffce5a', { y: 5.5, n: 10 });
   });
-  b.push([t.x + 2.7, t.y, t.z - 0.9, 8.4, 1.05, NAR]);
+  b.push([t.x + 2.7, t.y, t.z - 0.9, 8.8, 1.25, NARANJA]);
   ha.push([t.x, t.y + 3.9, t.z + 1.2, 4]);
   // La cumbre: el observatorio.
   const o = rellanos.cumbre;
@@ -291,7 +292,7 @@ export function refugios() {
       v.caja(0.42, 0.5, 0.06, '#4c7f8a', { z: 1.56 });
     })));
   });
-  b.push([o.x - 2.35, o.y, o.z - 0.7, 7, 1.15, '#f2a93a']);
+  b.push([o.x - 2.35, o.y, o.z - 0.7, 7.4, 1.35, '#ffb43c']);
   ha.push([o.x + 0.6, o.y + 1.3, o.z + 1.6, 3.6]);
   const malla = new T.Mesh(m.geometria(), mate()), vidrio = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
   malla.castShadow = malla.receiveShadow = true;
@@ -316,25 +317,27 @@ export function ventana(m, v, x, y, z, w, h, marco, o = {}) {
   v.m = antes;
 }
 /** Banderas que ondean: el paño se mueve en el sombreador; el mástil está quieto. */
+const NARANJA = '#ff8420';
 function banderas(b) {
   const m = new Modelo(), p = new Modelo();
   const NX = 12, w = 3, h = 1.85, tela = new T.PlaneGeometry(w, h, NX, 5).translate(w / 2, 0, 0);
   // El corte en cola de golondrina.
   const q = tela.attributes.position;
   for (let i = 0; i < q.count; i++) if (q.getX(i) > w - 0.01) q.setX(i, w - 0.62 * (1 - Math.abs(q.getY(i)) / (h / 2)));
+  // La montañita de la app (`montana.js: bordado-cima`), a la escala del paño.
+  const BORDADO = [[1.4, -14.6], [4.4, -18], [6.4, -15.5], [7.6, -16.6], [9, -14], [7.9, -14.2], [7.3, -15.1], [6.3, -14.3], [4.3, -16.5], [2.5, -14.5]];
   const pico = (d) => {
-    const s = new T.Shape([[0.42, -0.42], [0.98, 0.42], [1.3, 0.02], [1.6, 0.34], [2.1, -0.42], [1.72, -0.42], [1.55, -0.12], [1.28, -0.34], [0.98, 0.04], [0.76, -0.42]].map(([x, y]) => new T.Vector2(x, y)));
-    const g = new T.ShapeGeometry(s, 1).toNonIndexed();
+    let g = new T.ShapeGeometry(new T.Shape(BORDADO.map(([x, y]) => new T.Vector2((x - 0.45) * 0.265, (-y - 15.95) * 0.345))), 1).toNonIndexed();
     // Más cortes, para que el dibujo se doble con el paño.
-    let r = g;
-    for (let k = 0; k < 2; k++) r = parte(r);
-    return r.translate(0, 0, d);
+    for (let k = 0; k < 2; k++) g = parte(g);
+    return g.translate(0, 0, d);
   };
   for (const [x, y, z, alto, s, color] of b) {
     m.cil(0.09, 0.07, alto, '#8a5a34', { x, y: y + alto / 2, z, n: 8 }).esfera(0.17, '#ffce5a', { x, y: y + alto + 0.08, z, n: 10 });
     p.en({ x: x + 0.05, y: y + alto - 1.05 * s, z, s }, () => {
       p.pon(tela, color);
-      p.pon(pico(0.025), '#5c2a10').pon(pico(-0.025), '#5c2a10');
+      const tono = color === NARANJA ? '#fff3dc' : '#6e3410';
+      p.pon(pico(0.03), tono).pon(pico(-0.03), tono);
     });
   }
   const palo = new T.Mesh(m.geometria(), mate()), g = p.geometria();

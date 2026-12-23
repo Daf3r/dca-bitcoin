@@ -286,11 +286,11 @@ export function aguaViva() {
   return new T.ShaderMaterial({
     uniforms: { ...U, ...UA }, side: T.DoubleSide,
     vertexShader: 'varying vec2 vS; varying vec3 vMundo; void main(){ vS = uv; vMundo = (modelMatrix*vec4(position,1.)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vMundo,1.); }',
-    fragmentShader: `varying vec2 vS; varying vec3 vMundo; uniform vec3 uAgua, uAguaBaja, uBrillo; ${NIEBLA} ${RUIDO}
-      void main(){ vec3 c = mix(uAguaBaja*1.1, uAgua, .3);
+    fragmentShader: `varying vec2 vS; varying vec3 vMundo; uniform vec3 uRio, uRioBajo, uEspuma; ${NIEBLA} ${RUIDO}
+      void main(){ vec3 c = mix(uRioBajo, uRio, .3);
       // u < 2: disco, con ondas que salen del centro. u ≥ 2: chorro.
-      if (vS.x < 2.) { float o = sin(vS.x*26. - uTiempo*3.2 + ruido(vMundo.xz*2.)*2.); c = mix(c, uBrillo*.8, smoothstep(.80, .97, o)*.45*(1. - vS.x*.5)); }
-      else { float f = ruido(vec2(vS.x*6., vS.y*7. - uTiempo*6.)); c = mix(uAguaBaja*1.25, uBrillo*.92, smoothstep(.30, .62, f)); }
+      if (vS.x < 2.) { float o = sin(vS.x*26. - uTiempo*3.2 + ruido(vMundo.xz*2.)*2.); c = mix(c, uEspuma, smoothstep(.80, .97, o)*.45*(1. - vS.x*.5)); }
+      else { float f = ruido(vec2(vS.x*6., vS.y*7. - uTiempo*6.)); c = mix(uRioBajo, uEspuma, smoothstep(.30, .62, f)); }
       gl_FragColor = vec4(conNiebla(c, vMundo), 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

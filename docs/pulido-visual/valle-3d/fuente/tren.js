@@ -1,0 +1,150 @@
+// El viaducto y el tren: la vía viene del oeste sobre el lago, gira y entra en el espolón de roca junto al pueblo.
+import * as T from 'three';
+import { brillo } from './camino.js';
+import { mate, U } from './materiales.js';
+import { Modelo, paso, semilla } from './util.js';
+
+export const VIA = 6.5; // altura del riel
+const eje = new T.CatmullRomCurve3([[-176, 30.6], [-150, 30.6], [-120, 30.8], [-95, 31.2], [-75, 31.3], [-60, 30.7], [-50.5, 28.6], [-43.5, 25.4], [-39.1, 22.5], [-33.4, 17.6], [-26, 11], [-16, 2]].map(([x, z]) => new T.Vector3(x, VIA, z)), false, 'centripetal');
+eje.arcLengthDivisions = 600;
+const LARGO = eje.getLength();
+// La boca del túnel: el punto de la vía más cercano a (-39.1, 22.5).
+const BOCA = (() => {
+  let m = 1e9, r = 0;
+  for (let i = 0; i <= 600; i++) {
+    const p = eje.getPointAt(i / 600), d = Math.hypot(p.x + 39.4, p.z - 22.75);
+    if (d < m) [m, r] = [d, (i / 600) * LARGO];
+  }
+  return r;
+})();
+const en = (s) => eje.getPointAt(Math.min(1, Math.max(0, s / LARGO)));
+/** Un punto de la parte de la vía que se ve, de 0 a 1. */
+export const enVia = (t) => en(60 + (BOCA - 60) * t);
+const rumbo = (s) => {
+  const t = eje.getTangentAt(Math.min(1, Math.max(0, s / LARGO)));
+  return Math.atan2(-t.z, t.x);
+};
+
+export function viaducto() {
+  const m = new Modelo(), P = '#d8c7a2', PO = '#b7a37f', PC = '#ecdfc0', vano = 5.4, n = Math.floor((BOCA + 1) / vano), az = semilla(3);
+  for (let i = 0; i < n; i++) {
+    const s = BOCA - (i + 0.5) * vano + 0.4, p = en(s), ry = rumbo(s), L = vano + 0.16, r = vano / 2 - 0.62;
+    m.en({ x: p.x, y: 0, z: p.z, ry }, () => {
+      // Un arco: el muro con su hueco, el anillo de dovelas y el pilar de la derecha.
+      const f = new T.Shape(), alto = VIA - 0.55, base = alto - 0.55 - r;
+      f.moveTo(-L / 2, -5).lineTo(-L / 2, alto).lineTo(L / 2, alto).lineTo(L / 2, -5).lineTo(r, -5).lineTo(r, base).absarc(0, base, r, 0, Math.PI, false).lineTo(-r, -5).lineTo(-L / 2, -5);
+      m.placa(f, 1.9, P, { z: -0.95, curva: 14 });
+      for (let k = 0; k < 13; k++) {
+        const a = ((k + 0.5) / 13) * Math.PI;
+        for (const l of [-1, 1]) m.bloque(0.46, k === 6 ? 0.78 : 0.56, 0.16, k % 2 ? PC : '#cdb98f', { x: Math.cos(a) * (r + 0.24), y: base + Math.sin(a) * (r + 0.24), z: 0.98 * l, rz: a - Math.PI / 2, r: 0.04 });
+      }
+      for (const l of [-1, 1]) {
+        m.bloque(1.36, 0.3, 0.3, PC, { x: L / 2 - 0.05, y: base - 0.05, z: 1.0 * l, r: 0.05 });
+        for (let k = 0; k < 4; k++) m.bloque(0.42 + az() * 0.3, 0.26, 0.05, az() < 0.5 ? PO : PC, { x: L / 2 - 0.05 + (az() - 0.5) * 0.5, y: base - 0.6 - k * 0.55, z: 0.97 * l, r: 0.02 });
+      }
+      m.bloque(1.55, 1.0, 2.5, PO, { x: L / 2 - 0.05, y: -0.45, r: 0.12 });
+      // El tablero, con su cornisa y la baranda.
+      m.bloque(L, 0.34, 2.75, PC, { y: VIA - 0.42, r: 0.06 }).caja(L, 0.12, 2.0, '#8f7c68', { y: VIA - 0.2 });
+      for (const l of [-1, 1]) {
+        m.bloque(L, 0.12, 0.16, PC, { y: VIA + 0.36, z: 1.28 * l, r: 0.03 });
+        for (let k = 0; k < 6; k++) m.bloque(0.16, 0.6, 0.16, P, { x: -L / 2 + (k + 0.5) * (L / 6), y: VIA + 0.03, z: 1.28 * l, r: 0.03 });
+        m.caja(L, 0.09, 0.09, '#5b6570', { y: VIA - 0.05, z: 0.5 * l });
+      }
+      for (let k = 0; k < 8; k++) m.caja(0.26, 0.08, 1.5, '#6b4630', { x: -L / 2 + (k + 0.5) * (L / 8), y: VIA - 0.12 });
+    });
+  }
+  // La boca del túnel, de sillares, con su farol.
+  const b = en(BOCA), rb = rumbo(BOCA), v = new Modelo();
+  m.en({ x: b.x, y: 0, z: b.z, ry: rb - Math.PI / 2 }, () => {
+    // En este marco, +z mira hacia fuera del túnel... la vía entra por -z.
+    const R = 1.6, H = 2.95, y0 = VIA - 0.25, f = new T.Shape();
+    f.moveTo(-3.0, -4).lineTo(-3.0, y0 + H + 1.15).lineTo(3.0, y0 + H + 1.15).lineTo(3.0, -4).lineTo(R, -4).lineTo(R, y0 + H - R).absarc(0, y0 + H - R, R, 0, Math.PI, false).lineTo(-R, -4).lineTo(-3.0, -4);
+    m.placa(f, 1.3, P, { z: -1.1, curva: 16, bisel: 0.03 });
+    m.bloque(6.7, 0.42, 1.8, PC, { y: y0 + H + 1.3, z: -0.4, r: 0.08 }).bloque(1.6, 0.8, 1.5, PC, { y: y0 + H + 1.75, z: -0.4, r: 0.1 });
+    for (let k = 0; k < 15; k++) {
+      const a = ((k + 0.5) / 15) * Math.PI;
+      m.bloque(0.42, k === 7 ? 0.95 : 0.66, 0.2, k % 2 ? PC : PO, { x: Math.cos(a) * (R + 0.3), y: y0 + H - R + Math.sin(a) * (R + 0.3), z: 0.28, rz: a - Math.PI / 2, r: 0.05 });
+    }
+    for (const l of [-1, 1]) for (let k = 0; k < 9; k++) m.bloque(0.5 + (k % 2) * 0.24, 0.5, 0.16, k % 2 ? PC : PO, { x: l * 2.68, y: y0 - 1.4 + k * 0.56, z: 0.26, r: 0.05 });
+    m.placa((() => { const s = new T.Shape(); s.moveTo(-R, y0 - 1).lineTo(-R, y0 + H - R).absarc(0, y0 + H - R, R, Math.PI, 0, true).lineTo(R, y0 - 1).lineTo(-R, y0 - 1); return s; })(), 0.05, '#17121f', { z: -0.95, curva: 16 });
+    m.cil(0.08, 0.08, 0.5, '#22323f', { y: y0 + H + 2.35, z: -0.4, n: 6 }).cil(0.36, 0.08, 0.26, '#22323f', { y: y0 + H + 3.15, z: -0.4, n: 6 });
+    v.en({ x: b.x, y: 0, z: b.z, ry: rb - Math.PI / 2 }, () => v.cil(0.17, 0.26, 0.5, '#fff3d0', { y: y0 + H + 2.78, z: -0.4, n: 6 }));
+  });
+  const g = new T.Mesh(m.geometria(), mate()), w = new T.Mesh(v.geometria(), brillo({ vertexColors: true })), G = new T.Group();
+  g.castShadow = g.receiveShadow = true;
+  G.add(g, w);
+  G.userData.farol = [b.x, VIA + 5.6, b.z, 4.2];
+  return G;
+}
+
+function ruedas(m, xs, r, c = '#2a2f3a') {
+  for (const x of xs) for (const l of [-1, 1]) m.cil(r, r, 0.12, c, { x, y: r, z: 0.56 * l, rx: Math.PI / 2, n: 18 }).cil(r * 0.62, r * 0.62, 0.05, '#e0452f', { x, y: r, z: 0.64 * l, rx: Math.PI / 2, n: 16 }).cil(r * 0.2, r * 0.2, 0.06, '#ffce5a', { x, y: r, z: 0.67 * l, rx: Math.PI / 2, n: 10 });
+}
+function maquina() {
+  const m = new Modelo(), v = new Modelo(), A = '#1d5f6e', AO = '#17303d', R = '#e0452f', O = '#ffce5a';
+  ruedas(m, [-1.35, -0.45], 0.44);
+  ruedas(m, [0.55, 1.2], 0.3);
+  m.bloque(4.1, 0.26, 1.15, AO, { y: 0.66, r: 0.05 });
+  m.cil(0.6, 0.6, 2.45, A, { x: 0.55, y: 1.35, rz: Math.PI / 2, n: 24 }).cil(0.66, 0.66, 0.2, AO, { x: 1.78, y: 1.35, rz: Math.PI / 2, n: 24 }).cil(0.5, 0.42, 0.1, O, { x: 1.92, y: 1.35, rz: -Math.PI / 2, n: 20 });
+  for (const x of [-0.15, 0.5, 1.15]) m.cil(0.625, 0.625, 0.09, O, { x, y: 1.35, rz: Math.PI / 2, n: 24 });
+  m.torno([[0.2, 0], [0.17, 0.5], [0.24, 0.62], [0.36, 0.82], [0.36, 0.92], [0.27, 0.92], [0.22, 0.7]], AO, { x: 1.35, y: 1.86, n: 18 });
+  m.torno([[0.28, 0], [0.26, 0.22], [0.13, 0.38], [0, 0.42]], O, { x: 0.55, y: 1.88, n: 16 });
+  m.torno([[0.19, 0], [0.18, 0.16], [0.09, 0.26], [0, 0.28]], R, { x: -0.05, y: 1.9, n: 14 });
+  m.bloque(1.35, 1.5, 1.35, R, { x: -1.3, y: 1.5, r: 0.07 }).bloque(1.75, 0.14, 1.65, AO, { x: -1.3, y: 2.36, r: 0.06 }).bloque(1.42, 0.12, 1.42, O, { x: -1.3, y: 1.02, r: 0.03 });
+  for (const l of [-1, 1]) v.caja(0.7, 0.55, 0.05, '#4c7f8a', { x: -1.3, y: 1.8, z: 0.68 * l });
+  v.caja(0.05, 0.5, 0.85, '#4c7f8a', { x: -0.62, y: 1.85 });
+  m.pon(new T.CylinderGeometry(0.1, 0.62, 0.7, 4, 1).rotateY(Math.PI / 4).rotateZ(-0.5), R, { x: 2.05, y: 0.4, sz: 1.05, sy: 0.7 });
+  m.cil(0.2, 0.2, 0.2, O, { x: 1.95, y: 2.02, rz: Math.PI / 2, n: 14 });
+  v.cil(0.15, 0.15, 0.05, '#fff6d8', { x: 2.06, y: 2.02, rz: Math.PI / 2, n: 12 });
+  return [m, v, 4.9];
+}
+function vagon(color, oscuro) {
+  const m = new Modelo(), v = new Modelo(), C = '#fff0d2';
+  ruedas(m, [-1.35, -0.85, 0.85, 1.35], 0.27);
+  m.bloque(4.2, 0.2, 1.2, '#2a2f3a', { y: 0.6, r: 0.04 }).bloque(4.0, 0.82, 1.35, color, { y: 1.12, r: 0.06 }).bloque(4.04, 0.1, 1.4, '#ffce5a', { y: 1.5, r: 0.03 }).bloque(3.9, 0.72, 1.28, C, { y: 1.88, r: 0.05 });
+  m.torno([[0.0, 0.36], [0.4, 0.31], [0.72, 0.13], [0.8, 0]], oscuro, { y: 2.22, sx: 2.72, n: 24 }).bloque(4.3, 0.1, 1.56, oscuro, { y: 2.24, r: 0.04 });
+  for (let i = 0; i < 5; i++) for (const l of [-1, 1]) v.caja(0.54, 0.46, 0.05, '#4c7f8a', { x: -1.5 + i * 0.75, y: 1.9, z: 0.65 * l });
+  m.bloque(0.5, 0.12, 0.2, '#2a2f3a', { x: 2.25, y: 0.6, r: 0.03 });
+  return [m, v, 4.75];
+}
+/** El tren y su humo. `mueve(t)` lo lleva por la vía; al entrar en el túnel cada pieza se esconde. */
+export function tren() {
+  const G = new T.Group(), mm = mate(), mv = brillo({ vertexColors: true }), piezas = [];
+  let atras = 0;
+  for (const [m, v, largo] of [maquina(), vagon('#e0563a', '#8f2f2a'), vagon('#1f8f8c', '#155f66'), vagon('#e0563a', '#8f2f2a')]) {
+    const a = new T.Mesh(m.geometria(), mm), b = new T.Mesh(v.geometria(), mv), g = new T.Group();
+    a.castShadow = a.receiveShadow = true;
+    g.add(a, b);
+    G.add(g);
+    piezas.push([g, atras + (piezas.length ? largo / 2 : 0)]);
+    atras += piezas.length === 1 ? 2.35 : largo;
+  }
+  // Humo: bolas que salen de la chimenea, crecen y se apagan. La posición sale del tiempo: no guarda nada.
+  const N = 16, hg = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), new T.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: 0.8, fog: false }), N), M = new T.Matrix4();
+  hg.frustumCulled = false;
+  G.add(hg);
+  const VEL = 7.2, CICLO = 58, ini = 20;
+  G.userData.mueve = (t) => {
+    const tt = (t + 17) % CICLO, s = ini + tt * VEL, visible = s - atras < BOCA + 4;
+    piezas.forEach(([g, d]) => {
+      const q = s - d, p = en(q);
+      g.visible = q < BOCA + 1.2 && q > 6;
+      if (!g.visible) return;
+      g.position.set(p.x, VIA + 0.0 + Math.sin(t * 9 + d) * 0.012, p.z);
+      g.rotation.y = rumbo(q);
+    });
+    for (let i = 0; i < N; i++) {
+      const paso1 = 0.34, k = Math.floor(tt / paso1) - i, edad = tt - k * paso1, vida = edad / (N * paso1), sc = ini + k * paso1 * VEL + 1.35;
+      if (!visible || sc > BOCA - 0.5 || k < 0 || sc < 10) {
+        hg.setMatrixAt(i, M.makeScale(0, 0, 0));
+        continue;
+      }
+      const p = en(sc), r = (0.22 + vida * 0.85) * (1 - paso(0.7, 1, vida));
+      M.makeScale(r, r * 0.9, r).setPosition(p.x - vida * 0.6, VIA + 2.9 + vida * 2.9, p.z + Math.sin(k * 1.7) * 0.25 * vida);
+      hg.setMatrixAt(i, M);
+    }
+    hg.instanceMatrix.needsUpdate = true;
+  };
+  void U;
+  return G;
+}

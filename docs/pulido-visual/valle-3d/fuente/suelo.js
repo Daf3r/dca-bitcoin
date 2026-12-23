@@ -57,7 +57,8 @@ export function materialSuelo({ cen = PICO, nieve = 38.2, roca = 19.5, k = 1 } =
       vec3 arena = mix(vec3(.80,.62,.36), vec3(.93,.79,.52), smoothstep(-.3, .7, P.y + hf*.3));
       c = mix(c, arena, smoothstep(.42, .62, are + (hf - .5)*.25));
       c = mix(c, mix(vec3(.10,.40,.42), arena*.55, smoothstep(-2.6, -.4, P.y)), step(P.y, -.44));
-      float sen = vZona.y*(1. - nieve);
+      float moj = max(-vZona.y, 0.); c = mix(c, mix(vec3(.13,.21,.24), vec3(.26,.34,.36), g2.y)*(.8 + .4*hf), smoothstep(.35, .62, moj + (hf - .5)*.3));
+      float sen = max(vZona.y, 0.)*(1. - nieve);
       c = mix(c, mix(c, vec3(.50,.36,.21), mix(.8, .25, roca)), smoothstep(.5, .75, sen + (hf - .5)*.35));
       diffuseColor.rgb = c*mix(uTinte, vec3(1.), max(roca*.6, nieve));`,
     brillo: `outgoingLight += vec3(1.,.42,.10)*vZona.w*vZona.w*uFaroles*.42*(.35 + diffuseColor.rgb*1.6);`,

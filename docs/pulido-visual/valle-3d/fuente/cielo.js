@@ -2,7 +2,6 @@
 import * as T from 'three';
 import { rayo } from './encuadre.js';
 import { RUIDO, U } from './materiales.js';
-import { semilla } from './util.js';
 
 export const UC = {
   c0: { value: new T.Color() }, c1: { value: new T.Color() }, c2: { value: new T.Color() }, c3: { value: new T.Color() }, c4: { value: new T.Color() },
@@ -58,35 +57,44 @@ export function cielo() {
 }
 
 export const UN = { uNube: { value: new T.Color() }, uNubeS: { value: new T.Color() } };
+/** Nubes pintadas: bancos bajos y suaves detrás de los volcanes y un par de velos altos. Un cuadro por nube, en una sola llamada. */
 export function nubes() {
-  const az = semilla(9), m = new T.Matrix4(), q = new T.Quaternion(), lista = [];
-  // [px, py, distancia, ancho en píxeles, vueltas]
-  for (const [px, py, d, w] of [[95, 292, 1000, 300], [420, 118, 640, 190], [610, 226, 760, 150], [1850, 318, 1050, 300], [1960, 270, 1120, 260], [1010, 40, 700, 170], [1500, 60, 820, 150], [-170, 170, 760, 240], [2080, 120, 800, 260]]) {
-    const c = rayo(px, py, d), u = (w / 2015) * d, n = Math.round(14 + w / 12);
-    for (let i = 0; i < n; i++) {
-      const t = (i + 0.5) / n, k = Math.sin(Math.PI * (0.1 + 0.8 * t)), alto = i % 3 === 0 ? 0 : az(), r = u * (0.05 + 0.075 * k * (0.5 + az() * 0.7)) * (alto > 0.5 ? 0.85 : 1);
-      lista.push([c.x + (t - 0.5) * u * 0.94, c.y + r * 0.55 + k * k * u * 0.13 * alto, c.z + (az() - 0.5) * u * 0.16 - alto * u * 0.04, r, c.y]);
-    }
-  }
-  const mat = new T.ShaderMaterial({
-    uniforms: { ...U, ...UN },
-    vertexShader: `varying vec3 vN, vP; varying float vY; attribute float piso; uniform float uTiempo;
-      void main(){ vec4 p = instanceMatrix*vec4(position, 1.); vN = normalize(mat3(instanceMatrix)*normal); p.y = max(p.y, piso - .6 + p.y*.0);
-      p.x += sin(uTiempo*.012 + piso)*14.; vP = p.xyz; vY = p.y - piso; gl_Position = projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: `varying vec3 vN, vP; varying float vY; uniform vec3 uNube, uNubeS, uNiebla, uLuzDe, uHalo;
-      void main(){ vec3 n = normalize(vN); float l = smoothstep(-.35, .85, dot(n, normalize(uLuzDe*vec3(1.,1.,.4))));
-      vec3 c = mix(uNubeS, uNube, l); c = mix(mix(uNiebla, c, .45), c, smoothstep(-2., 26., vY)); gl_FragColor = vec4(mix(c, uNiebla, .16), 1.);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
+  // [px, py, distancia, ancho, alto, semilla, cuerpo]
+  const L = [[150, 262, 1700, 520, 120, 1, 0.92], [560, 312, 1750, 430, 84, 2, 0.8], [1290, 268, 1700, 330, 80, 3, 0.85], [1860, 262, 1700, 480, 112, 4, 0.9], [-330, 250, 1700, 560, 130, 8, 0.9], [2300, 250, 1700, 560, 130, 9, 0.9], [830, 118, 1500, 360, 46, 5, 0.5], [1480, 60, 1500, 420, 50, 6, 0.42], [330, 20, 1500, 460, 52, 7, 0.4]];
+  const g = new T.InstancedBufferGeometry(), b = new T.PlaneGeometry(1, 1);
+  g.index = b.index;
+  g.setAttribute('position', b.attributes.position);
+  g.setAttribute('en', new T.InstancedBufferAttribute(new Float32Array(L.flatMap(([px, py, d]) => rayo(px, py, d).toArray())), 3));
+  g.setAttribute('dato', new T.InstancedBufferAttribute(new Float32Array(L.flatMap(([, , d, w, h, s, c]) => [(w / 2015) * d, (h / 2015) * d, s, c])), 4));
+  g.instanceCount = L.length;
+  const mm = new T.Mesh(g, new T.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { ...U, ...UN },
+    vertexShader: 'attribute vec3 en; attribute vec4 dato; varying vec2 vQ; varying vec4 vDato; uniform float uTiempo; void main(){ vQ = position.xy; vDato = dato; vec3 c = en; c.x += sin(uTiempo*.008 + dato.z*2.)*30.; vec4 p = viewMatrix*vec4(c, 1.); p.xy += position.xy*dato.xy*vec2(1.15, 1.35); gl_Position = projectionMatrix*p; }',
+    fragmentShader: `varying vec2 vQ; varying vec4 vDato; uniform vec3 uNube, uNubeS, uNiebla; uniform float uTiempo;
+      ${RUIDO}
+      float cuerpo(vec2 q, float s){
+        // Copos de distinto tamaño sobre una base casi plana, unidos con suavidad.
+        float f = 0.;
+        for (int i = 0; i < 9; i++) { float k = float(i), t = (k + .5)/9., a = azar1(vec2(k, s)), b = azar1(vec2(s, k + 3.)); float c = sin(3.1416*t);
+          vec2 p = vec2((t - .5)*.80 + (a - .5)*.05, -.20 + c*(.10 + .22*b)); float r = .075 + .15*c*(.45 + .55*a); vec2 d = (q - p)*vec2(1., .62); f += exp(-dot(d,d)/(r*r)*1.25); }
+        return f;
+      }
+      void main(){
+        vec2 q = vQ; float s = vDato.z, as = vDato.x/vDato.y;
+        vec2 n = vec2(q.x*as, q.y); float r = fbm(n*3.4 + s*7. + vec2(uTiempo*.004, 0.));
+        float f = cuerpo(q + (r - .47)*vec2(.05, .20), s);
+        float a = smoothstep(.34, .78, f)*smoothstep(-.44, -.20, q.y + (r - .5)*.12);
+        // La luz viene de arriba a la derecha: se compara el espesor un paso más allá.
+        float g2 = cuerpo(q + vec2(.035, .13) + (r - .47)*vec2(.05, .20), s);
+        float luz = smoothstep(-.35, .75, f*.55 - g2*.8 + .55 + q.y*.9);
+        vec3 c = mix(uNubeS, uNube, luz);
+        c = mix(uNiebla, c, smoothstep(-.42, .02, q.y)*.75 + .25);
+        gl_FragColor = vec4(c, a*vDato.w);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
       }`,
-  });
-  const g = new T.SphereGeometry(1, 16, 11), piso = new Float32Array(lista.length);
-  const mm = new T.InstancedMesh(g, mat, lista.length);
-  lista.forEach(([x, y, z, r, p], i) => {
-    mm.setMatrixAt(i, m.compose(new T.Vector3(x, y, z), q, new T.Vector3(r * 1.15, r, r)));
-    piso[i] = p;
-  });
-  g.setAttribute('piso', new T.InstancedBufferAttribute(piso, 1));
+  }));
   mm.frustumCulled = false;
+  mm.renderOrder = -9;
   return mm;
 }

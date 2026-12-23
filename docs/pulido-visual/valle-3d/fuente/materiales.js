@@ -6,6 +6,18 @@ export const U = {
   uTiempo: { value: 0 }, uNoche: { value: 0 }, uFaroles: { value: 0 }, uNiebla: { value: new T.Color() }, uNieblaSol: { value: new T.Color() },
   uSolVista: { value: new T.Vector3(0, 0, -1) }, uNieblaD: { value: 0.001 }, uSat: { value: 1 }, uLuz: { value: new T.Color() }, uLuzDe: { value: new T.Vector3(1, 1, 1) }, uTinte: { value: new T.Vector3(1, 1, 1) },
 };
+/** Los faroles que alumbran lo que tienen cerca: [x, y, z, alcance]. Los ocho primeros son del pueblo; los demás, de la montaña. */
+export const LAMPARAS = Array.from({ length: 12 }, () => new T.Vector4(0, -99, 0, 1));
+U.uLamp = { value: LAMPARAS };
+const LUMBRE = /* glsl */ `
+if (uFaroles > .01) {
+  vec3 nl = normalize((vec4(normal, 0.)*viewMatrix).xyz), suma = vec3(0.); bool villa = vMundo.x < -8. && vMundo.z > 56.;
+  for (int i = villa ? 0 : 8; i < (villa ? 8 : 12); i++) {
+    vec3 l = uLamp[i].xyz - vMundo; float d = length(l);
+    if (d < uLamp[i].w) { float a = 1. - d/uLamp[i].w; suma += vec3(1., .56, .22)*a*a*(.35 + .65*max(dot(nl, l/d), 0.)); }
+  }
+  outgoingLight += diffuseColor.rgb*suma*uFaroles*1.55;
+}`;
 export const RUIDO = /* glsl */ `
 float azar1(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 vec2 azar2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
@@ -48,9 +60,9 @@ export function mate(op = {}, trozos = {}) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${trozos.vertice || ''}`)
       .replace('#include <fog_vertex>', `vec4 enMundo = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nenMundo = instanceMatrix*enMundo;\n#endif\nvMundo = (modelMatrix*enMundo).xyz;\n${trozos.verticeFin || ''}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo;\n${NIEBLA}\n${trozos.cabeza || ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform vec4 uLamp[12];\n${NIEBLA}\n${trozos.cabeza || ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${trozos.color || trozos.normal ? `vec3 nm = normalize((vec4(normal, 0.)*viewMatrix).xyz);\n${trozos.color || ''}\n${trozos.normal ? `${trozos.normal}\nnormal = normalize((viewMatrix*vec4(nm, 0.)).xyz);` : ''}` : ''}`)
-      .replace('#include <opaque_fragment>', `${trozos.brillo || ''}\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
+      .replace('#include <opaque_fragment>', `${LUMBRE}\n${trozos.brillo || ''}\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
   };
   m.customProgramCacheKey = () => JSON.stringify(trozos);
   return m;

@@ -5,6 +5,7 @@ import { aLienzo, enPlano, F, OJO } from './encuadre.js';
 import { mate } from './materiales.js';
 import { follaje, hoja, hojasMate } from './pueblo.js';
 import { AGUA, aLaguna, altura, camino, enPueblo, lejosDelCamino, lejosDelRio, lejosDeRellanos, pendiente, playa, rellanos, rioAlto, rioBajo } from './terreno.js';
+import { enVia, VIA } from './tren.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla } from './util.js';
 
 /** Un pino de cuatro faldas con las puntas caídas. */
@@ -94,12 +95,12 @@ export function vegetacion() {
   };
   const VERDES = ['#5f9f52', '#6fae58', '#4f9160', '#83b85c', '#569a6c'], OTONO = ['#ffb53d', '#f5a02e', '#ffc85c'];
   // Nada tapa el camino, el río ni los refugios vistos desde la portada.
-  const vistos = [...camino.filter((_, i) => i % 2 === 0).map((n) => [n.p, 11]), ...rioAlto.filter((_, i) => i % 3 === 0).map((n) => [n.p, 6]), ...rioBajo.filter((_, i) => i % 3 === 0).map((n) => [n.p, 6]), ...Object.values(rellanos).flatMap((p) => [[p, 26], [new T.Vector3(p.x, p.y + 3, p.z), 26]])].map(([p, m]) => [...aLienzo(p), OJO.z - p.z, m]);
+  const vistos = [...camino.filter((_, i) => i % 2 === 0).map((n) => [n.p, 17]), ...rioAlto.filter((_, i) => i % 3 === 0).map((n) => [n.p, 6]), ...rioBajo.filter((_, i) => i % 3 === 0).map((n) => [n.p, 6]), ...Array.from({ length: 60 }, (_, i) => { const p = enVia(i / 59); return [new T.Vector3(p.x, p.y - 1.5, p.z), 14]; }), ...[-1, 2, 4].map((k) => [new T.Vector3(-39.5, VIA + k, 22.6), 26]), ...Object.values(rellanos).flatMap((p) => [[p, 26], [new T.Vector3(p.x, p.y + 3, p.z), 26]])].map(([p, m]) => [...aLienzo(p), OJO.z - p.z, m]);
   const tapa = (x, y, z, ancho, alto) => {
     const d = OJO.z - z, [px, abajo] = aLienzo(V.set(x, y, z)), arriba = abajo - (alto / d) * F, w = (ancho / d) * F;
     return vistos.some(([a, b, e, m]) => e > d + 0.5 && Math.abs(a - px) < w + m * 0.6 && b > arriba - m * 0.7 && b < abajo);
   };
-  const libre = (x, z, r) => lejosDelCamino(x, z) > 1.7 + r && lejosDelRio(x, z) > 1.4 + r && lejosDeRellanos(x, z) > 0.8 + r && aLaguna(x, z) > 2.6 + r;
+  const libre = (x, z, r) => lejosDelCamino(x, z) > 2.6 + r && lejosDelRio(x, z) > 1.4 + r && lejosDeRellanos(x, z) > 0.8 + r && aLaguna(x, z) > 2.6 + r;
   // La ladera: pinos en grupos, más chicos y sueltos al llegar a la roca; árboles redondos abajo.
   for (let i = 0; i < 5200; i++) {
     const x = mezcla(-46, 92, az()), z = mezcla(-8, 112, az()), y = altura(x, z);

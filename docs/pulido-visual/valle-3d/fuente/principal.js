@@ -2,9 +2,10 @@ import * as T from 'three';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
 import { LISTAS } from './horas.js';
-import { U } from './materiales.js';
+import { LAMPARAS, U } from './materiales.js';
 import { materialSuelo } from './suelo.js';
-import { mallaTerreno } from './terreno.js';
+import { mallaTerreno, rellanos } from './terreno.js';
+import { tren, viaducto } from './tren.js';
 import { agua, UA } from './agua.js';
 import { caminoEncendido, halos, refugios, rio } from './camino.js';
 import { lejania } from './lejania.js';
@@ -28,6 +29,10 @@ e.add(ref.malla, ref.vidrio, ref.banderas, halos(ref.halos, '#ffb04a', 0.6));
 const veg = vegetacion();
 console.log(JSON.stringify(veg.userData.cuenta));
 e.add(pueblo(), veg);
+const via = viaducto(), tr = tren();
+e.add(via, tr, halos([via.userData.farol], '#ffb04a', 0.6));
+[[-47.6, 4.5, 95.6, 13], [-36.9, 4.5, 95.7, 13], [-29.1, 4.5, 95.6, 13], [-22.4, 4.5, 97.3, 13], [-55.6, 4.5, 107.5, 13], [-33.4, 4.5, 111.6, 13], [-44.2, 3.3, 96.6, 9], [-36.9, 4.5, 70, 14],
+  ...['cabana', 'torre', 'cumbre'].map((k) => [rellanos[k].x, rellanos[k].y + 2.6, rellanos[k].z + 2.6, 9]), via.userData.farol.map((v, i) => (i === 3 ? 10 : v))].forEach((l, i) => LAMPARAS[i].set(...l));
 const lago = agua(960, 540);
 e.add(lago);
 cam.layers.enable(1);
@@ -45,19 +50,21 @@ function pon(h) {
   h.cielo.forEach((c, i) => UC[`c${i}`].value.copy(c));
   UC.uAstro.value.copy(h.astro); UC.uHalo.value.copy(h.halo); UC.uHaloF.value = h.haloF; UC.uAstroR.value = h.astroR; UC.uEstrellas.value = h.estrellas; UC.uLuna.value = h.noche > 0.6 ? 1 : 0;
   UN.uNube.value.copy(h.nube); UN.uNubeS.value.copy(h.nubeS);
-  UA.uAgua.value.copy(h.agua); UA.uAguaBaja.value.copy(h.aguaBaja); UA.uBrillo.value.copy(h.brillo);
+  UA.uAgua.value.copy(h.agua); UA.uAguaBaja.value.copy(h.aguaBaja); UA.uBrillo.value.copy(h.brillo); UA.uRio.value.copy(h.rio); UA.uRioBajo.value.copy(h.rioBajo); UA.uEspuma.value.copy(h.espuma);
   sol.color.copy(h.luz); sol.intensity = h.luzF; sol.position.copy(sol.target.position).addScaledVector(h.luzDe, 260);
   cen.color.copy(h.cenit); cen.groundColor.copy(h.suelo); cen.intensity = h.cenitF; rel.color.copy(h.relleno); rel.intensity = h.rellenoF;
   U.uNiebla.value.copy(h.niebla); U.uNieblaSol.value.copy(h.nieblaSol); U.uNieblaD.value = h.nieblaD; U.uSolVista.value.copy(h.astroEn); U.uNoche.value = h.noche; U.uFaroles.value = h.faroles; U.uLuz.value.copy(h.luz); U.uLuzDe.value.copy(h.luzDe); U.uTinte.value.copy(h.tinte);
 }
 const q = new URLSearchParams(location.search);
 pon(LISTAS[q.get('hora') || 'dia']);
-const as = innerWidth / innerHeight, H = 1920 / as, cy = 880 - H / 2;
+const as = innerWidth / innerHeight, W = as >= 1.6 ? 1710 : 1069 * as, H = W / as, cy = 872 - H / 2, cx = 875;
 cam.fov = (2 * Math.atan(H / 2 / F) * 180) / Math.PI;
 cam.aspect = as;
 cam.position.copy(OJO);
-cam.lookAt(0, OJO.y + ((HORIZONTE - cy) / F) * 220, 0);
+cam.lookAt(((cx - 960) / F) * 220, OJO.y + ((HORIZONTE - cy) / F) * 220, 0);
 if (q.get('ver')) { const v = q.get('ver').split(',').map(Number); cam.position.set(...v.slice(0, 3)); cam.lookAt(...v.slice(3, 6)); if (v[6]) cam.fov = v[6]; }
 cam.updateProjectionMatrix();
+tr.userData.mueve(+(q.get('t') || 12));
 r.render(e, cam);
 window.listo = r.info.render;
+if (q.has('cuenta')) { const l = []; e.traverse((o) => { if (o.isMesh && o.geometry) { const g = o.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.count ?? g.instanceCount ?? 1); if (n > 6000 && Number.isFinite(n)) l.push([Math.round(n), o.count || 1, o.parent?.children.indexOf(o)]); } }); console.log(l.sort((a, b) => b[0] - a[0]).map((x) => x.join('/')).join('  ')); }

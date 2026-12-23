@@ -32,7 +32,7 @@ const techo = (x, z) => {
   return OJO.y + ((HORIZONTE - c) / F) * d;
 };
 
-const loma = tabla([[30, 2.6], [41, 3.9], [50, 3.5], [60, 2.1], [70, 1.35], [80, 0.85], [88, 0.42], [93, 0.34], [118, 0.34], [125, 0.5], [150, 0.2]]);
+const loma = tabla([[30, 2.0], [41, 3.1], [50, 2.9], [60, 2.0], [70, 1.35], [80, 0.85], [88, 0.42], [93, 0.34], [118, 0.34], [125, 0.5], [150, 0.2]]);
 const suave = (a, b, k) => {
   const h = tope(0.5 + (0.5 * (a - b)) / k);
   return mezcla(b, a, h) + k * h * (1 - h);
@@ -71,7 +71,7 @@ function valleEn(x, z) {
   h = mezcla(-4.6, h, tierra);
   // El espolón donde entra el tren.
   const ex = x + 33.5, ez = z - 17.5, e = Math.hypot(ex * (ex < 0 ? 1.12 : 0.62), ez * (ez > 0 ? 0.98 : 0.8));
-  const cerro = 14.6 * paso(12.5, 4.2, e) ** 0.8 - 3.6 * paso(6, 20, e) + (ruido(x * 0.3, z * 0.3) - 0.5) * 1.5 * paso(18, 8, e);
+  const cerro = 14.2 * paso(12.5, 4.2, e) ** 0.8 - 3.6 * paso(6, 20, e) + (ruido(x * 0.3, z * 0.3) - 0.5) * 1.5 * paso(18, 8, e);
   return e < 24 ? suave(h, cerro - 0.6, 1.6) : h;
 }
 const base = (x, z) => {
@@ -215,9 +215,9 @@ const arroyoCerca = cerca(arroyo, 5);
 export function altura(x, z) {
   let h = conRellanos(x, z);
   const a = altoCerca(x, z);
-  if (a) h = mezcla(a.y - 0.42, h, paso(0.5, 2.4, a.d));
+  if (a) h = mezcla(a.y - 0.75, h + 0.28 * paso(2.6, 1.1, a.d), paso(0.42, 1.25, a.d));
   const b = bajoCerca(x, z);
-  if (b) h = mezcla(b.y - 0.5, h, paso(0.7, 3.2, b.d));
+  if (b) h = mezcla(b.y - 0.85, h + 0.32 * paso(3.4, 1.4, b.d), paso(0.65, 1.6, b.d));
   if (x > 8 && x < 64 && z > 74 && z < 120) {
     const l = aLaguna(x, z);
     h = mezcla(h, Math.min(h, 0.32), paso(9, 4, l));
@@ -267,7 +267,7 @@ export function mallaTerreno() {
     alt.push(altura(x, z));
   };
   // Las orillas de las cintas van primero, para que el camino y el río tengan un borde limpio.
-  for (const [c, anchos, salto] of [[camino, [0, ANCHO * 1.02, 2.1, 3.4], 2], [rioAlto, [0.45, 1.2, 2.3], 2], [rioBajo, [0.6, 1.6, 2.9], 2]]) {
+  for (const [c, anchos, salto] of [[camino, [0, ANCHO * 1.02, 2.1, 3.4], 2], [rioAlto, [0.42, 1.25, 2.3], 2], [rioBajo, [0.65, 1.6, 2.9], 2]]) {
     c.forEach((n, i) => {
       if (i % salto) return;
       for (const a of anchos) for (const s of a ? [-1, 1] : [1]) {
@@ -308,7 +308,9 @@ export function mallaTerreno() {
     const arena = Math.max(paso(2.6, 0.9, l), paso(AGUA + 1.1, AGUA + 0.35, o) * paso(52, 44, z), paso(2.2, 1.3, arroyoCerca(x, z)?.d ?? 9));
     const c = caminoCerca(x, z), senda = paso(3.1, 1.5, c?.d ?? 9), farol = c && c.i <= luz ? paso(4.8, 0.6, c.d) : 0;
     const huerto = paso(-30, -40, x) * paso(38.5, 41, z) * paso(57, 53, z);
-    zona.set([arena, senda, huerto, farol], i * 4);
+    // La orilla mojada del río va en el mismo dato que la senda, con signo contrario.
+    const mojada = z > 88 && x > 20 ? 0 : paso(2.3, 1.2, Math.min(altoCerca(x, z)?.d ?? 9, bajoCerca(x, z)?.d ?? 9));
+    zona.set([arena, senda - mojada, huerto, farol], i * 4);
   });
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.BufferAttribute(pos, 3));
