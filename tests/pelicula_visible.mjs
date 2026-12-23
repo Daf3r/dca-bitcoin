@@ -13,9 +13,10 @@ try {
     await p.evaluate(() => document.querySelector('#pestanas [data-pestana="historia"]').click());
     await p.waitForSelector('#dh-peli button', { state: 'attached' });
     await p.evaluate(() => document.querySelector('#dh-peli button').click());
-    await p.waitForSelector('#d-pelicula[open] #pe-montana svg', { state: 'attached' });
-    // Se mira en el dibujo, no en la caja: escondido, seguía ocupando su sitio.
-    const v = await p.evaluate(() => [...document.querySelectorAll('#pe-montana svg')].filter((x) => { const r = x.getBoundingClientRect(); return r.width > 300 && r.height > 200 && getComputedStyle(x).visibility === 'visible'; }).length);
+    // Con el 3D encendido la película es el valle (484); sin él, la montaña dibujada. En las dos se mira en el dibujo, no en la caja: escondido, seguía ocupando su sitio.
+    const dibujo = tresd ? '#d-pelicula[data-tres] .pe-valle' : '#pe-montana svg';
+    await p.waitForSelector(tresd ? '#d-pelicula[open][data-tres]' : `#d-pelicula[open] ${dibujo}`, { state: 'attached' });
+    const v = await p.evaluate((dibujo) => [...document.querySelectorAll(dibujo)].filter((x) => { const r = x.getBoundingClientRect(); return r.width > 300 && r.height > 200 && getComputedStyle(x).visibility === 'visible'; }).length, dibujo);
     assert.ok(v > 0, `la montaña de la película se ve (${tresd || 'dibujada'})`);
     await foto(`pelicula-${tresd || '2d'}`);
     await cerrar();
