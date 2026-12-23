@@ -41,6 +41,9 @@ const ficha = await readFile(new URL('../docs/valle-3d-guiones.md', import.meta.
 
 const lanza = () => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const srv = await servidor('largo');
+// Cuánto tarda cada tramo: si el CI se queda corto, se ve cuál fue.
+let desde = Date.now();
+const tramo = (que) => { console.log(`  ${que}: ${((Date.now() - desde) / 1000).toFixed(0)} s`); desde = Date.now(); };
 
 /** Los vecinos: cada momento, sus caminatas, los animales y lo que cuesta dibujarlo. Se cuenta qué se dibujaría, sin pintar un solo píxel: es lo que tardaba. */
 async function losVecinos(b) {
@@ -86,6 +89,7 @@ async function losVecinos(b) {
     for (let t = 20; t < 84; t++) { v.cuadro({ t, horas: ['dia'] }); const { tren, falta } = v.suena; trenes.push([tren, falta]); }
     return { turnos: [...turnos], sabe, malos, pesa, tapados, campo, toca, trenes };
   });
+  tramo('los momentos');
   assert.deepEqual(malos, [], 'cada momento se arma y se mueve sin errores');
   assert.deepEqual(tapados, [], 'un oso le tapa la cara a otro');
   // (465) El sonido y el 3D cuentan el mismo día: cada turno suena como el momento que se ve.
@@ -129,8 +133,10 @@ async function losVecinos(b) {
         antes = S;
       }
     }
+    v.destruye(); lienzo.remove();
     return { mal: mal.slice(0, 12), anduvo: Math.round(anduvo) };
   });
+  tramo('a pie');
   assert.deepEqual(aPie.mal, [], 'los vecinos caminan de una escena a otra');
   assert.ok(aPie.anduvo > 600, `casi nadie caminó: ${aPie.anduvo}`);
   // De la plaza de siempre a cada momento y de vuelta, caminando: a medio paso las manos llevan dos posturas a la vez y nada se rompe.
@@ -144,8 +150,10 @@ async function losVecinos(b) {
       v.ponDia({ navidad: true, turno: va, apie: true });
       for (let i = 0; i <= 30; i++, t += 0.2) try { v.cuadro({ t, horas: ['dia'] }); } catch (e) { mal[va ? `a ${m}` : `antes de ${m}`] = e.message; }
     }
+    v.destruye(); lienzo.remove();
     return mal;
   });
+  tramo('a cada momento');
   assert.deepEqual(aCada, {}, 'camino de un momento, algo se rompe');
   // (468) El perro sigue al cartero, el gato visita a la abuela y la venada llega con su cría: nadie da un salto ni se mete dentro de otro.
   const animales = await p.evaluate(async () => {
@@ -164,8 +172,10 @@ async function losVecinos(b) {
       }
       antes = A;
     }
+    v.destruye(); lienzo.remove();
     return { mal: mal.slice(0, 12), junto: Object.fromEntries(Object.entries(junto).filter(([, d]) => d < 3).map(([k, d]) => [k, +d.toFixed(2)])), anduvo };
   });
+  tramo('los animales');
   if (process.env.JUNTO) console.log(JSON.stringify(animales));
   assert.deepEqual(animales.mal, [], 'los animales se mueven sin saltos');
   assert.ok(Object.values(animales.anduvo).every((n) => n > 8), `alguno no se movió: ${JSON.stringify(animales.anduvo)}`);
@@ -175,8 +185,12 @@ async function losVecinos(b) {
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), R = {}, espera = (ms) => new Promise((s) => setTimeout(s, ms));
     Object.assign(lienzo.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', zIndex: 99 });
     document.body.append(lienzo);
+    // El reloj de los cuadros es de la prueba: cada uno son 50 ms de escena y no espera a la pantalla. En tiempo real, con la máquina
+    // ocupada, un minuto de valle llegaba a costar diez.
+    const cuadroDeVerdad = window.requestAnimationFrame; let ahora = performance.now();
+    window.requestAnimationFrame = (f) => setTimeout(() => { ahora += 50; f(ahora); }, 0);
     const v = await V.montar(lienzo, { caja: () => [420, 260], hora: 'dia', vista: 'plaza', t: 20, fijo: true, altitud: 0.4, dia: { turno: '', tiempo: {} } });
-    const corre = async (s) => { const t0 = v.suena.t, e = Date.now(); while (v.suena.t - t0 < s && Date.now() - e < 40000) await espera(20); };
+    const corre = async (s) => { const t0 = v.suena.t, e = Date.now(); while (v.suena.t - t0 < s) { if (Date.now() - e > 60000) throw new Error(`el valle no avanza: ${(v.suena.t - t0).toFixed(1)} de ${s} s en un minuto`); await espera(5); } };
     const busca = (quien) => { for (let y = 40; y < 250; y += 5) for (let x = 8; x < 415; x += 5) if (v.quien(x, y)?.quien === quien) return [(x / 420) * 2 - 1, 1 - (y / 260) * 2]; return null; };
     const abuela = busca('abuela');
     v.raton(...abuela);
@@ -190,9 +204,10 @@ async function losVecinos(b) {
     R.vuelven = [];
     for (let i = 0; i < 12; i++) { await corre(2.4); R.vuelven.push(v.pajaros); }
     v.ponDia({ tiempo: { lluvia: 1, charcos: 0.5 } }); await corre(13); R.seVan = v.pajaros;
-    v.destruye(); lienzo.remove();
+    v.destruye(); lienzo.remove(); window.requestAnimationFrame = cuadroDeVerdad;
     return R;
   });
+  tramo('los detalles vivos');
   assert.deepEqual([vivo.pronto, vivo.mira, vivo.despues, vivo.otraVez], ['', 'La abuela', '', ''], 'con el ratón quieto, voltea una vez');
   assert.ok(vivo.antes === 0 && vivo.huellas >= 2 && vivo.huellas < 30, `huellas: ${vivo.huellas}`);
   assert.deepEqual([vivo.lloviendo, vivo.vuelven.at(-1), vivo.seVan], [0, 5, 0], JSON.stringify(vivo));
@@ -209,6 +224,7 @@ async function losVecinos(b) {
     }
     return R;
   });
+  tramo('en un teléfono');
   assert.deepEqual([ligero.pc.ligero, ligero.telefono.ligero], [false, true]);
   assert.deepEqual([ligero.telefono.sembrado, ligero.telefono.vecinos], [ligero.pc.sembrado, ligero.pc.vecinos], 'en el teléfono no falta nada');
   // (En la foto cuentan también las sombras y el reflejo, y los osos ya venían hechos con el detalle del PC: en la app se ahorra más.)
