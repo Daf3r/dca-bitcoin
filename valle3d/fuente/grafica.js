@@ -164,7 +164,7 @@ function ensena({ hz, antes, app, m, niveles }) {
   const info = gl.getExtension('WEBGL_debug_renderer_info'), tarjeta = (info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).replace(/^ANGLE \(([^,]+), /, '').replace(/ Direct3D.*| \(0x.*|, D3D.*|\)$/g, '');
   const hoy = niveles[0], holgados = niveles.filter((x) => x.daria >= 60), tope = holgados.at(-1), dibujo = { ancho: innerWidth, alto: innerHeight, dpr: Math.round(base * 100) / 100 };
   const parte = (k) => Math.max(0, m[k].gpu - m.base.gpu), quita = (k) => Math.max(0, m.base.gpu - m[k].gpu), puntos = Math.min(m.base.gpu, (quita('media') * 4) / 3);
-  const mejora = app.fps > antes.fps * 1.04, hasta = !tope ? 'el valle le pide todo a esta gráfica' : holgados.length === NIVELES.length ? 'tu gráfica llegó hasta el final de la prueba' : `aguanta hasta el nivel ${holgados.length} de ${NIVELES.length}`;
+  const mejora = Math.round(app.fps) > antes.fps * 1.04, hasta = !tope ? 'el valle le pide todo a esta gráfica' : holgados.length === NIVELES.length ? 'tu gráfica llegó hasta el final de la prueba' : `aguanta hasta el nivel ${holgados.length} de ${NIVELES.length}`;
   $('#veredicto').textContent = mejora ? `De ${Math.round(antes.fps)} a ${Math.round(app.fps)} cuadros por segundo` : `${hasta[0].toUpperCase()}${hasta.slice(1)}`;
   const cifra = (n, t) => `<div><b>${n}</b><span>${t}</span></div>`;
   $('#cifras').innerHTML = cifra(Math.round(antes.fps), 'cuadros por segundo antes') + cifra(Math.round(app.fps), 'cuadros por segundo ahora') + cifra(hz, 'hercios de tu pantalla') + cifra(`${n1(hoy.gpu)} ms`, 'trabaja la gráfica por cuadro') + (ext ? cifra(`${n1(hoy.cpu)} ms`, 'trabaja el procesador') : '');
