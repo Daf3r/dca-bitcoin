@@ -111,14 +111,13 @@ const CLASE_TONO = { bufanda: ' v-navidad', 'gorro-nav': ' v-navidad', pompon: '
 const d = (lista) => lista.map((pts) => `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}Z`).join('');
 
 /** Coloca un oso (sus planos) en (x, y) con escala `s` y lo vuelve un grupo; lo `aparte` va al final, en su propio grupo. */
-function grupo(quien, pl, x = 0, y = 0, s = ESCALA[quien], tintas = null) {
+function grupo(quien, pl, x = 0, y = 0, s = ESCALA[quien]) {
   const T = (lista) => lista.map((pts) => pts.map(([px, py]) => [x + px * s, y + py * s]));
   const todos = [];
   const trazos = (planos) => TONOS.filter((t) => planos[t]).map((t) => {
     const pts = T(planos[t]);
     todos.push(...pts.flat());
     // La lámina independiente lleva sus propios colores, sin hojas de estilo.
-    if (tintas) return tintas[t] ? `<path fill="${tintas[t]}" d="${d(pts)}"/>` : '';
     // Solo ocultar los ojos despiertos cuando hay una segunda expresión.
     const extra = t === 'ojos' && !planos['ojos-zz'] ? '' : (CLASE_TONO[t] ?? '');
     return `<path class="oso-${t}${extra}" d="${d(pts)}"/>`;
@@ -259,7 +258,7 @@ export function campistas(actividad) {
 
 // Los tres al mismo nivel de suelo. El saludo gira en el hombro,
 // nunca arrastra ni la cinta ni la sombra. Unidades locales del peluche.
-export function paseoFamiliar(tintas = null) {
+export function paseoFamiliar() {
   const grupoFamiliar = [
     ['grande', 0, -1.6, 1, 5, [7.9, -12.7], -.34],
     ['mameluco', -15.8, 0, .84, 9, [8.7, -11.3], .45],
@@ -268,7 +267,7 @@ export function paseoFamiliar(tintas = null) {
   return `<g class="oso-ilu caminata">${grupoFamiliar.map(([quien,x,y,s,cabeza,a,mirada])=>{
     const planos = oso(quien, { sueno:false, cabeza, mirada, corre:true, orejas:true,
       brazos:[{ ...SALUDO, a, aparte:true }, { de:HOMBRO.sombra, a:[-5.25,-4], lado:'sombra' }] });
-    const cuerpo = grupo(quien,planos,0,0,1,tintas?.[quien]).svg;
+    const cuerpo = grupo(quien,planos,0,0,1).svg;
     return `<g transform="translate(${x} ${y}) scale(${s})"><g class="andar andar-${quien}">
       <ellipse cx="-.6" cy="1.1" rx="7.9" ry="1.5" fill="#172738" opacity=".28"/>${cuerpo}
     </g></g>`;

@@ -173,7 +173,7 @@ Lo marcado «Decidido … no se vuelve a preguntar» en un documento **no se vue
 **Descartado en noviembre y hecho después.** Está en la app y no es un error: el Anuario, el cuaderno de avistamientos, la cubierta de privacidad, los sonidos, el presupuesto por mes, las postales, los patos, las golondrinas, el arcoíris, el cafetal, las alfombras de Semana Santa, la carga de módulos al pedirlos (`import(url.href)`) y `content-visibility`.
 
 ## Estado (23 dic 2026)
-- **En `claude/valle-3d`, sin PR**: el 437 y del 438 al 461, el valle en 3D y los menús nuevos ([438](docs/campamentos/438-el-valle-en-3d.md), [441](docs/campamentos/441-la-app-con-el-valle-en-3d.md)). `claude/osos-del-valle` tiene solo del 435 al 437.
+- **En `claude/valle-3d`, sin PR**: el 437 y del 438 al 462, el valle en 3D y los menús nuevos ([438](docs/campamentos/438-el-valle-en-3d.md), [441](docs/campamentos/441-la-app-con-el-valle-en-3d.md)). `claude/osos-del-valle` tiene solo del 435 al 437.
 - En `main`, hasta el campamento 434: la [decimoctava expedición](docs/decimoctava-expedicion.md) y los [siete arreglos para el monitor](docs/campamentos/434-pulido-del-monitor.md). El 434 arregló también el CI de `main`, en rojo desde el 433: `minicab.js` leía el primer aviso del observador en vez del último.
 - En la rama `claude/osos-del-valle`, sin mezclar: los osos con dibujo nuevo ([435](docs/campamentos/435-osos-del-valle.md), [436](docs/campamentos/436-los-cuatro-de-la-montana.md)) y [la luz del valle (437)](docs/campamentos/437-la-luz-del-valle.md). El paisaje redibujado (`docs/pulido-visual/valle-nuevo/`) está en pausa: el dueño prefiere la escena de hoy, mejorada.
 - El dueño usa la app sobre todo en un monitor de 1920 × 1080: lo nuevo se mira primero ahí y después en el teléfono.

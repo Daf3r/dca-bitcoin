@@ -37,9 +37,11 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   boton.setAttribute('aria-label', 'Ir a otro lugar');
   boton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 
+  /** El título y la línea de un lugar que no es la plaza. */
+  const letrero = () => (lugar === 'milpa' ? cartelDeMilpa() : lugar === 'laguna' ? cartelDeLaguna() : LUGARES[lugar]);
   /** Lo que se ve: el momento de la plaza o el nombre del lugar. Se retira solo. */
   function cuenta() {
-    const [titulo, linea] = lugar === 'plaza' ? MOMENTOS[valle.momento] ?? MOMENTOS[''] : lugar === 'milpa' ? cartelDeMilpa() : lugar === 'laguna' ? cartelDeLaguna() : LUGARES[lugar], caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
+    const [titulo, linea] = lugar === 'plaza' ? MOMENTOS[valle.momento] ?? MOMENTOS[''] : letrero(), caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
     clearTimeout(tCartel);
     h.textContent = titulo;
     p.textContent = linea;
@@ -78,7 +80,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   boton.addEventListener('click', () => {
     if (!valle) return;
     ve(A_MANO[(A_MANO.indexOf(lugar) + 1) % A_MANO.length], 1.8);
-    avisar(lugar === 'plaza' ? 'La plaza' : LUGARES[lugar][0]);
+    avisar(lugar === 'plaza' ? 'La plaza' : letrero()[0]);
     // Quien elige un lugar se queda dos minutos en él; después, sigue el paseo.
     cambia = performance.now() + 120_000;
     paso = 0;

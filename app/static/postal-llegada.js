@@ -76,6 +76,18 @@ export async function cuatroEstaciones(lienzo, enCuadro = false) {
   }));
 }
 
+// 191 · 462 · La postal de la familia, con su borde de papel.
+/** @param {HTMLCanvasElement} lienzo @param {string} motivo «flor», «lluvia» o «luz» */
+export async function laFamilia(lienzo, motivo) {
+  const imagen = await traer(`familia-${motivo}`), M = 28;
+  lienzo.width = imagen.naturalWidth + 2 * M;
+  lienzo.height = imagen.naturalHeight + 2 * M;
+  const c = lienzo.getContext('2d');
+  c.fillStyle = '#fff0cf';
+  c.fillRect(0, 0, lienzo.width, lienzo.height);
+  c.drawImage(imagen, M, M);
+}
+
 // 127 · 457 · Las mismas fotos y la misma escala que la comparación.
 /** Los dos bosques, uno debajo del otro, sin años ni cifras. @param {HTMLCanvasElement} lienzo @param {{ meses: any[], fase: number }[]} fichas @param {number} tope */
 export async function dosBosques(lienzo, fichas, tope) {

@@ -32,8 +32,8 @@ try {
   await pulsa('am-lugar');
   assert.match(await cartel(), /\S+[\s\S]+\.$/, 'la plaza cuenta lo que pasa');
   const titulos = [(await cartel()).split('\n')[0]];
-  for (let i = 0; i < 5; i++) { await pulsa('am-lugar'); titulos.push((await cartel()).split('\n')[0]); }
-  assert.deepEqual(titulos.slice(1), ['El caminante', 'La cumbre', 'La laguna', 'El viaducto', 'Mira por donde quieras']);
+  for (let i = 0; i < 6; i++) { await pulsa('am-lugar'); titulos.push((await cartel()).split('\n')[0]); }
+  assert.deepEqual(titulos.slice(1), ['El caminante', 'La cumbre', 'La milpa', 'La laguna', 'El viaducto', 'Mira por donde quieras']);
   assert.ok(await p.evaluate(() => document.documentElement.hasAttribute('data-am-gira')));
   await pulsa('am-lugar');
   assert.deepEqual([await cartel(), await p.evaluate(() => document.documentElement.hasAttribute('data-am-gira'))], ['', false], 'de lejos no hace falta cartel');

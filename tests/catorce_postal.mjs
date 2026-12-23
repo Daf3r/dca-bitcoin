@@ -37,7 +37,7 @@ try{
         await visto;
         await p.click('#po-motivos [data-paisaje=flor]');
         liberar();
-        assert.equal(await guardar.getAttribute('download'),'valle-flor.svg');
+        await p.waitForSelector('#po-guardar[download="valle-flor.jpg"]');
       }
       await nuevo.press('Enter');
       await p.waitForSelector('#po-guardar[download="valle-2026-12-24.svg"]');

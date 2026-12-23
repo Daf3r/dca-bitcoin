@@ -8423,11 +8423,7 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
 @media (prefers-reduced-motion: no-preference) {
   html[data-efectos="todos"] .dh-postal[data-visible] .oso-oreja { animation: po-escucha 5.8s 0.5s ease-in-out infinite; }
   html[data-efectos="todos"] .dh-postal[data-visible] .oso-oreja-d { animation-delay: 0.69s; animation-direction: reverse; }
-  html[data-efectos="todos"] .dh-postal[data-visible] .po-nube { animation: po-cielo 18s ease-in-out infinite alternate; }
-  html[data-efectos="todos"] .dh-postal[data-visible] .po-aves { animation: po-volar 13s ease-in-out infinite alternate; }
   html[data-efectos="todos"] .dh-postal[data-visible] .po-vapor { animation: po-vapor 3.9s ease-out infinite; }
-  html[data-efectos="todos"] .dh-postal[data-visible] :is(.po-astros, .po-reflejo) { animation: po-luz 3.2s ease-in-out infinite alternate; }
-  html[data-efectos="todos"] .dh-postal[data-visible] .po-gotas { animation: po-lluvia 1.3s linear infinite; }
 }
 @keyframes po-escucha {
   0%, 52%, 68%, 100% { transform: none; }
@@ -8436,14 +8432,12 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
 }
 @keyframes po-luz { 0% { opacity: 0.42; } 100% { opacity: 0.93; } }
 @keyframes po-cielo { to { transform: translateX(18px); } }
-@keyframes po-volar { 50% { transform: translate(15px, -9px); } 100% { transform: translate(34px, -5px); } }
 @keyframes po-llama {
   0%,76% { transform:scaleY(.76) rotate(5deg); }
   34%,100% { transform:scaleY(1.04) rotate(-5deg); }
   56% { transform:scaleY(.9); }
 }
 @keyframes po-vapor { 0% { opacity: 0; } 30% { opacity: 0.85; } 100% { opacity: 0; transform: translate(6px, -17px); } }
-@keyframes po-lluvia { 0% { opacity: 0; } 40% { opacity: 0.8; } 100% { opacity: 0; transform: translate(-6px, 19px); } }
 
 /* El año de mayor volumen ocupa toda la altura disponible bajo la cifra.
    Los picos comparten la misma escala y la misma línea de base. */
@@ -12872,6 +12866,7 @@ html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { d
 #po-cerrar { flex:none; display:grid; place-items:center; border-radius:50%; width:48px; height:48px; }
 #po-arte { aspect-ratio:420/224; border-radius:16px; overflow:hidden; margin:14px 0; }
 #po-arte svg { display:block; width:100%; height:auto; }
+#d-postales #po-guardar[hidden] { display:inline-flex; visibility:hidden; } /* mientras se prepara: el pie no salta */
 #po-motivos { display:flex; gap:6px; flex-wrap:wrap; }
 #po-motivos button,#po-cerrar { color:var(--txt); background:var(--s2); border:1px solid var(--s3); cursor:pointer; }
 #po-motivos button { flex:1; min-height:48px; padding:6px 10px; font:610 .96rem var(--sans); border-radius:14px; }
@@ -12879,9 +12874,9 @@ html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { d
 #d-postales footer { color:var(--txt2); font-size:.92rem; flex-wrap:wrap; margin-top:16px; }
 #po-guardar { display:grid; place-items:center; min-height:48px; padding:0 22px; color:var(--naranja-osc); background:var(--naranja); border-radius:24px; font-weight:680; text-decoration:none; }
 @media(prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"]:not([data-ligero]) #d-postales[open] .pf-brisa { animation:po-brisa 4s ease-in-out alternate infinite; }
+  html[data-efectos="todos"]:not([data-ligero]) #d-postales[open] .po-foto { animation:po-acerca 24s ease-in-out alternate infinite; transform-origin:46% 70%; }
 }
-@keyframes po-brisa { from {opacity:.6} to { transform:translate(4px,-6px); } }
+@keyframes po-acerca { to { transform:scale(1.06); } }
 @media print {
   body:has(#d-postales[open]) > :not(#d-postales),#d-postales > :not(#po-arte) { display:none !important; }
   body:has(#d-anuario[open]) > #d-postales[open] { display:block !important; position:static; width:100%; max-width:none; margin:0; padding:0; box-shadow:none; border:none; }
@@ -14000,7 +13995,6 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
 
 /* 252 · El fichero sale del dibujo, con las mismas proporciones. */
 #d-postales[data-fecha] #po-arte { aspect-ratio:816/460; }
-#d-postales #po-guardar[hidden] { display:none; }
 #po-calendario:not([hidden]) {
   display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap;
   padding:14px 0; margin-top:12px; border-block:1px solid var(--s3);
@@ -16765,6 +16759,9 @@ html[data-cielo="noche"] .eq-guia { filter: brightness(.8) saturate(.92) hue-rot
 
 /* 450 · La portada del álbum: la plaza en 3D y el cronista en su mesa. La tira (cronista-*.webp) tiene cinco cuadros de lado a lado. */
 .foto-arbol { background-image: url("foto-arbol.webp"); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.foto-familia-flor { background-image: url("foto-familia-flor.webp"); }
+.foto-familia-lluvia { background-image: url("foto-familia-lluvia.webp"); }
+.foto-familia-luz { background-image: url("foto-familia-luz.webp"); }
 .foto-album-oro { background-image: url("foto-album-oro.webp"); }
 .foto-album-tarde { background-image: url("foto-album-tarde.webp"); }
 .foto-album-lluvia { background-image: url("foto-album-lluvia.webp"); }

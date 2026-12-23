@@ -12,17 +12,24 @@ const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../test
 const entrada = `import * as T from 'three';
 import { animal } from './animales.js';
 import { refugio } from './bosque.js';
+import { EN_MANO } from './enseres.js';
+import { EN_MANO_ANO } from './enseres-ano.js';
 import { TOMA } from './gestos.js';
 import { montar } from './montar.js';
 import { calidad, oso } from './osos.js';
 import { carpa } from './parada.js';
 import { altura, camino, enCamino } from './terreno.js';
 import { UTILERIA } from './utileria.js';
+import { luciernagas } from './visitas.js';
 let v, lienzo, armado, puestos = [];
 const hechos = new Map();
+/** Lo que se lleva en la mano: algunas piezas se eligen primero y se arman después. */
+const enMano = (que, con) => { const o = { ...EN_MANO, ...EN_MANO_ANO, ...UTILERIA }[que](...con); return typeof o === 'function' ? o() : o; };
+/** Luciérnagas quietas: cuántas, en qué instante, con qué tamaño y a lo ancho de cuánto. */
+const enjambre = (n, t, k, ancho) => { const g = luciernagas(n); g.userData.mueve(t, 0, 0, 0, k, ancho); return g; };
 const cosa = ({ que, con = [], p = [0, 0, 0], r = [0, 0, 0], s = 1 }) => {
   const g = new T.Group();
-  g.add(que === 'carpa' ? carpa({ x: 0, y: 0, z: 0, firme: 0 }, ...con) : que === 'animal' ? animal(...con).obj : que === 'refugio' ? refugio(...con) : UTILERIA[que](...con));
+  g.add(que === 'carpa' ? carpa({ x: 0, y: 0, z: 0, firme: 0 }, ...con) : que === 'animal' ? animal(...con).obj : que === 'refugio' ? refugio(...con) : que === 'luciernagas' ? enjambre(...con) : enMano(que, con));
   g.position.set(...p);
   g.rotation.set(...r);
   g.scale.setScalar(s);

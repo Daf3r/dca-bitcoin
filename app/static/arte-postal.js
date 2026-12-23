@@ -1,16 +1,6 @@
 // El álbum de Historia. La ilustración recibe únicamente año y mes. No se
 // inyectan en ella importes, comentarios, identificadores ni nombres.
-import { paseoFamiliar } from './arte-osos-poses.js';
 import { foto } from './foto.js';
-
-// La paleta cambia con la época de la postal. Cada edición tiene su propia
-// tinta de fondo, reflejo, roca iluminada y ladera en sombra.
-const tintas = {
-  oro: ['#59b8c1', '#ffebad', '#ffb974', '#80b6ab', '#276681', '#507c87', '#ebb67b'],
-  lluvia: ['#576aa0', '#b8e1dc', '#f6e8bc', '#7fbebd', '#315575', '#3b597c', '#91bcb6'],
-  tarde: ['#8070a5', '#ffae92', '#ffe396', '#d98672', '#48588c', '#644b73', '#ed8871'],
-  noche: ['#152453', '#33518c', '#da9992', '#587f9a', '#193865', '#293765', '#9284ae'],
-};
 
 // Pinares por plano. Un único trazo por arboleda, con huecos para el lago.
 function arboleda(inicio, fin, suelo, altura, paso, semilla) {
@@ -21,61 +11,6 @@ function arboleda(inicio, fin, suelo, altura, paso, semilla) {
     d += `M${x} ${y - h}l${a} ${Math.round(h * 0.52)}h-${Math.ceil(a / 2)}L${x + a + 1} ${y}H${x - a - 1}L${x - 1} ${y - Math.round(h * 0.48)}h-${a}Z`;
   }
   return d;
-}
-
-// En la época seca cruzan dos golondrinas. En la lluvia caen gotas en
-// el lago. En diciembre aparecen una luna, estrellas y farolitos.
-function cielo(epoca, x) {
-  const noche = epoca === 'noche';
-  const astro = noche
-    ? '<path fill="#fff8cb" d="M7 -16A17 17 0 1 0 17 6A15 15 0 0 1 7 -16"/>'
-    : '<circle r="19" fill="#fffad3"/>';
-  const estrellas = Array.from({ length: 18 }, (_, i) => `M${36 + (i * 47) % 350} ${7 + (i * 29) % 59}l1 -3 1 3 2 1 -2 1 -1 3 -1 -3 -2 -1Z`).join('');
-  return `<g transform="translate(${x} 44)">
-    <circle r="39" fill="#fffacb" opacity=".14"/><circle r="27" fill="#fffadf" opacity=".22"/>${astro}
-  </g>
-  ${noche ? `<path class="po-astros" fill="#fff1b5" d="${estrellas}"/>` : ''}
-  <path class="po-nube" fill="#fff8de" opacity="${noche ? 0.15 : 0.73}" d="M-28 43h97l-16-3q-7-10-17-8Q24 16 6 31Q-9 29-13 39Z M202 34h74l-12-2q-3-5-12-4q-9-10-20-1q-11-2-16 5Z M294 60h153V31q-19-4-27 9q-13-5-25 7q-25-5-42 8Z"/>
-  ${noche ? '' : '<path class="po-aves" fill="#233e55" d="M217 50q7-3 12 3q3-9 13-9q-8 3-12 14q-6-7-13-8M238 58q5-3 8 1q2-6 9-5q-6 2-8 9q-4-5-9-5Z"/>'}`;
-}
-
-function montes(anio) {
-  // La cumbre cambia de sitio según el año. Nieve, veta y sombra
-  // comparten la misma traslación, sin intervenir en la gráfica de sats.
-  const c = (anio % 7 - 3) * 8;
-  return `<path fill="#637496" opacity=".42" d="M0 66L69 86 102 56 142 93 176 73 211 89 229 81 267 92 330 79 343 85 399 49 420 59V136H0Z"/>
-  <g transform="translate(${c} 0)">
-    <path fill="url(#po-roca)" d="M121 133L203 101 215 97 237 81 247 80 269 61 275 63 289 49 305 69 314 71 336 89 348 86 386 117 420 141H131Z"/>
-    <path fill="#183756" opacity=".55" d="M289 49L305 69 314 71 336 89 348 86 386 117 353 106 324 90 337 115 307 92 295 73 296 90 276 113 287 80 276 82Z M270 61L262 88 244 100 251 88Z M237 81L222 105 231 97 242 84Z"/>
-    <path fill="#ffedd7" d="M249 78L269 61 275 63 289 49 305 69 314 71 324 80 303 73 295 66 298 77 288 65 277 78 278 69 271 72 268 68 262 74 263 70Z"/>
-    <path fill="#bbc8dd" d="M289 49L305 69 314 71 324 80 303 73 295 66 298 77 288 65 277 78Z"/>
-    <path fill="#fbe5bd" opacity=".48" d="M283 78L256 106 267 91 273 88Z M258 80L232 107 244 88Z M227 98L217 113 185 120Z"/>
-  </g>
-  <path fill="#365d73" d="M0 89L34 81 75 94 123 91 220 122 268 115 311 100 349 108 401 77 420 81V138H0Z"/>
-  <path fill="#1c4c55" d="${arboleda(209, 421, x => 144 - (x - 207) * 0.19, 18, 5, anio)} M208 142L420 101V148H206Z"/>
-  <path fill="url(#po-agua)" d="M0 131H420V209H0Z"/>
-  <path fill="#ffe19a" opacity=".66" class="po-reflejo" d="M256 134h65l-24 2h-56Z M258 139h32l-18 2h-23Z M266 143h42l19 2h-60Z M298 148h24l-22 1h-53Z M276 151h45l-27 2Z M285 156h20l-4 2Z"/>
-  <path fill="#18465a" opacity=".6" d="M201 139h44l-23 2Z M324 141h45l-10 2h-29Z M301 166h46l-14 1Z M242 159h30l-15 2Z M221 153h21l-6 1Z"/>
-  <path fill="#17404a" d="M0 89L64 107 107 126 153 141H0Z M420 100L379 114 334 127 311 131 370 133 420 131Z"/>`;
-}
-
-function orilla(epoca) {
-  const lluvia = epoca === 'lluvia';
-  const gotas = lluvia ? `<g class="po-gotas" stroke="#d7f5f6" stroke-linecap="round" opacity=".68">
-    <path d="M251 69l-4 12m25-41-3 8m34 4-2 7m54 10-4 13m-77 2-2 10m53-2-3 8m-108-4-4 12m35 0-3 6m53 6-2 6m15-17-4 9m15-49-3 9m36 17-3 11"/>
-    <path fill="none" d="M264 149a9 1 0 1 0 18 0a9 1 0 1 0-18 0M314 139a5 1 0 1 0 10 0a5 1 0 1 0-10 0"/>
-  </g>` : '';
-  return `${gotas}
-  <path fill="#2d5d52" d="M0 124L68 132 126 155 0 181Z M420 109L365 144 293 164 251 194H420Z"/>
-  <path fill="#153e45" d="${arboleda(328, 430, x => 157 - (x - 328) * 0.31, 44, 11, 12)} M327 156L420 120V176L292 186Z"/>
-  <path fill="#f2bd67" d="M303 160L355 147 320 160 369 154 285 174Z"/>
-  <path fill="#0d3339" d="M0 160L136 181 225 180 326 170 420 139V224H0Z"/>
-  <path fill="#11373a" d="M-8 151L31 146 55 153 106 193H0Z M333 184L420 144V224H309Z"/>
-  <path fill="#1e5048" d="M-8-2L21 52 11 49 32 78 17 73 44 108 27 102 61 143 41 135 72 173H0Z M396 28L412 70 403 66 420 93 408 88 429 122 413 114 441 145H359L384 109 370 115 388 86 379 90 392 66 383 70Z"/>
-  <path fill="#0d2e39" d="M28 28L44 67 36 65 57 96 47 92 70 128 53 122 81 162 58 154 84 181H-6L10 132-5 139 14 98 0 108 21 69 13 74Z M420 25L403 87 413 81 387 121 404 113 361 167 390 153 351 203H420Z"/>
-  <path fill="#34715e" d="M327 181q-22-11-25-22q13 0 22 16q-6-21 7-34q6 14-1 32q8-17 23-17q-2 17-26 25M376 183q-3-29-20-31q2 18 20 31q5-34 26-40q-5 29-26 40"/>
-  <path fill="#eca345" d="M324 164l-2-7 7 3 7-4-2 8-6 3Z M357 174l-6-7 9 2 4-7 2 10-6 4Z M62 144l-4-10 8 5 6-6-2 11Z"/>
-  <path fill="#ffe398" d="M326 161l3-6 2 7Z M357 171l2-6 2 6Z M64 141l1-7 2 7Z"/>`;
 }
 
 // Una estampa de latón para las cuatro estaciones, compartida con la Sala.
@@ -116,53 +51,9 @@ export function postal(_anio, mes, quien = 'grande') {
   </div>`;
 }
 
-// 191 · El dibujo y su descarga nacen de la misma función. Las tres
-// ediciones son fijas, independientes del año, las iniciales y los saldos.
-export function postalFamiliar(motivo) {
-  const noche = motivo === 'luz', lluvia = motivo === 'lluvia';
-  const epoca = noche ? 'noche' : lluvia ? 'lluvia' : 'tarde';
-  const [alto, medio, bajo, agua, fondo, sombra, luz] = tintas[epoca];
-  const color = (luz, medio, sombra, cinta) => ({
-    luz, medio, sombra, cinta, parche:'#ffb454', marino:'#164968', celeste:'#6cc3dc',
-    hocico:'#fff5de', rasgos:'#392429', ojos:'#2c2025',
-  });
-  const osos = paseoFamiliar({
-    grande:color('#ffe8c5','#efbb93','#c58061','#0e9685'),
-    mameluco:color('#e59e6c','#c57653','#984f3e','#f6ad34'),
-    chico:color('#fff9ea','#cbdee0','#95b2c1','#e6645d'),
-  });
-  const reflejos = Array.from({length:27}, (_,i) => {
-    const x = 12 + (i*89)%395, y = 92 + (i*31)%114;
-    return noche ? `<g transform="translate(${x} ${y})"><circle r="5" fill="#eeff86" opacity=".16"/><circle r="1.3" fill="#fff397"/></g>`
-      : `<path fill="${i%2 ? '#ffc065' : '#ff9581'}" d="M${x} ${y}q4-5 6-2-3 4-6 2Z"/>`;
-  }).join('');
-  const arco = ['#fa837b','#ffc161','#fff1a5','#8cdbb2','#80c8e1'].map((c,i) =>
-    `<path fill="none" stroke="${c}" stroke-width="5" d="M-15 135A${150-i*5} ${115-i*5} 0 0 1 ${285-10*i} 135"/>`).join('');
-  const copa = `<path fill="#713c36" d="M0 159 37 67 17 37 44 54 72 22 59 53 94 43 52 68 16 172Z"/>
-    <path fill="#bb515c" d="M-1-8H144Q181 37 106 37Q103 59 76 49Q52 69 26 56Q11 80-8 85Z"/>
-    <path fill="#fa847e" d="M-3-3H143Q154 28 119 23Q100 37 86 31Q74 55 55 40Q15 55 15 45L0 53Z"/>
-    <path fill="#ffb199" d="M-10-5H118Q102 22 66 12Q44 34 23 22Q13 35-2 31Z"/>`;
-  const loma = noche ? '#174253' : lluvia ? '#2c7c66' : '#48845c';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 224" width="1680" height="896">
-    <defs>
-      <linearGradient id="pf-cielo" x2="0" y2="1"><stop stop-color="${alto}"/><stop offset=".64" stop-color="${medio}"/><stop offset="1" stop-color="${bajo}"/></linearGradient>
-      <linearGradient id="pf-roca" x2="0" y2="1"><stop stop-color="${luz}"/><stop offset="1" stop-color="${sombra}"/></linearGradient>
-      <linearGradient id="pf-agua" x2="0" y2="1"><stop stop-color="${agua}"/><stop offset="1" stop-color="${fondo}"/></linearGradient>
-    </defs>
-    <path fill="url(#pf-cielo)" d="M0 0H420V154H0Z"/>
-    ${lluvia ? `<g opacity=".75">${arco}</g>` : ''}
-    ${cielo(epoca,350)}${montes(noche ? 4 : 6).replaceAll('#po-','#pf-')}${orilla(epoca)}
-    <path fill="${loma}" d="M0 172Q46 149 146 167T313 174L420 149V224H0Z"/>
-    <path fill="#f5b467" opacity=".82" d="M38 224Q104 195 164 189T309 191L255 197 331 224Z"/>
-    <path fill="#103743" opacity=".46" d="M0 195Q130 186 153 206T420 184V224H0Z"/>
-    ${motivo === 'flor' ? copa : ''}
-    <g transform="translate(${noche ? 197 : 173} 193) scale(4.8)">${osos}</g>
-    <path fill="#0c343e" d="M0 168Q27 218 98 222H0ZM362 224Q397 206 420 166V224Z"/>
-    <g class="pf-brisa">${lluvia ? '' : reflejos}</g>
-    <rect x="6" y="6" width="408" height="212" rx="7" fill="none" stroke="#ffe6a9" stroke-width=".8"/>
-    <path fill="#ffdb85" d="M210 2l2 3 6 1-6 1-2 4-2-4-6-1 6-1ZM210 213l2 4 6 1-6 1-2 3-2-3-6-1 6-1Z"/>
-  </svg>`;
-}
+/** 191 · 462 · Las tres postales de la familia a la orilla de la laguna, en 3D: floración, arcoíris y luciérnagas. Son fijas,
+ * independientes del año, las iniciales y los saldos. La que se guarda es la misma foto (postal-llegada.js: laFamilia). */
+export const postalFamiliar = (motivo) => foto(`familia-${motivo}`, [1680, 896], 'po-foto', '', '');
 
 // Los tres ositos bajo el maquilishuat en flor, en 3D. De la copa cuelgan hasta ocho iniciales: las letras las escribe anuario.js con
 // textContent.

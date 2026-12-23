@@ -20,6 +20,8 @@ FOTOS = {
     **{f'cima-{k}': (72, 1.1 if 'noche' in k else 1, 1, None) for k in 'dia tarde noche lluvia navidad navidad-tarde navidad-noche'.split()},
     **{f'album-{k}': (72, 1.1 if k == 'noche' else 1, 1, None) for k in 'oro tarde lluvia noche'.split()},
     'arbol': (72, 1, 1, None),
+    # Las postales de la familia: a tamaño completo, porque se guardan.
+    'familia-flor': (76, 1, 1, None), 'familia-lluvia': (76, 1, 1, None), 'familia-luz': (76, 1.14, 1.02, None),
     'medalla-dia': (72, 1, 1, None), 'medalla-noche': (72, 1.1, 1.02, None), 'cert': (74, 1, 1, None),
     **{f'recibo-{k}': (72, 1, 1, None) for k in 'compra venta traslado'.split()},
     **{f'estacion-{k}': (74, 1.1 if k == 'diciembre' else 1, 1, None) for k in 'flor lluvia viento diciembre'.split()},

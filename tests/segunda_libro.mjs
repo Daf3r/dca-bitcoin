@@ -34,7 +34,7 @@ try{
   await p.click('#cm-guardar');
   const casa=p.locator('#cm-pareja [data-cumbre="familia"]');
   await casa.locator('.cm-botones button').first().click();
-  await p.waitForSelector('.cm-lamina .caminata');
+  await p.waitForSelector('.cm-vista[data-fiesta] .oso-pose-saludan');
   await foto('99-llegada');
   await p.click('[data-saltar]');
   await casa.locator('summary').click();

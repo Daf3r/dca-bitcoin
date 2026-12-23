@@ -4,6 +4,7 @@ import { $, R, S } from './estado.js';
 import { abrirComprobante } from './comprobante.js';
 import { entero, fechaCorta, fechaHablada, hoyISO, libroAnual, medallas, semillero, ZONA } from './lib.js';
 import { arbolFamiliar, brote, postal, postalFamiliar, relieveAnual, retratoCronista } from './arte-postal.js';
+import { laFamilia } from './postal-llegada.js';
 import { abrirCarta } from './capsulas.js';
 import { cartaAbierta, insigniaPiedra, insigniaCumbre } from './arte-sellos.js';
 import { primeraVisita } from './cuaderno.js';
@@ -237,11 +238,18 @@ function soltarPostal(){
   artePostal.removeAttribute('aria-busy');
   pausaPostal.hidden=true;
 }
-function prepararArchivo(svg,nombre){
-  urlPostal=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+function prepararArchivo(datos,nombre){
+  urlPostal=URL.createObjectURL(datos);
   enlacePostal.href=urlPostal;
-  enlacePostal.download=`valle-${nombre}.svg`;
+  enlacePostal.download=`valle-${nombre}`;
   enlacePostal.hidden=false;
+}
+// (462) La foto de la familia se guarda con su borde de papel. Si no llega o se eligió otra, no hay archivo que ofrecer.
+async function prepararFoto(motivo,turno){
+  const lienzo=document.createElement('canvas');
+  try{await laFamilia(lienzo,motivo);}catch{return;}
+  const datos=await new Promise(listo=>lienzo.toBlob(listo,'image/jpeg',.92));
+  if(datos&&turno===intentoPostal&&postales.open)prepararArchivo(datos,`${motivo}.jpg`);
 }
 function reproducirPostal(){
   movimientoPostal?.soltar();
@@ -268,7 +276,7 @@ function revelarFecha(){
   artePostal.hidden=false;
   artePostal.innerHTML=estampa.svg;
   artePostal.setAttribute('aria-label',estampa.titulo);
-  prepararArchivo(autorPostal.archivoAnimado(estampa),estampa.dia);
+  prepararArchivo(new Blob([autorPostal.archivoAnimado(estampa)],{type:'image/svg+xml'}),`${estampa.dia}.svg`);
   reproducirPostal();
 }
 async function buscarPostal(turno){
@@ -307,11 +315,10 @@ function elegirPostal(boton){
     buscarPostal(turno);
     return;
   }
-  enlacePostal.textContent='Guardar SVG';
-  const svg=postalFamiliar(motivo);
-  artePostal.innerHTML=svg;
-  artePostal.setAttribute('aria-label',`${boton.textContent}. Tres osos saludan a la orilla del lago, bajo la montaña.`);
-  prepararArchivo(svg,motivo);
+  enlacePostal.textContent='Guardar foto';
+  artePostal.innerHTML=postalFamiliar(motivo);
+  artePostal.setAttribute('aria-label',`${boton.textContent}. Los tres ositos saludan junto a la laguna, bajo la montaña.`);
+  prepararFoto(motivo,turno);
 }
 for(const b of $('po-motivos').children)b.onclick=()=>elegirPostal(b);
 diaPostal.addEventListener('input',revelarFecha);
