@@ -209,6 +209,7 @@ jobs:
         run: |
           node tests/diecinueve_pulido.mjs
           node tests/diecinueve_osos.mjs
+          node tests/diecinueve_luz.mjs
       - name: Comparador de informes sin conexión
         if: matrix.parte == '3/3'
         run: node tests/quinta_comparador.mjs

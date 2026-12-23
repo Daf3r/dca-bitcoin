@@ -16527,6 +16527,8 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 /* ---------------------------------------------------------------- Campamento 437 · la luz del valle (relieve.js) */
 /* Con motor, los haces los calcula la tarjeta gráfica y la montaña los tapa: las cuñas dibujadas sobran. */
 .montana[data-motor="pixi"] :is(.rayos, .abanico-sol) { display: none !important; }
+/* Sin motor siguen, más tenues. */
+html[data-cielo="atardecer"] .rayos { opacity: 0.45; }
 svg.par-frente { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; overflow: visible; pointer-events: none; transform-origin: 50% 100%; }
 html[data-efectos="todos"] svg.par-frente { will-change: transform; transform: scale(1.03); }
 /* Los bordes de la escena bajan un punto: la mirada va a la montaña. Un degradado fijo, sin mezcla ni desenfoque. */
