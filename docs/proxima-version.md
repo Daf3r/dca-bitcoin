@@ -20,7 +20,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### El pueblo vive
 
 - **1. Caminan de una escena a otra** (hecha en el [467](campamentos/467-de-una-escena-a-otra-a-pie.md)). Al cambiar la hora, cada quien deja lo que hacía, camina a su nuevo sitio y saluda a quien se encuentra. Es el cambio que más se nota y casi todo lo demás se apoya en él.
-- **2. Juntos, no solo al lado**. La abuela tapa a la osezna con su paraguas. En la cena se pasan los platos. El 17 de junio, el osezno va en hombros. Son gestos entre dos, que hoy casi no hay.
+- **2. Juntos, no solo al lado** (hecha en el [470](campamentos/470-juntos.md)). La abuela tapa a la osezna con su paraguas. En la cena se pasan los platos. El 17 de junio, el osezno va en hombros. Son gestos entre dos, que hoy casi no hay.
 - **3. El farolero sale a trabajar** (hecha en el [468](campamentos/468-detalles-vivos.md)). El osito que vive en la barra de abajo baja a la plaza cuando oscurece y prende los faroles uno por uno. Al terminar vuelve a su lugar en la barra.
 - **4. El perro sigue al cartero** (hecha en el [468](campamentos/468-detalles-vivos.md)). Los animales también caminan: el perro va detrás del cartero, el gato se baja de la banca y la venada entra del bosque con su cría.
 - **5. El pueblo despierta y se duerme** (hecha en el [468](campamentos/468-detalles-vivos.md)). La panadera prende el horno a las cuatro y sale humo. De noche las ventanas se apagan una por una, y la última es la de la maestra.
@@ -156,7 +156,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **88. La medalla se va tallando**. La próxima medalla no sale de golpe. Está en el taller y se ve cuánto le falta: primero es madera con el dibujo a lápiz y se termina con tu compra número cien.
 - **89. El mismo lugar, el primer día y hoy**. La misma cámara, con todo como estaba tu primer día y como está hoy. Vale para cualquier fecha de tu historia.
 - **90. Cada parada con su letrero**. En cada meta que pasaste queda un letrero de madera con la cifra y el día. Al recorrer el sendero te los vas encontrando.
-- **91. La foto de fin de año**. El 31 el fotógrafo junta a todos y saca una foto. Se cuelga en la pared, al lado de la del año anterior, y la siguiente ya tiene su marco esperando.
+- **91. La foto de fin de año** (hecha en el [469](campamentos/469-la-foto-de-fin-de-ano.md)). El 31 el fotógrafo junta a todos y saca una foto. Se cuelga en la pared, al lado de la del año anterior, y la siguiente ya tiene su marco esperando.
 
 ### Movimientos y anotar
 

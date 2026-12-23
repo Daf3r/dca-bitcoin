@@ -8,6 +8,7 @@ import { finDeAno } from './fin-de-ano.js';
 import { fotoDeAno } from './foto-ano.js';
 import { TOMA } from './gestos.js';
 import { delAnio, MOMENTO_ANO } from './guiones.js';
+import { juntos } from './juntos.js';
 import { ARBOL, NACE } from './navidad.js';
 import { PISO } from './pueblo.js';
 import { mezcla, paso, tope } from './util.js';
@@ -25,7 +26,7 @@ const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
 /** Los de la cumbre y «Tú» no bajan a la plaza. */
 const ARRIBA = new Set(['guia', 'camisita', 'chiquitin', 'tu']);
 /** Lo que vuela o rueda lo lleva su dueño: sale cuando ya llegaron todos. Lo demás crece en su sitio en cuanto queda libre. */
-const SUELTAS = /^(pelota|piscucha|hilo|agua|papelillos|voladores|ondas|petalos|luciernagas|trompos)/;
+const SUELTAS = /^(pelota|piscucha|hilo|agua|papelillos|voladores|ondas|petalos|luciernagas|trompos|fuente)/;
 
 /** @param {any} gente lo que devuelve `vida()` @param {(t: number) => number} reloj los segundos desde las doce de la noche, negativos antes */
 export function momentos(gente, foto = false, reloj = (t) => t) {
@@ -80,6 +81,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
     const [u] = ciclo(t + fase, 6.4);
     return { manos: mano(V.chispa), brinca: u > 3.8 && u < 5.6 ? ((u - 3.8) % 0.6) / 0.6 : 0, mece: 0.6 * Math.sin(t * 2.3 + fase), cielo: 0.15, propio: true };
   };
+  const { pasaFuente, bajoElParaguas, enHombros } = juntos({ cosas, lleva, extra: (o) => G.add(o) });
   const copas = (...qs) => qs.map((q) => lleva(q, 'copa', 1, EN_MANO.copa, V.vaso));
 
   // ── La misa: frente a la iglesia abierta, con sus velas ──
@@ -109,20 +111,22 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
       },
       lleva: () => [lleva('maestra', 'estrellon', 1, EN_MANO.estrellon, V.vara), lleva('abuela', 'vela', 1, EN_MANO.vela, V.vela), farolito('cartero', ROJO), farolito('globero', AZUL)],
     }),
-    cena: () => ({
+    cena: (_d, f = pasaFuente('abuela', 'panadera', 'cartero', 'maestra')) => ({
       luz: [MESA[0], 4.2, MESA[1] + 1.4, 11],
       estan: {
-        abuela: [-37.6, 103.0, 0.12, brinda(0.5)], panadera: [-35.5, 102.8, 0.05, brinda(0.2)], cartero: [-33.4, 102.8, -0.05, brinda(0)], maestra: [-31.4, 103.0, -0.14, brinda(0.35)],
+        abuela: [-37.6, 103.0, 0.12, f.con('abuela', brinda(0.5))], panadera: [-35.5, 102.8, 0.05, f.con('panadera', brinda(0.2))], cartero: [-33.4, 102.8, -0.05, f.con('cartero', brinda(0))], maestra: [-31.4, 103.0, -0.14, f.con('maestra', brinda(0.35))],
         globero: [-39.5, 104.6, 0.85, brinda(0.7)], pescador: [-29.2, 104.7, -0.85, brinda(0.6)], musico: [-41.7, 101.6, 0.4, (t) => ({ toca: 1, mece: Math.sin(t * 2.6) })],
         osezna: [-39.4, 108.2, 0.25, conChispa(0)], osezno: [-26.4, 106.6, -0.35, conChispa(2.7)],
       },
-      saca: () => [pieza('mesa', mesa, MESA[0], PISO, MESA[1])],
-      lleva: () => [...copas('abuela', 'panadera', 'cartero', 'maestra', 'globero', 'pescador'), chispa('osezna'), chispa('osezno')],
+      saca: () => [pieza('mesa', mesa, MESA[0], PISO, MESA[1]), f.fuente],
+      lleva: () => [...copas('abuela', 'panadera', 'cartero', 'maestra', 'globero', 'pescador'), chispa('osezna'), chispa('osezno'), ...f.manos],
+      remata: f.remata,
     }),
-    recalentado: () => ({
-      estan: { abuela: [-37.0, 103.0, 0.1, brinda(0.5)], panadera: [-34.6, 102.8, 0.02, brinda(0.2)], cartero: [-32.2, 102.9, -0.08, brinda(0)], pescador: [-29.2, 104.7, -0.85, brinda(0.6)] },
-      saca: () => [pieza('mesa', mesa, MESA[0], PISO, MESA[1])],
-      lleva: () => copas('abuela', 'panadera', 'cartero', 'pescador'),
+    recalentado: (_d, f = pasaFuente('abuela', 'panadera', 'cartero')) => ({
+      estan: { abuela: [-36.7, 103.0, 0.1, f.con('abuela', brinda(0.5))], panadera: [-34.6, 102.8, 0.02, f.con('panadera', brinda(0.2))], cartero: [-32.5, 102.9, -0.08, f.con('cartero', brinda(0))], pescador: [-29.2, 104.7, -0.85, brinda(0.6)] },
+      saca: () => [pieza('mesa', mesa, MESA[0], PISO, MESA[1]), f.fuente],
+      lleva: () => [...copas('abuela', 'panadera', 'cartero', 'pescador'), ...f.manos],
+      remata: f.remata,
     }),
     misa: () => ({
       luz: [-51.2, 3.6, 99.6, 11], campana: 1,
@@ -188,7 +192,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   };
   GUION.retrato = fotoDeAno({ pieza });
   GUION.finde = finDeAno({ pieza, lleva, chispa, conChispa, abraza, brasas, reloj });
-  Object.assign(GUION, delAnio({ pieza, lleva, farolito, chispa, copas, mano, brinda, canta, pasa, barre, cosas, de, LARGO, RUTA, MESA, puertaDeLaIglesia: () => pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2), extra: (o) => G.add(o) }));
+  Object.assign(GUION, delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, chispa, copas, mano, brinda, canta, pasa, barre, cosas, de, LARGO, RUTA, MESA, puertaDeLaIglesia: () => pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2), extra: (o) => G.add(o) }));
   /** Los de la pelota: la esperan con los brazos abiertos y la empujan. */
   function pasa(t, cual) {
     const [u, n] = ciclo(t, 2.1), mia = n % 2 === cual, k = mia ? 1 - paso(0.15, 0.7, u) : paso(1.1, 1.9, u);
