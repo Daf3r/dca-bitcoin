@@ -17120,4 +17120,16 @@ html[data-cielo="noche"] [class*="foto-lugar-"] { background-color: #1c3558; }
 }
 @keyframes fa-llega { from { opacity: 0; transform: scale(1.05); } }
 
+/* 462 · Con el teléfono acostado: la postal a un lado y lo que se elige al otro; en los fondos, la foto acompaña desde arriba. */
+@media screen and (min-width:610px) and (max-height:520px) {
+  #d-postales { width:min(60rem,95vw); padding-block:12px; }
+  #d-postales[open] { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); grid-template-rows:auto auto auto 1fr; column-gap:18px; }
+  #d-postales > * { grid-column:2; }
+  #d-postales > header { grid-column:1/-1; }
+  #d-postales #po-arte { grid-column:1; grid-row:2/span 3; margin:8px 0 0; align-self:start; width:100%; }
+  #d-postales #po-motivos { margin-top:8px; grid-template-columns:1fr 1fr; }
+  #d-postales footer { margin-top:12px; align-content:start; }
+  #d-cartas .cl-mesa { align-items:start; }
+  #d-cartas #cl-arte { position:sticky; top:4px; margin:0 auto; }
+}
 :root { --fin-estilos: 1; }
