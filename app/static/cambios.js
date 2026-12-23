@@ -5,7 +5,8 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 
 // «Qué hay de nuevo» (idea 158): tras una actualización, una tarjeta breve (una sola vez por persona) cuenta qué cambió. No es una ayuda:
 // es un aviso corto. **Para cada versión con cambios que se vean, añade una entrada ARRIBA** con un `id` nuevo (se compara como texto
-// y solo vale `[0-9a-z.-]`, hasta 40 caracteres) y 3 a 6 frases cortas, sin tecnicismos. La tarjeta enseña solo la primera
+// y solo vale `[0-9a-z.-]`, hasta 40 caracteres) y 3 a 6 frases cortas, sin tecnicismos (con el teléfono
+// acostado caben cuatro de dos renglones: `dieciocho_ruta`). La tarjeta enseña solo la primera
 // (`CAMBIOS[0]`): si salen varias casi a la vez, la nueva las resume (quien no abrió la app esos días solo vería la última). Lo guardado
 // por persona es el `id` de la última que vio (`usuarios.cambios_visto`); una cuenta nueva no ve nada «que haya cambiado» y se marca sin
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
@@ -13,12 +14,10 @@ export const CAMBIOS = [
   {
     id: '2026-12-valle-vivo',
     items: [
-      'En el valle en 3D los vecinos caminan de una escena a otra, y el perro va detrás del cartero. En el teléfono gasta menos.',
-      'Al oscurecer, el farolero sube a la plaza y prende los faroles uno por uno.',
-      'La noche del 31, el pueblo come doce uvas: una con cada campanada.',
-      'Cada lugar del valle tiene su sonido. El altavoz empieza siempre apagado.',
-      'En Gráficos hay un teleférico, un tren y un bosque por año.',
-      'En una pantalla grande, tras cuatro minutos sin tocar nada queda solo el paisaje. Se apaga en «Tu cuenta», en Apariencia.',
+      'En el valle en 3D los vecinos caminan de una escena a otra. En el teléfono gasta menos.',
+      'Al oscurecer, el farolero prende los faroles uno por uno. El 31, el pueblo come doce uvas.',
+      'Cada lugar del valle tiene su sonido, y en Gráficos hay un teleférico y un tren.',
+      'En una pantalla grande, tras cuatro minutos queda solo el paisaje. Se apaga en «Tu cuenta».',
     ],
   },
   {
