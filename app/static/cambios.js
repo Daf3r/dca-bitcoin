@@ -16,8 +16,7 @@ export const CAMBIOS = [
       'El valle ya se puede ver en 3D. Enciéndelo en «Tu cuenta», en Apariencia.',
       'Toca el pueblo para recorrerlo entero, también a pantalla completa.',
       'Los vecinos cambian de oficio con la hora y tienen fiestas todo el año.',
-      'En Historia hay fondos de pantalla nuevos, para el teléfono y la computadora.',
-      'El Anuario tiene tres postales de familia para guardar.',
+      'En Historia hay fondos de pantalla nuevos, y en el Anuario, tres postales de familia.',
     ],
   },
   {

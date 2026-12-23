@@ -15559,6 +15559,8 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 }
 @media (max-width:359px) {
   #d-observatorio .an-cab { min-height:56px; padding-inline:14px 8px; }
+  /* El dibujo no crece con el botón de cerrar: con más alto, la luna y el astrónomo tapaban el título. */
+  #ob-lente > svg { height:56px; }
   #ob-lente::after { background:linear-gradient(90deg,#0d223edb,#0b2544bf 40%,transparent 60%); }
   #ob-dia { padding:12px; }
 }
