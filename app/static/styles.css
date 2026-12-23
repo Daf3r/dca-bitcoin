@@ -16525,6 +16525,10 @@ html:not([data-efectos="ninguno"]) .dc-sec > [data-llave]::before { transition: 
 .dc-op-tema [aria-pressed="true"] span { background: var(--txt); color: var(--fondo); }
 .dc-op-tema [aria-pressed="true"] i { outline: 3px solid var(--txt); outline-offset: 2px; }
 .d-cuenta .dc-op-tema button:focus-visible { outline-offset: 5px; }
+/* Con letra muy grande, las cuatro opciones van de dos en dos (ninguna cae sola) y las dos píldoras del pie siguen en un renglón. */
+html[data-letra="muy-grande"] .d-cuenta .dc-op button { min-width: 0; }
+html[data-letra="muy-grande"] .dc-op > div:has(> :nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
+html[data-letra="muy-grande"] .d-cuenta .dc-pie > button { padding-inline: 12px; font-size: 0.875rem; }
 @media (max-width: 379px) {
   .d-cuenta .dc-op button { padding: 6px 5px; font-size: 0.875rem; }
   .d-cuenta .dc-op-tema button { min-width: 0; font-size: 0.8125rem; }
