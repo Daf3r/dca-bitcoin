@@ -11812,7 +11812,13 @@ html[data-contraste="alto"] :is(#t-anuario,#t-equipo,#t-ruta,#t-recibo) { border
 #lista .mes-cab summary::-webkit-details-marker { display:none; }
 #lista .mes-cab h3 { font-size:1.12rem; }
 #lista .mes-cab h3 small { color:var(--txt2); line-height:1.5; }
-#lista .mes-sierra { position:absolute; right:0; bottom:0; width:118px; max-height:100%; pointer-events:none; border-radius:0 12px 12px 0; }
+#lista .mes-sierra {
+  position:absolute; right:0; bottom:0; width:118px; aspect-ratio:156/70; max-height:100%; pointer-events:none; overflow:hidden; border-radius:0 12px 12px 0;
+  mask-image:linear-gradient(90deg,transparent,#000 34%);
+}
+.mes-sierra i { position:absolute; inset:0 50% auto auto; translate:50%; height:100%; min-width:100%; aspect-ratio:156/70; background:url("/foto-meses.webp") calc(var(--n)*100%/11) 0/1200% 100% no-repeat; }
+.mes-f1 { --n:0; } .mes-f2 { --n:1; } .mes-f3 { --n:2; } .mes-f4 { --n:3; } .mes-f5 { --n:4; } .mes-f6 { --n:5; }
+.mes-f7 { --n:6; } .mes-f8 { --n:7; } .mes-f9 { --n:8; } .mes-f10 { --n:9; } .mes-f11 { --n:10; } .mes-f12 { --n:11; }
 #lista .mes-cota { display:flex; align-items:center; flex-wrap:wrap; gap:3px 7px; font-size:.8rem; color:var(--txt2); }
 #lista .mes-cota b { color:var(--naranja-txt); font-size:.97rem; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 #lista .mes-cota b::after { content:""; display:inline-block; width:.56rem; height:.56rem; margin:0 4px .22rem 9px; border:solid var(--naranja-txt); border-width:0 2px 2px 0; transform:rotate(45deg); }
@@ -11872,8 +11878,8 @@ html[data-contraste="alto"] :is(#t-anuario,#t-equipo,#t-ruta,#t-recibo) { border
 }
 @media(prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"] .mes-cab details[open] .mes-peso { transform-origin:left; animation:mes-detalle .32s var(--t-sale) both; }
-  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) .mes-cab details[open] .mes-cayuco { animation:mes-remada 1.9s ease-in-out; transform-origin:46px 36px; }
-  @keyframes mes-remada { 30% { transform:translate(7px,1px) rotate(4deg); } 64% { transform:translate(12px,-1px) rotate(-5deg); } }
+  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) .mes-cab details[open] .mes-sierra i { animation:mes-asoma 1.9s ease-in-out; transform-origin:60% 80%; }
+  @keyframes mes-asoma { 45% { transform:scale(1.12); } }
   @keyframes mes-detalle { from { transform:scaleX(.08); } }
 }
 html[data-efectos="todos"] .cuerpo[data-entra] #lista .mes-sierra { animation: pe-entra .4s ease-out backwards; }
@@ -15089,7 +15095,7 @@ html[data-contraste="alto"] :is(#dh-fecha,#dh-hojear,#dh-revivir,.dh-acciones .e
     --mini:clamp(64px,100cqi - 15.8rem,128px);
     padding-inline:25px calc(var(--mini) + 4px); grid-template-columns:minmax(0,1fr);
   }
-  #lista .mes-sierra { width:var(--mini); }
+  #lista .mes-sierra { width:var(--mini); height:calc(100% - 2px); aspect-ratio:auto; }
 }
 @container movimientos (max-width:20rem) {
   #lista .mes-cab summary { padding-inline:22px 5px; }
@@ -15130,12 +15136,10 @@ html[data-contraste="alto"] :is(#dh-fecha,#dh-hojear,#dh-revivir,.dh-acciones .e
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-discreto],[data-ligero],[data-oculta],[data-reposo]) {
-    & #lista details[open] .mes-humo { animation:mes-chimenea 2s ease-in-out; }
     & #lista details[open] dl { animation:mes-despliegue .28s ease-out; }
     & #l-chips button, & #l-filtros, & #lista summary { transition:box-shadow .18s ease-out; }
   }
 }
-@keyframes mes-chimenea { 45% { transform:translate(-3px,-6px); opacity:.35; } }
 @keyframes mes-despliegue { from { transform:translateY(-4px); opacity:.4; } }
 html[data-contraste=alto] :is(#l-buscar,#l-filtros,#l-chips button,#l-mas-c input,#l-mas-c select) { border:1px solid currentColor; }
 @media (forced-colors:active) {

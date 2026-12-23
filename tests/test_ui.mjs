@@ -9102,7 +9102,7 @@ try {
       // (Campamento 449) El guía del Equipo y los tres vigías: tiras de retratos, que saludan al abrir o al tocarlos.
       ['.eq-guia[data-listo] > b', 'eq-parpadea, eq-saluda', '5.4s, 2.1s'], ['.vg-oso > b', 'vg-parpadea', '5.7s'], ['.vg-chiquitin > b', 'vg-saluda', '1.9s'],
       ['.tv-sismo.arranca .sm-tira', 'sm-arranca', '1.2s'],
-      ['.mes-cab details[open] .mes-cayuco','mes-remada','1.9s'],
+      ['.mes-cab details[open] .mes-sierra i','mes-asoma','1.9s'],
       ['dialog[open]', 'dlg-entra', '0.24s'], ['.m-tarjeta:not([hidden])', 'dlg-entra', '0.22s'], ['.lista li.entra', 'fila-entra', '0.35s'], ['.lista li.sale', 'fila-sale', '0.3s'], ['.lista li.resalte', 'fila-resalte', '2.4s'],
       ['.g-entra', 'g-entra', '0.35s'], ['.g-sale', 'g-sale', '0.35s'], ['::view-transition-group(grafico)', '', '0.28s'], ['.cuerpo.entra >', 'tarjeta-entra', '0.5s'], ['.semanas.entra i', 'sem-entra', '0.45s'],
       ['.campo.agita .banderin', 'agita', '0.42s'], ['.hp-toque.sonando', 'hp-suena', '0.42s'], ['.recarga[data-estado="cargando"] i', 'recarga-late', '0.9s'], ['.lienzo.esqueleto::after', 'esq', '1.4s'],

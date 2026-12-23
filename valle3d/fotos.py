@@ -130,3 +130,16 @@ for k in (f'{n}-{h}' for h in ('dia', 'noche') for n in range(5)):
     if os.path.exists(ruta):
         Image.open(ruta).convert('RGBA').save(os.path.join(APP, f'foto-pino-{k}.webp'), quality=82, alpha_quality=90, method=6)
         print('pino', k)
+
+# (461) Las cabeceras de los meses en Movimientos: un detalle de la fiesta de cada mes, en una sola tira. Sale de las fotos ya hechas
+# (las de fiestas y las de estaciones); x, y y ancho, sobre un cuadro de 540 px.
+MESES = [('fiesta-nuevo', 300, 4, 236), ('fiesta-amistad', 168, 146, 206), ('fiesta-flor', 236, 92, 230), ('fiesta-santa', 16, 146, 190),
+         ('fiesta-madre', 196, 170, 250), ('fiesta-padre', 126, 168, 250), ('estacion-lluvia', 245, 134, 268), ('fiesta-feria', 120, 160, 226),
+         ('fiesta-patria', 120, 146, 250), ('fiesta-nino', 98, 150, 244), ('fiesta-difuntos', 110, 176, 206), ('estacion-diciembre', 232, 146, 272)]
+tira = Image.new('RGB', (12 * 256, 115))
+for n, (k, x, y, w) in enumerate(MESES):
+    foto = Image.open(os.path.join(APP, f'foto-{k}.webp')).convert('RGB')
+    e = foto.width / 540
+    tira.paste(foto.resize((256, 115), Image.LANCZOS, box=(x * e, y * e, (x + w) * e, min(foto.height, (y + w * 115 / 256) * e))), (n * 256, 0))
+tira.save(os.path.join(APP, 'foto-meses.webp'), quality=74, method=6)
+print('meses')

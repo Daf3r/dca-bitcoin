@@ -80,63 +80,19 @@ export function escribano(tipo) {
   </svg>`;
 }
 
-function refugio(nieve) {
-  return `<path fill="none" class="mes-humo" d="M123 34c4-7-9-7-3-14" stroke="#fff8d6" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+function refugio() {
+  return `<path fill="none" d="M123 34c4-7-9-7-3-14" stroke="#fff8d6" stroke-width="3" stroke-linecap="round" opacity=".8"/>
     <path fill="#653136" d="M97 45l15-14 8 1v-5h6v7l8 9v15h-33Z"/>
     <path fill="#de7a38" d="M101 43l11-10 11 11v12h-22Z"/>
     <path fill="#813b27" d="M97 44l15-15 16 4 10 12-14 1-12-11-12 12Z"/>
-    <path fill="${nieve ? '#fff6d8' : '#ffb456'}" d="M95 43l16-16 17 4 11 12-7-2-4 2-15-12-13 14Z"/>
+    <path fill="#ffb456" d="M95 43l16-16 17 4 11 12-7-2-4 2-15-12-13 14Z"/>
     <path fill="#fff0a8" d="M104 45h5v5h-5Zm10-2h5v13h-5Zm13 3h4v5h-4Z"/>`;
 }
 
-/** 122 · Viñetas de la bitácora. La hora y la vegetación cambian con el mes,
- * sin relación con importes, transacciones ni rendimiento. */
+/** 122 · Viñetas de la bitácora: la fiesta de cada mes, retratada en el valle (461; valle3d/fotos.py).
+ * Va con el calendario, sin relación con importes, transacciones ni rendimiento. */
 export function sierraDelMes(mes) {
-  const n = Number(mes.slice(5)), fiestas = n === 12 || n === 1;
-  const [cielo, luz, monte, falda, lago, pino] = [
-    ['#539bb0', '#ffecac', '#66879b', '#28475f', '#28878d', '#133a41'],
-    ['#f49f73', '#fff4ac', '#be7471', '#714556', '#58a499', '#173d4b'],
-    ['#abcac3', '#fff7cd', '#538795', '#244f60', '#42a4a5', '#174750'],
-    ['#334675', '#fff2bf', '#626b9e', '#25385a', '#3e7194', '#112e43'],
-  ][Math.floor((n % 12) / 3)];
-  const sol = 99 + (n % 3) * 9;
-  const noche = n > 8 && n < 12;
-  const ramas = n >= 3 && n <= 5 ?
-    '<path fill="#ffad8a" d="M22 55a8 7 0 1 1 1-13q8-9 12 0a7 7 0 0 1-2 11l-5-6Z"/><path fill="#ffe3a3" d="M27 38l4 3-4 3-4-2Z"/>' :
-    '<path fill="#286461" d="M26 34l8 14h-4l7 11-11-3-10 3 7-11h-5Z"/><path fill="#619885" d="M26 34l8 14-8-4 9 12-9-4Z"/>';
-  const paseo = `<g class="mes-cayuco">
-    <path fill="#ffe4a8" opacity=".76" d="M27 37h35l-8 1 5 1H39l5-1Z"/>
-    <path fill="#253b45" d="M40 28q0-5 5-6 8 0 8 9l-7 3-6-2Z"/>
-    <path fill="#e99961" d="M39 23a2.4 2.4 0 1 1 4-2l5-1a2.4 2.4 0 1 1 3 3q1 8-6 7t-6-7"/>
-    <path fill="#ffedcc" d="M40 23q4-7 10-1 4 7-5 7t-5-6"/>
-    <path stroke="#31252d" stroke-linecap="round" stroke-width="1.25" d="M44 24h.2m4.3 0h.2m-3.1 1.5h1"/>
-    <path stroke="${fiestas?'#f74d37':'#ffc055'}" stroke-width="2.2" fill="none" d="M40 28q6 3 12 0m-11 1-3 2"/>
-    <path fill="#994a2d" d="m32 31 13 3 16-4-6 7H39Z"/><path fill="#ffa448" d="m32 31 15 1 14-2-3 3-12 2-10-1Z"/>
-    <path fill="#ffe0a0" d="m54 24 1 1-13 13-5 2 3-4Z"/>
-  </g>`;
-  return `<svg class="mes-sierra" viewBox="0 0 156 70" aria-hidden="true" focusable="false">
-    <path fill="${cielo}" d="M0 68Q33 16 74 5Q92 0 144 0Q156 0 156 14V70H0Z"/>
-    <circle cx="${sol}" cy="17" r="16" fill="${luz}" opacity=".22"/>
-    <circle cx="${sol}" cy="17" r="10" fill="${luz}"/>
-    <path fill="#fff9dc" opacity=".7" d="M49 22h29l-10-4-6 2-5-2ZM122 13h32l-15-5-7 3Z"/>
-    ${noche ? '<path fill="#fff5ba" d="M80 7l1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM132 8h2v2h-2ZM61 13h2v2h-2Z"/>' : ''}
-    <path fill="${monte}" d="M24 46l29-20 17 13 14-10 13 3 23-8 10 7 26-18v37H24Z"/>
-    <path fill="${falda}" d="M7 57l35-27 9 5 19-20 5 3 7-8 28 30 14-9 13 6 19-11v29H7Z"/>
-    <path fill="#90b8be" d="M53 39l17-24 5 3 7-8-3 14-9 9-2-6-6 13ZM89 27l8 6 10 6-6 1Z"/>
-    <path fill="#fff9e6" d="M28 42l14-12 8 5-8-1-3 4-1-2ZM52 34l18-19 5 3 7-8 21 23-12-7-3 1-6-9-6 8-6-5-4 8-2-3Z"/>
-    <path fill="${pino}" d="M12 52l17-8 8 1 3-9 3 9 6-7 2 6 24-4 9-7 2 6 5-9 2 9 42 4 21-10v27H12Z"/>
-    <path fill="${lago}" d="M9 62l17-14 130-5v27H0Z"/>
-    <path fill="${luz}" opacity=".86" d="M68 46h45l-24 3h13l-16 3 7 1-17 3 6-6-8-1ZM34 61h72l-28 2 12 1-23 2 2-2Z"/>
-    <path fill="${pino}" d="M0 68l14-11 1-10 6 9 5-7 2 8 15 10 29-1 32-13 21-3 31-13v33H0Z"/>
-    ${ramas}
-    ${refugio(fiestas)}
-    <path fill="${fiestas ? '#f9f0d8' : '#9cc66a'}" d="M84 62l26-7 18 2 18-8 10 3v12l-25-3-20 2-18-2Z"/>
-    <path fill="${pino}" d="M142 18l9 17-4-1 8 12-6-2 7 11-14-2-12 3 7-12-6 3 8-14-5 2Z"/>
-    <path fill="#4c9e79" d="M142 18l9 17-9-5 4 7-4-1 10 9-10-3 10 12-10-4Z"/>
-    ${fiestas ? `<path fill="#ffda66" d="M142 11l2 5 6 .3-5 4 2 6-5-3-5 3 2-6-5-4 6-.3Z"/>
-      <path stroke="#ffe18d" stroke-linecap="round" stroke-width="3.6" d="M141 29h.1m4 6h.1m-6 5h.1m8 3h.1m-4 6h.1m-6 1h.1"/>` : ''}
-    <g transform="translate(1 16) scale(1.18)">${paseo}</g>
-  </svg>`;
+  return `<span class="mes-sierra mes-f${Number(mes.slice(5))}" aria-hidden="true"><i></i></span>`;
 }
 
 // 406 · El sendero de la Historia y el vivero del archivo. El centro siempre
@@ -208,7 +164,7 @@ export function primeraPagina(historia) {
     <path fill="${historia?'#275552':'#133745'}" d="M-840 115-587 95-393 117-220 84-123 92-38 118 44 120 139 96 234 101 396 88 547 96 840 73V164H-840Z"/>
     ${pinares(historia?'#183b41':'#0b2338',[[-478,115,1.55],[-339,117,.91],[-211,109,1.4],[-152,128,1.19],[-110,130,1.1],[-91,128,.67],[119,130,1.31],[181,121,1.04],[228,115,1.17],[267,110,.87],[408,105,1.45]])}
     <path fill="${historia?'#b97952':'#335d5a'}" d="M-350 164Q-181 120-66 118L11 112 130 127 317 164Z"/>
-    <g transform="translate(${historia?145:-485} 30) scale(1.46)">${refugio(false)}</g>
+    <g transform="translate(${historia?145:-485} 30) scale(1.46)">${refugio()}</g>
     ${historia?camino:vivero}
     <path fill="#092835" d="M-840 107-613 112-428 104-278 121-245 113-143 144-115 136-75 155-29 164H-840ZM840 164H21L95 135 134 140 242 111 272 118 377 109 490 119 592 102 840 105Z"/>
     <path fill="#145053" d="M-553 161q28-35 79-23 9-32 37-15 56-43 96 15 23-8 87-2l112 28Zm1091 3q-16-31-73-31-40-48-83 5-40-36-84-1l-94 17 7 10Z"/>
