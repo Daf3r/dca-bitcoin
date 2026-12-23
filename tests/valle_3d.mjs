@@ -46,11 +46,13 @@ assert.ok(luces('2027-03-02', 5).horno === 1 && luces('2027-03-01', 5).horno ===
 const ficha = await readFile(new URL('../docs/valle-3d-guiones.md', import.meta.url), 'utf8');
 
 const lanza = () => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-let b = await lanza();
 const srv = await servidor('largo');
-try {
+
+/** Los vecinos: cada momento, sus caminatas, los animales y lo que cuesta dibujarlo. Se cuenta qué se dibujaría, sin pintar un solo píxel: es lo que tardaba. */
+async function losVecinos(b) {
   const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 1100, height: 700, hora: '10', config: { 'valle.precio': '0' } });
   await abrir('/?motor=svg');
+  await p.evaluate(() => { for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[f] = () => {}; });
   // Todos los turnos de un año entero, cada media hora.
   const { turnos, sabe, malos, pesa, tapados, campo, toca, trenes } = await p.evaluate(async () => {
     const C = window.libroCielo, turnos = new Set(), malos = [];
@@ -117,8 +119,6 @@ try {
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), mal = [];
     document.body.append(lienzo);
     const v = await V.montar(lienzo, { caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { navidad: true } });
-    // Solo cuenta dónde está cada quien: no hace falta pintarlo.
-    for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[f] = () => {};
     let t = 40, anduvo = 0;
     v.cuadro({ t, horas: ['dia'] });
     for (const [turno, dura] of [['manana', 20], ['posada', 22], ['nb-cena', 22], ['nb-misa', 24], ['', 24], ['tp-lluvia', 20], ['tarde', 2], ['nb-cena', 24]]) {
@@ -158,7 +158,6 @@ try {
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), mal = [], junto = {}, anduvo = {};
     document.body.append(lienzo);
     const v = await V.montar(lienzo, { caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { turno: '' } });
-    for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[f] = () => {};
     let antes = null;
     for (let t = 0; t < 230; t += 0.1) {
       v.cuadro({ t, horas: ['dia'] });
@@ -220,10 +219,12 @@ try {
   assert.deepEqual([ligero.telefono.sembrado, ligero.telefono.vecinos], [ligero.pc.sembrado, ligero.pc.vecinos], 'en el teléfono no falta nada');
   // (En la foto cuentan también las sombras y el reflejo, y los osos ya venían hechos con el detalle del PC: en la app se ahorra más.)
   assert.ok(ligero.telefono.triangulos < ligero.pc.triangulos * 0.95, `el teléfono no dibuja menos: ${JSON.stringify(ligero)}`);
-  // En la app: se enciende, sigue al reloj con la página abierta y no deja errores.
   await cerrar();
-  await b.close(); // (sin tarjeta gráfica, la escena suelta tarda en irse: la app se abre en un navegador limpio)
-  b = await lanza();
+  console.log(`Valle en 3D: ${Object.keys(pesa).length} momentos armados, ${turnos.length} turnos del calendario revisados; el que más dibuja, ${mas} (${cuantas} llamadas).`);
+}
+
+/** En la app: se enciende, sigue al reloj con la página abierta, se recorre y no deja errores. Y la entrada. */
+async function laApp(b) {
   const app = await pagina(b, srv.url, { width: 1100, height: 700, hora: '10' }), q = app.p;
   q.setDefaultTimeout(60000);
   await app.abrir('/?valle=3d');
@@ -272,5 +273,14 @@ try {
   }
   assert.deepEqual(quejas, []);
   await fuera.close();
-  console.log(`Valle en 3D: ${Object.keys(pesa).length} momentos armados, ${turnos.length} turnos del calendario revisados; el que más dibuja, ${mas} (${cuantas} llamadas).`);
-} finally { srv.parar(); await b.close(); }
+  console.log('Valle en 3D: la app, el recorrido y la entrada, en orden.');
+}
+
+// En el CI va por mitades (PARTE=vecinos y PARTE=app); sin PARTE, las dos. Cada una en un navegador limpio: sin tarjeta gráfica, una escena suelta tarda en irse.
+try {
+  for (const [parte, corre] of [['vecinos', losVecinos], ['app', laApp]]) {
+    if ((process.env.PARTE ?? parte) !== parte) continue;
+    const b = await lanza();
+    try { await corre(b); } finally { await b.close(); }
+  }
+} finally { srv.parar(); }
