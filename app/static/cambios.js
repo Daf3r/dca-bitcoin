@@ -11,6 +11,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-relieve-del-valle',
+    items: [
+      'La montaña tiene volumen: el sol y la luna iluminan cada cara de la roca, y el lago los refleja.',
+      'En la computadora, el paisaje gana profundidad cuando mueves el ratón.',
+      'Los osos giran la cabeza, platican entre ellos y te siguen con la mirada.',
+      'La plaza es de losas y, de noche, los faroles la iluminan.',
+    ],
+  },
+  {
     id: '2026-12-osos-del-valle',
     items: [
       'Los osos del pueblo y de la montaña tienen dibujo nuevo: cada uno con su cara y su ropa.',

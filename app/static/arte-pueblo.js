@@ -615,21 +615,28 @@ function empedrado(add,sit){
   const {u,yg,x0,xFin}=sit;
   const fondo=sit.fondoCalle??5.6*u;
   const fin=(xFin-x0)/u,h=fondo/u;
-  const m=(a,b)=>[x0+a*u,yg+b*u],{p,pol}=trazos(m,u);
+  const m=(a,b)=>[x0+a*u,yg+b*u],{p}=trazos(m,u);
   // El borde se estrecha como un camino gastado, se pierde entre
   // las matas y deja libre la bajada al río por el lado derecho.
   add('calle',`M${p(-1,.09)}L${p(fin,.09)}Q${p(fin+3.2,.6)} ${p(fin+2.85,h*.43)}L${p(fin+3.69,h*.52)}Q${p(fin+6.37,h*.57)} ${p(fin+5.8,h*.71)}L${p(fin+2.15,h*.78)}Q${p(fin+1.33,h+.75)} ${p(fin-6,h-.11)}C${p(fin*.81,h-1.14)} ${p(fin*.46,h+.28)} ${p(fin*.25,h-.24)}L${p(3,h-.49)}Q${p(-6.45,h-.61)} ${p(-3.87,h*.59)}Q${p(-4.8,.05)} ${p(-1,.09)}Z`);
   const rnd=azar(609);
-  // Lomos escalonados, con un borde de barro a la sombra y un solo
-  // filo de sol. Se deja lisa la franja que cruza la gente.
-  for(const [j,t] of [.23,.42,.71,.86].entries()){
-    let x=j%2?4:1;
-    while(x<fin-3.7){
-      const y=t*h+.27*rnd(),w=1.36+2.17*rnd();
-      add('plaza-borde',`M${p(x,y)}L${p(x+w,y)}`);
-      add('plaza',pol([x-.23,y],[x+.07,y-.37],[x+w*.74,y-.36],[x+w,y]));
-      x+=w+(rnd()<.59?.84:rnd()*11+4);
+  // (437) Losas en perspectiva: filas a la soga, finas junto a las casas y más grandes al acercarse. Cada una es un trazo de punta
+  // redonda; tres grosores bastan y el barro de las juntas es el propio suelo.
+  for(let fila=0,y=.55;y<h-.75;fila++){
+    const t=y/h,alto=.44+.5*t,plano=Math.min(2,Math.floor(t*3));
+    let x=.4+(fila%2)*.9+rnd()*.5;
+    while(x<fin+(t>.4&&t<.7?2.4:-1.2)-6*Math.max(0,t-.8)){
+      const w=(.8+.9*rnd())*(.72+.7*t);
+      if(rnd()>.1) add(`losa-${plano}`,`M${p(x,y)}h${f1(w*u)}`);
+      x+=w+alto*1.12;
     }
+    y+=alto*1.1;
+  }
+  // El pasto se mete en el borde: la plaza nace del terreno en vez de flotar encima. Dos tonos, atrás y delante.
+  if(h>6) for(let j=0;j<2;j++) for(let x=-3.5+j*.6;x<fin+4.6;x+=.62+rnd()*.95){
+    const t=x/fin,alza=(.5+.95*rnd())*(j?1:1.35)*(t>.94||t<.08?1.5:1),inclina=(rnd()-.5)*.8;
+    const base=t>.93?h*(.84-(t-.93)*1.6)+rnd()*.5:h+.35*Math.sin(x*.21)-.25+j*.5;
+    add(`pasto-${j}`,`M${p(x-.34,base)}Q${p(x-.2,base-alza*.5)} ${p(x-.3+inclina,base-alza)}Q${p(x+.02,base-alza*.45)} ${p(x+.05,base-.1)}Q${p(x+.2,base-alza*.4)} ${p(x+.44+inclina*.6,base-alza*.72)}Q${p(x+.32,base-alza*.3)} ${p(x+.4,base)}Z`);
   }
   if(h>6) {
     for(const [a,b,k] of [[fin+2.44,h*.45,1.29],[fin+4.09,h*.72,.8],[fin+.45,h*.96,1.54],[fin-3.42,h*.91,.95],[fin-6.38,h*.96,.56],[2.4,h*.77,.79],[5.87,h*.86,.68]]){
@@ -1170,8 +1177,16 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
   const fuegoV = evitar && xFuego + rFuego > evitar[0] && xFuego - rFuego < evitar[1] ? '' : arbolito('fuego', xFuego, yFuego, 6.6 * u); // al final de la calle, a la vista
   if (fuegoV) add('sombra', elipse(xFuego - sol * 1.6 * u, yFuego + .3 * u, 6 * u, 1.1 * u));
   // Los charcos de luz: dos trazos (el halo ancho y el centro), sin degradados (más baratos de pintar que una elipse con degradado cada uno).
-  const luzSuelo = `<path class="v-charco" d="${charcos.map(([x, y, r]) => elipse(x, y, r, r * 0.32)).join('')}"/><path class="v-charco v-charco-c" d="${charcos.map(([x, y, r]) => elipse(x, y, r * 0.5, r * 0.16)).join('')}"/>`;
-  return `<g class="v-canton v-pueblo" aria-hidden="true">${p('v-calle', 'calle')}${p('v-plaza', 'plaza')}${p('v-plaza-borde', 'plaza-borde', sw(0.5))}${luzSuelo}${p('v-sombra', 'sombra')}${p('v-sombra v-sombra-perro', 'perro-sombra')}${bruma}${filaAtras}${maquiV}${fuegoV}`
+  // (437) Con degradado: la luz se deshace en el suelo en vez de terminar en un borde. Una elipse más, grande y suave, para la plaza entera.
+  const luzSuelo = `<radialGradient id="v-g-luz"><stop offset="0" class="vg-l0"/><stop offset=".42" class="vg-l1"/><stop offset="1" class="vg-l2"/></radialGradient>`
+    + charcos.map(([x, y, r]) => `<ellipse class="v-charco" cx="${f1(x)}" cy="${f1(y)}" rx="${f1(r * 1.35)}" ry="${f1(r * .5)}"/>`).join('');
+  // El suelo recibe la luz del lado del astro y se apaga hacia el otro; el canto de abajo le da grueso.
+  const suelo = `<linearGradient id="v-g-suelo" x1="${sol > 0 ? 1 : 0}" y1="0" x2="${sol > 0 ? 0 : 1}" y2=".25"><stop offset="0" class="vg-s0"/><stop offset=".55" class="vg-s1"/><stop offset="1" class="vg-s2"/></linearGradient>`
+    + (A.calle ? `<path class="v-calle-canto" transform="translate(0 ${f1(.8 * u)})" d="${A.calle}"/>` : '') + p('v-calle', 'calle') + [0, 1, 2].map((j) => p(`v-losa v-losa-${j}`, `losa-${j}`, sw(.42 + .2 * j))).join('')
+    // Lo que está más cerca de quien mira queda en penumbra; junto a las casas llega la luz de las ventanas.
+    + (A.calle ? `<linearGradient id="v-g-penumbra" x1="0" y1="0" x2="0" y2="1"><stop offset=".18" class="vg-p0"/><stop offset="1" class="vg-p1"/></linearGradient><path fill="url(#v-g-penumbra)" d="${A.calle}"/>` : '')
+    + p('v-pasto', 'pasto-0') + p('v-pasto v-pasto-1', 'pasto-1');
+  return `<g class="v-canton v-pueblo" aria-hidden="true">${suelo}${p('v-plaza', 'plaza')}${p('v-plaza-borde', 'plaza-borde', sw(0.5))}${luzSuelo}${p('v-sombra', 'sombra')}${p('v-sombra v-sombra-perro', 'perro-sombra')}${bruma}${filaAtras}${maquiV}${fuegoV}`
     + `${p('v-ig-lado', 'ig-lado')}${p('v-ig-cupula', 'ig-cupula')}${p('v-ig-frente', 'ig-frente')}${p('v-ig-torre', 'ig-torre')}${p('v-ig-relieve', 'ig-relieve')}${p('v-ig-torre-s', 'ig-torre-s')}${p('v-ig-atrio', 'ig-atrio')}${p('v-ig-atrio-s', 'ig-atrio-s')}${p('v-ig-moldura', 'ig-moldura', sw(0.45))}${p('v-ig-cruz', 'ig-cruz', sw(0.55))}`
     + `${frentes}${p('v-alero', 'alero')}${p('v-techo-l', 'techo-l')}${p('v-hogar-cubierta', 'cubierta')}${p('v-techo-s', 'techo-s')}${p('v-teja', 'teja', sw(0.33))}${p('v-chimenea', 'chimenea')}${p('v-poste', 'poste', sw(0.55))}${kioskoV}`
     + `${p('v-puerta', 'puerta')}${p('v-ig-hueco', 'ig-hueco')}${p('v-ig-portal', 'ig-portal')}${p('v-ig-campana', 'ig-campana')}${p('v-ig-ventana', 'ig-ventana')}${p('v-ig-tablas', 'ig-tablas', sw(.35))}${p('v-ig-vitrales', 'ig-vitrales')}${p('v-ig-dorado', 'ig-dorado')}<path class="v-ventana" d="${A.ventana ?? ''}"/><path class="v-luz" d="${A.luz ?? ''}"/><path class="v-halo" d="${A.halo ?? ''}"${sw(4.2)}/>`

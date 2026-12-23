@@ -10,7 +10,7 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 | Vas a tocar | Lee antes |
 |---|---|
 | La escena, el arranque, el desplazamiento o una animación | [escena.md](docs/escena.md) (con las reglas completas) y [rendimiento.md](docs/rendimiento.md) |
-| El motor WebGL (`motor.js`, `sierra.js`, `macizo.js`) | [72](docs/campamentos/72-motor-y-sierra.md), [73](docs/campamentos/73-la-sierra.md), [74](docs/campamentos/74-el-macizo.md) |
+| El motor WebGL (`motor.js`, `sierra.js`, `macizo.js`, `relieve.js`) | [72](docs/campamentos/72-motor-y-sierra.md), [73](docs/campamentos/73-la-sierra.md), [74](docs/campamentos/74-el-macizo.md), [437, la luz](docs/campamentos/437-la-luz-del-valle.md) |
 | La montaña, la cumbre o la bandera | [21-montana](docs/campamentos/21-montana-asentada.md), con sus tres rondas de «Decidido» |
 | «Tú», los osos de la cumbre o los vecinos | [31](docs/campamentos/31-tu-sube-como-oso.md), [47](docs/campamentos/47-los-osos-de-la-cumbre.md), [48](docs/campamentos/48-tu-con-mas-gestos.md), [35](docs/campamentos/35-pueblo-de-los-osos.md), [52](docs/campamentos/52-vecinos-con-oficio.md) |
 | El dibujo, la ropa, los gestos o el motor de los osos | [435, el pueblo](docs/campamentos/435-osos-del-valle.md), [436, la montaña](docs/campamentos/436-los-cuatro-de-la-montana.md) |
@@ -165,6 +165,7 @@ Lo marcado «Decidido … no se vuelve a preguntar» en un documento **no se vue
 
 ## Estado (22 dic 2026)
 - En `main`, hasta el campamento 434: la [decimoctava expedición](docs/decimoctava-expedicion.md) y los [siete arreglos para el monitor](docs/campamentos/434-pulido-del-monitor.md). El 434 arregló también el CI de `main`, en rojo desde el 433: `minicab.js` leía el primer aviso del observador en vez del último.
+- En la rama `claude/osos-del-valle`, sin mezclar: los osos con dibujo nuevo ([435](docs/campamentos/435-osos-del-valle.md), [436](docs/campamentos/436-los-cuatro-de-la-montana.md)) y [la luz del valle (437)](docs/campamentos/437-la-luz-del-valle.md). El paisaje redibujado (`docs/pulido-visual/valle-nuevo/`) está en pausa: el dueño prefiere la escena de hoy, mejorada.
 - El dueño usa la app sobre todo en un monitor de 1920 × 1080: lo nuevo se mira primero ahí y después en el teléfono.
 - PR de Dependabot abiertos: #20 y #21 (acciones de GitHub) y #22 (Playwright 1.65), ya superado porque el repositorio usa una versión más nueva.
 - Lo que solo puede hacer el dueño (iPhone, tele, Cloudflare, restauración de ensayo) está en [docs/pendientes.md](docs/pendientes.md).

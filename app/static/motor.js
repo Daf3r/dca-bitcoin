@@ -4,6 +4,7 @@ import { conAmbiente } from './movimiento.js';
 import { costeDelLienzo, CRUCE, horarioTren, pintarSierra } from './sierra.js';
 
 const raiz = document.documentElement;
+const raton = matchMedia('(hover: hover) and (pointer: fine)');
 const modo = new URLSearchParams(location.search).get('motor');
 let vista, motor, iniciando, error = false;
 let siguiente = 0, previo = 0, reloj = 0;
@@ -58,7 +59,8 @@ function avanzar(ahora) {
   if (motor.renderer.gl.isContextLost()) { perdido(); return; }
   try {
     const factor=motor.coste(ahora);
-    if (ahora - previo >= 1000 / 30 - 1) {
+    // 437 · Con ratón (un ordenador) y sin apuros, 60 cuadros por segundo; en el teléfono o si le cuesta, 30.
+    if (ahora - previo >= 1000 / (raton.matches && factor === 1 && !raiz.hasAttribute('data-ligero') ? 60 : 30) - 1.5) {
       // Solo cambia el búfer de salida. Los sprites, los textos en SVG
       // y la velocidad del reloj son los mismos. Nunca bajar de 1×
       // salvo si ya lo exigía el límite de píxeles de la pantalla.
@@ -157,7 +159,7 @@ function sincronizar() {
     const ligero = raiz.hasAttribute('data-ligero');
     const pixeles = ligero ? 900000 : 1500000;
     const escala = Math.min(devicePixelRatio, ligero ? 1.25 : 1.5, 4096 / Math.max(W, H), Math.sqrt(pixeles / (W * alto)));
-    const clave = [W, H, techo, escala, cielo, epoca, flor, navidad != null, geo.silueta, geo.quebrada?.pts, horizonte, geo.trazado.via, geo.hayVia].join('/');
+    const clave = [W, H, techo, escala, cielo, epoca, flor, navidad != null, geo.silueta, geo.quebrada?.pts, horizonte, geo.trazado.via, geo.hayVia, geo.sol, ligero].join('/');
     // Un aviso de turno o visibilidad puede coincidir con un fotograma ya
     // programado. La animación toma las preferencias en ese mismo cuadro.
     if (!cambiaTren && clave === motor.firma && siguiente && motor.canvas.isConnected && host.dataset.motor === 'pixi') return;
@@ -170,7 +172,7 @@ function sincronizar() {
       const faseTren = faseDelTren(host);
       motor.escena?.destruir();
       motor.escena = null;
-      motor.escena = pintarSierra(motor.pixi, { geo, techo, escala, cielo, epoca, flor, navidad: navidad != null, faseTren });
+      motor.escena = pintarSierra(motor.pixi, { geo, techo, escala, cielo, epoca, flor, navidad: navidad != null, faseTren, ligero });
       motor.firma = clave;
     }
     if (!motor.canvas.isConnected) media.before(motor.canvas);

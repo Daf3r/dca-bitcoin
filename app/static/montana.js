@@ -1260,6 +1260,14 @@ function enCapas(fragmento, W, H) {
     for (let n = desde; n; n = n.nextSibling) mover.push(n);
     frente.append(...mover);
     svg.after(frente);
+    // (437) En pantalla grande, las matas y las rocas del borde van en su franja: el puntero las mueve al revés que el fondo.
+    const orilla = W >= 1100 && frente.querySelector('.v-lindero');
+    if (orilla) {
+      const franja = svg.ownerDocument.createElementNS(NS, 'svg'), y = Math.round(H * 0.8);
+      for (const [k, v] of [['viewBox', `0 ${y} ${W} ${H - y}`], ['width', W], ['height', H - y], ['aria-hidden', 'true'], ['focusable', 'false'], ['class', 'par par-frente']]) franja.setAttribute(k, v);
+      franja.append(orilla);
+      frente.after(franja);
+    }
   }
   fragmento.append(...capas);
 }
@@ -1818,7 +1826,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   }
   // El motor necesita la capa .par-medio conectada. Si se inicializa antes
   // del último yield puede intentar encenderse en la generación anterior.
-  montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, vetas: roca.vetas, quebrada: ladera.quebrada });
+  montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sol: c.sol, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, vetas: roca.vetas, quebrada: ladera.quebrada });
   instalarMoneda(host);
   estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, dibujarGuia, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, asiento: asientoEco, sats: eco.sats } : null, etapaDesc: etapa, silueta: [...cimaPts, [derX + W, H], [izqX - W, H]], valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
   estado.papel = sitioPapelV && host.querySelector('.papel-picado') ? sitioPapelV : null;

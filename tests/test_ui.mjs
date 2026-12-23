@@ -1380,8 +1380,10 @@ try {
       // Tu cuenta: fundido de tema solo al cambiarlo a mano.
       ok(!(await p.evaluate(() => document.documentElement.classList.contains('tema-fundido'))), 'tema: sin fundido en la carga');
       if (!(await p.locator('#d-cuenta[open]').count())) await p.click('#cuenta-btn');
+      // (437) El fundido dura 450 ms: se apunta cuando ocurre, porque con la máquina cargada la pregunta llega tarde.
+      await p.evaluate(() => { window.huboFundido = false; new MutationObserver(() => { window.huboFundido ||= document.documentElement.classList.contains('tema-fundido'); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); });
       await p.click('#dc-tema');
-      ok(await p.evaluate(() => document.documentElement.classList.contains('tema-fundido')), 'tema: al cambiarlo a mano los colores se funden');
+      ok(await p.evaluate(() => window.huboFundido), 'tema: al cambiarlo a mano los colores se funden');
       await p.waitForTimeout(700);
       ok(!(await p.evaluate(() => document.documentElement.classList.contains('tema-fundido'))), 'tema: el fundido se retira solo');
       await p.click('#dc-tema'); await p.click('#dc-tema'); // vuelve a automático
@@ -2008,6 +2010,7 @@ try {
     const lector = await servidor('mil');
     try {
       const { ctx, p } = await entrar(navegador, lector, ADMIN, { hora: 12 });
+      await p.waitForSelector('#m-bosque path', { state: 'attached' }); // (437) mil compras tardan en llegar con la máquina cargada
       const pinos = await p.evaluate(() => document.querySelectorAll('#m-bosque path').length);
       ok(pinos > 20 && pinos <= 60, `bosque: con mil compras se agrupa (${pinos} pinos, máximo 60)`);
       await ctx.close();
@@ -2288,6 +2291,7 @@ try {
       await p.fill('input[autocomplete="current-password"]', ADMIN[1]);
       await Promise.all([p.waitForURL('**/'), p.click('button[type=submit], .guardar')]);
       await p.waitForTimeout(2800);
+      await p.waitForSelector('#montana > svg', { state: 'attached' });
       const medir = () => p.evaluate(() => ({ caja: Math.round(document.getElementById('montana').getBoundingClientRect().height), vb: Number(document.querySelector('#montana > svg').getAttribute('viewBox').split(' ')[3]) }));
       const antes = await medir();
       ok(Math.abs(antes.caja - antes.vb) <= 2, `montaña: el dibujo mide lo que la caja al cargar (${antes.vb} / ${antes.caja})`);
@@ -8264,6 +8268,7 @@ try {
           const t = await entrar(navegador, anio, ADMIN, { hora, viewport: { width: w, height: h }, reducedMotion: 'no-preference' }, conLs(dia, ef));
           await cerrar(t.p);
           await t.p.waitForTimeout(1500);
+          await t.p.waitForFunction(() => !document.querySelector('#m-yo.anda')); // (437) la llegada de «Tú» no es ambiente: se mide cuando ya llegó
           const r = await audita(t.p);
           ok(r.ocultas.length === 0 && r.props.length === 0 && r.sinPausa.length === 0 && (ef === 'todos' || r.infinitas.length === 0), `pulido integral a ${w} px, ${dia} ${hora}:00, «${ef}»: ${r.vivas} animaciones, ninguna sobre algo escondido, solo transform y opacidad, quietas al deslizar${ef === 'todos' ? '' : ' y ninguna infinita'} (${JSON.stringify({ ocultas: r.ocultas.slice(0, 4), props: r.props.slice(0, 4), sinPausa: r.sinPausa.slice(0, 4), infinitas: ef === 'todos' ? undefined : r.infinitas.slice(0, 4) })})`);
           await t.ctx.close();
@@ -8335,8 +8340,8 @@ try {
       await cerrar(g.p);
       const av = await g.p.evaluate(() => ({ dia: localStorage.getItem('libro.dia'), aviso: document.getElementById('aviso-txt').textContent, boton: document.getElementById('aviso-btn').textContent, visible: !document.getElementById('aviso').hidden }));
       ok(fechas >= 15 && tramos >= 5 && av.dia === '2026-12-24' && av.visible && /Estás viendo otro día: 2026-12-24/.test(av.aviso) && av.boton === 'Volver a hoy', `39 almanaque: ${fechas} fechas, Nochebuena en ${tramos} tramos; «Ver» abre ese día con su aviso (${JSON.stringify(av)})`);
-      await Promise.all([g.p.waitForLoadState('load'), g.p.click('#aviso-btn')]);
-      await g.p.waitForTimeout(1800);
+      await Promise.all([g.p.waitForEvent('load'), g.p.click('#aviso-btn')]);
+      await g.p.waitForFunction(() => document.getElementById('s-sats')?.textContent.match(/\d/) && document.getElementById('aviso').hidden, null, { timeout: 15000 }).catch(() => {}); // (437) espera a la recarga entera
       const fuera = await g.p.evaluate(() => ({ dia: localStorage.getItem('libro.dia'), hora: localStorage.getItem('libro.hora'), marca: localStorage.getItem('libro.almanaque'), aviso: document.getElementById('aviso').hidden }));
       ok(fuera.dia === null && fuera.hora === null && fuera.marca === null && fuera.aviso, `39 almanaque: «Volver a hoy» quita el día, la hora y el aviso (${JSON.stringify(fuera)})`);
       await g.ctx.close();
