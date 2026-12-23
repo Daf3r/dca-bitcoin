@@ -5228,7 +5228,7 @@ try {
 
       // ---- 21 · Bautizar la montaña: el dueño le pone nombre en «Tu cuenta»; sale en el Diario, el certificado y la tele; nunca en la entrada
       const d = await ent(sLargo, ADMIN);
-      await d.p.click('#cuenta-btn'); await d.p.waitForTimeout(300);
+      await d.p.click('#cuenta-btn'); await verAjuste(d.p, '#dc-montana');
       const filaM = d.p.locator('#dc-montana');
       ok(await filaM.isVisible() && (await filaM.textContent()).trim() === 'Nombre de la montaña: sin nombre', '19·nombre: «Tu cuenta» del dueño dice que la montaña no tiene nombre');
       await filaM.click(); await d.p.waitForTimeout(600);
