@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import axe from 'axe-core';
 import { pagina, servidor } from './segunda_base.mjs';
+import { tieneAjuste, tocarAjuste, verAjuste } from './cuenta.mjs';
 
 async function auditoria(p,selector) {
   await p.evaluate(axe.source);
@@ -30,6 +31,7 @@ async function compartir(p,url,width) {
   p.setDefaultTimeout(12000);
   const abrir=async()=>{
     await p.click('#cuenta-btn');
+    await verAjuste(p, '#dc-invitar-btn');
     await p.locator('#dc-invitar-btn').press('Enter');
     await p.waitForSelector('#dc-invitar:not([hidden])');
     await p.waitForSelector('#dc-invitar:not([aria-busy=true])');
@@ -108,7 +110,7 @@ async function compartir(p,url,width) {
   }
   await p.locator('#dc-volver').press('Enter');
   await p.waitForFunction(()=>document.activeElement.id==='dc-invitar-btn');
-  await p.click('#dc-invitar-btn');
+  await tocarAjuste(p, '#dc-invitar-btn');
   await p.waitForSelector('#pv-anular');
   assert.equal(await p.locator('#pv-matriz canvas').count(),0,'no se conserva el QR');
   assert.equal(await p.isVisible('#pv-qr'),false);
@@ -136,7 +138,7 @@ async function alternativas(p,link) {
   await p.click('#dc-volver');
   await p.waitForSelector('#dc-invitar-btn');
   assert.ok(await p.locator('#pv-url').evaluate(t=>!t.value));
-  await p.click('#dc-invitar-btn');
+  await tocarAjuste(p, '#dc-invitar-btn');
   await p.waitForSelector('#pv-anular');
 }
 
@@ -155,7 +157,7 @@ async function fijarAtajo(p) {
 }
 async function otraPantalla(p) {
   await p.click('#cuenta-btn');
-  await p.click('#dc-invitar-btn');
+  await tocarAjuste(p, '#dc-invitar-btn');
   await p.waitForSelector('#pv-crear');
   const gestionar=(method,id='')=>p.evaluate(async({method,id})=>{
     const r=await fetch('/api/valle/invitacion'+(id?'/'+id:''),{method,headers:{'X-Libro':'1'}});
@@ -181,7 +183,7 @@ async function otraPantalla(p) {
 
   // Respuesta perdida tras un alta exitosa. Una comprobación recupera el estado.
   await p.click('#cuenta-btn');
-  await p.click('#dc-invitar-btn');
+  await tocarAjuste(p, '#dc-invitar-btn');
   await p.waitForSelector('#pv-crear');
   await p.route('**/api/valle/invitacion',async r=>{await r.fetch();await r.abort();},{times:1});
   await p.click('#pv-crear');
@@ -367,7 +369,7 @@ try {
     await lector.abrir();
     await lector.p.click('#cuenta-btn');
     await lector.p.waitForSelector('#dc-menu');
-    assert.equal(await lector.p.isVisible('#dc-invitar-btn'),false);
+    assert.equal(await tieneAjuste(lector.p, '#dc-invitar-btn'),false);
     assert.equal(await lector.p.locator('[data-acceso="invitar"]').count(),0);
     await lector.p.click('#dc-editar');
     assert.equal(await lector.p.locator('[data-opcion="invitar"]').count(),0);

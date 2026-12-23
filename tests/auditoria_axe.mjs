@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tocarAjuste, verAjuste } from './cuenta.mjs';
 
 // (Campamento 63) En el teléfono los tipos y «Fechas y orden» de la lista van bajo «Filtros»: se abren antes de tocarlos (en escritorio no hace falta).
 const abrirFiltros = async (p) => { if (await p.locator('#l-filtros').isVisible() && (await p.getAttribute('#l-filtros', 'aria-expanded')) !== 'true') await p.click('#l-filtros'); };
@@ -240,7 +241,7 @@ try {
       await p.keyboard.press('Escape'); await p.waitForTimeout(400);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
       await auditar(p, `cuenta ${esquema}`);
-      await p.click('#dc-avisos-btn'); await p.waitForTimeout(500);
+      await tocarAjuste(p, '#dc-avisos-btn'); await p.waitForTimeout(500);
       await auditar(p, `avisos apagados ${esquema}`);
       await p.click('#av-interruptor'); await p.waitForTimeout(900);
       await auditar(p, `avisos activados ${esquema}`);
@@ -272,15 +273,20 @@ try {
       await auditar(p, `alto contraste: cuenta ${esquema}`);
       await ctx.close();
     }
-    { // (Campamento 62) «Tu cuenta»: la cabecera pegada, el plegado abierto, una vista de dentro con «‹ Tu cuenta»; en escritorio, las dos
-      // columnas y «Anotar compra» al final de la barra (por pestañas), también al bajar.
+    { // (Campamento 62) (441) «Tu cuenta»: la portada, un grupo, el buscador y una vista de dentro; en escritorio, el panel
+      // y «Anotar compra» al final de la barra (por pestañas), también al bajar.
       const { ctx, p } = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(p);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await auditar(p, `62 cuenta con el plegado cerrado ${esquema}`);
-      await p.click('#dc-mas > summary'); await p.evaluate(() => { document.getElementById('d-cuenta').scrollTop = 500; }); await p.waitForTimeout(300);
-      await auditar(p, `62 cuenta con el plegado abierto, a media bajada ${esquema}`);
-      await p.click('#dc-sesiones-btn'); await p.waitForTimeout(600);
+      await auditar(p, `62 cuenta: la portada ${esquema}`);
+      await verAjuste(p, '#dc-tema'); await p.waitForTimeout(400);
+      await auditar(p, `441 cuenta: Apariencia ${esquema}`);
+      await p.evaluate(() => { document.getElementById('d-cuenta').scrollTop = 500; }); await p.waitForTimeout(200);
+      await auditar(p, `441 cuenta: Apariencia, a media bajada ${esquema}`);
+      await p.click('#dc-volver'); await p.fill('#dc-busca', 'noche'); await p.waitForTimeout(400);
+      await auditar(p, `441 cuenta: lo que encuentra el buscador ${esquema}`);
+      await p.fill('#dc-busca', '');
+      await tocarAjuste(p, '#dc-sesiones-btn'); await p.waitForTimeout(600);
       await auditar(p, `62 vista de dentro con «‹ Tu cuenta» ${esquema}`);
       await ctx.close();
       const ctx2 = await navegador.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: esquema, bypassCSP: true });
@@ -349,17 +355,17 @@ try {
       const { ctx, p } = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(p);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await p.click('#dc-datos-btn'); await p.waitForTimeout(700);
+      await tocarAjuste(p, '#dc-datos-btn'); await p.waitForTimeout(700);
       await auditar(p, `tus datos ${esquema}`);
       await p.click('#dc-volver'); await p.waitForTimeout(400);
       await p.evaluate(() => { setTimeout(() => { throw new Error('error de prueba'); }, 10); }); await p.waitForTimeout(900); // para que la vista tenga un error que mostrar
-      await p.click('#dc-sistema-btn'); await p.waitForFunction(() => !/Cargando/.test(document.getElementById('sis-res').textContent)); await p.waitForTimeout(500);
+      await tocarAjuste(p, '#dc-sistema-btn'); await p.waitForFunction(() => !/Cargando/.test(document.getElementById('sis-res').textContent)); await p.waitForTimeout(500);
       await auditar(p, `estado del sistema ${esquema}`);
       await p.click('#dc-volver'); await p.waitForTimeout(400);
-      await p.click('#dc-sesiones-btn'); await p.waitForSelector('#ses-lista .sis-fila'); await p.waitForTimeout(400);
+      await tocarAjuste(p, '#dc-sesiones-btn'); await p.waitForSelector('#ses-lista .sis-fila'); await p.waitForTimeout(400);
       await auditar(p, `sesiones abiertas ${esquema}`);
       await p.click('#dc-volver'); await p.waitForTimeout(400);
-      await p.click('#dc-enlaces-btn'); await p.waitForTimeout(500);
+      await tocarAjuste(p, '#dc-enlaces-btn'); await p.waitForTimeout(500);
       await auditar(p, `enlace para la hoja de cálculo ${esquema}`);
       await p.fill('#en-nombre', 'Mi hoja'); await p.click('#en-crear'); await p.waitForSelector('#en-nuevo:not([hidden])'); await p.waitForTimeout(500);
       await auditar(p, `enlace para la hoja de cálculo, recién creado ${esquema}`);
@@ -378,7 +384,7 @@ try {
       const { ctx, p } = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(p);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await p.click('#dc-historia-btn'); await p.waitForTimeout(700);
+      await tocarAjuste(p, '#dc-historia-btn'); await p.waitForTimeout(700);
       await auditar(p, `tu historia ${esquema}`);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.evaluate(async () => { await fetch('/api/cambios-visto', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ id: '0' }) }); });
@@ -396,7 +402,7 @@ try {
       await auditar(p, `petroglifo de un campamento ${esquema}`);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await p.click('#dc-historia-btn'); await p.waitForTimeout(700);
+      await tocarAjuste(p, '#dc-historia-btn'); await p.waitForTimeout(700);
       await auditar(p, `pasaporte de semanas ${esquema}`);
       for (const v of ['estratos', 'partitura']) {
         await p.click(`#dh-vistas [data-vh="${v}"]`); await p.waitForTimeout(400);
@@ -466,7 +472,7 @@ try {
       await p.click('#nov-ok', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(400);
       await auditar(p, `movimientos con una piedrita y farol de cumpleaños (lectora) ${esquema}`);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await p.click('#dc-cumple'); await p.waitForTimeout(600);
+      await tocarAjuste(p, '#dc-cumple'); await p.waitForTimeout(600);
       await auditar(p, `mi cumpleaños ${esquema}`);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.evaluate(() => { location.hash = '#tv'; }); await p.waitForTimeout(1200);
@@ -526,7 +532,7 @@ try {
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await p.click('#dc-montana'); await p.waitForTimeout(600);
+      await tocarAjuste(p, '#dc-montana'); await p.waitForTimeout(600);
       await auditar(p, `el nombre de la montaña ${esquema}`);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.evaluate(() => { location.hash = '#tv'; }); await p.waitForTimeout(1200);
@@ -548,7 +554,7 @@ try {
       let { ctx, p } = await abrir(anio, ADMIN, conPestanas());
       await p.click('#cuenta-btn'); await p.waitForTimeout(400);
       await auditar(p, `«Tu cuenta» por grupos (dueño) ${esquema}`);
-      await p.click('#dc-sistema-btn'); await p.waitForTimeout(900);
+      await tocarAjuste(p, '#dc-sistema-btn'); await p.waitForTimeout(900);
       await p.locator('#dc-previa').scrollIntoViewIfNeeded();
       await auditar(p, `Estado del sistema con «Probar la celebración» ${esquema}`);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
@@ -611,14 +617,14 @@ try {
       await p.locator('#t-pasos').scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
       await auditar(p, `«Próxima etapa» con su tramo (dueño) ${esquema}`);
       await p.evaluate(() => window.scrollTo(0, 0));
-      await p.click('#cuenta-btn'); await p.click('#dc-sistema-btn'); await p.waitForTimeout(400);
+      await p.click('#cuenta-btn'); await tocarAjuste(p, '#dc-sistema-btn'); await p.waitForTimeout(400);
       await p.click('[data-previa="paso"]');
       await p.waitForFunction(() => !document.getElementById('hito-cel').hidden, null, { timeout: 12000 }); await p.waitForTimeout(500);
       await auditar(p, `celebración ligera de una etapa intermedia ${esquema}`);
       await ctx.close();
       // (Campamento 59) La fiesta del hito en su clímax: las capas de la fiesta (decorativas), la plaza llena y los cohetes.
       ({ ctx, p } = await abrir(anio, ADMIN, [['libro.efectos', 'todos']]));
-      await p.click('#cuenta-btn'); await p.click('#dc-sistema-btn'); await p.waitForTimeout(400);
+      await p.click('#cuenta-btn'); await tocarAjuste(p, '#dc-sistema-btn'); await p.waitForTimeout(400);
       await p.click('[data-previa="hito"]');
       await p.waitForFunction(() => document.querySelectorAll('#montana > svg.fiesta-palma').length > 0, null, { timeout: 16000 });
       await auditar(p, `la fiesta del hito en su clímax ${esquema}`);
@@ -673,7 +679,7 @@ try {
       ({ ctx, p } = await nuevo(anio, ADMIN, conPush));
       await cerrarOferta(p);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await p.click('#dc-sesiones-btn'); await p.waitForTimeout(900);
+      await tocarAjuste(p, '#dc-sesiones-btn'); await p.waitForTimeout(900);
       await auditar(p, `conectar una tele ${esquema}`);
       await p.click('#tc-crear'); await p.waitForTimeout(600);
       await auditar(p, `conectar una tele con el código a la vista ${esquema}`);
@@ -789,7 +795,7 @@ try {
       await cerrarOferta(p);
       const sistema = async () => {
         await p.evaluate(() => document.getElementById('sis-rg').replaceChildren());
-        await p.click('#dc-sistema-btn');
+        await tocarAjuste(p, '#dc-sistema-btn');
         await p.waitForFunction(() => !/Cargando/.test(document.getElementById('sis-res').textContent) && document.querySelector('#sis-rg .sis-fila'), null, { timeout: 8000 });
         await p.evaluate(() => document.getElementById('sis-revisado').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
       };
@@ -808,7 +814,7 @@ try {
       await auditar(p, `24 revisión del respaldo pasados 180 días ${esquema}`);
       await p.unroute('**/api/sistema');
       await p.click('#dc-volver'); await p.waitForTimeout(300);
-      await p.click('#dc-avisos-btn'); await p.waitForTimeout(500);
+      await tocarAjuste(p, '#dc-avisos-btn'); await p.waitForTimeout(500);
       await p.click('#av-interruptor'); await p.waitForTimeout(900);
       await p.click('#av-lista input[data-cat="resguardo"]'); await p.waitForTimeout(400);
       await auditar(p, `24 avisos con la revisión del respaldo encendida ${esquema}`);
@@ -861,7 +867,7 @@ try {
       ({ ctx, p } = await abrir(ballena, ADMIN, { 'libro.pestana': 'historia', 'libro.historia.abiertas': 'sellos' }, { width: 1440, height: 900 }));
       await auditar(p, `25 «Tu historia» con el sello de 1 BTC (la cara del oso) ${esquema}`);
       await p.evaluate(() => window.scrollTo(0, 0));
-      await p.click('#cuenta-btn'); await p.click('#dc-sistema-btn'); await p.waitForTimeout(500);
+      await p.click('#cuenta-btn'); await tocarAjuste(p, '#dc-sistema-btn'); await p.waitForTimeout(500);
       await p.click('[data-previa="epico"]');
       await p.waitForFunction(() => !document.getElementById('hito-cel').hidden, null, { timeout: 12000 }); await p.waitForTimeout(600);
       await auditar(p, `25 la celebración de 1 BTC (los osos dan su saltito) ${esquema}`);

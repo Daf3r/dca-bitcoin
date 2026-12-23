@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { setTimeout as esperar } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
+import { tocarAjuste } from './cuenta.mjs';
 
 const browser=await chromium.launch(),srv=await servidor();
 try{
@@ -35,7 +36,7 @@ try{
   const {p,abrir,foto,cerrar}=await pagina(browser,srv.url,{width:375,height:740,tema:'claro'});
   await abrir();
   await p.click('#cuenta-btn');
-  await p.click('button[data-cuenta="clave"]');
+  await tocarAjuste(p, 'button[data-cuenta="clave"]');
   await p.fill('#fc-actual','demo');
   await p.fill('#fc-nueva','solo-para-el-ejemplo');
   await p.click('#f-clave [type=submit]');

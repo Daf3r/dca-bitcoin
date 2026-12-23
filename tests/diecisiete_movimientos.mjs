@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
+import { tocarAjuste } from './cuenta.mjs';
 
 const srv = await servidor('vacio'), b = await chromium.launch();
 try {
@@ -223,7 +224,7 @@ try {
     .filter(r=>r.entidad==='compra' && r.entidad_id===id).map(r=>r.accion),alta.id);
   assert.deepEqual(acciones,['anulacion','edicion','edicion','alta']);
   await q.click('#cuenta-btn');
-  await q.click('#dc-historial');
+  await tocarAjuste(q, '#dc-historial');
   await q.waitForSelector('#hist-lista li');
   const historial=await q.innerText('#hist-lista');
   assert.ok(historial.includes('1 sat ($'+valor+')'));

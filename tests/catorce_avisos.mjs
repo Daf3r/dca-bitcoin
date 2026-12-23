@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {pagina,servidor} from './segunda_base.mjs';
+import { tocarAjuste } from './cuenta.mjs';
 
 const s=await servidor('portafolio'),b=await chromium.launch();
 try{
@@ -32,7 +33,7 @@ try{
   });
   await abrir();
   await p.click('#cuenta-btn');
-  await p.click('#dc-avisos-btn');
+  await tocarAjuste(p, '#dc-avisos-btn');
   const cb=p.locator('#av-lista input[data-cat="wallet"]');
   const wallet=p.locator('#av-wallet'),monto=p.locator('#av-w-monto');
   await wallet.waitFor();

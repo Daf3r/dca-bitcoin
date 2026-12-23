@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
+import { tocarAjuste } from './cuenta.mjs';
 
 // Una cantidad puede romperse en dos líneas sin producir scroll horizontal.
 // Medimos las líneas de texto y verificamos que la postal sigue siendo táctil.
@@ -385,7 +386,7 @@ async function comprobarComandos(p,lector) {
 // se pierde la conexión. Se puede reintentar sin salir de Tu cuenta.
 async function comprobarEstado(p) {
   await p.click('#cuenta-btn');
-  await p.click('#dc-sistema-btn');
+  await tocarAjuste(p, '#dc-sistema-btn');
   await p.waitForSelector('#sis-lista .sis-fila');
   const actuales=await p.locator('#sis-lista > li').evaluateAll(filas=>filas.map(f=>f.dataset.estado));
   assert.ok(actuales.includes('ok'));
@@ -393,7 +394,7 @@ async function comprobarEstado(p) {
   const fallar=r=>r.fulfill({status:503,json:{error:'Servicio temporalmente no disponible'}});
   await p.route('**/api/sistema',fallar);
   try {
-    await p.click('#dc-sistema-btn');
+    await tocarAjuste(p, '#dc-sistema-btn');
     await p.waitForFunction(()=>document.getElementById('sis-res').textContent.includes('No se pudo'));
     assert.match(await p.textContent('#sis-res'),/última consulta/i);
     assert.equal(await p.locator('#sis-res i').count(),0);
@@ -466,7 +467,7 @@ async function comprobarEspera(p) {
   await p.route('**/api/montana',fallar);
   try {
     await p.click('#cuenta-btn');
-    await p.click('#dc-montana');
+    await tocarAjuste(p, '#dc-montana');
     await p.fill('#mo-nombre','La Ceiba');
     await p.press('#mo-nombre','Enter');
     await p.waitForSelector('#mo-guardar[aria-busy=true]:disabled');

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
+import { tocarAjuste } from './cuenta.mjs';
 
 async function medir(browser,url,todo){
   const {p,abrir,cerrar}=await pagina(browser,url,{escala:3,config:{pestanas:todo?'todo':'si'}});
@@ -49,7 +50,7 @@ async function medir(browser,url,todo){
     return info;
   },todo);
   if(todo){
-    await p.click('#dc-historia-btn');
+    await tocarAjuste(p, '#dc-historia-btn');
     await p.waitForSelector('#dh-anuario');
   }
   m.evaluacionJS=Math.round(traza.reduce((s,x)=>s+x,0)/1000);
