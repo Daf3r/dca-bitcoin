@@ -11721,7 +11721,7 @@ try {
         await p.setViewportSize({ width, height });
         await p.evaluate((h) => window.libroCielo.fijarHora(h), hora);
         await p.waitForFunction(() => {
-          const h = document.getElementById('montana'), c = h.querySelector('canvas');
+          const h = document.getElementById('montana'), c = h.querySelector('.sierra-gl');
           return c && Math.abs(c.width - h.clientWidth) < 2;
         });
         eq(await p.locator(gl).count(), 1, 'un solo motor tras el cambio de orientación y luz');
