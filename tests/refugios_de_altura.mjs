@@ -46,23 +46,24 @@ async function comprobarInterior(p,m,tipo) {
   await p.waitForSelector('#d-refugio[open]');
   assert.equal(await p.getAttribute('#d-refugio','data-estancia'),tipo);
   assert.equal(await p.innerText('#rf-t'),nombreRefugio(tipo));
-  assert.equal(await lamina.locator('.rf-oso .oso-ilu').count(),1);
-  assert.equal(await lamina.locator('.rf-ventana svg.sl-lago').count(),1);
+  assert.equal(await lamina.locator(`.rf-cuarto.rf-${tipo}`).count(),1);
+  assert.ok(await lamina.locator('.rf-ventana .vl').count());
+  assert.equal(await lamina.locator('svg').count(),0);
   assert.ok(await p.locator('#d-refugio').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   if (tipo==='reloj') {
     // La esfera y su movimiento responden al control, no a la hora local.
-    const manecillas=()=>lamina.locator('.rf-agujas path').evaluateAll(n=>n.map(x=>x.getAttribute('transform')));
-    assert.deepEqual(await manecillas(),['rotate(187.5)','rotate(90)']);
+    const manecillas=()=>lamina.locator('.rf-agujas i').evaluateAll(n=>n.map(x=>x.style.rotate));
+    assert.deepEqual(await manecillas(),['187.5deg','90deg']);
     await p.locator('#rf-instante').press('ArrowRight');
     await p.waitForSelector('#rf-instante[aria-valuetext^="06:30"]');
-    assert.deepEqual(await manecillas(),['rotate(195)','rotate(180)']);
+    assert.deepEqual(await manecillas(),['195deg','180deg']);
     const fallos=await p.evaluate(async()=> (await axe.run('#d-refugio',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(x=>x.id));
     assert.deepEqual(fallos,[]);
   }
   assert.ok((await p.innerText('#rf-cota')).toLowerCase().includes(nombreHito(m).toLowerCase()));
   await p.keyboard.press('Escape');
   await p.waitForSelector('#m-interior:focus');
-  await p.waitForSelector('#rf-lamina svg',{state:'detached'});
+  await p.waitForSelector('#rf-lamina .rf-cuarto',{state:'detached'});
 }
 
 try {

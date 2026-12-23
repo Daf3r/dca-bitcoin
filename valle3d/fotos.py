@@ -41,6 +41,8 @@ FOTOS = {
     **{f'paseo-{k}': (74, 1.12, 1.02, None) for k in '1234'},
     # «Dos años en el valle»: el refugio en sus cinco etapas (bosques.json).
     **{f'bosque-{f}-{h}': (74, 1.12 if h == 'noche' else 1, 1, None) for f in range(5) for h in ('dia', 'noche')},
+    # El lago desde la orilla, con siete cielos (500): «El cielo de hoy» y las ventanas de los refugios (vistas.json).
+    **{f'vista-{k}': (76, 1.12 if k == 'noche' else 1.04 if k in ('gris', 'lluvia') else 1, 1.02, None) for k in 'alba dia tarde noche gris lluvia arco'.split()},
     # Los gráficos dentro del valle (464).
     'dolar-dia': (72, 1, 1, None), 'dolar-tarde': (72, 1.04, 1, None), 'dolar-noche': (72, 1.14, 1.02, None),
     # El puente de «Pulso de la red», sin el sol ni la luna (quedan a la derecha del corte): el astro lo pone la app, con la fase de esa noche.
@@ -246,3 +248,10 @@ if os.path.exists(ruta):
         tira.paste(Image.open(os.path.join(sys.argv[1], f'saquito-{n}.png')).convert('RGBA').resize((288, 264), Image.LANCZOS), (n * 288, 0))
     tira.save(os.path.join(APP, 'foto-saquitos.webp'), quality=84, alpha_quality=92, method=6)
     print('bodega')
+
+# (500) Los doce cuartos de los refugios, con la ventana transparente, y el rótulo de la montaña (cuartos.json, con `retratos.mjs`).
+for t in json.load(open(os.path.join(AQUI, 'cuartos.json'), encoding='utf-8')):
+    ruta = os.path.join(sys.argv[1], f"{t['nombre']}.png")
+    if os.path.exists(ruta):
+        Image.open(ruta).convert('RGBA').save(os.path.join(APP, f"{t['nombre']}.webp"), quality=80, alpha_quality=88, method=6)
+        print(t['nombre'])

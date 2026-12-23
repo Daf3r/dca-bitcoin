@@ -1,7 +1,7 @@
 // La montaña de la cabecera: el saldo en sats es la altitud y los hitos son campamentos.
 import { escenaDiciembre } from './diciembre.js';
 import { situarVigias, saludarGuia, terminarSaludo, turnoVigias, pasoDelGuia, llegarAlCamino } from './vigias.js';
-import { perfil, fachada, casaEnColor } from './arte-altura.js';
+import { perfil, fachada } from './arte-altura.js';
 import { dibujarLaguna, luzSobreAgua } from './laguna.js';
 import { sitioFauna, visitaFauna } from './arte-fauna.js';
 import { montarSierra, pasoDelTren, prepararVia, hayMotor, acompanar } from './motor.js';
@@ -2752,7 +2752,7 @@ function prepararTarjeta(tarjeta,caja) {
   <div class="m-refugio" aria-hidden="true"><div class="m-cerro"></div><div class="m-pet"></div><div class="m-viajero"></div></div>
   <b id="m-tarjeta-t"></b><p id="m-tarjeta-p"></p>
   <button type="button" id="m-interior" aria-haspopup="dialog">
-    <svg viewBox="-14 -23 28 26" width="34" height="32" aria-hidden="true" focusable="false"></svg>
+    <i class="ci" aria-hidden="true"></i>
     <span></span>
   </button>
   <button type="button" id="m-revivir" hidden><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 2 16 9 4 16Z"/></svg>Revivir la llegada</button>
@@ -2796,7 +2796,7 @@ function abrirTarjeta(m) {
   const t = detalleCampamento(m, sats, fechas[m] ?? null, campo.cima);
   const refugio = refugioDeHito(m);
   tarjeta.dataset.refugio = refugio;
-  tarjeta.querySelector('#m-interior svg').innerHTML = casaEnColor(refugio);
+  tarjeta.querySelector('#m-interior i').className = `ci ci-${refugio}`;
   tarjeta.querySelector('#m-interior span').textContent = 'Visitar ' + nombreRefugio(refugio).toLowerCase();
   tarjeta.querySelector('#m-tarjeta-t').textContent = t.titulo;
   tarjeta.querySelector('#m-tarjeta-p').textContent = t.texto;

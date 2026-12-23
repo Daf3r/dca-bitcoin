@@ -392,4 +392,14 @@ export const PIEZAS = {
     m.tubo([[-27, -22, 0], [-18, -18, 0], [-9, -24, 0], [2, -19.4, 0], [12, -23, 0]], 1.7, TEAL, { n: 10, tramos: 40 });
     return malla(m);
   },
+  /** El farol del cumpleaños: el vidrio va limpio, porque encima lleva la inicial. */
+  farolillo() {
+    const m = new Modelo(), v = new Modelo(), H = '#2b3f4c';
+    m.torno([[0, -27], [15, -27], [16, -25], [14, -21], [12, -20], [0, -20]], H, { n: 8 }).torno([[12.4, 12], [16, 12.6], [16.4, 14.4], [6, 23], [4.6, 26], [0, 27]], H, { n: 8 }).pon(new T.TorusGeometry(4.4, 1.3, 10, 24), ORO, { y: 30 });
+    for (let i = 0; i < 8; i++) { const a = ((i + 0.5) * PI) / 4; m.tubo([[cos(a) * 12.6, -20, sin(a) * 12.6], [cos(a) * 13.4, 12.6, sin(a) * 13.4]], 1.15, ORO2, { n: 8, tramos: 1 }); }
+    v.torno([[0, -20], [11.8, -20], [12.6, 12.4], [0, 12.4]], ['#ffdf8e', '#fff3c4'], { n: 8, ry: PI / 8 });
+    const g = malla(m);
+    g.add(new T.Mesh(v.geometria(), new T.MeshBasicMaterial({ vertexColors: true })));
+    return g;
+  },
 };

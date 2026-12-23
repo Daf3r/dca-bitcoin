@@ -1,4 +1,3 @@
-import { farolCumple } from './arte.js';
 import { avisar } from './avisar.js';
 import { edicion } from './edicion.js';
 import { textoCumpleFecha } from './lib.js';
@@ -30,7 +29,7 @@ function ajustarDias() {
 $('cu-mes').addEventListener('change', ajustarDias);
 $('cu-dia').addEventListener('change', ajustarDias);
 dlg.addEventListener('close', () => {
-  if (!dlg.open) $('cu-farol').replaceChildren();
+  if (!dlg.open) $('cu-farol').textContent = '';
 });
 
 export const etiquetaCumple = () => (S.cumple ? `Mi cumpleaños: ${textoCumpleFecha(S.cumple)}` : 'Mi cumpleaños: sin poner');
@@ -42,7 +41,7 @@ export function abrirCumple() {
   $('cu-quitar').hidden = !S.cumple;
   ajustarDias();
   const inicial = [...(S.usuario ?? '').trim()][0]?.toUpperCase() ?? '✦';
-  $('cu-farol').innerHTML = farolCumple({ inicial, x: 24, y: 41 });
+  $('cu-farol').textContent = inicial;
   editor.abrir();
 }
 function guardar(cumple) {

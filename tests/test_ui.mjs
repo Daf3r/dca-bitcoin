@@ -3901,7 +3901,7 @@ try {
       await l2.p.selectOption('#cu-mes', '04');
       eq(await l2.p.inputValue('#cu-dia'), '29', '409 · un día válido se conserva');
       eq(await l2.p.locator('#cu-dia option:disabled').count(), 1, '409 · abril llega hasta el 30');
-      eq((await l2.p.textContent('#cu-farol .fc-letra')).trim(), 'A', '409 · la inicial del farol coincide con la del valle');
+      eq((await l2.p.textContent('#cu-farol')).trim(), 'A', '409 · la inicial del farol coincide con la del valle');
       await l2.p.selectOption('#cu-mes', md.slice(0, 2)); await l2.p.selectOption('#cu-dia', md.slice(3));
       await l2.p.click('#cu-guardar'); await l2.p.waitForTimeout(900);
       ok(await l2.p.locator('#d-cumple[open]').count() === 0 && (await datos(l2.p, '/api/cumples')).some((c) => c.nombre === 'Ana' && c.cumple === md), '15B cumpleaños: se guarda');

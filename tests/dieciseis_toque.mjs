@@ -65,7 +65,7 @@ try {
     await p.tap('#m-interior');
     await mostrar('refugio');
     puertas.interiores.soltar();
-    await p.waitForSelector('#d-refugio[open] #rf-lamina svg');
+    await p.waitForSelector('#d-refugio[open] #rf-lamina .rf-cuarto');
     await p.keyboard.press('Escape');
     await p.waitForSelector('#m-interior:focus');
     await p.keyboard.press('Escape');

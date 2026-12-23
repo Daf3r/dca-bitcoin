@@ -11,7 +11,7 @@ try {
     p.setDefaultTimeout(22000);
     await abrir();
     await p.evaluate(axe.source);
-    assert.equal(await p.locator('#rf-lamina svg').count(),0);
+    assert.equal(await p.locator('#rf-lamina > *').count(),0);
     const estaciones=await p.locator('.m-bandera').evaluateAll(bs=>bs.map(b=>Number(b.dataset.m)));
     const reloj=()=>p.evaluate(()=>[localStorage.getItem('libro.dia'),localStorage.getItem('libro.hora')]);
     const antes=await reloj();
@@ -24,8 +24,10 @@ try {
       await p.click('#m-interior');
       await p.waitForSelector('#d-refugio[open]');
       assert.ok(await p.locator('#d-refugio').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
-      assert.ok(await p.locator('#rf-lamina .rf-oso .oso-ilu').count());
-      assert.ok(await p.locator('#rf-lamina .sl-lago').count());
+      // El cuarto y el lago son fotos del valle en 3D: ningún dibujo, y con su imagen cargada (500).
+      assert.equal(await p.locator('#rf-lamina svg').count(),0);
+      assert.match(await p.locator('#rf-lamina .rf-cuarto').evaluate(e=>getComputedStyle(e).backgroundImage),/foto-cuarto-/);
+      assert.match(await p.locator('#rf-lamina .rf-ventana .vl').first().evaluate(e=>getComputedStyle(e).backgroundImage),/foto-vista-/);
       const tipo=await p.getAttribute('#d-refugio','data-estancia');
       assert.equal(tipo,m<1e6?'cabana':m<1e7?'mirador':'observatorio');
       const animaciones=()=>p.locator('#rf-lamina').evaluate(e=>e.getAnimations({subtree:true}).map(a=>a.animationName));
@@ -34,7 +36,7 @@ try {
       const hora=p.getByRole('slider',{name:'Hora del paisaje'});
       const lamina=p.locator('#rf-lamina');
       const inicial=await hora.inputValue();
-      const fondo=()=>lamina.locator('.rf-ventana').innerHTML();
+      const fondo=()=>lamina.locator('.rf-ventana .vl').evaluateAll(l=>l.filter(e=>e.style.opacity!=='0').map(e=>e.className+e.style.opacity+e.style.zIndex).sort().join());
       const tarde=await fondo();
       await hora.press('Home');
       await p.waitForSelector('#rf-instante[aria-valuetext^="00:00"]');
@@ -48,7 +50,6 @@ try {
       await p.click('#rf-restablecer');
       assert.equal(await hora.inputValue(),inicial);
       assert.equal(await fondo(),tarde);
-      assert.equal(await lamina.locator('.rf-ventana .oso-ilu').count(),0);
       if(await p.isVisible('#rf-llegada')) {
         conFecha++;
         const actual = await p.innerText('#rf-fecha');
@@ -76,7 +77,7 @@ try {
       }
       await p.keyboard.press('Escape');
       await p.waitForSelector('#m-interior:focus');
-      await p.waitForSelector('#rf-lamina svg',{state:'detached'});
+      await p.waitForSelector('#rf-lamina .rf-cuarto',{state:'detached'});
       await p.keyboard.press('Escape');
       await p.waitForSelector('.m-bandera:focus');
     }
