@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { animal } from './animales.js';
 import { pinoDelMes } from './bosque.js';
+import { cabinaDeCable } from './graficos.js';
 import { calidad, grosor, oso, QUIENES } from './osos.js';
 import { TOMA } from './gestos.js';
 import { U } from './materiales.js';
@@ -17,6 +18,7 @@ r.toneMapping = T.ACESFilmicToneMapping;
 r.toneMappingExposure = 1.08;
 r.shadowMap.enabled = true;
 r.shadowMap.type = T.PCFSoftShadowMap;
+r.localClippingEnabled = true;
 document.body.append(r.domElement);
 const E = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 0.5, 80);
 cam.layers.enable(1);
@@ -38,6 +40,13 @@ borde.renderOrder = -9;
 const hechos = new Map();
 /** Un pino de «Dos años en el valle» (`bosque:0` a `bosque:4`), con el trato de un oso. */
 const arbol = (k) => { const obj = pinoDelMes(k); obj.scale.setScalar(K); return { obj, anima() {} }; };
+/** Una pieza de los gráficos (`cabina`), a la escala de un oso de 100. */
+const pieza = (k) => {
+  const { obj, corte } = { cabina: cabinaDeCable }[k]();
+  obj.scale.setScalar(25 * K);
+  obj.userData.corta?.(corte * 25 * K);
+  return { obj, anima() { if (obj.userData.luz) obj.userData.luz.intensity = 9 * U.uNoche.value; } };
+};
 /** La luz del estudio: la de siempre o la de una noche de luna. */
 const luces = (noche) => {
   cielo.color.set(noche ? '#6f86cf' : '#f4f7ff');
@@ -50,7 +59,7 @@ const luces = (noche) => {
 const dame = (quien, fase, prendas = []) => {
   const k = quien + fase + prendas.join();
   if (!hechos.has(k)) {
-    const o = quien.startsWith('bosque:') ? arbol(Number(quien.slice(7))) : quien.startsWith('animal:') ? animal(quien.slice(7), { alto: 100 * K, fase }) : oso(quien, { alto: 100 * K, fase });
+    const o = quien.startsWith('grafico:') ? pieza(quien.slice(8)) : quien.startsWith('bosque:') ? arbol(Number(quien.slice(7))) : quien.startsWith('animal:') ? animal(quien.slice(7), { alto: 100 * K, fase }) : oso(quien, { alto: 100 * K, fase });
     for (const p of prendas) o.viste(...[p].flat());
     hechos.set(k, o);
   }

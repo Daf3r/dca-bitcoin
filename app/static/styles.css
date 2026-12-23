@@ -619,7 +619,8 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 .tr-medidas progress::-moz-progress-bar { background: var(--t-color); border-radius: 8px; }
 /* Sats por dólar: una cifra y su línea del mes, sin colores de alarma (es información, no una alerta). */
 /* 242 · La cabina está suspendida de la serie real. La zona de lectura
-   supera las 44 unidades incluso con la curva totalmente plana. */
+   supera las 44 unidades incluso con la curva totalmente plana.
+   464 · El valle en 3D detrás, la línea hecha cable y la cabina que va por él hasta el día que se mira (mercado.js: `viajar`). */
 .spd { min-width:0; container:dolar / inline-size; background:var(--s1) var(--velo-tarjeta); border:1px solid var(--s3); }
 .spd[hidden], #spd-cabina[hidden] { display:none; }
 .spd-cab, .spd-pie { display:flex; justify-content:space-between; gap:4px 12px; flex-wrap:wrap; align-items:center; }
@@ -628,18 +629,26 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 .spd-v span, .spd-pie { color:var(--txt2); font-size:.86rem; }
 .spd-dato { display:grid; color:var(--txt2); text-align:right; font-size:.86rem; line-height:1.36; }
 .spd-dato b { font-size:1.1rem; font-weight:680; color:var(--naranja-txt); }
-.spd-via { isolation:isolate; position:relative; margin:12px 0 2px; padding:14px 23px 48px; border-radius:15px; background:linear-gradient(180deg,#102538,#204b63 44%,#68b8ba); }
-.spd-valle { position:absolute; inset:0; width:100%; height:100%; border-radius:inherit; z-index:-1; }
-.spd-pista { position:relative; height:clamp(61px,18cqi,98px); }
+.spd-via { isolation:isolate; position:relative; margin:12px 0 2px; padding:clamp(24px,6cqi,34px) clamp(34px,8cqi,46px) clamp(64px,16cqi,92px); border-radius:16px; }
+.spd-valle { position:absolute; inset:0; border-radius:inherit; z-index:-1; background:#8fcdcb url("foto-dolar-dia.webp") 70% 46% / cover no-repeat; }
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) .spd-valle { background-color:#8a4f7c; background-image:url("foto-dolar-tarde.webp"); }
+html[data-cielo="noche"] .spd-valle { background-color:#1b2a55; background-image:url("foto-dolar-noche.webp"); }
+.spd-pista { position:relative; height:clamp(92px,21cqi,120px); container-type:size; }
 .spd-l { display:block; width:100%; height:100%; overflow:visible; }
-.spd-l :is(polyline,path) { fill:none; stroke:#ffd07b; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
-.spd-l .spd-fin { stroke:#ffe3a1; stroke-width:4.6; }
-#spd-guia { position:absolute; left:var(--dia); inset-block:0; border-left:1px dashed #ffe9ad; opacity:.62; }
+.spd-l :is(polyline,path) { fill:none; stroke:#ffcf6b; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.spd-l .spd-forro { stroke:#14283d; stroke-width:6.6; }
+.spd-l .spd-hueco { stroke:#14283d; stroke-width:2.4; stroke-dasharray:1 6; }
+html[data-cielo="noche"] .spd-l .spd-hueco { stroke:#ffe3a1; }
+.spd-l .spd-fin { stroke:#ffe3a1; stroke-width:5; }
+/* La fecha elegida: su línea y su punto en el cable van con el dedo; la cabina llega después. */
+#spd-guia { position:absolute; left:var(--dia); inset-block:0 -34px; width:2px; margin-left:-1px; background:repeating-linear-gradient(#14283d 0 4px,#fff3d0 4px 8px); opacity:.8; }
+#spd-guia::after { content:""; position:absolute; left:50%; top:calc(var(--altura)*1cqh); width:13px; height:13px; translate:-50% -50%; border-radius:50%; background:#fff6df; border:3px solid #14283d; }
 .spd:not([data-consulta]) .spd-via:not(:focus-within) #spd-guia { display:none; }
-.spd-pista:has(#spd-cabina[hidden]) #spd-guia {
-  border-color:#fff6e5; opacity:1; box-shadow:0 0 0 3px #17294255;
-}
-#spd-cabina { position:absolute; width:42px; left:var(--dia); top:var(--altura); transform:translate(-50%,-10.53%); overflow:visible; }
+.spd-pista:has(#spd-cabina[hidden]) #spd-guia { opacity:1; }
+.spd-pista:has(#spd-cabina[hidden]) #spd-guia::after { display:none; }
+#spd-cabina { position:absolute; left:0; top:0; width:clamp(54px,16.5cqw,76px); aspect-ratio:292/330; pointer-events:none; }
+#spd-cabina i { display:block; height:100%; background:url("foto-cabina-dia.webp") 0 0/100% 100% no-repeat; transform-origin:50% 10.6%; }
+html[data-cielo="noche"] #spd-cabina i { background-image:url("foto-cabina-noche.webp"); }
 #spd-dia { position:absolute; z-index:1; left:-16px; top:-14px; width:calc(100% + 32px); height:calc(100% + 62px); cursor:ew-resize; opacity:0; margin:0; padding:0; border:none; appearance:none; touch-action:pan-y pinch-zoom; }
 #spd-dia::-webkit-slider-thumb { width:32px; height:38px; appearance:none; }
 #spd-dia::-moz-range-thumb { width:32px; height:38px; border:none; }
@@ -652,18 +661,13 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
   .spd-pie { row-gap:0; margin-top:6px; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos] .spd-via:focus-within .spd-reflejo { animation:spd-cauce 2.2s ease-in-out 2; }
-  html[data-efectos=todos] .spd-via:focus-within .spd-estrellas { animation:spd-estrella 1.75s ease-in-out 2; }
-  html[data-efectos=todos] .spd-via:focus-within .spd-mano { transform-origin:30px 38px; animation:spd-saludo .72s .22s ease-in-out 2; }
-  html[data-efectos=todos] .spd-via:focus-within #spd-cabina > g { transform-origin:24px 8px; animation:spd-balanceo .85s ease-out; }
+  html[data-efectos=todos]:not([data-ligero],[data-oculta]) .spd[data-visible]:not([data-viaja]) #spd-cabina { animation:spd-mece 7s ease-in-out infinite; transform-origin:50% 10.6%; }
 }
-@keyframes spd-cauce { 50% { transform:translateX(4px); opacity:.6; } }
-@keyframes spd-estrella { 50% { opacity:.25; } }
-@keyframes spd-saludo { 28% { transform:translateY(-3px) rotate(29deg); } 68% { transform:translateY(-2.5px) rotate(-9deg); } }
-@keyframes spd-balanceo { 20%{transform:rotate(-8deg)} 48%{transform:rotate(4deg)} 72%{transform:rotate(-2deg)} }
+/* Una brisa: apenas un grado y medio, y descansa. `rotate` va aparte del `transform` que la lleva por el cable. */
+@keyframes spd-mece { 0%,46%,100% { rotate:0deg; } 12% { rotate:1.5deg; } 28% { rotate:-1.1deg; } }
 @media (forced-colors:active) {
   .spd-via { background:Canvas; }
-  .spd-valle, .spd-l polygon { display:none; }
+  .spd-valle, .spd-l .spd-forro { display:none; }
   .spd-l :is(polyline,path) { stroke:CanvasText; }
   #spd-cabina { forced-color-adjust:none; }
 }

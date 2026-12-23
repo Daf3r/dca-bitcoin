@@ -149,8 +149,18 @@ async function precios(p){
   const r=await dia.boundingBox();
   await dia.click({position:{x:r.width/2,y:r.height/2}});
   assert.equal(await dia.inputValue(),'9');
-  const punto=await p.locator('#spd-cabina').boundingBox();
-  assert.ok(Math.abs(punto.x+punto.width/2 - (r.x+r.width/2))<1);
+  // 464 · La cabina viaja con calma: las cifras cambian ya y ella llega después, colgada del cable.
+  assert.ok(await p.locator('#spd').evaluate(e=>e.hasAttribute('data-viaja')||document.documentElement.dataset.efectos==='ninguno'));
+  assert.equal(await p.textContent('#spd-v'),entero(2000));
+  await p.waitForSelector('#spd:not([data-viaja])');
+  const rodillo=await p.evaluate(()=>{
+    const c=document.getElementById('spd-cabina'),l=document.querySelector('#spd-trazo polyline');
+    for(const a of c.getAnimations()){a.pause();a.currentTime=0;} // sin la brisa, que la mece un grado
+    const caja=c.getBoundingClientRect(),cable=l.points[6].matrixTransform(l.getScreenCTM());
+    for(const a of c.getAnimations())a.play();
+    return {x:caja.left+caja.width/2,y:caja.top+caja.height*.106-cable.y,cable:cable.x};
+  });
+  assert.ok(Math.abs(rodillo.x-(r.x+r.width/2))<1 && Math.abs(rodillo.x-rodillo.cable)<1 && Math.abs(rodillo.y)<1,'El rodillo va sobre el cable: '+JSON.stringify(rodillo));
   await dia.press('Home');
   assert.equal(await p.textContent('#spd-v'),entero(2000));
   assert.equal(await p.textContent('#spd-cuando'),'Hoy +500 sats');

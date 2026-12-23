@@ -1,0 +1,4 @@
+[
+  {"nombre": "cabina-dia", "osos": [{"quien": "grafico:cabina", "ry": 0}], "vista": {"an": 320, "al": 400, "x": 0, "y": -56, "d": 330, "sube": 0.1, "k": 1, "noche": false}},
+  {"nombre": "cabina-noche", "osos": [{"quien": "grafico:cabina", "ry": 0}], "vista": {"an": 320, "al": 400, "x": 0, "y": -56, "d": 330, "sube": 0.1, "k": 1, "noche": true}}
+]

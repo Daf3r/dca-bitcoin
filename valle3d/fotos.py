@@ -35,6 +35,8 @@ FOTOS = {
     **{f'paseo-{k}': (74, 1.12, 1.02, None) for k in '1234'},
     # «Dos años en el valle»: el refugio en sus cinco etapas (bosques.json).
     **{f'bosque-{f}-{h}': (74, 1.12 if h == 'noche' else 1, 1, None) for f in range(5) for h in ('dia', 'noche')},
+    # Los gráficos dentro del valle (464).
+    'dolar-dia': (72, 1, 1, None), 'dolar-tarde': (72, 1.04, 1, None), 'dolar-noche': (72, 1.14, 1.02, None),
     # Fondos de pantalla (fondos.json): van a tamaño completo porque se descargan.
     **{f'fondo-{k}{x}': (76, 1.14 if 'noche' in k else 1.04 if 'azul' in k else 1, 1, None)
        for k in 'alba alba-navidad dia dia-navidad ocaso ocaso-navidad azul azul-navidad noche noche-navidad'.split() for x in ('', '-alta')},
@@ -132,6 +134,14 @@ for k in (f'{n}-{h}' for h in ('dia', 'noche') for n in range(5)):
     if os.path.exists(ruta):
         Image.open(ruta).convert('RGBA').save(os.path.join(APP, f'foto-pino-{k}.webp'), quality=82, alpha_quality=90, method=6)
         print('pino', k)
+
+# (464) Lo que se mueve en los gráficos (graficos.json, con `retratos.mjs`): la cabina de «Sats por dólar», cortada para que el rodillo quede
+# a la mitad del ancho y al 10.6 % del alto.
+for h in ('dia', 'noche'):
+    ruta = os.path.join(sys.argv[1], f'cabina-{h}.png')
+    if os.path.exists(ruta):
+        Image.open(ruta).convert('RGBA').crop((14, 26, 306, 356)).save(os.path.join(APP, f'foto-cabina-{h}.webp'), quality=84, alpha_quality=92, method=6)
+        print('cabina', h)
 
 # (461) Las cabeceras de los meses en Movimientos: un detalle de la fiesta de cada mes, en una sola tira. Sale de las fotos ya hechas
 # (las de fiestas y las de estaciones); x, y y ancho, sobre un cuadro de 540 px.
