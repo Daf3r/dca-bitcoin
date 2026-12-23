@@ -1,5 +1,7 @@
 # Campamento 23 · Tu camino, otra vez
 
+Con el valle en 3D puesto, la película se ve con el valle de verdad: [484](484-la-pelicula-en-3d.md). Lo de aquí sigue valiendo para el dibujo.
+
 Movido tal cual de `CLAUDE.md` el 18 nov 2026 (solo se añadieron enlaces y alguna nota con fecha). Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md).
 
 ## Campamento 23 · Tu camino, otra vez (ideas 41 y 29 de la ronda «mejoras»; la 30 queda dentro de la 29)

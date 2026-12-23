@@ -22,7 +22,7 @@ const NAVEGADOR = {
   quince_faroles: 19, quince_llegada: 10, catorce_costumbres: 12, catorce_sin_tocar: 32, catorce_claro: 4, catorce_continuidad: 4, catorce_al_aire: 22,
   catorce_quieto: 5, catorce_cierre: 16, catorce_cartera: 8, catorce_pausa: 12, catorce_lugares: 6, catorce_vuelta: 9, catorce_lectura: 14,
   refugios_de_altura: 18, decima_cuaderno: 6, decima_atajo: 8, undecima_confirmacion: 7, undecima_periodos: 15, duodecima_postal: 13, pulso_valle: 22,
-  travesia_estacion: 12, calendario_red: 12, cielo_pueblo: 67, vida_plaza: 19, cuarta_galeria: 39, quinta_pauta: 30, sonidos_valle: 20, valle_a_solas: 60, viaje: 25, una_linea: 14, ventanita: 60, voceador: 50, baul: 25, tormenta: 70, llevame_a_ese_dia: 40, modo_foto: 90, director_camara: 60, pared_fotos: 25, sexta_portada: 2, 'valle_3d PARTE=vecinos': 220, 'valle_3d PARTE=app': 140,
+  travesia_estacion: 12, calendario_red: 12, cielo_pueblo: 67, vida_plaza: 19, cuarta_galeria: 39, quinta_pauta: 30, sonidos_valle: 20, valle_a_solas: 60, viaje: 25, una_linea: 14, ventanita: 60, voceador: 50, baul: 25, tormenta: 70, llevame_a_ese_dia: 40, modo_foto: 90, director_camara: 60, pared_fotos: 25, sexta_portada: 2, 'valle_3d PARTE=vecinos': 220, 'valle_3d PARTE=app': 140, 'pelicula_3d PARTE=camara': 80, 'pelicula_3d PARTE=app': 80, antes_y_hoy: 40,
   sexta_fechas: 8, sexta_lector: 28, sexta_inicio: 6, catorce_agilidad: 6, diecisiete_apertura: 7, diecisiete_cumbre: 19, diecisiete_ensenada: 14,
   dieciocho_ruta: 35, catorce_avisos: 14, catorce_lienzo: 8, catorce_camara: 35, catorce_osos: 13, catorce_grafico: 24, catorce_anuario: 15,
   catorce_ocaso_ui: 14, catorce_portada: 9, novena_sala: 12, dieciseis_album: 34, diecisiete_visitas: 13, diecisiete_album: 11, dieciseis_recuerdos: 18,

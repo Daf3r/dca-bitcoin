@@ -33,6 +33,7 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 - `agua.js`, `suelo.js`, `cielo.js`, `materiales.js`, `horas.js`: sombreadores y las paletas de cada hora. Cambiar de hora mezcla números; no se vuelve a construir nada.
 - `navidad.js`: la época. `ponDia({ navidad, regalos, cohetes })` la pone y la quita; en la app lo decide el calendario de `cielo.js` (`data-navidad`, `data-festivo`, `data-cohetes`). Cada fiesta nueva entra por ahí.
 - `montar.js`: `montar(lienzo, opciones)` arma la escena por partes y lleva la cámara y la calidad. `principal.js` pone los controles de la demostración.
+- `pelicula.js`: la cámara de la película del ascenso, las chispas de cada etapa y por qué lado se mira cada tramo ([484](../docs/campamentos/484-la-pelicula-en-3d.md)). La mueve `montar.js: rueda`.
 
 **Rendimiento.** Todo lo que se mueve es función del reloj. El espejo del agua y las sombras se turnan, nunca en el mismo cuadro. Si el equipo no llega a 42 fps durante unos segundos seguidos, baja la resolución en dos pasos. Se detiene con la pestaña oculta, y con «reducir movimiento» solo pinta cuando algo cambia.
 

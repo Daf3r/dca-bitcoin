@@ -11,21 +11,37 @@ export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor
 /** Lo que toca según el calendario (`cielo.js` lo deja en `<html>`). Los regalos de la cumbre llegan con los cohetes del 24 y se quedan el 25.
  * @param {{ fauna?: string, traje?: string, cumple?: boolean }} suyo quién visita el claro (`arte-fauna.js`), el traje del guía y si alguien cumple años */
 export function diaDelValle({ fauna = '', traje, cumple = false } = {}) {
-  const raiz = document.documentElement, { festivo, turno, mueve, mueve2, animo, fiestaHito } = raiz.dataset, C = window.libroCielo;
-  const cohetes = raiz.hasAttribute('data-cohetes'), md = C.dia().slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
+  const raiz = document.documentElement, C = window.libroCielo;
+  return {
+    ...arma(C.dia(), C.hora(), { ...raiz.dataset, navidad: raiz.hasAttribute('data-navidad'), cohetes: raiz.hasAttribute('data-cohetes') }, cumple), fauna, traje,
+    // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
+    invierno: () => ({ ...invierno(C.dia(), C.hora()), frente: frente(raiz.dataset.tiempo, C.hora()), luces: luces(C.dia(), C.hora(), raiz.dataset.turno) }),
+  };
+}
+/** (484) Lo mismo para otro día y a otra hora, sin mover la fecha de la app: la película del ascenso y «El mismo lugar» miran el valle de entonces.
+ * @param {string} f @param {number} h */
+export function otroDia(f, h) {
+  const C = window.libroCielo, aire = C.tiempo(f, h), turno = C.turno(f, h), hoy = { ...invierno(f, h), frente: frente(aire.estado, h), luces: luces(f, h, turno) };
+  return {
+    ...arma(f, h, { festivo: C.festivo(f), turno, mueve: C.mueve(f, h), mueve2: C.mueve2(f, h), flor: C.flor(f), navidad: C.navidad(f), cohetes: C.cohetes(f, h), tiempo: aire.estado, viento: aire.viento, arcos: String(aire.arcos), suelo: aire.suelo }),
+    fauna: '', invierno: () => hoy,
+  };
+}
+/** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
+function arma(f, h, marcas, cumple = false) {
+  const { festivo, turno, mueve, mueve2, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
+  const md = f.slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
   // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
   const fiestas = md >= '12-25' || md <= '01-06';
   return {
-    fauna, traje, animal: C.animalDelPueblo(C.dia(), C.hora()), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
-    navidad: raiz.hasAttribute('data-navidad'), regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
+    animal: C.animalDelPueblo(f, h), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
+    navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
-    turno: momentoDelDia(turno, C.dia(), C.hora(), cumple, raiz.dataset.tiempo), animo: animo ?? '', meta: fiestaHito ?? '', flor: raiz.dataset.flor ?? '', anio: C.dia().slice(0, 4),
+    turno: momentoDelDia(turno, f, h, cumple, tiempo), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
-    temporada: { milpa: C.milpa(C.dia()), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(C.dia(), C.hora()).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
-    tiempo: { ...tiempoDelValle(raiz.dataset, C.marNiebla(C.hora(), C.dia())), frente: frente(raiz.dataset.tiempo, C.hora()) }, luna: C.faseLunar(),
-    santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(C.dia())), // la campana calla
-    // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
-    invierno: () => ({ ...invierno(C.dia(), C.hora()), frente: frente(raiz.dataset.tiempo, C.hora()), luces: luces(C.dia(), C.hora(), document.documentElement.dataset.turno) }),
+    temporada: { milpa: C.milpa(f), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(f, h).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
+    tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
+    santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(f)), // la campana calla
   };
 }
 

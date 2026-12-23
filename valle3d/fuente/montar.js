@@ -20,13 +20,14 @@ import { carpa, sitioParada } from './parada.js';
 import { TABLON, tablon } from './tablon.js';
 import { ESTACION, teleferico } from './teleferico.js';
 import { temporada } from './temporada.js';
-import { AGUA, altura, camino, enCamino, enLargo, mallaTerreno, rellanos } from './terreno.js';
+import { AGUA, altura, camino, enCamino, enLargo, mallaTerreno, PARADAS, rellanos } from './terreno.js';
 import { tren, viaducto } from './tren.js';
 import { papelillos } from './enseres-ano.js';
 import { DIARIO } from './guiones.js';
 import { MOMENTO, momentos } from './momentos.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
 import { calidad } from './osos.js';
+import { acompana, chispas, PIE, salida } from './pelicula.js';
 import { mezcla, Modelo, obra, paso, tope } from './util.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
@@ -118,8 +119,79 @@ export async function montar(lienzo, op) {
     e.add(marcas);
   }
 
+  // (484) La película del ascenso. Quien la cuenta (app/static/pelicula-3d.js) dice hasta dónde va «Tú», qué hora es y qué toma toca; aquí se
+  // llega poco a poco, para que ni el oso ni la cámara ni la luz den tirones. Las etapas y los campamentos se encienden cuando él pasa.
+  /** @type {{ alto: number, luz: number | null, plaza: number, abre: number, deprisa?: boolean } | null} */
+  let guia = null;
+  let brio = 0; // a cuánto va «Tú», en metros por segundo
+  const chi = chispas(altoPunto), iza = U.uIza.value, ETAPAS = (op.marcas ?? []).map((a) => enCamino(a, campos).s);
+  e.add(chi);
+  const tomaDe = ({ plaza, abre }) => {
+    let t = acompana(tu.s, as);
+    if (plaza > 0) t = entrePoses(t, salida(as, tu.s), plaza);
+    return abre > 0 ? entrePoses(t, portada(), abre) : t;
+  };
+  /** Cuánto se acerca en un rato a lo que toca: `prisa`, por segundo. */
+  const cerca1 = (dt, prisa) => (reposo.matches ? 1 : 1 - Math.exp(-dt * prisa));
+  function subePelicula(dt, deUna = false) {
+    const meta = Math.max(PIE, enCamino(guia.alto, campos).s), falta = meta - tu.s, desde = tu.s, corre = guia.deprisa || reposo.matches;
+    if (deUna || (corre && reposo.matches)) { brio = 0; tu = enLargo(meta); }
+    else {
+      // Va andando: si una compra lo manda lejos, aprieta el paso, pero no vuela. Al mover el deslizador, sí llega enseguida.
+      const tanto = corre ? 400 : mezcla(11, 5, guia.plaza); // en la plaza sale despacio
+      brio += (tope(falta * (corre ? 6 : 2.4), -tanto, tanto) - brio) * (1 - Math.exp(-dt * (corre ? 20 : 7)));
+      const s = tu.s + brio * dt;
+      if (Math.abs(falta) < 0.02 || (s - meta) * falta > 0) { tu = enLargo(meta); brio = 0; } else tu = enLargo(s);
+    }
+    const v = Math.abs(brio), anda = paso(0.5, 3.5, v) * (1 - paso(18, 36, v));
+    enc.userData.hasta(tu.s);
+    osos.ponTu(brio < -0.5 ? { ...tu, t: tu.t.clone().negate() } : tu, anda);
+    luzTu.set(tu.p.x + 0.8, tu.p.y + 3.4, tu.p.z + 3.6, 7);
+    if (anda > 0) pisadas(desde, tu.s, tu.s < desde);
+    const pasa1 = (s) => !corre && !deUna && desde < s && tu.s >= s;
+    for (const s of ETAPAS) if (pasa1(s)) chi.salta(enLargo(s).p, 1);
+    izaBanderas(dt, deUna || corre, pasa1);
+  }
+  /** Cada bandera sube cuando «Tú» llega a su campamento, y con ella se encienden sus ventanas. Fuera de la película, todas arriba. */
+  function izaBanderas(dt, deUna, pasa1 = () => false) {
+    [['x', 'cabana'], ['y', 'torre']].forEach(([k, nombre], i) => {
+      const s = PARADAS[i + 1] - 1, va = !guia || guia.abre > 0.5 || tu.s >= s ? 1 : 0;
+      ponBandera(i, deUna ? va : iza[k] + Math.sign(va - iza[k]) * Math.min(dt / 1.6, Math.abs(va - iza[k])));
+      if (pasa1(s)) chi.salta(v3.copy(rellanos[nombre]).setZ(rellanos[nombre].z + 2.4), 1.9);
+    });
+  }
+  /** Cuánto ha subido la bandera de la cabaña (0) o la de la torre (1), y con ella su luz. */
+  function ponBandera(i, v) {
+    iza[i ? 'y' : 'x'] = v;
+    LAMPARAS[8 + i].w = Math.max(0.01, 9 * v);
+    ref.banderas.userData.pano.castShadow = iza.x === 1 && iza.y === 1;
+  }
+  /** Lleva la película a un punto; `deUna`, sin transición. `null`: se acabó, y todo vuelve a ser la portada. */
+  function rueda(g, deUna = false) {
+    const empieza = !guia && g;
+    guia = g;
+    if (g) {
+      if (empieza || deUna) { subePelicula(0, true); pose = tomaDe(g); if (g.luz !== null) actual = luzDelPaso(g.luz % 24); }
+      if (g.luz !== null) pasa = g.luz % 24;
+      else pasaElDia(null);
+    } else {
+      brio = 0;
+      tu = enCamino(altitud, campos);
+      ponTu();
+      izaBanderas(0, true);
+      chi.visible = false;
+      pasaElDia(null);
+      pose = vista(cual);
+    }
+    if (parada) parada.malla.visible = !g || g.abre > 0.3;
+    luzParada.w = parada?.malla.visible ? 7 * parada.s : 0.01;
+    pide();
+  }
+
   // ── La próxima parada ──
-  let parada = null, altoParada = op.parada;
+  /** @type {any} */
+  let parada = null;
+  let altoParada = op.parada;
   const luzParada = LAMPARAS[14];
   /** Planta la carpa donde quepa, vista desde la portada de ahora; si ya está ahí, no la toca. */
   function plantaParada() {
@@ -300,7 +372,9 @@ export async function montar(lienzo, op) {
    * @param {number} ancho @param {number} alto @param {[number, number, number, number]} marco izquierda, arriba, ancho y alto, en puntos de la pantalla
    * @returns {Promise<Blob | null>}
    */
-  function retrata(ancho, alto, [x, y, w, h]) {
+  const retrata = (ancho, alto, marco) => enGrande(ancho, alto, marco, (c) => new Promise((f) => c.toBlob(f, 'image/jpeg', 0.95)));
+  /** Pinta un cuadro de otro tamaño, se lo da a `toma` y deja todo como estaba. */
+  function enGrande(ancho, alto, [x, y, w, h], toma) {
     const k = alto / h, reflejo = lago.getRenderTarget();
     r.setPixelRatio(1);
     r.setSize(ancho, alto, false);
@@ -311,12 +385,39 @@ export async function montar(lienzo, op) {
     espejo = 0;
     r.shadowMap.needsUpdate = true;
     r.render(e, cam);
-    const foto = new Promise((f) => r.domElement.toBlob(f, 'image/jpeg', 0.95));
+    const foto = toma(r.domElement);
     mide();
     r.shadowMap.needsUpdate = true;
     r.render(e, cam);
     return foto;
   }
+
+  /**
+   * (486) El valle otro día, desde el mismo sitio: todo cambia de una vez, se copia el cuadro en `papel` y en la pantalla no se nota.
+   * @param {CanvasRenderingContext2D} papel del tamaño que se quiera; ocupa toda la pantalla de `caja`
+   * @param {{ dia: object, alto: number, hoy?: boolean }} op lo mismo que `ponDia`, y hasta dónde iba «Tú»: con 0 está al pie y el camino, apagado
+   */
+  function postal(papel, { dia: d, alto, hoy = false }) {
+    otroDia(d, alto ? enCamino(alto, campos) : enLargo(PIE), hoy);
+    const { width, height } = papel.canvas;
+    enGrande(width, height, [0, 0, an, al], (c) => papel.drawImage(c, 0, 0));
+  }
+  /** Pone un día entero de golpe: la gente en su sitio, el tiempo, la nieve, «Tú» y las banderas que ya estaban. */
+  function otroDia(d, donde, hoy) {
+    cuadro = 0; // como en el primer cuadro: nada llega andando
+    if (sube) { altitud = sube.a; sube = null; }
+    ponDia({ ...d, deUna: true });
+    tu = donde;
+    ponTu();
+    [1, 2].forEach((i) => ponBandera(i - 1, hoy || tu.s >= PARADAS[i] - 1 ? 1 : 0));
+    if (parada) parada.malla.visible = hoy;
+    luzParada.w = parada && hoy ? 7 * parada.s : 0.01;
+    hue.visible = hoy; // las huellas son de ahora
+    encuadra(0);
+    mueve(0);
+  }
+  /** Se acabaron las postales: vuelve a ser hoy. */
+  const alHoy = (d) => { otroDia(d, enCamino(altitud, campos), true); pide(); };
 
   // ── La cámara ──
   let an = 1, al = 1, as = 1, pie = 0; // `pie`: lo que tapa la barra de abajo; el encuadre se hace con lo de encima y el prado sigue por detrás
@@ -421,7 +522,10 @@ export async function montar(lienzo, op) {
     pide();
   }
   const LIM = new T.Box3(new T.Vector3(-85, 0, 10), new T.Vector3(75, 52, 118));
-  function encuadra(dt) {
+  /** Entre dos encuadres. */
+  function entrePoses(a, b, k) { return { p: a.p.clone().lerp(b.p, k), o: a.o.clone().lerp(b.o, k), fov: mezcla(a.fov, b.fov, k), aire: mezcla(a.aire, b.aire, k) }; }
+  /** `real`: lo que de verdad pasó desde el cuadro anterior; en un aparato lento, `dt` se queda corto. */
+  function encuadra(dt, real = dt) {
     if (libre) {
       ctl.target.clamp(LIM.min, LIM.max);
       ctl.update(dt);
@@ -432,10 +536,10 @@ export async function montar(lienzo, op) {
       }
       return;
     }
-    if (tP < 1) {
+    if (guia) pose = entrePoses(pose, tomaDe(guia), cerca1(real, guia.deprisa ? 4.5 : 2.6));
+    else if (tP < 1) {
       tP = Math.min(1, tP + dt / dura);
-      const k = tP < 0.5 ? 4 * tP ** 3 : 1 - (-2 * tP + 2) ** 3 / 2;
-      pose = { p: deP.p.clone().lerp(aP.p, k), o: deP.o.clone().lerp(aP.o, k), fov: mezcla(deP.fov, aP.fov, k), aire: mezcla(deP.aire, aP.aire, k) };
+      pose = entrePoses(deP, aP, tP < 0.5 ? 4 * tP ** 3 : 1 - (-2 * tP + 2) ** 3 / 2);
     }
     const m = reposo.matches ? 0 : 1, a = 1 - Math.exp(-dt * 3.2);
     suave.lerp(raton, a);
@@ -485,7 +589,8 @@ export async function montar(lienzo, op) {
     ajustaNav();
     lago.getRenderTarget().setSize(Math.round(Math.min(1280, an * 0.55)), Math.round(Math.min(1280, al * 0.55)));
     cam.setViewOffset(an, al - pie, 0, 0, an, al);
-    if (!libre) {
+    if (guia) pose = tomaDe(guia);
+    else if (!libre) {
       if (tP < 1) aP = vista(cual);
       else pose = vista(cual);
       if (cual === 'portada' && tP >= 1) {
@@ -500,7 +605,7 @@ export async function montar(lienzo, op) {
   let espejo = 0, cuadro = 0, repica = 0, horaFoto = 10.17, pregunta = 0, hAhora = 10.17, inv = {};
   const frio = { nevada: 0, nieva: 0, frio: 0 };
   /** La hora del reloj de la torre: la de la app o, sin ella, la de El Salvador. En una foto, una que vaya con su luz. */
-  const laHora = () => (FOTO ? horaFoto : op.doce ? (op.doce() / 3600 + 24) % 24 : globalThis.libroCielo?.hora?.() ?? (((Date.now() / 3.6e6 - 6) % 24) + 24) % 24);
+  const laHora = () => (FOTO ? horaFoto : guia && pasa !== null ? pasa : op.doce ? (op.doce() / 3600 + 24) % 24 : globalThis.libroCielo?.hora?.() ?? (((Date.now() / 3.6e6 - 6) % 24) + 24) % 24);
   /** La hora y lo que toca con el frío (fechas-3d.js: `invierno`), dos veces por segundo; lo demás se acerca poco a poco. */
   function elFrio(dt, deUna) {
     if (FOTO || deUna || pasa !== null || (pregunta -= dt) <= 0) {
@@ -597,24 +702,27 @@ export async function montar(lienzo, op) {
   function pinta(ahora) {
     pedido = false;
     if ((LIGERO || ventanita) && antes && ahora - antes < 30) { pide(); return; }
-    const real = antes ? (ahora - antes) / 1000 : 0.016, dt = Math.min(0.05, real), vive = helado ? 0 : pasa === null ? dt : dt * 3;
+    const real = antes ? (ahora - antes) / 1000 : 0.016, dt = Math.min(0.05, real), vive = helado ? 0 : pasa === null || guia ? dt : dt * 3;
     antes = ahora;
     const quieto = reposo.matches && !FOTO;
     if (!quieto) reloj += vive;
-    if (pasa !== null) actual = luzDelPaso(pasa);
+    const seguido = Math.min(0.25, real);
+    if (guia && guia.luz !== null) actual = mezclaHoras(actual, luzDelPaso(pasa), cerca1(seguido, 6));
+    else if (pasa !== null) actual = luzDelPaso(pasa);
     else if (tHora < 1) {
       tHora = Math.min(1, tHora + dt / (quieto ? 0.01 : 2.4));
       actual = mezclaHoras(deHora, aHora, paso(0, 1, tHora));
     }
     if (tiempo.va(quieto ? 99 : dt) || pasa !== null || tHora < 1 || tAntes < 1) alumbra();
     tAntes = tHora;
-    encuadra(dt);
+    if (guia) { subePelicula(seguido); chi.va(dt); }
+    encuadra(dt, seguido);
     mueve(vive);
     const cada = NIVELES[nivel][1];
     cuadro++;
     // Las sombras y el espejo se turnan: nunca caen en el mismo cuadro.
     r.shadowMap.needsUpdate = quieto || cuadro % cada === 0;
-    espejo = quieto || cuadro % cada === 1 % cada || tP < 1 ? 0 : 1;
+    espejo = quieto || cuadro % cada === 1 % cada || tP < 1 || guia ? 0 : 1;
     r.info.reset();
     r.render(e, cam);
     alPintar?.();
@@ -685,7 +793,7 @@ export async function montar(lienzo, op) {
     pinta(performance.now());
   }
   return {
-    mide, ve, suelta, gira, retrata, cambiaHora, pasaElDia, ponDia, proyecta, caja, quien, pide,
+    mide, ve, suelta, gira, retrata, postal, alHoy, rueda, cambiaHora, pasaElDia, ponDia, proyecta, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
     /** Otra parada: la carpa se muda. Sin altitud, se recoge. */
@@ -735,7 +843,7 @@ export async function montar(lienzo, op) {
      * Un cuadro suelto, para grabar un video: el segundo `t`, la cámara (`p` y `o`, o la portada si faltan), la hora como mezcla de dos
      * y hasta dónde va «Tú». Con los mismos datos sale siempre el mismo cuadro.
      */
-    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja, pasa: seguida }) {
+    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja, pasa: seguida, banderas }) {
       horaFoto = aguja ?? { amanecer: 6.18, lluvia: 15.6, dia: 10.17, tarde: 17.6, noche: 20.1 }[k < 0.5 ? a : b] ?? 10.17;
       reloj = t;
       actual = seguida === undefined ? mezclaHoras(LISTAS[a], LISTAS[b], k) : luzDelPaso(seguida);
@@ -744,6 +852,7 @@ export async function montar(lienzo, op) {
         tu = enCamino(alt, campos);
         ponTu(anda);
       }
+      banderas?.forEach((v, i) => ponBandera(i, v)); // 0, plegada: así están antes de llegar (484)
       if (p) {
         cam.position.set(...p);
         cam.position.y = Math.max(cam.position.y, altura(p[0], p[2]) + 1.5);
@@ -775,6 +884,8 @@ export async function montar(lienzo, op) {
       pide();
       return s.nombre;
     },
+    /** Cuánto han subido las banderas de la cabaña y de la torre, de 0 a 1. Lo usan las pruebas. */
+    get izadas() { return [iza.x, iza.y]; },
     /** Todos quietos, como en una foto; la cámara y la luz siguen. */
     congela(si) { helado = si; pide(); },
     pausa(si) { pausado = si; alVer(); },
