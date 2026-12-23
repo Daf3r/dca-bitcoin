@@ -144,7 +144,7 @@ BLOQUE='campamento 72:' node tests/test_ui.mjs   # un solo bloque
 
 - Sueltas: `python tests/test_api.py`, `node tests/test_lib.mjs`, `cd tests && npx tsc -p tsconfig.json`, `npx --prefix tests biome check app/static tests` (0 avisos).
 - `tests/servidor_prueba.py <puerto> <escenario>` levanta la app con datos ficticios (`hoy`, `anio`, `largo`, `ballena`, `milbtc`, `mil`, `miles`, `vacio`, `sinprecio`, `sinhist`…) y las cuentas Daf3r (admin) y Ana (lectora).
-- **CI** (`.github/workflows/`): `pruebas.yml` en cada PR y en `main`; `semanal.yml`, los lunes, con el barrido completo; `version.yml`. Los trabajos «Dependencias» y «Regresión visual» son informativos. Un push nuevo cancela la corrida anterior: **agrupa los cambios**.
+- **CI** (`.github/workflows/`): `pruebas.yml` en cada PR y en `main`; `semanal.yml`, los lunes, con el barrido completo; `version.yml`. Los trabajos «Dependencias» y «Regresión visual» son informativos. Un push nuevo cancela la corrida anterior: **agrupa los cambios**. Una prueba suelta nueva se apunta en `tests/expediciones.mjs` con lo que tarda, no en el flujo.
 - Aquí no se puede probar: iPhone y tele reales, Safari de iOS, el envío real de push, Caddy ni Cloudflare. El recorrido pendiente está en [docs/pruebas-aparatos.md](docs/pruebas-aparatos.md).
 
 ## Producción (completo en [docs/operacion.md](docs/operacion.md), «Producción»)
