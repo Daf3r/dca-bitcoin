@@ -198,7 +198,7 @@ export async function montar(lienzo, op) {
       ajustaNav();
     }
     if (mom) {
-      mom.pon(momento, FOTO || !cuadro, dia.meta);
+      mom.pon(momento, d.apie ? false : FOTO || !cuadro || reposo.matches, dia.meta, dia.navidad); // `apie`: también en una foto (los videos)
       mom.ponDias(dia.navidad ? dia : {});
     }
     if (nav) {
@@ -467,7 +467,7 @@ export async function montar(lienzo, op) {
     vis.mueve(reloj, dt);
     epo.mueve(reloj);
     if (mom) {
-      mom.mueve(reloj, dt);
+      mom.mueve(reloj);
       LAMPARAS[16].copy(mom.luz);
       repica += (mom.campana - repica) * Math.min(1, dt * 0.6);
       if (FOTO) repica = mom.campana;
@@ -593,6 +593,8 @@ export async function montar(lienzo, op) {
       }
       pide();
     },
+    /** Dónde está cada vecino del pueblo que se ve: { quien: [x, y, z, hacia dónde mira] }. Lo usan las pruebas. */
+    get sitios() { return Object.fromEntries(osos.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)).map((s) => [s.quien, [s.obj.position.x, s.obj.position.y, s.obj.position.z, s.obj.rotation.y]])); },
     /** Lo que pasa en la plaza, o vacío si cada quien está en lo suyo. */
     get momento() { return momentoDe(dia); },
     get hora() { return hora; }, get vista() { return cual; }, get libre() { return libre; }, get enPortada() { return cual === 'portada' && !libre && tP >= 0.5; },

@@ -1036,11 +1036,12 @@ export function oso(quien, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
     return P;
   };
   const suya = { pescador: 'cana', osezno: 'palo', abuela: 'baston' }[quien], cana = suya ? viste(suya) : null;
-  /** Guarda (o saca) lo que lleva siempre: el libro, la carta, los globos, la canasta, la caña. */
-  const guarda = (si) => {
-    b[SUELTO].scale.setScalar(si ? 1e-4 : 1);
-    if (cana) cana.visible = !si;
+  /** Guarda (o saca) lo que lleva siempre: el libro, la carta, los globos, la canasta, la caña. `suelta` lo hace poco a poco: 1, en la mano; 0, guardado. */
+  const suelta = (k) => {
+    b[SUELTO].scale.setScalar(Math.max(1e-4, k));
+    if (cana) cana.visible = k > 0.5;
   };
+  const guarda = (si) => suelta(si ? 0 : 1);
   /**
    * Le pone algo en una patita (`lado`: 0 izquierda, 1 derecha), hecho en las medidas del oso y derecho en la postura `toma`: con ese
    * gesto queda a plomo y se mueve con la mano. Devuelve el objeto.
@@ -1055,7 +1056,7 @@ export function oso(quien, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
   };
   /** Se cambia de ropa sin dejar lo que hace: el mismo esqueleto con otra piel. */
   const cambia = (otro) => { [cuerpo.geometry, linea.geometry] = molde(otro); };
-  return { obj, anima, viste, guarda, da, cambia, quien, alto };
+  return { obj, anima, viste, guarda, suelta, da, cambia, quien, alto };
 }
 export const QUIENES = Object.keys(VESTIR);
 /** Un oso quieto, de una pieza, para verse de lejos: la piel y su contorno, en sus medidas de siempre. */

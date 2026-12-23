@@ -41,8 +41,8 @@ Nada flota ni atraviesa el pelo, y se revisa de frente, de lado y de espaldas co
 **Quién manda**: la fiesta de una meta, después lo que toca en el calendario (o la fecha de `fechas-3d.js`), después el ánimo del precio y al final el día
 corriente. En esa plaza caben unos nueve: **nadie tapa a nadie**. El cartero, si no se le nombra, camina por delante de todos; ponlo siempre en el guion.
 
-**Lo que vale para todos**: todo sale del reloj (`t`), no hay estado que guardar; al cambiar de momento con la página abierta, cada osito se
-recoge y vuelve a salir ya en su sitio (unos 1.7 s); quien no se nombra sigue en lo suyo; cada cosa se arma la primera vez que hace falta.
+**Lo que vale para todos**: todo sale del reloj (`t`), no hay estado que guardar; al cambiar de momento con la página abierta, los vecinos se van
+**a pie** de un puesto al otro (abajo, «De una escena a otra»); quien no se nombra sigue en lo suyo; cada cosa se arma la primera vez que hace falta.
 
 ## Quiénes son
 Todos son blancos. En la cumbre, siempre sentados: **el guía**, **el de la camisita** (solo camisita celeste, sin copete ni nada abajo) y
@@ -58,11 +58,21 @@ la **maestra**, el **músico**, el **cartero**, el **pescador**, la **osezna** y
 | Abuela | Junto a la ceiba | Se arropa con el chal; saluda cada 19 s |
 | Globero · maestra | A la derecha de la plaza | Él ofrece los globos; ella pasa la página y levanta la vista |
 | Músico | Junto a la iglesia | Rasguea al compás y cambia de acorde |
-| Pescador | El muelle de la laguna | Tantea la caña |
+| Pescador | El muelle de la laguna (se llega por el puentecito del arroyo) | Tantea la caña |
 | Cartero | Da vueltas a la plaza | Camina, se para a enseñar la carta y a saludar |
 | Osezna y osezno | Alrededor de la fuente | Corren, se paran y brincan |
 
 Esto se ve cuando no toca ningún momento de los de abajo.
+
+## De una escena a otra · `camina.js` y `momentos.js: sal`
+- **Cuándo**: cada vez que cambia el momento con la página abierta y «todos» los efectos. Al abrir la app, con menos efectos o en una foto, cada quien está ya en su puesto.
+- **Qué pasa**: cada quien termina lo que hacía, guarda lo que ya no usa, saca lo que va a usar, se voltea y camina. No salen todos a la vez (hasta 2.5 s entre el primero y el último) y tardan de 3 a 12 s; el pescador, unos 25, porque viene del muelle.
+- **Por dónde**: rodean la fuente, el kiosco, las bancas, los faroles y lo que haya en la plaza. A quien ese rato no le toca estar se va por detrás de la iglesia o por el callejón de la ceiba, y por ahí vuelve. El pescador cruza el puentecito del arroyo y sigue por el prado.
+- **Si dos se encuentran**: el segundo espera un poco o da un rodeo; si aun así se rozan, uno se hace a un lado. Los que se cruzan de frente se saludan con la mano.
+- **Las cosas**: lo que estorba se guarda antes de que pase alguien; la mesa sale cuando ya llegó la tercera parte y nadie está pisando su sitio. El portón de la iglesia se abre de par en par.
+- **La fiesta de una meta** (`meta`) va con prisa: salen casi a la vez y van corriendo.
+- **Probarlo**: `ponDia({ …, apie: true })` lo hace también en una foto. `tests/valle_3d.mjs` recorre ocho cambios y falla si alguien salta de sitio o se encima con otro.
+- *Se puede mejorar*: que carguen entre dos la mesa y la pizarra; que alguno se detenga a platicar; que en la lluvia vayan más deprisa.
 
 ## Los animales
 ### El claro del prado · `visitas.js`
@@ -113,7 +123,7 @@ pascua, gorro para el guía y el osezno, y bufandas.
 
 ### La posada · `posada`
 - **Cuándo**: del 1 de diciembre al 6 de enero, de 17:45 a 20:00 (turnos `posada` y `tp-posada`).
-- **Quién**: la maestra con la estrella de Belén en su vara, la osezna de María (túnica rosada y manto celeste), el osezno de José (túnica café, manto crema con su cordón y bastón), la abuela con su vela, el cartero (farolito rojo), el globero (farolito azul) y el músico con la guitarra. La panadera los recibe. El pescador no está.
+- **Quién**: la maestra con la estrella de Belén en su vara, la osezna de María (túnica rosada y manto celeste), el osezno de José (túnica café, manto crema con su cordón y bastón), la abuela con su vela, el cartero (farolito rojo), el globero (farolito azul) y el músico con la guitarra. La panadera los recibe. El pescador no está. En la fila van la maestra, el globero, José, María, la abuela, el cartero y el músico: así salen del coro y vuelven a él sin cruzarse.
 - **Qué pasa**: cantan 24 s frente a la panadería, meciéndose, y la panadera abre los brazos. Luego salen en fila, dan la vuelta a la plaza por delante del portal, el frente y la fuente, y vuelven a formar el coro.
 - **Luz**: cálida, sobre el coro.
 - *Se puede mejorar*: que cada noche pidan posada en otra casa; la piñata al final; que la luz siga a la fila.

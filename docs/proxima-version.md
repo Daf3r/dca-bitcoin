@@ -7,6 +7,8 @@ que se le ocurran a quien trabaje aquí se añaden al final de la lista y a la p
 **Orden**: primero que los ositos caminen de un lugar a otro (la 1) y hagan cosas juntos (la 2), porque casi todo lo demás se apoya en eso. Con calma:
 cada escena se termina, se mira por todos los lados y se prueba antes de empezar la siguiente.
 
+**Los PR van por lotes** (pedido del dueño): varias ideas terminadas y pulidas en un solo PR, probado todo antes de subirlo, para que el CI corra lo menos posible.
+
 **Cuidado con**:
 
 - Todo sale del reloj, sin estado que guardar, y nadie tapa a nadie. Cada escena que cambie cambia también su ficha en [los guiones](valle-3d-guiones.md), en el mismo commit.

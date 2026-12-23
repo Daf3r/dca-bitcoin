@@ -203,7 +203,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
   /**
    * `anda` (0 a 1) y `zanco` (vueltas de paso) para caminar; `saluda` y `brinca` de 0 a 1; `brazo`: cuál saluda (-1, 1 o 0 para los
    * dos); `mira` = [x, y] hacia el puntero; `cielo` levanta la vista; `mece` lleva el compás; `manos` = [izquierda, derecha], cada una una
-   * postura de `TOMA`, o [postura, otra, cuánto de la otra]; `barre` mueve la escoba; `ladea` recuesta la cabeza; `duerme` cierra los ojos.
+   * postura de `TOMA`, o [postura, otra, cuánto de la otra], o `{ capas: [[postura, peso]…] }` para ir de una a otra (camina.js); `barre` mueve la escoba; `ladea` recuesta la cabeza; `duerme` cierra los ojos.
    */
   const anima = (t, { anda = 0, zanco = 0, saluda = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0 } = {}) => {
     const f = t + fase * 7.3, res = sin(f * 1.9), w = zanco * PI * 2, s = sin(w) * anda, co = cos(w) * anda, quieto = 1 - anda;
@@ -246,11 +246,10 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     if (manos) brazos.forEach((a, i) => {
       const m = manos[i];
       if (!m) return;
-      const [p, o, cuanto] = Array.isArray(m) ? m : [m, m, 0];
-      a.meta.set(p.en[0] * a.l, p.en[1] + dy, p.en[2]);
-      a.polo.set(p.polo[0] * a.l, p.polo[1] + dy, p.polo[2]);
-      a.pone.copy(giroDe(i, p));
-      if (cuanto) lleva(a, cuanto, o.en[0] * a.l, o.en[1], o.en[2], giroDe(i, o), { arco: 5, polo: [o.polo[0] * a.l, o.polo[1], o.polo[2]] });
+      for (const [n, peso] of m.capas ?? [[m, 1]]) {
+        const [p, o, cuanto] = Array.isArray(n) ? n : [n, n, 0];
+        for (const [q, k] of [[p, peso], [o, cuanto * peso]]) if (k) lleva(a, k, q.en[0] * a.l, q.en[1], q.en[2], giroDe(i, q), { arco: 5, polo: [q.polo[0] * a.l, q.polo[1], q.polo[2]] });
+      }
       mueve(a, ba * 5, res * 0.3 + abs(co) * 0.9 + sal * 5 - encoge * 2 + ba * ba * 1.5, 0);
     });
     const alza = suave(saluda), n = t * 8.4;

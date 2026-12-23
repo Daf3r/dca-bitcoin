@@ -70,15 +70,16 @@ export function vida() {
   const paseo = (ruta, { vel, paradas, pausa, zancada, desde = 0, brinca, delante = 0 }) => {
     const L = ruta.getLength(), tramo = L / paradas, anda = tramo / vel, ciclo = anda + pausa;
     return (t, s) => {
-      const v = t + desde, k = Math.floor(v / ciclo), u = v - k * ciclo, f = Math.min(1, u / anda), e = f < 0.08 ? (f * f) / 0.16 : f > 0.92 ? 1 - ((1 - f) ** 2) / 0.16 : f, dist = (k + (e - 0.04) / 0.92) * tramo + delante;
-      const q = (((dist / L) % 1) + 1) % 1, p = ruta.getPointAt(q), d = ruta.getTangentAt(q), parado = paso(anda - 0.25, anda + 0.35, u) * (1 - paso(ciclo - 0.45, ciclo, u)), w = u - anda;
+      const v = t + desde, k = Math.floor(v / ciclo), u = v - k * ciclo, f = Math.min(1, u / anda), e = (f < 0.08 ? (f * f) / 0.16 : f > 0.92 ? 0.92 - ((1 - f) ** 2) / 0.16 : f - 0.04) / 0.92, dist = (k + e + 0.043) * tramo + delante; // arranca y frena sin saltos
+      const q = (((dist / L) % 1) + 1) % 1, p = ruta.getPointAt(q), d = ruta.getTangentAt(q), parado = paso(anda - 0.2, anda + 0.6, u) * (1 - paso(ciclo - 0.8, ciclo, u)), w = u - anda;
       s.obj.position.set(p.x, PISO, p.z);
       // Al pararse gira hacia quien mira.
       let r = Math.atan2(d.x, d.z);
       if (r > Math.PI) r -= 2 * Math.PI;
       s.obj.rotation.y = r * (1 - parado) + -0.12 * parado;
-      const andando = u < anda ? Math.min(1, f * 14, (1 - f) * 14) : 0, sal = paso(0.4, 0.8, w) * (1 - paso(pausa - 1.1, pausa - 0.6, w));
-      return { anda: andando, zanco: dist / zancada, ...(brinca ? { brinca: w > 0.5 && w < pausa - 0.8 ? ((w - 0.5) % 0.62) / 0.62 : 0 } : { saluda: sal, brazo: -1 }) };
+      // Se voltea dando pasitos, no como en una peana.
+      const pasitos = 4 * parado * (1 - parado) * Math.min(1, Math.abs(r + 0.12) / 1.4), andando = Math.max(u < anda ? Math.min(1, f * 14, (1 - f) * 14) : 0, 0.45 * pasitos), sal = paso(0.4, 0.8, w) * (1 - paso(pausa - 1.1, pausa - 0.6, w));
+      return { anda: andando, zanco: dist / zancada + (r * parado * 0.5) / Math.PI, ...(brinca ? { brinca: w > 0.6 && w < pausa - 0.95 ? ((w - 0.6) % 0.62) / 0.62 : 0 } : { saluda: sal, brazo: -1 }) };
     };
   };
   pon('cartero', 0, 0, 0, { alto: A }, paseo(RUTA_CARTERO, { vel: 1.75, paradas: 3, pausa: 4.6, zancada: 2.0, desde: 4 }));

@@ -84,6 +84,33 @@ try {
   if (process.env.PESA) console.log(Object.entries(pesa).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${n}`).join(" · "));
   assert.ok(cuantas <= 320, `el momento que más dibuja (${mas}) pasa de 320 llamadas por cuadro: ${cuantas}`);
   assert.ok(campo.siembra > campo[''] && Object.values(campo).every((n) => n <= 320), JSON.stringify(campo));
+  // (467) De un momento a otro se va a pie: nadie aparece de golpe en otro sitio, nadie sube o baja de un salto y dos vecinos no se enciman.
+  const aPie = await p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), mal = [];
+    document.body.append(lienzo);
+    const v = await V.montar(lienzo, { caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { navidad: true } });
+    // Solo cuenta dónde está cada quien: no hace falta pintarlo.
+    for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[f] = () => {};
+    let t = 40, anduvo = 0;
+    v.cuadro({ t, horas: ['dia'] });
+    for (const [turno, dura] of [['manana', 20], ['posada', 22], ['nb-cena', 22], ['nb-misa', 24], ['', 24], ['tp-lluvia', 20], ['tarde', 2], ['nb-cena', 24]]) {
+      v.ponDia({ navidad: true, turno, apie: true });
+      let antes = null;
+      for (let i = 0; i <= dura * 10; i++, t += 0.1) {
+        v.cuadro({ t, horas: ['dia'] });
+        const S = v.sitios, Q = Object.keys(S);
+        for (const q of Q) {
+          const [x, y, z] = S[q], w = antes?.[q];
+          if (w) { const d = Math.hypot(x - w[0], z - w[2]); anduvo += d; if (d > 0.75 || Math.abs(y - w[1]) > 0.5) mal.push(`${turno || 'nada'} a los ${(i / 10).toFixed(1)} s: ${q} salta ${d.toFixed(2)} (alto ${(y - w[1]).toFixed(2)})`); }
+          for (const r of Q) if (r < q && Math.hypot(x - S[r][0], z - S[r][2]) < 0.75) mal.push(`${turno || 'nada'} a los ${(i / 10).toFixed(1)} s: ${q} encima de ${r}`);
+        }
+        antes = S;
+      }
+    }
+    return { mal: mal.slice(0, 12), anduvo: Math.round(anduvo) };
+  });
+  assert.deepEqual(aPie.mal, [], 'los vecinos caminan de una escena a otra');
+  assert.ok(aPie.anduvo > 600, `casi nadie caminó: ${aPie.anduvo}`);
   // En la app: se enciende, sigue al reloj con la página abierta y no deja errores.
   await cerrar();
   await b.close(); // (sin tarjeta gráfica, la escena suelta tarda en irse: la app se abre en un navegador limpio)
