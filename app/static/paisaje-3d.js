@@ -6,23 +6,11 @@ import { trajeActual } from './equipo.js';
 import { enDock } from './pestanas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, nombreHito } from './lib.js';
-import { CAMBIAN, diaDelValle, HORA } from './dia-3d.js';
+import { CAMBIAN, desdeLasDoce, diaDelValle, HORA } from './dia-3d.js';
 import { tresD } from './tresd.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
 const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-tv') && !raiz.hasAttribute('data-sin');
-/**
- * Los segundos desde las doce de la noche (negativos antes): con ellos el pueblo come sus uvas el 31 a la hora en punto (fin-de-ano.js). Con la
- * hora puesta a mano (`libro.hora`), el segundero corre desde que se abrió la app.
- */
-const abierta = performance.now();
-function doce() {
-  const h = window.libroCielo.hora();
-  let fija = false;
-  try { fija = localStorage.getItem('libro.hora') !== null; } catch { /* sin almacenamiento */ }
-  const s = h * 3600 + (fija ? (performance.now() - abierta) / 1000 : (Date.now() % 60000) / 1000);
-  return s > 43200 ? s - 86400 : s;
-}
 const delDia = () => diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy() });
 /** Mientras se recorre el valle (recorrido.js), la ventana que tiene el lienzo. @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void } | null} */
 let fuera = null;
@@ -177,7 +165,7 @@ async function encender() {
     puesto = esc.campos.join();
     const v = await montar(lienzo, {
       caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen, hora: HORA[raiz.dataset.cielo], altitud: alt, parada, campos: esc.campos.length,
-      marcas: marcas(esc).map((m) => altitud(m, esc)), dia: delDia(), doce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
+      marcas: marcas(esc).map((m) => altitud(m, esc)), dia: delDia(), doce: desdeLasDoce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
     });

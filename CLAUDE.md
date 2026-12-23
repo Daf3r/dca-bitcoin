@@ -11,7 +11,8 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 |---|---|
 | La escena, el arranque, el desplazamiento o una animación | [escena.md](docs/escena.md) (con las reglas completas) y [rendimiento.md](docs/rendimiento.md) |
 | El motor WebGL (`motor.js`, `sierra.js`, `macizo.js`, `relieve.js`) | [72](docs/campamentos/72-motor-y-sierra.md), [73](docs/campamentos/73-la-sierra.md), [74](docs/campamentos/74-el-macizo.md), [437, la luz](docs/campamentos/437-la-luz-del-valle.md) |
-| El valle en 3D, un guion de la plaza o una fiesta en 3D | [438](docs/campamentos/438-el-valle-en-3d.md), [los guiones](docs/valle-3d-guiones.md), [LEEME](valle3d/LEEME.md) |
+| El valle en 3D, un guion de la plaza o una fiesta en 3D | [438](docs/campamentos/438-el-valle-en-3d.md), [los guiones](docs/valle-3d-guiones.md), [467](docs/campamentos/467-de-una-escena-a-otra-a-pie.md) (cómo caminan), [468](docs/campamentos/468-detalles-vivos.md) (animales, luces, nieve y todo lo que depende de la hora exacta), [LEEME](valle3d/LEEME.md) |
+| El sonido del valle, el valle a solas o la cámara del Modo ambiental | [465](docs/campamentos/465-el-valle-suena.md), [87](docs/campamentos/87-ambiente.md) |
 | Una foto del valle (`foto-*.webp`) o un osito suelto de la interfaz | [441](docs/campamentos/441-la-app-con-el-valle-en-3d.md) |
 | La montaña, la cumbre o la bandera | [21-montana](docs/campamentos/21-montana-asentada.md), con sus tres rondas de «Decidido» |
 | «Tú», los osos de la cumbre o los vecinos | [31](docs/campamentos/31-tu-sube-como-oso.md), [47](docs/campamentos/47-los-osos-de-la-cumbre.md), [48](docs/campamentos/48-tu-con-mas-gestos.md), [35](docs/campamentos/35-pueblo-de-los-osos.md), [52](docs/campamentos/52-vecinos-con-oficio.md) |
@@ -22,12 +23,12 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 | La celebración o la fiesta del hito | [59](docs/campamentos/59-la-fiesta-del-hito.md) |
 | La hoja de anotar, el dinero o la ubicación de los sats | [24-precio](docs/campamentos/24-precio-de-la-compra.md), [70](docs/campamentos/70-metodo-de-compra.md), [63](docs/campamentos/63-anotar-y-buscar.md) |
 | Reglas de negocio o un aviso push | [interfaz.md](docs/interfaz.md) |
-| Gráficos u Observatorio | [03](docs/campamentos/03-grafico.md), [85](docs/campamentos/85-observatorio.md), [241](docs/campamentos/241-lectura-del-libro.md) |
+| Gráficos u Observatorio | [03](docs/campamentos/03-grafico.md), [85](docs/campamentos/85-observatorio.md), [241](docs/campamentos/241-lectura-del-libro.md), [464](docs/campamentos/464-graficos-dentro-del-valle.md) (los que van dentro del valle) |
 | Historia, álbum o Anuario | [57-58](docs/campamentos/57-58-tu-historia-a-miles.md), [84](docs/campamentos/84-album-del-valle.md) |
 | Un botón, una tarjeta, el dock o «Tu cuenta» | [64](docs/campamentos/64-un-solo-material.md), [68](docs/campamentos/68-diseno-pro.md), [69](docs/campamentos/69-los-osos-pro.md), [62](docs/campamentos/62-menus.md), [71](docs/campamentos/71-pulido-de-las-pestanas.md) |
 | La tele | [21b](docs/campamentos/21b-tele-de-la-sala.md), [D](docs/campamentos/D-pantalla-grande-1080.md), [24-tele](docs/campamentos/24-pulido-final-a-tele.md), [89](docs/campamentos/89-el-valle-en-la-sala.md) |
 | Las invitaciones a ver el valle | [263](docs/campamentos/263-visitas-al-valle.md) |
-| El nodo, un TXID o la campana | [60](docs/campamentos/60-el-nodo.md) |
+| El nodo, un TXID o la campana | [60](docs/campamentos/60-el-nodo.md), [464](docs/campamentos/464-graficos-dentro-del-valle.md) (el tren de los bloques) |
 | El servidor, la base, el acceso, el despliegue o el CI | [operacion.md](docs/operacion.md), [08](docs/campamentos/08-datos-sistema-sesiones-herramientas.md), [61](docs/campamentos/61-pruebas-rapidas.md) |
 
 ## Stack
@@ -103,6 +104,8 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 **El valle en 3D y sus fotos** [438, 441]
 - **Todos los osos son blancos**; el de la izquierda lleva solo su camisita y el chiquitín va sin ropa. La ropa y los objetos van con lo que pasa y se miran por todos los lados: nada que parezca pegado encima.
 - Quién manda en la plaza: la meta cruzada, el turno del calendario, el ánimo del precio, la vida diaria. El precio nunca afea el valle. De 22:00 a 4:30 la plaza descansa.
+- **Todo sale del reloj**: a la misma hora, todos los aparatos ven lo mismo y no se guarda nada. `cielo.js: hora()` cambia cada minuto; los segundos los da `dia-3d.js: desdeLasDoce`. [468]
+- **El sonido empieza siempre apagado** y no se recuerda. Jueves y Viernes Santo, sin campana ni música. Un momento nuevo que suene va en `escenas-sonoras.js` y, si es fiesta, en `FIESTA` de `director-camara.js`. [465]
 - **Nadie le tapa la cara a otro** ni comparte sitio. Un guion nuevo lleva su ficha en `docs/valle-3d-guiones.md`.
 - Una foto se hace con `valle3d/postales.mjs`, `retratos.mjs` o `lugares.mjs` y `fotos.py`, y su toma se guarda en su lista `.json`. Un `background:` con id pisa la foto: usa `background-color`.
 
@@ -174,7 +177,7 @@ Lo marcado «Decidido … no se vuelve a preguntar» en un documento **no se vue
 
 ## Estado (23 dic 2026)
 - En `main`, hasta el campamento 463: los osos con dibujo nuevo ([435](docs/campamentos/435-osos-del-valle.md), [436](docs/campamentos/436-los-cuatro-de-la-montana.md)), [la luz del valle (437)](docs/campamentos/437-la-luz-del-valle.md) y, del 438 al 463, el valle en 3D y los menús nuevos ([438](docs/campamentos/438-el-valle-en-3d.md), [441](docs/campamentos/441-la-app-con-el-valle-en-3d.md)). El 3D viene apagado: cada quien lo enciende en «Tu cuenta», en Apariencia.
-- **Lo siguiente**, elegido por el dueño el 23 dic 2026: que los ositos caminen de una escena a otra. El orden completo está en [docs/proxima-version.md](docs/proxima-version.md).
+- **La versión siguiente**: el dueño aprobó [cien ideas](docs/proxima-version.md) y pidió los PR por lotes. El primer lote es del 464 al 468: gráficos dentro del valle, sonido, las doce uvas, los vecinos que caminan de una escena a otra y los detalles vivos. En la lista, cada idea hecha lleva su campamento.
 - El paisaje redibujado (`docs/pulido-visual/valle-nuevo/`) está en pausa: el dueño prefiere la escena de hoy, mejorada.
 - El dueño usa la app sobre todo en un monitor de 1920 × 1080: lo nuevo se mira primero ahí y después en el teléfono.
 - PR de Dependabot abiertos: #20 y #21 (acciones de GitHub) y #22 (Playwright 1.65), ya superado porque el repositorio usa una versión más nueva.

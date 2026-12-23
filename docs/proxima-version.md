@@ -19,11 +19,11 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### El pueblo vive
 
-- **1. Caminan de una escena a otra**. Al cambiar la hora, cada quien deja lo que hacía, camina a su nuevo sitio y saluda a quien se encuentra. Es el cambio que más se nota y casi todo lo demás se apoya en él.
+- **1. Caminan de una escena a otra** (hecha en el [467](campamentos/467-de-una-escena-a-otra-a-pie.md)). Al cambiar la hora, cada quien deja lo que hacía, camina a su nuevo sitio y saluda a quien se encuentra. Es el cambio que más se nota y casi todo lo demás se apoya en él.
 - **2. Juntos, no solo al lado**. La abuela tapa a la osezna con su paraguas. En la cena se pasan los platos. El 17 de junio, el osezno va en hombros. Son gestos entre dos, que hoy casi no hay.
-- **3. El farolero sale a trabajar**. El osito que vive en la barra de abajo baja a la plaza cuando oscurece y prende los faroles uno por uno. Al terminar vuelve a su lugar en la barra.
-- **4. El perro sigue al cartero**. Los animales también caminan: el perro va detrás del cartero, el gato se baja de la banca y la venada entra del bosque con su cría.
-- **5. El pueblo despierta y se duerme**. La panadera prende el horno a las cuatro y sale humo. De noche las ventanas se apagan una por una, y la última es la de la maestra.
+- **3. El farolero sale a trabajar** (hecha en el [468](campamentos/468-detalles-vivos.md)). El osito que vive en la barra de abajo baja a la plaza cuando oscurece y prende los faroles uno por uno. Al terminar vuelve a su lugar en la barra.
+- **4. El perro sigue al cartero** (hecha en el [468](campamentos/468-detalles-vivos.md)). Los animales también caminan: el perro va detrás del cartero, el gato se baja de la banca y la venada entra del bosque con su cría.
+- **5. El pueblo despierta y se duerme** (hecha en el [468](campamentos/468-detalles-vivos.md)). La panadera prende el horno a las cuatro y sale humo. De noche las ventanas se apagan una por una, y la última es la de la maestra.
 - **6. Una obra que dura un mes**. El pueblo construye algo entre todos, por ejemplo una biblioteca. Cada día hay un poco más: andamios, techo, pintura. El último día la inauguran y se queda para siempre.
 
 ### La montaña y tú
@@ -41,17 +41,17 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### Gráficos dentro del mismo valle
 
-- **14. Sats por dólar viaja en teleférico** (en marcha, 464). La línea es el cable y la cabina va en el precio de hoy. Si tocas otra fecha, la cabina baja o sube hasta ahí.
-- **15. El tren trae los bloques** (en marcha, 464). En «Pulso de la red», cada vagón es un bloque. Cuando se mina uno nuevo, el tren pita y se engancha un vagón más. Los que esperan están en el andén.
-- **16. La más barata y la más cara** (en marcha, 464). El precio más bajo del año, junto a la laguna; el más alto, en la cumbre.
-- **17. Año por año es un bosque** (en marcha, 464). Cada mes es un pino y su altura es lo que juntaste. Al pasar a otro año caminas por el bosque, y el mes en curso todavía está creciendo.
+- **14. Sats por dólar viaja en teleférico** (hecha en el [464](campamentos/464-graficos-dentro-del-valle.md)). La línea es el cable y la cabina va en el precio de hoy. Si tocas otra fecha, la cabina baja o sube hasta ahí.
+- **15. El tren trae los bloques** (hecha en el [464](campamentos/464-graficos-dentro-del-valle.md)). En «Pulso de la red», cada vagón es un bloque. Cuando se mina uno nuevo, el tren pita y se engancha un vagón más. Los que esperan están en el andén.
+- **16. La más barata y la más cara** (hecha en el [464](campamentos/464-graficos-dentro-del-valle.md)). El precio más bajo del año, junto a la laguna; el más alto, en la cumbre.
+- **17. Año por año es un bosque** (hecha en el [464](campamentos/464-graficos-dentro-del-valle.md)). Cada mes es un pino y su altura es lo que juntaste. Al pasar a otro año caminas por el bosque, y el mes en curso todavía está creciendo.
 
 ### Que se oiga, y que se vea en grande
 
-- **18. Cada escena con su sonido** (en marcha, 465). Hecho con código, sin grabaciones. Empiezan apagados y cambiarían solos con lo que pasa en el valle.
+- **18. Cada escena con su sonido** (hecha en el [465](campamentos/465-el-valle-suena.md)). Hecho con código, sin grabaciones. Empiezan apagados y cambiarían solos con lo que pasa en el valle.
 - **19. El valle en 3D en la tele**. La sala ya tiene su vista, con fotos del valle. En vivo se verían la plaza, el tren y las fiestas moviéndose. Primero hay que probar si tu tele lo aguanta.
-- **20. El valle mientras no tocas nada** (en marcha, 465). Si dejas la app abierta en el monitor unos minutos, los menús y los números se van y queda el valle con la hora. Al mover el ratón, todo vuelve.
-- **21. Un director de cámara** (en marcha, 465). El Modo ambiental recorre siempre los mismos lugares, en el mismo orden. Con esto escogería el plano según lo que esté pasando.
+- **20. El valle mientras no tocas nada** (hecha en el [465](campamentos/465-el-valle-suena.md)). Si dejas la app abierta en el monitor unos minutos, los menús y los números se van y queda el valle con la hora. Al mover el ratón, todo vuelve.
+- **21. Un director de cámara** (hecha en el [465](campamentos/465-el-valle-suena.md)). El Modo ambiental recorre siempre los mismos lugares, en el mismo orden. Con esto escogería el plano según lo que esté pasando.
 
 ### La familia y los recuerdos
 
@@ -108,12 +108,12 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### Detalles chiquitos
 
-- **57. Huellas y vaho**. Tus huellas quedan un rato en el sendero después de anotar una compra. En las madrugadas de diciembre a todos les sale vaho al hablar.
-- **58. El reloj de la torre da la hora**. La hora de verdad, en la torre de la iglesia, con una campanada suave a las seis, a las doce y otra vez a las seis.
-- **59. El perro oye el tren**. Levanta una oreja antes de que pite y ladea la cabeza. El gato, en cambio, ni se inmuta.
-- **60. Los tejados gotean**. Cuando para de llover sigue goteando un rato, sale un poco de vapor del suelo y los pájaros vuelven de uno en uno.
-- **61. Te voltean a ver**. Si dejas el ratón quieto cerca de alguien, levanta la vista y te saluda con la cabeza. Luego sigue en lo suyo.
-- **62. Cada quien con su maña**. La abuela busca la sombra a mediodía, el cartero se sacude los zapatos, la maestra se acomoda los lentes y el músico afina antes de tocar.
+- **57. Huellas y vaho** (hecha en el [468](campamentos/468-detalles-vivos.md)). Tus huellas quedan un rato en el sendero después de anotar una compra. En las madrugadas de diciembre a todos les sale vaho al hablar.
+- **58. El reloj de la torre da la hora** (hecha en el [468](campamentos/468-detalles-vivos.md)). La hora de verdad, en la torre de la iglesia, con una campanada suave a las seis, a las doce y otra vez a las seis.
+- **59. El perro oye el tren** (hecha en el [468](campamentos/468-detalles-vivos.md)). Levanta una oreja antes de que pite y ladea la cabeza. El gato, en cambio, ni se inmuta.
+- **60. Los tejados gotean** (hecha en el [468](campamentos/468-detalles-vivos.md)). Cuando para de llover sigue goteando un rato, sale un poco de vapor del suelo y los pájaros vuelven de uno en uno.
+- **61. Te voltean a ver** (hecha en el [468](campamentos/468-detalles-vivos.md)). Si dejas el ratón quieto cerca de alguien, levanta la vista y te saluda con la cabeza. Luego sigue en lo suyo.
+- **62. Cada quien con su maña** (hecha en el [468](campamentos/468-detalles-vivos.md)). La abuela busca la sombra a mediodía, el cartero se sacude los zapatos, la maestra se acomoda los lentes y el músico afina antes de tocar.
 
 ## La segunda tanda (63 a 100)
 
@@ -122,8 +122,8 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **63. Las pestañas son lugares**. Al cambiar de pestaña, la cámara viaja a otro sitio del pueblo y ese sitio queda arriba. Así cada parte de la app tiene su propio lugar y no siempre la misma portada.
 - **64. La isla del faro**. Una islita en el lago con su faro y la casa del farero. De noche la luz da vueltas despacio y pasa por el agua, el puente y la falda de la montaña.
 - **65. La cueva detrás de la cascada**. La cascada esconde una entrada. Adentro hay cristales de colores, uno por cada campamento que alcanzaste, y el farolero te alumbra el camino.
-- **66. Nieve en la cumbre**. De diciembre a enero nieva allá arriba, solo arriba. Los tres hacen un muñeco, le prestan un gorro y se tiran bolas de nieve.
-- **67. Amanece con neblina**. Algunas mañanas de noviembre a enero el pueblo amanece entre neblina y asoman los tejados. Se va levantando sola mientras sube el sol.
+- **66. Nieve en la cumbre** (hecha en el [468](campamentos/468-detalles-vivos.md)). De diciembre a enero nieva allá arriba, solo arriba. Los tres hacen un muñeco, le prestan un gorro y se tiran bolas de nieve.
+- **67. Amanece con neblina** (hecha en el [468](campamentos/468-detalles-vivos.md)). Algunas mañanas de noviembre a enero el pueblo amanece entre neblina y asoman los tejados. Se va levantando sola mientras sube el sol.
 - **68. Súbete al teleférico**. Tocas la cabina y haces el viaje completo por dentro, con alguien del pueblo al lado. Sirve también como paseo tranquilo cuando dejas la app abierta.
 - **69. La fogata del viernes**. Los viernes por la noche encienden una fogata en el prado. El músico toca, los pequeños queman bombones y la abuela cuenta algo.
 - **70. La vista desde arriba**. Tocas la cumbre y te sientas con los tres a mirar lo que quedó abajo: el pueblo encendido, el cafetal y el lago.

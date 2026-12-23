@@ -23,9 +23,24 @@ export function diaDelValle({ fauna = '', traje, cumple = false } = {}) {
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(C.dia()), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(C.dia(), C.hora()).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
     tiempo: tiempoDelValle(raiz.dataset, C.marNiebla(C.hora(), C.dia())), luna: C.faseLunar(),
+    santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(C.dia())), // la campana calla
     // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
     invierno: () => ({ ...invierno(C.dia(), C.hora()), luces: luces(C.dia(), C.hora(), document.documentElement.dataset.turno) }),
   };
+}
+
+/**
+ * Los segundos desde las doce de la noche (negativos antes): con ellos el pueblo come sus uvas el 31 a la hora en punto (fin-de-ano.js), y
+ * la campana da la hora. Con la hora puesta a mano (`libro.hora`), el segundero corre desde que se abrió la app. Con la luz elegida en el
+ * Modo ambiental se queda quieto: esa hora no pasa, y la campana no la da.
+ */
+const abierta = performance.now();
+export function desdeLasDoce() {
+  const h = window.libroCielo.hora();
+  let fija = false;
+  try { fija = localStorage.getItem('libro.hora') !== null; } catch { /* sin almacenamiento */ }
+  const s = h * 3600 + (window.libroCielo.horaPrestada() ? 0 : fija ? (performance.now() - abierta) / 1000 : (Date.now() % 60000) / 1000);
+  return s > 43200 ? s - 86400 : s;
 }
 
 /** Quién está en la laguna. `pesca`: si el pescador se ve de verdad en el muelle; en una fiesta baja a la plaza. @returns {[string, string]} */
@@ -49,6 +64,7 @@ export const MOMENTOS = {
   amanece: ['Pan francés y café', 'La panadera sale con la primera canasta. Alguien todavía bosteza.'],
   clases: ['La clase en la plaza', 'La maestra señala la pizarra y los oseznos levantan la patita por turnos.'],
   mercado: ['Día de mercado', 'Tomates, guineos, elotes y naranjas en su manta. Los oseznos escogen.'],
+  sombra: ['El sol de mediodía', 'La abuela se pasó a la sombra de la ceiba y se echa aire con su soplador.'],
   siesta: ['La hora de la siesta', 'El osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.'],
   trompo: ['Tarde de trompos', 'Dos trompos bailan en el suelo. Gana el que cae de último.'],
   fresca: ['Chocolate y plática', 'Los mayores conversan y los oseznos persiguen luciérnagas. No alcanzan ninguna.'],

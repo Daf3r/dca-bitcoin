@@ -22,12 +22,12 @@ const LADO = {
 /** El momento de la plaza de los turnos del calendario que se oyen. Es el mismo reparto de `valle3d/fuente` (`valle_3d.mjs` los compara);
  * hace falta aquí porque el valle dibujado no carga el 3D. */
 const DE_TURNO = {
-  'tp-posada': 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'espera', 'nb-doce': 'doce', 'f31-doce': 'doce', 'nb-tamales': 'tamales', 'n25-recalentado': 'recalentado',
+  'tp-posada': 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde', 'nb-tamales': 'tamales', 'n25-recalentado': 'recalentado',
   misa: 'domingo', 'ag-misa': 'domingo', 'i12-iglesia': 'domingo', 'sr-ramos': 'ramos', 'sr-vuelta': 'ramos', 'ss-silencio': 'silencio', 'm10-mananitas': 'mananitas', 'm10-flores': 'mananitas', 'm10-visita': 'mananitas', 'm10-mesa': 'almuerzo',
   'ag-almuerzo': 'almuerzo', 'ag-elotes': 'elotes', 'n1-plaza': 'elotes', 'ag-plaza': 'baile', 'p14-farolitos': 'farolitos', 'vi-boda': 'boda', 'd-velitas': 'velitas', 'tp-atolada': 'atolada', 'tp-cuentos': 'cuentos', duerme: 'noche',
 };
 /** Con qué aire toca la guitarra; lo demás, suave. */
-const ALEGRE = new Set(['posada', 'cena', 'doce', 'espera', 'recalentado', 'mananitas', 'almuerzo', 'elotes', 'baile', 'farolitos', 'boda', 'plaza', 'meta', 'musicos', 'cumple', 'amistad', 'pizza', 'moneda', 'cruz', 'mercado']);
+const ALEGRE = new Set(['posada', 'cena', 'doce', 'finde', 'recalentado', 'mananitas', 'almuerzo', 'elotes', 'baile', 'farolitos', 'boda', 'plaza', 'meta', 'musicos', 'cumple', 'amistad', 'pizza', 'moneda', 'cruz', 'mercado']);
 /** Los ratos en que hay música aunque nadie diga si el músico está (en el valle dibujado no siempre se le ve). */
 const CON_MUSICA = new Set([...ALEGRE, 'misa', 'domingo', 'ramos', 'velitas', 'fresca', 'cuentos']);
 const CON_FUEGO = { pupusas: 1, tamales: 0.8, elotes: 1, abrigo: 1, calabiuza: 1, atolada: 0.8, fresco: 0.4 };
@@ -35,6 +35,9 @@ const CON_TAMBOR = new Set(['desfile', 'meta', 'musicos']);
 /** Cómo repica: llamando a misa o de fiesta. */
 const CON_CAMPANA = { misa: 'misa', domingo: 'misa', ramos: 'misa', boda: 'fiesta', doce: 'fiesta', meta: 'fiesta' };
 
+/** Cada cuánto da la torre un toque de la hora y, la noche del 31, una uva; y lo que duran las doce. En segundos; los mismos de `valle3d/fuente` (`fin-de-ano.js`, `detalles.js`). */
+export const TOQUE = 2.3, UVA = 3;
+const UVAS = 12 * UVA;
 const tope = (x) => Math.max(0, Math.min(1, x));
 const entre = (a, b, x) => { const k = tope((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 /** Cuánta noche hay para los grillos (1) y para los pájaros (0). */
@@ -69,13 +72,13 @@ export function escenaSonora(d) {
     lado[k] = LADO[lugar]?.[k] ?? 0;
   }
   if (tren !== null) lado.tren = Math.round((lado.tren + (tren - 0.6) * 0.7) * 100) / 100;
-  return { momento: m, capas, lado, aire: ALEGRE.has(m) ? 'alegre' : 'suave', campana: santo ? '' : CON_CAMPANA[m] ?? '', lejos: lugar === 'plaza' ? 0 : lugar === 'cumbre' ? 1 : 0.5 };
+  return { momento: m, capas, lado, aire: ALEGRE.has(m) ? 'alegre' : 'suave', campana: santo ? '' : m === 'finde' ? (h * 3600 > UVAS && h < 0.5 ? 'fiesta' : '') : CON_CAMPANA[m] ?? '', lejos: lugar === 'plaza' ? 0 : lugar === 'cumbre' ? 1 : 0.5 };
 }
 
 /** Los toques de la campana entre dos lecturas del reloj: los de la hora si se acaba de pasar por ella. De 22:00 a 5:00 el pueblo duerme, y en
- * Jueves y Viernes Santo calla. Un salto (la luz elegida a mano) no toca nada. */
-export function toquesDeHora(antes, h, santo = false) {
+ * Jueves y Viernes Santo calla. La noche del 31 (`uvas`) sí da las doce. Un salto (la luz elegida a mano) no toca nada. */
+export function toquesDeHora(antes, h, santo = false, uvas = false) {
   const pasa = (h - antes + 24) % 24, en = Math.floor(h);
-  if (santo || !(pasa > 0 && pasa < 0.1) || Math.floor(antes) === en || en >= 22 || en < 5) return 0;
+  if (santo || !(pasa > 0 && pasa < 0.1) || Math.floor(antes) === en || ((en >= 22 || en < 5) && !(uvas && en === 0))) return 0;
   return en % 12 || 12;
 }

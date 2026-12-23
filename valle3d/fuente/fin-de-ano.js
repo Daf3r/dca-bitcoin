@@ -2,6 +2,7 @@
 // abrazos. Lo lleva la hora de verdad (`reloj`: los segundos desde las doce, negativos antes), así que va todo seguido, nadie cambia de sitio y
 // quien abre la app a las 12:10 los encuentra ya abrazándose.
 import * as T from 'three';
+import { meneo } from './detalles.js';
 import { arma, enCapa } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { PISO } from './pueblo.js';
@@ -134,7 +135,7 @@ export function finDeAno({ pieza, lleva, chispa, conChispa, abraza, brasas, relo
       return Object.values(tazas);
     },
     /** La campana, golpe a golpe: el ángulo al que cuelga. Después de las doce repica. */
-    get golpe() { if (u < 0 || u > FIN + 1) return null; const f = u % GOLPE; return (u < FIN ? 0.62 : 0) * exp(-1.15 * f) * cos(f * 4.6); },
+    get golpe() { return u < 0 || u > FIN ? null : meneo(u % GOLPE); },
     campana: () => (u > FIN && u < 1800 ? 1 : 0),
     /** Mientras esperan y suenan las campanadas, el cielo calla. */
     get calla() { return u > -20 && u < FIN; },

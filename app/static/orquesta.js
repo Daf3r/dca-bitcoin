@@ -308,11 +308,11 @@ export function orquesta(c, { salida = c.destination, azar = Math.random } = {})
         }
       }
     },
-    /** La hora: tantos toques como diga el reloj. */
-    hora(n, t = c.currentTime + 0.1) {
+    /** La hora: tantos toques como diga el reloj, uno cada `cada` segundos. */
+    hora(n, t = c.currentTime + 0.1, cada = 2.3) {
       const q = capa('campana', t);
-      for (let i = 0; i < n; i++) campana(q.entrada, t + i * 2.3, 0.62);
-      q.sigue = Math.max(q.sigue, t + n * 2.3 + 6);
+      for (let i = 0; i < n; i++) campana(q.entrada, t + i * cada, 0.62);
+      q.sigue = Math.max(q.sigue, t + n * cada + (cada > 2.5 ? 0.4 : 6));
     },
     silba(t = c.currentTime + 0.05) { silbato(capa('tren', t).entrada, t); },
     /** Lo que suena al tocar algo del paisaje. */

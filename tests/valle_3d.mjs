@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { escenaSonora } from '../app/static/escenas-sonoras.js';
-import { fechaEspecial, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
+import { fechaEspecial, invierno, luces, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
 import { pagina, servidor } from './segunda_base.mjs';
 
 // ---------------------------------------------------------------- las cuentas, sin navegador
@@ -27,6 +27,15 @@ assert.ok(agua.lluvia === 1 && agua.gris === 1 && agua.viento === 1);
 const arco = tiempoDelValle({ tiempo: 'escampa', viento: 'calma', arcos: '2', suelo: 'charcos' });
 assert.ok(arco.lluvia === 0 && arco.arco === 1 && arco.doble === 1 && arco.charcos === 1);
 for (const v of [seco, agua, arco]) for (const [k, n] of Object.entries(v)) assert.ok(n >= 0 && n <= 1, `${k} va de 0 a 1`);
+// (468) El frío: abajo no nieva nunca; arriba, del 1 de diciembre al 31 de enero. La neblina, unas mañanas sí y otras no, y nunca pasa de las nueve.
+assert.deepEqual([invierno('2026-12-24', 20).nieva, invierno('2026-12-24', 20).nevada, invierno('2026-11-30', 20).nevada, invierno('2027-02-01', 9).nevada], [1, 1, 0, 0]);
+assert.ok(invierno('2026-12-20', 5).frio === 1 && invierno('2026-12-20', 13).frio === 0 && invierno('2026-07-20', 5).frio === 0, 'el vaho, en las madrugadas frías');
+const brumas = Array.from({ length: 31 }, (_, i) => invierno(`2027-01-${String(i + 1).padStart(2, '0')}`, 6.2).neblina), nevadas = Array.from({ length: 31 }, (_, i) => invierno(`2027-01-${String(i + 1).padStart(2, '0')}`, 8).nieva);
+for (const [que, l] of [['neblina', brumas], ['nieve', nevadas]]) { const n = l.filter((v) => v > 0.5).length; assert.ok(n > 4 && n < 24, `${que}: ${n} de 31 mañanas`); }
+assert.ok(Array.from({ length: 31 }, (_, i) => invierno(`2027-01-${String(i + 1).padStart(2, '0')}`, 9).neblina).every((v) => v === 0));
+// (468) Las luces: a las 22:50 solo queda la ventana de la maestra; en una noche de fiesta no se apaga nadie; el horno, de madrugada y nunca en lunes.
+assert.deepEqual([luces('2027-03-02', 22.9).ventanas, luces('2027-03-02', 22.9).maestra, luces('2027-03-02', 23.5).maestra, luces('2026-12-24', 23, 'nb-misa').ventanas], [0, 1, 0, 1]);
+assert.ok(luces('2027-03-02', 5).horno === 1 && luces('2027-03-01', 5).horno === 0 && luces('2027-03-02', 17.6).sale && !luces('2027-03-02', 16).sale);
 // Cada momento tiene su ficha (docs/valle-3d-guiones.md): regla del dueño.
 const ficha = await readFile(new URL('../docs/valle-3d-guiones.md', import.meta.url), 'utf8');
 
@@ -89,7 +98,7 @@ try {
   const carteles = await readFile(new URL('../app/static/dia-3d.js', import.meta.url), 'utf8');
   assert.deepEqual([...Object.values(sabe), 'fresco', 'abrigo', 'aire', 'plaza', 'meta'].filter((m) => !carteles.includes(`\n  ${m}: [`)), [], 'un momento sin cartel en dia-3d.js');
   // Estos turnos son de cada quien en lo suyo (vida.js); cualquier otro nuevo necesita su guion.
-  const SUYO = ['mananaLibre', 'tortillas', 'salida', 'e1-visitas', 'e1-fresca', 'e1-polvora', 'sg-solo', 'sg-lago', 'sg-vuelven', 'd-vacio', 'i12-plaza', 'i12-vuelta', 'vi-viajero', 'vi-aguacero', 'n25-polvora', 'n25-paseo', 'n25-fresca', 'nb-madruga', 'f31-estreno'];
+  const SUYO = ['mananaLibre', 'e1-visitas', 'e1-fresca', 'e1-polvora', 'sg-solo', 'sg-lago', 'sg-vuelven', 'd-vacio', 'i12-plaza', 'i12-vuelta', 'vi-viajero', 'vi-aguacero', 'n25-polvora', 'n25-paseo', 'n25-fresca', 'nb-madruga', 'f31-estreno'];
   assert.deepEqual(turnos.filter((t) => t && !sabe[t] && !SUYO.includes(t)), [], 'un turno del calendario sin guion en 3D');
   const nombres = [...new Set(Object.values(sabe))];
   assert.deepEqual(nombres.filter((m) => !ficha.includes(`\`${m}\``)), [], 'un momento sin ficha en docs/valle-3d-guiones.md');
@@ -124,6 +133,33 @@ try {
   });
   assert.deepEqual(aPie.mal, [], 'los vecinos caminan de una escena a otra');
   assert.ok(aPie.anduvo > 600, `casi nadie caminó: ${aPie.anduvo}`);
+  // (468) Los detalles vivos: el ratón quieto, las huellas, los pájaros que vuelven y los animales de la plaza. El reloj corre sin pintar.
+  const vivo = await p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), R = {}, espera = (ms) => new Promise((s) => setTimeout(s, ms));
+    Object.assign(lienzo.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', zIndex: 99 });
+    document.body.append(lienzo);
+    const v = await V.montar(lienzo, { caja: () => [420, 260], hora: 'dia', vista: 'plaza', t: 20, fijo: true, altitud: 0.4, dia: { turno: '', tiempo: {} } });
+    const corre = async (s) => { const t0 = v.suena.t, e = Date.now(); while (v.suena.t - t0 < s && Date.now() - e < 40000) await espera(20); };
+    const busca = (quien) => { for (let y = 40; y < 250; y += 5) for (let x = 8; x < 415; x += 5) if (v.quien(x, y)?.quien === quien) return [(x / 420) * 2 - 1, 1 - (y / 260) * 2]; return null; };
+    const abuela = busca('abuela');
+    v.raton(...abuela);
+    await corre(0.4); R.pronto = v.mira;
+    await corre(1.2); R.mira = v.mira;
+    await corre(5); R.despues = v.mira;
+    v.raton(abuela[0] + 0.02, abuela[1]); await corre(1.5); R.otraVez = v.mira; // sigue encima de la misma: no insiste
+    R.antes = v.huellas; v.sube(0.46, 2000); await corre(3); R.huellas = v.huellas;
+    v.ponDia({ tiempo: { lluvia: 1, gris: 1, charcos: 0.5 } }); await corre(6); R.lloviendo = v.pajaros;
+    v.ponDia({ tiempo: { charcos: 1 } });
+    R.vuelven = [];
+    for (let i = 0; i < 12; i++) { await corre(2.4); R.vuelven.push(v.pajaros); }
+    v.ponDia({ tiempo: { lluvia: 1, charcos: 0.5 } }); await corre(13); R.seVan = v.pajaros;
+    v.destruye(); lienzo.remove();
+    return R;
+  });
+  assert.deepEqual([vivo.pronto, vivo.mira, vivo.despues, vivo.otraVez], ['', 'La abuela', '', ''], 'con el ratón quieto, voltea una vez');
+  assert.ok(vivo.antes === 0 && vivo.huellas >= 2 && vivo.huellas < 30, `huellas: ${vivo.huellas}`);
+  assert.deepEqual([vivo.lloviendo, vivo.vuelven.at(-1), vivo.seVan], [0, 5, 0], JSON.stringify(vivo));
+  assert.ok(vivo.vuelven.every((n, i) => !i || (n >= vivo.vuelven[i - 1] && n - vivo.vuelven[i - 1] <= 1)), `vuelven de uno en uno: ${vivo.vuelven}`);
   // En la app: se enciende, sigue al reloj con la página abierta y no deja errores.
   await cerrar();
   await b.close(); // (sin tarjeta gráfica, la escena suelta tarda en irse: la app se abre en un navegador limpio)

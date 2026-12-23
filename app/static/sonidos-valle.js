@@ -6,7 +6,7 @@ const CADA = 300, ADELANTO = 1.6;
 export const diaSanto = () => ['jueves', 'viernes'].includes(window.libroCielo.fiestaDelAnio(window.libroCielo.dia()));
 
 /**
- * @param {() => { lugar?: string, momento?: string, musica?: boolean, cohetes?: number, tren?: number | null }} [donde] lo que solo sabe la
+ * @param {() => { lugar?: string, momento?: string, h?: number, musica?: boolean, cohetes?: number, tren?: number | null }} [donde] lo que solo sabe la
  *   pantalla: qué lugar se mira y, con el valle en 3D, qué se ve en él ahora mismo.
  */
 export function sonidoValle(donde = () => ({})) {
@@ -24,10 +24,10 @@ export function sonidoValle(donde = () => ({})) {
     clearTimeout(latido);
     const d = mira(), tren = d.tren ?? null;
     orq.pon(reglas.escenaSonora(d));
-    // La hora en punto, contada por la torre.
-    const toques = reglas.toquesDeHora(antes, d.h, d.santo);
-    antes = d.h;
-    if (toques) orq.hora(toques);
+    // La hora en punto, contada por la torre. Se mira un segundo antes, para que el primer golpe caiga a la vez que se ve.
+    const luego = (d.h + 1 / 3600) % 24, uvas = reglas.momentoSonoro(d) === 'finde', toques = reglas.toquesDeHora(antes, luego, d.santo, uvas);
+    antes = luego;
+    if (toques) orq.hora(toques, ctx.currentTime + Math.max(0.03, 1 - (luego % 1) * 3600), uvas ? reglas.UVA : reglas.TOQUE);
     // El tren silba una vez, antes de entrar al túnel.
     if (tren !== null && tren > 0.72 && !silbo) orq.silba();
     silbo = tren !== null && tren > 0.72;
@@ -44,7 +44,7 @@ export function sonidoValle(donde = () => ({})) {
       const [, o, e, d] = await Promise.all([c.resume(), pide('./orquesta.js'), pide('./escenas-sonoras.js'), pide('./dia-3d.js')]);
       if (ctx !== c) return;
       [orq, reglas, dia] = [o.orquesta(c), e, d];
-      antes = window.libroCielo.hora();
+      antes = mira().h;
       silbo = false;
       orq.abre();
       cambiar();

@@ -34,8 +34,17 @@ function aguja(largo, a) {
   s.moveTo(-a * 0.7, -0.16).lineTo(-a, largo * 0.55).lineTo(0, largo).lineTo(a, largo * 0.55).lineTo(a * 0.7, -0.16).lineTo(-a * 0.7, -0.16);
   return s;
 }
-/** La campana de las horas en punto: a las seis, a las doce y a las seis, un minuto de campanadas. De 0 a 1. */
-export const daLaHora = (h) => ([6, 12, 18].includes(Math.floor(h)) && h % 1 < 1 / 60 ? 0.42 * (1 - paso(0.75, 1, (h % 1) * 60)) : 0);
+/**
+ * La campana da la hora, golpe a golpe: el ángulo al que cuelga, o nulo si no le toca. De 5:00 a 21:00, tantas veces como diga el reloj: es la misma
+ * cuenta que se oye con el altavoz (escenas-sonoras.js: `toquesDeHora`). De noche el pueblo duerme, y Jueves y Viernes Santo calla.
+ */
+export function daLaHora(h, calla = false) {
+  const H = Math.floor(h), s = (h - H) * 3600, n = H % 12 || 12, f = s - Math.min(n - 1, Math.floor(s / TOQUE)) * TOQUE;
+  return calla || H < 5 || H >= 22 || s > n * TOQUE + 3 ? null : meneo(f);
+}
+const TOQUE = 2.3;
+/** Lo que se mece la campana a los `f` segundos de un golpe. */
+export const meneo = (f) => 0.72 * Math.exp(-1.15 * f) * Math.sin(4.6 * f);
 
 // ── Los tejados que gotean ──
 /** Los aleros que dan a la plaza: [x de un cabo, x del otro, alto, z]. */

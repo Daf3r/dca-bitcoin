@@ -27,6 +27,9 @@ assert.deepEqual([santo.capas.guitarra, santo.capas.tambor, santo.capas.cohetes,
 assert.ok(santo.capas.fuente && santo.capas.aves, 'el agua y los pájaros siguen');
 // La campana da la hora al pasar por ella; dormido el pueblo, o con la luz elegida a mano, no.
 assert.deepEqual([[8.99, 9.001], [11.995, 12.002], [12.99, 13], [9.1, 9.2], [21.99, 22], [23.99, 0], [4.99, 5], [10, 20.5], [10, 10]].map(([a, b]) => toquesDeHora(a, b)), [9, 12, 1, 0, 0, 0, 5, 0, 0]);
+// La noche del 31 sí suenan las doce, una por uva; el repique viene después de la última y dura hasta la media.
+assert.deepEqual([toquesDeHora(23.9999, 0.0002, false, true), toquesDeHora(23.9999, 0.0002), toquesDeHora(22.99, 23, false, true)], [12, 0, 0]);
+assert.deepEqual([23.5, 0.005, 0.02, 0.7].map((h) => de({ h, turno: 'f31-doce' }).campana), ['', '', 'fiesta', '']);
 assert.equal(momentoSonoro({ turno: 'manana', animo: 'plaza' }), 'plaza');
 assert.equal(momentoSonoro({ turno: 'ag-plaza', animo: 'fresco' }), 'baile');
 assert.equal(momentoSonoro({ momento: '', turno: 'nb-misa' }), '', 'si el 3D dice que no pasa nada, no pasa nada');

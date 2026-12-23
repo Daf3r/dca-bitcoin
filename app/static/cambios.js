@@ -11,6 +11,17 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-valle-vivo',
+    items: [
+      'En el valle en 3D los vecinos caminan de una escena a otra, y el perro va detrás del cartero.',
+      'Al oscurecer, el farolero sube a la plaza y prende los faroles uno por uno.',
+      'La noche del 31, el pueblo come doce uvas: una con cada campanada.',
+      'Cada lugar del valle tiene su sonido. El altavoz empieza siempre apagado.',
+      'En Gráficos hay un teleférico, un tren y un bosque por año.',
+      'En una pantalla grande, tras cuatro minutos sin tocar nada queda solo el paisaje. Se apaga en «Tu cuenta», en Apariencia.',
+    ],
+  },
+  {
     id: '2026-12-valle-en-3d',
     items: [
       'El valle ya se puede ver en 3D. Enciéndelo en «Tu cuenta», en Apariencia.',
