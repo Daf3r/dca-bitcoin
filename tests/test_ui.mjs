@@ -3686,8 +3686,11 @@ try {
         const { ctx, p, consola } = await ent(srv, ADMIN);
         for (const t of ['resumen', 'graficos', 'historia', 'movimientos']) {
           await p.click(`#pestanas [data-pestana="${t}"]`); await p.waitForTimeout(400);
-          const sw = await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-          ok(sw, `pestañas (${nombre}): ${t} sin scroll horizontal`);
+          // Con la máquina ocupada, a los 400 ms la pestaña aún se está acomodando: se espera a que quepa y a que siga cabiendo.
+          const cabe = () => document.documentElement.scrollWidth <= document.documentElement.clientWidth;
+          await p.waitForFunction(cabe, null, { timeout: 5000 }).catch(() => {});
+          await p.waitForTimeout(200);
+          ok(await p.evaluate(cabe), `pestañas (${nombre}): ${t} sin scroll horizontal`);
         }
         await p.click('#pestanas [data-pestana="historia"]'); await p.waitForTimeout(400);
         ok(esc === 'vacio' ? await ver(p, '#dh-vacio') : await ver(p, '#dh-vistas'), `pestañas (${nombre}): la historia dice lo que corresponde`);
