@@ -17264,4 +17264,57 @@ button.fda-marco:hover { background: #fffdf6; }
 }
 @media (max-width: 480px) { .fda-pie { flex-wrap: wrap; } .fda-pie p { order: -1; flex: 1 0 100%; text-align: center; } .fda-guarda { flex: 1; } }
 
+/* 475 · La franja del año: doce meses encima de la lista, cada uno con una barrita de lo que hubo. En el monitor cabe un año por página, con
+   sus flechas; en el teléfono se desliza y el año se queda pegado a la izquierda mientras pasan sus meses. Se queda bajo la mini-cabecera al
+   bajar (menos en las pantallas bajas), así la píldora de tinta dice siempre qué mes se está viendo. */
+.franja {
+  --fr-fondo: color-mix(in srgb, var(--arista) 7%, var(--s1));
+  position: relative; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; margin: 9px 0 8px; container: franja / inline-size;
+}
+.franja::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 16px; background: var(--fr-fondo); box-shadow: var(--realce); }
+html[data-contraste="alto"] .franja::after { box-shadow: inset 0 0 0 1px var(--txt2); }
+.franja[hidden] { display: none; }
+.fr-via { position: relative; grid-column: 2; display: flex; margin: 1px; padding: 3px 0; border-radius: 15px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-left: 4rem; scrollbar-width: none; }
+.fr-ano { flex: 0 0 100%; display: flex; min-width: max-content; padding-right: 4px; }
+.fr-ano > b {
+  position: sticky; z-index: 1; left: 0; flex: none; width: 4rem; display: grid; place-items: center; margin-block: -3px;
+  background: linear-gradient(90deg, var(--fr-fondo) calc(100% - 8px), transparent); color: var(--txt); font: 640 1rem/1 var(--serif); font-variant-numeric: lining-nums tabular-nums;
+}
+.fr-mes {
+  position: relative; flex: 1 0 var(--toque); min-height: var(--toque); padding: calc(var(--toque) - 0.8125rem - 7px) 0 7px;
+  border: 0; border-radius: 13px; background: none; color: var(--txt2); font: 640 0.8125rem/1 var(--sans); cursor: pointer; touch-action: manipulation; scroll-snap-align: start;
+}
+.fr-mes small { font-size: 0; } /* el resto del nombre: se oye, no se ve */
+.fr-mes:enabled::before {
+  content: ""; position: absolute; bottom: calc(0.8125rem + 12px); left: calc(50% - 0.375rem); width: 0.75rem; height: var(--fr-alto); border-radius: 3px 3px 1px 1px; background: var(--lumbre);
+}
+.fr-mes:disabled { color: var(--txt3); font-weight: 500; cursor: default; }
+.fr-mes[aria-selected="true"] { background: var(--txt); color: var(--fondo); }
+.fr-mes[aria-selected="true"]::before { background: currentColor; }
+.fr-mes:focus-visible, html[data-contraste="alto"] .fr-mes:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: -1px; }
+.fr-paso { display: none; width: var(--toque); border: 0; border-radius: 16px; background: none; color: var(--txt); cursor: pointer; }
+.fr-paso::before { content: ""; display: block; width: 9px; height: 9px; margin: 0 auto; border: solid currentColor; border-width: 0 0 2.5px 2.5px; transform: translateX(2px) rotate(45deg); }
+#fr-despues { grid-column: 3; }
+#fr-despues::before { transform: translateX(-2px) rotate(-135deg); }
+.fr-paso:disabled { color: var(--s3); cursor: default; }
+@container franja (min-width: 46rem) { .fr-paso:not([hidden]) { display: block; } }
+@container franja (max-width: 46rem) { @media (pointer: fine) { .fr-via { scrollbar-width: thin; } } }
+@media (hover: hover) {
+  .fr-mes:not(:disabled, [aria-selected="true"]):hover, .fr-paso:not(:disabled):hover { background: color-mix(in srgb, var(--txt) 9%, transparent); color: var(--txt); }
+}
+@media (min-height: 600px) {
+  html[data-pestanas]:not([data-tv]) .franja { position: sticky; z-index: 4; top: calc(var(--toque) + env(safe-area-inset-top) + 6px); }
+  html[data-pestanas]:not([data-tv]) .franja::before { content: ""; position: absolute; z-index: -2; inset: -8px -1px auto; height: 24px; background: var(--fondo); } /* la rendija hasta la mini-cabecera */
+}
+/* Lo que recibe el foco en la lista no queda debajo de la franja. */
+.franja:not([hidden]) ~ .lista :is(button, a, summary, input) { scroll-margin-top: calc(var(--toque) + 20px); }
+#ver-antes { margin: 6px 0 10px; }
+#ver-antes[hidden] { display: none; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .fr-llega summary { animation: fr-llega 0.3s ease-out; }
+@keyframes fr-llega { from { opacity: 0.3; transform: translateY(8px); } }
+@media (forced-colors: active) {
+  .fr-mes:enabled::before { background: ButtonText; }
+  .fr-mes[aria-selected="true"] { border: 2px solid Highlight; }
+}
+
 :root { --fin-estilos: 1; }
