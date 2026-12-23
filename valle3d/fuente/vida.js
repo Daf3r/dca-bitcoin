@@ -86,8 +86,26 @@ export function vida() {
   S.renderOrder = 2;
   G.add(S);
 
+  // Las doce: miran al cielo y levantan los brazos por turnos. Quien lleva algo en la mano levanta la otra, o solo brinca.
+  const BRAZOS = { guia: 0, camisita: 0, chiquitin: 0, tu: -1, abuela: -1, globero: -1, cartero: -1, pescador: -1, osezna: 0, osezno: -1 };
+  let doce = false;
+  const enFiesta = (t, s, i, h) => {
+    const u = (t * 0.31 + i * 0.37) % 1, arriba = paso(0.08, 0.2, u) * (1 - paso(0.66, 0.8, u)), q = (t * 1.55 + i * 0.29) % 1;
+    h.cielo = 1 - (h.anda ?? 0);
+    if (s.quien in BRAZOS && !h.anda) Object.assign(h, { saluda: Math.max(arriba, h.saluda ?? 0), brazo: BRAZOS[s.quien] });
+    if (!h.anda && !h.toca && !['guia', 'camisita', 'chiquitin', 'tu', 'pescador'].includes(s.quien)) h.brinca = u > 0.2 && u < 0.66 ? q : 0;
+  };
   const centro = new T.Vector3();
+  let abrigo = null;
   return {
+    festeja(si) { doce = si; },
+    /** La ropa de Navidad: gorro para dos y bufanda para casi todos. */
+    abriga(si) {
+      if (!si) return abrigo?.forEach((p) => { p.visible = false; });
+      const de = (q) => todos.find((s) => s.quien === q), R = '#d9382f', B = '#fff1dc', V = '#2f8f5b', A = '#3f7fd0';
+      abrigo ??= [de('guia').viste('gorro'), de('osezno').viste('gorro'), de('camisita').viste('bufanda', R, B), de('chiquitin').viste('bufanda', V, B), de('tu').viste('bufanda', R, B), de('osezna').viste('bufanda', V, B), de('pescador').viste('bufanda', A, B), de('abuela').viste('bufanda', R, B)];
+      abrigo.forEach((p) => { p.visible = true; });
+    },
     grupo: G, todos, faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],
     /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o subiendo de lado. */
     ponTu({ p, s, t: d }, anda = 0) {
@@ -109,6 +127,7 @@ export function vida() {
           h.brinca = w < 1.1 && !h.anda ? (w % 0.55) / 0.55 : h.brinca;
           h.brazo ??= -1;
         }
+        if (doce && !quieto) enFiesta(t, s, i, h);
         s.anima(t, { ...h, mira });
         const p = s.obj.position, r = s.alto * (s.quien === 'tu' ? 0 : 0.78);
         S.setMatrixAt(i, M.makeScale(r, 1, r * 0.92).setPosition(p.x, p.y + 0.03, p.z + s.alto * 0.04));

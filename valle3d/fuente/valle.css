@@ -34,6 +34,9 @@ button:hover { background: #ffffff17; }
 button[aria-pressed='true'] { background: var(--crema); color: var(--tinta); }
 button:focus-visible { outline: 3px solid var(--naranja); outline-offset: 2px; }
 button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Con el ratón quieto, la barra se aparta y la plaza se ve entera. */
+.barra { transition: opacity .5s, translate .5s; }
+@media (hover: hover) and (min-width: 1181px) { :root[data-quieto] .barra:not(:focus-within) { opacity: 0; translate: 0 18px; } }
 .solo { width: 48px; padding: 0; justify-content: center; }
 
 .dice { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 8px); padding: 10px 18px; border-radius: 99px; background: var(--crema); color: var(--tinta); font-weight: 650; box-shadow: 0 8px 26px #0005; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; text-align: center; max-width: calc(100vw - 32px); }
@@ -47,19 +50,22 @@ button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke
 :root[data-foto] * { transition: none !important; }
 :root[data-estado='sin'] .barra { display: none; }
 
+@media (max-width: 1340px) and (min-width: 1181px) { button { padding: 0 12px; } }
 @media (max-width: 1180px) {
   .barra { flex-wrap: wrap; justify-content: center; border-radius: 28px; width: max-content; }
-  .barra { max-width: 660px; }
+  .barra { max-width: 760px; }
   .grupo.vistas { order: 3; flex-basis: 100%; justify-content: center; border-left: 0; padding: 0; }
 }
 @media (max-width: 560px) {
   .barra { left: 10px; right: 10px; width: auto; transform: none; gap: 4px; }
   .grupo { flex: 1; }
+  .grupo:first-child { flex-basis: 100%; }
+  .grupo:nth-child(3) { border-left: 0; padding: 0; }
   .grupo + .grupo { padding-left: 4px; }
   button { padding: 0 8px; font-size: 14px; gap: 5px; flex: 1; justify-content: center; }
   .grupo:not(.vistas) button svg { display: none; }
   #pantalla { display: none; }
-  .dice { bottom: 142px; }
+  .dice { bottom: 196px; }
   .rot { font-size: 15px; }
   .rot-cima { font-size: 17px; }
   .rot-tu { font-size: 13px; }

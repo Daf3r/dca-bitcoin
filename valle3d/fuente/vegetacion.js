@@ -203,6 +203,7 @@ export function vegetacion() {
   const h = siembra(hierba(), nor, hierbas, { sombra: false, capa: 1 }), f = siembra(flor(), nor, flores, { sombra: false, capa: 1 });
   G.add(h, f);
   G.userData.menudo = menudo;
+  G.userData.pinos = [...pinos, ...cerca].map(([x, y, z, s]) => ({ x, y, z, s }));
   G.userData.cuenta = { pinos: pinos.length + cerca.length, arboles: arboles.flat().length, matas: matas.length + cafe.length, hierbas: hierbas.length, flores: flores.length, piedras: piedras.flat().length };
   return G;
 }

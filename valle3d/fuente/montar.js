@@ -14,6 +14,7 @@ import { pueblo } from './pueblo.js';
 import { materialSuelo } from './suelo.js';
 import { altura, enCamino, mallaTerreno, rellanos } from './terreno.js';
 import { tren, viaducto } from './tren.js';
+import { ARBOL, navidad } from './navidad.js';
 import { mezcla, Modelo, paso, tope } from './util.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
@@ -61,6 +62,8 @@ export async function montar(lienzo, op) {
   [[-47.6, 4.5, 95.6, 13], [-36.9, 4.5, 95.7, 13], [-29.1, 4.5, 95.6, 13], [-22.4, 4.5, 97.3, 13], [-55.6, 4.5, 107.5, 13], [-19.2, 4.5, 105.4, 12], [-44.2, 3.3, 96.6, 9], [-36.9, 4.5, 70, 14],
     ...['cabana', 'torre', 'cumbre'].map((k) => [rellanos[k].x, rellanos[k].y + 2.6, rellanos[k].z + 2.6, 9]), via.userData.farol.map((v, i) => (i === 3 ? 10 : v)), lag.userData.farol, ...osos.faroles].forEach((l, i) => LAMPARAS[i].set(...l));
 
+  const LAMPARA6 = LAMPARAS[6].toArray(), LAMPARA7 = LAMPARAS[7].toArray();
+
   // ── «Tú»: hasta dónde llega lo recorrido ──
   const luzTu = LAMPARAS.at(-1), campos = Math.min(3, Math.max(1, op.campos ?? 3));
   let altitud = op.altitud ?? 0.7, tu = enCamino(altitud, campos), sube = null;
@@ -83,6 +86,35 @@ export async function montar(lienzo, op) {
     const marcas = new T.Mesh(m.geometria(), mate());
     marcas.castShadow = marcas.receiveShadow = true;
     e.add(marcas);
+  }
+
+  // ── La época: se arma la primera vez que hace falta; el resto del año no pesa ──
+  let dia = {}, nav = null;
+  /** @param {{ navidad?: boolean, regalos?: boolean, cohetes?: boolean | number }} d lo que toca hoy; `cohetes` de 0 a 1 entra poco a poco */
+  const ajustaNav = () => {
+    if (!nav) return;
+    for (const a of nav.puntos) a.value = r.domElement.height / 2;
+    // En vertical se mira hacia la derecha del lago: los cohetes se abren ahí.
+    nav.ancho.value.set(...(as < 1 ? [20, 170] : [-165, 130]));
+  };
+  function ponDia(d) {
+    dia = { ...dia, ...d };
+    if (dia.navidad && !nav) {
+      nav = navidad(veg.userData.pinos);
+      ajustaNav();
+      e.add(nav);
+    }
+    if (nav) {
+      nav.visible = Boolean(dia.navidad);
+      nav.regalos.visible = Boolean(dia.regalos);
+      if (FOTO) nav.fuerza.value = Number(dia.cohetes ?? 0);
+      nav.doce.visible = Boolean(dia.cohetes) || nav.fuerza.value > 0;
+      osos.festeja(Boolean(dia.navidad && dia.cohetes));
+      LAMPARAS[7].set(...(dia.navidad ? [ARBOL[0] - 0.6, 4.6, ARBOL[2] + 4, 12] : LAMPARA7));
+      LAMPARAS[6].set(...(dia.navidad ? [-32.2, 2.2, 112.4, 6] : LAMPARA6));
+    }
+    osos.abriga(Boolean(dia.navidad));
+    pide();
   }
 
   const sol = new T.DirectionalLight('#fff', 3), cen = new T.HemisphereLight('#fff', '#888', 1), rel = new T.DirectionalLight('#fff', 0.4);
@@ -259,6 +291,7 @@ export async function montar(lienzo, op) {
     const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5.2e6 / (an * al))) * NIVELES[nivel][0];
     r.setPixelRatio(dpr);
     r.setSize(an, al, false);
+    ajustaNav();
     lago.getRenderTarget().setSize(Math.round(Math.min(1280, an * 0.55)), Math.round(Math.min(1280, al * 0.55)));
     cam.aspect = as;
     cam.updateProjectionMatrix();
@@ -293,6 +326,12 @@ export async function montar(lienzo, op) {
       if (u === 1) sube = null;
     }
     U.uTiempo.value = reloj;
+    if (nav && !FOTO && nav.fuerza.value !== Number(dia.cohetes ?? 0)) {
+      // Los cohetes llegan y se van poco a poco.
+      const f = nav.fuerza, meta = Number(dia.cohetes ?? 0);
+      f.value = Math.abs(meta - f.value) < 0.02 ? meta : f.value + Math.sign(meta - f.value) * Math.min(dt * 1.4, Math.abs(meta - f.value));
+      nav.doce.visible = f.value > 0;
+    }
     tr.userData.mueve(reloj);
     lag.userData.mueve(reloj);
     osos.anima(reloj, [suave.x, suave.y], reposo.matches);
@@ -361,6 +400,7 @@ export async function montar(lienzo, op) {
   reposo.addEventListener('change', pide);
 
   mide();
+  if (op.dia) ponDia(op.dia);
   alCambiar?.();
   if (FOTO) {
     encuadra(9);
@@ -382,7 +422,7 @@ export async function montar(lienzo, op) {
     pinta(performance.now());
   }
   return {
-    mide, ve, suelta, cambiaHora, proyecta, caja, quien, pide,
+    mide, ve, suelta, cambiaHora, ponDia, proyecta, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
     /** Dónde está la cabeza del osito que acaba de saludar. */

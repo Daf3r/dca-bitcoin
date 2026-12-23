@@ -9,6 +9,8 @@ import { altura } from './terreno.js';
 import { Modelo, mezcla, mezclaColor, paso, ruido, semilla } from './util.js';
 
 export const PISO = 0.4; // altura de la plaza
+/** Dónde quedaron el alero de cada casa ([punta, punta]) y su puerta ([x, y, z, giro]), para adornarlos. */
+export const ALEROS = [], PUERTAS = [];
 const CREMA = '#fdf0d6', TEJA = ['#d4573a', '#c84a32', '#dd6a48', '#b9422e', '#e07b56'], MAD = '#8a5230', MADO = '#5d331d', MARCO = '#fff4de', NAR = '#e5793c', TEAL = '#1f8f8c';
 
 /** Un faldón de teja: canales curvos y filas que se montan unas sobre otras. El alero queda en y = 0, z = largo. */
@@ -122,6 +124,9 @@ function casa(m, v, o) {
       if (postigos) for (const k of [-1, 1]) postigo(m, s * (w / 2 + 0.05), 1.55, k * 0.68, postigos, (s * Math.PI) / 2);
     }
     m.en({ y: h - 0.02 }, () => tejado(m, w, d, alto, { semi }));
+    const punto = (px, py, pz) => new T.Vector3(px, py, pz).applyMatrix4(m.m).toArray(), za = d / 2 + 0.62;
+    ALEROS.push([punto(-w / 2 - 0.4, h - 0.46, za), punto(w / 2 + 0.4, h - 0.46, za)]);
+    PUERTAS.push([...punto(puertaEn, 1.42, d / 2 + 0.2), ry]);
     puerta(m, puertaEn, d / 2, 0.95, 1.85, pc, { enArco: arcoP });
     for (const s of vidrios) {
       const vx = puertaEn * 0.2 + s * (w / 2 - 1.05);

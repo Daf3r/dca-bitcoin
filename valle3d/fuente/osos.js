@@ -509,12 +509,37 @@ const materialContorno = () => {
   return m;
 };
 let PIEL, LINEA;
+/** Lo que se ponen encima según la época; va en el mismo esqueleto. `dy` baja la prenda en los que están sentados. */
+const PRENDAS = {
+  gorro(m, dy) {
+    m.hueso = CABEZA;
+    m.en({ y: 88.5 + dy, z: -1, rx: -0.12, rz: -0.1 }, () => {
+      m.torno([[20.5, 0], [21.5, 3], [20, 9], [15.6, 16], [10.5, 22], [6.4, 26], [0, 28]], '#d9382f', { sz: 0.92, n: 30 });
+      m.tubo([[1, 23, 0], [7, 28.5, 0.5], [15, 28, 1.5], [21.5, 21.5, 2.5], [24.5, 13.5, 3]], (t) => 7.6 - 4.4 * t, '#d9382f', { n: 12, tramos: 12 });
+      for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283; m.esfera(5, '#fffaf0', { x: Math.sin(a) * 21.4, y: 1.4 + Math.sin(i * 2.4) * 0.5, z: Math.cos(a) * 19.8, sy: 0.92, n: 11 }); }
+      m.esfera(6, '#fffaf0', { x: 25.4, y: 10.5, z: 3.2, n: 14 });
+    });
+  },
+  bufanda(m, dy, [a, b] = ['#d9382f', '#fff1dc']) {
+    m.hueso = CUERPO;
+    const raya = (x, _y, z) => (Math.floor((Math.atan2(x, z) / 6.2832 + 0.5) * 14) % 2 ? a : b);
+    m.torno([[14, 44.6], [20, 45.4], [22.4, 48.4], [21, 51.6], [15.5, 53.6]], raya, { y: dy, sz: 0.97, n: 56 });
+    // Las dos puntas, cruzadas a un lado.
+    for (const [x, y, rz, k] of [[9.5, 40, 0.14, 1], [15, 41.5, 0.42, 0.86]]) m.en({ x, y: y + dy, z: 20.4 - (k < 1 ? 2.6 : 0), rz, rx: -0.12, s: k }, () => {
+      for (let i = 0; i < 4; i++) m.bloque(8.4, 4.2, 2.6, i % 2 ? b : a, { y: 5 - i * 4, r: 0.9 });
+      for (const f of [-3, -1, 1, 3]) m.caja(0.9, 3, 0.9, i2(f, a, b), { x: f, y: -10.4 });
+    });
+  },
+};
+const i2 = (f, a, b) => (f % 4 === 1 || f % 4 === -3 ? a : b);
 const moldes = new Map();
-function molde(quien) {
-  if (moldes.has(quien)) return moldes.get(quien);
+function molde(quien, prenda, ...tonos) {
+  const clave = [quien, prenda, ...tonos].join();
+  if (moldes.has(clave)) return moldes.get(clave);
   const m = new Modelo();
   m.detalle = 0.74;
-  VESTIR[quien](m);
+  if (prenda) PRENDAS[prenda](m, SENTADOS.has(quien) ? -9 : 0, tonos.length ? tonos : undefined);
+  else VESTIR[quien](m);
   const g = m.geometria(), h = g.attributes.hueso, n = h.count, si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
     si[i * 4] = h.getX(i) % 100;
@@ -528,8 +553,8 @@ function molde(quien) {
   const c = new T.BufferGeometry();
   for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) c.setAttribute(k, g.attributes[k]);
   c.setIndex(fuera);
-  moldes.set(quien, [g, c]);
-  return moldes.get(quien);
+  moldes.set(clave, [g, c]);
+  return moldes.get(clave);
 }
 const SENTADOS = new Set(['guia', 'camisita', 'chiquitin']), PIVOTE = { globero: [33, 52, 13], osezno: [31, 74, 21] };
 
@@ -557,18 +582,18 @@ export function oso(quien, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
   obj.scale.setScalar(alto / 100);
   const [, cu, ca, bi, bd, pi, pd, oj, su] = b;
   /** `anda` (0 a 1) y `zanco` (vueltas de paso) para caminar; `saluda` y `brinca` de 0 a 1; `mira` = [x, y] hacia el puntero. */
-  const anima = (t, { anda = 0, zanco = 0, saluda = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, toca = 0, mece = 0 } = {}) => {
+  const anima = (t, { anda = 0, zanco = 0, saluda = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, toca = 0, mece = 0, cielo = 0 } = {}) => {
     const f = t + fase * 7.3, res = Math.sin(f * 1.9), w = zanco * Math.PI * 2, s = Math.sin(w), bote = Math.abs(Math.cos(w)) * anda, sal = Math.sin(Math.PI * brinca);
     cu.position.y = base0[1].y + bote * 2.6 + sal * 9;
     cu.scale.set(1 + res * 0.007, 1 + res * 0.014 - sal * 0.02, 1 + res * 0.012);
     cu.rotation.set(anda * 0.07, 0, s * 0.055 * anda + Math.sin(f * 0.61) * 0.012);
     // La cabeza va por su cuenta: mira a un lado, se queda, y vuelve.
     const lado = paso(0.25, 0.75, Math.sin(f * 0.37 + fase) * 0.5 + 0.5) * 2 - 1;
-    ca.rotation.set(-0.02 + Math.sin(f * 0.53) * 0.03 - mira[1] * 0.12 - saluda * 0.05, giro + lado * 0.2 * (1 - anda * 0.6) + mira[0] * 0.28, Math.sin(f * 0.44 + 1.3) * 0.045 + saluda * 0.09 * cual - s * 0.05 * anda);
+    ca.rotation.set(-0.02 + Math.sin(f * 0.53) * 0.03 - mira[1] * 0.12 - saluda * 0.05 - cielo * 0.26, giro + lado * 0.2 * (1 - anda * 0.6) + mira[0] * 0.28, Math.sin(f * 0.44 + 1.3) * 0.045 + saluda * 0.09 * cual - s * 0.05 * anda);
     ca.position.y = base0[2].y + res * 0.35;
     const alza = paso(0, 1, saluda), v = Math.sin(t * 9.5) * 0.32 * alza;
     for (const [h, l] of [[bi, -1], [bd, 1]]) {
-      const mio = l === cual ? alza : 0;
+      const mio = l === cual || cual === 0 ? alza : 0; // 0: los dos brazos
       h.rotation.set(-s * l * 0.55 * anda + mio * 0.04, 0, l * (res * 0.018 + sal * 0.7 + mio * 1.74) + (mio ? v : 0));
       h.scale.setScalar(1 + mio * 0.24);
     }
@@ -588,6 +613,18 @@ export function oso(quien, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
     if (quien === 'osezno') su.rotation.z = -t * 3.2 - zanco * 2;
   };
   anima(0);
-  return { obj, anima, quien, alto };
+  /** Le pone una prenda de temporada y la devuelve, para enseñarla o guardarla. */
+  const viste = (prenda, ...tonos) => {
+    const [pg, pc] = molde(quien, prenda, ...tonos), P = new T.Group(), a = new T.SkinnedMesh(pg, PIEL), l = new T.SkinnedMesh(pc, LINEA);
+    P.add(a, l);
+    a.bind(esq, new T.Matrix4());
+    l.bind(esq, new T.Matrix4());
+    a.castShadow = a.receiveShadow = true;
+    a.frustumCulled = l.frustumCulled = false;
+    P.traverse((h) => h.layers.set(1));
+    obj.add(P);
+    return P;
+  };
+  return { obj, anima, viste, quien, alto };
 }
 export const QUIENES = Object.keys(VESTIR);

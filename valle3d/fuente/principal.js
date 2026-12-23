@@ -30,6 +30,8 @@ function marca() {
   document.querySelectorAll('[data-pon-hora]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ponHora === v.hora)));
   document.querySelectorAll('[data-vista]').forEach((b) => b.setAttribute('aria-pressed', String(!v.libre && b.dataset.vista === v.vista)));
   $('#libre').setAttribute('aria-pressed', String(v.libre));
+  $('#navidad').setAttribute('aria-pressed', String(fiesta.navidad));
+  $('#doce').setAttribute('aria-pressed', String(fiesta.cohetes));
 }
 function di(t) {
   const n = $('#dice');
@@ -40,10 +42,13 @@ function di(t) {
 }
 const falla = (t) => { raiz.dataset.estado = 'sin'; aviso.textContent = t; };
 
+// La Navidad se ve puesta: es la época en que se enseña. En las capturas, solo si se pide.
+let fiesta = { navidad: FOTO ? q.has('navidad') : q.get('navidad') !== '0', regalos: q.has('regalos'), cohetes: q.has('cohetes') };
+
 async function arranca() {
   try {
     v = await montar(lienzo, {
-      caja: () => [innerWidth, innerHeight], hora: q.get('hora'), vista: q.get('vista'), t: +(q.get('t') || 0), foto: FOTO, fijo: q.has('fijo'), altitud: q.has('alt') ? +q.get('alt') : undefined, campos: q.has('campos') ? +q.get('campos') : undefined, ver: q.get('ver')?.split(',').map(Number),
+      caja: () => [innerWidth, innerHeight], hora: q.get('hora'), vista: q.get('vista'), t: +(q.get('t') || 0), foto: FOTO, fijo: q.has('fijo'), dia: fiesta, altitud: q.has('alt') ? +q.get('alt') : undefined, campos: q.has('campos') ? +q.get('campos') : undefined, ver: q.get('ver')?.split(',').map(Number),
       alPintar: rotula, alCambiar: marca, alPerder: () => falla('La tarjeta gráfica se detuvo. Recarga la página para volver al valle.'),
     });
   } catch (e) {
@@ -60,6 +65,14 @@ async function arranca() {
     addEventListener('resize', v.mide);
     document.querySelectorAll('[data-pon-hora]').forEach((b) => b.addEventListener('click', () => v.cambiaHora(b.dataset.ponHora)));
     document.querySelectorAll('[data-vista]').forEach((b) => b.addEventListener('click', () => v.ve(b.dataset.vista)));
+    const pon = (d) => { fiesta = { ...fiesta, ...d }; v.ponDia(fiesta); marca(); };
+    $('#navidad').addEventListener('click', () => pon({ navidad: !fiesta.navidad, cohetes: false, regalos: false }));
+    // Las doce de Nochebuena: de noche, con cohetes, volcancitos, los brazos arriba y los regalos de la cumbre.
+    $('#doce').addEventListener('click', () => {
+      const si = !fiesta.cohetes;
+      if (si) v.cambiaHora('noche');
+      pon({ cohetes: si, regalos: si, navidad: fiesta.navidad || si });
+    });
     $('#libre').addEventListener('click', () => {
       v.suelta();
       if (v.libre) di('Arrastra para girar, rueda o pellizco para acercarte y botón derecho para moverte.');
@@ -79,6 +92,15 @@ async function arranca() {
       else if (k === 'escape' && (v.libre || v.vista !== 'portada')) v.ve('portada');
       else if ('123'.includes(k)) v.cambiaHora(['dia', 'tarde', 'noche'][k - 1]);
     });
+    // La barra se aparta a los cuatro segundos sin mover el ratón y vuelve al moverlo.
+    let tQuieto = 0;
+    const despierta = () => {
+      delete raiz.dataset.quieto;
+      clearTimeout(tQuieto);
+      tQuieto = setTimeout(() => (raiz.dataset.quieto = '1'), 4000);
+    };
+    for (const t of ['pointermove', 'pointerdown', 'keydown', 'focusin']) addEventListener(t, despierta, { passive: true });
+    despierta();
     let aqui = null, tCur = 0;
     addEventListener('pointermove', (ev) => {
       if (ev.pointerType === 'mouse') v.raton((ev.clientX / innerWidth) * 2 - 1, 1 - (ev.clientY / innerHeight) * 2);

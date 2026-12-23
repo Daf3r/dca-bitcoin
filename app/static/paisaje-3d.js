@@ -8,6 +8,11 @@ import { altitud, escalaMontana, nombreHito } from './lib.js';
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
 const permitido = () => conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-tv') && !raiz.hasAttribute('data-sin');
 const HORA = { noche: 'noche', amanecer: 'tarde', dia: 'dia', atardecer: 'tarde' };
+/** Lo que toca según el calendario (`cielo.js` lo deja en `<html>`). Los regalos de la cumbre llegan con los cohetes del 24 y se quedan el 25. */
+const delDia = () => {
+  const { festivo } = raiz.dataset, cohetes = raiz.hasAttribute('data-cohetes');
+  return { navidad: raiz.hasAttribute('data-navidad'), regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes };
+};
 let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0;
 /** Los campamentos que se ven, de abajo arriba: el valor y su refugio en el 3D. */
 let campos = [];
@@ -108,7 +113,7 @@ async function encender() {
     puesto = esc.campos.join();
     const v = await montar(lienzo, {
       caja: () => [host.clientWidth, host.clientHeight], margen, hora: HORA[raiz.dataset.cielo], altitud: alt, campos: esc.campos.length,
-      marcas: marcas(esc).map((m) => altitud(m, esc)), alPintar: coloca, alPerder: apagar,
+      marcas: marcas(esc).map((m) => altitud(m, esc)), dia: delDia(), alPintar: coloca, alPerder: apagar,
     });
     if (lienzo !== mio) { v.destruye(); return; }
     valle = v;
@@ -143,9 +148,10 @@ function alDia() {
   if (!valle) return;
   if (!permitido()) { apagar(); return; }
   valle.cambiaHora(HORA[raiz.dataset.cielo]);
+  valle.ponDia(delDia());
   valle.pausa(raiz.hasAttribute('data-escena-fuera') || raiz.hasAttribute('data-reposo'));
 }
-new MutationObserver(alDia).observe(raiz, { attributeFilter: ['data-cielo', 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv'] });
+new MutationObserver(alDia).observe(raiz, { attributeFilter: ['data-cielo', 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-navidad', 'data-festivo', 'data-cohetes'] });
 new ResizeObserver(() => { cuadro = 0; valle?.mide(); }).observe(host);
 document.addEventListener('pointermove', (e) => {
   if (valle && e.pointerType === 'mouse') valle.raton((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
