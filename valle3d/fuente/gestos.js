@@ -37,6 +37,20 @@ export const TOMA = {
   escobaA: { en: [15, 43, 26], dedos: [-0.6, 0.2, 0.7], palma: [-0.6, 0, -0.8], polo: [36, 30, 4] },
   escobaB: { en: [1.6, 28.6, 29], dedos: [-0.6, 0.1, 0.7], palma: [-0.6, 0, -0.8], polo: [30, 14, 8] },
   junta: { en: [4.6, 37, 29], dedos: [-0.1, 0.85, 0.45], palma: [-1, 0, 0], polo: [32, 26, 6] },
+  // El resto del año (guiones.js): el paraguas junto al hombro, las patitas al fuego, dos que bailan, señalar el cielo, el hilo de la piscucha, el tambor y el garrote.
+  parasol: { en: [21, 48, 26], dedos: [-0.1, 0.12, 1], palma: [-1, 0.1, 0], polo: [38, 28, 2] },
+  calienta: { en: [13, 41, 31], dedos: [0, 0.25, 1], palma: [0, -1, 0.15], polo: [36, 26, 4] },
+  pareja: { en: [25, 50, 29], dedos: [0.1, 0.2, 1], palma: [-0.7, -0.4, 0], polo: [43, 34, 2] },
+  senala: { en: [42, 78, 14], dedos: [0.55, 0.75, 0.3], palma: [-0.4, -0.3, 0.6], polo: [47, 46, 0] },
+  hilo: { en: [22, 60, 27], dedos: [-0.35, 0.55, 0.75], palma: [-0.85, 0, 0.35], polo: [42, 38, 2] },
+  palillo: { en: [14, 47, 30], dedos: [-0.35, -0.25, 1], palma: [0, -1, -0.1], polo: [36, 32, 4] },
+  redoble: { en: [18, 60, 27], dedos: [-0.3, 0.35, 1], palma: [0, -1, 0.2], polo: [40, 42, 4] },
+  libroA: { en: [12, 42, 29], dedos: [-0.2, 0.25, 0.9], palma: [-0.3, 1, -0.1], polo: [36, 26, 4] },
+  libroB: { en: [12, 42, 29], dedos: [-0.2, 0.25, 0.9], palma: [-0.3, 1, -0.1], polo: [36, 26, 4] },
+  boca: { en: [13, 47, 33], dedos: [-0.5, 0.35, 0.7], palma: [-0.8, 0, -0.4], polo: [38, 32, 6] },
+  garroteA: { en: [17, 52, 28], dedos: [-0.5, 0.3, 0.8], palma: [-0.7, 0, -0.6], polo: [40, 36, 4] },
+  garroteB: { en: [2, 46, 30], dedos: [-0.6, 0.3, 0.7], palma: [-0.6, 0, -0.8], polo: [32, 26, 8] },
+  enfoca: { en: [24, 58, 22], dedos: [-0.2, 0.6, 0.75], palma: [0.2, -0.6, 0.8], polo: [38, 30, 0] },
   abre: { en: [41, 44, 15], dedos: [0.75, 0.3, 0.5], palma: [-0.35, 0.65, 0.65], polo: [38, 26, -4] },
 };
 /** Por dónde pasa lo que agarra una patita, desde la muñeca: hacia los dedos y hacia la palma. */

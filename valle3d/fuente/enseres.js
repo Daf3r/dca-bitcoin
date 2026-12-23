@@ -15,7 +15,7 @@ const materiales = () => {
   OROV ??= oroVivo();
 };
 /** De un modelo quieto, otro que alumbra y otro de oro, un grupo. Los oseznos y el espejo del lago no necesitan verlo: va en la capa 1. */
-function arma(m, v, o, sombra = true) {
+export function arma(m, v, o, sombra = true) {
   materiales();
   const G = new T.Group();
   for (const [x, mat] of [[m, MATE], [v, LUZ], [o, OROV]]) if (x?.partes.length) {
@@ -25,7 +25,7 @@ function arma(m, v, o, sombra = true) {
   }
   return G;
 }
-const enCapa = (G) => { G.traverse((h) => h.layers.set(1)); return G; };
+export const enCapa = (G) => { G.traverse((h) => h.layers.set(1)); return G; };
 
 // ── En la mano, en medidas de oso (100 = su altura) ──
 export const EN_MANO = {
@@ -42,7 +42,7 @@ export const EN_MANO = {
       for (const k of [-1.4, 0, 1.4]) m.cil(0.4, 0.2, 5, ORO, { x: k, y: -21, n: 5 });
     }));
     const G = arma(m, v);
-    G.add(halos([[x, y - 9, 6, 0.95]], '#ffb04a', 0.62));
+    G.add(halos([[x, y - 9, 6, 0.95]], `#${new T.Color(color).lerp(new T.Color('#ffb04a'), 0.4).getHexString()}`, 0.5));
     return enCapa(G);
   },
   /** La estrella de Belén que va delante, en su vara larga. */
@@ -123,7 +123,7 @@ export function chisporroteo(n = 5, cuantas = 70) {
 
 // ── En la plaza, en metros ──
 /** La mesa de la cena: mantel, tamales, pavo, ponche, pan y velas. El centro va en (0, 0, 0), a lo largo de x. */
-export function mesa() {
+export function mesa(fiesta = true) {
   const m = new Modelo(), v = new Modelo(), L = 7.6, H = 1.28, W = 1.7, az = semilla(5), Y = H + 0.05;
   for (const x of [-L / 2 + 0.35, 0, L / 2 - 0.35]) for (const z of [-W / 2 + 0.2, W / 2 - 0.2]) m.bloque(0.16, H, 0.16, MAD, { x, y: H / 2, z, r: 0.03 });
   // El mantel cae en ondas y lleva su franja.
@@ -143,12 +143,18 @@ export function mesa() {
   const tamal = (x, yy, z, ry) => m.en({ x, y: yy, z, ry }, () => m.bloque(0.42, 0.16, 0.26, az() < 0.5 ? '#3f8a4c' : '#4f9a56', { y: 0.08, r: 0.06 }).caja(0.03, 0.175, 0.275, '#d9c27a', { x: 0.08, y: 0.08 }).caja(0.43, 0.172, 0.03, '#d9c27a', { y: 0.081 }));
   m.torno([[0, 0], [0.62, 0], [0.8, 0.09], [0.8, 0.12], [0.6, 0.04]], '#c9773a', { x: -2.55, y, n: 26 });
   for (const [dx, dy, dz, r] of [[-0.3, 0.05, 0.14, 0.2], [0.16, 0.05, 0.22, -0.4], [0.34, 0.05, -0.16, 0.5], [-0.16, 0.05, -0.22, -0.2], [0.02, 0.2, 0, 0.3]]) tamal(-2.55 + dx, y + dy, dz, r);
-  // El pavo.
-  m.en({ x: 0, y }, () => {
-    m.torno([[0, 0], [0.7, 0], [0.95, 0.1], [0.93, 0.13], [0.66, 0.05]], '#f3e3bf', { n: 28, sz: 0.72 });
-    for (let i = 0; i < 12; i++) m.esfera(0.12, i % 3 ? '#58a04e' : '#e8573c', { x: Math.cos(i * 0.52) * 0.74, y: 0.12, z: Math.sin(i * 0.52) * 0.5, n: 8 });
-    m.pon(new T.SphereGeometry(1, 22, 16), '#c8772e', { y: 0.36, sx: 0.5, sy: 0.33, sz: 0.38 }).pon(new T.SphereGeometry(1, 14, 10), '#d88a3c', { y: 0.45, x: -0.06, z: 0.1, sx: 0.34, sy: 0.25, sz: 0.26 });
-    for (const k of [-1, 1]) m.pon(new T.SphereGeometry(1, 14, 10), '#c06f2a', { x: 0.36, y: 0.36, z: 0.26 * k, sx: 0.28, sy: 0.17, sz: 0.15, rz: 0.4 }).cil(0.045, 0.045, 0.3, '#fff2dc', { x: 0.66, y: 0.5, z: 0.26 * k, rz: -1.0, n: 7 }).esfera(0.075, '#fff2dc', { x: 0.79, y: 0.58, z: 0.26 * k, n: 8 });
+  // El pavo, solo en la cena de Navidad; el resto del año, una olla de sopa.
+  if (fiesta) {
+    m.en({ x: 0, y }, () => {
+      m.torno([[0, 0], [0.7, 0], [0.95, 0.1], [0.93, 0.13], [0.66, 0.05]], '#f3e3bf', { n: 28, sz: 0.72 });
+      for (let i = 0; i < 12; i++) m.esfera(0.12, i % 3 ? '#58a04e' : '#e8573c', { x: Math.cos(i * 0.52) * 0.74, y: 0.12, z: Math.sin(i * 0.52) * 0.5, n: 8 });
+      m.pon(new T.SphereGeometry(1, 22, 16), '#c8772e', { y: 0.36, sx: 0.5, sy: 0.33, sz: 0.38 }).pon(new T.SphereGeometry(1, 14, 10), '#d88a3c', { y: 0.45, x: -0.06, z: 0.1, sx: 0.34, sy: 0.25, sz: 0.26 });
+      for (const k of [-1, 1]) m.pon(new T.SphereGeometry(1, 14, 10), '#c06f2a', { x: 0.36, y: 0.36, z: 0.26 * k, sx: 0.28, sy: 0.17, sz: 0.15, rz: 0.4 }).cil(0.045, 0.045, 0.3, '#fff2dc', { x: 0.66, y: 0.5, z: 0.26 * k, rz: -1.0, n: 7 }).esfera(0.075, '#fff2dc', { x: 0.79, y: 0.58, z: 0.26 * k, n: 8 });
+    });
+  } else m.en({ y }, () => {
+    m.torno([[0, 0], [0.5, 0], [0.66, 0.14], [0.68, 0.42], [0.62, 0.42], [0.58, 0.18], [0, 0.3]], '#c9673a', { n: 28 }).cil(0.6, 0.6, 0.02, '#e8a94a', { y: 0.34, n: 26 });
+    for (const k of [-1, 1]) m.pon(new T.TorusGeometry(0.13, 0.04, 7, 14), '#a85231', { x: 0.7 * k, y: 0.3, ry: Math.PI / 2 });
+    for (let i = 0; i < 9; i++) m.esfera(0.09, ['#58a04e', '#e8573c', '#ffd35a'][i % 3], { x: Math.cos(i * 2.4) * 0.17 * i ** 0.5, y: 0.36, z: Math.sin(i * 2.4) * 0.17 * i ** 0.5, sy: 0.6, n: 8 });
   });
   // La ponchera con su cucharón, el pan y la fruta.
   m.torno([[0, 0], [0.28, 0], [0.2, 0.1], [0.46, 0.3], [0.52, 0.52], [0.47, 0.52], [0.42, 0.34], [0, 0.3]], '#2f7fa8', { x: 1.75, y, n: 26 }).cil(0.45, 0.45, 0.02, '#b3322e', { x: 1.75, y: y + 0.44, n: 26 });
@@ -165,7 +171,7 @@ export function mesa() {
     v.torno([[0, 0], [0.05, 0.05], [0.055, 0.1], [0.03, 0.19], [0, 0.26]], '#ffe7a8', { x, y: y + h + 0.02, n: 8 });
     velas.push([x, y + h + 0.14, 0.05, 0.85]);
   }
-  for (const x of [-1.3, 1.2]) for (let i = 0; i < 7; i++) m.pon(new T.SphereGeometry(1, 7, 5), i % 2 ? VERDE : '#246b44', { x: x + Math.cos(i * 0.9) * 0.24, y: y + 0.05, z: Math.sin(i * 0.9) * 0.2, sx: 0.17, sy: 0.05, sz: 0.06, ry: -i * 0.9 }).esfera(0.045, ROJO, { x: x + Math.cos(i * 0.9 + 0.4) * 0.18, y: y + 0.08, z: Math.sin(i * 0.9 + 0.4) * 0.15, n: 6 });
+  if (fiesta) for (const x of [-1.3, 1.2]) for (let i = 0; i < 7; i++) m.pon(new T.SphereGeometry(1, 7, 5), i % 2 ? VERDE : '#246b44', { x: x + Math.cos(i * 0.9) * 0.24, y: y + 0.05, z: Math.sin(i * 0.9) * 0.2, sx: 0.17, sy: 0.05, sz: 0.06, ry: -i * 0.9 }).esfera(0.045, ROJO, { x: x + Math.cos(i * 0.9 + 0.4) * 0.18, y: y + 0.08, z: Math.sin(i * 0.9 + 0.4) * 0.15, n: 6 });
   const G = arma(m, v);
   G.add(halos(velas, '#ffb04a', 0.6));
   return enCapa(G);
@@ -185,7 +191,7 @@ export function olla() {
   return enCapa(G);
 }
 /** Vaho que sube y se deshace. */
-function vapor(x, y, z, n = 9) {
+export function vapor(x, y, z, n = 9) {
   const g = new T.InstancedBufferGeometry(), b = new T.PlaneGeometry(1, 1);
   g.index = b.index;
   g.setAttribute('position', b.attributes.position);

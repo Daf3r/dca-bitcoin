@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { agua, UA } from './agua.js';
 import { caminoEncendido, halos, refugios, rio } from './camino.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
+import { clima } from './clima.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
 import { LISTAS, mezclaHoras } from './horas.js';
 import { vidaDelAgua } from './laguna.js';
@@ -17,8 +18,8 @@ import { TABLON, tablon } from './tablon.js';
 import { ESTACION, teleferico } from './teleferico.js';
 import { altura, enCamino, mallaTerreno, rellanos } from './terreno.js';
 import { tren, viaducto } from './tren.js';
-import { momentos } from './momentos.js';
-import { ARBOL, NACE, navidad } from './navidad.js';
+import { MOMENTO, momentos } from './momentos.js';
+import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
 import { mezcla, Modelo, paso, tope } from './util.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
@@ -45,7 +46,8 @@ export async function montar(lienzo, op) {
   const e = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 4, 4200);
   /** Lo pequeño no hace falta en el espejo del agua. */
   const sinEspejo = (...l) => l.forEach((o) => o.traverse((h) => { if (!h.isLight) h.layers.set(1); }));
-  e.add(cielo(), nubes());
+  const tiempo = clima();
+  e.add(cielo(), nubes(), tiempo);
   const suelo = new T.Mesh(mallaTerreno(), materialSuelo());
   suelo.castShadow = suelo.receiveShadow = true;
   const ref = refugios(), enc = caminoEncendido(), ri = rio();
@@ -155,18 +157,21 @@ export async function montar(lienzo, op) {
   }
 
   // ── La época: se arma la primera vez que hace falta; el resto del año no pesa ──
-  let dia = {}, nav = null, mom = null;
+  let dia = {}, nav = null, mom = null, cielos = null;
+  const fiesta = { value: 0 }, ancho = { value: new T.Vector2(-165, 130) };
   /**
    * Lo que toca hoy: `cohetes`, de 0 a 1, entra poco a poco; `turno`, el momento del pueblo (cielo.js); `tren` y `reyes`, lo que dura días;
+   * `tiempo`, la lluvia, el viento y lo demás de clima.js; `luna`, su fase (0 nueva, 0.5 llena);
    * `fauna`, la visita del claro; `animal`, el que marca la hora en la plaza, y `teleferico`, si viaja.
    * @param {{ fauna?: string, animal?: string, teleferico?: boolean, navidad?: boolean, regalos?: boolean, cohetes?: boolean | number, turno?: string, tren?: boolean, reyes?: number | null }} d
    */
   const ajustaNav = () => {
-    if (!nav) return;
-    for (const a of [...nav.puntos, ...(mom ? [mom.alto] : [])]) a.value = r.domElement.height / 2;
+    for (const a of [...(nav?.puntos ?? []), ...(cielos ? [cielos.userData.alto] : []), ...(mom ? mom.alto : [])]) a.value = r.domElement.height / 2;
     // En vertical se mira hacia la derecha del lago: los cohetes se abren ahí.
-    nav.ancho.value.set(...(as < 1 ? [20, 170] : [-165, 130]));
+    for (const a of [nav?.ancho, cielos && ancho]) a?.value.set(...(as < 1 ? [20, 170] : [-165, 130]));
   };
+  /** Qué toca en la plaza: la fiesta de una meta manda; luego lo del calendario, y si es un día cualquiera, lo del precio. */
+  const momentoDe = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || '');
   function ponDia(d) {
     dia = { ...dia, ...d };
     if (dia.navidad && !nav) {
@@ -174,14 +179,15 @@ export async function montar(lienzo, op) {
       ajustaNav();
       e.add(nav);
     }
-    if (dia.navidad && !mom) {
-      mom = momentos(osos);
+    const momento = momentoDe(dia);
+    if ((momento || dia.navidad) && !mom) {
+      mom = momentos(osos, FOTO);
       sinEspejo(mom.grupo);
       e.add(mom.grupo);
       ajustaNav();
     }
     if (mom) {
-      mom.pon(dia.navidad ? dia.turno : '', FOTO || !cuadro);
+      mom.pon(momento, FOTO || !cuadro, dia.meta);
       mom.ponDias(dia.navidad ? dia : {});
     }
     if (nav) {
@@ -193,8 +199,19 @@ export async function montar(lienzo, op) {
       LAMPARAS[7].set(...(dia.navidad ? [ARBOL[0] - 0.6, 4.6, ARBOL[2] + 4, 12] : LAMPARA7));
       LAMPARAS[6].set(...(dia.navidad ? [NACE[0] + 0.1, 2.2, NACE[1] + 1.2, 6] : LAMPARA6));
     }
+    // La fiesta de una meta trae sus cohetes: se preparan la primera vez.
+    if (dia.meta && !cielos) {
+      cielos = cohetes(fiesta, ancho);
+      cielos.visible = false;
+      e.add(cielos);
+      ajustaNav();
+    }
+    if (!dia.meta && !dia.navidad) osos.festeja(false);
     osos.abriga(Boolean(dia.navidad));
-    vis.pon({ fauna: dia.fauna, animal: dia.animal, solos: !(dia.navidad && dia.turno) }, FOTO || !cuadro);
+    tiempo.pon(dia.tiempo, FOTO || !cuadro);
+    if (dia.luna !== undefined) UC.uFase.value = dia.luna;
+    if (FOTO || !cuadro) alumbra();
+    vis.pon({ fauna: dia.fauna, animal: dia.animal, solos: !momento }, FOTO || !cuadro);
     pide();
   }
 
@@ -220,7 +237,9 @@ export async function montar(lienzo, op) {
     U.uNiebla.value.copy(h.niebla); U.uNieblaSol.value.copy(h.nieblaSol); U.uNieblaD.value = h.nieblaD; U.uSolVista.value.copy(h.astroEn); U.uNoche.value = h.noche; U.uFaroles.value = h.faroles; U.uLuz.value.copy(h.luz); U.uLuzDe.value.copy(h.luzDe); U.uTinte.value.copy(h.tinte);
   }
   let hora = LISTAS[op.hora] ? op.hora : 'tarde', deHora = null, aHora = null, tHora = 1, actual = LISTAS[hora];
-  ilumina(actual);
+  /** La hora con el tiempo encima: con lluvia, la luz es otra. */
+  const alumbra = () => ilumina(tiempo.hoy.gris > 0.004 ? mezclaHoras(actual, LISTAS.lluvia, paso(0, 1, tiempo.hoy.gris) * 0.88) : actual);
+  alumbra();
   function cambiaHora(k) {
     if (k === hora || !LISTAS[k]) return;
     deHora = mezclaHoras(actual, actual, 0);
@@ -374,6 +393,7 @@ export async function montar(lienzo, op) {
     const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5.2e6 / (an * al))) * NIVELES[nivel][0];
     r.setPixelRatio(dpr);
     r.setSize(an, al, false);
+    tiempo.mide(an, al, dpr);
     ajustaNav();
     lago.getRenderTarget().setSize(Math.round(Math.min(1280, an * 0.55)), Math.round(Math.min(1280, al * 0.55)));
     cam.setViewOffset(an, al - pie, 0, 0, an, al);
@@ -396,7 +416,7 @@ export async function montar(lienzo, op) {
   };
 
   // ── El bucle ──
-  let reloj = op.t || 0, antes = 0, pedido = false, viva = !document.hidden, ventana = 0, n60 = 0, lentos = 0, fps = 0;
+  let tAntes = 1, reloj = op.t || 0, antes = 0, pedido = false, viva = !document.hidden, ventana = 0, n60 = 0, lentos = 0, fps = 0;
   const pide = () => {
     if (!pedido && !FOTO && viva) {
       pedido = true;
@@ -428,10 +448,16 @@ export async function montar(lienzo, op) {
       LAMPARAS[16].copy(mom.luz);
       repica += (mom.campana - repica) * Math.min(1, dt * 0.6);
       if (FOTO) repica = mom.campana;
+      if (cielos) {
+        // En lo mejor de la fiesta, cohetes detrás de la montaña y la cumbre con los brazos arriba.
+        fiesta.value += (mom.cohetes - fiesta.value) * (FOTO ? 1 : Math.min(1, dt * 1.6));
+        cielos.visible = fiesta.value > 0.02;
+        if (!dia.navidad) osos.festeja(mom.cohetes > 0.4);
+      }
       pue.userData.campana.rotation.x = repica * 0.62 * Math.sin(reloj * 3.1);
     }
     osos.anima(reloj, [suave.x, suave.y], reposo.matches);
-    mom?.remata();
+    mom?.remata(reloj);
   }
   function pinta(ahora) {
     pedido = false;
@@ -442,8 +468,9 @@ export async function montar(lienzo, op) {
     if (tHora < 1) {
       tHora = Math.min(1, tHora + dt / (quieto ? 0.01 : 2.4));
       actual = mezclaHoras(deHora, aHora, paso(0, 1, tHora));
-      ilumina(actual);
     }
+    if (tiempo.va(quieto ? 99 : dt) || tHora < 1 || tAntes < 1) alumbra();
+    tAntes = tHora;
     encuadra(dt);
     mueve(dt);
     const cada = NIVELES[nivel][1];
@@ -553,7 +580,8 @@ export async function montar(lienzo, op) {
      */
     cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true }) {
       reloj = t;
-      ilumina(mezclaHoras(LISTAS[a], LISTAS[b], k));
+      actual = mezclaHoras(LISTAS[a], LISTAS[b], k);
+      alumbra();
       if (alt !== undefined) {
         tu = enCamino(alt, campos);
         ponTu(anda);

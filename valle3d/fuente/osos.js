@@ -579,6 +579,40 @@ const VESTIR = {
       manto(m, M1, '#fff8ec');
     });
   },
+  /** La novia: vestido marfil con encaje rosa, velo desde la corona de flores hasta la falda. */
+  novia(m) {
+    const T1 = '#fff0f3', F = '#f7b3c8';
+    base(m, { cola: false, pestanas: true, bota: '#f1c3cf', cejas: '#d2ab8c', brazos: [-1, 1].map((l) => ({ manga: T1, puno: F, largo: 0.5, codo: [27 * l, 32, 6], mano: [18 * l, 24, 19] })) }, () => {
+      prenda(m, T1, 26);
+      falda(m, T1, { r: 32, y: 5, capas: [[7.4, 2.6, '#ffffff'], [10.6, 1.4, F], [18, 1.6, '#ffffff'], [30, 2.4, F]] });
+      m.torno([[13, 44.5], [19.6, 45], [19.2, 48], [12, 52]], '#ffffff', { sz: 0.95, n: 26 });
+      m.sin(() => [-10, -5, 0, 5, 10].forEach((x) => m.esfera(1.5, F, { x, y: 45.8, z: enTorso()(x, 45.8) + 1.5, n: 8 })));
+    });
+    m.hueso = CABEZA;
+    const velo = (u, v) => {
+      const a = mezcla(-1, 1, u) * mezcla(0.62, 1.2, paso(0, 0.4, v)), f = tope(v / 0.42) * 1.5708, w = tope((v - 0.42) / 0.58), o = 1.4 * Math.sin(u * 26) * w;
+      return [Math.sin(a) * mezcla(35, 36 + 3 * w, tope(v / 0.42)), mezcla(71, 14, w) + 31.4 * Math.cos(a) * Math.cos(f), 1 - (34.5 + o) * Math.sin(f) * mezcla(1, Math.cos(a * 0.55), 0.7) + 3 * w];
+    };
+    m.pon(sabana(44, 26, velo), '#ffffff');
+    m.tubo(Array.from({ length: 41 }, (_, i) => velo(i / 40, 1)), 1.1, F, { n: 6, tramos: 80 });
+    for (const u of [0, 1]) m.tubo(Array.from({ length: 20 }, (_, i) => velo(u, i / 19)), 1, F, { n: 6, tramos: 50 });
+    for (let i = 0; i < 9; i++) {
+      const a = mezcla(-0.66, 0.66, i / 8), [x, y, z] = enCofia(a, 5, 1.02), c = ['#ffffff', F, '#fff4de'][i % 3];
+      m.en({ x, y, z: z + 1, rz: -a, rx: -0.75 }, () => { for (let k = 0; k < 5; k++) m.esfera(1, c, { x: Math.cos(k * 1.257) * 3, y: Math.sin(k * 1.257) * 3, sx: 2.6, sy: 2.6, sz: 1.4, n: 9 }); m.esfera(1.6, ORO, { z: 1.2, n: 8 }); });
+    }
+  },
+  /** El novio: chaqueta azul de noche, camisa clara, corbatín y su flor en la solapa. */
+  novio(m) {
+    const T1 = '#2e3d66';
+    base(m, { copete: true, pantalon: '#26304f', bota: '#2a1a22', brazos: [-1, 1].map((l) => ({ manga: T1, puno: '#fff6e6', codo: [28 * l, 32, 6], mano: [24 * l, 23, 13] })) }, () => {
+      prenda(m, '#fffaf0', 15);
+      saco(m, T1, { abre: 0.3, y0: 14, escote: 29, filo: '#46588c' });
+      for (const y of [21, 28, 35]) boton(m, 0, y, 1.2, '#2e3d66', 0.2);
+      for (const l of [-1, 1]) m.esfera(1, '#c4392e', { x: 5 * l, y: 47, z: 17.4, sx: 5, sy: 3.4, sz: 2, rz: 0.2 * l, n: 12 });
+      m.esfera(2, '#9e2b22', { x: 0, y: 47, z: 18.6, n: 10 });
+      m.sin(() => { const [x, y, z] = enRopa(0.72, 40, 2.4); for (let k = 0; k < 5; k++) m.esfera(1, '#ffffff', { x: x + Math.cos(k * 1.257) * 2.2, y: y + Math.sin(k * 1.257) * 2.2, z, sx: 1.9, sy: 1.9, sz: 1.2, n: 8 }); m.esfera(1.3, ORO, { x, y, z: z + 1, n: 8 }); });
+    });
+  },
   /** El osezno, de José: túnica, manto con su cordón y el bastón. */
   jose(m) {
     const T1 = '#a9743f', M1 = '#ecd9b4', C1 = '#7a4a28';

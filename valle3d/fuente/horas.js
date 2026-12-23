@@ -1,10 +1,20 @@
-// Las tres horas. Los colores del cielo son los de la app (`cielo.js: P`); la luz se ajusta para que la roca, el prado y los osos
+// Las cuatro horas, y la luz de la tarde de lluvia, que se mezcla con ellas (clima.js). Los colores del cielo son los de la app (`cielo.js: P`); la luz se ajusta para que la roca, el prado y los osos
 // queden como en su paleta (`macizo.js`). Al cambiar de hora se mezclan poco a poco.
 import * as T from 'three';
 import { rayo, OJO } from './encuadre.js';
 
 const hacia = (px, py) => rayo(px, py, 100).sub(OJO).normalize();
 export const HORAS = {
+  amanecer: {
+    cielo: ['#86b6d4', '#b4d0d8', '#f3dcc3', '#ffc596', '#fb9d78'], astro: '#fff4dc', halo: '#ffdcae', haloF: 0.75, astroEn: hacia(1625, 318), astroR: 0.03,
+    luz: '#ffcf9f', luzF: 2.85, luzDe: new T.Vector3(0.86, 0.36, 0.5), cenit: '#c3cdf0', suelo: '#b0908c', cenitF: 1.72, relleno: '#a9b8ea', rellenoF: 0.5,
+    niebla: '#f1cdb4', nieblaSol: '#ffe0b4', nieblaD: 0.00115, agua: '#6d9db4', aguaBaja: '#c9c0b4', rio: '#4a87b4', rioBajo: '#a9cbe0', espuma: '#fff6ea', brillo: '#ffeacb', nube: '#fff0e4', nubeS: '#dba79e', noche: 0.16, estrellas: 0.05, sat: 1.08, exp: 1.0, faroles: 0.4, tinte: new T.Vector3(1.03, 0.95, 1.05),
+  },
+  lluvia: {
+    cielo: ['#57718c', '#70899c', '#93a8b0', '#b7c3c0', '#d2d3c4'], astro: '#eef2ee', halo: '#dfe6e0', haloF: 0.16, astroEn: hacia(1610, 200), astroR: 0.03,
+    luz: '#dfe9f0', luzF: 1.55, luzDe: new T.Vector3(0.6, 0.78, 0.44), cenit: '#bed2e2', suelo: '#8d978c', cenitF: 2.05, relleno: '#9db6d0', rellenoF: 0.5,
+    niebla: '#a7b8bf', nieblaSol: '#c6d0cd', nieblaD: 0.0014, agua: '#3f7486', aguaBaja: '#7ba7a6', rio: '#2f6c92', rioBajo: '#7caec2', espuma: '#eef6f8', brillo: '#d5e4e9', nube: '#b1bec8', nubeS: '#697a8c', noche: 0.2, estrellas: 0, sat: 1.04, exp: 1.0, faroles: 0.75, tinte: new T.Vector3(0.95, 1.02, 1.03),
+  },
   dia: {
     cielo: ['#5fbccd', '#8fd6db', '#c4ebdf', '#fdebc0', '#ffd9a0'], astro: '#fff0b4', halo: '#ffdf8c', haloF: 0.5, astroEn: hacia(1610, 200), astroR: 0.03,
     luz: '#ffeccb', luzF: 3.35, luzDe: new T.Vector3(0.7, 0.66, 0.42), cenit: '#c3e4f2', suelo: '#b3b184', cenitF: 1.62, relleno: '#a9cfe6', rellenoF: 0.42,

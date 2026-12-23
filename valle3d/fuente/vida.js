@@ -28,8 +28,8 @@ export function sombras(n) {
 
 export function vida() {
   const G = new T.Group(), todos = [], o = rellanos.osos;
-  /** Cuántos caben a la vez: los de siempre y dos invitados (María y José en la posada). */
-  const CABEN = 16;
+  /** Cuántos caben a la vez: los de siempre y los invitados (María y José en la posada, y los novios). */
+  const CABEN = 18;
   const pon = (quien, x, y, z, op, hace) => {
     const s = oso(quien, { fase: todos.length * 1.37 + 0.4, ...op });
     s.obj.position.set(x, y, z);

@@ -26,27 +26,29 @@ function moneda(m, r, g) {
   m.torno([[0, -g / 2], [r * 0.95, -g / 2], [r, -g * 0.3], [r, g * 0.3], [r * 0.95, g / 2], [r * 0.82, g / 2], [r * 0.79, g * 0.34], [0, g * 0.34]], (x, y, z) => (Math.hypot(x, z) > r * 0.8 ? ORO : '#f7b73a'), { rx: PI / 2, n: 44 });
 }
 
+/** En su trípode. El ojo queda en x = 0, a la altura de la vista; el tubo sube hacia la derecha. */
+export function telescopio() {
+  const m = new Modelo(), px = 27, py = 58;
+  for (const a of [PI / 2 + 0.5, PI + 0.75, -0.55]) m.tubo([[px + cos(a) * 2.5, py - 5, sin(a) * 2.5], [px + cos(a) * 24, 0, sin(a) * 22]], (t) => 2.5 - 0.7 * t, MAD, { n: 10, tramos: 3 }).tubo([[px + cos(a) * 22.6, 3.4, sin(a) * 20.8], [px + cos(a) * 24, 0, sin(a) * 22]], 2.2, AZUL, { n: 10, tramos: 1 });
+  m.cil(4.4, 5.6, 5, AZUL, { x: px, y: py - 5, n: 20 }).esfera(4.2, ORO, { x: px, y: py + 0.6, n: 18 });
+  m.en({ x: px, y: py + 5, rz: 0.5 }, () => {
+    const cano = (x0, x1, r0, r1, c, n = 30) => m.torno([[0, x0], [r0 - 0.6, x0], [r0, x0 + 0.6], [r1, x1 - 0.6], [r1 - 0.6, x1], [0, x1]].map(([r, y]) => [r, -y]).reverse(), c, { rz: PI / 2, n });
+    cano(-31, -26, 3.2, 3.6, '#3a2a2a');
+    cano(-26.4, -8, 3.9, 3.9, ORO2);
+    cano(-9, 7, 5.6, 5.8, ORO);
+    cano(6, 32, 7.6, 8.4, ORO);
+    for (const [x, r] of [[-26, 4.7], [-8.4, 6.6], [6.4, 8.7]]) cano(x - 1.3, x + 1.3, r, r, AZUL);
+    cano(29, 37, 10.2, 10.6, AZUL);
+    m.esfera(1, ['#7fe0d6', '#e9fffb'], { x: 36.4, sx: 2.2, sy: 8.8, sz: 8.8, n: 26 });
+    m.torno([[8.7, -0.8], [9.8, 0], [8.7, 0.8]], ORO, { x: 37, rz: PI / 2, n: 30 });
+    // El buscador, encima del tubo.
+    m.en({ x: 6, y: 11.6 }, () => { cano(-7, 7, 1.9, 2.3, AZUL, 14); cano(6, 9, 2.8, 2.8, ORO, 14); }).cil(1, 1, 4, MAD2, { x: 9, y: 9, n: 8 }).cil(1, 1, 4, MAD2, { x: 1, y: 8.4, n: 8 });
+  });
+  return malla(m);
+}
+
 export const UTILERIA = {
-  /** En su trípode. El ojo queda en x = 0, a la altura de la vista; el tubo sube hacia la derecha. */
-  telescopio() {
-    const m = new Modelo(), px = 27, py = 58;
-    for (const a of [PI / 2 + 0.5, PI + 0.75, -0.55]) m.tubo([[px + cos(a) * 2.5, py - 5, sin(a) * 2.5], [px + cos(a) * 24, 0, sin(a) * 22]], (t) => 2.5 - 0.7 * t, MAD, { n: 10, tramos: 3 }).tubo([[px + cos(a) * 22.6, 3.4, sin(a) * 20.8], [px + cos(a) * 24, 0, sin(a) * 22]], 2.2, AZUL, { n: 10, tramos: 1 });
-    m.cil(4.4, 5.6, 5, AZUL, { x: px, y: py - 5, n: 20 }).esfera(4.2, ORO, { x: px, y: py + 0.6, n: 18 });
-    m.en({ x: px, y: py + 5, rz: 0.5 }, () => {
-      const cano = (x0, x1, r0, r1, c, n = 30) => m.torno([[0, x0], [r0 - 0.6, x0], [r0, x0 + 0.6], [r1, x1 - 0.6], [r1 - 0.6, x1], [0, x1]].map(([r, y]) => [r, -y]).reverse(), c, { rz: PI / 2, n });
-      cano(-31, -26, 3.2, 3.6, '#3a2a2a');
-      cano(-26.4, -8, 3.9, 3.9, ORO2);
-      cano(-9, 7, 5.6, 5.8, ORO);
-      cano(6, 32, 7.6, 8.4, ORO);
-      for (const [x, r] of [[-26, 4.7], [-8.4, 6.6], [6.4, 8.7]]) cano(x - 1.3, x + 1.3, r, r, AZUL);
-      cano(29, 37, 10.2, 10.6, AZUL);
-      m.esfera(1, ['#7fe0d6', '#e9fffb'], { x: 36.4, sx: 2.2, sy: 8.8, sz: 8.8, n: 26 });
-      m.torno([[8.7, -0.8], [9.8, 0], [8.7, 0.8]], ORO, { x: 37, rz: PI / 2, n: 30 });
-      // El buscador, encima del tubo.
-      m.en({ x: 6, y: 11.6 }, () => { cano(-7, 7, 1.9, 2.3, AZUL, 14); cano(6, 9, 2.8, 2.8, ORO, 14); }).cil(1, 1, 4, MAD2, { x: 9, y: 9, n: 8 }).cil(1, 1, 4, MAD2, { x: 1, y: 8.4, n: 8 });
-    });
-    return malla(m);
-  },
+  telescopio,
   /** Se sostiene por los dos lados. */
   abaco() {
     const m = new Modelo(), w = 44, h = 27, COL = ['#2fb8a6', NARANJA, ORO, ROJO], F = [[3, 2], [1, 4], [4, 1]];

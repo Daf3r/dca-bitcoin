@@ -216,7 +216,7 @@ function corona(m, x, y, z, ry, r = 0.36) {
 }
 
 /** Los cohetes de las doce: suben con su estela y se abren sobre el lago. Todo lo cuenta el sombreador con el tiempo. */
-function cohetes(fuerza, ancho, cuantos = 9, ramas = 84, cola = 9) {
+export function cohetes(fuerza, ancho, cuantos = 9, ramas = 84, cola = 9) {
   const az = semilla(31), chispas = ramas * cola, n = cuantos * chispas, d = new Float32Array(n * 3), k = new Float32Array(n * 4);
   let y = 0, a = 0, v = 1, z = 0;
   for (let i = 0; i < n; i++) {

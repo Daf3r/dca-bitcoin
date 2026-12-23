@@ -8,13 +8,16 @@ import { semilla } from './util.js';
 export const UC = {
   c0: { value: new T.Color() }, c1: { value: new T.Color() }, c2: { value: new T.Color() }, c3: { value: new T.Color() }, c4: { value: new T.Color() },
   uAstro: { value: new T.Color() }, uHalo: { value: new T.Color() }, uHaloF: { value: 0.5 }, uAstroR: { value: 0.03 }, uEstrellas: { value: 0 }, uLuna: { value: 0 },
+  uFase: { value: 0.14 }, uGris: { value: 0 }, // la luna de esa noche (0 nueva, 0.5 llena) y lo cubierto que está
+
 };
+export const UN = { uNube: { value: new T.Color() }, uNubeS: { value: new T.Color() } };
 export function cielo() {
   const m = new T.ShaderMaterial({
-    side: T.BackSide, depthWrite: false, uniforms: { ...U, ...UC },
+    side: T.BackSide, depthWrite: false, uniforms: { ...U, ...UC, ...UN },
     vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix*mat4(mat3(viewMatrix))*vec4(position, 1.); gl_Position = p.xyww; }',
     fragmentShader: /* glsl */ `
-      varying vec3 vD; uniform vec3 c0,c1,c2,c3,c4,uAstro,uHalo,uSolVista,uNiebla; uniform float uHaloF,uAstroR,uEstrellas,uLuna,uTiempo;
+      varying vec3 vD; uniform vec3 c0,c1,c2,c3,c4,uAstro,uHalo,uSolVista,uNiebla; uniform vec3 uNube,uNubeS; uniform float uHaloF,uAstroR,uEstrellas,uLuna,uTiempo,uFase,uGris;
       ${RUIDO}
       void main(){
         vec3 d = normalize(vD); float e = d.y/length(d.xz);
@@ -30,7 +33,12 @@ export function cielo() {
         float v = smoothstep(.62, .8, fbm(vec2(az*3.2 + uTiempo*.0012, e*34.)))*smoothstep(.05, .2, e)*smoothstep(.75, .35, e);
         c = mix(c, mix(c3, vec3(1.), .35), v*.2*(1. - .75*uLuna));
         float a = acos(clamp(dot(d, uSolVista), -1., 1.));
-        c += uHalo*uHaloF*(.5*exp(-a*9.) + .38*exp(-a*a*140.));
+        c += uHalo*uHaloF*(1. - uGris*.8)*mix(1., .25 + .75*(.5 - .5*cos(6.2832*uFase)), uLuna)*(.5*exp(-a*9.) + .38*exp(-a*a*140.));
+        // El nubarrón: capas que pasan despacio y dejan claro el horizonte.
+        if (uGris > .01) {
+          float n = fbm(vec2(az*2.4 + uTiempo*.012, e*6.5 - uTiempo*.004)), g = fbm(vec2(az*5.1 - uTiempo*.008, e*15. + 4.));
+          c = mix(c, mix(uNubeS, uNube, smoothstep(.34, .68, n*.7 + g*.35)), uGris*smoothstep(.015, .17, e)*.90);
+        }
         vec3 liso = c;
         // Estrellas: una por celda, con tamaño y parpadeo propios.
         if (uEstrellas > .001 && e > .02) {
@@ -39,14 +47,15 @@ export function cielo() {
           float t = .72 + .28*sin(uTiempo*(.6 + s*1.7) + s*40.);
           c += vec3(1., .96, .86)*smoothstep(.02 + .055*s*s*s, .0, g)*step(.42, s)*uEstrellas*t*1.6*smoothstep(.02, .16, e);
         }
-        // El astro: disco con borde nítido. De noche es una luna creciente.
+        // El astro: disco con borde nítido. De noche, la luna con la fase de ese día, un poco ladeada.
         float bor = fwidth(a) + mix(.0022, .0006, uLuna), disco = smoothstep(uAstroR + bor, uAstroR - bor, a);
         vec3 tx = normalize(cross(uSolVista, vec3(0.,1.,0.))), ty = cross(tx, uSolVista);
         vec2 l = vec2(dot(d, tx), dot(d, ty))/uAstroR;
-        float som = smoothstep(1.02 - bor/uAstroR, 1.02 + bor/uAstroR, length(l + vec2(.42, -.12)));
+        vec2 lm = mat2(.92, -.39, .39, .92)*l; float ql = sqrt(max(1. - lm.y*lm.y, 0.)), kl = cos(6.2832*uFase)*ql, bl = .02 + bor/uAstroR;
+        float som = uFase < .5 ? smoothstep(-bl, bl, lm.x - kl) : smoothstep(-bl, bl, -kl - lm.x);
         vec3 sol = mix(uAstro, vec3(1.,.97,.84), .25 + .3*smoothstep(1., .2, length(l)))*1.1;
         vec3 luna = mix(mix(liso, uAstro, .035)*.94, uAstro*(1.02 - .1*smoothstep(.45, .7, ruido(l*3.1 + 4.))), som);
-        c = mix(c, mix(sol, luna, uLuna), disco);
+        c = mix(c, mix(sol, luna, uLuna), disco*(1. - smoothstep(.2, .7, uGris)));
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -59,7 +68,6 @@ export function cielo() {
   return g;
 }
 
-export const UN = { uNube: { value: new T.Color() }, uNubeS: { value: new T.Color() } };
 /**
  * Las nubes. Abajo, bancos con volumen: bolas que se funden entre sí, con la base plana y la luz del sol de esa hora. Arriba, velos finos.
  * Lo que decide la forma de cada velo viaja como `flat`: si se interpolara, en algunas tarjetas gráficas cambiaría de un píxel a otro.

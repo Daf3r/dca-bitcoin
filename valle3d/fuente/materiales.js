@@ -5,6 +5,8 @@ import * as T from 'three';
 export const U = {
   uTiempo: { value: 0 }, uNoche: { value: 0 }, uFaroles: { value: 0 }, uNiebla: { value: new T.Color() }, uNieblaSol: { value: new T.Color() },
   uSolVista: { value: new T.Vector3(0, 0, -1) }, uNieblaD: { value: 0.001 }, uSat: { value: 1 }, uLuz: { value: new T.Color() }, uLuzDe: { value: new T.Vector3(1, 1, 1) }, uTinte: { value: new T.Vector3(1, 1, 1) },
+  // El tiempo (clima.js), de 0 a 1: lo que llueve, lo mojado que está el suelo, el viento y la niebla baja del amanecer.
+  uLluvia: { value: 0 }, uMojado: { value: 0 }, uViento: { value: 0 }, uMar: { value: 0 },
   uTu: { value: 0 }, // metros de camino recorridos: hasta ahí, encendido
 };
 /** Los faroles que alumbran lo que tienen cerca: [x, y, z, alcance]. Los ocho primeros son del pueblo; los demás, de la montaña, y el último, del momento de fiesta en la plaza. */
@@ -20,6 +22,12 @@ if (uFaroles > .01) {
   }
   outgoingLight += diffuseColor.rgb*suma*uFaroles*LUMBRE_F;
 }`;
+/** Lo que mira al cielo, mojado: más oscuro y con el brillo del cielo a ras. */
+const MOJADO = /* glsl */ `
+if (uMojado > .01) {
+  float al = smoothstep(.5, .95, normalize((vec4(normal, 0.)*viewMatrix).xyz).y)*uMojado; vec3 vm = normalize(vMundo - cameraPosition);
+  outgoingLight = mix(outgoingLight, outgoingLight*.70, al) + uNiebla*pow(1. - max(-vm.y, 0.), 5.)*al*.34;
+}`;
 export const RUIDO = /* glsl */ `
 float azar1(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 vec2 azar2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
@@ -27,12 +35,14 @@ float ruido(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix
 float fbm(vec2 p){ return .5*ruido(p)+.25*ruido(p*2.03+7.1)+.125*ruido(p*4.1+3.7)+.0625*ruido(p*8.3+1.3); }
 `;
 export const NIEBLA = /* glsl */ `
-uniform vec3 uNiebla, uNieblaSol, uSolVista, uTinte; uniform float uNieblaD, uTiempo, uNoche, uFaroles;
+uniform vec3 uNiebla, uNieblaSol, uSolVista, uTinte; uniform float uNieblaD, uTiempo, uNoche, uFaroles, uMar, uMojado;
 vec3 conNiebla(vec3 c, vec3 p){
   vec3 v = p - cameraPosition; float d = length(v); v /= d;
   float f = 1. - exp(-pow(max(d - 70., 0.)*uNieblaD, 1.2));
   float baja = exp(-max(p.y, 0.)*.05);
   f = min(f*mix(.7, 1.12, baja), .94);
+  // El mar de niebla: un manto que llena lo bajo, más espeso cuanto más lejos.
+  if (uMar > .01) f = min(f + uMar*exp(-max(p.y - 1., 0.)*.13)*smoothstep(78., 190., d)*(.50 + .14*sin(p.x*.05 + uTiempo*.11) + .10*sin(p.z*.09 - uTiempo*.07)), .94);
   vec3 n = mix(uNiebla, uNieblaSol, pow(max(dot(v, uSolVista), 0.), 6.)*.75);
   return mix(c, n, f);
 }`;
@@ -64,7 +74,7 @@ export function mate(op = {}, trozos = {}) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform vec4 uLamp[17];\n${NIEBLA}\n${trozos.cabeza || ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${trozos.color || trozos.normal ? `vec3 nm = normalize((vec4(normal, 0.)*viewMatrix).xyz);\n${trozos.color || ''}\n${trozos.normal ? `${trozos.normal}\nnormal = normalize((viewMatrix*vec4(nm, 0.)).xyz);` : ''}` : ''}`)
-      .replace('#include <opaque_fragment>', `${LUMBRE.replace('LUMBRE_F', trozos.lumbre || '1.55')}\n${trozos.brillo || ''}\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
+      .replace('#include <opaque_fragment>', `${LUMBRE.replace('LUMBRE_F', trozos.lumbre || '1.55')}\n${trozos.seco ? '' : MOJADO}\n${trozos.brillo || ''}\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
   };
   m.customProgramCacheKey = () => JSON.stringify(trozos);
   return m;

@@ -81,7 +81,7 @@ try {
   const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
   p.setDefaultTimeout(180000);
   p.on('pageerror', (e) => console.error(e.stack.slice(0, 600)));
-  p.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 600)));
+  p.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 900)));
   await p.setContent('<!doctype html><body></body>');
   await p.addScriptTag({ content: outputFiles[0].text });
   await p.waitForFunction(() => window.listo);

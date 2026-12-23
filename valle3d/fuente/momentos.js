@@ -1,9 +1,10 @@
-// Los momentos de la Navidad en la plaza: la posada, la cena, la misa de gallo, las doce, los estrenos, la limpieza y el día en que se
-// guarda. La app ya sabe qué toca a cada hora (`data-turno`, cielo.js); aquí se dice quién está en cada uno, dónde y qué hace. Fuera de
+// Los momentos de la plaza. Aquí está el motor y los guiones de la Navidad: la posada, la cena, la misa de gallo, las doce, los estrenos, la
+// limpieza y el día en que se guarda; los del resto del año van en guiones.js. La app ya sabe qué toca a cada hora (`data-turno`, cielo.js); aquí se dice quién está en cada uno, dónde y qué hace. Fuera de
 // estos ratos, cada osito vuelve a lo suyo.
 import * as T from 'three';
 import { cajones, chisporroteo, EN_MANO, escalera, mesa, olla, pelota, puertaAbierta, reyes, trencito } from './enseres.js';
 import { TOMA } from './gestos.js';
+import { delAnio, MOMENTO_ANO } from './guiones.js';
 import { ARBOL, NACE } from './navidad.js';
 import { PISO } from './pueblo.js';
 import { mezcla, paso, tope } from './util.js';
@@ -13,6 +14,7 @@ const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#4a97ea', V 
 export const MOMENTO = {
   'tp-posada': 'posada', posada: 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'espera', 'nb-doce': 'doce', 'f31-doce': 'doce',
   'nb-tamales': 'tamales', 'nb-compras': 'compras', 'f31-limpia': 'limpia', 'n25-polvora': 'limpia', 'e1-barre': 'limpia', 'n25-estrena': 'estrena', 'n25-recalentado': 'recalentado', 'e6-guarda': 'guarda',
+  ...MOMENTO_ANO,
 };
 const curva = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 /** Hasta dónde llega lo que se repite: [cuánto lleva del ciclo, en qué vuelta va]. */
@@ -20,7 +22,7 @@ const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
 const gira = (a, b, k) => { let d = (b - a) % 6.2832; if (d > 3.1416) d -= 6.2832; if (d < -3.1416) d += 6.2832; return a + d * k; };
 
 /** @param {any} gente lo que devuelve `vida()` */
-export function momentos(gente) {
+export function momentos(gente, foto = false) {
   const G = new T.Group(), de = Object.fromEntries(gente.todos.map((s) => [s.quien, s])), chis = chisporroteo(5), luz = new T.Vector4(0, -99, 0, 1), cosas = new Map(), enMano = new Map(), brasas = [];
   G.add(chis);
   /** Un enser de la plaza: se arma la primera vez y luego se enseña o se guarda. */
@@ -90,7 +92,7 @@ export function momentos(gente) {
   };
 
   /** Cada momento: `estan` (quién y dónde: [x, z, giro, qué hace]), qué se saca, y su luz. A quien no se nombra, `resto` lo deja en lo suyo o lo manda a casa. */
-  const INVITA = { posada: [['maria', { alto: 2.6 }], ['jose', { alto: 2.65 }]] };
+  const INVITA = { posada: [['maria', { alto: 2.6 }], ['jose', { alto: 2.65 }]], boda: [['novia', { alto: 3.4 }], ['novio', { alto: 3.55 }]] };
   const GUION = {
     posada: () => ({
       luz: [-34, 3.4, 102.6, 11], fuera: ['pescador', 'osezna', 'osezno'],
@@ -188,31 +190,35 @@ export function momentos(gente) {
       lleva: () => [lleva('cartero', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja), lleva('osezna', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja), lleva('osezno', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja)],
     }),
   };
+  Object.assign(GUION, delAnio({ pieza, lleva, farolito, chispa, copas, mano, brinda, canta, pasa, barre, cosas, de, LARGO, RUTA, MESA, puertaDeLaIglesia: () => pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2), extra: (o) => G.add(o) }));
   /** Los de la pelota: la esperan con los brazos abiertos y la empujan. */
   function pasa(t, cual) {
     const [u, n] = ciclo(t, 2.1), mia = n % 2 === cual, k = mia ? 1 - paso(0.15, 0.7, u) : paso(1.1, 1.9, u);
     return { manos: [[V.abre, V.caja, k], [V.abre, V.caja, k]], brinca: !mia && u > 0.5 && u < 1.1 ? (u - 0.5) / 0.6 : 0, cielo: 0.3, propio: true };
   }
 
-  let ahora = null, puesto = '', cambio = null, tren = null, mags = null;
+  let ahora = null, puesto = '', cambio = null, tren = null, mags = null, dato = '', nace = 0;
   /** Reparte a la gente y saca o guarda las cosas. */
   function coloca(k) {
     for (const o of [...cosas.values(), ...enMano.values()]) o.visible = false;
     brasas.length = 0;
     for (const [q, op] of (k && INVITA[k]) || []) invita(q, op);
-    ahora = k ? GUION[k]() : null;
+    ahora = k ? GUION[k](dato) : null;
+    nace = null;
     puesto = k;
     for (const s of gente.todos) {
       if (['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)) continue;
       const e = ahora?.estan[s.quien];
       s.fiesta = e;
       if (!e && !s.casa) { s.obj.visible = false; continue; }
-      s.hace = e ? e[3] : s.casa.hace;
+      // Quien lleva `casa` hace lo de siempre con algo más encima; `y`, a qué altura pisa; `suyo`, que no suelta lo que lleva siempre.
+      const { casa, y = PISO, suyo } = e?.[4] ?? {};
+      s.hace = !e ? s.casa.hace : casa ? (t, q) => ({ ...s.casa.hace(t, q), ...e[3](t - (nace ?? t), q, t) }) : (t, q) => e[3](t - (nace ?? t), q, t);
       s.obj.visible = !ahora?.fuera?.includes(s.quien);
-      if (e) s.obj.position.set(e[0], PISO, e[1]);
+      if (e && !casa) s.obj.position.set(e[0], y, e[1]);
       else s.obj.position.copy(s.casa.p);
-      s.obj.rotation.y = e ? e[2] : s.casa.ry;
-      s.guarda(Boolean(e));
+      s.obj.rotation.y = e && !casa ? e[2] : s.casa.ry;
+      s.guarda(Boolean(e) && !suyo);
     }
     for (const o of [...(ahora?.saca?.() ?? []), ...(ahora?.lleva?.() ?? [])]) o.visible = true;
     alumbra();
@@ -225,11 +231,12 @@ export function momentos(gente) {
   }
   const tam = (k) => { for (const s of gente.todos) if (s.fiesta || s.sale) { s.crece = k; s.obj.scale.setScalar((s.alto / 100) * k); } };
   return {
-    grupo: G, luz, alto: chis.userData.alto,
+    grupo: G, luz, alto: [chis.userData.alto],
     /** El momento que toca. Con la página abierta, se recogen en un respiro y aparecen ya en su sitio. */
-    pon(turno, deUna) {
-      const k = MOMENTO[turno] ?? '';
-      if (k === (cambio?.a ?? puesto)) return;
+    pon(turno, deUna, con = '') {
+      const k = GUION[turno] ? turno : MOMENTO[turno] ?? '';
+      if (k === (cambio?.a ?? puesto) && con === dato) return;
+      dato = con;
       if (deUna || (!k && !puesto)) { coloca(k); cambio = null; return; }
       cambio = { a: k, t: 0, hecho: false };
       for (const s of gente.todos) s.sale = !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien);
@@ -251,19 +258,23 @@ export function momentos(gente) {
       alumbra();
     },
     /** Cuánto repican las campanas, de 0 a 1. */
-    get campana() { return ahora?.campana ?? 0; },
+    get campana() { return typeof ahora?.campana === 'function' ? ahora.campana() : ahora?.campana ?? 0; },
+    /** Cuántos cohetes hay en el cielo, de 0 a 1, y si la cumbre lo celebra. */
+    get cohetes() { return ahora?.cohetes?.() ?? 0; },
     mueve(t, dt) {
+      nace ??= foto ? 0 : t;
       if (cambio) {
         cambio.t += dt;
         if (!cambio.hecho && cambio.t > 0.7) { coloca(cambio.a); cambio.hecho = true; for (const s of gente.todos) s.sale ||= Boolean(s.fiesta); }
         tam(cambio.hecho ? paso(0.75, 1.7, cambio.t) || 0.001 : Math.max(0.001, 1 - paso(0, 0.65, cambio.t)));
         if (cambio.t > 1.75) { tam(1); cambio = null; for (const s of gente.todos) s.sale = false; }
       }
-      ahora?.mueve?.(t);
+      ahora?.mueve?.(t - nace, t);
       tren?.[0].visible && tren[1](t);
     },
     /** Las chispas salen de la punta de cada varita: va después de mover a los osos. */
-    remata() {
+    remata(t) {
+      ahora?.remata?.(t - (nace ?? t), t);
       chis.visible = brasas.length > 0;
       if (chis.visible) chis.userData.sigue(brasas);
     },
