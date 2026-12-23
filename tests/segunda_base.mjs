@@ -55,7 +55,9 @@ export async function pagina(browser,url,{width=390,height=844,escala=1,lector=f
     const margen=ruta.includes('motor=pixi')?{timeout:65000}:{};
     await p.goto(url+ruta,{waitUntil:'domcontentloaded',...margen});
     await p.waitForFunction(()=>document.querySelector('#m-yo') && document.querySelector('#sk-cards').hidden,null,margen);
-    await p.evaluate(()=>document.fonts.ready);
+    // `fonts.ready` también se cumple si la letra aún no se pidió: con el CI ocupado se medía la de reserva, más ancha, y un renglón se partía.
+    const letras=await p.evaluate(async()=>(await Promise.all(['500 16px Bricolage','600 20px Fraunces'].map(l=>document.fonts.load(l)))).map(l=>l.length));
+    assert.ok(letras.every(Boolean),'La letra de la app no cargó: las medidas no valdrían');
     await esperar(1250);
     for(let i=0;i<6 && await p.locator('dialog[open]').count();i++){await p.keyboard.press('Escape');await esperar(250);}
   }

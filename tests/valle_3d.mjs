@@ -139,6 +139,20 @@ try {
   });
   assert.deepEqual(aPie.mal, [], 'los vecinos caminan de una escena a otra');
   assert.ok(aPie.anduvo > 600, `casi nadie caminó: ${aPie.anduvo}`);
+  // De la plaza de siempre a cada momento y de vuelta, caminando: a medio paso las manos llevan dos posturas a la vez y nada se rompe.
+  const aCada = await p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), mal = {}, uno = {};
+    document.body.append(lienzo);
+    const v = await V.montar(lienzo, { caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { navidad: true } });
+    for (const [t, m] of Object.entries(V.TURNOS)) uno[m] ??= t;
+    let t = 40;
+    for (const [m, turno] of Object.entries(uno)) for (const va of ['', turno]) {
+      v.ponDia({ navidad: true, turno: va, apie: true });
+      for (let i = 0; i <= 30; i++, t += 0.2) try { v.cuadro({ t, horas: ['dia'] }); } catch (e) { mal[va ? `a ${m}` : `antes de ${m}`] = e.message; }
+    }
+    return mal;
+  });
+  assert.deepEqual(aCada, {}, 'camino de un momento, algo se rompe');
   // (468) El perro sigue al cartero, el gato visita a la abuela y la venada llega con su cría: nadie da un salto ni se mete dentro de otro.
   const animales = await p.evaluate(async () => {
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), mal = [], junto = {}, anduvo = {};
