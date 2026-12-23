@@ -6,24 +6,12 @@ import { trajeActual } from './equipo.js';
 import { enDock } from './pestanas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, nombreHito } from './lib.js';
-import { momentoDelDia, tiempoDelValle } from './fechas-3d.js';
+import { CAMBIAN, diaDelValle, HORA } from './dia-3d.js';
 import { tresD } from './tresd.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
 const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-tv') && !raiz.hasAttribute('data-sin');
-const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde' };
-/** Lo que toca según el calendario (`cielo.js` lo deja en `<html>`). Los regalos de la cumbre llegan con los cohetes del 24 y se quedan el 25. */
-const delDia = () => {
-  const { festivo, turno, mueve, mueve2, animo, fiestaHito } = raiz.dataset, C = window.libroCielo, cohetes = raiz.hasAttribute('data-cohetes'), md = C.dia().slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
-  // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
-  const fiestas = md >= '12-25' || md <= '01-06';
-  // Quién visita el claro lo decide `arte-fauna.js`; quién marca la hora en la plaza y si viaja el teleférico, `cielo.js`.
-  const fauna = $('m-fauna').dataset.visita ?? '', animal = C.animalDelPueblo(C.dia(), C.hora());
-  return { fauna, animal, teleferico: mueve === 'teleferico' || mueve2 === 'teleferico', navidad: raiz.hasAttribute('data-navidad'), regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas,
-    // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
-    traje: trajeActual(rutaCercana()), flor: raiz.dataset.flor ?? '', turno: momentoDelDia(turno, C.dia(), C.hora(), cumpleDeHoy()), animo: animo ?? '', meta: fiestaHito ?? '', tiempo: tiempoDelValle(raiz.dataset, C.marNiebla(C.hora(), C.dia())), luna: C.faseLunar(),
-    reyes: fiestas ? (n - 1) / 12 : null };
-};
+const delDia = () => diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy() });
 /** Mientras se recorre el valle (recorrido.js), la ventana que tiene el lienzo. @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void } | null} */
 let fuera = null;
 let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, fallos = 0;
@@ -234,7 +222,7 @@ export function mudar(suyo) {
   alDia();
   return valle;
 }
-new MutationObserver(alDia).observe(raiz, { attributeFilter: ['data-cielo', 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-navidad', 'data-festivo', 'data-flor', 'data-cohetes', 'data-turno', 'data-mueve', 'data-mueve2', 'data-hora-valle', 'data-tiempo', 'data-viento', 'data-arcos', 'data-suelo', 'data-animo', 'data-fiesta-hito', 'data-mar-niebla'] });
+new MutationObserver(alDia).observe(raiz, { attributeFilter: [...CAMBIAN, 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv'] });
 for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje']) window.addEventListener(e, alDia);
 $('m-fauna').addEventListener('visita', alDia);
 new ResizeObserver(() => { cuadro = 0; valle?.mide(); }).observe(host);

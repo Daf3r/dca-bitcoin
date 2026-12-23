@@ -2,81 +2,8 @@
 // ahí. Se pide al tocar el pueblo (puertas.js) y solo existe con el valle en 3D encendido. Lo que ocurre lo decide el valle de siempre.
 import { R, reducido, rutaCercana, vozLibro } from './estado.js';
 import { entero, escalaMontana, nombreHito, textoMeta } from './lib.js';
+import { MOMENTOS } from './dia-3d.js';
 import { mudar } from './paisaje-3d.js';
-
-/** Qué se ve en la plaza: el título y una línea por cada momento (`valle3d/fuente/momentos.js` y `guiones.js`). La prueba comprueba que no falta
- * ninguno. Lo del precio cuenta solo lo que hacen, nunca por qué. @type {Record<string, [string, string]>} */
-export const MOMENTOS = {
-  '': ['La plaza', 'Cada quien anda en lo suyo: hay pan recién hecho, globos y una carta por entregar.'],
-  amanece: ['Pan francés y café', 'La panadera sale con la primera canasta. Alguien todavía bosteza.'],
-  clases: ['La clase en la plaza', 'La maestra señala la pizarra y los oseznos levantan la patita por turnos.'],
-  mercado: ['Día de mercado', 'Tomates, guineos, elotes y naranjas en su manta. Los oseznos escogen.'],
-  siesta: ['La hora de la siesta', 'El osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.'],
-  trompo: ['Tarde de trompos', 'Dos trompos bailan en el suelo. Gana el que cae de último.'],
-  fresca: ['Chocolate y plática', 'Los mayores conversan y los oseznos persiguen luciérnagas. No alcanzan ninguna.'],
-  noche: ['La ronda de la noche', 'Casi todos duermen. El cartero da la vuelta con su farolito.'],
-  pupusas: ['Pupusas al comal', 'La panadera palmea la masa y el comal humea. Todos esperan con su vaso.'],
-  cuentos: ['Cuentos a la luz de la luna', 'La maestra lee entre velitas y nadie hace ruido.'],
-  mejenga: ['La mejenga del domingo', 'Partido con la pelota nueva. Los mayores animan desde la orilla.'],
-  atolada: ['Atol de elote', 'La olla está lista y hay un vaso para cada quien.'],
-  lluvia: ['Llueve en el valle', 'Los oseznos miran desde el kiosco. Los demás abrieron su paraguas.'],
-  charcos: ['Después de la lluvia', 'Carrerita, salto y al charco. La abuela señala el arcoíris.'],
-  fresco: ['Algo calentito', 'La abuela reparte tazas y la plaza se junta a conversar.'],
-  abrigo: ['Alrededor del brasero', 'Extienden las patitas al fuego mientras la maestra lee.'],
-  aire: ['Piscuchas al viento', 'Dos piscuchas en el aire y mucho hilo por soltar.'],
-  plaza: ['Baile en la plaza', 'Suena la guitarra, dos parejas bailan y las piscuchas miran desde arriba.'],
-  meta: ['¡Fiesta en el valle!', 'Repica la campana: el libro llegó a una meta y la plaza entera baila.'],
-  posada: ['Las posadas', 'María y José van en su burrito de puerta en puerta, y todos cantan.'],
-  compras: ['Los preparativos', 'El cartero cuelga los últimos adornos del árbol.'],
-  tamales: ['Los tamales', 'La abuela cuida la olla y llega otra tanda envuelta en hoja.'],
-  cena: ['La cena', 'La mesa larga, seis velas y un brindis que va pasando de uno en uno.'],
-  misa: ['La misa de gallo', 'Cada quien con su vela frente a la iglesia, y la campana.'],
-  doce: ['¡Las doce!', 'Abrazos, cohetes en el cielo y la campana sin parar.'],
-  estrena: ['Los estrenos', 'La pelota nueva ya está en el suelo. No duró ni la mañana en su caja.'],
-  recalentado: ['El recalentado', 'La misma mesa de anoche, con más calma.'],
-  limpia: ['Barriendo la plaza', 'La panadera y el cartero recogen lo que dejó la fiesta.'],
-  espera: ['Casi Año Nuevo', 'Todos miran la torre y cuentan los minutos.'],
-  guarda: ['Se guarda la Navidad', 'El árbol se desarma con cuidado. Las cajas, hasta diciembre.'],
-  domingo: ['Camino a la iglesia', 'La puerta está abierta y van llegando de a poco.'],
-  ramos: ['Domingo de Ramos', 'Cada quien trae su palma trenzada.'],
-  silencio: ['Días de silencio', 'Una alfombra de aserrín y pocos pasos en la plaza.'],
-  mananitas: ['Las mañanitas', 'Serenata y ramos para las mamás del valle.'],
-  almuerzo: ['La mesa larga', 'Hoy se come en la plaza y cabe todo el mundo.'],
-  adorna: ['Papel picado', 'De poste a poste, con la escalera y mucho cuidado.'],
-  elotes: ['Elotes asados', 'Del brasero a la mano. Queman un poquito.'],
-  baile: ['Las fiestas agostinas', 'Tres parejas, música y la plaza llena de color.'],
-  patria: ['Mes de la patria', 'Banderitas azul y blanco por todas partes.'],
-  antorcha: ['La antorcha', 'El cartero la lleva corriendo y los demás van detrás.'],
-  farolitos: ['Los farolitos', 'Una vuelta a la plaza en fila, cada quien con su luz.'],
-  desfile: ['El desfile', 'Tambor, banderas y paso marcado.'],
-  cuelga: ['Día de los niños', 'Primero hay que colgar la piñata.'],
-  pinata: ['¡Dale a la piñata!', 'Uno por turno. Todavía no se rompe.'],
-  dulces: ['Lluvia de dulces', 'Se rompió la piñata y nadie se queda sin nada.'],
-  difuntos: ['Flores para los que no están', 'Papel de colores, flores frescas y mucha calma.'],
-  velitas: ['Las velitas', 'Una luz por cada recuerdo.'],
-  mangos: ['Temporada de mangos', 'El canasto ya está lleno y siguen cayendo.'],
-  padre: ['Día del padre', 'Un abrazo bien apretado para el cartero.'],
-  paletero: ['Llegó el paletero', 'Suena la campanita y todos escogen sabor.'],
-  cine: ['Cine en la plaza', 'Una sábana entre dos varas y una película de sombras.'],
-  telescopio: ['Noche de telescopio', 'Sin luna se ven más estrellas. Se mira por turnos.'],
-  globos: ['Un globo para cada quien', 'El truco está en no soltarlo.'],
-  fotografo: ['La foto del pueblo', 'Quietos, sonrían… y uno que parpadeó.'],
-  boda: ['Hay boda', 'Los novios bajo el arco de flores, y papelillos para todos.'],
-  genesis: ['El primer bloque', 'Un 3 de enero, en 2009, empezó la cadena. La osezna señala los tres primeros eslabones.'],
-  abuelos: ['Día de los abuelos', 'Flores y una tarjeta hecha a mano.'],
-  cafe: ['El café al sol', 'Tres tendidos en la plaza. Hay que moverlo con el rastrillo.'],
-  amistad: ['Día de la amistad', 'Tarjetas, corazones y un abrazo por cabeza.'],
-  lectura: ['El día del libro', 'Cada quien con el suyo, a la sombra de la ceiba.'],
-  cruz: ['El día de la cruz', 'La cruz de mayo con su papel de China y su fruta.'],
-  cumple: ['Hoy hay cumpleaños', 'Cantan alrededor del pastel. Cuando se apagan las velas, todos aplauden.'],
-  pizza: ['Las dos pizzas', 'Un 22 de mayo, en 2010, dos pizzas costaron 10,000 bitcoins. Aquí se comparten.'],
-  arbol: ['Un árbol nuevo', 'Lo siembran entre todos y la osezna lo riega.'],
-  maestro: ['Día del maestro', 'Una manzana y muchas flores para la maestra.'],
-  moneda: ['La moneda en la plaza', 'Un 7 de septiembre, en 2021, bitcoin empezó a circular en El Salvador.'],
-  cartas: ['Hoy hay carta', 'El cartero vació el bolso: una para cada quien.'],
-  calabiuza: ['La Calabiuza', 'Ayotes con luz y ayote en miel junto al fuego.'],
-  musicos: ['Día del músico', 'Guitarra, tambor y dos parejas que no se sientan.'],
-};
 
 const I = {
   plaza: '<path d="M4 10 12 4l8 6M6 10v9m12-9v9M4 19.5h16M9.5 19v-5h5v5"/>',
@@ -104,6 +31,7 @@ const ventana = document.createElement('dialog');
 ventana.id = 'd-recorrido';
 ventana.setAttribute('aria-label', 'Recorrer el valle');
 ventana.innerHTML = `<div class="rv-cartel" aria-live="polite"></div>
+  <button type="button" class="cierre-libro rv-toda" aria-label="Pantalla completa" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   <button type="button" class="cierre-libro rv-cerrar" aria-label="Volver al libro"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button>
   <div class="rv-barra" role="group" aria-label="Lugares del valle">${LUGARES.map(([k, n]) => `<button type="button" data-lugar="${k}" aria-pressed="false">${dibujo(k)}<span>${n}</span></button>`).join('')}</div>`;
 document.body.append(ventana);
@@ -145,10 +73,23 @@ barra.addEventListener('keydown', (e) => {
   b.focus();
   ir(b.dataset.lugar);
 });
+// La pantalla completa es de la página (una ventana no puede pedirla): el recorrido sigue encima.
+const toda = /** @type {HTMLButtonElement} */ (ventana.querySelector('.rv-toda'));
+toda.hidden = !document.fullscreenEnabled;
+toda.addEventListener('click', () => {
+  const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  p?.catch(() => { toda.hidden = true; });
+});
+document.addEventListener('fullscreenchange', () => {
+  const si = Boolean(document.fullscreenElement);
+  toda.setAttribute('aria-pressed', String(si));
+  toda.setAttribute('aria-label', si ? 'Salir de pantalla completa' : 'Pantalla completa');
+});
 ventana.querySelector('.rv-cerrar').addEventListener('click', () => ventana.close());
 ventana.addEventListener('close', () => {
   clearInterval(reloj);
   document.documentElement.removeAttribute('data-recorre');
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   // El lienzo vuelve a su sitio y la cámara regresa sola a la portada.
   if (valle) { const v = valle; valle = null; mudar(null); v.ve('portada', 1.3); }
 });

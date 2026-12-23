@@ -2,10 +2,11 @@
 import { corrimientoReloj, fechaEscrita, modoTele, textoReloj } from './lib.js';
 import { horaReloj, luzCompartida, teleDuermeActiva } from './reloj-tv.js';
 import { dibujarMontana } from './montana.js';
-import { abrirLente } from './movimiento.js';
+import { abrirLente, conAmbiente } from './movimiento.js';
 import { instalarParallax } from './parallax.js';
 import { dibujarMirador, detallesDelValle } from './mirador.js';
 import { sonidoValle } from './sonidos-valle.js';
+import { tresD } from './tresd.js';
 
 const $ = (id) => document.getElementById(id);
 const raiz = document.documentElement, cielo = window.libroCielo, host = $('montana');
@@ -15,6 +16,33 @@ const ambiente = sonidoValle(), detalles = detallesDelValle(host);
 const pausa = $('am-pausa'), mando = $('am-mando');
 let manual = false, conFlechas = false;
 const detenidas = new Set();
+
+// (453) Si en este aparato se eligió el valle en 3D, la pantalla es ese mismo valle. El dibujo se pinta antes, y se queda si aquí no se
+// puede. Una invitación y la tele usan siempre el dibujo.
+let tres = null, pidiendo = false, sinTres = Boolean(invitacion) || location.pathname === '/ambiente/tv';
+const puede = () => !sinTres && tresD() && conAmbiente() && !navigator.connection?.saveData;
+async function montarTres() {
+  if (tres || pidiendo || !puede()) return;
+  pidiendo = true;
+  const url = new URL('./ambiente-3d.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  try {
+    const v = await (await import(url.href)).montarAmbiente({ host, avisar, alPerder: () => { sinTres = true; tres = null; volverAlDibujo(); } });
+    if (!puede()) { v.destruye(); return; }
+    tres = v;
+    detalles.retirar();
+    tres.pausa(manual);
+  } catch (e) {
+    console.warn('Se conserva el valle dibujado.', e);
+    sinTres = true;
+  } finally { pidiendo = false; }
+}
+function volverAlDibujo() {
+  tres?.destruye();
+  tres = null;
+  clave = '';
+  pintar();
+}
 
 // El reloj, el plazo de una invitación y el altavoz son independientes
 // del paisaje. La pausa es de esta vista y conserva el punto del viaje.
@@ -28,6 +56,7 @@ function estadoPausa() {
   if (!cambia) return;
   raiz.toggleAttribute('data-am-pausa', quieto);
   detalles.pausa();
+  tres?.pausa(quieto);
   // El CSS controla los bucles. Los gestos de un toque hechos con
   // Element.animate() tienen su propio reloj.
   if (quieto) {
@@ -68,7 +97,7 @@ function actualizarOcaso() {
 }
 
 function pintar() {
-  if (document.hidden || reposo || enPortada()) return;
+  if (document.hidden || reposo || enPortada() || tres) return;
   const w = host.clientWidth, h = host.clientHeight;
   const firma = [w, h, cielo.dia(), franja, raiz.dataset.cielo, raiz.dataset.efectos].join('-');
   if (!w || !h) return;
@@ -102,6 +131,7 @@ function actualizar() {
   if (reposo !== noche) {
     reposo = noche;
     raiz.toggleAttribute('data-reposo', noche);
+    tres?.pausa(manual);
     if (reposo) { silenciar(); document.querySelector('#d-lente[open]')?.close(); }
   }
   const dia = cielo.dia();
@@ -116,7 +146,8 @@ function actualizar() {
     $('am-reloj').style.transform = `translate(${x}px, ${y}px)`;
   }
   pintar();
-  detalles.paso();
+  if (tres) tres.paso();
+  else detalles.paso();
 }
 
 function iluminar(paso, atajo = false) {
@@ -129,6 +160,7 @@ function iluminar(paso, atajo = false) {
   } else if (manual) cielo.fijarHora(17.85);
   $('am-franja').textContent = franja === juntos ? 'Juntos' : luces[franja][0];
   actualizar();
+  tres?.luz();
   if (atajo || $('am-franja').offsetWidth < 2) avisar($('am-franja').textContent + (atajo ? ' · ↓ Controles' : ''));
   ambiente.cambiar();
 }
@@ -164,7 +196,12 @@ async function mantenerPantalla() {
 }
 
 estadoPausa();
-window.addEventListener('efectos', () => { detalles.retirar(); estadoPausa(); });
+window.addEventListener('efectos', () => {
+  detalles.retirar();
+  estadoPausa();
+  if (tres && !puede()) volverAlDibujo();
+  else montarTres();
+});
 pausa.addEventListener('click', alternarPausa);
 $('am-luz').addEventListener('click', () => iluminar(1));
 $('am-lente').addEventListener('click',e=>{
@@ -290,3 +327,4 @@ export function cerrarPaisaje() {
 }
 abrirPaisaje();
 instalarParallax();
+montarTres();

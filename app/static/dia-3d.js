@@ -1,0 +1,99 @@
+// Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
+// el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
+import { momentoDelDia, tiempoDelValle } from './fechas-3d.js';
+
+/** La luz del 3D para cada franja de `cielo.js`. */
+export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde' };
+
+/** Lo que `cielo.js` y la fiesta de una meta dejan en `<html>`: si cambia algo de esto, el valle también. */
+export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor', 'data-cohetes', 'data-turno', 'data-mueve', 'data-mueve2', 'data-hora-valle', 'data-tiempo', 'data-viento', 'data-arcos', 'data-suelo', 'data-animo', 'data-fiesta-hito', 'data-mar-niebla'];
+
+/** Lo que toca según el calendario (`cielo.js` lo deja en `<html>`). Los regalos de la cumbre llegan con los cohetes del 24 y se quedan el 25.
+ * @param {{ fauna?: string, traje?: string, cumple?: boolean }} suyo quién visita el claro (`arte-fauna.js`), el traje del guía y si alguien cumple años */
+export function diaDelValle({ fauna = '', traje, cumple = false } = {}) {
+  const raiz = document.documentElement, { festivo, turno, mueve, mueve2, animo, fiestaHito } = raiz.dataset, C = window.libroCielo;
+  const cohetes = raiz.hasAttribute('data-cohetes'), md = C.dia().slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
+  // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
+  const fiestas = md >= '12-25' || md <= '01-06';
+  return {
+    fauna, traje, animal: C.animalDelPueblo(C.dia(), C.hora()), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
+    navidad: raiz.hasAttribute('data-navidad'), regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
+    // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
+    turno: momentoDelDia(turno, C.dia(), C.hora(), cumple), animo: animo ?? '', meta: fiestaHito ?? '', flor: raiz.dataset.flor ?? '',
+    tiempo: tiempoDelValle(raiz.dataset, C.marNiebla(C.hora(), C.dia())), luna: C.faseLunar(),
+  };
+}
+
+/** Qué se ve en la plaza: el título y una línea por cada momento (`valle3d/fuente/momentos.js` y `guiones.js`). La prueba comprueba que no falta
+ * ninguno. Lo del precio cuenta solo lo que hacen, nunca por qué. @type {Record<string, [string, string]>} */
+export const MOMENTOS = {
+  '': ['La plaza', 'Cada quien anda en lo suyo: hay pan recién hecho, globos y una carta por entregar.'],
+  amanece: ['Pan francés y café', 'La panadera sale con la primera canasta. Alguien todavía bosteza.'],
+  clases: ['La clase en la plaza', 'La maestra señala la pizarra y los oseznos levantan la patita por turnos.'],
+  mercado: ['Día de mercado', 'Tomates, guineos, elotes y naranjas en su manta. Los oseznos escogen.'],
+  siesta: ['La hora de la siesta', 'El osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.'],
+  trompo: ['Tarde de trompos', 'Dos trompos bailan en el suelo. Gana el que cae de último.'],
+  fresca: ['Chocolate y plática', 'Los mayores conversan y los oseznos persiguen luciérnagas. No alcanzan ninguna.'],
+  noche: ['La ronda de la noche', 'Casi todos duermen. El cartero da la vuelta con su farolito.'],
+  pupusas: ['Pupusas al comal', 'La panadera palmea la masa y el comal humea. Todos esperan con su vaso.'],
+  cuentos: ['Cuentos a la luz de la luna', 'La maestra lee entre velitas y nadie hace ruido.'],
+  mejenga: ['La mejenga del domingo', 'Partido con la pelota nueva. Los mayores animan desde la orilla.'],
+  atolada: ['Atol de elote', 'La olla está lista y hay un vaso para cada quien.'],
+  lluvia: ['Llueve en el valle', 'Los oseznos miran desde el kiosco. Los demás abrieron su paraguas.'],
+  charcos: ['Después de la lluvia', 'Carrerita, salto y al charco. La abuela señala el arcoíris.'],
+  fresco: ['Algo calentito', 'La abuela reparte tazas y la plaza se junta a conversar.'],
+  abrigo: ['Alrededor del brasero', 'Extienden las patitas al fuego mientras la maestra lee.'],
+  aire: ['Piscuchas al viento', 'Dos piscuchas en el aire y mucho hilo por soltar.'],
+  plaza: ['Baile en la plaza', 'Suena la guitarra, dos parejas bailan y las piscuchas miran desde arriba.'],
+  meta: ['¡Fiesta en el valle!', 'Repica la campana: el libro llegó a una meta y la plaza entera baila.'],
+  posada: ['Las posadas', 'María y José van en su burrito de puerta en puerta, y todos cantan.'],
+  compras: ['Los preparativos', 'El cartero cuelga los últimos adornos del árbol.'],
+  tamales: ['Los tamales', 'La abuela cuida la olla y llega otra tanda envuelta en hoja.'],
+  cena: ['La cena', 'La mesa larga, seis velas y un brindis que va pasando de uno en uno.'],
+  misa: ['La misa de gallo', 'Cada quien con su vela frente a la iglesia, y la campana.'],
+  doce: ['¡Las doce!', 'Abrazos, cohetes en el cielo y la campana sin parar.'],
+  estrena: ['Los estrenos', 'La pelota nueva ya está en el suelo. No duró ni la mañana en su caja.'],
+  recalentado: ['El recalentado', 'La misma mesa de anoche, con más calma.'],
+  limpia: ['Barriendo la plaza', 'La panadera y el cartero recogen lo que dejó la fiesta.'],
+  espera: ['Casi Año Nuevo', 'Todos miran la torre y cuentan los minutos.'],
+  guarda: ['Se guarda la Navidad', 'El árbol se desarma con cuidado. Las cajas, hasta diciembre.'],
+  domingo: ['Camino a la iglesia', 'La puerta está abierta y van llegando de a poco.'],
+  ramos: ['Domingo de Ramos', 'Cada quien trae su palma trenzada.'],
+  silencio: ['Días de silencio', 'Una alfombra de aserrín y pocos pasos en la plaza.'],
+  mananitas: ['Las mañanitas', 'Serenata y ramos para las mamás del valle.'],
+  almuerzo: ['La mesa larga', 'Hoy se come en la plaza y cabe todo el mundo.'],
+  adorna: ['Papel picado', 'De poste a poste, con la escalera y mucho cuidado.'],
+  elotes: ['Elotes asados', 'Del brasero a la mano. Queman un poquito.'],
+  baile: ['Las fiestas agostinas', 'Tres parejas, música y la plaza llena de color.'],
+  patria: ['Mes de la patria', 'Banderitas azul y blanco por todas partes.'],
+  antorcha: ['La antorcha', 'El cartero la lleva corriendo y los demás van detrás.'],
+  farolitos: ['Los farolitos', 'Una vuelta a la plaza en fila, cada quien con su luz.'],
+  desfile: ['El desfile', 'Tambor, banderas y paso marcado.'],
+  cuelga: ['Día de los niños', 'Primero hay que colgar la piñata.'],
+  pinata: ['¡Dale a la piñata!', 'Uno por turno. Todavía no se rompe.'],
+  dulces: ['Lluvia de dulces', 'Se rompió la piñata y nadie se queda sin nada.'],
+  difuntos: ['Flores para los que no están', 'Papel de colores, flores frescas y mucha calma.'],
+  velitas: ['Las velitas', 'Una luz por cada recuerdo.'],
+  mangos: ['Temporada de mangos', 'El canasto ya está lleno y siguen cayendo.'],
+  padre: ['Día del padre', 'Un abrazo bien apretado para el cartero.'],
+  paletero: ['Llegó el paletero', 'Suena la campanita y todos escogen sabor.'],
+  cine: ['Cine en la plaza', 'Una sábana entre dos varas y una película de sombras.'],
+  telescopio: ['Noche de telescopio', 'Sin luna se ven más estrellas. Se mira por turnos.'],
+  globos: ['Un globo para cada quien', 'El truco está en no soltarlo.'],
+  fotografo: ['La foto del pueblo', 'Quietos, sonrían… y uno que parpadeó.'],
+  boda: ['Hay boda', 'Los novios bajo el arco de flores, y papelillos para todos.'],
+  genesis: ['El primer bloque', 'Un 3 de enero, en 2009, empezó la cadena. La osezna señala los tres primeros eslabones.'],
+  abuelos: ['Día de los abuelos', 'Flores y una tarjeta hecha a mano.'],
+  cafe: ['El café al sol', 'Tres tendidos en la plaza. Hay que moverlo con el rastrillo.'],
+  amistad: ['Día de la amistad', 'Tarjetas, corazones y un abrazo por cabeza.'],
+  lectura: ['El día del libro', 'Cada quien con el suyo, a la sombra de la ceiba.'],
+  cruz: ['El día de la cruz', 'La cruz de mayo con su papel de China y su fruta.'],
+  cumple: ['Hoy hay cumpleaños', 'Cantan alrededor del pastel. Cuando se apagan las velas, todos aplauden.'],
+  pizza: ['Las dos pizzas', 'Un 22 de mayo, en 2010, dos pizzas costaron 10,000 bitcoins. Aquí se comparten.'],
+  arbol: ['Un árbol nuevo', 'Lo siembran entre todos y la osezna lo riega.'],
+  maestro: ['Día del maestro', 'Una manzana y muchas flores para la maestra.'],
+  moneda: ['La moneda en la plaza', 'Un 7 de septiembre, en 2021, bitcoin empezó a circular en El Salvador.'],
+  cartas: ['Hoy hay carta', 'El cartero vació el bolso: una para cada quien.'],
+  calabiuza: ['La Calabiuza', 'Ayotes con luz y ayote en miel junto al fuego.'],
+  musicos: ['Día del músico', 'Guitarra, tambor y dos parejas que no se sientan.'],
+};

@@ -64,8 +64,8 @@ try {
   assert.deepEqual(malos, [], 'cada momento se arma y se mueve sin errores');
   assert.deepEqual(tapados, [], 'un oso le tapa la cara a otro');
   // Cada momento tiene su cartel en «Recorrer el valle».
-  const carteles = await readFile(new URL('../app/static/recorrido.js', import.meta.url), 'utf8');
-  assert.deepEqual([...Object.values(sabe), 'fresco', 'abrigo', 'aire', 'plaza', 'meta'].filter((m) => !carteles.includes(`\n  ${m}: [`)), [], 'un momento sin cartel en recorrido.js');
+  const carteles = await readFile(new URL('../app/static/dia-3d.js', import.meta.url), 'utf8');
+  assert.deepEqual([...Object.values(sabe), 'fresco', 'abrigo', 'aire', 'plaza', 'meta'].filter((m) => !carteles.includes(`\n  ${m}: [`)), [], 'un momento sin cartel en dia-3d.js');
   // Estos turnos son de cada quien en lo suyo (vida.js); cualquier otro nuevo necesita su guion.
   const SUYO = ['mananaLibre', 'tortillas', 'salida', 'e1-visitas', 'e1-fresca', 'e1-polvora', 'sg-solo', 'sg-lago', 'sg-vuelven', 'd-vacio', 'i12-plaza', 'i12-vuelta', 'vi-viajero', 'vi-aguacero', 'n25-polvora', 'n25-paseo', 'n25-fresca', 'nb-madruga', 'f31-estreno'];
   assert.deepEqual(turnos.filter((t) => t && !sabe[t] && !SUYO.includes(t)), [], 'un turno del calendario sin guion en 3D');
