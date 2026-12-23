@@ -9085,7 +9085,6 @@ try {
       ['.escena', 'escena-fundido', '0.9s'],
       ['.eco-fantasma', 'eco-respira', '8s'], ['.campo.alcanzado .banderin', 'ondea', '5.2s'], ['.pag-login .campo .banderin', 'ondea', '5.2s'],
       ['.hito-cel.va p', 'hito', '3.5s'], ['.hito-cel.grande.va p', '', '4.5s'], ['.hito-cel.ligera.va p', '', '2.6s'],
-      ['#d-equipo[open] .eq-figura .oso-tu', 'eq-saludo, tu-respira', '0.68s, 4.8s'],
       ['.hito-parada.va .hc-lacre svg', 'lacre-cae', '0.96s'],
       ['.hc-lacre .lacre', 'lacre-cae', '1.1s'], ['.hc-lacre .lc-destello', 'lacre-destello', '1.4s'], ['.sello-sem-ico.nuevo', 'ss-estampa', '0.9s'], ['.sello-sem-ico.nuevo .ss-golpe', 'ss-golpe', '1s'],
       ['.estela.apaga', 'estela-apaga', '1.5s'], ['.brasa', 'brasa', '2s'], ['.flota', 'flota', '2.6s'], ['.campo.iza line', 'iza-mastil', '1.2s'], ['.campo.iza .banderin', 'iza-banderin', '1.6s'],
@@ -9108,6 +9107,8 @@ try {
     // Lo que no se alarga: la interfaz, que responde a tu dedo, y el paso de «Tú» al anotar (decisión del dueño: la subida sigue en 1.4 s).
     const INTERFAZ = [
       ['.cm-portada .oso-saluda', 'oso-saluda', '1.4s'],
+      // (Campamento 449) El guía del Equipo y los tres vigías: tiras de retratos, que saludan al abrir o al tocarlos.
+      ['.eq-guia[data-listo] > b', 'eq-parpadea, eq-saluda', '5.4s, 2.1s'], ['.vg-oso > b', 'vg-parpadea', '5.7s'], ['.vg-chiquitin > b', 'vg-saluda', '1.9s'],
       ['.tv-sismo.arranca .sm-tira', 'sm-arranca', '1.2s'],
       ['.mes-cab details[open] .mes-cayuco','mes-remada','1.9s'],
       ['dialog[open]', 'dlg-entra', '0.24s'], ['.m-tarjeta:not([hidden])', 'dlg-entra', '0.22s'], ['.lista li.entra', 'fila-entra', '0.35s'], ['.lista li.sale', 'fila-sale', '0.3s'], ['.lista li.resalte', 'fila-resalte', '2.4s'],
@@ -9126,8 +9127,8 @@ try {
       const mal = (lista) => lista.map(([sel, nombre, dur]) => { const c = exacta(sel, nombre); return c.length === 1 && c[0].dur === dur ? null : `${sel} ${nombre}: ${c.length === 1 ? c[0].dur : `${c.length} reglas`} (se esperaba ${dur})`; }).filter(Boolean);
       eq(mal(TABLA), [], `39b la tabla del tempo: las ${TABLA.length} duraciones de lo ambiental, los personajes, las fiestas y la celebración, como se decidió`);
       eq(mal(INTERFAZ), [], `39b la interfaz conserva su tempo: diálogos, filas, gráfico, pestañas, «cargando», el banderín que se agita y el paso de «Tú» al anotar (${INTERFAZ.length})`);
-      const [guia] = exacta('#d-equipo[open] .eq-figura .oso-tu', 'eq-saludo, tu-respira');
-      eq([guia.demora, guia.ciclos], ['0s, 0.68s', '1, infinite'], '254 · al abrir Equipo saluda una vez y solo después empieza a respirar');
+      const [guia] = exacta('.eq-guia[data-listo] > b', 'eq-parpadea, eq-saluda');
+      eq([guia.demora, guia.ciclos], ['2.6s, 0.35s', 'infinite, 1'], '254 · al abrir Equipo saluda una vez y solo después empieza a parpadear');
       const conTempo = r.filter((x) => x.tempo).length;
       ok(conTempo === TABLA.length && tr.length === 0, `39b tempos y curvas (--t-*) solo en las ${TABLA.length} reglas de la tabla (${conTempo}) y ningún tempo en transición (${tr.join(', ')})`);
       ok(r.every((x) => !/NaN/.test(x.dur)) && await t.p.evaluate(() => ![...document.querySelectorAll('#montana [d]')].some((e) => /NaN/.test(e.getAttribute('d')))), '39b ninguna duración ni ningún trazo con NaN');

@@ -16,6 +16,8 @@ FOTOS = {
     'entrada-alta-dia': (70, 1, 1, None), 'entrada-alta-tarde': (70, 1.04, 1, None), 'entrada-alta-noche': (70, 1.14, 1.02, None),
     **{f'fiesta-{k}': (70, 1, 1, None) for k in 'flor amistad santa madre pizza padre feria patria nino libro millon cumple'.split()},
     **{f'fiesta-{k}': (70, 1.12, 1.02, None) for k in 'nuevo difuntos mercado halving'.split()},
+    **{f'cima-{k}': (72, 1.1 if 'noche' in k else 1, 1, None) for k in 'dia tarde noche lluvia navidad navidad-tarde navidad-noche'.split()},
+    'guia-dia': (72, 1, 1, None), 'guia-tarde': (72, 1, 1, None), 'guia-noche': (72, 1.1, 1.02, None),
     'recuerdo-primera': (70, 1, 1, None), 'recuerdo-campamento': (70, 1.06, 1, None), 'recuerdo-sendero': (70, 1, 1, None),
     'recuerdo-racha': (72, 1.12, 1, None), 'recuerdo-lluvia': (70, .9, .72, None), 'recuerdo-bosque': (70, 1.08, 1.05, None),
     'recuerdo-carta': (70, 1, 1, None),

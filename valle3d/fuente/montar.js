@@ -185,6 +185,7 @@ export async function montar(lienzo, op) {
       e.add(nav);
     }
     veg.userData.florece(dia.flor);
+    osos.vistelo(dia.traje);
     // En febrero el viento trae pétalos hasta la plaza.
     if (dia.flor === 'maquilishuat' && !petalos) { petalos = papelillos({ value: 0.13 }, ['#ff9ccb', '#ffc4de', '#ff86bb'], true); sinEspejo(petalos); e.add(petalos); }
     if (petalos) petalos.visible = dia.flor === 'maquilishuat' && !dia.tiempo?.lluvia;

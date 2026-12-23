@@ -2,6 +2,7 @@
 // dibujo de siempre: si aquí no se puede (sin tarjeta gráfica, con ahorro de datos, sin efectos, en la tele), se queda el dibujo.
 import { $, R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { conAmbiente } from './movimiento.js';
+import { trajeActual } from './equipo.js';
 import { enDock } from './pestanas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, nombreHito } from './lib.js';
@@ -20,7 +21,7 @@ const delDia = () => {
   const fauna = $('m-fauna').dataset.visita ?? '', animal = C.animalDelPueblo(C.dia(), C.hora());
   return { fauna, animal, teleferico: mueve === 'teleferico' || mueve2 === 'teleferico', navidad: raiz.hasAttribute('data-navidad'), regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
-    flor: raiz.dataset.flor ?? '', turno: momentoDelDia(turno, C.dia(), C.hora(), cumpleDeHoy()), animo: animo ?? '', meta: fiestaHito ?? '', tiempo: tiempoDelValle(raiz.dataset, C.marNiebla(C.hora(), C.dia())), luna: C.faseLunar(),
+    traje: trajeActual(rutaCercana()), flor: raiz.dataset.flor ?? '', turno: momentoDelDia(turno, C.dia(), C.hora(), cumpleDeHoy()), animo: animo ?? '', meta: fiestaHito ?? '', tiempo: tiempoDelValle(raiz.dataset, C.marNiebla(C.hora(), C.dia())), luna: C.faseLunar(),
     reyes: fiestas ? (n - 1) / 12 : null };
 };
 /** Mientras se recorre el valle (recorrido.js), la ventana que tiene el lienzo. @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void } | null} */
@@ -234,7 +235,7 @@ export function mudar(suyo) {
   return valle;
 }
 new MutationObserver(alDia).observe(raiz, { attributeFilter: ['data-cielo', 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-navidad', 'data-festivo', 'data-flor', 'data-cohetes', 'data-turno', 'data-mueve', 'data-mueve2', 'data-hora-valle', 'data-tiempo', 'data-viento', 'data-arcos', 'data-suelo', 'data-animo', 'data-fiesta-hito', 'data-mar-niebla'] });
-for (const e of ['libro:dia', 'libro:turno', 'libro:tresd']) window.addEventListener(e, alDia);
+for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje']) window.addEventListener(e, alDia);
 $('m-fauna').addEventListener('visita', alDia);
 new ResizeObserver(() => { cuadro = 0; valle?.mide(); }).observe(host);
 document.addEventListener('pointermove', (e) => {

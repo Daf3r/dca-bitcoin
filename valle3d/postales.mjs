@@ -27,10 +27,12 @@ const cosa = ({ que, con = [], p = [0, 0, 0], r = [0, 0, 0], s = 1 }) => {
   return g;
 };
 /** Los actores de una foto: osos y objetos en el valle. \`y\` nulo: sobre el suelo. */
-function reparte({ osos = [], cosas = [], sin = [] }) {
+function reparte({ osos = [], cosas = [], sin = [], vacio }) {
   for (const f of puestos) f();
   puestos = [];
   for (const s of armado.osos.todos) if (sin === 'todos' || sin.includes(s.quien)) { const antes = s.obj.visible; s.obj.visible = false; puestos.push(() => { s.obj.visible = antes; }); }
+  // «vacio»: tampoco lo que tienen al lado los osos (el farol de la cumbre).
+  if (vacio) for (const c of armado.osos.grupo.children) if (!armado.osos.todos.some((s) => s.obj === c) && c.visible) { c.visible = false; puestos.push(() => { c.visible = true; }); }
   const pon = (o, [x, y, z]) => { o.position.set(x, y ?? altura(x, z), z); armado.e.add(o); puestos.push(() => o.removeFromParent()); };
   osos.forEach((q, i) => {
     const k = q.quien + i;
@@ -43,6 +45,8 @@ function reparte({ osos = [], cosas = [], sin = [] }) {
     for (const [l, c] of q.da ?? []) { const g = o.da(l, cosa(c), manos[l]); puestos.push(() => g.removeFromParent()); }
     for (const c of q.junto ?? []) { const g = cosa(c); o.obj.add(g); puestos.push(() => g.removeFromParent()); }
     o.anima(q.t ?? 1, { ...q.pose, ...(manos && { manos }) });
+    // «sombra»: solo la suya, para poner encima un retrato (la foto del «Equipo del guía»).
+    if (q.sombra) o.obj.traverse((h) => { if (h.material) { h.material = h.material.clone(); h.material.colorWrite = h.material.depthWrite = false; } });
     pon(o.obj, q.p);
   });
   for (const c of cosas) { const g = cosa({ ...c, p: [0, 0, 0] }); pon(g, c.p); }

@@ -107,7 +107,7 @@ export function vida() {
     if (!h.anda && !h.toca && !['guia', 'camisita', 'chiquitin', 'tu', 'pescador'].includes(s.quien)) h.brinca = u > 0.2 && u < 0.66 ? q : 0;
   };
   const centro = new T.Vector3();
-  let abrigo = null;
+  let abrigo = null, puesto = 'tren';
   return {
     festeja(si) { doce = si; },
     /** La ropa de Navidad: gorro para dos y bufanda para casi todos. */
@@ -129,6 +129,8 @@ export function vida() {
       sube.anda = anda;
       sube.zanco = s / 4.2;
     },
+    /** El traje de la última parada. */
+    vistelo(traje) { if (traje && traje !== puesto) yo.cambia(`tu-${puesto = traje}`); },
     /** El centro de la cabeza, para tocarlo o rotularlo. */
     cabeza: (s, alza = 0.72) => centro.copy(s.obj.position).setY(s.obj.position.y + s.alto * alza),
     anima(t, mira, quieto) {
