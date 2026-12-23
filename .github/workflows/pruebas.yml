@@ -222,6 +222,15 @@ jobs:
       - name: Valle en 3D · Modo ambiental
         if: matrix.parte == '1/3'
         run: node tests/valle_ambiental.mjs
+      - name: Valle en 3D · El valle suena
+        if: matrix.parte == '3/3'
+        run: node tests/sonidos_valle.mjs
+      - name: Valle en 3D · El valle a solas
+        if: matrix.parte == '3/3'
+        run: node tests/valle_a_solas.mjs
+      - name: Valle en 3D · El director de cámara
+        if: matrix.parte == '3/3'
+        run: node tests/director_camara.mjs
       - name: Comparador de informes sin conexión
         if: matrix.parte == '3/3'
         run: node tests/quinta_comparador.mjs

@@ -28,9 +28,13 @@ export function diaDelValle({ fauna = '', traje, cumple = false } = {}) {
   };
 }
 
-/** Quién está en la laguna. @returns {[string, string]} */
-export const cartelDeLaguna = () => ['La laguna', window.libroCielo.temporadaDelPueblo(window.libroCielo.dia(), window.libroCielo.hora()).milpa
-  ? 'Hoy el muelle está solo: el pescador anda en la milpa. Los patos aprovechan.' : 'El pescador tantea la caña desde el muelle. Los patos pasan de largo y, si tocas el agua, salta un pez.'];
+/** Quién está en la laguna. `pesca`: si el pescador se ve de verdad en el muelle; en una fiesta baja a la plaza. @returns {[string, string]} */
+export function cartelDeLaguna(pesca = true) {
+  const C = window.libroCielo;
+  if (C.temporadaDelPueblo(C.dia(), C.hora()).milpa) return ['La laguna', 'Hoy el muelle está solo: el pescador anda en la milpa. Los patos aprovechan.'];
+  if (!pesca) return ['La laguna', 'Ahora el muelle está solo. Los patos aprovechan y, si tocas el agua, salta un pez.'];
+  return ['La laguna', 'El pescador tantea la caña desde el muelle. Los patos pasan de largo y, si tocas el agua, salta un pez.'];
+}
 /** Qué se ve en la milpa este mes, y quién la trabaja. @returns {[string, string]} */
 export function cartelDeMilpa() {
   const C = window.libroCielo, faena = C.temporadaDelPueblo(C.dia(), C.hora()).milpa;

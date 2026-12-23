@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { escenaSonora } from '../app/static/escenas-sonoras.js';
 import { fechaEspecial, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
 import { pagina, servidor } from './segunda_base.mjs';
 
@@ -36,10 +37,10 @@ try {
   const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 1100, height: 700, hora: '10', config: { 'valle.precio': '0' } });
   await abrir('/?motor=svg');
   // Todos los turnos de un año entero, cada media hora.
-  const { turnos, sabe, malos, pesa, tapados, campo } = await p.evaluate(async () => {
+  const { turnos, sabe, malos, pesa, tapados, campo, toca, trenes } = await p.evaluate(async () => {
     const C = window.libroCielo, turnos = new Set(), malos = [];
     for (let i = 0; i < 365; i++) for (let h = 0; h < 24; h += 0.5) turnos.add(C.turno(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), h));
-    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), sabe = V.TURNOS, pesa = {}, tapados = [], CARA = 3, QUIENES = ['La panadera', 'La abuela', 'El globero', 'La maestra', 'El músico', 'El cartero', 'La osezna', 'El osezno'];
+    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), sabe = V.TURNOS, pesa = {}, tapados = [], toca = [], CARA = 3, QUIENES = ['La panadera', 'La abuela', 'El globero', 'La maestra', 'El músico', 'El cartero', 'La osezna', 'El osezno'];
     document.body.append(lienzo);
     const v = await V.montar(lienzo, { caja: () => [320, 180], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: {} });
     const uno = {};
@@ -57,6 +58,7 @@ try {
         // Quien se queda quieto no le tapa la cara a otro (el osezno en la hamaca, con la abuela al lado, es a propósito).
         for (const [k, n] of Object.entries(cerca)) if (n === 3 && m !== 'siesta') tapados.push(`${m}: ${k}`);
         pesa[m] = v.info.calls;
+        if (v.suena.musica) toca.push(m);
       } catch (e) { malos.push(`${m}: ${e.message}`); }
     }
     // (458) La milpa en sus cinco etapas, con quien la trabaja, los azacuanes y el pez que salta al tocar el agua.
@@ -68,10 +70,21 @@ try {
         campo[milpa] = v.info.calls;
       } catch (e) { malos.push(`milpa ${milpa}: ${e.message}`); }
     }
-    return { turnos: [...turnos], sabe, malos, pesa, tapados, campo };
+    // (465) Por dónde va el tren, para quien lo oye y quien lo mira: una vuelta entera, segundo a segundo.
+    const trenes = [];
+    for (let t = 20; t < 84; t++) { v.cuadro({ t, horas: ['dia'] }); const { tren, falta } = v.suena; trenes.push([tren, falta]); }
+    return { turnos: [...turnos], sabe, malos, pesa, tapados, campo, toca, trenes };
   });
   assert.deepEqual(malos, [], 'cada momento se arma y se mueve sin errores');
   assert.deepEqual(tapados, [], 'un oso le tapa la cara a otro');
+  // (465) El sonido y el 3D cuentan el mismo día: cada turno suena como el momento que se ve.
+  const suena = (d) => { const { capas, aire, campana } = escenaSonora({ h: 10, lugar: 'plaza', ...d }); return { capas, aire, campana }; };
+  for (const [turno, momento] of Object.entries(sabe)) assert.deepEqual(suena({ turno }), suena({ turno, momento }), `${turno} se ve como ${momento} y suena distinto`);
+  if (process.env.TOCA) console.log(toca.join(' '));
+  assert.ok(['baile', 'plaza', 'noche'].every((m) => toca.includes(m)) && !toca.includes('silencio') && !toca.includes('lluvia'), `cuándo toca el músico: ${toca}`);
+  const pasa = trenes.filter(([x]) => x !== null);
+  assert.ok(pasa.length > 8 && pasa.length < 20 && pasa.every(([x], i) => x >= 0 && x <= 1 && (!i || x > pasa[i - 1][0])), `el tren cruza una vez en cada vuelta: ${pasa.map(([x]) => x.toFixed(2))}`);
+  assert.ok(trenes.every(([x, falta], i) => falta >= 0 && falta <= 64 && (x !== null || !trenes[i + 1] || trenes[i + 1][0] === null || falta <= 1)), 'y avisa de cuánto le falta');
   // Cada momento tiene su cartel en «Recorrer el valle».
   const carteles = await readFile(new URL('../app/static/dia-3d.js', import.meta.url), 'utf8');
   assert.deepEqual([...Object.values(sabe), 'fresco', 'abrigo', 'aire', 'plaza', 'meta'].filter((m) => !carteles.includes(`\n  ${m}: [`)), [], 'un momento sin cartel en dia-3d.js');
@@ -132,9 +145,17 @@ try {
     assert.match(await q.innerText('.rv-cartel'), dice);
     assert.equal(await q.locator('.rv-barra [aria-pressed="true"]').count(), 1);
   }
+  // (465) El altavoz: apagado hasta que se toca, y otra vez apagado al salir.
+  const altavoz = () => q.getAttribute('.rv-sonido', 'aria-pressed');
+  assert.equal(await altavoz(), 'false');
+  await q.evaluate(() => { const De = window.AudioContext; window.contextos = []; window.AudioContext = class extends De { constructor(...a) { super(...a); window.contextos.push(this); } }; document.querySelector('.rv-sonido').click(); });
+  await q.waitForFunction(() => window.contextos[0]?.state === 'running');
+  assert.equal(await altavoz(), 'true');
   await q.keyboard.press('Escape');
   await q.waitForFunction(() => document.querySelector('.escena > .valle-3d') && !document.querySelector('#d-recorrido[open]'));
   assert.deepEqual(await q.evaluate(() => [document.activeElement.id, document.documentElement.hasAttribute('data-recorre')]), ['m-pueblo', false], 'al salir, el foco vuelve al pueblo');
+  await q.waitForFunction(() => window.contextos.length === 1 && window.contextos[0].state === 'closed');
+  assert.equal(await altavoz(), 'false', 'al salir se calla');
   await app.cerrar();
   // La entrada (447): sin sesión, con la foto a su hora y el osito que se tapa los ojos mientras se escribe la clave. Sin montaña ni cifras.
   const fuera = await b.newContext({ viewport: { width: 1360, height: 800 } }), l = await fuera.newPage(), quejas = [];

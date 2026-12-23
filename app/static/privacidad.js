@@ -14,7 +14,7 @@ export function fijarTituloConSaldo(si) {
   pintarTitulo();
 }
 export function pintarTitulo() {
-  if (document.documentElement.hasAttribute('data-discreto')) {
+  if (document.documentElement.matches('[data-discreto], [data-a-solas]')) {
     document.title = 'Libro DCA';
     return;
   }

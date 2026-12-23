@@ -4,6 +4,7 @@ import { puntoDelTren } from './motor.js';
 import { gestoCumbre } from './montana.js';
 import { saltarPez } from './laguna.js';
 import { sinMovimiento } from './movimiento.js';
+import { diaSanto } from './sonidos-valle.js';
 
 const $ = (id) => document.getElementById(id);
 function claro(a) {
@@ -50,6 +51,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) cance
 
 function responder(b, pieza, dibujo, audio, mensaje, ambiente, avisar) {
   cancelarGesto(b);
+  if (pieza === 'torre' && diaSanto()) { avisar('Hoy la campana guarda silencio.'); return; }
   avisar(mensaje);
   ambiente.sonido(audio);
   if (document.documentElement.hasAttribute('data-am-pausa') || sinMovimiento() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;

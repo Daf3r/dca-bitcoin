@@ -156,6 +156,7 @@ export function vida() {
           h.brazo ??= -1;
         }
         if (doce && !quieto) enFiesta(t, s, i, h);
+        s.toca = Boolean(h.toca);
         s.anima(t, { ...h, mira });
         const p = s.obj.position, r = s.alto * (s.quien === 'tu' ? 0 : 0.78);
         const vive = r * (s.crece ?? 1);
