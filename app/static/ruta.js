@@ -291,7 +291,10 @@ ventana.addEventListener('close', () => {
   borradores.clear();
   atajos(0);
   if (desdeParada) {
-    (desdeParada.isConnected && !desdeParada.closest('[hidden]') ? desdeParada : $('t-ruta')).focus({preventScroll:true});
+    // El navegador ya devolvió el foco al cerrar, y este aviso llega un poco después: si entretanto se pasó a otro botón, no se le quita.
+    const foco=document.activeElement;
+    if (!foco || foco===document.body || ventana.contains(foco))
+      (desdeParada.isConnected && !desdeParada.closest('[hidden]') ? desdeParada : $('t-ruta')).focus({preventScroll:true});
     desdeParada=null;
   }
   for (const id of ['ru-inicio','ru-tiempos','ru-rango','ru-supuesto','ru-llegada', 'ru-razon', 'ru-precio', 'ru-saldo', 'ru-pct', 'ru-cantidad', 'ru-btc', 'ru-usd']) $(id).textContent = '';

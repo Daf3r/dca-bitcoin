@@ -193,6 +193,15 @@ async function sendero(p,lector) {
   assert.equal(await p.inputValue('#ru-destino'),'3500000');
   await p.keyboard.press('Escape');
   await p.waitForFunction(()=>document.activeElement===document.querySelector('#t-paradas button:last-child'));
+  // Quien cierra y pasa enseguida a otro botón se queda en él: el aviso de cierre llega después y no le quita el foco.
+  await cercanas.last().press('Enter');
+  assert.equal(await p.evaluate(async()=>{
+    const d=document.getElementById('d-ruta'),cerrado=new Promise(r=>d.addEventListener('close',()=>setTimeout(r),{once:true}));
+    d.close();
+    document.getElementById('t-intercambiar').focus({preventScroll:true});
+    await cerrado;
+    return document.activeElement.id;
+  }),'t-intercambiar');
   await cambiar.press('Enter');
   assert.equal(await cercanas.first().isVisible(),false);
   assert.deepEqual(await actual(),['3.5M sats','11%','Desde 3,000,000 sats','87%']);
