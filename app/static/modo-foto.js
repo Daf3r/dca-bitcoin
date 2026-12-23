@@ -47,8 +47,8 @@ export function camaraDeFotos({ tres, abre, alVolver, avisar, alAbrir }) {
 
   function encuadra() {
     if (!abierto) return;
-    const [an, al] = foto.caja(), alto = caja.offsetHeight + 14, aire = Math.min(28, an * 0.04);
-    marco = marcoEn(FORMATOS[cual][1], [aire, aire, an - aire, al - alto - aire]);
+    const [an, al] = foto.caja(), aire = Math.min(28, an * 0.04), izq = caja.getBoundingClientRect().left, deLado = izq > an / 3; // acostado, el mando va a la derecha
+    marco = marcoEn(FORMATOS[cual][1], deLado ? [aire, aire / 2, izq - aire / 2, al - aire / 2] : [aire, aire, an - aire, al - caja.offsetHeight - 14 - aire]);
     const s = vista.style;
     [s.left, s.top, s.width, s.height] = marco.map((v) => `${v.toFixed(1)}px`);
     for (const b of formatos.children) b.setAttribute('aria-pressed', String(Number(/** @type {HTMLElement} */ (b).dataset.i) === cual));
