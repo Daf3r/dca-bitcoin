@@ -18,9 +18,7 @@ const barca = () => {
     h.computeVertexNormals();
     m.pon(h, c);
   };
-  casco(1, (_x, y) => (y > -0.18 ? '#fff4dc' : '#e0503a'));
-  const dentro = new Modelo();
-  void dentro;
+  casco(1, '#dd4a34');
   const h = g.clone(), q = h.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), yy = p.getY(i), z = p.getZ(i);
@@ -30,13 +28,13 @@ const barca = () => {
   h.computeVertexNormals();
   m.pon(h, '#b9783f');
   const b = Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * 6.2832, x = Math.cos(a), z = Math.sin(a); return [x * 1.97, 0.3 * x * x + 0.02, z * 0.8 * (1 - 0.35 * x ** 4)]; });
-  m.tubo(b.slice(0, -1), 0.075, '#8a4a24', { cerrado: true, tramos: 48, n: 7 });
+  m.tubo(b.slice(0, -1), 0.075, '#8a4a24', { cerrado: true, tramos: 48, n: 7 }).tubo(b.slice(0, -1).map(([x, y, z]) => [x * 0.985, y - 0.17, z * 0.975]), 0.05, '#fff4dc', { cerrado: true, tramos: 48, n: 6 });
   for (const x of [-0.85, 0.35]) m.bloque(0.38, 0.08, 1.36, '#d99a58', { x, y: -0.02, r: 0.03 });
   for (const l of [-1, 1]) m.cil(0.045, 0.045, 2.5, '#c98a4a', { x: 0.1, y: 0.16, z: 0.42 * l, rz: Math.PI / 2 - 0.12, ry: 0.16 * l, n: 6 }).bloque(0.62, 0.05, 0.26, '#e0503a', { x: -1.35, y: 0.02, z: 0.2 * l, rz: -0.12, r: 0.02 });
   return m.geometria();
 };
 const pato = () => {
-  const m = new Modelo(), P = '#fff6df';
+  const m = new Modelo(), P = '#ffffff';
   m.pon(new T.SphereGeometry(1, 16, 12), P, { y: 0.16, sx: 0.52, sy: 0.3, sz: 0.36 }).pon(new T.ConeGeometry(0.17, 0.36, 10), P, { x: -0.5, y: 0.34, rz: 0.95 }).esfera(0.22, P, { x: 0.4, y: 0.62, n: 14 }).cil(0.14, 0.12, 0.36, P, { x: 0.36, y: 0.4, n: 10 });
   for (const l of [-1, 1]) m.pon(new T.SphereGeometry(1, 12, 8), '#f1dfbb', { x: -0.06, y: 0.24, z: 0.3 * l, sx: 0.36, sy: 0.17, sz: 0.1, rz: 0.12 }).esfera(0.035, '#2a1512', { x: 0.53, y: 0.68, z: 0.13 * l, n: 7 });
   m.pon(new T.SphereGeometry(1, 10, 8), '#ff9a3d', { x: 0.65, y: 0.58, sx: 0.14, sy: 0.05, sz: 0.1 });

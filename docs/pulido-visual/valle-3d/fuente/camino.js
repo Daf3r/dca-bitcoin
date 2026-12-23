@@ -1,7 +1,7 @@
 // Lo que va tallado en la montaña: el camino encendido hasta «Tú», sus faroles, el río con el salto, los refugios y el observatorio.
 import * as T from 'three';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
-import { altura, camino, rellanos, rioAlto, rioBajo, arroyo, tuIndice, AGUA } from './terreno.js';
+import { altura, camino, lejosDelCamino, rellanos, rioAlto, rioBajo, arroyo, tuIndice, AGUA } from './terreno.js';
 import { Modelo, mezcla, paso, semilla } from './util.js';
 import { UA } from './agua.js';
 
@@ -10,7 +10,7 @@ function barrido(c, perfil, de = 0, a = c.length - 1, puntas = true) {
   const pos = [], uv = [], ix = [], n = perfil.length, u = new T.Vector3(), up = new T.Vector3();
   let L = 0;
   for (let i = de; i <= a; i++) {
-    const q = c[i], f = puntas ? Math.min(1, (i - de + 0.15) / 1.4, (a - i + 0.15) / 1.4) : 1;
+    const q = c[i], f = puntas ? Math.min(1, (i - de + 0.15) / 1.4, puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : 1;
     u.set(q.w.x, q.k, q.w.z).normalize();
     up.crossVectors(q.t, u).normalize();
     if (up.y < 0) up.negate();
@@ -67,7 +67,7 @@ export function caminoEncendido() {
   for (let i = 3; i < camino.length - 2; i += 6) for (const l of [-1, 1]) {
     const q = camino[i], x = q.p.x + q.w.x * 1.38 * l, z = q.p.z + q.w.z * 1.38 * l;
     // En la arista, donde el suelo se escapa, no hay mojón.
-    if (altura(x, z) > q.p.y - 0.75) en.push([x, q.p.y + q.k * 1.38 * l * 0.9, z, i <= tu]);
+    if (altura(x, z) > q.p.y - 0.75 && lejosDelCamino(x, z) > 1.25) en.push([x, q.p.y + q.k * 1.38 * l * 0.9, z, i <= tu]);
   }
   const P = new T.InstancedMesh(poste, mate(), en.length), L = new T.InstancedMesh(foco, brillo({ dia: '#ffe2a6', noche: '#ffc062', fuerza: 1.5 }), en.filter((e) => e[3]).length);
   let k = 0;
@@ -91,7 +91,12 @@ export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vert
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo; varying float vAz;').replace('#include <fog_vertex>', 'vec4 mm = vec4(transformed,1.);\n#ifdef USE_INSTANCING\nmm = instanceMatrix*mm;\n#endif\nvMundo = (modelMatrix*mm).xyz; vAz = fract(sin(floor(vMundo.x*.7)*12.9 + floor(vMundo.z*.5)*7.3)*437.5);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMundo; varying float vAz; uniform vec3 uNocheC, uLuz; ${NIEBLA}`)
       .replace('#include <opaque_fragment>', `float en = smoothstep(vAz*.5, vAz*.5 + .35, uFaroles);
-        outgoingLight = mix(outgoingLight*mix(vec3(1.), uLuz, .35), uNocheC*(.86 + .14*vAz), en);
+        // Lo que de día es claro (faroles, vitrales) conserva su color al encenderse; el vidrio oscuro se vuelve ámbar.
+        vec3 enc = uNocheC*(.86 + .14*vAz);
+        #ifdef USE_COLOR
+          enc = mix(enc, vColor.rgb*vec3(1.35, 1.02, .62)*1.1, smoothstep(.42, .62, max(vColor.r, vColor.g)));
+        #endif
+        outgoingLight = mix(outgoingLight*mix(vec3(1.), uLuz, .35), enc, en);
         #include <opaque_fragment>
         gl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
   };
@@ -153,7 +158,13 @@ export function rio() {
     q.p.y = mezcla(q.p.y, AGUA + 0.05, t);
     q.k *= 1 - t;
   });
-  G.add(cinta(rioAlto, 0.42, 0.8, -0.3), cinta(rioBajo, 0.72, 0.95, -0.34));
+  // El desagüe: la poza se vierte en el tramo de abajo, sin corte.
+  const po = rellanos.poza, p0 = rioBajo[2], sale = [];
+  for (let i = 0; i < 6; i++) {
+    const t = i / 6, p = new T.Vector3(mezcla(po.x + 0.4, p0.p.x, t), mezcla(po.y + 0.54, p0.p.y + 0.1, t * t), mezcla(po.z + 0.7, p0.p.z, t)), d = new T.Vector3(p0.p.x - po.x, 0, p0.p.z - po.z).normalize().lerp(p0.t, t * t).normalize();
+    sale.push({ p, t: d, w: new T.Vector3(-d.z, 0, d.x), k: p0.k * t * t });
+  }
+  G.add(cinta(rioAlto, 0.42, 0.8, -0.3, 'inicio'), cinta([...sale, ...rioBajo.slice(2)], 0.8, 0.95, -0.34, false));
   // El salto: una cortina que cae del final del tramo alto a la poza.
   const a = rioAlto.at(-1).p.clone(), b = rellanos.poza.clone(), n = 10, pos = [], uv = [], ix = [], tipo = [];
   a.y -= 0.05;
@@ -185,7 +196,7 @@ export function rio() {
   const az = semilla(5), pi = new Modelo();
   for (let i = 0; i < 15; i++) {
     const an = -0.4 + (i / 15) * 6.283, R = 3.0 + az() * 0.5, x = b.x + 0.2 + Math.cos(an) * R, z = b.z + Math.sin(an) * R, s = 0.42 + az() * 0.5;
-    if (Math.sin(an) > 0.3 && Math.cos(an) > 0.1 && Math.cos(an) < 0.95) continue; // por ahí sale el agua
+    if (Math.cos(an - Math.atan2(rioBajo[2].p.z - b.z, rioBajo[2].p.x - b.x)) > 0.72) continue; // por ahí sale el agua
     pi.pon(roca(i), az() < 0.5 ? '#8197a6' : '#6b8294', { x, y: b.y + 0.1, z, s: Math.sin(an) < -0.2 ? s * 1.9 : s, ry: az() * 6 });
   }
   const piedras = new T.Mesh(pi.geometria(), mate());
@@ -345,7 +356,7 @@ function banderas(b) {
   // La distancia al mástil va en `hueso`: así cada paño ondea desde su asta.
   const px = g.attributes.position, hu = g.attributes.hueso;
   for (let i = 0; i < px.count; i++) {
-    const d = b.map((k) => [px.getX(i) - k[0], Math.abs(px.getY(i) - k[1] - k[3])]).filter(([dx, dy]) => dx > -0.1 && dx < 4 && dy < 3).map(([dx]) => dx);
+    const d = b.map((k) => [px.getX(i) - k[0], Math.abs(px.getY(i) - k[1] - k[3])]).filter(([dx, dy]) => dx > -0.1 && dx < 6 && dy < 3).map(([dx]) => dx);
     hu.setX(i, Math.min(...d));
   }
   const pano = new T.Mesh(g, mate({ side: T.DoubleSide }, {

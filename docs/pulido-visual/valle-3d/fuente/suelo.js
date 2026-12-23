@@ -57,11 +57,13 @@ export function materialSuelo({ cen = PICO, nieve = 38.2, roca = 19.5, k = 1 } =
       vec3 arena = mix(vec3(.80,.62,.36), vec3(.93,.79,.52), smoothstep(-.3, .7, P.y + hf*.3));
       c = mix(c, arena, smoothstep(.42, .62, are + (hf - .5)*.25));
       c = mix(c, mix(vec3(.10,.40,.42), arena*.55, smoothstep(-2.6, -.4, P.y)), step(P.y, -.44));
-      float moj = max(-vZona.y, 0.); c = mix(c, mix(vec3(.17,.20,.17), vec3(.33,.35,.29), g2.y)*(.8 + .4*hf), smoothstep(.35, .62, moj + (hf - .5)*.3));
+      float moj = max(-vZona.y, 0.); c = mix(c, mix(vec3(.24,.23,.17), vec3(.42,.39,.29), g2.y)*(.8 + .4*hf), smoothstep(.35, .62, moj + (hf - .5)*.3));
       float sen = max(vZona.y, 0.)*(1. - nieve);
       c = mix(c, mix(c, vec3(.50,.36,.21), mix(.8, .25, roca)), smoothstep(.5, .75, sen + (hf - .5)*.35));
       float claro = max(max(roca*.6, nieve), .8*max(smoothstep(.42, .62, are), max(smoothstep(.35, .62, moj), smoothstep(.5, .75, sen))));
-      diffuseColor.rgb = c*mix(uTinte, vec3(1.), claro);`,
+      diffuseColor.rgb = c*mix(uTinte, vec3(1.), claro);
+      // Al atardecer la luz es muy rosa: el prado y la arena guardan algo de su color.
+      float ocaso = 4.*uNoche*(1. - uNoche); diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.90,1.13,.78), vec3(1.,1.06,.72), step(.5, claro)), ocaso*(1. - max(roca, nieve)));`,
     brillo: `outgoingLight += vec3(1.,.42,.10)*vZona.w*vZona.w*uFaroles*.42*(.35 + diffuseColor.rgb*1.6);`,
     normal: /* glsl */ `
       float dur = max(roca, nieve*.8);

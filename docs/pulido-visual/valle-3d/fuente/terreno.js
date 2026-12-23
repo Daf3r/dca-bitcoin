@@ -100,7 +100,7 @@ function toca(px, py, h, desde = 96, hasta = 236) {
 }
 
 /** Una cinta sobre la ladera: puntos, dirección, y cuánto se inclina a lo ancho. */
-function cinta(px, cada, alisa, h, extra = 0) {
+function cinta(px, cada, alisa, h, extra = 0, radio = 1) {
   const p2 = parejo(px, 3), d = p2.map(([x, y]) => toca(x, y, h));
   const n = alisa, D = d.map((_, i) => {
     let s = 0, w = 0;
@@ -115,13 +115,19 @@ function cinta(px, cada, alisa, h, extra = 0) {
   // A pasos iguales en el mundo, no en el lienzo.
   const curva = new T.CatmullRomCurve3(pts.filter((_, i) => i % 2 === 0 || i === pts.length - 1), false, 'centripetal');
   const L = curva.getLength(), N = Math.round(L / cada), q = curva.getSpacedPoints(N);
+  // Las curvas cerradas se abren hasta un radio que el ancho del camino pueda dar sin doblarse sobre sí mismo.
+  for (let v = 0; v < 160; v++) for (let i = 2; i < N - 1; i++) {
+    const a = q[i - 1], b = q[i], c = q[i + 1], ux = b.x - a.x, uz = b.z - a.z, wx = c.x - b.x, wz = c.z - b.z, lu = Math.hypot(ux, uz) || 1, lw = Math.hypot(wx, wz) || 1;
+    const giro = Math.acos(tope((ux * wx + uz * wz) / (lu * lw), -1, 1));
+    if (giro > (lu + lw) / 2 / radio) b.lerp(new T.Vector3().addVectors(a, c).multiplyScalar(0.5), 0.35);
+  }
   const r = q.map((v, i) => {
     const t = new T.Vector3().subVectors(q[Math.min(N, i + 1)], q[Math.max(0, i - 1)]);
     t.y = 0;
     t.normalize();
     const w = new T.Vector3(-t.z, 0, t.x); // hacia un lado, en horizontal
     const k = (h(v.x + w.x * 1.8, v.z + w.z * 1.8) - h(v.x - w.x * 1.8, v.z - w.z * 1.8)) / 3.6;
-    return { p: v, t, w, k: tope(k, -1.25, 1.25) };
+    return { p: v, t, w, k: tope(k, -0.85, 0.85) };
   });
   for (let v = 0; v < 12; v++) for (let i = 1; i < r.length - 1; i++) r[i].k = (r[i - 1].k + r[i].k * 2 + r[i + 1].k) / 4;
   for (const c of r) c.k += Math.sign(c.w.z || 1) * -extra; // un poco más de cara a la cámara
@@ -155,7 +161,7 @@ function cerca(c, alcance) {
 }
 
 export const ANCHO = 1.15; // medio ancho del camino
-export const camino = cinta(puntosDe(RUTA), 0.8, 9, base, 0.1);
+export const camino = cinta(puntosDe(RUTA), 0.8, 9, base, 0.1, 1.75);
 const caminoCerca = cerca(camino, 5);
 const conCamino = (x, z, h) => {
   const c = caminoCerca(x, z);
@@ -283,7 +289,7 @@ export function mallaTerreno() {
   const paso1 = (x, z) => {
     if (x < -112 || x > 132 || z > 134 || z < -30) return 6.5;
     const l = Math.abs(aLaguna(x, z));
-    if (l < 2.4) return 0.95;
+    if (l < 2.4 || (arroyoCerca(x, z)?.d ?? 9) < 3.4) return 0.9;
     const h = altura(x, z);
     if (h < -3.5) return 5;
     if (h > 42) return 1.05;
@@ -309,7 +315,7 @@ export function mallaTerreno() {
     const c = caminoCerca(x, z), senda = paso(3.1, 1.5, c?.d ?? 9), farol = c && c.i <= luz ? paso(4.8, 0.6, c.d) : 0;
     const huerto = paso(-30, -40, x) * paso(38.5, 41, z) * paso(57, 53, z);
     // La orilla mojada del río va en el mismo dato que la senda, con signo contrario.
-    const mojada = z > 88 && x > 20 ? 0 : paso(2.3, 1.2, Math.min(altoCerca(x, z)?.d ?? 9, bajoCerca(x, z)?.d ?? 9));
+    const mojada = z > 88 && x > 20 ? 0 : paso(1.75, 0.95, Math.min(altoCerca(x, z)?.d ?? 9, bajoCerca(x, z)?.d ?? 9));
     zona.set([arena, senda - mojada, huerto, farol], i * 4);
   });
   const g = new T.BufferGeometry();

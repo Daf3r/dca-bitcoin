@@ -37,8 +37,8 @@ function redondo(semi) {
 function mata(sola) {
   const m = new Modelo();
   follaje(m, 0, 0.3, 0, 0.62, ['#93a493', '#ffffff'], 1, true);
-  if (sola) return m.geometria();
   follaje(m, 0.5, 0.2, 0.12, 0.44, ['#93a493', '#f4f4f0'], 2, true);
+  if (sola) return m.geometria();
   follaje(m, -0.46, 0.18, 0.2, 0.42, ['#93a493', '#f4f4f0'], 3, true);
   return m.geometria();
 }
@@ -142,7 +142,7 @@ export function vegetacion() {
   // Los cafetos, en surcos.
   for (let z = 40.5; z < 57; z += 2.17) for (let x = -112; x < -38; x += 1.55) {
     const a = x + (az() - 0.5) * 0.4, b = z + ruido(x * 0.12, 3) * 1.2;
-    if (az() < 0.94) cafe.push([a, altura(a, b) - 0.12, b, 1.08 + az() * 0.3, ['#4f9a50', '#62ab55', '#458c55'][Math.floor(az() * 3)]]);
+    if (az() < 0.94) cafe.push([a, altura(a, b) - 0.12, b, 0.9 + az() * 0.3, ['#4f9a50', '#62ab55', '#458c55'][Math.floor(az() * 3)]]);
   }
   // Matas sueltas por la ladera y al pie de los árboles.
   for (let i = 0; i < 1500; i++) {
@@ -167,8 +167,19 @@ export function vegetacion() {
   for (let i = 0; i < 900; i++) {
     const x = mezcla(-60, 95, az()), z = mezcla(8, 121, az()), y = altura(x, z);
     if (y < 0.1 || y > 44 || (enPueblo(x, z) > 0.02 && z > 58) || !libre(x, z, 0.2) || az() > 0.2 + paso(12, 24, y) * 0.35) continue;
-    piedras[i % 3].push([x, y - 0.08, z, 0.25 + az() ** 2 * 1.0, y > 40 ? '#e8f0f8' : ['#93a5ad', '#7d929e', '#a3aca6'][i % 3]]);
+    const t = 0.25 + az() ** 2 * 1.0;
+    piedras[i % 3].push([x, y - 0.08 - Math.min(0.9, pendiente(x, z) * 0.42) * t, z, t, y > 40 ? '#e8f0f8' : ['#93a5ad', '#7d929e', '#a3aca6'][i % 3]]);
   }
+  // Cantos a los dos lados del río: le dan cauce.
+  for (const [cinta, w, cada] of [[rioAlto, 0.98, 2], [rioBajo, 1.22, 2]]) cinta.forEach((n, i) => {
+    if (i % cada || i < 2 || i > cinta.length - 5) return;
+    for (const l of [-1, 1]) {
+      if (az() < 0.24) continue;
+      const a = w + az() * 0.34, x = n.p.x + n.w.x * a * l, z = n.p.z + n.w.z * a * l;
+      if (n.p.y > 41 || lejosDeRellanos(x, z) < 0.5) continue;
+      piedras[Math.floor(az() * 3)].push([x, altura(x, z) - 0.06, z, 0.17 + az() * 0.24, ['#a9b4b2', '#93a3a8', '#bfc3b6'][Math.floor(az() * 3)]]);
+    }
+  });
   // La orilla de la laguna.
   const juncos = [], P = playa;
   for (let i = 0; i < P.length; i++) {

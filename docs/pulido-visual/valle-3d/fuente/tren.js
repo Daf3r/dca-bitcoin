@@ -15,7 +15,7 @@ const BOCA = (() => {
     const p = eje.getPointAt(i / 600), d = Math.hypot(p.x + 39.4, p.z - 22.75);
     if (d < m) [m, r] = [d, (i / 600) * LARGO];
   }
-  return r;
+  return r - 1.25;
 })();
 const en = (s) => eje.getPointAt(Math.min(1, Math.max(0, s / LARGO)));
 /** Un punto de la parte de la vía que se ve, de 0 a 1. */
@@ -59,14 +59,14 @@ export function viaducto() {
     // En este marco, +z mira hacia fuera del túnel... la vía entra por -z.
     const R = 1.6, H = 2.95, y0 = VIA - 0.25, f = new T.Shape();
     f.moveTo(-3.0, -4).lineTo(-3.0, y0 + H + 1.15).lineTo(3.0, y0 + H + 1.15).lineTo(3.0, -4).lineTo(R, -4).lineTo(R, y0 + H - R).absarc(0, y0 + H - R, R, 0, Math.PI, false).lineTo(-R, -4).lineTo(-3.0, -4);
-    m.placa(f, 1.3, P, { z: -1.1, curva: 16, bisel: 0.03 });
-    m.bloque(6.7, 0.42, 1.8, PC, { y: y0 + H + 1.3, z: -0.4, r: 0.08 }).bloque(1.6, 0.8, 1.5, PC, { y: y0 + H + 1.75, z: -0.4, r: 0.1 });
+    m.placa(f, 3.2, P, { z: -3.0, curva: 16, bisel: 0.03 });
+    m.bloque(6.7, 0.42, 3.6, PC, { y: y0 + H + 1.3, z: -1.3, r: 0.08 }).bloque(1.6, 0.8, 1.5, PC, { y: y0 + H + 1.75, z: -0.4, r: 0.1 });
     for (let k = 0; k < 15; k++) {
       const a = ((k + 0.5) / 15) * Math.PI;
       m.bloque(0.42, k === 7 ? 0.95 : 0.66, 0.2, k % 2 ? PC : PO, { x: Math.cos(a) * (R + 0.3), y: y0 + H - R + Math.sin(a) * (R + 0.3), z: 0.28, rz: a - Math.PI / 2, r: 0.05 });
     }
     for (const l of [-1, 1]) for (let k = 0; k < 9; k++) m.bloque(0.5 + (k % 2) * 0.24, 0.5, 0.16, k % 2 ? PC : PO, { x: l * 2.68, y: y0 - 1.4 + k * 0.56, z: 0.26, r: 0.05 });
-    m.placa((() => { const s = new T.Shape(); s.moveTo(-R, y0 - 1).lineTo(-R, y0 + H - R).absarc(0, y0 + H - R, R, Math.PI, 0, true).lineTo(R, y0 - 1).lineTo(-R, y0 - 1); return s; })(), 0.05, '#17121f', { z: -0.95, curva: 16 });
+    m.placa((() => { const s = new T.Shape(); s.moveTo(-R, y0 - 0.3).lineTo(-R, y0 + H - R).absarc(0, y0 + H - R, R, Math.PI, 0, true).lineTo(R, y0 - 0.3).lineTo(-R, y0 - 0.3); return s; })(), 0.05, '#0d0a14', { z: -0.42, curva: 16 });
     m.cil(0.08, 0.08, 0.5, '#22323f', { y: y0 + H + 2.35, z: -0.4, n: 6 }).cil(0.36, 0.08, 0.26, '#22323f', { y: y0 + H + 3.15, z: -0.4, n: 6 });
     v.en({ x: b.x, y: 0, z: b.z, ry: rb - Math.PI / 2 }, () => v.cil(0.17, 0.26, 0.5, '#fff3d0', { y: y0 + H + 2.78, z: -0.4, n: 6 }));
   });
@@ -120,15 +120,15 @@ export function tren() {
     atras += piezas.length === 1 ? 2.35 : largo;
   }
   // El humo: copos que se montan unos sobre otros, crecen, se quedan atrás y se deshacen. Su sitio sale del tiempo: no guarda nada.
-  const N = 30, hg = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mate({ vertexColors: false, color: '#ffffff' }, { brillo: 'outgoingLight = max(outgoingLight, mix(vec3(.78,.80,.84), vec3(.20,.25,.42), smoothstep(.5, 1., uNoche))*mix(vec3(1.), vec3(1.,.78,.74), 4.*uNoche*(1. - uNoche)));' }), N), M = new T.Matrix4();
+  const N = 42, hg = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mate({ vertexColors: false, color: '#ffffff' }, { brillo: 'vec3 hu = mix(vec3(.90,.91,.93), vec3(.30,.36,.56), smoothstep(.5, 1., uNoche))*mix(vec3(1.), vec3(1.,.80,.76), 4.*uNoche*(1. - uNoche)); outgoingLight = mix(outgoingLight*.9, hu, .5 + .25*normal.y);' }), N), M = new T.Matrix4();
   hg.frustumCulled = false;
   G.add(hg);
-  const VEL = 5.6, CICLO = 64, INI = 20, PASO = 0.15;
+  const VEL = 5.6, CICLO = 64, INI = 20, PASO = 0.11;
   G.userData.mueve = (t) => {
     const tt = (t + 14) % CICLO, s = INI + tt * VEL;
     piezas.forEach(([g, d]) => {
       const q = s - d, p = en(q);
-      g.visible = q < BOCA + 1.2 && q > 6;
+      g.visible = q < BOCA + 2.5 && q > 6;
       if (!g.visible) return;
       g.position.set(p.x, VIA + Math.sin(t * 9 + d) * 0.012, p.z);
       g.rotation.y = rumbo(q);
@@ -139,7 +139,7 @@ export function tren() {
         hg.setMatrixAt(i, M.makeScale(0, 0, 0));
         continue;
       }
-      const p = en(sc), a = Math.sin(k * 12.9) * 0.5 + 0.5, r = (0.26 + Math.sqrt(vida) * (0.62 + a * 0.42)) * (1 - paso(0.45, 1, vida));
+      const p = en(sc), a = Math.sin(k * 12.9) * 0.5 + 0.5, r = (0.34 + Math.sqrt(vida) * (0.6 + a * 0.42)) * (1 - paso(0.72, 1, vida));
       M.makeScale(r, r * 0.92, r).setPosition(p.x - vida * 1.1 + (a - 0.5) * 0.7 * vida, VIA + 2.85 + Math.sqrt(vida) * 2.3 + Math.sin(k * 5.1) * 0.35 * vida, p.z + Math.sin(k * 7.7) * 0.5 * vida);
       hg.setMatrixAt(i, M);
     }

@@ -43,7 +43,7 @@ export function cielo() {
         vec2 l = vec2(dot(d, tx), dot(d, ty))/uAstroR;
         float som = smoothstep(1.02 - bor/uAstroR, 1.02 + bor/uAstroR, length(l + vec2(.42, -.12)));
         vec3 sol = mix(uAstro, vec3(1.,.97,.84), .25 + .3*smoothstep(1., .2, length(l)))*1.1;
-        vec3 luna = mix(mix(liso, uAstro, .1), uAstro*(1.02 - .1*smoothstep(.45, .7, ruido(l*3.1 + 4.))), som);
+        vec3 luna = mix(mix(liso, uAstro, .035)*.94, uAstro*(1.02 - .1*smoothstep(.45, .7, ruido(l*3.1 + 4.))), som);
         c = mix(c, mix(sol, luna, uLuna), disco);
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>

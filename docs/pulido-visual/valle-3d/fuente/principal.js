@@ -112,8 +112,8 @@ async function arranca() {
   }
   const cu = rellanos.cumbre, tu = camino[tuIndice()].p;
   const VISTAS = {
-    cumbre: { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2.6, 8], fov: 27 },
-    tu: { p: [tu.x - 7, tu.y + 5.5, tu.z + 31], o: [tu.x - 0.5, tu.y + 3.6, tu.z], fov: 32 },
+    cumbre: { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 },
+    tu: { p: [tu.x - 8, tu.y + 9, tu.z + 32], o: [tu.x - 1, tu.y + 3.7, tu.z], fov: 27 },
     plaza: { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
     tren: { p: [-70, 15, 70], o: [-60, 6.3, 30], fov: 40 },
