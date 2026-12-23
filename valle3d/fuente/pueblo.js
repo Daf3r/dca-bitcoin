@@ -466,6 +466,7 @@ function letrero(m, y, z, dibujo, fondo, marco, ovalado) {
 }
 
 export function pueblo() {
+  ALEROS.length = PUERTAS.length = 0; // al montar el valle otra vez en la misma página, las bombillas y las coronas salían repetidas
   const m = new Modelo(), v = new Modelo(), h = new Modelo(), hal = [], az = semilla(17), G = new T.Group();
   const camp = new Modelo();
   iglesia(m, v, -51.2, 95.2, camp);

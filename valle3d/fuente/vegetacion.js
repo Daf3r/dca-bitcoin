@@ -1,5 +1,6 @@
 // Bosque, matas, juncos, flores y piedras: cada especie es una geometría repetida con instancias.
 import * as T from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { roca } from './camino.js';
 import { aLienzo, enPlano, F, OJO } from './encuadre.js';
 import { mate } from './materiales.js';
@@ -117,7 +118,8 @@ function junco() {
 const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S = new T.Vector3(), C = new T.Color();
 /** `lista`: [x, y, z, escala, color, alto]. */
 function siembra(geo, mat, lista, { sombra = true, capa = 0, ladeo = 0.05 } = {}) {
-  const az = semilla(lista.length + 3), im = new T.InstancedMesh(geo, mat, lista.length);
+  // Con los vértices iguales juntos, la gráfica calcula cada uno una vez: una mata de pasto, 80 en vez de 144. (490)
+  const az = semilla(lista.length + 3), im = new T.InstancedMesh(mergeVertices(geo), mat, lista.length);
   lista.forEach(([x, y, z, s, c, alto = 1], i) => {
     E.set((az() - 0.5) * ladeo, az() * 6.283, (az() - 0.5) * ladeo);
     im.setMatrixAt(i, M.compose(V.set(x, y, z), Q.setFromEuler(E), S.set(s, s * alto, s)));

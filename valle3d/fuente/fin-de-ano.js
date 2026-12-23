@@ -35,6 +35,7 @@ function tazon() {
   u.castShadow = true;
   G.add(u);
   for (const h of G.children) h.position.x = 9.5; // la patita izquierda lo toma por el borde
+  u.userData.entera = true; // se enseña a trozos: la de lejos no sirve (detalle.js)
   G.userData.quedan = (n) => u.geometry.setDrawRange(0, una * n);
   return enCapa(G);
 }

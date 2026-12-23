@@ -213,17 +213,17 @@ async function losVecinos(b) {
   const ligero = await p.evaluate(async () => {
     const V = await import('/valle-3d.js'), R = {};
     for (const si of [false, true]) {
-      const lienzo = document.createElement('canvas'); document.body.append(lienzo); let sembrado = 0, vecinos = 0;
-      const v = await V.montar(lienzo, { caja: () => [215, 280], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, ligero: si, dia: {}, alArmar: (a) => { a.e.traverse((o) => { if (o.isInstancedMesh) sembrado += o.count; }); vecinos = a.osos.todos.length; } });
+      const lienzo = document.createElement('canvas'); document.body.append(lienzo); let sembrado = 0, vecinos = 0, triangulos = 0;
+      const v = await V.montar(lienzo, { caja: () => [215, 280], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, ligero: si, dia: {}, alArmar: (a) => { a.e.traverse((o) => { if (o.isInstancedMesh) sembrado += o.count; else if (o.isMesh && !o.isSkinnedMesh) triangulos += (o.geometry.index ?? o.geometry.attributes.position).count / 3; }); vecinos = a.osos.todos.length; } });
       v.cuadro({ t: 3, horas: ['dia'] });
-      R[si ? 'telefono' : 'pc'] = { ligero: v.ligero, sembrado, vecinos, triangulos: v.info.triangles };
+      R[si ? 'telefono' : 'pc'] = { ligero: v.ligero, sembrado, vecinos, triangulos };
       v.destruye(); lienzo.remove();
     }
     return R;
   });
   assert.deepEqual([ligero.pc.ligero, ligero.telefono.ligero], [false, true]);
   assert.deepEqual([ligero.telefono.sembrado, ligero.telefono.vecinos], [ligero.pc.sembrado, ligero.pc.vecinos], 'en el teléfono no falta nada');
-  // (En la foto cuentan también las sombras y el reflejo, y los osos ya venían hechos con el detalle del PC: en la app se ahorra más.)
+  // (Los triángulos, los de las casas y los demás enseres: los osos ya venían hechos con el detalle del PC, y el bosque es el mismo.)
   assert.ok(ligero.telefono.triangulos < ligero.pc.triangulos * 0.95, `el teléfono no dibuja menos: ${JSON.stringify(ligero)}`);
   await cerrar();
   console.log(`Valle en 3D: ${Object.keys(pesa).length} momentos armados, ${turnos.length} turnos del calendario revisados; el que más dibuja, ${mas} (${cuantas} llamadas).`);

@@ -152,3 +152,10 @@ export const MOMENTOS = {
   calabiuza: ['La Calabiuza', 'Ayotes con luz y ayote en miel junto al fuego.'],
   musicos: ['Día del músico', 'Guitarra, tambor y dos parejas que no se sientan.'],
 };
+
+/** (490) El hilo que prepara, para cada pieza del valle, los triángulos que se ven desde lejos: así la escena no pierde un cuadro. */
+export function hiloDelDetalle() {
+  const url = new URL('./detalle-3d.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  return new Worker(url.href, { type: 'module' });
+}

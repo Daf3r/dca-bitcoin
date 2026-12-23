@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { agua, UA } from './agua.js';
 import { caminoEncendido, halos, refugios, rio } from './camino.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
+import { detalles } from './detalle.js';
 import { luces } from './luces.js';
 import { clima } from './clima.js';
 import { daLaHora, huellas, nevada, relojDeTorre, vaho } from './detalles.js';
@@ -17,6 +18,7 @@ import { LAMPARAS, mate, U } from './materiales.js';
 import { pueblo } from './pueblo.js';
 import { materialSuelo } from './suelo.js';
 import { carpa, sitioParada } from './parada.js';
+import { guardaSombras } from './sombras.js';
 import { TABLON, tablon } from './tablon.js';
 import { ESTACION, teleferico } from './teleferico.js';
 import { temporada } from './temporada.js';
@@ -41,7 +43,7 @@ export const TURNOS = { ...MOMENTO, ...DIARIO };
 /**
  * Monta el valle en un lienzo. Quien lo llama pone la página: el tamaño (`caja`), los rótulos y los controles.
  * @param {HTMLCanvasElement} lienzo
- * @param {{ caja: () => [number, number], hora?: string, vista?: string, t?: number, foto?: boolean, fijo?: boolean, ver?: number[], gl?: WebGL2RenderingContext,
+ * @param {{ caja: () => [number, number], hilo?: () => Worker, entero?: boolean, hora?: string, vista?: string, t?: number, foto?: boolean, fijo?: boolean, ver?: number[], gl?: WebGL2RenderingContext,
  *   margen?: () => [number, number], pie?: () => number, marcas?: number[], parada?: number, altitud?: number, campos?: number, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
  */
 export async function montar(lienzo, op) {
@@ -68,7 +70,7 @@ export async function montar(lienzo, op) {
   const ref = refugios(), enc = caminoEncendido(), ri = rio();
   e.add(suelo, lejania(), enc, ri, ref.malla, ref.vidrio, ref.banderas, halos(ref.halos, '#ffb04a', 0.6));
   await espera();
-  const veg = vegetacion(LIGERO ? 5 : 1);
+  const veg = vegetacion(LIGERO ? 5 : 3);
   e.add(veg);
   await espera();
   const pue = pueblo();
@@ -332,6 +334,8 @@ export async function montar(lienzo, op) {
   sol.target.position.set(0, 5, 45);
   rel.position.set(-0.7, 0.35, 0.6);
   e.add(sol, sol.target, cen, rel);
+  // (490) Lo que no cambia no se vuelve a dibujar en las sombras, y lo que no cabe en un punto de la pantalla no se dibuja.
+  const sombras = FOTO || op.entero ? null : guardaSombras(r, sol), fino = FOTO || op.entero ? null : detalles(e, cam, op.hilo);
 
   // ── La hora ──
   function ilumina(h) {
@@ -602,7 +606,7 @@ export async function montar(lienzo, op) {
     espejo = 0;
     pide();
   }
-  let espejo = 0, cuadro = 0, repica = 0, horaFoto = 10.17, pregunta = 0, hAhora = 10.17, inv = {};
+  let conAhorro = true, espejo = 0, cuadro = 0, repica = 0, horaFoto = 10.17, pregunta = 0, hAhora = 10.17, inv = {};
   const frio = { nevada: 0, nieva: 0, frio: 0 };
   /** La hora del reloj de la torre: la de la app o, sin ella, la de El Salvador. En una foto, una que vaya con su luz. */
   const laHora = () => (FOTO ? horaFoto : guia && pasa !== null ? pasa : op.doce ? (op.doce() / 3600 + 24) % 24 : globalThis.libroCielo?.hora?.() ?? (((Date.now() / 3.6e6 - 6) % 24) + 24) % 24);
@@ -718,13 +722,15 @@ export async function montar(lienzo, op) {
     if (guia) { subePelicula(seguido); chi.va(dt); }
     encuadra(dt, seguido);
     mueve(vive);
-    const cada = NIVELES[nivel][1];
+    // Rehacer las sombras y el espejo unas 45 veces por segundo basta: en un monitor de 240 Hz no hace falta en uno de cada dos cuadros.
+    const cada = Math.max(NIVELES[nivel][1], conAhorro ? Math.round(fps / 45) : 0);
     cuadro++;
     // Las sombras y el espejo se turnan: nunca caen en el mismo cuadro.
     r.shadowMap.needsUpdate = quieto || cuadro % cada === 0;
-    espejo = quieto || cuadro % cada === 1 % cada || tP < 1 || guia ? 0 : 1;
+    espejo = quieto || cuadro % (tP < 1 || guia ? Math.max(1, conAhorro ? Math.round(fps / 90) : 1) : cada) === 1 % cada ? 0 : 1;
     r.info.reset();
     r.render(e, cam);
+    fino?.mira(al * r.getPixelRatio());
     alPintar?.();
     if (real < 0.5) {
       ventana += real;
@@ -843,7 +849,7 @@ export async function montar(lienzo, op) {
      * Un cuadro suelto, para grabar un video: el segundo `t`, la cámara (`p` y `o`, o la portada si faltan), la hora como mezcla de dos
      * y hasta dónde va «Tú». Con los mismos datos sale siempre el mismo cuadro.
      */
-    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja, pasa: seguida, banderas }) {
+    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja, pasa: seguida, banderas, ligera = false }) {
       horaFoto = aguja ?? { amanecer: 6.18, lluvia: 15.6, dia: 10.17, tarde: 17.6, noche: 20.1 }[k < 0.5 ? a : b] ?? 10.17;
       reloj = t;
       actual = seguida === undefined ? mezclaHoras(LISTAS[a], LISTAS[b], k) : luzDelPaso(seguida);
@@ -863,6 +869,7 @@ export async function montar(lienzo, op) {
       mueve();
       r.shadowMap.needsUpdate = sombras;
       espejo = 0;
+      if (ligera) fino?.mira(al * r.getPixelRatio(), true);
       r.info.reset();
       r.render(e, cam);
     },
@@ -893,8 +900,14 @@ export async function montar(lienzo, op) {
     enVentanita(w) { ventanita = w; pedido = false; alVer(); },
     /** Si va con el dibujo ligero del teléfono. */
     ligero: LIGERO,
+    /** Con `false`, el valle dibuja todo cada vez, como antes del 490: para comparar. */
+    ahorra(si) { conAhorro = si; sombras?.usa(si); fino?.usa(si); },
+    /** Lo que se ahorra: triángulos que no se dibujan, piezas por calcular, y las sombras guardadas. */
+    get ahorro() { return { ...fino?.cuenta, ...sombras?.cuenta }; },
     destruye() {
       viva = false;
+      fino?.cierra();
+      sombras?.vacia();
       pausado = true;
       document.removeEventListener('visibilitychange', alVer);
       lienzo.removeEventListener('webglcontextlost', perdido);

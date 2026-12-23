@@ -6,7 +6,7 @@ import { trajeActual } from './equipo.js';
 import { enDock, irAPestana } from './pestanas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, nombreHito } from './lib.js';
-import { CAMBIAN, desdeLasDoce, diaDelValle, HORA } from './dia-3d.js';
+import { CAMBIAN, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
 import { tresD } from './tresd.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
@@ -167,6 +167,7 @@ async function encender() {
     rotulos(esc);
     puesto = esc.campos.join();
     const v = await montar(lienzo, {
+      hilo: hiloDelDetalle,
       caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: HORA[raiz.dataset.cielo], altitud: alt, parada, campos: esc.campos.length,
       marcas: marcas(esc).map((m) => altitud(m, esc)), dia: hoyDelValle(), doce: desdeLasDoce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.

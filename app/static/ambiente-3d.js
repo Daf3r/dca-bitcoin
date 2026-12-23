@@ -1,6 +1,6 @@
 // (453) El Modo ambiental con el valle en 3D: la misma pantalla de visitas, a toda la ventana y sin una sola cifra. La cámara pasea despacio por
 // el valle, según lo que pasa en él (465, director-camara.js), y un cartel cuenta qué se ve. No importa el libro: el caminante sube con las horas del día, no con el saldo.
-import { CAMBIAN, cartelDeLaguna, cartelDeMilpa, desdeLasDoce, diaDelValle, HORA, MOMENTOS } from './dia-3d.js';
+import { CAMBIAN, cartelDeLaguna, cartelDeMilpa, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA, MOMENTOS } from './dia-3d.js';
 import { planoSiguiente } from './director-camara.js';
 
 const $ = (id) => document.getElementById(id), raiz = document.documentElement, cielo = window.libroCielo;
@@ -127,6 +127,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     const { montar } = await import(url.href), alta = () => host.clientWidth < host.clientHeight;
     dia = diaDelValle({ fauna: $('m-fauna')?.dataset.visita });
     valle = await montar(lienzo, {
+      hilo: hiloDelDetalle,
       caja: () => [host.clientWidth, host.clientHeight], pie: () => { const c = $('am-camara'), m = $('am-viaje')?.offsetHeight || (c?.getBoundingClientRect().left > innerWidth / 3 ? 0 : c?.offsetHeight); return m ? m + 14 : 0; }, hora: HORA[raiz.dataset.cielo], altitud: alto, campos: 3, dia, doce: desdeLasDoce,
       // De pie, la cumbre queda debajo del reloj y de los botones.
       margen: () => [alta() ? Math.max(...['am-reloj', 'am-mando'].map((k) => $(k).getBoundingClientRect().bottom)) + 26 : 40, 26],
