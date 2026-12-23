@@ -16,21 +16,9 @@ function arboleda(inicio, fin, suelo, altura, paso, semilla) {
 // Una estampa de latón para las cuatro estaciones, compartida con la Sala.
 // La luz, el vapor y los gestos siguen perteneciendo a la lámina animada.
 
-// El pie del tronco coincide con la base del mes. La copa crece hasta
-// el valor que asigna el álbum. Un mes vacío se queda sin árbol.
-export function abeto(mes) {
-  const cintas = mes === 12 ? `<path d="M18 19Q27 26 37 21M13 33Q27 41 43 35M9 47Q26 57 47 49" fill="none" stroke="#ffa549" stroke-width="2.8"/>
-    <path fill="#fff0a6" d="M22 20h4v5h-4ZM28 34h4v5h-4ZM13 47h4v5h-4ZM39 49h4v5h-4Z"/>` : '';
-  return `<svg viewBox="0 0 56 70" focusable="false" aria-hidden="true" preserveAspectRatio="none">
-    <path fill="#975331" d="M24 49H32L33 69H23Z"/>
-    <path fill="#eda863" d="M28 56H32L33 68H28Z"/>
-    <path fill="var(--abeto)" stroke="var(--abeto)" stroke-linejoin="round" d="M28 1L13 23L19 21L7 39L15 36L1 56L13 53L8 61Q28 54 46 62L43 54L55 58L40 37L49 41L37 21L44 24Z"/>
-    <path fill="var(--fresca)" d="M28 1L44 24L34 18L49 41L37 35L54 58L37 48L46 62L28 53Z"/>
-    <path fill="#053341" opacity=".4" d="M28 2L24 17L30 14L37 20L28 18L20 27L24 21L14 23ZM15 35L28 27L39 35L28 32L15 42L17 36L7 39ZM3 55L28 40L43 51L29 46L21 56L22 50Z"/>
-    <path fill="var(--brote)" d="M28 1L39 17L28 10L18 17ZM28 22L44 36L28 27L18 32ZM31 36L39 44L28 40L16 44Z"/>
-    ${cintas}
-  </svg>`;
-}
+// El pie del tronco coincide con la base del mes. La copa crece hasta el valor que asigna el álbum. Un mes vacío se queda sin árbol (los mismos
+// pinos de «Dos años en el valle»; diciembre, con sus luces).
+export const abeto = (mes) => foto(`pino-mes pino-${mes === 12 ? 3 : mes % 3}`, [240, 354]);
 
 /** Los tres cronistas: cómo se guarda cada uno en el aparato y cuál de los ositos es. */
 export const CRONISTAS = { grande: 'guia', chico: 'chiquitin', mameluco: 'camisita' };

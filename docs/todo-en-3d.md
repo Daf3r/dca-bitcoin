@@ -48,3 +48,10 @@ La lista sale de abrir las cuatro pestañas, todas las ventanas y las páginas s
 - [ ] La parada, las etapas y las cumbres, con su lámina.
 - [ ] El equipo del guía.
 - [ ] Las cuatro vistas de El pueblo y su botón en la escena.
+
+## 8. Dibujos escondidos en ventanas (500)
+- [ ] El osito que escribe en la hoja de anotar y en «Ganancia»; la primera página de un libro vacío.
+- [ ] El cartero de la hoja, la estampilla de «Qué hay de nuevo» y el banderín del mensaje.
+- [ ] La postal (`postal-valle.js`), el mapa de bolsillo de Constancia y la ventana de «Viajar en el tiempo».
+- [ ] Los interiores (`interiores.js`), la sala (`sala.js`) y el viaje de la tele (`viaje-tv.js`).
+- [ ] «Hace un año», la revisión de la ubicación y los botones con dibujito de Historia.

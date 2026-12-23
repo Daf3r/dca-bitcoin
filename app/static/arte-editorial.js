@@ -61,42 +61,5 @@ export function vineta(momento) {
   </svg>`;
 }
 
-// Grabado del pliego. Está visible incluso con la edición cerrada.
-export const cabeceraDiario = `<svg class="dia-sierra" viewBox="0 0 410 62" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="ed-vista" x2="0" y2="1">
-      <stop stop-color="#55ada5"/><stop offset="1" stop-color="#10737a"/>
-    </linearGradient>
-    <linearGradient id="ed-alba" x2="0" y2=".85">
-      <stop stop-color="#ffe396"/><stop offset="1" stop-color="#f2793d"/>
-    </linearGradient>
-    <path id="ed-pino" d="m0 0-5 11 3-1-5 10 4-1-6 9 8-1v4h2v-4l8 1-6-9 4 1-5-10 3 1Z"/>
-  </defs>
-  <g class="dia-astro">
-    <path fill="none" stroke="currentColor" stroke-linecap="round" d="M226 2v8m-12-7 3 9m-13-4 6 8m27-13-2 8m15-3-7 8m17 1-12 6m17 3-14 3m18 6h-17"/>
-    <circle cx="226" cy="36" r="22" fill="url(#ed-alba)"/>
-    <path fill="#fff2b6" opacity=".65" d="M206 28q13-5 26-1l13 1-21 1zM212 33h33l-20 3z"/>
-  </g>
-  <path class="dia-luna" fill="#ffe9a7" d="M235 9a19 19 0 1 0 14 30 21 21 0 0 1-14-30Zm19 5 1 5 5 1-5 1-1 5-1-5-5-1 5-1Z"/>
-  <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 52h386M40 57h121m82 0h127M87 37h38l7-4h16m130 1h20l6 3h21M137 13q5-1 9 4 4-6 10-6m-30 10q4 0 6 3 3-4 7-4"/>
-  <path fill="#697c8a" d="m56 51 46-15 12 6 34-18 15 7 27-24 40 32 24-14 19 9 14-7 56 24Z"/>
-  <path fill="url(#ed-vista)" d="m75 51 66-20 12 4 38-30 28 29 14-3 15 11 12-6 37 15Z"/>
-  <path fill="#13424e" d="m140 51 33-19 18-27-8 26 10-9 9 20 8-8 18 12 18-4 64 9Zm-52 0 45-12 17 3-14 2-16 7Z"/>
-  <path fill="#fff4cf" d="m155 33 36-28 28 29-21-15 6 11-14-16-10 13 3-9-12 11 4-7Zm77 8 22-16 13 8-13-3-7 6 2-4Z"/>
-  <path fill="#feac51" d="m191 5 28 29-14-8-8-11ZM93 48l48-17 11 4-13-1Z"/>
-  <path fill="#5ac2bc" d="m180 47 50-3-21 4 30 3-36 5 23 3-21 2-21-4 37-6-25-2Z"/>
-  <g fill="#133f43" stroke="#7fcabc" stroke-width=".46">
-    <use href="#ed-pino" transform="translate(59 24) scale(.9)"/>
-    <use href="#ed-pino" transform="translate(73 15) scale(1.19)"/>
-    <use href="#ed-pino" transform="translate(85 29) scale(.72)"/>
-    <use href="#ed-pino" transform="translate(311 23) scale(.92)"/>
-    <use href="#ed-pino" transform="translate(328 12) scale(1.27)"/>
-    <use href="#ed-pino" transform="translate(342 26) scale(.82)"/>
-  </g>
-  <path fill="#ffe2a0" d="M275 50V39l9-11 11 11v11Z"/>
-  <path fill="#bb6035" d="M294 39h13v11h-13z"/>
-  <path fill="#e98845" d="m272 39 12-13h15l12 14h-18l-9-10-8 10Z"/>
-  <path fill="#143a42" d="M282 50v-9h5v9m10-20v-7h4v11"/>
-  <path fill="none" stroke="#fff0bc" stroke-width="1.5" d="M298 43h5v3h-5Zm1-23c3-7-12-4-7-12"/>
-  <path fill="currentColor" d="m28 35 2 5 5 1-5 2-2 5-2-5-5-2 5-1Zm353-5 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/>
-</svg>`;
+// La cabecera del pliego (496): un cerro nevado del valle entre dos filetes. Está visible incluso con la edición cerrada.
+export const cabeceraDiario = '<span class="dia-sierra" aria-hidden="true"><i></i></span>';

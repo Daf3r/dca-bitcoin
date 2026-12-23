@@ -774,7 +774,7 @@ async function comprobarInicio(navegador) {
         await p.press('#pestanas [data-pestana="movimientos"]','Enter');
         await p.waitForSelector('#lista .ar-vivero');
         assert.equal(await p.locator('#l-iniciar').isVisible(),!lector);
-        assert.equal(await p.locator('.ar-paisaje[aria-hidden=true] svg').count(),2);
+        assert.equal(await p.locator('.ar-paisaje[aria-hidden=true]').count(),2);
         assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         console.log('406 · Historia recuperada, libro vacío y permisos',lector?'lectura':'escritura');
       } finally {await cerrar();}

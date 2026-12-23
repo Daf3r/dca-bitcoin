@@ -185,27 +185,11 @@
 <!-- Mini-cabecera: al bajar y perder de vista el saldo, queda una franja con el saldo y el precio; tocarla sube (minicab.js). -->
 <button type="button" class="minicab" id="minicab"><b id="minicab-saldo"></b> <i class="mc-alt" id="minicab-alt" aria-hidden="true" hidden>
   <svg viewBox="0 0 120 42" preserveAspectRatio="none">
-    <defs>
-      <linearGradient id="mc-roca" x2=".7" y2=".65">
-        <stop stop-color="#95d0c3"/><stop offset=".65" stop-color="#37727b"/><stop offset="1" stop-color="#153c4c"/>
-      </linearGradient>
-      <linearGradient id="mc-oro">
-        <stop stop-color="#ef8735"/><stop offset=".42" stop-color="#ffda77"/><stop offset="1" stop-color="#ffac3a"/>
-      </linearGradient>
-      <path id="mc-ruta" d="M0 34H15L45 25H60L75 19H120"/>
-    </defs>
-    <path fill="#51898a" d="M1 38 20 31 29 24 35 25 45 15 61 34 77 13 91 25 99 24 108 32 120 38Z"/>
-    <path fill="url(#mc-roca)" d="M10 39 32 30 45 18 49 18 60 4 72 16 76 13 88 31 113 39Z"/>
-    <path fill="#0c3341" d="M60 4 72 16 76 13 88 31 113 39H70L62 26 64 20 59 13 53 18Z"/>
-    <path fill="#285160" d="M60 4 71 18 74 28 91 38 77 35 68 23 65 19ZM48 19 32 30 46 25 52 18 40 36 24 39 38 32Z"/>
-    <path fill="#ffb946" d="M36 26 45 17 49 17 60 3 72 15 76 12 85 25 75 17 73 20 65 15 59 12 53 18 48 19 45 20Z"/>
-    <path fill="#fff8d7" d="M46 21 60 3 70 16 64 13 64 16 59 10 55 16 56 12ZM72 17 76 12 81 20 76 16Z"/>
-    <path fill="#0b3542" d="M0 40 18 37 22 28 26 37 29 32 32 36 41 33 55 39 84 35 91 30 95 33 99 26 101 34 105 30 109 37 120 40Z"/>
-    <path fill="#ffcb66" d="m29 11 1 4 3 1-3 1-1 4-1-4-3-1 3-1Zm61-5 .7 2.3 2.3.7-2.3.7L90 12l-.7-2.3L87 9l2.3-.7Z"/>
+    <defs><path id="mc-ruta" d="M0 34H15L45 25H60L75 19H120"/></defs>
     <g fill="none" stroke-linejoin="round">
       <use href="#mc-ruta" stroke="#092630" stroke-width="4"/>
-      <use href="#mc-ruta" stroke="#86b4af" stroke-width="1.5" stroke-dasharray="2 2"/>
-      <use class="mc-paso" href="#mc-ruta" stroke="url(#mc-oro)" stroke-width="2.5"/>
+      <use href="#mc-ruta" stroke="#d8ece6" stroke-width="1.5" stroke-dasharray="2 2"/>
+      <use class="mc-paso" href="#mc-ruta" stroke="#ffb842" stroke-width="2.5"/>
     </g>
   </svg>
   <i class="mc-via"></i><i class="mc-punto"></i>
@@ -325,19 +309,7 @@
       <p class="tv-nombre" id="tv-nombre" hidden></p>
     </div>
     <p class="cotizacion" id="cotizacion" data-estado="cargando">
-      <svg class="cot-moneda" aria-hidden="true" focusable="false" viewBox="0 0 40 40">
-        <g id="cot-moneda"><circle cx="20" cy="21" r="18" fill="#af4e18"/>
-        <defs><linearGradient id="cot-oro" x2=".24" y2="1">
-          <stop stop-color="#ffe59a"/><stop offset=".46" stop-color="#ffbb43"/><stop offset="1" stop-color="#f18a19"/>
-        </linearGradient></defs>
-        <circle cx="20" cy="19" r="18" fill="url(#cot-oro)" stroke="#ffda83" stroke-width="1.5"/>
-        <circle cx="20" cy="19" r="15.6" fill="none" stroke="#ae5106" stroke-width="1.6" stroke-dasharray="1.6 2.85"/>
-        <path fill="#fff2bb" opacity=".66" d="M5 17A16 16 0 0 1 30 7Q15 9 5 17Z"/>
-        <g transform="rotate(14 20 19)" fill="none" stroke="#522d19" stroke-width="2.6">
-          <path d="M12 11h9q5.4 0 5.4 4t-5.4 4h-5 6q6 0 6 4.3t-6 4.3H12m3.6 0V11"/>
-          <path d="M17 7v4m5-4v4m-5 16v4m5-4v4" stroke-width="2.3"/>
-        </g></g>
-      </svg>
+      <i class="cot-moneda pz pz-bitcoin" aria-hidden="true"></i>
       <span class="cot-k">1 BTC</span> <b class="cot-v" id="precio">—</b>
       <span class="cot-24" id="precio-24" hidden></span>
       <span class="cot-meta" id="precio-meta">consultando…</span>
@@ -507,7 +479,7 @@
   <div class="col-ancha" id="col-ancha"></div><!-- (443) desde 1600 px, los gráficos a todo el ancho (pestanas.js: colocarAncha) -->
   <div class="col-principal">
   <!-- Recordatorio según tu ritmo (solo admin): al día, te toca, último día o racha reiniciada. -->
-  <p class="toca" id="toca" role="status" hidden data-p="resumen"><svg viewBox="0 0 56 56" aria-hidden="true"><g transform="rotate(-7 27 30)"><rect x="6" y="10" width="44" height="41" rx="8" fill="#122c36"/><rect x="6" y="7" width="44" height="40" rx="7" fill="#ffe9c3"/><path d="M6 19v-6q0-6 7-6h30q7 0 7 6v6" fill="currentColor"/><path d="M16 4v7m24-7v7" stroke="#15323a" stroke-width="5" stroke-linecap="round"/><path d="M17 3v6m24-6v6" stroke="#ffca69" stroke-linecap="round" stroke-width="2.5"/><path d="M9 38l11-12 6 6 8-10 13 16v3H9" fill="#489388"/><path d="M29 29l5-7 6 8-5-2-2 2-1-3" fill="#fff"/><path d="M8 42q6-10 21-5t20-4q2 14-7 14H13q-4 0-5-5" fill="#1d5860"/><path d="M21 47q-8-4 7-6t-1-5" fill="none" stroke="#ffb150" stroke-width="2"/><circle cx="14" cy="25" r="3" fill="#ff933a"/></g></svg><span><strong id="toca-txt"></strong><span id="toca-ultima"></span></span><span class="to-plazo" id="toca-plazo"><small id="toca-limite">Cierre</small><time id="toca-fecha"></time></span></p>
+  <p class="toca" id="toca" role="status" hidden data-p="resumen"><i class="pz pz-calendario" aria-hidden="true"></i><span><strong id="toca-txt"></strong><span id="toca-ultima"></span></span><span class="to-plazo" id="toca-plazo"><small id="toca-limite">Cierre</small><time id="toca-fecha"></time></span></p>
   <!-- Formas grises donde irá cada cosa mientras llegan los datos (pintar.js las quita). -->
   <div class="sk-cards" id="sk-cards" aria-hidden="true" data-p="resumen"><i></i><i></i><i></i></div>
   <!-- La última piedrita que dejó alguien de la familia en una compra (campamento 15B; solo el dueño). -->
@@ -522,16 +494,7 @@
   </div>
 
   <aside id="vueltas" aria-labelledby="vu-cambios" data-p="resumen" hidden>
-    <svg viewBox="0 0 64 60" aria-hidden="true">
-      <path fill="#c47444" d="M4 20 29 3q3-2 6 0l25 17v30H4Z"/>
-      <path fill="#ffedc4" d="M11 11h42v36H11z"/>
-      <circle fill="#ffaf4b" cx="40" cy="21" r="6"/>
-      <path fill="#51958b" d="m11 30 13-12 7 9 6-3 16 8v8H11z"/>
-      <path fill="#ffb963" d="m4 20 28 18 28-18v31H4Z"/>
-      <path fill="#f29642" d="m4 51 28-20 28 20z"/>
-      <circle cx="32" cy="36" r="8" fill="#b44136"/>
-      <path fill="#ffdf8a" d="m32 30 1 4 5 2-5 1-1 5-1-5-5-1 5-2z"/>
-    </svg>
+    <i class="pz pz-periodico" aria-hidden="true"></i>
     <div><p>Desde la última visita en este equipo</p><h2 id="vu-cambios"></h2>
       <button type="button" class="enlace" id="vu-abrir">Ver movimientos</button></div>
     <button type="button" id="vu-cerrar" aria-label="Cerrar el resumen de cambios">
@@ -601,13 +564,7 @@
         Metas
       </button>
       <button id="t-equipo" type="button" aria-haspopup="dialog" aria-controls="d-equipo">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="#a74924" d="M2 13h20v7H2Z"/>
-          <path fill="#fd9c40" d="M4 9a8 7 0 0 1 16 0v10q0 3-3 3H7q-3 0-3-3Z"/>
-          <path fill="#ffd683" d="M4 8a8 6 0 0 1 16 0v2l-8 2-8-2Z"/>
-          <path fill="#71332a" d="M7 8h2v6H7zm8 0h2v6h-2zM7 16h10v4H7Z"/>
-          <path fill="#fdda77" d="M7 16h10v1.6H7Z"/>
-        </svg>
+        <i class="pz pz-mochila" aria-hidden="true"></i>
         Equipo
       </button>
       <button id="t-anuario" type="button" aria-haspopup="dialog" hidden>
@@ -616,15 +573,7 @@
       </button>
     </div>
     <button id="t-recibo" type="button" aria-haspopup="dialog" hidden>
-      <svg aria-hidden="true" viewBox="0 0 42 46">
-        <path d="M3 1h36v44H3z" fill="#ffdf9c" stroke="var(--s1)" stroke-width="4" stroke-dasharray="2 3"/>
-        <path d="M7 6h28v34H7z" fill="#22626a"/>
-        <circle cx="25" cy="17" r="7" fill="#ffba54"/>
-        <path d="M7 32l11-16 8 11 4-5 5 8v10H7z" fill="#77b6ab"/>
-        <path d="M12 25l6-9 6 8-5-2-2 3-1-3Z" fill="#fff5dc"/>
-        <path d="M7 30q15 6 28-1v11H7Z" fill="#0f4149"/>
-        <path d="M11 36h20" stroke="#ffdf9c" stroke-width="2" stroke-dasharray="5 2"/>
-      </svg>
+      <i class="pz pz-recibo" aria-hidden="true"></i>
       <span><b id="t-tipo"></b><small id="t-fecha"></small></span>
       <strong id="t-cantidad"></strong>
     </button>
@@ -743,9 +692,9 @@
     <button type="button" class="dia-abrir" id="dia-abrir" aria-expanded="false" aria-controls="dia-grabado dia-cols"><b id="dia-abrir-t">Leer el Diario de hoy</b><span id="dia-abrir-d"></span></button>
     <div class="dia-grabado" id="dia-grabado" role="img" aria-label=""></div>
     <div class="dia-cols" id="dia-cols">
-      <section class="dia-bloque" id="dia-hace-b" aria-labelledby="t-dia-hace"><h3 id="t-dia-hace"><svg aria-hidden="true" viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="23" rx="4" fill="#fff0c2"/><path fill="#de613c" d="M3 12V8q0-3 4-3h18q4 0 4 3v4Z"/><path stroke="#e5b354" stroke-width="3" stroke-linecap="round" d="M10 3v5m12-5v5"/><path fill="#2e766c" d="M8 24l5-7 3 4 5-7 5 10Z"/></svg>Hace un año</h3><p class="dia-tal" id="dia-tal" hidden></p><p id="dia-hace"></p><p class="dia-nota" id="dia-nota" hidden><span id="dia-nota-k"></span> <span class="dia-nota-q" id="dia-nota-q"></span></p></section>
-      <section class="dia-bloque" aria-labelledby="t-dia-cla"><h3 id="t-dia-cla"><svg aria-hidden="true" viewBox="0 0 32 32"><path fill="#ed983e" d="M2 8h28v20H2z"/><path fill="#ffdd9e" d="M2 8h28L16 20Z"/><path d="M2 28l12-11h4l12 11Z" fill="#ffd389"/><circle fill="#c64b2f" cx="16" cy="19" r="5"/><path fill="#ffe68c" d="M16 16l2.6 3-2.6 3-2.5-3Z"/></svg>Clasificados</h3><ul class="dia-clasif" id="dia-clasif"></ul></section>
-      <section class="dia-bloque" aria-labelledby="t-dia-pro"><h3 id="t-dia-pro"><svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="11" cy="12" r="8" fill="#ffa635"/><circle cx="11" cy="12" r="5.5" fill="#ffdc73"/><path fill="#a0cecd" d="M8 27a6 6 0 0 1 0-12 9 9 0 0 1 17 2 5 5 0 0 1 0 10Z"/><path fill="#fff4d9" d="M8 24a5 5 0 0 1 0-9 9 9 0 0 1 17 2q5 0 5 6Z"/></svg>Pronóstico de la montaña</h3><p id="dia-pron"></p><div id="dia-tiempo" aria-hidden="true"></div></section>
+      <section class="dia-bloque" id="dia-hace-b" aria-labelledby="t-dia-hace"><h3 id="t-dia-hace"><i class="pz pz-hace" aria-hidden="true"></i>Hace un año</h3><p class="dia-tal" id="dia-tal" hidden></p><p id="dia-hace"></p><p class="dia-nota" id="dia-nota" hidden><span id="dia-nota-k"></span> <span class="dia-nota-q" id="dia-nota-q"></span></p></section>
+      <section class="dia-bloque" aria-labelledby="t-dia-cla"><h3 id="t-dia-cla"><i class="pz pz-sobre" aria-hidden="true"></i>Clasificados</h3><ul class="dia-clasif" id="dia-clasif"></ul></section>
+      <section class="dia-bloque" aria-labelledby="t-dia-pro"><h3 id="t-dia-pro"><i class="pz pz-tiempo" aria-hidden="true"></i>Pronóstico de la montaña</h3><p id="dia-pron"></p><div id="dia-tiempo" aria-hidden="true"></div></section>
     </div>
   </section>
 
@@ -907,16 +856,7 @@
         <div id="const-mirador" aria-hidden="true"></div>
       </div>
       <button type="button" id="const-estrella" aria-controls="dh-galeria" aria-label="Ver esta semana en Constelación">
-          <svg viewBox="0 0 48 48" aria-hidden="true" fill="none">
-            <circle cx="24" cy="24" r="19.5" fill="#13254d" fill-opacity=".86" stroke="#94c3d7" stroke-width="1.3"/>
-            <path stroke="#ffe3a0" stroke-width="1.7" stroke-linecap="round" d="M24 3v4m0 34v4M3 24h4m34 0h4"/>
-            <g>
-              <circle cx="24" cy="24" r="13" fill="#ffba73" opacity=".16"/>
-              <path fill="#ffad47" d="m13 13 11 6 11-6-6 11 6 11-11-6-11 6 6-11Z"/>
-              <path fill="#fff2ae" d="M24 7q1 16 16 17-15 1-16 17-1-16-16-17 15-1 16-17"/>
-              <path fill="#fffef4" d="m24 14 2.8 7.2L34 24l-7.2 2.8L24 34l-2.8-7.2L14 24l7.2-2.8Z"/>
-            </g>
-          </svg>
+          <i class="pz pz-estrella" aria-hidden="true"></i>
       </button>
       <button type="button" id="const-postal" title="Guardar postal del mirador" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
@@ -1199,12 +1139,7 @@
     <button type="button" class="enlace" id="ub-anotar" hidden>Anotar un traslado</button>
     <aside id="ub-revision" class="ub-revision" aria-labelledby="ub-revision-t" hidden>
       <h3 id="ub-revision-t">
-        <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
-          <path fill="#ffa952" d="M6 2h13l4 4v16H6z"/>
-          <path fill="none" stroke="#593a23" stroke-width="2" d="M9 8h10M9 12h6"/>
-          <circle cx="17" cy="17" r="6.5" fill="#ccfbeb" stroke="#17675b" stroke-width="2.5"/>
-          <path stroke="#32ac95" stroke-width="4" stroke-linecap="round" d="m22 22 4 4"/>
-        </svg>
+        <i class="pz pz-lupa" aria-hidden="true"></i>
         Revisar el reparto
       </h3>
       <p>La rueda limita cada billetera al saldo disponible. Estas cifras difieren de lo anotado.</p>
@@ -1241,41 +1176,7 @@
       <h3 id="t-ganancia">Resultado</h3>
       <dl class="gan-lista">
         <div class="gan-total"><dt><span id="gan-tipo"></span>
-          <svg class="gan-escriba" viewBox="0 0 114 86" aria-hidden="true">
-            <ellipse fill="#061820" opacity=".18" cx="56" cy="78" rx="50" ry="6"/>
-            <path fill="#f4b74d" d="m5 29 2.1-6L13 21l-6-1.8L5 13l-2 6-3 2 3 1.5Zm98-14 1.5-5L110 9l-5.5-1-1.5-5-1.5 5-5 1 5 1.4Z"/>
-            <path fill="#cb895d" d="M23 26A12 12 0 1 1 39 9L67 8a12 12 0 1 1 16 17Z"/>
-            <path fill="#ffdfad" d="M22 20a8 8 0 1 1 13-9l-9 13Zm48-9a8 8 0 1 1 12 11Z"/>
-            <path fill="#f1b67f" d="M28 47Q13 38 25 19Q35 1 56 4C76 4 88 20 86 36Q84 46 76 48L86 68 21 69Z"/>
-            <path fill="#176a70" d="M21 69Q21 51 34 45H72Q81 47 85 67Z"/>
-            <path fill="#f78a36" d="M28 44Q49 53 78 43L77 52Q54 61 30 53Z"/>
-            <g class="gan-cabeza">
-              <path fill="#ffebcb" d="M27 20C33 9 46 5 59 6Q80 9 83 30C86 46 68 51 52 51C31 51 14 41 27 20Z"/>
-              <path fill="#fff8e8" d="M38 37Q40 29 52 29Q69 30 65 41Q63 48 52 48Q36 47 38 37Z"/>
-              <path fill="#f88d62" d="M25 35q2-2 8 1t-3 3q-5-1-5-4m54 0q-2-2-8 1t3 3q5-1 5-4"/>
-              <g fill="none" stroke="#623d2e" stroke-width="1.8">
-                <circle cx="36" cy="28" r="9"/><circle cx="68" cy="28" r="9"/>
-                <path d="M45 27q7-4 14 0M28 24l-5-3m54 3 5-3M52 36v3q-4 5-7 0m7 0q4 5 7 0"/>
-              </g>
-              <path fill="#392327" d="M47 33q5-3 10 0 0 3-5 5-5-2-5-5"/>
-              <g fill="#382927"><circle cx="38" cy="29" r="3.1"/><circle cx="66" cy="29" r="3.1"/></g>
-              <path stroke="white" d="M37 28h1m27 0h1M30 26q1-3 5-4m27 4q1-3 5-4" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-            </g>
-            <path fill="#955333" d="M7 59Q36 54 54 64Q79 56 98 59L95 78Q77 76 56 82Q28 77 10 78Z"/>
-            <path fill="#e6af68" d="M10 56Q36 51 54 62Q72 52 96 56L93 74Q77 73 55 79Q27 73 13 75Z"/>
-            <path fill="#fff5db" d="M12 52Q38 50 54 60Q71 50 94 53L91 70Q71 69 55 77Q32 68 15 71Z"/>
-            <path stroke="#c88c5d" stroke-width="1.6" fill="none" d="m54 60 1 17M24 59q11 0 22 4m-21 1q11 0 19 3m18-2 9-3m-9 7 6-2"/>
-            <path fill="#ffc689" d="M23 57q6 4 2 11t-11 3q-7-3-4-10 2-9 13-4"/>
-            <path fill="#ffe3be" d="M22 56q6 5 1 11t-11 0q-3-6 1-10 4-3 9-1"/>
-            <g class="gan-lapiz">
-              <path fill="#f7a026" d="m73 67 22-32 7 5-24 30-7 2Z"/>
-              <path stroke="#e05b27" stroke-width="2" d="m99 40-22 29"/>
-              <path fill="#ffdeb0" d="m95 37 2-3q3-2 7 4l-2 3ZM73 66l5 4-7 2Z"/>
-              <path fill="#2e3e4b" d="m72 69 3 2-5 2Z"/>
-              <path fill="#da884b" d="M86 51c10-4 17 9 9 15-10 8-20-8-9-15"/>
-              <path fill="#ffdfb2" d="M86 50c9-3 15 8 8 13-9 6-19-8-8-13"/>
-            </g>
-          </svg>
+          <i class="gan-escriba" aria-hidden="true"></i>
         </dt><dd id="gan-total"></dd></div>
         <div class="gan-parte"><dt>Ventas y gastos <small data-libro="lo que ya se vendió">lo que ya vendiste</small></dt><dd id="gan-real"></dd></div>
         <div class="gan-parte"><dt>Cambio de valor <small data-libro="lo que el libro aún tiene">lo que aún tienes</small></dt><dd id="gan-noreal"></dd></div>
@@ -1362,7 +1263,7 @@
         </div>
         <details class="dh-bosque" id="dh-bosque">
           <summary>
-            <svg viewBox="0 0 36 28" width="36" height="28" aria-hidden="true"><path d="M1 24l5-8H3L9 6l6 10h-3l5 8ZM19 24l6-10h-3l6-10 6 10h-3l5 10Z" fill="#4a9b86"/><path d="M7 26l7-11h-4l8-14 8 14h-4l7 11Z" fill="currentColor"/><path d="M17 15h2v13h-2Z" fill="#efa54d"/></svg>
+            <i class="dh-pino" aria-hidden="true"></i>
             <span id="dh-bosque-t">El bosque del año</span>
           </summary>
           <div class="dh-mirador">
@@ -1428,21 +1329,14 @@
       <header class="dh-galeria-cab">
         <h3 id="dh-galeria-t">Galería del valle</h3>
         <button type="button" id="dh-fondos" aria-haspopup="dialog">
-          <svg width="29" height="26" viewBox="0 0 32 28" aria-hidden="true">
-            <rect x="1" y="1" width="30" height="26" rx="5" fill="#ffdc9b"/>
-            <path fill="#337685" d="M3 22V6Q3 3 6 3H26Q29 3 29 6V22Z"/>
-            <circle fill="#ffd277" cx="22" cy="10" r="5"/>
-            <path fill="#17344a" d="M3 19 13 7 21 18 25 14 29 19V23H3Z"/>
-            <path fill="#fffbe7" d="M8 13 13 7 18 14 13 11Z"/>
-            <path fill="#52c3c1" d="M3 19 18 21 29 19V23Q29 25 26 25H6Q3 25 3 22Z"/>
-          </svg>
+          <i class="pz pz-cuadro" aria-hidden="true"></i>
           <span>Fondos</span>
         </button>
         <button type="button" id="dh-retrato" aria-label="Abrir las estampas de Reed Richards y Victor von Doom" title="Estampas del valle" aria-haspopup="dialog">
           <i class="lamina-polar" aria-hidden="true"></i><i class="lamina-pardo" aria-hidden="true"></i><span>Estampas</span>
         </button>
         <button type="button" class="dh-cert-btn" id="dh-cert" aria-haspopup="dialog">
-          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#f8deab" d="M2 5q0-2 2-2h24q2 0 2 2v17H2Z"/><path fill="none" stroke="#ac6732" stroke-width="1.7" d="M6 8h18M6 12h9M6 16h7"/><path fill="#dd6641" d="m19 19-2 11 5-3 5 3-2-11"/><circle fill="#ea852a" cx="22" cy="18" r="6"/><path fill="#fff3bc" d="m22 14 1 2.7 3 .1-2.3 1.9.7 2.8-2.4-1.6-2.4 1.6.7-2.8-2.3-1.9 3-.1Z"/></svg>
+          <i class="pz pz-diploma" aria-hidden="true"></i>
           <span>Certificado<span class="dh-cert-largo"> de altitud</span></span>
         </button>
       </header>
@@ -1456,11 +1350,7 @@
         <button type="button" data-vh="partitura" aria-pressed="false">Partitura</button>
       </div>
       <button type="button" class="secundario" id="dh-volver-constancia" aria-describedby="dh-detalle" hidden>
-        <svg viewBox="0 0 34 26" width="34" height="26" fill="none" aria-hidden="true">
-          <path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8 8-5 5 5 5m-5-5h8"/>
-          <path fill="#437e87" d="m10 23 9-16 6 9 3-4 5 11Z"/><path fill="#ffe1ac" d="m15 14 4-7 4 6-4-2Z"/>
-          <path fill="#f89438" d="m27 0 1.5 4.5L33 6l-4.5 1.5L27 12l-1.5-4.5L21 6l4.5-1.5Z"/>
-        </svg>
+        <i class="pz pz-estrella" aria-hidden="true"></i>
         Volver a Constancia
       </button>
       <!-- La línea en secciones plegadas, cada una con su cuenta (campamento 20). Se recuerda cuáles abriste (por dispositivo). -->
@@ -1567,13 +1457,7 @@
   <footer class="pie">
     <p><span data-libro="Respaldo diario en el servidor familiar.">Respaldo diario en tu servidor.</span> Precios de Coinbase (Kraken de reserva).</p>
     <button id="rt-abrir" type="button" class="secundario" aria-label="Tarjetas del resumen" aria-controls="rt-panel" aria-expanded="false">
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="2" y="3" width="9" height="12" rx="2" fill="#f79542"/>
-        <rect x="13" y="3" width="9" height="7" rx="2" fill="#85c6ba"/>
-        <rect x="2" y="17" width="9" height="5" rx="2" fill="#45989f"/>
-        <path fill="#ffd589" d="M15 12h5q2 0 2 2v6q0 2-2 2h-5q-2 0-2-2v-6q0-2 2-2Z"/>
-        <path fill="#b05c33" d="M3 13l3-6 1 3 1-1 2 4Z"/><path fill="#fff5db" d="M5 9l1-2 1 3-1-.9-.5.8Z"/>
-      </svg>
+      <i class="pz pz-tarjetas" aria-hidden="true"></i>
       Tarjetas
     </button>
     <section id="rt-panel" aria-labelledby="rt-titulo" hidden>
@@ -1619,38 +1503,7 @@
       </div>
       <div id="h-incierto" hidden>
         <div class="h-correo">
-          <template id="h-correo-arte"><svg viewBox="0 0 88 76" aria-hidden="true" focusable="false">
-            <ellipse cx="43" cy="69" rx="34" ry="4" fill="#081e30" opacity=".25"/>
-            <g transform="rotate(-8 42 38)">
-              <path fill="#995328" d="M7 31 35 8q6-5 12 0l28 23v28q0 5-5 5H12q-5 0-5-5z"/>
-              <path fill="#ffac40" d="M7 29 35 6q6-5 12 0l28 23-34 24z"/>
-              <path fill="#b95c2a" d="M7 29 36 9q5-4 10 0l29 20-34 24z"/>
-              <g class="h-carta">
-                <rect x="15" y="11" width="52" height="44" rx="4" fill="#ffefd2"/>
-                <path fill="#8dd3d0" d="M20 16h42v24H20z"/>
-                <circle cx="52" cy="23" r="5" fill="#ffcf66"/>
-                <path fill="#58949a" d="m20 35 7-11 14 14 11-10 10 5v9H20z"/>
-                <path fill="#245061" d="m20 42 17-22 8 10 3-3 14 16z"/>
-                <path fill="#fffcdf" d="m30 29 7-9 8 10-6-3-2 4-3-4z"/>
-              </g>
-              <path fill="#ffcf79" d="M7 29 41 49 75 29v29q0 4-4 4H11q-4 0-4-4z"/>
-              <path fill="#ec8e35" d="m10 61 26-17q5-3 10 0l26 17z"/>
-              <path fill="#ffb746" d="m9 61 27-15q5-3 10 0l27 15z"/>
-              <g fill="#a74128">
-                <circle cx="41" cy="47" r="9"/>
-                <path fill="#ffdd96" d="M36 50q-1-2 3-4 2-2 4 0 4 2 3 4-1 2-5 1-4 1-5-1z"/>
-                <g fill="#ffdd96"><circle cx="36" cy="45" r="1.4"/><circle cx="40" cy="43" r="1.5"/><circle cx="44" cy="43" r="1.5"/><circle cx="47" cy="46" r="1.4"/></g>
-              </g>
-            </g>
-            <g class="h-sello">
-              <circle cx="69" cy="50" r="14" fill="#17524f" stroke="#ffedba" stroke-width="3"/>
-              <g fill="none" stroke="#fff5d3" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-                <path class="h-sin-respuesta" d="M69 42v9l5 2"/>
-                <path class="h-entregado" d="m62 50 5 5 9-10"/>
-                <path class="h-anulado" d="m64 45 10 10m0-10-10 10"/>
-              </g>
-            </g>
-          </svg></template>
+          <template id="h-correo-arte"><i class="h-cartero" aria-hidden="true"></i></template>
           <div id="h-alerta-envio" role="status" aria-atomic="true"></div>
         </div>
         <div class="h-acciones-envio">
@@ -2011,13 +1864,7 @@
         <div id="pv-entrega" hidden>
           <p>Guarda el enlace antes de salir. Solo se muestra esta vez.</p>
           <button type="button" id="pv-ocaso" aria-pressed="false" aria-controls="pv-compania">
-            <svg viewBox="0 0 48 32" width="42" height="28" aria-hidden="true">
-              <path fill="#594582" d="M0 8q0-8 8-8h32q8 0 8 8v16H0Z"/>
-              <path fill="#e7806b" d="M0 13q20-11 48 0v11H0Z"/>
-              <circle cx="24" cy="18" r="10" fill="#ffdf82"/>
-              <path d="M0 16 7 10 19 21 35 17 41 12 48 16v8q0 8-8 8H8q-8 0-8-8Z" fill="#183d59"/>
-              <path d="M12 22h24m-19 3h14m-8 3h4" stroke="#ffd072" stroke-width="2" stroke-linecap="round"/>
-            </svg>
+            <i class="pz pz-alba" aria-hidden="true"></i>
             Atardecer compartido
             <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="9" stroke="currentColor" fill="none"/><path d="m5 10 3 3 7-7" stroke-width="2" stroke="currentColor" fill="none"/></svg>
           </button>
@@ -2143,7 +1990,7 @@
 <!-- (442) El precio: su camino por periodos, frente a tu costo, y un cambio de dólares a sats (precio.js, al abrirlo). -->
 <dialog id="d-precio" aria-labelledby="dpr-t">
   <div class="dpr-cab">
-    <svg class="dpr-moneda" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#cot-moneda"/></svg>
+    <i class="dpr-moneda pz pz-bitcoin" aria-hidden="true"></i>
     <div>
       <h2 id="dpr-t">1 BTC</h2>
       <p class="dpr-v" id="dpr-v">—</p>
@@ -2233,14 +2080,7 @@
       </div>
       <p id="fa-desc"></p>
       <p id="fa-luz" hidden>
-        <svg viewBox="0 0 52 30" aria-hidden="true">
-          <rect width="52" height="30" rx="6" fill="currentColor"/>
-          <circle cx="33" cy="11" r="7" fill="#ffeaab"/>
-          <circle class="fa-luna" cx="36" cy="8" r="6" fill="currentColor"/>
-          <path fill="#468c91" d="M1 23 16 8 32 23 41 14 51 24V26H1Z"/>
-          <path fill="#fff3d9" d="M10 14 16 8 22 14 17 13 15 15Z"/>
-          <path fill="#133949" d="M1 24Q14 15 27 22T51 20V25Q51 29 46 29H6Q1 29 1 25Z"/>
-        </svg>
+        <i class="pz pz-luna" aria-hidden="true"></i>
         <span id="fa-hora"></span>
       </p>
       <button type="button" id="fa-marca"></button>
@@ -2571,18 +2411,7 @@
 <dialog id="d-ruta" aria-labelledby="ru-t">
   <div class="an-cab">
     <h2 id="ru-t">
-      <svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true" focusable="false">
-        <circle cx="24" cy="24" r="22" fill="#113449" stroke="#d78a3a" stroke-width="2"/>
-        <circle cx="24" cy="24" r="20.2" fill="none" stroke="#ffe5a2" stroke-width="1.6"/>
-        <circle cx="24" cy="24" r="15" fill="#18505a" stroke="#8acacc" stroke-dasharray="1 4.89"/>
-        <path stroke="#fff3cb" stroke-width="2" d="M24 6v6m0 24v6M6 24h6m24 0h6"/>
-        <path fill="#659ca1" d="m12 12 14 8 10-8-8 13 8 11-12-8-12 8 9-12Z"/>
-        <g class="ru-aguja">
-          <path fill="#ff8844" d="M24 5 30 24H18Z"/><path fill="#ffce66" d="M24 5 18 24H24Z"/>
-          <path fill="#fff5d7" d="M24 43 30 24H18Z"/><path fill="#83bebc" d="M24 43 18 24H24Z"/>
-          <circle cx="24" cy="24" r="4.5" fill="#172f46" stroke="#ffdc81" stroke-width="2"/>
-        </g>
-      </svg>
+      <i class="pz pz-brujula" aria-hidden="true"></i>
       Mapa de metas
     </h2>
     <button type="button" id="ru-cerrar" aria-label="Cerrar mapa" autofocus>
@@ -2737,18 +2566,14 @@
     <div id="db-opciones">
       <div class="db-anio">
         <label>
-          <span><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#287979"/>
-            <path d="M4 19a12 12 0 0 1 24 0Z" fill="#ff9442"/><circle cx="16" cy="17" r="8" fill="#ffea9d"/>
-            <path d="M2 18h28v3H2Zm5 5h18v2H7Z" fill="#93e6cd"/></svg>Antes</span>
+          <span><i class="pz pz-alba" aria-hidden="true"></i>Antes</span>
           <select id="db-antes" aria-describedby="db-total-antes"></select>
         </label>
         <p id="db-total-antes"></p>
       </div>
       <div class="db-anio">
         <label>
-          <span><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#344679"/>
-            <path d="M13 5a11 11 0 1 0 13 15A12 12 0 0 1 13 5Z" fill="#ffe497"/>
-            <path d="m23 3 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fff9d2"/></svg>Después</span>
+          <span><i class="pz pz-luna" aria-hidden="true"></i>Después</span>
           <select id="db-despues" aria-describedby="db-total-despues"></select>
         </label>
         <p id="db-total-despues"></p>
@@ -2981,11 +2806,7 @@
   </div>
   <div class="retratos-pie">
     <button id="retratos-incursion" type="button" aria-pressed="false">
-      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-        <circle cx="16" cy="16" r="11" fill="#11243c" stroke="#6ffcd4" stroke-width="1.4"/>
-        <path d="M6 17C-9 29 15 24 26 16S27 8 25 9" fill="none" stroke="#ffe09d" stroke-width="1.6"/>
-        <path fill="#84fff3" d="M22 1 9 18h7l-5 13 13-18h-7Z"/>
-      </svg>
+      <i class="pz pz-incursion" aria-hidden="true"></i>
       <b>Activar Doomsday</b>
     </button>
     <button type="button" id="retratos-volver" hidden>Ver las dos</button>
@@ -3169,18 +2990,7 @@
   <form id="f-mensaje" novalidate>
     <div class="postal-cuenta msg-cab">
       <h2 id="msg-t">Mensaje en la bandera</h2>
-      <svg class="msg-bandera" aria-hidden="true" focusable="false" viewBox="0 0 74 70">
-        <path fill="#153641" d="M2 70l15-10 8-6 9 2 9 8 12-5 17 11Z"/>
-        <path fill="#fff4c8" d="M17 60l8-6 9 2 6 6-10-3-2 4-1-5Z"/>
-        <path d="M26 55V8" fill="none" stroke="#482b36" stroke-width="5"/>
-        <path d="M25 55V8" fill="none" stroke="#ffe1a8" stroke-width="2.5"/>
-        <circle cx="25" cy="7" r="4" fill="#ffd065" stroke="#723d26" stroke-width="1.2"/>
-        <g class="msg-lona">
-          <path fill="#a83a1d" d="M27 13C38 2 49 19 66 10L59 24 65 35C52 43 41 25 27 37Z"/>
-          <path fill="#ff8c28" d="M27 12C38 1 49 18 66 9L58 22 64 32C50 39 41 22 27 34Z"/>
-          <path fill="#fff0bd" d="M30 28l10-15 6 10 4-3 7 11-7-6-4 2-6-8Z"/>
-        </g>
-      </svg>
+      <i class="msg-bandera pz pz-banderin" aria-hidden="true"></i>
     </div>
     <p class="msg-ayuda" id="msg-ayuda"></p>
     <label class="sr" for="msg-texto">Mensaje en la bandera</label>

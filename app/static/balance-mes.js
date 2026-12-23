@@ -16,23 +16,7 @@ function nodo(tipo,texto){
 
 // El libro conserva los centavos. Las cuatro barras se miden con la misma
 // escala y parten del centro. No dibujar una barra vacía si se ignora el precio.
-const moneda = `<circle cx="13" cy="10" r="8" fill="#faac3b" stroke="#88462c" stroke-width="1.4"/>
-  <circle cx="13" cy="10" r="5.8" fill="#ffe295"/><path fill="#b66025" d="m13 6 3 4-3 4-3-4Z"/>`;
-const bolsa = `<path d="M2 11q9 6 21 1l-1 12Q12 29 2 23Z" fill="#237877" stroke="#183f4b" stroke-width="1.3"/>
-  <path d="M3 14q8 4 18 1M6 22l4 1" fill="none" stroke="#8cdfbf" stroke-width="2"/>`;
-const emblemas = [
-  moneda + bolsa + '<path d="M20 2h4v5h4l-6 6-6-6h4Z" stroke="#17494f" fill="#92e7bc"/>',
-  bolsa + moneda + '<path d="M20 13V8h-4l6-6 6 6h-4v5Z" stroke="#672e24" fill="#ff9565"/>',
-  `<path stroke="#70aaa0" stroke-width="2.5" d="M8 20 14 6l7 14ZM1 21h26" fill="none"/>
-    <path fill="#184e55" d="m7 6 7-4 7 4v8l-7 4-7-4Z"/>
-    <path fill="#ffcf76" d="m7 6 7-4 7 4-7 4Z"/><path fill="#db7540" d="m7 6 7 4v8l-7-4Z"/>
-    <path fill="#65c5be" stroke="#194b4b" d="m1 19 5-3 5 3v5l-5 3-5-3Zm16 0 5-3 5 3v5l-5 3-5-3Z"/>
-    <path fill="#fff0bc" d="m1 19 5-3 5 3-5 3Zm16 0 5-3 5 3-5 3Z"/>`,
-  `<circle cx="19" cy="10" r="8" fill="#ffb44e"/><path fill="#185962" stroke="#143c4a" d="m1 24 10-19 5 10 4-5 7 14Z"/>
-    <path fill="#48a79a" d="m3 23 8-18-2 18Zm8 0 9-13-2 13Z"/>
-    <path fill="#fff1c9" d="m6 14 5-9 5 10-5-4-1 3-1-2Zm11 1 3-5 3 6-3-2Z"/>
-    <path d="M2 25h24" stroke="#c9753e" stroke-width="2"/>`,
-];
+const emblemas = ['aportes', 'salidas', 'cubos', 'cumbre'];
 
 const signo = n => n>0 ? 'positivo' : n<0 ? 'negativo' : '';
 function desglose(c, cargando) {
@@ -43,7 +27,7 @@ function desglose(c, cargando) {
     const dato = cifras[i];
     const fila = nodo('div'), etiqueta = nodo('dt');
     const cantidad = nodo('dd',dato==null && cargando ? '…' : valor(dato));
-    etiqueta.innerHTML = `<svg viewBox="0 0 28 28" focusable="false" aria-hidden="true">${emblemas[i]}</svg>`;
+    etiqueta.innerHTML = `<i class="pz pz-${emblemas[i]}" aria-hidden="true"></i>`;
     etiqueta.append(nombre);
     fila.dataset.signo = signo(dato);
     if (dato != null) {
