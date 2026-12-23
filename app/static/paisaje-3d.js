@@ -128,12 +128,14 @@ function letrero(W, H) {
   const b = $('m-parada'), parada = rutaCercana().paradas[0], carpa = valle.cajaParada();
   if (!parada || !carpa || !b.lastElementChild) { b.hidden = true; return; }
   b.hidden = false;
-  const aqui = host.getBoundingClientRect(), cifra = b.querySelector('b'), w = cifra.offsetWidth, h = cifra.offsetHeight, [x0, y0, x1, y1] = carpa, cx = (x0 + x1) / 2, cy = y0 + (y1 - y0) * 0.6;
+  const cifra = b.querySelector('b');
+  cifra.hidden = false;
+  const aqui = host.getBoundingClientRect(), w = cifra.offsetWidth, h = cifra.offsetHeight, [x0, y0, x1, y1] = carpa, cx = (x0 + x1) / 2, cy = y0 + (y1 - y0) * 0.6;
   const tapan = [...escena.querySelectorAll('.cima > *, .saldo, .v3-rotulos > b')].map((n) => n.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - aqui.left - 6, r.top - aqui.top - 4, r.right - aqui.left + 6, r.bottom - aqui.top + 4]);
   const [ox, oy] = valle.proyecta('punto'), k = Math.abs(valle.proyecta('tu')[0] - ox), estorbos = [];
   tapan.push([ox - k * 0.8, oy - k * 1.9, ox + k * 0.8, oy]);
   for (const c of campos) { const [x, y] = valle.proyecta(c.k); tapan.push([x + 8, y - k * 0.7, x + k * 1.8, y + k * 0.9]); }
-  tapan.push(valle.caja('estacion'));
+  tapan.push(valle.caja('estacion'), valle.caja('osos'));
   for (let a = 0; a <= 1; a += 0.012) { const [x, y] = valle.enAltitud(a); estorbos.push([x - 6, y - 6, x + 6, y + 6]); }
   const pisa = (l, [x, y]) => l.filter(([a, c, e, g]) => x < e && x + w > a && y < g && y + h > c).length;
   let mejor = null;
@@ -141,6 +143,8 @@ function letrero(W, H) {
     const fuera = s[0] < 8 || s[0] + w > W - 8 || s[1] < 8 || s[1] + h > H - 8, c = i + pisa(tapan, s) * 40 + pisa(estorbos, s) * 5 + (fuera ? 400 : 0);
     if (!mejor || c < mejor[0]) mejor = [c, ...s];
   }
+  // Si en ningún lado cabe sin pisar algo, no se escribe: la cifra ya está bajo el saldo («Faltan … para …»).
+  if (mejor[0] >= 40) { cifra.hidden = true; caja(b, carpa); return; }
   const [, x, y] = mejor, a = Math.min(x, x0), c = Math.min(y, y0), an = Math.max(48, Math.max(x + w, x1) - a), al = Math.max(48, Math.max(y + h, y1) - c);
   Object.assign(b.style, { left: `${a.toFixed(0)}px`, top: `${c.toFixed(0)}px`, width: `${an.toFixed(0)}px`, height: `${al.toFixed(0)}px` });
   cifra.style.transform = `translate(${(x - a).toFixed(1)}px, ${(y - c).toFixed(1)}px)`;

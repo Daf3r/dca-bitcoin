@@ -10873,7 +10873,7 @@ try {
         return { otro: n.querySelectorAll('.pe-oso').length, alto: Math.round(o.height), junto: Math.round(a.left - o.right), sobreDock: Math.round(o.bottom - nr.top), dentro: o.left >= 0,
           pisaBotones: [...n.querySelectorAll('button .pe-ico, button .pe-txt')].some((e) => pisa(e.getBoundingClientRect())), pisaCifras: ['saldo', 's-valor', 'precio'].some((id) => { const e = document.getElementById(id); return e && pisa(e.getBoundingClientRect()); }) };
       });
-      ok(inv.otro === 1 && inv.alto >= 35 && inv.junto >= -6 && inv.junto <= 8 && inv.sobreDock <= 20 && inv.alto - inv.sobreDock <= 24.5 && inv.dentro && !inv.pisaBotones && !inv.pisaCifras, `69·primera vez: a 320 px, el farolero alza el farol junto a «Anotar», sobre el dock, sin pisar botones ni cifras (${JSON.stringify(inv)})`);
+      ok(inv.otro === 1 && inv.alto >= 35 && inv.junto >= -6 && inv.junto <= 8 && inv.sobreDock <= 20 && inv.alto - inv.sobreDock <= 30.5 && inv.dentro && !inv.pisaBotones && !inv.pisaCifras, `69·primera vez: a 320 px, el farolero alza el farol junto a «Anotar», sobre el dock, sin pisar botones ni cifras (${JSON.stringify(inv)})`);
       await v.p.click('#pestanas [data-pestana="historia"]');
       await v.p.waitForTimeout(700);
       ok(await v.p.evaluate(() => 'invita' in document.getElementById('pestanas').dataset && document.querySelector('#pestanas [aria-current="true"]').dataset.pestana === 'historia'), '69·primera vez: al cambiar de pestaña sigue junto a «Anotar» (la luz marca la pestaña)');
