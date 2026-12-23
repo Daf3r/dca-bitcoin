@@ -2242,6 +2242,11 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
     }
   }
   delete globalThis.document;
+  // (459) Los que no son sueltos: viven dentro de un dibujo (valle3d/red.json).
+  for (const [modulo, nombres] of Object.entries({ 'arte-red': ['maquinista', 'carga', 'telescopio'], 'arte-observatorio': ['astronomo'], 'arte-osos-poses': ['viajero', 'llega'] })) {
+    const codigo = fs.readFileSync(new URL(`../app/static/${modulo}.js`, import.meta.url), 'utf8');
+    for (const n of nombres) { usados.add(`oso-${n}.webp`); ok(codigo.includes(n) && medida(`oso-${n}.webp`)[2] < 40_000, `ositos: ${n}, en ${modulo}.js`); }
+  }
   const hay = fs.readdirSync(new URL('../app/static/', import.meta.url)).filter((f) => /^oso-.*\.webp$/.test(f));
   ok(hay.length === usados.size && hay.every((f) => usados.has(f)), `ositos: cada retrato se usa y ninguno falta (${hay.length})`);
   ok(osito('no-existe') === '', 'ositos: un nombre que no existe no dibuja nada');

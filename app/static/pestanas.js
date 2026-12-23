@@ -104,6 +104,8 @@ export function colocarMedallas() {
   const medallas = $('res-medallas'), ubicacion = $('ubicacion');
   const alLado = porPestanas && MEDIA_ESCRITORIO.matches && !$('reportes').hidden &&
     $('rep-ganancia').hidden && (ubicacion.hidden || ubicacion.classList.contains('vacia'));
+  // (459) El mes va con ellas, bajo «Constancia» (las semanas y su mes): las dos columnas terminan casi a la vez.
+  mudar($('balance-mes'), alLado, el => document.querySelector('.rep-const').after(el));
   if (alLado === medallas.parentElement.classList.contains('col-lateral')) return;
   mudar(medallas, alLado, el => $('capsulas').after(el));
 }

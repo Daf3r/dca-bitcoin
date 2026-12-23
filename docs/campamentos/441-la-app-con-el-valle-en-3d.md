@@ -24,6 +24,7 @@
 | 457 | **«Dos años en el valle»**: el mismo prado de día y de noche, un pino por mes con compras y el refugio en su etapa | `arte-postal.js: panoramaBosque` |
 | 458 | **La milpa del valle**, con sus cinco etapas y su faena; los azacuanes de octubre y abril, y el pez que salta. La milpa es el séptimo lugar del recorrido; en el teléfono, su barra enseña los dibujos y solo el nombre del elegido | `temporada.js`, `dia-3d.js: cartelDeMilpa` |
 | 459 | **Pulso de la red**: el maquinista, el oso del vagón de carga y el del reloj de la emisión son retratos del valle, blancos. La barra de «Para estar en cero» lleva su marca en cada etiqueta. **Observatorio**: el astrónomo sujeta el telescopio de la cabecera y la serie elegida va en marfil. **Constancia**: las flechas de la semana quedan a media altura y no se mueven. **Recuerdos**: la cuenta de cada fila, a la derecha también en el teléfono | `arte-red.js: retrato`, `arte-observatorio.js: astronomo`. `[data-fuera]` (el buscador de «Tu cuenta») se acota a `.d-cuenta`: escondía la cámara del valle, que usa el mismo atributo |
+| 460 | **El guía de los refugios**, retratado: va de camino con el objeto de cada lugar en la mano y saluda al llegar (tarjeta del campamento y los nueve refugios altos). **Resumen en el monitor**: el mes baja junto a «Constancia» cuando las medallas van a la derecha, y las dos columnas terminan a la vez | `arte-osos-poses.js: guiaDeAltura`, `pestanas.js: colocarMedallas` |
 
 ## Las fotos
 
@@ -36,7 +37,7 @@ Son WebP hechos con el mismo valle. No hay modelos ni imágenes de fuera.
 | `fauna.json` | `postales.mjs` | Los quince animales y el paseo nocturno |
 | `bosques.json` | `postales.mjs` | El refugio en sus cinco etapas |
 | `pinos.json` | `retratos.mjs` | Los pinos de los meses, con fondo transparente |
-| `red.json` | `retratos.mjs` | Los tres osos de «Pulso de la red» y el astrónomo del Observatorio, con fondo transparente |
+| `red.json` | `retratos.mjs` | Los tres osos de «Pulso de la red», el astrónomo del Observatorio y el guía de los refugios, con fondo transparente |
 | (sin lista) | `lugares.mjs` | Los seis lugares y lo que se mueve en ellos |
 
 ```bash

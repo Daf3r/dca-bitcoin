@@ -4,7 +4,7 @@
 // cambia la cara en la cumbre cambia en todas partes; los colores van por variables (`--oso-*`).
 import { PARTES } from './arte-osos.js';
 
-const { arco, elipse, canto, familia, detalles, manos, ROPA, GALA, BUFANDA, GORRO, MOCHILA, CORREAS, BOTAS, SUELAS, LAZOS } = PARTES;
+const { arco, elipse, canto, familia, detalles, manos, ROPA, GALA, BUFANDA, GORRO, BOTAS, SUELAS, LAZOS } = PARTES;
 const f1 = (n) => n.toFixed(1);
 const RAD = Math.PI / 180;
 const ESCALA = { grande: 1, chico: 0.7, mameluco: 0.84 };
@@ -31,8 +31,6 @@ const ojosCerrados = (cara, feliz = false) => feliz
   : cara.dormido;
 /** Una zeta llena (de dormir), con su esquina abajo a la izquierda en (x, y) y alto `h`. */
 const zeta = (x, y, h) => { const w = h * 0.9, t = h * 0.22; return [[x, y - h], [x + w, y - h], [x + w, y - h + t], [x + t * 1.4, y - t], [x + w, y - t], [x + w, y], [x, y], [x, y - t], [x + w - t * 1.4, y - h + t], [x, y - h + t]]; };
-/** Una chispa de cuatro puntas en (x, y). */
-const chispa = (x, y, r) => [[x, y - r], [x + r * 0.26, y - r * 0.26], [x + r, y], [x + r * 0.26, y + r * 0.26], [x, y + r], [x - r * 0.26, y + r * 0.26], [x - r, y], [x - r * 0.26, y - r * 0.26]];
 
 /**
  * Un oso (sus planos por tono) en una pose. `cabeza`: grados que inclina la cabeza; `ojos`: 'abiertos' | 'abajo' | 'dormido' | 'feliz';
@@ -131,22 +129,6 @@ function grupo(quien, pl, x = 0, y = 0, s = ESCALA[quien], tintas = null) {
   return { svg: `<g class="oso oso-${quien}">${orejas}${trazos(pl)}${pies}${aparte ? `<g class="oso-saluda">${aparte}</g>` : ''}</g>`, pts: todos };
 }
 
-/** La sombra de contacto del suelo (de la tarjeta), bajo los osos. */
-const suelo = (x0, x1, y) => `<path class="oso-suelo" d="${d([arco((x0 + x1) / 2, y + 0.4, (x1 - x0) / 2, 1.5, 0, 350, 18)])}"/>`;
-
-/** Arma el <svg>: viewBox ajustado a lo dibujado (con margen), `tam` = alto en px; clase de la pose. */
-function svgDe(nombre, partes, tam) {
-  let cuerpo = '';
-  const pts = [];
-  for (const p of partes) { cuerpo += p.svg; pts.push(...p.pts); }
-  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs);
-  const y0 = Math.min(...ys), y1 = Math.max(...ys, 0.6);
-  const m = 1.2, vb = [x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m + 1.4];
-  const w = Math.round((tam * vb[2]) / vb[3]);
-  return `<svg class="oso-ilu oso-pose-${nombre}" viewBox="${vb.map(f1).join(' ')}" width="${w}" height="${tam}" aria-hidden="true" focusable="false">${suelo(x0 + 1, x1 - 1, y1 - 0.6)}${cuerpo}</svg>`;
-}
-
 // ---------------------------------------------------------------------------------------------------------------- las poses
 const HOMBRO = { luz: [4.4, -7.4], sombra: [-4.4, -7.4] };
 /** Dónde termina el brazo que saluda del grande (lo usa la prueba que comprueba el eje del saludo en styles.css). */
@@ -201,24 +183,15 @@ const EQUIPO = {
     <circle cy="1.5" r="2.7" fill="#fff1a9"/>`,
 };
 
+/** El guía de los refugios, retratado en 3D (`valle3d/red.json`): de camino o saludando al llegar. `mano`, el puño que lleva el objeto. */
+const GUIA = { viajero: { ancho: 280, mano: [255, 187] }, llega: { ancho: 295, mano: [270, 169] } };
 export function guiaDeAltura(estado, tipo) {
-  const llegada = estado === 'alcanzado', deVuelta = estado === 'regreso';
-  const mano = [9.3, llegada ? -11 : -7.6];
-  const pl = oso('grande', {
-    sueno:false, botas:!llegada, cabeza:deVuelta?-5:0, ojos:llegada?'feliz':'abiertos',
-    brazos:[{ de:HOMBRO.luz, a:mano }, { de:HOMBRO.sombra, a:llegada?[-8,-15.6]:deVuelta?[-8.3,-12]:[-6,-4], lado:'sombra' }],
-  });
-  if (!llegada) {
-    sumar(pl,'mochila',MOCHILA);
-    sumar(pl,'parche',...CORREAS);
-    sumar(pl,'cinta',[...arco(-8.91,-12.74,1.67,1.56,90,270,9),[-5.95,-14.3],[-6.29,-11.18]]);
-    sumar(pl,'papel',canto(-8.96,-12.7,1.15,1.05,18,341,.44,14));
-  } else sumar(pl,'chispa',chispa(-12,-18.6,2.2),chispa(12,-17.5,1.5));
-  const objeto = {
-    svg:`<g class="m-equipo" transform="translate(${mano.join(' ')})"><g>${EQUIPO[tipo]}</g></g>`,
-    pts:[[15,-1]],
-  };
-  return svgDe('guia', [grupo('grande',pl,0,0,1),objeto], 68);
+  const nombre = estado === 'alcanzado' ? 'llega' : 'viajero', { ancho, mano } = GUIA[nombre];
+  const url = new URL(`./oso-${nombre}.webp`, import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  return `<svg class="oso-ilu oso-foto oso-pose-guia" viewBox="0 0 ${ancho + 45} 360" width="${Math.round((68 * (ancho + 45)) / 360)}" height="68" aria-hidden="true" focusable="false">
+    <image href="${url.href}" width="${ancho}" height="360"/>
+    <g class="m-equipo" transform="translate(${mano.join(' ')}) scale(11)"><g>${EQUIPO[tipo]}</g></g></svg>`;
 }
 
 // La pareja se dibuja por profundidad. El pequeño se asoma por
