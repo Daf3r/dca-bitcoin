@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { escenaSonora } from '../app/static/escenas-sonoras.js';
-import { fechaEspecial, invierno, luces, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
+import { fechaEspecial, frente, invierno, luces, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
 import { pagina, servidor } from './segunda_base.mjs';
 
 // ---------------------------------------------------------------- las cuentas, sin navegador
@@ -28,6 +28,10 @@ assert.equal(momentoDelDia('fresca', '2027-03-05', 20.7, true), 'cumple');
 assert.ok(escenaSonora({ h: 20.7, lugar: 'plaza', momento: 'fogata' }).capas.brasas > 0.9);
 // El voceador, los domingos de diez a once y media, si la mañana está libre.
 assert.deepEqual([['mananaLibre', '2027-03-07', 10], ['mananaLibre', '2027-03-07', 7.2], ['mananaLibre', '2027-03-06', 10], ['misa', '2027-03-07', 10], ['tp-lluvia', '2027-03-07', 10.5]].map(([t, f, h]) => momentoDelDia(t, f, h)), ['voceador', 'mananaLibre', 'mananaLibre', 'misa', 'tp-lluvia']);
+// La tormenta se ve venir: crece de la una y cuarto a las dos y, desde y media, el viento ya se nota en la plaza.
+assert.deepEqual([13, 13.25, 13.625, 13.99, 14].map((h) => Math.round(frente('frente', h) * 100)), [0, 2, 50, 99, 0]);
+assert.equal(frente('nubes', 13.6), 0, 'si no va a llover, no viene nada');
+assert.deepEqual([['siesta', 13.4, 'frente'], ['siesta', 13.5, 'frente'], ['siesta', 13.5, 'nubes'], ['vi-boda', 13.5, 'frente']].map(([t, h, c]) => momentoDelDia(t, '2027-09-08', h, false, c)), ['siesta', 'chubasco', 'siesta', 'vi-boda']);
 const seco = tiempoDelValle({ tiempo: 'despejado', viento: 'calma', arcos: '0', suelo: '' });
 assert.ok(seco.lluvia === 0 && seco.gris === 0 && seco.charcos === 0 && seco.arco === 0);
 const agua = tiempoDelValle({ tiempo: 'aguacero', viento: 'fuerte', arcos: '0', suelo: 'saltos' });

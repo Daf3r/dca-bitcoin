@@ -505,6 +505,7 @@ export async function montar(lienzo, op) {
       pregunta = 0.5; hAhora = laHora();
       inv = (typeof dia.invierno === 'function' ? dia.invierno() : dia.invierno) ?? {};
       tiempo.amanece(inv.neblina ?? dia.tiempo?.neblina ?? 0);
+      tiempo.acerca(inv.frente ?? dia.tiempo?.frente);
     }
     for (const k in frio) { const v = inv[k] ?? 0; frio[k] = FOTO || deUna ? v : frio[k] + Math.sign(v - frio[k]) * Math.min(dt / 8, Math.abs(v - frio[k])); }
     return hAhora;

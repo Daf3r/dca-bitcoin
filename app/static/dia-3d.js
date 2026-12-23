@@ -1,6 +1,6 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
-import { invierno, luces, momentoDelDia, tiempoDelValle } from './fechas-3d.js';
+import { frente, invierno, luces, momentoDelDia, tiempoDelValle } from './fechas-3d.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
 export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde' };
@@ -19,13 +19,13 @@ export function diaDelValle({ fauna = '', traje, cumple = false } = {}) {
     fauna, traje, animal: C.animalDelPueblo(C.dia(), C.hora()), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
     navidad: raiz.hasAttribute('data-navidad'), regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
-    turno: momentoDelDia(turno, C.dia(), C.hora(), cumple), animo: animo ?? '', meta: fiestaHito ?? '', flor: raiz.dataset.flor ?? '', anio: C.dia().slice(0, 4),
+    turno: momentoDelDia(turno, C.dia(), C.hora(), cumple, raiz.dataset.tiempo), animo: animo ?? '', meta: fiestaHito ?? '', flor: raiz.dataset.flor ?? '', anio: C.dia().slice(0, 4),
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(C.dia()), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(C.dia(), C.hora()).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
-    tiempo: tiempoDelValle(raiz.dataset, C.marNiebla(C.hora(), C.dia())), luna: C.faseLunar(),
+    tiempo: { ...tiempoDelValle(raiz.dataset, C.marNiebla(C.hora(), C.dia())), frente: frente(raiz.dataset.tiempo, C.hora()) }, luna: C.faseLunar(),
     santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(C.dia())), // la campana calla
     // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
-    invierno: () => ({ ...invierno(C.dia(), C.hora()), luces: luces(C.dia(), C.hora(), document.documentElement.dataset.turno) }),
+    invierno: () => ({ ...invierno(C.dia(), C.hora()), frente: frente(raiz.dataset.tiempo, C.hora()), luces: luces(C.dia(), C.hora(), document.documentElement.dataset.turno) }),
   };
 }
 
@@ -75,6 +75,7 @@ export const MOMENTOS = {
   cuentos: ['Cuentos a la luz de la luna', 'La maestra lee entre velitas y nadie hace ruido.'],
   mejenga: ['La mejenga del domingo', 'Partido con la pelota nueva. Los mayores animan desde la orilla.'],
   atolada: ['Atol de elote', 'La olla está lista y hay un vaso para cada quien.'],
+  chubasco: ['Ya viene el agua', 'La abuela y la maestra doblan la sábana y el viento se la vuelve a abrir. Al cartero se le voló una carta.'],
   lluvia: ['Llueve en el valle', 'La abuela y la osezna comparten paraguas. El osezno mira llover desde el kiosco.'],
   charcos: ['Después de la lluvia', 'Carrerita, salto y al charco. La abuela señala el arcoíris.'],
   fresco: ['Algo calentito', 'La abuela reparte tazas y la plaza se junta a conversar.'],

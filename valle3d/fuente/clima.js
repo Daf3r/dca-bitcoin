@@ -8,6 +8,7 @@ import { goteras } from './detalles.js';
 import { pajaros, vapor } from './escampa.js';
 import { RUIDO, U } from './materiales.js';
 import { PISO } from './pueblo.js';
+import { frente } from './tormenta.js';
 import { semilla, tope } from './util.js';
 
 const FIN = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>';
@@ -157,23 +158,26 @@ function hojas() {
 }
 
 /** Lo que dura cada cosa en entrar o irse, en segundos. */
-const PASO = { gris: 5, lluvia: 5, viento: 6, charcos: 9, arco: 7, doble: 7, mar: 8, neblina: 12, vapor: 14 };
-export const CALMA = { gris: 0, lluvia: 0, viento: 0, charcos: 0, arco: 0, doble: 0, mar: 0, neblina: 0, vapor: 0 };
+const PASO = { gris: 5, lluvia: 5, viento: 6, charcos: 9, arco: 7, doble: 7, mar: 8, neblina: 12, vapor: 14, frente: 20, cortina: 9 };
+export const CALMA = { gris: 0, lluvia: 0, viento: 0, charcos: 0, arco: 0, doble: 0, mar: 0, neblina: 0, vapor: 0, frente: 0, cortina: 0 };
+/** (482) Por dónde viene la tormenta, de 0 a 1: con ella suben el gris y el viento. El gris va por escalones, que cada cambio rehace la luz. */
+const viene = (v) => (v > 0 ? { frente: v, cortina: 1, gris: Math.round((0.3 + 0.6 * v) * 20) / 20, viento: 0.35 + 0.65 * v } : null);
 /** @returns el grupo y `va(dt)`: acerca cada cosa a lo que toca y dice si la luz cambió. */
 export function clima() {
   const G = new T.Group(), alto = { value: 900 }, caja = { value: new T.Vector2(1, 1) }, u = { charcos: { value: 0 }, arco: { value: 0 }, doble: { value: 0 }, gotea: { value: 0 }, vapor: { value: 0 } };
   const hoy = { ...CALMA }, meta = { ...CALMA };
-  const llueve = new T.Group(), ch = charcos(u.charcos), arco = arcoiris(u.arco, u.doble), hj = hojas(), go = goteras(alto, u.gotea), va = vapor(u.vapor), av = pajaros();
+  const llueve = new T.Group(), ch = charcos(u.charcos), arco = arcoiris(u.arco, u.doble), hj = hojas(), go = goteras(alto, u.gotea), va = vapor(u.vapor), av = pajaros(), fr = frente();
   llueve.add(cortina(caja), salpicaduras(alto));
   G.add(llueve, ch, arco, hj, go, va);
   G.traverse((h) => h.layers.set(1));
-  G.add(av);
+  G.add(av, fr); // el frente también se refleja en el lago
   arco.layers.set(0); // el arcoíris sí se refleja en el agua
   const deja = () => {
     U.uLluvia.value = hoy.lluvia; U.uMojado.value = Math.max(hoy.lluvia, hoy.charcos * 0.55); U.uViento.value = hoy.viento; U.uMar.value = hoy.mar; U.uNeblina.value = hoy.neblina; UC.uGris.value = hoy.gris;
     for (const k of ['charcos', 'arco', 'doble']) u[k].value = hoy[k];
     // Los tejados siguen goteando mientras quedan charcos, cada vez menos.
     u.gotea.value = Math.max(hoy.lluvia, hoy.charcos * 0.6); go.visible = u.gotea.value > 0.02;
+    fr.userData.va(hoy.frente, hoy.cortina);
     u.vapor.value = hoy.vapor; va.visible = hoy.vapor > 0.01;
     llueve.visible = hoy.lluvia > 0.01; ch.visible = hoy.charcos > 0.01; arco.visible = hoy.arco > 0.01; hj.visible = hoy.viento > 0.1;
   };
@@ -182,7 +186,7 @@ export function clima() {
     hoy,
     /** Lo que toca ahora; `deUna`, sin transición. La neblina la lleva `amanece`, porque cambia con los minutos. */
     pon(t = {}, deUna = false) {
-      Object.assign(meta, CALMA, { neblina: meta.neblina }, t);
+      Object.assign(meta, CALMA, { neblina: meta.neblina, frente: t.lluvia ? 1 : meta.frente, cortina: t.lluvia ? 0.55 : 0 }, t, viene(t.frente));
       // Quedan charcos y ya no llueve: el suelo caliente suelta vapor.
       meta.vapor = t.vapor ?? (meta.charcos > 0.6 && !meta.lluvia ? 1 : 0);
       if (deUna) { Object.assign(hoy, meta); deja(); }
@@ -191,6 +195,11 @@ export function clima() {
     aves(t, dt, dia, de) { av.mueve(t, dt, dia && meta.charcos > 0.6 && !meta.lluvia && hoy.lluvia < 0.12, de); },
     posados: () => av.posados(),
     amanece(v) { meta.neblina = meta.lluvia ? 0 : v; },
+    /** Cambia con los minutos. Cuando ya llueve queda un velo sobre el lago; al escampar, se va. */
+    acerca(v) {
+      if (v > 0 && hoy.cortina < 0.01) hoy.frente = v; // nace donde va, no donde quedó la de ayer
+      Object.assign(meta, viene(v));
+    },
     va(dt) {
       const gris = hoy.gris;
       let cambia = false;
