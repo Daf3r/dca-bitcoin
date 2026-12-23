@@ -2,6 +2,7 @@
 // dibujo de siempre: si aquí no se puede (sin tarjeta gráfica, con ahorro de datos, sin efectos, en la tele), se queda el dibujo.
 import { $, R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { conAmbiente } from './movimiento.js';
+import { enDock } from './pestanas.js';
 import { pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, nombreHito } from './lib.js';
 
@@ -101,6 +102,9 @@ function letrero(W, H) {
   const hilo = b.querySelector('i');
   if (hilo) hilo.hidden = true;
 }
+const ALTA = matchMedia('(min-height: 560px)'); // lo mismo que pide el CSS para que la escena llegue abajo
+/** Con la barra flotando sobre el prado, lo que ella tapa no cuenta para encuadrar. */
+const pie = () => (raiz.hasAttribute('data-tresd') && enDock() && ALTA.matches ? $('pestanas').offsetHeight + 22 : 0);
 function margen() {
   const suelo = host.getBoundingClientRect(), saldo = escena.querySelector(':scope > .saldo').getBoundingClientRect();
   return [saldo.bottom - suelo.top + 34, 26];
@@ -120,7 +124,7 @@ async function encender() {
     rotulos(esc);
     puesto = esc.campos.join();
     const v = await montar(lienzo, {
-      caja: () => [host.clientWidth, host.clientHeight], margen, hora: HORA[raiz.dataset.cielo], altitud: alt, campos: esc.campos.length,
+      caja: () => [host.clientWidth, host.clientHeight], pie, margen, hora: HORA[raiz.dataset.cielo], altitud: alt, campos: esc.campos.length,
       marcas: marcas(esc).map((m) => altitud(m, esc)), dia: delDia(), alPintar: coloca, alPerder: apagar,
     });
     if (lienzo !== mio) { v.destruye(); return; }

@@ -1,0 +1,225 @@
+// Cómo se mueven los ositos. Cada brazo tiene hombro, codo y muñeca: aquí se dice dónde va la patita y hacia dónde mira la palma, y el
+// brazo se dobla solo para llegar. Al caminar, el brazo de un lado va con la pata del otro; el pie se apoya plano y empuja con la punta.
+import * as T from 'three';
+import { paso, tope } from './util.js';
+
+const { PI, abs, cos, max, min, sin } = Math;
+const EJE = { x: new T.Vector3(1, 0, 0), z: new T.Vector3(0, 0, 1) }, UNO = new T.Quaternion();
+const W = new T.Vector3(), E = new T.Vector3(), D = new T.Vector3(), P = new T.Vector3(), Q = new T.Quaternion(), Q2 = new T.Quaternion(), QS = new T.Quaternion(), QE = new T.Quaternion(), inv = new T.Quaternion();
+const suave = (u) => { const v = tope(u); return v * v * v * (v * (v * 6 - 15) + 10); };
+/** Un gesto que pasa cada tanto: 0 en reposo, 1 mientras dura. Devuelve [cuánto, segundos desde que empezó]. */
+const cada = (t, ciclo, desde, dura, entra = 0.55) => {
+  const u = (((t - desde) % ciclo) + ciclo) % ciclo;
+  return [suave(u / entra) * (1 - suave((u - dura + entra) / entra)), u];
+};
+/** La orientación de una patita con los dedos hacia `y` y la palma hacia `z`. */
+const palma = (y, z) => {
+  const Y = new T.Vector3(...y).normalize(), Z = new T.Vector3(...z);
+  Z.addScaledVector(Y, -Z.dot(Y)).normalize();
+  return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(Y, Z), Y, Z));
+};
+
+/** @param {string} quien @param {T.Bone[]} b @param {number[][]} puntos @param {any} art lo que dejó dicho el molde: brazos, orejas, sentado */
+export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
+  const base = b.map((h) => h.position.clone()), [, cu, ca, , , pi, pd, oj, su, , , , , fi, fd, oi, od] = b, sentado = art.sentado, ocupado = ['panadera', 'maestra', 'musico'].includes(quien), bajo = new T.Vector3(0, dy, 0);
+  const brazos = [0, 1].map((i) => {
+    const a = art.brazos[i], l = i ? 1 : -1, h = a.h.clone().add(bajo), c = a.c.clone().add(bajo), f = a.f.clone().add(bajo);
+    const gira = (y, z) => palma(y, z).multiply(a.giro.clone().invert());
+    return {
+      l, h, c, f, fija: a.fija, hombro: b[3 + i], codo: b[9 + i], mano: b[11 + i], L1: c.distanceTo(h), L2: f.distanceTo(c),
+      u: c.clone().sub(h).normalize(), v: f.clone().sub(c).normalize(), meta: new T.Vector3(), pone: new T.Quaternion(), polo: new T.Vector3(),
+      hola: gira([0.12 * l, 1, 0.05], [-0.12 * l, 0.06, 1]), arriba: gira([0.1 * l, 1, 0.1], [-0.5 * l, 0, 0.85]), dentro: gira([-0.25 * l, 0.55, 0.8], [-1, 0, 0].map((v) => v * l)),
+      baja: gira([-0.8 * l, 0.25, 0.25], [0, -1, -0.2]), pie: gira([-0.2 * l, 0.1, 1], [-0.6 * l, -0.7, 0]), punta: gira([0.75 * l, 0.5, 0.42], [-0.3 * l, -0.8, 0.3]), pagina: gira([-0.75, 0.45, 0.5].map((v, k) => (k ? v : v * l)), [0, -0.6, -0.8]),
+    };
+  });
+  const [zurdo, diestro] = brazos;
+  /** Lleva la patita a `meta`, dobla el codo hacia `polo` y la gira hasta `pone`. Si no alcanza, el brazo se estira un poco. */
+  function llega(a) {
+    D.copy(a.meta).sub(a.h);
+    const pide = max(0.5, D.length()), k = tope(pide / ((a.L1 + a.L2) * 0.985), 1, 1.3), L1 = a.L1 * k, L2 = a.L2 * k, d = tope(pide, abs(L1 - L2) + 0.4, (L1 + L2) * 0.997);
+    D.divideScalar(pide);
+    const m = (L1 * L1 - L2 * L2 + d * d) / (2 * d), alto = Math.sqrt(max(0, L1 * L1 - m * m));
+    P.copy(a.polo).sub(a.h);
+    P.addScaledVector(D, -P.dot(D)).normalize();
+    W.copy(a.h).addScaledVector(D, d);
+    E.copy(a.h).addScaledVector(D, m).addScaledVector(P, alto);
+    QS.setFromUnitVectors(a.u, P.copy(E).sub(a.h).normalize());
+    QE.setFromUnitVectors(a.v, P.copy(W).sub(E).normalize());
+    a.hombro.quaternion.copy(QS);
+    a.codo.quaternion.copy(inv.copy(QS).invert()).multiply(QE);
+    a.mano.quaternion.copy(inv.copy(QE).invert()).multiply(a.pone);
+    a.codo.position.copy(a.c).sub(a.h).multiplyScalar(k);
+    a.mano.position.copy(a.f).sub(a.c).multiplyScalar(k);
+  }
+  /** Mezcla la meta de un brazo con un gesto: por un arco hacia fuera, no en línea recta. */
+  function lleva(a, k, x, y, z, giroMano, { arco = 7, vaiven = 0, polo } = {}) {
+    if (k <= 0.0005) return;
+    a.meta.lerp(W.set(x, y + dy, z), k);
+    a.meta.x += a.l * arco * sin(PI * k) * 0.6;
+    a.meta.z += arco * sin(PI * k) * 0.5;
+    Q.copy(giroMano);
+    if (vaiven) Q.premultiply(Q2.setFromAxisAngle(EJE.z, vaiven));
+    a.pone.slerp(Q, k);
+    if (polo) a.polo.lerp(P.set(polo[0], polo[1] + dy, polo[2]), k);
+  }
+  const mueve = (a, x, y, z) => { a.meta.x += x; a.meta.y += y; a.meta.z += z; };
+  const inclina = (a, x, z) => { a.pone.premultiply(Q2.setFromAxisAngle(EJE.x, x)); if (z) a.pone.premultiply(Q2.setFromAxisAngle(EJE.z, z)); };
+
+  /** Lo suyo: el gesto del oficio de cada uno. `k` lo apaga mientras saluda o camina. Devuelve lo que hace la cabeza: [baja, gira, ladea]. */
+  const OFICIO = {
+    guia(t, k) { // enseña el valle con la patita
+      const [g, u] = cada(t, 14, 9, 3.6, 0.8);
+      lleva(diestro, g * k, 37 + 3 * sin(u * 0.9), 55 + 3 * sin(u * 0.9 + 1), 20, diestro.punta, { polo: [34, 30, 0] });
+      return [0, g * k * 0.32, 0];
+    },
+    camisita(t, k) { // aplaude
+      const [g, u] = cada(t, 12, 2.5, 2.7), p = abs(sin(u * 7.2)) * 7.5;
+      for (const a of brazos) lleva(a, g * k, a.l * (5.2 + p), 39, 27, a.dentro, { polo: [30 * a.l, 24, 8] });
+      return [-g * k * 0.06, 0, g * k * 0.06 * sin(u * 3.6)];
+    },
+    chiquitin(t, k) { // juega con sus pies y, a ratos, da palmas
+      const [g, u] = cada(t, 15, 4, 3.4), [p, v] = cada(t, 15, 11.5, 2.2), q = abs(sin(v * 7.6)) * 7;
+      fi.rotation.x -= g * k * (0.22 + 0.16 * sin(u * 5));
+      fd.rotation.x -= g * k * (0.22 - 0.16 * sin(u * 5));
+      for (const a of brazos) {
+        lleva(a, g * k, a.l * 16.5, 24 + 2.4 * sin(u * 5 + a.l), 27, a.pie, { polo: [30 * a.l, 26, 6] });
+        lleva(a, p * k, a.l * (5.4 + q), 38, 26.5, a.dentro, { polo: [29 * a.l, 24, 8] });
+      }
+      return [g * k * 0.22, 0, 0];
+    },
+    tu(t, k) { // se acomoda la visera y mira a lo lejos
+      const [g, u] = cada(t, 16, 7, 3.2, 0.7);
+      lleva(zurdo, g * k, -36, 82.5 + 0.6 * sin(u * 3), 17, zurdo.baja, { arco: 12, polo: [-50, 52, 6] });
+      return [-g * k * 0.08, g * k * 0.2, 0];
+    },
+    panadera(t, k) { // ofrece el pan
+      const [g, u] = cada(t, 11, 3, 3), y = g * k * (4.5 + 0.7 * sin(u * 4)), z = g * k * 5.5;
+      su.position.set(base[8].x, base[8].y + y, base[8].z + z);
+      for (const a of brazos) mueve(a, 0, y, z);
+      return [-g * k * 0.05, 0, g * k * 0.09];
+    },
+    abuela(t, k) { // se arropa con el chal
+      const [g, u] = cada(t, 13, 5, 2.6);
+      lleva(zurdo, g * k, -11 + 2 * sin(u * 5), 37 + 1.4 * sin(u * 5), 20.5, UNO, { arco: 4 });
+      return [g * k * 0.1, 0, 0];
+    },
+    pescador(t, k) { // tantea la caña
+      const [g, u] = cada(t, 12, 6, 2.6, 0.4), tira = g * k * (0.5 + 0.5 * sin(u * 6.5)), v = sin(t * 0.8) * 0.012;
+      inclina(diestro, -tira * 0.16 + v);
+      mueve(diestro, 0, tira * 3.4, -tira * 2.6);
+      return [-tira * 0.05, 0.14, 0];
+    },
+    globero(t, k) { // ofrece los globos
+      const [g] = cada(t, 13, 8, 2.8, 0.8), v = sin(t * 0.9 + fase);
+      mueve(diestro, g * k * 1.5, 1.1 * v + g * k * 6, g * k * 4);
+      inclina(diestro, 0, -g * k * 0.14 + v * 0.03);
+      return [0, g * k * 0.18, 0];
+    },
+    maestra(t, k) { // pasa la página y levanta la vista
+      const [g, u] = cada(t, 9, 4, 1.9, 0.5), p = suave((u - 0.5) / 0.9), lee = 1 - cada(t, 9, 6.2, 2.4, 0.6)[0];
+      lleva(diestro, g * k, 13 - 23 * p, 34 + 5 * sin(PI * p), 33, diestro.pagina, { arco: 4, polo: [31, 26, 12] });
+      return [0.2 * lee * k, (0.06 - 0.12 * p * g) * lee, 0];
+    },
+    cartero(t, k) { // enseña la carta
+      const [g] = cada(t, 7, 1.4, 2.2);
+      mueve(diestro, g * k * 2, g * k * 3.5, g * k * 4);
+      return [0, 0, 0];
+    },
+    osezna(t, k) { // se mece la falda
+      const v = sin(t * 1.7 + fase) * k;
+      for (const a of brazos) mueve(a, v * 1.6, abs(v) * 0.8, 0);
+      cu.rotation.y += v * 0.09;
+      return [0, 0, v * 0.04];
+    },
+    osezno(t, k) { // levanta el rehilete al viento
+      const [g, u] = cada(t, 8, 2, 2.8);
+      mueve(diestro, g * k * 1.5, g * k * (7 + sin(u * 5)), g * k * 3);
+      return [-g * k * 0.12, g * k * 0.16, 0];
+    },
+    musico(t) { // rasguea al compás y cambia de acorde
+      const v = t * 5.2, r = sin(v), traste = Math.floor(t / 1.7), va = suave((t / 1.7 - traste) * 4), T5 = [0, -5, 2.5, -3], x = T5[(traste + 3) % 4] * (1 - va) + T5[traste % 4] * va;
+      mueve(zurdo, r * 1.5, -r * 4.6, 0.6 * cos(v));
+      inclina(zurdo, 0, -r * 0.16);
+      mueve(diestro, x * 0.93, x * 0.36, 0);
+      return [0.05 * abs(sin(v / 2)), 0, 0.05 * sin(v / 2)];
+    },
+  }[quien] ?? (() => [0, 0, 0]);
+  const ORO = new T.Quaternion();
+
+  /**
+   * `anda` (0 a 1) y `zanco` (vueltas de paso) para caminar; `saluda` y `brinca` de 0 a 1; `brazo`: cuál saluda (-1, 1 o 0 para los
+   * dos); `mira` = [x, y] hacia el puntero; `cielo` levanta la vista; `mece` lleva el compás.
+   */
+  return (t, { anda = 0, zanco = 0, saluda = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1 } = {}) => {
+    const f = t + fase * 7.3, res = sin(f * 1.9), w = zanco * PI * 2, s = sin(w) * anda, co = cos(w) * anda, quieto = 1 - anda;
+    // El brinco: se agacha, salta y cae blando.
+    const orilla = min(brinca, 1 - brinca), encoge = orilla > 0 && orilla < 0.2 ? sin((PI * orilla) / 0.2) : 0, sal = sin(PI * tope((brinca - 0.1) / 0.8)), pesa = sin(f * 0.43) * quieto;
+    // El cuerpo: respira, pasa el peso de una pata a la otra y, al andar, se balancea sobre la que apoya.
+    cu.position.set(base[1].x + (sentado ? 0 : pesa * 0.55) - co * 1.5, base[1].y + abs(cos(w)) * anda * 2.2 - anda * 0.8 + sal * 9 - encoge * 2.4, base[1].z);
+    cu.scale.set(1 + res * 0.007 + encoge * 0.035 - sal * 0.012, 1 + res * 0.013 - encoge * 0.07 + sal * 0.03, 1 + res * 0.012 + encoge * 0.03);
+    cu.rotation.set(anda * 0.06 + (sentado ? res * 0.006 : 0), -s * 0.13, co * 0.075 + pesa * 0.014 + mece * 0.05);
+    // La cabeza va por su cuenta: mira a un lado, se queda y vuelve. Al andar compensa el balanceo.
+    const lado = paso(0.25, 0.75, sin(f * 0.37 + fase) * 0.5 + 0.5) * 2 - 1;
+    // Las patas, con el tobillo: plano al apoyar, la punta arriba al dar el paso.
+    if (!sentado) {
+      const sube = [max(0, -cos(w)) * anda, max(0, cos(w)) * anda];
+      [[pi, fi, s, 5], [pd, fd, -s, 6]].forEach(([p, pie, v, i], j) => {
+        p.rotation.set(v * 0.62, 0, 0);
+        p.position.y = base[i].y + sube[j] * 2.6 + sal * 9 - encoge * 0.8;
+        pie.rotation.set(-v * 0.5 - sube[j] * 0.34 + max(0, v) * (1 - sube[j]) * 0.42 + sal * 0.5, 0, 0);
+      });
+    } else {
+      fi.rotation.set(0.05 * sin(f * 1.1) + 0.05, 0, 0.05 * sin(f * 0.7));
+      fd.rotation.set(0.05 * sin(f * 1.1 + 2.2) + 0.05, 0, 0.05 * sin(f * 0.7 + 1.9));
+    }
+    // Los brazos, de reposo.
+    for (const a of brazos) {
+      const v = -a.l * s, suelto = a === diestro && ['cartero', 'osezno', 'farolero'].includes(quien) ? 0.22 : 1, x = -v * 0.62 * suelto; // delante cuando la pata de su lado va detrás
+      a.pone.copy(UNO);
+      a.polo.copy(a.c);
+      a.meta.copy(a.f);
+      if (anda > 0.001) {
+        const g = x * -a.l * -a.l, y = a.f.y - a.h.y, z = a.f.z - a.h.z, C = cos(g), S = sin(g), dobla = max(0, -g) * 5 * suelto;
+        a.meta.y = a.h.y + (y * C - z * S) + dobla;
+        a.meta.z = a.h.z + (y * S + z * C) + dobla * 0.5;
+        inclina(a, g * 0.85);
+      }
+      if (!a.fija && !ocupado) mueve(a, a.l * sal * 9, res * 0.25 + sal * 12 - encoge * 1.5, sal * 3);
+    }
+    const k = quieto * (1 - tope(saluda * 1.6)) * (1 - tope(sal * 3)), [cx, cy, cz] = OFICIO(t + fase * 3.1, k);
+    const alza = suave(saluda), n = t * 8.4;
+    for (const a of brazos) {
+      if (a.l !== cual && cual !== 0) continue;
+      // Hola: el antebrazo se mece y la patita llega un poco después.
+      if (cual) lleva(a, alza, a.l * (37.5 + 3.2 * brio * sin(n)), 66, 15, a.hola, { arco: 12, vaiven: -0.34 * brio * sin(n - 0.65), polo: [a.l * 40, 41, 2] });
+      else lleva(a, alza, a.l * (38 + 2.4 * sin(n * 0.8 + a.l)), 76 + 1.5 * sin(n * 0.6), 12, a.arriba, { arco: 14, vaiven: 0.2 * sin(n * 0.8 - 0.6 + a.l), polo: [a.l * 44, 52, 0] });
+    }
+    // Lo que apoya en el suelo (el bastón, la vara) no se mueve aunque el cuerpo respire.
+    cu.updateMatrix();
+    for (const a of brazos) {
+      if (a.fija && anda < 0.5 && !(alza && (cual === a.l || cual === 0))) {
+        inv.copy(cu.quaternion).invert();
+        a.meta.sub(cu.position).applyQuaternion(inv).divide(cu.scale).add(base[1]);
+        a.pone.premultiply(inv);
+      }
+      llega(a);
+    }
+    ca.rotation.set(-0.02 + sin(f * 0.53) * 0.03 - mira[1] * 0.12 - alza * 0.04 - cielo * 0.26 + cx + anda * (0.02 * cos(2 * w) - 0.05) + encoge * 0.05, giro + lado * 0.2 * (1 - anda * 0.6) * (1 - min(1, abs(cy) * 3)) + mira[0] * 0.28 + s * 0.1 + cy, sin(f * 0.44 + 1.3) * 0.045 - alza * 0.1 * cual + cz - co * 0.06 + mece * 0.07);
+    ca.position.y = base[2].y + res * 0.35 - encoge * 1.2;
+    // Las orejas: un respingo de vez en cuando, y se quedan atrás al brincar.
+    const [r1, u1] = cada(f, 6.1 + (fase % 1.9), 1.2, 0.55, 0.12), salto = r1 * sin(u1 * 26) * 0.16, cual2 = Math.floor(f / 6.1) % 2;
+    oi.rotation.set(-sal * 0.2, 0, (cual2 ? salto : 0) + sal * 0.16 - abs(co) * 0.03);
+    od.rotation.set(-sal * 0.2, 0, (cual2 ? 0 : -salto) - sal * 0.16 + abs(co) * 0.03);
+    // Parpadeo: cada 3 a 5 segundos; a veces, doble.
+    const c0 = 3.4 + (fase * 1.7) % 1.8, u = f % c0, doble = Math.floor(f / c0) % 3 === 0, cierra = max(1 - abs(u - 0.09) / 0.09, doble ? 1 - abs(u - 0.33) / 0.09 : 0, 0);
+    oj.scale.y = 1 - 0.9 * paso(0, 0.8, cierra);
+    // Lo que cuelga de una mano no se tuerce con ella: los globos suben y el hilo cae.
+    if (['globero', 'pescador', 'farolero'].includes(quien)) {
+      ORO.copy(cu.quaternion).multiply(diestro.hombro.quaternion).multiply(diestro.codo.quaternion).multiply(diestro.mano.quaternion);
+      su.quaternion.copy(ORO.invert());
+      if (quien === 'globero') su.quaternion.multiply(Q2.setFromAxisAngle(EJE.z, sin(f * 0.7) * 0.07)).multiply(Q2.setFromAxisAngle(EJE.x, sin(f * 0.9) * 0.05));
+      else su.quaternion.multiply(Q2.setFromAxisAngle(EJE.z, quien === 'farolero' ? -s * 0.16 : sin(f * 1.1) * 0.012));
+    }
+    if (quien === 'osezno') su.rotation.z = -t * 3.2 - zanco * 2;
+  };
+}

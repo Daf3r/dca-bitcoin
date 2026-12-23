@@ -1,4 +1,3 @@
-import { osito } from './arte-osos-poses.js';
 import { $, reducido } from './estado.js';
 import { refrescarHistoria, verMedallas } from './historia.js';
 
@@ -23,9 +22,11 @@ export const historiaVisible = () => (porPestanas ? actual === 'historia' : hist
 // desde «Tu cuenta → Tu historia y medallas».
 let historiaPedida = false;
 
-/** ¿La barra va en el dock de abajo? (teléfono y tablet, por pestañas; campamento 20). En escritorio va arriba, pegajosa. */
+/** ¿La barra flota abajo? (por pestañas; campamento 20 en el teléfono y la tablet). */
 const DOCK = window.matchMedia('(max-width: 1099px)');
-export const enDock = () => porPestanas && DOCK.matches;
+/** (439) En el monitor también va abajo, salvo en una ventana muy baja. */
+const ISLA = window.matchMedia('(min-width: 1100px) and (min-height: 560px)');
+export const enDock = () => porPestanas && (DOCK.matches || ISLA.matches);
 
 /**
  * (Campamento 62 · 304) En escritorio, por pestañas, «Anotar compra» va al final de la barra (`#barra`, después de `<nav>`: el orden de
@@ -148,7 +149,7 @@ function colocarIndicador() {
   colocarInvita();
 }
 /**
- * (Campamento 69) El farolero: un osito con su farol, de pie en el canto del dock, que camina hasta la pestaña que tocas; la luz del
+ * (Campamentos 69 y 440) El farolero: un osito con su farol, asomado al canto de la barra, que camina hasta la pestaña que tocas; la luz del
  * farol es la píldora del 68, que ahora llega con él. Decorativo (la pestaña activa la dice `aria-current`): va al final de la barra,
  * fuera del flujo, y no se toca. Se dibuja una sola vez; el ancla del dibujo (su farol) queda sobre el centro del dibujo de la pestaña.
  */
@@ -158,14 +159,9 @@ function ponerFarolero(nav) {
   if (nav.querySelector('.pe-oso')) return;
   const caja = document.createElement('i');
   caja.className = 'pe-oso'; caja.setAttribute('aria-hidden', 'true');
-  // Dos dibujos del mismo osito: el de siempre y el que alza el farol hacia «Anotar» (el CSS enseña uno según `data-invita`).
-  for (const nombre of ['farolero', 'invita']) {
-    const o = osito('invita', { tam: 40 }), g = document.createElement('i'); // el mismo dibujo (el farol en alto: es lo que asoma)
-    g.className = `pe-oso-g pe-oso-${nombre}`; g.innerHTML = o.svg;
-    g.style.setProperty('--fx', `${o.ancla[0].toFixed(1)}px`);
-    if (nombre === 'invita') anchoInvita = o.ancho - o.ancla[0];
-    caja.append(g);
-  }
+  // (440) Es un retrato en 3D: `farolero.webp` lleva sus veinte cuadros en fila (quieto, parpadea, mira, ocho pasos y ocho de saludo;
+  // salen de `valle3d/retratos.mjs`). El CSS corre la tira detrás de una ventana del ancho de un cuadro: solo `transform`.
+  caja.innerHTML = '<i class="pe-oso-g"><i class="pe-oso-v"><i class="pe-oso-tira"></i></i><i class="oso-llama"></i></i>';
   nav.append(caja);
 }
 /**
@@ -173,7 +169,7 @@ function ponerFarolero(nav) {
  * farol hacia el botón (la luz de la pestaña activa se queda en su sitio). Se va a su pestaña en cuanto hay una compra. `--inv-x` es
  * dónde cae su farol: pegado al borde izquierdo del botón, sin taparlo.
  */
-let anchoInvita = 0, invita = false;
+let invita = false;
 export function invitarAnotar(si) {
   invita = Boolean(si);
   colocarInvita();
@@ -186,7 +182,7 @@ function colocarInvita() {
   const r = cabe ? a.getBoundingClientRect() : null;
   if (!r?.width || !n?.width) { if ('invita' in nav.dataset) { delete nav.dataset.invita; cambio = true; } return; }
   ponerFarolero(nav);
-  nav.style.setProperty('--inv-x', `${Math.round(r.left - n.left + 3 - anchoInvita)}px`);
+  nav.style.setProperty('--inv-x', `${Math.round(r.left - n.left + 3 - nav.querySelector('.pe-oso-g').offsetWidth * 0.18)}px`);
   nav.dataset.invita = '';
 }
 let turnoEntrada = 0;
@@ -244,6 +240,7 @@ export function verPestanaUnRato(cual) {
 }
 
 DOCK.addEventListener('change', colocarAnotar);
+ISLA.addEventListener('change', () => solicitarIndicador());
 MEDIA_RED.addEventListener('change', colocarRed);
 MEDIA_ESCRITORIO.addEventListener('change', colocarTarjetas);
 MEDIA_ANCHA.addEventListener('change', colocarTarjetas);
@@ -325,6 +322,7 @@ function subirAlInicio() {
   // En el dock, la barra está abajo y no marca dónde empieza el contenido: la pestaña nueva se enseña desde su principio (bajo la
   // mini-cabecera), también si se estaba arriba del todo (si no, tocar «Gráficos» no cambiaría nada a la vista).
   if (enDock()) {
+    if (ISLA.matches && actual === 'resumen' && arriba > 0) return; // desde el valle, el Resumen ya es lo que se ve
     const destino = Math.max(0, Math.round(window.scrollY + arriba - altoCabecera()));
     if (Math.abs(destino - window.scrollY) > 2) window.scrollTo({ top: destino, behavior: reducido() ? 'auto' : 'smooth' });
     return;

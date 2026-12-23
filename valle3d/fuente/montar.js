@@ -25,7 +25,7 @@ const reposo = matchMedia('(prefers-reduced-motion: reduce)');
  * Monta el valle en un lienzo. Quien lo llama pone la página: el tamaño (`caja`), los rótulos y los controles.
  * @param {HTMLCanvasElement} lienzo
  * @param {{ caja: () => [number, number], hora?: string, vista?: string, t?: number, foto?: boolean, fijo?: boolean, ver?: number[], gl?: WebGL2RenderingContext,
- *   margen?: () => [number, number], marcas?: number[], altitud?: number, campos?: number, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
+ *   margen?: () => [number, number], pie?: () => number, marcas?: number[], altitud?: number, campos?: number, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
  */
 export async function montar(lienzo, op) {
   const FOTO = Boolean(op.foto), { alPintar, alCambiar, alPerder } = op;
@@ -151,14 +151,14 @@ export async function montar(lienzo, op) {
   }
 
   // ── La cámara ──
-  let an = 1, al = 1, as = 1;
+  let an = 1, al = 1, as = 1, pie = 0; // `pie`: lo que tapa la barra de abajo; el encuadre se hace con lo de encima y el prado sigue por detrás
   const grados = (t) => (2 * Math.atan(t) * 180) / Math.PI;
   // En vertical se mira desde el otro lado de la plaza, más alto: el pueblo queda al pie de la montaña y cabe todo.
   const ALTO = { p: new T.Vector3(-102, 45, 200), pie: new T.Vector3(-31, 0, 113), mira: new T.Vector3(-5, 0, 45), ancho: 0.187 };
   function erguida() {
-    const { p, pie, mira, ancho } = ALTO, elev = (q) => Math.atan2(q.y - p.y, Math.hypot(q.x - p.x, q.z - p.z)), cima = elev(cu.clone().setY(cu.y + 6.5)), suelo = elev(pie);
+    const { p, pie: plaza, mira, ancho } = ALTO, elev = (q) => Math.atan2(q.y - p.y, Math.hypot(q.x - p.x, q.z - p.z)), cima = elev(cu.clone().setY(cu.y + 6.5)), suelo = elev(plaza);
     // La cima, justo debajo del saldo; la plaza, sobre el borde. De ahí salen la inclinación y la abertura.
-    const [techo, base] = op.margen?.() ?? [al * 0.2, al * 0.1], a = 1 - (2 * Math.min(techo, al * 0.55)) / al, b = -1 + (2 * base) / al;
+    const ve = al - pie, [techo, base] = op.margen?.() ?? [ve * 0.2, ve * 0.1], a = 1 - (2 * Math.min(techo, ve * 0.55)) / ve, b = -1 + (2 * base) / ve;
     let t = (cima + suelo) / 2, k = 1;
     for (let i = 0, de = suelo, hasta = cima; i < 40; i++) {
       t = (de + hasta) / 2;
@@ -287,14 +287,14 @@ export async function montar(lienzo, op) {
   const NIVELES = [[1, 2], [0.85, 3], [0.7, 4]]; // [resolución, cada cuántos cuadros se rehacen el espejo y las sombras]
   function mide() {
     [an, al] = op.caja();
-    as = an / al;
+    pie = op.pie?.() ?? 0;
+    as = an / (al - pie);
     const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5.2e6 / (an * al))) * NIVELES[nivel][0];
     r.setPixelRatio(dpr);
     r.setSize(an, al, false);
     ajustaNav();
     lago.getRenderTarget().setSize(Math.round(Math.min(1280, an * 0.55)), Math.round(Math.min(1280, al * 0.55)));
-    cam.aspect = as;
-    cam.updateProjectionMatrix();
+    cam.setViewOffset(an, al - pie, 0, 0, an, al);
     if (!libre) {
       if (tP < 1) aP = vista(cual);
       else pose = vista(cual);
@@ -377,7 +377,7 @@ export async function montar(lienzo, op) {
   const quien = (x, y) => {
     let mejor = null, d0 = 1e9;
     for (const s of osos.todos) {
-      const c = osos.cabeza(s, 0.5), lejos = c.distanceTo(cam.position), rad = ((s.alto * 0.62) / lejos / Math.tan((cam.fov * Math.PI) / 360)) * (al / 2) + 6;
+      const c = osos.cabeza(s, 0.5), lejos = c.distanceTo(cam.position), rad = ((s.alto * 0.62) / lejos / Math.tan((cam.fov * Math.PI) / 360)) * ((al - pie) / 2) + 6;
       v3.copy(c).project(cam);
       const d = Math.hypot((v3.x * 0.5 + 0.5) * an - x, (0.5 - v3.y * 0.5) * al - y);
       if (d < rad && lejos < d0) [mejor, d0] = [s, lejos];
