@@ -2008,6 +2008,7 @@ try {
     const lector = await servidor('mil');
     try {
       const { ctx, p } = await entrar(navegador, lector, ADMIN, { hora: 12 });
+      await p.waitForSelector('#m-bosque path', { state: 'attached' }); // (437) mil compras tardan en llegar con la máquina cargada
       const pinos = await p.evaluate(() => document.querySelectorAll('#m-bosque path').length);
       ok(pinos > 20 && pinos <= 60, `bosque: con mil compras se agrupa (${pinos} pinos, máximo 60)`);
       await ctx.close();
@@ -2288,6 +2289,7 @@ try {
       await p.fill('input[autocomplete="current-password"]', ADMIN[1]);
       await Promise.all([p.waitForURL('**/'), p.click('button[type=submit], .guardar')]);
       await p.waitForTimeout(2800);
+      await p.waitForSelector('#montana > svg', { state: 'attached' });
       const medir = () => p.evaluate(() => ({ caja: Math.round(document.getElementById('montana').getBoundingClientRect().height), vb: Number(document.querySelector('#montana > svg').getAttribute('viewBox').split(' ')[3]) }));
       const antes = await medir();
       ok(Math.abs(antes.caja - antes.vb) <= 2, `montaña: el dibujo mide lo que la caja al cargar (${antes.vb} / ${antes.caja})`);
