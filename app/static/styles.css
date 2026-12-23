@@ -9055,7 +9055,6 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
   .ru-avance { font-size: .85rem; padding: 10px; }
   #ru-destino { padding-inline: 2px; }
 }
-}
 @media (max-height: 480px) {
   #d-ruta { max-height: 100dvh; max-width: 100%; width: 100%; border-radius: 0; }
 }
