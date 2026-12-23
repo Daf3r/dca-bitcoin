@@ -22,7 +22,7 @@ export const CAMBIOS = [
   {
     id: '2026-12-valle-vivo',
     items: [
-      'En el valle en 3D los vecinos caminan de una escena a otra, y el perro va detrás del cartero.',
+      'En el valle en 3D los vecinos caminan de una escena a otra, y el perro va detrás del cartero. En el teléfono gasta menos.',
       'Al oscurecer, el farolero sube a la plaza y prende los faroles uno por uno.',
       'La noche del 31, el pueblo come doce uvas: una con cada campanada.',
       'Cada lugar del valle tiene su sonido. El altavoz empieza siempre apagado.',

@@ -3076,6 +3076,12 @@ try {
       });
       await a.p.waitForTimeout(800);
       ok(r.length === 1 && r[0].includes('un error de verdad tras el aviso benigno'), `R1: el aviso benigno no se reporta y un error de verdad sí (${r.length}: ${r.join(' | ').slice(0, 160)})`);
+      // Un «Script error.» sin archivo es de una extensión, no de la app; uno nuestro dice dónde pasó, sin la dirección.
+      const [m] = await Promise.all([a.p.waitForRequest((q) => q.url().endsWith('/api/errores')), a.p.evaluate(() => {
+        dispatchEvent(new ErrorEvent('error', { message: 'Script error.' }));
+        dispatchEvent(new ErrorEvent('error', { message: 'algo falló', filename: `${location.origin}/lib.js?v=1`, lineno: 12 }));
+      })]);
+      ok(JSON.parse(m.postData()).mensaje === 'algo falló (lib.js:12)', `el error dice su archivo y su línea: ${m.postData()}`);
       await a.ctx.close();
     } finally {
       srv.parar();
@@ -3686,8 +3692,11 @@ try {
         const { ctx, p, consola } = await ent(srv, ADMIN);
         for (const t of ['resumen', 'graficos', 'historia', 'movimientos']) {
           await p.click(`#pestanas [data-pestana="${t}"]`); await p.waitForTimeout(400);
-          const sw = await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-          ok(sw, `pestañas (${nombre}): ${t} sin scroll horizontal`);
+          // Con la máquina ocupada, a los 400 ms la pestaña aún se está acomodando: se espera a que quepa y a que siga cabiendo.
+          const cabe = () => document.documentElement.scrollWidth <= document.documentElement.clientWidth;
+          await p.waitForFunction(cabe, null, { timeout: 5000 }).catch(() => {});
+          await p.waitForTimeout(200);
+          ok(await p.evaluate(cabe), `pestañas (${nombre}): ${t} sin scroll horizontal`);
         }
         await p.click('#pestanas [data-pestana="historia"]'); await p.waitForTimeout(400);
         ok(esc === 'vacio' ? await ver(p, '#dh-vacio') : await ver(p, '#dh-vistas'), `pestañas (${nombre}): la historia dice lo que corresponde`);
@@ -10203,7 +10212,8 @@ try {
     try {
       const r = await entrar(navegador, eco, ADMIN, { hora: 10, viewport: { width: 390, height: 844 } }, conLocal([['libro.efectos', 'todos']]));
       await r.p.addInitScript(() => { window.__ondas = 0; document.addEventListener('DOMContentLoaded', () => new MutationObserver((ms) => { for (const m of ms) for (const nd of m.addedNodes) if (nd.nodeType === 1 && nd.matches('svg.red-ondas')) window.__ondas++; }).observe(document.getElementById('montana'), { childList: true })); });
-      await r.p.reload(); await r.p.waitForTimeout(7000);
+      // Suena cuando la escena está lista, y en una máquina ocupada eso tarda. Después se espera un poco más: no debe sonar otra vez.
+      await r.p.reload(); await r.p.waitForFunction(() => window.__ondas > 0, null, { timeout: 40_000 }).catch(() => {}); await r.p.waitForTimeout(3000);
       eq(await r.p.evaluate(() => window.__ondas), 1, '60: el eco al abrir: un bloque de hace 30 s suena una vez');
       await r.ctx.close();
     } finally { eco.parar(); }

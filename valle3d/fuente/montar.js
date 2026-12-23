@@ -26,7 +26,8 @@ import { papelillos } from './enseres-ano.js';
 import { DIARIO } from './guiones.js';
 import { MOMENTO, momentos } from './momentos.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
-import { mezcla, Modelo, paso, tope } from './util.js';
+import { calidad } from './osos.js';
+import { mezcla, Modelo, obra, paso, tope } from './util.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
 import { visitas } from './visitas.js';
@@ -45,6 +46,10 @@ export const TURNOS = { ...MOMENTO, ...DIARIO };
 export async function montar(lienzo, op) {
   const FOTO = Boolean(op.foto), { alPintar, alCambiar, alPerder } = op;
   const espera = () => new Promise((f) => (FOTO ? f() : requestAnimationFrame(() => setTimeout(f, 0))));
+  // En un teléfono o una tableta está todo, pero cuesta menos: menos cortes en lo redondo, sombras y reflejo más espaciados y treinta cuadros
+  // por segundo parejos; y el bosque va por franjas, para no dibujar lo que cae fuera de la pantalla. Un iPhone se quedaba en quince.
+  const LIGERO = op.ligero ?? (!FOTO && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900);
+  if (LIGERO) { obra.detalle = 0.6; calidad.detalle = 0.5; }
   const r = new T.WebGLRenderer({ canvas: lienzo, context: op.gl, antialias: true, powerPreference: 'high-performance' });
   r.toneMapping = T.CustomToneMapping;
   r.shadowMap.enabled = true;
@@ -62,7 +67,7 @@ export async function montar(lienzo, op) {
   const ref = refugios(), enc = caminoEncendido(), ri = rio();
   e.add(suelo, lejania(), enc, ri, ref.malla, ref.vidrio, ref.banderas, halos(ref.halos, '#ffb04a', 0.6));
   await espera();
-  const veg = vegetacion();
+  const veg = vegetacion(LIGERO ? 5 : 1);
   e.add(veg);
   await espera();
   const pue = pueblo();
@@ -247,7 +252,7 @@ export async function montar(lienzo, op) {
 
   const sol = new T.DirectionalLight('#fff', 3), cen = new T.HemisphereLight('#fff', '#888', 1), rel = new T.DirectionalLight('#fff', 0.4);
   sol.castShadow = true;
-  sol.shadow.mapSize.set(4096, 4096);
+  sol.shadow.mapSize.setScalar(LIGERO ? 2048 : 4096);
   Object.assign(sol.shadow.camera, { left: -125, right: 125, top: 95, bottom: -75, near: 10, far: 520 });
   sol.shadow.normalBias = 0.3;
   sol.shadow.bias = -0.0004;
@@ -465,7 +470,7 @@ export async function montar(lienzo, op) {
 
   // ── Tamaño y calidad ──
   let nivel = 0;
-  const NIVELES = [[1, 2], [0.85, 3], [0.7, 4]]; // [resolución, cada cuántos cuadros se rehacen el espejo y las sombras]
+  const NIVELES = LIGERO ? [[1, 4], [0.85, 5], [0.7, 6]] : [[1, 2], [0.85, 3], [0.7, 4]]; // [resolución, cada cuántos cuadros se rehacen el espejo y las sombras]
   function mide() {
     [an, al] = op.caja();
     pie = op.pie?.() ?? 0;
@@ -586,6 +591,7 @@ export async function montar(lienzo, op) {
   }
   function pinta(ahora) {
     pedido = false;
+    if (LIGERO && antes && ahora - antes < 30) { pide(); return; }
     const real = antes ? (ahora - antes) / 1000 : 0.016, dt = Math.min(0.05, real), vive = helado ? 0 : pasa === null ? dt : dt * 3;
     antes = ahora;
     const quieto = reposo.matches && !FOTO;
@@ -612,8 +618,8 @@ export async function montar(lienzo, op) {
       if (++n60 === 60) {
         fps = 60 / ventana;
         // Si el equipo no llega, baja un poco la resolución antes que perder fluidez.
-        lentos = fps < 42 ? lentos + 1 : 0;
-        if (lentos >= 3 && nivel < 2 && !op.fijo) {
+        lentos = fps < (LIGERO ? 26 : 42) ? lentos + 1 : 0;
+        if (lentos >= (LIGERO ? 2 : 3) && nivel < 2 && !op.fijo) {
           nivel++;
           lentos = 0;
           mide();
@@ -767,6 +773,8 @@ export async function montar(lienzo, op) {
     /** Todos quietos, como en una foto; la cámara y la luz siguen. */
     congela(si) { helado = si; pide(); },
     pausa(si) { pausado = si; alVer(); },
+    /** Si va con el dibujo ligero del teléfono. */
+    ligero: LIGERO,
     destruye() {
       viva = false;
       pausado = true;

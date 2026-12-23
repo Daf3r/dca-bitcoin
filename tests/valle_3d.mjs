@@ -190,6 +190,22 @@ try {
   assert.ok(vivo.antes === 0 && vivo.huellas >= 2 && vivo.huellas < 30, `huellas: ${vivo.huellas}`);
   assert.deepEqual([vivo.lloviendo, vivo.vuelven.at(-1), vivo.seVan], [0, 5, 0], JSON.stringify(vivo));
   assert.ok(vivo.vuelven.every((n, i) => !i || (n >= vivo.vuelven[i - 1] && n - vivo.vuelven[i - 1] <= 1)), `vuelven de uno en uno: ${vivo.vuelven}`);
+  // (473) En un teléfono está todo lo mismo, pero cuesta menos: ni un pino, ni una mata, ni un vecino menos.
+  const ligero = await p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), R = {};
+    for (const si of [false, true]) {
+      const lienzo = document.createElement('canvas'); document.body.append(lienzo); let sembrado = 0, vecinos = 0;
+      const v = await V.montar(lienzo, { caja: () => [215, 280], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, ligero: si, dia: {}, alArmar: (a) => { a.e.traverse((o) => { if (o.isInstancedMesh) sembrado += o.count; }); vecinos = a.osos.todos.length; } });
+      v.cuadro({ t: 3, horas: ['dia'] });
+      R[si ? 'telefono' : 'pc'] = { ligero: v.ligero, sembrado, vecinos, triangulos: v.info.triangles };
+      v.destruye(); lienzo.remove();
+    }
+    return R;
+  });
+  assert.deepEqual([ligero.pc.ligero, ligero.telefono.ligero], [false, true]);
+  assert.deepEqual([ligero.telefono.sembrado, ligero.telefono.vecinos], [ligero.pc.sembrado, ligero.pc.vecinos], 'en el teléfono no falta nada');
+  // (En la foto cuentan también las sombras y el reflejo, y los osos ya venían hechos con el detalle del PC: en la app se ahorra más.)
+  assert.ok(ligero.telefono.triangulos < ligero.pc.triangulos * 0.95, `el teléfono no dibuja menos: ${JSON.stringify(ligero)}`);
   // En la app: se enciende, sigue al reloj con la página abierta y no deja errores.
   await cerrar();
   await b.close(); // (sin tarjeta gráfica, la escena suelta tarda en irse: la app se abre en un navegador limpio)

@@ -211,7 +211,12 @@ function alDia() {
   if (!permitido()) { apagar(); return; }
   valle.cambiaHora(HORA[raiz.dataset.cielo]);
   valle.ponDia(delDia());
-  valle.pausa((!fuera && raiz.hasAttribute('data-escena-fuera')) || raiz.hasAttribute('data-reposo'));
+  descansa();
+}
+/** El valle se para si no se ve. En un teléfono, también mientras la página se desliza, como el dibujo (efectos.js: `data-desliza`): retoma
+ * donde iba al soltar. En el PC sigue vivo, que va sobrado. */
+function descansa() {
+  valle?.pausa((!fuera && (raiz.hasAttribute('data-escena-fuera') || (valle.ligero && escena.hasAttribute('data-desliza')))) || raiz.hasAttribute('data-reposo'));
 }
 /** Muda el lienzo a la ventana del recorrido, o de vuelta a la portada con `null`. Devuelve el valle, si está. @param {typeof fuera} suyo */
 export function mudar(suyo) {
@@ -226,6 +231,7 @@ export function mudar(suyo) {
   return valle;
 }
 new MutationObserver(alDia).observe(raiz, { attributeFilter: [...CAMBIAN, 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv'] });
+new MutationObserver(() => { if (valle?.ligero) descansa(); }).observe(escena, { attributeFilter: ['data-desliza'] });
 for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje']) window.addEventListener(e, alDia);
 $('m-fauna').addEventListener('visita', alDia);
 new ResizeObserver(() => { cuadro = 0; valle?.mide(); }).observe(host);
