@@ -8,6 +8,9 @@ import { cabinaDeCable, locomotora, tolva, vagonDeBloque, vapor } from './grafic
 import { calidad, grosor, oso, QUIENES } from './osos.js';
 import { TOMA } from './gestos.js';
 import { U } from './materiales.js';
+import { PIEZAS as SUELTAS } from './piezas.js';
+import { RED } from './piezas-red.js';
+import { SELLOS } from './piezas-sellos.js';
 import { UTILERIA } from './utileria.js';
 
 // La bruma del valle cuenta metros: aquí los osos miden lo mismo que allí y la cámara se acerca en proporción.
@@ -71,7 +74,7 @@ const dame = (quien, fase, prendas = []) => {
 const toma = (q) => (typeof q === 'string' ? TOMA[q] : q);
 const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 }) => {
   const g = new T.Group();
-  g.add((UTILERIA[que] ?? BODEGA[que])(...con));
+  g.add((UTILERIA[que] ?? BODEGA[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que])(...con));
   g.position.set(x, y, z);
   g.rotation.set(rx, ry, rz);
   g.scale.setScalar(s);
