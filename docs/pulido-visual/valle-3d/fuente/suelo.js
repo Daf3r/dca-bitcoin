@@ -1,0 +1,68 @@
+// El color del terreno, decidido punto a punto: lascas de roca con aristas limpias, nieve que baja por las crestas, prado con
+// manchas de pincel, senda, arena y huerto. Así la malla puede ser sencilla y el dibujo sigue nítido de cerca.
+import { mate, RUIDO } from './materiales.js';
+import { PICO } from './terreno.js';
+
+const LASCAS = /* glsl */ `
+varying vec4 vZona;
+${RUIDO}
+// Celdas alargadas: devuelve el azar de la celda (xy) y la distancia a su borde (z).
+vec3 lascas(vec2 p){
+  vec2 i = floor(p), f = fract(p); float a = 9., b = 9.; vec2 id = vec2(0.);
+  for (int y=-1;y<=1;y++) for (int x=-1;x<=1;x++) { vec2 g = vec2(x,y), r = azar2(i+g); vec2 q = g + r - f; float d = dot(q,q); if (d<a) { b=a; a=d; id=i+g; } else if (d<b) b=d; }
+  return vec3(azar2(id+7.7), sqrt(b)-sqrt(a));
+}
+float tono(float v, float a, float b){ return smoothstep(a, b, v); }
+`;
+/** `cen`: cumbre; `nieve` y `roca`: a qué altura empiezan; `k`: tamaño de las lascas. */
+export function materialSuelo({ cen = PICO, nieve = 38.2, roca = 19.5, k = 1 } = {}) {
+  const n = (v) => Number(v).toFixed(3);
+  return mate({ vertexColors: false }, {
+    cabezaV: 'attribute vec4 zona; varying vec4 vZona;',
+    vertice: 'vZona = zona;',
+    cabeza: LASCAS,
+    color: /* glsl */ `
+      vec3 P = vMundo; float inc = 1. - nm.y;
+      vec2 cen = vec2(${n(cen.x)}, ${n(cen.y)});
+      // La roca se abre en abanico desde la cumbre, como en el dibujo de la app.
+      float baja = max(cen.y - P.y, 0.), ab = (P.x - cen.x + (P.z - ${n(cen.z)})*.14)/(9. + baja*.60);
+      vec2 qr = ${n(k)}*vec2(ab*7.2 + ruido(P.xy*.09)*1.3, P.y*.155 + P.z*.035 + ab*2.1);
+      vec3 g1 = lascas(qr), g2 = lascas(qr*vec2(2.1,2.3) + 5.3);
+      float hn = fbm(P.xz*.11), hf = ruido(P.xz*.9);
+      // Dónde hay roca: en lo alto, y en lo muy empinado.
+      float lin = ${n(roca)} + (hn - .5)*13. + (g1.x - .5)*5.;
+      float roca = max(smoothstep(lin - .5, lin + .5, P.y), smoothstep(.40, .46, inc + (g2.x - .5)*.12)*smoothstep(1.2, 3., P.y));
+      float nev = ${n(nieve)} + (g1.x - .5)*9. + (g2.x - .5)*3. - (P.x - cen.x)*.10 + inc*1.5;
+      float nieve = smoothstep(nev - .22, nev + .22, P.y);
+      // Prado: tres verdes en manchas grandes, y trazos cortos de hierba.
+      float m1 = ruido(P.xz*.085 + 3.), m2 = fbm(P.xz*.21 + 9.), alto = smoothstep(2., 20., P.y);
+      vec3 prado = mix(vec3(.150,.335,.120), vec3(.235,.430,.130), tono(m1*.62 + m2*.62, .42, .62));
+      prado = mix(prado, vec3(.36,.52,.16), tono(m2 + m1*.25, .60, .67)*.5);
+      prado = mix(prado, mix(vec3(.050,.190,.140), vec3(.085,.255,.150), tono(m2 + m1*.4, .52, .66)), alto*.85);
+      float hierba = ruido(vec2(P.x*3.4, P.z*1.5))*ruido(vec2(P.x*1.3 + 9., P.z*3.1));
+      prado *= .95 + .16*smoothstep(.25, .55, hierba);
+      // Huerto: surcos de tierra y hojas.
+      float s = abs(fract(P.z*.46 + ruido(P.xz*.12)*.35) - .5)*2.;
+      prado = mix(prado, mix(vec3(.42,.27,.12), vec3(.30,.47,.12), smoothstep(.3, .5, s)), vZona.z*.85);
+      vec3 piedra = mix(vec3(.130,.235,.330), vec3(.300,.440,.520), g1.y);
+      piedra = mix(piedra, mix(vec3(.085,.170,.275), vec3(.42,.53,.58), g2.y), .42);
+      piedra *= .88 + .12*smoothstep(.0, .09, g1.z);
+      piedra = mix(piedra, piedra*vec3(.82,1.02,.86), (1. - smoothstep(18., 32., P.y))*.55);
+      vec3 blanco = mix(vec3(.80,.87,.95), vec3(1.,.985,.95), .35 + .65*g1.y);
+      vec3 c = mix(prado, piedra, roca);
+      c = mix(c, blanco, nieve);
+      // Musgo que trepa por las grietas de abajo.
+      c = mix(c, prado*1.05, roca*(1. - nieve)*smoothstep(.55, .8, hn + (g2.x-.5)*.3)*smoothstep(30., 18., P.y)*.55*step(inc, .55));
+      float are = vZona.x*(1. - roca);
+      vec3 arena = mix(vec3(.80,.62,.36), vec3(.93,.79,.52), smoothstep(-.3, .7, P.y + hf*.3));
+      c = mix(c, arena, smoothstep(.42, .62, are + (hf - .5)*.25));
+      c = mix(c, mix(vec3(.10,.40,.42), arena*.55, smoothstep(-2.6, -.4, P.y)), step(P.y, -.44));
+      float sen = vZona.y*(1. - nieve);
+      c = mix(c, mix(c, vec3(.50,.36,.21), mix(.8, .25, roca)), smoothstep(.5, .75, sen + (hf - .5)*.35));
+      diffuseColor.rgb = c*mix(uTinte, vec3(1.), max(roca*.6, nieve));`,
+    brillo: `outgoingLight += vec3(1.,.42,.10)*vZona.w*vZona.w*uFaroles*.42*(.35 + diffuseColor.rgb*1.6);`,
+    normal: /* glsl */ `
+      float dur = max(roca, nieve*.8);
+      nm = normalize(nm + dur*(vec3((g1.x - .5)*1.45, (g1.y - .5)*.5, (g1.y - .5)*.8) + vec3((g2.y - .5)*.42, (g2.x - .5)*.2, (g2.x - .5)*.3)));`,
+  });
+}

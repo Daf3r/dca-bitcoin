@@ -1,0 +1,13 @@
+{
+  "name": "libro-valle-3d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node compilar.mjs"
+  },
+  "dependencies": {
+    "delaunator": "5.0.1",
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}
