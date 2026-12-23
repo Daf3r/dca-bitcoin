@@ -147,3 +147,10 @@ Todo con la misma máquina compartida (ver arriba): con la otra sesión corriend
   los mismos nombres de los checks; se decide con esa corrida delante.
 - **Sin probar aquí**: el CI real (lo corre el PR; los tiempos de arriba son una proyección), y el runner de GitHub con dos sextas a la
   vez.
+
+## Las esperas fijas ya no se quedan cortas (23 dic 2026)
+
+El CI de `main` falló en el bloque 21B por una espera de 600 ms: la máquina iba cargada y el servidor todavía no había respondido. `tests/calma.mjs`
+lo arregla para todas a la vez, sin reescribir más de setecientas líneas: con `conCalma(navegador)`, `waitForTimeout(ms)` espera además a que no quede nada
+de la app en camino (8 s como mucho). Si no hay nada pendiente, dura lo de siempre. Lo usan `test_ui`, axe, el barrido y las expediciones. Las páginas
+donde la prueba intercepta la red (`route`) mandan sobre sus tiempos y se quedan como estaban. En una prueba nueva se sigue prefiriendo esperar por una condición.

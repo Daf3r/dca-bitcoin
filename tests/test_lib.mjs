@@ -21,6 +21,48 @@ let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
 
+// 474 · Medir entre dos días: las dos marcas cuentan enteras, el precio es el de cada extremo y nada se inventa.
+{
+  const { medirTramo, textoMedida } = L69;
+  const serie = [
+    { fecha: '2026-02-26', p: 60000 }, { fecha: '2026-02-27', p: 61000 }, { fecha: '2026-02-28', p: 50000 },
+    // Del 1 al 3 de marzo no hay cierres.
+    { fecha: '2026-03-04', p: 55000.4 }, { fecha: '2026-03-05', p: 66000 }, { fecha: '2026-03-06', p: 63000, vivo: true },
+  ];
+  const libro = [
+    { fecha: '2025-12-31', sats: 9, tipo: 'compra' }, { fecha: '2026-02-26', sats: 1000, tipo: 'compra' }, { fecha: '2026-02-28', sats: 200, tipo: 'compra', extra: true },
+    { fecha: '2026-03-02', sats: 30, tipo: 'compra' }, { fecha: '2026-03-02', sats: 500000, tipo: 'venta' }, { fecha: '2026-03-05', sats: 4, tipo: 'compra' },
+    { fecha: '2026-03-05', sats: 70000, tipo: 'compra', anulada_ts: 1772700000 },
+  ];
+  const medir = (a, b, de = serie, m = libro, hoy = '2026-03-06') => medirTramo(a, b, de, m, hoy);
+  const t = medir('2026-02-26', '2026-03-05');
+  eq([t.desde, t.hasta, t.dias, t.hoy, t.p0, t.p1, t.cambio, t.compras, t.sats], ['2026-02-26', '2026-03-05', 7, false, 60000, 66000, 6000, 4, 1234], '474 · un tramo: entran las compras de los dos extremos y la del hueco; ni la venta ni la anulada');
+  ok(Math.abs(t.pct - 10) < 1e-9, '474 · y el cambio en porcentaje');
+  eq(medir('2026-03-05', '2026-02-26'), t, '474 · con las marcas cruzadas sale lo mismo');
+  eq(textoMedida(t), { fechas: '26 feb – 5 mar 2026', dias: '7 días', precio: { rotulo: 'BTC +$6,000', cifra: '+10.0%', tono: 'sube' }, compras: '4', sats: '1,234', frase: 'Del 26 de febrero de 2026 al 5 de marzo de 2026, 7 días. BTC subió $6,000 (+10.0%), de $60,000 a $66,000. Juntaste 1,234 sats en 4 compras.' }, '474 · dicho en palabras');
+  ok(/\. Se juntaron 1,234 sats en 4 compras\.$/.test(textoMedida(t, true).frase), '474 · quien solo mira no se tutea');
+  const solo = medir('2026-02-28', '2026-02-28');
+  eq([solo.dias, solo.cambio, solo.compras, solo.sats], [0, 0, 1, 200], '474 · un solo día: sin cambio y con su compra');
+  eq([textoMedida(solo).fechas, textoMedida(solo).dias, textoMedida(solo).precio, textoMedida(solo).frase], ['28 feb 2026', 'Un solo día', { rotulo: 'BTC ese día', cifra: '$50,000', tono: '' }, 'El 28 de febrero de 2026, un solo día. BTC a $50,000. Juntaste 200 sats en 1 compra.'], '474 · y se lee el precio de ese día');
+  const nada = medir('2026-02-27', '2026-02-28', serie, []);
+  eq([nada.dias, nada.compras, nada.sats, textoMedida(nada).precio.rotulo, textoMedida(nada).precio.cifra], [1, 0, 0, 'BTC −$11,000', '−18.0%'], '474 · sin compras, el precio se mide igual');
+  ok(/, 1 día\. .*No hubo compras\.$/.test(textoMedida(nada).frase), '474 · y se dice que no hubo');
+  const hueco = medir('2026-03-02', '2026-03-05');
+  eq([hueco.p0, hueco.p1, hueco.cambio, hueco.pct, hueco.compras, textoMedida(hueco).precio], [null, 66000, null, null, 2, { rotulo: 'BTC', cifra: 'Sin cierre', tono: '' }], '474 · un día sin cierre no toma el precio del vecino; sus compras cuentan');
+  ok(!/NaN|null|undefined/.test(JSON.stringify(textoMedida(medir('2026-01-01', '2026-01-02')))), '474 · fuera del histórico tampoco se inventa nada');
+  eq([medir('', '2026-03-05'), medir('2026-03-05', null), medirTramo('2026-03-05', undefined, serie, libro)], [null, null, null], '474 · sin una de las marcas no hay tramo');
+  eq([medir('2026-02-26', '2026-03-05', []).cambio, medir('2026-02-26', '2026-03-05', []).compras], [null, 4], '474 · sin histórico solo se cuentan las compras');
+  const vivo = medir('2026-03-04', '2026-03-06');
+  eq([vivo.hoy, textoMedida(vivo).fechas, textoMedida(vivo).precio.rotulo], [true, '4 mar 2026 – hoy', 'BTC +$8,000'], '474 · hasta hoy, con la cotización viva');
+  // De noche la última vela ya es la de mañana en UTC. Para quien lo lee sigue siendo hoy.
+  const noche = medir('2026-03-04', '2026-03-06', serie, libro, '2026-03-05');
+  eq([noche.hasta, noche.dias, noche.compras], ['2026-03-05', 1, 1], '474 · de noche, la cotización viva es la de hoy');
+  eq(textoMedida(medir('2026-03-06', '2026-03-06')).fechas, 'Hoy', '474 · las dos marcas en hoy');
+  const anios = textoMedida(medir('2025-12-31', '2026-02-26'));
+  eq([anios.fechas, anios.compras], ['31 dic 2025 – 26 feb 2026', '2'], '474 · entre dos años, cada fecha lleva el suyo');
+  eq(textoMedida(medir('2026-02-26', '2026-02-27', [{ fecha: '2026-02-26', p: 60000 }, { fecha: '2026-02-27', p: 60000.3 }], [])).precio, { rotulo: 'BTC $0', cifra: '0.0%', tono: '' }, '474 · un cambio de centavos no lleva signo ni tono');
+}
+
 // 241 · El mismo año se lee como importe pagado o como sats recibidos.
 // Los retiros y los gastos no cuentan como compras de un mes.
 {
@@ -1022,6 +1064,31 @@ const aFechaTest = (f) => Date.parse(`${f}T00:00:00Z`);
   eq(g.map((x) => [x.etiqueta, x.resumen]), [['Noviembre 2026', '1 compra'], ['Octubre 2026', '2 compras · 1 venta · 1 traslado'], ['Septiembre 2026', '1 compra']], 'meses: etiqueta y resumen de cada uno');
   eq(agruparPorMes(ordenarMovimientos(m, 'antiguas')).map((x) => x.mes), ['2026-09', '2026-10', '2026-11'], 'meses: respetan el orden dado');
   eq(agruparPorMes([]), [], 'sin movimientos no hay meses');
+  // 475 · La franja del año: doce meses por año, con lo que la lista enseña
+  const { franjaDelAno, tramoHasta, inicioDeMes } = L69;
+  const [f26] = franjaDelAno(m);
+  eq([franjaDelAno(m).length, f26.ano, f26.meses.length], [1, '2026', 12], 'franja: un año, sus doce meses');
+  eq(f26.meses.filter((x) => x.n).map((x) => [x.mes, x.n, x.fila, x.nombre]), [
+    ['2026-09', 1, 5, 'septiembre 2026: 1 compra'], ['2026-10', 4, 1, 'octubre 2026: 2 compras, 1 salida, 1 traslado'], ['2026-11', 1, 0, 'noviembre 2026: 1 compra'],
+  ], 'franja: cuántos hay, su primera fila en la lista y su nombre');
+  eq(f26.meses[0], { mes: '2026-01', nombre: 'enero 2026: sin movimientos', n: 0, peso: 0, fila: -1 }, 'franja: un mes vacío no lleva a ninguna parte');
+  eq([f26.meses[9].peso, f26.meses[8].peso], [1, 0.5], 'franja: el mes que más tiene, entero; los demás, con raíz cuadrada');
+  eq(franjaDelAno(ordenarMovimientos(m, 'antiguas'))[0].meses.map((x) => x.fila).filter((x) => x >= 0), [0, 1, 5], 'franja: de más antiguo a más reciente, las filas son las de ese orden');
+  eq(franjaDelAno(filtrarMovimientos(m, { filtro: 'compra' }))[0].meses[9].nombre, 'octubre 2026: 2 compras', 'franja: con un filtro cuenta solo lo que queda');
+  eq([franjaDelAno([]), franjaDelAno(m.filter((x) => x.fecha.startsWith('2026-10')))], [[], []], 'franja: con menos de dos meses no sale');
+  const suelto = (fecha) => ({ ...m[0], fecha });
+  eq(franjaDelAno([suelto('2026-01-01'), suelto('2025-12-31'), suelto('2021-02-03')]).map((x) => [x.ano, x.meses.filter((y) => y.n).map((y) => y.mes)]),
+    [['2021', ['2021-02']], ['2025', ['2025-12']], ['2026', ['2026-01']]], 'franja: del año más viejo al más nuevo, sin los años en blanco');
+  const pintado = { inicio: 0, limite: 20 };
+  eq(tramoHasta(pintado, 0, 25, 150), { inicio: 0, limite: 25 }, 'salto: queda una página por debajo del mes');
+  eq(tramoHasta({ inicio: 0, limite: 60 }, 30, 25, 150), { inicio: 0, limite: 60 }, 'salto: a un mes ya pintado no se toca nada');
+  eq(tramoHasta(pintado, 90, 25, 150), { inicio: 0, limite: 115 }, 'salto: cerca, se amplía');
+  eq(tramoHasta(pintado, 9000, 25, 150), { inicio: 9000, limite: 9025 }, 'salto: lejos, la lista empieza en ese mes (nunca se pintan miles)');
+  eq(tramoHasta({ inicio: 9000, limite: 9025 }, 8950, 25, 150), { inicio: 8950, limite: 9025 }, 'salto: desde la mitad también se amplía hacia arriba');
+  eq(tramoHasta({ inicio: 9000, limite: 9025 }, 40, 25, 150), { inicio: 0, limite: 65 }, 'salto: de vuelta cerca del principio, la lista empieza otra vez por el principio');
+  eq(tramoHasta({ inicio: 0, limite: 900 }, 500, 25, 150), { inicio: 0, limite: 900 }, 'salto: lo que ya se había pedido con «Ver más» no se quita');
+  eq([0, 1, 3, 4, 5, 99].map((i) => inicioDeMes(m, i)), [0, 1, 1, 1, 5, 5], 'la lista empieza siempre en la primera fila de un mes');
+  eq([inicioDeMes(m, 5, 2), inicioDeMes(m, 5, 25), inicioDeMes([], 5)], [1, 0, 0], 'lo de arriba se pide por meses enteros');
 }
 
 // ---- Descripción de la montaña para lectores de pantalla

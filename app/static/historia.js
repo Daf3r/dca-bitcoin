@@ -1732,6 +1732,23 @@ new IntersectionObserver(entradas=>{
   dibujarRecuerdos();
 }).observe(portadaLinea);
 
+// 469 · La pared de fotos se pide al entrar en Historia, bastante antes de llegar a ella: al colgarse crece, y si creciera a la vista empujaría lo
+// de abajo. Se vuelve a mirar cada vez que asoma: el 31, a las tres y media, cambia sola.
+const paredFotos=$('dh-fotos');
+async function colgarFotos() {
+  if(!paredFotos.hasAttribute('data-visible') || !R.nCompras)return;
+  const url=new URL('./pared-fotos.js',import.meta.url);
+  url.search=new URL(import.meta.url).search;
+  try {
+    const {pared}=await import(url.href), primera=R.items.reduce((a,c)=>c.tipo!=='venta' && (!a || c.fecha<a)?c.fecha:a,'');
+    if(primera)pared(paredFotos,primera);
+  } catch (error) { console.warn('La foto de fin de año no se pudo colgar.',error.name); }
+}
+new IntersectionObserver(entradas=>{
+  paredFotos.toggleAttribute('data-visible',entradas.at(-1).isIntersecting);
+  colgarFotos();
+},{rootMargin:'4000px 0px'}).observe(paredFotos);
+
 function colocarRecuerdos(eventos) {
   // La plantilla inicial nunca contiene datos. Al cambiar de libro se
   // retiran tanto el dibujo anterior como sus eventos y controles.
@@ -1805,6 +1822,7 @@ export function pintarHistoria() {
   pintarObjeto(false, tejido, visitaEstrella?.dia);
   requestAnimationFrame(centrarVista);
   pintarHoy(tejido);
+  colgarFotos();
   const peli = hayPelicula();
   $('dh-peli').hidden = !peli;
   // (Campamento 29) La cabina del teleférico con los tres asomados: la película es «subir». Decorativa; el botón no cambia.

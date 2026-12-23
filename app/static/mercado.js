@@ -1,12 +1,13 @@
 import { aFecha, costoVsPromedio, etapaSiguiente, etapasHasta, entero, rangoEtapa, fechaCorta, fechaLarga, hoyISO, masMovieron, numCorto, pct, perfilDolar, serieCostoPromedio, serieGrafico, serieSatsAcum, serieSatsPorDolar, serieValor, usd0, usdSigno } from './lib.js';
 import { encuadrar, periodoAnterior, rangoInicial, tramosDePrecio } from './intervalos.js';
-import { dibujarGrafico, instalarLectura, soltarGrafico } from './grafico.js';
+import { cuadroDe, dibujarGrafico, instalarLectura, soltarGrafico } from './grafico.js';
 import { dibujarValor, instalarLecturaValor } from './valor.js';
 import { dibujarEscalera, instalarEscalera } from './escalera.js';
 import { caidaVisible } from './reportes.js';
 import { actualizarBalanza, anclarPuesto } from './balanza.js';
 import { conTransicion, sinMovimiento } from './movimiento.js';
 import { abrirHoja } from './hoja.js';
+import { avisar } from './avisar.js';
 import { $, R, S, esAdmin, precioVigente, vozLibro } from './estado.js';
 import { ilustracion } from './iconos.js';
 import { pintarSenales } from './senal-precio.js';
@@ -56,6 +57,24 @@ const datosGrafico = () => ({
   promedio: R.promedio, rango: S.rango, hoy: hoyISO(), maximo30: precioVigente() ? caidaVisible() : null, log: S.rango === 0 && escalaLog, editar: esAdmin() ? editar : null,
   libro: vozLibro(), // a quien solo mira, las lecturas le hablan del libro (campamento 20)
 });
+// (474) Medir entre dos días. El módulo se pide la primera vez que alguien quiere medir.
+let tramo = null, pidiendoTramo = false;
+function ajustarTramo(hayDibujo) {
+  $('g-medir').hidden = !hayDibujo;
+  tramo?.actualizar(hayDibujo);
+}
+$('g-medir').addEventListener('click', async (e) => {
+  if (pidiendoTramo) return;
+  if (!tramo) {
+    const url = new URL('./tramo.js', import.meta.url);
+    url.search = new URL(import.meta.url).search;
+    pidiendoTramo = true;
+    try { tramo = await import(url.href); }
+    catch { avisar('No se pudo abrir la medida. Toca «Medir» para volver a intentarlo.', null, true); return; }
+    finally { pidiendoTramo = false; }
+  }
+  tramo.alternar(e.detail === 0);
+});
 export function pintarMercado() {
   pintarSenales();
   const host = $('lienzo');
@@ -66,11 +85,13 @@ export function pintarMercado() {
   if (!listo) {
     host.innerHTML = S.histEstado === 'error' ? `<p class="g-vacio">${ilustracion('grafico')}El histórico de precios no está disponible ahora. Lo demás funciona igual.</p>` : '';
     $('g-lectura').textContent = S.histEstado === 'error' ? '' : 'Cargando el histórico de precios…';
+    ajustarTramo(false);
     return;
   }
   anchoGrafico = host.clientWidth;
   host.dataset.ocultas = ocultas.join(' ');
   dibujarGrafico(host, $('g-lectura'), { ...datosGrafico(), tarjeta: $('g-tarjeta'), sr: $('g-sr') });
+  ajustarTramo(Boolean(cuadroDe(host)));
   // Opciones: la escala logarítmica solo tiene sentido con «Todo»; la leyenda refleja lo que está oculto.
   $('g-log').hidden = S.rango !== 0;
   $('g-log').setAttribute('aria-pressed', String(escalaLog));

@@ -85,7 +85,10 @@ const correr = (n) => new Promise((ok) => {
   // ESTADOS_DIR: axe y el barrido anotan ahí, cada tarea en su archivo, los estados que revisaron (para comparar la cobertura)
   const estados = process.env.ESTADOS_DIR ? { ESTADOS: path.join(path.resolve(process.env.ESTADOS_DIR), `${n.replace(/[:/]/g, '-')}.txt`) } : {};
   const hijo = spawn(t.cmd[0], t.cmd.slice(1), { cwd: RAIZ, env: { ...process.env, ...estados, ...t.env }, stdio: ['ignore', log, log] });
+  let acabada = false;
   const fin = (codigo) => {
+    if (acabada) return; // un programa que no existe avisa dos veces: «error» y «close»
+    acabada = true;
     fs.closeSync(log);
     const s = Math.round((Date.now() - t0) / 1000);
     const lineas = fs.readFileSync(archivo(n), 'utf8').trimEnd().split('\n');

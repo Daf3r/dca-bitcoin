@@ -6,8 +6,8 @@ const RATO = { portada: 45, plaza: 45, tu: 26, cumbre: 30, laguna: 32, milpa: 26
 /** De un lugar se va de lejos, o a su vecino: en línea recta, los demás vuelos atravesarían la iglesia, la ceiba o la ladera. @type {Record<string, string[]>} */
 const VECINO = { tu: ['cumbre'], cumbre: ['tu'], laguna: ['milpa'], milpa: ['laguna'] };
 /** Los momentos en que la plaza es lo que hay que ver. */
-export const FIESTA = new Set(['posada', 'cena', 'misa', 'finde', 'aniversario', 'doce', 'recalentado', 'ramos', 'mananitas', 'almuerzo', 'elotes', 'baile', 'plaza', 'antorcha', 'farolitos', 'desfile', 'pinata', 'dulces', 'velitas', 'boda', 'cine', 'telescopio', 'musicos',
-  'cumple', 'calabiuza', 'pizza', 'moneda', 'genesis', 'amistad', 'pupusas', 'mejenga', 'meta']);
+export const FIESTA = new Set(['posada', 'cena', 'misa', 'finde', 'retrato', 'aniversario', 'doce', 'recalentado', 'ramos', 'mananitas', 'almuerzo', 'elotes', 'baile', 'plaza', 'antorcha', 'farolitos', 'desfile', 'pinata', 'dulces', 'velitas', 'boda', 'cine', 'telescopio', 'musicos',
+  'cumple', 'calabiuza', 'pizza', 'moneda', 'genesis', 'amistad', 'fogata', 'pupusas', 'mejenga', 'meta']);
 /** Los segundos de vuelo desde la portada al viaducto: hay que salir antes de que el tren asome. */
 const SALE = [6, 9];
 

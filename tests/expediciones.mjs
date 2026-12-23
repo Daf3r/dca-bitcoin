@@ -22,17 +22,17 @@ const NAVEGADOR = {
   quince_faroles: 19, quince_llegada: 10, catorce_costumbres: 12, catorce_sin_tocar: 32, catorce_claro: 4, catorce_continuidad: 4, catorce_al_aire: 22,
   catorce_quieto: 5, catorce_cierre: 16, catorce_cartera: 8, catorce_pausa: 12, catorce_lugares: 6, catorce_vuelta: 9, catorce_lectura: 14,
   refugios_de_altura: 18, decima_cuaderno: 6, decima_atajo: 8, undecima_confirmacion: 7, undecima_periodos: 15, duodecima_postal: 13, pulso_valle: 22,
-  travesia_estacion: 12, calendario_red: 12, cielo_pueblo: 67, vida_plaza: 19, cuarta_galeria: 39, quinta_pauta: 30, 'valle_3d PARTE=vecinos': 60, 'valle_3d PARTE=app': 140, sonidos_valle: 20, valle_a_solas: 60, director_camara: 60, sexta_portada: 2,
+  travesia_estacion: 12, calendario_red: 12, cielo_pueblo: 67, vida_plaza: 19, cuarta_galeria: 39, quinta_pauta: 30, sonidos_valle: 20, valle_a_solas: 60, viaje: 25, modo_foto: 90, pelicula_visible: 15, director_camara: 60, pared_fotos: 25, sexta_portada: 2, 'valle_3d PARTE=vecinos': 60, 'valle_3d PARTE=app': 140,
   sexta_fechas: 8, sexta_lector: 28, sexta_inicio: 6, catorce_agilidad: 6, diecisiete_apertura: 7, diecisiete_cumbre: 19, diecisiete_ensenada: 14,
   dieciocho_ruta: 35, catorce_avisos: 14, catorce_lienzo: 8, catorce_camara: 35, catorce_osos: 13, catorce_grafico: 24, catorce_anuario: 15,
   catorce_ocaso_ui: 14, catorce_portada: 9, novena_sala: 12, dieciseis_album: 34, diecisiete_visitas: 13, diecisiete_album: 11, dieciseis_recuerdos: 18,
   dieciseis_viajes: 18, dieciseis_hilos: 15, dieciseis_mercado: 20, novena_cielo: 22, novena_metas: 5, paradas_del_valle: 91, vigias_de_cumbre: 20,
   novena_colecciones: 11, novena_postales: 8, decima_cartas: 20, undecima_hoja: 10, quince_anotar: 33, duodecima_plaza: 34, lectura_del_libro: 34,
   travesia_viaducto: 20, travesia_confirmacion: 20, recibo_retiro: 20, tren_de_carga: 20, cuarta_montana: 18, cuarta_gestos: 2, cuarta_historia: 31,
-  tercera_medidas: 40, octava_desplazamiento: 10, quinta_filtros: 10, quinta_cierre: 16, diecinueve_pulido: 23, diecinueve_osos: 157, diecinueve_luz: 60,
+  tercera_medidas: 40, franja_ano: 25, octava_desplazamiento: 10, quinta_filtros: 10, quinta_cierre: 16, diecinueve_pulido: 23, diecinueve_osos: 157, diecinueve_luz: 60,
   quinta_comparador: 16, novena_archivo: 18, novena_pasaporte: 12, catorce_vendaval: 11, catorce_marcas: 20, catorce_tarjetas: 20, novena_diploma: 9,
   decima_graficos: 24, undecima_plaza: 23, undecima_constancia: 14, duodecima_confirmacion: 11, iconos_del_valle: 2, pulso_resumen: 24, diecisiete_tren: 7,
-  diecisiete_pulso: 12, diecisiete_ambiente: 5, travesia_saltos: 38, travesia_estrella: 24, fiestas_red: 61,
+  diecisiete_pulso: 12, diecisiete_ambiente: 5, travesia_saltos: 38, travesia_estrella: 24, fiestas_red: 61, medir_tramo: 29,
 };
 /** Las que solo hacen cuentas. */
 const CALCULOS = [

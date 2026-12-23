@@ -18,6 +18,11 @@
       }).catch(() => {});
     } catch { /* un reporte nunca rompe la app */ }
   };
-  addEventListener('error', (e) => enviar(e.message || 'error de carga'));
+  // «Script error.» sin archivo viene de una extensión del navegador, no de la app: todo lo nuestro es del mismo origen y trae su sitio.
+  addEventListener('error', (e) => {
+    const m = e.message || 'error de carga', donde = String(e.filename || '').split('?')[0].split('/').pop();
+    if (BENIGNOS.has(m) || (m === 'Script error.' && !donde)) return;
+    enviar(donde && e.lineno ? `${m} (${donde}:${e.lineno})` : m);
+  });
   addEventListener('unhandledrejection', (e) => enviar(`Promesa rechazada: ${e.reason?.message ?? e.reason}`));
 })();

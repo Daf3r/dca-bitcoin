@@ -93,6 +93,7 @@
 <link rel="modulepreload" href="/mercado.js">
 <link rel="modulepreload" href="/balanza.js">
 <link rel="modulepreload" href="/lista.js">
+<link rel="modulepreload" href="/franja-ano.js">
 <link rel="modulepreload" href="/hoja.js">
 <link rel="modulepreload" href="/reportes.js">
 <link rel="modulepreload" href="/arte-constancia.js">
@@ -780,6 +781,7 @@
     <div class="g-opciones">
       <p class="lectura" id="g-lectura"></p>
       <button type="button" class="enlace" id="g-ampliar">Ampliar</button>
+      <button type="button" class="enlace" id="g-medir" hidden><span>Medir<span class="gm-largo"> un tramo</span></span></button>
     </div>
     <div class="g-caja">
       <div class="lienzo" id="lienzo" tabindex="0" aria-describedby="g-senal" role="img" aria-label="Precio de bitcoin con tus compras marcadas. Usa las flechas para recorrerlo y Intro para ver la compra de ese día." data-libro-aria="Precio de bitcoin con las compras del libro marcadas. Usa las flechas para recorrerlo y Intro para ver la compra de ese día."></div>
@@ -1157,7 +1159,15 @@
       <p class="l-res" id="l-res" role="status"></p>
       <button type="button" class="enlace" id="l-limpiar" hidden>Quitar filtros</button>
     </div>
+    <!-- (Campamento 475) La franja del año: los doce meses de lo que enseña la lista. Tocar uno lleva la lista ahí (no filtra: para eso está
+         «Mes»). La llena `franja-ano.js`; con menos de dos meses con algo, no sale. -->
+    <div class="franja" id="franja" hidden>
+      <button type="button" class="fr-paso" id="fr-antes" tabindex="-1" aria-label="Año anterior"></button>
+      <div class="fr-via" id="fr-via" role="listbox" aria-orientation="horizontal" aria-label="Ir a un mes"></div>
+      <button type="button" class="fr-paso" id="fr-despues" tabindex="-1" aria-label="Año siguiente"></button>
+    </div>
     <p class="l-col" aria-hidden="true"><span>BTC <span id="l-col" aria-hidden="true" hidden>desde entonces</span></span></p>
+    <button type="button" class="secundario ver-todas" id="ver-antes" hidden></button>
     <ul class="lista" id="lista"><li class="vacio">Cargando compras…</li></ul>
     <button type="button" class="secundario ver-todas" id="ver-todas" hidden></button>
   </section>
@@ -1356,6 +1366,8 @@
         <div class="dh-peli-txt"><h3 id="dh-peli-t">La película del ascenso</h3><p id="dh-peli-d"></p></div>
         <button type="button" class="secundario dh-peli-ver" id="dh-peli-ver"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg>Ver la película</button>
       </section>
+      <!-- (469) La foto de fin de año: un marco por cada diciembre. Los cuelga pared-fotos.js, que se pide al llegar aquí. -->
+      <section class="dh-fotos" id="dh-fotos" aria-labelledby="dh-fotos-t"><h3 id="dh-fotos-t">La foto de fin de año</h3></section>
       <section id="dh-galeria" aria-labelledby="dh-galeria-t">
       <header class="dh-galeria-cab">
         <h3 id="dh-galeria-t">Galería del valle</h3>
@@ -2366,6 +2378,7 @@
         <h3 id="ca-titulo" tabindex="-1"></h3>
         <p id="ca-texto"></p>
       </div>
+      <a class="enlace" id="ca-ver" href="/ambiente">Ver ese día en el valle</a>
       <button type="button" class="enlace" id="ca-carta" aria-haspopup="dialog" hidden>Escribir una carta para el futuro</button>
     </div>
     <div id="ca-indice">

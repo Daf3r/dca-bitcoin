@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { conCalma } from './calma.mjs';
 import { tieneAjuste, tocarAjuste, verAjuste } from './cuenta.mjs';
 
 const require = createRequire(import.meta.url);
@@ -397,7 +398,7 @@ async function bloque(fn) {
 }
 if (PARTE) console.log(`Parte ${PARTE.k}/${PARTE.de}: ${REPARTO.parte.filter((x) => x === PARTE.k).length} de ${TITULOS.length} bloques (~${Math.round(REPARTO.carga[PARTE.k - 1] / 60)} min según PESOS)`);
 
-const navegador = await chromium.launch();
+const navegador = conCalma(await chromium.launch());
 if (process.env.ESPERAS) { // cuenta cada `waitForTimeout` (de cualquier página): se envuelve el método de la clase una sola vez
   const c = await navegador.newContext(), pg = await c.newPage(), proto = Object.getPrototypeOf(pg), orig = proto.waitForTimeout;
   proto.waitForTimeout = function (ms) { gasto.espera += ms; gasto.esperas++; return orig.call(this, ms); };
@@ -3084,6 +3085,12 @@ try {
       });
       await a.p.waitForTimeout(800);
       ok(r.length === 1 && r[0].includes('un error de verdad tras el aviso benigno'), `R1: el aviso benigno no se reporta y un error de verdad sí (${r.length}: ${r.join(' | ').slice(0, 160)})`);
+      // Un «Script error.» sin archivo es de una extensión, no de la app; uno nuestro dice dónde pasó, sin la dirección.
+      const [m] = await Promise.all([a.p.waitForRequest((q) => q.url().endsWith('/api/errores')), a.p.evaluate(() => {
+        dispatchEvent(new ErrorEvent('error', { message: 'Script error.' }));
+        dispatchEvent(new ErrorEvent('error', { message: 'algo falló', filename: `${location.origin}/lib.js?v=1`, lineno: 12 }));
+      })]);
+      ok(JSON.parse(m.postData()).mensaje === 'algo falló (lib.js:12)', `el error dice su archivo y su línea: ${m.postData()}`);
       await a.ctx.close();
     } finally {
       srv.parar();
@@ -9791,10 +9798,12 @@ try {
         await r.p.evaluate(() => document.getElementById('t-compras').scrollIntoView({ block: 'start' })); await r.p.waitForTimeout(300);
         const fila = () => r.p.evaluate(() => {
           const t = document.getElementById('t-compras').getBoundingClientRect(), f = document.querySelector('#lista li[data-clave]').getBoundingClientRect(), b = document.getElementById('l-filtros'), q = b.getBoundingClientRect(), bus = document.getElementById('l-buscar').getBoundingClientRect();
-          return { alto: Math.round(f.top - t.top), filtros: b.checkVisibility() ? b.innerText : null, exp: b.getAttribute('aria-expanded'), toque: q.height >= 47.5, juntos: Math.abs(q.top - bus.top) < 4, chips: document.getElementById('l-chips').checkVisibility(), pag: document.documentElement.scrollWidth <= innerWidth };
+          // La franja del año (475) se mide aparte: lo demás sigue ocupando lo que ocupaba.
+          const fr = document.getElementById('franja'), e = getComputedStyle(fr), franja = fr.hidden ? 0 : fr.offsetHeight + parseFloat(e.marginTop) + parseFloat(e.marginBottom);
+          return { alto: Math.round(f.top - t.top - franja), franja, filtros: b.checkVisibility() ? b.innerText : null, exp: b.getAttribute('aria-expanded'), toque: q.height >= 47.5, juntos: Math.abs(q.top - bus.top) < 4, chips: document.getElementById('l-chips').checkVisibility(), pag: document.documentElement.scrollWidth <= innerWidth };
         });
         const a = await fila();
-        ok(a.alto <= 180 && a.filtros === 'Filtros' && a.exp === 'false' && a.toque && a.juntos && !a.chips && a.pag, `63·307 en el teléfono, el buscador y «Filtros» en una fila; los tipos plegados (${JSON.stringify(a)}; antes 331 px de título a primera fila)`);
+        ok(a.alto <= 180 && a.franja <= 75 && a.filtros === 'Filtros' && a.exp === 'false' && a.toque && a.juntos && !a.chips && a.pag, `63·307 en el teléfono, el buscador y «Filtros» en una fila; los tipos plegados (${JSON.stringify(a)}; antes 331 px de título a primera fila)`);
         await r.p.click('#l-filtros'); await r.p.waitForTimeout(200);
         const b = await fila();
         ok(b.exp === 'true' && b.chips && await r.p.locator('#l-mas').isVisible(), `63·307 «Filtros» abre los tipos y «Fechas y orden» (${JSON.stringify(b)})`);
@@ -9822,12 +9831,13 @@ try {
         const e = await r.p.evaluate(() => {
           const t = document.getElementById('t-compras').getBoundingClientRect(), f = document.querySelector('#lista li[data-clave]').getBoundingClientRect(), bus = document.getElementById('l-buscar').getBoundingClientRect(), m = document.getElementById('l-mas').getBoundingClientRect();
           const chips = [...document.querySelectorAll('#l-chips button')].map((b) => b.getBoundingClientRect());
-          const ctl = document.getElementById('l-ctl');
-          return { alto: Math.round(f.top - t.top), filtros: document.getElementById('l-filtros').checkVisibility(), unaFila: chips.every((c) => Math.abs(c.top - bus.top) < 4) && Math.abs(m.top - bus.top) < 4, pag: document.documentElement.scrollWidth <= innerWidth, ctl: ctl.scrollWidth <= ctl.clientWidth + 1 };
+          const ctl = document.getElementById('l-ctl'), fr = document.getElementById('franja'), s = getComputedStyle(fr);
+          const franja = fr.hidden ? 0 : fr.offsetHeight + parseFloat(s.marginTop) + parseFloat(s.marginBottom); // la 475, aparte
+          return { alto: Math.round(f.top - t.top - franja), franja, filtros: document.getElementById('l-filtros').checkVisibility(), unaFila: chips.every((c) => Math.abs(c.top - bus.top) < 4) && Math.abs(m.top - bus.top) < 4, pag: document.documentElement.scrollWidth <= innerWidth, ctl: ctl.scrollWidth <= ctl.clientWidth + 1 };
         });
         if (junto) ok(e.filtros && e.pag && e.ctl, `63·307 a ${w} px en «todo junto» (la lista en su columna), plegado bajo «Filtros» y sin desbordes (${JSON.stringify(e)})`);
         else if (letra) ok((e.filtros || e.unaFila) && e.pag && e.ctl, `63·307 a ${w} px con letra ${letra}: en una fila si cabe, plegado si no, y sin desbordes (${JSON.stringify(e)})`);
-        else ok(!e.filtros && e.unaFila && e.alto <= 200 && e.pag && e.ctl, `63·307 a ${w} px, buscador, tipos y «Fechas y orden» en una fila (${JSON.stringify(e)}; antes 276 px a 1100–1440 y 293 a 2560)`);
+        else ok(!e.filtros && e.unaFila && e.alto <= 200 && e.franja <= 75 && e.pag && e.ctl, `63·307 a ${w} px, buscador, tipos y «Fechas y orden» en una fila (${JSON.stringify(e)}; antes 276 px a 1100–1440 y 293 a 2560)`);
         if (w === 1440 && !letra && !junto) {
           await r.p.click('#l-mas'); await r.p.waitForTimeout(200);
           const m = await r.p.evaluate(() => { const c = document.getElementById('l-mas-c').getBoundingClientRect(), b = document.getElementById('l-buscar').getBoundingClientRect(); return { debajo: c.top >= b.bottom, ancho: c.width > 600 }; });
@@ -9881,11 +9891,12 @@ try {
         });
         if (w < 700) ok(g.fila && g.bajoLectura && g.sobreDibujo && g.desborde === 0, `64·313 ${w}: el rango a la izquierda y «Ampliar» a la derecha, bajo la lectura y pegados al dibujo (${JSON.stringify(g)})`);
         else ok(g.junto && g.desborde === 0, `64·313 ${w}: en escritorio el rango sigue junto al título (${JSON.stringify(g)})`);
-        // El tabulador sigue lo que se ve: el último rango, «Ampliar» y el gráfico
+        // El tabulador sigue lo que se ve: el último rango, «Ampliar», «Medir» (campamento 474) y el gráfico
+        await r.p.waitForSelector('#g-medir:not([hidden])'); // llega con el histórico del precio
         await r.p.focus('#rangos button[data-r="0"]');
         const orden = [];
-        for (let k = 0; k < 2; k++) { await r.p.keyboard.press('Tab'); orden.push(await r.p.evaluate(() => document.activeElement.id)); }
-        eq(orden, ['g-ampliar', 'lienzo'], `64·313 ${w}: el tabulador va del rango a «Ampliar» y al gráfico`);
+        for (let k = 0; k < 3; k++) { await r.p.keyboard.press('Tab'); orden.push(await r.p.evaluate(() => document.activeElement.id)); }
+        eq(orden, ['g-ampliar', 'g-medir', 'lienzo'], `64·313 ${w}: el tabulador va del rango a «Ampliar», a «Medir» y al gráfico`);
         eq(r.consola, [], `64 ${w}: sin errores en la consola`);
         await r.ctx.close();
       }

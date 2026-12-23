@@ -52,7 +52,7 @@
   <h1 class="sr">El valle en modo ambiental</h1>
   <div id="am-reloj">
     <time><b id="am-hora"></b> <small id="am-ap"></small></time>
-    <span id="am-fecha"></span>
+    <button id="am-viajar" type="button" title="Viajar a otro día" aria-expanded="false"><span id="am-fecha"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM4 10h16M8 3v4M16 3v4"/></svg><span class="sr">. Viajar a otro día</span></button>
   </div>
   <nav id="am-mando" aria-label="Controles del paisaje" aria-description="Flecha abajo para elegir un control. Flecha arriba para volver a cambiar la luz.">
     <button id="am-luz" type="button" title="Cambiar la luz del paisaje">
@@ -63,6 +63,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="am-no" d="M8 5V19M16 5V19" stroke-width="4"/><path class="am-si" d="M7 4L20 12L7 20Z" fill="currentColor"/></svg>
     </button>
     <button id="am-lente" type="button" title="Explorar el valle" aria-haspopup="dialog" aria-label="Explorar el valle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7q0-1 1-1Z"/><circle cx="12" cy="13" r="5"/><path d="M18.5 9h.1"/></svg></button>
+    <button id="am-foto" type="button" title="Tomar una foto" aria-label="Tomar una foto" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4"/><circle cx="12" cy="12" r="3.2"/></svg></button>
     <button id="am-sonido" type="button" aria-label="Sonidos del valle" aria-pressed="false" title="Sonidos del valle">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="am-no" d="M16 10l5 5M21 10l-5 5"/><path class="am-si" d="M16 9Q19 12 16 15M19 6Q24 12 19 18"/></svg>
     </button>

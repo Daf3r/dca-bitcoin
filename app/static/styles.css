@@ -9055,7 +9055,6 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
   .ru-avance { font-size: .85rem; padding: 10px; }
   #ru-destino { padding-inline: 2px; }
 }
-}
 @media (max-height: 480px) {
   #d-ruta { max-height: 100dvh; max-width: 100%; width: 100%; border-radius: 0; }
 }
@@ -9471,6 +9470,90 @@ html[data-sin-mando] #am-mando:not(:has(:focus-visible)):not(:hover) { opacity: 
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"] #am-mando { transition: opacity .24s ease; }
 }
+/* 472 · Viajar por el año: la fecha del reloj abre el mando, abajo al centro. */
+#am-viajar { display:flex; align-items:center; gap:.5em; min-height:48px; margin:-6px 0 0 -10px; padding:0 10px; border:0; border-radius:24px; background:none; color:inherit; font:inherit; text-align:left; pointer-events:auto; cursor:pointer; }
+#am-viajar svg { flex:none; width:1.25em; height:1.25em; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; opacity:.85; }
+#am-viajar:hover { background:#092934e6; color:#fff9ea; text-shadow:none; }
+#am-viajar:focus-visible { outline:3px solid #ffd580; outline-offset:0; }
+#am-viajar:disabled { cursor:default; background:none; pointer-events:none; }
+#am-viajar:disabled svg, html[data-reposo] #am-viajar svg { display:none; }
+:is(#am-viaje,#am-camara) { position:absolute; z-index:7; left:50%; bottom:max(3%,16px,env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(880px,94%); box-sizing:border-box; padding:12px 16px 14px;
+  background:#092934f2; color:#fff9ea; border:1px solid #d6faec78; border-radius:26px; box-shadow:0 6px 30px #01192944; font:600 15px/1.3 var(--sans); }
+:is(#am-viaje,#am-camara)[hidden], html[data-reposo] :is(#am-viaje,#am-camara) { display:none; }
+:is(#am-viaje,#am-camara) button { display:flex; align-items:center; justify-content:center; gap:8px; min-width:48px; min-height:48px; padding:0 14px; border:0; border-radius:24px; background:none; color:inherit; font:660 15px/1.1 var(--sans); cursor:pointer; }
+:is(#am-viaje,#am-camara) button:hover { background:#ffffff23; }
+:is(#am-viaje,#am-camara) :is(button,input):focus-visible { outline:3px solid #ffd580; outline-offset:0; }
+:is(#am-viaje,#am-camara) button svg { flex:none; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.av-cab { display:flex; align-items:center; gap:2px; }
+#av-dice { flex:1; min-width:0; text-align:center; }
+#av-fecha { display:block; font-size:14px; font-weight:560; color:#cfe6e4; }
+#av-que { display:block; font:600 21px/1.2 var(--serif); text-wrap:balance; }
+.av-anio { position:relative; padding:0 11px; }
+.av-anio > svg { position:absolute; left:22px; right:22px; top:0; width:calc(100% - 44px); height:14px; overflow:visible; }
+.av-anio path { stroke:#ffcf7d; stroke-width:3px; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+.av-meses { display:grid; grid-template-columns:repeat(12,1fr); margin:-8px 11px 0; font-size:12px; font-weight:560; color:#cfe6e4; }
+:is(#am-viaje,#am-camara) input { display:block; width:100%; height:48px; margin:0; background:none; appearance:none; border-radius:24px; cursor:pointer; }
+:is(#am-viaje,#am-camara) input::-webkit-slider-runnable-track { height:6px; border-radius:3px; background:#ffffff3d; }
+:is(#am-viaje,#am-camara) input::-moz-range-track { height:6px; border-radius:3px; background:#ffffff3d; }
+:is(#am-viaje,#am-camara) input::-webkit-slider-thumb { appearance:none; width:22px; height:22px; margin-top:-8px; border:3px solid #092934; border-radius:50%; background:#ffda95; box-shadow:0 0 0 2px #ffda95; }
+:is(#am-viaje,#am-camara) input::-moz-range-thumb { width:16px; height:16px; border:3px solid #092934; border-radius:50%; background:#ffda95; box-shadow:0 0 0 2px #ffda95; }
+#am-viaje #av-hora::-webkit-slider-runnable-track { background:linear-gradient(90deg,#1a3060 18%,#ffb98a 25%,#8fd6db 34%,#8fd6db 64%,#ec7565 74%,#35457e 82%,#1a3060); }
+#am-viaje #av-hora::-moz-range-track { background:linear-gradient(90deg,#1a3060 18%,#ffb98a 25%,#8fd6db 34%,#8fd6db 64%,#ec7565 74%,#35457e 82%,#1a3060); }
+#av-agenda { display:flex; gap:6px; margin:8px 0 2px; overflow-x:auto; scrollbar-width:none; position:relative; }
+#av-agenda[hidden] { display:none; }
+#av-agenda button { flex:none; flex-direction:column; align-items:flex-start; gap:2px; padding:0 14px; background:#ffffff14; font-size:14px; white-space:nowrap; }
+#av-agenda small { font-size:12px; font-weight:560; color:#cfe6e4; }
+#av-agenda button[aria-pressed="true"] { background:#fff9ea; color:#192d32; }
+#av-agenda button[aria-pressed="true"] small { color:#40565b; }
+.av-pie { display:flex; align-items:center; gap:10px; }
+.av-pie input { flex:1; min-width:0; }
+:is(#am-viaje,#am-camara) #av-pasa { background:#ffda95; color:#192d32; padding-inline:16px 20px; }
+:is(#am-viaje,#am-camara) #av-pasa svg { fill:currentColor; width:18px; height:18px; }
+:is(#am-viaje,#am-camara) #av-hoy { background:#ffffff14; }
+:is(#am-viaje,#am-camara) [hidden] { display:none !important; }
+html[data-am-viaje] :is(#am-cartel,#am-prado,#am-juegos) { display:none; }
+html[data-am-viaje] #am-viajar { visibility:hidden; } /* la fecha ya está en el mando */
+/* Con el dibujo, el mando va pegado abajo y el paisaje se queda con el resto. */
+html[data-am-viaje]:not([data-tresd]) .montana { height:calc(100% - var(--av-alto,0px)); min-height:0; }
+html:not([data-tresd]) #am-viaje { left:0; bottom:0; transform:none; width:100%; border-width:1px 0 0; border-radius:26px 26px 0 0; padding-inline:max(16px,calc(50% - 430px)); padding-bottom:max(12px,env(safe-area-inset-bottom)); }
+@media (max-width: 620px) {
+  :is(#am-viaje,#am-camara) { padding:8px 10px 10px; border-radius:22px; }
+  #av-que { font-size:18px; }
+  .av-meses span:nth-child(even) { visibility:hidden; }
+  #av-fecha span { display:none; }
+  .av-pie { flex-wrap:wrap; justify-content:center; gap:0 6px; }
+  :is(#am-viaje,#am-camara) .av-pie button { font-size:14px; padding-inline:12px; gap:6px; }
+  :is(#am-viaje,#am-camara) .av-cab button { padding:0; }
+  .av-pie input { flex:1 0 100%; order:-1; }
+}
+@media (min-width: 1800px) {
+  :is(#am-viaje,#am-camara) { width:1120px; padding:16px 22px 18px; border-radius:32px; font-size:18px; }
+  html:not([data-tresd]) #am-viaje { padding-inline:calc(50% - 560px); }
+  :is(#am-viaje,#am-camara) button { font-size:18px; min-height:56px; border-radius:28px; }
+  #av-fecha { font-size:17px; } #av-que { font-size:27px; } .av-meses, #av-agenda small { font-size:14px; } #av-agenda button { font-size:17px; }
+}
+/* 476 · El modo foto: el marco dice qué sale; lo de fuera se apaga un poco. */
+#am-camara #ac-luz::-webkit-slider-runnable-track { background:linear-gradient(90deg,#1a3060 18%,#ffb98a 25%,#8fd6db 34%,#8fd6db 64%,#ec7565 74%,#35457e 82%,#1a3060); }
+#am-camara #ac-luz::-moz-range-track { background:linear-gradient(90deg,#1a3060 18%,#ffb98a 25%,#8fd6db 34%,#8fd6db 64%,#ec7565 74%,#35457e 82%,#1a3060); }
+html[data-am-foto] :is(#am-reloj,#am-mando,#am-cartel,.v3-rotulos,#am-viaje) { visibility:hidden; }
+html[data-am-foto] .pag-ambiente .escena { overflow:hidden; }
+#am-marco { position:absolute; z-index:6; box-sizing:border-box; border:2px solid #fff9ea; border-radius:4px; box-shadow:0 0 0 200vmax #0516206b; pointer-events:none; }
+#am-marco[hidden] { display:none; }
+#am-marco:focus-visible { outline:3px solid #ffd580; outline-offset:3px; }
+#am-rayo { position:absolute; inset:0; z-index:6; background:#fff9ea; opacity:0; pointer-events:none; }
+#am-rayo[data-ver] { animation:ac-rayo .42s ease-out; }
+@keyframes ac-rayo { from { opacity:.85; } to { opacity:0; } }
+#ac-t { margin:0 12px 0 6px; font:600 21px/1.2 var(--serif); }
+#ac-pista { flex:1; margin:0; font-size:14px; font-weight:560; color:#cfe6e4; }
+.ac-fila { display:flex; gap:6px; margin:6px 0; overflow-x:auto; scrollbar-width:none; }
+#am-camara .ac-fila button { flex:1 0 auto; background:#ffffff14; font-size:14px; white-space:nowrap; }
+#am-camara #ac-formatos button { flex-direction:column; gap:2px; }
+.ac-fila small { font-size:12px; font-weight:560; color:#cfe6e4; }
+#am-camara .ac-fila button[aria-pressed="true"] { background:#fff9ea; color:#192d32; }
+.ac-fila button[aria-pressed="true"] small { color:#40565b; }
+#am-camara #ac-guarda { background:#ffda95; color:#192d32; padding-inline:16px 20px; }
+#am-camara #ac-manda { background:#ffffff14; }
+#am-aviso { z-index:8; }
 @media (min-width: 1800px) {
   #am-mando { gap: 9px; border-radius: 56px; padding: 12px; }
   #am-mando button, #am-mando a { min-height: 68px; min-width: 68px; padding-inline: 16px; }
@@ -9524,7 +9607,7 @@ html[data-am-pausa] .pag-ambiente .escena ::after { animation-play-state:paused 
   #am-reloj { left:max(4%,20px,env(safe-area-inset-left)); top:max(4%,16px,env(safe-area-inset-top)); }
   #am-mando {
     left:max(4%,12px,env(safe-area-inset-left)); right:auto;
-    top:calc(max(4%,16px,env(safe-area-inset-top)) + max(80px,9.5vw)); transform:none;
+    top:calc(max(4%,16px,env(safe-area-inset-top)) + max(38px,5.8vw) + 53px); transform:none; /* la hora, y la fecha con su zona de toque */
   }
   #am-aviso { left:auto; right:max(4%,12px,env(safe-area-inset-right)); top:max(4%,16px,env(safe-area-inset-top)); transform:none; }
 }
@@ -9535,7 +9618,7 @@ html[data-am-pausa] .pag-ambiente .escena ::after { animation-play-state:paused 
 @media (max-width:720px) and (orientation:portrait) {
   #am-prado { left:66%; width:min(50vw,32vh); }
   #am-mando { left:50%; transform:translateX(-50%); }
-  #am-aviso { right:auto; left:12px; top:calc(max(4%,16px,env(safe-area-inset-top)) + 145px); padding:7px 12px; }
+  #am-aviso { right:auto; left:12px; top:calc(max(4%,16px,env(safe-area-inset-top)) + 156px); padding:7px 12px; }
 }
 @media (min-width:512px) and (max-width:599px) and (orientation:landscape) {
   #am-fecha { max-width:116px; }
@@ -9550,6 +9633,16 @@ html[data-am-pausa] .pag-ambiente .escena ::after { animation-play-state:paused 
 @media (max-width:371px) {
   #am-mando #am-salir { position:absolute; right:0; top:-75px; padding-inline:14px; }
   #am-aviso { max-width:calc(100% - 24px); }
+}
+/* (476) En el teléfono la barra ya va llena: la cámara cuelga debajo, sola. */
+@media (max-width:430px) {
+  #am-mando #am-foto { position:absolute; right:0; top:calc(100% + 8px); background:#092934f2; border:1px solid #d6faec78; border-radius:50%; }
+}
+/* (476) Con el teléfono acostado, el mando de la cámara va a un lado y el marco ocupa el resto. */
+@media (max-height:460px) and (min-width:560px) {
+  #am-camara { left:auto; right:max(10px,env(safe-area-inset-right)); top:50%; bottom:auto; width:330px; transform:translateY(-50%); }
+  #ac-pista { display:none; }
+  #ac-t { flex:1; }
 }
 @media (max-width:371px) and (orientation:landscape) {
   #am-mando #am-salir { left:0; top:70px; right:auto; }
@@ -15937,8 +16030,8 @@ html[data-efectos="todos"] svg.par-frente { will-change: transform; transform: s
 .valle-3d, .v3-rotulos { position: absolute; inset: 0; width: 100%; height: 100%; }
 .valle-3d { opacity: 0; transition: opacity 0.9s var(--t-suave); }
 html[data-tresd] .valle-3d { opacity: 1; }
-html[data-tresd] .montana > *, html[data-tresd] #m-laguna { visibility: hidden; }
-html[data-tresd] :is(.montana, #m-laguna) * { animation-play-state: paused !important; }
+html[data-tresd] #montana > *, html[data-tresd] #m-laguna { visibility: hidden; }
+html[data-tresd] :is(#montana, #m-laguna) * { animation-play-state: paused !important; }
 /* El tablón y la visita del claro están modelados: aquí solo queda su botón, transparente. */
 html[data-tresd] #m-agua, html[data-tresd] :is(#m-retrato, #m-fauna) > *, html[data-tresd] #m-fauna::after { display: none; }
 .v3-rotulos { pointer-events: none; overflow: hidden; }
@@ -16669,13 +16762,14 @@ html[data-portada3d][data-efectos="todos"] .pag-login .escena::before { animatio
   #d-almanaque .an-cab { padding: 12px 16px 12px 26px; }
   #d-almanaque .an-cab h2 { font-size: 1.6rem; }
   #ca-hoja { grid-template-columns: minmax(0, 1.8fr) minmax(19rem, 1fr); gap: 26px; padding: 22px 26px 26px; overflow: visible; }
-  #ca-ficha { display: grid; grid-template: auto 1fr / minmax(0, 1fr) auto; gap: 0 20px; align-self: stretch; border-radius: 22px; overflow: hidden; background: var(--s2); }
+  #ca-ficha { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) auto; gap: 0 20px; align-self: stretch; border-radius: 22px; overflow: hidden; background: var(--s2); }
   #ca-arte { grid-area: 1 / 1 / 2 / 3; border-radius: 0; }
-  #ca-ficha > [aria-live] { grid-area: 2 / 1; padding: 18px 0 20px 24px; min-height: 8.2rem; }
+  #ca-ficha > [aria-live] { grid-area: 2 / 1; padding: 18px 0 4px 24px; min-height: 6.4rem; }
+  #ca-ver { grid-area: 3 / 1; place-self: start; margin: 0 0 10px 24px; }
   #ca-titulo { margin: 0; font-size: 1.75rem; }
   #ca-texto { font-size: 1.03rem; max-width: 52ch; }
   #ca-carta { grid-area: 1 / 1; justify-self: start; align-self: end; margin: 14px; position: relative; background: var(--fondo); padding-inline: 16px; border-radius: 999px; }
-  #ca-pasos { grid-area: 2 / 2; align-self: start; grid-template: auto auto / 1fr 48px 48px; gap: 8px; padding: 20px 20px 0 0; background: none; }
+  #ca-pasos { grid-area: 2 / 2 / 4 / 3; align-self: start; grid-template: auto auto / 1fr 48px 48px; gap: 8px; padding: 20px 20px 0 0; background: none; }
   #ca-fecha { grid-area: 1 / 1 / 2 / 4; text-align: end; font-size: .95rem; color: var(--naranja-txt); justify-self: end; white-space: nowrap; }
   #ca-ant { grid-column: 2; }
   #ca-pasos button { width: 48px; height: 48px; color: var(--txt); background: var(--s3); }
@@ -17219,4 +17313,174 @@ html[data-cielo="noche"] [class*="foto-lugar-"] { background-color: #1c3558; }
   #d-grabado > .gb-acciones { grid-area:2/2; flex-direction:column; align-items:stretch; justify-content:flex-end; }
   #d-cartas #cl-arte { position:sticky; top:4px; margin:0 auto; }
 }
+/* 469 · La foto de fin de año: marcos de madera en la pared de Historia, uno por diciembre, y la foto en grande para guardarla. */
+.foto-ano-0 { background-image: url("foto-ano-0.webp"); } .foto-ano-1 { background-image: url("foto-ano-1.webp"); }
+.foto-ano-2 { background-image: url("foto-ano-2.webp"); } .foto-ano-3 { background-image: url("foto-ano-3.webp"); }
+.foto-ano-0-grande { background-image: url("foto-ano-0-grande.webp"); } .foto-ano-1-grande { background-image: url("foto-ano-1-grande.webp"); }
+.foto-ano-2-grande { background-image: url("foto-ano-2-grande.webp"); } .foto-ano-3-grande { background-image: url("foto-ano-3-grande.webp"); }
+.dh-fotos { margin: 0 0 16px; padding: 16px var(--tarjeta-relleno) 18px; border-radius: var(--tarjeta-radio); min-height: 5.4rem;
+  background-color: var(--s1); background-image: var(--velo-tarjeta); box-shadow: inset 0 1px 0 var(--filo), var(--sombra); }
+.historia-pg .dh-fotos h3 { margin: 0; font: 500 1.25rem/1.2 var(--serif); color: var(--txt); }
+.fda-cab p { margin: 3px 0 0; font-size: 0.9375rem; line-height: 1.45; color: var(--txt2); }
+.dh-fotos[data-sola] { display: flex; align-items: center; gap: 14px; }
+.fda-camara { width: 3rem; flex: none; }
+.fda-pared { display: flex; gap: 16px; margin: 14px calc(-1 * var(--tarjeta-relleno)) -8px; padding: 2px var(--tarjeta-relleno) 12px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: var(--tarjeta-relleno); }
+.fda-pared li { flex: 1 0 min(15rem, 68vw); max-width: 15rem; scroll-snap-align: start; text-align: center; }
+.fda-pared b { display: block; margin-top: 8px; font: 600 1rem/1.2 var(--serif); color: var(--txt); font-variant-numeric: lining-nums; }
+.fda-marco { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 10.4; min-height: 0; margin: 0; padding: 7px; border: 7px solid #8a5230; border-color: #a5683c #7f4a2a #6d3e22 #96592f; border-radius: 6px; background: #fff6e4;
+  box-shadow: 0 6px 14px rgb(20 12 4 / .28), inset 0 0 0 1px rgb(60 30 10 / .25); overflow: hidden; }
+button.fda-marco:hover { background: #fffdf6; }
+.fda-foto { display: block; width: 100%; height: 100%; background-size: cover; background-position: 50% 50%; }
+.fda-foto text { font-family: var(--serif); font-weight: 700; fill: #b5472f; font-variant-numeric: lining-nums; }
+.fda-espera .fda-marco { border-style: dashed; border-color: var(--s3); background: var(--s2); box-shadow: none; }
+.fda-espera b { color: var(--txt2); }
+#d-foto-ano { width: min(76rem, calc(100vw - 24px), calc((100dvh - 210px) * 1.6)); min-width: min(20rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: clamp(12px, 2vw, 24px); overscroll-behavior: contain; }
+#d-foto-ano .dt-cab { margin-bottom: 12px; }
+#fda-t { margin: 0; font: 600 1.4rem/1.1 var(--serif); font-variant-numeric: lining-nums; }
+.fda-grande { aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; background: #6cc3d2; }
+.fda-pie { display: flex; align-items: center; gap: 8px 14px; margin-top: 12px; }
+.fda-pie p { flex: 1; margin: 0; font-size: 0.9375rem; line-height: 1.4; color: var(--txt2); }
+.fda-guarda { min-height: var(--toque); padding: 8px 24px; border: 0; border-radius: 24px; background: #ff983d; color: #231405; font: 690 1rem/1.2 var(--sans); cursor: pointer; }
+.fda-guarda[aria-busy] { cursor: progress; }
+.fda-pasos { display: flex; gap: 6px; }
+.fda-pasos[hidden] { display: none; }
+.fda-pasos button:disabled { opacity: .4; }
+@media (min-width: 1000px) { .fda-pared li { flex-basis: 10.8rem; } }
+@media (max-width: 699px) { .fda-espera { display: none; } }
+@media (max-height: 520px) and (min-width: 560px) {
+  #d-foto-ano { width: min(54rem, 94vw); padding: 12px 14px; }
+  #d-foto-ano[open] { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(11rem, 1fr); grid-template-rows: auto 1fr; column-gap: 16px; }
+  #d-foto-ano .dt-cab { grid-area: 1 / 2; margin: 0; flex-wrap: wrap; }
+  .fda-grande { grid-area: 1 / 1 / 3 / 2; align-self: center; }
+  .fda-pie { grid-area: 2 / 2; flex-wrap: wrap; align-content: flex-end; margin: 0; }
+  .fda-pie p { order: -1; flex: 1 0 100%; }
+  .fda-guarda { flex: 1; padding-inline: 12px; }
+}
+@media (max-width: 480px) { .fda-pie { flex-wrap: wrap; } .fda-pie p { order: -1; flex: 1 0 100%; text-align: center; } .fda-guarda { flex: 1; } }
+
+/* --- (474) Medir entre dos días: dos marcas sobre el gráfico de precio (tramo.js). Lo que queda fuera del tramo se apaga con un velo y
+   lo de dentro no cambia de color. La fecha de cada marca es su asa y va en el renglón de las fechas del eje. */
+#g-medir { justify-content: center; min-width: var(--toque); }
+.g-medidor { position: absolute; z-index: 2; inset: 0 -20px; animation: g-entra .2s ease-out; cursor: ew-resize; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.gm-velo { position: absolute; inset: var(--arriba) 0 var(--abajo); background: var(--papel); opacity: .62; transform-origin: left; }
+.gm-velo + .gm-velo { transform-origin: right; }
+.gm-marca { position: absolute; inset: 0 auto 0 0; width: 0; }
+.gm-linea { position: absolute; inset: calc(var(--arriba) - 6px) auto calc(var(--abajo) - 2px) -1px; border-left: 2px solid var(--txt); }
+.gm-punto { position: absolute; top: -6px; left: -6px; width: 12px; height: 12px; border: 2.5px solid var(--txt); border-radius: 50%; background: var(--papel); }
+.gm-asa { position: absolute; bottom: 0; left: 0; display: grid; align-items: end; width: 5.4rem; height: 48px; padding-bottom: 2px; }
+.gm-asa > * { grid-area: 1 / 1; }
+.gm-asa input { width: 100%; height: 48px; margin: 0; opacity: 0; appearance: none; pointer-events: none; }
+.gm-asa b { display: flex; align-items: center; justify-content: space-between; min-height: 25px; padding: 0 9px; border: 1px solid transparent; border-radius: 99px;
+  background: linear-gradient(160deg, #fffcf4 18%, #ffe4ae); color: #09252a; box-shadow: var(--metal); font: 680 .8125rem/1 var(--sans); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+html[data-tema="claro"] .gm-asa b { background: linear-gradient(152deg, #175c60, #08333a); color: #fff9eb; box-shadow: inset 0 1px 1px #abfff9, inset 0 -2px #0d272b; }
+.gm-asa b::before, .gm-asa b::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+.gm-asa b::after { transform: rotate(225deg); }
+.gm-asa input:focus-visible + b { outline: 3px solid var(--naranja-txt); outline-offset: 1px; }
+html[data-contraste="alto"] .gm-linea { left: -1.5px; border-left-width: 3px; }
+/* La lectura del tramo, con la forma de las tres cifras de siempre y en su sitio. Las columnas no dependen de los números y nada salta de
+   renglón: al arrastrar solo cambian las cifras. Las fechas van en su renglón y, donde sobra ancho, son la primera columna. */
+.g-medida { container-type: inline-size; }
+.g-medida .g-resumen { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr); row-gap: 6px; }
+.g-medida .g-resumen > span { min-width: 0; padding-inline: clamp(8px, 3cqi, 24px); white-space: nowrap; }
+.g-medida .g-resumen > span:last-child { padding-right: 0; }
+.g-medida .g-resumen > span:nth-child(2) { padding-left: 0; border-left: 0; }
+.g-medida .g-resumen b { font-variant-numeric: lining-nums tabular-nums; }
+.g-medida .g-resumen > .gm-dias { grid-column: 1 / -1; flex-direction: row; justify-content: start; align-items: baseline; gap: .3em; padding: 0; }
+.g-medida .gm-dias b { font: inherit; font-variant-numeric: lining-nums; color: var(--txt); }
+.g-medida .gm-dias b::before { content: "· "; color: var(--txt2); }
+@container (max-width: 15.9rem) { /* letra muy grande en el teléfono más estrecho: los sats, en otra fila */
+  html[data-letra] .g-medida .g-resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-letra] .g-medida .g-resumen > span:last-child { grid-column: 1 / -1; padding-left: 0; border-left: 0; }
+}
+@container (min-width: 40rem) {
+  .g-medida .g-resumen { grid-template-columns: 1.3fr 1fr .8fr 1.1fr; }
+  .g-medida .g-resumen > .gm-dias { grid-column: auto; flex-direction: column; justify-content: end; align-items: stretch; gap: 4px; padding-right: 24px; }
+  .g-medida .gm-dias b { font: 580 clamp(1.14rem, 5.5vw, 1.6rem)/1.1 var(--serif); }
+  .g-medida .gm-dias b::before { content: none; }
+  .g-medida .g-resumen > span:nth-child(2) { padding-left: 24px; border-left: 1px solid var(--vidrio-medio); }
+}
+.gm-corto { display: none; }
+@media (min-width: 700px) {
+  .g-medidor { inset-inline: 0; }
+  .g-medida { flex: 1 1 22rem; min-width: 0; }
+  #g-medir { flex: none; }
+}
+@media (max-width: 699px) {
+  .mercado { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .mercado > .g-opciones > #g-medir { grid-column: 3; margin-bottom: 4px; }
+  .mercado .rangos { gap: 2px; }
+  .mercado .rangos button { min-width: var(--toque); padding-inline: 6px; }
+  .gm-corto { display: inline; }
+  .gm-largo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Donde los dos no caben junto al rango: a 320 px «Medir» sube al renglón de «En línea», porque entre el rango y el dibujo no va nada
+   (campamento 71). Con letra grande «Ampliar» ya tenía su renglón y ahora lo comparten. */
+@media (max-width: 359px) {
+  html:not([data-letra]) #g-senal { grid-column: 1 / 3; }
+  html:not([data-letra]) .mercado > .g-opciones > #g-ampliar { grid-column: 2 / -1; }
+  html:not([data-letra]) .mercado > .g-opciones > #g-medir { position: relative; z-index: 1; order: -2; margin-block: -18px -10px; }
+}
+@media (max-width: 389px) {
+  html[data-letra] .mercado > .sec-cab > .rangos { grid-column: 1 / -1; justify-self: start; }
+  html[data-letra] .mercado > .g-opciones > #g-ampliar { grid-column: 1 / 3; }
+  html[data-letra] .mercado > .g-opciones > #g-medir { grid-column: 3; }
+}
+@media (max-width: 439px) {
+  html[data-letra="muy-grande"] .mercado > .sec-cab > .rangos { grid-column: 1 / -1; justify-self: start; }
+  html[data-letra="muy-grande"] .mercado > .g-opciones > #g-ampliar { grid-column: 1 / 3; }
+}
+
+/* 475 · La franja del año: doce meses encima de la lista, cada uno con una barrita de lo que hubo. En el monitor cabe un año por página, con
+   sus flechas; en el teléfono se desliza y el año se queda pegado a la izquierda mientras pasan sus meses. Se queda bajo la mini-cabecera al
+   bajar (menos en las pantallas bajas), así la píldora de tinta dice siempre qué mes se está viendo. */
+.franja {
+  --fr-fondo: color-mix(in srgb, var(--arista) 7%, var(--s1));
+  position: relative; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; margin: 9px 0 8px; container: franja / inline-size;
+}
+.franja::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 16px; background: var(--fr-fondo); box-shadow: var(--realce); }
+html[data-contraste="alto"] .franja::after { box-shadow: inset 0 0 0 1px var(--txt2); }
+.franja[hidden] { display: none; }
+.fr-via { position: relative; grid-column: 2; display: flex; margin: 1px; padding: 3px 0; border-radius: 15px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-left: 4rem; scrollbar-width: none; }
+.fr-ano { flex: 0 0 100%; display: flex; min-width: max-content; padding-right: 4px; }
+.fr-ano > b {
+  position: sticky; z-index: 1; left: 0; flex: none; width: 4rem; display: grid; place-items: center; margin-block: -3px;
+  background: linear-gradient(90deg, var(--fr-fondo) calc(100% - 8px), transparent); color: var(--txt); font: 640 1rem/1 var(--serif); font-variant-numeric: lining-nums tabular-nums;
+}
+.fr-mes {
+  position: relative; flex: 1 0 var(--toque); min-height: var(--toque); padding: calc(var(--toque) - 0.8125rem - 7px) 0 7px;
+  border: 0; border-radius: 13px; background: none; color: var(--txt2); font: 640 0.8125rem/1 var(--sans); cursor: pointer; touch-action: manipulation; scroll-snap-align: start;
+}
+.fr-mes small { font-size: 0; } /* el resto del nombre: se oye, no se ve */
+.fr-mes:enabled::before {
+  content: ""; position: absolute; bottom: calc(0.8125rem + 12px); left: calc(50% - 0.375rem); width: 0.75rem; height: var(--fr-alto); border-radius: 3px 3px 1px 1px; background: var(--lumbre);
+}
+.fr-mes:disabled { color: var(--txt3); font-weight: 500; cursor: default; }
+.fr-mes[aria-selected="true"] { background: var(--txt); color: var(--fondo); }
+.fr-mes[aria-selected="true"]::before { background: currentColor; }
+.fr-mes:focus-visible, html[data-contraste="alto"] .fr-mes:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: -1px; }
+.fr-paso { display: none; width: var(--toque); border: 0; border-radius: 16px; background: none; color: var(--txt); cursor: pointer; }
+.fr-paso::before { content: ""; display: block; width: 9px; height: 9px; margin: 0 auto; border: solid currentColor; border-width: 0 0 2.5px 2.5px; transform: translateX(2px) rotate(45deg); }
+#fr-despues { grid-column: 3; }
+#fr-despues::before { transform: translateX(-2px) rotate(-135deg); }
+.fr-paso:disabled { color: var(--s3); cursor: default; }
+@container franja (min-width: 46rem) { .fr-paso:not([hidden]) { display: block; } }
+@container franja (max-width: 46rem) { @media (pointer: fine) { .fr-via { scrollbar-width: thin; } } }
+@media (hover: hover) {
+  .fr-mes:not(:disabled, [aria-selected="true"]):hover, .fr-paso:not(:disabled):hover { background: color-mix(in srgb, var(--txt) 9%, transparent); color: var(--txt); }
+}
+@media (min-height: 600px) {
+  html[data-pestanas]:not([data-tv]) .franja { position: sticky; z-index: 4; top: calc(var(--toque) + env(safe-area-inset-top) + 6px); }
+  html[data-pestanas]:not([data-tv]) .franja::before { content: ""; position: absolute; z-index: -2; inset: -8px -1px auto; height: 24px; background: var(--fondo); } /* la rendija hasta la mini-cabecera */
+}
+/* Lo que recibe el foco en la lista no queda debajo de la franja. */
+.franja:not([hidden]) ~ .lista :is(button, a, summary, input) { scroll-margin-top: calc(var(--toque) + 20px); }
+#ver-antes { margin: 6px 0 10px; }
+#ver-antes[hidden] { display: none; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .fr-llega summary { animation: fr-llega 0.3s ease-out; }
+@keyframes fr-llega { from { opacity: 0.3; transform: translateY(8px); } }
+@media (forced-colors: active) {
+  .fr-mes:enabled::before { background: ButtonText; }
+  .fr-mes[aria-selected="true"] { border: 2px solid Highlight; }
+}
+
 :root { --fin-estilos: 1; }

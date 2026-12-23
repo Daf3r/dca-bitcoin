@@ -20,7 +20,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### El pueblo vive
 
 - **1. Caminan de una escena a otra** (hecha en el [467](campamentos/467-de-una-escena-a-otra-a-pie.md)). Al cambiar la hora, cada quien deja lo que hacía, camina a su nuevo sitio y saluda a quien se encuentra. Es el cambio que más se nota y casi todo lo demás se apoya en él.
-- **2. Juntos, no solo al lado**. La abuela tapa a la osezna con su paraguas. En la cena se pasan los platos. El 17 de junio, el osezno va en hombros. Son gestos entre dos, que hoy casi no hay.
+- **2. Juntos, no solo al lado** (hecha en el [470](campamentos/470-juntos.md)). La abuela tapa a la osezna con su paraguas. En la cena se pasan los platos. El 17 de junio, el osezno va en hombros. Son gestos entre dos, que hoy casi no hay.
 - **3. El farolero sale a trabajar** (hecha en el [468](campamentos/468-detalles-vivos.md)). El osito que vive en la barra de abajo baja a la plaza cuando oscurece y prende los faroles uno por uno. Al terminar vuelve a su lugar en la barra.
 - **4. El perro sigue al cartero** (hecha en el [468](campamentos/468-detalles-vivos.md)). Los animales también caminan: el perro va detrás del cartero, el gato se baja de la banca y la venada entra del bosque con su cría.
 - **5. El pueblo despierta y se duerme** (hecha en el [468](campamentos/468-detalles-vivos.md)). La panadera prende el horno a las cuatro y sale humo. De noche las ventanas se apagan una por una, y la última es la de la maestra.
@@ -89,8 +89,8 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 - **42. ¿Dónde está el gato?** Cada día amanece en otro lado: en el tejado, en el kiosko, detrás de un puesto. Si lo encuentras, maúlla y queda en el cuaderno.
 - **43. La maqueta que giras**. El valle entero visto como una maqueta de mesa: lo giras con el ratón, te acercas y sigues viendo a todos moverse. Por detrás de la montaña todavía no hay nada, así que también habría que construir ese lado.
-- **44. Viaja a cualquier día**. El pueblo tiene fiestas todo el año, pero solo las ves si abres la app ese día. Con esto eliges una fecha y el valle te la enseña.
-- **45. Modo foto**. Se congela el valle, mueves la cámara y la luz, eliges el formato y la guardas. Sirve para tu fondo de 1920 × 1080 o para mandarla a la familia, siempre sin cifras.
+- **44. Viaja a cualquier día** (hecha en el [472](campamentos/472-viajar-por-el-ano.md)). El pueblo tiene fiestas todo el año, pero solo las ves si abres la app ese día. Con esto eliges una fecha y el valle te la enseña.
+- **45. Modo foto** (hecha en el [476](campamentos/476-el-modo-foto.md)). Se congela el valle, mueves la cámara y la luz, eliges el formato y la guardas. Sirve para tu fondo de 1920 × 1080 o para mandarla a la familia, siempre sin cifras.
 - **46. Pesca en la laguna**. Un juego de un minuto con el pescador. A veces sale una mojarra y a veces una bota. Cada pez nuevo queda en el cuaderno de avistamientos.
 - **47. La rockola del pueblo**. Una rockola en la plaza con música propia. Eliges una canción, el músico la toca y los que estén cerca bailan.
 - **48. Stickers del pueblo**. Los vecinos como stickers para mandarlos por mensaje, con sus frases y sin nada del libro. Los guardas desde la app y los usas en el chat de la familia.
@@ -125,17 +125,17 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **66. Nieve en la cumbre** (hecha en el [468](campamentos/468-detalles-vivos.md)). De diciembre a enero nieva allá arriba, solo arriba. Los tres hacen un muñeco, le prestan un gorro y se tiran bolas de nieve.
 - **67. Amanece con neblina** (hecha en el [468](campamentos/468-detalles-vivos.md)). Algunas mañanas de noviembre a enero el pueblo amanece entre neblina y asoman los tejados. Se va levantando sola mientras sube el sol.
 - **68. Súbete al teleférico**. Tocas la cabina y haces el viaje completo por dentro, con alguien del pueblo al lado. Sirve también como paseo tranquilo cuando dejas la app abierta.
-- **69. La fogata del viernes**. Los viernes por la noche encienden una fogata en el prado. El músico toca, los pequeños queman bombones y la abuela cuenta algo.
+- **69. La fogata del viernes** (hecha en el [471](campamentos/471-la-fogata-del-viernes.md)). Los viernes por la noche encienden una fogata en el prado. El músico toca, los pequeños queman bombones y la abuela cuenta algo.
 - **70. La vista desde arriba**. Tocas la cumbre y te sientas con los tres a mirar lo que quedó abajo: el pueblo encendido, el cafetal y el lago.
 - **71. A la altura del gato**. La cámara baja al suelo y sigue al gato por la plaza. Todo se ve enorme. Sería una vista más en «Recorrer el valle».
-- **72. Un día en medio minuto**. Un botón que pasa el día entero en treinta segundos: el sol cruza, las sombras giran, la gente va y viene, se encienden los faroles y salen las estrellas.
+- **72. Un día en medio minuto** (hecha en el [472](campamentos/472-viajar-por-el-ano.md)). Un botón que pasa el día entero en treinta segundos: el sol cruza, las sombras giran, la gente va y viene, se encienden los faroles y salen las estrellas.
 - **73. La tormenta se ve venir**. Antes de llover, una cortina gris cruza el lago y se levanta viento. La gente recoge la ropa, tapa los puestos y corre a los portales. Hoy la lluvia empieza de golpe.
 - **74. El huerto de la abuela**. Detrás de su casa siembra en mayo, y cada mes hay algo distinto: tomates, güisquiles, flor de izote. Cuando cosecha, reparte por la plaza.
 - **75. El mural de la escuela**. Los pequeños pintan una pared. Cada mes agregan un dibujo de lo que pasó en el pueblo y al final del año está llena.
 
 ### Gráficos que se tocan
 
-- **76. Mide entre dos días**. Arrastras dos marcas sobre el gráfico y te dice qué pasó en ese tramo: cuánto cambió el precio, cuántas compras hubo y cuánto juntaste.
+- **76. Mide entre dos días** (hecha en el [474](campamentos/474-medir-entre-dos-dias.md)). Arrastras dos marcas sobre el gráfico y te dice qué pasó en ese tramo: cuánto cambió el precio, cuántas compras hubo y cuánto juntaste.
 - **77. Mira cómo se forma tu promedio**. Las compras caen una por una y la línea del costo promedio sube o baja con cada una. Al principio salta mucho. Después de cincuenta, casi no se mueve.
 - **78. Los farolitos del lago**. Cada compra es un farolito sobre el agua. Vuela más alto si hoy vale más que el día que la hiciste, y flota más bajo si vale menos. Todos tienen el mismo color.
 - **79. El reloj del precio**. Las últimas veinticuatro horas dadas la vuelta como un reloj. El color de fondo es el cielo de esa hora.
@@ -156,7 +156,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **88. La medalla se va tallando**. La próxima medalla no sale de golpe. Está en el taller y se ve cuánto le falta: primero es madera con el dibujo a lápiz y se termina con tu compra número cien.
 - **89. El mismo lugar, el primer día y hoy**. La misma cámara, con todo como estaba tu primer día y como está hoy. Vale para cualquier fecha de tu historia.
 - **90. Cada parada con su letrero**. En cada meta que pasaste queda un letrero de madera con la cifra y el día. Al recorrer el sendero te los vas encontrando.
-- **91. La foto de fin de año**. El 31 el fotógrafo junta a todos y saca una foto. Se cuelga en la pared, al lado de la del año anterior, y la siguiente ya tiene su marco esperando.
+- **91. La foto de fin de año** (hecha en el [469](campamentos/469-la-foto-de-fin-de-ano.md)). El 31 el fotógrafo junta a todos y saca una foto. Se cuelga en la pared, al lado de la del año anterior, y la siguiente ya tiene su marco esperando.
 
 ### Movimientos y anotar
 
@@ -164,7 +164,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **93. Llévame a ese día**. Cada compra pasó en un punto del sendero. Un botón en el comprobante te lleva a ese punto, con la hora y el tiempo que hacía.
 - **94. El recibo sale de la caja**. Al guardar, la panadera marca la venta y el comprobante sale de la máquina. Dura un segundo y se puede saltar.
 - **95. Anota escribiendo una línea**. En la PC, un renglón que entiende «25 ayer» o «40 el 12 a 81000» y enseña cómo lo entendió antes de guardar.
-- **96. La franja del año**. Encima de la lista, una franja con los doce meses. Tocas uno y la lista salta ahí. Con varios años, se desliza.
+- **96. La franja del año** (hecha en el [475](campamentos/475-la-franja-del-ano.md)). Encima de la lista, una franja con los doce meses. Tocas uno y la lista salta ahí. Con varios años, se desliza.
 - **97. El baúl de lo anulado**. Lo que anulas no desaparece: va a un baúl aparte, con la fecha y el motivo si lo escribiste. Hoy está, pero cuesta encontrarlo.
 
 ### Toda la app

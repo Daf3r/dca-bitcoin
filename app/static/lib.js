@@ -7,7 +7,7 @@
 import {
   HITOS_COMPRAS, HITOS_MESES, SEMANA0, aFecha, btc, dfHoy, entero, etapaAnterior, etapaSiguiente,
   etapasHasta, fechaLarga, hitosHasta, hoyISO, importeVisible, medidasConstancia, mesesEntre,
-  metaSiguiente, nfComp, nombreHito, num, rangoEtapa, restarDias, semana, serieGrafico, sumarDias,
+  metaSiguiente, nfComp, nombreHito, num, pct, rangoEtapa, restarDias, semana, serieGrafico, sumarDias,
   sumarMeses, textoMeta, usd, usd0, usdSigno, variacionDelDia,
 } from './calculos-portada.js';
 export {
@@ -1066,6 +1066,85 @@ export function escalaCompras(bajo, alto, precio) {
   return [bajo,alto,precio].map(v => inicio === fin ? .5 : (v - inicio) / (fin - inicio));
 }
 
+/**
+ * (474) Lo que pasó entre dos días del gráfico de precio: cuánto cambió BTC, cuántas compras hubo y cuántos sats se juntaron.
+ * Los dos días cuentan enteros: una compra del primero o del último entra. El precio es el de cada extremo y nunca se toma el del día de al
+ * lado: si ese día no tiene cierre, el cambio queda en null y las compras se cuentan igual. Las ventas, los gastos y los traslados se
+ * quedan fuera, como en el resto de Gráficos.
+ * @typedef {object} Tramo
+ * @property {string} desde AAAA-MM-DD, siempre el más antiguo de los dos
+ * @property {string} hasta AAAA-MM-DD
+ * @property {number} dias los que van de uno a otro (0 si es el mismo)
+ * @property {boolean} hoy el último es la cotización viva y no un cierre
+ * @property {number|null} p0 precio de BTC el primer día
+ * @property {number|null} p1 precio de BTC el último
+ * @property {number|null} cambio en dólares
+ * @property {number|null} pct en porcentaje
+ * @property {number} compras
+ * @property {number} sats
+ */
+/**
+ * @param {string} a una marca, AAAA-MM-DD
+ * @param {string} b la otra: da igual cuál va antes
+ * @param {Array<{fecha: string, p: number, vivo?: boolean}>} serie los precios, por fecha (`serieGrafico`)
+ * @param {Array<{fecha: string, sats: number, tipo?: string, anulada_ts?: number|string|null}>} movimientos
+ * @param {string} [hoy]
+ * @returns {Tramo|null} null si falta alguna de las dos marcas
+ */
+export function medirTramo(a, b, serie, movimientos, hoy = hoyISO()) {
+  if (!a || !b) return null;
+  const [desde, hasta] = a <= b ? [a, b] : [b, a];
+  const precio = (/** @type {string} */ fecha) => {
+    let lo = 0, hi = serie.length - 1;
+    while (lo <= hi) {
+      const m = (lo + hi) >> 1;
+      if (serie[m].fecha === fecha) return serie[m].p > 0 ? serie[m] : null;
+      if (serie[m].fecha < fecha) lo = m + 1; else hi = m - 1;
+    }
+    return null;
+  };
+  let compras = 0, sats = 0;
+  for (const c of movimientos) {
+    if (c.anulada_ts || c.tipo === 'venta' || c.fecha < desde || c.fecha > hasta) continue;
+    compras++;
+    sats += c.sats;
+  }
+  const ini = precio(desde), fin = precio(hasta);
+  // De noche la última vela ya puede llevar la fecha de mañana en UTC: para quien lo lee, la cotización viva es la de hoy.
+  const dia = (/** @type {string} */ f, /** @type {{vivo?: boolean}|null} */ x) => (x?.vivo && f > hoy ? hoy : f);
+  const d0 = dia(desde, ini), d1 = dia(hasta, fin);
+  return {
+    desde: d0, hasta: d1, dias: Math.max(0, Math.round((Date.parse(d1) - Date.parse(d0)) / 864e5)), hoy: Boolean(fin?.vivo),
+    p0: ini?.p ?? null, p1: fin?.p ?? null,
+    cambio: ini && fin ? fin.p - ini.p : null, pct: ini && fin ? (fin.p / ini.p - 1) * 100 : null, compras, sats,
+  };
+}
+
+/**
+ * El tramo, en palabras: las cuatro cifras que se ven y la frase para los lectores de pantalla. `libro`: la voz de quien solo mira.
+ * @param {Tramo} t
+ * @param {boolean} [libro]
+ */
+export function textoMedida(t, libro = false) {
+  const conAnio = (/** @type {string} */ f) => `${fechaCorta(f)} ${f.slice(0, 4)}`;
+  const unDia = t.desde === t.hasta, mismoAnio = t.desde.slice(0, 4) === t.hasta.slice(0, 4);
+  const fechas = unDia ? (t.hoy ? 'Hoy' : conAnio(t.hasta))
+    : t.hoy ? `${conAnio(t.desde)} – hoy` : `${mismoAnio ? fechaCorta(t.desde) : conAnio(t.desde)} – ${conAnio(t.hasta)}`;
+  const dias = unDia ? 'Un solo día' : `${entero(t.dias)} ${t.dias === 1 ? 'día' : 'días'}`;
+  const cambio = t.cambio == null ? null : Math.round(t.cambio);
+  const quieto = !cambio, dolares = usd0(Math.abs(cambio ?? 0));
+  const precio = cambio == null ? { rotulo: 'BTC', cifra: 'Sin cierre', tono: '' }
+    : unDia && quieto ? { rotulo: 'BTC ese día', cifra: usd0(t.p1 ?? 0), tono: '' }
+      : { rotulo: `BTC ${cambio > 0 ? '+' : cambio < 0 ? '−' : ''}${dolares}`, cifra: pct(t.pct ?? 0), tono: quieto ? '' : cambio > 0 ? 'sube' : 'baja' };
+  const cuando = unDia ? `${t.hoy ? 'Hoy' : `El ${fechaHablada(t.hasta)}`}, un solo día`
+    : `Del ${fechaHablada(t.desde)} ${t.hoy ? 'a hoy' : `al ${fechaHablada(t.hasta)}`}, ${dias}`;
+  const btcDijo = cambio == null ? 'Falta el cierre de BTC en uno de los dos días'
+    : quieto ? `BTC ${unDia ? '' : 'quedó igual, '}a ${usd0(t.p1 ?? 0)}`
+      : `BTC ${cambio > 0 ? 'subió' : 'bajó'} ${dolares} (${precio.cifra}), de ${usd0(t.p0 ?? 0)} a ${usd0(t.p1 ?? 0)}`;
+  const juntado = t.compras ? `${libro ? 'Se juntaron' : 'Juntaste'} ${satsConUnidad(t.sats)} en ${entero(t.compras)} ${t.compras === 1 ? 'compra' : 'compras'}` : 'No hubo compras';
+  return { fechas, dias, precio, compras: entero(t.compras), sats: entero(t.sats), frase: `${cuando}. ${btcDijo}. ${juntado}.` };
+}
+
 // ------------------------------------------------------- vistas del gráfico: costo promedio, sats y semanas
 /**
  * Cómo ha ido cambiando tu costo promedio con cada compra (el mismo costo ponderado de `resumen`: invertido neto ÷ sats).
@@ -1251,6 +1330,59 @@ export function agruparPorMes(movs, limite = movs.length) {
     g.resumen = ['compra', 'venta', 'traslado'].filter(cuenta).map((t) => `${cuenta(t)} ${nombre[t][cuenta(t) === 1 ? 0 : 1]}`).join(' · ');
   }
   return grupos;
+}
+
+/**
+ * (Campamento 475) La franja del año: los doce meses de cada año que tiene algo, del más viejo al más nuevo. Cuenta lo que la lista enseña
+ * (los movimientos ya filtrados y en su orden), no los sats: su barrita dice cuánta lista hay ahí. `fila` es la primera fila del mes (−1 si no
+ * hay nada) y `peso` va de 0 a 1 contra el mes que más tiene, con raíz cuadrada: recto, un mes de trescientas compras en plena caída dejaba
+ * a los demás en una raya. El número exacto va en `nombre`. Con menos de dos meses no hay a dónde saltar: `[]`.
+ * @param {{ fecha: string, tipo: 'compra' | 'venta' | 'traslado' }[]} movs
+ * @returns {{ ano: string, meses: { mes: string, nombre: string, n: number, peso: number, fila: number }[] }[]}
+ */
+export function franjaDelAno(movs) {
+  const hay = new Map();
+  movs.forEach((m, fila) => {
+    const mes = m.fecha.slice(0, 7);
+    if (!hay.has(mes)) hay.set(mes, { fila, n: 0, compra: 0, venta: 0, traslado: 0 });
+    const g = hay.get(mes);
+    g.n++;
+    g[m.tipo]++;
+  });
+  if (hay.size < 2) return [];
+  const tope = Math.max(...[...hay.values()].map((g) => g.n));
+  const cuantos = (n, uno, varios) => (n ? [`${entero(n)} ${n === 1 ? uno : varios}`] : []);
+  return [...new Set([...hay.keys()].map((mes) => mes.slice(0, 4)))].sort().map((ano) => ({
+    ano,
+    meses: MESES.map((_, i) => {
+      const mes = `${ano}-${String(i + 1).padStart(2, '0')}`, g = hay.get(mes);
+      const que = g ? [...cuantos(g.compra, 'compra', 'compras'), ...cuantos(g.venta, 'salida', 'salidas'), ...cuantos(g.traslado, 'traslado', 'traslados')].join(', ') : 'sin movimientos';
+      return { mes, nombre: `${tituloMes(mes).toLowerCase()}: ${que}`, n: g?.n ?? 0, peso: g ? Math.sqrt(g.n / tope) : 0, fila: g?.fila ?? -1 };
+    }),
+  }));
+}
+/**
+ * (Campamento 475) Qué filas pintar para llegar a la que se pide. Si ya está y tiene página por debajo, nada cambia. Si cuesta poco (hasta
+ * `tope` filas en total), se amplía lo pintado hacia donde haga falta o se vuelve a pintar desde el principio; si queda lejos (un libro de
+ * miles), la lista empieza en ella.
+ * @param {{ inicio: number, limite: number }} pintado primera fila pintada y la siguiente a la última
+ * @param {number} fila @param {number} paso @param {number} tope
+ * @returns {{ inicio: number, limite: number }}
+ */
+export function tramoHasta({ inicio, limite }, fila, paso, tope) {
+  const desde = Math.min(inicio, fila), hasta = Math.max(limite, fila + paso);
+  if ((desde === inicio && hasta === limite) || hasta - desde <= tope) return { inicio: desde, limite: hasta };
+  return { inicio: fila + paso <= tope ? 0 : fila, limite: fila + paso };
+}
+/**
+ * (Campamento 475) Cuando la lista no empieza por el principio: la fila desde la que seguiría al pedir `paso` más por arriba. Siempre es la
+ * primera de un mes, para no dejar una cabecera sin sus filas; con `paso` 0, la del mes en que cae `inicio`.
+ * @param {{ fecha: string }[]} movs @param {number} inicio @param {number} paso
+ */
+export function inicioDeMes(movs, inicio, paso = 0) {
+  let i = Math.max(0, Math.min(inicio - paso, movs.length - 1));
+  while (i > 0 && movs[i - 1].fecha.slice(0, 7) === movs[i].fecha.slice(0, 7)) i--;
+  return i;
 }
 
 /**

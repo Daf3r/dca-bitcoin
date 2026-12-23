@@ -30,7 +30,7 @@ float prendido(vec3 p, float claro, float suerte){
 }`;
 const LUMBRE = /* glsl */ `
 if (uFaroles > .01) {
-  vec3 nl = normalize((vec4(normal, 0.)*viewMatrix).xyz), suma = vec3(0.); bool villa = vMundo.x < -8. && vMundo.z > 56.;
+  vec3 nl = normalize((vec4(normal, 0.)*viewMatrix).xyz), suma = vec3(0.); bool villa = (vMundo.x < -8. && vMundo.z > 56.) || (vMundo.x < 4. && vMundo.z > 93.); // el prado de la fogata también
   for (int k = 0; k < (villa ? 9 : 8); k++) {
     int i = villa ? (k < 8 ? k : 16) : k + 8;
     vec3 l = uLamp[i].xyz - vMundo; float d = length(l);
