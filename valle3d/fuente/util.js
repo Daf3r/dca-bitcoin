@@ -56,6 +56,8 @@ const col = new T.Color();
 export const tinta = (c) => new T.Color(c);
 export const mezclaColor = (a, b, t) => '#' + new T.Color(a).lerp(new T.Color(b), t).getHexString();
 
+/** Cuánto se redondea todo lo que se modela. En un teléfono, menos (montar.js: `LIGERO`). */
+export const obra = { detalle: 1 };
 /**
  * Junta piezas de colores en una sola geometría: una llamada de dibujo para todo el pueblo.
  * El color puede ser un texto, un par [abajo, arriba] o una función (x, y, z) → texto.
@@ -65,7 +67,7 @@ export class Modelo {
     this.partes = [];
     this.m = new T.Matrix4();
     this.hueso = 0;
-    this.detalle = 1; // menos de 1 quita cortes a todo lo redondo
+    this.detalle = obra.detalle; // menos de 1 quita cortes a todo lo redondo
   }
   /** Todo lo que se ponga dentro de `f` queda movido, girado y a escala. */
   en({ x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, sx = s, sy = s, sz = s }, f) {
