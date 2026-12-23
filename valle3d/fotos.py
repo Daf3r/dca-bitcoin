@@ -27,6 +27,10 @@ FOTOS = {
     'recuerdo-primera': (70, 1, 1, None), 'recuerdo-campamento': (70, 1.06, 1, None), 'recuerdo-sendero': (70, 1, 1, None),
     'recuerdo-racha': (72, 1.12, 1, None), 'recuerdo-lluvia': (70, .9, .72, None), 'recuerdo-bosque': (70, 1.08, 1.05, None),
     'recuerdo-carta': (70, 1, 1, None), 'privado': (74, 1.12, 1.02, None),
+    # El cuaderno de campo y su paseo de noche (fauna.json).
+    **{f'fauna-{k}': (74, 1.16 if k in ('buho', 'luciernagas', 'cusuco') else 1.06 if k in ('conejo', 'rana') else 1, 1, None)
+       for k in 'venado buho gallina colibri ardilla torogoz abeja mariposa perro gato bandada conejo rana luciernagas cusuco'.split()},
+    **{f'paseo-{k}': (74, 1.12, 1.02, None) for k in '1234'},
     # Fondos de pantalla (fondos.json): van a tamaño completo porque se descargan.
     **{f'fondo-{k}{x}': (76, 1.14 if 'noche' in k else 1.04 if 'azul' in k else 1, 1, None)
        for k in 'alba alba-navidad dia dia-navidad ocaso ocaso-navidad azul azul-navidad noche noche-navidad'.split() for x in ('', '-alta')},
@@ -95,3 +99,16 @@ if all(os.path.exists(os.path.join(sys.argv[1], f'foto-{n}.png')) for n in TIRA)
         tira.paste(Image.open(os.path.join(APP, f'foto-{n}.webp')).convert('RGB').resize((288, 162), Image.LANCZOS), (288 * i, 0))
     tira.save(os.path.join(APP, 'foto-luces.webp'), quality=78, method=6)
     print('tira', tira.size)
+
+# Las miniaturas del cuaderno de campo: las quince especies de 250 × 200 en una tira, con el recorte centrado en el animal (sobre 396 de ancho).
+RECORTES = {'venado': (85, 22, 250), 'buho': (72, 38, 200), 'gallina': (85, 45, 200), 'colibri': (75, 45, 230), 'ardilla': (72, 35, 200),
+            'torogoz': (70, 22, 200), 'abeja': (85, 22, 200), 'mariposa': (100, 25, 200), 'perro': (70, 22, 220), 'gato': (80, 18, 210),
+            'bandada': (90, 20, 250), 'conejo': (75, 20, 210), 'rana': (85, 40, 210), 'luciernagas': (80, 45, 270), 'cusuco': (60, 40, 250)}
+if all(os.path.exists(os.path.join(sys.argv[1], f'foto-fauna-{n}.png')) for n in RECORTES):
+    tira = Image.new('RGB', (250 * len(RECORTES), 200))
+    for i, (n, (x, y, w)) in enumerate(RECORTES.items()):
+        k = 720 / 396
+        caja = [round(v * k) for v in (x, y, x + w, y + w * .8)]
+        tira.paste(Image.open(os.path.join(APP, f'foto-fauna-{n}.webp')).convert('RGB').crop(caja).resize((250, 200), Image.LANCZOS), (250 * i, 0))
+    tira.save(os.path.join(APP, 'foto-especies.webp'), quality=76, method=6)
+    print('especies', tira.size)

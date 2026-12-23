@@ -78,7 +78,7 @@ const SITIO = {
   colibri: { alto: 1.5, p: [FX - 1.12, 0.66, FZ + 0.16], ry: 1.5 },
   ardilla: { alto: 1.75, p: [TX, ALTO_TOCON, TZ + 0.1], ry: 0.35 },
   torogoz: { alto: 2.6, p: [TX - 0.44, ALTO_TOCON - 0.2, TZ + 0.26], ry: 0.12 },
-  abeja: { alto: 1.05, p: [FX - 0.5, 1.1, FZ + 0.5] },
+  abeja: { alto: 1.05, p: [FX - 0.5, 1.3, FZ + 0.85] },
   mariposa: { alto: 1.3, p: [FX - 0.02, 1.4, FZ + 0.24], ry: 0.1 },
   perro: { alto: 2.4, p: [0, 0, -0.1], ry: 0.16, s: 1.75 },
   gato: { alto: 1.95, p: [TX, ALTO_TOCON, TZ], ry: 0.2 },

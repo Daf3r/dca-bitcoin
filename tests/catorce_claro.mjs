@@ -14,7 +14,7 @@ for(const [id,,gesto] of visitantes){
   const animal=figuraFauna(id);
   assert.ok(animal.includes('fa-'+gesto),'movimiento de '+id);
   assert.ok(!animal.includes(' id=')&&!animal.includes('style='),'las siluetas se reutilizan en el cuaderno');
-  for(const epoca of ['seca','lluviosa'])assert.ok(paraje(id,false,epoca).includes('fa-'+gesto));
+  for(const epoca of ['seca','lluviosa'])assert.ok(paraje(id,epoca).includes('fa-'+gesto));
 }
 const s=await servidor('portafolio'),b=await chromium.launch();
 try{
