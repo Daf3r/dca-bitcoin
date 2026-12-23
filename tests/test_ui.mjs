@@ -13739,7 +13739,8 @@ try {
   await bloque(async () => {
     const srv = await servidor('anio');
     const cerrarTodo = async (p) => { for (let k = 0; k < 4 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
-    const listo = (p) => p.waitForFunction(() => document.querySelector('#d-precio[open] .dpr-linea'), null, { timeout: 8000 });
+    // Con la línea dibujada y el panel ya abierto del todo: crece al salir, y a medio abrir sus botones miden menos.
+    const listo = (p) => p.waitForFunction(() => document.querySelector('#d-precio[open] .dpr-linea') && ['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(document.getElementById('d-precio')).transform), null, { timeout: 8000 });
     try {
       for (const [w, h, cuenta] of [[1920, 1080, ADMIN], [390, 844, ADMIN], [320, 568, LECTOR]]) {
         const { ctx, p, consola } = await entrar(navegador, srv, cuenta, { hora: 10, pestanas: true, viewport: { width: w, height: h }, ...(w > 1000 ? { isMobile: false, hasTouch: false } : {}) });

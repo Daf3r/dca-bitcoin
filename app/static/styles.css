@@ -10338,6 +10338,7 @@ html[data-escena-fuera] .huella-tiempo *, .escena[data-desliza] .huella-tiempo *
 /* 82 · Almanaque. En pantallas anchas el índice queda junto al dibujo. */
 #pu-escuchar { margin-inline-end: 12px; min-height: var(--toque); }
 #pu-fiestas, #pu-retrato { text-align: start; min-height: var(--toque); margin: 2px 0 -10px; }
+#pu-fiestas { margin-inline-end: 18px; }
 #d-almanaque { padding: 0; width: min(54rem, calc(100vw - 16px)); max-height: 94dvh; overflow: hidden; }
 #d-almanaque[open] { display: flex; flex-direction: column; }
 #d-almanaque::backdrop { backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2); }
@@ -17131,6 +17132,18 @@ html[data-cielo="noche"] [class*="foto-lugar-"] { background-color: #1c3558; }
   #d-postales #po-motivos { margin-top:8px; grid-template-columns:1fr 1fr; }
   #d-postales footer { margin-top:12px; align-content:start; }
   #d-cartas .cl-mesa { align-items:start; }
+  #d-recuerdo { width:min(58rem,94vw); padding-block:12px; }
+  #d-recuerdo[open] { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); grid-template-rows:auto auto auto auto 1fr; column-gap:18px; }
+  #d-recuerdo > * { grid-column:2; }
+  #d-recuerdo > .dt-cab { grid-column:1/-1; }
+  #d-recuerdo #dr-dia { margin-top:8px; }
+  #d-recuerdo #dr-arte { grid-column:1; grid-row:2/span 4; margin-top:8px; align-self:start; }
+  #d-recuerdo #dr-luces { grid-template-columns:1fr 1fr; width:100%; margin:0; }
+  #d-recuerdo #dr-nota { margin-block:10px; }
+  #d-grabado[open] { display:grid; width:min(60rem,94vw); height:min(24rem,92dvh); max-height:none; grid-template-columns:minmax(0,1fr) 15rem; grid-template-rows:auto 1fr; }
+  #d-grabado > .gb-cab { grid-area:1/2; align-items:flex-start; flex-wrap:nowrap; }
+  #d-grabado > #gb-vista { grid-area:1/1/3/2; height:100%; max-height:none; margin:0; }
+  #d-grabado > .gb-acciones { grid-area:2/2; flex-direction:column; align-items:stretch; justify-content:flex-end; }
   #d-cartas #cl-arte { position:sticky; top:4px; margin:0 auto; }
 }
 :root { --fin-estilos: 1; }
