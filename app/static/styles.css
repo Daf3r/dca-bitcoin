@@ -5574,7 +5574,7 @@ html[data-fiesta="patrias"] .v-patrias { display: inline; }
 .dh-peli { display: grid; gap: 10px 18px; margin: 0 0 16px; padding: 16px 18px 18px; border-radius: 22px;
   background-color: var(--s1); background-image: var(--velo-tarjeta); box-shadow: inset 0 1px 0 var(--filo), var(--sombra); }
 .dh-peli[hidden] { display: none; }
-.historia-pg .dh-peli h3 { margin: 0; font: 500 1.25rem/1.2 var(--serif); color: var(--txt); }
+.historia-pg .dh-peli h3 { text-wrap: balance; margin: 0; font: 500 1.25rem/1.2 var(--serif); color: var(--txt); }
 .dh-peli-txt p { margin: 3px 0 0; font-size: 0.9375rem; line-height: 1.45; color: var(--txt2); }
 .dh-peli-ver { justify-self: start; padding: 0 22px 0 18px; }
 .dh-peli-ver .ico { width: 1.05em; height: 1.05em; color: var(--naranja-txt); }
@@ -7355,21 +7355,6 @@ html[data-efectos="ninguno"] .dh-sec { transition: none; }
 }
 /* (68) En el dock, «Historia» empieza más cerca de la mini-cabecera (su título no necesita el aire que piden los selectores de arriba de las otras pestañas). */
 @media (max-width: 1099px) { html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="historia"] { padding-top: 4px; } }
-/* (68) La cordillera de los años, al pie de la portada de «Historia»: un pico por año (un recorte, quieto), su cifra encima y el año al
-   pie; el de este año, en naranja. Al llegar a la pestaña los picos se levantan uno tras otro (solo `transform`; con «ninguno», quietos). */
-.dh-cord-k { margin: 12px 16px 0; color: var(--txt3); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; }
-.dh-cord-k[hidden], .dh-cordillera[hidden] { display: none; }
-.dh-cordillera { display: flex; align-items: flex-end; height: 132px; padding: 0 10px; }
-.dh-pico { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; margin-inline: -3%; }
-.dh-pico b { margin-bottom: 3px; color: var(--txt2); font: 600 0.75rem/1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dh-pico i { flex: none; width: 100%; transform-origin: 50% 100%; background: linear-gradient(180deg, color-mix(in srgb, var(--txt3) 62%, var(--s1)), color-mix(in srgb, var(--txt3) 24%, var(--s1)));
-  clip-path: polygon(0 100%, 30% 26%, 40% 40%, 56% 0, 70% 34%, 78% 26%, 100% 100%); }
-.dh-pico:nth-child(even) i { clip-path: polygon(0 100%, 24% 32%, 34% 44%, 48% 0, 62% 30%, 72% 20%, 100% 100%); }
-.dh-pico.hoy i { background: linear-gradient(180deg, var(--naranja), color-mix(in srgb, var(--naranja) 45%, var(--s1))); }
-.dh-pico.hoy b { color: var(--txt); }
-.dh-pico small { flex: none; height: 26px; display: grid; place-items: center; width: 100%; color: var(--txt2); font-size: 0.75rem; font-variant-numeric: tabular-nums; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--s3) 70%, transparent); }
-.dh-cordillera[data-n="8"] b, .dh-cordillera[data-n="9"] b, .dh-cordillera[data-n="10"] b, .dh-cordillera[data-n="11"] b, .dh-cordillera[data-n="12"] b { font-size: 0.625rem; letter-spacing: -0.03em; }
-@media (min-width: 700px) { .dh-cord-k { margin: 14px 22px 0; } .dh-cordillera { height: 150px; padding: 0 16px; } }
 @keyframes dh-sube { from { transform:scaleY(.12); } }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos] .dh-cordillera[data-aparece] .dh-pico {
@@ -7381,7 +7366,6 @@ html[data-efectos="ninguno"] .dh-sec { transition: none; }
     &:nth-child(n+6) i { animation-delay:.25s; }
   }
 }
-@media (forced-colors: active) { .dh-pico i { background: CanvasText; } .dh-pico.hoy i { background: Highlight; } }
 /* (68) El segundero del reloj del bloque: una cuenta de bronce que da la vuelta al aro cada minuto (un giro del grupo dentro de su SVG
    pequeño; solo con «todos» y solo con «Gráficos» a la vista: en otra pestaña la tarjeta no se pinta). Con menos efectos no sale. */
 .rr-orbita { display: none; transform-origin: 60px 60px; }
@@ -7391,7 +7375,6 @@ html[data-efectos="todos"] .red-reloj:not(.sin-hora) .rr-orbita { display: block
 @media (max-width: 359px) {
   html[data-pestanas]:not([data-tv]) .pestanas::before { left: -24px; width: 48px; }
   html[data-pestanas]:not([data-tv]) .pestanas { padding-inline: 6px; }
-  .dh-pico b { font-size: 0.6875rem; letter-spacing: -0.03em; }
 }
 .dh-vistas button { padding-inline: 10px; }
 
@@ -7495,9 +7478,6 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-fiesta-hito] .
 #cam-oir { min-height: var(--toque); padding: 0 10px; border-radius: 99px; }
 #cam-oir[hidden] { display: none; }
 #cam-oir[aria-pressed="true"] { background: var(--txt); color: var(--fondo); text-decoration: none; }
-
-/* (69 · 82) En escritorio la cordillera de los años respira: más alta, para que los picos no queden chatos junto a la portada. */
-@media (min-width: 1100px) { .dh-cordillera { height: 196px; } }
 
 /* ================================================================ Campamento 71 · pulido de las pestañas */
 /* Una pasada sobre Resumen, Gráficos, Historia y Movimientos, a partir de capturas reales en todos los tamaños. Nada cambia de sitio
@@ -8451,43 +8431,6 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
   56% { transform:scaleY(.9); }
 }
 @keyframes po-vapor { 0% { opacity: 0; } 30% { opacity: 0.85; } 100% { opacity: 0; transform: translate(6px, -17px); } }
-
-/* El año de mayor volumen ocupa toda la altura disponible bajo la cifra.
-   Los picos comparten la misma escala y la misma línea de base. */
-.dh-cordillera { --rotulos:calc(32px + .75rem); container:cordillera / inline-size; }
-#dh-cifras:has(+ .dh-cord-k:not([hidden])) { border-radius:0; }
-@container cordillera (max-width: 32rem) {
-  .dh-cordillera:has(> :nth-child(8)) .dh-pico { --rotulos:calc(30px + 3.2rem); }
-  .dh-cordillera:has(> :nth-child(8)) .dh-pico b { writing-mode:vertical-rl; transform:rotate(180deg); font-size:max(11px,.65rem); }
-  .dh-cordillera:has(> :nth-child(8)) .dh-pico small { font-size:min(11px,4cqi); }
-}
-@container cordillera (max-width: 18.5rem) {
-  .dh-cordillera:has(> :nth-child(6)) .dh-pico { --rotulos:calc(30px + 3.2rem); }
-  .dh-cordillera:has(> :nth-child(6)) .dh-pico b { writing-mode:vertical-rl; transform:rotate(180deg); font-size:max(11px,.65rem); }
-}
-@media (max-width:660px) {
-  .dh-cordillera:has(> :nth-child(6)) { height:calc(128px + 3.2rem); }
-}
-/* Luz y facetas en los picos. La altura la sigue decidiendo el dato anual.
-   Un subrayado indica la página abierta, incluso sin distinguir colores. */
-.dh-pico {
-  --po-monte: #4d9695; --po-sombra: #275668; --po-sol: #ffd6a0;
-}
-.dh-pico:nth-child(even) { --po-monte: #68af9e; --po-sombra: #335e6d; }
-.dh-pico.hoy { --po-monte: #ffb355; --po-sombra: #bd542a; --po-sol: #fff1b5; }
-.dh-cordillera .dh-pico i { position: relative; background: linear-gradient(158deg, var(--po-sol), var(--po-monte) 39%, var(--po-sombra)); }
-.dh-pico i::before, .dh-pico i::after { content: ""; position: absolute; inset: 0; }
-.dh-pico i::before {
-  background: linear-gradient(165deg, var(--po-sombra) 35%, transparent);
-  clip-path: polygon(56% 0, 53% 32%, 43% 64%, 53% 53%, 57% 80%, 60% 53%, 74% 100%, 99% 100%, 76% 43%, 73% 54%, 67% 39%);
-}
-.dh-pico:nth-child(even) i::before { transform: translateX(-8%); }
-.dh-pico i::after {
-  background: linear-gradient(120deg, #fff9d9 30%, #ffedd3 51%, #d6edf2 58%, #fff5e5);
-  clip-path: polygon(32% 0, 76% 0, 65% 24%, 60% 20%, 59% 34%, 56% 23%, 53% 28%, 51% 22%, 46% 30%);
-}
-.dh-pico:nth-child(even) i::after { transform: translateX(-8%); }
-.dh-pico[data-leido] small { font-weight: 750; color: var(--txt); text-decoration: underline 2px var(--naranja-txt); text-underline-offset: 3px; }
 
 .dh-bosque {
   grid-column: 1 / -1; container-type: inline-size; min-width: 0;
@@ -17771,5 +17714,79 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-antes[data-llega
 @media (max-width: 340px) { #d-antes .ay-cab h2 { font-size: 1rem; } }
 @media (max-height: 520px) { .ay-cab { padding-top: max(10px, env(safe-area-inset-top)); } .ay-dias { margin-top: -14px; } #d-antes .ay-der { margin-right: 62px; } #d-antes .ay-lado b { font-size: clamp(1rem, 92cqi / ((var(--n, 7) + 5) * 0.55), 1.375rem); } .ay-raya i { top: 60%; } .ay-barra { margin-bottom: max(10px, env(safe-area-inset-bottom)); padding-block: 2px; } }
 @media (forced-colors: active) { .ay-raya::before { background: CanvasText; } .ay-raya i, #d-antes :is(.cierre-libro, .ay-barra) { border: 2px solid CanvasText; } }
+
+/* 488 · La sierra de los años (68): un cerro por año, tan alto como los sats que se sumaron, en el llano junto al bosque. La altura la pone el
+   dato (`i`, por CSSOM) y la foto (valle3d/cerros.mjs) va encima, con su base en el prado: `--foto`, cuánto mide la foto si el cerro mide 1;
+   `--base`, cuánto asoma por debajo. El año de ahora lleva a «Tú» con su bandera. Sigue la hora, como el resto del valle. */
+#dh-cifras:has(+ .dh-cord-k:not([hidden])) { border-radius: 0; }
+.dh-cord-k, .dh-cordillera { --cs-tinta: #12333c; --cs-halo: #e9f6ee; }
+html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) :is(.dh-cord-k, .dh-cordillera) { --cs-tinta: #fff4e4; --cs-halo: #3a2148; }
+html[data-cielo="noche"] :is(.dh-cord-k, .dh-cordillera) { --cs-tinta: #f3f1e6; --cs-halo: #0d1a36; }
+.dh-cord-k { position: relative; z-index: 1; margin: 0 0 -2.6rem; padding: 14px 18px 0; height: 2.6rem; color: var(--cs-tinta); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; pointer-events: none; }
+.dh-cord-k[hidden], .dh-cordillera[hidden] { display: none; }
+.dh-cordillera { --rotulos: calc(6.4rem + 1rem); container: cordillera / inline-size; position: relative; display: flex; align-items: flex-end; height: max(268px, 16.75rem); padding: 0 10px; overflow: hidden;
+  background: url("foto-llano-dia.webp") 34% 100% / max(100%, 78rem) auto no-repeat, linear-gradient(#8ed3dc, #dff1df 62%); }
+html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) .dh-cordillera { background-image: url("foto-llano-tarde.webp"), linear-gradient(#5b3a7c, #ec8a78 58%, #ffbf7d); }
+html[data-cielo="noche"] .dh-cordillera { background-image: url("foto-llano-noche.webp"), linear-gradient(#0d1a3c, #2c3f7c 68%); }
+.dh-pico { position: relative; flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.dh-pico b { position: relative; z-index: 1; margin-bottom: 5px; color: var(--cs-tinta); font: 700 0.875rem/1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 0 3px var(--cs-halo), 0 0 3px var(--cs-halo), 0 0 6px var(--cs-halo); }
+.dh-pico { --oso: 3.3rem; }
+.dh-pico.hoy b { margin-bottom: calc(var(--oso) * 1.18 + 2px); }
+.dh-pico i { position: relative; flex: none; width: 100%; transform-origin: 50% 100%; }
+.dh-pico i::before { content: ""; position: absolute; left: 50%; bottom: calc(var(--base) * -100%); height: calc(var(--foto) * 100%); aspect-ratio: var(--forma); min-width: min(9.5rem, 100%); max-width: max(100%, 15rem); transform: translateX(-50%); background: 50% 100% / 100% 100% no-repeat; pointer-events: none; }
+.dh-pico.hoy i::after { content: ""; position: absolute; left: 50%; bottom: calc(100% - 5px); width: var(--oso); height: calc(var(--oso) * 1.2); transform: translateX(-54%); background: url("foto-cerro-tu-dia.webp") 50% 100% / contain no-repeat; }
+html[data-cielo="noche"] .dh-pico.hoy i::after { background-image: url("foto-cerro-tu-noche.webp"); }
+.dh-pico small { position: relative; z-index: 1; flex: none; height: 1.9rem; display: grid; place-items: center; width: 100%; color: var(--cs-tinta); font-size: 0.875rem; font-weight: 650; font-variant-numeric: tabular-nums; text-shadow: 0 0 3px var(--cs-halo), 0 0 3px var(--cs-halo), 0 0 6px var(--cs-halo); }
+.dh-pico[data-leido] small { font-weight: 800; text-decoration: underline 2px currentColor; text-underline-offset: 3px; }
+[data-cerro="loma-a"] { --foto: 2.6; --base: 0.8667; --forma: 3.2168; }
+[data-cerro="loma-b"] { --foto: 2.4118; --base: 0.7647; --forma: 3.0464; }
+[data-cerro="cerro-a"] { --foto: 1.3636; --base: 0.2955; --forma: 2.0; }
+[data-cerro="cerro-b"] { --foto: 1.381; --base: 0.3095; --forma: 2.1577; }
+[data-cerro="pico-a"] { --foto: 1.2105; --base: 0.1711; --forma: 1.5764; }
+[data-cerro="pico-b"] { --foto: 1.2105; --base: 0.1711; --forma: 1.5764; }
+[data-cerro="loma-a"] i::before { background-image: url("foto-cerro-loma-a-dia.webp"); } [data-cerro="loma-b"] i::before { background-image: url("foto-cerro-loma-b-dia.webp"); }
+[data-cerro="cerro-a"] i::before { background-image: url("foto-cerro-cerro-a-dia.webp"); } [data-cerro="cerro-b"] i::before { background-image: url("foto-cerro-cerro-b-dia.webp"); }
+[data-cerro="pico-a"] i::before { background-image: url("foto-cerro-pico-a-dia.webp"); } [data-cerro="pico-b"] i::before { background-image: url("foto-cerro-pico-b-dia.webp"); }
+html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) [data-cerro="loma-a"] i::before { background-image: url("foto-cerro-loma-a-tarde.webp"); } html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) [data-cerro="loma-b"] i::before { background-image: url("foto-cerro-loma-b-tarde.webp"); }
+html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) [data-cerro="cerro-a"] i::before { background-image: url("foto-cerro-cerro-a-tarde.webp"); } html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) [data-cerro="cerro-b"] i::before { background-image: url("foto-cerro-cerro-b-tarde.webp"); }
+html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) [data-cerro="pico-a"] i::before { background-image: url("foto-cerro-pico-a-tarde.webp"); } html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) [data-cerro="pico-b"] i::before { background-image: url("foto-cerro-pico-b-tarde.webp"); }
+html[data-cielo="noche"] [data-cerro="loma-a"] i::before { background-image: url("foto-cerro-loma-a-noche.webp"); } html[data-cielo="noche"] [data-cerro="loma-b"] i::before { background-image: url("foto-cerro-loma-b-noche.webp"); }
+html[data-cielo="noche"] [data-cerro="cerro-a"] i::before { background-image: url("foto-cerro-cerro-a-noche.webp"); } html[data-cielo="noche"] [data-cerro="cerro-b"] i::before { background-image: url("foto-cerro-cerro-b-noche.webp"); }
+html[data-cielo="noche"] [data-cerro="pico-a"] i::before { background-image: url("foto-cerro-pico-a-noche.webp"); } html[data-cielo="noche"] [data-cerro="pico-b"] i::before { background-image: url("foto-cerro-pico-b-noche.webp"); }
+@media (min-width: 700px) { .dh-cord-k { padding-inline: 24px; } .dh-cordillera { height: max(310px, 19.4rem); padding: 0 24px; } .dh-pico b { font-size: 1rem; } .dh-pico i::before { max-width: max(100%, 22rem); } }
+@container cordillera (max-width: 32rem) {
+  .dh-cordillera:has(> :nth-child(6)) :is(b, small) { font-size: 0.75rem; letter-spacing: -0.02em; }
+  .dh-cordillera:has(> :nth-child(8)) .dh-pico b { writing-mode: vertical-rl; transform: rotate(180deg); }
+  .dh-cordillera:has(> :nth-child(8)) .dh-pico { --oso: 2.1rem; }
+  .dh-cordillera:has(> :nth-child(8)) .dh-pico small { font-size: min(0.75rem, 4cqi); }
+}
+@media (forced-colors: active) { .dh-pico i { background: CanvasText; clip-path: polygon(0 100%, 50% 0, 100% 100%); } .dh-pico i::before, .dh-pico.hoy i::after { display: none; } .dh-pico.hoy i { background: Highlight; } }
+
+/* 488 · Lo que se mira, en dos columnas cuando hay ancho: el dibujo de hoy, la película, el mismo lugar (solo con el valle en 3D) y las fotos
+   de fin de año. Con cuatro marcos o más la pared va entera, y quien se queda sin pareja crece para no dejar hueco. */
+@container historia (min-width: 60rem) {
+  .dh-mira { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .dh-mira > * { margin: 0; }
+  .dh-mira > .dh-peli { grid-template-columns: minmax(0, 1fr) 42%; grid-template-rows: 1fr auto; gap: 14px 22px; align-items: end; min-height: 11.5rem; padding: 20px 0 20px 24px; }
+  .dh-mira > .dh-peli::before { display: none; }
+  .dh-mira > .dh-peli > .dh-peli-txt { align-self: center; }
+  .dh-mira > .dh-peli > .dh-peli-ver { grid-area: 2 / 1; }
+  .dh-mira > .dh-peli > .foto { grid-area: 1 / 2 / 3 / 3; place-self: stretch; width: auto; height: auto; aspect-ratio: auto; margin: -20px 0; border-radius: 0; background-size: cover; background-position: 50% 60%; }
+  #dh-fotos[data-sola] { justify-content: center; }
+  #dh-fotos:has(li:nth-child(4)), #dh-hoy[hidden] ~ #dh-lugar:not([hidden]) ~ #dh-fotos { grid-column: 1 / -1; }
+  .dh-mira:has(> #dh-fotos li:nth-child(4)):has(> #dh-peli[hidden]) > #dh-hoy, .dh-mira:has(> #dh-fotos li:nth-child(4)):has(> #dh-hoy[hidden]):has(> #dh-lugar[hidden]) > #dh-peli { grid-column: 1 / -1; }
+  /* El dibujo de hoy junto a dos tarjetas: de alto, con el dibujo encima y más grande. */
+  .dh-mira:has(> #dh-peli:not([hidden])):is(:has(> #dh-fotos li:nth-child(4)):has(> #dh-lugar:not([hidden])), :has(> #dh-lugar[hidden]):not(:has(> #dh-fotos li:nth-child(4)))) > #dh-hoy {
+    grid-row: span 2; grid-template-columns: minmax(0, 1fr); align-content: space-evenly;
+    & > #dh-hoy-lienzo { justify-self: center; max-width: 24rem; }
+  }
+}
+
+/* En el teléfono, la foto encima y de lado a lado: el título y el botón caben en un renglón. */
+@container historia (max-width: 32rem) {
+  .dh-mira > .dh-peli:has(> .foto) { grid-template-columns: minmax(0, 1fr); padding-top: 0; }
+  .dh-mira > .dh-peli::before { display: none; }
+  .dh-mira > .dh-peli > .foto { grid-area: 1 / 1; justify-self: stretch; width: auto; height: auto; aspect-ratio: 5 / 2; margin: 0 -18px 4px; border-radius: 0; background-size: cover; background-position: 50% 62%; }
+}
 
 :root { --fin-estilos: 1; }

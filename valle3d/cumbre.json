@@ -1,0 +1,4 @@
+[
+{"nombre":"foto-cerro-tu-dia","osos":[{"quien":"tu","x":0,"ry":-0.1,"t":2.2,"junto":[{"que":"bandera","x":-36,"y":47,"z":-12,"ry":3.14,"s":1.3}],"pose":{"saluda":1}}],"vista":{"an":400,"al":440,"x":-14,"y":66,"d":600,"k":1}},
+{"nombre":"foto-cerro-tu-noche","osos":[{"quien":"tu","x":0,"ry":-0.1,"t":2.2,"junto":[{"que":"bandera","x":-36,"y":47,"z":-12,"ry":3.14,"s":1.3}],"pose":{"saluda":1}}],"vista":{"an":400,"al":440,"x":-14,"y":66,"d":600,"k":1,"noche":true}}
+]

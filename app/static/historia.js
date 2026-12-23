@@ -1137,17 +1137,21 @@ function verEseDia(fecha, que) {
   return b;
 }
 
-// (Campamento 68) La cordillera de los años: un pico por año (los doce últimos como mucho), tan alto como los sats que se sumaron ese
-// año; el de este año, en naranja (lo de ahora). Decorativa para la vista y dicha entera en su `aria-label`. Las alturas van por CSSOM.
+// (Campamentos 68 y 488) La sierra de los años: un cerro por año (los doce últimos como mucho), tan alto como los sats que se sumaron ese
+// año; en el de este año está «Tú» con su bandera. Loma, cerro o pico nevado, según su altura; los bajos van delante, para que ninguno tape a
+// otro. Decorativa para la vista y dicha entera en su `aria-label`. Las alturas van por CSSOM.
 function pintarCordillera(anios) {
   const host = $('dh-cordillera'), tope = Math.max(1, ...anios.map((a) => a.comprados));
   $('dh-cord-k').hidden = host.hidden = anios.length < 2;
   if (anios.length < 2) { host.textContent = ''; host.removeAttribute('aria-label'); return; }
   host.dataset.n = String(anios.length);
-  host.replaceChildren(...anios.map((a) => {
+  host.replaceChildren(...anios.map((a, i) => {
     const pico = nodo('span', `dh-pico${a.completo ? '' : ' hoy'}`), monte = nodo('i');
+    const parte = a.comprados / tope;
     pico.dataset.anio = String(a.anio);
-    monte.style.height = a.comprados ? `max(1px, (100% - var(--rotulos)) * ${a.comprados / tope})` : '0px';
+    if (a.comprados > 0) pico.dataset.cerro = `${parte >= 0.55 ? 'pico' : parte >= 0.2 ? 'cerro' : 'loma'}-${i % 2 ? 'a' : 'b'}`;
+    pico.style.zIndex = String(20 - Math.round(parte * 18));
+    monte.style.height = a.comprados ? `max(1px, (100% - var(--rotulos)) * ${parte})` : '0px';
     pico.append(nodo('b', null, a.comprados > 0 ? compacto(a.comprados) : '—'), monte, nodo('small', null, anios.length > 7 ? `’${String(a.anio).slice(2)}` : String(a.anio)));
     return pico;
   }));
