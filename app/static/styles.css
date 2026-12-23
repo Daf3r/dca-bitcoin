@@ -17814,4 +17814,74 @@ html[data-cielo="noche"] [data-cerro="pico-a"] i::before { background-image: url
 .rv-pasos svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) { .rv-pasos button[aria-label]:not(:disabled):hover { background: #ffffff33; } }
 
+/* 492 · La bodega: tres repisas, una por mes. En el teléfono se deslizan; en el monitor son un mueble al lado de la lista, que la acompaña al bajar.
+   Cada repisa es un recorte de la misma foto (bodega.js y `valle3d/bodega.json`), en su proporción de 960 × 300: el estante está al 81% de su alto. */
+.bodega { --bo-filas: 1; position: relative; grid-column: 1 / -1; min-width: 0; }
+.bodega[hidden] { display: none; }
+.bo-rotulo { display: none; }
+.bo-via { display: flex; gap: 10px; margin-inline: -2px; padding: 2px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 16px; }
+.bo-repisa { position: relative; flex: 0 0 calc(100% - 26px); aspect-ratio: 960 / 300; scroll-snap-align: start; border-radius: 14px; overflow: hidden; background: #6b3f29 url("foto-bodega-repisa.webp") center / 100% 100% no-repeat; box-shadow: 0 1px 2px #2a150833, 0 6px 14px -8px #2a150880; }
+.bo-repisa:only-child { flex-basis: 100%; }
+.bo-via:empty::before { content: ""; flex: 0 0 calc(100% - 26px); aspect-ratio: 960 / 300; border-radius: 14px; background: #6b3f29 url("foto-bodega-repisa.webp") center / 100% 100% no-repeat; }
+.bo-sacos { position: absolute; inset: 3% 9.5% 18.5%; display: flex; justify-content: space-evenly; align-items: flex-end; container-type: size; }
+.bo-fondo { inset: 0 12% 27%; filter: brightness(.86); }
+/* Todo el alto de la repisa se toca. El saquito mide lo que diga su talla, sin pasarse de su sitio más que un poco. */
+.bo-saco { position: relative; flex: 1 1 0; min-width: 0; max-width: 6rem; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.bo-saco::before, .bo-saco::after { content: ""; position: absolute; left: 50%; bottom: 0; }
+.bo-saco::before { height: calc(min(98cqh, 100cqw / var(--bo-n) * 1.26) * var(--bo-talla)); aspect-ratio: 96 / 88; z-index: 1; background: url("foto-saquitos.webp") 0 100% / 300% 100% no-repeat; transform: translateX(-50%); transform-origin: 50% 100%; }
+.bo-saco::after { width: calc(min(98cqh, 100cqw / var(--bo-n) * 1.26) * var(--bo-talla) * 1.02); height: 9%; bottom: -3%; border-radius: 50%; background: radial-gradient(closest-side, #2a1206b0, #2a120600); transform: translateX(-46%); }
+.bo-saco[data-tela="1"]::before { background-position-x: 50%; }
+.bo-saco[data-tela="2"]::before { background-position-x: 100%; }
+/* Una venta es un saquito que ya no está: queda su sitio marcado. */
+.bo-saco[data-venta]::before { box-sizing: border-box; width: auto; height: calc(min(80cqh, 100cqw / var(--bo-n) * 1.02) * var(--bo-talla)); background: #ffe9c414; border: 2px dashed #ffe0b0c0; border-radius: 46% 46% 34% 34% / 58% 58% 30% 30%; }
+.bo-saco[data-venta]::after { display: none; }
+.bo-placa { position: absolute; z-index: 2; left: 9.5%; bottom: 1.2%; margin: 0; max-width: 81%; padding: 1px 8px 2px; overflow: hidden; text-overflow: ellipsis; border-radius: 4px; background: #fbe8c4; color: #5a2a10; box-shadow: 0 1px 0 #fff6, 0 2px 4px #2a120680; font: 600 .75rem/1.2 var(--serif); white-space: nowrap; }
+.bo-placa:has(+ .bo-faltan) { max-width: calc(81% - 4.9rem); }
+.bo-faltan { position: absolute; z-index: 2; right: 9.5%; bottom: 1.2%; padding: 1px 8px 2px; border-radius: 4px; background: #5a2f1a; color: #ffe9c4; font-size: .75rem; line-height: 1.2; white-space: nowrap; }
+.bo-saco:focus-visible { outline: 3px solid #fff; outline-offset: -3px; border-radius: 12px; box-shadow: inset 0 0 0 5px #5a2a10; }
+@media (max-width: 380px) { html[data-letra="muy-grande"] { .bo-faltan { display: none; } .bo-placa { max-width: 81% !important; } } }
+@media (min-width: 640px) { .bo-repisa, .bo-via:empty::before { flex-basis: 46.5%; } }
+@media (min-width: 1100px) { html[data-pestanas] .cuerpo[data-pestana="movimientos"] .bodega { margin-bottom: 4px; } }
+@media (min-width: 1400px) {
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(#bodega:not([hidden])) { max-width: 1384px; padding-inline: 20px; }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] .col-lateral:has(#bodega:not([hidden])) { max-width: none; display: grid; grid-template-columns: 26.25rem minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(#bodega:not([hidden])) > .pie { width: 100%; max-width: calc(100% - 26.25rem - 28px); margin-inline: auto 0; }
+  html[data-pestanas]:not([data-tv]) .bodega:not([hidden]) ~ .compras { grid-area: 1 / 2; }
+  html[data-pestanas]:not([data-tv]) .bodega { --bo-filas: 2; grid-area: 1 / 1; margin: 0; aspect-ratio: 960 / 1400; border-radius: 18px; overflow: hidden; background: #6b3f29 url("foto-bodega.webp") center / 100% 100% no-repeat; box-shadow: 0 2px 4px #2a150833, 0 18px 34px -18px #2a1508a0; }
+  html[data-pestanas]:not([data-tv]) :is(.bo-via, .bo-repisa) { position: absolute; margin: 0; padding: 0; border-radius: 0; }
+  html[data-pestanas]:not([data-tv]) .bo-via { inset: 0; display: block; overflow: visible; }
+  html[data-pestanas]:not([data-tv]) .bo-via:empty::before { display: none; }
+  html[data-pestanas]:not([data-tv]) .bo-repisa { inset: 22.8% 0 auto; height: 21.43%; aspect-ratio: auto; background: none; box-shadow: none; overflow: visible; }
+  html[data-pestanas]:not([data-tv]) .bo-repisa:nth-child(2) { top: 44.1%; }
+  html[data-pestanas]:not([data-tv]) .bo-repisa:nth-child(3) { top: 65.4%; }
+  html[data-pestanas]:not([data-tv]) .bo-rotulo { display: grid; place-items: center; position: absolute; inset: 11.2% 23.5% auto; height: 6.1%; margin: 0; color: #5a2a10; font: 600 1.05rem/1 var(--serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  html[data-pestanas]:not([data-tv]) .bo-placa { padding: 2px 9px 3px; font-size: .8rem; transition: background-color .2s, color .2s; }
+  html[data-pestanas]:not([data-tv]) .bo-repisa[data-leyendo] .bo-placa { background: #ffc24a; }
+}
+@media (min-width: 1400px) and (min-height: 760px) { html[data-pestanas]:not([data-tv]) .bodega { position: sticky; top: calc(var(--toque) + env(safe-area-inset-top) + 14px); } }
+@media (min-width: 1600px) and (min-height: 860px) {
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(#bodega:not([hidden])) { max-width: 1450px; }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] .col-lateral:has(#bodega:not([hidden])) { grid-template-columns: 30.25rem minmax(0, 1fr); }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(#bodega:not([hidden])) > .pie { max-width: calc(100% - 30.25rem - 28px); }
+}
+/* De noche, el cuarto queda a la luz de sus dos faroles. */
+html[data-cielo="noche"] .bo-repisa { background-image: linear-gradient(#1a090466, #1a090433), url("foto-bodega-repisa.webp"); }
+html[data-cielo="noche"] .bo-via { filter: brightness(.94); }
+@media (min-width: 1400px) {
+  html[data-cielo="noche"][data-pestanas]:not([data-tv]) .bodega { background-image: radial-gradient(circle at 15.2% 15%, #ffc76a8c, #ffa8484d 6%, #ff9a3a1f 15%, #ff9a3a00 27%), radial-gradient(circle at 84.8% 15%, #ffc76a8c, #ffa8484d 6%, #ff9a3a1f 15%, #ff9a3a00 27%), linear-gradient(#1a090459, #1a090480), url("foto-bodega.webp"); }
+  html[data-cielo="noche"][data-pestanas]:not([data-tv]) .bo-repisa { background: none; }
+}
+html[data-contraste="alto"] :is(.bo-placa, .bo-faltan) { outline: 2px solid #2a1206; }
+/* El saquito que se señala (o el de la fila que se señala en la lista) da un saltito, y el recién anotado cae en su sitio. */
+.bo-saco::before { transition: transform .22s cubic-bezier(.34, 1.56, .64, 1); }
+:is(.bo-saco:focus-visible, .bo-saco[data-asoma])::before { transform: translateX(-50%) translateY(-7%) rotate(-3deg); }
+@media (hover: hover) { .bo-saco:hover::before { transform: translateX(-50%) translateY(-7%) rotate(-3deg); } }
+@keyframes bo-llega { from { opacity: 0; transform: translateY(-10px); } }
+@keyframes bo-cae { 0% { opacity: 0; transform: translateY(-46px) rotate(-7deg); } 45% { opacity: 1; transform: translateY(0) rotate(0); } 62% { transform: translateY(-7px) rotate(2deg); } 80%, 100% { transform: none; } }
+html[data-efectos="todos"] .bo-saco { animation: bo-llega .32s ease-out backwards; }
+html[data-efectos="todos"] .bo-repisa:nth-child(2) .bo-saco { animation-delay: .05s; }
+html[data-efectos="todos"] .bo-repisa:nth-child(3) .bo-saco { animation-delay: .1s; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .bo-saco[data-nuevo] { animation: bo-cae .9s ease-in .25s backwards; }
+html[data-efectos="ninguno"] .bo-saco::before { transition: none; }
+
 :root { --fin-estilos: 1; }

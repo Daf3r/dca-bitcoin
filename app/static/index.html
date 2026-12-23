@@ -1126,6 +1126,13 @@
        final de la barra (campamento 62, `#barra`); en escritorio «todo junto», va aquí, pegajoso. -->
   <button class="anotar" type="button" id="anotar"><svg class="an-mas" aria-hidden="true" focusable="false"><use href="#i-sumar"/></svg><span class="an-txt"><span class="an-t">Anotar</span><span class="an-c"> compra</span></span></button>
 
+  <!-- (Campamento 492) La bodega: una repisa por mes y un saquito por compra. En el monitor es un mueble al lado de la lista; en el teléfono, sus
+       repisas se deslizan. La llena `bodega.js`; ordenada por monto o sin compras, no sale. -->
+  <section class="bodega" id="bodega" aria-label="La bodega: cada compra es un saquito, y su tamaño, los sats que juntó" hidden data-p="movimientos">
+    <p class="bo-rotulo" id="bo-rotulo" aria-hidden="true">La bodega</p>
+    <div class="bo-via" id="bo-via"></div>
+  </section>
+
   <section class="compras" id="compras" aria-labelledby="t-compras" data-p="movimientos">
     <button class="enlace" id="periodo-volver" type="button" hidden></button>
     <button class="enlace" id="db-volver" type="button" aria-haspopup="dialog" hidden>← Volver a los bosques</button>

@@ -233,3 +233,16 @@ for n, (k, x, y, w) in enumerate(MESES):
     tira.paste(foto.resize((256, 115), Image.LANCZOS, box=(x * e, y * e, (x + w) * e, min(foto.height, (y + w * 115 / 256) * e))), (n * 256, 0))
 tira.save(os.path.join(APP, 'foto-meses.webp'), quality=74, method=6)
 print('meses')
+
+# (492) La bodega de Movimientos: el mueble entero, una repisa suelta (recortada de él) para el teléfono, y los tres saquitos en una tira.
+ruta = os.path.join(sys.argv[1], 'bodega.png')
+if os.path.exists(ruta):
+    mueble = Image.open(ruta).convert('RGB')
+    e = mueble.width / 960
+    mueble.resize((880, round(880 * mueble.height / mueble.width)), Image.LANCZOS).save(os.path.join(APP, 'foto-bodega.webp'), quality=80, method=6)
+    mueble.crop((0, round(617 * e), mueble.width, round(917 * e))).resize((960, 300), Image.LANCZOS).save(os.path.join(APP, 'foto-bodega-repisa.webp'), quality=80, method=6)
+    tira = Image.new('RGBA', (3 * 288, 264))
+    for n in range(3):
+        tira.paste(Image.open(os.path.join(sys.argv[1], f'saquito-{n}.png')).convert('RGBA').resize((288, 264), Image.LANCZOS), (n * 288, 0))
+    tira.save(os.path.join(APP, 'foto-saquitos.webp'), quality=84, alpha_quality=92, method=6)
+    print('bodega')

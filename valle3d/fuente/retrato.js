@@ -2,6 +2,7 @@
 // manos y movimientos. No entra en la app: `node retratos.mjs`.
 import * as T from 'three';
 import { animal } from './animales.js';
+import { BODEGA } from './bodega.js';
 import { pinoDelMes } from './bosque.js';
 import { cabinaDeCable, locomotora, tolva, vagonDeBloque, vapor } from './graficos.js';
 import { calidad, grosor, oso, QUIENES } from './osos.js';
@@ -70,7 +71,7 @@ const dame = (quien, fase, prendas = []) => {
 const toma = (q) => (typeof q === 'string' ? TOMA[q] : q);
 const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 }) => {
   const g = new T.Group();
-  g.add(UTILERIA[que](...con));
+  g.add((UTILERIA[que] ?? BODEGA[que])(...con));
   g.position.set(x, y, z);
   g.rotation.set(rx, ry, rz);
   g.scale.setScalar(s);
@@ -80,8 +81,12 @@ const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 
  * Una lista de osos: `[{ quien, x, y, z, s, ry, t, pose, fase, prendas, manos, da, junto, guarda }]`. `manos`: la postura de cada patita; `da`:
  * `[lado, cosa]`, lo que lleva en ella; `junto`: lo que está a su lado, en sus medidas. `vista` = { an, al, x, y, d, sube, gira, lente }.
  */
-window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.12, gira = 0, k = 1, linea = 0.0014, tapa, noche = false, lente = 20, lugar = [] } = {}) => {
+window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.12, gira = 0, k = 1, linea = 0.0014, tapa, noche = false, lente = 20, lugar = [], alcance = 1, faroles = 0 } = {}) => {
   luces(noche);
+  if (faroles) U.uFaroles.value = faroles; // encendidos también de día: es un cuarto cerrado
+  // `alcance`: el sol, más lejos y con más campo, para que un mueble alto tenga todas sus sombras.
+  sol.position.set(70, 150, 160).multiplyScalar(K * alcance);
+  Object.assign(sol.shadow.camera, { left: -300 * K, right: 300 * K, top: 160 * K * alcance, bottom: -60 * K * alcance ** 2, far: 30 * alcance }).updateProjectionMatrix();
   if (tapa) {
     borde.scale.set(20, 6, 4);
     borde.position.set(0, tapa.y * K - 3, tapa.z * K - 2);

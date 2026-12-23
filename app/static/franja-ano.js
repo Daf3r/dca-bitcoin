@@ -6,7 +6,9 @@ import { franjaDelAno } from './lib.js';
 
 const caja = $('franja'), via = $('fr-via'), antes = $('fr-antes'), despues = $('fr-despues');
 let meses = new Map(); // 'AAAA-MM' → su mes, solo los que tienen algo
-let firma = '', marcado = '', ultimo = '', entro = '', viaja = false, plazo = 0, alTocar = null, observador = null;
+let firma = '', marcado = '', ultimo = '', entro = '', viaja = false, plazo = 0, alTocar = null, alMarcar = null, observador = null;
+/** (492) Quién más quiere saber qué mes se está viendo: la bodega. */
+export function avisarMes(f) { alMarcar = f; if (marcado) f(marcado); }
 
 const boton = (mes) => via.querySelector(`[data-mes="${mes}"]`);
 const cabecera = (mes) => document.querySelector(`#lista details[data-balance="${mes}"]`);
@@ -56,6 +58,7 @@ function marcar(mes, suave = true) {
   elegido()?.setAttribute('aria-selected', 'false');
   b.setAttribute('aria-selected', 'true');
   marcado = mes;
+  alMarcar?.(mes);
   if (!via.contains(document.activeElement)) entrada(b);
   acomodar(b, suave);
 }

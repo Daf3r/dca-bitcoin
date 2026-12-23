@@ -1064,6 +1064,13 @@ const aFechaTest = (f) => Date.parse(`${f}T00:00:00Z`);
   eq(g.map((x) => [x.etiqueta, x.resumen]), [['Noviembre 2026', '1 compra'], ['Octubre 2026', '2 compras · 1 venta · 1 traslado'], ['Septiembre 2026', '1 compra']], 'meses: etiqueta y resumen de cada uno');
   eq(agruparPorMes(ordenarMovimientos(m, 'antiguas')).map((x) => x.mes), ['2026-09', '2026-10', '2026-11'], 'meses: respetan el orden dado');
   eq(agruparPorMes([]), [], 'sin movimientos no hay meses');
+  // 492 · La bodega: una repisa por mes, en el orden de la lista; dentro, del saquito más viejo al más nuevo
+  const saca = (clave, fecha, sats, tipo = 'compra') => ({ clave, fecha, sats, tipo });
+  const guarda = L69.repisas([saca('c4', '2026-10-20', 8000), saca('t1', '2026-10-19', 9e6, 'traslado'), saca('c3', '2026-10-02', 1000), saca('c2', '2026-09-30', 27000, 'venta'), saca('c1', '2025-09-01', 1)]);
+  eq(guarda.map((r) => [r.mes, r.nombre, r.corto, r.sacos.map((x) => x.clave).join()]), [['2026-10', 'Octubre 2026 · 2 compras', 'Octubre · 2 compras', 'c3,c4'], ['2026-09', 'Septiembre 2026 · 1 venta', 'Septiembre · 1 venta', 'c2'], ['2025-09', 'Septiembre 2025 · 1 compra', 'Septiembre · 1 compra', 'c1']], 'bodega: por meses, sin los traslados');
+  eq(guarda.flatMap((r) => r.sacos).map((x) => [x.venta, Number(x.talla.toFixed(2))]), [[false, 0.42], [false, 0.84], [true, 1], [false, 0.42]], 'bodega: el doble de alto son ocho veces los sats, y nadie se queda en migas');
+  eq(L69.repisas([saca('c1', '2026-01-01', 5), saca('c2', '2026-01-02', 5), saca('c3', '2026-02-02', 5)]).map((r) => r.sacos.map((x) => x.clave).join()), ['c1,c2', 'c3'], 'bodega: con la lista de más antiguo a más reciente, igual');
+  eq(L69.repisas([saca('t1', '2026-01-01', 5, 'traslado')]), [], 'bodega: sin compras no sale');
   // 475 · La franja del año: doce meses por año, con lo que la lista enseña
   const { franjaDelAno, tramoHasta, inicioDeMes } = L69;
   const [f26] = franjaDelAno(m);
