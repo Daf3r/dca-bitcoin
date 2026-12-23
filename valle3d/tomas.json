@@ -76,5 +76,11 @@
 {"nombre":"foto-dolar-noche","an":1120,"al":600,"dia":{},"foto":{"t":6,"p":[-78,22,124],"o":[-15,25,-40],"fov":40,"horas":["noche"],"altitud":0.62,"reparto":{"sin":["tu"]}}},
 {"nombre":"foto-via-dia","an":1800,"al":950,"dia":{},"foto":{"t":45,"p":[-80,12,62],"o":[-80,10.4,31],"fov":40.56,"horas":["dia"],"altitud":0.62,"reparto":{"sin":["tu"]}}},
 {"nombre":"foto-via-tarde","an":1800,"al":950,"dia":{},"foto":{"t":45,"p":[-80,12,62],"o":[-80,10.4,31],"fov":40.56,"horas":["tarde"],"altitud":0.62,"reparto":{"sin":["tu"]}}},
-{"nombre":"foto-via-noche","an":1800,"al":950,"dia":{},"foto":{"t":45,"p":[-80,12,62],"o":[-80,10.4,31],"fov":40.56,"horas":["noche"],"altitud":0.62,"reparto":{"sin":["tu"]}}}
+{"nombre":"foto-via-noche","an":1800,"al":950,"dia":{},"foto":{"t":45,"p":[-80,12,62],"o":[-80,10.4,31],"fov":40.56,"horas":["noche"],"altitud":0.62,"reparto":{"sin":["tu"]}}},
+  {"nombre": "foto-mas-bajo-dia", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "p": [31, 4.6, 112], "o": [36.5, 3.4, 95], "fov": 33, "horas": ["dia"], "altitud": 0.62, "reparto": {"sin": ["tu"]}}},
+  {"nombre": "foto-mas-bajo-tarde", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "p": [31, 4.6, 112], "o": [36.5, 3.4, 95], "fov": 33, "horas": ["tarde"], "altitud": 0.62, "reparto": {"sin": ["tu"]}}},
+  {"nombre": "foto-mas-bajo-noche", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "p": [31, 4.6, 112], "o": [36.5, 3.4, 95], "fov": 33, "horas": ["noche"], "altitud": 0.62, "reparto": {"sin": ["tu"]}}},
+  {"nombre": "foto-mas-alto-dia", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "junto": "osos", "p": [1.6, 4.4, 20], "o": [0.2, 6.1, 0], "fov": 40, "horas": ["dia"]}},
+  {"nombre": "foto-mas-alto-tarde", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "junto": "osos", "p": [1.6, 4.4, 20], "o": [0.2, 6.1, 0], "fov": 40, "horas": ["tarde"]}},
+  {"nombre": "foto-mas-alto-noche", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "junto": "osos", "p": [1.6, 4.4, 20], "o": [0.2, 6.1, 0], "fov": 40, "horas": ["noche"]}}
 ]
