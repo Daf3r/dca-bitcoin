@@ -1862,14 +1862,14 @@ export const textoMinado = (ts) => HORA_BLOQUE.format(new Date(ts * 1000)).repla
 /**
  * El comprobante usa la escala del anillo. Si un porcentaje entero
  * oculta el cambio, se muestra una décima o solo la posición final.
- * @param {number} p @param {number} q @param {string} meta
+ * @param {number} p @param {number} q @param {string} meta @param {string} [clase] Etapa o Parada
  */
-export function textoTramo(p, q, meta) {
+export function textoTramo(p, q, meta, clase = 'Etapa') {
   const e = (/** @type {number} */ x) => avanceEnTexto(x, 1);
   const d = (/** @type {number} */ x) => x > 0 && x < .001 ? '<0.1%' : `${(Math.floor((x + Number.EPSILON) * 1000) / 10).toFixed(1)}%`;
   const detalle = e(p) === e(q) ? d : e;
   const antes = detalle(p), ahora = detalle(q);
-  return `Etapa de ${meta} · ${antes === ahora ? ahora : `de ${antes} a ${ahora}`}.`;
+  return `${clase} de ${meta} · ${antes === ahora ? ahora : `de ${antes} a ${ahora}`}.`;
 }
 export const textoSello = (s) => `Sello de ${s.m >= 1e8 ? s.nombre : `${s.nombre} sats`}, cruzado el ${fechaLarga(s.fecha)}${s.compra ? ` con una compra de ${entero(s.compra.sats)} sats` : ''}`;
 

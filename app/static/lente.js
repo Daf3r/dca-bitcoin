@@ -462,7 +462,7 @@ export function abrir(origen,{zona='plaza',ambiente=false,iniciar=''}={}) {
   const regiones=new IntersectionObserver(entradas=>{
     for(const e of entradas)e.target.toggleAttribute('data-lejos',!e.isIntersecting);
   },{root:vista,rootMargin:'50px'});
-  const visible=new IntersectionObserver(([e])=>d.toggleAttribute('data-fuera',!e.isIntersecting));
+  const visible=new IntersectionObserver(avisos=>d.toggleAttribute('data-fuera',!avisos.at(-1).isIntersecting));
   visible.observe(vista);
   const tamanos=new ResizeObserver(medir);
   function vigilar() {

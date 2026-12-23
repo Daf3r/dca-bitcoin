@@ -1,6 +1,6 @@
 # Decisiones tomadas (roadmap 18–24)
 
-Movido tal cual de `CLAUDE.md` el 18 nov 2026 (solo se añadieron enlaces y alguna nota con fecha). El resumen está en [CLAUDE.md](../CLAUDE.md), «Decisiones tomadas (roadmap 18–24): índice».
+Movido tal cual de `CLAUDE.md` el 18 nov 2026 (solo se añadieron enlaces y alguna nota con fecha). El resumen está en [pendientes.md](pendientes.md), «Decisiones tomadas (roadmap 18–24): índice».
 
 ## Decisiones tomadas (roadmap 18–24)
 El dueño pidió que se decidiera todo de una vez («que no quede nada pendiente en el futuro»). **Estas decisiones son definitivas: no se vuelven a preguntar.** Las ideas son las de la ronda «mejoras» (artifact «Ideas ronda 2», 64 ideas en campamentos 17–24). Criterios, en este orden: **la experiencia manda** (fluidez, claridad, toques cómodos, nada que estorbe ni presione: si una idea compite con eso, pierde la idea); la app informa y nunca recomienda; privacidad de la familia (nada de «quién abrió y cuándo»); la escena sigue lo real (hora, luna, época); simple de mantener (sin build ni librerías, CSP estricta, cero dependencias nuevas); y la [«Definición de terminado»](../CLAUDE.md) para todo.

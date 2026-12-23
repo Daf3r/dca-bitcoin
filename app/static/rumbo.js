@@ -227,6 +227,24 @@ export function paradaEstrenada(antes,despues,id,paradas) {
   return ultima && !ultima.permanente ? ultima : null;
 }
 
+/**
+ * 434 · La parada que una compra tenía delante aquel día, para su comprobante. Se recorre el libro solo hasta ella: así un recibo
+ * antiguo conserva su destino y el de la última compra coincide con el Resumen. `p` y `q` (0 a 1) son el avance antes y después.
+ * @param {Array<{id:number, fecha:string, tipo:string, extra?:boolean, sats:number, satsAcum:number, monto:number}>} items
+ * @param {number} id
+ */
+export function tramoDeCompra(items,id) {
+  const i=items.findIndex(c=>c.id===id), c=items[i];
+  if (!c || c.tipo==='venta') return null;
+  const hasta=n=>n ? rumboDelLibro({items:items.slice(0,n),sats:items[n-1].satsAcum},c.fecha).paradas : [];
+  const despues=c.satsAcum, antes=despues-c.sats;
+  const previas=hasta(i), llegada=previas.filter(p=>p.m<=despues).at(-1);
+  const {desde,m}=llegada ? {desde:previas[0].desde,m:llegada.m} : hasta(i+1)[0] ?? {};
+  if (!m) return null;
+  const en=saldo=>Math.max(0,Math.min(1,(saldo-desde)/(m-desde)));
+  return {desde,m,llega:Boolean(llegada),p:en(antes),q:en(despues)};
+}
+
 // 259 · El simulado no se mezcla con el recorrido real. El aporte único
 // ocurre hoy. El primero de los periódicos ocurre al final del periodo.
 // Se redondea cada compra a sats enteros por separado.

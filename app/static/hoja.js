@@ -10,7 +10,7 @@ import { irAPestana } from './pestanas.js';
 import { $, R, S, api, normalizar, precioVigente, reducido, rutaCercana } from './estado.js';
 import { MS_SUBIDA, pintar } from './pintar.js';
 import { resaltar } from './lista.js';
-import { nombreMeta } from './reportes.js';
+import { avanceCercano, nombreMeta } from './reportes.js';
 import { sonarGuardado } from './sonido.js';
 
 // ------------------------------------------------------------- hoja de anotar
@@ -1608,10 +1608,7 @@ $('guardar').addEventListener('click', async () => {
     if (festejo) sonarGuardado(antes.sats, R.sats); // solo si lo activaste en «Tu cuenta»
     if (festejo && !reducido()) setTimeout(() => destello(), MS_SUBIDA);
     if (S.histDesde && desdeHistorico() < S.histDesde) cargarHistorico();
-    const p = rutaCercana().paradas[0];
-    const avance = p ? `Parada de ${textoMeta(p.m)} · ${avanceEnTexto(R.sats,p.m,p.desde)}`
-      : `Etapa de ${nombreMeta(R.etapa)} · ${avanceEnTexto(R.sats, R.etapa, R.etapaPrev)}`;
-    const texto = (editando ? 'Movimiento corregido.' : g.tipo === 'venta' ? `Venta anotada: −${satsConUnidad(g.sats)}` : `Anotado: +${satsConUnidad(g.sats)} · ${avance}`) + (editando || g.destino !== 'billetera' ? '' : g.tipo === 'venta' ? ` Desde ${comillas(g.wallet_id ?? 0)}.` : walletsActivas().length || g.wallet_id ? ` En ${comillas(g.wallet_id ?? 0)}.` : ' En tu billetera.')
+    const texto = (editando ? 'Movimiento corregido.' : g.tipo === 'venta' ? `Venta anotada: −${satsConUnidad(g.sats)}` : `Anotado: +${satsConUnidad(g.sats)} · ${avanceCercano()}`) + (editando || g.destino !== 'billetera' ? '' : g.tipo === 'venta' ? ` Desde ${comillas(g.wallet_id ?? 0)}.` : walletsActivas().length || g.wallet_id ? ` En ${comillas(g.wallet_id ?? 0)}.` : ' En tu billetera.')
       + (g.txid_repetido?.length ? ' Ojo: ese TXID ya está en otra compra.' : '') + (g.txid_en_traslado?.length ? ' Ojo: ese TXID es de un traslado.' : '');
     // Con celebración, el aviso de abajo espera a que acabe para no tapar el sendero.
     const previa = editando ? comprasAntes.find((x) => x.id === editando) : null;

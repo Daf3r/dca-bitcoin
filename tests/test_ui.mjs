@@ -4621,7 +4621,7 @@ try {
         const num = (t) => Number(String(t).replace(/[^\d.]/g, ''));
         eq([num(c.datos['Altitud después']), num(c.datos['Altitud después']) - num(c.datos['Altitud antes'])], [saldoHoy, ultima.sats], '18·comprobante: la altitud de antes y de después cuadran con el saldo');
         ok(/^\$[\d,]+\.\d\d$/.test(c.datos.Pagaste) && /^\$[\d,]+$/.test(c.datos['Precio de BTC en la compra']) && /^\$[\d,]+\.\d\d ((sube|baja) )?[+−]?\d+\.\d%$/.test(c.datos['Hoy valen']), `18·comprobante: lo que pagaste, el precio de la compra y lo que valen hoy (${c.datos.Pagaste} · ${c.datos['Hoy valen']})`);
-        ok(/^(Etapa de .+ · (?:de <?[\d.]+% a )?<?[\d.]+%\.$|Con esta compra llegaste a )/.test(c.alt ?? '') && !/de (\S+%) a \1\./.test(c.alt ?? ''), `18·comprobante: dónde quedó en la etapa («${c.alt}»)`);
+        ok(/^((?:Etapa|Parada) de .+ · (?:de <?[\d.]+% a )?<?[\d.]+%\.$|Con esta compra llegaste a |Próxima parada: )/.test(c.alt ?? '') && !/de (\S+%) a \1\./.test(c.alt ?? ''), `18·comprobante: dónde quedó en la etapa («${c.alt}»)`);
         ok(/^Sello de la semana n\.º \d+ · \d/.test(c.sello ?? '') && await p.locator('#cp-sello-ico svg').count() === 1, `18·comprobante: el sello de su semana («${c.sello}»)`);
         eq([c.editar, c.foco], ['Editar', 'cp-cerrar'], '18·comprobante: quien anota ve «Editar» y el foco empieza en «Cerrar»');
         const tinta = await p.evaluate(() => getComputedStyle(document.querySelector('#cp-datos dd .cp-var')).color === getComputedStyle(document.querySelector('#cp-datos dt')).color);
@@ -10750,9 +10750,17 @@ try {
           return { alto: innerHeight, boton: r.top, aviso: a.bottom, libre: b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) };
         });
         ok(pos.libre && pos.boton < pos.alto && pos.aviso + 8 <= pos.boton, `69·todo junto: el aviso deja libre «Anotar compra» a 1280 px (${JSON.stringify(pos)})`);
+        // (434) El saludo del calendario va con el paisaje; los avisos del libro siguen fijos abajo.
         await p.evaluate(() => scrollTo(0, 250));
+        await p.waitForFunction((antes) => scrollY >= 249 && Math.abs(antes - scrollY - document.getElementById('aviso').getBoundingClientRect().bottom) < 1.5, pos.aviso, { timeout: 3000 });
+        ok(await p.isVisible('#aviso'), '69·todo junto: al bajar, el saludo del día se va con el paisaje');
+        await p.evaluate(async () => {
+          const { avisar } = await import(document.querySelector('link[href^="/avisar.js"]').href);
+          avisar('');
+          avisar('Movimiento corregido.', null, true, { ms: 6000 });
+        });
         await p.waitForFunction(() => Math.abs(innerHeight - document.getElementById('aviso').getBoundingClientRect().bottom - 32) < 1, null, { timeout: 3000 });
-        ok(await p.isVisible('#aviso'), '69·todo junto: al bajar, el aviso recupera su margen');
+        ok(await p.isVisible('#aviso'), '69·todo junto: al bajar, un aviso del libro queda en su margen de abajo');
         await ctx.close();
       }
       // ---- (4) Mientras cargan las compras, `html[data-carga]` (el farolero da pasitos); al llegar, se quita

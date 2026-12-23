@@ -11,6 +11,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-noches-de-fiesta',
+    items: [
+      'La Nochebuena y el fin de año se ven con toda su luz, también a medianoche.',
+      'El Resumen, las novedades y el comprobante hablan de la misma parada.',
+      'El cambio de valor del mes ya no va en verde ni en rojo, salvo que elijas esos colores en «Tu cuenta».',
+      'En el monitor, el saludo del día ya no tapa los botones.',
+    ],
+  },
+  {
     id: '2026-12-luz-del-valle',
     items: [
       'En Resumen, la luna marca las semanas en pausa.',

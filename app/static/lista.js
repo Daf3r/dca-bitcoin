@@ -188,8 +188,8 @@ function aplicarResalte(host) {
   const li = host.querySelector(`li[data-clave="${resalte.clave}"]`);
   if (!li) return;
   if (resalte.desplazar) { li.scrollIntoView({ block: 'center', behavior: reducido() ? 'auto' : 'smooth' }); resalte.desplazar = false; }
-  observador = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
+  observador = new IntersectionObserver((avisos) => {
+    if (!avisos.at(-1).isIntersecting) return;
     observador.disconnect();
     resalte = null;
     li.classList.add('resalte');

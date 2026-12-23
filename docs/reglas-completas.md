@@ -1,0 +1,51 @@
+# Reglas permanentes, texto completo
+
+Movidas **tal cual** de `CLAUDE.md` el 22 dic 2026, con sus ejemplos y excepciones. [CLAUDE.md](../CLAUDE.md) lleva la versión corta y vigente: si no coinciden, manda aquella. Las de la escena están al final de [escena.md](escena.md).
+
+**Lo que ya no es así**
+- Hay una librería, PixiJS, empaquetada en `pixi-valle.js` ([72](campamentos/72-motor-y-sierra.md)).
+- Las migraciones son 27 y el último `id` de `CAMBIOS` se mira en `cambios.js`.
+- `test_ui` se reparte en seis partes con `verificar_todo.mjs`.
+
+Valen para cualquier cambio. Entre corchetes, dónde está el detalle (en `docs/campamentos/` salvo que diga otra ruta).
+
+**Producto**
+- La app **informa y nunca recomienda**: sin «compra ahora», sin colores de alarma; la gran caída, sats por dólar, el indicador del costo y los avisos solo dicen lo que hay. Nada de lo descartado (lista en «Pendientes y decisiones»).
+- **Privacidad de la familia**: nada de «quién abrió y cuándo»; la entrada no enseña ningún dato (`/api/estado` solo da `{abierto}`; el nombre de la montaña nunca sale ahí); las ventanas y las piscuchas del valle no llevan nada de nadie. El dispositivo solo recuerda preferencias, nunca datos (`localStorage` siempre con try/catch).
+- **Voz del lector**: a quien solo mira (`vozLibro()`) no se le tutea en nada que hable del saldo («Saldo del libro», «Vamos aquí»). Un texto fijo nuevo con «tu…» lleva su otra forma en `data-libro` (o `data-libro-aria`); un texto que se arma en JS recibe `libro`. El dueño ve lo de siempre; «Tu cuenta» y el libro de cumbre se quedan con «tú». [17, 20]
+- **Ganancia neutra**: un `data-tono` nuevo sale neutro; solo lleva verde o rojo dentro de `.rep-ganancia` o con `html[data-ganancia="color"]`. [17]
+- **Vocabulario**: «campamento» = las banderas de la montaña (potencias de 10; la cima es la siguiente potencia de 10 por encima del saldo); «etapa» = cada meta intermedia de la escalera (100k, después cada 250k hasta 2.5M, cada 500k hasta 5M, cada 1M hasta 10M, y así ×10). Al cruzar varias se celebra la destacada (campamento > principal > intermedia). **La fiesta del hito** es una vez por etapa (la marca la guarda el servidor) y la intermedia lleva un gesto sobrio de 6 s (reabre su «ligera a propósito»; solo la ve quien anota). [09-pulido-2, 21-etapas, 59]
+- **Un solo lenguaje para los controles**: el naranja relleno es solo para la acción («Anotar compra», «Guardar») y para lo tuyo en los dibujos; la navegación es una píldora tintada con rayita (en el dock del teléfono, desde el 68, **el farol**: una píldora encendida detrás del dibujo de la pestaña activa, que se desliza); un selector marca lo elegido con una píldora de tinta (`background: var(--txt); color: var(--fondo)`). Un selector nuevo sigue esta regla. **El bronce** (`--bronce`, campamento 60) es el color del nodo y de nada más (la tarjeta «Pulso de la red», la tele y la tarjeta de la fiesta de la red): no es acción ni dice bueno o malo. **Tres niveles de botón, y nada más**: la acción (naranja relleno, arriba); el **secundario** (`.secundario`: píldora de 48 px con filo naranja de 1.5 px, sin fondo, tinta, 16 px; `.sigue` le pone su flechita): ver mis medallas, ver la película, leer la carta, ver más; y el **enlace** (`.enlace`: tinta de 15 px con subrayado naranja): ocultar hoy, escribir una carta, ampliar, fechas y orden, ver como tabla. Un botón nuevo se viste con uno de los tres, sin reglas sueltas. [16-pulido-2, 64, 68]
+- «Hoy» es siempre el de `America/El_Salvador` (`lib.hoyISO`, UTC−6 sin horario de verano), en el servidor y en el navegador.
+- **«Qué hay de nuevo»** (`cambios.js`): para cada versión con cambios que se vean, una entrada **arriba** de `CAMBIOS` con un `id` nuevo (se compara como texto; la última es `2026-12-zq`) y 3 a 6 frases sin tecnicismos. La tarjeta enseña solo `CAMBIOS[0]`: si varias versiones salen casi a la vez, la nueva las resume, y debe caber entera sin abrir desplazada en 360×640. Lo que solo ve el admin no lleva entrada. [06, 24-pulido-final-e]
+
+**Código y servir**
+- **Sin build y sin librerías**; cero dependencias nuevas en el navegador o la imagen (las de desarrollo, en `tests/package.json`, fijadas a versión exacta).
+- **CSP estricta, sin scripts ni estilos inline** (`script-src 'self'; style-src 'self'; font-src 'self'; manifest-src 'self'`): solo CSSOM (`el.style.x=`) y SVG generado por JS; **nunca `style` en línea, tampoco en un SVG** (retrasos y ritmos por clase o `:nth-child`); imágenes solo de `'self'`.
+- Un módulo nuevo: su `modulepreload` en `index.html` (y en `login.html` si lo usa); `test_api` comprueba que no falta ni sobra. Toda importación lleva `?v=` (`server._REF_JS`, también `import './x.js'`). Un archivo nuevo de `app/static` queda cubierto solo por el recorte de comentarios, que nunca quita un comentario al final de una línea de código. [24-pulido-final-d]
+- Ciclos de importación: en el nivel superior de un módulo solo `$()` y `S`/`R` de `estado.js` (ver «Módulos de `app.js`»).
+- Un icono nuevo: su `<symbol>` en el sprite de `index.html` **y** en el de `guia.html`, que deben ser idénticos (`test_api`), y su nombre en `ICONOS`. Un color o icono nuevo se añade también a la guía. [06]
+- Toda tarjeta nueva se añade a «una sola tarjeta» (`--tarjeta-radio`, `--tarjeta-relleno`, título Fraunces de 20 px; el Diario es la excepción) y a la lista del material de `styles.css` [09-pulido-1, 64]; lo que aún no tiene nada ocupa un renglón, no una tarjeta vacía con título [64]; una fila de «Tu cuenta» que navegue, a la lista `data-cuenta` del CSS [16-pulido-2]; un observador que redibuje algo cuyo alto sale del dibujo repinta en el cuadro siguiente (`mercado.js: alCuadro`) [24-pulido-final-b].
+- Lo que escribe una persona (notas, firmas, cartas, nombres) entra siempre con `textContent`.
+- Las fechas AAAA-MM-DD **se comparan como texto, nunca con `Math.max`** (da `NaN`). El saldo principal y el valor nunca se abrevian. [03, 02]
+- Las **escrituras nunca se repiten** solas (`api()` reintenta solo lecturas: podrían duplicarse). [04]
+- El diagrama Mermaid de «Arquitectura» del README **hay que mantenerlo al día** cuando cambie la arquitectura (un servicio nuevo, una integración nueva). [08]
+- Tipos: el JSDoc de `lib.js` lo revisa `tsc` (`tests/tsconfig.json`); para ampliar, más JSDoc o más archivos en `include`. [08]
+
+**Efectos, movimiento y accesibilidad**
+- `efectos.js` deja `html[data-efectos]` en `todos`, `esenciales` o `ninguno`. JS usa `movimiento.js`; **ningún módulo mira `prefers-reduced-motion` directamente**. **Todo adorno nuevo de ambiente lleva la clase `efecto-ambiente`** (solo se ve con «todos»); lo que acompaña a una acción se ve también con «esenciales»; con «ninguno», el estado final. [01]
+- **El tempo** (39b): lo que vive en la escena toma uno de los tres tempos con nombre (`--t-gesto`, `--t-accion`, `--t-ambiente`, con su factor y una curva suave) y lleva su pausa dentro del ciclo; **la interfaz no los usa** (diálogos, filas, gráfico, pestañas, foco, pulsado: rápidos) y la subida de «Tú» al anotar sigue en 1.4 s. Si alargas una animación de la escena, alarga también el temporizador de JS que la retira. [39b]
+- **Solo `transform`/`opacity` en lo animado**; sin `mix-blend-mode`, `backdrop-filter` ni desenfoques nuevos; pocos nodos SVG (ver «Definición de terminado»).
+- WCAG 2.1 AA (axe sin violaciones), zonas de toque de 48 px (`--toque`), foco visible y nunca bajo el dock ni la mini-cabecera, `aria-hidden` en lo decorativo; nada interactivo dentro de un `role="img"` (los botones van como hermanos). Los atajos de teclado se pueden apagar. [04]
+
+**Datos y servidor**
+- **Migraciones**: una nueva AL FINAL con el número siguiente (hoy hay 23; la 19 es `hitos_celebrados`, campamento 59; la 20, `avisos_enviados`, campamento 69; la 21, `compras.destino`, el método de compra; la 22 rehace `traslados` para los traslados entre wallets; la 23, `compras.wallet_id`, compras y ventas con su wallet), **idempotente** (mira si el cambio ya está) y con su prueba; nunca editar ni reordenar las anteriores. [08]
+- **Paridad Python ↔ JS**: `ritmo.py` repite reglas de `lib.js` (recordatorio, etapas, constancia, gran caída, titular del Diario): si cambias una, cambia la otra (`test_api` las compara con `tests/paridad_ritmo.mjs`). [interfaz, 19, 21-etapas]
+- Borrar una compra o un traslado = **anular** (`anulada_ts`: la fila se queda; no se desanula, se vuelve a anotar); una wallet se archiva. La auditoría es de solo añadir, se escribe en la misma transacción que el cambio y **nunca guarda secretos** (tokens, códigos, contraseñas ni el texto de una carta). [docs/operacion.md, «Acceso»]
+- **Roles**: el dueño es **admin**; la familia, **lectores** (ven todo, no escriben). Lo decide el servidor (`before_request`), no la interfaz: la pista de rol del aparato (`libro.rol`) no da ningún permiso. [docs/operacion.md, «Acceso»; 17]
+- Escrituras: cabecera `X-Libro: 1`; un lector recibe 403 salvo en lo suyo; límite de 120 por cuenta, minuto y proceso (`LIMITE_ESCRITURAS`; una prueba que escriba cientos de veces seguidas pone `LIMITE_ESCRITURAS=1000000`).
+- Push solo a los servicios de Apple, Google, Mozilla y Windows (`push._HOST_PUSH`); los avisos no suenan fuera del horario de cada dispositivo. El relleno del histórico (un hilo daemon) y el envío de push van en segundo plano, **nunca dentro del request**; un fallo al avisar no rompe la compra. [interfaz, docs/operacion.md]
+
+**Pruebas (lo que muerde)**
+- `test_ui`: **cada bloque es un título y, justo debajo, `await bloque(async () => { … });`** (el CI lo corre en tres partes con `PARTE`). Las pruebas viejas corren en «todo junto» (`libro.pestanas = todo`); **una prueba nueva que mire una sección elige antes su pestaña** o usa «todo junto». [14, 24-pulido-final-d]
+- Las cuentas de prueba ven «Qué hay de nuevo» al entrar: ciérralo antes de tocar la página. Para leer texto usa `innerText` (`textContent` trae también las formas cortas ocultas). Abre la leyenda (`#ley-det`) antes de tocar `.leyenda button`, elige la vista antes de mirar `#valor` (`verVista`), escribe la fecha con `ponerFecha`, edita desde la lista con `editarFila` y cuenta las piezas que viven poco con `vigilarPiezas`/`piezasVistas`. Una prueba que simule una base vieja borra también su fila de `esquema`. [02, 03, 10, 11, 18, 08]

@@ -1,11 +1,11 @@
-import { avanceEnTexto, btc, entero, fechaCorta, novedades, pct, usdMovimiento, usd, usdSigno } from './lib.js';
+import { btc, entero, fechaCorta, novedades, pct, usdMovimiento, usd, usdSigno } from './lib.js';
 import { ofrecerAvisos } from './cuenta.js';
 import { revisarVisita } from './visita-local.js';
 import { enTV } from './tv.js';
 import { pose } from './arte-osos-poses.js';
 import { $, R, S, api } from './estado.js';
 import { cumpleDeHoy } from './pintar.js';
-import { nombreMeta, rachaTxt } from './reportes.js';
+import { avanceCercano, rachaTxt } from './reportes.js';
 
 // ------------------------------------------------------------- novedades
 // Para los lectores: al abrir la web, un resumen de lo que pasó desde su última visita (si pasó algo).
@@ -36,7 +36,7 @@ export function pintarNovedades() {
     filas.push(['Ganancia', `${usdSigno(R.gan)}${R.pct == null ? '' : ` (${pct(R.pct)})`}`]);
     if (R.nVentas) filas.push(['Ya realizada', usdSigno(R.realizada)]);
   }
-  filas.push(['Avance', `Etapa de ${nombreMeta(R.etapa)} · ${avanceEnTexto(R.sats, R.etapa, R.etapaPrev)}`]);
+  filas.push(['Avance', avanceCercano()]);
   if (R.racha) filas.push(['Racha', `${rachaTxt(R.racha)} ${R.racha === 1 ? 'seguida' : 'seguidas'}`]);
   const dl = $('nov-resumen');
   dl.textContent = '';

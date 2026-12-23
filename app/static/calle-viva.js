@@ -696,7 +696,7 @@ export function montarCalle(host,calle,previa) {
   }
   // El área visible es la del pueblo. Una vez que se ha pasado la
   // montaña no queda ningún temporizador ni ningún frame programado.
-  const vista=new IntersectionObserver(([item])=>{aLaVista=item.isIntersecting;revisar();});
+  const vista=new IntersectionObserver(avisos=>{aLaVista=avisos.at(-1).isIntersecting;revisar();});
   vista.observe(host.querySelector('.v-pueblo')??host);
   const cambios=new MutationObserver(revisar);
   cambios.observe(raiz,{attributeFilter:['data-dia','data-efectos','data-escena-fuera','data-mueve','data-reposo','data-am-pausa','data-tv-duerme','data-lente','data-sala','data-discreto','data-sin','data-cielo','data-lluvia','data-ligero','data-turno','data-abrigo','data-eclipse','data-animo']});
