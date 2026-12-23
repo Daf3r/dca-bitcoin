@@ -1,5 +1,11 @@
-import { osito } from './ositos.js';
 import { foto } from './foto.js';
+
+/** El astrónomo del valle, retratado en 3D (`valle3d/red.json`), con la versión de este módulo. */
+const astronomo = () => {
+  const url = new URL('./oso-astronomo.webp', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  return url.pathname + url.search;
+};
 
 const repetir = (n, fn) => Array.from({ length:n }, (_,i) => fn(i)).join('');
 const estrellas = repetir(29,i=>`<circle cx="${(i*73+i*i*5)%388}" cy="${(i*i*2+11)%88}" r="${.62+i%3*.31}"/>`);
@@ -53,7 +59,7 @@ export function portadaObservatorio(paisaje = false) {
     ${fondo}
     <g transform="translate(0 ${paisaje?5:0})">
       <g class="ob-astro"><path fill="#ffe7a1" d="M29 4a18 18 0 1 0 18 24A18 18 0 0 1 29 4Z"/></g>
-      <g transform="translate(28 24)">${osito('mochila',{ tam:76 })}</g>
+      <image href="${astronomo()}" x="30" y="19" width="64" height="79"/>
       <path stroke="#ffc07c" stroke-width="5" stroke-linecap="round" d="M114 46 89 96M114 46 119 96M114 46 145 95"/>
       <g class="ob-mira">
         <g transform="rotate(-26 114 46)">

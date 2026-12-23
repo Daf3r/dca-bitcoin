@@ -115,8 +115,9 @@ if all(os.path.exists(os.path.join(sys.argv[1], f'foto-fauna-{n}.png')) for n in
     tira.save(os.path.join(APP, 'foto-especies.webp'), quality=76, method=6)
     print('especies', tira.size)
 
-# Los tres osos de «Pulso de la red» (red.json, con `retratos.mjs`), recortados a lo que se ve en cada dibujo.
-for k, caja, ancho in (('maquinista', (140, 112, 728, 722), 240), ('carga', (108, 112, 768, 840), 240), ('telescopio', (192, 156, 924, 790), 300)):
+# Los tres osos de «Pulso de la red» y el de la cabecera del Observatorio (red.json, con `retratos.mjs`), recortados a lo que se ve en cada dibujo.
+for k, caja, ancho in (('maquinista', (140, 112, 728, 722), 240), ('carga', (108, 112, 768, 840), 240), ('telescopio', (192, 156, 924, 790), 300),
+                       ('astronomo', (59, 32, 696, 818), 180)):
     ruta = os.path.join(sys.argv[1], f'oso-{k}.png')
     if os.path.exists(ruta):
         foto = Image.open(ruta).convert('RGBA').crop(caja)
