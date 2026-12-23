@@ -19,25 +19,28 @@ try {
     const d=p.locator('#d-postales');
     for(let i=0;i<3;i++){
       await p.locator('#po-motivos button').nth(i).click();
-      assert.equal(await d.locator('.andar').count(),3);
+      // (462) Son fotos del valle: lo que se guarda no lleva letras, cifras ni nada de quien mira.
+      assert.equal(await d.locator('#po-arte .po-foto').count(),1);
+      assert.equal((await p.locator('#po-arte').textContent()).trim(),'');
+      assert.doesNotMatch(await p.getAttribute('#po-arte','aria-label'),/\d|sats|BTC|Luna|Ana\b/);
       const promesa=p.waitForEvent('download');
       await p.click('#po-guardar');
       const file=await promesa;
-      const svg=await readFile(await file.path(),'utf8');
-      assert.match(file.suggestedFilename(),/^valle-[a-z]+\.svg$/);
-      assert.doesNotMatch(svg,/<text|<script|<foreignObject|<image|<title|href=|onload|sats|BTC|Luna|Ana\b|2026|iniciales/i);
-      assert.match(svg,/xmlns="http:\/\/www.w3.org\/2000\/svg"/);
-      assert.ok(await p.evaluate(txt=>!new DOMParser().parseFromString(txt,'image/svg+xml').querySelector('parsererror'),svg));
-      if(width===1100) guardadas[i]=svg;
-      else assert.equal(svg,guardadas[i]);
+      const jpg=await readFile(await file.path());
+      assert.match(file.suggestedFilename(),/^valle-[a-z]+\.jpg$/);
+      assert.equal(jpg.subarray(0,3).toString('hex'),'ffd8ff');
+      assert.ok(jpg.length>60000,'La foto llega entera: '+jpg.length);
+      assert.doesNotMatch(jpg.toString('latin1'),/Exif|http:|sats|Luna/);
+      if(width===1100) guardadas[i]=jpg;
+      else assert.ok(jpg.equals(guardadas[i]),'La misma postal para todos');
       assert.ok(await d.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
       await foto('postal-'+i+'-'+width);
     }
-    assert.equal(new Set(guardadas).size,3);
+    assert.equal(new Set(guardadas.map(g=>g.toString('base64'))).size,3);
     await p.keyboard.press('Escape');
     await p.waitForSelector('#an-postales:focus');
-    // El foco vuelve antes del evento close que libera el SVG y su URL.
-    await p.waitForSelector('#po-arte svg',{state:'detached'});
+    // El foco vuelve antes del evento close que libera la foto y su URL.
+    await p.waitForSelector('#po-arte .po-foto',{state:'detached'});
     assert.equal(await p.getAttribute('#po-guardar','href'),null);
     await p.click('#an-cerrar');
     await cerrar();
