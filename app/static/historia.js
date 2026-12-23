@@ -8,7 +8,7 @@ import { primeraPagina } from './arte-archivo.js';
 import { abrirHoja } from './hoja.js';
 import { abeto, panoramaBosque, postal, retratoCronista } from './arte-postal.js';
 import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
-import { paisajeDeFecha } from './sala.js';
+import { valleDeFecha } from './fondos.js';
 import { abrirCarta } from './capsulas.js';
 import { abrirAnuario, elegirCronista, preferenciaCronista } from './anuario.js';
 import { vineta } from './arte-editorial.js';
@@ -1613,7 +1613,7 @@ const familias = [
 // Campamento 141. Solo construir la postal y las fechas del filtro al abrir.
 const recuerdo = $('d-recuerdo'), diaRecuerdo = $('dr-dia'), luces = $('dr-luces');
 function pintarRecuerdo(luz) {
-  const {epoca,html} = paisajeDeFecha(diaRecuerdo.value,Number(luz.value));
+  const {epoca,html} = valleDeFecha(diaRecuerdo.value,Number(luz.value));
   for (const b of luces.children) b.setAttribute('aria-pressed', String(b===luz));
   $('dr-arte').innerHTML = html;
   $('dr-nota').textContent = `${luz.textContent} · Época ${epoca}. Recreación sin cotización.`;
@@ -1622,20 +1622,6 @@ function pintarRecuerdo(luz) {
 // selector conserva un día por fecha y el nombre del recuerdo pulsado.
 function activarFechas() {
   if (!$('dh-sec-linea').open) return;
-  const lago = $('dh-recuerdo');
-  if (!lago.querySelector('svg')) {
-    lago.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 173 70" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">
-      <circle cx="128" cy="24" r="18" fill="#ffcf86"/>
-      <path fill="#5b948e" d="M0 54 51 16 80 38 103 27 133 36 173 11V70H0Z"/>
-      <path fill="#154359" d="M0 42 60 28 106 37 147 23 173 32V70H0Z"/>
-      <path fill="#2d7882" d="M0 44 173 40V70H0Z"/>
-      <path fill="#ffdf9c" d="M108 46h34l-12 2H98Zm3 6h19l11 2h-41Zm3 8h26l-7 2h-23Z"/>
-      <path fill="#0a323b" d="M0 70 60 56 99 70H0ZM129 70 153 53 148 56 161 31 157 32 173 4V70Z"/>
-      <path fill="#d58254" d="M34 57H94L107 64H20Z"/>
-      <g transform="translate(46 13)">${osito('mochila',{tam:49})}</g>
-      <path fill="#ffe4a0" d="M113 47h-13l13-15Zm3 0h7l-7-10Z"/><path fill="#c95347" d="M96 49h30l-6 4h-17Z"/>
-    </svg>`);
-  }
   for (const t of $('dh-linea').querySelectorAll('time')) {
     if (t.firstElementChild) continue;
     const b = nodo('button','h-fecha-valle',t.textContent);

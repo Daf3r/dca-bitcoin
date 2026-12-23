@@ -13566,8 +13566,8 @@ try {
       eq((await tecla('ArrowLeft')).titulo, primero.titulo, '89·2 la flecha izquierda vuelve al mismo año');
       const ultima = await tecla('ArrowLeft');
       eq(ultima.titulo, 'La hora azul', '89·3 la vuelta termina en el kiosco');
-      ok(await p.locator('#tvm-lienzo .sl-vela').count() >= 3, '89·3 encendidos los faroles');
-      eq(await p.locator('#tvm-lienzo .sl-puerta').evaluate(e => e.getAnimations().length), 0, '89·3 con efectos desactivados el puesto ya cerró');
+      ok(await p.locator('#tvm-lienzo > .foto-fondo-azul-navidad').count() === 1, '89·3 la plaza con sus luces de diciembre');
+      eq(await p.locator('#tvm-lienzo > .foto').evaluate(e => e.getAnimations().length), 0, '89·3 con efectos desactivados la lámina no se acerca');
       const vuelve = await tecla('Escape');
       ok(vuelve.tv && !vuelve.sala && !vuelve.visible && !vuelve.lienzo && vuelve.foco === 'tv-album', '89·2 Esc deja la tele, vacía el dibujo y devuelve el foco');
       await p.click('#tv-album');

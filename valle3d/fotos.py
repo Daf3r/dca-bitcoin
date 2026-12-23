@@ -26,6 +26,10 @@ FOTOS = {
     'recuerdo-primera': (70, 1, 1, None), 'recuerdo-campamento': (70, 1.06, 1, None), 'recuerdo-sendero': (70, 1, 1, None),
     'recuerdo-racha': (72, 1.12, 1, None), 'recuerdo-lluvia': (70, .9, .72, None), 'recuerdo-bosque': (70, 1.08, 1.05, None),
     'recuerdo-carta': (70, 1, 1, None), 'privado': (74, 1.12, 1.02, None),
+    # Fondos de pantalla (fondos.json): van a tamaño completo porque se descargan.
+    **{f'fondo-{k}{x}': (76, 1.14 if 'noche' in k else 1.04 if 'azul' in k else 1, 1, None)
+       for k in 'alba alba-navidad dia dia-navidad ocaso ocaso-navidad azul azul-navidad noche noche-navidad'.split() for x in ('', '-alta')},
+    **{f'mirador-{k}{x}': (76, 1.14 if k == 'noche' else 1, 1, None) for k in 'dia ocaso noche'.split() for x in ('', '-cuadrada')},
 }
 for nombre, (calidad, luz, color, corte) in FOTOS.items():
     ruta = os.path.join(sys.argv[1], f'foto-{nombre}.png')
@@ -49,3 +53,12 @@ for hora in ('dia', 'tarde', 'noche'):
     prendido.putalpha(ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: max(0, min(255, (v - 7) * 7))))
     prendido.save(os.path.join(APP, f'foto-ruta-{hora}-luz.webp'), quality=72, method=6)
     print('sendero', hora)
+
+# Las miniaturas de «Cartas de luz» y de la postal, en una sola tira: trece vistas de 288 × 162.
+TIRA = [f'fondo-{k}{x}' for x in ('', '-navidad') for k in 'alba dia ocaso azul noche'.split()] + [f'mirador-{k}' for k in 'dia ocaso noche'.split()]
+if all(os.path.exists(os.path.join(sys.argv[1], f'foto-{n}.png')) for n in TIRA):
+    tira = Image.new('RGB', (288 * len(TIRA), 162))
+    for i, n in enumerate(TIRA):
+        tira.paste(Image.open(os.path.join(APP, f'foto-{n}.webp')).convert('RGB').resize((288, 162), Image.LANCZOS), (288 * i, 0))
+    tira.save(os.path.join(APP, 'foto-luces.webp'), quality=78, method=6)
+    print('tira', tira.size)

@@ -1,7 +1,7 @@
 // El arte se descarga desde un libro ficticio. Solo se conserva si se pide una captura.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {PNG} from 'pngjs';
+import {leerJpg} from './jpeg.mjs';
 import axe from 'axe-core';
 import {chromium} from 'playwright';
 import {pagina,servidor} from './segunda_base.mjs';
@@ -26,12 +26,16 @@ try {
       await d.waitFor();
       const comprobar=async()=>{
         assert.ok(await d.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth+1));
-        assert.equal(await d.locator('#cl-arte > svg').count(),1);
+        // Las cinco luces son fotos del valle en 3D; el portal sigue siendo un dibujo.
+        const portal=await d.locator('#cl-luces button').last().getAttribute('aria-pressed')==='true';
+        assert.equal(await d.locator(portal?'#cl-arte > svg':'#cl-arte > img.lista').count(),1);
+        assert.equal(await d.locator('#cl-arte > *').count(),1);
         assert.equal(await d.locator('text,image,foreignObject,script').count(),0);
         assert.doesNotMatch(await d.innerText(),/Luna|Ana\b|BTC|sats|USD|@|\$/i);
         assert.equal(await d.locator('#cl-luces button').count(),6);
         assert.equal(await d.locator('#cl-luces [aria-pressed=true]').count(),1);
       };
+      await d.locator('#cl-arte > img.lista').waitFor();
       await comprobar();
       // La entrada del diálogo parte de opacidad cero. Medir el estado de lectura
       // también cuando CAPTURAS está desactivado y foto() vuelve de inmediato.
@@ -46,28 +50,23 @@ try {
       const nombres=new Set();
       if(width!==320)for(let i=0;i<6;i++){
         await d.locator('#cl-luces button').nth(i).click();
+        await d.locator('#cl-arte > :is(svg,img.lista)').waitFor();
         await comprobar();
         const archivo=p.waitForEvent('download');
         await p.click('#cl-guardar');
         const dl=await archivo;
-        assert.match(dl.suggestedFilename(),/^valle-[a-z-]+\.png$/);
+        assert.match(dl.suggestedFilename(),/^valle-[a-z-]+\.jpg$/);
         nombres.add(dl.suggestedFilename());
-        const png=await readFile(await dl.path());
-        const {width:w,height:h,data}=PNG.sync.read(png);
-        assert.deepEqual([w,h],movil?[1440,2880]:[2560,1440]);
-        const colores=new Set();
-        for(let j=0;j<data.length;j+=412){
-          assert.equal(data[j+3],255);
-          colores.add(data.readUInt32BE(j));
-        }
-        assert.ok(colores.size>85,dl.suggestedFilename());
-        for(let k=8;k<png.length;k+=12+png.readUInt32BE(k))
-          assert.ok(!['iTXt','tEXt','zTXt','eXIf'].includes(png.toString('ascii',k+4,k+8)));
+        const jpg=await readFile(await dl.path()),{medidas,personal}=leerJpg(jpg);
+        assert.deepEqual(medidas,movil?[1440,2880]:[2560,1440]);
+        assert.equal(personal,false,'sin etiquetas dentro del archivo');
+        assert.ok(jpg.length>90_000,dl.suggestedFilename()+' '+jpg.length);
         if(process.env.CAPTURAS)await dl.saveAs(process.env.CAPTURAS+'/'+dl.suggestedFilename());
         await dl.delete();
       }
       if(width!==320)assert.equal(nombres.size,6);
       await d.locator('#cl-formato [aria-pressed=false]').click();
+      await d.locator('#cl-arte > :is(svg,img.lista)').waitFor();
       await comprobar();
       await p.keyboard.press('Escape');
       await d.waitFor({state:'detached'});
@@ -80,7 +79,7 @@ try {
         await p.click('#dr-luces [value="22"]');
         await p.click('#dr-fondos');
         await d.waitFor();
-        assert.equal(await p.innerText('#cl-titulo'),'La bahía dormida');
+        assert.equal(await p.innerText('#cl-titulo'),'El farol del pescador');
         await p.evaluate(()=>document.documentElement.toggleAttribute('data-discreto',true));
         await d.waitFor({state:'detached'});
       }

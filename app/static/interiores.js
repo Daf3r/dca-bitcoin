@@ -249,7 +249,7 @@ function ventana() {
   const {tipo, dia} = entrada;
   const h = instante.valueAsNumber / 4, cielo = window.libroCielo;
   const texto = `${dos(Math.floor(h))}:${dos((h%1)*60)}`;
-  const {html, epoca} = paisajeDeFecha(dia,h,cielo,false);
+  const {html, epoca} = paisajeDeFecha(dia,h,cielo);
   casa.dataset.franja = cielo.franja(h);
   if (tipo === 'reloj') {
     const [horaria,minutera] = casa.querySelectorAll('.rf-agujas path');
