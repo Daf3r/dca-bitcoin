@@ -3,7 +3,7 @@
 // Lo cuenta, con sus porqués, docs/valle-3d-guiones.md.
 import * as T from 'three';
 import { EN_MANO, escalera, mesa, olla, pelota } from './enseres.js';
-import { alfombra, arbolito, arco, banderines, bloques, brasero, cafe, camara, carrito, chapoteo, cine, comal, cruzDeMayo, dulces, EN_MANO_ANO as M, flores, hilo, monedon, papelillos, pastel, pinata, piscucha, pizzas, tambor, TIRAS, velitas, voladores } from './enseres-ano.js';
+import { alfombra, arbolito, arco, banderines, bloques, brasero, cafe, camara, carrito, chapoteo, cine, comal, corazon, cruzDeMayo, dulces, EN_MANO_ANO as M, flores, hilo, monedon, papelillos, pastel, pinata, piscucha, pizzas, tambor, TIRAS, velitas, voladores } from './enseres-ano.js';
 import { canastos, chispitas, hamaca, pan, pizarra, trompos } from './enseres-dia.js';
 import { TOMA as V } from './gestos.js';
 import { MUELLE } from './laguna.js';
@@ -21,12 +21,12 @@ export const MOMENTO_ANO = {
   'n1-cuelga': 'cuelga', 'n1-plaza': 'elotes', 'n1-pinata': 'pinata', 'n1-dulces': 'dulces', 'd-flores': 'difuntos', 'd-vuelven': 'difuntos', 'd-velitas': 'velitas', 'i12-iglesia': 'domingo',
   'tp-mangos': 'mangos', 'p17-hombros': 'padre', 'vi-telescopio': 'telescopio', 'vi-boda': 'boda', 'vi-globos': 'globos', 'vi-fotografo': 'fotografo', 'vi-cine': 'cine', 'vi-paletero': 'paletero',
   // Las fechas que solo tienen escena aquí llegan ya con el nombre de su momento (app/static/fechas-3d.js).
-  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'cumple'].map((k) => [k, k])),
+  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'aniversario', 'cumple'].map((k) => [k, k])),
 };
 /** Los turnos de un día cualquiera. Van después del ánimo del precio: si la semana se mueve, manda él. */
 export const DIARIO = { alba: 'amanece', amanece: 'amanece', manana: 'clases', mercado: 'mercado', siesta: 'siesta', tarde: 'trompo', vuelta: 'trompo', fresca: 'fresca' };
 /** La época también se ve en lo que cuelga de los faroles. */
-const COLOR = { amor: [ROJO, ROSA, '#ffd9e4'], boda: [BLANCO, '#ffd9e4'], agosto: [NARANJA, TEAL, ORO, ROSA, VERDE, MORADO], patria: [AZUL, BLANCO], nino: [ROJO, ORO, TEAL, ROSA], meta: [NARANJA, ORO, CREMA] };
+const COLOR = { amor: [ROJO, ROSA, '#ffd9e4'], boda: [BLANCO, '#ffd9e4'], aniversario: ['#d8345a', '#fff0e4', ORO], agosto: [NARANJA, TEAL, ORO, ROSA, VERDE, MORADO], patria: [AZUL, BLANCO], nino: [ROJO, ORO, TEAL, ROSA], meta: [NARANJA, ORO, CREMA] };
 const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
 const entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u)), { sin, cos, max, min, floor } = Math;
 
@@ -539,6 +539,26 @@ export function delAnio({ pieza, lleva, farolito, copas, mano, brinda, canta, pa
       },
       saca: () => [adorna('boda'), pieza('arco', arco, -33.95, PISO, 102.2), pieza('petalos', () => papelillos({ value: 0.5 }, ['#ffffff', '#ffd9e4', '#f7b3c8'], true), 0, 0, 0)],
     }),
+    // El aniversario (fechas-3d.js): bailan un vals frente al corazón de rosas. Cada 24 s se detienen, se abrazan de cara a la plaza y todos aplauden.
+    aniversario: () => {
+      const X = -33.95, Z = 104.9, abrazo = (t) => entre(ciclo(t, 24)[0], 14.6, 16, 21.8, 23.4);
+      const vals = (lado) => (t) => {
+        const k = abrazo(t), a = 4 * Math.PI * paso(0, 15.2, ciclo(t, 24)[0]) - Math.PI / 2, r = mezcla(1.2, 0.93, paso(0.55, 1, k)), g = a + (lado > 0 ? Math.PI : 0), junta = lado > 0 ? [V.cruza, V.rodea] : [V.rodea, V.cruza];
+        const s = de[lado > 0 ? 'dama' : 'galan'].obj;
+        s.position.set(X + sin(a) * r * lado, PISO, Z + cos(a) * r * 0.8 * lado);
+        s.rotation.y = mezcla(g - 2 * Math.PI * Math.round(g / (2 * Math.PI)), 0.2 * lado, k);
+        return { propio: true, anda: 0.42 * (1 - k), zanco: t * 0.8, manos: junta.map((v) => [V.pareja, v, k]), ladea: -0.13 * lado * k, mece: mezcla(0.9, 0.7, k) * sin(t * 2.6) };
+      };
+      const mirando = (f) => (t, s) => (abrazo(t) > 0.4 ? aplaude(f)(t, s) : { mece: 0.6 * sin(t * 2.6 + f), manos: [V.junta, V.junta] });
+      return {
+        luz: [X, 3.8, Z - 0.6, 10],
+        estan: {
+          dama: [X - 1.1, Z, 0.2, vals(1)], galan: [X + 1.1, Z, -0.2, vals(-1)], musico: [-42.0, 102.8, 0.6, musica[3]], abuela: [-39.4, 101.8, 0.5, mirando(0)], panadera: [-29.9, 101.6, -0.3, mirando(1)],
+          cartero: [-24.6, 105.0, -0.75, mirando(2)], maestra: [-43.2, 106.2, 0.75, mirando(0.5)], osezna: [-39.0, 107.0, 0.6, lanza(0)], osezno: [-29.0, 107.2, -0.55, lanza(1.2)],
+        },
+        saca: () => [adorna('aniversario'), pieza('corazon', corazon, X, PISO, 101.4), pieza('petalos rojos', () => papelillos({ value: 0.42 }, ['#d8345a', '#f7b3c8', '#ee7f9c'], true), 0, 0, 0)],
+      };
+    },
     // De 4:30 a 7:00: pan francés recién salido del horno y café con leche.
     amanece: () => ({
       luz: [-32.9, 3, 101, 7],

@@ -94,6 +94,7 @@ export const MOMENTOS = {
   globos: ['Un globo para cada quien', 'El truco está en no soltarlo.'],
   fotografo: ['La foto del pueblo', 'Quietos, sonrían… y uno que parpadeó.'],
   boda: ['Hay boda', 'Los novios bajo el arco de flores, y papelillos para todos.'],
+  aniversario: ['Hoy hay aniversario', 'Un vals frente al corazón de rosas, y la plaza entera aplaude.'],
   genesis: ['El primer bloque', 'Un 3 de enero, en 2009, empezó la cadena. La osezna señala los tres primeros eslabones.'],
   abuelos: ['Día de los abuelos', 'Flores y una tarjeta hecha a mano.'],
   cafe: ['El café al sol', 'Tres tendidos en la plaza. Hay que moverlo con el rastrillo.'],

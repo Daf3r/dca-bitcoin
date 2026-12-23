@@ -687,6 +687,34 @@ export function camara() {
   m.cil(0.03, 0.03, 0.7, '#8f99a6', { x: 0.56, y: 2.5, z: 0.1, n: 7 }).torno([[0, 0], [0.12, 0.02], [0.3, 0.14], [0.32, 0.16], [0, 0.05]], '#d9dee6', { x: 0.56, y: 2.86, z: 0.06, rx: -PI / 2, n: 22 });
   return enCapa(arma(m));
 }
+/** El corazón de rosas del aniversario: se para sobre su punta, entre dos macizos, y lleva lucecitas que se notan más de noche. */
+export function corazon() {
+  const m = new Modelo(), az = semilla(23), C = ['#d8345a', '#f7b3c8', '#fff6ee', '#e8607e'], CLARO = { '#d8345a': '#ee6a87', '#f7b3c8': '#ffd3df', '#fff6ee': '#ffffff', '#e8607e': '#f78fa6' }, luces = [], N = 78, G = new T.Group();
+  const en = (u) => { const a = u * 2 * PI; return [0.166 * 16 * sin(a) ** 3, 3.72 + 0.166 * (13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a))]; };
+  m.tubo(Array.from({ length: 81 }, (_, i) => [...en(i / 80), 0]), 0.1, '#fffaf0', { n: 8, tramos: 140 });
+  const rosa = (x, y, z, q, c) => {
+    for (let k = 0; k < 5; k++) m.esfera(q * 0.6, c, { x: x + cos(k * 1.257 + x) * q * 0.55, y: y + sin(k * 1.257 + x) * q * 0.55, z, sz: 0.6, n: 7 });
+    for (let k = 0; k < 3; k++) m.esfera(q * 0.4, CLARO[c], { x: x + cos(k * 2.094) * q * 0.22, y: y + sin(k * 2.094) * q * 0.22, z: z + q * 0.36, sz: 0.7, n: 6 });
+  };
+  const hoja = (x, y, z, q, i) => m.pon(new T.SphereGeometry(q, 7, 5), i % 2 ? '#4f9e52' : '#357a45', { x, y, z, sy: 0.5, rz: i * 1.7 });
+  // Repartidas por lo que mide el trazo, no por el ángulo: así no se amontonan en la punta.
+  const P = Array.from({ length: 721 }, (_, i) => en(i / 720)), L = [0];
+  for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  for (let i = 0, j = 0; i < N; i++) {
+    while (L[j] < (i / N) * L[720]) j++;
+    const [x, y] = P[j], q = 0.2 + az() * 0.1, X = x + (az() - 0.5) * 0.26, Y = y + (az() - 0.5) * 0.26, Z = 0.12 + az() * 0.14;
+    hoja(x + (az() - 0.5) * 0.5, y + (az() - 0.5) * 0.5, 0, 0.24, i);
+    if (i % 5 === 2) luces.push([x, y, 0.32, 0.62]); else rosa(X, Y, Z, q, C[i % 4]);
+  }
+  for (const l of [-1, 1]) for (let i = 0; i < 16; i++) {
+    const r = Math.sqrt(az()) * 0.75, a = az() * 2 * PI, x = l * 0.86 + cos(a) * r, z = sin(a) * r * 0.6, y = 0.2 + (1 - r) * 0.42 + az() * 0.1;
+    hoja(x, y - 0.1, z - 0.05, 0.27, i);
+    if (i % 3) rosa(x, y + 0.08, z + 0.12, 0.2 + az() * 0.06, C[(i + (l > 0 ? 1 : 0)) % 4]);
+  }
+  for (const [x, y] of luces) m.esfera(0.085, '#fff3c4', { x, y, z: 0.3, n: 8 });
+  G.add(enCapa(arma(m)), halos(luces, '#ffc979', 0.62));
+  return G;
+}
 /** El arco de flores de la boda. */
 export function arco() {
   const m = new Modelo(), az = semilla(12), C = ['#ffffff', '#ffd9e4', '#f49ab8', '#fff4de'], P = Array.from({ length: 21 }, (_, i) => { const a = PI * (i / 20); return [cos(a) * 2.35, 2.2 + sin(a) * 2.5, 0]; });
