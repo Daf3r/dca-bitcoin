@@ -107,8 +107,8 @@ export function vida() {
     /** La ropa de Navidad: gorro para dos y bufanda para casi todos. */
     abriga(si) {
       if (!si) return abrigo?.forEach((p) => { p.visible = false; });
-      const de = (q) => todos.find((s) => s.quien === q), R = '#d9382f', B = '#fff1dc', V = '#2f8f5b', A = '#3f7fd0';
-      abrigo ??= [de('guia').viste('gorro'), de('osezno').viste('gorro'), de('camisita').viste('bufanda', R, B), de('chiquitin').viste('bufanda', V, B), de('tu').viste('bufanda', R, B), de('osezna').viste('bufanda', V, B), de('pescador').viste('bufanda', A, B), de('abuela').viste('bufanda', R, B)];
+      const de = (q) => todos.find((s) => s.quien === q), R = '#d9382f', B = '#fff1dc', V = '#2f8f5b';
+      abrigo ??= [de('guia').viste('gorro'), de('osezno').viste('gorro'), de('camisita').viste('bufanda', R, B), de('chiquitin').viste('bufanda', V, B), de('tu').viste('bufanda', R, B), de('osezna').viste('bufanda', V, B), de('pescador').viste('bufanda', R, B), de('abuela').viste('bufanda', R, B)];
       abrigo.forEach((p) => { p.visible = true; });
     },
     grupo: G, todos,

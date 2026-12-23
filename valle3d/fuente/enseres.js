@@ -82,9 +82,9 @@ export const EN_MANO = {
   escoba() {
     const m = new Modelo();
     // De la mano de arriba al suelo, inclinada hacia delante.
-    m.en({ rx: -0.36, rz: 0.3 }, () => {
-      m.cil(1.5, 1.5, 62, '#c98d4b', { y: -14, n: 8 }).cil(3.6, 2, 5, ROJO, { y: -44, n: 12 });
-      for (let i = 0; i < 15; i++) { const a = i * 2.4, k = Math.sqrt(i / 15) * 4.6; m.tubo([[Math.cos(a) * k * 0.5, -45, Math.sin(a) * k * 0.4], [Math.cos(a) * k * 1.9, -60, Math.sin(a) * k * 0.9]], 1.5, i % 3 ? '#e3b95e' : '#cf9c42', { n: 5, tramos: 1 }); }
+    m.en({ rx: -0.2, rz: -0.34 }, () => {
+      m.cil(1.4, 1.4, 48, '#c98d4b', { y: -10, n: 8 }).cil(4, 2.1, 5, ROJO, { y: -34, n: 12 });
+      for (let i = 0; i < 15; i++) { const a = i * 2.4, k = Math.sqrt(i / 15) * 4.6; m.tubo([[Math.cos(a) * k * 0.55, -35, Math.sin(a) * k * 0.4], [Math.cos(a) * k * 1.9, -47, Math.sin(a) * k * 0.85]], 1.7, i % 3 ? '#e3b95e' : '#cf9c42', { n: 5, tramos: 1 }); }
     });
     return enCapa(arma(m));
   },

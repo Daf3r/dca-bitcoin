@@ -84,7 +84,9 @@ export function momentos(gente) {
     const [u] = ciclo(t + 3, 17), k = 1 - paso(8.2 + fase * 0.4, 9.4 + fase * 0.4, u) * (1 - paso(15.6, 16.8, u)), l = PAREJA[s.quien][1], [x, z, ry] = s.fiesta, w = (t * 1.5 + fase) % 1;
     s.obj.position.set(x - l * (1 - k) * 0.55, PISO, z);
     s.obj.rotation.y = mezcla(-0.1 * l, ry, k);
-    return { propio: true, manos: k > 0.02 ? [V.abrazo, V.abrazo] : undefined, mece: k * 0.9 * Math.sin(t * 1.9), saluda: 1 - k, brazo: 0, cielo: 1 - k, brinca: k < 0.05 && u < 15 ? w : 0, baja: k * 0.35, gira: 0 };
+    // De lado, mejilla con mejilla: así se ven las dos caritas.
+    const m = l > 0 ? [V.cruza, V.rodea] : [V.rodea, V.cruza];
+    return { propio: true, manos: k > 0.02 ? m : undefined, ladea: -0.13 * l * k, mece: k * 0.9 * Math.sin(t * 1.9), saluda: 1 - k, brazo: 0, cielo: 1 - k, brinca: k < 0.05 && u < 15 ? w : 0, gira: 0 };
   };
 
   /** Cada momento: `estan` (quién y dónde: [x, z, giro, qué hace]), qué se saca, y su luz. A quien no se nombra, `resto` lo deja en lo suyo o lo manda a casa. */
@@ -138,8 +140,8 @@ export function momentos(gente) {
     doce: () => ({
       luz: [-36, 4, 103, 13], campana: 1,
       estan: {
-        abuela: [-38.6, 100.4, 1.1, abraza(0)], osezna: [-36.9, 100.9, -1.1, abraza(0)], panadera: [-33.9, 99.6, 1.15, abraza(1)], cartero: [-31.9, 100.1, -1.15, abraza(1)],
-        maestra: [-28.2, 101.3, 1.15, abraza(2)], globero: [-26.2, 101.8, -1.15, abraza(2)], osezno: [-32.8, 104.8, -0.1, conChispa(1)],
+        abuela: [-38.8, 100.6, 0.42, abraza(0)], osezna: [-37.05, 100.9, -0.42, abraza(0)], panadera: [-34.1, 99.8, 0.42, abraza(1)], cartero: [-32.0, 100.0, -0.42, abraza(1)],
+        maestra: [-28.4, 101.3, 0.36, abraza(2)], globero: [-26.3, 101.6, -0.46, abraza(2)], osezno: [-32.8, 104.8, -0.1, conChispa(1)],
         musico: [-41.4, 102.4, 0.4, (t) => ({ toca: 1, propio: true, mece: Math.sin(t * 2.6), cielo: 0.6 })],
         pescador: [-29.4, 105.6, -0.25, (t) => ({ ...conChispa(4)(t), cielo: 0.6 })],
       },
