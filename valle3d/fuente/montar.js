@@ -464,7 +464,8 @@ export async function montar(lienzo, op) {
   const pide = () => {
     if (!pedido && !FOTO && viva) {
       pedido = true;
-      requestAnimationFrame(pinta);
+      // Si se pausa con un cuadro ya pedido, ese tampoco se pinta: al volver se pide otro.
+      requestAnimationFrame((t) => { if (viva) pinta(t); else pedido = false; });
     }
   };
   /** Una huella por paso (2.1 metros), a un lado y al otro, por donde acaba de pasar «Tú». */
