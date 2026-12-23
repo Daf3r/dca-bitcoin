@@ -5,7 +5,7 @@ import { MUELLE } from './laguna.js';
 import { mate } from './materiales.js';
 import { oso } from './osos.js';
 import { PISO } from './pueblo.js';
-import { altura, camino, rellanos, tuIndice } from './terreno.js';
+import { rellanos } from './terreno.js';
 import { Modelo, paso } from './util.js';
 
 const NOMBRE = { guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', cartero: 'El cartero' };
@@ -14,7 +14,7 @@ const RUTA_CARTERO = vuelta([[-22.2, 104.6], [-28, 104.4], [-34, 104.1], [-38.6,
 const RUTA_FUENTE = vuelta(Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * 6.2832; return [-45.7 + Math.cos(a) * 4.7, 104.2 + Math.sin(a) * 4.1]; }));
 
 export function vida() {
-  const G = new T.Group(), todos = [], o = rellanos.osos, tu = camino[tuIndice()];
+  const G = new T.Group(), todos = [], o = rellanos.osos;
   const pon = (quien, x, y, z, op, hace) => {
     const s = oso(quien, { fase: todos.length * 1.37 + 0.4, ...op });
     s.obj.position.set(x, y, z);
@@ -40,7 +40,8 @@ export function vida() {
   pon('camisita', o.x - 3.05, o.y, o.z + 0.35, { alto: 5.4, ry: 0.12 }, saludo(17, 7));
   pon('chiquitin', o.x + 3.05, o.y, o.z + 0.45, { alto: 4.5, ry: -0.2 }, (t) => ({ ...saludo(17, 12.5, 1)(t) }));
   // «Tú», donde acaba lo recorrido.
-  pon('tu', tu.p.x, tu.p.y + 0.22, tu.p.z, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, saludo(13, 4));
+  const quieto = saludo(13, 4), sube = { anda: 0, zanco: 0 };
+  const yo = pon('tu', 0, 0, 0, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, (t) => (sube.anda > 0.01 ? sube : quieto(t)));
   // El pueblo.
   const A = 3.55, N = 2.55;
   pon('panadera', -33.4, PISO, 97.6, { alto: A, ry: 0.06 }, brinco(15, 6));
@@ -87,7 +88,15 @@ export function vida() {
 
   const centro = new T.Vector3();
   return {
-    grupo: G, todos, faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [tu.p.x + 0.8, tu.p.y + 3.4, tu.p.z + 3.6, 7]],
+    grupo: G, todos, faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],
+    /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o subiendo de lado. */
+    ponTu({ p, s, t: d }, anda = 0) {
+      yo.obj.position.set(p.x, p.y + 0.22, p.z);
+      const r = Math.atan2(d.x, d.z);
+      yo.obj.rotation.y = 0.26 * (1 - anda) + (r > 1.9 ? 1.9 : r < -1.9 ? -1.9 : r) * anda;
+      sube.anda = anda;
+      sube.zanco = s / 4.2;
+    },
     /** El centro de la cabeza, para tocarlo o rotularlo. */
     cabeza: (s, alza = 0.72) => centro.copy(s.obj.position).setY(s.obj.position.y + s.alto * alza),
     anima(t, mira, quieto) {
@@ -108,4 +117,3 @@ export function vida() {
     },
   };
 }
-void altura;

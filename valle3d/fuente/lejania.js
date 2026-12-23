@@ -1,6 +1,6 @@
 // Lo lejano: volcanes, lomas con bosque al otro lado del lago y la montaña nevada de detrás.
 import * as T from 'three';
-import { LEJOS } from '../../valle-nuevo/geometria.mjs';
+import { LEJOS } from './geometria.js';
 import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
 import { mate } from './materiales.js';
 import { materialSuelo } from './suelo.js';

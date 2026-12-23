@@ -1,4 +1,5 @@
-// El valle en tres dimensiones: arma la escena, la mueve y atiende los controles.
+// El valle en tres dimensiones: arma la escena, la ilumina, mueve la cámara y la pinta. La página la pone quien lo monta: la demostración
+// (`principal.js`) o la app (`app/static/paisaje-3d.js`).
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { agua, UA } from './agua.js';
@@ -11,28 +12,24 @@ import { lejania } from './lejania.js';
 import { LAMPARAS, U } from './materiales.js';
 import { pueblo } from './pueblo.js';
 import { materialSuelo } from './suelo.js';
-import { altura, camino, mallaTerreno, rellanos, tuIndice } from './terreno.js';
+import { altura, enCamino, mallaTerreno, rellanos } from './terreno.js';
 import { tren, viaducto } from './tren.js';
 import { mezcla, paso, tope } from './util.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
 
-const $ = (s) => document.querySelector(s), raiz = document.documentElement, q = new URLSearchParams(location.search);
-const lienzo = $('#lienzo'), aviso = $('#aviso');
 const reposo = matchMedia('(prefers-reduced-motion: reduce)');
-const FOTO = q.has('foto'); // un solo cuadro, para las capturas
-const espera = () => new Promise((f) => (FOTO ? f() : requestAnimationFrame(() => setTimeout(f, 0))));
 
-let r;
-try {
-  r = new T.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
-} catch {
-  raiz.dataset.estado = 'sin';
-  aviso.textContent = 'Este navegador no puede mostrar la escena en 3D: hace falta WebGL, con la aceleración por hardware activada.';
-}
-if (r) arranca();
-
-async function arranca() {
+/**
+ * Monta el valle en un lienzo. Quien lo llama pone la página: el tamaño (`caja`), los rótulos y los controles.
+ * @param {HTMLCanvasElement} lienzo
+ * @param {{ caja: () => [number, number], hora?: string, vista?: string, t?: number, foto?: boolean, fijo?: boolean, ver?: number[], gl?: WebGL2RenderingContext,
+ *   margen?: () => [number, number], altitud?: number, campos?: number, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
+ */
+export async function montar(lienzo, op) {
+  const FOTO = Boolean(op.foto), { alPintar, alCambiar, alPerder } = op;
+  const espera = () => new Promise((f) => (FOTO ? f() : requestAnimationFrame(() => setTimeout(f, 0))));
+  const r = new T.WebGLRenderer({ canvas: lienzo, context: op.gl, antialias: true, powerPreference: 'high-performance' });
   r.toneMapping = T.CustomToneMapping;
   r.shadowMap.enabled = true;
   r.shadowMap.type = T.PCFShadowMap;
@@ -64,6 +61,16 @@ async function arranca() {
   [[-47.6, 4.5, 95.6, 13], [-36.9, 4.5, 95.7, 13], [-29.1, 4.5, 95.6, 13], [-22.4, 4.5, 97.3, 13], [-55.6, 4.5, 107.5, 13], [-19.2, 4.5, 105.4, 12], [-44.2, 3.3, 96.6, 9], [-36.9, 4.5, 70, 14],
     ...['cabana', 'torre', 'cumbre'].map((k) => [rellanos[k].x, rellanos[k].y + 2.6, rellanos[k].z + 2.6, 9]), via.userData.farol.map((v, i) => (i === 3 ? 10 : v)), lag.userData.farol, ...osos.faroles].forEach((l, i) => LAMPARAS[i].set(...l));
 
+  // ── «Tú»: hasta dónde llega lo recorrido ──
+  const luzTu = LAMPARAS.at(-1), campos = Math.min(3, Math.max(1, op.campos ?? 3));
+  let altitud = op.altitud ?? 0.7, tu = enCamino(altitud, campos), sube = null;
+  function ponTu(anda = 0) {
+    enc.userData.hasta(tu.s);
+    osos.ponTu(tu, anda);
+    luzTu.set(tu.p.x + 0.8, tu.p.y + 3.4, tu.p.z + 3.6, 7);
+  }
+  ponTu();
+
   const sol = new T.DirectionalLight('#fff', 3), cen = new T.HemisphereLight('#fff', '#888', 1), rel = new T.DirectionalLight('#fff', 0.4);
   sol.castShadow = true;
   sol.shadow.mapSize.set(4096, 4096);
@@ -85,35 +92,54 @@ async function arranca() {
     cen.color.copy(h.cenit); cen.groundColor.copy(h.suelo); cen.intensity = h.cenitF; rel.color.copy(h.relleno); rel.intensity = h.rellenoF;
     U.uNiebla.value.copy(h.niebla); U.uNieblaSol.value.copy(h.nieblaSol); U.uNieblaD.value = h.nieblaD; U.uSolVista.value.copy(h.astroEn); U.uNoche.value = h.noche; U.uFaroles.value = h.faroles; U.uLuz.value.copy(h.luz); U.uLuzDe.value.copy(h.luzDe); U.uTinte.value.copy(h.tinte);
   }
-  let hora = LISTAS[q.get('hora')] ? q.get('hora') : 'tarde', deHora = null, aHora = null, tHora = 1, actual = LISTAS[hora];
+  let hora = LISTAS[op.hora] ? op.hora : 'tarde', deHora = null, aHora = null, tHora = 1, actual = LISTAS[hora];
   ilumina(actual);
-  const marca = () => {
-    raiz.dataset.hora = hora;
-    document.querySelectorAll('[data-pon-hora]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ponHora === hora)));
-  };
-  marca();
   function cambiaHora(k) {
-    if (k === hora) return;
+    if (k === hora || !LISTAS[k]) return;
     deHora = mezclaHoras(actual, actual, 0);
     aHora = LISTAS[k];
     hora = k;
     tHora = 0;
-    marca();
+    alCambiar?.();
     pide();
   }
 
   // ── La cámara ──
   let an = 1, al = 1, as = 1;
   const grados = (t) => (2 * Math.atan(t) * 180) / Math.PI;
-  function portada() {
-    // A lo ancho, el encuadre de la app; en vertical, la montaña al centro y más cielo.
-    const H = as >= 1.6 ? Math.max(1710 / as, 890) : (1710 * (as / 1.6) ** 0.65) / as, cx = mezcla(1085, 875, paso(0.5, 1.6, as)), cy = 872 + Math.max(0, H - 1069) * 0.42 - H / 2;
-    return { p: OJO.clone(), o: new T.Vector3(((cx - 960) / F) * 160, OJO.y + ((HORIZONTE - cy) / F) * 160, 60), fov: grados(H / 2 / F), aire: 1 };
+  // En vertical se mira desde el otro lado de la plaza, más alto: el pueblo queda al pie de la montaña y cabe todo.
+  const ALTO = { p: new T.Vector3(-102, 45, 200), pie: new T.Vector3(-31, 0, 113), mira: new T.Vector3(-5, 0, 45), ancho: 0.187 };
+  function erguida() {
+    const { p, pie, mira, ancho } = ALTO, elev = (q) => Math.atan2(q.y - p.y, Math.hypot(q.x - p.x, q.z - p.z)), cima = elev(cu.clone().setY(cu.y + 6.5)), suelo = elev(pie);
+    // La cima, justo debajo del saldo; la plaza, sobre el borde. De ahí salen la inclinación y la abertura.
+    const [techo, base] = op.margen?.() ?? [al * 0.2, al * 0.1], a = 1 - (2 * Math.min(techo, al * 0.55)) / al, b = -1 + (2 * base) / al;
+    let t = (cima + suelo) / 2, k = 1;
+    for (let i = 0, de = suelo, hasta = cima; i < 40; i++) {
+      t = (de + hasta) / 2;
+      k = (Math.tan(cima - t) - Math.tan(suelo - t)) / (a - b);
+      // Si la cima cae más arriba de su sitio, se mira más alto.
+      if (Math.tan(cima - t) / k > a) de = t;
+      else hasta = t;
+    }
+    if (k * as < ancho) {
+      k = ancho / as;
+      t = cima - Math.atan(a * k);
+    }
+    const g = Math.atan2(mira.x - p.x, mira.z - p.z);
+    return { p: p.clone(), o: p.clone().add(new T.Vector3(Math.sin(g) * Math.cos(t), Math.sin(t), Math.cos(g) * Math.cos(t)).multiplyScalar(170)), fov: grados(k), aire: 1 };
   }
-  const cu = rellanos.cumbre, tu = camino[tuIndice()].p;
+  function portada() {
+    // A lo ancho, el encuadre de la app.
+    const H = as >= 1.6 ? Math.max(1710 / as, 890) : 1069 * (1.6 / as) ** 0.35, cy = 872 + Math.max(0, H - 1069) * 0.42 - H / 2;
+    const ancha = { p: OJO.clone(), o: new T.Vector3((-85 / F) * 170, OJO.y + ((HORIZONTE - cy) / F) * 170, 50), fov: grados(H / 2 / F), aire: 1 }, v = paso(1.3, 0.85, as);
+    if (!v) return ancha;
+    const alta = erguida();
+    return v === 1 ? alta : { p: ancha.p.lerp(alta.p, v), o: ancha.o.lerp(alta.o, v), fov: mezcla(ancha.fov, alta.fov, v), aire: 1 };
+  }
+  const cu = rellanos.cumbre;
   const VISTAS = {
     cumbre: { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 },
-    tu: { p: [tu.x - 8, tu.y + 9, tu.z + 32], o: [tu.x - 1, tu.y + 3.7, tu.z], fov: 27 },
+    get tu() { const { x, y, z } = tu.p; return { p: [x - 8, y + 9, z + 32], o: [x - 1, y + 3.7, z], fov: 27 }; },
     plaza: { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
     tren: { p: [-70, 15, 70], o: [-60, 6.3, 30], fov: 40 },
@@ -124,15 +150,10 @@ async function arranca() {
     const ancho = Math.max(1, (k === 'plaza' || k === 'tren' ? 1.5 : 1.05) / as);
     return { p: new T.Vector3(...v.p), o: new T.Vector3(...v.o), fov: Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho)), aire: 0.3 };
   };
-  let cual = VISTAS[q.get('vista')] ? q.get('vista') : 'portada', pose = vista(cual), deP = null, aP = null, tP = 1, dura = 1, libre = false;
+  let cual = VISTAS[op.vista] ? op.vista : 'portada', pose = vista(cual), deP = null, aP = null, tP = 1, dura = 1, libre = false;
   const raton = new T.Vector2(), suave = new T.Vector2(), ctl = new OrbitControls(cam, lienzo);
   Object.assign(ctl, { enabled: false, enableDamping: true, dampingFactor: 0.07, minPolarAngle: 0.72, maxPolarAngle: 1.53, minAzimuthAngle: -0.95, maxAzimuthAngle: 0.95, minDistance: 14, maxDistance: 175, zoomSpeed: 0.7, rotateSpeed: 0.55, panSpeed: 0.7, screenSpacePanning: false, zoomToCursor: true });
   ctl.addEventListener('change', () => pide());
-  const marcaVista = () => {
-    document.querySelectorAll('[data-vista]').forEach((b) => b.setAttribute('aria-pressed', String(!libre && b.dataset.vista === cual)));
-    $('#libre').setAttribute('aria-pressed', String(libre));
-    raiz.dataset.vista = libre ? 'libre' : cual;
-  };
   function ve(k) {
     if (libre) {
       libre = ctl.enabled = false;
@@ -143,7 +164,7 @@ async function arranca() {
     aP = vista(k);
     dura = reposo.matches ? 0.01 : 1.1 + Math.min(1.1, deP.p.distanceTo(aP.p) / 120);
     tP = 0;
-    marcaVista();
+    alCambiar?.();
     pide();
   }
   function suelta() {
@@ -158,8 +179,7 @@ async function arranca() {
       if (as < 1) ctl.maxDistance = 230;
     }
     ctl.update();
-    di('Arrastra para girar, rueda o pellizco para acercarte y botón derecho para moverte.');
-    marcaVista();
+    alCambiar?.();
     pide();
   }
   const LIM = new T.Box3(new T.Vector3(-85, 0, 10), new T.Vector3(75, 52, 118));
@@ -191,25 +211,20 @@ async function arranca() {
     cam.lookAt(pose.o);
   }
 
-  // ── Rótulos ──
-  const ROT = [['#r100', rellanos.cabana, [-0.6, 6.6, 0]], ['#r1m', rellanos.torre, [-6.2, 6.4, 0]], ['#r10m', rellanos.cumbre, [-9.8, 5.2, 0]], ['#rtu', tu, [6.2, 5.4, 0]]].map(([s, p, d]) => ({ n: $(s), p: p.clone().add(new T.Vector3(...d)) }));
+  // ── Rótulos: dónde cae cada uno en la pantalla ──
   const v3 = new T.Vector3();
-  function rotula() {
-    const ver = cual === 'portada' && !libre && tP >= 0.5 ? 1 : 0;
-    raiz.dataset.rotulos = String(ver);
-    if (!ver) return;
-    for (const { n, p } of ROT) {
-      v3.copy(p).project(cam);
-      n.style.transform = `translate(-50%, -50%) translate(${((v3.x * 0.5 + 0.5) * an).toFixed(1)}px, ${((0.5 - v3.y * 0.5) * al).toFixed(1)}px)`;
-    }
-  }
+  const PUNTOS = Object.fromEntries([['c100k', rellanos.cabana, [-0.6, 6.6, 0]], ['c1M', rellanos.torre, [-6.2, 6.4, 0]], ['cima', rellanos.cumbre, [-9.8, 5.2, 0]], ].map(([k, p, d]) => [k, p.clone().add(new T.Vector3(...d))]));
+  const proyecta = (k) => {
+    if (k === 'tu') v3.set(tu.p.x + 6.2, tu.p.y + 5.4, tu.p.z).project(cam);
+    else v3.copy(PUNTOS[k]).project(cam);
+    return [(v3.x * 0.5 + 0.5) * an, (0.5 - v3.y * 0.5) * al];
+  };
 
   // ── Tamaño y calidad ──
   let nivel = 0;
   const NIVELES = [[1, 2], [0.85, 3], [0.7, 4]]; // [resolución, cada cuántos cuadros se rehacen el espejo y las sombras]
   function mide() {
-    an = innerWidth;
-    al = innerHeight;
+    [an, al] = op.caja();
     as = an / al;
     const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5.2e6 / (an * al))) * NIVELES[nivel][0];
     r.setPixelRatio(dpr);
@@ -231,14 +246,22 @@ async function arranca() {
   };
 
   // ── El bucle ──
-  let reloj = +(q.get('t') || 0), antes = 0, pedido = false, viva = true, ventana = 0, n60 = 0, lentos = 0, fps = 0;
+  let reloj = op.t || 0, antes = 0, pedido = false, viva = !document.hidden, ventana = 0, n60 = 0, lentos = 0, fps = 0;
   const pide = () => {
     if (!pedido && !FOTO && viva) {
       pedido = true;
       requestAnimationFrame(pinta);
     }
   };
-  function mueve() {
+  function mueve(dt = 0) {
+    if (sube) {
+      sube.t = Math.min(1, sube.t + dt / sube.dura);
+      const u = sube.t, k = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+      altitud = mezcla(sube.de, sube.a, k);
+      tu = enCamino(altitud, campos);
+      ponTu(paso(0, 0.08, u) * (1 - paso(0.92, 1, u)));
+      if (u === 1) sube = null;
+    }
     U.uTiempo.value = reloj;
     tr.userData.mueve(reloj);
     lag.userData.mueve(reloj);
@@ -256,7 +279,7 @@ async function arranca() {
       ilumina(actual);
     }
     encuadra(dt);
-    mueve();
+    mueve(dt);
     const cada = NIVELES[nivel][1];
     cuadro++;
     // Las sombras y el espejo se turnan: nunca caen en el mismo cuadro.
@@ -264,14 +287,14 @@ async function arranca() {
     espejo = quieto || cuadro % cada === 1 % cada || tP < 1 ? 0 : 1;
     r.info.reset();
     r.render(e, cam);
-    rotula();
+    alPintar?.();
     if (real < 0.5) {
       ventana += real;
       if (++n60 === 60) {
         fps = 60 / ventana;
         // Si el equipo no llega, baja un poco la resolución antes que perder fluidez.
         lentos = fps < 42 ? lentos + 1 : 0;
-        if (lentos >= 3 && nivel < 2 && !q.has('fijo')) {
+        if (lentos >= 3 && nivel < 2 && !op.fijo) {
           nivel++;
           lentos = 0;
           mide();
@@ -279,48 +302,8 @@ async function arranca() {
         ventana = n60 = 0;
       }
     }
-    if (!datos.hidden && cuadro % 12 === 0) escribe();
-    if (!quieto || tHora < 1 || tP < 1) pide();
+    if (!quieto || tHora < 1 || tP < 1 || sube) pide();
   }
-  const datos = $('#datos'), num = (x) => x.toLocaleString('en-US');
-  let maxC = 0, maxT = 0;
-  function escribe() {
-    maxC = Math.max(maxC * 0.98, r.info.render.calls);
-    maxT = Math.max(maxT * 0.98, r.info.render.triangles);
-    datos.textContent = `${reposo.matches ? 'en reposo' : `${fps.toFixed(0)} fps`} · ${num(Math.round(maxC))} llamadas · ${num(Math.round(maxT))} triángulos · ${r.domElement.width} × ${r.domElement.height} · calidad ${3 - nivel}/3`;
-  }
-
-  // ── Controles ──
-  let tDi = 0;
-  function di(t) {
-    const n = $('#dice');
-    n.textContent = t;
-    n.dataset.ver = '1';
-    clearTimeout(tDi);
-    tDi = setTimeout(() => delete n.dataset.ver, 3600);
-  }
-  document.querySelectorAll('[data-pon-hora]').forEach((b) => b.addEventListener('click', () => cambiaHora(b.dataset.ponHora)));
-  document.querySelectorAll('[data-vista]').forEach((b) => b.addEventListener('click', () => ve(b.dataset.vista)));
-  $('#libre').addEventListener('click', suelta);
-  const llena = () => (document.fullscreenElement ? document.exitFullscreen() : raiz.requestFullscreen?.())?.catch?.(() => {});
-  $('#pantalla').addEventListener('click', llena);
-  if (!document.fullscreenEnabled) $('#pantalla').hidden = true;
-  document.addEventListener('fullscreenchange', () => $('#pantalla').setAttribute('aria-pressed', String(!!document.fullscreenElement)));
-  addEventListener('keydown', (ev) => {
-    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-    const k = ev.key.toLowerCase();
-    if (k === 'i') {
-      datos.hidden = !datos.hidden;
-      escribe();
-    } else if (k === 'f') llena();
-    else if (k === 'h') raiz.dataset.limpio = raiz.dataset.limpio ? '' : '1';
-    else if (k === 'escape' && (libre || cual !== 'portada')) ve('portada');
-    else if ('123'.includes(k)) cambiaHora(['dia', 'tarde', 'noche'][k - 1]);
-  });
-  addEventListener('pointermove', (ev) => {
-    if (ev.pointerType === 'mouse') raton.set((ev.clientX / an) * 2 - 1, 1 - (ev.clientY / al) * 2);
-  });
-  document.addEventListener('pointerleave', () => raton.set(0, 0));
   // Tocar un osito: saluda y dice quién es.
   const quien = (x, y) => {
     let mejor = null, d0 = 1e9;
@@ -332,43 +315,27 @@ async function arranca() {
     }
     return mejor;
   };
-  let aqui = null;
-  lienzo.addEventListener('pointerdown', (ev) => (aqui = [ev.clientX, ev.clientY]));
-  lienzo.addEventListener('pointerup', (ev) => {
-    if (!aqui || Math.hypot(ev.clientX - aqui[0], ev.clientY - aqui[1]) > 6) return;
-    const s = quien(ev.clientX, ev.clientY);
-    if (!s) return;
-    s.toque = reloj;
-    di(s.nombre);
-    pide();
-  });
-  let tCur = 0;
-  lienzo.addEventListener('pointermove', (ev) => {
-    if (ev.pointerType !== 'mouse' || ev.timeStamp - tCur < 80) return;
-    tCur = ev.timeStamp;
-    lienzo.style.cursor = quien(ev.clientX, ev.clientY) ? 'pointer' : libre ? 'grab' : '';
-  });
-  document.addEventListener('visibilitychange', () => {
-    viva = !document.hidden;
+  const alVer = () => {
+    viva = !document.hidden && !pausado;
     antes = 0;
     pide();
-  });
-  lienzo.addEventListener('webglcontextlost', (ev) => {
+  };
+  let pausado = false;
+  document.addEventListener('visibilitychange', alVer);
+  const perdido = (ev) => {
     ev.preventDefault();
     viva = false;
-    raiz.dataset.estado = 'sin';
-    aviso.textContent = 'La tarjeta gráfica se detuvo. Recarga la página para volver al valle.';
-  });
-  addEventListener('resize', mide);
-  reposo.addEventListener('change', () => pide());
+    alPerder?.();
+  };
+  lienzo.addEventListener('webglcontextlost', perdido);
+  reposo.addEventListener('change', pide);
 
   mide();
-  marcaVista();
-  if (q.has('limpio')) raiz.dataset.limpio = '1';
+  alCambiar?.();
   if (FOTO) {
     encuadra(9);
-    if (q.get('ver')) {
-      const v = q.get('ver').split(',').map(Number);
+    if (op.ver) {
+      const v = op.ver;
       cam.position.set(...v.slice(0, 3));
       cam.lookAt(...v.slice(3, 6));
       cam.fov = v[6] || cam.fov;
@@ -378,15 +345,49 @@ async function arranca() {
     r.shadowMap.needsUpdate = true;
     r.info.reset();
     r.render(e, cam);
-    rotula();
-    raiz.dataset.foto = '1';
-    raiz.dataset.estado = 'listo';
-    window.listo = { calls: r.info.render.calls, triangles: r.info.render.triangles, ms: Math.round(performance.now()), fps: 0 };
-    return;
+    alPintar?.();
+  } else {
+    // Se compila todo antes de enseñarlo: así el primer movimiento ya es fluido.
+    await r.compileAsync(e, cam).catch(() => {});
+    pinta(performance.now());
   }
-  // Se compila todo antes de levantar el telón: así el primer movimiento ya es fluido.
-  await r.compileAsync(e, cam).catch(() => {});
-  pinta(performance.now());
-  raiz.dataset.estado = 'listo';
-  window.listo = { calls: r.info.render.calls, triangles: r.info.render.triangles, ms: Math.round(performance.now()) };
+  return {
+    mide, ve, suelta, cambiaHora, proyecta, quien, pide,
+    /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */
+    sube(a, ms = 0) {
+      if (ms > 0 && !reposo.matches) sube = { de: altitud, a, t: 0, dura: ms / 1000 };
+      else {
+        sube = null;
+        altitud = a;
+        tu = enCamino(a, campos);
+        ponTu();
+      }
+      pide();
+    },
+    get hora() { return hora; }, get vista() { return cual; }, get libre() { return libre; }, get enPortada() { return cual === 'portada' && !libre && tP >= 0.5; },
+    get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel }; },
+    /** El ratón, de -1 a 1 en cada eje. */
+    raton: (x, y) => raton.set(x, y),
+    /** El osito de (x, y) saluda; devuelve su nombre. */
+    toca(x, y) {
+      const s = quien(x, y);
+      if (!s) return null;
+      s.toque = reloj;
+      pide();
+      return s.nombre;
+    },
+    pausa(si) { pausado = si; alVer(); },
+    destruye() {
+      viva = false;
+      pausado = true;
+      document.removeEventListener('visibilitychange', alVer);
+      lienzo.removeEventListener('webglcontextlost', perdido);
+      reposo.removeEventListener('change', pide);
+      ctl.dispose();
+      e.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) m?.dispose?.(); });
+      lago.getRenderTarget().dispose();
+      r.dispose();
+      r.forceContextLoss();
+    },
+  };
 }

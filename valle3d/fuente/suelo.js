@@ -4,7 +4,7 @@ import { mate, RUIDO } from './materiales.js';
 import { PICO } from './terreno.js';
 
 const LASCAS = /* glsl */ `
-varying vec4 vZona;
+varying vec4 vZona; varying float vSendero; uniform float uTu;
 ${RUIDO}
 // Celdas alargadas: devuelve el azar de la celda (xy) y la distancia a su borde (z).
 vec3 lascas(vec2 p){
@@ -18,8 +18,8 @@ float tono(float v, float a, float b){ return smoothstep(a, b, v); }
 export function materialSuelo({ cen = PICO, nieve = 38.2, roca = 19.5, k = 1 } = {}) {
   const n = (v) => Number(v).toFixed(3);
   return mate({ vertexColors: false }, {
-    cabezaV: 'attribute vec4 zona; varying vec4 vZona;',
-    vertice: 'vZona = zona;',
+    cabezaV: 'attribute vec4 zona; attribute float sendero; varying vec4 vZona; varying float vSendero;',
+    vertice: 'vZona = zona; vSendero = sendero;',
     cabeza: LASCAS,
     color: /* glsl */ `
       vec3 P = vMundo; float inc = 1. - nm.y;
@@ -64,7 +64,7 @@ export function materialSuelo({ cen = PICO, nieve = 38.2, roca = 19.5, k = 1 } =
       diffuseColor.rgb = c*mix(uTinte, vec3(1.), claro);
       // Al atardecer la luz es muy rosa: el prado y la arena guardan algo de su color.
       float ocaso = 4.*uNoche*(1. - uNoche); diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.90,1.13,.78), vec3(1.,1.06,.72), step(.5, claro)), ocaso*(1. - max(roca, nieve)));`,
-    brillo: `outgoingLight += vec3(1.,.42,.10)*vZona.w*vZona.w*uFaroles*.42*(.35 + diffuseColor.rgb*1.6);`,
+    brillo: `outgoingLight += vec3(1.,.42,.10)*vZona.w*vZona.w*smoothstep(uTu + 1., uTu - 1.5, vSendero)*uFaroles*.42*(.35 + diffuseColor.rgb*1.6);`,
     normal: /* glsl */ `
       float dur = max(roca, nieve*.8);
       nm = normalize(nm + dur*(vec3((g1.x - .5)*1.45, (g1.y - .5)*.5, (g1.y - .5)*.8) + vec3((g2.y - .5)*.42, (g2.x - .5)*.2, (g2.x - .5)*.3)));`,

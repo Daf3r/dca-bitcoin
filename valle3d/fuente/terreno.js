@@ -2,7 +2,7 @@
 // La silueta sale de MONTE; el camino y el río, de RUTA y RIO, proyectados desde la cámara de la portada sobre la ladera.
 import Delaunator from 'delaunator';
 import * as T from 'three';
-import { LAGO, MONTE, PLAYA, RIO, RUTA, SALIDA } from '../../valle-nuevo/geometria.mjs';
+import { LAGO, MONTE, PLAYA, RIO, RUTA, SALIDA } from './geometria.js';
 import { aLienzo, enPlano, F, HORIZONTE, OJO, parejo, puntosDe, rayo } from './encuadre.js';
 import { fbm, mezcla, paso, ruido, semilla, tabla, tope } from './util.js';
 
@@ -246,15 +246,21 @@ export const enPueblo = pueblo;
 /** La pendiente: 0 llano, 1 a 45 grados. */
 export const pendiente = (x, z) => Math.hypot(altura(x + 0.6, z) - altura(x - 0.6, z), altura(x, z + 0.6) - altura(x, z - 0.6)) / 1.2;
 
-/** Hasta dónde llega lo recorrido: el punto del camino donde está «Tú». */
-export const TU = [1131, 349];
-export function tuIndice() {
-  let m = 1e9, j = 0;
-  camino.forEach((n, i) => {
-    const [x, y] = aLienzo(n.p), e = Math.hypot(x - TU[0], y - TU[1]);
-    if (e < m) [m, j] = [e, i];
-  });
-  return j;
+// ── Hasta dónde llega lo recorrido ──
+/** Metros de camino desde la salida hasta cada punto. */
+export const largos = camino.reduce((l, n, i) => (l.push(i ? l[i - 1] + camino[i - 1].p.distanceTo(n.p) : 0), l), []);
+const junto = ({ x, z }) => camino.reduce((m, n, i) => { const d = Math.hypot(n.p.x - x, n.p.z - z); return d < m[0] ? [d, i] : m; }, [1e9, 0])[1];
+const PARADAS = [0, ...['cabana', 'torre', 'cumbre'].map((k) => largos[junto(rellanos[k])])];
+/**
+ * El punto del camino de una altitud de 0 a 1 (`lib.js: altitud`). Los campamentos se reparten a partes iguales esa altitud, así que
+ * cada tramo del camino, de un refugio al siguiente, es una potencia de diez. Con menos de tres, los refugios son los de más arriba.
+ */
+export function enCamino(altitud, campos = 3) {
+  const p = campos >= 3 ? PARADAS : [0, ...PARADAS.slice(4 - campos)], v = Math.min(1, Math.max(0, altitud)) * campos, k = Math.min(campos - 1, Math.floor(v)), s = mezcla(p[k] + (k ? 4.5 : 1.5), p[k + 1], v - k); // pasado un refugio, ya no lo tapa
+  let i = 1;
+  while (i < largos.length - 1 && largos[i] < s) i++;
+  const f = tope((s - largos[i - 1]) / (largos[i] - largos[i - 1] || 1)), p3 = camino[i - 1].p.clone().lerp(camino[i].p, f);
+  return { p: p3, s, i: f > 0.5 ? i : i - 1, t: camino[i].t };
 }
 export const LIMITE = { x0: -150, x1: 165, z0: -78, z1: 190 };
 export function mallaTerreno() {
@@ -306,13 +312,14 @@ export function mallaTerreno() {
   }
   for (let x = x0; x <= x1; x += 7) for (const z of [z0, z1]) pone(x, z);
   for (let z = z0; z <= z1; z += 7) for (const x of [x0, x1]) pone(x, z);
-  const tri = Delaunator.from(pts).triangles, pos = new Float32Array(pts.length * 3), zona = new Float32Array(pts.length * 4), luz = tuIndice();
+  const tri = Delaunator.from(pts).triangles, pos = new Float32Array(pts.length * 3), zona = new Float32Array(pts.length * 4), senderos = new Float32Array(pts.length);
   pts.forEach(([x, z], i) => {
     pos.set([x, alt[i], z], i * 3);
     // Zonas que pinta el sombreador: arena, tierra apisonada y huerto.
     const l = aLaguna(x, z), o = alt[i];
     const arena = Math.max(paso(2.6, 0.9, l), paso(AGUA + 1.1, AGUA + 0.35, o) * paso(52, 44, z), paso(2.2, 1.3, arroyoCerca(x, z)?.d ?? 9));
-    const c = caminoCerca(x, z), senda = paso(3.1, 1.5, c?.d ?? 9), farol = c && c.i <= luz ? paso(4.8, 0.6, c.d) : 0;
+    const c = caminoCerca(x, z), senda = paso(3.1, 1.5, c?.d ?? 9), farol = c ? paso(4.8, 0.6, c.d) : 0;
+    senderos[i] = c ? largos[c.i] : 0;
     const huerto = paso(-30, -40, x) * paso(38.5, 41, z) * paso(57, 53, z);
     // La orilla mojada del río va en el mismo dato que la senda, con signo contrario.
     const mojada = z > 88 && x > 20 ? 0 : paso(1.75, 0.95, Math.min(altoCerca(x, z)?.d ?? 9, bajoCerca(x, z)?.d ?? 9));
@@ -321,6 +328,7 @@ export function mallaTerreno() {
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.BufferAttribute(pos, 3));
   g.setAttribute('zona', new T.BufferAttribute(zona, 4));
+  g.setAttribute('sendero', new T.BufferAttribute(senderos, 1));
   const ix = new Uint32Array(tri.length);
   for (let i = 0; i < tri.length; i += 3) ix.set([tri[i], tri[i + 2], tri[i + 1]], i);
   g.setIndex(new T.BufferAttribute(ix, 1));

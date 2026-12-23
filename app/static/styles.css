@@ -16538,4 +16538,16 @@ html[data-efectos="todos"] svg.par-frente { will-change: transform; transform: s
     background: radial-gradient(ellipse 80% 96% at 57% 45%, transparent 64%, color-mix(in srgb, var(--monte-sombra) 40%, transparent) 100%);
   }
 }
+/* (438) El valle en tres dimensiones: un lienzo sobre el dibujo de siempre, que sigue debajo como respaldo y para quien usa lector. */
+.valle-3d, .v3-rotulos { position: absolute; inset: 0; width: 100%; height: 100%; }
+.valle-3d { opacity: 0; transition: opacity 0.9s var(--t-suave); }
+html[data-valle="3d"] .valle-3d { opacity: 1; }
+html[data-valle="3d"] .montana > *, html[data-valle="3d"] #m-laguna { visibility: hidden; }
+html[data-valle="3d"] :is(.montana, #m-laguna) * { animation-play-state: paused !important; }
+html[data-valle="3d"] :is(#m-parada, #m-retrato, #m-fauna, #m-agua) { display: none; }
+.v3-rotulos { pointer-events: none; overflow: hidden; }
+.v3-rotulos b { position: absolute; left: 0; top: 0; font: 700 1.125rem/1 var(--serif); color: #fff8e8; text-shadow: 0 1px 2px rgb(16 24 44 / 0.85), 0 0 9px rgb(16 24 44 / 0.55); white-space: nowrap; }
+.v3-rotulos .v3-cima { font-size: 1.375rem; }
+.v3-rotulos .v3-tu { padding: 0.36em 0.72em; border-radius: 99px; background: var(--naranja); color: #1d1308; font: 700 1rem/1 var(--sans); text-shadow: none; box-shadow: 0 0 0 2px #fff4dc, 0 4px 12px rgb(16 24 44 / 0.35); }
+
 :root { --fin-estilos: 1; }

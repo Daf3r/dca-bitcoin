@@ -247,6 +247,7 @@ export function pintarMontana(animar, desde, festejo = null) {
 }
 
 function iniciarSubida(inicio, animar, festejo) {
+  document.dispatchEvent(new CustomEvent('libro:montana', { detail: inicio })); // (438) el valle en 3D sigue al mismo saldo
   let f = null;
   if (festejo && R.sats > festejo.antes) {
     // La celebración va en proporción (campamento 21): una etapa intermedia sube como una compra (su marca se enciende al pasar y la

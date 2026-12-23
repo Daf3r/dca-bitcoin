@@ -5,6 +5,7 @@ import * as T from 'three';
 export const U = {
   uTiempo: { value: 0 }, uNoche: { value: 0 }, uFaroles: { value: 0 }, uNiebla: { value: new T.Color() }, uNieblaSol: { value: new T.Color() },
   uSolVista: { value: new T.Vector3(0, 0, -1) }, uNieblaD: { value: 0.001 }, uSat: { value: 1 }, uLuz: { value: new T.Color() }, uLuzDe: { value: new T.Vector3(1, 1, 1) }, uTinte: { value: new T.Vector3(1, 1, 1) },
+  uTu: { value: 0 }, // metros de camino recorridos: hasta ahí, encendido
 };
 /** Los faroles que alumbran lo que tienen cerca: [x, y, z, alcance]. Los ocho primeros son del pueblo; los demás, de la montaña. */
 export const LAMPARAS = Array.from({ length: 15 }, () => new T.Vector4(0, -99, 0, 1));
