@@ -28,7 +28,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   host.after(lienzo, capa, cartel);
   const url = new URL('./valle-3d.js', import.meta.url);
   url.search = new URL(import.meta.url).search;
-  let valle, dia, lugar = 'portada', dicho = '', antes = ['portada'], desde = performance.now(), toca = 60, reloj = 0, tCartel = 0, tDice = 0, tSuelta = 0, quieto = false, alto = alturaDelDia(cielo.hora());
+  let valle, dia, lugar = 'portada', dicho = '', antes = ['portada'], desde = 0, toca = 60, porContar = false, reloj = 0, tCartel = 0, tDice = 0, tSuelta = 0, quieto = false, alto = alturaDelDia(cielo.hora());
   const fuera = () => { for (const n of [lienzo, capa, cartel, boton]) n.remove(); $('am-lente').hidden = false; raiz.removeAttribute('data-tresd'); };
 
   // «Explorar el valle» aumenta el dibujo; con el 3D se va a los lugares.
@@ -49,15 +49,18 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     cartel.replaceChildren(...(linea ? [caja] : []));
     tCartel = setTimeout(() => cartel.replaceChildren(), 14_000);
   }
-  /** Va a un lugar y se queda `segundos` en él. */
-  function ve(k, calma, segundos) {
+  /** Va a un lugar y se queda `segundos` en él, contados con el reloj del valle: en un aparato lento, la cámara también llega. `luego`: el letrero
+   * espera a que esté llegando. */
+  function ve(k, calma, segundos, luego = false) {
     lugar = k;
     antes = [...antes.slice(-20), k];
-    desde = performance.now();
+    desde = valle.suena.t;
     toca = segundos;
+    porContar = luego;
     if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, calma);
     raiz.toggleAttribute('data-am-gira', k === 'gira');
-    cuenta();
+    if (luego) cartel.replaceChildren();
+    else cuenta();
   }
   const pausado = () => quieto || raiz.hasAttribute('data-reposo') || document.hidden;
   /** En pausa, la luz que se elige sí se ve: se mueve lo que tarda en cambiar y se vuelve a parar. */
@@ -72,7 +75,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     dia = diaDelValle({ fauna: $('m-fauna')?.dataset.visita });
     valle.ponDia(dia);
     // Lo que pasa en la plaza cambió mientras se miraba: se cuenta lo nuevo.
-    if (lugar === 'plaza' && dicho !== valle.momento) cuenta();
+    if (lugar === 'plaza' && !porContar && dicho !== valle.momento) cuenta();
     const a = alturaDelDia(cielo.hora());
     // Unos pasos cada tres minutos. Al cambiar la luz a mano, camina hasta donde iría a esa hora; para bajar, no.
     if (Math.abs(a - alto) > 0.004) { valle.sube(a, a > alto ? 2600 + (a - alto) * 9000 : 0); alto = a; }
@@ -80,9 +83,10 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   /** Cada segundo, por si asoma el tren: el director dice si toca ir a otro lugar, y a cuál. */
   function paseo() {
     if (!valle || pausado()) return;
-    const { tren, falta, cohetes } = valle.suena, { milpa, faena, azacuanes } = dia.temporada, { lluvia, arco } = dia.tiempo;
-    const p = planoSiguiente({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa, faena, azacuanes, lluvia, arco }, { antes, lleva: (performance.now() - desde) / 1000, toca });
-    if (p) ve(p.lugar, p.calma, p.segundos);
+    const { t, tren, falta, cohetes } = valle.suena, lleva = t - desde, { milpa, faena, azacuanes } = dia.temporada, { lluvia, arco } = dia.tiempo;
+    if (porContar && lleva > 4.5) { porContar = false; cuenta(); }
+    const p = planoSiguiente({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa, faena, azacuanes, lluvia, arco }, { antes, lleva, toca });
+    if (p) ve(p.lugar, p.calma, p.segundos, true);
   }
   boton.addEventListener('click', () => {
     if (!valle) return;
@@ -131,7 +135,6 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   $('am-lente').hidden = true;
   $('am-lente').after(boton);
   raiz.toggleAttribute('data-tresd', true);
-  desde = performance.now();
   reloj = window.setInterval(paseo, 1000);
   mide.observe(host);
   mira.observe(raiz, { attributeFilter: CAMBIAN });
@@ -140,8 +143,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     /** Lo que se oye desde donde se mira. Con el paisaje en pausa, el tren no pasa. */
     oye: () => ({ lugar, momento: valle.momento, ...valle.suena, ...(pausado() && { tren: null }) }),
     paso: alDia,
-    /** Al seguir, el lugar de ahora se queda todavía un rato. */
-    pausa(si) { if (quieto && !si) desde = Math.max(desde, performance.now() - (toca - 8) * 1000); quieto = si; clearTimeout(tSuelta); valle?.pausa(pausado()); },
+    pausa(si) { quieto = si; clearTimeout(tSuelta); valle?.pausa(pausado()); },
     /** La luz cambió a mano: se ve aunque el paisaje esté en pausa. */
     luz() { alDia(); if (quieto) dejaVer(); },
   };
