@@ -366,7 +366,7 @@ for _fuente in ("fraunces", "bricolage"):
     _ref = f"/fonts/{_fuente}.woff2?v={V}"
     check(f'href="{_ref}" as="font" type="font/woff2" crossorigin' in _acceso and f'url("{_ref}")' in _tipos, f"entrada y tipos comparten {_fuente} versionada")
 _dibujos = []
-for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/relieve.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml"), ("/insignias.svg", "image/svg+xml"), ("/capitulos.svg", "image/svg+xml"), ("/orla.svg", "image/svg+xml"), ("/sotobosque.svg", "image/svg+xml"), ("/cordal.svg", "image/svg+xml")):
+for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/relieve.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml"), ("/insignias.webp", "image/webp"), ("/capitulos.svg", "image/svg+xml"), ("/orla.svg", "image/svg+xml"), ("/sotobosque.svg", "image/svg+xml"), ("/cordal.svg", "image/svg+xml")):
     if _tipo == "image/svg+xml":
         _dibujos.append(_img)
     r = cl.get(f"{_img}?v={V}")
@@ -408,7 +408,7 @@ check(all(anon.get(f"/icon-{t}-{k}.svg").status_code == 200 for t in ("luna", "o
 check(anon.get("/curvas.svg").status_code == 200, "curvas.svg (fondo del tema claro) es público")
 check(anon.get("/tiendas.svg").status_code == 200, "los toldos del valle son públicos")
 check(anon.get("/orillas.svg").status_code == 200, "el dibujo compartido de las orillas es público")
-check(anon.get("/insignias.svg").status_code == 200, "las insignias de los oficios del valle son públicas")
+check(anon.get("/insignias.webp").status_code == 200, "las insignias de los oficios del valle son públicas")
 # --- Tema claro/oscuro: tema.js público (lo piden también la entrada y el HTML), bloqueante en <head> y sin inline
 r = anon.get("/tema.js")
 check(r.status_code == 200 and r.mimetype == "text/javascript" and "libro.tema" in r.get_data(as_text=True), "tema.js público")

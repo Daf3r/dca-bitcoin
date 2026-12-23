@@ -17,7 +17,7 @@ try{
     // 200 del disco. Contamos entregas del servidor, no eventos de caché.
     const insignias=[];
     p.on('response',r=>{
-      if(new URL(r.url()).pathname==='/insignias.svg')insignias.push(r);
+      if(new URL(r.url()).pathname==='/insignias.webp')insignias.push(r);
     });
     p.setDefaultTimeout(30000);
     await abrir();

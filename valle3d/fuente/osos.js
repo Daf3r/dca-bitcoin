@@ -615,6 +615,23 @@ const VESTIR = {
     m.hueso = SUELTO;
     m.en({ x: 22.5, y: 37.4, z: 27.4, rx: -0.2, ry: -0.2, rz: -0.12 }, () => m.bloque(17, 11.5, 1, '#fffaf0', { r: 0.4 }).sin(() => m.tubo([[-7.6, 5, 0.6], [0, -1.4, 0.6], [7.6, 5, 0.6]], 0.45, '#c9ab8a', { n: 5, tramos: 8 }).esfera(1, ROJO, { y: -1.4, z: 0.8, sx: 1.9, sy: 1.9, sz: 0.5, n: 10 })));
   },
+  /** El del Observatorio, con su suéter de noche. Sale solo en los retratos, no en el valle. */
+  astronomo(m) {
+    const NOCHE = '#2f3f86', B = { manga: NOCHE, puno: ORO };
+    base(m, { orejas: 'lado', copete: true, boca: 'abierta', pantalon: '#6b4a34', bota: '#33293f', cejas: '#d2ab8c', brazos: [B, B] }, () => {
+      prenda(m, NOCHE, 17, { borde: ORO });
+      m.torno([[13, 45], [18.4, 46.4], [18.8, 49.4], [16, 52.6], [12, 53]], '#f0812e', { sz: 0.95, n: 28 });
+      m.sin(() => {
+        for (const [x, y, r] of [[0, 33, 6.4], [-11.4, 40, 2.4], [11, 26, 2.8], [-9.4, 24.4, 1.9], [9.6, 40.6, 1.8]]) {
+          const c = Array.from({ length: 11 }, (_, i) => { const a = (i * Math.PI) / 5, q = i % 2 ? r * 0.46 : r; return [x + Math.sin(a) * q, y + Math.cos(a) * q]; });
+          const f = new T.Shape(c.map(([p, q]) => new T.Vector2(p, q))), g = new T.ShapeGeometry(f), p = g.attributes.position;
+          for (let i = 0; i < p.count; i++) p.setZ(i, enTorso()(p.getX(i), p.getY(i)) + 0.7);
+          g.computeVertexNormals();
+          m.pon(g, '#ffe08a');
+        }
+      });
+    });
+  },
   /** El de la barra de abajo: asomado al borde, con su farol. Sale solo en su retrato (retratos.mjs), no en el valle. */
   farolero(m) {
     base(m, { boca: 'abierta', copete: true, bota: '#6f3f24', brazos: [{ codo: [-30, 36, 12], mano: [-22, 41.5, 23.5], dedos: [-0.08, -0.72, 0.68], palma: [0, -0.65, -0.75], cierra: 0.4 }, { codo: [30, 42, 8], agarra: { p: [40, 60, 19], eje: [0.95, 0, -0.3] }, dedos: [0.1, 0.1, 1], palma: [0, -1, 0.1] }] }, () => {

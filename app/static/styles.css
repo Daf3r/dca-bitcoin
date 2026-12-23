@@ -2732,7 +2732,7 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
   flex: none;
   width: var(--medida-insignia, clamp(38px, 2.8rem, 52px));
   aspect-ratio: 1;
-  background: url("/insignias.svg") var(--insignia) center / 700% 100% no-repeat;
+  background: url("/insignias.webp") var(--insignia) center / 700% 100% no-repeat;
 }
 @media (max-width: 379px) {
   #t-tramo { --medida-insignia: 30px; }
@@ -7454,7 +7454,7 @@ html[data-efectos="todos"] .red-reloj:not(.sin-hora) .rr-orbita { display: block
 .pl-busca { position:relative; flex:none; }
 .pl-busca::before {
   content:""; width:36px; aspect-ratio:1; position:absolute; left:9px; top:50%; transform:translateY(-50%);
-  background:url("/insignias.svg") 16.666667% center / 700% 100% no-repeat; pointer-events:none;
+  background:url("/insignias.webp") 16.666667% center / 700% 100% no-repeat; pointer-events:none;
 }
 #pl-campo {
   width:100%; min-height:var(--toque); padding:0 10px 0 54px; border:0; border-radius:14px;
@@ -16121,7 +16121,7 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 #cam-lista li + li { border-top:1px dashed var(--s3); }
 #cam-lista li::before {
   content:""; width:clamp(34px,2.48rem,47px); aspect-ratio:1;
-  background:url("/insignias.svg") var(--cam-x,0%) center / 700% 100% no-repeat;
+  background:url("/insignias.webp") var(--cam-x,0%) center / 700% 100% no-repeat;
 }
 #cam-lista li:nth-child(2) { --cam-x:16.666667%; }
 #cam-lista li:nth-child(3) { --cam-x:33.333333%; }

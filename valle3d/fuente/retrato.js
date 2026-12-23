@@ -3,7 +3,9 @@
 import * as T from 'three';
 import { animal } from './animales.js';
 import { calidad, grosor, oso, QUIENES } from './osos.js';
+import { TOMA } from './gestos.js';
 import { U } from './materiales.js';
+import { UTILERIA } from './utileria.js';
 
 // La bruma del valle cuenta metros: aquí los osos miden lo mismo que allí y la cámara se acerca en proporción.
 const K = 0.035;
@@ -41,7 +43,20 @@ const dame = (quien, fase, prendas = []) => {
   }
   return hechos.get(k);
 };
-/** Una lista de osos en fila: `[{ quien, x, y, ry, t, pose, fase, prendas }]`. `vista` = { an, al, x, y, d, sube, ry }: el centro y la distancia. */
+/** Una postura por su nombre (gestos.js: TOMA) o escrita a mano. */
+const toma = (q) => (typeof q === 'string' ? TOMA[q] : q);
+const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 }) => {
+  const g = new T.Group();
+  g.add(UTILERIA[que](...con));
+  g.position.set(x, y, z);
+  g.rotation.set(rx, ry, rz);
+  g.scale.setScalar(s);
+  return g;
+};
+/**
+ * Una lista de osos: `[{ quien, x, y, ry, t, pose, fase, prendas, manos, da, junto, guarda }]`. `manos`: la postura de cada patita; `da`:
+ * `[lado, cosa]`, lo que lleva en ella; `junto`: lo que está a su lado, en sus medidas. `vista` = { an, al, x, y, d, sube, gira }.
+ */
 window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.12, gira = 0, k = 1, linea = 0.0014, tapa } = {}) => {
   if (tapa) {
     borde.scale.set(20, 6, 4);
@@ -60,13 +75,18 @@ window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.
     const o = dame(q.quien, q.fase ?? 0, q.prendas);
     o.obj.position.set(q.x ?? 0, q.y ?? 0, q.z ?? 0).multiplyScalar(K);
     o.obj.rotation.y = q.ry ?? 0;
-    o.anima(q.t ?? 1, q.pose);
+    const manos = q.manos?.map(toma), puestas = [];
+    if (q.guarda) o.guarda(true);
+    for (const [l, c] of q.da ?? []) puestas.push(o.da(l, cosa(c), manos[l]));
+    for (const c of q.junto ?? []) { const g = cosa(c); o.obj.add(g); puestas.push(g); }
+    o.anima(q.t ?? 1, { ...q.pose, ...(manos && { manos }) });
     E.add(o.obj);
+    o.limpia = () => { for (const g of puestas) g.removeFromParent(); if (q.guarda) o.guarda(false); };
     return o;
   });
   r.render(E, cam);
   const url = r.domElement.toDataURL('image/png');
-  for (const o of puestos) E.remove(o.obj);
+  for (const o of puestos) { o.limpia(); E.remove(o.obj); }
   return url;
 };
 window.QUIENES = QUIENES;
