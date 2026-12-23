@@ -1,7 +1,9 @@
 // El cielo: degradado por alturas, sol o luna con su halo, vetas pintadas y estrellas. Y las nubes, de bolas suaves en una sola llamada.
 import * as T from 'three';
-import { rayo } from './encuadre.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
 import { RUIDO, U } from './materiales.js';
+import { semilla } from './util.js';
 
 export const UC = {
   c0: { value: new T.Color() }, c1: { value: new T.Color() }, c2: { value: new T.Color() }, c3: { value: new T.Color() }, c4: { value: new T.Color() },
@@ -58,54 +60,83 @@ export function cielo() {
 }
 
 export const UN = { uNube: { value: new T.Color() }, uNubeS: { value: new T.Color() } };
-/** Nubes pintadas: bancos bajos y suaves detrás de los volcanes y un par de velos altos. Un cuadro por nube, en una sola llamada. */
+/**
+ * Las nubes. Abajo, bancos con volumen: bolas que se funden entre sí, con la base plana y la luz del sol de esa hora. Arriba, velos finos.
+ * Lo que decide la forma de cada velo viaja como `flat`: si se interpolara, en algunas tarjetas gráficas cambiaría de un píxel a otro.
+ */
 export function nubes() {
-  // [px, py, distancia, ancho, alto, semilla, cuerpo]
-  const L = [[150, 262, 1700, 520, 120, 1, 0.92], [560, 312, 1750, 430, 84, 2, 0.8], [1290, 268, 1700, 330, 80, 3, 0.85], [1860, 262, 1700, 480, 112, 4, 0.9], [-330, 250, 1700, 560, 130, 8, 0.9], [2300, 250, 1700, 560, 130, 9, 0.9], [840, 124, 1500, 620, 60, -5, 0.5], [1560, 52, 1500, 700, 74, -6, 0.42], [250, 26, 1500, 640, 66, -7, 0.36]];
-  const g = new T.InstancedBufferGeometry(), b = new T.PlaneGeometry(1, 1);
+  const G = new T.Group();
+  // [rumbo en grados (0 es al fondo; positivo, a la derecha), altura en el lienzo, distancia, ancho, bolas, semilla]
+  const B = [[-37, 262, 1500, 420, 13, 3], [-21, 286, 1640, 330, 11, 12], [-9, 322, 1700, 230, 8, 5], [7, 296, 1660, 250, 9, 21], [29, 292, 1540, 330, 11, 8], [41, 306, 1660, 250, 9, 14], [52, 268, 1560, 430, 13, 9], [64, 300, 1640, 320, 10, 17], [-55, 300, 1600, 380, 11, 26]];
+  const bolas = B.flatMap(([rumbo, py, d, ancho, n, s]) => {
+    const az = semilla(s * 97), a = (rumbo * Math.PI) / 180, c = new T.Vector3(OJO.x + Math.sin(a) * d, OJO.y + ((HORIZONTE - py) / F) * d, OJO.z - Math.cos(a) * d), l = new T.Vector3(Math.cos(a), 0, Math.sin(a)), pico = 0.36 + az() * 0.28;
+    return Array.from({ length: n }, (_, i) => {
+      const t = n > 1 ? i / (n - 1) : 0.5, alza = Math.exp(-(((t - pico) / 0.27) ** 2)), r = ancho * (0.055 + 0.105 * alza + az() * 0.03);
+      const p = c.clone().addScaledVector(l, (t - 0.5) * ancho * 0.92 + (az() - 0.5) * ancho * 0.05);
+      p.y += r * (0.3 + 0.55 * alza * az());
+      return [...p.toArray(), r, c.y, s, (t - 0.5) * 2, az()];
+    }).concat(Array.from({ length: Math.round(n / 3) }, () => {
+      const t = pico + (az() - 0.5) * 0.36, r = ancho * (0.07 + az() * 0.045), p = c.clone().addScaledVector(l, (t - 0.5) * ancho * 0.92);
+      p.y += ancho * (0.1 + az() * 0.075);
+      return [...p.toArray(), r, c.y, s, (t - 0.5) * 2, az()];
+    }));
+  });
+  const g = new T.InstancedBufferGeometry(), b = mergeVertices(new T.IcosahedronGeometry(1, 4).deleteAttribute('uv').deleteAttribute('normal'));
   g.index = b.index;
   g.setAttribute('position', b.attributes.position);
-  g.setAttribute('en', new T.InstancedBufferAttribute(new Float32Array(L.flatMap(([px, py, d]) => rayo(px, py, d).toArray())), 3));
-  g.setAttribute('dato', new T.InstancedBufferAttribute(new Float32Array(L.flatMap(([, , d, w, h, s, c]) => [(w / 2015) * d, (h / 2015) * d, s, c])), 4));
-  g.instanceCount = L.length;
-  const mm = new T.Mesh(g, new T.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { ...U, ...UN },
-    vertexShader: 'attribute vec3 en; attribute vec4 dato; varying vec2 vQ; varying vec4 vDato; uniform float uTiempo; void main(){ vQ = position.xy; vDato = dato; vec3 c = en; c.x += sin(uTiempo*.008 + dato.z*2.)*30.; vec4 p = viewMatrix*vec4(c, 1.); p.xy += position.xy*dato.xy*vec2(1.15, 1.35); gl_Position = projectionMatrix*p; }',
-    fragmentShader: `varying vec2 vQ; varying vec4 vDato; uniform vec3 uNube, uNubeS, uNiebla; uniform float uTiempo;
-      ${RUIDO}
-      float cuerpo(vec2 q, float s){
-        // Copos de distinto tamaño sobre una base casi plana, unidos con suavidad.
-        float f = 0.;
-        for (int i = 0; i < 9; i++) { float k = float(i), t = (k + .5)/9., a = azar1(vec2(k, s)), b = azar1(vec2(s, k + 3.)); float c = sin(3.1416*t);
-          vec2 p = vec2((t - .5)*.80 + (a - .5)*.05, -.20 + c*(.10 + .22*b)); float r = .075 + .15*c*(.45 + .55*a); vec2 d = (q - p)*vec2(1., .62); f += exp(-dot(d,d)/(r*r)*1.25); }
-        return f;
-      }
+  g.setAttribute('en', new T.InstancedBufferAttribute(new Float32Array(bolas.flatMap((q) => q.slice(0, 4))), 4));
+  g.setAttribute('dato', new T.InstancedBufferAttribute(new Float32Array(bolas.flatMap((q) => q.slice(4))), 4));
+  g.instanceCount = bolas.length;
+  const banco = new T.Mesh(g, new T.ShaderMaterial({
+    uniforms: { ...U, ...UN },
+    vertexShader: `attribute vec4 en, dato; varying vec3 vN; varying float vAlza; uniform float uTiempo;
       void main(){
-        vec2 q = vQ; float s = vDato.z, as = vDato.x/vDato.y;
-        if (s < 0.) {
-          // Velos altos: vetas finas que se deshacen hacia los lados.
-          float w = ruido(vec2(q.x*3. + s, 1.7))*.5 - .25, y = q.y + w*.5 + q.x*.12;
-          float k = fbm(vec2(q.x*4.2 + s*3. + uTiempo*.003, y*9. + s)), h = smoothstep(.40, .74, k + .34*(1. - abs(y)*2.6));
-          float b = smoothstep(.5, .12, abs(q.x))*smoothstep(.46, .08, abs(y));
-          gl_FragColor = vec4(mix(uNube, uNubeS, .18), h*b*vDato.w);
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-          return;
-        }
-        vec2 n = vec2(q.x*as, q.y); float r = fbm(n*3.4 + s*7. + vec2(uTiempo*.004, 0.));
-        float f = cuerpo(q + (r - .47)*vec2(.05, .20), s);
-        float a = smoothstep(.34, .86, f)*smoothstep(-.42, -.06, q.y + (r - .5)*.16);
-        // La luz viene de arriba a la derecha: se compara el espesor un paso más allá.
-        float g2 = cuerpo(q + vec2(.035, .13) + (r - .47)*vec2(.05, .20), s);
-        float luz = smoothstep(-.35, .75, f*.55 - g2*.8 + .55 + q.y*.9);
-        vec3 c = mix(mix(uNubeS, uNube, .28), uNube, luz);
-        c = mix(uNiebla, c, smoothstep(-.42, .02, q.y)*.75 + .25);
-        gl_FragColor = vec4(c, a*vDato.w);
+        // Cada bola con sus bultos; por debajo de la base de la nube se aplasta.
+        vec3 n = normalize(position); float bulto = 1. + .07*sin(n.x*5. + dato.w*40.)*sin(n.y*6. + dato.w*17.)*sin(n.z*5. + dato.w*29.);
+        vec3 p = en.xyz + n*bulto*en.w*vec3(1.12, .92, 1.); float base = dato.x;
+        p.y = p.y < base ? base - (base - p.y)*.12 : p.y;
+        p.x += sin(uTiempo*.007 + dato.y*2.)*34.;
+        vN = normalize(mix(n, normalize(vec3(dato.z*.5, 1., .7)), .25)); vAlza = (p.y - base)/(en.w*1.9);
+        gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.);
+      }`,
+    fragmentShader: `varying vec3 vN; varying float vAlza; uniform vec3 uNube, uNubeS, uNiebla, uNieblaSol, uLuzDe;
+      void main(){
+        vec3 n = normalize(vN); float l = dot(n, normalize(uLuzDe + vec3(0., .25, .2)))*.5 + .5;
+        vec3 c = mix(uNubeS, uNube, smoothstep(.28, .78, l));
+        c = mix(c, uNieblaSol, .22*smoothstep(.55, 1., l));
+        // El pie se deshace en la bruma.
+        c = mix(uNiebla, c, .22 + .7*smoothstep(-.05, .55, vAlza));
+        gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   }));
-  mm.frustumCulled = false;
-  mm.renderOrder = -9;
-  return mm;
+  banco.frustumCulled = false;
+  // [px, py, distancia, ancho, alto, semilla, cuerpo]
+  const L = [[840, 124, 1500, 620, 60, 5, 0.5], [1560, 52, 1500, 700, 74, 6, 0.42], [250, 26, 1500, 640, 66, 7, 0.36], [2350, 90, 1500, 700, 70, 8, 0.42]];
+  const q = new T.PlaneGeometry(1, 1), gv = new T.InstancedBufferGeometry();
+  gv.index = q.index;
+  gv.setAttribute('position', q.attributes.position);
+  gv.setAttribute('en', new T.InstancedBufferAttribute(new Float32Array(L.flatMap(([px, py, d]) => rayo(px, py, d).toArray())), 3));
+  gv.setAttribute('dato', new T.InstancedBufferAttribute(new Float32Array(L.flatMap(([, , d, w, h, s, c]) => [(w / F) * d, (h / F) * d, s, c])), 4));
+  gv.instanceCount = L.length;
+  const velos = new T.Mesh(gv, new T.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { ...U, ...UN },
+    vertexShader: 'attribute vec3 en; attribute vec4 dato; varying vec2 vQ; flat varying vec4 vDato; uniform float uTiempo; void main(){ vQ = position.xy; vDato = dato; vec3 c = en; c.x += sin(uTiempo*.008 + dato.z*2.)*30.; vec4 p = viewMatrix*vec4(c, 1.); p.xy += position.xy*dato.xy*vec2(1.15, 1.35); gl_Position = projectionMatrix*p; }',
+    fragmentShader: `varying vec2 vQ; flat varying vec4 vDato; uniform vec3 uNube, uNubeS; uniform float uTiempo;
+      ${RUIDO}
+      void main(){
+        // Vetas finas que se deshacen hacia los lados.
+        vec2 q = vQ; float s = -vDato.z, w = ruido(vec2(q.x*3. + s, 1.7))*.5 - .25, y = q.y + w*.5 + q.x*.12;
+        float k = fbm(vec2(q.x*4.2 + s*3. + uTiempo*.003, y*9. + s)), h = smoothstep(.40, .74, k + .34*(1. - abs(y)*2.6));
+        float b = smoothstep(.5, .12, abs(q.x))*smoothstep(.46, .08, abs(y));
+        gl_FragColor = vec4(mix(uNube, uNubeS, .18), h*b*vDato.w);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  }));
+  velos.frustumCulled = false;
+  velos.renderOrder = -9;
+  G.add(banco, velos);
+  return G;
 }

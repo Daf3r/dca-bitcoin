@@ -557,7 +557,7 @@ function bici(m, x, z, ry) {
 /** Hojas: se mecen con el viento y llevan pinceladas claras y oscuras. */
 export function hojasMate(op = {}) {
   return mate(op, {
-    cabezaV: '', cabeza: RUIDO,
+    cabezaV: '', cabeza: RUIDO, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
     vertice: `
       #ifdef USE_INSTANCING
       float fz = instanceMatrix[3].x*.31 + instanceMatrix[3].z*.23;

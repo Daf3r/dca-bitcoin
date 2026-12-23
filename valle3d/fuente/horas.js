@@ -13,7 +13,7 @@ export const HORAS = {
   tarde: {
     cielo: ['#2a2159', '#4f2d70', '#8f4176', '#ec7565', '#ffbb66'], astro: '#ffe9ae', halo: '#ffb45e', haloF: 0.85, astroEn: hacia(1615, 268), astroR: 0.031,
     luz: '#ffa67a', luzF: 3.2, luzDe: new T.Vector3(0.9, 0.34, 0.4), cenit: '#a284d6', suelo: '#8e5f7c', cenitF: 1.75, relleno: '#7a6cc8', rellenoF: 0.5,
-    niebla: '#c97c94', nieblaSol: '#ffb27a', nieblaD: 0.00105, agua: '#6f5c9c', aguaBaja: '#a58fb6', rio: '#2c6796', rioBajo: '#6db4d6', espuma: '#ffeee2', brillo: '#ffe3a6', nube: '#ffc9a4', nubeS: '#9c5c86', noche: 0.42, estrellas: 0.25, sat: 1.08, exp: 1.0, faroles: 0.75, tinte: new T.Vector3(0.98, 0.8, 1.22),
+    niebla: '#c97c94', nieblaSol: '#ffb27a', nieblaD: 0.00105, agua: '#6f5c9c', aguaBaja: '#a58fb6', rio: '#3c5a94', rioBajo: '#93a6d8', espuma: '#ffeee2', brillo: '#ffe3a6', nube: '#ffc9a4', nubeS: '#9c5c86', noche: 0.42, estrellas: 0.25, sat: 1.08, exp: 1.0, faroles: 0.75, tinte: new T.Vector3(0.98, 0.8, 1.22),
   },
   noche: {
     cielo: ['#081226', '#0f1d40', '#1a3060', '#35457e', '#6d5c97'], astro: '#fff4d6', halo: '#a9bdf2', haloF: 0.42, astroEn: hacia(1610, 170), astroR: 0.03,

@@ -51,10 +51,10 @@ export function vida() {
   pon('musico', -52.4, PISO, 101.2, { alto: A, ry: 0.3 }, (t) => ({ toca: 1, mece: Math.sin(t * 2.6) }));
   pon('pescador', MUELLE.x, MUELLE.y, MUELLE.z - 0.1, { alto: A, ry: -0.35 }, saludo(21, 11, -1));
   // Los que caminan: andan, se paran a saludar mirando a la cámara y siguen.
-  const paseo = (ruta, { vel, paradas, pausa, zancada, desde = 0, brinca }) => {
+  const paseo = (ruta, { vel, paradas, pausa, zancada, desde = 0, brinca, delante = 0 }) => {
     const L = ruta.getLength(), tramo = L / paradas, anda = tramo / vel, ciclo = anda + pausa;
     return (t, s) => {
-      const v = t + desde, k = Math.floor(v / ciclo), u = v - k * ciclo, f = Math.min(1, u / anda), e = f < 0.08 ? (f * f) / 0.16 : f > 0.92 ? 1 - ((1 - f) ** 2) / 0.16 : f, dist = (k + (e - 0.04) / 0.92) * tramo;
+      const v = t + desde, k = Math.floor(v / ciclo), u = v - k * ciclo, f = Math.min(1, u / anda), e = f < 0.08 ? (f * f) / 0.16 : f > 0.92 ? 1 - ((1 - f) ** 2) / 0.16 : f, dist = (k + (e - 0.04) / 0.92) * tramo + delante;
       const q = (((dist / L) % 1) + 1) % 1, p = ruta.getPointAt(q), d = ruta.getTangentAt(q), parado = paso(anda - 0.25, anda + 0.35, u) * (1 - paso(ciclo - 0.45, ciclo, u)), w = u - anda;
       s.obj.position.set(p.x, PISO, p.z);
       // Al pararse gira hacia quien mira.
@@ -66,7 +66,7 @@ export function vida() {
     };
   };
   pon('cartero', 0, 0, 0, { alto: A }, paseo(RUTA_CARTERO, { vel: 1.75, paradas: 3, pausa: 4.6, zancada: 2.0, desde: 4 }));
-  pon('osezna', 0, 0, 0, { alto: N }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.9, desde: 9.2, brinca: true }));
+  pon('osezna', 0, 0, 0, { alto: N }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.9, desde: 8.6, brinca: true, delante: 5.2 }));
   pon('osezno', 0, 0, 0, { alto: N * 1.04 }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.95, desde: 7.9 }));
 
   // El farolito de la cumbre y una sombra de contacto bajo cada uno.

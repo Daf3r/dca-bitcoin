@@ -402,6 +402,32 @@ export async function montar(lienzo, op) {
     get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel }; },
     /** El ratón, de -1 a 1 en cada eje. */
     raton: (x, y) => raton.set(x, y),
+    /**
+     * Un cuadro suelto, para grabar un video: el segundo `t`, la cámara (`p` y `o`, o la portada si faltan), la hora como mezcla de dos
+     * y hasta dónde va «Tú». Con los mismos datos sale siempre el mismo cuadro.
+     */
+    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true }) {
+      reloj = t;
+      ilumina(mezclaHoras(LISTAS[a], LISTAS[b], k));
+      if (alt !== undefined) {
+        tu = enCamino(alt, campos);
+        ponTu(anda);
+      }
+      if (p) {
+        cam.position.set(...p);
+        cam.position.y = Math.max(cam.position.y, altura(p[0], p[2]) + 1.5);
+        cam.fov = fov;
+        cam.updateProjectionMatrix();
+        cam.lookAt(...o);
+      } else encuadra(9);
+      mueve();
+      r.shadowMap.needsUpdate = sombras;
+      espejo = 0;
+      r.info.reset();
+      r.render(e, cam);
+    },
+    /** Dónde está algo del valle: un refugio, «Tú» o la cámara de la portada. */
+    donde: (k) => (k === 'tu' ? tu.p.toArray() : k === 'portada' ? { p: pose.p.toArray(), o: pose.o.toArray(), fov: pose.fov } : rellanos[k].toArray()),
     /** El osito de (x, y) saluda; devuelve su nombre. */
     toca(x, y) {
       const s = quien(x, y);
