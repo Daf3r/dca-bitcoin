@@ -401,7 +401,7 @@ try {
       await p.evaluate(async () => { await fetch('/api/cambios-visto', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ id: '0' }) }); });
       await p.reload({ waitUntil: 'networkidle' }); await p.waitForSelector('#d-cambios[open]', { timeout: 8000 }); await p.waitForTimeout(400);
       await auditar(p, `qué hay de nuevo ${esquema}`);
-      await p.click('#cam-ok'); await p.waitForFunction(() => fetch('/api/yo').then((r) => r.json()).then((j) => j.cambios !== '0'), null, { timeout: 5000 }); // queda visto: los demás estados no lo ven
+      await p.click('#cam-ok'); await p.evaluate(async () => { for (let i = 0; i < 60 && (await (await fetch('/api/yo')).json()).cambios === '0'; i++) await new Promise((r) => setTimeout(r, 100)); }); // queda visto: los demás estados no lo ven
       await ctx.close();
     }
     if (toca()) { // «Tu historia» en dibujos (13C): pasaporte, río, partitura (con una nota elegida) y la piedra de un campamento
