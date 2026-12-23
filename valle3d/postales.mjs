@@ -1,5 +1,5 @@
 // Fotos del valle en 3D para las tarjetas de la app: `node postales.mjs <lista.json> <carpeta>`. Cada toma es
-// { nombre, an, al, dia, foto }, y `foto` es lo que recibe `cuadro` (montar.js): { t, p, o, fov, horas, altitud, anda },
+// { nombre, an, al, dia, foto }, y `foto` es lo que recibe `cuadro` (montar.js): { t, p, o, fov, horas, altitud, anda, cerca },
 // más `junto` (contar desde un sitio) y `reparto` ({ osos, cosas, sin }: quién sale y quién no). Sale en PNG.
 // Con `capas` salen láminas sueltas con el fondo transparente, para el libro que se abre (laminas.py): cada una es { de, a } (de qué
 // distancia a qué distancia de la cámara), con `cielo` si es la del fondo, o { solo: [actores] } para recortar a los osos sin suelo.
@@ -101,6 +101,7 @@ window.toma = ({ junto, reparto = {}, ...q }) => {
     for (const x of [...(reparto.osos ?? []), ...(reparto.cosas ?? [])]) x.p = x.p.map((n, i) => (n === null ? null : n + d[i]));
   }
   reparte(reparto);
+  armado.cam.near = q.cerca ?? 0.5; // «cerca»: desde qué distancia se ve (deja fuera la orilla de este lado)
   v.cuadro(q);
   if (!q.capas) return lienzo.toDataURL('image/png');
   const { e, r, cam } = armado, [cerca, lejos] = [cam.near, cam.far];

@@ -18,7 +18,7 @@ const lin = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${f1(x)} ${f1(y)}`)
 const fijo = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7 + 0.5) * 43758.5453; return s - Math.floor(s); };
 /** Un punto (o varios) como trazo de largo casi cero con puntas redondas: miles de estrellas caben en un solo `<path>`. */
 const punto = (x, y) => `M${f1(x)} ${f1(y)}h0.01`;
-const MES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+export const MES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 // ================================================================ la constelación
 // El cielo se lee como un calendario: cada mes es una figura, de izquierda a derecha y de arriba abajo, con su nombre debajo. Ocupa lo que
@@ -26,7 +26,7 @@ const MES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'o
 const CIELO = { x: 88, y: 22, an: 464, al: 190 };
 
 /** Destello de cuatro puntas, relleno: largo `l`, cintura `c`. */
-const destello = (x, y, l, c) => `M${f1(x)} ${f1(y - l)}Q${f1(x + c)} ${f1(y - c)} ${f1(x + l)} ${f1(y)}Q${f1(x + c)} ${f1(y + c)} ${f1(x)} ${f1(y + l)}Q${f1(x - c)} ${f1(y + c)} ${f1(x - l)} ${f1(y)}Q${f1(x - c)} ${f1(y - c)} ${f1(x)} ${f1(y - l)}Z`;
+export const destello = (x, y, l, c) => `M${f1(x)} ${f1(y - l)}Q${f1(x + c)} ${f1(y - c)} ${f1(x + l)} ${f1(y)}Q${f1(x + c)} ${f1(y + c)} ${f1(x)} ${f1(y + l)}Q${f1(x - c)} ${f1(y + c)} ${f1(x - l)} ${f1(y)}Q${f1(x - c)} ${f1(y - c)} ${f1(x)} ${f1(y - l)}Z`;
 
 /** La bóveda: lo que está a los lados cuelga un poco más, como el cielo visto desde abajo. */
 const boveda = (x, hondo) => hondo * ((x - 320) / 232) ** 2;
@@ -180,7 +180,7 @@ export function torre(piedras, opciones = {}) {
 // añil es más hondo cuanto más sats tuvo esa semana (tono 1 a 4); una semana sin compras es algodón crudo, el mismo hilo sin teñir (nunca un
 // hueco). Las compras extra llevan una puntada naranja en cruz (campamento 57: si más de la mitad de las de esa semana lo fueron). Lo de antes
 // de tu primera semana no se teje; lo que falta del año es la urdimbre de la foto, que sigue esperando. El hilo baja hasta el ovillo de la abuela.
-const TELA = { x: 108.5, y: 62.5, an: 423, al: 232 };
+export const TELA = { x: 108.5, y: 62.5, an: 423, al: 232 };
 /** La semana lleva la puntada de «extra» si más de la mitad de sus compras lo fueron (campamento 57). */
 const bordada = (w) => w.extra && mayoriaExtra(w.nExtra ?? 1, w.n || 1);
 
@@ -260,8 +260,8 @@ function tejer(datos) {
   return celdas;
 }
 
-/** La tela: cada semana tocable es un `<rect class="pieza celda tono-N">` con `data-i` (su índice en `datos.celdas`). */
-function tela(celdas, sel, clase = '') {
+/** La tela: cada semana tocable es un `<rect class="pieza celda tono-N">` con `data-i` (su índice en `datos.celdas`). La lámina y su taller. */
+export function tejido(celdas, sel) {
   // Una banda por hilera, de la primera a la última semana tejida.
   const bandas = [];
   for (const c of celdas) { const b = bandas.at(-1); if (b && b.y === c.y) b.w = c.x + c.wc - b.x; else bandas.push({ x: c.x, y: c.y, w: c.wc, h: c.ch }); }
@@ -306,8 +306,9 @@ function tela(celdas, sel, clase = '') {
   // La semana elegida: un marco naranja con un filo oscuro, por encima de todo (no recibe el toque).
   const e = celdas.find((c) => c.i === sel);
   if (e) { const m = rect({ x: e.x, y: e.y, w: e.wc, h: e.ch }, 1.3); s += `<path class="ha-sel-fondo" d="${m}"/><path class="ha-sel" d="${m}"/>`; }
-  return lamina('telar', `h-manta${clase}`, s);
+  return s;
 }
+const tela = (celdas, sel, clase = '') => lamina('telar', `h-manta${clase}`, tejido(celdas, sel));
 
 /** Manta: `datos` es `lib.semanasManta`. */
 export const manta = (datos, { sel = null } = {}) => datos.celdas.length ? tela(tejer(datos), sel) : lamina('telar', 'h-manta', '');
@@ -344,13 +345,13 @@ const POR_SISTEMA = 14; // semanas por pauta (cuatro pautas: hasta 56 semanas, y
 const DIA_C = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 /** Una cabeza de nota: una elipse inclinada (dos arcos), como las de una partitura grabada. */
-function cabeza(x, y, rx, ry) {
+export function cabeza(x, y, rx, ry) {
   const t = (-22 * Math.PI) / 180, dx = rx * Math.cos(t), dy = rx * Math.sin(t);
   return `M${f1(x - dx)} ${f1(y - dy)}a${f1(rx)} ${f1(ry)} -22 1 0 ${f1(2 * dx)} ${f1(2 * dy)}a${f1(rx)} ${f1(ry)} -22 1 0 ${f1(-2 * dx)} ${f1(-2 * dy)}Z`;
 }
 
 // Clave de sol trazada con curvas, en la misma caja que la clave original.
-function clave(x,yc,P) {
+export function clave(x,yc,P) {
   const k=P/PASO_P;
   return `<g transform="translate(${x+17*k} ${yc}) scale(${k})" pointer-events="none">
     <path fill="#d6a05c" opacity=".4" d="M0-22Q23-12 13 11L0 24l-13-13Q-23-12 0-22"/>
@@ -368,7 +369,7 @@ function hoja(H, dibujo) {
   return lamina('atril', 'h-partitura', `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k.toFixed(4)})">${dibujo}</g>${NOTAS}`).replace('<svg ', `<svg data-caja="${f1(x)} ${f1(y)} ${k.toFixed(4)}" `);
 }
 // Las notas que salen de la guitarra, solo mientras suena.
-const NOTAS = '<g class="dh-notas" aria-hidden="true"><path d="M478 128v-19l13-4v17h-2.4v-11l-8.2 2.6V128Z"/><ellipse cx="475" cy="128" rx="5.6" ry="4"/><ellipse cx="486" cy="122.5" rx="5.6" ry="4"/><path d="M604 104V82q13 11 7 16l-4.5-6v12Z"/><ellipse cx="601" cy="104" rx="5.6" ry="4"/></g>';
+export const NOTAS = '<g class="dh-notas" aria-hidden="true"><path d="M478 128v-19l13-4v17h-2.4v-11l-8.2 2.6V128Z"/><ellipse cx="475" cy="128" rx="5.6" ry="4"/><ellipse cx="486" cy="122.5" rx="5.6" ry="4"/><path d="M604 104V82q13 11 7 16l-4.5-6v12Z"/><ellipse cx="601" cy="104" rx="5.6" ry="4"/></g>';
 
 /** Las cinco líneas de cada pauta, sus barras y sus claves; `S` pautas con centro `yc(j)`, y otras `libres` debajo, sin estrenar. */
 function pautas(S, yN, yc, P, libres = 0) {

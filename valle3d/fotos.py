@@ -269,7 +269,7 @@ def cielo_limpio(foto):
     return Image.composite(Image.new('RGB', (w, h), '#f3dcd0'), foto, velo.point(lambda v: max(0, v - 120) * 34 // 100))
 
 
-for k, calidad, luz in (('cielo', 80, 1.1), ('piedras', 78, 1), ('telar', 62, 1), ('atril', 78, 1), ('rio', 78, 1.04)):
+for k, calidad, luz in (('cielo', 80, 1.1), ('piedras', 78, 1), ('telar', 62, 1), ('atril', 78, 1), ('rio', 78, 1.04), ('muelles', 64, 1)):
     ruta = os.path.join(sys.argv[1], f'foto-gal-{k}.png')
     if os.path.exists(ruta):
         foto = ImageEnhance.Brightness(Image.open(ruta).convert('RGB')).enhance(luz)
@@ -308,6 +308,21 @@ if os.path.exists(os.path.join(sys.argv[1], 'canoa-00.png')):
         x += c - a + 6
     tira.save(os.path.join(APP, 'foto-canoas.webp'), quality=82, alpha_quality=92, method=6)
     print('canoas', tira.size, json.dumps(tabla))
+# El árbol de las estaciones, por partes: la copa, el tronco y el osito de la cámara, con la luz de cada estación, y aparte el fruto (`arte-taller.js`).
+LUCES = {'flor': (1, .96, .93), 'lluvia': (.84, .9, .9), 'viento': (.86, .7, .74), 'diciembre': (.46, .56, .78)}
+if os.path.exists(os.path.join(sys.argv[1], 'arbol-tronco.png')):
+    def parte(k, caja):
+        foto = Image.open(os.path.join(sys.argv[1], f'arbol-{k}.png')).convert('RGBA')
+        return foto.crop(foto.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox()).resize(caja, Image.LANCZOS)
+    fotografo = Image.open(os.path.join(APP, 'oso-gal-camara.webp')).convert('RGBA').resize((150, 220), Image.LANCZOS)
+    tira = Image.new('RGBA', (4 * 300 + 64, 216 + 300 + 220))
+    for i, (k, luz) in enumerate(LUCES.items()):
+        for foto, y in ((parte(k, (300, 216)), 0), (parte('tronco', (300, 300)), 216), (fotografo, 516)):
+            r, g, b, a = foto.split()
+            tira.paste(Image.merge('RGBA', [c.point(lambda v, m=m: round(v * m)) for c, m in zip((r, g, b), luz)] + [a]), (i * 300, y))
+    tira.paste(parte('fruto', (64, 72)), (1200, 0))
+    tira.save(os.path.join(APP, 'foto-gal-arbol.webp'), quality=80, alpha_quality=90, method=6)
+    print('árbol')
 MINIS = 'linea tronco constelacion torre manta estratos partitura pasaporte'.split()
 if all(os.path.exists(os.path.join(sys.argv[1], f'mini-{k}.png')) for k in MINIS):
     tira = Image.new('RGBA', (8 * 132, 132))

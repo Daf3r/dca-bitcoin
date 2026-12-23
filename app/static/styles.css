@@ -3013,7 +3013,7 @@ html:not([data-efectos="ninguno"]) .hito-cel.va .hc-lacre .lc-destello { animati
 .certificado :is(.c-titulo, .c-pre, .c-nombre, .c-letras, .c-cifra, .c-dato, .c-rotulo) { paint-order: stroke; stroke: var(--c-papel0); stroke-width: 3.2px; stroke-linejoin: round; }
 .cert-desc { margin: 10px 0 0; font-size: 0.8125rem; color: var(--txt2); }
 /* La manta de añil: la tela tiene sus colores propios (algodón crudo y añil) en los dos temas, los de las madejas de la foto. */
-.dh-lienzo { --ha-crudo: #f0dfbd; --ha-t1: #8fb9d6; --ha-t2: #4f86bd; --ha-t3: #2f5b9c; --ha-t4: #1d3170; --ha-hilo: #3a3326; --ha-sombra: rgb(30 12 4 / 0.42); }
+.dh-lienzo, #dv-escena { --ha-crudo: #f0dfbd; --ha-t1: #8fb9d6; --ha-t2: #4f86bd; --ha-t3: #2f5b9c; --ha-t4: #1d3170; --ha-hilo: #3a3326; --ha-sombra: rgb(30 12 4 / 0.42); }
 .h-manta .celda { fill: var(--ha-crudo); }
 .h-manta .celda.tono-1 { fill: var(--ha-t1); } .h-manta .celda.tono-2 { fill: var(--ha-t2); }
 .h-manta .celda.tono-3 { fill: var(--ha-t3); } .h-manta .celda.tono-4 { fill: var(--ha-t4); }
@@ -12385,12 +12385,12 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 }
 @media (min-width:860px), (orientation:landscape) and (min-width:640px) and (max-height:560px) {
   #dv-taller[open] {
-    width:min(64rem,calc(100vw - 40px)); grid-template-areas:"tit mesa" "arte mesa";
+    width:min(76rem,calc(100vw - 40px),calc((100dvh - 9.5rem) * 2.1)); grid-template-areas:"tit mesa" "arte mesa";
     grid-template-rows:auto 1fr; grid-template-columns:1.4fr 1fr;
   }
   #dv-taller .dv-cab { padding:21px 22px 12px; }
   #dv-escena { margin:6px 20px 22px; }
-  #dv-mesa { border-left:1px solid var(--dv-linea); padding:22px; }
+  #dv-mesa { align-self:stretch; display:grid; align-content:center; border-left:1px solid var(--dv-linea); padding:22px; }
 }
 @media (max-width:370px), (max-height:680px) {
   #dv-taller .dv-cab { padding:10px 14px; }
@@ -12403,21 +12403,16 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 .dv-halo { opacity:0; }
 .dv-suena .dv-halo { opacity:.75; }
 @media (max-width:639px) {
-  #dv-taller .dv-cab { position:sticky; top:0; z-index:2; background:var(--s1); }
+  #dv-taller .dv-cab { position:sticky; top:0; z-index:2; background:var(--s1); padding-block:9px; }
+  #dv-mesa { padding:12px 18px 8px; }
   #dv-taller { scroll-padding-top:84px; }
 }
-@keyframes dv-luce { to { opacity:.9; } }
-@keyframes dv-brisa { to { transform:translateX(8px); } }
 @keyframes dv-cae { from { transform:translateY(-55px); opacity:.3; } 72% { transform:translateY(2px); } }
 @keyframes dv-brote { from { transform:scale(.76); opacity:.25; } }
-@keyframes dv-veta { from { transform:scaleY(.25); } }
+@keyframes dv-veta { from { transform:scaleY(.86); } }
 @keyframes dv-sigue { from { stroke-dashoffset:24; } }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"] #dv-taller .dv-estrellas { animation:dv-luce 2.8s ease-in-out infinite alternate; }
-  html[data-efectos="todos"] #dv-taller .dv-nube { animation:dv-brisa 7s ease-in-out infinite alternate; }
-  html[data-efectos="todos"] #dv-taller .dv-ondas { animation:dv-brisa 3s ease-in-out infinite alternate-reverse; }
-  html[data-efectos="todos"] #dv-taller .dv-musica .dh-rasgueo { transform-origin:39px 78px; animation:dh-tocar .28s ease-in-out infinite alternate; }
-  html[data-efectos="todos"] #dv-taller .dv-musica .dv-notas { animation:dh-notas 1.55s ease-out infinite both; }
+  html[data-efectos="todos"] #dv-taller .dv-musica .dh-notas { animation:dh-notas 1.55s ease-out infinite both; }
   html:not([data-efectos="ninguno"]) #dv-taller .dv-cae { animation:dv-cae .25s ease-in-out; }
   html:not([data-efectos="ninguno"]) #dv-taller .dv-brote { transform-box:fill-box; transform-origin:center; animation:dv-brote .28s ease-out; }
   html:not([data-efectos="ninguno"]) #dv-taller .dv-hebra { animation:dv-sigue .67s ease-out; }
@@ -17756,10 +17751,20 @@ html:not([data-efectos="ninguno"]) #dh-lienzo .rv-bote { animation: rv-llega .4s
   .rv-dia { transform: scale(1.75); }
   .rv-meses { font-size: 14px; letter-spacing: -.03em; } .rv-meses .rv-cerca { font-size: 17.5px; }
   .hc-mes { font-size: 14px; }
+  .dv-voz { font-size: 21px; } .dv-tabla { font-size: 20px; }
 }
 /* La partitura: las notas que salen de la guitarra, solo mientras suena. */
 .dh-notas { fill: #173f3b; stroke: #173f3b; stroke-width: 1.6; opacity: 0; pointer-events: none; }
 #dh-objeto[data-suena] .dh-notas { opacity: 1; }
+/* Los talleres: la misma escena de la lámina, con lo que se arma encima. */
+.foto-gal-flor { background-color: #a9cdd2; background-image: url("foto-gal-flor.webp"); } .foto-gal-lluvia { background-color: #8b9aa3; background-image: url("foto-gal-lluvia.webp"); }
+.foto-gal-viento { background-color: #6b3f73; background-image: url("foto-gal-viento.webp"); } .foto-gal-diciembre { background-color: #1b2c58; background-image: url("foto-gal-diciembre.webp"); }
+.foto-gal-muelles { background-color: #7db7a4; background-image: url("foto-gal-muelles.webp"); }
+#dv-escena { background: var(--s2); }
+#dv-escena .ha-trama { fill: url(#dv-a-trama); } #dv-escena .ha-pliegue { fill: url(#dv-a-pliegue); } #dv-escena .ha-luz { fill: url(#dv-a-luz); }
+.dv-tabla { font: 750 16.5px var(--sans, system-ui, sans-serif); fill: #573014; letter-spacing: -.02em; }
+.dv-voz { font: 760 14px var(--sans, system-ui, sans-serif); }
+.dv-musica .dh-notas { opacity: 1; }
 .rio-canto ellipse { pointer-events: none; }
 
 :root { --fin-estilos: 1; }

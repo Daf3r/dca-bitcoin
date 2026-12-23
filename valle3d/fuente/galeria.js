@@ -363,4 +363,53 @@ function torrecita() {
   return G;
 }
 
-export const GALERIA = { telar, canasta, atril, canto, losa, rio, canoa, remo, camara, piedra, ovillo: unOvillo, doblada, album, atrilito, torrecita, hitos, pasaporte };
+// ── Los talleres ──
+/** El árbol de las estaciones, por partes: el tronco con sus ramas, una bola de copa de cada estación y su fruto. La app lo arma. */
+function tronco() {
+  const m = new Modelo(), c = (x, y, z) => (sin(x * 0.9 + z * 0.7 + sin(y * 0.12) * 2) > 0.45 ? '#7a5440' : fbm(x * 0.12, y * 0.05 + z * 0.1, 3) > 0.52 ? '#a37a58' : '#8f6748');
+  m.tubo([[1, -2, 0], [-1, 22, 0], [3, 46, 1], [2, 70, 0], [5, 104, -2]], (t) => 14.5 - 8.5 * t ** 0.7, c, { n: 22, tramos: 46 });
+  for (const [a, r] of [[0.2, 1], [1.5, 0.8], [2.7, 1.05], [3.9, 0.75], [5.2, 0.9]]) m.tubo([[cos(a) * 3, 20, sin(a) * 3], [cos(a) * 12, 7, sin(a) * 12], [cos(a) * 26 * r, 0, sin(a) * 22 * r], [cos(a) * 34 * r, -3, sin(a) * 28 * r]], (t) => 7.4 - 5.6 * t, c, { n: 14, tramos: 22 });
+  for (const [q, r] of [[[[0, 36, 0], [-18, 52, 2], [-46, 66, 3], [-64, 80, 0]], 7.4], [[[2, 56, 0], [-6, 74, 4], [-22, 92, 4], [-29, 104, 0]], 6], [[[3, 44, 0], [20, 60, -2], [40, 72, 0], [54, 88, 0]], 7]]) m.tubo(q, (t) => r - (r - 2.6) * t, c, { n: 14, tramos: 26 });
+  return malla(m);
+}
+const COPAS = { flor: ['#ff86bb', '#ffc4de'], lluvia: ['#3c8a45', '#93d25f'], viento: ['#d96a28', '#ffc35a'], diciembre: ['#2f7a52', '#8ccf86'] };
+function copa(estacion = 'lluvia') {
+  const m = new Modelo();
+  [[0, 0, 0, 40, 0], [-24, -9, 12, 22, 1], [23, -11, 14, 21, 2], [3, 20, 10, 23, 3], [-13, 12, 24, 18, 4], [17, 9, 25, 17, 1]].forEach(([x, y, z, r, k]) => { follaje(m, x, y, z, r, COPAS[estacion], k); });
+  return malla(m);
+}
+function fruto() {
+  const m = new Modelo();
+  m.esfera(1, (x, y) => mezclaColor('#f0902a', '#ffd257', paso(-0.7, 0.7, y - x * 0.3)), { sx: 9, sy: 8.6, sz: 9, n: 34 }).tubo([[0, 7.4, 0], [0.6, 11, 0], [2, 13.4, 0]], 0.9, '#6a4030', { n: 8, tramos: 6 });
+  m.en({ x: 1.5, y: 12, rz: -0.5, ry: 0.3 }, () => m.esfera(1, '#5fae4c', { x: 5.6, sx: 6, sy: 1.1, sz: 2.8, n: 18 }));
+  return malla(m);
+}
+/** Los dos muelles, de frente, en medidas de la lámina: en cada uno, un frasco grande y uno delgado, vacíos (lo que llevan lo pinta la app). */
+export const FRASCOS = [[-228, 47], [-136, 26], [136, 47], [228, 26]];
+function muelles() {
+  const G = new T.Group(), m = new Modelo(), az = semilla(31), PISO = -118;
+  for (const l of [-1, 1]) m.en({ x: l * 182, y: PISO }, () => {
+    for (let k = 0; k < 6; k++) m.bloque(222 + az() * 5, 8, 16.4, [MAD3, '#b97c45', '#d2a068', '#c0854c'][k % 4], { x: (az() - 0.5) * 4, y: -4, z: 43 - k * 17.4, r: 1.8 });
+    m.bloque(214, 12, 7, MAD2, { y: -13, z: 42, r: 2 });
+    for (const x of [-100, 100]) for (const z of [49, -44]) m.cil(8.4, 7.6, 170, (px, y, pz) => (sin(y * 0.2 + px + pz) > 0.5 ? MAD2 : '#93593a'), { x, y: -63, z, n: 20 }).torno([[0, 0], [8.6, 0], [8.2, 3], [5, 5.2], [0, 6]], '#ecd7ad', { x, y: 22, z, n: 22 });
+    // Un cabo entre los dos postes de atrás.
+    m.tubo(Array.from({ length: 9 }, (_, i) => [-100 + i * 25, 12 - 13 * sin((i / 8) * PI), -44]), 2, '#e6cd98', { n: 8, tramos: 40 });
+    // La tabla del nombre, en blanco: la escribe la app.
+    for (const x of [-34, 34]) m.tubo([[x, -9, 46], [x, -26, 47]], 1.3, '#e6cd98', { n: 6, tramos: 3 });
+    m.bloque(104, 25, 5, '#a86f42', { y: -35, z: 47, r: 2.4 }).bloque(97, 19, 2, '#f3d9ab', { y: -35, z: 50, r: 1.6 });
+  });
+  G.add(malla(m));
+  for (const [x, r] of FRASCOS) {
+    const H = 262, v = new T.Mesh(new T.LatheGeometry([[0, 0], [r - 3, 0], [r, 3], [r, H - 22], [r - 3, H - 12], [r - 4, H - 6], [r - 1, H]].map((q) => new T.Vector2(...q)), 64), new T.MeshStandardMaterial({ color: '#e4fbfa', transparent: true, opacity: 0.26, roughness: 0.08, metalness: 0, depthWrite: false, side: T.DoubleSide }));
+    v.position.set(x, PISO, 0);
+    const k = new Modelo();
+    k.pon(new T.TorusGeometry(r - 1, 2.6, 12, 70), '#eefaf8', { x, y: PISO + H, rx: PI / 2 });
+    // El cordel del cuello, con su nudo.
+    for (const y of [15, 18.6]) k.pon(new T.TorusGeometry(r - 1.6, 1.9, 8, 60), '#d8b677', { x, y: PISO + H - y, rx: PI / 2 });
+    k.tubo([[x + r * 0.2, PISO + H - 17, r], [x + r * 0.26, PISO + H - 30, r + 3], [x + r * 0.2, PISO + H - 40, r + 2]], 1.6, '#d8b677', { n: 7, tramos: 8 }).tubo([[x + r * 0.2, PISO + H - 17, r], [x + r * 0.06, PISO + H - 28, r + 3], [x + r * 0.08, PISO + H - 36, r + 2]], 1.6, '#d8b677', { n: 7, tramos: 8 });
+    G.add(v, malla(k));
+  }
+  return G;
+}
+
+export const GALERIA = { tronco, copa, fruto, muelles, telar, canasta, atril, canto, losa, rio, canoa, remo, camara, piedra, ovillo: unOvillo, doblada, album, atrilito, torrecita, hitos, pasaporte };
