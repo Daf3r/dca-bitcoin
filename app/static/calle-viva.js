@@ -792,6 +792,8 @@ export function montarCalle(host,calle,previa) {
   }
   function revisar(){
     if(raiz.dataset.efectos!=='todos'||reducido.matches||raiz.hasAttribute('data-reposo')){liberar();return;}
+    // El ahorro de datos o una avería del motor retiran su lienzo: la calle sigue con el de siempre.
+    if(tablado&&!calle.motor?.())guardarOsos();
     if(raiz.hasAttribute('data-am-pausa')){parar(true);return;}
     const seVe=aLaVista&&!document.hidden&&host.isConnected&&!host.hasAttribute('data-en-pueblo')
       &&!escena?.hasAttribute('data-desliza')&&!host.closest('[hidden]')
@@ -816,6 +818,7 @@ export function montarCalle(host,calle,previa) {
   const suceso=()=>revisar();
   for(const tipo of ['libro:clima','libro:turno','libro:dia','libro:viento','pageshow'])oir(window,tipo,suceso);
   oir(reducido,'change',suceso);
+  if(navigator.connection)oir(navigator.connection,'change',suceso);
   oir(document,'visibilitychange',suceso);
   oir(window,'pagehide',parar);
   function salir(){

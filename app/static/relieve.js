@@ -89,16 +89,14 @@ export function monteConLuz(pixi, { color, forma, ancho, alto, sol, banda, cielo
       void main() {
         vec2 px = 1.0 / uTam;
         vec2 p = vUV * uTam;
-        // Las copas se mecen: cada una lee su color un poco más allá, más cuanto más alta la rama.
-        float copa = texture(uForma, vUV).b;
+        float copa = texture(uForma, vUV).b; // Las copas se mecen: cada una lee su color un poco más allá, más cuanto más alta la rama.
         float aire = sin(uTiempo * 1.1 + p.x * 0.016) + 0.6 * sin(uTiempo * 2.3 + p.x * 0.047 + p.y * 0.02);
         vec2 uv = vUV + vec2(aire * copa * copa * 1.5 * uViento, 0.0) * px;
         vec4 c = texture(uPintura, uv);
         if (c.a < 0.004) { finalColor = vec4(0.0); return; }
         vec4 f = texture(uForma, uv);
         vec2 cara = f.a > 0.02 ? f.rg / f.a * 2.0 - 1.0 : vec2(0.0);
-        // El grano de la pintura también tiene relieve: las aristas claras sobresalen.
-        cara += vec2(tono(uv - vec2(px.x, 0.0)) - tono(uv + vec2(px.x, 0.0)), tono(uv + vec2(0.0, px.y)) - tono(uv - vec2(0.0, px.y))) * 0.9;
+        cara += vec2(tono(uv - vec2(px.x, 0.0)) - tono(uv + vec2(px.x, 0.0)), tono(uv + vec2(0.0, px.y)) - tono(uv - vec2(0.0, px.y))) * 0.9; // El grano de la pintura también tiene relieve: las aristas claras sobresalen.
         vec3 n = normalize(vec3(cara, 0.72));
         vec2 haciaElSol = (uSol - p) / uTam.y * vec2(1.0, -1.0);
         vec3 l = normalize(vec3(haciaElSol * 1.1 + uRaton * vec2(0.9, 0.6), 0.8));
@@ -108,17 +106,13 @@ export function monteConLuz(pixi, { color, forma, ancho, alto, sol, banda, cielo
         vec3 pintura = c.rgb * (1.0 + claro * uMedidas.x * 1.25);
         pintura += uLuz * c.a * claro * uMedidas.x * (0.1 + t * 0.34);
         pintura = mix(pintura, uSombra * c.a * (0.35 + t), clamp(oscuro * uMedidas.x * 0.8, 0.0, 0.62));
-        // Un destello corto en las caras que miran justo entre la luz y quien mira.
-        float brillo = pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 26.0) * (1.0 - copa);
+        float brillo = pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 26.0) * (1.0 - copa); // Un destello corto en las caras que miran justo entre la luz y quien mira.
         pintura += uLuz * c.a * brillo * uMedidas.w * t;
-        // Lo más claro se comprime en vez de quemarse: la nieve conserva sus planos.
-        pintura -= max(vec3(0.0), pintura - 0.72 * c.a) * 0.55;
-        // Contraluz: el filo que da al astro se enciende.
-        vec2 rumbo = normalize(uSol - p) * px;
+        pintura -= max(vec3(0.0), pintura - 0.72 * c.a) * 0.55; // Lo más claro se comprime en vez de quemarse: la nieve conserva sus planos.
+        vec2 rumbo = normalize(uSol - p) * px; // Contraluz: el filo que da al astro se enciende.
         float filo = (1.0 - texture(uPintura, vUV + rumbo * 1.6).a) * 0.75 + (1.0 - texture(uPintura, vUV + rumbo * 5.0).a) * 0.35;
         pintura += uLuz * c.a * filo * uMedidas.y * (1.0 - 0.7 * smoothstep(0.45, 0.95, vUV.y));
-        // Jirones de bruma entre la roca y el bosque.
-        float v = (p.y - uBanda.x) / uBanda.y;
+        float v = (p.y - uBanda.x) / uBanda.y; // Jirones de bruma entre la roca y el bosque.
         float faja = smoothstep(0.0, 0.34, v) * (1.0 - smoothstep(0.5, 1.0, v));
         float nube = smoothstep(0.42, 0.86, jirones(vec2(p.x * 0.0042 - uTiempo * 0.021, p.y * 0.0125 + uTiempo * 0.006)));
         pintura = mix(pintura, uBruma * c.a, faja * nube * uMedidas.z);

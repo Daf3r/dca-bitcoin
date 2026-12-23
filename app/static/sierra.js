@@ -50,8 +50,7 @@ function embalse(pixi, textura, ancho, alto, orilla, { sol, agua, cielo }) {
           base = reflejo + base * (1.0 - reflejo.a);
         }
         if (p.y > 0.0) {
-          // La estela: destellos finos y juntos en el horizonte, anchos y sueltos cerca.
-          float cerca = clamp(p.y / uAstro.y, 0.0, 1.0);
+          float cerca = clamp(p.y / uAstro.y, 0.0, 1.0); // La estela: destellos finos y juntos en el horizonte, anchos y sueltos cerca.
           float d = (p.x - uAstro.x) / (uTam.x * mix(0.016, 0.062, cerca) + 14.0);
           float senda = exp(-d * d);
           float fila = pow(cerca, 0.62) * 26.0;
@@ -60,8 +59,7 @@ function embalse(pixi, textura, ancho, alto, orilla, { sol, agua, cielo }) {
           float fuerza = uAstro.z * senda * (0.2 + chispa * 0.8) * smoothstep(0.0, 0.03, cerca);
           base.rgb = mix(base.rgb, uLuz * base.a, clamp(fuerza * 0.92, 0.0, 0.94));
         }
-        // La bruma se levanta de la orilla y se deshace sobre el agua.
-        float v = p.y / uOrilla;
+        float v = p.y / uOrilla; // La bruma se levanta de la orilla y se deshace sobre el agua.
         float faja = smoothstep(-0.95, -0.08, v) * (1.0 - smoothstep(0.05, 0.62, v));
         float nube = smoothstep(0.3, 0.8, jirones(vec2(p.x * 0.0034 + uTiempo * 0.013, p.y * 0.021)));
         base.rgb = mix(base.rgb, uBruma * base.a, faja * (0.16 + nube * 0.84) * uAstro.w * 1.25);

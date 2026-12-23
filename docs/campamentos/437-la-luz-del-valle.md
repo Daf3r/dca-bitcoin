@@ -46,3 +46,9 @@ La montaña es el eje y no se mueve. Detrás, cada plano va más cuanto más lej
 `tests/resistencia_expedicion.mjs` contaba el total de láminas en la tarjeta gráfica y fallaba al azar desde el 435: el humo, las aves y los osos que se giran suben su dibujo la primera vez que se ven. Ahora mira en qué encuadre nació cada una y exige que no quede viva **ninguna** de los anteriores.
 
 Sin probar aquí: una tarjeta gráfica real con la app completa y Safari de iOS.
+
+## Cierre de la revisión
+
+- El pueblo del teléfono pesa 142 nodos (antes, 120): los 22 de más son la luz del suelo, y once de ellos son degradados y sus paradas. Su tope parcial pasa a 145; el del valle entero sigue en 300.
+- Los comentarios de los sombreadores van al final de su renglón: `recorte.py` quita los que ocupan una línea entera y cambiaba el código servido.
+- Con el ahorro de datos encendido a media sesión, la calle suelta también el lienzo de sus osos (`calle-viva.js: revisar`).

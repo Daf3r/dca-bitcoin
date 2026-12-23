@@ -1948,7 +1948,7 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   }
   eq(subtrazos(svg, 'v-luz'), 3, 'pueblo: tres personas, tres ventanas encendidas (una por persona, nunca más)');
   ok(subtrazos(P.pueblo(sp, { ventanas: 99 }), 'v-luz') === casas.length * 2 && subtrazos(P.pueblo(sp, { ventanas: 0 }), 'v-luz') === 0, 'pueblo: cada casa del frente tiene dos ventanas; sin personas, ninguna encendida (la entrada)');
-  ok(!/style=|<script|on[a-z]+=|NaN/i.test(svg) && (svg.match(/class="([^"]+)"/g) || []).every((x) => /class="(efecto-ambiente |copa|v-)/.test(x)), 'pueblo: SVG sin estilos ni scripts en línea, sin NaN, con clases propias');
+  ok(!/style=|<script|on[a-z]+=|NaN/i.test(svg) && (svg.match(/class="([^"]+)"/g) || []).every((x) => /class="(efecto-ambiente |copa|v-|vg-)/.test(x)), 'pueblo: SVG sin estilos ni scripts en línea, sin NaN, con clases propias');
   ok(['v-ig-frente', 'v-ig-torre', 'v-ig-cupula', 'v-plaza', 'v-farol-poste', 'v-vecinos', 'v-navidad v-pino-nav v-pn', 'v-navidad v-belen-figuras', 'v-navidad v-foco v-foco-0', 'v-fiesta v-band v-band-0', 'v-patrias v-bandera-azul'].every((c) => svg.includes(`class="${c}`)),
     'pueblo: la iglesia, la plaza con sus faroles, el grupo de los vecinos (35), el pino y el portal (Navidad), los foquitos, las banderitas (fiestas) y la bandera (patrias)');
   eq([(svg.match(/v-hu v-hu-/g) || []).length, sp.ninos.length], [3, 6], 'pueblo: el humo de un fogón (tres bocanadas) y seis niños en la plaza (sostienen las piscuchas)');
@@ -1979,7 +1979,7 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ok(!/ d=""/.test(estrecho + sinSitios + pp + cm.svg), 'el valle omite los trazos vacíos de campos y orillas');
   ok(estrecho.includes('v-parc') && sinSitios.includes('v-pp-zacate') && !sinSitios.includes('v-pp-arbol'), 'en el espacio estrecho quedan parcelas y zacate');
   const todo = [P.llano(geo), cm.svg, svg, pp, lb].join('');
-  ok(!/style=|<script|on[a-z]+=|NaN/i.test(todo) && (todo.match(/class="([^"]+)"/g) || []).every((x) => /class="(efecto-ambiente |copa|v-|vll-|lb-)/.test(x)), 'valle 22C: todo sin estilos ni scripts en línea ni NaN, con clases propias');
+  ok(!/style=|<script|on[a-z]+=|NaN/i.test(todo) && (todo.match(/class="([^"]+)"/g) || []).every((x) => /class="(efecto-ambiente |copa|v-|vg-|vll-|lb-)/.test(x)), 'valle 22C: todo sin estilos ni scripts en línea ni NaN, con clases propias');
   // El presupuesto del valle en el teléfono (campamento 22C): el pueblo, sus campos y el primer plano, más lo de arte-valle (con seis
   // personas): 300 nodos. La ladera baja y la Navidad de la subida son unos pocos trazos más (fuera del valle).
   const sv = A.sitiosValle({ W: 390, H: 764, techo: 270, izq: [[-23, 752], [40, 640], [95, 550], [150, 470], [200, 400], [242, 327]], der: [[242, 327], [300, 420], [360, 560], [420, 700]], cresta: [[0, 560], [60, 548], [120, 566], [200, 552], [300, 570], [400, 556]], bx: 55, by: 600, pts, lago, personas: 6, meses: 13, anios: 1.2, primera: '2025-09-01' });
@@ -4299,9 +4299,10 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
     ok(nc(tv) === 2 && tv.plaza.kU < 13 && nc(app) === 3 && app.plaza.kU === 13 && tv.x0 >= 14 && app.x0 >= 14, `plaza 50: en la pantalla grande el kiosko cede (${tv.plaza.kU} unidades) y quedan ${nc(tv)} casas del frente; en la app a 1920, ${nc(app)} con el kiosko entero`);
   }
   // El pueblo del teléfono con el kiosko y la ceiba: lo que pesa (medido 114 con seis ventanas; el tope del valle, 300).
+  // (437) 142 con la luz del suelo: once son degradados y sus paradas, que no se pintan por sí solos.
   {
     const sit = P.sitiosPueblo({ ...FORMAS50[0], sol: 1 }), n50 = nodos(P.pueblo(sit, { ventanas: 6 }));
-    ok(n50 <= 120 && sit.piezas.filter((q) => q.tipo === 'casa').length >= 2, `plaza 50: el pueblo del teléfono pesa ${n50} nodos (120 como mucho) y conserva sus dos casas del frente`);
+    ok(n50 <= 145 && sit.piezas.filter((q) => q.tipo === 'casa').length >= 2, `plaza 50: el pueblo del teléfono pesa ${n50} nodos (145 como mucho) y conserva sus dos casas del frente`);
     // 207 · con el velo fino la calle sube 8 px (el sendero no se mueve); sin él, como siempre.
     const base = { W: 320, H: 490, forma: 'tel', by: 444, bx: 45, pts: [[45, 444], [200, 400], [110, 350], [200, 280]], lago: null, techo: 250, sol: 1 };
     eq([P.sitiosPueblo(base).yg, P.sitiosPueblo({ ...base, alza: true }).yg], [476, 468], 'valle 50 (207): en el teléfono bajo, por pestañas, la calle sube 8 px sobre el velo fino');
