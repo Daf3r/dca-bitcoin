@@ -30,7 +30,7 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 - `agua.js`, `suelo.js`, `cielo.js`, `materiales.js`, `horas.js`: sombreadores y las tres paletas. Cambiar de hora mezcla números; no se vuelve a construir nada.
 - `principal.js`: arranque por partes, cámara, calidad y controles.
 
-**Rendimiento.** Todo lo que se mueve es función del reloj. El espejo del agua y las sombras se turnan, nunca en el mismo cuadro. Si el equipo no llega a 42 fps durante tres segundos seguidos, baja la resolución en dos pasos. Se detiene con la pestaña oculta, y con «reducir movimiento» solo pinta cuando algo cambia.
+**Rendimiento.** Todo lo que se mueve es función del reloj. El espejo del agua y las sombras se turnan, nunca en el mismo cuadro. Si el equipo no llega a 42 fps durante unos segundos seguidos, baja la resolución en dos pasos. Se detiene con la pestaña oculta, y con «reducir movimiento» solo pinta cuando algo cambia.
 
 ## Lo que falta
 

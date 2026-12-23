@@ -569,8 +569,8 @@ export function oso(quien, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
     const alza = paso(0, 1, saluda), v = Math.sin(t * 9.5) * 0.32 * alza;
     for (const [h, l] of [[bi, -1], [bd, 1]]) {
       const mio = l === cual ? alza : 0;
-      h.rotation.set(-s * l * 0.55 * anda + mio * 0.34, 0, l * (res * 0.018 + sal * 0.7 + mio * 1.95) + (mio ? v : 0));
-      h.scale.setScalar(1 + mio * 0.13);
+      h.rotation.set(-s * l * 0.55 * anda + mio * 0.04, 0, l * (res * 0.018 + sal * 0.7 + mio * 1.74) + (mio ? v : 0));
+      h.scale.setScalar(1 + mio * 0.24);
     }
     if (toca) {
       bi.rotation.x += Math.sin(t * 10.5) * 0.09;
