@@ -17264,4 +17264,76 @@ button.fda-marco:hover { background: #fffdf6; }
 }
 @media (max-width: 480px) { .fda-pie { flex-wrap: wrap; } .fda-pie p { order: -1; flex: 1 0 100%; text-align: center; } .fda-guarda { flex: 1; } }
 
+/* --- (474) Medir entre dos días: dos marcas sobre el gráfico de precio (tramo.js). Lo que queda fuera del tramo se apaga con un velo y
+   lo de dentro no cambia de color. La fecha de cada marca es su asa y va en el renglón de las fechas del eje. */
+#g-medir { justify-content: center; min-width: var(--toque); }
+.g-medidor { position: absolute; z-index: 2; inset: 0 -20px; animation: g-entra .2s ease-out; cursor: ew-resize; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.gm-velo { position: absolute; inset: var(--arriba) 0 var(--abajo); background: var(--papel); opacity: .62; transform-origin: left; }
+.gm-velo + .gm-velo { transform-origin: right; }
+.gm-marca { position: absolute; inset: 0 auto 0 0; width: 0; }
+.gm-linea { position: absolute; inset: calc(var(--arriba) - 6px) auto calc(var(--abajo) - 2px) -1px; border-left: 2px solid var(--txt); }
+.gm-punto { position: absolute; top: -6px; left: -6px; width: 12px; height: 12px; border: 2.5px solid var(--txt); border-radius: 50%; background: var(--papel); }
+.gm-asa { position: absolute; bottom: 0; left: 0; display: grid; align-items: end; width: 5.4rem; height: 48px; padding-bottom: 2px; }
+.gm-asa > * { grid-area: 1 / 1; }
+.gm-asa input { width: 100%; height: 48px; margin: 0; opacity: 0; appearance: none; pointer-events: none; }
+.gm-asa b { display: flex; align-items: center; justify-content: space-between; min-height: 25px; padding: 0 9px; border: 1px solid transparent; border-radius: 99px;
+  background: linear-gradient(160deg, #fffcf4 18%, #ffe4ae); color: #09252a; box-shadow: var(--metal); font: 680 .8125rem/1 var(--sans); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+html[data-tema="claro"] .gm-asa b { background: linear-gradient(152deg, #175c60, #08333a); color: #fff9eb; box-shadow: inset 0 1px 1px #abfff9, inset 0 -2px #0d272b; }
+.gm-asa b::before, .gm-asa b::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+.gm-asa b::after { transform: rotate(225deg); }
+.gm-asa input:focus-visible + b { outline: 3px solid var(--naranja-txt); outline-offset: 1px; }
+html[data-contraste="alto"] .gm-linea { left: -1.5px; border-left-width: 3px; }
+/* La lectura del tramo, con la forma de las tres cifras de siempre y en su sitio. Las columnas no dependen de los números y nada salta de
+   renglón: al arrastrar solo cambian las cifras. Las fechas van en su renglón y, donde sobra ancho, son la primera columna. */
+.g-medida { container-type: inline-size; }
+.g-medida .g-resumen { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr); row-gap: 6px; }
+.g-medida .g-resumen > span { min-width: 0; padding-inline: clamp(8px, 3cqi, 24px); white-space: nowrap; }
+.g-medida .g-resumen > span:last-child { padding-right: 0; }
+.g-medida .g-resumen > span:nth-child(2) { padding-left: 0; border-left: 0; }
+.g-medida .g-resumen b { font-variant-numeric: lining-nums tabular-nums; }
+.g-medida .g-resumen > .gm-dias { grid-column: 1 / -1; flex-direction: row; justify-content: start; align-items: baseline; gap: .3em; padding: 0; }
+.g-medida .gm-dias b { font: inherit; font-variant-numeric: lining-nums; color: var(--txt); }
+.g-medida .gm-dias b::before { content: "· "; color: var(--txt2); }
+@container (max-width: 15.9rem) { /* letra muy grande en el teléfono más estrecho: los sats, en otra fila */
+  html[data-letra] .g-medida .g-resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-letra] .g-medida .g-resumen > span:last-child { grid-column: 1 / -1; padding-left: 0; border-left: 0; }
+}
+@container (min-width: 40rem) {
+  .g-medida .g-resumen { grid-template-columns: 1.3fr 1fr .8fr 1.1fr; }
+  .g-medida .g-resumen > .gm-dias { grid-column: auto; flex-direction: column; justify-content: end; align-items: stretch; gap: 4px; padding-right: 24px; }
+  .g-medida .gm-dias b { font: 580 clamp(1.14rem, 5.5vw, 1.6rem)/1.1 var(--serif); }
+  .g-medida .gm-dias b::before { content: none; }
+  .g-medida .g-resumen > span:nth-child(2) { padding-left: 24px; border-left: 1px solid var(--vidrio-medio); }
+}
+.gm-corto { display: none; }
+@media (min-width: 700px) {
+  .g-medidor { inset-inline: 0; }
+  .g-medida { flex: 1 1 22rem; min-width: 0; }
+  #g-medir { flex: none; }
+}
+@media (max-width: 699px) {
+  .mercado { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .mercado > .g-opciones > #g-medir { grid-column: 3; margin-bottom: 4px; }
+  .mercado .rangos { gap: 2px; }
+  .mercado .rangos button { min-width: var(--toque); padding-inline: 6px; }
+  .gm-corto { display: inline; }
+  .gm-largo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Donde los dos no caben junto al rango: a 320 px «Medir» sube al renglón de «En línea», porque entre el rango y el dibujo no va nada
+   (campamento 71). Con letra grande «Ampliar» ya tenía su renglón y ahora lo comparten. */
+@media (max-width: 359px) {
+  html:not([data-letra]) #g-senal { grid-column: 1 / 3; }
+  html:not([data-letra]) .mercado > .g-opciones > #g-ampliar { grid-column: 2 / -1; }
+  html:not([data-letra]) .mercado > .g-opciones > #g-medir { position: relative; z-index: 1; order: -2; margin-block: -18px -10px; }
+}
+@media (max-width: 389px) {
+  html[data-letra] .mercado > .sec-cab > .rangos { grid-column: 1 / -1; justify-self: start; }
+  html[data-letra] .mercado > .g-opciones > #g-ampliar { grid-column: 1 / 3; }
+  html[data-letra] .mercado > .g-opciones > #g-medir { grid-column: 3; }
+}
+@media (max-width: 439px) {
+  html[data-letra="muy-grande"] .mercado > .sec-cab > .rangos { grid-column: 1 / -1; justify-self: start; }
+  html[data-letra="muy-grande"] .mercado > .g-opciones > #g-ampliar { grid-column: 1 / 3; }
+}
+
 :root { --fin-estilos: 1; }
