@@ -43,11 +43,11 @@ export function panoramaRuta(nivel, emblema = '', parada = null) {
   return `<span class="foto foto-ruta-${hora}"></span><span class="ru-luz foto-ruta-${hora}-luz"></span>
   <svg viewBox="0 0 ${AN} ${AL}" class="ru-panorama" aria-hidden="true" focusable="false">
     ${espera ? `<g class="ru-espera"><path fill="none" stroke="#fff3cf" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9" d="M606 62Q640 50 668 74"/>
-      <g transform="translate(724 92)"><circle r="59" fill="#0b2b38" opacity=".35" cy="4"/><circle r="57" fill="#fff6df"/><circle r="51" fill="#cfe9e2" stroke="#e8a13c" stroke-width="3"/>${emblema && bandera(emblema, 'x="-29" y="-21" width="60" height="42"')}</g></g>` : ''}
+      <g transform="translate(724 92)"><circle r="59" fill="#0b2b38" opacity=".35" cy="4"/><circle r="57" fill="#fff6df"/><circle r="51" fill="#cfe9e2" stroke="#e8a13c" stroke-width="3"/></g></g>` : ''}
     <g class="ru-pos"><g class="ru-yo">
       <circle r="24" fill="#fff5d3" opacity=".4"/>
       <circle r="17" fill="#153344" stroke="#ffedbd" stroke-width="4"/>
       <path fill="#ffba47" transform="scale(1.45)" d="M0-9L3-3 8-1 4 3 5 8 0 5-5 8-4 3-8-1-3-3Z"/>
     </g></g>
-  </svg>${parada && !emblema ? fotoParada(parada, 'ru-medallon') : ''}`;
+  </svg>${emblema ? `<span class="ru-medallon ru-emblema">${bandera(emblema)}</span>` : parada ? fotoParada(parada, 'ru-medallon') : ''}`;
 }

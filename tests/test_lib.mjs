@@ -2364,6 +2364,10 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
     ok(new Set(vistas).size === 20 && vistas.every((s) => !/undefined|NaN|style=/.test(s) && s.includes('aria-hidden="true"')), `83 · cuatro banderas y cinco fases de construcción para ${tipo}`);
     const refugio = tipo === 'familia' ? 'cm-cabana' : 'cm-observatorio';
     ok(vistas.every((s,i) => s.includes('cm-tienda') === (i%5 < 2) && s.includes(refugio) === (i%5 >= 2)), `419 · la tienda da paso al refugio de ${tipo}`);
+    // Cada lugar, cada etapa y la fiesta de la llegada tienen su foto, y la hoja de estilos la pone (494).
+    const fotos = Object.keys(LUGARES).flatMap((l) => [0, 1, 2, 3, 4, 5].map((f) => `foto-cumbre-${tipo}-${l}-${f}`)), hoja = fs.readFileSync(new URL('../app/static/styles.css', import.meta.url), 'utf8');
+    ok(fotos.every((f) => fs.existsSync(new URL(`../app/static/${f}.webp`, import.meta.url)) && hoja.includes(`.${f} { background-image:url("${f}.webp"); }`)), `494 · las veinticuatro fotos de la cumbre ${tipo}`);
+    ok(Object.keys(LUGARES).every((l) => [0, 1, 2, 3, 4].every((f) => cumbreIlustrada(tipo, 'sol', f, l).includes(`foto-cumbre-${tipo}-${l}-${f} `))) && cumbreIlustrada(tipo, 'sol', null).includes('cm-portada'), `494 · la lámina de ${tipo} pide la de su lugar y su etapa`);
     eq(vistas.filter((s) => s.includes('cm-hito')).length, 4, `83 · el monumento ${tipo} solo aparece en la última fase`);
   }
   const { PARTES, OSOS, osos } = await import('../app/static/arte-osos.js');

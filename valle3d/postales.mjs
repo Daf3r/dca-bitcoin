@@ -15,9 +15,11 @@ const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../test
 const entrada = `import * as T from 'three';
 import { animal } from './animales.js';
 import { refugio } from './bosque.js';
+import { festejo, obra, pano } from './cumbres.js';
 import { EN_MANO } from './enseres.js';
 import { EN_MANO_ANO } from './enseres-ano.js';
 import { TOMA } from './gestos.js';
+import { LAMPARAS } from './materiales.js';
 import { montar } from './montar.js';
 import { calidad, oso } from './osos.js';
 import { carpa } from './parada.js';
@@ -32,20 +34,34 @@ const enMano = (que, con) => { const o = { ...EN_MANO, ...EN_MANO_ANO, ...UTILER
 const enjambre = (n, t, k, ancho) => { const g = luciernagas(n); g.userData.mueve(t, 0, 0, 0, k, ancho); return g; };
 const cosa = ({ que, con = [], p = [0, 0, 0], r = [0, 0, 0], s = 1 }) => {
   const g = new T.Group();
-  g.add(que === 'carpa' ? carpa({ x: 0, y: 0, z: 0, firme: 0 }, ...con) : que === 'animal' ? animal(...con).obj : que === 'refugio' ? refugio(...con) : que === 'luciernagas' ? enjambre(...con) : enMano(que, con));
+  g.add(que === 'carpa' ? carpa({ x: 0, y: 0, z: 0, firme: 0 }, ...con) : que === 'animal' ? animal(...con).obj : que === 'refugio' ? refugio(...con) : que === 'obra' ? obra(...con) : que === 'pano' ? pano(...con) : que === 'festejo' ? festejo(...con) : que === 'luciernagas' ? enjambre(...con) : enMano(que, con));
   g.position.set(...p);
   g.rotation.set(...r);
   g.scale.setScalar(s);
   return g;
 };
 /** Los actores de una foto: osos y objetos en el valle. \`y\` nulo: sobre el suelo. */
-function reparte({ osos = [], cosas = [], sin = [], vacio }) {
+function reparte({ osos = [], cosas = [], sin = [], vacio, tala = [], lamparas = [] }) {
   for (const f of puestos) f();
   puestos = [];
   puestosDe = [];
   for (const s of armado.osos.todos) if (sin === 'todos' || sin.includes(s.quien)) { const antes = s.obj.visible; s.obj.visible = false; puestos.push(() => { s.obj.visible = antes; }); }
   // «vacio»: tampoco lo que tienen al lado los osos (el farol de la cumbre).
   if (vacio) for (const c of armado.osos.grupo.children) if (!armado.osos.todos.some((s) => s.obj === c) && c.visible) { c.visible = false; puestos.push(() => { c.visible = true; }); }
+  // «tala»: [x, z, radio] de cada claro sin árboles ni matas.
+  if (tala.length) armado.e.traverse((o) => {
+    if (!o.isInstancedMesh) return;
+    const q = new T.Matrix4(), nada = new T.Matrix4().makeScale(0, 0, 0), quitados = [];
+    for (let i = 0; i < o.count; i++) {
+      o.getMatrixAt(i, q);
+      if (tala.some(([x, z, r]) => Math.hypot(q.elements[12] - x, q.elements[14] - z) < r)) { quitados.push([i, q.clone()]); o.setMatrixAt(i, nada); }
+    }
+    if (!quitados.length) return;
+    o.instanceMatrix.needsUpdate = true;
+    puestos.push(() => { for (const [i, k] of quitados) o.setMatrixAt(i, k); o.instanceMatrix.needsUpdate = true; });
+  });
+  // «lamparas»: [cuál, x, y, z, alcance], la luz que da en lo que tiene cerca (materiales.js: LAMPARAS).
+  for (const [i, ...l] of lamparas) { const antes = LAMPARAS[i].clone(); LAMPARAS[i].set(...l); puestos.push(() => LAMPARAS[i].copy(antes)); }
   const pon = (o, [x, y, z]) => { o.position.set(x, y ?? altura(x, z), z); armado.e.add(o); puestosDe.push(o); puestos.push(() => o.removeFromParent()); };
   osos.forEach((q, i) => {
     const k = q.quien + i;

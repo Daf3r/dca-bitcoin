@@ -1,8 +1,8 @@
 // Las cumbres pertenecen al mapa. No sustituyen las etapas del libro.
 import { $, R, api, esAdmin, rutaCercana } from './estado.js';
-import { osito } from './ositos.js';
 import { campamentoMeta, entero, fechaHablada, refugiosPorAnio } from './lib.js';
-import { BANDERAS, LUGARES, bandera, cumbreIlustrada, postalLugar } from './arte-cumbres.js';
+import { BANDERAS, LUGARES, bandera, cumbreIlustrada, etapasDeObra, postalLugar } from './arte-cumbres.js';
+import { foto } from './foto.js';
 
 const panel = $('cm-cumbres'), pareja = $('cm-pareja'), lista = $('cm-lista'), editor = $('cm-editor');
 const aviso = $('cm-aviso'), error = $('cm-error'), muestra = $('cm-muestra');
@@ -36,9 +36,13 @@ function celebrar(btn, tarjeta) {
   const escena = tarjeta.querySelector('.cm-vista');
   aviso.textContent = `¡Cumbre alcanzada! ${tarjeta.querySelector('h3').textContent}`;
   escena.toggleAttribute('data-fiesta', true);
-  const llegada=document.createElementNS('http://www.w3.org/2000/svg','g');
-  llegada.innerHTML=osito('saludan',{tam:104,pie:[376,162]});
-  escena.querySelector('.cm-lamina').append(llegada);
+  // La misma escena un momento después: los osos con los brazos arriba y papelillos en el aire. Se funde encima cuando la foto ya está.
+  const lamina = escena.querySelector('.cm-lamina'), llegada = document.createElement('div'), lista = new Image();
+  llegada.className = 'cm-llegada';
+  llegada.innerHTML = foto(`cumbre-${tarjeta.dataset.cumbre}-${lamina.dataset.paraje}-5`, [960, 505]);
+  lamina.firstElementChild.after(llegada);
+  lista.onload = () => llegada.toggleAttribute('data-lista', true);
+  lista.src = getComputedStyle(llegada.firstElementChild).backgroundImage.replace(/^url\(["']?|["']?\)$/g, '');
   btn.dataset.saltar = '';
   btn.textContent = 'Saltar celebración';
   const fin = setTimeout(() => terminar?.(), 4400);
@@ -63,7 +67,7 @@ $('d-ruta').addEventListener('cancel', (e) => {
 function archivo(tipo,meta,obras) {
   const hoja=document.createElement('details');
   hoja.className='cm-archivo';
-  hoja.innerHTML=`<summary>Refugios por año</summary><div></div>`;
+  hoja.innerHTML='<summary>Refugios por año</summary><div></div>';
   const panel=hoja.lastElementChild;
   hoja.addEventListener('toggle',()=>{
     panel.replaceChildren();
@@ -109,14 +113,14 @@ function tarjeta(tipo) {
   caja.setAttribute('aria-label', `Cumbre ${tipos[tipo].toLowerCase()}`);
   caja.innerHTML = `<div></div><div class="cm-ficha">
     <span class="cm-clase"></span><h3></h3><p class="cm-saldo"></p>
-    <div class="cm-progreso" aria-hidden="true"><i></i><span></span></div>
+    <div class="cm-progreso" aria-hidden="true"><i></i><span></span></div><ol class="cm-escala" aria-hidden="true"></ol>
     <p class="cm-obra"></p><div class="cm-botones"></div></div>`;
   const ficha = caja.querySelector('.cm-ficha'), botones = ficha.querySelector('.cm-botones');
   const { fase, llegada, pico } = meta ? campamentoMeta(R.items, meta.sats) : { fase: null };
   ilustrar(caja.firstElementChild, tipo, meta?.bandera ?? (tipo === 'personal' ? 'luna' : 'sol'), fase, meta?.lugar);
   ficha.querySelector('.cm-clase').textContent = tipos[tipo] + (meta?.lugar ? ' · ' + LUGARES[meta.lugar] : '');
   ficha.querySelector('h3').textContent = meta?.nombre ?? (tipo === 'personal' ? 'El observatorio' : 'La cabaña');
-  const saldo = ficha.querySelector('.cm-saldo'), progreso = ficha.querySelector('.cm-progreso');
+  const saldo = ficha.querySelector('.cm-saldo'), progreso = ficha.querySelector('.cm-progreso'), escala = ficha.querySelector('.cm-escala');
   const nota = ficha.querySelector('.cm-obra');
   if (meta) {
     const avance = Math.min(1, Math.max(0, R.sats / meta.sats));
@@ -125,7 +129,14 @@ function tarjeta(tipo) {
     progreso.style.setProperty('--cm-pico',`${Math.min(1,pico / meta.sats) * 100}%`);
     progreso.firstElementChild.style.width = `${avance * 100}%`;
     progreso.lastElementChild.innerHTML = bandera(meta.bandera);
-    const obras = ['Tienda base', 'Cerca de madera', tipo === 'personal' ? 'Observatorio' : 'Cabaña', 'Faroles', 'Monumento'];
+    const { largas: obras, cortas } = etapasDeObra(tipo);
+    // Las cinco etapas debajo de la barra, cada una en su cuarto del camino: se ve lo que ya se levantó y lo que sigue.
+    escala.replaceChildren(...cortas.map((texto, i) => {
+      const li = document.createElement('li');
+      li.textContent = texto;
+      if (i <= fase) li.dataset.hecha = i === fase ? 'aqui' : '';
+      return li;
+    }));
     if (R.items.length) ficha.insertBefore(archivo(tipo,meta,obras),botones);
     const falta = meta.sats - R.sats;
     nota.textContent = llegada ? `Primera llegada el ${fechaHablada(llegada)}.${falta > 0 ? ` Faltan ${entero(falta)} sats para volver.` : ''}`
@@ -137,6 +148,7 @@ function tarjeta(tipo) {
     if (falta > 0) botones.append(accion('Ver ruta', () => ir(meta), Boolean(llegada)));
   } else {
     progreso.hidden = true;
+    escala.remove();
     saldo.textContent = tipo === 'personal' ? 'Solo aparece en esta cuenta.' :
       edita ? 'Se comparte con toda la familia.' : 'Administración puede fijar esta meta para toda la familia.';
     nota.remove();
