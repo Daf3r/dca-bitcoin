@@ -3525,7 +3525,7 @@ try {
       await p.click('#dh-vistas [data-vh="estratos"]'); await p.waitForTimeout(300);
       const meses = L.estratosMes(todos, hoySV());
       eq(Number(await p.getAttribute('#dh-recorrer','max')),meses.length,'un paso por mes, incluso sin compras');
-      ok(/Cada farol señala un mes/.test(await p.textContent('#dh-desc')) && await p.locator('#dh-lienzo .pieza[data-i]').count()===meses.filter(m=>m.anio===meses.at(-1).anio).length,'los faroles describen los meses visibles: los del año elegido');
+      ok(/Cada farol es un mes/.test(await p.textContent('#dh-desc')) && await p.locator('#dh-lienzo .pieza[data-i]').count()===meses.filter(m=>m.anio===meses.at(-1).anio).length,'los faroles describen los meses visibles: los del año elegido');
       await p.focus('#dh-lienzo'); await p.keyboard.press('Home'); await p.waitForTimeout(150);
       ok((await p.textContent('#dh-detalle')).startsWith(meses[0].nombre) && await p.locator('#dh-lienzo .pieza.sel').count() === 1, 'las flechas leen el mes del primer muelle');
       const muelle=meses.filter(m=>m.anio===meses[0].anio).length-1;
@@ -5555,7 +5555,7 @@ try {
           ok(ma.primer && ma.telar && ma.celdas >= 9 && ma.celdas < 20 && /4 hileras de 13 semanas/.test(ma.desc), `20·primer año (${esc}): la manta es una pieza de cuatro hileras en el telar (${ma.celdas} semanas tejidas)`);
           await a.p.focus('#dh-lienzo'); await a.p.keyboard.press('End'); await a.p.keyboard.press('ArrowUp'); await a.p.waitForTimeout(200);
           ok(/^Semana del /.test(await a.p.textContent('#dh-detalle')), '20·primer año: la manta se recorre con las flechas (arriba, una hilera)');
-        } else ok(!ma.primer && !ma.telar, `20·primer año (${esc}): con más de un año, la manta de siempre`);
+        } else ok(!ma.primer && ma.telar && ma.celdas > 52, `20·primer año (${esc}): con más de un año, la manta de siempre, con todas sus semanas en el telar (${ma.celdas})`);
         eq(a.consola, [], `20·primer año (${esc}): consola limpia`);
         await a.ctx.close();
       } finally { srv.parar(); }

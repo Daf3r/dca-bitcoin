@@ -12147,7 +12147,7 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 #dh-tocar::before { color: inherit; background: currentColor; flex: none; }
 #dh-tocar[hidden], #dh-limpiar[hidden], #dh-ver[hidden], #dh-ruta[hidden] { display: none; }
 #dh-limpiar, #dh-ver { min-height: var(--toque); line-height: 1.35; font-size: .9rem; }
-.dh-acciones { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; }
+.dh-acciones { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px 14px; }
 #dh-limpiar { color: var(--txt2); margin-left: auto; }
 #dh-detalle { line-height: 1.46; margin: 12px 0 0; font-size: .9rem; color: var(--txt2); text-wrap: pretty; }
 #dh-objeto[data-elegida] #dh-detalle { color: var(--txt); border-left: 3px solid var(--naranja-txt); padding-left: 12px; }
@@ -17698,6 +17698,11 @@ html:is([data-letra="grande"], [data-letra="muy-grande"]) #dh-objeto[data-arte="
 #dh-objeto:not([data-arte="torre"], [data-arte="partitura"]) #dh-extremos strong { font: 690 .95rem/1.4 var(--sans); text-decoration: underline; text-underline-offset: .22em; }
 #dh-objeto:not([data-arte="torre"], [data-arte="partitura"]) #dh-extremos button[aria-pressed="true"] { border-radius: 14px; background: var(--s2); color: var(--naranja-txt); }
 
+/* En una tableta de pie, la escena entera: cuadrada ocuparía toda la pantalla. */
+@media (min-width: 560px) and (max-width: 799px) and (min-height: 541px) {
+  #dh-galeria #dh-objeto .dh-obra { aspect-ratio: 4 / 3; }
+  #dh-galeria #dh-objeto #dh-lienzo > svg { width: 100%; margin-left: 0; }
+}
 @media (min-width: 800px), (min-width: 700px) and (max-height: 540px) {
   #dh-galeria .dh-objeto:not([hidden]) {
     grid-template-columns: minmax(0, 1.9fr) minmax(17.5rem, 1fr); grid-template-rows: auto auto auto 1fr auto auto; column-gap: clamp(18px, 2.2vw, 36px);
@@ -17714,6 +17719,13 @@ html:is([data-letra="grande"], [data-letra="muy-grande"]) #dh-objeto[data-arte="
   #dh-galeria #dh-objeto:not([data-arte="tronco"]) #dh-lienzo { position: absolute; inset: 0; }
 }
 /* En el atril ampliado y en la tele, una pauta sobre su papel, sin la foto. */
+#tvm-lienzo > :is(.foto, .rv-camara) { border-radius: 1.2rem; }
+/* Las láminas ya no son cuadradas: en una pantalla ancha, la columna del dibujo crece con ellas. */
+@media (min-width: 1100px) and (min-aspect-ratio: 3/2) {
+  html[data-tv] .tv-marco:not([hidden]):has(> #tvm-lienzo > :is(.foto-gal-cielo, .foto-gal-piedras, .foto-gal-telar, .foto-gal-rio, .foto-gal-atril, .rv-camara)) {
+    grid-template-columns: minmax(0, min(84vh, 47vw)) minmax(0, 26rem);
+  }
+}
 #tvm-lienzo > .h-partitura.pauta { aspect-ratio: auto; background: #fbf0d8; }
 #d-pauta #dh-objeto .dh-obra { height: auto; aspect-ratio: auto; margin: 0 0 15px; background: #fbf0d8; }
 #d-pauta #dh-objeto #dh-lienzo > svg { width: 100%; height: auto; margin: 0; background: none; }
@@ -17744,7 +17756,7 @@ html:is([data-letra="grande"], [data-letra="muy-grande"]) #dh-objeto[data-arte="
 .rv-dia rect { fill: #10303d; opacity: .74; }
 .rv-dia text { fill: #fff8e6; font: 700 13.5px var(--sans); font-variant-numeric: tabular-nums; }
 /* En el teléfono la lámina se ve a dos tercios: lo escrito en ella crece. */
-@media (max-width: 799px) and (min-height: 541px), (max-width: 699px) {
+@media (max-width: 559px), (max-width: 699px) and (max-height: 540px) {
   .rv-dia { transform: scale(1.75); }
   .rv-meses { font-size: 14px; letter-spacing: -.03em; } .rv-meses .rv-cerca { font-size: 17.5px; }
   .hc-mes { font-size: 14px; }

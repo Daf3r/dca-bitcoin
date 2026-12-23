@@ -34,7 +34,7 @@ export function arbol(mes, estacion, progreso, actividad) {
 
 // ── Un cielo propio ──
 /** Los trazos del cielo, para el SVG y para la foto que se guarda: `d` con su relleno o su línea. */
-export function trazosDelCielo(puntos, unidos) {
+function trazosDelCielo(puntos, unidos) {
   // Cuatro tintas agrupan el cielo en cuatro trazos, también con años
   // y años de estrellas. El mapa de toque se mantiene fuera del DOM.
   const fondo = ['','','',''];
