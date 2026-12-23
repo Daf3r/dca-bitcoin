@@ -7,7 +7,7 @@
 import {
   HITOS_COMPRAS, HITOS_MESES, SEMANA0, aFecha, btc, dfHoy, entero, etapaAnterior, etapaSiguiente,
   etapasHasta, fechaLarga, hitosHasta, hoyISO, importeVisible, medidasConstancia, mesesEntre,
-  metaSiguiente, nfComp, nombreHito, num, rangoEtapa, restarDias, semana, serieGrafico, sumarDias,
+  metaSiguiente, nfComp, nombreHito, num, pct, rangoEtapa, restarDias, semana, serieGrafico, sumarDias,
   sumarMeses, textoMeta, usd, usd0, usdSigno, variacionDelDia,
 } from './calculos-portada.js';
 export {
@@ -1064,6 +1064,85 @@ export function escalaCompras(bajo, alto, precio) {
   if (!Number.isFinite(precio) || precio <= 0) return null;
   const inicio = Math.min(bajo, precio), fin = Math.max(alto, precio);
   return [bajo,alto,precio].map(v => inicio === fin ? .5 : (v - inicio) / (fin - inicio));
+}
+
+/**
+ * (474) Lo que pasó entre dos días del gráfico de precio: cuánto cambió BTC, cuántas compras hubo y cuántos sats se juntaron.
+ * Los dos días cuentan enteros: una compra del primero o del último entra. El precio es el de cada extremo y nunca se toma el del día de al
+ * lado: si ese día no tiene cierre, el cambio queda en null y las compras se cuentan igual. Las ventas, los gastos y los traslados se
+ * quedan fuera, como en el resto de Gráficos.
+ * @typedef {object} Tramo
+ * @property {string} desde AAAA-MM-DD, siempre el más antiguo de los dos
+ * @property {string} hasta AAAA-MM-DD
+ * @property {number} dias los que van de uno a otro (0 si es el mismo)
+ * @property {boolean} hoy el último es la cotización viva y no un cierre
+ * @property {number|null} p0 precio de BTC el primer día
+ * @property {number|null} p1 precio de BTC el último
+ * @property {number|null} cambio en dólares
+ * @property {number|null} pct en porcentaje
+ * @property {number} compras
+ * @property {number} sats
+ */
+/**
+ * @param {string} a una marca, AAAA-MM-DD
+ * @param {string} b la otra: da igual cuál va antes
+ * @param {Array<{fecha: string, p: number, vivo?: boolean}>} serie los precios, por fecha (`serieGrafico`)
+ * @param {Array<{fecha: string, sats: number, tipo?: string, anulada_ts?: number|string|null}>} movimientos
+ * @param {string} [hoy]
+ * @returns {Tramo|null} null si falta alguna de las dos marcas
+ */
+export function medirTramo(a, b, serie, movimientos, hoy = hoyISO()) {
+  if (!a || !b) return null;
+  const [desde, hasta] = a <= b ? [a, b] : [b, a];
+  const precio = (/** @type {string} */ fecha) => {
+    let lo = 0, hi = serie.length - 1;
+    while (lo <= hi) {
+      const m = (lo + hi) >> 1;
+      if (serie[m].fecha === fecha) return serie[m].p > 0 ? serie[m] : null;
+      if (serie[m].fecha < fecha) lo = m + 1; else hi = m - 1;
+    }
+    return null;
+  };
+  let compras = 0, sats = 0;
+  for (const c of movimientos) {
+    if (c.anulada_ts || c.tipo === 'venta' || c.fecha < desde || c.fecha > hasta) continue;
+    compras++;
+    sats += c.sats;
+  }
+  const ini = precio(desde), fin = precio(hasta);
+  // De noche la última vela ya puede llevar la fecha de mañana en UTC: para quien lo lee, la cotización viva es la de hoy.
+  const dia = (/** @type {string} */ f, /** @type {{vivo?: boolean}|null} */ x) => (x?.vivo && f > hoy ? hoy : f);
+  const d0 = dia(desde, ini), d1 = dia(hasta, fin);
+  return {
+    desde: d0, hasta: d1, dias: Math.max(0, Math.round((Date.parse(d1) - Date.parse(d0)) / 864e5)), hoy: Boolean(fin?.vivo),
+    p0: ini?.p ?? null, p1: fin?.p ?? null,
+    cambio: ini && fin ? fin.p - ini.p : null, pct: ini && fin ? (fin.p / ini.p - 1) * 100 : null, compras, sats,
+  };
+}
+
+/**
+ * El tramo, en palabras: las cuatro cifras que se ven y la frase para los lectores de pantalla. `libro`: la voz de quien solo mira.
+ * @param {Tramo} t
+ * @param {boolean} [libro]
+ */
+export function textoMedida(t, libro = false) {
+  const conAnio = (/** @type {string} */ f) => `${fechaCorta(f)} ${f.slice(0, 4)}`;
+  const unDia = t.desde === t.hasta, mismoAnio = t.desde.slice(0, 4) === t.hasta.slice(0, 4);
+  const fechas = unDia ? (t.hoy ? 'Hoy' : conAnio(t.hasta))
+    : t.hoy ? `${conAnio(t.desde)} – hoy` : `${mismoAnio ? fechaCorta(t.desde) : conAnio(t.desde)} – ${conAnio(t.hasta)}`;
+  const dias = unDia ? 'Un solo día' : `${entero(t.dias)} ${t.dias === 1 ? 'día' : 'días'}`;
+  const cambio = t.cambio == null ? null : Math.round(t.cambio);
+  const quieto = !cambio, dolares = usd0(Math.abs(cambio ?? 0));
+  const precio = cambio == null ? { rotulo: 'BTC', cifra: 'Sin cierre', tono: '' }
+    : unDia && quieto ? { rotulo: 'BTC ese día', cifra: usd0(t.p1 ?? 0), tono: '' }
+      : { rotulo: `BTC ${cambio > 0 ? '+' : cambio < 0 ? '−' : ''}${dolares}`, cifra: pct(t.pct ?? 0), tono: quieto ? '' : cambio > 0 ? 'sube' : 'baja' };
+  const cuando = unDia ? `${t.hoy ? 'Hoy' : `El ${fechaHablada(t.hasta)}`}, un solo día`
+    : `Del ${fechaHablada(t.desde)} ${t.hoy ? 'a hoy' : `al ${fechaHablada(t.hasta)}`}, ${dias}`;
+  const btcDijo = cambio == null ? 'Falta el cierre de BTC en uno de los dos días'
+    : quieto ? `BTC ${unDia ? '' : 'quedó igual, '}a ${usd0(t.p1 ?? 0)}`
+      : `BTC ${cambio > 0 ? 'subió' : 'bajó'} ${dolares} (${precio.cifra}), de ${usd0(t.p0 ?? 0)} a ${usd0(t.p1 ?? 0)}`;
+  const juntado = t.compras ? `${libro ? 'Se juntaron' : 'Juntaste'} ${satsConUnidad(t.sats)} en ${entero(t.compras)} ${t.compras === 1 ? 'compra' : 'compras'}` : 'No hubo compras';
+  return { fechas, dias, precio, compras: entero(t.compras), sats: entero(t.sats), frase: `${cuando}. ${btcDijo}. ${juntado}.` };
 }
 
 // ------------------------------------------------------- vistas del gráfico: costo promedio, sats y semanas

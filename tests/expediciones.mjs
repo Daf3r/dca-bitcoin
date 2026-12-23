@@ -32,7 +32,7 @@ const NAVEGADOR = {
   tercera_medidas: 40, octava_desplazamiento: 10, quinta_filtros: 10, quinta_cierre: 16, diecinueve_pulido: 23, diecinueve_osos: 157, diecinueve_luz: 60,
   quinta_comparador: 16, novena_archivo: 18, novena_pasaporte: 12, catorce_vendaval: 11, catorce_marcas: 20, catorce_tarjetas: 20, novena_diploma: 9,
   decima_graficos: 24, undecima_plaza: 23, undecima_constancia: 14, duodecima_confirmacion: 11, iconos_del_valle: 2, pulso_resumen: 24, diecisiete_tren: 7,
-  diecisiete_pulso: 12, diecisiete_ambiente: 5, travesia_saltos: 38, travesia_estrella: 24, fiestas_red: 61,
+  diecisiete_pulso: 12, diecisiete_ambiente: 5, travesia_saltos: 38, travesia_estrella: 24, fiestas_red: 61, medir_tramo: 29,
 };
 /** Las que solo hacen cuentas. */
 const CALCULOS = [

@@ -135,7 +135,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### Gráficos que se tocan
 
-- **76. Mide entre dos días**. Arrastras dos marcas sobre el gráfico y te dice qué pasó en ese tramo: cuánto cambió el precio, cuántas compras hubo y cuánto juntaste.
+- **76. Mide entre dos días** (hecha en el [474](campamentos/474-medir-entre-dos-dias.md)). Arrastras dos marcas sobre el gráfico y te dice qué pasó en ese tramo: cuánto cambió el precio, cuántas compras hubo y cuánto juntaste.
 - **77. Mira cómo se forma tu promedio**. Las compras caen una por una y la línea del costo promedio sube o baja con cada una. Al principio salta mucho. Después de cincuenta, casi no se mueve.
 - **78. Los farolitos del lago**. Cada compra es un farolito sobre el agua. Vuela más alto si hoy vale más que el día que la hiciste, y flota más bajo si vale menos. Todos tienen el mismo color.
 - **79. El reloj del precio**. Las últimas veinticuatro horas dadas la vuelta como un reloj. El color de fondo es el cielo de esa hora.
