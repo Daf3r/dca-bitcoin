@@ -1,188 +1,188 @@
-// Ilustraciones de Historia. Cada obra es un SVG sin estilos en línea.
-// Las marcas data-i corresponden a su índice en el libro. En las obras
-// densas, las marcas y puntos se agrupan para no superar los 400 nodos.
-// El río y la cámara tienen su propia cordillera en arte-viajes.js.
+// Las láminas de «Tu historia» (493). El escenario de cada una es una foto del valle en 3D (`foto-gal-*.webp`), y aquí solo se dibujan los
+// datos, en las medidas de la foto: la estrella en su cielo, la semana en su telar, la nota en su hoja. Sin estilos en línea.
+// Las marcas data-i corresponden a su índice en el libro. En las obras densas, las marcas y puntos se agrupan para no superar los 400 nodos.
+// El río y la cámara están en arte-viajes.js.
 import { mayoriaExtra } from './lib.js';
+import { foto } from './foto.js';
 import { remanso } from './arte-piedras.js';
 
 const f1 = (n) => n.toFixed(1);
 /** (Campamentos 57 y 58) El tope de nodos de cualquier dibujo de «Tu historia» (lo comprueba `test_lib`). */
 export const TOPE_NODOS = 400;
-const MARCO = 'viewBox="0 0 320 320" aria-hidden="true" focusable="false"';
+/** @type {[number, number]} */
+const LAMINA = [640, 480];
+/** Una lámina: la foto de su escenario con el dibujo encima. */
+const lamina = (cual, clase, dibujo) => foto(`gal-${cual}`, LAMINA, clase, '', dibujo);
 const lin = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${f1(x)} ${f1(y)}`).join('');
-const TAU = Math.PI * 2;
 /** Un número fijo entre 0 y 1 para (i, k): da a cada pieza su forma propia, siempre la misma (no es azar). */
 const fijo = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7 + 0.5) * 43758.5453; return s - Math.floor(s); };
 /** Un punto (o varios) como trazo de largo casi cero con puntas redondas: miles de estrellas caben en un solo `<path>`. */
 const punto = (x, y) => `M${f1(x)} ${f1(y)}h0.01`;
+const MES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 // ================================================================ la constelación
-const CIELO_R = 152, ESTRELLAS_R = 134;
-
-/** El polvo del cielo: siempre el mismo (sale de la posición, no del azar), más denso hacia una banda como la Vía Láctea. */
-function polvo() {
-  let fino = '', medio = '';
-  for (let k = 0; k < 170; k++) {
-    const t = fijo(k, 7) * TAU, r = Math.sqrt(fijo(k, 8)) * (CIELO_R - 6);
-    let x = 160 + Math.cos(t) * r, y = 160 + Math.sin(t) * r;
-    // La mitad se junta hacia la banda diagonal.
-    if (k % 2) { const d = (x - 160) * 0.6 - (y - 160) * 0.8; x -= d * 0.6 * 0.55; y += d * 0.8 * 0.55; }
-    if (k % 5 === 0) medio += punto(x, y); else fino += punto(x, y);
-  }
-  return `<path class="hc-polvo" d="${fino}"/><path class="hc-polvo2" d="${medio}"/>`;
-}
+// El cielo se lee como un calendario: cada mes es una figura, de izquierda a derecha y de arriba abajo, con su nombre debajo. Ocupa lo que
+// queda sobre la cumbre y las nubes de la foto; el osito del telescopio mira desde abajo.
+const CIELO = { x: 88, y: 22, an: 464, al: 190 };
 
 /** Destello de cuatro puntas, relleno: largo `l`, cintura `c`. */
 const destello = (x, y, l, c) => `M${f1(x)} ${f1(y - l)}Q${f1(x + c)} ${f1(y - c)} ${f1(x + l)} ${f1(y)}Q${f1(x + c)} ${f1(y + c)} ${f1(x)} ${f1(y + l)}Q${f1(x - c)} ${f1(y + c)} ${f1(x - l)} ${f1(y)}Q${f1(x - c)} ${f1(y - c)} ${f1(x)} ${f1(y - l)}Z`;
 
-// El toque y el dibujo comparten las mismas coordenadas, incluido el
-// desplazamiento de cada estrella respecto a la espiral regular.
-export function posicionesCielo(estrellas) {
-  // La espiral de girasol de `lib.js` es muy regular: cada estrella se corre un poco (fijo, por su índice, dentro de su sitio) para
-  // que se lea como un cielo y no como una rejilla.
-  const paso = ESTRELLAS_R * Math.sqrt(Math.PI / Math.max(estrellas.length, 120));
-  return estrellas.map((e) => {
-    const j = paso * 0.36 * Math.sqrt(fijo(e.i, 21)), t = fijo(e.i, 22) * TAU;
-    return [160 + (e.x - 0.5) * 2 * ESTRELLAS_R + Math.cos(t) * j, 160 + (e.y - 0.5) * 2 * ESTRELLAS_R + Math.sin(t) * j];
+/** La bóveda: lo que está a los lados cuelga un poco más, como el cielo visto desde abajo. */
+const boveda = (x, hondo) => hondo * ((x - 320) / 232) ** 2;
+/** Los meses con estrellas y el trozo de cielo de cada uno. Hasta año y medio, cada mes es una figura con su nombre; con más, el cielo es un
+ * calendario: un año por hilera y un mes por columna. */
+function mesesEnElCielo(estrellas) {
+  /** @type {Map<string, number[]>} */
+  const por = new Map();
+  for (const e of estrellas) { const mes = e.fecha.slice(0, 7), g = por.get(mes); if (g) g.push(e.i); else por.set(mes, [e.i]); }
+  const n = por.size;
+  if (n > 18) {
+    const a0 = Number([...por.keys()][0].slice(0, 4)), filas = Number([...por.keys()].at(-1).slice(0, 4)) - a0 + 1;
+    const al = Math.min(40, (CIELO.al - 14) / filas), an = (CIELO.an - 34) / 12, y0 = CIELO.y + 14 + Math.max(0, (CIELO.al - 14 - al * filas) * 0.3);
+    return [...por].map(([mes, indices]) => {
+      const x = CIELO.x + 34 + (Number(mes.slice(5)) - 0.5) * an;
+      return { mes, indices, an, al, x, y: y0 + (Number(mes.slice(0, 4)) - a0 + 0.5) * al + boveda(x, 24), fila: true, dice: '' };
+    });
+  }
+  let filas = 1, mejor = 0;
+  for (let f = 1; f <= Math.min(n, 14); f++) {
+    const lado = Math.min(CIELO.an / Math.ceil(n / f) / 1.4, CIELO.al / f);
+    if (lado > mejor) { mejor = lado; filas = f; }
+  }
+  const al = Math.min(CIELO.al / filas, 128), y0 = CIELO.y + (CIELO.al - al * filas) / 2, rotulo = 13; // lo que se deja debajo para el nombre
+  return [...por].map(([mes, indices], k) => {
+    const fila = Math.floor((k * filas) / n), desde = Math.ceil((fila * n) / filas), hasta = Math.ceil(((fila + 1) * n) / filas);
+    const an = Math.min(CIELO.an / (hasta - desde), 190), x = CIELO.x + CIELO.an / 2 + (k - desde - (hasta - desde - 1) / 2) * an + (fijo(k, 41) - 0.5) * an * 0.12;
+    return {
+      mes, indices, an, al: al - rotulo, x, fila: false,
+      y: y0 + fila * al + (al - rotulo) / 2 + (fijo(k, 42) - 0.5) * al * 0.07 + boveda(x, 12),
+      dice: `${MES_C[Number(mes.slice(5)) - 1]}${!k || mes.endsWith('-01') ? ` ${mes.slice(0, 4)}` : ''}`,
+    };
   });
+}
+
+// El toque y el dibujo comparten las mismas coordenadas. Dentro de su mes, las estrellas se reparten sin amontonarse (sucesión R2) y van por
+// fecha de izquierda a derecha.
+export function posicionesCielo(estrellas) {
+  /** @type {[number, number][]} */
+  const pos = Array(estrellas.length);
+  mesesEnElCielo(estrellas).forEach((m, k) => {
+    const n = m.indices.length, uno = n === 1;
+    const sitios = m.indices.map((_, q) => [(0.5 + fijo(k, 43) + q * 0.7548776662) % 1, (0.5 + fijo(k, 44) + q * 0.5698402909) % 1]).sort((a, b) => a[0] - b[0]);
+    m.indices.forEach((i, q) => {
+      const [u, v] = uno ? [0.5, 0.5] : [(q + 0.5) / n * 0.6 + sitios[q][0] * 0.4, sitios[q][1]];
+      pos[i] = [m.x + (u - 0.5) * m.an * 0.76, m.y + (v - 0.5) * m.al * 0.74];
+    });
+  });
+  return pos;
 }
 
 export function marcaCielo(pos,sel) {
   if (sel != null && pos[sel]) {
     const [x, y] = pos[sel];
-    return `<path class="h-marca-c" d="M${f1(x - 13)} ${f1(y)}h-6M${f1(x + 13)} ${f1(y)}h6M${f1(x)} ${f1(y - 13)}v-6M${f1(x)} ${f1(y + 13)}v6"/>`;
+    return `<path class="h-marca-c" d="M${f1(x - 16)} ${f1(y)}h-7M${f1(x + 16)} ${f1(y)}h7M${f1(x)} ${f1(y - 16)}v-7M${f1(x)} ${f1(y + 16)}v7M${f1(x - 11)} ${f1(y)}a11 11 0 1 0 22 0a11 11 0 1 0-22 0"/>`;
   }
-
   return '';
 }
 
 // Árbol de expansión mínima sobre los puntos del mes. Se añade la
 // estrella más cercana a la figura entera. No hay cruces ni saltos
 // arbitrarios entre compras que compartan fecha.
-export function figuraDelMes(pos,indices) {
-  const n=indices.length;
-  if(!n)return '';
-  const puntos=indices.map(i=>pos[i]);
-  const cerca=Array(n).fill(Infinity), origen=Array(n);
-  let trazos='', luces='', rayos='', i=0;
-  const radio=Math.min(6,111/Math.sqrt(pos.length));
-  for(let k=0;k<n;k++) {
-    const [x,y]=puntos[i];
-    luces+=punto(x,y);
-    rayos+=destello(x,y,radio*1.26,radio*.3);
-    if(k)trazos+=lin([puntos[origen[i]],puntos[i]]);
-    cerca[i]=-1;
-    let proximo=-1;
-    for(let j=0;j<n;j++) {
-      if(cerca[j]<0)continue;
-      const [a,b]=puntos[j], d=(a-x)**2+(b-y)**2;
-      if(d<cerca[j]) { cerca[j]=d; origen[j]=i; }
-      if(proximo===-1||cerca[j]<cerca[proximo])proximo=j;
+function enlaces(puntos) {
+  const n = puntos.length, cerca = Array(n).fill(Infinity), origen = Array(n), pares = [];
+  for (let k = 0, i = 0; k < n; k++) {
+    const [x, y] = puntos[i];
+    if (k) pares.push([puntos[origen[i]], puntos[i]]);
+    cerca[i] = -1;
+    let proximo = -1;
+    for (let j = 0; j < n; j++) {
+      if (cerca[j] < 0) continue;
+      const [a, b] = puntos[j], d = (a - x) ** 2 + (b - y) ** 2;
+      if (d < cerca[j]) { cerca[j] = d; origen[j] = i; }
+      if (proximo === -1 || cerca[j] < cerca[proximo]) proximo = j;
     }
-    i=proximo;
+    i = proximo;
   }
+  return pares;
+}
+export function figuraDelMes(pos,indices) {
+  if(!indices.length)return '';
+  const puntos=indices.map(i=>pos[i]), trazos=enlaces(puntos).map(lin).join('');
+  const radio=Math.min(6.4,92/Math.sqrt(pos.length));
+  const luces=puntos.map(([x,y])=>punto(x,y)).join('');
   return `<g fill="none" stroke-linecap="round">
-    ${trazos?`<path d="${trazos}" stroke="#26194e" stroke-width="3" opacity=".72"/>
-    <path class="hv-trazo" d="${trazos}" stroke="#ffce70" stroke-width="1.35" pathLength="1"/>`:''}
-    <path d="${luces}" stroke="#ff9842" stroke-width="${f1(radio*3.7)}" opacity=".27"/>
-    <path d="${luces}" stroke="#ffa92f" stroke-width="${f1(radio*1.72)}"/>
-    <path d="${rayos}" fill="#fff8db"/>
+    ${trazos?`<path d="${trazos}" stroke="#0b1238" stroke-width="4" opacity=".6"/>
+    <path class="hv-trazo" d="${trazos}" stroke="#ffce70" stroke-width="1.7" pathLength="1"/>`:''}
+    <path d="${luces}" stroke="#ff9842" stroke-width="${f1(radio*3.2)}" opacity=".26"/>
+    <path d="${luces}" stroke="#ffb03c" stroke-width="${f1(radio*1.5)}"/>
+    <path d="${puntos.map(([x,y])=>destello(x,y,radio*1.26,radio*.3)).join('')}" fill="#fff8db"/>
   </g>`;
 }
 
 /** Constelación: una estrella por compra o por semana en los libros grandes. */
 export function constelacion(estrellas, { sel = null, puntos = null } = {}) {
-  let s = `<svg class="h-const${estrellas.length > 300 ? ' densa' : ''}" ${MARCO}><defs>`
-    + '<radialGradient id="h-c-cielo" cx="0.42" cy="0.34" r="0.75"><stop class="hc-s0" offset="0"/><stop class="hc-s1" offset="0.55"/><stop class="hc-s2" offset="1"/></radialGradient>'
-    + '<radialGradient id="h-c-via" cx="0.5" cy="0.5" r="0.5"><stop class="hc-v0" offset="0"/><stop class="hc-v1" offset="1"/></radialGradient>'
-    + `<clipPath id="h-c-disco"><circle cx="160" cy="160" r="${CIELO_R}"/></clipPath></defs>`;
-  s += `<circle class="hc-cielo" cx="160" cy="160" r="${CIELO_R}"/>`
-    + `<g clip-path="url(#h-c-disco)"><ellipse class="hc-via" cx="160" cy="160" rx="190" ry="54" transform="rotate(-37 160 160)"/>${polvo()}</g>`;
-  // El borde del planisferio: un aro fino y doce marcas, una por mes.
-  let marcas = '';
-  for (let k = 0; k < 12; k++) { const t = (k / 12) * TAU - Math.PI / 2, a = CIELO_R - 2, b = CIELO_R - (k % 3 ? 6 : 10); marcas += `M${f1(160 + Math.cos(t) * a)} ${f1(160 + Math.sin(t) * a)}L${f1(160 + Math.cos(t) * b)} ${f1(160 + Math.sin(t) * b)}`; }
-  s += `<circle class="hc-aro" cx="160" cy="160" r="${CIELO_R - 0.75}"/><circle class="hc-aro2" cx="160" cy="160" r="${CIELO_R - 14}"/><path class="hc-marca" d="${marcas}"/>`;
-  // Un astrolabio de latón. Los puntos del cielo siguen siendo las únicas compras.
-  let minutos='';
-  for (let k=0;k<72;k++) {
-    if(k%6===0) continue;
-    const t=k*TAU/72;
-    minutos+=lin([149,146].map(r=>[160+r*Math.sin(t),160+r*Math.cos(t)]));
-  }
-  s+=`<g pointer-events="none">
-    <circle cx="160" cy="160" r="153" fill="none" stroke="#9c6234" stroke-width="3"/>
-    <circle cx="160" cy="160" r="155" fill="none" stroke="#fdd59d" stroke-width="1.5"/>
-    <path stroke="#f4be82" stroke-width="1" opacity=".83" d="${minutos}"/>
-    <path fill="#ffd372" d="M160 1l6 9-6 9-6-9Zm0 300 6 9-6 9-6-9ZM1 160l9-6 9 6-9 6Zm300 0 9-6 9 6-9 6Z"/>
-    <path fill="#c6a4fc" opacity=".23" d="M19 201Q51 155 156 144T288 90Q279 129 162 165T25 219Z"/>
-    <path fill="#71e2dc" opacity=".17" d="M30 225Q68 153 178 164T292 99Q281 172 177 174T30 225Z"/>
-    <path fill="#ffdf94" d="M93 69a16 16 0 1 0 12 24 19 19 0 0 1-12-24"/>
-  </g>`;
-  if (!estrellas.length) return `${s}</svg>`;
-  const pos = puntos ?? posicionesCielo(estrellas), n = estrellas.length;
-
-  // Las figuras: por año, sus estrellas más brillantes (hasta 7) unidas en cadena por cercanía, empezando por la primera del año.
-  const porAnio = new Map();
-  for (const e of estrellas) { if (!porAnio.has(e.anio)) porAnio.set(e.anio, []); porAnio.get(e.anio).push(e); }
+  const n = estrellas.length, densa = n > 150;
+  if (!n) return lamina('cielo', 'h-const', '');
+  const pos = puntos ?? posicionesCielo(estrellas), meses = mesesEnElCielo(estrellas);
+  // Las figuras de todos los meses, tenues. La línea se queda a un paso de cada estrella, como en las cartas del cielo.
   let lineas = '';
-  for (const lista of porAnio.values()) {
-    const top = [...lista].sort((a, b) => b.mag - a.mag || a.i - b.i).slice(0, 7).sort((a, b) => a.i - b.i);
-    const libres = top.slice(1); let act = top[0];
-    while (libres.length) {
-      let mejor = 0, dm = Infinity;
-      libres.forEach((e, j) => { const d = Math.hypot(pos[e.i][0] - pos[act.i][0], pos[e.i][1] - pos[act.i][1]); if (d < dm) { dm = d; mejor = j; } });
-      const sig = libres.splice(mejor, 1)[0];
-      if (dm < 80) {
-        // La línea no toca las estrellas: se queda a 3.5 de cada una, como en las cartas del cielo.
-        const [x0, y0] = pos[act.i], [x1, y1] = pos[sig.i], u = 3.5 / (dm || 1);
-        if (dm > 9) lineas += `M${f1(x0 + (x1 - x0) * u)} ${f1(y0 + (y1 - y0) * u)}L${f1(x1 - (x1 - x0) * u)} ${f1(y1 - (y1 - y0) * u)}`;
-      }
-      act = sig;
-    }
+  for (const m of meses) for (const [[x0, y0], [x1, y1]] of enlaces(m.indices.map((i) => pos[i]))) {
+    const d = Math.hypot(x1 - x0, y1 - y0), u = (densa ? 3 : 5) / (d || 1);
+    if (u < 0.42) lineas += lin([[x0 + (x1 - x0) * u, y0 + (y1 - y0) * u], [x1 - (x1 - x0) * u, y1 - (y1 - y0) * u]]);
   }
-  s += `<path class="hc-linea" d="${lineas}"/>`;
-  // Las estrellas en tres grupos por brillo (un path cada uno), los halos de las extra y los destellos de las más brillantes.
-  let tenue = '', media = '', viva = '', halo = '', calido = '', nucleoC = '', brillo = '';
+  let s = `<path class="hc-linea" d="${lineas}"/>`;
+  // Las estrellas en tres grupos por brillo (un path cada uno), el resplandor de las que brillan, y las extra, doradas.
+  let tenue = '', media = '', viva = '', halo = '', calido = '', brillo = '';
   for (const e of estrellas) {
     const [x, y] = pos[e.i], p = punto(x, y);
-    if (n <= 100) brillo += destello(x,y,2.5+e.mag*4.2,1.1);
-    if (e.extra) { calido += p; nucleoC += p; continue; }
-    if (e.mag < 0.38) tenue += p; else if (e.mag < 0.7) media += p; else viva += p;
+    if (n <= 100) brillo += destello(x, y, 3.4 + e.mag * 5.4, 1.2);
+    if (e.extra) { calido += p; continue; }
+    if (e.mag < 0.38) tenue += p; else if (e.mag < 0.7) { media += p; halo += p; } else { viva += p; halo += p; }
   }
-  // Las destacadas (con destello de cuatro puntas y halo): las más brillantes, hasta 14 y separadas entre sí, para que no se amontonen.
-  const orden = [...estrellas].sort((a, b) => b.mag - a.mag || b.i - a.i);
+  // Las destacadas (con destello de cuatro puntas): las más brillantes, hasta 14 y separadas entre sí, para que no se amontonen.
   const destacadas = [];
-  for (const e of orden) {
-    if (destacadas.length >= Math.max(1, Math.min(14, Math.round(n * 0.05)))) break;
-    if (destacadas.every((o) => Math.hypot(pos[o.i][0] - pos[e.i][0], pos[o.i][1] - pos[e.i][1]) > 30)) destacadas.push(e);
+  for (const e of [...estrellas].sort((a, b) => b.mag - a.mag || b.i - a.i)) {
+    if (destacadas.length >= Math.max(1, Math.min(14, Math.round(n * 0.07)))) break;
+    if (destacadas.every((o) => Math.hypot(pos[o.i][0] - pos[e.i][0], pos[o.i][1] - pos[e.i][1]) > 34)) destacadas.push(e);
   }
-  for (const e of destacadas) { const [x, y] = pos[e.i], l = 4.5 + 6 * e.mag; brillo += destello(x, y, l, l * 0.15); halo += punto(x, y); }
-  s += `<path class="hc-halo" d="${halo}"/><path class="hc-calido" d="${calido}"/>`
+  for (const e of destacadas) { const [x, y] = pos[e.i], l = (6 + 7 * e.mag) * (densa ? 0.62 : 1); brillo += destello(x, y, l, l * 0.14); }
+  s += `<path class="hc-halo" d="${halo}"/><path class="hc-halo hc-halo2" d="${halo}"/><path class="hc-calido" d="${calido}"/>`
     + `<path class="hc-tenue" d="${tenue}"/><path class="hc-media" d="${media}"/><path class="hc-viva" d="${viva}"/>`
-    + `<path class="hc-destello" d="${brillo}"/><path class="hc-nucleo-c" d="${nucleoC}"/>`;
+    + `<path class="hc-destello" d="${brillo}"/><path class="hc-nucleo-c" d="${calido}"/>`;
+  // El nombre de cada mes bajo su figura. En el calendario, el año al principio de su hilera y los meses arriba.
+  const letra = (x, y, dice, ancla = 'middle') => { s += `<text class="hc-mes" x="${f1(x)}" y="${f1(y)}" text-anchor="${ancla}">${dice}</text>`; };
+  if (meses[0].fila) {
+    const { an, al, mes } = meses[0], a0 = Number(mes.slice(0, 4)), filas = Number(meses.at(-1).mes.slice(0, 4)) - a0 + 1, paso = Math.ceil(13 / al);
+    const x0 = CIELO.x + 34, y0 = meses[0].y - boveda(meses[0].x, 24);
+    for (let a = 0; a < filas; a += paso) letra(x0 - 5, y0 + a * al + boveda(x0 - 20, 24) + 4, `${a0 + a}`, 'end');
+    for (let m = 0; m < 12; m++) { const x = x0 + (m + 0.5) * an; letra(x, y0 - al / 2 + boveda(x, 24) - 4, MES_C[m]); }
+  } else for (const m of meses) letra(m.x, m.y + m.al / 2 + 7, m.dice);
   // Titileo (solo con todos los efectos): doce estrellas como mucho, de las destacadas, en cuatro ritmos.
   s += '<g class="efecto-ambiente hc-titilan">';
-  destacadas.slice(0, 12).forEach((e, k) => { const [x, y] = pos[e.i]; s += `<path class="hc-titila tw${k % 4}" d="${destello(x, y, 3 + 5 * e.mag, 0.8)}"/>`; });
-  s += '</g>';
+  destacadas.slice(0, 12).forEach((e, k) => { const [x, y] = pos[e.i]; s += `<path class="hc-titila tw${k % 4}" d="${destello(x, y, (5 + 7 * e.mag) * (densa ? 0.62 : 1), 1)}"/>`; });
+  s += '</g><g class="hc-toques">';
   // Zonas para tocar: un círculo invisible por estrella. Si el cielo es denso,
   // un solo vigía sobre todo el cielo: `historia.js` elige la estrella más cercana al toque.
-  let toques = '<g class="hc-toques">';
-  if (estrellas[0].semanal || n>300) toques += `<circle class="hc-vigia" cx="160" cy="160" r="${CIELO_R}"/>`;
-  else for (const e of estrellas) toques += `<circle class="pieza h-estrella${e.i === sel ? ' sel' : ''}" data-i="${e.i}" cx="${f1(pos[e.i][0])}" cy="${f1(pos[e.i][1])}" r="9"/>`;
-  s += `${toques}</g>`;
-  s += marcaCielo(pos,sel);  return `${s}</svg>`;
+  if (estrellas[0].semanal || n>300) s += '<rect class="hc-vigia" x="60" y="0" width="520" height="236"/>';
+  else for (const e of estrellas) s += `<circle class="pieza h-estrella${e.i === sel ? ' sel' : ''}" data-i="${e.i}" cx="${f1(pos[e.i][0])}" cy="${f1(pos[e.i][1])}" r="13"/>`;
+  return lamina('cielo', `h-const${densa ? ' densa' : ''}`, `${s}</g>${marcaCielo(pos,sel)}`);
 }
 
 // ================================================================ la torre de piedras
 
 export function torre(piedras, opciones = {}) {
-  return `<svg class="h-torre" ${MARCO}>${remanso(piedras,opciones)}</svg>`;
+  return lamina('piedras', 'h-torre', remanso(piedras, opciones));
 }
 
 // ================================================================ la manta de añil (campamento 13B)
-// Una manta teñida con añil, como las de Izalco y Suchitoto: una fila por año, una celda por semana. El añil es más hondo cuanto más
-// sats tuvo esa semana (tono 1 a 4); una semana sin compras es algodón crudo, el mismo hilo sin teñir (nunca un hueco). Las compras
-// extra llevan una puntada naranja en cruz (campamento 57: si más de la mitad de las de esa semana lo fueron). Lo de antes de tu primera semana no se teje; lo que falta del año son hilos sueltos (flecos).
+// Una manta teñida con añil, como las de Izalco y Suchitoto, a medio tejer en el telar de la plaza: una fila por año, una celda por semana. El
+// añil es más hondo cuanto más sats tuvo esa semana (tono 1 a 4); una semana sin compras es algodón crudo, el mismo hilo sin teñir (nunca un
+// hueco). Las compras extra llevan una puntada naranja en cruz (campamento 57: si más de la mitad de las de esa semana lo fueron). Lo de antes
+// de tu primera semana no se teje; lo que falta del año es la urdimbre de la foto, que sigue esperando. El hilo baja hasta el ovillo de la abuela.
+const TELA = { x: 108.5, y: 62.5, an: 423, al: 232 };
+/** La semana lleva la puntada de «extra» si más de la mitad de sus compras lo fueron (campamento 57). */
+const bordada = (w) => w.extra && mayoriaExtra(w.nExtra ?? 1, w.n || 1);
 
 // Bordados sobre el hilo real de la semana. Los tres trazos se agrupan
 // para que la manta de muchos años no añada nodos por cada compra.
@@ -190,17 +190,12 @@ function bordados(celdas) {
   let crudo='',oro='',flor='';
   for(const {x,y,w,wc,ch} of celdas) {
     if (!w.tono) continue;
-    const cx=x+wc/2, cy=y+ch/2, a=wc*.43,b=ch*.41;
+    const cx=x+wc/2, cy=y+ch/2, a=wc*.4,b=Math.min(ch*.36,a*2.6);
     const rombo=lin([[cx,cy-b],[cx+a,cy],[cx,cy+b],[cx-a,cy]])+'Z';
     if(w.tono<3) oro+=rombo; else crudo+=rombo;
-    if(wc>9 && !bordada(w)) flor+=destello(cx,cy,Math.min(a,b)*.72,a*.23);
-    if(wc>9) crudo+=`M${f1(x+1)} ${f1(y+3)}h${f1(wc*.17)}m${f1(wc*.45)} 0h${f1(wc*.17)}`;
+    if(wc>12 && !bordada(w)) flor+=destello(cx,cy,Math.min(a,b)*.62,a*.18);
   }
-  return `<g pointer-events="none" fill="none" stroke-linejoin="round">
-    <path d="${crudo}" stroke="#ffebc0" stroke-width="1.3" opacity=".78"/>
-    <path d="${oro}" stroke="#285180" stroke-width="1.2" opacity=".74"/>
-    <path d="${flor}" fill="#ffd369" stroke="#24426d" stroke-width=".7"/>
-  </g>`;
+  return `<path class="ha-rombos" d="${crudo}"/><path class="ha-rombos ha-rombos-azul" d="${oro}"/><path class="ha-flor" d="${flor}"/>`;
 }
 
 // En la manta una hebra sigue el borde inferior de cada racha. Al
@@ -251,233 +246,83 @@ export function marcaDeSemana(celda) {
   return `<path class="ha-sel-fondo" d="${rect}"/><path class="ha-sel" d="${rect}"/>`;
 }
 
-function bastidor() {
-  return `<g pointer-events="none">
-    <path stroke="#6b3627" stroke-width="8" stroke-linecap="round" d="M5 7H315"/>
-    <path stroke="#e09a4a" stroke-width="5" stroke-linecap="round" d="M5 6H315"/>
-    <path stroke="#ffdc97" stroke-width="1.2" d="M4 5H316"/>
-    <path fill="none" stroke="#ffd580" stroke-width="9" stroke-linecap="round" d="M6 6h.1M314 6h.1"/>
-    <path fill="none" stroke="#f6e3bc" stroke-width="3" stroke-dasharray="3 12" d="M14 7H306"/>
-  </g>`;
-}
-
-/** Celda de cada semana real, con su rectángulo: `k` es su posición en la fila (cada fila llena el ancho, tenga 52 o 53 semanas). */
-/** La semana lleva la puntada de «extra» si más de la mitad de sus compras lo fueron (campamento 57). */
-const bordada = (w) => w.extra && mayoriaExtra(w.nExtra ?? 1, w.n || 1);
-
+/** El rectángulo de cada semana real: una fila por año, que llena el ancho tenga 52 o 53 semanas. */
 function tejer(datos) {
-  const filas = datos.anios.length;
-  const ch = Math.min(30, 8 + 96 / filas); // alto de cada fila: con pocos años, bandas anchas; con doce, más finas
-  const y0 = 14; // arriba: la cenefa
-  const indice = new Map(datos.celdas.map((x, i) => [x.idx, i]));
-  // Con un solo año (las primeras semanas), la tela es solo lo que va de tu primera semana a fin de año: se teje más grande y centrada
-  // (hasta cuatro veces el ancho normal), así una sola semana es un retazo que se ve, con el resto del año en hilos esperando.
+  const filas = datos.anios.length, ch = Math.min(44, TELA.al / filas);
+  // Con un solo año (las primeras semanas), la tela es solo lo que va de tu primera semana a fin de año, más grande y centrada.
   const uno = filas === 1 ? datos.anios[0].semanas.filter((w) => !w.antes) : null;
-  const wUno = uno ? Math.min(300 / uno.length, 22.6) : 0;
-  const bandas = [], celdas = [], flecos = [];
+  const wUno = uno ? Math.min(TELA.an / uno.length, 32) : 0;
+  const indice = new Map(datos.celdas.map((x, i) => [x.idx, i])), celdas = [];
   datos.anios.forEach((a, fila) => {
-    const n = a.semanas.length, y = y0 + fila * ch;
-    const wc = uno ? wUno : 300 / n, x0 = uno ? 160 - (uno.length * wUno) / 2 : 10, k0 = uno ? n - uno.length : 0;
-    let ini = null, fin = null, finFleco = null;
-    a.semanas.forEach((w, k) => {
-      const x = x0 + (k - k0) * wc;
-      if (w.antes) return;
-      ini ??= x;
-      if (w.futura) { flecos.push({ x, y, wc, k }); finFleco = x + wc; return; }
-      fin = x + wc;
-      celdas.push({ w, i: indice.get(w.idx), x, y, wc, ch });
-    });
-    if (fin != null) bandas.push({ x: ini, y, w: fin - ini, h: ch, hasta: finFleco ?? fin });
+    const n = a.semanas.length, wc = uno ? wUno : TELA.an / n, x0 = uno ? TELA.x + (TELA.an - uno.length * wUno) / 2 : TELA.x, k0 = uno ? n - uno.length : 0;
+    a.semanas.forEach((w, k) => { if (!w.antes && !w.futura) celdas.push({ w, i: indice.get(w.idx), x: x0 + (k - k0) * wc, y: TELA.y + fila * ch, wc, ch }); });
   });
-  return { ch, y0, bandas, celdas, flecos, alto: y0 + filas * ch };
+  return celdas;
 }
 
-/** Manta: `datos` es `lib.semanasManta`. Cada semana tocable es un `<rect class="pieza celda tono-N">` con `data-i` (su índice en `datos.celdas`). */
-export function manta(datos, { sel = null } = {}) {
-  if (!datos.celdas.length) return '<svg viewBox="0 0 320 60" aria-hidden="true" focusable="false"></svg>';
-  const { ch, y0, bandas, celdas, flecos, alto } = tejer(datos);
-  const x0 = Math.min(...bandas.map((b) => b.x)), W = Math.max(...bandas.map((b) => b.hasta)) - x0;
-  const fondo = alto + (flecos.length ? 15 : 7);
+/** La tela: cada semana tocable es un `<rect class="pieza celda tono-N">` con `data-i` (su índice en `datos.celdas`). */
+function tela(celdas, sel, clase = '') {
+  // Una banda por hilera, de la primera a la última semana tejida.
+  const bandas = [];
+  for (const c of celdas) { const b = bandas.at(-1); if (b && b.y === c.y) b.w = c.x + c.wc - b.x; else bandas.push({ x: c.x, y: c.y, w: c.wc, h: c.ch }); }
   const rect = (b, e = 0) => `M${f1(b.x - e)} ${f1(b.y - e)}h${f1(b.w + 2 * e)}v${f1(b.h + 2 * e)}h${f1(-b.w - 2 * e)}Z`;
-  // La tela entera (una banda por año): el fondo crudo, la sombra que deja sobre la mesa y las capas que van encima.
-  const tela = bandas.map((b) => rect(b)).join('');
-  let s = `<svg class="h-manta" viewBox="0 0 320 ${f1(fondo)}" aria-hidden="true" focusable="false"><defs>`
-    // La trama: hilos de la trama que pasan por encima y por debajo de la urdimbre (un tejido llano visto de cerca).
-    + '<pattern id="h-a-trama" width="3" height="2.6" patternUnits="userSpaceOnUse"><path class="ha-p-luz" d="M0.15 0.25h1.2v0.75h-1.2ZM1.65 1.55h1.2v0.75h-1.2Z"/>'
-    + '<path class="ha-p-sombra" d="M0 1.15h1.5v0.3H0ZM1.5 2.45h1.5v0.15H1.5ZM1.5 0h1.5v0.15H1.5ZM1.42 0v1.3h0.16V0ZM2.92 1.3v1.3h0.16V1.3Z"/></pattern>'
-    // Los pliegues: la tela no está tensa, cae en ondas suaves (luz y sombra a lo ancho, muy leves).
-    + `<linearGradient id="h-a-pliegue" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x0 + W}" y2="0">`
-    + '<stop class="ha-g-luz" offset="0"/><stop class="ha-g-sombra" offset="0.17"/><stop class="ha-g-luz" offset="0.36"/><stop class="ha-g-sombra" offset="0.58"/>'
-    + '<stop class="ha-g-luz" offset="0.8"/><stop class="ha-g-sombra" offset="1"/></linearGradient>'
-    + `<linearGradient id="h-a-luz" gradientUnits="userSpaceOnUse" x1="${x0 + W}" y1="${y0}" x2="${x0}" y2="${alto}"><stop class="ha-l0" offset="0"/><stop class="ha-l1" offset="0.5"/><stop class="ha-l2" offset="1"/></linearGradient>`
-    + `<linearGradient id="h-a-fleco" gradientUnits="userSpaceOnUse" x1="0" y1="${f1(alto - ch)}" x2="0" y2="${f1(fondo)}"><stop class="ha-f0" offset="0"/><stop class="ha-f1" offset="0.55"/><stop class="ha-f2" offset="1"/></linearGradient>`
-    + '</defs>';
-  s += `<path class="ha-sombra" d="${bandas.map((b) => rect({ ...b, x: b.x + 2.2, y: b.y + 3 })).join('')}"/>`;
-  s += `<path class="ha-crudo" d="${tela}"/>`;
-
-  // Las semanas: el color de cada una es su tono de añil (o el crudo); son las piezas tocables.
+  const toda = bandas.map((b) => rect(b)).join(''), x0 = Math.min(...bandas.map((b) => b.x)), x1 = Math.max(...bandas.map((b) => b.x + b.w)), pieDeTela = bandas.at(-1).y + bandas.at(-1).h;
+  let s = '<defs>'
+    // La trama: hilos que pasan por encima y por debajo de la urdimbre (un tejido llano visto de cerca).
+    + '<pattern id="h-a-trama" width="4" height="3.4" patternUnits="userSpaceOnUse"><path class="ha-p-luz" d="M0.2 0.3h1.6v1h-1.6ZM2.2 2h1.6v1h-1.6Z"/>'
+    + '<path class="ha-p-sombra" d="M0 1.5h2v0.4H0ZM2 3.2h2v0.2H2ZM2 0h2v0.2H2ZM1.9 0v1.7h0.2V0ZM3.9 1.7v1.7h0.2V1.7Z"/></pattern>'
+    // Los pliegues: la tela no está tensa, cae en ondas suaves; y la sombra del rodillo, que la tapa por arriba.
+    + `<linearGradient id="h-a-pliegue" gradientUnits="userSpaceOnUse" x1="${f1(x0)}" y1="0" x2="${f1(x1)}" y2="0">`
+    + '<stop class="ha-g-sombra" offset="0"/><stop class="ha-g-luz" offset="0.05"/><stop class="ha-g-sombra" offset="0.19"/><stop class="ha-g-luz" offset="0.36"/><stop class="ha-g-sombra" offset="0.56"/>'
+    + '<stop class="ha-g-luz" offset="0.78"/><stop class="ha-g-sombra" offset="1"/></linearGradient>'
+    + `<linearGradient id="h-a-luz" gradientUnits="userSpaceOnUse" x1="0" y1="${TELA.y}" x2="0" y2="${f1(TELA.y + 34)}"><stop class="ha-l0" offset="0"/><stop class="ha-l1" offset="0.5"/><stop class="ha-l2" offset="1"/></linearGradient></defs>`;
+  s += `<path class="ha-sombra" d="${bandas.map((b) => rect({ ...b, x: b.x + 3, y: b.y + 5 })).join('')}"/><path class="ha-crudo" d="${toda}"/>`;
   for (const c of celdas) s += `<rect class="pieza celda tono-${c.w.tono}${bordada(c.w) ? ' extra' : ''}${c.i === sel ? ' sel' : ''}" data-i="${c.i}" x="${f1(c.x)}" y="${f1(c.y)}" width="${f1(c.wc + 0.05)}" height="${f1(c.ch)}"/>`;
-
-  s += '<g class="ha-sobre">';
   // Jaspe: el añil teñido con reserva no queda parejo; unas vetas claras, fijas para cada semana, como el hilo que no tomó el tinte.
-  let jaspe = '', jaspeOsc = '';
+  let jaspe = '', jaspeOsc = '', cruz = '', pasada = '', orillo = '';
   for (const c of celdas) {
+    if (bordada(c.w)) { const r = Math.min(c.wc, c.ch) * 0.3, mx = c.x + c.wc / 2, my = c.y + c.ch / 2; cruz += `M${f1(mx - r)} ${f1(my - r)}l${f1(2 * r)} ${f1(2 * r)}m0 ${f1(-2 * r)}l${f1(-2 * r)} ${f1(2 * r)}`; }
     if (!c.w.tono) continue;
     const f = fijo(c.w.idx, 31), g = fijo(c.w.idx, 32);
-    if (f > 0.42) { const x = c.x + c.wc * (0.2 + 0.6 * g), y = c.y + c.ch * (0.12 + 0.3 * f); jaspe += `M${f1(x)} ${f1(y)}v${f1(c.ch * (0.25 + 0.3 * g))}`; }
-    if (c.w.tono >= 2 && g < 0.35) { const x = c.x + c.wc * (0.3 + 0.4 * f); jaspeOsc += `M${f1(x)} ${f1(c.y + c.ch * 0.55)}v${f1(c.ch * 0.3)}`; }
+    if (f > 0.42) jaspe += `M${f1(c.x + c.wc * (0.2 + 0.6 * g))} ${f1(c.y + c.ch * (0.12 + 0.3 * f))}v${f1(c.ch * (0.25 + 0.3 * g))}`;
+    if (c.w.tono >= 2 && g < 0.35) jaspeOsc += `M${f1(c.x + c.wc * (0.3 + 0.4 * f))} ${f1(c.y + c.ch * 0.55)}v${f1(c.ch * 0.3)}`;
   }
-  s += `<path class="ha-jaspe" d="${jaspe}"/><path class="ha-jaspe-osc" d="${jaspeOsc}"/>`;
-  // Encima de todo lo tejido: la trama, la caída de la luz (de arriba a la derecha) y los pliegues.
-  s += `<path class="ha-trama" d="${tela}"/><path class="ha-luz" d="${tela}"/><path class="ha-pliegue" d="${tela}"/>`;
-  // Una pasada más gruesa entre un año y el siguiente, como el cambio de madeja.
-  let pasada = '';
-  bandas.forEach((b, k) => { if (k) pasada += `M${f1(Math.max(b.x, bandas[k - 1].x))} ${f1(b.y)}H${f1(Math.min(b.x + b.w, bandas[k - 1].x + bandas[k - 1].w))}`; });
-  s += `<path class="ha-pasada" d="${pasada}"/>`;
-  // Los orillos: el borde de la tela, un hilo más firme a los lados de cada fila y abajo.
-  let orillo = '';
+  // Una pasada más gruesa entre un año y el siguiente, como el cambio de madeja; y los orillos, un hilo más firme donde acaba la tela.
   bandas.forEach((b, k) => {
+    const ant = bandas[k - 1], sig = bandas[k + 1];
+    if (ant) pasada += `M${f1(Math.max(b.x, ant.x))} ${f1(b.y)}H${f1(Math.min(b.x + b.w, ant.x + ant.w))}`;
     orillo += `M${f1(b.x)} ${f1(b.y)}v${f1(b.h)}M${f1(b.x + b.w)} ${f1(b.y)}v${f1(b.h)}`;
-    const sig = bandas[k + 1];
-    // Lo que no tiene otra fila debajo (o encima) también es orilla.
     if (!sig) orillo += `M${f1(b.x)} ${f1(b.y + b.h)}h${f1(b.w)}`;
     else if (sig.x + sig.w < b.x + b.w) orillo += `M${f1(sig.x + sig.w)} ${f1(b.y + b.h)}H${f1(b.x + b.w)}`;
-    const ant = bandas[k - 1];
     if (ant && ant.x > b.x) orillo += `M${f1(b.x)} ${f1(b.y)}H${f1(ant.x)}`;
   });
-  s += `<path class="ha-orillo" d="${orillo}"/>`;
-
-  // La cenefa: el remate tejido de arriba, sobre la primera fila; una greca de escalones (como las de los textiles de aquí) en añil.
-  const b0 = { ...bandas[0], w: bandas[0].hasta - bandas[0].x }, cy = b0.y - 9, n = Math.max(1, Math.round(b0.w / 12)), paso = b0.w / n;
-  let greca = '', rombos = '';
-  for (let k = 0; k < n; k++) {
-    const x = b0.x + k * paso, h = 6.4;
-    // Escalones que suben y bajan (una pirámide de tres pasos) y, en medio de cada hueco, un rombo pequeño.
-    greca += `M${f1(x)} ${f1(cy + h)}h${f1(paso * 0.12)}v-2h${f1(paso * 0.12)}v-2h${f1(paso * 0.12)}v-2h${f1(paso * 0.28)}v2h${f1(paso * 0.12)}v2h${f1(paso * 0.12)}v2Z`;
-    if (paso > 7) rombos += `M${f1(x + paso)} ${f1(cy + 1.4)}l1.3 1.6l-1.3 1.6l-1.3 -1.6Z`;
-  }
-  s += `<path class="ha-cenefa" d="${rect({ x: b0.x, y: cy, w: b0.w, h: 9 })}"/><path class="ha-greca" d="${greca}"/><path class="ha-rombo" d="${rombos}"/>`
-    + `<path class="ha-trama" d="${rect({ x: b0.x, y: cy, w: b0.w, h: 9 })}"/>`
-    + `<path class="ha-orillo" d="M${f1(b0.x)} ${f1(cy)}h${f1(b0.w)}M${f1(b0.x)} ${f1(cy)}v9M${f1(b0.x + b0.w)} ${f1(cy)}v9"/>`;
-  // Los flecos: las semanas que aún no llegan son la urdimbre todavía sin tejer, hilos crudos que cuelgan sueltos y se juntan en
-  // pequeños manojos (no son faltas: así se ve una manta en el telar).
-  if (flecos.length) {
-    let hilo = '', mano = '';
-    let j = 0;
-    for (const f of flecos) {
-      const hilos = Math.max(1, Math.round(f.wc / 2.6));
-      for (let h = 0; h < hilos; h++, j++) {
-        const x = f.x + (f.wc * (h + 0.5)) / hilos, l = 7 + 5 * fijo(j, 51), curva = (fijo(j, 52) - 0.5) * 2.4, yb = f.y + ch;
-        hilo += `M${f1(x)} ${f1(f.y + 0.6)}V${f1(yb)}q${f1(curva)} ${f1(l * 0.5)} ${f1(curva * 0.4)} ${f1(l)}`;
-        if (j % 3 === 1) mano += punto(x, yb + 1.2);
-      }
-    }
-    s += `<path class="ha-urdimbre" d="${hilo}"/><path class="ha-manojo" d="${mano}"/>`;
-  }
-
-  // El bordado de las compras extra: una puntada en cruz, naranja, con su sombra para que se lea sobre el crudo y sobre el añil oscuro.
-  s += bastidor() + bordados(celdas);
-  let cruz = '';
-  for (const c of celdas) {
-    if (!bordada(c.w)) continue;
-    const r = Math.min(c.wc, c.ch) * 0.3, mx = c.x + c.wc / 2, my = c.y + c.ch / 2;
-    cruz += `M${f1(mx - r)} ${f1(my - r)}L${f1(mx + r)} ${f1(my + r)}M${f1(mx + r)} ${f1(my - r)}L${f1(mx - r)} ${f1(my + r)}`;
-  }
-  if (cruz) s += `<path class="ha-cruz-sombra" d="${cruz}"/><path class="ha-cruz" d="${cruz}"/>`;
-  s += '</g>';
+  // El hilo que se está tejiendo: da la vuelta en la última semana, corre por el borde de la tela y baja hasta el añil del canasto.
+  const u = celdas.at(-1), hx = u.x + u.wc, borde = pieDeTela + 4, giro = Math.min(hx - 8, 292);
+  const hilo = `M${f1(hx)} ${f1(u.y + u.ch - 3)}q7 2 3 ${f1(borde - u.y - u.ch + 3)}C${f1(hx - 6)} ${f1(borde + 3)} ${f1((hx + giro) / 2)} ${f1(borde + 1)} ${f1(giro)} ${f1(borde + 9)}S198 ${f1((borde + 416) / 2)} 194 418`;
+  s += `<g class="ha-sobre"><path class="ha-jaspe" d="${jaspe}"/><path class="ha-jaspe-osc" d="${jaspeOsc}"/>${bordados(celdas)}`
+    + `<path class="ha-trama" d="${toda}"/><path class="ha-luz" d="${toda}"/><path class="ha-pliegue" d="${toda}"/><path class="ha-pasada" d="${pasada}"/><path class="ha-orillo" d="${orillo}"/>`
+    + (cruz ? `<path class="ha-cruz-sombra" d="${cruz}"/><path class="ha-cruz" d="${cruz}"/>` : '')
+    + `<g class="ha-telar"><path class="ha-hebra-sombra" d="${hilo}"/><path class="ha-hebra" d="${hilo}"/><path class="ha-hebra-luz" d="${hilo}"/></g></g>`;
   // La semana elegida: un marco naranja con un filo oscuro, por encima de todo (no recibe el toque).
   const e = celdas.find((c) => c.i === sel);
-  if (e) {
-    const m = rect({ x: e.x, y: e.y, w: e.wc, h: e.ch }, 1.3);
-    s += `<path class="ha-sel-fondo" d="${m}"/><path class="ha-sel" d="${m}"/>`;
-  }
-  return `${s}</svg>`;
+  if (e) { const m = rect({ x: e.x, y: e.y, w: e.wc, h: e.ch }, 1.3); s += `<path class="ha-sel-fondo" d="${m}"/><path class="ha-sel" d="${m}"/>`; }
+  return lamina('telar', `h-manta${clase}`, s);
 }
 
+/** Manta: `datos` es `lib.semanasManta`. */
+export const manta = (datos, { sel = null } = {}) => datos.celdas.length ? tela(tejer(datos), sel) : lamina('telar', 'h-manta', '');
 
 /**
- * La manta del primer año (campamento 20, 5b): `datos` es `lib.mantaPrimerAnio`. Una sola pieza de 4 hileras de `cols` semanas, de la
- * primera semana del libro a la de su aniversario, tejida de arriba abajo como en el telar: lo tejido son las semanas reales (mismas
- * piezas tocables que la manta de siempre: `<rect class="pieza celda tono-N" data-i>`) y lo que falta es la urdimbre aún sin tejer, con
- * sus hilos que cuelgan abajo. Así unas pocas semanas ya son un retazo que se ve, y la manta no queda partida entre dos años del calendario.
+ * La manta del primer año (campamento 20, 5b): `datos` es `lib.mantaPrimerAnio`. Una sola pieza de 4 hileras de `cols` semanas, de la primera
+ * semana del libro a la de su aniversario, tejida de arriba abajo como en el telar. Así unas pocas semanas ya son un retazo que se ve, y la manta
+ * no queda partida entre dos años del calendario.
  */
 export function mantaPrimer(datos, { sel = null } = {}) {
+  if (!datos.celdas.length) return lamina('telar', 'h-manta h-manta-primer', '');
   // Ampliar la primera hilera al empezar. Desde la semana 13 conserva el paso trimestral.
-  const cols = Math.min(datos.cols, Math.max(4,datos.celdas.length));
-  const filas = Math.ceil(datos.celdas.length / cols);
-  if (!datos.celdas.length) return '<svg viewBox="0 0 320 60" aria-hidden="true" focusable="false"></svg>';
-  const x0 = 10, y0 = 18, W = 300, wc = W / cols, ch = filas===1 ? 62 : 34, alto = y0 + filas * ch, fondo = alto + 16;
-  const rect = (b, e = 0) => `M${f1(b.x - e)} ${f1(b.y - e)}h${f1(b.w + 2 * e)}v${f1(b.h + 2 * e)}h${f1(-b.w - 2 * e)}Z`;
-  const celdas = datos.celdas.map((w, i) => ({ w, i, x: x0 + (i % cols) * wc, y: y0 + Math.floor(i / cols) * ch }));
-  const nTej = celdas.length, filasTej = Math.ceil(nTej / cols);
-  // La tela: las hileras completas y la parte tejida de la hilera en curso.
-  const bandas = [];
-  for (let f = 0; f < filasTej; f++) bandas.push({ x: x0, y: y0 + f * ch, w: (f < filasTej - 1 ? cols : nTej - f * cols) * wc, h: ch });
-  const tela = bandas.map((b) => rect(b)).join('');
-  let s = `<svg class="h-manta h-manta-primer" viewBox="0 0 320 ${f1(fondo)}" aria-hidden="true" focusable="false"><defs>`
-    + '<pattern id="h-a-trama" width="3" height="2.6" patternUnits="userSpaceOnUse"><path class="ha-p-luz" d="M0.15 0.25h1.2v0.75h-1.2ZM1.65 1.55h1.2v0.75h-1.2Z"/>'
-    + '<path class="ha-p-sombra" d="M0 1.15h1.5v0.3H0ZM1.5 2.45h1.5v0.15H1.5ZM1.5 0h1.5v0.15H1.5ZM1.42 0v1.3h0.16V0ZM2.92 1.3v1.3h0.16V1.3Z"/></pattern>'
-    + `<linearGradient id="h-a-pliegue" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x0 + W}" y2="0">`
-    + '<stop class="ha-g-luz" offset="0"/><stop class="ha-g-sombra" offset="0.17"/><stop class="ha-g-luz" offset="0.36"/><stop class="ha-g-sombra" offset="0.58"/>'
-    + '<stop class="ha-g-luz" offset="0.8"/><stop class="ha-g-sombra" offset="1"/></linearGradient>'
-    + `<linearGradient id="h-a-luz" gradientUnits="userSpaceOnUse" x1="${x0 + W}" y1="${y0}" x2="${x0}" y2="${alto}"><stop class="ha-l0" offset="0"/><stop class="ha-l1" offset="0.5"/><stop class="ha-l2" offset="1"/></linearGradient>`
-    + `<linearGradient id="h-a-fleco" gradientUnits="userSpaceOnUse" x1="0" y1="${f1(y0)}" x2="0" y2="${f1(fondo)}"><stop class="ha-f0" offset="0"/><stop class="ha-f1" offset="0.7"/><stop class="ha-f2" offset="1"/></linearGradient>`
-    + '</defs>';
-  // Solo cuelgan unos centímetros de hilo al pie de la última semana de cada columna.
-  let urdimbre = '', mano = '';
-  const hilos = Math.max(2, Math.round(wc / 2.6)) * cols;
-  for (let h = 0; h < hilos; h++) {
-    const x = x0 + (W * (h + 0.5)) / hilos, l = 6 + 6 * fijo(h, 51), curva = (fijo(h, 52) - 0.5) * 2.2;
-    const fin = alto - (Math.floor(h*cols/hilos) < nTej-(filas-1)*cols ? 0 : ch);
-    urdimbre += `M${f1(x)} ${f1(y0 - 2)}V${f1(fin)}q${f1(curva)} ${f1(l * 0.5)} ${f1(curva * 0.4)} ${f1(l)}`;
-    if (h % 3 === 1) mano += punto(x, fin + 1.2);
-  }
-  s += `<path class="ha-urdimbre ha-telar" d="${urdimbre}"/><path class="ha-manojo" d="${mano}"/>`;
-  s += `<path class="ha-sombra" d="${bandas.map((b) => rect({ ...b, x: b.x + 2.2, y: b.y + 3 })).join('')}"/><path class="ha-crudo" d="${tela}"/>`;
-  for (const c of celdas) s += `<rect class="pieza celda tono-${c.w.tono}${bordada(c.w) ? ' extra' : ''}${c.i === sel ? ' sel' : ''}" data-i="${c.i}" x="${f1(c.x)}" y="${f1(c.y)}" width="${f1(wc + 0.05)}" height="${f1(ch)}"/>`;
-  s += '<g class="ha-sobre">';
-  let jaspe = '', jaspeOsc = '';
-  for (const c of celdas) {
-    if (!c.w.tono) continue;
-    const f = fijo(c.w.idx, 31), g = fijo(c.w.idx, 32);
-    if (f > 0.42) { const x = c.x + wc * (0.2 + 0.6 * g), y = c.y + ch * (0.12 + 0.3 * f); jaspe += `M${f1(x)} ${f1(y)}v${f1(ch * (0.25 + 0.3 * g))}`; }
-    if (c.w.tono >= 2 && g < 0.35) { const x = c.x + wc * (0.3 + 0.4 * f); jaspeOsc += `M${f1(x)} ${f1(c.y + ch * 0.55)}v${f1(ch * 0.3)}`; }
-  }
-  s += `<path class="ha-jaspe" d="${jaspe}"/><path class="ha-jaspe-osc" d="${jaspeOsc}"/>`;
-  s += `<path class="ha-trama" d="${tela}"/><path class="ha-luz" d="${tela}"/><path class="ha-pliegue" d="${tela}"/>`;
-  // Una pasada más gruesa entre una hilera y la siguiente (cada trimestre del libro), los orillos y la cenefa de arriba.
-  let pasada = '', orillo = '';
-  bandas.forEach((b, k) => {
-    if (k) pasada += `M${f1(b.x)} ${f1(b.y)}H${f1(b.x + b.w)}`;
-    orillo += `M${f1(b.x)} ${f1(b.y)}v${f1(b.h)}`;
-    if (k === bandas.length - 1) orillo += `M${f1(b.x)} ${f1(b.y + b.h)}h${f1(b.w)}M${f1(b.x + b.w)} ${f1(b.y)}v${f1(b.h)}`;
-    else orillo += `M${f1(b.x + b.w)} ${f1(b.y)}v${f1(b.h)}`;
-    const sig = bandas[k + 1];
-    if (sig && sig.w < b.w) orillo += `M${f1(sig.x + sig.w)} ${f1(b.y + b.h)}H${f1(b.x + b.w)}`;
-  });
-  s += `<path class="ha-pasada" d="${pasada}"/><path class="ha-orillo" d="${orillo}"/>`;
-  const cy = y0 - 9, n = cols, paso = W / n;
-  let greca = '', rombos = '';
-  for (let k = 0; k < n; k++) {
-    const x = x0 + k * paso, h = 6.4;
-    greca += `M${f1(x)} ${f1(cy + h)}h${f1(paso * 0.12)}v-2h${f1(paso * 0.12)}v-2h${f1(paso * 0.12)}v-2h${f1(paso * 0.28)}v2h${f1(paso * 0.12)}v2h${f1(paso * 0.12)}v2Z`;
-    if (paso > 7) rombos += `M${f1(x + paso)} ${f1(cy + 1.4)}l1.3 1.6l-1.3 1.6l-1.3 -1.6Z`;
-  }
-  s += `<path class="ha-cenefa" d="${rect({ x: x0, y: cy, w: W, h: 9 })}"/><path class="ha-greca" d="${greca}"/><path class="ha-rombo" d="${rombos}"/>`
-    + `<path class="ha-trama" d="${rect({ x: x0, y: cy, w: W, h: 9 })}"/>`
-    + `<path class="ha-orillo" d="M${f1(x0)} ${f1(cy)}h${f1(W)}M${f1(x0)} ${f1(cy)}v9M${f1(x0 + W)} ${f1(cy)}v9"/>`;
-  s += bastidor() + bordados(celdas.map(c=>({...c,wc,ch})));
-  let cruz = '';
-  for (const c of celdas) {
-    if (!bordada(c.w)) continue;
-    const r = Math.min(wc, ch) * 0.3, mx = c.x + wc / 2, my = c.y + ch / 2;
-    cruz += `M${f1(mx - r)} ${f1(my - r)}L${f1(mx + r)} ${f1(my + r)}M${f1(mx + r)} ${f1(my - r)}L${f1(mx - r)} ${f1(my + r)}`;
-  }
-  if (cruz) s += `<path class="ha-cruz-sombra" d="${cruz}"/><path class="ha-cruz" d="${cruz}"/>`;
-  s += '</g>';
-  const e = celdas.find((c) => c.i === sel);
-  if (e) { const m = rect({ x: e.x, y: e.y, w: wc, h: ch }, 1.3); s += `<path class="ha-sel-fondo" d="${m}"/><path class="ha-sel" d="${m}"/>`; }
-  return `${s}</svg>`;
+  const cols = Math.min(datos.cols, Math.max(4, datos.celdas.length)), una = datos.celdas.length <= cols;
+  const wc = Math.min(TELA.an / cols, 62), ch = una ? 66 : 50, x0 = TELA.x + (TELA.an - wc * cols) / 2;
+  return tela(datos.celdas.map((w, i) => ({ w, i, x: x0 + (i % cols) * wc, y: TELA.y + Math.floor(i / cols) * ch, wc, ch })), sel, ' h-manta-primer');
 }
 
 // ================================================================ la partitura (campamento 13C; campamentos 57 y 58)
@@ -496,7 +341,6 @@ const SISTEMA = 112; // alto de cada sistema (pauta con sus líneas adicionales 
 const X0P = 56, X1P = 308; // donde empiezan las notas (tras la clave) y donde acaba la pauta
 const PASO_C = 3.4, SISTEMA_C = 74, X0C = 44; // la pauta compacta de las figuras por semana y por mes
 const POR_SISTEMA = 14; // semanas por pauta (cuatro pautas: hasta 56 semanas, y un año tiene como mucho 54)
-const MES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const DIA_C = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 /** Una cabeza de nota: una elipse inclinada (dos arcos), como las de una partitura grabada. */
@@ -516,33 +360,29 @@ function clave(x,yc,P) {
   </g>`;
 }
 
-function filetes(H) {
-  return `<g pointer-events="none" fill="none" stroke="#af6937">
-    <rect x="5" y="5" width="306" height="${H-13}" rx="6" stroke-width=".8"/>
-    <path stroke-width="1.4" d="M5 21Q15 20 19 5M297 5q2 14 14 16M5 ${H-24}q12 3 14 16m278 0q3-14 14-16"/>
-    <path stroke-width="1.5" stroke-linecap="round" d="M70 9h73m29 0h74M70 ${H-12}h73m29 0h74"/>
-    <path fill="#ba653e" stroke="none" d="${destello(158,9,5,1.8)}${destello(158,H-12,5,1.8)}"/>
-  </g>`;
+/** La hoja del atril de la foto, donde caben las pautas. */
+const HOJA = { x: 91, y: 15, an: 334, al: 432 };
+/** Pone un dibujo de 320 de ancho y `H` de alto en la hoja. `data-caja` dice dónde quedó: el atril ampliado y la tele encuadran una pauta. */
+function hoja(H, dibujo) {
+  const k = Math.min(HOJA.an / 320, HOJA.al / H), x = HOJA.x + (HOJA.an - 320 * k) / 2, y = HOJA.y + (HOJA.al - H * k) * 0.35;
+  return lamina('atril', 'h-partitura', `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k.toFixed(4)})">${dibujo}</g>${NOTAS}`).replace('<svg ', `<svg data-caja="${f1(x)} ${f1(y)} ${k.toFixed(4)}" `);
 }
+// Las notas que salen de la guitarra, solo mientras suena.
+const NOTAS = '<g class="dh-notas" aria-hidden="true"><path d="M478 128v-19l13-4v17h-2.4v-11l-8.2 2.6V128Z"/><ellipse cx="475" cy="128" rx="5.6" ry="4"/><ellipse cx="486" cy="122.5" rx="5.6" ry="4"/><path d="M604 104V82q13 11 7 16l-4.5-6v12Z"/><ellipse cx="601" cy="104" rx="5.6" ry="4"/></g>';
 
-/** El papel, las cinco líneas de cada pauta, sus barras y sus claves; `S` pautas con centro `yc(j)`. */
-function pautas(S, H, yN, yc, P, x0) {
-  let s = `<svg class="h-partitura" viewBox="0 0 320 ${H}" aria-hidden="true" focusable="false"><defs>`
-    + '<linearGradient id="h-p-papel" x1="0.9" y1="0" x2="0.1" y2="1"><stop class="hp-p0" offset="0"/><stop class="hp-p1" offset="0.6"/><stop class="hp-p2" offset="1"/></linearGradient>'
-    + '</defs>';
-  s += `<rect class="hp-sombra" x="4" y="5" width="314" height="${H - 5}" rx="9"/><rect class="hp-papel" x="1" y="1" width="314" height="${H - 5}" rx="9"/>`;
-  let lineas = '', barras = '';
-  let claves = '';
+/** Las cinco líneas de cada pauta, sus barras y sus claves; `S` pautas con centro `yc(j)`, y otras `libres` debajo, sin estrenar. */
+function pautas(S, yN, yc, P, libres = 0) {
+  let lineas = '', barras = '', claves = '', vacias = '';
+  const cinco = (j) => [2, 4, 6, 8, 10].map((p) => `M12 ${f1(yN(j, p))}H${X1P}`).join('');
   for (let j = 0; j < S; j++) {
-    for (const p of [2, 4, 6, 8, 10]) lineas += `M12 ${f1(yN(j, p))}H${X1P}`;
+    lineas += cinco(j);
     barras += `M12 ${f1(yN(j, 10))}V${f1(yN(j, 2))}`;
     if (j < S - 1) barras += `M${X1P} ${f1(yN(j, 10))}V${f1(yN(j, 2))}`;
     claves += clave(15, yc(j), P);
   }
-  s += `<path class="hp-linea" d="${lineas}"/><path class="hp-barra" d="${barras}"/><path class="hp-fin" d="M${X1P - 5} ${f1(yN(S - 1, 10))}V${f1(yN(S - 1, 2))}"/>`
-    + `<path class="hp-final" d="M${X1P - 1.2} ${f1(yN(S - 1, 10))}V${f1(yN(S - 1, 2))}"/>`
-    + claves + filetes(H);
-  return { s, x0 };
+  for (let j = S; j < S + libres; j++) vacias += cinco(j);
+  return `<path class="hp-linea" d="${lineas}"/>${vacias ? `<path class="hp-linea hp-libre" d="${vacias}"/>` : ''}<path class="hp-barra" d="${barras}"/><path class="hp-fin" d="M${X1P - 5} ${f1(yN(S - 1, 10))}V${f1(yN(S - 1, 2))}"/>`
+    + `<path class="hp-final" d="M${X1P - 1.2} ${f1(yN(S - 1, 10))}V${f1(yN(S - 1, 2))}"/>${claves}`;
 }
 
 /**
@@ -555,11 +395,11 @@ export function partitura(fig, { sel = null, detalleSemanal = true } = {}) {
   if (fig?.modo === 'semana' || fig?.modo === 'todos') return resumen(fig, sel, detalleSemanal);
   const F = figuras.length;
   const S = Math.max(1, Math.ceil(F / 16)); // sistemas: hasta 16 figuras en cada uno
-  const H = Math.max(150, 24 + S * SISTEMA);
-  const yc = (j) => 12 + SISTEMA / 2 + j * SISTEMA + (S === 1 ? (H - 24 - SISTEMA) / 2 : 0);
+  const libres = Math.max(0, 3 - S), H = 24 + (S + libres) * SISTEMA; // una hoja de música tiene más pautas de las que se han escrito
+  const yc = (j) => 12 + SISTEMA / 2 + j * SISTEMA;
   const yN = (j, p) => yc(j) - (p - 6) * PASO_P;
   const ancho = X1P - X0P - 10;
-  let { s } = pautas(S, H, yN, yc, PASO_P, X0P);
+  let s = pautas(S, yN, yc, PASO_P, libres);
   const por = Math.max(1, Math.ceil(F / S));
   // Dónde va cada figura: su sistema y su lugar en él por orden (no por calendario), y su y por su nota.
   const pos = figuras.map((f, k) => {
@@ -616,7 +456,7 @@ export function partitura(fig, { sel = null, detalleSemanal = true } = {}) {
   // Las zonas para tocar: un círculo por figura (invisible; se enciende al elegirla o mientras suena).
   s += '<g class="hp-toques">';
   for (const p of pos) s += `<circle class="pieza hp-toque${p.f.i === sel ? ' sel' : ''}" data-i="${p.f.i}" cx="${f1(p.x)}" cy="${f1(p.y)}" r="9"/>`;
-  return `${s}</g></svg>`;
+  return hoja(H, `${s}</g>`);
 }
 
 /** Una figura resumen: la barra del rango de su nota, la cabeza en la del medio (más grande con más compras) y su cantidad debajo. */
@@ -643,12 +483,12 @@ function resumen(fig, sel, detalleSemanal) {
   const desplegable = !todos && detalleSemanal;
   const elegida = desplegable && sel != null ? figuras[sel] : null;
   // Los números y los días terminan cerca de la última línea. Separarlos
-  // del filete y de la estrella que remata el papel.
-  const H = 32 + S * SISTEMA_C + (desplegable ? SISTEMA_C + 22 : 0);
-  const yc = (j) => 14 + SISTEMA_C / 2 + j * SISTEMA_C + (j >= S ? 12 : 0);
+  // del borde de la hoja.
+  const libres = todos ? Math.max(0, 5 - S) : 0, H = 32 + (S + libres) * SISTEMA_C + (desplegable ? SISTEMA_C + 22 : 0);
+  const yc = (j) => 14 + SISTEMA_C / 2 + j * SISTEMA_C + (desplegable && j >= S ? 12 : 0);
   const yN = (j, p) => yc(j) - (p - 6) * PASO_C;
   const ancho = (X1P - X0C - 10) / slots;
-  let { s } = pautas(S, H, yN, yc, PASO_C, X0C);
+  let s = pautas(S, yN, yc, PASO_C, libres);
   const xDe = (k) => X0C + 4 + (k + 0.5) * ancho;
   const lugar = (f) => (todos ? { j: f.fila, k: f.col } : { j: Math.floor(f.col / POR_SISTEMA), k: f.col % POR_SISTEMA });
   // Qué dice cada pauta: el año (todos) o sus meses (por semanas, de la primera a la última semana que le tocan).
@@ -707,168 +547,32 @@ function resumen(fig, sel, detalleSemanal) {
     marco = `<path class="hp-lazo" d="M${f1(xDe(ks))} ${f1(yN(js, -2.6) + 3)}V${f1(yc(S) - SISTEMA_C / 2 - 2)}"/>`;
   }
   s += eti + juntar(acc) + marco;
-  return `${s}<g class="hp-toques">${toques}</g></svg>`;
+  return hoja(H, `${s}<g class="hp-toques">${toques}</g>`);
 }
 /** «2026-11-03» → [2026, 10, 3] (para `Date.UTC`). */
 const ymd = (f) => { const [y, m, d] = f.split('-').map(Number); return /** @type {[number, number, number]} */ ([y, m - 1, d]); };
 
-// 137 · Viñetas en dos tamaños. Los objetos de la fila son los mismos
-// que sostiene el oso. Se montan solo al abrir Historia.
-const motivos = {
-  medallas: `<path fill="#5994b8" d="M7 1h11l6 10 6-10h11L28 20h-8Z"/><path fill="#ffe5a9" d="M10 1h3l10 15h-3ZM35 1h3L28 16h-3Z"/>
-    <circle cx="24" cy="25" r="14" fill="#cd782b"/><circle cx="24" cy="24" r="12.5" fill="#f8ba47" stroke="#ffdf84" stroke-width="2"/>
-    <path fill="#fff8c9" d="m24 14 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>`,
-  lacre: `<path fill="#a93833" d="M9 11Q9 2 21 4q6-6 11 1 10 0 9 10 7 6 0 12 0 11-11 9-9 8-15-1Q3 35 7 26q-9-7 2-15Z"/>
-    <circle fill="#d34d40" stroke="#ff9170" stroke-width="2" cx="24" cy="20" r="13.5"/><path fill="#ffb18a" d="m15 26 8-15 4 7 3-4 5 12Z"/>
-    <path fill="#b83d3c" d="M18 26l6-8 4 8Z"/>`,
-  pasaporte: `<g transform="rotate(9 24 19)"><rect x="8" y="1" width="31" height="37" rx="4" fill="#eece8a"/>
-    <rect x="8" y="3" width="31" height="36" rx="4" fill="#288884"/><path fill="#0a5957" d="M12 3h3v36h-3Z"/>
-    <circle cx="26" cy="18" r="8" stroke="#ffe8b1" stroke-width="1.6" fill="none"/><path fill="#ffe8b1" d="m19 21 6-9 4 6 2-3 3 6ZM19 29h14v2H19Z"/></g>`,
-  linea: `<path fill="#bf7544" d="M3 11Q6 5 23 11Q36 4 45 11V35Q34 32 23 37Q10 32 3 35Z"/>
-    <path fill="#fff1cd" d="M4 8Q12 5 23 10V33Q13 27 4 31Z"/><path fill="#f2cf99" d="M23 10Q34 5 44 7V30Q34 28 23 33Z"/>
-    <path fill="none" stroke="#8f5f3d" stroke-width="1.8" d="M8 14l10 1m-10 4 10 1m-10 4 7 1"/>
-    <path fill="#499581" d="m26 25 6-11 3 5 3-2 4 7Z"/><path fill="#ef6d42" d="M35 6h5v12l-2.5-3-2.5 3Z"/>`,
-  tronco: `<path fill="#fda437" d="M4 10H13L17 4H31L35 10H44Q47 10 47 16V33Q47 37 42 37H6Q1 37 1 33V15Q1 10 4 10Z"/>
-    <rect x="1" y="16" width="46" height="15" fill="#bd5829"/><rect x="5" y="6" width="7" height="4" rx="1.4" fill="#ffe187"/>
-    <circle cx="24" cy="22" r="14" fill="#ffe3a3"/><circle cx="24" cy="22" r="11" fill="#18304d"/>
-    <path fill="#59b6b3" d="M14 25 21 16 25 21 29 18 34 25Q25 40 14 25Z"/>
-    <path fill="#fff8d5" d="M16 22 21 16 25 21 21 20 20 22 19 20Z"/><circle fill="#ffbe44" cx="28" cy="15" r="2.3"/><circle fill="#fff7d5" cx="41" cy="13" r="2.2"/>`,
-  constelacion: `<circle fill="#263e69" cx="24" cy="20" r="18.8"/><path fill="none" stroke="#9fb9f4" stroke-width="1.6" d="m9 24 9-12 8 9 11-8-9 17"/>
-    <path fill="#ffde81" d="m18 4 2 6 5 2-5 2-2 6-2-6-6-2 6-2Zm19 2 1.8 5 5 2-5 1.5L37 20l-1.6-5.5-5-1.5 5-2Z"/>
-    <path fill="#fff4df" d="m26 16 1.5 4 4 1-4 1-1.5 4-1.5-4-4-1 4-1Z"/><circle cx="10" cy="24" r="2.4" fill="white"/><circle cx="28" cy="30" r="2.7" fill="white"/>`,
-  torre: `<path fill="#1c5464" d="M3 32Q4 23 24 24Q42 21 45 31Q46 38 24 38Q2 39 3 32Z"/>
-    <path fill="#5ec1a6" d="M4 31Q7 24 24 24Q43 22 44 30Q37 35 21 34Q4 35 4 31Z"/>
-    <path fill="#635783" d="M8 20Q8 13 22 12Q39 12 40 21Q41 27 22 27Q7 26 8 20Z"/>
-    <path fill="#b5acd9" d="M9 19Q13 10 30 13Q39 16 39 20Q27 25 9 19Z"/>
-    <path fill="#d15c42" d="M15 10Q14 2 24 2Q35 2 35 9Q35 14 24 14Q13 15 15 10Z"/>
-    <path fill="#ffb454" d="M15 9Q15 2 26 2Q34 2 34 8Q29 11 15 9Z"/>
-    <path fill="#ffefb9" d="M11 28Q22 23 33 27Q16 25 11 28M16 15Q30 12 33 17Q25 15 16 15M19 5Q25 1 30 5ZM32 27Q33 30 39 31Q32 33 32 27ZM40 3Q40 9 46 10Q40 10 40 16Q39 10 34 10Q40 9 40 3Z"/>`,
-  manta: `<path fill="none" stroke="#f9bb63" stroke-width="2" d="M9 33v5m6-5v6m6-6v5m6-5v6m6-6v5m6-6v6"/>
-    <rect x="5" y="4" width="38" height="31" rx="4" fill="#4c6baf"/><path fill="#a4c4ea" d="M5 10h38v7H5zm0 13h38v7H5Z"/>
-    <path fill="#203c76" d="M14 4h6v31h-6zm14 0h6v31h-6Z"/>
-    <path fill="#ffe697" d="M24 11l9 9-9 9-9-9Zm-16 5 4 4-4 4-3-4zm32 0 3 4-3 4-4-4Z"/><path fill="#d16d48" d="m24 16 4 4-4 4-4-4Z"/>`,
-  estratos: `<path fill="#5ddbcf" d="M0 34Q7 30 13 33T27 33T41 32L48 34Q41 40 35 37T21 37T7 37Z"/>
-    <path fill="#ab4c2d" d="M1 15Q26 23 47 13 45 24 34 30H14Q6 28 1 15Z"/>
-    <path fill="#ffad4b" d="M0 14Q27 21 48 12L47 17Q27 26 1 18Z"/>
-    <path fill="#ffe5a1" d="M11 32 29 3Q32 0 33 5L14 35Z"/>
-    <path fill="#ffb22e" d="M4 35 11 23 16 23 19 27 11 39Z"/>
-    <path fill="#fff3af" d="M36 1 38 6 44 8 38 10 36 16 34 10 29 8 34 6Z"/>`,
-  partitura: `<g fill="#ffb257"><path d="M14 9 39 3V28h-4V13l-17 4v15h-4Z"/><ellipse cx="11" cy="31" rx="7.8" ry="5.8" transform="rotate(-18 11 31)"/><ellipse cx="32" cy="28" rx="7.8" ry="5.8" transform="rotate(-18 32 28)"/></g>
-    <path fill="#fff0a7" d="M14 9 39 3V7L14 13ZM7 5l1.5 4L13 11l-4.5 1.3L7 17l-1.5-4.7L1 11l4.5-2Z"/><path fill="#b7612e" d="m18 17 17-4v2l-17 4Z"/>`,
-};
+// Los emblemas de la fila son los mismos objetos de las láminas, en miniatura (`foto-minis.webp`), y cada ficha lleva a su osito, en un retrato.
+export const emblemaHistoria = (vista) => foto(`mini-${vista}`, [44, 44], 'dh-emblema');
+const OSOS = { tronco: ['camara', 204], constelacion: ['cielo', 253], torre: ['piedra', 237], manta: ['ovillo', 181], estratos: ['canoa', 170], partitura: ['musica', 277] };
+export const osoGaleria = (vista) => foto(`oso-gal-${OSOS[vista][0]}`, [OSOS[vista][1], 300], vista === 'partitura' ? 'dh-rasgueo' : '');
 
-export function emblemaHistoria(vista) {
-  return `<svg viewBox="0 0 48 40" aria-hidden="true" focusable="false" class="dh-emblema">${motivos[vista]}</svg>`;
-}
-
-const guitarra = `<g transform="rotate(-21 70 93)">
-  <path fill="#ad4d27" d="M89 81Q78 66 64 78C36 68 32 114 59 112C75 104 73 111 83 107Q98 105 89 81"/>
-  <path fill="#ffb64b" stroke="#ffdf91" stroke-width="2" d="M88 80Q80 69 68 78C37 66 35 111 57 109Q68 104 75 105C88 108 95 92 88 80Z"/>
-  <path fill="#92472e" d="M83 85h39v10H83Z"/><path fill="#632e21" d="M53 81h4v18h-4zm66 2h16v13h-16Z"/>
-  <path stroke="#ffd889" stroke-width="2" d="M122 81v4m5-4v4m5-4v4m-10 10v4m5-4v4m5-4v4M90 85v10m6-10v10m6-10v10"/>
-  <circle fill="#593026" stroke="#d7782d" stroke-width="2.5" cx="72" cy="90" r="9"/>
-  <path fill="none" stroke="#ffecb4" stroke-width=".9" d="M55 87H128M55 90H128M55 93H128"/>
-  <path fill="#f3bb8e" stroke="#c58569" stroke-width="1.7" d="M103 90q-2 13 12 10 7-4 2-11-3-6-6-3-8-4-8 4Z"/>
-  </g>
-  <g class="dh-rasgueo"><path fill="#f3bb8e" d="M41 69Q20 89 54 100C69 98 67 82 56 81L48 69Z"/><path fill="#ffdeb4" d="M51 83q11-5 12 7t-15 6Z"/></g>
-  <path class="dh-notas" fill="#ffc968" d="M116 26v17c-10-3-11 9-3 7q6-1 6-7V31l10-2v-6Zm19 19v12c-8-3-9 7-2 6 4-1 4-2 4-7v-7l7-2v-5Z"/>`;
-
-// El gesto de la mano y las notas solo acompañan a la reproducción real.
-export function osoGaleria(vista) {
-  const toca = vista === 'partitura';
-  const cara = `<g class="dh-cara-oso">
-    <g fill="#f6c79f" stroke="#bd835e" stroke-width="1.5"><circle cx="37" cy="23" r="13"/><circle cx="92" cy="23" r="13"/></g>
-    <path fill="#905945" d="M30 23a7 7 0 1 1 14 0a7 7 0 1 1-14 0M85 23a7 7 0 1 1 14 0a7 7 0 1 1-14 0"/>
-    <path fill="#e8ae80" d="M27 43C27-3 100-5 102 44Q103 74 64 74T27 43"/>
-    <path fill="#ffebcc" d="M27 43C27 3 91-4 99 38L97 36Q104 65 63 70 25 68 27 43"/>
-    <path fill="#fff7df" d="M36 52Q36 35 53 34T64 40Q87 29 93 49 93 64 66 69 38 66 36 52"/>
-    <path fill="#ee956c" d="M35 51a6 3 0 1 0 12 0a6 3 0 1 0-12 0M82 51a6 3 0 1 0 12 0a6 3 0 1 0-12 0"/>
-    <path fill="none" stroke="#412f29" stroke-width="2.4" stroke-linecap="round" d="M57 55q3 5 7-1 4 6 8 1M64 54v-3"/>
-    <path fill="#382c28" d="M58 47q5-4 12 0 1 4-6 6-6-1-6-6Z"/>
-    ${toca ? '<path fill="none" stroke="#402e26" stroke-width="3.4" stroke-linecap="round" d="M44 41q4 6 9 0M75 41q5 6 9 0"/>' : '<g fill="#382c28"><circle cx="48" cy="42" r="4"/><circle cx="80" cy="42" r="4"/></g><path stroke="white" stroke-linecap="round" stroke-width="2" d="M49 41h.1M81 41h.1"/>'}
-    </g>`;
-  return `<svg viewBox="0 0 164 130" aria-hidden="true" focusable="false">
-    <ellipse cx="78" cy="119" rx="70" ry="8" fill="#03131e" opacity=".27"/>
-    <g transform="translate(7 0)">
-      <path fill="#edb285" d="M37 67Q12 122 64 118T91 65Z"/>
-      <g fill="#fbd0a0" stroke="#c8885d" stroke-width="1.5"><ellipse cx="37" cy="109" rx="14" ry="12"/><ellipse cx="92" cy="109" rx="14" ry="12"/></g>
-      <path fill="#fff1d1" d="M29 110a8 6 0 1 1 16 0a8 6 0 1 1-16 0M84 110a8 6 0 1 1 16 0a8 6 0 1 1-16 0"/>
-      <path fill="#159383" d="M32 56q29 15 65-1l-1 15q-24 15-64 0Z"/>
-      <path fill="#ff8b39" d="M32 64q28 13 65-2l-1 6q-24 13-64 0Z"/>
-      ${cara}
-      ${toca ? guitarra : `<g transform="translate(38 69) scale(1.12)">${motivos[vista]}</g>
-      <path fill="#f2b284" d="M36 75q-16 20 4 24t6-15Zm55 0q16 20-4 24t-6-15Z"/>
-      <g fill="#ffe1b8"><circle cx="44" cy="91" r="8"/><circle cx="83" cy="91" r="8"/></g>`}
-    </g>
-    <path fill="#ffd178" d="M15 49l2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm110-41 1.5 4.5 5 2-5 1.5-1.5 5-2-5-5-1.5 5-2Z"/>
-    </svg>`;
-}
-
-// Una estampa por obra. Se construye al entrar, por debajo del SVG que
-// responde al puntero. La TV comparte la misma estampa con sus propios ids.
-const paletaObra = {
-  constelacion: ['#11182e','#1f2651','#866498','#394673','#0d1933'],
-  torre: ['#704b83','#f49878','#ffe296','#9e6573','#243450'],
-  manta: ['#183654','#28566d','#437d82','#165669','#0d304c'],
-  partitura: ['#192441','#394367','#c77665','#624663','#212747'],
-};
-function agujas(x,y,tam) {
-  return `M${x} ${y}l${-tam} ${3*tam}h${.5*tam}l${-tam} ${2*tam}h${.8*tam}l${-1.35*tam} ${2*tam}h${4.1*tam}l${-1.35*tam} ${-2*tam}h${.8*tam}l${-tam} ${-2*tam}h${.5*tam}Z`;
-}
-function brumas(pieza,id) {
-  const [alto,medio,bajo,lejos,cerca]=paletaObra[pieza];
-  const noche=pieza==='constelacion'||pieza==='partitura';
-  let pinos='',polvo='',luces='';
-  for(let j=0;j<38;j++) {
-    const x=Math.round(480*j/37);
-    pinos+=agujas(x,Math.round(285+Math.sin(j/37*Math.PI)*77+fijo(j,67)*25),7+Math.floor(fijo(j,34)*6));
-    polvo+=punto(480*fijo(j,23),350*fijo(j,32));
-    if(j%4===0) luces+=destello(j%8===0?18+fijo(j,44)*61:410+fijo(j,44)*53,25+fijo(j,20)*310,4+j%6,1.25);
-  }
-  const cielo=noche?
-    `${pieza==='partitura'?'<path fill="#ffdfa4" d="M56 24a27 27 0 1 0 25 37A30 30 0 0 1 56 24Z"/>':'<path stroke="#ffe8b9" stroke-linecap="round" stroke-width="2" d="M8 76 88 16M23 81 52 60M389 57l53-38"/>'}
-      <path fill="#97b9fa" opacity=".23" d="M0 50Q103 97 173 37T480 2V33Q243 8 178 74T0 103Z"/>`:
-    `<circle cx="377" cy="109" r="83" fill="#ffda7d" opacity=".21"/>
-      <circle cx="377" cy="109" r="58" fill="#ffe78e" opacity=".46"/><circle cx="377" cy="109" r="45" fill="#fff4c6"/>
-      <path class="ed-brisa" fill="#fff3c9" opacity=".8" d="M-10 133q16-22 35-16 16-28 43-16 11-3 18 14 29-2 62 18Zm320 7q32-11 64-11 8-8 23-9 15-26 38-10 15-8 24 4 19-3 32 18Z"/>
-      <path stroke="#394c5d" stroke-width="2.2" fill="none" d="M60 86q9-2 15 5 2-9 13-10M36 72q8-2 12 4 4-10 13-9M82 57q7-1 11 5 3-7 12-8"/>`;
-  return `<defs><linearGradient id="${id}-cielo" x2="0" y2="1">
-    <stop stop-color="${alto}"/><stop offset=".35" stop-color="${medio}"/><stop offset=".64" stop-color="${bajo}"/><stop offset="1" stop-color="${alto}"/>
-    </linearGradient><linearGradient id="${id}-agua" x2="0" y2="1"><stop stop-color="${bajo}"/><stop offset="1" stop-color="${cerca}"/></linearGradient></defs>
-    <path fill="url(#${id}-cielo)" d="M0 0h480v450H0Z"/>
-    ${cielo}
-    <path fill="${lejos}" d="M0 214 63 158l23 25 21-8 72 84 78-58 61 34 82-84 51 46 29-19v209H0Z"/>
-    <path fill="#fff5d2" opacity=".76" d="m24 193 39-35 23 25 21-8 27 32-28-17-9 8-12-5-8 8-12-27-13 14-5-5Zm336 0 40-42 51 46-50-25-8 17-8-10Z"/>
-    <path fill="${cerca}" opacity=".46" d="M0 209 63 158 53 219 156 283 0 341ZM321 258 400 151l-25 64 65 52 40-29v100H326Z"/>
-    <path fill="${cerca}" d="M0 268q67-48 136 6t157 18q122-61 187-57v160H0Z"/>
-    <path fill="url(#${id}-agua)" d="M0 302h480v148H0Z"/>
-    <path fill="#ffe3a4" opacity=".67" d="M42 307h100l-40 3H74Zm304 3h87l-55 2Zm-32 7h71l-29 3Zm-202 15h90l-62 2Zm178 11h92l-54 4Zm-103 20h110l-51 4Z"/>
-    <path fill="${cerca}" opacity=".9" d="${pinos}"/>
-    <path fill="${cerca}" d="M0 338Q170 409 268 385L480 354v96H0Z"/>
-    <path fill="#0c2430" d="M0 335Q120 424 229 414Q370 434 480 338V450H0Z"/>
-    <path fill="none" stroke="#ffebaa" stroke-width="2.8" stroke-linecap="round" opacity=".73" d="${polvo}"/>
-
-    <path class="ed-luces" fill="#ffe6a2" d="${luces}"/>`;
-}
-export function fondoGaleria(vista,tele=false) {
-  const pieza=vista;
-  if(!Object.hasOwn(paletaObra,pieza)) return '';
-  const id=tele?'tv-horizonte':'gal-horizonte';
-  return `<svg class="dh-horizonte" data-pieza="${pieza}" viewBox="0 0 480 450" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    ${brumas(pieza,id)}</svg>`;
-}
-
-/** (138) En el atril, una pauta ocupa todo el ancho disponible. Se
- * conserva el SVG original con sus marcas y zonas de toque. */
+/** (138) En el atril ampliado y en la tele, una pauta ocupa todo el ancho disponible. Se
+ * conserva el SVG original con sus marcas y zonas de toque; aquí solo se elige qué parte se ve. */
 export function recortePauta(fig, i) {
   const lista = fig.figuras, f = lista[Math.max(0,i)];
   if (!f) return null;
   if (fig.modo === 'dia') {
     const n = Math.ceil(lista.length/16);
     const j = Math.floor(Math.max(0,i) / Math.ceil(lista.length/n));
-    return { j, n, y:n===1?19:12+j*SISTEMA, alto:SISTEMA };
+    return { j, n, y:12+j*SISTEMA, alto:SISTEMA };
   }
   const todos = fig.modo === 'todos';
   const j = todos ? f.fila : Math.floor(f.col/POR_SISTEMA);
   return { j, n:todos?fig.anios.length:4, y:14+j*SISTEMA_C, alto:SISTEMA_C };
+}
+/** El encuadre de esa pauta en las medidas de la lámina. @param {Element} svg @param {{ y: number, alto: number }} pauta */
+export function encuadrePauta(svg, { y, alto }) {
+  const [x0, y0, k] = (svg.getAttribute('data-caja') ?? '0 0 1').split(' ').map(Number);
+  return [x0, y0 + y * k, 320 * k, alto * k].map((v) => v.toFixed(1)).join(' ');
 }

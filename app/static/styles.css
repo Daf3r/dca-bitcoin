@@ -2893,7 +2893,6 @@ html[data-efectos="todos"] .cot-v .ico { animation: zopilote 4s ease-in-out infi
   min-height: max(68px, var(--toque)); padding: 5px 7px; border: 1px solid transparent; border-radius: 14px;
   color: var(--txt2); background: none; font: 650 .82rem/1.1 var(--sans); cursor: pointer; touch-action: manipulation;
 }
-.dh-emblema { width: 39px; height: 33px; flex: none; overflow: visible; }
 .dh-vistas button[aria-pressed="true"] { color: var(--txt); border-color: var(--naranja-txt);
   background: color-mix(in srgb, var(--naranja) 12%, var(--s1)); box-shadow: inset 0 -3px 0 var(--naranja-txt); }
 @media (hover: hover) and (pointer: fine) {
@@ -2913,24 +2912,17 @@ html[data-efectos="todos"] .cot-v .ico { animation: zopilote 4s ease-in-out infi
 .dh-lienzo .pieza { cursor: pointer; }
 .dh-lienzo :is(.h-marca, .h-marca-c, .hc-linea, .hc-halo, .hc-calido, .hc-tenue, .hc-media, .hc-viva, .hc-destello, .hc-nucleo-c, .hc-titilan) { pointer-events: none; }
 .h-marca { fill: none; stroke: var(--naranja); stroke-width: 2.2; stroke-linejoin: round; }
-/* La constelación: siempre de noche, en su propio cielo. */
-.hc-s0 { stop-color: #1c2b5a; } .hc-s1 { stop-color: #0d1634; } .hc-s2 { stop-color: #050916; }
-.hc-cielo { fill: url(#h-c-cielo); }
-.hc-v0 { stop-color: #93a9ec; stop-opacity: 0.16; } .hc-v1 { stop-color: #93a9ec; stop-opacity: 0; }
-.hc-via { fill: url(#h-c-via); }
-.hc-polvo { fill: none; stroke: #c8d4ff; stroke-width: 0.8; stroke-linecap: round; opacity: 0.32; }
-.hc-polvo2 { fill: none; stroke: #c8d4ff; stroke-width: 1.2; stroke-linecap: round; opacity: 0.42; }
-.hc-aro { fill: none; stroke: #8ea0d0; stroke-width: 1.5; opacity: 0.4; }
-.hc-aro2 { fill: none; stroke: #8ea0d0; stroke-width: 0.6; opacity: 0.14; }
-.hc-marca { fill: none; stroke: #8ea0d0; stroke-width: 1; stroke-linecap: round; opacity: 0.4; }
-.hc-linea { fill: none; stroke: #a9bbf0; stroke-width: 0.6; stroke-linecap: round; opacity: 0.42; }
-.hc-tenue { fill: none; stroke: #b6c5f0; stroke-width: 1.6; stroke-linecap: round; opacity: 0.7; }
-.hc-media { fill: none; stroke: #e6ecff; stroke-width: 2.4; stroke-linecap: round; }
-.hc-viva { fill: none; stroke: #fff8e8; stroke-width: 3.2; stroke-linecap: round; }
-.hc-halo { fill: none; stroke: #fff1d6; stroke-width: 14; stroke-linecap: round; opacity: 0.1; }
-.densa .hc-tenue { stroke-width: 1.2; } .densa .hc-media { stroke-width: 1.8; } .densa .hc-viva { stroke-width: 2.5; } .densa .hc-calido { stroke-width: 6.5; } .densa .hc-nucleo-c { stroke-width: 2.4; }
-.hc-calido { fill: none; stroke: var(--naranja); stroke-width: 9; stroke-linecap: round; opacity: 0.42; }
-.hc-nucleo-c { fill: none; stroke: #ffc98a; stroke-width: 3.2; stroke-linecap: round; }
+/* La constelación: siempre de noche, en el cielo de la foto (493). */
+.hc-linea { fill: none; stroke: #c9d8ff; stroke-width: 0.9; stroke-linecap: round; opacity: 0.5; }
+.hc-tenue { fill: none; stroke: #cfdcff; stroke-width: 2.6; stroke-linecap: round; opacity: 0.9; }
+.hc-media { fill: none; stroke: #eef3ff; stroke-width: 3.6; stroke-linecap: round; }
+.hc-viva { fill: none; stroke: #fff8e8; stroke-width: 4.8; stroke-linecap: round; }
+.hc-halo { fill: none; stroke: #dbe6ff; stroke-width: 15; stroke-linecap: round; opacity: 0.13; }
+.hc-halo2 { stroke-width: 9; opacity: 0.2; }
+.densa .hc-tenue { stroke-width: 1.7; } .densa .hc-media { stroke-width: 2.4; } .densa .hc-viva { stroke-width: 3.2; } .densa .hc-calido { stroke-width: 8; } .densa .hc-nucleo-c { stroke-width: 2.8; } .densa .hc-halo { stroke-width: 8; } .densa .hc-halo2 { stroke-width: 5; } .densa .hc-linea { stroke-width: 0.6; opacity: 0.42; }
+.hc-calido { fill: none; stroke: #ff9c3a; stroke-width: 13; stroke-linecap: round; opacity: 0.4; }
+.hc-nucleo-c { fill: none; stroke: #ffd79a; stroke-width: 4.6; stroke-linecap: round; }
+.hc-mes { fill: #dfe8ff; font: 620 10.5px var(--sans); letter-spacing: 0.03em; opacity: 0.86; paint-order: stroke; stroke: #0d1740; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .hc-destello { fill: #fffaf0; opacity: 0.85; }
 .hc-titila { fill: #fff; opacity: 0; transform-box: fill-box; transform-origin: center; }
 html[data-efectos="todos"] .hc-titila { animation: hc-titila 6s ease-in-out infinite; }
@@ -2940,7 +2932,7 @@ html[data-efectos="todos"] .hc-titila.tw3 { animation-duration: 8.8s; animation-
 @keyframes hc-titila { 0%, 100% { opacity: 0; transform: scale(0.6) rotate(0deg); } 50% { opacity: 0.75; transform: scale(1.15) rotate(12deg); } }
 .h-estrella { fill: transparent; }
 .h-estrella.sel { fill: color-mix(in oklab, var(--naranja) 14%, transparent); stroke: var(--naranja); stroke-width: 1.6; }
-.h-marca-c { fill: none; stroke: var(--naranja); stroke-width: 1.4; stroke-linecap: round; }
+.h-marca-c { fill: none; stroke: #ffb648; stroke-width: 1.8; stroke-linecap: round; }
 
 /* (Campamento 58) La constelación por semanas: un solo vigía, invisible, recibe el toque de todo el cielo. */
 .hc-vigia { fill: transparent; cursor: pointer; }
@@ -3020,9 +3012,8 @@ html:not([data-efectos="ninguno"]) .hito-cel.va .hc-lacre .lc-destello { animati
 .c-rotulo { fill: var(--c-tinta2); font: 700 6.5px var(--sans, sans-serif); letter-spacing: 0.2em; }
 .certificado :is(.c-titulo, .c-pre, .c-nombre, .c-letras, .c-cifra, .c-dato, .c-rotulo) { paint-order: stroke; stroke: var(--c-papel0); stroke-width: 3.2px; stroke-linejoin: round; }
 .cert-desc { margin: 10px 0 0; font-size: 0.8125rem; color: var(--txt2); }
-/* La manta de añil: la tela tiene sus colores propios (algodón crudo y añil) en los dos temas, como la madera del tronco. */
-.dh-lienzo { --ha-crudo: #eadcc0; --ha-t1: #a9bfdc; --ha-t2: #6e8fc2; --ha-t3: #3b5b98; --ha-t4: #1d2f66; --ha-hilo: #3a3326; --ha-fleco: #e3d3b2; --ha-sombra: rgb(0 0 0 / 0.42); }
-:root[data-tema="claro"] .dh-lienzo { --ha-fleco: #a88f68; --ha-sombra: rgb(70 44 18 / 0.22); }
+/* La manta de añil: la tela tiene sus colores propios (algodón crudo y añil) en los dos temas, los de las madejas de la foto. */
+.dh-lienzo { --ha-crudo: #f0dfbd; --ha-t1: #8fb9d6; --ha-t2: #4f86bd; --ha-t3: #2f5b9c; --ha-t4: #1d3170; --ha-hilo: #3a3326; --ha-sombra: rgb(30 12 4 / 0.42); }
 .h-manta .celda { fill: var(--ha-crudo); }
 .h-manta .celda.tono-1 { fill: var(--ha-t1); } .h-manta .celda.tono-2 { fill: var(--ha-t2); }
 .h-manta .celda.tono-3 { fill: var(--ha-t3); } .h-manta .celda.tono-4 { fill: var(--ha-t4); }
@@ -3039,29 +3030,18 @@ html:not([data-efectos="ninguno"]) .hito-cel.va .hc-lacre .lc-destello { animati
 .ha-jaspe-osc { fill: none; stroke: #0b1433; stroke-width: 0.6; stroke-linecap: round; opacity: 0.22; }
 .ha-pasada { fill: none; stroke: #120e1c; stroke-width: 0.9; opacity: 0.35; }
 .ha-orillo { fill: none; stroke: color-mix(in oklab, var(--ha-crudo) 55%, var(--ha-hilo)); stroke-width: 1.1; stroke-linecap: square; }
-.ha-cenefa { fill: color-mix(in oklab, var(--ha-crudo) 88%, var(--ha-hilo)); }
-.ha-greca { fill: var(--ha-t4); }
-.ha-rombo { fill: var(--naranja); }
-.ha-f0 { stop-color: var(--ha-fleco); stop-opacity: 0.45; } .ha-f1 { stop-color: var(--ha-fleco); stop-opacity: 0.95; } .ha-f2 { stop-color: var(--ha-fleco); stop-opacity: 0.6; }
-.ha-urdimbre { fill: none; stroke: url(#h-a-fleco); stroke-width: 0.75; stroke-linecap: round; }
-.ha-manojo { fill: none; stroke: color-mix(in oklab, var(--ha-fleco) 75%, var(--ha-hilo)); stroke-width: 2; stroke-linecap: round; }
-.ha-cruz-sombra { fill: none; stroke: #1a0c02; stroke-width: 2.1; stroke-linecap: round; opacity: 0.45; }
-.ha-cruz { fill: none; stroke: var(--naranja); stroke-width: 1.15; stroke-linecap: round; }
-.ha-sel-fondo { fill: none; stroke: #120a02; stroke-width: 3.2; opacity: 0.55; }
-.ha-sel { fill: color-mix(in oklab, var(--naranja) 22%, transparent); stroke: var(--naranja); stroke-width: 1.6; }
+.ha-cruz-sombra { fill: none; stroke: #1a0c02; stroke-width: 3.6; stroke-linecap: round; opacity: 0.6; }
+.ha-cruz { fill: none; stroke: #ffb648; stroke-width: 2; stroke-linecap: round; }
+.ha-sel-fondo { fill: none; stroke: #120a02; stroke-width: 5; opacity: 0.6; }
+.ha-sel { fill: none; stroke: #ffb648; stroke-width: 2.2; }
 
 /* Campamento 13C · estratos, partitura, pasaporte de semanas y petroglifo (el dibujo vive en arte-historia.js, arte-sellos.js y arte.js).
    Luz de arriba a la derecha como en la montaña; lo que no es una pieza no recibe el toque. Las animaciones que acompañan a un toque
    (estampar el sello, tallar la piedra, la nota que suena) se ven con «todos» y «esenciales»; con «ninguno», el estado final. */
 
-/* La partitura: papel de música cálido (algo más tenue en el tema oscuro) con tinta sepia; lo tuyo en un naranja tostado que se lee en el papel. */
-.h-partitura { --hp-p0: #f2e6cc; --hp-p1: #eadbbc; --hp-p2: #dcc8a2; --hp-tinta: #2a2016; --hp-naranja: color-mix(in oklab, var(--naranja) 62%, #4a1a00); }
-:root[data-tema="claro"] .h-partitura { --hp-p0: #fbf4e4; --hp-p1: #f5ead2; --hp-p2: #ead9b6; }
-.dh-lienzo :is(.hp-sombra, .hp-papel, .hp-linea, .hp-barra, .hp-fin, .hp-final, .hp-clave, .hp-clave-nieve, .hp-clave-sendero, .hp-clave-sol, .hp-adicional, .hp-plica, .hp-viga, .hp-cabeza) { pointer-events: none; }
-.hp-p0 { stop-color: var(--hp-p0); } .hp-p1 { stop-color: var(--hp-p1); } .hp-p2 { stop-color: var(--hp-p2); }
-.hp-papel { fill: url(#h-p-papel); stroke: color-mix(in oklab, var(--hp-p2) 70%, var(--hp-tinta)); stroke-width: 0.6; }
-.hp-sombra { fill: rgb(0 0 0 / 0.3); }
-:root[data-tema="claro"] .hp-sombra { fill: rgb(70 44 18 / 0.16); }
+/* La partitura: tinta sepia sobre la hoja del atril (493); lo tuyo, en un naranja tostado que se lee en el papel. */
+.h-partitura { --hp-p0: #fff4dc; --hp-tinta: #2b2418; --hp-naranja: #b1491f; }
+.dh-lienzo :is(.hp-linea, .hp-barra, .hp-fin, .hp-final, .hp-clave, .hp-clave-nieve, .hp-clave-sendero, .hp-clave-sol, .hp-adicional, .hp-plica, .hp-viga, .hp-cabeza) { pointer-events: none; }
 .hp-linea { fill: none; stroke: var(--hp-tinta); stroke-width: 0.7; opacity: 0.62; }
 .hp-barra { fill: none; stroke: var(--hp-tinta); stroke-width: 0.8; opacity: 0.6; }
 .hp-fin { fill: none; stroke: var(--hp-tinta); stroke-width: 0.8; }
@@ -3085,11 +3065,12 @@ html:not([data-efectos="ninguno"]) .hp-toque.sonando { animation: hp-suena 0.42s
 .dh-lienzo :is(.hp-rango, .hp-sil, .hp-eti, .hp-num, .hp-semana, .hp-lazo) { pointer-events: none; }
 .hp-rango { fill: none; stroke: var(--hp-tinta); stroke-width: 1.6; stroke-linecap: round; opacity: 0.42; }
 .hp-sil { fill: none; stroke: var(--hp-tinta); stroke-width: 1.4; stroke-linecap: round; opacity: 0.5; }
-.hp-eti { font: 600 8px var(--sans, system-ui, sans-serif); fill: var(--hp-tinta); opacity: 0.78; }
+.hp-eti { font: 640 9.6px var(--sans, system-ui, sans-serif); fill: var(--hp-tinta); opacity: 0.78; }
 .hp-num { font: 700 7.5px var(--sans, system-ui, sans-serif); font-variant-numeric: tabular-nums; fill: var(--hp-tinta); }
 .hp-dia { font-weight: 500; }
 .hp-corte { fill: none; stroke: var(--hp-tinta); stroke-width: 0.6; stroke-dasharray: 2 2.4; opacity: 0.4; }
 .hp-vacia .hp-linea { opacity: 0.28; }
+.hp-linea.hp-libre { opacity: 0.26; }
 /* «Ver estas compras» (campamento 57) lleva a «Movimientos»: el título queda bajo la mini-cabecera, no tapado por ella. */
 #t-compras { scroll-margin-top: 72px; }
 .dh-ver[hidden] { display: none; }
@@ -12141,7 +12122,6 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 #dh-vistas button:focus-visible { outline-offset: 1px; }
 :is(#dh-galeria,#d-pauta) .dh-sec-t { display: flex; align-items: center; gap: 12px; }
 :is(#dh-galeria,#d-pauta) .dh-sec-t > span { min-width: 0; }
-.dh-sec-t .dh-emblema { width: 32px; height: 29px; }
 :is(#dh-galeria,#d-pauta) .dh-sec > summary { min-height: 70px; }
 :is(#dh-galeria,#d-pauta) .dh-sec { margin: 0; border: 1px solid var(--marco-galeria); }
 #dh-v-linea:not([hidden]) { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
@@ -12150,48 +12130,9 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
   #dh-v-linea:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
   #dh-v-linea:has(.dh-sec[open]) { grid-template-columns: minmax(0,1fr); }
 }
-:is(#dh-galeria,#d-pauta) .dh-objeto:not([hidden]) {
-  display: grid; grid-template-columns: minmax(0,1fr); grid-template-areas: "titulo" "anios" "obra" "leer";
-  align-items: start; padding: clamp(14px, 1.8vw, 26px);
-  border: 1px solid var(--marco-galeria); border-radius: 24px;
-  background: radial-gradient(ellipse at right top, color-mix(in srgb, var(--acento-obra,#52cabe) 14%, transparent), transparent 50%),var(--s1);
-}
-#dh-objeto[data-arte="partitura"] { --acento-obra:#e9a15c; }
-#dh-objeto[data-arte="constelacion"], #dh-objeto[data-arte="manta"] { --acento-obra: #9d93ea; }
-#dh-objeto[data-arte="tronco"], #dh-objeto[data-arte="estratos"] { --acento-obra: #99c67e; }
-:is(#dh-galeria,#d-pauta) .dh-presenta { grid-area: titulo; display: flex; align-items: center; gap: 4px; justify-content: space-between; min-width: 0; margin-bottom: 12px; }
-.dh-tema { flex: 1; min-width: 0; }
-#dh-nombre { font: 580 clamp(1.45rem,2.4vw,2.15rem)/1.06 var(--serif); letter-spacing: -.035em; margin: 5px 0 9px; text-wrap: balance; color: var(--txt); }
-#dh-guia { color: var(--txt2); font-size: .91rem; line-height: 1.42; max-width: 36ch; text-wrap: pretty; margin: 0; }
-#dh-unidad { font: 720 .74rem/1.3 var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--naranja-txt); }
-#dh-interprete { width: clamp(90px,31%,168px); flex: none; pointer-events: none; }
-#dh-interprete svg { display: block; width: 100%; overflow: visible; }
-:is(#dh-galeria,#d-pauta) .dh-anios:not([hidden]) { grid-area: anios; gap: 6px; margin: 0 0 14px; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding: 4px; scroll-snap-type: x proximity; scrollbar-width: thin; }
 #dh-anios li { flex: none; scroll-snap-align: start; }
 #dh-anios button { background: transparent; min-width: 4.1rem; padding: 0 13px; border: 1px solid var(--marco-galeria); border-radius: 14px; color: var(--txt2); }
 #dh-anios button[aria-pressed="true"] { background: var(--txt); color: var(--fondo); border-color: transparent; }
-:is(#dh-galeria,#d-pauta) .dh-obra {
-  grid-area: obra; display: grid; place-items: center; align-self: stretch; min-width: 0; overflow: visible;
-  padding: clamp(10px,1.5vw,22px); border-radius: 17px; isolation: isolate; position: relative;
-  background: radial-gradient(ellipse at 34% 0%, #225058,transparent 76%),linear-gradient(165deg,#14333c,#081f2b);
-  box-shadow: inset 0 0 0 1px #b8e1d521;
-}
-#dh-objeto[data-arte="partitura"] .dh-obra { background: radial-gradient(ellipse at 85% 0%, #356869,transparent 75%),linear-gradient(125deg,#102f3b,#124249); }
-#dh-objeto[data-arte="constelacion"] .dh-obra { background: radial-gradient(circle,#212b55,#0c1a35 90%); }
-#dh-objeto[data-arte="manta"] .dh-obra { background: linear-gradient(125deg,#283d5e,#13253e); }
-#dh-objeto[data-arte="tronco"] .dh-obra { background: radial-gradient(ellipse at 30% 10%,#385a49,#132f2e 90%); }
-#dh-objeto[data-arte="estratos"] .dh-obra { background: linear-gradient(155deg,#416064,#142c39); }
-svg.dh-horizonte { display: block; pointer-events: none; z-index: -1; position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
-#dh-objeto[data-arte="manta"] .dh-horizonte { opacity: .42; }
-#dh-lienzo { max-width: none; width: 100%; min-width: 0; margin: 0; border-radius: 10px; }
-#dh-lienzo svg { max-height: min(33rem,65svh); overflow: visible; }
-#dh-lienzo:focus-visible { outline: 3px solid #ffb354; outline-offset: 3px; }
-#dh-lienzo .h-partitura { --hp-p0: #fff5db; --hp-p1: #f7e6c4; --hp-p2: #f1d4aa; --hp-tinta: #213b3c; --hp-naranja: #b1491f; }
-#dh-lienzo :is(.hp-linea,.hp-barra) { opacity: .48; }
-#dh-lienzo .hp-clave { fill: #276960; }
-#dh-lienzo .hp-clave-nieve { fill: white; }
-:is(#dh-galeria,#d-pauta) .dh-controles { grid-area: leer; min-width: 0; align-self: start; }
-#dh-ruta { padding-block: 17px 6px; border-top: 1px solid var(--marco-galeria); }
 .dh-indice { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 610 .85rem/1.2 var(--sans); color: var(--txt); }
 #dh-posicion { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--txt2); }
 .dh-pista { position: relative; min-height: var(--toque); display: grid; align-items: center; margin-inline: 1px; }
@@ -12214,37 +12155,14 @@ svg.dh-horizonte { display: block; pointer-events: none; z-index: -1; position: 
 #dh-detalle { line-height: 1.46; margin: 12px 0 0; font-size: .9rem; color: var(--txt2); text-wrap: pretty; }
 #dh-objeto[data-elegida] #dh-detalle { color: var(--txt); border-left: 3px solid var(--naranja-txt); padding-left: 12px; }
 #dh-objeto .sr { margin: 0; }
-@media (min-width: 900px) {
-  :is(#dh-galeria,#d-pauta) .dh-objeto:not([hidden]) { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "obra titulo" "obra anios" "obra leer"; column-gap: clamp(22px,3vw,52px); }
-}
-/* El modo apaisado deja el dibujo al lado de los controles, incluso
-   al entrar desde la estrella. La partitura ampliada conserva su atril. */
-@media (min-width:720px) and (max-width:899px) and (max-height:540px) {
-  #dh-galeria .dh-objeto:not([hidden]) {
-    grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); grid-template-rows:auto auto 1fr;
-    grid-template-areas:"obra titulo" "obra anios" "obra leer"; column-gap:20px;
-  }
-  #dh-galeria #dh-objeto .dh-obra { align-self:start; }
-  #dh-galeria #dh-objeto[data-arte=constelacion] #dh-lienzo svg { max-height:clamp(152px,100svh - 222px,57svh); }
-  #dh-interprete { width:min(24%,100px); }
-}
-@media (max-width: 899px) {
-  #dh-lienzo svg { max-height: min(26rem,57svh); }
-  :is(#dh-galeria,#d-pauta) .dh-obra { margin-bottom: 1rem; }
-  #dh-ruta { padding-top: 0; border-top: none; }
-}
 @media (max-width: 699px) {
   #dh-vistas button { min-width: 5.75rem; padding-inline: .55rem; }
-  .dh-emblema { width: 36px; height: 30px; }
   .dh-galeria-cab { gap: 6px; }
   #dh-cert { font-size: .82rem; padding: 4px 9px; gap: 6px; }
   #dh-cert svg { width: 22px; }
   .dh-cert-largo { display: none; }
   :is(#dh-galeria,#d-pauta) .dh-sec > summary { padding-left: 14px; }
   :is(#dh-galeria,#d-pauta) .dh-sec-t { gap: 8px; }
-  .dh-sec-t .dh-emblema { width: 26px; height: 24px; }
-  #dh-interprete { width: min(30%,112px); }
-  #dh-guia { font-size: .85rem; }
   #dh-objeto .dh-mandos { gap: 6px; }
   #dh-pasos { gap: 6px; }
   #dh-tocar { padding-inline: 8px; font-size: .86rem; }
@@ -12255,22 +12173,16 @@ svg.dh-horizonte { display: block; pointer-events: none; z-index: -1; position: 
 }
 @media (prefers-reduced-motion: no-preference) {
   html[data-efectos="todos"] #dh-vistas .dh-emblema { transition: transform .18s ease-out; }
-  html[data-efectos="todos"] #dh-objeto[data-suena] .dh-rasgueo { transform-origin: 39px 78px; animation: dh-tocar .38s ease-in-out infinite alternate; }
-  html[data-efectos="todos"] #dh-objeto[data-suena] .dh-cara-oso { transform-origin: 64px 72px; animation: dh-melodia .76s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] #dh-objeto[data-suena] .dh-rasgueo { transform-origin: 50% 96%; animation: dh-melodia .76s ease-in-out infinite alternate; }
   html[data-efectos="todos"] #dh-objeto[data-suena] .dh-notas { animation: dh-notas 1.55s ease-out infinite both; }
 }
-@keyframes dh-tocar { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
-@keyframes dh-melodia { to { transform: rotate(5deg) translateY(2px); } }
+@keyframes dh-melodia { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
 @keyframes dh-notas { from { opacity: .1; transform: translateY(5px); } 45% { opacity: 1; } to { opacity: 0; transform: translate(5px,-7px); } }
 
 /* Cada dibujo de portada conserva sus propias tintas. */
-#dh-hoy-lienzo .hc-cielo { fill: url(#hoy-h-c-cielo); }
-#dh-hoy-lienzo .hc-via { fill: url(#hoy-h-c-via); }
 #dh-hoy-lienzo .ha-trama { fill: url(#hoy-h-a-trama); }
 #dh-hoy-lienzo .ha-pliegue { fill: url(#hoy-h-a-pliegue); }
 #dh-hoy-lienzo .ha-luz { fill: url(#hoy-h-a-luz); }
-#dh-hoy-lienzo .ha-urdimbre { stroke: url(#hoy-h-a-fleco); }
-#dh-hoy-lienzo .hp-papel { fill: url(#hoy-h-p-papel); }
 
 /* 138 · Atril de lectura. Comparte el papel, los mandos y la selección. */
 #dh-ampliar { margin-inline-start:auto; display:inline-flex; align-items:center; gap:6px; padding:0 12px;
@@ -12292,8 +12204,6 @@ svg.dh-horizonte { display: block; pointer-events: none; z-index: -1; position: 
 #d-pauta #dh-objeto:not([hidden]) { max-width:1480px; margin:auto; padding:clamp(10px,2vw,28px);
   grid-template-areas:"obra obra" "titulo leer" "anios leer"; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);
   grid-template-rows:auto auto 1fr; column-gap:clamp(18px,3.4vw,60px); }
-#d-pauta .dh-obra { margin:0 0 15px; padding:clamp(10px,2vh,21px) 4px; }
-#d-pauta #dh-lienzo svg { max-height:56dvh; overflow:hidden; }
 #d-pauta #dh-ruta { padding:0 0 5px; border:none; }
 #d-pauta #dh-detalle { margin:9px 0 0; min-height:0; }
 #d-pauta #dh-nombre { font-size:clamp(1.2rem,2vw,1.75rem); }
@@ -12329,11 +12239,9 @@ svg.dh-horizonte { display: block; pointer-events: none; z-index: -1; position: 
 #tv-mando #tvm-explorar { background:var(--s2); color:var(--tvm-oro); border-color:currentColor; }
 html[data-sala-pieza] #tv-mando #tvm-volver { background:var(--naranja); color:#2f1d09; }
 html[data-sala-pieza] #tvm-desc { padding-left:.7em; border-left:3px solid var(--naranja-txt); }
-html[data-sala-pieza] #tv-marco > .dh-horizonte { opacity:.68; }
 html[data-sala-pieza] #tvm-lienzo[data-vh="partitura"] { overflow:hidden; border-radius:1.2rem; box-shadow:0 .8em 2em #06192740; }
 html[data-sala-pieza] .tvm-tiempo { display:none; }
 .tvm-oso { position:absolute; width:min(12vw,20vh); left:33%; bottom:10svh; }
-.tvm-oso svg { display:block; width:100%; overflow:visible; }
 @media (max-width:900px), (max-height:460px), (min-aspect-ratio:22/9) { .tvm-oso { display:none; } }
 html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 
@@ -12406,18 +12314,16 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 }
 
 /* 154–160 · Talleres de la Galería del valle */
-#dh-taller {
-  position:relative; display:flex; align-items:center; gap:11px; justify-self:center;
-  background:#ffedcb; color:#15383c; border:1px solid #fffbdd; border-radius:16px;
-  padding:7px 16px 7px 8px; font:750 .98rem/1.22 var(--sans); text-align:left; cursor:pointer;
-  margin-top:12px; width:min(100%,24rem); box-shadow:0 4px 14px #0516274d,inset 0 -3px #e8c592;
+#dh-taller:not([hidden]) {
+  display:flex; align-items:center; gap:12px; width:100%; min-height:max(56px,var(--toque)); padding:6px 16px 6px 9px;
+  background:var(--s2); color:var(--txt); border:1px solid var(--marco-galeria); border-radius:16px;
+  font:700 .98rem/1.22 var(--sans); text-align:left; cursor:pointer;
 }
-#dh-taller:active { box-shadow:inset 0 2px 3px #56330b33; }
+#dh-taller:is(:hover,:focus-visible) { border-color:var(--naranja-txt); }
 #dh-taller[aria-busy="true"] { cursor:progress; }
-#dh-sello { display:grid; place-items:center; width:41px; aspect-ratio:1; flex:none; border-radius:12px; background:#17363b; }
-#dh-sello svg { width:36px; height:32px; }
+#dh-sello { display:block; width:44px; flex:none; }
 #dh-taller > svg { margin-left:auto; flex:none; }
-#dh-aviso { color:#fff5dc; font-size:.9rem; }
+#dh-aviso { color:var(--txt2); font-size:.9rem; }
 #dh-aviso:empty, #d-pauta :is(#dh-taller,#dh-aviso) { display:none; }
 #dh-taller:focus-visible, #dv-taller :focus-visible { outline:3px solid var(--naranja); outline-offset:3px; }
 #dh-objeto[data-suena] #dh-pieza-k { color:var(--naranja-txt,var(--naranja)); }
@@ -12589,45 +12495,13 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 @keyframes ed-nubes { to { transform: translateX(12px); } }
 
 /* 171–176 · Las obras, también en el álbum y la sala. */
-.h-const .hc-s0 { stop-color:#3b568f; }
-.h-const .hc-s1 { stop-color:#302659; }
-.h-const .hc-s2 { stop-color:#0f1b38; }
-.h-const .hc-v0 { stop-color:#bd939f; stop-opacity:.38; }
-.h-const .hc-aro,.h-const .hc-marca { stroke:#ffc66e; opacity:.88; }
-.h-const .hc-linea { stroke:#f4ddff; stroke-width:1; opacity:.75; }
-.h-const .hc-calido { stroke:#ffb451; opacity:.26; }
-/* Los cantos del río tienen color propio también en la sala y en el álbum. */
-.rio-canto > path:not(.h-piedra) { pointer-events: none; }
-#dh-lienzo .h-torre { overflow: hidden; border-radius: inherit; }
-#dh-objeto[data-arte="torre"] .dh-obra { background:#143846; padding:0 0 14px; align-self:start; }
-#dh-objeto[data-arte="torre"] #dh-lienzo { border-radius:17px 17px 0 0; }
-#dh-objeto[data-arte="torre"] #dh-taller { width:min(calc(100% - 24px),24rem); }
-@media (hover:hover) {
-  #dh-lienzo .h-piedra:not(.sel):hover { stroke:#ffeaaf; stroke-width:2.5; }
-}
-@keyframes rio-flotar { 0%,60%,100% { transform:translateY(0); } 32% { transform:translateY(1.8px); } 74%,88% { transform:translateY(3px); } }
-@keyframes rio-mirar { 64%,94% { transform:rotate(0); } 77%,87% { transform:rotate(-9deg); } }
-@keyframes rio-parpadear { 0%,30%,35%,100% { transform:scaleY(1); } 32%,33% { transform:scaleY(.1); } }
-@keyframes rio-fluir { to { transform:translateX(5px); opacity:.44; } }
-@keyframes rio-espuma { to { transform:translateY(2px); opacity:.6; } }
+@media (hover:hover) { #dh-lienzo .rio-canto:hover .h-piedra:not(.sel) { opacity:.9; } }
+/* Los reflejos del sol, en el agua de la foto. */
+.rio-boya { opacity:.5; }
+@keyframes rio-flotar { 0%,100% { transform:translateX(-4px); opacity:.18; } 50% { transform:translateX(5px); opacity:.62; } }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-boya { animation:rio-flotar 6s infinite ease-in-out; }
-  html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-oso { transform-origin:0 0; animation:rio-mirar 6s infinite ease-in-out; }
-  html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-ojos { transform-box:fill-box; transform-origin:center; animation:rio-parpadear 4.1s infinite; }
-  html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-agua, html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-corriente { animation:rio-fluir 2.8s infinite ease-in-out alternate; }
-  html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-corriente { animation-direction:alternate-reverse; }
-  html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-luces { animation:dv-luce 2s infinite ease-in-out alternate; }
-  html[data-efectos="todos"] :is(#dh-lienzo[data-visible],#dv-taller[open]) .rio-cascada { animation:rio-espuma .92s infinite alternate; }
 }
-.dh-lienzo .h-manta {
-  --ha-t1:#8ebdcc; --ha-t2:#538aaf; --ha-t3:#345996; --ha-t4:#232f6b; --ha-crudo:#fae7bf;
-}
-#dh-objeto[data-arte="manta"] .dh-horizonte { opacity:.8; }
-.h-manta .ha-cruz { stroke:#ffbd53; stroke-width:1.9; }
-.h-manta .ha-cruz-sombra { stroke-width:3.5; opacity:.74; }
-
-#dh-objeto[data-arte="partitura"] .dh-obra,#dh-objeto[data-arte="manta"] .dh-obra { padding-block-start:clamp(40px,6vw,84px); }
-#dh-taller { box-shadow:0 4px 0 #08263466,0 10px 24px #07172133; }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"] :is(#dh-objeto[data-visible],#tv-marco:not([hidden])) .ed-luces { animation:ed-destello 3s ease-in-out infinite alternate; }
   html[data-efectos="todos"] :is(#dh-objeto[data-visible],#tv-marco:not([hidden])) .ed-brisa { animation:ed-nubes 12s ease-in-out infinite alternate; }
@@ -12636,38 +12510,26 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 @keyframes gh-chimenea { from { transform:translate(3px,4px); opacity:0; } 38% { opacity:.88; } to { transform: translate(-8px,-7px); opacity:0; } }
 
 /* 177 · De la primera a la última pieza, sin recorrer las intermedias. */
-#dh-extremos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:18px; }
+#dh-extremos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; }
 #dh-extremos[hidden] { display:none; }
 #dh-extremos button {
-  display:grid; text-align:left; align-content:start; background:var(--s2); color:var(--txt);
-  border:1px solid var(--marco-galeria); border-radius:15px; overflow:hidden;
-  padding:0 0 12px; cursor:pointer; min-width:0;
+  display:grid; grid-template-columns:4.5rem minmax(0,1fr); column-gap:11px; align-content:center; padding:0 8px 0 0; min-width:0;
+  text-align:left; background:var(--s2); color:var(--txt); border:1px solid var(--marco-galeria); border-radius:15px; overflow:hidden; cursor:pointer;
 }
-#dh-extremos svg { display:block; width:100%; height:auto; margin-bottom:11px; }
-#dh-extremos span,#dh-extremos strong { padding-inline:14px; line-height:1.3; overflow-wrap:anywhere; }
-#dh-extremos span { font-size:.82rem; color:var(--txt2); }
-#dh-extremos strong { font:600 1.08rem/1.35 var(--serif); }
+#dh-extremos svg.foto { grid-row:1/3; display:block; width:100%; height:100%; min-height:3.75rem; }
+#dh-extremos span { align-self:end; font-size:.82rem; line-height:1.3; color:var(--txt2); }
+#dh-extremos strong { align-self:start; font:600 1rem/1.35 var(--serif); overflow-wrap:anywhere; }
+#dh-extremos .ex-canto { background-size:420% auto; background-position:22% 90%; }
+#dh-extremos :is(.foto-ex-dia,.foto-ex-noche) { background-size:auto 100%; background-position:5.4% 50%; }
+#dh-extremos .foto-ex-noche { background-position-x:34.6%; }
 #dh-extremos button:is(:hover,[aria-pressed=true]) { border-color:var(--naranja-txt); box-shadow:0 0 0 1px var(--naranja-txt); }
 #dh-extremos button:focus-visible { outline:3px solid var(--naranja-txt); outline-offset:3px; }
-@media (max-width:430px) {
-  #dh-extremos { gap:8px; }
-  #dh-extremos span,#dh-extremos strong { padding-inline:9px; }
-  #dh-extremos strong { font-size:1rem; }
-}
 @media (max-width:479px) {
+  #dh-extremos { gap:8px; }
+  #dh-extremos button { grid-template-columns:3.4rem minmax(0,1fr); column-gap:8px; }
   html[data-letra="muy-grande"] #dh-extremos:not([hidden]) { grid-template-columns:1fr; }
-  html[data-letra="muy-grande"] #dh-extremos svg { display:none; }
-  html[data-letra="muy-grande"] #dh-extremos button { padding-top:12px; }
 }
-@media (max-height:520px) and (orientation:landscape) {
-  #d-pauta #dh-extremos { grid-column:1/-1; margin-top:8px; }
-  #d-pauta #dh-extremos button {
-    grid-template-columns:minmax(0,32%) minmax(0,1fr); padding:6px;
-    align-content:center; align-items:center;
-  }
-  #d-pauta #dh-extremos svg { grid-row:1/3; margin:0; border-radius:8px; }
-  #d-pauta #dh-extremos :is(span,strong) { padding-inline:10px 3px; }
-}
+@media (max-height:520px) and (orientation:landscape) { #d-pauta #dh-extremos { grid-column:1/-1; margin-top:8px; } }
 /* 491 · El pronóstico con el valle: el pueblo con el mismo tiempo que anuncia el Diario. */
 #dia-tiempo { aspect-ratio: 23 / 10; margin-top: 12px; border-radius: 12px; background-color: var(--s2); background-position: 50% 50%; background-size: cover; }
 .tiempo-lluviosa-0 { background-image: url("foto-tiempo-lluviosa-0.webp"); } .tiempo-lluviosa-1 { background-image: url("foto-tiempo-lluviosa-1.webp"); }
@@ -14153,66 +14015,10 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
 @keyframes rv-lluvia { from {transform:translate(0,-6px);opacity:0} 22%,75% {opacity:1} to {transform:translate(-18px,48px);opacity:0} }
 @keyframes rv-senda { to {stroke-dashoffset:-12.5} }
 
-/* 368–369 · El viaje del río y la cámara del tiempo. La escena determina
-   el encuadre. La división y el recorrido son controles nativos. */
-#dh-galeria #dh-objeto:is([data-viaje],[data-hilos]):not([hidden]) {
-  --orilla:color-mix(in srgb,var(--txt) 56%,#4bd1c4);
-  --hilo:color-mix(in srgb,var(--orilla) 50%,transparent);
-  --acento-obra:#49a68a;
-  grid-template-columns:minmax(0,1fr);
-  grid-template-areas:"titulo" "obra" "leer" "taller" "aviso";
-  grid-template-rows:auto;
-  gap:0; padding:clamp(10px,1.8vw,24px);
-}
-#dh-objeto[data-viaje] :is(#dh-guia,#dh-interprete,#dh-unidad,.dh-indice) { display:none; }
-#dh-objeto[data-viaje] .dh-presenta { margin:0; padding:0; border:0; }
-#dh-objeto[data-viaje] #dh-nombre {
-  font:720 clamp(1.38rem,6.7vw,2.3rem)/1.12 var(--serif);
-  letter-spacing:-.045em; overflow-wrap:anywhere; margin:.15em 0 .48em;
-}
-#dh-objeto[data-viaje] .dh-obra {
-  aspect-ratio:560/440; padding:0; width:100%; max-width:40rem; align-self:center; justify-self:center;
-  display:block; border:0; margin:0; overflow:hidden; position:relative; border-radius:17px;
-}
-#dh-objeto[data-viaje] #dh-lienzo { border-radius:inherit; height:100%; }
-#dh-objeto[data-viaje] #dh-lienzo:focus-visible { outline-offset:-4px; }
-#dh-galeria #dh-objeto[data-viaje] #dh-lienzo svg { max-height:none; height:100%; width:100%; display:block; }
-#dh-objeto[data-viaje] .dh-obra::after {
-  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-  background:url("/grano.png"); opacity:.14; mix-blend-mode:soft-light;
-}
-#dh-objeto[data-viaje] .dh-controles { display:flex; flex-direction:column; container-type:inline-size; }
-#dh-objeto[data-viaje] #dh-pasos:not([hidden]) {
-  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
-  margin:6px 0 -5px; width:100%; gap:4px; text-align:center;
-}
-#dh-objeto[data-viaje] #dh-pasos button {
-  background:none; border:0; color:var(--txt); padding:0; box-shadow:none;
-}
-#dh-objeto[data-viaje] #dh-pasos button:enabled:is(:hover,:focus-visible) { background:var(--s2); color:var(--naranja-txt); }
-#dh-objeto[data-viaje] #dh-pasos button::before { background:currentColor; height:1.1rem; width:.7rem; }
+/* 368–369 · El viaje del río y la cámara del tiempo. La división y el recorrido son controles nativos. */
 #dh-mes-rio { font:660 clamp(1.15rem,5.8cqi,1.6rem)/1.11 var(--serif); letter-spacing:-.04em; text-wrap:balance; }
-#dh-objeto[data-viaje] #dh-ruta { order:1; padding:0; border:0; margin:0 auto; width:86%; }
-#dh-objeto[data-viaje=rio] #dh-recorrer { margin:0; padding:0; }
-#dh-objeto[data-viaje=rio] #dh-recorrer::-webkit-slider-runnable-track { background:linear-gradient(to right,var(--orilla) var(--oido),var(--s3) 0); height:4px; }
-#dh-objeto[data-viaje=rio] #dh-recorrer::-moz-range-track { background:linear-gradient(to right,var(--orilla) var(--oido),var(--s3) 0); height:4px; }
-#dh-viaje { order:2; }
-#dh-objeto[data-viaje] .dh-acciones { order:3; margin:0; }
-#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos { order:4; margin:0; }
-#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos svg { display:none; }
-#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos button { display:block; text-align:center; background:transparent; min-height:var(--toque); padding:6px; color:var(--txt); box-shadow:none; border-radius:14px; }
-#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos button[aria-pressed=true] { background:var(--s2); }
-#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos :is(strong,span) { display:block; padding:0; margin:0; }
-#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos span { font:600 .78rem/1.2 var(--sans); color:var(--txt2); text-transform:none; letter-spacing:normal; }
-#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos strong { font:690 .95rem/1.4 var(--sans); color:var(--txt); }
-#dh-objeto:is([data-viaje],[data-hilos]) #dh-taller {
-  grid-area:taller; width:100%; margin:12px 0 0; gap:10px; padding:5px 14px;
-  background:var(--s2); color:var(--txt); box-shadow:none; border:1px solid var(--marco-galeria);
-}
-#dh-objeto:is([data-viaje],[data-hilos]) #dh-taller:is(:hover,:focus-visible) { border-color:var(--naranja-txt); }
-#dh-objeto:is([data-viaje],[data-hilos]) #dh-aviso { grid-area:aviso; }
 #dh-cauda { margin:0; font:620 1rem/1.35 var(--sans); }
-#dh-cauda > div { display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:1px 12px; padding-block:6px; }
+#dh-cauda > div { display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:1px 12px; padding-block:4px; }
 #dh-cauda > div+div { border-top:1px solid var(--hilo); }
 #dh-cauda > div:last-child { font-size:1.12em; font-weight:760; }
 #dh-cauda dd { margin-inline-start:auto; font-weight:740; text-align:end; font-size:1.1em; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
@@ -14221,7 +14027,7 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
 #dh-objeto[data-viaje=camara] .dh-mandos { display:none; }
 #dh-cortina:not([hidden]) { position:absolute; inset:0; }
 #dh-cortina svg {
-  position:absolute; top:50%; left:clamp(24px,var(--division,50%),100% - 24px); padding:9px;
+  position:absolute; top:88%; left:clamp(24px,var(--division,50%),100% - 24px); padding:9px;
   width:max(46px,var(--toque)); height:max(46px,var(--toque)); transform:translate(-50%,-50%); border-radius:50%;
   background:#fff7df; box-shadow:0 3px 8px #10213245; color:#102d36; pointer-events:none;
 }
@@ -14254,28 +14060,6 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
   #dh-fechas label strong { flex:1 1 6rem; }
   #dh-diferencia svg { display:none; }
 }
-@media(min-width:800px), (min-width:720px) and (max-height:540px) {
-  #dh-galeria #dh-objeto:is([data-viaje],[data-hilos]):not([hidden]) {
-    grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); grid-template-rows:1fr auto auto auto 1fr;
-    grid-template-areas:"obra ." "obra titulo" "obra leer" "obra taller" "obra aviso"; gap:0 4%;
-  }
-  #dh-objeto:is([data-viaje],[data-hilos]) #dh-nombre { font-size:clamp(1.6rem,2.87vw,2.3rem); }
-  /* La ficha elegida crece hacia abajo sin cambiar la altura de las flechas. */
-  #dh-galeria #dh-objeto[data-hilos]:not([hidden]) {
-    grid-template-areas:"obra titulo" "obra leer" "obra ." "obra taller" "obra aviso";
-    grid-template-rows:auto auto 1fr auto auto;
-  }
-}
-
-#dh-objeto:is([data-viaje],[data-hilos]) .dh-acciones:has(button:not([hidden])) { margin:7px 0 0; gap:8px; }
-#dh-objeto:is([data-viaje],[data-hilos]) .dh-acciones .enlace { flex:1 1 9.5rem; padding-inline:.55rem; }
-#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos:not([hidden]) { margin-top:8px; }
-#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos button span {
-  position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden;
-}
-#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos button { border:none; text-decoration:underline; text-underline-offset:.25rem; }
-#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos button[aria-pressed=true] { color:var(--naranja-txt); text-decoration:none; }
-#dh-objeto:is([data-viaje],[data-hilos]) #dh-extremos button strong { color:inherit; }
 #dh-fechas .rv-elegir {
   display:flex; align-items:center; justify-content:center; gap:7px; position:relative;
   min-height:var(--toque); width:calc(100% - 12px); max-width:10.5rem; padding-inline:6px;
@@ -14295,28 +14079,12 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-discreto],[data-oculta],[data-ligero],[data-reposo],[data-tv-duerme]) :is(#dh-lienzo[data-visible],#tv-marco.vis) {
-    & .rv-remo { transform-origin:179px 308px; animation:rv-remar 3.8s ease-in-out infinite; }
-    & .rv-barca { transform-origin:171px 379px; animation:rv-navegar 3.8s ease-in-out infinite; }
-    & .rv-onda { animation:rv-espuma 3.8s ease-in-out infinite; }
-    & .rv-reflejo { animation:rv-rizos 2.4s ease-in-out infinite alternate; transform-origin:0 10px; }
-    & .rv-aurora { animation:rv-cielo 9s ease-in-out infinite alternate; transform-origin:420px 0; }
+    & .rv-barca { animation:rv-navegar 3.8s ease-in-out infinite; }
   }
 }
-@keyframes rv-remar {
-  0%,100% { transform:rotate(6deg); }
-  43% { transform:translate(-3px,1px) rotate(-7deg); }
-  63% { transform:translate(-2px,-4px) rotate(-5deg); }
-  85% { transform:translate(1px,-4px) rotate(4deg); }
-}
-@keyframes rv-navegar {
-  0%,100% { transform:translate(-2px,1px) rotate(.7deg); }
-  48% { transform:translate(3px,-3px) rotate(-.7deg); }
-}
-@keyframes rv-espuma { 0%,100% { transform:translate(4px,2px); opacity:.7; } 55% { transform:translate(-6px,-3px); opacity:1; } }
-@keyframes rv-rizos { from { transform:scaleY(.84); opacity:.7; } to { transform:translateX(2px) scaleY(1.1); opacity:1; } }
-@keyframes rv-cielo { from { opacity:.66; transform:skewX(4deg); } to { opacity:1; transform:skewX(-6deg); } }
+@keyframes rv-navegar { 0%,100% { transform:translate(-.8px,.6px); } 48% { transform:translate(1px,-1.1px); } }
 
-.rv-reserva { display:grid; place-items:center; aspect-ratio:560/440; width:100%; color:#fff2db; background:linear-gradient(168deg,#25446e,#245b6b 56%,#194849); border-radius:inherit; font-weight:660; }
+.rv-reserva { display:grid; place-items:center; aspect-ratio:4/3; width:100%; color:#143640; background:#a9cfd6; border-radius:inherit; font-weight:660; }
 
 /* 370–371 · Un mes de estrellas o un tramo del tejido. */
 #dh-enfoque:not([hidden]) {
@@ -14333,9 +14101,9 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
   text-align:end; font-size:.87rem; color:var(--txt2); text-wrap:balance; overflow-wrap:anywhere;
 }
 #dh-suma strong { font:750 1rem/1.25 var(--sans); color:var(--txt); }
-#dh-lienzo .hv-foco .hc-linea { opacity:.1; }
-#dh-lienzo .hv-foco :is(.hc-tenue,.hc-media,.hc-viva,.hc-halo,.hc-nucleo-c,.hc-destello,.hc-titilan) { opacity:.36; }
-#dh-lienzo .hv-foco .hc-calido { opacity:.1; }
+#dh-lienzo .hv-foco .hc-linea { opacity:.2; }
+#dh-lienzo .hv-foco :is(.hc-tenue,.hc-media,.hc-viva,.hc-nucleo-c,.hc-destello,.hc-titilan) { opacity:.42; }
+#dh-lienzo .hv-foco :is(.hc-halo,.hc-calido) { opacity:.07; }
 @container (max-width:21rem) {
   #dh-suma { text-align:center; line-height:1.25; }
 }
@@ -14343,35 +14111,6 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
   html[data-efectos=todos]:not([data-discreto],[data-oculta],[data-ligero],[data-reposo]) #dh-lienzo[data-visible] .hv-foco .hv-trazo {
     animation:hv-unir .62s ease-out;
   }
-}
-
-#dh-galeria #dh-objeto[data-hilos] { --acento-obra:#9d93ea; }
-#dh-objeto[data-hilos] .dh-controles {
-  display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:16px;
-  container-type:inline-size;
-}
-#dh-objeto[data-hilos] .dh-controles > :not(.dh-mandos,#dh-ruta) { grid-column:1/-1; }
-#dh-objeto[data-hilos] .dh-mandos { align-self:end; margin:0; }
-#dh-objeto[data-hilos] #dh-ruta { padding:0; border:0; }
-#dh-objeto[data-hilos] #dh-pasos { margin:0; gap:6px; }
-#dh-objeto[data-hilos] #dh-detalle { margin:6px 0 0; min-height:0; }
-#dh-objeto[data-hilos]:not([data-elegida]) #dh-detalle { display:none; }
-#dh-objeto[data-hilos] #dh-extremos button span { position:static; clip-path:none; width:auto; height:auto; }
-#dh-objeto[data-hilos] #dh-extremos button { text-decoration:none; }
-#dh-objeto[data-hilos] #dh-extremos strong { text-decoration:underline; text-underline-offset:.22em; }
-#dh-objeto[data-hilos] .dh-obra { align-self:stretch; padding:clamp(10px,1.5vw,22px); }
-#dh-objeto[data-arte=manta] .dh-obra { padding-block:clamp(32px,4.2vw,58px) 24px; }
-@container (max-width:21rem) {
-  #dh-enfoque:not([hidden]) { padding-bottom:10px; }
-  #dh-objeto[data-hilos] #dh-pieza-k { display:none; }
-  #dh-objeto[data-hilos] #dh-posicion { margin-inline:auto; }
-}
-@media (max-width:799px) and (min-height:541px), (max-width:719px) {
-  #dh-objeto[data-hilos] .dh-presenta { margin-bottom:9px; }
-  #dh-objeto[data-hilos] #dh-interprete { max-width:85px; }
-  #dh-objeto[data-hilos] #dh-nombre { margin:3px 0 4px; }
-  #dh-objeto[data-hilos] .dh-obra { margin-bottom:12px; }
-  #dh-galeria #dh-objeto[data-arte=constelacion] #dh-lienzo svg { max-height:min(22rem,40svh); }
 }
 
 @keyframes hv-unir {
@@ -17883,5 +17622,144 @@ html[data-efectos="todos"] .bo-repisa:nth-child(2) .bo-saco { animation-delay: .
 html[data-efectos="todos"] .bo-repisa:nth-child(3) .bo-saco { animation-delay: .1s; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .bo-saco[data-nuevo] { animation: bo-cae .9s ease-in .25s backwards; }
 html[data-efectos="ninguno"] .bo-saco::before { transition: none; }
+
+/* 493 · La galería del valle en 3D. El escenario de cada lámina es una foto del valle (valle3d/galeria.json) y los datos van encima, en las
+   medidas de la foto. Las seis comparten una sola maquetación: la escena, su nombre con el dato grande, los controles y el taller. */
+.foto-gal-cielo { background-color: #16245c; background-image: url("foto-gal-cielo.webp"); }
+.foto-gal-piedras { background-color: #5b8f8c; background-image: url("foto-gal-piedras.webp"); }
+.foto-gal-telar { background-color: #8a5a3a; background-image: url("foto-gal-telar.webp"); }
+.foto-gal-atril { background-color: #6f9a6a; background-image: url("foto-gal-atril.webp"); }
+.foto-gal-rio { background-color: #5d8f57; background-image: url("foto-gal-rio.webp"); }
+:is(.foto-oso-gal-camara, .foto-oso-gal-canoa, .foto-oso-gal-cielo, .foto-oso-gal-musica, .foto-oso-gal-ovillo, .foto-oso-gal-piedra, [class*="foto-mini-"]) { background-color: transparent; }
+.foto-oso-gal-camara { background-image: url("oso-gal-camara.webp"); } .foto-oso-gal-canoa { background-image: url("oso-gal-canoa.webp"); }
+.foto-oso-gal-cielo { background-image: url("oso-gal-cielo.webp"); } .foto-oso-gal-musica { background-image: url("oso-gal-musica.webp"); }
+.foto-oso-gal-ovillo { background-image: url("oso-gal-ovillo.webp"); } .foto-oso-gal-piedra { background-image: url("oso-gal-piedra.webp"); }
+[class*="foto-mini-"] { background-image: url("foto-minis.webp"); background-size: 800% 100%; background-position: 0 0; }
+.foto-mini-tronco { background-position-x: calc(100% / 7); } .foto-mini-constelacion { background-position-x: calc(200% / 7); } .foto-mini-torre { background-position-x: calc(300% / 7); }
+.foto-mini-manta { background-position-x: calc(400% / 7); } .foto-mini-estratos { background-position-x: calc(500% / 7); }
+.foto-mini-partitura { background-position-x: calc(600% / 7); } .foto-mini-pasaporte { background-position-x: 100%; }
+/* La primera y la última nota: el valle de mañana y de noche. */
+:is(.foto-ex-dia, .foto-ex-noche) { background-image: url("foto-luces.webp"); }
+.foto-ex-noche { background-color: #26406b; }
+
+.dh-emblema { width: 44px; height: 44px; flex: none; }
+#dh-vistas button { gap: 1px; min-height: max(76px, var(--toque)); }
+.dh-sec-t .dh-emblema { width: 40px; height: 40px; }
+
+:is(#dh-galeria, #d-pauta) .dh-objeto:not([hidden]) {
+  display: grid; align-items: start; grid-template-columns: minmax(0, 1fr); grid-template-areas: "anios" "obra" "titulo" "leer" "taller" "aviso";
+  padding: clamp(10px, 1.3vw, 20px); border: 1px solid var(--marco-galeria); border-radius: 26px; background: var(--s1);
+}
+:is(#dh-galeria, #d-pauta) .dh-anios:not([hidden]) {
+  grid-area: anios; display: flex; flex-wrap: nowrap; gap: 6px; margin: 0 0 10px; padding: 3px; max-width: 100%; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin;
+}
+/* La escena: sin marco ni relleno, con el alto que cabe en la ventana. */
+.dh-obra {
+  grid-area: obra; position: relative; isolation: isolate; overflow: hidden; min-width: 0; width: 100%; aspect-ratio: 1;
+  border-radius: 18px; box-shadow: 0 0 0 1px var(--marco-galeria);
+}
+#dh-lienzo { width: 100%; max-width: none; height: 100%; margin: 0; overflow: hidden; border-radius: inherit; }
+#dh-lienzo > svg { width: 133.4%; max-width: none; height: 100%; margin-left: -16.7%; }
+#dh-lienzo:focus-visible { outline: 3px solid #ffb354; outline-offset: -4px; }
+#dh-objeto[data-arte="tronco"] .dh-obra { aspect-ratio: 4 / 3; }
+#dh-objeto[data-arte="tronco"] #dh-lienzo > svg { width: 100%; margin-left: 0; }
+#dh-objeto[data-arte="partitura"] .dh-obra { aspect-ratio: 348 / 468; }
+#dh-objeto[data-arte="partitura"] #dh-lienzo > svg { width: 184%; margin-left: -24%; }
+
+.dh-presenta { grid-area: titulo; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; margin: 14px 0 12px; }
+.dh-tema { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#dh-nombre { order: 1; margin: 0; font: 580 clamp(1.3rem, 1.7vw, 1.7rem)/1.12 var(--serif); letter-spacing: -.03em; text-wrap: balance; overflow-wrap: anywhere; color: var(--txt); }
+#dh-unidad { order: 2; margin: 3px 0 6px; font: 740 clamp(1.45rem, 2vw, 2.05rem)/1.12 var(--sans); letter-spacing: -.035em; font-variant-numeric: tabular-nums; text-wrap: balance; color: var(--naranja-txt); }
+#dh-unidad small { display: block; margin-top: 3px; font-size: .56em; font-weight: 680; letter-spacing: -.01em; color: var(--txt2); }
+#dh-guia { order: 3; max-width: 38ch; margin: 0; font-size: .92rem; line-height: 1.42; text-wrap: pretty; color: var(--txt2); }
+#dh-interprete { flex: none; width: min(27%, 124px); pointer-events: none; }
+#dh-interprete svg { display: block; width: 100%; max-height: 148px; background-size: contain; }
+/* La cámara y el río traen su dato grande más abajo: la diferencia y el saldo del mes. */
+#dh-objeto[data-viaje] :is(#dh-unidad, .dh-indice) { display: none; }
+#dh-objeto[data-viaje] #dh-nombre { margin-bottom: 6px; }
+#dh-objeto[data-viaje="rio"] #dh-interprete svg { max-height: 118px; }
+#dh-objeto { --orilla: color-mix(in srgb, var(--txt) 56%, #4bd1c4); --hilo: color-mix(in srgb, var(--orilla) 50%, transparent); }
+
+.dh-controles { grid-area: leer; min-width: 0; container-type: inline-size; }
+#dh-objeto:not([data-viaje]) .dh-controles { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 16px; }
+#dh-objeto:not([data-viaje]) .dh-controles > :not(#dh-ruta, .dh-mandos) { grid-column: 1 / -1; }
+#dh-objeto[data-arte="partitura"] :is(#dh-ruta, .dh-mandos) { grid-column: 1 / -1; }
+#dh-objeto .dh-mandos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#dh-detalle { min-height: 0; margin: 10px 0 0; font-size: .92rem; line-height: 1.46; text-wrap: pretty; color: var(--txt2); }
+#dh-objeto[data-elegida] #dh-detalle { padding-left: 12px; border-left: 3px solid var(--naranja-txt); color: var(--txt); }
+.dh-acciones:has(button:not([hidden])) { margin-top: 6px; }
+#dh-objeto[data-viaje] .dh-controles { display: flex; flex-direction: column; }
+#dh-objeto[data-viaje] #dh-ruta { order: 1; }
+#dh-viaje { order: 2; }
+#dh-objeto[data-viaje] .dh-acciones { order: 3; }
+#dh-objeto[data-viaje] #dh-extremos { order: 4; }
+#dh-objeto[data-viaje] .dh-mandos { display: block; }
+#dh-objeto[data-viaje="camara"] .dh-mandos { display: none; }
+#dh-objeto[data-viaje] #dh-pasos:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px; margin: 0; text-align: center; }
+#dh-taller:not([hidden]) { grid-area: taller; margin: 14px 0 0; }
+#dh-aviso { grid-area: aviso; margin-top: 6px; }
+
+/* La primera y la última pieza. En las piedras y la partitura, con su imagen; en las demás, dos enlaces. */
+#dh-objeto:not([data-arte="torre"], [data-arte="partitura"]) #dh-extremos:not([hidden]) { gap: 8px; margin-top: 8px; }
+#dh-objeto:not([data-arte="torre"], [data-arte="partitura"]) #dh-extremos button { display: block; min-height: var(--toque); padding: 6px; border: 0; background: none; box-shadow: none; text-align: center; }
+#dh-objeto:not([data-arte="torre"], [data-arte="partitura"]) #dh-extremos svg { display: none; }
+#dh-objeto:not([data-arte="torre"], [data-arte="partitura"]) #dh-extremos :is(span, strong) { display: block; padding: 0; }
+#dh-objeto:not([data-arte="torre"], [data-arte="partitura"]) #dh-extremos strong { font: 690 .95rem/1.4 var(--sans); text-decoration: underline; text-underline-offset: .22em; }
+#dh-objeto:not([data-arte="torre"], [data-arte="partitura"]) #dh-extremos button[aria-pressed="true"] { border-radius: 14px; background: var(--s2); color: var(--naranja-txt); }
+
+@media (min-width: 800px), (min-width: 700px) and (max-height: 540px) {
+  #dh-galeria .dh-objeto:not([hidden]) {
+    grid-template-columns: minmax(0, 1.9fr) minmax(17.5rem, 1fr); grid-template-rows: auto auto auto 1fr auto auto; column-gap: clamp(18px, 2.2vw, 36px);
+    grid-template-areas: "obra titulo" "obra anios" "obra leer" "obra ." "obra taller" "obra aviso";
+  }
+  #dh-galeria #dh-objeto .dh-obra { aspect-ratio: 4 / 3; max-height: max(17rem, min(42rem, 80svh)); justify-self: center; width: min(100%, max(22.6rem, min(56rem, 106.6svh))); }
+  #dh-galeria #dh-objeto #dh-lienzo > svg { width: 100%; margin-left: 0; }
+  #dh-galeria .dh-presenta { margin-top: 4px; }
+}
+/* En el monitor, la escena baja hasta donde lleguen los controles: gana alto y se recorta un poco por los lados, donde no hay datos. */
+@media (min-width: 1280px) and (min-height: 700px) {
+  #dh-galeria #dh-objeto:not([data-arte="tronco"]) .dh-obra { align-self: stretch; aspect-ratio: auto; max-height: 720px; }
+  #dh-galeria #dh-objeto:not([data-arte="tronco"]) .dh-obra::before { content: ""; display: block; padding-top: 75%; }
+  #dh-galeria #dh-objeto:not([data-arte="tronco"]) #dh-lienzo { position: absolute; inset: 0; }
+}
+/* En el atril ampliado y en la tele, una pauta sobre su papel, sin la foto. */
+#d-pauta .dh-obra, #tvm-lienzo > .h-partitura.pauta { aspect-ratio: auto; background: #fbf0d8; }
+#d-pauta .dh-obra { height: auto; margin: 0 0 15px; }
+#d-pauta #dh-lienzo > svg { width: 100%; height: auto; max-height: 56dvh; margin: 0; background: none; }
+
+/* La manta: el bordado sobre el añil y el hilo que baja al ovillo. */
+.ha-rombos { fill: #f6e6c4; opacity: .5; }
+.ha-rombos-azul { fill: #1b2f6e; opacity: .36; }
+.ha-flor { fill: #fff8e4; opacity: .85; }
+.ha-hebra-sombra, .ha-hebra, .ha-hebra-luz { fill: none; stroke-linecap: round; }
+.ha-hebra-sombra { stroke: #1d0f06; stroke-width: 4.4; opacity: .3; } .ha-hebra { stroke: #2c5695; stroke-width: 2.8; } .ha-hebra-luz { stroke: #a3c6e8; stroke-width: .8; opacity: .85; }
+
+/* El río: los nombres en los letreros, la estela dorada y la canoa. */
+.rv-meses { fill: #5a2a12; font: 760 11.5px var(--sans); letter-spacing: -.01em; pointer-events: none; }
+.rv-meses .rv-cerca { font-size: 14.5px; }
+.rv-estela, .rv-estela-luz { fill: none; stroke: #ffe9a6; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; opacity: .3; pointer-events: none; }
+.rv-estela-luz { stroke: #ffdf7a; stroke-width: 3.6; stroke-dasharray: .1 8.4; opacity: 1; }
+.rv-elegido { fill: none; stroke: #ffb02e; stroke-width: 2.4; }
+.rv-embarcadero > :not(circle:last-child) { pointer-events: none; }
+@media (hover: hover) { .rv-embarcadero:not(.sel):hover > circle:last-child { fill: #fff6; } }
+@keyframes rv-llega { from { opacity: 0; transform: translateY(-5px); } }
+html:not([data-efectos="ninguno"]) #dh-lienzo .rv-bote { animation: rv-llega .4s ease-out; }
+#dh-cauda > div:last-child { align-items: center; }
+#dh-cauda > div:last-child dd { font-size: 1.36em; letter-spacing: -.03em; }
+/* La cámara: la raya, la punta del sendero y el rótulo de cada mitad. */
+.rv-linde { stroke: #fff6d9; stroke-width: 3; }
+.rv-camara .rv-cabeza { fill: #fff8dc; stroke: #d2621c; stroke-width: 2.6; }
+.rv-dia rect { fill: #10303d; opacity: .74; }
+.rv-dia text { fill: #fff8e6; font: 700 13.5px var(--sans); font-variant-numeric: tabular-nums; }
+/* En el teléfono la lámina se ve a dos tercios: lo escrito en ella crece. */
+@media (max-width: 799px) and (min-height: 541px), (max-width: 699px) {
+  .rv-dia { transform: scale(1.75); }
+  .rv-meses { font-size: 14px; letter-spacing: -.03em; } .rv-meses .rv-cerca { font-size: 17.5px; }
+  .hc-mes { font-size: 14px; }
+}
+/* La partitura: las notas que salen de la guitarra, solo mientras suena. */
+.dh-notas { fill: #173f3b; stroke: #173f3b; stroke-width: 1.6; opacity: 0; pointer-events: none; }
+#dh-objeto[data-suena] .dh-notas { opacity: 1; }
+.rio-canto ellipse { pointer-events: none; }
 
 :root { --fin-estilos: 1; }
