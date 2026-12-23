@@ -87,14 +87,17 @@ console.log('435 ·', PERSONAJES.length, 'vecinos y', figuras, 'figuras; el dire
 // ---------------------------------------------------------------- en la app
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const s = await servidor('anio');
+// Lo que se le da a cada espera: en el CI no hay tarjeta gráfica y cada cambio de hora se pinta despacio.
+const MARGEN = 45000;
 const viejos = '#montana .v-vecinos path.v-vo-pelo', nuevos = '#montana > .v-osos';
 async function conMotor(ancho, alto, hora) {
   const { p, abrir, foto, cerrar } = await pagina(b, s.url, { width: ancho, height: alto, dia: '2026-11-11', hora: String(hora), movil: ancho < 500 });
+  p.setDefaultTimeout(MARGEN);
   const avisos = [];
   p.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && /calle sigue/i.test(m.text()))) avisos.push(m.text()); });
   await abrir('/?motor=pixi');
-  const enMotor = () => p.waitForFunction(([v, n]) => document.querySelector(n) && !document.querySelector(v), [viejos, nuevos], { timeout: 30000 });
-  const enDibujo = () => p.waitForFunction(([v, n]) => document.querySelector(v) && !document.querySelector(n)?.checkVisibility(), [viejos, nuevos], { timeout: 12000 });
+  const enMotor = () => p.waitForFunction(([v, n]) => document.querySelector(n) && !document.querySelector(v), [viejos, nuevos], { timeout: MARGEN });
+  const enDibujo = () => p.waitForFunction(([v, n]) => document.querySelector(v) && !document.querySelector(n)?.checkVisibility(), [viejos, nuevos], { timeout: MARGEN });
   await enMotor();
   assert.equal(await p.locator('#montana .v-capa-vecino').count(), 0, 'quien se mueve no se dibuja dos veces');
   assert.equal(await p.locator('#montana [aria-hidden="true"].v-osos').count(), 1);
@@ -106,7 +109,7 @@ async function monitor() {
   // Otra hora: el turno nuevo entra sin volver al dibujo de antes.
   const relevo = await p.locator(nuevos).evaluate((c) => Number(c.dataset.relevo)), turno = await p.evaluate(() => document.documentElement.dataset.turno);
   await p.evaluate(() => { localStorage.setItem('libro.hora', '15'); window.libroCielo.aplicar(); });
-  await p.waitForFunction(([n, r]) => Number(document.querySelector(n)?.dataset.relevo) > r && Number(document.querySelector(n).dataset.quietos) > 4, [nuevos, relevo], { timeout: 30000 });
+  await p.waitForFunction(([n, r]) => Number(document.querySelector(n)?.dataset.relevo) > r && Number(document.querySelector(n).dataset.quietos) > 4, [nuevos, relevo], { timeout: MARGEN });
   assert.notEqual(await p.evaluate(() => document.documentElement.dataset.turno), turno);
   assert.equal(await p.locator(viejos).count(), 0);
   // Con menos efectos vuelven los de siempre, quietos; al recuperarlos, los nuevos.
@@ -128,8 +131,9 @@ const comoVan = (p) => p.evaluate(() => ({
 }));
 async function montana() {
   const { p, abrir, foto, cerrar } = await pagina(b, s.url, { width: 1920, height: 1080, dia: '2026-11-11', hora: '10' });
+  p.setDefaultTimeout(MARGEN);
   await abrir('/?motor=pixi');
-  await p.waitForSelector(cumbreEnMotor, { state: 'attached', timeout: 30000 });
+  await p.waitForSelector(cumbreEnMotor, { state: 'attached', timeout: MARGEN });
   await p.waitForFunction(() => /^tres/.test(document.querySelector('.m-viajero').dataset.pose));
   let r = await comoVan(p);
   assert.deepEqual(r.lienzos.map((l) => [l[0], l[1], l[3]]), [['m-viajero', true, 'true'], ['m-familia', true, 'true']]);
@@ -137,18 +141,18 @@ async function montana() {
   await foto('436-cumbre-1920');
   // Al redibujar no se quedan los de antes.
   await p.setViewportSize({ width: 1440, height: 900 });
-  await p.waitForFunction(() => Number(document.querySelector('#montana > svg')?.getAttribute('width')) <= 1440 && document.querySelector("#montana[data-osos='motor']"), null, { timeout: 15000 });
+  await p.waitForFunction(() => Number(document.querySelector('#montana > svg')?.getAttribute('width')) <= 1440 && document.querySelector("#montana[data-osos='motor']"), null, { timeout: MARGEN });
   assert.equal(await p.locator('#montana > canvas.osos-monte').count(), 2);
   // De noche «Tú» duerme en su carpa y los tres cierran los ojos; al atardecer, todos de espaldas.
   const hora = (h) => p.evaluate((x) => { localStorage.setItem('libro.hora', x); window.libroCielo.aplicar(); }, String(h));
   await hora(23.5);
-  await p.waitForFunction(() => document.querySelector('.m-viajero')?.dataset.pose === 'carpa' && document.querySelector('.m-viajero').hidden, null, { timeout: 15000 });
+  await p.waitForFunction(() => document.querySelector('.m-viajero')?.dataset.pose === 'carpa' && document.querySelector('.m-viajero').hidden, null, { timeout: MARGEN });
   assert.equal((await comoVan(p)).svg[1], 'visible', 'la carpa es la de siempre');
   await hora(17.75);
-  await p.waitForFunction(() => /^espalda/.test(document.querySelector('.m-viajero')?.dataset.pose) && /grande:espalda/.test(document.querySelector('.m-familia').dataset.pose), null, { timeout: 15000 });
+  await p.waitForFunction(() => /^espalda/.test(document.querySelector('.m-viajero')?.dataset.pose) && /grande:espalda/.test(document.querySelector('.m-familia').dataset.pose), null, { timeout: MARGEN });
   // Con menos efectos, el SVG de siempre.
   await p.evaluate(() => { document.documentElement.dataset.efectos = 'esenciales'; });
-  await p.waitForFunction(() => !document.querySelector('.osos-monte'), null, { timeout: 12000 });
+  await p.waitForFunction(() => !document.querySelector('.osos-monte'), null, { timeout: MARGEN });
   r = await comoVan(p);
   assert.deepEqual(r.svg, ['visible', 'visible', 'visible']);
   await cerrar();
