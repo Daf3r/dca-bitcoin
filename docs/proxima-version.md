@@ -154,7 +154,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 - **87. El libro que se abre**. Tu historia como un libro de esos que se levantan al abrirlos. Cada capítulo es un día importante: la primera compra, el millón, la mejor racha. Pasas la página y se arma otra escena.
 - **88. La medalla se va tallando**. La próxima medalla no sale de golpe. Está en el taller y se ve cuánto le falta: primero es madera con el dibujo a lápiz y se termina con tu compra número cien.
-- **89. El mismo lugar, el primer día y hoy**. La misma cámara, con todo como estaba tu primer día y como está hoy. Vale para cualquier fecha de tu historia.
+- **89. El mismo lugar, el primer día y hoy** (hecha en el [486](campamentos/486-el-mismo-lugar.md)). La misma cámara, con todo como estaba tu primer día y como está hoy. Vale para cualquier fecha de tu historia.
 - **90. Cada parada con su letrero**. En cada meta que pasaste queda un letrero de madera con la cifra y el día. Al recorrer el sendero te los vas encontrando.
 - **91. La foto de fin de año** (hecha en el [469](campamentos/469-la-foto-de-fin-de-ano.md)). El 31 el fotógrafo junta a todos y saca una foto. Se cuelga en la pared, al lado de la del año anterior, y la siguiente ya tiene su marco esperando.
 

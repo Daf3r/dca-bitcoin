@@ -16523,6 +16523,7 @@ html[data-cielo="noche"] .foto-constancia { background-color: #26406b; backgroun
 .foto-observatorio { background-color: #20325f; background-image: url("foto-observatorio.webp"); }
 .foto-mercado { background-image: url("foto-mercado.webp"); }
 .foto-pelicula { background-image: url("foto-pelicula.webp"); }
+.foto-antes { background-image: url("foto-antes.webp"); }
 .foto-recuerdo-primera { background-image: url("foto-recuerdo-primera.webp"); }
 .foto-recuerdo-campamento { background-image: url("foto-recuerdo-campamento.webp"); }
 .foto-recuerdo-sendero { background-image: url("foto-recuerdo-sendero.webp"); }
@@ -16537,6 +16538,7 @@ html[data-cielo="noche"] #const-mirador .cs-foto { padding-top: 0; }
 @media (prefers-reduced-motion: no-preference) {
   html[data-efectos="todos"]:not([data-ligero], [data-oculta]) :is(#ob-abrir, .dh-peli, #dia-grabado)[data-visible] .foto { animation: foto-respira 18s ease-in-out infinite alternate; }
 }
+.dh-peli > .foto-antes { width: 10rem; aspect-ratio: 160 / 103; border-radius: 16px; }
 .dh-peli > .foto-pelicula { background-size: 146%; background-position: 40% 92%; width: 10rem; aspect-ratio: 160 / 103; border-radius: 16px; }
 
 /* 444 · Anotar en el monitor: a la izquierda lo que se escribe, a la derecha la foto del valle, el día y la nota. En el teléfono las dos
@@ -17616,5 +17618,64 @@ html[data-cielo="noche"] .d-pelicula[data-tres] { background: #14213f; }
   .d-pelicula[data-tres] .pe-fechas { margin: -13px 0 2px; }
 }
 @media (forced-colors: active) { .d-pelicula[data-tres] :is(.pe-ctl, .pe-cerrar) { border: 1px solid CanvasText; } }
+
+/* 486 · El mismo lugar en dos días: dos fotos del valle, una encima de la otra, y una raya que se arrastra. La de encima va en una ventana
+   que se corre con la raya mientras la foto se corre al revés: así solo se mueven con `transform` y la foto no se desplaza. */
+#d-antes { --x: 50%; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: #7fb9bd; color: #fffaf0; }
+html[data-cielo="noche"] #d-antes { background: #14213f; }
+#d-antes[open] { display: flex; flex-direction: column; }
+#d-antes::backdrop { background: none; backdrop-filter: none; }
+#d-antes .ay-valle { position: absolute; inset: 0; visibility: hidden; }
+.ay-fotos, .ay-corte, .ay-raya, .ay-fotos canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ay-fotos { opacity: 0; }
+#d-antes[data-lista] .ay-fotos { opacity: 1; }
+.ay-corte { overflow: hidden; transform: translateX(calc(var(--x) - 100%)); }
+.ay-antes { transform: translateX(calc(100% - var(--x))); }
+.ay-raya { transform: translateX(var(--x)); pointer-events: none; }
+.ay-raya::before { content: ""; position: absolute; inset: 0 auto 0 -1.5px; width: 3px; background: #fffaf0; box-shadow: 0 0 0 1px rgb(8 22 40 / .28), 0 0 14px rgb(8 22 40 / .45); }
+.ay-raya i { position: absolute; left: 0; top: 71%; display: grid; place-items: center; width: 60px; height: 60px; margin: -30px; border-radius: 50%; background: #fffaf0; color: #0a3640; box-shadow: 0 0 0 1px rgb(8 22 40 / .2), 0 8px 22px -6px rgb(0 15 24 / .7); }
+.ay-raya svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* El control es un deslizador de verdad, transparente y del tamaño de la foto. Se pasa 24 px por cada lado: el centro de su tirador llega a los bordes. */
+.ay-rango { position: absolute; left: -24px; top: 0; width: calc(100% + 48px); height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: none; -webkit-appearance: none; appearance: none; }
+.ay-rango::-webkit-slider-runnable-track { height: 100%; }
+.ay-rango::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 48px; height: 100%; }
+.ay-rango::-moz-range-thumb { width: 48px; height: 100%; border: 0; }
+.ay-fotos:has(+ .ay-rango:focus-visible) .ay-raya i { outline: 3px solid #ffd58c; outline-offset: 4px; box-shadow: 0 0 0 4px #0a3640, 0 8px 22px -6px rgb(0 15 24 / .7); }
+.ay-cab, .ay-dias { position: relative; pointer-events: none; text-shadow: var(--v3-filo); }
+.ay-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
+.ay-cab::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: min(17rem, 44dvh); background: linear-gradient(180deg, rgb(8 22 40 / .4), rgb(8 22 40 / .2) 52%, transparent); }
+#d-antes .ay-cab h2 { position: relative; margin: 0; padding-top: 13px; font: 400 1.125rem/1.2 var(--serif); }
+#d-antes .cierre-libro { position: relative; flex: none; width: 52px; height: 52px; margin: 0; border: 0; color: #f4fffb; pointer-events: auto; }
+#d-antes :is(.cierre-libro, .ay-barra) {
+  background: linear-gradient(180deg, #17525bf2, #0a3640f2 46%, #082c36f2);
+  box-shadow: inset 0 1px 0 #d8fff852, inset 0 0 0 1px #8fe6d62e, 0 2px 5px #0010187a, 0 18px 38px -14px #000f18c2;
+}
+.ay-dias { display: flex; justify-content: space-between; gap: 16px; padding: 2px max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
+#d-antes .ay-lado { flex: 0 1 24rem; min-width: 0; margin: 0; container-type: inline-size; }
+.ay-der { text-align: right; }
+.ay-lado span { display: block; font: 400 1rem/1.3 var(--serif); color: #fbeecb; text-wrap: balance; }
+#d-antes .ay-lado b { display: block; color: #fffaf0; font: 300 clamp(1rem, min(12cqi, 92cqi / ((var(--n, 7) + 5) * 0.55)), 2.75rem) / 1.12 var(--sans); letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+#d-antes[data-sin-antes] .ay-izq, #d-antes[data-sin-hoy] .ay-der { opacity: 0; }
+.ay-barra { position: relative; align-self: center; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 18px; max-width: calc(100vw - 24px); margin: auto 0 max(18px, env(safe-area-inset-bottom)); padding: 8px 24px; border-radius: 34px; }
+.ay-barra label { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 12px; color: #d9efea; font-size: 1rem; }
+#d-antes .ay-fecha { width: auto; min-height: var(--toque); margin: 0; padding: 0 12px; border: 0; border-radius: 16px; background: #ffffff1c; color: #fff; color-scheme: dark; font: 640 1.0625rem/1 var(--sans); }
+#d-antes .ay-primero { min-height: var(--toque); margin: 0; padding: 0 4px; color: #ffd58c; }
+#d-antes .ay-primero[hidden] { display: none; }
+#d-antes :is(button, .ay-fecha):focus-visible { outline: 3px solid #ffd58c; outline-offset: 2px; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-antes[open] { animation: pe-entra .3s ease-out; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) :is(.ay-fotos, .ay-lado) { transition: opacity .35s ease-out; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-antes[data-llega] :is(.ay-corte, .ay-antes, .ay-raya) { transition: transform 1.4s cubic-bezier(.45, .05, .2, 1); }
+@media (min-width: 1100px) and (min-height: 521px) {
+  .ay-cab { padding: 26px 32px 0 44px; }
+  #d-antes .ay-cab h2 { font-size: 1.25rem; }
+  .ay-dias { padding: 2px 44px 0; }
+  .ay-lado span { font-size: 1.125rem; }
+  .ay-barra { margin-bottom: 26px; }
+}
+/* De pie, la barra puede llevar dos renglones: el tirador va más arriba. Acostado, las cifras son chicas para no tocar la cumbre. */
+@media (max-width: 700px) { .ay-raya i { top: 60%; } }
+@media (max-width: 340px) { #d-antes .ay-cab h2 { font-size: 1rem; } }
+@media (max-height: 520px) { .ay-cab { padding-top: max(10px, env(safe-area-inset-top)); } .ay-dias { margin-top: -14px; } #d-antes .ay-der { margin-right: 62px; } #d-antes .ay-lado b { font-size: clamp(1rem, 92cqi / ((var(--n, 7) + 5) * 0.55), 1.375rem); } .ay-raya i { top: 60%; } .ay-barra { margin-bottom: max(10px, env(safe-area-inset-bottom)); padding-block: 2px; } }
+@media (forced-colors: active) { .ay-raya::before { background: CanvasText; } .ay-raya i, #d-antes :is(.cierre-libro, .ay-barra) { border: 2px solid CanvasText; } }
 
 :root { --fin-estilos: 1; }

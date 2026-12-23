@@ -91,6 +91,8 @@
 {"nombre":"foto-ano-1","an":1920,"al":1420,"dia":{"navidad":true,"turno":"f31-foto","anio":"2025 frente"},"foto":{"t":13,"p":[-34.6,3.6,117.4],"o":[-34.6,3.5,102],"fov":52.6,"horas":["dia"],"altitud":0.62,"reparto":{"osos":[],"cosas":[],"sin":["tu"]}}},
 {"nombre":"foto-ano-2","an":1920,"al":1420,"dia":{"navidad":true,"turno":"f31-foto","anio":"2026 frente"},"foto":{"t":13,"p":[-34.6,3.6,117.4],"o":[-34.6,3.5,102],"fov":52.6,"horas":["dia"],"altitud":0.62,"reparto":{"osos":[],"cosas":[],"sin":["tu"]}}},
 {"nombre":"foto-ano-3","an":1920,"al":1420,"dia":{"navidad":true,"turno":"f31-foto","anio":"2027 frente"},"foto":{"t":13,"p":[-34.6,3.6,117.4],"o":[-34.6,3.5,102],"fov":52.6,"horas":["dia"],"altitud":0.62,"reparto":{"osos":[],"cosas":[],"sin":["tu"]}}},
+{"nombre":"foto-antes-ayer","an":800,"al":515,"dia":{},"foto":{"t":28,"p":[-6,26,150],"o":[2,24.4,40],"fov":29,"horas":["dia"],"altitud":0,"banderas":[0,0]}},
+{"nombre":"foto-antes-hoy","an":800,"al":515,"dia":{"teleferico":true},"foto":{"t":28,"p":[-6,26,150],"o":[2,24.4,40],"fov":29,"horas":["dia"],"altitud":0.86}},
 {"nombre":"foto-franja-dia","an":2240,"al":320,"dia":{},"foto":{"t":6,"p":[-2,9,190],"o":[0,7.5,0],"fov":11,"horas":["dia"]}},
 {"nombre":"foto-franja-tarde","an":2240,"al":320,"dia":{},"foto":{"t":6,"p":[-2,9,190],"o":[0,7.5,0],"fov":11,"horas":["tarde"]}},
 {"nombre":"foto-franja-noche","an":2240,"al":320,"dia":{},"foto":{"t":6,"p":[-2,9,190],"o":[0,7.5,0],"fov":11,"horas":["noche"]}}

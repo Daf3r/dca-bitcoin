@@ -10,6 +10,7 @@
 import { bosqueFamiliar, PELICULA_MS, altitud, satsEnAltitud, diaDeFecha, diaPelicula, entero, fechaLarga, hayAurora, hoyISO, mesesDelLibro, aniosDelLibro, peliculaAscenso, primeraCompra, textosPelicula } from './lib.js';
 import { dibujarMontana, escalaDe, fotograma } from './montana.js';
 import { $, R, S, reducido, vozLibro } from './estado.js';
+import { avisar } from './avisar.js';
 import { diaVista, pintarMontana } from './pintar.js';
 import { enTV } from './tv.js';
 
@@ -227,3 +228,18 @@ dlg.addEventListener('close', () => {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && jugando) detener(false); });
 window.addEventListener('efectos', () => { if (!abierta) return; if (reducido()) detener(false); pintarBoton(); });
 document.addEventListener('libro:tv', () => { if (abierta) dlg.close(); });
+
+// (486) «El mismo lugar, el primer día y hoy»: su tarjeta va junto a la de la película y sale solo con el valle en 3D, que es quien hace las dos
+// fotos. Su ventana está en antes-y-hoy.js, que se pide la primera vez que se abre.
+const lugar = () => { $('dh-lugar').hidden = !(document.documentElement.hasAttribute('data-tresd') && hayPelicula()); };
+document.addEventListener('libro:montana', lugar);
+new MutationObserver(lugar).observe(document.documentElement, { attributeFilter: ['data-tresd'] }); // el 3D se enciende, se apaga o se va a su ventanita
+let dosDias = null;
+$('dh-lugar-ver').addEventListener('click', async () => {
+  try {
+    const url = new URL('./antes-y-hoy.js', import.meta.url);
+    url.search = new URL(import.meta.url).search;
+    dosDias ??= await import(url.href);
+  } catch { avisar('No se pudieron abrir los dos días. Vuelve a tocar el botón.', null, true); return; }
+  if (!dosDias.abrir()) lugar();
+});

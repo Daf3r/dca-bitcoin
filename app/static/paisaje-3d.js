@@ -13,9 +13,9 @@ const raiz = document.documentElement, host = $('montana'), escena = host.parent
 const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-tv') && !raiz.hasAttribute('data-sin');
 /** Lo que toca hoy en el valle, con el traje de quien sube y los cumpleaños. */
 export const hoyDelValle = () => diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy() });
-/** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js) o cuenta la película (pelicula-3d.js), quien tiene el lienzo.
- * `margen`: lo que dejan libre sus textos, arriba y abajo; `dia`: lo que se ve, si no es hoy.
- * @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void, ventana?: Window, margen?: () => [number, number], dia?: () => object } | null} */
+/** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js), cuenta la película (pelicula-3d.js) o posa (antes-y-hoy.js), quien tiene
+ * el lienzo. `margen`: lo que dejan libre sus textos, arriba y abajo; `dia`: lo que se ve, si no es hoy; `quieto`: no se pinta solo, se retrata.
+ * @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void, ventana?: Window, margen?: () => [number, number], dia?: () => object, quieto?: boolean } | null} */
 let fuera = null;
 let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, fallos = 0;
 /** «Tu cuenta» dice si ya se ve, si espera o si aquí no se puede. */
@@ -221,6 +221,7 @@ function alDiario() {
 function alDia() {
   if (!valle) { encender(); return; }
   if (!permitido()) { apagar(); return; }
+  if (fuera?.quieto) { descansa(); return; }
   valle.cambiaHora(HORA[raiz.dataset.cielo]);
   valle.ponDia(fuera?.dia?.() ?? hoyDelValle());
   descansa();
@@ -228,7 +229,7 @@ function alDia() {
 /** El valle se para si no se ve. En un teléfono, también mientras la página se desliza, como el dibujo (efectos.js: `data-desliza`): retoma
  * donde iba al soltar. En el PC sigue vivo, que va sobrado. */
 function descansa() {
-  valle?.pausa((!fuera && (raiz.hasAttribute('data-escena-fuera') || (valle.ligero && escena.hasAttribute('data-desliza')))) || (!fuera?.ventana && raiz.hasAttribute('data-reposo')));
+  valle?.pausa(fuera?.quieto || (!fuera && (raiz.hasAttribute('data-escena-fuera') || (valle.ligero && escena.hasAttribute('data-desliza')))) || (!fuera?.ventana && raiz.hasAttribute('data-reposo')));
 }
 /** Muda el lienzo a la ventana del recorrido, o de vuelta a la portada con `null`. Devuelve el valle, si está. Con una `ventana` aparte, la página
  * se queda con el dibujo de siempre hasta que vuelva. @param {typeof fuera} suyo */

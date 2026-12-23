@@ -3,7 +3,7 @@ import json
 import os
 import sys
 
-from PIL import Image, ImageChops, ImageEnhance
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(AQUI, '../app/static')
@@ -66,6 +66,23 @@ for nombre, (calidad, luz, color, corte) in FOTOS.items():
         nombre += '-grande'
     foto.save(os.path.join(APP, f'foto-{nombre}.webp'), quality=calidad, method=6)
     print(nombre, foto.size)
+
+# (486) «El mismo lugar»: la mitad izquierda es del primer día y la derecha, de hoy, con la raya que se arrastra.
+rutas = [os.path.join(sys.argv[1], f'foto-antes-{k}.png') for k in ('ayer', 'hoy')]
+if all(map(os.path.exists, rutas)):
+    foto, hoy = (Image.open(r).convert('RGB') for r in rutas)
+    (w, h), G = foto.size, 4
+    foto.paste(hoy.crop((w // 2, 0, w, h)), (w // 2, 0))
+    raya = Image.new('L', (w * G, h * G), 0)
+    trazo = ImageDraw.Draw(raya)
+    x, y, r = w * G // 2, round(h * G * .7), 46 * G
+    trazo.rectangle((x - 4 * G, 0, x + 4 * G, h * G), fill=255)
+    trazo.ellipse((x - r, y - r, x + r, y + r), fill=255)
+    for s in (-1, 1):
+        trazo.line([(x + s * 12 * G, y - 13 * G), (x + s * 25 * G, y), (x + s * 12 * G, y + 13 * G)], fill=0, width=6 * G, joint='curve')
+    foto.paste(Image.new('RGB', (w, h), '#fffaf0'), (0, 0), raya.resize((w, h), Image.LANCZOS))
+    foto.save(os.path.join(APP, 'foto-antes.webp'), quality=76, method=6)
+    print('antes', foto.size)
 
 # El sendero encendido del mapa de metas, solo: lo que cambia entre la foto con el camino apagado y la misma con el camino en dorado.
 for hora in ('dia', 'tarde', 'noche'):
