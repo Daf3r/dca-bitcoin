@@ -10861,15 +10861,15 @@ try {
       await v.p.waitForTimeout(900);
       const inv = await v.p.evaluate(async () => {
         const n = document.getElementById('pestanas'), svg = n.querySelector('.pe-oso-v');
-        // El SVG sigue detrás de la barra. La intersección incluye el recorte
-        // del padre, así comprobamos la parte que puede tapar un control.
+        // (440) La ventana del osito: asoma sobre la barra y solo la patita se
+        // apoya en su canto (un sexto de su alto), sin llegar a los controles.
         const vista = await new Promise((fin) => new IntersectionObserver(([entrada], obs) => {
           obs.disconnect();
           fin(entrada.intersectionRect);
         }).observe(svg));
         const o = svg.getBoundingClientRect(), a = document.getElementById('anotar').getBoundingClientRect(), nr = n.getBoundingClientRect();
         const pisa = (r) => vista.left < r.right - 1 && vista.right > r.left + 1 && vista.top < r.bottom - 1 && vista.bottom > r.top + 1;
-        if (vista.width < 38 || vista.height < 20 || vista.bottom > nr.top + 1) throw new Error(`Recorte del farolero fuera de la barra: ${JSON.stringify(vista)}`);
+        if (vista.width < 38 || vista.height < 20 || vista.bottom > nr.top + o.height / 6 + 1) throw new Error(`Recorte del farolero fuera de la barra: ${JSON.stringify(vista)}`);
         return { otro: n.querySelectorAll('.pe-oso').length, alto: Math.round(o.height), junto: Math.round(a.left - o.right), sobreDock: Math.round(o.bottom - nr.top), dentro: o.left >= 0,
           pisaBotones: [...n.querySelectorAll('button .pe-ico, button .pe-txt')].some((e) => pisa(e.getBoundingClientRect())), pisaCifras: ['saldo', 's-valor', 'precio'].some((id) => { const e = document.getElementById(id); return e && pisa(e.getBoundingClientRect()); }) };
       });
