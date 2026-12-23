@@ -61,17 +61,21 @@ function medirGL(memoria) {
   const g = WebGL2RenderingContext.prototype;
   const m = { pintadas:0 };
   window.medidaGL = m;
+  // 437 · Cada lámina recuerda en qué encuadre nació: una fuga es una de hace dos encuadres o más que sigue viva. El total no sirve
+  // para eso: el humo, las aves y los osos que se giran suben su dibujo la primera vez que se ven, y cambia de una vuelta a otra.
+  const nacidas = new Map();
+  window.encuadreGL = { ahora:0, viejas:() => [...nacidas.values()].filter((n) => n<=window.encuadreGL.ahora-2 && n>0).length };
   for (const tipo of ['Texture','Buffer','Program','Framebuffer','VertexArray']) {
     m[tipo] = 0;
     const vivos = new WeakSet();
     const crear = g['create'+tipo], borrar = g['delete'+tipo];
     g['create'+tipo] = function(...args) {
       const obj = crear.apply(this,args);
-      if (obj) { vivos.add(obj); m[tipo]++; }
+      if (obj) { vivos.add(obj); m[tipo]++; if (tipo==='Texture') nacidas.set(obj,window.encuadreGL.ahora); }
       return obj;
     };
     g['delete'+tipo] = function(obj) {
-      if (vivos.delete(obj)) m[tipo]--;
+      if (vivos.delete(obj)) { m[tipo]--; nacidas.delete(obj); }
       return borrar.call(this,obj);
     };
   }
@@ -136,6 +140,7 @@ async function vueltas(p) {
   const tabla = [];
   for (let v=0; v<3; v++) {
     for (const [width,height,h,dia] of [[390,844,6,'2026-02-18'],[844,390,14,'2026-09-09'],[768,1024,18,'2026-12-24'],[1280,800,21,'2026-12-24']]) {
+      await p.evaluate(()=>{ window.encuadreGL.ahora++; });
       await p.setViewportSize({ width,height });
       await p.evaluate(([hora,fecha])=>{
         localStorage.setItem('libro.dia',fecha);
@@ -159,14 +164,16 @@ async function vueltas(p) {
         const { pintadas:inicio } = window.medidaGL;
         await new Promise((ok)=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
         const { pintadas,...objetos } = window.medidaGL;
-        return { ...objetos, dibuja:pintadas>inicio };
+        return { ...objetos, viejas:window.encuadreGL.viejas(), dibuja:pintadas>inicio };
       });
       tabla.push(foto);
     }
   }
   console.log('Recursos al completar cada vuelta', JSON.stringify([tabla[3],tabla[7],tabla[11]]));
+  console.log('· láminas vivas (de encuadres anteriores)', tabla.map((t)=>`${t.Texture} (${t.viejas})`).join(' '));
+  assert.deepEqual(tabla.map((t)=>t.viejas), tabla.map(()=>0), 'cada encuadre suelta las láminas de los anteriores');
   for (let i=8; i<12; i++) {
-    for (const clave of ['Texture','Program','Buffer','VertexArray','Framebuffer']) {
+    for (const clave of ['Program','Buffer','VertexArray','Framebuffer']) {
       assert.ok(tabla[i][clave]<=tabla[i-4][clave], `Acumulación de ${clave} en la vuelta 3`);
     }
   }

@@ -43,4 +43,6 @@ La montaña es el eje y no se mueve. Detrás, cada plano va más cuanto más lej
 
 `tests/diecinueve_luz.mjs` (en el CI): la mirada no salta, los cuatro planos en su orden, la montaña quieta, el velo del saldo, «Esenciales» y el teléfono sin capas de más.
 
+`tests/resistencia_expedicion.mjs` contaba el total de láminas en la tarjeta gráfica y fallaba al azar desde el 435: el humo, las aves y los osos que se giran suben su dibujo la primera vez que se ven. Ahora mira en qué encuadre nació cada una y exige que no quede viva **ninguna** de los anteriores.
+
 Sin probar aquí: una tarjeta gráfica real con la app completa y Safari de iOS.
