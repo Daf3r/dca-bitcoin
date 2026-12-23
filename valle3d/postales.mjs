@@ -1,6 +1,6 @@
 // Fotos del valle en 3D para las tarjetas de la app: `node postales.mjs <lista.json> <carpeta>`. Cada toma es
 // { nombre, an, al, dia, foto }, y `foto` es lo que recibe `cuadro` (montar.js): { t, p, o, fov, horas, altitud, anda },
-// más `junto`. Sale en PNG.
+// más `junto` (contar desde un sitio) y `reparto` ({ osos, cosas, sin }: quién sale y quién no). Sale en PNG.
 import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -9,24 +9,66 @@ import { fileURLToPath } from 'node:url';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), [, , lista, carpeta] = process.argv;
 const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
-const entrada = `import { montar } from './montar.js';
-let v, lienzo;
+const entrada = `import * as T from 'three';
+import { TOMA } from './gestos.js';
+import { montar } from './montar.js';
+import { calidad, oso } from './osos.js';
+import { altura } from './terreno.js';
+import { UTILERIA } from './utileria.js';
+let v, lienzo, armado, puestos = [];
+const hechos = new Map();
+const cosa = ({ que, con = [], p = [0, 0, 0], r = [0, 0, 0], s = 1 }) => {
+  const g = new T.Group();
+  g.add(UTILERIA[que](...con));
+  g.position.set(...p);
+  g.rotation.set(...r);
+  g.scale.setScalar(s);
+  return g;
+};
+/** Los actores de una foto: osos y objetos en el valle. \`y\` nulo: sobre el suelo. */
+function reparte({ osos = [], cosas = [], sin = [] }) {
+  for (const f of puestos) f();
+  puestos = [];
+  for (const s of armado.osos.todos) if (sin === 'todos' || sin.includes(s.quien)) { const antes = s.obj.visible; s.obj.visible = false; puestos.push(() => { s.obj.visible = antes; }); }
+  const pon = (o, [x, y, z]) => { o.position.set(x, y ?? altura(x, z), z); armado.e.add(o); puestos.push(() => o.removeFromParent()); };
+  osos.forEach((q, i) => {
+    const k = q.quien + i;
+    if (!hechos.has(k)) hechos.set(k, oso(q.quien, { alto: q.alto ?? 3.4, fase: q.fase ?? i * 1.3 }));
+    const o = hechos.get(k), manos = q.manos?.map((m) => (typeof m === 'string' ? TOMA[m] : m));
+    o.obj.scale.setScalar((q.alto ?? 3.4) / 100);
+    o.obj.rotation.y = q.ry ?? 0;
+    if (q.guarda) o.guarda(true);
+    for (const n of q.prendas ?? []) o.viste(...[n].flat());
+    for (const [l, c] of q.da ?? []) { const g = o.da(l, cosa(c), manos[l]); puestos.push(() => g.removeFromParent()); }
+    for (const c of q.junto ?? []) { const g = cosa(c); o.obj.add(g); puestos.push(() => g.removeFromParent()); }
+    o.anima(q.t ?? 1, { ...q.pose, ...(manos && { manos }) });
+    pon(o.obj, q.p);
+  });
+  for (const c of cosas) { const g = cosa({ ...c, p: [0, 0, 0] }); pon(g, c.p); }
+}
 window.abre = async (an, al, dia) => {
   v?.destruye();
+  hechos.clear();
+  puestos = [];
+  calidad.detalle = 1.3;
   lienzo?.remove();
   lienzo = document.createElement('canvas');
   document.body.append(lienzo);
-  v = await montar(lienzo, { caja: () => [an, al], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia });
+  v = await montar(lienzo, { caja: () => [an, al], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia, alArmar: (a) => { armado = a; } });
 };
 // \`junto\`: la cámara y lo que mira, contados desde un sitio del valle («tu», un refugio) en vez de desde el centro.
-window.toma = ({ junto, ...q }) => {
+/** Una cabina del teleférico: se busca por cómo gira. */
+const cabina = () => { let c; armado.e.traverse((o) => { if (!c && o.isGroup && o.rotation.order === 'YXZ' && o.parent.userData.focos) c = o; }); return c.position.toArray(); };
+window.toma = ({ junto, reparto = {}, ...q }) => {
   if (junto) {
-    if (q.altitud !== undefined) v.cuadro(q);
-    const d = v.donde(junto);
+    if (q.altitud !== undefined || junto === 'cabina') v.cuadro({ ...q, p: undefined });
+    const d = junto === 'cabina' ? cabina() : v.donde(junto);
     q.p = q.p.map((n, i) => n + d[i]);
     q.o = q.o.map((n, i) => n + d[i]);
+    for (const x of [...(reparto.osos ?? []), ...(reparto.cosas ?? [])]) x.p = x.p.map((n, i) => (n === null ? null : n + d[i]));
   }
-  v.cuadro(q); 
+  reparte(reparto);
+  v.cuadro(q);
   return lienzo.toDataURL('image/png');
 };
 window.donde = (k) => v.donde(k);

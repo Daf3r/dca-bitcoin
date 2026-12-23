@@ -59,7 +59,8 @@ try {
       assert.ok(await estrella.evaluate(el=>{
         const r=el.getBoundingClientRect();
         const cara=document.querySelector('#const-mirador .cs-cara').getBoundingClientRect();
-        if(el.querySelector('svg').getBoundingClientRect().bottom>cara.top)return false;
+        const luz=el.querySelector('svg').getBoundingClientRect();
+        if(luz.bottom>cara.top && luz.left<cara.right)return false;
         return r.height>=48 && r.width>=48 && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)) &&
           ['const-postal','const-racha','t-constancia','salto-volver'].every(id=>{
             const otro=document.getElementById(id);

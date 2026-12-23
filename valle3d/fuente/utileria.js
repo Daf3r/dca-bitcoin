@@ -73,6 +73,30 @@ export const UTILERIA = {
     }
     return malla(m);
   },
+  /** Un mostrador con su mantel a cuadros; en metros, como la plaza. */
+  mostrador(w = 5) {
+    const m = new Modelo();
+    m.bloque(w, 0.94, 0.9, '#b9703c', { y: 0.47, r: 0.05 }).bloque(w + 0.2, 0.12, 1.16, '#d99a58', { y: 0.98, r: 0.05 });
+    for (let i = 0; i < Math.floor(w / 0.5); i++) m.bloque(0.03, 0.8, 0.03, '#8a4e24', { x: -w / 2 + 0.25 + i * 0.5, y: 0.46, z: 0.45, r: 0.01 });
+    return malla(m);
+  },
+  paraguas(a = ROJO, b = CREMA) {
+    const m = new Modelo(), N = 8;
+    m.cil(1, 1, 74, MAD2, { y: 26, n: 10 }).tubo([[0, -11, 0], [0, -15, 0], [-3, -18, 0], [-6, -15, 0]], 1.5, MAD, { n: 8, tramos: 10 }).cil(0.9, 0.3, 6, ORO, { y: 66, n: 8 });
+    for (let i = 0; i < N; i++) {
+      const g = new T.SphereGeometry(1, 6, 9, (i * 2 * PI) / N, (2 * PI) / N, 0, 1.25), p = g.attributes.position;
+      for (let k = 0; k < p.count; k++) { // el borde baja en onda, de varilla a varilla
+        const q = Math.acos(Math.min(1, p.getY(k))) / 1.25, u = (Math.atan2(p.getZ(k), -p.getX(k)) / ((2 * PI) / N) + 16) % 1;
+        p.setXYZ(k, p.getX(k) * 44, p.getY(k) * 25 + 38 + q ** 3 * sin(PI * u) * 3, p.getZ(k) * 44);
+      }
+      g.computeVertexNormals();
+      const d = g.clone(), ix = d.index.array;
+      for (let k = 0; k < ix.length; k += 3) [ix[k], ix[k + 1]] = [ix[k + 1], ix[k]];
+      d.computeVertexNormals();
+      m.pon(g, i % 2 ? a : b).pon(d, i % 2 ? '#a92c2a' : '#e6d6b8', { y: -0.5 });
+    }
+    return malla(m);
+  },
   moneda(r = 14) {
     const m = new Modelo();
     moneda(m, r, 4);

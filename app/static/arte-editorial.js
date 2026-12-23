@@ -1,5 +1,7 @@
 // Imprenta del valle. Los dibujos no reciben ningún texto del libro. Las tres
 // piezas coexisten en la página, cada una con su propia plancha de colores.
+import { foto } from './foto.js';
+
 const colores = {
   diploma: ['#448d96','#f7dfac','#ffb978','#b05437','#e27b40'],
   diario: ['#306589','#ffcb8a','#fc9168','#176964','#319484'],
@@ -144,52 +146,29 @@ export function billete(tipo) {
   </svg>`;
 }
 
-const senda = [[202,159],[168,147],[223,126],[180,108],[218,90],[188,72],[213,57],[208,33]];
-// La posición del caminante sigue la longitud recorrida del sendero.
+// El sendero de la foto (443), proyectado con la misma cámara con que se tomó.
+const senda = [[264.5,184.6],[272.1,165.8],[273.8,162.7],[277.9,159.6],[285.1,156.2],[296.1,152.5],[306.4,146.4],[294.2,141],[263.8,140.1],[209.5,135],[185.9,131.9],[177.3,128.9],[197,119.5],[233.1,109.3],[238.9,106.7],[238.7,101.8],[233.3,98.3],[203.9,95.5],[192.2,93.1],[186.8,90.3],[184.9,86.5],[213,75.8],[217.6,73.4],[218.8,70.9],[216.1,69.1],[209,67.3],[205,65.3],[201,62.2],[191.9,59.7],[189.7,58.5],[188.8,56.5],[192.2,50.8],[198.1,42.4]];
+/** Lo subido, en naranja sobre el camino, y «Tú» donde va. La posición sigue la longitud recorrida. */
 function camino(altitud) {
-  const longitudes=senda.slice(1).map(([x,y],i)=>Math.hypot(x-senda[i][0],y-senda[i][1]));
-  let resto=Math.max(0,Math.min(1,altitud))*longitudes.reduce((a,b)=>a+b,0);
-  let d='M'+senda[0];
-  for(const [i,len] of longitudes.entries()){
-    if(resto<=len || i===longitudes.length-1) {
-      const t=resto/len;
-      const [x,y]=senda[i].map((v,j)=>v+(senda[i+1][j]-v)*t);
-      return `<path d="M${senda.join('L')}" stroke="white" stroke-dasharray="2 6" stroke-width="2.3"/>
-        <path d="${d}L${x} ${y}" stroke="#ff943d" stroke-width="4"/>
-        <circle class="ed-luces" cx="${x}" cy="${y}" r="13" fill="#ffb735" opacity=".55"/>
-        <circle class="dm-yo" cx="${x}" cy="${y}" r="6" fill="#ff7125" stroke="#fff8dd" stroke-width="3"/>`;
-    }
-    resto-=len;
-    d+='L'+senda[i+1];
+  const largos = senda.slice(1).map(([x, y], i) => Math.hypot(x - senda[i][0], y - senda[i][1]));
+  let resto = Math.max(0, Math.min(1, altitud)) * largos.reduce((a, b) => a + b, 0), d = `M${senda[0]}`;
+  for (const [i, largo] of largos.entries()) {
+    const fin = resto <= largo || i === largos.length - 1, t = fin ? Math.min(1, resto / largo) : 1;
+    const [x, y] = senda[i].map((v, j) => +(v + (senda[i + 1][j] - v) * t).toFixed(1));
+    d += `L${x} ${y}`;
+    if (fin) return `<path d="${d}" stroke="#7a3510" stroke-width="5.4" opacity=".55"/><path d="${d}" stroke="#ffb13d" stroke-width="3.2"/>
+      <circle class="ed-luces" cx="${x}" cy="${y}" r="13" fill="#ffc24a" opacity=".55"/><circle class="dm-yo" cx="${x}" cy="${y}" r="6" fill="#ff7125" stroke="#fff8dd" stroke-width="3"/>`;
+    resto -= largo;
   }
   return '';
 }
 
 export function portada(altitud, completa = true) {
-  // La silueta ya muestra el avance y reserva el alto exacto de la ilustración.
-  if (!completa) return `<svg viewBox="0 0 320 204" aria-hidden="true" focusable="false">
-    <path fill="#eab088" d="M0 0h320v204H0Z"/><circle fill="#fff0a5" cx="80" cy="78" r="38"/>
-    <path fill="#537886" d="m0 112 69-39 39 33 100-73 56 61 56-22v132H0Z"/>
-    <g stroke-linecap="round" stroke-linejoin="round" fill="none">${camino(altitud)}</g>
-  </svg>`;
-  return `<svg viewBox="0 0 320 204" aria-hidden="true" focusable="false">${tintas('diario')}
-    <path fill="url(#diario-aire)" d="M0 0h320v196H0Z"/>
-    <g fill="#ffe78c"><circle cx="80" cy="78" r="68" opacity=".16"/><circle cx="80" cy="78" r="52" opacity=".38"/><circle cx="80" cy="78" r="38" fill="#fff0a5"/></g>
-    <g transform="translate(-15 16) scale(1 1.4)">${vuelo('diario')}</g>
-    <path fill="#bc8878" d="m0 104 65-39 23 20 43-19 41 17 64-34 47 32 37-26v95H0Z"/>
-    <path fill="#ffdac0" d="m35 83 30-18 23 20-26-11-3 6-4-4Z"/>
-    <path fill="#537886" d="m0 89 36 16 59-11 72 24 97-13 56-25v80H0Z"/>
-    <g transform="translate(36 30) scale(1.48 1.43)">${cumbre('diario')}</g>
-    <g transform="translate(-10 67) scale(.97 1.23)">${lago('diario')}</g>
-    <g stroke-linecap="round" stroke-linejoin="round" fill="none">${camino(altitud)}</g>
-    ${bosque('diario',[[3,45,2.38],[34,93,1.5],[315,85,1.7],[290,115,1.13],[266,136,.73],[251,139,.66]],'#103d45')}
-    <path fill="#092e36" d="M0 128q34 29 61 34t81 22l49 10 64-20 65-25v60H0Z"/>
-    <path fill="#82634f" d="M0 204v-24l107-9 33 14 17 19Z"/><path fill="#b78a55" d="m0 180 101-14 39 19-59-3-23 8Z"/>
-    ${osito('diario',13,72,1.12)}
-    <path fill="#286755" d="M0 159q30 8 40 43l68-8 15 10H0ZM320 162q-30 11-44 24l-49 18h93Z"/>
-    <path fill="#c37937" d="M0 171q18-5 23 19 3-21 10-22 2 22-6 29 17-10 25-7-10 13-34 16Zm320 0q-17-1-23 18 0-16-9-15 2 13 7 18-14-7-32 4l35 5Z"/>
-    <g class="ed-luces" fill="#ffe79c"><use href="#diario-chispa" x="44" y="69"/><use href="#diario-chispa" x="127" y="125"/><use href="#diario-chispa" x="283" y="42"/></g>
-  </svg>`;
+  const via = `<g stroke-linecap="round" stroke-linejoin="round" fill="none">${camino(altitud)}</g>`;
+  // Plegada, la silueta ya muestra el avance y reserva el alto exacto de la foto.
+  if (!completa) return `<svg viewBox="0 0 320 199" aria-hidden="true" focusable="false">
+    <path fill="#8fd0d3" d="M0 0h320v199H0Z"/><path fill="#6b8f96" d="m112 112 70-54 18-30 24 30 26 34 70 26v81H0v-60Z"/><path fill="#4f8f5c" d="M0 118q120-26 320-14v95H0Z"/>${via}</svg>`;
+  return foto('diario', [320, 199], 'ed-oso', '', via);
 }
 
 // Viñetas del día en el Diario y de los dos extremos de una obra.

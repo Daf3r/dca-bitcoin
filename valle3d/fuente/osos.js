@@ -396,9 +396,11 @@ const VESTIR = {
       ovalo(m, 0, 24.5, 1.3, 1.5, torsoZ(), 0.7, '#e9bfa6');
     }));
   },
-  tu(m) {
+  /** Sin la peana de ficha, para las fotos en que se le ven los pies. */
+  caminante(m) { this.tu(m, false); },
+  tu(m, peana = true) {
     m.hueso = FIJO;
-    m.cil(24.5, 25.5, 6.4, NARANJA, { y: -4.2, z: 2, n: 56 }).torno([[23.2, -1], [26.4, -1.4], [26.6, 0.2], [25.6, 1], [23.4, 0.8]], BLANCO, { z: 2, n: 56 }).cil(23.6, 23.6, 1.4, NARANJA, { y: -0.5, z: 2, n: 56 });
+    if (peana) m.cil(24.5, 25.5, 6.4, NARANJA, { y: -4.2, z: 2, n: 56 }).torno([[23.2, -1], [26.4, -1.4], [26.6, 0.2], [25.6, 1], [23.4, 0.8]], BLANCO, { z: 2, n: 56 }).cil(23.6, 23.6, 1.4, NARANJA, { y: -0.5, z: 2, n: 56 });
     base(m, { orejas: 'lado', cejas: false, pantalon: '#28375a', bota: '#8a4a24', calcetin: ROJO, canaMas: 6, brazos: [{ manga: NAVY, puno: '#e9eef2' }, { manga: NAVY, puno: '#e9eef2', codo: [26.5, 34, 6], agarra: { p: [28.2, 32.6, 18.6], eje: [13.1, 64, 8] }, fija: true }] }, () => {
       prenda(m, NAVY, 16.5);
       m.torno([[24.4, 21], [25.9, 21.6], [25.6, 25.4], [24, 26]], CUERO, { sz: FONDO + 0.02, n: 30 });

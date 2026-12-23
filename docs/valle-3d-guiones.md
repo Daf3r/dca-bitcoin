@@ -142,6 +142,23 @@ pascua, gorro para el guía y el osezno, y bufandas.
 - **Cuándo**: 6 de enero, de 14:00 a 17:45. **Quién**: el cartero junto a la escalera del árbol y los oseznos llevan cajas.
 - *Se puede mejorar*: que el árbol vaya quedando sin adornos.
 
+## Las fotos de las tarjetas
+Son del mismo valle: `valle3d/postales.mjs` monta la escena, pone la cámara y reparte a los osos; `tomas.json` guarda cada toma (cámara, hora, quién sale
+y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas todas, en `valle3d/`: `node postales.mjs tomas.json <carpeta>` y después
+`python3 fotos.py <carpeta>`. En la app las pone `foto.js`, y cada una se descarga solo cuando su tarjeta se ve.
+
+| Foto | Qué se ve | Se puede mejorar |
+|---|---|---|
+| `constancia-dia` y `-noche` | El caminante donde acaba lo encendido, con el tren y la cabaña detrás | una al amanecer y otra con nieve |
+| `diario` | La plaza entera y la montaña; el sendero naranja y el punto de «Tú» se dibujan encima con tu avance real (`arte-editorial.js: senda`) | una por estación |
+| `mercado` | La panadera tras el mostrador; la balanza se dibuja encima porque pesa los sats de verdad | que el puesto cambie con la temporada |
+| `observatorio` | El astrónomo en el mirador, de noche | la luna de ese día |
+| `pelicula` | Tres osos en la cabina | |
+| `recuerdo-*` | Primera compra, campamento, mirador, racha, lluvia, bosque y carta | que salga quien firmó la carta |
+
+- Quien sale con los pies a la vista es `caminante`: «Tú» sin la peana de ficha. La cara de Constancia está marcada en `reportes.js` (`.cs-cara`): si se
+  cambia la toma, se cambia la marca, y las pruebas comprueban que la cámara y el lucero no la tapan.
+
 ## Lo que falta pasar al 3D
 En la escena dibujada ya existen y su guion está escrito; se hacen despacio y de uno en uno (pedido del dueño):
 | Qué | Su guion de hoy |

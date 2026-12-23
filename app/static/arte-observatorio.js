@@ -1,4 +1,5 @@
 import { pose } from './arte-osos-poses.js';
+import { foto } from './foto.js';
 
 const repetir = (n, fn) => Array.from({ length:n }, (_,i) => fn(i)).join('');
 const estrellas = repetir(29,i=>`<circle cx="${(i*73+i*i*5)%388}" cy="${(i*i*2+11)%88}" r="${.62+i%3*.31}"/>`);
@@ -42,6 +43,7 @@ function sierraNocturna() {
 }
 
 export function portadaObservatorio(paisaje = false) {
+  if (!paisaje) return foto('observatorio', [169, 106]);
   const fondo = paisaje ? sierraNocturna() : `<g fill="#ffc76e">${estrellas}</g>
     <path fill="#54a4ae" d="M0 61 38 36 74 57 92 42 168 88V106H0Z"/>
     <path fill="#ffd8c5" d="M21 47 38 36 56 47 42 44 36 48 32 43Z"/>

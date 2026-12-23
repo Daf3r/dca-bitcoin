@@ -1044,15 +1044,11 @@ html[data-cielo="noche"] .cs-sombra { display:inline; }
   .const-dato { min-height:4.8rem; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"]:not([data-discreto]) #const-mirador.activo .cs-bandera {
-    animation:cs-brisa 4.6s ease-in-out infinite; transform-origin:-18px -19px;
-  }
-  html[data-efectos="todos"]:not([data-discreto]) #const-mirador.activo .cs-cara {
-    animation:cs-asoma 7s ease-in-out infinite; transform-origin:0 5px;
+  html[data-efectos="todos"]:not([data-discreto]) #const-mirador.activo .cs-foto {
+    animation:foto-respira 16s ease-in-out infinite alternate; transform-origin:80% 60%;
   }
 }
-@keyframes cs-brisa { 0%,100% { transform:rotate(-3deg); } 50% { transform:rotate(5deg); } }
-@keyframes cs-asoma { 0%,55%,100% { transform:none; } 68%,78% { transform:translateY(-1px) rotate(-6deg); } }
+@keyframes foto-respira { to { transform:scale(1.045); } }
 .rep-hitos, .rep-anios { padding-top: 16px; border-top: 1px solid var(--s3); }
 .rep-ext h3 { font-size: 1.125rem; font-weight: 500; color: var(--txt2); }
 .rep-txt { margin-top: 6px; color: var(--txt2); font-size: 0.9375rem; }
@@ -14415,6 +14411,7 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
     & .rv-hoja { transform-origin:63px 28px; animation:rv-asentir 1.6s infinite alternate; }
     & .rv-guinos, & .rv-lumbre { animation:rv-encender 2.2s ease-in-out infinite alternate; }
     & .rv-gotas { animation:rv-lluvia 1.35s linear infinite; }
+    & .rv-lamina { animation:foto-respira 18s ease-in-out infinite alternate; }
     & .rv-humo { animation:rv-humo 4s ease-out infinite; }
     & .rv-senda { animation:rv-senda 1s linear infinite; }
   }
@@ -16664,5 +16661,30 @@ html[data-contraste="alto"] #d-precio { box-shadow: inset 0 0 0 1.5px var(--txt2
   .col-ancha > .ob-abrir > span + span { padding: 14px 0 16px 20px; }
   .cuerpo[data-pestana="movimientos"] > .pie { width: 100%; max-width: 56rem; margin-inline: auto; }
 }
+
+/* 443 · Las fotos del valle en 3D (foto.js). Cada una llega cuando su tarjeta se pinta; mientras, su color. Con «todos» los efectos, un
+   acercamiento muy lento, y solo si la tarjeta se ve. */
+.foto { display: block; background: #7fb9bd center / cover no-repeat; }
+.foto-constancia { background-image: url("foto-constancia-dia.webp"); }
+html[data-cielo="noche"] .foto-constancia { background-color: #26406b; background-image: url("foto-constancia-noche.webp"); }
+.foto-diario { background-image: url("foto-diario.webp"); background-position: 50% 0; }
+.foto-observatorio { background-color: #20325f; background-image: url("foto-observatorio.webp"); }
+.foto-mercado { background-image: url("foto-mercado.webp"); }
+.foto-pelicula { background-image: url("foto-pelicula.webp"); }
+.foto-recuerdo-primera { background-image: url("foto-recuerdo-primera.webp"); }
+.foto-recuerdo-campamento { background-image: url("foto-recuerdo-campamento.webp"); }
+.foto-recuerdo-sendero { background-image: url("foto-recuerdo-sendero.webp"); }
+.foto-recuerdo-racha { background-color: #1d2a55; background-image: url("foto-recuerdo-racha.webp"); }
+.foto-recuerdo-lluvia { background-image: url("foto-recuerdo-lluvia.webp"); }
+.foto-recuerdo-bosque { background-image: url("foto-recuerdo-bosque.webp"); }
+.foto-recuerdo-carta { background-image: url("foto-recuerdo-carta.webp"); }
+#const-mirador { width: min(100%, 25rem); bottom: 6px; mask-image: linear-gradient(90deg, transparent 8%, #0004 30%, #000 56%), linear-gradient(#000 78%, transparent); mask-composite: intersect; }
+#const-mirador .cs-foto { background-position: 100% 50%; }
+#dh-hoy-lienzo { border-radius: 16px; overflow: clip; }
+html[data-cielo="noche"] #const-mirador .cs-foto { padding-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"]:not([data-ligero], [data-oculta]) :is(#ob-abrir, .dh-peli, #dia-grabado)[data-visible] .foto { animation: foto-respira 18s ease-in-out infinite alternate; }
+}
+.dh-peli > .foto-pelicula { background-size: 146%; background-position: 40% 92%; width: 10rem; aspect-ratio: 160 / 103; border-radius: 16px; }
 
 :root { --fin-estilos: 1; }

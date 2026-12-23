@@ -62,6 +62,7 @@ export async function montar(lienzo, op) {
   await espera();
   const vis = visitas(), tel = teleferico(), tab = tablon(op.laminas, () => pide());
   e.add(vis.grupo, tel, tab);
+  op.alArmar?.({ e, osos }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
   sinEspejo(pue, osos.grupo, tel, ref.vidrio, ...veg.userData.menudo);
   const lago = agua(16, 16);
   e.add(lago);
