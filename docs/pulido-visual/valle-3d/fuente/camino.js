@@ -63,7 +63,7 @@ export function caminoEncendido() {
   falta.setAttribute('color', new T.BufferAttribute(new Float32Array(p.count * 3).fill(0.82), 3));
   G.add(new T.Mesh(falta, mate()));
   // Mojones a los dos lados; los de lo recorrido llevan luz.
-  const poste = new Modelo().cil(0.11, 0.075, 0.95, '#2c3d4d', { y: 0.3, n: 6 }).cil(0.17, 0.17, 0.07, '#22303d', { y: 0.8, n: 6 }).geometria(), foco = new T.SphereGeometry(0.19, 8, 6).translate(0, 0.98, 0), en = [], M = new T.Matrix4();
+  const poste = new Modelo().cil(0.12, 0.075, 2.5, '#2c3d4d', { y: -0.47, n: 6 }).cil(0.17, 0.17, 0.07, '#22303d', { y: 0.8, n: 6 }).geometria(), foco = new T.SphereGeometry(0.19, 8, 6).translate(0, 0.98, 0), en = [], M = new T.Matrix4();
   for (let i = 3; i < camino.length - 2; i += 6) for (const l of [-1, 1]) {
     const q = camino[i], x = q.p.x + q.w.x * 1.38 * l, z = q.p.z + q.w.z * 1.38 * l;
     en.push([x, q.p.y + q.k * 1.38 * l * 0.9, z, i <= tu]);

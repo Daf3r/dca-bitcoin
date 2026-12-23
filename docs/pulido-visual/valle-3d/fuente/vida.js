@@ -1,0 +1,111 @@
+// Quién vive dónde y qué hace. Todo sale del tiempo: no hay estado que guardar ni que se desordene.
+import * as T from 'three';
+import { brillo, halos } from './camino.js';
+import { MUELLE } from './laguna.js';
+import { mate } from './materiales.js';
+import { oso } from './osos.js';
+import { PISO } from './pueblo.js';
+import { altura, camino, rellanos, tuIndice } from './terreno.js';
+import { Modelo, paso } from './util.js';
+
+const NOMBRE = { guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', cartero: 'El cartero' };
+const vuelta = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
+const RUTA_CARTERO = vuelta([[-22.2, 104.6], [-28, 104.4], [-34, 104.1], [-38.6, 105.4], [-38.4, 108.2], [-34, 108.9], [-28, 108.5], [-23, 107.2]]);
+const RUTA_FUENTE = vuelta(Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * 6.2832; return [-45.7 + Math.cos(a) * 4.7, 104.2 + Math.sin(a) * 4.1]; }));
+
+export function vida() {
+  const G = new T.Group(), todos = [], o = rellanos.osos, tu = camino[tuIndice()];
+  const pon = (quien, x, y, z, op, hace) => {
+    const s = oso(quien, { fase: todos.length * 1.37 + 0.4, ...op });
+    s.obj.position.set(x, y, z);
+    s.obj.rotation.y = op.ry ?? 0;
+    s.nombre = NOMBRE[quien];
+    s.hace = hace;
+    s.toque = -9;
+    G.add(s.obj);
+    todos.push(s);
+    return s;
+  };
+  // Cada tanto, un saludo. `cada` son segundos y `desde`, cuándo le toca.
+  const saludo = (cada, desde, brazo = -1) => (t) => {
+    const u = (((t - desde) % cada) + cada) % cada;
+    return { saluda: paso(0, 0.5, u) * (1 - paso(2.7, 3.3, u)), brazo };
+  };
+  const brinco = (cada, desde) => (t) => {
+    const u = (((t - desde) % cada) + cada) % cada;
+    return { brinca: u < 1.2 ? (u % 0.6) / 0.6 : 0 };
+  };
+  // La cumbre.
+  pon('guia', o.x + 0.25, o.y, o.z - 1.35, { alto: 7, ry: -0.06 }, saludo(17, 1.5));
+  pon('camisita', o.x - 3.05, o.y, o.z + 0.35, { alto: 5.5, ry: 0.12 }, saludo(17, 7));
+  pon('chiquitin', o.x + 3.05, o.y, o.z + 0.45, { alto: 4.5, ry: -0.2 }, (t) => ({ ...saludo(17, 12.5, 1)(t) }));
+  // «Tú», donde acaba lo recorrido.
+  pon('tu', tu.p.x, tu.p.y + 0.22, tu.p.z, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, saludo(13, 4));
+  // El pueblo.
+  const A = 3.55, N = 2.55;
+  pon('panadera', -33.4, PISO, 97.6, { alto: A, ry: 0.06 }, brinco(15, 6));
+  pon('abuela', -38.6, PISO, 98.6, { alto: A * 0.9, ry: -0.1 }, saludo(19, 9));
+  pon('globero', -26.4, PISO, 101.2, { alto: A, ry: -0.1 }, saludo(16, 2));
+  pon('maestra', -21.7, PISO, 100.2, { alto: A * 0.96, ry: -0.28 }, () => ({}));
+  pon('musico', -52.4, PISO, 101.2, { alto: A, ry: 0.3 }, (t) => ({ toca: 1, mece: Math.sin(t * 2.6) }));
+  pon('pescador', MUELLE.x, MUELLE.y, MUELLE.z - 0.1, { alto: A, ry: -0.35 }, saludo(21, 11, -1));
+  // Los que caminan: andan, se paran a saludar mirando a la cámara y siguen.
+  const paseo = (ruta, { vel, paradas, pausa, zancada, desde = 0, brinca }) => {
+    const L = ruta.getLength(), tramo = L / paradas, anda = tramo / vel, ciclo = anda + pausa;
+    return (t, s) => {
+      const v = t + desde, k = Math.floor(v / ciclo), u = v - k * ciclo, f = Math.min(1, u / anda), e = f < 0.08 ? (f * f) / 0.16 : f > 0.92 ? 1 - ((1 - f) ** 2) / 0.16 : f, dist = (k + (e - 0.04) / 0.92) * tramo;
+      const q = (((dist / L) % 1) + 1) % 1, p = ruta.getPointAt(q), d = ruta.getTangentAt(q), parado = paso(anda - 0.25, anda + 0.35, u) * (1 - paso(ciclo - 0.45, ciclo, u)), w = u - anda;
+      s.obj.position.set(p.x, PISO, p.z);
+      // Al pararse gira hacia quien mira.
+      let r = Math.atan2(d.x, d.z);
+      if (r > Math.PI) r -= 2 * Math.PI;
+      s.obj.rotation.y = r * (1 - parado) + -0.12 * parado;
+      const andando = u < anda ? Math.min(1, f * 14, (1 - f) * 14) : 0, sal = paso(0.4, 0.8, w) * (1 - paso(pausa - 1.1, pausa - 0.6, w));
+      return { anda: andando, zanco: dist / zancada, ...(brinca ? { brinca: w > 0.5 && w < pausa - 0.8 ? ((w - 0.5) % 0.62) / 0.62 : 0 } : { saluda: sal, brazo: -1 }) };
+    };
+  };
+  pon('cartero', 0, 0, 0, { alto: A }, paseo(RUTA_CARTERO, { vel: 1.75, paradas: 3, pausa: 4.6, zancada: 2.0, desde: 4 }));
+  pon('osezna', 0, 0, 0, { alto: N }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.9, desde: 9.2, brinca: true }));
+  pon('osezno', 0, 0, 0, { alto: N * 1.04 }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.95, desde: 7.9 }));
+
+  // El farolito de la cumbre y una sombra de contacto bajo cada uno.
+  const m = new Modelo(), v = new Modelo(), fx = o.x - 0.9, fz = o.z + 1.75;
+  m.cil(0.34, 0.34, 0.14, '#22323f', { x: fx, y: o.y + 0.07, z: fz, n: 10 }).cil(0.36, 0.12, 0.26, '#22323f', { x: fx, y: o.y + 0.86, z: fz, n: 10 }).tubo([[fx - 0.24, o.y + 0.9, fz], [fx, o.y + 1.32, fz], [fx + 0.24, o.y + 0.9, fz]], 0.035, '#22323f', { n: 5 });
+  v.cil(0.25, 0.25, 0.6, '#fff3d0', { x: fx, y: o.y + 0.43, z: fz, n: 12 });
+  const far = new T.Mesh(m.geometria(), mate()), luz = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
+  far.castShadow = true;
+  G.add(far, luz, halos([[fx, o.y + 0.45, fz, 3.4]], '#ffb04a', 0.55));
+  const S = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.ShaderMaterial({
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    vertexShader: 'varying vec2 vQ; void main(){ vQ = uv*2. - 1.; gl_Position = projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position, 1.); }',
+    fragmentShader: 'varying vec2 vQ; void main(){ float r = length(vQ); gl_FragColor = vec4(.10,.07,.12, .46*pow(max(1. - r, 0.), 1.3)); }',
+  }), todos.length), M = new T.Matrix4();
+  S.frustumCulled = false;
+  S.layers.set(1);
+  S.renderOrder = 2;
+  G.add(S);
+
+  const centro = new T.Vector3();
+  return {
+    grupo: G, todos, faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [tu.p.x + 0.8, tu.p.y + 3.4, tu.p.z + 3.6, 7]],
+    /** El centro de la cabeza, para tocarlo o rotularlo. */
+    cabeza: (s, alza = 0.72) => centro.copy(s.obj.position).setY(s.obj.position.y + s.alto * alza),
+    anima(t, mira, quieto) {
+      todos.forEach((s, i) => {
+        const h = s.hace(t, s), w = t - s.toque;
+        // Si alguien lo toca, deja lo que hace y saluda.
+        if (w >= 0 && w < 2.6 && !quieto) {
+          const k = paso(0, 0.3, w) * (1 - paso(2.1, 2.6, w));
+          if (!h.toca && s.quien !== 'maestra' && s.quien !== 'panadera') h.saluda = Math.max(h.saluda ?? 0, k);
+          h.brinca = w < 1.1 && !h.anda ? (w % 0.55) / 0.55 : h.brinca;
+          h.brazo ??= -1;
+        }
+        s.anima(t, { ...h, mira });
+        const p = s.obj.position, r = s.alto * (s.quien === 'tu' ? 0 : 0.78);
+        S.setMatrixAt(i, M.makeScale(r, 1, r * 0.92).setPosition(p.x, p.y + 0.03, p.z + s.alto * 0.04));
+      });
+      S.instanceMatrix.needsUpdate = true;
+    },
+  };
+}
+void altura;
