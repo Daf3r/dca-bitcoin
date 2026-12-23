@@ -16530,6 +16530,18 @@ html[data-tresd] :is(#m-retrato, #m-fauna, #m-agua) { display: none; }
 .v3-rotulos .v3-cima { font-size: 1.375rem; }
 .v3-rotulos .v3-etapa { font-size: 0.9375rem; }
 .v3-rotulos .v3-tu { padding: 0.34em 0.68em; border-radius: 99px; background: var(--naranja); color: #1d1308; font: 700 0.9375rem/1 var(--sans); text-shadow: none; box-shadow: 0 0 0 2px #fff4dc, 0 4px 12px rgb(16 24 44 / 0.35); }
+.v3-rotulos .v3-tu, .v3-rotulos .v3-cima { z-index: 1; }
+/* La próxima parada es una carpa del valle (parada.js): el botón solo pone la zona de toque y la cifra, con la letra de los demás rótulos. */
+html[data-tresd] #m-parada { display: block; border-radius: 14px; filter: none; }
+html[data-tresd] #m-parada[hidden] { display: none; }
+html[data-tresd] #m-parada :is(svg, i), html[data-tresd] #m-parada::before, html[data-tresd] #m-parada::after { display: none; }
+html[data-tresd] #m-parada b {
+  position: absolute; left: 0; top: 0; width: max-content; margin: 0; padding: 0; border: 0; background: none; clip-path: none;
+  color: #ffd896; font: 700 1.0625rem/1.15 var(--serif); letter-spacing: 0; text-shadow: 0 1px 2px rgb(16 24 44 / 0.9), 0 0 9px rgb(16 24 44 / 0.7);
+}
+html[data-tresd] #m-parada b small { font: 650 0.75em/1 var(--sans); color: #fff0d0; }
+@media (max-width: 599px) { html[data-tresd] #m-parada b { font-size: 0.9375rem; } }
+@media (hover: hover) { html[data-tresd] #m-parada:hover b { background: none; color: #fff3d6; text-decoration: underline 2px #ffb95d; text-underline-offset: 4px; } }
 .v3-dice { padding: 0.5em 0.85em; border-radius: 14px; background: #fff8e8; color: #22181c; font: 650 0.9375rem/1.2 var(--sans); box-shadow: 0 6px 18px rgb(16 24 44 / 0.3); opacity: 0; transition: opacity 0.2s; }
 .v3-dice[data-ver] { opacity: 1; }
 

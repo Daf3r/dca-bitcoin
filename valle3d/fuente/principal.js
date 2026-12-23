@@ -48,7 +48,7 @@ let fiesta = { navidad: FOTO ? q.has('navidad') : q.get('navidad') !== '0', rega
 async function arranca() {
   try {
     v = await montar(lienzo, {
-      caja: () => [innerWidth, innerHeight], hora: q.get('hora'), vista: q.get('vista'), t: +(q.get('t') || 0), foto: FOTO, fijo: q.has('fijo'), dia: fiesta, altitud: q.has('alt') ? +q.get('alt') : undefined, campos: q.has('campos') ? +q.get('campos') : undefined, ver: q.get('ver')?.split(',').map(Number),
+      caja: () => [innerWidth, innerHeight], hora: q.get('hora'), vista: q.get('vista'), t: +(q.get('t') || 0), foto: FOTO, fijo: q.has('fijo'), dia: fiesta, parada: q.has('parada') ? +q.get('parada') : undefined, altitud: q.has('alt') ? +q.get('alt') : undefined, campos: q.has('campos') ? +q.get('campos') : undefined, ver: q.get('ver')?.split(',').map(Number),
       alPintar: rotula, alCambiar: marca, alPerder: () => falla('La tarjeta gráfica se detuvo. Recarga la página para volver al valle.'),
     });
   } catch (e) {

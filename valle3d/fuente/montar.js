@@ -12,6 +12,7 @@ import { lejania } from './lejania.js';
 import { LAMPARAS, mate, U } from './materiales.js';
 import { pueblo } from './pueblo.js';
 import { materialSuelo } from './suelo.js';
+import { carpa, sitioParada } from './parada.js';
 import { altura, enCamino, mallaTerreno, rellanos } from './terreno.js';
 import { tren, viaducto } from './tren.js';
 import { ARBOL, navidad } from './navidad.js';
@@ -25,7 +26,7 @@ const reposo = matchMedia('(prefers-reduced-motion: reduce)');
  * Monta el valle en un lienzo. Quien lo llama pone la página: el tamaño (`caja`), los rótulos y los controles.
  * @param {HTMLCanvasElement} lienzo
  * @param {{ caja: () => [number, number], hora?: string, vista?: string, t?: number, foto?: boolean, fijo?: boolean, ver?: number[], gl?: WebGL2RenderingContext,
- *   margen?: () => [number, number], pie?: () => number, marcas?: number[], altitud?: number, campos?: number, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
+ *   margen?: () => [number, number], pie?: () => number, marcas?: number[], parada?: number, altitud?: number, campos?: number, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
  */
 export async function montar(lienzo, op) {
   const FOTO = Boolean(op.foto), { alPintar, alCambiar, alPerder } = op;
@@ -86,6 +87,63 @@ export async function montar(lienzo, op) {
     const marcas = new T.Mesh(m.geometria(), mate());
     marcas.castShadow = marcas.receiveShadow = true;
     e.add(marcas);
+  }
+
+  // ── La próxima parada ──
+  let parada = null, altoParada = op.parada;
+  const luzParada = LAMPARAS.at(-2);
+  /** Planta la carpa donde quepa, vista desde la portada de ahora; si ya está ahí, no la toca. */
+  function plantaParada() {
+    const base = as < 1 ? 1.3 : 1, desde = altoParada === undefined ? 0 : Math.max(enCamino(altoParada, campos).s, tu.s + 3), unidad = Math.abs(enPantalla(tu.p, 4, 0)[0] - enPantalla(tu.p)[0]) / 4;
+    // Lo que no debe pisar, en la pantalla: el centro y medio ancho y medio alto en metros. «Tú» y su rótulo, los refugios, sus banderas y sus cifras.
+    const cerca = [[enPantalla(tu.p, 0, 4.4), 3.6, 4.6], [enPantalla(tu.p, 6.2, 3.1), 2.2, 1], ...[['cabana', 0, 2, 4, 2.6], ['torre', 0, 3, 2.6, 3], ['cumbre', 0, 2, 4, 3], ['osos', 0, 2.4, 6, 3.6], ['cabana', 5.6, 6, 1.8, 1.4], ['torre', 4.4, 8, 1.8, 1.4], ['cumbre', -1, 6.6, 1.8, 1.4]].map(([k, a, b, w, h]) => [enPantalla(rellanos[k], a, b), w, h]),
+      [proyecta('c100k'), 2.6, 0.9], [proyecta('c1M'), 1.8, 0.9]];
+    // Los árboles que quedan más cerca de la cámara: ninguno debe taparla.
+    const copas = veg.userData.troncos.map(([x, y, z, t]) => {
+      const p = new T.Vector3(x, y, z), [px, py] = enPantalla(p);
+      return [px, py, py - enPantalla(p, 0, t * 4.4)[1], t * unidad * 0.9, p.distanceTo(cam.position)];
+    }), rayo = new T.Vector3(), q = new T.Vector3();
+    const busca = (s) => sitioParada(desde, s, veg.userData.troncos, (x, y, z) => {
+      const [px, py] = enPantalla(new T.Vector3(x, y, z), 0, 2);
+      let c = px < 40 || px > an - 40 || py < (op.margen?.()[0] ?? 0) + 30 ? 60 : 0;
+      const lejos = q.set(x, y, z).distanceTo(cam.position);
+      for (const [a, b, h, w, d] of copas) if (d < lejos && Math.abs(a - px) < w + 1.7 * s * unidad && b > py - 1.5 * s * unidad && b - h < py + 1.2 * s * unidad) c += 5;
+      // Por detrás, montaña: contra el cielo se vería postiza.
+      for (const [alto, pena] of [[1.2, 14], [2.6, 9], [4.3, 5]]) {
+        q.set(x, y + alto * s, z);
+        rayo.copy(q).sub(cam.position).normalize();
+        let k = 0;
+        while (k < 26 && altura(q.x, q.z) < q.y) { q.addScaledVector(rayo, 2.4); k++; }
+        if (k === 26) c += pena;
+      }
+      for (const [[a, b], w, h] of cerca) {
+        const dx = w + 2.1 * s - Math.abs(px - a) / unidad, dy = h + 2.5 * s - Math.abs(py - b) / unidad;
+        if (dx > 0 && dy > 0) c += 6 + 30 * Math.min(1, dx / w, dy / h);
+      }
+      return c;
+    });
+    // Arriba, donde la montaña es estrecha, cabe una más chica.
+    let sitio = altoParada === undefined ? null : busca(base), s = base;
+    const mi = rellanos.mirador, alli = enPantalla(mi, 0, 2);
+    if (sitio?.c !== undefined || altoParada !== undefined) if (!(sitio?.c < 14) && as >= 1.2 && tu.p.y > mi.y - 9) { sitio = { c: 0, x: mi.x, y: mi.y + 0.1, z: mi.z, firme: true }; s = 0.94; }
+    for (const k of [0.82, 0.68]) if (altoParada !== undefined && !(sitio?.c < 14)) {
+      const otro = busca(base * k);
+      if (otro && otro.c + 2 < (sitio?.c ?? 1e9)) { sitio = otro; s = base * k; }
+    }
+    if (parada && sitio && parada.s === s && parada.sitio.x === sitio.x && parada.sitio.z === sitio.z) return;
+    if (parada) {
+      e.remove(parada.malla);
+      parada.malla.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+    }
+    parada = null;
+    luzParada.set(0, -99, 0, 1);
+    if (!sitio) return;
+    const malla = carpa(sitio, s);
+    e.add(malla);
+    parada = { sitio, s, malla, p: new T.Vector3(sitio.x, sitio.y, sitio.z) };
+    luzParada.set(sitio.x + 1.2 * s, sitio.y + 2 * s, sitio.z + 2.6 * s, 7 * s);
+    espejo = 0;
+    pide();
   }
 
   // ── La época: se arma la primera vez que hace falta; el resto del año no pesa ──
@@ -298,6 +356,11 @@ export async function montar(lienzo, op) {
     if (!libre) {
       if (tP < 1) aP = vista(cual);
       else pose = vista(cual);
+      if (cual === 'portada' && tP >= 1) {
+        encuadra(0);
+        cam.updateMatrixWorld();
+        plantaParada();
+      }
     }
     espejo = 0;
     pide();
@@ -425,6 +488,14 @@ export async function montar(lienzo, op) {
     mide, ve, suelta, cambiaHora, ponDia, proyecta, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
+    /** Otra parada: la carpa se muda. Sin altitud, se recoge. */
+    ponParada(a) { if (a !== altoParada) { altoParada = a; plantaParada(); } },
+    /** La caja de la carpa en la pantalla: [izquierda, arriba, derecha, abajo], o null. */
+    cajaParada() {
+      if (!parada) return null;
+      const { p, s } = parada, [a, b] = enPantalla(p, -2.3 * s, 4.9 * s), [c, d] = enPantalla(p, 2.3 * s, -0.3 * s);
+      return [a, b, c, d];
+    },
     /** Dónde está la cabeza del osito que acaba de saludar. */
     cabezaDe: (nombre) => { const s = osos.todos.find((o) => o.nombre === nombre); return s && enPantalla(osos.cabeza(s, 1.12)); },
     /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */

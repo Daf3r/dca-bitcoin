@@ -88,8 +88,8 @@ export function caminoEncendido() {
 }
 
 /** Vidrios y bombillas: de día, un color mate; de noche, encendidos. `vertexColors` da el color de día. */
-export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vertexColors = false } = {}) {
-  const m = new T.MeshBasicMaterial({ color: dia, vertexColors, fog: false });
+export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vertexColors = false, side = T.FrontSide } = {}) {
+  const m = new T.MeshBasicMaterial({ color: dia, vertexColors, side, fog: false });
   const uNocheC = { value: new T.Color(noche).multiplyScalar(fuerza) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uNocheC });
@@ -311,9 +311,28 @@ export function refugios() {
   });
   b.push([o.x - 2.9, o.y, o.z + 1.1, 7.4, 1.35, '#ffb43c']);
   ha.push([o.x + 0.6, o.y + 1.3, o.z + 1.6, 3.6]);
+  // El mirador del otro lado del río y su puente colgante: ahí espera la próxima parada cuando «Tú» va por la parte alta.
+  const mi = rellanos.mirador;
+  repisa(mi, 3.1, 2.75);
+  const sale = camino.reduce((a, q) => { const d = Math.hypot(q.p.x - mi.x, q.p.z - mi.z) + Math.abs(q.p.y - mi.y) * 1.5; return d < a[0] ? [d, q] : a; }, [1e9])[1], hacia = new T.Vector3(mi.x - sale.p.x, 0, mi.z - sale.p.z).normalize();
+  puente(m, sale.p.clone().addScaledVector(hacia, 1.35).setY(sale.p.y + 0.15), new T.Vector3(mi.x, mi.y + 0.2, mi.z).addScaledVector(hacia, -2.7));
   const malla = new T.Mesh(m.geometria(), mate()), vidrio = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
   malla.castShadow = malla.receiveShadow = true;
   return { malla, vidrio, halos: ha, banderas: banderas(b) };
+}
+/** Puente de `a` a `b`: un arco suave de tablas que se apoya en la ladera donde ella sube más, con sus postes y sus cuerdas. */
+function puente(m, a, b) {
+  const largo = a.distanceTo(b), n = Math.max(6, Math.round(largo / 0.42)), dir = b.clone().sub(a), ry = Math.atan2(dir.x, dir.z), w = new T.Vector3(Math.cos(ry), 0, -Math.sin(ry)).multiplyScalar(0.62);
+  const en = (t, alto = 0, l = 0) => { const p = a.clone().addScaledVector(dir, t); p.y = Math.max(p.y + Math.sin(t * Math.PI) * 0.75, altura(p.x, p.z) + 0.2) + alto; return p.addScaledVector(w, l); };
+  for (let i = 0; i <= n; i++) {
+    const p = en(i / n);
+    m.bloque(1.36, 0.1, 0.33, i % 3 ? '#c98f52' : '#b47a40', { x: p.x, y: p.y, z: p.z, ry, rx: -Math.atan2(en(Math.min(1, (i + 0.5) / n)).y - en(Math.max(0, (i - 0.5) / n)).y, Math.hypot(dir.x, dir.z) / n), r: 0.03 });
+  }
+  for (const l of [-1, 1]) {
+    for (const [t, y] of [[0, 1.15], [1, 1.15]]) { const p = en(t, 0, l); m.cil(0.12, 0.1, 1.9, '#7a4526', { x: p.x, y: p.y + y - 0.75, z: p.z, n: 7 }).esfera(0.13, '#ffce5a', { x: p.x, y: p.y + y + 0.22, z: p.z, n: 8 }); }
+    m.tubo(Array.from({ length: 9 }, (_, i) => en(i / 8, 1.05 - Math.sin((i / 8) * Math.PI) * 0.28, l).toArray()), 0.05, '#e6cf9c', { n: 5, tramos: 20 });
+    for (let i = 1; i < 8; i++) m.tubo([en(i / 8, 0, l).toArray(), en(i / 8, 1.05 - Math.sin((i / 8) * Math.PI) * 0.28, l).toArray()], 0.028, '#e6cf9c', { n: 4, tramos: 1, tapas: false });
+  }
 }
 /** Prisma triangular: el hastial de un tejado a dos aguas. */
 export function prisma(w, h, d) {

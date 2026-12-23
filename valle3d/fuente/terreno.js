@@ -183,6 +183,7 @@ rellano('torre', 1012, 362, 3.3, 2, 1.5);
 rellano('cumbre', 1163, 150, 3.5, 1.5, 1.25);
 rellano('osos', 1180, 220, 3.1, 1.5, 1.4);
 rellano('poza', 1281, 536, 3.2, 1.6, 1.2);
+rellano('mirador', 1252, 352, 2.7, 1.5, 1.12);
 const conRellanos = (x, z) => {
   let h = conC(x, z);
   for (const { p, r, orla, largo } of listaRellanos) {

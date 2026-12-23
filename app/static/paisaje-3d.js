@@ -20,7 +20,8 @@ let campos = [];
 
 function sitio() {
   const esc = escalaMontana(R.sats, CAMPOS);
-  return { esc, alt: altitud(R.sats, esc) };
+  const m = rutaCercana().paradas[0]?.m;
+  return { esc, alt: altitud(R.sats, esc), parada: m ? altitud(m, esc) : undefined };
 }
 const rotulo = (k, texto, clase = '') => {
   const b = Object.assign(document.createElement('b'), { className: clase, textContent: texto });
@@ -45,7 +46,12 @@ function coloca() {
   capa.hidden = !valle.enPortada;
   for (const b of capa.children) {
     if (b === dice) continue;
-    if (b.dataset.k === 'etapa') lleva(b, valle.enAltitud(b.value, 2.1, 0.6), '0%');
+    if (b.dataset.k === 'etapa') {
+      // Si «Tú» le queda encima, no se escribe: se leería a medias.
+      const p = valle.enAltitud(b.value, 2.1, 0.6), [tx, ty] = valle.proyecta('tu'), [ox] = valle.proyecta('punto'), k = tx - ox;
+      b.hidden = p[0] < tx + 62 && p[0] > ox - k - 50 && Math.abs(p[1] - ty) < k * 0.9;
+      if (!b.hidden) lleva(b, p, '0%');
+    }
     else lleva(b, valle.proyecta(b.dataset.k), b.dataset.k === 'tu' ? '0%' : '-100%');
   }
   if (dice.dataset.ver) { const p = valle.cabezaDe(dice.dataset.ver); if (p) lleva(dice, p, '-50%'); }
@@ -71,36 +77,26 @@ function botones() {
   caja(plaza, [Math.max(0, x0), y0, Math.min(W, x1), Math.min(H, y1)]);
   letrero(W, H);
 }
-/** El letrero de la próxima parada, en el primer hueco cerca de «Tú» que no tape nada. */
+/** El botón de la próxima parada: abarca la carpa y su cifra, que va al lado donde no pise nada. */
 function letrero(W, H) {
-  const b = $('m-parada'), parada = rutaCercana().paradas[0];
-  if (!parada || !b.firstElementChild) { b.hidden = true; return; }
-  const aqui = host.getBoundingClientRect(), w = Number.parseFloat(b.style.width) || 150, h = b.hasAttribute('data-corto') ? 48 : 62, [tx, ty] = valle.proyecta('punto');
-  const tapan = [...escena.querySelectorAll('.cima > *, .saldo, .v3-rotulos > b, .m-bandera:not([hidden])')].map((n) => n.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - aqui.left - 6, r.top - aqui.top - 6, r.right - aqui.left + 6, r.bottom - aqui.top + 6]);
-  const { alt } = sitio(), k = Math.abs(valle.proyecta('tu')[0] - tx);
-  tapan.push([tx - k, ty - k * 2.2, tx + k, ty + 8]);
-  for (let i = -14; i <= 14; i++) { const [x, y] = valle.enAltitud(alt + i * 0.016); tapan.push([x - 7, y - 7, x + 7, y + 7]); }
-  // Tampoco pisa el resto del sendero ni los refugios, si hay sitio; en un teléfono estrecho puede no haberlo.
-  const lejos = [];
-  for (let a = 0; a <= 1; a += 0.012) { const [x, y] = valle.enAltitud(a); lejos.push([x - 9, y - 9, x + 9, y + 9]); }
-  for (const c of campos) { const [x, y] = valle.proyecta(c.k); lejos.push([x, y - 22, x + 52, y + 22]); }
-  const busca = (no) => {
-    let mejor = null;
-    for (let y = Math.max(8, ty - 190); y <= Math.min(H - h - 90, ty + 190); y += 10) for (let x = 10; x <= W - w - 10; x += 10) {
-      const d = Math.hypot(Math.max(x - tx, tx - x - w, 0), (y + h / 2 - ty + k) * 1.15);
-      if ((!mejor || d < mejor[0]) && !no.some(([a, c, e, f]) => x < e && x + w > a && y < f && y + h > c)) mejor = [d, x, y];
-    }
-    return mejor;
-  };
-  const mejor = busca([...tapan, ...lejos]) ?? busca(tapan);
-  b.hidden = !mejor;
-  if (!mejor) return;
-  const [, x, y] = mejor;
-  b.toggleAttribute('data-derecha', x < tx);
-  b.style.left = `${x}px`;
-  b.style.top = `${y}px`;
-  const hilo = b.querySelector('i');
-  if (hilo) hilo.hidden = true;
+  const b = $('m-parada'), parada = rutaCercana().paradas[0], carpa = valle.cajaParada();
+  if (!parada || !carpa || !b.lastElementChild) { b.hidden = true; return; }
+  b.hidden = false;
+  const aqui = host.getBoundingClientRect(), cifra = b.querySelector('b'), w = cifra.offsetWidth, h = cifra.offsetHeight, [x0, y0, x1, y1] = carpa, cx = (x0 + x1) / 2, cy = y0 + (y1 - y0) * 0.6;
+  const tapan = [...escena.querySelectorAll('.cima > *, .saldo, .v3-rotulos > b')].map((n) => n.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - aqui.left - 6, r.top - aqui.top - 4, r.right - aqui.left + 6, r.bottom - aqui.top + 4]);
+  const [ox, oy] = valle.proyecta('punto'), k = Math.abs(valle.proyecta('tu')[0] - ox), estorbos = [];
+  tapan.push([ox - k * 0.8, oy - k * 1.9, ox + k * 0.8, oy]);
+  for (const c of campos) { const [x, y] = valle.proyecta(c.k); tapan.push([x + 8, y - k * 0.7, x + k * 1.8, y + k * 0.9]); }
+  for (let a = 0; a <= 1; a += 0.012) { const [x, y] = valle.enAltitud(a); estorbos.push([x - 6, y - 6, x + 6, y + 6]); }
+  const pisa = (l, [x, y]) => l.filter(([a, c, e, g]) => x < e && x + w > a && y < g && y + h > c).length;
+  let mejor = null;
+  for (const [i, s] of [[x1 + 5, cy - h / 2], [x0 - w - 5, cy - h / 2], [cx - w / 2, y1 + 3], [cx - w / 2, y0 - h - 3], [x1 + 3, y0 - 4], [x0 - w - 3, y0 - 4]].entries()) {
+    const fuera = s[0] < 8 || s[0] + w > W - 8 || s[1] < 8 || s[1] + h > H - 8, c = i + pisa(tapan, s) * 40 + pisa(estorbos, s) * 5 + (fuera ? 400 : 0);
+    if (!mejor || c < mejor[0]) mejor = [c, ...s];
+  }
+  const [, x, y] = mejor, a = Math.min(x, x0), c = Math.min(y, y0), an = Math.max(48, Math.max(x + w, x1) - a), al = Math.max(48, Math.max(y + h, y1) - c);
+  Object.assign(b.style, { left: `${a.toFixed(0)}px`, top: `${c.toFixed(0)}px`, width: `${an.toFixed(0)}px`, height: `${al.toFixed(0)}px` });
+  cifra.style.transform = `translate(${(x - a).toFixed(1)}px, ${(y - c).toFixed(1)}px)`;
 }
 const ALTA = matchMedia('(min-height: 560px)'); // lo mismo que pide el CSS para que la escena llegue abajo
 /** Con la barra flotando sobre el prado, lo que ella tapa no cuenta para encuadrar. */
@@ -120,11 +116,11 @@ async function encender() {
   const url = new URL('./valle-3d.js', import.meta.url);
   url.search = new URL(import.meta.url).search;
   try {
-    const { montar } = await import(url.href), { esc, alt } = sitio();
+    const { montar } = await import(url.href), { esc, alt, parada } = sitio();
     rotulos(esc);
     puesto = esc.campos.join();
     const v = await montar(lienzo, {
-      caja: () => [host.clientWidth, host.clientHeight], pie, margen, hora: HORA[raiz.dataset.cielo], altitud: alt, campos: esc.campos.length,
+      caja: () => [host.clientWidth, host.clientHeight], pie, margen, hora: HORA[raiz.dataset.cielo], altitud: alt, parada, campos: esc.campos.length,
       marcas: marcas(esc).map((m) => altitud(m, esc)), dia: delDia(), alPintar: coloca, alPerder: apagar,
     });
     if (lienzo !== mio) { v.destruye(); return; }
@@ -146,6 +142,7 @@ function apagar() {
   capa?.remove();
   valle = lienzo = capa = null;
   raiz.toggleAttribute('data-tresd', false);
+  $('m-parada').removeAttribute('style');
   if (estaba) pintarMontana(false);
 }
 function saluda(e) {
@@ -171,11 +168,12 @@ document.addEventListener('pointermove', (e) => {
 // `pintar.js` acaba de dibujar la montaña: el saldo pudo cambiar.
 document.addEventListener('libro:montana', ({ detail: desde }) => {
   if (!valle) { encender(); return; }
-  const { esc, alt } = sitio();
+  const { esc, alt, parada } = sitio();
   if (esc.campos.join() !== puesto) { apagar(); encender(); return; }
   rotulos(esc);
   cuadro = 0;
   if (desde !== R.sats && !reducido()) valle.sube(altitud(desde, esc));
   valle.sube(alt, desde === R.sats ? 0 : 2600);
+  valle.ponParada(parada);
 });
 encender();

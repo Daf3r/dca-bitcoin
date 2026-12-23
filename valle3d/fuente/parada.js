@@ -10,43 +10,46 @@ const R = 2.75, GAJOS = 12, GIRO = (Math.PI * 2) / GAJOS;
 const VERDE = '#1c8c7c', CREMA = '#fff0cd', NAR = '#ff9a3a', ORO = '#ffce5a', MAD = '#a8683a', MADO = '#7a4526', MADC = '#d39a5b';
 
 /**
- * El mejor hueco a los lados del camino, desde los metros `desde`. `estorba(x, y, z)` dice cuánto molesta ahí, visto en la pantalla.
- * @returns {{ x: number, y: number, z: number, bajo: number } | null}
+ * El mejor hueco a los lados del camino, desde los metros `desde`, para una carpa de tamaño `s`. `estorba(x, y, z)` dice cuánto molesta ahí,
+ * visto en la pantalla.
+ * @returns {{ c: number, x: number, y: number, z: number } | null}
  */
-export function sitioParada(desde, troncos, estorba) {
+export function sitioParada(desde, s, troncos, estorba) {
+  const radio = R * s;
   let mejor = null;
   for (let i = 1; i < camino.length - 1; i++) {
     const ds = largos[i] - desde;
-    if (ds < 0 || ds > 34) continue;
+    if (ds < 0 || ds > 52) continue;
     const { p, w } = camino[i], n = Math.hypot(w.x, w.z) || 1;
-    for (const l of [-1, 1]) for (const lejos of [4.1, 4.9, 5.8]) {
+    for (const l of [-1, 1]) for (const lejos of [radio + 1.35, radio + 2.1, radio + 3]) {
       const x = p.x + (w.x / n) * lejos * l, z = p.z + (w.z / n) * lejos * l;
-      if (lejosDelCamino(x, z) < 3.9 || lejosDelRio(x, z) < 3.4 || lejosDeRellanos(x, z) < 2.4) continue;
+      if (lejosDelCamino(x, z) < radio + 1.15 || lejosDelRio(x, z) < radio + 0.6 || lejosDeRellanos(x, z) < radio * 0.8) continue;
       const alto = [altura(x, z)];
-      for (let k = 0; k < 8; k++) alto.push(altura(x + Math.cos(k * 0.785) * R * 0.9, z + Math.sin(k * 0.785) * R * 0.9));
+      for (let k = 0; k < 8; k++) alto.push(altura(x + Math.cos(k * 0.785) * radio * 0.9, z + Math.sin(k * 0.785) * radio * 0.9));
       const arriba = Math.max(...alto), bajo = Math.min(...alto);
-      let c = ds * 0.32 + (arriba - bajo) * 1.7 + (lejos - 4.1) * 0.8 + Math.abs(arriba - p.y) * 0.5;
-      for (const [a, , b, s] of troncos) if ((a - x) ** 2 + (b - z) ** 2 < (R + s * 0.9) ** 2) c += 7;
+      let c = ds * 0.3 + (arriba - bajo) * 1.5 + Math.max(0, arriba - bajo - 3) * 3 + (lejos - radio - 1.35) * 0.8 + Math.abs(arriba - p.y) * 0.5;
+      for (const [a, , b, t] of troncos) if ((a - x) ** 2 + (b - z) ** 2 < (radio + t * 0.9) ** 2) c += 7;
       if (mejor && c > mejor.c) continue;
       c += estorba(x, arriba, z);
-      if (!mejor || c < mejor.c) mejor = { c, x, y: arriba + 0.12, z, bajo };
+      if (!mejor || c < mejor.c) mejor = { c, x, y: arriba + 0.12, z };
     }
   }
   return mejor;
 }
 
 /** La carpa, armada en su sitio. `s`: más grande en vertical, que se mira desde más lejos. */
-export function carpa({ x, y, z }, s = 1) {
+export function carpa({ x, y, z, firme }, s = 1) {
   const G = new T.Group(), m = new Modelo(), lona = new Modelo(), luz = new Modelo();
   const todos = (f) => { for (const q of [m, lona, luz]) q.m = new T.Matrix4().makeTranslation(x, y, z).scale(new T.Vector3(s, s, s)); f(); };
   todos(() => {
     // La tarima: tablas sobre dos largueros, con sus patas hasta la ladera.
     for (let k = -4; k <= 4; k++) {
+      if (firme) break;
       const a = k * 0.6, largo = 2 * Math.sqrt(R * R - a * a) + 0.12;
       m.bloque(0.56, 0.17, largo, k % 2 ? MADC : '#c68a4c', { x: a, y: 0.02, r: 0.05 });
     }
-    m.torno([[R - 0.1, -0.12], [R + 0.08, -0.12], [R + 0.08, -0.34], [R - 0.1, -0.34]], MAD, { n: 28 });
-    for (let k = 0; k < 6; k++) {
+    if (!firme) m.torno([[R - 0.1, -0.12], [R + 0.08, -0.12], [R + 0.08, -0.34], [R - 0.1, -0.34]], MAD, { n: 28 });
+    for (let k = 0; k < (firme ? 0 : 6); k++) {
       const a = k * 1.047 + 0.52, px = Math.sin(a) * (R - 0.35), pz = Math.cos(a) * (R - 0.35), pie = (altura(x + px * s, z + pz * s) - y) / s - 0.5;
       if (pie < -0.6) m.cil(0.17, 0.15, -pie - 0.1, MADO, { x: px, y: pie / 2 - 0.05, z: pz, n: 7 });
     }
