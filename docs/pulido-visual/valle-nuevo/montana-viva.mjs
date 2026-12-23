@@ -2,6 +2,8 @@
 import {VECINOS as V} from '../osos-del-valle/oso.mjs';
 import {OSOS as O,duerme,zetas} from './osos-cumbre.mjs';
 export const CAJA='560 0 1360 880';
+/** La escena entera en 16:9: el mismo dibujo, con doscientos puntos más de cielo. */
+export const TODA='0 -200 1920 1080';
 const HECHO='M653 805.2L1018.7 731.8Q1121.8 711.1 1049.6 690.5L865.7 637.8Q793.5 617.1 870.6 596.4L1066.9 543.7Q1144 523 1096.2 502.3L974.6 449.7Q926.8 429 979.5 408.3L1122 352';
 const TONO={
  dia:{nubes:.82,nube:'#fff8e8',nube2:'#dff1ec',pino:'#1f5a55',pino2:'#35806c',tronco:'#4b3a2f',agua:'#f2ffff',vapor:'#e8fbf7',lago:'#f3fff6',ciervo:'#a9713f',ciervo2:'#e9cfa4'},
@@ -33,11 +35,11 @@ export function familia(m){
 /** «Tú»: la pisada naranja marca la altura exacta, como hoy. */
 export const tu=m=>`<g transform="translate(1130 349)"><ellipse class="aro" rx="17" ry="4.8" fill="none" stroke="#ffb35c" stroke-width="2"/><ellipse rx="17.500" ry="5" fill="#fffaf0"/><ellipse rx="15.300" ry="3.700" fill="#ff8f2e"/></g>`+vive('viajero',1130,348.500,O.tu({esc:.415,luz:m,cls:'d2'}));
 
-export function vida(m,c,rio){
+export function vida(m,c,rio,toda){
  const t=TONO[m],a=r(77),noche=m==='noche';let o='';
- const defs=`<clipPath id="cielo-${m}"><path d="M560 0H1920V300Q1600 330 1500 300 1430 330 1345 330L1290 318 1222 240 1214 200 1177 79 1160 96 1112 146 1024 212 870 326 740 430 560 500Z"/></clipPath><clipPath id="rio-${m}"><path d="${rio}"/></clipPath><radialGradient id="farolito-${m}"><stop offset="0" stop-color="#fff1b8"/><stop offset=".3" stop-color="#ffc65a" stop-opacity=".75"/><stop offset="1" stop-color="#ff9c33" stop-opacity="0"/></radialGradient>`;
+ const defs=`<clipPath id="cielo-${m}"><path d="${toda?'M-20-220H1940':'M560 0H1920'}V300Q1600 330 1500 300 1430 330 1345 330L1290 318 1222 240 1214 200 1177 79 1160 96 1112 146 1024 212 870 326 ${toda?'790 318H-20':'740 430 560 500'}Z"/></clipPath><clipPath id="rio-${m}"><path d="${rio}"/></clipPath><radialGradient id="farolito-${m}"><stop offset="0" stop-color="#fff1b8"/><stop offset=".3" stop-color="#ffc65a" stop-opacity=".75"/><stop offset="1" stop-color="#ff9c33" stop-opacity="0"/></radialGradient>`;
  // el cielo, por detrás de la montaña
- o+=`<g clip-path="url(#cielo-${m})">${noche?Array.from({length:26},(_,i)=>`<circle class="titila" ${espera(a()*4)} cx="${(580+a()*1320).toFixed(0)}" cy="${(10+a()*230).toFixed(0)}" r="${(.8+a()*1.1).toFixed(1)}" fill="#fff8df"/>`).join('')+`<g class="fugaz"><path d="M0 0L-74-26" stroke="#fff8df" stroke-width="2" stroke-linecap="round" opacity=".55"/><circle r="2.2" fill="#fffbe9"/></g>`:''}${nube(760,150,noche?.8:1,t,'n1')}${nube(1500,120,1.15,t,'n2')}${nube(1380,236,.8,t,'n3')}</g>`;
+ o+=`<g clip-path="url(#cielo-${m})">${noche?Array.from({length:26},(_,i)=>`<circle class="titila" ${espera(a()*4)} cx="${(toda?20+a()*1880:580+a()*1320).toFixed(0)}" cy="${(toda?-190+a()*420:10+a()*230).toFixed(0)}" r="${(.8+a()*1.1).toFixed(1)}" fill="#fff8df"/>`).join('')+`<g class="fugaz"><path d="M0 0L-74-26" stroke="#fff8df" stroke-width="2" stroke-linecap="round" opacity=".55"/><circle r="2.2" fill="#fffbe9"/></g>`:''}${nube(760,150,noche?.8:1,t,'n1')}${nube(1500,120,1.15,t,'n2')}${nube(1380,236,.8,t,'n3')}</g>`;
  if(m==='dia')o+=`<g class="bandada">${[[0,0,.8],[26,12,.62],[48,-5,.7],[-22,14,.6],[74,9,.55]].map(([x,y,k],i)=>ave(x,y,k,i)).join('')}</g>`;
  if(m==='tarde')o+=parapente(m);
  // agua
@@ -59,7 +61,10 @@ export function vida(m,c,rio){
  // el pinar del pie
  o+=[[822,813,.7],[862,817,.92],[905,811,.7],[968,818,.96],[1022,812,.72],[1062,820,.88],[1108,815,.66],[1160,822,.8]].map(([x,y,k],i)=>pino(x,y,k,t,i)).join('');
  o+=cima(2.4)+familia(m)+tu(m);
- return `<svg class="viva" viewBox="${CAJA}" aria-hidden="true"><defs>${defs}${c.defs??''}</defs>${o}</svg>`;
+ // el rótulo va por encima del agua; el pescador de la laguna, también con el dibujo nuevo
+ o+=`<g transform="translate(1173.500 366.500)"><rect x="-15.500" y="-11" width="31" height="22" rx="11" fill="#ffa84a" stroke="#4a2a14" stroke-width="1.200"/><text y="5" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="14.500" fill="#2b1a10">Tú</text></g>`;
+ if(toda&&!noche)o+=V.pescador({x:1433,y:804,k:.2,cls:'d2',luz:m});
+ return `<svg class="viva${toda?' toda':''}" viewBox="${toda?TODA:CAJA}" aria-hidden="true"><defs>${defs}${c.defs??''}</defs>${o}</svg>`;
 }
 /** Un recorte de cerca: los de hoy, o los nuevos. */
 export const deCerca=(caja,c,m,que,hoy)=>`<svg class="viva" viewBox="${caja}" aria-hidden="true">${que==='cumbre'?cima(2.4)+(hoy?familiaHoy(c):familia(m)):naranja(1060.5,312.5,.98,3.1)+(hoy?tuHoy(c):V.osezno({x:1085,y:367,k:.25,cls:'salta',luz:m})+tu(m))}</svg>`;
@@ -95,7 +100,8 @@ export const CSSVIDA=`
 .farolito{animation:farolito 4.2s ease-in-out infinite}@keyframes farolito{0%,100%{opacity:.75}40%{opacity:1}55%{opacity:.6}70%{opacity:.95}}
 .pinito{transform-origin:50% 100%;animation:pinito 5.6s ease-in-out infinite}@keyframes pinito{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.8deg)}}
 .pasta{transform-origin:10% 100%;animation:pasta 11s ease-in-out infinite}.pasta.tarde{animation-delay:-5s}@keyframes pasta{0%,34%{transform:rotate(72deg)}42%,78%{transform:none}60%{transform:rotate(-6deg)}88%,100%{transform:rotate(72deg)}}
-.pasa.n1{animation:pasa 90s linear infinite -30s}.pasa.n2{animation:pasa 120s linear infinite -62s}.pasa.n3{animation:pasa 104s linear infinite -44s}@keyframes pasa{from{transform:translateX(-520px)}to{transform:translateX(620px)}}
+.pasa.n1{animation:pasa 90s linear infinite -30s}.pasa.n2{animation:pasa 120s linear infinite -62s}.pasa.n3{animation:pasa 104s linear infinite -44s}.toda .pasa{animation-name:cruza!important;animation-duration:230s!important}.toda .pasa.n2{animation-duration:290s!important}@keyframes cruza{from{transform:translateX(-1700px)}to{transform:translateX(1500px)}}.toda .bandada{animation-name:bandada2}@keyframes bandada2{0%{transform:translate(-160px,230px)}55%{transform:translate(1180px,40px)}100%{transform:translate(2010px,-90px)}}
+@keyframes pasa{from{transform:translateX(-520px)}to{transform:translateX(620px)}}
 .bandada{animation:bandada 26s linear infinite}@keyframes bandada{0%{transform:translate(520px,250px)}55%{transform:translate(1420px,150px)}100%{transform:translate(2010px,60px)}}
 .vuela{animation:vuela 38s linear infinite -9s}@keyframes vuela{0%{transform:translate(1960px,120px)}50%{transform:translate(1330px,196px)}100%{transform:translate(1950px,300px)}}.mece2{transform-origin:50% 0;animation:mece2 4.4s ease-in-out infinite}@keyframes mece2{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
 .titila{animation:titila 4s ease-in-out infinite}@keyframes titila{0%,100%{opacity:.25}50%{opacity:1}}
