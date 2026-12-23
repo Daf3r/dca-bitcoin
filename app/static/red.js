@@ -5,7 +5,7 @@
 // Informa y no opina: ningún adjetivo ni color sobre las comisiones o el ritmo; las fechas, siempre «aprox.».
 import { $, S, api, vozLibro } from './estado.js';
 import { HALVING_CADA, ZONA, ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, hitosDeRed, latidoUltimaHora, lineaHoyRed, marcasDeBloques, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
-import { nivelEfectos } from './movimiento.js';
+import { conAmbiente, nivelEfectos } from './movimiento.js';
 import { anclarPuesto } from './balanza.js';
 import { fiestasConfirmadas } from './dias-del-valle.js';
 import { abrirPueblo } from './puertas.js';
@@ -137,14 +137,58 @@ let tarjetaPendiente = false;
 let andenPreparado = false, ilustrando = false;
 let dibujarPuente, puntos = [];
 let horario = [], indice = 0;
+
+// 464 · El tren de los bloques. Junto a la locomotora va el más viejo y al final, en bronce, el último. Caben cinco (en pantallas
+// angostas el CSS guarda los primeros). La placa lleva la altura que dio el nodo; si no la dio, la hora en que llegó ese bloque.
+const CABEN = 5;
+let placas = [], enganchadas = '', viajando = false;
+function enganchar() {
+  const convoy = $('red-convoy'), clave = placas.join('|');
+  if (clave === enganchadas) return;
+  enganchadas = clave;
+  while (convoy.children.length > 1) convoy.lastElementChild.remove();
+  for (const [i, texto] of placas.entries()) {
+    const carro = Object.assign(document.createElement('i'), { className: i === placas.length - 1 ? 'red-carro ultimo' : 'red-carro' });
+    carro.append(Object.assign(document.createElement('b'), { textContent: texto }));
+    convoy.append(carro);
+  }
+}
+/** El tren sigue su camino y vuelve a pasar con un vagón más: se detiene y, con calma, el último llega y se engancha. */
+async function traerBloque() {
+  viajando = true;
+  const convoy = $('red-convoy'), ancho = Math.ceil(convoy.parentElement.clientWidth * 1.05), lejos = `translateX(${ancho}px)`;
+  const mueve = (el, cuadros, duration, easing) => el.animate(cuadros, { duration, easing, fill: 'both' });
+  const sale = mueve(convoy, [{ transform: 'none' }, { transform: `translateX(${-ancho}px)` }], 3200, 'cubic-bezier(.5,0,.8,.55)');
+  try {
+    await sale.finished;
+    enganchar();
+    const vuelve = mueve(convoy, [{ transform: lejos }, { transform: 'none' }], 4600, 'cubic-bezier(.16,.6,.3,1)');
+    sale.cancel();
+    const ultimo = mueve(convoy.lastElementChild, [{ transform: lejos }, { transform: lejos, offset: 0.6, easing: 'cubic-bezier(.2,.65,.35,1)' }, { transform: 'none' }], 7200, 'linear');
+    await Promise.all([vuelve.finished, ultimo.finished]);
+    vuelve.cancel(); ultimo.cancel();
+    await convoy.animate([{ transform: 'none' }, { transform: 'translateX(-2px)' }, { transform: 'none' }], { duration: 420, easing: 'ease-in-out' }).finished;
+  } catch { /* se canceló a medio camino: queda formado igual */ } finally { viajando = false; enganchar(); }
+}
+function formarTren(marcas, b, llega) {
+  const hora = new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  placas = (marcas.length ? marcas : [b]).slice(0, CABEN).map((m) => {
+    const altura = m.altura ?? (m === marcas[0] && m.ts === b.ts ? b.altura : null);
+    return altura == null ? hora.format(m.ts * 1000) : entero(altura);
+  }).reverse();
+  $('red-convoy').toggleAttribute('data-largas', placas.some((t) => t.length > 7));
+  if (viajando) return;
+  if (llega && enganchadas && $('red').hasAttribute('data-anden') && conAmbiente() && !raiz.hasAttribute('data-discreto')) traerBloque();
+  else enganchar();
+}
 function actualizarPuente() {
   const svg = $('red-hora');
   if (dibujarPuente) {
     svg.innerHTML = dibujarPuente(puntos, latidoUltimaHora(puntos,324,12));
   } else {
     // La regla y su horario siguen funcionando sin el módulo de ilustración.
-    svg.replaceChildren(svgEl('path', {d:'M18 49H342',stroke:'currentColor'}),
-      ...puntos.map((p,i) => svgEl('use', {href:'#red-cubo','data-i':i,class:p.ultimo?'rh-ultimo':'',x:10+324*p.x,y:29,width:16,height:18})));
+    svg.replaceChildren(svgEl('path', {d:'M18 45H342',stroke:'currentColor'}),
+      ...puntos.map((p,i) => svgEl('use', {href:'#red-cubo','data-i':i,class:p.ultimo?'rh-ultimo':'',x:10+324*p.x,y:26,width:16,height:18})));
   }
   if ($('red-ultima').open) marcarVia();
 }
@@ -157,7 +201,7 @@ function marcarVia() {
   svg.querySelector(`use[data-i="${indice}"]`)?.setAttribute('data-billete', '');
   let aguja = $('red-aguja');
   if (!aguja) {
-    aguja = svgEl('path', {id:'red-aguja',d:'M0 45l-8 11h5v7h6v-7h5Z'});
+    aguja = svgEl('path', {id:'red-aguja',d:'M0 47l-8 11h16Z'});
     svg.append(aguja);
   }
   aguja.setAttribute('transform', `translate(${18+324*punto.x} 0)`);
@@ -241,7 +285,7 @@ function prepararHorario() {
 
 // 216 · Una sola conexión con el reloj de la escena. El dibujo viaja aparte y el
 // aro y la lectura del nodo siguen disponibles si no se puede descargar el arte.
-// El andén y los vagones comparten la luna de la montaña y su reloj.
+// El tren comparte la luna de la montaña y su reloj.
 function luzDelAnden(sec) {
   const franja = document.documentElement.dataset.cielo ?? 'dia';
   const luz = franja === 'amanecer' || franja === 'atardecer' ? 'ocre' : franja;
@@ -266,7 +310,13 @@ function prepararAnden(sec) {
     $('red-eras').addEventListener('toggle', historialDeEras);
     $('red-ciclos').open = matchMedia('(min-width:720px)').matches;
     $('red-vb').addEventListener('input', calcularCoste);
-    if ('IntersectionObserver' in window) {
+    // Las fotos del puente y del tren se piden al acercarse, una sola vez (styles.css: `#red[data-cerca]`).
+    if (!('IntersectionObserver' in window)) sec.toggleAttribute('data-cerca', true);
+    else {
+      const cerca = new IntersectionObserver((e) => {
+        if (e.some((x) => x.isIntersecting)) { sec.toggleAttribute('data-cerca', true); cerca.disconnect(); }
+      }, { rootMargin: '500px' });
+      cerca.observe(sec);
       let enVista = false;
       const mostrar = () => sec.toggleAttribute('data-anden', enVista && !document.hidden);
       const vista = new IntersectionObserver(entradas => {
@@ -287,16 +337,12 @@ function prepararAnden(sec) {
   ilustrando = true;
   const url = new URL('./arte-red.js', import.meta.url);
   url.search = new URL(import.meta.url).search;
-  import(url.href).then(({sierra,locomotora,viaducto,observatorio,mercancias}) => {
+  import(url.href).then(({sierra,locomotora,viaducto,observatorio}) => {
     dibujarPuente = viaducto;
     actualizarPuente();
     $('red-sierra').innerHTML = sierra;
     luzDelAnden(sec);
     $('red-fondo').innerHTML = observatorio;
-    $('red-carga').innerHTML = mercancias;
-    // La cola ya se puede leer y usar. Al llegar el arte, completar solo
-    // los vagones con la ocupación que tiene cada uno en pantalla.
-    for (const caja of $('red-cubos').querySelectorAll('.red-cubo-p')) dibujarVagon(caja);
     $('red-motor').innerHTML = locomotora;
   }).catch(() => { ilustrando = false; });
 }
@@ -326,19 +372,6 @@ function hacerVagon(i) {
   li.append(etiqueta);
   return li;
 }
-function dibujarVagon(caja) {
-  if (!$('red-carga').hasChildNodes()) return;
-  let oro = caja.querySelector('rect');
-  if (!oro) {
-    const svg = svgEl('svg', {class:'re-vagon', viewBox:'0 0 100 62', focusable:'false'});
-    oro = svgEl('rect', {x:12,width:76,fill:'url(#re-lingotes)'});
-    svg.append(svgEl('use',{href:'#re-bastidor'}),oro,svgEl('use',{href:'#re-flejes'}));
-    caja.append(svg);
-  }
-  const carga = 30 * Number(caja.style.getPropertyValue('--lleno'));
-  oro.setAttribute('y', (39 - carga).toFixed(2));
-  oro.setAttribute('height', carga.toFixed(2));
-}
 function pintarCola(q) {
   const clave = JSON.stringify(q);
   if (ultimaCarga === clave) return;
@@ -346,6 +379,7 @@ function pintarCola(q) {
   const lista = $('red-cubos'), bloques = q?.bloques ?? [];
   const n = bloques.length, hay = n > 0;
   lista.toggleAttribute('data-largas',bloques.some(b => textoComision(b.mediana).length > 5));
+  $('red-muelle').style.setProperty('--n', String(Math.max(3, n)));
   vagonElegido = Math.max(0,Math.min(vagonElegido,n-1));
   $('red-cola').hidden = !q;
   $('red-muelle').hidden = lista.hidden = $('red-mediana').hidden = !hay;
@@ -359,9 +393,7 @@ function pintarCola(q) {
     radio.checked = i === vagonElegido;
     radio.setAttribute('aria-label', `${posicionCarga(i)}, ${ocupacion(b)} lleno, ${operaciones(b)}. Comisión mediana de ${mediana} sat/vB.`);
     li.querySelector('small').textContent = mediana;
-    const caja = li.querySelector('i');
-    caja.style.setProperty('--lleno', String(b.lleno));
-    dibujarVagon(caja);
+    li.querySelector('i').style.setProperty('--lleno', String(b.lleno));
   });
   describirCarga(q);
 }
@@ -574,6 +606,7 @@ function pintarTarjeta(hitos = fiestasConfirmadas(S.red)) {
   $('red-reloj').classList.toggle('sin-hora', mins < 0);
   // El segundero: una cuenta que da la vuelta al aro cada minuto y pasa por arriba justo cuando se enciende otro tramo (solo con «todos»).
   if (b.ts) $('red-orbita').style.animationDelay = `-${(Math.max(0, ahora - b.ts) % 60).toFixed(1)}s`;
+  formarTren(marcasDeBloques(r.hora, ahora, r.alturas_hora), b, llega);
   // El estado, tal cual lo dice el servidor (sin adjetivos).
   const conexion = interrumpida(r) ? 'sin-conexion' : r.estado;
   $('red-estado').textContent = conexion === 'al-dia' ? 'al día' : conexion === 'cargando' ? 'poniéndose al día' : 'último dato';

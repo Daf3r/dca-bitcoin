@@ -9069,8 +9069,8 @@ try {
       ['.tr-charco', 'tr-charco', '1.6s'], ['.tr-aleteo', 'tr-alas', '0.208s'], ['.oso-pose-duerme > image', 'tr-respira', '5.1s'],
       ['[data-actividad="lectura"] .oso', 'tr-leer', '6s'], ['.tr-ala', 'tr-ala', '0.16s'],
       ['.tr-riega', 'tr-chorro', '0.8s'], ['.cm-vista[data-fiesta] .cm-hito', 'cm-alzar', '1.25s'],
-      // (Campamento 60) El nodo: el toque de la campana, la caída del último bloque y los farolitos del millón (dos reglas llevan solo la curva)
-      ['.red.llega .em-mece', 'red-mece', '1.1s'], ['.red.llega .rh-ultimo', 'red-cae', '0.5s'], ['svg.v-capa-campana.suena', 'red-campana', '2.4s'], ['svg.red-ondas', 'red-onda', '2.4s'], ['svg.red-luz-capa', 'red-luz', '2.4s'], ['svg.red-faroles', 'fiesta-sube', '9s'], ['svg.tv-camino.llega .rh-ultimo', 'tc-aparece', '0.5s'],
+      // (Campamento 60) El nodo: el toque de la campana, el saludo del maquinista y el humo de su tren (464), la caída del último bloque y los farolitos del millón (dos reglas llevan solo la curva)
+      ['.llega .re-cabeza', 're-asiente', '1.1s'], ['.re-humo', 're-humo', '9s'], ['.red.llega .rh-ultimo', 'red-cae', '0.5s'], ['svg.v-capa-campana.suena', 'red-campana', '2.4s'], ['svg.red-ondas', 'red-onda', '2.4s'], ['svg.red-luz-capa', 'red-luz', '2.4s'], ['svg.red-faroles', 'fiesta-sube', '9s'], ['svg.tv-camino.llega .rh-ultimo', 'tc-aparece', '0.5s'],
       ['.nube.n1', 'nube', '110s'], ['.nube.n2', 'nube', '150s'], ['.nube.n3', 'nube', '130s'],
       ['.par-lejos', 'asienta', '2s'], ['.par-medio', 'asienta', '2s'], ['.escena-abre[data-efectos="todos"] .resplandor', 'enciende', '2.6s'], ['.escena-abre[data-efectos="todos"] #m-yo', 'aparece-yo', '1s'],
       ['.escena', 'escena-fundido', '0.9s'],

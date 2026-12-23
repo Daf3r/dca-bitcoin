@@ -1,0 +1,17 @@
+[
+  {"nombre": "cabina-dia", "osos": [{"quien": "grafico:cabina", "ry": 0}], "vista": {"an": 320, "al": 400, "x": 0, "y": -56, "d": 330, "sube": 0.1, "k": 1, "noche": false}},
+  {"nombre": "cabina-noche", "osos": [{"quien": "grafico:cabina", "ry": 0}], "vista": {"an": 320, "al": 400, "x": 0, "y": -56, "d": 330, "sube": 0.1, "k": 1, "noche": true}},
+  {"nombre": "tren-loco-dia", "osos": [{"quien": "grafico:locomotora", "ry": 0.16}], "vista": {"an": 150, "al": 100, "x": 0, "y": 43, "d": 900, "sube": 0.13, "k": 2.4, "lente": 6.36}},
+  {"nombre": "tren-maq-dia", "osos": [{"quien": "grafico:locomotora", "ry": 0.16, "hueco": true}, {"quien": "maquinista", "x": 36, "y": 20, "z": 9, "s": 0.5, "ry": -0.2, "corta": 45.6, "manos": [{"en": [-21, 53, 30], "dedos": [0, -0.35, 0.94], "palma": [0, -0.94, -0.3], "polo": [-46.2, 38, -6]}, {"en": [21, 53, 30], "dedos": [0, -0.35, 0.94], "palma": [0, -0.94, -0.3], "polo": [46.2, 38, -6]}]}], "vista": {"an": 150, "al": 100, "x": 0, "y": 43, "d": 900, "sube": 0.13, "k": 2.4, "lente": 6.36}},
+  {"nombre": "tren-piedra-dia", "osos": [{"quien": "grafico:piedra", "ry": 0.16}], "vista": {"an": 150, "al": 100, "x": 0, "y": 43, "d": 900, "sube": 0.13, "k": 2.4, "lente": 6.36}},
+  {"nombre": "tren-bronce-dia", "osos": [{"quien": "grafico:bronce", "ry": 0.16}], "vista": {"an": 150, "al": 100, "x": 0, "y": 43, "d": 900, "sube": 0.13, "k": 2.4, "lente": 6.36}},
+  {"nombre": "tren-vacia-dia", "osos": [{"quien": "grafico:tolva-vacia", "ry": 0.16}], "vista": {"an": 150, "al": 100, "x": 0, "y": 43, "d": 900, "sube": 0.13, "k": 2.4, "lente": 6.36}},
+  {"nombre": "tren-llena-dia", "osos": [{"quien": "grafico:tolva-llena", "ry": 0.16}], "vista": {"an": 150, "al": 100, "x": 0, "y": 43, "d": 900, "sube": 0.13, "k": 2.4, "lente": 6.36}},
+  {"nombre": "tren-loco-noche", "osos": [{"quien": "grafico:locomotora", "ry": 0.16}], "vista": {"an": 150, "al": 100, "x": 0, "y": 43, "d": 900, "sube": 0.13, "k": 2.4, "lente": 6.36, "noche": true}},
+  {"nombre": "tren-maq-noche", "osos": [{"quien": "grafico:locomotora", "ry": 0.16, "hueco": true}, {"quien": "maquinista", "x": 36, "y": 20, "z": 9, "s": 0.5, "ry": -0.2, "corta": 45.6, "manos": [{"en": [-21, 53, 30], "dedos": [0, -0.35, 0.94], "palma": [0, -0.94, -0.3], "polo": [-46.2, 38, -6]}, {"en": [21, 53, 30], "dedos": [0, -0.35, 0.94], "palma": [0, -0.94, -0.3], "polo": [46.2, 38, -6]}]}], "vista": {"an": 150, "al": 100, "x": 0, "y": 43, "d": 900, "sube": 0.13, "k": 2.4, "lente": 6.36, "noche": true}},
+  {"nombre": "tren-piedra-noche", "osos": [{"quien": "grafico:piedra", "ry": 0.16}], "vista": {"an": 150, "al": 100, "x": 0, "y": 43, "d": 900, "sube": 0.13, "k": 2.4, "lente": 6.36, "noche": true}},
+  {"nombre": "tren-bronce-noche", "osos": [{"quien": "grafico:bronce", "ry": 0.16}], "vista": {"an": 150, "al": 100, "x": 0, "y": 43, "d": 900, "sube": 0.13, "k": 2.4, "lente": 6.36, "noche": true}},
+  {"nombre": "tren-vacia-noche", "osos": [{"quien": "grafico:tolva-vacia", "ry": 0.16}], "vista": {"an": 150, "al": 100, "x": 0, "y": 43, "d": 900, "sube": 0.13, "k": 2.4, "lente": 6.36, "noche": true}},
+  {"nombre": "tren-llena-noche", "osos": [{"quien": "grafico:tolva-llena", "ry": 0.16}], "vista": {"an": 150, "al": 100, "x": 0, "y": 43, "d": 900, "sube": 0.13, "k": 2.4, "lente": 6.36, "noche": true}},
+  {"nombre": "tren-vapor", "osos": [{"quien": "grafico:vapor", "y": 43}], "vista": {"an": 150, "al": 100, "x": 0, "y": 43, "d": 900, "sube": 0.13, "k": 2.4, "lente": 6.36}}
+]

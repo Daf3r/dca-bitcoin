@@ -4,6 +4,8 @@ Los [campamentos 227 a 229](226-estacion-y-calendario.md) actualizan la emisión
 
 *(2 dic 2026, campamento 68: la tarjeta se rediseñó entera —el reloj del bloque, las varas de las comisiones, la emisión en arco, los aros— y en la tele la altura lleva su reloj y vuelve a encontrar sitio. Ver [68 · diseño pro](68-diseno-pro.md).)*
 
+*(23 dic 2026, campamento 464: el último bloque, la última hora y los que esperan van en el tren, en el puente en 3D. Ver [464](464-graficos-dentro-del-valle.md).)*
+
 Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md). El diseño, entero y vigente salvo lo que dice «Decidido» abajo: [60 · el diseño de Fable](60-el-nodo-diseno-de-fable.md) (maquetas en [`docs/pulido-visual/nodo/`](../pulido-visual/nodo/)). Antes: [59 · la fiesta del hito](59-la-fiesta-del-hito.md), [51 · el director](51-el-director-del-valle.md), [49 · la campana en su capa](49-el-pueblo-se-mueve-2.md), [D · la pantalla grande](D-pantalla-grande-1080.md).
 
 **El nodo es la campana del pueblo, y su color es el bronce.** Todo sale del nodo de la casa (`MEMPOOL_URL`) y de ninguna otra parte; lo ve toda la familia igual («tu nodo» / «el nodo del libro»); informa y no opina.

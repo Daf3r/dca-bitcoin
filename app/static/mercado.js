@@ -5,7 +5,7 @@ import { dibujarValor, instalarLecturaValor } from './valor.js';
 import { dibujarEscalera, instalarEscalera } from './escalera.js';
 import { caidaVisible } from './reportes.js';
 import { actualizarBalanza, anclarPuesto } from './balanza.js';
-import { conTransicion } from './movimiento.js';
+import { conTransicion, sinMovimiento } from './movimiento.js';
 import { abrirHoja } from './hoja.js';
 import { $, R, S, esAdmin, precioVigente, vozLibro } from './estado.js';
 import { ilustracion } from './iconos.js';
@@ -334,20 +334,79 @@ function trazarCable(puntos) {
     if (p.corte || !tramos.length) tramos.push([]);
     tramos.at(-1).push([+(300*p.x).toFixed(2), +(70*p.y).toFixed(2)]);
   }
-  // Los extremos de cada corte quedan a la vista aunque sean puntos sueltos.
-  const trazo = tramos.map(tramo => {
-    const [x,y] = tramo[0], [fin] = tramo.at(-1);
-    if (tramo.length === 1) return `<path class="spd-fin" d="M${x} ${y}h.01"/>`;
+  // Los extremos de cada corte quedan a la vista aunque sean puntos sueltos. Entre dos tramos, puntos: ahí no hay cierre que leer.
+  const trazo = tramos.map((tramo, i) => {
+    const [x,y] = tramo[0], [fin] = tramo.at(-1), siguiente = tramos[i+1]?.[0];
+    const hueco = siguiente ? `<path class="spd-hueco" d="M${tramo.at(-1)}L${siguiente}"/>` : '';
+    if (tramo.length === 1) return `${hueco}<path class="spd-fin" d="M${x} ${y}h.01"/>`;
     const coords = tramo.join(' ');
     const marcas = tramos.length > 1 ? `<path class="spd-fin" d="M${x} ${y}h.01M${fin} ${tramo.at(-1)[1]}h.01"/>` : '';
-    return `<polygon fill="url(#spd-luz)" points="${coords} ${fin},90 ${x},90"/><polyline points="${coords}"/>${marcas}`;
+    return `${hueco}<path class="spd-forro" d="M${coords}"/><polyline points="${coords}"/>${marcas}`;
   }).join('');
   if (trazo === ultimoCable) return;
   $('spd-trazo').innerHTML = trazo;
   ultimoCable = trazo;
 }
 
-function leerCable() {
+// 464 · La cabina va por el cable hasta el día que se mira: un muelle sin rebote, con la velocidad topada para que un mes entero dure
+// unos tres segundos, y un vaivén que sale de su propio arranque y su frenada. Las cifras no la esperan.
+const viaje = { dia: 0, va: 0, meta: 0, giro: 0, gira: 0, antes: 0, pide: 0 };
+/** La altura del cable en un día cualquiera, también entre dos cierres. */
+function alturaCable(dia) {
+  const {puntos} = curvaDolar, i = puntos.findIndex(p => p.dia >= dia);
+  if (i < 1) return puntos.at(i).y;
+  const a = puntos[i-1], b = puntos[i];
+  return a.y + (b.y-a.y) * (dia-a.dia) / (b.dia-a.dia);
+}
+function colgarCabina() {
+  const cabina = $('spd-cabina');
+  cabina.style.transform = `translate(calc(${(100*viaje.dia/curvaDolar.dias).toFixed(3)}cqw - 50%),calc(${(100*alturaCable(viaje.dia)).toFixed(3)}cqh - 10.6%))`;
+  cabina.firstElementChild.style.transform = viaje.giro ? `rotate(${viaje.giro.toFixed(2)}deg)` : '';
+}
+function viajar(ahora) {
+  const v = viaje, FUERZA = 3.4, tope = curvaDolar ? curvaDolar.dias / 1.7 : 0;
+  v.pide = 0;
+  if (!curvaDolar) return;
+  // Pasos cortos: igual de suave a 60 que a 240 cuadros por segundo.
+  let falta = Math.min(.05, (ahora - v.antes) / 1000);
+  v.antes = ahora;
+  while (falta > 0) {
+    const dt = Math.min(falta, 1/240), va = v.va, lado = Math.sign(v.meta-v.dia);
+    let empuje = FUERZA*FUERZA*(v.meta-v.dia) - 2*FUERZA*v.va;
+    if (empuje*lado > 1.7*tope) empuje = 1.7*tope*lado; // arranca despacio; al llegar frena lo que haga falta
+    v.va = Math.min(tope, Math.max(-tope, v.va + empuje*dt));
+    v.dia += v.va * dt;
+    v.gira += (-46*v.giro - 5*v.gira + 7*(v.va-va)/dt * 30/curvaDolar.dias) * dt;
+    v.giro = Math.min(7, Math.max(-7, v.giro + v.gira*dt));
+    falta -= dt;
+  }
+  const llega = Math.abs(v.meta-v.dia) < .01 && Math.abs(v.va) < .05 && Math.abs(v.giro) < .06 && Math.abs(v.gira) < .4;
+  if (llega) Object.assign(v, {dia: v.meta, va: 0, giro: 0, gira: 0});
+  else v.pide = requestAnimationFrame(viajar);
+  $('spd').toggleAttribute('data-viaja', !llega);
+  colgarCabina();
+}
+/** Lleva la cabina a un día: con calma si se está viendo, o de una vez. */
+function irAlDia(dia, calma) {
+  const v = viaje;
+  // Un precio nuevo a mitad del viaje no la hace saltar: sigue hacia el mismo día.
+  if (v.pide && (calma || dia === v.meta)) { v.meta = dia; return; }
+  v.meta = dia;
+  if (calma && dia !== v.dia && !sinMovimiento()) {
+    v.antes = performance.now();
+    v.pide = requestAnimationFrame(viajar);
+    $('spd').toggleAttribute('data-viaja', true);
+    return;
+  }
+  cancelAnimationFrame(v.pide);
+  Object.assign(v, {dia, va: 0, giro: 0, gira: 0, pide: 0});
+  $('spd').removeAttribute('data-viaja');
+  colgarCabina();
+}
+new IntersectionObserver((avisos) => $('spd').toggleAttribute('data-visible', avisos.at(-1).isIntersecting)).observe($('spd'));
+
+/** Lo que se lee del día elegido. `calma`: la cabina viaja hasta él. */
+function leerCable(calma) {
   if (!curvaDolar) return;
   const {dias,puntos} = curvaDolar, inicio = puntos[0];
   const control = $('spd-dia'), i = control.valueAsNumber;
@@ -378,14 +437,15 @@ function leerCable() {
   $('spd-cabina').toggleAttribute('hidden', !dato);
   const pista = control.parentElement;
   pista.style.setProperty('--dia', `${100*i/dias}%`);
-  if (dato) pista.style.setProperty('--altura', `${100*dato.y}%`);
+  if (dato) pista.style.setProperty('--altura', `${100*dato.y}`);
+  irAlDia(i, dato && calma === true);
 }
 
-$('spd-dia').addEventListener('input', leerCable);
+$('spd-dia').addEventListener('input', () => leerCable(true));
 $('spd-hoy').addEventListener('click', () => {
   const control = $('spd-dia');
   control.value = control.max;
-  leerCable();
+  leerCable(true);
   control.focus({preventScroll:true});
 });
 

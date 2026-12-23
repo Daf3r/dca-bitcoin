@@ -165,15 +165,13 @@ try {
         assert.ok(conNodo.activo && Math.abs(despues.y-conNodo.y)<=1,JSON.stringify({despues,conNodo}));
         // El dibujo de la locomotora puede llegar después del nodo.
         // No reemplazar la descripción que ya se está leyendo ni mover
-        // el presupuesto al completar los vagones.
+        // el presupuesto al completar la estación.
         const detalle=await p.locator('#red-cola-t b').elementHandle();
         const vagones=p.locator('#red-cubos .red-cubo-p');
         assert.ok(await vagones.count()>0);
-        assert.equal(await vagones.locator('svg').count(),0);
         tren.resolve();
         await p.waitForSelector('#red-motor .re-conductor',{state:'attached'});
         assert.ok(await detalle.evaluate(e=>e.isConnected));
-        assert.equal(await vagones.locator('svg').count(),await vagones.count());
         const conTren=await posicion();
         assert.ok(conTren.activo && Math.abs(conNodo.y-conTren.y)<=1,JSON.stringify({conNodo,conTren}));
         for(const ancho of [1600,1440,1099,1100,1280]){
