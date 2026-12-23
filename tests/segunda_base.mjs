@@ -47,6 +47,9 @@ export async function pagina(browser,url,{width=390,height=844,escala=1,lector=f
   const errores=[];
   p.on('pageerror',e=>errores.push(e.message));
   p.on('request',r=>{if(r.url().startsWith('http')&&!r.url().startsWith(url+'/'))errores.push('Origen externo');});
+  const envios=new Set();
+  p.on('request',r=>{if(r.method()!=='GET')envios.add(r);});
+  for(const fin of ['requestfinished','requestfailed'])p.on(fin,r=>envios.delete(r));
   await p.addInitScript(cfg=>{
     for(const [k,v] of Object.entries(cfg)) localStorage.setItem('libro.'+k,v);
   },{tema,hora,dia,efectos,'avisos.preguntado':'1',madrugada:'0',...config});
@@ -59,7 +62,16 @@ export async function pagina(browser,url,{width=390,height=844,escala=1,lector=f
     const letras=await p.evaluate(async()=>(await Promise.all(['500 16px Bricolage','600 20px Fraunces'].map(l=>document.fonts.load(l)))).map(l=>l.length));
     assert.ok(letras.every(Boolean),'La letra de la app no cargó: las medidas no valdrían');
     await esperar(1250);
-    for(let i=0;i<6 && await p.locator('dialog[open]').count();i++){await p.keyboard.press('Escape');await esperar(250);}
+    // Al cerrar la bienvenida la app guarda «visto» y, con la respuesta, marca las novedades: con el CI ocupado ese segundo envío llegaba
+    // cuando la prueba ya contaba lo que se escribe. Se espera a que no haya ventanas ni envíos, dos veces seguidas.
+    let calma=2;
+    for(let i=0;i<24;i++){
+      const ventana=await p.locator('dialog[open]').count();
+      calma=ventana||envios.size?0:calma+1;
+      if(calma>2)break;
+      if(ventana)await p.keyboard.press('Escape');
+      await esperar(ventana?250:120);
+    }
   }
   async function foto(nombre){
     if(!process.env.CAPTURAS) return;
