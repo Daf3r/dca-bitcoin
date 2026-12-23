@@ -12389,6 +12389,7 @@ try {
       });
       for (let k = 0; k < 3 && await a.p.locator('dialog[open]').count(); k++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(350); }
       await a.p.click('#pestanas [data-pestana="historia"]');
+      await a.p.locator('#dh-album').scrollIntoViewIfNeeded(); // va debajo del libro que se abre (485), y se pinta al verse
       await a.p.waitForSelector('#dh-postal[data-visible] .po-lamina');
       return a;
     };
