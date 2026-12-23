@@ -126,6 +126,7 @@
 <link rel="modulepreload" href="/valor.js">
 <link rel="modulepreload" href="/escalera.js">
 <link rel="modulepreload" href="/sonido.js">
+<link rel="modulepreload" href="/tresd.js">
 <link rel="modulepreload" href="/avisos.js">
 <link rel="modulepreload" href="/cambios.js">
 <link rel="modulepreload" href="/sesiones.js">
@@ -1827,86 +1828,125 @@
 </div>
 
 <dialog id="d-cuenta" class="d-cuenta" aria-labelledby="dc-t">
-  <!-- (Campamento 62) La cabecera queda pegada arriba mientras bajas: «Cerrar» siempre a mano (antes estaba al final, dos pantallas
-       más abajo en un teléfono). En las vistas de dentro, «‹ Tu cuenta» ocupa el sitio del título (antes, «Volver» al final). -->
+  <!-- (Campamento 441) «Tu cuenta» en dos pasos: la portada con el buscador y los grupos, y cada grupo por dentro. En el monitor es un
+       panel a la izquierda y el valle sigue a la vista: lo que se elige se ve al momento. «Cerrar», siempre arriba. -->
   <div class="dc-cab" id="dc-cab">
     <h2 id="dc-t">Tu cuenta</h2>
-    <button type="button" class="dc-volver" data-cuenta="volver" id="dc-volver" hidden><span aria-hidden="true">‹ </span><span class="sr">Volver a </span>Tu cuenta</button>
+    <button type="button" class="dc-volver" data-cuenta="volver" id="dc-volver" hidden><span aria-hidden="true">‹ </span><span class="sr">Volver a </span><span id="dc-volver-a">Tu cuenta</span></button>
     <button type="button" class="cerrar cierre-libro" data-cuenta="cerrar" id="dc-cerrar"><span class="sr">Cerrar</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button>
   </div>
   <div class="dc-menu" id="dc-menu">
-    <p class="dc-quien" id="dc-quien"></p>
-    <section id="dc-accesos" aria-labelledby="dc-accesos-t">
-      <div class="dc-acc-cab">
-        <h3 id="dc-accesos-t">Accesos rápidos</h3>
-        <button type="button" id="dc-editar" aria-label="Elegir accesos rápidos" aria-controls="dc-personalizar" aria-expanded="false"><span>Elegir</span></button>
+    <div class="dc-inicio" id="dc-inicio">
+      <p class="dc-quien" id="dc-quien"></p>
+      <div class="dc-buscar">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 0 1 17 10ZM15 15L21 21"/></svg>
+        <input type="search" id="dc-busca" placeholder="Buscar un ajuste" aria-label="Buscar un ajuste" aria-controls="dc-lista" autocomplete="off" spellcheck="false" enterkeyhint="search">
       </div>
-      <div id="dc-favoritos"></div>
-      <div id="dc-accesos-aviso" role="status"></div>
-      <div id="dc-personalizar" hidden>
-        <p id="dc-accesos-ayuda" role="status" aria-atomic="true"></p>
-        <div id="dc-opciones" role="group" aria-label="Elegir accesos rápidos" aria-describedby="dc-accesos-ayuda"></div>
-        <div class="dc-acc-bot">
-          <button type="button" id="dc-fijar">Guardar</button>
-          <button type="button" id="dc-descartar" class="secundario">Cancelar</button>
-          <button type="button" id="dc-restablecer" class="enlace">Restablecer</button>
-        </div>
-      </div>
-    </section>
-    <!-- «Tu cuenta» por para qué sirve (campamento 20): lo que es del libro (y de la familia), lo que vale solo en este dispositivo y lo
-         que se administra (la cuenta de cada quien y, para quien anota, el libro y el servidor). Al final, salir. Los ids no cambian. -->
-    <div class="dc-lista">
-      <!-- (Campamento 62) Cada grupo en su caja: en escritorio, «El libro» y «Administrar» a la izquierda y «Este dispositivo» a la
-           derecha (el orden del documento, y del tabulador, no cambia). En el teléfono, siete ajustes que se tocan una vez en la vida
-           van bajo «Más ajustes de este aparato» (recuerda si lo dejaste abierto). «Atajos de teclado» no se pliega (WCAG 2.1.4). -->
-      <div class="dc-sec" id="dc-sec-libro">
-        <h3 class="dc-grupo" id="dc-g-libro">El libro</h3>
-        <button type="button" data-cuenta="historia" id="dc-historia-btn" data-libro="Historia y medallas del libro">Tu historia y medallas</button>
-        <button type="button" data-cuenta="retomar" id="dc-retomar" hidden>Volver al álbum de <span></span></button>
-        <button type="button" data-cuenta="pueblo" id="dc-pueblo" aria-haspopup="dialog">Pueblo y casa</button>
-        <button type="button" data-cuenta="invitar" id="dc-invitar-btn" hidden>Compartir el valle</button>
-        <button type="button" data-cuenta="montana" id="dc-montana" hidden>Nombre de la montaña: sin nombre</button>
-        <button type="button" data-cuenta="cumple" id="dc-cumple">Mi cumpleaños</button>
-        <button type="button" data-cuenta="novedades" id="dc-novedades">Qué hay de nuevo</button>
-      </div>
-      <div class="dc-sec" id="dc-sec-disp">
-        <h3 class="dc-grupo" id="dc-g-disp">Este dispositivo</h3>
-        <button type="button" data-cuenta="avisos" id="dc-avisos-btn"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-campana"/></svg> Avisos<span class="sr"> en este dispositivo</span></button>
-        <button type="button" data-cuenta="tema" id="dc-tema">Tema: automático</button>
-        <button type="button" data-cuenta="letra" id="dc-letra">Tamaño de letra: normal</button>
-        <button type="button" data-cuenta="efectos" id="dc-efectos">Efectos: automático</button>
-        <button type="button" data-cuenta="pestanas" id="dc-pestanas">Pantalla: por pestañas</button>
-        <button type="button" data-cuenta="atajos" id="dc-atajos">Atajos de teclado: activados</button>
-        <details class="dc-mas" id="dc-mas">
-          <summary id="dc-mas-t">Más ajustes<span class="sr"> de este aparato</span> <small aria-hidden="true">9</small></summary>
-          <div class="dc-mas-lista">
-            <button type="button" data-cuenta="contraste" id="dc-contraste">Contraste: automático</button>
-            <button type="button" data-cuenta="ganancia" id="dc-ganancia">Colores de ganancia: neutros</button>
-            <button type="button" data-cuenta="madrugada" id="dc-madrugada">Modo madrugada: de 22:00 a 5:00</button>
-            <button type="button" data-cuenta="tv" id="dc-tv">Modo pantalla grande</button>
-            <button type="button" data-cuenta="ambiente" id="dc-ambiente">Modo ambiental</button>
-            <button type="button" data-cuenta="tv-duerme" id="dc-tv-duerme">La tele duerme de noche: sí</button>
-            <button type="button" data-cuenta="titulo" id="dc-titulo">Título de la pestaña: saldo y precio</button>
-            <button type="button" data-cuenta="sonido" id="dc-sonido">Sonido al guardar: apagado</button>
-            <button type="button" data-cuenta="valle" id="dc-valle">El valle sigue al precio: sí</button>
+      <section id="dc-accesos" aria-labelledby="dc-accesos-t">
+        <h3 id="dc-accesos-t" class="sr">Accesos rápidos</h3>
+        <div id="dc-favoritos"></div>
+        <button type="button" id="dc-editar" aria-label="Elegir accesos rápidos" title="Elegir accesos rápidos" aria-controls="dc-personalizar" aria-expanded="false"></button>
+        <div id="dc-accesos-aviso" role="status"></div>
+        <div id="dc-personalizar" hidden>
+          <p id="dc-accesos-ayuda" role="status" aria-atomic="true"></p>
+          <div id="dc-opciones" role="group" aria-label="Elegir accesos rápidos" aria-describedby="dc-accesos-ayuda"></div>
+          <div class="dc-acc-bot">
+            <button type="button" id="dc-fijar">Guardar</button>
+            <button type="button" id="dc-descartar" class="secundario">Cancelar</button>
+            <button type="button" id="dc-restablecer" class="enlace">Restablecer</button>
           </div>
-        </details>
-      </div>
-      <div class="dc-sec" id="dc-sec-admin">
-        <h3 class="dc-grupo" id="dc-g-admin">Administrar</h3>
-        <button type="button" data-cuenta="clave">Cambiar contraseña</button>
-        <button type="button" data-cuenta="sesiones" id="dc-sesiones-btn">Sesiones abiertas</button>
-        <button type="button" data-cuenta="historial" id="dc-historial" hidden>Historial</button>
-        <button type="button" data-cuenta="datos" id="dc-datos-btn" hidden>Tus datos: descargar e importar</button>
-        <button type="button" data-cuenta="enlaces" id="dc-enlaces-btn" hidden>Enlace para tu hoja de cálculo</button>
-        <button type="button" data-cuenta="sistema" id="dc-sistema-btn" hidden>Estado del sistema</button>
-      </div>
-      <div class="dc-sec dc-sec-salir" id="dc-sec-salir">
-        <button type="button" class="dc-salir" data-cuenta="salir">Salir</button>
-        <button type="button" data-cuenta="salir-todas">Salir en todos los dispositivos</button>
+        </div>
+      </section>
+      <div class="dc-grupos" id="dc-grupos">
+        <button type="button" data-grupo="apariencia"><b>Apariencia</b><small id="dc-r-apariencia">Tema, letra y efectos</small></button>
+        <button type="button" data-cuenta="avisos" id="dc-avisos-btn" data-busca="notificaciones campana horario recordatorio"><b>Avisos<span class="sr"> en este dispositivo</span></b><small>Qué te avisa y a qué horas</small></button>
+        <button type="button" data-grupo="aparato"><b>Este aparato</b><small>Pestañas, sonido y teclado</small></button>
+        <button type="button" data-grupo="libro"><b>El libro y el pueblo</b><small>Historia, montaña y casa</small></button>
+        <button type="button" data-grupo="seguridad"><b>Seguridad y datos</b><small id="dc-r-seguridad">Contraseña y sesiones</small></button>
+        <button type="button" data-grupo="tele"><b>La tele</b><small>Pantalla grande y ambiental</small></button>
       </div>
     </div>
-    <p class="dc-atajos" id="dc-atajos-lista"><kbd>A</kbd> anotar · <kbd>T</kbd> tema · <kbd>U</kbd> unidad · <kbd>P</kbd> ocultar importes · <kbd>/</kbd> buscar · <kbd>?</kbd> o <kbd>Ctrl</kbd> <kbd>K</kbd> comandos</p>
+    <p class="dc-nada" id="dc-nada" role="status"></p>
+    <!-- Los ids no cambian: los usan la paleta, los accesos rápidos y las pruebas. `data-busca` son otras palabras para el buscador. -->
+    <div class="dc-lista" id="dc-lista">
+      <div class="dc-sec" id="dc-sec-disp" data-de="apariencia">
+        <h3 class="dc-grupo" id="dc-g-disp" tabindex="-1">Apariencia</h3>
+        <div class="dc-op dc-op-tema" id="dc-tema" data-ajuste="tema" role="group" aria-labelledby="dc-tema-t" data-busca="color noche dia oscuro claro modo">
+          <p id="dc-tema-t"></p>
+          <div>
+            <button type="button" data-op="claro"><i aria-hidden="true"></i><span>Claro</span></button>
+            <button type="button" data-op="auto"><i aria-hidden="true"></i><span>Automático</span></button>
+            <button type="button" data-op="oscuro"><i aria-hidden="true"></i><span>Oscuro</span></button>
+          </div>
+        </div>
+        <button type="button" data-cuenta="tresd" id="dc-tresd" data-busca="3d tres dimensiones paisaje montaña escena">Valle en 3D: apagado</button>
+        <div class="dc-op" id="dc-efectos" data-ajuste="efectos" role="group" aria-labelledby="dc-efectos-t" data-busca="movimiento animaciones rapido ligero bateria">
+          <p id="dc-efectos-t"></p>
+          <div>
+            <button type="button" data-op="auto">Auto<span class="sr">mático</span></button>
+            <button type="button" data-op="todos">Todos</button>
+            <button type="button" data-op="esenciales">Esenciales</button>
+            <button type="button" data-op="ninguno">Ninguno</button>
+          </div>
+        </div>
+        <div class="dc-op dc-op-letra" id="dc-letra" data-ajuste="letra" role="group" aria-labelledby="dc-letra-t" data-busca="tamaño texto grande leer vista">
+          <p id="dc-letra-t"></p>
+          <div>
+            <button type="button" data-op=""><span aria-hidden="true">Aa</span><span class="sr">Normal</span></button>
+            <button type="button" data-op="grande"><span aria-hidden="true">Aa</span><span class="sr">Grande</span></button>
+            <button type="button" data-op="muy-grande"><span aria-hidden="true">Aa</span><span class="sr">Muy grande</span></button>
+          </div>
+        </div>
+        <div class="dc-op" id="dc-contraste" data-ajuste="contraste" role="group" aria-labelledby="dc-contraste-t" data-busca="accesibilidad leer vista">
+          <p id="dc-contraste-t"></p>
+          <div>
+            <button type="button" data-op="auto">Automático</button>
+            <button type="button" data-op="normal">Normal</button>
+            <button type="button" data-op="alto">Alto</button>
+          </div>
+        </div>
+        <button type="button" data-cuenta="ganancia" id="dc-ganancia" data-busca="verde rojo ganancia perdida">Colores de ganancia: neutros</button>
+        <button type="button" data-cuenta="madrugada" id="dc-madrugada" data-busca="noche luz rojo dormir">Modo madrugada: de 22:00 a 5:00</button>
+        <button type="button" data-cuenta="valle" id="dc-valle" data-busca="bitcoin animo paisaje">El valle sigue al precio: sí</button>
+      </div>
+      <div class="dc-sec" id="dc-sec-aparato" data-de="aparato">
+        <h3 class="dc-grupo" id="dc-g-aparato" tabindex="-1">Este aparato</h3>
+        <button type="button" data-cuenta="pestanas" id="dc-pestanas" data-busca="barra menu vista">Pantalla: por pestañas</button>
+        <button type="button" data-cuenta="titulo" id="dc-titulo" data-busca="navegador">Título de la pestaña: saldo y precio</button>
+        <button type="button" data-cuenta="sonido" id="dc-sonido" data-busca="audio ruido">Sonido al guardar: apagado</button>
+        <button type="button" data-cuenta="atajos" id="dc-atajos" data-busca="teclas comandos">Atajos de teclado: activados</button>
+        <p class="dc-atajos" id="dc-atajos-lista"><kbd>A</kbd> anotar · <kbd>T</kbd> tema · <kbd>U</kbd> unidad · <kbd>P</kbd> ocultar importes · <kbd>/</kbd> buscar · <kbd>?</kbd> o <kbd>Ctrl</kbd> <kbd>K</kbd> comandos</p>
+      </div>
+      <div class="dc-sec" id="dc-sec-libro" data-de="libro">
+        <h3 class="dc-grupo" id="dc-g-libro" tabindex="-1">El libro y el pueblo</h3>
+        <button type="button" data-cuenta="historia" id="dc-historia-btn" data-libro="Historia y medallas del libro">Tu historia y medallas</button>
+        <button type="button" data-cuenta="retomar" id="dc-retomar" hidden>Volver al álbum de <span></span></button>
+        <button type="button" data-cuenta="pueblo" id="dc-pueblo" aria-haspopup="dialog" data-busca="paseo valle">Pueblo y casa</button>
+        <button type="button" data-cuenta="invitar" id="dc-invitar-btn" data-busca="visita enlace familia" hidden>Compartir el valle</button>
+        <button type="button" data-cuenta="montana" id="dc-montana" hidden>Nombre de la montaña: sin nombre</button>
+        <button type="button" data-cuenta="cumple" id="dc-cumple" data-busca="fecha pastel">Mi cumpleaños</button>
+      </div>
+      <div class="dc-sec" id="dc-sec-admin" data-de="seguridad">
+        <h3 class="dc-grupo" id="dc-g-admin" tabindex="-1">Seguridad y datos</h3>
+        <button type="button" data-cuenta="clave" data-busca="clave acceso">Cambiar contraseña</button>
+        <button type="button" data-cuenta="sesiones" id="dc-sesiones-btn" data-busca="equipos aparatos tele codigo">Sesiones abiertas</button>
+        <button type="button" data-cuenta="historial" id="dc-historial" data-busca="auditoria cambios" hidden>Historial</button>
+        <button type="button" data-cuenta="datos" id="dc-datos-btn" data-busca="csv respaldo zip exportar wallet" hidden>Tus datos: descargar e importar</button>
+        <button type="button" data-cuenta="enlaces" id="dc-enlaces-btn" data-busca="google sheets excel" hidden>Enlace para tu hoja de cálculo</button>
+        <button type="button" data-cuenta="sistema" id="dc-sistema-btn" data-busca="servidor errores nodo medir celebracion" hidden>Estado del sistema</button>
+        <button type="button" data-cuenta="salir-todas" data-busca="cerrar sesion">Salir en todos los dispositivos</button>
+      </div>
+      <div class="dc-sec" id="dc-sec-tele" data-de="tele">
+        <h3 class="dc-grupo" id="dc-g-tele" tabindex="-1">La tele</h3>
+        <button type="button" data-cuenta="tv" id="dc-tv" data-busca="sala televisor">Modo pantalla grande</button>
+        <button type="button" data-cuenta="ambiente" id="dc-ambiente" data-busca="paisaje salvapantallas sin cifras">Modo ambiental</button>
+        <button type="button" data-cuenta="tv-duerme" id="dc-tv-duerme" data-busca="noche apagar">La tele duerme de noche: sí</button>
+      </div>
+    </div>
+    <div class="dc-pie" id="dc-sec-salir">
+      <button type="button" data-cuenta="novedades" id="dc-novedades" class="secundario">Qué hay de nuevo</button>
+      <button type="button" class="dc-salir secundario" data-cuenta="salir">Salir</button>
+    </div>
   </div>
   <form class="dc-clave" id="f-clave" novalidate hidden>
     <h2>Cambiar contraseña</h2>

@@ -1707,60 +1707,12 @@ div.fila:hover { background: none; }
   text-decoration: underline; text-decoration-color: var(--naranja); text-decoration-thickness: 1.5px; text-underline-offset: 4px;
 }
 .d-cuenta { width: min(26rem, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; padding-top: 0; scroll-padding-top: calc(var(--toque) + 34px); }
-/* (Campamento 62 · 300) La cabecera de «Tu cuenta» queda pegada arriba mientras bajas: el título (o, en las vistas de dentro,
-   «‹ Tu cuenta») y «Cerrar». Fondo opaco, sin desenfoque. `scroll-padding-top` del diálogo: lo que recibe el foco no queda debajo. */
-.dc-cab {
-  position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
-  margin: 0 -22px 6px; padding: 14px 22px 10px; background: var(--s1); box-shadow: 0 1px 0 var(--s3);
-}
-.dc-cab h2 { flex: 1 1 auto; min-width: 0; margin: 0; }
-.dc-cab .cerrar { flex: none; margin-left: auto; color: var(--txt); }
-.dc-volver { display: inline-flex; align-items: center; min-height: var(--toque); padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: var(--s2); color: var(--txt); font-weight: 600; cursor: pointer; }
-.dc-volver[hidden], .dc-cab h2[hidden] { display: none; }
-.dc-volver > span[aria-hidden] { margin-right: 4px; font-size: 1.25rem; line-height: 1; }
-@media (hover: hover) and (pointer: fine) { .dc-volver:hover { background: var(--s3); } }
-/* Con letra grande en menos de 360 px, el título y «Cerrar» (o «‹ Tu cuenta» y «Cerrar») siguen cabiendo en un renglón. */
-@media (max-width: 359px) {
-  html[data-letra] .dc-cab h2 { font-size: 1.25rem; }
-  html[data-letra] :is(.dc-cab .cerrar, .dc-volver) { padding-inline: 12px; }
-}
+
 /* Una fila de botones que se queda sin ninguno a la vista (el historial sin «Ver más») no deja su hueco. */
 .d-cuenta .d-bot:not(:has(> :not([hidden]))) { display: none; }
-.dc-quien { margin: 4px 0 14px; }
+
 .dc-lista { display: grid; gap: 6px; }
-.dc-grupo { margin: 14px 4px 2px; font: 600 0.8125rem var(--sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--txt3); }
-.dc-lista > .dc-grupo:first-child, .dc-sec:first-child > .dc-grupo { margin-top: 2px; }
-/* (Campamento 62 · 301) Cada grupo de «Tu cuenta» en su caja (para las dos columnas de escritorio) y, en «Este dispositivo», un plegado:
-   «Más ajustes de este aparato» (siete ajustes que se tocan una vez en la vida). El resumen es un control nativo de 48 px con su estado. */
-.dc-sec { display: grid; gap: 6px; min-width: 0; }
-.dc-mas-lista { display: grid; gap: 6px; margin-top: 6px; }
-.dc-mas > summary {
-  display: flex; align-items: center; gap: 10px; min-height: var(--toque); padding: 10px 16px; border-radius: 16px;
-  box-shadow: inset 0 0 0 1.5px var(--s3); color: var(--txt2); font-weight: 600; list-style: none; cursor: pointer;
-}
-.dc-mas > summary::-webkit-details-marker { display: none; }
-.dc-mas > summary small { color: var(--txt2); font-size: 0.875rem; font-weight: 600; }
-.dc-mas > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 auto; border: solid var(--txt3); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.dc-mas[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
-.dc-mas > summary:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) { .dc-mas > summary:hover { background: var(--s2); color: var(--txt); } }
-@media (forced-colors: active) { .dc-mas > summary { border: 1px solid ButtonText; } }
-/* Escritorio: «Tu cuenta» se ensancha a dos columnas y no se pliega nada (cuenta.js deja el plegado abierto y aquí se esconde su resumen).
-   El documento sigue en su orden (libro, este dispositivo, administrar, salir): solo cambia dónde se pinta cada caja. */
-@media (min-width: 1100px) {
-  .d-cuenta:has(> #dc-menu:not([hidden])) { width: min(54rem, calc(100vw - 32px)); }
-  #dc-menu .dc-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: 28px; align-items: start; }
-  #dc-sec-libro { grid-column: 1; grid-row: 1; }
-  #dc-sec-admin { grid-column: 1; grid-row: 2; }
-  #dc-sec-salir { grid-column: 1; grid-row: 3; }
-  #dc-sec-disp { grid-column: 2; grid-row: 1 / span 3; }
-  #dc-sec-disp > .dc-grupo { margin-top: 2px; }
-  .dc-mas > summary { display: none; }
-  .dc-mas-lista { margin-top: 0; }
-}
-/* Salir va aparte, al final (campamento 20): sin título (diría «Salir» dos veces), con una raya y aire encima. */
-.dc-lista .dc-salir { margin-top: 18px; position: relative; }
-.dc-lista .dc-salir::before { content: ""; position: absolute; left: 4px; right: 4px; top: -12px; border-top: 1px solid var(--s3); }
+
 .dc-lista button {
   min-height: var(--toque); padding: 10px 16px; border: 0; border-radius: 14px; background: var(--s2);
   text-align: left; font-weight: 600; cursor: pointer;
@@ -2028,14 +1980,13 @@ html[data-efectos="todos"] dialog[open]::backdrop, html[data-efectos="esenciales
 @keyframes dlg-entra { from { opacity: var(--opacidad-inicial, 0); transform: translateY(14px); } }
 @keyframes dlg-fondo { from { opacity: 0; } }
 
-/* Transiciones nativas (View Transitions): el gráfico que cambia de vista y el cuerpo de «Tu cuenta» se funden y se acomodan. */
+/* Transiciones nativas (View Transitions): el gráfico que cambia de vista se funde y se acomoda. */
 #mercado, #valor, #costo-prom, #sats-acum { view-transition-name: grafico; }
 /* (69 · 28) Al ampliar, el nombre pasa de la tarjeta al diálogo: la misma pieza crece hasta la pantalla completa y vuelve. */
 html[data-amplia] :is(#mercado, #valor, #costo-prom, #sats-acum) { view-transition-name: none; }
 html[data-amplia] .d-grafico { view-transition-name: grafico; }
-.d-cuenta > * { view-transition-name: dc-cuerpo; }
-.d-cuenta > .dc-cab { view-transition-name: none; } /* (62) la cabecera no se funde: es la misma en todas las vistas */
-::view-transition-group(grafico), ::view-transition-group(dc-cuerpo) { animation-duration: 0.28s; animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1); }
+ /* (62) la cabecera no se funde: es la misma en todas las vistas */
+::view-transition-group(grafico) { animation-duration: 0.28s; animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-group(indice), ::view-transition-old(indice), ::view-transition-new(indice) { animation: none; }
 html[data-efectos="ninguno"] ::view-transition-group(*), html[data-efectos="ninguno"] ::view-transition-old(*), html[data-efectos="ninguno"] ::view-transition-new(*) { animation: none !important; }
@@ -2554,7 +2505,6 @@ html[data-acento="oro"][data-tinta="oscura"] .marca-ico { stroke: #7a5600; }
 .f-extra .ico { width: 0.85em; height: 0.85em; margin-right: 1px; vertical-align: -0.1em; }
 .cot-24 .ico, #precio-24 .ico { width: 0.7em; height: 0.7em; vertical-align: -0.02em; }
 .f-copiar, .f-nota-b { display: inline-flex; align-items: center; gap: 5px; }
-#dc-avisos-btn .ico { margin-right: 4px; }
 
 /* Color y avatar por persona: 36 tonos (salen del nombre) con luminosidad baja, para que la inicial blanca llegue a 4.5:1. */
 .avatar { display: inline-grid; place-items: center; flex: none; width: 1.55em; height: 1.55em; border-radius: 50%; background: hsl(var(--h, 0) 52% 28%); color: #fff; font: 700 0.78em var(--sans); line-height: 1; vertical-align: middle; text-shadow: none; }
@@ -2598,8 +2548,8 @@ html[data-acento="oro"][data-tinta="oscura"] .marca-ico { stroke: #7a5600; }
 .av-35 { --h: 350; }
 .cuenta-btn { display: inline-flex; align-items: center; gap: 6px; }
 .cuenta-btn .avatar { font-size: 0.7rem; }
-@media (max-width: 359px) { .cuenta-btn .avatar { display: none; } } /* en 320 px el saludo y «Tu saldo» no tienen sitio de sobra */
-.dc-quien { display: flex; align-items: center; gap: 10px; }
+@media (max-width: 359px) { .cuenta-btn .avatar { display: none; } }
+
 /* @fin-apertura */
 .hist li:has(> .avatar) { grid-template-columns: 1.7rem 1fr; column-gap: 10px; }
 .hist li > .avatar { grid-row: 1 / span 2; align-self: start; margin-top: 2px; font-size: 0.8rem; }
@@ -2762,7 +2712,6 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
   font: 600 1.25rem/1.25 var(--serif); letter-spacing: -0.01em; color: var(--txt);
 }
 
-
 /* Un oficio por sección. Se reserva el espacio desde el primer dibujo,
    incluso antes de que el navegador tenga la lámina de los siete osos. */
 :is(#t-tramo, #t-mercado, #t-historia, #t-compras, #t-valor, #t-costo, #t-sats, #dt-t) {
@@ -2797,7 +2746,6 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
 }
 /* @fin-apertura */
 dialog, .hoja-panel { box-shadow: inset 0 1px 0 var(--filo), var(--sombra-alta); }
-
 
 /* Campamento 11 · tus números y tu eco */
 .sendero-memoria { fill: none; stroke: var(--naranja); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0.3; }
@@ -4238,13 +4186,6 @@ html[data-cielo="dia"] .reloj, html[data-cielo="amanecer"] .reloj, html[data-cie
 .dc-k { flex: 1 1 auto; min-width: 0; }
 .dc-dp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dc-v { flex: 0 0 auto; max-width: 50%; margin-left: auto; color: var(--txt2); font-weight: 600; font-size: 0.875rem; text-align: right; overflow-wrap: anywhere; }
-.d-cuenta .dc-lista button:is([data-cuenta="clave"], [data-cuenta="historia"], [data-cuenta="historial"], [data-cuenta="datos"], [data-cuenta="enlaces"], [data-cuenta="sistema"], [data-cuenta="sesiones"], [data-cuenta="avisos"], [data-cuenta="cumple"], [data-cuenta="montana"], [data-cuenta="tv"], [data-cuenta="novedades"])::after {
-  content: ""; flex: none; width: 8px; height: 8px; margin-left: auto; margin-right: 4px; border: solid var(--txt3); border-width: 2px 2px 0 0; transform: rotate(45deg);
-}
-/* Una fila que abre otra cosa Y enseña un valor (el cumpleaños, el nombre de la montaña): la flechita va fija a la derecha, centrada; si el
-   valor no cabe junto al nombre baja a su renglón, pero la flechita nunca se queda sola en uno (campamento 19). */
-.d-cuenta .dc-lista button:is([data-cuenta="cumple"], [data-cuenta="montana"]):has(.dc-v) { position: relative; padding-right: 40px; }
-.d-cuenta .dc-lista button:is([data-cuenta="cumple"], [data-cuenta="montana"]):has(.dc-v)::after { position: absolute; right: 18px; top: calc(50% - 5px); margin: 0; }
 
 /* ---------------------------------------------------------------- Rediseño (Fable) · el botón principal
    «Anotar compra» es LA acción de la app: un «+» en su círculo, un degradado leve y un filo de luz arriba (sin filtros ni mezclas). */
@@ -4567,7 +4508,6 @@ html[data-tv] .tv-nombre:not([hidden]) { display: block; flex-basis: 100%; margi
 #mo-nombre:focus-visible { outline: 2px solid var(--naranja); outline-offset: 1px; border-color: transparent; }
 .c-montana { letter-spacing: 0.01em; }
 
-
 /* ======================================================= Campamento 20 · «Tu historia»: el dibujo de hoy y las secciones plegadas (5a)
    y el primer año del tronco y la manta (5b). */
 /* El dibujo de hoy: una portada arriba de la historia. El dibujo no se toca aquí (se abre abajo con «Verlo de cerca»). */
@@ -4610,7 +4550,6 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
 /* La manta del primer año: la urdimbre del telar se ve donde aún no hay tela. */
 .ha-telar { opacity: 0.85; }
 .dh-lienzo .ha-telar { pointer-events: none; }
-
 
 /* ============================================================================================================================
    Campamento 20 (9/9) · La barra de pestañas y «Anotar», un solo conjunto: el dock de abajo
@@ -7423,37 +7362,9 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .secundario.sigue::
 .dh-sec[open] { box-shadow: inset 0 1px 0 var(--filo), inset 3px 0 0 var(--naranja), var(--sombra); }
 html[data-efectos="ninguno"] .dh-sec { transition: none; }
 
-/* ============================================================================================================================
-   Campamento 68 · «Tu cuenta», rediseñada (solo el menú; las vistas de dentro no cambian)
-   - Quién eres, en una portada: el avatar grande y el nombre en Fraunces sobre la luz de la hora dorada, con la montaña al fondo.
-   - Cada grupo es una lista unida (una pieza, sus filas separadas por un hilo; `cuenta.js: bordesCuenta` marca los extremos a la vista)
-     en vez de una pila de píldoras sueltas: se lee como tres bloques y no como veinte botones.
-   ============================================================================================================================ */
-.d-cuenta .dc-quien { position: relative; isolation: isolate; overflow: hidden; gap: 14px; margin: 6px 0 18px; padding: 18px 18px; border-radius: var(--tarjeta-radio); background-color: var(--s2);
-  background-image: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--naranja) 26%, transparent), transparent 62%); box-shadow: inset 0 1px 0 var(--filo), inset 0 0 0 1px color-mix(in srgb, var(--s3) 60%, transparent);
-  font: 500 1.25rem/1.2 var(--serif); letter-spacing: -0.01em; color: var(--txt); }
-.d-cuenta .dc-quien::after { content: ""; position: absolute; z-index: -1; right: -4%; bottom: 0; width: 46%; height: 120%; pointer-events: none; opacity: 0.8;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--naranja) 26%, var(--s2)), color-mix(in srgb, var(--naranja) 6%, var(--s2)) 85%);
-  clip-path: polygon(0 100%, 20% 62%, 30% 70%, 54% 22%, 61% 32%, 70% 14%, 86% 54%, 92% 48%, 100% 72%, 100% 100%); }
-.d-cuenta .dc-quien .avatar { font-size: 1.35rem; box-shadow: 0 0 0 3px var(--s1), 0 0 0 4.5px color-mix(in srgb, var(--naranja) 60%, transparent); }
-.d-cuenta .dc-sec, .d-cuenta .dc-mas-lista { gap: 0; }
-.d-cuenta .dc-sec > .dc-grupo { margin-bottom: 8px; }
-.d-cuenta .dc-lista :is(.dc-sec, .dc-mas-lista) > button, .d-cuenta .dc-mas > summary { border-radius: 0; min-height: calc(var(--toque) + 6px); }
-.d-cuenta .dc-lista :is(.dc-sec, .dc-mas-lista) > button[data-borde]:not([data-borde="pri"], [data-borde="solo"]), .d-cuenta .dc-lista details[data-borde]:not([data-borde="pri"], [data-borde="solo"]) > summary { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--s3) 75%, transparent); }
-.d-cuenta .dc-lista :is(.dc-sec, .dc-mas-lista) > button[data-borde="pri"], .d-cuenta .dc-lista details[data-borde="pri"] > summary { border-radius: 18px 18px 0 0; }
-.d-cuenta .dc-lista :is(.dc-sec, .dc-mas-lista) > button[data-borde="ult"], .d-cuenta .dc-lista details[data-borde="ult"]:not([open]) > summary { border-radius: 0 0 18px 18px; }
-.d-cuenta .dc-lista :is(.dc-sec, .dc-mas-lista) > button[data-borde="solo"] { border-radius: 18px; }
-.d-cuenta .dc-mas > summary { background: var(--s2); color: var(--txt); }
-.d-cuenta .dc-mas-lista { margin-top: 0; }
-.d-cuenta .dc-mas-lista > button { background: color-mix(in srgb, var(--s2) 62%, var(--s1)); padding-left: 28px; }
-.d-cuenta .dc-lista .dc-mas .dc-mas-lista > button[data-borde] { border-radius: 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--s3) 75%, transparent); }
-.d-cuenta .dc-lista .dc-mas[data-borde="ult"] .dc-mas-lista > button:is([data-borde="ult"], [data-borde="solo"]) { border-radius: 0 0 18px 18px; }
-.d-cuenta .dc-sec-salir > button { background: none; box-shadow: inset 0 0 0 1.5px var(--s3); }
-.d-cuenta .dc-lista .dc-sec-salir > button[data-borde] { border-radius: 999px; background: none; box-shadow: inset 0 0 0 1.5px var(--s3); margin-top: 8px; }
-/* (69 · R3) «Salir en todos los dispositivos» salía con solo la raya de arriba (ganaba la regla de las filas agrupadas): las dos, píldoras enteras. */
-.d-cuenta .dc-lista #dc-sec-salir > button[data-borde] { border-radius: 999px; background: none; box-shadow: inset 0 0 0 1.5px var(--s3); }
-.d-cuenta .dc-lista button:focus-visible, .d-cuenta .dc-mas > summary:focus-visible { position: relative; z-index: 1; }
-@media (min-width: 1100px) { .d-cuenta .dc-lista :is(.dc-sec, .dc-mas-lista) > button { min-height: var(--toque); } .d-cuenta .dc-quien { margin-bottom: 12px; padding-block: 14px; } .d-cuenta .dc-mas[open] > summary { display: none; } .d-cuenta .dc-mas .dc-mas-lista > button { background: var(--s2); padding-left: 16px; } }
+.d-cuenta .dc-lista details[data-borde="pri"] > summary { border-radius: 18px 18px 0 0; }
+.d-cuenta .dc-lista details[data-borde="ult"]:not([open]) > summary { border-radius: 0 0 18px 18px; }
+
 
 /* ============================================================================================================================
    Campamento 68 · El resto de la app: lo que estaba plano gana su pieza
@@ -9739,154 +9650,11 @@ html[data-efectos] .cm-botones .secundario { transition-property: transform, box
 @keyframes cm-alzar { 0% { transform: scale(.1); } 65% { transform: scale(1.14); } 100% { transform: none; } }
 @keyframes cm-lluvia { 0% { opacity: 0; transform: translateY(-48px); } 38% { opacity: 1; } 100% { opacity: 0; transform: translateY(80px); } }
 
-/* Campamento 86 · La cuenta se abre junto al mirador. */
-#dc-quien {
-  --cielo-perfil: #245f68;
-  min-height: 108px; margin: 8px 0 0; padding: 17px 42% 17px 16px; gap: 12px; border-radius: 20px;
-  background: linear-gradient(106deg, #10363e, var(--cielo-perfil) 62%, #eead72); color: #fffae8;
-}
-#dc-quien::after {
-  inset: 0; z-index: -1; opacity: 1; clip-path: none; width: auto; height: auto; pointer-events: none;
-  background: linear-gradient(90deg, #12464d 5%, #16454c 42%, #16454cd6 58%, transparent 75%);
-}
-#dc-quien > span:not(.avatar) { z-index: 1; min-width: 0; font: 650 1.25rem/1.16 var(--serif); overflow-wrap: anywhere; }
-#dc-quien .dc-separa { font-size: 0; }
-#dc-quien small { display: inline-block; width: 100%; color: #d3f1dc; font: 550 .84rem/1.2 var(--sans); margin-top: 5px; }
-#dc-quien .avatar { flex: none; box-shadow: 0 0 0 3px #12484d, 0 0 0 4.5px #f5b265; }
-#dc-quien .dc-risco { position: absolute; height: auto; width: min(84%, 268px); bottom: 0; right: 0; z-index: -2; pointer-events: none; }
-.dc-risco .oso-bufanda { display: none; }
-.dc-risco .dc-saludo { transform-origin: 184px 170px; }
-#dc-accesos { margin: 0 0 20px; }
-.dc-acc-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 52px; gap: 2px 12px; }
-.dc-acc-cab h3 { margin: 0; font: 620 1.12rem/1.2 var(--serif); }
 .dc-trazo {
   width: 21px; height: 21px; fill: none; flex: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round;
   stroke-width: 1.85; pointer-events: none;
 }
-#dc-editar {
-  padding: 5px 1px 5px 6px; display: flex; gap: 6px; align-items: center; border: 0; background: none; color: var(--naranja-txt);
-  font: 660 .93rem var(--sans); min-height: 44px; border-radius: 10px;
-}
-#dc-editar .dc-trazo { width: 17px; height: 17px; }
-#dc-favoritos, #dc-opciones { display: grid; gap: 8px; }
-#dc-favoritos { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
-#dc-opciones { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
-#dc-favoritos button, #dc-opciones button, #dc-fijar {
-  display: flex; justify-content: center; align-items: center; gap: 8px; border: 1px solid var(--s3); min-height: 48px;
-  background: var(--s2); color: var(--txt); font: 640 .91rem/1.15 var(--sans); padding: 10px 5px;
-  min-width: 0; overflow-wrap: anywhere; border-radius: 16px; white-space: normal;
-}
-#dc-favoritos button { flex-direction: column; padding: 13px 3px; }
-#dc-favoritos button:first-child, #dc-fijar { background: #1c5e55; color: #fffae6; border-color: transparent; }
-html:not([data-tema="claro"]) #dc-favoritos button:first-child, html:not([data-tema="claro"]) #dc-fijar {
-  background: #a8e2c6; color: #16322b;
-}
-#dc-favoritos .dc-trazo { width: 24px; height: 24px; }
-#dc-favoritos button:not(:first-child) .dc-trazo { color: var(--naranja-txt); }
-#dc-opciones button { text-align: left; justify-content: flex-start; padding: 9px 11px; border-radius: 13px; }
-#dc-opciones [aria-pressed="true"] { border: 2px solid var(--naranja-txt); padding: 8px 10px; background: var(--s1); }
-#dc-opciones [data-orden]::after {
-  content: attr(data-orden); margin-left: auto; background: var(--txt); color: var(--s1); font: 660 .78rem/1 var(--sans);
-  padding: .32em .48em; border-radius: 50%;
-}
-#dc-opciones button:disabled { background: transparent; color: var(--txt2); cursor: default; opacity: .72; }
-#dc-fijar { padding-inline: 18px; }
-#dc-accesos-aviso:not(:empty), #dc-accesos-ayuda { color: var(--txt2); line-height: 1.35; font-size: .93rem; margin: 4px 0 12px; }
-.dc-acc-bot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
-.dc-acc-bot > button { flex: 1 1 auto; min-height: 44px; }
-#dc-menu .dc-lista .dc-trazo, #dc-avisos-btn .ico { color: var(--txt2); }
-#dc-menu #dc-sec-libro .dc-trazo { color: var(--naranja-txt); }
-#dc-menu .dc-lista .dc-sec > .dc-grupo { font: 680 .8rem/1.3 var(--sans); letter-spacing: .06em; padding-inline: 3px; }
-#dc-menu .dc-lista button { gap: 9px; }
-#dc-menu .dc-lista button:has(.dc-v) { gap: 7px; }
-#dc-menu .dc-v { font-weight: 510; }
-@media (max-width: 540px) {
-  #dc-menu .dc-lista :is(.dc-sec,.dc-mas-lista) > button { padding-inline: 12px; }
-  #dc-menu .dc-lista button:is([data-cuenta="cumple"], [data-cuenta="montana"]):has(.dc-v) { padding-right: 33px; }
-  #dc-menu .dc-lista button:is([data-cuenta="cumple"], [data-cuenta="montana"]):has(.dc-v)::after { right: 13px; }
-}
-@media (max-width: 370px) {
-  #dc-quien .dc-risco { width: 76%; }
-  #dc-favoritos button { font-size: .84rem; }
-  #dc-menu .dc-lista button:has(.dc-v) .dc-trazo { display: none; }
-}
-@media (min-width: 800px) and (max-width: 1099px) {
-  #dc-favoritos button { flex-direction: row; min-height: 54px; gap: 11px; }
-}
-@media (hover:hover) {
-  #dc-opciones button:enabled:hover, #dc-favoritos button:hover { border-color: var(--naranja-txt); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"] #d-cuenta[open] #dc-quien[data-visible] .dc-saludo { animation: dc-saludo 6s ease-in-out infinite; }
-  html[data-efectos="todos"] #d-cuenta[open] #dc-quien[data-visible] .dc-aves { animation: po-cielo 12s ease-in-out infinite alternate; }
-}
-#dc-quien:not([data-visible]) * { animation-play-state: paused !important; }
-@keyframes dc-saludo {
-  0%, 38%, 100% { transform: none; }
-  8%, 23% { transform: rotate(15deg); }
-  15%, 31% { transform: rotate(-12deg); }
-}
 
-/* Los accesos aprovechan el ancho de la cuenta sin alargar la lista. */
-#dc-menu .dc-lista :is(.dc-sec,.dc-mas-lista) > button, #dc-menu .dc-mas > summary {
-  min-height: var(--toque); line-height: 1.29; padding-block: 8px;
-}
-@media (max-width: 1099px) {
-  #d-cuenta:has(#dc-menu:not([hidden])) { width: min(28rem, calc(100vw - 16px)); padding-inline: 14px; }
-  #d-cuenta:has(#dc-menu:not([hidden])) .dc-cab { margin-inline: -14px; padding: 9px 16px; }
-  #dc-quien { min-height: 99px; padding-right: 39%; }
-  #dc-accesos { margin: 10px 0 14px; }
-  #dc-accesos:has(#dc-personalizar[hidden]) { display: grid; grid-template-columns: minmax(0,1fr) 48px; gap: 7px; }
-  #dc-accesos:has(#dc-personalizar[hidden]) .dc-acc-cab { grid-area: 1 / 2; }
-  #dc-accesos:has(#dc-personalizar[hidden]) .dc-acc-cab h3, #dc-editar span {
-    position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden;
-  }
-  #dc-accesos-aviso { grid-column: 1/-1; }
-  #dc-accesos-aviso:empty { display: none; }
-  #dc-editar { height: 100%; min-width: 48px; padding: 0; justify-content: center; border-radius: 16px; background: var(--s2); }
-  #dc-favoritos button { padding-block: 9px; gap: 5px; }
-  #dc-favoritos { gap: 6px; }
-  #dc-menu .dc-sec > .dc-grupo { margin-block: 10px 6px; }
-  #dc-menu #dc-g-libro { margin-top: 0; }
-}
-@media (max-width: 365px) {
-  #dc-quien { padding-right: 30%; padding-left: 10px; gap: 8px; }
-  #dc-quien::after { background: linear-gradient(90deg, #12464d 10%, #16454c 54%, #16454ce6 66%, transparent 76%); }
-  #dc-quien .dc-risco { right: -10px; }
-}
-@media (max-width: 410px) {
-  html:is([data-letra="grande"],[data-letra="muy-grande"]) #dc-accesos:has(#dc-personalizar[hidden]),
-  #dc-accesos:has(#dc-favoritos :is([data-acceso="cumple"],[data-acceso="novedades"],[data-acceso="sesiones"],[data-acceso="historial"],[data-acceso="montana"])):has(#dc-personalizar[hidden]) {
-    grid-template-columns: repeat(2, minmax(0,1fr));
-    & #dc-favoritos { display: contents; }
-    & .dc-acc-cab { grid-area: auto; }
-    & #dc-editar { width: 100%; }
-    & #dc-editar span { position: static; width: auto; height: auto; clip-path: none; }
-    & #dc-favoritos button { flex-direction: row; flex-wrap: wrap; }
-  }
-}
-@media (max-width: 365px) {
-  html:is([data-letra="grande"],[data-letra="muy-grande"]) #dc-quien .avatar { display: none; }
-}
-@media (min-width: 1100px) {
-  #dc-menu:has(#dc-personalizar[hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 28px; }
-  #dc-menu .dc-lista { grid-column: 1/-1; row-gap: 3px; }
-  #d-cuenta:has(#dc-menu:not([hidden])) .dc-cab { padding-block: 8px; }
-  #dc-quien { padding-right: 39%; min-height: 98px; margin-top: 0; }
-  #dc-accesos { margin-bottom: 0; }
-  .dc-acc-cab { min-height: 44px; }
-  #dc-quien .dc-risco { max-width: 250px; }
-  #dc-favoritos button { flex-direction: column; gap: 4px; padding: 5px 2px; }
-}
-
-/* 87 · El valle para visitas */
-@media (min-width: 1100px) {
-  #dc-mas .dc-mas-lista { grid-template-columns: 1fr 1fr; }
-  #dc-mas .dc-mas-lista > button:not(#dc-ambiente, #dc-tv) { grid-column: 1 / -1; }
-  #dc-mas .dc-mas-lista #dc-ambiente { border-left: 1px solid var(--s3); }
-  #dc-mas .dc-mas-lista :is(#dc-tv,#dc-ambiente) { gap: 7px; padding-inline: 10px; }
-  #dc-mas .dc-mas-lista #dc-tv::after { display: none; }
-}
 html[data-tv] #tv-visitas { left: max(var(--tv-lado), env(safe-area-inset-left)); right: auto; display: flex; align-items: center; text-decoration: none; }
 .pag-ambiente, .pag-ambiente .escena {
   margin: 0; padding: 0; overflow: hidden; background: #071c27; width: 100%; max-width: none;
@@ -10786,7 +10554,6 @@ html[data-suelo="saltos"] .huella-salta { display: inline; }
 @keyframes mt-polvo { 0%,56% { transform: translate(-9px,6px); opacity: 0; } 76% { opacity: .87; } 100% { transform: translate(28px,-7px); opacity: 0; } }
 html[data-escena-fuera] .huella-tiempo *, .escena[data-desliza] .huella-tiempo * { animation-play-state: paused !important; }
 
-
 #pu-clima {
   width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
   border: 0; padding: 8px 10px; margin-top: 10px; min-height: 44px; border-radius: 13px;
@@ -11391,19 +11158,7 @@ html[data-discreto] body > :not(#d-privado), html[data-discreto] body > :not(#d-
 .pv-paisaje { display:block; width:100%; height:auto; overflow:hidden; }
 html[data-cielo=noche] .pv-paisaje { --pv-cenit:#101839; --pv-luz:#769baf; }
 html:is([data-cielo=atardecer],[data-cielo=amanecer]) .pv-paisaje { --pv-cenit:#a06887; --pv-luz:#ffc37c; }
-/* En la misma fila, el pueblo propio y la invitación al paisaje.
-   Con letra ampliada cada uno vuelve a disponer de todo el ancho. */
-@media (min-width:370px) {
-  html:not([data-letra]) #dc-sec-libro:has(#dc-invitar-btn:not([hidden])) {
-    grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);
-    & > :not(#dc-pueblo,#dc-invitar-btn) { grid-column:1 / -1; }
-    & :is(#dc-pueblo,#dc-invitar-btn) { font-size:.925rem; gap:7px; padding-inline:10px; }
-    & #dc-invitar-btn { border-left:1px solid var(--s3); color:var(--naranja-txt); }
-    @media (max-width:389px) {
-      & :is(#dc-pueblo,#dc-invitar-btn) { gap:5px; padding-inline:7px; }
-    }
-  }
-}
+
 #dc-invitar h2 { text-wrap:balance; }
 #pv-postal { margin:14px auto; border-radius:18px; overflow:hidden; }
 #dc-invitar p { color:var(--txt2); line-height:1.45; font-size:.96rem; text-wrap:pretty; margin:12px 0; }
@@ -11544,8 +11299,8 @@ html[data-tema="oscuro"] :is(.hoja-panel,dialog) { --velo-borde: #81bbc640; }
 html[data-tema="oscuro"] :is(#d-cuenta, .hoja-panel, #d-anuario, #d-paseo, #d-observatorio, #d-cumbres) {
   box-shadow: inset 0 1px 0 var(--velo-borde), 0 24px 75px #010b1080;
 }
-#d-cuenta::backdrop, .hoja-fondo { background: #04171fbd; }
-#d-cuenta::backdrop { backdrop-filter: none; }
+.hoja-fondo { background: #04171fbd; }
+
 /* La tabla puede ocupar toda la pantalla. Una veladura, como en el
    anuario, evita desenfocar cientos de filas al abrir y cerrar. */
 #d-tabla::backdrop { backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2); }
@@ -13069,7 +12824,6 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 @keyframes ed-destello { 0% { opacity:.28; } 100% { opacity:1; } }
 @keyframes ed-nubes { to { transform: translateX(12px); } }
 
-
 /* 171–176 · Las obras, también en el álbum y la sala. */
 .h-const .hc-s0 { stop-color:#3b568f; }
 .h-const .hc-s1 { stop-color:#302659; }
@@ -14061,7 +13815,6 @@ html[data-cielo=noche] .montana .v-vo-som { fill:#b58280; }
 html:is([data-cielo=amanecer],[data-cielo=atardecer]) :is(.v-tiendita,.v-portada,.v-gallina,.v-capa-gallina use) { opacity:.92; }
 html[data-cielo=noche] :is(.v-tiendita,.v-portada,.v-gallina,.v-capa-gallina use) { opacity:.78; }
 html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { display:none; }
-
 
 /* 286–288 · Cierre mensual. La misma tinta que el Observatorio. */
 .bm {
@@ -15910,93 +15663,6 @@ html[data-contraste=alto] .pag-login .login-caja input:not([type=checkbox]) { bo
   #hoja :is(.h-tipo [aria-pressed=true],.h-ficha[aria-checked=true]) { outline:2px solid Highlight; outline-offset:-4px; }
 }
 
-/* 401 · Una casa junto al lago. El título queda fijo al recorrer los
-   ajustes. El nombre se compone en HTML, fuera del paisaje. */
-#d-cuenta {
-  background:url("relieve.svg") center top / 500px 325px repeat,
-    radial-gradient(ellipse 124% 380px at 0 2%,color-mix(in srgb,var(--agua) 13%,transparent),transparent),
-    var(--fondo);
-}
-#d-cuenta .dc-cab {
-  background:url("relieve.svg") center top / 500px 325px repeat,linear-gradient(110deg,var(--s1),var(--fondo));
-  box-shadow:0 1px 0 var(--vidrio-bajo),0 6px 8px -7px #01162180;
-}
-#d-cuenta .dc-cab h2 {
-  font-weight:650; letter-spacing:-.025em; line-height:1.13; text-wrap:balance;
-}
-#dc-quien {
-  --cielo-perfil:#175866; padding-block:28px 9px; padding-right:46%;
-  background: url("cordal.svg") 50% -13px / 106% 91% no-repeat,
-    radial-gradient(ellipse 48% 94% at 61% 39%,#ffcf73,#b07c67 32%,transparent 83%),
-    linear-gradient(165deg,#082637 20%,var(--cielo-perfil) 72%,#458b84 73%);
-  box-shadow:0 0 0 1px var(--vidrio-medio),0 3px 8px -5px #011a25;
-}
-#dc-quien .dc-risco {
-  width:100%; height:100%; max-height:135px; max-width:none; right:0; z-index:-2;
-}
-#dc-quien::after { content:none; }
-#dc-quien > span:not(.avatar) { position:relative; z-index:auto; text-shadow:0 1px 4px #022537; }
-/* El resguardo crece con el nombre. El paisaje libre a la derecha deja
-   espacio para la pata que saluda, también con letra grande. */
-#dc-quien > span:not(.avatar)::before {
-  content:""; position:absolute; z-index:-1; pointer-events:none;
-  inset:-14px -15px -50px -135px; border-radius:0 32px 0 0;
-  background:linear-gradient(114deg,#062d39,#0b4249f5 72%,#0c383de6);
-  box-shadow:0 -1px 0 #8de4db91,4px 0 12px -4px #0922328a;
-}
-#dc-quien .avatar { z-index:0; box-shadow:0 0 0 2px #093b45,0 0 0 4px #ffdb72,0 4px 9px 0 #061f2f99; }
-#dc-quien small { color:#e7ffee; }
-#dc-favoritos button, #dc-opciones button:not([aria-pressed=true]), #dc-editar {
-  background:var(--esmalte); border-color:var(--vidrio-medio); box-shadow:inset 0 1px 0 var(--vidrio-alto),0 3px 7px -5px #021b26;
-}
-#dc-favoritos button:first-child, #dc-fijar {
-  background:linear-gradient(153deg,#227868,#124d4c); color:#fff8df;
-}
-html:not([data-tema=claro]) #dc-favoritos button:first-child, html:not([data-tema=claro]) #dc-fijar {
-  background:linear-gradient(156deg,#d0ffe5,#91e4c3 63%,#72c7b2); color:#082d30;
-}
-#dc-editar { background-color:var(--s1); box-shadow:var(--realce); padding-inline:10px; }
-#dc-opciones button[aria-pressed=true] { background:var(--papel); border-color:var(--tinta-oro); }
-#dc-menu .dc-lista .dc-grupo {
-  color:var(--txt2); display:flex; align-items:center; gap:10px; text-wrap:balance;
-}
-#dc-menu .dc-lista .dc-grupo::after {
-  content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--tinta-oro),var(--vidrio-medio));
-}
-#dc-menu .dc-lista .dc-sec:not(.dc-sec-salir)>button, #dc-menu .dc-mas > summary {
-  background:linear-gradient(101deg,color-mix(in srgb,var(--agua) 9%,transparent),transparent 59%),var(--s1);
-  box-shadow:inset 1px 0 0 var(--vidrio-medio),inset -1px 0 0 var(--vidrio-medio),inset 0 -1px 0 var(--vidrio-bajo);
-}
-#dc-menu .dc-lista .dc-sec:not(.dc-sec-salir)>button:is([data-borde=pri],[data-borde=solo]) {
-  background:var(--esmalte); box-shadow:var(--canto-fino);
-}
-#dc-menu .dc-lista .dc-sec button .dc-trazo, #dc-menu #dc-avisos-btn .ico { color:var(--tinta-oro); }
-#dc-menu .dc-lista .dc-v { color:var(--txt2); }
-#dc-menu #dc-sec-salir .dc-salir { color:var(--txt); box-shadow:inset 0 0 0 1.5px var(--vidrio-medio); }
-#dc-menu .dc-lista .dc-sec .dc-mas-lista button { background:var(--papel); }
-@media (max-width:365px) {
-  #dc-quien { padding-right:42%; }
-  #dc-quien > span:not(.avatar)::before { right:-10px; border-top-right-radius:21px; }
-  #dc-quien .dc-risco { width:83%; }
-}
-@media (hover:hover) {
-  #dc-menu :is(.dc-lista .dc-sec,#dc-favoritos,#dc-opciones,.dc-acc-cab) button:not(:disabled):hover,
-  #dc-menu .dc-lista .dc-sec button:hover, #dc-menu .dc-lista .dc-mas > summary:hover {
-    box-shadow:inset 0 0 0 2px var(--arista);
-  }
-}
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos]:not([data-ligero],[data-discreto],[data-oculta],[data-reposo]) {
-    & #d-cuenta[open] #dc-quien[data-visible] .dc-estela { animation:dc-reflejo 3.6s ease-in-out alternate infinite; }
-    & #d-cuenta[open] #dc-quien[data-visible] .dc-humo { animation:mes-chimenea 4.2s ease-in-out infinite; }
-  }
-}
-@keyframes dc-reflejo { to { opacity:.62; transform:translateX(4px); } }
-@media (forced-colors:active) {
-  #dc-quien > span:not(.avatar)::before, #dc-quien .dc-risco { display:none; }
-  #dc-quien > span:not(.avatar) { text-shadow:none; }
-  #dc-menu :is(button,summary) { border:1px solid ButtonText; }
-}
 
 /* 404 · El tablero de la estación. Una luz por servicio en el orden de
    la lista. La palabra y el borde de cada fila funcionan sin color. */
@@ -16034,7 +15700,7 @@ html:not([data-tema=claro]) #dc-favoritos button:first-child, html:not([data-tem
 #dc-sistema .sis-tabla thead { background:var(--esmalte); color:var(--txt); }
 #dc-sistema .sis-tabla tbody tr:nth-child(even) { background:var(--s1); }
 #dc-sistema h3 { color:var(--txt); text-wrap:balance; }
-#dc-previa button, #dc-volver, #hist-mas, #d-cuenta .ses-cerrar, #sis-reintentar {
+#dc-previa button, #hist-mas, #d-cuenta .ses-cerrar, #sis-reintentar {
   background:var(--esmalte); box-shadow:var(--realce); border-color:transparent;
 }
 #dc-previa button, #d-cuenta .ses-cerrar { border-radius:14px; }
@@ -16698,5 +16364,204 @@ html[data-pestanas]:not([data-tv]) .pestanas button { font-weight: 640; letter-s
 @media (min-width: 1100px) and (min-height: 560px) { html[data-tresd][data-pestanas]:not([data-tv]) .cuerpo { padding-top: 44px; } }
 @media (forced-colors: active) { html[data-pestanas]:not([data-tv]) .pestanas::before { display: none; } }
 /* @fin-apertura */
+
+/* 441 · «Tu cuenta»: en el monitor, un panel a la izquierda y el valle a la vista (lo que se elige se ve al momento); en el teléfono, una
+   hoja. Portada con «Tú», buscador, accesos y seis grupos; cada grupo, por dentro, es una sola pieza con sus filas. */
+#d-cuenta {
+  --dc-lado: 20px; --dc-filo: color-mix(in srgb, var(--txt) 13%, transparent);
+  width: min(27rem, calc(100vw - 32px)); max-width: none; height: min(56rem, calc(100vh - 32px)); height: min(56rem, calc(100dvh - 32px)); max-height: none;
+  margin: 16px auto auto 16px; padding: 0; border-radius: 28px; background: var(--fondo); overscroll-behavior: contain;
+  box-shadow: inset 0 0 0 1px var(--dc-filo), 0 30px 80px -20px #000a; scrollbar-width: thin; scroll-padding-block: 76px 20px;
+}
+#d-cuenta[open] { display: flex; flex-direction: column; }
+#d-cuenta > * { flex: none; }
+#d-cuenta > :not(.dc-cab, #dc-menu) { padding: 4px var(--dc-lado) 24px; }
+#d-cuenta::backdrop { background: linear-gradient(90deg, #02101ac4, #02101a3d 62%); backdrop-filter: none; }
+.dc-cab {
+  position: sticky; z-index: 6; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 68px; padding: 10px 12px 10px var(--dc-lado); background: var(--fondo);
+}
+.dc-cab h2 { min-width: 0; font: 600 1.25rem/1.15 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
+.dc-cab .cerrar { margin-left: auto; }
+.dc-volver {
+  display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: var(--toque); margin-left: -10px; padding: 0 14px 0 10px;
+  border: 0; border-radius: 999px; background: none; color: var(--txt); font: 650 1rem/1.2 var(--sans); text-align: left; cursor: pointer;
+}
+.dc-volver > span[aria-hidden] { color: var(--txt2); font: 400 1.75rem/1 var(--sans); translate: 0 -2px; }
+.dc-volver:focus-visible, .dc-cab .cerrar:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: -2px; }
+
+/* La portada: el valle de día o de noche, el nombre y «Tú». La cabecera flota encima hasta que el paisaje se va. */
+#d-cuenta[data-inicio]:has(#dc-quien[data-visible]) .dc-cab { background: none; pointer-events: none; }
+#d-cuenta[data-inicio]:has(#dc-quien[data-visible]) .dc-cab > * { pointer-events: auto; color: #fff8e9; text-shadow: 0 1px 10px #03202ad9, 0 1px 2px #03202a; }
+#d-cuenta[data-inicio]:has(#dc-quien[data-visible]) .dc-cab .cerrar { background: #0a2a34d9; border-color: #ffffff3d; }
+#dc-menu { display: flex; flex: 1 0 auto; flex-direction: column; }
+#dc-quien {
+  position: relative; isolation: isolate; display: flex; align-items: flex-end; height: 208px; margin: -68px 0 0; padding: 0 52% 18px var(--dc-lado); overflow: hidden;
+  background: url("cuenta-noche.webp") 42% 40% / cover; color: #fff8e9;
+}
+html:is([data-cielo="dia"], [data-cielo="amanecer"]) #dc-quien { background-image: url("cuenta-dia.webp"); }
+#dc-quien::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(8deg, #04222df5 12%, #04222dad 40%, #04222d00 72%), linear-gradient(#04222d8f, #04222d00 38%); }
+#dc-quien .avatar { display: none; }
+#dc-quien > span { display: grid; min-width: 0; font: 600 1.875rem/1.08 var(--serif); letter-spacing: -0.02em; overflow-wrap: anywhere; text-shadow: 0 1px 12px #03202ab3; }
+#dc-quien .dc-separa { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#dc-quien small { margin-top: 4px; color: #d9ebe9; font: 600 0.9375rem/1.3 var(--sans); letter-spacing: 0; }
+#dc-quien small::first-letter { text-transform: uppercase; }
+.dc-tu { position: absolute; z-index: -1; right: 40px; bottom: -4px; width: 196px; height: 167px; overflow: hidden; pointer-events: none; }
+.dc-tu > i { display: block; width: 1300%; height: 100%; background: url("cuenta-tu.webp") 0 0 / 100% 100% no-repeat; }
+html[data-efectos="todos"] #dc-quien[data-visible] .dc-tu > i { animation: dc-tu 9s step-end 0.4s 3; }
+/* Sube la pata, saluda dos veces, la baja y, mientras espera, parpadea. */
+@keyframes dc-tu {
+  0% { transform: translateX(-15.385%); } 0.9% { transform: translateX(-23.077%); } 1.8% { transform: translateX(-30.769%); }
+  2.7%, 11.02% { transform: translateX(-38.462%); } 3.74%, 12.06% { transform: translateX(-46.154%); } 4.78%, 13.1% { transform: translateX(-53.846%); } 5.82%, 14.14% { transform: translateX(-61.538%); }
+  6.86%, 15.18% { transform: translateX(-69.231%); } 7.9%, 16.22% { transform: translateX(-76.923%); } 8.94%, 17.26% { transform: translateX(-84.615%); } 9.98%, 18.3% { transform: translateX(-92.308%); }
+  19.34% { transform: translateX(-30.769%); } 20.24% { transform: translateX(-23.077%); } 21.14% { transform: translateX(-15.385%); }
+  22.04%, 47.6%, 74.6%, 78%, 100% { transform: none; } 46%, 73%, 76.4% { transform: translateX(-7.692%); }
+}
+
+.dc-buscar { position: relative; margin: 16px var(--dc-lado) 0; }
+#dc-quien[hidden] + .dc-buscar { margin-top: 2px; }
+/* Mientras se eligen los accesos, lo demás espera. */
+#dc-inicio:has(#dc-personalizar:not([hidden])) > :is(.dc-buscar, .dc-grupos), #dc-menu:has(#dc-personalizar:not([hidden])) .dc-pie { display: none; }
+.dc-buscar svg { position: absolute; left: 16px; top: 50%; width: 20px; height: 20px; translate: 0 -50%; fill: none; stroke: var(--txt2); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+#d-cuenta #dc-busca {
+  width: 100%; min-height: 50px; padding: 0 14px 0 46px; border: 1.5px solid color-mix(in srgb, var(--txt) 42%, transparent); border-radius: 16px;
+  background: var(--s1); color: var(--txt); font: 500 1rem var(--sans); appearance: none;
+}
+#d-cuenta #dc-busca:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 1px; }
+.dc-nada { margin: 0; color: var(--txt2); font-size: 0.9375rem; }
+.dc-nada:not(:empty) { padding: 14px var(--dc-lado) 0; }
+
+#dc-accesos { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 12px var(--dc-lado) 0; }
+#dc-favoritos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+#dc-favoritos button, #dc-editar, #dc-opciones button {
+  display: grid; justify-items: center; align-content: center; gap: 5px; min-width: 0; min-height: 64px; padding: 8px 4px; border: 0; border-radius: 16px;
+  background: var(--s2); color: var(--txt); font: 600 0.8125rem/1.2 var(--sans); overflow-wrap: anywhere; cursor: pointer;
+}
+#dc-favoritos .dc-trazo { width: 22px; height: 22px; color: var(--txt2); }
+#dc-editar { width: var(--toque); color: var(--txt2); background: none; box-shadow: inset 0 0 0 1.5px var(--dc-filo); }
+#dc-editar .dc-trazo { width: 18px; height: 18px; }
+#dc-accesos-aviso, #dc-personalizar { grid-column: 1 / -1; }
+#dc-accesos-aviso:not(:empty), #dc-accesos-ayuda { margin: 0; color: var(--txt2); font-size: 0.875rem; line-height: 1.4; }
+#dc-personalizar { padding: 14px; border-radius: 20px; background: var(--s1); }
+#dc-opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4em, 1fr)); gap: 8px; margin: 12px 0; }
+#dc-opciones button { position: relative; }
+#dc-opciones button[aria-pressed="true"] { background: var(--txt); color: var(--fondo); }
+#dc-opciones button[data-orden]::after { content: attr(data-orden); position: absolute; top: 5px; right: 8px; font: 700 0.75rem/1 var(--sans); }
+#dc-opciones button:disabled { opacity: 0.5; cursor: default; }
+.dc-acc-bot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#dc-fijar { min-height: var(--toque); padding: 0 22px; border: 0; border-radius: 999px; background: var(--naranja); color: var(--naranja-osc); font: 700 1rem var(--sans); cursor: pointer; }
+#dc-fijar:disabled { opacity: 0.5; cursor: default; }
+
+/* Los grupos: la puerta de cada uno dice qué hay dentro. */
+.dc-grupos { display: grid; margin: 14px var(--dc-lado) 0; border-radius: 22px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--dc-filo); }
+.dc-grupos > button {
+  position: relative; display: grid; grid-template-columns: 42px minmax(0, 1fr) 10px; align-items: center; gap: 0 14px; min-height: 66px; padding: 10px 18px 10px 12px;
+  border: 0; border-radius: 0; background: none; color: var(--txt); text-align: left; cursor: pointer;
+}
+.dc-grupos .dc-trazo { grid-row: 1 / 3; width: 42px; height: 42px; padding: 10px; border-radius: 14px; background: var(--s2); color: var(--txt); }
+.dc-grupos b { align-self: end; font: 650 1rem/1.25 var(--sans); }
+.dc-grupos small { grid-column: 2; align-self: start; color: var(--txt2); font: 500 0.875rem/1.3 var(--sans); }
+.dc-grupos > button::after, .dc-sec > button:not([data-llave], [data-cuenta="tv"], [data-cuenta="ambiente"], [data-cuenta="pestanas"], [data-cuenta="salir-todas"])::after {
+  content: ""; width: 8px; height: 8px; border: solid var(--txt2); border-width: 2px 2px 0 0; transform: rotate(45deg);
+}
+.dc-grupos > button::after { grid-column: 3; grid-row: 1 / 3; }
+:is(.dc-grupos, .dc-sec) > :first-child, .dc-sec > .dc-grupo + * { border-top-left-radius: 22px; border-top-right-radius: 22px; }
+:is(.dc-grupos, .dc-sec) > :last-child { border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; }
+[data-fuera] { display: none !important; }
+
+/* Un grupo por dentro. */
+#dc-lista { display: grid; gap: 18px; padding: 0 var(--dc-lado) 24px; }
+#dc-menu > .dc-inicio:not([hidden]) ~ #dc-lista { padding-top: 14px; }
+.dc-grupo { margin: 2px 0 12px; font: 600 1.625rem/1.12 var(--serif); letter-spacing: -0.02em; }
+.dc-grupo:focus { outline: none; }
+#dc-menu > .dc-inicio:not([hidden]) ~ #dc-lista .dc-grupo { margin: 0 0 8px; color: var(--txt2); font: 650 0.875rem/1.3 var(--sans); letter-spacing: 0; }
+.dc-sec { display: grid; }
+.dc-sec > :is(button, .dc-op) { background: var(--s1); }
+.d-cuenta .dc-sec > button {
+  position: relative; display: flex; align-items: center; gap: 2px 14px; min-height: 58px; padding: 10px 18px 10px 16px; border-radius: 0; color: var(--txt); font: 600 1rem/1.3 var(--sans); text-align: left;
+}
+.d-cuenta .dc-sec > :is(button, .dc-op):not(:has(~ :is(button, .dc-op):not([hidden], [data-fuera]))) { border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; }
+.d-cuenta .dc-sec > :is(button, .dc-op):not([hidden], [data-fuera]):not(:is(button, .dc-op):not([hidden], [data-fuera]) ~ *) { border-top-left-radius: 22px; border-top-right-radius: 22px; }
+.dc-sec > :is(button, .dc-op):not([hidden], [data-fuera]) ~ :is(button, .dc-op), .dc-grupos > button ~ button { box-shadow: inset 0 1px 0 var(--dc-filo); }
+.dc-sec > button > .dc-trazo { width: 22px; height: 22px; color: var(--txt2); }
+.dc-sec > button > .dc-v { max-width: 46%; }
+.dc-sec > button:not([data-llave])::after { flex: none; margin-left: 2px; }
+.dc-sec > button:not([data-llave]):not(:has(.dc-v))::after { margin-left: auto; }
+@media (hover: hover) { .d-cuenta :is(.dc-grupos, .dc-sec) > button:hover { background: var(--s2); } .dc-grupos > button:hover .dc-trazo { background: var(--s3); } #dc-favoritos button:hover { background: var(--s3); } #dc-editar:hover { color: var(--txt); } }
+.d-cuenta :is(.dc-grupos, .dc-sec) > button:focus-visible, :is(#dc-favoritos, #dc-editar, #dc-opciones, .dc-op) button:focus-visible, #dc-editar:focus-visible { z-index: 1; outline: 3px solid var(--naranja-txt); outline-offset: -3px; }
+
+/* Encender y apagar: el interruptor es un dibujo; el estado lo dice el texto. */
+.d-cuenta .dc-sec > button[data-llave] { display: grid; grid-template-columns: 22px minmax(0, 1fr); padding-right: 82px; }
+.dc-sec > [data-llave] > .dc-trazo { grid-row: 1 / 3; }
+.dc-sec > [data-llave] > .dc-k { grid-column: 2; }
+.dc-sec > [data-llave] > .dc-v { grid-column: 2; max-width: none; margin: 0; text-align: left; font-weight: 500; }
+.dc-sec > [data-llave][data-simple] > .dc-trazo { grid-row: 1; }
+.dc-sec > [data-llave][data-simple] > .dc-v { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dc-sec > [data-llave]::after { content: ""; position: absolute; right: 16px; top: calc(50% - 15px); width: 50px; height: 30px; border: 2px solid var(--txt2); border-radius: 999px; background: transparent; }
+.dc-sec > [data-llave]::before { content: ""; position: absolute; z-index: 1; right: 42px; top: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%; background: var(--txt2); }
+.dc-sec > [data-llave="si"]::after { border-color: var(--txt); background: var(--txt); }
+.dc-sec > [data-llave="si"]::before { background: var(--fondo); transform: translateX(20px) scale(1.15); }
+html:not([data-efectos="ninguno"]) .dc-sec > [data-llave]::before { transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.5, 1); }
+
+/* Elegir una de varias: la elegida, en tinta. */
+.dc-op { display: grid; gap: 8px; padding: 14px 16px 16px; }
+.d-cuenta .dc-op > p { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; color: var(--txt); font: 600 1rem/1.3 var(--sans); }
+.dc-op > p:not([data-nota]) .dc-v { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dc-op > p .dc-k { flex: 0 1 auto; }
+.dc-op > p .dc-v { max-width: none; margin: 0; font-weight: 500; }
+.dc-op > div { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 16px; background: var(--s2); }
+.d-cuenta .dc-op button { display: grid; place-items: center; flex: 1 1 auto; min-width: var(--toque); min-height: var(--toque); padding: 6px 8px; border: 0; border-radius: 12px; background: none; color: var(--txt); font: 600 0.9375rem/1.2 var(--sans); cursor: pointer; }
+@media (hover: hover) { .dc-op button:hover { background: var(--s3); } }
+.d-cuenta .dc-op button[aria-pressed="true"] { background: var(--txt); color: var(--fondo); }
+.dc-op-letra button:nth-child(2) > span:first-child { font-size: 1.25rem; }
+.dc-op-letra button:nth-child(3) > span:first-child { font-size: 1.5625rem; }
+.dc-op-tema > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0; background: none; }
+.d-cuenta .dc-op-tema button, .d-cuenta .dc-op-tema button[aria-pressed="true"] { gap: 7px; padding: 0 0 2px; border-radius: 16px; background: none; color: var(--txt); }
+.dc-op-tema i { width: 100%; aspect-ratio: 3 / 2; border-radius: 14px; background: url("cuenta-mini-dia.webp") 50% / cover; box-shadow: inset 0 0 0 1px #0003; }
+.dc-op-tema [data-op="oscuro"] i, .dc-op-tema [data-op="auto"] i::after { background: url("cuenta-mini-noche.webp") 50% / cover; }
+.dc-op-tema [data-op="auto"] i { display: block; }
+.dc-op-tema [data-op="auto"] i::after { content: ""; display: block; width: 100%; height: 100%; border-radius: 14px; clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%); }
+.dc-op-tema button span { padding: 4px 10px; border-radius: 999px; }
+.dc-op-tema [aria-pressed="true"] span { background: var(--txt); color: var(--fondo); }
+.dc-op-tema [aria-pressed="true"] i { outline: 3px solid var(--txt); outline-offset: 2px; }
+.d-cuenta .dc-op-tema button:focus-visible { outline-offset: 5px; }
+@media (max-width: 379px) {
+  .d-cuenta .dc-op button { padding: 6px 5px; font-size: 0.875rem; }
+  .d-cuenta .dc-op-tema button { min-width: 0; font-size: 0.8125rem; }
+  .dc-op-tema button span { padding-inline: 6px; }
+}
+#dc-lista .dc-atajos { margin: 12px 4px 0; }
+
+.dc-pie { position: sticky; z-index: 5; bottom: 0; display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding: 18px var(--dc-lado) 16px; background: linear-gradient(transparent, var(--fondo) 16px); }
+.dc-pie > .secundario { flex: 1 1 auto; }
+
+/* Teléfono: la hoja sube desde abajo y casi llena la pantalla. */
+@media (max-width: 599px) {
+  #d-cuenta { --dc-lado: 16px; width: 100%; height: calc(100vh - 16px); height: calc(100dvh - 16px); margin: auto 0 0; border-radius: 28px 28px 0 0; }
+  #d-cuenta::backdrop { background: #02101a99; }
+  #dc-quien { height: 190px; }
+  .dc-tu { right: 34px; width: 176px; height: 150px; }
+  .dc-pie { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 359px) { #dc-quien { height: 168px; } .dc-tu { right: 16px; width: 146px; height: 125px; } #dc-quien > span { font-size: 1.625rem; } }
+@media (max-height: 520px) { #dc-quien { height: 148px; padding-right: 46%; } .dc-tu { width: 152px; height: 130px; } .dc-pie { position: static; } }
+@media (min-width: 1100px) and (min-height: 560px) { #d-cuenta { margin: 20px auto auto 20px; height: min(54rem, calc(100dvh - 40px)); } }
+html[data-letra] #dc-quien { height: auto; min-height: 208px; padding-top: 72px; }
+
+/* Entra desde su borde; al abrir un grupo, lo nuevo llega por la derecha y, al volver, por la izquierda. */
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-cuenta[open] { animation: dc-llega 0.34s cubic-bezier(0.2, 0.9, 0.2, 1); }
+@keyframes dc-llega { from { opacity: var(--opacidad-inicial, 0); transform: translateX(-36px); } }
+@media (max-width: 599px) { @keyframes dc-llega { from { opacity: var(--opacidad-inicial, 0); transform: translateY(48px); } } }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-cuenta[data-va] > :not(.dc-cab, [hidden]) { animation: dc-de-lado 0.26s cubic-bezier(0.2, 0.9, 0.2, 1); }
+#d-cuenta[data-va="entra"] { --dc-x: 26px; }
+#d-cuenta[data-va="sale"] { --dc-x: -26px; }
+@keyframes dc-de-lado { from { opacity: 0.4; transform: translateX(var(--dc-x)); } }
+html[data-contraste="alto"] #d-cuenta { --dc-filo: var(--txt2); }
+html[data-contraste="alto"] #dc-quien::before { background: linear-gradient(8deg, #02141c 30%, #02141c99 60%, #02141c40); }
+@media (forced-colors: active) {
+  #d-cuenta { border: 1px solid CanvasText; }
+  .dc-sec > [data-llave="si"]::after { background: Highlight; } .dc-sec > [data-llave]::before { background: CanvasText; }
+  .dc-op button[aria-pressed="true"], #dc-opciones button[aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: -3px; }
+}
 
 :root { --fin-estilos: 1; }

@@ -5,9 +5,10 @@ import { conAmbiente } from './movimiento.js';
 import { enDock } from './pestanas.js';
 import { pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, nombreHito } from './lib.js';
+import { tresD } from './tresd.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
-const permitido = () => conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-tv') && !raiz.hasAttribute('data-sin');
+const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-tv') && !raiz.hasAttribute('data-sin');
 const HORA = { noche: 'noche', amanecer: 'tarde', dia: 'dia', atardecer: 'tarde' };
 /** Lo que toca según el calendario (`cielo.js` lo deja en `<html>`). Los regalos de la cumbre llegan con los cohetes del 24 y se quedan el 25. */
 const delDia = () => {
@@ -18,7 +19,9 @@ const delDia = () => {
   const fauna = $('m-fauna').dataset.visita ?? '', animal = C.animalDelPueblo(C.dia(), C.hora());
   return { fauna, animal, teleferico: mueve === 'teleferico' || mueve2 === 'teleferico', navidad: raiz.hasAttribute('data-navidad'), regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, turno, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null };
 };
-let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0;
+let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, fallos = 0;
+/** «Tu cuenta» dice si ya se ve, si espera o si aquí no se puede. */
+const avisa = (si) => window.dispatchEvent(new CustomEvent('libro:tresd-listo', { detail: si }));
 /** Los campamentos que se ven, de abajo arriba: el valor y su refugio en el 3D. */
 let campos = [];
 
@@ -147,7 +150,7 @@ function margen() {
 }
 
 async function encender() {
-  if (lienzo || !permitido() || !S.cargado) return;
+  if (lienzo || fallos > 1 || !permitido() || !S.cargado) return;
   const mio = Object.assign(document.createElement('canvas'), { className: 'valle-3d' });
   lienzo = mio;
   capa = Object.assign(document.createElement('div'), { className: 'v3-rotulos', hidden: true });
@@ -170,9 +173,12 @@ async function encender() {
     raiz.toggleAttribute('data-tresd', true);
     coloca();
     alDia();
+    avisa(true);
   } catch (e) {
     console.warn('Se conserva el valle dibujado.', e);
+    fallos++;
     apagar();
+    avisa(false);
   }
 }
 /** Vuelve el dibujo de siempre, con sus botones donde estaban. */
@@ -185,6 +191,7 @@ function apagar() {
   raiz.toggleAttribute('data-tresd', false);
   $('m-parada').removeAttribute('style');
   if (estaba) pintarMontana(false);
+  avisa(true);
 }
 function saluda(e) {
   const c = lienzo.getBoundingClientRect(), nombre = valle?.toca(e.clientX - c.left, e.clientY - c.top);
@@ -195,14 +202,14 @@ function saluda(e) {
   tDice = setTimeout(() => delete dice.dataset.ver, 2400);
 }
 function alDia() {
-  if (!valle) return;
+  if (!valle) { encender(); return; }
   if (!permitido()) { apagar(); return; }
   valle.cambiaHora(HORA[raiz.dataset.cielo]);
   valle.ponDia(delDia());
   valle.pausa(raiz.hasAttribute('data-escena-fuera') || raiz.hasAttribute('data-reposo'));
 }
 new MutationObserver(alDia).observe(raiz, { attributeFilter: ['data-cielo', 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-navidad', 'data-festivo', 'data-cohetes', 'data-turno', 'data-mueve', 'data-mueve2'] });
-for (const e of ['libro:dia', 'libro:turno']) window.addEventListener(e, alDia);
+for (const e of ['libro:dia', 'libro:turno', 'libro:tresd']) window.addEventListener(e, alDia);
 $('m-fauna').addEventListener('visita', alDia);
 new ResizeObserver(() => { cuadro = 0; valle?.mide(); }).observe(host);
 document.addEventListener('pointermove', (e) => {

@@ -20,11 +20,12 @@ import { pose } from './arte-osos-poses.js';
 import { fijarValleSiguePrecio, valleSiguePrecio } from './montana.js';
 import { avisar } from './avisar.js';
 import { $, R, S, ajustarRol, api, vozLibro } from './estado.js';
-import { portadaCuenta, trazoCuenta } from './arte-cuenta.js';
+import { trazoCuenta } from './arte-cuenta.js';
 import { accionAcceso, prepararAccesos, sincronizarAccesos } from './accesos-cuenta.js';
 import { abrirRuta } from './ruta.js';
 import { abrirPueblo } from './puertas.js';
-import { conTransicion, sinMovimiento } from './movimiento.js';
+import { conAmbiente, sinMovimiento } from './movimiento.js';
+import { fijarTresD, tresD } from './tresd.js';
 import { novedadesMostradas } from './novedades.js';
 import { atajosActivos, fijarAtajos } from './atajos.js';
 import { cumpleDeHoy, fijarTituloConSaldo, pintar, tituloConSaldo } from './pintar.js';
@@ -35,6 +36,43 @@ let avisosOfrecidos = false; // la oferta de avisos sale una sola vez por visita
 const dfAudit = new Intl.DateTimeFormat('es-SV', { timeZone: 'America/El_Salvador', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 export const dCuenta = $('d-cuenta');
 let filaQueAbrio = null; // (Campamento 62) la fila del menú que abrió una vista: al volver, el foco regresa a ella
+let grupo = null, filaGrupo = null; // (441) el grupo de ajustes abierto y el botón que lo abrió
+const TITULO_GRUPO = { apariencia: 'Apariencia', aparato: 'Este aparato', libro: 'El libro y el pueblo', seguridad: 'Seguridad y datos', tele: 'La tele' };
+/** Sin tildes ni mayúsculas: «música» se encuentra con «musica». */
+const llano = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+/**
+ * (441) El menú tiene tres caras: la portada con los grupos, un grupo por dentro y lo que encuentra el buscador. Las filas son siempre las
+ * mismas; aquí solo se decide cuáles se ven. `hidden` en una fila sigue siendo «esta cuenta no la usa»; el buscador marca `data-fuera`.
+ */
+function caraDelMenu() {
+  const busca = grupo ? [] : llano($('dc-busca').value).split(/\s+/).filter(Boolean), buscando = busca.length > 0;
+  $('dc-inicio').hidden = Boolean(grupo);
+  $('dc-quien').hidden = $('dc-accesos').hidden = buscando;
+  $('dc-sec-salir').hidden = Boolean(grupo) || buscando;
+  $('dc-lista').hidden = !grupo && !buscando;
+  const hallada = (b, de) => !buscando || busca.every((p) => llano(`${b.textContent} ${b.dataset.busca ?? ''} ${de}`).includes(p));
+  let n = 0;
+  for (const sec of $('dc-lista').children) {
+    let suyas = 0;
+    for (const b of sec.children) {
+      if (!b.matches('button, .dc-op')) continue;
+      const va = hallada(b, TITULO_GRUPO[sec.dataset.de]);
+      b.toggleAttribute('data-fuera', !va);
+      if (va && !b.hidden) suyas++;
+    }
+    sec.hidden = buscando ? !suyas : sec.dataset.de !== grupo;
+    n += buscando ? suyas : 0;
+  }
+  // Avisos tiene su propia vista: mientras se busca, su botón es una fila más.
+  for (const b of $('dc-grupos').children) {
+    const va = !buscando || (b.id === 'dc-avisos-btn' && hallada(b, 'avisos'));
+    b.toggleAttribute('data-fuera', !va);
+    n += buscando && va ? 1 : 0;
+  }
+  $('dc-grupos').hidden = buscando && !$('dc-grupos').querySelector(':scope > :not([data-fuera])');
+  $('dc-nada').textContent = !buscando ? '' : n ? `${n} ${n === 1 ? 'ajuste' : 'ajustes'}` : 'Ningún ajuste con esas palabras.';
+}
+$('dc-busca').addEventListener('input', caraDelMenu);
 function vistaCuenta(cual) {
   // (Campamento 62) La cabecera pegada arriba: el título en el menú; en las vistas de dentro, «‹ Tu cuenta». «Cerrar», siempre.
   // Aquí y no en `irA`: `abrirSistema()` entra directo en una vista. Cada vista empieza desde arriba.
@@ -58,8 +96,13 @@ function vistaCuenta(cual) {
       }
     }
   }
-  $('dc-t').hidden = cual !== 'menu';
-  $('dc-volver').hidden = cual === 'menu';
+  if (cual === 'menu') caraDelMenu();
+  // «‹ Tu cuenta», o «‹ Seguridad y datos» si la vista se abrió desde un grupo.
+  const dentro = cual !== 'menu' || grupo;
+  $('dc-t').hidden = Boolean(dentro);
+  $('dc-volver').hidden = !dentro;
+  $('dc-volver-a').textContent = cual !== 'menu' && grupo ? TITULO_GRUPO[grupo] : 'Tu cuenta';
+  dCuenta.toggleAttribute('data-inicio', !dentro);
   dCuenta.scrollTop = 0;
   $('dc-menu').hidden = cual !== 'menu';
   $('f-clave').hidden = cual !== 'clave';
@@ -72,17 +115,24 @@ function vistaCuenta(cual) {
   $('dc-invitar').hidden = cual !== 'invitar';
   if (cual !== 'invitar') guardarInvitacion();
 }
-/** Cambia de vista dentro de «Tu cuenta» con la transición nativa; `despues` corre cuando la vista ya está a la vista. */
+/**
+ * Cambia de vista dentro de «Tu cuenta»: lo nuevo entra por la derecha y, al volver (`va = 'sale'`), por la izquierda. `despues` corre
+ * cuando la vista ya está a la vista. (441) Sin la transición nativa: fotografiaba la página entera y paraba el valle, que sigue vivo detrás.
+ */
 // (Campamento 62) Al entrar en una vista sin un campo que pida el foco, el foco va a «‹ Tu cuenta» (la fila que se tocó ya no se ve).
-const irA = (cual, despues) => conTransicion(() => {
+function irA(cual, despues, va = 'entra') {
+  delete dCuenta.dataset.va;
   vistaCuenta(cual);
+  void dCuenta.offsetWidth; // que la animación empiece de nuevo aunque se repita el sentido
+  dCuenta.dataset.va = va;
   despues?.();
   const f = document.activeElement; // la fila tocada sigue «enfocada» hasta que el navegador note que se escondió
-  if (cual !== 'menu' && (!f || !dCuenta.contains(f) || f.closest('[hidden]'))) $('dc-volver').focus();
-});
+  if (!$('dc-volver').hidden && (!f || f === document.body || !dCuenta.contains(f) || f.closest('[hidden]'))) $('dc-volver').focus();
+}
 /** (Campamento 24) «Ver en Estado del sistema» tras medir este aparato: «Tu cuenta» abierta directo en esa vista. */
 export function abrirSistema() {
   $('cuenta-btn').click();
+  grupo = 'seguridad';
   vistaCuenta('sistema');
   pintarSistema();
 }
@@ -123,6 +173,8 @@ export async function cargarYo() {
     rol.textContent = yo.rol === 'admin' ? 'administrador' : 'solo lectura';
     $('dc-quien').lastElementChild.insertAdjacentHTML('beforeend', '<span class="dc-separa"> · </span>');
     $('dc-quien').lastElementChild.append(rol);
+    $('dc-quien').insertAdjacentHTML('beforeend', '<i class="dc-tu" aria-hidden="true"><i></i></i>'); // «Tú», el del valle, saluda desde la portada
+    $('dc-r-seguridad').textContent = yo.rol === 'admin' ? 'Contraseña, sesiones y respaldo' : 'Contraseña y sesiones';
 
     $('dc-historial').hidden = yo.rol !== 'admin';
     $('dc-datos-btn').hidden = yo.rol !== 'admin';
@@ -219,33 +271,62 @@ function fundirTema() {
   clearTimeout(fundidoTimer);
   fundidoTimer = setTimeout(() => raiz.classList.remove('tema-fundido'), 450);
 }
+/** Un ajuste de encender y apagar: «Nombre: valor» y, a la derecha, su interruptor (es un dibujo: el estado lo dice el valor). */
+function llave(id, nombre, si, valor = si ? 'encendido' : 'apagado') {
+  $(id).textContent = `${nombre}: ${valor}`;
+  $(id).dataset.llave = si ? 'si' : 'no';
+  $(id).toggleAttribute('data-simple', /^(?:encendido|apagado|activados|apagados|sí|no)$/.test(valor)); // el interruptor ya lo dice
+}
 // (Campamento 62) Las horas van en el valor cuando está encendido: la etiqueta corta cabe en su renglón.
-const etiquetaMadrugada = () => { $('dc-madrugada').textContent = `Modo madrugada: ${window.libroCielo?.madrugadaPref() ? 'de 22:00 a 5:00' : 'apagado'}`; };
+const etiquetaMadrugada = () => { const si = Boolean(window.libroCielo?.madrugadaPref()); llave('dc-madrugada', 'Modo madrugada', si, si ? 'de 22:00 a 5:00' : 'apagado'); };
 // (Campamento E) El valle según la semana del precio (otros repartos de los mismos vecinos): por aparato; apagado, siempre la calma.
-const etiquetaValle = () => { $('dc-valle').textContent = `El valle sigue al precio: ${valleSiguePrecio() ? 'sí' : 'no'}`; };
-const etiquetaSonido = () => { $('dc-sonido').textContent = `Sonido al guardar: ${sonidoActivo() ? 'encendido' : 'apagado'}`; };
+const etiquetaValle = () => llave('dc-valle', 'El valle sigue al precio', valleSiguePrecio(), valleSiguePrecio() ? 'sí' : 'no');
+const etiquetaSonido = () => llave('dc-sonido', 'Sonido al guardar', sonidoActivo());
 // (Campamento 21B) La tele duerme de 23:00 a 5:00; por dispositivo se puede dejar despierta toda la noche.
-const etiquetaTeleDuerme = () => { $('dc-tv-duerme').textContent = `La tele duerme de noche: ${teleDuermeActiva() ? 'sí' : 'no'}`; };
-const etiquetaTitulo = () => { $('dc-titulo').textContent = `Título de la pestaña: ${tituloConSaldo() ? 'saldo y precio' : 'sin saldo'}`; };
+const etiquetaTeleDuerme = () => llave('dc-tv-duerme', 'La tele duerme de noche', teleDuermeActiva(), teleDuermeActiva() ? 'sí' : 'no');
+const etiquetaTitulo = () => llave('dc-titulo', 'Título de la pestaña', tituloConSaldo(), tituloConSaldo() ? 'saldo y precio' : 'sin saldo');
+// (441) El valle en 3D tarda un momento en llegar; si este aparato no puede o los efectos están bajos, se dice.
+let tresdFallo = false;
+function etiquetaTresD() {
+  const si = tresD(), visto = document.documentElement.hasAttribute('data-tresd');
+  llave('dc-tresd', 'Valle en 3D', si, !si ? 'apagado' : visto ? 'encendido' : !conAmbiente() ? 'espera a «Todos» los efectos' : tresdFallo ? 'este aparato no puede' : enTV() ? 'encendido' : 'preparando…');
+}
+window.addEventListener('libro:tresd-listo', ({ detail }) => { tresdFallo = !detail; etiquetaTresD(); });
 // Tamaño de letra (normal → grande → muy grande) y contraste (automático → alto → normal): `accesibilidad.js` los aplica antes de pintar.
 const NOMBRE_LETRA = { '': 'normal', grande: 'grande', 'muy-grande': 'muy grande' };
 const SIGUIENTE_LETRA = { '': 'grande', grande: 'muy-grande', 'muy-grande': '' };
 const NOMBRE_CONTRASTE = { auto: 'automático', alto: 'alto', normal: 'normal' };
 const SIGUIENTE_CONTRASTE = { auto: 'alto', alto: 'normal', normal: 'auto' };
+/** (441) Un ajuste de varias opciones: el nombre con su valor arriba y las opciones debajo; la elegida, en tinta. */
+function opcion(id, texto, elegida) {
+  $(`${id}-t`).textContent = texto;
+  $(`${id}-t`).toggleAttribute('data-nota', texto.includes('(')); // solo se enseña si dice algo que las opciones no dicen
+  for (const b of $(id).querySelectorAll('[data-op]')) b.setAttribute('aria-pressed', String(b.dataset.op === elegida));
+}
 function etiquetasAccesibilidad() {
   const acc = window.libroAcc;
-  $('dc-letra').textContent = `Tamaño de letra: ${NOMBRE_LETRA[acc?.letra() ?? '']}`;
+  opcion('dc-letra', `Tamaño de letra: ${NOMBRE_LETRA[acc?.letra() ?? '']}`, acc?.letra() ?? '');
   const c = acc?.contraste() ?? 'auto';
-  $('dc-contraste').textContent = `Contraste: ${NOMBRE_CONTRASTE[c]}${c === 'auto' && acc?.contrasteAlto() ? ' (alto, como pide el sistema)' : ''}`;
-  $('dc-atajos').textContent = `Atajos de teclado: ${atajosActivos() ? 'activados' : 'apagados'}`;
-  $('dc-ganancia').textContent = `Colores de ganancia: ${acc?.ganancia() ? 'verde y rojo' : 'neutros'}`;
+  opcion('dc-contraste', `Contraste: ${NOMBRE_CONTRASTE[c]}${c === 'auto' && acc?.contrasteAlto() ? ' (alto, como pide el sistema)' : ''}`, c);
+  llave('dc-atajos', 'Atajos de teclado', atajosActivos(), atajosActivos() ? 'activados' : 'apagados');
+  llave('dc-ganancia', 'Colores de ganancia', Boolean(acc?.ganancia()), acc?.ganancia() ? 'verde y rojo' : 'neutros');
+  resumenApariencia();
+}
+/** Bajo «Apariencia», lo que está puesto: «Automático · letra normal». */
+function resumenApariencia() {
+  const tema = NOMBRE_TEMA[window.libroTema?.preferencia() ?? 'auto'];
+  $('dc-r-apariencia').textContent = `Tema ${tema}, letra ${NOMBRE_LETRA[window.libroAcc?.letra() ?? '']}`;
 }
 /** El cambio de tema con la tecla T (atajos.js) pasa por aquí para tener el mismo fundido. */
 export function siguienteTema() {
   fundirTema();
   window.libroTema?.fijar(SIGUIENTE_TEMA[window.libroTema.preferencia()]);
 }
-const etiquetaTema = () => { $('dc-tema').textContent = `Tema: ${NOMBRE_TEMA[window.libroTema?.preferencia() ?? 'auto']}`; };
+function etiquetaTema() {
+  const t = window.libroTema?.preferencia() ?? 'auto';
+  opcion('dc-tema', `Tema: ${NOMBRE_TEMA[t]}`, t);
+  resumenApariencia();
+}
 // Efectos: automático (según el teléfono y el sistema), todos, esenciales o ninguno. `efectos.js` lo aplica antes de pintar.
 const SIGUIENTE_EFECTOS = { auto: 'todos', todos: 'esenciales', esenciales: 'ninguno', ninguno: 'auto' };
 function etiquetaEfectos() {
@@ -256,36 +337,29 @@ function etiquetaEfectos() {
     if (ef.efectivo() === 'ninguno') txt += ' (sin movimiento)';
     else if (ef.efectivo() === 'esenciales') txt += ' (modo ligero)';
   }
-  $('dc-efectos').textContent = `Efectos: ${txt}`;
+  opcion('dc-efectos', `Efectos: ${txt}`, pref);
+  etiquetaTresD();
 }
-// (Campamento 62 · 301) «Más ajustes de este aparato»: plegado en el teléfono y la tablet (recuerda si lo dejaste abierto, por
-// dispositivo); en escritorio, abierto y sin resumen (dos columnas: cabe todo). El estado forzado del escritorio no se recuerda.
-const CLAVE_MAS = 'libro.cuenta.mas';
-const ANCHO_CUENTA = window.matchMedia('(min-width: 1100px)');
-function ajustarMas() {
-  let pref = false;
-  try { pref = localStorage.getItem(CLAVE_MAS) === '1'; } catch { /* sin almacenamiento: plegado */ }
-  $('dc-mas').open = ANCHO_CUENTA.matches || pref;
-}
-$('dc-mas').addEventListener('toggle', () => {
-  if (ANCHO_CUENTA.matches) return;
-  try { if ($('dc-mas').open) localStorage.setItem(CLAVE_MAS, '1'); else localStorage.removeItem(CLAVE_MAS); } catch { /* vale esta visita */ }
+/** (441) Lo que se elige se aplica al momento: en el monitor, el valle se ve detrás del panel. */
+const ELIGE = {
+  tema: (v) => { fundirTema(); window.libroTema?.fijar(v); etiquetaTema(); },
+  efectos: (v) => { window.libroEfectos?.fijar(v); etiquetaEfectos(); },
+  letra: (v) => { window.libroAcc?.fijarLetra(v); etiquetasAccesibilidad(); },
+  contraste: (v) => { window.libroAcc?.fijarContraste(v); etiquetasAccesibilidad(); },
+};
+$('cuenta-btn').addEventListener('click', () => {
+  grupo = filaGrupo = filaQueAbrio = null;
+  $('dc-busca').value = '';
+  etiquetaTema(); etiquetaEfectos(); etiquetaTitulo(); etiquetaSonido(); etiquetaValle(); etiquetaTeleDuerme(); etiquetaMadrugada();
+  $('dc-pestanas').textContent = etiquetaModo();
+  $('dc-cumple').textContent = etiquetaCumple();
+  etiquetaMontana();
+  etiquetasAccesibilidad();
+  prepararAccesos();
+  delete dCuenta.dataset.va;
+  vistaCuenta('menu');
+  dCuenta.showModal();
 });
-ANCHO_CUENTA.addEventListener('change', ajustarMas);
-ajustarMas();
-/**
- * (Campamento 68) Los grupos de «Tu cuenta» son listas unidas (una sola pieza por grupo, con sus filas separadas por un hilo): se marca
- * la primera y la última fila a la vista de cada grupo (las escondidas no cuentan: cambian con la cuenta y el aparato) para redondear
- * solo los extremos.
- */
-function bordesCuenta() {
-  for (const g of document.querySelectorAll('#dc-menu .dc-sec, #dc-menu .dc-mas-lista')) {
-    // (lo que el CSS esconde, como los atajos en un aparato táctil, tampoco cuenta; lo de dentro del plegado se mira por `hidden`)
-    const filas = [...g.children].filter((e) => !e.hidden && e.matches('button, details') && (g.matches('.dc-mas-lista') || e.getClientRects().length));
-    for (const [i, f] of filas.entries()) f.dataset.borde = filas.length === 1 ? 'solo' : i === 0 ? 'pri' : i === filas.length - 1 ? 'ult' : 'med';
-  }
-}
-$('cuenta-btn').addEventListener('click', () => { ajustarMas(); vistaCuenta('menu'); etiquetaTema(); etiquetaEfectos(); etiquetaTitulo(); etiquetaSonido(); etiquetaValle(); etiquetaTeleDuerme(); etiquetaMadrugada(); $('dc-pestanas').textContent = etiquetaModo(); $('dc-cumple').textContent = etiquetaCumple(); etiquetaMontana(); etiquetasAccesibilidad(); prepararAccesos(); dCuenta.showModal(); bordesCuenta(); });
 
 const txCorto = (t) => (t ? `${t.slice(0, 8)}…${t.slice(-6)}` : 'sin TXID');
 /** Describe un movimiento de la auditoría: «20,000 sats ($15.52) del 4 nov 2026 · TXID 01234567…abcdef · «nota»». */
@@ -414,7 +488,17 @@ export async function ofrecerAvisos() {
   if (await avisosUI.ofrecer(S.rol)) avisar('Avisos activados en este dispositivo.', null, true);
 }
 
+/** Tocar el valle, fuera del panel, lo cierra (como en la hoja de anotar). */
+function fueraDelPanel({ clientX: x, clientY: y }) {
+  const r = dCuenta.getBoundingClientRect();
+  if (x < r.left || x > r.right || y < r.top || y > r.bottom) dCuenta.close();
+}
 dCuenta.addEventListener('click', async (e) => {
+  const op = e.target.closest('[data-op]');
+  if (op) { ELIGE[op.closest('[data-ajuste]').dataset.ajuste](op.dataset.op); return; }
+  const g = e.target.closest('[data-grupo]');
+  if (g) { filaGrupo = g; grupo = g.dataset.grupo; irA('menu'); return; }
+  if (e.target === dCuenta) { fueraDelPanel(e); return; }
   const b = e.target.closest('[data-cuenta], [data-acceso]');
   if (!b) return;
   const accion = b.dataset.cuenta ?? accionAcceso(b);
@@ -429,6 +513,7 @@ dCuenta.addEventListener('click', async (e) => {
   else if (accion === 'atajos') { fijarAtajos(!atajosActivos()); etiquetasAccesibilidad(); }
   else if (accion === 'ganancia') { window.libroAcc?.fijarGanancia(window.libroAcc.ganancia() ? '' : 'color'); etiquetasAccesibilidad(); }
   else if (accion === 'madrugada') { window.libroCielo?.fijarMadrugada(!window.libroCielo.madrugadaPref()); etiquetaMadrugada(); }
+  else if (accion === 'tresd') { tresdFallo = false; fijarTresD(!tresD()); etiquetaTresD(); }
   else if (accion === 'sonido') { fijarSonido(!sonidoActivo()); etiquetaSonido(); if (sonidoActivo()) sonar('compra'); } // al encenderlo suena una muestra
   else if (accion === 'valle') { fijarValleSiguePrecio(!valleSiguePrecio()); etiquetaValle(); }
   else if (accion === 'tv') { dCuenta.close(); entrarTV(); }
@@ -437,7 +522,13 @@ dCuenta.addEventListener('click', async (e) => {
   else if (accion === 'titulo') { fijarTituloConSaldo(!tituloConSaldo()); etiquetaTitulo(); }
   else if (accion === 'tema') { fundirTema(); window.libroTema?.fijar(SIGUIENTE_TEMA[window.libroTema.preferencia()]); etiquetaTema(); }
   else if (accion === 'efectos') { window.libroEfectos?.fijar(SIGUIENTE_EFECTOS[window.libroEfectos.preferencia()]); etiquetaEfectos(); }
-  else if (accion === 'volver') { const f = filaQueAbrio; filaQueAbrio = null; irA('menu', () => f?.focus()); }
+  else if (accion === 'volver') {
+    // De una vista se vuelve a su grupo; de un grupo, a la portada.
+    const enGrupo = !$('dc-menu').hidden, f = enGrupo ? filaGrupo : filaQueAbrio;
+    if (enGrupo) grupo = filaGrupo = null;
+    filaQueAbrio = null;
+    irA('menu', () => f?.focus(), 'sale');
+  }
   else if (accion === 'clave') irA('clave', () => { limpiarClave(); $('fc-actual').focus(); });
   else if (accion === 'historial') irA('historial', cargarHistorial);
   else if (accion === 'historia') { dCuenta.close(); setTimeout(verHistoria, 120); } // «Tu historia» ahora es una pestaña de la página
@@ -515,23 +606,21 @@ function vestirAjuste(b) {
   b.replaceChildren(parte('dc-k', t.slice(0, i)), parte('dc-dp', ': '), parte('dc-v', t.slice(i + 2)));
 }
 {
-  const lista = document.querySelector('#d-cuenta .dc-lista');
-  if (lista) {
-    const vestir = () => {
-      for (const b of lista.querySelectorAll('button[data-cuenta]')) {
-        vestirAjuste(b);
-        if (dCuenta.open && !b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', trazoCuenta(b.dataset.cuenta));
-      }
-      sincronizarAccesos();
-    };
-    new IntersectionObserver((avisos) => $('dc-quien').toggleAttribute('data-visible', avisos.at(-1).isIntersecting),
-      { root: dCuenta }).observe($('dc-quien'));
-    $('cuenta-btn').addEventListener('click', () => {
-      actualizarMarca();
-      if (!$('dc-quien').querySelector('.dc-risco')) $('dc-quien').insertAdjacentHTML('beforeend', portadaCuenta());
-      vestir();
-    });
-    new MutationObserver(vestir).observe(lista, { childList: true, subtree: true, characterData: true });
+  const lista = $('dc-lista');
+  const vestir = () => {
+    for (const b of lista.querySelectorAll('button[data-cuenta], .dc-op > p')) {
+      vestirAjuste(b);
+      if (dCuenta.open && b.dataset.cuenta && !b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', trazoCuenta(b.dataset.cuenta));
+    }
+    sincronizarAccesos();
+  };
+  // «Tú» saluda solo mientras se ve la portada.
+  new IntersectionObserver((avisos) => $('dc-quien').toggleAttribute('data-visible', avisos.at(-1).isIntersecting), { root: dCuenta }).observe($('dc-quien'));
+  $('cuenta-btn').addEventListener('click', () => {
+    actualizarMarca();
+    for (const b of $('dc-grupos').children) if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', trazoCuenta(b.dataset.grupo ?? b.dataset.cuenta));
     vestir();
-  }
+  });
+  new MutationObserver(vestir).observe(lista, { childList: true, subtree: true, characterData: true });
+  vestir();
 }

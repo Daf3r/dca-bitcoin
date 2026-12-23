@@ -35,6 +35,7 @@ import { midiendo } from './medir.js';
 import { reproduciendo } from './pelicula.js';
 import { cargarRed } from './red.js';
 import { enTV } from './tv.js';
+import { pedirTresD } from './tresd.js';
 
 ilustrarAvisos(osito);
 instalarParallax();
@@ -225,13 +226,5 @@ async function refrescarAlVolver() {
 document.addEventListener('visibilitychange', alVolver);
 window.addEventListener('pageshow', e => { if (e.persisted) alVolver(); });
 
-// (438) El valle en tres dimensiones: por ahora solo si se pide (`?valle=3d`, o `libro.tresd` en este aparato). Va después de la portada.
-function quiere3d() {
-  const pedido = new URLSearchParams(location.search).get('valle');
-  try { return (pedido ?? localStorage.getItem('libro.tresd')) === '3d'; } catch { return pedido === '3d'; }
-}
-if (quiere3d()) {
-  const url = new URL('./paisaje-3d.js', import.meta.url);
-  url.search = new URL(import.meta.url).search;
-  import(url.href);
-}
+// (438) El valle en tres dimensiones, si se eligió en «Tu cuenta». Va después de la portada.
+pedirTresD();
