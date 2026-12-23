@@ -31,9 +31,11 @@ const MANDA = /^(tp-lluvia|tp-charcos|vi-|sr-|ss-|sg-|m10-|p1[457]-|ag-|n1-|d-|i
 export const FOTO = 15.5;
 /** Los viernes por la noche, si no hay otra cosa, el pueblo enciende una fogata en el prado (valle3d/fuente/fogata.js). */
 const fogata = (turno, f) => turno === 'fresca' && new Date(`${f}T12:00:00Z`).getUTCDay() === 5;
+/** Los domingos, de la salida de misa al almuerzo, el osezno vende el periódico (valle3d/fuente/voceador.js). */
+const voceador = (turno, f, h) => turno === 'mananaLibre' && h >= 10 && new Date(`${f}T12:00:00Z`).getUTCDay() === 0;
 /** Lo que se cuenta en la plaza: el turno de la app o, si no es de fiesta, el pastel de quien cumple hoy (de 15:00 a 21:00) o el momento de la fecha.
  * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] */
-export const momentoDelDia = (turno, f, h, cumple = false) => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || (fogata(turno, f) ? 'fogata' : turno));
+export const momentoDelDia = (turno, f, h, cumple = false) => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || (fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : turno));
 
 const LLUEVE = { llovizna: 0.4, lluvia: 0.7, aguacero: 1 };
 /** El tiempo que hace, de 0 a 1 cada cosa, a partir de lo que `cielo.js` deja en `<html>`. */

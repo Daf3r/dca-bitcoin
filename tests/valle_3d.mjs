@@ -26,6 +26,8 @@ assert.equal(momentoDelDia('f31-cena', '2026-12-31', 18), 'f31-cena');
 assert.deepEqual([['fresca', '2027-03-05'], ['fresca', '2027-03-04'], ['tp-cuentos', '2027-03-05'], ['duerme', '2027-03-05']].map(([t, f]) => momentoDelDia(t, f, 20.7)), ['fogata', 'fresca', 'tp-cuentos', 'duerme']);
 assert.equal(momentoDelDia('fresca', '2027-03-05', 20.7, true), 'cumple');
 assert.ok(escenaSonora({ h: 20.7, lugar: 'plaza', momento: 'fogata' }).capas.brasas > 0.9);
+// El voceador, los domingos de diez a once y media, si la mañana está libre.
+assert.deepEqual([['mananaLibre', '2027-03-07', 10], ['mananaLibre', '2027-03-07', 7.2], ['mananaLibre', '2027-03-06', 10], ['misa', '2027-03-07', 10], ['tp-lluvia', '2027-03-07', 10.5]].map(([t, f, h]) => momentoDelDia(t, f, h)), ['voceador', 'mananaLibre', 'mananaLibre', 'misa', 'tp-lluvia']);
 const seco = tiempoDelValle({ tiempo: 'despejado', viento: 'calma', arcos: '0', suelo: '' });
 assert.ok(seco.lluvia === 0 && seco.gris === 0 && seco.charcos === 0 && seco.arco === 0);
 const agua = tiempoDelValle({ tiempo: 'aguacero', viento: 'fuerte', arcos: '0', suelo: 'saltos' });

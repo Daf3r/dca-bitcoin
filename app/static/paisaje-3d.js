@@ -3,7 +3,7 @@
 import { $, R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { conAmbiente } from './movimiento.js';
 import { trajeActual } from './equipo.js';
-import { enDock } from './pestanas.js';
+import { enDock, irAPestana } from './pestanas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, nombreHito } from './lib.js';
 import { CAMBIAN, desdeLasDoce, diaDelValle, HORA } from './dia-3d.js';
@@ -206,6 +206,15 @@ function saluda(e) {
   dice.dataset.ver = nombre;
   clearTimeout(tDice);
   tDice = setTimeout(() => delete dice.dataset.ver, 2400);
+  // (480) El domingo por la mañana el osezno vende el periódico: se abre el Diario.
+  if (nombre === 'El osezno' && valle.momento === 'voceador' && !$('diario').hidden) { dice.textContent = '¡El Diario, el Diario!'; setTimeout(alDiario, 900); }
+}
+function alDiario() {
+  if (fuera && !fuera.ventana) /** @type {HTMLDialogElement} */ ($('d-recorrido')).close();
+  irAPestana('resumen', { desplazar: false });
+  const t = $('t-diario');
+  t.tabIndex = -1;
+  requestAnimationFrame(() => { $('diario').scrollIntoView({ block: 'start', behavior: reducido() ? 'instant' : 'smooth' }); t.focus({ preventScroll: true }); });
 }
 function alDia() {
   if (!valle) { encender(); return; }

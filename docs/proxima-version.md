@@ -147,7 +147,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 - **83. La mesa del guía**. En el monitor, el Resumen puede ser la mesa de trabajo del guía. Cada objeto es una tarjeta de las de hoy y se abre al tocarlo. Las tarjetas de siempre siguen ahí para quien las prefiera.
 - **84. Cada wallet tiene su casa**. «Dónde están tus sats» se vuelve dos casas: la tuya, con el cofre, y la tienda del exchange. Al anotar un traslado, el cartero lleva el saquito de una a otra.
-- **85. El voceador del domingo**. El domingo el osezno sale a la plaza con el periódico en alto. Lo tocas y se abre el Diario.
+- **85. El voceador del domingo** (hecha en el [480](campamentos/480-el-voceador.md)). El domingo el osezno sale a la plaza con el periódico en alto. Lo tocas y se abre el Diario.
 - **86. Cada farol, una semana**. El sendero ya tiene faroles. Aquí cada uno es una semana tuya: al pasar por encima se aviva y te dice qué compraste. Una semana sin compra tiene su farol igual, solo que apagado.
 
 ### La historia, para volver a verla
