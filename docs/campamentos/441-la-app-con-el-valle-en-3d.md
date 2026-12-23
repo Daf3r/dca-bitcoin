@@ -27,6 +27,7 @@
 | 460 | **El guía de los refugios**, retratado: va de camino con el objeto de cada lugar en la mano y saluda al llegar (tarjeta del campamento y los nueve refugios altos). **Resumen en el monitor**: el mes baja junto a «Constancia» cuando las medallas van a la derecha, y las dos columnas terminan a la vez | `arte-osos-poses.js: guiaDeAltura`, `pestanas.js: colocarMedallas` |
 | 461 | **Movimientos**: cada mes lleva en su cabecera la fiesta que le toca (año nuevo, la Amistad, el maquilishuat, Semana Santa… la Navidad) en lugar del mismo lago. Al abrir el mes, la foto se acerca un momento | `arte-archivo.js: sierraDelMes`, `foto-meses.webp`, `valle3d/fotos.py: MESES` |
 | 462 | **Postales de familia** (Anuario → Familia): floración, arcoíris y luciérnagas, retratadas en 3D junto a la laguna; se guardan como foto con su borde de papel. Al celebrar una cumbre salen los tres en 3D, y los osos de «Por fecha», las veladas, la calle viva y la tele pasan de marrones a blancos | `arte-postal.js: postalFamiliar`, `postal-llegada.js: laFamilia`, `cumbres.js`, `arte-familia.js`, `arte-calle-viva.js`, `foto-familia-*.webp` |
+| 463 | **Los controles de los diálogos, a la medida**: unos cuarenta botones que medían de 40 a 46 px suben a `--toque`; los redondos de cerrar, redondos de verdad. En el mapa de metas lo elegido va en tinta y la acción en naranja (antes, verde menta). Postales y fondos tienen su versión con el teléfono acostado | `styles.css`, `barrido_ui.mjs` |
 
 ## Las fotos
 
