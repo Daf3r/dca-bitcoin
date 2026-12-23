@@ -244,6 +244,8 @@ function cohetes(fuerza, ancho, cuantos = 9, ramas = 84, cola = 9) {
           a = smoothstep(0., .1, w)*(1. - smoothstep(vive*.5, vive, w))*pow(1. - k.z, 1.5)*titila*.62;
           float n = mod(k.x*2. + vez*3., 5.); vec3 A = tono(n/5. + .05), B = tono(fract(n/5. + .45)); vC = mix(clase > .5 && k.y > .45 ? B : A, vec3(1.,.6,.2), sauce);
           vC = mix(vec3(1.,.93,.78), vC, smoothstep(.05, .42, w)*(1. - .14*step(k.z, .01))); gordo = 1.25 - k.z*.75;
+          // Recién abierto, las chispas están juntas y sumarían blanco: empiezan finas y tenues.
+          float junta = smoothstep(.02, .42, w); a *= mix(.12, 1., junta); gordo *= mix(.55, 1., junta);
           // El fogonazo al abrirse, del color del cohete.
           if (k.y < .001 && k.z < .01) { p = c; a = exp(-w*5.5)*.3; gordo = 15.; vC = mix(A, B, .3); }
         }

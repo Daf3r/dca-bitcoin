@@ -79,11 +79,19 @@ function letrero(W, H) {
   const { alt } = sitio(), k = Math.abs(valle.proyecta('tu')[0] - tx);
   tapan.push([tx - k, ty - k * 2.2, tx + k, ty + 8]);
   for (let i = -14; i <= 14; i++) { const [x, y] = valle.enAltitud(alt + i * 0.016); tapan.push([x - 7, y - 7, x + 7, y + 7]); }
-  let mejor = null;
-  for (let y = Math.max(8, ty - 190); y <= Math.min(H - h - 90, ty + 130); y += 10) for (let x = 10; x <= W - w - 10; x += 10) {
-    const d = Math.hypot(Math.max(x - tx, tx - x - w, 0), (y + h / 2 - ty + k) * 1.15);
-    if ((!mejor || d < mejor[0]) && !tapan.some(([a, c, e, f]) => x < e && x + w > a && y < f && y + h > c)) mejor = [d, x, y];
-  }
+  // Tampoco pisa el resto del sendero ni los refugios, si hay sitio; en un teléfono estrecho puede no haberlo.
+  const lejos = [];
+  for (let a = 0; a <= 1; a += 0.012) { const [x, y] = valle.enAltitud(a); lejos.push([x - 9, y - 9, x + 9, y + 9]); }
+  for (const c of campos) { const [x, y] = valle.proyecta(c.k); lejos.push([x, y - 22, x + 52, y + 22]); }
+  const busca = (no) => {
+    let mejor = null;
+    for (let y = Math.max(8, ty - 190); y <= Math.min(H - h - 90, ty + 190); y += 10) for (let x = 10; x <= W - w - 10; x += 10) {
+      const d = Math.hypot(Math.max(x - tx, tx - x - w, 0), (y + h / 2 - ty + k) * 1.15);
+      if ((!mejor || d < mejor[0]) && !no.some(([a, c, e, f]) => x < e && x + w > a && y < f && y + h > c)) mejor = [d, x, y];
+    }
+    return mejor;
+  };
+  const mejor = busca([...tapan, ...lejos]) ?? busca(tapan);
   b.hidden = !mejor;
   if (!mejor) return;
   const [, x, y] = mejor;
