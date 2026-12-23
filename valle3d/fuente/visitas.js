@@ -11,7 +11,7 @@ import { Modelo, paso, semilla } from './util.js';
 import { sombras } from './vida.js';
 
 /** El claro: a lo ancho, en el prado, entre la salida del pueblo y la laguna; en vertical, al borde de la plaza y más grande. */
-export const CLAROS = { ancho: [11, 112.6, 1], alto: [-26.6, 117.6, 1.5] };
+export const CLAROS = { ancho: [11, 112.6, 1], alto: [-30.8, 119.4, 1.3] };
 /** Lo que hay sembrado no se mete en ninguno de los dos. */
 export const enClaro = (x, z, r = 0) => Object.values(CLAROS).some(([a, b, k]) => Math.hypot(x - a, z - b) < 2.5 * k + r);
 
@@ -88,7 +88,7 @@ const SITIO = {
   cusuco: { alto: 2.9, p: [0.2, 0, -0.1], ry: 0.95, s: 2.2 },
 };
 /** Los que marcan la hora en la plaza: junto a la banca de enfrente; el tecolote, en la rama baja de la ceiba. */
-const LADO = [-33.9, 111.9], RAMA = [-36.3, 4.62, 93.3];
+const LADO = [-33.9, 111.9], RAMA = [-36.55, 4.56, 93.2];
 const PLAZA = {
   gallo: [['gallo', 2.15, [...LADO], 0.7]],
   garrobo: [['garrobo', 2.6, [LADO[0] + 0.2, LADO[1]], 0.95]],

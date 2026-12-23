@@ -18,7 +18,7 @@ export const alCable = (x, z) => { const u = Math.min(1.1, Math.max(-0.1, ((ABAJ
 export function estorba(x, _y, z, r, alto) {
   if (alCable(x, z) < (alto > 1.6 ? 2.9 : 0) + r) return true;
   const frente = alto > 1.6 ? 1.2 : 0.4;
-  return [[ABAJO, 9], [ARRIBA, 10]].some(([[a, b], delante]) => { const d = z - b; return d > -4.5 && d < delante && Math.abs(x - a * (1 - d / 190)) < 4.4 + r * frente && Math.hypot(x - a, d) < (alto > 1.6 ? delante + 2 : 4.6) + r; });
+  return [[ABAJO, 9], [ARRIBA, 10]].some(([[a, b], delante]) => { const d = z - b; return d > (alto > 1.6 ? -11 : -4.5) && d < delante && Math.abs(x - a * (1 - d / 190)) < 4.4 + r * frente && Math.hypot(x - a, d) < (alto > 1.6 ? delante + 2 : 4.6) + r; });
 }
 
 const LADO = 1.62, CAE = 3.9, PISO_A = altura(...ABAJO) + 1.15, PISO_B = altura(...enLinea(1.05)) + 0.35;

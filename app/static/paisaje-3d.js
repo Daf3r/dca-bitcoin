@@ -11,10 +11,12 @@ const permitido = () => conAmbiente() && !navigator.connection?.saveData && !rai
 const HORA = { noche: 'noche', amanecer: 'tarde', dia: 'dia', atardecer: 'tarde' };
 /** Lo que toca según el calendario (`cielo.js` lo deja en `<html>`). Los regalos de la cumbre llegan con los cohetes del 24 y se quedan el 25. */
 const delDia = () => {
-  const { festivo, turno } = raiz.dataset, cohetes = raiz.hasAttribute('data-cohetes'), md = window.libroCielo.dia().slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
+  const { festivo, turno, mueve, mueve2 } = raiz.dataset, C = window.libroCielo, cohetes = raiz.hasAttribute('data-cohetes'), md = C.dia().slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
   // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
   const fiestas = md >= '12-25' || md <= '01-06';
-  return { navidad: raiz.hasAttribute('data-navidad'), regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, turno, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null };
+  // Quién visita el claro lo decide `arte-fauna.js`; quién marca la hora en la plaza y si viaja el teleférico, `cielo.js`.
+  const fauna = $('m-fauna').dataset.visita ?? '', animal = C.animalDelPueblo(C.dia(), C.hora());
+  return { fauna, animal, teleferico: mueve === 'teleferico' || mueve2 === 'teleferico', navidad: raiz.hasAttribute('data-navidad'), regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, turno, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null };
 };
 let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0;
 /** Los campamentos que se ven, de abajo arriba: el valor y su refugio en el 3D. */
@@ -46,23 +48,36 @@ const lleva = (n, [x, y], ax) => { n.style.transform = `translate(${ax}, -50%) t
 function coloca() {
   if (!valle) return;
   capa.hidden = !valle.enPortada;
+  if (cuadro++ % 45 === 0) botones();
   for (const b of capa.children) {
     if (b === dice) continue;
     if (b.dataset.k === 'etapa') {
-      // Si «Tú» le queda encima, no se escribe: se leería a medias.
-      const p = valle.enAltitud(b.value, 2.1, 0.6), [tx, ty] = valle.proyecta('tu'), [ox] = valle.proyecta('punto'), k = tx - ox;
-      b.hidden = p[0] < tx + 62 && p[0] > ox - k - 50 && Math.abs(p[1] - ty) < k * 0.9;
-      if (!b.hidden) lleva(b, p, '0%');
+      if (!b.hidden) lleva(b, valle.enAltitud(b.value, b.lado * 2.1, 0.6), b.lado > 0 ? '0%' : '-100%');
     }
     else lleva(b, valle.proyecta(b.dataset.k), b.dataset.k === 'tu' ? '0%' : '-100%');
   }
   if (dice.dataset.ver) { const p = valle.cabezaDe(dice.dataset.ver); if (p) lleva(dice, p, '-50%'); }
-  if (cuadro++ % 45 === 0) botones();
 }
 const caja = (n, [a, b, c, d], minimo = 48) => {
   const w = Math.max(minimo, c - a), h = Math.max(minimo, d - b), x = (a + c - w) / 2, y = (b + d - h) / 2;
   Object.assign(n.style, { left: `${x.toFixed(0)}px`, top: `${y.toFixed(0)}px`, width: `${w.toFixed(0)}px`, height: `${h.toFixed(0)}px` });
 };
+/** La cifra de la próxima etapa va a la derecha del camino, o a la izquierda, donde no pise a «Tú», su letrero ni otra cifra; si no cabe, no se escribe. */
+function ladoEtapa() {
+  const b = capa.querySelector('.v3-etapa');
+  if (!b) return;
+  b.hidden = false;
+  const w = b.offsetWidth, h = b.offsetHeight, [tx, ty] = valle.proyecta('tu'), [ox, oy] = valle.proyecta('punto'), k = tx - ox, aqui = host.getBoundingClientRect();
+  const tapan = [[ox - k * 1.2, oy - k * 3.1, ox + k * 1.2, oy + 4], [tx, ty - 17, tx + capa.querySelector('.v3-tu').offsetWidth, ty + 17]];
+  for (const c of campos) { const [x, y] = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`); tapan.push([x - n.offsetWidth - 6, y - n.offsetHeight / 2 - 3, x + k * 1.8, y + n.offsetHeight / 2 + 3]); }
+  const parada = $('m-parada');
+  if (!parada.hidden) { const r = parada.getBoundingClientRect(); tapan.push([r.left - aqui.left - 4, r.top - aqui.top, r.right - aqui.left + 4, r.bottom - aqui.top]); }
+  b.lado = [1, -1].find((s) => {
+    const [x, y] = valle.enAltitud(b.value, s * 2.1, 0.6), x0 = s > 0 ? x : x - w;
+    return x0 > 8 && x0 + w < host.clientWidth - 8 && !tapan.some(([a, c, d, e]) => x0 < d && x0 + w > a && y - h / 2 < e && y + h / 2 > c);
+  });
+  b.hidden = !b.lado;
+}
 function botones() {
   if (!valle.enPortada) return;
   const W = host.clientWidth, H = host.clientHeight;
@@ -77,7 +92,13 @@ function botones() {
   const plaza = $('m-pueblo'), [x0, y0, x1, y1] = valle.caja('plaza');
   plaza.hidden = x1 < 60;
   caja(plaza, [Math.max(0, x0), y0, Math.min(W, x1), Math.min(H, y1)]);
+  // El tablón y la visita del claro se ven modelados: sus botones son solo la zona de toque.
+  const tablon = $('m-retrato'), t = valle.caja('tablon');
+  tablon.hidden = t[2] < 40 || t[0] > W - 40;
+  caja(tablon, t);
+  caja($('m-fauna'), valle.caja('visita'));
   letrero(W, H);
+  ladoEtapa();
 }
 /** El botón de la próxima parada: abarca la carpa y su cifra, que va al lado donde no pise nada. */
 function letrero(W, H) {
@@ -110,7 +131,8 @@ function margen() {
 
 async function encender() {
   if (lienzo || !permitido() || !S.cargado) return;
-  const mio = lienzo = Object.assign(document.createElement('canvas'), { className: 'valle-3d' });
+  const mio = Object.assign(document.createElement('canvas'), { className: 'valle-3d' });
+  lienzo = mio;
   capa = Object.assign(document.createElement('div'), { className: 'v3-rotulos', hidden: true });
   dice = Object.assign(document.createElement('span'), { className: 'v3-dice' });
   for (const n of [lienzo, capa]) n.setAttribute('aria-hidden', 'true');
@@ -123,7 +145,7 @@ async function encender() {
     puesto = esc.campos.join();
     const v = await montar(lienzo, {
       caja: () => [host.clientWidth, host.clientHeight], pie, margen, hora: HORA[raiz.dataset.cielo], altitud: alt, parada, campos: esc.campos.length,
-      marcas: marcas(esc).map((m) => altitud(m, esc)), dia: delDia(), alPintar: coloca, alPerder: apagar,
+      marcas: marcas(esc).map((m) => altitud(m, esc)), dia: delDia(), laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
     });
     if (lienzo !== mio) { v.destruye(); return; }
     valle = v;
@@ -162,8 +184,9 @@ function alDia() {
   valle.ponDia(delDia());
   valle.pausa(raiz.hasAttribute('data-escena-fuera') || raiz.hasAttribute('data-reposo'));
 }
-new MutationObserver(alDia).observe(raiz, { attributeFilter: ['data-cielo', 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-navidad', 'data-festivo', 'data-cohetes', 'data-turno'] });
-window.addEventListener('libro:dia', alDia);
+new MutationObserver(alDia).observe(raiz, { attributeFilter: ['data-cielo', 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-navidad', 'data-festivo', 'data-cohetes', 'data-turno', 'data-mueve', 'data-mueve2'] });
+for (const e of ['libro:dia', 'libro:turno']) window.addEventListener(e, alDia);
+$('m-fauna').addEventListener('visita', alDia);
 new ResizeObserver(() => { cuadro = 0; valle?.mide(); }).observe(host);
 document.addEventListener('pointermove', (e) => {
   if (valle && e.pointerType === 'mouse') valle.raton((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);

@@ -351,6 +351,9 @@ function ceiba(m, hojas, X, Z) {
   m.pon(g, ['#7d6754', '#a98f70'], { x: X, y, z: Z });
   const az = semilla(21), ram = [[-3.9, 7.4, 0.6], [-2.1, 8.4, -1.4], [0.5, 8.7, 0.7], [2.6, 8.3, -0.9], [4.2, 7.2, 0.5], [0.9, 7.6, 2.4], [-1.4, 7.4, 2.2]];
   for (const [a, b, c] of ram) m.tubo([[X + a * 0.05, y + 3.6, Z + c * 0.05], [X + a * 0.32, y + 4.9, Z + c * 0.4], [X + a * 0.8, y + b * 0.86, Z + c * 0.85]], (t) => 0.55 - 0.36 * t, '#8f7760', { n: 8, tramos: 10 });
+  // Una rama baja hacia la plaza, con su mata en la punta: ahí se posa el tecolote.
+  m.tubo([[X + 0.35, y + 2.7, Z + 0.45], [X + 1.5, y + 3.75, Z + 1.1], [X + 2.7, y + 4.05, Z + 1.95], [X + 3.9, y + 4.5, Z + 2.5]], (t) => 0.4 - 0.3 * t, '#8f7760', { n: 8, tramos: 14 });
+  for (const [a, b, c, r] of [[4.1, 4.7, 2.5, 0.62], [4.5, 4.45, 2.2, 0.42], [3.75, 4.95, 2.85, 0.4]]) follaje(hojas, X + a, y + b, Z + c, r, ['#3d7f3f', '#7fb552'], 2, true);
   for (const [a, b, c] of ram) for (let i = 0; i < 6; i++) {
     const r = (i ? 0.95 + az() * 0.55 : 1.85), x = a + (i ? (az() - 0.5) * 3.2 : 0), z = c + (i ? (az() - 0.5) * 2.6 : 0), yy = b + (i ? (az() - 0.4) * 1.6 : 0);
     follaje(hojas, X + x, y + yy, Z + z, r, ['#3d7f3f', '#7fb552'], i + Math.round(a * 3));

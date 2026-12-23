@@ -115,6 +115,12 @@ jobs:
             echo "::error::Reconstruye el motor con npm run build --prefix motor y guarda app/static/pixi-valle.js"
             exit 1
           }
+          npm ci --prefix valle3d --ignore-scripts --no-audit
+          npm run app --prefix valle3d
+          git diff --quiet -- app/static/valle-3d.js || {
+            echo "::error::Reconstruye el valle con npm run app --prefix valle3d y guarda app/static/valle-3d.js"
+            exit 1
+          }
       - name: Revisión del JavaScript con Biome
         run: npx --prefix tests biome lint
       - name: Tipos de lib.js (JSDoc comprobado con tsc; no emite nada)
@@ -529,7 +535,7 @@ jobs:
           pip install pip-audit==2.10.1
           pip-audit -r app/requirements.txt -r tests/requirements-dev.txt
       - name: Compilador y dependencias del motor gráfico
-        run: npm audit --prefix motor --audit-level=high
+        run: npm audit --prefix motor --audit-level=high && npm audit --prefix valle3d --audit-level=high
       - name: Herramientas de pruebas de JavaScript
         run: npm audit --prefix tests --audit-level=high
 
