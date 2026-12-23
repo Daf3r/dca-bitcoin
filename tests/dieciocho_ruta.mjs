@@ -263,7 +263,7 @@ async function comprobarLibreta(p, width) {
   await p.waitForSelector('#lista .mes-sierra');
   const presentacion=await p.locator('#lista summary').evaluateAll(meses=>meses.map(mes=>{
     const caja=mes.getBoundingClientRect();
-    const escena=mes.querySelector('svg').getBoundingClientRect();
+    const escena=mes.querySelector('.mes-sierra').getBoundingClientRect();
     const ocupa=texto=>{
       const rango=document.createRange();
       rango.selectNodeContents(texto);

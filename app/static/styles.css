@@ -11796,7 +11796,7 @@ html[data-contraste="alto"] :is(#t-anuario,#t-equipo,#t-ruta,#t-recibo) { border
 #l-ctl .l-fila { margin-top:0; }
 #l-buscar { border-radius: 15px; }
 #l-filtros { border-radius: 15px; }
-#l-ctl[data-filtros="1"] #l-filtros { background-color: var(--s2); border-color: var(--naranja-txt); }
+#l-ctl[data-filtros="1"] #l-filtros:not([aria-expanded=true]) { background-color: var(--s2); border-color: var(--naranja-txt); }
 /* 244 · Cada mes abre su balance sobre el mismo sendero. El título
    y el cambio siguen a la vista con el desglose abierto. */
 #lista { container:movimientos / inline-size; }
