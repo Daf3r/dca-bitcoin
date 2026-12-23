@@ -8,7 +8,7 @@
 //   reposo con la montaña a la vista (Chromium, CPU 4×). Varían de máquina a máquina: el iPhone de verdad lo mide «Medir este aparato».
 // Uso: node tests/banco_rendimiento.mjs [--rapido]   (PYTHON=ruta/python si Flask no está en python3; BANCO_JSON=ruta guarda la tabla;
 //      SOLO='normal|lluvia' mide los casos cuyo nombre contiene alguno de esos textos)
-//      PARTE_BANCO=1/2 o 2/2 reparte cada familia de casos en dos trabajos independientes.
+//      PARTE_BANCO=1/4 (hasta 4/4) reparte cada familia de casos en trabajos independientes; el denominador es libre.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -25,9 +25,10 @@ const RAPIDO = process.argv.includes('--rapido');
 // Varias familias en una sesión permiten comprobar el mapa anual una vez.
 const filtros = (process.env.SOLO || '').split('|').map(s => s.trim()).filter(Boolean);
 const parte = process.env.PARTE_BANCO || '';
-if (parte && !['1/2', '2/2'].includes(parte)) throw new Error('PARTE_BANCO debe ser 1/2 o 2/2');
+const [cual, partes] = parte.split('/').map(Number);
+if (parte && !(cual >= 1 && cual <= partes)) throw new Error('PARTE_BANCO debe ser como 1/4');
 const elegido = ({ caso }, indice) => {
-  if (parte && indice % 2 !== Number(parte[0]) - 1) return false;
+  if (parte && indice % partes !== cual - 1) return false;
   return !filtros.length || filtros.some(texto => caso.includes(texto));
 };
 
