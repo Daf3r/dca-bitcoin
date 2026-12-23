@@ -229,7 +229,7 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
       <span>${enRango.length === 1 ? 'Compra' : 'Compras'}<b>${entero(enRango.length)}</b></span>
     </span>` : pegarHtml(`<strong>BTC ${usd0(u.p)}</strong><b data-tono="${cambio >= 0 ? 'sube' : 'baja'}">${pct(cambio)}</b>` +
     `<small>${fechas}${enRango.length ? ' · ' + entero(enRango.length) + (enRango.length === 1 ? ' compra' : ' compras') : ''}${porMes ? ' · un punto por mes' : ''}</small>`);
-  const est = { referencia: serie.at(-1), host, lectura, pts, x, y, W, H, visible, enRango: dibujadas, defecto, sel: null, rango, puntos, tarjeta, sr, editar, fijada: null, libro };
+  const est = { referencia: serie.at(-1), host, lectura, pts, x, y, W, H, m, visible, enRango: dibujadas, defecto, sel: null, rango, puntos, tarjeta, sr, editar, fijada: null, libro };
   EST.set(host, est);
   lectura.innerHTML = defecto;
   // Si había una compra fijada y sigue ahí tras repintar (el precio se refresca cada 30 s), se conserva su tarjeta.
@@ -309,6 +309,16 @@ function fijar(g, punto, anunciar = true) {
 function desfijar(g) {
   g.fijada = null;
   if (g.tarjeta) { g.tarjeta.hidden = true; g.tarjeta.dataset.modo = ''; }
+}
+
+/** (474) Lo que hace falta para poner algo encima del dibujo: `x(fecha)`, `y(precio)`, `W`, `H`, los márgenes `m` y los días `visible`. */
+export const cuadroDe = (host) => EST.get(host) ?? null;
+/** Quita la tarjeta y la guía del punto que se estaba leyendo. */
+export function soltarLectura(host) {
+  const g = EST.get(host);
+  if (!g) return;
+  desfijar(g);
+  marcar(host, null);
 }
 
 /** `teclado`: la lectura viene de las flechas (además de la tarjeta, se anuncia a los lectores de pantalla). */

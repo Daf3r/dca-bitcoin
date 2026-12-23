@@ -9879,11 +9879,11 @@ try {
         });
         if (w < 700) ok(g.fila && g.bajoLectura && g.sobreDibujo && g.desborde === 0, `64·313 ${w}: el rango a la izquierda y «Ampliar» a la derecha, bajo la lectura y pegados al dibujo (${JSON.stringify(g)})`);
         else ok(g.junto && g.desborde === 0, `64·313 ${w}: en escritorio el rango sigue junto al título (${JSON.stringify(g)})`);
-        // El tabulador sigue lo que se ve: el último rango, «Ampliar» y el gráfico
+        // El tabulador sigue lo que se ve: el último rango, «Ampliar», «Medir» (campamento 474) y el gráfico
         await r.p.focus('#rangos button[data-r="0"]');
         const orden = [];
-        for (let k = 0; k < 2; k++) { await r.p.keyboard.press('Tab'); orden.push(await r.p.evaluate(() => document.activeElement.id)); }
-        eq(orden, ['g-ampliar', 'lienzo'], `64·313 ${w}: el tabulador va del rango a «Ampliar» y al gráfico`);
+        for (let k = 0; k < 3; k++) { await r.p.keyboard.press('Tab'); orden.push(await r.p.evaluate(() => document.activeElement.id)); }
+        eq(orden, ['g-ampliar', 'g-medir', 'lienzo'], `64·313 ${w}: el tabulador va del rango a «Ampliar», a «Medir» y al gráfico`);
         eq(r.consola, [], `64 ${w}: sin errores en la consola`);
         await r.ctx.close();
       }

@@ -21,6 +21,48 @@ let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
 
+// 474 · Medir entre dos días: las dos marcas cuentan enteras, el precio es el de cada extremo y nada se inventa.
+{
+  const { medirTramo, textoMedida } = L69;
+  const serie = [
+    { fecha: '2026-02-26', p: 60000 }, { fecha: '2026-02-27', p: 61000 }, { fecha: '2026-02-28', p: 50000 },
+    // Del 1 al 3 de marzo no hay cierres.
+    { fecha: '2026-03-04', p: 55000.4 }, { fecha: '2026-03-05', p: 66000 }, { fecha: '2026-03-06', p: 63000, vivo: true },
+  ];
+  const libro = [
+    { fecha: '2025-12-31', sats: 9, tipo: 'compra' }, { fecha: '2026-02-26', sats: 1000, tipo: 'compra' }, { fecha: '2026-02-28', sats: 200, tipo: 'compra', extra: true },
+    { fecha: '2026-03-02', sats: 30, tipo: 'compra' }, { fecha: '2026-03-02', sats: 500000, tipo: 'venta' }, { fecha: '2026-03-05', sats: 4, tipo: 'compra' },
+    { fecha: '2026-03-05', sats: 70000, tipo: 'compra', anulada_ts: 1772700000 },
+  ];
+  const medir = (a, b, de = serie, m = libro, hoy = '2026-03-06') => medirTramo(a, b, de, m, hoy);
+  const t = medir('2026-02-26', '2026-03-05');
+  eq([t.desde, t.hasta, t.dias, t.hoy, t.p0, t.p1, t.cambio, t.compras, t.sats], ['2026-02-26', '2026-03-05', 7, false, 60000, 66000, 6000, 4, 1234], '474 · un tramo: entran las compras de los dos extremos y la del hueco; ni la venta ni la anulada');
+  ok(Math.abs(t.pct - 10) < 1e-9, '474 · y el cambio en porcentaje');
+  eq(medir('2026-03-05', '2026-02-26'), t, '474 · con las marcas cruzadas sale lo mismo');
+  eq(textoMedida(t), { fechas: '26 feb – 5 mar 2026', dias: '7 días', precio: { rotulo: 'BTC +$6,000', cifra: '+10.0%', tono: 'sube' }, compras: '4', sats: '1,234', frase: 'Del 26 de febrero de 2026 al 5 de marzo de 2026, 7 días. BTC subió $6,000 (+10.0%), de $60,000 a $66,000. Juntaste 1,234 sats en 4 compras.' }, '474 · dicho en palabras');
+  ok(/\. Se juntaron 1,234 sats en 4 compras\.$/.test(textoMedida(t, true).frase), '474 · quien solo mira no se tutea');
+  const solo = medir('2026-02-28', '2026-02-28');
+  eq([solo.dias, solo.cambio, solo.compras, solo.sats], [0, 0, 1, 200], '474 · un solo día: sin cambio y con su compra');
+  eq([textoMedida(solo).fechas, textoMedida(solo).dias, textoMedida(solo).precio, textoMedida(solo).frase], ['28 feb 2026', 'Un solo día', { rotulo: 'BTC ese día', cifra: '$50,000', tono: '' }, 'El 28 de febrero de 2026, un solo día. BTC a $50,000. Juntaste 200 sats en 1 compra.'], '474 · y se lee el precio de ese día');
+  const nada = medir('2026-02-27', '2026-02-28', serie, []);
+  eq([nada.dias, nada.compras, nada.sats, textoMedida(nada).precio.rotulo, textoMedida(nada).precio.cifra], [1, 0, 0, 'BTC −$11,000', '−18.0%'], '474 · sin compras, el precio se mide igual');
+  ok(/, 1 día\. .*No hubo compras\.$/.test(textoMedida(nada).frase), '474 · y se dice que no hubo');
+  const hueco = medir('2026-03-02', '2026-03-05');
+  eq([hueco.p0, hueco.p1, hueco.cambio, hueco.pct, hueco.compras, textoMedida(hueco).precio], [null, 66000, null, null, 2, { rotulo: 'BTC', cifra: 'Sin cierre', tono: '' }], '474 · un día sin cierre no toma el precio del vecino; sus compras cuentan');
+  ok(!/NaN|null|undefined/.test(JSON.stringify(textoMedida(medir('2026-01-01', '2026-01-02')))), '474 · fuera del histórico tampoco se inventa nada');
+  eq([medir('', '2026-03-05'), medir('2026-03-05', null), medirTramo('2026-03-05', undefined, serie, libro)], [null, null, null], '474 · sin una de las marcas no hay tramo');
+  eq([medir('2026-02-26', '2026-03-05', []).cambio, medir('2026-02-26', '2026-03-05', []).compras], [null, 4], '474 · sin histórico solo se cuentan las compras');
+  const vivo = medir('2026-03-04', '2026-03-06');
+  eq([vivo.hoy, textoMedida(vivo).fechas, textoMedida(vivo).precio.rotulo], [true, '4 mar 2026 – hoy', 'BTC +$8,000'], '474 · hasta hoy, con la cotización viva');
+  // De noche la última vela ya es la de mañana en UTC. Para quien lo lee sigue siendo hoy.
+  const noche = medir('2026-03-04', '2026-03-06', serie, libro, '2026-03-05');
+  eq([noche.hasta, noche.dias, noche.compras], ['2026-03-05', 1, 1], '474 · de noche, la cotización viva es la de hoy');
+  eq(textoMedida(medir('2026-03-06', '2026-03-06')).fechas, 'Hoy', '474 · las dos marcas en hoy');
+  const anios = textoMedida(medir('2025-12-31', '2026-02-26'));
+  eq([anios.fechas, anios.compras], ['31 dic 2025 – 26 feb 2026', '2'], '474 · entre dos años, cada fecha lleva el suyo');
+  eq(textoMedida(medir('2026-02-26', '2026-02-27', [{ fecha: '2026-02-26', p: 60000 }, { fecha: '2026-02-27', p: 60000.3 }], [])).precio, { rotulo: 'BTC $0', cifra: '0.0%', tono: '' }, '474 · un cambio de centavos no lleva signo ni tono');
+}
+
 // 241 · El mismo año se lee como importe pagado o como sats recibidos.
 // Los retiros y los gastos no cuentan como compras de un mes.
 {
