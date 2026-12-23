@@ -280,6 +280,15 @@ const falda = (m, color, o = {}) => {
   }
 };
 /** Camisa o chaqueta sobre el torso, de `y0` hasta el cuello. */
+/** Una rosa: cinco pétalos abiertos, tres que se cierran y dos hojas. */
+function rosa(m, color, s = 1) {
+  m.en({ s }, () => {
+    for (let i = 0; i < 5; i++) m.esfera(1, color, { x: Math.cos(i * 1.257) * 3.8, y: Math.sin(i * 1.257) * 3.8, sx: 3.8, sy: 3.8, sz: 1.7, n: 12 });
+    for (let i = 0; i < 3; i++) m.esfera(1, '#f0708c', { x: Math.cos(i * 2.094 + 0.5) * 1.5, y: Math.sin(i * 2.094 + 0.5) * 1.5, z: 1.5, sx: 2.3, sy: 2.3, sz: 1.5, n: 10 });
+    m.esfera(1.2, '#a32c49', { z: 2.7, n: 8 });
+    for (const l of [-1, 1]) m.esfera(1, '#2f8a5a', { x: 5.6 * l, y: -4.2, z: -0.7, sx: 4.6, sy: 2.1, sz: 0.9, rz: -0.6 * l, n: 10 });
+  });
+}
 function prenda(m, color, y0 = 15, o = {}) {
   const l = [[0, y0 + 1], [anchoTorso(y0) + 1.2, y0 - 0.4], [anchoTorso(y0) + 2.1, y0 + 1]];
   for (const y of [20, 25, 30, 35, 40, 44, 48]) if (y > y0 + 2) l.push([anchoTorso(y) + 1.7, y]);
@@ -765,6 +774,33 @@ const VESTIR = {
       for (const l of [-1, 1]) m.esfera(1, '#c4392e', { x: 5 * l, y: 47, z: 17.4, sx: 5, sy: 3.4, sz: 2, rz: 0.2 * l, n: 12 });
       m.esfera(2, '#9e2b22', { x: 0, y: 47, z: 18.6, n: 10 });
       m.sin(() => { const [x, y, z] = enRopa(0.72, 40, 2.4); for (let k = 0; k < 5; k++) m.esfera(1, '#ffffff', { x: x + Math.cos(k * 1.257) * 2.2, y: y + Math.sin(k * 1.257) * 2.2, z, sx: 1.9, sy: 1.9, sz: 1.2, n: 8 }); m.esfera(1.3, ORO, { x, y, z: z + 1, n: 8 }); });
+    });
+  },
+  /** La que cumple aniversario: vestido rojo de fiesta con encaje, collar de perlas y una rosa junto a la oreja. */
+  dama(m) {
+    const T1 = '#c33a5a', F = '#fff0e4';
+    base(m, { cola: false, pestanas: true, bota: '#a32c49', cejas: '#d2ab8c', brazos: [-1, 1].map((l) => ({ manga: T1, puno: F, largo: 0.42, codo: [27 * l, 32, 6], mano: [18 * l, 24, 19] })) }, () => {
+      prenda(m, T1, 26);
+      falda(m, T1, { r: 32, y: 5, capas: [[7.2, 2.4, F], [17.6, 1.3, '#dd6680'], [29.6, 2.2, ORO]] });
+      m.torno([[13, 44.5], [19.4, 45], [19, 48], [12, 52]], F, { sz: 0.95, n: 26 });
+      m.sin(() => { for (let i = -5; i <= 5; i++) { const x = i * 2.5, y = 42.6 + 0.07 * x * x; m.esfera(1.35, '#fffaf2', { x, y, z: enTorso()(x, y) + 1.6, n: 9 }); } });
+    });
+    m.hueso = CABEZA;
+    m.en({ x: -20, y: 92, z: 13, rz: 0.35, ry: -0.5, rx: -0.4 }, () => rosa(m, '#d8345a', 1.25));
+  },
+  /** El que cumple aniversario: saco gris, camisa blanca, corbata del color del vestido de ella y la misma rosa en la solapa. */
+  galan(m) {
+    const T1 = '#59606f';
+    base(m, { pantalon: '#474d5a', bota: '#3a2620', brazos: [-1, 1].map((l) => ({ manga: T1, puno: '#fffaf0', codo: [28 * l, 32, 6], mano: [24 * l, 23, 13] })) }, () => {
+      prenda(m, '#fffaf0', 15);
+      saco(m, T1, { abre: 0.34, y0: 14, escote: 27, filo: '#7a8293' });
+      m.sin(() => {
+        const z = (y) => enTorso()(0, y) + 1.7;
+        m.esfera(1, '#b22f4e', { y: 46.4, z: z(46.4) + 0.5, sx: 3.1, sy: 2.7, sz: 1.7, n: 12 });
+        m.tubo([[0, 45, z(45)], [0, 38, z(38) + 0.3], [0, 30.5, z(30.5) + 0.4], [0, 27.4, z(27.4) + 0.2]], (t) => (t < 0.8 ? 1.7 + 1.6 * t : 2.98 - 11 * (t - 0.8)), '#c33a5a', { n: 10, tramos: 20 });
+        const [x, y, zz] = enRopa(0.72, 40, 2.4);
+        m.en({ x, y, z: zz, ry: 0.5 }, () => rosa(m, '#d8345a', 0.5));
+      });
     });
   },
   /** El osezno, de José: túnica, manto con su cordón y el bastón. */

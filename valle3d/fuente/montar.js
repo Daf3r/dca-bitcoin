@@ -186,7 +186,7 @@ export async function montar(lienzo, op) {
   };
   /** Qué toca en la plaza: la fiesta de una meta manda; luego lo del calendario, y si es un día cualquiera, lo del precio. */
   /** Los momentos que ya llenan la plaza: esos días los faroles se encienden sin ronda. */
-  const EN_GRANDE = new Set(['meta', 'posada', 'cena', 'misa', 'doce', 'finde', 'desfile', 'farolitos', 'antorcha', 'calabiuza', 'velitas', 'boda', 'cine', 'baile', 'plaza', 'musicos', 'fotografo']);
+  const EN_GRANDE = new Set(['meta', 'posada', 'cena', 'misa', 'doce', 'finde', 'desfile', 'farolitos', 'antorcha', 'calabiuza', 'velitas', 'boda', 'aniversario', 'cine', 'baile', 'plaza', 'musicos', 'fotografo']);
   const momentoDe = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
   function ponDia(d) {
     dia = { ...dia, ...d };

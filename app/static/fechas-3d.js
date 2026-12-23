@@ -14,6 +14,8 @@ const FECHAS = [
   ['10-09', '10-09', 8, 13, 'cartas'], // el Día del Correo
   ['11-01', '11-01', 17.75, 21, 'calabiuza'], // la noche de la calabiuza
   ['11-22', '11-22', 16, 20, 'musicos'], // Santa Cecilia
+  ['12-23', '12-23', 7, 18.5, 'aniversario'], // un aniversario de la familia: después, la posada…
+  ['12-23', '12-23', 20, 22, 'aniversario'], // …y al volver, otro baile
 ];
 /** El café del cerro se seca en la plaza: cada tercer día, de mediados de enero a fines de febrero, por la mañana. */
 const cafe = (md, h) => md >= '01-15' && md <= '02-28' && Number(md.slice(3)) % 3 === 0 && h >= 7 && h < 11.5;
