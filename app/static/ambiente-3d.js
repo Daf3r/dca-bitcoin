@@ -69,11 +69,11 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     valle.pausa(false);
     if (quieto) tSuelta = setTimeout(() => valle?.pausa(true), 2700);
   }
-  function alDia() {
+  function alDia(deUna = false) {
     if (!valle) return;
     valle.cambiaHora(HORA[raiz.dataset.cielo]);
     dia = diaDelValle({ fauna: $('m-fauna')?.dataset.visita });
-    valle.ponDia(dia);
+    valle.ponDia(deUna ? { ...dia, deUna } : dia);
     // Lo que pasa en la plaza cambió mientras se miraba: se cuenta lo nuevo.
     if (lugar === 'plaza' && !porContar && dicho !== valle.momento) cuenta();
     const a = alturaDelDia(cielo.hora());
@@ -105,7 +105,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   });
   const raton = (e) => { if (e.pointerType === 'mouse') valle?.raton((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); };
   document.addEventListener('pointermove', raton, { passive: true });
-  const mide = new ResizeObserver(() => valle?.mide()), mira = new MutationObserver(alDia);
+  const mide = new ResizeObserver(() => valle?.mide()), mira = new MutationObserver(() => alDia());
   function destruye() {
     for (const t of [tCartel, tDice, tSuelta]) clearTimeout(t);
     clearInterval(reloj);
@@ -121,7 +121,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     const { montar } = await import(url.href), alta = () => host.clientWidth < host.clientHeight;
     dia = diaDelValle({ fauna: $('m-fauna')?.dataset.visita });
     valle = await montar(lienzo, {
-      caja: () => [host.clientWidth, host.clientHeight], hora: HORA[raiz.dataset.cielo], altitud: alto, campos: 3, dia, doce: desdeLasDoce,
+      caja: () => [host.clientWidth, host.clientHeight], pie: () => ($('am-viaje')?.offsetHeight ? $('am-viaje').offsetHeight + 14 : 0), hora: HORA[raiz.dataset.cielo], altitud: alto, campos: 3, dia, doce: desdeLasDoce,
       // De pie, la cumbre queda debajo del reloj y de los botones.
       margen: () => [alta() ? Math.max(...['am-reloj', 'am-mando'].map((k) => $(k).getBoundingClientRect().bottom)) + 26 : 40, 26],
       laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'],
@@ -142,9 +142,15 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     destruye,
     /** Lo que se oye desde donde se mira. Con el paisaje en pausa, el tren no pasa. */
     oye: () => ({ lugar, momento: valle.momento, ...valle.suena, ...(pausado() && { tren: null }) }),
-    paso: alDia,
+    paso: () => alDia(),
+    get momento() { return valle.momento; },
+    momentoDe: (turno, navidad) => valle.momentoDe(turno, navidad),
+    pasaElDia: (h) => valle.pasaElDia(h),
+    encuadra: () => valle.mide(),
+    /** De viaje: a un lugar, y ahí se queda un rato. */
+    mira(k, segundos = 120) { if (lugar !== k || valle.libre) ve(k, 1.4, segundos); else { desde = valle.suena.t; toca = segundos; } },
     pausa(si) { quieto = si; clearTimeout(tSuelta); valle?.pausa(pausado()); },
     /** La luz cambió a mano: se ve aunque el paisaje esté en pausa. */
-    luz() { alDia(); if (quieto) dejaVer(); },
+    luz(deUna = false) { alDia(deUna); if (quieto) dejaVer(); },
   };
 }

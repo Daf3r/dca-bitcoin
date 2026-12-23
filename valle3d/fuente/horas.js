@@ -2,6 +2,7 @@
 // queden como en su paleta (`macizo.js`). Al cambiar de hora se mezclan poco a poco.
 import * as T from 'three';
 import { rayo, OJO } from './encuadre.js';
+import { mezcla, paso } from './util.js';
 
 const hacia = (px, py) => rayo(px, py, 100).sub(OJO).normalize();
 export const HORAS = {
@@ -44,4 +45,18 @@ export function mezclaHoras(a, b, t, en = {}) {
     else en[k] = u + (v - u) * t;
   }
   return en;
+}
+
+// (472) «Un día en medio minuto»: la luz de una hora cualquiera (0 a 24), sin saltos. El resto del tiempo el sol se queda a la derecha, que es
+// donde mejor se ve el valle; aquí sale por la derecha, pasa por encima de la montaña y se pone sobre el pueblo, y detrás va la luna.
+const TRAMOS = [[0, 'noche'], [4.8, 'noche'], [6.1, 'amanecer'], [8, 'dia'], [15.4, 'dia'], [17.6, 'tarde'], [19.2, 'noche'], [24, 'noche']];
+const SALE = 5.3, CAE = 18.5;
+export function luzDelPaso(h) {
+  const i = Math.max(1, TRAMOS.findIndex(([x]) => x > h)), [de, a] = TRAMOS[i - 1], [hasta, b] = TRAMOS[i], l = mezclaHoras(LISTAS[a], LISTAS[b], paso(de, hasta, h));
+  const deDia = h >= SALE && h < CAE, u = deDia ? (h - SALE) / (CAE - SALE) : (h - CAE + (h < SALE ? 24 : 0)) / (24 - CAE + SALE), sube = Math.sin(Math.PI * u), borde = paso(0, 0.1, u) * (1 - paso(0.9, 1, u));
+  l.astroEn = hacia(mezcla(1840, 90, u), 520 - 470 * sube ** 0.72);
+  l.luzDe = new T.Vector3(Math.cos(Math.PI * u) * 0.92, 0.26 + 0.7 * sube, 0.46).normalize();
+  l.luzF *= mezcla(0.3, 1, borde);
+  l.haloF *= mezcla(0.4, 1, borde);
+  return l;
 }

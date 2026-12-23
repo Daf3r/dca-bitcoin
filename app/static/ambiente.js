@@ -39,6 +39,7 @@ async function montarTres() {
     tres = v;
     detalles.retirar();
     tres.pausa(manual);
+    viaje?.alMontar();
   } catch (e) {
     console.warn('Se conserva el valle dibujado.', e);
     sinTres = true;
@@ -82,7 +83,7 @@ function alternarPausa() {
   if (raiz.dataset.efectos === 'ninguno') { avisar('Movimiento reducido'); return; }
   manual = !manual;
   estadoPausa();
-  if (!franja) cielo.fijarHora(manual ? cielo.hora() : null);
+  if (!franja && !viaje?.viajando) cielo.fijarHora(manual ? cielo.hora() : null);
   if (!manual) actualizar();
   avisar(manual ? 'Paisaje en pausa' : 'Paisaje en movimiento');
 }
@@ -141,14 +142,16 @@ function actualizar() {
     tres?.pausa(manual);
     if (reposo) { silenciar(); document.querySelector('#d-lente[open]')?.close(); }
   }
-  const dia = cielo.dia();
-  const t = textoReloj(h, m);
+  // De viaje, el reloj dice el día y la hora de allá.
+  const dia = cielo.dia(), alla = viaje?.viajando ? Math.floor(cielo.hora() * 60 + .01) : null;
+  const t = alla === null ? textoReloj(h, m) : textoReloj(Math.floor(alla / 60), alla % 60);
   if ($('am-hora').textContent !== t.hora || $('am-reloj').dataset.dia !== dia || $('am-ap').textContent !== t.sufijo) {
     $('am-reloj').dataset.dia = dia;
     $('am-hora').textContent = t.hora;
     $('am-ap').textContent = t.sufijo;
-    $('am-fecha').textContent = fechaEscrita(dia, dia);
-    $('am-reloj').querySelector('time').dateTime = `${dia}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    $('am-fecha').textContent = fechaEscrita(dia, cielo.diaReal());
+    const [hh, mm] = alla === null ? [h, m] : [Math.floor(alla / 60), alla % 60];
+    $('am-reloj').querySelector('time').dateTime = `${dia}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
     const { x, y } = corrimientoReloj(60 * h + m, { ax: 8, ay: 6 });
     $('am-reloj').style.transform = `translate(${x}px, ${y}px)`;
   }
@@ -168,8 +171,33 @@ function iluminar(paso, atajo = false) {
   $('am-franja').textContent = franja === juntos ? 'Juntos' : luces[franja][0];
   actualizar();
   tres?.luz();
+  viaje?.luz();
   if (atajo || $('am-franja').offsetWidth < 2) avisar($('am-franja').textContent + (atajo ? ' · ↓ Controles' : ''));
   ambiente.cambiar();
+}
+
+// (472) Viajar a otro día. El mando se pide al tocar la fecha del reloj, o si se llega desde el almanaque con `?dia=AAAA-MM-DD&hora=9.5`.
+/** @type {any} */
+let viaje = null;
+async function conViaje() {
+  if (viaje) return viaje;
+  const url = new URL('./viaje.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  const { mandoDeViaje } = await import(url.href);
+  viaje ??= mandoDeViaje({
+    tres: () => tres, abre: $('am-viajar'), avisar, despierta: controles,
+    alCambiar(deUna = true) { actualizar(); tres?.luz(deUna); },
+    alVolver() { cielo.fijarHora(franja === juntos ? 17.85 : luces[franja][1] ?? (manual ? cielo.hora() : null)); actualizar(); tres?.luz(true); },
+    enMarcha() { if (manual) alternarPausa(); },
+  });
+  return viaje;
+}
+if ($('am-viajar')) {
+  // En la sala, la pantalla es de todos: ahí no se viaja.
+  $('am-viajar').disabled = location.pathname === '/ambiente/tv';
+  $('am-viajar').addEventListener('click', async (e) => { const conTeclado = e.detail === 0, v = await conViaje(); v.muestra(!v.abierto, conTeclado); });
+  const pedido = new URLSearchParams(location.search), d = pedido.get('dia') ?? '', x = pedido.has('hora') ? Number(pedido.get('hora')) : null;
+  if (/^20\d\d-\d\d-\d\d$/.test(d) && !Number.isNaN(Date.parse(d)) && (x === null || (x >= 0 && x < 24)) && !$('am-viajar').disabled) conViaje().then((v) => { v.ve(d, x); v.muestra(true); });
 }
 
 function silenciar() {

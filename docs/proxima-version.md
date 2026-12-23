@@ -89,7 +89,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 - **42. ¿Dónde está el gato?** Cada día amanece en otro lado: en el tejado, en el kiosko, detrás de un puesto. Si lo encuentras, maúlla y queda en el cuaderno.
 - **43. La maqueta que giras**. El valle entero visto como una maqueta de mesa: lo giras con el ratón, te acercas y sigues viendo a todos moverse. Por detrás de la montaña todavía no hay nada, así que también habría que construir ese lado.
-- **44. Viaja a cualquier día**. El pueblo tiene fiestas todo el año, pero solo las ves si abres la app ese día. Con esto eliges una fecha y el valle te la enseña.
+- **44. Viaja a cualquier día** (hecha en el [472](campamentos/472-viajar-por-el-ano.md)). El pueblo tiene fiestas todo el año, pero solo las ves si abres la app ese día. Con esto eliges una fecha y el valle te la enseña.
 - **45. Modo foto**. Se congela el valle, mueves la cámara y la luz, eliges el formato y la guardas. Sirve para tu fondo de 1920 × 1080 o para mandarla a la familia, siempre sin cifras.
 - **46. Pesca en la laguna**. Un juego de un minuto con el pescador. A veces sale una mojarra y a veces una bota. Cada pez nuevo queda en el cuaderno de avistamientos.
 - **47. La rockola del pueblo**. Una rockola en la plaza con música propia. Eliges una canción, el músico la toca y los que estén cerca bailan.
@@ -128,7 +128,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **69. La fogata del viernes** (hecha en el [471](campamentos/471-la-fogata-del-viernes.md)). Los viernes por la noche encienden una fogata en el prado. El músico toca, los pequeños queman bombones y la abuela cuenta algo.
 - **70. La vista desde arriba**. Tocas la cumbre y te sientas con los tres a mirar lo que quedó abajo: el pueblo encendido, el cafetal y el lago.
 - **71. A la altura del gato**. La cámara baja al suelo y sigue al gato por la plaza. Todo se ve enorme. Sería una vista más en «Recorrer el valle».
-- **72. Un día en medio minuto**. Un botón que pasa el día entero en treinta segundos: el sol cruza, las sombras giran, la gente va y viene, se encienden los faroles y salen las estrellas.
+- **72. Un día en medio minuto** (hecha en el [472](campamentos/472-viajar-por-el-ano.md)). Un botón que pasa el día entero en treinta segundos: el sol cruza, las sombras giran, la gente va y viene, se encienden los faroles y salen las estrellas.
 - **73. La tormenta se ve venir**. Antes de llover, una cortina gris cruza el lago y se levanta viento. La gente recoge la ropa, tapa los puestos y corre a los portales. Hoy la lluvia empieza de golpe.
 - **74. El huerto de la abuela**. Detrás de su casa siembra en mayo, y cada mes hay algo distinto: tomates, güisquiles, flor de izote. Cuando cosecha, reparte por la plaza.
 - **75. El mural de la escuela**. Los pequeños pintan una pared. Cada mes agregan un dibujo de lo que pasó en el pueblo y al final del año está llena.

@@ -26,6 +26,8 @@ function mostrar(i, enfocar = false) {
   $('ca-fecha').textContent = fecha(e);
   $('ca-titulo').textContent = e.titulo;
   $('ca-texto').textContent = e.relato;
+  // (472) En el Modo ambiental el valle se muda a ese día, sin guardar nada.
+  $('ca-ver').setAttribute('href', `/ambiente?dia=${e.desde}`);
   $('ca-carta').hidden = e.id !== 'amistad' || !esAdmin();
   for (const b of lista.children) b.setAttribute('aria-pressed', String(Number(b.dataset.acto) === actual));
   if (enfocar) $('ca-titulo').focus({ preventScroll: true });
