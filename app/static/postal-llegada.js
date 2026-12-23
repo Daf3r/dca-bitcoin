@@ -1,13 +1,6 @@
 // Las postales que se guardan como imagen: la llegada a cada lugar, las cuatro estaciones y los dos bosques. Con borde de papel y, de texto,
 // solo la etapa y la fecha, si se piden. Sin leer la página ni pedir nada fuera de la app.
-import { panoramaBosque } from './arte-postal.js';
-import { planosDelSaludo } from './arte-osos-poses.js';
-
-const pelaje = {
-  sombra: '#bc9579', luz: '#fff7e9', medio: '#ebd9c6', hocico: '#efb48a',
-  marino: '#204a68', parche: '#ffbf56', cinta: '#d55a3d', celeste: '#76ccdb', bufanda: '#d64930',
-  rasgos: '#382522', ojos: '#30221c', 'ojos-cerrados': '#30221c',
-};
+import { pinosDelAnio } from './arte-postal.js';
 
 /** Una foto del valle en 3D (`foto-*.webp`), con la versión de este módulo, lista para el lienzo. */
 async function traer(cual) {
@@ -50,21 +43,6 @@ export async function dibujarPostal(lienzo, edicion, meta = '', fecha = '', luga
   return true;
 }
 
-function trio(c, x, y, tam) {
-  for (const oso of planosDelSaludo()) {
-    c.save();
-    c.translate(x + oso.x * tam, y + oso.y * tam);
-    c.scale(tam / 9, tam / 9);
-    c.fillStyle = '#0a2e36a0';
-    c.beginPath();
-    c.ellipse(0, 4, 61, 10, 0, 0, 2 * Math.PI);
-    c.fill();
-    c.scale(9 * oso.escala, 9 * oso.escala);
-    for (const [tono, d] of oso.planos) { c.fillStyle = pelaje[tono]; c.fill(new Path2D(d)); }
-    c.restore();
-  }
-}
-
 // Matasellos con una huella. No codifica la fecha ni el saldo.
 function sello(c, papel) {
   const forma = (color, d) => { c.fillStyle = color; c.fill(new Path2D(d)); };
@@ -98,65 +76,32 @@ export async function cuatroEstaciones(lienzo, enCuadro = false) {
   }));
 }
 
-// 127 · Solo la geometría propia de los bosques. Ni capturas del documento
-// ni imágenes remotas. Los dos bosques usan la misma escala.
-function estampar(c, dibujo) {
-  const molde = document.createElement('template');
-  molde.innerHTML = dibujo;
-  const svg = molde.content.firstElementChild;
-  const cielo = c.createLinearGradient(0,0,0,171);
-  for (const stop of svg.querySelectorAll('stop')) cielo.addColorStop(Number(stop.getAttribute('offset')),stop.getAttribute('stop-color'));
-  function trazar(padre, trazo=null) {
-    for (const n of padre.children) {
-      if (n.tagName === 'defs') continue;
-      c.save();
-      if (n.hasAttribute('transform')) {
-        const m = n.transform.baseVal.consolidate().matrix;
-        c.transform(m.a,m.b,m.c,m.d,m.e,m.f);
-      }
-      if (n.hasAttribute('opacity')) c.globalAlpha *= Number(n.getAttribute('opacity'));
-      const color=n.getAttribute('stroke') || trazo;
-      if (color) {
-        c.strokeStyle=color;
-        if (n.hasAttribute('stroke-width')) c.lineWidth=Number(n.getAttribute('stroke-width'));
-        if (n.hasAttribute('stroke-dasharray')) c.setLineDash(n.getAttribute('stroke-dasharray').split(' ').map(Number));
-        if (n.hasAttribute('stroke-dashoffset')) c.lineDashOffset=Number(n.getAttribute('stroke-dashoffset'));
-        if (n.getAttribute('stroke-linecap')==='round') c.lineCap='round';
-      }
-      if (n.tagName === 'g') trazar(n,color);
-      else {
-        const valor = k => Number(n.getAttribute(k));
-        const d = new Path2D(n.getAttribute('d') ?? '');
-        if (n.tagName === 'circle' || n.tagName === 'ellipse') {
-          d.ellipse(valor('cx'),valor('cy'),valor('r')||valor('rx'),valor('r')||valor('ry'),0,0,Math.PI*2);
-        }
-        const tinta = n.getAttribute('fill');
-        if (tinta && tinta !== 'none') {
-          c.fillStyle = tinta.startsWith('url(') ? cielo : tinta;
-          c.fill(d);
-        }
-        if (color && color!=='none') c.stroke(d);
-      }
-      c.restore();
-    }
-  }
-  trazar(svg);
-}
-
-export function dosBosques(lienzo, fichas, tope) {
+// 127 · 457 · Las mismas fotos y la misma escala que la comparación.
+/** Los dos bosques, uno debajo del otro, sin años ni cifras. @param {HTMLCanvasElement} lienzo @param {{ meses: any[], fase: number }[]} fichas @param {number} tope */
+export async function dosBosques(lienzo, fichas, tope) {
+  const laminas = await Promise.all(fichas.map(async (f, i) => {
+    const pinos = pinosDelAnio(f.meses, tope, i === 1), fotos = new Map();
+    await Promise.all([...new Set(pinos.map((q) => q.cual))].map(async (cual) => fotos.set(cual, await traer(cual))));
+    return { fondo: await traer(`bosque-${f.fase}-${i === 1 ? 'noche' : 'dia'}`), pinos, fotos };
+  }));
   lienzo.width = 1504;
   lienzo.height = 1416;
   const c = lienzo.getContext('2d');
   c.scale(2,2);
   c.fillStyle = '#fff0cf';
   c.fillRect(0,0,752,708);
-  for (const [i,f] of fichas.entries()) {
+  for (const [i,{ fondo, pinos, fotos }] of laminas.entries()) {
     c.save();
     c.translate(16,16 + i * 346);
     c.beginPath(); c.rect(0,0,720,330); c.clip();
-    estampar(c, panoramaBosque(f.meses, tope, f.fase, i === 1));
-    // La pasarela queda por encima de la copa del pino más alto.
-    trio(c,66,136,3.2);
+    c.drawImage(fondo,0,0,720,330);
+    for (const q of pinos) {
+      c.fillStyle = '#0b2b2a44';
+      c.beginPath();
+      c.ellipse(q.pie + 4,309,q.an * (q.vive ? .42 : .26),q.vive ? 4.5 : 2.5,0,0,Math.PI * 2);
+      c.fill();
+      c.drawImage(fotos.get(q.cual),q.x,q.y,q.an,q.al);
+    }
     c.restore();
   }
 }

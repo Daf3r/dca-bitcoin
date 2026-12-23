@@ -2,6 +2,7 @@
 // manos y movimientos. No entra en la app: `node retratos.mjs`.
 import * as T from 'three';
 import { animal } from './animales.js';
+import { pinoDelMes } from './bosque.js';
 import { calidad, grosor, oso, QUIENES } from './osos.js';
 import { TOMA } from './gestos.js';
 import { U } from './materiales.js';
@@ -19,7 +20,8 @@ r.shadowMap.type = T.PCFSoftShadowMap;
 document.body.append(r.domElement);
 const E = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 0.5, 80);
 cam.layers.enable(1);
-E.add(new T.HemisphereLight('#f4f7ff', '#e7b48c', 1.5));
+const cielo = new T.HemisphereLight('#f4f7ff', '#e7b48c', 1.5);
+E.add(cielo);
 const sol = new T.DirectionalLight('#ffe9c6', 2.5), lado = new T.DirectionalLight('#9fc4ff', 0.7);
 sol.position.set(70, 150, 160).multiplyScalar(K);
 lado.position.set(-140, 60, -40);
@@ -34,10 +36,21 @@ U.uNoche.value = 0;
 const borde = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ colorWrite: false }));
 borde.renderOrder = -9;
 const hechos = new Map();
+/** Un pino de «Dos años en el valle» (`bosque:0` a `bosque:4`), con el trato de un oso. */
+const arbol = (k) => { const obj = pinoDelMes(k); obj.scale.setScalar(K); return { obj, anima() {} }; };
+/** La luz del estudio: la de siempre o la de una noche de luna. */
+const luces = (noche) => {
+  cielo.color.set(noche ? '#6f86cf' : '#f4f7ff');
+  cielo.groundColor.set(noche ? '#35506b' : '#e7b48c');
+  cielo.intensity = noche ? 2.5 : 1.5;
+  sol.color.set(noche ? '#9db8ff' : '#ffe9c6');
+  sol.intensity = noche ? 2.1 : 2.5;
+  U.uNoche.value = U.uFaroles.value = noche ? 1 : 0;
+};
 const dame = (quien, fase, prendas = []) => {
   const k = quien + fase + prendas.join();
   if (!hechos.has(k)) {
-    const o = quien.startsWith('animal:') ? animal(quien.slice(7), { alto: 100 * K, fase }) : oso(quien, { alto: 100 * K, fase });
+    const o = quien.startsWith('bosque:') ? arbol(Number(quien.slice(7))) : quien.startsWith('animal:') ? animal(quien.slice(7), { alto: 100 * K, fase }) : oso(quien, { alto: 100 * K, fase });
     for (const p of prendas) o.viste(...[p].flat());
     hechos.set(k, o);
   }
@@ -57,7 +70,8 @@ const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 
  * Una lista de osos: `[{ quien, x, y, z, s, ry, t, pose, fase, prendas, manos, da, junto, guarda }]`. `manos`: la postura de cada patita; `da`:
  * `[lado, cosa]`, lo que lleva en ella; `junto`: lo que está a su lado, en sus medidas. `vista` = { an, al, x, y, d, sube, gira }.
  */
-window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.12, gira = 0, k = 1, linea = 0.0014, tapa } = {}) => {
+window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.12, gira = 0, k = 1, linea = 0.0014, tapa, noche = false } = {}) => {
+  luces(noche);
   if (tapa) {
     borde.scale.set(20, 6, 4);
     borde.position.set(0, tapa.y * K - 3, tapa.z * K - 2);

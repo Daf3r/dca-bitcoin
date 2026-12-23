@@ -231,19 +231,6 @@ export function aHombros() {
   return `<g class="oso-ilu" transform="translate(0 0) scale(4.6)">${peque.svg}${padre.svg}</g>`;
 }
 
-// El lienzo de la postal recibe solo los polígonos de la familia. Comparte
-// la geometría del saludo sin consultar el DOM, el calendario ni la cuenta.
-export function planosDelSaludo() {
-  return [['mameluco', -10.6, 2.6, -1], ['chico', 10, 3.4, 1], ['grande', 0, 0, 1]].map(([quien, x, y, lado]) => {
-    const pl = oso(quien, {
-      sueno: false, ojos: quien === 'grande' ? 'feliz' : 'abiertos',
-      brazos: [{ de: lado > 0 ? HOMBRO.luz : HOMBRO.sombra, a: [8.3 * lado, -13], lado: lado > 0 ? 'luz' : 'sombra' }],
-    });
-    const planos = TONOS.filter((t) => pl[t] && !['gala', 'gorro-nav', 'pompon'].includes(t)).map((t) => [t, d(pl[t])]);
-    return { quien, x, y, escala: ESCALA[quien], planos };
-  });
-}
-
 /** La huella de una pata (el sello de los de la cumbre): la almohadilla y cuatro deditos, en un solo trazo. */
 export function huella({ tam = 28 } = {}) {
   const pts = [elipse(0, 2.4, 3.4, 2.7, 14), elipse(-3.6, -1.8, 1.25, 1.5, 9), elipse(-1.25, -3.6, 1.25, 1.55, 9), elipse(1.35, -3.6, 1.25, 1.55, 9), elipse(3.7, -1.8, 1.25, 1.5, 9)];

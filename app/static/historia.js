@@ -1356,8 +1356,11 @@ function abrirGrabado(serie) {
     }, () => { if (c.isConnected) $('gb-nota').textContent = 'No se pudieron traer las fotos. Cierra y vuelve a abrir.'; });
   } else {
     if (!pareja) return;
-    dosBosques(c, pareja.fichas, pareja.tope);
-    c.setAttribute('aria-label','La misma ladera al alba y al atardecer. Los pinos representan meses con compras. Los tres osos recorren el bosque.');
+    guardarGrabado.disabled = true;
+    c.setAttribute('aria-label','El mismo prado de día y de noche. Los pinos representan meses con compras. Los tres osos miran desde el sendero.');
+    dosBosques(c, pareja.fichas, pareja.tope).then(() => {
+      if (c.isConnected) guardarGrabado.disabled = false;
+    }, () => { if (c.isConnected) $('gb-nota').textContent = 'No se pudieron traer las fotos. Cierra y vuelve a abrir.'; });
   }
   papel.replaceChildren(c);
   grabado.showModal();
@@ -1417,7 +1420,6 @@ function abrirBosques(origen = null) {
   sinCifras.setAttribute('aria-pressed', 'false');
   $('db-lista').setAttribute('aria-expanded', String(!!origen));
   $('db-datos').hidden = !origen;
-  $('db-oso').innerHTML = osito('mochila', { tam: 64 });
   $('db-calendario').replaceChildren(...MES_CORTO.map(mes => nodo('span', null, mes)));
   elegirBosques(origen?.izq ?? album[fin - 1].anio, origen?.der ?? album[fin].anio);
   bosques.showModal();
@@ -1501,7 +1503,7 @@ $('db-cerrar').addEventListener('click', () => bosques.close());
 bosques.addEventListener('close', () => {
   if (bosques.open) return;
   pareja = null;
-  for (const id of ['db-dibujos','db-oso','db-calendario','db-filas','db-antes','db-despues','db-izq','db-der','db-fases','db-total-antes','db-total-despues']) $(id).replaceChildren();
+  for (const id of ['db-dibujos','db-calendario','db-filas','db-antes','db-despues','db-izq','db-der','db-fases','db-total-antes','db-total-despues']) $(id).replaceChildren();
   regla.removeAttribute('aria-valuetext');
 });
 

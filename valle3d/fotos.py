@@ -31,6 +31,8 @@ FOTOS = {
     **{f'fauna-{k}': (74, 1.16 if k in ('buho', 'luciernagas', 'cusuco') else 1.06 if k in ('conejo', 'rana') else 1, 1, None)
        for k in 'venado buho gallina colibri ardilla torogoz abeja mariposa perro gato bandada conejo rana luciernagas cusuco'.split()},
     **{f'paseo-{k}': (74, 1.12, 1.02, None) for k in '1234'},
+    # «Dos años en el valle»: el refugio en sus cinco etapas (bosques.json).
+    **{f'bosque-{f}-{h}': (74, 1.12 if h == 'noche' else 1, 1, None) for f in range(5) for h in ('dia', 'noche')},
     # Fondos de pantalla (fondos.json): van a tamaño completo porque se descargan.
     **{f'fondo-{k}{x}': (76, 1.14 if 'noche' in k else 1.04 if 'azul' in k else 1, 1, None)
        for k in 'alba alba-navidad dia dia-navidad ocaso ocaso-navidad azul azul-navidad noche noche-navidad'.split() for x in ('', '-alta')},
@@ -112,3 +114,10 @@ if all(os.path.exists(os.path.join(sys.argv[1], f'foto-fauna-{n}.png')) for n in
         tira.paste(Image.open(os.path.join(APP, f'foto-fauna-{n}.webp')).convert('RGB').crop(caja).resize((250, 200), Image.LANCZOS), (250 * i, 0))
     tira.save(os.path.join(APP, 'foto-especies.webp'), quality=76, method=6)
     print('especies', tira.size)
+
+# Los pinos de los meses (pinos.json, con `retratos.mjs`): tres verdes, el de diciembre y la piedra de un mes sin compras.
+for k in (f'{n}-{h}' for h in ('dia', 'noche') for n in range(5)):
+    ruta = os.path.join(sys.argv[1], f'pino-{k}.png')
+    if os.path.exists(ruta):
+        Image.open(ruta).convert('RGBA').save(os.path.join(APP, f'foto-pino-{k}.webp'), quality=82, alpha_quality=90, method=6)
+        print('pino', k)

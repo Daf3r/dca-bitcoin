@@ -229,9 +229,28 @@ export function roca(i) {
 }
 
 /** Refugio de 100k, torre de 1M y observatorio de la cumbre. Devuelve la malla, los vidrios y las banderas. */
+const MAD = '#a8683a', MADO = '#7a4526', MADC = '#d39a5b';
+/** La cabaña de troncos, con la puerta al frente; los vidrios van en `v`. */
+export function cabana(m, v) {
+  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) {
+    m.cil(0.21, 0.21, 4.5, i % 2 ? MAD : '#b87643', { y: 0.2 + i * 0.36, z: 1.35 * s, rz: Math.PI / 2, n: 8 });
+    m.cil(0.21, 0.21, 3.3, i % 2 ? '#b87643' : MAD, { x: 1.95 * s, y: 0.38 + i * 0.36, rx: Math.PI / 2, n: 8 });
+  }
+  m.caja(3.9, 2.1, 2.6, MADO, { y: 1.05 });
+  for (const s of [-1, 1]) m.pon(prisma(3.3, 1.5, 0.3), '#b87643', { x: 1.85 * s, y: 2.2, ry: Math.PI / 2 });
+  for (const s of [-1, 1]) {
+    m.bloque(5.1, 0.2, 2.5, '#d9583a', { y: 2.98, z: 0.93 * s, rx: 0.72 * s, r: 0.05 });
+    for (let k = 0; k < 4; k++) m.bloque(5.16, 0.1, 0.62, k % 2 ? '#e8714a' : '#cf4f34', { y: 2.98 - (k - 1.5) * 0.4 + 0.12, z: (0.93 + (k - 1.5) * 0.46 + 0.06) * s, rx: 0.79 * s, r: 0.04 });
+  }
+  m.cil(0.16, 0.16, 5.2, '#b8432c', { y: 3.86, rz: Math.PI / 2, n: 8 });
+  m.bloque(0.7, 1.7, 0.7, '#8e9aa0', { x: -1.2, y: 3.9, z: -0.7, r: 0.08 }).bloque(0.9, 0.2, 0.9, '#6d7b84', { x: -1.2, y: 4.8, z: -0.7, r: 0.05 });
+  m.bloque(0.95, 1.65, 0.16, '#5c3019', { x: 0.1, y: 0.88, z: 1.58, r: 0.05 }).bloque(1.2, 0.14, 0.24, MADC, { x: 0.1, y: 1.78, z: 1.6, r: 0.04 });
+  m.esfera(0.07, '#ffce5a', { x: 0.4, y: 0.85, z: 1.7, n: 8 });
+  for (const x of [-1.25, 1.35]) ventana(m, v, x, 1.15, 1.58, 0.75, 0.75, MADC);
+  m.bloque(1.7, 0.16, 0.8, '#cdbb95', { x: 0.1, y: 0.06, z: 2.05, r: 0.05 });
+}
 export function refugios() {
   const m = new Modelo(), v = new Modelo(), b = [], ha = [];
-  const MAD = '#a8683a', MADO = '#7a4526', MADC = '#d39a5b';
   const repisa = (p, rx, rz, nieve) => {
     // Un zócalo de bloques de piedra remata el rellano por delante.
     const az = semilla(Math.round(p.x * 10)), n = Math.round(rx * 5.2);
@@ -245,24 +264,7 @@ export function refugios() {
   // 100k: la cabaña de troncos.
   const c = rellanos.cabana;
   repisa(c, 5.7, 3.9);
-  m.en({ x: c.x + 0.2, y: c.y + 0.14, z: c.z - 0.4, s: 1.12 }, () => {
-    for (let i = 0; i < 6; i++) for (const s of [-1, 1]) {
-      m.cil(0.21, 0.21, 4.5, i % 2 ? MAD : '#b87643', { y: 0.2 + i * 0.36, z: 1.35 * s, rz: Math.PI / 2, n: 8 });
-      m.cil(0.21, 0.21, 3.3, i % 2 ? '#b87643' : MAD, { x: 1.95 * s, y: 0.38 + i * 0.36, rx: Math.PI / 2, n: 8 });
-    }
-    m.caja(3.9, 2.1, 2.6, MADO, { y: 1.05 });
-    for (const s of [-1, 1]) m.pon(prisma(3.3, 1.5, 0.3), '#b87643', { x: 1.85 * s, y: 2.2, ry: Math.PI / 2 });
-    for (const s of [-1, 1]) {
-      m.bloque(5.1, 0.2, 2.5, '#d9583a', { y: 2.98, z: 0.93 * s, rx: 0.72 * s, r: 0.05 });
-      for (let k = 0; k < 4; k++) m.bloque(5.16, 0.1, 0.62, k % 2 ? '#e8714a' : '#cf4f34', { y: 2.98 - (k - 1.5) * 0.4 + 0.12, z: (0.93 + (k - 1.5) * 0.46 + 0.06) * s, rx: 0.79 * s, r: 0.04 });
-    }
-    m.cil(0.16, 0.16, 5.2, '#b8432c', { y: 3.86, rz: Math.PI / 2, n: 8 });
-    m.bloque(0.7, 1.7, 0.7, '#8e9aa0', { x: -1.2, y: 3.9, z: -0.7, r: 0.08 }).bloque(0.9, 0.2, 0.9, '#6d7b84', { x: -1.2, y: 4.8, z: -0.7, r: 0.05 });
-    m.bloque(0.95, 1.65, 0.16, '#5c3019', { x: 0.1, y: 0.88, z: 1.58, r: 0.05 }).bloque(1.2, 0.14, 0.24, MADC, { x: 0.1, y: 1.78, z: 1.6, r: 0.04 });
-    m.esfera(0.07, '#ffce5a', { x: 0.4, y: 0.85, z: 1.7, n: 8 });
-    for (const x of [-1.25, 1.35]) ventana(m, v, x, 1.15, 1.58, 0.75, 0.75, MADC);
-    m.bloque(1.7, 0.16, 0.8, '#cdbb95', { x: 0.1, y: 0.06, z: 2.05, r: 0.05 });
-  });
+  m.en({ x: c.x + 0.2, y: c.y + 0.14, z: c.z - 0.4, s: 1.12 }, () => cabana(m, v));
   b.push([c.x + 3.9, c.y, c.z - 0.9, 7, 1.25, NARANJA]);
   ha.push([c.x + 0.3, c.y + 1.6, c.z + 2, 4.6]);
   // 1M: la torre vigía sobre patas.

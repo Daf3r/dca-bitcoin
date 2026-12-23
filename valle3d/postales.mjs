@@ -11,6 +11,7 @@ const aqui = dirname(fileURLToPath(import.meta.url)), [, , lista, carpeta] = pro
 const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
 const entrada = `import * as T from 'three';
 import { animal } from './animales.js';
+import { refugio } from './bosque.js';
 import { TOMA } from './gestos.js';
 import { montar } from './montar.js';
 import { calidad, oso } from './osos.js';
@@ -21,7 +22,7 @@ let v, lienzo, armado, puestos = [];
 const hechos = new Map();
 const cosa = ({ que, con = [], p = [0, 0, 0], r = [0, 0, 0], s = 1 }) => {
   const g = new T.Group();
-  g.add(que === 'carpa' ? carpa({ x: 0, y: 0, z: 0, firme: 0 }, ...con) : que === 'animal' ? animal(...con).obj : UTILERIA[que](...con));
+  g.add(que === 'carpa' ? carpa({ x: 0, y: 0, z: 0, firme: 0 }, ...con) : que === 'animal' ? animal(...con).obj : que === 'refugio' ? refugio(...con) : UTILERIA[que](...con));
   g.position.set(...p);
   g.rotation.set(...r);
   g.scale.setScalar(s);

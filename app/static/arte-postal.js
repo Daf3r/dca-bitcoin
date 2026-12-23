@@ -256,120 +256,26 @@ export function brote(edad) {
   </svg>`;
 }
 
-// 426 · La misma orilla al alba y al caer el sol. La geometría también se
-// imprime en la postal local (path, circle, ellipse y un degradado de cielo).
-function casaDelBosque(fase) {
-  const tienda = `<path fill="#63404a" d="M-47 0-10-35 38-11 46 0Z"/>
-    <path fill="#d65f38" d="M-13-41 11-39 40-2 14 0Z"/>
-    <path fill="#f69b42" d="M-9-38 7-35 28-4H14Z"/>
-    <path fill="#ffdf84" d="M-43-1-13-41 17-1Z"/>
-    <path fill="#813e3b" d="M-33 0-13-29 6 0Z"/><path fill="#402d45" d="M-30 0-13-27-6 0Z"/>
-    <path d="M-50 0-13-41 42 0M-13-38 12-36" stroke="#ffe3a6" stroke-width="2" fill="none"/>
-    <path fill="#ffcb60" d="M-20-11h6v8h-6z"/>`;
-  const cabana = `<path fill="#834044" d="M-37-37h73V0h-73Z"/>
-    <path fill="#da7d44" d="M-38-32-14-58 10-32V0h-48Z"/>
-    <path d="M-37-23H9M-37-15H9M-37-7H9" stroke="#a85739" stroke-width="2"/>
-    <path fill="#573749" d="M17-60h11v25H17ZM14-63h16v5H14ZM-47-30l32-34 40 1 23 34H9l-23-23-24 24Z"/>
-    <path fill="#af5041" d="M-13-62h36l21 29H12Z"/>
-    <path d="M-46-31l32-34h39l4 5H-12l-30 32Z" fill="#fff1ca"/>
-    <path d="M-24 0v-25h20V0ZM-43-3h83v6h-83Z" fill="#513444"/>
-    <path d="M-31 0H3l4 5h-42Z" fill="#ffca81"/>
-    <path fill="#ffe88f" d="M-19-43h10v9h-10ZM15-23h15v14H15ZM-19-21h10v10h-10Z"/>
-    <path d="M22-23V-9m-7-7h15" stroke="#994b33" stroke-width="2"/>`;
-  const cerca = '<path d="M-68-14V2m21-16V2m-26-8h33m94-8V2m19-16V2M48-6h31" stroke-width="5" stroke="#764939"/>';
-  const luces = `<path d="M-65-36v30m136-30v30" stroke="#50304a" stroke-width="4"/>
-    <path fill="#ffb746" d="M-72-36h14v16h-14Zm136 0h14v16H64Z"/>
-    <g class="db-luces"><circle cx="-65" cy="-28" r="16" opacity=".28" fill="#ffcb53"/>
-      <circle cx="71" cy="-28" r="16" opacity=".28" fill="#ffcb53"/>
-      <path fill="#fffbc3" d="M-69-33h8v10h-8ZM67-33h8v10h-8Z"/></g>`;
-  const bandera = `<path d="M-89 1v-63" stroke="#573441" stroke-width="4"/>
-    <path fill="#ffa73f" d="M-87-61q13-6 29 1l-5 8 5 8q-14-7-29-1Z"/>
-    <path fill="#fff4ba" d="M-84-49l6-8 4 4 3-3 6 7-8-4-2 3-3-3Z"/>`;
-  return `<g transform="translate(527 144)">
-    <ellipse cx="0" cy="0" rx="97" ry="7" fill="#142f49" opacity=".54"/>
-    ${fase < 2 ? tienda : cabana}
-    ${fase >= 1 ? cerca : ''}${fase >= 3 ? luces : ''}${fase >= 4 ? bandera : ''}
-  </g>`;
+// (457) «Dos años en el valle»: la misma foto de día y de noche, con el refugio en su etapa, y delante un pino por cada mes con compras. Los
+// pinos son fotos sueltas (`foto-pino-*.webp`) para que su altura siga a los sats; a un mes sin compras le toca una piedra.
+/** Una foto de la app con la versión de este módulo. @param {string} cual */
+const enlace = (cual) => { const u = new URL(`./foto-${cual}.webp`, import.meta.url); u.search = new URL(import.meta.url).search; return u.href; };
+/** Los doce sitios en la lámina de 720 × 330: qué foto va en cada mes y su caja. @param {{ ultima?: string, sats: number }[]} meses @param {number} tope @param {boolean} noche */
+export function pinosDelAnio(meses, tope, noche) {
+  return meses.map((mes, i) => {
+    const k = mes.ultima ? (36 + 60 * mes.sats / tope) / 100 : .62, an = 80 * (k * .5 + .3), al = 118 * k, x = 30 + i * 60;
+    return { cual: `pino-${!mes.ultima ? 4 : i === 11 ? 3 : i % 3}-${noche ? 'noche' : 'dia'}`, x: x - an / 2, y: 308 - al * 114 / 118, an, al, pie: x, vive: Boolean(mes.ultima) };
+  });
 }
-
-function pinoDelMes(mes, i, tope) {
-  const x = 30 + i * 60;
-  if (!mes.ultima) return `<ellipse cx="${x}" cy="278" rx="7" ry="3" fill="#fae3ac"/>`;
-  const h = Math.round(37 + 86 * mes.sats / tope);
-  const [luz,ramas,brote] = [
-    ['#51b69d','#176562','#ace58e'], ['#89be63','#227653','#d2e780'], ['#50adc1','#166074','#a0e2c1'],
-  ][i%3];
-  const fiesta = i === 11 ? `<path d="M-14-58Q-4-49 15-48M-22-34Q-4-24 23-27" fill="none" stroke="#ffe890" stroke-width="2"/>
-    <path fill="#fd704a" d="M-8-57h7v7h-7Zm18 24h7v7h-7Z"/>
-    <path fill="#fff4a0" d="M8-52h6v7H8Zm-24 18h7v7h-7Z"/>` : '';
-  return `<ellipse cx="${x+2}" cy="278" rx="25" ry="5" fill="#102c44" opacity=".44"/>
-    <g class="db-pino" transform="translate(${x} 278) scale(${(.74 + h / 530).toFixed(2)} ${(h / 100).toFixed(2)})">
-      <path fill="#542e37" d="M-7 0l4-42h7L7 0Z"/><path fill="#dd843c" d="M-3-23H1V0H-4Z"/>
-      <path fill="#112f44" d="M0-100Q6-79 18-66L11-67 23-44 17-46 30-17 16-20 21-11 1-16-19-10-15-18-30-14-16-45-24-41-10-67-17-63Z"/>
-      <path fill="${ramas}" d="M0-100 17-68 9-71 22-45 13-49 28-20 10-25 16-16-2-21-18-14-13-22-29-17-12-49-22-45-9-70-17-65Z"/>
-      <path fill="${luz}" d="M0-100V-74L-16-65ZM0-68V-55L-22-45-10-67-11-59ZM0-48V-29L-28-17-16-43-17-34Z"/>
-      <path fill="${brote}" d="M0-100 9-80-1-86-11-75ZM-11-67-12-62-5-65-18-51ZM-15-42-11-44-15-36-17-30-25-24Z"/>
-      <path fill="#102e49" opacity=".55" d="M-11-67 1-73 13-68 5-68 11-57 0-67-8-62ZM-16-46 1-54 16-46 7-47 13-36 0-46-13-39Z"/>
-      ${fiesta}
-    </g>`;
-}
-
-function lucesDelLago(tarde) {
-  const noche = `<path fill="#fff3b8" d="M133 20a36 36 0 1 0 38 53q-39 7-38-53Z"/>
-    <path fill="#fff3b8" d="m51 16 2 5 6 2-6 2-2 6-2-6-5-2 5-2zm140 22 2 4 4 2-4 1-2 5-1-5-5-1 5-2zm260-19 2 6 6 2-6 2-2 6-2-6-5-2 5-2zm146 14 2 4 5 2-5 1-2 6-2-6-4-1 4-2Z"/>
-    <path fill="#ffeac9" d="M18 35h3v3h-3ZM87 13h2v2h-2ZM184 21h3v3h-3ZM221 56h3v3h-3ZM274 14h2v2h-2ZM354 29h3v3h-3ZM406 20h2v2h-2ZM409 55h3v3h-3ZM535 19h3v3h-3ZM632 11h2v2h-2ZM674 24h3v3h-3Z"/>`;
-  const dia = `<circle cx="136" cy="67" r="36" fill="#fffadc"/>
-    <path d="M186 14 222 0 142 81ZM100 50 64 0H32ZM70 56 0 13V0ZM161 72 230 26 262 22Z" fill="#fffacf" opacity=".24"/>
-    <path d="M189 32q6-3 10 3 3-9 12-9M225 49q6-4 9 0 4-6 11-6M218 16q6-2 11 3 4-8 11-8" fill="none" stroke="#335375" stroke-width="2.2" stroke-linecap="round"/>`;
-  return `<circle cx="136" cy="65" r="62" fill="#ffcc96" opacity=".17"/>
-    <circle cx="136" cy="65" r="46" fill="#ffdb9f" opacity=".31"/>
-    ${tarde ? noche : dia}
-    <path class="db-nube" fill="${tarde?'#ef9d99':'#fff6da'}" d="M-14 65h127l-13-4q-8-13-24-7-14-27-36-12-14-7-24 9-14-1-30 14ZM371 61h159l-23-5q-17-17-32-7-20-20-39-4-12-6-24 4l-22 3Zm205-17h168V24l-31 9q-24-10-35 0-15-2-20 5Z"/>
-    <path fill="#fff3c7" opacity=".83" d="M-2 68h86l-44 3H-2Zm99 6h95l-48 3h-47Zm311-10h129l-59 3h-45Zm229-17h72l-52 3Z"/>`;
-}
-
-export function panoramaBosque(meses, tope, fase, tarde) {
-  const id = tarde ? 'db-ocaso' : 'db-alba';
-  const [alto,bajo,lejos,roca,ladera,lago,orilla,prado] = tarde
-    ? ['#24386c','#ffa877','#a06f8f','#393860','#70658e','#496985','#315366','#54867a']
-    : ['#42accc','#ffeaab','#8bb5b5','#235477','#568ea2','#4facbb','#1c6765','#94bf75'];
-  const fondo = arboleda(0,250,x=>111+x*.16,35,7,3)+arboleda(343,725,x=>191-x*.135,39,6,5);
-  const lomas = arboleda(0,123,x=>132+x*.22,47,9,6)+arboleda(587,725,x=>313-x*.27,60,10,3);
+/** @param {{ ultima?: string, sats: number }[]} meses @param {number} tope @param {number} fase @param {boolean} noche */
+export function panoramaBosque(meses, tope, fase, noche) {
+  const n = (v) => v.toFixed(1), luces = [[88, 252], [206, 226], [262, 262], [338, 238], [402, 266], [606, 262], [668, 240]];
   return `<svg class="db-lamina" viewBox="0 0 720 330" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="${id}" x2="0" y2="1">
-        <stop offset="0" stop-color="${alto}"/><stop offset=".73" stop-color="${bajo}"/>
-        <stop offset="1" stop-color="#ffcb82"/>
-      </linearGradient>
-    </defs>
-    <path fill="url(#${id})" d="M0 0H720V171H0Z"/>
-    ${lucesDelLago(tarde)}
-    <path fill="${lejos}" d="M0 76 48 63 116 107 178 74 207 96 260 52 306 77 384 91 442 62 486 85 500 74 558 101 636 51 720 99V173H0Z"/>
-    <path fill="#ffedc7" d="m151 92 27-18 13 10-13-3-8 7-2-3Zm88-23 21-17 23 12-22-4-4 6-3-4Zm186 2 17-9 14 8-14-3-4 5-1-4Z"/>
-    <path fill="${roca}" d="M0 101 90 122 128 112 165 127 192 88 234 109 271 76 286 72 324 26 354 48 371 76 395 78 436 108 475 92 507 119 572 61 590 72 614 67 666 106 720 81V163H0Z"/>
-    <path fill="${ladera}" d="M192 88 170 137 118 154ZM324 26 311 71 296 85 303 89 240 146 185 148 271 76 286 72ZM324 26 351 65 352 89 381 132 341 99 333 73ZM411 117 385 132 395 78 411 99ZM572 61 554 103 551 115 488 129ZM614 67 604 99 585 109Z"/>
-    <path fill="#fff7df" d="M269 77 285 72 324 26 354 48 371 76 391 78 405 90 378 83 361 69 355 73 344 57 343 65 332 53 319 62 319 52 308 70 305 65 295 74 288 76 277 85ZM540 89 572 61 590 72 614 67 632 81 615 74 606 81 604 77 591 83 572 70 562 83 561 77Z"/>
-    <path fill="${bajo}" opacity=".6" d="m324 26-5 25-14 16 4-12-15 14ZM277 84 267 106 244 121Zm43-9-7 28-9 6Zm60 9 12 18-16-9Zm192-23-7 12-16 11Z"/>
-    <path fill="${orilla}" d="${fondo} M0 104Q213 169 324 134T720 85V169H0Z"/>
-    <path fill="${lago}" d="M0 152H720V243H0Z"/>
-    <path fill="${lejos}" d="M217 152h207l-48 15h-23l-25 12-28-7Z"/>
-    <path fill="${bajo}" opacity=".67" d="M91 153h123l-58 6 41 2-56 7 24 3-62 4 40-13H96Zm172 6h87l-42 3h-46Z"/>
-    <path class="db-brillo" fill="#fff0b9" d="M149 169h75l-45 2h-26Zm-29 10h101l-26 3h-57Zm118 4h36l-20 2Zm48-11h54l-14 2h-23Zm44 20h-38l17-2Z"/>
-    <path fill="${orilla}" d="${lomas} M0 123 102 148 140 177H0ZM303 190Q469 124 571 140L720 100V210Z"/>
-    <path fill="${prado}" d="M347 173q123-52 222-33l151-36v58l-151-7-75-9Z"/>
-    <path fill="#ffc781" d="M472 147q75-19 139 2l-84 7-59 10 23-13-32-2Z"/>
-    ${casaDelBosque(fase)}
-    <path fill="#583849" d="M0 148h135v9H0ZM11 156h9v38h-9Zm90 0h10v37h-10Z"/>
-    <path fill="#f3b578" d="M0 145h136v6H0Z"/>
-    <path fill="${orilla}" d="M0 167Q122 171 195 207T387 200Q527 143 720 144V330H0Z"/>
-    <path fill="${prado}" d="M0 187Q125 189 213 222T453 211Q604 170 720 179V330H0Z"/>
-    <path fill="#163c4b" opacity=".22" d="M0 209Q166 228 286 250T720 198V330H0Z"/>
-    <path fill="#194742" d="M0 263Q176 306 410 275T720 257V330H0Z"/>
-    <path fill="#eca364" d="M0 322Q185 264 407 300T720 288V308Q557 353 409 320T0 339Z"/>
-    <path fill="#ffda91" d="M0 315Q184 270 407 300T720 286V299Q582 343 405 313T0 337Z"/>
-    ${meses.map((m,i)=>pinoDelMes(m,i,tope)).join('')}
-    <path fill="#102f3d" d="M0 274l34 30 1-12 15 11 18-5 45 32H0ZM720 279l-22 32-16-21-4 25-16-8-67 23h125Z"/>
-    <path fill="#348472" d="M5 286l18 8 3 12 5-17 4 22 27 10-43-7Zm711 2-7 21-13 10-16 3 4-13 4 8 6-21 2 16Z"/>
-    <path fill="#ffb33f" d="m29 316 6-9 7 8-7 7Zm45 3 5-7 5 6-6 6Zm561-2 7-8 5 9-7 5Zm29-10 7-6 5 8-6 5Z"/>
+    <defs><radialGradient id="db-sombra-${noche ? 'n' : 'd'}"><stop stop-color="#0b2b2a" stop-opacity=".55"/><stop offset="1" stop-color="#0b2b2a" stop-opacity="0"/></radialGradient></defs>
+    <rect width="720" height="330" fill="${noche ? '#24435a' : '#8fbf62'}"/>
+    <image href="${enlace(`bosque-${fase}-${noche ? 'noche' : 'dia'}`)}" width="720" height="330"/>
+    ${pinosDelAnio(meses, tope, noche).map((q) => `<ellipse cx="${q.pie + 4}" cy="309" rx="${n(q.an * (q.vive ? .5 : .3))}" ry="${q.vive ? 6 : 3}" fill="url(#db-sombra-${noche ? 'n' : 'd'})"/>
+      <image ${q.vive ? 'class="db-pino" ' : ''}href="${enlace(q.cual)}" x="${n(q.x)}" y="${n(q.y)}" width="${n(q.an)}" height="${n(q.al)}" preserveAspectRatio="none"/>`).join('')}
+    ${noche ? `<g class="db-luces">${luces.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${7 - i % 3}" fill="#d9ff8a" opacity=".2"/><circle cx="${x}" cy="${y}" r="${1.7 - i % 3 * .3}" fill="#fbffc0"/>`).join('')}</g>` : ''}
   </svg>`;
 }
