@@ -3,6 +3,7 @@
 Movido **tal cual** de `CLAUDE.md` el 22 dic 2026. Es historia de noviembre: lo vigente está en [CLAUDE.md](../CLAUDE.md), «Estado» y «Decidido y descartado».
 
 **Lo que cambió después de escribirse**
+- Lo que sigue ahora está en [proxima-version.md](proxima-version.md) (23 dic 2026).
 - La rama por defecto ya es `main` (comprobado el 22 dic 2026). Siguen abiertos los PR de Dependabot #20, #21 y #22; el #22 (Playwright 1.65) quedó superado, porque el repositorio usa una versión más nueva.
 - Algunas ideas descartadas en noviembre **se hicieron después** y están en la app: el Anuario ([84](campamentos/84-album-del-valle.md)), el cuaderno de avistamientos ([80](campamentos/80-cuaderno-de-campo.md)), la cubierta de privacidad ([86](campamentos/86-todo-el-libro.md)), los sonidos del paisaje ([87](campamentos/87-ambiente.md)), los patos del lago ([76](campamentos/76-la-cuenca.md)), el presupuesto por mes ([decimocuarta](decimocuarta-expedicion.md)), las postales ([83](campamentos/83-mapa-de-metas.md)), el cafetal ([73](campamentos/73-la-sierra.md)), las golondrinas, el arcoíris, las alfombras de Semana Santa, la carga de módulos al pedirlos y `content-visibility`.
 - «La vida del valle» siguió con las [expediciones](indice.md); la más reciente es la [decimoctava](decimoctava-expedicion.md).

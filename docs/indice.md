@@ -6,6 +6,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 
 **Por tema (léelos antes de tocar esa parte)**
 - [docs/escena.md](escena.md): **antes de tocar la escena** (montaña, cielo, valle, pueblo, capas, celebración, la tele): por dónde leer y las reglas de arte, con enlaces.
+- [docs/proxima-version.md](proxima-version.md): **lo siguiente**, en el orden que eligió el dueño el 23 dic 2026: que los ositos caminen de una escena a otra, un solo estilo en Gráficos, sonido por escena, la tele y el uso real.
 - [docs/valle-3d-guiones.md](valle-3d-guiones.md): **los guiones del valle en 3D**, momento por momento: cuándo sale, quién está, qué hace, su luz, en qué archivo se cambia y qué se le puede mejorar. **Antes de tocar o añadir una escena en 3D**; cada momento nuevo lleva ahí su ficha.
 - [docs/rendimiento.md](rendimiento.md): «Rendimiento en teléfono» y «Rendimiento en iPhone (medida real y escena por capas)»: la medida real del iPhone (24 fps), WebKit en el sandbox, la escena en capas, «Cómo está organizada la escena», tablas, «El techo», «Hallazgo», sus «Decidido» y «Cómo debe medir el dueño». **Antes de tocar la escena, el arranque, el desplazamiento o las animaciones.**
 - [docs/operacion.md](operacion.md): «Stack» completo (todas las rutas de la API, PWA, compresión, versionado, CSP, respaldos, docker-compose), «Acceso (Fase A)», «Modelo de datos», «Producción» y «Pruebas rápidas» (con el CI). **Antes de tocar el servidor, la base, el acceso, el despliegue o las pruebas.**
