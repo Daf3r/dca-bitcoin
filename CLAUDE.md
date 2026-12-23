@@ -177,7 +177,7 @@ Lo marcado «Decidido … no se vuelve a preguntar» en un documento **no se vue
 
 ## Estado (23 dic 2026)
 - En `main`, hasta el campamento 463: los osos con dibujo nuevo ([435](docs/campamentos/435-osos-del-valle.md), [436](docs/campamentos/436-los-cuatro-de-la-montana.md)), [la luz del valle (437)](docs/campamentos/437-la-luz-del-valle.md) y, del 438 al 463, el valle en 3D y los menús nuevos ([438](docs/campamentos/438-el-valle-en-3d.md), [441](docs/campamentos/441-la-app-con-el-valle-en-3d.md)). El 3D viene apagado: cada quien lo enciende en «Tu cuenta», en Apariencia.
-- **La versión siguiente**: el dueño aprobó [cien ideas](docs/proxima-version.md) y pidió los PR por lotes. El primer lote es del 464 al 468: gráficos dentro del valle, sonido, las doce uvas, los vecinos que caminan de una escena a otra y los detalles vivos. En la lista, cada idea hecha lleva su campamento.
+- **La versión siguiente**: el dueño aprobó [cien ideas](docs/proxima-version.md) y pidió los PR por lotes. En `main`: el primero (464 a 468: gráficos dentro del valle, sonido, vecinos que caminan) y el segundo (469 a 476: viajar por el año, modo foto, medir entre dos días). El tercero es del 477 al 491: anotar en una línea, la ventanita, la película en 3D, la vitrina, el libro de los recuerdos y el valle más ligero. En la lista, cada idea hecha lleva su campamento.
 - El paisaje redibujado (`docs/pulido-visual/valle-nuevo/`) está en pausa: el dueño prefiere la escena de hoy, mejorada.
 - El dueño usa la app sobre todo en un monitor de 1920 × 1080: lo nuevo se mira primero ahí y después en el teléfono.
 - PR de Dependabot abiertos: #20 y #21 (acciones de GitHub) y #22 (Playwright 1.65), ya superado porque el repositorio usa una versión más nueva.
