@@ -36,6 +36,7 @@ const s = await servidor('anio');
 const capas = (p) => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#montana > .par')].map((n) => [[...n.classList].find((c) => c.startsWith('par-')), new DOMMatrix(getComputedStyle(n).transform).e])));
 async function monitor() {
   const { p, abrir, foto, cerrar } = await pagina(b, s.url, { width: 1440, height: 900, hora: '17.4', dia: '2026-11-11' });
+  p.setDefaultTimeout(45000);
   const avisos = [];
   p.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && /shader|sierra|WebGL:/i.test(m.text()))) avisos.push(m.text()); });
   await abrir('/?motor=pixi');
@@ -60,6 +61,7 @@ async function monitor() {
 }
 async function telefono() {
   const { p, abrir, foto, cerrar } = await pagina(b, s.url, { width: 390, height: 844, hora: '20.5', dia: '2026-11-11' });
+  p.setDefaultTimeout(45000);
   await abrir('/?motor=pixi');
   await p.waitForSelector('#montana[data-motor="pixi"] canvas.sierra-gl', { state: 'attached', timeout: 30000 });
   assert.equal(await p.locator('.par-frente').count(), 0, 'en el teléfono el borde sigue en el frente: ni una capa más');
@@ -67,5 +69,6 @@ async function telefono() {
   await cerrar();
   console.log('437 · teléfono: la misma luz, sin capas de más');
 }
-try { await Promise.all([monitor(), telefono()]); } finally { await b.close(); s.parar(); }
+// De una en una y con margen: sin tarjeta gráfica, preparar el motor deja la página ocupada varios segundos.
+try { await monitor(); await telefono(); } finally { await b.close(); s.parar(); }
 console.log('437 · en orden');
