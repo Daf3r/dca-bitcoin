@@ -30,7 +30,7 @@ export function agua(w, h) {
           vec3 c = mix(fondo, ref, clamp(fr, 0., .62));
           // Rayitas de luz horizontales, como las del dibujo.
           float r = ruido(vec2(P.x*mix(.32,.05,lejos) + t*.10, P.z*mix(1.9,.30,lejos) - t*.05));
-          c += uBrillo*smoothstep(.80, .90, r)*mix(.16, .13, lejos)*smoothstep(.3, 1.2, hondo);
+          c += uBrillo*smoothstep(.80, .90, r)*mix(.16, .13, lejos)*mix(1., .3, smoothstep(.12, .45, -v.y))*smoothstep(.3, 1.2, hondo);
           // El camino de luz bajo el sol o la luna.
           float az = dot(normalize(v.xz), normalize(uSolVista.xz));
           float ch = ruido(vec2(P.x*mix(.9,.11,lejos), P.z*mix(3.,.5,lejos) - t*.7))*.6 + ruido(vec2(P.x*.3 - t*.2, P.z*.9))*.5;

@@ -49,6 +49,7 @@ button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke
 
 @media (max-width: 1180px) {
   .barra { flex-wrap: wrap; justify-content: center; border-radius: 28px; width: max-content; }
+  .barra { max-width: 660px; }
   .grupo.vistas { order: 3; flex-basis: 100%; justify-content: center; border-left: 0; padding: 0; }
 }
 @media (max-width: 560px) {
@@ -59,11 +60,17 @@ button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke
   .grupo:not(.vistas) button svg { display: none; }
   #pantalla { display: none; }
   .dice { bottom: 142px; }
+  .rot { font-size: 15px; }
+  .rot-cima { font-size: 17px; }
+  .rot-tu { font-size: 13px; }
 }
 @media (max-height: 480px) {
   .barra { padding: 3px; bottom: 6px; }
   .grupo.vistas { display: none; }
   .saldo-n { font-size: 34px; }
+  .rot { font-size: 15px; }
+  .rot-cima { font-size: 17px; }
+  .rot-tu { font-size: 13px; }
   .dice { bottom: 66px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

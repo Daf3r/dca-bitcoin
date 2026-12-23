@@ -39,7 +39,7 @@ async function arranca() {
   r.shadowMap.autoUpdate = false;
   r.info.autoReset = false;
   await espera();
-  const e = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 4, 4200), cerca = new Set();
+  const e = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 4, 4200);
   /** Lo pequeño no hace falta en el espejo del agua. */
   const sinEspejo = (...l) => l.forEach((o) => o.traverse((h) => { if (!h.isLight) h.layers.set(1); }));
   e.add(cielo(), nubes());
@@ -389,6 +389,4 @@ async function arranca() {
   pinta(performance.now());
   raiz.dataset.estado = 'listo';
   window.listo = { calls: r.info.render.calls, triangles: r.info.render.triangles, ms: Math.round(performance.now()) };
-  void tope;
-  void cerca;
 }

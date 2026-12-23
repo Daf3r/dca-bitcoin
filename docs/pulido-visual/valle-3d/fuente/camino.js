@@ -137,15 +137,15 @@ export function rio() {
       #include <colorspace_fragment>
       }`,
   });
-  const cinta = (c, w0, w1, y, puntas) => {
+  const cinta = (c, w0, w1, y, puntas, sube = 0) => {
     const g = barrido(c, [[-1, y], [-0.5, y + 0.03], [0, y + 0.05], [0.5, y + 0.03], [1, y]], 0, c.length - 1, puntas), p = g.attributes.position, n = 5;
     for (let i = 0; i < c.length; i++) {
-      const w = mezcla(w0, w1, i / (c.length - 1)), q = c[i].p;
+      const w = mezcla(w0, w1, i / (c.length - 1)), q = c[i].p, alza = sube * paso(c.length - 8, c.length - 2, i);
       for (let j = 0; j < n; j++) {
         const k = i * n + j;
         p.setX(k, q.x + (p.getX(k) - q.x) * w);
         p.setZ(k, q.z + (p.getZ(k) - q.z) * w);
-        p.setY(k, q.y + y + (p.getY(k) - q.y - y) * w * 0.6);
+        p.setY(k, q.y + y + alza + (p.getY(k) - q.y - y) * w * 0.6);
       }
     }
     g.setAttribute('tipo', new T.BufferAttribute(new Float32Array(p.count).fill(0), 1));
@@ -161,13 +161,13 @@ export function rio() {
   // El desagüe: la poza se vierte en el tramo de abajo, sin corte.
   const po = rellanos.poza, p0 = rioBajo[2], sale = [];
   for (let i = 0; i < 6; i++) {
-    const t = i / 6, p = new T.Vector3(mezcla(po.x + 0.4, p0.p.x, t), mezcla(po.y + 0.54, p0.p.y + 0.1, t * t), mezcla(po.z + 0.7, p0.p.z, t)), d = new T.Vector3(p0.p.x - po.x, 0, p0.p.z - po.z).normalize().lerp(p0.t, t * t).normalize();
+    const t = i / 6, p = new T.Vector3(mezcla(po.x + 0.4, p0.p.x, t), mezcla(po.y + 0.66, p0.p.y + 0.16, t * t), mezcla(po.z + 0.7, p0.p.z, t)), d = new T.Vector3(p0.p.x - po.x, 0, p0.p.z - po.z).normalize().lerp(p0.t, t * t).normalize();
     sale.push({ p, t: d, w: new T.Vector3(-d.z, 0, d.x), k: p0.k * t * t });
   }
-  G.add(cinta(rioAlto, 0.42, 0.8, -0.3, 'inicio'), cinta([...sale, ...rioBajo.slice(2)], 0.8, 0.95, -0.34, false));
+  G.add(cinta(rioAlto, 0.42, 0.8, -0.3, 'inicio', 0.42), cinta([...sale, ...rioBajo.slice(2)], 0.8, 0.95, -0.34, false));
   // El salto: una cortina que cae del final del tramo alto a la poza.
   const a = rioAlto.at(-1).p.clone(), b = rellanos.poza.clone(), n = 10, pos = [], uv = [], ix = [], tipo = [];
-  a.y -= 0.05;
+  a.y += 0.14;
   const cae = new T.Vector3(b.x - 0.1, b.y, b.z - 1.2);
   for (let i = 0; i <= n; i++) {
     const t = i / n, h = Math.min(1, t * 1.6), x = mezcla(a.x, cae.x, h), z = mezcla(a.z, cae.z, 1 - (1 - h) ** 2), y = mezcla(a.y, cae.y - 0.1, t ** 1.7);
@@ -189,7 +189,7 @@ export function rio() {
   g.setIndex(ix);
   G.add(new T.Mesh(g, m));
   // La poza, con su espuma y sus piedras.
-  const poza = new T.CircleGeometry(2.9, 28).rotateX(-Math.PI / 2).translate(b.x + 0.2, b.y + 0.16, b.z), q = poza.attributes.uv;
+  const poza = new T.CircleGeometry(2.9, 28).rotateX(-Math.PI / 2).translate(b.x + 0.2, b.y + 0.3, b.z), q = poza.attributes.uv;
   for (let i = 0; i < q.count; i++) q.setXY(i, Math.hypot(q.getX(i) - 0.5, q.getY(i) - 0.5) * 1.9, Math.atan2(q.getY(i) - 0.5, q.getX(i) - 0.5) * 2);
   poza.setAttribute('tipo', new T.BufferAttribute(new Float32Array(q.count), 1));
   G.add(new T.Mesh(poza, m));
