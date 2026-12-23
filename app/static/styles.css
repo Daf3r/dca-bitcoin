@@ -1859,7 +1859,6 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
 .pag-login .escena { height: 54vh; height: 54svh; min-height: 300px; max-height: 560px; }
 /* El lienzo es más alto que la escena y sube: así la montaña llena lo visible (la composición
    móvil reserva abajo el sitio del botón de anotar, que aquí no existe). */
-.pag-login .montana { top: -42%; height: 142%; bottom: auto; }
 /* La entrada no representa a nadie: sin «Tú» ni camino recorrido, solo la salida. */
 .pag-login .yo, .pag-login .yo-txt, .pag-login .sendero-hecho, .pag-login .sendero-luz { display: none; }
 .pag-login .login { display: grid; justify-items: center; padding: 22px max(20px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
@@ -1873,7 +1872,6 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
 .login-pie { margin-top: 14px; font-size: 0.8125rem; color: var(--txt3); text-align: center; }
 @media (min-width: 1100px) {
   .pag-login .escena { height: 100vh; height: 100svh; min-height: 620px; max-height: none; }
-  .pag-login .montana { top: 0; height: 100%; }
   .pag-login .login {
     position: absolute; z-index: 2; top: 50%; transform: translateY(-50%);
     left: max(48px, calc(50% - var(--medio-ancho))); right: auto; padding: 0; justify-items: start;
@@ -1885,13 +1883,11 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
   .login-pie { text-align: left; }
 }
 @media (max-height: 680px) and (max-width: 1099px) {
-  .pag-login .montana { top: -30%; height: 130%; }
 }
 /* Teléfono acostado (idea 64): no cabe la escena y el formulario uno sobre otro; como en escritorio, el formulario a la izquierda y la montaña
    a la derecha (montana.js: composicion). Sin lema ni pie para que quepa en 320 px de alto. */
 @media (max-height: 520px) and (max-width: 1099px) and (min-aspect-ratio: 3/2) {
   .pag-login .escena { height: 100vh; height: 100svh; min-height: 0; max-height: none; }
-  .pag-login .montana { top: 0; height: 100%; }
   .pag-login .login { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); left: max(24px, env(safe-area-inset-left)); right: auto; padding: 0; justify-items: start; }
   .login-caja { width: min(20rem, 46vw); padding: 14px 16px 12px; border-radius: 20px; background: color-mix(in srgb, var(--s1) 96%, transparent); box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.6); }
   .login-lema, .login-pie { display: none; }
@@ -1913,7 +1909,6 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
 }
 /* La composición de tablet ya sube la cumbre: el lienzo sube menos para no cortarla. */
 @media (min-width: 700px) and (max-width: 1099px) {
-  .pag-login .montana { top: -22%; height: 122%; }
 }
 
 /* ------------------------------------------------------------ ventas y gastos */
@@ -7672,34 +7667,6 @@ html[data-cielo="dia"] .rayos { display: inline; opacity: 0.72; }
 :root { --oso-celeste: #60b9d6; --oso-marino: #123454; --oso-parche: #ff8a20; --oso-crema: #ffdfa9; --oso-cinta: #db4022; }
 
 /* Portada panorámica. El mismo SVG y el mismo reloj que dentro del libro. */
-/* El correo cruza el claro del viaducto. El formulario y la marca
-   quedan fuera de su recorrido, incluso con el teclado abierto. */
-#l-correo {
-  position: absolute; left: 12%; height: 0; bottom: 100%;
-  width: auto; aspect-ratio: 152 / 206; pointer-events: none; transform-origin: 50% 44%;
-  filter: drop-shadow(0 3px 2px #41383830);
-}
-.l-lumbre { opacity: .2; }
-html[data-cielo="noche"] .l-lumbre { opacity: .88; }
-@media (max-height: 520px) and (min-aspect-ratio: 3/2) {
-  #l-correo { display: none; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"]:not([data-ligero],[data-escena-fuera],[data-reposo]) #l-correo:not([hidden]) {
-    animation: l-vuela var(--t-ambiente) ease-in-out infinite alternate;
-  }
-  html[data-efectos="todos"]:not([data-ligero],[data-escena-fuera],[data-reposo]) #l-correo:not([hidden]) .l-fajin {
-    transform-origin: 65px 165px;
-    animation: l-sopla var(--t-gesto) ease-in-out infinite alternate;
-  }
-}
-@keyframes l-vuela {
-  from { transform: translate(-1vw, 2%) rotate(-3deg); }
-  37% { transform: translate(2vw, -5%) rotate(2deg); }
-  68% { transform: translate(4vw, 1%) rotate(-2deg); }
-  to { transform: translate(6vw, -4%) rotate(3deg); }
-}
-@keyframes l-sopla { from { transform: rotate(-6deg); } to { transform: rotate(9deg); } }
 .pag-login .marca { font-size: 1.55rem; }
 .login-caja h1 { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -0.055em; }
 .login-lema { font: 450 1.08rem/1.45 var(--serif); margin-block: 6px 16px; }
@@ -7708,7 +7675,6 @@ html[data-cielo="noche"] .l-lumbre { opacity: .88; }
 @media (min-width: 920px) and (min-height: 600px) {
   body.pag-login { display: grid; grid-template-columns: 1fr clamp(420px, 38vw, 640px); background: var(--s1); }
   .pag-login .escena { min-height: 100svh; height: auto; max-height: none; }
-  .pag-login .montana { top: 0; height: 100%; }
   .pag-login .login { position: static; transform: none; align-items: center; justify-items: center; padding: 40px; }
   .pag-login .login-caja { width: min(100%, 24rem); padding: 0; background: none; box-shadow: none; }
   .pag-login .marca { font-size: 2rem; }
@@ -8418,11 +8384,6 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
 }
 @keyframes po-luz { 0% { opacity: 0.42; } 100% { opacity: 0.93; } }
 @keyframes po-cielo { to { transform: translateX(18px); } }
-@keyframes po-llama {
-  0%,76% { transform:scaleY(.76) rotate(5deg); }
-  34%,100% { transform:scaleY(1.04) rotate(-5deg); }
-  56% { transform:scaleY(.9); }
-}
 @keyframes po-vapor { 0% { opacity: 0; } 30% { opacity: 0.85; } 100% { opacity: 0; transform: translate(6px, -17px); } }
 
 .dh-bosque {
@@ -10629,20 +10590,9 @@ html[data-cohetes] .agua-cohetes { display: inline; }
 .l-portada .login-lema { font: 480 .95rem/1.35 var(--sans); margin: 6px 0 0; max-width: 21ch; text-wrap: balance; }
 .l-portada .login-lema::after { display: none; }
 #l-oso { width: min(34%, 140px); flex-shrink: 0; align-self: end; }
-.oso-portada { display: block; width: 100%; }
-.op-ojo { transform-box: fill-box; transform-origin: center; }
-.op-cabeza { transform-origin: 72px 100px; }
-.op-mano { transform-origin: 33px 106px; }
-:is(html[data-entrada="clave"],html:has(#l-ver[aria-pressed="true"])) #l-oso .op-mano {
-  transform: translate(11px,-43px) rotate(14deg);
-}
-html[data-entrada="usuario"] #l-oso .op-cabeza { transform: rotate(-6deg) translateY(2px); }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"] :is(.op-mano, .op-cabeza) { transition: transform .32s cubic-bezier(.3,.9,.32,1.17); }
-  html[data-efectos="todos"]:not([data-ligero]) #l-oso .op-ojo { animation: op-parpado 6.1s infinite; }
   html[data-efectos="todos"] #f-codigo:not([hidden]) { animation: op-pagina .21s ease-out; }
 }
-@keyframes op-parpado { 0%, 60%, 64%, 68%, 100% { transform: scaleY(1); } 62%, 66% { transform: scaleY(.1); } }
 @keyframes op-pagina { from { transform: translateY(5px); } }
 @media (max-height: 520px) and (min-aspect-ratio: 3/2) { .login-error:empty { display: none; } }
 .login-caja .l-otro { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -10659,7 +10609,6 @@ html[data-entrada="usuario"] #l-oso .op-cabeza { transform: rotate(-6deg) transl
 }
 @media (max-height: 720px) and (max-width: 919px) and (max-aspect-ratio: 149/100) {
   .pag-login .escena { height: max(184px,calc(100svh - 432px)); }
-  .pag-login .montana { top: auto; bottom: 0; height: min(calc(175% - 64px), max(135%, 365px)); }
   .pag-login .marca { font-size: 1.12rem; }
   .pag-login .cima { padding-block: 12px; }
   .l-portada { margin-bottom: 0; }
@@ -15220,7 +15169,6 @@ html[data-contraste=alto] :is(#l-buscar,#l-filtros,#l-chips button,#l-mas-c inpu
 .pag-login .sendero-borde path { stroke:#964825; }
 .pag-login .sendero { stroke:#fff8c6; stroke-width:2.5; opacity:.94; stroke-dasharray:1 10; }
 .pag-login .sendero-detalle { opacity:.58; }
-.pag-login .l-orilla { display:none; }
 .pag-login .login-caja input:not([type=checkbox]) {
   background-color:var(--papel); color:var(--txt);
   border-color:var(--vidrio-medio); border-radius:14px;
@@ -15239,13 +15187,9 @@ html[data-contraste=alto] :is(#l-buscar,#l-filtros,#l-chips button,#l-mas-c inpu
 #l-ver[aria-pressed=false] .l-tapa { display:none; }
 .pag-login .l-clave-caja input { padding-right:6.3rem; }
 #l-oso { width:min(44%,170px); }
-.op-izq .op-mano { transform:translate(-61px,-45px) rotate(-9deg); }
-:is(html[data-entrada=clave],html:has(#l-ver[aria-pressed=true])) #l-oso .op-manga,
-html:not([data-entrada=clave]):not(:has(#l-ver[aria-pressed=true])) #l-oso .op-brazo { opacity:0; }
 @media (min-height:521px), (max-aspect-ratio:149/100) {
   .pag-login .login {
-    background:url("sotobosque.svg") center bottom / 100% clamp(42px,6vh,72px) no-repeat,
-               url("relieve.svg") top center / 470px 305px repeat,
+    background:url("relieve.svg") top center / 470px 305px repeat,
                radial-gradient(ellipse at 88% 6%,color-mix(in srgb,var(--agua) 12%,transparent),transparent 55%),
                var(--fondo);
   }
@@ -15262,28 +15206,17 @@ html:not([data-entrada=clave]):not(:has(#l-ver[aria-pressed=true])) #l-oso .op-b
 }
 @media (max-width:919px), (max-height:599px) {
   @media (min-height:521px), (max-aspect-ratio:149/100) {
-    .pag-login .l-orilla {
-      display:block; position:absolute; pointer-events:none; width:100%; height:22px; bottom:calc(100% - 1px);
-      color:var(--arista); fill:var(--fondo);
-    }
     .pag-login .login { z-index:1; padding-top:5px; padding-bottom:max(46px,env(safe-area-inset-bottom)); }
     .pag-login .login-caja { align-content:start; }
   }
 }
 @media (max-height:720px) and (max-aspect-ratio:149/100) {
-  .pag-login .l-orilla { height:14px; }
   .pag-login .login { padding-top:4px; }
   #l-oso { width:min(38%,118px); }
 }
 @media (max-height:520px) and (min-aspect-ratio:3/2) {
   .pag-login :is(.campo-l, #l-ver) .l-simbolo { display:none; }
   .pag-login .login-caja .guardar { font-size:1rem; }
-}
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos]:not([data-ligero],[data-discreto],[data-reposo],[data-oculta]) {
-    & #l-oso .op-luz { transform-origin:center bottom; transform-box:fill-box; animation:po-llama 2.8s ease-in-out alternate infinite; }
-    & #l-oso :is(.op-manga,.op-brazo) { transition:opacity .18s ease-out; }
-  }
 }
 html[data-contraste=alto] .pag-login .login-caja input:not([type=checkbox]) { border:2px solid currentColor; }
 @media (forced-colors:active) {
@@ -15355,7 +15288,7 @@ html[data-contraste=alto] .pag-login .login-caja input:not([type=checkbox]) { bo
   #hoja .h-rapidas .ico { display:none; }
 }
 #hoja .hoja-bot {
-  background:url("sotobosque.svg") center bottom / 100% 39px no-repeat,linear-gradient(var(--s1),var(--fondo));
+  background:linear-gradient(var(--s1),var(--fondo));
   border-color:var(--vidrio-medio);
 }
 #hoja #guardar:not([data-falta="1"],:disabled) { background:var(--amanecer); color:#2d1909; box-shadow:var(--metal); }
@@ -16083,12 +16016,26 @@ html[data-pestanas]:not([data-tv]) .pestanas button { font-weight: 640; letter-s
     box-shadow: inset 0 1.5px 0 #ffe3a6c9, inset 0 0 0 1px #ffd48a45;
   }
 }
+/* 499 · Mientras el valle en 3D llega, su foto a la hora que es y con el mismo encuadre (valle3d/espera.json). El dibujo no se enseña. */
+html[data-espera3d] #montana, html[data-espera3d] #montana:empty { background: #63b9c4 url("foto-espera-alta-dia.webp") 50% 50% / cover no-repeat; }
+html[data-espera3d][data-cielo="amanecer"] #montana { background-image: url("foto-espera-alta-alba.webp"); background-color: #e7b483; }
+html[data-espera3d][data-cielo="atardecer"] #montana { background-image: url("foto-espera-alta-tarde.webp"); background-color: #8d4b77; }
+html[data-espera3d][data-cielo="noche"] #montana { background-image: url("foto-espera-alta-noche.webp"); background-color: #1b2a58; }
+@media (min-aspect-ratio: 1/1) {
+  html[data-espera3d] #montana, html[data-espera3d] #montana:empty { background-image: url("foto-espera-dia.webp"); }
+  html[data-espera3d][data-cielo="amanecer"] #montana { background-image: url("foto-espera-alba.webp"); }
+  html[data-espera3d][data-cielo="atardecer"] #montana { background-image: url("foto-espera-tarde.webp"); }
+  html[data-espera3d][data-cielo="noche"] #montana { background-image: url("foto-espera-noche.webp"); }
+}
+html[data-espera3d] #montana:empty::before, html[data-espera3d] #montana:empty::after { content: none; }
+html[data-espera3d]:not([data-tresd]) :is(#montana > *, .m-bandera, #m-parada, #m-pueblo, #m-retrato, #m-fauna, #m-laguna, #m-agua, #am-prado) { visibility: hidden; }
+html[data-espera3d]:not([data-tresd]) #montana * { animation: none !important; }
 /* En 3D, el valle llega hasta el borde de la pantalla y la barra flota sobre el prado. */
 @media (min-height: 560px) {
-  html[data-tresd][data-pestanas]:not([data-tv]) .escena { height: 100vh; height: 100svh; max-height: none; }
-  html[data-tresd][data-pestanas]:not([data-tv], [data-escena-fuera]) body::after { opacity: 0; }
+  html:is([data-tresd], [data-espera3d])[data-pestanas]:not([data-tv]) .escena { height: 100vh; height: 100svh; max-height: none; }
+  html:is([data-tresd], [data-espera3d])[data-pestanas]:not([data-tv], [data-escena-fuera]) body::after { opacity: 0; }
 }
-@media (min-width: 1100px) and (min-height: 560px) { html[data-tresd][data-pestanas]:not([data-tv]) .cuerpo { padding-top: 44px; } }
+@media (min-width: 1100px) and (min-height: 560px) { html:is([data-tresd], [data-espera3d])[data-pestanas]:not([data-tv]) .cuerpo { padding-top: 44px; } }
 @media (forced-colors: active) { html[data-pestanas]:not([data-tv]) .pestanas::before { display: none; } }
 /* @fin-apertura */
 
@@ -16539,11 +16486,10 @@ html[data-a-solas="lejos"] #a-solas { animation: as-llega 3s ease-in-out backwar
 @keyframes rv-llega { from { opacity: 0; transform: translateY(-10px); } }
 @keyframes rv-sube { from { opacity: 0; transform: translateY(14px); } }
 
-/* 447 · La entrada con el valle en 3D (tema.js pone `data-portada3d`): la foto del valle a la hora que es, el formulario en su tarjeta y el osito
+/* 447 · La entrada con el valle en 3D (`data-portada3d` va escrito en login.html): la foto del valle a la hora que es, el formulario en su tarjeta y el osito
    asomado al borde. Se tapa los ojos mientras se escribe la contraseña. */
 html[data-portada3d] .pag-login {
   display: flex; flex-direction: column; min-height: 100svh;
-  & :is(#montana, #l-correo, .l-orilla) { display: none; }
   & .escena { background: #58b9cb; }
   & .escena::before { content: ""; position: absolute; inset: 0; background: url("foto-entrada-alta-dia.webp") 40% 0 / cover no-repeat; transform-origin: 48% 30%; }
   & .cima { position: relative; }

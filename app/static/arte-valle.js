@@ -40,8 +40,8 @@ function distLinea(px, py, pts) {
 const cruza = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
 /** El tamaño de la escena: teléfono, tablet, escritorio o teléfono acostado (las mismas reglas que `composicion` en montana.js). */
-export function formaValle(W, H, portada = false) {
-  if (!portada && H <= 520 && W >= H * 1.5 && W < 1100) return 'acostado';
+export function formaValle(W, H) {
+  if (H <= 520 && W >= H * 1.5 && W < 1100) return 'acostado';
   return W < 700 ? 'tel' : W < 1100 ? 'tab' : 'esc';
 }
 

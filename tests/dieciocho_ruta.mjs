@@ -626,7 +626,7 @@ async function comprobarAnotar(p) {
 
 // La cordillera queda bajo el primer pliegue en este libro. Usamos los
 // eventos reales de cada pico para distinguir el final de una cancelación.
-// 430 · El navegador debe poder compartir el fondo precargado con el CSS.
+// 430 · Cada recurso de la entrada se baja una sola vez.
 async function comprobarAcceso(navegador, url) {
   for(const [width,height,tema] of [[390,844,'oscuro'],[844,390,'claro']]) {
     const p=await navegador.newPage({viewport:{width,height}});
@@ -635,23 +635,12 @@ async function comprobarAcceso(navegador, url) {
     try {
       await p.addInitScript(valor=>localStorage.setItem('libro.tema',valor),tema);
       await p.goto(url+'/login');
-      await p.locator('#l-oso svg').waitFor({state:'attached'});
+      await p.locator('#l-oso b').waitFor({state:'attached'});
       await p.evaluate(()=>document.fonts.ready);
-      const {fondo,activas}=await p.locator('.pag-login .login').evaluate(el=>({
-        fondo:getComputedStyle(el).backgroundImage,
-        activas:[...document.querySelectorAll('link[rel="preload"][as="image"]')].filter(n=>matchMedia(n.media).matches).map(n=>n.href),
-      }));
-      for(const nombre of ['/relieve.svg','/sotobosque.svg']) {
-        const recursos=pedidos.filter(u=>u.pathname===nombre);
-        if(width===390) {
-          assert.equal(recursos.length,1,nombre+' se transfiere una sola vez');
-          assert(recursos[0].searchParams.has('v'));
-          assert(fondo.includes(recursos[0].href));
-          assert(activas.includes(recursos[0].href));
-        } else {
-          assert(!activas.some(href=>new URL(href).pathname===nombre));
-          assert.equal(recursos.length,0,nombre+' no hace falta en horizontal claro');
-        }
+      assert.ok(await p.evaluate(()=>/foto-entrada-/.test(getComputedStyle(document.querySelector('.escena'),'::before').backgroundImage)));
+      for(const nombre of ['/relieve.svg',width===390?'foto-entrada-alta-':'foto-entrada-']) {
+        const recursos=pedidos.filter(u=>u.pathname.includes(nombre));
+        assert.ok(recursos.length<=1&&recursos.every(u=>u.searchParams.has('v')),nombre+' se transfiere una sola vez, con su versión');
       }
       for(const fuente of ['bricolage','fraunces']) {
         assert.equal(pedidos.filter(u=>u.pathname==='/fonts/'+fuente+'.woff2').length,1);

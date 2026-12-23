@@ -96,6 +96,35 @@
     aplicar();
   });
   aplicar();
+  // (499) ¿Hay tarjeta gráfica? El valle en 3D viene encendido, y sin ella se queda el dibujo. Se mira una vez y el sí se recuerda en el
+  // aparato: tresd.js vuelve a mirar (`tarjeta(true)`) antes de montar, por si ya no la hay.
+  let hay = null;
+  function tarjeta(otraVez = false) {
+    if (hay !== null && !otraVez) return hay;
+    let recordada = false;
+    try { recordada = !otraVez && localStorage.getItem('libro.tarjeta') === '1'; } catch { /* sin almacenamiento: se mira cada vez */ }
+    if (recordada) { hay = true; return hay; }
+    try {
+      const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+      const info = gl?.getExtension('WEBGL_debug_renderer_info');
+      hay = Boolean(gl) && !(info && /SwiftShader|llvmpipe|softpipe|Software Rasterizer|Basic Render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    } catch { hay = false; }
+    try {
+      if (hay) localStorage.setItem('libro.tarjeta', '1');
+      else localStorage.removeItem('libro.tarjeta');
+    } catch { /* se volverá a mirar */ }
+    return hay;
+  }
+  /** Lo que se eligió en este aparato: «3d», «2d» o nada (lo de siempre: 3D si se puede). `?valle=` vale para una visita, y `?motor=` pide el dibujo. */
+  function valleElegido() {
+    const q = new URLSearchParams(location.search);
+    if (q.has('valle') || q.has('motor')) return q.get('valle') ?? '2d';
+    try { return localStorage.getItem('libro.tresd'); } catch { return null; }
+  }
+  // Mientras el valle en 3D llega se ve su foto, desde el primer pintado, y no el dibujo: `data-espera3d` (la quita tresd.js).
+  const elegido = valleElegido();
+  if (location.pathname !== '/login' && raiz.dataset.efectos === 'todos' && !ahorraDatos && !raiz.dataset.sin && elegido !== '2d' && (elegido === '3d' || tarjeta())) raiz.dataset.espera3d = '';
   // Una carga costosa puede ocupar más que la duración de la transición.
   // Esperar solo las entradas de este panel. Las animaciones ambientales
   // duran indefinidamente y los cambios rápidos cancelan la entrada previa.
@@ -106,7 +135,7 @@
       Promise.allSettled(entradas.map(a => a.finished)).then(fin);
     });
   }
-  window.libroEfectos = { preferencia, efectivo, ligero, fijar, alTerminar };
+  window.libroEfectos = { preferencia, efectivo, ligero, fijar, alTerminar, tarjeta, valleElegido };
 
   // Pausar lo que no se ve.
   const alVisibilidad = () => {

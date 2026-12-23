@@ -3,6 +3,7 @@
 // más `junto` (contar desde un sitio) y `reparto` ({ osos, cosas, sin }: quién sale y quién no). Sale en PNG.
 // Con `capas` salen láminas sueltas con el fondo transparente, para el libro que se abre (laminas.py): cada una es { de, a } (de qué
 // distancia a qué distancia de la cámara), con `cielo` si es la del fondo, o { solo: [actores] } para recortar a los osos sin suelo.
+// `pie` es lo que tapa la barra de abajo en la app: el encuadre se hace con lo de encima y el prado sigue por detrás.
 // Una lámina puede llevar su propia cámara (`p`, `o`, `fov`), también contada desde el centro del valle (`suelta`).
 import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -64,7 +65,7 @@ function reparte({ osos = [], cosas = [], sin = [], vacio }) {
   });
   for (const c of cosas) { const g = cosa({ ...c, p: [0, 0, 0] }); pon(g, c.p); }
 }
-window.abre = async (an, al, dia, capas) => {
+window.abre = async (an, al, dia, capas, pie = 0) => {
   v?.destruye();
   hechos.clear();
   puestos = [];
@@ -73,7 +74,7 @@ window.abre = async (an, al, dia, capas) => {
   lienzo = document.createElement('canvas');
   document.body.append(lienzo);
   const gl = capas ? lienzo.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: true }) : undefined;
-  v = await montar(lienzo, { caja: () => [an, al], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia, gl, alArmar: (a) => { armado = a; } });
+  v = await montar(lienzo, { caja: () => [an, al], pie: () => pie, hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia, gl, alArmar: (a) => { armado = a; } });
 };
 // \`junto\`: la cámara y lo que mira, contados desde un sitio del valle («tu», un refugio) en vez de desde el centro.
 /** Una cabina del teleférico: se busca por cómo gira. */
@@ -145,8 +146,8 @@ try {
   await p.waitForFunction(() => window.listo);
   let antes = '';
   for (const { nombre, an, al, dia = {}, foto, traza } of tomas) {
-    const clave = JSON.stringify([an, al, dia, Boolean(foto.capas)]);
-    if (clave !== antes) await p.evaluate(([w, h, d, c]) => window.abre(w, h, d, c), [an, al, dia, Boolean(foto.capas)]);
+    const clave = JSON.stringify([an, al, dia, Boolean(foto.capas), foto.pie]);
+    if (clave !== antes) await p.evaluate(([w, h, d, c, pie]) => window.abre(w, h, d, c, pie), [an, al, dia, Boolean(foto.capas), foto.pie]);
     antes = clave;
     const url = await p.evaluate((q) => window.toma(q), foto), guarda = (n, u) => writeFile(resolve(carpeta, `${n}.png`), Buffer.from(u.split(',')[1], 'base64'));
     if (Array.isArray(url)) for (const [i, u] of url.entries()) await guarda(`${nombre}-${i}`, u);

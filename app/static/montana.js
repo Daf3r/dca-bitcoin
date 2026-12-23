@@ -39,7 +39,7 @@ function azar(s) {
 }
 
 /** Composición según el tamaño: en móvil la cumbre baja para dejar el cielo al saldo. */
-function composicion(W, H, techo, pie, forma, portada, patio) {
+function composicion(W, H, techo, pie, forma, patio) {
   // techo: dónde acaba el texto del saldo; la cumbre y su etiqueta quedan por debajo.
   // En móvil y tablet el botón fijo «Anotar compra» ocupa los últimos ~90 px: el sendero empieza por encima (`pie`, 104 px).
   // Cuando la escena deja libre la franja de abajo para que se asomen las pestañas (campamento 17), el botón ya no flota sobre
@@ -59,7 +59,7 @@ function composicion(W, H, techo, pie, forma, portada, patio) {
     // salta al centro y se lleva el kiosco y la escuela por delante.
     const u = Math.min(W / 168, 2.4);
     const normal = Math.min(42 * u + 12, (H - sy) * .43);
-    const margen = portada || patio ? Math.max(normal, Math.min(altoAtrio(u, patio), (H - sy) * .62)) : normal;
+    const margen = patio ? Math.max(normal, Math.min(altoAtrio(u, patio), (H - sy) * .62)) : normal;
     const valle = Math.max(0, margen-pie, Math.min(H * 0.19, H - pie - sy - SUBIDA_MIN.tel));
     return { sx: W * 0.62, sy, base: [W * 0.14, H - pie - valle], vueltas: 5, ancho: 0.34, campos: 3, sol: [W * 0.86, Math.max(H * 0.47, techo + W * .12 + 6)], rs: W * 0.1, valle };
   }
@@ -1348,7 +1348,7 @@ export function dibujarMontana(host, opciones) {
   while (!planos.next().done) { /* completar en este turno */ }
 }
 
-function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantas = [], plantar = false, tocable = false, dibujarGuia = null, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false, portada = null }) {
+function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantas = [], plantar = false, tocable = false, dibujarGuia = null, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false }) {
   const W = Math.round(host.clientWidth), H = Math.round(host.clientHeight);
   if (!W || !H) return;
   const estilos = getComputedStyle(host);
@@ -1357,9 +1357,9 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   const columnaTV = host.id === 'montana' && document.documentElement.hasAttribute('data-tv')
     ? (document.getElementById('tv-ultimo')?.offsetWidth ?? 0) + W * .06 + 20 : 0;
   const textosCielo = cajasDeTexto(host); // (46) antes de escribir nada en la página
-  const forma = formaValle(W, H, !!portada);
+  const forma = formaValle(W, H);
   const patio = (tocable || ambiente) && !pelicula && host.id === 'montana';
-  const c = composicion(W, H, techo, pie, forma, !!portada, patio);
+  const c = composicion(W, H, techo, pie, forma, patio);
   const esc = escalaMontana(sats, c.campos);
   const rnd = azar(42);
   // Degradados de la escena (dirección «Hora dorada»): el cielo es continuo (sin franjas), la luz del astro se difumina y cada
@@ -1566,7 +1566,6 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // Con el saldo a un lado, el vapor puede pasar por detrás de la
   // franja de la meta. En vertical se reserva el ancho completo al saldo.
   const hayVia = H - horizonteVia >= 72 && (apaisado || via.via - 48 * via.k >= techo) && via.via + 4 < valle.canton.y;
-  portada?.(W, H, textosCielo[0]?.[3] ?? techo, via.via - 32 * via.k);
   if (hayVia) s = s.replace('<!--via-->', trenDeLaSierra(via, H));
   host.style.setProperty('--v-peri-d', `${f1(valle.aves.dist)}px`); // (22B) cuánto vuelan los pericos
   const solV = c.sol[0] >= c.sx ? 1 : -1;

@@ -42,7 +42,13 @@ try {
       await p.waitForSelector('#rf-instante[aria-valuetext^="00:00"]');
       assert.equal(await p.getAttribute('#d-refugio','data-franja'),'noche');
       assert.match(await hora.getAttribute('aria-valuetext'),/00:00/);
-      assert.notEqual(await fondo(),tarde);
+      // El cielo de la ventana es el de la hora: a mediodía no es el de medianoche.
+      const noche=await fondo();
+      await hora.fill('48');
+      await p.waitForSelector('#rf-instante[aria-valuetext^="12:00"]');
+      assert.notEqual(await fondo(),noche);
+      await hora.press('Home');
+      await p.waitForSelector('#rf-instante[aria-valuetext^="00:00"]');
       await hora.press('ArrowRight');
       await p.waitForSelector('#rf-instante[aria-valuetext^="00:15"]');
       await hora.press('End');

@@ -1,39 +1,6 @@
-import { osoPortada } from './arte-portada.js';
-import { abrirMontana, dibujarMontana } from './montana.js';
-import { instalarParallax } from './parallax.js';
-
+// La entrada: la foto del valle, el osito y el fondo los pone la hoja de estilos (447, 499). Aquí, el formulario.
 const $ = (id) => document.getElementById(id);
-const host = $('montana');
-const correo = $('l-correo');
-// La montaña ya conoce las cajas de la marca y de la vía. Medir de
-// nuevo aquí desplazaría el formulario en mitad de la primera pintura.
-function situarCorreo(w, h, marca, via) {
-  const arriba = Math.max(marca + 3, h * .19);
-  const alto = Math.floor(Math.min((via - arriba) * .9, h * .2, w * .22, 202));
-  correo.toggleAttribute('hidden', alto < 28);
-  correo.style.height = Math.max(alto, 0) + 'px';
-  correo.style.bottom = Math.round(h - arriba - alto) + 'px';
-}
-// El formulario funciona desde el primer cuadro. La portada recibe las
-// medidas del observador sin provocar otro cálculo del diseño al arrancar.
-let ancho = 0, alto = 0;
-const enFoto = 'portada3d' in document.documentElement.dataset; // (447) la foto y el osito los pone la hoja de estilos
-if (!enFoto) new ResizeObserver(([entrada]) => {
-  const w = Math.round(entrada.contentRect.width), h = Math.round(entrada.contentRect.height);
-  if (!w || !h || (ancho === w && Math.abs(alto - h) <= 2)) return;
-  const primera = !ancho;
-  ancho = w;
-  alto = h;
-  // Aquí no hay barra de Anotar. Dejar suelo al lago incluso cuando
-  // la portada es muy corta y comparte pantalla con el formulario.
-  const lateral = matchMedia('(max-height: 520px) and (min-aspect-ratio: 3/2)').matches;
-  const opciones = { sats: 0, meta: 1e5, inicio: 0, techo: 40, pie: 20, portada: lateral ? null : situarCorreo };
-  if (!primera) dibujarMontana(host,opciones);
-  else abrirMontana(host,opciones).then(instalarParallax);
-}).observe(host);
-
 const form = $('f-login');
-$('l-oso').innerHTML = enFoto ? '<i><b></b></i>' : osoPortada(true);
 
 // Con el teclado del teléfono abierto, el formulario entero (hasta Entrar y el error) debe verse:
 // se añade el alto del teclado como relleno y se sube lo justo para que quepa.

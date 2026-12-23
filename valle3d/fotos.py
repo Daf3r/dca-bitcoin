@@ -16,6 +16,8 @@ FOTOS = {
     'ruta-dia': (74, 1, 1, None), 'ruta-tarde': (74, 1.06, 1, None), 'ruta-noche': (74, 1.12, 1.02, None),
     'entrada-dia': (70, 1, 1, None), 'entrada-tarde': (70, 1.04, 1, None), 'entrada-noche': (70, 1.14, 1.02, None),
     'entrada-alta-dia': (70, 1, 1, None), 'entrada-alta-tarde': (70, 1.04, 1, None), 'entrada-alta-noche': (70, 1.14, 1.02, None),
+    # Lo que se ve mientras el valle en 3D llega (499): sin retoque, para que el valle vivo aparezca encima sin salto.
+    **{f'espera-{f}{k}': (68, 1, 1, None) for f in ('', 'alta-') for k in 'dia tarde noche alba'.split()},
     **{f'fiesta-{k}': (70, 1, 1, None) for k in 'flor amistad santa madre pizza padre feria patria nino libro millon cumple'.split()},
     **{f'fiesta-{k}': (70, 1.12, 1.02, None) for k in 'nuevo difuntos mercado halving'.split()},
     **{f'cima-{k}': (72, 1.1 if 'noche' in k else 1, 1, None) for k in 'dia tarde noche lluvia navidad navidad-tarde navidad-noche'.split()},

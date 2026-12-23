@@ -1324,14 +1324,6 @@ try {
       eq(await r.p.evaluate(() => [document.documentElement.dataset.sin ?? null, document.querySelectorAll('#montana > svg.capa').length]), [null, 3], 'medir: /medir?sin= vuelve a medir con todo');
       eq(r.consola, [], 'capas: consola limpia');
       await r.ctx.close();
-      // La entrada: la misma escena en capas (sin sesión).
-      const ctx = await navegador.newContext({ ...devices['iPhone 13'] });
-      const p = await ctx.newPage();
-      await p.addInitScript(() => { try { localStorage.setItem('libro.efectos', 'todos'); localStorage.setItem('libro.hora', '20'); } catch { /* sin almacenamiento */ } });
-      await p.goto(`${srv.url}/login`, { waitUntil: 'networkidle' });
-      await p.waitForTimeout(800);
-      eq(await p.evaluate(() => [document.querySelector('#montana > svg')?.getAttribute('role'), document.querySelectorAll('#montana > svg.capa').length]), ['img', 3], 'capas: la entrada también');
-      await ctx.close();
     } finally {
       srv.parar();
     }
@@ -2840,7 +2832,7 @@ try {
           const r = (s) => document.querySelector(s).getBoundingClientRect();
           const caja = r('.login-caja'), boton = r('.login-caja .guardar'), marca = r('.cima .marca');
           return { alto: innerHeight, cajaB: caja.bottom, cajaT: caja.top, cajaR: caja.right, botonH: boton.height, botonB: boton.bottom, marcaB: marca.bottom,
-            scrollY: document.documentElement.scrollHeight > innerHeight + 1, montanaX: r('.montana').left };
+            scrollY: document.documentElement.scrollHeight > innerHeight + 1 };
         });
         ok(e.botonB <= e.alto && e.cajaT >= 0 && e.botonH >= 47.5, `entrada acostada ${w}×${h}: el botón «Entrar» se ve entero y mide ${Math.round(e.botonH)} px`);
         ok(!e.scrollY, `entrada acostada ${w}×${h}: cabe sin bajar la página`);
@@ -6664,18 +6656,6 @@ try {
       ok(v.nodos <= 300 && v.total < 1100, `22 presupuesto con ballena: valle ${v.nodos}, escena ${v.total}`);
       await t.ctx.close();
     } finally { srv.parar(); srvB.parar(); }
-    // La entrada: el paisaje del valle sin nada de nadie (sin ventanas encendidas, árbol, piscuchas ni grabado).
-    const srvE = await servidor('anio');
-    try {
-      const ctx = await navegador.newContext({ ...devices['iPhone 13'] });
-      const p = await ctx.newPage();
-      await p.addInitScript(() => { try { localStorage.setItem('libro.hora', '20'); localStorage.setItem('libro.dia', '2026-10-20'); localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
-      await p.goto(`${srvE.url}/login`, { waitUntil: 'networkidle' });
-      await p.waitForTimeout(800);
-      const e = await p.evaluate(() => ({ canton: !!document.querySelector('.v-canton'), ventanas: document.querySelector('.v-luz')?.getAttribute('d') ?? null, arbol: !!document.querySelector('.v-arbol'), pis: document.querySelectorAll('.v-pis').length, grabado: !!document.querySelector('.v-grabado') }));
-      ok(e.canton && e.ventanas === '' && !e.arbol && e.pis === 0 && !e.grabado, '22 entrada: el pueblo está, pero sin ventanas encendidas, árbol del primer día, piscuchas ni grabado (sin datos de nadie)');
-      await ctx.close();
-    } finally { srvE.parar(); }
   });
 
   // ---------------------------------------------------------------- campamento 22B: el valle vivo, parte 2
@@ -6828,18 +6808,6 @@ try {
       ok(v.mar && v.vacas === 1, '22B lectora: el mismo valle (mar de niebla y vacas)');
       await t.ctx.close();
     } finally { srv.parar(); }
-    // La entrada: el mar de niebla y las vacas también (son paisaje, sin nada de nadie).
-    const srvE = await servidor('anio');
-    try {
-      const ctx = await navegador.newContext({ ...devices['iPhone 13'] });
-      const p = await ctx.newPage();
-      await p.addInitScript(() => { try { localStorage.setItem('libro.hora', '6'); localStorage.setItem('libro.dia', '2026-10-15'); localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
-      await p.goto(`${srvE.url}/login`, { waitUntil: 'networkidle' });
-      await p.waitForTimeout(800);
-      const e = await p.evaluate(() => ({ mar: !!document.querySelector('.v-mar-frente') && getComputedStyle(document.querySelector('.v-mar-frente')).display !== 'none', vacas: !!document.querySelector('.v-vaca'), mueve: document.documentElement.dataset.mueve }));
-      ok(e.mar && e.vacas && e.mueve === 'cruza', '22B entrada: el mar de niebla y las vacas también (paisaje, sin datos de nadie; a las 6 cruza el panadero, campamento 49)');
-      await ctx.close();
-    } finally { srvE.parar(); }
   });
 
   // ---------------------------------------------------------------- campamento 22C: el valle, de verdad (el pueblo delante, los campos, la ladera baja y la Navidad en toda la montaña)
@@ -6915,18 +6883,6 @@ try {
         await t.ctx.close();
       }
     } finally { srv.parar(); }
-    // La entrada en diciembre: el pueblo con su Navidad y las luminarias del sendero todas encendidas (no dicen nada de nadie).
-    const srvE = await servidor('anio');
-    try {
-      const ctx = await navegador.newContext({ ...devices['iPhone 13'] });
-      const p = await ctx.newPage();
-      await p.addInitScript(() => { try { localStorage.setItem('libro.hora', '21'); localStorage.setItem('libro.dia', '2026-12-24'); localStorage.setItem('libro.efectos', 'esenciales'); } catch { /* sin almacenamiento */ } });
-      await p.goto(`${srvE.url}/login`, { waitUntil: 'networkidle' });
-      await p.waitForTimeout(800);
-      const r = await p.evaluate(() => ({ pueblo: !!document.querySelector('.v-pueblo .v-ig-frente'), apagadas: (document.querySelector('.ns-off')?.getAttribute('d') || '').length, encendidas: ((document.querySelector('.ns-on')?.getAttribute('d') || '').match(/M/g) || []).length, ventanas: document.querySelector('.v-luz')?.getAttribute('d') ?? null }));
-      ok(r.pueblo && r.apagadas === 0 && r.encendidas > 0 && r.ventanas === '', `22C entrada: el pueblo y las luminarias, todas encendidas; sin ventanas de nadie (${JSON.stringify(r)})`);
-      await ctx.close();
-    } finally { srvE.parar(); }
   });
 
   // ---------------------------------------------------------------- campamento 23: tu camino, otra vez (tal día como hoy y la película del ascenso)
@@ -7442,22 +7398,6 @@ try {
         await tv.ctx.close();
       }
     } finally { srv.parar(); }
-
-    // ---- La entrada: los mismos osos (paisaje, sin nada de nadie: ni aurora ni gorrito), y nada tocado.
-    const sE = await servidor('anio');
-    try {
-      for (const [w, h] of [[390, 844], [1440, 900]]) {
-        const ctx = await navegador.newContext({ viewport: { width: w, height: h }, isMobile: w < 900, hasTouch: w < 900 });
-        const p = await ctx.newPage();
-        await p.addInitScript(() => { try { localStorage.setItem('libro.hora', '20'); localStorage.setItem('libro.dia', '2026-11-25'); localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
-        const consola = []; p.on('console', (m) => ['error', 'warning'].includes(m.type()) && consola.push(m.text()));
-        await p.goto(`${sE.url}/login`, { waitUntil: 'networkidle' }); await p.waitForTimeout(900);
-        const r = await p.evaluate(() => { const g = document.querySelector('#montana #m-osos.osos'); return { n: g ? g.querySelectorAll(':scope > .oso').length : 0, aurora: g?.classList.contains('con-aurora') ?? null, gorro: g?.querySelectorAll('.oso-gorro').length ?? null, caja: g ? (() => { const c = g.getBoundingClientRect(), f = document.querySelector('.login-caja')?.getBoundingClientRect(); return f ? c.left < f.right && c.right > f.left && c.top < f.bottom && c.bottom > f.top : false; })() : null }; });
-        eq(r, { n: 3, aurora: false, gorro: 0, caja: false }, `25·entrada ${w}×${h}: los tres osos, sin aurora ni gorrito y lejos del formulario`);
-        eq(consola, [], `25·entrada ${w}×${h}: consola limpia`);
-        await ctx.close();
-      }
-    } finally { sE.parar(); }
   });
 
   // ---------------------------------------------------------------- campamento 26: los osos en la interfaz (la lista y «Tu historia» sin compras, la bienvenida, las cartas y la guía)
@@ -8127,15 +8067,6 @@ try {
       const hilos = async (hora) => { const x = await entrar(navegador, anio, ADMIN, { hora, viewport: { width: 1440, height: 900 } }, conLs('2026-11-25', { 'libro.efectos': 'todos' })); await cerrar(x.p); const r = await pueblo(x.p); await x.ctx.close(); return r.hilos; };
       const [tarde, noche] = [await hilos(15), await hilos(23)];
       ok(tarde.length >= 2 && new Set(tarde).size === tarde.length && noche.length === tarde.length && new Set(noche).size === 1, `35: los hilos de las piscuchas, de tarde a cada osezno (${tarde.join(' · ')}) y de noche al poste del farol (${noche[0]})`);
-      // La entrada también enseña el pueblo de los osos (por la hora y el día; nada de la familia).
-      const ctx = await navegador.newContext({ ...devices['iPhone 13'] });
-      const pg = await ctx.newPage();
-      await pg.addInitScript(() => { try { localStorage.setItem('libro.hora', '15'); localStorage.setItem('libro.dia', '2026-10-14'); } catch { /* sin almacenamiento */ } });
-      await pg.goto(`${anio.url}/login`, { waitUntil: 'networkidle' });
-      await pg.waitForTimeout(800);
-      const ent = await pg.evaluate(() => ({ osos: (document.querySelector('.v-vecinos .v-vo-pie')?.getAttribute('d') ?? '').split('M').length - 1, gente: document.querySelectorAll('.v-gente').length }));
-      ok(ent.osos >= 6 && ent.gente === 0, `35: la entrada enseña a los vecinos osos de la tarde (${ent.osos})`);
-      await ctx.close();
     } finally {
       anio.parar();
     }
@@ -8219,15 +8150,6 @@ try {
         ok(/los vecinos son osos polares/.test(r.desc) && (de === 'día' ? r.oso !== 'none' : r.oso === 'none' && r.lampara !== 'none'), `38 de ${de}: la descripción dice que los vecinos son osos polares y el pescador del cayuco es un oso (de noche, solo su lámpara) (${r.oso}, ${r.lampara})`);
         await t.ctx.close();
       }
-      // La entrada enseña el pueblo de osos por la hora y el día, y nada de la familia: ninguna ventana encendida.
-      const ctx = await navegador.newContext({ ...devices['iPhone 13'] });
-      const pg = await ctx.newPage();
-      await pg.addInitScript(() => { try { localStorage.setItem('libro.hora', '21'); localStorage.setItem('libro.dia', '2026-09-16'); } catch { /* sin almacenamiento */ } });
-      await pg.goto(`${anio.url}/login`, { waitUntil: 'networkidle' });
-      await pg.waitForTimeout(800);
-      const e = await pg.evaluate(() => ({ vecinos: document.querySelectorAll('.v-vecinos path').length, luces: (document.querySelector('.v-pueblo .v-luz')?.getAttribute('d') ?? '').length, turno: document.documentElement.dataset.turno }));
-      ok(e.vecinos > 0 && e.luces === 0 && e.turno === 'fresca', `38 la entrada: los vecinos osos de su turno y ninguna ventana encendida (${JSON.stringify(e)})`);
-      await ctx.close();
     } finally {
       anio.parar();
     }
@@ -9054,8 +8976,6 @@ try {
     });
     // La tabla del tempo (campamento 39b): [un trozo único del selector, la animación, su duración]. Si alguien la vuelve a acortar, esto falla.
     const TABLA = [
-      // El correo vuela al ritmo del paisaje y la bufanda al del saludo.
-      ['#l-correo:not([hidden])', 'l-vuela', '16s'], ['#l-correo:not([hidden]) .l-fajin', 'l-sopla', '1.6s'],
       // La tabla incluye también las curvas --t-suave y --t-sale con duraciones fijas.
       ['.mes-cab details[open] .mes-peso', 'mes-detalle', '0.32s'],
       // Expedición · el volcán y el paseo, la luz, las tarjetas, el refugio y los osos.
@@ -11685,7 +11605,8 @@ try {
         localStorage.setItem('libro.dia', '2026-12-12');
         document.addEventListener('securitypolicyviolation', (e) => console.error(e.violatedDirective));
       });
-      const ruta = (modo) => p.goto(srv.url + '/login?motor=' + modo);
+      ok((await ctx.request.post(srv.url + '/api/login', { headers: { Origin: srv.url, 'X-Libro': '1' }, data: { usuario: ADMIN[0], clave: ADMIN[1] } })).ok(), '72 · con la sesión abierta');
+      const ruta = (modo) => p.goto(srv.url + '/?motor=' + modo);
       const gl = '#montana[data-motor="pixi"] > canvas.sierra-gl';
       const bosque = '#montana svg.par-medio > .pinar';
       const usarGL = () => p.waitForSelector(gl, { timeout: 10000 });
@@ -11733,10 +11654,7 @@ try {
       }
       await p.evaluate(() => document.querySelector('.sierra-gl').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
       await usarSVG();
-      await p.fill('#l-usuario', ADMIN[0]);
-      eq(await p.inputValue('#l-usuario'), ADMIN[0], 'tras perder WebGL, la entrada sigue funcionando');
-      await p.fill('#l-clave', ADMIN[1]);
-      await Promise.all([p.waitForURL('**/'), p.click('#l-entrar')]);
+      ok(/\d/.test(await p.innerText('#s-sats')), 'tras perder WebGL, el libro sigue funcionando');
       await p.setViewportSize({ width: 390, height: 844 });
       const geometria = () => p.evaluate(() => {
         const dato = (s) => document.querySelector(s).getAttribute('d');
@@ -13429,20 +13347,20 @@ try {
       await inicio.goto(`${srv.url}/login`);
       const entrarVisible = await inicio.evaluate(() => document.getElementById('l-entrar').getBoundingClientRect().bottom <= innerHeight);
       ok(entrarVisible,'86 · la acción de entrar cabe en 320 × 568');
-      const mangas = () => inicio.locator('#l-oso .op-brazo').evaluateAll((brazos) => brazos.map(b => getComputedStyle(b).opacity));
-      eq(await mangas(), ['0','0'], '399 · al llegar, una mano sostiene el farol');
+      // El osito de la entrada es una tira de fotos: el cuadro 6 es el de los ojos tapados (447).
+      const cuadro = () => inicio.evaluate(() => { const o = document.getElementById('l-oso'); return Math.round(-new DOMMatrix(getComputedStyle(o.querySelector('b')).transform).m41 / o.offsetWidth); });
+      eq(await cuadro(), 0, '399 · al llegar mira al frente');
       await inicio.focus('#l-usuario');
       await inicio.keyboard.press('Tab');
-      const gesto = await inicio.evaluate(()=>[document.activeElement.id, getComputedStyle(document.querySelector('#l-oso .op-manga')).opacity === '0',
-        document.querySelectorAll('#l-oso [data-sats]').length, document.querySelector('#l-oso').getAnimations({subtree:true}).length]);
-      eq(gesto,['l-clave',true,0,0],'86 · el pequeño se tapa los ojos por foco y respeta el movimiento reducido');
-      eq(await mangas(), ['1','1'], '399 · al enfocar la clave, ambas manos se levantan');
+      eq(await inicio.evaluate(()=>[document.activeElement.id, document.querySelectorAll('#l-oso [data-sats]').length, document.querySelector('#l-oso').getAnimations({subtree:true}).length]),
+        ['l-clave',0,0],'86 · el pequeño respeta el movimiento reducido');
+      eq(await cuadro(), 6, '86 · se tapa los ojos al enfocar la clave');
       await inicio.press('#l-ver','Enter');
       await inicio.focus('#l-usuario');
-      eq(await mangas(), ['1','1'], '399 · mantiene la mirada tapada mientras la clave está a la vista');
+      eq(await cuadro(), 6, '399 · mantiene la mirada tapada mientras la clave está a la vista');
       await inicio.press('#l-ver','Enter');
       await inicio.focus('#l-usuario');
-      eq(await mangas(), ['0','0'], '399 · vuelve al farol al ocultar y salir del campo');
+      eq(await cuadro(), 0, '399 · vuelve a mirar al ocultar y salir del campo');
       await inicio.press('#l-a-codigo','Enter');
       ok(await inicio.locator('#l-codigo').isVisible(),'86 · entra con el código por teclado');
       await inicio.close();

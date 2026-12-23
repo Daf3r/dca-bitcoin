@@ -1,4 +1,4 @@
-// (438) El valle en tres dimensiones, dentro de la app. Se pide solo si se elige, cuando la portada ya está lista, y se pinta encima del
+// (438) El valle en tres dimensiones, dentro de la app. Se pide cuando la portada ya está lista, y se pinta encima del
 // dibujo de siempre: si aquí no se puede (sin tarjeta gráfica, con ahorro de datos, sin efectos, en la tele), se queda el dibujo.
 import { $, R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { conAmbiente } from './movimiento.js';
@@ -7,7 +7,7 @@ import { enDock, irAPestana } from './pestanas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, fechaCorta, nombreHito, rangoEtapa } from './lib.js';
 import { CAMBIAN, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
-import { tresD } from './tresd.js';
+import { sigueLaTarjeta, tresD } from './tresd.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
 const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-sin');
@@ -161,6 +161,7 @@ function margen() {
 
 async function encender() {
   if (lienzo || fallos > 1 || !permitido() || !S.cargado) return;
+  if (!sigueLaTarjeta()) { fallos = 2; avisa(false); return; }
   const mio = Object.assign(document.createElement('canvas'), { className: 'valle-3d' });
   lienzo = mio;
   capa = Object.assign(document.createElement('div'), { className: 'v3-rotulos', hidden: true });

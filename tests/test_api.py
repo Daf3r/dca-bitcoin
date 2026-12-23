@@ -357,18 +357,13 @@ check(r.status_code == 200 and r.mimetype == "font/woff2" and "immutable" in r.h
 # Las imágenes de fondo del CSS también van con su versión (antes se revalidaban en cada carga) y, con ella, no cambian nunca
 _css0 = cl.get("/styles.css").get_data(as_text=True)
 check(f'url("/grano.png?v={V}")' in _css0 and f'url("curvas.svg?v={V}")' in _css0 and f'url("relieve.svg?v={V}")' in _css0 and not re.search(r"""url\(\s*["']?[^"')#?]*\.(?:png|svg|webp|woff2)["']?\s*\)""", _css0), "las imágenes del CSS van versionadas (y nada sin versión)")
-# La precarga del acceso debe usar las mismas URL que el CSS. De otro modo
-# el navegador pide el fondo otra vez al terminar de leer la hoja.
+# La precarga del acceso debe usar las mismas URL que el CSS: de otro modo el navegador pide la letra otra vez al terminar de leer la hoja.
 _acceso = anon.get("/login").get_data(as_text=True)
-_img_acceso = re.findall(r'<link rel="preload" href="([^"]+)" as="image"', _acceso)
-for _fondo in ("relieve.svg", "sotobosque.svg"):
-    _ref = f"{_fondo}?v={V}"
-    check(_img_acceso.count("/" + _ref) == 1 and f'url("{_ref}")' in _css0, f"entrada y fondo comparten {_fondo} versionado")
 for _fuente in ("fraunces", "bricolage"):
     _ref = f"/fonts/{_fuente}.woff2?v={V}"
     check(f'href="{_ref}" as="font" type="font/woff2" crossorigin' in _acceso and f'url("{_ref}")' in _tipos, f"entrada y tipos comparten {_fuente} versionada")
 _dibujos = []
-for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/relieve.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml"), ("/insignias.webp", "image/webp"), ("/capitulos.webp", "image/webp"), ("/sotobosque.svg", "image/svg+xml"), ("/cordal.svg", "image/svg+xml")):
+for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/relieve.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml"), ("/insignias.webp", "image/webp"), ("/capitulos.webp", "image/webp")):
     if _tipo == "image/svg+xml":
         _dibujos.append(_img)
     r = cl.get(f"{_img}?v={V}")
