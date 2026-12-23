@@ -12209,6 +12209,9 @@ try {
       await p.click('#ru-memoria');
       eq([await p.textContent('#ru-dia'), await p.locator('#ru-huellas button').count()], ['500k sats', 3], '83 · el diario de ascensos comienza en la llegada más reciente');
       const postal = p.locator('#ru-lamina canvas');
+      // La postal lleva una foto: mientras llega, el lienzo está ocupado (y todavía enseña lo de antes).
+      const pintada = () => p.waitForSelector('#ru-lamina canvas:not([aria-busy])');
+      await pintada();
       const limpia = await postal.evaluate((c) => c.toDataURL());
       ok(!/sats|BTC|20\d\d/.test(await postal.getAttribute('aria-label')), '83 · la postal sale sin datos por defecto');
       const [descarga] = await Promise.all([p.waitForEvent('download'), p.click('#ru-guardar')]);
@@ -12216,6 +12219,7 @@ try {
       eq([descarga.suggestedFilename(), bytes.readUInt32BE(16), bytes.readUInt32BE(20)], ['postal-del-valle.png', 1600, 1000], '83 · se descarga el PNG local a tamaño de impresión');
       ok(bytes.equals(Buffer.from(limpia.split(',')[1], 'base64')), '83 · la copia coincide con la vista previa');
       await p.check('#ru-incluir');
+      await pintada();
       ok((await postal.getAttribute('aria-label')).includes('500k sats') && await postal.evaluate((c, png) => c.toDataURL() !== png, limpia), '83 · añadir la meta cambia también el dibujo');
       await p.click('#ru-ant-dia');
       eq(await p.textContent('#ru-dia'), '250k sats', '83 · se puede volver al día de la meta anterior');
