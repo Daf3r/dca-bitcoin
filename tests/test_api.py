@@ -366,7 +366,7 @@ for _fuente in ("fraunces", "bricolage"):
     _ref = f"/fonts/{_fuente}.woff2?v={V}"
     check(f'href="{_ref}" as="font" type="font/woff2" crossorigin' in _acceso and f'url("{_ref}")' in _tipos, f"entrada y tipos comparten {_fuente} versionada")
 _dibujos = []
-for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/relieve.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml"), ("/insignias.webp", "image/webp"), ("/capitulos.svg", "image/svg+xml"), ("/orla.svg", "image/svg+xml"), ("/sotobosque.svg", "image/svg+xml"), ("/cordal.svg", "image/svg+xml")):
+for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/relieve.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml"), ("/insignias.webp", "image/webp"), ("/capitulos.webp", "image/webp"), ("/sotobosque.svg", "image/svg+xml"), ("/cordal.svg", "image/svg+xml")):
     if _tipo == "image/svg+xml":
         _dibujos.append(_img)
     r = cl.get(f"{_img}?v={V}")

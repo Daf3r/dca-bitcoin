@@ -6,7 +6,7 @@ import { recortePauta, fondoGaleria, emblemaHistoria, osoGaleria, posicionesCiel
 import { cargarCompras } from './datos.js';
 import { primeraPagina } from './arte-archivo.js';
 import { abrirHoja } from './hoja.js';
-import { abeto, claroDelBosque, panoramaBosque, postal } from './arte-postal.js';
+import { abeto, claroDelBosque, panoramaBosque, postal, retratoCronista } from './arte-postal.js';
 import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
 import { paisajeDeFecha } from './sala.js';
 import { abrirCarta } from './capsulas.js';
@@ -15,7 +15,7 @@ import { vineta } from './arte-editorial.js';
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
 import { tocarPasos } from './sonido.js';
 import { ico, medalla } from './iconos.js';
-import { pose, retratoCronista } from './arte-osos-poses.js';
+import { pose } from './arte-osos-poses.js';
 import { foto } from './foto.js';
 import { cumpleDeHoy, pintarTitulo } from './pintar.js';
 import { $, R, S, esAdmin, reducido, vozLibro } from './estado.js';
@@ -1550,7 +1550,7 @@ $('dh-bosque').addEventListener('toggle', () => {
   marcarMes();
 });
 fechaAlbum.addEventListener('change', () => { pintarPostal(); recordarPagina(); });
-$('dh-cambiar-oso').addEventListener('click', () => elegirCronista(pintarPostal));
+$('dh-cambiar-oso').addEventListener('click', () => elegirCronista(pintarPostal, Number(fechaAlbum.value.slice(5, 7))));
 $('t-anuario').addEventListener('click', () => {
   if (R.nCompras) abrirAnuario(actualizarMarca() ?? Number(hoyISO().slice(0, 4)));
 });

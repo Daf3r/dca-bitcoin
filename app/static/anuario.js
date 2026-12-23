@@ -3,8 +3,7 @@
 import { $, R, S } from './estado.js';
 import { abrirComprobante } from './comprobante.js';
 import { entero, fechaCorta, fechaHablada, hoyISO, libroAnual, medallas, semillero, ZONA } from './lib.js';
-import { retratoCronista } from './arte-osos-poses.js';
-import { arbolFamiliar, brote, postalFamiliar, relieveAnual } from './arte-postal.js';
+import { arbolFamiliar, brote, postal, postalFamiliar, relieveAnual, retratoCronista } from './arte-postal.js';
 import { abrirCarta } from './capsulas.js';
 import { cartaAbierta, insigniaPiedra, insigniaCumbre } from './arte-sellos.js';
 import { primeraVisita } from './cuaderno.js';
@@ -17,7 +16,7 @@ const nodo = (tag, texto) => {
   return el;
 };
 const CLAVE = 'libro.album.cronista';
-const OSOS = [['grande', 'Mayor'], ['chico', 'Pequeño'], ['mameluco', 'Mameluco']];
+const OSOS = [['grande', 'Mayor'], ['chico', 'Pequeño'], ['mameluco', 'Camisita']];
 const TELAS = [['rojo', 'Rojo'], ['azul', 'Añil'], ['verde', 'Jade'], ['oro', 'Miel']];
 function leerPreferencia() {
   let datos;
@@ -48,20 +47,30 @@ function opciones(caja, lista, campo, retrato) {
   }
   $(caja).append(bloque);
 }
-formulario.addEventListener('change', () => {
-  dialogo.dataset.panuelo = formulario.elements.color.value;
-});
+// La portada, tal como va a quedar. El oso nuevo se asoma detrás de la mesa.
+let mesDeMuestra = 1;
+function muestra() {
+  const { quien, color } = formulario.elements, vista = $('cr-vista');
+  dialogo.dataset.panuelo = color.value;
+  if (vista.firstElementChild?.getAttribute('data-quien') === quien.value && vista.dataset.mes === String(mesDeMuestra)) return;
+  vista.dataset.mes = String(mesDeMuestra);
+  vista.innerHTML = postal(0, mesDeMuestra, quien.value).replaceAll('po-farol', 'cr-farol');
+}
+formulario.addEventListener('change', muestra);
 $('cr-cancelar').addEventListener('click', () => dialogo.close('cancelar'));
-export function elegirCronista(alGuardar) {
+/** @param {() => void} alGuardar @param {number} mes el de la portada que se está viendo */
+export function elegirCronista(alGuardar, mes) {
   if (!formulario.elements.quien) {
     opciones('cr-osos', OSOS, 'quien', true);
     opciones('cr-colores', TELAS, 'color', false);
   }
   formulario.elements.quien.value = preferencia.quien;
   formulario.elements.color.value = preferencia.color;
-  dialogo.dataset.panuelo = preferencia.color;
+  mesDeMuestra = mes;
+  muestra();
   dialogo.returnValue = '';
   dialogo.addEventListener('close', () => {
+    $('cr-vista').replaceChildren();
     if (dialogo.returnValue !== 'guardar') return;
     preferencia = { quien: formulario.elements.quien.value, color: formulario.elements.color.value };
     try { localStorage.setItem(CLAVE, JSON.stringify(preferencia)); } catch { /* dura esta visita */ }
@@ -338,8 +347,7 @@ function pintarFamilia(anio) {
   const personas = S.familia?.personas ?? 0;
   const iniciales = [...(S.familia?.iniciales ?? '')].slice(0, personas);
   const arbol = $('an-arbol');
-  arbol.dataset.panuelo = preferencia.color;
-  arbol.innerHTML = arbolFamiliar(preferencia.quien, iniciales.length);
+  arbol.innerHTML = arbolFamiliar(iniciales.length);
   const frutas = arbol.querySelectorAll('.an-iniciales text');
   frutas.forEach((f, i) => { f.textContent = iniciales[i]; });
   $('an-tab-familia').hidden = !personas;

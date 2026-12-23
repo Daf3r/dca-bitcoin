@@ -221,7 +221,7 @@ async function comprobarAlbum(p, teclado) {
       const tinta=[pieza.getAttribute('fill'),pieza.getAttribute('stroke')].find(t=>t?.startsWith('url('));
       return !!el.querySelector(tinta.slice(4,-1));
     });
-    return [dentro,destinos,el.getAnimations({subtree:true}).some(a=>a.animationName==='po-llama')];
+    return [dentro,destinos,el.getAnimations({subtree:true}).some(a=>a.animationName==='po-farol')];
   });
   assert.deepEqual(lectura,[true,true,false],'lámina completa, tintas locales y llama en reposo sin efectos');
   const cordillera=await p.evaluate(async()=>{

@@ -12414,7 +12414,8 @@ try {
       await p.check('#cr-osos [value="chico"]');
       await p.check('#cr-colores [value="verde"]');
       await p.click('#d-cronista [value="guardar"]');
-      await p.waitForSelector('#dh-postal[data-panuelo="verde"] .oso-chico');
+      await p.waitForSelector('#dh-postal[data-panuelo="verde"] [data-quien="chico"]');
+      ok(/cronista-chiquitin-verde\.webp/.test(await p.locator('#dh-postal .cr-tira').evaluate((e) => getComputedStyle(e).backgroundImage)), '450 · la portada usa el retrato de ese oso con ese pañuelo');
       eq(await p.evaluate(() => JSON.parse(localStorage.getItem('libro.album.cronista'))), { quien: 'chico', color: 'verde' }, '84 · el equipo recuerda solo la elección de oso y pañuelo');
       await p.click('#dh-cambiar-oso');
       await p.check('#cr-colores [value="oro"]');
@@ -12510,7 +12511,7 @@ try {
       await p.locator('#dh-pinos button').nth(2).click();
       eq([await p.inputValue('#dh-fecha'), await p.textContent('#dh-mes')], ['2024-03-12', 'Marzo · 3,333 sats en 2 compras'], '84 · al elegir un pino se abre el recuerdo y se lee la cifra exacta');
       await p.evaluate(() => window.libroCielo.fijarHora(23));
-      ok(await p.locator('#dh-postal .oso-ojos').isVisible(), '84 · el cronista conserva los ojos de noche');
+      ok(await p.locator('#dh-postal .cr-tira').isVisible(), '84 · el cronista sigue en su mesa de noche');
       await p.click('#dh-bosque summary');
       await p.waitForSelector('#dh-pinos button', { state: 'detached' });
       await p.locator('#dh-postal').scrollIntoViewIfNeeded();

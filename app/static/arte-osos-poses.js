@@ -378,16 +378,6 @@ export function cronista(navidad, quien = 'grande') {
   </g>`;
 }
 
-export function retratoCronista(quien) {
-  const fondo=quien==='grande'?'#084651':quien==='chico'?'#2e6857':'#233768';
-  return `<svg class="oso-ilu an-retrato" viewBox="77 43 142 139" aria-hidden="true" focusable="false">
-    <rect x="77" y="43" width="142" height="139" rx="20" fill="${fondo}"/>
-    <path fill="#ffdf91" d="M98 51l2 6 5 2-5 2-2 6-2-6-5-2 5-2ZM207 129l1 5 5 2-5 1-1 5-2-5-5-1 5-2Z"/>
-    <path fill="#ffc97f" opacity=".28" d="M77 157 100 112 148 162 187 123 219 159V184H77Z"/>
-    ${cronista(false,quien)}
-  </svg>`;
-}
-
 /**
  * Una pose como <svg> decorativo. `tam`: el alto en px; `cumple`: el gorrito de cumpleaños del grande (en vez del gorro de Navidad);
  * `plantar`: false para no dibujar el paraguas ni la banderita al lado. Un nombre que no existe no dibuja nada.

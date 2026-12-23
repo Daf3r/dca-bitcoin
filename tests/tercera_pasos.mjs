@@ -35,7 +35,7 @@ try {
     await p.check('#cr-osos [value="chico"]');
     await p.check('#cr-colores [value="verde"]');
     await p.click('#d-cronista [value="guardar"]');
-    await p.waitForSelector('#dh-cara[data-panuelo="verde"] .oso-chico');
+    await p.waitForSelector('#dh-cara[data-panuelo="verde"] [data-quien="chico"]');
     assert.equal(await p.getAttribute('#dh-postal', 'data-panuelo'), 'verde');
     await p.click('#dh-previo');
     const anio = await p.innerText('#dh-anio');

@@ -1,6 +1,7 @@
 // El álbum de Historia. La ilustración recibe únicamente año y mes. No se
 // inyectan en ella importes, comentarios, identificadores ni nombres.
-import { cronista, paseoFamiliar } from './arte-osos-poses.js';
+import { paseoFamiliar } from './arte-osos-poses.js';
+import { foto } from './foto.js';
 
 // La paleta cambia con la época de la postal. Cada edición tiene su propia
 // tinta de fondo, reflejo, roca iluminada y ladera en sombra.
@@ -79,48 +80,6 @@ function orilla(epoca) {
 
 // Una estampa de latón para las cuatro estaciones, compartida con la Sala.
 // La luz, el vapor y los gestos siguen perteneciendo a la lámina animada.
-const revision = new URL(import.meta.url).searchParams.get('v');
-const orla = '/orla.svg' + (/^[a-f0-9]{12}$/.test(revision) ? '?v=' + revision : '');
-
-function luces() {
-  const bombillas = [[24,26],[63,37],[105,38],[148,29],[189,15]];
-  const puntos = bombillas.map(([x,y])=>`M${x-4} ${y}a4 5 0 1 0 8 0a4 5 0 1 0-8 0`).join('');
-  return `<path fill="none" stroke="#4e3842" stroke-width="2" d="M-8 12Q90 67 220-4"/>
-    <path class="po-astros" fill="#fff6bb" stroke="#ffb32b" stroke-width="5" stroke-opacity=".55" d="${puntos}"/>`;
-}
-
-function escritorio() {
-  return `<path fill="#684038" d="M-40 184H380V224H-40Z"/>
-  <path fill="#c9743d" d="M-40 180H380V216H-40Z"/>
-  <image class="po-orla" href="${orla}" width="420" height="224" x="-40"/>
-  <ellipse cx="154" cy="198" rx="112" ry="15" fill="#60322f" opacity=".75"/>
-  <path fill="#78332c" d="M52 207L79 179H222L251 208 155 216H141L52 211Z"/>
-  <path fill="#e6b178" d="M58 204L79 176 148 180 216 175 243 207 153 213 141 213 58 208Z"/>
-  <path fill="#fff4d4" d="M58 204L76 175Q105 168 148 180Q185 166 218 175L243 204Q186 199 148 210Q119 199 58 204Z"/>
-  <path fill="#e6c193" d="M148 180L139 178 144 208 148 210 152 185 168 175Z"/>
-  <path fill="#d34a38" d="M119 199L118 219 124 216 130 220 129 199Z"/>
-  <path d="M110 184l20 2m-30 3 32 2m-41 3 42 2m27-9 29-5m-29 10 24-4" fill="none" stroke="#ad8565" stroke-width="2.2" stroke-linecap="round"/>
-  <path fill="#fff8dd" class="po-hoja" d="M148 180Q185 166 218 175L243 204Q186 199 148 210Z"/>
-  <path fill="#16495a" stroke="#164355" stroke-width="2.5" d="M109 146Q85 141 76 157L73 175L100 185Q108 165 117 163Z"/>
-  <path fill="#fff0cd" stroke="#dda073" stroke-width="2" d="M76 181C70 161 101 155 108 173Q113 191 94 192Q79 193 76 181ZM87 184l1 7m8-6 1 6"/>
-  <g class="po-escribe">
-    <path fill="#16495a" stroke="#164355" stroke-width="2.5" d="M190 147Q209 139 223 157Q238 181 212 185L201 169L183 158Z"/>
-    <path fill="#482832" d="M183 196L188 183 197 191Z"/>
-    <path fill="#ffe0a1" d="M186 191L193 174 206 184 189 194Z"/>
-    <path fill="#db5632" d="M193 174L228 123 240 131 206 184Z"/>
-    <path fill="#ffc055" d="M195 175L229 124 234 127 200 179Z"/>
-    <path fill="#cf3144" d="M228 123L232 118Q242 117 244 126L240 132Z"/>
-    <path fill="#fff1d7" d="M226 125L230 120 243 129 239 135Z"/>
-    <path fill="#fff0cd" stroke="#dda073" stroke-width="2" d="M200 155Q211 146 224 157Q237 169 223 181Q208 191 198 179Q189 169 200 155ZM202 175l-4 4m11 1-3 4"/>
-  </g>
-  <ellipse fill="#783933" cx="292" cy="202" rx="32" ry="5"/>
-  <path fill="none" stroke="#ffe2ad" stroke-width="6" d="M305 178q25-1 15 12q-3 4-17 4"/>
-  <path fill="#166a68" d="M270 171Q268 204 290 203T310 171Z"/>
-  <path fill="#28968b" d="M287 181L306 178Q304 198 290 200Z"/>
-  <path fill="#ffe29e" d="M280 194L288 181 292 188 295 185 301 193Z"/>
-  <ellipse cx="290" cy="172" rx="20" ry="5.5" stroke="#ffe1ac" stroke-width="3" fill="#603529"/>
-  <path class="po-vapor" fill="none" stroke="#fff5d8" stroke-width="3" opacity=".85" stroke-linecap="round" d="M285 163c5-8-10-12-3-21m14 22c-6-9 9-11 2-20"/>`;
-}
 
 // El pie del tronco coincide con la base del mes. La copa crece hasta
 // el valor que asigna el álbum. Un mes vacío se queda sin árbol.
@@ -157,23 +116,23 @@ export function claroDelBosque() {
   </svg>`;
 }
 
-export function postal(anio, mes, quien = 'grande') {
+/** Los tres cronistas: cómo se guarda cada uno en el aparato y cuál de los ositos es. */
+export const CRONISTAS = { grande: 'guia', chico: 'chiquitin', mameluco: 'camisita' };
+const cual = (quien) => (Object.hasOwn(CRONISTAS, quien) ? quien : 'grande');
+
+/** La cara del cronista, con el pañuelo de quien lo contiene (`data-panuelo`). */
+export const retratoCronista = (quien) => `<i class="cr-retrato" data-quien="${cual(quien)}" aria-hidden="true"><b class="cr-tira"></b></i>`;
+
+// La portada del álbum: la plaza en 3D según la época del mes y, en la mesa, el cronista en su tira de cinco cuadros
+// (valle3d/retratos.mjs): 0 escribe, 1 parpadea, 2 y 3 la mano a cada lado del renglón, 4 levanta la vista.
+export function postal(_anio, mes, quien = 'grande') {
   const epoca = mes === 12 ? 'noche' : mes >= 9 ? 'tarde' : mes >= 5 ? 'lluvia' : 'oro';
-  const [alto, medio, bajo, agua, fondo, sombra, luz] = tintas[epoca];
-  const gradiente = (id, colores) => `<linearGradient id="po-${id}" x2="0%" y2="100%">${colores.map((color, i) => `<stop offset="${i / (colores.length - 1)}" stop-color="${color}"/>`).join('')}</linearGradient>`;
-  return `<svg aria-hidden="true" focusable="false" class="oso-ilu po-lamina" data-epoca="${epoca}" viewBox="0 0 420 224" preserveAspectRatio="xMidYMid slice">
-    <defs>${gradiente('cielo', [alto, medio, bajo])}${gradiente('roca', [luz, sombra])}${gradiente('agua', [agua, fondo])}</defs>
-    <path fill="url(#po-cielo)" d="M0 0H420V136H0Z"/>
-    ${cielo(epoca, 337 + (anio % 4) * 6)}
-    ${montes(anio)}
-    ${orilla(epoca)}
-    ${epoca === 'noche' ? luces() : ''}
-    <g transform="translate(40)">
-      ${cronista(epoca === 'noche', quien)}
-      ${escritorio()}
-    </g>
-    <path class="po-llama" fill="#fffde2" d="M54 182Q43 178 49 168Q51 164 51 157Q56 161 57 169L60 166Q66 178 54 182"/>
-  </svg>`;
+  return `<div class="po-lamina" data-epoca="${epoca}" data-quien="${cual(quien)}" aria-hidden="true">
+    ${foto(`album-${epoca}`, [960, 512], '', '', `<defs><radialGradient id="po-farol"><stop stop-color="#ffe9a8" stop-opacity=".8"/><stop offset=".4" stop-color="#ffc75a" stop-opacity=".3"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
+    <circle class="po-llama" cx="128" cy="416" r="88" fill="url(#po-farol)"/>
+    <path class="po-vapor" d="M484 412q-8-12 0-23t0-24M504 410q8-13 0-25t2-21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`)}
+    <i class="po-escribe"><b class="cr-tira"></b></i>
+  </div>`;
 }
 
 // 191 · El dibujo y su descarga nacen de la misma función. Las tres
@@ -224,51 +183,16 @@ export function postalFamiliar(motivo) {
   </svg>`;
 }
 
-// Un maquilishuat en flor. Cuelgan hasta ocho iniciales
-// sobre el follaje. Las letras se escriben con textContent en anuario.js.
-export function arbolFamiliar(quien, n) {
-  const ramas = [[157, 61], [247, 68], [76, 103], [315, 105], [204, 97], [105, 55], [284, 39], [194, 29]];
-  const frutos = ramas.slice(0, n).map(([x, y]) => `<g transform="translate(${x} ${y})">
-    <path stroke="#f7c77c" stroke-width="2" d="M0-24V0"/>
-    <circle cy="4" r="17" fill="#a84a42"/><circle r="17" fill="#ffeaa6" stroke="#cc7435" stroke-width="2"/>
+// Los tres ositos bajo el maquilishuat en flor, en 3D. De la copa cuelgan hasta ocho iniciales: las letras las escribe anuario.js con
+// textContent.
+export function arbolFamiliar(n) {
+  const ramas = [[112, 66], [166, 60], [68, 80], [206, 82], [138, 96], [92, 42], [188, 38], [142, 30]];
+  const petalo = (x, y, c, clase = '') => `<path class="an-petalo${clase}" fill="${c}" d="M${x} ${y}q-7-3-3-6 4-2 6 1 2 4-3 5Z"/>`;
+  return foto('arbol', [414, 232], 'an-maquilishuat', '', `<g class="an-iniciales">${ramas.slice(0, n).map(([x, y]) => `<g transform="translate(${x} ${y})">
+    <path stroke="#8a2f4c" stroke-width="1.6" d="M0-24V0"/>
+    <circle cy="3" r="17" fill="#8a2f4c" opacity=".45"/><circle r="17" fill="#fff3d6" stroke="#e9a230" stroke-width="2.4"/>
     <text y="5.5" text-anchor="middle"></text>
-  </g>`).join('');
-  const flores = Array.from({ length: 54 }, (_, i) => {
-    const x = Math.round(199 + (138 - i % 5 * 5) * Math.cos(i * 2.4));
-    const y = Math.round(93 + (64 - i % 7 * 7) * Math.sin(i * 2.4) - 25 * Math.cos((x - 200) / 70));
-    return `M${x} ${y}q-10-8-5 0q-3 8 5 2q10 4 5-3q1-7-5 1Z`;
-  }).join('');
-  return `<svg class="oso-ilu an-maquilishuat" viewBox="0 0 414 232" aria-hidden="true" focusable="false">
-    <circle cx="347" cy="57" r="40" fill="#edac61" opacity=".21"/><circle cx="347" cy="57" r="27" fill="#ffde95"/>
-    <path fill="#528484" d="M0 148L47 92 77 114 132 81 246 114 306 92 332 106 361 88 414 126V232H0Z"/>
-    <path fill="#ffeca5" d="M29 114L47 92 67 107 47 102 47 111 41 106Z M335 103L361 88 389 108 361 98 351 103 353 97Z"/>
-    <path fill="#226260" d="M0 106Q96 191 221 134Q316 165 414 116V232H0Z"/>
-    <path fill="#123e41" d="${arboleda(0, 414, (x) => 188 - 0.001 * (x - 194) ** 2, 33, 10, 5)}M0 144Q212 221 414 139V232H0Z"/>
-    <path fill="#8eaf55" d="M0 202Q169 146 414 187V232H0Z"/>
-    <path fill="#4d894d" d="M0 178Q117 213 414 173V232H0Z"/>
-    <path fill="#285d48" d="M0 205Q147 180 324 208L414 195V232H0Z"/>
-    <path fill="#235048" d="M74 135Q28 143 24 111Q17 82 53 72Q46 39 90 40Q111 12 156 27Q192-3 234 16Q299 0 304 40Q356 31 352 67Q402 90 361 115Q354 149 311 132Q266 159 240 137Q199 166 153 133Q115 164 74 135Z"/>
-    <path fill="#5f392e" d="M161 187Q213 163 157 128L99 109 68 83 122 100 165 112 145 76 159 52 162 86 193 117 204 72 237 47 220 96 220 118 260 101 287 71 277 98 325 79 301 110 243 131Q209 169 260 190L225 187 212 181 204 202 188 187 160 193Z"/>
-    <path fill="#ad6639" d="M163 187Q207 176 181 136L114 108 170 122 160 104 199 135 206 115 207 156 203 182 195 175Z M212 179L218 132 272 108 304 99 264 116 230 133 221 163 238 183Z"/>
-    <path fill="#834640" d="M52 117Q5 92 46 75Q42 48 82 37Q107 10 143 35Q168-2 205 16Q219-4 260 12Q307 1 315 39Q358 29 353 65Q386 67 381 99Q346 127 308 104Q275 121 258 99Q235 129 191 97Q165 113 127 95Q99 123 52 117Z"/>
-    <path fill="#d76266" d="M30 93Q21 69 67 65Q62 43 102 36Q117 19 141 31Q169 0 199 15Q227-4 263 12Q310 2 313 40Q358 28 351 61Q386 58 376 93Q342 116 313 87Q287 118 257 90Q223 111 190 88Q146 109 125 86Q91 115 66 94Q61 111 30 93Z"/>
-    <path fill="#fa938a" d="M54 66Q67 30 106 39Q121 14 149 36Q152 19 183 15Q215 9 232 21Q248-4 296 22Q318 14 324 44Q356 43 348 70Q326 79 300 59Q288 87 259 72Q221 93 217 68Q199 90 157 69Q118 89 103 60Q86 85 54 66Z"/>
-    <path fill="#ffe2aa" d="${flores}"/>
-    <g class="an-iniciales">${frutos}</g>
-    <path class="an-petalo" fill="#ffa99c" d="M72 117q-10-5-5 0q-1 6 5 3q7 2 4-4q1-4-4 1Z"/>
-    <path class="an-petalo an-petalo-d" fill="#ffc4ad" d="M254 108q-6-7-5 1q-4 5 4 2q9 3 5-4q1-6-4 1Z"/>
-    <path fill="#ffd675" d="M31 199l5-8 3 5 4-3-2 8ZM66 207l3-6 4 6 6-5-5 9ZM222 219l4-8 6 6 6-2-6 7ZM372 184l5-8 3 5 6-3-5 10Z"/>
-    <path fill="#ff9381" d="M18 177q-18-12-9 0q-2 9 8 4q12 5 6-5q7-10-5 1M129 184q-14-13-8-2q-4 13 7 5q13 6 6-5q4-13-5 2M270 182q-9-11-8 1q-3 8 7 3q14 6 6-3q6-8-5-1Z"/>
-    <g transform="translate(236 107) scale(.49)">
-      <ellipse cx="149" cy="219" rx="77" ry="12" fill="#194739"/>
-      ${cronista(false, quien)}
-      <path fill="#b84635" d="M86 163L147 180 211 163V211L148 221 86 211Z"/>
-      <path fill="#fff1be" d="M92 158L148 173 205 158V204L147 215 92 204Z"/>
-      <path fill="#936250" d="M146 172H151V216H146ZM100 171L133 179V183L100 175ZM100 183L127 190V194L100 187Z"/>
-      <path fill="#da8845" d="M158 204L175 182 181 189 190 179 204 196Z"/>
-      <circle cx="92" cy="184" r="13" fill="#eeb486"/><circle cx="205" cy="184" r="13" fill="#eeb486"/>
-    </g>
-  </svg>`;
+  </g>`).join('')}</g>${petalo(72, 122, '#ff9cc0')}${petalo(214, 118, '#ffb9d2', ' an-petalo-d')}`);
 }
 
 // La misma escala vertical en todos los meses del año. La línea de las

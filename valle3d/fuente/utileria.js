@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { mate } from './materiales.js';
 import { Modelo } from './util.js';
+import { brillo, halos } from './camino.js';
 
 const ORO = '#ffc94d', ORO2 = '#e9a230', MAD = '#9a5a30', MAD2 = '#7a4324', AZUL = '#24506c', CREMA = '#fff4de', ROJO = '#d93a32', NARANJA = '#f0812e';
 const { PI, cos, sin } = Math;
@@ -115,6 +116,28 @@ export const UTILERIA = {
       for (let i = 0; i < (k < 0 ? 7 : 4); i++) { const z = -10 + i * 3.3, x0 = 3.4, x1 = k < 0 ? 15 + ((i * 5) % 4) : 13 + ((i * 3) % 5); m.tubo([0, 0.33, 0.66, 1].map((u) => { const x = x0 + (x1 - x0) * u; return [k < 0 ? -21 + x : x, hoja(k < 0 ? 21 - x : x) + 0.12, z]; }), 0.34, i ? '#7d6a58' : NARANJA, { n: 5, tramos: 8 }); }
     }
     return malla(m);
+  },
+  /** La taza del cronista, con su chocolate y la montaña pintada. */
+  taza() {
+    const m = new Modelo();
+    m.torno([[0, 0], [8.4, 0], [9.6, 1.2], [10.4, 8], [10.8, 16], [10.2, 16.6], [9.4, 16], [9, 13.4], [0, 13.4]], (_x, y) => (y < 2.6 ? AZUL : y > 14.6 ? '#ffffff' : CREMA), { n: 34 }).cil(9.1, 9.1, 0.5, '#6b3a22', { y: 13.8, n: 30 });
+    m.tubo([[10, 13, 0], [16.4, 12.6, 0], [17, 6.4, 0], [9.6, 4, 0]], 1.7, CREMA, { n: 10, tramos: 18 });
+    // La montaña, pintada en la curva de la taza.
+    const g = new T.CylinderGeometry(10.75, 10.2, 11, 60, 26, true, -0.62, 1.24), f = g.attributes.position, monte = (x, y) => y < Math.max(5.6 - Math.abs(x + 1.6) * 1.35, 3.1 - Math.abs(x - 3.4) * 1.2);
+    g.translate(0, 8.6, 0);
+    m.pon(g, (x, y) => (f && monte(x, y - 4.4) ? NARANJA : CREMA));
+    return malla(m);
+  },
+  /** El farol de mano, encendido. */
+  farol() {
+    const m = new Modelo(), v = new Modelo(), H = '#2b3f4c';
+    m.torno([[0, 0], [11, 0], [11.6, 1.6], [9.4, 4.4], [8, 5], [0, 5]], H, { n: 30 }).torno([[0, 40], [2.4, 39.4], [3.4, 37], [9.6, 32], [10.2, 30], [8, 29.4], [0, 29.4]], H, { n: 30 }).esfera(1.7, ORO, { y: 41, n: 12 });
+    for (let i = 0; i < 4; i++) { const a = PI / 4 + (i * PI) / 2; m.tubo([[cos(a) * 8.2, 4, sin(a) * 8.2], [cos(a) * 9, 17, sin(a) * 9], [cos(a) * 8.2, 30.4, sin(a) * 8.2]], 0.62, ORO2, { n: 7, tramos: 8 }); }
+    m.tubo([[-9.6, 29, 0], [-11, 42, 0], [0, 52, 0], [11, 42, 0], [9.6, 29, 0]], 0.75, ORO2, { n: 8, tramos: 26 });
+    v.torno([[0, 5], [6.8, 5.4], [7.7, 17], [6.8, 29], [0, 29.4]], '#ffe6a6', { n: 28 });
+    const g = malla(m), luz = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
+    g.add(luz, halos([[0, 17, 0, 1.7]], '#ffb04a', 0.42));
+    return g;
   },
   /** La punta queda en el origen; el lápiz sube por Y. */
   lapiz() {
