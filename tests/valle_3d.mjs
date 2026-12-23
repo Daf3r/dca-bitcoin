@@ -45,11 +45,12 @@ const srv = await servidor('largo');
 let desde = Date.now();
 const tramo = (que) => { console.log(`  ${que}: ${((Date.now() - desde) / 1000).toFixed(0)} s`); desde = Date.now(); };
 
-/** Los vecinos: cada momento, sus caminatas, los animales y lo que cuesta dibujarlo. Se cuenta qué se dibujaría, sin pintar un solo píxel: es lo que tardaba. */
+/** Los vecinos: cada momento, sus caminatas, los animales y lo que cuesta dibujarlo. Se cuenta qué se dibujaría, sin pintar ni borrar un solo píxel (vaciar
+ * las sombras y el espejo en cada cuadro, sin tarjeta gráfica, era casi todo lo que tardaba). */
 async function losVecinos(b) {
   const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 1100, height: 700, hora: '10', config: { 'valle.precio': '0' } });
   await abrir('/?motor=svg');
-  await p.evaluate(() => { for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[f] = () => {}; });
+  await p.evaluate(() => { for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'clear', 'clearBufferfv', 'clearBufferfi', 'clearBufferiv', 'blitFramebuffer', 'invalidateFramebuffer']) WebGL2RenderingContext.prototype[f] = () => {}; });
   // Todos los turnos de un año entero, cada media hora.
   const { turnos, sabe, malos, pesa, tapados, campo, toca, trenes } = await p.evaluate(async () => {
     const C = window.libroCielo, turnos = new Set(), malos = [];
