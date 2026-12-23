@@ -126,14 +126,19 @@ try{
       // Probar el rebote entre extremos aunque el navegador salte
       // directamente al cuadro final en una máquina con mucha carga.
       if(!junto){
-        const rebote=await p.evaluate(()=>{
+        const rebote=await p.evaluate(async()=>{
           const nav=document.querySelector('#pestanas');
           const entrar=id=>nav.querySelector('[data-pestana="'+id+'"]').click();
           const ancho=()=>document.documentElement.scrollWidth-innerWidth;
+          // El farol se coloca en el cuadro siguiente al clic.
+          const cuadros=async()=>{for(let i=0;i<3;i++)await new Promise(requestAnimationFrame)};
           entrar('resumen');
-          for(const a of nav.getAnimations({subtree:true}))a.finish();
+          await cuadros();
+          // El farolero parpadea sin parar: eso no se termina.
+          for(const a of nav.getAnimations({subtree:true}))if(a.effect.getComputedTiming().endTime!==Infinity)a.finish();
           nav.getBoundingClientRect();
           entrar('movimientos');
+          await cuadros();
           const marcas=nav.getAnimations({subtree:true}).filter(a=>a.transitionProperty==='transform');
           if(!marcas.some(a=>a.effect.pseudoElement==='::before'))throw new Error('Sin indicador animado');
           let exceso=0;

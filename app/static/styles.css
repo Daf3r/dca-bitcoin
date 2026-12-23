@@ -1011,7 +1011,7 @@ html[data-cielo="noche"] .cs-sombra { display:inline; }
 #const-rango { font-weight:600; }
 #const-rango::first-letter { text-transform:uppercase; }
 #const-cuenta { color:var(--sube); font-weight:650; }
-.const-ficha { display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-rows:auto var(--toque); align-items:center; column-gap:3px; }
+.const-ficha { display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-rows:minmax(2.7rem,auto) var(--toque); align-items:center; column-gap:3px; }
 .const-flecha {
   width:var(--toque); aspect-ratio:1; border:1px solid var(--s3); border-radius:50%; background:var(--s2);
   color:var(--txt); cursor:pointer; display:grid; place-items:center;
@@ -1019,13 +1019,19 @@ html[data-cielo="noche"] .cs-sombra { display:inline; }
 .const-flecha::before { content:""; width:8px; height:8px; border-top:2px solid; border-left:2px solid; transform:translateX(1px) rotate(-45deg); }
 #sem-sig::before { transform:translateX(-1px) rotate(135deg); }
 .const-flecha[aria-disabled="true"] { opacity:.42; cursor:default; }
-.const-dato { min-height:2.7rem; text-align:center; text-wrap:balance; font-variant-numeric:tabular-nums; font-size:.875rem; overflow-wrap:anywhere; line-height:1.35; }
+.const-dato { text-align:center; text-wrap:balance; font-variant-numeric:tabular-nums; font-size:.875rem; overflow-wrap:anywhere; line-height:1.35; }
+/* Las flechas, siempre a media altura: no se mueven bajo el dedo al pasar de una semana con compras a una sin ellas. */
+.const-flecha { grid-row:1/-1; }
+#sem-ant { grid-column:1; }
+#sem-sig { grid-column:3; }
+#sem-det { grid-column:2; grid-row:1; }
+#sem-det:has(~ #sem-abrir[hidden]) { grid-row:1/-1; }
 #sem-det b, #sem-det span { display:block; }
 #sem-det b { font-size:.96rem; }
 #sem-det .cs-unidad { display:inline-block; margin:0; max-width:100%; color:inherit; }
 #sem-det i { font-style:normal; }
 #sem-det span { color:var(--txt2); margin-top:3px; }
-#sem-abrir { grid-column:1/-1; justify-self:center; min-height:var(--toque); border:0; background:none; padding:0 6px; font-family:inherit; font-size:.9rem; font-weight:650; color:var(--naranja-txt); cursor:pointer; }
+#sem-abrir { grid-column:2; grid-row:2; justify-self:center; min-height:var(--toque); border:0; background:none; padding:0 6px; font-family:inherit; font-size:.9rem; font-weight:650; color:var(--naranja-txt); cursor:pointer; }
 #sem-abrir::after { display:inline-block; content:""; width:6px; height:6px; border:solid currentColor; border-width:2px 2px 0 0; transform:rotate(45deg); margin-left:5px; }
 #const-hito { border-top:1px solid var(--s3); padding-top:14px; margin-top:5px; display:grid; gap:14px 16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
 .const-meta { display:grid; grid-template-rows:1fr auto; gap:8px; min-width:0; color:var(--naranja); }
@@ -1044,7 +1050,7 @@ html[data-cielo="noche"] .cs-sombra { display:inline; }
   #sem-det b { font-size:.86rem; }
   #sem-det .cs-unidad { display:block; }
   #sem-det i { display:none; }
-  .const-dato { min-height:4.8rem; }
+  .const-ficha { grid-template-rows:minmax(4.8rem,auto) var(--toque); }
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"]:not([data-discreto]) #const-mirador.activo .cs-foto {
@@ -14089,6 +14095,8 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
 #dh-memoria [data-abrir]:is(:hover,:focus-visible) { background:color-mix(in srgb,var(--naranja) 76%,#fff); }
 #dh-v-linea > .dh-sec { border:0; border-radius:0; background:transparent; border-top:1px solid var(--rv-filete); }
 #dh-v-linea > .dh-sec > summary { min-height:max(56px,var(--toque)); padding:10px 32px 10px 4px; gap:6px; }
+/* La cuenta es un número corto: cabe al lado del título también en el teléfono. */
+@media (max-width: 699px) { @container (max-width: 21rem) { #dh-v-linea > .dh-sec > summary { grid-template-columns:minmax(0,1fr) auto; } #dh-v-linea > .dh-sec > summary > .dh-n { justify-self:end; } } }
 #dh-v-linea > .dh-sec > summary::after { right:10px; border-color:var(--rv-menta); }
 #dh-v-linea .dh-sec-t { letter-spacing:-.015em; flex:1; font:710 1.01rem/1.27 var(--sans); }
 #dh-v-linea .dh-sec-t svg { flex:none; }

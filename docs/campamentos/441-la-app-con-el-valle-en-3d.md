@@ -23,7 +23,7 @@
 | 456 | **Cuaderno de campo** con quince animales y su paseo nocturno | `cuaderno.js` |
 | 457 | **«Dos años en el valle»**: el mismo prado de día y de noche, un pino por mes con compras y el refugio en su etapa | `arte-postal.js: panoramaBosque` |
 | 458 | **La milpa del valle**, con sus cinco etapas y su faena; los azacuanes de octubre y abril, y el pez que salta. La milpa es el séptimo lugar del recorrido; en el teléfono, su barra enseña los dibujos y solo el nombre del elegido | `temporada.js`, `dia-3d.js: cartelDeMilpa` |
-| 459 | **Pulso de la red**: el maquinista, el oso del vagón de carga y el del reloj de la emisión son retratos del valle, blancos. La barra de «Para estar en cero» lleva su marca en cada etiqueta | `arte-red.js: retrato` |
+| 459 | **Pulso de la red**: el maquinista, el oso del vagón de carga y el del reloj de la emisión son retratos del valle, blancos. La barra de «Para estar en cero» lleva su marca en cada etiqueta | `arte-red.js: retrato`. En Constancia, las flechas de la semana quedan a media altura y no se mueven; en Recuerdos, la cuenta de cada fila va a la derecha también en el teléfono |
 
 ## Las fotos
 
