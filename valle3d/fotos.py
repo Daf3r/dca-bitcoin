@@ -37,6 +37,8 @@ FOTOS = {
     **{f'bosque-{f}-{h}': (74, 1.12 if h == 'noche' else 1, 1, None) for f in range(5) for h in ('dia', 'noche')},
     # Los gráficos dentro del valle (464).
     'dolar-dia': (72, 1, 1, None), 'dolar-tarde': (72, 1.04, 1, None), 'dolar-noche': (72, 1.14, 1.02, None),
+    # El puente de «Pulso de la red», sin el sol ni la luna (quedan a la derecha del corte): el astro lo pone la app, con la fase de esa noche.
+    'via-dia': (80, 1, 1, (0, 0, 1254, 760)), 'via-tarde': (80, 1.04, 1, (0, 0, 1254, 760)), 'via-noche': (80, 1.14, 1.02, (0, 0, 1254, 760)),
     # Fondos de pantalla (fondos.json): van a tamaño completo porque se descargan.
     **{f'fondo-{k}{x}': (76, 1.14 if 'noche' in k else 1.04 if 'azul' in k else 1, 1, None)
        for k in 'alba alba-navidad dia dia-navidad ocaso ocaso-navidad azul azul-navidad noche noche-navidad'.split() for x in ('', '-alta')},
@@ -120,7 +122,7 @@ if all(os.path.exists(os.path.join(sys.argv[1], f'foto-fauna-{n}.png')) for n in
     print('especies', tira.size)
 
 # Los tres osos de «Pulso de la red», el de la cabecera del Observatorio y el guía de los refugios (red.json, con `retratos.mjs`), recortados a lo que se ve en cada dibujo.
-for k, caja, ancho in (('maquinista', (140, 112, 728, 722), 240), ('carga', (108, 112, 768, 840), 240), ('telescopio', (192, 156, 924, 790), 300),
+for k, caja, ancho in (('carga', (108, 112, 768, 840), 240), ('telescopio', (192, 156, 924, 790), 300),
                        ('astronomo', (59, 32, 696, 818), 180), ('viajero', (18, 0, 577, 720), 280), ('llega', (52, 0, 641, 720), 295)):
     ruta = os.path.join(sys.argv[1], f'oso-{k}.png')
     if os.path.exists(ruta):
@@ -142,6 +144,27 @@ for h in ('dia', 'noche'):
     if os.path.exists(ruta):
         Image.open(ruta).convert('RGBA').crop((14, 26, 306, 356)).save(os.path.join(APP, f'foto-cabina-{h}.webp'), quality=84, alpha_quality=92, method=6)
         print('cabina', h)
+# La baranda del puente, aparte, para que el tren pase por detrás: sale de la misma foto. Los barrotes se buscan en la de día, columna por columna.
+VIA = [os.path.join(APP, f'foto-via-{h}.webp') for h in ('dia', 'tarde', 'noche')]
+if os.path.exists(os.path.join(sys.argv[1], 'foto-via-dia.png')) and all(map(os.path.exists, VIA)):
+    dia = Image.open(os.path.join(sys.argv[1], 'foto-via-dia.png')).convert('RGB').crop((0, 0, 1254, 760))
+    def barrote(x):
+        r, g, b = (sum(v) / 12 for v in zip(*(dia.getpixel((x, y)) for y in range(637, 649))))
+        return max(0, min(255, round((r + g - 268) * 5)))
+    mascara = Image.new('L', (1254, 45), 255)
+    for x in range(1254):
+        mascara.paste(barrote(x), (x, 7, x + 1, 31))
+    for ruta in VIA:
+        tira = Image.open(ruta).convert('RGB').crop((0, 627, 1254, 672))
+        tira.putalpha(mascara)
+        tira.save(ruta.replace('.webp', '-baranda.webp'), quality=80, alpha_quality=90, method=6)
+    print('baranda')
+# El tren: la locomotora, su maquinista (aparte, para que salude) y los vagones. Todos en el mismo cuadro de 6 × 4 metros.
+for k in [f'{k}-{h}' for k in 'loco maq piedra bronce vacia llena'.split() for h in ('dia', 'noche')] + ['vapor']:
+    ruta = os.path.join(sys.argv[1], f'tren-{k}.png')
+    if os.path.exists(ruta):
+        Image.open(ruta).convert('RGBA').save(os.path.join(APP, f'foto-tren-{k}.webp'), quality=84, alpha_quality=92, method=6)
+        print('tren', k)
 
 # (461) Las cabeceras de los meses en Movimientos: un detalle de la fiesta de cada mes, en una sola tira. Sale de las fotos ya hechas
 # (las de fiestas y las de estaciones); x, y y ancho, sobre un cuadro de 540 px.

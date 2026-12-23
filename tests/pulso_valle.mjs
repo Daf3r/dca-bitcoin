@@ -28,12 +28,16 @@ try{
       if (width===390) {
         const sol=tarjeta.locator('#red-sierra .re-sol');
         const luna=tarjeta.locator('#red-sierra .re-luna');
+        // 464 · El puente, el tren y los que esperan son fotos: con cada luz, la suya.
+        const fotos=()=>tarjeta.evaluate(e=>[['.red-tren','::before'],['.red-tren','::after'],['.re-maquina'],['.red-carro.ultimo'],['.red-cubo-p','::after']]
+          .map(([s,q])=>getComputedStyle(e.querySelector(s),q).backgroundImage.match(/foto-([a-z-]+)\.webp/)?.[1]));
         assert.ok(await sol.isVisible());
+        assert.deepEqual(await fotos(),['via-dia','via-dia-baranda','tren-loco-dia','tren-bronce-dia','tren-llena-dia']);
         const cambiarHora=h=>p.evaluate(h=>window.libroCielo.fijarHora(h),h);
         await cambiarHora(21);
         await p.waitForSelector('#red[data-luz="noche"] #re-fase .astro',{state:'attached',timeout:4000});
         assert.ok(await luna.isVisible() && !await sol.isVisible());
-        assert.ok(await tarjeta.locator('#red-carga .re-luna').isVisible());
+        assert.deepEqual(await fotos(),['via-noche','via-noche-baranda','tren-loco-noche','tren-bronce-noche','tren-llena-noche']);
         const fase=await tarjeta.evaluate(async el=>{
           const {luna}=await import(document.querySelector('link[href^="/montana.js"]').href);
           const g=document.createElementNS('http://www.w3.org/2000/svg','g');
@@ -62,6 +66,7 @@ try{
         await cambiarHora(16.5);
         await p.waitForSelector('#red[data-luz="ocre"] #red-sierra .re-sol');
         assert.ok(!await luna.isVisible());
+        assert.equal((await fotos())[0],'via-tarde');
         await cambiarHora(null);
         await p.waitForSelector('#red[data-luz="dia"] #red-sierra .re-sol');
       }
@@ -80,16 +85,18 @@ try{
       await astro.waitFor();
       const disco=await astro.boundingBox();
       assert.ok(Math.abs(disco.width-disco.height)<.6,'El astro conserva su diámetro con cualquier alto de la tarjeta');
-      const arboleda=await p.locator('#red-sierra svg').evaluate(svg=>{
-        const area=svg.viewBox.baseVal, dibujo=svg.getBBox();
-        const marco=svg.parentElement.getBoundingClientRect();
-        const contenido=[...svg.children].every(e=>{
-          const r=e.getBoundingClientRect();
-          return !r.width || (r.left>=marco.left-1 && r.right<=marco.right+1);
-        });
-        return contenido && dibujo.x>=area.x && dibujo.x+dibujo.width<=area.width;
+      // 464 · El tren: un vagón por bloque de la última hora, con la altura que dio el nodo; el último, en bronce y a la vista. Los que no
+      // caben se guardan del lado de la locomotora, nunca del otro. Ningún vagón se sale del puente ni se encima con otro.
+      const tren=await p.locator('.red-tren').evaluate(e=>{
+        const via=e.getBoundingClientRect(), carros=[...e.querySelectorAll('.red-carro')].filter(c=>c.offsetWidth), cajas=carros.map(c=>c.getBoundingClientRect());
+        const placas=carros.map(c=>c.firstChild).map(b=>[b.scrollWidth<=b.clientWidth+1,b.textContent]);
+        return {n:carros.length,placas,ultimo:carros.at(-1).classList.contains('ultimo'),bronces:e.querySelectorAll('.ultimo').length,
+          dentro:cajas.every(r=>r.right-r.width*.08<=via.right+1 && r.left>=via.left),
+          seguidos:cajas.every((r,i)=>!i || Math.abs(r.left-cajas[i-1].left-r.width*4.9/6)<1),
+          riel:new Set(cajas.map(r=>Math.round(r.bottom))).size};
       });
-      assert.ok(arboleda,'Los pinos caben en el dibujo incluso al estirarlo a todo el ancho');
+      assert.ok(tren.n>=3 && tren.ultimo && tren.bronces===1 && tren.dentro && tren.seguidos && tren.riel===1,JSON.stringify(tren));
+      assert.deepEqual(tren.placas,Array.from({length:tren.n},(_,i)=>[true,(978410-tren.n+i).toLocaleString('en-US')]));
       const puentes=p.locator('#red-hora');
       assert.equal(await puentes.locator('.re-puente').count(),1);
       assert.equal(await puentes.locator('use').count(),8);
@@ -101,7 +108,8 @@ try{
       assert.equal(await horas.count(),8);
       assert.match(await horas.first().innerText(),/^\d\d:\d\d:\d\d$/);
       await puente.press('Enter');
-      if(width===390)assert.ok(alto<800,alto);
+      // El tren entero, con su puente, ocupa algo más que la locomotora de antes: la tarjeta sigue cabiendo en una pantalla de 844.
+      if(width===390)assert.ok(alto<830,alto);
       if(width===320)assert.equal(await p.locator('.re-conductor').evaluate(e=>e.getAnimations({subtree:true}).length),0);
       await p.locator('#red-calculo summary').press('Enter');
       const tam=p.locator('#red-vb'),importe=p.locator('#red-total');
@@ -139,6 +147,10 @@ try{
         assert.ok(await p.isHidden('#red-t'));
         assert.equal(await p.innerText('#red-v'),'1,000,000');
         assert.ok(await p.locator('#red').evaluate(el=>el.classList.contains('llega')));
+        // El tren se va, vuelve y lo trae: sin horas en los datos, un solo vagón con la altura del último.
+        await p.waitForFunction(()=>document.querySelectorAll('.red-carro').length===1 &&
+          !document.getElementById('red-convoy').getAnimations({subtree:true}).some(a=>!a.animationName),null,{timeout:20000});
+        assert.equal(await p.locator('.red-carro.ultimo').textContent(),'1,000,000');
         await medir();
         await cambiar({comisiones:null,cola:{total:1,bloques:[{lleno:.5,mediana:1,tx:19}]}});
         assert.ok(await p.isVisible('#red-cola'));
@@ -156,7 +168,7 @@ try{
         assert.equal(await tarjeta.getAttribute('data-luz'),'noche','no redibujar la estación oculta');
         await p.click('#pestanas [data-pestana=graficos]');
         await p.waitForSelector('#red[data-luz="dia"] #red-sierra .re-sol');
-        assert.ok(await p.isHidden('#red-carga .re-luna'));
+        assert.ok(await p.isHidden('#red-sierra .re-luna'));
       }
       console.log('OK · Pulso',width,alto);
     }finally{await cerrar()}

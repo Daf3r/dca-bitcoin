@@ -199,6 +199,7 @@ function pintarEstacion() {
   const red=$('red'), luz=$('guia-luz'), postal=$('guia-postal');
   $('red-sierra').innerHTML=sierra;
   $('red-motor').innerHTML=locomotora;
+  $('red-convoy').insertAdjacentHTML('beforeend',[5,6,7,8,9].map(n=>`<i class="red-carro${n===9?' ultimo':''}"><b>978,40${n}</b></i>`).join(''));
   $('red-fondo').innerHTML=observatorio;
   const puntos=[4,18,27,39,53].map(min=>({x:1-min/60,ultimo:min===4}));
   $('red-hora').innerHTML=viaducto(puntos,latidoUltimaHora(puntos,324,12));

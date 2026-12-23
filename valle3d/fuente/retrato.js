@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { animal } from './animales.js';
 import { pinoDelMes } from './bosque.js';
-import { cabinaDeCable } from './graficos.js';
+import { cabinaDeCable, locomotora, tolva, vagonDeBloque, vapor } from './graficos.js';
 import { calidad, grosor, oso, QUIENES } from './osos.js';
 import { TOMA } from './gestos.js';
 import { U } from './materiales.js';
@@ -40,9 +40,10 @@ borde.renderOrder = -9;
 const hechos = new Map();
 /** Un pino de «Dos años en el valle» (`bosque:0` a `bosque:4`), con el trato de un oso. */
 const arbol = (k) => { const obj = pinoDelMes(k); obj.scale.setScalar(K); return { obj, anima() {} }; };
-/** Una pieza de los gráficos (`cabina`), a la escala de un oso de 100. */
+/** Una pieza de los gráficos (`cabina`, `locomotora`, `piedra`…), a la escala de un oso de 100. */
+const PIEZAS = { cabina: cabinaDeCable, locomotora, piedra: () => vagonDeBloque(false), bronce: () => vagonDeBloque(true), 'tolva-vacia': () => tolva(false), 'tolva-llena': () => tolva(true), vapor };
 const pieza = (k) => {
-  const { obj, corte } = { cabina: cabinaDeCable }[k]();
+  const { obj, corte } = PIEZAS[k]();
   obj.scale.setScalar(25 * K);
   obj.userData.corta?.(corte * 25 * K);
   return { obj, anima() { if (obj.userData.luz) obj.userData.luz.intensity = 9 * U.uNoche.value; } };
@@ -77,9 +78,9 @@ const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 
 };
 /**
  * Una lista de osos: `[{ quien, x, y, z, s, ry, t, pose, fase, prendas, manos, da, junto, guarda }]`. `manos`: la postura de cada patita; `da`:
- * `[lado, cosa]`, lo que lleva en ella; `junto`: lo que está a su lado, en sus medidas. `vista` = { an, al, x, y, d, sube, gira }.
+ * `[lado, cosa]`, lo que lleva en ella; `junto`: lo que está a su lado, en sus medidas. `vista` = { an, al, x, y, d, sube, gira, lente }.
  */
-window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.12, gira = 0, k = 1, linea = 0.0014, tapa, noche = false } = {}) => {
+window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.12, gira = 0, k = 1, linea = 0.0014, tapa, noche = false, lente = 20 } = {}) => {
   luces(noche);
   if (tapa) {
     borde.scale.set(20, 6, 4);
@@ -89,6 +90,7 @@ window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.
   r.setPixelRatio(1);
   r.setSize(an * k, al * k);
   cam.aspect = an / al;
+  cam.fov = lente;
   [x, y, d] = [x * K, y * K, d * K];
   cam.position.set(x + Math.sin(gira) * d, y + d * sube, Math.cos(gira) * d);
   cam.lookAt(x, y, 0);
@@ -96,6 +98,10 @@ window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.
   grosor.value = linea;
   const puestos = lista.map((q) => {
     const o = dame(q.quien, q.fase ?? 0, q.prendas);
+    // `hueco`: no se pinta, pero tapa lo que tiene detrás. Así una misma escena sale en dos piezas que encajan.
+    o.obj.traverse((c) => { if (c.isMesh && (q.hueco || c.userData.hueco)) { c.userData.hueco = !!q.hueco; c.material.colorWrite = !q.hueco; c.renderOrder = q.hueco ? -9 : 0; } });
+    // `corta`: lo que quede más abajo no sale (el maquinista, asomado al borde de su ventana).
+    if (q.corta) o.obj.traverse((c) => { if (c.isMesh) { c.material.clipShadows = true; c.material.clippingPlanes = [new T.Plane(new T.Vector3(0, 1, 0), -q.corta * K)]; } });
     o.obj.position.set(q.x ?? 0, q.y ?? 0, q.z ?? 0).multiplyScalar(K);
     o.talla ??= o.obj.scale.x;
     o.obj.scale.setScalar(o.talla * (q.s ?? 1));
