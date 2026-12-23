@@ -65,6 +65,7 @@ export class Modelo {
     this.partes = [];
     this.m = new T.Matrix4();
     this.hueso = 0;
+    this.detalle = 1; // menos de 1 quita cortes a todo lo redondo
   }
   /** Todo lo que se ponga dentro de `f` queda movido, girado y a escala. */
   en({ x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, sx = s, sy = s, sz = s }, f) {
@@ -74,13 +75,17 @@ export class Modelo {
     this.m = antes;
     return this;
   }
+  redondo(n) {
+    return Math.max(5, Math.round(n * this.detalle));
+  }
   pon(geo, color, donde = {}) {
     let g = geo.index ? geo : geo.clone();
     if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);
     g = g.clone();
     for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
     const n = g.attributes.position.count, p = g.attributes.position, c = new Float32Array(n * 3);
-    if (typeof color === 'string') {
+    if (color instanceof Float32Array) c.set(color);
+    else if (typeof color === 'string') {
       col.set(color);
       for (let i = 0; i < n; i++) col.toArray(c, i * 3);
     } else if (Array.isArray(color)) {
@@ -112,13 +117,13 @@ export class Modelo {
     return this.pon(bloque(w, h, d, o.r ?? Math.min(w, h, d) * 0.16), color, o);
   }
   cil(r0, r1, h, color, o = {}) {
-    return this.pon(new T.CylinderGeometry(r1, r0, h, o.n ?? 16, 1, o.abierto ?? false), color, o);
+    return this.pon(new T.CylinderGeometry(r1, r0, h, this.redondo(o.n ?? 16), 1, o.abierto ?? false), color, o);
   }
   esfera(r, color, o = {}) {
-    return this.pon(new T.SphereGeometry(r, o.n ?? 16, o.m ?? Math.round((o.n ?? 16) * 0.7)), color, o);
+    return this.pon(new T.SphereGeometry(r, this.redondo(o.n ?? 16), o.m ?? Math.max(4, Math.round((o.n ?? 16) * 0.66 * this.detalle))), color, o);
   }
   torno(puntos, color, o = {}) {
-    return this.pon(new T.LatheGeometry(puntos.map(([x, y]) => new T.Vector2(x, y)), o.n ?? 24), color, o);
+    return this.pon(new T.LatheGeometry(puntos.map(([x, y]) => new T.Vector2(x, y)), this.redondo(o.n ?? 24)), color, o);
   }
   tubo(puntos, r, color, o = {}) {
     const c = new T.CatmullRomCurve3(puntos.map((p) => new T.Vector3(...p)), o.cerrado ?? false);
@@ -164,17 +169,15 @@ function bloque(w, h, d, r) {
   const k = `b${w},${h},${d},${r}`;
   if (guardadas.has(k)) return guardadas.get(k);
   r = Math.min(r, w / 2, h / 2, d / 2);
-  // Una caja de 3 × 3 cuadros por cara, con las orillas llevadas al radio: cantos suaves con pocos triángulos.
-  const n = 5, g = new T.BoxGeometry(1, 1, 1, n, n, n), p = g.attributes.position, nn = g.attributes.normal;
-  const corte = [-0.5, -0.5 + 0.29, -0.5 + 1, 0.5 - 1, 0.5 - 0.29, 0.5];
-  const v = new T.Vector3(), c = new T.Vector3(), t = [w, h, d];
+  // Una caja con las orillas llevadas al radio: cantos suaves con pocos triángulos. Lo pequeño lleva un solo corte por canto.
+  const n = Math.min(w, h, d) > 1.5 ? 5 : 3, g = new T.BoxGeometry(1, 1, 1, n, n, n), p = g.attributes.position, nn = g.attributes.normal;
+  const v = new T.Vector3(), c = new T.Vector3();
   const lleva = (u, L) => {
-    const i = Math.round((u + 0.5) * n), s = i < n / 2 ? -1 : 1, e = i < n / 2 ? i : n - i; // 0 canto, 1 medio, 2 cara
-    return s * (L / 2 - (e === 0 ? 0 : e === 1 ? r * 0.42 : r));
+    const i = Math.round((u + 0.5) * n), s = i < n / 2 ? -1 : 1, e = i < n / 2 ? i : n - i; // 0 canto; el último, la cara
+    return s * (L / 2 - (e === 0 ? 0 : e === 1 && n === 5 ? r * 0.42 : r));
   };
-  void corte;
   for (let i = 0; i < p.count; i++) {
-    v.set(lleva(p.getX(i), t[0]), lleva(p.getY(i), t[1]), lleva(p.getZ(i), t[2]));
+    v.set(lleva(p.getX(i), w), lleva(p.getY(i), h), lleva(p.getZ(i), d));
     c.set(tope(v.x, -(w / 2 - r), w / 2 - r), tope(v.y, -(h / 2 - r), h / 2 - r), tope(v.z, -(d / 2 - r), d / 2 - r));
     v.sub(c);
     if (v.lengthSq() > 1e-9) {

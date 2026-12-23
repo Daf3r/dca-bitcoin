@@ -1,7 +1,7 @@
 // El viaducto y el tren: la vía viene del oeste sobre el lago, gira y entra en el espolón de roca junto al pueblo.
 import * as T from 'three';
 import { brillo } from './camino.js';
-import { mate, U } from './materiales.js';
+import { mate } from './materiales.js';
 import { Modelo, paso, semilla } from './util.js';
 
 export const VIA = 6.5; // altura del riel
@@ -36,18 +36,18 @@ export function viaducto() {
       m.placa(f, 1.9, P, { z: -0.95, curva: 14 });
       for (let k = 0; k < 13; k++) {
         const a = ((k + 0.5) / 13) * Math.PI;
-        for (const l of [-1, 1]) m.bloque(0.46, k === 6 ? 0.78 : 0.56, 0.16, k % 2 ? PC : '#cdb98f', { x: Math.cos(a) * (r + 0.24), y: base + Math.sin(a) * (r + 0.24), z: 0.98 * l, rz: a - Math.PI / 2, r: 0.04 });
+        m.bloque(0.46, k === 6 ? 0.78 : 0.56, 0.16, k % 2 ? PC : '#cdb98f', { x: Math.cos(a) * (r + 0.24), y: base + Math.sin(a) * (r + 0.24), z: 0.98, rz: a - Math.PI / 2, r: 0.04 });
       }
       for (const l of [-1, 1]) {
         m.bloque(1.36, 0.3, 0.3, PC, { x: L / 2 - 0.05, y: base - 0.05, z: 1.0 * l, r: 0.05 });
-        for (let k = 0; k < 4; k++) m.bloque(0.42 + az() * 0.3, 0.26, 0.05, az() < 0.5 ? PO : PC, { x: L / 2 - 0.05 + (az() - 0.5) * 0.5, y: base - 0.6 - k * 0.55, z: 0.97 * l, r: 0.02 });
+        if (l > 0) for (let k = 0; k < 4; k++) m.bloque(0.42 + az() * 0.3, 0.26, 0.05, az() < 0.5 ? PO : PC, { x: L / 2 - 0.05 + (az() - 0.5) * 0.5, y: base - 0.6 - k * 0.55, z: 0.97 * l, r: 0.02 });
       }
       m.bloque(1.55, 1.0, 2.5, PO, { x: L / 2 - 0.05, y: -0.45, r: 0.12 });
       // El tablero, con su cornisa y la baranda.
       m.bloque(L, 0.34, 2.75, PC, { y: VIA - 0.42, r: 0.06 }).caja(L, 0.12, 2.0, '#8f7c68', { y: VIA - 0.2 });
       for (const l of [-1, 1]) {
         m.bloque(L, 0.12, 0.16, PC, { y: VIA + 0.36, z: 1.28 * l, r: 0.03 });
-        for (let k = 0; k < 6; k++) m.bloque(0.16, 0.6, 0.16, P, { x: -L / 2 + (k + 0.5) * (L / 6), y: VIA + 0.03, z: 1.28 * l, r: 0.03 });
+        for (let k = 0; k < 6; k++) m.caja(0.16, 0.6, 0.16, P, { x: -L / 2 + (k + 0.5) * (L / 6), y: VIA + 0.03, z: 1.28 * l });
         m.caja(L, 0.09, 0.09, '#5b6570', { y: VIA - 0.05, z: 0.5 * l });
       }
       for (let k = 0; k < 8; k++) m.caja(0.26, 0.08, 1.5, '#6b4630', { x: -L / 2 + (k + 0.5) * (L / 8), y: VIA - 0.12 });
@@ -119,32 +119,31 @@ export function tren() {
     piezas.push([g, atras + (piezas.length ? largo / 2 : 0)]);
     atras += piezas.length === 1 ? 2.35 : largo;
   }
-  // Humo: bolas que salen de la chimenea, crecen y se apagan. La posición sale del tiempo: no guarda nada.
-  const N = 16, hg = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), new T.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: 0.8, fog: false }), N), M = new T.Matrix4();
+  // El humo: copos que se montan unos sobre otros, crecen, se quedan atrás y se deshacen. Su sitio sale del tiempo: no guarda nada.
+  const N = 30, hg = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mate({ vertexColors: false, color: '#ffffff' }, { brillo: 'outgoingLight = max(outgoingLight, mix(vec3(.78,.80,.84), vec3(.20,.25,.42), smoothstep(.5, 1., uNoche))*mix(vec3(1.), vec3(1.,.78,.74), 4.*uNoche*(1. - uNoche)));' }), N), M = new T.Matrix4();
   hg.frustumCulled = false;
   G.add(hg);
-  const VEL = 7.2, CICLO = 58, ini = 20;
+  const VEL = 5.6, CICLO = 64, INI = 20, PASO = 0.15;
   G.userData.mueve = (t) => {
-    const tt = (t + 17) % CICLO, s = ini + tt * VEL, visible = s - atras < BOCA + 4;
+    const tt = (t + 14) % CICLO, s = INI + tt * VEL;
     piezas.forEach(([g, d]) => {
       const q = s - d, p = en(q);
       g.visible = q < BOCA + 1.2 && q > 6;
       if (!g.visible) return;
-      g.position.set(p.x, VIA + 0.0 + Math.sin(t * 9 + d) * 0.012, p.z);
+      g.position.set(p.x, VIA + Math.sin(t * 9 + d) * 0.012, p.z);
       g.rotation.y = rumbo(q);
     });
     for (let i = 0; i < N; i++) {
-      const paso1 = 0.34, k = Math.floor(tt / paso1) - i, edad = tt - k * paso1, vida = edad / (N * paso1), sc = ini + k * paso1 * VEL + 1.35;
-      if (!visible || sc > BOCA - 0.5 || k < 0 || sc < 10) {
+      const k = Math.floor(tt / PASO) - i, edad = tt - k * PASO, vida = edad / (N * PASO), sc = INI + k * PASO * VEL + 1.35;
+      if (sc > BOCA - 0.8 || k < 0 || sc < 10) {
         hg.setMatrixAt(i, M.makeScale(0, 0, 0));
         continue;
       }
-      const p = en(sc), r = (0.22 + vida * 0.85) * (1 - paso(0.7, 1, vida));
-      M.makeScale(r, r * 0.9, r).setPosition(p.x - vida * 0.6, VIA + 2.9 + vida * 2.9, p.z + Math.sin(k * 1.7) * 0.25 * vida);
+      const p = en(sc), a = Math.sin(k * 12.9) * 0.5 + 0.5, r = (0.26 + Math.sqrt(vida) * (0.62 + a * 0.42)) * (1 - paso(0.45, 1, vida));
+      M.makeScale(r, r * 0.92, r).setPosition(p.x - vida * 1.1 + (a - 0.5) * 0.7 * vida, VIA + 2.85 + Math.sqrt(vida) * 2.3 + Math.sin(k * 5.1) * 0.35 * vida, p.z + Math.sin(k * 7.7) * 0.5 * vida);
       hg.setMatrixAt(i, M);
     }
     hg.instanceMatrix.needsUpdate = true;
   };
-  void U;
   return G;
 }

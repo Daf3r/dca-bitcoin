@@ -34,24 +34,37 @@ function redondo(semi) {
   }
   return m.geometria();
 }
-function mata() {
+function mata(sola) {
   const m = new Modelo();
   follaje(m, 0, 0.3, 0, 0.62, ['#93a493', '#ffffff'], 1, true);
+  if (sola) return m.geometria();
   follaje(m, 0.5, 0.2, 0.12, 0.44, ['#93a493', '#f4f4f0'], 2, true);
   follaje(m, -0.46, 0.18, 0.2, 0.42, ['#93a493', '#f4f4f0'], 3, true);
   return m.geometria();
 }
+/** Una brizna: tres triángulos por cara, con la punta doblada. */
+function brizna(ancho, alto, dobla) {
+  const p = [-ancho, 0, 0, ancho, 0, 0, -ancho * 0.72, alto * 0.55, dobla * 0.3, ancho * 0.72, alto * 0.55, dobla * 0.3, 0, alto, dobla], f = [0, 1, 2, 2, 1, 3, 2, 3, 4], q = [], n = [];
+  for (const [l, z] of [[f, 1], [[...f].reverse(), -1]]) for (const i of l) {
+    q.push(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
+    n.push(p[i * 3] * 0.8, 0.75, 0.5 * z);
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(q, 3));
+  g.setAttribute('normal', new T.Float32BufferAttribute(n, 3));
+  return g;
+}
 function hierba() {
   const m = new Modelo(), az = semilla(4);
-  for (let i = 0; i < 7; i++) m.pon(hoja(), i % 2 ? '#8fbf58' : '#b7dc7c', { ry: (i / 7) * 6.283, rx: 0.12 + az() * 0.35, sx: 0.32, sz: 0.5, sy: 0.42 + az() * 0.3, x: (az() - 0.5) * 0.25, z: (az() - 0.5) * 0.25 });
+  for (let i = 0; i < 8; i++) m.pon(brizna(0.05, 0.42 + az() * 0.34, 0.12 + az() * 0.2), ['#7fae50', i % 2 ? '#a9d06c' : '#c4e58a'], { ry: (i / 8) * 6.283, rx: 0.1 + az() * 0.3, x: (az() - 0.5) * 0.26, z: (az() - 0.5) * 0.26 });
   return m.geometria();
 }
 function flor() {
   const m = new Modelo();
   m.cil(0.02, 0.02, 0.42, '#4f8f45', { y: 0.2, n: 4 });
-  m.pon(hoja(), '#5aa04f', { sx: 0.3, sy: 0.26, sz: 0.5, ry: 1 }).pon(hoja(), '#4f9447', { sx: 0.3, sy: 0.22, sz: 0.5, ry: 4 });
-  for (let i = 0; i < 5; i++) m.esfera(0.075, '#ffffff', { x: Math.cos(i * 1.257) * 0.09, y: 0.44, z: Math.sin(i * 1.257) * 0.09, sy: 0.55, n: 6, m: 4 });
-  m.esfera(0.06, '#ffd86b', { y: 0.47, n: 6, m: 4 });
+  m.pon(brizna(0.05, 0.3, 0.14), '#5aa04f', { ry: 1 }).pon(brizna(0.05, 0.26, 0.14), '#4f9447', { ry: 4 });
+  for (let i = 0; i < 5; i++) m.pon(new T.OctahedronGeometry(0.095, 0), '#ffffff', { x: Math.cos(i * 1.257) * 0.09, y: 0.44, z: Math.sin(i * 1.257) * 0.09, sy: 0.45 });
+  m.esfera(0.062, '#ffd86b', { y: 0.47, n: 6, m: 4 });
   return m.geometria();
 }
 function maguey() {
@@ -87,7 +100,7 @@ function siembra(geo, mat, lista, { sombra = true, capa = 0, ladeo = 0.05 } = {}
 }
 
 export function vegetacion() {
-  const G = new T.Group(), az = semilla(55), pinos = [], cerca = [], arboles = [[], []], matas = [], hierbas = [], flores = [], piedras = [[], [], []], ocupado = [];
+  const G = new T.Group(), az = semilla(55), pinos = [], cerca = [], arboles = [[], []], matas = [], cafe = [], hierbas = [], flores = [], piedras = [[], [], []], ocupado = [];
   const cabe = (x, z, r) => {
     for (const [a, b, c] of ocupado) if ((a - x) ** 2 + (b - z) ** 2 < (r + c) ** 2) return false;
     ocupado.push([x, z, r]);
@@ -129,7 +142,7 @@ export function vegetacion() {
   // Los cafetos, en surcos.
   for (let z = 40.5; z < 57; z += 2.17) for (let x = -112; x < -38; x += 1.55) {
     const a = x + (az() - 0.5) * 0.4, b = z + ruido(x * 0.12, 3) * 1.2;
-    if (az() < 0.94) matas.push([a, altura(a, b) - 0.12, b, 0.86 + az() * 0.25, ['#4f9a50', '#62ab55', '#458c55'][Math.floor(az() * 3)]]);
+    if (az() < 0.94) cafe.push([a, altura(a, b) - 0.12, b, 1.08 + az() * 0.3, ['#4f9a50', '#62ab55', '#458c55'][Math.floor(az() * 3)]]);
   }
   // Matas sueltas por la ladera y al pie de los árboles.
   for (let i = 0; i < 1500; i++) {
@@ -174,10 +187,11 @@ export function vegetacion() {
     const p = enPlano(px, py, 0.3);
     piedras[Math.round(px) % 3].push([p.x, altura(p.x, p.z) - 0.25, p.z, s, '#8d8fa6']);
   }
-  const pi = mate(), ho = hojasMate(), nor = hojasMate();
-  G.add(siembra(pino(9), ho, pinos), siembra(pino(9), ho, cerca), ...arboles.map((l, i) => siembra(redondo(i * 2 + 1), ho, l)), siembra(mata(), ho, matas), siembra(maguey(), nor, mag), siembra(junco(), nor, juncos, { capa: 0 }), ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
+  const pi = mate(), ho = hojasMate(), nor = hojasMate(), menudo = [siembra(mata(), ho, matas), siembra(mata(true), ho, cafe, { ladeo: 0.4 }), siembra(maguey(), nor, mag)];
+  G.add(...menudo, siembra(pino(9), ho, pinos), siembra(pino(9), ho, cerca), ...arboles.map((l, i) => siembra(redondo(i * 2 + 1), ho, l)), siembra(junco(), nor, juncos, { capa: 0 }), ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
   const h = siembra(hierba(), nor, hierbas, { sombra: false, capa: 1 }), f = siembra(flor(), nor, flores, { sombra: false, capa: 1 });
   G.add(h, f);
-  G.userData.cuenta = { pinos: pinos.length + cerca.length, arboles: arboles.flat().length, matas: matas.length, hierbas: hierbas.length, flores: flores.length, piedras: piedras.flat().length };
+  G.userData.menudo = menudo;
+  G.userData.cuenta = { pinos: pinos.length + cerca.length, arboles: arboles.flat().length, matas: matas.length + cafe.length, hierbas: hierbas.length, flores: flores.length, piedras: piedras.flat().length };
   return G;
 }

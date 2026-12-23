@@ -44,6 +44,7 @@ button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke
 .telon svg { width: 92px; fill: var(--naranja); }
 .telon .nieve { fill: #fff6e4; }
 :root[data-estado='listo'] .telon { opacity: 0; visibility: hidden; }
+:root[data-foto] * { transition: none !important; }
 :root[data-estado='sin'] .barra { display: none; }
 
 @media (max-width: 1180px) {

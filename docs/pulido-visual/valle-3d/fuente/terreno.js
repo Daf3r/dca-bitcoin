@@ -123,7 +123,7 @@ function cinta(px, cada, alisa, h, extra = 0) {
     const k = (h(v.x + w.x * 1.8, v.z + w.z * 1.8) - h(v.x - w.x * 1.8, v.z - w.z * 1.8)) / 3.6;
     return { p: v, t, w, k: tope(k, -1.25, 1.25) };
   });
-  for (let v = 0; v < 3; v++) for (let i = 1; i < r.length - 1; i++) r[i].k = (r[i - 1].k + r[i].k * 2 + r[i + 1].k) / 4;
+  for (let v = 0; v < 12; v++) for (let i = 1; i < r.length - 1; i++) r[i].k = (r[i - 1].k + r[i].k * 2 + r[i + 1].k) / 4;
   for (const c of r) c.k += Math.sign(c.w.z || 1) * -extra; // un poco más de cara a la cámara
   r.largo = L;
   return r;
@@ -173,9 +173,9 @@ function rellano(nombre, px, py, r, orla = 2.2, largo = 1) {
   listaRellanos.push({ p, r, orla, largo });
 }
 rellano('cabana', 872, 560, 4.0, 2.4, 1.5);
-rellano('torre', 1040, 358, 3.3, 2, 1.5);
+rellano('torre', 1012, 362, 3.3, 2, 1.5);
 rellano('cumbre', 1163, 150, 3.5, 1.5, 1.25);
-rellano('osos', 1181, 207, 3.1, 1.6, 1.35);
+rellano('osos', 1180, 220, 3.1, 1.5, 1.4);
 rellano('poza', 1281, 536, 3.2, 1.6, 1.2);
 const conRellanos = (x, z) => {
   let h = conC(x, z);

@@ -29,6 +29,7 @@ export function cielo() {
         c = mix(c, mix(c3, vec3(1.), .35), v*.2*(1. - .75*uLuna));
         float a = acos(clamp(dot(d, uSolVista), -1., 1.));
         c += uHalo*uHaloF*(.5*exp(-a*9.) + .38*exp(-a*a*140.));
+        vec3 liso = c;
         // Estrellas: una por celda, con tamaño y parpadeo propios.
         if (uEstrellas > .001 && e > .02) {
           vec2 q = vec2(az, e)*46.; vec2 i = floor(q), f = fract(q); vec2 r = azar2(i);
@@ -37,12 +38,12 @@ export function cielo() {
           c += vec3(1., .96, .86)*smoothstep(.02 + .055*s*s*s, .0, g)*step(.42, s)*uEstrellas*t*1.6*smoothstep(.02, .16, e);
         }
         // El astro: disco con borde nítido. De noche es una luna creciente.
-        float bor = fwidth(a) + .0006, disco = smoothstep(uAstroR + bor, uAstroR - bor, a);
+        float bor = fwidth(a) + mix(.0022, .0006, uLuna), disco = smoothstep(uAstroR + bor, uAstroR - bor, a);
         vec3 tx = normalize(cross(uSolVista, vec3(0.,1.,0.))), ty = cross(tx, uSolVista);
         vec2 l = vec2(dot(d, tx), dot(d, ty))/uAstroR;
         float som = smoothstep(1.02 - bor/uAstroR, 1.02 + bor/uAstroR, length(l + vec2(.42, -.12)));
-        vec3 sol = uAstro*(1.06 + .22*smoothstep(1., .1, length(l - vec2(.12,.12))));
-        vec3 luna = mix(mix(c, uAstro, .1), uAstro*(1.02 - .1*smoothstep(.45, .7, ruido(l*3.1 + 4.))), som);
+        vec3 sol = mix(uAstro, vec3(1.,.97,.84), .25 + .3*smoothstep(1., .2, length(l)))*1.1;
+        vec3 luna = mix(mix(liso, uAstro, .1), uAstro*(1.02 - .1*smoothstep(.45, .7, ruido(l*3.1 + 4.))), som);
         c = mix(c, mix(sol, luna, uLuna), disco);
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
@@ -60,7 +61,7 @@ export const UN = { uNube: { value: new T.Color() }, uNubeS: { value: new T.Colo
 /** Nubes pintadas: bancos bajos y suaves detrás de los volcanes y un par de velos altos. Un cuadro por nube, en una sola llamada. */
 export function nubes() {
   // [px, py, distancia, ancho, alto, semilla, cuerpo]
-  const L = [[150, 262, 1700, 520, 120, 1, 0.92], [560, 312, 1750, 430, 84, 2, 0.8], [1290, 268, 1700, 330, 80, 3, 0.85], [1860, 262, 1700, 480, 112, 4, 0.9], [-330, 250, 1700, 560, 130, 8, 0.9], [2300, 250, 1700, 560, 130, 9, 0.9], [830, 118, 1500, 360, 46, 5, 0.5], [1480, 60, 1500, 420, 50, 6, 0.42], [330, 20, 1500, 460, 52, 7, 0.4]];
+  const L = [[150, 262, 1700, 520, 120, 1, 0.92], [560, 312, 1750, 430, 84, 2, 0.8], [1290, 268, 1700, 330, 80, 3, 0.85], [1860, 262, 1700, 480, 112, 4, 0.9], [-330, 250, 1700, 560, 130, 8, 0.9], [2300, 250, 1700, 560, 130, 9, 0.9], [840, 124, 1500, 620, 60, -5, 0.5], [1560, 52, 1500, 700, 74, -6, 0.42], [250, 26, 1500, 640, 66, -7, 0.36]];
   const g = new T.InstancedBufferGeometry(), b = new T.PlaneGeometry(1, 1);
   g.index = b.index;
   g.setAttribute('position', b.attributes.position);
@@ -81,13 +82,23 @@ export function nubes() {
       }
       void main(){
         vec2 q = vQ; float s = vDato.z, as = vDato.x/vDato.y;
+        if (s < 0.) {
+          // Velos altos: vetas finas que se deshacen hacia los lados.
+          float w = ruido(vec2(q.x*3. + s, 1.7))*.5 - .25, y = q.y + w*.5 + q.x*.12;
+          float k = fbm(vec2(q.x*4.2 + s*3. + uTiempo*.003, y*9. + s)), h = smoothstep(.40, .74, k + .34*(1. - abs(y)*2.6));
+          float b = smoothstep(.5, .12, abs(q.x))*smoothstep(.46, .08, abs(y));
+          gl_FragColor = vec4(mix(uNube, uNubeS, .18), h*b*vDato.w);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          return;
+        }
         vec2 n = vec2(q.x*as, q.y); float r = fbm(n*3.4 + s*7. + vec2(uTiempo*.004, 0.));
         float f = cuerpo(q + (r - .47)*vec2(.05, .20), s);
-        float a = smoothstep(.34, .78, f)*smoothstep(-.44, -.20, q.y + (r - .5)*.12);
+        float a = smoothstep(.34, .86, f)*smoothstep(-.42, -.06, q.y + (r - .5)*.16);
         // La luz viene de arriba a la derecha: se compara el espesor un paso más allá.
         float g2 = cuerpo(q + vec2(.035, .13) + (r - .47)*vec2(.05, .20), s);
         float luz = smoothstep(-.35, .75, f*.55 - g2*.8 + .55 + q.y*.9);
-        vec3 c = mix(uNubeS, uNube, luz);
+        vec3 c = mix(mix(uNubeS, uNube, .28), uNube, luz);
         c = mix(uNiebla, c, smoothstep(-.42, .02, q.y)*.75 + .25);
         gl_FragColor = vec4(c, a*vDato.w);
         #include <tonemapping_fragment>

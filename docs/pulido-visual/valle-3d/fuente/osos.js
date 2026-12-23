@@ -55,12 +55,12 @@ function montanita(m, x, y, k, sup, dz, color, nieve) {
   }
 }
 /** Trazo pegado a una superficie. */
-const trazo = (m, l, r, sup, dz, color, o = {}) => m.tubo(l.map(([x, y]) => [x, y, sup(x, y) + dz]), r, color, { n: 7, tramos: l.length * 5, ...o });
+const trazo = (m, l, r, sup, dz, color, o = {}) => m.tubo(l.map(([x, y]) => [x, y, sup(x, y) + dz]), r, color, { n: 6, tramos: l.length * 3, ...o });
 
 function cabeza(m, o) {
   m.hueso = CABEZA;
   // La forma: redonda, con los mofletes un poco más anchos que la frente.
-  const g = new T.SphereGeometry(1, 34, 24), p = g.attributes.position;
+  const g = new T.SphereGeometry(1, 32, 22), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const y = p.getY(i), moflete = 1 + mofle(71 + y * 26.5) * Math.abs(p.getX(i));
     p.setXYZ(i, p.getX(i) * 30 * moflete, 71 + y * 26.5, p.getZ(i) * 27);
@@ -78,7 +78,7 @@ function cabeza(m, o) {
     m.sin(() => ovalo(m, 19.6 * l, 62, 5.2, 3.9, caraZ, 0.55, RUBOR));
     if (o.cejas !== false) m.sin(() => trazo(m, [[6.6 * l, 82.6], [11 * l, 84.9], [15.6 * l, 82.9]], (t) => 0.7 + 0.75 * Math.sin(Math.PI * t), caraZ, 0.3, o.cejas ?? CEJA));
   }
-  m.pon(new T.SphereGeometry(1, 22, 16), HOCICO, { y: 60, z: 19, sx: 15.5, sy: 11, sz: 14 });
+  m.pon(new T.SphereGeometry(1, 22, 14), HOCICO, { y: 60, z: 19, sx: 15.5, sy: 11, sz: 14 });
   m.sin(() => {
     m.pon(new T.SphereGeometry(1, 18, 12), NARIZ, { y: 67.2, z: 30.6, sx: 6.6, sy: 4.7, sz: 4.3 }).pon(new T.SphereGeometry(1, 10, 8), '#a58a86', { x: -1.9, y: 69.7, z: 33.6, sx: 2.1, sy: 1, sz: 0.8, rx: -0.5 });
     const L = NARIZ;
@@ -118,13 +118,13 @@ function brazo(m, l, o = {}) {
   const h = [16.5 * l, 43.5, 1], c = o.codo ?? [25.5 * l, 34, 3.5], f = o.mano ?? [24.5 * l, 22.5, 9], largo = o.largo ?? 0.8, gr = o.grueso ?? 1;
   const cur = new T.CatmullRomCurve3([h, c, f].map((q) => new T.Vector3(...q))), en = (t) => cur.getPointAt(t).toArray();
   const t0 = o.manga ? largo - 0.12 : 0, piel = (t) => (7.4 - 1.5 * t) * gr;
-  m.tubo([en(t0), en(mezcla(t0, 0.95, 0.33)), en(mezcla(t0, 0.95, 0.66)), en(0.95)], (t) => piel(mezcla(t0, 0.95, t)) - (o.manga ? 0.4 : 0), PELO, { n: 14, tramos: 10 });
+  m.tubo([en(t0), en(mezcla(t0, 0.95, 0.33)), en(mezcla(t0, 0.95, 0.66)), en(0.95)], (t) => piel(mezcla(t0, 0.95, t)) - (o.manga ? 0.4 : 0), PELO, { n: 12, tramos: o.manga ? 4 : 8 });
   if (o.manga) {
-    const K = 22, N = 12, ray = o.rayas;
+    const ray = o.rayas, K = ray ? 22 : 8, N = 12;
     m.tubo([h, en(largo * 0.33), en(largo * 0.66), en(largo)], (t) => (piel(t * largo) + 1.1) * gr, ray ? (_x, _y, _z, i) => ray[Math.floor((Math.floor(i / (N + 1)) / (K + 1)) * ray.length * (o.vueltas ?? 3)) % ray.length] : o.manga, { n: N, tramos: K });
     if (o.puno) {
       const a = en(largo - 0.1), b = en(Math.min(1, largo + 0.03)), R = piel(largo - 0.1) + 1.9;
-      m.tubo([a, a.map((v, i) => (v + b[i]) / 2), b], (t) => R - 0.5 * Math.abs(t * 2 - 1) ** 4, o.puno, { n: 16, tramos: 8 });
+      m.tubo([a, a.map((v, i) => (v + b[i]) / 2), b], (t) => R - 0.5 * Math.abs(t * 2 - 1) ** 4, o.puno, { n: 14, tramos: 4 });
     }
   }
   const d = cur.getTangentAt(1);
@@ -264,7 +264,7 @@ const VESTIR = {
   },
   tu(m) {
     m.hueso = FIJO;
-    m.cil(25, 27, 6, BLANCO, { y: -3.4, z: 2, n: 44 }).cil(23.4, 23.4, 1.6, NARANJA, { y: -0.6, z: 2, n: 44 });
+    m.cil(24.5, 25.5, 6.4, NARANJA, { y: -4.2, z: 2, n: 56 }).torno([[23.2, -1], [26.4, -1.4], [26.6, 0.2], [25.6, 1], [23.4, 0.8]], BLANCO, { z: 2, n: 56 }).cil(23.6, 23.6, 1.4, NARANJA, { y: -0.5, z: 2, n: 56 });
     base(m, { orejas: 'lado', cejas: false, pantalon: '#28375a', bota: '#8a4a24', calcetin: ROJO, canaMas: 6, brazos: [{ manga: NAVY, puno: '#e9eef2' }, { manga: NAVY, puno: '#e9eef2', codo: [27, 36, 6], mano: [31, 28, 14] }] }, () => {
       prenda(m, NAVY, 16.5);
       m.torno([[24.4, 21], [25.9, 21.6], [25.6, 25.4], [24, 26]], CUERO, { sz: FONDO + 0.02, n: 30 });
@@ -513,6 +513,7 @@ const moldes = new Map();
 function molde(quien) {
   if (moldes.has(quien)) return moldes.get(quien);
   const m = new Modelo();
+  m.detalle = 0.74;
   VESTIR[quien](m);
   const g = m.geometria(), h = g.attributes.hueso, n = h.count, si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {

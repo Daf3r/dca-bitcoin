@@ -63,10 +63,11 @@ export function caminoEncendido() {
   falta.setAttribute('color', new T.BufferAttribute(new Float32Array(p.count * 3).fill(0.82), 3));
   G.add(new T.Mesh(falta, mate()));
   // Mojones a los dos lados; los de lo recorrido llevan luz.
-  const poste = new Modelo().cil(0.12, 0.075, 2.5, '#2c3d4d', { y: -0.47, n: 6 }).cil(0.17, 0.17, 0.07, '#22303d', { y: 0.8, n: 6 }).geometria(), foco = new T.SphereGeometry(0.19, 8, 6).translate(0, 0.98, 0), en = [], M = new T.Matrix4();
+  const poste = new Modelo().cil(0.12, 0.075, 1.75, '#2c3d4d', { y: -0.1, n: 6 }).cil(0.17, 0.17, 0.07, '#22303d', { y: 0.8, n: 6 }).geometria(), foco = new T.SphereGeometry(0.19, 8, 6).translate(0, 0.98, 0), en = [], M = new T.Matrix4();
   for (let i = 3; i < camino.length - 2; i += 6) for (const l of [-1, 1]) {
     const q = camino[i], x = q.p.x + q.w.x * 1.38 * l, z = q.p.z + q.w.z * 1.38 * l;
-    en.push([x, q.p.y + q.k * 1.38 * l * 0.9, z, i <= tu]);
+    // En la arista, donde el suelo se escapa, no hay mojón.
+    if (altura(x, z) > q.p.y - 0.75) en.push([x, q.p.y + q.k * 1.38 * l * 0.9, z, i <= tu]);
   }
   const P = new T.InstancedMesh(poste, mate(), en.length), L = new T.InstancedMesh(foco, brillo({ dia: '#ffe2a6', noche: '#ffc062', fuerza: 1.5 }), en.filter((e) => e[3]).length);
   let k = 0;
@@ -292,7 +293,7 @@ export function refugios() {
       v.caja(0.42, 0.5, 0.06, '#4c7f8a', { z: 1.56 });
     })));
   });
-  b.push([o.x - 2.35, o.y, o.z - 0.7, 7.4, 1.35, '#ffb43c']);
+  b.push([o.x - 2.9, o.y, o.z + 1.1, 7.4, 1.35, '#ffb43c']);
   ha.push([o.x + 0.6, o.y + 1.3, o.z + 1.6, 3.6]);
   const malla = new T.Mesh(m.geometria(), mate()), vidrio = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
   malla.castShadow = malla.receiveShadow = true;
@@ -320,10 +321,10 @@ export function ventana(m, v, x, y, z, w, h, marco, o = {}) {
 const NARANJA = '#ff8420';
 function banderas(b) {
   const m = new Modelo(), p = new Modelo();
-  const NX = 12, w = 3, h = 1.85, tela = new T.PlaneGeometry(w, h, NX, 5).translate(w / 2, 0, 0);
+  const NX = 12, w = 3.15, h = 1.85, tela = new T.PlaneGeometry(w, h, NX, 6).translate(w / 2, 0, 0);
   // El corte en cola de golondrina.
   const q = tela.attributes.position;
-  for (let i = 0; i < q.count; i++) if (q.getX(i) > w - 0.01) q.setX(i, w - 0.62 * (1 - Math.abs(q.getY(i)) / (h / 2)));
+  for (let i = 0; i < q.count; i++) q.setX(i, q.getX(i) - 0.6 * (1 - Math.abs(q.getY(i)) / (h / 2)) * Math.max(0, (q.getX(i) / w - 0.55) / 0.45));
   // La montañita de la app (`montana.js: bordado-cima`), a la escala del paño.
   const BORDADO = [[1.4, -14.6], [4.4, -18], [6.4, -15.5], [7.6, -16.6], [9, -14], [7.9, -14.2], [7.3, -15.1], [6.3, -14.3], [4.3, -16.5], [2.5, -14.5]];
   const pico = (d) => {

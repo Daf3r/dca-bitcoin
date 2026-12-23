@@ -36,8 +36,8 @@ export function vida() {
     return { brinca: u < 1.2 ? (u % 0.6) / 0.6 : 0 };
   };
   // La cumbre.
-  pon('guia', o.x + 0.25, o.y, o.z - 1.35, { alto: 7, ry: -0.06 }, saludo(17, 1.5));
-  pon('camisita', o.x - 3.05, o.y, o.z + 0.35, { alto: 5.5, ry: 0.12 }, saludo(17, 7));
+  pon('guia', o.x + 0.25, o.y, o.z - 1.3, { alto: 6.7, ry: -0.06 }, saludo(17, 1.5));
+  pon('camisita', o.x - 3.05, o.y, o.z + 0.35, { alto: 5.4, ry: 0.12 }, saludo(17, 7));
   pon('chiquitin', o.x + 3.05, o.y, o.z + 0.45, { alto: 4.5, ry: -0.2 }, (t) => ({ ...saludo(17, 12.5, 1)(t) }));
   // «Tú», donde acaba lo recorrido.
   pon('tu', tu.p.x, tu.p.y + 0.22, tu.p.z, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, saludo(13, 4));

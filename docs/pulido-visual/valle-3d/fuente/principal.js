@@ -56,12 +56,12 @@ async function arranca() {
   await espera();
   const via = viaducto(), tr = tren(), lag = vidaDelAgua(), osos = vida();
   e.add(via, tr, lag, osos.grupo, halos([via.userData.farol], '#ffb04a', 0.6));
-  sinEspejo(pue, osos.grupo, ref.vidrio);
+  sinEspejo(pue, osos.grupo, ref.vidrio, ...veg.userData.menudo);
   const lago = agua(16, 16);
   e.add(lago);
   cam.layers.enable(1);
   lago.getReflectionCamera(cam).layers.set(0);
-  [[-47.6, 4.5, 95.6, 13], [-36.9, 4.5, 95.7, 13], [-29.1, 4.5, 95.6, 13], [-22.4, 4.5, 97.3, 13], [-55.6, 4.5, 107.5, 13], [-33.4, 4.5, 111.6, 13], [-44.2, 3.3, 96.6, 9], [-36.9, 4.5, 70, 14],
+  [[-47.6, 4.5, 95.6, 13], [-36.9, 4.5, 95.7, 13], [-29.1, 4.5, 95.6, 13], [-22.4, 4.5, 97.3, 13], [-55.6, 4.5, 107.5, 13], [-19.2, 4.5, 105.4, 12], [-44.2, 3.3, 96.6, 9], [-36.9, 4.5, 70, 14],
     ...['cabana', 'torre', 'cumbre'].map((k) => [rellanos[k].x, rellanos[k].y + 2.6, rellanos[k].z + 2.6, 9]), via.userData.farol.map((v, i) => (i === 3 ? 10 : v)), lag.userData.farol, ...osos.faroles].forEach((l, i) => LAMPARAS[i].set(...l));
 
   const sol = new T.DirectionalLight('#fff', 3), cen = new T.HemisphereLight('#fff', '#888', 1), rel = new T.DirectionalLight('#fff', 0.4);
@@ -70,6 +70,7 @@ async function arranca() {
   Object.assign(sol.shadow.camera, { left: -125, right: 125, top: 95, bottom: -75, near: 10, far: 520 });
   sol.shadow.normalBias = 0.3;
   sol.shadow.bias = -0.0004;
+  sol.shadow.radius = 2.4;
   sol.target.position.set(0, 5, 45);
   rel.position.set(-0.7, 0.35, 0.6);
   e.add(sol, sol.target, cen, rel);
@@ -111,7 +112,7 @@ async function arranca() {
   }
   const cu = rellanos.cumbre, tu = camino[tuIndice()].p;
   const VISTAS = {
-    cumbre: { p: [cu.x - 3.5, cu.y + 1.2, 48], o: [cu.x + 0.6, cu.y - 1.2, 8], fov: 27 },
+    cumbre: { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2.6, 8], fov: 27 },
     tu: { p: [tu.x - 7, tu.y + 5.5, tu.z + 31], o: [tu.x - 0.5, tu.y + 3.6, tu.z], fov: 32 },
     plaza: { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
@@ -378,6 +379,7 @@ async function arranca() {
     r.info.reset();
     r.render(e, cam);
     rotula();
+    raiz.dataset.foto = '1';
     raiz.dataset.estado = 'listo';
     window.listo = { calls: r.info.render.calls, triangles: r.info.render.triangles, ms: Math.round(performance.now()), fps: 0 };
     return;
