@@ -36,6 +36,10 @@ export const TOMA = {
   // Las dos patitas en el mismo palo, que baja inclinado (enseres.js: escoba).
   escobaA: { en: [15, 43, 26], dedos: [-0.6, 0.2, 0.7], palma: [-0.6, 0, -0.8], polo: [36, 30, 4] },
   escobaB: { en: [1.6, 28.6, 29], dedos: [-0.6, 0.1, 0.7], palma: [-0.6, 0, -0.8], polo: [30, 14, 8] },
+  // Las uvas del 31 (fin-de-ano.js): el tazón entre las dos patitas, los dedos que toman una y la uva a la boca.
+  cuna: { en: [10.5, 35, 30], dedos: [-0.3, 0.12, 0.95], palma: [-0.85, 0.5, 0], polo: [36, 24, 4] },
+  pizca: { en: [2, 45, 33], dedos: [-0.35, -0.55, 0.75], palma: [-0.3, -0.75, -0.6], polo: [40, 34, 4] },
+  bocado: { en: [9, 48, 38], dedos: [-0.55, 0.6, -0.1], palma: [-0.3, -0.1, -0.95], polo: [42, 32, 6] },
   junta: { en: [4.6, 37, 29], dedos: [-0.1, 0.85, 0.45], palma: [-1, 0, 0], polo: [32, 26, 6] },
   // El resto del año (guiones.js): el paraguas junto al hombro, las patitas al fuego, dos que bailan, señalar el cielo, el hilo de la piscucha, el tambor y el garrote.
   parasol: { en: [21, 48, 26], dedos: [-0.1, 0.12, 1], palma: [-1, 0.1, 0], polo: [38, 28, 2] },
@@ -51,6 +55,9 @@ export const TOMA = {
   garroteA: { en: [17, 52, 28], dedos: [-0.5, 0.3, 0.8], palma: [-0.7, 0, -0.6], polo: [40, 36, 4] },
   garroteB: { en: [2, 46, 30], dedos: [-0.6, 0.3, 0.7], palma: [-0.6, 0, -0.8], polo: [32, 26, 8] },
   enfoca: { en: [24, 58, 22], dedos: [-0.2, 0.6, 0.75], palma: [0.2, -0.6, 0.8], polo: [38, 30, 0] },
+  // El farolero de la barra (barra.json): una patita apoyada en el canto y la otra que sube el farol, para que el canto no lo corte.
+  borde: { en: [22, 41.5, 23.5], dedos: [0.08, -0.72, 0.68], palma: [0, -0.65, -0.75], polo: [30, 36, 12] },
+  farolAlto: { en: [40, 69.4, 19], dedos: [0.1, 0.1, 1], palma: [0, -1, 0.1], polo: [44, 44, 6] },
   abre: { en: [41, 44, 15], dedos: [0.75, 0.3, 0.5], palma: [-0.35, 0.65, 0.65], polo: [38, 26, -4] },
 };
 /** Por dónde pasa lo que agarra una patita, desde la muñeca: hacia los dedos y hacia la palma. */

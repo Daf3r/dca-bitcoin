@@ -1,4 +1,5 @@
 """De los PNG de `postales.mjs` a los webp de la app: `python3 fotos.py <carpeta con los PNG>` (necesita Pillow; no corre en producción)."""
+import json
 import os
 import sys
 
@@ -125,6 +126,30 @@ for k, caja, ancho in (('maquinista', (140, 112, 728, 722), 240), ('carga', (108
         foto = Image.open(ruta).convert('RGBA').crop(caja)
         foto.resize((ancho, round(foto.height * ancho / foto.width)), Image.LANCZOS).save(os.path.join(APP, f'oso-{k}.webp'), quality=82, method=6)
         print('oso', k)
+
+# El farolero de la barra de abajo (barra.json, con `retratos.mjs`): sus veinte cuadros en una tira.
+rutas = [os.path.join(sys.argv[1], f'barra-{i:02d}.png') for i in range(20)]
+if all(map(os.path.exists, rutas)):
+    tira = Image.new('RGBA', (156 * 20, 117))
+    for i, r in enumerate(rutas):
+        tira.paste(Image.open(r).convert('RGBA').resize((156, 117), Image.LANCZOS), (156 * i, 0))
+    tira.save(os.path.join(APP, 'farolero.webp'), quality=64, method=6, alpha_quality=90)
+    print('barra', tira.size)
+
+# Los ositos sueltos de la interfaz (ositos.json, con `retratos.mjs`): recortados a lo que se ve y a 360 px de alto. Los de Navidad, cumpleaños
+# y sueño se recortan por la misma línea del suelo que el de siempre.
+SUELO = {}
+for nombre in [t['nombre'] for t in json.load(open(os.path.join(AQUI, 'ositos.json'), encoding='utf-8'))]:
+    ruta = os.path.join(sys.argv[1], f'{nombre}.png')
+    if not os.path.exists(ruta):
+        continue
+    foto = Image.open(ruta).convert('RGBA')
+    caja = foto.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox()
+    base = SUELO.setdefault('-'.join(nombre.split('-')[:2]), caja)
+    caja = (min(caja[0], base[0]), min(caja[1], base[1]), max(caja[2], base[2]), base[3])
+    foto = foto.crop(caja)
+    foto.resize((round(360 * foto.width / foto.height), 360), Image.LANCZOS).save(os.path.join(APP, f'{nombre}.webp'), quality=80, method=6, alpha_quality=85)
+    print(nombre)
 
 # Los pinos de los meses (pinos.json, con `retratos.mjs`): tres verdes, el de diciembre y la piedra de un mes sin compras.
 for k in (f'{n}-{h}' for h in ('dia', 'noche') for n in range(5)):

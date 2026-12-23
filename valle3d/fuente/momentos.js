@@ -3,6 +3,7 @@
 // estos ratos, cada osito vuelve a lo suyo.
 import * as T from 'three';
 import { cajones, chisporroteo, EN_MANO, escalera, mesa, olla, pelota, puertaAbierta, reyes, trencito } from './enseres.js';
+import { finDeAno } from './fin-de-ano.js';
 import { TOMA } from './gestos.js';
 import { delAnio, MOMENTO_ANO } from './guiones.js';
 import { ARBOL, NACE } from './navidad.js';
@@ -12,7 +13,7 @@ import { mezcla, paso, tope } from './util.js';
 const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#4a97ea', V = TOMA;
 /** De un turno de la app, el momento que se ve aquí. */
 export const MOMENTO = {
-  'tp-posada': 'posada', posada: 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'espera', 'nb-doce': 'doce', 'f31-doce': 'doce',
+  'tp-posada': 'posada', posada: 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde',
   'nb-tamales': 'tamales', 'nb-compras': 'compras', 'f31-limpia': 'limpia', 'n25-polvora': 'limpia', 'e1-barre': 'limpia', 'n25-estrena': 'estrena', 'n25-recalentado': 'recalentado', 'e6-guarda': 'guarda',
   ...MOMENTO_ANO,
 };
@@ -21,8 +22,8 @@ const curva = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, P
 const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
 const gira = (a, b, k) => { let d = (b - a) % 6.2832; if (d > 3.1416) d -= 6.2832; if (d < -3.1416) d += 6.2832; return a + d * k; };
 
-/** @param {any} gente lo que devuelve `vida()` */
-export function momentos(gente, foto = false) {
+/** @param {any} gente lo que devuelve `vida()` @param {(t: number) => number} reloj los segundos desde las doce de la noche, negativos antes */
+export function momentos(gente, foto = false, reloj = (t) => t) {
   const G = new T.Group(), de = Object.fromEntries(gente.todos.map((s) => [s.quien, s])), chis = chisporroteo(5), luz = new T.Vector4(0, -99, 0, 1), cosas = new Map(), enMano = new Map(), brasas = [];
   G.add(chis);
   /** Un enser de la plaza: se arma la primera vez y luego se enseña o se guarda. */
@@ -130,15 +131,6 @@ export function momentos(gente, foto = false) {
       saca: () => [pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2)],
       lleva: () => ['abuela', 'panadera', 'pescador', 'maestra', 'cartero', 'globero'].map((q) => lleva(q, 'vela', 1, EN_MANO.vela, V.vela)),
     }),
-    espera: () => ({
-      luz: [-38, 4, 103.6, 12],
-      estan: {
-        abuela: [-41.2, 101.4, -2.2, brinda(0.5)], panadera: [-38.7, 100.6, -2.0, brinda(0.2)], cartero: [-36.4, 101.6, -2.05, brinda(0)], maestra: [-34.2, 100.5, -1.95, brinda(0.35)],
-        globero: [-31.4, 101.7, -1.9, brinda(0.7)], pescador: [-38.9, 104.0, -2.1, brinda(0.6)], musico: [-29.0, 100.6, -0.9, (t) => ({ toca: 1, mece: Math.sin(t * 2.6) })],
-        osezna: [-33.4, 105.4, -0.1, conChispa(0)], osezno: [-30.6, 105.0, -0.3, conChispa(2.7)],
-      },
-      lleva: () => [...copas('abuela', 'panadera', 'cartero', 'maestra', 'globero', 'pescador'), chispa('osezna'), chispa('osezno')],
-    }),
     doce: () => ({
       luz: [-36, 4, 103, 13], campana: 1,
       estan: {
@@ -190,6 +182,7 @@ export function momentos(gente, foto = false) {
       lleva: () => [lleva('cartero', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja), lleva('osezna', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja), lleva('osezno', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja)],
     }),
   };
+  GUION.finde = finDeAno({ pieza, lleva, chispa, conChispa, abraza, brasas, reloj });
   Object.assign(GUION, delAnio({ pieza, lleva, farolito, chispa, copas, mano, brinda, canta, pasa, barre, cosas, de, LARGO, RUTA, MESA, puertaDeLaIglesia: () => pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2), extra: (o) => G.add(o) }));
   /** Los de la pelota: la esperan con los brazos abiertos y la empujan. */
   function pasa(t, cual) {
@@ -259,6 +252,11 @@ export function momentos(gente, foto = false) {
     },
     /** Cuánto repican las campanas, de 0 a 1. */
     get campana() { return typeof ahora?.campana === 'function' ? ahora.campana() : ahora?.campana ?? 0; },
+    /** La campana golpe a golpe (el ángulo), si alguien la está tocando así; si no, nulo. */
+    get golpe() { return ahora?.golpe ?? null; },
+    /** El cielo calla mientras suenan las doce y estalla después: manda sobre los cohetes del calendario. */
+    get calla() { return Boolean(ahora?.calla); },
+    get estalla() { return Boolean(ahora?.estalla); },
     /** Cuántos cohetes hay en el cielo, de 0 a 1, y si la cumbre lo celebra. */
     get cohetes() { return ahora?.cohetes?.() ?? 0; },
     mueve(t, dt) {

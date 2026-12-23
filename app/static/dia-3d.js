@@ -67,7 +67,7 @@ export const MOMENTOS = {
   estrena: ['Los estrenos', 'La pelota nueva ya está en el suelo. No duró ni la mañana en su caja.'],
   recalentado: ['El recalentado', 'La misma mesa de anoche, con más calma.'],
   limpia: ['Barriendo la plaza', 'La panadera y el cartero recogen lo que dejó la fiesta.'],
-  espera: ['Casi Año Nuevo', 'Todos miran la torre y cuentan los minutos.'],
+  finde: ['Las doce uvas', 'Una con cada campanada, y después los abrazos.'],
   guarda: ['Se guarda la Navidad', 'El árbol se desarma con cuidado. Las cajas, hasta diciembre.'],
   domingo: ['Camino a la iglesia', 'La puerta está abierta y van llegando de a poco.'],
   ramos: ['Domingo de Ramos', 'Cada quien trae su palma trenzada.'],

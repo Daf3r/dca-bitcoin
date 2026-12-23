@@ -133,7 +133,7 @@ function mano(m, l, F, Y, Z, cierra, gr) {
   const antes = m.m, base = new T.Matrix4().makeBasis(new T.Vector3().crossVectors(Y, Z), Y, Z).setPosition(F), k = -l;
   m.m = antes.clone().multiply(base);
   m.hueso = l < 0 ? MANO_I : MANO_D;
-  m.esfera(1, PELO, { y: 2.9 * gr, sx: 6.9 * gr, sy: 6.5 * gr, sz: 5.2 * gr, n: 16 });
+  m.esfera(1, PELO, { y: 2.9 * gr, sx: 7.1 * gr, sy: 6.6 * gr, sz: 5.9 * gr, n: 18 });
   const yemas = [];
   const dedo = (a, dx, a1, a2, L1, L2, r) => {
     const b = [a[0] + dx * Math.cos(a1) * L1, a[1] + Math.cos(a1) * L1, a[2] + Math.sin(a1) * L1], c = [b[0] + dx * Math.cos(a2) * L2 * 0.6, b[1] + Math.cos(a2) * L2, b[2] + Math.sin(a2) * L2];
@@ -153,8 +153,8 @@ function mano(m, l, F, Y, Z, cierra, gr) {
  * con `dedos` y `palma` si hacen falta) o `agarra: { p, eje }`, el punto y la dirección del palo que rodea con el puño.
  */
 function brazo(m, l, o = {}) {
-  const h = v3([16.5 * l, 43.5, 1]), c = v3(o.codo ?? [25.5 * l, 34, 3.5]), largo = o.largo ?? 0.8, gr = o.grueso ?? 1, cierra = o.cierra ?? (o.agarra ? 1 : 0.22);
-  let F = v3(o.mano ?? [24.5 * l, 22.5, 9]), Y, Z = v3(o.palma ?? [-0.95 * l, 0, 0.3]);
+  const h = v3([16.5 * l, 43.5, 1]), c = v3(o.codo ?? [25.5 * l, 34, 3.5]), largo = o.largo ?? 0.8, gr = o.grueso ?? 1, cierra = o.cierra ?? (o.agarra ? 1 : 0.42);
+  let F = v3(o.mano ?? [25.2 * l, 23.2, 9]), Y, Z = v3(o.palma ?? [-0.42 * l, -0.1, -0.9]);
   if (o.agarra) {
     const p = v3(o.agarra.p), a = v3(o.agarra.eje).normalize(), d = o.dedos ? v3(o.dedos) : p.clone().sub(c);
     Y = d.addScaledVector(a, -d.dot(a)).normalize();
@@ -700,7 +700,7 @@ const VESTIR = {
     });
   },
   osezna(m) {
-    base(m, { cola: false, pestanas: true, bota: '#b03a5a', cejas: '#d2ab8c', brazos: [-1, 1].map((l) => ({ manga: '#f389ab', largo: 0.4, codo: [26 * l, 33, 2], mano: [27.5 * l, 21.5, 6.5], dedos: [0.35 * l, -0.8, 0.45], palma: [-0.6 * l, -0.4, 0.2], cierra: 0.3 })) }, () => {
+    base(m, { cola: false, pestanas: true, bota: '#b03a5a', cejas: '#d2ab8c', brazos: [-1, 1].map((l) => ({ manga: '#f389ab', largo: 0.4, codo: [26 * l, 33, 2], mano: [27.6 * l, 22, 7], dedos: [0.3 * l, -0.9, 0.3], palma: [-0.35 * l, -0.2, -0.9], cierra: 0.42 })) }, () => {
       prenda(m, '#f389ab', 26);
       falda(m, '#f389ab', { r: 28, capas: [[8.4, 1.8, '#fff1f4'], [31, 2, '#fff1f4']] });
       m.sin(() => [[-10, 19], [0, 17], [10, 19], [-5, 25], [5, 25]].forEach(([x, y]) => m.esfera(1.3, '#fff1f4', { x, y, z: 0.9 * Math.sqrt(Math.max(0, (30 - (y - 7) * 0.42) ** 2 - x * x)), n: 8 })));
@@ -824,15 +824,18 @@ const VESTIR = {
   },
   /** El de la barra de abajo: asomado al borde, con su farol. Sale solo en su retrato (retratos.mjs), no en el valle. */
   farolero(m) {
-    base(m, { boca: 'abierta', copete: true, bota: '#6f3f24', brazos: [{ codo: [-30, 36, 12], mano: [-22, 41.5, 23.5], dedos: [-0.08, -0.72, 0.68], palma: [0, -0.65, -0.75], cierra: 0.4 }, { codo: [30, 42, 8], agarra: { p: [40, 60, 19], eje: [0.95, 0, -0.3] }, dedos: [0.1, 0.1, 1], palma: [0, -1, 0.1] }] }, () => {
+    base(m, { boca: 'abierta', copete: true, bota: '#6f3f24', brazos: [{ codo: [-26.5, 33, 3] }, { codo: [30, 42, 8], agarra: { p: [40, 60, 19], eje: [0.95, 0, -0.3] }, dedos: [0.1, 0.1, 1], palma: [0, -1, 0.1] }] }, () => {
       bufanda(m);
       m.sin(() => tela(m, [-10, -6, 0, 6, 10], () => 48, linea([[-10, 47], [0, 33], [10, 47]]), torsoZ(), 1.6, ROJO));
     });
     m.hueso = SUELTO;
     const H = '#3a2a2a', x = 40, z = 19;
-    m.tubo([[x - 5.4, 54.6, z], [x - 4, 59, z], [x, 61, z], [x + 4, 59, z], [x + 5.4, 54.6, z]], 1, H, { n: 7, tramos: 14 });
-    m.torno([[0, 57.4], [2.2, 57], [3, 55.4], [8.6, 52.6], [8.8, 51.4], [0, 51.4]], H, { x, z, n: 20 }).cil(5.9, 5.9, 12, ['#ffb648', '#fff0b8'], { x, y: 45.4, z, n: 20 }).torno([[0, 40], [8.6, 40], [8.8, 38.6], [7.6, 37.6], [0, 37.6]], H, { x, z, n: 20 });
-    for (let i = 0; i < 4; i++) { const a = 0.785 + i * 1.5708; m.cil(0.75, 0.75, 12, H, { x: x + Math.sin(a) * 6.7, y: 45.4, z: z + Math.cos(a) * 6.7, n: 6 }); }
+    // El asa pasa por dentro del puño y se ve entera por debajo: el farol cuelga de ella.
+    m.tubo([[x - 7.4, 42.4, z], [x - 7, 50, z], [x - 4.6, 57.6, z], [x, 60, z], [x + 4.6, 57.6, z], [x + 7, 50, z], [x + 7.4, 42.4, z]], 0.95, H, { n: 7, tramos: 22 });
+    m.en({ y: -9.4 }, () => {
+      m.torno([[0, 58.6], [1.9, 58], [2.5, 56], [8.6, 52.6], [8.8, 51.4], [0, 51.4]], H, { x, z, n: 20 }).cil(5.9, 5.9, 12, ['#ffb648', '#fff0b8'], { x, y: 45.4, z, n: 20 }).torno([[0, 40], [8.6, 40], [8.8, 38.6], [7.6, 37.6], [0, 37.6]], H, { x, z, n: 20 });
+      for (let i = 0; i < 4; i++) { const a = 0.785 + i * 1.5708; m.cil(0.75, 0.75, 12, H, { x: x + Math.sin(a) * 6.7, y: 45.4, z: z + Math.cos(a) * 6.7, n: 6 }); }
+    });
   },
 };
 function lentes(m, color, r) {

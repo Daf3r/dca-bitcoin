@@ -192,7 +192,7 @@ export async function montar(lienzo, op) {
     if (petalos) petalos.visible = dia.flor === 'maquilishuat' && !dia.tiempo?.lluvia;
     const momento = momentoDe(dia);
     if ((momento || dia.navidad) && !mom) {
-      mom = momentos(osos, FOTO);
+      mom = momentos(osos, FOTO, op.doce ?? ((t) => (dia.doce ?? (dia.turno === 'f31-doce' ? 45 : -600)) + t));
       sinEspejo(mom.grupo);
       e.add(mom.grupo);
       ajustaNav();
@@ -453,9 +453,11 @@ export async function montar(lienzo, op) {
       if (u === 1) sube = null;
     }
     U.uTiempo.value = reloj;
-    if (nav && !FOTO && nav.fuerza.value !== Number(dia.cohetes ?? 0)) {
+    const truenan = mom?.calla ? 0 : mom?.estalla ? 1 : Number(dia.cohetes ?? 0);
+    if (nav && FOTO && (mom?.calla || mom?.estalla)) { nav.fuerza.value = truenan; nav.doce.visible = truenan > 0; }
+    if (nav && !FOTO && nav.fuerza.value !== truenan) {
       // Los cohetes llegan y se van poco a poco.
-      const f = nav.fuerza, meta = Number(dia.cohetes ?? 0);
+      const f = nav.fuerza, meta = truenan;
       f.value = Math.abs(meta - f.value) < 0.02 ? meta : f.value + Math.sign(meta - f.value) * Math.min(dt * 1.4, Math.abs(meta - f.value));
       nav.doce.visible = f.value > 0;
     }
@@ -475,7 +477,7 @@ export async function montar(lienzo, op) {
         cielos.visible = fiesta.value > 0.02;
         if (!dia.navidad) osos.festeja(mom.cohetes > 0.4);
       }
-      pue.userData.campana.rotation.x = repica * 0.62 * Math.sin(reloj * 3.1);
+      pue.userData.campana.rotation.x = mom.golpe ?? repica * 0.62 * Math.sin(reloj * 3.1);
     }
     osos.anima(reloj, [suave.x, suave.y], reposo.matches);
     mom?.remata(reloj);

@@ -131,7 +131,7 @@ pascua, gorro para el guía y el osezno, y bufandas.
 - **Quién**: detrás de la mesa, la abuela, la panadera, el cartero y la maestra; en las puntas, el globero y el pescador; el músico toca. La osezna y el osezno, delante, con su estrellita.
 - **Qué pasa**: cada 15 s alguien levanta la copa y los demás lo siguen, uno a uno. Los oseznos brincan con las chispas.
 - **Se saca**: la mesa con mantel, tamales, pavo, ponche, pan y seis velas. **Luz**: sobre la mesa.
-- *Se puede mejorar*: bancas; que se pasen un plato; que el 31 la mesa sea distinta (uvas, doce campanadas).
+- *Se puede mejorar*: bancas; que se pasen un plato; que el 31 la mesa sea distinta.
 
 ### La misa de gallo · `misa`
 - **Cuándo**: 24 de diciembre, de 21:00 a 23:40.
@@ -140,7 +140,7 @@ pascua, gorro para el guía y el osezno, y bufandas.
 - *Se puede mejorar*: que lleguen caminando de uno en uno y entren.
 
 ### Las doce · `doce`
-- **Cuándo**: del 24, 23:40, a la 1:00 del 25; y el 1 de enero, de 0:00 a 1:00. Con los cohetes de `navidad.js`.
+- **Cuándo**: del 24, 23:40, a la 1:00 del 25 (la noche del 31 va aparte, en `finde`, y toma de aquí los abrazos). Con los cohetes de `navidad.js`.
 - **Quién**: se abrazan la abuela y la osezna, la panadera y el cartero, la maestra y el globero. El osezno y el pescador, con estrellitas; el músico toca. En la cumbre levantan los brazos, con sus regalos (solo el 24 y el 25).
 - **Qué pasa**: 8 s de abrazo; se sueltan y miran los cohetes brincando con los brazos arriba; se vuelven a abrazar (vuelta de 17 s). Repica la campana y arden los volcancitos.
 - *Se puede mejorar*: que cambien de pareja; que «Tú» también levante los dos brazos.
@@ -157,9 +157,15 @@ pascua, gorro para el guía y el osezno, y bufandas.
 - **Cuándo**: 25 de diciembre, de 7:00 a 9:00; 31 de diciembre, de 5:00 a 11:30; 1 de enero, de 9:00 a 12:00. **Quién**: la panadera y el cartero barren.
 - *Se puede mejorar*: polvo y papelitos que se juntan.
 
-### La espera del Año Nuevo · `espera`
-- **Cuándo**: 31 de diciembre, de 23:00 a 0:00. **Quién**: los mayores, con su copa, miran hacia la torre; los oseznos juegan con las estrellitas; el músico toca. Sin ningún número (decidido en el 41).
-- *Se puede mejorar*: la campana que da las doce.
+### Las doce uvas · `finde` (`fin-de-ano.js`)
+- **Cuándo**: del 31 de diciembre a las 23:00 a la 1:00 del 1 de enero. **Lo lleva la hora de verdad, no el turno**: la primera campanada suena a las 0:00:00. Con la hora puesta a mano (`libro.hora = 23.995`), el segundero corre desde que se abre la app.
+- **Quién**: todo el pueblo en arco frente a la panadería, cada quien con su tazón de doce uvas; el músico junto a la fuente; una mesita con el frutero y dos velas.
+- **Qué pasa**, en segundos desde las doce:
+  - Antes: conversan de dos en dos y de ratos alguien mira la torre. A los -24 s se voltean todos, a los -14 calla la guitarra, a los -20 callan los cohetes y a los -9 los oseznos brincan de nervios.
+  - De 0 a 36: doce golpes, uno cada 3 s. La campana se mece y salen dos ondas doradas de la torre. Con cada golpe los dedos toman una uva, va a la boca, mastican y en el tazón queda una menos. **El osezno se distrae**: en el golpe nueve lleva cinco y se come las demás corriendo.
+  - A los 36: brazos arriba, brincos, cohetes y la música otra vez. A los 39 se abrazan de dos en dos, con la misma vuelta de `doce`; el osezno y el pescador encienden su estrellita.
+- Quien abre a las 0:10 los encuentra ya abrazándose. Sin ningún número en la escena (decidido en el 41): las uvas del tazón son la cuenta.
+- *Se puede mejorar*: que «Tú» y los de la cumbre coman las suyas; las cáscaras en un platito; que alguien se atore y le den palmaditas.
 
 ### Los Reyes y el trencito · `ponDias`
 - **Cuándo**: del 25 de diciembre al 6 de enero, a toda hora. Los tres Reyes salen de la iglesia el 25 y **cada día están un poco más cerca del portal**: el 6 llegan. El trencito de juguete da vueltas al árbol.
