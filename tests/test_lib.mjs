@@ -1064,6 +1064,31 @@ const aFechaTest = (f) => Date.parse(`${f}T00:00:00Z`);
   eq(g.map((x) => [x.etiqueta, x.resumen]), [['Noviembre 2026', '1 compra'], ['Octubre 2026', '2 compras · 1 venta · 1 traslado'], ['Septiembre 2026', '1 compra']], 'meses: etiqueta y resumen de cada uno');
   eq(agruparPorMes(ordenarMovimientos(m, 'antiguas')).map((x) => x.mes), ['2026-09', '2026-10', '2026-11'], 'meses: respetan el orden dado');
   eq(agruparPorMes([]), [], 'sin movimientos no hay meses');
+  // 475 · La franja del año: doce meses por año, con lo que la lista enseña
+  const { franjaDelAno, tramoHasta, inicioDeMes } = L69;
+  const [f26] = franjaDelAno(m);
+  eq([franjaDelAno(m).length, f26.ano, f26.meses.length], [1, '2026', 12], 'franja: un año, sus doce meses');
+  eq(f26.meses.filter((x) => x.n).map((x) => [x.mes, x.n, x.fila, x.nombre]), [
+    ['2026-09', 1, 5, 'septiembre 2026: 1 compra'], ['2026-10', 4, 1, 'octubre 2026: 2 compras, 1 salida, 1 traslado'], ['2026-11', 1, 0, 'noviembre 2026: 1 compra'],
+  ], 'franja: cuántos hay, su primera fila en la lista y su nombre');
+  eq(f26.meses[0], { mes: '2026-01', nombre: 'enero 2026: sin movimientos', n: 0, peso: 0, fila: -1 }, 'franja: un mes vacío no lleva a ninguna parte');
+  eq([f26.meses[9].peso, f26.meses[8].peso], [1, 0.5], 'franja: el mes que más tiene, entero; los demás, con raíz cuadrada');
+  eq(franjaDelAno(ordenarMovimientos(m, 'antiguas'))[0].meses.map((x) => x.fila).filter((x) => x >= 0), [0, 1, 5], 'franja: de más antiguo a más reciente, las filas son las de ese orden');
+  eq(franjaDelAno(filtrarMovimientos(m, { filtro: 'compra' }))[0].meses[9].nombre, 'octubre 2026: 2 compras', 'franja: con un filtro cuenta solo lo que queda');
+  eq([franjaDelAno([]), franjaDelAno(m.filter((x) => x.fecha.startsWith('2026-10')))], [[], []], 'franja: con menos de dos meses no sale');
+  const suelto = (fecha) => ({ ...m[0], fecha });
+  eq(franjaDelAno([suelto('2026-01-01'), suelto('2025-12-31'), suelto('2021-02-03')]).map((x) => [x.ano, x.meses.filter((y) => y.n).map((y) => y.mes)]),
+    [['2021', ['2021-02']], ['2025', ['2025-12']], ['2026', ['2026-01']]], 'franja: del año más viejo al más nuevo, sin los años en blanco');
+  const pintado = { inicio: 0, limite: 20 };
+  eq(tramoHasta(pintado, 0, 25, 150), { inicio: 0, limite: 25 }, 'salto: queda una página por debajo del mes');
+  eq(tramoHasta({ inicio: 0, limite: 60 }, 30, 25, 150), { inicio: 0, limite: 60 }, 'salto: a un mes ya pintado no se toca nada');
+  eq(tramoHasta(pintado, 90, 25, 150), { inicio: 0, limite: 115 }, 'salto: cerca, se amplía');
+  eq(tramoHasta(pintado, 9000, 25, 150), { inicio: 9000, limite: 9025 }, 'salto: lejos, la lista empieza en ese mes (nunca se pintan miles)');
+  eq(tramoHasta({ inicio: 9000, limite: 9025 }, 8950, 25, 150), { inicio: 8950, limite: 9025 }, 'salto: desde la mitad también se amplía hacia arriba');
+  eq(tramoHasta({ inicio: 9000, limite: 9025 }, 40, 25, 150), { inicio: 0, limite: 65 }, 'salto: de vuelta cerca del principio, la lista empieza otra vez por el principio');
+  eq(tramoHasta({ inicio: 0, limite: 900 }, 500, 25, 150), { inicio: 0, limite: 900 }, 'salto: lo que ya se había pedido con «Ver más» no se quita');
+  eq([0, 1, 3, 4, 5, 99].map((i) => inicioDeMes(m, i)), [0, 1, 1, 1, 5, 5], 'la lista empieza siempre en la primera fila de un mes');
+  eq([inicioDeMes(m, 5, 2), inicioDeMes(m, 5, 25), inicioDeMes([], 5)], [1, 0, 0], 'lo de arriba se pide por meses enteros');
 }
 
 // ---- Descripción de la montaña para lectores de pantalla

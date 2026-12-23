@@ -93,6 +93,7 @@
 <link rel="modulepreload" href="/mercado.js">
 <link rel="modulepreload" href="/balanza.js">
 <link rel="modulepreload" href="/lista.js">
+<link rel="modulepreload" href="/franja-ano.js">
 <link rel="modulepreload" href="/hoja.js">
 <link rel="modulepreload" href="/reportes.js">
 <link rel="modulepreload" href="/arte-constancia.js">
@@ -1158,7 +1159,15 @@
       <p class="l-res" id="l-res" role="status"></p>
       <button type="button" class="enlace" id="l-limpiar" hidden>Quitar filtros</button>
     </div>
+    <!-- (Campamento 475) La franja del año: los doce meses de lo que enseña la lista. Tocar uno lleva la lista ahí (no filtra: para eso está
+         «Mes»). La llena `franja-ano.js`; con menos de dos meses con algo, no sale. -->
+    <div class="franja" id="franja" hidden>
+      <button type="button" class="fr-paso" id="fr-antes" tabindex="-1" aria-label="Año anterior"></button>
+      <div class="fr-via" id="fr-via" role="listbox" aria-orientation="horizontal" aria-label="Ir a un mes"></div>
+      <button type="button" class="fr-paso" id="fr-despues" tabindex="-1" aria-label="Año siguiente"></button>
+    </div>
     <p class="l-col" aria-hidden="true"><span>BTC <span id="l-col" aria-hidden="true" hidden>desde entonces</span></span></p>
+    <button type="button" class="secundario ver-todas" id="ver-antes" hidden></button>
     <ul class="lista" id="lista"><li class="vacio">Cargando compras…</li></ul>
     <button type="button" class="secundario ver-todas" id="ver-todas" hidden></button>
   </section>
