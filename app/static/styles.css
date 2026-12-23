@@ -457,7 +457,10 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .saldo[data-bonito]
 .ind-pista { position: relative; height: 6px; margin: 12px 8px 8px; border-radius: 99px; background: var(--s3); }
 .ind-costo { position: absolute; left: 50%; top: -5px; width: 2px; height: 16px; margin-left: -1px; border-radius: 1px; background: var(--txt2); }
 .ind-hoy { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: var(--naranja); border: 2px solid var(--fondo); transform: translate(-50%, -50%); transition: left 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.ind-eti { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--txt2); font-size: 0.8125rem; }
+.ind-eti { display: flex; gap: 4px 22px; flex-wrap: wrap; color: var(--txt2); font-size: 0.8125rem; }
+/* Cada etiqueta lleva su marca de la barra: la raya es el costo y el punto, el precio de hoy. */
+.ind-eti span::before { content: ""; display: inline-block; width: 2px; height: 13px; margin: 0 8px -2px 2px; border-radius: 1px; background: var(--txt2); }
+.ind-eti #ind-hoy-t::before { width: 11px; height: 11px; margin: 0 7px -1px 0; border-radius: 50%; background: var(--naranja); }
 .saldo-v em { font: italic 400 var(--u-tam, 1.3rem) var(--serif); color: var(--cielo-txt2); white-space: nowrap; }
 .saldo-d { margin-top: 8px; font-size: 1.0625rem; color: var(--cielo-txt2); }
 /* Última compra y cuánto falta para la próxima (solo admin). La altura se reserva siempre para que nada se mueva al aparecer. */
@@ -6486,11 +6489,11 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-discreto]) #red[data-anden] #red-muelle[data-vista] .re-farol {
-    animation: re-saluda 6.4s ease-in-out infinite; transform-origin:13px 18px;
+    animation: re-saluda 6.4s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 100%;
   }
   html[data-efectos=todos] .red-cubos input:checked ~ small::before { animation: re-engancha .36s ease-out; transform-origin:50% 100%; }
 }
-@keyframes re-saluda { 0%,36%,72%,100% { transform:rotate(0); } 49%,63% { transform:rotate(-15deg); } 56% { transform:rotate(-8deg); } }
+@keyframes re-saluda { 0%,36%,72%,100% { transform:none; } 49%,63% { transform:translateY(-1.5px) rotate(4deg); } 56% { transform:rotate(-1deg); } }
 /* Hace clic el enganche dorado. El precio conserva el contraste desde el primer cuadro. */
 @keyframes re-engancha {
   0% { transform:translateY(3px) scale(.65); }
@@ -6678,16 +6681,12 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
   #red .red-fichas dt { overflow-wrap:anywhere; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos]:not([data-discreto]) #red[data-anden] .re-ojos {
-    transform-box:fill-box; transform-origin:center; animation:re-parpadeo 2.5s ease-in-out;
-  }
   html[data-efectos=todos]:not([data-discreto]) #red[data-anden].llega .re-cabeza {
     transform-box:fill-box; transform-origin:center 90%; animation:re-asiente 1.1s ease-out;
   }
   html[data-efectos=todos]:not([data-discreto]) #red[data-anden].llega .re-vapor { animation:re-humo 1.1s ease-out; }
   html[data-efectos=todos]:not([data-discreto]) #red[data-anden].llega .re-haz { animation:re-luz 1.1s ease-in-out; }
 }
-@keyframes re-parpadeo { 47%,55% { transform:scaleY(1); } 51% { transform:scaleY(.12); } }
 @keyframes re-asiente { 32% { transform:translateY(3px) rotate(-8deg); } 66% { transform:rotate(4deg); } }
 @keyframes re-humo { 0% { opacity:0; transform:translate(0,8px); } 42% { opacity:1; } 86% { opacity:0; transform:translate(17px,-9px); } 87% { opacity:0; transform:none; } }
 @keyframes re-luz { 46% { opacity:.95; } }
@@ -6892,11 +6891,11 @@ html[data-red-lado] .red-v { font-size: 2.6rem; }
     animation: re-centella 4.8s ease-in-out infinite;
   }
   html[data-efectos=todos]:not([data-discreto]) #red[data-anden] :is(#red-ciclos[open],.guia-observatorio) #red-emi[data-vista] .re-lente {
-    animation: re-observa 7.6s ease-in-out infinite; transform-origin: 0 0;
+    animation: re-observa 7.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 40% 100%;
   }
 }
 @keyframes re-centella { 0%,40%,65%,100% { opacity:.68; } 18%,76% { opacity:1; } 50% { opacity:.3; } }
-@keyframes re-observa { 0%,20%,90%,100% { transform: rotate(0); } 38%,54% { transform: rotate(9deg); } 72% { transform: rotate(-4deg); } }
+@keyframes re-observa { 0%,20%,90%,100% { transform: rotate(0); } 38%,54% { transform: rotate(2.4deg); } 72% { transform: rotate(-1.2deg); } }
 @media (forced-colors: active) {
   #red-emi { border:1px solid CanvasText; }
   #red-eras tr[aria-current]> * { border-block:2px solid Highlight; }
@@ -10443,8 +10442,8 @@ html[data-cohetes] .agua-cohetes { display: inline; }
   padding: 0 15px 0 0; color: #fffae6; background: linear-gradient(117deg,#163451,#1d4a5b 37%,#11303e);
   border-radius: 22px; text-align: left; display: grid; grid-template-columns: minmax(90px, min(35%,190px)) 1fr 20px; gap: 10px; align-items: center;
 }
-#ob-portada { align-self: end; }
-#ob-portada > svg { display: block; width: 100%; }
+#ob-portada { align-self: stretch; }
+#ob-portada > svg { display: block; width: 100%; height: 100%; }
 #ob-abrir strong { display: block; font: 630 1.32rem/1.15 var(--serif); margin-bottom: 5px; }
 #ob-abrir > span + span { line-height: 1.38; font-size: .91rem; padding-block: 14px; }
 #ob-abrir > svg { color: #ffc066; }

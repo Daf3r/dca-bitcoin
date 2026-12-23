@@ -9095,7 +9095,7 @@ try {
       ['svg.v-actor-cruza', 'vo-cruza', '40s'], ['svg.v-actor-palmea', 'vo-palmea', '1s'], ['svg.v-capa-campana', 'vo-campana', '2s'], ['svg.v-actor-hamaca', 'vo-hamaca', '3s'], ['svg.v-actor-mece', 'vo-mece', '4s'], // (42) la piñata del Día del Niño
       ['svg.v-ronda', 'vo-ronda-barre', '7.2s'], ['svg.v-ronda', 'vo-ronda-pelota', '9s'], ['svg.v-amb-estrellitas', 'vo-titila', '12s'], ['svg.v-capa-camina', 'vo-camina', '3.2s'],
       // (Campamento 456) Las fotos de las seis paradas, con lo suyo en marcha: el velero, la rueda, el tren, las nubes y la cabina.
-      ['.vivo-faro > i:nth-child(2)', 'vivo-velero', '32s'], ['.vivo-molino > i:nth-child(2)', 'vivo-rueda', '2.16s'], ['.vivo-tren > i:nth-child(2)', 'vivo-tren', '30.4s'], ['.vivo-nido > i:nth-child(2)', 'vivo-nubes', '48s'], ['.vivo-cabina > i:nth-child(2)', 'vivo-cabina', '38.4s'],
+      ['.vivo-faro > i:nth-child(2)', 'vivo-velero', '32s'], ['.vivo-molino > i:nth-child(2)', 'vivo-rueda', '3.6s'], ['.vivo-tren > i:nth-child(2)', 'vivo-tren', '30.4s'], ['.vivo-nido > i:nth-child(2)', 'vivo-nubes', '48s'], ['.vivo-cabina > i:nth-child(2)', 'vivo-cabina', '38.4s'],
     ];
     // Lo que no se alarga: la interfaz, que responde a tu dedo, y el paso de «Tú» al anotar (decisión del dueño: la subida sigue en 1.4 s).
     const INTERFAZ = [
@@ -13248,7 +13248,10 @@ try {
       });
       eq(vistas, [15, []], '82 · escenas distintas, sin nombres ni geometría inválida');
       await p.click('#ca-lista [data-dia="feria"]');
-      eq(await p.locator('#ca-arte .ca-cabina').count(), 10, '82 · diez cabinas');
+      eq(await p.evaluate(async () => {
+        const f = document.querySelector('#ca-arte .foto'), url = /url\("([^"]+)"/.exec(getComputedStyle(f).backgroundImage)?.[1], r = await fetch(url);
+        return [f.classList.contains('foto-fiesta-feria'), r.ok, r.headers.get('content-type')];
+      }), [true, true, 'image/webp'], '82 · la feria enseña su foto del valle');
       await p.focus('#ca-sig');
       await p.keyboard.press('Enter');
       eq(await p.textContent('#ca-titulo'), 'Independencia', '82 · se puede pasar de fiesta con el teclado');

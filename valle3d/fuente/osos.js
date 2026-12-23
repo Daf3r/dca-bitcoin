@@ -555,7 +555,9 @@ const VESTIR = {
   },
   /** Sin la peana de ficha, para las fotos en que se le ven los pies. */
   caminante(m) { this.tu(m, false); },
-  tu(m, peana = true, { tela, puno, orejas = 'lado', ropa, gorro } = ATUENDO.tren) {
+  /** Quien maneja la locomotora de «Pulso de la red»: el traje del tren, sin la vara. */
+  maquinista(m) { this.tu(m, false, { ...ATUENDO.tren, vara: false }); },
+  tu(m, peana = true, { tela, puno, orejas = 'lado', ropa, gorro, vara = true } = ATUENDO.tren) {
     m.hueso = FIJO;
     if (peana) m.cil(24.5, 25.5, 6.4, NARANJA, { y: -4.2, z: 2, n: 56 }).torno([[23.2, -1], [26.4, -1.4], [26.6, 0.2], [25.6, 1], [23.4, 0.8]], BLANCO, { z: 2, n: 56 }).cil(23.6, 23.6, 1.4, NARANJA, { y: -0.5, z: 2, n: 56 });
     base(m, { orejas, cejas: false, pantalon: '#28375a', bota: '#8a4a24', calcetin: ROJO, canaMas: 6, brazos: [{ manga: tela, puno }, { manga: tela, puno, codo: [26.5, 34, 6], agarra: { p: [28.2, 32.6, 18.6], eje: [13.1, 64, 8] }, fija: true }] }, () => {
@@ -568,6 +570,7 @@ const VESTIR = {
       for (const x of [-11, 11]) m.torno([[6.2, -1.5], [7.1, 0], [6.2, 1.5]], CUERO, { x, y: 55.4, z: -30, rz: Math.PI / 2, n: 18 });
     });
     gorro(m);
+    if (!vara) return;
     m.hueso = FIJO;
     m.tubo([[21.5, 0, 14.5], [28, 32, 18.5], [34.6, 64, 22.5]], 1.8, '#8a5230', { n: 10, tramos: 6 }).esfera(4.6, '#6f3f20', { x: 35.2, y: 67, z: 22.9, sy: 1.12, n: 14 }).tubo([[33.6, 57, 24], [36.6, 56, 25], [38, 51, 24.6], [37.4, 46, 24]], (t) => 1.3 - 0.5 * t, NARANJA, { n: 6, tramos: 8 });
   },

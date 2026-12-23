@@ -115,6 +115,14 @@ if all(os.path.exists(os.path.join(sys.argv[1], f'foto-fauna-{n}.png')) for n in
     tira.save(os.path.join(APP, 'foto-especies.webp'), quality=76, method=6)
     print('especies', tira.size)
 
+# Los tres osos de «Pulso de la red» (red.json, con `retratos.mjs`), recortados a lo que se ve en cada dibujo.
+for k, caja, ancho in (('maquinista', (140, 112, 728, 722), 240), ('carga', (108, 112, 768, 840), 240), ('telescopio', (192, 156, 924, 790), 300)):
+    ruta = os.path.join(sys.argv[1], f'oso-{k}.png')
+    if os.path.exists(ruta):
+        foto = Image.open(ruta).convert('RGBA').crop(caja)
+        foto.resize((ancho, round(foto.height * ancho / foto.width)), Image.LANCZOS).save(os.path.join(APP, f'oso-{k}.webp'), quality=82, method=6)
+        print('oso', k)
+
 # Los pinos de los meses (pinos.json, con `retratos.mjs`): tres verdes, el de diciembre y la piedra de un mes sin compras.
 for k in (f'{n}-{h}' for h in ('dia', 'noche') for n in range(5)):
     ruta = os.path.join(sys.argv[1], f'pino-{k}.png')

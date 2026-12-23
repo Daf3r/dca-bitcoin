@@ -1,0 +1,5 @@
+[
+  {"nombre": "oso-maquinista", "osos": [{"quien": "maquinista", "ry": -0.42, "t": 1}], "vista": {"an": 210, "al": 210, "x": -2, "y": 72, "d": 330, "k": 4, "linea": 0.0024}},
+  {"nombre": "oso-carga", "osos": [{"quien": "farolero", "ry": 0.1, "t": 1}], "vista": {"an": 210, "al": 210, "x": 6, "y": 66, "d": 330, "k": 4, "linea": 0.0024}},
+  {"nombre": "oso-telescopio", "osos": [{"quien": "astronomo", "ry": 0.12, "t": 1, "manos": [null, {"en": [24, 58, 22], "dedos": [-0.2, 0.6, 0.75], "palma": [0.2, -0.6, 0.8], "polo": [38, 30, 0]}], "junto": [{"que": "telescopio", "x": 3, "y": 5, "z": 27, "ry": -0.62, "s": 0.92}]}], "vista": {"an": 300, "al": 230, "x": 18, "y": 62, "d": 400, "k": 4, "linea": 0.002}}
+]
