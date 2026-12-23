@@ -322,7 +322,7 @@
     </div>
     <p class="cotizacion" id="cotizacion" data-estado="cargando">
       <svg class="cot-moneda" aria-hidden="true" focusable="false" viewBox="0 0 40 40">
-        <circle cx="20" cy="21" r="18" fill="#af4e18"/>
+        <g id="cot-moneda"><circle cx="20" cy="21" r="18" fill="#af4e18"/>
         <defs><linearGradient id="cot-oro" x2=".24" y2="1">
           <stop stop-color="#ffe59a"/><stop offset=".46" stop-color="#ffbb43"/><stop offset="1" stop-color="#f18a19"/>
         </linearGradient></defs>
@@ -332,11 +332,12 @@
         <g transform="rotate(14 20 19)" fill="none" stroke="#522d19" stroke-width="2.6">
           <path d="M12 11h9q5.4 0 5.4 4t-5.4 4h-5 6q6 0 6 4.3t-6 4.3H12m3.6 0V11"/>
           <path d="M17 7v4m5-4v4m-5 16v4m5-4v4" stroke-width="2.3"/>
-        </g>
+        </g></g>
       </svg>
       <span class="cot-k">1 BTC</span> <b class="cot-v" id="precio">—</b>
       <span class="cot-24" id="precio-24" hidden></span>
       <span class="cot-meta" id="precio-meta">consultando…</span>
+      <button type="button" class="cot-abrir" id="precio-abrir" aria-haspopup="dialog" aria-controls="d-precio"><span class="sr">Ver el precio de Bitcoin</span></button>
     </p>
   </header>
   <div class="saldo">
@@ -2166,6 +2167,44 @@
   </div>
 </dialog>
 
+<!-- (442) El precio: su camino por periodos, frente a tu costo, y un cambio de dólares a sats (precio.js, al abrirlo). -->
+<dialog id="d-precio" aria-labelledby="dpr-t">
+  <div class="dpr-cab">
+    <svg class="dpr-moneda" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#cot-moneda"/></svg>
+    <div>
+      <h2 id="dpr-t">1 BTC</h2>
+      <p class="dpr-v" id="dpr-v">—</p>
+      <p class="dpr-fuente" id="dpr-fuente"></p>
+    </div>
+    <button type="button" class="cerrar dpr-cerrar" id="dpr-cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg></button>
+  </div>
+  <div class="dpr-rangos" id="dpr-rangos" role="group" aria-label="Periodo">
+    <button type="button" data-dias="7" aria-pressed="false">7 días</button>
+    <button type="button" data-dias="30" aria-pressed="true">30 días</button>
+    <button type="button" data-dias="365" aria-pressed="false">1 año</button>
+    <button type="button" data-dias="0" aria-pressed="false" hidden>Todo</button>
+  </div>
+  <p class="dpr-lee" id="dpr-lee"><span id="dpr-dia"></span> <b id="dpr-cambio"></b></p>
+  <p class="dpr-vacio" id="dpr-vacio" hidden>El camino del precio aparece cuando llegan los cierres diarios.</p>
+  <div class="dpr-graf" id="dpr-graf" role="slider" tabindex="0" aria-label="Precio por día" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1"></div>
+  <p class="dpr-tu" id="dpr-tu" hidden><span><span id="dpr-tu-k"></span> <b id="dpr-tu-v"></b></span> <span id="dpr-tu-t"></span></p>
+  <div class="dpr-cambia" id="dpr-cambia" role="group" aria-labelledby="dpr-c-t">
+    <h3 id="dpr-c-t">De dólares a sats</h3>
+    <div class="dpr-dos">
+      <label for="dpr-usd">Dólares</label><label for="dpr-sats">Sats</label>
+      <input type="text" id="dpr-usd" inputmode="decimal" autocomplete="off" maxlength="14">
+      <span aria-hidden="true">=</span>
+      <input type="text" id="dpr-sats" inputmode="numeric" autocomplete="off" maxlength="20">
+    </div>
+    <div class="dpr-pie">
+      <div class="dpr-rapidos" id="dpr-rapidos" role="group" aria-label="Montos rápidos">
+        <button type="button" data-usd="10" aria-pressed="false">$10</button><button type="button" data-usd="20" aria-pressed="false">$20</button><button type="button" data-usd="50" aria-pressed="false">$50</button><button type="button" data-usd="100" aria-pressed="false">$100</button>
+      </div>
+      <p id="dpr-btc"></p>
+    </div>
+  </div>
+  <button type="button" class="secundario" id="dpr-ver">Ver en Gráficos</button>
+</dialog>
 <dialog id="d-avisos" aria-labelledby="da-t">
   <h2 id="da-t">¿Quieres recibir avisos?</h2>
   <p id="da-texto"></p>

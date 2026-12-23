@@ -13738,6 +13738,53 @@ try {
     } finally { srv.parar(); }
   });
 
+  // ---------------------------------------------------------------- campamento 442: el panel del precio (periodos, tu costo y de dólares a sats)
+  await bloque(async () => {
+    const srv = await servidor('anio');
+    const cerrarTodo = async (p) => { for (let k = 0; k < 4 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
+    const listo = (p) => p.waitForFunction(() => document.querySelector('#d-precio[open] .dpr-linea'), null, { timeout: 8000 });
+    try {
+      for (const [w, h, cuenta] of [[1920, 1080, ADMIN], [390, 844, ADMIN], [320, 568, LECTOR]]) {
+        const { ctx, p, consola } = await entrar(navegador, srv, cuenta, { hora: 10, pestanas: true, viewport: { width: w, height: h }, ...(w > 1000 ? { isMobile: false, hasTouch: false } : {}) });
+        await cerrarTodo(p);
+        const toque = await p.evaluate(() => { const r = document.getElementById('precio-abrir').getBoundingClientRect(); return [r.width >= 48, r.height >= 48]; });
+        eq(toque, [true, true], `442 a ${w} px, el precio se puede tocar (48 px)`);
+        await p.click('#precio-abrir'); await listo(p); await p.waitForTimeout(700);
+        const v = await p.evaluate(() => { const d = document.getElementById('d-precio'), c = d.getBoundingClientRect(); return { precio: document.getElementById('dpr-v').textContent, dentro: c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight, rebosa: d.scrollWidth > d.clientWidth, costo: document.getElementById('dpr-tu-k').textContent, estilos: d.querySelectorAll('svg [style]').length, chicos: [...d.querySelectorAll('button, input')].filter((x) => x.checkVisibility() && x.getBoundingClientRect().height < 47.5).length }; });
+        ok(v.precio === await p.textContent('#precio') && v.dentro && !v.rebosa && !v.chicos && v.costo === (cuenta === LECTOR ? 'Costo promedio del libro' : 'Tu costo promedio'), `442 a ${w} px, cabe, dice el precio en vivo y el costo con su voz (${JSON.stringify(v)})`);
+        // Los periodos cambian la línea y la frase; «Todo» solo con más de un año de cierres.
+        const linea = () => p.evaluate(() => [document.querySelector('.dpr-linea').getAttribute('d').split('L').length, document.getElementById('dpr-cambio').textContent]);
+        const mes = await linea();
+        await p.click('#dpr-rangos [data-dias="7"]'); const sem = await linea();
+        await p.click('#dpr-rangos [data-dias="365"]'); const anio = await linea();
+        ok(sem[0] <= 9 && mes[0] > sem[0] && anio[0] > 300 && /en 7 días$/.test(sem[1]) && /en un año$/.test(anio[1]) && await p.locator('#dpr-rangos [aria-pressed="true"]').count() === 1, `442 cada periodo dibuja su tramo (${[sem, mes, anio].join(' · ')})`);
+        // Con el teclado se lee cada día.
+        await p.focus('#dpr-graf'); await p.keyboard.press('Home');
+        const primero = await p.getAttribute('#dpr-graf', 'aria-valuetext');
+        await p.keyboard.press('ArrowRight');
+        ok(/ de \d{4}: \$[\d,]+$|\d{4}: \$[\d,]+$/.test(primero) && await p.getAttribute('#dpr-graf', 'aria-valuenow') === '1' && await p.getAttribute('#dpr-graf', 'aria-valuetext') !== primero, `442 el gráfico se recorre con las flechas (${primero})`);
+        // De dólares a sats, en los dos sentidos.
+        const vivo = Number((await p.textContent('#precio')).replace(/[^\d]/g, ''));
+        await p.click('#dpr-rapidos [data-usd="50"]');
+        const s50 = Number((await p.inputValue('#dpr-sats')).replace(/,/g, ''));
+        ok(Math.abs(s50 - 50 / vivo * 1e8) < 3 && await p.getAttribute('#dpr-rapidos [data-usd="50"]', 'aria-pressed') === 'true', `442 $50 son ${s50} sats`);
+        await p.fill('#dpr-sats', '100000'); await p.keyboard.press('Tab');
+        ok(Math.abs(Number(await p.inputValue('#dpr-usd')) - vivo / 1000) < 0.02 && await p.inputValue('#dpr-sats') === '100,000' && await p.textContent('#dpr-btc') === '0.00100000 BTC', '442 de sats a dólares, y en BTC');
+        await p.fill('#dpr-sats', 'abc'); eq(await p.inputValue('#dpr-usd'), '', '442 lo que no es un número no da ninguna cifra');
+        await p.keyboard.press('Escape');
+        eq(await p.evaluate(() => [document.getElementById('d-precio').open, document.activeElement?.id]), [false, 'precio-abrir'], '442 al cerrar, el foco vuelve al precio');
+        if (w > 1000) {
+          await p.click('#precio-abrir'); await listo(p);
+          await p.mouse.click(60, 700); eq(await p.locator('#d-precio[open]').count(), 0, '442 tocar el valle cierra el panel');
+          await p.click('#precio-abrir'); await p.click('#dpr-ver');
+          eq(await p.evaluate(() => document.querySelector('#pestanas [aria-current="true"]').dataset.pestana), 'graficos', '442 «Ver en Gráficos» lleva a su pestaña');
+        }
+        eq(consola, [], `442 a ${w} px, consola limpia`);
+        await ctx.close();
+      }
+    } finally { srv.parar(); }
+  });
+
   // ---------------------------------------------------------------- sin histórico de precios
   await bloque(async () => {
     const sinhist = await servidor('sinhist');

@@ -10,7 +10,7 @@ import { actualizarHoja } from './hoja.js';
 import { revisarVisita } from './visita-local.js';
 import { pintarBalance } from './balance-mes.js';
 import { pintarCaida, pintarUbicacion } from './reportes.js';
-import { completarInforme } from './puertas.js';
+import { completarInforme, refrescarCotizacion } from './puertas.js';
 import { actualizarRuta } from './ruta.js';
 import { enTV, fiestaTV, pintarTV, teleEnSilencio } from './tv.js';
 import { actualizarFirmas, ponerAnimo, ponerViento } from './montana.js';
@@ -187,6 +187,7 @@ async function pintarSerie(lectura, serieUsada = null) {
   }
   mirarViento();
   pintarPrecio(); // la variación desde ayer sale del histórico
+  refrescarCotizacion();
   if (S.cargado && !(S.errorCarga && !R.n)) pintarLinea(); // y la mini línea del valor
   refrescarReferencia();
   actualizarHoja();
@@ -228,4 +229,5 @@ export async function consultarPrecio() {
     refrescarReferencia();
     actualizarHoja();
   }
+  refrescarCotizacion();
 }
