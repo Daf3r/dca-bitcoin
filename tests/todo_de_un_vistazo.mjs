@@ -71,6 +71,7 @@ try {
     const cajas = await p.evaluate(() => [...document.querySelectorAll('.vz-panel')].map((n) => { const r = n.getBoundingClientRect(); return [r.x, r.right, r.y, r.bottom]; }));
     assert.ok(cajas.every(([x, r, y], i) => x >= 0 && r <= 700 && (!i || y >= cajas[i - 1][3])), `apilados: ${JSON.stringify(cajas)}`);
     await p.setViewportSize({ width, height });
+    await p.waitForFunction(() => getComputedStyle(document.getElementById('vz-abrir')).display !== 'none'); // a 700 px el botón no se ofrece: al cerrar, el foco vuelve a él solo si ya se ve
     await p.keyboard.press('Escape');
     await p.waitForFunction(() => !document.getElementById('d-vistazo').open && document.activeElement.id === 'vz-abrir');
     await cerrar();

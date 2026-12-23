@@ -17535,7 +17535,7 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 #vi-pieza { position: absolute; left: 55.7%; top: 32.6%; width: 31%; }
 #vi-pieza .med { width: 100%; filter: drop-shadow(-5px 5px 4px #2a120699); }
 .vi-ficha { display: grid; align-content: start; gap: 3px; padding: 4px clamp(14px, 1.6vw, 22px) 14px; }
-.vi-ficha h4 { margin: 0; font: 650 .8125rem/1.3 var(--sans); letter-spacing: .02em; color: #ffdcae; }
+.vi-ficha h4 { margin: 0; font: 650 .8125rem/1.3 var(--sans); letter-spacing: .02em; color: #ffecc9; }
 .vi-ficha b { font: 620 1.5rem/1.2 var(--serif); }
 .vi-ficha p { margin: 0; line-height: 1.45; }
 .vi-elige { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 clamp(14px, 1.6vw, 22px) 18px; }
