@@ -554,7 +554,7 @@ export function delAnio({ pieza, lleva, farolito, copas, mano, brinda, canta, pa
         luz: [X, 3.8, Z - 0.6, 10],
         estan: {
           dama: [X - 1.1, Z, 0.2, vals(1)], galan: [X + 1.1, Z, -0.2, vals(-1)], musico: [-42.0, 102.8, 0.6, musica[3]], abuela: [-39.4, 101.8, 0.5, mirando(0)], panadera: [-29.9, 101.6, -0.3, mirando(1)],
-          cartero: [-24.6, 105.0, -0.75, mirando(2)], maestra: [-43.2, 106.2, 0.75, mirando(0.5)], osezna: [-39.0, 107.0, 0.6, lanza(0)], osezno: [-29.0, 107.2, -0.55, lanza(1.2)],
+          cartero: [-26.9, 102.9, -0.5, mirando(2)], globero: [-24.4, 102.2, -0.6, (t) => ({ mece: 0.6 * sin(t * 2.6) }), { suyo: true }], maestra: [-43.2, 106.2, 0.75, mirando(0.5)], osezna: [-39.0, 107.0, 0.6, lanza(0)], osezno: [-29.0, 107.2, -0.55, lanza(1.2)],
         },
         saca: () => [adorna('aniversario'), pieza('corazon', corazon, X, PISO, 101.4), pieza('petalos rojos', () => papelillos({ value: 0.42 }, ['#d8345a', '#f7b3c8', '#ee7f9c'], true), 0, 0, 0)],
       };
