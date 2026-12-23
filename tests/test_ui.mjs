@@ -2160,7 +2160,7 @@ try {
           radios: radios.length,
         };
       });
-      ok(/^\/icon-luna-[0-7]\.svg$/.test(m.favicon), `favicon: la pestaña lleva la luna del día (${m.favicon})`);
+      ok(/^\/icon-luna-[0-7]\.png$/.test(m.favicon), `favicon: la pestaña lleva la luna del día (${m.favicon})`);
       ok(m.alt !== null && m.alt >= 0 && m.alt <= 1, `altímetro: la mini-cabecera lleva tu avance entre etapas (${m.alt})`);
       ok(m.leyAbierta === false, 'leyenda del gráfico: en el teléfono empieza plegada');
       ok(m.fondo.includes('curvas.svg'), 'tema claro: curvas de nivel de fondo');
@@ -2770,10 +2770,10 @@ try {
       ok(login.every((e) => /device-width: \d+px\) and \(device-height: \d+px\) and \(-webkit-device-pixel-ratio: [23]\) and \(orientation: portrait\)/.test(e.media)), 'cada arranque lleva su media query exacta');
       for (const e of login) {
         const r = await fetch(`${srv.url}${e.href}`);
-        const dim = e.href.match(/arranque-(\d+)x(\d+)\.png/);
-        const png = Buffer.from(await r.arrayBuffer());
+        const dim = e.href.match(/arranque-(\d+)x(\d+)\.jpg/);
+        const foto = Buffer.from(await r.arrayBuffer()), sof = [0xc0, 0xc2].map((x) => foto.indexOf(Buffer.from([0xff, x]))).find((x) => x > 0); // de ahí salen el alto y el ancho
         const [w, h, d] = [Number(dim[1]), Number(dim[2]), Number(e.media.match(/pixel-ratio: (\d)/)[1])];
-        ok(r.status === 200 && /image\/png/.test(r.headers.get('content-type')) && png.readUInt32BE(16) === w && png.readUInt32BE(20) === h, `${e.href} se sirve sin sesión con sus medidas`);
+        ok(r.status === 200 && /image\/jpeg/.test(r.headers.get('content-type')) && foto.readUInt16BE(sof + 7) === w && foto.readUInt16BE(sof + 5) === h, `${e.href} se sirve sin sesión con sus medidas`);
         ok(e.media.includes(`device-width: ${w / d}px`) && e.media.includes(`device-height: ${h / d}px`), `${e.href} corresponde a su media query`);
       }
       // Insignia (idea 41): solo el admin y solo cuando toca comprar.
@@ -2797,23 +2797,6 @@ try {
       // El servicio de avisos la enciende con el recordatorio.
       const sw = await (await fetch(`${srv.url}/sw.js`)).text();
       ok(/setAppBadge\(1\)/.test(sw) && /etiqueta === 'recordatorio'/.test(sw), 'sw.js enciende la insignia solo con el recordatorio');
-      // Icono por tema (idea 89): el SVG cambia de colores con el tema del sistema.
-      const ctx = await navegador.newContext();
-      const pg = await ctx.newPage();
-      // Como favicon el SVG es una imagen (sin la CSP del documento): se dibuja en un canvas y se lee el pixel del fondo.
-      const fondo = async (esquema) => {
-        await pg.emulateMedia({ colorScheme: esquema });
-        await pg.goto(`${srv.url}/login`);
-        return pg.evaluate(() => new Promise((res, rej) => {
-          const im = new Image();
-          im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 32, 32); res(Array.from(g.getImageData(3, 16, 1, 1).data).slice(0, 3)); };
-          im.onerror = () => rej(new Error('no cargó el icono'));
-          im.src = `/icon.svg?${Date.now()}`;
-        }));
-      };
-      eq(await fondo('dark'), [14, 26, 46], 'icono oscuro con el sistema oscuro');
-      eq(await fondo('light'), [251, 232, 204], 'icono claro con el sistema claro');
-      await ctx.close();
     } finally {
       srv.parar();
     }

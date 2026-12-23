@@ -27,9 +27,9 @@ try {
       if(alfa===255)opacos++;
       if(alfa===0)vacios++;
       // Con una máscara del 80 %, ni los ojos ni el hocico pueden perderse.
-      if(purpose==='maskable' && data[i]===57 && data[i+1]===38 && data[i+2]===46) {
+      if(purpose==='maskable' && data[i]<30 && data[i+1]<16 && data[i+2]<16) {
         assert.ok(Math.hypot(x,y)<.4,'Rasgo fuera de la zona segura');
-        cara[x<-.07 ? 0 : x>.07 ? 2 : 1]++;
+        cara[x<-.03 ? 0 : x>.15 ? 2 : 1]++;
       }
     }
     if(src.includes('insignia')){
@@ -51,7 +51,7 @@ try {
       const cv=document.createElement('canvas');cv.width=cv.height=32;
       const ctx=cv.getContext('2d',{willReadFrequently:true}), variantes=[];
       for(const estilo of ['luna','oro']) for(let n=0;n<8;n++){
-        const i=new Image();i.src='/icon-'+estilo+'-'+n+'.svg';await i.decode();
+        const i=new Image();i.src='/icon-'+estilo+'-'+n+'.png';await i.decode();
         ctx.clearRect(0,0,32,32);ctx.drawImage(i,0,0,32,32);
         variantes.push(cv.toDataURL());
       }
@@ -71,6 +71,6 @@ try {
     pintarFavicon(100_000_000);
     return [normal,cima,href()];
   });
-  assert.deepEqual(rutas,['/icon-luna-4.svg','/icon-oro-4.svg','/icon-luna-4.svg']);
+  assert.deepEqual(rutas,['/icon-luna-4.png','/icon-oro-4.png','/icon-luna-4.png']);
   console.log('OK · ocho PNG públicos, dos temas, ocho fases, cumbre dorada, discreción y tres accesos distintos');
 } finally {await b.close();s.parar()}

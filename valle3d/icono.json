@@ -1,0 +1,4 @@
+[
+{"nombre":"icono-oso","osos":[{"quien":"chiquitin","t":1,"ry":0.16,"prendas":[["bufanda","#f28a1c","#f9b04a"]],"fase":0}],"vista":{"an":512,"al":512,"x":0,"y":64,"d":262,"sube":0.03,"k":2,"linea":0.0026}},
+{"nombre":"icono-cabeza","osos":[{"quien":"chiquitin","t":1,"ry":0.0,"prendas":[["bufanda","#f28a1c","#f9b04a"]],"fase":0}],"vista":{"an":512,"al":512,"x":0,"y":72,"d":250,"sube":0.03,"k":2,"linea":0.0044}}
+]
