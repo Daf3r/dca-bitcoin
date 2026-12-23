@@ -492,8 +492,17 @@ export function visitarEstrella(dia) {
   requestAnimationFrame(() => {
     if (visitaEstrella !== v) return;
     regresoMirador.focus({preventScroll:true});
-    const margen = $('minicab').offsetHeight + $('barra').offsetHeight + 14;
-    window.scrollTo({top:scrollY + regresoMirador.getBoundingClientRect().top - margen, behavior:'instant'});
+    let puesto = 0;
+    const colocar = () => {
+      const margen = $('minicab').offsetHeight + $('barra').offsetHeight + 14;
+      window.scrollTo({top:scrollY + regresoMirador.getBoundingClientRect().top - margen, behavior:'instant'});
+      puesto = scrollY;
+    };
+    colocar();
+    // Lo de encima (las fotos, los recuerdos) puede llegar un momento después. Si nadie ha movido la página, se vuelve a colocar.
+    const llega = new ResizeObserver(() => { if (visitaEstrella === v && Math.abs(scrollY - puesto) < 2) colocar(); });
+    llega.observe($('dh-galeria').parentElement);
+    setTimeout(() => llega.disconnect(), 1500);
   });
 }
 document.addEventListener('libro:pestana', ({detail}) => {

@@ -3421,9 +3421,9 @@ try {
       eq(await p.getAttribute('#dh-hasta','max'),await p.inputValue('#dh-hasta'),'el límite de la segunda fecha es hoy');
       ok(/Diferencia de .*sats/.test(await p.textContent('#dh-desc')), 'el lector recibe la comparación de saldos');
       await p.locator('#dh-recorrer').press('Home');
-      eq(await p.getAttribute('#dh-lienzo .rv-corte','width'),'0','el teclado puede dejar a la vista solo la noche');
+      eq(await p.getAttribute('#dh-lienzo .rv-corte','width'),'0','el teclado puede dejar a la vista solo la segunda fecha');
       await p.locator('#dh-recorrer').press('End');
-      eq(await p.getAttribute('#dh-lienzo .rv-corte','width'),'560','el teclado puede dejar a la vista solo el día');
+      eq(await p.getAttribute('#dh-lienzo .rv-corte','width'),'640','el teclado puede dejar a la vista solo la primera fecha');
       // Constelación
       await p.click('#dh-vistas [data-vh="constelacion"]'); await p.waitForTimeout(300);
       eq(await p.locator('#dh-lienzo .pieza[data-i]').count(), compras.length, 'constelación: una estrella por compra');
@@ -3525,10 +3525,10 @@ try {
       await p.click('#dh-vistas [data-vh="estratos"]'); await p.waitForTimeout(300);
       const meses = L.estratosMes(todos, hoySV());
       eq(Number(await p.getAttribute('#dh-recorrer','max')),meses.length,'un paso por mes, incluso sin compras');
-      ok(/Cada farol señala un mes/.test(await p.textContent('#dh-desc')) && await p.locator('#dh-lienzo .pieza[data-i]').count()===Math.min(5,meses.length),'los faroles describen los meses visibles');
+      ok(/Cada farol señala un mes/.test(await p.textContent('#dh-desc')) && await p.locator('#dh-lienzo .pieza[data-i]').count()===meses.filter(m=>m.anio===meses.at(-1).anio).length,'los faroles describen los meses visibles: los del año elegido');
       await p.focus('#dh-lienzo'); await p.keyboard.press('Home'); await p.waitForTimeout(150);
       ok((await p.textContent('#dh-detalle')).startsWith(meses[0].nombre) && await p.locator('#dh-lienzo .pieza.sel').count() === 1, 'las flechas leen el mes del primer muelle');
-      const muelle=Math.min(3,meses.length-1);
+      const muelle=meses.filter(m=>m.anio===meses[0].anio).length-1;
       await p.locator('#dh-lienzo .rv-embarcadero[data-i="'+muelle+'"] circle[fill="transparent"]').click();
       eq(await p.locator('#dh-lienzo .pieza.sel').evaluateAll(ps=>ps.map(el=>Number(el.dataset.i))),[muelle],'tocar el farol elige exactamente ese mes');
       // ---- Partitura
@@ -9957,7 +9957,7 @@ try {
       eq(await p.getAttribute('#dh-lienzo .pieza.sel', 'data-i'), '0', '57: las flechas del teclado siguen moviendo lo elegido');
       ok(await p.locator('#dh-ant').isDisabled(), '57: en la primera, ‹ se apaga');
       // La marca de «extra», por mayoría: tantas cabezas naranjas como semanas con más de la mitad extra
-      const naranjas = await p.evaluate(() => (document.querySelector('#dh-lienzo svg > .hp-cabeza.hp-extra')?.getAttribute('d').match(/M/g) ?? []).length);
+      const naranjas = await p.evaluate(() => (document.querySelector('#dh-lienzo .hp-cabeza.hp-extra')?.getAttribute('d').match(/M/g) ?? []).length);
       eq(naranjas, fig.figuras.filter((f) => f.extra).length, '57: la cabeza naranja solo en las semanas de mayoría extra (sin aros)');
       await p.click('#dh-tocar'); await p.waitForTimeout(500);
       ok(await p.locator('#dh-lienzo .pieza.sonando').count() === 1 && (await p.innerText('#dh-tocar')).trim() === 'Detener', '57: «Tocar este año» suena una figura por semana');
@@ -9981,7 +9981,7 @@ try {
       const est = L.estrellasConstelacion(todos);
       ok(est[0].semanal && await p.locator('#dh-lienzo .hc-vigia').count() === 1 && await p.locator('#dh-lienzo .pieza').count() === 0 && /una por semana con compras/.test(await p.innerText('#dh-desc')), `58: con ${todos.length} movimientos, una estrella por semana (${est.length}) y un solo vigía`);
       await p.locator('#dh-lienzo').scrollIntoViewIfNeeded(); await p.waitForTimeout(600);
-      const k = Math.floor(est.length * 0.6), punto = await p.evaluate((s) => { const svg = document.querySelector('#dh-lienzo svg'); const q = new DOMPoint(160 + (s.x - 0.5) * 268, 160 + (s.y - 0.5) * 268).matrixTransform(svg.getScreenCTM()); return [q.x, q.y]; }, est[k]);
+      const k = Math.floor(est.length * 0.6), punto = await p.evaluate(([x, y]) => { const svg = document.querySelector('#dh-lienzo svg'); const q = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()); return [q.x, q.y]; }, A.posicionesCielo(est)[k]);
       const bajo = await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.getAttribute('class'), punto);
       await p.mouse.click(punto[0], punto[1]); await p.waitForTimeout(200);
       ok(/^Semana del .+ · \d+ compras?( \(\d+ extra\))? · \+[\d,]+ sats$/.test(await p.innerText('#dh-detalle')) && await p.locator('#dh-lienzo .h-marca-c').count() === 1, `58: tocar el cielo lee la semana de la estrella más cercana (${await p.innerText('#dh-detalle')}; bajo el dedo: ${bajo})`);

@@ -3,7 +3,7 @@
 // y los dos marcos de la tele pueden coexistir: cada una lleva su prefijo.
 import { foto } from './foto.js';
 
-/** @typedef {{ mes: string, anio: number, nCompras: number, espesor: number }} Mes */
+/** @typedef {{ mes: string, nCompras: number, espesor: number }} Mes */
 const f = (v) => +v.toFixed(1);
 /** @type {[number, number]} */
 const LAMINA = [640, 480];
@@ -22,8 +22,8 @@ const CANOAS = [[0,222,267,154,104],[160,417,263,156,104],[322,614,266,156,104],
 
 /** Los meses del libro que caen en el año del elegido: como mucho, los doce muelles de la foto. */
 export function muelles(lista, i) {
-  const anio = lista[i]?.anio;
-  return lista.flatMap((m, k) => (m.anio === anio ? [k] : []));
+  const anio = lista[i]?.mes.slice(0, 4);
+  return lista.flatMap((m, k) => (m.mes.startsWith(anio) ? [k] : []));
 }
 const muelleDe = (mes) => Number(mes.mes.slice(5)) - 1;
 /** Un punto del agua, a `t` pasos del nacimiento. */
@@ -93,7 +93,7 @@ function recorrido(alto) {
 function mitad(p, { fecha, alto }) {
   const cual = `gal-${estacionDe(fecha)}`, { q: [x, y] } = enSenda(alto), foto_ = (c) => `<image href="${enlace(c)}" width="640" height="480"/>`;
   return `${foto_(cual)}${alto > 0 ? `<g clip-path="url(#${p}senda)">${foto_(`${cual}-luz`)}</g>` : ''}
-    <g transform="translate(${f(x)} ${f(y)})"><circle r="17" fill="url(#${p}luz)"/><circle class="rv-cabeza" r="5.2"/></g>`;
+    <g transform="translate(${f(x)} ${f(y)})"><circle r="17" fill="url(#${p}luz)"/><circle class="rv-punta" r="5.2"/></g>`;
 }
 
 /**

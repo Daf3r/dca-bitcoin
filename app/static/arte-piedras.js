@@ -66,7 +66,7 @@ function definiciones(lista,id) {
   const usados = new Map();
   lista.forEach((p,i)=>{ usados.set(canto(i)+'',0); if (p.extra) usados.set(canto(i)+'v',1); });
   return '<defs>'+[...usados].map(([k,veta])=>{
-    const c=parseInt(k), [a,b,x,y]=CAJAS[c];
+    const c=parseInt(k,10), [a,b,x,y]=CAJAS[c];
     return `<symbol id="${id}${k}" viewBox="${a+c*CELDA[0]} ${b+veta*CELDA[1]} ${x-a} ${y-b}" preserveAspectRatio="none"><image href="${tira()}" width="${8*CELDA[0]}" height="${2*CELDA[1]}"/></symbol>`;
   }).join('')+`<radialGradient id="${id}sombra"><stop stop-color="#1d2b33" stop-opacity=".62"/><stop offset=".62" stop-color="#1d2b33" stop-opacity=".3"/><stop offset="1" stop-color="#1d2b33" stop-opacity="0"/></radialGradient></defs>`;
 }
@@ -76,11 +76,13 @@ function sitio({x,y,w,h,giro}) {
 }
 
 function piedra(p,lugar,id,sel,taller) {
-  const i=p.i, pieza=taller?'':` data-i="${i}"`;
-  const clase=(p.extra?'hm-veta hm-v'+Math.min(3,1+Math.floor(3*(p.nExtra??1)/p.n)):'')+(taller?'':` pieza h-piedra${p.extra?' hp-extra':''}${i===sel?' sel':''}`);
-  // Debajo va la sombra que deja sobre la de abajo; la veta dorada se enciende más cuantas más compras de esa piedra fueron extra.
+  const i=p.i, nivel=Math.min(3,1+Math.floor(3*(p.nExtra??1)/p.n));
+  const veta=p.extra?` class="hm-veta hm-v${nivel}" opacity="${[0,.6,.8,1][nivel]}"`:'';
+  // Debajo va la sombra que deja sobre la de abajo; la veta dorada se enciende más cuantas más compras de esa piedra fueron extra. El toque va en un
+  // óvalo del tamaño del canto: el de la imagen sería un rectángulo.
   const cuerpo=`<ellipse class="rio-apoyo" cy="${lugar.base?17:15}" rx="${lugar.base?58:47}" ry="${lugar.base?9:12}" fill="url(#${id}sombra)"/>
-    ${p.extra?`<use href="#${id}${canto(i)}" ${CAJA}/>`:''}<use href="#${id}${canto(i)}${p.extra?'v':''}" ${CAJA}${clase&&` class="${clase.trim()}"`}${pieza}/>`;
+    ${p.extra?`<use href="#${id}${canto(i)}" ${CAJA}/>`:''}<use href="#${id}${canto(i)}${p.extra?'v':''}" ${CAJA}${veta}/>`
+    +`<ellipse class="${taller?'rio-toque':`pieza h-piedra${p.extra?' hp-extra':''}${i===sel?' sel':''}" data-i="${i}`}" rx="50" ry="20" fill="transparent"/>`;
   return `<g class="rio-canto" transform="${sitio(lugar)}">${taller?`<g>${cuerpo}</g>`:cuerpo}</g>`;
 }
 

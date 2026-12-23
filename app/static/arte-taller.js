@@ -42,19 +42,20 @@ export function trazosDelCielo(puntos, unidos) {
   const seleccion = [...new Set(unidos)].map(i=>puntos[i]);
   return {
     linea: unidos.map(i=>puntos[i].slice(0,2).join(',')).join(' '),
-    formas: [...fondo.map((d,j)=>({ d, color:'#e8f1ff', luz:.55+j*.15 })),
+    formas: [...fondo.map((d,j)=>({ d, color:'#e8f1ff', luz:.55+j*.15, lejos:true })),
       { d:seleccion.map(([x,y])=>destello(x,y,14,2.4)).join(''), color:'#ffd587', luz:1 },
       { d:seleccion.map(([x,y])=>destello(x,y,7,1.4)).join(''), color:'#ffffff', luz:1 }].filter(t=>t.d),
   };
 }
+const trazo = formas => formas.map(t=>`<path fill="${t.color}" opacity="${t.luz}" d="${t.d}"/>`).join('');
 /** `con`: la foto dentro del dibujo, para la pantalla grande, que acerca un trozo. */
 export function cielo(puntos, unidos, cursor, con = false) {
   const { linea, formas } = trazosDelCielo(puntos,unidos), [x,y] = puntos[cursor];
   return `${con?`<image href="${imagen('foto-gal-cielo')}" width="640" height="480"/>`:''}
     <polyline points="${linea}" fill="none" stroke="#c9b4ff" opacity=".34" stroke-linejoin="round" stroke-linecap="round" stroke-width="8"/>
     <polyline class="dv-hebra" points="${linea}" fill="none" stroke="#ffdf90" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4" pathLength="100"/>
-    ${formas.map(t=>`<path fill="${t.color}" opacity="${t.luz}" d="${t.d}"/>`).join('')}
-    ${con?'':`<g class="dv-brote"><circle cx="${x}" cy="${y}" r="17" stroke="#ffdd89" stroke-width="2.4" fill="none"/><circle cx="${x}" cy="${y}" r="3" fill="white"/></g>`}`;
+    <g class="dv-estrellas">${trazo(formas.filter(t=>t.lejos))}</g>${trazo(formas.filter(t=>!t.lejos))}
+    <g class="dv-brote"><circle cx="${x}" cy="${y}" r="17" stroke="#ffdd89" stroke-width="2.4" fill="none"/><circle cx="${x}" cy="${y}" r="3" fill="white"/></g>`;
 }
 /** El cielo de quien lo dibujó, como foto: sin fechas ni cifras, solo la escena, sus estrellas y su trazo. */
 export async function fotoDelCielo(puntos, unidos) {

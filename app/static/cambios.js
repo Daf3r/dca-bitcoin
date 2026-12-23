@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-vistas-de-la-galeria',
+    items: [
+      'La Galería del valle, en Historia, ahora es el valle en 3D, con las compras dentro de cada escena.',
+      'Cada compra es una estrella, una piedra del río o una nota; cada semana, un cuadro de la manta.',
+      'La cámara compara la montaña en dos fechas, y el río te lleva en canoa de mes en mes.',
+      'Los talleres de cada lámina también cambiaron, y el cielo que armas se guarda como foto.',
+    ],
+  },
+  {
     id: '2026-12-viajar-por-el-ano',
     items: [
       'En el Modo ambiental, toca la fecha y viaja a cualquier día del año, o mira un día entero en medio minuto.',
