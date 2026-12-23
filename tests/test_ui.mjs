@@ -5621,7 +5621,7 @@ try {
         const i = escalones.findIndex((e) => e.classList.contains('sig'));
         const fraccion = Number(escalones[i].style.getPropertyValue('--p'));
         const posicion = Number(el.style.getPropertyValue('--pos'));
-        return el.querySelectorAll('.oso-pose-mochila').length === 1 && el.closest('[aria-hidden="true"]') !== null
+        return el.children.length === 1 && el.closest('[aria-hidden="true"]') !== null
           && Math.abs(posicion * escalones.length - i - fraccion) < 0.001;
       });
       ok(await viajero(), '83·mapa: la mochila señala el avance del primer escalón');
@@ -5630,7 +5630,7 @@ try {
       await a.p.waitForSelector('#t-refugio[data-casa="mirador"] .tr-fuego');
       const separar = () => a.p.evaluate(() => {
         const mapa = document.querySelector('.tr-valle');
-        const r = mapa.querySelector('.tr-escena').getBoundingClientRect(), p = mapa.querySelector('.oso-pose-mochila').getBoundingClientRect();
+        const r = mapa.querySelector('.tr-escena').getBoundingClientRect(), p = mapa.querySelector('#t-viajero > *').getBoundingClientRect();
         return (r.right < p.left || p.right < r.left) && mapa.querySelectorAll('.tr-escena').length === 1 && mapa.hasAttribute('data-visible');
       });
       ok(await separar(), '83 · el viajero y los dos oseznos de la fogata tienen su propio espacio');
@@ -5697,7 +5697,7 @@ try {
       const margen = await l.p.evaluate(() => {
         const mapa = document.querySelector('.tr-valle').getBoundingClientRect();
         const refugio = document.querySelector('.tr-escena').getBoundingClientRect();
-        const mochila = document.querySelector('.tr-viajero svg').getBoundingClientRect();
+        const mochila = document.querySelector('#t-viajero > *').getBoundingClientRect();
         return refugio.left - (mapa.left + mapa.width / 2 + mochila.width / 2);
       });
       ok(margen >= 5, '83 · con 320 px queda espacio para la mochila y el hueco entre etapas al pasar por el centro');
