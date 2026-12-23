@@ -11976,6 +11976,8 @@ html[data-contraste="alto"] :is(#t-anuario,#t-equipo,#t-ruta,#t-recibo) { border
 #lista .fila[data-comision]::before { transform:none; border-radius:3px; background:var(--txt2); box-shadow:inset 0 0 0 1px var(--fondo),0 0 0 3px var(--fondo); }
 #cp-vinculo { color:var(--cp-acento); background:none; min-height:var(--toque); border:0; font-size:.9rem; font-weight:650; padding:6px 0; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
 #cp-vinculo:focus-visible { outline-color:var(--cp-acento); }
+#d-comp #cp-dia { display:inline-flex; align-items:center; min-height:var(--toque); padding-block:0; margin:-4px 0 4px; color:var(--cp-acento); }
+#cp-dia:focus-visible { outline-color:var(--cp-acento); }
 @container movimientos (min-width:45rem) {
   #lista .mes-cab dl { margin-inline:28px; grid-template-columns:1fr 1fr; column-gap:2rem; }
   #lista .mes-cab dl div:nth-child(n+3) { grid-column:1/-1; }

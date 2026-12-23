@@ -12,6 +12,11 @@ const LUGARES = {
   tu: ['El caminante', 'Sale con el alba y sube con las horas, hasta que se esconde el sol.'],
   gira: ['Mira por donde quieras', 'Arrastra para girar y acércate.'],
 };
+/** (479) Desde un comprobante se llega a ese día con «Tú» donde iba: un punto del camino, de 0 a 1. Es una altura y no una cifra: aquí no hay
+ * nada del libro. Si luego se viaja a otro día, vuelve a subir con las horas. */
+const PEDIDO = new URLSearchParams(location.search), ALTO = Number(PEDIDO.get('alto'));
+const alli = () => (ALTO > 0 && ALTO <= 1 && cielo.dia() === PEDIDO.get('dia') ? ALTO : 0);
+const alturaDeHoy = () => alli() || alturaDelDia(cielo.hora());
 const A_MANO = ['plaza', 'tu', 'cumbre', 'milpa', 'laguna', 'tren', 'gira', 'portada'];
 
 /** Hasta dónde ha subido el caminante: sale a las 5 y a las 18 llega a la torre, donde no tapa a los osos de la cumbre. Ahí se queda hasta
@@ -28,7 +33,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   host.after(lienzo, capa, cartel);
   const url = new URL('./valle-3d.js', import.meta.url);
   url.search = new URL(import.meta.url).search;
-  let valle, dia, lugar = 'portada', dicho = '', antes = ['portada'], desde = 0, toca = 60, porContar = false, reloj = 0, tCartel = 0, tDice = 0, tSuelta = 0, quieto = false, alto = alturaDelDia(cielo.hora());
+  let valle, dia, lugar = 'portada', dicho = '', antes = ['portada'], desde = 0, toca = 60, porContar = false, reloj = 0, tCartel = 0, tDice = 0, tSuelta = 0, quieto = false, alto = alturaDeHoy();
   const fuera = () => { for (const n of [lienzo, capa, cartel, boton]) n.remove(); $('am-lente').hidden = false; if ($('am-foto')) $('am-foto').hidden = true; raiz.removeAttribute('data-tresd'); };
 
   // «Explorar el valle» aumenta el dibujo; con el 3D se va a los lugares.
@@ -37,7 +42,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   boton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 
   /** El título y la línea de un lugar que no es la plaza. */
-  const letrero = () => (lugar === 'milpa' ? cartelDeMilpa() : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca) : LUGARES[lugar]);
+  const letrero = () => (lugar === 'milpa' ? cartelDeMilpa() : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca) : lugar === 'tu' && alli() ? ['Hasta aquí', 'A esta altura del camino se llegó ese día.'] : LUGARES[lugar]);
   /** Lo que se ve: el momento de la plaza o el nombre del lugar. Se retira solo. */
   function cuenta() {
     const [titulo, linea] = lugar === 'plaza' ? MOMENTOS[valle.momento] ?? MOMENTOS[''] : letrero(), caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
@@ -77,7 +82,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     valle.ponDia(deUna ? { ...dia, deUna } : dia);
     // Lo que pasa en la plaza cambió mientras se miraba: se cuenta lo nuevo.
     if (lugar === 'plaza' && !porContar && dicho !== valle.momento) cuenta();
-    const a = alturaDelDia(cielo.hora());
+    const a = alturaDeHoy();
     // Unos pasos cada tres minutos. Al cambiar la luz a mano, camina hasta donde iría a esa hora; para bajar, no.
     if (Math.abs(a - alto) > 0.004) { valle.sube(a, a > alto ? 2600 + (a - alto) * 9000 : 0); alto = a; }
   }
@@ -150,7 +155,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     pasaElDia: (h) => valle.pasaElDia(h),
     encuadra: () => valle.mide(),
     /** De viaje: a un lugar, y ahí se queda un rato. */
-    mira(k, segundos = 120) { if (lugar !== k || valle.libre) ve(k, 1.4, segundos); else { desde = valle.suena.t; toca = segundos; } },
+    mira(k, segundos = 120) { if (alli()) [k, segundos] = ['tu', 20]; if (lugar !== k || valle.libre) ve(k, 1.4, segundos); else { desde = valle.suena.t; toca = segundos; } },
     /** (476) El modo foto: todos quietos; se mueven la cámara y la luz. */
     foto: {
       empieza() { enFoto = true; valle.pausa(pausado()); valle.congela(true); },
