@@ -334,6 +334,13 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 | `fauna-*`, `especies` | Los quince animales del cuaderno, cada uno en su rincón | cada uno con su cría |
 | `paseo-1` a `-4` | El paseo nocturno: luces en el prado, el tejado entre pinos, la cabaña y el tecolote | un segundo paseo por la laguna |
 | `bosque-<etapa>-<dia o noche>`, `pino-*` | «Dos años en el valle»: el refugio crece y cada mes con compras es un pino | que asomen animales |
+| `dolar-*` | El tren cruza el viaducto a tres luces, con la montaña al fondo («Tu dólar promedio») | que el tren lleve los sats del mes |
+| `via-*` | El viaducto vacío: encima pasan los vagones de «Compra a compra». Las tres se rehacen juntas, con la misma cámara | |
+| `tren-maq`, `-loco`, `-bronce`, `-piedra`, `-llena`, `-vacia`, `-vapor` | La máquina, quien la maneja y los vagones, recortados sin fondo (`graficos.json`) | un vagón por fiesta |
+| `cabina-*` | La cabina del teleférico, recortada, con sus dos pasajeros | |
+| `mas-bajo-*`, `mas-alto-*` | El muelle con el pescador y la cumbre con los tres osos: el precio más bajo y el más alto | que el muelle cambie con la lluvia |
+| `prado-*` | «Año por año»: el prado y el viaducto; los pinos van aparte. La cámara no debe ver el extremo izquierdo del puente, que acaba en el aire | |
+| `pino-5`, `pino-6` | El brote del mes en curso y el tocón del mes sin compras | |
 
 - Quien sale con los pies a la vista es `caminante`: «Tú» sin la peana de ficha. La cara de Constancia está marcada en `reportes.js` (`.cs-cara`): si se
   cambia la toma, se cambia la marca, y las pruebas comprueban que la cámara y el lucero no la tapan.
