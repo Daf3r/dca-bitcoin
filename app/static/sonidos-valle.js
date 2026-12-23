@@ -1,96 +1,72 @@
-// Paisaje sonoro local. Un único búfer de ruido y notas cortas, sin muestras externas.
-// Solo se construyen al pulsar el altavoz. Nada se recuerda en el dispositivo.
-export function sonidoValle() {
-  let ctx, agua, brisa, latido, paso = 0;
+// El altavoz del valle (Modo ambiental, visitas y «Recorrer el valle»). Siempre apagado: nada se construye hasta que alguien lo toca, y no se
+// recuerda. (465) Al encenderlo, cada pocas décimas mira qué pasa y se lo cuenta a la orquesta: la plaza, la lluvia en los techos, la guitarra
+// cuando el músico toca, la campana a la hora en punto, los grillos, el tren.
+const CADA = 300, ADELANTO = 1.6;
+/** Jueves y Viernes Santo: ni campana ni música en todo el día. */
+export const diaSanto = () => ['jueves', 'viernes'].includes(window.libroCielo.fiestaDelAnio(window.libroCielo.dia()));
+
+/**
+ * @param {() => { lugar?: string, momento?: string, h?: number, musica?: boolean, cohetes?: number, tren?: number | null }} [donde] lo que solo sabe la
+ *   pantalla: qué lugar se mira y, con el valle en 3D, qué se ve en él ahora mismo.
+ */
+export function sonidoValle(donde = () => ({})) {
+  let ctx, orq, reglas, dia, latido = 0, antes = 0, silbo = false;
   const activo = () => Boolean(ctx);
 
-  function nota(inicio, desde, hasta, duracion, volumen, forma = 'sine') {
-    const onda = ctx.createOscillator(), g = ctx.createGain();
-    const t = ctx.currentTime + inicio;
-    onda.type = forma;
-    onda.frequency.setValueAtTime(desde, t);
-    onda.frequency.exponentialRampToValueAtTime(hasta, t + duracion);
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(volumen, t + Math.min(.025, duracion * .18));
-    g.gain.exponentialRampToValueAtTime(.00001, t + duracion);
-    onda.connect(g).connect(ctx.destination);
-    onda.start(t);
-    onda.stop(t + duracion + .01);
+  /** Lo que se oye: el calendario (dia-3d.js) y lo que está a la vista. */
+  function mira() {
+    const C = window.libroCielo, f = C.dia(), h = C.hora();
+    const { turno, animo, meta, tiempo, cohetes, temporada } = dia.diaDelValle(), ahora = { cohetes: Number(cohetes), ...donde() };
+    return { h, santo: diaSanto(), turno, animo, meta, tiempo, milpa: temporada.milpa, lluviosa: C.epoca(f) === 'lluviosa', ...ahora };
   }
-  function sonido(timbre) {
-    if (!ctx) return;
-    if (timbre === 'campana') {
-      [587, 880, 1175, 1481].forEach((hz, i) => nota(.01, hz, hz * .996, 2.4 - i * .32, .05 / (i + 1)));
-    } else if (timbre === 'tren') {
-      for (const hz of [392, 494]) {
-        nota(0, hz * .94, hz, .25, .015);
-        nota(.36, hz, hz * .92, .63, .016);
-      }
-    } else if (timbre === 'perro') {
-      nota(0, 260, 140, .15, .026, 'triangle');
-      nota(.29, 305, 182, .12, .017, 'triangle');
-    } else if (timbre === 'aves') {
-      const f = 1560 + Math.random() * 440;
-      nota(0, f, f * 1.5, .19, .018);
-      nota(.18, f * 1.3, f * .85, .26, .015);
-      nota(.53, f, f * 1.18, .13, .012);
-    } else if (timbre === 'grillos') {
-      for (let i = 0; i < 8; i++) nota(i * .073, 3040, 3160, .055, .004);
-    } else if (timbre === 'fiesta') {
-      [392, 494, 587, 784, 659, 494].forEach((hz, i) => nota(i * .22, hz, hz, .5, .021, 'triangle'));
-    } else if (timbre === 'fogata') {
-      for (let i = 0; i < 6; i++) nota(Math.random() * .9, 260 + Math.random() * 460, 70, .025 + Math.random() * .05, .016, 'triangle');
-    } else if (timbre === 'lago') {
-      [0, .08, .2].forEach((t, i) => nota(t, 310 + 76 * i, 970, .13, .025));
-    }
-  }
-
   function cambiar() {
-    if (!ctx) return;
+    if (!orq) return;
     clearTimeout(latido);
-    const c = window.libroCielo, h = c.hora(), noche = h >= 18.5 || h < 5.5;
-    const lluvia = c.llueveLaTarde(c.dia()) && h >= 14 && h < 18;
-    agua.frequency.setTargetAtTime(lluvia ? 4200 : 1180, ctx.currentTime, .8);
-    brisa.frequency.setTargetAtTime(190 + Math.random() * 180, ctx.currentTime, 1.3);
-    if (paso % 7 === 5 && c.festivo(c.dia())) sonido('fiesta');
-    else if (h >= 12 && h < 12.1 && paso % 8 === 0) sonido('campana');
-    else if (noche) sonido(paso % 3 === 2 ? 'fogata' : 'grillos');
-    else if (!lluvia && paso % 3 !== 2) sonido('aves');
-    paso++;
-    latido = setTimeout(cambiar, 4400 + Math.random() * 5600);
+    const d = mira(), tren = d.tren ?? null;
+    orq.pon(reglas.escenaSonora(d));
+    // La hora en punto, contada por la torre. Se mira un segundo antes, para que el primer golpe caiga a la vez que se ve.
+    const luego = (d.h + 1 / 3600) % 24, uvas = reglas.momentoSonoro(d) === 'finde', toques = reglas.toquesDeHora(antes, luego, d.santo, uvas);
+    antes = luego;
+    if (toques) orq.hora(toques, ctx.currentTime + Math.max(0.03, 1 - (luego % 1) * 3600), uvas ? reglas.UVA : reglas.TOQUE);
+    // El tren silba una vez, antes de entrar al túnel.
+    if (tren !== null && tren > 0.72 && !silbo) orq.silba();
+    silbo = tren !== null && tren > 0.72;
+    orq.avanza(ctx.currentTime + ADELANTO);
+    latido = setTimeout(cambiar, CADA);
   }
-
   async function empezar() {
     if (ctx) return;
+    // El contexto se abre dentro del toque: algunos navegadores solo lo permiten ahí. Los instrumentos se piden después.
     const c = new (window.AudioContext ?? window.webkitAudioContext)();
     ctx = c;
-    await c.resume();
-    if (ctx !== c) return;
-    const ruido = c.createBuffer(1, Math.floor(c.sampleRate * 2.7), c.sampleRate);
-    const muestras = ruido.getChannelData(0);
-    for (let i = 0; i < muestras.length; i++) muestras[i] = Math.random() * 2 - 1;
-    const fondo = (tipo, hz, volumen) => {
-      const fuente = c.createBufferSource(), filtro = c.createBiquadFilter(), g = c.createGain();
-      fuente.buffer = ruido;
-      fuente.loop = true;
-      filtro.type = tipo;
-      filtro.frequency.value = hz;
-      filtro.Q.value = .68;
-      g.gain.setValueAtTime(0, c.currentTime);
-      g.gain.linearRampToValueAtTime(volumen, c.currentTime + .7);
-      fuente.connect(filtro).connect(g).connect(c.destination);
-      fuente.start(0, Math.random());
-      return filtro;
-    };
-    agua = fondo('bandpass', 1180, .024);
-    brisa = fondo('lowpass', 280, .105);
-    paso = 0;
-    cambiar();
+    try {
+      const pide = (n) => { const u = new URL(n, import.meta.url); u.search = new URL(import.meta.url).search; return import(u.href); };
+      const [, o, e, d] = await Promise.all([c.resume(), pide('./orquesta.js'), pide('./escenas-sonoras.js'), pide('./dia-3d.js')]);
+      if (ctx !== c) return;
+      [orq, reglas, dia] = [o.orquesta(c), e, d];
+      antes = mira().h;
+      silbo = false;
+      orq.abre();
+      cambiar();
+    } catch (e) {
+      if (ctx === c) parar();
+      throw e;
+    }
   }
-  function parar() {
+  /** Se apaga en un suspiro, sin clic. `ya`: la página se va y no hay tiempo. */
+  function parar(ya = false) {
     clearTimeout(latido);
-    ctx?.close().catch(() => {});
-    ctx = agua = brisa = null;
+    const c = ctx, o = orq;
+    ctx = orq = null;
+    if (!c) return;
+    if (ya || !o) { c.close().catch(() => {}); return; }
+    o.cierra();
+    setTimeout(() => c.close().catch(() => {}), 420);
+  }
+  /** Lo que suena al tocar algo del paisaje dibujado. */
+  function sonido(que) {
+    if (!orq || ((que === 'campana' || que === 'fiesta') && diaSanto())) return;
+    orq.toque(que);
   }
   return { activo, cambiar, empezar, parar, sonido };
 }

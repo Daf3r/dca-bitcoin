@@ -1,9 +1,9 @@
-// 216 · El tren que cruza el viaducto, visto desde el andén. La rueda motriz
-// es el reloj de red. Los colores del cielo vienen del reloj del valle.
+// 464 · El tren de los bloques, en 3D. El puente, la locomotora y los vagones son fotos (styles.css: `.red-tren`); aquí va lo que se
+// dibuja encima: el astro de cada hora, la vía de la última hora y el reloj de la emisión.
 
-/** Los tres osos de la red, retratos del valle en 3D (458, `valle3d/red.json`), con la versión de este módulo. */
-const retrato = (cual, x, y, an, al) => {
-  const url = new URL(`./oso-${cual}.webp`, import.meta.url);
+/** Una imagen del valle en 3D dentro de un SVG, con la versión de este módulo. */
+const imagen = (cual, x, y, an, al) => {
+  const url = new URL(`./${cual}.webp`, import.meta.url);
   url.search = new URL(import.meta.url).search;
   return `<image href="${url.pathname}${url.search}" x="${x}" y="${y}" width="${an}" height="${al}"/>`;
 };
@@ -62,221 +62,48 @@ export const observatorio = `
   <path fill="#ffdec3" d="M39 71 47 60l11 14-8-4-3 3-2-5Zm94 6 11-9 12 10-11-4-4 3-3-2Z"/>
   <path fill="#225566" d="m20 80 34 8 12-7 27 12 22-8 14 5 22-10 39 14v14H20Z"/>
   <g fill="#103643"><use href="#re-abetos" x="20" y="79"/><use href="#re-abetos" x="136" y="82"/></g>
-  <g class="re-lente">${retrato('telescopio', 60, 32, 82, 71)}</g>
+  <g class="re-lente">${imagen('oso-telescopio', 60, 32, 82, 71)}</g>
   <path fill="#a55435" d="M21 96h160v12H21Z"/>
   <path fill="#ffc077" d="M21 96h160v3H21Z"/>
   <path stroke="#693837" stroke-width="4" stroke-dasharray="4 13" d="M25 104h150"/>
 </g>`;
 
 
-// 228 · La estación de carga. Los largueros y las ruedas se comparten.
-// En cada vagón, un rectángulo de lingotes se recorta a la ocupación del nodo.
-export const mercancias = `
-<svg viewBox="0 0 360 100" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="re-aura" x2="0" y2="1"><stop stop-color="var(--cg-alto)"/><stop offset=".78" stop-color="var(--cg-bajo)"/></linearGradient>
-    <linearGradient id="re-cobre" x2="0" y2="1">
-      <stop stop-color="#fff1bc"/><stop offset=".22" stop-color="#e9ab60"/><stop offset="1" stop-color="#a45735"/>
-    </linearGradient>
-    <pattern id="re-lingotes" width="22" height="9" patternUnits="userSpaceOnUse" y="2">
-      <rect width="22" height="9" fill="#ad5c28"/>
-      <path fill="#e69030" d="M1 1H21V8H1Z"/><path fill="#ffd365" d="M1 1H21l-3 4H3Z"/>
-      <path fill="#fff2b2" d="M2 1H17l-1 1H3Z"/>
-      <path fill="#e49e26" d="M3 3h15v4H3z"/><path fill="#f9b63d" d="M4 3h9l-3 4H4Z"/>
-    </pattern>
-    <g id="re-rodaje">
-      <circle r="9" fill="#092337" stroke="#0e2c3a" stroke-width="1.5"/>
-      <circle r="6.6" fill="#694237" stroke="#edaa65" stroke-width="1.6"/>
-      <path d="M-6 0H6M0-6V6" stroke="#c88249" stroke-width="1.5"/>
-      <circle r="2.6" fill="#ffe5a5"/>
-    </g>
-    <g id="re-bastidor">
-      <path stroke="#0a2a39" stroke-width="5" d="M0 44H100"/>
-      <path fill="#09263b" stroke="#0a2436" stroke-width="2" d="M5 6H95L90 43Q89 48 82 48H18Q11 48 10 43Z"/>
-      <path fill="#456e79" d="M8 9H92L88 39H12Z"/>
-      <path d="M11 17h78m-77 8h76m-75 8h74" fill="none" stroke="#325262" stroke-width="2"/>
-      <use href="#re-rodaje" x="24" y="52"/><use href="#re-rodaje" x="76" y="52"/>
-    </g>
-    <g id="re-flejes">
-      <path fill="#235365" d="M6 6h3l5 32h72l5-32h3l-4 36H10Z"/>
-      <path stroke="#10354a" stroke-width="3.8" d="M29 7l2 34M50 7v34M71 7l-2 34"/>
-      <path stroke="#619ca0" stroke-width="1.2" d="M28 7l2 34M49 7v34M70 7l-2 34"/>
-      <rect fill="#133e50" stroke="#092634" stroke-width="1.6" x="2" y="3" width="96" height="7" rx="3"/>
-      <rect fill="url(#re-cobre)" x="4" y="4" width="92" height="4" rx="2"/>
-      <path stroke="#73b2b4" stroke-width="2.8" d="M11 40H89"/>
-      <rect x="7" y="42" width="86" height="5" fill="#164151" rx="2"/>
-      <path fill="none" stroke="#eec080" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".1 17" d="M15 44h70"/>
-    </g>
-    <g id="re-pinar">
-      <path d="M0 26 8 12H5L11 2l7 10h-3l6 12 8-17 6 10h-2l7 10 7-19 7 12h-3l6 8v12H0Z"/>
-    </g>
-  </defs>
-  <path fill="url(#re-aura)" d="M0 0H360V100H0Z"/>
-  <g class="re-sol" transform="translate(199 24)" fill="#fff1b2">
-    <circle r="23" opacity=".22"/><circle r="14"/>
-  </g>
-  <g class="re-luna">
-    <path class="re-estrellas" fill="#fff3d3" d="M39 11h2v2h-2ZM177 6l1 3 3 1-3 1-1 3-1-3-3-1 3-1ZM221 11h2v2h-2ZM292 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1ZM330 8h2v2h-2Z"/>
-    <use href="#re-fase" transform="translate(199 18) scale(.67)"/>
-  </g>
-  <path fill="#fff2ce" opacity=".73" d="M109 23q4-6 14-6 7-7 18-1 8-2 11 4l13 3ZM214 32q12-7 19-7 8-8 17-2l8 1 5 6Z"/>
-  <path fill="#5a7686" d="m0 27 24 17 23-16 15 9 33-29 43 27 21-14 40 31 20-12 17 4 27-30 50 25 21-5 26-12v75H0Z"/>
-  <path fill="#ffd7a7" d="M76 25 95 8l18 11-13-2-5 6-7-6Zm176 1 11-12 20 10-14-2-5 3-4-4Z"/>
-  <path fill="#34596a" d="M0 70 58 38 74 44 95 8l19 27 70 16 41-11 18 3 20-29 12 23 43-4 42-12v77H0Z"/>
-  <g fill="#123c4e">
-    <use href="#re-pinar" x="-11" y="27"/><use href="#re-pinar" x="43" y="34"/>
-    <use href="#re-pinar" x="125" y="38"/><use href="#re-pinar" x="211" y="31"/>
-    <use href="#re-pinar" x="321" y="21"/>
-  </g>
-  <path d="M0 66Q72 45 132 62T248 50Q288 39 360 56V100H0Z" fill="#153749"/>
-  <path fill="#144257" d="m12 43 19-17 37 16v26H12zM276 48h75v17h-75z"/>
-  <path stroke="#803e32" stroke-width="6" fill="none" d="m6 44 25-19h24l18 18H53L31 25"/>
-  <path stroke="#ffc66a" stroke-width="2" fill="none" d="m6 41 25-19h25l18 19"/>
-  <path fill="#ffe38f" d="M22 43h6v10h-6Zm9 0h6v10h-6ZM44 45h5v9h-5Z"/>
-  <g stroke="#143848" fill="none">
-    <path stroke-width="2" d="M0 9q64 22 121 0Q70 35 0 12M120 10q98 41 231-1l11 2"/>
-    <path stroke-width="4" d="M120 2v55M109 8h22M350 3v57M338 8h24"/>
-  </g>
-  <g fill="#ffd46b" stroke="#714230" stroke-width="1.4">
-    <circle cx="114" cy="7" r="3"/><circle cx="126" cy="7" r="3"/>
-    <circle cx="344" cy="7" r="3"/><circle cx="356" cy="7" r="3"/>
-  </g>
-  <g class="re-farol"><circle fill="#ffd66d" opacity=".34" cx="321" cy="36" r="12"/>${retrato('carga', 276, 5, 50, 55.2)}</g>
-  <path fill="#345761" d="M0 54h360v5H0Z"/>
-  <path d="M0 66H360" stroke="#43616a" stroke-width="11" stroke-dasharray="4 10"/>
+/** El astro de la hora, dentro del aro del último bloque: el sol o la luna con la fase de esa noche (red.js: `luzDelAnden`). */
+export const sierra = `<svg viewBox="-60 -60 120 120" aria-hidden="true" focusable="false">
+  <g class="re-sol"><circle r="38" opacity=".3"/><circle r="25"/></g>
+  <g class="re-luna"><circle r="38" fill="#ffe8aa" opacity=".1"/><g id="re-fase" transform="scale(1.36)"><circle r="19" fill="#fff5ca"/></g></g>
 </svg>`;
 
-export const sierra=`<svg viewBox="0 0 360 170" aria-hidden="true">
-  <defs>
-    <g id="re-fase">
-      <path fill="#fff5ca" d="M6 -18A19 19 0 1 0 17 9A18 18 0 0 1 6 -18Z"/>
-    </g>
-    <linearGradient id="re-cielo" x2="0" y2="1">
-      <stop stop-color="var(--re-alto)"/><stop offset=".69" stop-color="var(--re-bajo)"/>
-    </linearGradient>
-  </defs>
-  <path fill="url(#re-cielo)" d="M0 0H360V170H0Z"/>
-  <path class="re-estrellas" fill="#fff2c2" d="M164 16h2v2h-2Zm28 13h2v2h-2Zm108-17h2v2h-2Zm-68 10 1 4 4 1-4 1-1 4-1-4-4-1 4-1Zm97-4 1 4 4 1-4 1-1 4-1-4-4-1 4-1Zm12 30h2v2h-2Z"/>
-  <g class="re-sol" fill="#fff4c5" transform="translate(274 39)"><circle r="58" opacity=".12"/><circle r="42" opacity=".22"/><circle r="26"/></g>
-  <g class="re-luna" transform="translate(263 24)">
-    <circle r="32" fill="#ffe8aa" opacity=".08"/><use href="#re-fase"/>
-  </g>
-  <path fill="#fff2d9" opacity=".62" d="M137 49q3-9 19-8 12-23 31-8 12-6 18 6 17-1 21 10ZM258 70q3-10 24-9 8-17 24-9 18-24 39-3 10-1 15 4v17Z"/>
-  <path fill="#73859c" d="M95 109 168 55 199 84 250 42 307 90 348 52 360 61V170H95Z"/>
-  <path fill="#405773" d="M250 42 278 65 302 84 326 99 217 100Z"/>
-  <path fill="#f6d7b3" d="M211 74 250 42l29 24-18-6 6 10-18-13-9 9 3-10ZM323 76 348 52 360 61v7l-12-7-5 9 1-7Z"/>
-  <path fill="#365668" d="M0 114q107-54 204-9l56-21 53 8 47-12v90H0Z"/>
-  <path fill="#1a4050" d="M0 98 116 134 175 122 199 100 211 111 235 93 268 120 360 95v75H0Z"/>
-  <path fill="#123442" d="M0 167H360V170H0Z${Array.from({length:23},(_,i)=>`M${34+i*14} ${98+(i*31)%33}l-8 18h4l-9 13h6l-10 21h34l-10-21h5l-9-13h5Z`).join('')}"/>
-</svg>`;
+/** La locomotora con su humo. El maquinista va aparte para que salude al llegar un bloque. */
+export const locomotora = '<i class="re-humo"></i><i class="re-humo"></i><i class="re-maquina"></i><i class="re-conductor"><i class="re-cabeza"></i></i>';
 
-const rueda=x=>`<g transform="translate(${x} 134)">
-  <circle r="16" fill="#102536" stroke="#617b83" stroke-width="2"/>
-  <circle r="12" fill="#ac4628" stroke="#ec9343" stroke-width="1.8"/>
-  <path stroke="#6a3029" stroke-width="2.4" d="M0-11v22M-11 0h22M-8-8 8 8M-8 8 8-8"/>
-  <circle r="4.4" fill="#ffc774"/><circle r="2.3" fill="#77432e"/>
-</g>`;
-
-const maquinista=`<g class="re-conductor"><g class="re-cabeza">${retrato('maquinista', 107, 26, 66, 68.5)}</g></g>`;
-
-export const locomotora=`<svg viewBox="0 0 190 160" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="re-pelo" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".7" stop-color="#ece7e1"/><stop offset="1" stop-color="#cfc6c4"/></linearGradient>
-    <linearGradient id="re-chapa" x2="0" y2="1"><stop stop-color="#64cabb"/><stop offset=".26" stop-color="#209188"/><stop offset=".7" stop-color="#145659"/><stop offset="1" stop-color="#102e41"/></linearGradient>
-    <linearGradient id="re-oro" x2="0" y2="1"><stop stop-color="#fff09a"/><stop offset=".57" stop-color="#f8ad45"/><stop offset="1" stop-color="#ba5935"/></linearGradient>
-  </defs>
-  <path fill="#392e35" d="M0 150h190v10H0Z"/>
-  <path fill="#c7a07a" d="M0 150h190v2H0Z"/>
-  <path fill="#172435" d="M0 155h190v5H0Z"/>
-  <g fill="#fff9df" class="re-vapor">
-    <path opacity=".63" d="M55 44q-2-13-12-14-17 1-15-10 1-6 12-6 3-10 16-6 9-5 16 3 15-4 20 6 2 10-14 9-8 9-19 5-6 4-4 13Z"/>
-    <path opacity=".7" d="M34 14q3-7 11-4 8-9 17-2 8-2 14 3-12-3-17 1-8-5-13 0Z"/>
-  </g>
-  <path fill="#112835" d="M31 105h146v25H31Z"/>
-  <path fill="#cc5331" d="M28 116h13v14l-15 19H6Z"/>
-  <path stroke="#ffbf63" stroke-width="3" d="m30 123-17 26m23-24-13 24"/>
-  <path fill="#412930" d="M98 38h78v80H98Z"/>
-  <path fill="#f39b4a" d="M101 39h72v61h-72Z"/>
-  <path fill="#153646" d="M106 100V55q0-12 12-12h40q10 0 10 12v45Z"/>
-  <path fill="#ed7442" d="M91 38q40-17 90-3l5 8-96 2Z"/>
-  <path fill="#ffc86b" d="M90 40q51-12 95-2l1 4q-44-8-96 2Z"/>
-  <path fill="#713432" d="M91 44q56-8 94-2v5H91Z"/>
-  ${maquinista}
-  <path fill="url(#re-chapa)" d="M98 90h78v27H98Z"/>
-  <path fill="#ebac59" d="M100 90h78v4h-78Zm14 8h47v2h-47Zm0 13h47v2h-47Z"/>
-  <g fill="url(#re-pelo)"><ellipse cx="121" cy="93" rx="7.6" ry="6"/><ellipse cx="154" cy="93" rx="7.6" ry="6"/></g>
-  <path fill="#2c303e" d="M43 39h23l-4 16v27H47V55Z"/>
-  <path fill="url(#re-oro)" d="M41 38h27v5H41ZM46 51h17v5H46ZM45 65h19v5H45Z"/>
-  <path fill="#162c39" d="M74 76V59Q87 40 98 59v17Z"/>
-  <g transform="translate(54 8)">
-    <g class="em-mece">
-      <path fill="url(#re-oro)" d="M23 62q4-3 4-9 0-7 5-7t5 7q0 6 4 9Z"/>
-      <circle cx="32" cy="64" r="2" fill="#ffb749"/>
-    </g>
-  </g>
-  <path fill="url(#re-chapa)" stroke="#163543" stroke-width="2" d="M42 70h64v45H42Q15 92 42 70Z"/>
-  <path fill="#ffc571" d="M49 71h5v40h-5Zm38 0h5v40h-5ZM40 76h65v2H40Z"/>
-  <ellipse cx="39" cy="92" rx="14" ry="22" fill="#193547" stroke="#ffc972" stroke-width="3"/>
-  <ellipse cx="37" cy="92" rx="10" ry="16" fill="#326364"/>
-  <ellipse cx="35" cy="92" rx="7.6" ry="11" fill="#ffb448"/>
-  <ellipse cx="34" cy="91" rx="5" ry="8" fill="#fff6ac"/>
-  <path class="re-haz" fill="#fff19c" opacity=".33" d="M31 86 0 75v34l31-12Z"/>
-  <path fill="#c34932" d="M23 113h162v10H23Z"/>
-  <path fill="#ffab63" d="M23 113h162v3H23Z"/>
-  ${rueda(43)}${rueda(133)}${rueda(166)}
-  <circle cx="85" cy="121" r="30" fill="#122c3c" stroke="#dd7a39" stroke-width="2"/>
-  <path stroke="#efc181" stroke-width="4.5" stroke-linecap="round" d="M133 134h33"/>
-</svg>`;
-
-// Guarda las muescas en su segundo. En el espacio de un vagón se puede
-// apilar más de un bloque. Los vecinos se comparan con el primero del grupo
-// para no arrastrar una ráfaga de punta a punta de la escala.
+// La vía de la última hora: cada vagón, en el segundo en que llegó su bloque. Los que casi se tocan comparten vagón y el número dice
+// cuántos son. Se comparan con el primero del grupo, para no arrastrar una ráfaga de punta a punta.
 function vagones(pts) {
   const grupos = [];
-  for (const punto of pts.map((p,i)=>({...p,i})).sort((a,b) => a.x-b.x)) {
-    const x = 18 + 324*punto.x;
-    if (!grupos.length || x-grupos.at(-1).x >= 30) grupos.push({x,carga:[]});
+  for (const punto of pts.map((p, i) => ({ ...p, i })).sort((a, b) => a.x - b.x)) {
+    const x = 18 + 324 * punto.x;
+    if (!grupos.length || x - grupos.at(-1).x >= 34) grupos.push({ x, carga: [] });
     grupos.at(-1).carga.push(punto);
   }
-  return grupos.map(({x,carga}) => {
-    const luz = carga.some(p => p.ultimo);
-    const varios = carga.length>1;
-    const cubos = carga.map((p,i) => {
-      const alto = varios ? 3*i/(carga.length-1) : 0;
-      return `<use href="#red-cubo" data-i="${p.i}"${p.ultimo?' class="rh-ultimo"':''} x="-8" y="${20-alto}" width="16" height="18"/>`;
-    }).join('');
+  return grupos.map(({ x, carga }) => {
+    const n = carga.length;
     return `<g class="re-grupo" transform="translate(${x} 0)">
-      ${luz?'<circle class="rh-vivo" cx="0" cy="29" r="13"/><path fill="#fff3aa" d="M-14 15l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>':''}
-      <path fill="#09202b" stroke="#ffd387" stroke-width="1.2" d="M-10 41a3 3 0 1 0 6 0 3 3 0 1 0-6 0m14 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/>
-      <path fill="${luz?'#e7622a':'#328b91'}" stroke="#122634" d="M-12 33h24l-2 7h-20Z"/>
-      ${cubos}
-      <path class="re-borde" d="M-13 34l2 7h22l2-7"/>
-      <path fill="${luz?'#ffcf61':'#8de0d1'}" d="M-12 34H12V37H-12Z"/>
-      ${varios?`<rect x="-10" y="2.5" width="20" height="15" rx="6" fill="#fff1c9"/><text x="0" y="14" text-anchor="middle">${carga.length}</text>`:''}
+      ${carga.some((p) => p.ultimo) ? '<circle class="rh-vivo" cx="0" cy="31" r="11.5"/>' : ''}
+      ${carga.map((p, i) => `<use href="#re-${p.ultimo ? 'bronce' : 'piedra'}" data-i="${p.i}"${p.ultimo ? ' class="rh-ultimo"' : ''} x="-21" y="${17 - (n > 1 ? 4 * (1 - i / (n - 1)) : 0)}" width="42" height="28"/>`).join('')}
+      <rect class="re-borde" x="-21" y="17" width="42" height="28" rx="7"/>
+      ${n > 1 ? `<g class="re-cuantos"><circle cy="10" r="9.5"/><text y="15.5" text-anchor="middle">${n}</text></g>` : ''}
     </g>`;
   }).join('');
 }
 
 export function viaducto(pts, latido) {
-  const arcos = Array.from({length:9},(_,i)=>`<path transform="translate(${i*42-9} 0)" d="M0 46H42V71H38V69Q37 52 21 52T4 69V71H0Z"/>`).join('');
-  const marcas = pts.map(p=>`M${18+324*p.x} 46v6`).join('');
-  return `<defs>
-    <linearGradient id="re-rio" x2="0" y2="1"><stop stop-color="#348195"/><stop offset="1" stop-color="#0b3448"/></linearGradient>
-  </defs>
+  return `<defs>${['piedra', 'bronce'].map((k) => `<symbol id="re-${k}" viewBox="0 0 60 40">${imagen(`foto-tren-${k}-dia`, 0, 0, 60, 40)}</symbol>`).join('')}</defs>
   <g class="re-puente">
-    <path fill="#163349" d="M0 0H360V84H0Z"/>
-    <path fill="#375b73" d="M0 33 51 11 69 27 78 24 123 42 166 6 198 32 216 19 269 39 310 9 360 37V68H0Z"/>
-    <path fill="#8cb2c0" d="m40 16 11-5 8 7-8-3-4 2Zm114 0 12-10 14 11-10-3-5 3-1-5Zm144 2 12-9 14 8-11-2-6 3 1-4Z"/>
-    <path fill="#214c5e" d="M0 19 19 27 23 25 71 43 100 23 142 45 181 27 209 47 228 38 246 26 298 44 329 20 360 26V72H0Z"/>
-    <path fill="#fff2c1" d="M8 8h2v2H8Zm69 7h2v2h-2Zm23-9h1v1h-1Zm41 1h2v2h-2Zm65 4h1v1h-1Zm50-3h2v2h-2Zm14 9h1v1h-1Zm57-7h2v2h-2Z"/>
-    <path fill="#113a43" d="M0 37 7 16 14 40 19 30 25 55 66 43 75 50 84 23 91 46 98 36 101 53 166 41 200 52 252 36 276 50 285 29 293 52 302 34 308 45 342 41 349 31 353 40 358 20 361 37V70H0Z"/>
-    <path fill="url(#re-rio)" d="M0 58H360V84H0Z"/>
-    <path fill="#89cebf" opacity=".58" d="M6 74h30l-21 1Zm53-15h11v1H59Zm44 5h9v1h-9Zm24 11h46l-19 1Zm65-10h12v1h-12Zm69 7h22v1h-22Zm52-12h11v1h-11Z"/>
-    <g fill="#2d3345" stroke="#be8563" stroke-width="1.2">${arcos}</g>
-    <path stroke="#e0995c" stroke-width="4" d="M0 46H360"/>
-    <path stroke="#ffde96" d="M0 44H360"/>
-    <path stroke="#fffabd" stroke-width="2.7" d="${marcas}"/>
-    <path class="rh-latido" transform="translate(18 70)" d="${latido}" stroke="#ffc274" stroke-width="1.6" opacity=".91" fill="none"/>
+    <path class="re-traviesas" d="M8 46.5H352"/>
+    <path class="re-riel" d="M4 43.4H356"/>
+    <path class="rh-latido" transform="translate(18 53)" d="${latido}"/>
   </g>
   ${vagones(pts)}`;
 }

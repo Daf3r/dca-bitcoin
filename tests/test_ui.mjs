@@ -376,6 +376,14 @@ const PARTE = (() => {
 const REPARTO = PARTE && repartir(TITULOS, PARTE.de);
 let recorridos = 0, corridos = 0;
 /** Un bloque de pruebas: corre si es de esta parte (o si no hay partes) y dice cuánto tardó. */
+// `waitForFunction` no espera a una promesa: con `fetch` dentro seguía de largo sin mirar la respuesta. Aquí se pregunta hasta que esté.
+const cambiosVistos = (p) => p.evaluate(async () => {
+  for (let i = 0; i < 60; i++) {
+    if (/^2026-/.test((await (await fetch('/api/yo')).json()).cambios ?? '')) return;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error('«Qué hay de nuevo» no quedó marcado como visto');
+});
 async function bloque(fn) {
   const i = recorridos++;
   if (REPARTO && REPARTO.parte[i] !== PARTE.k) return;
@@ -2342,7 +2350,7 @@ try {
       const { ctx, p, consola } = await entrar(navegador, srv, ADMIN, { hora: 22 }, () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } });
       // Una cuenta nueva no ve «Qué hay de nuevo» (no ha visto nada que haya cambiado): se marca sin avisar
       ok(!(await p.locator('#d-cambios[open]').count()), 'qué hay de nuevo: una cuenta nueva no ve el aviso');
-      await p.waitForFunction(() => fetch('/api/yo').then((r) => r.json()).then((j) => /^2026-/.test(j.cambios ?? '')), null, { timeout: 5000 });
+      await cambiosVistos(p);
       ok(true, 'qué hay de nuevo: y queda marcado como visto en silencio');
       await p.click('#cuenta-btn');
       await tocarAjuste(p, '#dc-historia-btn');
@@ -2374,7 +2382,7 @@ try {
       ok(cam.items >= 3 && cam.titulo === 'Qué hay de nuevo', `qué hay de nuevo: con una versión anterior sale con sus cambios (${cam.items})`);
       await p.click('#cam-ok');
       await p.waitForFunction(() => !document.getElementById('d-cambios').open, null, { timeout: 3000 });
-      await p.waitForFunction(() => fetch('/api/yo').then((r) => r.json()).then((j) => /^2026-/.test(j.cambios ?? '')), null, { timeout: 5000 });
+      await cambiosVistos(p);
       await p.reload({ waitUntil: 'networkidle' });
       await p.waitForTimeout(2500);
       ok(!(await p.locator('#d-cambios[open]').count()), 'qué hay de nuevo: una vez visto no vuelve');
@@ -3686,8 +3694,11 @@ try {
         const { ctx, p, consola } = await ent(srv, ADMIN);
         for (const t of ['resumen', 'graficos', 'historia', 'movimientos']) {
           await p.click(`#pestanas [data-pestana="${t}"]`); await p.waitForTimeout(400);
-          const sw = await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-          ok(sw, `pestañas (${nombre}): ${t} sin scroll horizontal`);
+          // Con la máquina ocupada, a los 400 ms la pestaña aún se está acomodando: se espera a que quepa y a que siga cabiendo.
+          const cabe = () => document.documentElement.scrollWidth <= document.documentElement.clientWidth;
+          await p.waitForFunction(cabe, null, { timeout: 5000 }).catch(() => {});
+          await p.waitForTimeout(200);
+          ok(await p.evaluate(cabe), `pestañas (${nombre}): ${t} sin scroll horizontal`);
         }
         await p.click('#pestanas [data-pestana="historia"]'); await p.waitForTimeout(400);
         ok(esc === 'vacio' ? await ver(p, '#dh-vacio') : await ver(p, '#dh-vistas'), `pestañas (${nombre}): la historia dice lo que corresponde`);
@@ -9069,8 +9080,8 @@ try {
       ['.tr-charco', 'tr-charco', '1.6s'], ['.tr-aleteo', 'tr-alas', '0.208s'], ['.oso-pose-duerme > image', 'tr-respira', '5.1s'],
       ['[data-actividad="lectura"] .oso', 'tr-leer', '6s'], ['.tr-ala', 'tr-ala', '0.16s'],
       ['.tr-riega', 'tr-chorro', '0.8s'], ['.cm-vista[data-fiesta] .cm-hito', 'cm-alzar', '1.25s'],
-      // (Campamento 60) El nodo: el toque de la campana, la caída del último bloque y los farolitos del millón (dos reglas llevan solo la curva)
-      ['.red.llega .em-mece', 'red-mece', '1.1s'], ['.red.llega .rh-ultimo', 'red-cae', '0.5s'], ['svg.v-capa-campana.suena', 'red-campana', '2.4s'], ['svg.red-ondas', 'red-onda', '2.4s'], ['svg.red-luz-capa', 'red-luz', '2.4s'], ['svg.red-faroles', 'fiesta-sube', '9s'], ['svg.tv-camino.llega .rh-ultimo', 'tc-aparece', '0.5s'],
+      // (Campamento 60) El nodo: el toque de la campana, el saludo del maquinista y el humo de su tren (464), la caída del último bloque y los farolitos del millón (dos reglas llevan solo la curva)
+      ['.llega .re-cabeza', 're-asiente', '1.1s'], ['.re-humo', 're-humo', '9s'], ['.red.llega .rh-ultimo', 'red-cae', '0.5s'], ['svg.v-capa-campana.suena', 'red-campana', '2.4s'], ['svg.red-ondas', 'red-onda', '2.4s'], ['svg.red-luz-capa', 'red-luz', '2.4s'], ['svg.red-faroles', 'fiesta-sube', '9s'], ['svg.tv-camino.llega .rh-ultimo', 'tc-aparece', '0.5s'],
       ['.nube.n1', 'nube', '110s'], ['.nube.n2', 'nube', '150s'], ['.nube.n3', 'nube', '130s'],
       ['.par-lejos', 'asienta', '2s'], ['.par-medio', 'asienta', '2s'], ['.escena-abre[data-efectos="todos"] .resplandor', 'enciende', '2.6s'], ['.escena-abre[data-efectos="todos"] #m-yo', 'aparece-yo', '1s'],
       ['.escena', 'escena-fundido', '0.9s'],
@@ -10203,7 +10214,8 @@ try {
     try {
       const r = await entrar(navegador, eco, ADMIN, { hora: 10, viewport: { width: 390, height: 844 } }, conLocal([['libro.efectos', 'todos']]));
       await r.p.addInitScript(() => { window.__ondas = 0; document.addEventListener('DOMContentLoaded', () => new MutationObserver((ms) => { for (const m of ms) for (const nd of m.addedNodes) if (nd.nodeType === 1 && nd.matches('svg.red-ondas')) window.__ondas++; }).observe(document.getElementById('montana'), { childList: true })); });
-      await r.p.reload(); await r.p.waitForTimeout(7000);
+      // Suena cuando la escena está lista, y en una máquina ocupada eso tarda. Después se espera un poco más: no debe sonar otra vez.
+      await r.p.reload(); await r.p.waitForFunction(() => window.__ondas > 0, null, { timeout: 40_000 }).catch(() => {}); await r.p.waitForTimeout(3000);
       eq(await r.p.evaluate(() => window.__ondas), 1, '60: el eco al abrir: un bloque de hace 30 s suena una vez');
       await r.ctx.close();
     } finally { eco.parar(); }

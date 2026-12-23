@@ -6,7 +6,7 @@ import { trajeActual } from './equipo.js';
 import { enDock } from './pestanas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, nombreHito } from './lib.js';
-import { CAMBIAN, diaDelValle, HORA } from './dia-3d.js';
+import { CAMBIAN, desdeLasDoce, diaDelValle, HORA } from './dia-3d.js';
 import { tresD } from './tresd.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
@@ -143,7 +143,7 @@ function letrero(W, H) {
 }
 const ALTA = matchMedia('(min-height: 560px)'); // lo mismo que pide el CSS para que la escena llegue abajo
 /** Con la barra flotando sobre el prado, lo que ella tapa no cuenta para encuadrar. */
-const pie = () => (raiz.hasAttribute('data-tresd') && enDock() && ALTA.matches ? $('pestanas').offsetHeight + 22 : 0);
+export const pie = () => (raiz.hasAttribute('data-tresd') && enDock() && ALTA.matches ? $('pestanas').offsetHeight + 22 : 0);
 function margen() {
   const suelo = host.getBoundingClientRect(), saldo = escena.querySelector(':scope > .saldo').getBoundingClientRect();
   return [saldo.bottom - suelo.top + 34, 26];
@@ -165,7 +165,9 @@ async function encender() {
     puesto = esc.campos.join();
     const v = await montar(lienzo, {
       caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen, hora: HORA[raiz.dataset.cielo], altitud: alt, parada, campos: esc.campos.length,
-      marcas: marcas(esc).map((m) => altitud(m, esc)), dia: delDia(), laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
+      marcas: marcas(esc).map((m) => altitud(m, esc)), dia: delDia(), doce: desdeLasDoce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
+      // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
+      alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
     });
     if (lienzo !== mio) { v.destruye(); return; }
     valle = v;
@@ -191,6 +193,7 @@ function apagar() {
   capa?.remove();
   valle = lienzo = capa = null;
   raiz.toggleAttribute('data-tresd', false);
+  raiz.toggleAttribute('data-farolero-fuera', false);
   $('m-parada').removeAttribute('style');
   if (estaba) pintarMontana(false);
   avisa(true);
@@ -208,7 +211,12 @@ function alDia() {
   if (!permitido()) { apagar(); return; }
   valle.cambiaHora(HORA[raiz.dataset.cielo]);
   valle.ponDia(delDia());
-  valle.pausa((!fuera && raiz.hasAttribute('data-escena-fuera')) || raiz.hasAttribute('data-reposo'));
+  descansa();
+}
+/** El valle se para si no se ve. En un teléfono, también mientras la página se desliza, como el dibujo (efectos.js: `data-desliza`): retoma
+ * donde iba al soltar. En el PC sigue vivo, que va sobrado. */
+function descansa() {
+  valle?.pausa((!fuera && (raiz.hasAttribute('data-escena-fuera') || (valle.ligero && escena.hasAttribute('data-desliza')))) || raiz.hasAttribute('data-reposo'));
 }
 /** Muda el lienzo a la ventana del recorrido, o de vuelta a la portada con `null`. Devuelve el valle, si está. @param {typeof fuera} suyo */
 export function mudar(suyo) {
@@ -223,6 +231,7 @@ export function mudar(suyo) {
   return valle;
 }
 new MutationObserver(alDia).observe(raiz, { attributeFilter: [...CAMBIAN, 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv'] });
+new MutationObserver(() => { if (valle?.ligero) descansa(); }).observe(escena, { attributeFilter: ['data-desliza'] });
 for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje']) window.addEventListener(e, alDia);
 $('m-fauna').addEventListener('visita', alDia);
 new ResizeObserver(() => { cuadro = 0; valle?.mide(); }).observe(host);

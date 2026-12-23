@@ -206,7 +206,7 @@ const alTocar = () => { parar ??= 'toque'; };
 const alOcultar = () => { if (document.visibilityState === 'hidden') parar ??= 'oculta'; };
 const ESCUCHAS = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
 
-const motorActual = () => $('montana').dataset.motor === 'pixi' ? 'WebGL' : 'SVG';
+const motorActual = () => raiz.hasAttribute('data-tresd') ? 'Valle en 3D' : $('montana').dataset.motor === 'pixi' ? 'WebGL' : 'SVG';
 function correr() {
   return new Promise((fin) => {
     let motor = '';

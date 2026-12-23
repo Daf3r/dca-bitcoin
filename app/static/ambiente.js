@@ -6,13 +6,20 @@ import { abrirLente, conAmbiente } from './movimiento.js';
 import { instalarParallax } from './parallax.js';
 import { dibujarMirador, detallesDelValle } from './mirador.js';
 import { sonidoValle } from './sonidos-valle.js';
+import { pasoDelTren } from './motor.js';
 import { tresD } from './tresd.js';
 
 const $ = (id) => document.getElementById(id);
 const raiz = document.documentElement, cielo = window.libroCielo, host = $('montana');
 const invitacion = $('vv-escena'), enPortada = () => Boolean(invitacion?.hidden);
 const luces = [['Ahora', null], ['Alba', 5.8], ['Día', 11], ['Ocaso', 17.85], ['Noche', 20.5]];
-const ambiente = sonidoValle(), detalles = detallesDelValle(host);
+// (465) Lo que se oye sigue a lo que se ve: el lugar al que mira la cámara o, en el dibujo, si el tren cruza el puente.
+let cruza = 0;
+const ambiente = sonidoValle(() => {
+  if (tres) return tres.oye();
+  cruza = !raiz.hasAttribute('data-am-pausa') && pasoDelTren(host) ? cruza || performance.now() : 0;
+  return { tren: cruza ? Math.min(.85, (performance.now() - cruza) / 16_000) : null };
+}), detalles = detallesDelValle(host);
 const pausa = $('am-pausa'), mando = $('am-mando');
 let manual = false, conFlechas = false;
 const detenidas = new Set();

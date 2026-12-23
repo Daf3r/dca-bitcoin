@@ -84,16 +84,17 @@ try{
       const com=p.locator('#red-com'),tam=p.locator('#red-vb'),total=p.locator('#red-total');
       const vagones=p.locator('#red-cubos input[type=radio]'),totalCola=p.locator('#red-cola-n');
       const foto=async nombre=>{
-        // La llanta tiene 1.5 unidades de trazo alrededor del dibujo.
-        if (width!==768)assert.ok(await com.evaluate(e=>{
-          const fondo=e.querySelector('#red-carga');
-          const via=fondo.getBoundingClientRect().bottom-parseFloat(getComputedStyle(fondo,'::after').height);
-          return [...e.querySelectorAll('.re-vagon')].every(svg=>{
-            const r=svg.querySelector('use').getBoundingClientRect();
-            const alto=parseFloat(svg.querySelector('rect').getAttribute('height'));
-            return Math.abs(via-r.bottom)<1 && Math.abs(alto-30*Number(svg.parentElement.style.getPropertyValue('--lleno')))<.01;
-          });
-        }),nombre+' · contacto con el riel y nivel de carga');
+        // Los vagones son fotos: el lleno, recortado a lo que ocupa cada uno. Van a tope, sobre el mismo riel y detrás de la baranda.
+        assert.ok(await com.evaluate(e=>{
+          const muelle=e.querySelector('#red-muelle'),via=e.querySelector('#red-carga').getBoundingClientRect(),pilas=[...muelle.querySelectorAll('.red-cubo-p')];
+          const baranda=getComputedStyle(muelle,'::after'),cajas=pilas.map(c=>c.getBoundingClientRect());
+          return via.top+parseFloat(baranda.top)+parseFloat(baranda.height)-via.bottom<1 && Number(baranda.zIndex)>Number(getComputedStyle(pilas[0]).zIndex) &&
+            cajas.every((r,i)=>r.bottom<via.bottom && r.bottom>via.bottom-r.height*.15 && (!i || Math.abs(r.left-cajas[i-1].left-r.width*4.9/6)<1)) &&
+            pilas.every(c=>{
+              const [tope]=getComputedStyle(c,'::after').clipPath.match(/[\d.]+(?=%)/g).map(Number);
+              return Math.abs(66.4-41.8*Number(c.style.getPropertyValue('--lleno'))-tope)<.1;
+            });
+        }),nombre+' · sobre el riel y nivel de carga');
         assert.ok(await com.evaluate(e=>[...e.querySelectorAll('.red-cubos small')].every(n=>
           n.offsetHeight<parseFloat(getComputedStyle(n).lineHeight)*2 && n.scrollWidth<=n.offsetWidth+1
         )),nombre+' · mediana en una línea');
@@ -108,7 +109,7 @@ try{
       await com.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
       await foto('inicio');
       assert.equal(await vagones.count(),3);
-      assert.equal(await com.locator('.re-vagon').count(),width===768?0:3);
+      assert.equal(await com.locator('.red-cubo-p').count(),3,'los vagones no esperan al módulo de arte');
       assert.equal(await totalCola.textContent(),'3 bloques en espera');
       assert.ok(await vagones.first().isChecked());
       assert.ok(await p.locator('#red').evaluate(e=>{

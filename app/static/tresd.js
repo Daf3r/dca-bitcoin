@@ -7,9 +7,8 @@ export const tresD = () => puesto === '3d';
 /** Pide el módulo del 3D si se eligió: pesa, así que quien no lo usa no lo baja. */
 export function pedirTresD() {
   if (!tresD()) return;
-  const url = new URL('./paisaje-3d.js', import.meta.url);
-  url.search = new URL(import.meta.url).search;
-  import(url.href).catch(() => window.dispatchEvent(new CustomEvent('libro:tresd-listo', { detail: false })));
+  const pide = (n) => { const url = new URL(n, import.meta.url); url.search = new URL(import.meta.url).search; return import(url.href); };
+  pide('./paisaje-3d.js').then(() => { pide('./a-solas.js').catch(() => {}); }).catch(() => window.dispatchEvent(new CustomEvent('libro:tresd-listo', { detail: false })));
 }
 export function fijarTresD(si) {
   puesto = si ? '3d' : '';
@@ -19,4 +18,20 @@ export function fijarTresD(si) {
   } catch { /* vale para esta visita */ }
   pedirTresD();
   window.dispatchEvent(new Event('libro:tresd'));
+}
+
+// (465) El valle a solas: a los cuatro minutos sin tocar nada, se van los menús (a-solas.js). Viene encendido con el 3D; `libro.solas` guarda
+// «0» si se apagó, u otros minutos.
+const SOLAS = 'libro.solas';
+let minutos = 4;
+try { const n = Number.parseFloat(localStorage.getItem(SOLAS)); if (n >= 0 && n <= 60) minutos = n; } catch { /* sin almacenamiento: como viene */ }
+/** Los milisegundos que espera, o 0 si está apagado. */
+export const esperaSolas = () => minutos * 60_000;
+export function fijarSolas(si) {
+  minutos = si ? 4 : 0;
+  try {
+    if (si) localStorage.removeItem(SOLAS);
+    else localStorage.setItem(SOLAS, '0');
+  } catch { /* vale para esta visita */ }
+  window.dispatchEvent(new Event('libro:solas'));
 }

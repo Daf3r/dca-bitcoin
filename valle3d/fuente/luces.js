@@ -1,0 +1,134 @@
+// Las luces del pueblo tienen dueño: el farolero sube de la barra de abajo cuando oscurece y prende los faroles uno por uno; las ventanas se
+// encienden y se apagan de una en una (la última, la de la maestra) y el horno de la panadera arranca de madrugada. A qué hora toca cada cosa
+// lo dice fechas-3d.js (`luces`); aquí solo se ve.
+import * as T from 'three';
+import { halos } from './camino.js';
+import { conGente, gira, mapa, paseo, ruta, suelo } from './camina.js';
+import { TOMA } from './gestos.js';
+import { LAMPARAS, mate, U } from './materiales.js';
+import { PISO } from './pueblo.js';
+import { altura } from './terreno.js';
+import { mezcla, paso, tope } from './util.js';
+
+/** Los faroles en el orden de la ronda, de derecha a izquierda: cuál de `LAMPARAS` es, dónde está y dónde se para él: antes de llegar, para alzar la luz de cara a quien mira. */
+const RONDA = [[5, -19.2, 105.4, -17.9, 106.2], [3, -22.4, 97.3, -21, 98.3], [2, -29.1, 95.6, -26.8, 97.4], [1, -36.9, 95.7, -35.4, 97], [0, -47.6, 95.6, -46.6, 99.1], [4, -55.6, 107.5, -54.1, 108.3]];
+/** Por dónde sube y por dónde vuelve: el prado de delante, que tapa la barra de abajo. */
+const ABAJO = [[-6, 127], [-8.5, 120], [-13.4, 113]], VEL = 2.5, PARA = 2.5, SUBE = 0.95;
+const TODO = { faroles: 1, ventanas: 1, maestra: 1, horno: 0 };
+
+/** @param {any} osos el pueblo (vida.js) @param {() => number[][]} estorbos lo que haya en la plaza */
+export function luces(osos, estorbos = () => []) {
+  const G = new T.Group(), alcance = RONDA.map(([i]) => LAMPARAS[i].w), prende = RONDA.map(() => 1), P = U.uPueblo.value, humo = chimeneas();
+  // Su luz, que no depende de si el farol de al lado está encendido.
+  const luz = halos([[0, 0, 0, 1.5]], '#ffb648', 0.62);
+  luz.visible = false;
+  let quien = null, va = null, t = 0, espera = 0, hoy = { ...TODO }, hecha = false;
+  G.add(humo, luz);
+  const abajo = (s) => s !== quien && s.obj.visible && s.obj.position.y < 4 && s.obj.position.x < -8, donde = new Map();
+  const traza = () => {
+    const M = conGente(mapa(estorbos()), osos.todos.filter(abajo).map((s) => [s.obj.position.x, s.obj.position.z])), tramos = [];
+    let de = null;
+    RONDA.forEach(([, , , x, z], i) => { const a = [x, z]; tramos.push(paseo(i ? ruta(M, de, a) : [...ABAJO, ...ruta(M, [-16.8, 109.5], a)], VEL)); de = a; });
+    tramos.push(paseo([...ruta(M, de, [-16.8, 110.5]), ...[...ABAJO].reverse()], VEL));
+    return tramos;
+  };
+  const dura = () => va.reduce((s, p) => s + p.dura, 0) + RONDA.length * PARA;
+  /** Dónde va en el segundo `s` de su ronda: [tramo, segundo del tramo, segundo de la parada o −1]. */
+  const lugar = (s) => {
+    for (let i = 0; i < va.length; i++) {
+      if (s < va[i].dura) return [i, s, -1];
+      s -= va[i].dura;
+      if (i < RONDA.length) { if (s < PARA) return [i, va[i].dura, s]; s -= PARA; }
+    }
+    return [va.length - 1, va[va.length - 1].dura, -1];
+  };
+  const pinta = () => {
+    RONDA.forEach(([i], k) => { LAMPARAS[i].w = alcance[k] * prende[k]; U.uFarol.value[k] = prende[k]; });
+    P.set(hoy.ventanas, hoy.maestra, hoy.horno, 0);
+  };
+  /** Lo que hacen las patitas y el cuerpo en el segundo `s`. */
+  const hace = (s) => {
+    const [i, u, w] = lugar(s), [x, z, rumbo, d, anda] = va[i].en(u), o = quien.obj;
+    o.position.set(x, suelo(x, z), z);
+    if (w < 0) {
+      // Al llegar y al salir se va volteando sin dejar de andar.
+      const antes = i ? mira(i - 1) : rumbo, k = i ? paso(0, 0.8, u) : 1;
+      o.rotation.y = gira(antes, rumbo, k);
+      return { anda: Math.max(anda, i ? 0.4 * (1 - k) : 0), zanco: d / 2, manos: [null, TOMA.farolAlto] };
+    }
+    const llega = va[i].en(va[i].dura)[2], k = paso(0, 0.6, w), alza = paso(0.35, SUBE, w) * (1 - paso(1.7, 2.3, w));
+    o.rotation.y = gira(llega, mira(i), k);
+    return { anda: 0.4 * 4 * k * (1 - k), zanco: d / 2 + k * 0.5, manos: [null, { capas: [[TOMA.farolAlto, 1 - alza], [TOMA.enciende, alza]] }], cielo: 0.55 * alza };
+  };
+  /** Hacia dónde mira en cada farol: al farol, pero sin dar la espalda. */
+  const mira = (i) => { const [, fx, fz, x, z] = RONDA[i], a = Math.atan2(fx - x, fz - z); return tope(a, -1.35, 1.35); };
+  return {
+    grupo: G,
+    /** ¿Anda por la plaza? */
+    get fuera() { return Boolean(va); },
+    /** Lo que toca ahora (`luces` de fechas-3d.js); `deUna`, sin paseos. `ronda`, en una foto: el segundo en que va. */
+    mueve(dt, reloj, pide, { deUna = false, puede = true, avisa, animales = [] } = {}) {
+      const m = { ...TODO, ...pide }, noche = U.uFaroles.value > 0.05;
+      for (const k of ['ventanas', 'maestra', 'horno']) hoy[k] = deUna ? m[k] : hoy[k] + tope(m[k] - hoy[k], -dt / 6, dt / 6);
+      // Si ya es de noche cuando se abre, los faroles están puestos. Si está oscureciendo, sale él.
+      if (m.ronda !== undefined && !va) { quien ??= osos.suma('farolero', { alto: 3.2 }); va = traza(); }
+      if (m.ronda !== undefined) t = m.ronda;
+      else if (va && (!puede || deUna)) { va = null; quien.obj.visible = false; hecha = true; avisa?.(false); }
+      else if (!va && m.sale && puede && !deUna && !hecha) {
+        if ((espera += dt) > 3.5) {
+          quien ??= osos.suma('farolero', { alto: 3.2 });
+          va = traza();
+          t = 0; avisa?.(true);
+        }
+      } else if (va) {
+        // Cede el paso: si alguien se le cruza por delante, espera a que pase.
+        const [i, u] = lugar(t + 0.7), p = va[i].donde(u), topa = osos.todos.some((s) => {
+          if (!abajo(s)) return false;
+          const { x, z } = s.obj.position, a = donde.get(s), anda = a && Math.hypot(x - a[0], z - a[1]) > dt * 0.4;
+          donde.set(s, [x, z]);
+          return anda && Math.hypot(x - p[0], z - p[1]) < 1.6;
+        }) || animales.some((a) => a.anda > 0.2 && Math.hypot(a.x - p[0], a.z - p[1]) < 1.5);
+        espera = topa ? espera + dt : 0;
+        if (!topa || espera > 3) t += dt;
+        if (t >= dura()) { va = null; quien.obj.visible = false; hecha = true; avisa?.(false); }
+      }
+      if (!m.sale && m.ronda === undefined && !va) { hecha = false; espera = 0; }
+      if (va) {
+        quien.obj.visible = true;
+        quien.hace = () => hace(t);
+        let s = 0;
+        RONDA.forEach((_, k) => { s += va[k].dura; prende[k] = paso(s + SUBE - 0.1, s + SUBE + 0.7, t); s += PARA; });
+      } else RONDA.forEach((_, k) => { const v = m.faroles && (hecha || !m.sale || !puede || deUna) ? 1 : 0; prende[k] = deUna || !noche ? v : prende[k] + tope(v - prende[k], -dt / 2, dt / 2); });
+      luz.visible = Boolean(va);
+      if (va) { quien.suelto.getWorldPosition(luz.position); luz.position.y -= quien.alto * 0.24; }
+      humo.mueve(reloj, hoy.horno, m.humo ?? 0);
+      pinta();
+    },
+    /** Cuánto dura una ronda, para el estudio. */
+    get dura() { return va ? dura() : 0; },
+  };
+}
+
+/** Las chimeneas: la primera es la de la panadera; las otras, las cocinas de atrás. [x, y, z, tamaño] */
+const CHIMENEAS = [[-31.4, PISO + 6.25, 90.9, 1], [-51.2, altura(-52.6, 64.6) + 5.95, 63.9, 1.1], [-28.1, altura(-29.4, 66.2) + 5.95, 65.4, 1.1], [-72.7, altura(-74, 88) + 5.95, 87, 1.1]];
+function chimeneas() {
+  const N = 16, n = N * CHIMENEAS.length, M = new T.Matrix4(), m = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mate({ vertexColors: false, color: '#ffffff', transparent: true, opacity: 0.86 }, { brillo: 'vec3 hu = mix(vec3(.93,.93,.94), vec3(.34,.40,.60), smoothstep(.5, 1., uNoche))*mix(vec3(1.), vec3(1.,.82,.78), 4.*uNoche*(1. - uNoche)); outgoingLight = mix(outgoingLight, hu, .72);' }), n);
+  m.frustumCulled = false;
+  m.layers.set(1);
+  return Object.assign(m, {
+    mueve(t, horno, otras) {
+      m.visible = horno > 0.02 || otras > 0.02;
+      if (!m.visible) return;
+      CHIMENEAS.forEach(([x, y, z, e], c) => {
+        const cuanto = c ? otras : horno;
+        for (let i = 0; i < N; i++) {
+          // Cada copo sube despacio, se inclina con la brisa, crece y se deshace.
+          const u = (((t / 9.5 + i / N + c * 0.137) % 1) + 1) % 1, r = cuanto * e * mezcla(0.17, 0.62, Math.sqrt(u)) * paso(0, 0.08, u) * (1 - paso(0.55, 1, u)), lado = Math.sin(i * 12.9 + c) * 0.5;
+          if (r < 0.01) m.setMatrixAt(c * N + i, M.makeScale(0, 0, 0));
+          else m.setMatrixAt(c * N + i, M.makeScale(r, r * 0.9, r).setPosition(x + u * u * 2.3 + (lado + Math.sin(u * 7 + i)) * 0.28 * u, y + u * 4.4, z + lado * 0.4 * u));
+        }
+      });
+      m.instanceMatrix.needsUpdate = true;
+    },
+  });
+}

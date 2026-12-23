@@ -180,6 +180,19 @@ export const EN_MANO_ANO = {
     for (let i = 0; i < 5; i++) m.en({ ry: i * 1.257 + 0.3, rz: 0 }, () => m.tubo([[0, 11, 7.4], [1.6, 17, 8.3], [0.6, 23, 6.6]], 1.25, '#ffd75e', { n: 6, tramos: 8 }));
     return enCapa(arma(m));
   },
+  /** El soplador de palma de la abuela: tejido en redondo, con el borde trenzado y su mango. */
+  soplador() {
+    const m = new Modelo(), F = 0.13, G = -0.5;
+    m.en({ ry: G }, () => {
+    m.cil(1.15, 0.95, 22, '#b98147', { y: 6, n: 8 });
+    m.en({ y: 28, sz: 0.09 }, () => m.esfera(14.5, '#e6cf94', { n: 30 }));
+    m.pon(new T.TorusGeometry(14.2, 1.15, 8, 40), '#c9a45c', { y: 28 });
+    // El tejido: tiras que van y vienen.
+    for (let i = -3; i <= 3; i++) for (const c of [-1, 1]) { const w = Math.sqrt(Math.max(0, 13.4 ** 2 - (i * 3.7) ** 2)); m.sin(() => m.tubo([[i * 3.7, 28 - w, (1.3 + F) * c], [i * 3.7, 28, 1.75 * c], [i * 3.7, 28 + w, (1.3 + F) * c]], 0.42, '#c9a45c', { n: 5, tramos: 8 }).tubo([[-w, 28 + i * 3.7, (1.3 + F) * c], [0, 28 + i * 3.7, 1.75 * c], [w, 28 + i * 3.7, (1.3 + F) * c]], 0.42, '#d8bb78', { n: 5, tramos: 8 })); }
+    m.bloque(3.4, 7, 2.6, '#c0392b', { y: 14.6, r: 0.8 });
+    });
+    return enCapa(arma(m));
+  },
   /** Un globo solo, con su hilo. */
   globo(c = ROJO) {
     return (lado) => {

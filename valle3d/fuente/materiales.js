@@ -7,11 +7,27 @@ export const U = {
   uSolVista: { value: new T.Vector3(0, 0, -1) }, uNieblaD: { value: 0.001 }, uSat: { value: 1 }, uLuz: { value: new T.Color() }, uLuzDe: { value: new T.Vector3(1, 1, 1) }, uTinte: { value: new T.Vector3(1, 1, 1) },
   // El tiempo (clima.js), de 0 a 1: lo que llueve, lo mojado que está el suelo, el viento y la niebla baja del amanecer.
   uLluvia: { value: 0 }, uMojado: { value: 0 }, uViento: { value: 0 }, uMar: { value: 0 },
+  // La neblina de las mañanas frías, entre las casas, y la nieve que baja por la montaña (detalles.js).
+  uNeblina: { value: 0 }, uNevada: { value: 0 },
+  // Las luces del pueblo (luces.js): cuánto alumbra cada farol de la plaza, y las ventanas, la de la maestra y el horno.
+  uFarol: { value: [1, 1, 1, 1, 1, 1] }, uPueblo: { value: new T.Vector4(1, 1, 0, 0) },
   uTu: { value: 0 }, // metros de camino recorridos: hasta ahí, encendido
 };
 /** Los faroles que alumbran lo que tienen cerca: [x, y, z, alcance]. Los ocho primeros son del pueblo; los demás, de la montaña, y el último, del momento de fiesta en la plaza. */
 export const LAMPARAS = Array.from({ length: 17 }, () => new T.Vector4(0, -99, 0, 1));
 U.uLamp = { value: LAMPARAS };
+/** Cuánto hay encendido de lo que alumbra en ese punto del pueblo. `claro`: si es un farol o un vitral; si no, una ventana. `suerte`: cuál le toca, de 0 a 1. */
+export const LUZ = /* glsl */ `
+uniform float uFarol[6]; uniform vec4 uPueblo;
+float prendido(vec3 p, float claro, float suerte){
+  if (p.x > -8. || p.z < 60.) return 1.;
+  // El farol que tenga más cerca, en el orden de la ronda.
+  float f = p.x > -20.8 ? uFarol[0] : p.x > -25.5 ? uFarol[1] : p.x > -33. ? uFarol[2] : p.x > -42.2 ? uFarol[3] : p.x > -51.6 ? uFarol[4] : uFarol[5];
+  float v = smoothstep(suerte*.9, suerte*.9 + .08, uPueblo.x);
+  if (p.z > 86. && p.x > -36.4 && p.x < -29.4) v = max(v, uPueblo.z);
+  if (p.z > 86. && p.x > -22.6) v = max(v, uPueblo.y);
+  return mix(v, f, claro);
+}`;
 const LUMBRE = /* glsl */ `
 if (uFaroles > .01) {
   vec3 nl = normalize((vec4(normal, 0.)*viewMatrix).xyz), suma = vec3(0.); bool villa = vMundo.x < -8. && vMundo.z > 56.;
@@ -35,7 +51,7 @@ float ruido(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix
 float fbm(vec2 p){ return .5*ruido(p)+.25*ruido(p*2.03+7.1)+.125*ruido(p*4.1+3.7)+.0625*ruido(p*8.3+1.3); }
 `;
 export const NIEBLA = /* glsl */ `
-uniform vec3 uNiebla, uNieblaSol, uSolVista, uTinte; uniform float uNieblaD, uTiempo, uNoche, uFaroles, uMar, uMojado;
+uniform vec3 uNiebla, uNieblaSol, uSolVista, uTinte; uniform float uNieblaD, uTiempo, uNoche, uFaroles, uMar, uMojado, uNeblina;
 vec3 conNiebla(vec3 c, vec3 p){
   vec3 v = p - cameraPosition; float d = length(v); v /= d;
   float f = 1. - exp(-pow(max(d - 70., 0.)*uNieblaD, 1.2));
@@ -43,6 +59,11 @@ vec3 conNiebla(vec3 c, vec3 p){
   f = min(f*mix(.7, 1.12, baja), .94);
   // El mar de niebla: un manto que llena lo bajo, más espeso cuanto más lejos.
   if (uMar > .01) f = min(f + uMar*exp(-max(p.y - 1., 0.)*.13)*smoothstep(78., 190., d)*(.50 + .14*sin(p.x*.05 + uTiempo*.11) + .10*sin(p.z*.09 - uTiempo*.07)), .94);
+  // La neblina: entre las casas, a la altura de las puertas, con claros que se mueven. Los tejados asoman, y al levantarse se va adelgazando desde arriba.
+  if (uNeblina > .01) {
+    float h = max(p.y - 1.5*uNeblina, 0.), o = sin(p.x*.11 + uTiempo*.10 + sin(p.z*.17)*1.3)*.5 + sin(p.z*.16 - uTiempo*.07 + p.x*.05)*.5;
+    f = max(f, uNeblina*exp(-h*.34)*(.60*smoothstep(8., 60., d) + .10*smoothstep(90., 170., d))*(1. + .22*o));
+  }
   vec3 n = mix(uNiebla, uNieblaSol, pow(max(dot(v, uSolVista), 0.), 6.)*.75);
   return mix(c, n, f);
 }`;

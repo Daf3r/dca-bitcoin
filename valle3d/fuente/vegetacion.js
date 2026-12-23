@@ -130,7 +130,36 @@ function siembra(geo, mat, lista, { sombra = true, capa = 0, ladeo = 0.05 } = {}
   return im;
 }
 
-export function vegetacion() {
+/**
+ * Reparte un sembrado en franjas de lado a lado, cada una con su propia caja: lo que cae fuera de la pantalla no se dibuja. En un teléfono de
+ * pie queda fuera medio valle. Se pinta igual que entero (`setColorAt` sigue contando como en la lista).
+ */
+function enFranjas(im, n) {
+  if (n < 2 || im.count < n * 6) return im;
+  const G = new T.Group(), orden = Array.from({ length: im.count }, (_, i) => { im.getMatrixAt(i, M); return [i, M.elements[12]]; }).sort((a, b) => a[1] - b[1]), sitio = [];
+  for (let k = 0; k < n; k++) {
+    const l = orden.slice(Math.floor((k * im.count) / n), Math.floor(((k + 1) * im.count) / n)), f = new T.InstancedMesh(im.geometry, im.material, l.length);
+    l.forEach(([i], j) => {
+      im.getMatrixAt(i, M);
+      f.setMatrixAt(j, M);
+      im.getColorAt(i, C);
+      f.setColorAt(j, C);
+      sitio[i] = [f, j];
+    });
+    f.castShadow = im.castShadow;
+    f.receiveShadow = true;
+    f.layers.mask = im.layers.mask;
+    f.computeBoundingSphere();
+    f.boundingSphere.radius += 0.6; // el viento las mece
+    G.add(f);
+  }
+  G.setColorAt = (i, c) => { sitio[i][0].setColorAt(sitio[i][1], c); sitio[i][0].instanceColor.needsUpdate = true; };
+  im.dispose();
+  return G;
+}
+
+/** `franjas`: en cuántas se parte cada sembrado (1, entero). */
+export function vegetacion(franjas = 1) {
   const G = new T.Group(), az = semilla(55), pinos = [], cerca = [], arboles = [[], []], matas = [], cafe = [], hierbas = [], flores = [], piedras = [[], [], []], ocupado = [];
   const cabe = (x, z, r) => {
     for (const [a, b, c] of ocupado) if ((a - x) ** 2 + (b - z) ** 2 < (r + c) ** 2) return false;
@@ -235,10 +264,10 @@ export function vegetacion() {
   for (const l of [pinos, cerca, ...arboles]) quita(l, 1, 4.6);
   for (const l of [matas, ...piedras, mag]) quita(l, 0.7, 1);
   for (const l of [hierbas, flores]) quita(l, -0.9, 0.3);
-  const pi = mate(), ho = hojasMate(), nor = hojasMate(), copas = arboles.map((l, i) => siembra(redondo(i * 2 + 1), ho, l)), arbol = siembra(florido(), ho, [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
-  const menudo = [siembra(mata(), ho, matas), siembra(mata(true), ho, cafe, { ladeo: 0.4 }), siembra(maguey(), nor, mag)];
-  G.add(...menudo, siembra(pino(9), ho, pinos), siembra(pino(9), ho, cerca), ...copas, siembra(junco(), nor, juncos, { capa: 0 }), ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
-  const h = siembra(hierba(), nor, hierbas, { sombra: false, capa: 1 }), f = siembra(flor(), nor, flores, { sombra: false, capa: 1 });
+  const pi = mate(), ho = hojasMate(), nor = hojasMate(), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), ho, l), franjas)), arbol = siembra(florido(), ho, [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
+  const menudo = [enFranjas(siembra(mata(), ho, matas), franjas), enFranjas(siembra(mata(true), ho, cafe, { ladeo: 0.4 }), franjas), siembra(maguey(), nor, mag)];
+  G.add(...menudo, enFranjas(siembra(pino(9), ho, pinos), franjas), enFranjas(siembra(pino(9), ho, cerca), franjas), ...copas, siembra(junco(), nor, juncos, { capa: 0 }), ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
+  const h = enFranjas(siembra(hierba(), nor, hierbas, { sombra: false, capa: 1 }), franjas), f = siembra(flor(), nor, flores, { sombra: false, capa: 1 });
   G.add(h, f, arbol, suelo);
   let florea = '';
   /** Febrero en rosa y abril en rojo: el maquilishuat de la plaza y casi la mitad de los árboles redondos del valle. */
@@ -246,7 +275,7 @@ export function vegetacion() {
     if (cual === florea) return;
     florea = cual;
     const tonos = FLORES[cual];
-    copas.forEach((im, k) => { arboles[k].forEach((l, i) => im.setColorAt(i, C.set(tonos && (i * 7 + k) % 5 < 2 ? tonos[i % 3] : l[4]))); im.instanceColor.needsUpdate = true; });
+    copas.forEach((im, k) => { arboles[k].forEach((l, i) => im.setColorAt(i, C.set(tonos && (i * 7 + k) % 5 < 2 ? tonos[i % 3] : l[4]))); if (im.instanceColor) im.instanceColor.needsUpdate = true; });
     arbol.setColorAt(0, C.set(tonos ? tonos[0] : VERDES[1]));
     arbol.instanceColor.needsUpdate = true;
     suelo.visible = Boolean(tonos);
@@ -254,6 +283,7 @@ export function vegetacion() {
   };
   G.userData.menudo = menudo;
   G.userData.troncos = [...pinos, ...cerca, ...arboles.flat()];
+  G.userData.bajos = [...matas, ...piedras.flat(), ...mag];
   G.userData.pinos = [...pinos, ...cerca].map(([x, y, z, s]) => ({ x, y, z, s }));
   G.userData.cuenta = { pinos: pinos.length + cerca.length, arboles: arboles.flat().length, matas: matas.length + cafe.length, hierbas: hierbas.length, flores: flores.length, piedras: piedras.flat().length };
   return G;

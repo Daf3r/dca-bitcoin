@@ -1,0 +1,70 @@
+// (465) Adónde mira la cámara del Modo ambiental: la regla, sin una sola línea de dibujo. Con lo que pasa en el valle y lo que ya se vio dice el
+// plano siguiente, o que siga donde está. La mueve ambiente-3d.js; la prueba, tests/director_camara.mjs. Con los mismos datos, el mismo plano.
+
+/** Lo que se queda en cada lugar un día cualquiera, en segundos (con el vuelo incluido). @type {Record<string, number>} */
+const RATO = { portada: 45, plaza: 45, tu: 26, cumbre: 30, laguna: 32, milpa: 26, tren: 23 };
+/** De un lugar se va de lejos, o a su vecino: en línea recta, los demás vuelos atravesarían la iglesia, la ceiba o la ladera. @type {Record<string, string[]>} */
+const VECINO = { tu: ['cumbre'], cumbre: ['tu'], laguna: ['milpa'], milpa: ['laguna'] };
+/** Los momentos en que la plaza es lo que hay que ver. */
+export const FIESTA = new Set(['posada', 'cena', 'misa', 'finde', 'aniversario', 'doce', 'recalentado', 'ramos', 'mananitas', 'almuerzo', 'elotes', 'baile', 'plaza', 'antorcha', 'farolitos', 'desfile', 'pinata', 'dulces', 'velitas', 'boda', 'cine', 'telescopio', 'musicos',
+  'cumple', 'calabiuza', 'pizza', 'moneda', 'genesis', 'amistad', 'pupusas', 'mejenga', 'meta']);
+/** Los segundos de vuelo desde la portada al viaducto: hay que salir antes de que el tren asome. */
+const SALE = [6, 9];
+
+/**
+ * @typedef {{ h: number, momento?: string, tren?: number | null, falta?: number, milpa?: string, faena?: string, lluvia?: number, arco?: number, cohetes?: number, azacuanes?: string }} Pasa
+ *   la hora, el momento de la plaza, por dónde va el tren y cuánto le falta para asomar, la milpa del mes y quien la trabaja, y lo que hay en el cielo
+ * @typedef {{ lugar: string, segundos: number, calma: number }} Plano `calma`: cuántas veces más despacio que un vuelo a mano
+ */
+
+/** Cuánto merece verse cada lugar ahora, sin contar lo que ya se vio. @param {Pasa} d @returns {Record<string, number>} */
+export function interes({ h, momento = '', milpa = '', faena = '', lluvia = 0, cohetes = 0 }) {
+  const noche = h >= 19 || h < 5, tarde = h >= 22 || h < 4.5, fiesta = FIESTA.has(momento);
+  const w = { plaza: 1, tu: 0.7, cumbre: 0.8, laguna: 0.8, milpa: { siembra: 1, jilote: 1.1, doblada: 1.1, tapisca: 1.1, rastrojo: 0.4 }[milpa] ?? 0 };
+  // Al salir y al ponerse el sol, arriba: el caminante se pone en marcha y la cumbre se enciende.
+  if ((h >= 5 && h < 7) || (h >= 17 && h < 18.6)) { w.tu *= 1.5; w.cumbre *= 1.6; }
+  // De noche se mira el lago, y las luces del pueblo desde lejos.
+  if (noche) Object.assign(w, { plaza: 0.6, tu: 0.2, cumbre: 0.35, laguna: 1.6, milpa: 0.1 });
+  if (tarde) Object.assign(w, { plaza: 0.3, tu: 0, cumbre: 0.2, milpa: 0 });
+  // Con lluvia, donde hay techo y paraguas.
+  if (lluvia > 0.2) Object.assign(w, { plaza: 1.5, tu: 0.3, cumbre: 0.2, laguna: 0.4, milpa: w.milpa * 0.4 });
+  if (faena) w.milpa = 2.6;
+  if (fiesta || cohetes) { w.plaza = 4; for (const k of ['tu', 'cumbre', 'laguna', 'milpa']) w[k] *= k === 'milpa' && faena ? 1 : 0.6; }
+  return w;
+}
+
+/** Lo que se queda en un lugar, y con cuánta calma llega. @param {string} lugar @param {Pasa} d @returns {Plano} */
+function queda(lugar, { h, momento = '', faena = '', arco = 0, cohetes = 0, azacuanes = '' }) {
+  const noche = h >= 19 || h < 5, tarde = h >= 22 || h < 4.5, fiesta = FIESTA.has(momento);
+  let s = RATO[lugar], calma = 4.2;
+  if (noche) { calma = tarde ? 6 : 5.2; if (lugar === 'portada') s = tarde ? 110 : 80; if (lugar === 'laguna') s = tarde ? 70 : 50; }
+  if (fiesta && lugar === 'plaza') s = 85;
+  if (fiesta && lugar === 'portada') s = 32;
+  if (faena && lugar === 'milpa') s = 46;
+  // Lo que se ve en el cielo se mira de lejos: los cohetes, el arcoíris, los azacuanes.
+  if (lugar === 'portada' && (cohetes || arco > 0.3 || azacuanes)) s = Math.max(s, 75);
+  if (momento === 'silencio') calma = 6;
+  if (lugar === 'tren') calma = 4.2; // el vuelo está medido para llegar con él
+  return { lugar, segundos: s, calma };
+}
+
+/**
+ * El plano siguiente, o `null` si toca seguir donde está.
+ * @param {Pasa} d lo que pasa ahora @param {{ antes: string[], lleva: number, toca: number }} e los lugares ya vistos, el último al final (el de
+ *   ahora), y los segundos que lleva en él y los que le tocan @returns {Plano | null}
+ */
+export function planoSiguiente(d, { antes, lleva, toca }) {
+  const aqui = antes.at(-1) ?? 'portada';
+  // Si el tren está por asomar y se mira de lejos, se sale a su encuentro: es lo único que no espera. Uno sí y otros no, para no cansar.
+  if (aqui === 'portada' && lleva > 12 && d.tren === null && d.falta >= SALE[0] && d.falta <= SALE[1] && !antes.slice(-7).includes('tren') && !d.cohetes) return queda('tren', d);
+  if (lleva < toca) return null;
+  const peso = interes(d);
+  /** Lo recién visto interesa poco, y vuelve a apetecer con los planos. */
+  const fresco = (k) => { const i = antes.lastIndexOf(k); return i < 0 ? 1 : Math.min(1, (antes.length - 1 - i) / 7); };
+  const mejor = (l) => l.map((k) => [k, (peso[k] ?? 0) * fresco(k)]).sort((a, b) => Number(b[1]) - Number(a[1]))[0];
+  if (aqui !== 'portada') {
+    const [k, v] = mejor(VECINO[aqui] ?? []) ?? ['', 0];
+    return queda(Number(v) >= 0.55 ? String(k) : 'portada', d);
+  }
+  return queda(String(mejor(['plaza', 'cumbre', 'tu', 'laguna', 'milpa'])[0]), d);
+}

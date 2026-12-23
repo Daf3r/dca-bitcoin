@@ -1,6 +1,6 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
-import { momentoDelDia, tiempoDelValle } from './fechas-3d.js';
+import { invierno, luces, momentoDelDia, tiempoDelValle } from './fechas-3d.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
 export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde' };
@@ -23,12 +23,33 @@ export function diaDelValle({ fauna = '', traje, cumple = false } = {}) {
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(C.dia()), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(C.dia(), C.hora()).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
     tiempo: tiempoDelValle(raiz.dataset, C.marNiebla(C.hora(), C.dia())), luna: C.faseLunar(),
+    santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(C.dia())), // la campana calla
+    // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
+    invierno: () => ({ ...invierno(C.dia(), C.hora()), luces: luces(C.dia(), C.hora(), document.documentElement.dataset.turno) }),
   };
 }
 
-/** Quién está en la laguna. @returns {[string, string]} */
-export const cartelDeLaguna = () => ['La laguna', window.libroCielo.temporadaDelPueblo(window.libroCielo.dia(), window.libroCielo.hora()).milpa
-  ? 'Hoy el muelle está solo: el pescador anda en la milpa. Los patos aprovechan.' : 'El pescador tantea la caña desde el muelle. Los patos pasan de largo y, si tocas el agua, salta un pez.'];
+/**
+ * Los segundos desde las doce de la noche (negativos antes): con ellos el pueblo come sus uvas el 31 a la hora en punto (fin-de-ano.js), y
+ * la campana da la hora. Con la hora puesta a mano (`libro.hora`), el segundero corre desde que se abrió la app. Con la luz elegida en el
+ * Modo ambiental se queda quieto: esa hora no pasa, y la campana no la da.
+ */
+const abierta = performance.now();
+export function desdeLasDoce() {
+  const h = window.libroCielo.hora();
+  let fija = false;
+  try { fija = localStorage.getItem('libro.hora') !== null; } catch { /* sin almacenamiento */ }
+  const s = h * 3600 + (window.libroCielo.horaPrestada() ? 0 : fija ? (performance.now() - abierta) / 1000 : (Date.now() % 60000) / 1000);
+  return s > 43200 ? s - 86400 : s;
+}
+
+/** Quién está en la laguna. `pesca`: si el pescador se ve de verdad en el muelle; en una fiesta baja a la plaza. @returns {[string, string]} */
+export function cartelDeLaguna(pesca = true) {
+  const C = window.libroCielo;
+  if (C.temporadaDelPueblo(C.dia(), C.hora()).milpa) return ['La laguna', 'Hoy el muelle está solo: el pescador anda en la milpa. Los patos aprovechan.'];
+  if (!pesca) return ['La laguna', 'Ahora el muelle está solo. Los patos aprovechan y, si tocas el agua, salta un pez.'];
+  return ['La laguna', 'El pescador tantea la caña desde el muelle. Los patos pasan de largo y, si tocas el agua, salta un pez.'];
+}
 /** Qué se ve en la milpa este mes, y quién la trabaja. @returns {[string, string]} */
 export function cartelDeMilpa() {
   const C = window.libroCielo, faena = C.temporadaDelPueblo(C.dia(), C.hora()).milpa;
@@ -43,6 +64,7 @@ export const MOMENTOS = {
   amanece: ['Pan francés y café', 'La panadera sale con la primera canasta. Alguien todavía bosteza.'],
   clases: ['La clase en la plaza', 'La maestra señala la pizarra y los oseznos levantan la patita por turnos.'],
   mercado: ['Día de mercado', 'Tomates, guineos, elotes y naranjas en su manta. Los oseznos escogen.'],
+  sombra: ['El sol de mediodía', 'La abuela se pasó a la sombra de la ceiba y se echa aire con su soplador.'],
   siesta: ['La hora de la siesta', 'El osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.'],
   trompo: ['Tarde de trompos', 'Dos trompos bailan en el suelo. Gana el que cae de último.'],
   fresca: ['Chocolate y plática', 'Los mayores conversan y los oseznos persiguen luciérnagas. No alcanzan ninguna.'],
@@ -67,7 +89,7 @@ export const MOMENTOS = {
   estrena: ['Los estrenos', 'La pelota nueva ya está en el suelo. No duró ni la mañana en su caja.'],
   recalentado: ['El recalentado', 'La misma mesa de anoche, con más calma.'],
   limpia: ['Barriendo la plaza', 'La panadera y el cartero recogen lo que dejó la fiesta.'],
-  espera: ['Casi Año Nuevo', 'Todos miran la torre y cuentan los minutos.'],
+  finde: ['Las doce uvas', 'Una con cada campanada, y después los abrazos.'],
   guarda: ['Se guarda la Navidad', 'El árbol se desarma con cuidado. Las cajas, hasta diciembre.'],
   domingo: ['Camino a la iglesia', 'La puerta está abierta y van llegando de a poco.'],
   ramos: ['Domingo de Ramos', 'Cada quien trae su palma trenzada.'],

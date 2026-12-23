@@ -13,6 +13,9 @@ try {
   p.on('request', (r) => pedidos.push(new URL(r.url()).pathname));
   await p.addInitScript(() => {
     window.trazos = 0;
+    // Con `tarde`, el cuadro pedido llega esos milisegundos después, como en un equipo lento.
+    const pideCuadro = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (f) => pideCuadro((t) => (window.tarde ? setTimeout(() => f(performance.now()), window.tarde) : f(t)));
     const gpu = WebGL2RenderingContext.prototype, dibujar = gpu.drawElements;
     gpu.drawElements = function (...a) { if (this.canvas.classList?.contains('valle-3d')) window.trazos++; return dibujar.apply(this, a); };
   });
@@ -39,10 +42,12 @@ try {
   assert.deepEqual([await cartel(), await p.evaluate(() => document.documentElement.hasAttribute('data-am-gira'))], ['', false], 'de lejos no hace falta cartel');
   assert.doesNotMatch(await p.innerText('body'), /sats|\$|\d{3,}/, 'ni una cifra del libro');
   // En pausa no se pinta nada; la luz que se elige sí se ve, y se vuelve a parar.
-  await pulsa('am-pausa');
-  await p.waitForTimeout(900);
+  // Tampoco el cuadro que ya estaba pedido al pausar, aunque llegue tarde.
+  await p.evaluate(() => { window.tarde = 1500; document.getElementById('am-pausa').click(); });
+  await p.waitForTimeout(300);
   const parado = await p.evaluate(() => window.trazos);
-  await p.waitForTimeout(1200);
+  await p.waitForTimeout(2200);
+  await p.evaluate(() => { window.tarde = 0; });
   assert.equal(await p.evaluate(() => window.trazos), parado, 'en pausa la tarjeta gráfica descansa');
   await pulsa('am-luz');
   await p.waitForFunction((n) => window.trazos > n, parado);

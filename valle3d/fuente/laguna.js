@@ -3,9 +3,11 @@ import * as T from 'three';
 import { brillo, halos } from './camino.js';
 import { mate } from './materiales.js';
 import { AGUA } from './terreno.js';
-import { Modelo, semilla } from './util.js';
+import { mezcla, Modelo, semilla } from './util.js';
 
 export const MUELLE = { x: 38.7, z: 95.6, y: 0.62 };
+/** El puentecito que cruza el arroyo, entre el muelle y el prado: por ahí va el pescador a la plaza. `y(x)`: a qué altura se pisa. */
+export const PUENTE = { x0: 44.1, x1: 50.1, z: 101.7, ancho: 1.9, y: (x) => 0.4 + 0.72 * Math.sin(Math.PI * Math.min(1, Math.max(0, (x - 44.1) / 6))) };
 export const barca = () => {
   const m = new Modelo(), g = new T.SphereGeometry(1, 22, 12, 0, 6.2832, 1.5708, 1.5708), p = g.attributes.position;
   // El casco: media esfera estirada con proa y popa levantadas.
@@ -60,6 +62,17 @@ export function vidaDelAgua() {
     }
   }
   m.tubo([[x0 + 0.2, y + 0.75, zc - 1.16], [x0 + 1.6, y + 0.24, zc - 1.2], [x0 + 3.1, y + 0.36, zc - 1.16]], 0.05, '#e8d2a8', { n: 6 });
+  // El puentecito del arroyo: dos vigas en arco, sus tablas y un pasamanos a cada lado.
+  const { x0: p0, x1: p1, z: pz, ancho: pa2, y: py } = PUENTE, arco = (alza, n = 9) => Array.from({ length: n }, (_, i) => { const q = mezcla(p0, p1, i / (n - 1)); return [q, py(q) + alza]; });
+  for (let i = 0, n = 13; i < n; i++) {
+    const q = mezcla(p0 + 0.2, p1 - 0.2, i / (n - 1)), giro = Math.atan2(py(q + 0.1) - py(q - 0.1), 0.2);
+    m.bloque(0.44, 0.12, pa2 + az() * 0.12, ['#c98f56', '#b97c45', '#d5a068'][i % 3], { x: q, y: py(q) - 0.06, z: pz + (az() - 0.5) * 0.06, rz: giro, r: 0.03 });
+  }
+  for (const l of [-1, 1]) {
+    const zl = pz + l * (pa2 / 2 - 0.12);
+    m.tubo(arco(-0.24).map(([a, b]) => [a, b, zl]), 0.13, '#7d4c2a', { n: 7 }).tubo(arco(0.86).map(([a, b]) => [a, b, zl]), 0.075, '#a86c3c', { n: 7 });
+    for (let i = 0; i < 5; i++) { const q = mezcla(p0 + 0.25, p1 - 0.25, i / 4), fin = i === 0 || i === 4; m.cil(fin ? 0.13 : 0.075, fin ? 0.14 : 0.08, fin ? 1.3 : 0.95, fin ? '#8a5632' : '#a86c3c', { x: q, y: py(q) + (fin ? 0.4 : 0.4), z: zl, n: 9 }); if (fin) m.esfera(0.15, '#e8d2a8', { x: q, y: py(q) + 1.05, z: zl, sy: 0.6, n: 10 }); }
+  }
   // El farol del muelle, la cubeta y un par de peces.
   m.cil(0.07, 0.06, 2.6, '#22323f', { x: x0 + 3.1, y: y + 1.5, z: zc - 1.16, n: 7 }).tubo([[x0 + 3.1, y + 2.7, zc - 1.16], [x0 + 2.85, y + 2.98, zc - 1.16], [x0 + 2.5, y + 2.85, zc - 1.16]], 0.05, '#22323f', { n: 6 }).cil(0.26, 0.06, 0.2, '#22323f', { x: x0 + 2.5, y: y + 2.75, z: zc - 1.16, n: 6 });
   v.cil(0.13, 0.19, 0.36, '#fff3d0', { x: x0 + 2.5, y: y + 2.48, z: zc - 1.16, n: 6 });

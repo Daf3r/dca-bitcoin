@@ -40,3 +40,36 @@ export function tiempoDelValle({ tiempo = '', viento = '', arcos = '0', suelo = 
     viento: { fuerte: 1, brisa: 0.35 }[viento] ?? 0.08, charcos: suelo === 'charcos' ? 1 : lluvia ? 0.55 : 0, arco: arcos === '0' || !arcos ? 0 : 1, doble: arcos === '2' ? 1 : 0, mar,
   };
 }
+
+/** Un número fijo de 0 a 1 para cada fecha: así unos días nieva y otros no, y es lo mismo en todos los aparatos. */
+const suerte = (f, n) => { let k = n * 2654435761; for (const c of f) k = Math.imul(k ^ c.charCodeAt(0), 16777619); k = Math.imul(k ^ (k >>> 15), 2246822507); return ((k ^ (k >>> 13)) >>> 0) / 4294967296; };
+const sube = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** Lo propio del frío, de 0 a 1 cada cosa. La nieve es solo de la cumbre: abajo, en El Salvador, no nieva.
+ * `nevada`: la que hay en el suelo de arriba (todo diciembre y enero); `nieva`: la que está cayendo, algunos días por la mañana y al caer la
+ * tarde, y siempre en Nochebuena, Navidad y la noche del 31; `frio`: el vaho de abajo, de madrugada; `neblina`: la que amanece entre las casas
+ * uno de cada tres días y se levanta antes de las nueve. @param {string} f @param {number} h la hora, con decimales */
+export function invierno(f, h) {
+  const md = f.slice(5), nieve = md >= '12-01' || md <= '01-31', fresco = md >= '11-15' || md <= '02-10', seguro = ['12-24', '12-25', '12-31'].includes(md), madruga = ['12-25', '01-01'].includes(md);
+  const tramo = (a, b) => sube(a, a + 0.5, h) * (1 - sube(b - 0.5, b, h));
+  return {
+    nevada: nieve ? 1 : 0,
+    nieva: !nieve ? 0 : Math.max(madruga ? 1 - sube(1, 1.5, h) : 0, seguro || suerte(f, 1) < 0.45 ? Math.max(tramo(6, 10.5), tramo(16, seguro ? 26 : 21.5)) : 0),
+    frio: fresco ? Math.max(1 - sube(7.4, 8.6, h), sube(20.5, 21.5, h)) : 0,
+    neblina: fresco && md !== '12-25' && md !== '01-01' && suerte(f, 2) < 0.34 ? sube(4.6, 5.6, h) * (1 - sube(6.9, 8.6, h)) : 0,
+  };
+}
+
+/** Las luces del pueblo, de 0 a 1. `sale`: el farolero hace su ronda (si se abre la app en ese rato, también); `faroles`: ya toca que alumbren;
+ * `ventanas`: cuántas hay encendidas, que se apagan de una en una; `maestra`: la suya, la última; `horno`: el de la panadera, de cuatro a ocho
+ * menos los lunes; `humo`: las cocinas de atrás. En las noches de fiesta no se apaga nadie.
+ * @param {string} f @param {number} h @param {string} [turno] */
+export function luces(f, h, turno = '') {
+  const fiesta = /^(n1-|nb-|f31-|n25-|i12-|p14-|d-)/.test(turno) && !/duerme|madruga/.test(turno), lunes = new Date(`${f}T12:00:00Z`).getUTCDay() === 1;
+  return {
+    sale: h >= 17.5 && h < 18.25, faroles: h >= 17.5 || h < 7 ? 1 : 0,
+    ventanas: fiesta ? 1 : h < 5 ? 0 : h < 12 ? sube(5, 5.8, h) : h < 20 ? sube(17.7, 18.6, h) : 1 - (h - 20.4 < 0 ? 0 : Math.min(1, (h - 20.4) / 2.4)),
+    maestra: fiesta || (h >= 17.7 && h < 23.3) || (h >= 5.4 && h < 12) ? 1 : 0,
+    horno: lunes ? 0 : sube(3.9, 4.2, h) * (1 - sube(7.6, 8.4, h)),
+    humo: Math.max(sube(5.2, 5.8, h) * (1 - sube(7, 7.8, h)), sube(17.2, 17.9, h) * (1 - sube(20, 20.8, h))),
+  };
+}

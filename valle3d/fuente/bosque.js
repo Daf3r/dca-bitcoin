@@ -64,22 +64,41 @@ export function refugio(fase) {
   return G;
 }
 
-/** Un pino de 100 de alto por mes: tres verdes; el 3 es el de diciembre, con luces y estrella; el 4, la piedra de un mes sin compras. */
+/** Un pino de 100 de alto por mes: tres verdes; el 3 es el de diciembre, con luces y estrella; el 4, la piedra de un mes sin compras; el 5, el
+ * que todavía crece, más claro y con su tutor; el 6, un claro con flores («Año por año», 464). */
 export function pinoDelMes(k) {
   const G = new T.Group();
+  if (k === 6) {
+    const m = new Modelo();
+    for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 9 + 40 * Math.sqrt(i / 26), h = 9 + (i * 7) % 6; m.cil(1.7, 0.1, h, i % 3 ? '#5f9a3c' : '#86b84e', { x: Math.cos(a) * r, y: h / 2, z: Math.sin(a) * r * 0.42, rz: Math.cos(a) * -0.35, n: 5 }); }
+    for (const [x, z, h, c] of [[-33, 6, 15, '#fff6e3'], [-12, 14, 19, '#ffc94d'], [9, 5, 23, '#fff6e3'], [27, 15, 16, '#ff9f8a'], [42, 2, 18, '#ffc94d']]) {
+      m.cil(0.8, 1.1, h, '#4f8a3a', { x, y: h / 2, z, n: 6 });
+      for (let i = 0; i < 6; i++) { const a = i * 1.0472; m.esfera(2.7, c, { x: x + Math.cos(a) * 3.2, y: h + 2 + Math.sin(a) * 3.2, z: z + 1, sz: 0.5, n: 10 }); }
+      m.esfera(2.2, '#e08a2c', { x, y: h + 2, z: z + 2.4, n: 10 });
+    }
+    G.add(malla(m));
+    return G;
+  }
   if (k === 4) {
     const m = new Modelo();
     m.pon(new T.SphereGeometry(1, 24, 14), ['#a9b2b0', '#e3e4d8'], { y: 3, sx: 15, sy: 7.5, sz: 11 }).pon(new T.SphereGeometry(1, 20, 12), ['#9aa6a8', '#cfd4cb'], { x: 15, y: 2, z: 4, sx: 7, sy: 4.6, sz: 6 });
     G.add(malla(m));
     return G;
   }
-  const mat = mate({ color: ['#c4f5dc', '#d9f2a6', '#aee6f2', '#c4f5dc'][k] }), g = pino(11), t = new T.Mesh(g, mat);
+  const mat = mate({ color: ['#c4f5dc', '#d9f2a6', '#aee6f2', '#c4f5dc', '', '#f2ffb4'][k] }), g = pino(12), t = new T.Mesh(g, mat);
   g.computeBoundingBox();
   const { min, max } = g.boundingBox, e = 100 / max.y;
   void min;
   t.scale.set(e * 1.04, e, e * 1.04);
   t.castShadow = t.receiveShadow = true;
   G.add(t);
+  if (k === 5) {
+    // El brote nuevo en la punta y el tutor, con su cinta.
+    const m = new Modelo();
+    m.torno([[2.4, 0], [2, 4], [0, 10]], '#bfe06a', { y: 96, n: 8 });
+    m.cil(1.9, 1.7, 58, MADC, { x: 25, y: 29, z: 24, n: 8 }).cil(2.6, 2.6, 5, '#d9482f', { x: 25, y: 47, z: 24, n: 10 }).bloque(9, 5.4, 1, '#d9482f', { x: 30.5, y: 47, z: 24, r: 0.4 });
+    G.add(malla(m));
+  }
   if (k === 3) {
     const luz = new Modelo();
     for (let i = 0; i < 34; i++) { const u = i / 34, a = u * 6.283 * 5, y = 20 + u * 66, r = (1 - (y - 16) / 88) * 27 + 3; luz.esfera(2, COLORES[i % 5], { x: Math.cos(a) * r, y, z: Math.sin(a) * r, n: 10 }); }

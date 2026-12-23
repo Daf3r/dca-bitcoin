@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { fechaEspecial, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
+import { escenaSonora } from '../app/static/escenas-sonoras.js';
+import { fechaEspecial, invierno, luces, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
 import { pagina, servidor } from './segunda_base.mjs';
 
 // ---------------------------------------------------------------- las cuentas, sin navegador
@@ -26,20 +27,47 @@ assert.ok(agua.lluvia === 1 && agua.gris === 1 && agua.viento === 1);
 const arco = tiempoDelValle({ tiempo: 'escampa', viento: 'calma', arcos: '2', suelo: 'charcos' });
 assert.ok(arco.lluvia === 0 && arco.arco === 1 && arco.doble === 1 && arco.charcos === 1);
 for (const v of [seco, agua, arco]) for (const [k, n] of Object.entries(v)) assert.ok(n >= 0 && n <= 1, `${k} va de 0 a 1`);
+// (468) El frío: abajo no nieva nunca; arriba, del 1 de diciembre al 31 de enero. La neblina, unas mañanas sí y otras no, y nunca pasa de las nueve.
+assert.deepEqual([invierno('2026-12-24', 20).nieva, invierno('2026-12-24', 20).nevada, invierno('2026-11-30', 20).nevada, invierno('2027-02-01', 9).nevada], [1, 1, 0, 0]);
+assert.ok(invierno('2026-12-20', 5).frio === 1 && invierno('2026-12-20', 13).frio === 0 && invierno('2026-07-20', 5).frio === 0, 'el vaho, en las madrugadas frías');
+const brumas = Array.from({ length: 31 }, (_, i) => invierno(`2027-01-${String(i + 1).padStart(2, '0')}`, 6.2).neblina), nevadas = Array.from({ length: 31 }, (_, i) => invierno(`2027-01-${String(i + 1).padStart(2, '0')}`, 8).nieva);
+for (const [que, l] of [['neblina', brumas], ['nieve', nevadas]]) { const n = l.filter((v) => v > 0.5).length; assert.ok(n > 4 && n < 24, `${que}: ${n} de 31 mañanas`); }
+assert.ok(Array.from({ length: 31 }, (_, i) => invierno(`2027-01-${String(i + 1).padStart(2, '0')}`, 9).neblina).every((v) => v === 0));
+// (468) Las luces: a las 22:50 solo queda la ventana de la maestra; en una noche de fiesta no se apaga nadie; el horno, de madrugada y nunca en lunes.
+assert.deepEqual([luces('2027-03-02', 22.9).ventanas, luces('2027-03-02', 22.9).maestra, luces('2027-03-02', 23.5).maestra, luces('2026-12-24', 23, 'nb-misa').ventanas], [0, 1, 0, 1]);
+assert.ok(luces('2027-03-02', 5).horno === 1 && luces('2027-03-01', 5).horno === 0 && luces('2027-03-02', 17.6).sale && !luces('2027-03-02', 16).sale);
 // Cada momento tiene su ficha (docs/valle-3d-guiones.md): regla del dueño.
 const ficha = await readFile(new URL('../docs/valle-3d-guiones.md', import.meta.url), 'utf8');
 
 const lanza = () => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-let b = await lanza();
 const srv = await servidor('largo');
-try {
+// Cuánto tarda cada tramo: si el CI se queda corto, se ve cuál fue.
+let desde = Date.now();
+const tramo = (que) => { console.log(`  ${que}: ${((Date.now() - desde) / 1000).toFixed(0)} s`); desde = Date.now(); };
+
+/** Los vecinos: cada momento, sus caminatas, los animales y lo que cuesta dibujarlo. Se cuenta qué se dibujaría, sin pintar ni borrar un solo píxel (vaciar
+ * las sombras y el espejo en cada cuadro, sin tarjeta gráfica, era casi todo lo que tardaba). */
+async function losVecinos(b) {
   const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 1100, height: 700, hora: '10', config: { 'valle.precio': '0' } });
   await abrir('/?motor=svg');
+  await p.evaluate(() => { for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'clear', 'clearBufferfv', 'clearBufferfi', 'clearBufferiv', 'blitFramebuffer', 'invalidateFramebuffer']) WebGL2RenderingContext.prototype[f] = () => {}; });
+  // Los tramos de después solo miran quién está dónde: van con una tarjeta de mentira que a todo dice que sí. Con la de verdad, en el CI esperaban
+  // quince minutos a una gráfica simulada que no tenía nada que pintar. Los sombreadores se compilan de verdad en el primer tramo.
+  await p.evaluate(() => {
+    const GL = WebGL2RenderingContext, SABE = {
+      getParameter: (k) => (k === GL.VERSION ? 'WebGL 2.0' : k === GL.SHADING_LANGUAGE_VERSION ? 'WebGL GLSL ES 3.00' : k === GL.SCISSOR_BOX || k === GL.VIEWPORT ? new Int32Array(4) : k === GL.MAX_SAMPLES ? 4 : 4096),
+      getProgramParameter: (_, k) => (k === GL.ACTIVE_UNIFORMS || k === GL.ACTIVE_ATTRIBUTES ? 0 : true), getShaderParameter: () => true, getShaderPrecisionFormat: () => ({ precision: 23, rangeMin: 127, rangeMax: 127 }),
+      getContextAttributes: () => ({ alpha: false, antialias: true, depth: true, stencil: false }), checkFramebufferStatus: () => GL.FRAMEBUFFER_COMPLETE, getProgramInfoLog: () => '', getShaderInfoLog: () => '', getShaderSource: () => '',
+      getError: () => 0, isContextLost: () => false, getSupportedExtensions: () => [], getExtension: () => finge({}),
+    };
+    const finge = (cosas) => { const hechas = new Map(); return new Proxy(cosas, { get: (o, k) => { if (k in o) return o[k]; if (typeof k !== 'string') return undefined; if (typeof GL[k] === 'number') return GL[k]; if (!hechas.has(k)) hechas.set(k, k.startsWith('create') ? () => ({}) : () => null); return hechas.get(k); } }); };
+    window.sinTarjeta = (canvas) => finge({ ...SABE, canvas });
+  });
   // Todos los turnos de un año entero, cada media hora.
-  const { turnos, sabe, malos, pesa, tapados, campo } = await p.evaluate(async () => {
+  const { turnos, sabe, malos, pesa, tapados, campo, toca, trenes } = await p.evaluate(async () => {
     const C = window.libroCielo, turnos = new Set(), malos = [];
     for (let i = 0; i < 365; i++) for (let h = 0; h < 24; h += 0.5) turnos.add(C.turno(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), h));
-    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), sabe = V.TURNOS, pesa = {}, tapados = [], CARA = 3, QUIENES = ['La panadera', 'La abuela', 'El globero', 'La maestra', 'El músico', 'El cartero', 'La osezna', 'El osezno'];
+    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), sabe = V.TURNOS, pesa = {}, tapados = [], toca = [], CARA = 3, QUIENES = ['La panadera', 'La abuela', 'El globero', 'La maestra', 'El músico', 'El cartero', 'La osezna', 'El osezno'];
     document.body.append(lienzo);
     const v = await V.montar(lienzo, { caja: () => [320, 180], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: {} });
     const uno = {};
@@ -57,6 +85,7 @@ try {
         // Quien se queda quieto no le tapa la cara a otro (el osezno en la hamaca, con la abuela al lado, es a propósito).
         for (const [k, n] of Object.entries(cerca)) if (n === 3 && m !== 'siesta') tapados.push(`${m}: ${k}`);
         pesa[m] = v.info.calls;
+        if (v.suena.musica) toca.push(m);
       } catch (e) { malos.push(`${m}: ${e.message}`); }
     }
     // (458) La milpa en sus cinco etapas, con quien la trabaja, los azacuanes y el pez que salta al tocar el agua.
@@ -68,15 +97,27 @@ try {
         campo[milpa] = v.info.calls;
       } catch (e) { malos.push(`milpa ${milpa}: ${e.message}`); }
     }
-    return { turnos: [...turnos], sabe, malos, pesa, tapados, campo };
+    // (465) Por dónde va el tren, para quien lo oye y quien lo mira: una vuelta entera, segundo a segundo.
+    const trenes = [];
+    for (let t = 20; t < 84; t++) { v.cuadro({ t, horas: ['dia'] }); const { tren, falta } = v.suena; trenes.push([tren, falta]); }
+    return { turnos: [...turnos], sabe, malos, pesa, tapados, campo, toca, trenes };
   });
+  tramo('los momentos');
   assert.deepEqual(malos, [], 'cada momento se arma y se mueve sin errores');
   assert.deepEqual(tapados, [], 'un oso le tapa la cara a otro');
+  // (465) El sonido y el 3D cuentan el mismo día: cada turno suena como el momento que se ve.
+  const suena = (d) => { const { capas, aire, campana } = escenaSonora({ h: 10, lugar: 'plaza', ...d }); return { capas, aire, campana }; };
+  for (const [turno, momento] of Object.entries(sabe)) assert.deepEqual(suena({ turno }), suena({ turno, momento }), `${turno} se ve como ${momento} y suena distinto`);
+  if (process.env.TOCA) console.log(toca.join(' '));
+  assert.ok(['baile', 'plaza', 'noche'].every((m) => toca.includes(m)) && !toca.includes('silencio') && !toca.includes('lluvia'), `cuándo toca el músico: ${toca}`);
+  const pasa = trenes.filter(([x]) => x !== null);
+  assert.ok(pasa.length > 8 && pasa.length < 20 && pasa.every(([x], i) => x >= 0 && x <= 1 && (!i || x > pasa[i - 1][0])), `el tren cruza una vez en cada vuelta: ${pasa.map(([x]) => x.toFixed(2))}`);
+  assert.ok(trenes.every(([x, falta], i) => falta >= 0 && falta <= 64 && (x !== null || !trenes[i + 1] || trenes[i + 1][0] === null || falta <= 1)), 'y avisa de cuánto le falta');
   // Cada momento tiene su cartel en «Recorrer el valle».
   const carteles = await readFile(new URL('../app/static/dia-3d.js', import.meta.url), 'utf8');
   assert.deepEqual([...Object.values(sabe), 'fresco', 'abrigo', 'aire', 'plaza', 'meta'].filter((m) => !carteles.includes(`\n  ${m}: [`)), [], 'un momento sin cartel en dia-3d.js');
   // Estos turnos son de cada quien en lo suyo (vida.js); cualquier otro nuevo necesita su guion.
-  const SUYO = ['mananaLibre', 'tortillas', 'salida', 'e1-visitas', 'e1-fresca', 'e1-polvora', 'sg-solo', 'sg-lago', 'sg-vuelven', 'd-vacio', 'i12-plaza', 'i12-vuelta', 'vi-viajero', 'vi-aguacero', 'n25-polvora', 'n25-paseo', 'n25-fresca', 'nb-madruga', 'f31-estreno'];
+  const SUYO = ['mananaLibre', 'e1-visitas', 'e1-fresca', 'e1-polvora', 'sg-solo', 'sg-lago', 'sg-vuelven', 'd-vacio', 'i12-plaza', 'i12-vuelta', 'vi-viajero', 'vi-aguacero', 'n25-polvora', 'n25-paseo', 'n25-fresca', 'nb-madruga', 'f31-estreno'];
   assert.deepEqual(turnos.filter((t) => t && !sabe[t] && !SUYO.includes(t)), [], 'un turno del calendario sin guion en 3D');
   const nombres = [...new Set(Object.values(sabe))];
   assert.deepEqual(nombres.filter((m) => !ficha.includes(`\`${m}\``)), [], 'un momento sin ficha en docs/valle-3d-guiones.md');
@@ -84,10 +125,129 @@ try {
   if (process.env.PESA) console.log(Object.entries(pesa).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${n}`).join(" · "));
   assert.ok(cuantas <= 320, `el momento que más dibuja (${mas}) pasa de 320 llamadas por cuadro: ${cuantas}`);
   assert.ok(campo.siembra > campo[''] && Object.values(campo).every((n) => n <= 320), JSON.stringify(campo));
-  // En la app: se enciende, sigue al reloj con la página abierta y no deja errores.
+  // (467) De un momento a otro se va a pie: nadie aparece de golpe en otro sitio, nadie sube o baja de un salto y dos vecinos no se enciman.
+  const aPie = await p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), mal = [];
+    document.body.append(lienzo);
+    const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { navidad: true } });
+    let t = 40, anduvo = 0;
+    v.cuadro({ t, horas: ['dia'] });
+    for (const [turno, dura] of [['manana', 20], ['posada', 22], ['nb-cena', 22], ['nb-misa', 24], ['', 24], ['tp-lluvia', 20], ['tarde', 2], ['nb-cena', 24]]) {
+      v.ponDia({ navidad: true, turno, apie: true });
+      let antes = null;
+      for (let i = 0; i <= dura * 10; i++, t += 0.1) {
+        v.cuadro({ t, horas: ['dia'] });
+        const S = v.sitios, Q = Object.keys(S);
+        for (const q of Q) {
+          const [x, y, z] = S[q], w = antes?.[q];
+          if (w) { const d = Math.hypot(x - w[0], z - w[2]); anduvo += d; if (d > 0.75 || Math.abs(y - w[1]) > 0.5) mal.push(`${turno || 'nada'} a los ${(i / 10).toFixed(1)} s: ${q} salta ${d.toFixed(2)} (alto ${(y - w[1]).toFixed(2)})`); }
+          for (const r of Q) if (r < q && Math.hypot(x - S[r][0], z - S[r][2]) < 0.75) mal.push(`${turno || 'nada'} a los ${(i / 10).toFixed(1)} s: ${q} encima de ${r}`);
+        }
+        antes = S;
+      }
+    }
+    v.destruye(); lienzo.remove();
+    return { mal: mal.slice(0, 12), anduvo: Math.round(anduvo) };
+  });
+  tramo('a pie');
+  assert.deepEqual(aPie.mal, [], 'los vecinos caminan de una escena a otra');
+  assert.ok(aPie.anduvo > 600, `casi nadie caminó: ${aPie.anduvo}`);
+  // De la plaza de siempre a cada momento y de vuelta, caminando: a medio paso las manos llevan dos posturas a la vez y nada se rompe.
+  const aCada = await p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), mal = {}, uno = {};
+    document.body.append(lienzo);
+    const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { navidad: true } });
+    for (const [t, m] of Object.entries(V.TURNOS)) uno[m] ??= t;
+    let t = 40;
+    for (const [m, turno] of Object.entries(uno)) for (const va of ['', turno]) {
+      v.ponDia({ navidad: true, turno: va, apie: true });
+      for (let i = 0; i <= 30; i++, t += 0.2) try { v.cuadro({ t, horas: ['dia'] }); } catch (e) { mal[va ? `a ${m}` : `antes de ${m}`] = e.message; }
+    }
+    v.destruye(); lienzo.remove();
+    return mal;
+  });
+  tramo('a cada momento');
+  assert.deepEqual(aCada, {}, 'camino de un momento, algo se rompe');
+  // (468) El perro sigue al cartero, el gato visita a la abuela y la venada llega con su cría: nadie da un salto ni se mete dentro de otro.
+  const animales = await p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), mal = [], junto = {}, anduvo = {};
+    document.body.append(lienzo);
+    const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { turno: '' } });
+    let antes = null;
+    for (let t = 0; t < 230; t += 0.1) {
+      v.cuadro({ t, horas: ['dia'] });
+      const A = v.animales(t), S = v.sitios, P = { ...A, ...Object.fromEntries(Object.entries(S).map(([k, [x, y, z]]) => [k, { x, y, z, ry: 0 }])) };
+      for (const k of Object.keys(A)) {
+        const a = A[k], w = antes?.[k], d = w ? Math.hypot(a.x - w.x, a.z - w.z) : 0, g = w ? Math.abs(Math.atan2(Math.sin(a.ry - w.ry), Math.cos(a.ry - w.ry))) : 0;
+        anduvo[k] = (anduvo[k] ?? 0) + d;
+        if (d > 0.55 || g > 0.7 || (w && Math.abs(a.y - w.y) > 0.5)) mal.push(`${k} a los ${t.toFixed(1)} s: ${d.toFixed(2)} de lado, ${g.toFixed(2)} de giro`);
+        for (const q of Object.keys(P)) if (q !== k) junto[`${k} y ${q}`] = Math.min(junto[`${k} y ${q}`] ?? 99, Math.hypot(a.x - P[q].x, a.z - P[q].z));
+      }
+      antes = A;
+    }
+    v.destruye(); lienzo.remove();
+    return { mal: mal.slice(0, 12), junto: Object.fromEntries(Object.entries(junto).filter(([, d]) => d < 3).map(([k, d]) => [k, +d.toFixed(2)])), anduvo };
+  });
+  tramo('los animales');
+  if (process.env.JUNTO) console.log(JSON.stringify(animales));
+  assert.deepEqual(animales.mal, [], 'los animales se mueven sin saltos');
+  assert.ok(Object.values(animales.anduvo).every((n) => n > 8), `alguno no se movió: ${JSON.stringify(animales.anduvo)}`);
+  assert.deepEqual(Object.entries(animales.junto).filter(([, d]) => d < 1.05), [], 'un animal se mete dentro de otro o de un vecino');
+  // (468) Los detalles vivos: el ratón quieto, las huellas, los pájaros que vuelven y los animales de la plaza. El reloj corre sin pintar.
+  const vivo = await p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), R = {}, espera = (ms) => new Promise((s) => setTimeout(s, ms));
+    Object.assign(lienzo.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', zIndex: 99 });
+    document.body.append(lienzo);
+    // El reloj de los cuadros es de la prueba: cada uno son 50 ms de escena y no espera a la pantalla. En tiempo real, con la máquina
+    // ocupada, un minuto de valle llegaba a costar diez.
+    const cuadroDeVerdad = window.requestAnimationFrame; let ahora = performance.now();
+    window.requestAnimationFrame = (f) => setTimeout(() => { ahora += 50; f(ahora); }, 0);
+    const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [420, 260], hora: 'dia', vista: 'plaza', t: 20, fijo: true, altitud: 0.4, dia: { turno: '', tiempo: {} } });
+    const corre = async (s) => { const t0 = v.suena.t, e = Date.now(); while (v.suena.t - t0 < s) { if (Date.now() - e > 60000) throw new Error(`el valle no avanza: ${(v.suena.t - t0).toFixed(1)} de ${s} s en un minuto`); await espera(5); } };
+    const busca = (quien) => { for (let y = 40; y < 250; y += 5) for (let x = 8; x < 415; x += 5) if (v.quien(x, y)?.quien === quien) return [(x / 420) * 2 - 1, 1 - (y / 260) * 2]; return null; };
+    const abuela = busca('abuela');
+    v.raton(...abuela);
+    await corre(0.4); R.pronto = v.mira;
+    await corre(1.2); R.mira = v.mira;
+    await corre(5); R.despues = v.mira;
+    v.raton(abuela[0] + 0.02, abuela[1]); await corre(1.5); R.otraVez = v.mira; // sigue encima de la misma: no insiste
+    R.antes = v.huellas; v.sube(0.46, 2000); await corre(3); R.huellas = v.huellas;
+    v.ponDia({ tiempo: { lluvia: 1, gris: 1, charcos: 0.5 } }); await corre(6); R.lloviendo = v.pajaros;
+    v.ponDia({ tiempo: { charcos: 1 } });
+    R.vuelven = [];
+    for (let i = 0; i < 12; i++) { await corre(2.4); R.vuelven.push(v.pajaros); }
+    v.ponDia({ tiempo: { lluvia: 1, charcos: 0.5 } }); await corre(13); R.seVan = v.pajaros;
+    v.destruye(); lienzo.remove(); window.requestAnimationFrame = cuadroDeVerdad;
+    return R;
+  });
+  tramo('los detalles vivos');
+  assert.deepEqual([vivo.pronto, vivo.mira, vivo.despues, vivo.otraVez], ['', 'La abuela', '', ''], 'con el ratón quieto, voltea una vez');
+  assert.ok(vivo.antes === 0 && vivo.huellas >= 2 && vivo.huellas < 30, `huellas: ${vivo.huellas}`);
+  assert.deepEqual([vivo.lloviendo, vivo.vuelven.at(-1), vivo.seVan], [0, 5, 0], JSON.stringify(vivo));
+  assert.ok(vivo.vuelven.every((n, i) => !i || (n >= vivo.vuelven[i - 1] && n - vivo.vuelven[i - 1] <= 1)), `vuelven de uno en uno: ${vivo.vuelven}`);
+  // (473) En un teléfono está todo lo mismo, pero cuesta menos: ni un pino, ni una mata, ni un vecino menos.
+  const ligero = await p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), R = {};
+    for (const si of [false, true]) {
+      const lienzo = document.createElement('canvas'); document.body.append(lienzo); let sembrado = 0, vecinos = 0;
+      const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [215, 280], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, ligero: si, dia: {}, alArmar: (a) => { a.e.traverse((o) => { if (o.isInstancedMesh) sembrado += o.count; }); vecinos = a.osos.todos.length; } });
+      v.cuadro({ t: 3, horas: ['dia'] });
+      R[si ? 'telefono' : 'pc'] = { ligero: v.ligero, sembrado, vecinos, triangulos: v.info.triangles };
+      v.destruye(); lienzo.remove();
+    }
+    return R;
+  });
+  tramo('en un teléfono');
+  assert.deepEqual([ligero.pc.ligero, ligero.telefono.ligero], [false, true]);
+  assert.deepEqual([ligero.telefono.sembrado, ligero.telefono.vecinos], [ligero.pc.sembrado, ligero.pc.vecinos], 'en el teléfono no falta nada');
+  // (En la foto cuentan también las sombras y el reflejo, y los osos ya venían hechos con el detalle del PC: en la app se ahorra más.)
+  assert.ok(ligero.telefono.triangulos < ligero.pc.triangulos * 0.95, `el teléfono no dibuja menos: ${JSON.stringify(ligero)}`);
   await cerrar();
-  await b.close(); // (sin tarjeta gráfica, la escena suelta tarda en irse: la app se abre en un navegador limpio)
-  b = await lanza();
+  console.log(`Valle en 3D: ${Object.keys(pesa).length} momentos armados, ${turnos.length} turnos del calendario revisados; el que más dibuja, ${mas} (${cuantas} llamadas).`);
+}
+
+/** En la app: se enciende, sigue al reloj con la página abierta, se recorre y no deja errores. Y la entrada. */
+async function laApp(b) {
   const app = await pagina(b, srv.url, { width: 1100, height: 700, hora: '10' }), q = app.p;
   q.setDefaultTimeout(60000);
   await app.abrir('/?valle=3d');
@@ -105,9 +265,17 @@ try {
     assert.match(await q.innerText('.rv-cartel'), dice);
     assert.equal(await q.locator('.rv-barra [aria-pressed="true"]').count(), 1);
   }
+  // (465) El altavoz: apagado hasta que se toca, y otra vez apagado al salir.
+  const altavoz = () => q.getAttribute('.rv-sonido', 'aria-pressed');
+  assert.equal(await altavoz(), 'false');
+  await q.evaluate(() => { const De = window.AudioContext; window.contextos = []; window.AudioContext = class extends De { constructor(...a) { super(...a); window.contextos.push(this); } }; document.querySelector('.rv-sonido').click(); });
+  await q.waitForFunction(() => window.contextos[0]?.state === 'running');
+  assert.equal(await altavoz(), 'true');
   await q.keyboard.press('Escape');
   await q.waitForFunction(() => document.querySelector('.escena > .valle-3d') && !document.querySelector('#d-recorrido[open]'));
   assert.deepEqual(await q.evaluate(() => [document.activeElement.id, document.documentElement.hasAttribute('data-recorre')]), ['m-pueblo', false], 'al salir, el foco vuelve al pueblo');
+  await q.waitForFunction(() => window.contextos.length === 1 && window.contextos[0].state === 'closed');
+  assert.equal(await altavoz(), 'false', 'al salir se calla');
   await app.cerrar();
   // La entrada (447): sin sesión, con la foto a su hora y el osito que se tapa los ojos mientras se escribe la clave. Sin montaña ni cifras.
   const fuera = await b.newContext({ viewport: { width: 1360, height: 800 } }), l = await fuera.newPage(), quejas = [];
@@ -128,5 +296,14 @@ try {
   }
   assert.deepEqual(quejas, []);
   await fuera.close();
-  console.log(`Valle en 3D: ${Object.keys(pesa).length} momentos armados, ${turnos.length} turnos del calendario revisados; el que más dibuja, ${mas} (${cuantas} llamadas).`);
-} finally { srv.parar(); await b.close(); }
+  console.log('Valle en 3D: la app, el recorrido y la entrada, en orden.');
+}
+
+// En el CI va por mitades (PARTE=vecinos y PARTE=app); sin PARTE, las dos. Cada una en un navegador limpio: sin tarjeta gráfica, una escena suelta tarda en irse.
+try {
+  for (const [parte, corre] of [['vecinos', losVecinos], ['app', laApp]]) {
+    if ((process.env.PARTE ?? parte) !== parte) continue;
+    const b = await lanza();
+    try { await corre(b); } finally { await b.close(); }
+  }
+} finally { srv.parar(); }

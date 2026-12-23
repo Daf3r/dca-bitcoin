@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { animal, hoja } from './animales.js';
 import { brillo, halos } from './camino.js';
+import { familia, mascotas } from './mascotas.js';
 import { mate } from './materiales.js';
 import { PISO } from './pueblo.js';
 import { altura } from './terreno.js';
@@ -95,8 +96,9 @@ const PLAZA = {
   zanates: [['zanate', 1.45, [LADO[0] - 0.7, LADO[1] - 0.7], 0.8], ['zanate', 1.45, [LADO[0] + 1.1, LADO[1] + 0.2], 0.4], ['zanate', 1.45, [LADO[0] + 2.9, LADO[1] - 0.5], -0.7]],
 };
 
-export function visitas() {
-  const G = new T.Group(), sitio = claro(), S = sombras(8), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), luces = luciernagas(), hechos = new Map();
+/** @param {any} osos el pueblo (vida.js) */
+export function visitas(osos) {
+  const G = new T.Group(), sitio = claro(), S = sombras(9), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), luces = luciernagas(), hechos = new Map();
   // `cual` está; `quiere` es quien toca: si no son el mismo, uno se va antes de que llegue el otro.
   let lugar = CLAROS.ancho, cual = '', quiere = '', entra = 1, plaza = '', solo = true, dePlaza = [];
   const dame = (k, alto, fase) => {
@@ -105,24 +107,31 @@ export function visitas() {
     return hechos.get(c);
   };
   // El gato de la plaza acompaña a la abuela desde la banca de la ceiba, y el perro cuida la entrada.
-  const gato = dame('gato', 1.75, 0.4), perro = dame('perro', 2.15, 1.9);
-  gato.obj.position.set(-42.05, PISO + 0.67, 98.42);
-  gato.obj.rotation.y = 0.12;
-  perro.obj.position.set(-29.6, PISO, 111.4);
-  perro.obj.rotation.y = -0.3;
+  const deCasa = mascotas(osos);
   luces.visible = false;
-  G.add(sitio, S, luces);
+  G.add(sitio, S, luces, deCasa.grupo);
   sitio.layers.set(1);
   const enClaroPon = (k) => {
     const d = SITIO[k];
     if (!d) return null;
-    const [x, z, e] = lugar, a = dame(k, d.alto * e, 0.7);
+    const [x, z, e] = lugar, a = dame(k === 'venado' ? 'venada' : k, d.alto * e, 0.7);
+    cria = k === 'venado' ? dame('cria', 2.55 * e, 2.1) : null;
     a.obj.position.set(x + d.p[0] * e, altura(x, z) + d.p[1] * e, z + d.p[2] * e);
     a.obj.rotation.y = d.ry ?? 0;
     return a;
   };
-  let visita = null;
-  const cambia = () => { if (visita) visita.obj.visible = false; cual = quiere; visita = enClaroPon(cual); };
+  // La venada llega andando desde el bosque, con su cría detrás (mascotas.js: `familia`). `llevan`: los segundos desde que asomaron.
+  const familias = new Map();
+  let llevan = 0;
+  const suFamilia = () => { const k = String(lugar); if (!familias.has(k)) familias.set(k, familia(lugar, lugar === CLAROS.alto)); return familias.get(k); };
+  const enCuesta = (o, d, largo) => {
+    const s = Math.sin(d.ry) * largo, c = Math.cos(d.ry) * largo, y = altura(d.x, d.z);
+    o.position.set(d.x, y + d.y, d.z);
+    o.rotation.set(-Math.atan2(altura(d.x + s, d.z + c) - altura(d.x - s, d.z - c), 2 * largo), d.ry, 0, 'YXZ');
+  };
+  let visita = null, cria = null;
+  const esconde = () => { for (const q of [visita, cria]) if (q) q.obj.visible = false; };
+  const cambia = () => { esconde(); cual = quiere; llevan = 0; visita = enClaroPon(cual); };
   return {
     grupo: G,
     /** En vertical, el claro queda junto a la plaza. */
@@ -131,19 +140,22 @@ export function visitas() {
       const [x, z, e] = lugar;
       sitio.position.set(x, altura(x, z), z);
       sitio.scale.setScalar(e);
-      if (visita) { visita.obj.visible = false; visita = enClaroPon(cual); }
+      if (visita) { esconde(); visita = enClaroPon(cual); }
     },
     /** Quién está de visita en el claro y quién marca la hora en la plaza; `solos` es falso cuando la plaza está de fiesta. */
-    pon({ fauna = '', animal: a = '', solos = true }, yaEsta = false) {
+    pon({ fauna = '', animal: a = '', solos = true, venada }, yaEsta = false, quieta = false) {
       quiere = fauna;
       if (yaEsta) { cambia(); entra = 1; }
+      // En una foto o con todo quieto, la venada ya está en el claro (`venada`, en una foto: los segundos que lleva).
+      if (quieta && cual === 'venado') llevan = venada ?? suFamilia().llegan;
       plaza = solos ? a : '';
       solo = solos;
       dePlaza.forEach((o) => { o.obj.visible = false; });
       dePlaza = (PLAZA[plaza] ?? []).map(([k, alto, [x, z], ry], i) => { const o = dame(k, alto, i * 1.3 + 0.2); o.obj.position.set(x, PISO, z); o.obj.rotation.y = ry; return o; });
       if (plaza === 'tecolote') { const o = dame('buho', 1.5, 2.2); o.obj.position.set(...RAMA); o.obj.rotation.y = 0.2; dePlaza = [o]; }
     },
-    mueve(t, dt) {
+    /** `falta`: los segundos que faltan para que asome el tren. */
+    mueve(t, dt, falta = 30) {
       // La visita se va y llega la otra: se encoge y crece, sin dar saltos.
       if (quiere !== cual) {
         entra = Math.max(0, entra - dt * 1.6);
@@ -155,17 +167,27 @@ export function visitas() {
       if (visita) {
         visita.obj.visible = k > 0.01;
         visita.obj.scale.setScalar((visita.alto / 100) * Math.max(0.01, k));
-        visita.anima(t);
-        if (SITIO[cual].s) sombra(visita.obj, SITIO[cual].s * e * k);
+        if (cria) {
+          const f = suFamilia();
+          llevan += dt;
+          for (const [q, d, s] of [[visita, f.ella(llevan), 2.7], [cria, f.la(llevan), 1.7]]) {
+            q.obj.visible = visita.obj.visible;
+            q.obj.scale.setScalar((q.alto / 100) * Math.max(0.01, k));
+            enCuesta(q.obj, d, 0.3 * q.alto);
+            q.anima(t, { ...d });
+            // Lo que falta para quedar a ras del suelo mientras brinca.
+            S.setMatrixAt(n++, M.makeScale(s * e * k, 1, s * e * k * 0.8).setPosition(d.x, altura(d.x, d.z) + 0.05, d.z));
+          }
+        } else {
+          visita.anima(t);
+          if (SITIO[cual].s) sombra(visita.obj, SITIO[cual].s * e * k);
+        }
       }
       luces.visible = cual === 'luciernagas';
       if (luces.visible) luces.userData.mueve(t, x, y, z, e * k);
-      gato.obj.visible = cual !== 'gato' && solo;
-      perro.obj.visible = cual !== 'perro' && solo;
-      if (gato.obj.visible) gato.anima(t);
-      if (perro.obj.visible) { perro.anima(t); sombra(perro.obj, 1.6); }
+      deCasa.mueve(t, { perro: cual !== 'perro' && solo, gato: cual !== 'gato' && solo, falta }, sombra);
       for (const o of dePlaza) { o.obj.visible = true; o.anima(t); if (plaza !== 'tecolote') sombra(o.obj, o.alto * 0.8); }
-      while (n < 8) S.setMatrixAt(n++, NADA);
+      while (n < 9) S.setMatrixAt(n++, NADA);
       S.instanceMatrix.needsUpdate = true;
     },
     /** Las esquinas de lo que ocupa la visita, para su botón. */
@@ -174,5 +196,9 @@ export function visitas() {
       return [[x - 2.2 * e, y, z], [x + 2.2 * e, y, z], [x, y + 2.7 * e, z]];
     },
     get cual() { return cual; },
+    /** Dónde andan el perro y el gato de la plaza. */
+    mascotas: (t) => deCasa.sitio(t),
+    /** La venada y su cría a los `t` segundos de asomar. */
+    familia: (t) => { const f = suFamilia(); return { ella: { ...f.ella(t) }, cria: { ...f.la(t) } }; },
   };
 }

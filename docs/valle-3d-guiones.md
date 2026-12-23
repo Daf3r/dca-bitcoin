@@ -22,7 +22,10 @@ valle: `x` crece hacia el árbol de Navidad, `z` crece hacia quien mira; la plaz
 | Un traje completo (María, José) | `osos.js`, un oso propio en `QUIENES`; entra en su momento por `momentos.js: INVITA` |
 | Árbol, portal, luces, cohetes y volcancitos | `navidad.js` |
 | A qué hora empieza cada turno | `app/static/cielo.js`, `turnoFiesta` y `turno` (es el mismo reloj de la escena dibujada) |
+| La neblina, la nieve, el vaho y las luces de cada hora | `app/static/fechas-3d.js: invierno` y `luces`; cómo se ven, `detalles.js` y `luces.js` |
+| Al escampar: goteras, vapor y zanates | `escampa.js` y `detalles.js` |
 | Los animales (cómo son y cómo se mueven) | `animales.js`, un modelo por especie en `HACER` |
+| El paseo del perro, del gato y de la venada con su cría | `mascotas.js` |
 | Dónde se pone cada animal, el claro y la plaza | `visitas.js`: `SITIO`, `PLAZA`, `CLAROS`, `RAMA` |
 | El teleférico | `teleferico.js`: `ABAJO`, `ARRIBA`, `APOYOS`; el viaje, al final (`ESPERA`, `VIAJE`) |
 | El tablón de las estampas | `tablon.js` |
@@ -41,8 +44,8 @@ Nada flota ni atraviesa el pelo, y se revisa de frente, de lado y de espaldas co
 **Quién manda**: la fiesta de una meta, después lo que toca en el calendario (o la fecha de `fechas-3d.js`), después el ánimo del precio y al final el día
 corriente. En esa plaza caben unos nueve: **nadie tapa a nadie**. El cartero, si no se le nombra, camina por delante de todos; ponlo siempre en el guion.
 
-**Lo que vale para todos**: todo sale del reloj (`t`), no hay estado que guardar; al cambiar de momento con la página abierta, cada osito se
-recoge y vuelve a salir ya en su sitio (unos 1.7 s); quien no se nombra sigue en lo suyo; cada cosa se arma la primera vez que hace falta.
+**Lo que vale para todos**: todo sale del reloj (`t`), no hay estado que guardar; al cambiar de momento con la página abierta, los vecinos se van
+**a pie** de un puesto al otro (abajo, «De una escena a otra»); quien no se nombra sigue en lo suyo; cada cosa se arma la primera vez que hace falta.
 
 ## Quiénes son
 Todos son blancos. En la cumbre, siempre sentados: **el guía**, **el de la camisita** (solo camisita celeste, sin copete ni nada abajo) y
@@ -52,30 +55,52 @@ la **maestra**, el **músico**, el **cartero**, el **pescador**, la **osezna** y
 ## Lo de todos los días
 | Quién | Dónde | Qué hace |
 |---|---|---|
-| Guía · camisita · chiquitín | La cumbre | Saludan por turnos cada 17 s. El guía enseña el valle con la patita; el de la camisita aplaude; el chiquitín juega con sus pies |
-| «Tú» | Donde va el saldo | Se acomoda la visera y mira a lo lejos; saluda cada 13 s; camina al subir el saldo |
+| Guía · camisita · chiquitín | La cumbre | Saludan por turnos cada 17 s. El guía enseña el valle con la patita; el de la camisita aplaude; el chiquitín juega con sus pies. En diciembre y enero, estos dos se tiran bolas de nieve cada 34 s, sin levantarse, y el guía las mira pasar |
+| «Tú» | Donde va el saldo | Se acomoda la visera y mira a lo lejos; saluda cada 13 s; camina al subir el saldo y deja huellas que se borran en dos minutos y medio |
 | Panadera | Puerta de la panadería | Ofrece la canasta y da brincos cada 15 s |
-| Abuela | Junto a la ceiba | Se arropa con el chal; saluda cada 19 s |
-| Globero · maestra | A la derecha de la plaza | Él ofrece los globos; ella pasa la página y levanta la vista |
-| Músico | Junto a la iglesia | Rasguea al compás y cambia de acorde |
-| Pescador | El muelle de la laguna | Tantea la caña |
-| Cartero | Da vueltas a la plaza | Camina, se para a enseñar la carta y a saludar |
+| Abuela | Junto a la ceiba | Se arropa con el chal; saluda cada 19 s. De 11:30 a 12:30 se pasa a la sombra (`sombra`) |
+| Globero · maestra | A la derecha de la plaza | Él ofrece los globos; ella pasa la página y levanta la vista. Cada 27 s se acomoda los lentes, solo si tiene libre la mano |
+| Músico | Junto a la iglesia | Rasguea al compás y cambia de acorde. Cada 66 s para seis, gira la clavija y prueba la cuerda |
+| Pescador | El muelle de la laguna (se llega por el puentecito del arroyo) | Tantea la caña |
+| Cartero | Da vueltas a la plaza | Camina, se para a enseñar la carta y a saludar. En una parada sí y otra no, en vez de saludar se sacude un zapato y luego el otro |
 | Osezna y osezno | Alrededor de la fuente | Corren, se paran y brincan |
 
+| Farolero | De la barra a la plaza, de 17:30 a 18:15 | Sube por el prado con su farol en alto y prende los seis faroles, de derecha a izquierda; en cada uno se para, alza la luz y espera a que prenda. Cede el paso y vuelve a la barra |
+
 Esto se ve cuando no toca ningún momento de los de abajo.
+
+**Te voltean a ver**: con el ratón quieto 0.7 s encima de alguien (también de los de la cumbre y de «Tú»), levanta la vista hacia quien mira, asiente dos veces y sigue en lo
+suyo. Dura cuatro segundos. No insiste hasta que el ratón pase por otro. En el teléfono no hay ratón y no pasa.
+
+**La torre** da la hora de verdad, con sus dos agujas. La campana se mece de 5:00 a 21:00, tantas veces como diga el reloj.
+
+*Se puede mejorar*: que el farolero apague los faroles al amanecer; que la osezna tenga su maña; que alguno salude de vuelta con la mano.
+
+## De una escena a otra · `camina.js` y `momentos.js: sal`
+- **Cuándo**: cada vez que cambia el momento con la página abierta y «todos» los efectos. Al abrir la app, con menos efectos o en una foto, cada quien está ya en su puesto.
+- **Qué pasa**: cada quien termina lo que hacía, guarda lo que ya no usa, saca lo que va a usar, se voltea y camina. No salen todos a la vez (hasta 2.5 s entre el primero y el último) y tardan de 3 a 12 s; el pescador, unos 25, porque viene del muelle.
+- **Por dónde**: rodean la fuente, el kiosco, las bancas, los faroles y lo que haya en la plaza. A quien ese rato no le toca estar se va por detrás de la iglesia o por el callejón de la ceiba, y por ahí vuelve. El pescador cruza el puentecito del arroyo y sigue por el prado.
+- **Si dos se encuentran**: el segundo espera un poco o da un rodeo; si aun así se rozan, uno se hace a un lado. Los que se cruzan de frente se saludan con la mano.
+- **Las cosas**: lo que estorba se guarda antes de que pase alguien; la mesa sale cuando ya llegó la tercera parte y nadie está pisando su sitio. El portón de la iglesia se abre de par en par.
+- **La fiesta de una meta** (`meta`) va con prisa: salen casi a la vez y van corriendo.
+- **Probarlo**: `ponDia({ …, apie: true })` lo hace también en una foto. `tests/valle_3d.mjs` recorre ocho cambios y falla si alguien salta de sitio o se encima con otro.
+- *Se puede mejorar*: que carguen entre dos la mesa y la pizarra; que alguno se detenga a platicar; que en la lluvia vayan más deprisa.
 
 ## Los animales
 ### El claro del prado · `visitas.js`
 - **Dónde**: en el monitor, en el prado entre el pueblo y la laguna, con un tocón, una mata de flores altas y una piedra plana. En el teléfono, al borde de la plaza y un tercio más grande.
+- **La venada baja con su cría** de entre los pinos (en el teléfono, del prado). Ella pasta y levanta la cabeza; la cría la sigue, da la vuelta al tocón brincando y regresa.
 - **Quién y cuándo**: uno por hora. Lo decide `arte-fauna.js: faunaAhora` (el mismo del cuaderno de campo): venado, tecolote, gallina, colibrí, ardilla, torogoz, abeja, mariposa, perro, gato, pericos, conejo, rana, cusuco y, de noche, las luciérnagas.
 - **Qué pasa**: cada uno usa el claro a su manera. El colibrí, la abeja y la mariposa llegan a las flores; la ardilla, el gato y el tecolote se suben al tocón; el torogoz trae su rama; la rana toma el sol en la piedra. Al cambiar la hora, uno se encoge y se va, y luego llega el otro.
 - **Se toca**: abre el cuaderno de campo (es el botón `#m-fauna` de siempre, transparente).
-- *Se puede mejorar*: que entren caminando desde el bosque; una cría que siga a la venada; huellas; la mariposa que cambie de flor.
+- *Se puede mejorar*: que los demás también entren caminando desde el bosque; la mariposa que cambie de flor.
 
 ### La plaza · `visitas.js: PLAZA`
-- **Siempre**: el gato en la banca de la ceiba, junto a la abuela, y el perro en la entrada. Durante los momentos de Navidad descansan, para no estorbar.
+- **Siempre**: el gato en la banca de la ceiba y el perro en la entrada. Durante los momentos de la plaza descansan, para no estorbar; con `sombra` siguen en lo suyo.
+- **El perro**: cuando pasa el cartero lo alcanza, lo sigue algo más de una vuelta, se sienta a su lado en cada parada y vuelve a su sitio. Seis segundos antes de que asome el tren levanta la oreja y ladea la cabeza; el gato ni se inmuta.
+- **El gato**: cada 96 s salta de la banca, se sienta a un lado de la abuela, luego al otro, y vuelve a subir.
 - **A su hora** (`cielo.js: animalDelPueblo`): el gallo de 5:00 a 6:00; el garrobo de 11:00 a 14:00 en la época seca; tres zanates de 17:30 a 18:30; el tecolote, algunas noches, en la rama baja de la ceiba.
-- *Se puede mejorar*: que el gato se baje y se estire; que el perro siga al cartero.
+- *Se puede mejorar*: que el gato se estire al bajar; que el perro traiga la pelota.
 
 ## La milpa · `temporada.js`
 - **Dónde**: en el prado, entre el arranque del sendero y la laguna: cuatro surcos y un espantapájaros con sombrero de palma. Es un lugar de «Recorrer el valle» y del paseo del Modo ambiental, con su texto (`dia-3d.js: cartelDeMilpa`).
@@ -113,7 +138,7 @@ pascua, gorro para el guía y el osezno, y bufandas.
 
 ### La posada · `posada`
 - **Cuándo**: del 1 de diciembre al 6 de enero, de 17:45 a 20:00 (turnos `posada` y `tp-posada`).
-- **Quién**: la maestra con la estrella de Belén en su vara, la osezna de María (túnica rosada y manto celeste), el osezno de José (túnica café, manto crema con su cordón y bastón), la abuela con su vela, el cartero (farolito rojo), el globero (farolito azul) y el músico con la guitarra. La panadera los recibe. El pescador no está.
+- **Quién**: la maestra con la estrella de Belén en su vara, la osezna de María (túnica rosada y manto celeste), el osezno de José (túnica café, manto crema con su cordón y bastón), la abuela con su vela, el cartero (farolito rojo), el globero (farolito azul) y el músico con la guitarra. La panadera los recibe. El pescador no está. En la fila van la maestra, el globero, José, María, la abuela, el cartero y el músico: así salen del coro y vuelven a él sin cruzarse.
 - **Qué pasa**: cantan 24 s frente a la panadería, meciéndose, y la panadera abre los brazos. Luego salen en fila, dan la vuelta a la plaza por delante del portal, el frente y la fuente, y vuelven a formar el coro.
 - **Luz**: cálida, sobre el coro.
 - *Se puede mejorar*: que cada noche pidan posada en otra casa; la piñata al final; que la luz siga a la fila.
@@ -131,7 +156,7 @@ pascua, gorro para el guía y el osezno, y bufandas.
 - **Quién**: detrás de la mesa, la abuela, la panadera, el cartero y la maestra; en las puntas, el globero y el pescador; el músico toca. La osezna y el osezno, delante, con su estrellita.
 - **Qué pasa**: cada 15 s alguien levanta la copa y los demás lo siguen, uno a uno. Los oseznos brincan con las chispas.
 - **Se saca**: la mesa con mantel, tamales, pavo, ponche, pan y seis velas. **Luz**: sobre la mesa.
-- *Se puede mejorar*: bancas; que se pasen un plato; que el 31 la mesa sea distinta (uvas, doce campanadas).
+- *Se puede mejorar*: bancas; que se pasen un plato; que el 31 la mesa sea distinta.
 
 ### La misa de gallo · `misa`
 - **Cuándo**: 24 de diciembre, de 21:00 a 23:40.
@@ -140,7 +165,7 @@ pascua, gorro para el guía y el osezno, y bufandas.
 - *Se puede mejorar*: que lleguen caminando de uno en uno y entren.
 
 ### Las doce · `doce`
-- **Cuándo**: del 24, 23:40, a la 1:00 del 25; y el 1 de enero, de 0:00 a 1:00. Con los cohetes de `navidad.js`.
+- **Cuándo**: del 24, 23:40, a la 1:00 del 25 (la noche del 31 va aparte, en `finde`, y toma de aquí los abrazos). Con los cohetes de `navidad.js`.
 - **Quién**: se abrazan la abuela y la osezna, la panadera y el cartero, la maestra y el globero. El osezno y el pescador, con estrellitas; el músico toca. En la cumbre levantan los brazos, con sus regalos (solo el 24 y el 25).
 - **Qué pasa**: 8 s de abrazo; se sueltan y miran los cohetes brincando con los brazos arriba; se vuelven a abrazar (vuelta de 17 s). Repica la campana y arden los volcancitos.
 - *Se puede mejorar*: que cambien de pareja; que «Tú» también levante los dos brazos.
@@ -157,9 +182,15 @@ pascua, gorro para el guía y el osezno, y bufandas.
 - **Cuándo**: 25 de diciembre, de 7:00 a 9:00; 31 de diciembre, de 5:00 a 11:30; 1 de enero, de 9:00 a 12:00. **Quién**: la panadera y el cartero barren.
 - *Se puede mejorar*: polvo y papelitos que se juntan.
 
-### La espera del Año Nuevo · `espera`
-- **Cuándo**: 31 de diciembre, de 23:00 a 0:00. **Quién**: los mayores, con su copa, miran hacia la torre; los oseznos juegan con las estrellitas; el músico toca. Sin ningún número (decidido en el 41).
-- *Se puede mejorar*: la campana que da las doce.
+### Las doce uvas · `finde` (`fin-de-ano.js`)
+- **Cuándo**: del 31 de diciembre a las 23:00 a la 1:00 del 1 de enero. **Lo lleva la hora de verdad, no el turno**: la primera campanada suena a las 0:00:00. Con la hora puesta a mano (`libro.hora = 23.995`), el segundero corre desde que se abre la app.
+- **Quién**: todo el pueblo en arco frente a la panadería, cada quien con su tazón de doce uvas; el músico junto a la fuente; una mesita con el frutero y dos velas.
+- **Qué pasa**, en segundos desde las doce:
+  - Antes: conversan de dos en dos y de ratos alguien mira la torre. A los -24 s se voltean todos, a los -14 calla la guitarra, a los -20 callan los cohetes y a los -9 los oseznos brincan de nervios.
+  - De 0 a 36: doce golpes, uno cada 3 s. La campana se mece y salen dos ondas doradas de la torre. Con cada golpe los dedos toman una uva, va a la boca, mastican y en el tazón queda una menos. **El osezno se distrae**: en el golpe nueve lleva cinco y se come las demás corriendo.
+  - A los 36: brazos arriba, brincos, cohetes y la música otra vez. A los 39 se abrazan de dos en dos, con la misma vuelta de `doce`; el osezno y el pescador encienden su estrellita.
+- Quien abre a las 0:10 los encuentra ya abrazándose. Sin ningún número en la escena (decidido en el 41): las uvas del tazón son la cuenta.
+- *Se puede mejorar*: que «Tú» y los de la cumbre coman las suyas; las cáscaras en un platito; que alguien se atore y le den palmaditas.
 
 ### Los Reyes y el trencito · `ponDias`
 - **Cuándo**: del 25 de diciembre al 6 de enero, a toda hora. Los tres Reyes salen de la iglesia el 25 y **cada día están un poco más cerca del portal**: el 6 llegan. El trencito de juguete da vueltas al árbol.
@@ -177,9 +208,16 @@ Lo calcula `cielo.js` (el mismo de la escena dibujada) y llega por `fechas-3d.js
 | Amanecer | de 5:00 a 7:00 | Luz baja y dorada, el sol asoma tras el cerro, faroles aún encendidos | el gallo en la torre |
 | Mar de niebla | de 5:00 a 9:00, y fina al caer la tarde | Un velo bajo sobre la laguna y el puente | que se abra al pasar el tren |
 | Lluvia | de 14:00 a 17:45, los días que toca | Cielo gris, cortina de gotas, suelo mojado que brilla, luces encendidas; llovizna 0.4, lluvia 0.7, aguacero 1 | rayos lejanos, sin destello |
+| Al escampar | en cuanto para, y mientras quedan charcos | Gotean los aleros, sube vapor del suelo y cinco zanates vuelven de uno en uno; el último se baña en el charco. Con la primera gota se van | que alguien asome la mano a ver si ya paró |
+| Neblina | de 4:40 a 8:35, uno de cada tres días del 15 de noviembre al 10 de febrero | Entre las casas, con los tejados y la torre por encima; se levanta sola | que alguien cruce con farolito |
+| Nieve | solo en la cumbre, del 1 de diciembre al 31 de enero | El suelo blanco baja un poco más; algunos días caen copos por la mañana y al caer la tarde, y siempre el 24, el 25 y el 31. Un muñeco con gorro y bufanda | que el muñeco se vaya derritiendo en enero |
+| Vaho | de madrugada, en esas mismas fechas frías | A todos les sale al respirar | que se soplen las manos |
 | Viento | con el frente y en la seca | Banderas, copas y hojas al vuelo | la ropa tendida |
 | Charcos y arcoíris | al escampar, de 17:45 a 18:30 (los charcos, hasta las 21:00) | Charcos que reflejan el cielo; un arco, o dos si llovió fuerte | que el arco se borre desde un pie |
 | Luna | cada noche | Con la fase de esa noche | el cerco de la luna |
+
+**Las luces**: las ventanas se encienden de 17:40 a 18:35 y se apagan de una en una desde las 20:25; la última, la de la maestra, a las 23:20. En una noche de fiesta no se apaga
+nadie. El horno de la panadera arranca a las cuatro (los lunes descansa) y las cocinas echan humo al amanecer y a la hora de la cena.
 
 ### La lluvia · `lluvia`
 - **Quién**: los oseznos, bajo el kiosco: ella mira caer el agua, él saca la patita para coger gotas. La abuela, la maestra, el cartero, el globero y el pescador, con su paraguas. La panadera, en su puerta. El músico se guarda.
@@ -205,19 +243,20 @@ Lo decide `lib.js: animoDelValle` con los cierres diarios (`data-animo`). **Nunc
 - *Se puede mejorar*: que «Tú» baje a bailar; que la rueda gire al revés a la mitad.
 
 ## Un día cualquiera
-Van después del ánimo del precio (`DIARIO` en `guiones.js`). De 11:30 a 12:30 y los domingos por la mañana cada quien está en lo suyo (`vida.js`).
+Van después del ánimo del precio (`DIARIO` en `guiones.js`). Los domingos por la mañana cada quien está en lo suyo (`vida.js`).
 
 | Momento | Hora | Quién y qué hace | Se puede mejorar |
 |---|---|---|---|
 | `amanece` | 4:30 a 7:00 | La panadera sale con la canasta; pan francés y café; el osezno bosteza | que reparta de puerta en puerta |
 | `clases` | lunes a viernes, 7:00 a 11:30 | La maestra señala la pizarra (el cerro, el sol y 1 + 1 = dos manzanas); los oseznos levantan la patita por turnos | otra lección cada día |
 | `mercado` | sábados, 7:00 a 11:30 | Cuatro canastos en su manta: tomates, guineos, elotes y naranjas, con su balanza; los oseznos escogen | que cambie con la temporada |
+| `sombra` | 11:30 a 12:30 | La abuela se pasa a la sombra de la ceiba y se echa aire con su soplador de palma, once segundos sí y cuatro no. Los demás, en lo suyo; el perro y el gato también | que alguien le lleve agua de tamarindo |
 | `siesta` | 12:30 a 14:00 | El osezno duerme en la hamaca y la abuela lo mece; el cartero cabecea de pie | que la osezna le ponga una mantita |
 | `trompo` | 14:00 a 18:00 (si no llueve) | Dos trompos que bailan y cabecean; los oseznos tiran de la pita | capirucho y chibolas otros días |
 | `pupusas` | 18:00 a 20:00 | La panadera palmea la masa; el comal humea y todos esperan con su vaso | que coman |
 | `fresca` | 20:00 a 22:00 | Chocolate, plática y música; los oseznos persiguen luciérnagas y no alcanzan ninguna | sillas en las puertas |
 | `cuentos` | luna llena, 20:00 a 21:00 | La maestra lee entre velitas y los oseznos escuchan | sombras de manos en la pared |
-| `noche` | 22:00 a 4:30 | Todos en casa. La abuela y la maestra conversan, el músico toca bajito y el cartero hace la ronda con su farolito | luces que se apagan una a una |
+| `noche` | 22:00 a 4:30 | Todos en casa. La abuela y la maestra conversan, el músico toca bajito y el cartero hace la ronda con su farolito | alguien que vuelva tarde a casa |
 | `mejenga` | algunos domingos, 15:00 | Partido con la pelota nueva; los mayores animan | porterías con mochilas |
 | `atolada` | julio y agosto, sábados, 16:00 | La olla de atol de elote y todos con su vaso | desgranar maíz |
 
@@ -296,6 +335,13 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 | `fauna-*`, `especies` | Los quince animales del cuaderno, cada uno en su rincón | cada uno con su cría |
 | `paseo-1` a `-4` | El paseo nocturno: luces en el prado, el tejado entre pinos, la cabaña y el tecolote | un segundo paseo por la laguna |
 | `bosque-<etapa>-<dia o noche>`, `pino-*` | «Dos años en el valle»: el refugio crece y cada mes con compras es un pino | que asomen animales |
+| `dolar-*` | El tren cruza el viaducto a tres luces, con la montaña al fondo («Tu dólar promedio») | que el tren lleve los sats del mes |
+| `via-*` | El viaducto vacío: encima pasan los vagones de «Compra a compra». Las tres se rehacen juntas, con la misma cámara | |
+| `tren-maq`, `-loco`, `-bronce`, `-piedra`, `-llena`, `-vacia`, `-vapor` | La máquina, quien la maneja y los vagones, recortados sin fondo (`graficos.json`) | un vagón por fiesta |
+| `cabina-*` | La cabina del teleférico, recortada, con sus dos pasajeros | |
+| `mas-bajo-*`, `mas-alto-*` | El muelle con el pescador y la cumbre con los tres osos: el precio más bajo y el más alto | que el muelle cambie con la lluvia |
+| `prado-*` | «Año por año»: el prado y el viaducto; los pinos van aparte. La cámara no debe ver el extremo izquierdo del puente, que acaba en el aire | |
+| `pino-5`, `pino-6` | El brote del mes en curso y el tocón del mes sin compras | |
 
 - Quien sale con los pies a la vista es `caminante`: «Tú» sin la peana de ficha. La cara de Constancia está marcada en `reportes.js` (`.cs-cara`): si se
   cambia la toma, se cambia la marca, y las pruebas comprueban que la cámara y el lucero no la tapan.

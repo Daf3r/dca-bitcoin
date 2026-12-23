@@ -124,6 +124,12 @@ export function tren() {
   hg.frustumCulled = false;
   G.add(hg);
   const VEL = 5.6, CICLO = 64, INI = 20, PASO = 0.11;
+  /** Por dónde va: de 0, cuando asoma por la izquierda de la portada, a 1, en la boca del túnel; null, si no se ve. `falta`, los segundos hasta que asome. */
+  const ASOMA = 74;
+  G.userData.va = (t) => {
+    const tt = (t + 14) % CICLO, k = (INI + tt * VEL - ASOMA) / (BOCA - ASOMA), asoma = (ASOMA - INI) / VEL;
+    return { tren: k >= 0 && k <= 1 ? k : null, falta: (asoma - tt + CICLO) % CICLO };
+  };
   G.userData.mueve = (t) => {
     const tt = (t + 14) % CICLO, s = INI + tt * VEL;
     piezas.forEach(([g, d]) => {

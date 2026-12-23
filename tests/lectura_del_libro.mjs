@@ -88,7 +88,7 @@ async function entradaEstable(p, selector) {
 
 async function anual(p){
   const anio=p.locator('#anios details[data-anio="2026"]');
-  const bars=anio.locator('.an-barras i');
+  const bars=anio.locator('.an-bosque i');
   const alto=i=>bars.nth(i).evaluate(e=>Number(e.dataset.h));
   assert.equal(await bars.count(),12);
   assert.equal(await p.locator('#anios dd').count(),0);
@@ -102,6 +102,17 @@ async function anual(p){
     const r=e.getBoundingClientRect(),c=e.parentElement.getBoundingClientRect();
     return r.left>=c.left && r.right<=c.right;
   })));
+  // 464 · Un bosque: del pie a la punta, cada pino mide lo que se juntó. Un mes sin compras es un claro con flores; antes de la primera
+  // compra solo hay prado. El de diciembre lleva luces, el mes en curso se señala y el más alto dice su cifra.
+  const pino=(a,i)=>p.locator(`#anios details[data-anio="${a}"] .an-bosque i`).nth(i).evaluate(e=>{
+    const s=getComputedStyle(e,'::before');
+    return s.content==='none'?null:[Math.round(100*parseFloat(s.height)/1.157/e.clientHeight),s.backgroundImage.match(/foto-(pino-\d)-/)[1]];
+  });
+  assert.deepEqual(await Promise.all([pino(2025,0),pino(2025,11),pino(2026,0),pino(2026,11)]),
+    [null,[100,'pino-3'],[Math.round(100*210/480),'pino-0'],[Math.round(100*175/480),'pino-3']]);
+  assert.equal((await pino(2026,3))[1],'pino-6');
+  assert.equal(await p.locator('#anios .an-ahora').getAttribute('data-mes'),'Dic');
+  assert.equal(await p.locator('#anios .an-tope').innerText(),'$480');
   assert.ok(await alto(9)>0);
   assert.equal(await bars.nth(9).getAttribute('data-mes'),'Oct');
   assert.notEqual(await bars.nth(9).getAttribute('class'),await bars.nth(3).getAttribute('class'));
@@ -115,6 +126,7 @@ async function anual(p){
   await p.locator('#an-sats').press('Space');
   assert.equal(await p.getAttribute('#an-sats','aria-pressed'),'true');
   assert.equal(await alto(0),350000/960000);
+  assert.equal(await p.locator('#anios .an-tope').innerText(),'960,000 sats');
   assert.equal(await alto(2),400000/960000);
   assert.equal(await anio.evaluate(e=>e.open),true);
   await oct.focus();
@@ -149,8 +161,18 @@ async function precios(p){
   const r=await dia.boundingBox();
   await dia.click({position:{x:r.width/2,y:r.height/2}});
   assert.equal(await dia.inputValue(),'9');
-  const punto=await p.locator('#spd-cabina').boundingBox();
-  assert.ok(Math.abs(punto.x+punto.width/2 - (r.x+r.width/2))<1);
+  // 464 · La cabina viaja con calma: las cifras cambian ya y ella llega después, colgada del cable.
+  assert.ok(await p.locator('#spd').evaluate(e=>e.hasAttribute('data-viaja')||document.documentElement.dataset.efectos==='ninguno'));
+  assert.equal(await p.textContent('#spd-v'),entero(2000));
+  await p.waitForSelector('#spd:not([data-viaja])');
+  const rodillo=await p.evaluate(()=>{
+    const c=document.getElementById('spd-cabina'),l=document.querySelector('#spd-trazo polyline');
+    for(const a of c.getAnimations()){a.pause();a.currentTime=0;} // sin la brisa, que la mece un grado
+    const caja=c.getBoundingClientRect(),cable=l.points[6].matrixTransform(l.getScreenCTM());
+    for(const a of c.getAnimations())a.play();
+    return {x:caja.left+caja.width/2,y:caja.top+caja.height*.106-cable.y,cable:cable.x};
+  });
+  assert.ok(Math.abs(rodillo.x-(r.x+r.width/2))<1 && Math.abs(rodillo.x-rodillo.cable)<1 && Math.abs(rodillo.y)<1,'El rodillo va sobre el cable: '+JSON.stringify(rodillo));
   await dia.press('Home');
   assert.equal(await p.textContent('#spd-v'),entero(2000));
   assert.equal(await p.textContent('#spd-cuando'),'Hoy +500 sats');
