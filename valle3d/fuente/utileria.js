@@ -4,6 +4,7 @@ import * as T from 'three';
 import { mate } from './materiales.js';
 import { Modelo } from './util.js';
 import { brillo, halos } from './camino.js';
+import { hilo, piscucha } from './enseres-ano.js';
 
 const ORO = '#ffc94d', ORO2 = '#e9a230', MAD = '#9a5a30', MAD2 = '#7a4324', AZUL = '#24506c', CREMA = '#fff4de', ROJO = '#d93a32', NARANJA = '#f0812e';
 const { PI, cos, sin } = Math;
@@ -99,6 +100,17 @@ export const UTILERIA = {
       m.pon(g, i % 2 ? a : b).pon(d, i % 2 ? '#a92c2a' : '#e6d6b8', { y: -0.5 });
     }
     return malla(m);
+  },
+  /** Una piscucha en el aire con su hilo: va de `desde` (la mano) a `hasta`, en metros y desde el centro del valle. */
+  volantin(desde, hasta, a = ROJO, b = ORO, giro = 0.3) {
+    const g = new T.Group(), k = piscucha(a, b), h = hilo();
+    k.position.set(...hasta);
+    k.rotation.set(-0.32, 0.1, giro);
+    k.scale.setScalar(1.35);
+    k.userData.cola.children.forEach((l, i) => { l.position.set(0.24 * (i + 1) * sin(i * 0.9 + 0.6), -0.34 * (i + 1), 0); l.rotation.z = 0.5 * sin(i * 0.8); });
+    h.userData.tiende(new T.Vector3(...desde), new T.Vector3(...hasta));
+    g.add(k, h);
+    return g;
   },
   /** El libro abierto sobre la mesa, con sus renglones ya escritos; se lee desde donde está el oso. */
   cuaderno() {

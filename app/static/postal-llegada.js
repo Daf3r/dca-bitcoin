@@ -16,19 +16,13 @@ const pelaje = {
 };
 
 export function dibujarPostal(lienzo, edicion, meta = '', fecha = '', lugar = null) {
-  pintarGrabado(lienzo, edicion, meta, fecha, -1, lugar);
-}
-
-function pintarGrabado(lienzo, edicion, meta, fecha, estacion = -1, lugar = null) {
   // La misma resolución en móvil y escritorio. El PNG es exactamente
   // el lienzo que se ve antes de pulsar Guardar.
   lienzo.width = 1600;
   lienzo.height = 1000;
   const c = lienzo.getContext('2d');
   c.scale(2, 2);
-  const [alto, bajo, bruma, base, filo, noche, bosque, prado, tela] = estacion === 1
-    ? ['#34577e','#9fdcbf','#637fa5','#345968','#add6be','#14344a','#306461','#60a45c','#eb7658']
-    : paletas[edicion % 3];
+  const [alto, bajo, bruma, base, filo, noche, bosque, prado, tela] = paletas[edicion % 3];
   const forma = (color, d) => { c.fillStyle = color; c.fill(new Path2D(d)); };
   const punto = (color, x, y, r) => {
     c.fillStyle = color;
@@ -108,38 +102,6 @@ function pintarGrabado(lienzo, edicion, meta, fecha, estacion = -1, lugar = null
       punto('#f7ce70', x, y, 2);
     }
   }
-  if (estacion >= 0) {
-    // De la floración al cielo de diciembre. Los mismos tres viajeros.
-    if (estacion === 0) {
-      forma('#643e38','M151 361L162 291L120 247L171 272L203 198L191 287L244 254L191 313L193 362Z');
-      for (let i = 0; i < 116; i++) {
-        const radio = Math.sqrt(i / 116);
-        punto(['#ee827a','#ffaba2','#ffcfaa'][i % 3], 167 + 106 * radio * Math.cos(i * 2.4), 228 + 53 * radio * Math.sin(i * 2.4), 8 + i % 11);
-      }
-    } else if (estacion === 1) {
-      for (let i=0;i<154;i++) {
-        const x = i * 137 % 800, y = i * i * 3 % 333;
-        forma('#d8fafd96', `M${x} ${y}l-4 12h2l4-12Z`);
-      }
-      forma('#f2ca7b','M522 192v-39h4v39Z');
-      forma('#ff9155','M387 167C425 55 626 55 668 167Q631 146 596 167Q521 145 452 167Q421 148 387 167Z');
-      forma('#fff1af','M452 167Q460 93 524 83Q577 104 596 167Q521 145 452 167Z');
-    } else if (estacion === 2) {
-      for (let i=0;i<38;i++) {
-        const x=85+i*87%650, y=185+i*53%190;
-        forma(i%2?'#f5cf5d':'#ff9578', `M${x} ${y}q-5-12 13-10q1 7-13 10Z`);
-      }
-    } else {
-      c.strokeStyle='#422b3e';
-      c.lineWidth=3;
-      c.beginPath(); c.moveTo(0,42); c.quadraticCurveTo(200,166,405,16); c.stroke();
-      for (let i=1; i<15; i++) {
-        const t=i/15, x=400*t, y=42+248*t-274*t*t;
-        punto('#ffb5493d',x,y+9,17);
-        punto(i%2?'#ffef96':'#ffa450',x,y+7,6);
-      }
-    }
-  }
   // En las llegadas personales, la orilla queda al lado del trío.
   // La figura se traza con las mismas curvas que se ven en el mapa.
   if (lugar) {
@@ -166,8 +128,7 @@ function pintarGrabado(lienzo, edicion, meta, fecha, estacion = -1, lugar = null
       for (let j=-1;j<=1;j++) punto('#bc7a48',x+j*3.4,y-5+Math.abs(j),1.4);
     }
   }
-  trio(c, estacion === 2 ? 280 : estacion === 1 ? 525 : 557, 335, 9);
-  if (estacion >= 0) { c.restore(); return; }
+  trio(c, 557, 335, 9);
   sello(c, papel);
   c.restore();
 
@@ -210,19 +171,22 @@ function sello(c, papel) {
   for (const [x, y] of [[-21,-4],[-8,-17],[8,-17],[21,-4]]) punto(papel, x, y, 6);
 }
 
-// 110 · Una sola tira de cuatro escenas. No necesita datos del libro.
-export function cuatroEstaciones(lienzo) {
-  lienzo.width = 1600;
-  lienzo.height = 2 * (14 + 408 * 4);
+// 110 · 451 · La misma esquina del valle en cuatro momentos del año, en 3D: en tira para el teléfono o de dos en dos para el monitor. No
+// necesita datos del libro. Los lienzos salen con su tamaño; la promesa avisa cuando están las cuatro fotos.
+export async function cuatroEstaciones(lienzo, enCuadro = false) {
+  const columnas = enCuadro ? 2 : 1, AN = 1544, AL = 788, M = 28;
+  lienzo.width = M + (AN + M) * columnas;
+  lienzo.height = M + (AL + M) * (4 / columnas);
   const c = lienzo.getContext('2d');
   c.fillStyle = '#fff0cf';
-  c.fillRect(0,0,lienzo.width,lienzo.height);
-  const panel = document.createElement('canvas');
-  [0,0,1,2].forEach((tinta,i) => {
-    pintarGrabado(panel, tinta, '', '', i);
-    c.drawImage(panel,28,28,1544,788,28,28+816*i,1544,788);
-  });
-  panel.width = panel.height = 0;
+  c.fillRect(0, 0, lienzo.width, lienzo.height);
+  await Promise.all(['flor', 'lluvia', 'viento', 'diciembre'].map(async (cual, i) => {
+    const url = new URL(`./foto-estacion-${cual}.webp`, import.meta.url), foto = new Image();
+    url.search = new URL(import.meta.url).search;
+    foto.src = url.href;
+    await foto.decode();
+    c.drawImage(foto, M + (AN + M) * (i % columnas), M + (AL + M) * Math.floor(i / columnas), AN, AL);
+  }));
 }
 
 // 127 y 262 · Solo la geometría propia de bosques y paradas. Ni capturas del

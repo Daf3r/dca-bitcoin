@@ -8625,43 +8625,6 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
 @media (hover: hover) {
   .med-abrir:hover { background: color-mix(in srgb, var(--naranja) 10%, transparent); }
 }
-#d-medalla { width: min(26rem, calc(100vw - 28px)); padding: 0; overflow-wrap: anywhere; }
-.med-cielo {
-  position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center;
-  gap: 10px; padding: 23px 10px 13px; min-height: 150px; overflow: hidden;
-  background: linear-gradient(#62b5ca, #ffdda0 62%);
-}
-.med-sierra { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.med-escena { position: relative; text-align: center; }
-.med-moneda { width: min(35%, 123px); display: grid; transform-style: preserve-3d; }
-.med-cielo .med { grid-area: 1 / 1; backface-visibility: hidden; width: 100%; height: auto; filter: drop-shadow(0 4px 3px #35250755); }
-.med-moneda .med + .med, .med-vuelta .med-moneda { transform: rotateY(180deg); }
-#med-omitir { position: absolute; inset: 4px 4px auto auto; background: var(--s1); color: var(--txt); padding: 6px 10px; border-radius: 16px; font-size: .8125rem; }
-#med-girar { position: relative; margin-top: -11px; border-radius: 24px; padding: 5px 15px; font-size: .875rem; background: var(--s1); }
-.med-vuelta ~ #med-girar { color: var(--naranja-txt); }
-#med-girar .ico { width: 17px; height: 17px; }
-.med-cielo .oso-ilu { max-width: 48%; height: auto; position: relative; top: 8px; }
-.med-detalle { padding: 20px 24px; text-align: center; }
-#med-dia { margin: 0 0 4px; color: var(--naranja-txt); font: 670 0.8rem var(--sans); letter-spacing: 0.07em; text-transform: uppercase; }
-#med-t { margin: 0; font: 650 1.9rem/1.15 var(--serif); }
-#med-recuerdo { line-height: 1.45; }
-.med-bot { display: flex; justify-content: center; gap: 8px 20px; flex-wrap: wrap; }
-#med-ver .ico { flex: none; width: 18px; height: 18px; }
-@media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"] #d-medalla[open] .med-moneda { transition: transform .42s ease; animation: med-subir 0.72s ease-out backwards; }
-  html[data-efectos="todos"] #d-medalla[open] .oso-ilu { animation: med-saludo 0.64s 0.22s ease-out backwards; }
-}
-@keyframes med-subir {
-  0% { transform: translateY(-85%) rotate(-17deg); opacity: 0; }
-  55% { transform: translateY(5%) rotate(6deg); }
-  82% { transform: translateY(-2%) rotate(-2deg); }
-}
-@keyframes med-saludo {
-  0%, 100% { transform: none; }
-  40% { transform: translateY(-12px) rotate(-5deg); }
-  73% { transform: translateY(2px); }
-}
-
 /* El cronista y el anuario. Colores de tela compartidos por la postal,
    el retrato del selector y el oso que aparece bajo el maquilishuat. */
 .dh-acciones { display: flex; flex-wrap: wrap; column-gap: 22px; margin: 4px 0 -8px; }
@@ -12604,7 +12567,6 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 .certificado .c-rotulo { font-size:8px; }
 .d-cert .cert-lectura p { margin:12px 0 0; font-size:1rem; color:var(--txt); overflow-wrap:anywhere; text-wrap:pretty; }
 .d-cert .cert-lectura p + p { font-weight:700; color:var(--naranja-txt); }
-#cert-ok, #cp-cerrar { color:var(--naranja-osc); background:var(--naranja); border-color:var(--naranja); }
 
 .diario {
   border-radius:22px;
@@ -12656,14 +12618,9 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
   .d-comp .cp-papel { --cp-margen:12px; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"] :is(#dia-grabado,#d-cert[open],#d-comp[open]) .ed-parpado {
-    transform-box:fill-box; transform-origin:center; animation:ed-parpadeo 6.8s infinite;
-  }
-  html[data-efectos="todos"] :is(#dia-grabado,#d-cert[open],#d-comp[open]) .ed-brisa { animation:ed-nubes 14s ease-in-out infinite alternate; }
-  html[data-efectos="todos"] :is(#dia-grabado,#d-cert[open],#d-comp[open]) .ed-luces { animation:ed-destello 3.4s ease-in-out infinite alternate; }
-  html[data-efectos="todos"] #diario #dia-grabado:not([data-visible]) :is(.ed-parpado,.ed-brisa,.ed-luces) { animation-play-state:paused; }
+  html[data-efectos="todos"] #dia-grabado .ed-luces { animation:ed-destello 3.4s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] #diario #dia-grabado:not([data-visible]) .ed-luces { animation-play-state:paused; }
 }
-@keyframes ed-parpadeo { 0%,45%,49%,100% { transform:scaleY(1); } 47% { transform:scaleY(.08); } }
 @keyframes ed-destello { 0% { opacity:.28; } 100% { opacity:1; } }
 @keyframes ed-nubes { to { transform: translateX(12px); } }
 
@@ -12862,7 +12819,6 @@ html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { d
 #cert-opciones label { min-height:46px; display:flex; align-items:center; gap:8px; cursor:pointer; }
 #cert-opciones input { width:1.3em; height:1.3em; accent-color:var(--naranja); }
 #cert-imprimir { margin-left:auto; font-weight:700; padding:0 20px; border:0; min-height:46px; border-radius:24px; background:var(--naranja); color:var(--naranja-osc); cursor:pointer; }
-.d-cert[data-papel] #cert-ok { background:transparent; border-color:var(--s3); color:var(--txt); }
 @media(max-width:540px) {
   #cert-imprimir, #cert-preparar { width:100%; }
   .d-cert .d-bot button { flex:1 1 auto; }
@@ -16969,5 +16925,72 @@ html[data-cielo="noche"] .eq-guia { filter: brightness(.8) saturate(.92) hue-rot
   #d-cronista .cr-retrato { width: 36px; }
   #d-cronista label > i[data-panuelo] { width: 20px; height: 20px; }
   #d-cronista .med-bot { margin-top: 10px; }
+}
+.foto-medalla-dia, .med-cielo { background-image: url("foto-medalla-dia.webp"); }
+html[data-cielo="noche"] .med-cielo { background-image: url("foto-medalla-noche.webp"); }
+.foto-recibo-compra { background-image: url("foto-recibo-compra.webp"); }
+.foto-recibo-venta { background-image: url("foto-recibo-venta.webp"); }
+.foto-recibo-traslado { background-image: url("foto-recibo-traslado.webp"); }
+/* 451 · La medalla, el certificado, el comprobante y las cuatro estaciones, con los ositos en 3D. */
+#d-medalla { width: min(28rem, calc(100vw - 24px)); padding: 0; overflow-wrap: anywhere; }
+.med-escena { position: relative; }
+.med-cielo { position: relative; isolation: isolate; aspect-ratio: 980 / 620; overflow: hidden; background-position: 50% 100%; background-size: cover; perspective: 900px; }
+.med-rayos {
+  position: absolute; z-index: -1; left: -24%; top: -46%; width: 98%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(closest-side, #fff3c4e6 18%, #ffe08a80 42%, #ffd15c00 72%), repeating-conic-gradient(#fff6d38c 0 8deg, #fff6d300 8deg 20deg);
+  mask-image: radial-gradient(closest-side, #000 30%, #0000 92%);
+}
+html[data-cielo="noche"] .med-rayos { opacity: .72; }
+.med-moneda { position: absolute; left: 8%; top: 7%; width: 35%; display: grid; transform-style: preserve-3d; }
+.med-moneda .med { grid-area: 1 / 1; width: 100%; height: auto; backface-visibility: hidden; filter: drop-shadow(0 6px 7px #2a1c0a66); }
+.med-moneda .med + .med, .med-vuelta .med-moneda { transform: rotateY(180deg); }
+#med-omitir { position: absolute; inset: 8px 8px auto auto; padding: 6px 12px; border-radius: 16px; background: var(--s1); color: var(--txt); font-size: .8125rem; }
+#med-girar { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 5px 15px; border-radius: 24px; background: var(--s1); font-size: .875rem; }
+#med-girar .ico { width: 17px; height: 17px; }
+.med-detalle { padding: 20px 24px 22px; text-align: center; }
+#med-dia { margin: 0 0 4px; color: var(--naranja-txt); font: 670 .8rem var(--sans); letter-spacing: .07em; text-transform: uppercase; }
+#med-t { margin: 0; font: 650 1.9rem/1.15 var(--serif); }
+#med-recuerdo { line-height: 1.5; }
+.med-bot { display: flex; justify-content: center; gap: 8px 20px; flex-wrap: wrap; }
+#med-ver .ico { flex: none; width: 18px; height: 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-medalla[open] .med-moneda { transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
+  html[data-efectos="todos"] #d-medalla[open] .med-moneda { animation: med-subir 1.5s cubic-bezier(.2, .8, .3, 1) backwards; }
+  html[data-efectos="todos"] #d-medalla[open] .med-rayos { animation: med-luz 1.2s .7s ease-out backwards, med-giro 80s linear infinite; }
+}
+/* Baja girando sobre su eje, se asienta y queda de frente. */
+@keyframes med-subir {
+  0% { transform: translateY(-130%) rotateY(-900deg); }
+  70% { transform: translateY(4%) rotateY(-24deg); }
+  86% { transform: translateY(-2%) rotateY(8deg); }
+}
+@keyframes med-luz { from { opacity: 0; } }
+@keyframes med-giro { to { transform: rotate(1turn); } }
+.certificado .c-marco-foto { fill: none; stroke: #c98a35; stroke-width: 1.4; }
+.d-cert .d-bot { justify-content: center; gap: 8px 14px; }
+@media (min-width: 1000px) and (min-height: 620px) {
+  #d-medalla { width: min(60rem, 92vw); border-radius: 30px; }
+  #d-medalla[open] { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .med-cielo { height: 100%; }
+  .med-detalle { display: flex; flex-direction: column; justify-content: center; padding: 36px 32px; text-align: left; }
+  #med-t { font-size: 2.5rem; }
+  #med-recuerdo { font-size: 1.06rem; margin: 14px 0 22px; }
+  .med-bot { justify-content: flex-start; }
+  .d-cert { width: min(66rem, 94vw, (100dvh - 170px) * 1.42); border-radius: 30px; padding: 22px; }
+  #d-grabado[data-serie] { width: min(82rem, 94vw, (100dvh - 190px) * 1.9); max-height: 94dvh; border-radius: 30px; }
+  #gb-guardar { flex: none; padding-inline: 34px; }
+  #d-comp { width: min(35rem, 92vw); border-radius: 28px; }
+}
+@media (min-width: 610px) and (max-height: 520px) {
+  #d-medalla { width: min(46rem, 94vw); }
+  #d-medalla[open] { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .med-cielo { height: 100%; }
+  .med-detalle { align-self: center; padding: 12px 18px; }
+  #med-t { font-size: 1.5rem; }
+  .d-cert { width: min(94vw, (100dvh - 40px) * 1.41 + 12.5rem); padding: 10px; }
+  .d-cert[open] { display: grid; grid-template-columns: minmax(0, 1fr) 11rem; gap: 0 12px; align-content: start; }
+  .d-cert > .cert-lienzo { grid-area: 1 / 1 / 5 / 2; }
+  .d-cert > :not(.cert-lienzo) { grid-column: 2; }
+  .d-cert .d-bot { flex-direction: column; align-items: stretch; margin-top: 0; }
 }
 :root { --fin-estilos: 1; }

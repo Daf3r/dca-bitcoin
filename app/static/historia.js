@@ -6,7 +6,7 @@ import { recortePauta, fondoGaleria, emblemaHistoria, osoGaleria, posicionesCiel
 import { cargarCompras } from './datos.js';
 import { primeraPagina } from './arte-archivo.js';
 import { abrirHoja } from './hoja.js';
-import { abeto, claroDelBosque, panoramaBosque, postal, retratoCronista } from './arte-postal.js';
+import { abeto, panoramaBosque, postal, retratoCronista } from './arte-postal.js';
 import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
 import { paisajeDeFecha } from './sala.js';
 import { abrirCarta } from './capsulas.js';
@@ -1012,7 +1012,7 @@ function abrirInsignia(m, boton) {
     ? `La compra número ${m.valor} sumó ${entero(compras[m.valor - 1].sats)} sats.`
     : `Desde la primera compra, el ${fechaLarga(compras[0].fecha)}, el libro reunió ${entero(compras.length)} ${compras.length === 1 ? 'compra' : 'compras'}.`;
   const escena = $('med-cielo'), girar = $('med-girar'), saltar = $('med-omitir');
-  escena.innerHTML = claroDelBosque() + '<div class="med-moneda">' + medalla(m) + medalla(m, true) + '</div>' + pose(m.tipo === 'compras' ? 'celebra' : 'saludan', { tam: 96, plantar: false });
+  escena.innerHTML = '<div class="med-rayos"></div><div class="med-moneda">' + medalla(m) + medalla(m, true) + '</div>';
   $('med-t').textContent = m.titulo;
   $('med-dia').textContent = fechaHablada(dia);
   $('med-recuerdo').textContent = `${motivo} ${dia === hoyISO() ? 'El saldo de hoy es de' : 'Ese día cerró con'} ${saldo} sats.`;
@@ -1030,7 +1030,7 @@ function abrirInsignia(m, boton) {
     girar.lastElementChild.textContent = vuelta ? 'Ver anverso' : 'Ver reverso';
   };
   dialogoMedalla.showModal();
-  const entrada = escena.getAnimations({subtree:true}).filter(a => ['med-subir', 'med-saludo'].includes(a.animationName));
+  const entrada = escena.getAnimations({subtree:true}).filter(a => a.animationName === 'med-subir');
   saltar.hidden = !entrada.length;
   saltar.onclick = () => { for (const a of entrada) a.finish(); };
   Promise.allSettled(entrada.map(a => a.finished)).then(() => {
@@ -1347,10 +1347,13 @@ function abrirGrabado(serie) {
   c.setAttribute('role','img');
   $('gb-t').textContent = serie ? 'Cuatro estaciones' : 'Dos bosques';
   $('gb-nota').textContent = serie ? 'Recuerdo del valle sin datos del libro.' : 'Se verá la actividad en los árboles, sin nombres, fechas ni cifras.';
-  guardarGrabado.disabled = false;
+  guardarGrabado.disabled = serie;
+  grabado.toggleAttribute('data-serie', serie);
   if (serie) {
-    cuatroEstaciones(c);
-    c.setAttribute('aria-label','Los tres osos bajo las flores, el aguacero, el viento de la tarde y los faroles de diciembre.');
+    c.setAttribute('aria-label','Los tres osos saludan bajo las flores, en el aguacero, con sus piscuchas al viento y junto al árbol de diciembre.');
+    cuatroEstaciones(c, matchMedia('(min-width: 1000px) and (min-height: 620px)').matches).then(() => {
+      if (c.isConnected) guardarGrabado.disabled = false;
+    }, () => { if (c.isConnected) $('gb-nota').textContent = 'No se pudieron traer las fotos. Cierra y vuelve a abrir.'; });
   } else {
     if (!pareja) return;
     dosBosques(c, pareja.fichas, pareja.tope);
@@ -1378,7 +1381,7 @@ guardarGrabado.addEventListener('click', async () => {
     if (!grabado.open || papel.firstElementChild !== dibujo) return;
     if (!png) throw new Error();
     const enlace = nodo('a');
-    enlace.download = dibujo.height > dibujo.width ? 'estaciones-del-valle.png' : 'dos-bosques.png';
+    enlace.download = grabado.hasAttribute('data-serie') ? 'estaciones-del-valle.png' : 'dos-bosques.png';
     enlace.href = URL.createObjectURL(png);
     enlace.click();
     setTimeout(() => URL.revokeObjectURL(enlace.href),30000);
