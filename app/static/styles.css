@@ -16655,17 +16655,18 @@ html[data-cielo="noche"] #const-mirador .cs-foto { padding-top: 0; }
   #hoja .hoja-panel {
     --hp-l: 28px; --hp-r: 28px; --hp-b: 20px; --hp-t: max(16px, 50vh - 26rem);
     width: min(57.5rem, calc(100vw - 48px)); max-height: calc(100% - var(--hp-t) - 16px); padding: 18px var(--hp-r) var(--hp-b) var(--hp-l);
-    grid-template: max-content 1fr auto auto / repeat(2, minmax(0, 1fr)); gap: 10px 32px;
+    grid-template: auto / repeat(2, minmax(0, 1fr)); gap: 10px 32px;
     /* Anclada arriba: al escribir aparece lo que cambia y crece hacia abajo, sin mover el campo. */
     align-self: start; margin-top: var(--hp-t);
   }
-  #hoja[data-anticipo] .hoja-panel { height: auto; grid-template-rows: max-content 1fr auto auto; }
-  #hoja .hoja-cab { grid-area: 1 / 1; }
+  #hoja[data-anticipo] .hoja-panel { height: auto; grid-template-rows: auto; }
+  /* El título y su columna comparten celda: así la fila mide lo de la columna más alta y nada queda bajo los botones. */
+  #hoja .hoja-cab { grid-area: 1 / 1; align-self: start; height: 3.25rem; }
   #hoja .h-cordal { visibility: hidden; }
   #hoja #hoja-cerrar { position: absolute; z-index: 3; top: 14px; right: 14px; }
   .h-col { display: grid; gap: 10px; align-content: start; min-width: 0; }
-  .h-col-a { grid-area: 2 / 1; }
-  .h-col-b { grid-area: 1 / 2 / span 2; }
+  .h-col-a { grid-area: 1 / 1; padding-top: calc(3.25rem + 10px); }
+  .h-col-b { grid-area: 1 / 2; }
   #hoja :is(#hoja-error, .hoja-bot) { grid-column: 1 / -1; }
   .h-foto { display: block; height: 14.75rem; margin: -18px calc(-1 * var(--hp-r)) 8px 0; border-radius: 0 0 0 26px; background-size: cover; background-position: 62% 50%; }
 }

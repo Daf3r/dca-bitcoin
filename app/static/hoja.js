@@ -315,6 +315,19 @@ export function abrirHoja(id = null, tipoInicial = 'compra') {
   $(foco).focus({ preventScroll: true });
   ajustarTeclado();
 }
+// Al abrir los detalles, la hoja se corre lo justo para que se vean: si no, los botones de abajo tapan el último. Si los abre la propia hoja
+// (al editar, o con un borrador), se queda arriba.
+let abiertosSolos = false;
+function conDetalles(si) {
+  const d = /** @type {HTMLDetailsElement} */ ($('h-avanzado'));
+  abiertosSolos = si && !d.open;
+  d.open = si;
+}
+$('h-avanzado').addEventListener('toggle', (e) => {
+  const d = /** @type {HTMLDetailsElement} */ (e.currentTarget);
+  if (d.open && !abiertosSolos) d.scrollIntoView({ block: 'nearest' });
+  abiertosSolos = false;
+});
 // El nombre de una wallet sin crear solo se conserva al cambiar de ficha en la misma hoja.
 function prepararFicha(c, tipoInicial, cambio = false) {
   H.estimado = false;
@@ -370,7 +383,7 @@ function prepararFicha(c, tipoInicial, cambio = false) {
   $('h-sats').value = satsEnCampo(H.sats);
   $('h-usd').value = H.usd;
   $('h-precio').value = H.precio;
-  $('h-avanzado').open = !!c || !!(b && (b.precio || b.txid || b.extra || b.comision || b.etq));
+  conDetalles(!!c || !!(b && (b.precio || b.txid || b.extra || b.comision || b.etq)));
   $('h-fecha').max = hoyISO();
   fijarFecha(c?.fecha ?? b?.fecha ?? hoyISO());
   $('hoja-t').textContent = c ? 'Editar compra' : 'Anotar compra';
@@ -498,7 +511,7 @@ function aplicarAtajo(valor) {
     H.extra = valor.extra;
     $('h-etq').value = H.etq;
     $('h-extra').checked = H.extra;
-    if (H.etq || H.extra) $('h-avanzado').open = true;
+    if (H.etq || H.extra) conDetalles(true);
   }
   limpiarError();
   pintarHoja();
