@@ -16,7 +16,7 @@ import { actualizarMarca, retomarAlbum } from './historia.js';
 import { abrirCumple, etiquetaCumple } from './cumple.js';
 import { abrirMontana, etiquetaMontana } from './bautizo.js';
 import { avatar, ico } from './iconos.js';
-import { pose } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 import { fijarValleSiguePrecio, valleSiguePrecio } from './montana.js';
 import { avisar } from './avisar.js';
 import { $, R, S, ajustarRol, api, vozLibro } from './estado.js';
@@ -158,7 +158,7 @@ export async function cargarYo() {
     document.body.dataset.mant = yo.mantenimiento ? '1' : ''; // modo solo lectura de emergencia (SOLO_LECTURA=1 en el servidor)
     $('mant').hidden = !yo.mantenimiento;
     // (Campamento 27) El grande duerme junto al aviso: el libro descansa un rato (una vez: el dibujo no cambia).
-    if (yo.mantenimiento && !$('mant').querySelector('.oso-ilu')) $('mant').insertAdjacentHTML('afterbegin', pose('duerme', { tam: 52, cumple: cumpleDeHoy() }));
+    if (yo.mantenimiento && !$('mant').querySelector('.oso-ilu')) $('mant').insertAdjacentHTML('afterbegin', osito('duerme', { tam: 52, cumple: cumpleDeHoy() }));
     // ¿Flota el botón «Anotar» en este dispositivo? El CSS lo usa para el alto de la escena (campamento 17). El rol se recuerda
     // (`libro.rol`) para que la próxima vez la escena salga ya con su alto (efectos.js). Solo es una pista de diseño: no da permisos.
     ajustarRol(yo);
@@ -449,7 +449,7 @@ async function cargarHistorial(mas = false) {
     }
     histUltimo = filas.at(-1)?.id ?? histUltimo;
     $('hist-mas').hidden = filas.length < 100;
-    if (!lista.children.length) lista.innerHTML = `<li class="vacio con-ilu">${pose('lee', { cumple: cumpleDeHoy() })}Aún no hay nada en el historial.</li>`;
+    if (!lista.children.length) lista.innerHTML = `<li class="vacio con-ilu">${osito('lee', { cumple: cumpleDeHoy() })}Aún no hay nada en el historial.</li>`;
   } catch (e) {
     lista.innerHTML = '';
     const li = document.createElement('li'); li.className = 'vacio'; li.textContent = e.message; lista.append(li);

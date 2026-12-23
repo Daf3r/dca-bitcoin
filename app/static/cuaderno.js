@@ -1,6 +1,6 @@
 // Las visitas se pueden mirar sin anotarlas. Se guarda solo la primera
 // fecha de cada especie y, desde el 194, el minuto del valle. Todo en este aparato.
-import { pose } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 import { especies, figuraFauna, paraje } from './arte-fauna.js';
 import { $ } from './estado.js';
 import { fechaLarga } from './lib.js';
@@ -199,7 +199,7 @@ function escenaNocturna(n) {
     ${n?refugio:'<path fill="#468392" d="M0 150Q199 134 278 175L400 181V215H0Z"/><path fill="#7ecfc3" d="M38 172H181L130 176H24ZM232 190H312L256 194Z"/>'}
     <path fill="#ac8068" d="M24 215L${n?'163 157H196L157':'149 135H179L126'} 215Z"/>
     <path fill="#091c2e" d="M400 0H373L362 82 278 108 254 91 273 117 360 98 345 142 324 155 344 154 314 203 400 198Z"/>
-    <g transform="translate(44 115)">${pose('mochila',{tam:82,plantar:false})}</g>
+    <g transform="translate(44 115)">${osito('mochila',{tam:82})}</g>
     ${n===3?`<g class="fa-hallazgo"><g transform="translate(261 40)">${figuraFauna('buho').replace('<svg ','<svg width="84" height="68" ')}</g></g>`:
       n===2?'<path fill="#ffdf7f" d="M294 75q-5 0-5-6 9 0 9 6ZM310 75q5 0 5-6-9 0-9 6Z"/>':''}
     ${n===0?'<g class="fa-destellos">'+luceros+'</g>':''}

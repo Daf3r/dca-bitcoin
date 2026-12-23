@@ -1498,10 +1498,11 @@ dialog p { margin: 8px 0 18px; color: var(--txt2); font-variant-numeric: tabular
   content: ""; flex: none; width: 17px; height: 19px; background: #ffcc73;
   clip-path: polygon(49% 0,62% 36%,100% 51%,62% 63%,49% 100%,37% 63%,0 51%,37% 36%);
 }
-/* (Campamento 69) Lo recién anotado llega sellado: el oso del libro, a la izquierda del aviso, con su sello de lacre y la huella. El
-   lacre cae y se asienta (una vez, solo `transform` y `opacity`); con «ninguno», ya puesto. Decorativo. */
-.aviso-sello:not([hidden]) { display:block; align-self:center; pointer-events:none; line-height:0; }
-.aviso-sello .oso-suelo { display:none; }
+/* 452 · Lo recién anotado llega con el guía en 3D y su moneda: se asoma por detrás del aviso y sobresale por arriba (la píldora no crece).
+   Entra una vez, solo con `transform` y `opacity`; con «ninguno», ya puesto. Decorativo. */
+.aviso-sello:not([hidden]) { display:block; align-self:end; pointer-events:none; line-height:0; margin:-34px 0 -10px -5px; }
+.aviso-sello svg { overflow:visible; filter:drop-shadow(0 3px 4px #0014206b); }
+#aviso:has(#aviso-sello:not([hidden])):not([data-efemeride])::after { left:86px; }
 #aviso:has(#aviso-btn:not([hidden])) {
   display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
 }
@@ -1519,30 +1520,17 @@ dialog p { margin: 8px 0 18px; color: var(--txt2); font-variant-numeric: tabular
   }
 }
 
-/* El farol ya está en la portada. Durante una espera larga, la acción
-   ocupa el espacio libre de la barra hasta que el libro acepta gestos. */
-#aviso-sello[data-osito=apertura] .oso-portada { display:block; width:68px; height:auto; }
-#aviso-sello[data-osito=apertura] .op-brazo { opacity:0; }
-#aviso:has(#aviso-sello[data-osito=apertura]:not([hidden])) #aviso-btn {
+/* Durante una espera larga, la acción ocupa el espacio libre de la barra hasta que el libro acepta gestos. */
+#aviso:has(#aviso-sello[data-osito=invita]:not([hidden])) #aviso-btn {
   background:var(--amanecer); color:#301906; box-shadow:var(--metal);
 }
 @media (max-width:1099px) {
-  #aviso:has(#aviso-sello[data-osito=apertura]:not([hidden])) {
+  #aviso:has(#aviso-sello[data-osito=invita]:not([hidden])) {
     bottom:max(12px,env(safe-area-inset-bottom));
   }
 }
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos]:not([data-ligero],[data-discreto],[data-oculta]) #aviso-sello[data-osito=apertura] .op-luz {
-    transform-origin:center bottom; transform-box:fill-box; animation:farol-espera 1.3s ease-in-out 2;
-  }
-}
-@keyframes farol-espera { 50% { transform:scale(.82,1.16); opacity:.68; } }
-
-.osito-lacre { transform-box: fill-box; transform-origin: 50% 50%; }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] .osito-lacre { animation: sello-cae 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) 0.2s backwards; }
-html[data-efectos="todos"] .aviso[data-sello] .osito-sella > .oso { animation: sello-aprieta 0.4s ease-out 0.36s; }
-@keyframes sello-cae { 0% { opacity: 0; transform: scale(2) rotate(-22deg); } 55% { opacity: 1; transform: scale(0.9) rotate(3deg); } 100% { transform: none; } }
-@keyframes sello-aprieta { 40% { transform: translate(1px, 1.5px); } }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] .aviso-sello svg { transform-origin: 50% 100%; animation: osito-asoma .62s cubic-bezier(.3, 1.35, .5, 1) .1s backwards; }
+@keyframes osito-asoma { 0% { opacity: 0; transform: translateY(26px) scale(.86); } 60% { opacity: 1; } 100% { transform: none; } }
 
 /* @fin-apertura */
 /* Celebración: breve, arriba y sin bloquear nada. */
@@ -5787,61 +5775,33 @@ html .oso-ilu .oso-hocico { fill: var(--oso-hocico); }
 .oso-ilu :is(.oso-signo, .oso-zz) { fill: var(--txt3); }
 .oso-ilu .oso-suelo { fill: color-mix(in oklab, var(--s3) 80%, transparent); }
 .oso-ilu .oso-huella-p { fill: var(--txt3); }
-/* (Campamento 69) Lo que llevan los ositos de la interfaz: el farol (su armazón, el vidrio encendido y el halo de su luz) y el lacre. */
-.oso-ilu .oso-farol { fill: #4a3320; }
-.oso-ilu .oso-llama { fill: color-mix(in oklab, var(--naranja) 62%, #ffe08a); }
-.oso-ilu .oso-halo { fill: var(--naranja); opacity: 0.26; }
-.oso-ilu .oso-vidrio { fill: color-mix(in oklab, #4a3320 45%, #cfd6dc); }
-.oso-ilu .oso-cobija { fill: #5b7fa6; }
-.oso-ilu .oso-cobija-b { fill: #e9dcc0; }
-/* El lacre, hacia el granate de los sellos de «Tu historia» (13B: entre su cera y su sombra), no un rojo de aviso. */
-.oso-ilu { --lacre-69: #a12a1b; }
-.oso-ilu .oso-lacre { fill: var(--lacre-69); }
-.oso-ilu .oso-lacre-b { fill: color-mix(in oklab, var(--lacre-69) 66%, #f3d9b0); }
-.oso-ilu .oso-lacre-h { fill: color-mix(in oklab, var(--lacre-69) 62%, #1c0808); }
 /* Dónde van: en el sitio del dibujo de línea de los estados vacíos, arriba del título de la bienvenida y al lado de la invitación. */
 .vacio.con-ilu > .oso-ilu { margin: 0 auto 10px; }
 /* (69 · 4) La carga: el farolero viene andando. Aparece a los 0.45 s (una carga corta no parpadea) y da pasitos solo con «todos». */
 .carga-oso { display: block; width: max-content; margin: 0 auto 8px; }
-.carga-oso .oso-suelo { display: none; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .carga-oso { animation: carga-llega 0.3s ease-out 0.45s backwards; }
 html[data-efectos="todos"] .carga-oso svg { transform-origin: 50% 100%; animation: oso-pasito 0.56s ease-in-out 0.45s infinite; }
 @keyframes carga-llega { from { opacity: 0; transform: translateX(-10px); } }
 .nov-osos:not([hidden]) { display: flex; justify-content: center; margin: -4px 0 4px; }
 .cap-pista:not([hidden]) { display: flex; gap: 14px; align-items: center; }
 @media (max-width: 359px) { .cap-pista:not([hidden]) { flex-direction: column; align-items: flex-start; gap: 6px; } }
-/* El saludo de la bienvenida: el brazo del grande saluda dos veces al abrir y se queda arriba. Solo con «todos» (con «esenciales» o
-   «ninguno», el mismo dibujo, quieto); solo transform. El eje es su hombro: 19.7 % y 85.2 % de la caja del brazo (lo comprueba test_lib
-   con la geometría de SALUDO). */
-.oso-saluda { transform-box: fill-box; transform-origin: 23% 82.3%; }
-html[data-efectos="todos"] .nov-osos .oso-saluda { animation: oso-saluda calc(var(--t-gesto) * 2) var(--t-suave) 0.35s both; }
-@keyframes oso-saluda { 0%, 100% { transform: none; } 14%, 66% { transform: rotate(-16deg); } 28%, 80% { transform: rotate(9deg); } 40%, 52% { transform: rotate(-4deg); } }
+.oso-saluda { transform-box: fill-box; transform-origin: 23% 82.3%; } /* el hombro de SALUDO (arte-osos-poses.js); lo comprueba test_lib */
 /* (Campamento 27) Cuando algo no va: el error de la lista lleva al grande confundido (en el sitio del dibujo, como el estado vacío) y el
    aviso de mantenimiento, al grande dormido a su izquierda. Sin colores de alarma: el texto de siempre. */
 .mant:not([hidden]) { display: flex; gap: 12px; align-items: center; }
-/* (Campamento 28) Según el momento: todo va dibujado y lo enseña el CSS con las marcas de cielo.js; nada se redibuja al cambiar la hora.
-   De 22:00 a 5:00 los despiertos cierran los ojos (data-sueno, aparte del velo de madrugada); en Navidad, el gorro rojo del grande y la
-   bufanda de los otros; las tardes de la época lluviosa, el paraguas plantado al lado; en las fiestas patrias, la banderita. */
+/* (Campamento 28) Según el momento: en los osos en plano todo va dibujado y lo enseña el CSS con las marcas de cielo.js. */
 html .oso-ilu :is(.oso-gorro-nav, .oso-bufanda) { fill: var(--oso-cinta); }
 .oso-ilu .oso-pompon { fill: #fff8e6; stroke: #9d6452; stroke-width: 0.12; paint-order: stroke fill; }
 .oso-ilu .oso-gorro { fill: var(--oso-gorro); fill-rule: evenodd; }
-.oso-ilu .oso-paraguas { fill: var(--oso-celeste); }
-.oso-ilu .oso-bandera { fill: #2f5fae; }
-.oso-ilu .oso-bandera-b { fill: #fffaf3; }
-.oso-ilu :is(.v-navidad, .v-sueno, .v-lluvia, .v-patrias) { display: none; }
+.oso-ilu :is(.v-navidad, .v-sueno) { display: none; }
 html[data-navidad] .oso-ilu .v-navidad, html[data-sueno] .oso-ilu .v-sueno { display: inline; }
 html[data-sueno] .oso-ilu .se-duerme { display: none; }
-html[data-lluvia][data-tarde] .oso-ilu .v-lluvia, html[data-fiesta="patrias"] .oso-ilu .v-patrias { display: inline; }
 /* (Campamento 29) Detalles con cariño. El libro de cumbre: una huella del color de la tinta del cuaderno junto a «Libro de cumbre».
    La tele dormida: los tres durmiendo bajo la hora, muy tenues (la noche de la tele es siempre oscura: sus tonos, los del tema oscuro).
    La tarjeta de la película: la cabina del teleférico a la derecha del texto; con menos de 380 px, más chica y encima. */
 .d-firmas .fi-papel .fi-marca { display: inline-flex; align-items: center; gap: 6px; }
 .d-firmas .oso-huella .oso-huella-p { fill: var(--fi-tinta2); }
-.tvn-caja .oso-ilu { width: min(34vw,39svh); min-width: min(54vw,170px); height: auto; margin-top: .55em; opacity: .42; }
-.oso-ilu .oso-ventana { fill: color-mix(in oklab, #bcd7ea 70%, var(--s1)); }
-.oso-ilu .oso-cabina { fill: var(--oso-cinta); }
-.oso-ilu .oso-techo { fill: var(--oso-marino); }
-.oso-ilu .oso-cable { fill: color-mix(in oklab, var(--txt) 70%, var(--s1)); }
+.tvn-caja .oso-ilu { width: min(26vw,34svh); min-width: min(44vw,150px); height: auto; margin-top: .4em; opacity: .42; background: url("oso-duermen.webp") center / contain no-repeat; }
 .dh-peli:has(> .oso-ilu) { grid-template-columns: minmax(0, 1fr) auto; }
 .dh-peli > .oso-ilu { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 @media (max-width: 379px) { .dh-peli:has(> .oso-ilu) { grid-template-columns: minmax(0, 1fr); } .dh-peli > .oso-ilu { grid-column: 1; grid-row: 1; justify-self: end; width: auto; height: 56px; margin-bottom: -4px; } }
@@ -8141,8 +8101,7 @@ html[data-efectos="todos"][data-lluvia]:is([data-cielo="dia"], [data-cielo="atar
   100% { opacity: 0; transform: translate(-14px, 36px); }
 }
 .tr-pagina { opacity: 0; fill: #fff6cd; transform-origin: 45px 59px; }
-.tr-fuego, .tr-taza, .tr-charco, .tr-paraguas, .tr-mariposa, .tr-escena .oso,
-.oso-pose-duerme .oso, .oso-pose-duermen .oso, .oso-pose-lee .oso, .oso-pose-confundido .oso {
+.tr-fuego, .tr-taza, .tr-charco, .tr-paraguas, .tr-mariposa, .tr-escena .oso, .oso-foto > image {
   transform-origin: 50% 96%; transform-box: fill-box;
 }
 .tr-mariposa { transform-origin: 50% 58%; }
@@ -8177,15 +8136,14 @@ html[data-efectos="todos"] .tr-charco { animation: tr-charco var(--t-gesto) ease
   html[data-efectos="todos"] .tr-polvo { animation: tr-copos var(--pelota); }
   html[data-efectos="todos"] .tr-refugio[data-actividad="nieve"] .oso-saluda { animation: tr-tira var(--pelota); }
 }
-html[data-efectos="todos"] :is(.tr-refugio[data-actividad="fogata"], .oso-pose-duerme, .oso-pose-duermen) .oso {
+html[data-efectos="todos"] :is(.tr-refugio[data-actividad="fogata"] .oso, .oso-pose-duerme > image, .oso-pose-duermen > image) {
   animation: tr-respira calc(var(--t-accion) * 0.85) ease-in-out infinite;
 }
-html[data-efectos="todos"] :is(.tr-refugio[data-actividad="fogata"], .oso-pose-duermen) .oso-chico { animation-delay: -2s; }
-html[data-efectos="todos"] :is(.tr-refugio[data-actividad="fogata"], .oso-pose-duermen) .oso-mameluco { animation-delay: -3.7s; }
-html[data-efectos="todos"] :is(.tr-refugio[data-actividad="lectura"], .oso-pose-lee) .oso {
+html[data-efectos="todos"] .tr-refugio[data-actividad="fogata"] .oso-chico { animation-delay: -2s; }
+html[data-efectos="todos"] .tr-refugio[data-actividad="fogata"] .oso-mameluco { animation-delay: -3.7s; }
+html[data-efectos="todos"] .tr-refugio[data-actividad="lectura"] .oso {
   animation: tr-leer var(--t-accion) ease-in-out infinite;
 }
-html[data-efectos="todos"] .oso-pose-confundido .oso { animation: tr-curioso var(--t-accion) ease-in-out infinite; }
 @keyframes tr-navega {
   0% { transform: translate(-22px, 0); }
   25% { transform: translate(0, 1px); }
@@ -10668,7 +10626,7 @@ html[data-cohetes] .agua-cohetes { display: inline; }
 .op-ojo { transform-box: fill-box; transform-origin: center; }
 .op-cabeza { transform-origin: 72px 100px; }
 .op-mano { transform-origin: 33px 106px; }
-:is(html[data-entrada="clave"],html:has(#l-ver[aria-pressed="true"])) #l-oso .op-mano, #d-privado .op-mano {
+:is(html[data-entrada="clave"],html:has(#l-ver[aria-pressed="true"])) #l-oso .op-mano {
   transform: translate(11px,-43px) rotate(14deg);
 }
 html[data-entrada="usuario"] #l-oso .op-cabeza { transform: rotate(-6deg) translateY(2px); }
@@ -10931,26 +10889,31 @@ html[data-discreto] body > :not(#d-privado), html[data-discreto] body > :not(#d-
 #pr-carga { display:grid; place-content:center; gap:1rem; height:100%; text-align:center; padding:1rem; }
 #pr-cancelar { padding-inline:1em; }
 #pr-paisaje { display:block; width:100%; height:100%; border:none; }
-#pr-arte { position: relative; }
-.pr-noche { display: block; width: 100%; }
-#pr-arte .oso-portada { position: absolute; width: 34%; bottom: 0; left: 33%; }
+/* 452 · Los tres se tapan los ojos (el chiquitín espía). La foto funde hacia el color de la cubierta. */
+#pr-arte { position: relative; line-height: 0; background: #0b1c3c; }
+#pr-arte::after { content: ""; position: absolute; inset: auto 0 -1px; height: 13%; background: linear-gradient(#0e263300, #0e2633); }
+#pr-arte .foto { background-image: url("foto-privado.webp"); width: 100%; height: auto; }
 .pr-texto { text-align: center; padding: 10px 20px 18px; }
 #pr-titulo { font: 630 1.72rem/1.2 var(--serif); }
 #pr-nota { margin: 7px auto 18px; color: #c7dfe4; max-width: 27ch; }
 #pr-abrir { width: 100%; }
 #pr-ambiente { display: grid; place-items: center; margin: 10px 0 0; color: #ffd19a; min-height: var(--toque); text-underline-offset: 4px; }
-@media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"] #d-privado[open] .pr-estrellas { animation: pr-vela 5.4s infinite alternate; }
-  html[data-efectos="todos"] #d-privado[open] .pr-faro { animation: pr-vela 1.4s infinite alternate; }
+@media (min-width: 1000px) and (min-height: 620px) {
+  #d-privado:not(.pr-en-visita) { width: 48rem; border-radius: 28px; }
+  .pr-texto { display: grid; grid-template-columns: minmax(0, 1fr) 16.5rem; column-gap: 28px; align-items: center; text-align: left; padding: 8px 32px 22px; }
+  #pr-titulo { align-self: end; font-size: 2rem; }
+  #pr-nota { align-self: start; margin: 4px 0 0; max-width: none; }
+  #pr-abrir { grid-area: 1 / 2; }
+  #pr-ambiente { grid-area: 2 / 2; margin: 4px 0 0; }
 }
-@keyframes pr-vela { 0% { opacity: .54; } 65% { opacity: .89; } 100% { opacity: 1; } }
 @media (max-height: 540px) and (min-aspect-ratio: 3/2) {
   #d-privado { width: min(90vw,42rem); }
-  .pr-libro { display: grid; grid-template-columns: 40% 60%; align-items: end; }
+  .pr-libro { display: grid; grid-template-columns: 52% 48%; align-items: center; }
   .pr-texto { padding: 14px; }
   #pr-titulo { font-size: 1.25rem; }
-  #pr-arte { align-self: center; }
-  #pr-arte .oso-portada { width: 44%; left: 28%; }
+  #pr-arte, #pr-arte .foto { height: 100%; }
+  #pr-arte::after { inset: 0 -1px 0 auto; width: 9%; height: auto; background: linear-gradient(90deg, #0e263300, #0e2633); }
+  #pr-arte .foto { background-position: 62% 100%; }
   #pr-nota { font-size: .88rem; margin-bottom: 10px; }
 }
 @media print {
@@ -12709,15 +12672,6 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
   #dia-hace-b[hidden] ~ .dia-bloque #dia-tiempo { display:block; aspect-ratio:230/82; margin-top:14px; }
   #dia-tiempo svg { display:block; width:100%; border-radius:12px; }
 }
-.oso-pose-teleferico .tele-sol { fill:#ffc163; }
-.oso-pose-teleferico .tele-cumbres { fill:#358882; }
-.oso-pose-teleferico .tele-adorno { fill:#ffe182; }
-.oso-pose-teleferico .oso-ventana { fill:#1d434f; }
-.oso-pose-teleferico .oso-cabina { fill:#d94c32; }
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"] .dh-peli[data-visible] .oso-pose-teleferico { animation:ed-cabina 5s ease-in-out infinite alternate; }
-}
-@keyframes ed-cabina { from {transform:translate(-4px,1px) rotate(-1deg)} to {transform:translate(4px,-1px) rotate(1.4deg)} }
 
 /* 185 · Dos estampas en la vereda. Las miniaturas también sirven de acceso
    en Historia. Los originales se piden al abrir la colección. */
@@ -13846,13 +13800,11 @@ html[data-ganancia=color] .bm-cuentas [data-signo=negativo] { --bm-tono:var(--ba
 #cm-editor { container-type:inline-size; }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"]:not([data-oculta],[data-discreto]) .cm-vista[data-visible] {
-    & .cm-cabeza { transform-origin:0 -46px; animation:cm-inclina 5.7s ease-in-out infinite; }
     & .cm-visor { animation:cm-astro 8s ease-in-out infinite alternate; }
     & .cm-bote { transform-origin:197px 118px; animation:cm-lago 6s ease-in-out infinite alternate; }
     & .cm-convoy { animation:cm-tren 12s ease-in-out infinite; }
     & .cm-vaho { animation:cm-vuelo 3s ease-out infinite; }
   }
-  @keyframes cm-inclina { 0%,60%,100% { transform:none; } 74%,83% { transform:rotate(6deg); } }
   @keyframes cm-astro { 0%,32%,100% { transform:none; } 49%,75% { transform:rotate(8deg); } }
   @keyframes cm-lago { 0% { transform:translate(-9px,2px) rotate(-3deg); } 100% { transform:translate(12px,-1px) rotate(2deg); } }
   @keyframes cm-tren { 0%,100% { transform:translateX(-10px); } 37%,70% { transform:translateX(11px); } }
@@ -15119,9 +15071,9 @@ html[data-contraste="alto"] :is(#dh-fecha,#dh-hojear,#dh-revivir,.dh-acciones .e
   #l-ctl .l-busca { flex-basis:min(9rem,48%); }
 }
 #l-filtros[aria-expanded=true], #l-chips [aria-pressed=true], #l-periodo:has(#l-mes option:not(:first-child):checked)::before {
-  background:var(--amanecer); color:#2d1909; border-color:transparent; box-shadow:var(--metal);
+  background:var(--txt); color:var(--fondo); border-color:transparent; box-shadow:none;
 }
-#l-periodo:has(#l-mes option:not(:first-child):checked) { color:#2d1909; }
+#l-periodo:has(#l-mes option:not(:first-child):checked) { color:var(--fondo); }
 #l-periodo:has(#l-mes option:not(:first-child):checked)::after { border-color:currentColor; }
 #l-ctl[data-filtros="1"] #l-filtros { border-color:var(--tinta-oro); }
 #l-buscar {
@@ -15755,7 +15707,6 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-oculta],[data-ligero],[data-discreto]) .cm-vista[data-visible] {
     & .cm-humo { animation:cm-humo 5.5s ease-in-out infinite alternate; }
-    & .cm-portada .oso-saluda { animation:oso-saluda 1.4s ease-in-out .35s 2; }
   }
 }
 @keyframes cm-humo { to { opacity:.42; transform:translate(-5px,-3px); } }
@@ -15911,7 +15862,7 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 }
 #cam-t { line-height:1.08; font-size:1.52rem; letter-spacing:-.025em; text-wrap:balance; }
 #cam-cabina { display:grid; place-items:center; }
-#cam-cabina .oso-ilu { width:100%; height:auto; max-width:126px; }
+#cam-cabina .oso-ilu { width:100%; height:auto; max-width:190px; }
 #d-cambios #cam-lista { display:block; padding:0; margin:4px 0; list-style:none; }
 #cam-lista li {
   display:grid; grid-template-columns:auto 1fr; align-items:center;
@@ -15940,7 +15891,7 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 }
 @media (max-width:359px), (max-height:520px) {
   #cam-lista li { padding-block:6px; gap:8px; }
-  #cam-cabina .oso-ilu { max-width:96px; }
+  #cam-cabina .oso-ilu { max-width:132px; }
   #cam-t { font-size:1.35rem; }
   #d-cambios .cam-bot { padding:9px 12px; }
   #d-cambios .cam-bot button { padding-inline:8px; }
@@ -15948,7 +15899,7 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 @media (min-width:680px) and (max-height:520px) {
   #d-cambios { width:min(42rem,calc(100vw - 32px)); --cam-margen:18px; }
   .cam-portada { grid-template-columns:1fr auto; padding-block:5px; }
-  #cam-cabina .oso-ilu { max-width:77px; }
+  #cam-cabina .oso-ilu { max-width:122px; }
   #d-cambios #cam-lista { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 20px; }
   #cam-lista li:nth-child(2) { border-top:none; }
 }
@@ -16097,6 +16048,9 @@ html[data-pestanas]:not([data-tv]) .pestanas button { font-weight: 640; letter-s
   }
   html[data-pestanas][data-boton]:not([data-tv]) { --dock-hueco: 232px; --isla-ancho: 884px; }
   html[data-pestanas]:not([data-tv]) .cuerpo { padding-top: calc(100svh - clamp(620px, 86vh, 880px) + 30px); padding-bottom: calc(var(--dock-total) + 56px); }
+  /* 452 · Ese aire es para que la barra no tape las tarjetas del Resumen al abrir. Las otras pestañas ya se enseñan desde su principio: con él
+     quedaba una franja vacía. El alto mínimo deja subirlas hasta ahí aunque tengan poco. */
+  html[data-pestanas]:not([data-tv]) .cuerpo:not([data-pestana="resumen"]) { padding-top: 34px; min-height: calc(100svh - 48px); align-content: start; }
   html[data-pestanas]:not([data-tv]) .barra {
     position: fixed; z-index: 7; top: auto; bottom: var(--dock-abajo); left: 50%; translate: -50% 0; display: block;
     width: min(var(--isla-ancho), calc(100vw - 96px)); height: var(--dock-h); border-radius: 30px; background: none; box-shadow: none;

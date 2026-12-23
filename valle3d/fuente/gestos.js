@@ -271,7 +271,9 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     od.rotation.set(-sal * 0.2, 0, (cual2 ? 0 : -salto) - sal * 0.16 + abs(co) * 0.03);
     // Parpadeo: cada 3 a 5 segundos; a veces, doble.
     const c0 = 3.4 + (fase * 1.7) % 1.8, u = f % c0, doble = Math.floor(f / c0) % 3 === 0, cierra = max(1 - abs(u - 0.09) / 0.09, doble ? 1 - abs(u - 0.33) / 0.09 : 0, 0);
-    oj.scale.y = 1 - 0.9 * paso(0, 0.8, max(cierra, duerme));
+    const sueno = duerme > 0.9; // con los párpados puestos (osos.js: OJO_Z)
+    oj.rotation.x = sueno ? PI : 0;
+    oj.scale.y = sueno ? 1 : 1 - 0.9 * paso(0, 0.8, max(cierra, duerme));
     // Lo que cuelga de una mano no se tuerce con ella: los globos suben y el hilo cae.
     if (['globero', 'pescador', 'farolero'].includes(quien)) {
       ORO.copy(cu.quaternion).multiply(diestro.hombro.quaternion).multiply(diestro.codo.quaternion).multiply(diestro.mano.quaternion);

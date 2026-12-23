@@ -15,7 +15,7 @@ import { vineta } from './arte-editorial.js';
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
 import { tocarPasos } from './sonido.js';
 import { ico, medalla } from './iconos.js';
-import { pose } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 import { foto } from './foto.js';
 import { cumpleDeHoy, pintarTitulo } from './pintar.js';
 import { $, R, S, esAdmin, reducido, vozLibro } from './estado.js';
@@ -1417,7 +1417,7 @@ function abrirBosques(origen = null) {
   sinCifras.setAttribute('aria-pressed', 'false');
   $('db-lista').setAttribute('aria-expanded', String(!!origen));
   $('db-datos').hidden = !origen;
-  $('db-oso').innerHTML = pose('mochila', { tam: 64, plantar: false });
+  $('db-oso').innerHTML = osito('mochila', { tam: 64 });
   $('db-calendario').replaceChildren(...MES_CORTO.map(mes => nodo('span', null, mes)));
   elegirBosques(origen?.izq ?? album[fin - 1].anio, origen?.der ?? album[fin].anio);
   bosques.showModal();
@@ -1632,7 +1632,7 @@ function activarFechas() {
       <path fill="#ffdf9c" d="M108 46h34l-12 2H98Zm3 6h19l11 2h-41Zm3 8h26l-7 2h-23Z"/>
       <path fill="#0a323b" d="M0 70 60 56 99 70H0ZM129 70 153 53 148 56 161 31 157 32 173 4V70Z"/>
       <path fill="#d58254" d="M34 57H94L107 64H20Z"/>
-      <g transform="translate(46 13)">${pose('mochila',{tam:49,plantar:false})}</g>
+      <g transform="translate(46 13)">${osito('mochila',{tam:49})}</g>
       <path fill="#ffe4a0" d="M113 47h-13l13-15Zm3 0h7l-7-10Z"/><path fill="#c95347" d="M96 49h30l-6 4h-17Z"/>
     </svg>`);
   }
@@ -1772,7 +1772,7 @@ function primeraHistoria() {
   const error=S.errorCarga;
   const mensaje=error ? 'No se pudo cargar la historia.' :
     vozLibro() ? 'El viaje empieza con la primera compra.' : 'El viaje empieza con tu primera compra.';
-  vacio.innerHTML = `${primeraPagina(true)}${pose(error ? 'confundido' : 'mochila', { cumple: cumpleDeHoy() })}<span class="dh-principio">${mensaje}</span>`;
+  vacio.innerHTML = `${primeraPagina(true)}${osito(error ? 'confundido' : 'mochila', { cumple: cumpleDeHoy() })}<span class="dh-principio">${mensaje}</span>`;
   if (error) {
     const boton=nodo('button','secundario','Volver a intentar');
     boton.type='button';

@@ -54,7 +54,7 @@ const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 
   return g;
 };
 /**
- * Una lista de osos: `[{ quien, x, y, ry, t, pose, fase, prendas, manos, da, junto, guarda }]`. `manos`: la postura de cada patita; `da`:
+ * Una lista de osos: `[{ quien, x, y, z, s, ry, t, pose, fase, prendas, manos, da, junto, guarda }]`. `manos`: la postura de cada patita; `da`:
  * `[lado, cosa]`, lo que lleva en ella; `junto`: lo que está a su lado, en sus medidas. `vista` = { an, al, x, y, d, sube, gira }.
  */
 window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.12, gira = 0, k = 1, linea = 0.0014, tapa } = {}) => {
@@ -74,6 +74,8 @@ window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.
   const puestos = lista.map((q) => {
     const o = dame(q.quien, q.fase ?? 0, q.prendas);
     o.obj.position.set(q.x ?? 0, q.y ?? 0, q.z ?? 0).multiplyScalar(K);
+    o.talla ??= o.obj.scale.x;
+    o.obj.scale.setScalar(o.talla * (q.s ?? 1));
     o.obj.rotation.y = q.ry ?? 0;
     const manos = q.manos?.map(toma), puestas = [];
     if (q.guarda) o.guarda(true);

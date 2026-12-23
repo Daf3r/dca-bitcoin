@@ -6,7 +6,7 @@ import { pegado } from './cifras.js';
 import { apacheta, piedrita } from './arte.js';
 import { copiarTexto } from './copiar.js';
 import { ico } from './iconos.js';
-import { osito, pose } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 import { $, R, S, api, esAdmin, normalizar, precioVigente, reducido, vozLibro } from './estado.js';
 import { abrirComprobante } from './comprobante.js';
 import { abrirHoja, esc } from './hoja.js';
@@ -324,7 +324,7 @@ export function pintarLista() {
   if (!hay) {
     // Sin compras, el grande lee; si no se pudieron cargar, se rasca la cabeza (campamentos 26 y 27). Mientras carga, solo el texto.
     // (69 · 4) Mientras carga, el farolero viene andando con su luz (aparece solo si la carga se alarga: sin parpadeos).
-    const ilu = !S.cargado ? `<i class="carga-oso" aria-hidden="true">${osito('farolero', { tam: 56 }).svg}</i>` : pose(S.errorCarga ? 'confundido' : 'lee', { tam: S.errorCarga ? 92 : 96, cumple: cumpleDeHoy() });
+    const ilu = !S.cargado ? `<i class="carga-oso" aria-hidden="true">${osito('farolero', { tam: 72 })}</i>` : osito(S.errorCarga ? 'confundido' : 'lee', { tam: S.errorCarga ? 92 : 96, cumple: cumpleDeHoy() });
     host.innerHTML = `<li class="vacio${ilu ? ' con-ilu' : ''}${!S.cargado ? ' cargando' : ''}">${ilu}${!S.cargado ? 'Cargando compras…' : S.errorCarga ? `<span class="vacio-t">${vozLibro() ? 'No se pudieron cargar las compras.' : 'No se pudieron cargar tus compras.'}</span><span class="vacio-que">Lo anotado sigue guardado en el libro; casi siempre es la conexión.</span><button type="button" class="secundario" id="l-reintentar">Volver a intentar</button>` : ''}</li>`;
     if (S.cargado && !S.errorCarga) {
       const inicio = host.firstElementChild;

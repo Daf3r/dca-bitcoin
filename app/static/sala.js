@@ -5,7 +5,7 @@ import { ilustracionDia } from './arte-almanaque.js';
 import { aniosTronco, entero, fechaCorta, hoyISO } from './lib.js';
 import { postal } from './arte-postal.js';
 import { luna } from './montana.js';
-import { cronista } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 
 export function paginasSala(items, dibujos) {
   const anios = aniosTronco(items,hoyISO());
@@ -63,42 +63,14 @@ export function laminaSala(pagina,quien) {
   // Separar los colores de la postal de los de Historia cuando está montada detrás.
   if (pagina.anio) return postal(pagina.anio,pagina.mes,quien)
     .replaceAll('id="po-', 'id="sala-po-').replaceAll('url(#po-', 'url(#sala-po-');
-  const cielo = window.libroCielo;
-  return kiosco(cielo.navidad(pagina.dia ?? cielo.dia()));
+  return kiosco();
 }
 
 const repetir = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
-// 360 · El encuadre comparte la cara del cronista. En la plaza el pequeño
-// lleva una carta y en el embarcadero el mayor lee su libro al anochecer.
-function vecinoDeSala(x, y, escala, oficio, navidad) {
-  const carta = oficio === 'carta', lee = oficio === 'libro';
-  const quien = carta ? 'chico' : lee ? 'grande' : 'mameluco';
-  const bulto = carta
-    ? `<rect x="104" y="160" width="88" height="49" rx="6" fill="#fff0be" stroke="#c0744c" stroke-width="3"/>
-       <path stroke="#c48451" fill="none" stroke-width="3" d="M106 164l42 26 41-26m-82 41 27-24m29 1 26 24"/>
-       <circle cx="148" cy="187" r="10" fill="#b9342c"/>
-       <path fill="#ffe18a" d="M141 191l5-10 3 6 2-3 4 7Z"/>`
-    : lee
-      ? `<path fill="#a94136" d="M94 158l54 14 54-14v50l-54 10-54-10Z"/>
-         <path fill="#ffdda0" d="M99 154q26 1 49 13 20-13 49-13v45l-49 12-49-12Z"/>
-         <path stroke="#93634e" stroke-width="3" d="M148 167v41m-36-41 25 6m-25 3 21 5m26-8 26-7m-22 14 22-5"/>`
-      : `<path stroke="#744332" stroke-width="9" fill="none" stroke-linecap="round" d="M104 152l16 53m71-53-15 53"/>
-         <path fill="#ffc772" d="M144 169h8v29h-8zm-36-4h13v8h-13zm68 0h13v8h-13z"/>
-         <path stroke="#694335" stroke-width="6" stroke-linecap="round" d="M205 151v79"/>
-         <path stroke="#ffdb89" stroke-width="7" stroke-linecap="round" d="M205 155v12"/>`;
-  return `<g class="sl-vecino oso-ilu" transform="translate(${x} ${y}) scale(${escala}) translate(-148 -232)">
-    <ellipse cx="148" cy="231" rx="69" ry="11" fill="#152733" opacity=".45"/>
-    <path fill="#5d3428" d="M111 204h26v28h-25q-23-1-11-12l10-2Zm48 0h26v14q20 4 9 13h-35Z"/>
-    <path fill="#b56743" d="M108 211h29v8h-29zm51 0h29v8h-29Z"/>
-    ${carta||lee?'':'<rect x="75" y="134" width="58" height="73" rx="16" fill="#a14234" stroke="#762f29" stroke-width="4"/><path stroke="#ffdb85" stroke-width="6" d="M76 153h29m-23 23h14"/>'}
-    ${cronista(navidad,quien)}
-    <path fill="#19475d" d="M114 149Q98 138 86 163T99 193l19-25Zm68 0q20-12 32 13t-17 30l-18-23Z"/>
-    ${bulto}
-    <path fill="#ffeac5" stroke="#d2966c" stroke-width="2.7" d="M91 181a14 14 0 1 0 28 0 14 14 0 1 0-28 0M${lee||carta?177:191} 181a14 14 0 1 0 28 0 14 14 0 1 0-28 0"/>
-  </g>`;
-}
+// 452 · Quien espera en la sala: en la plaza, el maquinista y el cartero; en el embarcadero, el guía lee al anochecer.
+const vecinoDeSala = (x, y, alto, quien, navidad) => `<g class="sl-vecino"><ellipse cx="${x}" cy="${y - 2}" rx="${alto * .34}" ry="${alto * .055}" fill="#152733" opacity=".45"/>${osito(quien, { tam: alto, navidad, pie: [x, y + 2] })}</g>`;
 
-function kiosco(navidad) {
+function kiosco() {
   const bosque = repetir(49,i=>`M${i*15-9} 205v-18l-11 4 7-14 -5 1 9-19 -6 2 8-${10+(i*197)%20} 9 ${10+(i*197)%20} -6-2 9 19 -5-1 7 14 -11 -4Z`);
   const estrellas = repetir(49,i=>`M${(i*97+153)%720} ${(i*i*7)%132}h.2`);
   const farol = (x,y) => `<g transform="translate(${x} ${y})">
@@ -168,8 +140,8 @@ function kiosco(navidad) {
     <path fill="#f5c469" d="M186 244h62v6h-62Z"/>
     <path fill="#3c865b" d="M214 227q-33-4-40-21 22 0 36 11-10-15-7-24 17 6 18 26 9-18 33-13-12 19-40 21Z"/>
     <path fill="#f97954" d="M176 208l-6-11 8 3 3-7 5 14Zm24-5-7-12 8 3 2-7 8 14Zm40 7-2-14 7 5 6-7 1 13Z"/>
-    ${vecinoDeSala(326,287,.49,'viaje',navidad)}
-    ${vecinoDeSala(487,323,.66,'carta',navidad)}
+    ${vecinoDeSala(326,290,100,'mochila')}
+    ${vecinoDeSala(487,325,132,'sobre')}
     <path fill="#252138" d="M0 351H720V420H0Z"/>
     <path stroke="#79504d" stroke-width="10" fill="none" d="M0 349H720M0 400H720"/>
     <path fill="#173541" d="M0 349Q77 387 255 386Q556 430 720 343V420H0Z"/>
@@ -209,7 +181,7 @@ function ribera({epoca,navidad:fiesta},noche) {
   return `<g opacity="${noche?.7:1}">${rama}<g transform="translate(720 0) scale(-.71 .71)">${rama}</g></g>${luces}${hojas}`;
 }
 
-function mirador({h,franja,colores:v,recuerdo=null,conGuia=true,navidad=recuerdo?.navidad}) {
+function mirador({h,franja,colores:v,recuerdo=null,conGuia=true}) {
   const noche = franja==='noche', luz = franja==='dia'?'#c8f3de':'#ffe18a';
   const t = noche ? ((h+6)%24)/12 : Math.min(1,Math.max(0,(h-5)/14));
   const x = Math.round(70+t*580), y = noche && recuerdo ? 43 : Math.round(138-88*Math.sin(Math.PI*t));
@@ -260,7 +232,7 @@ function mirador({h,franja,colores:v,recuerdo=null,conGuia=true,navidad=recuerdo
     <ellipse cx="296" cy="295" rx="11" ry="4" fill="#d19b70"/>
     <path fill="none" stroke="#ffda94" stroke-width="3.5" d="M284 302h23m-23 6h23m0-5q20 28 41 3"/>
     <g fill="${luz}" opacity=".55"><path d="M521 234l13 1-19 1Zm63 4h43l-35 2Zm-14-5h40l-26 2Z"/></g>
-    ${conGuia ? vecinoDeSala(187,342,.65,noche?'libro':'viaje',navidad) : ''}
+    ${conGuia ? vecinoDeSala(187,344,130,noche?'lee':'mochila',recuerdo?.navidad) : ''}
     <path fill="${v['--pino1']}" d="M0 129 49 215 30 209 77 282 51 269 108 347 78 335 96 371 160 364 292 408H0ZM313 408Q482 356 501 375L531 337 550 367 613 291 589 301 652 222 626 235 720 74V408Z"/>
     ${recuerdo ? ribera(recuerdo,noche) : ''}
     <path fill="#ffc36e" d="${repetir(23,i=>`M${(i*131)%716} ${381+i*23%26}l-5-9 6 4 6-5 -4 10Z`)}"/>

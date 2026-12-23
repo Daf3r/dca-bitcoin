@@ -1,4 +1,4 @@
-import { pose } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 
 // Miniaturas del mapa. Una fase nula indica la portada sin meta.
 // Nombres, fechas e importes se escriben como texto fuera de la ilustración.
@@ -179,37 +179,8 @@ export function postalLugar(lugar) {
   </svg>`;
 }
 
-// Un guía con pañuelo, impermeable y brújula. Ningún detalle de la
-// cuenta entra en los dibujos, ni siquiera para las metas compartidas.
-function explorador(familia){
-  const ropa=familia?'#236583':'#266c67',bufanda=familia?'#ff9440':'#ef6846';
-  return `<g class="cm-guia" transform="translate(417 155)">
-    <ellipse fill="#12203a" opacity=".45" rx="42" ry="6"/>
-    <path fill="#422f40" d="M-27-2q-6-7 6-15h39q15 8 8 15h-21l-4-8-5 8Z"/>
-    <path fill="#ab5a3d" d="M-28-4q-3-10 15-13l8 10v3zm57 0q4-10-17-13L6-7v3z"/>
-    <path fill="${ropa}" d="M-31-16q0-32 16-38h33q15 9 13 38-31 9-62 0Z"/>
-    <path fill="#ffdc87" d="M-28-20q26 7 56 0v4q-28 7-56 0z"/>
-    <g class="cm-cabeza">
-      <path fill="${bufanda}" d="M-30-54h60v9l-19 6-22-1-13 16-13-5 10-15Z"/>
-      ${[-28,28].map(x=>`<circle cx="${x}" cy="-91" r="13" fill="#f8c5a1"/><circle cx="${x}" cy="-91" r="8.5" fill="#b66958"/>`).join('')}
-      <path fill="#ecba98" d="M-37-72q1-30 37-30t37 30q5 29-37 29t-37-29Z"/>
-      <path fill="#fff1d3" d="M-36-73q1-29 35-29 33 0 36 28 4 26-34 27-40 1-37-26Z"/>
-      <path fill="${ropa}" d="M-32-89q6-25 32-25t33 25z"/>
-      <path fill="#ebb861" d="M-31-92q33-8 63 0v6h-63z"/>
-      <path fill="${ropa}" d="M-41-85q41-16 83 0-31 7-83 0"/>
-      <path fill="#ffda6f" d="M-7-101l7-7 7 7-7 7Z"/>
-      <ellipse fill="#fffaf1" cy="-61" rx="17" ry="11"/>
-      ${[-1,1].map(k=>`<ellipse cx="${k*24}" cy="-60" rx="6" ry="3" fill="#ff927c"/>
-      <circle cx="${k*16}" cy="-70" r="5" fill="#342337"/><circle cx="${k*16-1.5}" cy="-71.5" r="1.5" fill="#fff"/>`).join('')}
-      <path fill="#382332" d="M-7-65q0-4 7-4t7 4l-7 6Z"/>
-      <path stroke="#382332" fill="none" stroke-width="2.5" stroke-linecap="round" d="M0-61q-2 8-8 3m8-3q2 8 8 3"/>
-    </g>
-    <circle cy="-31" r="14" fill="#f8bc5c" stroke="#9d4939" stroke-width="2"/>
-    <circle cy="-31" r="10" fill="#fff1cd"/>
-    <path fill="#d45437" d="M-5-26l3-7 8-5-4 9z"/><path fill="#234a54" d="M-5-26l3-7 4 4z"/>
-    <path fill="#ffdfbf" d="M-15-38a9 9 0 1 0 .1 0m30 0a9 9 0 1 0 .1 0"/>
-  </g>`;
-}
+// 452 · El maquinista espera junto al refugio. Ningún detalle de la cuenta entra en los dibujos, ni siquiera para las metas compartidas.
+const explorador = () => `<g class="cm-guia"><ellipse cx="417" cy="156" rx="40" ry="6" fill="#12203a" opacity=".45"/>${osito('mochila', { tam: 112, pie: [419, 160] })}</g>`;
 
 // La portada invita a crear la meta. Una vez elegida, el refugio vuelve
 // a la escala del mapa y solo enseña las fases realmente alcanzadas.
@@ -219,7 +190,7 @@ function portadaCumbre(familia) {
     ${arboles.map(([x,y,k],i)=>pino(x,y,k,i%2?'#195452':'#122f45')).join('')}
     <path fill="#ffd999" d="M134 127H158Q150 145 206 148T252 166H186Q186 161 145 155Q107 151 134 127Z"/>
     <g transform="translate(55 -54) scale(1.35)">${obra(familia,3)}</g>
-    <g transform="translate(${familia?286:321} 48)">${pose(familia?'saludan':'lee',{tam:116,plantar:false})}</g>
+    <g transform="translate(${familia?286:321} 48)">${osito(familia?'saludan':'lee',{tam:116})}</g>
     <path d="M9 163l-6-14 14 7 8-11-1 13 15-2-10 10H9ZM436 166l-7-9 11 2 5-11 4 11 11-5 7-9v21Z" fill="#1b5554"/>
     <path fill="#ffd15d" d="M53 149l1-5 6 5 6-5-1 5-5 4zm195 10v-6l6 4 6-5-2 6-4 3z"/>
   </g>`;
@@ -256,7 +227,7 @@ export function cumbreIlustrada(tipo, emblema, fase, destino='mirador') {
       <g data-paraje="${lugar}">${paisajes[lugar]}</g>
       ${obra(familia, fase)}
       ${fase === 4 ? monolito : ''}
-      ${explorador(familia)}`}
+      ${explorador()}`}
     <path fill="#ffdd76" d="M253 147l-6-8 8 3 6-5-1 9ZM280 160l-4-7 7 2 4-7 2 9ZM312 145l-4-8 6 3 5-7 2 11Z"/>
     <path class="cm-confeti" fill="#ffdf77" d="M41 43l6-10 5 11 10 3-11 5-4 10-5-10-10-4ZM171 93l5-11 5 10 12 4-12 4-4 10-5-11-11-3ZM309 47l6-13 5 12 12 4-12 5-4 9-6-10-11-4ZM403 37l6-11 6 11 12 3-11 5-7 12-4-11-12-6Z"/>
   </svg>`;

@@ -110,6 +110,8 @@ function cabeza(m, o) {
       continue;
     }
     m.hueso = OJOS;
+    // Dormido, el hueso da media vuelta: las pupilas quedan dentro de la cabeza y salen estos dos párpados, que hasta entonces esperan ahí.
+    m.sin(() => m.tubo([[-4.3, 0.5], [-2.4, -1.5], [0, -2.2], [2.4, -1.5], [4.3, 0.5]].map(([u, v]) => [x + u, y - v, 2 * OJO_Z - caraZ(x + u, y + v) - 0.45]), 0.92, '#24110f', { n: 6, tramos: 10 }));
     m.sin(() => {
       m.en({ x, y, z: z - 0.3, ry: 0.4 * l, rx: -0.06 }, () => {
         m.pon(new T.SphereGeometry(1, 18, 14), '#24110f', { sx: 4.25, sy: 5.3, sz: 1.9 });
@@ -870,6 +872,8 @@ function base(m, o, ropa) {
   });
   m.hueso = CUERPO;
 }
+/** Por dónde gira el hueso de los ojos, dentro de la cabeza. */
+const OJO_Z = 20;
 // Un trozo «sin contorno»: ojos, bocas y bordados, que ya son línea.
 Modelo.prototype.sin = function (f) {
   const h = this.hueso, n = this.partes.length;
@@ -890,9 +894,10 @@ const materialContorno = () => {
   const m = new T.MeshBasicMaterial({ color: '#5b382e', side: T.BackSide, fog: false });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uGrosor: grosor, uNoche: U.uNoche });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uGrosor;')
-      .replace('#include <project_vertex>', '#ifndef USE_SKINNING\nvec3 objectNormal = normal;\n#endif\nfloat lejos = length((modelViewMatrix*vec4(transformed, 1.)).xyz); transformed += normalize(objectNormal)*min(lejos*uGrosor/length(modelMatrix[0].xyz), 2.6);\n#include <project_vertex>');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNoche;').replace('#include <opaque_fragment>', 'outgoingLight *= mix(1., .42, uNoche);\n#include <opaque_fragment>');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uGrosor;\nvarying float vDeFrente;')
+      .replace('#include <project_vertex>', '#ifndef USE_SKINNING\nvec3 objectNormal = normal;\n#endif\nfloat lejos = length((modelViewMatrix*vec4(transformed, 1.)).xyz); transformed += normalize(objectNormal)*min(lejos*uGrosor/length(modelMatrix[0].xyz), 2.6);\n#include <project_vertex>\nvDeFrente = dot(normalize(normalMatrix*objectNormal), normalize(-mvPosition.xyz));');
+    // En el pliegue de un codo la piel se da la vuelta y su revés parecería contorno: una línea nunca mira de frente.
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNoche;\nvarying float vDeFrente;').replace('#include <opaque_fragment>', 'if (vDeFrente > .2) discard;\noutgoingLight *= mix(1., .42, uNoche);\n#include <opaque_fragment>');
   };
   return m;
 };
@@ -927,6 +932,15 @@ const PRENDAS = {
       // El borde, de peluche: una sola vuelta con ondas suaves.
       m.tubo(Array.from({ length: 49 }, (_, i) => { const a = (i / 48) * 6.2832; return [Math.sin(a) * 21.6, 1.4, Math.cos(a) * 20]; }), (q) => 4.7 + 0.42 * Math.sin(q * 6.2832 * 15), '#fffaf0', { n: 10, tramos: 120 });
       m.esfera(6, '#fffaf0', { x: 26.4, y: 0.4, z: 11, n: 16 });
+    });
+  },
+  /** El gorrito de cumpleaños: un cono a rayas con su pompón, sentado un poco de lado. */
+  bonete(m, dy, [a, b] = ['#f0a216', '#1f7f86']) {
+    m.hueso = CABEZA;
+    m.en({ y: 90 + dy, x: 4, z: 2, rx: -0.06, rz: -0.16 }, () => {
+      m.torno([[13.6, 0], [13.9, 1.2], [9.4, 13], [4.8, 24.6], [0, 33]], (x, y, z) => (Math.floor((Math.atan2(x, z) / 6.2832 + y * 0.022 + 1) * 8) % 2 ? a : b), { n: 64 });
+      m.tubo(Array.from({ length: 37 }, (_, i) => { const t = (i / 36) * 6.2832; return [Math.sin(t) * 13.8, 0.8, Math.cos(t) * 13.8]; }), (q) => 2.2 + 0.4 * Math.sin(q * 6.2832 * 12), '#fffaf0', { n: 8, tramos: 96 });
+      m.esfera(4.6, '#e8573c', { y: 33.4, n: 16 });
     });
   },
   bufanda(m, dy, [a, b] = ['#d9382f', '#fff1dc']) {
@@ -982,7 +996,7 @@ export function oso(quien, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
   const [g, c, art] = molde(quien), dy = art.sentado ? -9 : 0, baja = (p) => [p[0], p[1] + dy, p[2]], [ai, ad] = art.brazos, [deQuien, porDonde] = SUELTOS[quien] ?? [CUERPO, [0, 12, 0]];
   const pata = (l) => (art.sentado ? [11 * l, 13, 4] : [9.6 * l, 19, 0]), pie = (l) => (art.sentado ? [19 * l, 9, 17] : [9.6 * l, 6, 0]);
   const puntos = [
-    [0, 0, 0], [0, 12 + dy, 0], [0, 49 + dy, 0], baja(ai.h.toArray()), baja(ad.h.toArray()), pata(-1), pata(1), [0, 73.2 + dy, 24], baja(porDonde),
+    [0, 0, 0], [0, 12 + dy, 0], [0, 49 + dy, 0], baja(ai.h.toArray()), baja(ad.h.toArray()), pata(-1), pata(1), [0, 73.2 + dy, OJO_Z], baja(porDonde),
     baja(ai.c.toArray()), baja(ad.c.toArray()), baja(ai.f.toArray()), baja(ad.f.toArray()), pie(-1), pie(1), baja(art.orejas[0]), baja(art.orejas[1]),
   ], padre = [-1, 0, 1, 1, 1, 0, 0, 2, deQuien, 3, 4, 9, 10, 5, 6, 2, 2];
   const b = puntos.map(() => new T.Bone());

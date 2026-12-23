@@ -1,7 +1,7 @@
 // 193 · Componer para una pantalla alta. La parte superior queda tranquila
 // para el reloj. El muelle, sus habitantes y las orillas se dibujan a otra escala.
 import {mirador} from './arte-constancia.js';
-import {pose} from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 import {luna} from './montana.js';
 
 const serie=(n,dibujo)=>Array.from({length:n},(_,i)=>dibujo(i)).join('');
@@ -41,7 +41,7 @@ function nocheDeFiesta(svg,portal) {
   <path fill="#0b2036" d="M0 505Q185 578 360 486V648H0Z"/>
   <ellipse cx="180" cy="564" rx="93" ry="19" fill="#315165"/>
   <ellipse cx="180" cy="562" rx="74" ry="13" fill="#bf8c62"/>
-  <g transform="translate(${portal?133:114} 458)">${pose(portal?'lee':'duermen',{tam:112,plantar:false})}</g>
+  <g transform="translate(${portal?133:114} 458)">${osito(portal?'lee':'duermen',{tam:112})}</g>
   <path fill="#061729" d="M0 540Q103 560 150 591Q251 575 360 527V720H0Z"/>
   ${pino(359,610,1.62,'#061729','#164356')}${pino(46,605,.83,'#061729','#1d4955')}
   <path fill="#ffda8a" d="${destellos}"/>`;
@@ -94,7 +94,7 @@ function bahia(h,diaValle) {
   <path fill="${v['--pino0']}" d="M0 410 58 471 217 522 360 469V720H0Z"/>
   <path fill="#533039" d="M12 506H230L283 563H0V536ZM212 537H229V582H212Z"/>
   <path fill="#b96b43" d="M10 506H230L242 519H0ZM0 523H246L260 537H0ZM0 541H264L281 558H0Z"/>
-  <g transform="translate(83 410)">${pose(noche?'lee':dia?'sobre':'mochila',{tam:121,plantar:false})}</g>
+  <g transform="translate(83 410)">${osito(noche?'lee':dia?'sobre':'mochila',{tam:121})}</g>
   <g transform="translate(211 478)">
     <path fill="#583634" d="M-3 0h6v50h-6Z"/>
     <circle fill="url(#cl-farol)" r="34"/>

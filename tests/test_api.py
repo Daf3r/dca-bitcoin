@@ -1825,7 +1825,7 @@ check("showNotification" in cuerpo_sw and "'push'" in cuerpo_sw and "notificatio
 check("addEventListener('fetch'" not in cuerpo_sw and "caches." not in cuerpo_sw, "sin fetch ni caché: no puede servir JS viejo")
 check("./avisos.js?v=" in adm.get("/cuenta.js").get_data(as_text=True), "cuenta.js importa avisos.js con su versión")
 _app_js = adm.get("/app.js").get_data(as_text=True)
-check("import './cuaderno.js?v=" in _app_js and "from './avisar.js?v=" in _app_js and "from './estado.js?v=" in _app_js, "app.js (la entrada) versiona también las importaciones sin nombres")
+check("import './cuaderno.js?v=" in _app_js and "from './tresd.js?v=" in _app_js and "from './estado.js?v=" in _app_js, "app.js (la entrada) versiona también las importaciones sin nombres")
 import glob as _glob
 for _f in sorted(_glob.glob(os.path.join(server.ESTATICOS, "*.js"))):
     _n = os.path.basename(_f)

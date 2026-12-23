@@ -114,10 +114,10 @@ try {
       const kiosco=laminaSala({kiosco:true,dia});
       const lago=paisajeDeFecha(dia,21).html;
       const veces=(obra,nombre)=>obra.split(nombre).length-1;
-      return [veces(kiosco,'sl-vecino'),veces(lago,'sl-vecino'),veces(kiosco,'po-gorro'),veces(lago,'po-gorro')];
+      return [veces(kiosco,'sl-vecino'),veces(lago,'sl-vecino'),veces(kiosco,'<image '),veces(lago,'oso-lee-navidad.webp')];
     });
   });
-  assert.deepEqual(temporadas,[[2,1,0,0],[2,1,2,1],[2,1,2,1],[2,1,0,0]]);
+  assert.deepEqual(temporadas,[[2,1,2,0],[2,1,2,1],[2,1,2,1],[2,1,2,0]]);
   // Girar con el valle, el álbum y el marco automático. Las ventanas
   // normales no reservan el espacio de la cámara ni de los gestos del móvil.
   const cdp=b.browserType().name()==='chromium'?await p.context().newCDPSession(p):null;
@@ -224,7 +224,7 @@ try {
   await p.waitForSelector('html[data-tv-duerme] #tvn-caja svg.oso-pose-duermen');
   const manta=await p.locator('#tvn-caja svg.oso-pose-duermen').evaluate(e=>{
     const r=e.getBoundingClientRect();
-    return r.left>=0 && r.top>=0 && r.right<=innerWidth && r.bottom<=innerHeight && e.getBBox().width>0 && e.getAnimations({subtree:true}).length===0;
+    return r.left>=0 && r.top>=0 && r.right<=innerWidth && r.bottom<=innerHeight && getComputedStyle(e).backgroundImage.includes('oso-duermen.webp') && r.width>90 && e.getAnimations({subtree:true}).length===0;
   });
   assert.ok(manta,'la familia duerme bajo la manta y cabe en pantalla');
   await cerrar();

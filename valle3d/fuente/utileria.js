@@ -151,6 +151,49 @@ export const UTILERIA = {
     g.add(luz, halos([[0, 17, 0, 1.7]], '#ffb04a', 0.42));
     return g;
   },
+  /** Una cobija por los hombros, abierta delante: sigue la espalda de un oso sentado y se arruga abajo. `R`: el ancho. */
+  cobija(R = 34, a = '#4f7f9e', b = '#fff1dc') {
+    const N = 144, M = 40, P = [], I = [], m = new Modelo(), g = new T.BufferGeometry();
+    const perfil = (v) => [15 + (R - 15) * (1 - (1 - Math.min(1, v * 1.7)) ** 2.4) + 3 * v, 50 - 5 * v - 43.6 * v ** 1.25], abre = (v) => 0.1 + 0.62 * v ** 1.5;
+    for (const cara of [0, 1]) for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) {
+      const v = j / M, u = i / N, an = PI / 2 + abre(v) + u * (2 * PI - 2 * abre(v)), [r0, y] = perfil(v);
+      const canto = Math.min(1, Math.min(u, 1 - u) * 9 + 0.12, (1 - v) * 7 + 0.35), r = r0 + v * 1.6 * sin(an * 9) + (cara ? -1 : 1) * 1.15 * Math.sqrt(canto);
+      P.push(cos(an) * r, y, sin(an) * r * 0.86 - 1);
+    }
+    const W = N + 1, V = W * (M + 1);
+    for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const k = j * W + i, q = k + V; I.push(k, k + W, k + 1, k + 1, k + W, k + W + 1, q, q + 1, q + W, q + 1, q + W + 1, q + W); }
+    const une = (x, y) => I.push(x, x + V, y, y, x + V, y + V);
+    for (let j = 0; j < M; j++) { une((j + 1) * W, j * W); une(j * W + N, (j + 1) * W + N); }
+    for (let i = 0; i < N; i++) { une(i, i + 1); une(M * W + i + 1, M * W + i); }
+    g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+    g.setIndex(I);
+    g.computeVertexNormals();
+    m.pon(g, (_x, y) => ((y > 9 && y < 13) || (y > 16.5 && y < 18.2) || y < 3.4 ? b : a));
+    return malla(m);
+  },
+  /** Una zeta de sueño, del grosor de un dedo. */
+  zeta(k = 5, c = CREMA) {
+    const m = new Modelo(), l = [[-k, k, 0], [k, k, 0], [-k, -k, 0], [k, -k, 0]];
+    for (let i = 0; i < 3; i++) m.tubo([l[i], l[i + 1]], k * 0.24, c, { n: 10, tramos: 1 });
+    for (const q of l) m.esfera(k * 0.24, c, { x: q[0], y: q[1], n: 12 });
+    return malla(m);
+  },
+  pregunta(k = 9, c = NARANJA) {
+    const m = new Modelo(), l = Array.from({ length: 15 }, (_, i) => { const a = PI - (i / 14) * PI * 1.42; return [cos(a) * 0.62 * k, (0.72 + sin(a) * 0.62) * k, 0]; });
+    l.push([0, -0.06 * k, 0], [0, -0.34 * k, 0]);
+    m.tubo(l, k * 0.2, c, { n: 12, tramos: 40 }).esfera(k * 0.2, c, { x: l[0][0], y: l[0][1], n: 14 }).esfera(k * 0.2, c, { y: -0.34 * k, n: 14 }).esfera(k * 0.24, c, { y: -0.86 * k, n: 18 });
+    return malla(m);
+  },
+  /** Un libro abierto que se lee de pie o sentado: las tapas hacia fuera, las hojas hacia el oso. */
+  lectura(c = '#b3322e') {
+    const m = new Modelo();
+    for (const k of [-1, 1]) m.en({ ry: -0.3 * k, x: 0 }, () => {
+      m.bloque(20, 26, 1.4, c, { x: 10 * k, r: 0.6 }).bloque(18.4, 24, 2.4, '#fff8ea', { x: 9.4 * k, z: -1.6, r: 0.6 });
+    });
+    m.bloque(3, 26, 2, '#8f2422', { z: 0.4, r: 0.9 });
+    m.en({ x: 10, z: 3.4, ry: -0.3, s: 1 }, () => m.torno([[0, 0], [4.6, 0], [4.6, 0.7], [0, 0.7]], ORO, { rx: PI / 2, n: 30 }));
+    return malla(m);
+  },
   /** La punta queda en el origen; el lápiz sube por Y. */
   lapiz() {
     const m = new Modelo();

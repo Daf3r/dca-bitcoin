@@ -7487,7 +7487,7 @@ try {
     } finally {
       vac.parar();
     }
-    // La bienvenida de quien solo mira: los tres saludan arriba del título, solo si cabe; el brazo saluda solo con «todos».
+    // La bienvenida de quien solo mira: los tres saludan arriba del título, solo si cabe.
     const anio = await servidor('anio');
     try {
       for (const [w, h, ef, letra] of [[390, 844, 'todos', ''], [360, 640, 'ninguno', ''], [320, 568, 'todos', ''], [390, 844, 'todos', 'muy-grande']]) {
@@ -7496,14 +7496,12 @@ try {
         await t.p.waitForTimeout(1700);
         const r = await t.p.evaluate(() => {
           const d = document.getElementById('d-novedades'), o = document.getElementById('nov-osos'), s = o.querySelector('svg.oso-pose-saludan'), b = document.getElementById('nov-ok').getBoundingClientRect();
-          const brazo = s?.querySelector('.oso-saluda');
-          return { ve: !o.hidden && Boolean(s), aria: s?.getAttribute('aria-hidden'), cabe: d.scrollHeight <= d.clientHeight + 1, boton: b.bottom <= innerHeight && b.top >= 0, anim: brazo ? getComputedStyle(brazo).animationName : null, titulo: document.getElementById('nov-titulo').textContent, antes: o.nextElementSibling?.id };
+          return { ve: !o.hidden && Boolean(s), aria: s?.getAttribute('aria-hidden'), cabe: d.scrollHeight <= d.clientHeight + 1, boton: b.bottom <= innerHeight && b.top >= 0, titulo: document.getElementById('nov-titulo').textContent, antes: o.nextElementSibling?.id };
         });
         const caso = `${w}×${h}, efectos ${ef}${letra ? `, letra ${letra}` : ''}`;
         ok(r.titulo === 'Así va el libro' && r.boton && (!r.ve || r.cabe), `26 bienvenida (${caso}): «Entendido» a la vista y, con los osos, cabe sin desplazarse (osos ${r.ve}, cabe ${r.cabe})`);
         if (w >= 360 && !letra) ok(r.ve && r.aria === 'true' && r.antes === 'nov-titulo', `26 bienvenida (${caso}): los tres saludan arriba del título, decorativos`);
         if (w === 320) ok(!r.ve, `26 bienvenida (${caso}): no caben, así que no salen`);
-        if (r.ve) ok(r.anim === (ef === 'todos' ? 'oso-saluda' : 'none'), `26 bienvenida (${caso}): el brazo ${ef === 'todos' ? 'saluda' : 'se queda quieto'} (${r.anim})`);
         await t.ctx.close();
       }
     } finally {
@@ -7526,13 +7524,13 @@ try {
     } finally {
       hoy.parar();
     }
-    // La guía de estilo: las ocho poses y la huella, cada una con su nombre.
+    // La guía de estilo: los doce ositos y la huella, cada uno con su nombre.
     const g = await servidor('anio');
     try {
       const t = await entrar(navegador, g, ADMIN, { hora: 12 }, conLs());
       await t.p.goto(`${g.url}/guia`, { waitUntil: 'networkidle' });
       const r = await t.p.evaluate(() => [...document.querySelectorAll('#guia-osos li')].map((li) => [li.querySelector('svg.oso-ilu')?.getAttribute('aria-hidden'), li.innerText.trim()]));
-      ok(r.length === 13 && r.every(([a, n]) => a === 'true' && n.length > 2) && r[8][1] === 'La huella' && r.slice(9).every(([, n]) => /farolero|sella/i.test(n)), `26 guía: las poses y la huella con su nombre, y (69) el farolero y el que sella (${r.map((x) => x[1]).join(', ')})`);
+      ok(r.length === 13 && r.every(([a, n]) => a === 'true' && n.length > 2) && new Set(r.map(([, n]) => n)).size === 13 && r[12][1] === 'La huella', `26 guía: los doce ositos y la huella, cada uno con su nombre (${r.map((x) => x[1]).join(', ')})`);
       ok(t.consola.length === 0, `26 guía: consola limpia (${t.consola.slice(0, 2)})`);
       await t.ctx.close();
     } finally {
@@ -7592,27 +7590,20 @@ try {
     }
   });
 
-  // ---------------------------------------------------------------- campamento 28: según el momento (los osos de la interfaz se duermen, se abrigan, sacan el paraguas, la banderita y el gorrito)
+  // ---------------------------------------------------------------- campamento 28: según el momento (los ositos de la interfaz se duermen, se abrigan y estrenan gorrito)
   await bloque(async () => {
     const conLs = (x = {}) => [(o) => { try { localStorage.setItem('libro.avisos.preguntado', '1'); for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } }, x];
     const cerrar = async (p) => { for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
-    /** Qué se ve del grande que lee en la lista sin compras (todo va dibujado: el CSS enseña lo que toca). */
-    const lee = (p) => p.evaluate(() => {
-      const s = document.querySelector('#lista .vacio svg.oso-pose-lee');
-      const ve = (sel) => [...(s?.querySelectorAll(sel) ?? [])].some((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e.parentElement).display !== 'none');
-      return { hay: Boolean(s), abiertos: ve('.oso-ojos'), dormido: ve('.oso-ojos-zz') && ve('.oso-zz'), gorro: ve('.oso-gorro-nav'), gorrito: ve('.oso-gorro'), paraguas: ve('.oso-paraguas'), bandera: ve('.oso-bandera') };
-    });
+    /** Qué retrato lleva el que lee en la lista sin compras (`ositos.js` elige al pintar). */
+    const lee = (p) => p.evaluate(() => { const s = document.querySelector('#lista .vacio svg.oso-pose-lee'); return { hay: Boolean(s), lleva: s?.dataset.lleva ?? '', foto: s?.querySelector('image').getAttribute('href').match(/oso-[a-z-]+/)?.[0] }; });
     const vac = await servidor('vacio');
     try {
       const casos = [
-        ['un día cualquiera, 12 h', '2026-11-25', 12, {}, { abiertos: true, dormido: false, gorro: false, paraguas: false, bandera: false }],
-        ['de madrugada con el velo apagado, 23 h', '2026-11-25', 23, { 'libro.madrugada': '0' }, { abiertos: false, dormido: true }],
-        ['a las 5 ya despierto', '2026-11-25', 5, {}, { abiertos: true, dormido: false }],
-        ['Nochebuena', '2026-12-24', 12, {}, { gorro: true, paraguas: false }],
-        ['una tarde de lluvia, 15 h', '2026-07-10', 15, {}, { paraguas: true, bandera: false }],
-        ['la misma noche de lluvia, 19 h', '2026-07-10', 19, {}, { paraguas: false }],
-        ['una tarde de la época seca, 15 h', '2026-02-10', 15, {}, { paraguas: false }],
-        ['el 15 de septiembre', '2026-09-15', 12, {}, { bandera: true }],
+        ['un día cualquiera, 12 h', '2026-11-25', 12, {}, { lleva: '', foto: 'oso-lee' }],
+        ['de madrugada con el velo apagado, 23 h', '2026-11-25', 23, { 'libro.madrugada': '0' }, { lleva: 'sueno', foto: 'oso-lee-sueno' }],
+        ['a las 5 ya despierto', '2026-11-25', 5, {}, { lleva: '' }],
+        ['Nochebuena', '2026-12-24', 12, {}, { lleva: 'navidad', foto: 'oso-lee-navidad' }],
+        ['una tarde de lluvia, 15 h', '2026-07-10', 15, {}, { lleva: '' }],
       ];
       for (const [caso, dia, hora, extra, espera] of casos) {
         const t = await entrar(navegador, vac, ADMIN, { hora }, conLs({ 'libro.dia': dia, ...extra }));
@@ -7627,7 +7618,7 @@ try {
       await t.p.evaluate(() => fetch('/api/yo/cumple', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ cumple: '12-02' }) }));
       await t.p.reload({ waitUntil: 'networkidle' }); await t.p.waitForTimeout(2600); await cerrar(t.p);
       const r = await lee(t.p);
-      ok(r.gorrito && !r.gorro, `28 un cumpleaños en diciembre: el gorrito y no el gorro de Navidad (${JSON.stringify(r)})`);
+      ok(r.lleva === 'cumple' && r.foto === 'oso-lee-cumple', `28 un cumpleaños en diciembre: el gorrito y no el gorro de Navidad (${JSON.stringify(r)})`);
       await t.ctx.close();
     } finally {
       vac.parar();
@@ -7675,18 +7666,18 @@ try {
         ok(r.duerme && r.hay && r.una === 1 && r.op > 0.3 && r.op < 0.5 && r.abajo, `29 la tele dormida: los tres durmiendo bajo la hora, tenues (${JSON.stringify(r)})`);
         await t.ctx.close();
       }
-      // La tarjeta de la película: la cabina del teleférico, sin tocar el botón ni desbordar, en el teléfono y en escritorio.
+      // La tarjeta de la película: la foto de la montaña, sin tocar el botón ni desbordar, en el teléfono y en escritorio.
       for (const [w, h] of [[320, 640], [390, 844], [768, 1024], [1440, 900]]) {
         const t = await entrar(navegador, anio, ADMIN, { hora: 12, viewport: { width: w, height: h } }, conLs());
         await cerrar(t.p);
         await t.p.click('#cuenta-btn'); await tocarAjuste(t.p, '#dc-historia-btn');
         await t.p.waitForSelector('#dh-peli:not([hidden])', { timeout: 6000 }); await t.p.waitForTimeout(300);
         const r = await t.p.evaluate(() => {
-          const c = document.getElementById('dh-peli'), s = c.querySelector(':scope > svg.oso-pose-teleferico'), b = document.getElementById('dh-peli-ver').getBoundingClientRect(), q = c.getBoundingClientRect(), a = s?.getBoundingClientRect();
+          const c = document.getElementById('dh-peli'), s = c.querySelector(':scope > svg.foto-pelicula'), b = document.getElementById('dh-peli-ver').getBoundingClientRect(), q = c.getBoundingClientRect(), a = s?.getBoundingClientRect();
           const cruza = a && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
           return { hay: Boolean(s) && s.getAttribute('aria-hidden') === 'true', boton: Math.round(b.height), dentro: a ? a.left >= q.left && a.right <= q.right + 0.5 && b.right <= q.right + 0.5 : false, cruza, ancho: document.documentElement.scrollWidth <= innerWidth, una: c.querySelectorAll('svg.oso-ilu').length };
         });
-        ok(r.hay && r.una === 1 && r.boton >= 48 && r.dentro && !r.cruza && r.ancho, `29 la película a ${w} px: la cabina dentro de la tarjeta, sin tocar «Ver la película» (${r.boton} px)`);
+        ok(r.hay && r.una === 1 && r.boton >= 48 && r.dentro && !r.cruza && r.ancho, `29 la película a ${w} px: la foto dentro de la tarjeta, sin tocar «Ver la película» (${r.boton} px)`);
         await t.ctx.close();
       }
     } finally {
@@ -9075,8 +9066,8 @@ try {
       ['.tr-humo', 'tr-chimenea', '4.98s'], ['.tr-nubes', 'tr-brisa', '22s'], ['.tr-ondas', 'tr-brisa', '4.62s'],
       ['.tr-llovizna', 'tr-gotas', '1.6s'], ['.tr-bote', 'tr-navega', '27.2s'], ['.tr-pagina', 'tr-hoja', '6s'],
       ['.tr-fuego', 'tr-llama', '1.008s'], ['.tr-chispas', 'tr-chimenea', '1.84s'], ['.tr-paraguas', 'tr-cubrir', '4.2s'],
-      ['.tr-charco', 'tr-charco', '1.6s'], ['.tr-aleteo', 'tr-alas', '0.208s'], ['.oso-pose-duerme,', 'tr-respira', '5.1s'],
-      ['.oso-pose-lee) .oso', 'tr-leer', '6s'], ['.oso-pose-confundido .oso', 'tr-curioso', '6s'], ['.tr-ala', 'tr-ala', '0.16s'],
+      ['.tr-charco', 'tr-charco', '1.6s'], ['.tr-aleteo', 'tr-alas', '0.208s'], ['.oso-pose-duerme > image', 'tr-respira', '5.1s'],
+      ['[data-actividad="lectura"] .oso', 'tr-leer', '6s'], ['.tr-ala', 'tr-ala', '0.16s'],
       ['.tr-riega', 'tr-chorro', '0.8s'], ['.cm-vista[data-fiesta] .cm-hito', 'cm-alzar', '1.25s'],
       // (Campamento 60) El nodo: el toque de la campana, la caída del último bloque y los farolitos del millón (dos reglas llevan solo la curva)
       ['.red.llega .em-mece', 'red-mece', '1.1s'], ['.red.llega .rh-ultimo', 'red-cae', '0.5s'], ['svg.v-capa-campana.suena', 'red-campana', '2.4s'], ['svg.red-ondas', 'red-onda', '2.4s'], ['svg.red-luz-capa', 'red-luz', '2.4s'], ['svg.red-faroles', 'fiesta-sube', '9s'], ['svg.tv-camino.llega .rh-ultimo', 'tc-aparece', '0.5s'],
@@ -9094,7 +9085,7 @@ try {
       ['.pp-bandera', 'pp-ondea', '6.5s'], ['.pp-bandera:nth-child(2n)', '', '5.6s'], ['[data-cohetes] .chispa', 'chispa', '2.2s'], ['.volcancito:nth-child(2) .chispa', '', '2.5s'], ['.sb-sube', 'silba', '5.5s'], ['.sb-estallido', 'estalla', '5.5s'],
       ['.moneda-gira', 'moneda-gira', '2.6s'], ['.moneda-brillo', 'moneda-brillo', '2.6s'], ['.lago-moneda.hunde', 'moneda-hunde', '2.6s'],
       ['.v-hu', 'v-humo', '16s'], ['.v-hu-b', '', '18s'], ['.v-cy-remo', 'v-remo', '4.2s'], ['.v-pis', 'v-pis', '10s'], ['.v-pis-r2', '', '13s'], ['.v-pis-r3', '', '9s'],
-      ['.osos.salta .oso', 'oso-salta', '1.8s'], ['.osos.salta .oso-pie', 'oso-pie', '1.8s'], ['.nov-osos .oso-saluda', 'oso-saluda', '3.2s'], ['[data-efectos="todos"] .oso-tu', 'tu-respira', '4.8s'], ['#m-yo.anda.sola .oso-tu', '', '0.55s'],
+      ['.osos.salta .oso', 'oso-salta', '1.8s'], ['.osos.salta .oso-pie', 'oso-pie', '1.8s'], ['[data-efectos="todos"] .oso-tu', 'tu-respira', '4.8s'], ['#m-yo.anda.sola .oso-tu', '', '0.55s'],
       ['svg.v-capa-gallina', 'gallina-pica', '3.6s'], ['svg.v-actor-barre', 'vo-barre', '7.2s'], ['svg.v-actor-pelota', 'vo-bota', '9s'], ['svg.v-actor-brinda', 'vo-brinda', '3.2s'], ['svg.v-actor-chispea', 'vo-chispea', '1.8s'],
       // (Campamento 59) La fiesta del hito: la campana late una vez por toque, los farolitos suben (fiesta.js les pone lo que dura su
       // tramo del guion) y cada cohete estalla.
@@ -10510,7 +10501,7 @@ try {
       m = await dedo(300, 0, 120, 0, { sel: '#dh-vistas button' });
       await a.p.waitForTimeout(300);
       ok(!m.marca && await pestana() === 'historia', '69·deslizar: sobre una fila que ya se desliza de lado (las vistas de «Historia») no cambia de pestaña');
-      // ---- (2) Al guardar, el oso sella el libro: el aviso de lo recién anotado llega con el oso y su sello de lacre con la huella
+      // ---- (2) Al guardar, el aviso de lo recién anotado llega con el guía asomado y su moneda (452)
       await a.p.click('#pestanas [data-pestana="resumen"]');
       await a.p.click('#anotar');
       await a.p.waitForSelector('#hoja.abierta');
@@ -10518,8 +10509,8 @@ try {
       await guardarYCerrarHoja(a.p);
       await a.p.waitForSelector('#aviso:not([hidden])', { timeout: 15_000 });
       const se = await a.p.evaluate(() => { const c = document.getElementById('aviso'), s = document.getElementById('aviso-sello'), r = s.getBoundingClientRect(), cr = c.getBoundingClientRect(), b = document.getElementById('aviso-btn').getBoundingClientRect(), t = document.getElementById('aviso-txt').getBoundingClientRect(), pisa = (x) => !(r.right <= x.left || r.left >= x.right || r.bottom <= x.top || r.top >= x.bottom);
-        return { visto: !s.hidden && r.width > 30, oculto: s.getAttribute('aria-hidden'), lacre: !!s.querySelector('.osito-lacre .oso-lacre-h'), anim: getComputedStyle(s.querySelector('.osito-lacre')).animationName, dentro: r.left >= cr.left && r.right <= cr.right && r.bottom <= cr.bottom + 1, pisaBoton: pisa(b), pisaTexto: pisa(t), texto: c.innerText, estilo: s.querySelectorAll('[style]').length, sobreDock: cr.bottom < document.querySelector('.pe-oso-v').getBoundingClientRect().top + 8 }; });
-      ok(se.visto && se.oculto === 'true' && se.lacre && se.anim === 'sello-cae' && se.estilo === 0, `69·sello: lo recién anotado llega con el oso y su sello de lacre con la huella, decorativo (${JSON.stringify(se)})`);
+        return { visto: !s.hidden && r.width > 30, oculto: s.getAttribute('aria-hidden'), guia: !!s.querySelector(':scope > .oso-pose-sella image'), anim: getComputedStyle(s.firstElementChild).animationName, dentro: r.left >= cr.left - 1 && r.right <= cr.right && r.bottom <= cr.bottom + 1 && r.top > cr.top - 46, pisaBoton: pisa(b), pisaTexto: pisa(t), texto: c.innerText, estilo: s.querySelectorAll('[style]').length, sobreDock: cr.bottom < document.querySelector('.pe-oso-v').getBoundingClientRect().top + 8 }; });
+      ok(se.visto && se.oculto === 'true' && se.guia && se.anim === 'osito-asoma' && se.estilo === 0, `69·sello: lo recién anotado llega con el guía asomado y su moneda, decorativo (${JSON.stringify(se)})`);
       ok(se.dentro && !se.pisaBoton && !se.pisaTexto && /Anotado: \+25,000 sats/.test(se.texto) && /Deshacer/.test(se.texto) && se.sobreDock, '69·sello: cabe en el aviso sin pisar el texto ni «Deshacer», y el aviso queda sobre el farolero');
       await a.p.click('#aviso-btn');
       await a.p.waitForFunction(() => /Deshecho/.test(document.getElementById('aviso').innerText), null, { timeout: 10_000 });

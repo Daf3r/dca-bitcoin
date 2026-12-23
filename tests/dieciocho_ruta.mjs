@@ -333,7 +333,7 @@ async function comprobarNovedades(p) {
   const inicio=await situacion();
   assert(inicio.principio && inicio.visible && inicio.ancho && inicio.plegado,JSON.stringify(inicio));
   if([390,844].includes(p.viewportSize().width))assert(inicio.cabe);
-  const cabina=p.locator('#cam-cabina .oso-pose-teleferico');
+  const cabina=p.locator('#cam-cabina .oso-pose-saludan');
   assert(await cabina.isVisible());
   assert.equal(await cabina.evaluate(v=>getComputedStyle(v).animationName),'none');
   const items=await p.locator('#cam-lista li').allTextContents();

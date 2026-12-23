@@ -1,14 +1,15 @@
 // 79 · Cuatro vistas a pie de calle. Los colores de la casa son los
 // mismos del primer tejado y fachada del pueblo en la portada.
 import { FIGURAS_CIELO } from './arte.js';
-import { pose, paseoFamiliar } from './arte-osos-poses.js';
+import { paseoFamiliar } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 import { adornosDeCalle, mesaDePlaza, pinoDePlaza, puestoNavideno } from './arte-navidad.js';
 import { juntoAlBuzon, oficioPlaza, patio, puesto } from './arte-oficios.js';
 import { svgVecinos } from './arte-vecinos.js';
 import { hitoEnPlaza, motivo } from './arte-almanaque.js';
 
 const repetir = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
-const oso = (x, y, h, nombre) => `<g transform="translate(${x} ${y})">${pose(nombre, { tam: h, plantar: false })}</g>`;
+const oso = (x, y, h, nombre) => `<g transform="translate(${x} ${y})">${osito(nombre, { tam: h })}</g>`;
 
 // La misma figura que sobre la montaña, en el claro entre el volcán y
 // la luna. Un solo trazo para todas sus estrellas, sin sortear posiciones.

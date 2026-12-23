@@ -1,5 +1,5 @@
 // Osos del archivo. La ilustración no recibe los movimientos ni los nombres.
-import { pose } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 
 export function archivo(tarea) {
   const buscar = tarea === 'buscar';
@@ -22,7 +22,7 @@ export function archivo(tarea) {
     <path fill="none" stroke="#fff1bf" stroke-width="3" d="M73 56 79 60 86 50"/></g>`;
   return `<svg class="ar-oso ar-${tarea}" aria-hidden="true" focusable="false" viewBox="0 0 110 84">
     <ellipse cx="55" cy="77" rx="49" ry="5" fill="currentColor" opacity=".1"/>
-    <g transform="translate(1 5)">${pose(buscar || tarea === 'listo' ? 'lee' : 'mochila', { tam:76, plantar:false })}</g>
+    <g transform="translate(1 5)">${osito(buscar || tarea === 'listo' ? 'lee' : 'mochila', { tam:76 })}</g>
     ${buscar ? carpeta : tarea === 'wallet' ? cartera : libro}
   </svg>`;
 }

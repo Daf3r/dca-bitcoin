@@ -1,6 +1,6 @@
 import { $, S, api } from './estado.js';
 import { ofrecerAvisos } from './cuenta.js';
-import { teleferico } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js';
 
 // «Qué hay de nuevo» (idea 158): tras una actualización, una tarjeta breve (una sola vez por persona) cuenta qué cambió. No es una ayuda:
@@ -731,7 +731,7 @@ export function mostrarCambios() {
     return ul;
   }));
   const cabina = $('cam-cabina');
-  if (!cabina.firstElementChild) cabina.innerHTML = teleferico();
+  if (!cabina.firstElementChild) cabina.innerHTML = osito('saludan', { tam: 120 });
   pintarOirCam();
   dCam.showModal();
   $('cam-cuerpo').scrollTop = 0;

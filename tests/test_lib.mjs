@@ -2221,45 +2221,43 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   ok(!/NaN|undefined/.test(lacre(1e8)) && lacre(1e8).match(/<[a-z]/g).length === lacre(1e9).match(/<[a-z]/g).length, 'osos: el lacre de 1 BTC tiene los mismos nodos que los demás y sin NaN');
 }
 
-// Campamento 26 · Los osos en la interfaz: las poses son SVG decorativos y puros, sin estilos en línea, con las piezas de la cumbre.
+// Campamentos 26 y 452 · Los osos en la interfaz: los sueltos son retratos en 3D (`ositos.js`) dentro de un SVG decorativo; en plano quedan los que viven dentro de otro dibujo.
 {
+  const { NOMBRES_OSITOS, osito } = await import('../app/static/ositos.js');
+  ok(NOMBRES_OSITOS.join() === 'lee,mochila,sobre,saludan,confundido,duerme,duermen,celebra,sella,cobija,farolero,invita', `ositos: los doce, en el orden de la guía (${NOMBRES_OSITOS})`);
+  /** El ancho y el alto de un webp con transparencia (VP8X). */
+  const medida = (archivo) => { const b = fs.readFileSync(new URL(`../app/static/${archivo}`, import.meta.url)); return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1, b.length]; };
+  const usados = new Set();
+  for (const nombre of NOMBRES_OSITOS) {
+    for (const [marca, hoy, como] of [['', {}, {}], ['navidad', { navidad: '' }, {}], ['sueno', { sueno: '' }, {}], ['cumple', { navidad: '', sueno: '' }, { cumple: true }]]) {
+      globalThis.document = { documentElement: { dataset: hoy } };
+      const s = osito(nombre, { tam: 90, ...como });
+      const [, archivo, an, al] = s.match(/<image href="[^"]*\/(oso-[a-z-]+\.webp)[^"]*" width="(\d+)" height="(\d+)"\/>/) ?? [];
+      const [w, h, pesa] = medida(archivo);
+      usados.add(archivo);
+      ok(s.startsWith(`<svg class="oso-ilu oso-foto oso-pose-${nombre}"`) && s.includes('aria-hidden="true"') && s.includes('focusable="false"') && s.includes('height="90"') && !/style=|NaN|undefined/.test(s), `ositos: ${nombre}${marca && ` (${marca})`} es un <svg> decorativo con su alto`);
+      ok(w === Number(an) && h === Number(al) && s.includes(`viewBox="0 0 ${w} ${h}"`) && pesa < 40_000, `ositos: ${archivo} mide lo que dice el módulo (${w} × ${h}, ${Math.round(pesa / 1000)} KB)`);
+      const suya = archivo === `oso-${nombre}-${marca}.webp`;
+      ok(s.includes(`data-lleva="${marca}"`) === suya || !marca, `ositos: ${nombre} ${suya ? 'cambia' : 'no cambia'} con «${marca || 'un día cualquiera'}»`);
+    }
+  }
+  delete globalThis.document;
+  const hay = fs.readdirSync(new URL('../app/static/', import.meta.url)).filter((f) => /^oso-.*\.webp$/.test(f));
+  ok(hay.length === usados.size && hay.every((f) => usados.has(f)), `ositos: cada retrato se usa y ninguno falta (${hay.length})`);
+  ok(osito('no-existe') === '', 'ositos: un nombre que no existe no dibuja nada');
+  ok(/ x="70" y="0" width="60" height="90"/.test(osito('lee', { tam: 90, pie: [100, 90] })), 'ositos: con `pie`, el osito se para en ese punto del dibujo');
+
   const P = await import('../app/static/arte-osos-poses.js');
   const { PARTES } = await import('../app/static/arte-osos.js');
   const nodos = (s) => (s.match(/<(svg|g|path)\b/g) || []).length;
-  ok(P.NOMBRES_POSES.join() === 'lee,mochila,saludan,sobre,confundido,duerme,duermen,celebra', `poses: las ocho, en el orden de la guía (${P.NOMBRES_POSES})`);
-  for (const nombre of P.NOMBRES_POSES) {
-    const s = P.pose(nombre, { tam: 84 });
-    const vb = s.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
-    const clases = [...s.matchAll(/<path class="([^"]+)"/g)].map((m) => m[1]);
-    ok(s.startsWith(`<svg class="oso-ilu oso-pose-${nombre}" `) && s.includes('aria-hidden="true"') && s.includes('focusable="false"') && s.includes('height="84"'), `poses: ${nombre} es un <svg> decorativo con su clase y su alto`);
-    ok(!/style=|fill=|NaN|undefined/.test(s) && vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 0 && vb[3] > 0, `poses: ${nombre} sin estilos en línea, sin NaN y con su viewBox`);
-    ok(clases.length > 0 && clases.every((c) => /^oso-[a-z-]+( v-(navidad|sueno)| se-duerme)?$/.test(c)) && clases.includes('oso-luz') && clases.includes('oso-hocico') && clases.includes('oso-suelo'), `poses: ${nombre} pinta con las clases oso-… (${new Set(clases).size} tonos)`);
-    ok(nodos(s) <= 44, `poses: ${nombre}, ${nodos(s)} nodos con lo de temporada (≤ 44)`);
-  }
-  ok(P.pose('no-existe') === '', 'poses: un nombre que no existe no dibuja nada');
-  // (Campamento 28) Lo de temporada va dibujado siempre (el CSS lo enseña); el gorrito de cumpleaños, solo si se pide.
-  const despiertos = ['lee', 'mochila', 'sobre'];
-  for (const nombre of P.NOMBRES_POSES) {
-    const s = P.pose(nombre), c = P.pose(nombre, { cumple: true }), sin = P.pose(nombre, { plantar: false });
-    const otros = (s.match(/class="oso oso-(chico|mameluco)"/g) || []).length;
-    ok(s.includes('oso-gorro-nav v-navidad') && (s.match(/oso-bufanda v-navidad/g) || []).length === otros, `poses: ${nombre} en Navidad, el gorro rojo del grande y ${otros} bufandas`);
-    ok(c.includes('class="oso-gorro"') && !c.includes('gorro-nav'), `poses: ${nombre} con cumpleaños, el gorrito en vez del gorro de Navidad`);
-    ok(s.includes('oso-ojos-zz v-sueno') === despiertos.includes(nombre) && s.includes('oso-zz v-sueno') === despiertos.includes(nombre), `poses: ${nombre} ${despiertos.includes(nombre) ? 'se duerme' : 'no cambia'} de madrugada`);
-    ok(s.includes('<g class="v-lluvia">') && s.includes('<g class="v-patrias">') && !sin.includes('v-lluvia') && !sin.includes('v-patrias'), `poses: ${nombre} con su paraguas y su banderita plantados (y sin ellos si se pide)`);
-  }
-  const saludan = P.pose('saludan'), brazo = saludan.match(/<g class="oso-saluda">(.*?)<\/g>/);
-  ok(brazo && (saludan.match(/oso-saluda/g) || []).length === 1 && ['oso-luz', 'oso-medio', 'oso-hocico'].every((c) => brazo[1].includes(`class="${c}"`)), 'poses: en «saludan», el brazo del grande va aparte (el que se mueve), con su luz, su canto y su manita');
-  ok(P.NOMBRES_POSES.filter((n) => n !== 'saludan').every((n) => !P.pose(n).includes('oso-saluda')), 'poses: solo «saludan» lleva el brazo aparte');
   // El eje del saludo en styles.css es el hombro, medido sobre la caja del brazo dibujado.
-  const pts = [...brazo[1].matchAll(/(-?\d+\.\d) (-?\d+\.\d)/g)].map((m) => [Number(m[1]), Number(m[2])]);
-  const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
-  const ox = ((P.SALUDO.de[0] - Math.min(...xs)) / (Math.max(...xs) - Math.min(...xs))) * 100, oy = ((P.SALUDO.de[1] - Math.min(...ys)) / (Math.max(...ys) - Math.min(...ys))) * 100;
+  const brazo = P.paseoFamiliar().match(/<g class="oso-saluda">(.*?)<\/g>/);
+  ok(brazo && ['oso-luz', 'oso-medio', 'oso-hocico'].every((c) => brazo[1].includes(`class="${c}"`)), 'poses: en el paseo, el brazo que saluda va aparte (el que se mueve), con su luz, su canto y su manita');
+  const lago = P.campistas('nieve').match(/<g class="oso-saluda">(.*?)<\/g>/)[1], k = 1.62, [x0, y0] = [22, 65]; // el del mameluco: su sitio y su talla en `campistas`
+  const pts = [...lago.matchAll(/(-?\d+\.\d) (-?\d+\.\d)/g)].map((m) => [(Number(m[1]) - x0) / k, (Number(m[2]) - y0) / k]);
+  const eje = (n) => { const v = pts.map((q) => q[n]), min = Math.min(...v); return ((P.SALUDO.de[n] - min) / (Math.max(...v) - min)) * 100; };
   const css = fs.readFileSync(new URL('../app/static/styles.css', import.meta.url), 'utf8').match(/\.oso-saluda \{[^}]*transform-origin: ([\d.]+)% ([\d.]+)%/);
-  ok(css && Math.abs(Number(css[1]) - ox) < 1.5 && Math.abs(Number(css[2]) - oy) < 1.5, `poses: el saludo gira desde el hombro (CSS ${css?.[1]}% ${css?.[2]}%, dibujo ${ox.toFixed(1)}% ${oy.toFixed(1)}%)`);
-  // (Campamento 29) La cabina del teleférico: decorativa, los tres asomados (que de madrugada cierran los ojos), sin estilos en línea.
-  const tel = P.teleferico({ tam: 78 });
-  ok(tel.startsWith('<svg class="oso-ilu oso-pose-teleferico" ') && tel.includes('aria-hidden="true"') && !/style=|fill=|NaN/.test(tel) && nodos(tel) <= 32, `poses: la cabina del teleférico, decorativa (${nodos(tel)} nodos)`);
-  ok((tel.match(/class="oso oso-(grande|chico|mameluco)"/g) || []).length === 3 && (tel.match(/oso-ojos-zz v-sueno/g) || []).length === 3 && ['oso-cabina', 'oso-ventana', 'oso-techo', 'oso-cable'].every((c) => tel.includes(`class="${c}"`)), 'poses: en la cabina van los tres, con su ventana, su techo y su cable');
+  ok(css && Math.abs(Number(css[1]) - eje(0)) < 1.5 && Math.abs(Number(css[2]) - eje(1)) < 1.5, `poses: el saludo gira desde el hombro (CSS ${css?.[1]}% ${css?.[2]}%, dibujo ${eje(0).toFixed(1)}% ${eje(1).toFixed(1)}%)`);
   const h = P.huella({ tam: 30 });
   ok(nodos(h) === 2 && h.includes('class="oso-ilu oso-huella"') && h.includes('aria-hidden="true"') && !/style=|NaN/.test(h), 'poses: la huella es un solo trazo, decorativa');
   ok(['arco', 'elipse', 'canto', 'CAB', 'PIEZAS', 'CARA', 'ROPA'].every((k) => k in PARTES) && PARTES.PIEZAS.length > 8, 'poses: salen de las mismas piezas que los osos de la cumbre (PARTES)');

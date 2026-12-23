@@ -1,7 +1,8 @@
 // 82 · Ilustraciones de las fiestas. El motivo de cada celebración
 // se posa también en el primer plano de la plaza durante su fecha.
 import { cintaMillon, monograma } from './arte-fiesta.js';
-import { aHombros, pose } from './arte-osos-poses.js';
+import { aHombros } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 
 export const explicacionRed = {
   ajuste:'Cada 2,016 bloques la red ajusta la dificultad para mantener una media de 10 minutos por bloque.',
@@ -212,7 +213,7 @@ export function ilustracionDia(id,prefijo='ca') {
   const suelo = noche ? '#4f485b' : tarde ? '#d4865b' : '#edbc78';
   const duo = id === 'padre';
   const uno = ({ libro: 'lee', amistad: 'sobre', cumple: 'celebra', santa: 'mochila', flor: 'mochila', nuevo: 'celebra', halving:'celebra',millon:'celebra',ajuste:'mochila' })[id];
-  const oso = duo ? en(131,179,1,aHombros()) : en(uno?69:44,uno?76:91,1,pose(uno||'saludan', { tam: uno?109:94, plantar: false }));
+  const oso = duo ? en(131,179,1,aHombros()) : en(uno?69:44,uno?76:91,1,osito(uno||'saludan', { tam: uno?109:94 }));
   return `<svg viewBox="0 0 400 206" aria-hidden="true" focusable="false">
     <defs><linearGradient id="${prefijo}-cielo" x1="0" y1="0" x2="0" y2="1">
       <stop stop-color="${noche?'#13204a':tarde?'#77528a':'#67d6e1'}"/>

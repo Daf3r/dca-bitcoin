@@ -5,7 +5,7 @@ import {enPausa,fechaLarga,hoyISO,sumarDias,tituloMes,usd} from './lib.js';
 import {presupuesto,propuesta} from './cuentas.js';
 import {pintarToca} from './cadencia.js';
 import {pintarInsignia} from './insignia.js';
-import {pose} from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 import {pintarCaida,pintarComienzo} from './reportes.js';
 
 const editor=$('bp-editor'),boton=$('bp-abrir'),pausa=$('bp-pausar');
@@ -30,7 +30,7 @@ function dibujarSello(descanso) {
     <path fill="#fdeabc" d="m15 29 2 5 4 1-4 2-2 5-2-5-4-2 4-1zm70-6 2 4 4 2-4 1-2 5-2-5-4-1 4-2z"/>
     <path fill="#8fb197" d="m5 55 10 6 14-13 24 18 22-20 21 14v18H5Z"/>
     <path fill="#f6b867" d="M3 73h98v9H3Z"/><path fill="#854348" d="M8 82h88v5H8Z"/>
-    <g transform="translate(8 -1)">${pose(gesto,{tam:89,plantar:false})}</g>
+    <g transform="translate(8 -1)">${osito(gesto,{tam:89})}</g>
     <path d="M5 70h16v14H5zm78 4h15v10H83Z" fill="#ce6b30"/>
     <path d="M4 69h18v4H4zm0 7h18v3H4zm78-3h17v4H82zm0 6h17v3H82z" fill="#ffdc81"/>
   </svg>`;
