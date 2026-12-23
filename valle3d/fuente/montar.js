@@ -73,7 +73,7 @@ export async function montar(lienzo, op) {
   const altoPunto = { value: 900 }, rel0 = relojDeTorre(), nev = nevada(altoPunto, Object.fromEntries(osos.todos.map((s) => [s.quien, s]))), vah = vaho(osos.todos);
   sinEspejo(nev, vah);
   e.add(rel0, nev, vah);
-  const vis = visitas(), tel = teleferico(), tab = tablon(op.laminas, () => pide()), epo = temporada(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
+  const vis = visitas(osos), tel = teleferico(), tab = tablon(op.laminas, () => pide()), epo = temporada(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
   e.add(vis.grupo, tel, tab, epo.grupo);
   op.alArmar?.({ e, osos }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
   sinEspejo(pue, osos.grupo, tel, ref.vidrio, ...veg.userData.menudo);
@@ -236,7 +236,7 @@ export async function montar(lienzo, op) {
     if (epo.enFaena) delMuelle.visible = false;
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
     if (FOTO || !cuadro) alumbra();
-    vis.pon({ fauna: dia.fauna, animal: dia.animal, solos: !momento }, FOTO || !cuadro);
+    vis.pon({ fauna: dia.fauna, animal: dia.animal, solos: !momento, venada: dia.venada }, FOTO || !cuadro, FOTO || reposo.matches);
     pide();
   }
 
@@ -487,12 +487,12 @@ export async function montar(lienzo, op) {
     tr.userData.mueve(reloj);
     lag.userData.mueve(reloj);
     tel.userData.mueve(reloj, FOTO ? 0 : dt, dia.teleferico !== false);
-    vis.mueve(reloj, dt);
+    vis.mueve(reloj, dt, tr.userData.va(reloj).falta);
     const h = elFrio(dt, !cuadro || reposo.matches);
     rel0.pon(h);
     nev.mueve(reloj, frio.nevada, frio.nieva, Boolean(dia.meta || (dia.navidad && dia.cohetes)));
     vah.mueve(reloj, frio.frio, frio.nevada > 0.6 ? 1 : 0);
-    faroles.mueve(dt, reloj, inv.luces, { deUna: FOTO || !cuadro || reposo.matches, puede: !mom?.deCamino && !EN_GRANDE.has(momentoDe(dia)) && !tiempo.hoy.lluvia, avisa: op.alFarolero });
+    faroles.mueve(dt, reloj, inv.luces, { deUna: FOTO || !cuadro || reposo.matches, puede: !mom?.deCamino && !EN_GRANDE.has(momentoDe(dia)) && !tiempo.hoy.lluvia, avisa: op.alFarolero, animales: Object.values(vis.mascotas(reloj)) });
     epo.mueve(reloj);
     if (mom) {
       mom.mueve(reloj);

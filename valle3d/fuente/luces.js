@@ -2,6 +2,7 @@
 // encienden y se apagan de una en una (la última, la de la maestra) y el horno de la panadera arranca de madrugada. A qué hora toca cada cosa
 // lo dice fechas-3d.js (`luces`); aquí solo se ve.
 import * as T from 'three';
+import { halos } from './camino.js';
 import { conGente, gira, mapa, paseo, ruta, suelo } from './camina.js';
 import { TOMA } from './gestos.js';
 import { LAMPARAS, mate, U } from './materiales.js';
@@ -9,8 +10,8 @@ import { PISO } from './pueblo.js';
 import { altura } from './terreno.js';
 import { mezcla, paso, tope } from './util.js';
 
-/** Los faroles en el orden de la ronda, de derecha a izquierda: cuál de `LAMPARAS` es, dónde está y dónde se para él. Al de detrás del puesto no se llega: lo alcanza desde un lado. */
-const RONDA = [[5, -19.2, 105.4, -20.1, 106.5], [3, -22.4, 97.3, -23.3, 98.5], [2, -29.1, 95.6, -26.8, 97.6], [1, -36.9, 95.7, -36.3, 97.3], [0, -47.6, 95.6, -47.9, 98.6], [4, -55.6, 107.5, -54.7, 108.7]];
+/** Los faroles en el orden de la ronda, de derecha a izquierda: cuál de `LAMPARAS` es, dónde está y dónde se para él: antes de llegar, para alzar la luz de cara a quien mira. */
+const RONDA = [[5, -19.2, 105.4, -17.9, 106.2], [3, -22.4, 97.3, -21, 98.3], [2, -29.1, 95.6, -26.8, 97.4], [1, -36.9, 95.7, -35.4, 97], [0, -47.6, 95.6, -46.6, 99.1], [4, -55.6, 107.5, -54.1, 108.3]];
 /** Por dónde sube y por dónde vuelve: el prado de delante, que tapa la barra de abajo. */
 const ABAJO = [[-6, 127], [-8.5, 120], [-13.4, 113]], VEL = 2.5, PARA = 2.5, SUBE = 0.95;
 const TODO = { faroles: 1, ventanas: 1, maestra: 1, horno: 0 };
@@ -18,8 +19,11 @@ const TODO = { faroles: 1, ventanas: 1, maestra: 1, horno: 0 };
 /** @param {any} osos el pueblo (vida.js) @param {() => number[][]} estorbos lo que haya en la plaza */
 export function luces(osos, estorbos = () => []) {
   const G = new T.Group(), alcance = RONDA.map(([i]) => LAMPARAS[i].w), prende = RONDA.map(() => 1), P = U.uPueblo.value, humo = chimeneas();
+  // Su luz, que no depende de si el farol de al lado está encendido.
+  const luz = halos([[0, 0, 0, 1.5]], '#ffb648', 0.62);
+  luz.visible = false;
   let quien = null, va = null, t = 0, espera = 0, hoy = { ...TODO }, hecha = false;
-  G.add(humo);
+  G.add(humo, luz);
   const abajo = (s) => s !== quien && s.obj.visible && s.obj.position.y < 4 && s.obj.position.x < -8, donde = new Map();
   const traza = () => {
     const M = conGente(mapa(estorbos()), osos.todos.filter(abajo).map((s) => [s.obj.position.x, s.obj.position.z])), tramos = [];
@@ -57,13 +61,13 @@ export function luces(osos, estorbos = () => []) {
     return { anda: 0.4 * 4 * k * (1 - k), zanco: d / 2 + k * 0.5, manos: [null, { capas: [[TOMA.farolAlto, 1 - alza], [TOMA.enciende, alza]] }], cielo: 0.55 * alza };
   };
   /** Hacia dónde mira en cada farol: al farol, pero sin dar la espalda. */
-  const mira = (i) => { const [, fx, fz, x, z] = RONDA[i], a = Math.atan2(fx - x, fz - z); return tope(a > 1.2 || a < -1.2 ? Math.sign(a) * (Math.PI - Math.abs(a)) : a, -0.9, 0.9); };
+  const mira = (i) => { const [, fx, fz, x, z] = RONDA[i], a = Math.atan2(fx - x, fz - z); return tope(a, -1.35, 1.35); };
   return {
     grupo: G,
     /** ¿Anda por la plaza? */
     get fuera() { return Boolean(va); },
     /** Lo que toca ahora (`luces` de fechas-3d.js); `deUna`, sin paseos. `ronda`, en una foto: el segundo en que va. */
-    mueve(dt, reloj, pide, { deUna = false, puede = true, avisa } = {}) {
+    mueve(dt, reloj, pide, { deUna = false, puede = true, avisa, animales = [] } = {}) {
       const m = { ...TODO, ...pide }, noche = U.uFaroles.value > 0.05;
       for (const k of ['ventanas', 'maestra', 'horno']) hoy[k] = deUna ? m[k] : hoy[k] + tope(m[k] - hoy[k], -dt / 6, dt / 6);
       // Si ya es de noche cuando se abre, los faroles están puestos. Si está oscureciendo, sale él.
@@ -83,7 +87,7 @@ export function luces(osos, estorbos = () => []) {
           const { x, z } = s.obj.position, a = donde.get(s), anda = a && Math.hypot(x - a[0], z - a[1]) > dt * 0.4;
           donde.set(s, [x, z]);
           return anda && Math.hypot(x - p[0], z - p[1]) < 1.6;
-        });
+        }) || animales.some((a) => a.anda > 0.2 && Math.hypot(a.x - p[0], a.z - p[1]) < 1.5);
         espera = topa ? espera + dt : 0;
         if (!topa || espera > 3) t += dt;
         if (t >= dura()) { va = null; quien.obj.visible = false; hecha = true; avisa?.(false); }
@@ -95,6 +99,8 @@ export function luces(osos, estorbos = () => []) {
         let s = 0;
         RONDA.forEach((_, k) => { s += va[k].dura; prende[k] = paso(s + SUBE - 0.1, s + SUBE + 0.7, t); s += PARA; });
       } else RONDA.forEach((_, k) => { const v = m.faroles && (hecha || !m.sale || !puede || deUna) ? 1 : 0; prende[k] = deUna || !noche ? v : prende[k] + tope(v - prende[k], -dt / 2, dt / 2); });
+      luz.visible = Boolean(va);
+      if (va) { quien.suelto.getWorldPosition(luz.position); luz.position.y -= quien.alto * 0.24; }
       humo.mueve(reloj, hoy.horno, m.humo ?? 0);
       pinta();
     },

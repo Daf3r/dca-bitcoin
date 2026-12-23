@@ -1056,7 +1056,7 @@ export function oso(quien, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
   };
   /** Se cambia de ropa sin dejar lo que hace: el mismo esqueleto con otra piel. */
   const cambia = (otro) => { [cuerpo.geometry, linea.geometry] = molde(otro); };
-  return { obj, anima, viste, guarda, suelta, da, cambia, quien, alto };
+  return { obj, anima, viste, guarda, suelta, da, cambia, quien, alto, suelto: b[SUELTO] };
 }
 export const QUIENES = Object.keys(VESTIR);
 /** Un oso quieto, de una pieza, para verse de lejos: la piel y su contorno, en sus medidas de siempre. */

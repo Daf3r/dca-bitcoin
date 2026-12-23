@@ -59,7 +59,7 @@ export const TOMA = {
   borde: { en: [22, 41.5, 23.5], dedos: [0.08, -0.72, 0.68], palma: [0, -0.65, -0.75], polo: [30, 36, 12] },
   farolAlto: { en: [40, 69.4, 19], dedos: [0.1, 0.1, 1], palma: [0, -1, 0.1], polo: [44, 44, 6] },
   // El farolero acerca su luz al farol, todo lo alto que da el brazo.
-  enciende: { en: [36, 84, 20], dedos: [0.1, 0.35, 0.9], palma: [0, -1, 0.3], polo: [46, 52, 6] },
+  enciende: { en: [21, 80, 37], dedos: [-0.05, 0.45, 0.9], palma: [0, -0.9, 0.45], polo: [46, 50, 10] },
   abre: { en: [41, 44, 15], dedos: [0.75, 0.3, 0.5], palma: [-0.35, 0.65, 0.65], polo: [38, 26, -4] },
 };
 /** Por dónde pasa lo que agarra una patita, desde la muñeca: hacia los dedos y hacia la palma. */

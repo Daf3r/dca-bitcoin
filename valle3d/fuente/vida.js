@@ -10,7 +10,7 @@ import { PISO } from './pueblo.js';
 import { rellanos } from './terreno.js';
 import { Modelo, paso } from './util.js';
 
-const NOMBRE = { guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', maria: 'La osezna, de María', jose: 'El osezno, de José', cartero: 'El cartero' };
+const NOMBRE = { farolero: 'El farolero', guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', maria: 'La osezna, de María', jose: 'El osezno, de José', cartero: 'El cartero' };
 const vuelta = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 const RUTA_CARTERO = vuelta([[-22.2, 104.6], [-28, 104.4], [-34, 104.1], [-38.6, 105.4], [-38.4, 108.2], [-34, 108.2], [-28.4, 106.6], [-24.4, 105.4]]);
 const RUTA_FUENTE = vuelta(Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * 6.2832; return [-45.7 + Math.cos(a) * 4.7, 104.2 + Math.sin(a) * 4.1]; }));
@@ -79,7 +79,7 @@ export function vida() {
   // Los que caminan: andan, se paran a saludar mirando a la cámara y siguen.
   const paseo = (ruta, { vel, paradas, pausa, zancada, desde = 0, brinca, delante = 0 }) => {
     const L = ruta.getLength(), tramo = L / paradas, anda = tramo / vel, ciclo = anda + pausa;
-    return (t, s) => {
+    const hace = (t, s) => {
       const v = t + desde, k = Math.floor(v / ciclo), u = v - k * ciclo, f = Math.min(1, u / anda), e = (f < 0.08 ? (f * f) / 0.16 : f > 0.92 ? 0.92 - ((1 - f) ** 2) / 0.16 : f - 0.04) / 0.92, dist = (k + e + 0.043) * tramo + delante; // arranca y frena sin saltos
       const q = (((dist / L) % 1) + 1) % 1, p = ruta.getPointAt(q), d = ruta.getTangentAt(q), parado = paso(anda - 0.2, anda + 0.6, u) * (1 - paso(ciclo - 0.8, ciclo, u)), w = u - anda;
       s.obj.position.set(p.x, PISO, p.z);
@@ -91,8 +91,16 @@ export function vida() {
       const pasitos = 4 * parado * (1 - parado) * Math.min(1, Math.abs(r + 0.12) / 1.4), andando = Math.max(u < anda ? Math.min(1, f * 14, (1 - f) * 14) : 0, 0.45 * pasitos), sal = paso(0.4, 0.8, w) * (1 - paso(pausa - 1.1, pausa - 0.6, w));
       return { anda: andando, zanco: dist / zancada + (r * parado * 0.5) / Math.PI, ...(brinca ? { brinca: w > 0.6 && w < pausa - 0.95 ? ((w - 0.6) % 0.62) / 0.62 : 0 } : { saluda: sal, brazo: -1 }) };
     };
+    // Por dónde va, sin moverlo: para el perro que lo sigue (mascotas.js).
+    hace.vuelta = ciclo * paradas;
+    hace.donde = (t) => {
+      const v = t + desde, k = Math.floor(v / ciclo), u = v - k * ciclo, f = Math.min(1, u / anda), e = (f < 0.08 ? (f * f) / 0.16 : f > 0.92 ? 0.92 - ((1 - f) ** 2) / 0.16 : f - 0.04) / 0.92, q = ((((k + e + 0.043) * tramo + delante) / L % 1) + 1) % 1;
+      const p = ruta.getPointAt(q), d = ruta.getTangentAt(q);
+      return { x: p.x, z: p.z, dx: d.x, dz: d.z, parado: paso(anda - 0.2, anda + 0.6, u) * (1 - paso(ciclo - 0.8, ciclo, u)) };
+    };
+    return hace;
   };
-  pon('cartero', 0, 0, 0, { alto: A }, paseo(RUTA_CARTERO, { vel: 1.75, paradas: 3, pausa: 4.6, zancada: 2.0, desde: 4 }));
+  const reparto = pon('cartero', 0, 0, 0, { alto: A }, paseo(RUTA_CARTERO, { vel: 1.75, paradas: 3, pausa: 4.6, zancada: 2.0, desde: 4 }));
   pon('osezna', 0, 0, 0, { alto: N }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.9, desde: 8.6, brinca: true, delante: 5.2 }));
   pon('osezno', 0, 0, 0, { alto: N * 1.04 }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.95, desde: 7.9 }));
 
@@ -129,6 +137,8 @@ export function vida() {
       abrigo.forEach((p) => { p.visible = true; });
     },
     grupo: G, todos,
+    /** Por dónde va el cartero en su paseo, y cada cuánto da la vuelta. */
+    cartero: { cartero: reparto.casa.hace.donde, vuelta: reparto.casa.hace.vuelta },
     /** Un invitado: solo está en su momento (momentos.js). */
     suma: (quien, op) => { const s = pon(quien, 0, -99, 0, op, () => ({})); s.casa = null; s.obj.visible = false; return s; },
     faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],

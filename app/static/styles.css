@@ -16003,6 +16003,9 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas[data-ind=
 .oso-llama { position: absolute; left: calc(var(--fx) - var(--h) * 0.36); top: 36%; width: calc(var(--h) * 0.72); height: calc(var(--h) * 0.72); border-radius: 50%; background: radial-gradient(#ffd98a8c, #ffb54a3d 42%, transparent 70%); }
 .pestanas[data-mira="izq"] .pe-oso-g { transform: scaleX(-1); }
 .pestanas[data-invita] .pe-oso-g { transform: none; }
+/* (468) Al oscurecer sube a la plaza del valle en 3D a prender los faroles, y vuelve al terminar. Solo falta donde se ve la plaza. */
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pe-oso-g { transition: opacity 0.35s, translate 0.45s; }
+html[data-farolero-fuera]:has(#principal[data-pestana="resumen"]) .pe-oso-g { opacity: 0; translate: 0 45%; }
 @media (max-width: 340px) { .pe-oso-g { --h: 36px; } }
 @media (min-width: 1100px) and (min-height: 560px) { .pe-oso-g { --h: 78px; } }
 @media ((max-width: 1099px) and ((min-height: 521px) or (aspect-ratio < 3/2))) or ((min-width: 1100px) and (min-height: 560px)) {

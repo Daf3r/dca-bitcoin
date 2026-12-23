@@ -178,6 +178,8 @@ async function encender() {
     const v = await montar(lienzo, {
       caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen, hora: HORA[raiz.dataset.cielo], altitud: alt, parada, campos: esc.campos.length,
       marcas: marcas(esc).map((m) => altitud(m, esc)), dia: delDia(), doce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
+      // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
+      alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
     });
     if (lienzo !== mio) { v.destruye(); return; }
     valle = v;
@@ -203,6 +205,7 @@ function apagar() {
   capa?.remove();
   valle = lienzo = capa = null;
   raiz.toggleAttribute('data-tresd', false);
+  raiz.toggleAttribute('data-farolero-fuera', false);
   $('m-parada').removeAttribute('style');
   if (estaba) pintarMontana(false);
   avisa(true);
