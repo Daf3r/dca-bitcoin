@@ -17122,6 +17122,8 @@ html[data-cielo="noche"] [class*="foto-lugar-"] { background-color: #1c3558; }
 
 /* 462 · Los botones redondos de los diálogos, redondos de verdad y a la medida de toque de la app. */
 :is(#ca-cerrar, #ob-cerrar, #ru-cerrar, #pu-cerrar, #fa-cerrar, #eq-cerrar, #an-cerrar, #pu-luces) { flex: none; width: var(--toque); height: var(--toque); min-height: 0; padding: 0; }
+/* 463 · En «Gráficos» va sola en su fila: de tableta y con el teléfono acostado, a todo el ancho y no a la mitad. */
+.cuerpo[data-pestana="graficos"] .rep-ext { grid-column: 1 / -1; }
 /* 462 · Con el teléfono acostado: la postal a un lado y lo que se elige al otro; en los fondos, la foto acompaña desde arriba. */
 @media screen and (min-width:610px) and (max-height:520px) {
   #d-postales { width:min(60rem,95vw); padding-block:12px; }
