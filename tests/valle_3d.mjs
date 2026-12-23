@@ -133,6 +133,30 @@ try {
   });
   assert.deepEqual(aPie.mal, [], 'los vecinos caminan de una escena a otra');
   assert.ok(aPie.anduvo > 600, `casi nadie caminó: ${aPie.anduvo}`);
+  // (468) El perro sigue al cartero, el gato visita a la abuela y la venada llega con su cría: nadie da un salto ni se mete dentro de otro.
+  const animales = await p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), mal = [], junto = {}, anduvo = {};
+    document.body.append(lienzo);
+    const v = await V.montar(lienzo, { caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { turno: '' } });
+    for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[f] = () => {};
+    let antes = null;
+    for (let t = 0; t < 230; t += 0.1) {
+      v.cuadro({ t, horas: ['dia'] });
+      const A = v.animales(t), S = v.sitios, P = { ...A, ...Object.fromEntries(Object.entries(S).map(([k, [x, y, z]]) => [k, { x, y, z, ry: 0 }])) };
+      for (const k of Object.keys(A)) {
+        const a = A[k], w = antes?.[k], d = w ? Math.hypot(a.x - w.x, a.z - w.z) : 0, g = w ? Math.abs(Math.atan2(Math.sin(a.ry - w.ry), Math.cos(a.ry - w.ry))) : 0;
+        anduvo[k] = (anduvo[k] ?? 0) + d;
+        if (d > 0.55 || g > 0.7 || (w && Math.abs(a.y - w.y) > 0.5)) mal.push(`${k} a los ${t.toFixed(1)} s: ${d.toFixed(2)} de lado, ${g.toFixed(2)} de giro`);
+        for (const q of Object.keys(P)) if (q !== k) junto[`${k} y ${q}`] = Math.min(junto[`${k} y ${q}`] ?? 99, Math.hypot(a.x - P[q].x, a.z - P[q].z));
+      }
+      antes = A;
+    }
+    return { mal: mal.slice(0, 12), junto: Object.fromEntries(Object.entries(junto).filter(([, d]) => d < 3).map(([k, d]) => [k, +d.toFixed(2)])), anduvo };
+  });
+  if (process.env.JUNTO) console.log(JSON.stringify(animales));
+  assert.deepEqual(animales.mal, [], 'los animales se mueven sin saltos');
+  assert.ok(Object.values(animales.anduvo).every((n) => n > 8), `alguno no se movió: ${JSON.stringify(animales.anduvo)}`);
+  assert.deepEqual(Object.entries(animales.junto).filter(([, d]) => d < 1.05), [], 'un animal se mete dentro de otro o de un vecino');
   // (468) Los detalles vivos: el ratón quieto, las huellas, los pájaros que vuelven y los animales de la plaza. El reloj corre sin pintar.
   const vivo = await p.evaluate(async () => {
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), R = {}, espera = (ms) => new Promise((s) => setTimeout(s, ms));

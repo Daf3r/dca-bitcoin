@@ -198,5 +198,7 @@ export function visitas(osos) {
     get cual() { return cual; },
     /** Dónde andan el perro y el gato de la plaza. */
     mascotas: (t) => deCasa.sitio(t),
+    /** La venada y su cría a los `t` segundos de asomar. */
+    familia: (t) => { const f = suFamilia(); return { ella: { ...f.ella(t) }, cria: { ...f.la(t) } }; },
   };
 }
