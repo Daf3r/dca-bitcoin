@@ -572,8 +572,12 @@ export function recortePauta(fig, i) {
   const j = todos ? f.fila : Math.floor(f.col/POR_SISTEMA);
   return { j, n:todos?fig.anios.length:4, y:14+j*SISTEMA_C, alto:SISTEMA_C };
 }
-/** El encuadre de esa pauta en las medidas de la lámina. @param {Element} svg @param {{ y: number, alto: number }} pauta */
-export function encuadrePauta(svg, { y, alto }) {
+/** Deja a la vista solo esa pauta, entera. Falso si ya lo estaba. @param {Element} svg @param {{ y: number, alto: number }} pauta */
+export function encuadrarPauta(svg, { y, alto }) {
   const [x0, y0, k] = (svg.getAttribute('data-caja') ?? '0 0 1').split(' ').map(Number);
-  return [x0, y0 + y * k, 320 * k, alto * k].map((v) => v.toFixed(1)).join(' ');
+  const caja = [x0, y0 + y * k, 320 * k, alto * k].map((v) => v.toFixed(1)).join(' ');
+  if (svg.getAttribute('viewBox') === caja) return false;
+  svg.setAttribute('viewBox', caja);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  return true;
 }

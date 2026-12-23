@@ -1,7 +1,7 @@
 import { $, R, S } from './estado.js';
 import { abrirVisitas } from './privacidad.js';
 import { pintarSenales } from './senal-precio.js';
-import { encuadrePauta, osoGaleria, recortePauta } from './arte-historia.js';
+import { encuadrarPauta, osoGaleria, recortePauta } from './arte-historia.js';
 import { satsConUnidad, chocan, corrimientoReloj, derivaTele, dibujosListos, fechaCorta, fechaEscrita, hoyISO, medianocheSV, modoTele, muestrasSismo, rejilla, riel, sitioLibre, tarjetaFiesta, textoReloj, usdMovimiento, usd, usd0 } from './lib.js';
 import { sismografo } from './arte.js';
 import { sinMovimiento } from './movimiento.js';
@@ -819,7 +819,7 @@ function recorrerObra(paso) {
   if (obra.tipo==='partitura') {
     const p = recortePauta(obra.fig,i);
     const hoja = $('tvm-lienzo').firstElementChild;
-    hoja.setAttribute('viewBox',encuadrePauta(hoja,p));
+    encuadrarPauta(hoja,p);
     hoja.classList.add('pauta');
     $('tv-marco').querySelector('.tvm-k').textContent = `Pauta ${p.j+1} de ${p.n}`;
   }

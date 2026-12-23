@@ -12385,7 +12385,7 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 }
 @media (min-width:860px), (orientation:landscape) and (min-width:640px) and (max-height:560px) {
   #dv-taller[open] {
-    width:min(76rem,calc(100vw - 40px),calc((100dvh - 9.5rem) * 2.1)); grid-template-areas:"tit mesa" "arte mesa";
+    width:min(76rem,calc(100vw - 40px),max(40rem,calc((100dvh - 9.5rem) * 2.1))); grid-template-areas:"tit mesa" "arte mesa";
     grid-template-rows:auto 1fr; grid-template-columns:1.4fr 1fr;
   }
   #dv-taller .dv-cab { padding:21px 22px 12px; }
@@ -17713,14 +17713,14 @@ html[data-efectos="ninguno"] .bo-saco::before { transition: none; }
 }
 /* En el monitor, la escena baja hasta donde lleguen los controles: gana alto y se recorta un poco por los lados, donde no hay datos. */
 @media (min-width: 1280px) and (min-height: 700px) {
-  #dh-galeria #dh-objeto:not([data-arte="tronco"]) .dh-obra { align-self: stretch; aspect-ratio: auto; max-height: 720px; }
+  #dh-galeria #dh-objeto:not([data-arte="tronco"]) .dh-obra { align-self: stretch; aspect-ratio: auto; max-height: 640px; }
   #dh-galeria #dh-objeto:not([data-arte="tronco"]) .dh-obra::before { content: ""; display: block; padding-top: 75%; }
   #dh-galeria #dh-objeto:not([data-arte="tronco"]) #dh-lienzo { position: absolute; inset: 0; }
 }
 /* En el atril ampliado y en la tele, una pauta sobre su papel, sin la foto. */
-#d-pauta .dh-obra, #tvm-lienzo > .h-partitura.pauta { aspect-ratio: auto; background: #fbf0d8; }
-#d-pauta .dh-obra { height: auto; margin: 0 0 15px; }
-#d-pauta #dh-lienzo > svg { width: 100%; height: auto; max-height: 56dvh; margin: 0; background: none; }
+#tvm-lienzo > .h-partitura.pauta { aspect-ratio: auto; background: #fbf0d8; }
+#d-pauta #dh-objeto .dh-obra { height: auto; aspect-ratio: auto; margin: 0 0 15px; background: #fbf0d8; }
+#d-pauta #dh-objeto #dh-lienzo > svg { width: 100%; height: auto; max-height: 56dvh; margin: 0; background: none; }
 
 /* La manta: el bordado sobre el añil y el hilo que baja al ovillo. */
 .ha-rombos { fill: #f6e6c4; opacity: .5; }

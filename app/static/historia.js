@@ -2,7 +2,7 @@ import { archivarSellos, fechasDeMes, tituloMes, aniosTronco, bosqueDelAnio, ref
 import {enfocarHilo,indiceDelGrupo,prepararHilos} from './hilos.js';
 import {disponerViaje,encenderMes,moverCorte,pintarComparacion,pintarMes,viajeDe} from './viajes.js';
 import { cantoSuelto, colocarCantos, marcaPiedra } from './arte-piedras.js';
-import { encuadrePauta, recortePauta, emblemaHistoria, osoGaleria, posicionesCielo, constelacion, manta, mantaPrimer, partitura as dibujarPartitura, torre } from './arte-historia.js';
+import { encuadrarPauta, recortePauta, emblemaHistoria, osoGaleria, posicionesCielo, constelacion, manta, mantaPrimer, partitura as dibujarPartitura, torre } from './arte-historia.js';
 import { cargarCompras } from './datos.js';
 import { primeraPagina } from './arte-archivo.js';
 import { abrirHoja } from './hoja.js';
@@ -557,10 +557,7 @@ let posicionPagina = 0;
 function enfocarPauta(i) {
   if (!atril.open || datos?.tipo !== 'partitura') return;
   const p = recortePauta(datos.fig,i), svg = $('dh-lienzo').firstElementChild;
-  if (!p || !svg) return;
-  const caja = encuadrePauta(svg,p);
-  if (svg.getAttribute('viewBox') === caja) return;
-  svg.setAttribute('viewBox',caja);
+  if (!p || !svg || !encuadrarPauta(svg,p)) return;
   $('dp-pagina').textContent = `Pauta ${p.j+1} de ${p.n}`;
 }
 // 146 · Usar la misma tira de años en la cabecera del atril apaisado.
