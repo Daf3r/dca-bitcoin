@@ -5310,10 +5310,12 @@ try {
           return out;
         });
         const m = await menu();
-        eq(m.map((g) => g.grupo), ['El libro', 'Este dispositivo', 'Administrar'], '20·cuenta: tres grupos, en orden');
-        eq(m[0].items, ['historia', 'pueblo', 'invitar', 'montana', 'cumple', 'novedades'], '20·cuenta: «El libro» reúne historia, pueblo, invitaciones, nombre de la montaña, cumpleaños y novedades');
-        ok(m[1].items[0] === 'avisos' && ['tema', 'letra', 'contraste', 'ganancia', 'efectos', 'madrugada', 'pestanas', 'tv', 'titulo', 'sonido'].every((x) => m[1].items.includes(x)), `20·cuenta: «Este dispositivo» (${m[1].items.join(', ')})`);
-        eq(m[2].items, ['clave', 'sesiones', 'historial', 'datos', 'enlaces', 'sistema', 'salir', 'salir-todas'], '20·cuenta: «Administrar» y, al final, salir («Cerrar» va arriba desde el campamento 62)');
+        eq(m.map((g) => g.grupo), ['Apariencia', 'Este aparato', 'El libro y el pueblo', 'Seguridad y datos', 'La tele'], '441·cuenta: cinco grupos, en orden (y «Avisos», con su propia vista)');
+        eq(m[2].items, ['historia', 'pueblo', 'invitar', 'montana', 'cumple'], '20·cuenta: «El libro y el pueblo» reúne historia, pueblo, invitaciones, nombre de la montaña y cumpleaños');
+        ok(['tresd', 'ganancia', 'madrugada', 'valle'].every((x) => m[0].items.includes(x)) && ['pestanas', 'titulo', 'sonido'].every((x) => m[1].items.includes(x)), `441·cuenta: «Apariencia» (${m[0].items.join(', ')}) y «Este aparato» (${m[1].items.join(', ')})`);
+        eq(await a.p.evaluate(() => [...document.querySelectorAll('#dc-sec-disp [data-ajuste]')].map((e) => e.dataset.ajuste)), ['tema', 'efectos', 'letra', 'contraste'], '441·cuenta: tema, efectos, letra y contraste, con sus opciones a la vista');
+        eq(m[3].items, ['clave', 'sesiones', 'historial', 'datos', 'enlaces', 'sistema', 'salir-todas'], '20·cuenta: «Seguridad y datos» («Salir» va al pie de la portada y «Cerrar», arriba)');
+        eq(m[4].items, ['tv', 'ambiente', 'tv-duerme'], '441·cuenta: «La tele»');
         ok(await a.p.locator('#dc-menu [data-previa]').count() === 0, '20·cuenta: la vista previa ya no está en el menú');
         await tocarAjuste(a.p, '#dc-sistema-btn'); await a.p.waitForTimeout(600);
         ok(await ver(a.p, '#dc-sistema') && await a.p.locator('#dc-previa button[data-previa]').count() === 8 && (await a.p.textContent('#dc-previa-t')).trim() === 'Probar la celebración', '20·cuenta: «Probar la celebración» vive en Estado del sistema, con sus ocho botones (campamento 21: etapa y etapa con sello; 59: halving; 60: el bloque un millón)');
@@ -9614,13 +9616,13 @@ try {
         eq(await r.p.locator('#d-cuenta[open]').count(), 0, '441 tocar el valle cierra el panel');
         await r.p.click('#cuenta-btn'); await r.p.waitForTimeout(200);
         await r.p.keyboard.press('Escape'); await r.p.waitForTimeout(300);
-        // 304 · «Anotar compra» al final de la barra, en el mismo sitio en las cuatro pestañas
+        // 304 (y 439) · «Anotar compra» en el centro de la isla, en el mismo sitio en las cuatro pestañas
         const sitios = [];
         for (const t of ['resumen', 'graficos', 'historia', 'movimientos']) {
           await r.p.click(`#pestanas button[data-pestana="${t}"]`); await r.p.waitForTimeout(500);
-          sitios.push(await r.p.evaluate(() => { const a = document.getElementById('anotar').getBoundingClientRect(), n = document.getElementById('pestanas').getBoundingClientRect(); return { x: Math.round(a.left), y: Math.round(a.top - n.top), alLado: a.left > n.right && Math.abs((a.top + a.bottom) / 2 - (n.top + n.bottom) / 2) < 2, padre: document.getElementById('anotar').parentElement.id }; }));
+          sitios.push(await r.p.evaluate(() => { const a = document.getElementById('anotar').getBoundingClientRect(), n = document.getElementById('pestanas').getBoundingClientRect(); return { x: Math.round(a.left), y: Math.round(a.top - n.top), alLado: Math.abs((a.left + a.right) / 2 - (n.left + n.right) / 2) < 2 && Math.abs((a.top + a.bottom) / 2 - (n.top + n.bottom) / 2) < 2 && innerHeight - n.bottom >= 12, padre: document.getElementById('anotar').parentElement.id }; }));
         }
-        ok(sitios.every((s) => s.x === sitios[0].x && s.y === sitios[0].y && s.alLado && s.padre === 'barra'), `62·304 «Anotar compra» al final de la barra, en el mismo sitio en las cuatro pestañas (${JSON.stringify(sitios)})`);
+        ok(sitios.every((s) => s.x === sitios[0].x && s.y === sitios[0].y && s.alLado && s.padre === 'barra'), `439 «Anotar compra» en el centro de la isla, en el mismo sitio en las cuatro pestañas (${JSON.stringify(sitios)})`);
         // Al bajar por la lista, nada de una fila asoma junto al botón (la caja pegajosa lleva el fondo detrás).
         for (let k = 0; k < 6 && await r.p.locator('#ver-todas').isVisible(); k++) { await r.p.click('#ver-todas'); await r.p.waitForTimeout(300); }
         const tapa = await r.p.evaluate(async () => {
@@ -10435,20 +10437,20 @@ try {
       const abierto69 = await a.p.evaluate(() => { const x = document.getElementById('cam-antes'); return x.open && [...x.querySelectorAll('ul')].every((u) => u.children.length >= 3 && u.getBoundingClientRect().height > 0); });
       ok(!cam.cuenta && cam.cerrado && cam.toque >= 48 && cam.cabe && cam.n === 5 && abierto69, `69·novedades: desde «Tu cuenta», con el historial plegado (48 px, la tarjeta cabe sin desplazarse) y, al abrirlo, las cinco entradas anteriores (${JSON.stringify(cam)})`);
       await cerrar(a.p);
-      await a.p.waitForFunction(() => document.getElementById('pestanas').dataset.ind === 'vivo' && document.querySelector('.pe-oso svg'), null, { timeout: 5000 });
+      await a.p.waitForFunction(() => document.getElementById('pestanas').dataset.ind === 'vivo' && document.querySelector('.pe-oso-tira'), null, { timeout: 5000 });
       const oso = () => a.p.evaluate(() => {
-        const n = document.getElementById('pestanas'), nr = n.getBoundingClientRect(), o = n.querySelector('.pe-oso'), g = o.querySelector('.pe-oso-g'), s = o.querySelector('svg').getBoundingClientRect();
+        const n = document.getElementById('pestanas'), nr = n.getBoundingClientRect(), o = n.querySelector('.pe-oso'), g = o.querySelector('.pe-oso-g'), s = o.querySelector('.pe-oso-v').getBoundingClientRect();
         const i = n.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), fa = o.querySelector('.oso-llama').getBoundingClientRect(), an = document.getElementById('anotar').getBoundingClientRect();
         return { farol: fa.left + fa.width / 2, centro: i.left + i.width / 2, pies: s.bottom - nr.top, alto: s.height, oculto: o.getAttribute('aria-hidden'), toca: getComputedStyle(o).pointerEvents, mira: n.dataset.mira ?? '', anda: 'anda' in n.dataset,
-          dentro: s.left >= 0 && s.right <= innerWidth, libreDeAnotar: s.right < an.left || s.left > an.right, estilo: o.querySelectorAll('svg [style], svg[style]').length, botones: n.querySelectorAll('button').length, espejo: new DOMMatrixReadOnly(getComputedStyle(g).transform).a };
+          dentro: s.left >= 0 && s.right <= innerWidth, libreDeAnotar: s.right < an.left || s.left > an.right, estilo: o.querySelectorAll('[style]').length, botones: n.querySelectorAll('button').length, espejo: new DOMMatrixReadOnly(getComputedStyle(g).transform).a };
       });
       let o = await oso();
-      ok(Math.abs(o.farol - o.centro) < 2.5 && o.alto === 40 && o.alto - o.pies > 18 && o.alto - o.pies <= 24.5, `69·farolero: se asoma por detrás del dock (como mucho 24 px: la franja que ya es del dock), con el farol sobre el dibujo de la pestaña activa (${JSON.stringify(o)})`);
+      ok(Math.abs(o.farol - o.centro) < 2.5 && o.alto === 42 && o.alto - o.pies > 18 && o.alto - o.pies <= 36, `440·farolero: asomado al canto del dock (hasta 36 px), con el farol sobre el dibujo de la pestaña activa (${JSON.stringify(o)})`);
       ok(o.oculto === 'true' && o.toca === 'none' && o.estilo === 0 && o.botones === 4, '69·farolero: decorativo (no se toca, sin `style` en el dibujo) y la barra sigue con sus cuatro pestañas');
       await a.p.click('#pestanas [data-pestana="movimientos"]');
       // El farolero empieza a andar en el cuadro siguiente al toque (`requestAnimationFrame(colocarIndicador)`): se espera a verlo, no se adivina (en el CI, más lento, leer enseguida llegaba antes).
       await a.p.waitForFunction(() => 'anda' in document.getElementById('pestanas').dataset, null, { timeout: 3000 });
-      const camino = await a.p.evaluate(() => { const n = document.getElementById('pestanas'); return [n.dataset.mira, 'anda' in n.dataset, getComputedStyle(n.querySelector('.pe-oso svg')).animationName]; });
+      const camino = await a.p.evaluate(() => { const n = document.getElementById('pestanas'); return [n.dataset.mira, 'anda' in n.dataset, getComputedStyle(n.querySelector('.pe-oso-tira')).animationName]; });
       eq(camino, ['der', true, 'pe-anda'], '69·farolero: al tocar otra pestaña anda hacia ella, mirando hacia donde va');
       await a.p.waitForTimeout(1000);
       o = await oso();
@@ -10515,7 +10517,7 @@ try {
       await guardarYCerrarHoja(a.p);
       await a.p.waitForSelector('#aviso:not([hidden])', { timeout: 15_000 });
       const se = await a.p.evaluate(() => { const c = document.getElementById('aviso'), s = document.getElementById('aviso-sello'), r = s.getBoundingClientRect(), cr = c.getBoundingClientRect(), b = document.getElementById('aviso-btn').getBoundingClientRect(), t = document.getElementById('aviso-txt').getBoundingClientRect(), pisa = (x) => !(r.right <= x.left || r.left >= x.right || r.bottom <= x.top || r.top >= x.bottom);
-        return { visto: !s.hidden && r.width > 30, oculto: s.getAttribute('aria-hidden'), lacre: !!s.querySelector('.osito-lacre .oso-lacre-h'), anim: getComputedStyle(s.querySelector('.osito-lacre')).animationName, dentro: r.left >= cr.left && r.right <= cr.right && r.bottom <= cr.bottom + 1, pisaBoton: pisa(b), pisaTexto: pisa(t), texto: c.innerText, estilo: s.querySelectorAll('[style]').length, sobreDock: cr.bottom < document.querySelector('.pe-oso svg').getBoundingClientRect().top + 8 }; });
+        return { visto: !s.hidden && r.width > 30, oculto: s.getAttribute('aria-hidden'), lacre: !!s.querySelector('.osito-lacre .oso-lacre-h'), anim: getComputedStyle(s.querySelector('.osito-lacre')).animationName, dentro: r.left >= cr.left && r.right <= cr.right && r.bottom <= cr.bottom + 1, pisaBoton: pisa(b), pisaTexto: pisa(t), texto: c.innerText, estilo: s.querySelectorAll('[style]').length, sobreDock: cr.bottom < document.querySelector('.pe-oso-v').getBoundingClientRect().top + 8 }; });
       ok(se.visto && se.oculto === 'true' && se.lacre && se.anim === 'sello-cae' && se.estilo === 0, `69·sello: lo recién anotado llega con el oso y su sello de lacre con la huella, decorativo (${JSON.stringify(se)})`);
       ok(se.dentro && !se.pisaBoton && !se.pisaTexto && /Anotado: \+25,000 sats/.test(se.texto) && /Deshacer/.test(se.texto) && se.sobreDock, '69·sello: cabe en el aviso sin pisar el texto ni «Deshacer», y el aviso queda sobre el farolero');
       await a.p.click('#aviso-btn');
@@ -10703,7 +10705,7 @@ try {
         await sw.p.waitForTimeout(700);
         const x2 = await xDe();
         ok(m78.arr === '10px' && m78.marca && m78.trans === '0s' && Math.abs(x1 - x0 - 10) < 1 && await sw.p.evaluate(([a0, a1, a2]) => { const n = document.getElementById('pestanas'), v = document.querySelector('.cuerpo').dataset.pestana; return !('arrastra' in n.dataset) && n.style.getPropertyValue('--ind-arr') === '' && (v === 'graficos' ? a2 > a1 + 20 : Math.abs(a2 - a0) < 1); }, [x0, x1, x2]), `69·deslizar: la luz y el osito siguen al dedo (${JSON.stringify(m78)}, ${x0} → ${x1} → ${x2}) y, al soltar, sin el desvío: hasta la pestaña nueva si el gesto la cambia (depende de su rapidez) o de vuelta a la suya`);
-        const f69 = await sw.p.evaluate(() => { document.documentElement.dataset.fiestaHito = 'principal'; const a = getComputedStyle(document.querySelector('.pe-oso svg')); const r = [a.animationName, a.animationIterationCount]; document.documentElement.dataset.efectos = 'ninguno'; const q = getComputedStyle(document.querySelector('.pe-oso svg')).animationName; delete document.documentElement.dataset.fiestaHito; return [...r, q]; });
+        const f69 = await sw.p.evaluate(() => { document.documentElement.dataset.fiestaHito = 'principal'; const a = getComputedStyle(document.querySelector('.pe-oso-v')); const r = [a.animationName, a.animationIterationCount]; document.documentElement.dataset.efectos = 'ninguno'; const q = getComputedStyle(document.querySelector('.pe-oso-v')).animationName; delete document.documentElement.dataset.fiestaHito; return [...r, q]; });
         eq(f69, ['pe-festeja', '3', 'none'], '69·guía en la fiesta: con un hito, el osito del dock salta tres veces; sin efectos, quieto');
         await sw.ctx.close();
       }
@@ -10822,7 +10824,7 @@ try {
       await cerrar(b.p);
       await b.p.click('#pestanas [data-pestana="movimientos"]');
       await b.p.waitForTimeout(500);
-      const ob = await b.p.evaluate(() => { const n = document.getElementById('pestanas'), s = n.querySelector('.pe-oso svg').getBoundingClientRect(), i = n.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), fa = n.querySelector('.oso-llama').getBoundingClientRect(); return { d: Math.abs(fa.left + fa.width / 2 - i.left - i.width / 2), dentro: s.left >= 0 && s.right <= innerWidth, anim: getComputedStyle(n.querySelector('.pe-oso svg')).animationName, trans: getComputedStyle(n.querySelector('.pe-oso')).transitionDuration }; });
+      const ob = await b.p.evaluate(() => { const n = document.getElementById('pestanas'), s = n.querySelector('.pe-oso-v').getBoundingClientRect(), i = n.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), fa = n.querySelector('.oso-llama').getBoundingClientRect(); return { d: Math.abs(fa.left + fa.width / 2 - i.left - i.width / 2), dentro: s.left >= 0 && s.right <= innerWidth, anim: getComputedStyle(n.querySelector('.pe-oso-tira')).animationName, trans: getComputedStyle(n.querySelector('.pe-oso')).transitionDuration }; });
       ok(ob.d < 2.5 && ob.dentro && ob.anim === 'none' && ob.trans === '0s', `69·farolero: a 320 px, para quien solo mira y sin efectos, está en su pestaña sin andar (${JSON.stringify(ob)})`);
       // ---- (66) La bandeja de avisos: en «Tu cuenta → Avisos», lo último que le llegó a esta cuenta (solo lo suyo), del más nuevo al más viejo
       await b.p.click('#cuenta-btn');
@@ -10858,7 +10860,7 @@ try {
       await v.p.waitForFunction(() => 'invita' in document.getElementById('pestanas').dataset, null, { timeout: 10_000 });
       await v.p.waitForTimeout(900);
       const inv = await v.p.evaluate(async () => {
-        const n = document.getElementById('pestanas'), svg = n.querySelector('.pe-oso-invita svg');
+        const n = document.getElementById('pestanas'), svg = n.querySelector('.pe-oso-v');
         // El SVG sigue detrás de la barra. La intersección incluye el recorte
         // del padre, así comprobamos la parte que puede tapar un control.
         const vista = await new Promise((fin) => new IntersectionObserver(([entrada], obs) => {
@@ -10868,17 +10870,17 @@ try {
         const o = svg.getBoundingClientRect(), a = document.getElementById('anotar').getBoundingClientRect(), nr = n.getBoundingClientRect();
         const pisa = (r) => vista.left < r.right - 1 && vista.right > r.left + 1 && vista.top < r.bottom - 1 && vista.bottom > r.top + 1;
         if (vista.width < 38 || vista.height < 20 || vista.bottom > nr.top + 1) throw new Error(`Recorte del farolero fuera de la barra: ${JSON.stringify(vista)}`);
-        return { otro: getComputedStyle(n.querySelector('.pe-oso-farolero')).display, alto: Math.round(o.height), junto: Math.round(a.left - o.right), sobreDock: Math.round(o.bottom - nr.top), dentro: o.left >= 0,
+        return { otro: n.querySelectorAll('.pe-oso').length, alto: Math.round(o.height), junto: Math.round(a.left - o.right), sobreDock: Math.round(o.bottom - nr.top), dentro: o.left >= 0,
           pisaBotones: [...n.querySelectorAll('button .pe-ico, button .pe-txt')].some((e) => pisa(e.getBoundingClientRect())), pisaCifras: ['saldo', 's-valor', 'precio'].some((id) => { const e = document.getElementById(id); return e && pisa(e.getBoundingClientRect()); }) };
       });
-      ok(inv.otro === 'none' && inv.alto >= 38 && inv.junto >= -6 && inv.junto <= 8 && inv.sobreDock <= 20 && inv.alto - inv.sobreDock <= 24.5 && inv.dentro && !inv.pisaBotones && !inv.pisaCifras, `69·primera vez: a 320 px, el farolero alza el farol junto a «Anotar», sobre el dock, sin pisar botones ni cifras (${JSON.stringify(inv)})`);
+      ok(inv.otro === 1 && inv.alto >= 35 && inv.junto >= -6 && inv.junto <= 8 && inv.sobreDock <= 20 && inv.alto - inv.sobreDock <= 24.5 && inv.dentro && !inv.pisaBotones && !inv.pisaCifras, `69·primera vez: a 320 px, el farolero alza el farol junto a «Anotar», sobre el dock, sin pisar botones ni cifras (${JSON.stringify(inv)})`);
       await v.p.click('#pestanas [data-pestana="historia"]');
       await v.p.waitForTimeout(700);
       ok(await v.p.evaluate(() => 'invita' in document.getElementById('pestanas').dataset && document.querySelector('#pestanas [aria-current="true"]').dataset.pestana === 'historia'), '69·primera vez: al cambiar de pestaña sigue junto a «Anotar» (la luz marca la pestaña)');
       await v.ctx.close();
       const vl = await entrar(navegador, vac, LECTOR, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } });
       await vl.p.waitForTimeout(2500);
-      ok(await vl.p.evaluate(() => !('invita' in document.getElementById('pestanas').dataset) && getComputedStyle(document.querySelector('.pe-oso-farolero')).display !== 'none'), '69·primera vez: a quien solo mira no se le invita a anotar (el farolero, en su pestaña)');
+      ok(await vl.p.evaluate(() => !('invita' in document.getElementById('pestanas').dataset) && getComputedStyle(document.querySelector('.pe-oso')).display !== 'none'), '69·primera vez: a quien solo mira no se le invita a anotar (el farolero, en su pestaña)');
       await vl.ctx.close();
     } finally { vac.parar(); }
   });
