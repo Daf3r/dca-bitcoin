@@ -25,7 +25,7 @@ import { accionAcceso, prepararAccesos, sincronizarAccesos } from './accesos-cue
 import { abrirRuta } from './ruta.js';
 import { abrirPueblo } from './puertas.js';
 import { conAmbiente, sinMovimiento } from './movimiento.js';
-import { fijarTresD, tresD } from './tresd.js';
+import { esperaSolas, fijarSolas, fijarTresD, tresD } from './tresd.js';
 import { novedadesMostradas } from './novedades.js';
 import { atajosActivos, fijarAtajos } from './atajos.js';
 import { cumpleDeHoy, fijarTituloConSaldo, pintar, tituloConSaldo } from './pintar.js';
@@ -291,6 +291,11 @@ function etiquetaTresD() {
   const si = tresD(), visto = document.documentElement.hasAttribute('data-tresd');
   llave('dc-tresd', 'Valle en 3D', si, !si ? 'apagado' : visto ? 'encendido' : !conAmbiente() ? 'espera a «Todos» los efectos' : tresdFallo ? 'este aparato no puede' : enTV() ? 'encendido' : 'preparando…');
 }
+// (465) Va con el 3D y con una pantalla ancha: donde no puede pasar, no se ofrece.
+function etiquetaSolas() {
+  $('dc-solas').hidden = !tresD() || Math.max(screen.width, innerWidth) < 1000;
+  llave('dc-solas', 'El valle a solas', esperaSolas() > 0, esperaSolas() ? 'tras 4 minutos sin tocar nada' : 'apagado');
+}
 window.addEventListener('libro:tresd-listo', ({ detail }) => { tresdFallo = !detail; etiquetaTresD(); });
 // Tamaño de letra (normal → grande → muy grande) y contraste (automático → alto → normal): `accesibilidad.js` los aplica antes de pintar.
 const NOMBRE_LETRA = { '': 'normal', grande: 'grande', 'muy-grande': 'muy grande' };
@@ -339,6 +344,7 @@ function etiquetaEfectos() {
   }
   opcion('dc-efectos', `Efectos: ${txt}`, pref);
   etiquetaTresD();
+  etiquetaSolas();
 }
 /** (441) Lo que se elige se aplica al momento: en el monitor, el valle se ve detrás del panel. */
 const ELIGE = {
@@ -513,7 +519,8 @@ dCuenta.addEventListener('click', async (e) => {
   else if (accion === 'atajos') { fijarAtajos(!atajosActivos()); etiquetasAccesibilidad(); }
   else if (accion === 'ganancia') { window.libroAcc?.fijarGanancia(window.libroAcc.ganancia() ? '' : 'color'); etiquetasAccesibilidad(); }
   else if (accion === 'madrugada') { window.libroCielo?.fijarMadrugada(!window.libroCielo.madrugadaPref()); etiquetaMadrugada(); }
-  else if (accion === 'tresd') { tresdFallo = false; fijarTresD(!tresD()); etiquetaTresD(); }
+  else if (accion === 'tresd') { tresdFallo = false; fijarTresD(!tresD()); etiquetaTresD(); etiquetaSolas(); }
+  else if (accion === 'solas') { fijarSolas(!esperaSolas()); etiquetaSolas(); }
   else if (accion === 'sonido') { fijarSonido(!sonidoActivo()); etiquetaSonido(); if (sonidoActivo()) sonar('compra'); } // al encenderlo suena una muestra
   else if (accion === 'valle') { fijarValleSiguePrecio(!valleSiguePrecio()); etiquetaValle(); }
   else if (accion === 'tv') { dCuenta.close(); entrarTV(); }
