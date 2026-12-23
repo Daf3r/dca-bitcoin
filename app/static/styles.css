@@ -16611,7 +16611,7 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 .rv-mandos { position: absolute; right: max(18px, env(safe-area-inset-right)); top: max(18px, env(safe-area-inset-top)); display: flex; gap: 10px; }
 #d-recorrido .cierre-libro { position: static; width: 52px; height: 52px; margin: 0; border: 0; color: #f4fffb; }
 #d-recorrido .cierre-libro[hidden] { display: none; }
-:is(.rv-toda, .rv-sonido) svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:is(.rv-toda, .rv-sonido, .rv-mini) svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #d-recorrido :is(.rv-toda, .rv-sonido)[aria-pressed="true"] { color: #ffd58c; }
 .rv-sonido[aria-pressed="true"] .rv-no, .rv-sonido[aria-pressed="false"] .rv-si { display: none; }
 @media (max-width: 480px) { .rv-mandos { flex-direction: column-reverse; } .rv-cartel { width: calc(100vw - 100px); } }

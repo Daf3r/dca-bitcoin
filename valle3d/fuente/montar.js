@@ -516,11 +516,13 @@ export async function montar(lienzo, op) {
 
   // ── El bucle ──
   let tAntes = 1, reloj = op.t || 0, antes = 0, pedido = false, viva = !document.hidden, ventana = 0, n60 = 0, lentos = 0, fps = 0;
+  /** (478) La ventanita que tiene el lienzo: sus cuadros y su reloj son los de ella. @type {any} */
+  let ventanita = null;
   const pide = () => {
     if (!pedido && !FOTO && viva) {
       pedido = true;
       // Si se pausa con un cuadro ya pedido, ese tampoco se pinta: al volver se pide otro.
-      requestAnimationFrame((t) => { if (viva) pinta(t); else pedido = false; });
+      (ventanita ?? window).requestAnimationFrame((t) => { if (viva) pinta(t); else pedido = false; });
     }
   };
   /** Una huella por paso (2.1 metros), a un lado y al otro, por donde acaba de pasar «Tú». */
@@ -591,7 +593,7 @@ export async function montar(lienzo, op) {
   }
   function pinta(ahora) {
     pedido = false;
-    if (LIGERO && antes && ahora - antes < 30) { pide(); return; }
+    if ((LIGERO || ventanita) && antes && ahora - antes < 30) { pide(); return; }
     const real = antes ? (ahora - antes) / 1000 : 0.016, dt = Math.min(0.05, real), vive = helado ? 0 : pasa === null ? dt : dt * 3;
     antes = ahora;
     const quieto = reposo.matches && !FOTO;
@@ -641,7 +643,7 @@ export async function montar(lienzo, op) {
     return mejor;
   };
   const alVer = () => {
-    viva = !document.hidden && !pausado;
+    viva = (Boolean(ventanita) || !document.hidden) && !pausado;
     antes = 0;
     pide();
   };
@@ -773,6 +775,8 @@ export async function montar(lienzo, op) {
     /** Todos quietos, como en una foto; la cámara y la luz siguen. */
     congela(si) { helado = si; pide(); },
     pausa(si) { pausado = si; alVer(); },
+    /** Con el lienzo en otra ventana se pinta a su ritmo, aunque la página esté tapada. `null` al volver. */
+    enVentanita(w) { ventanita = w; pedido = false; alVer(); },
     /** Si va con el dibujo ligero del teléfono. */
     ligero: LIGERO,
     destruye() {

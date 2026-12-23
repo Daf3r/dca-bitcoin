@@ -170,5 +170,5 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### Toda la app
 
 - **98. El portón se abre**. La pantalla de entrada pasa a ser el portón del valle. El farolero te espera ahí. Pones tu clave, se abren las hojas y entras caminando. No enseña ningún dato antes de entrar.
-- **99. El valle en una ventanita**. Mientras trabajas en la PC, el valle se queda en una ventana pequeña en la esquina, encima de lo demás, con el precio. Chrome y Edge ya lo permiten.
+- **99. El valle en una ventanita** (hecha en el [478](campamentos/478-la-ventanita.md)). Mientras trabajas en la PC, el valle se queda en una ventana pequeña en la esquina, encima de lo demás, con el precio. Chrome y Edge ya lo permiten.
 - **100. Los menús cambian con la estación**. Un detalle pequeño en el borde de las tarjetas según la época: hojas en noviembre, luces en diciembre, gotas en invierno, papel picado en las fiestas de agosto.

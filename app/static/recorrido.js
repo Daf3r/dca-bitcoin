@@ -5,6 +5,7 @@ import { entero, escalaMontana, nombreHito, textoMeta } from './lib.js';
 import { cartelDeLaguna, cartelDeMilpa, MOMENTOS } from './dia-3d.js';
 import { mudar } from './paisaje-3d.js';
 import { sonidoValle } from './sonidos-valle.js';
+import { abrirVentanita, hayVentanita } from './ventanita.js';
 
 const I = {
   plaza: '<path d="M4 10 12 4l8 6M6 10v9m12-9v9M4 19.5h16M9.5 19v-5h5v5"/>',
@@ -36,6 +37,7 @@ ventana.setAttribute('aria-label', 'Recorrer el valle');
 ventana.innerHTML = `<div class="rv-cartel" aria-live="polite"></div>
   <div class="rv-mandos">
     <button type="button" class="cierre-libro rv-sonido" aria-label="Sonidos del valle" title="Sonidos del valle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="rv-no" d="M16 10l5 5M21 10l-5 5"/><path class="rv-si" d="M16 9Q19 12 16 15M19 6Q24 12 19 18"/></svg></button>
+    <button type="button" class="cierre-libro rv-mini" aria-label="Verlo en una ventanita" title="Verlo en una ventanita" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h5"/><rect x="13" y="14" width="8" height="6" rx="1.6"/></svg></button>
     <button type="button" class="cierre-libro rv-toda" aria-label="Pantalla completa" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     <button type="button" class="cierre-libro rv-cerrar" aria-label="Volver al libro"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button>
   </div>
@@ -90,6 +92,16 @@ document.addEventListener('fullscreenchange', () => {
   const si = Boolean(document.fullscreenElement);
   toda.setAttribute('aria-pressed', String(si));
   toda.setAttribute('aria-label', si ? 'Salir de pantalla completa' : 'Pantalla completa');
+});
+// (478) Se cierra el recorrido y el valle sigue en una ventana pequeña, encima de las demás.
+/** Cierra y espera a que el lienzo haya vuelto a la portada. @returns {Promise<void>} */
+const cerrado = () => new Promise((f) => { ventana.addEventListener('close', () => f(), { once: true }); ventana.close(); });
+const mini = /** @type {HTMLButtonElement} */ (ventana.querySelector('.rv-mini'));
+mini.hidden = !hayVentanita();
+mini.addEventListener('click', async () => {
+  const lugar = ventana.dataset.lugar;
+  try { if (await abrirVentanita(lugar === 'gira' ? 'plaza' : lugar, cerrado)) return; } catch { /* el navegador no la abrió */ }
+  mini.hidden = true;
 });
 // (465) El mismo altavoz del Modo ambiental: apagado hasta que se toca, y otra vez al salir o al dejar la página.
 const altavoz = /** @type {HTMLButtonElement} */ (ventana.querySelector('.rv-sonido')), sonido = sonidoValle(() => (valle ? { lugar: ventana.dataset.lugar, momento: valle.momento, ...valle.suena } : {}));
