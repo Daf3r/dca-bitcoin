@@ -4,6 +4,7 @@ import { R, reducido, rutaCercana, vozLibro } from './estado.js';
 import { entero, escalaMontana, nombreHito, textoMeta } from './lib.js';
 import { cartelDeLaguna, cartelDeMilpa, MOMENTOS } from './dia-3d.js';
 import { mudar } from './paisaje-3d.js';
+import { sonidoValle } from './sonidos-valle.js';
 
 const I = {
   plaza: '<path d="M4 10 12 4l8 6M6 10v9m12-9v9M4 19.5h16M9.5 19v-5h5v5"/>',
@@ -33,8 +34,11 @@ const ventana = document.createElement('dialog');
 ventana.id = 'd-recorrido';
 ventana.setAttribute('aria-label', 'Recorrer el valle');
 ventana.innerHTML = `<div class="rv-cartel" aria-live="polite"></div>
-  <button type="button" class="cierre-libro rv-toda" aria-label="Pantalla completa" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
-  <button type="button" class="cierre-libro rv-cerrar" aria-label="Volver al libro"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button>
+  <div class="rv-mandos">
+    <button type="button" class="cierre-libro rv-sonido" aria-label="Sonidos del valle" title="Sonidos del valle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="rv-no" d="M16 10l5 5M21 10l-5 5"/><path class="rv-si" d="M16 9Q19 12 16 15M19 6Q24 12 19 18"/></svg></button>
+    <button type="button" class="cierre-libro rv-toda" aria-label="Pantalla completa" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <button type="button" class="cierre-libro rv-cerrar" aria-label="Volver al libro"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button>
+  </div>
   <div class="rv-barra" role="group" aria-label="Lugares del valle">${LUGARES.map(([k, n]) => `<button type="button" data-lugar="${k}" aria-pressed="false">${dibujo(k)}<span>${n}</span></button>`).join('')}</div>`;
 document.body.append(ventana);
 const cartel = ventana.querySelector('.rv-cartel'), barra = /** @type {HTMLElement} */ (ventana.querySelector('.rv-barra')), botones = [...barra.children].map((b) => /** @type {HTMLButtonElement} */ (b));
@@ -54,7 +58,7 @@ function cuenta() {
   if (lugar[0] === 'plaza') {
     const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: 'Entrar a las casas' });
     b.setAttribute('aria-haspopup', 'dialog');
-    b.addEventListener('click', () => import('./puertas.js').then((m) => m.abrirPueblo()));
+    b.addEventListener('click', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); });
     texto.append(b);
   }
   cartel.replaceChildren(texto);
@@ -87,9 +91,23 @@ document.addEventListener('fullscreenchange', () => {
   toda.setAttribute('aria-pressed', String(si));
   toda.setAttribute('aria-label', si ? 'Salir de pantalla completa' : 'Pantalla completa');
 });
+// (465) El mismo altavoz del Modo ambiental: apagado hasta que se toca, y otra vez al salir o al dejar la página.
+const altavoz = /** @type {HTMLButtonElement} */ (ventana.querySelector('.rv-sonido')), sonido = sonidoValle(() => (valle ? { lugar: ventana.dataset.lugar, momento: valle.momento, ...valle.suena } : {}));
+function calla() {
+  sonido.parar();
+  altavoz.setAttribute('aria-pressed', 'false');
+}
+altavoz.addEventListener('click', async () => {
+  if (sonido.activo()) { calla(); return; }
+  altavoz.setAttribute('aria-pressed', 'true');
+  try { await sonido.empezar(); } catch { altavoz.hidden = true; }
+  if (!sonido.activo() || document.hidden || !ventana.open) calla();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) calla(); });
 ventana.querySelector('.rv-cerrar').addEventListener('click', () => ventana.close());
 ventana.addEventListener('close', () => {
   clearInterval(reloj);
+  calla();
   document.documentElement.removeAttribute('data-recorre');
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   // El lienzo vuelve a su sitio y la cámara regresa sola a la portada.

@@ -129,6 +129,8 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   mira.observe(raiz, { attributeFilter: CAMBIAN });
   return {
     destruye,
+    /** Lo que se oye desde donde se mira. Con el paisaje en pausa, el tren no pasa. */
+    oye: () => ({ lugar, momento: valle.momento, ...valle.suena, ...(pausado() && { tren: null }) }),
     paso() { alDia(); paseo(); },
     pausa(si) { quieto = si; clearTimeout(tSuelta); valle?.pausa(pausado()); },
     /** La luz cambió a mano: se ve aunque el paisaje esté en pausa. */
