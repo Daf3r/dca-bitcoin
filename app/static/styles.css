@@ -16738,4 +16738,57 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 @keyframes rv-llega { from { opacity: 0; transform: translateY(-10px); } }
 @keyframes rv-sube { from { opacity: 0; transform: translateY(14px); } }
 
+/* 447 · La entrada con el valle en 3D (tema.js pone `data-portada3d`): la foto del valle a la hora que es, el formulario en su tarjeta y el osito
+   asomado al borde. Se tapa los ojos mientras se escribe la contraseña. */
+html[data-portada3d] .pag-login {
+  display: flex; flex-direction: column; min-height: 100svh;
+  & :is(#montana, #l-correo, .l-orilla) { display: none; }
+  & .escena { background: #58b9cb; }
+  & .escena::before { content: ""; position: absolute; inset: 0; background: url("foto-entrada-alta-dia.webp") 40% 0 / cover no-repeat; transform-origin: 48% 30%; }
+  & .cima { position: relative; }
+  & .login { flex: 1 0 auto; position: relative; z-index: 1; margin-top: -26px; padding-top: 24px; border-radius: 28px 28px 0 0; }
+  & .cima { --cielo-sombra: transparent; }
+  & .marca { color: #0b3038; }
+  & .marca b { color: #7a3206; }
+  & .login-caja { position: relative; }
+  & .l-portada { border: 0; margin-bottom: 4px; }
+  & .l-portada::before, & .l-portada::after { display: none; }
+  & #l-oso { --h: 92px; --w: calc(var(--h) * 10 / 7); position: absolute; right: -14px; bottom: calc(100% + 24px - var(--h) * .137); width: var(--w); max-width: none; height: var(--h); pointer-events: none; }
+  & #l-oso :is(i, b) { display: block; height: 100%; }
+  & #l-oso i { overflow: hidden; }
+  & #l-oso b { width: calc(var(--w) * 15); background: url("osito-entrada.webp") 0 0 / 100% 100% no-repeat; }
+}
+html[data-portada3d][data-cielo="noche"] .pag-login .escena { background: #1b2850; &::before { background-image: url("foto-entrada-alta-noche.webp"); } }
+html[data-portada3d]:is([data-cielo="atardecer"], [data-cielo="amanecer"]) .pag-login .escena { background: #7b4270; &::before { background-image: url("foto-entrada-alta-tarde.webp"); } }
+html[data-portada3d]:not([data-cielo="dia"]) .pag-login .marca { color: #fff6e2; & b { color: #ffbd6e; } }
+:is(html[data-entrada="clave"], html:has(#l-ver[aria-pressed="true"]))[data-portada3d] #l-oso b { transform: translateX(calc(var(--w) * -6)); }
+@media (max-height: 720px) and (max-aspect-ratio: 149/100) { html[data-portada3d] .pag-login #l-oso { --h: 78px; } }
+@media (min-width: 920px) and (min-height: 600px) {
+  html[data-portada3d] body.pag-login {
+    display: grid; grid-template-columns: 1fr; min-height: 100svh;
+    & > .escena { position: fixed; inset: 0; height: auto; min-height: 0; }
+    & > .escena::before { background-image: url("foto-entrada-dia.webp"); background-position: 100% 60%; }
+    & > .login { position: relative; inset: auto; transform: none; min-height: 100svh; margin: 0; padding: 120px clamp(32px, 7vw, 168px) 40px 40px; border-radius: 0; background: none; justify-items: end; align-items: center; }
+    & .login-caja { width: 26.5rem; padding: 30px 34px 26px; border-radius: 32px; background: url("relieve.svg") top center / 470px 305px repeat, var(--fondo); box-shadow: inset 0 0 0 1px var(--velo-borde, #ffffff52), 0 2px 6px #0010183d, 0 40px 80px -28px #000f18c9; }
+    & #l-oso { --h: 148px; right: 14px; bottom: calc(100% - var(--h) * .137); }
+  }
+  html[data-portada3d][data-cielo="noche"] body.pag-login > .escena::before { background-image: url("foto-entrada-noche.webp"); }
+  html[data-portada3d]:is([data-cielo="atardecer"], [data-cielo="amanecer"]) body.pag-login > .escena::before { background-image: url("foto-entrada-tarde.webp"); }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 3/2) {
+  html[data-portada3d] .pag-login { & .login { position: absolute; margin: 0; padding: 0; border-radius: 0; } & .escena::before { background-position: 60% 0; } & .login-caja { background: var(--fondo); } }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-portada3d]:is([data-efectos="todos"], [data-efectos="esenciales"]) {
+    & #l-oso b { animation: lo-saluda .75s steps(8) .7s 3; }
+    &[data-destapa] #l-oso b { animation: lo-tapa .3s steps(4) reverse, lo-parpadea 5s step-end 1.4s 4; }
+    &:is([data-entrada="clave"], :has(#l-ver[aria-pressed="true"])) #l-oso b { animation: lo-tapa .34s steps(4); }
+  }
+}
+html[data-portada3d][data-efectos="todos"] .pag-login .escena::before { animation: lo-acerca 26s cubic-bezier(.2, .5, .3, 1) both; }
+@keyframes lo-acerca { from { transform: scale(1.07); } to { transform: none; } }
+@keyframes lo-saluda { from { transform: translateX(calc(var(--w) * -7)); } to { transform: translateX(calc(var(--w) * -15)); } }
+@keyframes lo-tapa { from { transform: translateX(calc(var(--w) * -2)); } to { transform: translateX(calc(var(--w) * -6)); } }
+@keyframes lo-parpadea { 0% { transform: none; } 60% { transform: translateX(calc(var(--w) * -1)); } 63% { transform: none; } }
+
 :root { --fin-estilos: 1; }

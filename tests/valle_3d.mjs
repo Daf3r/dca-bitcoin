@@ -96,5 +96,24 @@ try {
   await q.waitForFunction(() => document.querySelector('.escena > .valle-3d') && !document.querySelector('#d-recorrido[open]'));
   assert.deepEqual(await q.evaluate(() => [document.activeElement.id, document.documentElement.hasAttribute('data-recorre')]), ['m-pueblo', false], 'al salir, el foco vuelve al pueblo');
   await app.cerrar();
+  // La entrada (447): sin sesión, con la foto a su hora y el osito que se tapa los ojos mientras se escribe la clave. Sin montaña ni cifras.
+  const fuera = await b.newContext({ viewport: { width: 1360, height: 800 } }), l = await fuera.newPage(), quejas = [];
+  l.on('response', (r) => { if (r.status() >= 400) quejas.push(`${r.status()} ${new URL(r.url()).pathname}`); });
+  l.on('pageerror', (e) => quejas.push(e.message));
+  await l.addInitScript(() => { localStorage.setItem('libro.tresd', '3d'); localStorage.setItem('libro.hora', '18'); });
+  for (const [width, height] of [[1360, 800], [390, 844]]) {
+    await l.setViewportSize({ width, height });
+    await l.goto(`${srv.url}/login`);
+    const corrido = () => l.evaluate(() => Math.round(-new DOMMatrix(getComputedStyle(document.querySelector('#l-oso b')).transform).m41 / document.getElementById('l-oso').offsetWidth));
+    await l.focus('#l-usuario');
+    assert.notEqual(await corrido(), 6);
+    await l.focus('#l-clave');
+    await l.waitForFunction(() => !document.querySelector('#l-oso b').getAnimations().some((x) => x.playState === 'running'));
+    assert.equal(await corrido(), 6, 'se tapa los ojos con la contraseña');
+    assert.deepEqual(await l.evaluate(() => [document.querySelectorAll('#montana svg').length, document.documentElement.scrollWidth - innerWidth, /entrada-(alta-)?tarde/.test(getComputedStyle(document.querySelector('.escena'), '::before').backgroundImage)]), [0, 0, true]);
+    assert.doesNotMatch(await l.innerText('body'), /\d{3,}/, 'la entrada no enseña ningún dato');
+  }
+  assert.deepEqual(quejas, []);
+  await fuera.close();
   console.log(`Valle en 3D: ${Object.keys(pesa).length} momentos armados, ${turnos.length} turnos del calendario revisados; el que más dibuja, ${mas} (${cuantas} llamadas).`);
 } finally { srv.parar(); await b.close(); }

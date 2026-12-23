@@ -409,6 +409,7 @@ check(anon.get("/curvas.svg").status_code == 200, "curvas.svg (fondo del tema cl
 check(anon.get("/tiendas.svg").status_code == 200, "los toldos del valle son públicos")
 check(anon.get("/orillas.svg").status_code == 200, "el dibujo compartido de las orillas es público")
 check(anon.get("/insignias.webp").status_code == 200, "las insignias de los oficios del valle son públicas")
+check(all(anon.get(f"/{f}.webp").status_code == 200 for f in ("osito-entrada", "foto-entrada-dia", "foto-entrada-alta-noche")) and anon.get("/foto-anotar-dia.webp").status_code != 200, "la entrada con el valle en 3D es pública; las demás fotos, no (447)")
 # --- Tema claro/oscuro: tema.js público (lo piden también la entrada y el HTML), bloqueante en <head> y sin inline
 r = anon.get("/tema.js")
 check(r.status_code == 200 and r.mimetype == "text/javascript" and "libro.tema" in r.get_data(as_text=True), "tema.js público")
