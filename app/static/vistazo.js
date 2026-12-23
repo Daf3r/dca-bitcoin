@@ -148,7 +148,8 @@ function bajo(e) {
 }
 for (const p of paneles) {
   p.host.addEventListener('pointermove', (e) => { const i = bajo(e); if (i !== encima) { encima = i; marcar(); } });
-  p.host.addEventListener('click', (e) => { const f = dias[bajo(e)].fecha; fijo = f === fijo ? '' : f; marcar(true); });
+  // El que está marcado: el clic trae la posición redondeada y podía caer en el día de al lado.
+  p.host.addEventListener('click', (e) => { const f = dias[encima >= 0 ? encima : bajo(e)].fecha; fijo = f === fijo ? '' : f; marcar(true); });
 }
 rejilla.addEventListener('pointerleave', () => { encima = -1; marcar(); });
 for (const b of pasos) b.addEventListener('click', () => mover(Number(b.dataset.paso)));
@@ -174,12 +175,13 @@ new ResizeObserver(() => { if (!pide) pide = requestAnimationFrame(() => { pide 
 
 /** El valle de la portada se muda a la franja. Sin 3D, o si está en la ventanita, se queda la foto. */
 async function traerValle() {
-  if (!raiz.hasAttribute('data-tresd')) return;
+  if (!ventana.open || prestado || !raiz.hasAttribute('data-tresd')) return;
   const { mudar } = await import('./paisaje-3d.js');
   if (!ventana.open || prestado) return;
   const v = mudar({ marco: valle, pie: () => 0, alApagar: () => { prestado = null; } });
   if (v) { prestado = { mudar, v }; v.ve('franja', 0.01); }
 }
+new MutationObserver(traerValle).observe(raiz, { attributeFilter: ['data-tresd'] }); // el valle termina de encenderse con la ventana ya abierta
 /** Hay precio, compras o fecha nueva: se vuelve a dibujar con lo de ahora. */
 export function actualizar() { dibujar(); }
 export function abrir() {

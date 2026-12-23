@@ -1405,7 +1405,8 @@ def exigir_sesion() -> Any:
 # referencias. Así una caché intermedia (Cloudflare) nunca mezcla HTML nuevo con JS o CSS viejos.
 # Y salen sin sus comentarios (recorte.py): en el código se quedan, porque son su documentación.
 ESTATICOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
-_REF_JS = re.compile(r"""((?:from|import)\s*['"]\./[\w-]+\.js)(['"])""")
+# (También `import('./x.js')`: sin su versión, el navegador cargaría el módulo dos veces, cada una con su estado.)
+_REF_JS = re.compile(r"""((?:from\s*|import\s*\(?\s*)['"]\./[\w-]+\.js)(['"])""")
 _REF_HTML = re.compile(r"""((?:href|src)="/(?:[\w-]+\.(?:js|css|webp|svg)|fonts/[\w-]+\.woff2))(")""")
 # En el CSS, las fuentes y las imágenes de fondo (`/grano.png`, `curvas.svg`): con la versión vigente van `immutable` (ver `cabeceras`).
 _REF_CSS = re.compile(r"""(url\("(?:/fonts/[\w-]+\.woff2|/?[\w-]+\.(?:png|svg|webp)))("\))""")

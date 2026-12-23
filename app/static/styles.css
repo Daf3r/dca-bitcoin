@@ -17439,7 +17439,23 @@ html[data-cielo="noche"] .vz-valle { background-image: url("/foto-franja-noche.w
 .vz-punto { width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--papel); box-shadow: inset 0 0 0 2.6px var(--naranja-txt); }
 [data-panel="precio"] .vz-punto { box-shadow: inset 0 0 0 2.6px var(--linea); }
 .vz-punto.vz-puesto { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--txt3); box-shadow: 0 0 0 2px var(--papel); }
-@media (max-width: 1199px) { #d-vistazo[open] { grid-template-rows: auto auto auto; } .vz-barra { grid-template-columns: minmax(0, 1fr) auto; } .vz-dia { grid-column: 1 / -1; grid-row: 2; } .vz-rejilla { grid-template: none / minmax(0, 1fr); } #d-vistazo .lienzo { height: 240px; } }
+/* Se abre desde 1200 px, pero la ventana se puede estrechar (o ampliar la letra) con él abierto: uno debajo de otro. */
+@media (max-width: 1199px) {
+  #d-vistazo[open] { grid-template-rows: auto auto max-content; }
+  .vz-barra { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .vz-dia { grid-area: 2 / 1 / auto / -1; justify-self: center; }
+  .vz-rejilla { grid-template: none / minmax(0, 1fr); grid-auto-rows: max-content; }
+  .vz-panel { grid-template-rows: auto 250px; }
+}
+@media (max-width: 699px) {
+  .vz-barra { grid-template-columns: minmax(0, 1fr) auto; }
+  .vz-barra .rangos { grid-area: 3 / 1 / auto / -1; justify-self: stretch; }
+  .vz-dia { grid-template-columns: var(--toque) minmax(0, 1fr) var(--toque); justify-self: stretch; }
+  .vz-hoy { grid-area: 2 / 1 / auto / -1; justify-self: center; }
+  .vz-hoy:not([data-ver]) { display: none; }
+  .vz-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 220px; }
+  .vz-cifra { flex-wrap: wrap; justify-content: start; }
+}
 @media (forced-colors: active) { .vz-guia { background: CanvasText; } .vz-punto { border: 3px solid CanvasText; } }
 
 /* 485 · El libro que se abre. Una mesa inclinada con dos páginas, y las láminas de pie, clavadas por abajo. Lo mueve libro-abierto.js, solo con

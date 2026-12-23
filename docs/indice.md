@@ -142,6 +142,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [480-el-voceador.md](campamentos/480-el-voceador.md): **el periódico del domingo**: quién lo vende, quién lo lee, a qué hora y cómo abre el Diario.
 - [481-el-baul-de-lo-anulado.md](campamentos/481-el-baul-de-lo-anulado.md): **dónde se ve lo que se anuló**: quién lo ve, qué enseña, por qué «Volver a anotar» no guarda nada y por qué no hay motivo.
 - [482-la-tormenta-se-ve-venir.md](campamentos/482-la-tormenta-se-ve-venir.md): **el rato antes de la lluvia** en el valle en 3D: el frente que cruza el lago, su luz, su viento y lo que pasa en la plaza.
+- [483-todo-de-un-vistazo.md](campamentos/483-todo-de-un-vistazo.md): **los cuatro gráficos juntos en el monitor**, con el valle arriba como una franja, y un solo día marcado en todos.
 - [484-la-pelicula-en-3d.md](campamentos/484-la-pelicula-en-3d.md): **la película del ascenso con el valle en 3D**: cuánto dura y por qué, por dónde va la cámara, cómo pasan los días y la luz, y qué se enciende al llegar a un campamento.
 - [485-el-libro-que-se-abre.md](campamentos/485-el-libro-que-se-abre.md): **los recuerdos como un libro desplegable** con el valle dentro: qué página toca, cómo se pasa la hoja y cómo se hacen las láminas.
 - [486-el-mismo-lugar.md](campamentos/486-el-mismo-lugar.md): **el mismo lugar, el primer día y hoy**: dos fotos del valle en 3D con la misma cámara, la raya que se arrastra, y por qué sin el 3D la tarjeta no sale.

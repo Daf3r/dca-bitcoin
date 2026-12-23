@@ -40,7 +40,7 @@ try {
       assert.equal(await p.locator('#dh-hoy-lienzo .hp-semana').count(),0,'la portada no ofrece tocar una semana');
     }
     assert.equal(await vistas.locator('button svg').count(),7);
-    assert.equal(await p.locator('#dh-v-linea .dh-sec-t svg').count(),4);
+    assert.equal(await p.locator('#dh-v-linea .dh-sec-t svg').count(),2,'el pasaporte y el camino; las medallas y los sellos tienen su vitrina (487)');
     const actual = () => vistas.locator('[aria-pressed="true"]').getAttribute('data-vh');
     const accesible = async () => {
       // El contenedor de la pestaña se desliza y pasa de 0 a 1 de opacidad.

@@ -346,6 +346,8 @@ r = cl.get("/pintar.js")
 t = r.get_data(as_text=True)
 check(r.mimetype == "text/javascript" and f"./lib.js?v={V}'" in t and f"./montana.js?v={V}'" in t and r.headers["Cache-Control"] == "no-cache", "módulos con imports versionados")
 check(f"./lib.js?v={V}'" in cl.get("/grafico.js").get_data(as_text=True), "también en los módulos importados")
+check(not [m for m in sorted(os.listdir(server.ESTATICOS)) if m.endswith(".js") and re.search(r"""import\s*\(\s*['"]\./[\w-]+\.js['"]""", cl.get(f"/{m}").get_data(as_text=True))],
+      "(483) y en los que se piden después, con import('./x.js')")
 check(cl.get(f"/app.js?v={V}").headers["Cache-Control"] == "public, max-age=31536000, immutable", "inmutable con la versión vigente")
 check(cl.get("/app.js?v=vieja").headers["Cache-Control"] == "no-cache", "versión vieja: se revalida")
 _tipos = anon.get("/tipos.css").get_data(as_text=True)
