@@ -17359,4 +17359,14 @@ button.fda-marco:hover { background: #fffdf6; }
 }
 @media (max-width: 480px) { .fda-pie { flex-wrap: wrap; } .fda-pie p { order: -1; flex: 1 0 100%; text-align: center; } .fda-guarda { flex: 1; } }
 
+/* 477 · Anotar en una línea: solo donde hay teclado de verdad y sitio. */
+.h-linea { display: none; }
+@media (min-width: 700px) and (hover: hover) and (pointer: fine) {
+  .h-linea:not([hidden]) { display: grid; gap: 6px; }
+  .h-linea input { width: 100%; min-height: var(--toque); padding: 8px 12px; border: 1px solid var(--txt3); border-radius: 15px; background: var(--s1); color: var(--txt); font: 500 1rem var(--sans); }
+  .h-linea input::placeholder { color: var(--txt2); opacity: .75; }
+  .h-linea input:focus { outline: 2px solid var(--naranja); outline-offset: -1px; }
+  .h-linea label { font-size: 0.8125rem; font-weight: 600; color: var(--txt2); }
+  .h-linea .h-nota { min-height: 1.4em; margin: 0; }
+}
 :root { --fin-estilos: 1; }

@@ -1630,6 +1630,12 @@
       <button type="button" data-tipo="venta" aria-pressed="false">Venta o gasto</button>
       <button type="button" data-tipo="traslado" aria-pressed="false">Traslado</button>
     </div>
+    <!-- (477) Solo en la computadora: se escribe la compra en una línea y la hoja se llena. `una-linea.js` llega al enfocar el campo. -->
+    <div class="h-linea" id="h-linea-caja">
+      <label class="h-usd" for="h-linea">En una línea</label>
+      <input id="h-linea" type="text" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="25 ayer en Quantfury" aria-describedby="h-linea-dice">
+      <p class="h-nota" id="h-linea-dice" role="status"></p>
+    </div>
     <label class="h-sats"><span id="h-sats-l">Sats que recibiste</span>
       <input id="h-sats" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="h-sats-error hc-uno hc-pie">
     </label>
