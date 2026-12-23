@@ -14052,6 +14052,12 @@ html[data-cielo=noche] .v-pueblo { --v-luz:38%; --v-som:33%; --v-cal:#eab37a; }
 .vg-s1 { stop-color:color-mix(in oklab, #dfa56d calc(var(--v-luz) + 6%), var(--monte-sombra)); }
 .vg-s2 { stop-color:color-mix(in oklab, #c98a5c calc(var(--v-luz) - 6%), var(--monte-sombra)); }
 .v-calle-canto { fill:color-mix(in oklab, #7d5342 var(--v-som), var(--monte-sombra)); }
+.vg-p0 { stop-color:var(--monte-sombra); stop-opacity:0; }
+.vg-p1 { stop-color:var(--monte-sombra); stop-opacity:.5; }
+html[data-cielo="dia"] .vg-p1 { stop-opacity:.24; }
+html[data-cielo="noche"] .vg-p1 { stop-opacity:.72; }
+.v-pasto { fill:color-mix(in oklab, #3f7d5a var(--v-som), var(--monte-sombra)); }
+.v-pasto-1 { fill:color-mix(in oklab, #1f5a4a var(--v-som), var(--monte-sombra)); }
 .v-losa { fill:none; stroke:color-mix(in oklab, #ffe0ac calc(var(--v-luz) + 8%), var(--monte-sombra)); stroke-linecap:round; opacity:.34; }
 .v-pueblo .v-plaza { fill:color-mix(in oklab, #ffe3ae calc(var(--v-luz) + 7%), var(--monte-sombra)); }
 .v-pueblo .v-plaza-borde { stroke:color-mix(in oklab,#bd8457 var(--v-luz),var(--monte-sombra)); stroke-linecap:round; opacity:.6; }
@@ -16518,4 +16524,16 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 }
 
 /* Insertar reglas nuevas encima. saldo.js verifica esta última marca antes de retirar la portada. */
+/* ---------------------------------------------------------------- Campamento 437 · la luz del valle (relieve.js) */
+/* Con motor, los haces los calcula la tarjeta gráfica y la montaña los tapa: las cuñas dibujadas sobran. */
+.montana[data-motor="pixi"] :is(.rayos, .abanico-sol) { display: none !important; }
+svg.par-frente { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; overflow: visible; pointer-events: none; transform-origin: 50% 100%; }
+html[data-efectos="todos"] svg.par-frente { will-change: transform; transform: scale(1.03); }
+/* Los bordes de la escena bajan un punto: la mirada va a la montaña. Un degradado fijo, sin mezcla ni desenfoque. */
+@media (min-width: 900px) {
+  html[data-efectos="todos"] .montana[data-motor="pixi"]::before {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse 80% 96% at 57% 45%, transparent 64%, color-mix(in srgb, var(--monte-sombra) 40%, transparent) 100%);
+  }
+}
 :root { --fin-estilos: 1; }

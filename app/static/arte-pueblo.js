@@ -632,6 +632,12 @@ function empedrado(add,sit){
     }
     y+=alto*1.1;
   }
+  // El pasto se mete en el borde: la plaza nace del terreno en vez de flotar encima. Dos tonos, atrás y delante.
+  if(h>6) for(let j=0;j<2;j++) for(let x=-3.5+j*.6;x<fin+4.6;x+=.62+rnd()*.95){
+    const t=x/fin,alza=(.5+.95*rnd())*(j?1:1.35)*(t>.94||t<.08?1.5:1),inclina=(rnd()-.5)*.8;
+    const base=t>.93?h*(.84-(t-.93)*1.6)+rnd()*.5:h+.35*Math.sin(x*.21)-.25+j*.5;
+    add(`pasto-${j}`,`M${p(x-.34,base)}Q${p(x-.2,base-alza*.5)} ${p(x-.3+inclina,base-alza)}Q${p(x+.02,base-alza*.45)} ${p(x+.05,base-.1)}Q${p(x+.2,base-alza*.4)} ${p(x+.44+inclina*.6,base-alza*.72)}Q${p(x+.32,base-alza*.3)} ${p(x+.4,base)}Z`);
+  }
   if(h>6) {
     for(const [a,b,k] of [[fin+2.44,h*.45,1.29],[fin+4.09,h*.72,.8],[fin+.45,h*.96,1.54],[fin-3.42,h*.91,.95],[fin-6.38,h*.96,.56],[2.4,h*.77,.79],[5.87,h*.86,.68]]){
       jardinera(add,(x,y)=>m(a+x*k,b+y*k),k*u,false);
@@ -1176,7 +1182,10 @@ export function pueblo(sit, { aportes = 0, ventanas = 0, evitar = null, vecinos 
     + charcos.map(([x, y, r]) => `<ellipse class="v-charco" cx="${f1(x)}" cy="${f1(y)}" rx="${f1(r * 1.35)}" ry="${f1(r * .5)}"/>`).join('');
   // El suelo recibe la luz del lado del astro y se apaga hacia el otro; el canto de abajo le da grueso.
   const suelo = `<linearGradient id="v-g-suelo" x1="${sol > 0 ? 1 : 0}" y1="0" x2="${sol > 0 ? 0 : 1}" y2=".25"><stop offset="0" class="vg-s0"/><stop offset=".55" class="vg-s1"/><stop offset="1" class="vg-s2"/></linearGradient>`
-    + (A.calle ? `<path class="v-calle-canto" transform="translate(0 ${f1(.8 * u)})" d="${A.calle}"/>` : '') + p('v-calle', 'calle') + [0, 1, 2].map((j) => p(`v-losa v-losa-${j}`, `losa-${j}`, sw(.42 + .2 * j))).join('');
+    + (A.calle ? `<path class="v-calle-canto" transform="translate(0 ${f1(.8 * u)})" d="${A.calle}"/>` : '') + p('v-calle', 'calle') + [0, 1, 2].map((j) => p(`v-losa v-losa-${j}`, `losa-${j}`, sw(.42 + .2 * j))).join('')
+    // Lo que está más cerca de quien mira queda en penumbra; junto a las casas llega la luz de las ventanas.
+    + (A.calle ? `<linearGradient id="v-g-penumbra" x1="0" y1="0" x2="0" y2="1"><stop offset=".18" class="vg-p0"/><stop offset="1" class="vg-p1"/></linearGradient><path fill="url(#v-g-penumbra)" d="${A.calle}"/>` : '')
+    + p('v-pasto', 'pasto-0') + p('v-pasto v-pasto-1', 'pasto-1');
   return `<g class="v-canton v-pueblo" aria-hidden="true">${suelo}${p('v-plaza', 'plaza')}${p('v-plaza-borde', 'plaza-borde', sw(0.5))}${luzSuelo}${p('v-sombra', 'sombra')}${p('v-sombra v-sombra-perro', 'perro-sombra')}${bruma}${filaAtras}${maquiV}${fuegoV}`
     + `${p('v-ig-lado', 'ig-lado')}${p('v-ig-cupula', 'ig-cupula')}${p('v-ig-frente', 'ig-frente')}${p('v-ig-torre', 'ig-torre')}${p('v-ig-relieve', 'ig-relieve')}${p('v-ig-torre-s', 'ig-torre-s')}${p('v-ig-atrio', 'ig-atrio')}${p('v-ig-atrio-s', 'ig-atrio-s')}${p('v-ig-moldura', 'ig-moldura', sw(0.45))}${p('v-ig-cruz', 'ig-cruz', sw(0.55))}`
     + `${frentes}${p('v-alero', 'alero')}${p('v-techo-l', 'techo-l')}${p('v-hogar-cubierta', 'cubierta')}${p('v-techo-s', 'techo-s')}${p('v-teja', 'teja', sw(0.33))}${p('v-chimenea', 'chimenea')}${p('v-poste', 'poste', sw(0.55))}${kioskoV}`

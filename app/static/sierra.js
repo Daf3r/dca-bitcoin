@@ -550,6 +550,7 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
       // La luz sigue al ratón con calma: llega en un tercio de segundo y vuelve sola a su sitio.
       raton += (-deriva / 12 - raton) * (1 - Math.exp(-Math.max(0, t - (antes ?? t)) * 5));
       antes = t;
+      haces.x = deriva * 1.5; // con el sol, que se mueve en la capa del cielo (parallax.js)
       const u = monte.shader.resources.valores.uniforms;
       u.uTiempo = haces.shader.resources.valores.uniforms.uTiempo = t;
       u.uRaton[0] = raton + Math.sin(t * 0.21) * 0.12;

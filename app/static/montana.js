@@ -1260,6 +1260,14 @@ function enCapas(fragmento, W, H) {
     for (let n = desde; n; n = n.nextSibling) mover.push(n);
     frente.append(...mover);
     svg.after(frente);
+    // (437) En pantalla grande, las matas y las rocas del borde van en su franja: el puntero las mueve al revés que el fondo.
+    const orilla = W >= 1100 && frente.querySelector('.v-lindero');
+    if (orilla) {
+      const franja = svg.ownerDocument.createElementNS(NS, 'svg'), y = Math.round(H * 0.8);
+      for (const [k, v] of [['viewBox', `0 ${y} ${W} ${H - y}`], ['width', W], ['height', H - y], ['aria-hidden', 'true'], ['focusable', 'false'], ['class', 'par par-frente']]) franja.setAttribute(k, v);
+      franja.append(orilla);
+      frente.after(franja);
+    }
   }
   fragmento.append(...capas);
 }

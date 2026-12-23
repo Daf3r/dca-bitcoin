@@ -11,10 +11,15 @@
 import { desplazarSierra } from './motor.js';
 import { conAmbiente } from './movimiento.js';
 
-/** Cuánto se mueve cada capa: [píxeles con el puntero, fracción del desplazamiento]. Cada una va un 5 % más grande desde el centro. */
-const CAPAS = { 'par-cielo': [5, 0.3], 'par-lejos': [9, 0.2], 'par-medio': [15, 0.1] };
+/**
+ * Cuánto se mueve cada capa: [píxeles con el puntero, fracción del desplazamiento, escala]. (437) La montaña es el centro y no se mueve:
+ * lo de atrás va más cuanto más lejos está, y el primer plano, al revés. Así el puntero parece rodearla. La escala da margen a los lados.
+ */
+const CAPAS = { 'par-cielo': [18, 0.3, 1.05], 'par-lejos': [15, 0.2, 1.05], 'par-medio': [9, 0.1, 1.05], 'par-frente': [-17, 0, 1.03] };
+/** El valle con motor va entre la sierra lejana y la media; los haces, con el sol. */
+const SIERRA = 12;
 
-const trasladar = (x, y, [dx, dy]) => `translate(${(-x * dx).toFixed(2)}px, ${(y * dy).toFixed(1)}px) scale(1.05)`;
+const trasladar = (x, y, [dx, dy, k]) => `translate(${(-x * dx).toFixed(2)}px, ${(y * dy).toFixed(1)}px) scale(${k})`;
 
 export function instalarParallax() {
   const escena = document.querySelector('.escena');
@@ -31,6 +36,7 @@ export function instalarParallax() {
   escena.append(velo); // al final, como el antiguo ::after: queda sobre la montaña y bajo los textos (z-index 1)
   let pendiente = false;
   let px = 0; // posición horizontal del puntero en la escena, de −1 a 1
+  let meta = 0, reloj = 0; // (437) hacia dónde va `px`: llega con calma, sin saltos
   // Solo cambia la geometría al redimensionar y la lista al sustituir el dibujo.
   // No forzar layout ni rastrear el SVG desde el evento de desplazamiento.
   let alto = 0, capas = [], ultimoY = -1, ultimoX = NaN;
@@ -73,8 +79,15 @@ export function instalarParallax() {
       return false;
     }
   };
-  const aplicar = () => {
+  const aplicar = (ahora = 0) => {
     pendiente = false;
+    if (px !== meta) {
+      const paso = Math.min(50, reloj ? ahora - reloj : 16) / 1000;
+      px += (meta - px) * (1 - Math.exp(-6 * paso));
+      if (Math.abs(meta - px) < 0.003 || !conAmbiente()) px = meta;
+      reloj = ahora;
+      if (px !== meta) pedir(); else reloj = 0;
+    }
     if (buscar) {
       const nuevas = [];
       for (const nodo of host.querySelectorAll('.par')) {
@@ -104,7 +117,7 @@ export function instalarParallax() {
       medir = false;
       ultimoY = -1;
     }
-    if (ultimoY < 0 || px !== ultimoX) desplazarSierra(-px * 12);
+    if (ultimoY < 0 || px !== ultimoX) desplazarSierra(-px * SIERRA);
     if (seguir()) {
       ultimoX = px;
       ultimoY = 0;
@@ -162,7 +175,7 @@ export function instalarParallax() {
   new MutationObserver(() => {
     // El lienzo de los paseantes y el tren llegan como hermanos de las
     // sierras. Un cambio de esos nodos deja intactas las tres referencias.
-    if (capas.length === 3 && capas.every(c => host.contains(c.nodo))) return;
+    if (capas.length > 2 && capas.every(c => host.contains(c.nodo))) return;
     buscar = true;
     if (typeof ResizeObserver === 'undefined') medir = true;
     pedir();
@@ -170,12 +183,12 @@ export function instalarParallax() {
   escena.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || !conAmbiente() || raiz.hasAttribute('data-am-pausa')) return;
     const r = escena.getBoundingClientRect();
-    px = ((e.clientX - r.left) / (r.width || 1) - 0.5) * 2;
+    meta = ((e.clientX - r.left) / (r.width || 1) - 0.5) * 2;
     pedir();
   });
   escena.addEventListener('pointerleave', () => {
     if (raiz.hasAttribute('data-am-pausa')) return;
-    px = 0;
+    meta = 0;
     pedir();
   });
   pedir();
