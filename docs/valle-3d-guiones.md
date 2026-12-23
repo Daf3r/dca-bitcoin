@@ -270,6 +270,11 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 | `observatorio` | El astrónomo en el mirador, de noche | la luna de ese día |
 | `pelicula` | Tres osos en la cabina | |
 | `recuerdo-*` | Primera compra, campamento, mirador, racha, lluvia, bosque y carta | que salga quien firmó la carta |
+| `fondo-*`, `mirador-*`, `luces` | El valle entero a cinco luces, para guardar como fondo, y lo que pasa la tele | uno por fiesta |
+| `lugar-*`, `vivo-*`, `visita-*` | Los seis lugares de «Próxima parada», a cuatro horas y en Navidad; lo que se mueve en cada uno y los tres osos de visita | que cambien con la lluvia |
+| `fauna-*`, `especies` | Los quince animales del cuaderno, cada uno en su rincón | cada uno con su cría |
+| `paseo-1` a `-4` | El paseo nocturno: luces en el prado, el tejado entre pinos, la cabaña y el tecolote | un segundo paseo por la laguna |
+| `bosque-<etapa>-<dia o noche>`, `pino-*` | «Dos años en el valle»: el refugio crece y cada mes con compras es un pino | que asomen animales |
 
 - Quien sale con los pies a la vista es `caminante`: «Tú» sin la peana de ficha. La cara de Constancia está marcada en `reportes.js` (`.cs-cara`): si se
   cambia la toma, se cambia la marca, y las pruebas comprueban que la cámara y el lucero no la tapan.
@@ -282,4 +287,4 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 | El pez que salta al tocar el agua | [35](campamentos/35-pueblo-de-los-osos.md) |
 | Las historias de varios días y el viajero | [53c](campamentos/53c-historias-de-varios-dias.md), [55](campamentos/55-encuentros-raros.md) |
 | El sábado de Gloria en la laguna | [42](campamentos/42-las-fiestas-del-ano.md) |
-| La tele y `/ambiente` | [21b](campamentos/21b-tele-de-la-sala.md), [87](campamentos/87-ambiente.md) |
+| La tele en vivo (hoy pasa fotos del valle; `/ambiente` ya es 3D) | [21b](campamentos/21b-tele-de-la-sala.md) |

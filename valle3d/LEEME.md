@@ -3,7 +3,7 @@
 La portada del Libro DCA en 3D de verdad: la misma montaña, el pueblo de los ositos, la laguna, el viaducto y el tren. Sale de aquí a dos sitios:
 
 - **Demostración**, una página suelta con saldo de ejemplo. No lee datos.
-- **La app**: `app/static/valle-3d.js` (generado, no se edita a mano) y `app/static/paisaje-3d.js`, que lo monta sobre la portada. Está **apagado**: se enciende con `/?valle=3d` o con `libro.tresd = 3d` en `localStorage`. Donde no puede correr (sin tarjeta gráfica, ahorro de datos, «Esenciales», «Ninguno», la tele) se queda el dibujo de siempre.
+- **La app**: `app/static/valle-3d.js` (generado, no se edita a mano) y `app/static/paisaje-3d.js`, que lo monta sobre la portada. Está **apagado** hasta que se elige en «Tu cuenta» → Apariencia (`libro.tresd`); `/?valle=3d` lo prueba en una visita. Donde no puede correr (sin tarjeta gráfica, ahorro de datos, «Esenciales», «Ninguno», la tele) se queda el dibujo de siempre.
 
 ```bash
 cd valle3d
@@ -30,15 +30,18 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 - `encuadre.js` y `terreno.js`: el lienzo de la app (1920 × 880) puesto en el espacio. Los puntos de la silueta, del sendero y del río son los del dibujo de hoy, lanzados sobre la ladera; por eso desde la portada la montaña tiene su forma de siempre.
 - `osos.js`: cada osito es una sola malla con ocho huesos (respira, parpadea, saluda, camina), más su contorno. `vida.js` los coloca y les pone horario.
 - `pueblo.js`, `tren.js`, `laguna.js`, `camino.js`, `vegetacion.js`: todo se modela con código, sin archivos de modelos ni imágenes. Lo repetido va en instancias.
-- `agua.js`, `suelo.js`, `cielo.js`, `materiales.js`, `horas.js`: sombreadores y las tres paletas. Cambiar de hora mezcla números; no se vuelve a construir nada.
+- `agua.js`, `suelo.js`, `cielo.js`, `materiales.js`, `horas.js`: sombreadores y las paletas de cada hora. Cambiar de hora mezcla números; no se vuelve a construir nada.
 - `navidad.js`: la época. `ponDia({ navidad, regalos, cohetes })` la pone y la quita; en la app lo decide el calendario de `cielo.js` (`data-navidad`, `data-festivo`, `data-cohetes`). Cada fiesta nueva entra por ahí.
 - `montar.js`: `montar(lienzo, opciones)` arma la escena por partes y lleva la cámara y la calidad. `principal.js` pone los controles de la demostración.
 
 **Rendimiento.** Todo lo que se mueve es función del reloj. El espejo del agua y las sombras se turnan, nunca en el mismo cuadro. Si el equipo no llega a 42 fps durante unos segundos seguidos, baja la resolución en dos pasos. Se detiene con la pestaña oculta, y con «reducir movimiento» solo pinta cuando algo cambia.
 
+## Las fotos de la app
+
+`postales.mjs` (el valle con su cámara), `retratos.mjs` (un oso, un animal o un pino con fondo transparente) y `lugares.mjs` (los seis lugares de «Próxima parada») sacan PNG; `fotos.py` los pasa a `app/static/foto-*.webp`. Cada toma está en su lista: `tomas.json`, `fondos.json`, `fauna.json`, `bosques.json` y `pinos.json`. La tabla completa, en [docs/campamentos/441](../docs/campamentos/441-la-app-con-el-valle-en-3d.md).
+
+`utileria.js`, `retrato.js`, `lugares.js` y `bosque.js` son solo para fotos: no entran en `valle-3d.js`.
+
 ## Lo que falta
 
-- **Las fiestas, de una en una** y con el visto bueno del dueño: ahora, la Navidad. Después, lo que pasa cuando BTC sube o baja, la lluvia y las demás.
-- Lo que la escena de siempre tiene y esta no: el tablón, el gato y los animales, el teleférico, la luna con su fase, el amanecer y la celebración del hito.
-- Probar la app con el 3D en todos los tamaños, con letra grande, alto contraste, otros saldos y como lector.
-- El ajuste para elegirlo en «Tu cuenta», su prueba, y las reglas del repositorio que hoy hablan de una sola librería.
+- Mirarlo en teléfonos reales: fluidez, calor y batería.
