@@ -448,6 +448,7 @@ $('dh-vistas').addEventListener('click', (e) => {
 // 223 · La constelación se visita sin sustituir la preferencia de
 // la galería. Un cambio expreso de obra sí se recuerda, como siempre.
 const regresoMirador = $('dh-volver-constancia');
+const tarjetaConstancia = $('t-constancia');
 let visitaEstrella;
 function salirDelCielo() {
   const v = visitaEstrella;
@@ -467,7 +468,8 @@ export function visitarEstrella(dia) {
   if (!R.nCompras || !S.cargado) return;
   document.dispatchEvent(new Event('libro:otro-periodo'));
   if (visitaEstrella) salirDelCielo();
-  const v = {dia, y:scrollY, anterior:vista, seleccion, fecha:fechaSeguida, usuario:S.usuario, rol:S.rol};
+  // Se guarda dónde quedaba la tarjeta en la pantalla, no el número de píxeles: lo de encima puede cambiar de alto mientras tanto.
+  const v = {dia, arriba:tarjetaConstancia.getBoundingClientRect().top, anterior:vista, seleccion, fecha:fechaSeguida, usuario:S.usuario, rol:S.rol};
   // El índice del mes no basta si se escogieron dos días concretos.
   if(datos?.tipo==='camara')v.camara={desde:datos.desde,hasta:datos.hasta,corte:datos.corte};
   visitaEstrella = v;
@@ -498,7 +500,7 @@ regresoMirador.addEventListener('click', () => {
   irAPestana('resumen',{desplazar:false});
   const origen = $('const-estrella').offsetWidth ? $('const-estrella') : $('semanas');
   origen.focus({preventScroll:true});
-  window.scrollTo({top:v.y,behavior:'instant'});
+  window.scrollTo({top:scrollY + tarjetaConstancia.getBoundingClientRect().top - v.arriba,behavior:'instant'});
 });
 function cambiarVista(nueva, dia=null) {
   if (visitaEstrella) {

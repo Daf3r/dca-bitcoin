@@ -103,17 +103,21 @@ try {
       // Comprobar las dos vueltas con el layout ya pintado, también si
       // la semana elegida entre ellas no tiene compras.
       const posicion=()=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        resolve({y:scrollY,ancho:document.documentElement.scrollWidth,ventana:innerWidth});
+        resolve({y:document.getElementById('t-constancia').getBoundingClientRect().top,ancho:document.documentElement.scrollWidth,ventana:innerWidth});
       }))));
+      // Lo que cuenta es dónde queda la tarjeta en la pantalla, y se apunta en el instante del toque: Playwright puede desplazar un poco
+      // antes de tocar, y lo que hay encima puede cambiar de alto mientras se visita Historia.
+      await p.evaluate(()=>document.addEventListener('click',e=>{
+        if(e.target.closest('#const-estrella'))window.antesDeIr=document.getElementById('t-constancia').getBoundingClientRect().top;
+      },true));
       // Al enfocar otra semana, el navegador puede centrarla antes de
       // la segunda visita. Cada regreso debe respetar su propio origen.
       const visitar=async()=>{
         if(width!==390)await estrella.focus();
-        const {y}=await posicion();
         if(width===390)await estrella.tap();
         else await estrella.press('Enter');
         await foco('dh-volver-constancia');
-        return y;
+        return p.evaluate(()=>window.antesDeIr);
       };
       const mismaPosicion=async y=>{
         const r=await posicion();

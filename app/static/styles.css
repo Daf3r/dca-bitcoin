@@ -6468,8 +6468,8 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 .red-cubos input:focus-visible ~ small { outline:2px solid #fff; outline-offset:2px; }
 .red-cubos input:hover ~ small { text-decoration:underline; text-underline-offset:2px; }
 #red-cola-t {
-  display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:1px 7px;
-  margin:6px 2px 0; line-height:1.32; font-size:.81rem; color:var(--txt2); font-variant-numeric:tabular-nums;
+  display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:1px 4px;
+  margin:6px 0 0; line-height:1.32; font-size:.81rem; color:var(--txt2); font-variant-numeric:tabular-nums;
 }
 #red-cola-t b { color:var(--txt); }
 .red-cubos[data-largas] small { padding-inline:2px; font-size:min(.86rem,5.1cqi); letter-spacing:-.035em; }
