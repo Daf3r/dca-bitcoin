@@ -13,13 +13,14 @@ const entrada = `import * as T from 'three';
 import { TOMA } from './gestos.js';
 import { montar } from './montar.js';
 import { calidad, oso } from './osos.js';
-import { altura } from './terreno.js';
+import { carpa } from './parada.js';
+import { altura, camino, enCamino } from './terreno.js';
 import { UTILERIA } from './utileria.js';
 let v, lienzo, armado, puestos = [];
 const hechos = new Map();
 const cosa = ({ que, con = [], p = [0, 0, 0], r = [0, 0, 0], s = 1 }) => {
   const g = new T.Group();
-  g.add(UTILERIA[que](...con));
+  g.add(que === 'carpa' ? carpa({ x: 0, y: 0, z: 0, firme: 0 }, ...con) : UTILERIA[que](...con));
   g.position.set(...p);
   g.rotation.set(...r);
   g.scale.setScalar(s);
@@ -59,6 +60,18 @@ window.abre = async (an, al, dia) => {
 // \`junto\`: la cámara y lo que mira, contados desde un sitio del valle («tu», un refugio) en vez de desde el centro.
 /** Una cabina del teleférico: se busca por cómo gira. */
 const cabina = () => { let c; armado.e.traverse((o) => { if (!c && o.isGroup && o.rotation.order === 'YXZ' && o.parent.userData.focos) c = o; }); return c.position.toArray(); };
+/** Por dónde pasa el sendero en la foto, de una altitud a otra: el centro y los dos bordes, en milésimas del ancho y del alto. */
+window.traza = ([a, b], [an, al], { p, o, fov }) => {
+  const c = new T.PerspectiveCamera(fov, an / al, 0.5, 900);
+  c.position.set(...p);
+  c.position.y = Math.max(c.position.y, altura(p[0], p[2]) + 1.5);
+  c.lookAt(...o);
+  c.updateMatrixWorld();
+  return Array.from({ length: 61 }, (_, i) => {
+    const q = enCamino(a + ((b - a) * i) / 60), { w } = camino[q.i], n = 3 / (Math.hypot(w.x, w.z) || 1);
+    return [0, -1, 1].flatMap((l) => { const v = q.p.clone().add(new T.Vector3(w.x * n * l, 0.3, w.z * n * l)).project(c); return [v.x * 500 + 500, 500 - v.y * 500].map(Math.round); });
+  });
+};
 window.toma = ({ junto, reparto = {}, ...q }) => {
   if (junto) {
     if (q.altitud !== undefined || junto === 'cabina') v.cuadro({ ...q, p: undefined });
@@ -86,12 +99,13 @@ try {
   await p.addScriptTag({ content: outputFiles[0].text });
   await p.waitForFunction(() => window.listo);
   let antes = '';
-  for (const { nombre, an, al, dia = {}, foto } of tomas) {
+  for (const { nombre, an, al, dia = {}, foto, traza } of tomas) {
     const clave = JSON.stringify([an, al, dia]);
     if (clave !== antes) await p.evaluate(([w, h, d]) => window.abre(w, h, d), [an, al, dia]);
     antes = clave;
     const url = await p.evaluate((q) => window.toma(q), foto);
     await writeFile(resolve(carpeta, `${nombre}.png`), Buffer.from(url.split(',')[1], 'base64'));
+    if (traza) await writeFile(resolve(carpeta, `${nombre}.json`), JSON.stringify(await p.evaluate(([a, m, f]) => window.traza(a, m, f), [traza, [an, al], foto])));
   }
   console.log(`${tomas.length} fotos en ${resolve(carpeta)}`);
 } finally { await b.close(); }

@@ -4,7 +4,7 @@ import { compararAportes, lugares, plazoCercano } from './rumbo.js';
 import { $, R, S, esAdmin, rutaCercana } from './estado.js';
 import { avanceEnTexto, distanciaMeta, entero, etapasFuturas, fechaHablada, fechaLarga, haceCuanto, primerasLlegadas, rangoEtapa, textoMeta, usd } from './lib.js';
 import { lugarDeParada, postalParada } from './arte-paradas.js';
-import { panoramaRuta } from './arte-ruta.js';
+import { panoramaRuta, tramoRecorrido } from './arte-ruta.js';
 import { escribirCarta } from './capsulas.js';
 import { dibujarPostal } from './postal-llegada.js';
 import { abrirPelicula, hayPelicula } from './pelicula.js';
@@ -48,10 +48,9 @@ function dibujar(meta, avance, parada) {
   }
   clave = id;
   $('ru-plan').style.setProperty('--recorrido',`${avance*100}%`);
-  const trazo = escena.querySelector('.ru-trazo');
-  trazo.setAttribute('stroke-dasharray', `${avance * 100} 100`);
-  const punto = trazo.getPointAtLength(trazo.getTotalLength() * avance);
-  escena.querySelector('.ru-pos').setAttribute('transform', `translate(${punto.x} ${punto.y})`);
+  const { recorte, x, y } = tramoRecorrido(avance);
+  /** @type {HTMLElement} */ (escena.querySelector('.ru-luz')).style.clipPath = recorte;
+  escena.querySelector('.ru-pos').setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
 }
 
 // La distancia de cada columna se mide siempre desde el saldo presente.

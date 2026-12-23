@@ -2,7 +2,7 @@
 import os
 import sys
 
-from PIL import Image, ImageEnhance
+from PIL import Image, ImageChops, ImageEnhance
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(AQUI, '../app/static')
@@ -11,6 +11,7 @@ FOTOS = {
     'constancia-dia': (72, 1, 1, (50, 12, 1000, 487)), 'constancia-noche': (72, 1.12, 1.02, (50, 12, 1000, 487)),
     'diario': (74, 1, 1.02, (0, 0, 920, 572)), 'observatorio': (72, 1.16, 1.05, None), 'mercado': (72, 1, 1, None), 'pelicula': (72, 1, 1, None),
     'anotar-dia': (74, 1, 1.02, (40, 0, 1000, 460)), 'anotar-noche': (74, 1.12, 1.02, (40, 0, 1000, 460)),
+    'ruta-dia': (74, 1, 1, None), 'ruta-tarde': (74, 1.06, 1, None), 'ruta-noche': (74, 1.12, 1.02, None),
     'recuerdo-primera': (70, 1, 1, None), 'recuerdo-campamento': (70, 1.06, 1, None), 'recuerdo-sendero': (70, 1, 1, None),
     'recuerdo-racha': (72, 1.12, 1, None), 'recuerdo-lluvia': (70, .9, .72, None), 'recuerdo-bosque': (70, 1.08, 1.05, None),
     'recuerdo-carta': (70, 1, 1, None),
@@ -25,3 +26,15 @@ for nombre, (calidad, luz, color, corte) in FOTOS.items():
     foto = foto.crop(corte) if corte else foto
     foto.save(os.path.join(APP, f'foto-{nombre}.webp'), quality=calidad, method=6)
     print(nombre, foto.size)
+
+# El sendero encendido del mapa de metas, solo: lo que cambia entre la foto con el camino apagado y la misma con el camino en dorado.
+for hora in ('dia', 'tarde', 'noche'):
+    rutas = [os.path.join(sys.argv[1], f'foto-ruta-{hora}{x}.png') for x in ('', '-luz')]
+    if not all(map(os.path.exists, rutas)):
+        continue
+    luz, brillo = FOTOS[f'ruta-{hora}'][1:3]
+    apagado, prendido = (ImageEnhance.Color(ImageEnhance.Brightness(Image.open(r).convert('RGB')).enhance(luz)).enhance(brillo) for r in rutas)
+    r, g, b = ImageChops.difference(apagado, prendido).split()
+    prendido.putalpha(ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: max(0, min(255, (v - 7) * 7))))
+    prendido.save(os.path.join(APP, f'foto-ruta-{hora}-luz.webp'), quality=72, method=6)
+    print('sendero', hora)

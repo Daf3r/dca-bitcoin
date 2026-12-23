@@ -9082,24 +9082,8 @@ html[data-tema="oscuro"] #an-menu button[aria-selected="true"] svg, html:not([da
   text-align: center; text-align-last: center; font-variant-numeric: tabular-nums;
 }
 #ru-destino option { font-size: 1rem; }
-#ru-paisaje {
-  --ru-lejos: #91b4b0; --ru-roca: #497f88; --ru-luz: #e9b379; --ru-oscura: #285d72;
-  --ru-prado: #9bc361; --ru-colina: #458c51; --ru-bandera: #d34f32;
-  background: linear-gradient(#5bb6c7, #ffe6a5 49%, #eed38f 74%); border-radius: 17px 17px 0 0; overflow: hidden;
-}
-#ru-paisaje[data-nivel="sierra"] {
-  --ru-lejos: #cc8180; --ru-roca: #6e657b; --ru-luz: #ffab70; --ru-oscura: #354673;
-  --ru-prado: #d3ab5a; --ru-colina: #8a834d; --ru-bandera: #a73536;
-  background: linear-gradient(175deg, #8682a8, #ffaf81 32%, #ffe090 55%);
-}
-#ru-paisaje[data-nivel="cima"] {
-  --ru-lejos: #5978a2; --ru-roca: #3d5f89; --ru-luz: #e29597; --ru-oscura: #24335c;
-  --ru-prado: #8fbbab; --ru-colina: #418285; --ru-bandera: #ee713b;
-  background: linear-gradient(#1b235b, #5472ac 34%, #faaca2 61%);
-}
-.ru-panorama { width: 100%; display: block; overflow: hidden; }
-.ru-panorama .oso-bufanda { display: inline; fill: #d54c31; }
-.ru-panorama .oso-oreja { transform-box: fill-box; transform-origin: center bottom; }
+#ru-paisaje { position: relative; aspect-ratio: 1000 / 460; border-radius: 17px 17px 0 0; overflow: hidden; }
+#ru-paisaje > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ru-avance {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px;
   padding: 10px 16px; border-radius: 0 0 17px 17px; font: 570 .92rem/1.3 var(--sans); color: #fffbec;
@@ -9153,26 +9137,10 @@ html:not([data-tema="claro"]) :is(#ru-modos,#ru-series) button[aria-pressed="tru
   #ru-cantidad { font-size: 1.36rem; }
   .ru-avance { font-size: .85rem; padding: 10px; }
   #ru-destino { padding-inline: 2px; }
-  .ru-panorama { width: 112%; margin-left: -4%; }
+}
 }
 @media (max-height: 480px) {
   #d-ruta { max-height: 100dvh; max-width: 100%; width: 100%; border-radius: 0; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"] #ru-paisaje[data-visible] .ru-mirar { transform-origin: 148px 114px; animation: ru-mirar 10s ease-in-out infinite; }
-  html[data-efectos="todos"] #ru-paisaje[data-visible] .oso-oreja { animation: po-escucha 5.1s ease-in-out infinite; }
-  html[data-efectos="todos"] #ru-paisaje[data-visible] .ru-lienzo { transform-origin: 508px 21px; animation: ru-izar 2.6s ease-in-out infinite; }
-  html[data-efectos="todos"] #ru-paisaje[data-visible] .ru-brisa { animation: po-cielo 20s ease-in-out infinite alternate; }
-  html[data-efectos="todos"] #ru-paisaje[data-visible] .ru-aves { animation: po-volar 12s ease-in-out infinite alternate; }
-  html[data-efectos="todos"] #ru-paisaje[data-visible] .ru-agua { animation: po-luz 3s ease-in-out infinite alternate; }
-}
-@keyframes ru-mirar {
-  0%, 32%, 100% { transform: translate(0,0); }
-  13% { transform: translate(4px, 0) rotate(5deg); }
-  22% { transform: translate(-4px, -2px) rotate(-4deg); }
-  42%, 77% { transform: translate(0, 51px) scale(.95); }
-  47%, 73% { transform: translate(0, 52px) scale(.95); }
-  88% { transform: translate(0, -2px); }
 }
 @keyframes ru-izar { 50% { transform: scaleX(.89) skewY(4deg); } }
 
@@ -9446,15 +9414,7 @@ html[data-efectos] #eq-perchas .oso-tu { animation:none; }
 }
 .pa-fiesta { display:none; }
 html[data-navidad] .pa-fiesta { display:inline; }
-html[data-cielo="noche"] #ru-paisaje {
-  --ru-lejos:#53639c; --ru-roca:#495b93; --ru-luz:#b598ce; --ru-oscura:#1c2b52;
-  --ru-prado:#43857d; --ru-colina:#276369; --ru-bandera:#d94e39;
-  background:linear-gradient(165deg, #101938 4%,#384881 38%,#b0788b 69%);
-}
 html[data-cielo="noche"] .pa-haz { fill:#fff9c1; }
-html[data-cielo="noche"] .ru-brisa { opacity:.24; }
-.ru-noche, html[data-cielo="noche"] .ru-aves { display:none; }
-html[data-cielo="noche"] .ru-noche { display:inline; }
 @media(hover:hover) {
   #ru-comparar button:hover { border-color:var(--txt); }
   #ru-atajos button:enabled:hover { border-color:currentColor; }
@@ -9474,7 +9434,7 @@ html[data-cielo="noche"] .ru-noche { display:inline; }
     .pa-funicular { animation:pa-cabina 7s ease-in-out infinite alternate; }
     .pa-ave { animation:pa-ave 4.3s ease-in-out infinite alternate; }
     .pa-flores { transform-origin:68px 67px; animation:pa-flores 4s ease-in-out infinite alternate; }
-    .pa-fiesta, .ru-noche, .pa-ola { animation:pa-estrella 3.7s ease-in-out infinite alternate; }
+    .pa-fiesta, .pa-ola { animation:pa-estrella 3.7s ease-in-out infinite alternate; }
   }
 }
 @keyframes pa-rueda { to {transform:rotate(360deg)} }
@@ -16711,5 +16671,31 @@ html[data-cielo="noche"] #const-mirador .cs-foto { padding-top: 0; }
 }
 .foto-anotar { background-image: url("foto-anotar-dia.webp"); }
 html[data-cielo="noche"] .foto-anotar { background-color: #26406b; background-image: url("foto-anotar-noche.webp"); }
+
+/* 445 · El mapa de metas sobre la foto del valle. El sendero encendido es otra foto igual, recortada hasta donde va el libro (arte-ruta.js). */
+.foto-ruta-dia { background-image: url("foto-ruta-dia.webp"); }
+.foto-ruta-dia-luz { background-image: url("foto-ruta-dia-luz.webp"); }
+.foto-ruta-tarde { background-color: #6b4a78; background-image: url("foto-ruta-tarde.webp"); }
+.foto-ruta-tarde-luz { background-image: url("foto-ruta-tarde-luz.webp"); }
+.foto-ruta-noche, html[data-cielo="noche"] .foto-ruta-dia { background-color: #1c2b52; background-image: url("foto-ruta-noche.webp"); }
+.foto-ruta-noche-luz, html[data-cielo="noche"] .foto-ruta-dia-luz { background-image: url("foto-ruta-noche-luz.webp"); }
+.ru-luz { background-position: center; background-size: cover; }
+.ru-col { display: contents; }
+@media (min-width: 1000px) and (min-height: 620px) {
+  #d-ruta { width: min(68rem, calc(100vw - 48px)); }
+  #ru-plan:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 32px; align-items: start; }
+  .ru-col { display: block; min-width: 0; }
+  #ru-paisaje { border-radius: 22px 22px 0 0; }
+  .ru-avance { border-radius: 0 0 22px 22px; }
+  #ru-contenido #ru-modos { margin-top: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"]:not([data-ligero], [data-oculta]) #ru-paisaje[data-visible] {
+    & .ru-yo { animation: ru-aqui 2.8s ease-in-out infinite; }
+    & .ru-luz { animation: ru-prende .9s ease-out; }
+  }
+}
+@keyframes ru-aqui { 50% { transform: scale(1.14); } }
+@keyframes ru-prende { from { opacity: 0; } }
 
 :root { --fin-estilos: 1; }
