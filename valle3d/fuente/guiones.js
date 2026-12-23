@@ -24,7 +24,7 @@ export const MOMENTO_ANO = {
   ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'cumple'].map((k) => [k, k])),
 };
 /** Los turnos de un día cualquiera. Van después del ánimo del precio: si la semana se mueve, manda él. */
-export const DIARIO = { alba: 'amanece', amanece: 'amanece', manana: 'clases', mercado: 'mercado', siesta: 'siesta', tarde: 'trompo', vuelta: 'trompo', fresca: 'fresca' };
+export const DIARIO = { alba: 'amanece', amanece: 'amanece', manana: 'clases', mercado: 'mercado', tortillas: 'sombra', salida: 'sombra', siesta: 'siesta', tarde: 'trompo', vuelta: 'trompo', fresca: 'fresca' };
 /** La época también se ve en lo que cuelga de los faroles. */
 const COLOR = { amor: [ROJO, ROSA, '#ffd9e4'], boda: [BLANCO, '#ffd9e4'], agosto: [NARANJA, TEAL, ORO, ROSA, VERDE, MORADO], patria: [AZUL, BLANCO], nino: [ROJO, ORO, TEAL, ROSA], meta: [NARANJA, ORO, CREMA] };
 const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
@@ -567,6 +567,11 @@ export function delAnio({ pieza, lleva, farolito, copas, mano, brinda, canta, pa
       },
       saca: () => [pieza('canastos', canastos, -34.2, PISO, 104.1)],
       lleva: () => [lleva('maestra', 'mango', 1, M.mango, V.vaso), lleva('cartero', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja)],
+    }),
+    // De 11:30 a 12:30, con el sol arriba: la abuela se pasa a la sombra de la ceiba y se echa aire con el soplador. Los demás, en lo suyo.
+    sombra: () => ({
+      estan: { abuela: [-38.7, 95.6, 0.12, (t) => { const [u] = ciclo(t, 17), k = 1 - entre(u, 11, 11.8, 14.6, 15.4); return { manos: [V.junta, { capas: [[V.reposa, 1], [[V.sopla, V.soplaB, 0.5 + 0.5 * sin(t * 5.4)], k]] }], mece: 0.25 * sin(t * 0.8), cielo: 0.14 * k, gira: 0.3 * sin(t * 0.31) }; }] },
+      lleva: () => [lleva('abuela', 'soplador', 1, M.soplador, V.sopla)],
     }),
     // De 12:30 a 14:00: el osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.
     siesta: () => ({

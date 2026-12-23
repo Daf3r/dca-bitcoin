@@ -7,7 +7,7 @@ import { caminoEncendido, halos, refugios, rio } from './camino.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { luces } from './luces.js';
 import { clima } from './clima.js';
-import { daLaHora, nevada, relojDeTorre, vaho } from './detalles.js';
+import { daLaHora, huellas, nevada, relojDeTorre, vaho } from './detalles.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
 import { LISTAS, mezclaHoras } from './horas.js';
 import { vidaDelAgua } from './laguna.js';
@@ -19,7 +19,7 @@ import { carpa, sitioParada } from './parada.js';
 import { TABLON, tablon } from './tablon.js';
 import { ESTACION, teleferico } from './teleferico.js';
 import { temporada } from './temporada.js';
-import { AGUA, altura, enCamino, mallaTerreno, rellanos } from './terreno.js';
+import { AGUA, altura, camino, enCamino, enLargo, mallaTerreno, rellanos } from './terreno.js';
 import { tren, viaducto } from './tren.js';
 import { papelillos } from './enseres-ano.js';
 import { DIARIO } from './guiones.js';
@@ -70,9 +70,9 @@ export async function montar(lienzo, op) {
   const via = viaducto(), tr = tren(), lag = vidaDelAgua(), osos = vida();
   e.add(via, tr, lag, osos.grupo, halos([via.userData.farol], '#ffb04a', 0.6));
   await espera();
-  const altoPunto = { value: 900 }, rel0 = relojDeTorre(), nev = nevada(altoPunto, Object.fromEntries(osos.todos.map((s) => [s.quien, s]))), vah = vaho(osos.todos);
-  sinEspejo(nev, vah);
-  e.add(rel0, nev, vah);
+  const altoPunto = { value: 900 }, rel0 = relojDeTorre(), nev = nevada(altoPunto, Object.fromEntries(osos.todos.map((s) => [s.quien, s]))), vah = vaho(osos.todos), hue = huellas(camino);
+  sinEspejo(nev, vah, hue);
+  e.add(rel0, nev, vah, hue);
   const vis = visitas(osos), tel = teleferico(), tab = tablon(op.laminas, () => pide()), epo = temporada(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
   e.add(vis.grupo, tel, tab, epo.grupo);
   op.alArmar?.({ e, osos }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
@@ -235,8 +235,9 @@ export async function montar(lienzo, op) {
     epo.pon(dia.temporada);
     if (epo.enFaena) delMuelle.visible = false;
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
+    if (FOTO && d.huellas !== undefined) pisadas(enCamino(d.huellas, campos).s, tu.s, false, -20);
     if (FOTO || !cuadro) alumbra();
-    vis.pon({ fauna: dia.fauna, animal: dia.animal, solos: !momento, venada: dia.venada }, FOTO || !cuadro, FOTO || reposo.matches);
+    vis.pon({ fauna: dia.fauna, animal: dia.animal, solos: !momento || momento === 'sombra', venada: dia.venada }, FOTO || !cuadro, FOTO || reposo.matches);
     pide();
   }
 
@@ -466,13 +467,32 @@ export async function montar(lienzo, op) {
       requestAnimationFrame(pinta);
     }
   };
+  /** Una huella por paso (2.1 metros), a un lado y al otro, por donde acaba de pasar «Tú». */
+  const PASO_TU = 2.1;
+  function pisadas(s0, s1, baja, t = reloj) {
+    const a = Math.min(s0, s1), b = Math.max(s0, s1);
+    for (let n = Math.ceil(a / PASO_TU); n * PASO_TU < b; n++) hue.pisa(enLargo(n * PASO_TU), n % 2 ? 1 : -1, t, baja ? -1 : 1);
+  }
+  /** Si el ratón se queda quieto encima de alguien, lo voltea a ver (vida.js: `mirado`). Una vez, hasta que se mueva a otro. */
+  let quieto1 = 0, visto = null;
+  const donde = new T.Vector2(9, 9);
+  function miran(dt) {
+    if (FOTO || donde.x > 1) return;
+    quieto1 += dt;
+    if (quieto1 < 0.7 || quieto1 - dt >= 0.7) return;
+    const s = quien((donde.x + 1) * 0.5 * an, (1 - donde.y) * 0.5 * al, 10);
+    if (s && (s !== visto || reloj - s.mirado > 14)) s.mirado = reloj;
+    visto = s;
+  }
   function mueve(dt = 0) {
     if (sube) {
       sube.t = Math.min(1, sube.t + dt / sube.dura);
       const u = sube.t, k = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
       altitud = mezcla(sube.de, sube.a, k);
+      const desde = tu.s;
       tu = enCamino(altitud, campos);
       ponTu(paso(0, 0.08, u) * (1 - paso(0.92, 1, u)));
+      pisadas(desde, tu.s, sube.a < sube.de);
       if (u === 1) sube = null;
     }
     U.uTiempo.value = reloj;
@@ -490,6 +510,8 @@ export async function montar(lienzo, op) {
     vis.mueve(reloj, dt, tr.userData.va(reloj).falta);
     const h = elFrio(dt, !cuadro || reposo.matches);
     rel0.pon(h);
+    tiempo.aves(reloj, dt, U.uNoche.value < 0.6 && !reposo.matches, { deUna: FOTO || !cuadro, lleva: FOTO ? dia.escampo : undefined });
+    miran(dt);
     nev.mueve(reloj, frio.nevada, frio.nieva, Boolean(dia.meta || (dia.navidad && dia.cohetes)));
     vah.mueve(reloj, frio.frio, frio.nevada > 0.6 ? 1 : 0);
     faroles.mueve(dt, reloj, inv.luces, { deUna: FOTO || !cuadro || reposo.matches, puede: !mom?.deCamino && !EN_GRANDE.has(momentoDe(dia)) && !tiempo.hoy.lluvia, avisa: op.alFarolero, animales: Object.values(vis.mascotas(reloj)) });
@@ -508,7 +530,7 @@ export async function montar(lienzo, op) {
     const suena = Math.max(mom?.campana ?? 0, daLaHora(h));
     repica = FOTO ? suena : repica + (suena - repica) * Math.min(1, dt * 0.6);
     pue.userData.campana.rotation.x = mom?.golpe ?? repica * 0.62 * Math.sin(reloj * 3.1);
-    osos.anima(reloj, [suave.x, suave.y], reposo.matches);
+    osos.anima(reloj, [suave.x, suave.y], reposo.matches, cam.position);
     mom?.remata(reloj);
   }
   function pinta(ahora) {
@@ -550,10 +572,10 @@ export async function montar(lienzo, op) {
     if (!quieto || tHora < 1 || tP < 1 || sube) pide();
   }
   // Tocar un osito: saluda y dice quién es.
-  const quien = (x, y) => {
+  const quien = (x, y, holgura = 0) => {
     let mejor = null, d0 = 1e9;
     for (const s of osos.todos) {
-      const c = osos.cabeza(s, 0.5), lejos = c.distanceTo(cam.position), rad = ((s.alto * 0.62) / lejos / Math.tan((cam.fov * Math.PI) / 360)) * ((al - pie) / 2) + 6;
+      const c = osos.cabeza(s, 0.5), lejos = c.distanceTo(cam.position), rad = ((s.alto * 0.62) / lejos / Math.tan((cam.fov * Math.PI) / 360)) * ((al - pie) / 2) + 6 + holgura;
       v3.copy(c).project(cam);
       const d = Math.hypot((v3.x * 0.5 + 0.5) * an - x, (0.5 - v3.y * 0.5) * al - y);
       if (d < rad && lejos < d0) [mejor, d0] = [s, lejos];
@@ -635,7 +657,11 @@ export async function montar(lienzo, op) {
     get hora() { return hora; }, get vista() { return cual; }, get libre() { return libre; }, get enPortada() { return cual === 'portada' && !libre && tP >= 0.5; },
     get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel }; },
     /** El ratón, de -1 a 1 en cada eje. */
-    raton: (x, y) => raton.set(x, y),
+    raton(x, y) { raton.set(x, y); if (Math.hypot(x - donde.x, y - donde.y) > 0.012) { donde.set(x, y); quieto1 = 0; } },
+    /** A quién voltea a ver ahora mismo quien está en la escena, y cuántas huellas hay en el sendero. Lo usan las pruebas. */
+    get mira() { return osos.todos.find((s) => s.obj.visible && reloj - s.mirado < 4)?.nombre ?? ''; },
+    get huellas() { return hue.cuantas(reloj); },
+    get pajaros() { return tiempo.posados(); },
     /**
      * Un cuadro suelto, para grabar un video: el segundo `t`, la cámara (`p` y `o`, o la portada si faltan), la hora como mezcla de dos
      * y hasta dónde va «Tú». Con los mismos datos sale siempre el mismo cuadro.

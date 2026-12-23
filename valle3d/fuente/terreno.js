@@ -258,6 +258,10 @@ const PARADAS = [0, ...['cabana', 'torre', 'cumbre'].map((k) => largos[junto(rel
  */
 export function enCamino(altitud, campos = 3) {
   const p = campos >= 3 ? PARADAS : [0, ...PARADAS.slice(4 - campos)], v = Math.min(1, Math.max(0, altitud)) * campos, k = Math.min(campos - 1, Math.floor(v)), s = mezcla(p[k] + (k ? 4.5 : 1.5), p[k + 1], v - k); // pasado un refugio, ya no lo tapa
+  return enLargo(s);
+}
+/** El punto del camino que queda a `s` metros de la salida. */
+export function enLargo(s) {
   let i = 1;
   while (i < largos.length - 1 && largos[i] < s) i++;
   const f = tope((s - largos[i - 1]) / (largos[i] - largos[i - 1] || 1)), p3 = camino[i - 1].p.clone().lerp(camino[i].p, f);

@@ -104,6 +104,48 @@ export function vaho(cuerpos) {
 }
 const ARRIBA = new T.Vector3(0, 1, 0);
 
+// ── Las huellas ──
+/** Lo que tarda en borrarse una huella, en segundos. */
+const BORRA = 150;
+/** Las pisadas de «Tú» en el sendero, después de subir. `pisa(punto, lado, t)`: `punto`, lo que da `enCamino`; `lado`, -1 o 1. */
+export function huellas(camino) {
+  const N = 48, g = new T.InstancedBufferGeometry(), b = new T.PlaneGeometry(1, 1), nace = new T.InstancedBufferAttribute(new Float32Array(N).fill(-999), 1), LX = new T.InstancedBufferAttribute(new Float32Array(N * 3), 3), LY = new T.InstancedBufferAttribute(new Float32Array(N * 3), 3), P = new T.InstancedBufferAttribute(new Float32Array(N * 3), 3);
+  g.index = b.index;
+  g.setAttribute('position', b.attributes.position);
+  g.setAttribute('nace', nace); g.setAttribute('lx', LX); g.setAttribute('ly', LY); g.setAttribute('sitio', P);
+  g.instanceCount = N;
+  const m = enCapa(new T.Mesh(g, new T.ShaderMaterial({
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, uniforms: { ...U },
+    vertexShader: `attribute float nace; attribute vec3 lx, ly, sitio; uniform float uTiempo; varying vec2 vP; varying float vA; void main(){ vP = position.xy*2.; float v = uTiempo - nace; vA = v < 0. ? 0. : smoothstep(0., .12, v)*(1. - smoothstep(${(BORRA * 0.4).toFixed(1)}, ${BORRA.toFixed(1)}, v)); gl_Position = projectionMatrix*viewMatrix*vec4(sitio + lx*position.x + ly*position.y, 1.); }`,
+    // La planta, redonda y más ancha delante, y los tres dedos.
+    fragmentShader: `varying vec2 vP; varying float vA; uniform float uNoche; void main(){
+      vec2 q = vP; float d = length((q - vec2(0., -.22))/vec2(.60 + .10*q.y, .58)); float a = smoothstep(1., .80, d);
+      for (int i = -1; i <= 1; i++) { float x = float(i); a = max(a, smoothstep(1., .72, length((q - vec2(x*.44, .60 - .13*x*x))/vec2(.21, .27)))); }
+      if (a*vA < .01) discard;
+      gl_FragColor = vec4(mix(vec3(.42, .15, .03), vec3(.30, .10, .04), uNoche), a*vA*.62); ${FIN} }`,
+  })));
+  m.renderOrder = 3;
+  let n = 0;
+  const w = new T.Vector3(), up = new T.Vector3(), ade = new T.Vector3(), q = new T.Vector3();
+  return Object.assign(m, {
+    pisa(donde, lado, t, sentido = 1) {
+      const c = camino[donde.i], i = n++ % N;
+      w.set(c.w.x, c.k, c.w.z).normalize(); ade.copy(c.t).multiplyScalar(sentido); up.crossVectors(c.t, w).normalize();
+      if (up.y < 0) up.negate();
+      ade.addScaledVector(up, -ade.dot(up)).normalize();
+      w.crossVectors(ade, up).normalize();
+      q.copy(donde.p).addScaledVector(w, 0.36 * lado).addScaledVector(up, 0.2);
+      P.setXYZ(i, q.x, q.y, q.z);
+      LX.setXYZ(i, w.x * 0.62, w.y * 0.62, w.z * 0.62);
+      LY.setXYZ(i, ade.x * 0.95, ade.y * 0.95, ade.z * 0.95);
+      nace.setX(i, t);
+      for (const a of [P, LX, LY, nace]) a.needsUpdate = true;
+    },
+    /** Cuántas se ven. */
+    cuantas: (t) => nace.array.reduce((s, v) => s + (t - v >= 0 && t - v < BORRA ? 1 : 0), 0),
+  });
+}
+
 // ── La nieve de la cumbre ──
 /** Los copos caen solo allá arriba: el primero, a la altura de la bandera; el último, donde empieza el bosque. */
 function copos(alto, cuanto) {
