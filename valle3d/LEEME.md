@@ -35,6 +35,7 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 - `navidad.js`: la época. `ponDia({ navidad, regalos, cohetes })` la pone y la quita; en la app lo decide el calendario de `cielo.js` (`data-navidad`, `data-festivo`, `data-cohetes`). Cada fiesta nueva entra por ahí.
 - `montar.js`: `montar(lienzo, opciones)` arma la escena por partes y lleva la cámara y la calidad. `principal.js` pone los controles de la demostración.
 - `pelicula.js`: la cámara de la película del ascenso, las chispas de cada etapa y por qué lado se mira cada tramo ([484](../docs/campamentos/484-la-pelicula-en-3d.md)). La mueve `montar.js: rueda`.
+- `letreros.js`: un letrero de madera por cada etapa pasada, junto al sendero ([489](../docs/campamentos/489-los-letreros-del-camino.md)).
 - `detalle.js` y `sombras.js`: qué pieza va entera y cuál con lo justo según lo lejos que esté, y las sombras de lo quieto, guardadas ([490](../docs/campamentos/490-el-valle-mas-ligero.md)). El cálculo está en `app/static/detalle-3d.js`, porque va en un hilo aparte.
 - `grafica.html` y `grafica.js`: la página que mide una gráfica: el valle como estaba, como está y con cada vez más carga.
 

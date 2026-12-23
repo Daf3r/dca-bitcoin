@@ -255,6 +255,26 @@ async function losVecinos(b) {
   assert.deepEqual([ligero.telefono.sembrado, ligero.telefono.vecinos], [ligero.pc.sembrado, ligero.pc.vecinos], 'en el teléfono no falta nada');
   // (Los triángulos de osos, casas y enseres; el bosque es el mismo en los dos.)
   assert.ok(ligero.telefono.triangulos < ligero.pc.triangulos * 0.95, `el teléfono no dibuja menos: ${JSON.stringify(ligero)}`);
+  // (489) Los letreros del camino: con muchas etapas, solo los que caben; ninguno encima de otro ni de «Tú», y salen conforme se pasa.
+  const avisos = await p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'); document.body.append(lienzo);
+    const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [320, 200], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, altitud: 0.97, dia: {} });
+    const sinNada = v.letreros.length;
+    v.ponLetreros(Array.from({ length: 28 }, (_, i) => ({ a: 0.34 + i * 0.023, cifra: `${i}`, dia: '1 ene 2026', rango: [0, 13].includes(i) ? 3 : [6, 20].includes(i) ? 2 : Number(i === 27) })));
+    const S = v.letreros.map((q) => [q.x, q.y, q.z]), cuales = v.letreros.map((q) => q.i), lejos = (a, b) => Math.hypot(...a.map((n, k) => n - b[k]));
+    let cerca = 99; for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) cerca = Math.min(cerca, lejos(S[i], S[j]));
+    const miras = S.map((q, i) => { const m = v.poseLetrero(i); return lejos([m.p.x, m.p.y, m.p.z], q); });
+    const pasados = [0.3, 0.6, 0.97].map((a) => { v.sube(a); return v.letreros.length; });
+    v.ponLetreros([]); const vacio = v.letreros.length;
+    v.destruye(); lienzo.remove();
+    return { sinNada, cuales, cerca, miras, pasados, vacio };
+  });
+  tramo('los letreros');
+  assert.deepEqual([avisos.sinNada, avisos.vacio], [0, 0]);
+  assert.ok([0, 6, 13, 20, 27].every((i) => avisos.cuales.includes(i)) && avisos.cuales.length > 8 && avisos.cuales.length < 20, `campamentos, principales y el último, siempre: ${avisos.cuales}`);
+  assert.ok(avisos.cerca > 2.4, `dos letreros pegados: ${avisos.cerca.toFixed(1)}`);
+  assert.ok(avisos.miras.every((d) => d > 5 && d < 17), `la cámara, cerca de cada uno: ${avisos.miras.map((d) => d.toFixed(0))}`);
+  assert.ok(avisos.pasados[0] === 0 && avisos.pasados[1] > 2 && avisos.pasados[1] < avisos.pasados[2] && avisos.pasados[2] === avisos.cuales.length, `salen conforme se pasa: ${avisos.pasados}`);
   await cerrar();
   console.log(`Valle en 3D: ${Object.keys(pesa).length} momentos armados, ${turnos.length} turnos del calendario revisados; el que más dibuja, ${mas} (${cuantas} llamadas).`);
 }
@@ -278,6 +298,19 @@ async function laApp(b) {
     assert.match(await q.innerText('.rv-cartel'), dice);
     assert.equal(await q.locator('.rv-barra [aria-pressed="true"]').count(), 1);
   }
+  // (489) De letrero en letrero: el más reciente primero, hacia abajo hasta el primero y, pasado el último, de vuelta a donde va «Tú».
+  await q.evaluate(() => document.querySelector('[data-lugar=tu]').click());
+  const letrero = async (paso) => { await q.evaluate((k) => { const b = document.querySelector(`[data-paso="${k}"]`); b.focus(); b.click(); }, paso); return (await q.innerText('.rv-cartel')).replace(/\s+/g, ' '); };
+  assert.match(await q.innerText('.rv-cartel'), /Aquí vas[\s\S]*Ver los letreros del camino/);
+  const ultimo = await letrero(-1), [, cuantos] = /(\d+) de \1/.exec(ultimo) ?? [];
+  assert.match(ultimo, /^[\d.,]+[kM]? sats Pasaste por aquí el \d+ \w+ \d{4}, .+\./);
+  assert.ok(Number(cuantos) > 1, ultimo);
+  assert.match(await letrero(-1), new RegExp(`${cuantos - 1} de ${cuantos}`));
+  assert.equal(await q.evaluate(() => document.activeElement.dataset.paso), '-1', 'el foco se queda en el mismo botón');
+  await letrero(1);
+  assert.match(await letrero(1), /^Aquí vas/);
+  assert.equal(await q.evaluate(() => document.getElementById('d-recorrido').dataset.lugar), 'tu');
+  await q.evaluate(() => document.querySelector('[data-lugar=gira]').click());
   // (465) El altavoz: apagado hasta que se toca, y otra vez apagado al salir.
   const altavoz = () => q.getAttribute('.rv-sonido', 'aria-pressed');
   assert.equal(await altavoz(), 'false');

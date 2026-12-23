@@ -17789,4 +17789,12 @@ html[data-cielo="noche"] [data-cerro="pico-a"] i::before { background-image: url
   .dh-mira > .dh-peli > .foto { grid-area: 1 / 1; justify-self: stretch; width: auto; height: auto; aspect-ratio: 5 / 2; margin: 0 -18px 4px; border-radius: 0; background-size: cover; background-position: 50% 62%; }
 }
 
+/* 489 · De letrero en letrero: los pasos del cartel del recorrido. */
+.rv-pasos { display: flex; align-items: center; gap: 10px; margin: 8px 0 -6px; color: #d9efea; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.rv-pasos .enlace { margin-top: -10px; }
+.rv-pasos button[aria-label] { display: grid; place-items: center; width: var(--toque); height: var(--toque); min-height: 0; padding: 0; border: 0; border-radius: 50%; background: #ffffff1a; color: #ffe2a8; cursor: pointer; }
+.rv-pasos button:disabled { opacity: .38; cursor: default; }
+.rv-pasos svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .rv-pasos button[aria-label]:not(:disabled):hover { background: #ffffff33; } }
+
 :root { --fin-estilos: 1; }

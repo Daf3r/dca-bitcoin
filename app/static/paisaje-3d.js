@@ -5,7 +5,7 @@ import { conAmbiente } from './movimiento.js';
 import { trajeActual } from './equipo.js';
 import { enDock, irAPestana } from './pestanas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
-import { altitud, escalaMontana, nombreHito } from './lib.js';
+import { altitud, escalaMontana, fechaCorta, nombreHito, rangoEtapa } from './lib.js';
 import { CAMBIAN, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
 import { tresD } from './tresd.js';
 
@@ -28,6 +28,11 @@ function sitio() {
   const m = rutaCercana().paradas[0]?.m;
   return { esc, alt: altitud(R.sats, esc), parada: m ? altitud(m, esc) : undefined };
 }
+/** (489) Las etapas que ya se pasaron y se ven en esta montaña, de abajo arriba: cada una deja su letrero junto al sendero. */
+export function etapasPasadas(esc = escalaMontana(R.sats, CAMPOS)) {
+  return (R.camino ?? []).filter((q) => q.fecha && q.m <= R.sats && q.m >= esc.campos[0] && altitud(q.m, esc) < 0.999);
+}
+export const letreros = (esc) => etapasPasadas(esc).map(({ m, fecha }, i, l) => ({ a: altitud(m, esc), cifra: nombreHito(m), dia: `${fechaCorta(fecha)} ${fecha.slice(0, 4)}`, rango: esc.campos.includes(m) ? 3 : rangoEtapa(m) !== 'intermedia' ? 2 : Number(i === l.length - 1) }));
 const rotulo = (k, texto, clase = '') => {
   const b = Object.assign(document.createElement('b'), { className: clase, textContent: texto });
   b.dataset.k = k;
@@ -169,7 +174,7 @@ async function encender() {
     const v = await montar(lienzo, {
       hilo: hiloDelDetalle,
       caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: HORA[raiz.dataset.cielo], altitud: alt, parada, campos: esc.campos.length,
-      marcas: marcas(esc).map((m) => altitud(m, esc)), dia: hoyDelValle(), doce: desdeLasDoce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
+      marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), dia: hoyDelValle(), doce: desdeLasDoce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
     });
@@ -272,5 +277,6 @@ document.addEventListener('libro:montana', ({ detail: desde }) => {
   if (desde !== R.sats && !reducido()) valle.sube(altitud(desde, esc));
   valle.sube(alt, desde === R.sats ? 0 : 2600);
   valle.ponParada(parada);
+  valle.ponLetreros(letreros(esc));
 });
 encender();

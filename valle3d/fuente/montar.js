@@ -22,7 +22,7 @@ import { guardaSombras } from './sombras.js';
 import { TABLON, tablon } from './tablon.js';
 import { ESTACION, teleferico } from './teleferico.js';
 import { temporada } from './temporada.js';
-import { AGUA, altura, camino, enCamino, enLargo, mallaTerreno, PARADAS, rellanos } from './terreno.js';
+import { AGUA, altura, camino, enCamino, enLargo, largos, mallaTerreno, PARADAS, rellanos } from './terreno.js';
 import { tren, viaducto } from './tren.js';
 import { papelillos } from './enseres-ano.js';
 import { DIARIO } from './guiones.js';
@@ -34,6 +34,7 @@ import { mezcla, Modelo, obra, paso, tope } from './util.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
 import { visitas } from './visitas.js';
+import { letreros } from './letreros.js';
 
 const reposo = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -44,7 +45,7 @@ export const TURNOS = { ...MOMENTO, ...DIARIO };
  * Monta el valle en un lienzo. Quien lo llama pone la página: el tamaño (`caja`), los rótulos y los controles.
  * @param {HTMLCanvasElement} lienzo
  * @param {{ caja: () => [number, number], hilo?: () => Worker, entero?: boolean, hora?: string, vista?: string, t?: number, foto?: boolean, fijo?: boolean, ver?: number[], gl?: WebGL2RenderingContext,
- *   margen?: () => [number, number], pie?: () => number, marcas?: number[], parada?: number, altitud?: number, campos?: number, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
+ *   margen?: () => [number, number], pie?: () => number, marcas?: number[], letreros?: { a: number, cifra: string, dia: string, rango: number }[], parada?: number, altitud?: number, campos?: number, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
  */
 export async function montar(lienzo, op) {
   const FOTO = Boolean(op.foto), { alPintar, alCambiar, alPerder } = op;
@@ -100,12 +101,25 @@ export async function montar(lienzo, op) {
   // ── «Tú»: hasta dónde llega lo recorrido ──
   const luzTu = LAMPARAS[15], campos = Math.min(3, Math.max(1, op.campos ?? 3));
   let altitud = op.altitud ?? 0.7, tu = enCamino(altitud, campos), sube = null;
+  let avisos = null, deAvisos = '';
+  /** (489) Los letreros de las etapas que se pasaron: a qué altitud, la cifra y el día. */
+  function ponLetreros(lista = []) {
+    const de = JSON.stringify(lista);
+    if (de === deAvisos) return;
+    deAvisos = de;
+    if (avisos) { e.remove(avisos.G); avisos.destruye(); }
+    avisos = letreros(lista.map((q, i) => ({ ...q, i, s: enCamino(q.a, campos).s })), largos, veg.userData.troncos, tu);
+    avisos.hasta(tu.s);
+    e.add(avisos.G);
+  }
   function ponTu(anda = 0) {
     enc.userData.hasta(tu.s);
+    avisos?.hasta(tu.s);
     osos.ponTu(tu, anda);
     luzTu.set(tu.p.x + 0.8, tu.p.y + 3.4, tu.p.z + 3.6, 7);
   }
   ponTu();
+  ponLetreros(op.letreros);
   // Una señal de piedra clara en cada etapa grande del camino.
   if (op.marcas?.length) {
     const m = new Modelo();
@@ -456,9 +470,28 @@ export async function montar(lienzo, op) {
     return v === 1 ? alta : { p: ancha.p.lerp(alta.p, v), o: ancha.o.lerp(alta.o, v), fov: mezcla(ancha.fov, alta.fov, v), aire: 1 };
   }
   const cu = rellanos.cumbre;
+  let cualAviso = 0;
   const VISTAS = {
     cumbre: { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 },
     get tu() { const { x, y, z } = tu.p; return { p: [x - 8, y + 9, z + 32], o: [x - 1, y + 3.7, z], fov: 27 }; },
+    // Un letrero de cerca, desde donde ningún árbol lo tape.
+    get letrero() {
+      const q = avisos.sitios[cualAviso], o = [q.x, q.y + 2.3, q.z];
+      // De lejos si se puede; si «Tú» está justo delante, la cámara se mete entre los dos.
+      const lados = [15, 9, 6].flatMap((lejos) => [-0.35, 0.3, -0.65, 0.6, 0, -0.95, 0.9, -1.25, 1.2].map((g) => {
+        const x = q.x + Math.sin(g) * lejos, z = q.z + Math.cos(g) * lejos, y = Math.max(q.y + 2.6 + lejos * 0.107, altura(x, z) + 2);
+        let c = Math.abs(g) + Math.max(0, y - q.y - 6) * 0.4 + (15 - lejos) * 0.25;
+        // Los árboles, los otros letreros y «Tú»: [x, base, z, medio ancho, alto, cuánto estorba].
+        const delante = [...veg.userData.troncos.map(([a, b, d, t]) => [a, b, d, t * 0.9, t * 4.4, 3]), ...avisos.sitios.slice(0, avisos.van).filter((s) => s !== q).map((s) => [s.x, s.y, s.z, 1.2, 3.2, 3]), [tu.p.x, tu.p.y, tu.p.z, 2.2, 5, 9]];
+        for (const [a, b, d, medio, talla, peso] of delante) {
+          const k = ((a - q.x) * Math.sin(g) + (d - q.z) * Math.cos(g)) / lejos, alto = mezcla(q.y + 2.3, y, k);
+          const tapa = 1.5 * (1 - k * 0.7) + medio - Math.abs((a - q.x) * Math.cos(g) - (d - q.z) * Math.sin(g));
+          if (k > 0.03 && k < 1 + 1.5 / lejos && b + talla > alto - 1.4 && tapa > 0) c += peso * Math.min(1, tapa / 1.2);
+        }
+        return { c, p: [x, y, z], fov: grados(3.6 / lejos) };
+      }));
+      return { ...lados.reduce((a, b) => (b.c < a.c ? b : a)), o };
+    },
     // Los viernes por la noche el pueblo está en el prado: la vista de la plaza se va con ellos.
     get plaza() { return momentoDe(dia) === 'fogata' ? MIRADOR : { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
     milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
@@ -799,6 +832,13 @@ export async function montar(lienzo, op) {
     pinta(performance.now());
   }
   return {
+    ponLetreros(lista) { ponLetreros(lista); espejo = 0; pide(); },
+    /** Los que se ven: dónde está cada uno y cuál es de la lista (`i`). */
+    get letreros() { return avisos.sitios.slice(0, avisos.van); },
+    /** Desde dónde se mira el letrero `i`. */
+    poseLetrero(i) { cualAviso = i; return vista('letrero'); },
+    /** La cámara va hasta el letrero `i`. */
+    veLetrero(i, calma) { cualAviso = i; ve('letrero', calma); },
     mide, ve, suelta, gira, retrata, postal, alHoy, rueda, cambiaHora, pasaElDia, ponDia, proyecta, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),

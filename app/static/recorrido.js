@@ -1,9 +1,9 @@
 // (446) Recorrer el valle en 3D: la escena ocupa toda la pantalla y la cámara vuela de un lugar a otro, con un cartel que cuenta qué pasa
 // ahí. Se pide al tocar el pueblo (puertas.js) y solo existe con el valle en 3D encendido. Lo que ocurre lo decide el valle de siempre.
 import { R, reducido, rutaCercana, vozLibro } from './estado.js';
-import { entero, escalaMontana, nombreHito, textoMeta } from './lib.js';
+import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from './lib.js';
 import { cartelDeLaguna, cartelDeMilpa, MOMENTOS } from './dia-3d.js';
-import { mudar } from './paisaje-3d.js';
+import { etapasPasadas, mudar } from './paisaje-3d.js';
 import { sonidoValle } from './sonidos-valle.js';
 import { abrirVentanita, hayVentanita } from './ventanita.js';
 
@@ -17,10 +17,20 @@ const I = {
   gira: '<path d="M20 11a8 8 0 0 0-14.3-3.6L3.5 9.6M3.5 4.6v5h5M4 13a8 8 0 0 0 14.3 3.6l2.2-2.2m0 5v-5h-5"/>',
 };
 const dibujo = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${I[k]}</svg>`;
+/** (489) El letrero que se mira en el sendero, contando desde abajo, o -1: donde va «Tú». */
+let aviso = -1;
+const pasadas = () => { const l = etapasPasadas(); return valle ? valle.letreros.map((q) => l[q.i]).filter(Boolean) : []; };
+/** @returns {[string, string]} */
+function cartelDelLetrero({ m, fecha }) {
+  const libro = vozLibro(), dias = Math.round((aFecha(fecha).getTime() - aFecha(R.items[0].fecha).getTime()) / 864e5);
+  return [textoMeta(m), `${libro ? 'Por aquí pasó el libro' : 'Pasaste por aquí'} el ${fechaLarga(fecha)}, ${dias > 0 ? `a ${entero(dias)} ${dias === 1 ? 'día' : 'días'} de empezar` : 'el primer día'}.`];
+}
 /** Cada lugar: su botón, su cartel y lo que dice. @type {[string, string, () => [string, string]][]} */
 const LUGARES = [
   ['plaza', 'Plaza', () => MOMENTOS[valle.momento] ?? MOMENTOS['']],
   ['tu', '', () => {
+    const q = pasadas()[aviso];
+    if (q) return cartelDelLetrero(q);
     const p = rutaCercana().paradas[0];
     return [vozLibro() ? 'Aquí vamos' : 'Aquí vas', p ? `${entero(R.sats)} sats. La próxima parada es ${textoMeta(p.m)}, y ya tiene su carpa.` : `${entero(R.sats)} sats en el camino.`];
   }],
@@ -63,11 +73,29 @@ function cuenta() {
     b.addEventListener('click', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); });
     texto.append(b);
   }
+  // De letrero en letrero, sendero abajo; pasado el último, se vuelve a donde va «Tú».
+  const n = lugar[0] === 'tu' ? pasadas().length : 0, tenia = /** @type {HTMLElement | null} */ (document.activeElement)?.dataset.paso;
+  if (n) {
+    const pasos = document.createElement('div');
+    pasos.className = 'rv-pasos';
+    pasos.innerHTML = aviso < 0 ? '<button type="button" class="enlace" data-paso="-1">Ver los letreros del camino</button>'
+      : `<button type="button" data-paso="-1" aria-label="El letrero de antes"${aviso ? '' : ' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5 8 12l7 7"/></svg></button>
+        <span>${aviso + 1} de ${n}</span>
+        <button type="button" data-paso="1" aria-label="${aviso < n - 1 ? 'El letrero que sigue' : vozLibro() ? 'Volver a donde vamos' : 'Volver a donde vas'}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></button>`;
+    for (const b of pasos.querySelectorAll('button')) b.addEventListener('click', () => {
+      const i = (aviso < 0 ? n : aviso) + Number(b.dataset.paso);
+      ir('tu', i < n ? i : -1);
+    });
+    texto.append(pasos);
+  }
   cartel.replaceChildren(texto);
+  if (tenia) (texto.querySelector(`[data-paso="${tenia}"]:not(:disabled)`) ?? texto.querySelector('[data-paso]:not(:disabled)'))?.focus({ preventScroll: true });
 }
-function ir(k) {
+function ir(k, letrero = -1) {
   if (!valle) return;
-  if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, 1.7);
+  aviso = letrero;
+  if (aviso >= 0) valle.veLetrero(aviso, 1.3);
+  else if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, 1.7);
   ventana.dataset.lugar = k;
   for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.lugar === k));
   cuenta();
@@ -99,7 +127,7 @@ const cerrado = () => new Promise((f) => { ventana.addEventListener('close', () 
 const mini = /** @type {HTMLButtonElement} */ (ventana.querySelector('.rv-mini'));
 mini.hidden = !hayVentanita();
 mini.addEventListener('click', async () => {
-  const lugar = ventana.dataset.lugar;
+  const lugar = ventana.dataset.lugar; // desde un letrero, la ventanita se queda con «Tú»
   try { if (await abrirVentanita(lugar === 'gira' ? 'plaza' : lugar, cerrado)) return; } catch { /* el navegador no la abrió */ }
   mini.hidden = true;
 });
