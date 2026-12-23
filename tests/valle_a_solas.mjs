@@ -93,7 +93,11 @@ try {
   // Apagado, sin efectos o con el movimiento reducido del sistema, no sale. La preferencia va junto a «Valle en 3D».
   for (const [por, op, solas, reducedMotion] of [['está apagado', {}, '0'], ['sin efectos', { efectos: 'ninguno' }], ['con movimiento reducido', {}, undefined, 'reduce']]) {
     const x = await abre(op, solas);
-    if (reducedMotion) await x.p.emulateMedia({ reducedMotion });
+    if (reducedMotion) {
+      await x.p.emulateMedia({ reducedMotion });
+      // En una máquina lenta pudo salir antes de cambiar el sistema: el aviso llega con el cuadro siguiente y entonces se va.
+      await x.p.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.hasAttribute('data-a-solas'), null, { polling: 200 });
+    }
     await x.p.waitForTimeout(ESPERA + 2600);
     assert.equal(await x.p.evaluate(() => document.documentElement.hasAttribute('data-a-solas')), false, por);
     await x.cerrar();

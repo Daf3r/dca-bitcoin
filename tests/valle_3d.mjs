@@ -53,12 +53,28 @@ const ficha = await readFile(new URL('../docs/valle-3d-guiones.md', import.meta.
 
 const lanza = () => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const srv = await servidor('largo');
+// Cuánto tarda cada tramo: si el CI se queda corto, se ve cuál fue.
+let desde = Date.now();
+const tramo = (que) => { console.log(`  ${que}: ${((Date.now() - desde) / 1000).toFixed(0)} s`); desde = Date.now(); };
 
-/** Los vecinos: cada momento, sus caminatas, los animales y lo que cuesta dibujarlo. Se cuenta qué se dibujaría, sin pintar un solo píxel: es lo que tardaba. */
+/** Los vecinos: cada momento, sus caminatas, los animales y lo que cuesta dibujarlo. Se cuenta qué se dibujaría, sin pintar ni borrar un solo píxel (vaciar
+ * las sombras y el espejo en cada cuadro, sin tarjeta gráfica, era casi todo lo que tardaba). */
 async function losVecinos(b) {
   const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 1100, height: 700, hora: '10', config: { 'valle.precio': '0' } });
   await abrir('/?motor=svg');
-  await p.evaluate(() => { for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[f] = () => {}; });
+  await p.evaluate(() => { for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'clear', 'clearBufferfv', 'clearBufferfi', 'clearBufferiv', 'blitFramebuffer', 'invalidateFramebuffer']) WebGL2RenderingContext.prototype[f] = () => {}; });
+  // Los tramos de después solo miran quién está dónde: van con una tarjeta de mentira que a todo dice que sí. Con la de verdad, en el CI esperaban
+  // quince minutos a una gráfica simulada que no tenía nada que pintar. Los sombreadores se compilan de verdad en el primer tramo.
+  await p.evaluate(() => {
+    const GL = WebGL2RenderingContext, SABE = {
+      getParameter: (k) => (k === GL.VERSION ? 'WebGL 2.0' : k === GL.SHADING_LANGUAGE_VERSION ? 'WebGL GLSL ES 3.00' : k === GL.SCISSOR_BOX || k === GL.VIEWPORT ? new Int32Array(4) : k === GL.MAX_SAMPLES ? 4 : 4096),
+      getProgramParameter: (_, k) => (k === GL.ACTIVE_UNIFORMS || k === GL.ACTIVE_ATTRIBUTES ? 0 : true), getShaderParameter: () => true, getShaderPrecisionFormat: () => ({ precision: 23, rangeMin: 127, rangeMax: 127 }),
+      getContextAttributes: () => ({ alpha: false, antialias: true, depth: true, stencil: false }), checkFramebufferStatus: () => GL.FRAMEBUFFER_COMPLETE, getProgramInfoLog: () => '', getShaderInfoLog: () => '', getShaderSource: () => '',
+      getError: () => 0, isContextLost: () => false, getSupportedExtensions: () => [], getExtension: () => finge({}),
+    };
+    const finge = (cosas) => { const hechas = new Map(); return new Proxy(cosas, { get: (o, k) => { if (k in o) return o[k]; if (typeof k !== 'string') return undefined; if (typeof GL[k] === 'number') return GL[k]; if (!hechas.has(k)) hechas.set(k, k.startsWith('create') ? () => ({}) : () => null); return hechas.get(k); } }); };
+    window.sinTarjeta = (canvas) => finge({ ...SABE, canvas });
+  });
   // Todos los turnos de un año entero, cada media hora.
   const { turnos, sabe, malos, pesa, tapados, campo, toca, trenes } = await p.evaluate(async () => {
     const C = window.libroCielo, turnos = new Set(), malos = [];
@@ -98,6 +114,7 @@ async function losVecinos(b) {
     for (let t = 20; t < 84; t++) { v.cuadro({ t, horas: ['dia'] }); const { tren, falta } = v.suena; trenes.push([tren, falta]); }
     return { turnos: [...turnos], sabe, malos, pesa, tapados, campo, toca, trenes };
   });
+  tramo('los momentos');
   assert.deepEqual(malos, [], 'cada momento se arma y se mueve sin errores');
   assert.deepEqual(tapados, [], 'un oso le tapa la cara a otro');
   // (465) El sonido y el 3D cuentan el mismo día: cada turno suena como el momento que se ve.
@@ -124,7 +141,7 @@ async function losVecinos(b) {
   const aPie = await p.evaluate(async () => {
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), mal = [];
     document.body.append(lienzo);
-    const v = await V.montar(lienzo, { caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { navidad: true } });
+    const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { navidad: true } });
     let t = 40, anduvo = 0;
     v.cuadro({ t, horas: ['dia'] });
     for (const [turno, dura] of [['manana', 20], ['posada', 22], ['nb-cena', 22], ['nb-misa', 24], ['', 24], ['tp-lluvia', 20], ['tarde', 2], ['nb-cena', 24]]) {
@@ -141,29 +158,33 @@ async function losVecinos(b) {
         antes = S;
       }
     }
+    v.destruye(); lienzo.remove();
     return { mal: mal.slice(0, 12), anduvo: Math.round(anduvo) };
   });
+  tramo('a pie');
   assert.deepEqual(aPie.mal, [], 'los vecinos caminan de una escena a otra');
   assert.ok(aPie.anduvo > 600, `casi nadie caminó: ${aPie.anduvo}`);
   // De la plaza de siempre a cada momento y de vuelta, caminando: a medio paso las manos llevan dos posturas a la vez y nada se rompe.
   const aCada = await p.evaluate(async () => {
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), mal = {}, uno = {};
     document.body.append(lienzo);
-    const v = await V.montar(lienzo, { caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { navidad: true } });
+    const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { navidad: true } });
     for (const [t, m] of Object.entries(V.TURNOS)) uno[m] ??= t;
     let t = 40;
     for (const [m, turno] of Object.entries(uno)) for (const va of ['', turno]) {
       v.ponDia({ navidad: true, turno: va, apie: true });
       for (let i = 0; i <= 30; i++, t += 0.2) try { v.cuadro({ t, horas: ['dia'] }); } catch (e) { mal[va ? `a ${m}` : `antes de ${m}`] = e.message; }
     }
+    v.destruye(); lienzo.remove();
     return mal;
   });
+  tramo('a cada momento');
   assert.deepEqual(aCada, {}, 'camino de un momento, algo se rompe');
   // (468) El perro sigue al cartero, el gato visita a la abuela y la venada llega con su cría: nadie da un salto ni se mete dentro de otro.
   const animales = await p.evaluate(async () => {
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), mal = [], junto = {}, anduvo = {};
     document.body.append(lienzo);
-    const v = await V.montar(lienzo, { caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { turno: '' } });
+    const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { turno: '' } });
     let antes = null;
     for (let t = 0; t < 230; t += 0.1) {
       v.cuadro({ t, horas: ['dia'] });
@@ -176,8 +197,10 @@ async function losVecinos(b) {
       }
       antes = A;
     }
+    v.destruye(); lienzo.remove();
     return { mal: mal.slice(0, 12), junto: Object.fromEntries(Object.entries(junto).filter(([, d]) => d < 3).map(([k, d]) => [k, +d.toFixed(2)])), anduvo };
   });
+  tramo('los animales');
   if (process.env.JUNTO) console.log(JSON.stringify(animales));
   assert.deepEqual(animales.mal, [], 'los animales se mueven sin saltos');
   assert.ok(Object.values(animales.anduvo).every((n) => n > 8), `alguno no se movió: ${JSON.stringify(animales.anduvo)}`);
@@ -187,8 +210,12 @@ async function losVecinos(b) {
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), R = {}, espera = (ms) => new Promise((s) => setTimeout(s, ms));
     Object.assign(lienzo.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', zIndex: 99 });
     document.body.append(lienzo);
-    const v = await V.montar(lienzo, { caja: () => [420, 260], hora: 'dia', vista: 'plaza', t: 20, fijo: true, altitud: 0.4, dia: { turno: '', tiempo: {} } });
-    const corre = async (s) => { const t0 = v.suena.t, e = Date.now(); while (v.suena.t - t0 < s && Date.now() - e < 40000) await espera(20); };
+    // El reloj de los cuadros es de la prueba: cada uno son 50 ms de escena y no espera a la pantalla. En tiempo real, con la máquina
+    // ocupada, un minuto de valle llegaba a costar diez.
+    const cuadroDeVerdad = window.requestAnimationFrame; let ahora = performance.now();
+    window.requestAnimationFrame = (f) => setTimeout(() => { ahora += 50; f(ahora); }, 0);
+    const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [420, 260], hora: 'dia', vista: 'plaza', t: 20, fijo: true, altitud: 0.4, dia: { turno: '', tiempo: {} } });
+    const corre = async (s) => { const t0 = v.suena.t, e = Date.now(); while (v.suena.t - t0 < s) { if (Date.now() - e > 60000) throw new Error(`el valle no avanza: ${(v.suena.t - t0).toFixed(1)} de ${s} s en un minuto`); await espera(5); } };
     const busca = (quien) => { for (let y = 40; y < 250; y += 5) for (let x = 8; x < 415; x += 5) if (v.quien(x, y)?.quien === quien) return [(x / 420) * 2 - 1, 1 - (y / 260) * 2]; return null; };
     const abuela = busca('abuela');
     v.raton(...abuela);
@@ -202,28 +229,31 @@ async function losVecinos(b) {
     R.vuelven = [];
     for (let i = 0; i < 12; i++) { await corre(2.4); R.vuelven.push(v.pajaros); }
     v.ponDia({ tiempo: { lluvia: 1, charcos: 0.5 } }); await corre(13); R.seVan = v.pajaros;
-    v.destruye(); lienzo.remove();
+    v.destruye(); lienzo.remove(); window.requestAnimationFrame = cuadroDeVerdad;
     return R;
   });
+  tramo('los detalles vivos');
   assert.deepEqual([vivo.pronto, vivo.mira, vivo.despues, vivo.otraVez], ['', 'La abuela', '', ''], 'con el ratón quieto, voltea una vez');
   assert.ok(vivo.antes === 0 && vivo.huellas >= 2 && vivo.huellas < 30, `huellas: ${vivo.huellas}`);
   assert.deepEqual([vivo.lloviendo, vivo.vuelven.at(-1), vivo.seVan], [0, 5, 0], JSON.stringify(vivo));
   assert.ok(vivo.vuelven.every((n, i) => !i || (n >= vivo.vuelven[i - 1] && n - vivo.vuelven[i - 1] <= 1)), `vuelven de uno en uno: ${vivo.vuelven}`);
   // (473) En un teléfono está todo lo mismo, pero cuesta menos: ni un pino, ni una mata, ni un vecino menos.
   const ligero = await p.evaluate(async () => {
-    const V = await import('/valle-3d.js'), R = {};
+    const R = {};
     for (const si of [false, true]) {
+      const V = await import(`/valle-3d.js?para=${si ? 'telefono' : 'pc'}`); // aparte: los osos se hacen una vez, con el detalle del primero que los pide
       const lienzo = document.createElement('canvas'); document.body.append(lienzo); let sembrado = 0, vecinos = 0, triangulos = 0;
-      const v = await V.montar(lienzo, { caja: () => [215, 280], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, ligero: si, dia: {}, alArmar: (a) => { a.e.traverse((o) => { if (o.isInstancedMesh) sembrado += o.count; else if (o.isMesh && !o.isSkinnedMesh) triangulos += (o.geometry.index ?? o.geometry.attributes.position).count / 3; }); vecinos = a.osos.todos.length; } });
+      const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [215, 280], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, ligero: si, dia: {}, alArmar: (a) => { a.e.traverse((o) => { if (o.isInstancedMesh) sembrado += o.count; else if (o.isMesh) triangulos += (o.geometry.index ?? o.geometry.attributes.position).count / 3; }); vecinos = a.osos.todos.length; } });
       v.cuadro({ t: 3, horas: ['dia'] });
       R[si ? 'telefono' : 'pc'] = { ligero: v.ligero, sembrado, vecinos, triangulos };
       v.destruye(); lienzo.remove();
     }
     return R;
   });
+  tramo('en un teléfono');
   assert.deepEqual([ligero.pc.ligero, ligero.telefono.ligero], [false, true]);
   assert.deepEqual([ligero.telefono.sembrado, ligero.telefono.vecinos], [ligero.pc.sembrado, ligero.pc.vecinos], 'en el teléfono no falta nada');
-  // (Los triángulos, los de las casas y los demás enseres: los osos ya venían hechos con el detalle del PC, y el bosque es el mismo.)
+  // (Los triángulos de osos, casas y enseres; el bosque es el mismo en los dos.)
   assert.ok(ligero.telefono.triangulos < ligero.pc.triangulos * 0.95, `el teléfono no dibuja menos: ${JSON.stringify(ligero)}`);
   await cerrar();
   console.log(`Valle en 3D: ${Object.keys(pesa).length} momentos armados, ${turnos.length} turnos del calendario revisados; el que más dibuja, ${mas} (${cuantas} llamadas).`);
