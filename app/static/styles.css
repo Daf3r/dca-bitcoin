@@ -5583,8 +5583,9 @@ html[data-navidad]:not([data-cielo="noche"]):not([data-cielo="atardecer"]) .v-be
 /* La calle de tierra y, de noche, los charcos de luz de las puertas, los faroles y la iglesia. */
 .v-calle { fill: color-mix(in oklab, color-mix(in oklab, var(--v-tierra) 80%, #e3cfa6) var(--v-luz), var(--monte)); }
 .v-charco { display: none; }
-html:is([data-cielo="noche"], [data-cielo="atardecer"], [data-cielo="amanecer"]) .v-charco { display: inline; fill: #ffc874; fill-opacity: 0.16; }
-html[data-cielo="noche"] .v-charco-c { fill-opacity: 0.26; }
+html:is([data-cielo="noche"], [data-cielo="atardecer"], [data-cielo="amanecer"]) .v-charco { display: inline; fill: url(#v-g-luz); opacity: .5; }
+html[data-cielo="noche"] .v-charco { opacity: 1; }
+.vg-l0 { stop-color: #ffd58a; stop-opacity: .72; } .vg-l1 { stop-color: #ffb152; stop-opacity: .3; } .vg-l2 { stop-color: #ff9a3c; stop-opacity: 0; }
 /* El pino de la plaza titila suave con «todos»; en el teléfono, a saltos (como lo demás que se mueve en la escena). */
 @media (max-width: 899px) { html[data-efectos="todos"] .v-pn-foco { animation-timing-function: steps(6); } }
 
@@ -14046,7 +14047,12 @@ html:is([data-cielo=amanecer],[data-cielo=atardecer]) .v-pueblo {
   --v-luz:70%; --v-som:56%; --v-teja:#c94b32; --v-blanco:83%;
 }
 html[data-cielo=noche] .v-pueblo { --v-luz:38%; --v-som:33%; --v-cal:#eab37a; }
-.v-pueblo .v-calle { fill:color-mix(in oklab, #edb67b calc(var(--v-luz) + 10%), var(--monte-sombra)); }
+.v-pueblo .v-calle { fill:url(#v-g-suelo); }
+.vg-s0 { stop-color:color-mix(in oklab, #f3c085 calc(var(--v-luz) + 14%), var(--monte-sombra)); }
+.vg-s1 { stop-color:color-mix(in oklab, #dfa56d calc(var(--v-luz) + 6%), var(--monte-sombra)); }
+.vg-s2 { stop-color:color-mix(in oklab, #c98a5c calc(var(--v-luz) - 6%), var(--monte-sombra)); }
+.v-calle-canto { fill:color-mix(in oklab, #7d5342 var(--v-som), var(--monte-sombra)); }
+.v-losa { fill:none; stroke:color-mix(in oklab, #ffe0ac calc(var(--v-luz) + 8%), var(--monte-sombra)); stroke-linecap:round; opacity:.34; }
 .v-pueblo .v-plaza { fill:color-mix(in oklab, #ffe3ae calc(var(--v-luz) + 7%), var(--monte-sombra)); }
 .v-pueblo .v-plaza-borde { stroke:color-mix(in oklab,#bd8457 var(--v-luz),var(--monte-sombra)); stroke-linecap:round; opacity:.6; }
 .v-pueblo .v-ig-moldura { stroke:color-mix(in oklab,#c28051 calc(var(--v-luz) + 5%),var(--monte-sombra)); stroke-linecap:round; }
