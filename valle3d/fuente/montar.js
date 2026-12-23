@@ -28,6 +28,9 @@ import { visitas } from './visitas.js';
 
 const reposo = matchMedia('(prefers-reduced-motion: reduce)');
 
+/** Los momentos que sabe contar la plaza, por turno de la app: los del calendario y los de un día corriente. */
+export const TURNOS = { ...MOMENTO, ...DIARIO };
+
 /**
  * Monta el valle en un lienzo. Quien lo llama pone la página: el tamaño (`caja`), los rótulos y los controles.
  * @param {HTMLCanvasElement} lienzo

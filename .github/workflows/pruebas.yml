@@ -216,6 +216,9 @@ jobs:
           node tests/diecinueve_pulido.mjs
           node tests/diecinueve_osos.mjs
           node tests/diecinueve_luz.mjs
+      - name: Valle en 3D · Cada momento del año
+        if: matrix.parte == '2/3'
+        run: node tests/valle_3d.mjs
       - name: Comparador de informes sin conexión
         if: matrix.parte == '3/3'
         run: node tests/quinta_comparador.mjs
