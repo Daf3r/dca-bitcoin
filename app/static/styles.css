@@ -9478,13 +9478,13 @@ html[data-sin-mando] #am-mando:not(:has(:focus-visible)):not(:hover) { opacity: 
 #am-viajar:focus-visible { outline:3px solid #ffd580; outline-offset:0; }
 #am-viajar:disabled { cursor:default; background:none; pointer-events:none; }
 #am-viajar:disabled svg, html[data-reposo] #am-viajar svg { display:none; }
-#am-viaje { position:absolute; z-index:7; left:50%; bottom:max(3%,16px,env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(880px,94%); box-sizing:border-box; padding:12px 16px 14px;
+:is(#am-viaje,#am-camara) { position:absolute; z-index:7; left:50%; bottom:max(3%,16px,env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(880px,94%); box-sizing:border-box; padding:12px 16px 14px;
   background:#092934f2; color:#fff9ea; border:1px solid #d6faec78; border-radius:26px; box-shadow:0 6px 30px #01192944; font:600 15px/1.3 var(--sans); }
-#am-viaje[hidden], html[data-reposo] #am-viaje { display:none; }
-#am-viaje button { display:flex; align-items:center; justify-content:center; gap:8px; min-width:48px; min-height:48px; padding:0 14px; border:0; border-radius:24px; background:none; color:inherit; font:660 15px/1.1 var(--sans); cursor:pointer; }
-#am-viaje button:hover { background:#ffffff23; }
-#am-viaje :is(button,input):focus-visible { outline:3px solid #ffd580; outline-offset:0; }
-#am-viaje button svg { flex:none; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+:is(#am-viaje,#am-camara)[hidden], html[data-reposo] :is(#am-viaje,#am-camara) { display:none; }
+:is(#am-viaje,#am-camara) button { display:flex; align-items:center; justify-content:center; gap:8px; min-width:48px; min-height:48px; padding:0 14px; border:0; border-radius:24px; background:none; color:inherit; font:660 15px/1.1 var(--sans); cursor:pointer; }
+:is(#am-viaje,#am-camara) button:hover { background:#ffffff23; }
+:is(#am-viaje,#am-camara) :is(button,input):focus-visible { outline:3px solid #ffd580; outline-offset:0; }
+:is(#am-viaje,#am-camara) button svg { flex:none; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .av-cab { display:flex; align-items:center; gap:2px; }
 #av-dice { flex:1; min-width:0; text-align:center; }
 #av-fecha { display:block; font-size:14px; font-weight:560; color:#cfe6e4; }
@@ -9493,11 +9493,11 @@ html[data-sin-mando] #am-mando:not(:has(:focus-visible)):not(:hover) { opacity: 
 .av-anio > svg { position:absolute; left:22px; right:22px; top:0; width:calc(100% - 44px); height:14px; overflow:visible; }
 .av-anio path { stroke:#ffcf7d; stroke-width:3px; stroke-linecap:round; vector-effect:non-scaling-stroke; }
 .av-meses { display:grid; grid-template-columns:repeat(12,1fr); margin:-8px 11px 0; font-size:12px; font-weight:560; color:#cfe6e4; }
-#am-viaje input { display:block; width:100%; height:48px; margin:0; background:none; appearance:none; border-radius:24px; cursor:pointer; }
-#am-viaje input::-webkit-slider-runnable-track { height:6px; border-radius:3px; background:#ffffff3d; }
-#am-viaje input::-moz-range-track { height:6px; border-radius:3px; background:#ffffff3d; }
-#am-viaje input::-webkit-slider-thumb { appearance:none; width:22px; height:22px; margin-top:-8px; border:3px solid #092934; border-radius:50%; background:#ffda95; box-shadow:0 0 0 2px #ffda95; }
-#am-viaje input::-moz-range-thumb { width:16px; height:16px; border:3px solid #092934; border-radius:50%; background:#ffda95; box-shadow:0 0 0 2px #ffda95; }
+:is(#am-viaje,#am-camara) input { display:block; width:100%; height:48px; margin:0; background:none; appearance:none; border-radius:24px; cursor:pointer; }
+:is(#am-viaje,#am-camara) input::-webkit-slider-runnable-track { height:6px; border-radius:3px; background:#ffffff3d; }
+:is(#am-viaje,#am-camara) input::-moz-range-track { height:6px; border-radius:3px; background:#ffffff3d; }
+:is(#am-viaje,#am-camara) input::-webkit-slider-thumb { appearance:none; width:22px; height:22px; margin-top:-8px; border:3px solid #092934; border-radius:50%; background:#ffda95; box-shadow:0 0 0 2px #ffda95; }
+:is(#am-viaje,#am-camara) input::-moz-range-thumb { width:16px; height:16px; border:3px solid #092934; border-radius:50%; background:#ffda95; box-shadow:0 0 0 2px #ffda95; }
 #am-viaje #av-hora::-webkit-slider-runnable-track { background:linear-gradient(90deg,#1a3060 18%,#ffb98a 25%,#8fd6db 34%,#8fd6db 64%,#ec7565 74%,#35457e 82%,#1a3060); }
 #am-viaje #av-hora::-moz-range-track { background:linear-gradient(90deg,#1a3060 18%,#ffb98a 25%,#8fd6db 34%,#8fd6db 64%,#ec7565 74%,#35457e 82%,#1a3060); }
 #av-agenda { display:flex; gap:6px; margin:8px 0 2px; overflow-x:auto; scrollbar-width:none; position:relative; }
@@ -9508,31 +9508,53 @@ html[data-sin-mando] #am-mando:not(:has(:focus-visible)):not(:hover) { opacity: 
 #av-agenda button[aria-pressed="true"] small { color:#40565b; }
 .av-pie { display:flex; align-items:center; gap:10px; }
 .av-pie input { flex:1; min-width:0; }
-#am-viaje #av-pasa { background:#ffda95; color:#192d32; padding-inline:16px 20px; }
-#am-viaje #av-pasa svg { fill:currentColor; width:18px; height:18px; }
-#am-viaje #av-hoy { background:#ffffff14; }
-#am-viaje [hidden] { display:none !important; }
+:is(#am-viaje,#am-camara) #av-pasa { background:#ffda95; color:#192d32; padding-inline:16px 20px; }
+:is(#am-viaje,#am-camara) #av-pasa svg { fill:currentColor; width:18px; height:18px; }
+:is(#am-viaje,#am-camara) #av-hoy { background:#ffffff14; }
+:is(#am-viaje,#am-camara) [hidden] { display:none !important; }
 html[data-am-viaje] :is(#am-cartel,#am-prado,#am-juegos) { display:none; }
 html[data-am-viaje] #am-viajar { visibility:hidden; } /* la fecha ya está en el mando */
 /* Con el dibujo, el mando va pegado abajo y el paisaje se queda con el resto. */
 html[data-am-viaje]:not([data-tresd]) .montana { height:calc(100% - var(--av-alto,0px)); min-height:0; }
 html:not([data-tresd]) #am-viaje { left:0; bottom:0; transform:none; width:100%; border-width:1px 0 0; border-radius:26px 26px 0 0; padding-inline:max(16px,calc(50% - 430px)); padding-bottom:max(12px,env(safe-area-inset-bottom)); }
 @media (max-width: 620px) {
-  #am-viaje { padding:8px 10px 10px; border-radius:22px; }
+  :is(#am-viaje,#am-camara) { padding:8px 10px 10px; border-radius:22px; }
   #av-que { font-size:18px; }
   .av-meses span:nth-child(even) { visibility:hidden; }
   #av-fecha span { display:none; }
   .av-pie { flex-wrap:wrap; justify-content:center; gap:0 6px; }
-  #am-viaje .av-pie button { font-size:14px; padding-inline:12px; gap:6px; }
-  #am-viaje .av-cab button { padding:0; }
+  :is(#am-viaje,#am-camara) .av-pie button { font-size:14px; padding-inline:12px; gap:6px; }
+  :is(#am-viaje,#am-camara) .av-cab button { padding:0; }
   .av-pie input { flex:1 0 100%; order:-1; }
 }
 @media (min-width: 1800px) {
-  #am-viaje { width:1120px; padding:16px 22px 18px; border-radius:32px; font-size:18px; }
+  :is(#am-viaje,#am-camara) { width:1120px; padding:16px 22px 18px; border-radius:32px; font-size:18px; }
   html:not([data-tresd]) #am-viaje { padding-inline:calc(50% - 560px); }
-  #am-viaje button { font-size:18px; min-height:56px; border-radius:28px; }
+  :is(#am-viaje,#am-camara) button { font-size:18px; min-height:56px; border-radius:28px; }
   #av-fecha { font-size:17px; } #av-que { font-size:27px; } .av-meses, #av-agenda small { font-size:14px; } #av-agenda button { font-size:17px; }
 }
+/* 476 · El modo foto: el marco dice qué sale; lo de fuera se apaga un poco. */
+#am-camara #ac-luz::-webkit-slider-runnable-track { background:linear-gradient(90deg,#1a3060 18%,#ffb98a 25%,#8fd6db 34%,#8fd6db 64%,#ec7565 74%,#35457e 82%,#1a3060); }
+#am-camara #ac-luz::-moz-range-track { background:linear-gradient(90deg,#1a3060 18%,#ffb98a 25%,#8fd6db 34%,#8fd6db 64%,#ec7565 74%,#35457e 82%,#1a3060); }
+html[data-am-foto] :is(#am-reloj,#am-mando,#am-cartel,.v3-rotulos,#am-viaje) { visibility:hidden; }
+html[data-am-foto] .pag-ambiente .escena { overflow:hidden; }
+#am-marco { position:absolute; z-index:6; box-sizing:border-box; border:2px solid #fff9ea; border-radius:4px; box-shadow:0 0 0 200vmax #0516206b; pointer-events:none; }
+#am-marco[hidden] { display:none; }
+#am-marco:focus-visible { outline:3px solid #ffd580; outline-offset:3px; }
+#am-rayo { position:absolute; inset:0; z-index:6; background:#fff9ea; opacity:0; pointer-events:none; }
+#am-rayo[data-ver] { animation:ac-rayo .42s ease-out; }
+@keyframes ac-rayo { from { opacity:.85; } to { opacity:0; } }
+#ac-t { margin:0 12px 0 6px; font:600 21px/1.2 var(--serif); }
+#ac-pista { flex:1; margin:0; font-size:14px; font-weight:560; color:#cfe6e4; }
+.ac-fila { display:flex; gap:6px; margin:6px 0; overflow-x:auto; scrollbar-width:none; }
+#am-camara .ac-fila button { flex:1 0 auto; background:#ffffff14; font-size:14px; white-space:nowrap; }
+#am-camara #ac-formatos button { flex-direction:column; gap:2px; }
+.ac-fila small { font-size:12px; font-weight:560; color:#cfe6e4; }
+#am-camara .ac-fila button[aria-pressed="true"] { background:#fff9ea; color:#192d32; }
+.ac-fila button[aria-pressed="true"] small { color:#40565b; }
+#am-camara #ac-guarda { background:#ffda95; color:#192d32; padding-inline:16px 20px; }
+#am-camara #ac-manda { background:#ffffff14; }
+#am-aviso { z-index:8; }
 @media (min-width: 1800px) {
   #am-mando { gap: 9px; border-radius: 56px; padding: 12px; }
   #am-mando button, #am-mando a { min-height: 68px; min-width: 68px; padding-inline: 16px; }

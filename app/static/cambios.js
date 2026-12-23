@@ -11,6 +11,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-viajar-por-el-ano',
+    items: [
+      'En el Modo ambiental, toca la fecha y viaja a cualquier día del año, o mira un día entero en medio minuto.',
+      'Con el valle en 3D hay un modo foto: mueves la cámara y la luz, y guardas tu fondo de pantalla.',
+      'Los viernes por la noche encienden una fogata en el prado.',
+      'El 31 de diciembre el pueblo se junta para la foto del año, y se cuelga en Historia.',
+    ],
+  },
+  {
     id: '2026-12-valle-vivo',
     items: [
       'En el valle en 3D los vecinos caminan de una escena a otra, y el perro va detrás del cartero.',

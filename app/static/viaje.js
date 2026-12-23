@@ -245,5 +245,5 @@ export function mandoDeViaje({ tres, abre, alCambiar, alVolver, avisar, despiert
     luz() { if (caja.hidden && !viajando) return; h = cielo.hora(); ponHora(); marca(); },
     /** El valle en 3D acaba de llegar: ahora sí se sabe qué pasa cada día. */
     alMontar() { if (sinHora) { prepara(); h = especiales.get(f)?.[0] ?? h; } if (!caja.hidden) { prepara(); escribe(); } if (viajando) llega(); },
-    get abierto() { return !caja.hidden; }, get viajando() { return viajando; }, get pasando() { return Boolean(pasa); } };
+    get abierto() { return !caja.hidden; }, get hora() { return h; }, get viajando() { return viajando; }, get pasando() { return Boolean(pasa); } };
 }

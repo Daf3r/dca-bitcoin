@@ -289,6 +289,30 @@ export async function montar(lienzo, op) {
     pide();
   }
 
+  /**
+   * (476) Una foto de lo que se ve dentro de un marco, del tamaño que se pida y sin los letreros de la página. Todo ocurre en el mismo cuadro: en
+   * la pantalla no se nota.
+   * @param {number} ancho @param {number} alto @param {[number, number, number, number]} marco izquierda, arriba, ancho y alto, en puntos de la pantalla
+   * @returns {Promise<Blob | null>}
+   */
+  function retrata(ancho, alto, [x, y, w, h]) {
+    const k = alto / h, reflejo = lago.getRenderTarget();
+    r.setPixelRatio(1);
+    r.setSize(ancho, alto, false);
+    tiempo.mide(w, h, k);
+    altoPunto.value = alto / 2;
+    reflejo.setSize(Math.min(2048, ancho), Math.min(2048, alto));
+    cam.setViewOffset(an, al - pie, x, y, w, h);
+    espejo = 0;
+    r.shadowMap.needsUpdate = true;
+    r.render(e, cam);
+    const foto = new Promise((f) => r.domElement.toBlob(f, 'image/jpeg', 0.95));
+    mide();
+    r.shadowMap.needsUpdate = true;
+    r.render(e, cam);
+    return foto;
+  }
+
   // ── La cámara ──
   let an = 1, al = 1, as = 1, pie = 0; // `pie`: lo que tapa la barra de abajo; el encuadre se hace con lo de encima y el prado sigue por detrás
   const grados = (t) => (2 * Math.atan(t) * 180) / Math.PI;
@@ -375,6 +399,18 @@ export async function montar(lienzo, op) {
     }
     ctl.update();
     alCambiar?.();
+    pide();
+  }
+  /** La cámara, a pasos (con el teclado): cuánto gira a cada lado y cuánto se acerca. */
+  function gira(lado, sube, acerca = 1) {
+    if (!libre) suelta();
+    const s = new T.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)), entre = (v, a, b) => Math.min(b, Math.max(a, v));
+    s.theta = entre(s.theta + lado, ctl.minAzimuthAngle, ctl.maxAzimuthAngle);
+    s.phi = entre(s.phi + sube, ctl.minPolarAngle, ctl.maxPolarAngle);
+    s.radius = entre(s.radius * acerca, ctl.minDistance, ctl.maxDistance);
+    cam.position.setFromSpherical(s).add(ctl.target);
+    cam.lookAt(ctl.target);
+    ctl.update();
     pide();
   }
   const LIM = new T.Box3(new T.Vector3(-85, 0, 10), new T.Vector3(75, 52, 118));
@@ -550,7 +586,7 @@ export async function montar(lienzo, op) {
   }
   function pinta(ahora) {
     pedido = false;
-    const real = antes ? (ahora - antes) / 1000 : 0.016, dt = Math.min(0.05, real), vive = pasa === null ? dt : dt * 3;
+    const real = antes ? (ahora - antes) / 1000 : 0.016, dt = Math.min(0.05, real), vive = helado ? 0 : pasa === null ? dt : dt * 3;
     antes = ahora;
     const quieto = reposo.matches && !FOTO;
     if (!quieto) reloj += vive;
@@ -604,6 +640,8 @@ export async function montar(lienzo, op) {
     pide();
   };
   let pausado = false;
+  // (476) El modo foto: nadie se mueve, pero la cámara y la luz sí.
+  let helado = false;
   document.addEventListener('visibilitychange', alVer);
   const perdido = (ev) => {
     ev.preventDefault();
@@ -636,7 +674,7 @@ export async function montar(lienzo, op) {
     pinta(performance.now());
   }
   return {
-    mide, ve, suelta, cambiaHora, pasaElDia, ponDia, proyecta, caja, quien, pide,
+    mide, ve, suelta, gira, retrata, cambiaHora, pasaElDia, ponDia, proyecta, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
     /** Otra parada: la carpa se muda. Sin altitud, se recoge. */
@@ -675,7 +713,7 @@ export async function montar(lienzo, op) {
     get hora() { return hora; }, get vista() { return cual; }, get libre() { return libre; }, get enPortada() { return cual === 'portada' && !libre && tP >= 0.5; },
     get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel }; },
     /** El ratón, de -1 a 1 en cada eje. */
-    raton(x, y) { raton.set(x, y); if (Math.hypot(x - donde.x, y - donde.y) > 0.012) { donde.set(x, y); quieto1 = 0; } },
+    raton(x, y) { if (helado) return; raton.set(x, y); if (Math.hypot(x - donde.x, y - donde.y) > 0.012) { donde.set(x, y); quieto1 = 0; } },
     /** A quién voltea a ver ahora mismo quien está en la escena, y cuántas huellas hay en el sendero. Lo usan las pruebas. */
     get mira() { return osos.todos.find((s) => s.obj.visible && reloj - s.mirado < 4)?.nombre ?? ''; },
     get huellas() { return hue.cuantas(reloj); },
@@ -726,6 +764,8 @@ export async function montar(lienzo, op) {
       pide();
       return s.nombre;
     },
+    /** Todos quietos, como en una foto; la cámara y la luz siguen. */
+    congela(si) { helado = si; pide(); },
     pausa(si) { pausado = si; alVer(); },
     destruye() {
       viva = false;

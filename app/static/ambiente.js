@@ -187,11 +187,26 @@ async function conViaje() {
   viaje ??= mandoDeViaje({
     tres: () => tres, abre: $('am-viajar'), avisar, despierta: controles,
     alCambiar(deUna = true) { actualizar(); tres?.luz(deUna); },
-    alVolver() { cielo.fijarHora(franja === juntos ? 17.85 : luces[franja][1] ?? (manual ? cielo.hora() : null)); actualizar(); tres?.luz(true); },
+    alVolver() { horaPropia(); actualizar(); tres?.luz(true); },
     enMarcha() { if (manual) alternarPausa(); },
   });
   return viaje;
 }
+/** La hora que toca: la de la luz elegida o la de ahora. */
+const horaPropia = () => cielo.fijarHora(franja === juntos ? 17.85 : luces[franja][1] ?? (manual ? cielo.hora() : null));
+
+// (476) El modo foto, con el valle en 3D. También se pide al tocarlo.
+/** @type {any} */
+let camara = null;
+async function conCamara() {
+  if (camara) return camara;
+  const url = new URL('./modo-foto.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  const { camaraDeFotos } = await import(url.href);
+  camara ??= camaraDeFotos({ tres: () => tres, abre: $('am-foto'), avisar, alAbrir() { viaje?.muestra(false); }, alVolver() { if (viaje?.viajando) cielo.fijarHora(viaje.hora); else horaPropia(); controles(); } });
+  return camara;
+}
+$('am-foto')?.addEventListener('click', async (e) => { const conTeclado = e.detail === 0; (await conCamara()).muestra(true, conTeclado); });
 if ($('am-viajar')) {
   // En la sala, la pantalla es de todos: ahí no se viaja.
   $('am-viajar').disabled = location.pathname === '/ambiente/tv';
