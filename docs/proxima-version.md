@@ -164,7 +164,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **93. Llévame a ese día** (hecha en el [479](campamentos/479-llevame-a-ese-dia.md)). Cada compra pasó en un punto del sendero. Un botón en el comprobante te lleva a ese punto, con la hora y el tiempo que hacía.
 - **94. El recibo sale de la caja**. Al guardar, la panadera marca la venta y el comprobante sale de la máquina. Dura un segundo y se puede saltar.
 - **95. Anota escribiendo una línea** (hecha en el [477](campamentos/477-anotar-en-una-linea.md)). En la PC, un renglón que entiende «25 ayer» o «40 el 12 a 81000» y enseña cómo lo entendió antes de guardar.
-- **96. La franja del año**. Encima de la lista, una franja con los doce meses. Tocas uno y la lista salta ahí. Con varios años, se desliza.
+- **96. La franja del año** (hecha en el [475](campamentos/475-la-franja-del-ano.md)). Encima de la lista, una franja con los doce meses. Tocas uno y la lista salta ahí. Con varios años, se desliza.
 - **97. El baúl de lo anulado** (hecha en el [481](campamentos/481-el-baul-de-lo-anulado.md)). Lo que anulas no desaparece: va a un baúl aparte, con la fecha y el motivo si lo escribiste. Hoy está, pero cuesta encontrarlo.
 
 ### Toda la app

@@ -33,6 +33,9 @@ async function cargar(p,datos) {
 }
 async function revisar(p,selector){
   assert.ok(await p.locator(selector).isVisible(),selector);
+  // El detalle de un mes se despliega con un fundido corto: el contraste se mide cuando ya terminó.
+  await p.waitForFunction(s=>document.querySelector(s).getAnimations({subtree:true})
+    .every(a=>a.playState!=='running' || a.effect.getTiming().iterations===Infinity),selector);
   const estado=await p.locator(selector).evaluate(async e=>{
     const errores=await axe.run(e,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});
     return {axe:errores.violations.map(r=>[r.id,r.nodes.map(n=>n.target)]),pagina:document.documentElement.scrollWidth>innerWidth+1,

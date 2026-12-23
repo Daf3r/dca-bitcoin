@@ -11,9 +11,13 @@ try {
     await p.click('#pestanas [data-pestana="movimientos"]');
     await p.waitForSelector('#lista .fila');
     await p.waitForTimeout(610);
-    const distancia = await p.evaluate(() => document.querySelector('#lista li[data-clave]').getBoundingClientRect().top - document.querySelector('#t-compras').getBoundingClientRect().top);
-    console.log(width, '· del título a la primera fila', Math.round(distancia));
-    assert.ok(distancia <= (width < 1100 ? 180 : 200));
+    // La franja del año (475) tiene su propio sitio, aparte: título, buscador y filtros siguen midiendo lo de siempre.
+    const [distancia, franja] = await p.evaluate(() => {
+      const f = document.querySelector('#franja'), e = getComputedStyle(f), alto = f.hidden ? 0 : f.offsetHeight + parseFloat(e.marginTop) + parseFloat(e.marginBottom);
+      return [document.querySelector('#lista li[data-clave]').getBoundingClientRect().top - document.querySelector('#t-compras').getBoundingClientRect().top - alto, alto];
+    });
+    console.log(width, '· del título a la primera fila', Math.round(distancia), '· la franja', franja);
+    assert.ok(distancia <= (width < 1100 ? 180 : 200) && franja <= 75);
     const cabeMes = async () => {
       const caja = await p.locator('#l-mes').evaluate(el => ({
         etiqueta: el.parentElement.offsetWidth, control: el.offsetWidth,

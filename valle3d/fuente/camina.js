@@ -153,8 +153,10 @@ export function entre(a, b, k) {
   h.brazo = (a.saluda ?? 0) > (b.saluda ?? 0) ? a.brazo : b.brazo;
   h.brinca = 0;
   if (a.manos || b.manos) h.manos = [0, 1].map((i) => {
-    const p = a.manos?.[i], q = b.manos?.[i], P = p && (p.capas ?? [[p, 1]]);
-    return p && q ? (p === q ? p : { capas: [...P, [q, k]] }) : p ? { capas: P.map(([m, g]) => [m, g * (1 - k)]) } : q ? { capas: [[q, k]] } : null;
+    const p = a.manos?.[i], q = b.manos?.[i];
+    if (p === q) return p ?? null;
+    // Lo que hacía se suelta solo si después no hace nada con esa mano; si lo hace, la postura nueva va encima.
+    return { capas: [...(p ? p.capas ?? [[p, 1]] : []).map(([m, g]) => [m, q ? g : g * (1 - k)]), ...(q ? q.capas ?? [[q, 1]] : []).map(([m, g]) => [m, g * k])] };
   });
   return h;
 }

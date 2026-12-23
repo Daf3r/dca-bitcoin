@@ -1,10 +1,11 @@
 import { archivo, primeraPagina, sierraDelMes } from './arte-archivo.js';
-import { satsConUnidad, unidadSats, agruparPorMes, comisionesDeRed, cuentaDelMes, hoyISO, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, ultimoMovimiento, entero, etiquetasUsadas, tituloMes, fechasDeMes, fechaCorta, fechaLarga, filtrarMovimientos, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, usdMovimiento, usd0, usdSigno } from './lib.js';
+import { satsConUnidad, unidadSats, agruparPorMes, comisionesDeRed, cuentaDelMes, hoyISO, nombreWallet, piedritasPorCompra, textoPiedritas, ultimaPiedrita, ultimoMovimiento, entero, etiquetasUsadas, tituloMes, fechasDeMes, fechaCorta, fechaLarga, filtrarMovimientos, inicioDeMes, mempoolUrl, movimientosLista, ordenarMovimientos, pct, textoResultadosLista, textoVerMas, tramoHasta, usdMovimiento, usd0, usdSigno } from './lib.js';
 import { avisar } from './avisar.js';
 import { cargarCompras } from './datos.js';
 import { pegado } from './cifras.js';
 import { apacheta, piedrita } from './arte.js';
 import { copiarTexto } from './copiar.js';
+import { llevarA, pintarFranja, seguirMeses } from './franja-ano.js';
 import { ico } from './iconos.js';
 import { osito } from './ositos.js';
 import { $, R, S, api, esAdmin, normalizar, precioVigente, reducido, vozLibro } from './estado.js';
@@ -17,6 +18,8 @@ import { cumpleDeHoy, pintar } from './pintar.js';
 // los totales de la pantalla son siempre los de todo) y «Ver más» para no pintar cientos de filas de una vez.
 const INICIAL = 8;
 const PASO = 25;
+// (Campamento 475) Al saltar a un mes con la franja se amplía lo pintado, hasta estas filas; más lejos, la lista empieza en ese mes.
+const TOPE_SALTO = 100;
 // (Campamento 71) En escritorio y por pestañas la lista tiene la página entera para ella: el primer tramo trae 20 (con 8, y las filas de
 // un renglón, la página se quedaba a medias). En el teléfono, la tablet y «todo junto», los 8 de siempre.
 const ANCHA = window.matchMedia('(min-width: 1100px)');
@@ -26,7 +29,7 @@ const ORDENES = ['recientes', 'antiguas', 'monto', 'sats'];
 function ordenGuardado() {
   try { const o = localStorage.getItem(CLAVE_ORDEN); return ORDENES.includes(o) ? o : 'recientes'; } catch { return 'recientes'; }
 }
-const F = { texto: '', filtro: 'todos', desde: '', hasta: '', etiqueta: '', orden: ordenGuardado(), limite: INICIAL };
+const F = { texto: '', filtro: 'todos', desde: '', hasta: '', etiqueta: '', orden: ordenGuardado(), inicio: 0, limite: INICIAL };
 const hayFiltros = () => !!(F.texto.trim() || F.filtro !== 'todos' || F.desde || F.hasta || F.etiqueta);
 // (Campamento 63) En el teléfono los tipos y «Fechas y orden» van plegados bajo «Filtros». Lo abierto lo decide quien toca: nada lo cierra
 // solo (tampoco quitar los filtros), y cerrado, el botón dice qué filtro hay («Filtros: compras»). La búsqueda se ve en su campo.
@@ -46,7 +49,7 @@ function pintarControles() {
 }
 function quitarFiltros() {
   filtrosEnLibroCorto = false;
-  Object.assign(F, { texto: '', filtro: 'todos', desde: '', hasta: '', etiqueta: '', limite: INICIAL });
+  Object.assign(F, { texto: '', filtro: 'todos', desde: '', hasta: '', etiqueta: '', inicio: 0, limite: INICIAL });
   $('l-buscar').value = ''; $('l-desde').value = ''; $('l-hasta').value = ''; $('l-etq').value = '';
   document.querySelectorAll('#l-chips button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === 'todos')));
 }
@@ -336,7 +339,8 @@ export function pintarLista() {
         <button class="enlace" type="button" id="l-importar">Importar desde CSV</button>` :
         '<strong>Aún no hay compras en el libro.</strong>');
     }
-    $('ver-todas').hidden = true;
+    $('ver-todas').hidden = $('ver-antes').hidden = true;
+    pintarFranja([], saltarA);
     $('l-ctl').hidden = true;
     $('l-col').hidden = true;
     previas = null;
@@ -352,7 +356,7 @@ export function pintarLista() {
   if (resalte) {
     if (!vistos.some((m) => m.clave === resalte.clave) && todos.some((m) => m.clave === resalte.clave)) { quitarFiltros(); ({ vistos } = movimientosVisibles()); }
     const i = vistos.findIndex((m) => m.clave === resalte.clave);
-    if (i >= F.limite) F.limite = i + 1;
+    if (i >= 0) Object.assign(F, tramoHasta(F, i, 1, TOPE_SALTO));
   }
   if (controles) prepararMeses(todos);
   const resumenEnFoco = document.activeElement?.closest?.('#lista details[data-balance]')?.dataset.balance;
@@ -366,21 +370,25 @@ export function pintarLista() {
       idx++;
     }
   }
-  if (F.limite < primerTramo()) F.limite = primerTramo();
-  const filas = vistos.slice(0, F.limite);
+  // Donde empieza lo pintado es siempre el principio de un mes, y con una página por debajo aunque sea de los últimos.
+  if (F.inicio) F.inicio = inicioDeMes(vistos, Math.min(F.inicio, vistos.length - PASO));
+  if (F.limite < F.inicio + primerTramo()) F.limite = F.inicio + primerTramo();
+  const filas = vistos.slice(F.inicio, F.limite);
+  const porMes = F.orden === 'recientes' || F.orden === 'antiguas';
+  pintarFranja(controles && porMes ? vistos : [], saltarA);
   $('l-col').textContent = precioVigente() ? 'desde entonces' : 'al último precio';
   $('l-col').hidden = !(S.precio && filas.some((m) => m.tipo === 'compra')); // «desde entonces»: solo si alguna fila lleva su porcentaje
   const porCompra = piedritasPorCompra(S.piedritas);
   const enlaces = comisionesDeRed(S.traslados);
   const html = [];
   if (!filas.length) html.push(`<li class="vacio con-ilu primera-pagina">${archivo('buscar')}<strong>Nada coincide con esos filtros.</strong><button class="secundario" id="l-sin-filtros" type="button">Ver todos los movimientos</button></li>`);
-  else if (F.orden === 'recientes' || F.orden === 'antiguas') {
+  else if (porMes) {
     // Encabezado de cada mes con el resumen del mes entero (no solo de lo que cabe en este tramo).
     // Bitácora (rediseño Fable): cada mes lleva su cota, la altitud (el saldo) con que cerró.
     let pintadas = 0;
     const abiertas = new Set([...host.querySelectorAll('details[open][data-balance]')].map(e=>e.dataset.balance));
     const cotas = cotasPorMes();
-    for (const g of agruparPorMes(vistos, filas.length)) {
+    for (const g of agruparPorMes(F.inicio ? vistos.slice(F.inicio) : vistos, filas.length)) {
       if (pintadas >= filas.length) break;
       const cota = cotaDe(cotas, g.mes);
       html.push(cabeceraMes(g,enlaces,cota,abiertas.has(g.mes)));
@@ -388,7 +396,7 @@ export function pintarLista() {
     }
   } else for (const m of filas) html.push(htmlFila(m, porCompra, enlaces));
   host.innerHTML = html.join('');
-  reordenarAnimado(host, viejos, filas, JSON.stringify([F.texto, F.filtro, F.desde, F.hasta, F.etiqueta, F.orden, F.limite]));
+  reordenarAnimado(host, viejos, filas, JSON.stringify([F.texto, F.filtro, F.desde, F.hasta, F.etiqueta, F.orden, F.inicio, F.limite]));
   // Resumen y botones
   // Con una etiqueta elegida, la suma de sus sats (campamento 24): de TODO lo que se ve con los filtros, no solo del tramo pintado, y
   // con «310,000 sats» sin partirse. Sin filtros queda vacío de verdad (`.l-res:empty` no ocupa sitio).
@@ -397,16 +405,29 @@ export function pintarLista() {
   pintarControles();
   $('l-baul').hidden = !esAdmin();
   const vt = $('ver-todas');
-  const faltan = vistos.length - filas.length;
+  const faltan = vistos.length - F.inicio - filas.length;
   vt.hidden = faltan <= 0;
   // «Ver 25 más · quedan 44» (antes «Ver más (44 más)», que repetía «más»): cada pieza en un renglón, nunca partida por dentro.
   const piezas = textoVerMas(faltan, PASO).map((t) => Object.assign(document.createElement('span'), { className: 'nw', textContent: t }));
   vt.replaceChildren(...piezas.flatMap((s, i) => (i ? [' · ', s] : [s])));
+  // Si la lista empieza a la mitad (se saltó lejos), lo de arriba se pide igual que lo de abajo, por meses enteros.
+  const arriba = F.inicio - (F.inicio ? inicioDeMes(vistos, F.inicio, PASO) : 0);
+  $('ver-antes').hidden = !arriba;
+  $('ver-antes').textContent = arriba ? `Ver ${arriba === 1 ? 'uno' : entero(arriba)} más ${F.orden === 'recientes' ? 'reciente' : 'antiguo'}${arriba === 1 ? '' : 's'}` : '';
   if (foco) host.querySelector(`.fila${foco}`)?.focus({preventScroll:true});
   if (resumenEnFoco) host.querySelector(`details[data-balance="${resumenEnFoco}"] summary`)?.focus({preventScroll:true});
   aplicarResalte(host);
+  seguirMeses();
   pintarEstadoTx();
   verificarTx();
+}
+
+/** (Campamento 475) La franja lleva a un mes: primero se pinta lo que falte (nunca el libro entero) y después se va a su cabecera. */
+function saltarA(mes, fila) {
+  const { inicio, limite } = F;
+  Object.assign(F, tramoHasta(F, fila, PASO, TOPE_SALTO));
+  if (inicio !== F.inicio || limite !== F.limite) pintarLista();
+  llevarA(mes, inicio !== F.inicio);
 }
 
 // Verificación de los TXID: el servidor la consulta con el nodo de la casa (campamento 60; y la guarda); aquí solo se pinta el estado.
@@ -546,7 +567,7 @@ function editarNota(btn) {
 }
 
 // Buscar, filtrar y ordenar
-const reiniciar = () => { F.limite = INICIAL; pintarLista(); };
+const reiniciar = () => { Object.assign(F, { inicio: 0, limite: INICIAL }); pintarLista(); };
 /**
  * (Campamento 57) «Ver estas compras» de la partitura: la lista con solo las compras de esas fechas (los demás filtros se quitan; el orden
  * se queda). «Fechas y orden» queda abierto para que se vea qué filtro hay y se pueda quitar.
@@ -616,7 +637,16 @@ $('ver-todas').addEventListener('click', () => {
   const antes = F.limite;
   F.limite += PASO;
   pintarLista();
-  $('lista').querySelectorAll('.fila')[antes]?.focus({ preventScroll: true });
+  $('lista').querySelectorAll('.fila')[antes - F.inicio]?.focus({ preventScroll: true });
+});
+$('ver-antes').addEventListener('click', () => {
+  // Lo que se estaba leyendo no se mueve: lo nuevo entra por encima y el foco queda en lo último que entró, como abajo en lo primero.
+  const { vistos } = movimientosVisibles(), habia = F.inicio, cab = $('lista').firstElementChild.getBoundingClientRect().top;
+  F.inicio = inicioDeMes(vistos, habia, PASO);
+  pintarLista();
+  const filas = $('lista').querySelectorAll('.fila'), nueva = filas[habia - F.inicio]?.closest('li').previousElementSibling;
+  if (nueva) window.scrollBy({ top: nueva.getBoundingClientRect().top - cab, behavior: 'instant' });
+  filas[habia - F.inicio - 1]?.focus({ preventScroll: true });
 });
 
 $('l-baul').addEventListener('click', async () => {

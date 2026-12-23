@@ -1333,6 +1333,59 @@ export function agruparPorMes(movs, limite = movs.length) {
 }
 
 /**
+ * (Campamento 475) La franja del año: los doce meses de cada año que tiene algo, del más viejo al más nuevo. Cuenta lo que la lista enseña
+ * (los movimientos ya filtrados y en su orden), no los sats: su barrita dice cuánta lista hay ahí. `fila` es la primera fila del mes (−1 si no
+ * hay nada) y `peso` va de 0 a 1 contra el mes que más tiene, con raíz cuadrada: recto, un mes de trescientas compras en plena caída dejaba
+ * a los demás en una raya. El número exacto va en `nombre`. Con menos de dos meses no hay a dónde saltar: `[]`.
+ * @param {{ fecha: string, tipo: 'compra' | 'venta' | 'traslado' }[]} movs
+ * @returns {{ ano: string, meses: { mes: string, nombre: string, n: number, peso: number, fila: number }[] }[]}
+ */
+export function franjaDelAno(movs) {
+  const hay = new Map();
+  movs.forEach((m, fila) => {
+    const mes = m.fecha.slice(0, 7);
+    if (!hay.has(mes)) hay.set(mes, { fila, n: 0, compra: 0, venta: 0, traslado: 0 });
+    const g = hay.get(mes);
+    g.n++;
+    g[m.tipo]++;
+  });
+  if (hay.size < 2) return [];
+  const tope = Math.max(...[...hay.values()].map((g) => g.n));
+  const cuantos = (n, uno, varios) => (n ? [`${entero(n)} ${n === 1 ? uno : varios}`] : []);
+  return [...new Set([...hay.keys()].map((mes) => mes.slice(0, 4)))].sort().map((ano) => ({
+    ano,
+    meses: MESES.map((_, i) => {
+      const mes = `${ano}-${String(i + 1).padStart(2, '0')}`, g = hay.get(mes);
+      const que = g ? [...cuantos(g.compra, 'compra', 'compras'), ...cuantos(g.venta, 'salida', 'salidas'), ...cuantos(g.traslado, 'traslado', 'traslados')].join(', ') : 'sin movimientos';
+      return { mes, nombre: `${tituloMes(mes).toLowerCase()}: ${que}`, n: g?.n ?? 0, peso: g ? Math.sqrt(g.n / tope) : 0, fila: g?.fila ?? -1 };
+    }),
+  }));
+}
+/**
+ * (Campamento 475) Qué filas pintar para llegar a la que se pide. Si ya está y tiene página por debajo, nada cambia. Si cuesta poco (hasta
+ * `tope` filas en total), se amplía lo pintado hacia donde haga falta o se vuelve a pintar desde el principio; si queda lejos (un libro de
+ * miles), la lista empieza en ella.
+ * @param {{ inicio: number, limite: number }} pintado primera fila pintada y la siguiente a la última
+ * @param {number} fila @param {number} paso @param {number} tope
+ * @returns {{ inicio: number, limite: number }}
+ */
+export function tramoHasta({ inicio, limite }, fila, paso, tope) {
+  const desde = Math.min(inicio, fila), hasta = Math.max(limite, fila + paso);
+  if ((desde === inicio && hasta === limite) || hasta - desde <= tope) return { inicio: desde, limite: hasta };
+  return { inicio: fila + paso <= tope ? 0 : fila, limite: fila + paso };
+}
+/**
+ * (Campamento 475) Cuando la lista no empieza por el principio: la fila desde la que seguiría al pedir `paso` más por arriba. Siempre es la
+ * primera de un mes, para no dejar una cabecera sin sus filas; con `paso` 0, la del mes en que cae `inicio`.
+ * @param {{ fecha: string }[]} movs @param {number} inicio @param {number} paso
+ */
+export function inicioDeMes(movs, inicio, paso = 0) {
+  let i = Math.max(0, Math.min(inicio - paso, movs.length - 1));
+  while (i > 0 && movs[i - 1].fecha.slice(0, 7) === movs[i].fecha.slice(0, 7)) i--;
+  return i;
+}
+
+/**
  * Lo que dice la montaña a un lector de pantalla: dónde estás, cuántos campamentos pasaste, cuál es el siguiente y la cumbre.
  * `campos` son los campamentos que se ven en la escena (en sats) y `cima` la cumbre; `meta` es la siguiente etapa.
  */
