@@ -1,9 +1,10 @@
 """De los PNG de `postales.mjs` a los webp de la app: `python3 fotos.py <carpeta con los PNG>` (necesita Pillow; no corre en producción)."""
 import json
 import os
+import random
 import sys
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(AQUI, '../app/static')
@@ -246,3 +247,81 @@ if os.path.exists(ruta):
         tira.paste(Image.open(os.path.join(sys.argv[1], f'saquito-{n}.png')).convert('RGBA').resize((288, 264), Image.LANCZOS), (n * 288, 0))
     tira.save(os.path.join(APP, 'foto-saquitos.webp'), quality=84, alpha_quality=92, method=6)
     print('bodega')
+
+# (493) La galería del valle (galeria.json con `postales.mjs` y galeria-objetos.json con `retratos.mjs`). Los cuatro escenarios y el río van tal
+# cual; al cielo se le apagan casi del todo las estrellas de fondo, porque ahí cada estrella es una compra, y se le pone una Vía Láctea tenue.
+def cielo_limpio(foto):
+    (w, h), u = foto.size, foto.width / 640
+    mascara = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(mascara).polygon([(x * u, y * u) for x, y in ((0, 0), (640, 0), (640, 284), (470, 288), (422, 262), (400, 230), (381, 230), (352, 260), (300, 298), (0, 288))], fill=255)
+    foto = Image.composite(Image.blend(foto.filter(ImageFilter.MedianFilter(9)), foto, .16), foto, mascara.filter(ImageFilter.GaussianBlur(5)))
+    banda = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(banda).line([(-60 * u, 268 * u), (190 * u, 128 * u), (420 * u, 88 * u), (700 * u, -52 * u)], fill=255, width=round(74 * u), joint='curve')
+    banda = banda.filter(ImageFilter.GaussianBlur(34 * u))
+    nube = Image.new('L', (w, h), 128)
+    for grano, peso in ((11, .6), (27, .42), (60, .2)):
+        random.seed(grano)
+        trama = Image.new('L', (grano, grano * 3 // 4))
+        trama.putdata([random.randrange(256) for _ in range(trama.width * trama.height)])
+        nube = Image.blend(nube, trama.resize((w, h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(w / grano / 3)), peso)
+    velo = ImageChops.multiply(ImageChops.multiply(banda, nube.point(lambda v: max(0, min(255, (v - 84) * 3)))), mascara.filter(ImageFilter.GaussianBlur(12)))
+    foto = Image.composite(Image.new('RGB', (w, h), '#8f9be6'), foto, velo.point(lambda v: v * 40 // 100))
+    return Image.composite(Image.new('RGB', (w, h), '#f3dcd0'), foto, velo.point(lambda v: max(0, v - 120) * 34 // 100))
+
+
+for k, calidad, luz in (('cielo', 80, 1.1), ('piedras', 78, 1), ('telar', 62, 1), ('atril', 78, 1), ('rio', 78, 1.04)):
+    ruta = os.path.join(sys.argv[1], f'foto-gal-{k}.png')
+    if os.path.exists(ruta):
+        foto = ImageEnhance.Brightness(Image.open(ruta).convert('RGB')).enhance(luz)
+        (cielo_limpio(foto) if k == 'cielo' else foto).save(os.path.join(APP, f'foto-gal-{k}.webp'), quality=calidad, method=6)
+        print('galería', k)
+# La cámara: la misma vista en las cuatro estaciones y, aparte, su sendero encendido (lo que cambia entre las dos fotos).
+for k in ('flor', 'lluvia', 'viento', 'diciembre'):
+    rutas = [os.path.join(sys.argv[1], f'foto-gal-{k}{x}.png') for x in ('', '-luz')]
+    if all(map(os.path.exists, rutas)):
+        apagado, prendido = (ImageEnhance.Brightness(Image.open(r).convert('RGB')).enhance(1.12 if k == 'diciembre' else 1) for r in rutas)
+        apagado.save(os.path.join(APP, f'foto-gal-{k}.webp'), quality=72, method=6)
+        r, g, b = ImageChops.difference(apagado, prendido).split()
+        prendido.putalpha(ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: max(0, min(255, (v - 9) * 7))))
+        prendido.save(os.path.join(APP, f'foto-gal-{k}-luz.webp'), quality=72, method=6)
+        print('galería', k)
+# Los recortes sueltos, cada uno en su tira, y dónde queda cada pieza dentro de ella: son las tablas de `arte-piedras.js` y `arte-viajes.js`.
+if os.path.exists(os.path.join(sys.argv[1], 'canto-0.png')):
+    tira, cajas = Image.new('RGBA', (8 * 272, 2 * 192)), []
+    for i in range(8):
+        for j, x in enumerate(('', '-veta')):
+            foto = Image.open(os.path.join(sys.argv[1], f'canto-{i}{x}.png')).convert('RGBA')
+            e = foto.width / 240
+            foto = foto.crop((round(31 * e), round(18 * e), round(209 * e), round(144 * e))).resize((272, 192), Image.LANCZOS)
+            tira.paste(foto, (i * 272, j * 192))
+            if not j:
+                cajas.append(foto.getchannel('A').point(lambda v: 255 if v > 90 else 0).getbbox())
+    tira.save(os.path.join(APP, 'foto-cantos.webp'), quality=82, alpha_quality=92, method=6)
+    print('cantos', json.dumps(cajas))
+if os.path.exists(os.path.join(sys.argv[1], 'canoa-00.png')):
+    canoas = [Image.open(os.path.join(sys.argv[1], f'canoa-{i:02d}.png')).convert('RGBA') for i in range(12)]
+    cajas = [c.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox() for c in canoas]
+    tira, x, tabla = Image.new('RGBA', (sum(c[2] - c[0] + 6 for c in cajas), max(c[3] - c[1] for c in cajas))), 0, []
+    for foto, (a, b, c, d) in zip(canoas, cajas):
+        tira.paste(foto.crop((a, b, c, d)), (x, 0))
+        tabla.append([x, a, b, c - a, d - b])
+        x += c - a + 6
+    tira.save(os.path.join(APP, 'foto-canoas.webp'), quality=82, alpha_quality=92, method=6)
+    print('canoas', tira.size, json.dumps(tabla))
+MINIS = 'linea tronco constelacion torre manta estratos partitura pasaporte'.split()
+if all(os.path.exists(os.path.join(sys.argv[1], f'mini-{k}.png')) for k in MINIS):
+    tira = Image.new('RGBA', (8 * 132, 132))
+    for i, k in enumerate(MINIS):
+        foto = Image.open(os.path.join(sys.argv[1], f'mini-{k}.png')).convert('RGBA')
+        foto = foto.crop(foto.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
+        foto.thumbnail((124, 124), Image.LANCZOS)
+        tira.paste(foto, (i * 132 + (132 - foto.width) // 2, (132 - foto.height) // 2))
+    tira.save(os.path.join(APP, 'foto-minis.webp'), quality=84, alpha_quality=92, method=6)
+    print('minis')
+for k in 'camara cielo piedra ovillo canoa musica'.split():
+    ruta = os.path.join(sys.argv[1], f'oso-gal-{k}.png')
+    if os.path.exists(ruta):
+        foto = Image.open(ruta).convert('RGBA')
+        foto = foto.crop(foto.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
+        foto.resize((round(300 * foto.width / foto.height), 300), Image.LANCZOS).save(os.path.join(APP, f'oso-gal-{k}.webp'), quality=82, alpha_quality=90, method=6)
+        print('oso de la galería', k, foto.size)
