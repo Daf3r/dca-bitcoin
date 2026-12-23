@@ -10203,7 +10203,8 @@ try {
     try {
       const r = await entrar(navegador, eco, ADMIN, { hora: 10, viewport: { width: 390, height: 844 } }, conLocal([['libro.efectos', 'todos']]));
       await r.p.addInitScript(() => { window.__ondas = 0; document.addEventListener('DOMContentLoaded', () => new MutationObserver((ms) => { for (const m of ms) for (const nd of m.addedNodes) if (nd.nodeType === 1 && nd.matches('svg.red-ondas')) window.__ondas++; }).observe(document.getElementById('montana'), { childList: true })); });
-      await r.p.reload(); await r.p.waitForTimeout(7000);
+      // Suena cuando la escena está lista, y en una máquina ocupada eso tarda. Después se espera un poco más: no debe sonar otra vez.
+      await r.p.reload(); await r.p.waitForFunction(() => window.__ondas > 0, null, { timeout: 40_000 }).catch(() => {}); await r.p.waitForTimeout(3000);
       eq(await r.p.evaluate(() => window.__ondas), 1, '60: el eco al abrir: un bloque de hace 30 s suena una vez');
       await r.ctx.close();
     } finally { eco.parar(); }
