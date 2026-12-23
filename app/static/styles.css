@@ -15885,7 +15885,7 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 @media (min-width:680px) and (max-height:520px) {
   #d-cambios { width:min(42rem,calc(100vw - 32px)); --cam-margen:18px; }
   .cam-portada { grid-template-columns:1fr auto; padding-block:5px; }
-  #cam-cabina .oso-ilu { max-width:122px; }
+  #cam-cabina .oso-ilu { max-width:122px; max-height:74px; }
   #d-cambios #cam-lista { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 20px; }
   #cam-lista li:nth-child(2) { border-top:none; }
 }

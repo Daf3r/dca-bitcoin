@@ -11,6 +11,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-valle-en-3d',
+    items: [
+      'El valle ya se puede ver en 3D. Enciéndelo en «Tu cuenta», en Apariencia.',
+      'Toca el pueblo para recorrerlo entero, también a pantalla completa.',
+      'Los vecinos cambian de oficio con la hora y tienen fiestas todo el año.',
+      'En Historia hay fondos de pantalla nuevos, para el teléfono y la computadora.',
+    ],
+  },
+  {
     id: '2026-12-relieve-del-valle',
     items: [
       'La montaña tiene volumen: el sol y la luna iluminan cada cara de la roca, y el lago los refleja.',
