@@ -52,14 +52,14 @@ function claro() {
   return malla;
 }
 /** Las luciérnagas: puntos que se encienden y se apagan, cada uno a su ritmo. */
-function luciernagas() {
-  const N = 11, G = new T.Group(), c = new T.InstancedMesh(new T.SphereGeometry(0.055, 8, 6), brillo({ dia: '#4a4430', noche: '#f4ff9a', fuerza: 1.4 }), N), h = halos(Array.from({ length: N }, () => [0, 1, 0, 0.6]), '#d8f06a', 0.95), en = h.geometry.attributes.en, M = new T.Matrix4();
+export function luciernagas(N = 11) {
+  const G = new T.Group(), c = new T.InstancedMesh(new T.SphereGeometry(0.055, 8, 6), brillo({ dia: '#4a4430', noche: '#f4ff9a', fuerza: 1.4 }), N), h = halos(Array.from({ length: N }, () => [0, 1, 0, 0.6]), '#d8f06a', 0.95), en = h.geometry.attributes.en, M = new T.Matrix4();
   c.frustumCulled = false;
   c.layers.set(1);
   G.add(c, h);
-  G.userData.mueve = (t, x, y, z, k) => {
+  G.userData.mueve = (t, x, y, z, k, ancho = 1) => {
     for (let i = 0; i < N; i++) {
-      const a = i * 2.4 + t * (0.13 + (i % 4) * 0.03), r = (0.9 + (i % 5) * 0.55) * k, px = x + Math.cos(a) * r * 1.35, pz = z + Math.sin(a) * r * 0.8, py = y + (0.55 + (i % 3) * 0.6 + 0.3 * Math.sin(t * 0.7 + i * 1.9)) * k;
+      const a = i * 2.4 + t * (0.13 + (i % 4) * 0.03), r = (0.9 + (i % 5) * 0.55) * k * ancho, px = x + Math.cos(a) * r * 1.35, pz = z + Math.sin(a) * r * (ancho > 1 ? 0.34 : 0.8), py = y + (0.55 + (i % 3) * 0.6 + 0.3 * Math.sin(t * 0.7 + i * 1.9)) * k;
       const luz = paso(-0.1, 0.55, Math.sin(t * (0.9 + (i % 3) * 0.22) + i * 2.1));
       c.setMatrixAt(i, M.makeScale(k, k, k).setPosition(px, py, pz));
       en.setXYZW(i, px, py, pz, 0.62 * k * luz + 1e-3);

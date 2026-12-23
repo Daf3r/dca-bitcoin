@@ -10,7 +10,11 @@ valle: `x` crece hacia el árbol de Navidad, `z` crece hacia quien mira; la plaz
 | Qué | Archivo (`valle3d/fuente/`) |
 |---|---|
 | Quién está en cada momento, dónde, su luz y qué se saca | `momentos.js`, objeto `GUION`; de qué turno de la app sale, `MOMENTO` |
-| Lo de todos los días (sin momento) | `vida.js` |
+| El resto del año: el tiempo, el precio, las fiestas, las visitas y los días corrientes | `guiones.js` (y `MOMENTO_ANO`, `DIARIO`) |
+| Las fechas que la escena dibujada no conoce | `app/static/fechas-3d.js` |
+| Las cosas de esos momentos | `enseres-ano.js` (fiestas) y `enseres-dia.js` (días corrientes) |
+| La lluvia, el viento, los charcos y el arcoíris | `clima.js` |
+| Cada quien en lo suyo (sin momento) | `vida.js` |
 | Lo que se lleva en la mano (farolito, estrella, vela, copa, chispa, escoba, caja) | `enseres.js`, `EN_MANO` |
 | Lo que se saca (mesa, olla, puerta abierta, escalera, cajas, trencito, pelota, Reyes) | `enseres.js` |
 | Cómo va la mano con cada cosa y cada gesto | `gestos.js`, `TOMA` (posturas) y `OFICIO` (el gesto de cada uno) |
@@ -34,6 +38,9 @@ Después, `cd valle3d && node compilar.mjs --app`.
 **Los trajes** (pedido del dueño): un disfraz es **un traje completo**, cosido como un oso propio, nunca una prenda encima de la ropa de siempre.
 Nada flota ni atraviesa el pelo, y se revisa de frente, de lado y de espaldas con `retratos.mjs` antes de entrar.
 
+**Quién manda**: la fiesta de una meta, después lo que toca en el calendario (o la fecha de `fechas-3d.js`), después el ánimo del precio y al final el día
+corriente. En esa plaza caben unos nueve: **nadie tapa a nadie**. El cartero, si no se le nombra, camina por delante de todos; ponlo siempre en el guion.
+
 **Lo que vale para todos**: todo sale del reloj (`t`), no hay estado que guardar; al cambiar de momento con la página abierta, cada osito se
 recoge y vuelve a salir ya en su sitio (unos 1.7 s); quien no se nombra sigue en lo suyo; cada cosa se arma la primera vez que hace falta.
 
@@ -55,7 +62,7 @@ la **maestra**, el **músico**, el **cartero**, el **pescador**, la **osezna** y
 | Cartero | Da vueltas a la plaza | Camina, se para a enseñar la carta y a saludar |
 | Osezna y osezno | Alrededor de la fuente | Corren, se paran y brincan |
 
-*Se puede mejorar*: que por la noche (22:00 a 5:00) el pueblo duerma, como en la escena dibujada; que los días de semana haya escuela.
+Esto se ve cuando no toca ningún momento de los de abajo.
 
 ## Los animales
 ### El claro del prado · `visitas.js`
@@ -142,6 +149,110 @@ pascua, gorro para el guía y el osezno, y bufandas.
 - **Cuándo**: 6 de enero, de 14:00 a 17:45. **Quién**: el cartero junto a la escalera del árbol y los oseznos llevan cajas.
 - *Se puede mejorar*: que el árbol vaya quedando sin adornos.
 
+## El tiempo que hace · `clima.js`
+Lo calcula `cielo.js` (el mismo de la escena dibujada) y llega por `fechas-3d.js: tiempoDelValle`. Todo va de 0 a 1 y cambia despacio, nunca de golpe.
+
+| Qué | Cuándo | Cómo se ve | Se puede mejorar |
+|---|---|---|---|
+| Amanecer | de 5:00 a 7:00 | Luz baja y dorada, el sol asoma tras el cerro, faroles aún encendidos | el gallo en la torre |
+| Mar de niebla | de 5:00 a 9:00, y fina al caer la tarde | Un velo bajo sobre la laguna y el puente | que se abra al pasar el tren |
+| Lluvia | de 14:00 a 17:45, los días que toca | Cielo gris, cortina de gotas, suelo mojado que brilla, luces encendidas; llovizna 0.4, lluvia 0.7, aguacero 1 | rayos lejanos, sin destello |
+| Viento | con el frente y en la seca | Banderas, copas y hojas al vuelo | la ropa tendida |
+| Charcos y arcoíris | al escampar, de 17:45 a 18:30 (los charcos, hasta las 21:00) | Charcos que reflejan el cielo; un arco, o dos si llovió fuerte | que el arco se borre desde un pie |
+| Luna | cada noche | Con la fase de esa noche | el cerco de la luna |
+
+### La lluvia · `lluvia`
+- **Quién**: los oseznos, bajo el kiosco: ella mira caer el agua, él saca la patita para coger gotas. La abuela, la maestra, el cartero, el globero y el pescador, con su paraguas. La panadera, en su puerta. El músico se guarda.
+- *Se puede mejorar*: que compartan un paraguas; barquitos de papel en la corriente.
+
+### Los charcos · `charcos`
+- **Quién**: los oseznos toman carrerita, caen en el charco y brincan tres veces con salpicadura. La maestra y la abuela señalan el arcoíris; los demás salen a verlo.
+- *Se puede mejorar*: botas de hule; que el perro se sacuda.
+
+## El precio, a su ritmo
+Lo decide `lib.js: animoDelValle` con los cierres diarios (`data-animo`). **Nunca se ve peor un valle que el otro**, el cielo no cambia y ningún texto lo dice. Solo sale si ese rato no hay fiesta, visita ni lluvia. Se apaga en «Tu cuenta».
+
+| Momento | Cuándo | Qué pasa | Se puede mejorar |
+|---|---|---|---|
+| `fresco` | la semana baja un poco | Se juntan a tomar algo caliente; la abuela reparte | una manta compartida |
+| `abrigo` | la semana baja más | Brasero en medio de la plaza: extienden las patitas, la maestra lee, se arriman | castañas, un cuento distinto cada noche |
+| `aire` | la semana sube un poco | Los oseznos vuelan dos piscuchas, con su hilo y su carrete | una tercera, que se enrede en la ceiba |
+| `plaza` | la semana sube más | Música, dos parejas bailando y las piscuchas arriba | más parejas; el pescador se anima |
+
+## La fiesta de una meta · `meta`
+- **Cuándo**: la misma que la escena dibujada (`data-fiesta-hito`), una vez por etapa. La fuerza crece de intermedia a principal, campamento, halving y la noche del millón.
+- **Qué pasa**: repica la campana y corren a la plaza; rueda agarrados alrededor de la música y el tambor; brazos arriba con cohetes y papelillos, y en la cumbre también; al final, chocolate y farolitos que suben.
+- *Se puede mejorar*: que «Tú» baje a bailar; que la rueda gire al revés a la mitad.
+
+## Un día cualquiera
+Van después del ánimo del precio (`DIARIO` en `guiones.js`). De 11:30 a 12:30 y los domingos por la mañana cada quien está en lo suyo (`vida.js`).
+
+| Momento | Hora | Quién y qué hace | Se puede mejorar |
+|---|---|---|---|
+| `amanece` | 4:30 a 7:00 | La panadera sale con la canasta; pan francés y café; el osezno bosteza | que reparta de puerta en puerta |
+| `clases` | lunes a viernes, 7:00 a 11:30 | La maestra señala la pizarra (el cerro, el sol y 1 + 1 = dos manzanas); los oseznos levantan la patita por turnos | otra lección cada día |
+| `mercado` | sábados, 7:00 a 11:30 | Cuatro canastos en su manta: tomates, guineos, elotes y naranjas, con su balanza; los oseznos escogen | que cambie con la temporada |
+| `siesta` | 12:30 a 14:00 | El osezno duerme en la hamaca y la abuela lo mece; el cartero cabecea de pie | que la osezna le ponga una mantita |
+| `trompo` | 14:00 a 18:00 (si no llueve) | Dos trompos que bailan y cabecean; los oseznos tiran de la pita | capirucho y chibolas otros días |
+| `pupusas` | 18:00 a 20:00 | La panadera palmea la masa; el comal humea y todos esperan con su vaso | que coman |
+| `fresca` | 20:00 a 22:00 | Chocolate, plática y música; los oseznos persiguen luciérnagas y no alcanzan ninguna | sillas en las puertas |
+| `cuentos` | luna llena, 20:00 a 21:00 | La maestra lee entre velitas y los oseznos escuchan | sombras de manos en la pared |
+| `noche` | 22:00 a 4:30 | Todos en casa. La abuela y la maestra conversan, el músico toca bajito y el cartero hace la ronda con su farolito | luces que se apagan una a una |
+| `mejenga` | algunos domingos, 15:00 | Partido con la pelota nueva; los mayores animan | porterías con mochilas |
+| `atolada` | julio y agosto, sábados, 16:00 | La olla de atol de elote y todos con su vaso | desgranar maíz |
+
+## Las fiestas del calendario
+Salen a la misma hora que en la escena dibujada (`cielo.js: turnoFiesta`).
+
+| Momento | Fecha | Quién y qué hace | Se puede mejorar |
+|---|---|---|---|
+| `domingo` | misa del domingo, 6 de agosto y 12 de diciembre | Van llegando a la iglesia, con la puerta abierta y la campana | que entren |
+| `ramos` | Domingo de Ramos | Todos con su palma trenzada; el músico al lado | palmas de tamaños distintos |
+| `silencio` | Jueves y Viernes Santo | La alfombra de aserrín y pocos vecinos, quietos. Sin campana, juego, música ni cruces | otra alfombra cada día |
+| `mananitas` | 10 de mayo | Serenata y ramos para la abuela, la panadera y la maestra | desayuno en la mesa |
+| `almuerzo` | 10 de mayo y 5 de agosto | La mesa larga, con todos | que se pasen los platos |
+| `adorna` | 5 y 6 de agosto, mañana | Cuelgan papel picado, subidos a la escalera | que las tiras se vayan poniendo |
+| `elotes` | agosto y 1 de octubre | Elote asado para todos | el puesto con su humo |
+| `baile` | 5 de agosto, noche | Tres parejas, música y papel picado | trajes de fiesta |
+| `patria` | 14 y 15 de septiembre | Banderitas azul y blanco | trajes típicos |
+| `antorcha` | 14 de septiembre, 16:00 | El cartero corre con la antorcha y los demás lo siguen | relevo |
+| `farolitos` | 14 de septiembre, noche | Vuelta a la plaza en fila, cada quien con su farolito | farolitos con formas |
+| `desfile` | 15 de septiembre | Tambor, banderas y paso marcado | cachiporristas |
+| `cuelga`, `pinata`, `dulces` | 1 de octubre | Se cuelga la piñata, le pegan por turnos y recogen dulces | vendar los ojos |
+| `difuntos` | 1 y 2 de noviembre | Flores y papel de colores, con calma | una foto en el tablón |
+| `velitas` | 2 de noviembre, noche | Velitas en el suelo; se quedan en silencio | que las encienda uno |
+| `mangos` | marzo y abril | Mangos en la plaza y un canasto lleno | cortarlos con vara |
+| `padre` | 17 de junio | El osezno abraza al cartero; tarjetas y aplausos | llevarlo en hombros |
+
+### Las visitas · `cielo.js: visitaDelDia`
+| Momento | Quién y qué hace | Se puede mejorar |
+|---|---|---|
+| `paletero` | El carrito con su sombrilla; todos con su paleta | que se le derrita a uno |
+| `cine` | La sábana entre dos varas; una película de sombras y todos de espaldas | palomitas |
+| `telescopio` | Luna nueva: la maestra mira por el telescopio y los demás esperan su turno | que se turnen |
+| `globos` | Un globo para cada osezno | uno que se escapa |
+| `fotografo` | Todos posan y él mira por la cámara de cajón | que la foto quede en el tablón |
+| `boda` | Los novios bajo el arco de flores, papelillos, música y banderines | el ramo que vuela |
+
+### Fechas que solo tienen escena en 3D · `app/static/fechas-3d.js`
+La escena dibujada no las cuenta. Una fiesta, una visita o la lluvia de ese día mandan sobre ellas.
+
+| Momento | Fecha y hora | Quién y qué hace | Se puede mejorar |
+|---|---|---|---|
+| `genesis` | 3 de enero, 8:00 a 22:00 | El primer bloque de Bitcoin (2009): tres cubos de luz encadenados; la osezna los señala | que se encienda uno cada diez minutos |
+| `abuelos` | 17 de enero, 8:00 a 13:00 | Flores y tarjeta para la abuela y el pescador | una foto vieja |
+| `cafe` | cada tercer día, del 15 de enero al 28 de febrero, 7:00 a 11:30 | Tres tendidos de café y dos rastrillos | el camión del beneficio |
+| `amistad` | 14 de febrero, 8:00 a 20:00 | Banderines de corazones, tarjetas y abrazos | tarjetas al tablón |
+| `lectura` | 23 de abril, 8:00 a 13:00 | Cada quien con su libro, a la sombra de la ceiba | intercambiar libros |
+| `cruz` | 3 de mayo, 7:00 a 18:00 | La cruz de mayo con papel de China y fruta | frutas que se llevan |
+| `pizza` | 22 de mayo, 11:00 a 20:00 | Las dos pizzas de 2010, en mantel de cuadros | diez mil granos de maíz |
+| `arbol` | 21 de junio, 7:00 a 13:00 | Siembran un arbolito y la osezna lo riega | que quede sembrado y crezca |
+| `maestro` | 22 de junio, 7:00 a 13:00 | Flores y manzana para la maestra | dibujos |
+| `moneda` | 7 de septiembre, 9:00 a 20:00 | La moneda grande en su pedestal (2021) | la estatua que gira |
+| `cartas` | 9 de octubre, 8:00 a 13:00 | El correo: hoy hay carta para todos | que el cartero reciba una |
+| `calabiuza` | 1 de noviembre, 17:45 a 21:00 | Ayotes con luz y ayote en miel junto al fuego. Sin sangre ni sustos | la carreta de papel |
+| `musicos` | 22 de noviembre, 16:00 a 20:00 | Guitarra, tambor y dos parejas | más instrumentos |
+
 ## Las fotos de las tarjetas
 Son del mismo valle: `valle3d/postales.mjs` monta la escena, pone la cámara y reparte a los osos; `tomas.json` guarda cada toma (cámara, hora, quién sale
 y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas todas, en `valle3d/`: `node postales.mjs tomas.json <carpeta>` y después
@@ -160,15 +271,11 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
   cambia la toma, se cambia la marca, y las pruebas comprueban que la cámara y el lucero no la tapan.
 
 ## Lo que falta pasar al 3D
-En la escena dibujada ya existen y su guion está escrito; se hacen despacio y de uno en uno (pedido del dueño):
 | Qué | Su guion de hoy |
 |---|---|
-| Semana Santa, 10 de mayo, agostinas, fiestas patrias, Día del Niño, Difuntos, 12 de diciembre | [42](campamentos/42-las-fiestas-del-ano.md) |
-| Mangos, atolada, mejenga, cuentos con luna llena, milpa | [43](campamentos/43-temporadas-del-pueblo.md) |
-| Tarde de lluvia, charcos, canícula | [44](campamentos/44-lluvia-y-verano.md) |
-| Los azacuanes de octubre (los demás animales ya están) | [45](campamentos/45-animales-de-aqui.md) |
+| La milpa que crece y la canícula | [43](campamentos/43-temporadas-del-pueblo.md), [44](campamentos/44-lluvia-y-verano.md) |
+| Los azacuanes de octubre | [45](campamentos/45-animales-de-aqui.md) |
 | El pez que salta al tocar el agua | [35](campamentos/35-pueblo-de-los-osos.md) |
-| El día entero: panadero, escuela, siesta, la vuelta, la fresca | [40](campamentos/40-el-dia-entero-del-pueblo.md) |
-| Visitas y encuentros raros; historias de varios días | [55](campamentos/55-encuentros-raros.md), [53c](campamentos/53c-historias-de-varios-dias.md) |
-| La fiesta del hito | [59](campamentos/59-la-fiesta-del-hito.md) |
-| El precio que sube o baja | [E](campamentos/E-el-precio-a-su-ritmo.md) |
+| Las historias de varios días y el viajero | [53c](campamentos/53c-historias-de-varios-dias.md), [55](campamentos/55-encuentros-raros.md) |
+| El sábado de Gloria en la laguna | [42](campamentos/42-las-fiestas-del-ano.md) |
+| La tele y `/ambiente` | [21b](campamentos/21b-tele-de-la-sala.md), [87](campamentos/87-ambiente.md) |

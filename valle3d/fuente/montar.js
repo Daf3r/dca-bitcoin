@@ -18,6 +18,7 @@ import { TABLON, tablon } from './tablon.js';
 import { ESTACION, teleferico } from './teleferico.js';
 import { altura, enCamino, mallaTerreno, rellanos } from './terreno.js';
 import { tren, viaducto } from './tren.js';
+import { DIARIO } from './guiones.js';
 import { MOMENTO, momentos } from './momentos.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
 import { mezcla, Modelo, paso, tope } from './util.js';
@@ -171,7 +172,7 @@ export async function montar(lienzo, op) {
     for (const a of [nav?.ancho, cielos && ancho]) a?.value.set(...(as < 1 ? [20, 170] : [-165, 130]));
   };
   /** Qué toca en la plaza: la fiesta de una meta manda; luego lo del calendario, y si es un día cualquiera, lo del precio. */
-  const momentoDe = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || '');
+  const momentoDe = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
   function ponDia(d) {
     dia = { ...dia, ...d };
     if (dia.navidad && !nav) {

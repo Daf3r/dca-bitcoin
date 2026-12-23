@@ -217,7 +217,7 @@ export function momentos(gente, foto = false) {
       s.obj.visible = !ahora?.fuera?.includes(s.quien);
       if (e && !casa) s.obj.position.set(e[0], y, e[1]);
       else s.obj.position.copy(s.casa.p);
-      s.obj.rotation.y = e && !casa ? e[2] : s.casa.ry;
+      s.obj.rotation.set(0, e && !casa ? e[2] : s.casa.ry, 0); // (el que durmió en la hamaca se levanta)
       s.guarda(Boolean(e) && !suyo);
     }
     for (const o of [...(ahora?.saca?.() ?? []), ...(ahora?.lleva?.() ?? [])]) o.visible = true;

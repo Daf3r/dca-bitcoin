@@ -196,9 +196,9 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
   /**
    * `anda` (0 a 1) y `zanco` (vueltas de paso) para caminar; `saluda` y `brinca` de 0 a 1; `brazo`: cuál saluda (-1, 1 o 0 para los
    * dos); `mira` = [x, y] hacia el puntero; `cielo` levanta la vista; `mece` lleva el compás; `manos` = [izquierda, derecha], cada una una
-   * postura de `TOMA`, o [postura, otra, cuánto de la otra]; `barre` mueve la escoba; `ladea` recuesta la cabeza.
+   * postura de `TOMA`, o [postura, otra, cuánto de la otra]; `barre` mueve la escoba; `ladea` recuesta la cabeza; `duerme` cierra los ojos.
    */
-  const anima = (t, { anda = 0, zanco = 0, saluda = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0 } = {}) => {
+  const anima = (t, { anda = 0, zanco = 0, saluda = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0 } = {}) => {
     const f = t + fase * 7.3, res = sin(f * 1.9), w = zanco * PI * 2, s = sin(w) * anda, co = cos(w) * anda, quieto = 1 - anda;
     // El brinco: se agacha, salta y cae blando.
     const orilla = min(brinca, 1 - brinca), encoge = orilla > 0 && orilla < 0.2 ? sin((PI * orilla) / 0.2) : 0, sal = sin(PI * tope((brinca - 0.1) / 0.8)), pesa = sin(f * 0.43) * quieto;
@@ -271,7 +271,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     od.rotation.set(-sal * 0.2, 0, (cual2 ? 0 : -salto) - sal * 0.16 + abs(co) * 0.03);
     // Parpadeo: cada 3 a 5 segundos; a veces, doble.
     const c0 = 3.4 + (fase * 1.7) % 1.8, u = f % c0, doble = Math.floor(f / c0) % 3 === 0, cierra = max(1 - abs(u - 0.09) / 0.09, doble ? 1 - abs(u - 0.33) / 0.09 : 0, 0);
-    oj.scale.y = 1 - 0.9 * paso(0, 0.8, cierra);
+    oj.scale.y = 1 - 0.9 * paso(0, 0.8, max(cierra, duerme));
     // Lo que cuelga de una mano no se tuerce con ella: los globos suben y el hilo cae.
     if (['globero', 'pescador', 'farolero'].includes(quien)) {
       ORO.copy(cu.quaternion).multiply(diestro.hombro.quaternion).multiply(diestro.codo.quaternion).multiply(diestro.mano.quaternion);

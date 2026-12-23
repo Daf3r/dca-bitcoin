@@ -10,7 +10,7 @@ import { mezcla, Modelo, semilla } from './util.js';
 const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#3f7fd0', CREMA = '#fff4de', MAD = '#8a5230', TEAL = '#1c9c9c', NARANJA = '#f58220', PI = Math.PI, { sin, cos } = Math;
 const FIN = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 /** Una lámina que se ve por los dos lados: `f(u, v)` da su punto; `color(u, v)`, su tono. */
-function lamina(m, nu, nv, f, color, grueso = 0.4) {
+export function lamina(m, nu, nv, f, color, grueso = 0.4) {
   const g = new T.PlaneGeometry(1, 1, nu, nv), p = g.attributes.position, c = new Float32Array(p.count * 3), k = new T.Color(), q = [];
   for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5; q.push(f(u, v)); k.set(typeof color === 'string' ? color : color(u, v)).toArray(c, i * 3); }
   q.forEach((x, i) => p.setXYZ(i, ...x));

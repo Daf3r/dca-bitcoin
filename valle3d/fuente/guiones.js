@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { EN_MANO, escalera, mesa, olla, pelota } from './enseres.js';
 import { alfombra, arbolito, arco, banderines, bloques, brasero, cafe, camara, carrito, chapoteo, cine, comal, cruzDeMayo, dulces, EN_MANO_ANO as M, flores, hilo, monedon, papelillos, pinata, piscucha, pizzas, tambor, TIRAS, velitas, voladores } from './enseres-ano.js';
+import { canastos, chispitas, hamaca, pan, pizarra, trompos } from './enseres-dia.js';
 import { TOMA as V } from './gestos.js';
 import { MUELLE } from './laguna.js';
 import { PISO } from './pueblo.js';
@@ -22,6 +23,8 @@ export const MOMENTO_ANO = {
   // Las fechas que solo tienen escena aquí llegan ya con el nombre de su momento (app/static/fechas-3d.js).
   ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos'].map((k) => [k, k])),
 };
+/** Los turnos de un día cualquiera. Van después del ánimo del precio: si la semana se mueve, manda él. */
+export const DIARIO = { alba: 'amanece', amanece: 'amanece', manana: 'clases', mercado: 'mercado', siesta: 'siesta', tarde: 'trompo', vuelta: 'trompo', fresca: 'fresca' };
 /** La época también se ve en lo que cuelga de los faroles. */
 const COLOR = { amor: [ROJO, ROSA, '#ffd9e4'], boda: [BLANCO, '#ffd9e4'], agosto: [NARANJA, TEAL, ORO, ROSA, VERDE, MORADO], patria: [AZUL, BLANCO], nino: [ROJO, ORO, TEAL, ROSA], meta: [NARANJA, ORO, CREMA] };
 const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
@@ -54,7 +57,8 @@ export function delAnio({ pieza, lleva, farolito, copas, mano, brinda, canta, pa
   const aplaude = (fase = 0) => (t) => ({ manos: [[V.junta, V.abre, 0.24 + 0.24 * sin(t * 7.2 + fase)], [V.junta, V.abre, 0.24 + 0.24 * sin(t * 7.2 + fase)]], mece: 0.6 * sin(t * 3.6 + fase), propio: true });
 
   // ── Las piscuchas: el hilo sale de la mano y la cola va detrás ──
-  const VUELA = { osezna: [-24.5, 15.6, 92, 0], osezno: [-45.5, 18.2, 90, 2.4] }, A = new T.Vector3(), B = new T.Vector3();
+  const HX = -34.4, HZ = 103.6; // la hamaca
+  const VUELA = { osezna: [-24.5, 15.6, 92, 0], osezno: [-45.5, 18.2, 90, 2.4] }, A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), X = new T.Vector3(1, 0, 0), EJES = new T.Matrix4(), GIRO = new T.Quaternion();
   const vuela = (q, t) => {
     const [x, y, z, f] = VUELA[q], o = cosas.get(`piscucha ${q}`), h = cosas.get(`hilo ${q}`), X = x + 2.6 * sin(t * 0.43 + f) + 0.8 * sin(t * 1.13 + f), Yy = y + 1.3 * sin(t * 0.61 + f * 2) + 0.35 * sin(t * 1.9), g = 0.32 * cos(t * 0.43 + f) + 0.10 * sin(t * 2.3 + f);
     o.position.set(X, Yy, z);
@@ -118,7 +122,7 @@ export function delAnio({ pieza, lleva, farolito, copas, mano, brinda, canta, pa
         osezno: [-43.35, 97.45, 0.3, (t) => ({ manos: [null, [V.abre, V.senala, 0.25 + 0.2 * sin(t * 1.6)]], cielo: 0.35, mece: 0.4 * sin(t * 1.1 + 1) }), { y: PISO + 0.88 }],
         abuela: [-38.3, 100.4, 0.5, (t) => ({ manos: mano(V.parasol), mece: 0.3 * sin(t * 1.1), gira: 0.2 * sin(t * 0.5) })],
         maestra: [-35.2, 100.6, -0.55, (t) => ({ manos: [null, V.parasol], mece: 0.3 * sin(t * 1.1 + 2), baja: 0.1 })],
-        cartero: [0, 0, 0, () => ({ manos: mano(V.parasol), saluda: 0 }), { casa: true }],
+        cartero: [-29.8, 103.4, -0.3, (t) => ({ manos: mano(V.parasol), mece: 0.3 * sin(t * 1.2), gira: 0.35 * sin(t * 0.4) })],
         panadera: [-33.5, 95.9, 0.04, (t) => ({ mece: 0.3 * sin(t * 0.8), cielo: 0.3 * max(0, sin(t * 0.4)) }), { suyo: true }],
         globero: [-25.4, 101.6, -0.3, (t) => ({ manos: mano(V.parasol), cielo: 0.5 * entre(ciclo(t, 11)[0], 3, 4, 7, 8), mece: 0.3 * sin(t) })],
         pescador: [MUELLE.x, MUELLE.z, -0.35, () => ({ manos: [V.parasol, null] }), { casa: true, suyo: true }],
@@ -352,9 +356,10 @@ export function delAnio({ pieza, lleva, farolito, copas, mano, brinda, canta, pa
     // ─────────────────────────────── Más fechas del año ───────────────────────────────
     // 3 de enero: el primer bloque. Tres cubos de luz encadenados en medio de la plaza.
     genesis: () => ({
+      fuera: ['globero'], // (su sitio lo tapa el portal, que sigue puesto hasta el 6 de enero)
       luz: [-34, 3, 105, 10],
       estan: {
-        osezna: [-37.9, 104.6, 1.0, (t) => ({ manos: [null, [V.abre, V.senala, entre(ciclo(t, 6)[0], 0.6, 1.2, 3.6, 4.4)]], cielo: 0.35, mece: 0.4 * sin(t * 1.3) })], osezno: [-29.6, 105.0, -1.0, salta(0)], globero: [-24.6, 102.8, -0.5, (t) => ({ mece: 0.5 * sin(t * 1.8) }), { suyo: true }], maestra: [-27.4, 102.4, -0.6, (t) => ({ manos: [V.libroA, V.libroB], baja: 0.12 + 0.12 * sin(t * 0.5), gira: -0.25, mece: 0.2 * sin(t) })],
+        osezna: [-37.9, 104.6, 1.0, (t) => ({ manos: [null, [V.abre, V.senala, entre(ciclo(t, 6)[0], 0.6, 1.2, 3.6, 4.4)]], cielo: 0.35, mece: 0.4 * sin(t * 1.3) })], osezno: [-29.6, 105.0, -1.0, salta(0)], maestra: [-28.2, 101.4, -0.4, (t) => ({ manos: [V.libroA, V.libroB], baja: 0.12 + 0.12 * sin(t * 0.5), gira: -0.25, mece: 0.2 * sin(t) })],
         abuela: [-39.2, 101.4, 0.6, aplaude(0)], cartero: [-31.4, 100.4, -0.15, aplaude(1)], panadera: [-36.4, 100.4, 0.15, aplaude(2.2)], musico: [-42.6, 102.4, 0.6, musica[3]],
       },
       saca: () => [pieza('bloques', bloques, -33.8, PISO, 104.0)],
@@ -517,6 +522,63 @@ export function delAnio({ pieza, lleva, farolito, copas, mano, brinda, canta, pa
       },
       saca: () => [adorna('boda'), pieza('arco', arco, -33.95, PISO, 102.2), pieza('petalos', () => papelillos({ value: 0.5 }, ['#ffffff', '#ffd9e4', '#f7b3c8']), 0, 0, 0)],
     }),
+    // De 4:30 a 7:00: pan francés recién salido del horno y café con leche.
+    amanece: () => ({
+      luz: [-32.9, 3, 101, 7],
+      estan: {
+        panadera: [-32.8, 101.4, -0.02, (t) => ({ mece: 0.3 * sin(t * 1.2) }), { suyo: true }], cartero: [-29.2, 102.8, -0.45, come(0.4)], abuela: [-36.0, 102.0, 0.3, brinda(0)], maestra: [-38.9, 103.0, 0.5, brinda(0.8)],
+        osezna: [-34.6, 105.0, 0.2, come(2)], osezno: [-31.2, 105.6, -0.3, (t) => { const k = entre(ciclo(t, 10)[0], 5, 5.8, 7.6, 8.4); return { ...come(1)(t), duerme: k, manos: [k > 0.02 ? [V.junta, V.boca, k] : V.junta, V.caja], cielo: 0.4 * k }; }],
+      },
+      lleva: () => [...['cartero', 'osezna', 'osezno'].map((q) => lleva(q, 'pan', 1, pan, V.vaso)), ...copas('abuela', 'maestra')],
+    }),
+    // De lunes a viernes, por la mañana: la clase es en la plaza.
+    clases: () => ({
+      estan: {
+        maestra: [-38.6, 102.4, 0.7, (t) => { const k = entre(ciclo(t, 9)[0], 0.8, 1.6, 5.4, 6.2); return { manos: [[V.junta, V.senala, k], V.libroB], cielo: 0.15 * k, gira: 0.5 * k, mece: 0.3 * sin(t * 1.1) }; }],
+        cartero: [-24.4, 103.6, -0.6, (t) => ({ manos: [V.junta, V.junta], gira: -0.3, mece: 0.3 * sin(t * 0.9) })], osezna: [-37.6, 106.4, 2.5, (t) => ({ saluda: entre(ciclo(t, 11)[0], 4, 4.5, 6.6, 7.2), brazo: 1, manos: [V.junta, V.junta], cielo: 0.2, mece: 0.35 * sin(t * 1.3) })], osezno: [-30.6, 106.2, -2.5, (t) => ({ saluda: entre(ciclo(t, 11)[0], 7.6, 8, 10, 10.6), brazo: -1, brinca: ciclo(t, 11)[0] > 8 && ciclo(t, 11)[0] < 9.2 ? ((ciclo(t, 11)[0] - 8) % 0.6) / 0.6 : 0, cielo: 0.2, mece: 0.4 * sin(t * 1.7) })],
+        abuela: [-41.6, 101.6, 0.55, aplaude(5)], panadera: [-27.2, 101.4, -0.3, (t) => ({ mece: 0.3 * sin(t), gira: -0.3 }), { suyo: true }],
+      },
+      saca: () => [pieza('pizarra', pizarra, -34.2, PISO, 101.8)],
+      lleva: () => [lleva('maestra', 'libro', 1, M.libro, V.libroB)],
+    }),
+    // Los sábados por la mañana: canastos en la plaza.
+    mercado: () => ({
+      estan: {
+        abuela: [-36.6, 101.6, 0.1, (t) => ({ manos: [[V.junta, V.abre, entre(ciclo(t, 8)[0], 1, 1.8, 4, 4.8)], [V.junta, V.abre, entre(ciclo(t, 8)[0], 1, 1.8, 4, 4.8) * 0.6]], baja: 0.2, mece: 0.3 * sin(t * 1.2) })], globero: [-31.6, 101.4, -0.05, (t) => ({ mece: 0.4 * sin(t * 1.6) }), { suyo: true }],
+        maestra: [-40.4, 103.6, 0.8, come(0)], cartero: [-27.6, 103.4, -0.8, (t) => ({ manos: [V.caja, V.caja], baja: 0.2, mece: 0.3 * sin(t * 1.1) })], osezna: [-39.0, 107.0, 1.9, recoge(0)], osezno: [-29.4, 106.6, -1.7, recoge(1.6)], panadera: [-34.1, 100.8, 0.02, aplaude(4)],
+      },
+      saca: () => [pieza('canastos', canastos, -34.2, PISO, 104.1)],
+      lleva: () => [lleva('maestra', 'mango', 1, M.mango, V.vaso), lleva('cartero', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja)],
+    }),
+    // De 12:30 a 14:00: el osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.
+    siesta: () => ({
+      fuera: ['maestra'],
+      estan: {
+        osezno: [HX, HZ, 0, enHamaca], abuela: [HX - 2.0, HZ - 1.7, 0.3, (t) => ({ manos: [[V.caja, V.calienta, 0.5 + 0.5 * sin(t * 1.15)], V.junta], baja: 0.5, mece: 0.4 * sin(t * 1.15) })],
+        cartero: [-28.0, 102.6, -0.3, (t) => { const u = ciclo(t, 7)[0], k = u < 5.4 ? u / 5.4 : max(0, 1 - (u - 5.4) * 5); return { manos: [V.junta, V.junta], duerme: u < 5.5 ? 1 : 0, baja: 1.5 * k * k, ladea: 0.16 * k, mece: 0.5 * sin(t * 0.7) }; }],
+        musico: [-42.8, 102.2, 0.4, (t) => ({ toca: 1, mece: 0.5 * sin(t * 1.1) })], osezna: [-39.6, 107.4, -1.9, (t) => ({ manos: [V.junta, V.junta], baja: 0.35, mece: 0.4 * sin(t * 0.9) })],
+      },
+      saca: () => [pieza('hamaca', hamaca, HX, PISO, HZ)],
+    }),
+    // De 14:00 a 18:00: los trompos.
+    trompo: () => ({
+      estan: {
+        osezno: [-38.0, 104.6, 0.95, (t) => { const k = entre(ciclo(t, 6)[0], 0.4, 0.7, 1.1, 2); return { manos: [V.junta, [V.vaso, V.brindis, k]], baja: 0.5, brinca: ciclo(t, 6)[0] > 3 && ciclo(t, 6)[0] < 4.2 ? ((ciclo(t, 6)[0] - 3) % 0.6) / 0.6 : 0, mece: 0.4 * sin(t * 1.6) }; }], osezna: [-30.6, 104.8, -0.95, (t) => { const k = entre(ciclo(t + 3, 6)[0], 0.4, 0.7, 1.1, 2); return { manos: [V.junta, [V.vaso, V.brindis, k]], baja: 0.5, mece: 0.4 * sin(t * 1.5) }; }],
+        abuela: [-37.0, 101.2, 0.2, (t) => ({ ...aplaude(0)(t), baja: 0.3 })], maestra: [-31.8, 101.0, -0.15, (t) => ({ ...aplaude(2)(t), baja: 0.3 })], cartero: [-24.0, 104.4, -0.7, (t) => ({ manos: [V.junta, V.junta], baja: 0.25, mece: 0.4 * sin(t * 1.2) })],
+      },
+      saca: () => [pieza('trompos', trompos, -34.3, PISO, 105.2)],
+      mueve: (t) => cosas.get('trompos')?.userData.gira(t),
+    }),
+    // De 20:00 a 22:00: chocolate, plática y luciérnagas que nadie alcanza.
+    fresca: () => ({
+      estan: {
+        abuela: [-38.8, 101.4, 0.45, brinda(0)], maestra: [-35.9, 101.0, -0.35, brinda(0.8)], panadera: [-31.4, 101.2, 0.3, brinda(0.5)], cartero: [-28.6, 101.8, -0.5, brinda(1.3)], musico: [-42.6, 102.6, 0.4, (t) => ({ toca: 1, mece: 0.8 * sin(t * 1.6) })],
+        osezna: [-36.4, 106.0, 0.6, atrapa(0)], osezno: [-31.4, 106.2, -0.6, atrapa(2.6)],
+      },
+      saca: () => [pieza('luciernagas', chispitas)],
+      lleva: () => copas('abuela', 'maestra', 'panadera', 'cartero'),
+      mueve: (t) => cosas.get('luciernagas')?.userData.mueve(t),
+    }),
     // De noche cerrada: los niños y los que madrugan, en casa. Queda la música bajito, y dos que conversan.
     noche: () => ({
       fuera: ['osezna', 'osezno', 'panadera', 'globero'],
@@ -547,6 +609,19 @@ export function delAnio({ pieza, lleva, farolito, copas, mano, brinda, canta, pa
   function ondea(f) { return (t) => ({ manos: mano([V.vara, V.brindis, 0.35 + 0.3 * sin(t * 2.2 + f)]), mece: 0.5 * sin(t * 1.6 + f), brinca: ciclo(t + f, 9)[0] < 1.2 ? (ciclo(t + f, 9)[0] % 0.6) / 0.6 : 0 }); }
   /** Se lleva el elote a la boca, muerde y sonríe. */
   function come(f) { return (t) => { const k = entre(ciclo(t + f, 5)[0], 0.8, 1.4, 2.6, 3.2); return { manos: [null, [V.vaso, V.boca, k]], baja: 0.1 * k, mece: 0.4 * sin(t * 1.8 + f) }; }; }
+  /** Estira la patita hacia una luciérnaga, brinca y se queda mirándose las patitas. */
+  function atrapa(f) { return (t) => { const u = ciclo(t + f, 7)[0], k = entre(u, 0.6, 1.3, 2.9, 3.4); return { manos: [[V.junta, V.senala, k], [V.junta, V.abre, k]], cielo: 0.5 * k, baja: 0.35 * entre(u, 3.4, 3.9, 5.6, 6.2), brinca: u > 1.6 && u < 2.8 ? ((u - 1.6) % 0.6) / 0.6 : 0, gira: 0.3 * sin(t * 0.7 + f), mece: 0.3 * sin(t * 1.3 + f) }; }; }
+  /** Dormido en la hamaca: boca arriba, la cabeza a la derecha, y se mece con ella. */
+  function enHamaca(t, s) {
+    const g = cosas.get('hamaca'), a = 0.13 * sin(t * 1.15), cama = g?.userData.cama;
+    if (cama) cama.rotation.x = a;
+    // Los ejes del oso: hacia dónde queda su cabeza y hacia dónde su barriga (arriba y un poco hacia quien mira).
+    A.set(cos(0.2), sin(0.2), 0); B.set(-sin(0.2) * 0.86, cos(0.2) * 0.86, 0.5).normalize(); C.crossVectors(A, B);
+    EJES.makeBasis(C, A, B); s.obj.quaternion.setFromRotationMatrix(EJES); GIRO.setFromAxisAngle(X, a); s.obj.quaternion.premultiply(GIRO);
+    C.set(-1.5, -1.62, 0.04).applyQuaternion(GIRO);
+    s.obj.position.set(HX + C.x, PISO + 3.3 + C.y, HZ + C.z);
+    return { manos: [V.junta, V.junta], duerme: 1, baja: 0.5 + 0.1 * sin(t * 1.1), propio: true };
+  }
   /** Lee, pasa la página y levanta la vista con lo que encontró. */
   function lee(f) { return (t) => { const k = entre(ciclo(t + f, 9)[0], 6, 6.5, 7.6, 8.2); return { manos: [V.libroA, V.libroB], baja: 0.16 * (1 - k), cielo: 0.15 * k, gira: 0.3 * sin(f * 2.3) * k, mece: 0.25 * sin(t * 0.8 + f) }; }; }
   /** Quietecitos para la foto… y al destello, saludan. */
