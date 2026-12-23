@@ -17371,4 +17371,23 @@ button.fda-marco:hover { background: #fffdf6; }
   .h-linea label { font-size: 0.8125rem; font-weight: 600; color: var(--txt2); }
   .h-linea .h-nota { min-height: 1.4em; margin: 0; }
 }
+/* 481 · El baúl de lo anulado. */
+.l-baul { display: flex; align-items: center; min-height: var(--toque); margin: 6px 0 0; }
+.l-baul[hidden] { display: none; }
+.d-baul { width: min(calc(100vw - 24px), 30rem); max-height: calc(100dvh - 32px); padding: 0 0 14px; overflow: hidden; flex-direction: column; }
+.d-baul[open] { display: flex; }
+.ba-foto { flex: none; aspect-ratio: 1080 / 312; background: url("foto-baul.webp") center / cover; }
+.d-baul > :is(h2, .ba-res, .d-bot) { margin-inline: 18px; }
+.d-baul h2 { margin-block: 14px 4px; outline: 0; }
+.ba-res { margin-block: 0 10px; color: var(--txt2); }
+.ba-lista { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0 18px; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.ba-lista li { padding: 12px 0 2px; border-top: 1px solid color-mix(in srgb, var(--txt) 16%, transparent); }
+.ba-lista p { margin: 0; overflow-wrap: anywhere; }
+.ba-que { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-weight: 600; }
+.ba-que b { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ba-dia, .ba-nota { font-size: .9rem; color: var(--txt2); }
+.ba-abajo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
+.ba-lista .enlace { min-height: var(--toque); margin-left: auto; }
+.d-baul .d-bot { flex: none; margin-top: 12px; }
+@media (max-height: 460px) { .ba-foto { display: none; } }
 :root { --fin-estilos: 1; }

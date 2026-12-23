@@ -49,7 +49,13 @@ export function telescopio() {
   return malla(m);
 }
 
+/** Un papel escrito: el título y cuatro renglones. */
+function hoja(m, c) {
+  m.bloque(17, 25, 0.7, c, { r: 0.25 });
+  m.sin(() => { m.bloque(11, 1.7, 0.3, '#7a4324', { y: 8.6, z: 0.5, r: 0.1 }); for (let i = 0; i < 4; i++) m.bloque(i === 3 ? 7 : 12, 0.9, 0.3, '#bfae92', { x: i === 3 ? -2.5 : 0, y: 5 - i * 2.6, z: 0.5, r: 0.1 }); });
+}
 export const UTILERIA = {
+  papel() { const m = new Modelo(); hoja(m, '#fff6e2'); return malla(m); },
   telescopio,
   /** Se sostiene por los dos lados. */
   abaco() {
@@ -208,6 +214,34 @@ export const UTILERIA = {
     return malla(m);
   },
   /** La bandera de la meta en su asta, agarrada por la mitad. */
+  /** El baúl de lo anulado (481): duelas, zunchos de hierro y la tapa abierta hacia atrás; se asoman los papeles guardados. */
+  baul(abre = 1.28) {
+    const m = new Modelo(), W = 74, H = 30, D = 42, HIERRO = '#33484f', T1 = '#a8683a', T2 = '#96592f', FONDO = '#3b231a', g = 3.4;
+    for (let i = 0; i < 3; i++) for (const z of [-1, 1]) m.bloque(W, H / 3 - 0.3, g, i % 2 ? T2 : T1, { y: 2 + (i + 0.5) * (H / 3), z: z * (D - g) / 2, r: 0.9 });
+    for (let i = 0; i < 3; i++) for (const x of [-1, 1]) m.bloque(g, H / 3 - 0.3, D - g, i % 2 ? T1 : T2, { x: x * (W - g) / 2, y: 2 + (i + 0.5) * (H / 3), r: 0.9 });
+    m.bloque(W - 5, 1.6, D - 5, FONDO, { y: 16, r: 0.3 });
+    const clavo = (x, y, z) => m.sin(() => m.esfera(1.25, ORO, { x, y, z, n: 10 }));
+    for (const x of [-24, 24]) { m.bloque(6.4, H + 1.4, 1.2, HIERRO, { x, y: 2 + H / 2, z: D / 2 + 0.3, r: 0.4 }); for (const y of [7, 17, 27]) clavo(x, y, D / 2 + 1.1); }
+    for (const x of [-1, 1]) for (const z of [-1, 1]) m.bloque(8, 5, 8, HIERRO, { x: x * (W / 2 - 3), y: 3, z: z * (D / 2 - 3), r: 1.2 });
+    m.bloque(12, 13, 2, ORO2, { y: 25, z: D / 2 + 0.9, r: 1.4 }).cil(1.9, 1.9, 0.8, FONDO, { y: 26, z: D / 2 + 2, rx: PI / 2, n: 16 }).bloque(1.7, 5, 0.8, FONDO, { y: 22.8, z: D / 2 + 1.9, r: 0.3 });
+    for (const x of [-1, 1]) m.tubo([[x * (W / 2 + 0.4), 22, -7], [x * (W / 2 + 4), 17, -4], [x * (W / 2 + 4), 17, 4], [x * (W / 2 + 0.4), 22, 7]], 1.3, HIERRO, { n: 8, tramos: 16 });
+    // La tapa gira en el canto de atrás.
+    m.en({ y: 2 + H, z: -D / 2, rx: -abre }, () => {
+      // Un arco rebajado de ocho duelas, con sus dos costados y los zunchos que lo siguen.
+      const R = D / 2, K = 0.66, N = 8, en = (q, r = R) => [R + cos(q) * r, sin(q) * r * K];
+      const duela = (w, r, i, n, c, grueso, x = 0) => {
+        const [z0, y0] = en((i / n) * PI, r), [z1, y1] = en(((i + 1) / n) * PI, r);
+        m.bloque(w, Math.hypot(z1 - z0, y1 - y0) + 0.5, grueso, c, { x, y: (y0 + y1) / 2, z: (z0 + z1) / 2, rx: Math.atan2(z1 - z0, y1 - y0), r: Math.min(0.8, grueso * 0.3) });
+      };
+      for (let i = 0; i < N; i++) duela(W, R - 1.2, i, N, i % 2 ? T2 : T1, 2.6);
+      for (const x of [-24, 24]) for (let i = 0; i < 12; i++) duela(6.4, R + 0.6, i, 12, HIERRO, 1.3, x);
+      const costado = new T.Shape(Array.from({ length: 25 }, (_, i) => { const [z, y] = en((i / 24) * PI, R - 2); return new T.Vector2(-z, y); }));
+      for (const x of [-1, 1]) m.pon(new T.ExtrudeGeometry(costado, { depth: g, bevelEnabled: false }), T2, { x: x * (W / 2 - 2.4) - g / 2, ry: PI / 2 });
+    });
+    // Los papeles: cada uno a su altura y con su giro.
+    for (const [x, y, z, rz, rx, c] of [[-19, 29, -8, 0.16, -0.12, '#fff6e2'], [-5, 32, -3, -0.1, -0.06, '#fbe9c8'], [10, 29, -9, 0.07, -0.14, '#fff6e2'], [21, 27, 2, -0.2, 0.04, '#f7dfb4']]) m.en({ x, y, z, rz, rx }, () => hoja(m, c));
+    return malla(m);
+  },
   bandera() {
     const m = new Modelo(), g = new T.PlaneGeometry(34, 21, 18, 6), p = g.attributes.position;
     m.cil(1.5, 1.5, 96, MAD, { y: 12, n: 12 }).esfera(3, ORO, { y: 61, n: 16 });

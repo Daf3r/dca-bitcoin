@@ -395,6 +395,7 @@ export function pintarLista() {
   pegado($('l-res'), hayFiltros() ? textoResultadosLista(vistos.length, todos.length, F.etiqueta ? vistos : null) : '');
   $('l-limpiar').hidden = !hayFiltros();
   pintarControles();
+  $('l-baul').hidden = !esAdmin();
   const vt = $('ver-todas');
   const faltan = vistos.length - filas.length;
   vt.hidden = faltan <= 0;
@@ -616,6 +617,12 @@ $('ver-todas').addEventListener('click', () => {
   F.limite += PASO;
   pintarLista();
   $('lista').querySelectorAll('.fila')[antes]?.focus({ preventScroll: true });
+});
+
+$('l-baul').addEventListener('click', async () => {
+  const url = new URL('./baul.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  try { (await import(url.href)).abrirBaul(); } catch { avisar('No se pudo abrir. Prueba otra vez.', null, true); }
 });
 
 // Tabla compacta (solo en pantallas anchas): los mismos movimientos, con los filtros y el orden de ahora.

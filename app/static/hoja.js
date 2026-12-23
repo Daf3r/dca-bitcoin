@@ -393,6 +393,30 @@ function prepararFicha(c, tipoInicial, cambio = false) {
   reiniciarQf();
   pintarHoja();
 }
+/** (481) Desde el baúl: la hoja, llena con lo que decía el movimiento anulado. No guarda nada: se revisa y se guarda como uno nuevo. */
+export function anotarOtraVez(m) {
+  const tipo = m.tipo ?? 'traslado', activa = (id) => (!id || walletsActivas().some((w) => w.id === id) ? String(id || '') : '');
+  recuperarBorradores();
+  if (borradores.has(tipo)) { abrirHoja(null, tipo); avisar('Hay un borrador a medias. Guárdalo o descártalo, y vuelve al baúl.'); return; }
+  abrirHoja(null, tipo);
+  if (H.tipo !== tipo) prepararFicha(null, tipo, true);
+  Object.assign(H, { sats: String(m.sats), txid: m.txid ?? '', nota: m.nota ?? '' });
+  if (m.tipo) Object.assign(H, { usd: montoCampo(m.monto), manda: 'usd', etq: (m.etiquetas ?? []).join(', '), extra: !!m.extra, lugar: m.destino === 'billetera' ? activa(m.wallet_id) : 'q' });
+  else {
+    const entre = m.sentido === 'entre_wallets';
+    Object.assign(H, { sentido: m.sentido, wallet: activa(entre ? m.wallet_destino_id : m.wallet_id), walletDe: entre ? activa(m.wallet_id) : '', comision: m.comision ? String(m.comision) : '' });
+    $('h-comision').value = $('h-com-e-in').value = satsEnCampo(H.comision);
+  }
+  $('h-sats').value = satsEnCampo(H.sats);
+  $('h-txid').value = H.txid;
+  $('h-nota').value = H.nota;
+  $('h-etq').value = H.etq;
+  $('h-extra').checked = H.extra;
+  conDetalles(!!(H.txid || H.etq || H.extra || H.comision));
+  fijarFecha(m.fecha);
+  pintarHoja();
+  guardarBorrador();
+}
 function sugerirEtiquetas() {
   $('h-etq-lista').replaceChildren(...etiquetasUsadas(S.compras).map(({ nombre }) => Object.assign(document.createElement('option'), { value: nombre })));
 }

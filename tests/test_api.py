@@ -1096,6 +1096,12 @@ check(r.status_code == 409 and "tu wallet" in r.get_json()["error"] and "2017-03
 check(adm.delete(f"/api/traslados/{T2}").status_code == 204, "anular el traslado de vuelta")
 check(adm.delete(f"/api/traslados/{T1}").status_code == 204, "ahora sí se anula el primero")
 check(adm.get("/api/traslados").get_json() == [] and adm.delete(f"/api/traslados/{T1}").status_code == 404, "anulados no salen y no se anulan dos veces")
+# (481) El baúl: lo anulado, de lo último a lo primero y con su momento; solo para quien anota
+_baul = adm.get("/api/anulados").get_json()
+check([t["id"] for t in _baul["traslados"]][:2] == [T1, T2] or {T1, T2} <= {t["id"] for t in _baul["traslados"]}, f"el baúl tiene los traslados anulados {_baul['traslados'][:3]}")
+check(all(isinstance(m["anulada_ts"], int) for l in _baul.values() for m in l) and not ({c["id"] for c in _baul["compras"]} & {c["id"] for c in adm.get("/api/compras").get_json()}),
+      "el baúl y el libro no se cruzan")
+check(server.app.test_client().get("/api/anulados").status_code == 401, "el baúl pide sesión")
 # Auditoría (alta y anulación) y TXID verificable
 au = adm.get("/api/auditoria").get_json()
 check(any(a["accion"] == "alta" and a["entidad"] == "traslado" and a["despues"]["sats"] == 3000000 for a in au), "la auditoría guarda el alta del traslado")

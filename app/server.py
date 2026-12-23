@@ -2559,6 +2559,19 @@ def listar_traslados() -> Response:
     return jsonify([fila_traslado(r) for r in rows])
 
 
+@app.get("/api/anulados")
+def listar_anulados() -> Any:
+    """(481) El baúl: lo anulado, de lo último a lo primero. La comisión de un traslado anulado va con él, no aparte. Solo quien anota."""
+    if (e := _solo_admin()) is not None:
+        return e
+    conn = db()
+    compras = conn.execute(f"SELECT {COLS}, anulada_ts FROM compras WHERE anulada_ts IS NOT NULL AND id NOT IN "
+                           "(SELECT comision_id FROM traslados WHERE comision_id IS NOT NULL) ORDER BY anulada_ts DESC, id DESC LIMIT 300").fetchall()
+    traslados = conn.execute(f"SELECT {TRAS_COLS}, anulada_ts FROM traslados WHERE anulada_ts IS NOT NULL ORDER BY anulada_ts DESC, id DESC LIMIT 300").fetchall()
+    return jsonify(compras=[{**fila(r), "anulada_ts": r["anulada_ts"]} for r in compras],
+                   traslados=[{**fila_traslado(r), "anulada_ts": r["anulada_ts"]} for r in traslados])
+
+
 @app.get("/api/wallets")
 def listar_wallets() -> Response:
     """Las wallets además de la principal (también las archivadas, para poder nombrar traslados viejos). Las ven todos, como los traslados."""
