@@ -12,15 +12,16 @@ export const U = {
   // Las luces del pueblo (luces.js): cuánto alumbra cada farol de la plaza, y las ventanas, la de la maestra y el horno.
   uFarol: { value: [1, 1, 1, 1, 1, 1] }, uPueblo: { value: new T.Vector4(1, 1, 0, 0) },
   uTu: { value: 0 }, // metros de camino recorridos: hasta ahí, encendido
+  uIza: { value: new T.Vector3(1, 1, 1) }, // (484) la bandera y las ventanas de la cabaña, la torre y la cumbre: 0, sin llegar; 1, izada y con luz
 };
 /** Los faroles que alumbran lo que tienen cerca: [x, y, z, alcance]. Los ocho primeros son del pueblo; los demás, de la montaña, y el último, del momento de fiesta en la plaza. */
 export const LAMPARAS = Array.from({ length: 17 }, () => new T.Vector4(0, -99, 0, 1));
 U.uLamp = { value: LAMPARAS };
 /** Cuánto hay encendido de lo que alumbra en ese punto del pueblo. `claro`: si es un farol o un vitral; si no, una ventana. `suerte`: cuál le toca, de 0 a 1. */
 export const LUZ = /* glsl */ `
-uniform float uFarol[6]; uniform vec4 uPueblo;
+uniform float uFarol[6]; uniform vec4 uPueblo; uniform vec3 uIza;
 float prendido(vec3 p, float claro, float suerte){
-  if (p.x > -8. || p.z < 60.) return 1.;
+  if (p.x > -8. || p.z < 60.) return distance(p.xz, vec2(-7.6, 45.9)) < 4.6 ? uIza.x : distance(p.xz, vec2(5.1, 24.)) < 4.4 ? uIza.y : 1.;
   // El farol que tenga más cerca, en el orden de la ronda.
   float f = p.x > -20.8 ? uFarol[0] : p.x > -25.5 ? uFarol[1] : p.x > -33. ? uFarol[2] : p.x > -42.2 ? uFarol[3] : p.x > -51.6 ? uFarol[4] : uFarol[5];
   float v = smoothstep(suerte*.9, suerte*.9 + .08, uPueblo.x);

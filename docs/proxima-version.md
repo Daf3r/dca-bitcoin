@@ -30,7 +30,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 - **7. La cámara te acompaña**. Al guardar una compra, la cámara baja contigo al sendero y sube a tu paso. Los faroles del tramo nuevo se prenden uno a uno. Dura unos segundos y se puede saltar.
 - **8. La noche en la parada**. El día que llegas a una meta, esa noche acampas ahí. Los de la cumbre bajan a visitarte y la carpa queda encendida hasta que amanece.
-- **9. La película, en 3D**. Tu historia desde la primera compra: el sendero se enciende, pasan los días y llegas hasta hoy. Ahora es un dibujo; así sería con el valle de verdad.
+- **9. La película, en 3D** (hecha en el [484](campamentos/484-la-pelicula-en-3d.md)). Tu historia desde la primera compra: el sendero se enciende, pasan los días y llegas hasta hoy. Ahora es un dibujo; así sería con el valle de verdad.
 
 ### El cielo y las estaciones
 

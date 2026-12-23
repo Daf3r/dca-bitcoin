@@ -2,6 +2,7 @@
 // montaña de hoy (la escala de hoy: no se rehace la de entonces). Dura 15 s y tiene un deslizador para ir a cualquier día; con efectos
 // «ninguno» no hay reproducción: solo el deslizador. No cambia la hora del cielo. «Ver ese día» (en «Tu historia») la abre detenida en
 // la fecha de una etapa. Las cuentas son de `lib.js` (`peliculaAscenso`, `diaPelicula`, `textosPelicula`); el dibujo, de `montana.js`.
+// (484) Con el valle en 3D puesto, la misma película se ve con el valle de verdad (pelicula-3d.js) y dura 34 s; si el 3D se apaga a mitad, sigue el dibujo.
 //
 // Una sola escena en el documento: la escena dibuja sus recortes y degradados con `url(#m-…)`, que el navegador busca en todo el
 // documento (la primera que encuentra). Mientras la película está abierta, la escena de la página se vacía (`pintar.js` no la redibuja:
@@ -14,11 +15,14 @@ import { enTV } from './tv.js';
 
 const dlg = $('d-pelicula'), host = $('pe-montana'), rango = $('pe-rango'), bPlay = $('pe-play');
 let abierta = false, jugando = false, raf = 0, ultimoT = null, desdeT = null, P = null, dia = 0, ultimoDia = -1, altVis = 0, esc = null, abridor = null, arranque = 0;
+/** El valle en 3D, si lleva la película (pelicula-3d.js), y por dónde va en milisegundos. @type {any} */
+let tres = null;
+let va = 0;
 let anchoDibujo = 0, altoDibujo = 0; // a qué tamaño se dibujó la montaña de la película (se redibuja si cambia: girar el teléfono)
 
 /** ¿Está abierta? Mientras lo está, la escena de la página no se redibuja (`pintar.js: pintarMontana`). */
 export const peliculaAbierta = () => abierta;
-/** ¿Está corriendo? Mientras corre (15 s como mucho) no se refresca el precio: un repintado a mitad se notaría (`app.js`). */
+/** ¿Está corriendo? Mientras corre (unos segundos) no se refresca el precio: un repintado a mitad se notaría (`app.js`). */
 export const reproduciendo = () => jugando;
 /** ¿Hay película? Hace falta camino que recorrer: movimientos en dos días distintos por lo menos. */
 export function hayPelicula() {
@@ -42,10 +46,16 @@ function escribir(x) {
   return t;
 }
 
+/** Cuánto dura, qué día toca a cada milisegundo y al revés: con el dibujo, 15 s a paso parejo; con el 3D, el reloj de pelicula-3d-cuentas.js. */
+const duraMs = () => tres?.ms ?? PELICULA_MS;
+const diaDe = (ms) => (tres ? tres.diaEn(ms) : (ms * P.dias) / PELICULA_MS);
+const msDe = (d) => (tres ? tres.msDe(d) : (d / P.dias) * PELICULA_MS);
+
 /** Coloca a «Tú» en el día `d`. `dt` (ms desde el fotograma anterior) hace que el punto se deslice; sin `dt`, salta y queda quieto. */
-function pintarDia(d, dt = null) {
+function pintarDia(d, dt = null, como = {}) {
   const x = diaPelicula(P, d);
   if (x.d !== ultimoDia) { ultimoDia = x.d; escribir(x); }
+  if (tres) { tres.pon(va, x, como); return x; }
   if (!esc) return x;
   const objetivo = altitud(x.sats, esc);
   // El punto sigue al saldo con un poco de retraso (un resorte sin rebote): las compras son escalones y así no salta de uno a otro.
@@ -70,19 +80,20 @@ function pintarBoton() {
 function cuadro(t) {
   if (!jugando) return;
   // El día sale del reloj desde que empezó a correr (`desdeT`, corrido si arrancó a mitad de camino): en un aparato lento, con pocos
-  // fotogramas por segundo, la película sigue durando sus 15 s. Con la pestaña oculta se detiene (ver abajo), así que no salta al volver.
+  // fotogramas por segundo, la película sigue durando lo suyo. Con la pestaña oculta se detiene (ver abajo), así que no salta al volver.
   // El deslizamiento del punto usa el tiempo entre fotogramas, con tope.
-  if (desdeT == null) desdeT = t - (dia / P.dias) * PELICULA_MS;
+  if (desdeT == null) desdeT = t - va;
   const dt = ultimoT == null ? 16 : Math.min(250, t - ultimoT);
   ultimoT = t;
-  dia = Math.min(P.dias, ((t - desdeT) * P.dias) / PELICULA_MS);
+  va = Math.min(duraMs(), t - desdeT);
+  dia = Math.min(P.dias, diaDe(va));
   pintarDia(dia, dt);
-  if (dia >= P.dias) { detener(true); return; }
+  if (va >= duraMs()) { detener(true); return; }
   raf = requestAnimationFrame(cuadro);
 }
 function jugar() {
   if (jugando || reducido() || !P) return;
-  if (dia >= P.dias) { dia = 0; ultimoDia = -1; altVis = 0; pintarDia(0, null); }
+  if (dia >= P.dias) { dia = va = 0; ultimoDia = -1; altVis = 0; pintarDia(0, null, { prisa: true }); }
   jugando = true;
   ultimoT = null;
   desdeT = null;
@@ -97,6 +108,7 @@ function detener(aviso = false) {
   jugando = false;
   cancelAnimationFrame(raf);
   if (!abierta || !P) return;
+  if (dia >= P.dias) va = duraMs(); // ya es hoy: con el 3D, la cámara se acaba de abrir aunque se haya parado antes
   const x = pintarDia(Math.round(dia), null);
   dia = x.d;
   pintarBoton();
@@ -105,6 +117,7 @@ function detener(aviso = false) {
 
 /** Dibuja la montaña de hoy en la película (al abrir y si cambia el tamaño) y pone a «Tú» en el día de ahora. */
 function dibujar() {
+  if (tres) return;
   const caja = host.getBoundingClientRect();
   const techo = Math.max(0, $('pe-cap').getBoundingClientRect().bottom - caja.top);
   const pie = Number.parseFloat(getComputedStyle(host).getPropertyValue('--pie')) || 40;
@@ -143,10 +156,45 @@ export function abrirPelicula({ fecha = null, desde = null } = {}) {
   abierta = true; // antes de vaciar la escena de la página: desde aquí `pintarMontana` no la vuelve a dibujar
   $('montana').replaceChildren();
   dlg.showModal(); // antes de dibujar: la montaña se dibuja a la medida de su caja
-  dibujar();
-  pintarBoton();
+  va = msDe(dia);
+  const empieza = () => {
+    dibujar();
+    pintarBoton();
+    if (!fecha && !reducido()) arranque = setTimeout(jugar, 700); // un instante para ver el principio: la primera compra
+  };
+  if (document.documentElement.hasAttribute('data-tresd')) enTres().then((abre) => { if (abre) empieza(); });
+  else empieza();
   (bPlay.hidden ? rango : bPlay).focus();
-  if (!fecha && !reducido()) arranque = setTimeout(jugar, 700); // un instante para ver el principio: la primera compra
+}
+/** (484) La película con el valle en 3D: su módulo se pide la primera vez. Sin él, o si el valle no está, el dibujo. Dice si sigue abierta. */
+async function enTres() {
+  const esta = P;
+  let rodar = null;
+  escribir(diaPelicula(P, dia));
+  pintarBoton();
+  dlg.dataset.tres = '';
+  try {
+    const url = new URL('./pelicula-3d.js', import.meta.url);
+    url.search = new URL(import.meta.url).search;
+    ({ rodar } = await import(url.href));
+  } catch { /* se queda el dibujo */ }
+  if (!abierta || P !== esta) return false;
+  const marco = $('pe-valle'), techo = () => Math.max(0, $('pe-cap').getBoundingClientRect().bottom - marco.getBoundingClientRect().top) + 22;
+  tres = rodar?.({ P, marco, margen: () => [techo(), 20], pie: () => Math.max(0, marco.getBoundingClientRect().bottom - $('pe-ctl').getBoundingClientRect().top) + 14, alApagar: sinTres }) ?? null;
+  if (!tres) { delete dlg.dataset.tres; return true; }
+  va = tres.msDe(dia);
+  ultimoDia = -1;
+  tres.pon(va, diaPelicula(P, dia), { deUna: true });
+  return true;
+}
+/** El 3D se apagó con la película abierta: sigue el dibujo, en el mismo día. */
+function sinTres() {
+  tres = null;
+  delete dlg.dataset.tres;
+  va = msDe(dia);
+  desdeT = null;
+  altVis = 0;
+  dibujar();
 }
 
 document.addEventListener('libro:llegada',e=>abrirPelicula(e.detail));
@@ -155,7 +203,8 @@ rango.addEventListener('input', () => {
   if (jugando) { jugando = false; cancelAnimationFrame(raf); }
   clearTimeout(arranque);
   dia = Number(rango.value);
-  pintarDia(dia, null);
+  va = msDe(dia);
+  pintarDia(dia, null, { prisa: true });
   pintarBoton();
 });
 $('pe-cerrar').addEventListener('click', () => dlg.close());
@@ -163,6 +212,9 @@ dlg.addEventListener('close', () => {
   detener(false);
   abierta = false;
   esc = null;
+  tres?.cierra();
+  tres = null;
+  delete dlg.dataset.tres;
   host.replaceChildren();
   pintarMontana(false); // la escena de la página vuelve, a la medida de ahora
   // Al cerrar la película la bandera original se acaba de reconstruir.

@@ -11,9 +11,11 @@ import { tresD } from './tresd.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
 const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-tv') && !raiz.hasAttribute('data-sin');
-const delDia = () => diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy() });
-/** Mientras se recorre el valle (recorrido.js) o está en su ventanita (ventanita.js), quien tiene el lienzo.
- * @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void, ventana?: Window } | null} */
+/** Lo que toca hoy en el valle, con el traje de quien sube y los cumpleaños. */
+export const hoyDelValle = () => diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy() });
+/** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js) o cuenta la película (pelicula-3d.js), quien tiene el lienzo.
+ * `margen`: lo que dejan libre sus textos, arriba y abajo; `dia`: lo que se ve, si no es hoy.
+ * @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void, ventana?: Window, margen?: () => [number, number], dia?: () => object } | null} */
 let fuera = null;
 let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, fallos = 0;
 /** «Tu cuenta» dice si ya se ve, si espera o si aquí no se puede. */
@@ -165,8 +167,8 @@ async function encender() {
     rotulos(esc);
     puesto = esc.campos.join();
     const v = await montar(lienzo, {
-      caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.ventana ? undefined : margen()), hora: HORA[raiz.dataset.cielo], altitud: alt, parada, campos: esc.campos.length,
-      marcas: marcas(esc).map((m) => altitud(m, esc)), dia: delDia(), doce: desdeLasDoce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
+      caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: HORA[raiz.dataset.cielo], altitud: alt, parada, campos: esc.campos.length,
+      marcas: marcas(esc).map((m) => altitud(m, esc)), dia: hoyDelValle(), doce: desdeLasDoce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
     });
@@ -220,7 +222,7 @@ function alDia() {
   if (!valle) { encender(); return; }
   if (!permitido()) { apagar(); return; }
   valle.cambiaHora(HORA[raiz.dataset.cielo]);
-  valle.ponDia(delDia());
+  valle.ponDia(fuera?.dia?.() ?? hoyDelValle());
   descansa();
 }
 /** El valle se para si no se ve. En un teléfono, también mientras la página se desliza, como el dibujo (efectos.js: `data-desliza`): retoma
