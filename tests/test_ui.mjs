@@ -10440,9 +10440,9 @@ try {
       await a.p.waitForFunction(() => document.getElementById('pestanas').dataset.ind === 'vivo' && document.querySelector('.pe-oso-tira'), null, { timeout: 5000 });
       const oso = () => a.p.evaluate(() => {
         const n = document.getElementById('pestanas'), nr = n.getBoundingClientRect(), o = n.querySelector('.pe-oso'), g = o.querySelector('.pe-oso-g'), s = o.querySelector('.pe-oso-v').getBoundingClientRect();
-        const i = n.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), fa = o.querySelector('.oso-llama').getBoundingClientRect(), an = document.getElementById('anotar').getBoundingClientRect();
+        const i = n.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), fa = o.querySelector('.oso-llama').getBoundingClientRect(), an = document.querySelector('#anotar .an-mas').getBoundingClientRect(), aire = s.width * 0.1; // (440) el retrato lleva una décima de aire a cada lado
         return { farol: fa.left + fa.width / 2, centro: i.left + i.width / 2, pies: s.bottom - nr.top, alto: s.height, oculto: o.getAttribute('aria-hidden'), toca: getComputedStyle(o).pointerEvents, mira: n.dataset.mira ?? '', anda: 'anda' in n.dataset,
-          dentro: s.left >= 0 && s.right <= innerWidth, libreDeAnotar: s.right < an.left || s.left > an.right, estilo: o.querySelectorAll('[style]').length, botones: n.querySelectorAll('button').length, espejo: new DOMMatrixReadOnly(getComputedStyle(g).transform).a };
+          dentro: s.left >= 0 && s.right <= innerWidth, libreDeAnotar: s.right - aire < an.left || s.left + aire > an.right, estilo: o.querySelectorAll('[style]').length, botones: n.querySelectorAll('button').length, espejo: new DOMMatrixReadOnly(getComputedStyle(g).transform).a };
       });
       let o = await oso();
       ok(Math.abs(o.farol - o.centro) < 2.5 && o.alto === 42 && o.alto - o.pies > 18 && o.alto - o.pies <= 36, `440·farolero: asomado al canto del dock (hasta 36 px), con el farol sobre el dibujo de la pestaña activa (${JSON.stringify(o)})`);
