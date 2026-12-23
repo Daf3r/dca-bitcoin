@@ -152,7 +152,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### La historia, para volver a verla
 
-- **87. El libro que se abre**. Tu historia como un libro de esos que se levantan al abrirlos. Cada capítulo es un día importante: la primera compra, el millón, la mejor racha. Pasas la página y se arma otra escena.
+- **87. El libro que se abre** (hecha en el [485](campamentos/485-el-libro-que-se-abre.md)). Tu historia como un libro de esos que se levantan al abrirlos. Cada capítulo es un día importante: la primera compra, el millón, la mejor racha. Pasas la página y se arma otra escena.
 - **88. La medalla se va tallando**. La próxima medalla no sale de golpe. Está en el taller y se ve cuánto le falta: primero es madera con el dibujo a lápiz y se termina con tu compra número cien.
 - **89. El mismo lugar, el primer día y hoy**. La misma cámara, con todo como estaba tu primer día y como está hoy. Vale para cualquier fecha de tu historia.
 - **90. Cada parada con su letrero**. En cada meta que pasaste queda un letrero de madera con la cifra y el día. Al recorrer el sendero te los vas encontrando.

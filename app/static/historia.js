@@ -1711,10 +1711,10 @@ async function dibujarRecuerdos(){
     return import(url.href);
   };
   try {
-    const [{recuerdos,presentar},{postalRecuerdo}]=await Promise.all([cargar('recuerdos'),cargar('arte-recuerdos')]);
+    const [{recuerdos,presentar},{abrirLibro}]=await Promise.all([cargar('recuerdos'),cargar('libro-abierto')]);
     if(trabajo!==pendienteLinea)return;
     const lista=recuerdos(R.items,trabajo.eventos);
-    if(lista.length)presentar(portadaLinea,lista,postalRecuerdo,mostrarEnLinea);
+    if(lista.length)presentar(portadaLinea,lista,abrirLibro,mostrarEnLinea);
     else portadaLinea.hidden=true;
   } catch (error) {
     // La línea completa sigue disponible aunque falle la descarga del dibujo.

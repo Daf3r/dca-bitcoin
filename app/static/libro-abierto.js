@@ -1,0 +1,137 @@
+// 485 · El libro que se abre: cada recuerdo es una página desplegable del valle. Las láminas son recortes del valle en 3D (hechos con
+// `valle3d/libro.json` y `valle3d/laminas.py`); aquí se ponen de pie sobre la página con transformaciones de CSS, sin WebGL, así que se ve
+// igual en el teléfono. Al pasar de recuerdo se acuestan, gira la hoja y se levantan las del siguiente.
+import {serie} from './arte-relieve.js';
+import {entero} from './lib.js';
+import {conAmbiente, sinMovimiento} from './movimiento.js';
+
+// `suelo` es el color impreso en la página, bajo las láminas. Cada lámina: su número, dónde va a lo ancho y a lo hondo de la página (de 0 a 1) y qué parte del ancho ocupa. De atrás adelante.
+const ESCENAS = {
+  primera: {suelo: '#9cc873', dice: 'Tú saludas al pie de la montaña, con todo el camino por delante.', laminas: [[0, .5, .04, .92], [1, .5, .26, .95], [2, .5, .5, .97], [3, .6, .74, .2, 1]]},
+  campamento: {suelo: '#8fbd6d', dice: 'El caminante y el de la camisita saludan frente a la cabaña del campamento.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .3, .66, .2, 1], [3, .69, .74, .165, 1]]},
+  torre: {suelo: '#a9bcc4', dice: 'El guía y el chiquitín saludan junto a la torre del vigía.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .27, .68, .185, 1], [3, .72, .74, .15, 1]]},
+  cumbre: {suelo: '#d5e4ec', dice: 'Los tres amigos se sientan en la nieve, bajo la bandera de la cumbre.', laminas: [[0, .5, .04, .92], [1, .52, .34, .97], [3, .5, .6, .2, 1], [2, .29, .72, .17, 1], [4, .7, .74, .15, 1]]},
+  sendero: {suelo: '#7cc3c8', dice: 'El caminante mira la laguna desde el mirador.', laminas: [[0, .5, .04, .92], [1, .5, .4, .97], [2, .47, .66, .2, 1]]},
+  muelle: {suelo: '#a3cb76', dice: 'El pescador espera junto al muelle, con la caña lista.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .62, .7, .23, 1]]},
+  tren: {suelo: '#58b2b1', dice: 'El tren cruza el viaducto y el caminante lo saluda.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .66, .7, .2, 1]]},
+  racha: {suelo: '#3a5480', dice: 'El guía lleva su farolito, y el sendero brilla de noche hasta la cumbre.', laminas: [[0, .5, .04, .92], [1, .5, .4, .97], ['nocturno-0', .6, .7, .21, 1]]},
+  lluvia: {suelo: '#c7ab8d', dice: 'La abuela y la osezna comparten el paraguas en la plaza.', lluvia: true, laminas: [[0, .5, .04, .92], [1, .5, .38, .97], [2, .5, .7, .27, 1]]},
+  bosque: {suelo: '#83b467', dice: 'Los oseznos juegan con un rehilete entre los pinos.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .36, .7, .28, 1]]},
+  carta: {suelo: '#e2bd8c', dice: 'El cartero trae una carta a la plaza.', laminas: [[0, .5, .04, .92], [1, .5, .38, .97], [2, .6, .7, .2, 1]]},
+};
+export const escenasDelLibro = Object.keys(ESCENAS);
+
+const mes = new Intl.DateTimeFormat('es', {month: 'short', timeZone: 'UTC'});
+const partesDe = (iso) => { const [a, , d] = iso.split('-'); return [`${Number(d)} ${mes.format(new Date(`${iso}T12:00:00Z`)).replace('.', '')}`, a]; };
+
+/** El dibujo de una escena, sin colocar: lo coloca `colocar`, porque la CSP no admite `style` en el texto. @param {string} cual */
+export function paginaAbierta(cual) {
+  const {dice, laminas, lluvia} = ESCENAS[cual];
+  const gotas = lluvia ? `<svg class="lb-agua" viewBox="0 0 560 308" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path class="rv-gotas" fill="none" stroke="#e3f6ff" stroke-width="1.6" stroke-opacity=".6" d="${serie(64, (i) => `M${i * 103 % 560} ${i * 71 % 367 - 54}l-4 11`)}"/></svg>` : '';
+  return {dice, html: laminas.map(([n, , , , actor]) => `${actor ? '<i class="lb-sombra"></i>' : ''}<i class="lb-pie${actor ? ' lb-actor' : ''}"><i class="lamina-${typeof n === 'string' ? n : `${cual}-${n}`}"></i></i>`).join(''), gotas};
+}
+
+function colocar(caja, cual) {
+  const pies = [...caja.querySelectorAll('.lb-pie')];
+  ESCENAS[cual].laminas.forEach(([, x, z, an], i) => {
+    const pie = /** @type {HTMLElement} */ (pies[i]), sombra = pie.previousElementSibling;
+    for (const e of sombra?.classList.contains('lb-sombra') ? [pie, /** @type {HTMLElement} */ (sombra)] : [pie]) {
+      e.style.setProperty('--x', String(x));
+      e.style.setProperty('--z', String(z));
+      e.style.setProperty('--an', String(an));
+    }
+  });
+  return pies;
+}
+
+/** Que las láminas estén listas antes de levantarse, o no más de un segundo. @param {HTMLElement[]} pies */
+const listas = (pies) => Promise.race([
+  Promise.all(pies.map((p) => {
+    const url = getComputedStyle(/** @type {Element} */ (p.firstChild)).backgroundImage.match(/url\("(.+)"\)/)?.[1];
+    if (!url) return null;
+    const im = new Image();
+    im.src = url;
+    return im.decode().catch(() => null);
+  })),
+  new Promise((f) => setTimeout(f, 1000)),
+]);
+
+const DE_PIE = -78, ACOSTADA = -3;
+const giro = (g) => `rotateX(${g}deg)`;
+
+/** Monta el libro dentro de `raiz` y devuelve cómo cambiar de página. @param {HTMLElement} raiz */
+export function abrirLibro(raiz) {
+  raiz.innerHTML = '<div class="lb" role="img"><div class="lb-mesa"><i class="lb-tapa"></i><i class="lb-pag lb-izq"><b class="lb-dia"></b></i><i class="lb-pag lb-der"><b class="lb-sats"></b></i>' +
+    '<i class="lb-suelo"></i><div class="lb-pop"></div><i class="lb-hoja"></i></div></div>';
+  const lb = /** @type {HTMLElement} */ (raiz.firstElementChild), mesa = /** @type {HTMLElement} */ (lb.querySelector('.lb-mesa'));
+  const pop = /** @type {HTMLElement} */ (lb.querySelector('.lb-pop')), hoja = /** @type {HTMLElement} */ (lb.querySelector('.lb-hoja'));
+  const dia = /** @type {HTMLElement} */ (lb.querySelector('.lb-dia')), sats = /** @type {HTMLElement} */ (lb.querySelector('.lb-sats'));
+  let turno = 0, puesta = '', pies = /** @type {HTMLElement[]} */ ([]);
+
+  const escribir = (ficha) => {
+    const [d, a] = partesDe(ficha.fecha);
+    dia.innerHTML = `${d}<small>${a}</small>`;
+    sats.innerHTML = ficha.sats ? `+${entero(ficha.sats)}<small>sats</small>` : '';
+  };
+  const dibujar = (cual) => {
+    const {dice, html, gotas} = paginaAbierta(cual);
+    pop.innerHTML = html;
+    lb.querySelector('.lb-agua')?.remove();
+    if (gotas) lb.insertAdjacentHTML('beforeend', gotas);
+    lb.dataset.escena = cual;
+    lb.style.setProperty('--suelo', ESCENAS[cual].suelo);
+    lb.setAttribute('aria-label', dice);
+    pies = colocar(pop, cual);
+    puesta = cual;
+  };
+  const parar = () => { for (const a of lb.getAnimations({subtree: true})) if (!('animationName' in a)) a.cancel(); };
+  const mover = (e, de, a, dura, espera, curva) => e.animate([{transform: giro(de)}, {transform: giro(a)}], {duration: dura, delay: espera, easing: curva, fill: 'both'}).finished;
+
+  async function pon(ficha, sentido) {
+    const mio = ++turno;
+    parar();
+    if (sinMovimiento() || !raiz.checkVisibility?.() || document.hidden) {
+      if (puesta !== ficha.arte) dibujar(ficha.arte);
+      escribir(ficha);
+      return;
+    }
+    try {
+      if (puesta) {
+        // Se acuestan de adelante atrás, y la hoja gira sobre el lomo.
+        await Promise.all(pies.map((p, i) => mover(p, DE_PIE, ACOSTADA, 230, (pies.length - 1 - i) * 35, 'cubic-bezier(.5,0,.8,.5)')));
+        if (mio !== turno) return;
+        const vuelta = hoja.animate(
+          [{transform: `rotateY(${sentido < 0 ? -180 : 0}deg)`, opacity: 1}, {transform: `rotateY(${sentido < 0 ? 0 : -180}deg)`, opacity: 1}],
+          {duration: 420, easing: 'cubic-bezier(.4,.1,.4,1)'});
+        await new Promise((f) => setTimeout(f, 190));
+        if (mio !== turno) return;
+        dibujar(ficha.arte);
+        escribir(ficha);
+        for (const p of pies) p.style.setProperty('visibility', 'hidden');
+        await Promise.all([vuelta.finished, listas(pies)]);
+      } else {
+        dibujar(ficha.arte);
+        escribir(ficha);
+        for (const p of pies) p.style.setProperty('visibility', 'hidden');
+        await listas(pies);
+      }
+      if (mio !== turno) return;
+      for (const p of pies) p.style.removeProperty('visibility');
+      await Promise.all(pies.map((p, i) => mover(p, ACOSTADA, DE_PIE, 460, i * 85, 'cubic-bezier(.2,1.25,.4,1)')));
+      if (mio === turno) parar();
+    } catch (error) {
+      // Otra página pedida a mitad de esta cancela sus animaciones; la que manda es la última.
+      if (error.name !== 'AbortError') throw error;
+    }
+  }
+  // Con el ratón encima, el libro se ladea un poco: se ve que las láminas están de pie de verdad.
+  let cuadro = 0;
+  lb.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || !conAmbiente()) return;
+    const r = lb.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    cancelAnimationFrame(cuadro);
+    cuadro = requestAnimationFrame(() => { mesa.style.transform = `rotateX(${56 - y * 5}deg) rotateZ(${-x * 5}deg)`; });
+  });
+  lb.addEventListener('pointerleave', () => { cancelAnimationFrame(cuadro); mesa.style.removeProperty('transform'); });
+  return {pon};
+}

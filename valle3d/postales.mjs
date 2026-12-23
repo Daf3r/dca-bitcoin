@@ -1,6 +1,9 @@
 // Fotos del valle en 3D para las tarjetas de la app: `node postales.mjs <lista.json> <carpeta>`. Cada toma es
 // { nombre, an, al, dia, foto }, y `foto` es lo que recibe `cuadro` (montar.js): { t, p, o, fov, horas, altitud, anda },
 // más `junto` (contar desde un sitio) y `reparto` ({ osos, cosas, sin }: quién sale y quién no). Sale en PNG.
+// Con `capas` salen láminas sueltas con el fondo transparente, para el libro que se abre (laminas.py): cada una es { de, a } (de qué
+// distancia a qué distancia de la cámara), con `cielo` si es la del fondo, o { solo: [actores] } para recortar a los osos sin suelo.
+// Una lámina puede llevar su propia cámara (`p`, `o`, `fov`), también contada desde el centro del valle (`suelta`).
 import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -21,7 +24,7 @@ import { carpa } from './parada.js';
 import { altura, camino, enCamino } from './terreno.js';
 import { UTILERIA } from './utileria.js';
 import { luciernagas } from './visitas.js';
-let v, lienzo, armado, puestos = [];
+let v, lienzo, armado, puestos = [], puestosDe = [];
 const hechos = new Map();
 /** Lo que se lleva en la mano: algunas piezas se eligen primero y se arman después. */
 const enMano = (que, con) => { const o = { ...EN_MANO, ...EN_MANO_ANO, ...UTILERIA }[que](...con); return typeof o === 'function' ? o() : o; };
@@ -39,10 +42,11 @@ const cosa = ({ que, con = [], p = [0, 0, 0], r = [0, 0, 0], s = 1 }) => {
 function reparte({ osos = [], cosas = [], sin = [], vacio }) {
   for (const f of puestos) f();
   puestos = [];
+  puestosDe = [];
   for (const s of armado.osos.todos) if (sin === 'todos' || sin.includes(s.quien)) { const antes = s.obj.visible; s.obj.visible = false; puestos.push(() => { s.obj.visible = antes; }); }
   // «vacio»: tampoco lo que tienen al lado los osos (el farol de la cumbre).
   if (vacio) for (const c of armado.osos.grupo.children) if (!armado.osos.todos.some((s) => s.obj === c) && c.visible) { c.visible = false; puestos.push(() => { c.visible = true; }); }
-  const pon = (o, [x, y, z]) => { o.position.set(x, y ?? altura(x, z), z); armado.e.add(o); puestos.push(() => o.removeFromParent()); };
+  const pon = (o, [x, y, z]) => { o.position.set(x, y ?? altura(x, z), z); armado.e.add(o); puestosDe.push(o); puestos.push(() => o.removeFromParent()); };
   osos.forEach((q, i) => {
     const k = q.quien + i;
     if (!hechos.has(k)) hechos.set(k, oso(q.quien, { alto: q.alto ?? 3.4, fase: q.fase ?? i * 1.3 }));
@@ -60,7 +64,7 @@ function reparte({ osos = [], cosas = [], sin = [], vacio }) {
   });
   for (const c of cosas) { const g = cosa({ ...c, p: [0, 0, 0] }); pon(g, c.p); }
 }
-window.abre = async (an, al, dia) => {
+window.abre = async (an, al, dia, capas) => {
   v?.destruye();
   hechos.clear();
   puestos = [];
@@ -68,7 +72,8 @@ window.abre = async (an, al, dia) => {
   lienzo?.remove();
   lienzo = document.createElement('canvas');
   document.body.append(lienzo);
-  v = await montar(lienzo, { caja: () => [an, al], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia, alArmar: (a) => { armado = a; } });
+  const gl = capas ? lienzo.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: true }) : undefined;
+  v = await montar(lienzo, { caja: () => [an, al], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia, gl, alArmar: (a) => { armado = a; } });
 };
 // \`junto\`: la cámara y lo que mira, contados desde un sitio del valle («tu», un refugio) en vez de desde el centro.
 /** Una cabina del teleférico: se busca por cómo gira. */
@@ -91,11 +96,38 @@ window.toma = ({ junto, reparto = {}, ...q }) => {
     const d = junto === 'cabina' ? cabina() : v.donde(junto);
     q.p = q.p.map((n, i) => n + d[i]);
     q.o = q.o.map((n, i) => n + d[i]);
+    for (const c of q.capas ?? []) if (c.p && !c.suelta) for (const k of ['p', 'o']) c[k] = c[k].map((n, i) => n + d[i]);
     for (const x of [...(reparto.osos ?? []), ...(reparto.cosas ?? [])]) x.p = x.p.map((n, i) => (n === null ? null : n + d[i]));
   }
   reparte(reparto);
   v.cuadro(q);
-  return lienzo.toDataURL('image/png');
+  if (!q.capas) return lienzo.toDataURL('image/png');
+  const { e, r, cam } = armado, [cerca, lejos] = [cam.near, cam.far];
+  const laminas = q.capas.map(({ de = cerca, a = lejos, cielo = false, solo, p = q.p, o = q.o, fov = q.fov }) => {
+    cam.position.set(...p);
+    cam.fov = fov;
+    cam.lookAt(...o);
+    const vuelve = [], quita = (o) => { if (o.visible) { o.visible = false; vuelve.push(o); } };
+    const suyos = solo && new Set(solo.map((i) => puestosDe[i]));
+    for (const o of e.children) {
+      if (o.isLight) continue;
+      if (solo ? !suyos.has(o) : (puestosDe.includes(o) || (!cielo && o === e.children[0]) || (!cielo && (o === e.children[1] || o === e.children[2])))) quita(o);
+    }
+    // Los halos suman luz sobre lo de atrás: sin nada atrás serían cuadros negros. El agua no se deja cortar.
+    if (!cielo) e.traverse((o) => { if (o.material?.blending === T.AdditiveBlending || o.getReflectionCamera) quita(o); });
+    cam.near = de;
+    cam.far = a;
+    cam.updateProjectionMatrix();
+    r.setClearColor(0x000000, 0);
+    r.clear();
+    r.render(e, cam);
+    for (const o of vuelve) o.visible = true;
+    return lienzo.toDataURL('image/png');
+  });
+  cam.near = cerca;
+  cam.far = lejos;
+  cam.updateProjectionMatrix();
+  return laminas;
 };
 window.donde = (k) => v.donde(k);
 window.listo = true;`;
@@ -113,11 +145,12 @@ try {
   await p.waitForFunction(() => window.listo);
   let antes = '';
   for (const { nombre, an, al, dia = {}, foto, traza } of tomas) {
-    const clave = JSON.stringify([an, al, dia]);
-    if (clave !== antes) await p.evaluate(([w, h, d]) => window.abre(w, h, d), [an, al, dia]);
+    const clave = JSON.stringify([an, al, dia, Boolean(foto.capas)]);
+    if (clave !== antes) await p.evaluate(([w, h, d, c]) => window.abre(w, h, d, c), [an, al, dia, Boolean(foto.capas)]);
     antes = clave;
-    const url = await p.evaluate((q) => window.toma(q), foto);
-    await writeFile(resolve(carpeta, `${nombre}.png`), Buffer.from(url.split(',')[1], 'base64'));
+    const url = await p.evaluate((q) => window.toma(q), foto), guarda = (n, u) => writeFile(resolve(carpeta, `${n}.png`), Buffer.from(u.split(',')[1], 'base64'));
+    if (Array.isArray(url)) for (const [i, u] of url.entries()) await guarda(`${nombre}-${i}`, u);
+    else await guarda(nombre, url);
     if (traza) await writeFile(resolve(carpeta, `${nombre}.json`), JSON.stringify(await p.evaluate(([a, m, f]) => window.traza(a, m, f), [traza, [an, al], foto])));
   }
   console.log(`${tomas.length} fotos en ${resolve(carpeta)}`);

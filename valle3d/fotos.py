@@ -32,9 +32,7 @@ FOTOS = {
     **{f'recibo-{k}': (72, 1, 1, None) for k in 'compra venta traslado'.split()},
     **{f'estacion-{k}': (74, 1.1 if k == 'diciembre' else 1, 1, None) for k in 'flor lluvia viento diciembre'.split()},
     'guia-dia': (72, 1, 1, None), 'guia-tarde': (72, 1, 1, None), 'guia-noche': (72, 1.1, 1.02, None),
-    'recuerdo-primera': (70, 1, 1, None), 'recuerdo-campamento': (70, 1.06, 1, None), 'recuerdo-sendero': (70, 1, 1, None),
-    'recuerdo-racha': (72, 1.12, 1, None), 'recuerdo-lluvia': (70, .9, .72, None), 'recuerdo-bosque': (70, 1.08, 1.05, None),
-    'recuerdo-carta': (70, 1, 1, None), 'privado': (74, 1.12, 1.02, None),
+    'privado': (74, 1.12, 1.02, None),
     # El cuaderno de campo y su paseo de noche (fauna.json).
     **{f'fauna-{k}': (74, 1.16 if k in ('buho', 'luciernagas', 'cusuco') else 1.06 if k in ('conejo', 'rana') else 1, 1, None)
        for k in 'venado buho gallina colibri ardilla torogoz abeja mariposa perro gato bandada conejo rana luciernagas cusuco'.split()},

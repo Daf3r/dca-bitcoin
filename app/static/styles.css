@@ -14174,25 +14174,20 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
   padding-inline:clamp(10px,2vw,22px);
   grid-template-columns:minmax(0,1fr);
 }
+#dh-memoria { --rv-menta:color-mix(in srgb,var(--txt) 60%,#39bfb2); }
 #dh-memoria:not([hidden]) {
   display:grid; grid-template-columns:minmax(0,1fr);
   grid-template-areas:"cab" "arte" "ficha";
-  gap:10px; padding-block:16px 18px; container-type:inline-size;
+  gap:10px; padding:16px clamp(10px,2vw,22px) 18px; margin-bottom:18px; container-type:inline-size;
+  background:radial-gradient(ellipse at 28% 46%,color-mix(in srgb,var(--agua) 15%,transparent),transparent 58%),var(--plano); box-shadow:var(--realce),var(--canto-fino); border-radius:var(--tarjeta-radio);
 }
 #dh-memoria[aria-busy=true] .rv-ficha { visibility:hidden; }
 .rv-cab { grid-area:cab; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:0 3px; }
-.rv-cab h3, .rv-fecha .rv-titulo { margin:0; text-wrap:balance; overflow-wrap:anywhere; color:var(--txt); font:720 clamp(1.25rem,6.5cqi,2rem)/1.13 var(--serif); letter-spacing:-.045em; }
+.rv-cab h3 { margin:0; color:var(--txt); font:600 1.25rem/1.25 var(--serif); letter-spacing:-.01em; }
+.rv-fecha .rv-titulo { margin:0; text-wrap:balance; overflow-wrap:anywhere; color:var(--txt); font:720 clamp(1.25rem,6.5cqi,2rem)/1.13 var(--serif); letter-spacing:-.045em; }
 .rv-cab .rv-cuenta, .rv-fecha time { color:var(--rv-menta); font:730 .92rem/1.3 var(--sans); }
 .rv-cab .rv-cuenta { flex:none; white-space:nowrap; font-variant-numeric:tabular-nums; }
-.rv-paisaje {
-  grid-area:arte; width:100%; align-self:center; aspect-ratio:560/308; position:relative;
-  background:var(--s2); border-radius:17px; overflow:hidden; touch-action:pan-y pinch-zoom;
-}
-.rv-paisaje > svg { display:block; width:100%; height:100%; }
-.rv-paisaje::after {
-  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-  background:url("/grano.png"); opacity:.11; mix-blend-mode:soft-light;
-}
+.rv-paisaje { grid-area:arte; width:100%; align-self:center; touch-action:pan-y pinch-zoom; }
 .rv-ficha { grid-area:ficha; display:grid; justify-items:center; align-self:center; text-align:center; min-width:0; }
 .rv-fecha { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; width:100%; }
 #dh-memoria .dh-paso { color:var(--txt); background:transparent; border:0; border-radius:50%; }
@@ -14233,10 +14228,11 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
 #dh-memoria [data-abrir] {
   display:flex; align-items:center; justify-content:center; gap:9px; max-width:100%;
   padding:9px clamp(14px,7cqi,32px); min-height:var(--toque); cursor:pointer;
-  color:var(--naranja-osc); background:var(--naranja); border:0; border-radius:16px; font:760 1.03rem/1.25 var(--sans);
+  color:var(--txt); background:var(--esmalte); box-shadow:var(--realce); border:0; border-radius:16px; font:700 1rem/1.25 var(--sans);
 }
 #dh-memoria [data-abrir] svg { flex:none; }
-#dh-memoria [data-abrir]:is(:hover,:focus-visible) { background:color-mix(in srgb,var(--naranja) 76%,#fff); }
+#dh-memoria [data-abrir] svg { color:var(--tinta-oro); }
+@media (hover:hover) { #dh-memoria [data-abrir]:hover { color:var(--tinta-oro); } }
 #dh-v-linea > .dh-sec { border:0; border-radius:0; background:transparent; border-top:1px solid var(--rv-filete); }
 #dh-v-linea > .dh-sec > summary { min-height:max(56px,var(--toque)); padding:10px 32px 10px 4px; gap:6px; }
 /* La cuenta es un número corto: cabe al lado del título también en el teléfono. */
@@ -14246,7 +14242,7 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
 #dh-v-linea .dh-sec-t svg { flex:none; }
 #dh-v-linea .dh-n { font:750 1.02rem/1.1 var(--sans); padding:0; background:transparent; color:var(--rv-menta); white-space:normal; flex:0 1 auto; text-align:end; }
 @media(min-width:800px) {
-  #dh-memoria:not([hidden]) { grid-template-columns:53fr 47fr; grid-template-areas:"cab cab" "arte ficha"; gap:16px 3%; padding-block:22px; }
+  #dh-memoria:not([hidden]) { grid-template-columns:64fr 36fr; grid-template-areas:"arte cab" "arte ficha"; grid-template-rows:auto 1fr; gap:12px 3%; padding:20px 26px 22px 20px; }
   .rv-cab { justify-content:space-between; gap:22px; }
   .rv-rail { margin-block:19px; }
   .rv-ficha .rv-pie { margin-top:10px; }
@@ -14260,7 +14256,6 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
     & .rv-hoja { transform-origin:63px 28px; animation:rv-asentir 1.6s infinite alternate; }
     & .rv-guinos, & .rv-lumbre { animation:rv-encender 2.2s ease-in-out infinite alternate; }
     & .rv-gotas { animation:rv-lluvia 1.35s linear infinite; }
-    & .rv-lamina { animation:foto-respira 18s ease-in-out infinite alternate; }
     & .rv-humo { animation:rv-humo 4s ease-out infinite; }
     & .rv-senda { animation:rv-senda 1s linear infinite; }
   }
@@ -16523,13 +16518,6 @@ html[data-cielo="noche"] .foto-constancia { background-color: #26406b; backgroun
 .foto-observatorio { background-color: #20325f; background-image: url("foto-observatorio.webp"); }
 .foto-mercado { background-image: url("foto-mercado.webp"); }
 .foto-pelicula { background-image: url("foto-pelicula.webp"); }
-.foto-recuerdo-primera { background-image: url("foto-recuerdo-primera.webp"); }
-.foto-recuerdo-campamento { background-image: url("foto-recuerdo-campamento.webp"); }
-.foto-recuerdo-sendero { background-image: url("foto-recuerdo-sendero.webp"); }
-.foto-recuerdo-racha { background-color: #1d2a55; background-image: url("foto-recuerdo-racha.webp"); }
-.foto-recuerdo-lluvia { background-image: url("foto-recuerdo-lluvia.webp"); }
-.foto-recuerdo-bosque { background-image: url("foto-recuerdo-bosque.webp"); }
-.foto-recuerdo-carta { background-image: url("foto-recuerdo-carta.webp"); }
 #const-mirador { width: min(100%, 25rem); bottom: 6px; mask-image: linear-gradient(90deg, transparent 8%, #0004 30%, #000 56%), linear-gradient(#000 78%, transparent); mask-composite: intersect; }
 #const-mirador .cs-foto { background-position: 100% 50%; }
 #dh-hoy-lienzo { border-radius: 16px; overflow: clip; }
@@ -17568,4 +17556,70 @@ html[data-cielo="noche"] .vz-valle { background-image: url(/foto-franja-noche.we
 @media (max-width: 1199px) { #d-vistazo[open] { grid-template-rows: auto auto auto; } .vz-barra { grid-template-columns: minmax(0, 1fr) auto; } .vz-dia { grid-column: 1 / -1; grid-row: 2; } .vz-rejilla { grid-template: none / minmax(0, 1fr); } #d-vistazo .lienzo { height: 240px; } }
 @media (forced-colors: active) { .vz-guia { background: CanvasText; } .vz-punto { border: 3px solid CanvasText; } }
 
+/* 485 · El libro que se abre. Una mesa inclinada con dos páginas, y las láminas de pie, clavadas por abajo. Lo mueve libro-abierto.js, solo con
+   transformaciones. Las medidas van en cqw: el libro crece con su hueco y conserva el dibujo. */
+.lb { position: relative; container-type: inline-size; width: 100%; aspect-ratio: 100 / 70; perspective: 190cqw; perspective-origin: 50% -4%;
+  --papel: #fffaec; --papel2: #e9dcc0; --papel3: #d8c8a6; }
+html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c2b18c; }
+.lb i, .lb b { display: block; }
+.lb-mesa, .lb-pop { position: absolute; transform-style: preserve-3d; }
+.lb-mesa { left: 5%; right: 5%; top: 28cqw; height: 43cqw; transform: rotateX(56deg); transition: transform .35s cubic-bezier(.2, .7, .3, 1); }
+.lb-pop { inset: 0; }
+.lb-tapa { position: absolute; inset: -1.6cqw -2cqw -2cqw; border-radius: 2.2cqw; background: #0e4a52; box-shadow: 0 2.4cqw 4cqw #00141a59; transform: translateZ(-1.6cqw); }
+.lb-pag { position: absolute; top: 0; bottom: 0; width: 50%; color: #0e4a52; }
+.lb-izq { left: 0; border-radius: 1.6cqw .4cqw .4cqw 1.6cqw; background: linear-gradient(90deg, var(--papel) 78%, var(--papel2) 98%, var(--papel3)); box-shadow: -2px 3px 0 var(--papel2), -4px 6px 0 var(--papel), -6px 9px 0 var(--papel2); }
+.lb-der { right: 0; border-radius: .4cqw 1.6cqw 1.6cqw .4cqw; background: linear-gradient(270deg, var(--papel) 78%, var(--papel2) 98%, var(--papel3)); box-shadow: 2px 3px 0 var(--papel2), 4px 6px 0 var(--papel), 6px 9px 0 var(--papel2); }
+.lb-dia, .lb-sats { position: absolute; bottom: 4%; font: 700 5cqw/1 var(--serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.lb-dia { left: 6%; }
+.lb-sats { right: 6%; text-align: right; color: #9a3f14; font-size: 4.4cqw; }
+.lb :is(.lb-dia, .lb-sats) small { display: block; margin-top: .6cqw; font: 650 2.7cqw/1 var(--sans); letter-spacing: 0; opacity: .82; }
+.lb-suelo { position: absolute; inset: 0 2.5% 20%; opacity: .72; background: radial-gradient(120% 100% at 50% 0, var(--suelo) 62%, transparent 92%); }
+.lb-pie { position: absolute; left: calc(var(--x) * 100%); bottom: calc((1 - var(--z)) * 100%); width: calc(var(--an) * 100%); translate: -50% 0; transform-origin: 50% 100%; transform: rotateX(-78deg); }
+.lb-pie > i { background-size: 100% 100%; background-repeat: no-repeat; transform-origin: 50% 100%; }
+.lb-sombra { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--z) * 100% - 2.2cqw); width: calc(var(--an) * 108%); height: 4.4cqw; translate: -50% 0; background: radial-gradient(closest-side, #4b3a1c61, transparent); transform: translateZ(.05cqw); }
+.lb-hoja { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; opacity: 0; border-radius: .4cqw 1.6cqw 1.6cqw .4cqw; background: linear-gradient(90deg, var(--papel3), var(--papel) 24%); transform-origin: 0 50%; }
+.lb-agua { position: absolute; inset: 8% 11% auto; width: 78%; height: 40%; border-radius: 9cqw 9cqw 0 0; overflow: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"]:not([data-discreto], [data-oculta], [data-ligero], [data-reposo]) #dh-memoria[data-visible] .lb-actor > i { animation: lb-mece 5.4s ease-in-out infinite alternate; }
+}
+@keyframes lb-mece { 0%, 18% { transform: rotate(-.9deg); } 82%, 100% { transform: rotate(1.1deg); } }
+@media (forced-colors: active) { .lb-pag, .lb-hoja { border: 1px solid CanvasText; } }
+.lamina-bosque-0 { aspect-ratio: 1240/497; background-image: url("lamina-bosque-0.webp"); }
+.lamina-bosque-1 { aspect-ratio: 1240/424; background-image: url("lamina-bosque-1.webp"); }
+.lamina-bosque-2 { aspect-ratio: 585/429; background-image: url("lamina-bosque-2.webp"); }
+.lamina-campamento-0 { aspect-ratio: 1240/613; background-image: url("lamina-campamento-0.webp"); }
+.lamina-campamento-1 { aspect-ratio: 1240/568; background-image: url("lamina-campamento-1.webp"); }
+.lamina-campamento-2 { aspect-ratio: 543/662; background-image: url("lamina-campamento-2.webp"); }
+.lamina-campamento-3 { aspect-ratio: 518/565; background-image: url("lamina-campamento-3.webp"); }
+.lamina-carta-0 { aspect-ratio: 1240/462; background-image: url("lamina-carta-0.webp"); }
+.lamina-carta-1 { aspect-ratio: 1240/537; background-image: url("lamina-carta-1.webp"); }
+.lamina-carta-2 { aspect-ratio: 494/641; background-image: url("lamina-carta-2.webp"); }
+.lamina-cumbre-0 { aspect-ratio: 1240/497; background-image: url("lamina-cumbre-0.webp"); }
+.lamina-cumbre-1 { aspect-ratio: 1240/629; background-image: url("lamina-cumbre-1.webp"); }
+.lamina-cumbre-2 { aspect-ratio: 409/576; background-image: url("lamina-cumbre-2.webp"); }
+.lamina-cumbre-3 { aspect-ratio: 411/610; background-image: url("lamina-cumbre-3.webp"); }
+.lamina-cumbre-4 { aspect-ratio: 396/581; background-image: url("lamina-cumbre-4.webp"); }
+.lamina-lluvia-0 { aspect-ratio: 1240/462; background-image: url("lamina-lluvia-0.webp"); }
+.lamina-lluvia-1 { aspect-ratio: 1240/549; background-image: url("lamina-lluvia-1.webp"); }
+.lamina-lluvia-2 { aspect-ratio: 521/667; background-image: url("lamina-lluvia-2.webp"); }
+.lamina-muelle-0 { aspect-ratio: 1240/419; background-image: url("lamina-muelle-0.webp"); }
+.lamina-muelle-1 { aspect-ratio: 1240/448; background-image: url("lamina-muelle-1.webp"); }
+.lamina-muelle-2 { aspect-ratio: 541/629; background-image: url("lamina-muelle-2.webp"); }
+.lamina-nocturno-0 { aspect-ratio: 602/608; background-image: url("lamina-nocturno-0.webp"); }
+.lamina-primera-0 { aspect-ratio: 1240/506; background-image: url("lamina-primera-0.webp"); }
+.lamina-primera-1 { aspect-ratio: 1240/335; background-image: url("lamina-primera-1.webp"); }
+.lamina-primera-2 { aspect-ratio: 1240/500; background-image: url("lamina-primera-2.webp"); }
+.lamina-primera-3 { aspect-ratio: 292/356; background-image: url("lamina-primera-3.webp"); }
+.lamina-racha-0 { aspect-ratio: 1240/532; background-image: url("lamina-racha-0.webp"); }
+.lamina-racha-1 { aspect-ratio: 1240/348; background-image: url("lamina-racha-1.webp"); }
+.lamina-sendero-0 { aspect-ratio: 1240/480; background-image: url("lamina-sendero-0.webp"); }
+.lamina-sendero-1 { aspect-ratio: 1240/567; background-image: url("lamina-sendero-1.webp"); }
+.lamina-sendero-2 { aspect-ratio: 506/657; background-image: url("lamina-sendero-2.webp"); }
+.lamina-torre-0 { aspect-ratio: 1240/595; background-image: url("lamina-torre-0.webp"); }
+.lamina-torre-1 { aspect-ratio: 1232/648; background-image: url("lamina-torre-1.webp"); }
+.lamina-torre-2 { aspect-ratio: 491/590; background-image: url("lamina-torre-2.webp"); }
+.lamina-torre-3 { aspect-ratio: 474/576; background-image: url("lamina-torre-3.webp"); }
+.lamina-tren-0 { aspect-ratio: 1240/497; background-image: url("lamina-tren-0.webp"); }
+.lamina-tren-1 { aspect-ratio: 1240/356; background-image: url("lamina-tren-1.webp"); }
+.lamina-tren-2 { aspect-ratio: 545/660; background-image: url("lamina-tren-2.webp"); }
 :root { --fin-estilos: 1; }

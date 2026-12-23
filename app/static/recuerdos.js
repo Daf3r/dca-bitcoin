@@ -11,14 +11,19 @@ export function recuerdos(items, eventos) {
     if (!dias.has(c.fecha)) dias.set(c.fecha,[]);
     dias.get(c.fecha).push(c);
   }
-  const escenas = {primera:'primera',hito:'campamento',etapa:'sendero',paso:'sendero',pasos:'sendero',extra:'lluvia',racha:'racha',carta:'carta'};
+  const escenas = {primera:'primera',extra:'lluvia',racha:'racha',carta:'carta'};
+  // Cada campamento tiene su página: la cabaña, la torre del vigía y, de los diez millones en adelante, la cumbre. Las etapas se turnan
+  // tres sitios del valle, para que un libro con muchas no repita siempre el mismo.
+  const camino = ['sendero','muelle','tren'];
+  let vueltas = 0;
   const salida = [];
   for (const [posicion,e] of eventos.entries()) {
     if (e.clase==='hoy') continue;
     // Una venta posterior no borra el primer cruce. El orden del libro
     // resuelve también dos compras el mismo día y varias metas de una vez.
     const id = e.compra ?? (e.m && dias.get(e.fecha)?.find(c=>c.satsAcum>=e.m && c.satsAcum-c.sats<e.m)?.id);
-    const arte = escenas[e.clase] ?? (id==null?'bosque':'racha');
+    const arte = e.clase==='hito' ? (e.m>=1e7?'cumbre':e.m>=1e6?'torre':'campamento')
+      : ['etapa','paso','pasos'].includes(e.clase) ? camino[vueltas++%3] : escenas[e.clase] ?? (id==null?'bosque':'racha');
     salida.push({posicion,clase:e.clase,arte,fecha:e.fecha,titulo:e.titulo,meta:e.m,carta:e.carta,...orden.get(id)});
   }
   return salida;
@@ -28,6 +33,10 @@ const paisajes = {
   primera:'M12 21v-4M3 17l5-6H5l4-5H7l5-6 5 6h-2l4 5h-3l5 6Z',
   sendero:'M1 18l7-10 3 3 5-8 7 15-7-9-3 6-5-3Z',
   campamento:'M5 22V2q4-2 9 0t8 1v10q-4 1-8-1t-9 0',
+  torre:'M6 22l2-10h8l2 10h-3l-1-6h-4l-1 6ZM6 11V6h12v5ZM4 5l8-4 8 4Z',
+  cumbre:'M1 21 10 8l3 4 2-3 8 12ZM10 7V0l6 2-6 2Z',
+  muelle:'M2 16h20l-3 5H5ZM11 14V2l8 12Z',
+  tren:'M3 17V5h9v6h5V6h4v11ZM4 20a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M15 20a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
   racha:'M1 19v-5a11 10 0 0 1 22 0v5h-4a7 6 0 0 0-14 0ZM1 6v4M6 3v4M12 1v4M18 3v4M23 6v4',
   bosque:'M12 21V9m0 6L8 9m4 3 4-5M4 12Q0 4 8 4q4-7 9-1 9 0 5 9-3 6-10 4-8 3-8-4Z',
   lluvia:'M1 13a11 10 0 0 1 22 0q-3-3-6 0-5-3-10 0-3-3-6 0M12 1v18q3 5 5-1',
@@ -54,15 +63,16 @@ function paradas(fila,lista,i) {
   }));
 }
 
-export function presentar(raiz,lista,postal,abrir) {
+export function presentar(raiz,lista,abrirLibro,abrir) {
   const anterior=raiz.querySelector('[data-anterior]'), siguiente=raiz.querySelector('[data-siguiente]');
   const camino=raiz.querySelector('input'), boton=raiz.querySelector('[data-abrir]');
   const dia=raiz.querySelector('time'), arte=raiz.querySelector('.rv-paisaje');
-  const fila=raiz.querySelector('.rv-hitos');
+  const fila=raiz.querySelector('.rv-hitos'), libro=abrirLibro(arte);
   let actual;
   function ir(i) {
     const ficha=lista[i];
     if(!ficha||i===actual)return;
+    const sentido=i-(actual??i);
     actual=i;
     anterior.disabled=i===0;
     siguiente.disabled=i===lista.length-1;
@@ -77,10 +87,7 @@ export function presentar(raiz,lista,postal,abrir) {
     raiz.querySelector('.rv-pie').textContent=leyenda;
     camino.setAttribute('aria-valuetext',[cuenta,dia.textContent,ficha.titulo,leyenda].filter(Boolean).join(' · '));
     boton.querySelector('span').textContent=ficha.id!=null?'Ver comprobante':ficha.carta!=null?'Leer la carta':'Ver en la línea';
-    if (arte.dataset.escena!==ficha.arte) {
-      arte.innerHTML=postal(ficha.arte);
-      arte.dataset.escena=ficha.arte;
-    }
+    libro.pon(ficha,sentido);
   }
   function avanzar(delta) {
     ir(actual+delta);

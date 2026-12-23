@@ -142,5 +142,6 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [480-el-voceador.md](campamentos/480-el-voceador.md): **el periódico del domingo**: quién lo vende, quién lo lee, a qué hora y cómo abre el Diario.
 - [481-el-baul-de-lo-anulado.md](campamentos/481-el-baul-de-lo-anulado.md): **dónde se ve lo que se anuló**: quién lo ve, qué enseña, por qué «Volver a anotar» no guarda nada y por qué no hay motivo.
 - [482-la-tormenta-se-ve-venir.md](campamentos/482-la-tormenta-se-ve-venir.md): **el rato antes de la lluvia** en el valle en 3D: el frente que cruza el lago, su luz, su viento y lo que pasa en la plaza.
+- [485-el-libro-que-se-abre.md](campamentos/485-el-libro-que-se-abre.md): **los recuerdos como un libro desplegable** con el valle dentro: qué página toca, cómo se pasa la hoja y cómo se hacen las láminas.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).
