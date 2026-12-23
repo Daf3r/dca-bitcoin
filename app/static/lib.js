@@ -1384,7 +1384,7 @@ export function repisas(movs) {
     meses.set(mes, sacos);
     sacos.push({ clave: m.clave, fecha: m.fecha, sats: m.sats, venta: m.tipo === 'venta', talla: Math.min(1, Math.max(0.42, 0.84 * Math.cbrt(m.sats / vara))) });
   }
-  const viejoPrimero = van.length > 1 && van[0].fecha < van.at(-1).fecha;
+  const viejoPrimero = (van[0]?.fecha ?? '') < (van.at(-1)?.fecha ?? '');
   return [...meses].map(([mes, sacos]) => {
     if (!viejoPrimero) sacos.reverse();
     const ventas = sacos.filter((s) => s.venta).length, compras = sacos.length - ventas;
