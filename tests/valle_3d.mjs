@@ -16,6 +16,9 @@ assert.equal(momentoDelDia('tp-lluvia', '2027-09-07', 15), 'tp-lluvia', 'si llue
 assert.equal(momentoDelDia('d-flores', '2027-11-01', 9), 'd-flores', 'la fiesta del calendario manda');
 assert.equal(momentoDelDia('pupusas', '2027-11-01', 18), 'calabiuza');
 assert.equal(momentoDelDia('siesta', '2027-03-02', 13), 'siesta');
+assert.equal(momentoDelDia('fresca', '2027-03-02', 17, true), 'cumple');
+assert.equal(momentoDelDia('siesta', '2027-03-02', 13, true), 'siesta', 'el pastel, por la tarde');
+assert.equal(momentoDelDia('tp-lluvia', '2027-03-02', 17, true), 'tp-lluvia');
 const seco = tiempoDelValle({ tiempo: 'despejado', viento: 'calma', arcos: '0', suelo: '' });
 assert.ok(seco.lluvia === 0 && seco.gris === 0 && seco.charcos === 0 && seco.arco === 0);
 const agua = tiempoDelValle({ tiempo: 'aguacero', viento: 'fuerte', arcos: '0', suelo: 'saltos' });

@@ -25,8 +25,9 @@ export function fechaEspecial(f, h) {
 }
 /** Los turnos que mandan sobre estas fechas: la lluvia y todo lo que el calendario de la app ya cuenta ese día (fiestas y visitas). */
 const MANDA = /^(tp-lluvia|tp-charcos|vi-|sr-|ss-|sg-|m10-|p1[457]-|ag-|n1-|d-|i12-|nb-|f31-|n25-|e[16]-|desfile$)/;
-/** Lo que se cuenta en la plaza: el turno de la app o, si no es de fiesta, el momento de la fecha. */
-export const momentoDelDia = (turno, f, h) => (MANDA.test(turno ?? '') ? turno : fechaEspecial(f, h) || turno);
+/** Lo que se cuenta en la plaza: el turno de la app o, si no es de fiesta, el pastel de quien cumple hoy (de 15:00 a 21:00) o el momento de la fecha.
+ * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] */
+export const momentoDelDia = (turno, f, h, cumple = false) => (MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || turno);
 
 const LLUEVE = { llovizna: 0.4, lluvia: 0.7, aguacero: 1 };
 /** El tiempo que hace, de 0 a 1 cada cosa, a partir de lo que `cielo.js` deja en `<html>`. */

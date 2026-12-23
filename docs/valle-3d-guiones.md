@@ -234,6 +234,9 @@ Salen a la misma hora que en la escena dibujada (`cielo.js: turnoFiesta`).
 | `fotografo` | Todos posan y él mira por la cámara de cajón | que la foto quede en el tablón |
 | `boda` | Los novios bajo el arco de flores, papelillos, música y banderines | el ramo que vuela |
 
+### Los árboles en flor · `vegetacion.js: florece`
+Siguen a `data-flor` de `cielo.js`. En **febrero** florece el maquilishuat, junto al tablón de la plaza, y con él casi la mitad de los árboles redondos del valle; hay pétalos al pie y el viento trae otros a la plaza. En **abril** es el árbol de fuego, en rojo. El resto del año es un árbol verde más. Se puede mejorar: que la alfombra de pétalos crezca de un día a otro.
+
 ### Fechas que solo tienen escena en 3D · `app/static/fechas-3d.js`
 La escena dibujada no las cuenta. Una fiesta, una visita o la lluvia de ese día mandan sobre ellas.
 
@@ -245,6 +248,7 @@ La escena dibujada no las cuenta. Una fiesta, una visita o la lluvia de ese día
 | `amistad` | 14 de febrero, 8:00 a 20:00 | Banderines de corazones, tarjetas y abrazos | tarjetas al tablón |
 | `lectura` | 23 de abril, 8:00 a 13:00 | Cada quien con su libro, a la sombra de la ceiba | intercambiar libros |
 | `cruz` | 3 de mayo, 7:00 a 18:00 | La cruz de mayo con papel de China y fruta | frutas que se llevan |
+| `cumple` | el cumpleaños de cada quien, 15:00 a 21:00 | Mesa con pastel de dos pisos, banderines y regalos: cantan, la osezna sopla las velas y todos aplauden (18 s la vuelta) | el nombre en el pastel |
 | `pizza` | 22 de mayo, 11:00 a 20:00 | Las dos pizzas de 2010, en mantel de cuadros | diez mil granos de maíz |
 | `arbol` | 21 de junio, 7:00 a 13:00 | Siembran un arbolito y la osezna lo riega | que quede sembrado y crezca |
 | `maestro` | 22 de junio, 7:00 a 13:00 | Flores y manzana para la maestra | dibujos |

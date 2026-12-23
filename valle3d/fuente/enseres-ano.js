@@ -4,6 +4,7 @@ import * as T from 'three';
 import { halos } from './camino.js';
 import { arma, enCapa, vapor } from './enseres.js';
 import { mate, U } from './materiales.js';
+import { regalo } from './navidad.js';
 import { PISO } from './pueblo.js';
 import { mezcla, Modelo, semilla } from './util.js';
 
@@ -444,7 +445,7 @@ export function flores(donde) {
   return enCapa(arma(m));
 }
 /** Papelillos de colores que caen sobre la plaza. `fuerza`, de 0 a 1. */
-export function papelillos(fuerza, tonos = [NARANJA, ORO, CREMA, TEAL, '#e8573c', '#ffd98a']) {
+export function papelillos(fuerza, tonos = [NARANJA, ORO, CREMA, TEAL, '#e8573c', '#ffd98a'], petalo = false) {
   const n = 340, az = semilla(8), g = new T.InstancedBufferGeometry(), k = [], c = [], C = tonos.map((x) => new T.Color(x));
   g.setAttribute('position', new T.BufferAttribute(new Float32Array([-0.5, -0.28, 0, 0.5, -0.28, 0, 0.5, 0.28, 0, -0.5, 0.28, 0]), 3));
   g.setIndex([0, 1, 2, 0, 2, 3]);
@@ -454,12 +455,12 @@ export function papelillos(fuerza, tonos = [NARANJA, ORO, CREMA, TEAL, '#e8573c'
   g.instanceCount = n;
   const m = new T.Mesh(g, new T.ShaderMaterial({
     side: T.DoubleSide, uniforms: { ...U, uFuerza: fuerza },
-    vertexShader: `attribute vec4 k; attribute vec3 c; uniform float uTiempo, uFuerza; varying vec3 vC; varying float vS;
+    vertexShader: `attribute vec4 k; attribute vec3 c; uniform float uTiempo, uFuerza; varying vec3 vC; varying float vS; varying vec2 vQ;
       mat3 gira(vec3 a){ vec3 s = sin(a), q = cos(a); return mat3(q.y*q.z, q.y*s.z, -s.y, s.x*s.y*q.z - q.x*s.z, s.x*s.y*s.z + q.x*q.z, s.x*q.y, q.x*s.y*q.z + s.x*s.z, q.x*s.y*s.z - s.x*q.z, q.x*q.y); }
       void main(){ float u = fract(uTiempo*(.11 + .06*k.x) + k.y), t = uTiempo*(2.4 + k.z*2.4) + k.x*40.;
         vec3 p = vec3(mix(-59., -15., k.z) + sin(t*.5)*.9, mix(13., .5, u), mix(96., 116., k.x) + cos(t*.4)*.6); mat3 R = gira(vec3(t, t*.6, t*.8));
-        vC = c; vS = .7 + .3*abs((R*vec3(0., 0., 1.)).y); gl_Position = projectionMatrix*viewMatrix*vec4(p + R*(position*.30*step(k.w, uFuerza)*smoothstep(0., .08, u)*smoothstep(1., .96, u)), 1.); }`,
-    fragmentShader: `varying vec3 vC; varying float vS; uniform float uNoche; void main(){ gl_FragColor = vec4(vC*vS*mix(1.08, .72, uNoche), 1.); ${FIN} }`,
+        vC = c; vQ = position.xy/vec2(.5, .28); vS = .7 + .3*abs((R*vec3(0., 0., 1.)).y); gl_Position = projectionMatrix*viewMatrix*vec4(p + R*(position*.30*step(k.w, uFuerza)*smoothstep(0., .08, u)*smoothstep(1., .96, u)), 1.); }`,
+    fragmentShader: `varying vec3 vC; varying float vS; varying vec2 vQ; uniform float uNoche; void main(){ ${petalo ? 'if (length(vec2(vQ.x, vQ.y*(1.35 - .5*vQ.x))) > 1.) discard;' : ''} gl_FragColor = vec4(vC*vS*mix(1.08, .72, uNoche), 1.); ${FIN} }`,
   }));
   m.frustumCulled = false;
   return enCapa(m);
@@ -560,6 +561,42 @@ export function pizzas() {
   for (const [x, z, c] of [[-0.1, 0.5, '#e8505a'], [0.1, -0.5, '#ffb13d'], [2.8, 0.6, '#5fb56a'], [-2.8, -0.5, '#4f9fd6']]) m.torno([[0, 0], [0.12, 0], [0.16, 0.34], [0.13, 0.34], [0, 0.3]], c, { x, y, z, n: 16 });
   const G = arma(m);
   G.add(vapor(-1.5, 1.4, 0, 6), vapor(1.5, 1.4, 0, 6));
+  return enCapa(G);
+}
+/** La mesa del cumpleaños: el pastel de dos pisos con sus velas, vasos y regalos al pie. `userData.llamas`: lo que se apaga al soplar. */
+export function pastel() {
+  const m = new Modelo(), v = new Modelo(), L = 4.6, H = 1.2, W = 2.1, y = H + 0.08, llamas = [], pano = '#fff1d6';
+  for (const x of [-L / 2 + 0.3, L / 2 - 0.3]) for (const z of [-W / 2 + 0.2, W / 2 - 0.2]) m.bloque(0.16, H, 0.16, MAD, { x, y: H / 2, z, r: 0.03 });
+  // El mantel, con ondas de colores en la caída.
+  m.bloque(L + 0.1, 0.08, W + 0.1, pano, { y: H + 0.04, r: 0.03 });
+  for (const s of [-1, 1]) m.bloque(L + 0.1, 0.42, 0.05, pano, { y: H - 0.15, z: s * (W / 2 + 0.03), r: 0.02 }).bloque(0.05, 0.42, W + 0.1, pano, { x: s * (L / 2 + 0.03), y: H - 0.15, r: 0.02 });
+  const ondas = 12;
+  for (let i = 0; i < ondas; i++) for (const s of [-1, 1]) m.cil(L / ondas / 2, L / ondas / 2, 0.07, [ROSA2, TEAL, ORO, '#8a5fd0'][i % 4], { x: -L / 2 + (i + 0.5) * (L / ondas), y: H - 0.36, z: s * (W / 2 + 0.045), rx: PI / 2, n: 18 });
+  // El pastel: bandeja, dos pisos, crema que chorrea y fresas.
+  m.cil(1.02, 1.02, 0.05, '#dfe7ee', { y: y + 0.02, n: 40 });
+  for (const [r, a, h, c] of [[0.86, 0.05, 0.52, '#f7a8c6'], [0.55, 0.57, 0.46, '#fff4de']]) {
+    m.torno([[0, a], [r, a], [r, a + h - 0.07], [r - 0.07, a + h], [0, a + h]], c, { y, n: 44 });
+    const n = Math.round(r * 18), tapa = c === '#fff4de' ? '#f7a8c6' : '#fffaf0';
+    m.torno([[0, a + h + 0.045], [r - 0.06, a + h + 0.045], [r + 0.025, a + h - 0.02], [r + 0.02, a + h - 0.08], [0, a + h - 0.08]], tapa, { y, n: 44 });
+    for (let i = 0; i < n; i++) m.pon(new T.CapsuleGeometry(0.075, 0.1 + 0.1 * (i % 3 === 0) + 0.05 * (i % 2), 4, 8), tapa, { x: cos((i / n) * 2 * PI) * r, y: y + a + h - 0.13, z: sin((i / n) * 2 * PI) * r });
+    for (let i = 0; i < n; i++) m.esfera(0.065, i % 2 ? '#ffffff' : ORO, { x: cos((i / n) * 2 * PI) * (r + 0.03), y: y + a + 0.06, z: sin((i / n) * 2 * PI) * (r + 0.03), n: 9 });
+  }
+  for (let i = 0; i < 9; i++) { const a = (i / 9) * 2 * PI; m.pon(new T.SphereGeometry(0.095, 10, 8), ROJO, { x: cos(a) * 0.71, y: y + 0.66, z: sin(a) * 0.71, sy: 1.15 }).pon(new T.ConeGeometry(0.05, 0.05, 6), VERDE, { x: cos(a) * 0.71, y: y + 0.77, z: sin(a) * 0.71 }); }
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * 2 * PI + 0.26, x = cos(a) * 0.34, z = sin(a) * 0.34, a0 = y + 1.06;
+    m.cil(0.035, 0.035, 0.34, [TEAL, ORO, ROSA2][i % 3], { x, y: a0 + 0.17, z, n: 10 });
+    v.torno([[0, 0], [0.045, 0.045], [0.05, 0.09], [0.025, 0.17], [0, 0.25]], '#ffe7a8', { x, y: a0 + 0.36, z, n: 8 });
+    llamas.push([x, a0 + 0.48, z, 0.9]);
+  }
+  for (const [x, z, c] of [[-1.75, 0.55, '#e8505a'], [-1.45, -0.5, '#ffb13d'], [1.7, 0.5, '#5fb56a'], [1.4, -0.55, '#4f9fd6']]) m.torno([[0, 0], [0.12, 0], [0.16, 0.34], [0.13, 0.34], [0, 0.3]], c, { x, y, z, n: 16 });
+  // Los regalos esperan al pie de la mesa.
+  regalo(m, 3.05, 0, 0.35, 1.0, 0.8, 0.9, TEAL, CREMA, 0.25);
+  regalo(m, 2.95, 0.8, 0.35, 0.62, 0.5, 0.58, ROSA2, ORO, -0.15);
+  regalo(m, -3.0, 0, 0.3, 0.86, 0.96, 0.82, '#8a5fd0', ORO, -0.2);
+  const G = arma(m), luz = arma(new Modelo(), v);
+  luz.add(halos(llamas, '#ffb04a', 0.6));
+  G.add(luz);
+  G.userData.llamas = luz;
   return enCapa(G);
 }
 /** El arbolito recién sembrado, con su tierra y su tutor. */

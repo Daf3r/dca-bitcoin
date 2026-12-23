@@ -143,7 +143,7 @@ try{
       assert.equal(await p.locator('#ca-lista [data-dia=millon]').count(),1);
       await p.locator('#ca-lista [data-dia=millon]').click();
       assert.match(await p.innerText('#ca-titulo'),/1,000,000/);
-      assert.equal(await obra.locator('.ca-globo').count(),1);
+      assert.equal(await obra.locator('.foto-fiesta-millon').count(),1);
       await foto(obra,'almanaque-millon');
       const fiesta={...ok,bloque:{altura:1050001,ts},millon:null,hoy:[halving,halving]};
       await nodo(fiesta);

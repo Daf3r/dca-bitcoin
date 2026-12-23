@@ -18,6 +18,7 @@ import { TABLON, tablon } from './tablon.js';
 import { ESTACION, teleferico } from './teleferico.js';
 import { altura, enCamino, mallaTerreno, rellanos } from './terreno.js';
 import { tren, viaducto } from './tren.js';
+import { papelillos } from './enseres-ano.js';
 import { DIARIO } from './guiones.js';
 import { MOMENTO, momentos } from './momentos.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
@@ -161,7 +162,7 @@ export async function montar(lienzo, op) {
   }
 
   // ── La época: se arma la primera vez que hace falta; el resto del año no pesa ──
-  let dia = {}, nav = null, mom = null, cielos = null;
+  let dia = {}, nav = null, mom = null, cielos = null, petalos = null;
   const fiesta = { value: 0 }, ancho = { value: new T.Vector2(-165, 130) };
   /**
    * Lo que toca hoy: `cohetes`, de 0 a 1, entra poco a poco; `turno`, el momento del pueblo (cielo.js); `tren` y `reyes`, lo que dura días;
@@ -183,6 +184,10 @@ export async function montar(lienzo, op) {
       ajustaNav();
       e.add(nav);
     }
+    veg.userData.florece(dia.flor);
+    // En febrero el viento trae pétalos hasta la plaza.
+    if (dia.flor === 'maquilishuat' && !petalos) { petalos = papelillos({ value: 0.13 }, ['#ff9ccb', '#ffc4de', '#ff86bb'], true); sinEspejo(petalos); e.add(petalos); }
+    if (petalos) petalos.visible = dia.flor === 'maquilishuat' && !dia.tiempo?.lluvia;
     const momento = momentoDe(dia);
     if ((momento || dia.navidad) && !mom) {
       mom = momentos(osos, FOTO);

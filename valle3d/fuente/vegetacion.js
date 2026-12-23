@@ -36,6 +36,34 @@ function redondo(semi) {
   }
   return m.geometria();
 }
+/** El maquilishuat (y en abril el árbol de fuego): tronco de varias ramas y copa ancha, casi toda flor. */
+function florido() {
+  const m = new Modelo(), az = semilla(12);
+  m.tubo([[0, -0.2, 0], [0.06, 0.7, 0], [0.02, 1.35, 0]], (t) => 0.21 - 0.07 * t, '#8a6a58', { n: 9, tramos: 7 });
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.047 + 0.3, r = 0.86 + az() * 0.2, y = 2.3 + az() * 0.36;
+    m.tubo([[0.02, 1.1 + i * 0.05, 0], [Math.cos(a) * r * 0.45, 1.72, Math.sin(a) * r * 0.45], [Math.cos(a) * r, y, Math.sin(a) * r]], (t) => 0.1 - 0.06 * t, '#8a6a58', { n: 6, tramos: 6 });
+    follaje(m, Math.cos(a) * r, y, Math.sin(a) * r, 0.6 + az() * 0.14, ['#c9b6c4', '#ffffff'], i);
+    follaje(m, Math.cos(a + 0.5) * r * 0.62, y + 0.42, Math.sin(a + 0.5) * r * 0.62, 0.5 + az() * 0.1, ['#d8c8d2', '#ffffff'], i + 2);
+  }
+  follaje(m, 0, 2.95, 0, 0.66, ['#d8c8d2', '#ffffff'], 1);
+  return m.geometria();
+}
+/** Los pétalos caídos al pie: hojitas planas, más juntas cerca del tronco. */
+function petalos(n, radio) {
+  const g = new T.CircleGeometry(0.13, 5).rotateX(-Math.PI / 2).scale(1, 1, 0.62), im = new T.InstancedMesh(g, mate({ vertexColors: false }), n), az = semilla(77);
+  for (let i = 0; i < n; i++) {
+    const a = az() * 6.283, r = radio * Math.sqrt(az()) * (0.35 + 0.65 * az()), x = FLOR[0] + Math.cos(a) * r, z = FLOR[1] + Math.sin(a) * r;
+    im.setMatrixAt(i, M.compose(V.set(x, altura(x, z) + 0.09, z), Q.setFromEuler(E.set((az() - 0.5) * 0.3, az() * 6.283, (az() - 0.5) * 0.3)), S.setScalar(0.8 + az() * 0.7)));
+  }
+  im.receiveShadow = true;
+  im.visible = false;
+  return im;
+}
+/** Dónde crece el maquilishuat: detrás de la última casa, entre la plaza y el sendero. */
+export const FLOR = [-15.4, 95.6];
+/** Los colores de cada floración. */
+const FLORES = { maquilishuat: ['#ff93c4', '#ffb0d6', '#ff7fb6'], fuego: ['#ff5a30', '#ff7a35', '#f0452a'] };
 function mata(sola) {
   const m = new Modelo();
   follaje(m, 0, 0.3, 0, 0.62, ['#93a493', '#ffffff'], 1, true);
@@ -109,6 +137,7 @@ export function vegetacion() {
     return true;
   };
   const VERDES = ['#5f9f52', '#6fae58', '#4f9160', '#83b85c', '#569a6c'], OTONO = ['#ffb53d', '#f5a02e', '#ffc85c'];
+  ocupado.push([FLOR[0], FLOR[1], 3.4]);
   // Nada tapa el camino, el río ni los refugios vistos desde la portada.
   const vistos = [...camino.filter((_, i) => i % 2 === 0).map((n) => [n.p, 17]), ...rioAlto.filter((_, i) => i % 3 === 0).map((n) => [n.p, 6]), ...rioBajo.filter((_, i) => i % 3 === 0).map((n) => [n.p, 6]), ...Array.from({ length: 60 }, (_, i) => { const p = enVia(i / 59); return [new T.Vector3(p.x, p.y - 1.5, p.z), 14]; }), ...[-1, 2, 4].map((k) => [new T.Vector3(-39.5, VIA + k, 22.6), 26]), ...Object.values(rellanos).flatMap((p) => [[p, 26], [new T.Vector3(p.x, p.y + 3, p.z), 26]])].map(([p, m]) => [...aLienzo(p), OJO.z - p.z, m]);
   const tapa = (x, y, z, ancho, alto) => {
@@ -205,10 +234,23 @@ export function vegetacion() {
   for (const l of [pinos, cerca, ...arboles]) quita(l, 1, 4.6);
   for (const l of [matas, ...piedras, mag]) quita(l, 0.7, 1);
   for (const l of [hierbas, flores]) quita(l, -0.9, 0.3);
-  const pi = mate(), ho = hojasMate(), nor = hojasMate(), menudo = [siembra(mata(), ho, matas), siembra(mata(true), ho, cafe, { ladeo: 0.4 }), siembra(maguey(), nor, mag)];
-  G.add(...menudo, siembra(pino(9), ho, pinos), siembra(pino(9), ho, cerca), ...arboles.map((l, i) => siembra(redondo(i * 2 + 1), ho, l)), siembra(junco(), nor, juncos, { capa: 0 }), ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
+  const pi = mate(), ho = hojasMate(), nor = hojasMate(), copas = arboles.map((l, i) => siembra(redondo(i * 2 + 1), ho, l)), arbol = siembra(florido(), ho, [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
+  const menudo = [siembra(mata(), ho, matas), siembra(mata(true), ho, cafe, { ladeo: 0.4 }), siembra(maguey(), nor, mag)];
+  G.add(...menudo, siembra(pino(9), ho, pinos), siembra(pino(9), ho, cerca), ...copas, siembra(junco(), nor, juncos, { capa: 0 }), ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
   const h = siembra(hierba(), nor, hierbas, { sombra: false, capa: 1 }), f = siembra(flor(), nor, flores, { sombra: false, capa: 1 });
-  G.add(h, f);
+  G.add(h, f, arbol, suelo);
+  let florea = '';
+  /** Febrero en rosa y abril en rojo: el maquilishuat de la plaza y casi la mitad de los árboles redondos del valle. */
+  G.userData.florece = (cual = '') => {
+    if (cual === florea) return;
+    florea = cual;
+    const tonos = FLORES[cual];
+    copas.forEach((im, k) => { arboles[k].forEach((l, i) => im.setColorAt(i, C.set(tonos && (i * 7 + k) % 5 < 2 ? tonos[i % 3] : l[4]))); im.instanceColor.needsUpdate = true; });
+    arbol.setColorAt(0, C.set(tonos ? tonos[0] : VERDES[1]));
+    arbol.instanceColor.needsUpdate = true;
+    suelo.visible = Boolean(tonos);
+    if (tonos) suelo.material.color.set(tonos[1]);
+  };
   G.userData.menudo = menudo;
   G.userData.troncos = [...pinos, ...cerca, ...arboles.flat()];
   G.userData.pinos = [...pinos, ...cerca].map(([x, y, z, s]) => ({ x, y, z, s }));

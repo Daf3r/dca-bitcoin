@@ -3,7 +3,7 @@
 // Lo cuenta, con sus porqués, docs/valle-3d-guiones.md.
 import * as T from 'three';
 import { EN_MANO, escalera, mesa, olla, pelota } from './enseres.js';
-import { alfombra, arbolito, arco, banderines, bloques, brasero, cafe, camara, carrito, chapoteo, cine, comal, cruzDeMayo, dulces, EN_MANO_ANO as M, flores, hilo, monedon, papelillos, pinata, piscucha, pizzas, tambor, TIRAS, velitas, voladores } from './enseres-ano.js';
+import { alfombra, arbolito, arco, banderines, bloques, brasero, cafe, camara, carrito, chapoteo, cine, comal, cruzDeMayo, dulces, EN_MANO_ANO as M, flores, hilo, monedon, papelillos, pastel, pinata, piscucha, pizzas, tambor, TIRAS, velitas, voladores } from './enseres-ano.js';
 import { canastos, chispitas, hamaca, pan, pizarra, trompos } from './enseres-dia.js';
 import { TOMA as V } from './gestos.js';
 import { MUELLE } from './laguna.js';
@@ -21,7 +21,7 @@ export const MOMENTO_ANO = {
   'n1-cuelga': 'cuelga', 'n1-plaza': 'elotes', 'n1-pinata': 'pinata', 'n1-dulces': 'dulces', 'd-flores': 'difuntos', 'd-vuelven': 'difuntos', 'd-velitas': 'velitas', 'i12-iglesia': 'domingo',
   'tp-mangos': 'mangos', 'p17-hombros': 'padre', 'vi-telescopio': 'telescopio', 'vi-boda': 'boda', 'vi-globos': 'globos', 'vi-fotografo': 'fotografo', 'vi-cine': 'cine', 'vi-paletero': 'paletero',
   // Las fechas que solo tienen escena aquí llegan ya con el nombre de su momento (app/static/fechas-3d.js).
-  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos'].map((k) => [k, k])),
+  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'cumple'].map((k) => [k, k])),
 };
 /** Los turnos de un día cualquiera. Van después del ánimo del precio: si la semana se mueve, manda él. */
 export const DIARIO = { alba: 'amanece', amanece: 'amanece', manana: 'clases', mercado: 'mercado', siesta: 'siesta', tarde: 'trompo', vuelta: 'trompo', fresca: 'fresca' };
@@ -262,7 +262,7 @@ export function delAnio({ pieza, lleva, farolito, copas, mano, brinda, canta, pa
       lleva: () => ['osezna', 'osezno'].map((q) => lleva(q, 'elote', 1, M.elote, V.vaso)),
     }),
     patria: () => ({
-      estan: { osezna: [-35.6, 104.8, 0.2, ondea(0)], osezno: [-32.4, 104.9, -0.2, ondea(1.5)], maestra: [-28.8, 102.6, -0.3, ondea(3)], abuela: [-38.6, 101.2, 0.2, ondea(4)], cartero: [-32.9, 102.8, 0, aplaude(1)] },
+      estan: { osezna: [-34.9, 104.8, 0.2, ondea(0)], osezno: [-31.2, 104.9, -0.2, ondea(1.5)], maestra: [-28.4, 102.6, -0.3, ondea(3)], abuela: [-39.4, 101.4, 0.3, ondea(4)], panadera: [-36.6, 101.2, 0.15, aplaude(2)], cartero: [-33.0, 101.6, 0, aplaude(1)] },
       saca: () => [adorna('patria')],
       lleva: () => ['osezna', 'osezno', 'maestra', 'abuela'].map((q) => lleva(q, 'banderita', 1, M.banderita(), V.vara)),
     }),
@@ -412,6 +412,23 @@ export function delAnio({ pieza, lleva, farolito, copas, mano, brinda, canta, pa
       saca: () => [pieza('pizzas', pizzas, -34.4, PISO, 104.4)],
       lleva: () => ['abuela', 'cartero', 'maestra', 'globero', 'osezna', 'osezno'].map((q) => lleva(q, 'rebanada', 1, M.rebanada, V.vaso)),
     }),
+    // El cumpleaños de alguien de la familia: cantan, la osezna sopla las velas y todos aplauden. Dieciocho segundos la vuelta.
+    cumple: () => {
+      const p = pieza('pastel', pastel, -34.4, PISO, 104.2), canta1 = (f) => (t, s) => (ciclo(t, 18)[0] < 9.4 ? { ...aplaude(f)(t * 0.62, s), mece: 0.8 * sin(t * 1.9 + f * 0.1), baja: 0.08 } : aplaude(f)(t, s));
+      return {
+        luz: [-34.4, 3.4, 105, 9],
+        estan: {
+          abuela: [-38.7, 102.0, 0.3, canta1(0)], panadera: [-36.2, 101.8, 0.14, canta1(1)], cartero: [-32.6, 101.8, -0.12, canta1(2)], maestra: [-30.0, 102.2, -0.26, canta1(3)], globero: [-41.3, 103.0, 0.6, canta1(4)],
+          osezna: [-37.6, 106.6, 0.75, (t, s) => {
+            const u = ciclo(t, 18)[0], sopla = entre(u, 8, 8.8, 9.6, 10.2);
+            p.userData.llamas.visible = u < 9.3 || u > 16.6;
+            return u > 10.4 && u < 16 ? salta(0)(t, s) : { ...aplaude(5)(t * 0.62, s), baja: 0.1 + 0.42 * sopla, mece: 0.6 * sin(t * 1.9) * (1 - sopla) };
+          }],
+          osezno: [-30.6, 106.4, -0.7, (t, s) => (ciclo(t, 18)[0] > 10.4 && ciclo(t, 18)[0] < 16 ? salta(0.5)(t, s) : aplaude(6)(t * 0.62, s))], musico: [-44.2, 101.4, 0.5, musica[3]],
+        },
+        saca: () => [adorna('nino'), p],
+      };
+    },
     padre: () => ({
       estan: {
         cartero: [-35.6, 103.2, 0.16, abrazados(1)], osezno: [-34.05, 103.6, -0.2, abrazados(-1)], osezna: [-29.6, 104.6, -0.35, ofrece(0)], globero: [-27.4, 102.6, -0.55, aplaude(0)], abuela: [-39.4, 101.0, 0.3, brinda(0.5)], maestra: [-24.8, 103.8, -0.7, aplaude(1)], panadera: [-31.4, 101.0, -0.05, aplaude(2)],
@@ -520,7 +537,7 @@ export function delAnio({ pieza, lleva, farolito, copas, mano, brinda, canta, pa
         novia: [-35.0, 103.6, 0.2, abrazados(1, 2)], novio: [-32.9, 103.6, -0.2, abrazados(-1, 2)], abuela: [-39.0, 102.4, 0.5, aplaude(0)], panadera: [-28.8, 102.2, -0.4, aplaude(1)], cartero: [-26.5, 105.3, -0.7, aplaude(2)], musico: [-42.2, 102.6, 0.6, musica[3]],
         osezna: [-37.6, 106.4, 0.4, lanza(0)], osezno: [-30.2, 106.6, -0.4, lanza(1.2)], maestra: [-23.6, 105.4, -0.9, aplaude(0.5)],
       },
-      saca: () => [adorna('boda'), pieza('arco', arco, -33.95, PISO, 102.2), pieza('petalos', () => papelillos({ value: 0.5 }, ['#ffffff', '#ffd9e4', '#f7b3c8']), 0, 0, 0)],
+      saca: () => [adorna('boda'), pieza('arco', arco, -33.95, PISO, 102.2), pieza('petalos', () => papelillos({ value: 0.5 }, ['#ffffff', '#ffd9e4', '#f7b3c8'], true), 0, 0, 0)],
     }),
     // De 4:30 a 7:00: pan francés recién salido del horno y café con leche.
     amanece: () => ({

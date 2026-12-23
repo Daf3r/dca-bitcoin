@@ -68,6 +68,7 @@ export const MOMENTOS = {
   amistad: ['Día de la amistad', 'Tarjetas, corazones y un abrazo por cabeza.'],
   lectura: ['El día del libro', 'Cada quien con el suyo, a la sombra de la ceiba.'],
   cruz: ['El día de la cruz', 'La cruz de mayo con su papel de China y su fruta.'],
+  cumple: ['Hoy hay cumpleaños', 'Cantan alrededor del pastel. Cuando se apagan las velas, todos aplauden.'],
   pizza: ['Las dos pizzas', 'Un 22 de mayo, en 2010, dos pizzas costaron 10,000 bitcoins. Aquí se comparten.'],
   arbol: ['Un árbol nuevo', 'Lo siembran entre todos y la osezna lo riega.'],
   maestro: ['Día del maestro', 'Una manzana y muchas flores para la maestra.'],
