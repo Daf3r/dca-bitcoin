@@ -10,6 +10,7 @@ APP = os.path.join(AQUI, '../app/static')
 FOTOS = {
     'constancia-dia': (72, 1, 1, (50, 12, 1000, 487)), 'constancia-noche': (72, 1.12, 1.02, (50, 12, 1000, 487)),
     'diario': (74, 1, 1.02, (0, 0, 920, 572)), 'observatorio': (72, 1.16, 1.05, None), 'mercado': (72, 1, 1, None), 'pelicula': (72, 1, 1, None),
+    'anotar-dia': (74, 1, 1.02, (40, 0, 1000, 460)), 'anotar-noche': (74, 1.12, 1.02, (40, 0, 1000, 460)),
     'recuerdo-primera': (70, 1, 1, None), 'recuerdo-campamento': (70, 1.06, 1, None), 'recuerdo-sendero': (70, 1, 1, None),
     'recuerdo-racha': (72, 1.12, 1, None), 'recuerdo-lluvia': (70, .9, .72, None), 'recuerdo-bosque': (70, 1.08, 1.05, None),
     'recuerdo-carta': (70, 1, 1, None),

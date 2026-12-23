@@ -99,6 +99,29 @@ export const UTILERIA = {
     }
     return malla(m);
   },
+  /** El libro abierto sobre la mesa, con sus renglones ya escritos; se lee desde donde está el oso. */
+  cuaderno() {
+    const m = new Modelo(), hoja = (x) => 1.5 + 2.1 * sin(PI * Math.min(1, x / 21) ** 0.55);
+    m.bloque(47, 1.2, 31, '#a8322c', { y: 0.6, r: 0.6 });
+    for (const k of [-1, 1]) {
+      const g = new T.PlaneGeometry(21, 28, 16, 1), p = g.attributes.position;
+      g.rotateX(-PI / 2);
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i) + 10.5; p.setXYZ(i, k * x, hoja(x), p.getZ(i)); }
+      if (k < 0) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; }
+      g.computeVertexNormals();
+      m.pon(g, '#fff6e2');
+      for (const z of [-14, 14]) m.tubo([[k * 0.4, 1.4, z], [k * 5, hoja(5) - 0.5, z], [k * 12, hoja(12) - 0.5, z], [k * 20.6, 1.5, z]], 0.55, '#ecdcbc', { n: 6, tramos: 12 });
+      m.bloque(0.8, 1.6, 28, '#ecdcbc', { x: k * 21, y: 1.4, r: 0.3 });
+      for (let i = 0; i < (k < 0 ? 7 : 4); i++) { const z = -10 + i * 3.3, x0 = 3.4, x1 = k < 0 ? 15 + ((i * 5) % 4) : 13 + ((i * 3) % 5); m.tubo([0, 0.33, 0.66, 1].map((u) => { const x = x0 + (x1 - x0) * u; return [k < 0 ? -21 + x : x, hoja(k < 0 ? 21 - x : x) + 0.12, z]; }), 0.34, i ? '#7d6a58' : NARANJA, { n: 5, tramos: 8 }); }
+    }
+    return malla(m);
+  },
+  /** La punta queda en el origen; el lápiz sube por Y. */
+  lapiz() {
+    const m = new Modelo();
+    m.torno([[0, 0], [0.5, 1.2], [2.1, 5]], '#f3d3a0', { n: 12 }).torno([[0, -0.1], [0.62, 1.6]], '#3a2c2c', { n: 10 }).cil(2.1, 2.1, 25, ORO, { y: 17.4, n: 6 }).cil(2.2, 2.2, 3, '#c9d2d6', { y: 31, n: 12 }).cil(2, 2.1, 3, '#f08a7c', { y: 34, n: 12 });
+    return malla(m);
+  },
   moneda(r = 14) {
     const m = new Modelo();
     moneda(m, r, 4);

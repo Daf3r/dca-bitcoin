@@ -1652,6 +1652,9 @@
       <span class="h-cordal" aria-hidden="true"></span>
       <button type="button" class="cerrar cierre-libro" data-cerrar id="hoja-cerrar"><span class="sr">Cerrar</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button>
     </div>
+    <!-- (444) En el monitor la hoja va en dos columnas: aquí lo que se escribe, y en `.h-col-b` la foto, el día y la nota. En el teléfono estas
+         cajas no existen para el dibujo (`display: contents`) y todo va seguido, en este mismo orden. -->
+    <div class="h-col h-col-a">
     <div class="h-borrador" id="h-borrador" hidden>
       <div id="h-recuperado" role="status">
         <strong id="h-borrador-tipo"></strong>
@@ -1774,7 +1777,10 @@
       <button type="button" class="enlace" id="h-qf-ver" hidden>Ver más</button>
       <p class="h-qf-ay" id="h-qf-mas" hidden></p>
     </details>
+    </div>
     <p class="hoja-error" id="hoja-error" role="alert"></p>
+    <div class="h-col h-col-b">
+    <span class="h-foto foto foto-anotar" aria-hidden="true"></span>
     <!-- Fecha (campamento 18): casi siempre es hoy o ayer; «Otro día» enseña el calendario. Debajo, la fecha escrita como aquí. -->
     <div class="h-fecha" id="h-fecha-caja">
       <p class="h-fecha-cab"><span id="h-fecha-l"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-fecha"/></svg>Fecha</span> <b id="h-fecha-txt" aria-live="polite"></b></p>
@@ -1822,6 +1828,7 @@
       <datalist id="h-etq-lista"></datalist>
       <p class="h-nota" data-no-traslado>Hasta 5, con comas. Filtran la lista.</p>
     </details>
+    </div>
     <div class="hoja-bot">
       <p id="h-recibo" hidden></p>
       <button type="button" class="borrar" id="h-borrar" hidden>Anular</button>
