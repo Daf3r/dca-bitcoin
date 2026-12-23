@@ -6576,12 +6576,15 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 #red-motor .re-cabeza { left:-178.1%; top:-54.5%; width:312.5%; height:303%; transform-origin:72% 47%; }
 #red-motor .re-humo { left:6%; top:-20%; width:calc(3 * var(--m)); height:calc(2 * var(--m)); opacity:.9; transform:scale(.62); }
 #red-motor .re-humo + .re-humo { opacity:.72; transform:translate(calc(2 * var(--m)),calc(-.15 * var(--m))) scale(.85); }
-/* La placa va clara también de noche: la tinta no cambia. */
+/* La placa va clara también de noche: la tinta no cambia. Lleva debajo el color de la foto, para leerse también mientras la foto llega. */
 .red-carro b {
   position:absolute; inset:37.6% 18% 36.6% 20.4%; display:grid; place-items:center; transform:rotate(-1.1deg);
   color:#26343a; font:700 max(11px,calc(.84 * var(--m)))/1 var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-.02em; white-space:nowrap;
 }
-.red-carro.ultimo b { color:#3d2206; }
+.red-carro b { background:#e3e2de; }
+.red-carro.ultimo b { color:#3d2206; background:#e6ddc0; }
+#red[data-luz=noche] .red-carro b { background:#efe6d2; }
+#red[data-luz=noche] .red-carro.ultimo b { background:#f1e1b4; }
 .red-convoy[data-largas] b { font-size:max(9.5px,calc(.67 * var(--m))); letter-spacing:-.035em; }
 #red[data-cerca] .re-humo { background-image:url("foto-tren-vapor.webp"); }
 #red[data-cerca] .re-maquina { background-image:url("foto-tren-loco-dia.webp"); }
