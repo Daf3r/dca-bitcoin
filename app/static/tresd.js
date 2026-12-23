@@ -4,6 +4,9 @@ let puesto = new URLSearchParams(location.search).get('valle');
 if (puesto === null) try { puesto = localStorage.getItem(CLAVE); } catch { /* sin almacenamiento: el dibujo de siempre */ }
 
 export const tresD = () => puesto === '3d';
+/** (495) Lo que se prestan la tele (tv.js) y el valle en 3D (tele-3d.js), sin que uno baje al otro: qué no se puede tapar, cómo volver a colocar y cómo llevar la cámara a un lugar.
+ * @type {{ estorbos: ((base: DOMRect) => { duros: any[], suaves: any[], pueblo: any, lago: any, sobre: (r: any) => boolean } | null) | null, colocar: (() => void) | null, ir: ((lugar: string, calma?: number) => void) | null }} */
+export const tele = { estorbos: null, colocar: null, ir: null };
 /** Pide el módulo del 3D si se eligió: pesa, así que quien no lo usa no lo baja. */
 export function pedirTresD() {
   if (!tresD()) return;

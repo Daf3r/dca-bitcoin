@@ -1,0 +1,67 @@
+// 495 · El modo TV con el valle en 3D: las tarjetas no tapan nada de la montaña, la cámara sale de paseo y vuelve, y sin el 3D la tele sigue como estaba.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { pagina, servidor } from './segunda_base.mjs';
+
+const b = await chromium.launch();
+/** Lo que presta el valle a la tele: el mismo objeto que usa tv.js. */
+const tele = (p, f, ...a) => p.evaluate(async ([f, a]) => {
+  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('/tresd.js'));
+  const { tele } = await import(url);
+  for (let i = 0; i < 100 && !tele.ir && a[0] !== 'fuera'; i++) await new Promise((r) => setTimeout(r, 200));
+  return new Function('tele', 'a', f)(tele, a);
+}, [f, a]);
+/** Las tarjetas que se ven y pisan algo, o se salen; y si el saldo queda a menos de 8 px de la montaña. */
+const TAPAN = `
+  const E = document.querySelector('#montana').parentElement, base = E.getBoundingClientRect();
+  const { duros, sobre } = tele.estorbos(base), malas = [];
+  const caja = (e) => { const r = e.getBoundingClientRect(); return { x: r.x - base.x, y: r.y - base.y, w: r.width, h: r.height }; };
+  for (const id of ['tv-ultimo', 'tv-reloj', 'tv-sismo', 'tv-red']) {
+    const e = document.getElementById(id), c = caja(e);
+    if (e.hidden || !c.w || !e.dataset.sitio) continue;
+    if (c.x < 0 || c.y < 0 || c.x + c.w > base.width || c.y + c.h > base.height) malas.push(id + ' se sale');
+    if (duros.some((d) => d.x < c.x + c.w && d.x + d.w > c.x && d.y < c.y + c.h && d.y + d.h > c.y)) malas.push(id + ' tapa');
+  }
+  for (const e of document.querySelectorAll('#s-sats, #s-unidad, #s-valor > *')) { const c = caja(e); if (c.w && sobre({ x: c.x - 8, y: c.y - 8, w: c.w + 16, h: c.h + 16 })) malas.push('el saldo toca la montaña'); }
+  return malas;`;
+try {
+  for (const [libro, width, height, hora] of [['anio', 1920, 1080, 10], ['milbtc', 1920, 1080, 20], ['anio', 1366, 768, 17]]) {
+    const s = await servidor(libro), { p, abrir, foto, cerrar } = await pagina(b, s.url, { width, height, hora, config: { tresd: '3d' } });
+    p.setDefaultTimeout(120000);
+    await abrir('/#tv');
+    await p.waitForSelector('html[data-tv][data-tresd]', { state: 'attached' });
+    await tele(p, '');
+    await p.waitForSelector('#tv-reloj[data-sitio]', { state: 'attached' });
+    await p.waitForFunction(() => !document.documentElement.hasAttribute('data-tv-pasea'));
+    assert.deepEqual(await tele(p, TAPAN), [], `${libro} a ${width}`);
+    assert.equal(await p.locator('svg.tv-camino').count(), 0, 'el tren ya cruza el valle: no se dibuja otro encima');
+    await foto(`tele-3d-${libro}-${width}`);
+    if (libro === 'anio' && width === 1920) {
+      // Sale a la plaza: se van los datos que acompañan, se queda el saldo, y el cartel cuenta qué pasa sin tapar el saldo.
+      await tele(p, 'tele.ir(a[0], 0.01)', 'plaza');
+      await p.waitForSelector('#tv-cartel h2');
+      await p.waitForFunction(() => +getComputedStyle(document.querySelector('#tv-red')).opacity === 0 && +getComputedStyle(document.querySelector('.saldo'), '::before').opacity === 1);
+      const [saldo, cartel] = await p.evaluate(() => ['#s-valor', '#tv-cartel'].map((x) => { const r = document.querySelector(x).getBoundingClientRect(); return [r.top, r.bottom]; }));
+      assert.ok(cartel[0] >= saldo[1], 'el cartel va debajo del saldo');
+      await foto('tele-3d-plaza');
+      await tele(p, 'tele.ir(a[0], 0.01)', 'portada');
+      await p.waitForFunction(() => !document.documentElement.hasAttribute('data-tv-pasea') && !document.querySelector('#tv-cartel').childElementCount);
+      assert.deepEqual(await tele(p, TAPAN), [], 'al volver, cada tarjeta está en su sitio');
+      // Fuera de la tele, el valle recupera su cámara.
+      await p.evaluate(() => { location.hash = ''; });
+      await p.waitForFunction(() => !document.querySelector('#tv-cartel'));
+      assert.equal(await tele(p, 'return tele.estorbos', 'fuera'), null);
+    }
+    await cerrar();
+    s.parar();
+  }
+  // Sin el valle en 3D, la tele de siempre: con su vía y sin cartel.
+  const s = await servidor('anio'), { p, abrir, cerrar } = await pagina(b, s.url, { width: 1920, height: 1080, hora: 10 });
+  await abrir('/#tv');
+  await p.waitForSelector('#tv-red[data-sitio]', { state: 'attached' });
+  assert.equal(await p.locator('#tv-cartel').count(), 0);
+  assert.ok(await p.locator('.tv-camino, #tvred-via:not([hidden])').count(), 'la última hora sigue dibujada');
+  await cerrar();
+  s.parar();
+  console.log('tele_3d: bien');
+} finally { await b.close(); }

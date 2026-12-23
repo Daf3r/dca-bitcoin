@@ -31,6 +31,8 @@ function cable(u, l) {
   return new T.Vector3(x, mezcla(ya, yb, t) - 4 * t * (1 - t) * (b - a) * LARGO * 0.035, z);
 }
 export const ESTACION = new T.Vector3(ARRIBA[0], PISO_B, ARRIBA[1]);
+/** Un punto del cable: 0 abajo, 1 arriba. */
+export const enElCable = (u) => cable(u, 0);
 
 const MAD = '#a9683a', MADO = '#6e4026', TEJA = '#1d7f80', FIERRO = '#2b3f4c', CREMA = '#fff4de', ROJO = '#dd4a34';
 /** Una estación, con la salida de las cabinas hacia -z. `suelo(x, z)` da la altura del terreno bajo ella, desde su piso. */

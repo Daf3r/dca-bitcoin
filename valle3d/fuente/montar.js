@@ -20,7 +20,7 @@ import { materialSuelo } from './suelo.js';
 import { carpa, sitioParada } from './parada.js';
 import { guardaSombras } from './sombras.js';
 import { TABLON, tablon } from './tablon.js';
-import { ESTACION, teleferico } from './teleferico.js';
+import { enElCable, ESTACION, teleferico } from './teleferico.js';
 import { temporada } from './temporada.js';
 import { AGUA, altura, camino, enCamino, enLargo, largos, mallaTerreno, PARADAS, rellanos } from './terreno.js';
 import { tren, viaducto } from './tren.js';
@@ -842,6 +842,8 @@ export async function montar(lienzo, op) {
     mide, ve, suelta, gira, retrata, postal, alHoy, rueda, cambiaHora, pasaElDia, ponDia, proyecta, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
+    /** Un punto del cable del teleférico: 0 abajo, 1 arriba. */
+    enCable: (u) => enPantalla(enElCable(u)),
     /** Otra parada: la carpa se muda. Sin altitud, se recoge. */
     ponParada(a) { if (a !== altoParada) { altoParada = a; plantaParada(); } },
     /** La caja de la carpa en la pantalla: [izquierda, arriba, derecha, abajo], o null. */

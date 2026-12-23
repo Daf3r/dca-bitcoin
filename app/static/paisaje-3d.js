@@ -10,13 +10,15 @@ import { CAMBIAN, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-
 import { tresD } from './tresd.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
-const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-tv') && !raiz.hasAttribute('data-sin');
+const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-sin');
 /** Lo que toca hoy en el valle, con el traje de quien sube y los cumpleaños. */
 export const hoyDelValle = () => diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy() });
 /** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js), cuenta la película (pelicula-3d.js) o posa (antes-y-hoy.js), quien tiene
  * el lienzo. `margen`: lo que dejan libre sus textos, arriba y abajo; `dia`: lo que se ve, si no es hoy; `quieto`: no se pinta solo, se retrata.
  * @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void, ventana?: Window, margen?: () => [number, number], dia?: () => object, quieto?: boolean } | null} */
 let fuera = null;
+/** (495) En la tele, la cámara pasea (tele-3d.js): cómo soltarla, y si ahora la pantalla enseña otra cosa. */
+let suelta = null, tapada = () => false, llega = false;
 let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, fallos = 0;
 /** «Tu cuenta» dice si ya se ve, si espera o si aquí no se puede. */
 const avisa = (si) => window.dispatchEvent(new CustomEvent('libro:tresd-listo', { detail: si }));
@@ -196,6 +198,8 @@ async function encender() {
 function apagar() {
   const estaba = valle, de = fuera;
   fuera = null;
+  suelta?.();
+  suelta = null;
   de?.alApagar();
   valle?.destruye();
   lienzo?.remove();
@@ -228,14 +232,30 @@ function alDia() {
   if (!valle) { encender(); return; }
   if (!permitido()) { apagar(); return; }
   if (fuera?.quieto) { descansa(); return; }
+  alaTele();
   valle.cambiaHora(HORA[raiz.dataset.cielo]);
   valle.ponDia(fuera?.dia?.() ?? hoyDelValle());
   descansa();
 }
+/** Entra o sale de la tele. */
+function alaTele() {
+  const si = raiz.hasAttribute('data-tv');
+  if (!si) { suelta?.(); suelta = null; return; }
+  if (suelta || llega) return;
+  llega = true;
+  const url = new URL('./tele-3d.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  import(url.href).then((m) => {
+    llega = false;
+    if (!valle || suelta || !raiz.hasAttribute('data-tv')) return;
+    tapada = m.tapada;
+    suelta = m.enTele(valle);
+  }).catch(() => { llega = false; });
+}
 /** El valle se para si no se ve. En un teléfono, también mientras la página se desliza, como el dibujo (efectos.js: `data-desliza`): retoma
  * donde iba al soltar. En el PC sigue vivo, que va sobrado. */
 function descansa() {
-  valle?.pausa(fuera?.quieto || (!fuera && (raiz.hasAttribute('data-escena-fuera') || (valle.ligero && escena.hasAttribute('data-desliza')))) || (!fuera?.ventana && raiz.hasAttribute('data-reposo')));
+  valle?.pausa(fuera?.quieto || tapada() || (!fuera && (raiz.hasAttribute('data-escena-fuera') || (valle.ligero && escena.hasAttribute('data-desliza')))) || (!fuera?.ventana && raiz.hasAttribute('data-reposo')));
 }
 /** Muda el lienzo a la ventana del recorrido, o de vuelta a la portada con `null`. Devuelve el valle, si está. Con una `ventana` aparte, la página
  * se queda con el dibujo de siempre hasta que vuelva. @param {typeof fuera} suyo */
@@ -259,7 +279,8 @@ export function mudar(suyo) {
   alDia();
   return valle;
 }
-new MutationObserver(alDia).observe(raiz, { attributeFilter: [...CAMBIAN, 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv'] });
+new MutationObserver(alDia).observe(raiz, { attributeFilter: [...CAMBIAN, 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-tv-duerme'] });
+new MutationObserver(descansa).observe($('tv-marco'), { attributeFilter: ['hidden'] });
 new MutationObserver(() => { if (valle?.ligero) descansa(); }).observe(escena, { attributeFilter: ['data-desliza'] });
 for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje']) window.addEventListener(e, alDia);
 $('m-fauna').addEventListener('visita', alDia);

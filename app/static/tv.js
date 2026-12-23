@@ -12,6 +12,7 @@ import { preferenciaCronista } from './anuario.js';
 import { paginasSala, laminaSala, escenaDeSala, lucesDeSala } from './sala.js';
 import { caminoTV, cargarRed, girarFechaTV, pintarRed } from './red.js';
 
+import { tele } from './tresd.js';
 import { CLAVE_DUERME, horaReloj, teleDuermeActiva } from './reloj-tv.js';
 
 export { horaReloj, teleDuermeActiva };
@@ -146,6 +147,12 @@ const cajaDe = (el, base) => { const b = el.getBoundingClientRect(); return { x:
 
 /** Lo que una tarjeta no puede tapar (`duros`) y lo que mejor no tapa si hay sitio en otra parte (`suaves`: el sol o la luna). */
 export function obstaculosTV(base = document.querySelector('.escena').getBoundingClientRect()) {
+  // (495) Con el valle en 3D, lo que se esquiva es lo suyo, medido desde su cámara.
+  const tres = tele.estorbos?.(base);
+  if (tres) {
+    for (const el of document.querySelectorAll('.escena .marca, #tv-nombre:not([hidden]), #cotizacion, #t-saldo, #s-saldo-v, #s-valor, .tv-salir')) tres.duros.push(cajaDe(el, base));
+    return { ...tres, duros: tres.duros.filter((o) => o.w > 0 && o.h > 0) };
+  }
   const duros = [], suaves = [];
   const svg = $('montana').querySelector('svg');
   const camino = svg?.querySelector('#m-sendero');
@@ -220,6 +227,7 @@ let colocando = 0;
  */
 export function colocarTarjetas() {
   if (!enTV() || !S.cargado || dormida) return; // dormida, la escena no se dibuja: se coloca al despertar
+  if (raiz.hasAttribute('data-tv-pasea') && $('tv-fiesta').hidden) return; // (495) la cámara anda de paseo: se coloca al volver
   const escena = document.querySelector('.escena'), base = escena.getBoundingClientRect();
   const W = base.width, H = base.height;
   if (!W || !H) return;
@@ -266,11 +274,11 @@ export function colocarTarjetas() {
   const [arriba, derecha, abajo, izquierda] = (margenes || '0 0 0 0').split(/\s+/).map(Number.parseFloat);
   const area = { x1: izquierda, y1: arriba, x2: W - derecha, y2: H - abajo };
   const g = { W, H, borde, area, gap: Math.max(MARGEN + 2, Math.round(borde * 1.1)), cot, L: saldo[0]?.x ?? borde, saldoB: saldo.length ? Math.max(...saldo.map((b) => b.y + b.h)) : H / 3 };
-  const { duros, suaves, pueblo, lago } = obstaculosTV(base);
+  const { duros, suaves, pueblo, lago, sobre } = obstaculosTV(base);
   const opts = { W, H, margen: MARGEN, borde: 6 }; // del borde de la pantalla basta con no salirse; los rieles ya dejan su margen
   const puestas = new Map();
   const vertical = W < 900 && H >= W;
-  const via = franjaDelTren(host);
+  const via = !sobre && franjaDelTren(host);
   const colocar = (id) => {
     const el = $(id);
     if (el.hidden) { delete el.dataset.sitio; return true; }
@@ -290,7 +298,7 @@ export function colocarTarjetas() {
     if (!s && (W < 1100 || H < 600)) {
       s = sitioLibre(caja, lista, [...duros, ...otras], { ...opts, margen: 7 });
     }
-    if (!s && vertical && id === 'tv-ultimo') s = huecoVertical(g, caja, [...duros, ...otras], probarMontana(host, base));
+    if (!s && vertical && id === 'tv-ultimo') s = huecoVertical(g, caja, [...duros, ...otras], sobre ?? probarMontana(host, base));
     if (!s) { el.dataset.sitio = '0'; delete el.dataset.x; delete el.dataset.y; puestas.delete(id); return false; }
     puestas.set(id, { ...s, x: Math.round(s.x), y: Math.round(s.y), ...caja });
     return true;
@@ -303,7 +311,7 @@ export function colocarTarjetas() {
   const turnoApunte = (vueltaRed - inicioRed) % 5 === 4;
   const bajo = W < 1100 && (H < 540 || (H <= 700 && !$('tv-sismo').hidden));
   const estacionPrimero = (vertical || bajo) && !fiesta && !turnoApunte;
-  if (estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago);
+  if (estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago, sobre);
   for (const id of fiesta ? ['tv-fiesta', 'tv-reloj', 'tv-sismo'] : ['tv-ultimo', 'tv-reloj', 'tv-sismo']) {
     if (colocar(id) || id !== 'tv-fiesta') continue;
     // En un hueco muy estrecho el texto exacto se conserva sin el dibujo.
@@ -317,7 +325,7 @@ export function colocarTarjetas() {
       colocar(id);
     }
   }
-  if (!estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago);
+  if (!estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago, sobre);
   moverTarjetas(puestas, base, duros);
 }
 
@@ -406,10 +414,10 @@ function sitioViaducto(g, pueblo, libre) {
   return null;
 }
 
-function colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago) {
+function colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago, sobre) {
   const host = $('montana'), el = $('tv-red'), cajaEl = (s) => { const e = host.querySelector(s); return e ? cajaDe(e, base) : null; };
   const otras = [...puestas.values()];
-  const piscuchas = [...host.querySelectorAll('.v-pis-a')].map((e) => cajaDe(e, base)).filter((c) => c.w > 0);
+  const piscuchas = sobre ? [] : [...host.querySelectorAll('.v-pis-a')].map((e) => cajaDe(e, base)).filter((c) => c.w > 0);
   const evitar = [...duros, ...otras];
   const apunte = puestas.get('tv-ultimo');
   const separacion = g.H < 980 ? 10 : MARGEN_RED;
@@ -417,10 +425,11 @@ function colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago) {
     && !evitar.some(o => chocan(r, o, o === apunte ? Math.min(m, separacion) : m));
   // La guirnalda de las fiestas cuelga sobre el mismo prado. Reservar
   // el ancho de los banderines incluso si los vagones quedan en un extremo.
-  const papel = !vertical && cajaEl('.papel-picado');
+  const papel = !sobre && !vertical && cajaEl('.papel-picado');
   if (papel?.w && papel.h) evitar.push(papel);
-  const sitio = vertical ? null : sitioViaducto(g, pueblo, libre);
-  if (!sitio) caminoTV(host, null, true);
+  // (495) En el 3D el tren ya cruza el valle: la última hora se lee en la tarjeta.
+  const sitio = vertical || sobre ? null : sitioViaducto(g, pueblo, libre);
+  if (!sitio) caminoTV(host, null, !sobre);
   else $('tvred-via').toggleAttribute('hidden', true);
   // Primero se intenta mantener la columna de lectura de la portada.
   if (el.hidden || !pueblo) { el.dataset.sitio = '0'; } else {
@@ -457,7 +466,7 @@ function colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago) {
     // Primero, sin tocar ninguna piscucha ni su hilo; si no hay ningún sitio así, se le permite pasar junto a una (son pequeñas y se mueven).
     // …ni sus hilos (un trazo largo en diagonal: su caja no sirve; se miran puntos a lo largo, cada 14 px, en píxeles de la escena).
     const hilos = [];
-    for (const h of host.querySelectorAll('.v-pis-hilo')) {
+    if (!sobre) for (const h of host.querySelectorAll('.v-pis-hilo')) {
       const m = h.getScreenCTM?.(), largo = h.getTotalLength?.() ?? 0;
       if (!m || !largo) continue;
       const paso = Math.max(14 / Math.max(0.01, Math.hypot(m.a, m.b)), largo / 400);
@@ -467,8 +476,8 @@ function colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago) {
       || hilos.some((q) => q.x > r.x - 6 && q.x < r.x + r.w + 6 && q.y > r.y - 6 && q.y < r.y + r.h + 6);
     // Reservar la vía aunque el tren esté dentro del túnel. En una
     // pantalla baja se conserva el dato si queda un solo hueco.
-    const tren = franjaDelTren(host);
-    const sobreMontana = probarMontana(host, base);
+    const tren = !sobre && franjaDelTren(host);
+    const sobreMontana = sobre ?? probarMontana(host, base);
     let s, mejor = Infinity;
     for (const c of lista) {
       const r = { ...c, ...caja };
@@ -535,6 +544,7 @@ function vigilar(si) {
   for (const id of ['cotizacion', 's-saldo-v', 's-valor', 'tv-nombre']) cabecera.observe($(id));
   vigias = [mo, ro, cabecera];
 }
+tele.colocar = programarColocar;
 document.fonts?.ready.then(() => programarColocar());
 // (60) Cuando llega el dato de la red (la altura, la última hora, la fecha que gira), se vuelve a colocar lo del nodo.
 document.addEventListener('libro:nodo', () => programarColocar());
