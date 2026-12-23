@@ -1,0 +1,657 @@
+// El valle en tres dimensiones: arma la escena, la ilumina, mueve la cámara y la pinta. La página la pone quien lo monta: la demostración
+// (`principal.js`) o la app (`app/static/paisaje-3d.js`).
+import * as T from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { agua, UA } from './agua.js';
+import { caminoEncendido, halos, refugios, rio } from './camino.js';
+import { cielo, nubes, UC, UN } from './cielo.js';
+import { clima } from './clima.js';
+import { F, HORIZONTE, OJO } from './encuadre.js';
+import { LISTAS, mezclaHoras } from './horas.js';
+import { vidaDelAgua } from './laguna.js';
+import { lejania } from './lejania.js';
+import { LAMPARAS, mate, U } from './materiales.js';
+import { pueblo } from './pueblo.js';
+import { materialSuelo } from './suelo.js';
+import { carpa, sitioParada } from './parada.js';
+import { TABLON, tablon } from './tablon.js';
+import { ESTACION, teleferico } from './teleferico.js';
+import { temporada } from './temporada.js';
+import { AGUA, altura, enCamino, mallaTerreno, rellanos } from './terreno.js';
+import { tren, viaducto } from './tren.js';
+import { papelillos } from './enseres-ano.js';
+import { DIARIO } from './guiones.js';
+import { MOMENTO, momentos } from './momentos.js';
+import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
+import { mezcla, Modelo, paso, tope } from './util.js';
+import { vegetacion } from './vegetacion.js';
+import { vida } from './vida.js';
+import { visitas } from './visitas.js';
+
+const reposo = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** Los momentos que sabe contar la plaza, por turno de la app: los del calendario y los de un día corriente. */
+export const TURNOS = { ...MOMENTO, ...DIARIO };
+
+/**
+ * Monta el valle en un lienzo. Quien lo llama pone la página: el tamaño (`caja`), los rótulos y los controles.
+ * @param {HTMLCanvasElement} lienzo
+ * @param {{ caja: () => [number, number], hora?: string, vista?: string, t?: number, foto?: boolean, fijo?: boolean, ver?: number[], gl?: WebGL2RenderingContext,
+ *   margen?: () => [number, number], pie?: () => number, marcas?: number[], parada?: number, altitud?: number, campos?: number, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
+ */
+export async function montar(lienzo, op) {
+  const FOTO = Boolean(op.foto), { alPintar, alCambiar, alPerder } = op;
+  const espera = () => new Promise((f) => (FOTO ? f() : requestAnimationFrame(() => setTimeout(f, 0))));
+  const r = new T.WebGLRenderer({ canvas: lienzo, context: op.gl, antialias: true, powerPreference: 'high-performance' });
+  r.toneMapping = T.CustomToneMapping;
+  r.shadowMap.enabled = true;
+  r.shadowMap.type = T.PCFShadowMap;
+  r.shadowMap.autoUpdate = false;
+  r.info.autoReset = false;
+  await espera();
+  const e = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 4, 4200);
+  /** Lo pequeño no hace falta en el espejo del agua. */
+  const sinEspejo = (...l) => l.forEach((o) => o.traverse((h) => { if (!h.isLight) h.layers.set(1); }));
+  const tiempo = clima();
+  e.add(cielo(), nubes(), tiempo);
+  const suelo = new T.Mesh(mallaTerreno(), materialSuelo());
+  suelo.castShadow = suelo.receiveShadow = true;
+  const ref = refugios(), enc = caminoEncendido(), ri = rio();
+  e.add(suelo, lejania(), enc, ri, ref.malla, ref.vidrio, ref.banderas, halos(ref.halos, '#ffb04a', 0.6));
+  await espera();
+  const veg = vegetacion();
+  e.add(veg);
+  await espera();
+  const pue = pueblo();
+  e.add(pue);
+  await espera();
+  const via = viaducto(), tr = tren(), lag = vidaDelAgua(), osos = vida();
+  e.add(via, tr, lag, osos.grupo, halos([via.userData.farol], '#ffb04a', 0.6));
+  await espera();
+  const vis = visitas(), tel = teleferico(), tab = tablon(op.laminas, () => pide()), epo = temporada(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
+  e.add(vis.grupo, tel, tab, epo.grupo);
+  op.alArmar?.({ e, osos }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
+  sinEspejo(pue, osos.grupo, tel, ref.vidrio, ...veg.userData.menudo);
+  const lago = agua(16, 16);
+  e.add(lago);
+  cam.layers.enable(1);
+  lago.getReflectionCamera(cam).layers.set(0);
+  [[-47.6, 4.5, 95.6, 13], [-36.9, 4.5, 95.7, 13], [-29.1, 4.5, 95.6, 13], [-22.4, 4.5, 97.3, 13], [-55.6, 4.5, 107.5, 13], [-19.2, 4.5, 105.4, 12], [-44.2, 3.3, 96.6, 9], [-36.9, 4.5, 70, 14],
+    ...['cabana', 'torre', 'cumbre'].map((k) => [rellanos[k].x, rellanos[k].y + 2.6, rellanos[k].z + 2.6, 9]), via.userData.farol.map((v, i) => (i === 3 ? 10 : v)), lag.userData.farol, ...osos.faroles].forEach((l, i) => LAMPARAS[i].set(...l));
+
+  const LAMPARA6 = LAMPARAS[6].toArray(), LAMPARA7 = LAMPARAS[7].toArray();
+
+  // ── «Tú»: hasta dónde llega lo recorrido ──
+  const luzTu = LAMPARAS[15], campos = Math.min(3, Math.max(1, op.campos ?? 3));
+  let altitud = op.altitud ?? 0.7, tu = enCamino(altitud, campos), sube = null;
+  function ponTu(anda = 0) {
+    enc.userData.hasta(tu.s);
+    osos.ponTu(tu, anda);
+    luzTu.set(tu.p.x + 0.8, tu.p.y + 3.4, tu.p.z + 3.6, 7);
+  }
+  ponTu();
+  // Una señal de piedra clara en cada etapa grande del camino.
+  if (op.marcas?.length) {
+    const m = new Modelo();
+    for (const a of op.marcas) {
+      const { p, t } = enCamino(a, campos), ry = Math.atan2(t.x, t.z);
+      m.en({ x: p.x, y: p.y, z: p.z, ry }, () => {
+        m.bloque(2.1, 0.12, 0.42, '#f7e7c2', { y: 0.2, r: 0.04 });
+        for (const x of [-1.5, 1.5]) m.bloque(0.42, 1.15, 0.42, '#e9d7ae', { x, y: 0.5, r: 0.07 }).bloque(0.56, 0.18, 0.56, '#c98a3c', { x, y: 1.1, r: 0.05 });
+      });
+    }
+    const marcas = new T.Mesh(m.geometria(), mate());
+    marcas.castShadow = marcas.receiveShadow = true;
+    e.add(marcas);
+  }
+
+  // ── La próxima parada ──
+  let parada = null, altoParada = op.parada;
+  const luzParada = LAMPARAS[14];
+  /** Planta la carpa donde quepa, vista desde la portada de ahora; si ya está ahí, no la toca. */
+  function plantaParada() {
+    const base = as < 1 ? 1.3 : 1, desde = altoParada === undefined ? 0 : Math.max(enCamino(altoParada, campos).s, tu.s + 3), unidad = Math.abs(enPantalla(tu.p, 4, 0)[0] - enPantalla(tu.p)[0]) / 4;
+    // Lo que no debe pisar, en la pantalla: el centro y medio ancho y medio alto en metros. «Tú» y su rótulo, los refugios, sus banderas y sus cifras.
+    const cerca = [[enPantalla(tu.p, 0, 4.4), 3.6, 4.6], [enPantalla(tu.p, 6.2, 3.1), 2.2, 1], ...[['cabana', 0, 2, 4, 2.6], ['torre', 0, 3, 2.6, 3], ['cumbre', 0, 2, 4, 3], ['osos', 0, 2.4, 6, 3.6], ['cabana', 5.6, 6, 1.8, 1.4], ['torre', 4.4, 8, 1.8, 1.4], ['cumbre', -1, 6.6, 1.8, 1.4]].map(([k, a, b, w, h]) => [enPantalla(rellanos[k], a, b), w, h]),
+      [proyecta('c100k'), 2.6, 0.9], [proyecta('c1M'), 1.8, 0.9], [enPantalla(ESTACION, 0, 3), 4.4, 5]];
+    // Los árboles que quedan más cerca de la cámara: ninguno debe taparla.
+    const copas = veg.userData.troncos.map(([x, y, z, t]) => {
+      const p = new T.Vector3(x, y, z), [px, py] = enPantalla(p);
+      return [px, py, py - enPantalla(p, 0, t * 4.4)[1], t * unidad * 0.9, p.distanceTo(cam.position)];
+    }), rayo = new T.Vector3(), q = new T.Vector3();
+    const busca = (s) => sitioParada(desde, s, veg.userData.troncos, (x, y, z) => {
+      const [px, py] = enPantalla(new T.Vector3(x, y, z), 0, 2);
+      let c = px < 40 || px > an - 40 || py < (op.margen?.()[0] ?? 0) + 30 ? 60 : 0;
+      const lejos = q.set(x, y, z).distanceTo(cam.position);
+      for (const [a, b, h, w, d] of copas) if (d < lejos && Math.abs(a - px) < w + 1.7 * s * unidad && b > py - 1.5 * s * unidad && b - h < py + 1.2 * s * unidad) c += 5;
+      // Por detrás, montaña: contra el cielo se vería postiza.
+      for (const [alto, pena] of [[1.2, 14], [2.6, 9], [4.3, 5]]) {
+        q.set(x, y + alto * s, z);
+        rayo.copy(q).sub(cam.position).normalize();
+        let k = 0;
+        while (k < 26 && altura(q.x, q.z) < q.y) { q.addScaledVector(rayo, 2.4); k++; }
+        if (k === 26) c += pena;
+      }
+      for (const [[a, b], w, h] of cerca) {
+        const dx = w + 2.1 * s - Math.abs(px - a) / unidad, dy = h + 2.5 * s - Math.abs(py - b) / unidad;
+        if (dx > 0 && dy > 0) c += 6 + 30 * Math.min(1, dx / w, dy / h);
+      }
+      return c;
+    });
+    // Arriba, donde la montaña es estrecha, cabe una más chica.
+    let sitio = altoParada === undefined ? null : busca(base), s = base;
+    const mi = rellanos.mirador, alli = enPantalla(mi, 0, 2);
+    if (sitio?.c !== undefined || altoParada !== undefined) if (!(sitio?.c < 14) && as >= 1.2 && tu.p.y > mi.y - 9) { sitio = { c: 0, x: mi.x, y: mi.y + 0.1, z: mi.z, firme: true }; s = 0.94; }
+    for (const k of [0.82, 0.68]) if (altoParada !== undefined && !(sitio?.c < 14)) {
+      const otro = busca(base * k);
+      if (otro && otro.c + 2 < (sitio?.c ?? 1e9)) { sitio = otro; s = base * k; }
+    }
+    if (parada && sitio && parada.s === s && parada.sitio.x === sitio.x && parada.sitio.z === sitio.z) return;
+    if (parada) {
+      e.remove(parada.malla);
+      parada.malla.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+    }
+    parada = null;
+    luzParada.set(0, -99, 0, 1);
+    if (!sitio) return;
+    const malla = carpa(sitio, s);
+    e.add(malla);
+    parada = { sitio, s, malla, p: new T.Vector3(sitio.x, sitio.y, sitio.z) };
+    luzParada.set(sitio.x + 1.2 * s, sitio.y + 2 * s, sitio.z + 2.6 * s, 7 * s);
+    espejo = 0;
+    pide();
+  }
+
+  // ── La época: se arma la primera vez que hace falta; el resto del año no pesa ──
+  let dia = {}, nav = null, mom = null, cielos = null, petalos = null;
+  const fiesta = { value: 0 }, ancho = { value: new T.Vector2(-165, 130) };
+  /**
+   * Lo que toca hoy: `cohetes`, de 0 a 1, entra poco a poco; `turno`, el momento del pueblo (cielo.js); `tren` y `reyes`, lo que dura días;
+   * `tiempo`, la lluvia, el viento y lo demás de clima.js; `luna`, su fase (0 nueva, 0.5 llena);
+   * `fauna`, la visita del claro; `animal`, el que marca la hora en la plaza, y `teleferico`, si viaja.
+   * @param {{ fauna?: string, animal?: string, teleferico?: boolean, navidad?: boolean, regalos?: boolean, cohetes?: boolean | number, turno?: string, tren?: boolean, reyes?: number | null }} d
+   */
+  const ajustaNav = () => {
+    for (const a of [...(nav?.puntos ?? []), ...(cielos ? [cielos.userData.alto] : []), ...(mom ? mom.alto : [])]) a.value = r.domElement.height / 2;
+    // En vertical se mira hacia la derecha del lago: los cohetes se abren ahí.
+    for (const a of [nav?.ancho, cielos && ancho]) a?.value.set(...(as < 1 ? [20, 170] : [-165, 130]));
+  };
+  /** Qué toca en la plaza: la fiesta de una meta manda; luego lo del calendario, y si es un día cualquiera, lo del precio. */
+  const momentoDe = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
+  function ponDia(d) {
+    dia = { ...dia, ...d };
+    if (dia.navidad && !nav) {
+      nav = navidad(veg.userData.pinos);
+      ajustaNav();
+      e.add(nav);
+    }
+    veg.userData.florece(dia.flor);
+    osos.vistelo(dia.traje);
+    // En febrero el viento trae pétalos hasta la plaza.
+    if (dia.flor === 'maquilishuat' && !petalos) { petalos = papelillos({ value: 0.13 }, ['#ff9ccb', '#ffc4de', '#ff86bb'], true); sinEspejo(petalos); e.add(petalos); }
+    if (petalos) petalos.visible = dia.flor === 'maquilishuat' && !dia.tiempo?.lluvia;
+    const momento = momentoDe(dia);
+    if ((momento || dia.navidad) && !mom) {
+      mom = momentos(osos, FOTO);
+      sinEspejo(mom.grupo);
+      e.add(mom.grupo);
+      ajustaNav();
+    }
+    if (mom) {
+      mom.pon(momento, FOTO || !cuadro, dia.meta);
+      mom.ponDias(dia.navidad ? dia : {});
+    }
+    if (nav) {
+      nav.visible = Boolean(dia.navidad);
+      nav.regalos.visible = Boolean(dia.regalos);
+      if (FOTO) nav.fuerza.value = Number(dia.cohetes ?? 0);
+      nav.doce.visible = Boolean(dia.cohetes) || nav.fuerza.value > 0;
+      osos.festeja(Boolean(dia.navidad && dia.cohetes));
+      LAMPARAS[7].set(...(dia.navidad ? [ARBOL[0] - 0.6, 4.6, ARBOL[2] + 4, 12] : LAMPARA7));
+      LAMPARAS[6].set(...(dia.navidad ? [NACE[0] + 0.1, 2.2, NACE[1] + 1.2, 6] : LAMPARA6));
+    }
+    // La fiesta de una meta trae sus cohetes: se preparan la primera vez.
+    if (dia.meta && !cielos) {
+      cielos = cohetes(fiesta, ancho);
+      cielos.visible = false;
+      e.add(cielos);
+      ajustaNav();
+    }
+    if (!dia.meta && !dia.navidad) osos.festeja(false);
+    osos.abriga(Boolean(dia.navidad));
+    tiempo.pon(dia.tiempo, FOTO || !cuadro);
+    // Las mañanas de faena, quien pesca está en la milpa.
+    if (epo.enFaena) delMuelle.visible = true;
+    epo.pon(dia.temporada);
+    if (epo.enFaena) delMuelle.visible = false;
+    if (dia.luna !== undefined) UC.uFase.value = dia.luna;
+    if (FOTO || !cuadro) alumbra();
+    vis.pon({ fauna: dia.fauna, animal: dia.animal, solos: !momento }, FOTO || !cuadro);
+    pide();
+  }
+
+  const sol = new T.DirectionalLight('#fff', 3), cen = new T.HemisphereLight('#fff', '#888', 1), rel = new T.DirectionalLight('#fff', 0.4);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(4096, 4096);
+  Object.assign(sol.shadow.camera, { left: -125, right: 125, top: 95, bottom: -75, near: 10, far: 520 });
+  sol.shadow.normalBias = 0.3;
+  sol.shadow.bias = -0.0004;
+  sol.shadow.radius = 2.4;
+  sol.target.position.set(0, 5, 45);
+  rel.position.set(-0.7, 0.35, 0.6);
+  e.add(sol, sol.target, cen, rel);
+
+  // ── La hora ──
+  function ilumina(h) {
+    h.cielo.forEach((c, i) => UC[`c${i}`].value.copy(c));
+    UC.uAstro.value.copy(h.astro); UC.uHalo.value.copy(h.halo); UC.uHaloF.value = h.haloF; UC.uAstroR.value = h.astroR; UC.uEstrellas.value = h.estrellas; UC.uLuna.value = paso(0.6, 0.85, h.noche);
+    UN.uNube.value.copy(h.nube); UN.uNubeS.value.copy(h.nubeS);
+    for (const [k, v] of [['uAgua', 'agua'], ['uAguaBaja', 'aguaBaja'], ['uBrillo', 'brillo'], ['uRio', 'rio'], ['uRioBajo', 'rioBajo'], ['uEspuma', 'espuma']]) UA[k].value.copy(h[v]);
+    sol.color.copy(h.luz); sol.intensity = h.luzF; sol.position.copy(sol.target.position).addScaledVector(h.luzDe, 260);
+    cen.color.copy(h.cenit); cen.groundColor.copy(h.suelo); cen.intensity = h.cenitF; rel.color.copy(h.relleno); rel.intensity = h.rellenoF;
+    U.uNiebla.value.copy(h.niebla); U.uNieblaSol.value.copy(h.nieblaSol); U.uNieblaD.value = h.nieblaD; U.uSolVista.value.copy(h.astroEn); U.uNoche.value = h.noche; U.uFaroles.value = h.faroles; U.uLuz.value.copy(h.luz); U.uLuzDe.value.copy(h.luzDe); U.uTinte.value.copy(h.tinte);
+  }
+  let hora = LISTAS[op.hora] ? op.hora : 'tarde', deHora = null, aHora = null, tHora = 1, actual = LISTAS[hora];
+  /** La hora con el tiempo encima: con lluvia, la luz es otra. */
+  const alumbra = () => ilumina(tiempo.hoy.gris > 0.004 ? mezclaHoras(actual, LISTAS.lluvia, paso(0, 1, tiempo.hoy.gris) * 0.88) : actual);
+  alumbra();
+  function cambiaHora(k) {
+    if (k === hora || !LISTAS[k]) return;
+    deHora = mezclaHoras(actual, actual, 0);
+    aHora = LISTAS[k];
+    hora = k;
+    tHora = 0;
+    alCambiar?.();
+    pide();
+  }
+
+  // ── La cámara ──
+  let an = 1, al = 1, as = 1, pie = 0; // `pie`: lo que tapa la barra de abajo; el encuadre se hace con lo de encima y el prado sigue por detrás
+  const grados = (t) => (2 * Math.atan(t) * 180) / Math.PI;
+  // En vertical se mira desde el otro lado de la plaza, más alto: el pueblo queda al pie de la montaña y cabe todo.
+  const ALTO = { p: new T.Vector3(-102, 45, 200), pie: new T.Vector3(-31, 0, 113), mira: new T.Vector3(-5, 0, 45), ancho: 0.187 };
+  function erguida() {
+    const { p, pie: plaza, mira, ancho } = ALTO, elev = (q) => Math.atan2(q.y - p.y, Math.hypot(q.x - p.x, q.z - p.z)), cima = elev(cu.clone().setY(cu.y + 6.5)), suelo = elev(plaza);
+    // La cima, justo debajo del saldo; la plaza, sobre el borde. De ahí salen la inclinación y la abertura.
+    const ve = al - pie, [techo, base] = op.margen?.() ?? [ve * 0.2, ve * 0.1], a = 1 - (2 * Math.min(techo, ve * 0.55)) / ve, b = -1 + (2 * base) / ve;
+    let t = (cima + suelo) / 2, k = 1;
+    for (let i = 0, de = suelo, hasta = cima; i < 40; i++) {
+      t = (de + hasta) / 2;
+      k = (Math.tan(cima - t) - Math.tan(suelo - t)) / (a - b);
+      // Si la cima cae más arriba de su sitio, se mira más alto.
+      if (Math.tan(cima - t) / k > a) de = t;
+      else hasta = t;
+    }
+    if (k * as < ancho) {
+      k = ancho / as;
+      t = cima - Math.atan(a * k);
+    }
+    const g = Math.atan2(mira.x - p.x, mira.z - p.z);
+    return { p: p.clone(), o: p.clone().add(new T.Vector3(Math.sin(g) * Math.cos(t), Math.sin(t), Math.cos(g) * Math.cos(t)).multiplyScalar(170)), fov: grados(k), aire: 1 };
+  }
+  function portada() {
+    // A lo ancho, el encuadre de la app.
+    const H = as >= 1.6 ? Math.max(1710 / as, 890) : 1069 * (1.6 / as) ** 0.35, cy = 872 + Math.max(0, H - 1069) * 0.42 - H / 2;
+    const ancha = { p: OJO.clone(), o: new T.Vector3((-85 / F) * 170, OJO.y + ((HORIZONTE - cy) / F) * 170, 50), fov: grados(H / 2 / F), aire: 1 }, v = paso(1.3, 0.85, as);
+    if (!v) return ancha;
+    const alta = erguida();
+    return v === 1 ? alta : { p: ancha.p.lerp(alta.p, v), o: ancha.o.lerp(alta.o, v), fov: mezcla(ancha.fov, alta.fov, v), aire: 1 };
+  }
+  const cu = rellanos.cumbre;
+  const VISTAS = {
+    cumbre: { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 },
+    get tu() { const { x, y, z } = tu.p; return { p: [x - 8, y + 9, z + 32], o: [x - 1, y + 3.7, z], fov: 27 }; },
+    plaza: { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 },
+    milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
+    laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
+    tren: { p: [-70, 15, 70], o: [-60, 6.3, 30], fov: 40 },
+  };
+  const vista = (k) => {
+    const v = VISTAS[k];
+    if (!v) return portada();
+    const ancho = Math.max(1, (k === 'plaza' || k === 'tren' ? 1.5 : 1.05) / as);
+    const p = new T.Vector3(...v.p), o = new T.Vector3(...v.o), fov = Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho));
+    // En vertical sobra alto: se sube la mirada para que haya más cielo (ahí va el cartel) y menos prado.
+    if (as < 1) o.y += p.distanceTo(o) * 2 * Math.tan((fov * Math.PI) / 360) * 0.13;
+    return { p, o, fov, aire: 0.3 };
+  };
+  let cual = VISTAS[op.vista] ? op.vista : 'portada', pose = vista(cual), deP = null, aP = null, tP = 1, dura = 1, libre = false;
+  const raton = new T.Vector2(), suave = new T.Vector2(), ctl = new OrbitControls(cam, lienzo);
+  // Mientras la cámara es fija, el dedo mueve la página.
+  lienzo.style.touchAction = 'pan-y';
+  Object.assign(ctl, { enabled: false, enableDamping: true, dampingFactor: 0.07, minPolarAngle: 0.72, maxPolarAngle: 1.53, minAzimuthAngle: -0.95, maxAzimuthAngle: 0.95, minDistance: 14, maxDistance: 175, zoomSpeed: 0.7, rotateSpeed: 0.55, panSpeed: 0.7, screenSpacePanning: false, zoomToCursor: true });
+  ctl.addEventListener('change', () => pide());
+  /** Vuela a otra vista. `calma`: cuántas veces más despacio. */
+  function ve(k, calma = 1) {
+    if (libre) {
+      libre = ctl.enabled = false;
+      lienzo.style.touchAction = 'pan-y';
+      pose = { p: cam.position.clone(), o: ctl.target.clone(), fov: cam.fov, aire: 0 };
+    }
+    cual = k;
+    deP = pose;
+    aP = vista(k);
+    dura = reposo.matches ? 0.01 : (1.1 + Math.min(1.1, deP.p.distanceTo(aP.p) / 120)) * calma;
+    tP = 0;
+    alCambiar?.();
+    pide();
+  }
+  function suelta() {
+    if (libre) return ve('portada');
+    libre = ctl.enabled = true;
+    lienzo.style.touchAction = 'none';
+    tP = 1;
+    ctl.target.copy(pose.o);
+    if (cual === 'portada') {
+      // Desde la portada se gira alrededor de la falda, no de un punto en el aire.
+      const d = pose.o.clone().sub(cam.position).normalize();
+      ctl.target.copy(cam.position).addScaledVector(d, 172);
+      if (as < 1) ctl.maxDistance = 230;
+    }
+    ctl.update();
+    alCambiar?.();
+    pide();
+  }
+  const LIM = new T.Box3(new T.Vector3(-85, 0, 10), new T.Vector3(75, 52, 118));
+  function encuadra(dt) {
+    if (libre) {
+      ctl.target.clamp(LIM.min, LIM.max);
+      ctl.update(dt);
+      const y = altura(cam.position.x, cam.position.z) + 2.2;
+      if (cam.position.y < y) {
+        cam.position.y = y;
+        cam.lookAt(ctl.target);
+      }
+      return;
+    }
+    if (tP < 1) {
+      tP = Math.min(1, tP + dt / dura);
+      const k = tP < 0.5 ? 4 * tP ** 3 : 1 - (-2 * tP + 2) ** 3 / 2;
+      pose = { p: deP.p.clone().lerp(aP.p, k), o: deP.o.clone().lerp(aP.o, k), fov: mezcla(deP.fov, aP.fov, k), aire: mezcla(deP.aire, aP.aire, k) };
+    }
+    const m = reposo.matches ? 0 : 1, a = 1 - Math.exp(-dt * 3.2);
+    suave.lerp(raton, a);
+    // Un vaivén mínimo, para que el volumen se note sin tocar nada.
+    const vx = (suave.x * 5.2 + Math.sin(reloj * 0.16) * 0.9) * pose.aire * m, vy = (-suave.y * 1.7 + Math.sin(reloj * 0.11) * 0.25) * pose.aire * m;
+    cam.position.set(pose.p.x + vx, Math.max(pose.p.y + vy, altura(pose.p.x + vx, pose.p.z) + 1.5), pose.p.z);
+    if (cam.fov !== pose.fov) {
+      cam.fov = pose.fov;
+      cam.updateProjectionMatrix();
+    }
+    cam.lookAt(pose.o);
+  }
+
+  // ── Dónde cae cada cosa en la pantalla ──
+  const v3 = new T.Vector3(), lado = new T.Vector3();
+  /** [punto del mundo, metros a la derecha de la pantalla, metros hacia arriba] */
+  const ANCLAS = { c100k: [rellanos.cabana, -3.3, 2.6], c1M: [rellanos.torre, -2.9, 4.3], cima: [rellanos.cumbre, -4.4, 5.4], tu: [null, 3.7, 3.1], b100k: [rellanos.cabana, 1.2, 2.4], b1M: [rellanos.torre, 0, 3], bcima: [rellanos.cumbre, 0, 3], punto: [null, 0, 0] };
+  const enPantalla = (p, dx = 0, dy = 0) => {
+    v3.copy(p).addScaledVector(lado.setFromMatrixColumn(cam.matrixWorld, 0), dx);
+    v3.y += dy;
+    v3.project(cam);
+    return [(v3.x * 0.5 + 0.5) * an, (0.5 - v3.y * 0.5) * al];
+  };
+  const proyecta = (k) => {
+    const [p, dx, dy] = ANCLAS[k];
+    return enPantalla(p ?? tu.p, dx, dy);
+  };
+  /** La caja que ocupa un sitio: la plaza, la laguna, el tablón o el claro de la visita. */
+  const [TBX, TBZ] = TABLON, CAJAS = { osos: [-1, 1].flatMap((s) => [0.4, 5.4].map((h) => rellanos.osos.clone().add(new T.Vector3(4.6 * s, h, 0)).toArray())), estacion: [-1, 1].flatMap((s) => [ESTACION.clone().add(new T.Vector3(4.6 * s, 0, 2)).toArray(), ESTACION.clone().add(new T.Vector3(2.4 * s, 7.4, 2)).toArray()]), tablon: [[TBX - 2.4, 0.3, TBZ], [TBX + 2.4, 0.3, TBZ], [TBX, 4.2, TBZ]], plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
+  const caja = (k) => {
+    const q = (k === 'visita' ? vis.esquinas : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  };
+
+  // ── Tamaño y calidad ──
+  let nivel = 0;
+  const NIVELES = [[1, 2], [0.85, 3], [0.7, 4]]; // [resolución, cada cuántos cuadros se rehacen el espejo y las sombras]
+  function mide() {
+    [an, al] = op.caja();
+    pie = op.pie?.() ?? 0;
+    as = an / (al - pie);
+    vis.ponLugar(as < 1.07);
+    const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5.2e6 / (an * al))) * NIVELES[nivel][0];
+    r.setPixelRatio(dpr);
+    r.setSize(an, al, false);
+    tiempo.mide(an, al, dpr);
+    ajustaNav();
+    lago.getRenderTarget().setSize(Math.round(Math.min(1280, an * 0.55)), Math.round(Math.min(1280, al * 0.55)));
+    cam.setViewOffset(an, al - pie, 0, 0, an, al);
+    if (!libre) {
+      if (tP < 1) aP = vista(cual);
+      else pose = vista(cual);
+      if (cual === 'portada' && tP >= 1) {
+        encuadra(0);
+        cam.updateMatrixWorld();
+        plantaParada();
+      }
+    }
+    espejo = 0;
+    pide();
+  }
+  let espejo = 0, cuadro = 0, repica = 0;
+  const refleja = lago.onBeforeRender;
+  lago.onBeforeRender = (...a) => {
+    if (espejo <= 0) refleja.apply(lago, a);
+  };
+
+  // ── El bucle ──
+  let tAntes = 1, reloj = op.t || 0, antes = 0, pedido = false, viva = !document.hidden, ventana = 0, n60 = 0, lentos = 0, fps = 0;
+  const pide = () => {
+    if (!pedido && !FOTO && viva) {
+      pedido = true;
+      requestAnimationFrame(pinta);
+    }
+  };
+  function mueve(dt = 0) {
+    if (sube) {
+      sube.t = Math.min(1, sube.t + dt / sube.dura);
+      const u = sube.t, k = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+      altitud = mezcla(sube.de, sube.a, k);
+      tu = enCamino(altitud, campos);
+      ponTu(paso(0, 0.08, u) * (1 - paso(0.92, 1, u)));
+      if (u === 1) sube = null;
+    }
+    U.uTiempo.value = reloj;
+    if (nav && !FOTO && nav.fuerza.value !== Number(dia.cohetes ?? 0)) {
+      // Los cohetes llegan y se van poco a poco.
+      const f = nav.fuerza, meta = Number(dia.cohetes ?? 0);
+      f.value = Math.abs(meta - f.value) < 0.02 ? meta : f.value + Math.sign(meta - f.value) * Math.min(dt * 1.4, Math.abs(meta - f.value));
+      nav.doce.visible = f.value > 0;
+    }
+    tr.userData.mueve(reloj);
+    lag.userData.mueve(reloj);
+    tel.userData.mueve(reloj, FOTO ? 0 : dt, dia.teleferico !== false);
+    vis.mueve(reloj, dt);
+    epo.mueve(reloj);
+    if (mom) {
+      mom.mueve(reloj, dt);
+      LAMPARAS[16].copy(mom.luz);
+      repica += (mom.campana - repica) * Math.min(1, dt * 0.6);
+      if (FOTO) repica = mom.campana;
+      if (cielos) {
+        // En lo mejor de la fiesta, cohetes detrás de la montaña y la cumbre con los brazos arriba.
+        fiesta.value += (mom.cohetes - fiesta.value) * (FOTO ? 1 : Math.min(1, dt * 1.6));
+        cielos.visible = fiesta.value > 0.02;
+        if (!dia.navidad) osos.festeja(mom.cohetes > 0.4);
+      }
+      pue.userData.campana.rotation.x = repica * 0.62 * Math.sin(reloj * 3.1);
+    }
+    osos.anima(reloj, [suave.x, suave.y], reposo.matches);
+    mom?.remata(reloj);
+  }
+  function pinta(ahora) {
+    pedido = false;
+    const real = antes ? (ahora - antes) / 1000 : 0.016, dt = Math.min(0.05, real);
+    antes = ahora;
+    const quieto = reposo.matches && !FOTO;
+    if (!quieto) reloj += dt;
+    if (tHora < 1) {
+      tHora = Math.min(1, tHora + dt / (quieto ? 0.01 : 2.4));
+      actual = mezclaHoras(deHora, aHora, paso(0, 1, tHora));
+    }
+    if (tiempo.va(quieto ? 99 : dt) || tHora < 1 || tAntes < 1) alumbra();
+    tAntes = tHora;
+    encuadra(dt);
+    mueve(dt);
+    const cada = NIVELES[nivel][1];
+    cuadro++;
+    // Las sombras y el espejo se turnan: nunca caen en el mismo cuadro.
+    r.shadowMap.needsUpdate = quieto || cuadro % cada === 0;
+    espejo = quieto || cuadro % cada === 1 % cada || tP < 1 ? 0 : 1;
+    r.info.reset();
+    r.render(e, cam);
+    alPintar?.();
+    if (real < 0.5) {
+      ventana += real;
+      if (++n60 === 60) {
+        fps = 60 / ventana;
+        // Si el equipo no llega, baja un poco la resolución antes que perder fluidez.
+        lentos = fps < 42 ? lentos + 1 : 0;
+        if (lentos >= 3 && nivel < 2 && !op.fijo) {
+          nivel++;
+          lentos = 0;
+          mide();
+        }
+        ventana = n60 = 0;
+      }
+    }
+    if (!quieto || tHora < 1 || tP < 1 || sube) pide();
+  }
+  // Tocar un osito: saluda y dice quién es.
+  const quien = (x, y) => {
+    let mejor = null, d0 = 1e9;
+    for (const s of osos.todos) {
+      const c = osos.cabeza(s, 0.5), lejos = c.distanceTo(cam.position), rad = ((s.alto * 0.62) / lejos / Math.tan((cam.fov * Math.PI) / 360)) * ((al - pie) / 2) + 6;
+      v3.copy(c).project(cam);
+      const d = Math.hypot((v3.x * 0.5 + 0.5) * an - x, (0.5 - v3.y * 0.5) * al - y);
+      if (d < rad && lejos < d0) [mejor, d0] = [s, lejos];
+    }
+    return mejor;
+  };
+  const alVer = () => {
+    viva = !document.hidden && !pausado;
+    antes = 0;
+    pide();
+  };
+  let pausado = false;
+  document.addEventListener('visibilitychange', alVer);
+  const perdido = (ev) => {
+    ev.preventDefault();
+    viva = false;
+    alPerder?.();
+  };
+  lienzo.addEventListener('webglcontextlost', perdido);
+  reposo.addEventListener('change', pide);
+
+  mide();
+  if (op.dia) ponDia(op.dia);
+  alCambiar?.();
+  if (FOTO) {
+    encuadra(9);
+    if (op.ver) {
+      const v = op.ver;
+      cam.position.set(...v.slice(0, 3));
+      cam.lookAt(...v.slice(3, 6));
+      cam.fov = v[6] || cam.fov;
+      cam.updateProjectionMatrix();
+    }
+    mueve();
+    r.shadowMap.needsUpdate = true;
+    r.info.reset();
+    r.render(e, cam);
+    alPintar?.();
+  } else {
+    // Se compila todo antes de enseñarlo: así el primer movimiento ya es fluido.
+    await r.compileAsync(e, cam).catch(() => {});
+    pinta(performance.now());
+  }
+  return {
+    mide, ve, suelta, cambiaHora, ponDia, proyecta, caja, quien, pide,
+    /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
+    enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
+    /** Otra parada: la carpa se muda. Sin altitud, se recoge. */
+    ponParada(a) { if (a !== altoParada) { altoParada = a; plantaParada(); } },
+    /** La caja de la carpa en la pantalla: [izquierda, arriba, derecha, abajo], o null. */
+    cajaParada() {
+      if (!parada) return null;
+      const { p, s } = parada, [a, b] = enPantalla(p, -2.3 * s, 4.9 * s), [c, d] = enPantalla(p, 2.3 * s, -0.3 * s);
+      return [a, b, c, d];
+    },
+    /** Dónde está la cabeza del osito que acaba de saludar. */
+    cabezaDe: (nombre) => { const s = osos.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
+    /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */
+    sube(a, ms = 0) {
+      if (ms > 0 && !reposo.matches) sube = { de: altitud, a, t: 0, dura: ms / 1000 };
+      else {
+        sube = null;
+        altitud = a;
+        tu = enCamino(a, campos);
+        ponTu();
+      }
+      pide();
+    },
+    /** Lo que pasa en la plaza, o vacío si cada quien está en lo suyo. */
+    get momento() { return momentoDe(dia); },
+    get hora() { return hora; }, get vista() { return cual; }, get libre() { return libre; }, get enPortada() { return cual === 'portada' && !libre && tP >= 0.5; },
+    get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel }; },
+    /** El ratón, de -1 a 1 en cada eje. */
+    raton: (x, y) => raton.set(x, y),
+    /**
+     * Un cuadro suelto, para grabar un video: el segundo `t`, la cámara (`p` y `o`, o la portada si faltan), la hora como mezcla de dos
+     * y hasta dónde va «Tú». Con los mismos datos sale siempre el mismo cuadro.
+     */
+    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true }) {
+      reloj = t;
+      actual = mezclaHoras(LISTAS[a], LISTAS[b], k);
+      alumbra();
+      if (alt !== undefined) {
+        tu = enCamino(alt, campos);
+        ponTu(anda);
+      }
+      if (p) {
+        cam.position.set(...p);
+        cam.position.y = Math.max(cam.position.y, altura(p[0], p[2]) + 1.5);
+        cam.fov = fov;
+        cam.updateProjectionMatrix();
+        cam.lookAt(...o);
+      } else encuadra(9);
+      mueve();
+      r.shadowMap.needsUpdate = sombras;
+      espejo = 0;
+      r.info.reset();
+      r.render(e, cam);
+    },
+    /** Dónde está algo del valle: un refugio, «Tú» o la cámara de la portada. */
+    donde: (k) => (k === 'tu' ? tu.p.toArray() : k === 'portada' ? { p: pose.p.toArray(), o: pose.o.toArray(), fov: pose.fov } : rellanos[k].toArray()),
+    /** El osito de (x, y) saluda; devuelve su nombre. */
+    toca(x, y) {
+      const s = quien(x, y);
+      if (!s) {
+        // El agua de la laguna: salta un pez.
+        v3.set(33.8, AGUA, 97.8).project(cam);
+        const lejos = cam.position.distanceTo(v3.clone().unproject(cam)), k = ((al - pie) / 2 / Math.tan((cam.fov * Math.PI) / 360)) / lejos;
+        if (v3.z > 1 || Math.abs((v3.x * 0.5 + 0.5) * an - x) > 6.5 * k || Math.abs((0.5 - v3.y * 0.5) * al - y) > 2 * k) return null;
+        epo.salta(reloj);
+        pide();
+        return 'Un pez';
+      }
+      s.toque = reloj;
+      pide();
+      return s.nombre;
+    },
+    pausa(si) { pausado = si; alVer(); },
+    destruye() {
+      viva = false;
+      pausado = true;
+      document.removeEventListener('visibilitychange', alVer);
+      lienzo.removeEventListener('webglcontextlost', perdido);
+      reposo.removeEventListener('change', pide);
+      ctl.dispose();
+      e.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) m?.dispose?.(); });
+      lago.getRenderTarget().dispose();
+      r.dispose();
+      r.forceContextLoss();
+    },
+  };
+}

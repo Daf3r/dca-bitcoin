@@ -357,7 +357,7 @@ _entregas_insignias = itertools.count(1)
 
 @server.app.after_request
 def _marcar_insignias(r):  # type: ignore[no-untyped-def]
-    if server.request.path == "/insignias.svg":
+    if server.request.path == "/insignias.webp":
         r.headers["X-Prueba-Entrega"] = str(next(_entregas_insignias))
     return r
 

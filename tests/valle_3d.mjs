@@ -1,0 +1,132 @@
+// El valle en 3D: que cada momento del año se arme sin errores, que ningún turno del calendario se quede sin guion y que las fechas que solo
+// cuenta el 3D no le quiten el sitio a una fiesta ni a la lluvia. Libros de prueba, sin red.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+import { fechaEspecial, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
+import { pagina, servidor } from './segunda_base.mjs';
+
+// ---------------------------------------------------------------- las cuentas, sin navegador
+assert.equal(fechaEspecial('2027-05-22', 12), 'pizza');
+assert.equal(fechaEspecial('2027-05-22', 21), '', 'a las 21:00 ya recogieron');
+assert.equal(fechaEspecial('2027-02-15', 9), 'cafe');
+assert.equal(fechaEspecial('2027-02-16', 9), '', 'el café, cada tercer día');
+assert.equal(momentoDelDia('tarde', '2027-09-07', 15), 'moneda');
+assert.equal(momentoDelDia('tp-lluvia', '2027-09-07', 15), 'tp-lluvia', 'si llueve, llueve');
+assert.equal(momentoDelDia('d-flores', '2027-11-01', 9), 'd-flores', 'la fiesta del calendario manda');
+assert.equal(momentoDelDia('pupusas', '2027-11-01', 18), 'calabiuza');
+assert.equal(momentoDelDia('siesta', '2027-03-02', 13), 'siesta');
+assert.equal(momentoDelDia('fresca', '2027-03-02', 17, true), 'cumple');
+assert.equal(momentoDelDia('siesta', '2027-03-02', 13, true), 'siesta', 'el pastel, por la tarde');
+assert.equal(momentoDelDia('tp-lluvia', '2027-03-02', 17, true), 'tp-lluvia');
+const seco = tiempoDelValle({ tiempo: 'despejado', viento: 'calma', arcos: '0', suelo: '' });
+assert.ok(seco.lluvia === 0 && seco.gris === 0 && seco.charcos === 0 && seco.arco === 0);
+const agua = tiempoDelValle({ tiempo: 'aguacero', viento: 'fuerte', arcos: '0', suelo: 'saltos' });
+assert.ok(agua.lluvia === 1 && agua.gris === 1 && agua.viento === 1);
+const arco = tiempoDelValle({ tiempo: 'escampa', viento: 'calma', arcos: '2', suelo: 'charcos' });
+assert.ok(arco.lluvia === 0 && arco.arco === 1 && arco.doble === 1 && arco.charcos === 1);
+for (const v of [seco, agua, arco]) for (const [k, n] of Object.entries(v)) assert.ok(n >= 0 && n <= 1, `${k} va de 0 a 1`);
+// Cada momento tiene su ficha (docs/valle-3d-guiones.md): regla del dueño.
+const ficha = await readFile(new URL('../docs/valle-3d-guiones.md', import.meta.url), 'utf8');
+
+const lanza = () => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+let b = await lanza();
+const srv = await servidor('largo');
+try {
+  const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 1100, height: 700, hora: '10', config: { 'valle.precio': '0' } });
+  await abrir('/?motor=svg');
+  // Todos los turnos de un año entero, cada media hora.
+  const { turnos, sabe, malos, pesa, tapados, campo } = await p.evaluate(async () => {
+    const C = window.libroCielo, turnos = new Set(), malos = [];
+    for (let i = 0; i < 365; i++) for (let h = 0; h < 24; h += 0.5) turnos.add(C.turno(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), h));
+    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), sabe = V.TURNOS, pesa = {}, tapados = [], CARA = 3, QUIENES = ['La panadera', 'La abuela', 'El globero', 'La maestra', 'El músico', 'El cartero', 'La osezna', 'El osezno'];
+    document.body.append(lienzo);
+    const v = await V.montar(lienzo, { caja: () => [320, 180], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: {} });
+    const uno = {};
+    for (const [t, m] of Object.entries(sabe)) uno[m] ??= t; // un turno por cada momento
+    for (const [m, turno] of [...Object.entries(uno), ...['fresco', 'abrigo', 'aire', 'plaza'].map((a) => [a, '']), ...['intermedia', 'campamento', 'millon'].map((a) => [`meta ${a}`, ''])]) {
+      try {
+        const meta = m.startsWith('meta ') ? m.slice(5) : '';
+        v.ponDia({ navidad: /^(posada|nb-|n25-|f31-|e1-|e6-)/.test(turno), turno, animo: turno || meta ? '' : m, meta, tiempo: { lluvia: 0, gris: 0, viento: 0.1, charcos: 0, arco: 0, doble: 0, mar: 0, ...(m === 'lluvia' && { lluvia: 1, gris: 1 }), ...(m === 'charcos' && { charcos: 1, arco: 1 }) } });
+        const cerca = {};
+        for (const t of [0.5, 6, 14]) {
+          v.cuadro({ t, horas: ['dia'] });
+          const P = QUIENES.map((q) => [q, v.cabezaDe(q)]).filter((x) => x[1]);
+          for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) if (Math.hypot(P[i][1][0] - P[j][1][0], P[i][1][1] - P[j][1][1]) < CARA) cerca[`${P[i][0]} y ${P[j][0]}`] = (cerca[`${P[i][0]} y ${P[j][0]}`] ?? 0) + 1;
+        }
+        // Quien se queda quieto no le tapa la cara a otro (el osezno en la hamaca, con la abuela al lado, es a propósito).
+        for (const [k, n] of Object.entries(cerca)) if (n === 3 && m !== 'siesta') tapados.push(`${m}: ${k}`);
+        pesa[m] = v.info.calls;
+      } catch (e) { malos.push(`${m}: ${e.message}`); }
+    }
+    // (458) La milpa en sus cinco etapas, con quien la trabaja, los azacuanes y el pez que salta al tocar el agua.
+    const campo = {};
+    for (const [milpa, faena, azacuanes] of [['siembra', 'siembra', 'norte'], ['jilote', '', ''], ['doblada', 'dobla', 'sur'], ['tapisca', 'tapisca', ''], ['rastrojo', '', ''], ['', '', '']]) {
+      try {
+        v.ponDia({ temporada: { milpa, brote: 0.4, faena, azacuanes } });
+        for (const t of [2, 22]) v.cuadro({ t, horas: ['dia'] });
+        campo[milpa] = v.info.calls;
+      } catch (e) { malos.push(`milpa ${milpa}: ${e.message}`); }
+    }
+    return { turnos: [...turnos], sabe, malos, pesa, tapados, campo };
+  });
+  assert.deepEqual(malos, [], 'cada momento se arma y se mueve sin errores');
+  assert.deepEqual(tapados, [], 'un oso le tapa la cara a otro');
+  // Cada momento tiene su cartel en «Recorrer el valle».
+  const carteles = await readFile(new URL('../app/static/dia-3d.js', import.meta.url), 'utf8');
+  assert.deepEqual([...Object.values(sabe), 'fresco', 'abrigo', 'aire', 'plaza', 'meta'].filter((m) => !carteles.includes(`\n  ${m}: [`)), [], 'un momento sin cartel en dia-3d.js');
+  // Estos turnos son de cada quien en lo suyo (vida.js); cualquier otro nuevo necesita su guion.
+  const SUYO = ['mananaLibre', 'tortillas', 'salida', 'e1-visitas', 'e1-fresca', 'e1-polvora', 'sg-solo', 'sg-lago', 'sg-vuelven', 'd-vacio', 'i12-plaza', 'i12-vuelta', 'vi-viajero', 'vi-aguacero', 'n25-polvora', 'n25-paseo', 'n25-fresca', 'nb-madruga', 'f31-estreno'];
+  assert.deepEqual(turnos.filter((t) => t && !sabe[t] && !SUYO.includes(t)), [], 'un turno del calendario sin guion en 3D');
+  const nombres = [...new Set(Object.values(sabe))];
+  assert.deepEqual(nombres.filter((m) => !ficha.includes(`\`${m}\``)), [], 'un momento sin ficha en docs/valle-3d-guiones.md');
+  const [mas, cuantas] = Object.entries(pesa).sort((x, y) => y[1] - x[1])[0];
+  if (process.env.PESA) console.log(Object.entries(pesa).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${n}`).join(" · "));
+  assert.ok(cuantas <= 320, `el momento que más dibuja (${mas}) pasa de 320 llamadas por cuadro: ${cuantas}`);
+  assert.ok(campo.siembra > campo[''] && Object.values(campo).every((n) => n <= 320), JSON.stringify(campo));
+  // En la app: se enciende, sigue al reloj con la página abierta y no deja errores.
+  await cerrar();
+  await b.close(); // (sin tarjeta gráfica, la escena suelta tarda en irse: la app se abre en un navegador limpio)
+  b = await lanza();
+  const app = await pagina(b, srv.url, { width: 1100, height: 700, hora: '10' }), q = app.p;
+  q.setDefaultTimeout(60000);
+  await app.abrir('/?valle=3d');
+  await q.waitForFunction(() => document.documentElement.hasAttribute('data-tresd'));
+  await q.evaluate(() => { localStorage.setItem('libro.hora', '15.5'); localStorage.setItem('libro.dia', '2027-05-04'); window.libroCielo.aplicar(); });
+  await q.waitForFunction(() => document.documentElement.dataset.turno === 'tp-lluvia');
+  await q.waitForTimeout(2500);
+  assert.ok(await q.evaluate(() => document.documentElement.hasAttribute('data-tresd')), 'la lluvia no apaga el valle');
+  // Recorrer el valle (446): el lienzo pasa a la ventana, el cartel cuenta lo que pasa y al salir todo vuelve a su sitio.
+  await q.evaluate(() => { const b = document.getElementById('m-pueblo'); b.focus(); b.click(); });
+  await q.waitForSelector('#d-recorrido[open] > canvas');
+  assert.match(await q.innerText('.rv-cartel'), /Llueve en el valle[\s\S]*Entrar a las casas/);
+  for (const [k, dice] of [['tu', /Aquí vas\s+[\d,]+ sats/], ['cumbre', /La cumbre/], ['milpa', /La milpa\s+El maíz apenas asoma/], ['laguna', /salta un pez/], ['gira', /Arrastra/]]) {
+    await q.evaluate((k) => document.querySelector(`[data-lugar=${k}]`).click(), k);
+    assert.match(await q.innerText('.rv-cartel'), dice);
+    assert.equal(await q.locator('.rv-barra [aria-pressed="true"]').count(), 1);
+  }
+  await q.keyboard.press('Escape');
+  await q.waitForFunction(() => document.querySelector('.escena > .valle-3d') && !document.querySelector('#d-recorrido[open]'));
+  assert.deepEqual(await q.evaluate(() => [document.activeElement.id, document.documentElement.hasAttribute('data-recorre')]), ['m-pueblo', false], 'al salir, el foco vuelve al pueblo');
+  await app.cerrar();
+  // La entrada (447): sin sesión, con la foto a su hora y el osito que se tapa los ojos mientras se escribe la clave. Sin montaña ni cifras.
+  const fuera = await b.newContext({ viewport: { width: 1360, height: 800 } }), l = await fuera.newPage(), quejas = [];
+  l.on('response', (r) => { if (r.status() >= 400) quejas.push(`${r.status()} ${new URL(r.url()).pathname}`); });
+  l.on('pageerror', (e) => quejas.push(e.message));
+  await l.addInitScript(() => { localStorage.setItem('libro.tresd', '3d'); localStorage.setItem('libro.hora', '18'); });
+  for (const [width, height] of [[1360, 800], [390, 844]]) {
+    await l.setViewportSize({ width, height });
+    await l.goto(`${srv.url}/login`);
+    const corrido = () => l.evaluate(() => Math.round(-new DOMMatrix(getComputedStyle(document.querySelector('#l-oso b')).transform).m41 / document.getElementById('l-oso').offsetWidth));
+    await l.focus('#l-usuario');
+    assert.notEqual(await corrido(), 6);
+    await l.focus('#l-clave');
+    await l.waitForFunction(() => !document.querySelector('#l-oso b').getAnimations().some((x) => x.playState === 'running'));
+    assert.equal(await corrido(), 6, 'se tapa los ojos con la contraseña');
+    assert.deepEqual(await l.evaluate(() => [document.querySelectorAll('#montana svg').length, document.documentElement.scrollWidth - innerWidth, /entrada-(alta-)?tarde/.test(getComputedStyle(document.querySelector('.escena'), '::before').backgroundImage)]), [0, 0, true]);
+    assert.doesNotMatch(await l.innerText('body'), /\d{3,}/, 'la entrada no enseña ningún dato');
+  }
+  assert.deepEqual(quejas, []);
+  await fuera.close();
+  console.log(`Valle en 3D: ${Object.keys(pesa).length} momentos armados, ${turnos.length} turnos del calendario revisados; el que más dibuja, ${mas} (${cuantas} llamadas).`);
+} finally { srv.parar(); await b.close(); }

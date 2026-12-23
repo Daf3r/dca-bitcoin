@@ -1,0 +1,147 @@
+"""De los PNG de `postales.mjs` a los webp de la app: `python3 fotos.py <carpeta con los PNG>` (necesita Pillow; no corre en producción)."""
+import os
+import sys
+
+from PIL import Image, ImageChops, ImageEnhance
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+APP = os.path.join(AQUI, '../app/static')
+# nombre: calidad, luz, color y recorte (x0, y0, x1, y1). El recorte de Constancia corre al oso para que la cámara y el lucero no lo tapen.
+FOTOS = {
+    **{f'visita-{l}': (80, 1.1 if l in ('faro', 'nido') else 1, 1, None) for l in ('faro', 'molino', 'tren', 'cristal', 'nido', 'cabina')},
+    'constancia-dia': (72, 1, 1, (50, 12, 1000, 487)), 'constancia-noche': (72, 1.12, 1.02, (50, 12, 1000, 487)),
+    'diario': (74, 1, 1.02, (0, 0, 920, 572)), 'observatorio': (72, 1.16, 1.05, None), 'mercado': (72, 1, 1, None), 'pelicula': (72, 1, 1, None),
+    'anotar-dia': (74, 1, 1.02, (40, 0, 1000, 460)), 'anotar-noche': (74, 1.12, 1.02, (40, 0, 1000, 460)),
+    'ruta-dia': (74, 1, 1, None), 'ruta-tarde': (74, 1.06, 1, None), 'ruta-noche': (74, 1.12, 1.02, None),
+    'entrada-dia': (70, 1, 1, None), 'entrada-tarde': (70, 1.04, 1, None), 'entrada-noche': (70, 1.14, 1.02, None),
+    'entrada-alta-dia': (70, 1, 1, None), 'entrada-alta-tarde': (70, 1.04, 1, None), 'entrada-alta-noche': (70, 1.14, 1.02, None),
+    **{f'fiesta-{k}': (70, 1, 1, None) for k in 'flor amistad santa madre pizza padre feria patria nino libro millon cumple'.split()},
+    **{f'fiesta-{k}': (70, 1.12, 1.02, None) for k in 'nuevo difuntos mercado halving'.split()},
+    **{f'cima-{k}': (72, 1.1 if 'noche' in k else 1, 1, None) for k in 'dia tarde noche lluvia navidad navidad-tarde navidad-noche'.split()},
+    **{f'album-{k}': (72, 1.1 if k == 'noche' else 1, 1, None) for k in 'oro tarde lluvia noche'.split()},
+    'arbol': (72, 1, 1, None),
+    # Las postales de la familia: a tamaño completo, porque se guardan.
+    'familia-flor': (76, 1, 1, None), 'familia-lluvia': (76, 1, 1, None), 'familia-luz': (76, 1.14, 1.02, None),
+    'medalla-dia': (72, 1, 1, None), 'medalla-noche': (72, 1.1, 1.02, None), 'cert': (74, 1, 1, None),
+    **{f'recibo-{k}': (72, 1, 1, None) for k in 'compra venta traslado'.split()},
+    **{f'estacion-{k}': (74, 1.1 if k == 'diciembre' else 1, 1, None) for k in 'flor lluvia viento diciembre'.split()},
+    'guia-dia': (72, 1, 1, None), 'guia-tarde': (72, 1, 1, None), 'guia-noche': (72, 1.1, 1.02, None),
+    'recuerdo-primera': (70, 1, 1, None), 'recuerdo-campamento': (70, 1.06, 1, None), 'recuerdo-sendero': (70, 1, 1, None),
+    'recuerdo-racha': (72, 1.12, 1, None), 'recuerdo-lluvia': (70, .9, .72, None), 'recuerdo-bosque': (70, 1.08, 1.05, None),
+    'recuerdo-carta': (70, 1, 1, None), 'privado': (74, 1.12, 1.02, None),
+    # El cuaderno de campo y su paseo de noche (fauna.json).
+    **{f'fauna-{k}': (74, 1.16 if k in ('buho', 'luciernagas', 'cusuco') else 1.06 if k in ('conejo', 'rana') else 1, 1, None)
+       for k in 'venado buho gallina colibri ardilla torogoz abeja mariposa perro gato bandada conejo rana luciernagas cusuco'.split()},
+    **{f'paseo-{k}': (74, 1.12, 1.02, None) for k in '1234'},
+    # «Dos años en el valle»: el refugio en sus cinco etapas (bosques.json).
+    **{f'bosque-{f}-{h}': (74, 1.12 if h == 'noche' else 1, 1, None) for f in range(5) for h in ('dia', 'noche')},
+    # Fondos de pantalla (fondos.json): van a tamaño completo porque se descargan.
+    **{f'fondo-{k}{x}': (76, 1.14 if 'noche' in k else 1.04 if 'azul' in k else 1, 1, None)
+       for k in 'alba alba-navidad dia dia-navidad ocaso ocaso-navidad azul azul-navidad noche noche-navidad'.split() for x in ('', '-alta')},
+    **{f'mirador-{k}{x}': (76, 1.14 if k == 'noche' else 1, 1, None) for k in 'dia ocaso noche'.split() for x in ('', '-cuadrada')},
+}
+for nombre, (calidad, luz, color, corte) in FOTOS.items():
+    ruta = os.path.join(sys.argv[1], f'foto-{nombre}.png')
+    if not os.path.exists(ruta):
+        continue
+    foto = ImageEnhance.Color(ImageEnhance.Brightness(Image.open(ruta).convert('RGB')).enhance(luz)).enhance(color)
+    if nombre == 'recuerdo-lluvia':
+        foto = Image.blend(foto, Image.new('RGB', foto.size, '#3f6f86'), .2)
+    foto = foto.crop(corte) if corte else foto
+    foto.save(os.path.join(APP, f'foto-{nombre}.webp'), quality=calidad, method=6)
+    print(nombre, foto.size)
+
+# El sendero encendido del mapa de metas, solo: lo que cambia entre la foto con el camino apagado y la misma con el camino en dorado.
+for hora in ('dia', 'tarde', 'noche'):
+    rutas = [os.path.join(sys.argv[1], f'foto-ruta-{hora}{x}.png') for x in ('', '-luz')]
+    if not all(map(os.path.exists, rutas)):
+        continue
+    luz, brillo = FOTOS[f'ruta-{hora}'][1:3]
+    apagado, prendido = (ImageEnhance.Color(ImageEnhance.Brightness(Image.open(r).convert('RGB')).enhance(luz)).enhance(brillo) for r in rutas)
+    r, g, b = ImageChops.difference(apagado, prendido).split()
+    prendido.putalpha(ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: max(0, min(255, (v - 7) * 7))))
+    prendido.save(os.path.join(APP, f'foto-ruta-{hora}-luz.webp'), quality=72, method=6)
+    print('sendero', hora)
+
+# Los seis lugares de «Próxima parada» (`lugares.mjs`): su tramo de la franja y, aparte, lo que se mueve en cada uno. En `vivo-*.webp` van, de
+# arriba abajo, el fondo sin el actor, el actor y lo que pasa por delante, recortados a la banda por donde anda; la rueda, en 16 vueltas.
+LUGARES, HORAS, TRAMO = 'faro molino tren cristal nido cabina'.split(), 'amanecer dia atardecer noche'.split(), (480, 453)
+BANDA = {'faro': (.31, .79), 'tren': (.38, .66), 'nido': (.37, .71), 'cabina': (.36, .74)}
+RUEDA = (.47, .655, .67, .905)
+for lugar in LUGARES:
+    for hora in (h + x for h in HORAS for x in ('', '-navidad')):
+        def capa(nombre, modo='RGBA'):
+            ruta = os.path.join(sys.argv[1], f'{nombre}.png')
+            return Image.open(ruta).convert(modo).resize(TRAMO, Image.LANCZOS) if os.path.exists(ruta) else None
+
+        entera = capa(f'foto-lugar-{lugar}-{hora}', 'RGB')
+        if entera:
+            entera.save(os.path.join(APP, f'foto-lugar-{lugar}-{hora}.webp'), quality=78, method=6)
+        capas = [capa(f'vivo-{lugar}-{hora}-{k}') for k in ('fondo', 'actor', 'frente')]
+        vueltas = [capa(f'vivo-{lugar}-{hora}-{i}', 'RGB') for i in range(16)]
+        if capas[0]:
+            capas = [c for c in capas if c]
+            y0, y1 = (round(v * TRAMO[1]) for v in BANDA[lugar])
+            hoja = Image.new('RGBA', (TRAMO[0], (y1 - y0) * len(capas)))
+            for i, c in enumerate(capas):
+                hoja.paste(c.crop((0, y0, TRAMO[0], y1)), (0, (y1 - y0) * i))
+        elif vueltas[0]:
+            x0, y0, x1, y1 = (round(v * TRAMO[k % 2]) for k, v in enumerate(RUEDA))
+            hoja = Image.new('RGB', ((x1 - x0) * 16, y1 - y0))
+            for i, c in enumerate(vueltas):
+                hoja.paste(c.crop((x0, y0, x1, y1)), ((x1 - x0) * i, 0))
+        else:
+            continue
+        hoja.save(os.path.join(APP, f'vivo-{lugar}-{hora}.webp'), quality=74, alpha_quality=88, method=6)
+        print('lugar', lugar, hora)
+
+# Las miniaturas de «Cartas de luz» y de la postal, en una sola tira: trece vistas de 288 × 162.
+TIRA = [f'fondo-{k}{x}' for x in ('', '-navidad') for k in 'alba dia ocaso azul noche'.split()] + [f'mirador-{k}' for k in 'dia ocaso noche'.split()]
+if all(os.path.exists(os.path.join(sys.argv[1], f'foto-{n}.png')) for n in TIRA):
+    tira = Image.new('RGB', (288 * len(TIRA), 162))
+    for i, n in enumerate(TIRA):
+        tira.paste(Image.open(os.path.join(APP, f'foto-{n}.webp')).convert('RGB').resize((288, 162), Image.LANCZOS), (288 * i, 0))
+    tira.save(os.path.join(APP, 'foto-luces.webp'), quality=78, method=6)
+    print('tira', tira.size)
+
+# Las miniaturas del cuaderno de campo: las quince especies de 250 × 200 en una tira, con el recorte centrado en el animal (sobre 396 de ancho).
+RECORTES = {'venado': (85, 22, 250), 'buho': (72, 38, 200), 'gallina': (85, 45, 200), 'colibri': (75, 45, 230), 'ardilla': (72, 35, 200),
+            'torogoz': (70, 22, 200), 'abeja': (85, 22, 200), 'mariposa': (100, 25, 200), 'perro': (70, 22, 220), 'gato': (80, 18, 210),
+            'bandada': (90, 20, 250), 'conejo': (75, 20, 210), 'rana': (85, 40, 210), 'luciernagas': (80, 45, 270), 'cusuco': (60, 40, 250)}
+if all(os.path.exists(os.path.join(sys.argv[1], f'foto-fauna-{n}.png')) for n in RECORTES):
+    tira = Image.new('RGB', (250 * len(RECORTES), 200))
+    for i, (n, (x, y, w)) in enumerate(RECORTES.items()):
+        k = 720 / 396
+        caja = [round(v * k) for v in (x, y, x + w, y + w * .8)]
+        tira.paste(Image.open(os.path.join(APP, f'foto-fauna-{n}.webp')).convert('RGB').crop(caja).resize((250, 200), Image.LANCZOS), (250 * i, 0))
+    tira.save(os.path.join(APP, 'foto-especies.webp'), quality=76, method=6)
+    print('especies', tira.size)
+
+# Los tres osos de «Pulso de la red», el de la cabecera del Observatorio y el guía de los refugios (red.json, con `retratos.mjs`), recortados a lo que se ve en cada dibujo.
+for k, caja, ancho in (('maquinista', (140, 112, 728, 722), 240), ('carga', (108, 112, 768, 840), 240), ('telescopio', (192, 156, 924, 790), 300),
+                       ('astronomo', (59, 32, 696, 818), 180), ('viajero', (18, 0, 577, 720), 280), ('llega', (52, 0, 641, 720), 295)):
+    ruta = os.path.join(sys.argv[1], f'oso-{k}.png')
+    if os.path.exists(ruta):
+        foto = Image.open(ruta).convert('RGBA').crop(caja)
+        foto.resize((ancho, round(foto.height * ancho / foto.width)), Image.LANCZOS).save(os.path.join(APP, f'oso-{k}.webp'), quality=82, method=6)
+        print('oso', k)
+
+# Los pinos de los meses (pinos.json, con `retratos.mjs`): tres verdes, el de diciembre y la piedra de un mes sin compras.
+for k in (f'{n}-{h}' for h in ('dia', 'noche') for n in range(5)):
+    ruta = os.path.join(sys.argv[1], f'pino-{k}.png')
+    if os.path.exists(ruta):
+        Image.open(ruta).convert('RGBA').save(os.path.join(APP, f'foto-pino-{k}.webp'), quality=82, alpha_quality=90, method=6)
+        print('pino', k)
+
+# (461) Las cabeceras de los meses en Movimientos: un detalle de la fiesta de cada mes, en una sola tira. Sale de las fotos ya hechas
+# (las de fiestas y las de estaciones); x, y y ancho, sobre un cuadro de 540 px.
+MESES = [('fiesta-nuevo', 300, 4, 236), ('fiesta-amistad', 168, 146, 206), ('fiesta-flor', 236, 92, 230), ('fiesta-santa', 16, 146, 190),
+         ('fiesta-madre', 196, 170, 250), ('fiesta-padre', 126, 168, 250), ('estacion-lluvia', 245, 134, 268), ('fiesta-feria', 120, 160, 226),
+         ('fiesta-patria', 120, 146, 250), ('fiesta-nino', 98, 150, 244), ('fiesta-difuntos', 110, 176, 206), ('estacion-diciembre', 232, 146, 272)]
+tira = Image.new('RGB', (12 * 256, 115))
+for n, (k, x, y, w) in enumerate(MESES):
+    foto = Image.open(os.path.join(APP, f'foto-{k}.webp')).convert('RGB')
+    e = foto.width / 540
+    tira.paste(foto.resize((256, 115), Image.LANCZOS, box=(x * e, y * e, (x + w) * e, min(foto.height, (y + w * 115 / 256) * e))), (n * 256, 0))
+tira.save(os.path.join(APP, 'foto-meses.webp'), quality=74, method=6)
+print('meses')

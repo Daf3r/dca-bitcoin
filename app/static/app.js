@@ -2,8 +2,6 @@
 import { $, S, esAdmin, api } from './estado.js';
 import { actualizarSuave, cargarCompras, cargarHistorico, consultarPrecio } from './datos.js';
 import { hoyISO } from './lib.js';
-import { ilustrarAvisos } from './avisar.js';
-import { osito } from './arte-osos-poses.js';
 import './cuaderno.js';
 import { prepararVisitas } from './puertas.js';
 import './privacidad.js';
@@ -35,8 +33,8 @@ import { midiendo } from './medir.js';
 import { reproduciendo } from './pelicula.js';
 import { cargarRed } from './red.js';
 import { enTV } from './tv.js';
+import { pedirTresD } from './tresd.js';
 
-ilustrarAvisos(osito);
 instalarParallax();
 pintarLista(); // Una sola vez en carga, para que el farolero acompañe incluso si la cuenta tarda.
 $('principal').inert = false; // Los controles del libro ya tienen sus manejadores.
@@ -224,3 +222,6 @@ async function refrescarAlVolver() {
 }
 document.addEventListener('visibilitychange', alVolver);
 window.addEventListener('pageshow', e => { if (e.persisted) alVolver(); });
+
+// (438) El valle en tres dimensiones, si se eligió en «Tu cuenta». Va después de la portada.
+pedirTresD();

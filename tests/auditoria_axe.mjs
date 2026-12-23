@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tocarAjuste, verAjuste } from './cuenta.mjs';
 
 // (Campamento 63) En el teléfono los tipos y «Fechas y orden» de la lista van bajo «Filtros»: se abren antes de tocarlos (en escritorio no hace falta).
 const abrirFiltros = async (p) => { if (await p.locator('#l-filtros').isVisible() && (await p.getAttribute('#l-filtros', 'aria-expanded')) !== 'true') await p.click('#l-filtros'); };
@@ -81,6 +82,16 @@ const cerrarOferta = async (p) => { if (await p.locator('#d-avisos').isVisible()
 
 const ESQUEMAS = process.env.ESQUEMA ? [process.env.ESQUEMA] : ['light', 'dark'];
 if (!ESQUEMAS.every((e) => ['light', 'dark'].includes(e))) throw new Error(`ESQUEMA=${process.env.ESQUEMA}: se espera light o dark`);
+// PARTE=1/2 o 2/2: solo esa mitad de los apartados (hasta CORTE, o los de después). Van seguidos porque comparten servidor. TIEMPOS=1 dice a
+// qué segundo empieza cada uno: con eso se elige CORTE. Un apartado nuevo lleva delante su `if (toca())`; si se olvida, corre en las dos.
+const PARTE = process.env.PARTE || '', CORTE = 16;
+if (PARTE && !['1/2', '2/2'].includes(PARTE)) throw new Error(`PARTE=${PARTE}: se espera 1/2 o 2/2`);
+let apartado = 0;
+const toca = () => {
+  apartado++;
+  if (process.env.TIEMPOS) console.log(`apartado ${apartado}: ${Math.round(performance.now() / 1000)} s`);
+  return !PARTE || (apartado <= CORTE) === (PARTE === '1/2');
+};
 const navegador = await chromium.launch();
 const anio = await servidor('anio');
 const hoy = await servidor('hoy');
@@ -89,6 +100,7 @@ const mil = await servidor('mil'); // con etiquetas
 const taldia = await servidor('taldia'); // (campamento 23) hoy hace un año llegó al campamento 1M
 try {
   for (const esquema of ESQUEMAS) {
+    apartado = 0;
     const nuevo = async (srv, cuenta, init = null, hora = esquema === 'light' ? 12 : 22) => {
       const ctx = await navegador.newContext({ ...devices['iPhone 13'], colorScheme: esquema, bypassCSP: true });
       const p = await ctx.newPage();
@@ -97,13 +109,13 @@ try {
       if (cuenta) await entrar(p, srv.url, cuenta);
       return { ctx, p };
     };
-    { // entrada
+    if (toca()) { // entrada
       const { ctx, p } = await nuevo(anio, null);
       await p.goto(`${anio.url}/login`, { waitUntil: 'networkidle' });
       await auditar(p, `entrada ${esquema}`);
       await ctx.close();
     }
-    { // (Campamento 26) Los osos en la interfaz: la bienvenida de la lectora con los tres saludando y la lista sin compras con el grande
+    if (toca()) { // (Campamento 26) Los osos en la interfaz: la bienvenida de la lectora con los tres saludando y la lista sin compras con el grande
       const l = await nuevo(anio, LECTOR);
       await l.p.waitForSelector('#d-novedades[open]', { timeout: 8000 }).catch(() => {});
       await auditar(l.p, `bienvenida con los osos (lectora) ${esquema}`);
@@ -128,7 +140,7 @@ try {
       }
     }
     // El cielo cambia con la hora: la entrada y la app se revisan en cada franja y a mitad de las dos mezclas de claro a oscuro.
-    for (const hora of [2, 5, 6, 12, 16.5, 17.5]) {
+    if (toca()) for (const hora of [2, 5, 6, 12, 16.5, 17.5]) {
       let r = await nuevo(anio, null, null, hora);
       await r.p.goto(`${anio.url}/login`, { waitUntil: 'networkidle' });
       await auditar(r.p, `entrada ${esquema} a las ${hora}`);
@@ -138,7 +150,7 @@ try {
       await auditar(r.p, `admin ${esquema} a las ${hora}`);
       await r.ctx.close();
     }
-    { // admin con un año de compras: página, hoja (tres tipos), cuenta y avisos
+    if (toca()) { // admin con un año de compras: página, hoja (tres tipos), cuenta y avisos
       const { ctx, p } = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(p);
       await auditar(p, `admin ${esquema}`);
@@ -240,7 +252,7 @@ try {
       await p.keyboard.press('Escape'); await p.waitForTimeout(400);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
       await auditar(p, `cuenta ${esquema}`);
-      await p.click('#dc-avisos-btn'); await p.waitForTimeout(500);
+      await tocarAjuste(p, '#dc-avisos-btn'); await p.waitForTimeout(500);
       await auditar(p, `avisos apagados ${esquema}`);
       await p.click('#av-interruptor'); await p.waitForTimeout(900);
       await auditar(p, `avisos activados ${esquema}`);
@@ -253,7 +265,7 @@ try {
       await auditar(p, `aviso de prueba contestado ${esquema}`);
       await ctx.close();
     }
-    { // alto contraste y letra muy grande: la app, la hoja y «Tu cuenta» (axe además mide el contraste de los colores reforzados)
+    if (toca()) { // alto contraste y letra muy grande: la app, la hoja y «Tu cuenta» (axe además mide el contraste de los colores reforzados)
       const { ctx, p } = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(p);
       await p.evaluate(() => { localStorage.setItem('libro.contraste', 'alto'); localStorage.setItem('libro.letra', 'muy-grande'); });
@@ -272,15 +284,20 @@ try {
       await auditar(p, `alto contraste: cuenta ${esquema}`);
       await ctx.close();
     }
-    { // (Campamento 62) «Tu cuenta»: la cabecera pegada, el plegado abierto, una vista de dentro con «‹ Tu cuenta»; en escritorio, las dos
-      // columnas y «Anotar compra» al final de la barra (por pestañas), también al bajar.
+    if (toca()) { // (Campamento 62) (441) «Tu cuenta»: la portada, un grupo, el buscador y una vista de dentro; en escritorio, el panel
+      // y «Anotar compra» al final de la barra (por pestañas), también al bajar.
       const { ctx, p } = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(p);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await auditar(p, `62 cuenta con el plegado cerrado ${esquema}`);
-      await p.click('#dc-mas > summary'); await p.evaluate(() => { document.getElementById('d-cuenta').scrollTop = 500; }); await p.waitForTimeout(300);
-      await auditar(p, `62 cuenta con el plegado abierto, a media bajada ${esquema}`);
-      await p.click('#dc-sesiones-btn'); await p.waitForTimeout(600);
+      await auditar(p, `62 cuenta: la portada ${esquema}`);
+      await verAjuste(p, '#dc-tema'); await p.waitForTimeout(400);
+      await auditar(p, `441 cuenta: Apariencia ${esquema}`);
+      await p.evaluate(() => { document.getElementById('d-cuenta').scrollTop = 500; }); await p.waitForTimeout(200);
+      await auditar(p, `441 cuenta: Apariencia, a media bajada ${esquema}`);
+      await p.click('#dc-volver'); await p.fill('#dc-busca', 'noche'); await p.waitForTimeout(400);
+      await auditar(p, `441 cuenta: lo que encuentra el buscador ${esquema}`);
+      await p.fill('#dc-busca', '');
+      await tocarAjuste(p, '#dc-sesiones-btn'); await p.waitForTimeout(600);
       await auditar(p, `62 vista de dentro con «‹ Tu cuenta» ${esquema}`);
       await ctx.close();
       const ctx2 = await navegador.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: esquema, bypassCSP: true });
@@ -295,7 +312,7 @@ try {
       await auditar(e, `62 escritorio: «Tu cuenta» en dos columnas ${esquema}`);
       await ctx2.close();
     }
-    { // (70) Traslado entre wallets: las fichas «De» y «A» con una sola wallet y con dos (sats y comisión escritos), a 320 y a 1440 px,
+    if (toca()) { // (70) Traslado entre wallets: las fichas «De» y «A» con una sola wallet y con dos (sats y comisión escritos), a 320 y a 1440 px,
       // y el comprobante del traslado guardado. Servidor propio: crea una wallet y mueve sats.
       const srv = await servidor('hoy');
       try {
@@ -345,21 +362,21 @@ try {
         srv.parar();
       }
     }
-    { // «Tus datos» (descargas e importar traslados) y la lista con una etiqueta elegida (escenario con etiquetas)
+    if (toca()) { // «Tus datos» (descargas e importar traslados) y la lista con una etiqueta elegida (escenario con etiquetas)
       const { ctx, p } = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(p);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await p.click('#dc-datos-btn'); await p.waitForTimeout(700);
+      await tocarAjuste(p, '#dc-datos-btn'); await p.waitForTimeout(700);
       await auditar(p, `tus datos ${esquema}`);
       await p.click('#dc-volver'); await p.waitForTimeout(400);
       await p.evaluate(() => { setTimeout(() => { throw new Error('error de prueba'); }, 10); }); await p.waitForTimeout(900); // para que la vista tenga un error que mostrar
-      await p.click('#dc-sistema-btn'); await p.waitForFunction(() => !/Cargando/.test(document.getElementById('sis-res').textContent)); await p.waitForTimeout(500);
+      await tocarAjuste(p, '#dc-sistema-btn'); await p.waitForFunction(() => !/Cargando/.test(document.getElementById('sis-res').textContent)); await p.waitForTimeout(500);
       await auditar(p, `estado del sistema ${esquema}`);
       await p.click('#dc-volver'); await p.waitForTimeout(400);
-      await p.click('#dc-sesiones-btn'); await p.waitForSelector('#ses-lista .sis-fila'); await p.waitForTimeout(400);
+      await tocarAjuste(p, '#dc-sesiones-btn'); await p.waitForSelector('#ses-lista .sis-fila'); await p.waitForTimeout(400);
       await auditar(p, `sesiones abiertas ${esquema}`);
       await p.click('#dc-volver'); await p.waitForTimeout(400);
-      await p.click('#dc-enlaces-btn'); await p.waitForTimeout(500);
+      await tocarAjuste(p, '#dc-enlaces-btn'); await p.waitForTimeout(500);
       await auditar(p, `enlace para la hoja de cálculo ${esquema}`);
       await p.fill('#en-nombre', 'Mi hoja'); await p.click('#en-crear'); await p.waitForSelector('#en-nuevo:not([hidden])'); await p.waitForTimeout(500);
       await auditar(p, `enlace para la hoja de cálculo, recién creado ${esquema}`);
@@ -374,11 +391,11 @@ try {
       await auditar(m.p, `hoja con etiquetas ${esquema}`);
       await m.ctx.close();
     }
-    { // «Tu historia» (medallas y línea de tiempo) y «Qué hay de nuevo»
+    if (toca()) { // «Tu historia» (medallas y línea de tiempo) y «Qué hay de nuevo»
       const { ctx, p } = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(p);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await p.click('#dc-historia-btn'); await p.waitForTimeout(700);
+      await tocarAjuste(p, '#dc-historia-btn'); await p.waitForTimeout(700);
       await auditar(p, `tu historia ${esquema}`);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.evaluate(async () => { await fetch('/api/cambios-visto', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ id: '0' }) }); });
@@ -387,7 +404,7 @@ try {
       await p.click('#cam-ok'); await p.waitForFunction(() => fetch('/api/yo').then((r) => r.json()).then((j) => j.cambios !== '0'), null, { timeout: 5000 }); // queda visto: los demás estados no lo ven
       await ctx.close();
     }
-    { // «Tu historia» en dibujos (13C): pasaporte, río, partitura (con una nota elegida) y la piedra de un campamento
+    if (toca()) { // «Tu historia» en dibujos (13C): pasaporte, río, partitura (con una nota elegida) y la piedra de un campamento
       const { ctx, p } = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(p);
       await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(400);
@@ -396,7 +413,7 @@ try {
       await auditar(p, `petroglifo de un campamento ${esquema}`);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await p.click('#dc-historia-btn'); await p.waitForTimeout(700);
+      await tocarAjuste(p, '#dc-historia-btn'); await p.waitForTimeout(700);
       await auditar(p, `pasaporte de semanas ${esquema}`);
       for (const v of ['estratos', 'partitura']) {
         await p.click(`#dh-vistas [data-vh="${v}"]`); await p.waitForTimeout(400);
@@ -405,7 +422,7 @@ try {
       }
       await ctx.close();
     }
-    { // las pestañas (14): barra y cada pestaña (por defecto la app se audita en «todo junto»; aquí se quita esa preferencia)
+    if (toca()) { // las pestañas (14): barra y cada pestaña (por defecto la app se audita en «todo junto»; aquí se quita esa preferencia)
       const { ctx, p } = await nuevo(anio, ADMIN, () => { try { localStorage.removeItem('libro.pestanas'); } catch { /* sin almacenamiento */ } });
       await cerrarOferta(p);
       for (const t of ['resumen', 'graficos', 'historia', 'movimientos']) {
@@ -417,7 +434,7 @@ try {
       await auditar(p, `pestaña historia con el río ${esquema}`);
       await ctx.close();
     }
-    { // el Diario, las cartas y los mensajes de las banderas (15A): dueño con datos sembrados y una lectora
+    if (toca()) { // el Diario, las cartas y los mensajes de las banderas (15A): dueño con datos sembrados y una lectora
       const { ctx, p } = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(p);
       await p.evaluate(async () => {
@@ -449,7 +466,7 @@ try {
       await auditar(p, `escribir un mensaje ${esquema}`);
       await ctx.close();
     }
-    { // piedritas, cumpleaños y la tele (15B): lectora con una piedrita y su cumpleaños hoy; el dueño con su línea de la última piedrita
+    if (toca()) { // piedritas, cumpleaños y la tele (15B): lectora con una piedrita y su cumpleaños hoy; el dueño con su línea de la última piedrita
       const { ctx, p } = await nuevo(anio, LECTOR, conPush);
       await cerrarOferta(p);
       await p.click('#nov-ok', { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(400); // la bienvenida de la lectora
@@ -466,7 +483,7 @@ try {
       await p.click('#nov-ok', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(400);
       await auditar(p, `movimientos con una piedrita y farol de cumpleaños (lectora) ${esquema}`);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await p.click('#dc-cumple'); await p.waitForTimeout(600);
+      await tocarAjuste(p, '#dc-cumple'); await p.waitForTimeout(600);
       await auditar(p, `mi cumpleaños ${esquema}`);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.evaluate(() => { location.hash = '#tv'; }); await p.waitForTimeout(1200);
@@ -483,7 +500,7 @@ try {
       await auditar(a.p, `resumen del dueño con la última piedrita ${esquema}`);
       await a.ctx.close();
     }
-    { // campamento 19: «Escuchar el Diario» (pulsado) con el nombre de la montaña, el libro de cumbre (lectora y dueño), el cuadro del nombre y la tele
+    if (toca()) { // campamento 19: «Escuchar el Diario» (pulsado) con el nombre de la montaña, el libro de cumbre (lectora y dueño), el cuadro del nombre y la tele
       // Voces de mentira (el navegador de pruebas no trae ninguna): una en español del aparato, que «habla» un rato largo.
       const conVoces = () => {
         try { localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ }
@@ -526,14 +543,14 @@ try {
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await p.click('#dc-montana'); await p.waitForTimeout(600);
+      await tocarAjuste(p, '#dc-montana'); await p.waitForTimeout(600);
       await auditar(p, `el nombre de la montaña ${esquema}`);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.evaluate(() => { location.hash = '#tv'; }); await p.waitForTimeout(1200);
       await auditar(p, `tele con el nombre de la montaña ${esquema}`);
       await ctx.close();
     }
-    { // campamento 20: «Tu cuenta» por grupos y «Probar la celebración»; el dock (dueño, lectora, letra muy grande y acostado); la historia
+    if (toca()) { // campamento 20: «Tu cuenta» por grupos y «Probar la celebración»; el dock (dueño, lectora, letra muy grande y acostado); la historia
       // con el dibujo de hoy y las secciones abiertas; la cámara y la manta del primer año; un punto por mes con un mes fijado
       const conPestanas = (extra = []) => [(ex) => { try { localStorage.removeItem('libro.pestanas'); localStorage.setItem('libro.avisos.preguntado', '1'); for (const [k, v] of ex) localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } }, extra];
       const abrir = async (srv, cuenta, init, vp = null) => {
@@ -548,7 +565,7 @@ try {
       let { ctx, p } = await abrir(anio, ADMIN, conPestanas());
       await p.click('#cuenta-btn'); await p.waitForTimeout(400);
       await auditar(p, `«Tu cuenta» por grupos (dueño) ${esquema}`);
-      await p.click('#dc-sistema-btn'); await p.waitForTimeout(900);
+      await tocarAjuste(p, '#dc-sistema-btn'); await p.waitForTimeout(900);
       await p.locator('#dc-previa').scrollIntoViewIfNeeded();
       await auditar(p, `Estado del sistema con «Probar la celebración» ${esquema}`);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
@@ -597,7 +614,7 @@ try {
       await auditar(p, `un punto por mes, con un mes fijado ${esquema}`);
       await ctx.close();
     }
-    { // campamento 21: «Próxima etapa» con la escalerita del tramo (dueño y lectora), la tarjeta ligera de una etapa intermedia y «Tu
+    if (toca()) { // campamento 21: «Próxima etapa» con la escalerita del tramo (dueño y lectora), la tarjeta ligera de una etapa intermedia y «Tu
       // historia» con las etapas intermedias juntas y un tramo abierto (libro largo)
       const abrir = async (srv, cuenta, extra = []) => {
         const ctx = await navegador.newContext({ ...devices['iPhone 13'], colorScheme: esquema, bypassCSP: true });
@@ -611,14 +628,14 @@ try {
       await p.locator('#t-pasos').scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
       await auditar(p, `«Próxima etapa» con su tramo (dueño) ${esquema}`);
       await p.evaluate(() => window.scrollTo(0, 0));
-      await p.click('#cuenta-btn'); await p.click('#dc-sistema-btn'); await p.waitForTimeout(400);
+      await p.click('#cuenta-btn'); await tocarAjuste(p, '#dc-sistema-btn'); await p.waitForTimeout(400);
       await p.click('[data-previa="paso"]');
       await p.waitForFunction(() => !document.getElementById('hito-cel').hidden, null, { timeout: 12000 }); await p.waitForTimeout(500);
       await auditar(p, `celebración ligera de una etapa intermedia ${esquema}`);
       await ctx.close();
       // (Campamento 59) La fiesta del hito en su clímax: las capas de la fiesta (decorativas), la plaza llena y los cohetes.
       ({ ctx, p } = await abrir(anio, ADMIN, [['libro.efectos', 'todos']]));
-      await p.click('#cuenta-btn'); await p.click('#dc-sistema-btn'); await p.waitForTimeout(400);
+      await p.click('#cuenta-btn'); await tocarAjuste(p, '#dc-sistema-btn'); await p.waitForTimeout(400);
       await p.click('[data-previa="hito"]');
       await p.waitForFunction(() => document.querySelectorAll('#montana > svg.fiesta-palma').length > 0, null, { timeout: 16000 });
       await auditar(p, `la fiesta del hito en su clímax ${esquema}`);
@@ -636,7 +653,7 @@ try {
         await ctx.close();
       } finally { largo.parar(); }
     }
-    { // campamento 21B: la tele de la sala a 1920×1080 (con reloj, sismógrafo y la fiesta en su sitio) y la tele dormida
+    if (toca()) { // campamento 21B: la tele de la sala a 1920×1080 (con reloj, sismógrafo y la fiesta en su sitio) y la tele dormida
       const tele = async (hora) => {
         const ctx = await navegador.newContext({ viewport: { width: 1920, height: 1080 }, colorScheme: esquema, bypassCSP: true });
         const p = await ctx.newPage();
@@ -673,7 +690,7 @@ try {
       ({ ctx, p } = await nuevo(anio, ADMIN, conPush));
       await cerrarOferta(p);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await p.click('#dc-sesiones-btn'); await p.waitForTimeout(900);
+      await tocarAjuste(p, '#dc-sesiones-btn'); await p.waitForTimeout(900);
       await auditar(p, `conectar una tele ${esquema}`);
       await p.click('#tc-crear'); await p.waitForTimeout(600);
       await auditar(p, `conectar una tele con el código a la vista ${esquema}`);
@@ -686,7 +703,7 @@ try {
       await ctx.close();
     }
     // campamento 22: el valle vivo (de noche con sus luces, Nochebuena con luna llena y su grabado, piscuchas de octubre), teléfono y escritorio
-    for (const [nombre, dia, hora, vp] of [['valle de noche', '2026-07-10', 20, null], ['Nochebuena con luna llena', '2026-12-24', 23.95, null], ['piscuchas y fogón', '2026-10-20', 18.5, null], ['valle de día en escritorio', '2026-07-10', 12, { width: 1440, height: 900 }], ['Nochebuena en escritorio', '2026-12-24', 23.95, { width: 1440, height: 900 }]]) {
+    if (toca()) for (const [nombre, dia, hora, vp] of [['valle de noche', '2026-07-10', 20, null], ['Nochebuena con luna llena', '2026-12-24', 23.95, null], ['piscuchas y fogón', '2026-10-20', 18.5, null], ['valle de día en escritorio', '2026-07-10', 12, { width: 1440, height: 900 }], ['Nochebuena en escritorio', '2026-12-24', 23.95, { width: 1440, height: 900 }]]) {
       const ctx = await navegador.newContext({ ...(vp ? { viewport: vp } : devices['iPhone 13']), colorScheme: esquema, bypassCSP: true });
       const p = await ctx.newPage();
       await p.addInitScript(([h, d]) => { try { localStorage.setItem('libro.hora', String(h)); localStorage.setItem('libro.dia', d); localStorage.setItem('libro.pestanas', 'todo'); localStorage.setItem('libro.efectos', 'todos'); localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } }, [hora, dia]);
@@ -696,7 +713,7 @@ try {
       await ctx.close();
     }
     // campamento 22B: el valle vivo, parte 2 (mar de niebla, azacuanes, pericos, zompopos, relámpagos, árboles en flor y vacas echadas)
-    for (const [nombre, dia, hora, vp] of [['mar de niebla', '2026-10-15', 6, null], ['azacuanes', '2026-10-15', 12, null], ['pericos', '2026-10-15', 17, null], ['zompopos y el valle reverdeciendo', '2026-05-17', 8.5, null],
+    if (toca()) for (const [nombre, dia, hora, vp] of [['mar de niebla', '2026-10-15', 6, null], ['azacuanes', '2026-10-15', 12, null], ['pericos', '2026-10-15', 17, null], ['zompopos y el valle reverdeciendo', '2026-05-17', 8.5, null],
       ['relámpagos lejanos', '2026-08-10', 23, null], ['maquilishuat en flor y valle dorado', '2027-02-10', 12, null], ['mar de niebla en escritorio', '2026-10-15', 6.5, { width: 1440, height: 900 }], ['árbol de fuego y vacas en escritorio', '2026-04-20', 12, { width: 1440, height: 900 }]]) {
       const ctx = await navegador.newContext({ ...(vp ? { viewport: vp } : devices['iPhone 13']), colorScheme: esquema, bypassCSP: true });
       const p = await ctx.newPage();
@@ -706,7 +723,7 @@ try {
       await auditar(p, `22B ${nombre} ${esquema}`);
       await ctx.close();
     }
-    { // campamento 22C: el valle, de verdad (el pueblo delante y la Navidad en toda la montaña), en el teléfono, con letra muy grande, acostado, en escritorio y la entrada
+    if (toca()) { // campamento 22C: el valle, de verdad (el pueblo delante y la Navidad en toda la montaña), en el teléfono, con letra muy grande, acostado, en escritorio y la entrada
       for (const [nombre, dia, hora, vp, letra] of [['Nochebuena en el teléfono', '2026-12-24', 21, { width: 390, height: 844 }, ''], ['Navidad de día con letra muy grande', '2026-12-10', 12, { width: 320, height: 568 }, 'muy-grande'],
         ['Navidad acostado', '2026-12-24', 21, { width: 844, height: 390 }, ''], ['fiestas patrias en la plaza', '2026-09-15', 12, null, ''], ['el pueblo de noche en escritorio', '2027-01-03', 20, { width: 1440, height: 900 }, '']]) {
         const ctx = await navegador.newContext({ ...(vp ? { viewport: vp, isMobile: vp.width < 700, hasTouch: vp.width < 1100 } : devices['iPhone 13']), colorScheme: esquema, bypassCSP: true });
@@ -724,7 +741,7 @@ try {
       await auditar(p, `22C la entrada en Nochebuena ${esquema}`);
       await ctx.close();
     }
-    { // campamento 23: tal día como hoy (saludo y Diario) y la película del ascenso (corriendo, «Ver ese día», «ninguno» con letra muy grande, acostado)
+    if (toca()) { // campamento 23: tal día como hoy (saludo y Diario) y la película del ascenso (corriendo, «Ver ese día», «ninguno» con letra muy grande, acostado)
       const abrir = async (srv, cuenta, extra = {}, vp = null) => {
         const ctx = await navegador.newContext({ ...(vp ? { viewport: vp, isMobile: vp.width < 700, hasTouch: vp.width < 1100 } : devices['iPhone 13']), colorScheme: esquema, bypassCSP: true });
         const p = await ctx.newPage();
@@ -759,7 +776,7 @@ try {
       await auditar(p, `23 la película acostada ${esquema}`);
       await ctx.close();
     }
-    { // campamento 24: medir este aparato (antes de la prueba, durante, con el resultado) y las medidas en «Estado del sistema»
+    if (toca()) { // campamento 24: medir este aparato (antes de la prueba, durante, con el resultado) y las medidas en «Estado del sistema»
       const { ctx, p } = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(p);
       await p.goto(`${anio.url}/medir`, { waitUntil: 'load' });
@@ -784,12 +801,12 @@ try {
       await auditar(p, `medidas de los aparatos, vacía ${esquema}`);
       await ctx.close();
     }
-    { // campamento 24 · confianza: la revisión del respaldo (sin anotar, al día, pasados 180 días), su categoría de avisos y la suma por etiqueta
+    if (toca()) { // campamento 24 · confianza: la revisión del respaldo (sin anotar, al día, pasados 180 días), su categoría de avisos y la suma por etiqueta
       const { ctx, p } = await nuevo(mil, ADMIN, conPush);
       await cerrarOferta(p);
       const sistema = async () => {
         await p.evaluate(() => document.getElementById('sis-rg').replaceChildren());
-        await p.click('#dc-sistema-btn');
+        await tocarAjuste(p, '#dc-sistema-btn');
         await p.waitForFunction(() => !/Cargando/.test(document.getElementById('sis-res').textContent) && document.querySelector('#sis-rg .sis-fila'), null, { timeout: 8000 });
         await p.evaluate(() => document.getElementById('sis-revisado').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
       };
@@ -808,7 +825,7 @@ try {
       await auditar(p, `24 revisión del respaldo pasados 180 días ${esquema}`);
       await p.unroute('**/api/sistema');
       await p.click('#dc-volver'); await p.waitForTimeout(300);
-      await p.click('#dc-avisos-btn'); await p.waitForTimeout(500);
+      await tocarAjuste(p, '#dc-avisos-btn'); await p.waitForTimeout(500);
       await p.click('#av-interruptor'); await p.waitForTimeout(900);
       await p.click('#av-lista input[data-cat="resguardo"]'); await p.waitForTimeout(400);
       await auditar(p, `24 avisos con la revisión del respaldo encendida ${esquema}`);
@@ -829,7 +846,7 @@ try {
         await ctx2.close();
       }
     }
-    { // campamento 25: los osos de peluche en la cumbre (de día y de noche con la aurora, en Navidad con bufanda, el gorrito de un cumpleaños, dando su saltito, en la película, en la tele y en la entrada), el sello de 1 BTC con la cara del oso y «Qué hay de nuevo»
+    if (toca()) { // campamento 25: los osos de peluche en la cumbre (de día y de noche con la aurora, en Navidad con bufanda, el gorrito de un cumpleaños, dando su saltito, en la película, en la tele y en la entrada), el sello de 1 BTC con la cara del oso y «Qué hay de nuevo»
       const abrir = async (srv, cuenta, extra = {}, vp = null) => {
         const ctx = await navegador.newContext({ ...(vp ? { viewport: vp, isMobile: vp.width < 700, hasTouch: vp.width < 1100 } : devices['iPhone 13']), colorScheme: esquema, bypassCSP: true });
         const p = await ctx.newPage();
@@ -861,7 +878,7 @@ try {
       ({ ctx, p } = await abrir(ballena, ADMIN, { 'libro.pestana': 'historia', 'libro.historia.abiertas': 'sellos' }, { width: 1440, height: 900 }));
       await auditar(p, `25 «Tu historia» con el sello de 1 BTC (la cara del oso) ${esquema}`);
       await p.evaluate(() => window.scrollTo(0, 0));
-      await p.click('#cuenta-btn'); await p.click('#dc-sistema-btn'); await p.waitForTimeout(500);
+      await p.click('#cuenta-btn'); await tocarAjuste(p, '#dc-sistema-btn'); await p.waitForTimeout(500);
       await p.click('[data-previa="epico"]');
       await p.waitForFunction(() => !document.getElementById('hito-cel').hidden, null, { timeout: 12000 }); await p.waitForTimeout(600);
       await auditar(p, `25 la celebración de 1 BTC (los osos dan su saltito) ${esquema}`);
@@ -877,7 +894,7 @@ try {
       await auditar(p, `25 la entrada con los osos ${esquema}`);
       await ctx.close();
     }
-    { // la guía de estilo (solo admin) y el modo pantalla grande
+    if (toca()) { // la guía de estilo (solo admin) y el modo pantalla grande
       const { ctx, p } = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(p);
       await p.goto(`${anio.url}/guia`, { waitUntil: 'networkidle' }); await p.waitForTimeout(500);
@@ -888,14 +905,14 @@ try {
       await auditar(p, `pantalla grande con el botón de salir ${esquema}`);
       await ctx.close();
     }
-    { // el enlace para saltar al contenido, enfocado
+    if (toca()) { // el enlace para saltar al contenido, enfocado
       const { ctx, p } = await nuevo(anio, ADMIN, conPush);
       await cerrarOferta(p);
       await p.keyboard.press('Tab'); await p.waitForTimeout(200);
       await auditar(p, `enlace para saltar al contenido ${esquema}`);
       await ctx.close();
     }
-    { // la tabla de movimientos (solo en pantalla ancha)
+    if (toca()) { // la tabla de movimientos (solo en pantalla ancha)
       const ctx = await navegador.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: esquema, bypassCSP: true });
       const p = await ctx.newPage();
       await p.addInitScript((h) => { try { localStorage.setItem('libro.hora', String(h)); localStorage.setItem('libro.pestanas', 'todo'); } catch { /* sin almacenamiento */ } }, esquema === 'light' ? 12 : 22);
@@ -904,7 +921,7 @@ try {
       await auditar(p, `tabla de movimientos ${esquema}`);
       await ctx.close();
     }
-    { // más de 1 BTC: acento dorado en la app y su vista de cuenta
+    if (toca()) { // más de 1 BTC: acento dorado en la app y su vista de cuenta
       const { ctx, p } = await nuevo(ballena, ADMIN, conPush);
       await cerrarOferta(p);
       await auditar(p, `acento dorado (más de 1 BTC) ${esquema}`);
@@ -912,7 +929,7 @@ try {
       await auditar(p, `hoja con acento dorado ${esquema}`);
       await ctx.close();
     }
-    { // pantalla muy ancha: el índice lateral
+    if (toca()) { // pantalla muy ancha: el índice lateral
       const ctx = await navegador.newContext({ viewport: { width: 1700, height: 900 }, colorScheme: esquema, bypassCSP: true });
       const p = await ctx.newPage();
       await p.addInitScript((h) => { try { localStorage.setItem('libro.hora', String(h)); localStorage.setItem('libro.pestanas', 'todo'); } catch { /* sin almacenamiento */ } }, esquema === 'light' ? 12 : 22);
@@ -922,7 +939,7 @@ try {
       await ctx.close();
     }
     // teléfono acostado (app y entrada) y monitor ultra ancho
-    for (const [nombre, w, h, ruta] of [['app acostada 844×390', 844, 390, null], ['entrada acostada 568×320', 568, 320, '/login'], ['pantalla ultra ancha 3440×1440', 3440, 1440, null]]) {
+    if (toca()) for (const [nombre, w, h, ruta] of [['app acostada 844×390', 844, 390, null], ['entrada acostada 568×320', 568, 320, '/login'], ['pantalla ultra ancha 3440×1440', 3440, 1440, null]]) {
       const ctx = await navegador.newContext({ viewport: { width: w, height: h }, colorScheme: esquema, bypassCSP: true });
       const p = await ctx.newPage();
       await p.addInitScript((hh) => { try { localStorage.setItem('libro.hora', String(hh)); localStorage.setItem('libro.pestanas', 'todo'); localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } }, esquema === 'light' ? 12 : 22);
@@ -931,7 +948,7 @@ try {
       await auditar(p, `${nombre} ${esquema}`);
       await ctx.close();
     }
-    { // la oferta de avisos al entrar
+    if (toca()) { // la oferta de avisos al entrar
       const { ctx, p } = await nuevo(hoy, ADMIN, conPush);
       await p.waitForSelector('#d-avisos[open]', { timeout: 8000 });
       await auditar(p, `oferta de avisos ${esquema}`);
@@ -939,7 +956,7 @@ try {
       await auditar(p, `admin con una compra ${esquema}`);
       await ctx.close();
     }
-    { // lector: bienvenida y app
+    if (toca()) { // lector: bienvenida y app
       const { ctx, p } = await nuevo(anio, LECTOR);
       await auditar(p, `lector, bienvenida ${esquema}`);
       await p.click('#nov-ok', { timeout: 4000 }).catch(() => {});
@@ -951,7 +968,7 @@ try {
 } finally {
   anio.parar(); hoy.parar(); ballena.parar(); mil.parar(); taldia.parar(); await navegador.close();
 }
-console.log(`${estados} estados revisados con axe${process.env.ESQUEMA ? ` (solo ${process.env.ESQUEMA})` : ''}.`);
+console.log(`${estados} estados revisados con axe${process.env.ESQUEMA ? ` (solo ${process.env.ESQUEMA})` : ''}${PARTE && ` (parte ${PARTE})`}.`);
 if (hallazgos.length) {
   console.log(`\n${hallazgos.length} violaciones:`);
   for (const h of hallazgos) console.log(`  - ${h}`);

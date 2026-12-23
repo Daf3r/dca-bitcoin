@@ -4,7 +4,7 @@ import { situarVigias, saludarGuia, terminarSaludo, turnoVigias, pasoDelGuia, ll
 import { perfil, fachada, casaEnColor } from './arte-altura.js';
 import { dibujarLaguna, luzSobreAgua } from './laguna.js';
 import { sitioFauna, visitaFauna } from './arte-fauna.js';
-import { montarSierra, pasoDelTren, prepararVia } from './motor.js';
+import { montarSierra, pasoDelTren, prepararVia, hayMotor, acompanar } from './motor.js';
 import { trazado, trenDeLaSierra } from './sierra.js';
 import { hoyISO, MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, satsEnAltitud, descripcionMontana, nombreHito, rotuloHito, nombreRefugio, refugioDeHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
 import { sinMovimiento, conAmbiente, quietudCalle, modoCalle, tallerCalle } from './movimiento.js';
@@ -885,7 +885,8 @@ export function fijarValleSiguePrecio(si) {
  * (Campamento 49) Lo que va al dibujo grande de cada vecino cuando hay capas: el actor (o su parte quieta, `quedaT`: los postes de la
  * hamaca, el cuerpo de la tortillera), sin la abuela de la ronda y sin la chispa de las estrellitas; `sin`: el que va caminando (204).
  */
-function enDibujo(todos, conCapa, sin = null) {
+function enDibujo(todos, conCapa, sin = null, enLienzo = false) {
+  if (enLienzo) return todos.filter((v) => v.animal); // (435) los demás los pinta el motor (osos-calle.js)
   if (!conCapa) return todos;
   return todos.filter((v) => v !== sin && !v.ronda && (!v.actor || v.quedaT)).map((v) => (v.actor ? { ...v, t: v.quedaT } : v.t === 'oseznoLuz' ? { ...v, t: 'oseznoLuzSin' } : v));
 }
@@ -893,11 +894,11 @@ function htmlVecinos(info, t, { sin = null, todos = null } = {}) {
   const { lug, sol, cometas, conCapa = false } = info;
   todos ??= reparto(lug, t, opcionesReparto(info, t));
   info.lista = todos; // (49, 204) lo que está dibujado: de aquí sale el que camina al cambiar de turno
-  const lista = enDibujo(todos, conCapa, sin);
-  const manos = lista.filter((v) => v.hilo).map(manoDe);
+  const lista = enDibujo(todos, conCapa, sin, info.enLienzo);
+  const manos = todos.filter((v) => v !== sin && v.hilo).map(manoDe);
   const mx = cometas.reduce((a, q) => a + q.x, 0) / Math.max(1, cometas.length);
   const poste = [...lug.poste].sort((a, b) => Math.abs(a[0] - mx) - Math.abs(b[0] - mx))[0];
-  const luz = luzPupusa(lista);
+  const luz = luzPupusa(todos);
   return `${luz ? `<path class="v-charco v-vo-luz" d="${elipseV(luz[0], luz[1], luz[2], luz[2] * 0.32)}"/>` : ''}${svgVecinos(lista, { sol })}${hilosPiscuchas(cometas, cometas.map((_, i) => manos[i] ?? poste))}`;
 }
 /** (37, 49) Una capa de vecino: un <svg> pequeño con las coordenadas de la escena, hermano del principal y debajo del frente. */
@@ -940,6 +941,7 @@ function capaVecino(host, info, t) {
   host.querySelectorAll(':scope > svg:is(.v-capa-vecino, .v-amb-estrellitas)').forEach((x) => x.remove());
   const todos = info.lista ?? reparto(info.lug, t, opcionesReparto(info, t));
   const actor = todos.find((v) => v.actor);
+  if (info.enLienzo && actor?.actor !== 'cruza') return; // (435) se mueven en el motor; del que cruza, aquí solo se mide su tramo
   if (actor) {
     const vars = {};
     if (actor.actor === 'cruza') {
@@ -951,8 +953,9 @@ function capaVecino(host, info, t) {
       const ida = lejos ? tramoLibre(actor, lejos[0], otros) : 0;
       vars['--ida'] = `${f1(ida)}px`;
       // Mira hacia donde va (el `scaleX(-1)` de la vuelta lo da la animación); sin tramo libre, quieto y sin animación.
-      if (ida) actor.anda = { f: Math.sign(ida) }; else actor.anda = { quieto: true };
+      if (ida) actor.anda = { f: Math.sign(ida), ida }; else actor.anda = { quieto: true };
     }
+    if (info.enLienzo) return;
     const nombre = actor.anda?.quieto ? 'quieto' : actor.actor;
     capaDeVecinos(host, `v-capa-vecino v-actor-${nombre}`, [{ ...actor, ...(actor.anda?.f ? { f: actor.anda.f } : {}), t: actor.capaT ?? actor.t }], info.sol, { arriba: actor.actor === 'pelota' ? 3 * actor.k : 0, giro: actor.giro ?? null, vars });
   }
@@ -982,7 +985,7 @@ function pararCamino() {
 function caminar(h, v, t, antes) {
   pararCamino();
   const todos = reparto(v.lug, t, opcionesReparto(v, t)), g = h.querySelector('.v-vecinos');
-  const rec = v.conCapa && conAmbiente() && !sinMovimiento() && document.visibilityState === 'visible' && h === estado?.host && !estado.pelicula && puedeCaminar() ? recorrido(antes, todos, v.lug) : null;
+  const rec = v.conCapa && !v.enLienzo && conAmbiente() && !sinMovimiento() && document.visibilityState === 'visible' && h === estado?.host && !estado.pelicula && puedeCaminar() ? recorrido(antes, todos, v.lug) : null;
   g.innerHTML = htmlVecinos(v, t, { todos, sin: rec?.v ?? null });
   v.turno = t;
   capaVecino(h, v, t);
@@ -1071,7 +1074,17 @@ function prepararCalle(host,sit,lug,W,H,vecinos,lago,ruta) {
   escenarioCalle=null;
   if(!lug.pino||!lug.kiosko)return;
   const calle={
-    W,H,lago,ruta,yg:sit.yg,fondo:sit.fondoCalle,viento:vientoEnPlaza,pasaTren:()=>pasoDelTren(host),presentes:()=>vecinos.lista,u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
+    W,H,lago,ruta,motor:hayMotor,yg:sit.yg,fondo:sit.fondoCalle,viento:vientoEnPlaza,pasaTren:()=>pasoDelTren(host),presentes:()=>vecinos.lista,
+    // (435) El motor avisa cuando ya pinta a los del turno, y cuando los deja.
+    enLienzo:(si)=>{
+      const g=host.querySelector('.v-vecinos');
+      if(!g||!vecinos.lista||Boolean(vecinos.enLienzo)===si)return;
+      if(caminando?.host===host)pararCamino();
+      vecinos.enLienzo=si;
+      g.innerHTML=htmlVecinos(vecinos,vecinos.turno,{todos:vecinos.lista});
+      if(vecinos.conCapa)capaVecino(host,vecinos,vecinos.turno);
+    },
+   u:lug.kiosko[2],centro:(lug.pino.x0+lug.pino.x1)/2,
     iglesia:lug.atrio[3]?.[0],kiosko:lug.kiosko,puertas:(lug.umbrales??[]).map(c=>c.puerta[0]),
     umbrales:lug.umbrales??[],fuente:lug.fuente,escuela:lug.escuela?.lado,portal:lug.nacimiento,
     limites:lug.borde,pino:(lug.pino.x1-lug.pino.x0)/18.8,
@@ -1175,6 +1188,7 @@ export function vecinosFiesta(cuadro) {
   const h = estado.host, v = vecinosVivos.get(h), g = h.isConnected && h.querySelector('.v-vecinos');
   if (!v || !g) return;
   pararCamino(); // (49) la fiesta corta al que caminaba: queda en su sitio
+  if (cuadro) v.enLienzo = false; // (435) y los osos vuelven a este dibujo mientras dura
   if (!cuadro) {
     const t = turnoDelPueblo();
     g.innerHTML = htmlVecinos(v, t); v.turno = t; if (v.conCapa) capaVecino(h, v, t);
@@ -1246,6 +1260,14 @@ function enCapas(fragmento, W, H) {
     for (let n = desde; n; n = n.nextSibling) mover.push(n);
     frente.append(...mover);
     svg.after(frente);
+    // (437) En pantalla grande, las matas y las rocas del borde van en su franja: el puntero las mueve al revés que el fondo.
+    const orilla = W >= 1100 && frente.querySelector('.v-lindero');
+    if (orilla) {
+      const franja = svg.ownerDocument.createElementNS(NS, 'svg'), y = Math.round(H * 0.8);
+      for (const [k, v] of [['viewBox', `0 ${y} ${W} ${H - y}`], ['width', W], ['height', H - y], ['aria-hidden', 'true'], ['focusable', 'false'], ['class', 'par par-frente']]) franja.setAttribute(k, v);
+      franja.append(orilla);
+      frente.after(franja);
+    }
   }
   fragmento.append(...capas);
 }
@@ -1804,9 +1826,9 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   }
   // El motor necesita la capa .par-medio conectada. Si se inicializa antes
   // del último yield puede intentar encenderse en la generación anterior.
-  montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, vetas: roca.vetas, quebrada: ladera.quebrada });
+  montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sol: c.sol, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, vetas: roca.vetas, quebrada: ladera.quebrada });
   instalarMoneda(host);
-  estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, dibujarGuia, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, asiento: asientoEco, sats: eco.sats } : null, etapaDesc: etapa, valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
+  estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, dibujarGuia, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, asiento: asientoEco, sats: eco.sats } : null, etapaDesc: etapa, silueta: [...cimaPts, [derX + W, H], [izqX - W, H]], valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
   estado.papel = sitioPapelV && host.querySelector('.papel-picado') ? sitioPapelV : null;
   estado.franjaTren = hayVia ? { x: 0, y: via.via - 48 * via.k, w: via.tunel + 16 * via.k, h: 56 * via.k } : null;
   estado.sendero = elementosSendero(host, L);
@@ -1867,7 +1889,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
     const familia = {
       host, W, H, c, ec, esc, etapaInicial: tocable ? inicio : sats,
       inicio: pelicula || inicio <= 0 ? sats : Math.min(inicio, sats), campos, nieveMedidas, camino, L,
-      silueta: [...cimaPts, [derX + W, H], [izqX - W, H]],
+      silueta: estado.silueta,
       cara: [[c.sx, c.sy], ...cuerno.slice(N_CARA), ...der.filter((p) => p[0] > c.sx + 48 * ecC), [derX + W, H], ...[...quiebre].reverse()],
       aurora, arriba: Boolean(hoyC && (Cc.geminidas?.(hoyC, 23) || Cc.geminidas?.(hoyC, 1))),
       cumple: cumples.length > 0, hola: tocable && !pelicula && ultimoTramo(sats), tazas: tocable && !pelicula && tazas,
@@ -2042,11 +2064,12 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
   g.innerHTML = osos(sitio.lista, { k: ec * 1.1, aurora, cumple, sombrero, gala, escarcha, hola: hola && caben, asoma: asoma.quien });
   // (47, idea 24) Las zetas del sueño, junto a la cabeza del grande (o del que haya), del lado que quepan dentro de la montaña.
   const cab = grande ?? sitio.lista[0], ez = ec * 1.1 * (cab.s ?? 1) * K_OSO;
+  let sueno = null;
   for (const [ux, uy] of [[6.6, -15.5], [-12.9, -15.5], [7.6, -9.5], [-13.9, -9.5]]) {
     const X = cab.x + ux * ez, Y = cab.y + uy * ez;
     const zb = [X + CAJA_ZETAS.x0 * ez - 2, Y + CAJA_ZETAS.y0 * ez - 2, X + CAJA_ZETAS.x1 * ez + 2, Y + CAJA_ZETAS.y1 * ez + 2]; // (con su aire: ni rótulos, ni «Tú», ni el eco, ni la meta)
     if ([meta, ...textos].some((q) => zb[0] < q[2] && zb[2] > q[0] && zb[1] < q[3] && zb[3] > q[1])) continue;
-    if ([[CAJA_ZETAS.x0, CAJA_ZETAS.y0], [CAJA_ZETAS.x1, CAJA_ZETAS.y0], [CAJA_ZETAS.x0, CAJA_ZETAS.y1], [CAJA_ZETAS.x1, CAJA_ZETAS.y1]].every(([u, v]) => conAire(X + u * ez, Y + v * ez))) { g.insertAdjacentHTML('beforeend', zetas(X, Y, ez)); break; }
+    if ([[CAJA_ZETAS.x0, CAJA_ZETAS.y0], [CAJA_ZETAS.x1, CAJA_ZETAS.y0], [CAJA_ZETAS.x0, CAJA_ZETAS.y1], [CAJA_ZETAS.x1, CAJA_ZETAS.y1]].every(([u, v]) => conAire(X + u * ez, Y + v * ez))) { g.insertAdjacentHTML('beforeend', zetas(X, Y, ez)); sueno = { x: X, y: Y, e: ez }; break; }
   }
   // (Campamento 53C, 242) El martes del globo, el globo que se escapó del pueblo está en la cumbre: ocupa el único sitio junto a los osos
   // (ese día no se planta nada más).
@@ -2075,8 +2098,22 @@ function colocarOsos({ host, W, H, c, ec, esc, inicio, campos, nieveMedidas, cam
     for (let i = 0; i < 18; i++) { const m = (a + b) / 2; if (cubre(m)) b = m; else a = m; }
     nieve = b;
   }
-  return { cajas, n: sitio.lista.length, zona: sitio.zona, nieve };
+  return { cajas, n: sitio.lista.length, zona: sitio.zona, nieve, geo: { lista: sitio.lista, zetas: sueno, conAire, evitar: [[meta[0] + 8, meta[1] + 8, meta[2] - 8, meta[3] - 8], ...textos, ...puestas, ...(cajaRegalos ? [cajaRegalos] : [])] } };
 }
+
+// (Campamento 436) Los cuatro osos con el motor: `cumbre-viva.js` los pinta sobre el SVG, al compás de la sierra y solo donde ella pinta.
+let monte = null, sinMonte = false;
+function ososDelMonte(host) {
+  if (monte && (!host || !monte.sirve())) { monte.quitar(); monte = null; }
+  if (!host || sinMonte || host !== estado?.host || 'colocando' in host.dataset) return;
+  if (!monte) {
+    const taller = tallerCalle('cumbre-viva');
+    if (!taller.modulo) { taller.pendiente.catch(() => { sinMonte = true; }); return; } // se quedan los del SVG
+    monte = taller.modulo.montarOsos({ host, ec: estado.ec || 1, silueta: estado.silueta, familia: estado.osos?.geo, llegada: estado.camino.getPointAtLength(estado.enAltura(altitud(estado.sats, estado.esc))) });
+  }
+  monte.pintar();
+}
+acompanar(ososDelMonte);
 
 /** (67b; 56 · 271) Lo de la semana de la cumbre (`cielo.js: BAUL`). */
 const SEMANA_CUMBRE = ['libro', 'cartas', 'termo', 'binoculares'];
@@ -3255,6 +3292,7 @@ function colocar(sats, animado, { conHuellas = true, rotulos = true, familia = n
   hecho.style.strokeDashoffset = recorrido;
   if (luz) luz.style.strokeDashoffset = recorrido;
   yo.setAttribute('transform', `translate(${f1(p.x)} ${f1(p.y)})`);
+  monte?.mover(p.x, p.y); // (436)
   // La fogata y el humo acompañan al primer campamento pendiente.
   const sig = estado.campos.find((x) => x.m > sats)?.m;
   for (const { g, m } of campos) {

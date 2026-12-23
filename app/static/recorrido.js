@@ -1,0 +1,116 @@
+// (446) Recorrer el valle en 3D: la escena ocupa toda la pantalla y la cámara vuela de un lugar a otro, con un cartel que cuenta qué pasa
+// ahí. Se pide al tocar el pueblo (puertas.js) y solo existe con el valle en 3D encendido. Lo que ocurre lo decide el valle de siempre.
+import { R, reducido, rutaCercana, vozLibro } from './estado.js';
+import { entero, escalaMontana, nombreHito, textoMeta } from './lib.js';
+import { cartelDeLaguna, cartelDeMilpa, MOMENTOS } from './dia-3d.js';
+import { mudar } from './paisaje-3d.js';
+
+const I = {
+  plaza: '<path d="M4 10 12 4l8 6M6 10v9m12-9v9M4 19.5h16M9.5 19v-5h5v5"/>',
+  tu: '<path d="M12 21s6-5.6 6-10a6 6 0 0 0-12 0c0 4.4 6 10 6 10Z"/><circle cx="12" cy="11" r="2.2"/>',
+  cumbre: '<path d="M2.5 20 10 8l3.6 5.6L16 10.5 21.5 20ZM10 8V2.8l5 1.8-5 1.8"/>',
+  laguna: '<path d="M3 15.5c1.5-1.4 3-1.4 4.5 0s3 1.4 4.5 0 3-1.4 4.5 0 3 1.4 4.5 0M3 20c1.5-1.4 3-1.4 4.5 0s3 1.4 4.5 0 3-1.4 4.5 0 3 1.4 4.5 0M8 11.5h8l-1.6-3H12V4"/>',
+  milpa: '<path d="M12 21V5m0 4.5C8.6 9.5 7 7.4 7 4.5c3 0 5 1.6 5 5Zm0 5c3.4 0 5-2.1 5-5-3 0-5 1.6-5 5Zm0 5c-3.4 0-5-2.1-5-5 3 0 5 1.6 5 5ZM12 5c-1-.8-1-2.2 0-3 1 .8 1 2.2 0 3Z"/>',
+  tren: '<rect x="5" y="4" width="14" height="12.5" rx="3"/><path d="M5 10.5h14M8.6 13.6h.01M15.4 13.6h.01M8 20l1.6-3.5M16 20l-1.6-3.5"/>',
+  gira: '<path d="M20 11a8 8 0 0 0-14.3-3.6L3.5 9.6M3.5 4.6v5h5M4 13a8 8 0 0 0 14.3 3.6l2.2-2.2m0 5v-5h-5"/>',
+};
+const dibujo = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${I[k]}</svg>`;
+/** Cada lugar: su botón, su cartel y lo que dice. @type {[string, string, () => [string, string]][]} */
+const LUGARES = [
+  ['plaza', 'Plaza', () => MOMENTOS[valle.momento] ?? MOMENTOS['']],
+  ['tu', '', () => {
+    const p = rutaCercana().paradas[0];
+    return [vozLibro() ? 'Aquí vamos' : 'Aquí vas', p ? `${entero(R.sats)} sats. La próxima parada es ${textoMeta(p.m)}, y ya tiene su carpa.` : `${entero(R.sats)} sats en el camino.`];
+  }],
+  ['cumbre', 'Cumbre', () => [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, 'El guía, el de la camisita y el chiquitín guardan el lugar desde el primer día.']],
+  ['milpa', 'Milpa', cartelDeMilpa],
+  ['laguna', 'Laguna', cartelDeLaguna],
+  ['tren', 'Tren', () => ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.']],
+  ['gira', 'Girar', () => ['Mira por donde quieras', matchMedia('(pointer: coarse)').matches ? 'Arrastra para girar y pellizca para acercarte.' : 'Arrastra para girar y usa la rueda para acercarte.']],
+];
+
+const ventana = document.createElement('dialog');
+ventana.id = 'd-recorrido';
+ventana.setAttribute('aria-label', 'Recorrer el valle');
+ventana.innerHTML = `<div class="rv-cartel" aria-live="polite"></div>
+  <button type="button" class="cierre-libro rv-toda" aria-label="Pantalla completa" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  <button type="button" class="cierre-libro rv-cerrar" aria-label="Volver al libro"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button>
+  <div class="rv-barra" role="group" aria-label="Lugares del valle">${LUGARES.map(([k, n]) => `<button type="button" data-lugar="${k}" aria-pressed="false">${dibujo(k)}<span>${n}</span></button>`).join('')}</div>`;
+document.body.append(ventana);
+const cartel = ventana.querySelector('.rv-cartel'), barra = /** @type {HTMLElement} */ (ventana.querySelector('.rv-barra')), botones = [...barra.children].map((b) => /** @type {HTMLButtonElement} */ (b));
+let valle, dicho = '';
+
+/** El cartel cambia si cambia lo que pasa: la hora sigue corriendo mientras se mira. */
+function cuenta() {
+  const lugar = LUGARES.find(([k]) => k === ventana.dataset.lugar);
+  if (!valle || !lugar) return;
+  const [titulo, linea] = lugar[2]();
+  if (dicho === titulo + linea) return;
+  dicho = titulo + linea;
+  const texto = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
+  h.textContent = titulo;
+  p.textContent = linea;
+  texto.append(h, p);
+  if (lugar[0] === 'plaza') {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: 'Entrar a las casas' });
+    b.setAttribute('aria-haspopup', 'dialog');
+    b.addEventListener('click', () => import('./puertas.js').then((m) => m.abrirPueblo()));
+    texto.append(b);
+  }
+  cartel.replaceChildren(texto);
+}
+function ir(k) {
+  if (!valle) return;
+  if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, 1.7);
+  ventana.dataset.lugar = k;
+  for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.lugar === k));
+  cuenta();
+}
+for (const b of botones) b.addEventListener('click', () => ir(b.dataset.lugar));
+barra.addEventListener('keydown', (e) => {
+  const paso = { ArrowRight: 1, ArrowLeft: -1 }[e.key], i = botones.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement));
+  if (!paso || i < 0) return;
+  e.preventDefault();
+  const b = botones[(i + paso + botones.length) % botones.length];
+  b.focus();
+  ir(b.dataset.lugar);
+});
+// La pantalla completa es de la página (una ventana no puede pedirla): el recorrido sigue encima.
+const toda = /** @type {HTMLButtonElement} */ (ventana.querySelector('.rv-toda'));
+toda.hidden = !document.fullscreenEnabled;
+toda.addEventListener('click', () => {
+  const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  p?.catch(() => { toda.hidden = true; });
+});
+document.addEventListener('fullscreenchange', () => {
+  const si = Boolean(document.fullscreenElement);
+  toda.setAttribute('aria-pressed', String(si));
+  toda.setAttribute('aria-label', si ? 'Salir de pantalla completa' : 'Pantalla completa');
+});
+ventana.querySelector('.rv-cerrar').addEventListener('click', () => ventana.close());
+ventana.addEventListener('close', () => {
+  clearInterval(reloj);
+  document.documentElement.removeAttribute('data-recorre');
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  // El lienzo vuelve a su sitio y la cámara regresa sola a la portada.
+  if (valle) { const v = valle; valle = null; mudar(null); v.ve('portada', 1.3); }
+});
+let reloj = 0;
+new ResizeObserver(() => valle?.mide()).observe(ventana);
+
+export function recorrer(lugar = 'plaza') {
+  if (ventana.open) return;
+  const raiz = document.documentElement;
+  botones[1].lastElementChild.textContent = vozLibro() ? 'Sendero' : 'Tú';
+  // Primero se retiran las cifras y los botones; después la escena pasa a ocuparlo todo.
+  raiz.setAttribute('data-recorre', '');
+  setTimeout(() => {
+    dicho = '';
+    ventana.showModal();
+    valle = mudar({ marco: ventana, pie: () => barra.offsetHeight + 26, alApagar: () => ventana.close() });
+    if (!valle) { ventana.close(); return; }
+    ir(lugar);
+    botones.find((b) => b.dataset.lugar === lugar)?.focus({ preventScroll: true });
+    reloj = window.setInterval(cuenta, 2000);
+  }, reducido() ? 0 : 260);
+}

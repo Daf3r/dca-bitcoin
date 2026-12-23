@@ -3,7 +3,8 @@
 import { $ } from './estado.js';
 import { fechaLarga, hoyISO, nombreHito, nombreRefugio, refugioDeHito } from './lib.js';
 import { paisajeDeFecha } from './sala.js';
-import { guiaDeAltura, pose } from './arte-osos-poses.js';
+import { guiaDeAltura } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 
 const refugios = {
   cabana: {hora: 7, guia:'lee', detalle:'Un oso lee junto a la chimenea.'},
@@ -232,7 +233,7 @@ function interior(tipo) {
       <ellipse cx="81.5" cy="276" rx="23" ry="4" fill="#632f25"/>
       <path class="rf-vapor" fill="none" stroke="#fff6ce" stroke-width="5" stroke-linecap="round" opacity=".7" d="M74 261q15-11 4-21t3-23m12 41q9-9 4-18"/>
     </svg>
-    <div class="rf-oso">${info.guia ? pose(info.guia,{tam:200,plantar:false}) : guiaDeAltura('futuro',tipo)}</div>`;
+    <div class="rf-oso">${info.guia ? osito(info.guia,{tam:200}) : guiaDeAltura('futuro',tipo)}</div>`;
 }
 
 const instante = $('rf-instante');
@@ -248,7 +249,7 @@ function ventana() {
   const {tipo, dia} = entrada;
   const h = instante.valueAsNumber / 4, cielo = window.libroCielo;
   const texto = `${dos(Math.floor(h))}:${dos((h%1)*60)}`;
-  const {html, epoca} = paisajeDeFecha(dia,h,cielo,false);
+  const {html, epoca} = paisajeDeFecha(dia,h,cielo);
   casa.dataset.franja = cielo.franja(h);
   if (tipo === 'reloj') {
     const [horaria,minutera] = casa.querySelectorAll('.rf-agujas path');

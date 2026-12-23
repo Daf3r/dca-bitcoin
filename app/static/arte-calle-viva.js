@@ -7,8 +7,8 @@ const verdeHoja='#35854e';
 // del sendero. Se conservan los colores y el oficio de cada uno.
 const abrigos={pascua:'#e3373b',flores:'#ee558b',lluvia:'#14afaf',verano:'#fa8031',nieve:'#558cdf'};
 const casa={
-  guia:['#ffe2bb','#e69a6c','#ee6d29'],grande:['#fff5dc','#eeb889','#286378'],
-  chico:['#ffd797','#cb754d','#8b6ab6'],mameluco:['#fff1cc','#e9b279','#249e9c'],
+  guia:['#fffcf4','#efe6df','#ee6d29'],grande:['#fffcf4','#ece4e0','#286378'],
+  chico:['#fffdf7','#f1e8e1','#8b6ab6'],mameluco:['#fffdf7','#efe7e2','#249e9c'],
 };
 const chaquetas=['#db443a','#13a495','#4263ac','#86459a'];
 const pi=Math.PI;

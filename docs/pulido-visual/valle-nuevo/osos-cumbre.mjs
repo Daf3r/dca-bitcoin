@@ -1,0 +1,39 @@
+// Los osos de la montaña con el dibujo de los del valle: los tres de la cumbre y «Tú». Cada uno conserva lo que lo hace él.
+import {oso,el,pa,li,bor,os,cl,B} from '../osos-del-valle/oso.mjs';
+import '../osos-del-valle/ropa.mjs';
+const NAR='#ff8f2e',ROJ='#d8432f',MAR='#1c4d70',CEL='#79c4e8',ORO='#ffce5a',BLA='#fffaf2',SOM='#d6c5b9',PIEL='#f0a98e',CAQ='#b98b54';
+/** Sentado con pantalón: el bajo de la pernera y la suela de la bota, con su dibujo. */
+const suela=(x,s,q,b)=>`<g transform="translate(${x} -6.500) rotate(${s*15})">${pa('M-10.500-3C-11-13-5-15 0-15 6-15 11-12 10.500-2L9 5H-9Z',q,bor(q,1.200))}${pa('M-10.500-3C-11-13-5-15 0-15-6-11-7-4-5.500 5H-9Z',os(q,.2))}${pa('M-9.500-3C-9.500-12.500 9.500-12.500 9.500-3 9.500 .500 7.800 1.500 7.700 4 7.500 9.300-7.500 9.300-7.700 4-7.800 1.500-9.500 .500-9.500-3Z',b,bor(b,1.200))}${pa('M-6.700-3.200C-6.700-9.600 6.700-9.600 6.700-3.200 6.700-1.200 5.500-.300 5.300 .700H-5.300C-5.500-.300-6.700-1.200-6.700-3.200Z','#e9c793')}${pa('M-5 3H5C5 6.800-5 6.800-5 3Z','#e9c793')}${li('M-4-5.200q4 1.800 8 0M-4.500-2.300q4.500 1.800 9 0','#b98b54',1.300)}</g>`;
+const botas=(q,b)=>suela(-18.500,-1,q,b)+suela(19,1,q,b);
+/** La planta de una pata descalza, con sus almohadillas. */
+const planta=(x,g)=>`<g transform="translate(${x} -5) rotate(${g})">${el(0,0,9.600,9.200,BLA,bor(SOM,1.200))}${el(.300,2.300,4.900,3.900,PIEL)}${[[-5.300,-2.700],[0,-4.900],[5.300,-2.700]].map(([a,b])=>el(a,b,1.900,2,PIEL)).join('')}</g>`;
+const patas=planta(-19,-12)+planta(19.500,12);
+/** La montaña bordada: el emblema del guía y el parche de la gorra de «Tú». */
+const pico=(x,y,k,a,b)=>`<g transform="translate(${x} ${y}) scale(${k})">${pa('M-9 6-2-7 2-1 4.500-4.500 10 6Z',a,bor(a,1))}${pa('M-4.500-2.300-2-7 .500-3.300-1.200-1.700-2.700-3Z',b)}</g>`;
+const bufanda=pa('M-21-52C-10-45 14-44 26-53L27-45C14-35-10-35-22-43Z',ROJ,bor('#8f2620'))+pa('M-21-52C-14-47.500-8-46-2-45.700L-3-37.500C-11-37.700-18-40-22-43Z',os(ROJ,.2))+pa('M9-43 6-21 16-19.500 19-43Z',ROJ,bor('#8f2620'))+li('M7.500-33 17.500-32M6.800-27 16.800-25.500','#ffe3b0',2.200)+li('M7-20.500v4M11-20v4M15-19.500v4',ROJ,1.600);
+const con=(base,{esc=1,...o})=>oso({...base,...o,k:(base.k||1)*esc,bi:{...base.bi,...o.bi},bd:{...base.bd,...o.bd},cab:{...base.cab,...o.cab},frente:(o.v==='espalda'?'':base.frente||'')+(o.frio?bufanda:'')+(o.frente||'')});
+/** Sentados de espaldas: la cadera redonda y los talones que asoman. */
+const cadera=(q,s)=>el(-19,-1.500,8,3.600,q,bor(s,1.100))+el(19.500,-1.500,8,3.600,q,bor(s,1.100))+pa('M-22-19C-31-12-28 0-15 .500H16C29 0 32-12 23-19Q0-12-22-19Z',q,bor(s,1.200))+pa('M-22-19C-31-12-28 0-15 .500H-6C-17-3-18-11-12-16.300Z',s,'opacity=".5"');
+const mochila=(x,k=1)=>`<g transform="translate(${x} -31) scale(${k})">${pa('M-15-19C-15-25-9-28 0-28 9-28 15-25 15-19Z','#e9d3a6',bor('#a5783c'))}${li('M-10-22.500H10','#c79a5c',1.700)}${pa('M-17-14C-17-20-12-21-8-21H8C13-21 17-19 17-14L18 10Q18 17 11 17H-11Q-18 17-18 10Z',NAR,bor('#a8500f',1.300))}${pa('M-17-14C-17-20-12-21-8-21H-3C-9-10-9 6-5 17H-11Q-18 17-18 10Z',os(NAR,.17))}${pa('M-13 0H13V9Q13 13 9 13H-9Q-13 13-13 9Z',cl(NAR,.22),bor('#a8500f',1.100))}${li('M-13 3.500H13','#a8500f',1.200)}${[[-11,-12],[-3,-14],[-7.500,-6]].map(([a,b])=>pa(`M${a-3} ${b-1.700}l3-1.700 3 1.700v3.400l-3 1.700-3-1.700z`,'#48b3dc',bor('#1d6e92',.900))).join('')}</g>`;
+const BASTON=`${li('M1 24V-44','#5a3018',4.600)}${li('M1.300 22V-43','#a4663a',2)}${el(1,-47,4.300,5,'#6f3f20',bor('#432311'))}${el(2.200,-49,1.300,1.600,'#b97a48')}${li('M3-41q9 3 3 13',NAR,2)}`;
+export const OSOS={
+ /** El guía: túnica marina, bandolera roja y la montaña bordada. */
+ grande:(o={})=>con({w:1.130,piel:'blanco',ropa:MAR,puno:NAR,pant:CAQ,sentado:true,bi:{a:26,b:-34},bd:{a:-24,b:30},frente:botas(CAQ,'#6f3f24'),
+  cuerpo:pa('M-16-53 -6-53 23-23 20-14Z',ROJ,bor('#8f2620',1.100))+li('M-10-52 22-20','#ff8d70',1.300)+pico(-9,-29,.820,NAR,'#ffe9c8')+li('M-24-19Q0-11 24.500-19',NAR,3.600)+li('M-24-21.500Q0-13.500 24.500-21.500','#ffd9a0',1)+pa('M-14-52.500Q2-43 17-52.500L15-46.500 5-41.500 2-45-1-41.500-12-46Z','#fffaf2',bor('#c9b8a6',1)),
+  espalda:cadera(CAQ,'#7d5a30')+pa('M16-53 6-53 -23-23 -20-14Z',ROJ,bor('#8f2620',1.100))+li('M-24-19Q0-11 24.500-19',NAR,3.600),cab:{cejas:'#b98a66',cejaW:3.200,boca:'son',k:1.050,w:1.050,nariz:1.140,grande:1}},o),
+ /** El de la camisita celeste (en la app, `mameluco`): lo demás es pelaje blanco. */
+ mameluco:(o={})=>con({k:.790,piel:'blanco',ropa:CEL,puno:B,pant:BLA,sentado:true,bi:{a:26,b:-30},bd:{a:-22,b:26},frente:patas,
+  cuerpo:pa('M-24-21Q0-13 25-21C26-16 23-12.500 20-12Q0-7-20-12C-23-12.500-25-16-24-21Z',BLA,bor(SOM,1.100))+pa('M-24-21Q-17-18.500-10-17.500L-9-10.300-20-12C-23-12.500-25-16-24-21Z',SOM,'opacity=".55"')+li('M-24-21.500Q0-13.500 25-21.500',B,3)+li('M2-51V-18','#3f8fb8',1.500)+[-45,-38].map(y=>el(2,y,2.100,2.100,B,bor('#7fb3cc',.9))).join('')+pa('M-7-33.500H11V-25.500Q10-20.500 2-20.500-6-20.500-7-25.500Z',B,bor('#a9c7d6',1.100))+pico(2,-25.500,.500,NAR,'#ffe9c8')+li('M-12-50Q2-42 15-50.500',B,3),
+  espalda:cadera(BLA,SOM)+li('M-23-20Q0-13 24-20',B,3)+li('M2-51V-17','#3f8fb8',1.500),cab:{liso:true,k:1.190,grande:1.240,sep:.800,cejas:'#c79a78',boca:'risa'}},o),
+ /** El chiquitín: todo pelaje blanco, sin ropa. */
+ chico:(o={})=>con({k:.640,piel:'blanco',ropa:BLA,puno:'no',pant:BLA,sentado:true,bi:{a:26,b:-26},bd:{a:-24,b:24},frente:patas,
+  cuerpo:pa('M-13-36C-15-24-11-14 2-14 15-14 19-24 16-36 12-45-9-45-13-36Z','#fff0e2')+li('M2-22.500q-2 1.500-.500 3',SOM,1.500),espalda:cadera(BLA,SOM),cab:{k:1.260,gorro:'mechon',grande:1.360,sep:1.700,nariz:.860,cejas:'#d3b08f',boca:'diente'}},o),
+ /** «Tú»: gorra con rombo, pañuelo rojo, mochila naranja y bastón. Ahora va de pie, subiendo. */
+ tu:(o={})=>con({piel:'blanco',ropa:MAR,puno:'#fffaf2',pant:'#28375a',bota:'#8a4a24',alta:true,media:ROJ,tras:mochila(-23),bi:{a:26,b:-46},bd:{a:-56,b:42,cosa:BASTON},
+  cuerpo:li('M2-40V-15',os(MAR,.3),1.500)+[-31,-23].map(y=>el(6,y,1.900,1.900,ORO)).join('')+li('M-24-19Q0-11 24-19','#8a4a24',3.600)+pa('M-1.500-18.500H7V-11.500H-1.500Z',ORO,bor('#a87416',1))+pa('M-14-52C-21-44-23-36-23-28L-17-27C-17-37-13-45-7-51Z',NAR,bor('#a8500f',1.100))+pa('M14-52C20-44 23-36 23-28L18-27C18-37 14-45 9-51Z',NAR,bor('#a8500f',1.100))
+   +pa('M-17-51Q2-41 19-52L16-44Q3-36-15-43Z',ROJ,bor('#8f2620',1.100))+pa('M-3-41 3-24 13-39Z',ROJ,bor('#8f2620',1.100))+li('M-13-48Q2-40 16-49','#ff8d70',1.300)+el(4,-41,2.700,2.700,ORO,bor('#a87416',1)),
+  espalda:`<g transform="translate(1 0)">${mochila(0,1.080)}</g>`,cab:{gorro:'gorra',cejas:'#c79a78',boca:'son',w:.980,sep:.600,grande:1.120}},o),
+};
+/** Uno dormido: ojos cerrados y la cabeza vencida. */
+export const duerme=g=>({cls:'d2',cab:{ojos:'dormido',boca:'calma',giro:g}});
+export const zetas=(x,y,k)=>`<g class="zetas" transform="translate(${x} ${y}) scale(${k})">${[[0,0,1],[9,-11,1.350],[21,-24,1.700]].map(([a,b,q])=>`<path d="M${a} ${b}h${6*q}l${-6*q} ${7*q}h${6*q}" fill="none" stroke="#e8f1ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>`;

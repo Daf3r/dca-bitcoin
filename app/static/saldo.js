@@ -358,7 +358,7 @@ function ofrecerSalida(principal, signal) {
       if (signal.aborted || !principal.inert) return;
       cancelarVista();
       location.reload();
-    }, false, { etiqueta: 'Recargar', sello: 'apertura' });
+    }, false, { etiqueta: 'Recargar', sello: 'invita' });
     accion = boton.onclick;
   };
   const demora = setTimeout(mostrar, 15000);

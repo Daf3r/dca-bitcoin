@@ -82,7 +82,7 @@ try {
   await p.evaluate(()=>window.libroCielo.fijarHora(13));
   await p.waitForSelector('#m-fauna[data-visita="bandada"]');
   await p.click('#m-fauna');
-  await p.waitForSelector('.fa-estanque');
+  await p.waitForSelector('#fa-animal .foto-fauna-bandada');
   await p.waitForTimeout(1680);
   await foto('97-pericos');
   await p.click('#fa-marca');

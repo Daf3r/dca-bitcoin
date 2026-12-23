@@ -57,7 +57,7 @@ try{
     assert.ok([...peticiones].every(u=>/\.js\?v=[0-9a-f]{12}$/.test(u)));
     const camino=grupo.locator('input[type=range]');
     await grupo.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
-    if(!lector)await p.waitForFunction(()=>document.querySelector('#dh-memoria .rv-cabeza').getAnimations().length);
+    if(!lector)await p.waitForFunction(()=>document.querySelector('#dh-memoria .rv-lamina').getAnimations().length);
     assert.ok(await foto.locator('*').count()<=260);
     const n=Number(await camino.getAttribute('max'));
     if(n>8) {

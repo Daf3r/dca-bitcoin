@@ -132,11 +132,10 @@ for(const [datos,prevista] of casos) {
   assert.equal(escena,prevista);
   assert.ok(accion && frase);
   assert.equal(avisos.length,3);
-  assert.match(lamina,/viewBox="0 0 520 276"/);
-  assert.equal(lamina.match(/class="oso oso-/gu)?.length,3);
-  assert.doesNotMatch(lamina,/NaN|Infinity|undefined|http:|https:|<image|<text |<script|onload=|onerror=/u);
-  assert.equal(lamina.includes('vg-ramas'),Object.hasOwn(datos,'navidad'));
-  assert.equal(lamina.includes('vg-catalejo'),!['duermen','espaldas'].includes(prevista));
+  assert.deepEqual([...lamina.matchAll(/class="vg-oso vg-(\w+)" data-quien="(\d)"/gu)].map(m=>[m[1],m[2]]),[['guia','1'],['camisita','0'],['chiquitin','2']]);
+  assert.doesNotMatch(lamina,/NaN|Infinity|undefined|http:|https:|<image|<text |<script|style=|onload=|onerror=/u);
+  assert.equal(lamina.includes('data-abrigados'),Object.hasOwn(datos,'navidad'));
+  assert.equal(lamina.includes('vg-cometa'),prevista==='estrellas');
   if(datos.lluvia!==undefined && prevista==='turno') assert.equal(lamina,postalCumbre({}).lamina);
   vistas.add(lamina);
 }

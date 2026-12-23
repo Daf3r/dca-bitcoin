@@ -1,0 +1,69 @@
+// 453 · El Modo ambiental con el valle en 3D: se monta encima del dibujo, no enseña ni pide un solo dato del libro, se pausa de verdad y vuelve
+// al dibujo si se bajan los efectos. La tele se queda con el dibujo.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { pagina, servidor } from './segunda_base.mjs';
+
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const srv = await servidor('anio');
+try {
+  const { p, cerrar } = await pagina(b, srv.url, { width: 640, height: 360, dia: '2026-12-22', hora: 16.5, config: { tresd: '3d' } });
+  p.setDefaultTimeout(150_000);
+  const pedidos = [];
+  p.on('request', (r) => pedidos.push(new URL(r.url()).pathname));
+  await p.addInitScript(() => {
+    window.trazos = 0;
+    const gpu = WebGL2RenderingContext.prototype, dibujar = gpu.drawElements;
+    gpu.drawElements = function (...a) { if (this.canvas.classList?.contains('valle-3d')) window.trazos++; return dibujar.apply(this, a); };
+  });
+  await p.emulateMedia({ reducedMotion: 'no-preference' });
+  const pulsa = (id) => p.evaluate((n) => document.getElementById(n).click(), id), cartel = () => p.evaluate(() => document.getElementById('am-cartel').innerText);
+  await p.goto(`${srv.url}/ambiente`, { waitUntil: 'load' });
+  await p.waitForSelector('html[data-tresd] .escena > .valle-3d');
+  // El caminante sube con las horas: igual para todo el mundo.
+  const alturas = await p.evaluate(async () => {
+    const u = document.querySelector('script[src^="/ambiente.js"]').src.replace('/ambiente.js', '/ambiente-3d.js'), { alturaDelDia } = await import(u);
+    return [2, 5, 11.5, 18, 21.5].map((h) => Number(alturaDelDia(h).toFixed(2)));
+  });
+  assert.deepEqual(alturas, [0.04, 0.04, 0.37, 0.7, 0.7]);
+  assert.deepEqual(await p.evaluate(() => ['am-lente', 'am-lugar'].map((k) => document.getElementById(k).offsetWidth > 0)), [false, true], 'la lupa del dibujo deja su sitio a los lugares');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById('am-juegos')).display), 'none');
+  // Los lugares, uno tras otro, y el último se gira con la mano.
+  await pulsa('am-lugar');
+  assert.match(await cartel(), /\S+[\s\S]+\.$/, 'la plaza cuenta lo que pasa');
+  const titulos = [(await cartel()).split('\n')[0]];
+  for (let i = 0; i < 6; i++) { await pulsa('am-lugar'); titulos.push((await cartel()).split('\n')[0]); }
+  assert.deepEqual(titulos.slice(1), ['El caminante', 'La cumbre', 'La milpa', 'La laguna', 'El viaducto', 'Mira por donde quieras']);
+  assert.ok(await p.evaluate(() => document.documentElement.hasAttribute('data-am-gira')));
+  await pulsa('am-lugar');
+  assert.deepEqual([await cartel(), await p.evaluate(() => document.documentElement.hasAttribute('data-am-gira'))], ['', false], 'de lejos no hace falta cartel');
+  assert.doesNotMatch(await p.innerText('body'), /sats|\$|\d{3,}/, 'ni una cifra del libro');
+  // En pausa no se pinta nada; la luz que se elige sí se ve, y se vuelve a parar.
+  await pulsa('am-pausa');
+  await p.waitForTimeout(900);
+  const parado = await p.evaluate(() => window.trazos);
+  await p.waitForTimeout(1200);
+  assert.equal(await p.evaluate(() => window.trazos), parado, 'en pausa la tarjeta gráfica descansa');
+  await pulsa('am-luz');
+  await p.waitForFunction((n) => window.trazos > n, parado);
+  await p.waitForTimeout(5500);
+  const otra = await p.evaluate(() => window.trazos);
+  await p.waitForTimeout(1200);
+  assert.equal(await p.evaluate(() => window.trazos), otra);
+  await pulsa('am-pausa');
+  await p.waitForFunction((n) => window.trazos > n, otra);
+  // Con menos efectos vuelve el dibujo, con su lupa y sus juegos.
+  await p.evaluate(() => { document.documentElement.dataset.efectos = 'esenciales'; window.dispatchEvent(new Event('efectos')); });
+  await p.waitForFunction(() => !document.querySelector('.valle-3d, #am-lugar, #am-cartel') && !document.documentElement.hasAttribute('data-tresd') && document.querySelector('#montana svg'));
+  assert.ok(await p.evaluate(() => document.getElementById('am-lente').offsetWidth > 0));
+  assert.deepEqual(pedidos.filter((r) => r.startsWith('/api/')), [], 'el paisaje no consulta el libro');
+  await cerrar();
+  // En la tele, el dibujo: ahí no siempre hay con qué mover el 3D.
+  const tele = await pagina(b, srv.url, { width: 640, height: 360, dia: '2026-12-22', hora: 12, config: { tresd: '3d' } });
+  await tele.p.goto(`${srv.url}/ambiente/tv`, { waitUntil: 'load' });
+  await tele.p.waitForSelector('#montana svg');
+  await tele.p.waitForTimeout(1500);
+  assert.equal(await tele.p.locator('.valle-3d').count(), 0);
+  await tele.cerrar();
+  console.log('453 · Modo ambiental en 3D: siete lugares, pausa, luz y vuelta al dibujo, sin un dato del libro');
+} finally { srv.parar(); await b.close(); }

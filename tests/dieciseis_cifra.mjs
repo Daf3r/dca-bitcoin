@@ -47,8 +47,8 @@ async function demoraAlAbrir(b,s,archivo,salida) {
     }
     assert.equal(await aviso.isVisible(),true,'se puede recargar aunque la petición no haya dado error');
     assert.equal(await aviso.textContent(),'Recargar');
-    assert.equal(await p.locator('#aviso-sello .oso-portada').isVisible(),true);
-    assert.equal(await p.locator('#aviso-sello .op-luz').evaluate(el=>el.getAnimations().length),0,'farol quieto sin efectos');
+    assert.equal(await p.locator('#aviso-sello .oso-pose-invita').isVisible(),true);
+    assert.equal(await p.locator('#aviso-sello .oso-pose-invita').evaluate(el=>el.getAnimations().length),0,'el farolero, quieto sin efectos');
     assert.notEqual(await aviso.evaluate(el=>getComputedStyle(el).backgroundImage),'none','el botón tiene contraste también con inicio.css');
     assert.equal(entradas,1,'nunca recargar por su cuenta');
     assert(await aviso.evaluate(el=>{

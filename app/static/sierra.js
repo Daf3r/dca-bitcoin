@@ -1,26 +1,26 @@
 // Campamento 73. Texturas dibujadas una vez por encuadre. El tren, el vapor,
 // los reflejos y los planos del bosque se mueven sin repintar los lienzos.
 import { pintarMacizo } from './macizo.js';
+import { RUIDO, LUCES, malla, monteConLuz, hacesDeLuz, estirarHaces } from './relieve.js';
 
 // El embalse y el reflejo comparten textura y pasada. Solo en la franja
 // de agua se lee un segundo punto de la ribera, invertido y desplazado.
 // El muestreo se mantiene dentro de su medio píxel, también con DPR alto.
-function embalse(pixi, textura, ancho, alto, orilla) {
-  const glProgram = pixi.GlProgram.from({
-    name: 'agua-del-valle',
-    preferredFragmentPrecision: 'highp',
-    vertex: `
-      in vec2 aPosition;
-      in vec2 aUV;
-      out vec2 vUV;
-      uniform mat3 uProjectionMatrix;
-      uniform mat3 uWorldTransformMatrix;
-      uniform mat3 uTransformMatrix;
-      void main() {
-        mat3 m = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
-        gl_Position = vec4((m * vec3(aPosition, 1.0)).xy, 0.0, 1.0);
-        vUV = aUV;
-      }`,
+// 437 · La misma pasada lleva la estela del sol o de la luna sobre el agua y la bruma que se levanta de la orilla.
+function embalse(pixi, textura, ancho, alto, orilla, { sol, agua, cielo }) {
+  const { luz, bruma, medidas, estela } = LUCES[cielo] || LUCES.dia;
+  return malla(pixi, {
+    nombre: 'agua-del-valle', ancho, alto, textura,
+    recursos: { uRibera: textura.source },
+    uniformes: {
+      uTiempo: { value: 0, type: 'f32' },
+      uOrilla: { value: orilla, type: 'f32' },
+      uTam: { value: new Float32Array([ancho, alto]), type: 'vec2<f32>' },
+      uMargen: { value: new Float32Array([0.5 / textura.width, 0.5 / textura.height]), type: 'vec2<f32>' },
+      uAstro: { value: new Float32Array([sol, agua, estela, medidas[2]]), type: 'vec4<f32>' },
+      uLuz: { value: new Float32Array(luz), type: 'vec3<f32>' },
+      uBruma: { value: new Float32Array(bruma), type: 'vec3<f32>' },
+    },
     fragment: `
       in vec2 vUV;
       out vec4 finalColor;
@@ -29,41 +29,43 @@ function embalse(pixi, textura, ancho, alto, orilla) {
       uniform float uTiempo;
       uniform float uOrilla;
       uniform vec2 uMargen;
+      uniform vec4 uAstro;
+      uniform vec3 uLuz;
+      uniform vec3 uBruma;
+      ${RUIDO}
       void main() {
         vec4 base = texture(uRibera, vUV);
         vec2 p = vUV * uTam - vec2(0.0, uOrilla);
         float alto = uOrilla * 0.65;
-        if (p.y < 0.0 || p.y > alto) {
-          finalColor = base;
-          return;
+        if (p.y >= 0.0 && p.y <= alto) {
+          float lejos = p.y / alto;
+          float a = sin(p.y * 1.24 + p.x * 0.043 + uTiempo * 2.1);
+          float b = sin(p.y * 0.58 - p.x * 0.024 - uTiempo * 1.3);
+          vec2 deriva = vec2(3.6 * a + 2.2 * b, 1.7 * b + a);
+          vec2 q = p + deriva * smoothstep(0.0, 0.26, lejos);
+          vec2 uv = vec2(q.x, uOrilla - q.y / 0.65) / uTam;
+          vec2 limite = vec2(1.0, uOrilla / uTam.y);
+          vec4 reflejo = texture(uRibera, clamp(uv, uMargen, limite - uMargen))
+                       * (1.0 - smoothstep(0.04, 0.98, lejos)) * (0.7 + 0.12 * a);
+          base = reflejo + base * (1.0 - reflejo.a);
         }
-        float lejos = p.y / alto;
-        float a = sin(p.y * 1.24 + p.x * 0.043 + uTiempo * 2.1);
-        float b = sin(p.y * 0.58 - p.x * 0.024 - uTiempo * 1.3);
-        vec2 deriva = vec2(3.6 * a + 2.2 * b, 1.7 * b + a);
-        vec2 q = p + deriva * smoothstep(0.0, 0.26, lejos);
-        vec2 uv = vec2(q.x, uOrilla - q.y / 0.65) / uTam;
-        vec2 limite = vec2(1.0, uOrilla / uTam.y);
-        vec4 reflejo = texture(uRibera, clamp(uv, uMargen, limite - uMargen))
-                     * (1.0 - smoothstep(0.04, 0.98, lejos)) * (0.7 + 0.12 * a);
-        finalColor = reflejo + base * (1.0 - reflejo.a);
+        if (p.y > 0.0) {
+          float cerca = clamp(p.y / uAstro.y, 0.0, 1.0); // La estela: destellos finos y juntos en el horizonte, anchos y sueltos cerca.
+          float d = (p.x - uAstro.x) / (uTam.x * mix(0.016, 0.062, cerca) + 14.0);
+          float senda = exp(-d * d);
+          float fila = pow(cerca, 0.62) * 26.0;
+          float ola = ruido(vec2(p.x * mix(0.11, 0.035, cerca) + sin(floor(fila) * 2.7) * 9.0, fila * 1.7 - uTiempo * 1.15));
+          float chispa = smoothstep(0.7 - 0.34 * senda, 0.86 - 0.2 * senda, ola);
+          float fuerza = uAstro.z * senda * (0.2 + chispa * 0.8) * smoothstep(0.0, 0.03, cerca);
+          base.rgb = mix(base.rgb, uLuz * base.a, clamp(fuerza * 0.92, 0.0, 0.94));
+        }
+        float v = p.y / uOrilla; // La bruma se levanta de la orilla y se deshace sobre el agua.
+        float faja = smoothstep(-0.95, -0.08, v) * (1.0 - smoothstep(0.05, 0.62, v));
+        float nube = smoothstep(0.3, 0.8, jirones(vec2(p.x * 0.0034 + uTiempo * 0.013, p.y * 0.021)));
+        base.rgb = mix(base.rgb, uBruma * base.a, faja * (0.16 + nube * 0.84) * uAstro.w * 1.25);
+        finalColor = base;
       }`,
   });
-  const shader = new pixi.Shader({
-    glProgram,
-    resources: {
-      uRibera: textura.source,
-      agua: {
-        uTiempo: { value: 0, type: 'f32' },
-        uOrilla: { value: orilla, type: 'f32' },
-        uTam: { value: new Float32Array([ancho, alto]), type: 'vec2<f32>' },
-        uMargen: { value: new Float32Array([0.5 / textura.width, 0.5 / textura.height]), type: 'vec2<f32>' },
-      },
-    },
-  });
-  const malla = new pixi.Mesh({ geometry: new pixi.MeshGeometry(), shader, texture: textura });
-  malla.scale.set(ancho, alto);
-  return malla;
 }
 
 const pinturas = {
@@ -385,7 +387,7 @@ export function costeDelLienzo() {
   };
 }
 
-export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, navidad, faseTren }) {
+export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, navidad, faseTren, ligero }) {
   const { W, H, horizonte } = geo;
   const raiz = new pixi.Container();
   raiz.y = -techo;
@@ -448,12 +450,14 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
       rect(ctx, i % 3 ? p[3] : p[0], rnd() * W, orilla + rnd() * profundidad * 0.21, 1 + rnd() * 18 * k, k * 0.8);
     }
   });
-  const fondo = sierra.addChild(embalse(pixi, ribera, W, alto, orilla));
+  const fondo = sierra.addChild(embalse(pixi, ribera, W, alto, orilla, { sol: geo.sol[0], agua: Math.max(24, alto - orilla), cielo }));
   fondo.y = horizonte;
   const reflejos = pieza(W, profundidad * 0.22, (ctx) => {
     for (let i = 0; i < W / 6; i++) rect(ctx, p[3], rnd() * W, rnd() * profundidad * 0.21, rnd() * 11 * k, k);
   });
   reflejos.y = horizonte + orilla;
+  // Los haces van delante del agua y detrás del puente, con la silueta del monte ya calculada (se rellena más abajo).
+  const luz = sierra.addChild(new pixi.Container());
   const viaducto = pieza(ancho, k * 84, (ctx) => puente(ctx, ancho, 0, k, p));
   viaducto.y = via;
   const entrada = pieza(112 * k, 156 * k, (ctx) => portal(ctx, p, noche, k));
@@ -505,23 +509,52 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     loma.y = ancla;
     pinares.push(loma);
   }
-  let ramas;
-  const monte = pieza(W, H - techo, (ctx) => {
-    ctx.translate(0, -techo);
-    ramas = pintarMacizo(ctx, geo, cielo, epoca, flor);
-  }, escala, raiz);
+  let ramas, monte, haces;
+  const altura = H - techo;
+  if (ligero) {
+    monte = pieza(W, altura, (ctx) => {
+      ctx.translate(0, -techo);
+      ramas = pintarMacizo(ctx, geo, cielo, epoca, flor);
+    }, escala, raiz);
+  } else {
+    let color;
+    const forma = textura(W, altura, (n) => {
+      n.translate(0, -techo);
+      color = textura(W, altura, (ctx) => {
+        ctx.translate(0, -techo);
+        ramas = pintarMacizo(ctx, geo, cielo, epoca, flor, n);
+      });
+    });
+    const sol = [geo.sol[0], geo.sol[1] - techo], h = H - geo.sy;
+    monte = raiz.addChild(monteConLuz(pixi, { color, forma, ancho: W, alto: altura, sol, banda: [geo.sy - techo + h * 0.3, h * 0.5], cielo }));
+    const sombra = textura(W, altura, (ctx) => estirarHaces(ctx, laminas.get(color), W, altura, sol), 0.25);
+    haces = luz.addChild(hacesDeLuz(pixi, { sombra, ancho: W, alto: altura, sol, radio: Math.max(W * 0.62, H * 0.7), cielo }));
+    haces.y = techo;
+  }
   monte.y = techo;
   const fauna = raiz.addChild(new pixi.Container());
   const animarBosque = habitantes({ pixi, ramas, pieza, raiz: fauna, k, noche, flor });
 
   const viaje = viajeTren(geo.trazado, faseTren);
+  let raton = 0, antes;
   function mover(t, deriva, { lluvia, silencio, viento: aire, enPlaza = false }) {
     // Cambiar el turno o la lluvia solo afecta a estas visitas. El fondo,
     // el macizo y su atlas se conservan hasta que cambie la luz o el encuadre.
     fauna.visible = !silencio && (!lluvia || cielo === 'noche');
     if (fauna.visible) animarBosque(t);
     sierra.x = W / 2 + Math.min(1, W / 600) * deriva;
-    fondo.shader.resources.agua.uniforms.uTiempo = t;
+    fondo.shader.resources.valores.uniforms.uTiempo = t;
+    if (haces) {
+      // La luz sigue al ratón con calma: llega en un tercio de segundo y vuelve sola a su sitio.
+      raton += (-deriva / 12 - raton) * (1 - Math.exp(-Math.max(0, t - (antes ?? t)) * 5));
+      antes = t;
+      haces.x = deriva * 1.5; // con el sol, que se mueve en la capa del cielo (parallax.js)
+      const u = monte.shader.resources.valores.uniforms;
+      u.uTiempo = haces.shader.resources.valores.uniforms.uTiempo = t;
+      u.uRaton[0] = raton + Math.sin(t * 0.21) * 0.12;
+      u.uRaton[1] = Math.sin(t * 0.17 + 1) * 0.12;
+      u.uViento = aire === 'fuerte' ? 1.7 : aire === 'calma' ? 0.6 : 1;
+    }
     const viento = (Math.sin(t * 0.72) * 0.012 + Math.sin(t * 1.57) * 0.006)
       * (aire === 'fuerte' ? 1.75 : aire === 'calma' ? .58 : 1);
     pinares[0].skew.x = viento;
@@ -555,11 +588,12 @@ export function pintarSierra(pixi, { geo, techo, escala, cielo, epoca, flor, nav
     });
   }
   function destruir() {
-    const { geometry, shader } = fondo;
-    // Soltar uRibera antes de liberar la textura usada por el programa.
-    shader.destroy();
+    const mallas = haces ? [fondo, monte, haces] : [fondo];
+    const geometrias = mallas.map((m) => m.geometry);
+    // Soltar los programas antes de liberar las texturas que leen.
+    for (const m of mallas) m.shader.destroy();
     raiz.destroy({children:true});
-    geometry.destroy(true);
+    for (const g of geometrias) g.destroy(true);
     for (const [tex,lienzo] of laminas) {
       tex.destroy(true);
       // Safari puede conservar los búferes de píxeles de un lienzo

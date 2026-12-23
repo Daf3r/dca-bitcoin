@@ -19,12 +19,12 @@ for(const [forma,W,H,by,bx] of [['tel',390,764,600,55],['tel',320,606,514,50],
     const trazo=c=>svg.split('class="v-'+c+'" d="')[1].split('"')[0];
     const borde=trazo('calle');
     assert.ok((borde.match(/[QC]/g)||[]).length>=4,'dos esquinas redondeadas, con salida al camino');
-    const adoquines=trazo('plaza-borde').split('M').filter(Boolean);
-    assert.ok(adoquines.length>=8,'adoquines escalonados');
-    // La última línea es el lindero de la ceiba, al fondo de la plaza.
-    for(const d of adoquines.slice(0,-1)){
-      const e=d.match(/-?[\d.]+/g).map(Number);
-      for(let i=1;i<e.length;i+=2)assert.ok(e[i]>s.yg&&e[i]<=s.yg+s.fondoCalle+.1,'solo sobre la tierra');
+    // (437) Losas en perspectiva, en tres grosores: «Mx yh ancho». Todas dentro de la tierra de la plaza.
+    const losas=[0,1,2].flatMap(n=>(svg.split(`class="v-losa v-losa-${n}" d="`)[1]??'"').split('"')[0].split('M').filter(Boolean));
+    assert.ok(losas.length>=8,'losas en perspectiva');
+    for(const d of losas){
+      const [,y]=d.match(/-?[\d.]+/g).map(Number);
+      assert.ok(y>s.yg&&y<=s.yg+s.fondoCalle+.1,'solo sobre la tierra');
     }
     assert.ok((trazo('ig-vitrales').match(/M/g)||[]).length>=6,'azulejos a ambos lados del atrio');
     assert.equal((svg.match(/class="v-persiana"/g)||[]).length,1,'jardineras y postigos comparten trazo');

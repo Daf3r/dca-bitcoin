@@ -4,7 +4,7 @@ import { etapasFuturas, fechaLarga, hoyISO, mananaISO, sumarDias, textoApertura,
 import { dfHoy } from './calculos-portada.js';
 import { TOPE_SATS } from './rumbo.js';
 import { cartaAbierta, cartaSellada } from './arte-sellos.js';
-import { pose } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 import { cumpleDeHoy } from './pintar.js';
 import { $, R, S, api, esAdmin, reducido, rutaCercana } from './estado.js';
 
@@ -26,7 +26,7 @@ export function pintarCapsulas() {
   $('cap-pista').hidden = !admin || hay;
   // (Campamentos 26 y 28) La invitación lleva al grande con su sobre lacrado; se vuelve a dibujar solo si cambia el gorrito del cumpleaños.
   const pista = $('cap-pista'), ya = pista.querySelector('.oso-ilu'), cumple = cumpleDeHoy();
-  if (!pista.hidden && (!ya || Boolean(ya.querySelector('.oso-gorro')) !== cumple)) { ya?.remove(); pista.insertAdjacentHTML('afterbegin', pose('sobre', { tam: 72, cumple })); }
+  if (!pista.hidden && (!ya || (ya.dataset.lleva === 'cumple') !== cumple)) { ya?.remove(); pista.insertAdjacentHTML('afterbegin', osito('sobre', { tam: 72, cumple })); }
   lista.textContent = '';
   const vistas = leidas();
   for (const c of S.capsulas) {
@@ -100,7 +100,7 @@ export function abrirCarta(id) {
   marcarLeida(id);
   // Conservar el botón para que el diálogo pueda devolverle el foco al cerrar.
   $('cap-lista').querySelector(`li[data-id="${c.id}"] .cap-nueva`)?.remove();
-  $('carta-sello').innerHTML = pose('sobre', { tam: 44, plantar: false });
+  $('carta-sello').innerHTML = osito('sobre', { tam: 44 });
   dCarta.showModal();
   dCarta.scrollTop = 0;
 }

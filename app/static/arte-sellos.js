@@ -187,7 +187,7 @@ export function certificado(d, { reservado = false } = {}) {
   const pasos = Math.min(400, Math.max(180, lob * 8));
   let s = `<svg class="certificado" viewBox="0 0 ${ANCHO} ${ALTO}" aria-hidden="true" focusable="false"><defs>`
     + '<radialGradient id="c-papel" cx="0.5" cy="0.45" r="0.72"><stop class="c-p0" offset="0"/><stop class="c-p1" offset="0.7"/><stop class="c-p2" offset="1"/></radialGradient>'
-    + '<clipPath id="c-cielo"><rect x="6" y="8" width="348" height="94" rx="5"/></clipPath></defs>';
+    + '<clipPath id="c-cielo"><rect x="20" y="20" width="440" height="82" rx="6"/></clipPath></defs>';
   s += `<rect class="c-papel" width="${ANCHO}" height="${ALTO}" rx="10"/>`;
   s += marco(hebras) + frisoDiploma();
   s += '<path fill="#ffc85d" d="M211 94h58l7 8-7 8h-58l-7-8Z"/><text x="240" y="105" class="c-micro" text-anchor="middle">LIBRO DCA</text>';
@@ -208,7 +208,7 @@ export function certificado(d, { reservado = false } = {}) {
   const unidades = (t) => [...t].reduce((a, ch) => a + (ch.codePointAt(0) > 0x2fff ? 2 : 1), 0); // un emoji mide como dos letras
   const enMontana = d.montana ? `En la montaña «${d.montana}»` : '';
   const juntos = enMontana && unidades(`${enMontana}, ${pre}`) * 10.5 * 0.46 <= 380;
-  s += '<text class="c-titulo" x="240" y="137" text-anchor="middle">Certificado de altitud</text>'
+  s += '<text class="c-titulo" x="240" y="138" text-anchor="middle">Certificado de altitud</text>'
     + '<path class="c-regla" d="M47 129H84M396 129H433M58 125l4 4-4 4-4-4Zm364 0 4 4-4 4-4-4Z"/>'
     + (enMontana && !juntos ? `<text class="c-pre c-montana" data-ancho="412" x="240" y="151" text-anchor="middle">${esc(enMontana)},</text>` : '')
     + `<text class="c-pre" data-ancho="412" x="240" y="${enMontana && !juntos ? 164 : 156}" text-anchor="middle">${esc(juntos ? `${enMontana}, ${pre.charAt(0).toLowerCase()}${pre.slice(1)}` : enMontana ? pre.charAt(0).toLowerCase() + pre.slice(1) : pre)}</text>`

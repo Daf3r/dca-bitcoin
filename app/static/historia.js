@@ -6,16 +6,17 @@ import { recortePauta, fondoGaleria, emblemaHistoria, osoGaleria, posicionesCiel
 import { cargarCompras } from './datos.js';
 import { primeraPagina } from './arte-archivo.js';
 import { abrirHoja } from './hoja.js';
-import { abeto, claroDelBosque, panoramaBosque, postal } from './arte-postal.js';
+import { abeto, panoramaBosque, postal, retratoCronista } from './arte-postal.js';
 import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
-import { paisajeDeFecha } from './sala.js';
+import { valleDeFecha } from './fondos.js';
 import { abrirCarta } from './capsulas.js';
 import { abrirAnuario, elegirCronista, preferenciaCronista } from './anuario.js';
 import { vineta } from './arte-editorial.js';
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
 import { tocarPasos } from './sonido.js';
 import { ico, medalla } from './iconos.js';
-import { pose, retratoCronista, teleferico } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
+import { foto } from './foto.js';
 import { cumpleDeHoy, pintarTitulo } from './pintar.js';
 import { $, R, S, esAdmin, reducido, vozLibro } from './estado.js';
 import { abrirPelicula, hayPelicula } from './pelicula.js';
@@ -1011,7 +1012,7 @@ function abrirInsignia(m, boton) {
     ? `La compra número ${m.valor} sumó ${entero(compras[m.valor - 1].sats)} sats.`
     : `Desde la primera compra, el ${fechaLarga(compras[0].fecha)}, el libro reunió ${entero(compras.length)} ${compras.length === 1 ? 'compra' : 'compras'}.`;
   const escena = $('med-cielo'), girar = $('med-girar'), saltar = $('med-omitir');
-  escena.innerHTML = claroDelBosque() + '<div class="med-moneda">' + medalla(m) + medalla(m, true) + '</div>' + pose(m.tipo === 'compras' ? 'celebra' : 'saludan', { tam: 96, plantar: false });
+  escena.innerHTML = '<div class="med-rayos"></div><div class="med-moneda">' + medalla(m) + medalla(m, true) + '</div>';
   $('med-t').textContent = m.titulo;
   $('med-dia').textContent = fechaHablada(dia);
   $('med-recuerdo').textContent = `${motivo} ${dia === hoyISO() ? 'El saldo de hoy es de' : 'Ese día cerró con'} ${saldo} sats.`;
@@ -1029,7 +1030,7 @@ function abrirInsignia(m, boton) {
     girar.lastElementChild.textContent = vuelta ? 'Ver anverso' : 'Ver reverso';
   };
   dialogoMedalla.showModal();
-  const entrada = escena.getAnimations({subtree:true}).filter(a => ['med-subir', 'med-saludo'].includes(a.animationName));
+  const entrada = escena.getAnimations({subtree:true}).filter(a => a.animationName === 'med-subir');
   saltar.hidden = !entrada.length;
   saltar.onclick = () => { for (const a of entrada) a.finish(); };
   Promise.allSettled(entrada.map(a => a.finished)).then(() => {
@@ -1346,14 +1347,20 @@ function abrirGrabado(serie) {
   c.setAttribute('role','img');
   $('gb-t').textContent = serie ? 'Cuatro estaciones' : 'Dos bosques';
   $('gb-nota').textContent = serie ? 'Recuerdo del valle sin datos del libro.' : 'Se verá la actividad en los árboles, sin nombres, fechas ni cifras.';
-  guardarGrabado.disabled = false;
+  guardarGrabado.disabled = serie;
+  grabado.toggleAttribute('data-serie', serie);
   if (serie) {
-    cuatroEstaciones(c);
-    c.setAttribute('aria-label','Los tres osos bajo las flores, el aguacero, el viento de la tarde y los faroles de diciembre.');
+    c.setAttribute('aria-label','Los tres osos saludan bajo las flores, en el aguacero, con sus piscuchas al viento y junto al árbol de diciembre.');
+    cuatroEstaciones(c, matchMedia('(min-width: 1000px) and (min-height: 620px)').matches).then(() => {
+      if (c.isConnected) guardarGrabado.disabled = false;
+    }, () => { if (c.isConnected) $('gb-nota').textContent = 'No se pudieron traer las fotos. Cierra y vuelve a abrir.'; });
   } else {
     if (!pareja) return;
-    dosBosques(c, pareja.fichas, pareja.tope);
-    c.setAttribute('aria-label','La misma ladera al alba y al atardecer. Los pinos representan meses con compras. Los tres osos recorren el bosque.');
+    guardarGrabado.disabled = true;
+    c.setAttribute('aria-label','El mismo prado de día y de noche. Los pinos representan meses con compras. Los tres osos miran desde el sendero.');
+    dosBosques(c, pareja.fichas, pareja.tope).then(() => {
+      if (c.isConnected) guardarGrabado.disabled = false;
+    }, () => { if (c.isConnected) $('gb-nota').textContent = 'No se pudieron traer las fotos. Cierra y vuelve a abrir.'; });
   }
   papel.replaceChildren(c);
   grabado.showModal();
@@ -1377,7 +1384,7 @@ guardarGrabado.addEventListener('click', async () => {
     if (!grabado.open || papel.firstElementChild !== dibujo) return;
     if (!png) throw new Error();
     const enlace = nodo('a');
-    enlace.download = dibujo.height > dibujo.width ? 'estaciones-del-valle.png' : 'dos-bosques.png';
+    enlace.download = grabado.hasAttribute('data-serie') ? 'estaciones-del-valle.png' : 'dos-bosques.png';
     enlace.href = URL.createObjectURL(png);
     enlace.click();
     setTimeout(() => URL.revokeObjectURL(enlace.href),30000);
@@ -1413,7 +1420,6 @@ function abrirBosques(origen = null) {
   sinCifras.setAttribute('aria-pressed', 'false');
   $('db-lista').setAttribute('aria-expanded', String(!!origen));
   $('db-datos').hidden = !origen;
-  $('db-oso').innerHTML = pose('mochila', { tam: 64, plantar: false });
   $('db-calendario').replaceChildren(...MES_CORTO.map(mes => nodo('span', null, mes)));
   elegirBosques(origen?.izq ?? album[fin - 1].anio, origen?.der ?? album[fin].anio);
   bosques.showModal();
@@ -1497,7 +1503,7 @@ $('db-cerrar').addEventListener('click', () => bosques.close());
 bosques.addEventListener('close', () => {
   if (bosques.open) return;
   pareja = null;
-  for (const id of ['db-dibujos','db-oso','db-calendario','db-filas','db-antes','db-despues','db-izq','db-der','db-fases','db-total-antes','db-total-despues']) $(id).replaceChildren();
+  for (const id of ['db-dibujos','db-calendario','db-filas','db-antes','db-despues','db-izq','db-der','db-fases','db-total-antes','db-total-despues']) $(id).replaceChildren();
   regla.removeAttribute('aria-valuetext');
 });
 
@@ -1549,7 +1555,7 @@ $('dh-bosque').addEventListener('toggle', () => {
   marcarMes();
 });
 fechaAlbum.addEventListener('change', () => { pintarPostal(); recordarPagina(); });
-$('dh-cambiar-oso').addEventListener('click', () => elegirCronista(pintarPostal));
+$('dh-cambiar-oso').addEventListener('click', () => elegirCronista(pintarPostal, Number(fechaAlbum.value.slice(5, 7))));
 $('t-anuario').addEventListener('click', () => {
   if (R.nCompras) abrirAnuario(actualizarMarca() ?? Number(hoyISO().slice(0, 4)));
 });
@@ -1609,7 +1615,7 @@ const familias = [
 // Campamento 141. Solo construir la postal y las fechas del filtro al abrir.
 const recuerdo = $('d-recuerdo'), diaRecuerdo = $('dr-dia'), luces = $('dr-luces');
 function pintarRecuerdo(luz) {
-  const {epoca,html} = paisajeDeFecha(diaRecuerdo.value,Number(luz.value));
+  const {epoca,html} = valleDeFecha(diaRecuerdo.value,Number(luz.value));
   for (const b of luces.children) b.setAttribute('aria-pressed', String(b===luz));
   $('dr-arte').innerHTML = html;
   $('dr-nota').textContent = `${luz.textContent} · Época ${epoca}. Recreación sin cotización.`;
@@ -1618,20 +1624,6 @@ function pintarRecuerdo(luz) {
 // selector conserva un día por fecha y el nombre del recuerdo pulsado.
 function activarFechas() {
   if (!$('dh-sec-linea').open) return;
-  const lago = $('dh-recuerdo');
-  if (!lago.querySelector('svg')) {
-    lago.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 173 70" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">
-      <circle cx="128" cy="24" r="18" fill="#ffcf86"/>
-      <path fill="#5b948e" d="M0 54 51 16 80 38 103 27 133 36 173 11V70H0Z"/>
-      <path fill="#154359" d="M0 42 60 28 106 37 147 23 173 32V70H0Z"/>
-      <path fill="#2d7882" d="M0 44 173 40V70H0Z"/>
-      <path fill="#ffdf9c" d="M108 46h34l-12 2H98Zm3 6h19l11 2h-41Zm3 8h26l-7 2h-23Z"/>
-      <path fill="#0a323b" d="M0 70 60 56 99 70H0ZM129 70 153 53 148 56 161 31 157 32 173 4V70Z"/>
-      <path fill="#d58254" d="M34 57H94L107 64H20Z"/>
-      <g transform="translate(46 13)">${pose('mochila',{tam:49,plantar:false})}</g>
-      <path fill="#ffe4a0" d="M113 47h-13l13-15Zm3 0h7l-7-10Z"/><path fill="#c95347" d="M96 49h30l-6 4h-17Z"/>
-    </svg>`);
-  }
   for (const t of $('dh-linea').querySelectorAll('time')) {
     if (t.firstElementChild) continue;
     const b = nodo('button','h-fecha-valle',t.textContent);
@@ -1768,7 +1760,7 @@ function primeraHistoria() {
   const error=S.errorCarga;
   const mensaje=error ? 'No se pudo cargar la historia.' :
     vozLibro() ? 'El viaje empieza con la primera compra.' : 'El viaje empieza con tu primera compra.';
-  vacio.innerHTML = `${primeraPagina(true)}${pose(error ? 'confundido' : 'mochila', { cumple: cumpleDeHoy() })}<span class="dh-principio">${mensaje}</span>`;
+  vacio.innerHTML = `${primeraPagina(true)}${osito(error ? 'confundido' : 'mochila', { cumple: cumpleDeHoy() })}<span class="dh-principio">${mensaje}</span>`;
   if (error) {
     const boton=nodo('button','secundario','Volver a intentar');
     boton.type='button';
@@ -1814,7 +1806,7 @@ export function pintarHistoria() {
   const peli = hayPelicula();
   $('dh-peli').hidden = !peli;
   // (Campamento 29) La cabina del teleférico con los tres asomados: la película es «subir». Decorativa; el botón no cambia.
-  if (peli && !$('dh-peli').querySelector('.oso-ilu')) $('dh-peli').insertAdjacentHTML('beforeend', teleferico());
+  if (peli && !$('dh-peli').querySelector('.oso-ilu')) $('dh-peli').insertAdjacentHTML('beforeend', foto('pelicula', [160, 103], 'oso-ilu'));
   $('dh-peli-d').textContent = `Cómo subió ${vozLibro() ? 'el libro' : 'tu libro'}, de la primera compra a hoy, sobre la montaña de hoy.`;
   const ms = medallas(R), ganadas = ms.filter((m) => m.ganada).length;
   cuenta('medallas', ganadas ? `${ganadas} ${ganadas === 1 ? 'ganada' : 'ganadas'}` : 'aún ninguna');

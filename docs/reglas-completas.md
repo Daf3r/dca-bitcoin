@@ -3,7 +3,7 @@
 Movidas **tal cual** de `CLAUDE.md` el 22 dic 2026, con sus ejemplos y excepciones. [CLAUDE.md](../CLAUDE.md) lleva la versión corta y vigente: si no coinciden, manda aquella. Las de la escena están al final de [escena.md](escena.md).
 
 **Lo que ya no es así**
-- Hay una librería, PixiJS, empaquetada en `pixi-valle.js` ([72](campamentos/72-motor-y-sierra.md)).
+- Hay dos librerías, cada una empaquetada en un solo archivo y pedida solo cuando hace falta: PixiJS en `pixi-valle.js` ([72](campamentos/72-motor-y-sierra.md)) y Three.js con el valle en tres dimensiones en `valle-3d.js` ([438](campamentos/438-el-valle-en-3d.md)).
 - Las migraciones son 27 y el último `id` de `CAMBIOS` se mira en `cambios.js`.
 - `test_ui` se reparte en seis partes con `verificar_todo.mjs`.
 

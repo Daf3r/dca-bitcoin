@@ -2,7 +2,8 @@ import { satsConUnidad, avanceEnTexto, usdMovimiento, aFecha, fechasDeMes, camin
 import { diaCorto, domingo, rachaTxt } from './cadencia.js';
 export { rachaTxt, semanas } from './cadencia.js';
 import { cuadrar,enPausa } from './cuentas.js';
-import { mirador, mapaDeBolsillo } from './arte-constancia.js';
+import { mapaDeBolsillo } from './arte-constancia.js';
+import { foto } from './foto.js';
 import { pintarAnillo } from './anillo.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
 import { $, R, S, esAdmin, vozLibro, rutaCercana } from './estado.js';
@@ -278,7 +279,8 @@ function prepararMirador(tira) {
   let ventana;
   const dibujar = () => {
     if (marco.parentElement !== vista) return;
-    vista.innerHTML = mirador();
+    // La marca invisible dice dónde está la cara en la foto: la cámara y el lucero no la tapan (y las pruebas lo miran).
+    vista.innerHTML = foto('constancia', [256, 128], 'cs-foto', '', '<path class="cs-cara" fill="none" d="M113 22h59v45h-59Z"/>', 'xMaxYMid slice');
     tira.classList.add('entra');
     ventana?.disconnect();
     window.removeEventListener('beforeprint', dibujar);

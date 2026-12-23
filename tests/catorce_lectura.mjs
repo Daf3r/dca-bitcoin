@@ -17,7 +17,7 @@ try{
     // 200 del disco. Contamos entregas del servidor, no eventos de caché.
     const insignias=[];
     p.on('response',r=>{
-      if(new URL(r.url()).pathname==='/insignias.svg')insignias.push(r);
+      if(new URL(r.url()).pathname==='/insignias.webp')insignias.push(r);
     });
     p.setDefaultTimeout(30000);
     await abrir();
@@ -87,7 +87,7 @@ try{
         return [estilo.backgroundImage,estilo.backgroundPositionX,parseFloat(estilo.width),
           r.right<=innerWidth+1&&r.left>=-1&&el.scrollWidth<=el.clientWidth+1];
       });
-      assert.match(dibujo[0],/insignias\.svg\?v=/);
+      assert.match(dibujo[0],/insignias\.webp\?v=/);
       assert.ok(dibujo[2]>=30&&dibujo[3],vista+' conserva el título');
       fondos.push(dibujo[1]);
     }

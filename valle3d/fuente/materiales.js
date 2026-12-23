@@ -1,0 +1,81 @@
+// Un solo material de base para casi todo: luz suave, bruma por distancia y por altura, y viento donde hace falta.
+import * as T from 'three';
+
+/** Valores que comparten todos los sombreadores. Cambiar de hora es cambiar estos números. */
+export const U = {
+  uTiempo: { value: 0 }, uNoche: { value: 0 }, uFaroles: { value: 0 }, uNiebla: { value: new T.Color() }, uNieblaSol: { value: new T.Color() },
+  uSolVista: { value: new T.Vector3(0, 0, -1) }, uNieblaD: { value: 0.001 }, uSat: { value: 1 }, uLuz: { value: new T.Color() }, uLuzDe: { value: new T.Vector3(1, 1, 1) }, uTinte: { value: new T.Vector3(1, 1, 1) },
+  // El tiempo (clima.js), de 0 a 1: lo que llueve, lo mojado que está el suelo, el viento y la niebla baja del amanecer.
+  uLluvia: { value: 0 }, uMojado: { value: 0 }, uViento: { value: 0 }, uMar: { value: 0 },
+  uTu: { value: 0 }, // metros de camino recorridos: hasta ahí, encendido
+};
+/** Los faroles que alumbran lo que tienen cerca: [x, y, z, alcance]. Los ocho primeros son del pueblo; los demás, de la montaña, y el último, del momento de fiesta en la plaza. */
+export const LAMPARAS = Array.from({ length: 17 }, () => new T.Vector4(0, -99, 0, 1));
+U.uLamp = { value: LAMPARAS };
+const LUMBRE = /* glsl */ `
+if (uFaroles > .01) {
+  vec3 nl = normalize((vec4(normal, 0.)*viewMatrix).xyz), suma = vec3(0.); bool villa = vMundo.x < -8. && vMundo.z > 56.;
+  for (int k = 0; k < (villa ? 9 : 8); k++) {
+    int i = villa ? (k < 8 ? k : 16) : k + 8;
+    vec3 l = uLamp[i].xyz - vMundo; float d = length(l);
+    if (d < uLamp[i].w) { float a = 1. - d/uLamp[i].w; suma += vec3(1., .56, .22)*a*a*(.35 + .65*max(dot(nl, l/d), 0.)); }
+  }
+  outgoingLight += diffuseColor.rgb*suma*uFaroles*LUMBRE_F;
+}`;
+/** Lo que mira al cielo, mojado: más oscuro y con el brillo del cielo a ras. */
+const MOJADO = /* glsl */ `
+if (uMojado > .01) {
+  float al = smoothstep(.5, .95, normalize((vec4(normal, 0.)*viewMatrix).xyz).y)*uMojado; vec3 vm = normalize(vMundo - cameraPosition);
+  outgoingLight = mix(outgoingLight, outgoingLight*.70, al) + uNiebla*pow(1. - max(-vm.y, 0.), 5.)*al*.34;
+}`;
+export const RUIDO = /* glsl */ `
+float azar1(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+vec2 azar2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
+float ruido(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(azar1(i),azar1(i+vec2(1,0)),f.x),mix(azar1(i+vec2(0,1)),azar1(i+vec2(1,1)),f.x),f.y); }
+float fbm(vec2 p){ return .5*ruido(p)+.25*ruido(p*2.03+7.1)+.125*ruido(p*4.1+3.7)+.0625*ruido(p*8.3+1.3); }
+`;
+export const NIEBLA = /* glsl */ `
+uniform vec3 uNiebla, uNieblaSol, uSolVista, uTinte; uniform float uNieblaD, uTiempo, uNoche, uFaroles, uMar, uMojado;
+vec3 conNiebla(vec3 c, vec3 p){
+  vec3 v = p - cameraPosition; float d = length(v); v /= d;
+  float f = 1. - exp(-pow(max(d - 70., 0.)*uNieblaD, 1.2));
+  float baja = exp(-max(p.y, 0.)*.05);
+  f = min(f*mix(.7, 1.12, baja), .94);
+  // El mar de niebla: un manto que llena lo bajo, más espeso cuanto más lejos.
+  if (uMar > .01) f = min(f + uMar*exp(-max(p.y - 1., 0.)*.13)*smoothstep(78., 190., d)*(.50 + .14*sin(p.x*.05 + uTiempo*.11) + .10*sin(p.z*.09 - uTiempo*.07)), .94);
+  vec3 n = mix(uNiebla, uNieblaSol, pow(max(dot(v, uSolVista), 0.), 6.)*.75);
+  return mix(c, n, f);
+}`;
+// El remate de color de la pantalla: contraste suave, sin quemar los blancos, y un poco más de saturación.
+T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace(
+  'vec3 CustomToneMapping( vec3 color ) { return color; }',
+  `vec3 CustomToneMapping( vec3 color ) {
+    color *= toneMappingExposure;
+    float l = dot(color, vec3(.2126,.7152,.0722));
+    color = max(mix(vec3(l), color, 1.14), 0.);
+    vec3 h = max(color - .62, 0.);
+    return min(color, .62) + .38*(1. - exp(-h/.38));
+  }`,
+);
+
+/**
+ * Material mate con bruma. `trozos` añade código: `vertice` (mueve `transformed`), `color` (cambia `diffuseColor.rgb`),
+ * `normal` (cambia `nm`, la normal en el mundo), `brillo` (suma a `outgoingLight`), `cabeza` y `cabezaV` (declaraciones).
+ */
+export function mate(op = {}, trozos = {}) {
+  const { uniforms = {}, ...resto } = op;
+  const m = new T.MeshLambertMaterial({ vertexColors: true, fog: false, ...resto });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, U, uniforms);
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform float uTiempo, uNoche;\n${trozos.cabezaV || ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${trozos.vertice || ''}`)
+      .replace('#include <fog_vertex>', `vec4 enMundo = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nenMundo = instanceMatrix*enMundo;\n#endif\nvMundo = (modelMatrix*enMundo).xyz;\n${trozos.verticeFin || ''}`);
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform vec4 uLamp[17];\n${NIEBLA}\n${trozos.cabeza || ''}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${trozos.color || trozos.normal ? `vec3 nm = normalize((vec4(normal, 0.)*viewMatrix).xyz);\n${trozos.color || ''}\n${trozos.normal ? `${trozos.normal}\nnormal = normalize((viewMatrix*vec4(nm, 0.)).xyz);` : ''}` : ''}`)
+      .replace('#include <opaque_fragment>', `${LUMBRE.replace('LUMBRE_F', trozos.lumbre || '1.55')}\n${trozos.seco ? '' : MOJADO}\n${trozos.brillo || ''}\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
+  };
+  m.customProgramCacheKey = () => JSON.stringify(trozos);
+  return m;
+}

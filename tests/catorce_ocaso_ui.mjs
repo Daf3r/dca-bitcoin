@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {servidor,pagina} from './segunda_base.mjs';
 import {luzCompartida} from '../app/static/reloj-tv.js';
+import { tocarAjuste } from './cuenta.mjs';
 
 const b=await chromium.launch(),s=await servidor('portafolio');
 try {
@@ -74,7 +75,7 @@ try {
     });
     await dueno.abrir();
     await p.click('#cuenta-btn');
-    await p.click('#dc-invitar-btn');
+    await tocarAjuste(p, '#dc-invitar-btn');
     await p.click('#pv-crear');
     await p.click('#pv-ocaso');
     await p.click('#pv-qr');

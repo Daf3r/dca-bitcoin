@@ -5,10 +5,10 @@ import {familia,agendaOsa,elegirCapa} from './familia-lente.js';
 
 const tinta='#402833',marfil='#ffefd0',oro='#ffb441';
 const pelaje={
-  guia:['#ffe2bb','#e69a6c','#bd6550','#ee6d29','#a43b2e'],
-  grande:['#fff5dc','#eeb889','#bd795b','#286378','#163853'],
-  chico:['#ffd797','#cb754d','#9e5141','#8b6ab6','#58417b'],
-  mameluco:['#fff1cc','#e9b279','#b47155','#31a4a0','#225271'],
+  guia:['#fffcf4','#efe6df','#bfb0b6','#ee6d29','#a43b2e'],
+  grande:['#fffcf4','#ece4e0','#b8acb6','#286378','#163853'],
+  chico:['#fffdf7','#f1e8e1','#c3b4b8','#8b6ab6','#58417b'],
+  mameluco:['#fffdf7','#efe7e2','#bdb0b8','#31a4a0','#225271'],
 };
 const telas={
   verano:['#fd882a','#b13a21','#ffda73'],lluvia:['#16afb0','#146478','#8be0cd'],

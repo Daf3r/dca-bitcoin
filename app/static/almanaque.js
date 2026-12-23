@@ -2,7 +2,8 @@ import { $, S, esAdmin } from './estado.js';
 import { escribirCarta } from './capsulas.js';
 import { fechaCorta, fechaHablada } from './lib.js';
 import { diasDelValle, celebracionesDe } from './dias-del-valle.js';
-import { ilustracionDia, motivo } from './arte-almanaque.js';
+import { motivo } from './arte-almanaque.js';
+import { foto } from './foto.js';
 
 const cielo = window.libroCielo, ventana = $('d-almanaque'), hoja = $('ca-hoja'), lista = $('ca-lista');
 let dias, actual, cerca, hoy, anio, modo;
@@ -20,7 +21,7 @@ function fecha(e) {
 function mostrar(i, enfocar = false) {
   actual = (i + dias.length) % dias.length;
   const e = dias[actual];
-  $('ca-arte').innerHTML = ilustracionDia(e.id);
+  $('ca-arte').innerHTML = foto(`fiesta-${e.id}`, [960, 600]);
   $('ca-arte').dataset.fiesta = e.id;
   $('ca-fecha').textContent = fecha(e);
   $('ca-titulo').textContent = e.titulo;

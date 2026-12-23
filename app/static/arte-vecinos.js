@@ -493,7 +493,7 @@ export const ESTRUCTURAS = new Set(['ramadaHorcones', 'ramada', 'ramadaFiesta', 
 /** (Campamento 41) Lo que no es un vecino sino una cosa en el suelo: sin sombra de pie, no cuenta entre los ocho y no aparta a nadie. */
 export const COSAS = new Set(['pinata', 'velita', 'pelota', 'mesa', 'mesaCorta', 'volcancito', 'volcancitoApagado', 'polvora', 'tendedero', 'tendederoJueves', 'tendederoCorto', 'tendederoJuevesCorto', 'perroEchado', 'bicicleta', 'comal', 'olla', 'atarraya', 'escobaSola', 'porteria', 'gallo', 'zanates', 'garrobo', 'tecolote', 'charcos3', 'charcos2', 'charcos1', 'confeti', 'globoSuelto', 'sabana', ...ESTRUCTURAS]); // (45) los animales de aquí; (44 y 54) los charcos; (53C) lo de las historias; (54) los papelitos
 /** (Campamento 40) Sin sombra de pie, pero sí es un vecino (cuenta y aparta a los demás): la hamaca, con sus postes y el que duerme en ella. */
-const SIN_PIE = new Set(['hamaca', 'hamacaPostes', 'hamacaSola', 'tortilleraManos', 'estrellita']); // (49) las partes que van a su capa no repiten la sombra
+export const SIN_PIE = new Set(['hamaca', 'hamacaPostes', 'hamacaSola', 'tortilleraManos', 'estrellita']); // (49) las partes que van a su capa no repiten la sombra
 export const PERSONAJES = Object.keys(TIPOS);
 // 313 · Es el traje de fiesta del osezno del barrio. Conserva su sitio,
 // el tamaño, las dos orejas de peluche y el objeto de su turno, incluso
@@ -1418,6 +1418,23 @@ export function reparto(lug, t, { n = MAX_VECINOS, hilos = 0, dia = '', escuela 
   }
   return fuera;
 }
+/**
+ * (435) Lo que lleva puesto un tipo y, aparte, lo que no es cuerpo ni ropa (`extra`: su canasto, su palo, su comal). Lo usan los osos
+ * con el dibujo nuevo (`vestuario-vecinos.js`), que ponen el cuerpo por su cuenta. `sitios`: dónde está cada cuerpo del tipo
+ * ([dx, dy, talla]), para los que van de dos en dos o en alto.
+ */
+export function despiece(t, r = 'r0', sitios = [[0, 0]]) {
+  const piezas = TIPOS[t]?.(r) ?? [], de = (...listas) => new Set(listas.flat().map(([, q]) => firma(q)));
+  const partes = {
+    camisa: de(camisa('')), vestido: de(vestido('')), pantaloncito: de(pantaloncito('')), delantal: de(delantal()), sombrero: de(sombrero(), sombrero(0.55)), canasto: de(canasto('')),
+  };
+  const lleva = {}, cuerpos = [cuerpo(), brazos(), brazos(1, 1), ...['', 'sonrie', 'guino', 'canta'].flatMap((g) => [cabeza(0, 0, true, g), cabeza(0, 0.55, true, g)]), cabezaCh(), camisa(''), vestido(''), pantaloncito(''), delantal(), sombrero(), sombrero(0.55), canasto('')].flat();
+  const base = de(...sitios.map(([dx, dy, k = 1]) => mv(k === 1 ? cuerpos : cuerpos.map(([u, q]) => [u, encoger(q, k)]), dx, dy)));
+  for (const [n, set] of Object.entries(partes)) lleva[n] = piezas.some(([, q]) => set.has(firma(q)));
+  const hay = (q) => piezas.some(([, x]) => firma(x) === firma(q));
+  return { ...lleva, arriba: { i: hay(brazos(1, 0)[0][1]), d: hay(brazos(0, 1)[2][1]) }, nino: hay(cabezaCh().at(-1)[1]), extra: piezas.filter(([, q]) => !base.has(firma(q))) };
+}
+const encoger = (q, k) => (q[0] === 'p' ? ['p', q[1].map(([x, y]) => [x * k, y * k])] : [q[0], q[1] * k, q[2] * k, q[3] * k, (q[4] ?? q[3]) * k]);
 /** (49) Los tipos que pueden caminar de un sitio a otro (de pie, sin silla ni hamaca). */
 const CAMINAN = new Set(['vecino', 'vecina', 'vendedora', 'delantal', 'maestra', 'pescador', 'pescadorSarta', 'milpero', 'sacristan', 'panadero', 'campesino', 'cura', 'escoba', 'vendedoraSaluda', 'pescadorSaluda', 'milperoSaluda', 'delantalSaluda']);
 /**

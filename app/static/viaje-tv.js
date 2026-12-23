@@ -1,12 +1,12 @@
 // El paseo no recibe el libro. Solo se carga a petición desde el álbum.
 import { horizonteIncursion } from './incursion.js';
-import { paisajeDeFecha, laminaSala } from './sala.js';
+import { LAMINAS, lamina } from './fondos.js';
 import { proyectar } from './proyeccion.js';
 import { programasDelValle } from './estaciones-tv.js';
 import { animarPostal, archivoAnimado } from './ritmo-postal.js';
 
 const serie=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
-function mural() {
+export function portal() {
   const {cielo,torre,castillo}=horizonteIncursion();
   const pinar=serie(106,i=>{
     const x=i*10-40,y=365+Math.round(18*Math.sin(i*.147))-Math.abs(53-i)*.53;
@@ -76,16 +76,10 @@ function mural() {
   </svg>`;
 }
 
-export function laminasPaseo(incursion, dia=window.libroCielo.dia()) {
-  const lago=(titulo,h)=>()=>({titulo,h,dia,svg:paisajeDeFecha(dia,h).html});
-  const vistas=[
-    lago('Alba en el mirador',6),
-    lago('La vela del mediodía',12),
-    lago('Última travesía',17.7),
-    ()=>({titulo:'La hora azul',svg:laminaSala({kiosco:true,dia})}),
-    lago('La bahía dormida',21),
-  ];
-  if(incursion) vistas.push(()=>({titulo:'Doomsday',portal:true,svg:mural()}));
+function laminasPaseo(incursion, dia) {
+  const navidad=window.libroCielo.navidad(dia);
+  const vistas=Object.entries(LAMINAS).map(([luz,[titulo]])=>()=>({titulo,svg:lamina(luz,navidad)}));
+  if(incursion) vistas.push(()=>({titulo:'Doomsday',svg:portal()}));
   return vistas;
 }
 

@@ -86,19 +86,21 @@ async function puesto(p,lector) {
   await mirar();
   await p.waitForSelector('#eq-vista [data-escena=navidad]');
   assert.equal((await b.innerText()).trim(),'Equipo');
-  assert.equal(await p.locator('#eq-vista .oso').count(),3);
+  assert.equal(await p.locator('#eq-vista .vg-oso').count(),3);
+  // Cada retrato es su tira, con la bufanda de Navidad puesta.
+  assert.ok((await p.locator('#eq-vista .vg-oso > b').evaluateAll(l=>l.map(e=>getComputedStyle(e).backgroundImage))).every(u=>/cima-(guia|camisita|chiquitin)-navidad\.webp/.test(u)));
   assert.equal(await p.locator('#eq-taller').isVisible(),false);
   await comprobar(p);
-  for(const [n,mensaje] of ['corazón','catalejo','bandera'].entries()) {
+  for(const [n,mensaje] of ['camisita','mayor','corazón'].entries()) {
     await p.locator('#eq-mirador button').nth(n).press('Space');
     assert.ok((await p.locator('#eq-respuesta').innerText()).includes(mensaje));
-    assert.equal(await p.locator('#eq-vista .vg-actua').count(),1);
+    assert.equal(await p.locator('#eq-vista .vg-cima').getAttribute('data-saluda'),String(n));
   }
   await p.locator('#eq-saludar').click();
-  assert.equal(await p.locator('#eq-vista .vg-actua').count(),3);
+  assert.equal(await p.locator('#eq-vista .vg-cima').getAttribute('data-saluda'),'todos');
   const animaciones=()=>p.locator('#eq-vista').evaluate(e=>e.getAnimations({subtree:true}).map(a=>a.effect.getTiming().iterations));
   if(lector) assert.deepEqual(await animaciones(),[]);
-  else assert.ok((await animaciones()).every(n=>n===1));
+  else assert.deepEqual((await animaciones()).filter(n=>n!==Infinity),[1,1,1,1],'los tres saludan una vez y sube un corazón');
   await p.evaluate(()=>window.libroCielo.fijarHora(21));
   await p.waitForSelector('#eq-vista [data-escena=estrellas]');
   assert.ok((await cartel.innerText()).includes('Gemínidas'));
@@ -107,14 +109,14 @@ async function puesto(p,lector) {
   await p.locator('#eq-saludar').click();
   assert.deepEqual(await animaciones(),[]);
   await mirar();
-  assert.equal(await p.locator('#eq-vista svg').count(),0);
+  assert.equal(await p.locator('#eq-vista .vg-cima').count(),0);
   assert.equal(await p.locator('#eq-perchas [aria-pressed=true]').getAttribute('value'),prenda);
   await mirar();
-  await p.waitForSelector('#eq-vista svg');
+  await p.waitForSelector('#eq-vista .vg-cima');
   await p.keyboard.press('Escape');
-  await p.waitForFunction(()=>document.activeElement.id==='t-equipo'&&!document.querySelector('#eq-vista svg'));
+  await p.waitForFunction(()=>document.activeElement.id==='t-equipo'&&!document.querySelector('#eq-vista .vg-cima'));
   await p.evaluate(()=>window.libroCielo.fijarHora(13));
-  assert.equal(await p.locator('#eq-vista svg').count(),0,'sin observador ni ilustración al cerrar');
+  assert.equal(await p.locator('#eq-vista .vg-cima').count(),0,'sin observador ni ilustración al cerrar');
 }
 
 async function vestir(p,lector) {
@@ -125,7 +127,7 @@ async function vestir(p,lector) {
   const usar=p.locator('#eq-usar');
   const verificar=async nombre=>{
     assert.equal(await guia.getAttribute('data-traje'),nombre);
-    assert.equal(await p.locator('#t-viajero .oso-tu').getAttribute('data-traje'),nombre);
+    assert.equal(await p.locator('#t-viajero .guia-mini').getAttribute('data-traje'),nombre);
   };
   const estado=()=>p.evaluate(()=>[...Object.keys(localStorage),...Object.keys(sessionStorage)].filter(x=>/traje|vestuario|equipo/u.test(x)));
   const antes=await estado();
@@ -161,12 +163,12 @@ async function vestir(p,lector) {
   // El evento close puede despacharse en el siguiente cuadro. Al volver
   // el foco ya no debe quedar ningún retrato, incluso si se reabre enseguida.
   await p.locator('#t-equipo').evaluate(b=>b.addEventListener('focus',()=>{
-    window.fotosAlSalir=document.querySelectorAll('#eq-retrato svg').length;
+    window.fotosAlSalir=document.querySelectorAll('#eq-retrato .eq-guia').length;
   },{once:true}));
   await p.keyboard.press('Escape');
   await p.waitForFunction(()=>document.activeElement.id==='t-equipo');
   assert.equal(await p.evaluate(()=>window.fotosAlSalir),0,'el retrato se guarda antes de devolver el foco');
-  assert.equal(await p.locator('#eq-retrato svg').count(),0,'al cerrar no se siguen animando los dibujos');
+  assert.equal(await p.locator('#eq-retrato .eq-guia').count(),0,'al cerrar no se siguen animando los dibujos');
   await cargar(p,24);
   await verificar('cabina');
   await abrir.click();

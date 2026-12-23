@@ -15,7 +15,7 @@ try {
     await p.waitForTimeout(710);
     assert.equal(await p.locator('.db-lamina').count(), 2);
     const escena=await p.locator('#db-paisaje').evaluate(paisaje=>{
-      const pies=paisaje.querySelector('#db-oso').getBoundingClientRect().bottom;
+      const r=paisaje.getBoundingClientRect(), pies=r.top+r.height*.6;
       return [...paisaje.querySelectorAll('.db-lamina')].map((capa,i)=>{
         const arboles=[...capa.querySelectorAll('.db-pino')];
         const activos=document.querySelectorAll('#db-filas td:nth-child('+(i+2)+') .db-mes').length;
@@ -24,7 +24,7 @@ try {
     });
     for (const capa of escena) {
       assert.equal(capa.cantidad,capa.activos,'cada mes con compras tiene su abeto');
-      assert.ok(capa.libres,'el oso se queda en el mirador por encima de los datos');
+      assert.ok(capa.libres,'los osos y el refugio se ven por encima de los pinos');
     }
     async function comparar() {
       for (const [i,id] of ['antes','despues'].entries()) {

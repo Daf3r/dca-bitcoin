@@ -17,7 +17,8 @@ function situarCorreo(w, h, marca, via) {
 // El formulario funciona desde el primer cuadro. La portada recibe las
 // medidas del observador sin provocar otro cálculo del diseño al arrancar.
 let ancho = 0, alto = 0;
-new ResizeObserver(([entrada]) => {
+const enFoto = 'portada3d' in document.documentElement.dataset; // (447) la foto y el osito los pone la hoja de estilos
+if (!enFoto) new ResizeObserver(([entrada]) => {
   const w = Math.round(entrada.contentRect.width), h = Math.round(entrada.contentRect.height);
   if (!w || !h || (ancho === w && Math.abs(alto - h) <= 2)) return;
   const primera = !ancho;
@@ -32,7 +33,7 @@ new ResizeObserver(([entrada]) => {
 }).observe(host);
 
 const form = $('f-login');
-$('l-oso').innerHTML = osoPortada(true);
+$('l-oso').innerHTML = enFoto ? '<i><b></b></i>' : osoPortada(true);
 
 // Con el teclado del teléfono abierto, el formulario entero (hasta Entrar y el error) debe verse:
 // se añade el alto del teclado como relleno y se sube lo justo para que quepa.
@@ -51,7 +52,12 @@ form.addEventListener('focusin', () => setTimeout(encajar, 60));
 form.addEventListener('focusout', () => setTimeout(() => { if (!form.contains(document.activeElement)) document.body.style.paddingBottom = ''; }, 120));
 
 // La montaña reacciona a lo que haces (idea 35): el campo enfocado deja una marca en <html> que el CSS aprovecha.
-const marcar = (v) => { document.documentElement.dataset.entrada = v; };
+const marcar = (v) => {
+  const d = document.documentElement.dataset;
+  if (v === 'clave') delete d.destapa;
+  else if (d.entrada === 'clave') d.destapa = '';
+  d.entrada = v;
+};
 form.addEventListener('focusin', (e) => marcar(e.target.id === 'l-usuario' ? 'usuario' : ['l-clave', 'l-ver'].includes(e.target.id) ? 'clave' : ''));
 form.addEventListener('focusout', () => setTimeout(() => { if (!form.contains(document.activeElement)) marcar(''); }, 60));
 

@@ -71,7 +71,7 @@ try {
         runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
       })).violations.map(v=>[v.id,v.nodes[0]?.target,v.nodes[0]?.failureSummary]));
       assert.deepEqual(errores, []);
-      if(width === 320) assert.equal(await p.locator('.cs-bandera').evaluate(el=>el.getAnimations().length),0);
+      if(width === 320) assert.equal(await p.locator('#const-mirador .cs-foto').evaluate(el=>el.getAnimations().length),0);
       await semanas.focus();
       for(const id of ['sem-ant','sem-sig','sem-abrir']){
         await p.keyboard.press('Tab');

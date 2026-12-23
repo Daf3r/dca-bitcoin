@@ -236,17 +236,6 @@ export function figuraFauna(id) {
   return `<svg viewBox="0 0 80 64" focusable="false" aria-hidden="true">${tipo}</svg>`;
 }
 
-function rastro(id) {
-  if (id === 'bandada') return `<g class="fa-estanque">
-    <path fill="#237483" d="M5 65Q34 54 95 66Q90 81 42 78Q15 77 5 65"/>
-    <path stroke="#75d7d0" fill="none" d="M14 65h18m4-3h26m13 6h14M30 75h33"/>
-    <path class="fa-pez-a" fill="#ffc15b" d="M44 67q-6-6-14 0 8 6 14 0l5 3v-6Z"/>
-    <path class="fa-pez-b" fill="#ff965d" d="M56 71q7-6 15 0-8 6-15 0l-5 3v-6Z"/>
-    <path class="fa-paso" fill="#0d3c48" opacity=".6" d="M29 64q10-5 19 2 8-7 21-4l-21 10Z"/></g>`;
-  if (['abeja','colibri','mariposa'].includes(id)) return `<g class="fa-polen" fill="#ffe29c">
-    <circle cx="19" cy="47" r="1.7"/><circle cx="24" cy="50" r="1.4"/><circle cx="29" cy="45" r="1.6"/></g>`;
-  return '';
-}
 function flora(epoca) {
   // Cortés en flor o dos hojas de bijao con gotas. Un único grupo sin reloj.
   if (epoca === 'lluviosa') return `<g class="fa-gotas">
@@ -264,7 +253,7 @@ function flora(epoca) {
   </g>`;
 }
 
-export function paraje(id, detalle=false, epoca) {
+export function paraje(id, epoca) {
   const aleteo = ['colibri','mariposa','abeja','bandada','luciernagas'].includes(id);
   const agua = ['rana','luciernagas'].includes(id);
   const rama = id === 'buho' || id === 'torogoz';
@@ -274,7 +263,6 @@ export function paraje(id, detalle=false, epoca) {
     ${flora(epoca)}
     ${rama?p('#784932','M8 71L24 64L25 48L30 62L89 58L72 65L29 69Z'):''}
     ${aleteo ? p('#e86d63','M13 61L4 46L16 50L22 37L24 50L32 45L29 58Z')+oval(miel,20,52,5):''}
-    ${detalle?rastro(id):''}
     <g transform="translate(${aleteo?18:10} ${aleteo?0:rama?4:9})" class="${aleteo?'fa-vuela':'fa-pie'}">${figuraFauna(id).replace('<svg ', '<svg width="80" height="64" ')}</g>
   </svg>`;
 }
@@ -319,7 +307,7 @@ function actualizarVisita(b) {
   b.dataset.epoca = d.epoca ?? '';
   b.toggleAttribute('data-noche',noche);
   b.dataset.visita = id ?? '';
-  b.innerHTML = id ? paraje(id,false,d.epoca) : '';
+  b.innerHTML = id ? paraje(id,d.epoca) : '';
   if (id && b.tagName === 'BUTTON') {
     b.setAttribute('aria-label', `${especies[id][0]}. Abrir el cuaderno de campo${noche ? ' y el paseo nocturno' : ''}`);
     b.title = especies[id][0];

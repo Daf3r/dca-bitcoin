@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import axe from 'axe-core';
 import { pagina, servidor } from './segunda_base.mjs';
+import { tocarAjuste } from './cuenta.mjs';
 
 const browser=await chromium.launch(),srv=await servidor('mil');
 const fallos=[];
@@ -121,7 +122,7 @@ try{
     await revisar('Medalla');
     await p.keyboard.press('Escape');
     await p.click('#cuenta-btn');
-    await p.click('[data-cuenta="clave"]');
+    await tocarAjuste(p, '[data-cuenta="clave"]');
     await p.click('#f-clave [type=submit]');
     await revisar('Corregir contraseña');
     await p.keyboard.press('Escape');

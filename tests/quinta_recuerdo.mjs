@@ -48,7 +48,9 @@ try {
         assert.match(t,/Recreación sin cotización/);
         estaciones.add(t.includes('lluviosa')?'lluviosa':'seca');
         assert.equal(await p.locator('#dr-arte .luna-mares').count(),h==='22'?1:0);
-        assert.equal(await p.locator('#dr-arte .dr-luces').count(),m==='12'?1:0);
+        const lamina=await p.locator('#dr-arte > .foto').getAttribute('class');
+        assert.equal(lamina.includes('-navidad'),m==='12',lamina);
+        if(h==='12'&&m==='10') assert.match(lamina,/foto-estacion-lluvia/);
         assert.equal(await p.locator('#dr-luces [aria-pressed=true]').count(),1);
         if((h==='17.6'&&m==='10')||(h==='22'&&m==='12')) await foto('lago'+m+'-'+width);
       }

@@ -1,6 +1,6 @@
 // Un paisaje idéntico para quien prepara el enlace y para quien lo
 // recibe. Las únicas figuras son los osos de las cartas y la bienvenida.
-import { pose } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 
 const pino=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">
   <path fill="#193f45" d="M0 0 12 26 8 24 18 43 11 41 22 61 3 58V69H-3V58L-21 61 -10 40 -18 43 -8 23 -12 26Z"/>
@@ -49,7 +49,7 @@ export function postalDelValle(figura='sobre') {
   ${pino(13,34,1.91)}${pino(42,92,.92)}${pino(427,60,1.84)}
   <path fill="#233f3b" d="M0 144 17 137 23 150 42 142 55 154 81 151 126 172H0ZM383 172 390 148 409 144 419 133 432 132V172Z"/>
   <path fill="#ffca65" d="M38 148l3 -11 4 8 9 -5 -6 10ZM77 159l4 -11 6 9 6 -6 1 10ZM390 154l4 -8 5 4 8 -9 -3 12Z"/>
-  <g transform="translate(${familia?181:239} 20)">${pose(figura,{tam:140,plantar:false})}</g>
+  <g transform="translate(${familia?181:239} 20)">${osito(figura,{tam:140})}</g>
   <g class="pv-estela">
     <path d="M55 9Q71 34 104 18T166 17Q194 33 215 18" fill="none" stroke="#fff6bf" stroke-width="2" stroke-dasharray="4 5"/>
     <g transform="translate(210 11) rotate(-12)">

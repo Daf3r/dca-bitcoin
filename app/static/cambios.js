@@ -1,6 +1,6 @@
 import { $, S, api } from './estado.js';
 import { ofrecerAvisos } from './cuenta.js';
-import { teleferico } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js';
 
 // «Qué hay de nuevo» (idea 158): tras una actualización, una tarjeta breve (una sola vez por persona) cuenta qué cambió. No es una ayuda:
@@ -10,6 +10,34 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // por persona es el `id` de la última que vio (`usuarios.cambios_visto`); una cuenta nueva no ve nada «que haya cambiado» y se marca sin
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
+  {
+    id: '2026-12-valle-en-3d',
+    items: [
+      'El valle ya se puede ver en 3D. Enciéndelo en «Tu cuenta», en Apariencia.',
+      'Toca el pueblo para recorrerlo entero, también a pantalla completa.',
+      'Los vecinos cambian de oficio con la hora y tienen fiestas todo el año.',
+      'En Historia hay fondos de pantalla nuevos, y en el Anuario, tres postales de familia.',
+    ],
+  },
+  {
+    id: '2026-12-relieve-del-valle',
+    items: [
+      'La montaña tiene volumen: el sol y la luna iluminan cada cara de la roca, y el lago los refleja.',
+      'En la computadora, el paisaje gana profundidad cuando mueves el ratón.',
+      'Los osos giran la cabeza, platican entre ellos y te siguen con la mirada.',
+      'La plaza es de losas y, de noche, los faroles la iluminan.',
+    ],
+  },
+  {
+    id: '2026-12-osos-del-valle',
+    items: [
+      'Los osos del pueblo y de la montaña tienen dibujo nuevo: cada uno con su cara y su ropa.',
+      'Ahora mueven brazos y piernas: saludan, conversan, barren y se pasan la cesta.',
+      'En la cumbre se turnan para saludar, mirar por el catalejo y sacar el farol.',
+      'En Navidad, algunos llevan gorro.',
+      'Con menos efectos, todo sigue como siempre.',
+    ],
+  },
   {
     id: '2026-12-noches-de-fiesta',
     items: [
@@ -712,7 +740,7 @@ export function mostrarCambios() {
     return ul;
   }));
   const cabina = $('cam-cabina');
-  if (!cabina.firstElementChild) cabina.innerHTML = teleferico();
+  if (!cabina.firstElementChild) cabina.innerHTML = osito('saludan', { tam: 120 });
   pintarOirCam();
   dCam.showModal();
   $('cam-cuerpo').scrollTop = 0;

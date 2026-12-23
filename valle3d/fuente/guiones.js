@@ -1,0 +1,687 @@
+// Los guiones del resto del año: qué hacen los vecinos con la lluvia, cuando el precio los junta o los saca a la plaza, en la fiesta de una
+// meta, en cada fecha del pueblo y a cada hora de un día cualquiera. Cada uno dice quién está, dónde, qué hace y qué se saca a la plaza.
+// Lo cuenta, con sus porqués, docs/valle-3d-guiones.md.
+import * as T from 'three';
+import { EN_MANO, escalera, mesa, olla, pelota } from './enseres.js';
+import { alfombra, arbolito, arco, banderines, bloques, brasero, cafe, camara, carrito, chapoteo, cine, comal, corazon, cruzDeMayo, dulces, EN_MANO_ANO as M, flores, hilo, monedon, papelillos, pastel, pinata, piscucha, pizzas, tambor, TIRAS, velitas, voladores } from './enseres-ano.js';
+import { canastos, chispitas, hamaca, pan, pizarra, trompos } from './enseres-dia.js';
+import { TOMA as V } from './gestos.js';
+import { MUELLE } from './laguna.js';
+import { PISO } from './pueblo.js';
+import { mezcla, paso, tope } from './util.js';
+import { telescopio } from './utileria.js';
+
+const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#3f7fd0', CREMA = '#fff4de', TEAL = '#1c9c9c', NARANJA = '#f58220', ROSA = '#e76aa8', MORADO = '#8a5fd0', BLANCO = '#ffffff';
+/** De un turno de la app (cielo.js), el momento que se ve aquí. */
+export const MOMENTO_ANO = {
+  'tp-lluvia': 'lluvia', 'tp-charcos': 'charcos', 'tp-mejenga': 'mejenga', 'tp-atolada': 'atolada', 'tp-cuentos': 'cuentos', pupusas: 'pupusas', misa: 'domingo', duerme: 'noche',
+  'sr-ramos': 'ramos', 'sr-vuelta': 'ramos', 'ss-silencio': 'silencio', 'm10-mananitas': 'mananitas', 'm10-flores': 'mananitas', 'm10-mesa': 'almuerzo', 'm10-visita': 'mananitas',
+  'ag-adorna': 'adorna', 'ag-misa': 'domingo', 'ag-almuerzo': 'almuerzo', 'ag-elotes': 'elotes', 'ag-plaza': 'baile',
+  'p14-hacen': 'patria', 'p14-antorcha': 'antorcha', 'p14-farolitos': 'farolitos', 'p15-banderitas': 'patria', desfile: 'desfile', 'p15-plaza': 'patria', 'p15-guarda': 'patria',
+  'n1-cuelga': 'cuelga', 'n1-plaza': 'elotes', 'n1-pinata': 'pinata', 'n1-dulces': 'dulces', 'd-flores': 'difuntos', 'd-vuelven': 'difuntos', 'd-velitas': 'velitas', 'i12-iglesia': 'domingo',
+  'tp-mangos': 'mangos', 'p17-hombros': 'padre', 'vi-telescopio': 'telescopio', 'vi-boda': 'boda', 'vi-globos': 'globos', 'vi-fotografo': 'fotografo', 'vi-cine': 'cine', 'vi-paletero': 'paletero',
+  // Las fechas que solo tienen escena aquí llegan ya con el nombre de su momento (app/static/fechas-3d.js).
+  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'aniversario', 'cumple'].map((k) => [k, k])),
+};
+/** Los turnos de un día cualquiera. Van después del ánimo del precio: si la semana se mueve, manda él. */
+export const DIARIO = { alba: 'amanece', amanece: 'amanece', manana: 'clases', mercado: 'mercado', siesta: 'siesta', tarde: 'trompo', vuelta: 'trompo', fresca: 'fresca' };
+/** La época también se ve en lo que cuelga de los faroles. */
+const COLOR = { amor: [ROJO, ROSA, '#ffd9e4'], boda: [BLANCO, '#ffd9e4'], aniversario: ['#d8345a', '#fff0e4', ORO], agosto: [NARANJA, TEAL, ORO, ROSA, VERDE, MORADO], patria: [AZUL, BLANCO], nino: [ROJO, ORO, TEAL, ROSA], meta: [NARANJA, ORO, CREMA] };
+const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
+const entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u)), { sin, cos, max, min, floor } = Math;
+
+/** @param {any} c las manos del motor (momentos.js): `pieza`, `lleva`, `brinda`… */
+export function delAnio({ pieza, lleva, farolito, copas, mano, brinda, canta, pasa, barre, cosas, de, RUTA, LARGO, MESA, puertaDeLaIglesia, extra }) {
+  const paraguas = (q, a, b, lado = 1) => lleva(q, 'paraguas', lado, M.paraguas(a, b), V.parasol);
+  const adorna = (k) => pieza(`banderines ${k}`, () => banderines(COLOR[k], TIRAS, { picado: k === 'agosto', corazon: k === 'amor' }), 0, 0, 0);
+  const musica = [-41.6, 101.2, 0.35, (t) => ({ toca: 1, mece: sin(t * 2.6) })];
+  const quieto = (mas = {}) => (t) => ({ mece: 0.25 * sin(t * 0.9), ...mas });
+  /** Dos que bailan: giran agarrados, con un paso y un brinquito. */
+  const baila = (x, z, lado, fase = 0) => (t, s) => {
+    const a = t * 0.9 * (sin(t * 0.13 + fase) > -0.4 ? 1 : 0.55) + fase, r = 1.16;
+    s.obj.position.set(x + sin(a) * r * lado, PISO, z + cos(a) * r * 0.8 * lado);
+    s.obj.rotation.y = a + (lado > 0 ? Math.PI : 0);
+    return { anda: 0.42, zanco: t * 0.95, manos: [V.pareja, V.pareja], mece: sin(t * 3.4) * 0.9, propio: true };
+  };
+  /** Da la vuelta a la plaza en fila: `i`, su lugar; `v`, a qué paso; `sep`, cuánto deja delante. */
+  const enFila = (i, v = 1.35, sep = 2.3, zancada = 1.95) => (t, s) => {
+    const d = (((t * v - i * sep) % LARGO) + LARGO) % LARGO, p = RUTA.getPointAt(d / LARGO), q = RUTA.getTangentAt(d / LARGO);
+    s.obj.position.set(p.x, PISO, p.z);
+    s.obj.rotation.y = Math.atan2(q.x, q.z);
+    return { anda: 1, zanco: d / zancada };
+  };
+  const redobla = (t) => { const u = t * 5.4; return [[V.palillo, V.redoble, 0.5 + 0.5 * sin(u)], [V.palillo, V.redoble, 0.5 - 0.5 * sin(u)]]; };
+  const conTambor = (q) => { const o = de[q].tambor ??= tambor(); if (!o.parent) de[q].obj.add(o); return prestado(`tambor ${q}`, o); };
+  /** Algo que no vive en la plaza ni en una mano: se enseña y se guarda como lo demás. */
+  const prestado = (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; };
+  const aplaude = (fase = 0) => (t) => ({ manos: [[V.junta, V.abre, 0.24 + 0.24 * sin(t * 7.2 + fase)], [V.junta, V.abre, 0.24 + 0.24 * sin(t * 7.2 + fase)]], mece: 0.6 * sin(t * 3.6 + fase), propio: true });
+
+  // ── Las piscuchas: el hilo sale de la mano y la cola va detrás ──
+  const HX = -34.4, HZ = 103.6; // la hamaca
+  const VUELA = { osezna: [-24.5, 15.6, 92, 0], osezno: [-45.5, 18.2, 90, 2.4] }, A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), X = new T.Vector3(1, 0, 0), EJES = new T.Matrix4(), GIRO = new T.Quaternion();
+  const vuela = (q, t) => {
+    const [x, y, z, f] = VUELA[q], o = cosas.get(`piscucha ${q}`), h = cosas.get(`hilo ${q}`), X = x + 2.6 * sin(t * 0.43 + f) + 0.8 * sin(t * 1.13 + f), Yy = y + 1.3 * sin(t * 0.61 + f * 2) + 0.35 * sin(t * 1.9), g = 0.32 * cos(t * 0.43 + f) + 0.10 * sin(t * 2.3 + f);
+    o.position.set(X, Yy, z);
+    o.rotation.set(-0.32, 0.2 * sin(t * 0.5 + f), -g);
+    o.scale.setScalar(1.35);
+    o.userData.cola.children.forEach((l, i) => { l.position.set(0.17 * (i + 1) * sin(t * 2.4 - i * 0.7 + f) + g * i * 0.12, -0.34 * (i + 1), 0.1 * cos(t * 2 - i)); l.rotation.z = 0.5 * sin(t * 2.4 - i * 0.7 + f); });
+    lleva(q, 'carrete', 1, M.carrete, V.hilo).children[0].userData.punta.getWorldPosition(A);
+    h.userData.tiende(A, B.set(X, Yy, z));
+  };
+  const piscuchas = (...qs) => qs.flatMap((q, i) => [pieza(`piscucha ${q}`, () => piscucha(...[[ROJO, ORO], [TEAL, CREMA]][i])), prestado(`hilo ${q}`, hiloDe(q)), lleva(q, 'carrete', 1, M.carrete, V.hilo)]);
+  const hiloDe = (q) => { if (!cosas.has(`hilo ${q}`)) { const h = hilo(); extra(h); return h; } return cosas.get(`hilo ${q}`); };
+  /** Tira del hilo, mira arriba y da un pasito atrás de vez en cuando. */
+  const suelta = (x, z, ry, f) => (t, s) => {
+    const [u] = ciclo(t + f, 9), k = entre(u, 5.4, 5.9, 7, 7.8), tira = 0.5 + 0.5 * sin(t * 2.1 + f);
+    s.obj.position.set(x + 0.5 * k, PISO, z + 0.7 * k);
+    s.obj.rotation.y = ry;
+    return { manos: [V.abre, [V.hilo, V.brindis, 0.42 * tira]], cielo: 0.75, anda: k > 0.05 && k < 0.95 ? 0.6 : 0, zanco: t * 1.2, mece: 0.4 * sin(t * 1.1 + f), brinca: u < 0.6 ? u / 0.6 : 0 };
+  };
+
+  // ── Los charcos: carrerita, salto adentro y tres brincos ──
+  let agua = null;
+  const CHARCO = { osezna: [-30.6, 107.2, 1, 0], osezno: [-38.6, 105.8, -1, 3.1] };
+  const chapotea = (q, i) => (t, s) => {
+    const [x, z, l, f] = CHARCO[q], [u] = ciclo(t + f, 7.6), va = paso(0.5, 1.5, u), sale = paso(5.2, 6.3, u), k = va * (1 - sale), salto = u > 1.05 && u < 1.6 ? (u - 1.05) / 0.55 : 0, b = u > 1.9 && u < 4.9 ? ((u - 1.9) % 0.75) / 0.75 : 0;
+    s.obj.position.set(x - l * 3.3 * (1 - k), PISO, z + 0.2 * (1 - k));
+    s.obj.rotation.y = u > 1.6 && u < 5.1 ? -0.1 * l : l * 1.35 * (sale > 0 && u < 6.6 ? -1 : 1) * (u > 6.6 ? mezcla(1, 0.1, paso(6.6, 7.2, u)) : u < 0.4 ? mezcla(0.1, 1, u / 0.4) : 1);
+    const cae = u >= 1.55 && u < 1.9 ? u - 1.55 : u >= 1.9 && u < 5.2 ? (u - 1.9) % 0.75 : 9;
+    agua?.userData.salta(i, x, z + 0.3, u > 1.55 && u < 5.3 ? cae : 9);
+    return { anda: (u > 0.4 && u < 1.05) || (u > 5.2 && u < 6.3) ? 1 : 0, zanco: u * 1.9, brinca: salto || b, saluda: entre(u, 1.6, 2, 4.6, 5.1), brazo: 0, propio: true };
+  };
+
+  // ── La fiesta de una meta ──
+  let fuerza = null, meta = '';
+  const DURA = { campamento: 24, millon: 24, principal: 12, halving: 12, intermedia: 6 };
+  /** En qué va la fiesta: [salen, rueda, brazos arriba, chocolate], cada una de 0 a 1. */
+  const fases = (t) => {
+    const D = DURA[meta] ?? 12, [r, a, c] = D === 24 ? [4.6, 10, 16] : D === 12 ? [2.5, 5.5, 99] : [99, 1.2, 99];
+    return [1 - paso(r - 0.4, r + 0.5, t), entre(t, r - 0.2, r + 0.8, a - 0.5, a + 0.2), entre(t, a - 0.2, a + 0.4, c - 0.5, c + 0.4), paso(c - 0.2, c + 0.8, t)];
+  };
+  const CORRO = ['abuela', 'panadera', 'cartero', 'maestra', 'globero', 'osezna', 'osezno'], CENTRO = [-33.6, 104.9];
+  const FILAS = { abuela: [-41.4, 102.6, 0.24], panadera: [-38.8, 101.9, 0.16], cartero: [-36.2, 101.6, 0.08], maestra: [-31.2, 101.7, -0.06], globero: [-27.6, 102.4, -0.18], osezna: [-35.6, 105.6, 0.08], osezno: [-31.6, 105.6, -0.08] };
+  const festeja = (q) => (t, s) => {
+    const i = CORRO.indexOf(q), [sale, rueda, arriba, tibio] = fases(t), [fx, fz, fr] = FILAS[q], a = (i / CORRO.length) * 6.2832 + t * 0.62, rx = CENTRO[0] + sin(a) * 5.4, rz = CENTRO[1] + cos(a) * 3.5;
+    s.obj.position.set(mezcla(fx, rx, rueda), PISO, mezcla(fz, rz, rueda));
+    // En la rueda miran al centro y caminan de lado, agarrados.
+    const hacia = Math.atan2(CENTRO[0] - rx, CENTRO[1] - rz) + 0.55, giro = ((hacia - fr + 9.4248) % 6.2832) - 3.1416;
+    s.obj.rotation.y = fr + giro * rueda;
+    const b = ((t * 1.65 + i * 0.29) % 1), alza = max(arriba, sale * entre(ciclo(t + i * 0.45, 3.2)[0], 0.2, 0.6, 1.9, 2.4)), copa = tibio * (0.5 + 0.5 * sin(t * 1.1 + i));
+    if (rueda > 0.3) return { anda: rueda, zanco: t * 1.05 + i * 0.5, manos: [V.abre, V.abre], mece: 0.5 * sin(t * 3.2), propio: true };
+    if (tibio > 0.3) return { manos: mano([V.vaso, V.brindis, copa * 0.8]), cielo: copa * 0.35, mece: 0.4 * sin(t * 2 + i), propio: true };
+    return { saluda: alza, brazo: 0, cielo: 0.55 * arriba + 0.2 * sale, brinca: arriba > 0.5 || (sale > 0.5 && i % 2) ? b : 0, mece: 0.5 * sin(t * 2.4 + i), propio: true };
+  };
+
+  return {
+    // ─────────────────────────────── El tiempo ───────────────────────────────
+    lluvia: () => ({
+      fuera: ['musico'],
+      estan: {
+        // Los oseznos, bajo el kiosco: uno saca la patita para coger gotas y la otra se las cuenta.
+        osezna: [-45.05, 97.35, -0.1, (t) => ({ manos: [V.junta, V.junta], cielo: 0.25 + 0.2 * sin(t * 0.5), mece: 0.5 * sin(t * 1.3), brinca: ciclo(t, 8)[0] < 0.6 ? ciclo(t, 8)[0] / 0.6 : 0 }), { y: PISO + 0.88 }],
+        osezno: [-43.35, 97.45, 0.3, (t) => ({ manos: [null, [V.abre, V.senala, 0.25 + 0.2 * sin(t * 1.6)]], cielo: 0.35, mece: 0.4 * sin(t * 1.1 + 1) }), { y: PISO + 0.88 }],
+        abuela: [-38.3, 100.4, 0.5, (t) => ({ manos: mano(V.parasol), mece: 0.3 * sin(t * 1.1), gira: 0.2 * sin(t * 0.5) })],
+        maestra: [-35.2, 100.6, -0.55, (t) => ({ manos: [null, V.parasol], mece: 0.3 * sin(t * 1.1 + 2), baja: 0.1 })],
+        cartero: [-29.8, 103.4, -0.3, (t) => ({ manos: mano(V.parasol), mece: 0.3 * sin(t * 1.2), gira: 0.35 * sin(t * 0.4) })],
+        panadera: [-33.5, 95.9, 0.04, (t) => ({ mece: 0.3 * sin(t * 0.8), cielo: 0.3 * max(0, sin(t * 0.4)) }), { suyo: true }],
+        globero: [-25.4, 101.6, -0.3, (t) => ({ manos: mano(V.parasol), cielo: 0.5 * entre(ciclo(t, 11)[0], 3, 4, 7, 8), mece: 0.3 * sin(t) })],
+        pescador: [MUELLE.x, MUELLE.z, -0.35, () => ({ manos: [V.parasol, null] }), { casa: true, suyo: true }],
+      },
+      lleva: () => [paraguas('abuela', MORADO, '#f3e6ff'), paraguas('maestra', TEAL, CREMA), paraguas('cartero', ORO, '#ffe9ad'), paraguas('globero', ROJO, CREMA), paraguas('pescador', '#2f6fb0', '#8fc3ea', 0)],
+    }),
+    charcos: () => ({
+      estan: {
+        osezna: [0, 0, 0, chapotea('osezna', 0)], osezno: [0, 0, 0, chapotea('osezno', 1)],
+        // Dos señalan el arcoíris; los demás salen a verlo.
+        maestra: [-22.9, 105.4, 2.75, (t) => ({ manos: [[V.junta, V.senala, entre(ciclo(t, 9)[0], 0.8, 1.6, 6, 7)], null], cielo: 0.55, mece: 0.25 * sin(t) })],
+        abuela: [-26.2, 104.9, -2.8, (t) => ({ manos: [V.junta, V.junta], cielo: 0.55, mece: 0.25 * sin(t + 1) })],
+        cartero: [-34.2, 100.6, 0.1, aplaude(0)], panadera: [-37.6, 100.8, 0.2, aplaude(1.4)], globero: [-30.6, 101.0, -0.05, (t) => ({ saluda: entre(ciclo(t, 9)[0], 2, 2.6, 5, 5.6), brazo: -1, cielo: 0.3 }), { suyo: true }],
+      },
+      saca: () => { agua ??= chapoteo(); extra(agua); return [prestado('agua', agua)]; },
+      alto: () => agua?.userData.alto,
+    }),
+
+    // ─────────────────────────────── El precio, a su ritmo ───────────────────────────────
+    // Si la semana va hacia abajo, se juntan al calor; si va hacia arriba, salen a la plaza. Nunca se ve peor un valle que el otro.
+    fresco: () => ({
+      luz: [-34, 2.2, 104.4, 6],
+      estan: { abuela: [-36.7, 103.2, 0.75, (t) => ({ manos: mano([V.vaso, V.vela, 0.35 + 0.35 * sin(t * 0.7)]), baja: 0.12, mece: 0.25 * sin(t * 0.9) })], panadera: [-34.1, 101.6, 0.04, (t) => ({ manos: [V.calienta, V.calienta], baja: 0.2, mece: 0.3 * sin(t * 1.1) })], cartero: [-31.4, 103.3, -0.8, (t) => ({ manos: mano([V.vaso, V.vela, 0.35 - 0.35 * sin(t * 0.6)]), mece: 0.3 * sin(t * 0.8 + 1), gira: 0.15 * sin(t * 0.4) })] },
+      saca: () => [pieza('brasero', brasero, -34, PISO, 104.4)],
+      lleva: () => copas('abuela', 'cartero'),
+    }),
+    abrigo: () => ({
+      luz: [-34, 2.6, 104.4, 8],
+      estan: {
+        abuela: [-38.7, 103.4, 1.0, (t) => ({ manos: mano([V.vaso, V.vela, 0.35 + 0.35 * sin(t * 0.7)]), baja: 0.12, mece: 0.25 * sin(t * 0.9) })], maestra: [-36.4, 101.0, 0.35, (t) => ({ manos: [V.libroA, V.libroB], baja: 0.12 + 0.12 * sin(t * 0.5), gira: 0.2 * sin(t * 0.7), mece: 0.2 * sin(t) })],
+        panadera: [-32.8, 100.9, -0.2, (t) => ({ manos: [V.calienta, V.calienta], baja: 0.2, mece: 0.3 * sin(t * 1.1) })], cartero: [-29.4, 103.0, -0.95, (t) => ({ manos: mano([V.vaso, V.vela, 0.35 - 0.35 * sin(t * 0.6)]), mece: 0.3 * sin(t * 0.8 + 1) })],
+        osezna: [-36.5, 106.5, 1.15, (t) => ({ manos: [V.calienta, V.calienta], mece: 0.4 * sin(t * 1.2), cielo: 0.15 })], osezno: [-31.3, 106.6, -1.1, (t) => ({ manos: [V.calienta, V.calienta], mece: 0.4 * sin(t * 1.2 + 2), cielo: 0.15 })],
+        globero: [-26.6, 100.6, -0.7, (t) => ({ manos: mano([V.vaso, V.vela, 0.3 + 0.3 * sin(t * 0.8 + 2)]), mece: 0.3 * sin(t) })], musico: [-42.6, 101.4, 0.65, (t) => ({ toca: 1, mece: 0.7 * sin(t * 1.6) })],
+      },
+      saca: () => [pieza('brasero', brasero, -34, PISO, 104.4)],
+      lleva: () => [...copas('abuela', 'cartero', 'globero'), lleva('maestra', 'libro', 1, M.libro, V.libroB)],
+    }),
+    aire: () => ({
+      estan: { osezna: [0, 0, 0, suelta(-25.6, 108.2, 2.55, 0)], osezno: [0, 0, 0, suelta(-41.4, 108.8, 3.45, 3.4)], maestra: [0, 0, 0, enPareja(1)], cartero: [0, 0, 0, enPareja(-1)] },
+      saca: () => piscuchas('osezna', 'osezno'),
+      remata: (_u, t) => { vuela('osezna', t); vuela('osezno', t); },
+    }),
+    plaza: () => ({
+      estan: {
+        osezna: [0, 0, 0, suelta(-26.4, 108.6, 2.5, 0)], osezno: [0, 0, 0, suelta(-41.2, 109.4, 3.55, 3.4)], musico: [-39.8, 101.2, 0.3, musica[3]],
+        maestra: [0, 0, 0, baila(-34.2, 104.6, 1)], cartero: [0, 0, 0, baila(-34.2, 104.6, -1)], globero: [-27.6, 102.4, -0.35, (t) => ({ mece: 0.8 * sin(t * 2.6) }), { suyo: true }], abuela: [-37.8, 100.4, 0.15, aplaude(0)], panadera: [-30.8, 100.9, -0.1, aplaude(0.9)],
+      },
+      saca: () => piscuchas('osezna', 'osezno'),
+      remata: (_u, t) => { vuela('osezna', t); vuela('osezno', t); },
+    }),
+
+    // ─────────────────────────────── La meta ───────────────────────────────
+    // Anuncio con campana, rueda alrededor de la música, brazos arriba con cohetes y papelillos, y chocolate.
+    meta: (cual) => {
+      meta = cual || 'principal';
+      fuerza ??= { value: 0 };
+      let u = 0;
+      const grande = (DURA[meta] ?? 12) > 6;
+      return {
+        luz: [-34, 5, 104, 13], campana: () => (u < 5 ? 1 : 0), cohetes: () => (grande ? fases(u)[2] : 0),
+        estan: { ...Object.fromEntries(CORRO.map((q) => [q, [FILAS[q][0], FILAS[q][1], FILAS[q][2], festeja(q)]])), musico: [CENTRO[0] - 0.2, CENTRO[1] - 0.3, 0.05, (t) => ({ toca: 1, mece: sin(t * 3), propio: true })], pescador: [-22.8, 103.6, -0.4, (t) => ({ manos: redobla(t), mece: 0.5 * sin(t * 2.7), propio: true })] },
+        saca: () => [adorna('meta'), pieza('papelillos', () => papelillos(fuerza), 0, 0, 0), pieza('voladores', () => voladores(7), 0, 0, 0), conTambor('pescador')],
+        lleva: () => copas('abuela', 'panadera', 'cartero', 'maestra', 'globero'),
+        mueve(t) {
+          u = t;
+          const [sale, , arriba, tibio] = fases(t), v = cosas.get('voladores'), n = grande ? (DURA[meta] === 24 ? 7 : 3) : 1, desde = grande ? (DURA[meta] === 24 ? 5 : 2.5) : 1.5, dura = grande ? 15 : 4.5;
+          fuerza.value = max(arriba, sale * 0.25) * (grande ? 1 : 0.4);
+          for (let i = 0; i < 7; i++) {
+            const k = i < n ? (t - desde - i * 0.9) / dura : -1, w = tope(k);
+            v.userData.sube(i, mezcla(-37 + i * 2.2, 2 + i * 3.4, w ** 1.25) + 1.3 * sin(t * 0.8 + i * 2), mezcla(4.5, 47 + (i % 3) * 4, w), mezcla(101, 30, w), k > 0 ? paso(0, 0.06, w) * (1 - paso(0.86, 1, w)) : 0);
+          }
+          // Las tazas aparecen con el chocolate.
+          for (const q of ['abuela', 'panadera', 'cartero', 'maestra', 'globero']) lleva(q, 'copa', 1, EN_MANO.copa, V.vaso).visible = tibio > 0.3;
+        },
+      };
+    },
+
+    // ─────────────────────────────── Las fechas del pueblo ───────────────────────────────
+    domingo: () => ({
+      luz: [-51.2, 3.6, 99.6, 8], campana: () => 0.7,
+      estan: {
+        abuela: [-55.0, 99.0, 0.8, canta([V.junta, V.junta], 1)], osezna: [-53.7, 97.5, 0.45, canta([V.junta, V.junta], 0.4)], osezno: [-49.6, 97.6, -0.45, canta([V.junta, V.junta], 1.4)], maestra: [-47.4, 99.7, -0.8, canta([V.junta, V.junta], 4)],
+        cartero: [-39.8, 102.9, -1.3, canta([V.junta, V.junta], 5)], musico: [-37.2, 101.0, -0.9, (t) => ({ toca: 1, mece: sin(t * 1.5) })],
+      },
+      saca: () => [puertaDeLaIglesia()],
+    }),
+    ramos: () => ({
+      luz: [-51.2, 3.6, 99.6, 8], campana: () => 0.7,
+      estan: {
+        abuela: [-55.0, 99.4, 0.7, canta([null, V.vara], 1)], osezna: [-53.6, 97.6, 0.4, canta([null, V.vara], 0.4)], osezno: [-49.2, 97.7, -0.3, canta([null, V.vara], 1.4)], maestra: [-47.0, 99.9, -0.6, canta([null, V.vara], 4)],
+        panadera: [-41.6, 101.6, -0.9, canta([null, V.vara], 2)], cartero: [-38.4, 103.4, -1.0, canta([null, V.vara], 5)], globero: [-34.8, 102.2, -1.0, canta([null, V.vara], 6)], musico: [-31.4, 104.0, -1.0, (t) => ({ toca: 1, mece: sin(t * 1.5) })],
+      },
+      saca: () => [puertaDeLaIglesia()],
+      lleva: () => ['abuela', 'osezna', 'osezno', 'maestra', 'panadera', 'cartero', 'globero'].map((q) => lleva(q, 'palma', 1, M.palma, V.vara)),
+    }),
+    // Jueves y Viernes Santo: la alfombra de aserrín y pocos vecinos, quietos. Ni campana, ni juego, ni música.
+    silencio: () => ({
+      fuera: ['musico', 'globero', 'osezno'],
+      estan: { abuela: [-41.4, 101.5, 0.35, canta([V.junta, V.junta], 1)], osezna: [-39.3, 101.3, 0.2, canta([V.junta, V.junta], 0.4)], maestra: [-33.4, 101.0, -0.1, canta([V.junta, V.junta], 4)], panadera: [-30.0, 101.2, -0.25, canta([V.junta, V.junta], 2)], cartero: [-26.6, 102.2, -0.6, canta([V.junta, V.junta], 5)] },
+      saca: () => [pieza('alfombra', alfombra, -34.8, PISO + 0.05, 105.6, 0.03), pieza('flores del santo', () => flores([[-42.2, 104.3, 0.9, BLANCO, MORADO], [-42.4, 107.2, 0.9, MORADO, BLANCO], [-27.4, 104.1, 0.9, BLANCO, MORADO], [-27.2, 107.0, 0.9, MORADO, BLANCO]]), 0, PISO, 0)],
+    }),
+    mananitas: () => ({
+      estan: {
+        abuela: [-33.4, 97.7, 0.02, (t) => ({ manos: [[V.junta, V.abre, entre(ciclo(t, 8)[0], 1, 1.8, 4, 5)], [V.junta, V.abre, entre(ciclo(t, 8)[0], 1, 1.8, 4, 5)]], mece: 0.5 * sin(t * 2.6) })], musico: [-38.1, 101.4, 0.55, musica[3]],
+        osezna: [-35.0, 102.0, 0.35, (t) => ({ manos: [null, [V.caja, V.brindis, 0.3 * entre(ciclo(t, 6)[0], 1, 1.6, 3.4, 4)]], mece: 0.6 * sin(t * 2.6) })], osezno: [-31.8, 102.0, -0.35, (t) => ({ manos: [null, [V.caja, V.brindis, 0.3 * entre(ciclo(t + 2, 6)[0], 1, 1.6, 3.4, 4)]], mece: 0.6 * sin(t * 2.6 + 1) })],
+        maestra: [-28.5, 101.6, -0.5, (t) => ({ manos: [null, V.caja], mece: 0.4 * sin(t * 2.6) })], cartero: [-24.8, 102.5, -0.6, aplaude(0)], panadera: [-30.2, 99.6, -0.3, aplaude(1)],
+      },
+      saca: () => [pieza('flores de mayo', () => flores([[-35.6, 98.0, 0.85, ROSA, BLANCO], [-31.2, 97.9, 0.85, ORO, ROSA]]), 0, PISO, 0)],
+      lleva: () => [lleva('osezna', 'ramo rosa', 1, M.ramo(ROSA, BLANCO), V.caja), lleva('osezno', 'ramo oro', 1, M.ramo(ORO, ROJO), V.caja), lleva('maestra', 'ramo lila', 1, M.ramo(MORADO, BLANCO, ROSA), V.caja)],
+    }),
+    almuerzo: () => ({
+      estan: {
+        abuela: [-37.6, 103.0, 0.12, brinda(0.5)], panadera: [-35.5, 102.8, 0.05, brinda(0.2)], cartero: [-33.4, 102.8, -0.05, brinda(0)], maestra: [-31.4, 103.0, -0.14, brinda(0.35)], globero: [-39.5, 104.6, 0.85, brinda(0.7)], musico: [-41.7, 101.6, 0.4, musica[3]],
+        osezna: [-38.4, 107.8, 0.2, (t) => pasa(t, 0)], osezno: [-30.4, 108.0, -0.2, (t) => pasa(t, 1)],
+      },
+      saca: () => [pieza('mesa de siempre', () => mesa(false), MESA[0], PISO, MESA[1]), pieza('pelota', pelota)],
+      lleva: () => copas('abuela', 'panadera', 'cartero', 'maestra', 'globero'),
+      mueve: (t) => bota(t, [-37.4, 108.4], [-31.4, 108.6]),
+    }),
+    adorna: () => ({
+      estan: { cartero: [-28.0, 98.6, 2.6, (t) => ({ manos: [[V.brindis, V.senala, 0.5 + 0.5 * sin(t * 0.9)], V.senala], cielo: 0.7 }), { y: PISO + 1.6 }], panadera: [-34.4, 103.6, 0.2, barre], osezna: [-25.6, 101.4, -2.6, (t) => ({ manos: [V.caja, V.caja], cielo: 0.6, mece: 0.4 * sin(t * 1.3) })] },
+      saca: () => [adorna('agosto'), pieza('escalera', () => escalera(4.2), -28.0, PISO, 98.0, 3.1)],
+      lleva: () => [lleva('panadera', 'escoba', 1, EN_MANO.escoba, V.escobaA), lleva('osezna', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja)],
+    }),
+    elotes: () => ({
+      estan: { osezna: [-35.8, 105.2, 0.3, come(0)], osezno: [-32.6, 105.4, -0.25, come(2)], maestra: [-29.2, 103.0, -0.3, come(4)], globero: [-25.4, 102.0, -0.25, (t) => ({ mece: 0.6 * sin(t * 1.8) }), { suyo: true }], musico: [-41.6, 101.2, 0.35, musica[3]], cartero: [-33.4, 101.8, -0.05, come(3)], panadera: [-36.6, 100.9, 0.12, (t) => ({ manos: [null, [V.vaso, V.brindis, entre(ciclo(t, 6)[0], 1, 1.8, 3.6, 4.4)]], mece: 0.4 * sin(t * 1.5) })] },
+      saca: () => [adorna('agosto')],
+      lleva: () => ['osezna', 'osezno', 'maestra', 'panadera', 'cartero'].map((q) => lleva(q, 'elote', 1, M.elote, V.vaso)),
+    }),
+    baile: () => ({
+      luz: [-34, 4.6, 104, 13],
+      estan: {
+        maestra: [0, 0, 0, baila(-36.6, 104.4, 1)], cartero: [0, 0, 0, baila(-36.6, 104.4, -1)], panadera: [0, 0, 0, baila(-30.6, 105.2, 1, 2)], pescador: [0, 0, 0, baila(-30.6, 105.2, -1, 2)],
+        musico: [-41.4, 101.0, 0.4, musica[3]], abuela: [-33.8, 100.6, 0, aplaude(0)], osezna: [-25.6, 106.4, -0.3, come(0)], osezno: [-41.6, 107.4, 0.35, come(2)], globero: [-26.0, 101.8, -0.25, (t) => ({ mece: 0.8 * sin(t * 2.6) }), { suyo: true }],
+      },
+      saca: () => [adorna('agosto')],
+      lleva: () => ['osezna', 'osezno'].map((q) => lleva(q, 'elote', 1, M.elote, V.vaso)),
+    }),
+    patria: () => ({
+      estan: { osezna: [-34.9, 104.8, 0.2, ondea(0)], osezno: [-31.2, 104.9, -0.2, ondea(1.5)], maestra: [-28.4, 102.6, -0.3, ondea(3)], abuela: [-39.4, 101.4, 0.3, ondea(4)], panadera: [-36.6, 101.2, 0.15, aplaude(2)], cartero: [-33.0, 101.6, 0, aplaude(1)] },
+      saca: () => [adorna('patria')],
+      lleva: () => ['osezna', 'osezno', 'maestra', 'abuela'].map((q) => lleva(q, 'banderita', 1, M.banderita(), V.vara)),
+    }),
+    desfile: () => ({
+      estan: {
+        maestra: [0, 0, 0, conBandera(enFila(0))], cartero: [0, 0, 0, (t, s) => ({ ...enFila(1.25)(t, s), manos: redobla(t) })], osezna: [0, 0, 0, conBandera(enFila(2.4, 1.35, 2.3, 1.5))], osezno: [0, 0, 0, conBandera(enFila(3.3, 1.35, 2.3, 1.5))], panadera: [0, 0, 0, conBandera(enFila(4.4))],
+        musico: [0, 0, 0, (t, s) => ({ ...enFila(5.6)(t, s), toca: 1 })], abuela: [-33.4, 97.8, 0.02, aplaude(0)], globero: [-26.2, 100.0, -0.15, (t) => ({ saluda: entre(ciclo(t, 7)[0], 1, 1.6, 4, 4.6), brazo: -1 }), { suyo: true }],
+      },
+      saca: () => [adorna('patria'), conTambor('cartero')],
+      lleva: () => ['maestra', 'osezna', 'osezno', 'panadera'].map((q) => lleva(q, 'banderita', 1, M.banderita(), V.vara)),
+    }),
+    antorcha: () => ({
+      estan: { cartero: [0, 0, 0, (t, s) => ({ ...enFila(0, 2.6, 2.3, 2.5)(t, s), manos: mano(V.vara) })], osezna: [0, 0, 0, conBandera(enFila(1.3, 2.6, 2.3, 1.9))], osezno: [0, 0, 0, conBandera(enFila(2.3, 2.6, 2.3, 1.9))], maestra: [-30.6, 98.8, -0.1, aplaude(0)], abuela: [-37.2, 98.6, 0.1, aplaude(1)] },
+      saca: () => [adorna('patria')],
+      lleva: () => [lleva('cartero', 'antorcha', 1, M.antorcha, V.vara), ...['osezna', 'osezno'].map((q) => lleva(q, 'banderita', 1, M.banderita(), V.vara))],
+    }),
+    farolitos: () => ({
+      luz: [-34, 3.4, 104, 9],
+      estan: { maestra: [0, 0, 0, conBandera(enFila(0, 1.1))], osezna: [0, 0, 0, conBandera(enFila(1.2, 1.1, 2.3, 1.4))], osezno: [0, 0, 0, conBandera(enFila(2.2, 1.1, 2.3, 1.4))], cartero: [0, 0, 0, conBandera(enFila(3.4, 1.1))], panadera: [0, 0, 0, conBandera(enFila(4.6, 1.1))], abuela: [-33.6, 97.9, 0.02, canta([V.junta, V.junta], 1)], musico: [-41.4, 101.0, 0.4, musica[3]] },
+      saca: () => [adorna('patria')],
+      lleva: () => [farolito('maestra', AZUL), farolito('osezna', '#8fc3ff'), farolito('osezno', AZUL), farolito('cartero', '#8fc3ff'), farolito('panadera', AZUL)],
+    }),
+    cuelga: () => ({
+      estan: { cartero: [-36.1, 101.8, 0.5, (t) => ({ manos: [null, [V.brindis, V.senala, 0.6 + 0.4 * sin(t * 0.8)]], cielo: 0.6, mece: 0.3 * sin(t) })], osezna: [-36.0, 105.0, 0.3, (t) => ({ cielo: 0.6, brinca: ciclo(t, 4)[0] < 1.2 ? (ciclo(t, 4)[0] % 0.6) / 0.6 : 0, saluda: 0.9, brazo: 0 })], osezno: [-30.2, 104.8, -0.4, (t) => ({ cielo: 0.6, brinca: ciclo(t + 2, 4)[0] < 1.2 ? (ciclo(t + 2, 4)[0] % 0.6) / 0.6 : 0 })] },
+      saca: () => [adorna('nino'), pieza('pinata', pinata, -33.4, PISO, 102.4)],
+      mueve: (t) => mece(t, 0.02),
+    }),
+    pinata: () => ({
+      estan: {
+        osezno: [0, 0, 0, pega], osezna: [-37.6, 104.0, 0.75, salta(0)], maestra: [-38.4, 101.4, 0.6, aplaude(0)], panadera: [-28.4, 101.4, -0.6, aplaude(1)], cartero: [-26.4, 103.4, -0.9, aplaude(2)], abuela: [-30.9, 99.0, -0.15, aplaude(0.6)],
+        musico: [-41.8, 102.6, 0.7, musica[3]], globero: [-23.4, 104.8, -0.8, (t) => ({ mece: 0.6 * sin(t * 2) }), { suyo: true }],
+      },
+      saca: () => [adorna('nino'), pieza('pinata', pinata, -33.4, PISO, 102.4)],
+      lleva: () => [lleva('osezno', 'garrote', 1, M.garrote, V.garroteA)],
+      mueve: (t) => { const [u] = ciclo(t, 4.6), w = max(0, u - 1.75); mece(t, u > 1.75 ? 0.34 * Math.exp(-w * 0.9) * cos(w * 5) : 0.02); },
+    }),
+    dulces: () => ({
+      estan: { osezna: [-35.6, 104.2, 0.6, recoge(0)], osezno: [-31.2, 104.4, -0.5, recoge(1.3)], cartero: [-33.4, 100.4, 0, aplaude(2.2)], maestra: [-39.6, 101.6, 0.6, aplaude(0)], panadera: [-28.4, 101.4, -0.6, aplaude(1)], musico: [-41.8, 102.6, 0.7, musica[3]] },
+      saca: () => [adorna('nino'), pieza('pinata', pinata, -33.4, PISO, 102.4), pieza('dulces', dulces, -33.4, PISO, 105.4)],
+      mueve: (t) => { cosas.get('pinata').userData.cuelga.children[0].visible = false; void t; },
+    }),
+    difuntos: () => ({
+      estan: { abuela: [-38.2, 100.6, 0.3, (t) => ({ manos: [null, V.caja], baja: 0.12, mece: 0.25 * sin(t) })], maestra: [-29.2, 101.2, -0.2, (t) => ({ manos: [null, V.caja], baja: 0.12, mece: 0.25 * sin(t + 2) })], osezna: [-34.6, 103.6, 0.1, (t) => ({ manos: [null, V.caja], mece: 0.3 * sin(t + 1) })], cartero: [-24.7, 103.0, -0.5, canta([V.junta, V.junta], 2)] },
+      saca: () => [pieza('flores de noviembre', () => flores(DIFUNTOS), 0, PISO, 0)],
+      lleva: () => [lleva('abuela', 'ramo lila', 1, M.ramo(MORADO, BLANCO), V.caja), lleva('maestra', 'ramo oro', 1, M.ramo('#ff9a2e', ORO), V.caja), lleva('osezna', 'ramo rosa', 1, M.ramo(ROSA, BLANCO), V.caja)],
+    }),
+    velitas: () => ({
+      luz: [-33, 2.4, 100.4, 10], fuera: ['globero'],
+      estan: {
+        abuela: [-37.6, 100.8, 0.2, canta([null, V.vela], 1)], osezna: [-35.6, 101.2, 0.1, canta([null, V.vela], 0.4)], maestra: [-30.4, 100.8, -0.12, canta([null, V.vela], 4)], osezno: [-28.2, 101.2, -0.2, canta([null, V.vela], 2)], panadera: [-33.2, 98.0, 0, canta([V.junta, V.junta], 3)],
+        cartero: [-24.8, 101.6, -0.35, canta([null, V.vela], 5)], musico: [-42.0, 101.4, 0.4, (t) => ({ toca: 1, mece: 0.5 * sin(t * 1.2) })],
+      },
+      saca: () => [pieza('flores de noviembre', () => flores(DIFUNTOS), 0, PISO, 0), pieza('velitas', () => velitas([...Array(13)].map((_, i) => [-40.4 + i * 1.32, 103.4 + 0.9 * sin(i * 0.52)])), 0, PISO, 0)],
+      lleva: () => ['abuela', 'osezna', 'maestra', 'osezno', 'cartero'].map((q) => lleva(q, 'vela', 1, EN_MANO.vela, V.vela)),
+    }),
+
+    // ─────────────────────────────── Un día cualquiera ───────────────────────────────
+    mejenga: () => ({
+      estan: { osezna: [-37.2, 105.2, 0.95, (t) => pasa(t, 0)], osezno: [-29.4, 105.4, -0.95, (t) => pasa(t, 1)], cartero: [-32.9, 102.8, 0, salta(0)], maestra: [-39.8, 101.2, 0.5, aplaude(0)], globero: [-26.0, 101.6, -0.3, (t) => ({ mece: 0.4 * sin(t * 2) }), { suyo: true }] },
+      saca: () => [pieza('pelota', pelota)],
+      mueve: (t) => bota(t, [-36.0, 105.8], [-30.6, 106.0]),
+    }),
+    atolada: () => ({
+      estan: {
+        abuela: [-37.6, 103.4, 0.85, (t) => ({ manos: [null, [V.vaso, V.vara, 0.5 + 0.5 * sin(t * 1.4)]], baja: 0.35 })], panadera: [-33.4, 103.2, -0.6, brinda(0.3)], cartero: [-30.8, 104.0, -0.7, brinda(0)], maestra: [-28.2, 104.6, -0.8, brinda(0.6)], osezna: [-34.2, 106.4, -0.4, come(0)], osezno: [-37.8, 106.6, 0.5, come(2)], musico: [-41.8, 101.2, 0.4, musica[3]],
+      },
+      saca: () => [pieza('olla', olla, -35.6, PISO, 104.4)],
+      lleva: () => [...copas('panadera', 'cartero', 'maestra'), ...['osezna', 'osezno'].map((q) => lleva(q, 'elote', 1, M.elote, V.vaso))],
+    }),
+    pupusas: () => ({
+      luz: [-30.8, 3, 103.4, 7],
+      estan: {
+        // Palmea la masa y la pasa de una mano a otra.
+        panadera: [-30.6, 101.2, 0.02, (t) => { const p = 0.5 + 0.5 * sin(t * 6.4), k = ciclo(t, 6)[0] < 4.4 ? 1 : 0; return { manos: [[V.junta, V.palillo, k * p * 0.8], [V.junta, V.palillo, k * (1 - p) * 0.8]], baja: 0.24, mece: 0.3 * sin(t * 1.6) }; }],
+        cartero: [-35.3, 104.2, 0.75, brinda(0)], maestra: [-38.0, 104.6, 0.85, (t) => ({ mece: 0.3 * sin(t * 0.8) }), { suyo: true }], osezna: [-36.2, 106.8, 0.6, (t) => ({ brinca: ciclo(t, 6)[0] < 1.2 ? (ciclo(t, 6)[0] % 0.6) / 0.6 : 0, mece: 0.5 * sin(t * 1.4) })],
+        abuela: [-24.7, 103.1, -0.5, brinda(0.6)], musico: [-42.4, 101.2, 0.4, musica[3]],
+      },
+      saca: () => [pieza('comal', comal, -30.8, PISO, 103.4, 0)],
+      lleva: () => copas('cartero', 'abuela'),
+    }),
+    // Luna llena: la maestra lee, y los oseznos escuchan alrededor de las velitas.
+    cuentos: () => ({
+      luz: [-34, 2.4, 104.6, 7],
+      estan: {
+        maestra: [-34.0, 102.2, 0, (t) => ({ manos: [V.libroA, V.libroB], baja: 0.1 + 0.14 * sin(t * 0.6), gira: 0.35 * sin(t * 0.43), mece: 0.3 * sin(t * 0.8) })], osezna: [-37.0, 105.2, 1.0, (t) => ({ manos: [V.junta, V.junta], mece: 0.3 * sin(t), cielo: 0.12 })], osezno: [-31.0, 105.2, -1.0, (t) => ({ manos: [V.junta, V.junta], mece: 0.3 * sin(t + 2), cielo: 0.12 })],
+        abuela: [-37.6, 101.4, 0.6, brinda(0.4)], cartero: [-30.2, 101.4, -0.6, brinda(0)], panadera: [-28.4, 103.4, -0.9, brinda(0.7)],
+      },
+      saca: () => [pieza('velitas del cuento', () => velitas([[-35.6, 105.0], [-34.8, 105.5], [-34.0, 105.7], [-33.2, 105.5], [-32.4, 105.0]]), 0, PISO, 0)],
+      lleva: () => [lleva('maestra', 'libro', 1, M.libro, V.libroB), ...copas('abuela', 'cartero', 'panadera')],
+    }),
+    // ─────────────────────────────── Más fechas del año ───────────────────────────────
+    // 3 de enero: el primer bloque. Tres cubos de luz encadenados en medio de la plaza.
+    genesis: () => ({
+      fuera: ['globero'], // (su sitio lo tapa el portal, que sigue puesto hasta el 6 de enero)
+      luz: [-34, 3, 105, 10],
+      estan: {
+        osezna: [-37.9, 104.6, 1.0, (t) => ({ manos: [null, [V.abre, V.senala, entre(ciclo(t, 6)[0], 0.6, 1.2, 3.6, 4.4)]], cielo: 0.35, mece: 0.4 * sin(t * 1.3) })], osezno: [-29.6, 105.0, -1.0, salta(0)], maestra: [-28.2, 101.4, -0.4, (t) => ({ manos: [V.libroA, V.libroB], baja: 0.12 + 0.12 * sin(t * 0.5), gira: -0.25, mece: 0.2 * sin(t) })],
+        abuela: [-39.2, 101.4, 0.6, aplaude(0)], cartero: [-31.4, 100.4, -0.15, aplaude(1)], panadera: [-36.4, 100.4, 0.15, aplaude(2.2)], musico: [-42.6, 102.4, 0.6, musica[3]],
+      },
+      saca: () => [pieza('bloques', bloques, -33.8, PISO, 104.0)],
+      lleva: () => [lleva('maestra', 'libro', 1, M.libro, V.libroB)],
+    }),
+    // Enero y febrero, por la mañana: el café del cerro se seca en la plaza.
+    cafe: () => ({
+      estan: {
+        cartero: [-38.4, 103.0, 0.55, (t) => ({ manos: [V.escobaB, V.escobaA], barre: 0.8, baja: 0.3 })], panadera: [-29.6, 103.2, -0.35, (t) => ({ ...barre(t + 1.4), barre: 0.8 })], abuela: [-33.8, 101.8, 0.02, brinda(0.4)],
+        osezna: [-41.9, 106.6, 0.75, (t) => ({ manos: [null, V.caja], mece: 0.4 * sin(t * 1.2), cielo: 0.1 })], osezno: [-26.2, 107.0, -0.7, recoge(0)], maestra: [-24.8, 102.2, -0.4, brinda(0.7)],
+      },
+      saca: () => [pieza('cafe', cafe, -34, PISO, 105.0)],
+      lleva: () => [...['cartero', 'panadera'].map((q) => lleva(q, 'rastrillo', 1, M.rastrillo, V.escobaA)), ...copas('abuela', 'maestra')],
+    }),
+    amistad: () => ({
+      estan: {
+        osezna: [-36.0, 105.2, 0.95, ofrece(0)], osezno: [-32.6, 105.3, -0.95, ofrece(3.5)], maestra: [0, 0, 0, baila(-27.8, 104.6, 1, 1)], cartero: [0, 0, 0, baila(-27.8, 104.6, -1, 1)],
+        abuela: [-39.0, 101.6, 0.2, abrazados(1)], panadera: [-37.15, 101.7, -0.2, abrazados(-1)], musico: [-42.4, 102.0, 0.5, musica[3]], globero: [-32.8, 101.2, 0, (t) => ({ mece: 0.6 * sin(t * 2.2) }), { suyo: true }],
+      },
+      saca: () => [adorna('amor')],
+      lleva: () => [lleva('osezna', 'tarjeta', 1, M.tarjeta(ROJO), V.caja), lleva('osezno', 'tarjeta', 1, M.tarjeta(ROSA), V.caja)],
+    }),
+    mangos: () => ({
+      estan: { osezna: [-36.2, 104.8, 0.4, come(0)], osezno: [-32.8, 105.0, -0.3, come(2)], cartero: [-29.2, 102.8, -0.3, come(3.4)], maestra: [-39.6, 102.2, 0.4, come(1.2)] },
+      lleva: () => ['osezna', 'osezno', 'cartero', 'maestra'].map((q) => lleva(q, 'mango', 1, M.mango, V.vaso)),
+    }),
+    // Los domingos de marzo y abril, el de las paletas.
+    paletero: () => ({
+      estan: {
+        globero: [-28.0, 101.4, -0.2, (t) => ({ manos: [null, [V.vaso, V.brindis, entre(ciclo(t, 7)[0], 1, 1.6, 4, 4.8)]], mece: 0.5 * sin(t * 1.6) })], osezna: [-35.0, 104.0, 0.75, come(0)], osezno: [-33.2, 105.9, 0.15, come(2)],
+        maestra: [-37.8, 102.6, 0.5, come(3.6)], cartero: [-24.8, 104.0, -0.6, come(1.1)], abuela: [-39.8, 100.8, 0.4, (t) => ({ manos: [V.junta, V.junta], mece: 0.3 * sin(t) })],
+      },
+      saca: () => [pieza('carrito', carrito, -30.6, PISO, 102.6, 0.12)],
+      lleva: () => [['globero', ORO, '#fff1c4'], ['osezna', '#ff7fa8', '#ffc4d6'], ['osezno', '#e8505a', '#ffb0a0'], ['maestra', '#7b5cc8', '#cdbcf2'], ['cartero', '#4fae62', '#bfe6b4']].map(([q, a, b]) => lleva(q, 'paleta', 1, M.paleta(a, b), V.vaso)),
+    }),
+    cruz: () => ({
+      estan: {
+        abuela: [-38.2, 102.0, 0.55, canta([V.junta, V.junta], 1)], maestra: [-30.4, 102.6, -0.55, canta([V.junta, V.junta], 4)], osezna: [-36.8, 105.6, 1.75, recoge(0)], osezno: [-31.6, 106.6, -0.3, come(1)],
+        panadera: [-40.6, 101.6, 0.7, canta([V.junta, V.junta], 2)], cartero: [-28.1, 101.9, -0.7, canta([V.junta, V.junta], 5)], musico: [-43.6, 103.4, 0.8, (t) => ({ toca: 1, mece: 0.6 * sin(t * 1.4) })],
+      },
+      saca: () => [pieza('cruz de mayo', cruzDeMayo, -34, PISO, 103.2), pieza('flores de la cruz', () => flores([[-36.4, 104.2, 0.8, ROSA, BLANCO], [-31.6, 104.2, 0.8, ORO, ROJO]]), 0, PISO, 0)],
+      lleva: () => [lleva('osezno', 'mango', 1, M.mango, V.vaso)],
+    }),
+    // 22 de mayo: las dos pizzas.
+    pizza: () => ({
+      estan: {
+        abuela: [-37.6, 102.6, 0.12, come(0.6)], panadera: [-35.4, 102.3, 0.05, (t) => ({ manos: [V.abre, V.abre], mece: 0.5 * sin(t * 1.8), cielo: 0.1 })], cartero: [-33.2, 102.3, -0.05, come(2.4)], maestra: [-31.0, 102.6, -0.14, come(3.8)], globero: [-39.8, 104.6, 0.85, come(1.6)],
+        osezna: [-38.2, 107.2, 0.3, come(3)], osezno: [-29.4, 106.6, -0.45, come(0)], musico: [-42.6, 101.4, 0.45, musica[3]],
+      },
+      saca: () => [pieza('pizzas', pizzas, -34.4, PISO, 104.4)],
+      lleva: () => ['abuela', 'cartero', 'maestra', 'globero', 'osezna', 'osezno'].map((q) => lleva(q, 'rebanada', 1, M.rebanada, V.vaso)),
+    }),
+    // El cumpleaños de alguien de la familia: cantan, la osezna sopla las velas y todos aplauden. Dieciocho segundos la vuelta.
+    cumple: () => {
+      const p = pieza('pastel', pastel, -34.4, PISO, 104.2), canta1 = (f) => (t, s) => (ciclo(t, 18)[0] < 9.4 ? { ...aplaude(f)(t * 0.62, s), mece: 0.8 * sin(t * 1.9 + f * 0.1), baja: 0.08 } : aplaude(f)(t, s));
+      return {
+        luz: [-34.4, 3.4, 105, 9],
+        estan: {
+          abuela: [-38.7, 102.0, 0.3, canta1(0)], panadera: [-36.2, 101.8, 0.14, canta1(1)], cartero: [-32.6, 101.8, -0.12, canta1(2)], maestra: [-30.0, 102.2, -0.26, canta1(3)], globero: [-41.3, 103.0, 0.6, canta1(4)],
+          osezna: [-37.6, 106.6, 0.75, (t, s) => {
+            const u = ciclo(t, 18)[0], sopla = entre(u, 8, 8.8, 9.6, 10.2);
+            p.userData.llamas.visible = u < 9.3 || u > 16.6;
+            return u > 10.4 && u < 16 ? salta(0)(t, s) : { ...aplaude(5)(t * 0.62, s), baja: 0.1 + 0.42 * sopla, mece: 0.6 * sin(t * 1.9) * (1 - sopla) };
+          }],
+          osezno: [-30.6, 106.4, -0.7, (t, s) => (ciclo(t, 18)[0] > 10.4 && ciclo(t, 18)[0] < 16 ? salta(0.5)(t, s) : aplaude(6)(t * 0.62, s))], musico: [-44.2, 101.4, 0.5, musica[3]],
+        },
+        saca: () => [adorna('nino'), p],
+      };
+    },
+    padre: () => ({
+      estan: {
+        cartero: [-35.6, 103.2, 0.16, abrazados(1)], osezno: [-34.05, 103.6, -0.2, abrazados(-1)], osezna: [-29.6, 104.6, -0.35, ofrece(0)], globero: [-27.4, 102.6, -0.55, aplaude(0)], abuela: [-39.4, 101.0, 0.3, brinda(0.5)], maestra: [-24.8, 103.8, -0.7, aplaude(1)], panadera: [-31.4, 101.0, -0.05, aplaude(2)],
+      },
+      lleva: () => [lleva('osezna', 'tarjeta', 1, M.tarjeta(AZUL), V.caja), ...copas('abuela')],
+    }),
+    arbol: () => ({
+      estan: {
+        osezna: [-36.2, 105.2, 1.05, (t) => ({ manos: [null, [V.vaso, V.caja, 0.5 + 0.3 * sin(t * 1.2)]], baja: 0.2, mece: 0.3 * sin(t * 1.2) })], cartero: [-31.0, 104.0, -0.75, (t) => { const k = 0.5 + 0.5 * sin(t * 1.5); return { manos: [[V.escobaB, V.junta, 0.3 * k], [V.escobaA, V.vaso, 0.4 * k]], baja: 0.35 - 0.2 * k, mece: 0.4 * sin(t * 1.5) }; }],
+        osezno: [-31.4, 107.2, -0.6, salta(0.3)], maestra: [-37.4, 101.8, 0.5, aplaude(0)], abuela: [-40.2, 103.4, 0.8, aplaude(1)], panadera: [-28.0, 101.6, -0.45, aplaude(2)],
+      },
+      saca: () => [pieza('arbolito', arbolito, -34.0, PISO, 104.8)],
+      lleva: () => [lleva('osezna', 'regadera', 1, M.regadera, V.vaso), lleva('cartero', 'pala', 1, M.pala, V.escobaA)],
+    }),
+    maestro: () => ({
+      estan: {
+        maestra: [-34.6, 101.9, 0.02, (t) => ({ manos: [[V.junta, V.abre, entre(ciclo(t, 8)[0], 1, 1.8, 4, 5)], [V.junta, V.abre, entre(ciclo(t, 8)[0], 1, 1.8, 4, 5)]], baja: 0.15, mece: 0.5 * sin(t * 1.6) })], osezna: [-36.2, 103.9, 0.85, ofrece(0)], osezno: [-31.8, 104.0, -0.85, ofrece(3.5)],
+        abuela: [-38.8, 100.8, 0.35, aplaude(0)], cartero: [-29.6, 100.8, -0.3, aplaude(1)], musico: [-42.4, 102.0, 0.5, musica[3]],
+      },
+      lleva: () => [lleva('osezna', 'ramo oro', 1, M.ramo(ORO, BLANCO), V.caja), lleva('osezno', 'tarjeta', 1, M.tarjeta('#4fae62'), V.caja)],
+    }),
+    // 7 de septiembre: la moneda grande en su pedestal.
+    moneda: () => ({
+      luz: [-34, 3, 105, 9],
+      estan: {
+        osezna: [-37.4, 105.4, 0.6, salta(0)], osezno: [-30.6, 105.6, -0.6, salta(0.5)], maestra: [-29.2, 102.4, -0.5, aplaude(0)], cartero: [-38.9, 102.4, 0.5, aplaude(1)], abuela: [-40.9, 103.7, 0.8, aplaude(2)], panadera: [-26.6, 105.3, -0.7, aplaude(3)], musico: [-43.0, 101.2, 0.5, musica[3]],
+      },
+      saca: () => [adorna('meta'), pieza('monedon', monedon, -34, PISO, 102.8)],
+    }),
+    // La noche de la calabiuza: ayotes con luz, y ayote en miel junto al fuego. Ni sangre ni sustos.
+    calabiuza: () => ({
+      luz: [-34, 3, 104, 10],
+      estan: {
+        osezna: [0, 0, 0, conBandera(enFila(0, 1.15, 2.4, 1.4))], osezno: [0, 0, 0, conBandera(enFila(1, 1.15, 2.4, 1.4))], maestra: [0, 0, 0, conBandera(enFila(2.2, 1.15, 2.4))], cartero: [0, 0, 0, conBandera(enFila(3.4, 1.15, 2.4))], globero: [0, 0, 0, conBandera(enFila(4.6, 1.15, 2.4))],
+        abuela: [-37.0, 100.6, 0.3, brinda(0.5)], panadera: [-32.0, 100.4, -0.3, (t) => ({ manos: [V.calienta, V.calienta], baja: 0.2, mece: 0.3 * sin(t * 1.1) })], musico: [-41.6, 101.0, 0.4, musica[3]],
+      },
+      saca: () => [pieza('brasero de noviembre', brasero, -34.4, PISO, 101.8)],
+      lleva: () => [...['osezna', 'osezno', 'maestra', 'cartero', 'globero'].map((q) => lleva(q, 'ayote', 1, M.ayote, V.vara)), ...copas('abuela')],
+    }),
+    // 17 de enero, los abuelos: flores y abrazos para la abuela y el pescador.
+    abuelos: () => ({
+      estan: {
+        abuela: [-35.2, 102.4, 0.12, (t) => ({ manos: [[V.junta, V.abre, entre(ciclo(t, 8)[0], 1, 1.8, 4, 5)], [V.junta, V.abre, entre(ciclo(t, 8)[0], 1, 1.8, 4, 5)]], baja: 0.12, mece: 0.5 * sin(t * 1.5) })], pescador: [-31.9, 102.2, -0.1, (t) => ({ manos: mano([V.vaso, V.brindis, 0.7 * entre(ciclo(t, 9)[0], 5, 5.7, 7, 7.8)]), mece: 0.4 * sin(t * 1.3) })],
+        osezna: [-37.2, 104.4, 0.95, ofrece(0)], osezno: [-29.8, 104.4, -0.9, ofrece(3.5)], maestra: [-39.6, 101.4, 0.45, aplaude(0)], cartero: [-28.1, 101.6, -0.45, aplaude(1)], musico: [-43.0, 102.4, 0.5, musica[3]],
+      },
+      lleva: () => [...copas('pescador'), lleva('osezna', 'ramo rosa', 1, M.ramo(ROSA, BLANCO), V.caja), lleva('osezno', 'tarjeta', 1, M.tarjeta(ORO), V.caja)],
+    }),
+    // 23 de abril, los libros: cada quien con el suyo, a la sombra de la ceiba.
+    lectura: () => ({
+      estan: {
+        maestra: [-35.0, 101.8, 0.1, lee(0)], osezna: [-37.6, 104.0, 0.85, lee(2)], osezno: [-32.4, 104.2, -0.6, lee(4)], abuela: [-39.8, 101.6, 0.5, lee(1)], cartero: [-29.8, 102.4, -0.45, lee(3)],
+      },
+      lleva: () => ['maestra', 'osezna', 'osezno', 'abuela', 'cartero'].map((q) => lleva(q, 'libro', 1, M.libro, V.libroB)),
+    }),
+    // 9 de octubre, el correo: hoy hay carta para todos.
+    cartas: () => ({
+      estan: {
+        cartero: [-34.2, 104.2, 0, (t) => ({ saluda: entre(ciclo(t, 8)[0], 1, 1.6, 4, 4.6), brazo: -1, mece: 0.4 * sin(t * 1.4) }), { suyo: true }], osezna: [-37.4, 105.4, 0.6, ofrece(0)], osezno: [-31.0, 105.4, -0.6, ofrece(2.2)], maestra: [-29.4, 102.6, -0.4, ofrece(4)], abuela: [-38.9, 102.4, 0.4, ofrece(5.4)], panadera: [-31.8, 100.6, -0.1, ofrece(1.2)],
+      },
+      lleva: () => [['osezna', ROSA], ['osezno', AZUL], ['maestra', ROJO], ['abuela', MORADO], ['panadera', '#4fae62']].map(([q, c]) => lleva(q, 'tarjeta', 1, M.tarjeta(c), V.caja)),
+    }),
+    // 22 de noviembre, los músicos: guitarra y tambor en la plaza, y dos parejas bailando.
+    musicos: () => ({
+      luz: [-34, 4.6, 104, 13],
+      estan: {
+        musico: [-36.0, 101.4, 0.12, (t) => ({ toca: 1, mece: sin(t * 3) })], pescador: [-32.4, 101.4, -0.1, (t) => ({ manos: redobla(t), mece: 0.5 * sin(t * 2.7) })], maestra: [0, 0, 0, baila(-39.4, 105.0, 1)], cartero: [0, 0, 0, baila(-39.4, 105.0, -1)], panadera: [0, 0, 0, baila(-28.6, 105.2, 1, 2)], globero: [0, 0, 0, baila(-28.6, 105.2, -1, 2)],
+        abuela: [-42.8, 101.6, 0.5, aplaude(0)], osezna: [-35.4, 105.8, 0.1, salta(0)], osezno: [-32.6, 106.0, -0.1, salta(0.5)],
+      },
+      saca: () => [adorna('nino'), conTambor('pescador')],
+    }),
+    // El cine del pueblo: la sábana al fondo y todos de espaldas, mirándola.
+    cine: () => ({
+      luz: [-33.6, 3.6, 101.4, 11],
+      estan: {
+        osezna: [-35.5, 105.4, 3.05, mira(0, -1)], osezno: [-33.4, 105.5, -3.05, mira(3, 1)], abuela: [-38.2, 104.2, 2.8, mira(5, -1)], cartero: [-30.6, 104.4, -2.85, mira(7, 1)], maestra: [-28.2, 103.6, -2.65, mira(1.4, 1)], panadera: [-40.6, 103.4, 2.6, mira(8.4, -1)], globero: [-26.0, 102.4, -2.4, mira(4, 1)],
+      },
+      saca: () => [pieza('cine', cine, -33.6, PISO, 98.9)],
+    }),
+    // Luna nueva: el cielo más oscuro, y un telescopio en la plaza.
+    telescopio: () => ({
+      luz: [-34, 2, 104, 5],
+      estan: {
+        maestra: [-36.0, 102.8, 0.3, () => ({ manos: [V.junta, V.enfoca], cielo: 0.05})], osezna: [-31.0, 105.0, -0.35, (t) => ({ manos: [null, [V.junta, V.senala, entre(ciclo(t, 8)[0], 1, 1.8, 5, 6)]], cielo: 0.75, mece: 0.3 * sin(t) })],
+        osezno: [-38.6, 105.0, 0.5, (t) => ({ cielo: 0.8, mece: 0.3 * sin(t + 1), brinca: ciclo(t + 3, 8)[0] < 0.6 ? ciclo(t + 3, 8)[0] / 0.6 : 0 })], panadera: [-24.6, 103.4, -0.5, (t) => ({ manos: [V.junta, V.junta], cielo: 0.6, mece: 0.2 * sin(t + 2) })], abuela: [-40.4, 102.4, 0.4, (t) => ({ manos: [V.junta, V.junta], cielo: 0.7, mece: 0.2 * sin(t) })], cartero: [-29.0, 102.2, -0.3, (t) => ({ manos: mano([V.vaso, V.vela, 0.3 + 0.3 * sin(t * 0.7)]), cielo: 0.55 })],
+      },
+      saca: () => { const o = de.maestra.mira ??= telescopio(); if (!o.parent) { o.layers.set(1); o.position.set(5, 1, 27); o.rotation.y = -0.32; de.maestra.obj.add(o); } return [prestado('telescopio', o)]; },
+      lleva: () => copas('cartero'),
+    }),
+    globos: () => ({
+      estan: {
+        osezna: [-36.0, 104.8, 0.3, (t) => ({ manos: mano([V.vaso, V.brindis, 0.3 + 0.2 * sin(t * 1.4)]), brinca: ciclo(t, 5)[0] < 1.2 ? (ciclo(t, 5)[0] % 0.6) / 0.6 : 0 })], osezno: [-32.4, 105.0, -0.3, (t) => ({ manos: mano([V.vaso, V.brindis, 0.3 + 0.2 * sin(t * 1.3 + 2)]), brinca: ciclo(t + 2, 5)[0] < 1.2 ? (ciclo(t + 2, 5)[0] % 0.6) / 0.6 : 0 })],
+        globero: [-29.0, 102.4, -0.2, (t) => ({ saluda: entre(ciclo(t, 8)[0], 1, 1.6, 4, 4.6), brazo: -1, mece: 0.5 * sin(t * 1.8) }), { suyo: true }], maestra: [-40.3, 102.3, 0.45, (t) => ({ manos: mano(V.vaso), mece: 0.4 * sin(t * 1.2) })], cartero: [-25.2, 103.8, -0.6, aplaude(0)],
+      },
+      lleva: () => [['osezna', '#f58aa2'], ['osezno', '#2f8fd0'], ['maestra', '#f2a32c']].map(([q, c]) => lleva(q, 'globo', 1, M.globo(c), V.vaso)),
+    }),
+    // El fotógrafo: posan frente a la iglesia y él mira por la cámara.
+    fotografo: () => ({
+      estan: {
+        globero: [-26.9, 107.9, -2.3, (t) => ({ manos: [null, [V.abre, V.senala, entre(ciclo(t, 9)[0], 4.4, 5, 7, 7.6)]], baja: 0.2 })], abuela: [-38.6, 101.9, 0.5, posa(1)], panadera: [-36.4, 101.0, 0.45, posa(2)], cartero: [-34.0, 100.8, 0.4, posa(3)], maestra: [-31.8, 101.0, 0.3, posa(4)], osezna: [-37.0, 103.8, 0.5, posa(5)], osezno: [-34.4, 103.4, 0.45, posa(6)],
+      },
+      saca: () => [pieza('camara', camara, -28.5, PISO, 106.5, 0.84)],
+    }),
+    boda: () => ({
+      luz: [-51.2, 3.6, 99.6, 8], campana: () => 1,
+      estan: {
+        novia: [-35.0, 103.6, 0.2, abrazados(1, 2)], novio: [-32.9, 103.6, -0.2, abrazados(-1, 2)], abuela: [-39.0, 102.4, 0.5, aplaude(0)], panadera: [-28.8, 102.2, -0.4, aplaude(1)], cartero: [-26.5, 105.3, -0.7, aplaude(2)], musico: [-42.2, 102.6, 0.6, musica[3]],
+        osezna: [-37.6, 106.4, 0.4, lanza(0)], osezno: [-30.2, 106.6, -0.4, lanza(1.2)], maestra: [-23.6, 105.4, -0.9, aplaude(0.5)],
+      },
+      saca: () => [adorna('boda'), pieza('arco', arco, -33.95, PISO, 102.2), pieza('petalos', () => papelillos({ value: 0.5 }, ['#ffffff', '#ffd9e4', '#f7b3c8'], true), 0, 0, 0)],
+    }),
+    // El aniversario (fechas-3d.js): bailan un vals frente al corazón de rosas. Cada 24 s se detienen, se abrazan de cara a la plaza y todos aplauden.
+    aniversario: () => {
+      const X = -33.95, Z = 104.9, abrazo = (t) => entre(ciclo(t, 24)[0], 14.6, 16, 21.8, 23.4);
+      const vals = (lado) => (t) => {
+        const k = abrazo(t), a = 4 * Math.PI * paso(0, 15.2, ciclo(t, 24)[0]) - Math.PI / 2, r = mezcla(1.2, 0.93, paso(0.55, 1, k)), g = a + (lado > 0 ? Math.PI : 0), junta = lado > 0 ? [V.cruza, V.rodea] : [V.rodea, V.cruza];
+        const s = de[lado > 0 ? 'dama' : 'galan'].obj;
+        s.position.set(X + sin(a) * r * lado, PISO, Z + cos(a) * r * 0.8 * lado);
+        s.rotation.y = mezcla(g - 2 * Math.PI * Math.round(g / (2 * Math.PI)), 0.2 * lado, k);
+        return { propio: true, anda: 0.42 * (1 - k), zanco: t * 0.8, manos: junta.map((v) => [V.pareja, v, k]), ladea: -0.13 * lado * k, mece: mezcla(0.9, 0.7, k) * sin(t * 2.6) };
+      };
+      const mirando = (f) => (t, s) => (abrazo(t) > 0.4 ? aplaude(f)(t, s) : { mece: 0.6 * sin(t * 2.6 + f), manos: [V.junta, V.junta] });
+      return {
+        luz: [X, 3.8, Z - 0.6, 10],
+        estan: {
+          dama: [X - 1.1, Z, 0.2, vals(1)], galan: [X + 1.1, Z, -0.2, vals(-1)], musico: [-42.0, 102.8, 0.6, musica[3]], abuela: [-39.4, 101.8, 0.5, mirando(0)], panadera: [-29.9, 101.6, -0.3, mirando(1)],
+          cartero: [-26.9, 102.9, -0.5, mirando(2)], globero: [-24.4, 102.2, -0.6, (t) => ({ mece: 0.6 * sin(t * 2.6) }), { suyo: true }], maestra: [-43.2, 106.2, 0.75, mirando(0.5)], osezna: [-39.0, 107.0, 0.6, lanza(0)], osezno: [-29.0, 107.2, -0.55, lanza(1.2)],
+        },
+        saca: () => [adorna('aniversario'), pieza('corazon', corazon, X, PISO, 101.4), pieza('petalos rojos', () => papelillos({ value: 0.42 }, ['#d8345a', '#f7b3c8', '#ee7f9c'], true), 0, 0, 0)],
+      };
+    },
+    // De 4:30 a 7:00: pan francés recién salido del horno y café con leche.
+    amanece: () => ({
+      luz: [-32.9, 3, 101, 7],
+      estan: {
+        panadera: [-32.8, 101.4, -0.02, (t) => ({ mece: 0.3 * sin(t * 1.2) }), { suyo: true }], cartero: [-29.2, 102.8, -0.45, come(0.4)], abuela: [-36.0, 102.0, 0.3, brinda(0)], maestra: [-38.9, 103.0, 0.5, brinda(0.8)],
+        osezna: [-34.6, 105.0, 0.2, come(2)], osezno: [-31.2, 105.6, -0.3, (t) => { const k = entre(ciclo(t, 10)[0], 5, 5.8, 7.6, 8.4); return { ...come(1)(t), duerme: k, manos: [k > 0.02 ? [V.junta, V.boca, k] : V.junta, V.caja], cielo: 0.4 * k }; }],
+      },
+      lleva: () => [...['cartero', 'osezna', 'osezno'].map((q) => lleva(q, 'pan', 1, pan, V.vaso)), ...copas('abuela', 'maestra')],
+    }),
+    // De lunes a viernes, por la mañana: la clase es en la plaza.
+    clases: () => ({
+      estan: {
+        maestra: [-40.2, 102.6, 0.75, (t) => { const k = entre(ciclo(t, 9)[0], 0.8, 1.6, 5.4, 6.2); return { manos: [[V.junta, V.senala, k], V.libroB], cielo: 0.15 * k, gira: 0.5 * k, mece: 0.3 * sin(t * 1.1) }; }],
+        cartero: [-23.6, 104.4, -0.6, (t) => ({ manos: [V.junta, V.junta], gira: -0.3, mece: 0.3 * sin(t * 0.9) })], osezna: [-36.8, 107.0, 2.7, (t) => ({ saluda: entre(ciclo(t, 11)[0], 4, 4.5, 6.6, 7.2), brazo: 1, manos: [V.junta, V.junta], cielo: 0.2, mece: 0.35 * sin(t * 1.3) })], osezno: [-31.8, 106.6, -2.7, (t) => ({ saluda: entre(ciclo(t, 11)[0], 7.6, 8, 10, 10.6), brazo: -1, brinca: ciclo(t, 11)[0] > 8 && ciclo(t, 11)[0] < 9.2 ? ((ciclo(t, 11)[0] - 8) % 0.6) / 0.6 : 0, cielo: 0.2, mece: 0.4 * sin(t * 1.7) })],
+        abuela: [-43.5, 101.4, 0.6, aplaude(5)], panadera: [-29.4, 100.6, -0.2, (t) => ({ mece: 0.3 * sin(t), gira: -0.3 }), { suyo: true }],
+      },
+      saca: () => [pieza('pizarra', pizarra, -34.2, PISO, 101.8)],
+      lleva: () => [lleva('maestra', 'libro', 1, M.libro, V.libroB)],
+    }),
+    // Los sábados por la mañana: canastos en la plaza.
+    mercado: () => ({
+      estan: {
+        abuela: [-36.6, 101.6, 0.1, (t) => ({ manos: [[V.junta, V.abre, entre(ciclo(t, 8)[0], 1, 1.8, 4, 4.8)], [V.junta, V.abre, entre(ciclo(t, 8)[0], 1, 1.8, 4, 4.8) * 0.6]], baja: 0.2, mece: 0.3 * sin(t * 1.2) })], globero: [-31.6, 101.4, -0.05, (t) => ({ mece: 0.4 * sin(t * 1.6) }), { suyo: true }],
+        maestra: [-40.4, 103.6, 0.8, come(0)], cartero: [-27.6, 103.4, -0.8, (t) => ({ manos: [V.caja, V.caja], baja: 0.2, mece: 0.3 * sin(t * 1.1) })], osezna: [-39.0, 107.0, 1.9, recoge(0)], osezno: [-29.4, 106.6, -1.7, recoge(1.6)], panadera: [-34.1, 100.8, 0.02, aplaude(4)],
+      },
+      saca: () => [pieza('canastos', canastos, -34.2, PISO, 104.1)],
+      lleva: () => [lleva('maestra', 'mango', 1, M.mango, V.vaso), lleva('cartero', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja)],
+    }),
+    // De 12:30 a 14:00: el osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.
+    siesta: () => ({
+      fuera: ['maestra'],
+      estan: {
+        osezno: [HX, HZ, 0, enHamaca], abuela: [HX - 2.0, HZ - 1.7, 0.3, (t) => ({ manos: [[V.caja, V.calienta, 0.5 + 0.5 * sin(t * 1.15)], V.junta], baja: 0.5, mece: 0.4 * sin(t * 1.15) })],
+        cartero: [-28.0, 102.6, -0.3, (t) => { const u = ciclo(t, 7)[0], k = u < 5.4 ? u / 5.4 : max(0, 1 - (u - 5.4) * 5); return { manos: [V.junta, V.junta], duerme: u < 5.5 ? 1 : 0, baja: 1.5 * k * k, ladea: 0.16 * k, mece: 0.5 * sin(t * 0.7) }; }],
+        musico: [-42.8, 102.2, 0.4, (t) => ({ toca: 1, mece: 0.5 * sin(t * 1.1) })], osezna: [-39.6, 107.4, -1.9, (t) => ({ manos: [V.junta, V.junta], baja: 0.35, mece: 0.4 * sin(t * 0.9) })],
+      },
+      saca: () => [pieza('hamaca', hamaca, HX, PISO, HZ)],
+    }),
+    // De 14:00 a 18:00: los trompos.
+    trompo: () => ({
+      estan: {
+        osezno: [-38.0, 104.6, 0.95, (t) => { const k = entre(ciclo(t, 6)[0], 0.4, 0.7, 1.1, 2); return { manos: [V.junta, [V.vaso, V.brindis, k]], baja: 0.5, brinca: ciclo(t, 6)[0] > 3 && ciclo(t, 6)[0] < 4.2 ? ((ciclo(t, 6)[0] - 3) % 0.6) / 0.6 : 0, mece: 0.4 * sin(t * 1.6) }; }], osezna: [-30.6, 104.8, -0.95, (t) => { const k = entre(ciclo(t + 3, 6)[0], 0.4, 0.7, 1.1, 2); return { manos: [V.junta, [V.vaso, V.brindis, k]], baja: 0.5, mece: 0.4 * sin(t * 1.5) }; }],
+        abuela: [-37.0, 101.2, 0.2, (t) => ({ ...aplaude(0)(t), baja: 0.3 })], maestra: [-31.3, 101.0, -0.15, (t) => ({ ...aplaude(2)(t), baja: 0.3 })], cartero: [-24.0, 104.4, -0.7, (t) => ({ manos: [V.junta, V.junta], baja: 0.25, mece: 0.4 * sin(t * 1.2) })],
+      },
+      saca: () => [pieza('trompos', trompos, -34.3, PISO, 105.2)],
+      mueve: (t) => cosas.get('trompos')?.userData.gira(t),
+    }),
+    // De 20:00 a 22:00: chocolate, plática y luciérnagas que nadie alcanza.
+    fresca: () => ({
+      estan: {
+        abuela: [-38.8, 101.4, 0.45, brinda(0)], maestra: [-35.9, 101.0, -0.35, brinda(0.8)], panadera: [-31.4, 101.2, 0.3, brinda(0.5)], cartero: [-28.6, 101.8, -0.5, brinda(1.3)], musico: [-42.6, 102.6, 0.4, (t) => ({ toca: 1, mece: 0.8 * sin(t * 1.6) })],
+        osezna: [-36.4, 106.0, 0.6, atrapa(0)], osezno: [-31.4, 106.2, -0.6, atrapa(2.6)],
+      },
+      saca: () => [pieza('luciernagas', chispitas)],
+      lleva: () => copas('abuela', 'maestra', 'panadera', 'cartero'),
+      mueve: (t) => cosas.get('luciernagas')?.userData.mueve(t),
+    }),
+    // De noche cerrada: los niños y los que madrugan, en casa. Queda la música bajito, y dos que conversan.
+    noche: () => ({
+      fuera: ['osezna', 'osezno', 'panadera', 'globero'],
+      estan: { abuela: [-38.6, 100.6, 0.35, brinda(0.5)], maestra: [-35.4, 100.8, -0.4, (t) => ({ mece: 0.25 * sin(t * 0.7) }), { suyo: true }], cartero: [0, 0, 0, (t, s) => { const h = enFila(0, 0.95, 0, 1.9)(t, s); return { ...h, manos: mano(V.vara) }; }], musico: [-29.8, 100.2, -0.15, (t) => ({ toca: 1, mece: 0.6 * sin(t * 1.3) })] },
+      lleva: () => [...copas('abuela'), farolito('cartero', '#ffb066')],
+    }),
+  };
+
+  /** Se abrazan de lado un buen rato y luego se miran. `lado`: 1, a la izquierda del otro. */
+  function abrazados(lado, f = 0) {
+    const m = lado > 0 ? [V.cruza, V.rodea] : [V.rodea, V.cruza];
+    return (t) => { const k = 1 - entre(ciclo(t + f, 12)[0], 8.4, 9.2, 10.8, 11.6); return { propio: true, manos: k > 0.02 ? m.map((v) => [V.junta, v, k]) : [V.junta, V.junta], ladea: -0.13 * lado * k, gira: 0.4 * lado * (1 - k), mece: 0.8 * k * sin(t * 1.8 + f) }; };
+  }
+  /** Ofrece lo que lleva y lo vuelve a guardar. */
+  function ofrece(f, d = V.caja) { return (t) => { const k = entre(ciclo(t + f, 7)[0], 1, 1.8, 4.6, 5.4); return { manos: [k > 0.02 ? [V.junta, V.abre, k * 0.5] : V.junta, [d, V.vaso, k]], mece: 0.4 * sin(t * 1.4 + f), brinca: ciclo(t + f, 7)[0] > 5.6 && ciclo(t + f, 7)[0] < 6.2 ? (ciclo(t + f, 7)[0] - 5.6) / 0.6 : 0 }; }; }
+  /** De espaldas a quien mira: ve algo en el fondo y de vez en cuando se lo comenta a quien tiene al lado. */
+  function mira(f, lado = 1, alza = 0.12) { return (t) => ({ manos: [V.junta, V.junta], cielo: alza, gira: 0.75 * lado * entre(ciclo(t + f, 10)[0], 2, 2.6, 4.2, 5), mece: 0.25 * sin(t * 0.9 + f) }); }
+  /** Van juntos, uno medio paso delante del otro para que se vean los dos, y se paran a mirar. */
+  function enPareja(lado) {
+    return (t, s) => {
+      const d = (((t * 1.0) % LARGO) + LARGO) % LARGO, p = RUTA.getPointAt(d / LARGO), q = RUTA.getTangentAt(d / LARGO);
+      s.obj.position.set(p.x + (q.z * 0.8 + q.x * 0.95) * lado, PISO, p.z + (q.z * 0.95 - q.x * 0.8) * lado);
+      s.obj.rotation.y = Math.atan2(q.x, q.z);
+      return { anda: 0.9, zanco: d / 1.9, gira: -0.35 * lado * max(0, sin(t * 0.5 + 1)) };
+    };
+  }
+  function conBandera(anda) { return (t, s) => ({ ...anda(t, s), manos: mano([V.vara, V.brindis, 0.15 + 0.12 * sin(t * 2.6)]) }); }
+  function ondea(f) { return (t) => ({ manos: mano([V.vara, V.brindis, 0.35 + 0.3 * sin(t * 2.2 + f)]), mece: 0.5 * sin(t * 1.6 + f), brinca: ciclo(t + f, 9)[0] < 1.2 ? (ciclo(t + f, 9)[0] % 0.6) / 0.6 : 0 }); }
+  /** Se lleva el elote a la boca, muerde y sonríe. */
+  function come(f) { return (t) => { const k = entre(ciclo(t + f, 5)[0], 0.8, 1.4, 2.6, 3.2); return { manos: [null, [V.vaso, V.boca, k]], baja: 0.1 * k, mece: 0.4 * sin(t * 1.8 + f) }; }; }
+  /** Estira la patita hacia una luciérnaga, brinca y se queda mirándose las patitas. */
+  function atrapa(f) { return (t) => { const u = ciclo(t + f, 7)[0], k = entre(u, 0.6, 1.3, 2.9, 3.4); return { manos: [[V.junta, V.senala, k], [V.junta, V.abre, k]], cielo: 0.5 * k, baja: 0.35 * entre(u, 3.4, 3.9, 5.6, 6.2), brinca: u > 1.6 && u < 2.8 ? ((u - 1.6) % 0.6) / 0.6 : 0, gira: 0.3 * sin(t * 0.7 + f), mece: 0.3 * sin(t * 1.3 + f) }; }; }
+  /** Dormido en la hamaca: boca arriba, la cabeza a la derecha, y se mece con ella. */
+  function enHamaca(t, s) {
+    const g = cosas.get('hamaca'), a = 0.13 * sin(t * 1.15), cama = g?.userData.cama;
+    if (cama) cama.rotation.x = a;
+    // Los ejes del oso: hacia dónde queda su cabeza y hacia dónde su barriga (arriba y un poco hacia quien mira).
+    A.set(cos(0.2), sin(0.2), 0); B.set(-sin(0.2) * 0.86, cos(0.2) * 0.86, 0.5).normalize(); C.crossVectors(A, B);
+    EJES.makeBasis(C, A, B); s.obj.quaternion.setFromRotationMatrix(EJES); GIRO.setFromAxisAngle(X, a); s.obj.quaternion.premultiply(GIRO);
+    C.set(-1.5, -1.62, 0.04).applyQuaternion(GIRO);
+    s.obj.position.set(HX + C.x, PISO + 3.3 + C.y, HZ + C.z);
+    return { manos: [V.junta, V.junta], duerme: 1, baja: 0.5 + 0.1 * sin(t * 1.1), propio: true };
+  }
+  /** Lee, pasa la página y levanta la vista con lo que encontró. */
+  function lee(f) { return (t) => { const k = entre(ciclo(t + f, 9)[0], 6, 6.5, 7.6, 8.2); return { manos: [V.libroA, V.libroB], baja: 0.16 * (1 - k), cielo: 0.15 * k, gira: 0.3 * sin(f * 2.3) * k, mece: 0.25 * sin(t * 0.8 + f) }; }; }
+  /** Quietecitos para la foto… y al destello, saludan. */
+  function posa(i) { return (t) => { const k = entre(ciclo(t, 9)[0], 6.2 + i * 0.05, 6.6, 8, 8.5); return { manos: k > 0.02 ? undefined : [V.junta, V.junta], saluda: k, brazo: i % 2 ? -1 : 1, mece: 0.15 * sin(t + i), ladea: 0.05 * sin(i * 2.1) }; }; }
+  /** Avienta pétalos con las dos patitas. */
+  function lanza(f) { return (t) => { const k = entre(ciclo(t + f, 2.6)[0], 0.3, 0.6, 1.2, 1.9); return { manos: [[V.junta, V.brindis, k], [V.junta, V.brindis, k]], cielo: 0.35 * k, brinca: k > 0.5 ? 0.3 : 0, propio: true }; }; }
+  function salta(f) { return (t) => ({ brinca: ((t * 1.6 + f) % 1), saluda: 0.85, brazo: 0, cielo: 0.3, propio: true }); }
+  function recoge(f) { return (t) => { const [u] = ciclo(t + f, 3.4), k = entre(u, 0.3, 0.9, 1.5, 2.1); return { manos: [[V.junta, V.escobaB, k], [V.junta, V.escobaB, k]], baja: 0.9 * k, brinca: u > 2.3 && u < 2.9 ? (u - 2.3) / 0.6 : 0 }; }; }
+  /** El vendado: tantea, gira y pega. */
+  function pega(t, s) {
+    const [u, n] = ciclo(t, 4.6), g = entre(u, 1.35, 1.75, 2.1, 2.7), busca = sin(t * 2.1) * (1 - g);
+    s.obj.position.set(-34.9 + 0.35 * busca, PISO, 104.7);
+    s.obj.rotation.y = 0.25 + 0.5 * busca + (n % 2 ? 0.1 : -0.1) + 0.9 * g;
+    return { manos: [[V.garroteB, V.brindis, 0.25 + 0.4 * g], [V.garroteA, V.brindis, 0.2 + 0.75 * g]], anda: 0.35 * (1 - g), zanco: t * 0.8, cielo: 0.3 * g, propio: true };
+  }
+  function mece(t, a) { const c = cosas.get('pinata').userData.cuelga; c.children[0].visible = true; c.rotation.z = a + 0.02 * sin(t * 1.4); c.rotation.y = 0.2 * sin(t * 0.7) + a; }
+  /** La pelota va y viene, con un bote antes de llegar. */
+  function bota(t, [x0, z0], [x1, z1]) {
+    const [u, n] = ciclo(t, 2.1), k = n % 2 ? 1 - paso(0.12, 1, u / 2.1) : paso(0.12, 1, u / 2.1), f = tope((u / 2.1 - 0.12) / 0.88), o = cosas.get('pelota');
+    const alto = f < 0.7 ? 1.7 + 6.8 * (f / 0.7) * (1 - f / 0.7) - 1.2 * (f / 0.7) : 0.5 + 3.4 * ((f - 0.7) / 0.3) * (1.35 - (f - 0.7) / 0.3);
+    o.position.set(mezcla(x0, x1, k), PISO + max(0.52, alto), mezcla(z0, z1, k));
+    o.rotation.z = -t * 3.4;
+  }
+}
+const DIFUNTOS = [[-40.8, 99.2, 0.9, '#ff9a2e', ORO], [-36.4, 98.4, 0.85, MORADO, BLANCO], [-30.2, 98.9, 0.85, '#ff9a2e', ORO], [-27.0, 98.7, 0.9, ROSA, BLANCO], [-22.6, 100.0, 0.8, MORADO, BLANCO]];
+void min; void floor; void VERDE;

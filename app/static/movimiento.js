@@ -15,7 +15,8 @@ export function conTransicion(fn) {
   try { cambio = document.startViewTransition(fn); } catch { fn(); return; }
   // Un segundo toque cancela la animación anterior, no su actualización.
   // No repetir fn (puede guardar) ni ocultar errores de la actualización.
-  cambio.ready.catch(error => { if (error.name !== 'AbortError') throw error; });
+  // Tampoco es un error girar el teléfono o cambiar el tamaño a mitad del paso (InvalidStateError).
+  cambio.ready.catch(error => { if (error.name !== 'AbortError' && error.name !== 'InvalidStateError') throw error; });
 }
 
 // Dejar al navegador un fotograma antes de continuar. Si la pestaña

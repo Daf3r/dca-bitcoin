@@ -13,7 +13,7 @@ const nombres = {
 };
 const panel = $('dc-personalizar'), lista = $('dc-favoritos'), cambios = $('dc-opciones');
 const editar = $('dc-editar'), ayuda = $('dc-accesos-ayuda'), aviso = $('dc-accesos-aviso');
-const acceso = (k) => document.querySelector(`.dc-lista [data-cuenta="${k}"]`);
+const acceso = (k) => document.querySelector(`#dc-menu :is([data-cuenta="${k}"], [data-ajuste="${k}"])`);
 const autorizado = (k) => Object.hasOwn(nombres, k) && (k === 'metas' || acceso(k)?.hidden === false);
 const limite = 3;
 let elegidos, temporal;

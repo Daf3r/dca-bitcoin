@@ -1,6 +1,6 @@
 // 81 · Reloj ilustrado del pueblo. La hora pertenece solo a esta viñeta.
 import { $ } from './estado.js';
-import { pose } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 import { arcoiris } from './arte.js';
 
 const C = window.libroCielo;
@@ -72,7 +72,7 @@ const escena = (h, t, f) => {
     <path stroke="#bf503c" stroke-width="4" d="M44 23 22 48M67 22l-2 13m22-4 12 14m9-5 19 14"/>
     <path stroke="#fff2ab" stroke-width="2" d="M80 69v12"/>
     <circle cx="80" cy="80" r="28" fill="url(#mt-oro)"/><circle cx="80" cy="80" r="5" fill="#fff191"/>
-    <g transform="translate(46 84)">${pose('lee', { tam: 68, plantar: false })}</g>
+    <g transform="translate(46 84)">${osito('lee', { tam: 68 })}</g>
   </svg>`;
 };
 

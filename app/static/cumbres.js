@@ -1,6 +1,6 @@
 // Las cumbres pertenecen al mapa. No sustituyen las etapas del libro.
 import { $, R, api, esAdmin, rutaCercana } from './estado.js';
-import { paseoFamiliar } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 import { campamentoMeta, entero, fechaHablada, refugiosPorAnio } from './lib.js';
 import { BANDERAS, LUGARES, bandera, cumbreIlustrada, postalLugar } from './arte-cumbres.js';
 
@@ -37,8 +37,7 @@ function celebrar(btn, tarjeta) {
   aviso.textContent = `¡Cumbre alcanzada! ${tarjeta.querySelector('h3').textContent}`;
   escena.toggleAttribute('data-fiesta', true);
   const llegada=document.createElementNS('http://www.w3.org/2000/svg','g');
-  llegada.setAttribute('transform','translate(401 155) scale(2.8)');
-  llegada.innerHTML=paseoFamiliar();
+  llegada.innerHTML=osito('saludan',{tam:104,pie:[376,162]});
   escena.querySelector('.cm-lamina').append(llegada);
   btn.dataset.saltar = '';
   btn.textContent = 'Saltar celebración';

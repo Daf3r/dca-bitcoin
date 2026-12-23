@@ -10,9 +10,12 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 | Vas a tocar | Lee antes |
 |---|---|
 | La escena, el arranque, el desplazamiento o una animación | [escena.md](docs/escena.md) (con las reglas completas) y [rendimiento.md](docs/rendimiento.md) |
-| El motor WebGL (`motor.js`, `sierra.js`, `macizo.js`) | [72](docs/campamentos/72-motor-y-sierra.md), [73](docs/campamentos/73-la-sierra.md), [74](docs/campamentos/74-el-macizo.md) |
+| El motor WebGL (`motor.js`, `sierra.js`, `macizo.js`, `relieve.js`) | [72](docs/campamentos/72-motor-y-sierra.md), [73](docs/campamentos/73-la-sierra.md), [74](docs/campamentos/74-el-macizo.md), [437, la luz](docs/campamentos/437-la-luz-del-valle.md) |
+| El valle en 3D, un guion de la plaza o una fiesta en 3D | [438](docs/campamentos/438-el-valle-en-3d.md), [los guiones](docs/valle-3d-guiones.md), [LEEME](valle3d/LEEME.md) |
+| Una foto del valle (`foto-*.webp`) o un osito suelto de la interfaz | [441](docs/campamentos/441-la-app-con-el-valle-en-3d.md) |
 | La montaña, la cumbre o la bandera | [21-montana](docs/campamentos/21-montana-asentada.md), con sus tres rondas de «Decidido» |
 | «Tú», los osos de la cumbre o los vecinos | [31](docs/campamentos/31-tu-sube-como-oso.md), [47](docs/campamentos/47-los-osos-de-la-cumbre.md), [48](docs/campamentos/48-tu-con-mas-gestos.md), [35](docs/campamentos/35-pueblo-de-los-osos.md), [52](docs/campamentos/52-vecinos-con-oficio.md) |
+| El dibujo, la ropa, los gestos o el motor de los osos | [435, el pueblo](docs/campamentos/435-osos-del-valle.md), [436, la montaña](docs/campamentos/436-los-cuatro-de-la-montana.md) |
 | Qué se mueve en el valle y cuándo | [51, el director](docs/campamentos/51-el-director-del-valle.md), [39b, el tempo](docs/campamentos/39b-el-tempo.md) |
 | Fiestas, temporadas, historias o visitas del pueblo | [40](docs/campamentos/40-el-dia-entero-del-pueblo.md) a [44](docs/campamentos/44-lluvia-y-verano.md), [53c](docs/campamentos/53c-historias-de-varios-dias.md), [54](docs/campamentos/54-la-memoria-del-dia.md), [55](docs/campamentos/55-encuentros-raros.md) |
 | Una meta: paradas, etapas o cumbres | [258, paradas](docs/campamentos/258-paradas-a-tu-ritmo.md), [21-etapas](docs/campamentos/21-etapas-mas-cercanas.md), [83](docs/campamentos/83-mapa-de-metas.md) |
@@ -29,9 +32,10 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 
 ## Stack
 - **Servidor**, `app/server.py`: Flask y SQLite (WAL, `synchronous=FULL`), gunicorn con 2 workers × 4 hilos. Cuentas en `auth.py` y `usuarios.py`; avisos en `push.py` (envío), `avisos.py` (servicio programado) y `ritmo.py` (las mismas reglas que `lib.js`); `backup.py`, `salud.py`, `importar.py` y `recorte.py` (quita comentarios al servir). La lista de rutas con permisos y validaciones está en [docs/operacion.md](docs/operacion.md).
-- **Cliente**, `app/static/`: módulos ES **sin paso de build** (unos 180 archivos). `app.js` es la entrada, `lib.js` las cuentas puras (JSDoc revisado por `tsc`), `montana.js` la escena SVG, `cielo.js` la hora y el calendario, y los `arte-*.js` funciones que devuelven SVG como texto.
-- **Dos motores para el paisaje.** Con «todos» los efectos y GPU, PixiJS 8 pinta la sierra y la roca en un lienzo. La tele, la película, «Esenciales», «Ninguno», el ahorro de datos y los aparatos sin aceleración usan solo SVG. **Un cambio de paisaje se mira en los dos**: `?motor=pixi` y `?motor=svg`.
-- **Una sola librería**: `pixi-valle.js`, generada desde `motor/` con `npm ci --prefix motor && npm run build --prefix motor`. No se edita a mano; el CI comprueba que corresponde a sus dependencias. No hay instalación en producción.
+- **Cliente**, `app/static/`: módulos ES **sin paso de build** (unos 190 archivos). `app.js` es la entrada, `lib.js` las cuentas puras (JSDoc revisado por `tsc`), `montana.js` la escena SVG, `cielo.js` la hora y el calendario, y los `arte-*.js` funciones que devuelven SVG como texto.
+- **Dos motores para el paisaje.** Con «todos» los efectos y GPU, PixiJS 8 pinta la sierra y la roca en un lienzo y a los vecinos del pueblo en otro. La tele, la película, «Esenciales», «Ninguno», el ahorro de datos y los aparatos sin aceleración usan solo SVG. **Un cambio de paisaje se mira en los dos**: `?motor=pixi` y `?motor=svg`.
+- **El valle en 3D** es una elección de cada aparato («Tu cuenta» → Apariencia, o `?valle=3d`), apagada al empezar. Se monta sobre la escena SVG, que se queda de respaldo. [438]
+- **Dos librerías, generadas**: `pixi-valle.js` desde `motor/` (`npm ci --prefix motor && npm run build --prefix motor`) y `valle-3d.js` (Three.js) desde `valle3d/` (`npm ci --prefix valle3d` y, dentro, `node compilar.mjs --app`). No se editan a mano; el CI comprueba que corresponden a su fuente. No hay instalación en producción.
 - **Estilos**: `tipos.css`, `styles.css` y `/inicio.css`, que el servidor saca de `styles.css` (`recorte.estilos_apertura`) para pintar la portada antes. Las reglas nuevas van **antes** de `:root { --fin-estilos: 1; }`, que debe seguir siendo la última.
 - **Antes de pintar** (`<head>`): `tema.js`, `accesibilidad.js`, `efectos.js`, `cielo.js` (con `blocking="render"`) y `errores.js` son scripts clásicos.
 - PWA instalable. `sw.js` es solo para avisos push: **sin evento `fetch` ni caché**. **Cero llamadas a terceros** desde el navegador; las de precio pasan por `_get_json` en el servidor (las pruebas lo simulan).
@@ -64,7 +68,7 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 - **«Qué hay de nuevo»** (`cambios.js`): si el cambio se ve, una entrada **arriba** de `CAMBIOS` con 3 a 6 frases sin tecnicismos. Su `id` se compara como texto y debe quedar por encima del último. La tarjeta enseña solo `CAMBIOS[0]` y cabe entera en 360×640. Lo que solo ve el admin no lleva entrada.
 
 **Código y servir**
-- **Sin paso de build y sin librerías nuevas** en el navegador o la imagen. La única excepción es Pixi. Las de desarrollo van en `tests/package.json`, a versión exacta.
+- **Sin paso de build y sin librerías nuevas** en el navegador o la imagen. Las únicas excepciones son Pixi y Three. Las de desarrollo van en `tests/package.json`, a versión exacta.
 - **CSP estricta, sin scripts ni estilos en línea**: solo CSSOM (`el.style.x =`) y SVG generado por JS. **Nunca `style` en línea, tampoco dentro de un SVG**: los retrasos van por clase o `:nth-child`. Imágenes solo de `'self'`.
 - Un módulo que se importa al abrir lleva su `modulepreload` en `index.html` (y en `login.html` si lo usa); `test_api` comprueba que no falta ni sobra. Lo que se usa poco se pide al abrirlo, con `import(url.href)` y su versión.
 - Un icono nuevo: su `<symbol>` en el sprite de `index.html` **y** en el de `guia.html`, idénticos, y su nombre en `ICONOS`. Un color o icono nuevo se añade también a la guía.
@@ -95,6 +99,12 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 - **El paisaje no se convierte en imágenes** (medido y decidido en el 67c).
 - **El saldo de la tele nunca toca la montaña** (8 px de aire, con cualquier saldo). Si se rompe, se arregla el saldo, no la montaña. [24-tele]
 - Para probar otra hora o día: `localStorage` `libro.hora` (decimal) y `libro.dia` (AAAA-MM-DD). Las pruebas fijan siempre `libro.hora`. El velo nocturno, de 22:00 a 5:00, cambia los colores: para juzgarlos de noche usa las 20.
+
+**El valle en 3D y sus fotos** [438, 441]
+- **Todos los osos son blancos**; el de la izquierda lleva solo su camisita y el chiquitín va sin ropa. La ropa y los objetos van con lo que pasa y se miran por todos los lados: nada que parezca pegado encima.
+- Quién manda en la plaza: la meta cruzada, el turno del calendario, el ánimo del precio, la vida diaria. El precio nunca afea el valle. De 22:00 a 4:30 la plaza descansa.
+- **Nadie le tapa la cara a otro** ni comparte sitio. Un guion nuevo lleva su ficha en `docs/valle-3d-guiones.md`.
+- Una foto se hace con `valle3d/postales.mjs`, `retratos.mjs` o `lugares.mjs` y `fotos.py`, y su toma se guarda en su lista `.json`. Un `background:` con id pisa la foto: usa `background-color`.
 
 **Datos y servidor**
 - **Migraciones** (hoy 27): una nueva AL FINAL con el número siguiente, **idempotente** y con su prueba. Nunca se editan ni reordenan las anteriores. [08]
@@ -134,7 +144,7 @@ BLOQUE='campamento 72:' node tests/test_ui.mjs   # un solo bloque
 
 - Sueltas: `python tests/test_api.py`, `node tests/test_lib.mjs`, `cd tests && npx tsc -p tsconfig.json`, `npx --prefix tests biome check app/static tests` (0 avisos).
 - `tests/servidor_prueba.py <puerto> <escenario>` levanta la app con datos ficticios (`hoy`, `anio`, `largo`, `ballena`, `milbtc`, `mil`, `miles`, `vacio`, `sinprecio`, `sinhist`…) y las cuentas Daf3r (admin) y Ana (lectora).
-- **CI** (`.github/workflows/`): `pruebas.yml` en cada PR y en `main`; `semanal.yml`, los lunes, con el barrido completo; `version.yml`. Los trabajos «Dependencias» y «Regresión visual» son informativos. Un push nuevo cancela la corrida anterior: **agrupa los cambios**.
+- **CI** (`.github/workflows/`): `pruebas.yml` en cada PR y en `main`; `semanal.yml`, los lunes, con el barrido completo; `version.yml`. Los trabajos «Dependencias» y «Regresión visual» son informativos. Un push nuevo cancela la corrida anterior: **agrupa los cambios**. Una prueba suelta nueva se apunta en `tests/expediciones.mjs` con lo que tarda, no en el flujo.
 - Aquí no se puede probar: iPhone y tele reales, Safari de iOS, el envío real de push, Caddy ni Cloudflare. El recorrido pendiente está en [docs/pruebas-aparatos.md](docs/pruebas-aparatos.md).
 
 ## Producción (completo en [docs/operacion.md](docs/operacion.md), «Producción»)
@@ -162,8 +172,10 @@ Lo marcado «Decidido … no se vuelve a preguntar» en un documento **no se vue
 
 **Descartado en noviembre y hecho después.** Está en la app y no es un error: el Anuario, el cuaderno de avistamientos, la cubierta de privacidad, los sonidos, el presupuesto por mes, las postales, los patos, las golondrinas, el arcoíris, el cafetal, las alfombras de Semana Santa, la carga de módulos al pedirlos (`import(url.href)`) y `content-visibility`.
 
-## Estado (22 dic 2026)
-- En `main`, hasta el campamento 434: la [decimoctava expedición](docs/decimoctava-expedicion.md) y los [siete arreglos para el monitor](docs/campamentos/434-pulido-del-monitor.md). El 434 arregló también el CI de `main`, en rojo desde el 433: `minicab.js` leía el primer aviso del observador en vez del último.
+## Estado (23 dic 2026)
+- En `main`, hasta el campamento 463: los osos con dibujo nuevo ([435](docs/campamentos/435-osos-del-valle.md), [436](docs/campamentos/436-los-cuatro-de-la-montana.md)), [la luz del valle (437)](docs/campamentos/437-la-luz-del-valle.md) y, del 438 al 463, el valle en 3D y los menús nuevos ([438](docs/campamentos/438-el-valle-en-3d.md), [441](docs/campamentos/441-la-app-con-el-valle-en-3d.md)). El 3D viene apagado: cada quien lo enciende en «Tu cuenta», en Apariencia.
+- **Lo siguiente**, elegido por el dueño el 23 dic 2026: que los ositos caminen de una escena a otra. El orden completo está en [docs/proxima-version.md](docs/proxima-version.md).
+- El paisaje redibujado (`docs/pulido-visual/valle-nuevo/`) está en pausa: el dueño prefiere la escena de hoy, mejorada.
 - El dueño usa la app sobre todo en un monitor de 1920 × 1080: lo nuevo se mira primero ahí y después en el teléfono.
 - PR de Dependabot abiertos: #20 y #21 (acciones de GitHub) y #22 (Playwright 1.65), ya superado porque el repositorio usa una versión más nueva.
 - Lo que solo puede hacer el dueño (iPhone, tele, Cloudflare, restauración de ensayo) está en [docs/pendientes.md](docs/pendientes.md).

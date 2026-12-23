@@ -222,26 +222,4 @@ export const grabados = `
     <use href="#tvf-lucero" x="135" y="71"/><use href="#tvf-lucero" x="40" y="24"/>
     <path fill="#ffbe47" d="m14 15 6 8-4 3-7-10zm125 34 11-6 2 6-11 4ZM31 49l-4 4-7-8 5-3Z"/>
   </symbol>
-  <symbol id="tv-arropados" viewBox="0 0 344 156">
-    <defs>
-      <g id="tv-cachorro">
-        <path fill="#96644b" stroke="#dba875" stroke-width="5" d="M-47-25a14 14 0 1 0 28 0 14 14 0 1 0-28 0m66 0a14 14 0 1 0 28 0 14 14 0 1 0-28 0"/>
-        <path fill="currentColor" stroke="#ce976d" stroke-width="2" d="M-47 5C-47-53 45-55 47 5Q48 40 0 40T-47 5Z"/>
-        <path fill="#fff2d9" d="M-28 19Q-28 4 0 6T28 19Q27 36 0 36T-28 19"/>
-        <path fill="#e68e67" d="M-41 12a7 3 0 1 0 14 0 7 3 0 1 0-14 0m68 0a7 3 0 1 0 14 0 7 3 0 1 0-14 0"/>
-        <path fill="none" stroke="#352334" stroke-width="3.6" stroke-linecap="round" d="M-28 3q6 7 13 0m30 0q7 7 13 0m-37 16q4 4 9-2 5 6 9 2M0 17v-4"/>
-        <path fill="#392938" d="M-7 10q7-6 14 0 0 4-7 5-7-2-7-5Z"/>
-      </g>
-    </defs>
-    <path fill="#485d7a" d="M16 81Q-4 17 50 33Q98 31 146 8L215 18Q278 36 303 33Q344 29 329 90Z"/>
-    <path fill="#344666" d="M18 61Q44 39 96 48Q134 10 191 21L270 45Q302 37 328 69L312 109H38Z"/>
-    <use href="#tv-cachorro" transform="translate(172 57) scale(1.26)" color="#f5daba"/>
-    <use href="#tv-cachorro" transform="translate(77 73) rotate(-11)" color="#ffd89e"/>
-    <use href="#tv-cachorro" transform="translate(265 75) rotate(11) scale(.94)" color="#ffe6ba"/>
-    <path fill="#376884" d="M19 103Q3 66 37 85Q84 112 130 86Q170 65 209 87Q257 112 312 82Q343 70 320 117L309 139Q161 161 32 141Z"/>
-    <path fill="none" stroke="#72aeb4" stroke-width="9" stroke-linecap="round" d="M22 87Q84 112 130 87Q171 69 213 89Q267 112 320 85"/>
-    <path stroke="#e4b371" fill="none" stroke-width="3" d="M31 112l14 14 18-11 16 16 15-14 16 13 21-21 14 13 27-26 26 26 14-13 22 21 16-13 15 14 17-15 17 10 14-14M55 137Q192 146 286 137"/>
-    <path fill="#ffcf86" d="M172 107l12 12-12 12-12-12Zm-92 2 5 6-5 6-6-6Zm186 0 6 6-6 6-6-6Z"/>
-    <path fill="#f9d3a5" stroke="#d29371" stroke-width="2" d="M107 90a11 9 0 1 0 22 0 11 9 0 1 0-22 0M213 90a11 9 0 1 0 22 0 11 9 0 1 0-22 0"/>
-    <path fill="#fdcc74" d="M44 7l3 8 7 2-7 2-3 8-2-8-7-2 7-2Zm244 3 2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM13 34l2 4 5 2-5 2-2 5-2-5-4-2 4-2Z"/>
-  </symbol>`;
+`;

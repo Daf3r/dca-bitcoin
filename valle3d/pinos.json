@@ -1,0 +1,12 @@
+[
+  {"nombre": "pino-0-dia", "osos": [{"quien": "bosque:0"}], "vista": {"an": 240, "al": 354, "x": 0, "y": 55, "d": 334.6, "gira": 0.0, "noche": false}},
+  {"nombre": "pino-1-dia", "osos": [{"quien": "bosque:1"}], "vista": {"an": 240, "al": 354, "x": 0, "y": 55, "d": 334.6, "gira": 0.0, "noche": false}},
+  {"nombre": "pino-2-dia", "osos": [{"quien": "bosque:2"}], "vista": {"an": 240, "al": 354, "x": 0, "y": 55, "d": 334.6, "gira": 0.0, "noche": false}},
+  {"nombre": "pino-3-dia", "osos": [{"quien": "bosque:3"}], "vista": {"an": 240, "al": 354, "x": 0, "y": 55, "d": 334.6, "gira": 0.0, "noche": false}},
+  {"nombre": "pino-4-dia", "osos": [{"quien": "bosque:4"}], "vista": {"an": 240, "al": 354, "x": 0, "y": 55, "d": 334.6, "gira": 0.0, "noche": false}},
+  {"nombre": "pino-0-noche", "osos": [{"quien": "bosque:0"}], "vista": {"an": 240, "al": 354, "x": 0, "y": 55, "d": 334.6, "gira": 0.0, "noche": true}},
+  {"nombre": "pino-1-noche", "osos": [{"quien": "bosque:1"}], "vista": {"an": 240, "al": 354, "x": 0, "y": 55, "d": 334.6, "gira": 0.0, "noche": true}},
+  {"nombre": "pino-2-noche", "osos": [{"quien": "bosque:2"}], "vista": {"an": 240, "al": 354, "x": 0, "y": 55, "d": 334.6, "gira": 0.0, "noche": true}},
+  {"nombre": "pino-3-noche", "osos": [{"quien": "bosque:3"}], "vista": {"an": 240, "al": 354, "x": 0, "y": 55, "d": 334.6, "gira": 0.0, "noche": true}},
+  {"nombre": "pino-4-noche", "osos": [{"quien": "bosque:4"}], "vista": {"an": 240, "al": 354, "x": 0, "y": 55, "d": 334.6, "gira": 0.0, "noche": true}}
+]

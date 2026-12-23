@@ -108,16 +108,14 @@ try {
   });
   await p.clock.setFixedTime(new Date('2026-12-12T20:12:00Z'));
   await abrir('/?motor=svg#tv');
+  // La plaza se viste del 1 de diciembre al 6 de enero, y la noche también.
   const temporadas=await p.evaluate(async()=>{
-    const {laminaSala,paisajeDeFecha}=await import(document.querySelector('link[rel=modulepreload][href^="/sala.js"]').href);
-    return ['2026-11-30','2026-12-01','2027-01-06','2027-01-07'].map(dia=>{
-      const kiosco=laminaSala({kiosco:true,dia});
-      const lago=paisajeDeFecha(dia,21).html;
-      const veces=(obra,nombre)=>obra.split(nombre).length-1;
-      return [veces(kiosco,'sl-vecino'),veces(lago,'sl-vecino'),veces(kiosco,'po-gorro'),veces(lago,'po-gorro')];
-    });
+    const {laminaSala}=await import(document.querySelector('link[rel=modulepreload][href^="/sala.js"]').href);
+    return ['2026-11-30','2026-12-01','2027-01-06','2027-01-07'].map(dia=>
+      [laminaSala({kiosco:true,dia}),laminaSala({franja:'noche',h:21,dia})].map(obra=>/foto-(fondo-[a-z-]+)/.exec(obra)[1]).join(' '));
   });
-  assert.deepEqual(temporadas,[[2,1,0,0],[2,1,2,1],[2,1,2,1],[2,1,0,0]]);
+  const conLuces='fondo-azul-navidad fondo-noche-navidad';
+  assert.deepEqual(temporadas,['fondo-azul fondo-noche',conLuces,conLuces,'fondo-azul fondo-noche']);
   // Girar con el valle, el álbum y el marco automático. Las ventanas
   // normales no reservan el espacio de la cámara ni de los gestos del móvil.
   const cdp=b.browserType().name()==='chromium'?await p.context().newCDPSession(p):null;
@@ -224,7 +222,7 @@ try {
   await p.waitForSelector('html[data-tv-duerme] #tvn-caja svg.oso-pose-duermen');
   const manta=await p.locator('#tvn-caja svg.oso-pose-duermen').evaluate(e=>{
     const r=e.getBoundingClientRect();
-    return r.left>=0 && r.top>=0 && r.right<=innerWidth && r.bottom<=innerHeight && e.getBBox().width>0 && e.getAnimations({subtree:true}).length===0;
+    return r.left>=0 && r.top>=0 && r.right<=innerWidth && r.bottom<=innerHeight && getComputedStyle(e).backgroundImage.includes('oso-duermen.webp') && r.width>90 && e.getAnimations({subtree:true}).length===0;
   });
   assert.ok(manta,'la familia duerme bajo la manta y cabe en pantalla');
   await cerrar();

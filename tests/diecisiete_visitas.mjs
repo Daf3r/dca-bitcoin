@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
+import { tocarAjuste } from './cuenta.mjs';
 
 const srv=await servidor('anio'), b=await chromium.launch();
 try {
@@ -72,7 +73,7 @@ try {
   await p.click('#pr-abrir');
   await p.waitForSelector('#s-sats');
   await p.click('#cuenta-btn');
-  await p.click('#dc-tv');
+  await tocarAjuste(p, '#dc-tv');
   await p.waitForFunction(()=>!!document.fullscreenElement && document.documentElement.hasAttribute('data-tv'));
   assert.ok(await p.isVisible('#s-sats'));
   assert.match(await p.getAttribute('#tv-salir','aria-label'),/pantalla completa/);
@@ -116,7 +117,7 @@ try {
   await p.click('#pr-abrir');
   await p.waitForSelector('#s-sats');
   await p.click('#cuenta-btn');
-  await p.click('#dc-tv');
+  await tocarAjuste(p, '#dc-tv');
   await p.waitForFunction(()=>!!document.fullscreenElement);
   await p.click('#tv-album');
   await p.waitForSelector('#tv-mando');

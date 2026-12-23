@@ -1,5 +1,7 @@
 # Campamento 61 · Pruebas rápidas
 
+> **Cambiado el 23 dic 2026.** El reparto del CI que cuenta este documento (tres trabajos de navegador con dos sextas cada uno y las pruebas sueltas detrás) ya no es el que corre: uno llegó a los 40 minutos y se cortó. El de ahora está en [operacion.md](../operacion.md) y en `tests/expediciones.mjs`.
+
 Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md). Cómo se prueba, entero: [operacion.md](../operacion.md), «Pruebas rápidas».
 
 El dueño notó que las comprobaciones tardaban cada vez más. Encargo: acortar la verificación local y la del CI **sin quitar cobertura ni

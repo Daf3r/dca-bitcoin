@@ -7,7 +7,7 @@ export { pintarLinea, pintarMinicab, pintarPrecio, anchoCifra } from './saldo.js
 import { avanceEnTexto, escalaFiesta, MS_FIESTA, acentoDe, aniversario, cumpleHoy, efemeride, lluviaEstrellas, cruzo1Btc, entero, etapaCelebrada, nombreHito, rangoEtapa, numCorto, tramoEtapas, satsCorto, textoMeta } from './lib.js';
 import { pintarAnillo } from './anillo.js';
 import { actualizarRuta, abrirRuta } from './ruta.js';
-import { lugarDeParada, postalParada } from './arte-paradas.js';
+import { lugarDeParada, tramoVivo } from './arte-paradas.js';
 import { plazoCercano } from './rumbo.js';
 import { avisar } from './avisar.js';
 import { pintarFavicon } from './favicon.js';
@@ -247,6 +247,7 @@ export function pintarMontana(animar, desde, festejo = null) {
 }
 
 function iniciarSubida(inicio, animar, festejo) {
+  document.dispatchEvent(new CustomEvent('libro:montana', { detail: inicio })); // (438) el valle en 3D sigue al mismo saldo
   let f = null;
   if (festejo && R.sats > festejo.antes) {
     // La celebración va en proporción (campamento 21): una etapa intermedia sube como una compra (su marca se enciende al pasar y la
@@ -350,7 +351,7 @@ function prepararPueblos(lista,lectura) {
   if (vistaDePueblos!==clave) {
     vistaDePueblos=clave;
     const foco=zona.contains(document.activeElement) && document.activeElement.value;
-    dibujo.innerHTML=lista.map(p=>postalParada(p)).join('');
+    dibujo.innerHTML=lista.map(tramoVivo).join('');
     zona.replaceChildren(...lista.map((p,i)=>{
       const b=document.createElement('button');
       b.type='button';

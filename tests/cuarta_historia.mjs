@@ -44,6 +44,7 @@ try {
       await p.click('#'+btn);
       await p.waitForSelector('#gb-vista canvas');
       await comprobarDialogo('d-grabado',btn==='dh-estaciones'?'Cuatro estaciones':'Dos bosques');
+      await p.waitForSelector('#gb-guardar:enabled');
       const v=await p.locator('#gb-vista canvas').evaluate(c=>[c.width,c.height,c.getAttribute('aria-label')]);
       assert.deepEqual(v.slice(0,2),[w,h]);
       assert.doesNotMatch(v[2],/\d|sats|BTC|Daf3r|Ana/);
@@ -66,7 +67,7 @@ try {
       await p.click('#gb-cerrar');
       await p.waitForSelector('#gb-vista canvas',{state:'detached'});
     };
-    await postal('dh-estaciones','estaciones-del-valle',1600,3292);
+    await postal('dh-estaciones','estaciones-del-valle',...(width===1440?[3172,1660]:[1600,3292]));
     await p.click('#dh-comparar');
     await p.waitForSelector('#db-regla');
     await comprobarDialogo('d-bosques','Dos años en el valle');

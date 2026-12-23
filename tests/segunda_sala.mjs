@@ -18,7 +18,7 @@ try{
   await foto('103-lago');
   await tecla('Enter');
   await p.waitForSelector('html[data-sala-pausa]');
-  assert.equal(await p.locator('.sl-barca').evaluate(e=>e.getAnimations()[0]?.playState),'paused');
+  assert.equal(await p.locator('#tvm-lienzo > .foto').evaluate(e=>e.getAnimations()[0]?.playState),'paused');
   await tecla('ArrowLeft');
   await p.waitForSelector('.sl-fiesta');
   assert.equal(await p.innerText('#tvm-t'),'Mercado navideño');
@@ -34,9 +34,9 @@ try{
   assert.equal(await p.innerText('#tvm-t'),'Año Nuevo');
   await tecla('ArrowRight');
   await p.waitForSelector('.sl-lago');
-  assert.equal(await p.innerText('#tvm-t'),'La bahía dormida');
+  assert.equal(await p.innerText('#tvm-t'),'El farol del pescador');
   await foto('103-luna');
-  for (const [h,t] of [[6,'Primeras luces'],[12,'El embarcadero']]){
+  for (const [h,t] of [[6,'El tren del alba'],[12,'Toda la montaña']]){
     await p.evaluate(h=>localStorage.setItem('libro.hora',h),h);
     await tecla('ArrowLeft');
     await tecla('ArrowRight');

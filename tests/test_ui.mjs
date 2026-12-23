@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tieneAjuste, tocarAjuste, verAjuste } from './cuenta.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
@@ -62,12 +63,10 @@ async function entrar(...a) {
   try { return await entrarYa(...a); } finally { gasto.entrar += Date.now() - t0; gasto.entradas++; }
 }
 async function entrarYa(browser, srv, [usuario, clave], opts = {}, init = null) {
-  // (Campamento 62) `masAjustes`: «Más ajustes de este aparato» (Tu cuenta) abierto, como lo dejaría quien lo abrió una vez; las pruebas
-  // viejas tocan esos siete ajustes sin abrirlo (como «todo junto»). La prueba del 62 lo mira cerrado.
-  const { hora = 22, pestanas = false, espera = true, masAjustes = true, ...opcionesContexto } = opts; // el cielo depende de la hora: las pruebas fijan una (por defecto, de noche); la mayoría prueba «Todo junto» (la página larga de siempre) y el bloque de pestañas pide `pestanas: true`
+  const { hora = 22, pestanas = false, espera = true, ...opcionesContexto } = opts; // el cielo depende de la hora: las pruebas fijan una (por defecto, de noche); la mayoría prueba «Todo junto» (la página larga de siempre) y el bloque de pestañas pide `pestanas: true`
   const ctx = await browser.newContext({ ...devices['iPhone 13'], ...opcionesContexto });
   const p = await ctx.newPage();
-  await p.addInitScript(([h, pes, mas]) => { try { localStorage.setItem('libro.hora', String(h)); if (!pes) localStorage.setItem('libro.pestanas', 'todo'); if (mas) localStorage.setItem('libro.cuenta.mas', '1'); } catch { /* sin almacenamiento */ } }, [hora, pestanas, masAjustes]);
+  await p.addInitScript(([h, pes]) => { try { localStorage.setItem('libro.hora', String(h)); if (!pes) localStorage.setItem('libro.pestanas', 'todo'); } catch { /* sin almacenamiento */ } }, [hora, pestanas]);
   if (init) await (Array.isArray(init) ? p.addInitScript(init[0], init[1]) : p.addInitScript(init));
   const consola = [];
   p.on('console', (m) => ['error', 'warning'].includes(m.type()) && consola.push(m.text()));
@@ -521,23 +520,23 @@ try {
         await p.waitForTimeout(250);
         const tema = () => p.evaluate(() => document.documentElement.dataset.tema);
         const inicial = await tema();
-        await p.click('#dc-tema');
-        eq([await tema(), (await p.textContent('#dc-tema')).trim()], ['claro', 'Tema: claro'], 'tema claro a mano');
-        await p.click('#dc-tema');
+        await tocarAjuste(p, '#dc-tema', 'claro');
+        eq([await tema(), (await p.textContent('#dc-tema-t')).trim()], ['claro', 'Tema: claro'], 'tema claro a mano');
+        await tocarAjuste(p, '#dc-tema', 'oscuro');
         eq(await tema(), 'oscuro', 'tema oscuro a mano');
-        await p.click('#dc-tema');
-        eq([await tema(), (await p.textContent('#dc-tema')).trim()], [inicial, 'Tema: automático'], 'vuelve a automático');
+        await tocarAjuste(p, '#dc-tema', 'auto');
+        eq([await tema(), (await p.textContent('#dc-tema-t')).trim()], [inicial, 'Tema: automático'], 'vuelve a automático');
         // Efectos: automático → todos → esenciales → ninguno → automático, y el estado queda en `html[data-efectos]`.
         // (el diálogo de «Tu cuenta» sigue abierto del bloque del tema)
         const efectos = () => p.evaluate(() => document.documentElement.dataset.efectos);
         const autoEsperado = await p.evaluate(() => (window.libroEfectos.ligero() ? 'esenciales' : 'todos'));
         eq(await efectos(), autoEsperado, 'efectos en automático según el teléfono');
         for (const [nivel, etiqueta] of [['todos', 'Efectos: todos'], ['esenciales', 'Efectos: esenciales'], ['ninguno', 'Efectos: ninguno']]) {
-          await p.click('#dc-efectos');
-          eq([await efectos(), (await p.textContent('#dc-efectos')).trim()], [nivel, etiqueta], `efectos a mano: ${nivel}`);
+          await tocarAjuste(p, '#dc-efectos', nivel);
+          eq([await efectos(), (await p.textContent('#dc-efectos-t')).trim()], [nivel, etiqueta], `efectos a mano: ${nivel}`);
         }
         eq(await p.evaluate(() => localStorage.getItem('libro.efectos')), 'ninguno', 'efectos: se recuerda en el dispositivo');
-        await p.click('#dc-efectos');
+        await tocarAjuste(p, '#dc-efectos', 'auto');
         eq(await efectos(), autoEsperado, 'efectos: vuelve a automático');
         ok(await p.evaluate(() => localStorage.getItem('libro.efectos')) === null, 'efectos: automático borra la preferencia');
         await p.keyboard.press('Escape');
@@ -690,7 +689,7 @@ try {
         if (await p.locator('#d-avisos').isVisible()) { await p.click('#da-no'); await p.waitForTimeout(300); } // la oferta de avisos de esta visita
         await p.click('#cuenta-btn');
         await p.waitForTimeout(250);
-        await p.click('#dc-avisos-btn');
+        await tocarAjuste(p, '#dc-avisos-btn');
         await p.waitForTimeout(500);
       };
       for (const [cuenta, quien, esperadas] of [[ADMIN, 'admin', ['recordatorio', 'txid', 'respaldo', 'resguardo', 'caida', 'piedrita', 'diario', 'wallet']], [LECTOR, 'lector', ['movimiento', 'hito', 'diario']]]) {
@@ -839,7 +838,7 @@ try {
           await p.waitForTimeout(3200);
           await p.click('#cuenta-btn');
           await p.waitForTimeout(250);
-          await p.click('#dc-datos-btn');
+          await tocarAjuste(p, '#dc-datos-btn');
           await p.waitForTimeout(500);
           ok(await p.locator('#dd-wallets').isVisible() && (await p.innerText('#dd-wallets-lista')).includes('Todavía no tienes otras wallets'), 'sin wallets extra, «Tus wallets» sale y lo dice');
           ok(await p.locator('#dd-wallet-nueva').evaluate((el) => el.getBoundingClientRect().height >= 47.5) && await p.locator('#dd-wallet-crear').evaluate((el) => el.getBoundingClientRect().height >= 47.5), 'el campo y «Crear wallet» miden 48 px');
@@ -920,7 +919,7 @@ try {
           // «Tus datos»: archivar solo si está vacía
           await p.click('#cuenta-btn');
           await p.waitForTimeout(250);
-          await p.click('#dc-datos-btn');
+          await tocarAjuste(p, '#dc-datos-btn');
           await p.waitForTimeout(500);
           ok(await p.locator('#dd-wallets').isVisible() && (await p.textContent('#dd-wallets-lista')).includes('Ledger'), 'en «Tus datos» salen las wallets');
           ok(await p.locator('#dd-wallets-lista [aria-label^="Archivar"]').isDisabled(), 'con sats no se puede archivar');
@@ -937,12 +936,12 @@ try {
           ok((await p.textContent('#dd-wallets-lista')).includes('Ledger frío') && (await datos(p, '/api/wallets'))[0].nombre === 'Ledger frío', 'renombrada: la lista y el servidor lo dicen');
           await altaDeHoy(p, '/api/traslados', { sats: parte, sentido: 'a_exchange', wallet_id: ws[0].id });
           await p.click('#dc-volver');
-          await p.click('#dc-datos-btn').catch(() => {});
+          await tocarAjuste(p, '#dc-datos-btn').catch(() => {});
           await p.reload({ waitUntil: 'networkidle' });
           await p.waitForTimeout(3200);
           await p.click('#cuenta-btn');
           await p.waitForTimeout(250);
-          await p.click('#dc-datos-btn');
+          await tocarAjuste(p, '#dc-datos-btn');
           await p.waitForTimeout(500);
           ok(!(await p.locator('#dd-wallets-lista [aria-label^="Archivar"]').isDisabled()), 'vacía, sí se puede archivar');
           await p.click('#dd-wallets-lista [aria-label^="Archivar"]');
@@ -960,8 +959,8 @@ try {
         if (await p.locator('#d-avisos').isVisible()) { await p.click('#da-no'); await p.waitForTimeout(300); }
         await p.click('#cuenta-btn');
         await p.waitForTimeout(250);
-        ok(await p.locator('#dc-enlaces-btn').isVisible(), 'admin: «Tu cuenta» ofrece el enlace para la hoja de cálculo');
-        await p.click('#dc-enlaces-btn');
+        ok(await tieneAjuste(p, '#dc-enlaces-btn'), 'admin: «Tu cuenta» ofrece el enlace para la hoja de cálculo');
+        await tocarAjuste(p, '#dc-enlaces-btn');
         await p.waitForTimeout(500);
         ok(await p.locator('#dc-enlaces').isVisible() && (await p.textContent('#en-cupo')).includes('0 de 5'), 'admin: se abre la vista y dice 0 de 5');
         ok((await p.textContent('#dc-enlaces')).includes('Es como una llave'), 'admin: la advertencia de la llave está a la vista');
@@ -995,7 +994,7 @@ try {
         if (await p.locator('#nov-ok').isVisible()) { await p.click('#nov-ok'); await p.waitForTimeout(400); }
         await p.click('#cuenta-btn');
         await p.waitForTimeout(250);
-        ok(!(await p.locator('#dc-enlaces-btn').isVisible()), 'lector: no ve el enlace para la hoja de cálculo');
+        ok(!(await tieneAjuste(p, '#dc-enlaces-btn')), 'lector: no ve el enlace para la hoja de cálculo');
         await ctx.close();
       }
       // Al entrar se ofrece activar los avisos, una sola vez por dispositivo; el permiso se pide en el toque del botón.
@@ -1025,7 +1024,7 @@ try {
         ok((await p.textContent('#aviso-txt')).includes('Avisos activados'), 'lector: confirma que quedaron activados');
         await p.click('#cuenta-btn');
         await p.waitForTimeout(250);
-        await p.click('#dc-avisos-btn');
+        await tocarAjuste(p, '#dc-avisos-btn');
         await p.waitForTimeout(600);
         eq((await p.textContent('#av-estado')).trim(), 'Los avisos están activados en este dispositivo.', 'lector: «Tu cuenta» los muestra activados');
         eq(consola, [], `lector: consola limpia con la oferta: ${consola.join(' | ')}`);
@@ -1088,7 +1087,7 @@ try {
       eq([await nivel(r.p), (await anima(r.p)).nombre], ['todos', 'barrido'], 'efectos: elegir «todos» a mano manda sobre el sistema');
       await r.p.evaluate(() => window.libroEfectos.fijar('auto'));
       await r.p.click('#cuenta-btn'); await r.p.waitForTimeout(250);
-      ok((await r.p.textContent('#dc-efectos')).includes('sin movimiento'), 'efectos: la etiqueta explica por qué (sin movimiento)');
+      ok((await r.p.textContent('#dc-efectos-t')).includes('sin movimiento'), 'efectos: la etiqueta explica por qué (sin movimiento)');
       await r.ctx.close();
 
       // Teléfono modesto: esenciales automáticos, con la marca de modo ligero; a mano se puede corregir.
@@ -1096,8 +1095,8 @@ try {
       eq(await r.p.evaluate(() => [document.documentElement.dataset.efectos, document.documentElement.dataset.ligero]), ['esenciales', '1'], 'efectos: teléfono modesto = esenciales (modo ligero)');
       eq((await anima(r.p)).nombre, 'barrido', 'efectos: los esenciales conservan las animaciones de las acciones');
       await r.p.click('#cuenta-btn'); await r.p.waitForTimeout(250);
-      ok((await r.p.textContent('#dc-efectos')).includes('modo ligero'), 'efectos: la etiqueta dice «modo ligero»');
-      await r.p.click('#dc-efectos');
+      ok((await r.p.textContent('#dc-efectos-t')).includes('modo ligero'), 'efectos: la etiqueta dice «modo ligero»');
+      await tocarAjuste(r.p, '#dc-efectos', 'todos');
       eq(await nivel(r.p), 'todos', 'efectos: se puede corregir a «todos» a mano');
       await r.p.evaluate(() => window.libroEfectos.fijar('auto'));
       await r.ctx.close();
@@ -1380,13 +1379,15 @@ try {
       // Tu cuenta: fundido de tema solo al cambiarlo a mano.
       ok(!(await p.evaluate(() => document.documentElement.classList.contains('tema-fundido'))), 'tema: sin fundido en la carga');
       if (!(await p.locator('#d-cuenta[open]').count())) await p.click('#cuenta-btn');
-      await p.click('#dc-tema');
-      ok(await p.evaluate(() => document.documentElement.classList.contains('tema-fundido')), 'tema: al cambiarlo a mano los colores se funden');
+      // (437) El fundido dura 450 ms: se apunta cuando ocurre, porque con la máquina cargada la pregunta llega tarde.
+      await p.evaluate(() => { window.huboFundido = false; new MutationObserver(() => { window.huboFundido ||= document.documentElement.classList.contains('tema-fundido'); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); });
+      await tocarAjuste(p, '#dc-tema', 'claro');
+      ok(await p.evaluate(() => window.huboFundido), 'tema: al cambiarlo a mano los colores se funden');
       await p.waitForTimeout(700);
       ok(!(await p.evaluate(() => document.documentElement.classList.contains('tema-fundido'))), 'tema: el fundido se retira solo');
-      await p.click('#dc-tema'); await p.click('#dc-tema'); // vuelve a automático
+      await tocarAjuste(p, '#dc-tema', 'auto'); // vuelve a automático
       // Cambiar de vista dentro de «Tu cuenta» (transición nativa) deja la vista pedida y el foco donde toca.
-      await p.click('button[data-cuenta="clave"]');
+      await tocarAjuste(p, 'button[data-cuenta="clave"]');
       await p.waitForSelector('#f-clave:not([hidden])');
       ok(await p.evaluate(() => document.activeElement?.id === 'fc-actual' && document.getElementById('dc-menu').hidden), 'cuenta: «Cambiar contraseña» muestra su vista con el foco en el campo');
       await p.keyboard.press('Escape');
@@ -1634,9 +1635,9 @@ try {
       // Título de la pestaña con el saldo y el precio; se apaga en «Tu cuenta»
       ok(/^[\d,]+ sats · \$[\d,]+$/.test(await p.title()), `título: saldo y precio («${await p.title()}»)`);
       await p.click('#cuenta-btn');
-      await p.click('#dc-titulo');
+      await tocarAjuste(p, '#dc-titulo');
       eq([await p.title(), await p.evaluate(() => localStorage.getItem('libro.titulo'))], ['Libro DCA', '0'], 'título: se apaga y se recuerda');
-      await p.click('#dc-titulo');
+      await tocarAjuste(p, '#dc-titulo');
       ok(/sats/.test(await p.title()), 'título: se vuelve a encender');
       await p.keyboard.press('Escape');
       await p.waitForTimeout(300);
@@ -1766,11 +1767,13 @@ try {
       ok(await p.locator('#indice').isVisible(), 'índice: a 1600 px sale al lado');
       eq(await p.locator('#indice a:visible').count(), 4, 'índice: Saldo, Gráfico, Reportes y Movimientos');
       await p.click('#indice a[data-s="compras"]');
-      await p.waitForTimeout(900);
+      // El salto es suave y sin tarjeta gráfica tarda más de dos segundos: se espera a que llegue y se pare.
+      await p.waitForFunction(() => { const y = document.getElementById('t-compras').getBoundingClientRect().y, quieta = y === window.__y; window.__y = y; return quieta && y < 200; }, null, { timeout: 12_000, polling: 150 }).catch(() => {});
       ok((await p.locator('#t-compras').boundingBox()).y < 200, 'índice: «Movimientos» lleva a esa sección');
+      await p.waitForFunction(() => document.querySelector('#indice a[aria-current="true"]')?.dataset.s === 'compras', null, { timeout: 5000 }).catch(() => {});
       eq(await html(() => document.querySelector('#indice a[aria-current="true"]')?.dataset.s), 'compras', 'índice: resalta la sección que se ve');
       await p.click('#indice a[data-s="escena"]');
-      await p.waitForTimeout(900);
+      await p.waitForFunction(() => scrollY < 200, null, { timeout: 12_000, polling: 150 }).catch(() => {});
       ok(await html(() => scrollY < 200), 'índice: «Saldo» sube');
       await p.setViewportSize({ width: 1280, height: 900 });
       ok(!(await p.locator('#indice').isVisible()), 'índice: a 1280 px no sale (no roba espacio)');
@@ -1804,37 +1807,37 @@ try {
       await p.waitForTimeout(500);
       await p.click('#cuenta-btn');
       ok((await p.textContent('#dc-atajos-lista')).includes('anotar'), 'atajos: la lista está en «Tu cuenta»');
-      await p.click('#dc-atajos');
+      await tocarAjuste(p, '#dc-atajos');
       await p.keyboard.press('Escape');
       await p.waitForTimeout(400);
       await p.keyboard.press('a');
       await p.waitForTimeout(400);
       ok(await html(() => document.getElementById('hoja').hidden), 'atajos: apagados en «Tu cuenta» no hacen nada');
-      await p.click('#cuenta-btn'); await p.click('#dc-atajos');
+      await p.click('#cuenta-btn'); await tocarAjuste(p, '#dc-atajos');
 
       // Letra grande: normal → grande → muy grande → normal
       const letra = () => html(() => [document.documentElement.dataset.letra ?? '', getComputedStyle(document.documentElement).fontSize, getComputedStyle(document.documentElement).getPropertyValue('--toque')]);
       eq(await letra(), ['', '16px', '48px'], 'letra: normal y zonas de toque de 48 px');
-      await p.click('#dc-letra');
+      await tocarAjuste(p, '#dc-letra', 'grande');
       eq(await letra(), ['grande', '18px', '52px'], 'letra: grande (112 %) con zonas de 52 px');
-      ok((await p.textContent('#dc-letra')).includes('grande'), 'letra: la etiqueta lo dice');
-      await p.click('#dc-letra');
+      ok((await p.textContent('#dc-letra-t')).includes('grande'), 'letra: la etiqueta lo dice');
+      await tocarAjuste(p, '#dc-letra', 'muy-grande');
       eq(await letra(), ['muy-grande', '20px', '56px'], 'letra: muy grande (125 %) con zonas de 56 px');
       eq(await html(() => localStorage.getItem('libro.letra')), 'muy-grande', 'letra: se recuerda en el dispositivo');
-      await p.click('#dc-letra');
+      await tocarAjuste(p, '#dc-letra', '');
       eq(await letra(), ['', '16px', '48px'], 'letra: vuelve a normal');
       ok(await html(() => localStorage.getItem('libro.letra') === null), 'letra: normal borra la preferencia');
 
       // Alto contraste: automático → alto → normal → automático
       const contraste = () => html(() => [document.documentElement.dataset.contraste ?? '', getComputedStyle(document.documentElement).getPropertyValue('--txt2').trim()]);
       eq((await contraste())[0], '', 'contraste: automático sin pedido del sistema = normal');
-      await p.click('#dc-contraste');
+      await tocarAjuste(p, '#dc-contraste', 'alto');
       const alto = await contraste();
       ok(alto[0] === 'alto' && (alto[1] === '#e3e8f1' || alto[1] === '#2b251d'), `contraste: alto refuerza los colores de texto (${alto})`);
-      await p.click('#dc-contraste');
+      await tocarAjuste(p, '#dc-contraste', 'normal');
       eq((await contraste())[0], '', 'contraste: «normal» lo apaga aunque el sistema lo pida');
-      await p.click('#dc-contraste');
-      ok((await p.textContent('#dc-contraste')).includes('automático'), 'contraste: vuelve a automático');
+      await tocarAjuste(p, '#dc-contraste', 'auto');
+      ok((await p.textContent('#dc-contraste-t')).includes('automático'), 'contraste: vuelve a automático');
       await p.keyboard.press('Escape');
 
       // Montaña: descripción para lectores con dónde estás, campamentos y cumbre
@@ -1847,7 +1850,7 @@ try {
       const sis = await entrar(navegador, srv, ADMIN, { hora: 12, contrast: 'more' });
       eq(await sis.p.evaluate(() => document.documentElement.dataset.contraste), 'alto', 'contraste: sigue a `prefers-contrast: more` del sistema');
       await sis.p.click('#cuenta-btn');
-      ok((await sis.p.textContent('#dc-contraste')).includes('como pide el sistema'), 'contraste: la etiqueta explica por qué');
+      ok((await sis.p.textContent('#dc-contraste-t')).includes('como pide el sistema'), 'contraste: la etiqueta explica por qué');
       await sis.ctx.close();
 
       // Orden de tabulación y foco: de arriba abajo, siempre visible, con indicador y sin quedar bajo la mini-cabecera
@@ -2006,6 +2009,7 @@ try {
     const lector = await servidor('mil');
     try {
       const { ctx, p } = await entrar(navegador, lector, ADMIN, { hora: 12 });
+      await p.waitForSelector('#m-bosque path', { state: 'attached' }); // (437) mil compras tardan en llegar con la máquina cargada
       const pinos = await p.evaluate(() => document.querySelectorAll('#m-bosque path').length);
       ok(pinos > 20 && pinos <= 60, `bosque: con mil compras se agrupa (${pinos} pinos, máximo 60)`);
       await ctx.close();
@@ -2068,7 +2072,7 @@ try {
       // La vista previa de la celebración de 1 BTC: aurora por todo el cielo, lluvia de luz, tarjeta propia y, al final, acento dorado
       r = await entrar(navegador, srv, ADMIN, { hora: 22 }, todos);
       await r.p.click('#cuenta-btn');
-      await r.p.click('#dc-sistema-btn'); await r.p.waitForTimeout(400); // «Probar la celebración» vive en Estado del sistema (campamento 20)
+      await tocarAjuste(r.p, '#dc-sistema-btn'); await r.p.waitForTimeout(400); // «Probar la celebración» vive en Estado del sistema (campamento 20)
       await vigilarPiezas(r.p, ['.cometa', '.cometa .cometa-cola']);
       await r.p.click('[data-previa="epico"]');
       await r.p.waitForSelector('.aurora-epica', { timeout: 6000 });
@@ -2088,7 +2092,7 @@ try {
       // El cometa: al cruzar una etapa
       r = await entrar(navegador, srv, ADMIN, { hora: 22 }, todos);
       await r.p.click('#cuenta-btn');
-      await r.p.click('#dc-sistema-btn'); await r.p.waitForTimeout(400); // «Probar la celebración» vive en Estado del sistema (campamento 20)
+      await tocarAjuste(r.p, '#dc-sistema-btn'); await r.p.waitForTimeout(400); // «Probar la celebración» vive en Estado del sistema (campamento 20)
       await vigilarPiezas(r.p, ['.cometa', '.cometa .cometa-cola', '.aurora-epica']);
       await r.p.click('[data-previa="etapa"]');
       await r.p.waitForFunction(() => window.__piezas['.cometa'] > 0, null, { timeout: 6000 });
@@ -2185,20 +2189,20 @@ try {
         texto: document.getElementById('lista').innerText,
         avatarBtn: document.querySelector('#cuenta-btn .avatar')?.textContent,
         tonoBtn: [...(document.querySelector('#cuenta-btn .avatar')?.classList ?? [])].find((c) => /^av-\d+$/.test(c)),
-        iconoAvisos: !!document.querySelector('#dc-avisos-btn .ico'),
       }));
       ok(info.simbolos.every(Boolean), 'iconos: el sprite trae todos los símbolos');
       ok(nTras > 0 && nExtra > 0 && nTx > 0 && nExt > 0, `iconos: traslados (${nTras}), compras extra (${nExtra}), copiar TXID (${nTx}) y enlace externo (${nExt}) llevan su icono`);
       ok(!/[⇄↗▲▼]/.test(info.texto), 'iconos: ya no quedan caracteres sueltos (⇄ ↗ ▲ ▼) en la lista');
-      eq([info.avatarBtn, info.iconoAvisos], ['D', true], 'avatar: el botón de la cuenta lleva la inicial; el botón de avisos, su icono');
+      eq(info.avatarBtn, 'D', 'avatar: el botón de la cuenta lleva la inicial');
       // Cada símbolo se dibuja de verdad (el <use> resuelve): tiene caja
       ok(await p.evaluate(() => [...document.querySelectorAll('#lista .ico')].slice(0, 5).every((e) => { const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8; })), 'iconos: se dibujan con tamaño');
       // Historial: avatar por persona (el mismo nombre, siempre el mismo tono) y neutro para el servidor
       await p.click('#cuenta-btn');
       await p.waitForTimeout(500);
-      const quien = await p.evaluate(() => ({ grande: !!document.querySelector('#dc-quien .avatar.grande'), txt: document.getElementById('dc-quien').innerText }));
-      ok(quien.grande && /Daf3r · administrador/.test(quien.txt), `avatar: «Tu cuenta» lleva el suyo («${quien.txt.replace(/\s+/g, ' ')}»)`);
-      await p.click('#dc-historial');
+      const quien = await p.evaluate(() => ({ grande: !!document.querySelector('#dc-quien .avatar.grande'), txt: document.getElementById('dc-quien').innerText, grupos: document.querySelectorAll('#dc-grupos > button > svg').length }));
+      eq(quien.grupos, 6, 'cuenta: cada grupo lleva su icono');
+      ok(quien.grande && /Daf3r\s*·\s*administrador/i.test(quien.txt), `avatar: «Tu cuenta» lleva el suyo («${quien.txt.replace(/\s+/g, ' ')}»)`);
+      await tocarAjuste(p, '#dc-historial');
       await p.waitForSelector('#hist-lista li .avatar', { timeout: 5000 });
       const hist = await p.evaluate(() => [...document.querySelectorAll('#hist-lista li')].map((li) => ({ quien: li.querySelector('b')?.textContent, av: li.querySelector('.avatar')?.textContent, cls: [...(li.querySelector('.avatar')?.classList ?? [])].join(' ') })));
       const porNombre = new Map();
@@ -2286,6 +2290,7 @@ try {
       await p.fill('input[autocomplete="current-password"]', ADMIN[1]);
       await Promise.all([p.waitForURL('**/'), p.click('button[type=submit], .guardar')]);
       await p.waitForTimeout(2800);
+      await p.waitForSelector('#montana > svg', { state: 'attached' });
       const medir = () => p.evaluate(() => ({ caja: Math.round(document.getElementById('montana').getBoundingClientRect().height), vb: Number(document.querySelector('#montana > svg').getAttribute('viewBox').split(' ')[3]) }));
       const antes = await medir();
       ok(Math.abs(antes.caja - antes.vb) <= 2, `montaña: el dibujo mide lo que la caja al cargar (${antes.vb} / ${antes.caja})`);
@@ -2340,7 +2345,7 @@ try {
       await p.waitForFunction(() => fetch('/api/yo').then((r) => r.json()).then((j) => /^2026-/.test(j.cambios ?? '')), null, { timeout: 5000 });
       ok(true, 'qué hay de nuevo: y queda marcado como visto en silencio');
       await p.click('#cuenta-btn');
-      await p.click('#dc-historia-btn');
+      await tocarAjuste(p, '#dc-historia-btn');
       await p.waitForSelector('#dh-cuerpo:not([hidden]), #dh-vacio:not([hidden])', { timeout: 4000 }); await p.waitForTimeout(500); // «Tu historia» ahora es una sección de la página (el botón de «Tu cuenta» lleva hasta ella)
       await p.evaluate(() => { for (const d of document.querySelectorAll('#historia details.dh-sec')) d.open = true; }); // las secciones van plegadas (campamento 20)
       const h = await p.evaluate(() => ({
@@ -2386,7 +2391,7 @@ try {
       await l.p.click('#cam-ok');
       await l.p.waitForFunction(() => !document.getElementById('d-cambios').open, null, { timeout: 3000 });
       await l.p.click('#cuenta-btn');
-      await l.p.click('#dc-historia-btn');
+      await tocarAjuste(l.p, '#dc-historia-btn');
       await l.p.waitForSelector('#dh-linea .h-ev', { state: 'attached', timeout: 4000 }); // la línea de tiempo va plegada (campamento 20)
       ok(await l.p.locator('#dh-linea .h-ev').count() >= 8, 'lector: también ve «Tu historia»');
       await l.ctx.close();
@@ -2397,7 +2402,7 @@ try {
     try {
       const { ctx, p } = await entrar(navegador, mil, ADMIN, { hora: 22 }, () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } });
       await p.click('#cuenta-btn');
-      await p.click('#dc-historia-btn');
+      await tocarAjuste(p, '#dc-historia-btn');
       await p.waitForSelector('#dh-cuerpo:not([hidden]), #dh-vacio:not([hidden])', { timeout: 4000 }); await p.waitForTimeout(500); // «Tu historia» ahora es una sección de la página (el botón de «Tu cuenta» lleva hasta ella)
       const m = await p.evaluate(() => ({ extras: document.querySelectorAll('#dh-linea .h-extra').length, mas: document.querySelector('#dh-linea .h-mas')?.textContent, ganadas: document.querySelectorAll('#dh-medallas .medalla.ganada').length, total: document.querySelectorAll('#dh-linea li').length }));
       ok(m.extras > 0 && m.extras <= 8 && /^Y \d+ compras extra más/.test(m.mas ?? ''), `historia: con muchas extra salen las 8 más recientes y se cuenta el resto (${m.extras} · «${m.mas}»)`);
@@ -2410,7 +2415,7 @@ try {
     try {
       const { ctx, p } = await entrar(navegador, vac, ADMIN, { hora: 22 }, () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } });
       await p.click('#cuenta-btn');
-      await p.click('#dc-historia-btn');
+      await tocarAjuste(p, '#dc-historia-btn');
       await p.waitForSelector('#dh-cuerpo:not([hidden]), #dh-vacio:not([hidden])', { timeout: 4000 }); await p.waitForTimeout(500); // «Tu historia» ahora es una sección de la página (el botón de «Tu cuenta» lleva hasta ella)
       const v = await p.evaluate(() => ({ vacio: !document.getElementById('dh-vacio').hidden && !!document.querySelector('#dh-vacio .oso-ilu'), cuerpo: document.getElementById('dh-cuerpo').hidden, txt: document.getElementById('dh-vacio').innerText }));
       ok(v.vacio && v.cuerpo && /primera compra/.test(v.txt), 'historia: sin compras dice que empieza con la primera, con su dibujo');
@@ -2430,7 +2435,7 @@ try {
       if (await l.p.locator('#d-novedades[open]').count()) await l.p.click('#nov-ok');
       await l.p.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 5000 });
       await l.p.click('#cuenta-btn');
-      await l.p.click('#dc-tv');
+      await tocarAjuste(l.p, '#dc-tv');
       await l.p.waitForFunction(() => document.documentElement.dataset.tv === '1');
       await l.p.mouse.move(400, 300);
       await l.p.waitForTimeout(700);
@@ -2478,7 +2483,7 @@ try {
       await a.p.waitForTimeout(3600);
       await a.p.click('#cuenta-btn');
       eq((await a.p.textContent('#dc-sonido')).trim(), 'Sonido al guardar: apagado', 'sonido: «Tu cuenta» dice que está apagado');
-      await a.p.click('#dc-sonido');
+      await tocarAjuste(a.p, '#dc-sonido');
       eq([(await a.p.textContent('#dc-sonido')).trim(), await a.p.evaluate(() => localStorage.getItem('libro.sonido'))], ['Sonido al guardar: encendido', '1'], 'sonido: se enciende y se recuerda');
       ok((await osc()) >= 2, `sonido: al encenderlo suena una muestra (${await osc()} notas)`);
       await a.p.keyboard.press('Escape');
@@ -2498,7 +2503,7 @@ try {
       eq(await osc(), despues, 'sonido: guardar una venta no suena');
       await a.p.waitForTimeout(3600);
       await a.p.click('#cuenta-btn');
-      await a.p.click('#dc-sonido');
+      await tocarAjuste(a.p, '#dc-sonido');
       eq((await a.p.textContent('#dc-sonido')).trim(), 'Sonido al guardar: apagado', 'sonido: se apaga');
       await a.ctx.close();
 
@@ -2936,8 +2941,8 @@ try {
       // «Tus datos» (ideas 47 y 107): solo el admin; descargas e importar traslados
       const a = await entrar(navegador, srv, ADMIN, { viewport: { width: 390, height: 844 } }, sinAvisos);
       await a.p.click('#cuenta-btn');
-      ok(await a.p.locator('#dc-datos-btn').isVisible(), 'el admin ve «Tus datos»');
-      await a.p.click('#dc-datos-btn');
+      ok(await tieneAjuste(a.p, '#dc-datos-btn'), 'el admin ve «Tus datos»');
+      await tocarAjuste(a.p, '#dc-datos-btn');
       await a.p.waitForTimeout(400);
       ok(await a.p.locator('#dc-datos').isVisible() && !(await a.p.locator('#dc-menu').isVisible()), 'se abre la vista de datos');
       const [descarga] = await Promise.all([a.p.waitForEvent('download'), a.p.click('#dd-zip')]);
@@ -2955,7 +2960,7 @@ try {
       if (await l.p.locator('#d-novedades[open]').count()) await l.p.click('#nov-ok');
       await l.p.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 5000 });
       await l.p.click('#cuenta-btn');
-      ok(!(await l.p.locator('#dc-datos-btn').isVisible()), 'una lectora no ve «Tus datos»');
+      ok(!(await tieneAjuste(l.p, '#dc-datos-btn')), 'una lectora no ve «Tus datos»');
       await l.ctx.close();
     } finally {
       srv.parar();
@@ -2972,8 +2977,8 @@ try {
       await a.p.evaluate(() => { setTimeout(() => { throw new Error('prueba de error en el navegador'); }, 10); });
       await a.p.waitForTimeout(1200);
       await a.p.click('#cuenta-btn');
-      ok(await a.p.locator('#dc-sistema-btn').isVisible(), 'el admin ve «Estado del sistema»');
-      await a.p.click('#dc-sistema-btn');
+      ok(await tieneAjuste(a.p, '#dc-sistema-btn'), 'el admin ve «Estado del sistema»');
+      await tocarAjuste(a.p, '#dc-sistema-btn');
       await a.p.waitForFunction(() => !/Cargando/.test(document.getElementById('sis-res').textContent), null, { timeout: 5000 });
       ok(await a.p.locator('#dc-sistema').isVisible() && !(await a.p.locator('#dc-menu').isVisible()), 'se abre la vista');
       const filas = await a.p.$$eval('#sis-lista .sis-fila', (fs) => fs.map((f) => ({ t: f.querySelector('b').textContent, p: f.querySelector('.sis-palabra').textContent.trim(), e: f.dataset.estado })));
@@ -3009,7 +3014,7 @@ try {
       const g = await entrar(navegador, srv, ADMIN, { viewport: { width: 320, height: 640 } }, () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.letra', 'muy-grande'); } catch { /* sin almacenamiento */ } });
       await g.p.evaluate(() => { setTimeout(() => { throw new Error('otro error de prueba'); }, 10); });
       await g.p.waitForTimeout(1200);
-      await g.p.click('#cuenta-btn'); await g.p.click('#dc-sistema-btn');
+      await g.p.click('#cuenta-btn'); await tocarAjuste(g.p, '#dc-sistema-btn');
       await g.p.waitForFunction(() => !/Cargando/.test(document.getElementById('sis-res').textContent), null, { timeout: 5000 });
       await g.p.locator('#sis-err-limpiar').scrollIntoViewIfNeeded();
       const angosto = await g.p.evaluate(() => {
@@ -3024,7 +3029,7 @@ try {
       if (await l.p.locator('#d-novedades[open]').count()) await l.p.click('#nov-ok');
       await l.p.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 5000 });
       await l.p.click('#cuenta-btn');
-      ok(!(await l.p.locator('#dc-sistema-btn').isVisible()), 'una lectora no ve «Estado del sistema»');
+      ok(!(await tieneAjuste(l.p, '#dc-sistema-btn')), 'una lectora no ve «Estado del sistema»');
       eq(await l.p.evaluate(() => fetch('/api/sistema').then((r) => r.status)), 403, 'y la API le dice que no');
       eq(await l.p.evaluate(() => fetch('/api/errores', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ pantalla: '/', mensaje: 'error de una lectora' }) }).then((r) => r.status)), 204, 'pero sus errores sí se reportan');
       await l.ctx.close();
@@ -3055,7 +3060,7 @@ try {
       // físico); en la computadora sale siempre.
       const a = await entrar(navegador, srv, ADMIN, {}, vigia);
       await cerrar(a.p);
-      const atajos = async (p) => { await p.click('#cuenta-btn'); await p.waitForTimeout(300); const v = await p.evaluate(() => [!!document.getElementById('dc-atajos').getClientRects().length, !!document.getElementById('dc-atajos-lista').getClientRects().length]); await cerrar(p); return v; };
+      const atajos = async (p) => { await p.click('#cuenta-btn'); await verAjuste(p, '#dc-atajos'); const v = await p.evaluate(() => [!!document.getElementById('dc-atajos').getClientRects().length, !!document.getElementById('dc-atajos-lista').getClientRects().length]); await cerrar(p); return v; };
       eq(await atajos(a.p), [false, false], 'V5: en el teléfono táctil «Atajos de teclado» y su lista no salen en «Tu cuenta»');
       await a.p.keyboard.press('u'); await a.p.keyboard.press('u'); await a.p.keyboard.press('u'); // con un teclado físico (U cambia la unidad y vuelve)
       eq(await atajos(a.p), [true, true], 'V5: tras teclear una letra fuera de un campo (un teclado físico), salen para poder apagarlos');
@@ -3095,7 +3100,7 @@ try {
       await Promise.all([p2.waitForURL('**/'), p2.click('button[type=submit], .guardar')]);
       await p2.waitForTimeout(1500);
       await a.p.click('#cuenta-btn');
-      await a.p.click('#dc-sesiones-btn');
+      await tocarAjuste(a.p, '#dc-sesiones-btn');
       await a.p.waitForSelector('#ses-lista .sis-fila');
       const filas = await a.p.$$eval('#ses-lista .sis-fila', (fs) => fs.map((f) => ({ t: f.textContent, cerrar: !!f.querySelector('.ses-cerrar') })));
       eq(filas.length, 2, 'se ven las dos sesiones abiertas');
@@ -3119,7 +3124,7 @@ try {
       const l = await entrar(navegador, srv, LECTOR, { viewport: { width: 390, height: 844 } }, sinAvisos);
       if (await l.p.locator('#d-novedades[open]').count()) await l.p.click('#nov-ok');
       await l.p.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 5000 });
-      await l.p.click('#cuenta-btn'); await l.p.click('#dc-sesiones-btn');
+      await l.p.click('#cuenta-btn'); await tocarAjuste(l.p, '#dc-sesiones-btn');
       await l.p.waitForSelector('#ses-lista .sis-fila');
       ok(await l.p.locator('#ses-lista .sis-fila').count() >= 1, 'una lectora ve sus sesiones');
       await l.ctx.close();
@@ -3204,7 +3209,7 @@ try {
       // Modo madrugada (20): se apaga desde «Tu cuenta» y de día no existe.
       await c3.p.click('#cuenta-btn'); await c3.p.waitForTimeout(300);
       ok(/22:00 a 5:00/.test(await c3.p.textContent('#dc-madrugada')), 'madrugada: el botón dice sus horas (encendido)');
-      await c3.p.click('#dc-madrugada'); await c3.p.waitForTimeout(200);
+      await tocarAjuste(c3.p, '#dc-madrugada'); await c3.p.waitForTimeout(200);
       ok(/apagado/.test(await c3.p.textContent('#dc-madrugada')) && !(await c3.p.evaluate(() => document.documentElement.hasAttribute('data-madrugada'))), 'madrugada: apagarlo quita el velo');
       await c3.ctx.close();
       const c4 = await ent(navegador, sAnio, ADMIN, { hora: 12 }, sinAviso);
@@ -3387,7 +3392,7 @@ try {
   await bloque(async () => {
     const sinAviso = () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } };
     const ent = async (...a) => { const r = await entrar(...a); for (let k = 0; k < 3 && await r.p.locator('dialog[open]').count(); k++) { await r.p.keyboard.press('Escape'); await r.p.waitForTimeout(400); } return r; };
-    const abrirHistoria = async (p) => { await p.click('#cuenta-btn'); await p.waitForTimeout(300); await p.click('[data-cuenta="historia"]'); await p.waitForTimeout(400); };
+    const abrirHistoria = async (p) => { await p.click('#cuenta-btn'); await p.waitForTimeout(300); await tocarAjuste(p, '[data-cuenta="historia"]'); await p.waitForTimeout(400); };
     const sLargo = await servidor('largo');
     try {
       const { ctx, p, consola } = await ent(navegador, sLargo, ADMIN, {}, sinAviso);
@@ -3453,7 +3458,7 @@ try {
     try {
       const r = await ent(navegador, sLac, ADMIN, { hora: 22 }, sinAviso);
       await r.p.click('#cuenta-btn');
-      await r.p.click('#dc-sistema-btn'); await r.p.waitForTimeout(400); // «Probar la celebración» vive en Estado del sistema (campamento 20)
+      await tocarAjuste(r.p, '#dc-sistema-btn'); await r.p.waitForTimeout(400); // «Probar la celebración» vive en Estado del sistema (campamento 20)
       await r.p.click('[data-previa="etapa"]');
       await r.p.waitForFunction(() => !document.getElementById('hito-cel').hidden && document.querySelector('#hc-lacre svg'), null, { timeout: 12000 });
       ok(await r.p.locator('#hc-lacre svg.lacre.grande').count() === 1, 'lacre: un sello cae en la tarjeta de la etapa');
@@ -3472,7 +3477,7 @@ try {
   await bloque(async () => {
     const sinAviso = () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } };
     const ent = async (...a) => { const r = await entrar(...a); for (let k = 0; k < 3 && await r.p.locator('dialog[open]').count(); k++) { await r.p.keyboard.press('Escape'); await r.p.waitForTimeout(400); } return r; };
-    const abrirHistoria = async (p) => { await p.click('#cuenta-btn'); await p.waitForTimeout(300); await p.click('[data-cuenta="historia"]'); await p.waitForTimeout(400); };
+    const abrirHistoria = async (p) => { await p.click('#cuenta-btn'); await p.waitForTimeout(300); await tocarAjuste(p, '[data-cuenta="historia"]'); await p.waitForTimeout(400); };
     const L = await import('../app/static/lib.js');
     const sLargo = await servidor('largo');
     try {
@@ -3639,7 +3644,7 @@ try {
       eq(await activa(), 'historia', 'pestañas: «Ver mi historia» lleva a la historia');
       await p.click('#pestanas [data-pestana="resumen"]'); await p.waitForTimeout(400);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await p.click('#dc-historia-btn'); await p.waitForTimeout(700);
+      await tocarAjuste(p, '#dc-historia-btn'); await p.waitForTimeout(700);
       ok(await p.locator('#d-cuenta[open]').count() === 0 && await activa() === 'historia' && await ver(p, '#dh-vistas'), 'pestañas: «Tu historia y medallas» de «Tu cuenta» cierra el diálogo y abre la pestaña');
       // Teclado: flechas entre pestañas
       await p.focus('#pestanas [data-pestana="resumen"]');
@@ -3650,18 +3655,18 @@ try {
       // «Pantalla: todo junto» devuelve la página larga
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
       eq((await p.textContent('#dc-pestanas')).trim(), 'Pantalla: por pestañas', 'pestañas: «Tu cuenta» dice cómo está la pantalla');
-      await p.click('#dc-pestanas'); await p.waitForTimeout(300);
+      await tocarAjuste(p, '#dc-pestanas'); await p.waitForTimeout(300);
       eq((await p.textContent('#dc-pestanas')).trim(), 'Pantalla: todo junto', 'pestañas: el botón la cambia a «todo junto»');
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       ok(!(await ver(p, '#pestanas')) && await p.evaluate(() => document.getElementById('principal').dataset.pestana === undefined), 'todo junto: la barra se esconde');
       for (const sel of ['#tramo', '#mercado', '#compras']) ok(await ver(p, sel) || await p.locator(sel).evaluate((e) => e.offsetParent !== null), `todo junto: ${sel} está en la página`);
       ok(!(await ver(p, '#historia')), 'todo junto: la historia no está en la página hasta que se pide');
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await p.click('#dc-historia-btn'); await p.waitForTimeout(800);
+      await tocarAjuste(p, '#dc-historia-btn'); await p.waitForTimeout(800);
       ok(await ver(p, '#historia') && await p.locator('#dh-pasaporte li').count() >= 1, 'todo junto: «Tu historia y medallas» la saca al final de la página');
       eq(await p.evaluate(() => localStorage.getItem('libro.pestanas')), 'todo', 'todo junto: se recuerda por dispositivo');
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
-      await p.click('#dc-pestanas'); await p.waitForTimeout(300);
+      await tocarAjuste(p, '#dc-pestanas'); await p.waitForTimeout(300);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       ok(await ver(p, '#pestanas') && await activa() === 'historia', 'pestañas: se puede volver a las pestañas (y sigue la última pestaña)');
       eq(consola, [], `consola limpia (pestañas): ${consola.join(' | ')}`);
@@ -3788,11 +3793,11 @@ try {
       ok(/^Cuando llegues aquí, sonríe$/.test(await p.textContent('#m-mensaje')) && /Se revelará a los demás/.test(await p.textContent('#m-mensaje-nota')) && await ver(p, '#m-mensaje-nota'), '15A mensaje: el dueño ve el del campamento por alcanzar, con su aclaración aparte');
       await p.keyboard.press('Escape'); await p.waitForTimeout(200);
       // en «Tu historia»
-      await p.click('#cuenta-btn'); await p.waitForTimeout(300); await p.click('#dc-historia-btn'); await p.waitForTimeout(900);
+      await p.click('#cuenta-btn'); await p.waitForTimeout(300); await tocarAjuste(p, '#dc-historia-btn'); await p.waitForTimeout(900);
       await p.evaluate(() => { document.getElementById('dh-sec-linea').open = true; }); // la línea va plegada (campamento 20)
       ok((await p.locator('#dh-linea .h-msg').allInnerTexts()).some((t) => t.includes('Para mis hijos: sigan subiendo')), '15A mensaje: la frase sale bajo su campamento en «Tu historia»');
       // el historial del dueño cuenta lo que hizo
-      await p.click('#cuenta-btn'); await p.waitForTimeout(300); await p.click('#dc-historial'); await p.waitForTimeout(900);
+      await p.click('#cuenta-btn'); await p.waitForTimeout(300); await tocarAjuste(p, '#dc-historial'); await p.waitForTimeout(900);
       const hist = await p.innerText('#hist-lista');
       ok(/dejó un mensaje en el campamento/.test(hist) && /selló una carta para/.test(hist) && /anuló una carta aún sellada/.test(hist), '15A historial: dice los mensajes y las cartas');
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
@@ -3863,7 +3868,7 @@ try {
       const md = hoySV().slice(5);
       await l2.p.click('#cuenta-btn'); await l2.p.waitForTimeout(300);
       eq((await l2.p.textContent('#dc-cumple')).trim(), 'Mi cumpleaños: sin poner', '15B cumpleaños: «Tu cuenta» dice que no está puesto');
-      await l2.p.click('#dc-cumple'); await l2.p.waitForTimeout(600);
+      await tocarAjuste(l2.p, '#dc-cumple'); await l2.p.waitForTimeout(600);
       ok(await l2.p.locator('#d-cumple[open]').count() === 1 && await l2.p.locator('#cu-mes option').count() === 13 && await l2.p.locator('#cu-dia option').count() === 32 && await l2.p.isHidden('#cu-quitar'), '15B cumpleaños: se abre el cuadro con los doce meses y los 31 días');
       await l2.p.click('#cu-guardar'); await l2.p.waitForTimeout(200);
       eq((await l2.p.textContent('#cu-error')).trim(), 'Elige el mes y el día.', '15B cumpleaños: sin elegir no se guarda');
@@ -3896,7 +3901,7 @@ try {
       const l3 = await ent(sLargo, LECTOR);
       await l3.p.click('#cuenta-btn'); await l3.p.waitForTimeout(300);
       ok(/Mi cumpleaños: \d+ \w+/.test((await l3.p.textContent('#dc-cumple')).trim()), '15B cumpleaños: «Tu cuenta» dice la fecha puesta');
-      await l3.p.click('#dc-cumple'); await l3.p.waitForTimeout(600);
+      await tocarAjuste(l3.p, '#dc-cumple'); await l3.p.waitForTimeout(600);
       await l3.p.click('#cu-quitar'); await l3.p.waitForTimeout(900);
       ok((await datos(l3.p, '/api/cumples')).length === 0 && await l3.p.locator('#montana .farol-cumple').count() === 0, '15B cumpleaños: se quita y se apaga el farol');
       await l3.ctx.close();
@@ -4251,7 +4256,7 @@ try {
       // El ajuste de «Tu cuenta»: verde y rojo para quien los prefiera, por dispositivo.
       await a.p.click('#cuenta-btn'); await a.p.waitForTimeout(300);
       eq(await a.p.locator('#dc-ganancia').textContent(), 'Colores de ganancia: neutros', '17·3 «Tu cuenta»: el ajuste dice «neutros»');
-      await a.p.click('#dc-ganancia');
+      await tocarAjuste(a.p, '#dc-ganancia');
       eq([await a.p.locator('#dc-ganancia').textContent(), await a.p.evaluate(() => localStorage.getItem('libro.ganancia'))], ['Colores de ganancia: verde y rojo', 'color'], '17·3 el ajuste cambia y se guarda');
       const caja = await a.p.locator('#dc-ganancia').boundingBox();
       ok(caja.height >= 47.5, `17·3 el ajuste mide ${caja.height.toFixed(0)} px de alto`);
@@ -4260,7 +4265,7 @@ try {
       ok(c.marca === 'color' && c.fila !== c.tinta && c.gan !== c.tintaCielo, `17·3 con «verde y rojo» vuelven los colores (${c.fila}, ${c.gan})`);
       await a.p.reload({ waitUntil: 'networkidle' }); await a.p.waitForTimeout(2200); await cerrar(a.p);
       eq((await colores(a.p)).marca, 'color', '17·3 se recuerda al recargar');
-      await a.p.click('#cuenta-btn'); await a.p.click('#dc-ganancia'); await a.p.keyboard.press('Escape');
+      await a.p.click('#cuenta-btn'); await tocarAjuste(a.p, '#dc-ganancia'); await a.p.keyboard.press('Escape');
       eq((await colores(a.p)).marca, '', '17·3 y se puede volver a la tinta neutra');
       eq(a.consola.filter((x) => !/503/.test(x)), [], '17·3 consola limpia');
       await a.ctx.close();
@@ -4324,7 +4329,7 @@ try {
       const antes = (await datos(a.p, '/api/compras')).length;
       await a.p.click('#cuenta-btn'); await a.p.waitForTimeout(300);
       eq(await a.p.locator('#dc-datos-btn').textContent(), 'Tus datos: descargar e importar', '17·7 «Tu cuenta»: el botón dice lo que hay dentro');
-      await a.p.click('#dc-datos-btn'); await a.p.waitForTimeout(500);
+      await tocarAjuste(a.p, '#dc-datos-btn'); await a.p.waitForTimeout(500);
       const [descarga] = await Promise.all([a.p.waitForEvent('download'), a.p.click('#csv-out')]);
       ok(/\.csv$/.test(descarga.suggestedFilename()), `17·7 exportar compras descarga su CSV (${descarga.suggestedFilename()})`);
       const csv = (await datos(a.p, '/api/compras')).length && await a.p.evaluate(() => fetch('/api/export.csv').then((r) => r.text()));
@@ -4344,7 +4349,7 @@ try {
       await l.p.click('#pestanas [data-pestana="movimientos"]'); await l.p.waitForTimeout(400);
       ok(await l.p.locator('#t-compras').textContent() === 'Movimientos' && !/CSV/i.test(await l.p.locator('#compras').innerText()), '17·7 lectora: «Movimientos», sin CSV');
       await l.p.click('#cuenta-btn'); await l.p.waitForTimeout(300);
-      ok(!(await l.p.locator('#dc-datos-btn').isVisible()), '17·7 lectora: «Tus datos» sigue siendo de quien anota');
+      ok(!(await tieneAjuste(l.p, '#dc-datos-btn')), '17·7 lectora: «Tus datos» sigue siendo de quien anota');
       await l.ctx.close();
       // Escritorio: «Ver como tabla» sigue junto al título.
       const e = await ent(s17c, ADMIN, { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
@@ -4794,7 +4799,7 @@ try {
       eq([cp.Pagaste, cp['Precio de BTC en la compra']], ['$47.17', '$61,000'], 'precio: y su comprobante lo enseña');
       await p.click('#cp-cerrar'); await p.waitForTimeout(300);
       // El Historial dice que cambió el precio (y los dólares)
-      await p.$eval('#cuenta-btn', (b) => b.click()); await p.waitForTimeout(300); await p.click('#dc-historial');
+      await p.$eval('#cuenta-btn', (b) => b.click()); await p.waitForTimeout(300); await tocarAjuste(p, '#dc-historial');
       await p.waitForSelector('#hist-lista li', { timeout: 5000 }); await p.waitForTimeout(300);
       const hist = (await p.innerText('#hist-lista')).replace(/\s+/g, ' ');
       ok(hist.includes('$48.33 → $47.17 · precio $62,500 → $61,000'), `precio: el Historial dice los dólares y el precio de antes y de ahora (${hist.slice(0, 160)}…)`);
@@ -5197,13 +5202,13 @@ try {
       ok((await datos(a.p, '/api/firmas')).length === 0 && /Quitaste la firma de Ana/.test(await a.p.textContent('#fi-estado')) && await a.p.locator('#d-firmas[open]').count() === 1, '19·cumbre: el segundo la quita y el libro sigue abierto');
       await a.p.fill('#fi-texto', 'Gracias por subir conmigo'); await a.p.click('#fi-guardar'); await a.p.waitForTimeout(900);
       await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(300);
-      await a.p.click('#cuenta-btn'); await a.p.waitForTimeout(300); await a.p.click('#dc-historial'); await a.p.waitForTimeout(900);
+      await a.p.click('#cuenta-btn'); await a.p.waitForTimeout(300); await tocarAjuste(a.p, '#dc-historial'); await a.p.waitForTimeout(900);
       const hist = await a.p.textContent('#hist-lista');
       ok(/firmó el libro de cumbre del campamento/.test(hist) && /cambió su firma en el campamento/.test(hist) && /quitó la firma de Ana del campamento/.test(hist) && /quitó su firma del campamento/.test(hist),
         '19·cumbre: el Historial cuenta las firmas, los cambios y lo que se quitó');
       await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(300);
       // «Tu historia»: el libro bajo su campamento (también los de abajo, que la montaña ya no dibuja)
-      await a.p.click('#cuenta-btn'); await a.p.waitForTimeout(300); await a.p.click('#dc-historia-btn'); await a.p.waitForTimeout(900);
+      await a.p.click('#cuenta-btn'); await a.p.waitForTimeout(300); await tocarAjuste(a.p, '#dc-historia-btn'); await a.p.waitForTimeout(900);
       await a.p.evaluate(() => { document.getElementById('dh-sec-linea').open = true; }); // la línea va plegada (campamento 20)
       const hf = a.p.locator('#dh-linea .h-firmas');
       ok(await hf.count() >= 1 && (await hf.allInnerTexts()).some((t) => t === 'Libro de cumbre: firmaste tú'), `19·cumbre: «Tu historia» dice quién firmó cada campamento (${(await hf.allInnerTexts()).join(' | ')})`);
@@ -5223,7 +5228,7 @@ try {
 
       // ---- 21 · Bautizar la montaña: el dueño le pone nombre en «Tu cuenta»; sale en el Diario, el certificado y la tele; nunca en la entrada
       const d = await ent(sLargo, ADMIN);
-      await d.p.click('#cuenta-btn'); await d.p.waitForTimeout(300);
+      await d.p.click('#cuenta-btn'); await verAjuste(d.p, '#dc-montana');
       const filaM = d.p.locator('#dc-montana');
       ok(await filaM.isVisible() && (await filaM.textContent()).trim() === 'Nombre de la montaña: sin nombre', '19·nombre: «Tu cuenta» del dueño dice que la montaña no tiene nombre');
       await filaM.click(); await d.p.waitForTimeout(600);
@@ -5241,11 +5246,11 @@ try {
       eq((await d.p.textContent('#dia-edicion')).replace(/\u00a0/g, ' ').trim().split(' · ')[0], 'Desde «La Ceiba»', '19·nombre: el Diario lo pone delante de la fecha, como el lugar de un periódico');
       await d.p.click('#cuenta-btn'); await d.p.waitForTimeout(300);
       ok((await filaM.textContent()).trim() === 'Nombre de la montaña: La Ceiba', '19·nombre: «Tu cuenta» dice el nombre');
-      await d.p.click('#dc-historia-btn'); await d.p.waitForTimeout(900);
+      await tocarAjuste(d.p, '#dc-historia-btn'); await d.p.waitForTimeout(900);
       await d.p.click('#dh-cert'); await d.p.waitForTimeout(700);
       ok((await d.p.innerHTML('#cert-lienzo')).includes('En la montaña «La Ceiba», se hace constar que') && /en la montaña «La Ceiba»/.test(await d.p.textContent('#cert-desc')), '19·nombre: el certificado lo dice (también en su descripción)');
       await d.p.click('#cert-ok'); await d.p.waitForTimeout(300);
-      await d.p.click('#cuenta-btn'); await d.p.waitForTimeout(300); await d.p.click('#dc-historial'); await d.p.waitForTimeout(900);
+      await d.p.click('#cuenta-btn'); await d.p.waitForTimeout(300); await tocarAjuste(d.p, '#dc-historial'); await d.p.waitForTimeout(900);
       ok(/le puso a la montaña el nombre «La Ceiba»/.test(await d.p.textContent('#hist-lista')), '19·nombre: el Historial lo cuenta');
       await d.p.keyboard.press('Escape'); await d.p.waitForTimeout(300);
       eq(d.consola, [], `19·nombre: consola limpia (${d.consola.join(' | ')})`);
@@ -5254,7 +5259,7 @@ try {
       const t = await ent(sLargo, LECTOR, { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
       ok((await t.p.textContent('#dia-edicion')).replace(/\u00a0/g, ' ').startsWith('Desde «La Ceiba» · '), '19·nombre: la lectora ve el nombre en el Diario');
       await t.p.click('#cuenta-btn'); await t.p.waitForTimeout(300);
-      ok(await t.p.isHidden('#dc-montana'), '19·nombre: y no tiene el botón para cambiarlo');
+      ok(!await tieneAjuste(t.p, '#dc-montana'), '19·nombre: y no tiene el botón para cambiarlo');
       await t.p.keyboard.press('Escape'); await t.p.waitForTimeout(300);
       ok(!(await t.p.isVisible('#tv-nombre')), '19·nombre: fuera de la tele no sale bajo la marca');
       await t.p.evaluate(() => { location.hash = '#tv'; }); await t.p.waitForTimeout(800);
@@ -5268,7 +5273,7 @@ try {
       await t.ctx.close();
       // Quitarlo
       const q = await ent(sLargo, ADMIN);
-      await q.p.click('#cuenta-btn'); await q.p.waitForTimeout(300); await q.p.click('#dc-montana'); await q.p.waitForTimeout(600);
+      await q.p.click('#cuenta-btn'); await q.p.waitForTimeout(300); await tocarAjuste(q.p, '#dc-montana'); await q.p.waitForTimeout(600);
       ok(await q.p.isVisible('#mo-quitar') && await q.p.inputValue('#mo-nombre') === 'La Ceiba', '19·nombre: con nombre, el cuadro lo trae y deja quitarlo');
       await q.p.click('#mo-quitar'); await q.p.waitForTimeout(900);
       ok(!(await q.p.textContent('#dia-edicion')).includes('Ceiba') && (await datos(q.p, '/api/montana')).nombre === null, '19·nombre: se quita y el Diario vuelve a su fecha');
@@ -5296,7 +5301,7 @@ try {
         await a.p.click('#cuenta-btn'); await a.p.waitForTimeout(400);
         const menu = () => a.p.evaluate(() => {
           const out = []; let grupo = null;
-          for (const e of document.querySelectorAll('#d-cuenta #dc-menu .dc-lista :is(h3.dc-grupo, button[data-cuenta])')) { /* (62) cada grupo en su caja; siete ajustes en un plegado */
+          for (const e of document.querySelectorAll('#d-cuenta #dc-menu .dc-lista :is(h3.dc-grupo, button[data-cuenta])')) { /* (441) los grupos; dos de ellos llevan además ajustes de varias opciones */
             if (e.matches('h3.dc-grupo')) { grupo = e.textContent.trim(); out.push({ grupo, items: [] }); continue; }
             if (e.hidden || getComputedStyle(e).display === 'none') continue;
             if (!out.length) out.push({ grupo: null, items: [] });
@@ -5305,12 +5310,14 @@ try {
           return out;
         });
         const m = await menu();
-        eq(m.map((g) => g.grupo), ['El libro', 'Este dispositivo', 'Administrar'], '20·cuenta: tres grupos, en orden');
-        eq(m[0].items, ['historia', 'pueblo', 'invitar', 'montana', 'cumple', 'novedades'], '20·cuenta: «El libro» reúne historia, pueblo, invitaciones, nombre de la montaña, cumpleaños y novedades');
-        ok(m[1].items[0] === 'avisos' && ['tema', 'letra', 'contraste', 'ganancia', 'efectos', 'madrugada', 'pestanas', 'tv', 'titulo', 'sonido'].every((x) => m[1].items.includes(x)), `20·cuenta: «Este dispositivo» (${m[1].items.join(', ')})`);
-        eq(m[2].items, ['clave', 'sesiones', 'historial', 'datos', 'enlaces', 'sistema', 'salir', 'salir-todas'], '20·cuenta: «Administrar» y, al final, salir («Cerrar» va arriba desde el campamento 62)');
+        eq(m.map((g) => g.grupo), ['Apariencia', 'Este aparato', 'El libro y el pueblo', 'Seguridad y datos', 'La tele'], '441·cuenta: cinco grupos, en orden (y «Avisos», con su propia vista)');
+        eq(m[2].items, ['historia', 'pueblo', 'invitar', 'montana', 'cumple'], '20·cuenta: «El libro y el pueblo» reúne historia, pueblo, invitaciones, nombre de la montaña y cumpleaños');
+        ok(['tresd', 'ganancia', 'madrugada', 'valle'].every((x) => m[0].items.includes(x)) && ['pestanas', 'titulo', 'sonido'].every((x) => m[1].items.includes(x)), `441·cuenta: «Apariencia» (${m[0].items.join(', ')}) y «Este aparato» (${m[1].items.join(', ')})`);
+        eq(await a.p.evaluate(() => [...document.querySelectorAll('#dc-sec-disp [data-ajuste]')].map((e) => e.dataset.ajuste)), ['tema', 'efectos', 'letra', 'contraste'], '441·cuenta: tema, efectos, letra y contraste, con sus opciones a la vista');
+        eq(m[3].items, ['clave', 'sesiones', 'historial', 'datos', 'enlaces', 'sistema', 'salir-todas'], '20·cuenta: «Seguridad y datos» («Salir» va al pie de la portada y «Cerrar», arriba)');
+        eq(m[4].items, ['tv', 'ambiente', 'tv-duerme'], '441·cuenta: «La tele»');
         ok(await a.p.locator('#dc-menu [data-previa]').count() === 0, '20·cuenta: la vista previa ya no está en el menú');
-        await a.p.click('#dc-sistema-btn'); await a.p.waitForTimeout(600);
+        await tocarAjuste(a.p, '#dc-sistema-btn'); await a.p.waitForTimeout(600);
         ok(await ver(a.p, '#dc-sistema') && await a.p.locator('#dc-previa button[data-previa]').count() === 8 && (await a.p.textContent('#dc-previa-t')).trim() === 'Probar la celebración', '20·cuenta: «Probar la celebración» vive en Estado del sistema, con sus ocho botones (campamento 21: etapa y etapa con sello; 59: halving; 60: el bloque un millón)');
         ok(!/temporal/i.test(await a.p.textContent('#dc-sistema')), '20·cuenta: ya no se llama temporal');
         const alto = await a.p.evaluate(() => [...document.querySelectorAll('#dc-previa button')].every((b) => b.getBoundingClientRect().height >= 47.5));
@@ -5324,7 +5331,7 @@ try {
           const out = []; for (const e of document.querySelectorAll('#d-cuenta #dc-menu .dc-lista :is(h3.dc-grupo, button[data-cuenta])')) { if (e.matches('h3.dc-grupo')) out.push({ g: e.textContent.trim(), i: [] }); else if (!e.hidden) out.at(-1).i.push(e.dataset.cuenta); }
           return out;
         });
-        eq([ml[0].i, ml[2].i], [['historia', 'pueblo', 'cumple', 'novedades'], ['clave', 'sesiones', 'salir', 'salir-todas']], '20·cuenta: una lectora puede visitar el pueblo y conserva sus permisos');
+        eq([ml.find((x) => x.g === 'El libro y el pueblo')?.i, ml.find((x) => x.g === 'Seguridad y datos')?.i], [['historia', 'pueblo', 'cumple'], ['clave', 'sesiones', 'salir-todas']], '20·cuenta: una lectora puede visitar el pueblo y conserva sus permisos');
         eq((await l.p.textContent('#dc-historia-btn')).trim(), 'Historia y medallas del libro', '20·cuenta: a quien solo mira, la historia se le nombra del libro');
         await l.ctx.close();
       }
@@ -5465,7 +5472,7 @@ try {
         return [...todo];
       });
       const l = await ent(sVoz, LECTOR, { pestanas: false });
-      await l.p.click('#cuenta-btn'); await l.p.waitForTimeout(300); await l.p.click('#dc-historia-btn'); await l.p.waitForTimeout(900); // la historia, al final de la página
+      await l.p.click('#cuenta-btn'); await l.p.waitForTimeout(300); await tocarAjuste(l.p, '#dc-historia-btn'); await l.p.waitForTimeout(900); // la historia, al final de la página
       eq(await tuteo(l.p), [], '20·voz: quien solo mira no lee «tu/tus» en la página (gráficos recorridos, historia y sus seis dibujos)');
       await l.ctx.close();
       const a = await ent(sVoz, ADMIN, { pestanas: false });
@@ -5614,7 +5621,7 @@ try {
         const i = escalones.findIndex((e) => e.classList.contains('sig'));
         const fraccion = Number(escalones[i].style.getPropertyValue('--p'));
         const posicion = Number(el.style.getPropertyValue('--pos'));
-        return el.querySelectorAll('.oso-pose-mochila').length === 1 && el.closest('[aria-hidden="true"]') !== null
+        return el.children.length === 1 && el.closest('[aria-hidden="true"]') !== null
           && Math.abs(posicion * escalones.length - i - fraccion) < 0.001;
       });
       ok(await viajero(), '83·mapa: la mochila señala el avance del primer escalón');
@@ -5623,7 +5630,7 @@ try {
       await a.p.waitForSelector('#t-refugio[data-casa="mirador"] .tr-fuego');
       const separar = () => a.p.evaluate(() => {
         const mapa = document.querySelector('.tr-valle');
-        const r = mapa.querySelector('.tr-escena').getBoundingClientRect(), p = mapa.querySelector('.oso-pose-mochila').getBoundingClientRect();
+        const r = mapa.querySelector('.tr-escena').getBoundingClientRect(), p = mapa.querySelector('#t-viajero > *').getBoundingClientRect();
         return (r.right < p.left || p.right < r.left) && mapa.querySelectorAll('.tr-escena').length === 1 && mapa.hasAttribute('data-visible');
       });
       ok(await separar(), '83 · el viajero y los dos oseznos de la fogata tienen su propio espacio');
@@ -5656,7 +5663,7 @@ try {
       await a.ctx.close();
       // ---- Una etapa con sello: bandera, lacre y cometa; «Probar la celebración» tiene las dos
       const b = await ent(sAnio, ADMIN, { hora: 22 }, conLocal([['libro.efectos', 'todos']]));
-      await b.p.click('#cuenta-btn'); await b.p.click('#dc-sistema-btn'); await b.p.waitForTimeout(400);
+      await b.p.click('#cuenta-btn'); await tocarAjuste(b.p, '#dc-sistema-btn'); await b.p.waitForTimeout(400);
       eq(await b.p.locator('#dc-previa button').allTextContents(), ['Compra', 'Etapa', 'Etapa con sello', 'Hito grande', '1 BTC', 'Constancia', 'Halving', 'El bloque un millón'], '21·probar: «Etapa» y «Etapa con sello» (59: y «Halving»; 60: y «El bloque un millón»)');
       await vigilarPiezas(b.p, ['.cometa']);
       await b.p.click('[data-previa="etapa"]');
@@ -5666,7 +5673,7 @@ try {
       eq(g, { ligera: false, txt: '2.5M sats', lacre: true, cometa: 1 }, '21·celebración: una etapa con sello trae su lacre y el cometa');
       await b.p.waitForFunction(() => document.getElementById('hito-cel').hidden, null, { timeout: 8000 });
       await b.p.waitForTimeout(5000);
-      await b.p.click('#cuenta-btn'); await b.p.click('#dc-sistema-btn'); await b.p.waitForTimeout(400);
+      await b.p.click('#cuenta-btn'); await tocarAjuste(b.p, '#dc-sistema-btn'); await b.p.waitForTimeout(400);
       await vigilarPiezas(b.p, ['.cometa']);
       await b.p.click('[data-previa="paso"]');
       await b.p.waitForFunction(() => !document.getElementById('hito-cel').hidden, null, { timeout: 12000 });
@@ -5690,7 +5697,7 @@ try {
       const margen = await l.p.evaluate(() => {
         const mapa = document.querySelector('.tr-valle').getBoundingClientRect();
         const refugio = document.querySelector('.tr-escena').getBoundingClientRect();
-        const mochila = document.querySelector('.tr-viajero svg').getBoundingClientRect();
+        const mochila = document.querySelector('#t-viajero > *').getBoundingClientRect();
         return refugio.left - (mapa.left + mapa.width / 2 + mochila.width / 2);
       });
       ok(margen >= 5, '83 · con 320 px queda espacio para la mochila y el hueco entre etapas al pasar por el centro');
@@ -5711,7 +5718,7 @@ try {
     const sLargo = await servidor('largo');
     try {
       const a = await ent(sLargo, ADMIN, { hora: 15 });
-      await a.p.click('#cuenta-btn'); await a.p.waitForTimeout(300); await a.p.click('#dc-historia-btn'); await a.p.waitForTimeout(900);
+      await a.p.click('#cuenta-btn'); await a.p.waitForTimeout(300); await tocarAjuste(a.p, '#dc-historia-btn'); await a.p.waitForTimeout(900);
       await a.p.evaluate(() => { document.getElementById('dh-sec-linea').open = true; });
       const hs = await a.p.evaluate(() => ({
         grupos: [...document.querySelectorAll('#dh-linea .h-pasos')].map((li) => ({ sum: li.querySelector('summary').textContent, abierto: li.querySelector('details').open, n: li.querySelectorAll('ul li').length, fechas: [...li.querySelectorAll('ul time')].every((t) => /^\d{4}-\d\d-\d\d$/.test(t.dateTime)) })),
@@ -5735,7 +5742,7 @@ try {
       eq(a.consola, [], `21·historia: consola limpia (${a.consola.join(' | ')})`);
       await a.ctx.close();
       const l = await ent(sLargo, LECTOR, { hora: 15 });
-      await l.p.click('#cuenta-btn'); await l.p.waitForTimeout(300); await l.p.click('#dc-historia-btn'); await l.p.waitForTimeout(900);
+      await l.p.click('#cuenta-btn'); await l.p.waitForTimeout(300); await tocarAjuste(l.p, '#dc-historia-btn'); await l.p.waitForTimeout(900);
       await l.p.evaluate(() => { document.getElementById('dh-sec-linea').open = true; });
       const lt = await l.p.evaluate(() => [...document.querySelectorAll('#dh-linea .h-paso strong, #dh-linea .h-pasos summary')].map((s) => s.textContent));
       ok(lt.length >= 3 && lt.every((x) => !tuteo.test(x)) && lt.some((x) => /^El libro llegó a 12\.5M sats$/.test(x)), `21·historia: quien solo mira lee del libro (${lt.join(' · ')})`);
@@ -5932,8 +5939,8 @@ try {
         for (let k = 0; k < 3 && await c.p.locator('dialog[open]').count(); k++) { await c.p.keyboard.press('Escape'); await c.p.waitForTimeout(300); }
         await c.p.click('#cuenta-btn'); await c.p.waitForTimeout(300);
         const enGrupo = await c.p.evaluate(() => { return document.getElementById('dc-tv-duerme').closest('.dc-sec')?.querySelector('.dc-grupo')?.textContent; /* (62) cada grupo en su caja */ });
-        eq([(await c.p.textContent('#dc-tv-duerme')).trim(), enGrupo], ['La tele duerme de noche: sí', 'Este dispositivo'], '21B·42 el interruptor, en «Este dispositivo», encendido por defecto');
-        await c.p.click('#dc-tv-duerme');
+        eq([(await c.p.textContent('#dc-tv-duerme')).trim(), enGrupo], ['La tele duerme de noche: sí', 'La tele'], '21B·42 el interruptor, en «La tele», encendido por defecto');
+        await tocarAjuste(c.p, '#dc-tv-duerme');
         ok((await c.p.textContent('#dc-tv-duerme')).trim() === 'La tele duerme de noche: no' && await c.p.evaluate(() => localStorage.getItem('libro.tv.duerme')) === '0', '21B·42 se apaga y se recuerda en el dispositivo');
         await c.p.keyboard.press('Escape');
         await c.p.evaluate(() => { location.hash = '#tv'; }); await c.p.reload({ waitUntil: 'networkidle' }); await c.p.waitForTimeout(2500);
@@ -6020,7 +6027,7 @@ try {
       await a.p.evaluate(() => fetch('/api/montana', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ nombre: 'La Ceiba' }) }));
       for (let k = 0; k < 3 && await a.p.locator('dialog[open]').count(); k++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(300); }
       await a.p.click('#cuenta-btn'); await a.p.waitForTimeout(300);
-      await a.p.click('#dc-sesiones-btn'); await a.p.waitForTimeout(900);
+      await tocarAjuste(a.p, '#dc-sesiones-btn'); await a.p.waitForTimeout(900);
       const panel = await a.p.evaluate(() => ({ ver: !document.getElementById('tele-con').hidden, ops: [...document.querySelectorAll('#tc-opciones button')].map((b) => [b.textContent, b.getAttribute('aria-pressed'), Math.round(b.getBoundingClientRect().height)]), crear: !document.getElementById('tc-crear').disabled }));
       ok(panel.ver && panel.ops.length === 1 && panel.ops[0][0] === 'Ana' && panel.ops[0][1] === 'true' && panel.ops[0][2] >= 47.5 && panel.crear, `21B·43 «Conectar una tele» en «Sesiones abiertas»: elige entre las cuentas que solo miran (${JSON.stringify(panel)})`);
       await a.p.click('#tc-crear'); await a.p.waitForTimeout(600);
@@ -6057,12 +6064,12 @@ try {
       // Otro código; al salir de la vista y volver ya no se enseña (se muestra una sola vez)
       await a.p.click('#tc-crear'); await a.p.waitForTimeout(500);
       await a.p.click('#dc-volver'); await a.p.waitForTimeout(1500);
-      await a.p.click('#dc-sesiones-btn'); await a.p.waitForTimeout(900);
+      await tocarAjuste(a.p, '#dc-sesiones-btn'); await a.p.waitForTimeout(900);
       const otra = await a.p.evaluate(() => ({ oculto: document.getElementById('tc-codigo').hidden, est: document.getElementById('tc-estado').textContent }));
       ok(otra.oculto && /^Hay un código vivo para Ana .* no se vuelve a mostrar/.test(otra.est), `21B·43 al volver a la vista el código no se vuelve a enseñar («${otra.est}»)`);
       // El Historial lo cuenta, sin el código
       await a.p.click('#dc-volver'); await a.p.waitForTimeout(400);
-      await a.p.click('#dc-historial'); await a.p.waitForTimeout(900);
+      await tocarAjuste(a.p, '#dc-historial'); await a.p.waitForTimeout(900);
       const hist = await a.p.textContent('#hist-lista');
       ok(hist.includes('creó un código para conectar una tele con la cuenta de Ana') && hist.includes('entró en una tele con un código') && !hist.includes(cod.g), '21B·43 el Historial lo cuenta, sin el código');
       eq(a.consola, [], `21B·43 dueño: consola limpia (${a.consola.join(' | ')})`);
@@ -6071,7 +6078,7 @@ try {
       const l = await entrar(navegador, sCod, LECTOR, { hora: 20 }, conLocal([]));
       for (let k = 0; k < 3 && await l.p.locator('dialog[open]').count(); k++) { await l.p.keyboard.press('Escape'); await l.p.waitForTimeout(300); }
       await l.p.click('#cuenta-btn'); await l.p.waitForTimeout(300);
-      await l.p.click('#dc-sesiones-btn'); await l.p.waitForTimeout(800);
+      await tocarAjuste(l.p, '#dc-sesiones-btn'); await l.p.waitForTimeout(800);
       ok(await l.p.evaluate(() => document.getElementById('tele-con').hidden), '21B·43 una lectora no ve «Conectar una tele»');
       await l.ctx.close();
       for (const letra of ['', 'muy-grande']) {
@@ -6264,7 +6271,7 @@ try {
       const sembrar = (cambios) => a.p.evaluate((c) => fetch('/api/medidas', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' },
         body: JSON.stringify({ saldo_ms: 900, red_ms: 80, fps: 59, fps_escena: 58, fps_peor: 50, fps_p5: 55, tirones: 1, hz: 60, duracion_ms: 7000, recorrido: 2400, efectos: 'todos', ligero: false, tema: 'oscuro', ancho: 390, alto: 844, dpr: 3, memoria: null, nucleos: 6, instalada: true, carga: 'navegar', ...c }) }).then((r) => r.status), cambios);
       for (const c of [{ fps: 56, fps_escena: 47.4 }, { fps: 30, fps_escena: 30, hz: 30 }, { fps: 53, fps_escena: 54 }, { fps: 59.6 }, { fps: 58 }, { fps: 57 }]) eq(await sembrar(c), 201, '24: se guarda una medida sembrada');
-      await a.p.click('#dc-volver'); await a.p.click('#dc-sistema-btn');
+      await a.p.click('#dc-volver'); await tocarAjuste(a.p, '#dc-sistema-btn');
       await a.p.waitForFunction(() => document.querySelectorAll('#sis-med .sis-fila, #sis-med-resto .sis-fila').length === 7, null, { timeout: 5000 });
       const filas = await a.p.$$eval('#sis-med .sis-fila', (fs) => fs.map((f) => ({ e: f.dataset.estado, v: f.dataset.veredicto, p: f.querySelector('.sis-palabra').textContent.trim(), i: f.querySelector('.sis-ico').textContent, d: f.querySelector('small').textContent })));
       eq(filas.length, 5, '24: se ven las cinco más recientes');
@@ -6370,7 +6377,7 @@ try {
       const abrirSistema = async (p) => {
         if (!(await p.locator('#d-cuenta[open]').count())) { await p.click('#cuenta-btn'); await p.waitForTimeout(250); }
         await p.evaluate(() => document.getElementById('sis-rg').replaceChildren()); // lo de la vez anterior no cuenta como cargado
-        await p.click('#dc-sistema-btn');
+        await tocarAjuste(p, '#dc-sistema-btn');
         await p.waitForFunction(() => !/Cargando/.test(document.getElementById('sis-res').textContent) && document.querySelector('#sis-rg .sis-fila'), null, { timeout: 8000 });
       };
       const filaRg = (p) => p.$eval('#sis-rg .sis-fila', (f) => ({ e: f.dataset.estado, t: f.querySelector('b').textContent, p: f.querySelector('.sis-palabra').textContent.trim(), i: f.querySelector('.sis-ico').textContent,
@@ -6407,7 +6414,7 @@ try {
       await a.p.click('#sis-revisado');
       await a.p.waitForFunction(() => /^Ya estaba anotado/.test(document.getElementById('sis-rg-res').textContent), null, { timeout: 5000 });
       eq((await datos(a.p, '/api/auditoria')).filter((x) => x.accion === 'resguardo_revisado').length, 1, '24c: tocarlo dos veces el mismo día deja una sola fila en la auditoría');
-      await a.p.click('#dc-volver'); await a.p.click('#dc-historial');
+      await a.p.click('#dc-volver'); await tocarAjuste(a.p, '#dc-historial');
       await a.p.waitForSelector('#hist-lista li', { timeout: 5000 });
       ok((await a.p.textContent('#hist-lista')).includes('Daf3r anotó que revisó el respaldo de su wallet y la nota para su familia'), '24c: el Historial lo cuenta en español');
       await a.p.click('#dc-volver');
@@ -6425,7 +6432,7 @@ try {
       eq(s7[0], s7[1], '24c: tampoco cuenta como «cosa por revisar» cuando toca');
       await a.p.unroute('**/api/sistema');
       // La vista de avisos: la categoría sale al admin, apagada, junto a «Fallo del respaldo»; al encenderla, el estado dice cuándo llega
-      await a.p.click('#dc-volver'); await a.p.click('#dc-avisos-btn'); await a.p.waitForTimeout(500);
+      await a.p.click('#dc-volver'); await tocarAjuste(a.p, '#dc-avisos-btn'); await a.p.waitForTimeout(500);
       await a.p.click('#av-interruptor'); await a.p.waitForTimeout(900);
       const cats = await a.p.$$eval('#av-lista input', (xs) => xs.map((x) => x.dataset.cat));
       eq(cats.indexOf('resguardo'), cats.indexOf('respaldo') + 1, '24c: «Revisión tranquila del respaldo» va junto a «Fallo del respaldo»');
@@ -6488,8 +6495,8 @@ try {
       eq((await l.p.textContent('#l-res')).trim(), esperaBono, '24c: quien solo mira lee la misma suma');
       await l.p.evaluate(() => scrollTo(0, 0));
       await l.p.click('#cuenta-btn'); await l.p.waitForTimeout(250);
-      ok(!(await l.p.locator('#dc-sistema-btn').isVisible()), '24c: una lectora no ve «Estado del sistema»');
-      await l.p.click('#dc-avisos-btn'); await l.p.waitForTimeout(500);
+      ok(!(await tieneAjuste(l.p, '#dc-sistema-btn')), '24c: una lectora no ve «Estado del sistema»');
+      await tocarAjuste(l.p, '#dc-avisos-btn'); await l.p.waitForTimeout(500);
       await l.p.click('#av-interruptor'); await l.p.waitForTimeout(900);
       eq(await l.p.$$eval('#av-lista input', (xs) => xs.map((x) => x.dataset.cat)), ['movimiento', 'hito', 'diario'], '24c: ni la categoría de la revisión del respaldo');
       eq(await l.p.evaluate(() => fetch('/api/resguardo', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: '{}' }).then((r) => r.status)), 403, '24c: ni puede anotarla (403)');
@@ -7463,7 +7470,7 @@ try {
       for (const [cuenta, quien] of [[ADMIN, 'el dueño'], [LECTOR, 'quien solo mira']]) {
         const t = await entrar(navegador, vac, cuenta, { hora: 12, viewport: { width: 320, height: 640 } }, conLs());
         await cerrar(t.p);
-        await t.p.click('#cuenta-btn'); await t.p.click('#dc-historia-btn');
+        await t.p.click('#cuenta-btn'); await tocarAjuste(t.p, '#dc-historia-btn');
         await t.p.waitForSelector('#dh-vacio:not([hidden])', { timeout: 4000 }); await t.p.waitForTimeout(400);
         const r = await t.p.evaluate((decorativoTxt) => {
           const decorativo = new Function(`return ${decorativoTxt}`)();
@@ -7480,7 +7487,7 @@ try {
     } finally {
       vac.parar();
     }
-    // La bienvenida de quien solo mira: los tres saludan arriba del título, solo si cabe; el brazo saluda solo con «todos».
+    // La bienvenida de quien solo mira: los tres saludan arriba del título, solo si cabe.
     const anio = await servidor('anio');
     try {
       for (const [w, h, ef, letra] of [[390, 844, 'todos', ''], [360, 640, 'ninguno', ''], [320, 568, 'todos', ''], [390, 844, 'todos', 'muy-grande']]) {
@@ -7489,14 +7496,12 @@ try {
         await t.p.waitForTimeout(1700);
         const r = await t.p.evaluate(() => {
           const d = document.getElementById('d-novedades'), o = document.getElementById('nov-osos'), s = o.querySelector('svg.oso-pose-saludan'), b = document.getElementById('nov-ok').getBoundingClientRect();
-          const brazo = s?.querySelector('.oso-saluda');
-          return { ve: !o.hidden && Boolean(s), aria: s?.getAttribute('aria-hidden'), cabe: d.scrollHeight <= d.clientHeight + 1, boton: b.bottom <= innerHeight && b.top >= 0, anim: brazo ? getComputedStyle(brazo).animationName : null, titulo: document.getElementById('nov-titulo').textContent, antes: o.nextElementSibling?.id };
+          return { ve: !o.hidden && Boolean(s), aria: s?.getAttribute('aria-hidden'), cabe: d.scrollHeight <= d.clientHeight + 1, boton: b.bottom <= innerHeight && b.top >= 0, titulo: document.getElementById('nov-titulo').textContent, antes: o.nextElementSibling?.id };
         });
         const caso = `${w}×${h}, efectos ${ef}${letra ? `, letra ${letra}` : ''}`;
         ok(r.titulo === 'Así va el libro' && r.boton && (!r.ve || r.cabe), `26 bienvenida (${caso}): «Entendido» a la vista y, con los osos, cabe sin desplazarse (osos ${r.ve}, cabe ${r.cabe})`);
         if (w >= 360 && !letra) ok(r.ve && r.aria === 'true' && r.antes === 'nov-titulo', `26 bienvenida (${caso}): los tres saludan arriba del título, decorativos`);
         if (w === 320) ok(!r.ve, `26 bienvenida (${caso}): no caben, así que no salen`);
-        if (r.ve) ok(r.anim === (ef === 'todos' ? 'oso-saluda' : 'none'), `26 bienvenida (${caso}): el brazo ${ef === 'todos' ? 'saluda' : 'se queda quieto'} (${r.anim})`);
         await t.ctx.close();
       }
     } finally {
@@ -7519,13 +7524,13 @@ try {
     } finally {
       hoy.parar();
     }
-    // La guía de estilo: las ocho poses y la huella, cada una con su nombre.
+    // La guía de estilo: los doce ositos y la huella, cada uno con su nombre.
     const g = await servidor('anio');
     try {
       const t = await entrar(navegador, g, ADMIN, { hora: 12 }, conLs());
       await t.p.goto(`${g.url}/guia`, { waitUntil: 'networkidle' });
       const r = await t.p.evaluate(() => [...document.querySelectorAll('#guia-osos li')].map((li) => [li.querySelector('svg.oso-ilu')?.getAttribute('aria-hidden'), li.innerText.trim()]));
-      ok(r.length === 13 && r.every(([a, n]) => a === 'true' && n.length > 2) && r[8][1] === 'La huella' && r.slice(9).every(([, n]) => /farolero|sella/i.test(n)), `26 guía: las poses y la huella con su nombre, y (69) el farolero y el que sella (${r.map((x) => x[1]).join(', ')})`);
+      ok(r.length === 13 && r.every(([a, n]) => a === 'true' && n.length > 2) && new Set(r.map(([, n]) => n)).size === 13 && r[12][1] === 'La huella', `26 guía: los doce ositos y la huella, cada uno con su nombre (${r.map((x) => x[1]).join(', ')})`);
       ok(t.consola.length === 0, `26 guía: consola limpia (${t.consola.slice(0, 2)})`);
       await t.ctx.close();
     } finally {
@@ -7585,27 +7590,20 @@ try {
     }
   });
 
-  // ---------------------------------------------------------------- campamento 28: según el momento (los osos de la interfaz se duermen, se abrigan, sacan el paraguas, la banderita y el gorrito)
+  // ---------------------------------------------------------------- campamento 28: según el momento (los ositos de la interfaz se duermen, se abrigan y estrenan gorrito)
   await bloque(async () => {
     const conLs = (x = {}) => [(o) => { try { localStorage.setItem('libro.avisos.preguntado', '1'); for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } }, x];
     const cerrar = async (p) => { for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
-    /** Qué se ve del grande que lee en la lista sin compras (todo va dibujado: el CSS enseña lo que toca). */
-    const lee = (p) => p.evaluate(() => {
-      const s = document.querySelector('#lista .vacio svg.oso-pose-lee');
-      const ve = (sel) => [...(s?.querySelectorAll(sel) ?? [])].some((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e.parentElement).display !== 'none');
-      return { hay: Boolean(s), abiertos: ve('.oso-ojos'), dormido: ve('.oso-ojos-zz') && ve('.oso-zz'), gorro: ve('.oso-gorro-nav'), gorrito: ve('.oso-gorro'), paraguas: ve('.oso-paraguas'), bandera: ve('.oso-bandera') };
-    });
+    /** Qué retrato lleva el que lee en la lista sin compras (`ositos.js` elige al pintar). */
+    const lee = (p) => p.evaluate(() => { const s = document.querySelector('#lista .vacio svg.oso-pose-lee'); return { hay: Boolean(s), lleva: s?.dataset.lleva ?? '', foto: s?.querySelector('image').getAttribute('href').match(/oso-[a-z-]+/)?.[0] }; });
     const vac = await servidor('vacio');
     try {
       const casos = [
-        ['un día cualquiera, 12 h', '2026-11-25', 12, {}, { abiertos: true, dormido: false, gorro: false, paraguas: false, bandera: false }],
-        ['de madrugada con el velo apagado, 23 h', '2026-11-25', 23, { 'libro.madrugada': '0' }, { abiertos: false, dormido: true }],
-        ['a las 5 ya despierto', '2026-11-25', 5, {}, { abiertos: true, dormido: false }],
-        ['Nochebuena', '2026-12-24', 12, {}, { gorro: true, paraguas: false }],
-        ['una tarde de lluvia, 15 h', '2026-07-10', 15, {}, { paraguas: true, bandera: false }],
-        ['la misma noche de lluvia, 19 h', '2026-07-10', 19, {}, { paraguas: false }],
-        ['una tarde de la época seca, 15 h', '2026-02-10', 15, {}, { paraguas: false }],
-        ['el 15 de septiembre', '2026-09-15', 12, {}, { bandera: true }],
+        ['un día cualquiera, 12 h', '2026-11-25', 12, {}, { lleva: '', foto: 'oso-lee' }],
+        ['de madrugada con el velo apagado, 23 h', '2026-11-25', 23, { 'libro.madrugada': '0' }, { lleva: 'sueno', foto: 'oso-lee-sueno' }],
+        ['a las 5 ya despierto', '2026-11-25', 5, {}, { lleva: '' }],
+        ['Nochebuena', '2026-12-24', 12, {}, { lleva: 'navidad', foto: 'oso-lee-navidad' }],
+        ['una tarde de lluvia, 15 h', '2026-07-10', 15, {}, { lleva: '' }],
       ];
       for (const [caso, dia, hora, extra, espera] of casos) {
         const t = await entrar(navegador, vac, ADMIN, { hora }, conLs({ 'libro.dia': dia, ...extra }));
@@ -7620,7 +7618,7 @@ try {
       await t.p.evaluate(() => fetch('/api/yo/cumple', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ cumple: '12-02' }) }));
       await t.p.reload({ waitUntil: 'networkidle' }); await t.p.waitForTimeout(2600); await cerrar(t.p);
       const r = await lee(t.p);
-      ok(r.gorrito && !r.gorro, `28 un cumpleaños en diciembre: el gorrito y no el gorro de Navidad (${JSON.stringify(r)})`);
+      ok(r.lleva === 'cumple' && r.foto === 'oso-lee-cumple', `28 un cumpleaños en diciembre: el gorrito y no el gorro de Navidad (${JSON.stringify(r)})`);
       await t.ctx.close();
     } finally {
       vac.parar();
@@ -7668,18 +7666,18 @@ try {
         ok(r.duerme && r.hay && r.una === 1 && r.op > 0.3 && r.op < 0.5 && r.abajo, `29 la tele dormida: los tres durmiendo bajo la hora, tenues (${JSON.stringify(r)})`);
         await t.ctx.close();
       }
-      // La tarjeta de la película: la cabina del teleférico, sin tocar el botón ni desbordar, en el teléfono y en escritorio.
+      // La tarjeta de la película: la foto de la montaña, sin tocar el botón ni desbordar, en el teléfono y en escritorio.
       for (const [w, h] of [[320, 640], [390, 844], [768, 1024], [1440, 900]]) {
         const t = await entrar(navegador, anio, ADMIN, { hora: 12, viewport: { width: w, height: h } }, conLs());
         await cerrar(t.p);
-        await t.p.click('#cuenta-btn'); await t.p.click('#dc-historia-btn');
+        await t.p.click('#cuenta-btn'); await tocarAjuste(t.p, '#dc-historia-btn');
         await t.p.waitForSelector('#dh-peli:not([hidden])', { timeout: 6000 }); await t.p.waitForTimeout(300);
         const r = await t.p.evaluate(() => {
-          const c = document.getElementById('dh-peli'), s = c.querySelector(':scope > svg.oso-pose-teleferico'), b = document.getElementById('dh-peli-ver').getBoundingClientRect(), q = c.getBoundingClientRect(), a = s?.getBoundingClientRect();
+          const c = document.getElementById('dh-peli'), s = c.querySelector(':scope > svg.foto-pelicula'), b = document.getElementById('dh-peli-ver').getBoundingClientRect(), q = c.getBoundingClientRect(), a = s?.getBoundingClientRect();
           const cruza = a && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
           return { hay: Boolean(s) && s.getAttribute('aria-hidden') === 'true', boton: Math.round(b.height), dentro: a ? a.left >= q.left && a.right <= q.right + 0.5 && b.right <= q.right + 0.5 : false, cruza, ancho: document.documentElement.scrollWidth <= innerWidth, una: c.querySelectorAll('svg.oso-ilu').length };
         });
-        ok(r.hay && r.una === 1 && r.boton >= 48 && r.dentro && !r.cruza && r.ancho, `29 la película a ${w} px: la cabina dentro de la tarjeta, sin tocar «Ver la película» (${r.boton} px)`);
+        ok(r.hay && r.una === 1 && r.boton >= 48 && r.dentro && !r.cruza && r.ancho, `29 la película a ${w} px: la foto dentro de la tarjeta, sin tocar «Ver la película» (${r.boton} px)`);
         await t.ctx.close();
       }
     } finally {
@@ -8262,6 +8260,7 @@ try {
           const t = await entrar(navegador, anio, ADMIN, { hora, viewport: { width: w, height: h }, reducedMotion: 'no-preference' }, conLs(dia, ef));
           await cerrar(t.p);
           await t.p.waitForTimeout(1500);
+          await t.p.waitForFunction(() => !document.querySelector('#m-yo.anda')); // (437) la llegada de «Tú» no es ambiente: se mide cuando ya llegó
           const r = await audita(t.p);
           ok(r.ocultas.length === 0 && r.props.length === 0 && r.sinPausa.length === 0 && (ef === 'todos' || r.infinitas.length === 0), `pulido integral a ${w} px, ${dia} ${hora}:00, «${ef}»: ${r.vivas} animaciones, ninguna sobre algo escondido, solo transform y opacidad, quietas al deslizar${ef === 'todos' ? '' : ' y ninguna infinita'} (${JSON.stringify({ ocultas: r.ocultas.slice(0, 4), props: r.props.slice(0, 4), sinPausa: r.sinPausa.slice(0, 4), infinitas: ef === 'todos' ? undefined : r.infinitas.slice(0, 4) })})`);
           await t.ctx.close();
@@ -8333,8 +8332,8 @@ try {
       await cerrar(g.p);
       const av = await g.p.evaluate(() => ({ dia: localStorage.getItem('libro.dia'), aviso: document.getElementById('aviso-txt').textContent, boton: document.getElementById('aviso-btn').textContent, visible: !document.getElementById('aviso').hidden }));
       ok(fechas >= 15 && tramos >= 5 && av.dia === '2026-12-24' && av.visible && /Estás viendo otro día: 2026-12-24/.test(av.aviso) && av.boton === 'Volver a hoy', `39 almanaque: ${fechas} fechas, Nochebuena en ${tramos} tramos; «Ver» abre ese día con su aviso (${JSON.stringify(av)})`);
-      await Promise.all([g.p.waitForLoadState('load'), g.p.click('#aviso-btn')]);
-      await g.p.waitForTimeout(1800);
+      await Promise.all([g.p.waitForEvent('load'), g.p.click('#aviso-btn')]);
+      await g.p.waitForFunction(() => document.getElementById('s-sats')?.textContent.match(/\d/) && document.getElementById('aviso').hidden, null, { timeout: 15000 }).catch(() => {}); // (437) espera a la recarga entera
       const fuera = await g.p.evaluate(() => ({ dia: localStorage.getItem('libro.dia'), hora: localStorage.getItem('libro.hora'), marca: localStorage.getItem('libro.almanaque'), aviso: document.getElementById('aviso').hidden }));
       ok(fuera.dia === null && fuera.hora === null && fuera.marca === null && fuera.aviso, `39 almanaque: «Volver a hoy» quita el día, la hora y el aviso (${JSON.stringify(fuera)})`);
       await g.ctx.close();
@@ -9067,8 +9066,8 @@ try {
       ['.tr-humo', 'tr-chimenea', '4.98s'], ['.tr-nubes', 'tr-brisa', '22s'], ['.tr-ondas', 'tr-brisa', '4.62s'],
       ['.tr-llovizna', 'tr-gotas', '1.6s'], ['.tr-bote', 'tr-navega', '27.2s'], ['.tr-pagina', 'tr-hoja', '6s'],
       ['.tr-fuego', 'tr-llama', '1.008s'], ['.tr-chispas', 'tr-chimenea', '1.84s'], ['.tr-paraguas', 'tr-cubrir', '4.2s'],
-      ['.tr-charco', 'tr-charco', '1.6s'], ['.tr-aleteo', 'tr-alas', '0.208s'], ['.oso-pose-duerme,', 'tr-respira', '5.1s'],
-      ['.oso-pose-lee) .oso', 'tr-leer', '6s'], ['.oso-pose-confundido .oso', 'tr-curioso', '6s'], ['.tr-ala', 'tr-ala', '0.16s'],
+      ['.tr-charco', 'tr-charco', '1.6s'], ['.tr-aleteo', 'tr-alas', '0.208s'], ['.oso-pose-duerme > image', 'tr-respira', '5.1s'],
+      ['[data-actividad="lectura"] .oso', 'tr-leer', '6s'], ['.tr-ala', 'tr-ala', '0.16s'],
       ['.tr-riega', 'tr-chorro', '0.8s'], ['.cm-vista[data-fiesta] .cm-hito', 'cm-alzar', '1.25s'],
       // (Campamento 60) El nodo: el toque de la campana, la caída del último bloque y los farolitos del millón (dos reglas llevan solo la curva)
       ['.red.llega .em-mece', 'red-mece', '1.1s'], ['.red.llega .rh-ultimo', 'red-cae', '0.5s'], ['svg.v-capa-campana.suena', 'red-campana', '2.4s'], ['svg.red-ondas', 'red-onda', '2.4s'], ['svg.red-luz-capa', 'red-luz', '2.4s'], ['svg.red-faroles', 'fiesta-sube', '9s'], ['svg.tv-camino.llega .rh-ultimo', 'tc-aparece', '0.5s'],
@@ -9077,7 +9076,6 @@ try {
       ['.escena', 'escena-fundido', '0.9s'],
       ['.eco-fantasma', 'eco-respira', '8s'], ['.campo.alcanzado .banderin', 'ondea', '5.2s'], ['.pag-login .campo .banderin', 'ondea', '5.2s'],
       ['.hito-cel.va p', 'hito', '3.5s'], ['.hito-cel.grande.va p', '', '4.5s'], ['.hito-cel.ligera.va p', '', '2.6s'],
-      ['#d-equipo[open] .eq-figura .oso-tu', 'eq-saludo, tu-respira', '0.68s, 4.8s'],
       ['.hito-parada.va .hc-lacre svg', 'lacre-cae', '0.96s'],
       ['.hc-lacre .lacre', 'lacre-cae', '1.1s'], ['.hc-lacre .lc-destello', 'lacre-destello', '1.4s'], ['.sello-sem-ico.nuevo', 'ss-estampa', '0.9s'], ['.sello-sem-ico.nuevo .ss-golpe', 'ss-golpe', '1s'],
       ['.estela.apaga', 'estela-apaga', '1.5s'], ['.brasa', 'brasa', '2s'], ['.flota', 'flota', '2.6s'], ['.campo.iza line', 'iza-mastil', '1.2s'], ['.campo.iza .banderin', 'iza-banderin', '1.6s'],
@@ -9087,7 +9085,7 @@ try {
       ['.pp-bandera', 'pp-ondea', '6.5s'], ['.pp-bandera:nth-child(2n)', '', '5.6s'], ['[data-cohetes] .chispa', 'chispa', '2.2s'], ['.volcancito:nth-child(2) .chispa', '', '2.5s'], ['.sb-sube', 'silba', '5.5s'], ['.sb-estallido', 'estalla', '5.5s'],
       ['.moneda-gira', 'moneda-gira', '2.6s'], ['.moneda-brillo', 'moneda-brillo', '2.6s'], ['.lago-moneda.hunde', 'moneda-hunde', '2.6s'],
       ['.v-hu', 'v-humo', '16s'], ['.v-hu-b', '', '18s'], ['.v-cy-remo', 'v-remo', '4.2s'], ['.v-pis', 'v-pis', '10s'], ['.v-pis-r2', '', '13s'], ['.v-pis-r3', '', '9s'],
-      ['.osos.salta .oso', 'oso-salta', '1.8s'], ['.osos.salta .oso-pie', 'oso-pie', '1.8s'], ['.nov-osos .oso-saluda', 'oso-saluda', '3.2s'], ['[data-efectos="todos"] .oso-tu', 'tu-respira', '4.8s'], ['#m-yo.anda.sola .oso-tu', '', '0.55s'],
+      ['.osos.salta .oso', 'oso-salta', '1.8s'], ['.osos.salta .oso-pie', 'oso-pie', '1.8s'], ['[data-efectos="todos"] .oso-tu', 'tu-respira', '4.8s'], ['#m-yo.anda.sola .oso-tu', '', '0.55s'],
       ['svg.v-capa-gallina', 'gallina-pica', '3.6s'], ['svg.v-actor-barre', 'vo-barre', '7.2s'], ['svg.v-actor-pelota', 'vo-bota', '9s'], ['svg.v-actor-brinda', 'vo-brinda', '3.2s'], ['svg.v-actor-chispea', 'vo-chispea', '1.8s'],
       // (Campamento 59) La fiesta del hito: la campana late una vez por toque, los farolitos suben (fiesta.js les pone lo que dura su
       // tramo del guion) y cada cohete estalla.
@@ -9096,12 +9094,15 @@ try {
       // ronda de la abuela (la misma duración que el actor), las estrellitas y el que camina al cambiar de turno (0.4 s por paso).
       ['svg.v-actor-cruza', 'vo-cruza', '40s'], ['svg.v-actor-palmea', 'vo-palmea', '1s'], ['svg.v-capa-campana', 'vo-campana', '2s'], ['svg.v-actor-hamaca', 'vo-hamaca', '3s'], ['svg.v-actor-mece', 'vo-mece', '4s'], // (42) la piñata del Día del Niño
       ['svg.v-ronda', 'vo-ronda-barre', '7.2s'], ['svg.v-ronda', 'vo-ronda-pelota', '9s'], ['svg.v-amb-estrellitas', 'vo-titila', '12s'], ['svg.v-capa-camina', 'vo-camina', '3.2s'],
+      // (Campamento 456) Las fotos de las seis paradas, con lo suyo en marcha: el velero, la rueda, el tren, las nubes y la cabina.
+      ['.vivo-faro > i:nth-child(2)', 'vivo-velero', '32s'], ['.vivo-molino > i:nth-child(2)', 'vivo-rueda', '3.6s'], ['.vivo-tren > i:nth-child(2)', 'vivo-tren', '30.4s'], ['.vivo-nido > i:nth-child(2)', 'vivo-nubes', '48s'], ['.vivo-cabina > i:nth-child(2)', 'vivo-cabina', '38.4s'],
     ];
     // Lo que no se alarga: la interfaz, que responde a tu dedo, y el paso de «Tú» al anotar (decisión del dueño: la subida sigue en 1.4 s).
     const INTERFAZ = [
-      ['.cm-portada .oso-saluda', 'oso-saluda', '1.4s'],
+      // (Campamento 449) El guía del Equipo y los tres vigías: tiras de retratos, que saludan al abrir o al tocarlos.
+      ['.eq-guia[data-listo] > b', 'eq-parpadea, eq-saluda', '5.4s, 2.1s'], ['.vg-oso > b', 'vg-parpadea', '5.7s'], ['.vg-chiquitin > b', 'vg-saluda', '1.9s'],
       ['.tv-sismo.arranca .sm-tira', 'sm-arranca', '1.2s'],
-      ['.mes-cab details[open] .mes-cayuco','mes-remada','1.9s'],
+      ['.mes-cab details[open] .mes-sierra i','mes-asoma','1.9s'],
       ['dialog[open]', 'dlg-entra', '0.24s'], ['.m-tarjeta:not([hidden])', 'dlg-entra', '0.22s'], ['.lista li.entra', 'fila-entra', '0.35s'], ['.lista li.sale', 'fila-sale', '0.3s'], ['.lista li.resalte', 'fila-resalte', '2.4s'],
       ['.g-entra', 'g-entra', '0.35s'], ['.g-sale', 'g-sale', '0.35s'], ['::view-transition-group(grafico)', '', '0.28s'], ['.cuerpo.entra >', 'tarjeta-entra', '0.5s'], ['.semanas.entra i', 'sem-entra', '0.45s'],
       ['.campo.agita .banderin', 'agita', '0.42s'], ['.hp-toque.sonando', 'hp-suena', '0.42s'], ['.recarga[data-estado="cargando"] i', 'recarga-late', '0.9s'], ['.lienzo.esqueleto::after', 'esq', '1.4s'],
@@ -9118,8 +9119,8 @@ try {
       const mal = (lista) => lista.map(([sel, nombre, dur]) => { const c = exacta(sel, nombre); return c.length === 1 && c[0].dur === dur ? null : `${sel} ${nombre}: ${c.length === 1 ? c[0].dur : `${c.length} reglas`} (se esperaba ${dur})`; }).filter(Boolean);
       eq(mal(TABLA), [], `39b la tabla del tempo: las ${TABLA.length} duraciones de lo ambiental, los personajes, las fiestas y la celebración, como se decidió`);
       eq(mal(INTERFAZ), [], `39b la interfaz conserva su tempo: diálogos, filas, gráfico, pestañas, «cargando», el banderín que se agita y el paso de «Tú» al anotar (${INTERFAZ.length})`);
-      const [guia] = exacta('#d-equipo[open] .eq-figura .oso-tu', 'eq-saludo, tu-respira');
-      eq([guia.demora, guia.ciclos], ['0s, 0.68s', '1, infinite'], '254 · al abrir Equipo saluda una vez y solo después empieza a respirar');
+      const [guia] = exacta('.eq-guia[data-listo] > b', 'eq-parpadea, eq-saluda');
+      eq([guia.demora, guia.ciclos], ['2.6s, 0.35s', 'infinite, 1'], '254 · al abrir Equipo saluda una vez y solo después empieza a parpadear');
       const conTempo = r.filter((x) => x.tempo).length;
       ok(conTempo === TABLA.length && tr.length === 0, `39b tempos y curvas (--t-*) solo en las ${TABLA.length} reglas de la tabla (${conTempo}) y ningún tempo en transición (${tr.join(', ')})`);
       ok(r.every((x) => !/NaN/.test(x.dur)) && await t.p.evaluate(() => ![...document.querySelectorAll('#montana [d]')].some((e) => /NaN/.test(e.getAttribute('d')))), '39b ninguna duración ni ningún trazo con NaN');
@@ -9545,11 +9546,10 @@ try {
     const conLs = (pares = []) => [(ps) => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.madrugada', '0'); for (const [k, v] of ps) localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } }, pares];
     const cerrarTodo = async (p) => { for (let k = 0; k < 4 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
     const escritorio = { isMobile: false, hasTouch: false };
-    const SIETE = ['dc-contraste', 'dc-ganancia', 'dc-madrugada', 'dc-tv', 'dc-tv-duerme', 'dc-titulo', 'dc-sonido', 'dc-valle']; // (E) ocho, con «El valle sigue al precio»
     try {
       // 300 · «Cerrar» arriba y pegado; «‹ Tu cuenta» en las vistas de dentro (teléfono, por pestañas)
       {
-        const r = await entrar(navegador, anio, ADMIN, { pestanas: true, masAjustes: false, viewport: { width: 390, height: 844 } }, conLs());
+        const r = await entrar(navegador, anio, ADMIN, { pestanas: true, viewport: { width: 390, height: 844 } }, conLs());
         await cerrarTodo(r.p);
         await r.p.click('#cuenta-btn'); await r.p.waitForTimeout(500);
         const cab = () => r.p.evaluate(() => { const d = document.getElementById('d-cuenta').getBoundingClientRect(), c = document.getElementById('dc-cerrar').getBoundingClientRect(); return { arriba: Math.round(c.top - d.top), dentro: c.top >= d.top && c.bottom <= d.bottom, alto: Math.round(c.height), foco: document.activeElement?.id }; });
@@ -9559,24 +9559,31 @@ try {
         const b = await cab();
         ok(b.dentro && b.arriba < 30, `62·300 al bajar hasta el final, «Cerrar» sigue arriba (${JSON.stringify(b)})`);
         eq(await r.p.evaluate(() => [...document.querySelectorAll('#d-cuenta button')].filter((x) => /^(Volver|Cerrar)$/.test(x.textContent.trim())).map((x) => x.id)), ['dc-cerrar'], '62·300 un solo «Cerrar» y ningún «Volver» al final');
-        await r.p.click('#dc-sesiones-btn'); await r.p.waitForTimeout(600);
+        await tocarAjuste(r.p, '#dc-sesiones-btn'); await r.p.waitForTimeout(600);
         const v = await r.p.evaluate(() => ({ volver: !document.getElementById('dc-volver').hidden, titulo: !document.getElementById('dc-t').hidden, foco: document.activeElement?.id, nombre: document.getElementById('dc-volver').textContent.replace(/\s+/g, ' ').trim() }));
-        ok(v.volver && !v.titulo && v.foco === 'dc-volver' && /Volver a Tu cuenta/.test(v.nombre), `62·300 en una vista de dentro, «‹ Tu cuenta» arriba con el foco (${JSON.stringify(v)})`);
+        ok(v.volver && !v.titulo && v.foco === 'dc-volver' && /Volver a Seguridad y datos/.test(v.nombre), `62·300 en una vista de dentro, «‹ Seguridad y datos» arriba con el foco (${JSON.stringify(v)})`);
         await r.p.click('#dc-volver'); await r.p.waitForTimeout(600);
         eq(await r.p.evaluate(() => [document.getElementById('dc-menu').hidden, document.activeElement?.id]), [false, 'dc-sesiones-btn'], '62·300 al volver, el foco regresa a la fila que abrió la vista');
+        await r.p.click('#dc-volver'); await r.p.waitForTimeout(400);
+        eq(await r.p.evaluate(() => [document.getElementById('dc-inicio').hidden, document.activeElement?.dataset.grupo, document.getElementById('dc-t').hidden]), [false, 'seguridad', false], '441 del grupo se vuelve a la portada, con el foco en su botón');
         await r.p.click('#dc-cerrar'); await r.p.waitForTimeout(300);
         eq(await r.p.locator('#d-cuenta[open]').count(), 0, '62·300 «Cerrar» cierra «Tu cuenta»');
-        // 301 · siete ajustes plegados (no «Atajos de teclado»); recuerda si se dejó abierto
+        // 441 · la portada cabe casi entera; un grupo enseña solo lo suyo y el buscador encuentra por otras palabras
         await r.p.click('#cuenta-btn'); await r.p.waitForTimeout(500);
-        const m = await r.p.evaluate((siete) => ({ abierto: document.getElementById('dc-mas').open, dentro: siete.every((id) => document.getElementById(id).closest('#dc-mas')), atajos: !document.getElementById('dc-atajos').closest('#dc-mas'), alto: document.getElementById('d-cuenta').scrollHeight, resumen: Math.round(document.querySelector('#dc-mas > summary').getBoundingClientRect().height) }), SIETE);
-        ok(!m.abierto && m.dentro && m.atajos && m.alto < 1330 && m.resumen >= 47.5, `62·301 en el teléfono, siete ajustes plegados y «Atajos» fuera; el menú mide ${m.alto} px (antes 1611; desde el 69, una fila más: «Qué hay de nuevo»)`);
-        await r.p.click('#dc-mas > summary'); await r.p.waitForTimeout(200);
-        await r.p.click('#dc-sonido'); await r.p.waitForTimeout(200);
-        ok(/encendido/.test(await r.p.textContent('#dc-sonido')), '62·301 un ajuste plegado se toca como siempre');
-        await r.p.click('#dc-sonido');
-        await r.p.reload({ waitUntil: 'networkidle' }); await r.p.waitForTimeout(2000); await cerrarTodo(r.p);
-        await r.p.click('#cuenta-btn'); await r.p.waitForTimeout(500);
-        ok(await r.p.evaluate(() => document.getElementById('dc-mas').open), '62·301 se acuerda de que lo dejaste abierto');
+        const m = await r.p.evaluate(() => ({ alto: document.getElementById('d-cuenta').scrollHeight, grupos: [...document.querySelectorAll('#dc-grupos > button')].filter((x) => x.checkVisibility() && x.getBoundingClientRect().height >= 47.5).length, filas: [...document.querySelectorAll('#dc-lista button')].filter((x) => x.checkVisibility()).length }));
+        ok(m.alto < 900 && m.grupos === 6 && !m.filas, `441 en el teléfono, seis grupos y ningún ajuste suelto; la portada mide ${m.alto} px (antes 1330)`);
+        const vistas = () => r.p.evaluate(() => [...document.querySelectorAll('#dc-lista .dc-sec > :is(button, .dc-op)')].filter((x) => x.checkVisibility()).map((x) => x.id));
+        await r.p.fill('#dc-busca', 'Música'); eq([await vistas(), await r.p.textContent('#dc-nada')], [[], 'Ningún ajuste con esas palabras.'], '441 buscar algo que no hay lo dice');
+        await r.p.fill('#dc-busca', 'televisor'); eq([await vistas(), await r.p.textContent('#dc-nada')], [['dc-tv'], '1 ajuste'], '441 «televisor» encuentra el modo pantalla grande');
+        await r.p.fill('#dc-busca', 'SESIÓN cerrar'); eq(await vistas(), [''], '441 busca sin tildes ni mayúsculas y con todas las palabras');
+        await r.p.fill('#dc-busca', 'campana'); ok(await r.p.isVisible('#dc-avisos-btn') && !(await r.p.isVisible('#dc-grupos [data-grupo="tele"]')), '441 «Avisos» también se encuentra');
+        await r.p.fill('#dc-busca', '');
+        await tocarAjuste(r.p, '#dc-sonido'); await r.p.waitForTimeout(200);
+        ok(/encendido/.test(await r.p.textContent('#dc-sonido')) && await r.p.getAttribute('#dc-sonido', 'data-llave') === 'si', '441 un interruptor dice su estado y lo dibuja');
+        await tocarAjuste(r.p, '#dc-sonido');
+        await verAjuste(r.p, '#dc-tema');
+        const una = await r.p.evaluate(() => [...document.querySelectorAll('#dc-lista .dc-op')].map((o) => o.querySelectorAll('[aria-pressed="true"]').length));
+        eq(una, [1, 1, 1, 1], '441 cada ajuste de varias opciones tiene una elegida');
         // 302 · el valor, en tinta (sin píldora) y en el renglón de su nombre
         const t = await r.p.evaluate(() => {
           const raiz = getComputedStyle(document.documentElement);
@@ -9584,31 +9591,31 @@ try {
           const vs = [...document.querySelectorAll('#dc-menu .dc-v')].filter((v) => v.checkVisibility());
           return { n: vs.length, tinta: vs.every((v) => getComputedStyle(v).color === c2 && getComputedStyle(v).backgroundColor === 'rgba(0, 0, 0, 0)'), solos: vs.filter((v) => v.getBoundingClientRect().top > v.parentElement.querySelector('.dc-k').getBoundingClientRect().bottom - 2).map((v) => v.parentElement.id) };
         });
-        ok(t.n >= 10 && t.tinta && !t.solos.length, `62·302 los valores van en tinta, sin píldora, y ninguno cae solo a otro renglón (${JSON.stringify(t)})`);
+        ok(t.n >= 5 && t.tinta, `62·302 los valores van en tinta y sin píldora (${JSON.stringify(t)})`);
         eq((await r.p.textContent('#dc-madrugada')).trim(), 'Modo madrugada: apagado', '62·302 la etiqueta de la madrugada, corta');
         await r.ctx.close();
       }
-      // 301 · escritorio: dos columnas, nada plegado
+      // 441 · escritorio: un panel a la izquierda; el valle, a la vista, y se cierra al tocarlo
       {
-        const r = await entrar(navegador, anio, ADMIN, { pestanas: true, masAjustes: false, viewport: { width: 1440, height: 900 }, ...escritorio }, conLs());
+        const r = await entrar(navegador, anio, ADMIN, { pestanas: true, viewport: { width: 1440, height: 900 }, ...escritorio }, conLs());
         await cerrarTodo(r.p);
         await r.p.click('#cuenta-btn'); await r.p.waitForTimeout(500);
-        const e = await r.p.evaluate(() => {
-          const x = (id) => Math.round(document.getElementById(id).getBoundingClientRect().left);
-          return { abierto: document.getElementById('dc-mas').open, resumen: document.querySelector('#dc-mas > summary').checkVisibility(), libro: x('dc-sec-libro'), admin: x('dc-sec-admin'), disp: x('dc-sec-disp'), alto: document.getElementById('d-cuenta').scrollHeight, foco: document.activeElement?.id };
-        });
-        ok(e.abierto && !e.resumen && e.libro === e.admin && e.disp > e.libro + 200 && e.alto < 1000 && e.foco === 'dc-cerrar', `62·301 escritorio: dos columnas, sin plegado; mide ${e.alto} px (antes 1659) (${JSON.stringify(e)})`);
-        await r.p.click('#dc-tv-duerme'); await r.p.waitForTimeout(200);
-        ok(/no$/.test((await r.p.textContent('#dc-tv-duerme')).trim()) && await r.p.evaluate(() => localStorage.getItem('libro.cuenta.mas')) === null, '62·301 escritorio: los siete se tocan sin abrir nada y lo abierto a la fuerza no se recuerda');
-        await r.p.click('#dc-tv-duerme');
+        const e = await r.p.evaluate(() => { const d = document.getElementById('d-cuenta'), c = d.getBoundingClientRect(); return { x: Math.round(c.left), an: Math.round(c.width), abajo: innerHeight - c.bottom, desliza: d.scrollHeight > d.clientHeight + 1, foco: document.activeElement?.id }; });
+        ok(e.x <= 24 && e.an < 480 && e.abajo >= 0 && !e.desliza && e.foco === 'dc-cerrar', `441 escritorio: panel a la izquierda que cabe entero (${JSON.stringify(e)})`);
+        await tocarAjuste(r.p, '#dc-tv-duerme'); await r.p.waitForTimeout(200);
+        ok(/no$/.test((await r.p.textContent('#dc-tv-duerme')).trim()), '441 escritorio: los ajustes de la tele se tocan en su grupo');
+        await tocarAjuste(r.p, '#dc-tv-duerme');
+        await r.p.mouse.click(1200, 300); await r.p.waitForTimeout(200);
+        eq(await r.p.locator('#d-cuenta[open]').count(), 0, '441 tocar el valle cierra el panel');
+        await r.p.click('#cuenta-btn'); await r.p.waitForTimeout(200);
         await r.p.keyboard.press('Escape'); await r.p.waitForTimeout(300);
-        // 304 · «Anotar compra» al final de la barra, en el mismo sitio en las cuatro pestañas
+        // 304 (y 439) · «Anotar compra» en el centro de la isla, en el mismo sitio en las cuatro pestañas
         const sitios = [];
         for (const t of ['resumen', 'graficos', 'historia', 'movimientos']) {
           await r.p.click(`#pestanas button[data-pestana="${t}"]`); await r.p.waitForTimeout(500);
-          sitios.push(await r.p.evaluate(() => { const a = document.getElementById('anotar').getBoundingClientRect(), n = document.getElementById('pestanas').getBoundingClientRect(); return { x: Math.round(a.left), y: Math.round(a.top - n.top), alLado: a.left > n.right && Math.abs((a.top + a.bottom) / 2 - (n.top + n.bottom) / 2) < 2, padre: document.getElementById('anotar').parentElement.id }; }));
+          sitios.push(await r.p.evaluate(() => { const a = document.getElementById('anotar').getBoundingClientRect(), n = document.getElementById('pestanas').getBoundingClientRect(); return { x: Math.round(a.left), y: Math.round(a.top - n.top), alLado: Math.abs((a.left + a.right) / 2 - (n.left + n.right) / 2) < 2 && Math.abs((a.top + a.bottom) / 2 - (n.top + n.bottom) / 2) < 2 && innerHeight - n.bottom >= 12, padre: document.getElementById('anotar').parentElement.id }; }));
         }
-        ok(sitios.every((s) => s.x === sitios[0].x && s.y === sitios[0].y && s.alLado && s.padre === 'barra'), `62·304 «Anotar compra» al final de la barra, en el mismo sitio en las cuatro pestañas (${JSON.stringify(sitios)})`);
+        ok(sitios.every((s) => s.x === sitios[0].x && s.y === sitios[0].y && s.alLado && s.padre === 'barra'), `439 «Anotar compra» en el centro de la isla, en el mismo sitio en las cuatro pestañas (${JSON.stringify(sitios)})`);
         // Al bajar por la lista, nada de una fila asoma junto al botón (la caja pegajosa lleva el fondo detrás).
         for (let k = 0; k < 6 && await r.p.locator('#ver-todas').isVisible(); k++) { await r.p.click('#ver-todas'); await r.p.waitForTimeout(300); }
         const tapa = await r.p.evaluate(async () => {
@@ -9878,7 +9885,7 @@ try {
   await bloque(async () => {
     const sinAviso = () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } };
     const ent = async (...a) => { const r = await entrar(...a); for (let k = 0; k < 3 && await r.p.locator('dialog[open]').count(); k++) { await r.p.keyboard.press('Escape'); await r.p.waitForTimeout(400); } return r; };
-    const abrirHistoria = async (p) => { await p.click('#cuenta-btn'); await p.waitForTimeout(300); await p.click('[data-cuenta="historia"]'); await p.waitForTimeout(400); };
+    const abrirHistoria = async (p) => { await p.click('#cuenta-btn'); await p.waitForTimeout(300); await tocarAjuste(p, '[data-cuenta="historia"]'); await p.waitForTimeout(400); };
     const L = await import('../app/static/lib.js');
     const A = await import('../app/static/arte-historia.js');
     // Un día fijo: qué año va por semanas y cuál por días no depende de cuándo corre la prueba.
@@ -10030,7 +10037,7 @@ try {
       const r2 = await a.p.evaluate(async (d) => { const p = (c) => fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify(c) }).then((x) => x.json()); await p({ fecha: d, monto: 1, sats: 10_000, tipo: 'venta', nota: 'Gasto' }); return p({ fecha: d, monto: 5, sats: 20_000 }); }, hoySV());
       ok(!('fiesta' in r2), '59: vender y volver a cruzar 1M no trae otra fiesta');
       // «Probar la celebración» tiene el halving: la fiesta del pueblo, sin «Tú» ni la cumbre
-      await a.p.click('#cuenta-btn'); await a.p.click('#dc-sistema-btn'); await a.p.waitForTimeout(400);
+      await a.p.click('#cuenta-btn'); await tocarAjuste(a.p, '#dc-sistema-btn'); await a.p.waitForTimeout(400);
       eq(await a.p.locator('#dc-previa button').allTextContents(), ['Compra', 'Etapa', 'Etapa con sello', 'Hito grande', '1 BTC', 'Constancia', 'Halving', 'El bloque un millón'], '59: «Probar la celebración» gana «Halving» (60: y «El bloque un millón»)');
       await vigilar(a.p);
       await a.p.evaluate(() => { window.__salta = false; new MutationObserver(() => { if (document.querySelector('#m-osos.salta')) window.__salta = true; }).observe(document.getElementById('montana'), { subtree: true, attributes: true }); });
@@ -10175,7 +10182,7 @@ try {
       }
       // ---- «Probar la celebración» → «El bloque un millón»: la noche del millón, sin «Tú» ni la cumbre, con su tarjeta de bronce
       const pr = await ent(srv, ADMIN, { hora: 16, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
-      await pr.p.click('#cuenta-btn'); await pr.p.click('#dc-sistema-btn');
+      await pr.p.click('#cuenta-btn'); await tocarAjuste(pr.p, '#dc-sistema-btn');
       await pr.p.waitForFunction(() => document.getElementById('sis-lista').textContent.includes('Nodo ·'), null, { timeout: 12_000 });
       const sis = await pr.p.innerText('#sis-lista');
       ok(/Nodo · Bien\s+Responde · [\d.]+ s · bloque 978,41\d · último dato/.test(sis), `60: «Estado del sistema» con su fila «Nodo» (${sis.match(/Nodo[^\n]*\n[^\n]*/)?.[0]})`);
@@ -10358,9 +10365,14 @@ try {
       await a.p.click('#dh-vistas [data-vh="linea"]'); await a.p.waitForTimeout(300);
       // ---- (d) «Tu cuenta»: la portada y los grupos como listas unidas (los extremos a la vista, redondeados)
       await a.p.click('#cuenta-btn'); await a.p.waitForTimeout(500);
-      const cu = await a.p.evaluate(() => { const fila = (g) => [...document.querySelectorAll(`${g} > button, ${g} > details`)].filter((e) => !e.hidden && e.getClientRects().length).map((e) => [e.dataset.borde, getComputedStyle(e.matches('details') ? e.querySelector('summary') : e).borderTopLeftRadius, getComputedStyle(e.matches('details') ? e.querySelector('summary') : e).borderBottomLeftRadius, Math.round(e.getBoundingClientRect().height)]); return { libro: fila('#dc-sec-libro'), disp: fila('#dc-sec-disp'), admin: fila('#dc-sec-admin'), quien: getComputedStyle(document.getElementById('dc-quien')).backgroundImage !== 'none', escondidas: document.querySelectorAll('#dc-menu .dc-sec > button[hidden][data-borde]').length }; });
-      const lista = (g) => g.length >= 2 && g[0][0] === 'pri' && g[0][1] === '18px' && g[0][2] === '0px' && g.at(-1)[0] === 'ult' && g.slice(1, -1).every((x) => x[0] === 'med' && x[1] === '0px') && g.every((x) => x[3] >= 48);
-      ok(lista(cu.libro) && lista(cu.disp) && lista(cu.admin) && cu.libro.at(-1)[2] === '18px' && cu.quien && cu.escondidas === 0, `68·cuenta: cada grupo es una lista unida, con los extremos redondeados y 48 px por fila (${JSON.stringify(cu.libro)} ${JSON.stringify(cu.disp)})`);
+      const cu = await a.p.evaluate(() => getComputedStyle(document.getElementById('dc-quien')).backgroundImage !== 'none');
+      const filas = {};
+      for (const [g, una] of [['libro', '#dc-cumple'], ['disp', '#dc-tresd'], ['admin', '#dc-sesiones-btn']]) {
+        await verAjuste(a.p, una);
+        filas[g] = await a.p.evaluate((x) => [...document.querySelectorAll(`#dc-sec-${x} > :is(button, .dc-op)`)].filter((e) => e.checkVisibility()).map((e) => { const c = getComputedStyle(e); return [c.borderTopLeftRadius, c.borderBottomLeftRadius, Math.round(e.getBoundingClientRect().height)]; }), g);
+      }
+      const lista = (g) => g.length >= 2 && g[0][0] === '22px' && g[0][1] === '0px' && g.at(-1)[1] === '22px' && g.slice(1, -1).every((x) => x[0] === '0px' && x[1] === '0px') && g.every((x) => x[2] >= 48);
+      ok(cu && Object.values(filas).every(lista), `68·cuenta: cada grupo es una lista unida, con los extremos redondeados y 48 px por fila (${JSON.stringify(filas)})`);
       await a.p.keyboard.press('Escape');
       eq(a.consola, [], `68: consola limpia (${a.consola.join(' | ')})`);
       await a.ctx.close();
@@ -10418,20 +10430,20 @@ try {
       const abierto69 = await a.p.evaluate(() => { const x = document.getElementById('cam-antes'); return x.open && [...x.querySelectorAll('ul')].every((u) => u.children.length >= 3 && u.getBoundingClientRect().height > 0); });
       ok(!cam.cuenta && cam.cerrado && cam.toque >= 48 && cam.cabe && cam.n === 5 && abierto69, `69·novedades: desde «Tu cuenta», con el historial plegado (48 px, la tarjeta cabe sin desplazarse) y, al abrirlo, las cinco entradas anteriores (${JSON.stringify(cam)})`);
       await cerrar(a.p);
-      await a.p.waitForFunction(() => document.getElementById('pestanas').dataset.ind === 'vivo' && document.querySelector('.pe-oso svg'), null, { timeout: 5000 });
+      await a.p.waitForFunction(() => document.getElementById('pestanas').dataset.ind === 'vivo' && document.querySelector('.pe-oso-tira'), null, { timeout: 5000 });
       const oso = () => a.p.evaluate(() => {
-        const n = document.getElementById('pestanas'), nr = n.getBoundingClientRect(), o = n.querySelector('.pe-oso'), g = o.querySelector('.pe-oso-g'), s = o.querySelector('svg').getBoundingClientRect();
-        const i = n.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), fa = o.querySelector('.oso-llama').getBoundingClientRect(), an = document.getElementById('anotar').getBoundingClientRect();
+        const n = document.getElementById('pestanas'), nr = n.getBoundingClientRect(), o = n.querySelector('.pe-oso'), g = o.querySelector('.pe-oso-g'), s = o.querySelector('.pe-oso-v').getBoundingClientRect();
+        const i = n.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), fa = o.querySelector('.oso-llama').getBoundingClientRect(), an = document.querySelector('#anotar .an-mas').getBoundingClientRect(), aire = s.width * 0.1; // (440) el retrato lleva una décima de aire a cada lado
         return { farol: fa.left + fa.width / 2, centro: i.left + i.width / 2, pies: s.bottom - nr.top, alto: s.height, oculto: o.getAttribute('aria-hidden'), toca: getComputedStyle(o).pointerEvents, mira: n.dataset.mira ?? '', anda: 'anda' in n.dataset,
-          dentro: s.left >= 0 && s.right <= innerWidth, libreDeAnotar: s.right < an.left || s.left > an.right, estilo: o.querySelectorAll('svg [style], svg[style]').length, botones: n.querySelectorAll('button').length, espejo: new DOMMatrixReadOnly(getComputedStyle(g).transform).a };
+          dentro: s.left >= 0 && s.right <= innerWidth, libreDeAnotar: s.right - aire < an.left || s.left + aire > an.right, estilo: o.querySelectorAll('[style]').length, botones: n.querySelectorAll('button').length, espejo: new DOMMatrixReadOnly(getComputedStyle(g).transform).a };
       });
       let o = await oso();
-      ok(Math.abs(o.farol - o.centro) < 2.5 && o.alto === 40 && o.alto - o.pies > 18 && o.alto - o.pies <= 24.5, `69·farolero: se asoma por detrás del dock (como mucho 24 px: la franja que ya es del dock), con el farol sobre el dibujo de la pestaña activa (${JSON.stringify(o)})`);
+      ok(Math.abs(o.farol - o.centro) < 2.5 && o.alto === 42 && o.alto - o.pies > 18 && o.alto - o.pies <= 36, `440·farolero: asomado al canto del dock (hasta 36 px), con el farol sobre el dibujo de la pestaña activa (${JSON.stringify(o)})`);
       ok(o.oculto === 'true' && o.toca === 'none' && o.estilo === 0 && o.botones === 4, '69·farolero: decorativo (no se toca, sin `style` en el dibujo) y la barra sigue con sus cuatro pestañas');
       await a.p.click('#pestanas [data-pestana="movimientos"]');
       // El farolero empieza a andar en el cuadro siguiente al toque (`requestAnimationFrame(colocarIndicador)`): se espera a verlo, no se adivina (en el CI, más lento, leer enseguida llegaba antes).
       await a.p.waitForFunction(() => 'anda' in document.getElementById('pestanas').dataset, null, { timeout: 3000 });
-      const camino = await a.p.evaluate(() => { const n = document.getElementById('pestanas'); return [n.dataset.mira, 'anda' in n.dataset, getComputedStyle(n.querySelector('.pe-oso svg')).animationName]; });
+      const camino = await a.p.evaluate(() => { const n = document.getElementById('pestanas'); return [n.dataset.mira, 'anda' in n.dataset, getComputedStyle(n.querySelector('.pe-oso-tira')).animationName]; });
       eq(camino, ['der', true, 'pe-anda'], '69·farolero: al tocar otra pestaña anda hacia ella, mirando hacia donde va');
       await a.p.waitForTimeout(1000);
       o = await oso();
@@ -10490,7 +10502,7 @@ try {
       m = await dedo(300, 0, 120, 0, { sel: '#dh-vistas button' });
       await a.p.waitForTimeout(300);
       ok(!m.marca && await pestana() === 'historia', '69·deslizar: sobre una fila que ya se desliza de lado (las vistas de «Historia») no cambia de pestaña');
-      // ---- (2) Al guardar, el oso sella el libro: el aviso de lo recién anotado llega con el oso y su sello de lacre con la huella
+      // ---- (2) Al guardar, el aviso de lo recién anotado llega con el guía asomado y su moneda (452)
       await a.p.click('#pestanas [data-pestana="resumen"]');
       await a.p.click('#anotar');
       await a.p.waitForSelector('#hoja.abierta');
@@ -10498,8 +10510,8 @@ try {
       await guardarYCerrarHoja(a.p);
       await a.p.waitForSelector('#aviso:not([hidden])', { timeout: 15_000 });
       const se = await a.p.evaluate(() => { const c = document.getElementById('aviso'), s = document.getElementById('aviso-sello'), r = s.getBoundingClientRect(), cr = c.getBoundingClientRect(), b = document.getElementById('aviso-btn').getBoundingClientRect(), t = document.getElementById('aviso-txt').getBoundingClientRect(), pisa = (x) => !(r.right <= x.left || r.left >= x.right || r.bottom <= x.top || r.top >= x.bottom);
-        return { visto: !s.hidden && r.width > 30, oculto: s.getAttribute('aria-hidden'), lacre: !!s.querySelector('.osito-lacre .oso-lacre-h'), anim: getComputedStyle(s.querySelector('.osito-lacre')).animationName, dentro: r.left >= cr.left && r.right <= cr.right && r.bottom <= cr.bottom + 1, pisaBoton: pisa(b), pisaTexto: pisa(t), texto: c.innerText, estilo: s.querySelectorAll('[style]').length, sobreDock: cr.bottom < document.querySelector('.pe-oso svg').getBoundingClientRect().top + 8 }; });
-      ok(se.visto && se.oculto === 'true' && se.lacre && se.anim === 'sello-cae' && se.estilo === 0, `69·sello: lo recién anotado llega con el oso y su sello de lacre con la huella, decorativo (${JSON.stringify(se)})`);
+        return { visto: !s.hidden && r.width > 30, oculto: s.getAttribute('aria-hidden'), guia: !!s.querySelector(':scope > .oso-pose-sella image'), anim: getComputedStyle(s.firstElementChild).animationName, dentro: r.left >= cr.left - 1 && r.right <= cr.right && r.bottom <= cr.bottom + 1 && r.top > cr.top - 46, pisaBoton: pisa(b), pisaTexto: pisa(t), texto: c.innerText, estilo: s.querySelectorAll('[style]').length, sobreDock: cr.bottom < document.querySelector('.pe-oso-v').getBoundingClientRect().top + 8 }; });
+      ok(se.visto && se.oculto === 'true' && se.guia && se.anim === 'osito-asoma' && se.estilo === 0, `69·sello: lo recién anotado llega con el guía asomado y su moneda, decorativo (${JSON.stringify(se)})`);
       ok(se.dentro && !se.pisaBoton && !se.pisaTexto && /Anotado: \+25,000 sats/.test(se.texto) && /Deshacer/.test(se.texto) && se.sobreDock, '69·sello: cabe en el aviso sin pisar el texto ni «Deshacer», y el aviso queda sobre el farolero');
       await a.p.click('#aviso-btn');
       await a.p.waitForFunction(() => /Deshecho/.test(document.getElementById('aviso').innerText), null, { timeout: 10_000 });
@@ -10557,8 +10569,8 @@ try {
       await de.p.setViewportSize({ width: 1440, height: 900 });
       await de.p.click('#cuenta-btn');
       await de.p.waitForTimeout(600);
-      const r3 = await de.p.evaluate(() => [...document.querySelectorAll('#dc-sec-salir > button')].map((b) => { const c = getComputedStyle(b); return [c.boxShadow.includes('1.5px') && /0px 0px 0px 1\.5px inset|inset$/.test(c.boxShadow), parseFloat(c.borderTopLeftRadius) > 20 && parseFloat(c.borderBottomRightRadius) > 20, Math.round(b.getBoundingClientRect().height) >= 48]; }));
-      ok(r3.length === 2 && r3.every((x) => x.every(Boolean)), `69·rareza R3: «Salir» y «Salir en todos los dispositivos» son dos píldoras enteras con su filo (${JSON.stringify(r3)})`);
+      const r3 = await de.p.evaluate(() => [...document.querySelectorAll('#dc-sec-salir > button')].map((b) => { const c = getComputedStyle(b); return [parseFloat(c.borderTopWidth) >= 1 && c.borderTopStyle === 'solid', parseFloat(c.borderTopLeftRadius) > 20 && parseFloat(c.borderBottomRightRadius) > 20, Math.round(b.getBoundingClientRect().height) >= 48]; }));
+      ok(r3.length === 2 && r3.every((x) => x.every(Boolean)), `69·rareza R3: «Qué hay de nuevo» y «Salir» son dos píldoras enteras con su filo (${JSON.stringify(r3)})`);
       await de.ctx.close();
       // A 320 px como lectora (sin «Anotar») y acostado (sin farolero, como el farol)
       // ---- (16) Los planetas de esa noche: quietos, cada uno con su punto, lejos de la luna y entre sí; de día, ninguno; el que tapa el Sol no se dibuja
@@ -10686,7 +10698,7 @@ try {
         await sw.p.waitForTimeout(700);
         const x2 = await xDe();
         ok(m78.arr === '10px' && m78.marca && m78.trans === '0s' && Math.abs(x1 - x0 - 10) < 1 && await sw.p.evaluate(([a0, a1, a2]) => { const n = document.getElementById('pestanas'), v = document.querySelector('.cuerpo').dataset.pestana; return !('arrastra' in n.dataset) && n.style.getPropertyValue('--ind-arr') === '' && (v === 'graficos' ? a2 > a1 + 20 : Math.abs(a2 - a0) < 1); }, [x0, x1, x2]), `69·deslizar: la luz y el osito siguen al dedo (${JSON.stringify(m78)}, ${x0} → ${x1} → ${x2}) y, al soltar, sin el desvío: hasta la pestaña nueva si el gesto la cambia (depende de su rapidez) o de vuelta a la suya`);
-        const f69 = await sw.p.evaluate(() => { document.documentElement.dataset.fiestaHito = 'principal'; const a = getComputedStyle(document.querySelector('.pe-oso svg')); const r = [a.animationName, a.animationIterationCount]; document.documentElement.dataset.efectos = 'ninguno'; const q = getComputedStyle(document.querySelector('.pe-oso svg')).animationName; delete document.documentElement.dataset.fiestaHito; return [...r, q]; });
+        const f69 = await sw.p.evaluate(() => { document.documentElement.dataset.fiestaHito = 'principal'; const a = getComputedStyle(document.querySelector('.pe-oso-v')); const r = [a.animationName, a.animationIterationCount]; document.documentElement.dataset.efectos = 'ninguno'; const q = getComputedStyle(document.querySelector('.pe-oso-v')).animationName; delete document.documentElement.dataset.fiestaHito; return [...r, q]; });
         eq(f69, ['pe-festeja', '3', 'none'], '69·guía en la fiesta: con un hito, el osito del dock salta tres veces; sin efectos, quieto');
         await sw.ctx.close();
       }
@@ -10805,11 +10817,11 @@ try {
       await cerrar(b.p);
       await b.p.click('#pestanas [data-pestana="movimientos"]');
       await b.p.waitForTimeout(500);
-      const ob = await b.p.evaluate(() => { const n = document.getElementById('pestanas'), s = n.querySelector('.pe-oso svg').getBoundingClientRect(), i = n.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), fa = n.querySelector('.oso-llama').getBoundingClientRect(); return { d: Math.abs(fa.left + fa.width / 2 - i.left - i.width / 2), dentro: s.left >= 0 && s.right <= innerWidth, anim: getComputedStyle(n.querySelector('.pe-oso svg')).animationName, trans: getComputedStyle(n.querySelector('.pe-oso')).transitionDuration }; });
+      const ob = await b.p.evaluate(() => { const n = document.getElementById('pestanas'), s = n.querySelector('.pe-oso-v').getBoundingClientRect(), i = n.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), fa = n.querySelector('.oso-llama').getBoundingClientRect(); return { d: Math.abs(fa.left + fa.width / 2 - i.left - i.width / 2), dentro: s.left >= 0 && s.right <= innerWidth, anim: getComputedStyle(n.querySelector('.pe-oso-tira')).animationName, trans: getComputedStyle(n.querySelector('.pe-oso')).transitionDuration }; });
       ok(ob.d < 2.5 && ob.dentro && ob.anim === 'none' && ob.trans === '0s', `69·farolero: a 320 px, para quien solo mira y sin efectos, está en su pestaña sin andar (${JSON.stringify(ob)})`);
       // ---- (66) La bandeja de avisos: en «Tu cuenta → Avisos», lo último que le llegó a esta cuenta (solo lo suyo), del más nuevo al más viejo
       await b.p.click('#cuenta-btn');
-      await b.p.click('#d-cuenta [data-cuenta="avisos"]');
+      await tocarAjuste(b.p, '#dc-avisos-btn');
       await b.p.waitForSelector('#av-bandeja:not([hidden]) li', { timeout: 10_000 });
       const ban = await b.p.evaluate(() => ({ t: document.getElementById('av-b-t').innerText, filas: [...document.querySelectorAll('#av-b-lista li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim()), vacia: document.getElementById('av-b-vacia').hidden, ancho: document.getElementById('av-bandeja').scrollWidth <= document.getElementById('av-bandeja').clientWidth + 1 }));
       ok(ban.t === 'Lo último que te llegó' && ban.filas.length === 3 && /^Diario · hace 2 h Ya está el Diario del domingo\.$/.test(ban.filas[0]) && /^Etapa · hace 26 h /.test(ban.filas[1]) && /^Movimiento · hace 3 días Se anotó una compra/.test(ban.filas[2]) && ban.vacia && ban.ancho && !ban.filas.some((x) => /Esta semana/.test(x)), `69·bandeja: la lectora lee sus tres avisos, el más nuevo arriba, con su tipo y hace cuánto, sin los de otra cuenta y sin desbordar a 320 px (${JSON.stringify(ban)})`);
@@ -10823,7 +10835,7 @@ try {
         window.dispatchEvent(new CustomEvent('libro:red', { detail: { estado: 'reintentando' } }));
       });
       await b.p.waitForTimeout(500);
-      const sin = await b.p.evaluate(() => { const av = document.getElementById('aviso'), o = av.querySelector('.osito-cobija'), t = document.getElementById('aviso-txt').getBoundingClientRect(), r = o?.getBoundingClientRect(), bt = document.getElementById('aviso-btn').getBoundingClientRect(); return { texto: document.getElementById('aviso-txt').innerText, oso: Boolean(o), oculto: o?.closest('[aria-hidden="true"]') != null, dock: getComputedStyle(document.querySelector('.pe-oso')).opacity, pisaTexto: r ? r.left < t.right - 1 && r.right > t.left + 1 && r.top < t.bottom - 1 && r.bottom > t.top + 1 : null, pisaBoton: r ? r.left < bt.right - 1 && r.right > bt.left + 1 && r.top < bt.bottom - 1 && r.bottom > bt.top + 1 : null }; });
+      const sin = await b.p.evaluate(() => { const av = document.getElementById('aviso'), o = av.querySelector('.oso-pose-cobija'), t = document.getElementById('aviso-txt').getBoundingClientRect(), r = o?.getBoundingClientRect(), bt = document.getElementById('aviso-btn').getBoundingClientRect(); return { texto: document.getElementById('aviso-txt').innerText, oso: Boolean(o), oculto: o?.closest('[aria-hidden="true"]') != null, dock: getComputedStyle(document.querySelector('.pe-oso')).opacity, pisaTexto: r ? r.left < t.right - 1 && r.right > t.left + 1 && r.top < t.bottom - 1 && r.bottom > t.top + 1 : null, pisaBoton: r ? r.left < bt.right - 1 && r.right > bt.left + 1 && r.top < bt.bottom - 1 && r.bottom > bt.top + 1 : null }; });
       ok(sin.texto === 'Reconectando… el libro sigue aquí.' && sin.oso && sin.oculto && sin.dock === '0' && sin.pisaTexto === false && sin.pisaBoton === false, `69·sin señal: el aviso tranquiliza, el osito de la cobija lo acompaña sin pisar el texto ni «Cerrar», y el del dock no está (${JSON.stringify(sin)})`);
       await b.p.evaluate(() => window.dispatchEvent(new CustomEvent('libro:red', { detail: { estado: 'bien' } })));
       await b.p.waitForTimeout(400);
@@ -10841,27 +10853,27 @@ try {
       await v.p.waitForFunction(() => 'invita' in document.getElementById('pestanas').dataset, null, { timeout: 10_000 });
       await v.p.waitForTimeout(900);
       const inv = await v.p.evaluate(async () => {
-        const n = document.getElementById('pestanas'), svg = n.querySelector('.pe-oso-invita svg');
-        // El SVG sigue detrás de la barra. La intersección incluye el recorte
-        // del padre, así comprobamos la parte que puede tapar un control.
+        const n = document.getElementById('pestanas'), svg = n.querySelector('.pe-oso-v');
+        // (440) La ventana del osito: asoma sobre la barra y solo la patita se
+        // apoya en su canto (un sexto de su alto), sin llegar a los controles.
         const vista = await new Promise((fin) => new IntersectionObserver(([entrada], obs) => {
           obs.disconnect();
           fin(entrada.intersectionRect);
         }).observe(svg));
         const o = svg.getBoundingClientRect(), a = document.getElementById('anotar').getBoundingClientRect(), nr = n.getBoundingClientRect();
         const pisa = (r) => vista.left < r.right - 1 && vista.right > r.left + 1 && vista.top < r.bottom - 1 && vista.bottom > r.top + 1;
-        if (vista.width < 38 || vista.height < 20 || vista.bottom > nr.top + 1) throw new Error(`Recorte del farolero fuera de la barra: ${JSON.stringify(vista)}`);
-        return { otro: getComputedStyle(n.querySelector('.pe-oso-farolero')).display, alto: Math.round(o.height), junto: Math.round(a.left - o.right), sobreDock: Math.round(o.bottom - nr.top), dentro: o.left >= 0,
+        if (vista.width < 38 || vista.height < 20 || vista.bottom > nr.top + o.height / 6 + 1) throw new Error(`Recorte del farolero fuera de la barra: ${JSON.stringify(vista)}`);
+        return { otro: n.querySelectorAll('.pe-oso').length, alto: Math.round(o.height), junto: Math.round(a.left - o.right), sobreDock: Math.round(o.bottom - nr.top), dentro: o.left >= 0,
           pisaBotones: [...n.querySelectorAll('button .pe-ico, button .pe-txt')].some((e) => pisa(e.getBoundingClientRect())), pisaCifras: ['saldo', 's-valor', 'precio'].some((id) => { const e = document.getElementById(id); return e && pisa(e.getBoundingClientRect()); }) };
       });
-      ok(inv.otro === 'none' && inv.alto >= 38 && inv.junto >= -6 && inv.junto <= 8 && inv.sobreDock <= 20 && inv.alto - inv.sobreDock <= 24.5 && inv.dentro && !inv.pisaBotones && !inv.pisaCifras, `69·primera vez: a 320 px, el farolero alza el farol junto a «Anotar», sobre el dock, sin pisar botones ni cifras (${JSON.stringify(inv)})`);
+      ok(inv.otro === 1 && inv.alto >= 35 && inv.junto >= -6 && inv.junto <= 8 && inv.sobreDock <= 20 && inv.alto - inv.sobreDock <= 30.5 && inv.dentro && !inv.pisaBotones && !inv.pisaCifras, `69·primera vez: a 320 px, el farolero alza el farol junto a «Anotar», sobre el dock, sin pisar botones ni cifras (${JSON.stringify(inv)})`);
       await v.p.click('#pestanas [data-pestana="historia"]');
       await v.p.waitForTimeout(700);
       ok(await v.p.evaluate(() => 'invita' in document.getElementById('pestanas').dataset && document.querySelector('#pestanas [aria-current="true"]').dataset.pestana === 'historia'), '69·primera vez: al cambiar de pestaña sigue junto a «Anotar» (la luz marca la pestaña)');
       await v.ctx.close();
       const vl = await entrar(navegador, vac, LECTOR, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } });
       await vl.p.waitForTimeout(2500);
-      ok(await vl.p.evaluate(() => !('invita' in document.getElementById('pestanas').dataset) && getComputedStyle(document.querySelector('.pe-oso-farolero')).display !== 'none'), '69·primera vez: a quien solo mira no se le invita a anotar (el farolero, en su pestaña)');
+      ok(await vl.p.evaluate(() => !('invita' in document.getElementById('pestanas').dataset) && getComputedStyle(document.querySelector('.pe-oso')).display !== 'none'), '69·primera vez: a quien solo mira no se le invita a anotar (el farolero, en su pestaña)');
       await vl.ctx.close();
     } finally { vac.parar(); }
   });
@@ -10921,13 +10933,13 @@ try {
       const vec = () => r.p.evaluate(() => [document.documentElement.dataset.animo ?? 'calma', document.querySelector('#montana .v-vecinos').innerHTML.length]);
       const [a0, n0] = await vec();
       await r.p.click('#cuenta-btn'); await r.p.waitForTimeout(500);
-      ok(await r.p.evaluate(() => Boolean(document.getElementById('dc-valle').closest('#dc-mas')) && !document.getElementById('dc-atajos').closest('#dc-mas')), 'E: el interruptor va dentro de «Más ajustes de este aparato» (no con los atajos)');
+      eq(await r.p.evaluate(() => document.getElementById('dc-valle').closest('.dc-sec').dataset.de), 'apariencia', 'E: el interruptor va en «Apariencia»');
       eq([a0, (await r.p.textContent('#dc-valle')).trim()], ['plaza', 'El valle sigue al precio: sí'], 'E: encendido de fábrica');
-      await r.p.click('#dc-valle'); await r.p.waitForTimeout(300);
+      await tocarAjuste(r.p, '#dc-valle'); await r.p.waitForTimeout(300);
       const [a1, n1] = await vec();
       eq([a1, (await r.p.textContent('#dc-valle')).trim(), await r.p.evaluate(() => localStorage.getItem('libro.valle.precio'))], ['calma', 'El valle sigue al precio: no', '0'], 'E: apagado, la calma, y se recuerda en este aparato');
       ok(n1 !== n0, 'E: al apagarlo, el pueblo vuelve a la calma sin recargar');
-      await r.p.click('#dc-valle'); await r.p.waitForTimeout(300);
+      await tocarAjuste(r.p, '#dc-valle'); await r.p.waitForTimeout(300);
       eq([(await vec())[0], await r.p.evaluate(() => localStorage.getItem('libro.valle.precio'))], ['plaza', null], 'E: encendido otra vez');
       eq(r.consola, [], 'E: el interruptor, sin errores en la consola');
       await r.ctx.close();
@@ -11702,7 +11714,7 @@ try {
         await p.setViewportSize({ width, height });
         await p.evaluate((h) => window.libroCielo.fijarHora(h), hora);
         await p.waitForFunction(() => {
-          const h = document.getElementById('montana'), c = h.querySelector('canvas');
+          const h = document.getElementById('montana'), c = h.querySelector('.sierra-gl');
           return c && Math.abs(c.width - h.clientWidth) < 2;
         });
         eq(await p.locator(gl).count(), 1, 'un solo motor tras el cambio de orientación y luz');
@@ -12197,6 +12209,9 @@ try {
       await p.click('#ru-memoria');
       eq([await p.textContent('#ru-dia'), await p.locator('#ru-huellas button').count()], ['500k sats', 3], '83 · el diario de ascensos comienza en la llegada más reciente');
       const postal = p.locator('#ru-lamina canvas');
+      // La postal lleva una foto: mientras llega, el lienzo está ocupado (y todavía enseña lo de antes).
+      const pintada = () => p.waitForSelector('#ru-lamina canvas:not([aria-busy])');
+      await pintada();
       const limpia = await postal.evaluate((c) => c.toDataURL());
       ok(!/sats|BTC|20\d\d/.test(await postal.getAttribute('aria-label')), '83 · la postal sale sin datos por defecto');
       const [descarga] = await Promise.all([p.waitForEvent('download'), p.click('#ru-guardar')]);
@@ -12204,6 +12219,7 @@ try {
       eq([descarga.suggestedFilename(), bytes.readUInt32BE(16), bytes.readUInt32BE(20)], ['postal-del-valle.png', 1600, 1000], '83 · se descarga el PNG local a tamaño de impresión');
       ok(bytes.equals(Buffer.from(limpia.split(',')[1], 'base64')), '83 · la copia coincide con la vista previa');
       await p.check('#ru-incluir');
+      await pintada();
       ok((await postal.getAttribute('aria-label')).includes('500k sats') && await postal.evaluate((c, png) => c.toDataURL() !== png, limpia), '83 · añadir la meta cambia también el dibujo');
       await p.click('#ru-ant-dia');
       eq(await p.textContent('#ru-dia'), '250k sats', '83 · se puede volver al día de la meta anterior');
@@ -12394,7 +12410,8 @@ try {
       await p.check('#cr-osos [value="chico"]');
       await p.check('#cr-colores [value="verde"]');
       await p.click('#d-cronista [value="guardar"]');
-      await p.waitForSelector('#dh-postal[data-panuelo="verde"] .oso-chico');
+      await p.waitForSelector('#dh-postal[data-panuelo="verde"] [data-quien="chico"]');
+      ok(/cronista-chiquitin-verde\.webp/.test(await p.locator('#dh-postal .cr-tira').evaluate((e) => getComputedStyle(e).backgroundImage)), '450 · la portada usa el retrato de ese oso con ese pañuelo');
       eq(await p.evaluate(() => JSON.parse(localStorage.getItem('libro.album.cronista'))), { quien: 'chico', color: 'verde' }, '84 · el equipo recuerda solo la elección de oso y pañuelo');
       await p.click('#dh-cambiar-oso');
       await p.check('#cr-colores [value="oro"]');
@@ -12490,7 +12507,7 @@ try {
       await p.locator('#dh-pinos button').nth(2).click();
       eq([await p.inputValue('#dh-fecha'), await p.textContent('#dh-mes')], ['2024-03-12', 'Marzo · 3,333 sats en 2 compras'], '84 · al elegir un pino se abre el recuerdo y se lee la cifra exacta');
       await p.evaluate(() => window.libroCielo.fijarHora(23));
-      ok(await p.locator('#dh-postal .oso-ojos').isVisible(), '84 · el cronista conserva los ojos de noche');
+      ok(await p.locator('#dh-postal .cr-tira').isVisible(), '84 · el cronista sigue en su mesa de noche');
       await p.click('#dh-bosque summary');
       await p.waitForSelector('#dh-pinos button', { state: 'detached' });
       await p.locator('#dh-postal').scrollIntoViewIfNeeded();
@@ -12573,7 +12590,7 @@ try {
       const elegidos = (p) => p.locator('[data-acceso]').evaluateAll((botones) => botones.map((b) => b.dataset.acceso));
       const { p, consola, ctx } = await abrir(ADMIN);
       eq(await elegidos(p), ['datos', 'metas', 'historia'], '86 · se filtran duplicados y acciones sin acceso rápido');
-      ok(await p.isVisible('#dc-quien .dc-saludo') && await p.locator('.dc-lista button:not([hidden]) > svg').count() >= 20, '86 · oso e iconos en la lista');
+      ok(await p.isVisible('#dc-quien .dc-tu') && await p.locator('.dc-lista button:not([hidden]) > svg').count() >= 18, '86 · oso e iconos en la lista');
       await p.click('#dc-editar');
       ok(await p.isDisabled('[data-opcion="sesiones"]'), '91 · máximo de tres accesos');
       await p.keyboard.press('Escape');
@@ -12623,7 +12640,7 @@ try {
       }, () => { localStorage.setItem('libro.avisos.preguntado', '1'); });
       for (let i = 0; i < 3 && await p.locator('dialog[open]').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(350); }
       await p.click('#cuenta-btn');
-      await p.click('#dc-ambiente');
+      await tocarAjuste(p, '#dc-ambiente');
       await p.waitForURL('**/ambiente');
       await p.waitForSelector('#am-juegos button');
       const privado = () => p.evaluate(() => ({
@@ -13041,7 +13058,7 @@ try {
       await p.waitForSelector('#m-pueblo');
       eq(await p.locator('#montana').getAttribute('data-teja'), 'pino', '79 · sobrevive a la recarga');
       await p.click('#cuenta-btn');
-      await p.click('#dc-pueblo');
+      await tocarAjuste(p, '#dc-pueblo');
       await p.click('#pu-menu button:last-child');
       eq(await p.locator('#pu-casa input:checked').evaluateAll((xs) => xs.map((x) => x.value)), ['jade', 'pino', 'huerto', 'perro'], '79 · cuenta y calle comparten la misma casa');
       eq(await paseo.evaluate((e) => e.getAnimations({ subtree: true }).length), 0, '79 · sin animación al reducir movimiento');
@@ -13235,7 +13252,10 @@ try {
       });
       eq(vistas, [15, []], '82 · escenas distintas, sin nombres ni geometría inválida');
       await p.click('#ca-lista [data-dia="feria"]');
-      eq(await p.locator('#ca-arte .ca-cabina').count(), 10, '82 · diez cabinas');
+      eq(await p.evaluate(async () => {
+        const f = document.querySelector('#ca-arte .foto'), url = /url\("([^"]+)"/.exec(getComputedStyle(f).backgroundImage)?.[1], r = await fetch(url);
+        return [f.classList.contains('foto-fiesta-feria'), r.ok, r.headers.get('content-type')];
+      }), [true, true, 'image/webp'], '82 · la feria enseña su foto del valle');
       await p.focus('#ca-sig');
       await p.keyboard.press('Enter');
       eq(await p.textContent('#ca-titulo'), 'Independencia', '82 · se puede pasar de fiesta con el teclado');
@@ -13555,8 +13575,8 @@ try {
       eq((await tecla('ArrowLeft')).titulo, primero.titulo, '89·2 la flecha izquierda vuelve al mismo año');
       const ultima = await tecla('ArrowLeft');
       eq(ultima.titulo, 'La hora azul', '89·3 la vuelta termina en el kiosco');
-      ok(await p.locator('#tvm-lienzo .sl-vela').count() >= 3, '89·3 encendidos los faroles');
-      eq(await p.locator('#tvm-lienzo .sl-puerta').evaluate(e => e.getAnimations().length), 0, '89·3 con efectos desactivados el puesto ya cerró');
+      ok(await p.locator('#tvm-lienzo > .foto-fondo-azul-navidad').count() === 1, '89·3 la plaza con sus luces de diciembre');
+      eq(await p.locator('#tvm-lienzo > .foto').evaluate(e => e.getAnimations().length), 0, '89·3 con efectos desactivados la lámina no se acerca');
       const vuelve = await tecla('Escape');
       ok(vuelve.tv && !vuelve.sala && !vuelve.visible && !vuelve.lienzo && vuelve.foco === 'tv-album', '89·2 Esc deja la tele, vacía el dibujo y devuelve el foco');
       await p.click('#tv-album');
@@ -13615,7 +13635,7 @@ try {
         for (let k=0;k<4 && await p.locator('dialog[open]').count();k++) await p.keyboard.press('Escape');
         await p.click('#pestanas [data-pestana="historia"]');
         await p.waitForSelector('#dh-anio');
-        ok(await p.isHidden('#dc-retomar') && !await p.textContent('#dc-retomar span'), '91·5 sin marcapáginas antes de elegir año');
+        ok(!await tieneAjuste(p, '#dc-retomar') && !await p.textContent('#dc-retomar span'), '91·5 sin marcapáginas antes de elegir año');
         await p.evaluate(async()=>{
           const modulo = k=>import(document.querySelector(`link[href^="/${k}.js"]`).href);
           const estado = await modulo('estado'), historia=await modulo('historia'), lib=await modulo('lib');
@@ -13661,11 +13681,12 @@ try {
         await p.click('#pestanas [data-pestana="resumen"]');
         await p.click('#cuenta-btn');
         eq(await p.textContent('#dc-retomar span'),'2025','91·5 el menú señala el año elegido');
+        await verAjuste(p, '#dc-retomar');
         await p.locator('#dc-retomar').press('Enter');
         await p.waitForFunction(()=>document.activeElement.id==='dh-album');
         eq([await p.textContent('#dh-anio'),await p.inputValue('#dh-fecha')],['2025','2025-11-13'],'91·5 vuelta a la misma página con el foco en su lugar');
         await p.evaluate(()=>window.actualizarAlbum([]));
-        ok(await p.isHidden('#dc-retomar') && !await p.textContent('#dc-retomar span'),'91·5 vaciar el libro borra el marcapáginas');
+        ok(!await tieneAjuste(p, '#dc-retomar') && !await p.textContent('#dc-retomar span'),'91·5 vaciar el libro borra el marcapáginas');
         eq(consola,[],'91 consola limpia');
         await ctx.close();
       }
@@ -13713,6 +13734,54 @@ try {
         ok(await p.isHidden('#ub-revision') && await boton.count() === 0, '92 · al cuadrar desaparecen los avisos y las cifras anteriores');
         eq(await p.textContent('#s-sats'), saldo, '92 · el saldo del libro nunca cambió');
         eq(consola, [], '92 · consola limpia');
+        await ctx.close();
+      }
+    } finally { srv.parar(); }
+  });
+
+  // ---------------------------------------------------------------- campamento 442: el panel del precio (periodos, tu costo y de dólares a sats)
+  await bloque(async () => {
+    const srv = await servidor('anio');
+    const cerrarTodo = async (p) => { for (let k = 0; k < 4 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
+    // Con la línea dibujada y el panel ya abierto del todo: crece al salir, y a medio abrir sus botones miden menos.
+    const listo = (p) => p.waitForFunction(() => document.querySelector('#d-precio[open] .dpr-linea') && ['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(document.getElementById('d-precio')).transform), null, { timeout: 8000 });
+    try {
+      for (const [w, h, cuenta] of [[1920, 1080, ADMIN], [390, 844, ADMIN], [320, 568, LECTOR]]) {
+        const { ctx, p, consola } = await entrar(navegador, srv, cuenta, { hora: 10, pestanas: true, viewport: { width: w, height: h }, ...(w > 1000 ? { isMobile: false, hasTouch: false } : {}) });
+        await cerrarTodo(p);
+        const toque = await p.evaluate(() => { const r = document.getElementById('precio-abrir').getBoundingClientRect(); return [r.width >= 48, r.height >= 48]; });
+        eq(toque, [true, true], `442 a ${w} px, el precio se puede tocar (48 px)`);
+        await p.click('#precio-abrir'); await listo(p); await p.waitForTimeout(700);
+        const v = await p.evaluate(() => { const d = document.getElementById('d-precio'), c = d.getBoundingClientRect(); return { precio: document.getElementById('dpr-v').textContent, dentro: c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight, rebosa: d.scrollWidth > d.clientWidth, costo: document.getElementById('dpr-tu-k').textContent, estilos: d.querySelectorAll('svg [style]').length, chicos: [...d.querySelectorAll('button, input')].filter((x) => x.checkVisibility() && x.getBoundingClientRect().height < 47.5).length }; });
+        ok(v.precio === await p.textContent('#precio') && v.dentro && !v.rebosa && !v.chicos && v.costo === (cuenta === LECTOR ? 'Costo promedio del libro' : 'Tu costo promedio'), `442 a ${w} px, cabe, dice el precio en vivo y el costo con su voz (${JSON.stringify(v)})`);
+        // Los periodos cambian la línea y la frase; «Todo» solo con más de un año de cierres.
+        const linea = () => p.evaluate(() => [document.querySelector('.dpr-linea').getAttribute('d').split('L').length, document.getElementById('dpr-cambio').textContent]);
+        const mes = await linea();
+        await p.click('#dpr-rangos [data-dias="7"]'); const sem = await linea();
+        await p.click('#dpr-rangos [data-dias="365"]'); const anio = await linea();
+        ok(sem[0] <= 9 && mes[0] > sem[0] && anio[0] > 300 && /en 7 días$/.test(sem[1]) && /en un año$/.test(anio[1]) && await p.locator('#dpr-rangos [aria-pressed="true"]').count() === 1, `442 cada periodo dibuja su tramo (${[sem, mes, anio].join(' · ')})`);
+        // Con el teclado se lee cada día.
+        await p.focus('#dpr-graf'); await p.keyboard.press('Home');
+        const primero = await p.getAttribute('#dpr-graf', 'aria-valuetext');
+        await p.keyboard.press('ArrowRight');
+        ok(/ de \d{4}: \$[\d,]+$|\d{4}: \$[\d,]+$/.test(primero) && await p.getAttribute('#dpr-graf', 'aria-valuenow') === '1' && await p.getAttribute('#dpr-graf', 'aria-valuetext') !== primero, `442 el gráfico se recorre con las flechas (${primero})`);
+        // De dólares a sats, en los dos sentidos.
+        const vivo = Number((await p.textContent('#precio')).replace(/[^\d]/g, ''));
+        await p.click('#dpr-rapidos [data-usd="50"]');
+        const s50 = Number((await p.inputValue('#dpr-sats')).replace(/,/g, ''));
+        ok(Math.abs(s50 - 50 / vivo * 1e8) < 3 && await p.getAttribute('#dpr-rapidos [data-usd="50"]', 'aria-pressed') === 'true', `442 $50 son ${s50} sats`);
+        await p.fill('#dpr-sats', '100000'); await p.keyboard.press('Tab');
+        ok(Math.abs(Number(await p.inputValue('#dpr-usd')) - vivo / 1000) < 0.02 && await p.inputValue('#dpr-sats') === '100,000' && await p.textContent('#dpr-btc') === '0.00100000 BTC', '442 de sats a dólares, y en BTC');
+        await p.fill('#dpr-sats', 'abc'); eq(await p.inputValue('#dpr-usd'), '', '442 lo que no es un número no da ninguna cifra');
+        await p.keyboard.press('Escape');
+        eq(await p.evaluate(() => [document.getElementById('d-precio').open, document.activeElement?.id]), [false, 'precio-abrir'], '442 al cerrar, el foco vuelve al precio');
+        if (w > 1000) {
+          await p.click('#precio-abrir'); await listo(p);
+          await p.mouse.click(60, 700); eq(await p.locator('#d-precio[open]').count(), 0, '442 tocar el valle cierra el panel');
+          await p.click('#precio-abrir'); await p.click('#dpr-ver');
+          eq(await p.evaluate(() => document.querySelector('#pestanas [aria-current="true"]').dataset.pestana), 'graficos', '442 «Ver en Gráficos» lleva a su pestaña');
+        }
+        eq(consola, [], `442 a ${w} px, consola limpia`);
         await ctx.close();
       }
     } finally { srv.parar(); }

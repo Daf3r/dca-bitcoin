@@ -4,15 +4,22 @@ import { conAmbiente } from './movimiento.js';
 import { costeDelLienzo, CRUCE, horarioTren, pintarSierra } from './sierra.js';
 
 const raiz = document.documentElement;
+const raton = matchMedia('(hover: hover) and (pointer: fine)');
 const modo = new URLSearchParams(location.search).get('motor');
 let vista, motor, iniciando, error = false;
 let siguiente = 0, previo = 0, reloj = 0;
 let deriva = 0;
+let compas = null;
 
+/**
+ * (436) Quien pinta al compás de la sierra (los osos de la montaña): `f(host)` tras cada cuadro suyo, con sus mismas pausas, y `f(null)`
+ * cuando la sierra se retira o la escena se dibuja de nuevo.
+ */
+export function acompanar(f) { compas = f; }
 export function desplazarSierra(x) {
   deriva = x;
 }
-const permitido = () => modo !== 'svg' && conAmbiente() && !error && !navigator.connection?.saveData
+const permitido = () => modo !== 'svg' && !raiz.hasAttribute('data-tresd') && conAmbiente() && !error && !navigator.connection?.saveData
   && !raiz.hasAttribute('data-sin') && !raiz.hasAttribute('data-tv');
 const visible = () => !document.hidden && !raiz.hasAttribute('data-escena-fuera') && !raiz.hasAttribute('data-reposo') && !raiz.hasAttribute('data-discreto')
   && !raiz.hasAttribute('data-am-pausa') && !raiz.hasAttribute('data-lente') && !vista.host.closest('[data-desliza]');
@@ -27,18 +34,15 @@ function parar() {
 // Quitamos primero nuestro listener para que ese cierre no impida reactivarlo.
 function retirar() {
   parar();
+  compas?.(null);
   if (motor?.escena?.hayVia && vista.geo.hayVia) fijarVia(vista.host, vista.geo.trazado, motor.escena.fase());
   vista.host.removeAttribute('data-motor');
   if (!motor) return;
-  const { canvas, escena, renderer } = motor;
+  const suelto = motor;
   motor = null;
-  canvas.removeEventListener('webglcontextlost', perdido);
-  canvas.remove();
-  escena?.destruir();
-  // Pixi 8 intenta perder el contexto al destruirse incluso si ya se perdió.
-  if (renderer.gl.isContextLost()) renderer.context.extensions.loseContext = null;
-  renderer.destroy();
-  canvas.width=canvas.height=0;
+  suelto.canvas.removeEventListener('webglcontextlost', perdido);
+  suelto.escena?.destruir();
+  apagar(suelto);
 }
 function perdido() {
   error = true;
@@ -55,7 +59,8 @@ function avanzar(ahora) {
   if (motor.renderer.gl.isContextLost()) { perdido(); return; }
   try {
     const factor=motor.coste(ahora);
-    if (ahora - previo >= 1000 / 30 - 1) {
+    // 437 · Con ratón (un ordenador) y sin apuros, 60 cuadros por segundo; en el teléfono o si le cuesta, 30.
+    if (ahora - previo >= 1000 / (raton.matches && factor === 1 && !raiz.hasAttribute('data-ligero') ? 60 : 30) - 1.5) {
       // Solo cambia el búfer de salida. Los sprites, los textos en SVG
       // y la velocidad del reloj son los mismos. Nunca bajar de 1×
       // salvo si ya lo exigía el límite de píxeles de la pantalla.
@@ -68,25 +73,29 @@ function avanzar(ahora) {
       previo = ahora;
       motor.escena.mover(reloj, deriva, motor);
       motor.renderer.render(motor.escena.raiz);
+      compas?.(vista.host);
     }
     siguiente = requestAnimationFrame(avanzar);
   } catch (e) { respaldo(e); }
 }
 
-async function iniciar() {
+/** (435) Si aquí se puede pintar con la tarjeta gráfica: la sierra y los osos de la plaza siguen la misma regla. */
+export const hayMotor = permitido;
+/** Un lienzo de Pixi, o `null` sin aceleración o si `sigue()` ya dice que no. Lo usan la sierra y los osos de la plaza. */
+export async function encender(clase, sigue) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  canvas.className = 'sierra-gl';
+  canvas.className = clase;
   const forzar = modo === 'pixi';
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power', stencil: true, failIfMajorPerformanceCaveat: !forzar });
-  if (!gl) { error = true; return; }
+  if (!gl) { error = true; return null; }
   // Algunos navegadores ofrecen WebGL por CPU incluso con la opción anterior.
   // Se descartan antes de descargar Pixi. No se guarda ni envía el modelo.
   const info = !forzar && gl.getExtension('WEBGL_debug_renderer_info');
   if (info && /SwiftShader|llvmpipe|softpipe|Software Rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) {
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     error = true;
-    return;
+    return null;
   }
   const url = new URL('./pixi-valle.js', import.meta.url);
   url.search = new URL(import.meta.url).search;
@@ -94,19 +103,33 @@ async function iniciar() {
     const pixi = await import(url.href);
     // La descarga diferida puede terminar tras un cambio de preferencias.
     // No construir el renderer si ya no va a usarse.
-    if (!permitido() || !visible()) {
+    if (!sigue()) {
       gl.getExtension('WEBGL_lose_context')?.loseContext();
-      return;
+      return null;
     }
     const renderer = new pixi.WebGLRenderer();
     await renderer.init({ canvas, context: gl, width: 1, height: 1, backgroundAlpha: 0, autoDensity: false, manageImports: false });
-    motor = { canvas, renderer, pixi, coste: costeDelLienzo() };
-    canvas.addEventListener('webglcontextlost', perdido, { once: true });
-    if (gl.isContextLost()) perdido();
+    return { canvas, renderer, pixi };
   } catch (e) {
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     throw e;
   }
+}
+/** Suelta un lienzo de `encender` y su memoria. */
+export function apagar({ canvas, renderer }) {
+  canvas.remove();
+  // Pixi 8 intenta perder el contexto al destruirse incluso si ya se perdió.
+  if (renderer.gl.isContextLost()) renderer.context.extensions.loseContext = null;
+  renderer.destroy();
+  canvas.width = canvas.height = 0;
+}
+
+async function iniciar() {
+  const lienzo = await encender('sierra-gl', () => permitido() && visible());
+  if (!lienzo) return;
+  motor = { ...lienzo, coste: costeDelLienzo() };
+  motor.canvas.addEventListener('webglcontextlost', perdido, { once: true });
+  if (motor.renderer.gl.isContextLost()) perdido();
 }
 
 function sincronizar() {
@@ -136,7 +159,7 @@ function sincronizar() {
     const ligero = raiz.hasAttribute('data-ligero');
     const pixeles = ligero ? 900000 : 1500000;
     const escala = Math.min(devicePixelRatio, ligero ? 1.25 : 1.5, 4096 / Math.max(W, H), Math.sqrt(pixeles / (W * alto)));
-    const clave = [W, H, techo, escala, cielo, epoca, flor, navidad != null, geo.silueta, geo.quebrada?.pts, horizonte, geo.trazado.via, geo.hayVia].join('/');
+    const clave = [W, H, techo, escala, cielo, epoca, flor, navidad != null, geo.silueta, geo.quebrada?.pts, horizonte, geo.trazado.via, geo.hayVia, geo.sol, ligero].join('/');
     // Un aviso de turno o visibilidad puede coincidir con un fotograma ya
     // programado. La animación toma las preferencias en ese mismo cuadro.
     if (!cambiaTren && clave === motor.firma && siguiente && motor.canvas.isConnected && host.dataset.motor === 'pixi') return;
@@ -149,7 +172,7 @@ function sincronizar() {
       const faseTren = faseDelTren(host);
       motor.escena?.destruir();
       motor.escena = null;
-      motor.escena = pintarSierra(motor.pixi, { geo, techo, escala, cielo, epoca, flor, navidad: navidad != null, faseTren });
+      motor.escena = pintarSierra(motor.pixi, { geo, techo, escala, cielo, epoca, flor, navidad: navidad != null, faseTren, ligero });
       motor.firma = clave;
     }
     if (!motor.canvas.isConnected) media.before(motor.canvas);
@@ -159,6 +182,7 @@ function sincronizar() {
     // Conserva las capas SVG hasta tener un fotograma válido de esta vista.
     if (motor.renderer.gl.isContextLost()) { perdido(); return; }
     host.dataset.motor = 'pixi';
+    compas?.(host);
     // Las variaciones del cielo, los efectos y la llegada del tren pintan
     // su cuadro también en segundo plano. El bucle espera al salir del pueblo.
     if (!siguiente && !host.hasAttribute('data-en-pueblo')) siguiente = requestAnimationFrame(avanzar);
@@ -169,7 +193,7 @@ export function montarSierra(host, geo) {
   if (host.id !== 'montana') return;
   if (!vista) {
     const observador = new MutationObserver(sincronizar);
-    observador.observe(raiz, { attributeFilter: ['data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-suelo', 'data-viento', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-reposo', 'data-am-pausa', 'data-discreto', 'data-tv', 'data-lente'] });
+    observador.observe(raiz, { attributeFilter: ['data-tresd', 'data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-suelo', 'data-viento', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-reposo', 'data-am-pausa', 'data-discreto', 'data-tv', 'data-lente'] });
     const escena = host.closest('.escena');
     if (escena) observador.observe(escena, { attributeFilter: ['data-desliza'] });
     document.addEventListener('visibilitychange', sincronizar);
@@ -177,6 +201,7 @@ export function montarSierra(host, geo) {
     window.addEventListener('pageshow', sincronizar);
   }
   host.removeAttribute('data-motor');
+  compas?.(null);
   vista = { host, geo };
   // Evitar que crear el contexto WebGL prolongue la misma tarea que
   // compone el SVG. Al redibujar, un motor listo sigue el mismo fotograma.

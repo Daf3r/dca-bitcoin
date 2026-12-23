@@ -1,0 +1,150 @@
+// El cielo: degradado por alturas, sol o luna con su halo, vetas pintadas y estrellas. Y las nubes, de bolas suaves en una sola llamada.
+import * as T from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
+import { RUIDO, U } from './materiales.js';
+import { semilla } from './util.js';
+
+export const UC = {
+  c0: { value: new T.Color() }, c1: { value: new T.Color() }, c2: { value: new T.Color() }, c3: { value: new T.Color() }, c4: { value: new T.Color() },
+  uAstro: { value: new T.Color() }, uHalo: { value: new T.Color() }, uHaloF: { value: 0.5 }, uAstroR: { value: 0.03 }, uEstrellas: { value: 0 }, uLuna: { value: 0 },
+  uFase: { value: 0.14 }, uGris: { value: 0 }, // la luna de esa noche (0 nueva, 0.5 llena) y lo cubierto que está
+
+};
+export const UN = { uNube: { value: new T.Color() }, uNubeS: { value: new T.Color() } };
+export function cielo() {
+  const m = new T.ShaderMaterial({
+    side: T.BackSide, depthWrite: false, uniforms: { ...U, ...UC, ...UN },
+    vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix*mat4(mat3(viewMatrix))*vec4(position, 1.); gl_Position = p.xyww; }',
+    fragmentShader: /* glsl */ `
+      varying vec3 vD; uniform vec3 c0,c1,c2,c3,c4,uAstro,uHalo,uSolVista,uNiebla; uniform vec3 uNube,uNubeS; uniform float uHaloF,uAstroR,uEstrellas,uLuna,uTiempo,uFase,uGris;
+      ${RUIDO}
+      void main(){
+        vec3 d = normalize(vD); float e = d.y/length(d.xz);
+        // Un poco de ondulación en los cortes del degradado: parece pintado y no un filtro.
+        float az = atan(d.x, -d.z), o = (ruido(vec2(az*5., e*9.)) - .5)*.02;
+        float h = e + o;
+        vec3 c = mix(c4, c3, smoothstep(.0, .085, h));
+        c = mix(c, c2, smoothstep(.07, .165, h));
+        c = mix(c, c1, smoothstep(.15, .27, h));
+        c = mix(c, c0, smoothstep(.25, .46, h));
+        c = mix(uNiebla, c, smoothstep(-.03, .02, h));
+        // Vetas altas y finas.
+        float v = smoothstep(.62, .8, fbm(vec2(az*3.2 + uTiempo*.0012, e*34.)))*smoothstep(.05, .2, e)*smoothstep(.75, .35, e);
+        c = mix(c, mix(c3, vec3(1.), .35), v*.2*(1. - .75*uLuna));
+        float a = acos(clamp(dot(d, uSolVista), -1., 1.));
+        c += uHalo*uHaloF*(1. - uGris*.8)*mix(1., .25 + .75*(.5 - .5*cos(6.2832*uFase)), uLuna)*(.5*exp(-a*9.) + .38*exp(-a*a*140.));
+        // El nubarrón: capas que pasan despacio y dejan claro el horizonte.
+        if (uGris > .01) {
+          float n = fbm(vec2(az*2.4 + uTiempo*.012, e*6.5 - uTiempo*.004)), g = fbm(vec2(az*5.1 - uTiempo*.008, e*15. + 4.));
+          c = mix(c, mix(uNubeS, uNube, smoothstep(.34, .68, n*.7 + g*.35)), uGris*smoothstep(.015, .17, e)*.90);
+        }
+        vec3 liso = c;
+        // Estrellas: una por celda, con tamaño y parpadeo propios.
+        if (uEstrellas > .001 && e > .02) {
+          vec2 q = vec2(az, e)*46.; vec2 i = floor(q), f = fract(q); vec2 r = azar2(i);
+          float s = azar1(i + 3.1), g = length((f - .15 - r*.7)*vec2(1., 1.));
+          float t = .72 + .28*sin(uTiempo*(.6 + s*1.7) + s*40.);
+          c += vec3(1., .96, .86)*smoothstep(.02 + .055*s*s*s, .0, g)*step(.42, s)*uEstrellas*t*1.6*smoothstep(.02, .16, e);
+        }
+        // El astro: disco con borde nítido. De noche, la luna con la fase de ese día, un poco ladeada.
+        float bor = fwidth(a) + mix(.0022, .0006, uLuna), disco = smoothstep(uAstroR + bor, uAstroR - bor, a);
+        vec3 tx = normalize(cross(uSolVista, vec3(0.,1.,0.))), ty = cross(tx, uSolVista);
+        vec2 l = vec2(dot(d, tx), dot(d, ty))/uAstroR;
+        vec2 lm = mat2(.92, -.39, .39, .92)*l; float ql = sqrt(max(1. - lm.y*lm.y, 0.)), kl = cos(6.2832*uFase)*ql, bl = .02 + bor/uAstroR;
+        float som = uFase < .5 ? smoothstep(-bl, bl, lm.x - kl) : smoothstep(-bl, bl, -kl - lm.x);
+        vec3 sol = mix(uAstro, vec3(1.,.97,.84), .25 + .3*smoothstep(1., .2, length(l)))*1.1;
+        vec3 luna = mix(mix(liso, uAstro, .035)*.94, uAstro*(1.02 - .1*smoothstep(.45, .7, ruido(l*3.1 + 4.))), som);
+        c = mix(c, mix(sol, luna, uLuna), disco*(1. - smoothstep(.2, .7, uGris)));
+        gl_FragColor = vec4(c, 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        gl_FragColor.rgb += (azar1(gl_FragCoord.xy) - .5)/255.;
+      }`,
+  });
+  const g = new T.Mesh(new T.SphereGeometry(10, 48, 32), m);
+  g.frustumCulled = false;
+  g.renderOrder = -10;
+  return g;
+}
+
+/**
+ * Las nubes. Abajo, bancos con volumen: bolas que se funden entre sí, con la base plana y la luz del sol de esa hora. Arriba, velos finos.
+ * Lo que decide la forma de cada velo viaja como `flat`: si se interpolara, en algunas tarjetas gráficas cambiaría de un píxel a otro.
+ */
+export function nubes() {
+  const G = new T.Group();
+  // [rumbo en grados (0 es al fondo; positivo, a la derecha), altura en el lienzo, distancia, ancho, bolas, semilla]
+  const B = [[-37, 262, 1500, 420, 13, 3], [-21, 286, 1640, 330, 11, 12], [-9, 322, 1700, 230, 8, 5], [7, 296, 1660, 250, 9, 21], [29, 292, 1540, 330, 11, 8], [41, 306, 1660, 250, 9, 14], [52, 268, 1560, 430, 13, 9], [64, 300, 1640, 320, 10, 17], [-55, 300, 1600, 380, 11, 26]];
+  const bolas = B.flatMap(([rumbo, py, d, ancho, n, s]) => {
+    const az = semilla(s * 97), a = (rumbo * Math.PI) / 180, c = new T.Vector3(OJO.x + Math.sin(a) * d, OJO.y + ((HORIZONTE - py) / F) * d, OJO.z - Math.cos(a) * d), l = new T.Vector3(Math.cos(a), 0, Math.sin(a)), pico = 0.36 + az() * 0.28;
+    return Array.from({ length: n }, (_, i) => {
+      const t = n > 1 ? i / (n - 1) : 0.5, alza = Math.exp(-(((t - pico) / 0.27) ** 2)), r = ancho * (0.055 + 0.105 * alza + az() * 0.03);
+      const p = c.clone().addScaledVector(l, (t - 0.5) * ancho * 0.92 + (az() - 0.5) * ancho * 0.05);
+      p.y += r * (0.3 + 0.55 * alza * az());
+      return [...p.toArray(), r, c.y, s, (t - 0.5) * 2, az()];
+    }).concat(Array.from({ length: Math.round(n / 3) }, () => {
+      const t = pico + (az() - 0.5) * 0.36, r = ancho * (0.07 + az() * 0.045), p = c.clone().addScaledVector(l, (t - 0.5) * ancho * 0.92);
+      p.y += ancho * (0.1 + az() * 0.075);
+      return [...p.toArray(), r, c.y, s, (t - 0.5) * 2, az()];
+    }));
+  });
+  const g = new T.InstancedBufferGeometry(), b = mergeVertices(new T.IcosahedronGeometry(1, 4).deleteAttribute('uv').deleteAttribute('normal'));
+  g.index = b.index;
+  g.setAttribute('position', b.attributes.position);
+  g.setAttribute('en', new T.InstancedBufferAttribute(new Float32Array(bolas.flatMap((q) => q.slice(0, 4))), 4));
+  g.setAttribute('dato', new T.InstancedBufferAttribute(new Float32Array(bolas.flatMap((q) => q.slice(4))), 4));
+  g.instanceCount = bolas.length;
+  const banco = new T.Mesh(g, new T.ShaderMaterial({
+    uniforms: { ...U, ...UN },
+    vertexShader: `attribute vec4 en, dato; varying vec3 vN; varying float vAlza; uniform float uTiempo;
+      void main(){
+        // Cada bola con sus bultos; por debajo de la base de la nube se aplasta.
+        vec3 n = normalize(position); float bulto = 1. + .07*sin(n.x*5. + dato.w*40.)*sin(n.y*6. + dato.w*17.)*sin(n.z*5. + dato.w*29.);
+        vec3 p = en.xyz + n*bulto*en.w*vec3(1.12, .92, 1.); float base = dato.x;
+        p.y = p.y < base ? base - (base - p.y)*.12 : p.y;
+        p.x += sin(uTiempo*.007 + dato.y*2.)*34.;
+        vN = normalize(mix(n, normalize(vec3(dato.z*.5, 1., .7)), .25)); vAlza = (p.y - base)/(en.w*1.9);
+        gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.);
+      }`,
+    fragmentShader: `varying vec3 vN; varying float vAlza; uniform vec3 uNube, uNubeS, uNiebla, uNieblaSol, uLuzDe;
+      void main(){
+        vec3 n = normalize(vN); float l = dot(n, normalize(uLuzDe + vec3(0., .25, .2)))*.5 + .5;
+        vec3 c = mix(uNubeS, uNube, smoothstep(.28, .78, l));
+        c = mix(c, uNieblaSol, .22*smoothstep(.55, 1., l));
+        // El pie se deshace en la bruma.
+        c = mix(uNiebla, c, .22 + .7*smoothstep(-.05, .55, vAlza));
+        gl_FragColor = vec4(c, 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  }));
+  banco.frustumCulled = false;
+  // [px, py, distancia, ancho, alto, semilla, cuerpo]
+  const L = [[840, 124, 1500, 620, 60, 5, 0.5], [1560, 52, 1500, 700, 74, 6, 0.42], [250, 26, 1500, 640, 66, 7, 0.36], [2350, 90, 1500, 700, 70, 8, 0.42]];
+  const q = new T.PlaneGeometry(1, 1), gv = new T.InstancedBufferGeometry();
+  gv.index = q.index;
+  gv.setAttribute('position', q.attributes.position);
+  gv.setAttribute('en', new T.InstancedBufferAttribute(new Float32Array(L.flatMap(([px, py, d]) => rayo(px, py, d).toArray())), 3));
+  gv.setAttribute('dato', new T.InstancedBufferAttribute(new Float32Array(L.flatMap(([, , d, w, h, s, c]) => [(w / F) * d, (h / F) * d, s, c])), 4));
+  gv.instanceCount = L.length;
+  const velos = new T.Mesh(gv, new T.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { ...U, ...UN },
+    vertexShader: 'attribute vec3 en; attribute vec4 dato; varying vec2 vQ; flat varying vec4 vDato; uniform float uTiempo; void main(){ vQ = position.xy; vDato = dato; vec3 c = en; c.x += sin(uTiempo*.008 + dato.z*2.)*30.; vec4 p = viewMatrix*vec4(c, 1.); p.xy += position.xy*dato.xy*vec2(1.15, 1.35); gl_Position = projectionMatrix*p; }',
+    fragmentShader: `varying vec2 vQ; flat varying vec4 vDato; uniform vec3 uNube, uNubeS; uniform float uTiempo;
+      ${RUIDO}
+      void main(){
+        // Vetas finas que se deshacen hacia los lados.
+        vec2 q = vQ; float s = -vDato.z, w = ruido(vec2(q.x*3. + s, 1.7))*.5 - .25, y = q.y + w*.5 + q.x*.12;
+        float k = fbm(vec2(q.x*4.2 + s*3. + uTiempo*.003, y*9. + s)), h = smoothstep(.40, .74, k + .34*(1. - abs(y)*2.6));
+        float b = smoothstep(.5, .12, abs(q.x))*smoothstep(.46, .08, abs(y));
+        gl_FragColor = vec4(mix(uNube, uNubeS, .18), h*b*vDato.w);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  }));
+  velos.frustumCulled = false;
+  velos.renderOrder = -9;
+  G.add(banco, velos);
+  return G;
+}

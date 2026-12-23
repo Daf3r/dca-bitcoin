@@ -9,8 +9,8 @@ export function entradaTarjetas() {
   // entran. Medir offsetParent aquí obligaba a maquetar toda la página
   // otra vez antes de iniciar la primera transición.
   const pestana = cuerpo.dataset.pestana;
-  const hijos = [...cuerpo.querySelectorAll(':scope > :not([hidden]), :scope > .col-principal > :not([hidden]), :scope > .col-lateral > :not([hidden])')]
-    .filter(el => !el.matches('.anotar, .col-principal, .col-lateral') &&
+  const hijos = [...cuerpo.querySelectorAll(':scope > :not([hidden]), :scope > .col-ancha > :not([hidden]), :scope > .col-principal > :not([hidden]), :scope > .col-lateral > :not([hidden])')]
+    .filter(el => !el.matches('.anotar, .col-ancha, .col-principal, .col-lateral') &&
       !el.querySelector('.anotar') && (!pestana || !el.dataset.p || el.dataset.p === pestana));
   hijos.slice(0, 9).forEach((el, i) => el.style.setProperty('--entra', String(i)));
   cuerpo.classList.add('entra');

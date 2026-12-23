@@ -2,7 +2,7 @@ import { btc, entero, fechaCorta, novedades, pct, usdMovimiento, usd, usdSigno }
 import { ofrecerAvisos } from './cuenta.js';
 import { revisarVisita } from './visita-local.js';
 import { enTV } from './tv.js';
-import { pose } from './arte-osos-poses.js';
+import { osito } from './ositos.js';
 import { $, R, S, api } from './estado.js';
 import { cumpleDeHoy } from './pintar.js';
 import { avanceCercano, rachaTxt } from './reportes.js';
@@ -48,7 +48,7 @@ export function pintarNovedades() {
   // (Campamento 26) La primera vez, los tres saludan arriba del título. Si con el dibujo la bienvenida no cabe en la pantalla (320 px de
   // ancho, letra grande), se quita: «Entendido» nunca queda fuera. Se mide una vez, al abrir.
   const osos = $('nov-osos');
-  osos.innerHTML = n.primera ? pose('saludan', { tam: 84, cumple: cumpleDeHoy() }) : '';
+  osos.innerHTML = n.primera ? osito('saludan', { tam: 84, cumple: cumpleDeHoy() }) : '';
   osos.hidden = !n.primera;
   dNov.showModal();
   if (!osos.hidden && dNov.scrollHeight > dNov.clientHeight + 1) { osos.hidden = true; osos.textContent = ''; }

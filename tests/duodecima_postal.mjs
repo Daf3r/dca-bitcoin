@@ -1,7 +1,7 @@
-// 212 · La postal se dibuja desde cero. Ni el libro ni los textos de la tarjeta se rasterizan.
+// 212 y 454 · La postal es una foto del valle en 3D. Ni el libro ni los textos de la tarjeta se rasterizan.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {PNG} from 'pngjs';
+import {leerJpg} from './jpeg.mjs';
 import axe from 'axe-core';
 import {chromium} from 'playwright';
 import {pagina,servidor} from './segunda_base.mjs';
@@ -44,10 +44,11 @@ try {
       assert.deepEqual(await p.evaluate(async()=> (await axe.run('#d-cartas',{
         runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
       })).violations.map(v=>[v.id,v.nodes[0]?.target,v.nodes[0]?.failureSummary])),[]);
-      const nombres=new Set(),tintas=new Set();
+      const nombres=new Set(),pesos=new Set();
       if(width===1280)await d.locator('#cl-formato [aria-pressed=false]').click();
       for(const luz of await d.locator('#cl-luces button').all()){
         await luz.click();
+        await d.locator('#cl-arte > img.lista').waitFor();
         assert.ok(await d.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth+1));
         assert.equal(await d.locator('text,image,foreignObject,script,use,style').count(),0);
         assert.doesNotMatch(await d.innerHTML(),/Luna|Ana\b|BTC|sats|USD|@|\$|var\(|#cs-|20\d\d-/i);
@@ -55,31 +56,24 @@ try {
         const archivo=p.waitForEvent('download');
         await p.click('#cl-guardar');
         const dl=await archivo;
-        assert.match(dl.suggestedFilename(),/^mirador-(dia|ocaso|noche)-(cuadrada|panoramica)\.png$/);
+        assert.match(dl.suggestedFilename(),/^mirador-(dia|ocaso|noche)-(cuadrada|panoramica)\.jpg$/);
         nombres.add(dl.suggestedFilename());
-        const png=await readFile(await dl.path());
-        const {width:w,height:h,data}=PNG.sync.read(png);
-        assert.deepEqual([w,h],width===390?[2048,2048]:[2560,1440]);
-        tintas.add(data.readUInt32BE(0));
-        const colores=new Set();
-        for(let j=0;j<data.length;j+=412){
-          assert.equal(data[j+3],255);
-          colores.add(data.readUInt32BE(j));
-        }
-        assert.ok(colores.size>100);
-        for(let k=8;k<png.length;k+=12+png.readUInt32BE(k))
-          assert.ok(!['iTXt','tEXt','zTXt','eXIf'].includes(png.toString('ascii',k+4,k+8)));
+        const jpg=await readFile(await dl.path()),{medidas,personal}=leerJpg(jpg);
+        assert.deepEqual(medidas,width===390?[2048,2048]:[2560,1440]);
+        assert.equal(personal,false,'sin etiquetas dentro del archivo');
+        pesos.add(jpg.length);
+        assert.ok(jpg.length>90_000,dl.suggestedFilename()+' '+jpg.length);
         if(process.env.CAPTURAS)await dl.saveAs(process.env.CAPTURAS+'/'+dl.suggestedFilename());
         await dl.delete();
       }
-      if(width!==320)assert.deepEqual([nombres.size,tintas.size],[3,3]);
+      if(width!==320)assert.deepEqual([nombres.size,pesos.size],[3,3]);
       await p.keyboard.press('Escape');await d.waitFor({state:'detached'});
       assert.equal(await p.evaluate(()=>document.activeElement.id),'const-postal');
       await boton.click();await d.waitFor();
       await p.evaluate(()=>document.documentElement.setAttribute('data-discreto',''));
       await d.waitFor({state:'detached'});
       assert.ok(await boton.isHidden());
-      console.log('OK · Postal del mirador',width,nombres.size,'PNG');
+      console.log('OK · Postal del mirador',width,nombres.size,'JPG');
     }finally{await cerrar()}
   }
 }finally{await b.close();s.parar()}

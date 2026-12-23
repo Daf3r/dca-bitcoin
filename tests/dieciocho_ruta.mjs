@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
+import { tocarAjuste } from './cuenta.mjs';
 
 // Una cantidad puede romperse en dos líneas sin producir scroll horizontal.
 // Medimos las líneas de texto y verificamos que la postal sigue siendo táctil.
@@ -13,7 +14,7 @@ async function comprobarResumen(p) {
       rango.selectNodeContents(n);
       return rango.getClientRects().length;
     };
-    const figuras=[...document.querySelectorAll('#t-pueblos > svg')];
+    const figuras=[...document.querySelectorAll('#t-pueblos > .ru-lugar')];
     const botones=[...document.querySelectorAll('#t-paradas button')];
     document.querySelector('.tr-valle').scrollIntoView({block:'center',behavior:'instant'});
     const paradas=botones.map((boton,i)=>{
@@ -220,7 +221,7 @@ async function comprobarAlbum(p, teclado) {
       const tinta=[pieza.getAttribute('fill'),pieza.getAttribute('stroke')].find(t=>t?.startsWith('url('));
       return !!el.querySelector(tinta.slice(4,-1));
     });
-    return [dentro,destinos,el.getAnimations({subtree:true}).some(a=>a.animationName==='po-llama')];
+    return [dentro,destinos,el.getAnimations({subtree:true}).some(a=>a.animationName==='po-farol')];
   });
   assert.deepEqual(lectura,[true,true,false],'lámina completa, tintas locales y llama en reposo sin efectos');
   const cordillera=await p.evaluate(async()=>{
@@ -262,7 +263,7 @@ async function comprobarLibreta(p, width) {
   await p.waitForSelector('#lista .mes-sierra');
   const presentacion=await p.locator('#lista summary').evaluateAll(meses=>meses.map(mes=>{
     const caja=mes.getBoundingClientRect();
-    const escena=mes.querySelector('svg').getBoundingClientRect();
+    const escena=mes.querySelector('.mes-sierra').getBoundingClientRect();
     const ocupa=texto=>{
       const rango=document.createRange();
       rango.selectNodeContents(texto);
@@ -332,7 +333,7 @@ async function comprobarNovedades(p) {
   const inicio=await situacion();
   assert(inicio.principio && inicio.visible && inicio.ancho && inicio.plegado,JSON.stringify(inicio));
   if([390,844].includes(p.viewportSize().width))assert(inicio.cabe);
-  const cabina=p.locator('#cam-cabina .oso-pose-teleferico');
+  const cabina=p.locator('#cam-cabina .oso-pose-saludan');
   assert(await cabina.isVisible());
   assert.equal(await cabina.evaluate(v=>getComputedStyle(v).animationName),'none');
   const items=await p.locator('#cam-lista li').allTextContents();
@@ -385,7 +386,7 @@ async function comprobarComandos(p,lector) {
 // se pierde la conexión. Se puede reintentar sin salir de Tu cuenta.
 async function comprobarEstado(p) {
   await p.click('#cuenta-btn');
-  await p.click('#dc-sistema-btn');
+  await tocarAjuste(p, '#dc-sistema-btn');
   await p.waitForSelector('#sis-lista .sis-fila');
   const actuales=await p.locator('#sis-lista > li').evaluateAll(filas=>filas.map(f=>f.dataset.estado));
   assert.ok(actuales.includes('ok'));
@@ -393,7 +394,7 @@ async function comprobarEstado(p) {
   const fallar=r=>r.fulfill({status:503,json:{error:'Servicio temporalmente no disponible'}});
   await p.route('**/api/sistema',fallar);
   try {
-    await p.click('#dc-sistema-btn');
+    await tocarAjuste(p, '#dc-sistema-btn');
     await p.waitForFunction(()=>document.getElementById('sis-res').textContent.includes('No se pudo'));
     assert.match(await p.textContent('#sis-res'),/última consulta/i);
     assert.equal(await p.locator('#sis-res i').count(),0);
@@ -466,7 +467,7 @@ async function comprobarEspera(p) {
   await p.route('**/api/montana',fallar);
   try {
     await p.click('#cuenta-btn');
-    await p.click('#dc-montana');
+    await tocarAjuste(p, '#dc-montana');
     await p.fill('#mo-nombre','La Ceiba');
     await p.press('#mo-nombre','Enter');
     await p.waitForSelector('#mo-guardar[aria-busy=true]:disabled');

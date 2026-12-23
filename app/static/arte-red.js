@@ -1,6 +1,13 @@
 // 216 · El tren que cruza el viaducto, visto desde el andén. La rueda motriz
 // es el reloj de red. Los colores del cielo vienen del reloj del valle.
 
+/** Los tres osos de la red, retratos del valle en 3D (458, `valle3d/red.json`), con la versión de este módulo. */
+const retrato = (cual, x, y, an, al) => {
+  const url = new URL(`./oso-${cual}.webp`, import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  return `<image href="${url.pathname}${url.search}" x="${x}" y="${y}" width="${an}" height="${al}"/>`;
+};
+
 // 227 · En el reloj de la emisión la aguja es el sol. El paisaje se
 // carga con la locomotora. La cifra y el arco funcionan sin esta lámina.
 export const observatorio = `
@@ -8,10 +15,6 @@ export const observatorio = `
   <linearGradient id="re-bruma" x2="0" y2="1">
     <stop stop-color="var(--obs-alto,#193866)"/><stop offset=".54" stop-color="var(--obs-bajo,#47788f)"/>
     <stop offset=".9" stop-color="#f6ab76"/><stop offset="1" stop-color="#ffe7ac"/>
-  </linearGradient>
-  <linearGradient id="re-latones" x2="0" y2="1">
-    <stop stop-color="#fff2b4"/><stop offset=".3" stop-color="#ffce76"/>
-    <stop offset=".76" stop-color="#cc7745"/><stop offset="1" stop-color="#8b4828"/>
   </linearGradient>
   <clipPath id="re-ventana"><path d="M26 100a74 74 0 0 1 148 0v5H26Z"/></clipPath>
   <path id="re-abetos" d="M0 22 6 4l6 18 5-12 5 12 8-22 8 22 5-10 5 10v5H0Z"/>
@@ -59,32 +62,7 @@ export const observatorio = `
   <path fill="#ffdec3" d="M39 71 47 60l11 14-8-4-3 3-2-5Zm94 6 11-9 12 10-11-4-4 3-3-2Z"/>
   <path fill="#225566" d="m20 80 34 8 12-7 27 12 22-8 14 5 22-10 39 14v14H20Z"/>
   <g fill="#103643"><use href="#re-abetos" x="20" y="79"/><use href="#re-abetos" x="136" y="82"/></g>
-  <g transform="translate(88 73)">
-    <path fill="#0c6c77" d="M-22 32q0-22 22-22t24 22Z"/>
-    <g fill="#ffdcaf" stroke="#af683b" stroke-width="1.5">
-      <circle cx="-17" cy="-11" r="7.5"/><circle cx="17" cy="-11" r="7.5"/>
-      <path d="M-21-1Q-20-18 1-18T22 0Q23 16 1 17T-21-1"/>
-    </g>
-    <path fill="#ff8048" d="M-18 10q19 9 37 0l1 7q-14 7-39 0zM-13 16l-3 13 10 2-1-14z"/>
-    <path fill="#347a84" d="M-19-13Q-12-35 6-28q11 3 12 16Z"/>
-    <circle cx="-5" cy="-29" r="4.6" fill="#ffc655"/>
-    <rect x="-21" y="-16" width="41" height="6.6" rx="3" fill="#ffc15d"/>
-    <ellipse cx="4" cy="6" rx="10" ry="7.5" fill="#fff5d8"/>
-    <g fill="#41282a"><circle cx="-6" cy="-2" r="2.3"/><path d="M-1 3q4-2 9 0-3 7-9 0"/></g>
-    <path d="M-1 8q4 3 7 0" fill="none" stroke="#522833" stroke-linecap="round" stroke-width="1.4"/>
-    <path d="M-16 3h5" stroke="#fa8d67" stroke-width="3.5" stroke-linecap="round"/>
-    <g transform="translate(10 -3) rotate(-17)"><g class="re-lente">
-      <path fill="#213752" d="M0-4h10v8H0z"/><path fill="url(#re-latones)" d="M6-6h17v12H6Z"/>
-      <rect x="20" y="-9" width="27" height="18" rx="2" fill="url(#re-latones)"/>
-      <path stroke="#87432b" stroke-width="2" d="M12-6V6m11-14V8M42-9V9"/>
-      <ellipse cx="47" rx="4.4" ry="10" fill="#ffe6a5"/>
-      <ellipse cx="48" rx="3.2" ry="8.8" fill="#235168"/>
-      <ellipse cx="49" cy="-3" rx="1.5" ry="3" fill="#b6edf0"/>
-    </g></g>
-    <path stroke="#b47846" stroke-width="4" fill="none" d="m27 36 9-38 8 38"/>
-    <path stroke="#1c6074" stroke-width="10" stroke-linecap="round" d="m13 26 9-16"/>
-    <ellipse cx="22" cy="4" rx="6.5" ry="6" fill="#ffe3ba" stroke="#b2663c"/>
-  </g>
+  <g class="re-lente">${retrato('telescopio', 60, 32, 82, 71)}</g>
   <path fill="#a55435" d="M21 96h160v12H21Z"/>
   <path fill="#ffc077" d="M21 96h160v3H21Z"/>
   <path stroke="#693837" stroke-width="4" stroke-dasharray="4 13" d="M25 104h150"/>
@@ -163,29 +141,7 @@ export const mercancias = `
     <circle cx="114" cy="7" r="3"/><circle cx="126" cy="7" r="3"/>
     <circle cx="344" cy="7" r="3"/><circle cx="356" cy="7" r="3"/>
   </g>
-  <g transform="translate(302 29)">
-    <path fill="#16667b" d="M-17 31q0-21 17-21t19 21Z"/>
-    <g fill="#a85839" stroke="#603838" stroke-width="1.6">
-      <circle cx="-14" cy="-6" r="6"/><circle cx="14" cy="-6" r="6"/>
-      <path d="M-17 2q1-14 18-14 16 0 16 14 0 13-17 13T-17 2Z"/>
-    </g>
-    <path fill="#fa9944" d="M-15-7q0-13 15-13t14 13z"/>
-    <path d="M-2-18v8" stroke="#ffc467" stroke-width="5"/>
-    <rect fill="#ffca5b" x="-19" y="-9" width="35" height="5" rx="2.5"/>
-    <ellipse cx="-2" cy="7" rx="9" ry="6.5" fill="#ffe4b7"/>
-    <g fill="#2f2027"><circle cx="-10" cy="1" r="2"/><circle cx="6" cy="1" r="2"/><path d="M-6 4q4-2 8 0-4 7-8 0Z"/></g>
-    <path stroke="#68352e" stroke-linecap="round" stroke-width="1.4" fill="none" d="M-4 9q2 2 4 0"/>
-    <path fill="#ed602d" d="M-17 9q15 12 34 0v6q-15 11-34 0Z"/>
-    <g class="re-farol">
-      <path d="M13 18 21 6" stroke="#277584" stroke-width="10" stroke-linecap="round"/>
-      <ellipse fill="#c37942" cx="23" cy="3" rx="6" ry="5.5"/>
-      <path stroke="#542f2d" stroke-width="1.5" fill="none" d="M22 0q6-12 11 0"/>
-      <path fill="#643325" d="M19 1h16v16H19z"/>
-      <path fill="#ffbc55" d="M18 3l7-6h5l6 6zm1 12h16v3H19z"/>
-      <rect fill="#fff6ab" x="22" y="4" width="10" height="10" rx="2"/>
-      <circle fill="#ffd66d" opacity=".36" cx="27" cy="9" r="11"/>
-    </g>
-  </g>
+  <g class="re-farol"><circle fill="#ffd66d" opacity=".34" cx="321" cy="36" r="12"/>${retrato('carga', 276, 5, 50, 55.2)}</g>
   <path fill="#345761" d="M0 54h360v5H0Z"/>
   <path d="M0 66H360" stroke="#43616a" stroke-width="11" stroke-dasharray="4 10"/>
 </svg>`;
@@ -221,37 +177,11 @@ const rueda=x=>`<g transform="translate(${x} 134)">
   <circle r="4.4" fill="#ffc774"/><circle r="2.3" fill="#77432e"/>
 </g>`;
 
-const maquinista=`<g transform="translate(139 70)">
-  <g class="re-conductor">
-    <path fill="#11788b" d="M-23 38q2-26 9-31h27q10 5 9 31Z"/>
-    <path fill="#ff7043" d="M10 13q30 3 36-6l-3 8 8 3q-16 10-32 2l9 8-10 1Z"/>
-    <path fill="#c44431" d="M-18 11Q0 23 21 9v10Q0 33-18 17Z"/>
-    <path fill="#ff8a4c" d="M-18 10Q0 19 20 9Q9 22-19 14Z"/>
-    <g class="re-cabeza">
-      <g fill="#ffe4ba" stroke="#a05a39" stroke-width="1.3"><circle cx="-22" cy="-18" r="9.5"/><circle cx="23" cy="-18" r="9.5"/></g>
-      <g fill="#dd8c65"><circle cx="-22" cy="-18" r="5"/><circle cx="23" cy="-18" r="5"/></g>
-      <path fill="url(#re-pelo)" stroke="#c27a4c" stroke-width="1.3" d="M-27-2C-27-34 24-35 26-5 28 23-29 21-27-2Z"/>
-      <path d="M-24-16Q-36-20-28-28-9-41 20-30Q28-25 21-15Z" fill="#174f70" stroke="#102a40" stroke-width="1.6"/>
-      <path d="M-29-26q20-16 48-5l6 5q-26-10-54 0" fill="#3c94a9"/>
-      <path d="M-24-18q20-6 46-1v5q-20-5-46 0Z" fill="#ffc266"/>
-      <path d="M-24-14q20-5 43 0-47 9-50 3Z" fill="#162c41"/>
-      <path fill="#ffcf76" d="M-11-24h17l-2 4h-13Z"/><circle cx="-2" cy="-23" r="4.8" fill="#ffe29e"/>
-      <path fill="#986236" d="M-2-26l2 3-2 3-2-3Z"/>
-      <ellipse cx="-4" cy="6" rx="11" ry="8.3" fill="#fff9df"/>
-      <g class="re-ojos">
-        <g fill="#38252a"><circle cx="-15" cy="-2" r="3.3"/><circle cx="7" cy="-2" r="3.3"/></g>
-        <g fill="#fff"><circle cx="-15.9" cy="-3" r="1.1"/><circle cx="6.1" cy="-3" r="1.1"/></g>
-      </g>
-      <path fill="#412929" d="M-9 2q5-3 10 0-1 4-5 4t-5-4"/>
-      <path fill="none" stroke="#582e25" stroke-width="1.55" stroke-linecap="round" d="M-4 5v2m-5 0q2 3 5 0 3 3 5 0"/>
-      <path d="M-22 3h5m28 0h5" stroke="#f5946f" stroke-width="3.4" stroke-linecap="round"/>
-    </g>
-  </g>
-</g>`;
+const maquinista=`<g class="re-conductor"><g class="re-cabeza">${retrato('maquinista', 107, 26, 66, 68.5)}</g></g>`;
 
 export const locomotora=`<svg viewBox="0 0 190 160" aria-hidden="true" focusable="false">
   <defs>
-    <linearGradient id="re-pelo" x2="0" y2="1"><stop stop-color="#fffbe9"/><stop offset=".74" stop-color="#ffebcb"/><stop offset="1" stop-color="#e9a777"/></linearGradient>
+    <linearGradient id="re-pelo" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".7" stop-color="#ece7e1"/><stop offset="1" stop-color="#cfc6c4"/></linearGradient>
     <linearGradient id="re-chapa" x2="0" y2="1"><stop stop-color="#64cabb"/><stop offset=".26" stop-color="#209188"/><stop offset=".7" stop-color="#145659"/><stop offset="1" stop-color="#102e41"/></linearGradient>
     <linearGradient id="re-oro" x2="0" y2="1"><stop stop-color="#fff09a"/><stop offset=".57" stop-color="#f8ad45"/><stop offset="1" stop-color="#ba5935"/></linearGradient>
   </defs>

@@ -8,7 +8,7 @@
 //   reposo con la montaña a la vista (Chromium, CPU 4×). Varían de máquina a máquina: el iPhone de verdad lo mide «Medir este aparato».
 // Uso: node tests/banco_rendimiento.mjs [--rapido]   (PYTHON=ruta/python si Flask no está en python3; BANCO_JSON=ruta guarda la tabla;
 //      SOLO='normal|lluvia' mide los casos cuyo nombre contiene alguno de esos textos)
-//      PARTE_BANCO=1/2 o 2/2 reparte cada familia de casos en dos trabajos independientes.
+//      PARTE_BANCO=1/4 (hasta 4/4) reparte cada familia de casos en trabajos independientes; el denominador es libre.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -25,9 +25,10 @@ const RAPIDO = process.argv.includes('--rapido');
 // Varias familias en una sesión permiten comprobar el mapa anual una vez.
 const filtros = (process.env.SOLO || '').split('|').map(s => s.trim()).filter(Boolean);
 const parte = process.env.PARTE_BANCO || '';
-if (parte && !['1/2', '2/2'].includes(parte)) throw new Error('PARTE_BANCO debe ser 1/2 o 2/2');
+const [cual, partes] = parte.split('/').map(Number);
+if (parte && !(cual >= 1 && cual <= partes)) throw new Error('PARTE_BANCO debe ser como 1/4');
 const elegido = ({ caso }, indice) => {
-  if (parte && indice % 2 !== Number(parte[0]) - 1) return false;
+  if (parte && indice % partes !== cual - 1) return false;
   return !filtros.length || filtros.some(texto => caso.includes(texto));
 };
 
@@ -108,7 +109,8 @@ const CASOS = [
   { caso: 'fiesta del hito, tarde de lluvia', dia: '2026-07-10', hora: 15, declara: 885, fiesta: 'hito', en: 12_400 },
   { caso: 'fiesta del hito, Nochebuena 23:55', dia: '2026-12-24', hora: 23.92, declara: 985, frente: 28, fiesta: 'hito', en: 12_400 },
   { caso: 'fiesta de etapa con sello', dia: '2026-11-25', hora: 10, declara: 857, fiesta: 'etapa', en: 7400 },
-  { caso: 'fiesta del halving', dia: '2026-11-25', hora: 10, declara: 837, fiesta: 'halving', en: 5800 },
+  // (437) +22 en el pueblo de cada fecha: las losas, el pasto del borde y la luz del suelo con degradado.
+  { caso: 'fiesta del halving', dia: '2026-11-25', hora: 10, declara: 844, fiesta: 'halving', en: 5800 },
   // (Campamento 47) +4 en cada fecha: los ojos cerrados de los osos (un trazo por oso, escondidos de día) y sus zetas.
   // (Campamento 48) +8 en cada fecha (+11 en la lluviosa): la carpa y la mochila de espaldas de «Tú» (escondidas según la hora), su equipo y sus parches (mil compras) y el capote.
   // (Campamento 47) Los osos de la cumbre: sus poses quietas (cielo.js: CUMBRE, 0 animaciones) y lo plantado a su lado según el día
@@ -206,7 +208,7 @@ const CASOS = [
   // noche del millón (`guionFiesta('millon')`, en su clímax con «Probar la celebración»). Las capas del toque declaradas en
   // `cielo.js: PESO_TOQUE`. Fuera de esos segundos, la escena pesa lo mismo (nada del nodo dibujado en reposo).
   { caso: 'bloque, día', dia: '2026-11-25', hora: 10, declara: 830, toque: 'comun', en: 1000 },
-  { caso: 'bloque 1,000, tarde', dia: '2026-11-25', hora: 16, declara: 843, toque: 'mil', en: 3000 },
+  { caso: 'bloque 1,000, tarde', dia: '2026-11-25', hora: 16, declara: 851, toque: 'mil', en: 3000 },
   { caso: 'la noche del millón', dia: '2026-11-25', hora: 19, declara: 836, fiesta: 'millon', en: 9400 },
   ...['calma', 'fresco', 'abrigo', 'aire', 'plaza'].flatMap((animo) => [
     { caso: `ánimo ${animo}, mañana`, dia: '2027-02-10', hora: 10, animo, declara: 859 },

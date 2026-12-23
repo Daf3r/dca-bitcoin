@@ -3,8 +3,8 @@
 import { compararAportes, lugares, plazoCercano } from './rumbo.js';
 import { $, R, S, esAdmin, rutaCercana } from './estado.js';
 import { avanceEnTexto, distanciaMeta, entero, etapasFuturas, fechaHablada, fechaLarga, haceCuanto, primerasLlegadas, rangoEtapa, textoMeta, usd } from './lib.js';
-import { lugarDeParada, postalParada } from './arte-paradas.js';
-import { panoramaRuta } from './arte-ruta.js';
+import { fotoParada, lugarDeParada } from './arte-paradas.js';
+import { panoramaRuta, tramoRecorrido } from './arte-ruta.js';
 import { escribirCarta } from './capsulas.js';
 import { dibujarPostal } from './postal-llegada.js';
 import { abrirPelicula, hayPelicula } from './pelicula.js';
@@ -48,10 +48,9 @@ function dibujar(meta, avance, parada) {
   }
   clave = id;
   $('ru-plan').style.setProperty('--recorrido',`${avance*100}%`);
-  const trazo = escena.querySelector('.ru-trazo');
-  trazo.setAttribute('stroke-dasharray', `${avance * 100} 100`);
-  const punto = trazo.getPointAtLength(trazo.getTotalLength() * avance);
-  escena.querySelector('.ru-pos').setAttribute('transform', `translate(${punto.x} ${punto.y})`);
+  const { recorte, x, y } = tramoRecorrido(avance);
+  /** @type {HTMLElement} */ (escena.querySelector('.ru-luz')).style.clipPath = recorte;
+  escena.querySelector('.ru-pos').setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
 }
 
 // La distancia de cada columna se mide siempre desde el saldo presente.
@@ -71,7 +70,7 @@ function pintarParadas(escenario=null) {
       const b=document.createElement('button');
       b.type='button';
       b.value=String(p.m);
-      b.innerHTML=postalParada(p)+'<b></b> <span class="ru-plazo"></span>';
+      b.innerHTML=fotoParada(p)+'<b></b> <span class="ru-plazo"></span>';
       b.querySelector('b').textContent=textoMeta(p.m,false);
       return b;
     }));
@@ -292,7 +291,10 @@ ventana.addEventListener('close', () => {
   borradores.clear();
   atajos(0);
   if (desdeParada) {
-    (desdeParada.isConnected && !desdeParada.closest('[hidden]') ? desdeParada : $('t-ruta')).focus({preventScroll:true});
+    // El navegador ya devolvió el foco al cerrar, y este aviso llega un poco después: si entretanto se pasó a otro botón, no se le quita.
+    const foco=document.activeElement;
+    if (!foco || foco===document.body || ventana.contains(foco))
+      (desdeParada.isConnected && !desdeParada.closest('[hidden]') ? desdeParada : $('t-ruta')).focus({preventScroll:true});
     desdeParada=null;
   }
   for (const id of ['ru-inicio','ru-tiempos','ru-rango','ru-supuesto','ru-llegada', 'ru-razon', 'ru-precio', 'ru-saldo', 'ru-pct', 'ru-cantidad', 'ru-btc', 'ru-usd']) $(id).textContent = '';
@@ -384,7 +386,7 @@ function cargarRecuerdos() {
     const boton = document.createElement('button');
     boton.type = 'button';
     const nombre = document.createElement('b'), fecha = document.createElement('span');
-    if (dia.parada) boton.innerHTML=postalParada(dia.parada,false);
+    if (dia.parada) boton.innerHTML=fotoParada(dia.parada);
     nombre.textContent = dia.parada ? lugarDeParada(dia.parada).nombre : metaDelDia(dia);
     fecha.textContent = fechaLarga(dia.fecha);
     boton.append(nombre, fecha);
@@ -445,11 +447,22 @@ function pintarEstampa() {
   const etiqueta = incluir.checked ? metaDelDia(dia) : '';
   const fecha = incluir.checked ? fechaHablada(dia.fecha) : '';
   lienzo.setAttribute('role', 'img');
-  const lugar = dia.parada ? {nombre:lugarDeParada(dia.parada).nombre,figura:postalParada(dia.parada,false)} : null;
-  lienzo.setAttribute('aria-label', `Postal con los tres osos saludando desde el lago de la sierra. ${lugar?.nombre ?? ''} ${etiqueta} ${fecha}`.trim());
-  dibujarPostal(lienzo, dia.parada?.orden ?? indice, etiqueta, fecha, lugar);
-  if (!lienzo.isConnected) lamina.append(lienzo);
+  const lugar = dia.parada ? lugarDeParada(dia.parada) : null;
+  lienzo.setAttribute('aria-label', `${lugar ? 'Postal con los tres osos saludando al llegar.' : 'Postal del valle con su montaña.'} ${lugar?.nombre ?? ''} ${etiqueta} ${fecha}`.trim());
+  // Mientras llega la foto no hay nada que guardar.
+  lienzo.setAttribute('aria-busy', 'true');
+  $('ru-guardar').disabled = true;
   $('ru-error').hidden = true;
+  dibujarPostal(lienzo, dia.parada?.orden ?? indice, etiqueta, fecha, lugar).then((lista) => {
+    if (!lista || !lienzo.isConnected) return;
+    lienzo.removeAttribute('aria-busy');
+    $('ru-guardar').disabled = false;
+  }, () => {
+    if (!lienzo.isConnected) return;
+    $('ru-error').textContent = 'No se pudo traer la foto. Elige otra llegada o vuelve a intentarlo.';
+    $('ru-error').hidden = false;
+  });
+  if (!lienzo.isConnected) lamina.append(lienzo);
 }
 
 function vaciarLlegadas() {

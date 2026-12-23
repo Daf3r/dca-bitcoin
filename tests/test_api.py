@@ -366,7 +366,7 @@ for _fuente in ("fraunces", "bricolage"):
     _ref = f"/fonts/{_fuente}.woff2?v={V}"
     check(f'href="{_ref}" as="font" type="font/woff2" crossorigin' in _acceso and f'url("{_ref}")' in _tipos, f"entrada y tipos comparten {_fuente} versionada")
 _dibujos = []
-for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/relieve.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml"), ("/insignias.svg", "image/svg+xml"), ("/capitulos.svg", "image/svg+xml"), ("/orla.svg", "image/svg+xml"), ("/sotobosque.svg", "image/svg+xml"), ("/cordal.svg", "image/svg+xml")):
+for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/relieve.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml"), ("/insignias.webp", "image/webp"), ("/capitulos.webp", "image/webp"), ("/sotobosque.svg", "image/svg+xml"), ("/cordal.svg", "image/svg+xml")):
     if _tipo == "image/svg+xml":
         _dibujos.append(_img)
     r = cl.get(f"{_img}?v={V}")
@@ -408,7 +408,8 @@ check(all(anon.get(f"/icon-{t}-{k}.svg").status_code == 200 for t in ("luna", "o
 check(anon.get("/curvas.svg").status_code == 200, "curvas.svg (fondo del tema claro) es público")
 check(anon.get("/tiendas.svg").status_code == 200, "los toldos del valle son públicos")
 check(anon.get("/orillas.svg").status_code == 200, "el dibujo compartido de las orillas es público")
-check(anon.get("/insignias.svg").status_code == 200, "las insignias de los oficios del valle son públicas")
+check(anon.get("/insignias.webp").status_code == 200, "las insignias de los oficios del valle son públicas")
+check(all(anon.get(f"/{f}.webp").status_code == 200 for f in ("osito-entrada", "foto-entrada-dia", "foto-entrada-alta-noche")) and anon.get("/foto-anotar-dia.webp").status_code != 200, "la entrada con el valle en 3D es pública; las demás fotos, no (447)")
 # --- Tema claro/oscuro: tema.js público (lo piden también la entrada y el HTML), bloqueante en <head> y sin inline
 r = anon.get("/tema.js")
 check(r.status_code == 200 and r.mimetype == "text/javascript" and "libro.tema" in r.get_data(as_text=True), "tema.js público")
@@ -1824,7 +1825,7 @@ check("showNotification" in cuerpo_sw and "'push'" in cuerpo_sw and "notificatio
 check("addEventListener('fetch'" not in cuerpo_sw and "caches." not in cuerpo_sw, "sin fetch ni caché: no puede servir JS viejo")
 check("./avisos.js?v=" in adm.get("/cuenta.js").get_data(as_text=True), "cuenta.js importa avisos.js con su versión")
 _app_js = adm.get("/app.js").get_data(as_text=True)
-check("import './cuaderno.js?v=" in _app_js and "from './avisar.js?v=" in _app_js and "from './estado.js?v=" in _app_js, "app.js (la entrada) versiona también las importaciones sin nombres")
+check("import './cuaderno.js?v=" in _app_js and "from './tresd.js?v=" in _app_js and "from './estado.js?v=" in _app_js, "app.js (la entrada) versiona también las importaciones sin nombres")
 import glob as _glob
 for _f in sorted(_glob.glob(os.path.join(server.ESTATICOS, "*.js"))):
     _n = os.path.basename(_f)

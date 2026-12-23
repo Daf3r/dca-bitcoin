@@ -100,7 +100,7 @@ try {
     assert.equal(await tronco.getAttribute('aria-pressed'),'true',`Cámara conservada a ${width} al regresar`);
     await p.waitForSelector('#d-retrato img[src]',{state:'detached'});
     await p.click('#dh-cambiar-oso');
-    assert.equal(await p.locator('#cr-osos .an-oficio').count(),3);
+    assert.equal(await p.locator('#cr-osos .cr-retrato').count(),3);
     await foto('cronistas-'+width);
     await p.click('#cr-cancelar');
     if(width===320) {

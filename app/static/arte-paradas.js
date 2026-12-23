@@ -3,6 +3,7 @@
 // en el dibujo, que se comparte entre el sendero y el mapa.
 import { entero, textoMeta } from './lib.js';
 import { lugares } from './rumbo.js';
+import { foto } from './foto.js';
 
 export function lugarDeParada(p) {
   const [id,nombre]=lugares[p.orden%lugares.length];
@@ -120,6 +121,11 @@ export function dibujoParada(p,conLuces=true) {
 export function postalParada(p,conLuces=true) {
   return `<svg viewBox="0 0 120 84" aria-hidden="true" focusable="false">${dibujoParada(p,conLuces)}</svg>`;
 }
+
+// (455) El mismo lugar, en 3D. Las seis fotos salen de una sola franja (valle3d/fuente/lugares.js): tres seguidas encajan una con otra.
+export const fotoParada=(p,clase='')=>{const {id}=lugarDeParada(p); return foto(`lugar-${id}`,[480,453],`ru-lugar pa-${id}${clase && ` ${clase}`}`);};
+/** Un tramo de la franja con lo que se mueve en él: el fondo sin el actor, el actor y lo que pasa por delante. Las capas se piden solo al verse. */
+export const tramoVivo=p=>{const {id}=lugarDeParada(p); return `<span class="foto foto-lugar-${id} ru-lugar pa-${id}">${id==='cristal'?'':`<i class="vivo vivo-${id}"><i></i><i></i>${id==='cabina'||id==='molino'?'':'<i></i>'}</i>`}</span>`;};
 
 // El botón ocupa su propia repisa. No mueve al escalador, la familia,
 // la cumbre ni sus áreas táctiles. Se coloca al componer el relieve, nunca

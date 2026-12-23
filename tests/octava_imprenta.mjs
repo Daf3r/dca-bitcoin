@@ -50,7 +50,7 @@ try {
     await p.click('#pestanas [data-pestana=movimientos]');
     await p.locator('#lista .fila[data-id]').first().click();
     await p.waitForSelector('#d-comp[open]');
-    assert.equal(await p.locator('#cp-arte svg[aria-hidden=true] .ed-oso').count(),1);
+    assert.equal(await p.locator('#cp-arte svg.ed-oso[aria-hidden=true]').count(),1);
     assert.equal(await p.locator('#cp-sello .ss-sol').count(),1);
     assert.equal(await p.locator('#cp-sello .ss-yo').count(),1);
     await cabe('#d-comp');

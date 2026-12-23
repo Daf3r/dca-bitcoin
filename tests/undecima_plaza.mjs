@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import axe from 'axe-core';
 import {pagina,servidor} from './segunda_base.mjs';
+import { tocarAjuste } from './cuenta.mjs';
 
 async function comprobarTarjeta(p) {
   const datos=await p.locator('#hito-cel:not([hidden]) p').evaluate(t=>{
@@ -61,7 +62,7 @@ try{
       await p.click('#pu-despues');assert.equal(await luz.count(),0);
       await p.click('#pu-cerrar');await p.waitForSelector('#pu-paisaje svg',{state:'detached'});
       if(width===390){
-        await p.click('#cuenta-btn');await p.click('#dc-sistema-btn');
+        await p.click('#cuenta-btn');await tocarAjuste(p, '#dc-sistema-btn');
         await p.click('[data-previa="halving"]');
         await p.waitForSelector('#hito-cel .fi-medalla');
         await comprobarTarjeta(p);
@@ -76,7 +77,7 @@ try{
         await p.waitForFunction(()=>document.querySelector('#red-lista').textContent.includes('3.125 → 1.5625 BTC'));
       }
       if(width<=390){
-        await p.click('#cuenta-btn');await p.click('#dc-sistema-btn');
+        await p.click('#cuenta-btn');await tocarAjuste(p, '#dc-sistema-btn');
         const vistas=await p.evaluate(()=>localStorage.getItem('libro.fiestas'));
         await p.click('[data-previa="millon"]');
         await p.waitForSelector('#hito-cel .fi-millon');

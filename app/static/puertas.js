@@ -24,12 +24,14 @@ function puerta(nombre, titulo) {
 const pueblo = puerta('./paseo.js', 'el pueblo');
 const refugio = puerta('./interiores.js', 'el refugio');
 const informe = puerta('./observatorio.js', 'el Observatorio');
+const cotizacion = puerta('./precio.js', 'el precio');
+const recorrido = puerta('./recorrido.js', 'el valle');
 
 // Al primer cuadro interactivo ya no le quedan descargas obligatorias.
 // Dejar la espera compartida con un toque, también en WebKit.
 export function prepararVisitas() {
   if (document.hidden || navigator.connection?.saveData || document.documentElement.matches('[data-tv],[data-discreto]')) return;
-  for (const visita of [pueblo, refugio, informe]) visita.cargar().catch(() => {});
+  for (const visita of [cotizacion, pueblo, refugio, informe]) visita.cargar().catch(() => {});
 }
 
 function entrar(visita, abrir) {
@@ -38,13 +40,18 @@ function entrar(visita, abrir) {
 }
 
 export function abrirPueblo() { entrar(pueblo, m => m.abrirPueblo()); }
-$('m-pueblo').addEventListener('click', abrirPueblo);
+// (446) Con el valle en 3D, el pueblo se visita con la cámara; desde ahí se entra a las casas.
+$('m-pueblo').addEventListener('click', () => { if (document.documentElement.hasAttribute('data-tresd')) entrar(recorrido, m => m.recorrer()); else abrirPueblo(); });
 document.addEventListener('libro:refugio', e => {
   const boton = $('m-interior');
   entrar(refugio, m => {
     if (boton?.closest('#m-tarjeta:not([hidden])')) m.abrirRefugio(e.detail);
   });
 });
+
+// (442) El precio en vivo también abre su panel; si está abierto, cada precio nuevo lo mueve.
+$('precio-abrir').addEventListener('click', () => entrar(cotizacion, m => m.abrir()));
+export const refrescarCotizacion = () => cotizacion.modulo?.refrescar();
 
 export function completarInforme() { informe.modulo?.completarInforme(); }
 function abrirInforme(mes) { entrar(informe, m => m.abrir(mes)); }
