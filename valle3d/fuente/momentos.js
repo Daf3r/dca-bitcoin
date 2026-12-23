@@ -50,7 +50,7 @@ export function momentos(gente, foto = false) {
 
   // ── La posada: dan la vuelta a la plaza en fila y se paran a cantar frente a la panadería ──
   const RUTA = curva([[-34, 102.4], [-28, 102.4], [-24, 103.4], [-25.6, 105.3], [-30, 107], [-36.5, 108.2], [-42, 109.6], [-47.4, 110.2], [-52, 107.6], [-52.2, 102.8], [-48.6, 99.9], [-42.6, 100.6], [-38.4, 101.9]]), LARGO = RUTA.getLength(), ANDA = LARGO / 1.75, CANTA = 24, VUELTA = ANDA + CANTA;
-  const CORO = { maestra: [-29.9, 100.2, -0.95], maria: [-35.3, 101.9, 0.22], jose: [-32.7, 102.1, -0.2], abuela: [-38.6, 99.8, 0.85], cartero: [-37.9, 102.8, 0.95], globero: [-29.6, 103.0, -1.0], musico: [-41.0, 101.7, 0.8] };
+  const CORO = { maestra: [-29.8, 100.0, -0.95], maria: [-35.3, 101.9, 0.22], jose: [-32.7, 102.1, -0.2], abuela: [-37.8, 99.7, 0.85], cartero: [-38.7, 103.0, 0.95], globero: [-29.6, 104.5, -1.0], musico: [-41.0, 101.7, 0.8] };
   const FILA = ['maestra', 'maria', 'jose', 'abuela', 'cartero', 'globero', 'musico'];
   const enFila = (t0, s) => {
     const i = FILA.indexOf(s.quien), [u] = ciclo(t0 + 3, VUELTA), D = u - CANTA, coro = CORO[s.quien], sep = 2.15;
@@ -108,7 +108,7 @@ export function momentos(gente, foto = false) {
       luz: [MESA[0], 4.2, MESA[1] + 1.4, 11],
       estan: {
         abuela: [-37.6, 103.0, 0.12, brinda(0.5)], panadera: [-35.5, 102.8, 0.05, brinda(0.2)], cartero: [-33.4, 102.8, -0.05, brinda(0)], maestra: [-31.4, 103.0, -0.14, brinda(0.35)],
-        globero: [-39.9, 104.7, 0.85, brinda(0.7)], pescador: [-29.2, 104.7, -0.85, brinda(0.6)], musico: [-41.6, 101.6, 0.4, (t) => ({ toca: 1, mece: Math.sin(t * 2.6) })],
+        globero: [-39.5, 104.6, 0.85, brinda(0.7)], pescador: [-29.2, 104.7, -0.85, brinda(0.6)], musico: [-41.7, 101.6, 0.4, (t) => ({ toca: 1, mece: Math.sin(t * 2.6) })],
         osezna: [-39.4, 108.2, 0.25, conChispa(0)], osezno: [-26.4, 106.6, -0.35, conChispa(2.7)],
       },
       saca: () => [pieza('mesa', mesa, MESA[0], PISO, MESA[1])],
@@ -123,7 +123,7 @@ export function momentos(gente, foto = false) {
       luz: [-51.2, 3.6, 99.6, 11], campana: 1,
       estan: {
         // El portón queda a la vista: dos a cada lado y los demás mirando hacia él, del kiosco a la fuente.
-        abuela: [-55.0, 99.0, 0.8, canta([null, V.vela], 1)], osezna: [-53.7, 97.5, 0.45, canta([V.junta, V.junta], 0.4)], osezno: [-48.9, 97.5, -0.45, canta([V.junta, V.junta], 1.4)], maestra: [-47.4, 99.7, -0.8, canta([null, V.vela], 4)],
+        abuela: [-55.0, 99.0, 0.8, canta([null, V.vela], 1)], osezna: [-53.7, 97.5, 0.45, canta([V.junta, V.junta], 0.4)], osezno: [-49.6, 97.6, -0.45, canta([V.junta, V.junta], 1.4)], maestra: [-47.4, 99.7, -0.8, canta([null, V.vela], 4)],
         panadera: [-42.4, 101.2, -1.2, canta([null, V.vela], 2)], cartero: [-39.8, 102.9, -1.3, canta([null, V.vela], 5)], globero: [-47.0, 109.5, -2.5, canta([null, V.vela], 6)], pescador: [-41.4, 107.8, -1.9, canta([null, V.vela], 3)],
         musico: [-37.2, 101.0, -0.9, (t) => ({ toca: 1, mece: Math.sin(t * 1.5) })],
       },
@@ -163,7 +163,7 @@ export function momentos(gente, foto = false) {
       lleva: () => [lleva('maestra', 'caja', 1, () => EN_MANO.caja(AZUL, '#fff1dc'), V.caja)],
     }),
     limpia: () => ({
-      estan: { panadera: [-35.4, 103.6, 0.35, barre], cartero: [-26.8, 104.6, -0.4, barre] },
+      estan: { panadera: [-35.4, 103.6, 0.35, barre], cartero: [-26.6, 105.3, -0.4, barre] },
       lleva: () => [lleva('panadera', 'escoba', 1, EN_MANO.escoba, V.escobaA), lleva('cartero', 'escoba', 1, EN_MANO.escoba, V.escobaA)],
     }),
     estrena: () => ({

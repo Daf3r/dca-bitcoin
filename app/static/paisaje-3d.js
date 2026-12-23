@@ -23,6 +23,8 @@ const delDia = () => {
     turno: momentoDelDia(turno, C.dia(), C.hora()), animo: animo ?? '', meta: fiestaHito ?? '', tiempo: tiempoDelValle(raiz.dataset, C.marNiebla(C.hora(), C.dia())), luna: C.faseLunar(),
     reyes: fiestas ? (n - 1) / 12 : null };
 };
+/** Mientras se recorre el valle (recorrido.js), la ventana que tiene el lienzo. @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void } | null} */
+let fuera = null;
 let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, fallos = 0;
 /** «Tu cuenta» dice si ya se ve, si espera o si aquí no se puede. */
 const avisa = (si) => window.dispatchEvent(new CustomEvent('libro:tresd-listo', { detail: si }));
@@ -54,6 +56,8 @@ const lleva = (n, [x, y], ax) => { n.style.transform = `translate(${ax}, -50%) t
 /** En cada cuadro, los rótulos; los botones, que no se ven moverse, de vez en cuando. */
 function coloca() {
   if (!valle) return;
+  if (dice.dataset.ver) { const p = valle.cabezaDe(dice.dataset.ver); if (p) lleva(dice, p, '-50%'); }
+  if (fuera) return;
   capa.hidden = !valle.enPortada;
   const toca = cuadro++ % 45 === 0;
   if (toca) ladoTu();
@@ -65,7 +69,6 @@ function coloca() {
   if (toca) botones();
   const etapa = capa.querySelector('.v3-etapa');
   if (etapa?.lado) lleva(etapa, valle.enAltitud(etapa.value, etapa.lado * 2.1, 0.6), etapa.lado > 0 ? '0%' : '-100%');
-  if (dice.dataset.ver) { const p = valle.cabezaDe(dice.dataset.ver); if (p) lleva(dice, p, '-50%'); }
 }
 const caja = (n, [a, b, c, d], minimo = 48) => {
   const w = Math.max(minimo, c - a), h = Math.max(minimo, d - b), x = (a + c - w) / 2, y = (b + d - h) / 2;
@@ -172,7 +175,7 @@ async function encender() {
     rotulos(esc);
     puesto = esc.campos.join();
     const v = await montar(lienzo, {
-      caja: () => [host.clientWidth, host.clientHeight], pie, margen, hora: HORA[raiz.dataset.cielo], altitud: alt, parada, campos: esc.campos.length,
+      caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen, hora: HORA[raiz.dataset.cielo], altitud: alt, parada, campos: esc.campos.length,
       marcas: marcas(esc).map((m) => altitud(m, esc)), dia: delDia(), laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
     });
     if (lienzo !== mio) { v.destruye(); return; }
@@ -191,7 +194,9 @@ async function encender() {
 }
 /** Vuelve el dibujo de siempre, con sus botones donde estaban. */
 function apagar() {
-  const estaba = valle;
+  const estaba = valle, de = fuera;
+  fuera = null;
+  de?.alApagar();
   valle?.destruye();
   lienzo?.remove();
   capa?.remove();
@@ -214,7 +219,19 @@ function alDia() {
   if (!permitido()) { apagar(); return; }
   valle.cambiaHora(HORA[raiz.dataset.cielo]);
   valle.ponDia(delDia());
-  valle.pausa(raiz.hasAttribute('data-escena-fuera') || raiz.hasAttribute('data-reposo'));
+  valle.pausa((!fuera && raiz.hasAttribute('data-escena-fuera')) || raiz.hasAttribute('data-reposo'));
+}
+/** Muda el lienzo a la ventana del recorrido, o de vuelta a la portada con `null`. Devuelve el valle, si está. @param {typeof fuera} suyo */
+export function mudar(suyo) {
+  if (!valle) return null;
+  fuera = suyo;
+  delete dice.dataset.ver;
+  if (suyo) suyo.marco.prepend(lienzo, dice);
+  else { host.after(lienzo); capa.append(dice); }
+  cuadro = 0;
+  valle.mide();
+  alDia();
+  return valle;
 }
 new MutationObserver(alDia).observe(raiz, { attributeFilter: ['data-cielo', 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-navidad', 'data-festivo', 'data-cohetes', 'data-turno', 'data-mueve', 'data-mueve2', 'data-hora-valle', 'data-tiempo', 'data-viento', 'data-arcos', 'data-suelo', 'data-animo', 'data-fiesta-hito', 'data-mar-niebla'] });
 for (const e of ['libro:dia', 'libro:turno', 'libro:tresd']) window.addEventListener(e, alDia);

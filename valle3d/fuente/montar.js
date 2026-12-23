@@ -298,7 +298,10 @@ export async function montar(lienzo, op) {
     const v = VISTAS[k];
     if (!v) return portada();
     const ancho = Math.max(1, (k === 'plaza' || k === 'tren' ? 1.5 : 1.05) / as);
-    return { p: new T.Vector3(...v.p), o: new T.Vector3(...v.o), fov: Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho)), aire: 0.3 };
+    const p = new T.Vector3(...v.p), o = new T.Vector3(...v.o), fov = Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho));
+    // En vertical sobra alto: se sube la mirada para que haya más cielo (ahí va el cartel) y menos prado.
+    if (as < 1) o.y += p.distanceTo(o) * 2 * Math.tan((fov * Math.PI) / 360) * 0.13;
+    return { p, o, fov, aire: 0.3 };
   };
   let cual = VISTAS[op.vista] ? op.vista : 'portada', pose = vista(cual), deP = null, aP = null, tP = 1, dura = 1, libre = false;
   const raton = new T.Vector2(), suave = new T.Vector2(), ctl = new OrbitControls(cam, lienzo);
@@ -306,7 +309,8 @@ export async function montar(lienzo, op) {
   lienzo.style.touchAction = 'pan-y';
   Object.assign(ctl, { enabled: false, enableDamping: true, dampingFactor: 0.07, minPolarAngle: 0.72, maxPolarAngle: 1.53, minAzimuthAngle: -0.95, maxAzimuthAngle: 0.95, minDistance: 14, maxDistance: 175, zoomSpeed: 0.7, rotateSpeed: 0.55, panSpeed: 0.7, screenSpacePanning: false, zoomToCursor: true });
   ctl.addEventListener('change', () => pide());
-  function ve(k) {
+  /** Vuela a otra vista. `calma`: cuántas veces más despacio. */
+  function ve(k, calma = 1) {
     if (libre) {
       libre = ctl.enabled = false;
       lienzo.style.touchAction = 'pan-y';
@@ -315,7 +319,7 @@ export async function montar(lienzo, op) {
     cual = k;
     deP = pose;
     aP = vista(k);
-    dura = reposo.matches ? 0.01 : 1.1 + Math.min(1.1, deP.p.distanceTo(aP.p) / 120);
+    dura = reposo.matches ? 0.01 : (1.1 + Math.min(1.1, deP.p.distanceTo(aP.p) / 120)) * calma;
     tP = 0;
     alCambiar?.();
     pide();
@@ -562,7 +566,7 @@ export async function montar(lienzo, op) {
       return [a, b, c, d];
     },
     /** Dónde está la cabeza del osito que acaba de saludar. */
-    cabezaDe: (nombre) => { const s = osos.todos.find((o) => o.nombre === nombre); return s && enPantalla(osos.cabeza(s, 1.12)); },
+    cabezaDe: (nombre) => { const s = osos.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
     /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */
     sube(a, ms = 0) {
       if (ms > 0 && !reposo.matches) sube = { de: altitud, a, t: 0, dura: ms / 1000 };
@@ -574,6 +578,8 @@ export async function montar(lienzo, op) {
       }
       pide();
     },
+    /** Lo que pasa en la plaza, o vacío si cada quien está en lo suyo. */
+    get momento() { return momentoDe(dia); },
     get hora() { return hora; }, get vista() { return cual; }, get libre() { return libre; }, get enPortada() { return cual === 'portada' && !libre && tP >= 0.5; },
     get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel }; },
     /** El ratón, de -1 a 1 en cada eje. */

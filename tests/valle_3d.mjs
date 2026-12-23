@@ -33,10 +33,10 @@ try {
   const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 1100, height: 700, hora: '10', config: { 'valle.precio': '0' } });
   await abrir('/?motor=svg');
   // Todos los turnos de un año entero, cada media hora.
-  const { turnos, sabe, malos, pesa } = await p.evaluate(async () => {
+  const { turnos, sabe, malos, pesa, tapados } = await p.evaluate(async () => {
     const C = window.libroCielo, turnos = new Set(), malos = [];
     for (let i = 0; i < 365; i++) for (let h = 0; h < 24; h += 0.5) turnos.add(C.turno(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), h));
-    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), sabe = V.TURNOS, pesa = {};
+    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), sabe = V.TURNOS, pesa = {}, tapados = [], CARA = 3, QUIENES = ['La panadera', 'La abuela', 'El globero', 'La maestra', 'El músico', 'El cartero', 'La osezna', 'El osezno'];
     document.body.append(lienzo);
     const v = await V.montar(lienzo, { caja: () => [320, 180], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: {} });
     const uno = {};
@@ -45,13 +45,24 @@ try {
       try {
         const meta = m.startsWith('meta ') ? m.slice(5) : '';
         v.ponDia({ navidad: /^(posada|nb-|n25-|f31-|e1-|e6-)/.test(turno), turno, animo: turno || meta ? '' : m, meta, tiempo: { lluvia: 0, gris: 0, viento: 0.1, charcos: 0, arco: 0, doble: 0, mar: 0, ...(m === 'lluvia' && { lluvia: 1, gris: 1 }), ...(m === 'charcos' && { charcos: 1, arco: 1 }) } });
-        for (const t of [0.5, 6, 14]) v.cuadro({ t, horas: ['dia'] });
+        const cerca = {};
+        for (const t of [0.5, 6, 14]) {
+          v.cuadro({ t, horas: ['dia'] });
+          const P = QUIENES.map((q) => [q, v.cabezaDe(q)]).filter((x) => x[1]);
+          for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) if (Math.hypot(P[i][1][0] - P[j][1][0], P[i][1][1] - P[j][1][1]) < CARA) cerca[`${P[i][0]} y ${P[j][0]}`] = (cerca[`${P[i][0]} y ${P[j][0]}`] ?? 0) + 1;
+        }
+        // Quien se queda quieto no le tapa la cara a otro (el osezno en la hamaca, con la abuela al lado, es a propósito).
+        for (const [k, n] of Object.entries(cerca)) if (n === 3 && m !== 'siesta') tapados.push(`${m}: ${k}`);
         pesa[m] = v.info.calls;
       } catch (e) { malos.push(`${m}: ${e.message}`); }
     }
-    return { turnos: [...turnos], sabe, malos, pesa };
+    return { turnos: [...turnos], sabe, malos, pesa, tapados };
   });
   assert.deepEqual(malos, [], 'cada momento se arma y se mueve sin errores');
+  assert.deepEqual(tapados, [], 'un oso le tapa la cara a otro');
+  // Cada momento tiene su cartel en «Recorrer el valle».
+  const carteles = await readFile(new URL('../app/static/recorrido.js', import.meta.url), 'utf8');
+  assert.deepEqual([...Object.values(sabe), 'fresco', 'abrigo', 'aire', 'plaza', 'meta'].filter((m) => !carteles.includes(`\n  ${m}: [`)), [], 'un momento sin cartel en recorrido.js');
   // Estos turnos son de cada quien en lo suyo (vida.js); cualquier otro nuevo necesita su guion.
   const SUYO = ['mananaLibre', 'tortillas', 'salida', 'e1-visitas', 'e1-fresca', 'e1-polvora', 'sg-solo', 'sg-lago', 'sg-vuelven', 'd-vacio', 'i12-plaza', 'i12-vuelta', 'vi-viajero', 'vi-aguacero', 'n25-polvora', 'n25-paseo', 'n25-fresca', 'nb-madruga', 'f31-estreno'];
   assert.deepEqual(turnos.filter((t) => t && !sabe[t] && !SUYO.includes(t)), [], 'un turno del calendario sin guion en 3D');
@@ -72,6 +83,18 @@ try {
   await q.waitForFunction(() => document.documentElement.dataset.turno === 'tp-lluvia');
   await q.waitForTimeout(2500);
   assert.ok(await q.evaluate(() => document.documentElement.hasAttribute('data-tresd')), 'la lluvia no apaga el valle');
+  // Recorrer el valle (446): el lienzo pasa a la ventana, el cartel cuenta lo que pasa y al salir todo vuelve a su sitio.
+  await q.evaluate(() => { const b = document.getElementById('m-pueblo'); b.focus(); b.click(); });
+  await q.waitForSelector('#d-recorrido[open] > canvas');
+  assert.match(await q.innerText('.rv-cartel'), /Llueve en el valle[\s\S]*Entrar a las casas/);
+  for (const [k, dice] of [['tu', /Aquí vas\s+[\d,]+ sats/], ['cumbre', /La cumbre/], ['gira', /Arrastra/]]) {
+    await q.evaluate((k) => document.querySelector(`[data-lugar=${k}]`).click(), k);
+    assert.match(await q.innerText('.rv-cartel'), dice);
+    assert.equal(await q.locator('.rv-barra [aria-pressed="true"]').count(), 1);
+  }
+  await q.keyboard.press('Escape');
+  await q.waitForFunction(() => document.querySelector('.escena > .valle-3d') && !document.querySelector('#d-recorrido[open]'));
+  assert.deepEqual(await q.evaluate(() => [document.activeElement.id, document.documentElement.hasAttribute('data-recorre')]), ['m-pueblo', false], 'al salir, el foco vuelve al pueblo');
   await app.cerrar();
   console.log(`Valle en 3D: ${Object.keys(pesa).length} momentos armados, ${turnos.length} turnos del calendario revisados; el que más dibuja, ${mas} (${cuantas} llamadas).`);
 } finally { srv.parar(); await b.close(); }
