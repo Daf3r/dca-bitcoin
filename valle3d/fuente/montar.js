@@ -356,7 +356,7 @@ export async function montar(lienzo, op) {
     return enPantalla(p ?? tu.p, dx, dy);
   };
   /** La caja que ocupa un sitio: la plaza, la laguna, el tablón o el claro de la visita. */
-  const [TBX, TBZ] = TABLON, CAJAS = { tablon: [[TBX - 2.4, 0.3, TBZ], [TBX + 2.4, 0.3, TBZ], [TBX, 4.2, TBZ]], plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
+  const [TBX, TBZ] = TABLON, CAJAS = { osos: [-1, 1].flatMap((s) => [0.4, 5.4].map((h) => rellanos.osos.clone().add(new T.Vector3(4.6 * s, h, 0)).toArray())), estacion: [-1, 1].flatMap((s) => [ESTACION.clone().add(new T.Vector3(4.6 * s, 0, 2)).toArray(), ESTACION.clone().add(new T.Vector3(2.4 * s, 7.4, 2)).toArray()]), tablon: [[TBX - 2.4, 0.3, TBZ], [TBX + 2.4, 0.3, TBZ], [TBX, 4.2, TBZ]], plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
   const caja = (k) => {
     const q = (k === 'visita' ? vis.esquinas : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];

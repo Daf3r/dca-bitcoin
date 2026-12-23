@@ -48,27 +48,43 @@ const lleva = (n, [x, y], ax) => { n.style.transform = `translate(${ax}, -50%) t
 function coloca() {
   if (!valle) return;
   capa.hidden = !valle.enPortada;
-  if (cuadro++ % 45 === 0) botones();
+  const toca = cuadro++ % 45 === 0;
+  if (toca) ladoTu();
   for (const b of capa.children) {
-    if (b === dice) continue;
-    if (b.dataset.k === 'etapa') {
-      if (!b.hidden) lleva(b, valle.enAltitud(b.value, b.lado * 2.1, 0.6), b.lado > 0 ? '0%' : '-100%');
-    }
-    else lleva(b, valle.proyecta(b.dataset.k), b.dataset.k === 'tu' ? '0%' : '-100%');
+    if (b === dice || b.dataset.k === 'etapa') continue;
+    if (b.dataset.k === 'tu') lleva(b, ...sitioTu(b.lado ?? 0));
+    else lleva(b, valle.proyecta(b.dataset.k), '-100%');
   }
+  if (toca) botones();
+  const etapa = capa.querySelector('.v3-etapa');
+  if (etapa?.lado) lleva(etapa, valle.enAltitud(etapa.value, etapa.lado * 2.1, 0.6), etapa.lado > 0 ? '0%' : '-100%');
   if (dice.dataset.ver) { const p = valle.cabezaDe(dice.dataset.ver); if (p) lleva(dice, p, '-50%'); }
 }
 const caja = (n, [a, b, c, d], minimo = 48) => {
   const w = Math.max(minimo, c - a), h = Math.max(minimo, d - b), x = (a + c - w) / 2, y = (b + d - h) / 2;
   Object.assign(n.style, { left: `${x.toFixed(0)}px`, top: `${y.toFixed(0)}px`, width: `${w.toFixed(0)}px`, height: `${h.toFixed(0)}px` });
 };
+/** El letrero de «Tú»: a su derecha (0), a su izquierda (1) o bajo sus pies (2). Cerca de la cumbre, a la derecha taparía a los osos. */
+function sitioTu(i) {
+  const [x, y] = valle.proyecta('tu'), [ox, oy] = valle.proyecta('punto');
+  return i ? i > 1 ? [[ox, oy + 17], '-50%'] : [[2 * ox - x, y], '-100%'] : [[x, y], '0%'];
+}
+function ladoTu() {
+  const b = capa.querySelector('.v3-tu'), w = b.offsetWidth, h = b.offsetHeight / 2, W = host.clientWidth, tapan = [valle.caja('osos')], carpa = valle.cajaParada();
+  if (carpa) tapan.push(carpa);
+  for (const c of campos) { const [x, y] = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`); tapan.push([x - n.offsetWidth - 4, y - n.offsetHeight / 2, x + 4, y + n.offsetHeight / 2]); }
+  b.lado = Math.max(0, [0, 1, 2].findIndex((i) => {
+    const [[x, y], ax] = sitioTu(i), x0 = x + (w * Number.parseInt(ax, 10)) / 100;
+    return x0 > 6 && x0 + w < W - 6 && !tapan.some(([a, c, d, e]) => x0 < d && x0 + w > a && y - h < e && y + h > c);
+  }));
+}
 /** La cifra de la próxima etapa va a la derecha del camino, o a la izquierda, donde no pise a «Tú», su letrero ni otra cifra; si no cabe, no se escribe. */
 function ladoEtapa() {
   const b = capa.querySelector('.v3-etapa');
   if (!b) return;
   b.hidden = false;
-  const w = b.offsetWidth, h = b.offsetHeight, [tx, ty] = valle.proyecta('tu'), [ox, oy] = valle.proyecta('punto'), k = tx - ox, aqui = host.getBoundingClientRect();
-  const tapan = [[ox - k * 1.2, oy - k * 3.1, ox + k * 1.2, oy + 4], [tx, ty - 17, tx + capa.querySelector('.v3-tu').offsetWidth, ty + 17]];
+  const w = b.offsetWidth, h = b.offsetHeight, [ox, oy] = valle.proyecta('punto'), k = valle.proyecta('tu')[0] - ox, aqui = host.getBoundingClientRect(), t = capa.querySelector('.v3-tu').getBoundingClientRect();
+  const tapan = [[ox - k * 1.2, oy - k * 3.1, ox + k * 1.2, oy + 4], [t.left - aqui.left - 4, t.top - aqui.top - 3, t.right - aqui.left + 4, t.bottom - aqui.top + 3]];
   for (const c of campos) { const [x, y] = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`); tapan.push([x - n.offsetWidth - 6, y - n.offsetHeight / 2 - 3, x + k * 1.8, y + n.offsetHeight / 2 + 3]); }
   const parada = $('m-parada');
   if (!parada.hidden) { const r = parada.getBoundingClientRect(); tapan.push([r.left - aqui.left - 4, r.top - aqui.top, r.right - aqui.left + 4, r.bottom - aqui.top]); }
@@ -110,6 +126,7 @@ function letrero(W, H) {
   const [ox, oy] = valle.proyecta('punto'), k = Math.abs(valle.proyecta('tu')[0] - ox), estorbos = [];
   tapan.push([ox - k * 0.8, oy - k * 1.9, ox + k * 0.8, oy]);
   for (const c of campos) { const [x, y] = valle.proyecta(c.k); tapan.push([x + 8, y - k * 0.7, x + k * 1.8, y + k * 0.9]); }
+  tapan.push(valle.caja('estacion'));
   for (let a = 0; a <= 1; a += 0.012) { const [x, y] = valle.enAltitud(a); estorbos.push([x - 6, y - 6, x + 6, y + 6]); }
   const pisa = (l, [x, y]) => l.filter(([a, c, e, g]) => x < e && x + w > a && y < g && y + h > c).length;
   let mejor = null;
