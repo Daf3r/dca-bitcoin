@@ -5,7 +5,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { agua, UA } from './agua.js';
 import { caminoEncendido, halos, refugios, rio } from './camino.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
+import { luces } from './luces.js';
 import { clima } from './clima.js';
+import { daLaHora, nevada, relojDeTorre, vaho } from './detalles.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
 import { LISTAS, mezclaHoras } from './horas.js';
 import { vidaDelAgua } from './laguna.js';
@@ -68,6 +70,9 @@ export async function montar(lienzo, op) {
   const via = viaducto(), tr = tren(), lag = vidaDelAgua(), osos = vida();
   e.add(via, tr, lag, osos.grupo, halos([via.userData.farol], '#ffb04a', 0.6));
   await espera();
+  const altoPunto = { value: 900 }, rel0 = relojDeTorre(), nev = nevada(altoPunto, Object.fromEntries(osos.todos.map((s) => [s.quien, s]))), vah = vaho(osos.todos);
+  sinEspejo(nev, vah);
+  e.add(rel0, nev, vah);
   const vis = visitas(), tel = teleferico(), tab = tablon(op.laminas, () => pide()), epo = temporada(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
   e.add(vis.grupo, tel, tab, epo.grupo);
   op.alArmar?.({ e, osos }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
@@ -79,6 +84,8 @@ export async function montar(lienzo, op) {
   [[-47.6, 4.5, 95.6, 13], [-36.9, 4.5, 95.7, 13], [-29.1, 4.5, 95.6, 13], [-22.4, 4.5, 97.3, 13], [-55.6, 4.5, 107.5, 13], [-19.2, 4.5, 105.4, 12], [-44.2, 3.3, 96.6, 9], [-36.9, 4.5, 70, 14],
     ...['cabana', 'torre', 'cumbre'].map((k) => [rellanos[k].x, rellanos[k].y + 2.6, rellanos[k].z + 2.6, 9]), via.userData.farol.map((v, i) => (i === 3 ? 10 : v)), lag.userData.farol, ...osos.faroles].forEach((l, i) => LAMPARAS[i].set(...l));
 
+  const faroles = luces(osos, () => mom?.estorbos ?? []);
+  e.add(faroles.grupo);
   const LAMPARA6 = LAMPARAS[6].toArray(), LAMPARA7 = LAMPARAS[7].toArray();
 
   // ── «Tú»: hasta dónde llega lo recorrido ──
@@ -172,11 +179,14 @@ export async function montar(lienzo, op) {
    * @param {{ fauna?: string, animal?: string, teleferico?: boolean, navidad?: boolean, regalos?: boolean, cohetes?: boolean | number, turno?: string, tren?: boolean, reyes?: number | null }} d
    */
   const ajustaNav = () => {
+    altoPunto.value = r.domElement.height / 2;
     for (const a of [...(nav?.puntos ?? []), ...(cielos ? [cielos.userData.alto] : []), ...(mom ? mom.alto : [])]) a.value = r.domElement.height / 2;
     // En vertical se mira hacia la derecha del lago: los cohetes se abren ahí.
     for (const a of [nav?.ancho, cielos && ancho]) a?.value.set(...(as < 1 ? [20, 170] : [-165, 130]));
   };
   /** Qué toca en la plaza: la fiesta de una meta manda; luego lo del calendario, y si es un día cualquiera, lo del precio. */
+  /** Los momentos que ya llenan la plaza: esos días los faroles se encienden sin ronda. */
+  const EN_GRANDE = new Set(['meta', 'posada', 'cena', 'misa', 'doce', 'finde', 'desfile', 'farolitos', 'antorcha', 'calabiuza', 'velitas', 'boda', 'cine', 'baile', 'plaza', 'musicos', 'fotografo']);
   const momentoDe = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
   function ponDia(d) {
     dia = { ...dia, ...d };
@@ -429,7 +439,20 @@ export async function montar(lienzo, op) {
     espejo = 0;
     pide();
   }
-  let espejo = 0, cuadro = 0, repica = 0;
+  let espejo = 0, cuadro = 0, repica = 0, horaFoto = 10.17, pregunta = 0, hAhora = 10.17, inv = {};
+  const frio = { nevada: 0, nieva: 0, frio: 0 };
+  /** La hora del reloj de la torre: la de la app o, sin ella, la de El Salvador. En una foto, una que vaya con su luz. */
+  const laHora = () => (FOTO ? horaFoto : op.aguja?.() ?? globalThis.libroCielo?.hora?.() ?? (((Date.now() / 3.6e6 - 6) % 24) + 24) % 24);
+  /** La hora y lo que toca con el frío (fechas-3d.js: `invierno`), dos veces por segundo; lo demás se acerca poco a poco. */
+  function elFrio(dt, deUna) {
+    if (FOTO || deUna || (pregunta -= dt) <= 0) {
+      pregunta = 0.5; hAhora = laHora();
+      inv = (typeof dia.invierno === 'function' ? dia.invierno() : dia.invierno) ?? {};
+      tiempo.amanece(inv.neblina ?? dia.tiempo?.neblina ?? 0);
+    }
+    for (const k in frio) { const v = inv[k] ?? 0; frio[k] = FOTO || deUna ? v : frio[k] + Math.sign(v - frio[k]) * Math.min(dt / 8, Math.abs(v - frio[k])); }
+    return hAhora;
+  }
   const refleja = lago.onBeforeRender;
   lago.onBeforeRender = (...a) => {
     if (espejo <= 0) refleja.apply(lago, a);
@@ -465,20 +488,26 @@ export async function montar(lienzo, op) {
     lag.userData.mueve(reloj);
     tel.userData.mueve(reloj, FOTO ? 0 : dt, dia.teleferico !== false);
     vis.mueve(reloj, dt);
+    const h = elFrio(dt, !cuadro || reposo.matches);
+    rel0.pon(h);
+    nev.mueve(reloj, frio.nevada, frio.nieva, Boolean(dia.meta || (dia.navidad && dia.cohetes)));
+    vah.mueve(reloj, frio.frio, frio.nevada > 0.6 ? 1 : 0);
+    faroles.mueve(dt, reloj, inv.luces, { deUna: FOTO || !cuadro || reposo.matches, puede: !mom?.deCamino && !EN_GRANDE.has(momentoDe(dia)) && !tiempo.hoy.lluvia, avisa: op.alFarolero });
     epo.mueve(reloj);
     if (mom) {
       mom.mueve(reloj);
       LAMPARAS[16].copy(mom.luz);
-      repica += (mom.campana - repica) * Math.min(1, dt * 0.6);
-      if (FOTO) repica = mom.campana;
       if (cielos) {
         // En lo mejor de la fiesta, cohetes detrás de la montaña y la cumbre con los brazos arriba.
         fiesta.value += (mom.cohetes - fiesta.value) * (FOTO ? 1 : Math.min(1, dt * 1.6));
         cielos.visible = fiesta.value > 0.02;
         if (!dia.navidad) osos.festeja(mom.cohetes > 0.4);
       }
-      pue.userData.campana.rotation.x = mom.golpe ?? repica * 0.62 * Math.sin(reloj * 3.1);
     }
+    // La campana: la de la fiesta que toque o, si no hay, la de la hora en punto.
+    const suena = Math.max(mom?.campana ?? 0, daLaHora(h));
+    repica = FOTO ? suena : repica + (suena - repica) * Math.min(1, dt * 0.6);
+    pue.userData.campana.rotation.x = mom?.golpe ?? repica * 0.62 * Math.sin(reloj * 3.1);
     osos.anima(reloj, [suave.x, suave.y], reposo.matches);
     mom?.remata(reloj);
   }
@@ -605,7 +634,8 @@ export async function montar(lienzo, op) {
      * Un cuadro suelto, para grabar un video: el segundo `t`, la cámara (`p` y `o`, o la portada si faltan), la hora como mezcla de dos
      * y hasta dónde va «Tú». Con los mismos datos sale siempre el mismo cuadro.
      */
-    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true }) {
+    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja }) {
+      horaFoto = aguja ?? { amanecer: 6.18, lluvia: 15.6, dia: 10.17, tarde: 17.6, noche: 20.1 }[k < 0.5 ? a : b] ?? 10.17;
       reloj = t;
       actual = mezclaHoras(LISTAS[a], LISTAS[b], k);
       alumbra();

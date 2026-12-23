@@ -4,6 +4,7 @@ import * as T from 'three';
 import { F, HORIZONTE, rayo } from './encuadre.js';
 import { UC, UN } from './cielo.js';
 import { AGUA } from './terreno.js';
+import { goteras } from './detalles.js';
 import { RUIDO, U } from './materiales.js';
 import { PISO } from './pueblo.js';
 import { semilla, tope } from './util.js';
@@ -155,30 +156,33 @@ function hojas() {
 }
 
 /** Lo que dura cada cosa en entrar o irse, en segundos. */
-const PASO = { gris: 5, lluvia: 5, viento: 6, charcos: 9, arco: 7, doble: 7, mar: 8 };
-export const CALMA = { gris: 0, lluvia: 0, viento: 0, charcos: 0, arco: 0, doble: 0, mar: 0 };
+const PASO = { gris: 5, lluvia: 5, viento: 6, charcos: 9, arco: 7, doble: 7, mar: 8, neblina: 12 };
+export const CALMA = { gris: 0, lluvia: 0, viento: 0, charcos: 0, arco: 0, doble: 0, mar: 0, neblina: 0 };
 /** @returns el grupo y `va(dt)`: acerca cada cosa a lo que toca y dice si la luz cambió. */
 export function clima() {
-  const G = new T.Group(), alto = { value: 900 }, caja = { value: new T.Vector2(1, 1) }, u = { charcos: { value: 0 }, arco: { value: 0 }, doble: { value: 0 } };
+  const G = new T.Group(), alto = { value: 900 }, caja = { value: new T.Vector2(1, 1) }, u = { charcos: { value: 0 }, arco: { value: 0 }, doble: { value: 0 }, gotea: { value: 0 } };
   const hoy = { ...CALMA }, meta = { ...CALMA };
-  const llueve = new T.Group(), ch = charcos(u.charcos), arco = arcoiris(u.arco, u.doble), hj = hojas();
+  const llueve = new T.Group(), ch = charcos(u.charcos), arco = arcoiris(u.arco, u.doble), hj = hojas(), go = goteras(alto, u.gotea);
   llueve.add(cortina(caja), salpicaduras(alto));
-  G.add(llueve, ch, arco, hj);
+  G.add(llueve, ch, arco, hj, go);
   G.traverse((h) => h.layers.set(1));
   arco.layers.set(0); // el arcoíris sí se refleja en el agua
   const deja = () => {
-    U.uLluvia.value = hoy.lluvia; U.uMojado.value = Math.max(hoy.lluvia, hoy.charcos * 0.55); U.uViento.value = hoy.viento; U.uMar.value = hoy.mar; UC.uGris.value = hoy.gris;
+    U.uLluvia.value = hoy.lluvia; U.uMojado.value = Math.max(hoy.lluvia, hoy.charcos * 0.55); U.uViento.value = hoy.viento; U.uMar.value = hoy.mar; U.uNeblina.value = hoy.neblina; UC.uGris.value = hoy.gris;
     for (const k of ['charcos', 'arco', 'doble']) u[k].value = hoy[k];
+    // Los tejados siguen goteando mientras quedan charcos, cada vez menos.
+    u.gotea.value = Math.max(hoy.lluvia, hoy.charcos * 0.6); go.visible = u.gotea.value > 0.02;
     llueve.visible = hoy.lluvia > 0.01; ch.visible = hoy.charcos > 0.01; arco.visible = hoy.arco > 0.01; hj.visible = hoy.viento > 0.1;
   };
   deja();
   return Object.assign(G, {
     hoy,
-    /** Lo que toca ahora; `deUna`, sin transición. */
+    /** Lo que toca ahora; `deUna`, sin transición. La neblina la lleva `amanece`, porque cambia con los minutos. */
     pon(t = {}, deUna = false) {
-      Object.assign(meta, CALMA, t);
+      Object.assign(meta, CALMA, { neblina: meta.neblina }, t);
       if (deUna) { Object.assign(hoy, meta); deja(); }
     },
+    amanece(v) { meta.neblina = meta.lluvia ? 0 : v; },
     va(dt) {
       const gris = hoy.gris;
       let cambia = false;

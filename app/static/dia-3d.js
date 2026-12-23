@@ -1,6 +1,6 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
-import { momentoDelDia, tiempoDelValle } from './fechas-3d.js';
+import { invierno, luces, momentoDelDia, tiempoDelValle } from './fechas-3d.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
 export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde' };
@@ -23,6 +23,8 @@ export function diaDelValle({ fauna = '', traje, cumple = false } = {}) {
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(C.dia()), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(C.dia(), C.hora()).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
     tiempo: tiempoDelValle(raiz.dataset, C.marNiebla(C.hora(), C.dia())), luna: C.faseLunar(),
+    // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
+    invierno: () => ({ ...invierno(C.dia(), C.hora()), luces: luces(C.dia(), C.hora(), document.documentElement.dataset.turno) }),
   };
 }
 

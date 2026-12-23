@@ -1,6 +1,6 @@
 // Lo que va tallado en la montaña: el camino encendido hasta «Tú», sus faroles, el río con el salto, los refugios y el observatorio.
 import * as T from 'three';
-import { mate, NIEBLA, RUIDO, U } from './materiales.js';
+import { LUZ, mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { altura, camino, lejosDelCamino, rellanos, rioAlto, rioBajo, arroyo, largos, AGUA } from './terreno.js';
 import { Modelo, mezcla, paso, semilla } from './util.js';
 import { UA } from './agua.js';
@@ -95,13 +95,14 @@ export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vert
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uNocheC });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo; varying float vAz;').replace('#include <fog_vertex>', 'vec4 mm = vec4(transformed,1.);\n#ifdef USE_INSTANCING\nmm = instanceMatrix*mm;\n#endif\nvMundo = (modelMatrix*mm).xyz; vAz = fract(sin(floor(vMundo.x*.7)*12.9 + floor(vMundo.z*.5)*7.3)*437.5);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMundo; varying float vAz; uniform vec3 uNocheC, uLuz; ${NIEBLA}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMundo; varying float vAz; uniform vec3 uNocheC, uLuz; ${NIEBLA} ${LUZ}`)
       .replace('#include <opaque_fragment>', `float en = smoothstep(vAz*.5, vAz*.5 + .35, uFaroles);
         // Lo que de día es claro (faroles, vitrales) conserva su color al encenderse; el vidrio oscuro se vuelve ámbar.
-        vec3 enc = uNocheC*(.86 + .14*vAz);
+        vec3 enc = uNocheC*(.86 + .14*vAz); float claro = 1.;
         #ifdef USE_COLOR
-          enc = mix(enc, vColor.rgb*vec3(1.35, 1.02, .62)*1.1, smoothstep(.42, .62, max(vColor.r, vColor.g)));
+          claro = smoothstep(.42, .62, max(vColor.r, vColor.g)); enc = mix(enc, vColor.rgb*vec3(1.35, 1.02, .62)*1.1, claro);
         #endif
+        en *= prendido(vMundo, claro, vAz);
         outgoingLight = mix(outgoingLight*mix(vec3(1.), uLuz, .35), enc, en);
         #include <opaque_fragment>
         gl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
@@ -118,7 +119,7 @@ export function halos(lista, color, fuerza = 0.5) {
   g.instanceCount = lista.length;
   const m = new T.Mesh(g, new T.ShaderMaterial({
     transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { ...U, uC: { value: new T.Color(color) }, uF: { value: fuerza } },
-    vertexShader: 'attribute vec4 en; varying vec2 vP; uniform float uTiempo; varying float vT; void main(){ vP = position.xy*2.; vec4 p = modelViewMatrix*vec4(en.xyz,1.); p.xy += position.xy*en.w*2.; p.z += .35; vT = .92 + .08*sin(uTiempo*1.7 + en.x*3. + en.z); gl_Position = projectionMatrix*p; }',
+    vertexShader: 'attribute vec4 en; varying vec2 vP; uniform float uTiempo; varying float vT; ' + LUZ + ' void main(){ vP = position.xy*2.; vec4 p = modelViewMatrix*vec4(en.xyz,1.); p.xy += position.xy*en.w*2.; p.z += .35; vT = (.92 + .08*sin(uTiempo*1.7 + en.x*3. + en.z))*prendido(en.xyz, step(2.6, en.y)*step(93., en.z), fract(sin(en.x*12.9)*437.5)); gl_Position = projectionMatrix*p; }',
     fragmentShader: 'varying vec2 vP; varying float vT; uniform vec3 uC; uniform float uF, uFaroles; void main(){ float r = length(vP); float a = pow(max(1. - r, 0.), 2.2); gl_FragColor = vec4(uC*a*uF*uFaroles*vT, 1.); }',
   }));
   m.frustumCulled = false;

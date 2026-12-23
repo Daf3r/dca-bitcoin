@@ -453,6 +453,8 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
     },
     /** De camino de un momento a otro. */
     get deCamino() { return Boolean(viaje); },
+    /** Lo que ha sacado a la plaza, para quien pase por ahí (luces.js). */
+    get estorbos() { return [...(ahora?.cosas ?? []).filter((o) => !SUELTAS.test(nombreDe(o))).map(huella).filter(Boolean), ...(enNavidad ? [[NACE[0], NACE[1], 2.1]] : [])]; },
     /** Lo que dura días: el trencito desde el 25 y los Reyes, que se acercan (de 0 a 1) hasta el 6 de enero. */
     ponDias({ tren: conTren, reyes: cerca }) {
       if (conTren && !tren) { tren = trencito(ARBOL); G.add(tren[0]); }

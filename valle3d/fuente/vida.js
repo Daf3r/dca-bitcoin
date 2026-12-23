@@ -1,6 +1,8 @@
 // Quién vive dónde y qué hace. Todo sale del tiempo: no hay estado que guardar ni que se desordene.
 import * as T from 'three';
 import { brillo, halos } from './camino.js';
+import { juego } from './detalles.js';
+import { TOMA } from './gestos.js';
 import { MUELLE } from './laguna.js';
 import { mate } from './materiales.js';
 import { oso } from './osos.js';
@@ -53,8 +55,16 @@ export function vida() {
   };
   // La cumbre.
   pon('guia', o.x + 0.25, o.y, o.z - 1.3, { alto: 6.7, ry: -0.06 }, saludo(17, 1.5));
-  pon('camisita', o.x - 3.05, o.y, o.z + 0.35, { alto: 5.4, ry: 0.12 }, saludo(17, 7));
-  pon('chiquitin', o.x + 3.05, o.y, o.z + 0.45, { alto: 4.5, ry: -0.2 }, (t) => ({ ...saludo(17, 12.5, 1)(t) }));
+  // Con nieve arriba, estos dos se tiran bolas de cuando en cuando y el guía las mira pasar (detalles.js: `juego`).
+  const conNieve = (quien, i, hace) => (t) => {
+    const n = juego.de(quien, t);
+    if (!n) return hace(t);
+    const m = [null, null], abre = n.toca * 0.8;
+    m[i] = { capas: [[TOMA.brindis, n.arma], [TOMA.vaso, n.tira]] };
+    return n.toca ? { manos: [{ capas: [[TOMA.abre, abre]] }, { capas: [[TOMA.abre, abre]] }], mece: n.toca * Math.sin(t * 13) * 0.7, cielo: 0.35 * n.toca } : { manos: m, gira: (i ? 0.5 : -0.5) * Math.max(n.arma, n.tira) };
+  };
+  pon('camisita', o.x - 3.05, o.y, o.z + 0.35, { alto: 5.4, ry: 0.12 }, conNieve('camisita', 1, saludo(17, 7)));
+  pon('chiquitin', o.x + 3.05, o.y, o.z + 0.45, { alto: 4.5, ry: -0.2 }, conNieve('chiquitin', 0, saludo(17, 12.5, 1)));
   // «Tú», donde acaba lo recorrido.
   const quieto = saludo(13, 4), sube = { anda: 0, zanco: 0 };
   const yo = pon('tu', 0, 0, 0, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, (t) => (sube.anda > 0.01 ? sube : quieto(t)));

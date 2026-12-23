@@ -20,7 +20,7 @@ export function materialSuelo({ cen = PICO, nieve = 38.2, roca = 19.5, k = 1 } =
   return mate({ vertexColors: false }, {
     cabezaV: 'attribute vec4 zona; attribute float sendero; varying vec4 vZona; varying float vSendero;',
     vertice: 'vZona = zona; vSendero = sendero;',
-    cabeza: LASCAS,
+    cabeza: `uniform float uNevada;\n${LASCAS}`,
     color: /* glsl */ `
       vec3 P = vMundo; float inc = 1. - nm.y;
       vec2 cen = vec2(${n(cen.x)}, ${n(cen.y)});
@@ -32,8 +32,9 @@ export function materialSuelo({ cen = PICO, nieve = 38.2, roca = 19.5, k = 1 } =
       // Dónde hay roca: en lo alto, y en lo muy empinado.
       float lin = ${n(roca)} + (hn - .5)*13. + (g1.x - .5)*5.;
       float roca = max(smoothstep(lin - .5, lin + .5, P.y), smoothstep(.40, .46, inc + (g2.x - .5)*.12)*smoothstep(1.2, 3., P.y));
-      float nev = ${n(nieve)} + (g1.x - .5)*9. + (g2.x - .5)*3. - (P.x - cen.x)*.10 + inc*1.5;
-      float nieve = smoothstep(nev - .22, nev + .22, P.y);
+      float nev = ${n(nieve)} + (g1.x - .5)*9. + (g2.x - .5)*3. - (P.x - cen.x)*.10 + inc*1.5 - uNevada*5.5;
+      // En lo más frío del año la nieve baja un poco más y se queda en las repisas.
+      float nieve = max(smoothstep(nev - .22, nev + .22, P.y), uNevada*smoothstep(.62, .80, nm.y + (g2.x - .5)*.2)*smoothstep(25., 33., P.y + (hn - .5)*8.));
       // Prado: tres verdes en manchas grandes, y trazos cortos de hierba.
       float m1 = ruido(P.xz*.085 + 3.), m2 = fbm(P.xz*.21 + 9.), alto = smoothstep(2., 20., P.y);
       vec3 prado = mix(vec3(.150,.335,.120), vec3(.235,.430,.130), tono(m1*.62 + m2*.62, .42, .62));
