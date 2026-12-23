@@ -80,7 +80,7 @@ export function viaducto() {
 function ruedas(m, xs, r, c = '#2a2f3a') {
   for (const x of xs) for (const l of [-1, 1]) m.cil(r, r, 0.12, c, { x, y: r, z: 0.56 * l, rx: Math.PI / 2, n: 18 }).cil(r * 0.62, r * 0.62, 0.05, '#e0452f', { x, y: r, z: 0.64 * l, rx: Math.PI / 2, n: 16 }).cil(r * 0.2, r * 0.2, 0.06, '#ffce5a', { x, y: r, z: 0.67 * l, rx: Math.PI / 2, n: 10 });
 }
-function maquina() {
+export function maquina() {
   const m = new Modelo(), v = new Modelo(), A = '#1d5f6e', AO = '#17303d', R = '#e0452f', O = '#ffce5a';
   ruedas(m, [-1.35, -0.45], 0.44);
   ruedas(m, [0.55, 1.2], 0.3);
@@ -98,7 +98,7 @@ function maquina() {
   v.cil(0.15, 0.15, 0.05, '#fff6d8', { x: 2.06, y: 2.02, rz: Math.PI / 2, n: 12 });
   return [m, v, 4.9];
 }
-function vagon(color, oscuro) {
+export function vagon(color, oscuro) {
   const m = new Modelo(), v = new Modelo(), C = '#fff0d2';
   ruedas(m, [-1.35, -0.85, 0.85, 1.35], 0.27);
   m.bloque(4.2, 0.2, 1.2, '#2a2f3a', { y: 0.6, r: 0.04 }).bloque(4.0, 0.82, 1.35, color, { y: 1.12, r: 0.06 }).bloque(4.04, 0.1, 1.4, '#ffce5a', { y: 1.5, r: 0.03 }).bloque(3.9, 0.72, 1.28, C, { y: 1.88, r: 0.05 });

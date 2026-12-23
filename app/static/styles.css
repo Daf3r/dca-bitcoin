@@ -2363,7 +2363,6 @@ html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transf
   html[data-efectos=todos]:not([data-ligero],[data-reposo],[data-escena-fuera]) #m-parada:focus-visible svg { animation:pa-entrada .5s ease-in-out; }
   #m-parada[data-subiendo]:not(:focus-visible) { opacity:0; pointer-events:none; }
 }
-@keyframes pa-entrada { 50% {transform:translateY(-3px)} }
 html[data-tv] #m-parada { display:none; }
 .m-banderas { position: absolute; inset: 0; pointer-events: none; }
 .m-bandera { position: absolute; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: inherit; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
@@ -4685,7 +4684,7 @@ html[data-efectos="ninguno"] .dh-sec > summary::after { transition: none; }
 .hito-cel.ligera small { font-size: 0.75rem; }
 .hito-cel.ligera b { font-size: 1.3rem; }
 .hito-cel.hito-parada p { max-width:calc(100vw - 28px); overflow-wrap:anywhere; }
-.hito-parada .hc-lacre svg { display:block; width:clamp(56px,19vw,80px); margin:-5px 0 -3px -4px; }
+.hito-parada .hc-lacre svg { width:clamp(64px,20vw,92px); aspect-ratio:480/420; border-radius:14px; background-position:50% 80%; }
 @media(prefers-reduced-motion:no-preference) {
   html[data-efectos=todos] .hito-parada.va .hc-lacre svg { animation:lacre-cae calc(var(--t-gesto)*.6) var(--t-sale) both; }
 }
@@ -8954,6 +8953,7 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
 #ru-destino option { font-size: 1rem; }
 #ru-paisaje { position: relative; aspect-ratio: 1000 / 460; border-radius: 17px 17px 0 0; overflow: hidden; }
 #ru-paisaje > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+#ru-paisaje > .ru-medallon { inset: 20% auto auto 72.4%; width: 9.7%; height: auto; aspect-ratio: 1; border-radius: 50%; background-position: 50% 70%; transform: translate(-50%, -50%); }
 .ru-avance {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px;
   padding: 10px 16px; border-radius: 0 0 17px 17px; font: 570 .92rem/1.3 var(--sans); color: #fffbec;
@@ -9137,20 +9137,17 @@ html:not([data-tema="claro"]) :is(#ru-modos,#ru-series) button[aria-pressed="tru
 }
 #t-meta[data-largo] { white-space:normal; font-size:clamp(1.14rem,100cqi / (var(--n, 7) * .59),2.7rem); overflow-wrap:anywhere; }
 #tramo[data-paradas] .tr-anillo #t-pct::after { content:"del tramo"; }
-#tramo[data-paradas] #t-pasos { --alto:clamp(110px,28vw,140px); position:relative; grid-template-columns:minmax(0,1fr); }
+#tramo[data-paradas] #t-pasos { --alto:clamp(110px,28vw,188px); position:relative; grid-template-columns:minmax(0,1fr); }
 #tramo[data-paradas] .tr-valle { height:var(--alto); }
 #tramo[data-paradas] #t-pasos-t { font:620 1.08rem/1.23 var(--serif); color:var(--txt); }
 #tramo[data-paradas] .tr-pie { margin-top:-2px; }
 #t-pueblos, #t-paradas { display:grid; grid-template-columns:repeat(var(--n,3),minmax(0,1fr)); gap:var(--tr-gap); }
-#t-pueblos { position:absolute; inset:4% 0 26%; align-items:end; justify-items:center; }
-#t-pueblos svg { width:76%; max-width:100px; height:auto; max-height:calc(.54 * var(--alto)); }
-#t-pueblos svg:first-of-type { transform:translate(7%,-12%); }
-#t-pueblos svg:nth-of-type(2) { transform:translate(5%,2%); }
-#t-pueblos svg:nth-of-type(3) { transform:translate(-6%,-6%); }
+/* (455) La franja en 3D: los tres lugares seguidos, pegados al suelo. Si no cabe entera, se recorta el cielo. */
+#t-pueblos { position:absolute; inset:0; gap:0; align-content:end; }
+#t-pueblos > .foto { position:relative; aspect-ratio:480/453; margin-right:-1px; }
+#tramo[data-paradas] :is(.tr-perfil,.tr-valle::before) { display:none; }
+#tramo[data-paradas] .tr-viajero { bottom:3%; }
 #tramo[data-paradas] .tr-esc i:last-child { box-shadow:none; }
-#tramo[data-paradas] .tr-bote { translate:-44px -2px; scale:.94; }
-.tr-bancal { display:none; }
-#tramo[data-paradas] .tr-bancal { display:inline; }
 #t-paradas button {
   position:relative; min-width:0; background:var(--s2); color:var(--txt); min-height:var(--toque);
   font:660 .92rem/1.2 var(--sans); border:1px solid transparent; padding:6px 3px;
@@ -9170,17 +9167,6 @@ html:not([data-tema="claro"]) :is(#ru-modos,#ru-series) button[aria-pressed="tru
   #tramo[data-paradas] #t-recibo { padding-top:8px; }
 }
 @media(hover:hover) { #t-paradas button:hover { border-color:var(--naranja-txt); background:var(--s3); } }
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos]:not([data-ligero],[data-reposo],[data-discreto]) .tr-valle[data-visible] #t-pueblos svg:first-child {
-    .pa-rueda { transform-origin:77px 53px; animation:pa-rueda 13s linear infinite; }
-    .pa-haz { transform-origin:54px 17px; animation:pa-haz 5.2s ease-in-out infinite; }
-    .pa-tren { animation:pa-tren 12s ease-in-out infinite; }
-    .pa-funicular { animation:pa-cabina 8s ease-in-out infinite alternate; }
-    .pa-ave { animation:pa-ave 5.7s ease-in-out infinite alternate; }
-    .pa-flores { transform-origin:68px 67px; animation:pa-flores 4s ease-in-out infinite alternate; }
-  }
-}
-
 /* A pocos pasos · las mismas escalas en el mapa y el sendero. */
 #ru-rango { display:block; overflow-wrap:anywhere; line-height:1.28; }
 .ru-fraccion { display:grid; gap:1px; }
@@ -9202,7 +9188,7 @@ html:not([data-tema="claro"]) :is(#ru-modos,#ru-series) button[aria-pressed="tru
   border-color:var(--naranja-txt); box-shadow:inset 0 -3px var(--naranja-txt);
 }
 #ru-comparar button[aria-pressed="true"] b { color:var(--naranja-txt); }
-#ru-comparar svg { height:clamp(42px,12vw,58px); max-width:100%; }
+#ru-comparar svg { width:100%; aspect-ratio:480/330; border-radius:11px; background-position:50% 88%; }
 .ru-plazo { font:590 .82rem/1.25 var(--sans); color:var(--txt2); }
 #ru-detalle { margin-bottom:8px; }
 #ru-detalle summary {
@@ -9213,7 +9199,6 @@ html:not([data-tema="claro"]) :is(#ru-modos,#ru-series) button[aria-pressed="tru
 #ru-destino[data-largo] { font-size:clamp(1rem,3.7vw,1.35rem); }
 #ru-comparar[data-largo] { grid-auto-flow:row; }
 #ru-comparar[data-largo] button { display:grid; grid-template-columns:42px minmax(0,1.45fr) minmax(0,1fr); gap:4px; padding:6px; }
-#ru-comparar[data-largo] svg { width:100%; height:auto; }
 #ru-comparar[data-largo] b { font-size:.87rem; }
 @media (max-height:735px) {
   #ru-plan .ru-controles { padding-block:6px 2px; }
@@ -9233,28 +9218,6 @@ html[data-cielo="noche"] .pa-haz { fill:#fff9c1; }
   #ru-comparar button { padding-inline:3px; font-size:.94rem; }
   .ru-plazo { font-size:.77rem; }
 }
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos]:not([data-ligero],[data-reposo]) :is(#ru-paisaje[data-visible],#d-equipo[open] #eq-retrato) {
-    .pa-rueda { transform-origin:77px 53px; animation:pa-rueda 10s linear infinite; }
-    .pa-haz { transform-origin:54px 17px; animation:pa-haz 4.7s ease-in-out infinite; }
-    .pa-velero { transform-origin:89px 69px; animation:pa-velero 5s ease-in-out infinite alternate; }
-    .pa-tren { animation:pa-tren 8s ease-in-out infinite; }
-    .pa-vapor { animation:pa-vapor 2.5s ease-out infinite; }
-    .pa-funicular { animation:pa-cabina 7s ease-in-out infinite alternate; }
-    .pa-ave { animation:pa-ave 4.3s ease-in-out infinite alternate; }
-    .pa-flores { transform-origin:68px 67px; animation:pa-flores 4s ease-in-out infinite alternate; }
-    .pa-fiesta, .pa-ola { animation:pa-estrella 3.7s ease-in-out infinite alternate; }
-  }
-}
-@keyframes pa-rueda { to {transform:rotate(360deg)} }
-@keyframes pa-haz { 0%,100% { opacity:.22; transform:scaleX(.35) } 50% { opacity:.89; transform:scaleX(1)} }
-@keyframes pa-velero { from {transform:translate(-5px,1px) rotate(-4deg)} to {transform:translate(5px,-2px) rotate(4deg)} }
-@keyframes pa-tren { 0% {transform:translateX(-16px); opacity:0} 12%,83% {opacity:1} 100% {transform:translateX(23px); opacity:0} }
-@keyframes pa-vapor { to { transform:translate(-15px,-7px);opacity:0 } }
-@keyframes pa-cabina { 0%,5% {transform:translate(-21px,4.66px)} 95%,100% {transform:translate(22px,-4.88px)} }
-@keyframes pa-ave { from {transform:translate(-9px,4px)} to {transform:translate(6px,-2px)} }
-@keyframes pa-flores { to {transform:skewX(-9deg)} }
-@keyframes pa-estrella { from {opacity:.52} to {opacity:1} }
 
 /* Primeras llegadas y postales */
 .hitos [data-explorar] { justify-self: start; min-height: var(--toque); }
@@ -9281,7 +9244,7 @@ html[data-cielo="noche"] .pa-haz { fill:#fff9c1; }
   border:1px solid var(--s3); background:var(--s1); line-height:1.25; gap:4px;
 }
 #ru-huellas[data-sellos] button:is(:focus-visible,:hover,[aria-current]) { background:var(--s2); border-color:var(--naranja-txt); }
-#ru-huellas[data-sellos] svg { width:88px; height:62px; }
+#ru-huellas[data-sellos] svg { width:100%; aspect-ratio:480/330; border-radius:10px; background-position:50% 88%; }
 #ru-huellas[data-sellos] span { margin-top:auto; }
 #ru-huellas li { position: relative; margin: 0; }
 #ru-huellas li:not(:last-child)::before {
@@ -13601,7 +13564,7 @@ html:is([data-discreto],[data-reposo],[data-mueve=fiesta-hito]) .v-tiendita { di
 /* 434 · En tinta, con su signo y su lado de la barra. El verde y el rojo, solo si se piden en «Tu cuenta». */
 html[data-ganancia=color] #bm-valor[data-signo=positivo] { color:var(--sube); }
 html[data-ganancia=color] #bm-valor[data-signo=negativo] { color:var(--baja); }
-#bm-sello svg { width:100%; display:block; }
+#bm-sello svg { width:100%; height:100%; background-size:158%; background-position:50% 82%; border:2px solid #ffdfac; border-radius:50% 50% 16% 16% / 58% 58% 18% 18%; box-shadow:0 2px 6px -2px #04182a80; }
 #bm-calendario {
   justify-content:center; height:var(--toque,48px); min-width:var(--toque,48px);
   border-radius:16px; border:1px solid var(--s3); color:var(--txt);
@@ -16956,5 +16919,139 @@ html[data-cielo="noche"] .med-rayos { opacity: .72; }
   .d-cert > .cert-lienzo { grid-area: 1 / 1 / 5 / 2; }
   .d-cert > :not(.cert-lienzo) { grid-column: 2; }
   .d-cert .d-bot { flex-direction: column; align-items: stretch; margin-top: 0; }
+}
+/* 455 · Los seis lugares de «Próxima parada», en 3D (valle3d/lugares.mjs): a cada hora su foto y, en Navidad, con sus luces. Lo que se mueve
+   va aparte, en `vivo-*.webp`: el fondo, el actor y lo que pasa por delante, uno debajo de otro; de la rueda, dieciséis vueltas seguidas. */
+.foto-lugar-faro { background-image: url("foto-lugar-faro-dia.webp"); }
+html[data-navidad] .foto-lugar-faro { background-image: url("foto-lugar-faro-dia-navidad.webp"); }
+.vivo-faro { --vivo: url("vivo-faro-dia.webp"); }
+html[data-navidad] .vivo-faro { --vivo: url("vivo-faro-dia-navidad.webp"); }
+html[data-cielo="amanecer"] .foto-lugar-faro { background-image: url("foto-lugar-faro-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .foto-lugar-faro { background-image: url("foto-lugar-faro-amanecer-navidad.webp"); }
+html[data-cielo="amanecer"] .vivo-faro { --vivo: url("vivo-faro-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .vivo-faro { --vivo: url("vivo-faro-amanecer-navidad.webp"); }
+html[data-cielo="atardecer"] .foto-lugar-faro { background-image: url("foto-lugar-faro-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .foto-lugar-faro { background-image: url("foto-lugar-faro-atardecer-navidad.webp"); }
+html[data-cielo="atardecer"] .vivo-faro { --vivo: url("vivo-faro-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .vivo-faro { --vivo: url("vivo-faro-atardecer-navidad.webp"); }
+html[data-cielo="noche"] .foto-lugar-faro { background-image: url("foto-lugar-faro-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .foto-lugar-faro { background-image: url("foto-lugar-faro-noche-navidad.webp"); }
+html[data-cielo="noche"] .vivo-faro { --vivo: url("vivo-faro-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .vivo-faro { --vivo: url("vivo-faro-noche-navidad.webp"); }
+.foto-lugar-molino { background-image: url("foto-lugar-molino-dia.webp"); }
+html[data-navidad] .foto-lugar-molino { background-image: url("foto-lugar-molino-dia-navidad.webp"); }
+.vivo-molino { --vivo: url("vivo-molino-dia.webp"); }
+html[data-navidad] .vivo-molino { --vivo: url("vivo-molino-dia-navidad.webp"); }
+html[data-cielo="amanecer"] .foto-lugar-molino { background-image: url("foto-lugar-molino-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .foto-lugar-molino { background-image: url("foto-lugar-molino-amanecer-navidad.webp"); }
+html[data-cielo="amanecer"] .vivo-molino { --vivo: url("vivo-molino-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .vivo-molino { --vivo: url("vivo-molino-amanecer-navidad.webp"); }
+html[data-cielo="atardecer"] .foto-lugar-molino { background-image: url("foto-lugar-molino-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .foto-lugar-molino { background-image: url("foto-lugar-molino-atardecer-navidad.webp"); }
+html[data-cielo="atardecer"] .vivo-molino { --vivo: url("vivo-molino-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .vivo-molino { --vivo: url("vivo-molino-atardecer-navidad.webp"); }
+html[data-cielo="noche"] .foto-lugar-molino { background-image: url("foto-lugar-molino-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .foto-lugar-molino { background-image: url("foto-lugar-molino-noche-navidad.webp"); }
+html[data-cielo="noche"] .vivo-molino { --vivo: url("vivo-molino-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .vivo-molino { --vivo: url("vivo-molino-noche-navidad.webp"); }
+.foto-lugar-tren { background-image: url("foto-lugar-tren-dia.webp"); }
+html[data-navidad] .foto-lugar-tren { background-image: url("foto-lugar-tren-dia-navidad.webp"); }
+.vivo-tren { --vivo: url("vivo-tren-dia.webp"); }
+html[data-navidad] .vivo-tren { --vivo: url("vivo-tren-dia-navidad.webp"); }
+html[data-cielo="amanecer"] .foto-lugar-tren { background-image: url("foto-lugar-tren-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .foto-lugar-tren { background-image: url("foto-lugar-tren-amanecer-navidad.webp"); }
+html[data-cielo="amanecer"] .vivo-tren { --vivo: url("vivo-tren-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .vivo-tren { --vivo: url("vivo-tren-amanecer-navidad.webp"); }
+html[data-cielo="atardecer"] .foto-lugar-tren { background-image: url("foto-lugar-tren-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .foto-lugar-tren { background-image: url("foto-lugar-tren-atardecer-navidad.webp"); }
+html[data-cielo="atardecer"] .vivo-tren { --vivo: url("vivo-tren-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .vivo-tren { --vivo: url("vivo-tren-atardecer-navidad.webp"); }
+html[data-cielo="noche"] .foto-lugar-tren { background-image: url("foto-lugar-tren-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .foto-lugar-tren { background-image: url("foto-lugar-tren-noche-navidad.webp"); }
+html[data-cielo="noche"] .vivo-tren { --vivo: url("vivo-tren-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .vivo-tren { --vivo: url("vivo-tren-noche-navidad.webp"); }
+.foto-lugar-cristal { background-image: url("foto-lugar-cristal-dia.webp"); }
+html[data-navidad] .foto-lugar-cristal { background-image: url("foto-lugar-cristal-dia-navidad.webp"); }
+html[data-cielo="amanecer"] .foto-lugar-cristal { background-image: url("foto-lugar-cristal-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .foto-lugar-cristal { background-image: url("foto-lugar-cristal-amanecer-navidad.webp"); }
+html[data-cielo="atardecer"] .foto-lugar-cristal { background-image: url("foto-lugar-cristal-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .foto-lugar-cristal { background-image: url("foto-lugar-cristal-atardecer-navidad.webp"); }
+html[data-cielo="noche"] .foto-lugar-cristal { background-image: url("foto-lugar-cristal-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .foto-lugar-cristal { background-image: url("foto-lugar-cristal-noche-navidad.webp"); }
+.foto-lugar-nido { background-image: url("foto-lugar-nido-dia.webp"); }
+html[data-navidad] .foto-lugar-nido { background-image: url("foto-lugar-nido-dia-navidad.webp"); }
+.vivo-nido { --vivo: url("vivo-nido-dia.webp"); }
+html[data-navidad] .vivo-nido { --vivo: url("vivo-nido-dia-navidad.webp"); }
+html[data-cielo="amanecer"] .foto-lugar-nido { background-image: url("foto-lugar-nido-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .foto-lugar-nido { background-image: url("foto-lugar-nido-amanecer-navidad.webp"); }
+html[data-cielo="amanecer"] .vivo-nido { --vivo: url("vivo-nido-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .vivo-nido { --vivo: url("vivo-nido-amanecer-navidad.webp"); }
+html[data-cielo="atardecer"] .foto-lugar-nido { background-image: url("foto-lugar-nido-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .foto-lugar-nido { background-image: url("foto-lugar-nido-atardecer-navidad.webp"); }
+html[data-cielo="atardecer"] .vivo-nido { --vivo: url("vivo-nido-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .vivo-nido { --vivo: url("vivo-nido-atardecer-navidad.webp"); }
+html[data-cielo="noche"] .foto-lugar-nido { background-image: url("foto-lugar-nido-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .foto-lugar-nido { background-image: url("foto-lugar-nido-noche-navidad.webp"); }
+html[data-cielo="noche"] .vivo-nido { --vivo: url("vivo-nido-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .vivo-nido { --vivo: url("vivo-nido-noche-navidad.webp"); }
+.foto-lugar-cabina { background-image: url("foto-lugar-cabina-dia.webp"); }
+html[data-navidad] .foto-lugar-cabina { background-image: url("foto-lugar-cabina-dia-navidad.webp"); }
+.vivo-cabina { --vivo: url("vivo-cabina-dia.webp"); }
+html[data-navidad] .vivo-cabina { --vivo: url("vivo-cabina-dia-navidad.webp"); }
+html[data-cielo="amanecer"] .foto-lugar-cabina { background-image: url("foto-lugar-cabina-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .foto-lugar-cabina { background-image: url("foto-lugar-cabina-amanecer-navidad.webp"); }
+html[data-cielo="amanecer"] .vivo-cabina { --vivo: url("vivo-cabina-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .vivo-cabina { --vivo: url("vivo-cabina-amanecer-navidad.webp"); }
+html[data-cielo="atardecer"] .foto-lugar-cabina { background-image: url("foto-lugar-cabina-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .foto-lugar-cabina { background-image: url("foto-lugar-cabina-atardecer-navidad.webp"); }
+html[data-cielo="atardecer"] .vivo-cabina { --vivo: url("vivo-cabina-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .vivo-cabina { --vivo: url("vivo-cabina-atardecer-navidad.webp"); }
+html[data-cielo="noche"] .foto-lugar-cabina { background-image: url("foto-lugar-cabina-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .foto-lugar-cabina { background-image: url("foto-lugar-cabina-noche-navidad.webp"); }
+html[data-cielo="noche"] .vivo-cabina { --vivo: url("vivo-cabina-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .vivo-cabina { --vivo: url("vivo-cabina-noche-navidad.webp"); }
+html[data-cielo="noche"] [class*="foto-lugar-"] { background-color: #1c3558; }
+.vivo { display: none; position: absolute; left: 0; width: 100%; overflow: clip; }
+.vivo > i { position: absolute; inset: 0; background: var(--vivo) 0 0 / 100% 300%; }
+.vivo > i:nth-child(2) { background-position-y: 50%; }
+.vivo > i:nth-child(3) { background-position-y: 100%; }
+.vivo-cabina > i { background-size: 100% 200%; }
+.vivo-cabina > i:nth-child(2) { background-position-y: 100%; }
+.vivo-molino > i:first-child { display: none; }
+.vivo-molino > i:nth-child(2) { width: 1600%; background: var(--vivo) 0 0 / 100% 100%; }
+.vivo-faro { top: 30.905%; height: 48.124%; }
+.vivo-tren { top: 37.969%; height: 28.035%; }
+.vivo-nido { top: 37.086%; height: 33.996%; }
+.vivo-cabina { top: 35.982%; height: 37.969%; }
+.vivo-molino { left: 47.083%; width: 20%; top: 65.563%; height: 24.945%; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"]:not([data-ligero], [data-reposo], [data-discreto]) .tr-valle[data-visible] {
+    .vivo { display: block; }
+    .vivo-faro > i:nth-child(2) { transform-origin: 84% 100%; animation: vivo-velero calc(var(--t-ambiente) * 2) ease-in-out infinite; }
+    .vivo-molino > i:nth-child(2) { animation: vivo-rueda calc(var(--t-accion) * 0.6) steps(16) infinite; }
+    .vivo-tren > i:nth-child(2) { animation: vivo-tren calc(var(--t-ambiente) * 1.9) linear infinite; }
+    .vivo-nido > i:nth-child(2) { animation: vivo-nubes calc(var(--t-ambiente) * 3) ease-in-out infinite; }
+    .vivo-cabina > i:nth-child(2) { animation: vivo-cabina calc(var(--t-ambiente) * 2.4) linear infinite; }
+  }
+}
+@keyframes vivo-velero { 25% { transform: translateX(-3%) rotate(-1.4deg); } 50% { transform: translateX(-9%) rotate(0.8deg); } 75% { transform: translateX(-4%) rotate(1.4deg); } }
+@keyframes vivo-rueda { to { transform: translateX(-100%); } }
+@keyframes vivo-tren { 34% { transform: translateX(86%); } 34.01%, 52% { transform: translateX(-84%); } }
+@keyframes vivo-nubes { 30% { transform: translateX(3.5%); } 75% { transform: translateX(-3.5%); } }
+@keyframes vivo-cabina {
+  0% { transform: translate(0%, 0%); }
+  9% { transform: translate(5.175%, -7.176%); }
+  18% { transform: translate(9.832%, -14.071%); }
+  27% { transform: translate(14.489%, -21.38%); }
+  33% { transform: translate(14.489%, -21.38%); }
+  42% { transform: translate(9.832%, -14.071%); }
+  51% { transform: translate(5.175%, -7.176%); }
+  60% { transform: translate(0.517%, -0.695%); }
+  69% { transform: translate(-4.14%, 5.373%); }
+  78% { transform: translate(-8.797%, 11.028%); }
+  85% { transform: translate(-8.797%, 11.028%); }
+  90% { transform: translate(-8.797%, 11.028%); }
+  98% { transform: translate(-4.14%, 5.373%); }
+  100% { transform: translate(0%, 0%); }
 }
 :root { --fin-estilos: 1; }

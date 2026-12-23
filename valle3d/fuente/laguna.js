@@ -6,7 +6,7 @@ import { AGUA } from './terreno.js';
 import { Modelo, semilla } from './util.js';
 
 export const MUELLE = { x: 38.7, z: 95.6, y: 0.62 };
-const barca = () => {
+export const barca = () => {
   const m = new Modelo(), g = new T.SphereGeometry(1, 22, 12, 0, 6.2832, 1.5708, 1.5708), p = g.attributes.position;
   // El casco: media esfera estirada con proa y popa levantadas.
   const casco = (k, c, y = 0) => {
@@ -40,7 +40,7 @@ const pato = () => {
   m.pon(new T.SphereGeometry(1, 10, 8), '#ff9a3d', { x: 0.65, y: 0.58, sx: 0.14, sy: 0.05, sz: 0.1 });
   return m.geometria();
 };
-const velero = () => {
+export const velero = () => {
   const m = new Modelo(), f = new T.Shape(), v = new T.Shape();
   m.torno([[0, -0.9], [0.5, -0.8], [0.95, -0.2], [1.05, 0.35], [0.95, 0.4], [0, 0.3]], (_x, y) => (y > 0.1 ? '#fff4dc' : '#1f6f86'), { sx: 3.4, sz: 0.95, n: 22 }).cil(0.09, 0.06, 9, '#8a5230', { y: 4.6, n: 7 });
   f.moveTo(0, 0).quadraticCurveTo(3.4, 0.4, 4.1, 0.5).quadraticCurveTo(2.2, 4, 0, 7.4).lineTo(0, 0);

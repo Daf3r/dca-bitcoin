@@ -1,7 +1,7 @@
 // La foto del mapa de metas: el valle en 3D con su sendero apagado y, encima, el mismo sendero encendido, recortado por donde va el libro
 // (`valle3d/postales.mjs`, tomas `foto-ruta-…`). Las cifras, las fechas y la fracción recorrida viven en HTML.
 import { bandera } from './arte-cumbres.js';
-import { dibujoParada } from './arte-paradas.js';
+import { fotoParada } from './arte-paradas.js';
 
 // Por dónde pasa el sendero en la foto: el centro y los dos bordes, en milésimas del ancho y del alto. Sale de `traza` (postales.mjs).
 const SENDERO = [
@@ -39,15 +39,15 @@ export function tramoRecorrido(avance) {
 export function panoramaRuta(nivel, emblema = '', parada = null) {
   const hora = HORA[nivel];
   // Lo que espera arriba, en su medallón: el lugar de la parada o la bandera de la meta propia. Las demás metas son la bandera de la cumbre.
-  const espera = emblema ? bandera(emblema, 'x="-29" y="-21" width="60" height="42"') : parada ? `<g transform="translate(-52 -38) scale(.87)">${dibujoParada(parada)}</g>` : '';
+  const espera = emblema || parada;
   return `<span class="foto foto-ruta-${hora}"></span><span class="ru-luz foto-ruta-${hora}-luz"></span>
   <svg viewBox="0 0 ${AN} ${AL}" class="ru-panorama" aria-hidden="true" focusable="false">
-    ${espera && `<g class="ru-espera"><path fill="none" stroke="#fff3cf" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9" d="M606 62Q640 50 668 74"/>
-      <g transform="translate(724 92)"><circle r="59" fill="#0b2b38" opacity=".35" cy="4"/><circle r="57" fill="#fff6df"/><circle r="51" fill="#cfe9e2" stroke="#e8a13c" stroke-width="3"/>${espera}</g></g>`}
+    ${espera ? `<g class="ru-espera"><path fill="none" stroke="#fff3cf" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9" d="M606 62Q640 50 668 74"/>
+      <g transform="translate(724 92)"><circle r="59" fill="#0b2b38" opacity=".35" cy="4"/><circle r="57" fill="#fff6df"/><circle r="51" fill="#cfe9e2" stroke="#e8a13c" stroke-width="3"/>${emblema && bandera(emblema, 'x="-29" y="-21" width="60" height="42"')}</g></g>` : ''}
     <g class="ru-pos"><g class="ru-yo">
       <circle r="24" fill="#fff5d3" opacity=".4"/>
       <circle r="17" fill="#153344" stroke="#ffedbd" stroke-width="4"/>
       <path fill="#ffba47" transform="scale(1.45)" d="M0-9L3-3 8-1 4 3 5 8 0 5-5 8-4 3-8-1-3-3Z"/>
     </g></g>
-  </svg>`;
+  </svg>${parada && !emblema ? fotoParada(parada, 'ru-medallon') : ''}`;
 }

@@ -11,7 +11,7 @@ import { fbm, mezcla, Modelo, paso, ruido, semilla } from './util.js';
 import { enClaro } from './visitas.js';
 
 /** Un pino de cuatro faldas con las puntas caídas. */
-function pino(n = 9) {
+export function pino(n = 9) {
   const m = new Modelo();
   m.cil(0.16, 0.1, 0.9, '#6b4630', { y: 0.35, n: 6 });
   for (let i = 0; i < 4; i++) {
@@ -26,7 +26,7 @@ function pino(n = 9) {
   }
   return m.geometria();
 }
-function redondo(semi) {
+export function redondo(semi) {
   const m = new Modelo(), az = semilla(semi);
   m.tubo([[0, -0.1, 0], [0.04, 0.7, 0], [0, 1.4, 0.03]], (t) => 0.17 - 0.06 * t, '#7a5438', { n: 7, tramos: 5 });
   follaje(m, 0, 2.05, 0, 0.98, ['#9aa79a', '#ffffff'], semi);

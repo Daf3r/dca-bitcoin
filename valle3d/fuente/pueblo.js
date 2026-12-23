@@ -58,7 +58,7 @@ export const arco = (w, h) => {
   return s;
 };
 /** Puerta con marco; en arco o recta. */
-function puerta(m, x, z, w, h, color, { enArco = false, marco = '#c99a5c', lisa = false } = {}) {
+export function puerta(m, x, z, w, h, color, { enArco = false, marco = '#c99a5c', lisa = false } = {}) {
   const f = (a, b) => (enArco ? arco(a, b) : new T.Shape([[-a / 2, 0], [a / 2, 0], [a / 2, b], [-a / 2, b]].map((p) => new T.Vector2(...p))));
   m.placa(f(w + 0.3, h + 0.16), 0.12, marco, { x, z: z - 0.02, bisel: 0.02 });
   m.placa(f(w, h), 0.09, color, { x, z: z + 0.09, bisel: 0.015 });
@@ -67,7 +67,7 @@ function puerta(m, x, z, w, h, color, { enArco = false, marco = '#c99a5c', lisa 
   m.bloque(w + 0.6, 0.12, 0.5, '#d6c6a2', { x, y: 0.05, z: z + 0.3, r: 0.04 });
 }
 /** Una flor de cinco bolitas y su hoja; sirve para macetas y jardineras. */
-function mata(m, x, y, z, s, az, flores = ['#f2584e', '#ffd05e', '#f58db0'], n = 9) {
+export function mata(m, x, y, z, s, az, flores = ['#f2584e', '#ffd05e', '#f58db0'], n = 9) {
   for (let i = 0; i < n; i++) {
     const a = az() * 6.283, r = az() ** 0.6;
     m.esfera(0.5, i % 2 ? '#3f8f4c' : '#57a855', { x: x + Math.cos(a) * r * 0.8 * s, y: y + (0.1 + az() * 0.35) * s, z: z + Math.sin(a) * r * 0.45 * s, s: s * (0.5 + az() * 0.3), n: 6, m: 4 });

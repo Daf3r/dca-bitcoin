@@ -52,7 +52,8 @@ async function album(p) {
   const lugares=p.locator('#ru-huellas button'),canvas=p.locator('#ru-lamina canvas');
   assert.equal(await lugares.count(),6);
   const leer=()=>canvas.getAttribute('aria-label');
-  const firma=()=>canvas.evaluate(c=>[c.width,c.height,c.toDataURL().length]);
+  // La postal espera su foto: hasta entonces no hay nada que comparar ni que guardar.
+  const firma=async()=>{await p.waitForSelector('#ru-lamina canvas:not([aria-busy])');return canvas.evaluate(c=>[c.width,c.height,c.toDataURL().length]);};
   const dibujo=await firma();
   assert.deepEqual(dibujo.slice(0,2),[1600,1000]);
   assert.doesNotMatch(await leer(),/sats|BTC|20\d\d/);
@@ -73,6 +74,7 @@ async function album(p) {
   assert.equal(nombres.size,6);
   assert.equal(impresos.size,6);
   await revisar(p);
+  assert.equal(await p.isEnabled('#ru-guardar'),true);
   const [png]=await Promise.all([p.waitForEvent('download'),p.click('#ru-guardar')]);
   assert.equal(png.suggestedFilename(),'postal-del-valle.png');
   const bytes=await readFile(await png.path());
@@ -180,7 +182,10 @@ async function sendero(p,lector) {
   assert.match(await p.innerText('#t-ritmo'),/2 semanas/);
   assert.match(await p.innerText('#t-pasos-t'),/Jardín de cristal/);
   assert.equal(await p.locator('#t-pueblos .ru-lugar').count(),3);
-  assert.equal(await p.locator('#t-pueblos .pa-fiesta').count(),3,'Hay luces para las tres paradas, incluida la primera');
+  assert.ok(await p.locator('#t-pueblos .ru-lugar').evaluateAll(l=>l.every(n=>/navidad/.test(getComputedStyle(n).backgroundImage))),'Hay luces para las tres paradas, incluida la primera');
+  // Las tres fotos encajan una con otra y su suelo es el de la tarjeta.
+  assert.ok(await p.evaluate(()=>{const v=document.querySelector('.tr-valle').getBoundingClientRect(),l=[...document.querySelectorAll('#t-pueblos .ru-lugar')].map(n=>n.getBoundingClientRect());
+    return l.every((r,i)=>Math.abs(r.bottom-v.bottom)<1&&(!i||Math.abs(l[i-1].right-1-r.left)<.6||Math.abs(l[i-1].right-r.left)<1.6));}));
   assert.equal(await cercanas.count(),3);
   await p.locator('#tramo').scrollIntoViewIfNeeded();
   await revisar(p,'#tramo');

@@ -4,7 +4,7 @@ import {$,R,S} from './estado.js';
 import {entero,fechaLarga,hoyISO,nombreHito,sumarMeses,tituloMes,usd,usdSigno} from './lib.js';
 import {cierre,limitesMes} from './cuentas.js';
 import {pintarPlan} from './plan.js';
-import {dibujoParada} from './arte-paradas.js';
+import {fotoParada} from './arte-paradas.js';
 
 const monto=n=>n==null?'Sin precio':usd(n/100);
 const valor=n=>n==null?'Sin precio':n===0?usd(0):usdSigno(n/100);
@@ -109,40 +109,6 @@ export function pintarCambio(panel,c,{actual=false,cargando=false,total=false,co
   nota.querySelector('p').textContent='Los aportes suman. Las ventas, los gastos y las comisiones de red restan una sola vez. Precio recoge la variación de BTC y los redondeos. Se usan cierres diarios UTC'+(actual?' y la cotización actual.':'.');
 }
 
-// Un grabado del valle para cada mes. Solo cambian las tintas y el
-// lugar de la postal. El hito se obtiene del historial, nunca del dibujo.
-function estampa(mes){
-  const orden=Number(mes.slice(5))-1;
-  const [cielo,horizonte,ladera,sombra]=[
-    ['#47649b','#ffc699','#a6778a','#384470'],
-    ['#78cccd','#ffdf97','#af837e','#4a6d70'],
-    ['#6782a1','#a4e2d1','#4d9695','#285665'],
-    ['#5a508a','#ffb37f','#a2677a','#393360'],
-  ][Math.floor(orden/3)];
-  return `<svg viewBox="0 0 160 130" focusable="false">
-    <defs>
-      <linearGradient id="bm-cielo" x1="0" x2="0" y2="1">
-        <stop stop-color="${cielo}"/><stop offset=".74" stop-color="${horizonte}"/>
-      </linearGradient>
-      <clipPath id="bm-recorte"><path d="M8 114V74a72 66 0 1 1 144 0v40q-72 20-144 0"/></clipPath>
-    </defs>
-    <g clip-path="url(#bm-recorte)">
-      <path fill="url(#bm-cielo)" d="M0 0h160v130H0z"/>
-      <circle cx="${orden%2?48:108}" cy="44" r="18" fill="#ffe6a8"/>
-      <path fill="#ffeac8" d="M1 48q6-7 15-4 6-10 18 0 11 1 15 4zm101-14q6-5 12-4 9-9 18 0 7-1 11 4z"/>
-      <path fill="${ladera}" d="M0 83 31 44l13 13 30-32 14 20 10-7 32 33 10-18 20 22v45H0z"/>
-      <path fill="#fff5db" d="M59 41 74 25l13 19-13-9-4 5-2-4zm-36 13 8-10 9 10-8-4z"/>
-      <path fill="${sombra}" d="M0 59q94 61 160-1v76H0z"/>
-      <path fill="#235457" d="M8 92q58-20 144 0v48H8z"/>
-      <path fill="#d29c57" d="M36 136q95-17 36-39l9-2q64 21 9 38"/>
-      <path fill="#133f46" d="M5 103 24 57l-2 19 8-12 10 35zm118-1 14-38 3 8 4-16 16 50z"/>
-      <g transform="translate(14 16) scale(1.1)">${dibujoParada({orden},false)}</g>
-    </g>
-    <path d="M8 114V74a72 66 0 1 1 144 0v40q-72 20-144 0Z" stroke="#ffdfac" stroke-width="2.4" fill="none"/>
-    <path fill="#ffd991" d="m22 21 2 6 6 2-6 2-2 6-2-6-6-2 6-2zm116 6 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
-  </svg>`;
-}
-
 const tarjeta=$('balance-mes'), hoja=$('bm-hoja');
 let mes='',primero='',ultimo='',visible=false,pendiente=true,impreso='';
 function dibujar(anunciar=false){
@@ -165,7 +131,8 @@ function dibujar(anunciar=false){
   $('bm-concepto').toggleAttribute('data-incompleto', !S.lecturaIntegra);
   const hito=c.etapa?' · '+nombreHito(c.etapa)+(c.etapa<1e8?' sats':''):'';
   $('bm-recuento').textContent=(c.compras===1?'1 compra':entero(c.compras)+' compras')+hito;
-  if(impreso!==mes){$('bm-sello').innerHTML=estampa(mes);impreso=mes;}
+  // Cada mes, un lugar del camino. El hito sale del historial, nunca de la foto.
+  if(impreso!==mes){$('bm-sello').innerHTML=fotoParada({orden:Number(mes.slice(5))-1});impreso=mes;}
   if (!hoja.hidden) pintarCambio($('bm-cuentas'),c,{actual,cargando});
   pintarPlan(mes);
   $('bm-accion').textContent=$('bp-plan').hidden?'Cierre del mes':'Cierre y presupuesto';

@@ -34,7 +34,7 @@ export const ESTACION = new T.Vector3(ARRIBA[0], PISO_B, ARRIBA[1]);
 
 const MAD = '#a9683a', MADO = '#6e4026', TEJA = '#1d7f80', FIERRO = '#2b3f4c', CREMA = '#fff4de', ROJO = '#dd4a34';
 /** Una estación, con la salida de las cabinas hacia -z. `suelo(x, z)` da la altura del terreno bajo ella, desde su piso. */
-function estacion(m, v, suelo, piedra) {
+export function estacion(m, v, suelo, piedra) {
   const W = 6.4, z0 = -3.5, z1 = 2.7, zm = (z0 + z1) / 2, L = z1 - z0;
   if (piedra) {
     const y0 = Math.min(suelo(-W / 2, z1), suelo(W / 2, z1), suelo(0, z1)) - 0.4;
@@ -91,8 +91,8 @@ function estacion(m, v, suelo, piedra) {
   return [2.1, H - 0.8, 2.62];
 }
 /** Una torre: dos patas que se juntan, travesaños y la cruz con sus poleas. */
-function torre(m, u, y0) {
-  const y = APOYOS[u][1] - y0, C = '#c9553a';
+export function torre(m, y) {
+  const C = '#c9553a';
   for (const s of [-1, 1]) for (const z of [-0.62, 0.62]) {
     const b = new T.Vector3(s * 0.86, -0.7, z * 1.5), a = new T.Vector3(s * 0.2, y + 0.5, z * 0.36);
     m.tubo([b.toArray(), a.toArray()], 0.12, C, { n: 7, tramos: 2 });
@@ -111,7 +111,7 @@ function torre(m, u, y0) {
   m.bloque(2.5, 1.2, 2.6, '#aab3ae', { y: -0.72, r: 0.14 });
 }
 /** La cabina cuelga del origen, que es el cable. */
-function cabina(color, oscuro, quienes) {
+export function cabina(color, oscuro, quienes) {
   const m = new Modelo(), v = new Modelo(), W = 2.5, D = 2.3, y0 = -CAE + 0.12, y1 = y0 + 1.02, y2 = y1 + 0.98;
   // El carro con sus dos ruedas y el brazo, que baja por fuera y entra al centro del techo.
   m.bloque(0.2, 0.26, 1.0, FIERRO, { y: 0.12, r: 0.06 });
@@ -154,7 +154,7 @@ export function teleferico() {
   m.en({ x: ABAJO[0], y: PISO_A, z: ABAJO[1], ry: RUMBO }, () => {
     for (let i = 0; i < 7; i++) m.bloque(1.9, 0.5, 0.42, i % 2 ? '#b9c0b8' : '#a5b0b0', { x: -1.5, y: -0.36 - i * 0.24, z: 2.98 + i * 0.36, r: 0.05 });
   });
-  for (const i of [1, 2]) { const [x, z] = enLinea(APOYOS[i][0]), y = altura(x, z); m.en({ x, y, z, ry: RUMBO }, () => torre(m, i, y)); }
+  for (const i of [1, 2]) { const [x, z] = enLinea(APOYOS[i][0]), y = altura(x, z); m.en({ x, y, z, ry: RUMBO }, () => torre(m, APOYOS[i][1] - y)); }
   // Los dos cables.
   for (const l of [-LADO, LADO]) m.tubo(Array.from({ length: 61 }, (_, i) => cable(i / 60, l).toArray()), 0.05, '#3a4650', { n: 5, tramos: 90, tapas: false });
   const quieto = new T.Mesh(m.geometria(), mate()), luz = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));

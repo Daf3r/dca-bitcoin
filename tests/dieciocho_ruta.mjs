@@ -14,7 +14,7 @@ async function comprobarResumen(p) {
       rango.selectNodeContents(n);
       return rango.getClientRects().length;
     };
-    const figuras=[...document.querySelectorAll('#t-pueblos > svg')];
+    const figuras=[...document.querySelectorAll('#t-pueblos > .ru-lugar')];
     const botones=[...document.querySelectorAll('#t-paradas button')];
     document.querySelector('.tr-valle').scrollIntoView({block:'center',behavior:'instant'});
     const paradas=botones.map((boton,i)=>{

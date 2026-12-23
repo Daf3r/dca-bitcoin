@@ -38,8 +38,9 @@ function barrido(c, perfil, de = 0, a = c.length - 1, puntas = true) {
   return g;
 }
 
+// La cama lleva una fila en el centro, como la brasa: con las mismas aristas, en las curvas torcidas ninguna asoma por encima de la otra.
 export function caminoEncendido() {
-  const G = new T.Group(), cama = barrido(camino, [[-1.2, -0.7], [-1.16, 0.06], [-1.02, 0.17], [-0.74, 0.17], [-0.7, 0.1], [0.7, 0.1], [0.74, 0.17], [1.02, 0.17], [1.16, 0.06], [1.2, -0.7]]);
+  const G = new T.Group(), cama = barrido(camino, [[-1.2, -0.7], [-1.16, 0.06], [-1.02, 0.17], [-0.74, 0.17], [-0.7, 0.1], [0, 0.1], [0.7, 0.1], [0.74, 0.17], [1.02, 0.17], [1.16, 0.06], [1.2, -0.7]]);
   const col = new Float32Array(cama.attributes.position.count * 3), a = new T.Color('#33485b'), b = new T.Color('#5d7284'), s = cama.attributes.uv;
   for (let i = 0; i < s.count; i++) (Math.abs(s.getX(i)) > 0.72 && Math.abs(s.getX(i)) < 1.1 ? b : a).toArray(col, i * 3);
   cama.setAttribute('color', new T.BufferAttribute(col, 3));
