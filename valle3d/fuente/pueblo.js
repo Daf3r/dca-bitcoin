@@ -52,7 +52,7 @@ export function tejado(m, w, d, alto, { a = 0.42, tonos = TEJA, orilla = '#a83c2
   const n = Math.round(W / 0.55);
   for (let i = 0; i < n; i++) m.cil(0.17, 0.185, W / n + 0.05, tonos[i % 3], { x: -W / 2 + ((i + 0.5) * W) / n, y: baja + H + 0.1, rz: Math.PI / 2, n: 8 });
 }
-const arco = (w, h) => {
+export const arco = (w, h) => {
   const s = new T.Shape(), r = w / 2;
   s.moveTo(-r, 0).lineTo(-r, h - r).absarc(0, h - r, r, Math.PI, 0, true).lineTo(r, 0).lineTo(-r, 0);
   return s;
@@ -169,7 +169,7 @@ function toldo(m, x, y, z, w, sal, colores) {
   }
 }
 
-function iglesia(m, v, X, Z) {
+function iglesia(m, v, X, Z, camp) {
   const y = PISO, F = '#e27a3f', PIE = '#d9b98a';
   const TX = X - 5.1, tw = 3.1; // torre a la izquierda
   m.en({ x: X, y, z: Z }, () => v.en({ x: X, y, z: Z }, () => {
@@ -215,7 +215,9 @@ function iglesia(m, v, X, Z) {
       m.caja(0.09, H - r - 0.35, 0.12, F, { x: -r, y: (H - r - 0.35) / 2, z: c / 2 + 0.01 }).caja(0.09, H - r - 0.35, 0.12, F, { x: r, y: (H - r - 0.35) / 2, z: c / 2 + 0.01 });
       m.caja(c - 1.2, 0.5, 0.14, F, { y: 0.25, z: c / 2 - 0.2 });
     });
-    m.torno([[0, 1.05], [0.16, 1.05], [0.24, 0.95], [0.3, 0.55], [0.42, 0.25], [0.6, 0.05], [0.6, 0], [0, 0]], '#e9ae3c', { y: 7.75, n: 18 }).esfera(0.13, '#8a5a1c', { y: 7.72, n: 8 }).caja(c - 0.7, 0.14, 0.14, MADO, { y: 8.85 });
+    // La campana cuelga de su viga y repica aparte.
+    camp.torno([[0, 1.05], [0.16, 1.05], [0.24, 0.95], [0.3, 0.55], [0.42, 0.25], [0.6, 0.05], [0.6, 0], [0, 0]], '#e9ae3c', { y: -1.1, n: 18 }).esfera(0.13, '#8a5a1c', { y: -1.13, n: 8 });
+    m.caja(c - 0.7, 0.14, 0.14, MADO, { y: 8.85 });
     m.bloque(tw + 0.4, 0.34, tw + 0.4, F, { y: 9.9, r: 0.07 });
     const R = tw / 2 - 0.02;
     m.torno([[R, 0], [R, 0.3], [R * 0.95, 0.75], [R * 0.8, 1.25], [R * 0.52, 1.68], [0.2, 1.9], [0, 1.92]], '#e8894c', { y: 10.05, n: 28 });
@@ -462,7 +464,8 @@ function letrero(m, y, z, dibujo, fondo, marco, ovalado) {
 
 export function pueblo() {
   const m = new Modelo(), v = new Modelo(), h = new Modelo(), hal = [], az = semilla(17), G = new T.Group();
-  iglesia(m, v, -51.2, 95.2);
+  const camp = new Modelo();
+  iglesia(m, v, -51.2, 95.2, camp);
   kiosco(m, v, -44.2, 96.6);
   ceiba(m, h, -39.2, 91.2);
   const pan = () => {
@@ -536,6 +539,11 @@ export function pueblo() {
   const agua = new T.Mesh(junta(fu), aguaViva());
   G.add(quieto, vid, verde, suelo, bordillo, bomb, agua, halos([...hal, ...focos.filter((_, i) => i % 2 === 0).map(([x, y, z]) => [x, y, z, 0.85]), [-44.2, PISO + 2.9, 96.6, 3], [-32.6, 2.2, 95.2, 3.4], [-25.9, 2.2, 94.8, 3], [-19.2, 2.4, 94.2, 3.2], [-51.2, 6, 96.6, 3.4], ...fila.map(([x, z]) => [x, altura(x, z) + 1.7, z + 3.4, 2.8])], '#ffae4a', 0.5));
   void roca;
+  const campana = new T.Mesh(camp.geometria(), mate());
+  campana.position.set(-51.2 - 5.1, PISO + 8.85, 95.2 - 1.2);
+  campana.castShadow = true;
+  G.add(campana);
+  G.userData.campana = campana;
   return G;
 }
 function bici(m, x, z, ry) {

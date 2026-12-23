@@ -8,13 +8,15 @@ import { PISO } from './pueblo.js';
 import { rellanos } from './terreno.js';
 import { Modelo, paso } from './util.js';
 
-const NOMBRE = { guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', cartero: 'El cartero' };
+const NOMBRE = { guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', maria: 'La osezna, de María', jose: 'El osezno, de José', cartero: 'El cartero' };
 const vuelta = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
-const RUTA_CARTERO = vuelta([[-22.2, 104.6], [-28, 104.4], [-34, 104.1], [-38.6, 105.4], [-38.4, 108.2], [-34, 108.9], [-28, 108.5], [-23, 107.2]]);
+const RUTA_CARTERO = vuelta([[-22.2, 104.6], [-28, 104.4], [-34, 104.1], [-38.6, 105.4], [-38.4, 108.2], [-34, 108.2], [-28.4, 106.6], [-24.4, 105.4]]);
 const RUTA_FUENTE = vuelta(Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * 6.2832; return [-45.7 + Math.cos(a) * 4.7, 104.2 + Math.sin(a) * 4.1]; }));
 
 export function vida() {
   const G = new T.Group(), todos = [], o = rellanos.osos;
+  /** Cuántos caben a la vez: los de siempre y dos invitados (María y José en la posada). */
+  const CABEN = 16;
   const pon = (quien, x, y, z, op, hace) => {
     const s = oso(quien, { fase: todos.length * 1.37 + 0.4, ...op });
     s.obj.position.set(x, y, z);
@@ -22,6 +24,7 @@ export function vida() {
     s.nombre = NOMBRE[quien];
     s.hace = hace;
     s.toque = -9;
+    s.casa = { p: s.obj.position.clone(), ry: s.obj.rotation.y, hace };
     G.add(s.obj);
     todos.push(s);
     return s;
@@ -80,7 +83,8 @@ export function vida() {
     transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     vertexShader: 'varying vec2 vQ; void main(){ vQ = uv*2. - 1.; gl_Position = projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position, 1.); }',
     fragmentShader: 'varying vec2 vQ; void main(){ float r = length(vQ); gl_FragColor = vec4(.10,.07,.12, .46*pow(max(1. - r, 0.), 1.3)); }',
-  }), todos.length), M = new T.Matrix4();
+  }), CABEN), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0);
+  for (let i = 0; i < CABEN; i++) S.setMatrixAt(i, NADA);
   S.frustumCulled = false;
   S.layers.set(1);
   S.renderOrder = 2;
@@ -91,6 +95,7 @@ export function vida() {
   let doce = false;
   const enFiesta = (t, s, i, h) => {
     const u = (t * 0.31 + i * 0.37) % 1, arriba = paso(0.08, 0.2, u) * (1 - paso(0.66, 0.8, u)), q = (t * 1.55 + i * 0.29) % 1;
+    if (h.propio) return;
     h.cielo = 1 - (h.anda ?? 0);
     if (s.quien in BRAZOS && !h.anda) Object.assign(h, { saluda: Math.max(arriba, h.saluda ?? 0), brazo: BRAZOS[s.quien] });
     if (!h.anda && !h.toca && !['guia', 'camisita', 'chiquitin', 'tu', 'pescador'].includes(s.quien)) h.brinca = u > 0.2 && u < 0.66 ? q : 0;
@@ -106,7 +111,10 @@ export function vida() {
       abrigo ??= [de('guia').viste('gorro'), de('osezno').viste('gorro'), de('camisita').viste('bufanda', R, B), de('chiquitin').viste('bufanda', V, B), de('tu').viste('bufanda', R, B), de('osezna').viste('bufanda', V, B), de('pescador').viste('bufanda', A, B), de('abuela').viste('bufanda', R, B)];
       abrigo.forEach((p) => { p.visible = true; });
     },
-    grupo: G, todos, faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],
+    grupo: G, todos,
+    /** Un invitado: solo está en su momento (momentos.js). */
+    suma: (quien, op) => { const s = pon(quien, 0, -99, 0, op, () => ({})); s.casa = null; s.obj.visible = false; return s; },
+    faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],
     /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o subiendo de lado. */
     ponTu({ p, s, t: d }, anda = 0) {
       yo.obj.position.set(p.x, p.y + 0.22, p.z);
@@ -119,18 +127,20 @@ export function vida() {
     cabeza: (s, alza = 0.72) => centro.copy(s.obj.position).setY(s.obj.position.y + s.alto * alza),
     anima(t, mira, quieto) {
       todos.forEach((s, i) => {
+        if (!s.obj.visible) { S.setMatrixAt(i, NADA); return; }
         const h = s.hace(t, s), w = t - s.toque;
         // Si alguien lo toca, deja lo que hace y saluda.
         if (w >= 0 && w < 2.6 && !quieto) {
           const k = paso(0, 0.3, w) * (1 - paso(2.1, 2.6, w));
-          if (!h.toca && s.quien !== 'maestra' && s.quien !== 'panadera') h.saluda = Math.max(h.saluda ?? 0, k);
+          if (!h.toca && !h.manos && s.quien !== 'maestra' && s.quien !== 'panadera') h.saluda = Math.max(h.saluda ?? 0, k);
           h.brinca = w < 1.1 && !h.anda ? (w % 0.55) / 0.55 : h.brinca;
           h.brazo ??= -1;
         }
         if (doce && !quieto) enFiesta(t, s, i, h);
         s.anima(t, { ...h, mira });
         const p = s.obj.position, r = s.alto * (s.quien === 'tu' ? 0 : 0.78);
-        S.setMatrixAt(i, M.makeScale(r, 1, r * 0.92).setPosition(p.x, p.y + 0.03, p.z + s.alto * 0.04));
+        const vive = r * (s.crece ?? 1);
+        S.setMatrixAt(i, M.makeScale(vive, 1, vive * 0.92).setPosition(p.x, p.y + 0.03, p.z + s.alto * 0.04));
       });
       S.instanceMatrix.needsUpdate = true;
     },

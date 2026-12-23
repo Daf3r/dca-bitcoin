@@ -2,7 +2,7 @@
 // y se lleva a escala al ponerlo en su sitio. Todos son blancos; lo que cambia es la ropa.
 import * as T from 'three';
 import { mate, U } from './materiales.js';
-import { gestos } from './gestos.js';
+import { AGARRE, gestos } from './gestos.js';
 import { mezcla, Modelo, paso, tabla, tope } from './util.js';
 
 const PELO = '#fffaf2', HOCICO = '#fff1e3', NARIZ = '#2a1512', RUBOR = '#f7a68e', OREJA = '#ee9f88', CEJA = '#b98a66', ALMOHADA = '#f0a58c', BLANCO = '#ffffff';
@@ -75,12 +75,12 @@ function cabeza(m, o) {
   m.pon(g, PELO);
   for (const l of [-1, 1]) {
     // Mechones de la mejilla.
-    for (const [x, y, a, k] of [[26.4, 62.6, 2.15, 1], [23.6, 56, 2.45, 1.02], [19, 50.8, 2.75, 0.85]]) m.torno([[0, -5], [5.4, -1], [5, 2.4], [3, 5.6], [1, 7.6], [0, 8.2]], PELO, { x: x * l, y, z: 2, rz: -a * l, s: k, sz: 1.9 * k, n: 14 });
+    if (!o.capucha) for (const [x, y, a, k] of [[26.4, 62.6, 2.15, 1], [23.6, 56, 2.45, 1.02], [19, 50.8, 2.75, 0.85]]) m.torno([[0, -5], [5.4, -1], [5, 2.4], [3, 5.6], [1, 7.6], [0, 8.2]], PELO, { x: x * l, y, z: 2, rz: -a * l, s: k, sz: 1.9 * k, n: 14 });
     const [ox, oy, oz, or, giro] = { arriba: [21, 91, -1, 9.8, 0.35], lado: [30.5, 85.5, -2, 9, 0.75], ala: [24.5, 95, -2, 8.6, 0.4] }[o.orejas ?? 'arriba'];
     m.hueso = l < 0 ? OREJA_I : OREJA_D;
     m.en({ x: ox * l, y: oy, z: oz, rz: -giro * l, ry: 0.12 * l }, () => {
-      m.esfera(or, PELO, { sz: 0.62, n: 18 });
-      m.sin(() => m.esfera(or * 0.66, OREJA, { z: or * 0.4, y: -0.6, sz: 0.42, n: 14 }));
+      m.esfera(or, o.capucha ?? PELO, { sz: o.capucha ? 0.74 : 0.62, s: o.capucha ? 1.1 : 1, n: 18 });
+      if (!o.capucha) m.sin(() => m.esfera(or * 0.66, OREJA, { z: or * 0.4, y: -0.6, sz: 0.42, n: 14 }));
     });
     m.hueso = CABEZA;
     (m.orejas ??= [])[l < 0 ? 0 : 1] = [ox * 0.82 * l, oy - 5, oz];
@@ -230,6 +230,37 @@ function patas(m, o) {
       for (const d of [-1, 0, 1]) m.esfera(1, PELO, { x: x + (0.6 + d * 5) * l, y: 3.5, z: 12.4 - Math.abs(d) * 1.7, sx: 3.1, sy: 3.1, sz: 3.6, n: 11 });
     }
   }
+}
+/** Una malla abierta: `en(u, v)` da el punto, con u y v de 0 a 1. */
+function sabana(nu, nv, en) {
+  const p = [], ix = [];
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) p.push(...en(i / nu, j / nv));
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const q = i * (nv + 1) + j, s = q + nv + 1; ix.push(q, q + 1, s, s, q + 1, s + 1); }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+  g.setIndex(ix);
+  g.computeVertexNormals();
+  return g;
+}
+/** El manto de María y de José: una sola tela que cubre la cabeza (con las orejas debajo, `capucha`), baja por los hombros y cae atrás. */
+function manto(m, color, filo) {
+  // La tela por fuera y por dentro, con su canto: así no se ve hueca de lado.
+  const cofia = (u, z, k = 1) => { const A = mezcla(3.14, 2.42, tope((z + 20) / 34)), a = mezcla(-A, A, u), f = Math.sqrt(Math.max(0, 1 - (z / 31.5) ** 2)) * k; return [(36 + 1.6 * tope(Math.abs(a) - 1.3)) * f * Math.sin(a), 71 + 30.2 * f * Math.cos(a) - 2 * tope(Math.abs(a) - 1.5), z]; };
+  const orilla = (u) => 13 + 5 * Math.abs(u * 2 - 1) ** 2;
+  m.hueso = CABEZA;
+  m.pon(sabana(48, 16, (u, v) => cofia(u, mezcla(-31.499, orilla(u), v ** 1.6))), color);
+  // La orilla se dobla hacia dentro y queda pegada a la carita.
+  m.tubo(Array.from({ length: 27 }, (_, i) => { const q = cofia(i / 26, orilla(i / 26) + 0.6, 0.955); return q; }), 1.7, filo, { n: 8, tramos: 70 });
+  m.hueso = CUERPO;
+  const an = (u) => mezcla(-2.2, 2.2, u) + Math.PI, capa = (u, v, k = 0) => {
+    const a = an(u), r = mezcla(18.5, 30.5, v ** 0.6) + v * 1.5 * Math.sin(u * 40) + k;
+    return [Math.sin(a) * r, mezcla(53, 11, v), Math.cos(a) * r * 0.9 - 1];
+  };
+  m.pon(sabana(44, 10, (u, v) => capa(u, v)), color);
+  // El cuello une la capucha con la capa, cruzado por delante.
+  m.torno([[20, 39.4], [24.4, 40.4], [26, 44.5], [24.6, 49.5], [20, 53], [13, 54]], color, { sz: 0.94, n: 40 }).torno([[24.2, 39.8], [25.6, 40.4], [25.4, 42], [24, 42]], filo, { sz: 0.94, n: 40 });
+  for (const u of [0, 1]) m.tubo(Array.from({ length: 9 }, (_, i) => capa(u, i / 8)), 1.5, filo, { n: 7, tramos: 18 });
+  m.tubo(Array.from({ length: 45 }, (_, i) => capa(i / 44, 1)), 1.4, filo, { n: 7, tramos: 90 });
 }
 const falda = (m, color, o = {}) => {
   const y0 = o.y ?? 7, r = o.r ?? 29, c = o.capas;
@@ -398,17 +429,12 @@ const VESTIR = {
     for (const [x, y, z, a, b, c] of [[0, 45, 18, 14, 13, 9], [-13, 51, 15, 11, 12, 9], [13, 51, 15, 11, 12, 9], [-21, 58, 9, 8, 12, 9], [21, 58, 9, 8, 12, 9]]) m.esfera(1, '#c9c2d0', { x, y, z, sx: a, sy: b, sz: c, n: 16 });
     bigote(m, '#e2dce6', 0.9);
     sombrero(m, { ala: '#e3b355', copa: '#edc56e', cinta: '#3f8a63', r1: 43, alto: 19, alza: (a, v) => -v * v * 2.2 + Math.sin(a * 3) * 0.8 * v });
-    // La caña, el hilo y el corcho.
-    m.hueso = MANO_D;
-    m.tubo([[21, 21, 14], [25, 32, 24], [33, 62, 52], [38, 80, 74]], (t) => 1.5 - 0.8 * t, '#8a5230', { n: 7, tramos: 22 }).cil(3.4, 3.4, 3, '#4a5560', { x: 24, y: 29.5, z: 25.5, rz: Math.PI / 2, n: 14 });
-    m.hueso = SUELTO;
-    m.sin(() => m.tubo([[38, 80, 74], [38.4, 30, 77], [38.6, -26, 78]], 0.34, '#fff8ea', { n: 4, tramos: 8 }));
-    m.esfera(2.7, ROJO, { x: 38.6, y: -27.5, z: 78, n: 12 }).esfera(2.72, BLANCO, { x: 38.6, y: -28.6, z: 78, sy: 0.7, n: 12 });
   },
   globero(m) {
     base(m, { orejas: 'ala', bigote: true, pantalon: '#1c7280', bota: '#7a3b26', brazos: [{ manga: '#fff6e6', puno: ROJO }, { manga: '#fff6e6', puno: ROJO, codo: [28, 38, 5], agarra: { p: [33, 52, 14], eje: [0.15, 1, 0.05] }, dedos: [0.2, 0.5, 1] }] }, () => {
       prenda(m, '#fff6e6', 15);
       for (const l of [-1, 1]) tela(m, reparte(5 * l < 0 ? -20.5 : 5, 5 * l < 0 ? -5 : 20.5, 8), (x) => 49 - Math.abs(x) * 0.36, () => 16, enTorso(), 1, '#e0503a', 7);
+      m.en({ ry: Math.PI }, () => tela(m, reparte(-21.5, 21.5, 16), (x) => 49 - Math.abs(x) * 0.36, () => 16, enTorso(), 1, '#e0503a', 7)); // la espalda del chaleco
       for (const y of [22, 29, 36]) boton(m, 0, y, 1.3, ORO, 0.3);
       m.esfera(1, '#1d2b45', { x: -4, y: 48, z: 16.5, sx: 4.2, sy: 2.8, sz: 1.8, n: 12 }).esfera(1, '#1d2b45', { x: 4, y: 48, z: 16.5, sx: 4.2, sy: 2.8, sz: 1.8, n: 12 });
     });
@@ -434,6 +460,7 @@ const VESTIR = {
       falda(m, '#f2a32c', { r: 30, capas: [[9, 2, ROJO], [12.4, 1.6, '#fff1d8'], [29.5, 2.4, ROJO]] });
       m.torno([[13, 44.5], [19.4, 45], [19, 48], [12, 52]], '#fff1d8', { sz: 0.95, n: 26 });
       m.sin(() => [-9, -3, 3, 9].forEach((x, i) => m.esfera(1.7, ['#2f8fd0', ROJO][i % 2], { x, y: 46, z: enTorso()(x, 46) + 1.4, n: 8 })));
+      m.hueso = SUELTO; // lo guarda cuando toca otra cosa
       libro(m, 0, 33, 26.5, 0);
     });
     lentes(m, '#6b3a24', 7);
@@ -447,6 +474,7 @@ const VESTIR = {
     base(m, { orejas: 'ala', bigote: true, ojos: 'felices', pantalon: '#232b52', bota: '#2a1a22', brazos: [{ manga: '#2a3263', puno: ORO, codo: [-29, 32, 12], mano: [-11, 31, 31.5], dedos: [0.86, -0.5, -0.06], palma: [0, -0.1, -1], cierra: 0.4 }, { manga: '#2a3263', puno: ORO, codo: [29, 32, 6], agarra: { p: [28.5, 37, 25.4], eje: [0.932, 0.362, 0.02] }, dedos: [0, 0, 1], palma: [-0.3, 1, 0] }] }, () => {
       prenda(m, '#fff6e6', 17);
       for (const l of [-1, 1]) tela(m, reparte(l < 0 ? -21.5 : 6, l < 0 ? -6 : 21.5, 8), (x) => 49 - Math.abs(x) * 0.36, () => 20, enTorso(), 1, '#2a3263', 6);
+      m.en({ ry: Math.PI }, () => tela(m, reparte(-22.5, 22.5, 16), (x) => 49 - Math.abs(x) * 0.36, () => 20, enTorso(), 1, '#2a3263', 6));
       m.torno([[21.6, 15.5], [24.8, 16], [25.6, 20.4], [24, 21]], '#c4392e', { sz: FONDO + 0.02, n: 30 });
       bufanda(m);
       // La guitarra, delante del cuerpo.
@@ -499,6 +527,31 @@ const VESTIR = {
     for (let i = 0; i < 8; i++) m.en({ x: 31, y: 74, z: 21, rz: (i * Math.PI) / 4 }, () => m.pon(new T.ConeGeometry(3.6, 13, 4, 1), [ROJO, ORO, '#2f8fd0', '#f7f1e3'][i % 4], { y: 7.4, sz: 0.36 }));
     m.esfera(2.2, ORO, { x: 31, y: 74, z: 22.4, n: 10 });
   },
+  /** La osezna, vestida de María para la posada: su traje completo, no algo puesto encima del vestido. */
+  maria(m) {
+    const T1 = '#f6b6c4', M1 = '#5f9be6';
+    base(m, { capucha: M1, pestanas: true, bota: '#b98a5a', cejas: '#d2ab8c', brazos: [-1, 1].map((l) => ({ manga: T1, puno: '#fff4e6', largo: 0.82, codo: [26 * l, 33, 5], mano: [24 * l, 23, 12], cierra: 0.3 })) }, () => {
+      prenda(m, T1, 26);
+      falda(m, T1, { r: 27.5, y: 6, capas: [[7.2, 1.8, '#fff4e6']] });
+      m.torno([[23.4, 29.6], [24.9, 30.2], [24.9, 32.4], [23.2, 33]], M1, { sz: 0.92, n: 34 }).tubo([[4, 31, 22.4], [5.4, 24, 24.6], [4.6, 17, 26]], (t) => 1.7 - 0.5 * t, M1, { n: 7, tramos: 8 });
+      manto(m, M1, '#fff8ec');
+    });
+  },
+  /** El osezno, de José: túnica, manto con su cordón y el bastón. */
+  jose(m) {
+    const T1 = '#a9743f', M1 = '#ecd9b4', C1 = '#7a4a28';
+    base(m, { capucha: M1, boca: 'diente', bota: '#8a5a34', cejas: '#d2ab8c', brazos: [{ manga: T1, puno: M1, largo: 0.82, codo: [-26, 33, 5], mano: [-24, 23, 12] }, { manga: T1, puno: M1, largo: 0.82, codo: [28, 33, 6], agarra: { p: [35, 38, 17], eje: [0.03, 1, 0] }, fija: true }] }, () => {
+      prenda(m, T1, 26);
+      falda(m, T1, { r: 27.5, y: 6, capas: [[7.2, 2, M1]] });
+      m.torno([[23.4, 29.8], [24.7, 30.3], [24.7, 32], [23.2, 32.6]], C1, { sz: 0.92, n: 34 }).tubo([[-5, 31, 22.2], [-6.6, 24, 24.4], [-5.6, 17.5, 25.8]], 1.1, C1, { n: 6, tramos: 8 });
+      manto(m, M1, T1);
+    });
+    // El cordón que sujeta el manto a la frente.
+    m.hueso = CABEZA;
+    m.tubo(Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * 6.2832; return [Math.sin(a) * 30.6, 88.5 - 1.2 * Math.cos(a), Math.cos(a) * 23.9 - 3]; }), 1.8, C1, { n: 8, tramos: 70 });
+    m.hueso = MANO_D;
+    m.tubo([[34.2, 1, 17], [35, 38, 17], [35.8, 70, 16.6], [37, 86, 16]], (t) => 1.5 + 0.5 * t, '#7d4d2a', { n: 8, tramos: 14 }).esfera(3, '#8f5a32', { x: 37.2, y: 87, z: 16, sy: 0.9, n: 10 });
+  },
   cartero(m) {
     base(m, { orejas: 'lado', cejas: false, pantalon: '#27406f', bota: '#33221f', brazos: [{ manga: '#3f78c4', puno: ORO }, { manga: '#3f78c4', puno: ORO, codo: [28, 32, 8], mano: [25, 28, 21], dedos: [-0.3, 0.94, 0.1], palma: [-0.15, 0, 1], cierra: 0.12 }] }, () => {
       prenda(m, '#3f78c4', 15);
@@ -510,7 +563,7 @@ const VESTIR = {
     });
     gorra(m, { copa: '#4a8ad4', banda: '#26406f', vis: '#1f3058', filo: ORO, alto: 24 });
     m.en({ y: 95.5, z: 25.6, rx: -0.3 }, () => m.bloque(11, 7.6, 1.4, '#ffe9b0', { r: 0.6 }).sin(() => m.tubo([[-4.6, 2.9, 1], [0, -0.6, 1], [4.6, 2.9, 1]], 0.5, '#b5742a', { n: 5, tramos: 8 })));
-    m.hueso = MANO_D;
+    m.hueso = SUELTO;
     m.en({ x: 22.5, y: 37.4, z: 27.4, rx: -0.2, ry: -0.2, rz: -0.12 }, () => m.bloque(17, 11.5, 1, '#fffaf0', { r: 0.4 }).sin(() => m.tubo([[-7.6, 5, 0.6], [0, -1.4, 0.6], [7.6, 5, 0.6]], 0.45, '#c9ab8a', { n: 5, tramos: 8 }).esfera(1, ROJO, { y: -1.4, z: 0.8, sx: 1.9, sy: 1.9, sz: 0.5, n: 10 })));
   },
   /** El de la barra de abajo: asomado al borde, con su farol. Sale solo en su retrato (retratos.mjs), no en el valle. */
@@ -595,6 +648,14 @@ const materialContorno = () => {
 let PIEL, LINEA;
 /** Lo que se ponen encima según la época; va en el mismo esqueleto. `dy` baja la prenda en los que están sentados. */
 const PRENDAS = {
+  /** Del pescador: se la quita cuando va a una fiesta. */
+  cana(m) {
+    m.hueso = MANO_D;
+    m.tubo([[21, 21, 14], [25, 32, 24], [33, 62, 52], [38, 80, 74]], (t) => 1.5 - 0.8 * t, '#8a5230', { n: 7, tramos: 22 }).cil(3.4, 3.4, 3, '#4a5560', { x: 24, y: 29.5, z: 25.5, rz: Math.PI / 2, n: 14 });
+    m.hueso = SUELTO;
+    m.sin(() => m.tubo([[38, 80, 74], [38.4, 30, 77], [38.6, -26, 78]], 0.34, '#fff8ea', { n: 4, tramos: 8 }));
+    m.esfera(2.7, ROJO, { x: 38.6, y: -27.5, z: 78, n: 12 }).esfera(2.72, BLANCO, { x: 38.6, y: -28.6, z: 78, sy: 0.7, n: 12 });
+  },
   gorro(m, dy) {
     m.hueso = CABEZA;
     m.en({ y: 88.5 + dy, z: -1, rx: -0.12, rz: -0.1 }, () => {
@@ -647,7 +708,7 @@ function molde(quien, prenda, ...tonos) {
 }
 const SENTADOS = new Set(['guia', 'camisita', 'chiquitin']);
 /** Lo suelto: de qué hueso cuelga y por dónde se mece. */
-const SUELTOS = { globero: [MANO_D, [33, 52, 14]], osezno: [MANO_D, [31, 74, 21]], pescador: [MANO_D, [38, 80, 74]], panadera: [CUERPO, [0, 20, 22]], farolero: [MANO_D, [40, 60, 19]] };
+const SUELTOS = { globero: [MANO_D, [33, 52, 14]], osezno: [MANO_D, [31, 74, 21]], pescador: [MANO_D, [38, 80, 74]], panadera: [CUERPO, [0, 20, 22]], cartero: [MANO_D, [22.5, 37.4, 27.4]], farolero: [MANO_D, [40, 60, 19]] };
 
 /** Un oso listo para vivir: `obj` va a la escena y `anima(t, …)` lo mueve (gestos.js). `fase` evita que todos hagan lo mismo a la vez. */
 export function oso(quien, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
@@ -689,6 +750,24 @@ export function oso(quien, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
     obj.add(P);
     return P;
   };
-  return { obj, anima, viste, quien, alto };
+  const cana = quien === 'pescador' ? viste('cana') : null;
+  /** Guarda (o saca) lo que lleva siempre: el libro, la carta, los globos, la canasta, la caña. */
+  const guarda = (si) => {
+    b[SUELTO].scale.setScalar(si ? 1e-4 : 1);
+    if (cana) cana.visible = !si;
+  };
+  /**
+   * Le pone algo en una patita (`lado`: 0 izquierda, 1 derecha), hecho en las medidas del oso y derecho en la postura `toma`: con ese
+   * gesto queda a plomo y se mueve con la mano. Devuelve el objeto.
+   */
+  const da = (lado, cosa, toma) => {
+    const a = art.brazos[lado], g = new T.Group();
+    g.position.set(...AGARRE).applyQuaternion(a.giro);
+    g.quaternion.copy(anima.giroDe(lado, toma)).invert();
+    g.add(cosa);
+    b[lado ? MANO_D : MANO_I].add(g);
+    return g;
+  };
+  return { obj, anima, viste, guarda, da, quien, alto };
 }
 export const QUIENES = Object.keys(VESTIR);

@@ -15,7 +15,8 @@ import { materialSuelo } from './suelo.js';
 import { carpa, sitioParada } from './parada.js';
 import { altura, enCamino, mallaTerreno, rellanos } from './terreno.js';
 import { tren, viaducto } from './tren.js';
-import { ARBOL, navidad } from './navidad.js';
+import { momentos } from './momentos.js';
+import { ARBOL, NACE, navidad } from './navidad.js';
 import { mezcla, Modelo, paso, tope } from './util.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
@@ -66,7 +67,7 @@ export async function montar(lienzo, op) {
   const LAMPARA6 = LAMPARAS[6].toArray(), LAMPARA7 = LAMPARAS[7].toArray();
 
   // ── «Tú»: hasta dónde llega lo recorrido ──
-  const luzTu = LAMPARAS.at(-1), campos = Math.min(3, Math.max(1, op.campos ?? 3));
+  const luzTu = LAMPARAS[15], campos = Math.min(3, Math.max(1, op.campos ?? 3));
   let altitud = op.altitud ?? 0.7, tu = enCamino(altitud, campos), sube = null;
   function ponTu(anda = 0) {
     enc.userData.hasta(tu.s);
@@ -91,7 +92,7 @@ export async function montar(lienzo, op) {
 
   // ── La próxima parada ──
   let parada = null, altoParada = op.parada;
-  const luzParada = LAMPARAS.at(-2);
+  const luzParada = LAMPARAS[14];
   /** Planta la carpa donde quepa, vista desde la portada de ahora; si ya está ahí, no la toca. */
   function plantaParada() {
     const base = as < 1 ? 1.3 : 1, desde = altoParada === undefined ? 0 : Math.max(enCamino(altoParada, campos).s, tu.s + 3), unidad = Math.abs(enPantalla(tu.p, 4, 0)[0] - enPantalla(tu.p)[0]) / 4;
@@ -147,11 +148,14 @@ export async function montar(lienzo, op) {
   }
 
   // ── La época: se arma la primera vez que hace falta; el resto del año no pesa ──
-  let dia = {}, nav = null;
-  /** @param {{ navidad?: boolean, regalos?: boolean, cohetes?: boolean | number }} d lo que toca hoy; `cohetes` de 0 a 1 entra poco a poco */
+  let dia = {}, nav = null, mom = null;
+  /**
+   * Lo que toca hoy: `cohetes`, de 0 a 1, entra poco a poco; `turno`, el momento del pueblo (cielo.js); `tren` y `reyes`, lo que dura días.
+   * @param {{ navidad?: boolean, regalos?: boolean, cohetes?: boolean | number, turno?: string, tren?: boolean, reyes?: number | null }} d
+   */
   const ajustaNav = () => {
     if (!nav) return;
-    for (const a of nav.puntos) a.value = r.domElement.height / 2;
+    for (const a of [...nav.puntos, ...(mom ? [mom.alto] : [])]) a.value = r.domElement.height / 2;
     // En vertical se mira hacia la derecha del lago: los cohetes se abren ahí.
     nav.ancho.value.set(...(as < 1 ? [20, 170] : [-165, 130]));
   };
@@ -162,6 +166,16 @@ export async function montar(lienzo, op) {
       ajustaNav();
       e.add(nav);
     }
+    if (dia.navidad && !mom) {
+      mom = momentos(osos);
+      sinEspejo(mom.grupo);
+      e.add(mom.grupo);
+      ajustaNav();
+    }
+    if (mom) {
+      mom.pon(dia.navidad ? dia.turno : '', FOTO || !cuadro);
+      mom.ponDias(dia.navidad ? dia : {});
+    }
     if (nav) {
       nav.visible = Boolean(dia.navidad);
       nav.regalos.visible = Boolean(dia.regalos);
@@ -169,7 +183,7 @@ export async function montar(lienzo, op) {
       nav.doce.visible = Boolean(dia.cohetes) || nav.fuerza.value > 0;
       osos.festeja(Boolean(dia.navidad && dia.cohetes));
       LAMPARAS[7].set(...(dia.navidad ? [ARBOL[0] - 0.6, 4.6, ARBOL[2] + 4, 12] : LAMPARA7));
-      LAMPARAS[6].set(...(dia.navidad ? [-32.2, 2.2, 112.4, 6] : LAMPARA6));
+      LAMPARAS[6].set(...(dia.navidad ? [NACE[0] + 0.1, 2.2, NACE[1] + 1.2, 6] : LAMPARA6));
     }
     osos.abriga(Boolean(dia.navidad));
     pide();
@@ -365,7 +379,7 @@ export async function montar(lienzo, op) {
     espejo = 0;
     pide();
   }
-  let espejo = 0, cuadro = 0;
+  let espejo = 0, cuadro = 0, repica = 0;
   const refleja = lago.onBeforeRender;
   lago.onBeforeRender = (...a) => {
     if (espejo <= 0) refleja.apply(lago, a);
@@ -397,7 +411,15 @@ export async function montar(lienzo, op) {
     }
     tr.userData.mueve(reloj);
     lag.userData.mueve(reloj);
+    if (mom) {
+      mom.mueve(reloj, dt);
+      LAMPARAS[16].copy(mom.luz);
+      repica += (mom.campana - repica) * Math.min(1, dt * 0.6);
+      if (FOTO) repica = mom.campana;
+      pue.userData.campana.rotation.x = repica * 0.62 * Math.sin(reloj * 3.1);
+    }
     osos.anima(reloj, [suave.x, suave.y], reposo.matches);
+    mom?.remata();
   }
   function pinta(ahora) {
     pedido = false;

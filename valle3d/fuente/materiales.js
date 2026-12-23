@@ -7,13 +7,14 @@ export const U = {
   uSolVista: { value: new T.Vector3(0, 0, -1) }, uNieblaD: { value: 0.001 }, uSat: { value: 1 }, uLuz: { value: new T.Color() }, uLuzDe: { value: new T.Vector3(1, 1, 1) }, uTinte: { value: new T.Vector3(1, 1, 1) },
   uTu: { value: 0 }, // metros de camino recorridos: hasta ahí, encendido
 };
-/** Los faroles que alumbran lo que tienen cerca: [x, y, z, alcance]. Los ocho primeros son del pueblo; los demás, de la montaña. */
-export const LAMPARAS = Array.from({ length: 16 }, () => new T.Vector4(0, -99, 0, 1));
+/** Los faroles que alumbran lo que tienen cerca: [x, y, z, alcance]. Los ocho primeros son del pueblo; los demás, de la montaña, y el último, del momento de fiesta en la plaza. */
+export const LAMPARAS = Array.from({ length: 17 }, () => new T.Vector4(0, -99, 0, 1));
 U.uLamp = { value: LAMPARAS };
 const LUMBRE = /* glsl */ `
 if (uFaroles > .01) {
   vec3 nl = normalize((vec4(normal, 0.)*viewMatrix).xyz), suma = vec3(0.); bool villa = vMundo.x < -8. && vMundo.z > 56.;
-  for (int i = villa ? 0 : 8; i < (villa ? 8 : 16); i++) {
+  for (int k = 0; k < (villa ? 9 : 8); k++) {
+    int i = villa ? (k < 8 ? k : 16) : k + 8;
     vec3 l = uLamp[i].xyz - vMundo; float d = length(l);
     if (d < uLamp[i].w) { float a = 1. - d/uLamp[i].w; suma += vec3(1., .56, .22)*a*a*(.35 + .65*max(dot(nl, l/d), 0.)); }
   }
@@ -61,7 +62,7 @@ export function mate(op = {}, trozos = {}) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${trozos.vertice || ''}`)
       .replace('#include <fog_vertex>', `vec4 enMundo = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nenMundo = instanceMatrix*enMundo;\n#endif\nvMundo = (modelMatrix*enMundo).xyz;\n${trozos.verticeFin || ''}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform vec4 uLamp[16];\n${NIEBLA}\n${trozos.cabeza || ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform vec4 uLamp[17];\n${NIEBLA}\n${trozos.cabeza || ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${trozos.color || trozos.normal ? `vec3 nm = normalize((vec4(normal, 0.)*viewMatrix).xyz);\n${trozos.color || ''}\n${trozos.normal ? `${trozos.normal}\nnormal = normalize((viewMatrix*vec4(nm, 0.)).xyz);` : ''}` : ''}`)
       .replace('#include <opaque_fragment>', `${LUMBRE.replace('LUMBRE_F', trozos.lumbre || '1.55')}\n${trozos.brillo || ''}\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
   };

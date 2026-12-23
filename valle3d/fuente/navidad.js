@@ -10,6 +10,8 @@ import { mezcla, Modelo, semilla } from './util.js';
 const COLORES = ['#ff4d3d', '#ffc53a', '#3fc46a', '#48a8ff', '#ff7ac2'], ROJO = '#d93a32', ORO = '#ffc94d', VERDE = '#2c7d50', VERDEO = '#1c5a3c';
 /** El árbol va detrás del arranque del sendero, a la derecha de la librería: desde la portada se ve entero y no tapa el camino. */
 export const ARBOL = [-13.7, 0.42, 91.7];
+/** El nacimiento va a la derecha de la plaza: así no tapa la mesa ni el coro. */
+export const NACE = [-23.6, 107.6];
 
 /** Bombillas de colores: de día, vidrio pintado; de noche, encendidas y cada una con su parpadeo. [x, y, z, radio, color, halo] */
 function luces(lista) {
@@ -59,7 +61,7 @@ function tira(m, lu, a, b, cae, cada, r, desde = 0) {
   }
 }
 /** Una estrella con facetas, clara de un lado y dorada del otro. `cola`: la de Belén. */
-function estrella(m, R, r, fondo, donde, cola = 0) {
+export function estrella(m, R, r, fondo, donde, cola = 0) {
   const n = 5, pos = [], col = [], c = new T.Color(), P = Array.from({ length: n * 2 }, (_, i) => { const a = (i / n) * Math.PI + Math.PI / 2, k = i % 2 ? r : R; return [Math.cos(a) * k, Math.sin(a) * k, 0]; });
   const cara = (a, b, z, t) => { pos.push(...(z > 0 ? [...a, ...b, 0, 0, z] : [...b, ...a, 0, 0, z])); for (let i = 0; i < 3; i++) c.set(t).toArray(col, col.length); };
   P.forEach((p, i) => { for (const z of [fondo, -fondo]) cara(p, P[(i + 1) % (n * 2)], z, (i % 2 === 0) === z > 0 ? '#fff0b8' : '#ffb938'); });
@@ -70,7 +72,7 @@ function estrella(m, R, r, fondo, donde, cola = 0) {
   m.pon(g, new Float32Array(col), donde);
 }
 /** Oro que brilla: de día, metal; de noche, encendido, sin perder las facetas. */
-const oroVivo = () => new T.ShaderMaterial({
+export const oroVivo = () => new T.ShaderMaterial({
   side: T.DoubleSide, uniforms: { ...U },
   vertexShader: 'varying vec3 vC, vMundo; void main(){ vC = color; vec4 p = modelMatrix*vec4(position, 1.); vMundo = p.xyz; gl_Position = projectionMatrix*viewMatrix*p; }', vertexColors: true,
   fragmentShader: `varying vec3 vC, vMundo; uniform vec3 uLuz; ${NIEBLA} void main(){ vec3 c = vC*mix(mix(vec3(1.), uLuz, .35)*.94, vec3(1.02,.98,.9)*(1.03 + .05*sin(uTiempo*1.6)), uFaroles); gl_FragColor = vec4(conNiebla(c, vMundo), 1.);
@@ -130,7 +132,7 @@ function arbol(m, v, lu, [X, Y, Z], alto) {
     lu.push([X + Math.sin(a) * q, Y + y, Z + Math.cos(a) * q, 0.105, i % 3 ? COLORES[i % 5] : '#ffe2a0', 7]);
   }
 }
-function regalo(m, x, y, z, w, h, d, c, cinta, ry = 0) {
+export function regalo(m, x, y, z, w, h, d, c, cinta, ry = 0) {
   m.en({ x, y, z, ry }, () => {
     m.bloque(w, h, d, c, { y: h / 2, r: 0.05 }).bloque(w + 0.08, h * 0.22, d + 0.08, c, { y: h * 0.92, r: 0.04 });
     m.caja(w * 0.17, h + 0.1, d + 0.1, cinta, { y: h / 2 + 0.03 }).caja(w + 0.1, h + 0.1, d * 0.17, cinta, { y: h / 2 + 0.03 });
@@ -138,9 +140,25 @@ function regalo(m, x, y, z, w, h, d, c, cinta, ry = 0) {
     m.esfera(w * 0.085, cinta, { y: h + w * 0.12, n: 8 });
   });
 }
+/** La carita de un osito de barro. */
+function carita(m, R, fy, fz) {
+  m.en({ y: fy, z: fz, s: R }, () => {
+    m.esfera(1, '#fffaf2', { sx: 1.06, n: 18 });
+    for (const l of [-1, 1]) m.esfera(0.36, '#fffaf2', { x: 0.72 * l, y: 0.74, z: -0.05, sz: 0.6, n: 10 }).esfera(0.22, '#f3b9a4', { x: 0.72 * l, y: 0.72, z: 0.13, sz: 0.5, n: 8 }).esfera(0.13, '#24110f', { x: 0.37 * l, y: 0.1, z: 0.92, sy: 1.25, sz: 0.5, n: 8 }).esfera(0.17, '#f6b8a6', { x: 0.66 * l, y: -0.24, z: 0.72, sz: 0.4, n: 8 });
+    m.esfera(0.46, '#f7e6d2', { y: -0.27, z: 0.72, sy: 0.72, n: 12 }).esfera(0.17, '#3a211c', { y: -0.08, z: 1.14, sy: 0.72, sz: 0.6, n: 8 });
+  });
+}
+/** Una figura del nacimiento, de pie. Sin `cofia`, el manto le queda de capa. */
+export function figura(m, fx, fz, manto, tun, al, vuelve, { cofia = true, y = 0.16 } = {}) {
+  m.en({ x: fx, z: fz, y, ry: vuelve, s: al }, () => {
+    m.torno([[0, 0], [0.46, 0], [0.48, 0.12], [0.36, 0.62], [0.27, 0.86], [0, 0.9]], tun, { n: 18 });
+    m.torno(cofia ? [[0.44, 0.06], [0.52, 0.08], [0.44, 0.62], [0.34, 0.92], [0.44, 1.12], [0.47, 1.36], [0.36, 1.6], [0, 1.72]] : [[0.5, 0.04], [0.57, 0.06], [0.46, 0.62], [0.34, 0.9], [0.2, 0.98]], manto, { n: 20, z: -0.13 });
+    carita(m, 0.36, 1.2, 0.08);
+    for (const l of [-1, 1]) m.tubo([[0.36 * l, 0.74, 0], [0.3 * l, 0.6, 0.3], [0.1 * l, 0.64, 0.42]], 0.105, manto, { n: 8, tramos: 6 }).esfera(0.11, '#fffaf2', { x: 0.08 * l, y: 0.65, z: 0.44, n: 8 });
+  });
+}
 /** El nacimiento: un portal de palma con María, José, el Niño, el buey y la estrella. */
 function nacimiento(m, v, ve, x, y, z, ry, s) {
-  const P = '#ffdcb8';
   m.en({ x, y, z, ry, s }, () => v.en({ x, y, z, ry, s }, () => {
     m.bloque(5.0, 0.16, 2.9, '#caa36a', { y: 0.08, r: 0.06 });
     for (const [px, pz] of [[-2.1, -1.1], [2.1, -1.1], [-2.1, 1.0], [2.1, 1.0]]) m.cil(0.11, 0.09, 2.9, '#7a4b2c', { x: px, y: 1.55, z: pz, n: 8 });
@@ -157,25 +175,14 @@ function nacimiento(m, v, ve, x, y, z, ry, s) {
     }
     m.tubo([[-2.6, 4.0, 0], [2.6, 4.0, 0]], 0.13, '#b3853a', { n: 7, tramos: 2 });
     // Todos son ositos: María, José y el Niño.
-    const carita = (R, fy, fz) => m.en({ y: fy, z: fz, s: R }, () => {
-      m.esfera(1, '#fffaf2', { sx: 1.06, n: 18 });
-      for (const l of [-1, 1]) m.esfera(0.36, '#fffaf2', { x: 0.72 * l, y: 0.74, z: -0.05, sz: 0.6, n: 10 }).esfera(0.22, '#f3b9a4', { x: 0.72 * l, y: 0.72, z: 0.13, sz: 0.5, n: 8 }).esfera(0.13, '#24110f', { x: 0.37 * l, y: 0.1, z: 0.92, sy: 1.25, sz: 0.5, n: 8 }).esfera(0.17, '#f6b8a6', { x: 0.66 * l, y: -0.24, z: 0.72, sz: 0.4, n: 8 });
-      m.esfera(0.46, '#f7e6d2', { y: -0.27, z: 0.72, sy: 0.72, n: 12 }).esfera(0.17, '#3a211c', { y: -0.08, z: 1.14, sy: 0.72, sz: 0.6, n: 8 });
-    });
-    const figura = (fx, fz, manto, tun, al, vuelve) => m.en({ x: fx, z: fz, y: 0.16, ry: vuelve, s: al }, () => {
-      m.torno([[0, 0], [0.46, 0], [0.48, 0.12], [0.36, 0.62], [0.27, 0.86], [0, 0.9]], tun, { n: 18 });
-      m.torno([[0.44, 0.06], [0.52, 0.08], [0.44, 0.62], [0.34, 0.92], [0.44, 1.12], [0.47, 1.36], [0.36, 1.6], [0, 1.72]], manto, { n: 20, z: -0.13 });
-      carita(0.36, 1.2, 0.08);
-      for (const l of [-1, 1]) m.tubo([[0.36 * l, 0.74, 0], [0.3 * l, 0.6, 0.3], [0.1 * l, 0.64, 0.42]], 0.105, manto, { n: 8, tramos: 6 }).esfera(0.11, '#fffaf2', { x: 0.08 * l, y: 0.65, z: 0.44, n: 8 });
-    });
-    figura(-1.02, 0.02, '#3f7fd0', '#fff3e0', 1.12, 0.45);
-    figura(1.02, 0, '#8a5a34', '#c98d4b', 1.22, -0.45);
+    figura(m, -1.02, 0.02, '#3f7fd0', '#fff3e0', 1.12, 0.45);
+    figura(m, 1.02, 0, '#8a5a34', '#c98d4b', 1.22, -0.45);
     m.tubo([[1.62, 0.16, 0.45], [1.62, 1.75, 0.42], [1.5, 1.98, 0.42], [1.38, 1.82, 0.42]], 0.045, '#6b4022', { n: 6, tramos: 10 });
     // El Niño en su pesebre.
     m.en({ y: 0.16, z: 0.62 }, () => {
       for (const k of [-1, 1]) m.bloque(0.09, 0.8, 0.09, '#7a4b2c', { x: 0.36 * k, y: 0.26, rz: 0.55 }).bloque(0.09, 0.8, 0.09, '#7a4b2c', { x: 0.36 * k, y: 0.26, rz: -0.55 });
       m.pon(new T.SphereGeometry(1, 16, 8), '#f0cf6a', { y: 0.52, sx: 0.66, sy: 0.17, sz: 0.38 }).pon(new T.SphereGeometry(1, 14, 10), '#ffffff', { y: 0.67, x: 0.16, sx: 0.42, sy: 0.17, sz: 0.22 });
-      m.en({ x: -0.27, y: 0.76, rx: -0.35 }, () => carita(0.2, 0, 0));
+      m.en({ x: -0.27, y: 0.76, rx: -0.35 }, () => carita(m, 0.2, 0, 0));
     });
     // El buey, echado.
     m.en({ x: -1.62, y: 0.16, z: -0.5, ry: 0.7 }, () => {
@@ -286,8 +293,8 @@ export function navidad(pinos) {
   const [ax, ay, azz] = ARBOL, y = ay + 0.1;
   for (const [dx, dz, w, h, d, c, ci, ry] of [[-1.95, 1.3, 1.0, 0.8, 0.9, '#3f8fe0', '#fff1dc', 0.3], [-0.85, 2.05, 0.8, 0.95, 0.8, ROJO, ORO, -0.2], [0.45, 2.0, 1.2, 0.55, 0.85, '#fff1dc', ROJO, 0.12], [1.75, 1.45, 0.85, 0.85, 0.85, '#3aa06a', ORO, -0.5], [0.5, 2.05, 0.6, 0.5, 0.6, ORO, ROJO, 0.7]])
     regalo(m, ax + dx, dz === 2.05 && w === 0.6 ? y + 0.6 : y, azz + dz, w, h, d, c, ci, ry);
-  nacimiento(m, v, ve, -32.3, PISO, 111.2, -0.14, 0.78);
-  for (const [x, z, k] of [[-34.75, 111.6, 0.95], [-29.9, 111.2, 0.95], [-49.9, 98.6, 1.1], [-46.6, 98.9, 0.9], [-42.3, 99.4, 0.85], [-19.9, 97.4, 1.15], [-18.9, 100.2, 0.95]]) pascua(m, x, PISO, z, k, Math.round(x * -7));
+  nacimiento(m, v, ve, NACE[0], PISO, NACE[1], -0.14, 0.78);
+  for (const [x, z, k] of [[NACE[0] - 2.45, NACE[1] + 0.4, 0.95], [NACE[0] + 2.4, NACE[1], 0.95], [-49.9, 98.6, 1.1], [-46.6, 98.9, 0.9], [-42.3, 99.4, 0.85], [-19.9, 97.4, 1.15], [-18.9, 100.2, 0.95]]) pascua(m, x, PISO, z, k, Math.round(x * -7));
   // Los aleros con su tira de luces y las puertas con su corona.
   ALEROS.forEach(([a, b], i) => tira(m, lu, a, b, 0.07, 0.46, 0.1, i * 2));
   for (const [x, yy, z, ry] of PUERTAS) corona(m, x, yy, z, ry);
@@ -324,11 +331,11 @@ export function navidad(pinos) {
   const mr = new Modelo();
   regalo(mr, o.x - 3.1, o.y, o.z + 2.5, 1.15, 0.95, 1.0, ROJO, ORO, 0.25);
   regalo(mr, o.x + 1.9, o.y, o.z + 2.6, 1.0, 1.1, 0.95, '#2f9a62', '#fff1dc', -0.3);
-  const regalos = new T.Mesh(mr.geometria(), mate()), fuerza = { value: 0 }, ancho = { value: new T.Vector2(-165, 130) }, co = cohetes(fuerza, ancho), CONOS = [[-49.6, PISO, 110.6], [-41.2, PISO, 111.6], [-25.6, PISO, 109.2]], mv = new Modelo();
+  const regalos = new T.Mesh(mr.geometria(), mate()), fuerza = { value: 0 }, ancho = { value: new T.Vector2(-165, 130) }, co = cohetes(fuerza, ancho), CONOS = [[-49.6, PISO, 110.6], [-41.2, PISO, 111.6], [-32.4, PISO, 111.6]], mv = new Modelo();
   CONOS.forEach(([x, yy, z], i) => mv.torno([[0, 0], [0.24, 0], [0.24, 0.05], [0.07, 0.52], [0, 0.52]], (_x, py) => (Math.floor(py * 12) % 2 ? '#fff1dc' : ['#d9382f', '#2f8f5b', '#3f7fd0'][i]), { x, y: yy, z, n: 14 }));
   const conos = new T.Mesh(mv.geometria(), mate()), chispas = volcancitos(fuerza, CONOS.map(([x, yy, z]) => [x, yy + 0.52, z]));
   regalos.castShadow = true;
-  const menudo = luces(lu), brillos = halos([[-32.25, PISO + 1.75, 111.6, 2.5], [ax, ay + 4, azz + 1, 7.5]], '#ffc860', 0.42), rayos = destellos([[ax, ay + 10.1, azz, 5.2], [-32.3, PISO + 3.58, 111.4, 2.3]]);
+  const menudo = luces(lu), brillos = halos([[NACE[0] + 0.05, PISO + 1.75, NACE[1] + 0.4, 2.5], [ax, ay + 4, azz + 1, 7.5]], '#ffc860', 0.42), rayos = destellos([[ax, ay + 10.1, azz, 5.2], [NACE[0], PISO + 3.58, NACE[1] + 0.2, 2.3]]);
   G.add(quieto, luz, oro, menudo, brillos, rayos, regalos);
   G.traverse((h) => h.layers.set(1));
   // Las doce: los cohetes, que sí se reflejan en el lago, y los volcancitos de la plaza.

@@ -11,8 +11,10 @@ const permitido = () => conAmbiente() && !navigator.connection?.saveData && !rai
 const HORA = { noche: 'noche', amanecer: 'tarde', dia: 'dia', atardecer: 'tarde' };
 /** Lo que toca según el calendario (`cielo.js` lo deja en `<html>`). Los regalos de la cumbre llegan con los cohetes del 24 y se quedan el 25. */
 const delDia = () => {
-  const { festivo } = raiz.dataset, cohetes = raiz.hasAttribute('data-cohetes');
-  return { navidad: raiz.hasAttribute('data-navidad'), regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes };
+  const { festivo, turno } = raiz.dataset, cohetes = raiz.hasAttribute('data-cohetes'), md = window.libroCielo.dia().slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
+  // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
+  const fiestas = md >= '12-25' || md <= '01-06';
+  return { navidad: raiz.hasAttribute('data-navidad'), regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, turno, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null };
 };
 let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0;
 /** Los campamentos que se ven, de abajo arriba: el valor y su refugio en el 3D. */
@@ -160,7 +162,8 @@ function alDia() {
   valle.ponDia(delDia());
   valle.pausa(raiz.hasAttribute('data-escena-fuera') || raiz.hasAttribute('data-reposo'));
 }
-new MutationObserver(alDia).observe(raiz, { attributeFilter: ['data-cielo', 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-navidad', 'data-festivo', 'data-cohetes'] });
+new MutationObserver(alDia).observe(raiz, { attributeFilter: ['data-cielo', 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-navidad', 'data-festivo', 'data-cohetes', 'data-turno'] });
+window.addEventListener('libro:dia', alDia);
 new ResizeObserver(() => { cuadro = 0; valle?.mide(); }).observe(host);
 document.addEventListener('pointermove', (e) => {
   if (valle && e.pointerType === 'mouse') valle.raton((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
