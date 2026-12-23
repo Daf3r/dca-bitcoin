@@ -1,7 +1,8 @@
 # Próxima versión
 
 El 23 dic 2026 el dueño preguntó qué le faltaba a la app, dijo «eso será la nueva versión» y mandó lo que ya había a `main`. Después pidió una
-lista de ideas con bocetos y respondió **«todo aprobado»** a las 62 primeras. De la 63 a la 100 están propuestas y todavía sin respuesta.
+lista de ideas con bocetos y aprobó **las 100**: primero de la 1 a la 62 y después el resto («todas las ideas aprobadas, adelante, comencemos»). Las
+que se le ocurran a quien trabaje aquí se añaden al final de la lista y a la página de bocetos, para que las vaya viendo.
 
 **Orden**: primero que los ositos caminen de un lugar a otro (la 1) y hagan cosas juntos (la 2), porque casi todo lo demás se apoya en eso. Con calma:
 cada escena se termina, se mira por todos los lados y se prueba antes de empezar la siguiente.
@@ -12,7 +13,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - Informar sin recomendar (los gráficos), ningún dato antes de entrar (98) y nada de quién abrió la app ni cuándo (22).
 - La tele (19) se mide en la de verdad antes de empezar. El recorrido está en [pruebas-aparatos.md](pruebas-aparatos.md).
 
-## Aprobadas (1 a 62)
+## Las primeras (1 a 62)
 
 ### El pueblo vive
 
@@ -112,7 +113,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **61. Te voltean a ver**. Si dejas el ratón quieto cerca de alguien, levanta la vista y te saluda con la cabeza. Luego sigue en lo suyo.
 - **62. Cada quien con su maña**. La abuela busca la sombra a mediodía, el cartero se sacude los zapatos, la maestra se acomoda los lentes y el músico afina antes de tocar.
 
-## Propuestas (63 a 100)
+## La segunda tanda (63 a 100)
 
 ### La escena, con más rincones
 
