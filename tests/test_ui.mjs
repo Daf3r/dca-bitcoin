@@ -376,6 +376,14 @@ const PARTE = (() => {
 const REPARTO = PARTE && repartir(TITULOS, PARTE.de);
 let recorridos = 0, corridos = 0;
 /** Un bloque de pruebas: corre si es de esta parte (o si no hay partes) y dice cuánto tardó. */
+// `waitForFunction` no espera a una promesa: con `fetch` dentro seguía de largo sin mirar la respuesta. Aquí se pregunta hasta que esté.
+const cambiosVistos = (p) => p.evaluate(async () => {
+  for (let i = 0; i < 60; i++) {
+    if (/^2026-/.test((await (await fetch('/api/yo')).json()).cambios ?? '')) return;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error('«Qué hay de nuevo» no quedó marcado como visto');
+});
 async function bloque(fn) {
   const i = recorridos++;
   if (REPARTO && REPARTO.parte[i] !== PARTE.k) return;
@@ -2342,7 +2350,7 @@ try {
       const { ctx, p, consola } = await entrar(navegador, srv, ADMIN, { hora: 22 }, () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); } catch { /* sin almacenamiento */ } });
       // Una cuenta nueva no ve «Qué hay de nuevo» (no ha visto nada que haya cambiado): se marca sin avisar
       ok(!(await p.locator('#d-cambios[open]').count()), 'qué hay de nuevo: una cuenta nueva no ve el aviso');
-      await p.waitForFunction(() => fetch('/api/yo').then((r) => r.json()).then((j) => /^2026-/.test(j.cambios ?? '')), null, { timeout: 5000 });
+      await cambiosVistos(p);
       ok(true, 'qué hay de nuevo: y queda marcado como visto en silencio');
       await p.click('#cuenta-btn');
       await tocarAjuste(p, '#dc-historia-btn');
@@ -2374,7 +2382,7 @@ try {
       ok(cam.items >= 3 && cam.titulo === 'Qué hay de nuevo', `qué hay de nuevo: con una versión anterior sale con sus cambios (${cam.items})`);
       await p.click('#cam-ok');
       await p.waitForFunction(() => !document.getElementById('d-cambios').open, null, { timeout: 3000 });
-      await p.waitForFunction(() => fetch('/api/yo').then((r) => r.json()).then((j) => /^2026-/.test(j.cambios ?? '')), null, { timeout: 5000 });
+      await cambiosVistos(p);
       await p.reload({ waitUntil: 'networkidle' });
       await p.waitForTimeout(2500);
       ok(!(await p.locator('#d-cambios[open]').count()), 'qué hay de nuevo: una vez visto no vuelve');
