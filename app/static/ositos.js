@@ -5,8 +5,8 @@ const RETRATOS = {
   lee: { ancho: 239, navidad: 206, cumple: 192, sueno: 330 }, mochila: { ancho: 269 }, sobre: { ancho: 256 },
   saludan: { ancho: 582, navidad: 513, cumple: 477 }, confundido: { ancho: 311, navidad: 311, cumple: 293 },
   duerme: { ancho: 333, navidad: 315, cumple: 297 }, duermen: { ancho: 368, navidad: 368, cumple: 368 },
-  celebra: { ancho: 313, navidad: 278, cumple: 258 }, sella: { ancho: 309, navidad: 271, cumple: 252 },
-  cobija: { ancho: 279, navidad: 245 }, farolero: { ancho: 287, navidad: 254 }, invita: { ancho: 297, navidad: 262 },
+  celebra: { ancho: 315, navidad: 280, cumple: 260 }, sella: { ancho: 309, navidad: 271, cumple: 252 },
+  cobija: { ancho: 279, navidad: 245 }, farolero: { ancho: 280, navidad: 248 }, invita: { ancho: 287, navidad: 253 },
 };
 /** Los nombres, en el orden de la guía. */
 export const NOMBRES_OSITOS = Object.keys(RETRATOS);
