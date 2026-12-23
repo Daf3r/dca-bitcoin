@@ -22,12 +22,12 @@ const LADO = {
 /** El momento de la plaza de los turnos del calendario que se oyen. Es el mismo reparto de `valle3d/fuente` (`valle_3d.mjs` los compara);
  * hace falta aquí porque el valle dibujado no carga el 3D. */
 const DE_TURNO = {
-  'tp-posada': 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde', 'nb-tamales': 'tamales', 'n25-recalentado': 'recalentado',
+  'tp-posada': 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-foto': 'retrato', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde', 'nb-tamales': 'tamales', 'n25-recalentado': 'recalentado',
   misa: 'domingo', 'ag-misa': 'domingo', 'i12-iglesia': 'domingo', 'sr-ramos': 'ramos', 'sr-vuelta': 'ramos', 'ss-silencio': 'silencio', 'm10-mananitas': 'mananitas', 'm10-flores': 'mananitas', 'm10-visita': 'mananitas', 'm10-mesa': 'almuerzo',
   'ag-almuerzo': 'almuerzo', 'ag-elotes': 'elotes', 'n1-plaza': 'elotes', 'ag-plaza': 'baile', 'p14-farolitos': 'farolitos', 'vi-boda': 'boda', 'd-velitas': 'velitas', 'tp-atolada': 'atolada', 'tp-cuentos': 'cuentos', duerme: 'noche',
 };
 /** Con qué aire toca la guitarra; lo demás, suave. */
-const ALEGRE = new Set(['posada', 'cena', 'doce', 'finde', 'recalentado', 'mananitas', 'almuerzo', 'elotes', 'baile', 'farolitos', 'boda', 'aniversario', 'plaza', 'meta', 'musicos', 'cumple', 'amistad', 'pizza', 'moneda', 'cruz', 'mercado']);
+const ALEGRE = new Set(['posada', 'cena', 'doce', 'finde', 'retrato', 'recalentado', 'mananitas', 'almuerzo', 'elotes', 'baile', 'farolitos', 'boda', 'aniversario', 'plaza', 'meta', 'musicos', 'cumple', 'amistad', 'pizza', 'moneda', 'cruz', 'mercado']);
 /** Los ratos en que hay música aunque nadie diga si el músico está (en el valle dibujado no siempre se le ve). */
 const CON_MUSICA = new Set([...ALEGRE, 'misa', 'domingo', 'ramos', 'velitas', 'fresca', 'cuentos']);
 const CON_FUEGO = { pupusas: 1, tamales: 0.8, elotes: 1, abrigo: 1, calabiuza: 1, atolada: 0.8, fresco: 0.4 };

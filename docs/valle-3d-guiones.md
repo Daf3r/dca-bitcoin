@@ -315,6 +315,7 @@ La escena dibujada no las cuenta. Una fiesta, una visita o la lluvia de ese día
 | `cartas` | 9 de octubre, 8:00 a 13:00 | El correo: hoy hay carta para todos | que el cartero reciba una |
 | `calabiuza` | 1 de noviembre, 17:45 a 21:00 | Ayotes con luz y ayote en miel junto al fuego. Sin sangre ni sustos | la carreta de papel |
 | `musicos` | 22 de noviembre, 16:00 a 20:00 | Guitarra, tambor y dos parejas | más instrumentos |
+| `retrato` | 31 de diciembre, 15:30 a 17:45 | La foto de fin de año: dos filas sobre una tarima, el letrero con el año y el fotógrafo que corre a su hueco antes del destello. Cuatro repartos que se turnan ([469](campamentos/469-la-foto-de-fin-de-ano.md)) | que salgan el perro y el gato |
 | `aniversario` | 23 de diciembre, 7:00 a 18:30 y 20:00 a 22:00 (en medio, la posada) | Una pareja vestida de fiesta (`dama` y `galan`) baila un vals frente al corazón de rosas; cada 24 s se detiene y se abraza de cara a la plaza, y todos aplauden. Guitarra, pétalos y banderines | un ramo que se entrega; otras fechas de la familia |
 
 ## Las fotos de las tarjetas
@@ -332,6 +333,7 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 | `recuerdo-*` | Primera compra, campamento, mirador, racha, lluvia, bosque y carta | que salga quien firmó la carta |
 | `fondo-*`, `mirador-*`, `luces` | El valle entero a cinco luces, para guardar como fondo, y lo que pasa la tele | uno por fiesta |
 | `lugar-*`, `vivo-*`, `visita-*` | Los seis lugares de «Próxima parada», a cuatro horas y en Navidad; lo que se mueve en cada uno y los tres osos de visita | que cambien con la lluvia |
+| `ano-0` a `ano-3` | La foto de fin de año en sus cuatro repartos, con el letrero en blanco | una por estación del año |
 | `fauna-*`, `especies` | Los quince animales del cuaderno, cada uno en su rincón | cada uno con su cría |
 | `paseo-1` a `-4` | El paseo nocturno: luces en el prado, el tejado entre pinos, la cabaña y el tecolote | un segundo paseo por la laguna |
 | `bosque-<etapa>-<dia o noche>`, `pino-*` | «Dos años en el valle»: el refugio crece y cada mes con compras es un pino | que asomen animales |

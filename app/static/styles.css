@@ -17216,4 +17216,49 @@ html[data-cielo="noche"] [class*="foto-lugar-"] { background-color: #1c3558; }
   #d-grabado > .gb-acciones { grid-area:2/2; flex-direction:column; align-items:stretch; justify-content:flex-end; }
   #d-cartas #cl-arte { position:sticky; top:4px; margin:0 auto; }
 }
+/* 469 · La foto de fin de año: marcos de madera en la pared de Historia, uno por diciembre, y la foto en grande para guardarla. */
+.foto-ano-0 { background-image: url("foto-ano-0.webp"); } .foto-ano-1 { background-image: url("foto-ano-1.webp"); }
+.foto-ano-2 { background-image: url("foto-ano-2.webp"); } .foto-ano-3 { background-image: url("foto-ano-3.webp"); }
+.foto-ano-0-grande { background-image: url("foto-ano-0-grande.webp"); } .foto-ano-1-grande { background-image: url("foto-ano-1-grande.webp"); }
+.foto-ano-2-grande { background-image: url("foto-ano-2-grande.webp"); } .foto-ano-3-grande { background-image: url("foto-ano-3-grande.webp"); }
+.dh-fotos { margin: 0 0 16px; padding: 16px var(--tarjeta-relleno) 18px; border-radius: var(--tarjeta-radio); min-height: 5.4rem;
+  background-color: var(--s1); background-image: var(--velo-tarjeta); box-shadow: inset 0 1px 0 var(--filo), var(--sombra); }
+.historia-pg .dh-fotos h3 { margin: 0; font: 500 1.25rem/1.2 var(--serif); color: var(--txt); }
+.fda-cab p { margin: 3px 0 0; font-size: 0.9375rem; line-height: 1.45; color: var(--txt2); }
+.dh-fotos[data-sola] { display: flex; align-items: center; gap: 14px; }
+.fda-camara { width: 3rem; flex: none; }
+.fda-pared { display: flex; gap: 16px; margin: 14px calc(-1 * var(--tarjeta-relleno)) -8px; padding: 2px var(--tarjeta-relleno) 12px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: var(--tarjeta-relleno); }
+.fda-pared li { flex: 1 0 min(15rem, 68vw); max-width: 15rem; scroll-snap-align: start; text-align: center; }
+.fda-pared b { display: block; margin-top: 8px; font: 600 1rem/1.2 var(--serif); color: var(--txt); font-variant-numeric: lining-nums; }
+.fda-marco { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 10.4; min-height: 0; margin: 0; padding: 7px; border: 7px solid #8a5230; border-color: #a5683c #7f4a2a #6d3e22 #96592f; border-radius: 6px; background: #fff6e4;
+  box-shadow: 0 6px 14px rgb(20 12 4 / .28), inset 0 0 0 1px rgb(60 30 10 / .25); overflow: hidden; }
+button.fda-marco:hover { background: #fffdf6; }
+.fda-foto { display: block; width: 100%; height: 100%; background-size: cover; background-position: 50% 50%; }
+.fda-foto text { font-family: var(--serif); font-weight: 700; fill: #b5472f; font-variant-numeric: lining-nums; }
+.fda-espera .fda-marco { border-style: dashed; border-color: var(--s3); background: var(--s2); box-shadow: none; }
+.fda-espera b { color: var(--txt2); }
+#d-foto-ano { width: min(76rem, calc(100vw - 24px), calc((100dvh - 210px) * 1.6)); min-width: min(20rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: clamp(12px, 2vw, 24px); overscroll-behavior: contain; }
+#d-foto-ano .dt-cab { margin-bottom: 12px; }
+#fda-t { margin: 0; font: 600 1.4rem/1.1 var(--serif); font-variant-numeric: lining-nums; }
+.fda-grande { aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; background: #6cc3d2; }
+.fda-pie { display: flex; align-items: center; gap: 8px 14px; margin-top: 12px; }
+.fda-pie p { flex: 1; margin: 0; font-size: 0.9375rem; line-height: 1.4; color: var(--txt2); }
+.fda-guarda { min-height: var(--toque); padding: 8px 24px; border: 0; border-radius: 24px; background: #ff983d; color: #231405; font: 690 1rem/1.2 var(--sans); cursor: pointer; }
+.fda-guarda[aria-busy] { cursor: progress; }
+.fda-pasos { display: flex; gap: 6px; }
+.fda-pasos[hidden] { display: none; }
+.fda-pasos button:disabled { opacity: .4; }
+@media (min-width: 1000px) { .fda-pared li { flex-basis: 10.8rem; } }
+@media (max-width: 699px) { .fda-espera { display: none; } }
+@media (max-height: 520px) and (min-width: 560px) {
+  #d-foto-ano { width: min(54rem, 94vw); padding: 12px 14px; }
+  #d-foto-ano[open] { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(11rem, 1fr); grid-template-rows: auto 1fr; column-gap: 16px; }
+  #d-foto-ano .dt-cab { grid-area: 1 / 2; margin: 0; flex-wrap: wrap; }
+  .fda-grande { grid-area: 1 / 1 / 3 / 2; align-self: center; }
+  .fda-pie { grid-area: 2 / 2; flex-wrap: wrap; align-content: flex-end; margin: 0; }
+  .fda-pie p { order: -1; flex: 1 0 100%; }
+  .fda-guarda { flex: 1; padding-inline: 12px; }
+}
+@media (max-width: 480px) { .fda-pie { flex-wrap: wrap; } .fda-pie p { order: -1; flex: 1 0 100%; text-align: center; } .fda-guarda { flex: 1; } }
+
 :root { --fin-estilos: 1; }

@@ -21,6 +21,8 @@ FOTOS = {
     **{f'cima-{k}': (72, 1.1 if 'noche' in k else 1, 1, None) for k in 'dia tarde noche lluvia navidad navidad-tarde navidad-noche'.split()},
     **{f'album-{k}': (72, 1.1 if k == 'noche' else 1, 1, None) for k in 'oro tarde lluvia noche'.split()},
     'arbol': (72, 1, 1, None),
+    # La foto de fin de año: a tamaño completo para guardarla; su miniatura sale de la misma (abajo).
+    **{f'ano-{i}': (78, 1, 1.02, (8, 0, 1912, 1190)) for i in range(4)},
     # Las postales de la familia: a tamaño completo, porque se guardan.
     'familia-flor': (76, 1, 1, None), 'familia-lluvia': (76, 1, 1, None), 'familia-luz': (76, 1.14, 1.02, None),
     'medalla-dia': (72, 1, 1, None), 'medalla-noche': (72, 1.1, 1.02, None), 'cert': (74, 1, 1, None),
@@ -56,6 +58,9 @@ for nombre, (calidad, luz, color, corte) in FOTOS.items():
     if nombre == 'recuerdo-lluvia':
         foto = Image.blend(foto, Image.new('RGB', foto.size, '#3f6f86'), .2)
     foto = foto.crop(corte) if corte else foto
+    if nombre.startswith('ano-'):
+        foto.resize((640, 400), Image.LANCZOS).save(os.path.join(APP, f'foto-{nombre}.webp'), quality=76, method=6)
+        nombre += '-grande'
     foto.save(os.path.join(APP, f'foto-{nombre}.webp'), quality=calidad, method=6)
     print(nombre, foto.size)
 

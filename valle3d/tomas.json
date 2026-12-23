@@ -85,5 +85,9 @@
   {"nombre": "foto-mas-alto-noche", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "junto": "osos", "p": [1.6, 4.4, 20], "o": [0.2, 6.1, 0], "fov": 40, "horas": ["noche"]}},
   {"nombre": "foto-prado-dia", "an": 1280, "al": 360, "dia": {}, "foto": {"t": 6, "p": [-125, 4, 78], "o": [-150.6, 6.2, 0], "fov": 15.6, "horas": ["dia"], "altitud": 0.62, "reparto": {"sin": "todos", "vacio": true}}},
   {"nombre": "foto-prado-tarde", "an": 1280, "al": 360, "dia": {}, "foto": {"t": 6, "p": [-125, 4, 78], "o": [-150.6, 6.2, 0], "fov": 15.6, "horas": ["tarde"], "altitud": 0.62, "reparto": {"sin": "todos", "vacio": true}}},
-  {"nombre": "foto-prado-noche", "an": 1280, "al": 360, "dia": {}, "foto": {"t": 6, "p": [-125, 4, 78], "o": [-150.6, 6.2, 0], "fov": 15.6, "horas": ["noche"], "altitud": 0.62, "reparto": {"sin": "todos", "vacio": true}}}
+  {"nombre": "foto-prado-noche", "an": 1280, "al": 360, "dia": {}, "foto": {"t": 6, "p": [-125, 4, 78], "o": [-150.6, 6.2, 0], "fov": 15.6, "horas": ["noche"], "altitud": 0.62, "reparto": {"sin": "todos", "vacio": true}}},
+{"nombre":"foto-ano-0","an":1920,"al":1420,"dia":{"navidad":true,"turno":"f31-foto","anio":"2024 frente"},"foto":{"t":13,"p":[-34.6,3.6,117.4],"o":[-34.6,3.5,102],"fov":52.6,"horas":["dia"],"altitud":0.62,"reparto":{"osos":[],"cosas":[],"sin":["tu"]}}},
+{"nombre":"foto-ano-1","an":1920,"al":1420,"dia":{"navidad":true,"turno":"f31-foto","anio":"2025 frente"},"foto":{"t":13,"p":[-34.6,3.6,117.4],"o":[-34.6,3.5,102],"fov":52.6,"horas":["dia"],"altitud":0.62,"reparto":{"osos":[],"cosas":[],"sin":["tu"]}}},
+{"nombre":"foto-ano-2","an":1920,"al":1420,"dia":{"navidad":true,"turno":"f31-foto","anio":"2026 frente"},"foto":{"t":13,"p":[-34.6,3.6,117.4],"o":[-34.6,3.5,102],"fov":52.6,"horas":["dia"],"altitud":0.62,"reparto":{"osos":[],"cosas":[],"sin":["tu"]}}},
+{"nombre":"foto-ano-3","an":1920,"al":1420,"dia":{"navidad":true,"turno":"f31-foto","anio":"2027 frente"},"foto":{"t":13,"p":[-34.6,3.6,117.4],"o":[-34.6,3.5,102],"fov":52.6,"horas":["dia"],"altitud":0.62,"reparto":{"osos":[],"cosas":[],"sin":["tu"]}}}
 ]

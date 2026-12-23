@@ -19,7 +19,7 @@ export function diaDelValle({ fauna = '', traje, cumple = false } = {}) {
     fauna, traje, animal: C.animalDelPueblo(C.dia(), C.hora()), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
     navidad: raiz.hasAttribute('data-navidad'), regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
-    turno: momentoDelDia(turno, C.dia(), C.hora(), cumple), animo: animo ?? '', meta: fiestaHito ?? '', flor: raiz.dataset.flor ?? '',
+    turno: momentoDelDia(turno, C.dia(), C.hora(), cumple), animo: animo ?? '', meta: fiestaHito ?? '', flor: raiz.dataset.flor ?? '', anio: C.dia().slice(0, 4),
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(C.dia()), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(C.dia(), C.hora()).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
     tiempo: tiempoDelValle(raiz.dataset, C.marNiebla(C.hora(), C.dia())), luna: C.faseLunar(),
@@ -115,6 +115,7 @@ export const MOMENTOS = {
   telescopio: ['Noche de telescopio', 'Sin luna se ven más estrellas. Se mira por turnos.'],
   globos: ['Un globo para cada quien', 'El truco está en no soltarlo.'],
   fotografo: ['La foto del pueblo', 'Quietos, sonrían… y uno que parpadeó.'],
+  retrato: ['La foto de fin de año', 'El fotógrafo la pone a contar y corre a su lugar. Siempre hay alguien que parpadea.'],
   boda: ['Hay boda', 'Los novios bajo el arco de flores, y papelillos para todos.'],
   aniversario: ['Hoy hay aniversario', 'Un vals frente al corazón de rosas, y la plaza entera aplaude.'],
   genesis: ['El primer bloque', 'Un 3 de enero, en 2009, empezó la cadena. La osezna señala los tres primeros eslabones.'],

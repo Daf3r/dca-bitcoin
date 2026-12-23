@@ -20,6 +20,8 @@ assert.equal(momentoDelDia('siesta', '2027-03-02', 13), 'siesta');
 assert.equal(momentoDelDia('fresca', '2027-03-02', 17, true), 'cumple');
 assert.equal(momentoDelDia('siesta', '2027-03-02', 13, true), 'siesta', 'el pastel, por la tarde');
 assert.equal(momentoDelDia('tp-lluvia', '2027-03-02', 17, true), 'tp-lluvia');
+assert.deepEqual([15.4, 15.5, 17.7].map((h) => momentoDelDia('f31-estreno', '2026-12-31', h)), ['f31-estreno', 'f31-foto', 'f31-foto'], 'la foto de fin de año, desde las tres y media');
+assert.equal(momentoDelDia('f31-cena', '2026-12-31', 18), 'f31-cena');
 const seco = tiempoDelValle({ tiempo: 'despejado', viento: 'calma', arcos: '0', suelo: '' });
 assert.ok(seco.lluvia === 0 && seco.gris === 0 && seco.charcos === 0 && seco.arco === 0);
 const agua = tiempoDelValle({ tiempo: 'aguacero', viento: 'fuerte', arcos: '0', suelo: 'saltos' });
