@@ -27,6 +27,8 @@ FOTOS = {
     'familia-flor': (76, 1, 1, None), 'familia-lluvia': (76, 1, 1, None), 'familia-luz': (76, 1.14, 1.02, None),
     'medalla-dia': (72, 1, 1, None), 'medalla-noche': (72, 1.1, 1.02, None), 'cert': (74, 1, 1, None),
     'baul': (74, 1, 1.02, None),
+    # «Todo de un vistazo» sin 3D: la misma franja que enseña la cámara (483).
+    'franja-dia': (72, 1, 1, None), 'franja-tarde': (72, 1.04, 1, None), 'franja-noche': (72, 1.14, 1.02, None),
     **{f'recibo-{k}': (72, 1, 1, None) for k in 'compra venta traslado'.split()},
     **{f'estacion-{k}': (74, 1.1 if k == 'diciembre' else 1, 1, None) for k in 'flor lluvia viento diciembre'.split()},
     'guia-dia': (72, 1, 1, None), 'guia-tarde': (72, 1, 1, None), 'guia-noche': (72, 1.1, 1.02, None),
