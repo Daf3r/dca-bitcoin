@@ -1732,7 +1732,8 @@ new IntersectionObserver(entradas=>{
   dibujarRecuerdos();
 }).observe(portadaLinea);
 
-// 469 · La pared de fotos se pide al llegar a ella, y se vuelve a mirar cada vez que asoma: el 31, a las tres y media, cambia sola.
+// 469 · La pared de fotos se pide al entrar en Historia, bastante antes de llegar a ella: al colgarse crece, y si creciera a la vista empujaría lo
+// de abajo. Se vuelve a mirar cada vez que asoma: el 31, a las tres y media, cambia sola.
 const paredFotos=$('dh-fotos');
 async function colgarFotos() {
   if(!paredFotos.hasAttribute('data-visible') || !R.nCompras)return;
@@ -1746,7 +1747,7 @@ async function colgarFotos() {
 new IntersectionObserver(entradas=>{
   paredFotos.toggleAttribute('data-visible',entradas.at(-1).isIntersecting);
   colgarFotos();
-},{rootMargin:'300px 0px'}).observe(paredFotos);
+},{rootMargin:'4000px 0px'}).observe(paredFotos);
 
 function colocarRecuerdos(eventos) {
   // La plantilla inicial nunca contiene datos. Al cambiar de libro se

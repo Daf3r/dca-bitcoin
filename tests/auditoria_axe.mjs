@@ -798,7 +798,9 @@ try {
       await auditar(p, `medidas de los aparatos ${esquema}`);
       await p.click('#sis-med-borrar'); await p.waitForTimeout(200);
       await auditar(p, `borrar las medidas, segundo toque ${esquema}`);
-      await p.click('#sis-med-borrar'); await p.waitForFunction(() => /Aún no hay medidas/.test(document.getElementById('sis-med').textContent), null, { timeout: 5000 });
+      // El «Sí, borrar» se desarma a los 6 s y la revisión de arriba puede tardar más: si ya se desarmó, se vuelve a pedir y se confirma de seguido.
+      await p.evaluate(() => { const b = document.getElementById('sis-med-borrar'); if (!b.dataset.confirmar) b.click(); b.click(); });
+      await p.waitForFunction(() => /Aún no hay medidas/.test(document.getElementById('sis-med').textContent), null, { timeout: 5000 });
       await auditar(p, `medidas de los aparatos, vacía ${esquema}`);
       await ctx.close();
     }

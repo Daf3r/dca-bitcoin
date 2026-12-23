@@ -9892,6 +9892,7 @@ try {
         if (w < 700) ok(g.fila && g.bajoLectura && g.sobreDibujo && g.desborde === 0, `64·313 ${w}: el rango a la izquierda y «Ampliar» a la derecha, bajo la lectura y pegados al dibujo (${JSON.stringify(g)})`);
         else ok(g.junto && g.desborde === 0, `64·313 ${w}: en escritorio el rango sigue junto al título (${JSON.stringify(g)})`);
         // El tabulador sigue lo que se ve: el último rango, «Ampliar», «Medir» (campamento 474) y el gráfico
+        await r.p.waitForSelector('#g-medir:not([hidden])'); // llega con el histórico del precio
         await r.p.focus('#rangos button[data-r="0"]');
         const orden = [];
         for (let k = 0; k < 3; k++) { await r.p.keyboard.press('Tab'); orden.push(await r.p.evaluate(() => document.activeElement.id)); }
