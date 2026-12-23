@@ -1,6 +1,7 @@
 // El estudio: un oso solo, con fondo transparente, para retratos (el farolero de la barra, la portada de «Tu cuenta») y para revisar
 // manos y movimientos. No entra en la app: `node retratos.mjs`.
 import * as T from 'three';
+import { animal } from './animales.js';
 import { calidad, grosor, oso, QUIENES } from './osos.js';
 import { U } from './materiales.js';
 
@@ -34,7 +35,7 @@ const hechos = new Map();
 const dame = (quien, fase, prendas = []) => {
   const k = quien + fase + prendas.join();
   if (!hechos.has(k)) {
-    const o = oso(quien, { alto: 100 * K, fase });
+    const o = quien.startsWith('animal:') ? animal(quien.slice(7), { alto: 100 * K, fase }) : oso(quien, { alto: 100 * K, fase });
     for (const p of prendas) o.viste(...[p].flat());
     hechos.set(k, o);
   }

@@ -1,0 +1,185 @@
+// El teleférico: de la orilla de la laguna al hombro de la montaña, por la ladera de la derecha, donde el cable no cruza el sendero, el río
+// ni un rótulo. Van dos cabinas a la vez: mientras una sube, la otra baja.
+import * as T from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { brillo, halos } from './camino.js';
+import { mate } from './materiales.js';
+import { estatua, pielYLinea } from './osos.js';
+import { altura } from './terreno.js';
+import { mezcla, Modelo, paso } from './util.js';
+
+const ABAJO = [51.2, 64.6], ARRIBA = [39.2, 31.6], DX = ABAJO[0] - ARRIBA[0], DZ = ABAJO[1] - ARRIBA[1], LARGO = Math.hypot(DX, DZ), RUMBO = Math.atan2(DX, DZ);
+/** Del pie (0) a lo alto (1), con `l` metros hacia un lado. */
+const enLinea = (u, l = 0) => [ABAJO[0] - DX * u + (DZ / LARGO) * l, ABAJO[1] - DZ * u - (DX / LARGO) * l];
+/** Distancia en planta al cable: ahí no crece nada alto. */
+export const alCable = (x, z) => { const u = Math.min(1.1, Math.max(-0.1, ((ABAJO[0] - x) * DX + (ABAJO[1] - z) * DZ) / LARGO ** 2)), [a, b] = enLinea(u); return Math.hypot(x - a, z - b); };
+
+/** ¿Estorba ahí algo de `r` metros de radio y `alto` de alto? Lo de debajo del cable y lo que taparía una estación desde la portada. */
+export function estorba(x, _y, z, r, alto) {
+  if (alCable(x, z) < (alto > 1.6 ? 2.9 : 0) + r) return true;
+  const frente = alto > 1.6 ? 1.2 : 0.4;
+  return [[ABAJO, 9], [ARRIBA, 10]].some(([[a, b], delante]) => { const d = z - b; return d > -4.5 && d < delante && Math.abs(x - a * (1 - d / 190)) < 4.4 + r * frente && Math.hypot(x - a, d) < (alto > 1.6 ? delante + 2 : 4.6) + r; });
+}
+
+const LADO = 1.62, CAE = 3.9, PISO_A = altura(...ABAJO) + 1.15, PISO_B = altura(...enLinea(1.05)) + 0.35;
+/** Los apoyos del cable: [cuánto del recorrido, altura]. Los dos de los extremos son las poleas de cada estación. */
+const APOYOS = [[0, PISO_A + CAE + 0.1], ...[0.41, 0.73].map((u) => [u, altura(...enLinea(u)) + 7.9]), [1, PISO_B + CAE + 0.1]];
+function cable(u, l) {
+  let i = 1;
+  while (i < APOYOS.length - 1 && APOYOS[i][0] < u) i++;
+  const [a, ya] = APOYOS[i - 1], [b, yb] = APOYOS[i], t = (u - a) / (b - a), [x, z] = enLinea(u, l);
+  return new T.Vector3(x, mezcla(ya, yb, t) - 4 * t * (1 - t) * (b - a) * LARGO * 0.035, z);
+}
+export const ESTACION = new T.Vector3(ARRIBA[0], PISO_B, ARRIBA[1]);
+
+const MAD = '#a9683a', MADO = '#6e4026', TEJA = '#1d7f80', FIERRO = '#2b3f4c', CREMA = '#fff4de', ROJO = '#dd4a34';
+/** Una estación, con la salida de las cabinas hacia -z. `suelo(x, z)` da la altura del terreno bajo ella, desde su piso. */
+function estacion(m, v, suelo, piedra) {
+  const W = 6.4, z0 = -3.5, z1 = 2.7, zm = (z0 + z1) / 2, L = z1 - z0;
+  if (piedra) {
+    const y0 = Math.min(suelo(-W / 2, z1), suelo(W / 2, z1), suelo(0, z1)) - 0.4;
+    m.bloque(W, -y0 - 0.2, L, ['#8f9ea2', '#b9c0b8'], { y: (y0 - 0.2) / 2, z: zm, r: 0.12 });
+    // Sillares sueltos en la cara de enfrente.
+    for (let i = 0; i < 9; i++) m.bloque(0.72 + (i % 3) * 0.16, 0.34, 0.08, i % 2 ? '#a5b0b0' : '#c9ccc0', { x: -2.6 + (i % 5) * 1.3 + (i > 4 ? 0.5 : 0), y: -0.62 - (i > 4 ? 0.62 : 0), z: z1 + 0.02, r: 0.03 });
+  } else for (const x of [-W / 2 + 0.3, 0, W / 2 - 0.3]) for (const z of [z0 + 0.3, zm, z1 - 0.3]) {
+    const y = Math.min(suelo(x, z) - 0.5, -0.3);
+    m.bloque(0.34, -y, 0.34, MADO, { x, y: y / 2, z, r: 0.05 });
+  }
+  if (!piedra) for (const z of [z0 + 0.3]) for (const s of [-1, 1]) {
+    // Las crucetas de los pilotes, solo donde hay altura.
+    const h = -suelo(s * 1.45, z);
+    if (h > 0.9) for (const g of [-1, 1]) m.bloque(Math.hypot(2.9, h * 0.8), 0.16, 0.14, MADO, { x: s * 1.45, y: -h * 0.5, z: z - 0.1, rz: g * Math.atan2(h * 0.8, 2.9), r: 0.03 });
+  }
+  // El andén, de tablas, con su canto.
+  m.bloque(W + 0.3, 0.2, L + 0.3, MADO, { y: -0.12, z: zm, r: 0.05 });
+  for (let i = 0; i < 12; i++) m.bloque(W + 0.1, 0.08, L / 12 - 0.04, i % 2 ? '#c98f56' : '#d5a068', { y: 0.02, z: z0 + (i + 0.5) * (L / 12), r: 0.02 });
+  // Barandas a los lados; por enfrente queda libre el paso de las cabinas.
+  const baranda = (a, b) => {
+    const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.1));
+    for (let i = 0; i <= n; i++) m.bloque(0.13, 0.95, 0.13, MAD, { x: mezcla(a[0], b[0], i / n), y: 0.48, z: mezcla(a[1], b[1], i / n), r: 0.03 });
+    for (const y of [0.52, 0.94]) m.bloque(Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.1, 0.09, 0.12, MAD, { x: (a[0] + b[0]) / 2, y, z: (a[1] + b[1]) / 2, ry: Math.atan2(a[1] - b[1], b[0] - a[0]), r: 0.03 });
+  };
+  for (const s of [-1, 1]) baranda([s * (W / 2 - 0.1), z0 + 0.1], [s * (W / 2 - 0.1), z1 - 0.1]);
+  // El techo a dos aguas sobre la polea.
+  const H = CAE + 1.35, tz = 0.95, tl = 4.1;
+  for (const s of [-1, 1]) for (const z of [-0.75, 2.5]) m.bloque(0.32, H + 0.2, 0.32, MAD, { x: s * 2.95, y: (H + 0.2) / 2, z, r: 0.05 }).bloque(0.5, 0.26, 0.5, MADO, { x: s * 2.95, y: 0.16, z, r: 0.05 });
+  for (const z of [-0.75, 2.5]) {
+    m.bloque(6.5, 0.3, 0.26, MADO, { y: H, z, r: 0.05 });
+    for (const s of [-1, 1]) m.bloque(1.1, 0.18, 0.18, MADO, { x: s * 2.55, y: H - 0.5, z, rz: -s * 0.8, r: 0.03 });
+    // El frontón, de tablas claras, con su montaña.
+    const f = new T.Shape().moveTo(-3.1, 0).lineTo(3.1, 0).lineTo(0, 1.72).lineTo(-3.1, 0);
+    m.placa(f, 0.12, '#f4dfb6', { y: H + 0.12, z: z - 0.06 });
+  }
+  for (const k of [-1, 1]) {
+    const z = k > 0 ? 2.6 : -0.86, a = new T.Shape().moveTo(-1.02, 0).lineTo(-0.3, 0.98).lineTo(0.06, 0.52).lineTo(0.36, 0.82).lineTo(1.02, 0).lineTo(-1.02, 0), b = new T.Shape().moveTo(-0.53, 0.66).lineTo(-0.3, 0.98).lineTo(-0.06, 0.67).lineTo(-0.22, 0.74).lineTo(-0.34, 0.6).lineTo(-0.53, 0.66);
+    m.placa(a, 0.05, TEJA, { y: H + 0.24, z: z - (k > 0 ? 0 : 0.05) }).placa(b, 0.03, CREMA, { y: H + 0.24, z: z + (k > 0 ? 0.05 : -0.08) });
+  }
+  const falda = Math.hypot(3.7, 2.05), incl = Math.atan2(2.05, 3.7);
+  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) {
+    // Cinco hiladas que se montan, como las tejas de la torre.
+    const q = (i + 0.5) / 5;
+    m.bloque(falda / 5 + 0.14, 0.15, tl + 0.5, i % 2 ? '#1a7274' : '#23908f', { x: s * (3.75 - 3.7 * q), y: H + 0.02 + 2.05 * q, z: tz - 0.08, rz: -s * incl, r: 0.04 });
+  }
+  m.bloque(0.42, 0.24, tl + 0.7, '#125a5e', { y: H + 2.12, z: tz - 0.08, r: 0.08 });
+  // La polea, con sus rayos, y el eje que baja del techo.
+  m.pon(new T.TorusGeometry(LADO, 0.13, 8, 40), FIERRO, { y: CAE + 0.1, z: 0.8, rx: Math.PI / 2 });
+  for (let i = 0; i < 4; i++) m.bloque(LADO * 2, 0.1, 0.14, '#4b6472', { y: CAE + 0.1, z: 0.8, ry: (i * Math.PI) / 4, r: 0.03 });
+  m.cil(0.24, 0.24, 1.6, '#e0a23c', { y: CAE + 0.6, z: 0.8, n: 14 });
+  // Un farol colgado de la viga.
+  m.cil(0.02, 0.02, 0.5, FIERRO, { x: 2.1, y: H - 0.36, z: 2.62, n: 6 }).cil(0.2, 0.07, 0.16, FIERRO, { x: 2.1, y: H - 0.62, z: 2.62, n: 12 });
+  v.esfera(0.17, '#fff3d0', { x: 2.1, y: H - 0.8, z: 2.62, n: 12 });
+  return [2.1, H - 0.8, 2.62];
+}
+/** Una torre: dos patas que se juntan, travesaños y la cruz con sus poleas. */
+function torre(m, u, y0) {
+  const y = APOYOS[u][1] - y0, C = '#c9553a';
+  for (const s of [-1, 1]) for (const z of [-0.62, 0.62]) {
+    const b = new T.Vector3(s * 0.86, -0.7, z * 1.5), a = new T.Vector3(s * 0.2, y + 0.5, z * 0.36);
+    m.tubo([b.toArray(), a.toArray()], 0.12, C, { n: 7, tramos: 2 });
+  }
+  for (let i = 1; i < 6; i++) {
+    const t = i / 6.4, w = mezcla(0.86, 0.2, t) * 2, d = mezcla(0.93, 0.22, t) * 2, h = mezcla(-0.7, y + 0.5, t);
+    for (const s of [-1, 1]) m.bloque(w + 0.1, 0.1, 0.1, C, { y: h, z: (d / 2) * s, r: 0.02 }).bloque(0.1, 0.1, d + 0.1, C, { x: (w / 2) * s, y: h, r: 0.02 });
+    if (i < 6) for (const s of [-1, 1]) m.tubo([[-w / 2, h, (d / 2) * s], [w * 0.4, h + (y + 1.2) / 6.4, (d / 2) * 0.84 * s]], 0.05, '#a8432e', { n: 6, tramos: 2 });
+  }
+  m.bloque(LADO * 2 + 0.9, 0.3, 0.4, C, { y: y + 0.62, r: 0.06 }).cil(0.2, 0.02, 0.5, '#f0b94e', { y: y + 1.0, n: 12 });
+  for (const s of [-1, 1]) {
+    m.bloque(0.12, 0.5, 0.12, FIERRO, { x: s * (LADO + 0.24), y: y + 0.32, r: 0.03 });
+    for (const z of [-0.3, 0.3]) m.cil(0.17, 0.17, 0.12, FIERRO, { x: s * (LADO + 0.12), y: y - 0.02, z, rz: Math.PI / 2, n: 16 });
+    m.bloque(0.08, 0.1, 0.8, '#4b6472', { x: s * (LADO + 0.2), y: y + 0.06, r: 0.02 });
+  }
+  m.bloque(2.5, 1.2, 2.6, '#aab3ae', { y: -0.72, r: 0.14 });
+}
+/** La cabina cuelga del origen, que es el cable. */
+function cabina(color, oscuro, quienes) {
+  const m = new Modelo(), v = new Modelo(), W = 2.5, D = 2.3, y0 = -CAE + 0.12, y1 = y0 + 1.02, y2 = y1 + 0.98;
+  // El carro con sus dos ruedas y el brazo, que baja por fuera y entra al centro del techo.
+  m.bloque(0.2, 0.26, 1.0, FIERRO, { y: 0.12, r: 0.06 });
+  for (const z of [-0.36, 0.36]) m.cil(0.18, 0.18, 0.14, '#4b6472', { y: 0.1, z, rz: Math.PI / 2, n: 16 });
+  m.tubo([[0, 0.06, 0], [0, -0.5, 0], [0, y2 + 0.36, 0]], 0.085, FIERRO, { n: 9, tramos: 4 }).cil(0.26, 0.16, 0.2, FIERRO, { y: y2 + 0.44, n: 16 });
+  // El cuerpo: abajo cerrado y redondeado, arriba abierto entre postes.
+  m.bloque(W, 1.02, D, color, { y: (y0 + y1) / 2, r: 0.26 }).bloque(W + 0.04, 0.17, D + 0.04, CREMA, { y: y0 + 0.56, r: 0.07 }).bloque(W + 0.12, 0.12, D + 0.12, oscuro, { y: y1 - 0.02, r: 0.05 });
+  for (const s of [-1, 1]) for (const z of [-1, 1]) m.bloque(0.16, 1.06, 0.16, color, { x: s * (W / 2 - 0.12), y: (y1 + y2) / 2, z: z * (D / 2 - 0.12), r: 0.04 });
+  m.bloque(W + 0.04, 0.16, D + 0.04, color, { y: y2 - 0.02, r: 0.06 });
+  // El techo azul, abombado, con su filo.
+  m.pon(new T.SphereGeometry(1, 28, 8, 0, 6.2832, 0, Math.PI / 2), '#2a6fb4', { y: y2 + 0.06, sx: W * 0.64, sy: 0.42, sz: D * 0.65 }).torno([[0, 0], [1, 0], [1.02, 0.05], [1, 0.1], [0, 0.1]], '#1f558e', { y: y2 + 0.01, sx: W * 0.645, sz: D * 0.655, n: 30 });
+  // La puerta, con su manija.
+  m.bloque(0.05, 0.84, 0.05, oscuro, { x: 0.42, y: y0 + 0.5, z: D / 2 + 0.01, r: 0.01 }).bloque(0.05, 0.84, 0.05, oscuro, { x: -0.42, y: y0 + 0.5, z: D / 2 + 0.01, r: 0.01 }).bloque(0.05, 0.18, 0.06, '#f0b94e', { x: 0.28, y: y0 + 0.76, z: D / 2 + 0.03, r: 0.02 });
+  v.esfera(0.13, '#fff3d0', { y: y2 - 0.16, n: 10 });
+  const G = new T.Group(), a = new T.Mesh(m.geometria(), mate()), l = new T.Mesh(v.geometria(), brillo({ vertexColors: true })), [PIEL, LINEA] = pielYLinea(), pieles = [], lineas = [];
+  // Las medidas de los osos son de 100 de alto: así el contorno sale del mismo grueso que en los demás.
+  const K = 0.018;
+  for (const [x, z, alto, ry, tono] of quienes) {
+    const [p, c] = estatua('chiquitin', ['bufanda', ...tono]), k = alto / 100 / K, M = new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(k, k, k)).setPosition(x / K, (y0 + 0.12) / K, z / K);
+    pieles.push(p.applyMatrix4(M));
+    lineas.push(c.applyMatrix4(M));
+  }
+  a.castShadow = a.receiveShadow = true;
+  G.add(a, l);
+  for (const o of [new T.Mesh(mergeGeometries(pieles), PIEL), new T.Mesh(mergeGeometries(lineas), LINEA)]) { o.scale.setScalar(K); G.add(o); }
+  G.rotation.order = 'YXZ';
+  return G;
+}
+
+export function teleferico() {
+  const G = new T.Group(), m = new Modelo(), v = new Modelo(), focos = [];
+  for (const [u, y, giro, piedra] of [[0, PISO_A, RUMBO, true], [1, PISO_B, RUMBO + Math.PI, false]]) {
+    const [x, z] = enLinea(u), c = Math.cos(giro), s = Math.sin(giro), alMundo = (a, b) => [x + a * c + b * s, z - a * s + b * c];
+    let f;
+    m.en({ x, y, z, ry: giro }, () => v.en({ x, y, z, ry: giro }, () => { f = estacion(m, v, (a, b) => altura(...alMundo(a, b)) - y, piedra); }));
+    const [fx, fz] = alMundo(f[0], f[2]);
+    focos.push([fx, y + f[1], fz]);
+  }
+  // La escalera de la estación de abajo, hasta el suelo.
+  m.en({ x: ABAJO[0], y: PISO_A, z: ABAJO[1], ry: RUMBO }, () => {
+    for (let i = 0; i < 7; i++) m.bloque(1.9, 0.5, 0.42, i % 2 ? '#b9c0b8' : '#a5b0b0', { x: -1.5, y: -0.36 - i * 0.24, z: 2.98 + i * 0.36, r: 0.05 });
+  });
+  for (const i of [1, 2]) { const [x, z] = enLinea(APOYOS[i][0]), y = altura(x, z); m.en({ x, y, z, ry: RUMBO }, () => torre(m, i, y)); }
+  // Los dos cables.
+  for (const l of [-LADO, LADO]) m.tubo(Array.from({ length: 61 }, (_, i) => cable(i / 60, l).toArray()), 0.05, '#3a4650', { n: 5, tramos: 90, tapas: false });
+  const quieto = new T.Mesh(m.geometria(), mate()), luz = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
+  quieto.castShadow = quieto.receiveShadow = true;
+  const R = ['#d9382f', CREMA], A = ['#2f8f5b', CREMA], O = ['#f0a23a', CREMA];
+  const cab = [cabina(ROJO, '#9d2f24', [[-0.68, 0.34, 1.62, 0.1, R], [0.66, 0.4, 1.5, -0.12, A], [0, -0.36, 1.86, 0, O]]), cabina('#f0b04a', '#b8742a', [[0.1, 0.1, 1.8, 0, A]])];
+  G.add(quieto, luz, ...cab, halos(focos.map((f) => [...f, 3]), '#ffb04a', 0.6));
+  const ESPERA = 7, VIAJE = 34, INI = 2 / LARGO, FIN = 1 - 2 / LARGO;
+  let s = 0;
+  const pon = (u, t) => cab.forEach((c, i) => {
+    // Una sube por un cable mientras la otra baja por el suyo.
+    const q = mezcla(INI, FIN, i ? 1 - u : u), p = cable(q, i ? LADO : -LADO), mueve = Math.min(1, Math.min(u, 1 - u) * 12);
+    c.position.copy(p);
+    c.rotation.set(0.035 * Math.sin(t * 1.1 + i) * mueve, RUMBO, 0.03 * Math.sin(t * 0.9 + i * 2) * (0.25 + 0.75 * mueve));
+  });
+  G.userData.focos = focos;
+  /** `viaja` lo dice el director del valle; si no toca, termina el viaje y espera en la estación. */
+  G.userData.mueve = (t, dt, viaja) => {
+    const C = 2 * (ESPERA + VIAJE);
+    if (dt === 0) s = viaja ? t % C : 0;
+    else if (viaja || s > ESPERA) s = (s + dt) % C;
+    else s = Math.min(s, ESPERA * 0.5);
+    const e = (x) => { const k = Math.min(1, Math.max(0, x / VIAJE)); return paso(0, 1, k) * 0.35 + k * 0.65; };
+    pon(s < ESPERA + VIAJE ? e(s - ESPERA) : 1 - e(s - 2 * ESPERA - VIAJE), t);
+  };
+  G.userData.mueve(0, 0, false);
+  return G;
+}

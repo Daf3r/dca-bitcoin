@@ -1,6 +1,7 @@
 // Los ositos. Cada uno es una sola pieza con huesos: se modela en las medidas del dibujo de la app (100 de alto, los pies en 0)
 // y se lleva a escala al ponerlo en su sitio. Todos son blancos; lo que cambia es la ropa.
 import * as T from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mate, U } from './materiales.js';
 import { AGARRE, gestos } from './gestos.js';
 import { mezcla, Modelo, paso, tabla, tope } from './util.js';
@@ -688,12 +689,14 @@ const materialContorno = () => {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uGrosor: grosor, uNoche: U.uNoche });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uGrosor;')
-      .replace('#include <project_vertex>', 'float lejos = length((modelViewMatrix*vec4(transformed, 1.)).xyz); transformed += normalize(objectNormal)*min(lejos*uGrosor/length(modelMatrix[0].xyz), 2.6);\n#include <project_vertex>');
+      .replace('#include <project_vertex>', '#ifndef USE_SKINNING\nvec3 objectNormal = normal;\n#endif\nfloat lejos = length((modelViewMatrix*vec4(transformed, 1.)).xyz); transformed += normalize(objectNormal)*min(lejos*uGrosor/length(modelMatrix[0].xyz), 2.6);\n#include <project_vertex>');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNoche;').replace('#include <opaque_fragment>', 'outgoingLight *= mix(1., .42, uNoche);\n#include <opaque_fragment>');
   };
   return m;
 };
 let PIEL, LINEA;
+/** La piel y el contorno, los mismos para todo lo que vive en el valle. */
+export const pielYLinea = () => [PIEL ??= materialOso(), LINEA ??= materialContorno()];
 /** Lo que se ponen encima según la época; va en el mismo esqueleto. `dy` baja la prenda en los que están sentados. */
 const PRENDAS = {
   /** Del pescador: se la quita cuando va a una fiesta. */
@@ -830,3 +833,8 @@ export function oso(quien, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
   return { obj, anima, viste, guarda, da, quien, alto };
 }
 export const QUIENES = Object.keys(VESTIR);
+/** Un oso quieto, de una pieza, para verse de lejos: la piel y su contorno, en sus medidas de siempre. */
+export function estatua(quien, ...prendas) {
+  const l = [molde(quien), ...prendas.map((p) => molde(quien, ...p))], junta = (i) => mergeGeometries(l.map((x) => { const c = x[i].clone(); for (const k of ['skinIndex', 'skinWeight']) c.deleteAttribute(k); return c; }));
+  return [junta(0), junta(1)];
+}

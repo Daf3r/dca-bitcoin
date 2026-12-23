@@ -13,6 +13,8 @@ import { LAMPARAS, mate, U } from './materiales.js';
 import { pueblo } from './pueblo.js';
 import { materialSuelo } from './suelo.js';
 import { carpa, sitioParada } from './parada.js';
+import { TABLON, tablon } from './tablon.js';
+import { ESTACION, teleferico } from './teleferico.js';
 import { altura, enCamino, mallaTerreno, rellanos } from './terreno.js';
 import { tren, viaducto } from './tren.js';
 import { momentos } from './momentos.js';
@@ -20,6 +22,7 @@ import { ARBOL, NACE, navidad } from './navidad.js';
 import { mezcla, Modelo, paso, tope } from './util.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
+import { visitas } from './visitas.js';
 
 const reposo = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -56,7 +59,10 @@ export async function montar(lienzo, op) {
   await espera();
   const via = viaducto(), tr = tren(), lag = vidaDelAgua(), osos = vida();
   e.add(via, tr, lag, osos.grupo, halos([via.userData.farol], '#ffb04a', 0.6));
-  sinEspejo(pue, osos.grupo, ref.vidrio, ...veg.userData.menudo);
+  await espera();
+  const vis = visitas(), tel = teleferico(), tab = tablon(op.laminas, () => pide());
+  e.add(vis.grupo, tel, tab);
+  sinEspejo(pue, osos.grupo, tel, ref.vidrio, ...veg.userData.menudo);
   const lago = agua(16, 16);
   e.add(lago);
   cam.layers.enable(1);
@@ -98,7 +104,7 @@ export async function montar(lienzo, op) {
     const base = as < 1 ? 1.3 : 1, desde = altoParada === undefined ? 0 : Math.max(enCamino(altoParada, campos).s, tu.s + 3), unidad = Math.abs(enPantalla(tu.p, 4, 0)[0] - enPantalla(tu.p)[0]) / 4;
     // Lo que no debe pisar, en la pantalla: el centro y medio ancho y medio alto en metros. «Tú» y su rótulo, los refugios, sus banderas y sus cifras.
     const cerca = [[enPantalla(tu.p, 0, 4.4), 3.6, 4.6], [enPantalla(tu.p, 6.2, 3.1), 2.2, 1], ...[['cabana', 0, 2, 4, 2.6], ['torre', 0, 3, 2.6, 3], ['cumbre', 0, 2, 4, 3], ['osos', 0, 2.4, 6, 3.6], ['cabana', 5.6, 6, 1.8, 1.4], ['torre', 4.4, 8, 1.8, 1.4], ['cumbre', -1, 6.6, 1.8, 1.4]].map(([k, a, b, w, h]) => [enPantalla(rellanos[k], a, b), w, h]),
-      [proyecta('c100k'), 2.6, 0.9], [proyecta('c1M'), 1.8, 0.9]];
+      [proyecta('c100k'), 2.6, 0.9], [proyecta('c1M'), 1.8, 0.9], [enPantalla(ESTACION, 0, 3), 4.4, 5]];
     // Los árboles que quedan más cerca de la cámara: ninguno debe taparla.
     const copas = veg.userData.troncos.map(([x, y, z, t]) => {
       const p = new T.Vector3(x, y, z), [px, py] = enPantalla(p);
@@ -150,8 +156,9 @@ export async function montar(lienzo, op) {
   // ── La época: se arma la primera vez que hace falta; el resto del año no pesa ──
   let dia = {}, nav = null, mom = null;
   /**
-   * Lo que toca hoy: `cohetes`, de 0 a 1, entra poco a poco; `turno`, el momento del pueblo (cielo.js); `tren` y `reyes`, lo que dura días.
-   * @param {{ navidad?: boolean, regalos?: boolean, cohetes?: boolean | number, turno?: string, tren?: boolean, reyes?: number | null }} d
+   * Lo que toca hoy: `cohetes`, de 0 a 1, entra poco a poco; `turno`, el momento del pueblo (cielo.js); `tren` y `reyes`, lo que dura días;
+   * `fauna`, la visita del claro; `animal`, el que marca la hora en la plaza, y `teleferico`, si viaja.
+   * @param {{ fauna?: string, animal?: string, teleferico?: boolean, navidad?: boolean, regalos?: boolean, cohetes?: boolean | number, turno?: string, tren?: boolean, reyes?: number | null }} d
    */
   const ajustaNav = () => {
     if (!nav) return;
@@ -186,6 +193,7 @@ export async function montar(lienzo, op) {
       LAMPARAS[6].set(...(dia.navidad ? [NACE[0] + 0.1, 2.2, NACE[1] + 1.2, 6] : LAMPARA6));
     }
     osos.abriga(Boolean(dia.navidad));
+    vis.pon({ fauna: dia.fauna, animal: dia.animal, solos: !(dia.navidad && dia.turno) }, FOTO || !cuadro);
     pide();
   }
 
@@ -347,10 +355,10 @@ export async function montar(lienzo, op) {
     const [p, dx, dy] = ANCLAS[k];
     return enPantalla(p ?? tu.p, dx, dy);
   };
-  /** La caja que ocupa un sitio: la plaza o la laguna. */
-  const CAJAS = { plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
+  /** La caja que ocupa un sitio: la plaza, la laguna, el tablón o el claro de la visita. */
+  const [TBX, TBZ] = TABLON, CAJAS = { tablon: [[TBX - 2.4, 0.3, TBZ], [TBX + 2.4, 0.3, TBZ], [TBX, 4.2, TBZ]], plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
   const caja = (k) => {
-    const q = CAJAS[k].map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
+    const q = (k === 'visita' ? vis.esquinas : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   };
 
@@ -361,6 +369,7 @@ export async function montar(lienzo, op) {
     [an, al] = op.caja();
     pie = op.pie?.() ?? 0;
     as = an / (al - pie);
+    vis.ponLugar(as < 1.07);
     const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5.2e6 / (an * al))) * NIVELES[nivel][0];
     r.setPixelRatio(dpr);
     r.setSize(an, al, false);
@@ -411,6 +420,8 @@ export async function montar(lienzo, op) {
     }
     tr.userData.mueve(reloj);
     lag.userData.mueve(reloj);
+    tel.userData.mueve(reloj, FOTO ? 0 : dt, dia.teleferico !== false);
+    vis.mueve(reloj, dt);
     if (mom) {
       mom.mueve(reloj, dt);
       LAMPARAS[16].copy(mom.luz);

@@ -13,6 +13,19 @@ const vuelta = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, 
 const RUTA_CARTERO = vuelta([[-22.2, 104.6], [-28, 104.4], [-34, 104.1], [-38.6, 105.4], [-38.4, 108.2], [-34, 108.2], [-28.4, 106.6], [-24.4, 105.4]]);
 const RUTA_FUENTE = vuelta(Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * 6.2832; return [-45.7 + Math.cos(a) * 4.7, 104.2 + Math.sin(a) * 4.1]; }));
 
+/** Sombras de contacto: una mancha suave bajo cada quien, para que nadie parezca flotar. */
+export function sombras(n) {
+  const S = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.ShaderMaterial({
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    vertexShader: 'varying vec2 vQ; void main(){ vQ = uv*2. - 1.; gl_Position = projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position, 1.); }',
+    fragmentShader: 'varying vec2 vQ; void main(){ float r = length(vQ); gl_FragColor = vec4(.10,.07,.12, .46*pow(max(1. - r, 0.), 1.3)); }',
+  }), n);
+  S.frustumCulled = false;
+  S.layers.set(1);
+  S.renderOrder = 2;
+  return S;
+}
+
 export function vida() {
   const G = new T.Group(), todos = [], o = rellanos.osos;
   /** Cuántos caben a la vez: los de siempre y dos invitados (María y José en la posada). */
@@ -79,15 +92,8 @@ export function vida() {
   const far = new T.Mesh(m.geometria(), mate()), luz = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
   far.castShadow = true;
   G.add(far, luz, halos([[fx, o.y + 0.45, fz, 3.4]], '#ffb04a', 0.55));
-  const S = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.ShaderMaterial({
-    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-    vertexShader: 'varying vec2 vQ; void main(){ vQ = uv*2. - 1.; gl_Position = projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position, 1.); }',
-    fragmentShader: 'varying vec2 vQ; void main(){ float r = length(vQ); gl_FragColor = vec4(.10,.07,.12, .46*pow(max(1. - r, 0.), 1.3)); }',
-  }), CABEN), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0);
+  const S = sombras(CABEN), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0);
   for (let i = 0; i < CABEN; i++) S.setMatrixAt(i, NADA);
-  S.frustumCulled = false;
-  S.layers.set(1);
-  S.renderOrder = 2;
   G.add(S);
 
   // Las doce: miran al cielo y levantan los brazos por turnos. Quien lleva algo en la mano levanta la otra, o solo brinca.
