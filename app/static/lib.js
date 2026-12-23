@@ -355,26 +355,33 @@ export function historia(R, hoy = hoyISO(), { maxExtras = 8, libro = false, cart
 
 /**
  * Medallas de constancia (idea 38): las que ya tienes (con su fecha) y, de cada tipo, la siguiente. No se muestran todas las
- * demás: es un reconocimiento por lo que ya hiciste, no una lista de pendientes.
+ * demás: es un reconocimiento por lo que ya hiciste, no una lista de pendientes. La siguiente lleva su `avance`, de 0 (la anterior
+ * recién ganada) a 1: con él se sabe por dónde va su talla (487).
  */
 export function medallas(R, hoy = hoyISO()) {
   if (!R?.nCompras) return [];
   const compras = R.items.filter((c) => c.tipo !== 'venta');
   const primera = compras[0].fecha, meses = mesesEntre(primera, hoy);
   const out = [];
-  let proxima = false;
+  let proxima = false, antes = 0;
   for (const h of HITOS_COMPRAS) {
+    if (h <= compras.length) antes = h;
     if (h <= compras.length) out.push({ clave: `c${h}`, tipo: 'compras', valor: h, ganada: true, fecha: compras[h - 1].fecha, titulo: `${h} compras` });
-    else if (!proxima) { out.push({ clave: `c${h}`, tipo: 'compras', valor: h, ganada: false, falta: h - compras.length, titulo: `${h} compras` }); proxima = true; }
+    else if (!proxima) { out.push({ clave: `c${h}`, tipo: 'compras', valor: h, ganada: false, falta: h - compras.length, avance: (compras.length - antes) / (h - antes), titulo: `${h} compras` }); proxima = true; }
   }
   proxima = false;
+  let desde = primera;
   for (const m of HITOS_MESES) {
     const f = sumarMeses(primera, m);
+    if (f <= hoy) desde = f;
     if (f <= hoy) out.push({ clave: `t${m}`, tipo: 'tiempo', valor: m, ganada: true, fecha: f, titulo: `${nombreHitoMeses(m)} comprando` });
-    else if (!proxima) { out.push({ clave: `t${m}`, tipo: 'tiempo', valor: m, ganada: false, falta: Math.max(1, m - meses), titulo: `${nombreHitoMeses(m)} comprando` }); proxima = true; }
+    else if (!proxima) { out.push({ clave: `t${m}`, tipo: 'tiempo', valor: m, ganada: false, falta: Math.max(1, m - meses), avance: (Date.parse(hoy) - Date.parse(desde)) / (Date.parse(f) - Date.parse(desde)), titulo: `${nombreHitoMeses(m)} comprando` }); proxima = true; }
   }
   return out;
 }
+
+/** Por dónde va la talla de la próxima medalla (487): 0, el dibujo a lápiz; 1, el canto; 2, el cerro o los pinos; 3, el número; 4, tallada y encerada. */
+export const pasoDeTalla = (/** @type {number} */ avance) => [0.15, 0.4, 0.65, 0.9].filter((x) => avance >= x).length;
 
 /** Hitos de constancia que cruza una compra nueva: de cantidad (10, 25…) y de tiempo (6 meses, 1 año…). */
 export function constanciaCruzada(antes, despues) {

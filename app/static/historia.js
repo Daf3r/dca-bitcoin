@@ -15,6 +15,7 @@ import { vineta } from './arte-editorial.js';
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
 import { tocarPasos } from './sonido.js';
 import { ico, medalla } from './iconos.js';
+import { pintarTaller } from './vitrina.js';
 import { osito } from './ositos.js';
 import { foto } from './foto.js';
 import { cumpleDeHoy, pintarTitulo } from './pintar.js';
@@ -1088,12 +1089,9 @@ for (const d of document.querySelectorAll('#dh-v-linea details.dh-sec')) {
     try { localStorage.setItem(CLAVE_ABIERTAS, [...abiertas].join(',')); } catch { /* vale para esta visita */ }
   });
 }
-/** «Ver todas mis medallas» (Resumen): la línea de la historia con sus medallas abiertas y a la vista. */
+/** «Ver todas mis medallas» (Resumen): la vitrina, a la vista. */
 export function verMedallas() {
-  const b = $('dh-vistas').querySelector('[data-vh="linea"]');
-  if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
-  $('dh-sec-medallas').open = true;
-  requestAnimationFrame(() => $('dh-sec-medallas').scrollIntoView({ block: 'start', behavior: reducido() ? 'auto' : 'smooth' }));
+  requestAnimationFrame(() => $('dh-vitrina').scrollIntoView({ block: 'start', behavior: reducido() ? 'auto' : 'smooth' }));
 }
 
 // (Campamento 20, 5a) El dibujo de hoy: una portada arriba de la historia con uno de los dibujos, el mismo todo el día, entre los que ya se
@@ -1826,7 +1824,6 @@ export function pintarHistoria() {
   if (peli && !$('dh-peli').querySelector('.oso-ilu')) $('dh-peli').insertAdjacentHTML('beforeend', foto('pelicula', [160, 103], 'oso-ilu'));
   $('dh-peli-d').textContent = `Cómo subió ${vozLibro() ? 'el libro' : 'tu libro'}, de la primera compra a hoy, sobre la montaña de hoy.`;
   const ms = medallas(R), ganadas = ms.filter((m) => m.ganada).length;
-  cuenta('medallas', ganadas ? `${ganadas} ${ganadas === 1 ? 'ganada' : 'ganadas'}` : 'aún ninguna');
   for (const [tipo, titulo] of [['compras','Compras'],['tiempo','Tiempo en el valle']]) {
     const serie = nodo('section'), cab = nodo('h4',null,titulo), estuche = nodo('ul','medallas');
     serie.dataset.serie = tipo;
@@ -1836,14 +1833,15 @@ export function pintarHistoria() {
     serie.append(cab,estuche);
     med.append(serie);
     for (const m of piezas) {
-      const unidad = m.tipo === 'compras' ? (m.falta === 1 ? 'compra' : 'compras') : (m.falta === 1 ? 'mes' : 'meses');
-      estuche.append(insignia(m, `Próxima: ${vozLibro() ? '' : 'te '}${m.falta === 1 ? 'falta' : 'faltan'} ${m.falta} ${unidad}`));
+      estuche.append(insignia(m, 'En el taller'));
     }
   }
+  pintarTaller(ms);
   // Sellos de lacre (13B): uno por cada etapa que ya cruzaste.
   const ss = sellos(R), caja = $('dh-sellos');
   $('dh-sellos-caja').hidden = !ss.length;
-  cuenta('sellos', `${ss.length} ${ss.length === 1 ? 'sello' : 'sellos'}`);
+  const una = (n, x, y) => `${n} ${n === 1 ? x : y}`;
+  $('vi-cuenta').textContent = [ganadas ? una(ganadas, 'medalla', 'medallas') : 'La primera medalla está en el taller', ...(ss.length ? [una(ss.length, 'sello', 'sellos')] : [])].join(' y ');
   caja.textContent = '';
   for (const [k, x] of ss.entries()) {
     const li = nodo('li', 'sello');

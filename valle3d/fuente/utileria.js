@@ -2,7 +2,7 @@
 // Todo va en medidas de oso (100 = su altura).
 import * as T from 'three';
 import { mate } from './materiales.js';
-import { Modelo } from './util.js';
+import { Modelo, semilla } from './util.js';
 import { brillo, halos } from './camino.js';
 import { hilo, piscucha } from './enseres-ano.js';
 
@@ -175,6 +175,49 @@ export const UTILERIA = {
     g.setIndex(I);
     g.computeVertexNormals();
     m.pon(g, (_x, y) => ((y > 9 && y < 13) || (y > 16.5 && y < 18.2) || y < 3.4 ? b : a));
+    return malla(m);
+  },
+  /** El taller de las medallas: la pared de tablas con sus herramientas, el banco y el atril donde espera la que se está tallando. */
+  taller() {
+    const m = new Modelo(), az = semilla(23), TAB = ['#7f5a45', '#78543f', '#87624c', '#7c5742'], HOJA = '#cfd8dc';
+    m.bloque(340, 230, 2, '#4a3226', { y: 80, z: -54, r: 0.1 });
+    for (let i = 0; i < 17; i++) m.bloque(17.5, 230, 4, TAB[(az() * 4) | 0], { x: -124 + i * 18, y: 80, z: -52, r: 0.7 });
+    m.bloque(330, 7, 7, '#8a5230', { x: 20, y: 5, z: -48, r: 1.4 });
+    // El listón de las gubias, de la más ancha a la más fina, y el mazo colgado.
+    m.bloque(98, 6, 5, '#7a4628', { x: 62, y: 121, z: -46.5, r: 1.2 });
+    for (let i = 0; i < 6; i++) { const x = 22 + i * 16, w = 4.2 - i * 0.5; m.torno([[0, 0], [2.2, 0.6], [3.3, 6], [2.6, 12], [3.2, 17], [2.2, 19], [0, 19]], i % 2 ? '#b5472f' : '#d79a45', { x, y: 118, z: -41.5, n: 16 }).cil(1.1, 1.1, 5, ORO2, { x, y: 116, z: -41.5, n: 12 }).bloque(w, 18, 1.5, HOJA, { x, y: 105, z: -41.5, r: 0.5 }); }
+    // La repisa: un bote con pinceles, el de la cera y una medalla de madera ya lista.
+    m.bloque(78, 4, 17, '#8a5230', { x: -88, y: 104, z: -43, r: 1 });
+    for (const s of [-1, 1]) m.bloque(4, 11, 11, '#7a4628', { x: -88 + s * 28, y: 97, z: -45, r: 1 });
+    m.torno([[0, 0], [6.4, 0], [7, 1], [7.2, 13], [6.2, 13.4], [6, 11], [0, 11]], '#2b7f86', { x: -112, y: 106, z: -42, n: 26 });
+    for (const [x, z, a, c] of [[-2, 1, 0.2, ROJO], [1.6, -1, -0.16, ORO], [0.4, 2, -0.02, CREMA]]) m.en({ x: -112 + x, y: 114, z: -42 + z, rz: a }, () => m.cil(0.9, 0.8, 15, MAD, { y: 5, n: 8 }).torno([[0, 0], [1.5, 0.6], [1.7, 3], [0, 7]], c, { y: 12.4, n: 12 }));
+    m.torno([[0, 0], [8, 0], [8.4, 1], [8.4, 8], [0, 8]], ORO, { x: -90, y: 106, z: -42, n: 28 }).torno([[0, 8], [8.9, 8], [8.9, 10.6], [0, 11]], ORO2, { x: -90, y: 106, z: -42, n: 28 });
+    // El banco.
+    m.bloque(300, 8, 52, '#b9743e', { x: 10, y: 27, z: 47, r: 1.6 }).bloque(300, 34, 5, '#9a5a30', { x: 10, y: 6, z: 69, r: 1 });
+    for (const x of [-60, 0, 60, 118]) m.bloque(2, 0.5, 51, '#a3622f', { x, y: 31.2, z: 47, r: 0.2 });
+    // El atril: dos patas, el travesaño donde se apoya la pieza y su tope.
+    m.en({ x: 72, y: 31, z: 42, rx: -0.16, s: 1.32 }, () => {
+      for (const s of [-1, 1]) m.tubo([[s * 19, 0, 2], [s * 7, 62, -2]], 2.3, MAD, { n: 10, tramos: 1 });
+      m.bloque(52, 5, 9, MAD2, { y: 7, z: 4, r: 1.2 }).bloque(52, 3, 2.4, MAD, { y: 10.4, z: 7.6, r: 0.8 }).bloque(26, 4, 4, MAD2, { y: 52, z: -0.6, r: 1 });
+    }).tubo([[72, 108, 28], [72, 32, 24]], 2.4, MAD2, { n: 8, tramos: 1 });
+    // Virutas: cintas de madera enrolladas, y el mazo a mano.
+    for (let i = 0; i < 19; i++) {
+      const x = i < 13 ? 26 + az() * 84 : -60 + az() * 60, z = 57 + az() * 12, k = 1.6 + az() * 2.2, n = 1.2 + az() * 1.3, w = 2 + az() * 2.4, c = ['#f0cf9a', '#e6bd80', '#f7deb2'][(az() * 3) | 0], a = az() * PI * 2;
+      const g = new T.PlaneGeometry(1, 1, 34, 1), p = g.attributes.position;
+      for (let j = 0; j < p.count; j++) { const u = p.getX(j) + 0.5, t = u * n * 2 * PI, q = k * (1 - 0.5 * u); p.setXYZ(j, cos(t) * q, q * sin(t), p.getY(j) * w + u * 1.6); }
+      g.computeVertexNormals();
+      const d = g.clone(), ix = d.index.array;
+      for (let j = 0; j < ix.length; j += 3) [ix[j], ix[j + 1]] = [ix[j + 1], ix[j]];
+      d.computeVertexNormals();
+      m.en({ x, y: 31 + k, z, ry: a }, () => m.pon(g, c).pon(d, c));
+    }
+    m.en({ x: -46, y: 35.6, z: 56, ry: 0.5 }, () => m.cil(5, 5, 15, '#c4804a', { rz: PI / 2, n: 24 }).cil(5.3, 5.3, 1.6, MAD2, { x: -6, rz: PI / 2, n: 24 }).cil(5.3, 5.3, 1.6, MAD2, { x: 6, rz: PI / 2, n: 24 }).cil(1.7, 1.4, 24, MAD, { z: 12, y: -1.6, rx: PI / 2, n: 12 }));
+    return malla(m);
+  },
+  /** Una gubia: la punta en el origen, el mango hacia arriba. */
+  gubia() {
+    const m = new Modelo();
+    m.bloque(3, 13, 1.1, '#d5dde1', { y: 6.5, r: 0.4 }).cil(1.3, 1.3, 3, ORO2, { y: 14, n: 14 }).torno([[0, 15], [2, 15.4], [3.1, 20], [2.5, 26], [3.2, 32], [2.2, 34.6], [0, 35]], '#b5472f', { n: 20 });
     return malla(m);
   },
   /** Una zeta de sueño, del grosor de un dedo. */

@@ -139,6 +139,7 @@
 <link rel="modulepreload" href="/wallets.js">
 <link rel="modulepreload" href="/sistema.js">
 <link rel="modulepreload" href="/historia.js">
+<link rel="modulepreload" href="/vitrina.js">
 <link rel="modulepreload" href="/incursion.js">
 <link rel="modulepreload" href="/pestanas.js">
 <link rel="modulepreload" href="/diario.js">
@@ -1377,6 +1378,19 @@
       <p class="dh-cord-k" id="dh-cord-k" aria-hidden="true">Sats sumados cada año</p>
       <div class="dh-cordillera" id="dh-cordillera" role="img" aria-label=""></div>
       </div>
+      <!-- (487) La vitrina: las medallas y los sellos, a la vista, y al lado el taller donde se talla la próxima (vitrina.js). -->
+      <section class="vitrina" id="dh-vitrina" aria-labelledby="t-vitrina">
+        <header><h3 id="t-vitrina">La vitrina</h3><p id="vi-cuenta"></p></header>
+        <div class="vi-mueble">
+          <div id="dh-medallas"></div>
+          <section class="vi-cajon" id="dh-sellos-caja" aria-labelledby="vi-sellos-t" hidden><h4 id="vi-sellos-t">Sellos de lacre</h4><ul class="sellos" id="dh-sellos"></ul></section>
+        </div>
+        <section class="vi-taller" id="vi-taller" aria-labelledby="vi-taller-t" hidden>
+          <div class="vi-banco" aria-hidden="true"><div id="vi-pieza"></div></div>
+          <div class="vi-ficha" aria-live="polite" aria-atomic="true"><h4 id="vi-taller-t">En el taller</h4><b id="vi-nombre"></b><p id="vi-paso"></p></div>
+          <div class="vi-elige" id="vi-elige" role="group" aria-label="Qué medalla ver en el taller"></div>
+        </section>
+      </section>
       <!-- El objeto de hoy (campamento 20): uno de los dibujos, el mismo todo el día, entre los que ya se ven bien con los datos
            (lib.objetoDeHoy). Es una portada: el dibujo no se toca aquí; «Verlo de cerca» lo abre abajo, en el selector. -->
       <article class="dh-hoy" id="dh-hoy" aria-labelledby="dh-hoy-t" hidden>
@@ -1436,14 +1450,6 @@
       </button>
       <!-- La línea en secciones plegadas, cada una con su cuenta (campamento 20). Se recuerda cuáles abriste (por dispositivo). -->
       <div id="dh-v-linea">
-        <details class="dh-sec" id="dh-sec-medallas" data-sec="medallas">
-          <summary><h3 class="dh-sec-t">Medallas</h3> <span class="dh-n" id="dh-n-medallas"></span></summary>
-          <div id="dh-medallas"></div>
-        </details>
-        <details class="dh-sec" id="dh-sellos-caja" data-sec="sellos" hidden>
-          <summary><h3 class="dh-sec-t">Sellos de lacre</h3> <span class="dh-n" id="dh-n-sellos"></span></summary>
-          <ul class="sellos" id="dh-sellos"></ul>
-        </details>
         <details class="dh-sec" id="dh-pas-caja" data-sec="pasaporte" hidden>
           <summary><h3 class="dh-sec-t">Pasaporte de semanas</h3> <span class="dh-n" id="dh-n-pasaporte"></span></summary>
           <p class="dh-pas-txt" id="dh-pas-txt"></p>

@@ -2587,42 +2587,6 @@ html[data-entrada="clave"] .pag-login .campo .banderin { fill: var(--naranja); o
 .medalla { display: grid; justify-items: center; align-content: start; gap: 2px; text-align: center; } /* arriba: los títulos de una fila quedan alineados aunque uno tenga dos líneas */
 .medalla b { font-size: 0.8125rem; line-height: 1.2; }
 .medalla small { font-size: 0.75rem; line-height: 1.25; color: var(--txt2); }
-.medalla.bloq .med { opacity: 0.8; } /* solo el dibujo: el texto conserva su contraste */
-.med { width: 56px; height: 66px; }
-.med {
-  --med-oro: #d78827; --med-fondo: #ffe19a; --med-oscuro: #693b1b;
-  --med-lazo: #a53a30; --med-luz: #fffbda;
-}
-.med.tiempo {
-  --med-oro: #6aa696; --med-fondo: #ace8d0; --med-oscuro: #093c46;
-  --med-lazo: #287370; --med-luz: #ebfff9;
-}
-.med.bloq {
-  --med-oro: var(--s3); --med-fondo: var(--s2); --med-oscuro: var(--txt2);
-  --med-lazo: var(--s3); --med-luz: var(--s1);
-}
-.med-cinta { fill: var(--med-lazo); }
-.med-franja { fill: var(--med-fondo); }
-.med-disco { fill: var(--med-fondo); stroke: var(--med-oro); stroke-width: 2; }
-.med-brillo { fill: var(--med-luz); opacity: 0.82; }
-.med-aro { fill: var(--med-fondo); stroke: var(--med-oro); stroke-width: 1.6; }
-.med.bloq .med-aro { stroke-dasharray: 3 3; }
-.med-grabado { fill: var(--med-oscuro); opacity: 0.76; }
-.med-n { fill: var(--med-oscuro); font: 760 17px var(--sans); font-variant-numeric: lining-nums; }
-.med-n.m4 { font-size: 14px; }
-#dh-medallas .medalla { gap: 5px; overflow-wrap: anywhere; padding-block: 6px; }
-#dh-medallas .med { width: min(100%, 74px); height: 88px; }
-@media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"] .dh-sec[open] .medalla.ganada .med { animation: dh-prender 0.6s ease-out backwards; transform-origin: 50% 12%; }
-  .dh-sec[open] .medalla.ganada:nth-child(2n) .med { animation-delay: 0.09s; }
-  .dh-sec[open] .medalla.ganada:nth-child(3n) .med { animation-delay: 0.18s; }
-}
-@keyframes dh-prender {
-  0% { transform: translateY(-4px) rotate(-9deg); }
-  58% { transform: rotate(5deg); }
-  83% { transform: rotate(-2deg); }
-  100% { transform: rotate(0); }
-}
 /* Línea de tiempo vertical: lo más viejo arriba, «Hoy» al final. */
 .historia { position: relative; margin: 0; padding: 0 0 0 22px; list-style: none; }
 .historia::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: var(--s3); }
@@ -3431,13 +3395,13 @@ html[data-pestanas] .indice { display: none; }
 .med-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(7rem, calc(50% - 6px)), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .med-rejilla .medalla { align-content: start; gap: 3px; min-width: 0; padding: 12px 8px 14px; border-radius: 18px; background: var(--s2); }
 .med-rejilla .medalla.bloq { background: none; border: 1.5px dashed var(--s3); }
-.med-rejilla .med { width: 48px; height: 57px; margin-bottom: 4px; }
+.med-rejilla .med { width: 60px; margin-bottom: 4px; }
 .med-rejilla .medalla b { font-size: 0.9375rem; line-height: 1.2; color: var(--txt); }
 .med-rejilla .medalla small { font-size: 0.8125rem; color: var(--txt2); }
 .res-medallas .secundario { margin-top: 16px; }
 /* Junto al Diario hay espacio para leer el relieve y la cinta de cada medalla. */
 @media (min-width:1100px) {
-  .col-lateral .med-rejilla .med { width:72px; height:85px; margin-bottom:8px; }
+  .col-lateral .med-rejilla .med { width:80px; margin-bottom:8px; }
   .col-lateral .med-rejilla .medalla { padding-block:18px; }
   .col-lateral .med-rejilla .medalla:not(.bloq) {
     background:radial-gradient(ellipse at 50% 8%,color-mix(in srgb,var(--naranja) 13%,transparent),transparent 70%),var(--s2);
@@ -12973,29 +12937,6 @@ html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { d
   #ar-mes { grid-area:1/1/2/3; min-height:var(--toque); }
 }
 
-/* 190 · Dos colecciones, cada una con su metal y un canto propio. */
-.med.compras[data-grado="2"]:not(.bloq) { --med-lazo:#1a5885; --med-oro:#c57e1a; --med-fondo:#ffdb70; --med-oscuro:#512706; }
-.med.compras[data-grado="3"]:not(.bloq) { --med-lazo:#66399e; --med-oro:#d77a13; --med-fondo:#ffcc5b; --med-oscuro:#45264d; }
-.med.tiempo[data-grado="2"]:not(.bloq) { --med-lazo:#325987; --med-oro:#559899; --med-fondo:#aff3eb; }
-.med.tiempo[data-grado="3"]:not(.bloq) { --med-lazo:#6d4059; --med-oro:#4a999c; --med-fondo:#c8f7f5; }
-#dh-medallas { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr)); gap:12px; }
-#dh-medallas section {
-  --canto:#d38b2c; min-width:0; padding:clamp(10px,1.4vw,18px); border:1px solid var(--s3); border-radius:18px;
-  background:linear-gradient(140deg,color-mix(in srgb,var(--canto) 9%,var(--s1)),var(--s1) 80%);
-}
-#dh-medallas [data-serie=tiempo] { --canto:#339781; }
-#dh-medallas h4 { display:flex; gap:4px 10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
-  font:620 1.18rem/1.2 var(--serif); padding:0 0 10px; margin:0 0 10px; border-bottom:1px solid var(--s3); }
-#dh-medallas h4 span { font:620 .8rem var(--sans); color:var(--txt2); }
-#dh-medallas .medallas { grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr)); gap:8px; }
-#dh-medallas .medalla { min-width:0; padding:0; align-content:stretch; }
-#dh-medallas .med-abrir, #dh-medallas .bloq.medalla {
-  border:1px solid var(--s3); border-radius:14px; padding:12px 4px;
-  background:color-mix(in srgb,var(--s1) 76%,transparent); align-content:start; }
-#dh-medallas .bloq.medalla { background:none; border-style:dashed; }
-#dh-medallas .med-abrir:is(:hover,:focus-visible) { border-color:var(--canto); background:var(--s2); }
-#dh-medallas .med-abrir b { text-decoration:none; }
-#dh-medallas .med { width:min(100%,76px); height:88px; }
 
 /* 191 · Postales independientes del álbum de datos de la familia. */
 #an-postales {
@@ -17512,9 +17453,9 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .fr-llega summary {
 #d-vistazo { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: auto; background: var(--fondo); color: var(--txt); --linea: var(--curva); }
 #d-vistazo[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
 #d-vistazo::backdrop { background: none; backdrop-filter: none; }
-.vz-valle { position: relative; height: clamp(116px, 24dvh, 290px); overflow: hidden; background: #8fc3c0 url(/foto-franja-dia.webp) left bottom / cover; }
-html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) .vz-valle { background-image: url(/foto-franja-tarde.webp); }
-html[data-cielo="noche"] .vz-valle { background-image: url(/foto-franja-noche.webp); background-color: #14213f; }
+.vz-valle { position: relative; height: clamp(116px, 24dvh, 290px); overflow: hidden; background: #8fc3c0 url("/foto-franja-dia.webp") left bottom / cover; }
+html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) .vz-valle { background-image: url("/foto-franja-tarde.webp"); }
+html[data-cielo="noche"] .vz-valle { background-image: url("/foto-franja-noche.webp"); background-color: #14213f; }
 #d-vistazo .valle-3d { opacity: 1; transition: none; }
 #d-vistazo .v3-dice { position: absolute; left: 0; top: 0; pointer-events: none; }
 .vz-barra { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: 12px 22px; padding: 14px clamp(18px, 1.8vw, 40px) 6px; }
@@ -17622,4 +17563,103 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 .lamina-tren-0 { aspect-ratio: 1240/497; background-image: url("lamina-tren-0.webp"); }
 .lamina-tren-1 { aspect-ratio: 1240/356; background-image: url("lamina-tren-1.webp"); }
 .lamina-tren-2 { aspect-ratio: 545/660; background-image: url("lamina-tren-2.webp"); }
+
+/* ---------------------------------------------------------------- Campamento 487: la vitrina. Las medallas, de oro y esmalte; la próxima, en
+   madera a medio tallar: los cinco pasos van en una tira y cada clase enseña el suyo. Salen de valle3d/medallas.mjs. */
+.foto-medalla-c10 { background-image: url("foto-medalla-c10.webp"); } .foto-tallada-c10 { background-image: url("foto-tallada-c10.webp"); }
+.foto-medalla-c25 { background-image: url("foto-medalla-c25.webp"); } .foto-tallada-c25 { background-image: url("foto-tallada-c25.webp"); }
+.foto-medalla-c50 { background-image: url("foto-medalla-c50.webp"); } .foto-tallada-c50 { background-image: url("foto-tallada-c50.webp"); }
+.foto-medalla-c100 { background-image: url("foto-medalla-c100.webp"); } .foto-tallada-c100 { background-image: url("foto-tallada-c100.webp"); }
+.foto-medalla-c200 { background-image: url("foto-medalla-c200.webp"); } .foto-tallada-c200 { background-image: url("foto-tallada-c200.webp"); }
+.foto-medalla-c300 { background-image: url("foto-medalla-c300.webp"); } .foto-tallada-c300 { background-image: url("foto-tallada-c300.webp"); }
+.foto-medalla-c500 { background-image: url("foto-medalla-c500.webp"); } .foto-tallada-c500 { background-image: url("foto-tallada-c500.webp"); }
+.foto-medalla-c750 { background-image: url("foto-medalla-c750.webp"); } .foto-tallada-c750 { background-image: url("foto-tallada-c750.webp"); }
+.foto-medalla-c1000 { background-image: url("foto-medalla-c1000.webp"); } .foto-tallada-c1000 { background-image: url("foto-tallada-c1000.webp"); }
+.foto-medalla-t6 { background-image: url("foto-medalla-t6.webp"); } .foto-tallada-t6 { background-image: url("foto-tallada-t6.webp"); }
+.foto-medalla-t12 { background-image: url("foto-medalla-t12.webp"); } .foto-tallada-t12 { background-image: url("foto-tallada-t12.webp"); }
+.foto-medalla-t24 { background-image: url("foto-medalla-t24.webp"); } .foto-tallada-t24 { background-image: url("foto-tallada-t24.webp"); }
+.foto-medalla-t36 { background-image: url("foto-medalla-t36.webp"); } .foto-tallada-t36 { background-image: url("foto-tallada-t36.webp"); }
+.foto-medalla-t60 { background-image: url("foto-medalla-t60.webp"); } .foto-tallada-t60 { background-image: url("foto-tallada-t60.webp"); }
+.foto-medalla-t120 { background-image: url("foto-medalla-t120.webp"); } .foto-tallada-t120 { background-image: url("foto-tallada-t120.webp"); }
+.foto-dorso-c1 { background-image: url("foto-dorso-c1.webp"); }
+.foto-dorso-c2 { background-image: url("foto-dorso-c2.webp"); }
+.foto-dorso-c3 { background-image: url("foto-dorso-c3.webp"); }
+.foto-dorso-t1 { background-image: url("foto-dorso-t1.webp"); }
+.foto-dorso-t2 { background-image: url("foto-dorso-t2.webp"); }
+.foto-dorso-t3 { background-image: url("foto-dorso-t3.webp"); }
+.med { width: 56px; height: auto; aspect-ratio: 288 / 354; background-color: transparent; background-size: 100% 100%; }
+.med.bloq { aspect-ratio: 1; background-size: 500% 100%; background-position: 0 0; }
+.med.talla-1 { background-position: 25% 0; } .med.talla-2 { background-position: 50% 0; } .med.talla-3 { background-position: 75% 0; } .med.talla-4 { background-position: 100% 0; }
+.med-sello text { fill: #ffdc8f; stroke: #5b3410; stroke-width: 5px; paint-order: stroke; font: 800 62px var(--sans); font-variant-numeric: lining-nums; }
+
+.vitrina { --crema: #fff4de; --pieza: 76px; display: grid; gap: 12px 16px; align-items: stretch; min-width: 0; }
+.vitrina > header { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; justify-content: space-between; padding: 0 4px; }
+.vitrina > header h3 { margin: 0; font: 620 1.5rem/1.2 var(--serif); color: var(--txt); }
+.vitrina > header p { margin: 0; font-weight: 600; color: var(--txt2); }
+/* El mueble: marco de madera, fondo de terciopelo y, abajo, el cajón de los sellos forrado de papel. */
+.vi-mueble {
+  display: grid; grid-template-rows: 1fr auto; gap: 10px; min-width: 0; padding: 14px; border-radius: 20px;
+  background: linear-gradient(180deg, #a2673c, #7d4a2a 40%, #6a3d22); box-shadow: var(--sombra), inset 0 2px 0 #d79a66, inset 0 -3px 0 #4a2816;
+}
+#dh-medallas { display: grid; gap: 0; border-radius: 10px; background: radial-gradient(90% 70% at 50% -6%, #2b7f86, #14515a 46%, #0c363e); box-shadow: inset 0 12px 26px -8px #02161a, inset 0 0 0 2px #3a2012; }
+#dh-medallas section { min-width: 0; padding: 14px clamp(10px, 1.6vw, 22px) 18px; }
+#dh-medallas section + section { border-top: 9px solid #7d4a2a; box-shadow: inset 0 14px 18px -12px #02161a; }
+.vitrina h4 { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; justify-content: space-between; margin: 0 0 10px; font: 620 1.1rem/1.25 var(--serif); }
+#dh-medallas h4 { color: var(--crema); }
+#dh-medallas h4 span { font: 600 .82rem var(--sans); color: #cfe4e2; }
+#dh-medallas .medallas { grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.4rem), 1fr)); gap: 12px 6px; }
+#dh-medallas .medalla { min-width: 0; align-content: stretch; }
+#dh-medallas :is(.med-abrir, .bloq.medalla) { gap: 3px; align-content: start; padding: 8px 4px; border-radius: 14px; background: none; color: var(--crema); overflow-wrap: anywhere; }
+#dh-medallas .med { width: min(100%, var(--pieza)); margin-bottom: 4px; filter: drop-shadow(0 7px 5px #03181d99); }
+/* Lo que está en el taller deja su hueco, del alto de una medalla con su cinta. */
+#dh-medallas .bloq .med { width: min(86%, calc(var(--pieza) * .86)); margin: 0 0 calc(var(--pieza) * .41); opacity: .34; filter: grayscale(1) brightness(.8); }
+#dh-medallas .medalla b { font-size: .9375rem; text-decoration: none; }
+#dh-medallas .medalla small { font-size: .8125rem; color: #cfe4e2; }
+#dh-medallas .med-abrir:focus-visible { outline-color: #ffc061; }
+.vi-cajon { padding: 12px clamp(10px, 1.6vw, 22px) 14px; border-radius: 10px; background: linear-gradient(180deg, #dcc7a0, #f3e6c9 16%, #efe0c0); color: #33210f; box-shadow: inset 0 8px 12px -6px #6b451f, inset 0 0 0 2px #3a2012; }
+.vi-cajon .sellos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.4rem), 1fr)); margin: 0; }
+.vi-cajon .sello .lacre { width: 64px; height: 64px; }
+.vi-cajon .sello b { font-size: .9375rem; }
+.vi-cajon .sello small { font-size: .8125rem; color: #5a4226; }
+.vi-cajon .sello .sello-d { color: #33210f; }
+/* El taller: la foto acaba en la tabla del banco y la ficha sigue en esa misma madera. */
+.vi-taller { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; overflow: hidden; border-radius: 20px; background: #a84c1c; color: var(--crema); box-shadow: var(--sombra); }
+.vi-taller[hidden] { display: none; }
+.vi-banco { position: relative; aspect-ratio: 4 / 3; background: #a84c1c url("foto-taller.webp") center / cover no-repeat; }
+#vi-pieza { position: absolute; left: 55.7%; top: 32.6%; width: 31%; }
+#vi-pieza .med { width: 100%; filter: drop-shadow(-5px 5px 4px #2a120699); }
+.vi-ficha { display: grid; align-content: start; gap: 3px; padding: 4px clamp(14px, 1.6vw, 22px) 14px; }
+.vi-ficha h4 { margin: 0; font: 650 .8125rem/1.3 var(--sans); letter-spacing: .02em; color: #ffdcae; }
+.vi-ficha b { font: 620 1.5rem/1.2 var(--serif); }
+.vi-ficha p { margin: 0; line-height: 1.45; }
+.vi-elige { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 clamp(14px, 1.6vw, 22px) 18px; }
+.vi-elige:empty { display: none; }
+.vi-elige button { display: flex; flex: 1 1 8rem; gap: 8px; align-items: center; min-height: var(--toque); padding: 4px 14px 4px 6px; border: 1.5px solid #ffdcae80; border-radius: 999px; background: none; color: var(--crema); font: 620 .9375rem var(--sans); text-align: left; }
+.vi-elige .med { flex: none; width: 36px; }
+.vi-elige [aria-pressed="true"] { border-color: transparent; background: var(--crema); color: #33210f; }
+.vi-elige button:focus-visible { outline: 3px solid #ffdcae; outline-offset: 2px; }
+@media (hover: hover) {
+  html[data-efectos="todos"] #dh-medallas .med-abrir .med { transition: transform .25s ease; }
+  html[data-efectos="todos"] #dh-medallas .med-abrir:hover .med { transform: translateY(-3px) rotate(-3deg); }
+  #dh-medallas .med-abrir:hover { background: #ffffff14; }
+}
+@media (min-width: 600px) and (max-width: 999px) { /* en tableta, el taller se acuesta */
+  .vi-taller { grid-template: 1fr auto / minmax(0, 11fr) minmax(0, 9fr); align-items: end; }
+  .vi-banco { grid-row: 1 / 3; }
+  .vi-ficha { align-self: end; padding-top: 18px; }
+}
+@media (min-width: 1000px) {
+  .vitrina { --pieza: 92px; grid-template-columns: minmax(0, 1fr) clamp(20rem, 32%, 26rem); }
+  #dh-medallas .medallas { grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.2rem), 1fr)); }
+  .vi-cajon .sellos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.6rem), 1fr)); }
+  .vitrina > header { grid-column: 1 / -1; }
+  /* Dos puertas: la de las compras, más ancha, y la del tiempo. */
+  #dh-medallas { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); }
+  #dh-medallas section + section { border-top: 0; border-left: 9px solid #7d4a2a; box-shadow: inset 14px 0 18px -12px #02161a; }
+}
+html[data-contraste="alto"] .vitrina { --crema: #fff; }
+html[data-contraste="alto"] #dh-medallas { background: #06252b; }
+html[data-contraste="alto"] #dh-medallas :is(small, h4 span) { color: #fff; }
+html[data-contraste="alto"] .vi-taller { background: #5d2509; }
+
 :root { --fin-estilos: 1; }
