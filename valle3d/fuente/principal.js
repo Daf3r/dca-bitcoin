@@ -13,7 +13,7 @@ function rotula() {
   raiz.dataset.rotulos = v.enPortada ? '1' : '0';
   if (v.enPortada) for (const [n, k] of ROT) {
     const [x, y] = v.proyecta(k);
-    n.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    n.style.transform = `translate(${k === 'tu' ? 0 : -100}%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
   }
   if (!datos.hidden && ++cuadro % 12 === 0) escribe();
 }

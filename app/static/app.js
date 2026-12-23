@@ -225,10 +225,10 @@ async function refrescarAlVolver() {
 document.addEventListener('visibilitychange', alVolver);
 window.addEventListener('pageshow', e => { if (e.persisted) alVolver(); });
 
-// (438) El valle en tres dimensiones: por ahora solo si se pide (`?valle=3d`, o `libro.valle` en este aparato). Va después de la portada.
+// (438) El valle en tres dimensiones: por ahora solo si se pide (`?valle=3d`, o `libro.tresd` en este aparato). Va después de la portada.
 function quiere3d() {
   const pedido = new URLSearchParams(location.search).get('valle');
-  try { return (pedido ?? localStorage.getItem('libro.valle')) === '3d'; } catch { return pedido === '3d'; }
+  try { return (pedido ?? localStorage.getItem('libro.tresd')) === '3d'; } catch { return pedido === '3d'; }
 }
 if (quiere3d()) {
   const url = new URL('./paisaje-3d.js', import.meta.url);

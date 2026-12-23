@@ -9,12 +9,12 @@ import { F, HORIZONTE, OJO } from './encuadre.js';
 import { LISTAS, mezclaHoras } from './horas.js';
 import { vidaDelAgua } from './laguna.js';
 import { lejania } from './lejania.js';
-import { LAMPARAS, U } from './materiales.js';
+import { LAMPARAS, mate, U } from './materiales.js';
 import { pueblo } from './pueblo.js';
 import { materialSuelo } from './suelo.js';
 import { altura, enCamino, mallaTerreno, rellanos } from './terreno.js';
 import { tren, viaducto } from './tren.js';
-import { mezcla, paso, tope } from './util.js';
+import { mezcla, Modelo, paso, tope } from './util.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
 
@@ -24,7 +24,7 @@ const reposo = matchMedia('(prefers-reduced-motion: reduce)');
  * Monta el valle en un lienzo. Quien lo llama pone la página: el tamaño (`caja`), los rótulos y los controles.
  * @param {HTMLCanvasElement} lienzo
  * @param {{ caja: () => [number, number], hora?: string, vista?: string, t?: number, foto?: boolean, fijo?: boolean, ver?: number[], gl?: WebGL2RenderingContext,
- *   margen?: () => [number, number], altitud?: number, campos?: number, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
+ *   margen?: () => [number, number], marcas?: number[], altitud?: number, campos?: number, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
  */
 export async function montar(lienzo, op) {
   const FOTO = Boolean(op.foto), { alPintar, alCambiar, alPerder } = op;
@@ -70,6 +70,20 @@ export async function montar(lienzo, op) {
     luzTu.set(tu.p.x + 0.8, tu.p.y + 3.4, tu.p.z + 3.6, 7);
   }
   ponTu();
+  // Una señal de piedra clara en cada etapa grande del camino.
+  if (op.marcas?.length) {
+    const m = new Modelo();
+    for (const a of op.marcas) {
+      const { p, t } = enCamino(a, campos), ry = Math.atan2(t.x, t.z);
+      m.en({ x: p.x, y: p.y, z: p.z, ry }, () => {
+        m.bloque(2.1, 0.12, 0.42, '#f7e7c2', { y: 0.2, r: 0.04 });
+        for (const x of [-1.5, 1.5]) m.bloque(0.42, 1.15, 0.42, '#e9d7ae', { x, y: 0.5, r: 0.07 }).bloque(0.56, 0.18, 0.56, '#c98a3c', { x, y: 1.1, r: 0.05 });
+      });
+    }
+    const marcas = new T.Mesh(m.geometria(), mate());
+    marcas.castShadow = marcas.receiveShadow = true;
+    e.add(marcas);
+  }
 
   const sol = new T.DirectionalLight('#fff', 3), cen = new T.HemisphereLight('#fff', '#888', 1), rel = new T.DirectionalLight('#fff', 0.4);
   sol.castShadow = true;
@@ -152,11 +166,14 @@ export async function montar(lienzo, op) {
   };
   let cual = VISTAS[op.vista] ? op.vista : 'portada', pose = vista(cual), deP = null, aP = null, tP = 1, dura = 1, libre = false;
   const raton = new T.Vector2(), suave = new T.Vector2(), ctl = new OrbitControls(cam, lienzo);
+  // Mientras la cámara es fija, el dedo mueve la página.
+  lienzo.style.touchAction = 'pan-y';
   Object.assign(ctl, { enabled: false, enableDamping: true, dampingFactor: 0.07, minPolarAngle: 0.72, maxPolarAngle: 1.53, minAzimuthAngle: -0.95, maxAzimuthAngle: 0.95, minDistance: 14, maxDistance: 175, zoomSpeed: 0.7, rotateSpeed: 0.55, panSpeed: 0.7, screenSpacePanning: false, zoomToCursor: true });
   ctl.addEventListener('change', () => pide());
   function ve(k) {
     if (libre) {
       libre = ctl.enabled = false;
+      lienzo.style.touchAction = 'pan-y';
       pose = { p: cam.position.clone(), o: ctl.target.clone(), fov: cam.fov, aire: 0 };
     }
     cual = k;
@@ -170,6 +187,7 @@ export async function montar(lienzo, op) {
   function suelta() {
     if (libre) return ve('portada');
     libre = ctl.enabled = true;
+    lienzo.style.touchAction = 'none';
     tP = 1;
     ctl.target.copy(pose.o);
     if (cual === 'portada') {
@@ -211,13 +229,25 @@ export async function montar(lienzo, op) {
     cam.lookAt(pose.o);
   }
 
-  // ── Rótulos: dónde cae cada uno en la pantalla ──
-  const v3 = new T.Vector3();
-  const PUNTOS = Object.fromEntries([['c100k', rellanos.cabana, [-0.6, 6.6, 0]], ['c1M', rellanos.torre, [-6.2, 6.4, 0]], ['cima', rellanos.cumbre, [-9.8, 5.2, 0]], ].map(([k, p, d]) => [k, p.clone().add(new T.Vector3(...d))]));
-  const proyecta = (k) => {
-    if (k === 'tu') v3.set(tu.p.x + 6.2, tu.p.y + 5.4, tu.p.z).project(cam);
-    else v3.copy(PUNTOS[k]).project(cam);
+  // ── Dónde cae cada cosa en la pantalla ──
+  const v3 = new T.Vector3(), lado = new T.Vector3();
+  /** [punto del mundo, metros a la derecha de la pantalla, metros hacia arriba] */
+  const ANCLAS = { c100k: [rellanos.cabana, -3.3, 2.6], c1M: [rellanos.torre, -2.9, 4.3], cima: [rellanos.cumbre, -4.4, 5.4], tu: [null, 3.7, 3.1], b100k: [rellanos.cabana, 1.2, 2.4], b1M: [rellanos.torre, 0, 3], bcima: [rellanos.cumbre, 0, 3], punto: [null, 0, 0] };
+  const enPantalla = (p, dx = 0, dy = 0) => {
+    v3.copy(p).addScaledVector(lado.setFromMatrixColumn(cam.matrixWorld, 0), dx);
+    v3.y += dy;
+    v3.project(cam);
     return [(v3.x * 0.5 + 0.5) * an, (0.5 - v3.y * 0.5) * al];
+  };
+  const proyecta = (k) => {
+    const [p, dx, dy] = ANCLAS[k];
+    return enPantalla(p ?? tu.p, dx, dy);
+  };
+  /** La caja que ocupa un sitio: la plaza o la laguna. */
+  const CAJAS = { plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
+  const caja = (k) => {
+    const q = CAJAS[k].map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   };
 
   // ── Tamaño y calidad ──
@@ -352,7 +382,11 @@ export async function montar(lienzo, op) {
     pinta(performance.now());
   }
   return {
-    mide, ve, suelta, cambiaHora, proyecta, quien, pide,
+    mide, ve, suelta, cambiaHora, proyecta, caja, quien, pide,
+    /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
+    enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
+    /** Dónde está la cabeza del osito que acaba de saludar. */
+    cabezaDe: (nombre) => { const s = osos.todos.find((o) => o.nombre === nombre); return s && enPantalla(osos.cabeza(s, 1.12)); },
     /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */
     sube(a, ms = 0) {
       if (ms > 0 && !reposo.matches) sube = { de: altitud, a, t: 0, dura: ms / 1000 };

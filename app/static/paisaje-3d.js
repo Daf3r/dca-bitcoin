@@ -1,74 +1,143 @@
 // (438) El valle en tres dimensiones, dentro de la app. Se pide solo si se elige, cuando la portada ya está lista, y se pinta encima del
 // dibujo de siempre: si aquí no se puede (sin tarjeta gráfica, con ahorro de datos, sin efectos, en la tele), se queda el dibujo.
-import { $, R, S, reducido, vozLibro } from './estado.js';
+import { $, R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { conAmbiente } from './movimiento.js';
+import { pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, nombreHito } from './lib.js';
 
-const raiz = document.documentElement, host = $('montana'), CAMPOS = 3;
+const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
 const permitido = () => conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-tv') && !raiz.hasAttribute('data-sin');
 const HORA = { noche: 'noche', amanecer: 'tarde', dia: 'dia', atardecer: 'tarde' };
-let valle, capa, lienzo, puesto = null;
+let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0;
+/** Los campamentos que se ven, de abajo arriba: el valor y su refugio en el 3D. */
+let campos = [];
 
-/** El sitio de «Tú» y los campamentos que se ven, con el saldo de ahora. */
 function sitio() {
   const esc = escalaMontana(R.sats, CAMPOS);
-  return { esc, alt: altitud(R.sats, esc), clave: esc.campos.join() };
+  return { esc, alt: altitud(R.sats, esc) };
 }
+const rotulo = (k, texto, clase = '') => {
+  const b = Object.assign(document.createElement('b'), { className: clase, textContent: texto });
+  b.dataset.k = k;
+  return b;
+};
 function rotulos(esc) {
-  const nombres = [['c100k', 'c1M', 'cima'].slice(3 - esc.campos.length), esc.campos];
-  capa.replaceChildren(...nombres[0].map((k, i) => {
-    const b = document.createElement('b');
-    b.dataset.k = k;
-    b.textContent = nombreHito(nombres[1][i]);
-    if (k === 'cima') b.className = 'v3-cima';
-    return b;
-  }), Object.assign(document.createElement('b'), { className: 'v3-tu', textContent: vozLibro() ? 'Vamos aquí' : 'Tú' }));
-  capa.lastChild.dataset.k = 'tu';
+  const k = ['c100k', 'c1M', 'cima'].slice(-esc.campos.length);
+  campos = esc.campos.map((m, i) => ({ m, k: k[i] }));
+  // De las etapas grandes del camino se nombra la próxima, si no es un campamento.
+  const etapa = marcas(esc).find((m) => m > R.sats);
+  capa.replaceChildren(...campos.map((c) => rotulo(c.k, nombreHito(c.m), c.k === 'cima' ? 'v3-cima' : '')), rotulo('tu', vozLibro() ? 'Vamos aquí' : 'Tú', 'v3-tu'));
+  if (etapa && altitud(etapa, esc) - altitud(R.sats, esc) > 0.035) capa.append(Object.assign(rotulo('etapa', nombreHito(etapa), 'v3-etapa'), { value: altitud(etapa, esc) }));
+  capa.append(dice);
 }
-/** Los rótulos y los botones de siempre, cada uno en su sitio del 3D. */
+const marcas = (esc) => esc.campos.flatMap((m) => [m / 4, m / 2]).filter((m) => m > esc.base);
+const lleva = (n, [x, y], ax) => { n.style.transform = `translate(${ax}, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
+
+/** En cada cuadro, los rótulos; los botones, que no se ven moverse, de vez en cuando. */
 function coloca() {
   if (!valle) return;
   capa.hidden = !valle.enPortada;
   for (const b of capa.children) {
-    const [x, y] = valle.proyecta(b.dataset.k);
-    b.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    if (b === dice) continue;
+    if (b.dataset.k === 'etapa') lleva(b, valle.enAltitud(b.value, 2.1, 0.6), '0%');
+    else lleva(b, valle.proyecta(b.dataset.k), b.dataset.k === 'tu' ? '0%' : '-100%');
   }
+  if (dice.dataset.ver) { const p = valle.cabezaDe(dice.dataset.ver); if (p) lleva(dice, p, '-50%'); }
+  if (cuadro++ % 45 === 0) botones();
+}
+const caja = (n, [a, b, c, d], minimo = 48) => {
+  const w = Math.max(minimo, c - a), h = Math.max(minimo, d - b), x = (a + c - w) / 2, y = (b + d - h) / 2;
+  Object.assign(n.style, { left: `${x.toFixed(0)}px`, top: `${y.toFixed(0)}px`, width: `${w.toFixed(0)}px`, height: `${h.toFixed(0)}px` });
+};
+function botones() {
+  if (!valle.enPortada) return;
+  const W = host.clientWidth, H = host.clientHeight;
+  for (const b of escena.querySelectorAll('.m-bandera')) {
+    const c = campos.find((x) => String(x.m) === b.dataset.m);
+    b.hidden = !c;
+    if (!c) continue;
+    const [x, y] = valle.proyecta(c.k.replace('c', 'b').replace('bima', 'bcima'));
+    b.style.left = `${Math.min(Math.max(x - 24, 0), W - 48).toFixed(0)}px`;
+    b.style.top = `${Math.min(Math.max(y - 24, 0), H - 48).toFixed(0)}px`;
+  }
+  const plaza = $('m-pueblo'), [x0, y0, x1, y1] = valle.caja('plaza');
+  plaza.hidden = x1 < 60;
+  caja(plaza, [Math.max(0, x0), y0, Math.min(W, x1), Math.min(H, y1)]);
+  letrero(W, H);
+}
+/** El letrero de la próxima parada, en el primer hueco cerca de «Tú» que no tape nada. */
+function letrero(W, H) {
+  const b = $('m-parada'), parada = rutaCercana().paradas[0];
+  if (!parada || !b.firstElementChild) { b.hidden = true; return; }
+  const aqui = host.getBoundingClientRect(), w = Number.parseFloat(b.style.width) || 150, h = b.hasAttribute('data-corto') ? 48 : 62, [tx, ty] = valle.proyecta('punto');
+  const tapan = [...escena.querySelectorAll('.cima > *, .saldo, .v3-rotulos > b, .m-bandera:not([hidden])')].map((n) => n.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - aqui.left - 6, r.top - aqui.top - 6, r.right - aqui.left + 6, r.bottom - aqui.top + 6]);
+  const { alt } = sitio(), k = Math.abs(valle.proyecta('tu')[0] - tx);
+  tapan.push([tx - k, ty - k * 2.2, tx + k, ty + 8]);
+  for (let i = -14; i <= 14; i++) { const [x, y] = valle.enAltitud(alt + i * 0.016); tapan.push([x - 7, y - 7, x + 7, y + 7]); }
+  let mejor = null;
+  for (let y = Math.max(8, ty - 190); y <= Math.min(H - h - 90, ty + 130); y += 10) for (let x = 10; x <= W - w - 10; x += 10) {
+    const d = Math.hypot(Math.max(x - tx, tx - x - w, 0), (y + h / 2 - ty + k) * 1.15);
+    if ((!mejor || d < mejor[0]) && !tapan.some(([a, c, e, f]) => x < e && x + w > a && y < f && y + h > c)) mejor = [d, x, y];
+  }
+  b.hidden = !mejor;
+  if (!mejor) return;
+  const [, x, y] = mejor;
+  b.toggleAttribute('data-derecha', x < tx);
+  b.style.left = `${x}px`;
+  b.style.top = `${y}px`;
+  const hilo = b.querySelector('i');
+  if (hilo) hilo.hidden = true;
 }
 function margen() {
-  const caja = host.getBoundingClientRect(), saldo = document.querySelector('.escena > .saldo').getBoundingClientRect();
-  return [saldo.bottom - caja.top + 34, 26];
+  const suelo = host.getBoundingClientRect(), saldo = escena.querySelector(':scope > .saldo').getBoundingClientRect();
+  return [saldo.bottom - suelo.top + 34, 26];
 }
 
 async function encender() {
-  if (valle || !permitido() || !S.cargado) return;
-  lienzo = Object.assign(document.createElement('canvas'), { className: 'valle-3d' });
-  lienzo.setAttribute('aria-hidden', 'true');
+  if (lienzo || !permitido() || !S.cargado) return;
+  const mio = lienzo = Object.assign(document.createElement('canvas'), { className: 'valle-3d' });
   capa = Object.assign(document.createElement('div'), { className: 'v3-rotulos', hidden: true });
-  capa.setAttribute('aria-hidden', 'true');
+  dice = Object.assign(document.createElement('span'), { className: 'v3-dice' });
+  for (const n of [lienzo, capa]) n.setAttribute('aria-hidden', 'true');
   host.after(lienzo, capa);
   const url = new URL('./valle-3d.js', import.meta.url);
   url.search = new URL(import.meta.url).search;
   try {
-    const { montar } = await import(url.href), { esc, alt, clave } = sitio();
+    const { montar } = await import(url.href), { esc, alt } = sitio();
     rotulos(esc);
-    puesto = clave;
+    puesto = esc.campos.join();
     const v = await montar(lienzo, {
-      caja: () => [host.clientWidth, host.clientHeight], margen, hora: HORA[raiz.dataset.cielo], altitud: alt, campos: esc.campos.length, alPintar: coloca, alPerder: apagar,
+      caja: () => [host.clientWidth, host.clientHeight], margen, hora: HORA[raiz.dataset.cielo], altitud: alt, campos: esc.campos.length,
+      marcas: marcas(esc).map((m) => altitud(m, esc)), alPintar: coloca, alPerder: apagar,
     });
+    if (lienzo !== mio) { v.destruye(); return; }
     valle = v;
+    lienzo.addEventListener('click', saluda);
+    raiz.toggleAttribute('data-tresd', true);
     coloca();
-    raiz.dataset.valle = '3d';
+    alDia();
   } catch (e) {
     console.warn('Se conserva el valle dibujado.', e);
     apagar();
   }
 }
+/** Vuelve el dibujo de siempre, con sus botones donde estaban. */
 function apagar() {
-  delete raiz.dataset.valle;
+  const estaba = valle;
   valle?.destruye();
   lienzo?.remove();
   capa?.remove();
   valle = lienzo = capa = null;
+  raiz.toggleAttribute('data-tresd', false);
+  if (estaba) pintarMontana(false);
+}
+function saluda(e) {
+  const c = lienzo.getBoundingClientRect(), nombre = valle?.toca(e.clientX - c.left, e.clientY - c.top);
+  if (!nombre) return;
+  dice.textContent = nombre === 'Tú' && vozLibro() ? 'Vamos aquí' : nombre;
+  dice.dataset.ver = nombre;
+  clearTimeout(tDice);
+  tDice = setTimeout(() => delete dice.dataset.ver, 2400);
 }
 function alDia() {
   if (!valle) return;
@@ -77,15 +146,17 @@ function alDia() {
   valle.pausa(raiz.hasAttribute('data-escena-fuera') || raiz.hasAttribute('data-reposo'));
 }
 new MutationObserver(alDia).observe(raiz, { attributeFilter: ['data-cielo', 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv'] });
-new ResizeObserver(() => valle?.mide()).observe(host);
+new ResizeObserver(() => { cuadro = 0; valle?.mide(); }).observe(host);
 document.addEventListener('pointermove', (e) => {
   if (valle && e.pointerType === 'mouse') valle.raton((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
 }, { passive: true });
 // `pintar.js` acaba de dibujar la montaña: el saldo pudo cambiar.
 document.addEventListener('libro:montana', ({ detail: desde }) => {
   if (!valle) { encender(); return; }
-  const { esc, alt, clave } = sitio();
-  if (clave !== puesto) { apagar(); encender(); return; }
+  const { esc, alt } = sitio();
+  if (esc.campos.join() !== puesto) { apagar(); encender(); return; }
+  rotulos(esc);
+  cuadro = 0;
   if (desde !== R.sats && !reducido()) valle.sube(altitud(desde, esc));
   valle.sube(alt, desde === R.sats ? 0 : 2600);
 });
