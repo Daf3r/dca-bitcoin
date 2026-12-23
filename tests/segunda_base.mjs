@@ -5,6 +5,7 @@ import { mkdir } from 'node:fs/promises';
 import net from 'node:net';
 import { setTimeout as esperar } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { calma } from './calma.mjs';
 
 export const raiz = fileURLToPath(new URL('..', import.meta.url));
 /** El último día de los libros de prueba. La racha y los plazos se cuentan desde hoy, así que el navegador vive en ese mismo día:
@@ -38,7 +39,7 @@ export async function servidor(escenario='anio', cwd=raiz, red='al-dia') {
 }
 
 export async function pagina(browser,url,{width=390,height=844,escala=1,lector=false,muestra=false,tema='claro',hora='12',dia='2026-03-10',efectos='todos',config={},movil=width<500,diaReal=false,hoy=DIA_DATOS}={}){
-  const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:escala,isMobile:movil,hasTouch:movil,timezoneId:'America/El_Salvador',locale:'es-SV'});
+  const ctx=calma(await browser.newContext({viewport:{width,height},deviceScaleFactor:escala,isMobile:movil,hasTouch:movil,timezoneId:'America/El_Salvador',locale:'es-SV'}));
   const data=lector?{usuario:'Ana',clave:'lectora-de-prueba'}:{usuario:muestra?'Luna':'Daf3r',clave:'clave-de-prueba-12'};
   if(!diaReal)await ctx.addInitScript(diaDeLosDatos,hoy);
   assert.ok((await ctx.request.post(url+'/api/login',{headers:{Origin:url,'X-Libro':'1'},data})).ok());

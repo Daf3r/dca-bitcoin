@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { conCalma } from './calma.mjs';
 import { tocarAjuste, verAjuste } from './cuenta.mjs';
 
 // (Campamento 63) En el teléfono los tipos y «Fechas y orden» de la lista van bajo «Filtros»: se abren antes de tocarlos (en escritorio no hace falta).
@@ -92,7 +93,7 @@ const toca = () => {
   if (process.env.TIEMPOS) console.log(`apartado ${apartado}: ${Math.round(performance.now() / 1000)} s`);
   return !PARTE || (apartado <= CORTE) === (PARTE === '1/2');
 };
-const navegador = await chromium.launch();
+const navegador = conCalma(await chromium.launch());
 const anio = await servidor('anio');
 const hoy = await servidor('hoy');
 const ballena = await servidor('ballena');

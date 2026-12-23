@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { conCalma } from './calma.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -84,7 +85,7 @@ const pestanasModo = process.env.PESTANAS === '1';
 const TABS = pestanasModo ? ['resumen', 'graficos', 'historia', 'movimientos'] : [null];
 const fallos = [];
 let revisados = 0;
-const navegador = await chromium.launch();
+const navegador = conCalma(await chromium.launch());
 try {
   for (const esc of ESCENARIOS) {
     const srv = await servidor(esc);

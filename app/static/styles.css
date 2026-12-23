@@ -16030,8 +16030,8 @@ html[data-efectos="todos"] svg.par-frente { will-change: transform; transform: s
 .valle-3d, .v3-rotulos { position: absolute; inset: 0; width: 100%; height: 100%; }
 .valle-3d { opacity: 0; transition: opacity 0.9s var(--t-suave); }
 html[data-tresd] .valle-3d { opacity: 1; }
-html[data-tresd] .montana > *, html[data-tresd] #m-laguna { visibility: hidden; }
-html[data-tresd] :is(.montana, #m-laguna) * { animation-play-state: paused !important; }
+html[data-tresd] #montana > *, html[data-tresd] #m-laguna { visibility: hidden; }
+html[data-tresd] :is(#montana, #m-laguna) * { animation-play-state: paused !important; }
 /* El tablón y la visita del claro están modelados: aquí solo queda su botón, transparente. */
 html[data-tresd] #m-agua, html[data-tresd] :is(#m-retrato, #m-fauna) > *, html[data-tresd] #m-fauna::after { display: none; }
 .v3-rotulos { pointer-events: none; overflow: hidden; }
