@@ -11,6 +11,7 @@ import { $, api, S } from './estado.js';
 import { ESTADO_FPS, PALABRA_FPS, PRUEBA_MS, PRUEBA_PANTALLAS, REGLA_LENTO, desplazamientoPrueba, referenciaDeRitmo, mapaPausas, intervalosDe, resumenFotogramas, veredictoFps } from './lib.js';
 import { nivelEfectos } from './movimiento.js';
 import { verPestanaUnRato } from './pestanas.js';
+import { calidad } from './tresd.js';
 
 const raiz = document.documentElement;
 /** ¿La app se abrió para medir (/medir)? Mientras, no salen «Qué hay de nuevo», la oferta de avisos ni el aviso del día. */
@@ -206,7 +207,7 @@ const alTocar = () => { parar ??= 'toque'; };
 const alOcultar = () => { if (document.visibilityState === 'hidden') parar ??= 'oculta'; };
 const ESCUCHAS = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
 
-const motorActual = () => raiz.hasAttribute('data-tresd') ? 'Valle en 3D' : $('montana').dataset.motor === 'pixi' ? 'WebGL' : 'SVG';
+const motorActual = () => raiz.hasAttribute('data-tresd') ? `Valle en 3D, calidad ${4 - calidad.nivel} de 4` : $('montana').dataset.motor === 'pixi' ? 'WebGL' : 'SVG';
 function correr() {
   return new Promise((fin) => {
     let motor = '';
