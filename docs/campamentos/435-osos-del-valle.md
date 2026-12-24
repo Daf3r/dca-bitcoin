@@ -69,3 +69,6 @@ El dueño pidió mirar con ojo crítico todo el oso, no solo el sombrero:
 En `test_ui`, el salto del índice a «Movimientos» se espera hasta que llega: el desplazamiento suave tarda más de dos segundos sin tarjeta gráfica y la espera fija de 900 ms fallaba a veces.
 
 Sin probar aquí: una tarjeta gráfica real con la app completa y Safari de iOS.
+
+**Corrección (24 dic 2026).** Si la sierra perdía la tarjeta gráfica con los osos ya en su lienzo, ese lienzo se quedaba puesto hasta el siguiente cambio de turno. Ahora la calle lo mira en cada cuadro
+(`calle-viva.js: dibujar`) y los osos vuelven a su dibujo de siempre. El bloque «campamento 72» de `test_ui` espera a los osos antes de quitar la tarjeta, así que lo comprueba siempre.
