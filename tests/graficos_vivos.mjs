@@ -28,6 +28,11 @@ const cabe = async (p, sel) => {
 };
 const quieta = (p, sel) => p.evaluate((sel) => document.querySelector(sel).getAnimations({ subtree: true }).filter((a) => a.effect.getTiming().iterations === Infinity && a.playState === 'running').length, sel);
 
+// La luna va detrás de la tierra: entera en el cielo libre de la foto (hasta el 46 % de su alto) y sin que la foto se quede corta a lo ancho.
+const enSuCielo = async (p) => {
+  const [e, a] = await p.evaluate(() => ['.lh-escena', '.lh-astro'].map((x) => { const { left, top, width, height } = document.querySelector(x).getBoundingClientRect(); return { left, top, width, height }; }));
+  assert.ok(a.width > 90 && a.left > e.left && a.top > e.top && a.top + a.height - e.top < e.height * 0.46 && e.width < e.height * 1.634, `la luna, por encima de nubes y cerros: ${JSON.stringify([e, a])}`);
+};
 async function luna() {
   const cara = (p) => p.evaluate(() => document.querySelector('.lh-astro > i')?.style.backgroundImage.match(/foto-luna-(\d+)/)?.[1]);
   const casos = [['al-dia', '16', /65 %\s*llena[\s\S]*Próximo halving, aprox\. mayo de 2028[\s\S]*Faltan 71,591 bloques[\s\S]*3\.125 a 1\.5625 BTC/], ['halving', '24', /Llena[\s\S]*Hoy fue el halving \(bloque 1,050,000\)[\s\S]*1\.5625 BTC/]];
@@ -51,7 +56,8 @@ async function luna() {
         await m.p.evaluate(() => document.querySelector('.lh-escena').scrollIntoView({ block: 'center' }));
         await m.p.waitForSelector('#luna-halving[data-visible]');
         assert.equal(await quieta(m.p, '#luna-halving'), 0, `quieta con ${o.efectos}`);
-        assert.ok(await m.p.evaluate(() => { const [e, a] = ['.lh-escena', '.lh-astro'].map((x) => document.querySelector(x).getBoundingClientRect()); return a.width > 90 && a.left > e.left && a.right < e.right && a.top > e.top; }), 'la luna cabe entera en su cielo');
+        for (const width of [o.width, 768, 844, 1440, 2560]) { await m.p.setViewportSize({ width, height: 844 }); await enSuCielo(m.p); }
+        await m.p.setViewportSize({ width: o.width, height: o.height });
         await cabe(m.p, '#luna-halving');
         await m.foto(`luna-${o.width}`);
         await m.cerrar();

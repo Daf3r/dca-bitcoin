@@ -14,13 +14,15 @@
 
 /* 590 · La luna del halving. Es de noche siempre, a la hora que sea y con cualquier tema: así se ve la luna. */
 .lh-cuerpo { display: grid; gap: 16px; height: 100%; grid-template-rows: auto 1fr; }
-.lh-escena { container: noche / size; position: relative; isolation: isolate; overflow: hidden; height: max(270px, 53cqi); --x: 33cqw; border-radius: 18px; background: #1b2a55; }
-.lh[data-cerca] .lh-escena { background-image: url("foto-lago-noche.webp"); background-size: auto 100%; background-position: 6% 0; }
+/* La luna va siempre detrás de la tierra: todo se mide con el alto de la escena, igual que la foto, y ahí arriba no hay cerros ni nubes. La escena
+   nunca es más ancha que la foto (1.63 veces su alto). */
+.lh-escena { container: noche / size; position: relative; isolation: isolate; overflow: hidden; height: max(280px, 63cqi); --x: 32.7cqh; border-radius: 18px; background: #1b2a55; }
+.lh[data-cerca] .lh-escena { background-image: url("foto-luna-lago.webp"); background-size: auto 100%; }
 .lh-escena i { position: absolute; }
-.lh-astro { left: var(--x); top: 27cqh; width: 43cqh; height: 43cqh; margin: -21.5cqh; }
+.lh-astro { left: var(--x); top: 24.5cqh; width: 41cqh; height: 41cqh; margin: -20.5cqh; }
 .lh-astro::before { content: ""; position: absolute; inset: -46%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 206 105 / .62) 40%, rgb(255 190 90 / .2) 66%, transparent); opacity: calc(.12 + .88 * var(--luz)); }
 .lh-astro > i { inset: 0; background: center / contain no-repeat; }
-.lh-camino { left: var(--x); top: 59.5cqh; width: 40cqh; height: 37.3cqh; margin-left: -20cqh; opacity: calc(.12 + .78 * var(--luz)); -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
+.lh-camino { left: var(--x); top: 64cqh; width: 38cqh; height: 35.5cqh; margin-left: -19cqh; opacity: calc(.12 + .78 * var(--luz)); -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
 .lh-camino > i { inset: 0; }
 .lh-camino > i + i { opacity: .35; }
 .lh-muelle { right: -9cqh; bottom: -9cqh; width: 66cqh; aspect-ratio: 640 / 517; }
@@ -32,11 +34,10 @@ html[data-efectos="todos"] .lh:not([data-llego]) .lh-astro > i { transform: tran
 html[data-efectos="todos"] .lh:not([data-llego]) .lh-astro::before { transform: scale(.7); opacity: 0; }
 html[data-efectos="todos"]:not([data-ligero], [data-oculta]) .lh[data-visible] .lh-camino > i { animation: lh-riela 5.2s ease-in-out infinite; }
 html[data-efectos="todos"]:not([data-ligero], [data-oculta]) .lh[data-visible] .lh-camino > i + i { animation-delay: -2.6s; }
-@container viva (min-width: 26rem) { .lh-escena { --x: 46cqw; } }
 @keyframes lh-riela { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
 @container viva (min-width: 46rem) {
-  .lh-cuerpo { grid-template: auto / minmax(17rem, 1fr) 2.1fr; gap: 32px; align-items: center; }
-  .lh-escena { height: 400px; }
+  .lh-cuerpo { grid-template: auto / minmax(17rem, 1fr) 1.4fr; gap: 32px; align-items: center; }
+  .lh-escena { height: max(400px, 35cqi); }
 }
 /* 591 · El reloj del precio. La escena mide 330 × 300, con el centro del reloj en (199, 156) y la carátula de 100 de radio: las mismas medidas de
    la foto, de la línea y de la manecilla. */

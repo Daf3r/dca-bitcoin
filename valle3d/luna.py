@@ -2,7 +2,7 @@
 import os
 import sys
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../app/static')
 
@@ -26,3 +26,9 @@ for k, i in enumerate(dos):
     tira.paste(i, (300 * k, 0))
 guarda(tira, 'luna-estela', 70)
 guarda(abre('muelle', 640), 'luna-muelle')
+# El lago de noche de «Resultado», con más cielo: el de arriba, en espejo. Así la luna cabe entera por encima de las nubes y de los cerros.
+lago = Image.open(os.path.join(APP, 'foto-lago-noche.webp')).convert('RGB')
+alto = Image.new('RGB', (1500, 918))
+alto.paste(ImageOps.flip(lago.crop((0, 0, 1500, 150))), (0, 0))
+alto.paste(lago, (0, 150))
+guarda(alto.resize((1340, 820), Image.LANCZOS), 'luna-lago', 76)

@@ -13,7 +13,9 @@ Idea 80 de las cien, primera del lote 15. Una luna de oro que tarda 210,000 bloq
 
 ## Cómo está hecha
 - `luna-halving.js` la pinta con cada respuesta del nodo (`libro:bloques`). `graficos-vivos.js` pide el módulo y su hoja, `graficos-vivos.css`, al llegar a Gráficos: al abrir la app no pesa nada.
-- El fondo es la foto de noche de «Resultado» (`foto-lago-noche`). Se bajan además tres: la cara que toca (6 a 14 KB), el reflejo (24) y el muelle con el farolero (16).
+- El fondo (`foto-luna-lago`, 49 KB) es la foto de noche de «Resultado» con más cielo arriba, en espejo. Se bajan además la cara que toca (6 a 14), el reflejo (24) y el muelle con el farolero (16).
+- **La luna va siempre detrás de la tierra**: nunca toca un cerro ni una nube. La foto, la luna y su reflejo se miden con el alto de la escena, así que a cualquier ancho quedan igual; por eso la
+  escena no puede ser más ancha que 1.63 veces su alto.
 - **La escena lleva `height`, no `min-height`**: con `container: size`, las piezas se miden en `cqh` y con alto mínimo salen de cero.
 
 ```bash
