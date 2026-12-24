@@ -22,7 +22,8 @@ import { MIRADOR } from './fogata.js';
 import { LAMPARAS, mate, U } from './materiales.js';
 import { pueblo } from './pueblo.js';
 import { materialSuelo } from './suelo.js';
-import { carpa, sitioParada } from './parada.js';
+import { sitioParada } from './parada.js';
+import { poste } from './poste.js';
 import { guardaSombras } from './sombras.js';
 import { enElCable, ESTACION, teleferico } from './teleferico.js';
 import { temporada } from './temporada.js';
@@ -50,7 +51,7 @@ export const TURNOS = { ...MOMENTO, ...DIARIO };
  * Monta el valle en un lienzo. Quien lo llama pone la página: el tamaño (`caja`), los rótulos y los controles.
  * @param {HTMLCanvasElement} lienzo
  * @param {{ caja: () => [number, number], hilo?: () => Worker, entero?: boolean, hora?: string, vista?: string, t?: number, foto?: boolean, fijo?: boolean, ver?: number[], gl?: WebGL2RenderingContext,
- *   margen?: () => [number, number], pie?: () => number, marcas?: number[], letreros?: { a: number, cifra: string, dia: string, rango: number }[], parada?: number, altitud?: number, campos?: number, orilla?: any, nivel?: number, semanas?: number[], companero?: string, alAjustar?: (nivel: number) => void, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
+ *   margen?: () => [number, number], pie?: () => number, marcas?: number[], letreros?: { a: number, cifra: string, dia: string, rango: number }[], poste?: () => [number, number, number] | null, altitud?: number, campos?: number, orilla?: any, nivel?: number, semanas?: number[], companero?: string, alAjustar?: (nivel: number) => void, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
  */
 export async function montar(lienzo, op) {
   const FOTO = Boolean(op.foto), { alPintar, alCambiar, alPerder } = op;
@@ -223,8 +224,7 @@ export async function montar(lienzo, op) {
       pasaElDia(null);
       pose = vista(cual);
     }
-    if (parada) parada.malla.visible = !g || g.abre > 0.3;
-    luzParada.w = parada?.malla.visible ? 7 * parada.s : 0.01;
+    if (letreroPrado) letreroPrado.malla.visible = !g;
     pide();
   }
 
@@ -306,16 +306,10 @@ export async function montar(lienzo, op) {
     } else {
       const u = tope(v.t / (v.corto ? 0.7 : VIAJE.vuelve));
       pose = entrePoses(v.pose, portada(), sinPrisa(u));
-      if (u === 1) { viaje = null; if (faltaParada) { encuadra(0); cam.updateMatrixWorld(); plantaParada(); } v.acabo(); }
+      if (u === 1) { viaje = null; v.acabo(); }
     }
   }
 
-  // ── La próxima parada ──
-  let faltaParada = false;
-  /** @type {any} */
-  let parada = null;
-  let altoParada = op.parada;
-  const luzParada = LAMPARAS[14];
   /** Cómo buscar un hueco para una carpa desde los metros `desde`, vista desde la portada de ahora: para cada tamaño, el mejor. `mas`: lo que tampoco debe pisar. */
   function buscaSitio(desde, mas = []) {
     const unidad = Math.abs(enPantalla(tu.p, 4, 0)[0] - enPantalla(tu.p)[0]) / 4;
@@ -347,39 +341,39 @@ export async function montar(lienzo, op) {
       return c;
     });
   }
-  /** Planta la carpa donde quepa, vista desde la portada de ahora; si ya está ahí, no la toca. */
-  function plantaParada() {
-    // Con la cámara de paseo no se sabe qué taparía: se espera a que vuelva.
-    faltaParada = Boolean(viaje);
-    if (viaje) return;
-    const base = as < 1 ? 1.3 : 1, desde = altoParada === undefined ? 0 : Math.max(enCamino(altoParada, campos).s, tu.s + 3), busca = buscaSitio(desde);
-    // Arriba, donde la montaña es estrecha, cabe una más chica.
-    let sitio = altoParada === undefined ? null : busca(base), s = base;
-    const mi = rellanos.mirador, alli = enPantalla(mi, 0, 2);
-    if (sitio?.c !== undefined || altoParada !== undefined) if (!(sitio?.c < 14) && as >= 1.2 && tu.p.y > mi.y - 9) { sitio = { c: 0, x: mi.x, y: mi.y + 0.1, z: mi.z, firme: true }; s = 0.94; }
-    for (const k of [0.82, 0.68]) if (altoParada !== undefined && !(sitio?.c < 14)) {
-      const otro = busca(base * k);
-      if (otro && otro.c + 2 < (sitio?.c ?? 1e9)) { sitio = otro; s = base * k; }
+  // ── (520) El letrero del prado ──
+  /** El poste, plantado en el prado que se ve en ese punto de la portada. @type {any} */
+  let letreroPrado = null;
+  const luzPoste = LAMPARAS[14];
+  function plantaPoste() {
+    // Con la cámara en otro lado no se sabe qué hay en ese punto: se planta al volver (`enPortada`).
+    if (cual !== 'portada' || tP < 1 || libre || viaje || guia) return;
+    const donde = op.poste?.() ?? null, firma = donde ? [...donde, an, al, pie].map(Math.round).join() : '';
+    if (firma === (letreroPrado?.firma ?? '')) return;
+    if (letreroPrado) {
+      e.remove(letreroPrado.malla);
+      letreroPrado.malla.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+      letreroPrado = null;
     }
-    if (parada && sitio && parada.s === s && parada.sitio.x === sitio.x && parada.sitio.z === sitio.z) return;
-    if (parada) {
-      e.remove(parada.malla);
-      parada.malla.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
-    }
-    parada = null;
-    luzParada.set(0, -99, 0, 1);
-    if (!sitio) return;
-    const malla = carpa(sitio, s);
-    e.add(malla);
-    parada = { sitio, s, malla, p: new T.Vector3(sitio.x, sitio.y, sitio.z) };
-    luzParada.set(sitio.x + 1.2 * s, sitio.y + 2 * s, sitio.z + 2.6 * s, 7 * s);
+    luzPoste.set(0, -99, 0, 1);
     espejo = 0;
+    if (!donde) return;
+    encuadra(0);
+    cam.updateMatrixWorld();
+    // El rayo de ese punto hasta el suelo.
+    const [x, y, alto] = donde, va = new T.Vector3((x / an) * 2 - 1, 1 - (y / al) * 2, 0.5).unproject(cam).sub(cam.position).normalize(), q = cam.position.clone();
+    let paso1 = 1;
+    for (let k = 0; k < 400 && paso1 > 0.01; k++) { q.addScaledVector(va, paso1); if (altura(q.x, q.z) > q.y) { q.addScaledVector(va, -paso1); paso1 /= 4; } }
+    const s = alto / 100 / Math.max(0.1, enPantalla(q)[1] - enPantalla(q, 0, 1)[1]), malla = poste({ x: q.x, y: q.y - 1.5 * s, z: q.z }, s, Math.atan2(cam.position.x - q.x, cam.position.z - q.z));
+    e.add(malla);
+    letreroPrado = { malla, firma };
+    luzPoste.set(q.x, q.y + 70 * s, q.z + 34 * s, 110 * s);
     pide();
   }
 
   // ── (512) La noche en la parada ──
   const campamento = acampada(osos, () => {
-    const base = as < 1 ? 1.3 : 1, busca = buscaSitio(Math.max(0, tu.s - 5), parada ? [[enPantalla(parada.p, 0, 2), 3.4 * parada.s, 3.6 * parada.s]] : []);
+    const base = as < 1 ? 1.3 : 1, busca = buscaSitio(Math.max(0, tu.s - 5));
     let mejor = null;
     for (const k of [1, 0.82, 0.68]) { const sitio = busca(base * k); if (sitio && (!mejor || sitio.c + 3 < mejor.sitio.c)) mejor = { sitio, s: base * k }; if (mejor?.sitio.c < 14) break; }
     return mejor;
@@ -590,8 +584,7 @@ export async function montar(lienzo, op) {
     tu = donde;
     ponTu();
     [1, 2].forEach((i) => ponBandera(i - 1, hoy || tu.s >= PARADAS[i] - 1 ? 1 : 0));
-    if (parada) parada.malla.visible = hoy;
-    luzParada.w = parada && hoy ? 7 * parada.s : 0.01;
+    if (letreroPrado) letreroPrado.malla.visible = hoy;
     hue.visible = hoy; // las huellas son de ahora
     encuadra(0);
     mueve(0);
@@ -668,19 +661,63 @@ export async function montar(lienzo, op) {
    * El encuadre de la orilla. De pie caben unos catorce metros a cada lado; a lo ancho, los que dé la pantalla. La cámara no cambia de sitio al pasear:
    * lo que se mueve es la franja (orilla.js).
    */
-  function deOrilla() {
+  function lejosOrilla() {
     const v = paso(0.75, 1.3, as), k = Math.max(0.344, 0.256 / as), p = new T.Vector3(X0 - 1.5 * (1 - v), mezcla(12.5, 14, v), Z0 + mezcla(45, 52, v));
     return { p, o: new T.Vector3(X0, mezcla(12.4, 10.4, v), Z0 - 10), fov: grados(k), aire: 0.25 };
   }
+  /** (519) El letrero que se mira de cerca: de qué parada es, cuánto se ha acercado la cámara y dónde quedó plantado. */
+  const letra = { m: null, k: 0, va: 0, x: 0, z: 16.6, y: 0 };
+  /** El letrero a lo ancho del cuadro, con sitio a su izquierda para el buzón; la montaña sigue detrás. */
+  function deCerca() {
+    const { fov } = lejosOrilla(), k = Math.tan((fov * Math.PI) / 360), b = paseo.d.buzon, lejos = Math.max((b ? 11 : 8.4) / (2 * k * as), 11.5 / (2 * k));
+    const p = new T.Vector3(letra.x - (b ? 1.75 : 0), letra.y + 4.6, letra.z + lejos), baja = Math.atan2(letra.y - p.y, lejos) + Math.atan(mezcla(0.58, 0.42, paso(0.75, 1.3, as)) * k);
+    return { p, o: new T.Vector3(p.x, p.y + Math.tan(baja) * 60, p.z - 60), fov, aire: 0.1 };
+  }
+  const deOrilla = () => (letra.k ? entrePoses(lejosOrilla(), deCerca(), paso(0, 1, letra.k)) : lejosOrilla());
+  /** Da la vuelta al letrero de la parada `m`: al reverso, la cámara se acerca y, si toca, sale el buzón. */
+  function volteaLetrero(m, si, carta = 0) {
+    const l = ori.letrero(m), deUna = reposo.matches;
+    if (!l) return;
+    l.voltea(si, deUna);
+    ori.ponBuzon(si && paseo.d.buzon ? m : null, carta);
+    if (si) {
+      const q = ori.enMundo(l.x, l.z, 2.15);
+      Object.assign(letra, { m, x: q.x, y: q.y, z: q.z, va: 1 });
+    } else letra.va = 0;
+    if (deUna) letra.k = letra.va;
+    pide();
+  }
+  /** Quien se va a otro lado deja el letrero como estaba. */
+  function sueltaLetrero(deUna = false) {
+    if (letra.m === null) return;
+    ori.letrero(letra.m)?.voltea(false, deUna);
+    ori.ponBuzon(null);
+    letra.va = 0;
+    if (deUna) { letra.k = 0; letra.m = null; }
+  }
   /** Cuánto se ve a cada lado del centro: en el fondo, para saber qué lugares hacen falta, y a la altura de los letreros. */
   function cabeOrilla() {
-    const { p, fov } = deOrilla(), k = Math.tan((fov * Math.PI) / 360) * as, z = p.z - Z0;
+    const { p, fov } = lejosOrilla(), k = Math.tan((fov * Math.PI) / 360) * as, z = p.z - Z0;
     return { fondo: k * (z + 11) + 4, letrero: Math.max(3.4, k * (z - 16.6) - 3.2) };
   }
-  /** (519) El paseo: qué metro queda en el centro y hacia cuál va. `sigue`: con «Tú». */
+  /** (519) El paseo: qué metro queda en el centro y hacia cuál va. `con`: 'tu', con «Tú» y la parada que sigue, o la parada que se mira. @type {any} */
   const paseo = { d: null, x: 0, de: 0, a: 0, t: 1, dura: 1, con: 'tu', nav: false };
   /** Con «Tú» en el cuadro, la cámara mira un poco hacia lo que sigue. */
   const conTu = () => ori.tu.x + mezcla(5, 7, paso(0.75, 1.3, as));
+  /** El metro que toca: el de «Tú» o el del lugar que se mira. Si ya no está en la lista, se vuelve con «Tú». */
+  function centro() {
+    const q = paseo.con === 'tu' ? null : paseo.d.lugares.find((o) => o.m === paseo.con);
+    if (!q) paseo.con = 'tu';
+    return q?.x ?? conTu();
+  }
+  /** Mira otro lugar del paseo: la parada `m` o, con 'tu', a «Tú». Lejos se tarda un poco más, pero nunca aburre. */
+  function miraA(con, ms) {
+    if (!paseo.d) return;
+    sueltaLetrero();
+    paseo.con = con;
+    const x = centro();
+    paseaA(x, ms ?? 700 + Math.min(900, Math.abs(x - paseo.x) * 26));
+  }
   /** Lleva el centro al metro `x`. */
   function paseaA(x, ms = 0) {
     Object.assign(paseo, { de: paseo.x, a: x, t: ms > 0 && !reposo.matches ? 0 : 1, dura: ms / 1000 });
@@ -696,7 +733,9 @@ export async function montar(lienzo, op) {
     paseo.d = d;
     paseo.nav = Boolean(dia.navidad);
     ori.pon(d, paseo.nav);
-    if (paseo.con === 'tu') paseaA(conTu());
+    const x = centro();
+    if (paseo.t < 1 ? Math.abs(x - paseo.a) > 0.01 : x !== paseo.x) paseaA(x);
+    else { const { fondo, letrero } = cabeOrilla(); ori.pide(x, fondo); ori.encuadra(x, letrero); }
     if (FOTO && cual === 'orilla') ori.prepara();
     adelanta();
   }
@@ -743,6 +782,8 @@ export async function montar(lienzo, op) {
     saleDe = tP < 1 && saleDe === 'orilla' ? saleDe : cual;
     cual = k;
     deP = pose;
+    if (k !== 'orilla') sueltaLetrero(); // se sale desde donde esté la cámara
+    letra.k = 0;
     aP = vista(k);
     dura = reposo.matches ? 0.01 : (1.1 + Math.min(1.1, deP.p.distanceTo(aP.p) / 120)) * calma;
     tP = 0;
@@ -802,6 +843,10 @@ export async function montar(lienzo, op) {
       }
       return;
     }
+    if (letra.k !== letra.va && cual === 'orilla' && tP === 1) {
+      letra.k = letra.va ? Math.min(1, letra.k + real / 0.75) : Math.max(0, letra.k - real / 0.6);
+      pose = deOrilla();
+    }
     if (viaje) sigueViaje(real);
     else if (guia) pose = entrePoses(pose, tomaDe(guia), cerca1(real, guia.deprisa ? 4.5 : 2.6));
     else if (tP < 1) {
@@ -850,7 +895,7 @@ export async function montar(lienzo, op) {
     e.add(ori.grupo);
   }
   /** [punto del mundo, metros a la derecha de la pantalla, metros hacia arriba] */
-  const ANCLAS = { c100k: [rellanos.cabana, -3.3, 2.6], c1M: [rellanos.torre, -2.9, 4.3], cima: [rellanos.cumbre, -4.4, 5.4], get tu() { return [campamento.dentro ? campamento.techo : null, 3.7, campamento.dentro ? 1.4 : 3.1]; }, b100k: [rellanos.cabana, 1.2, 2.4], b1M: [rellanos.torre, 0, 3], bcima: [rellanos.cumbre, 0, 3], get punto() { return [campamento.dentro ? campamento.techo : null, 0, 0]; } };
+  const ANCLAS = { c100k: [rellanos.cabana, -3.3, 2.6], c1M: [rellanos.torre, -2.9, 4.3], cima: [rellanos.cumbre, -4.4, 5.4], get tu() { return [campamento.dentro ? campamento.techo : null, 3.7, campamento.dentro ? 1.4 : 3.1]; }, b100k: [rellanos.cabana, 1.2, 2.4], b1M: [rellanos.torre, 0, 3], bcima: [rellanos.cumbre, 0, 3], sobre: [rellanos.cumbre, 0, 11], get punto() { return [campamento.dentro ? campamento.techo : null, 0, 0]; } };
   const enPantalla = (p, dx = 0, dy = 0) => {
     v3.copy(p).addScaledVector(lado.setFromMatrixColumn(cam.matrixWorld, 0), dx);
     v3.y += dy;
@@ -886,7 +931,7 @@ export async function montar(lienzo, op) {
     pie = op.pie?.() ?? 0;
     as = an / (al - pie);
     vis.ponLugar(as < 1.07);
-    if (paseo.hay) paseaA(paseo.con === 'tu' ? conTu() : paseo.a);
+    if (paseo.d) paseaA(centro());
     colocaMundos();
     nitidez();
     lago.getRenderTarget().setSize(Math.round(Math.min(1280, an * 0.55)), Math.round(Math.min(1280, al * 0.55)));
@@ -896,9 +941,7 @@ export async function montar(lienzo, op) {
       if (tP < 1) aP = vista(cual);
       else pose = vista(cual);
       if (cual === 'portada' && tP >= 1 && !viaje) {
-        encuadra(0);
-        cam.updateMatrixWorld();
-        plantaParada();
+        plantaPoste();
       }
     }
     espejo = 0;
@@ -974,7 +1017,7 @@ export async function montar(lienzo, op) {
     }
     ori.mueve(reloj, dt);
     // «Tú» es uno solo: a medio vuelo deja de estar en la montaña y está en la orilla.
-    const alla = enOrilla && (cual === 'orilla' ? tP > 0.5 : tP < 0.5);
+    const alla = enOrilla && (cual === 'orilla' ? tP > 0.5 || saleDe === 'orilla' : tP < 0.5);
     if (lejos !== alla) deLejos(alla);
     const truenan = mom?.calla ? 0 : mom?.estalla ? 1 : Number(dia.cohetes ?? 0);
     if (nav && FOTO && (mom?.calla || mom?.estalla)) { nav.fuerza.value = truenan; nav.doce.visible = truenan > 0; }
@@ -1142,20 +1185,24 @@ export async function montar(lienzo, op) {
     poseLetrero(i) { cualAviso = i; return vista('letrero'); },
     /** La cámara va hasta el letrero `i`. */
     veLetrero(i, calma) { cualAviso = i; ve('letrero', calma); },
-    ponOrilla, orilla: ori, paseaA,
+    get hayOrilla() { return Boolean(paseo.d); },
+    ponOrilla, orilla: ori, paseaA, miraA, volteaLetrero,
+    /** (519) Lo que se toca en la orilla, en la pantalla: [izquierda, arriba, derecha, abajo], o null si no está. */
+    cajaOrilla(k, m) {
+      if (cual !== 'orilla' || tP < 1) return null;
+      const de = (x, z, y0, y1, medio) => { const a = ori.enMundo(x, z, y0), b = ori.enMundo(x, z, y1); return [...enPantalla(b, -medio, 0), ...enPantalla(a, medio, 0)]; };
+      if (k === 'letrero') { const l = ori.letrero(m); return l && de(l.x, l.z, 0.75, 3.95, 2.75); }
+      if (k === 'buzon') { const p = ori.buzon; return p && de(p.x, p.z, 0, 3.2, 0.85); }
+      const { x, oso } = ori.tu;
+      return oso ? [...enPantalla(ori.enMundo(x, undefined, oso.alto), -oso.alto * 0.42, 0), ...enPantalla(ori.enMundo(x), oso.alto * 0.42, 0)] : null;
+    },
     mide, ve, suelta, gira, retrata, postal, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
     /** Un punto del cable del teleférico: 0 abajo, 1 arriba. */
     enCable: (u) => enPantalla(enElCable(u)),
-    /** Otra parada: la carpa se muda. Sin altitud, se recoge. */
-    ponParada(a) { if (a !== altoParada) { altoParada = a; plantaParada(); } },
-    /** La caja de la carpa en la pantalla: [izquierda, arriba, derecha, abajo], o null. */
-    cajaParada() {
-      if (!parada) return null;
-      const { p, s } = parada, [a, b] = enPantalla(p, -2.3 * s, 4.9 * s), [c, d] = enPantalla(p, 2.3 * s, -0.3 * s);
-      return [a, b, c, d];
-    },
+    /** (520) Lleva el letrero del prado a donde diga `op.poste`, si cambió. */
+    plantaPoste,
     /** Dónde está la cabeza del osito que acaba de saludar. */
     cabezaDe: (nombre) => { if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; const s = osos.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
     /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */

@@ -179,5 +179,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [516-la-escala-y-el-orden.md](campamentos/516-la-escala-y-el-orden.md): **la orilla, sus cuentas**: qué lugar toca a cada parada, dónde empieza el paseo y cuántos metros son unos sats.
 - [517-la-franja-en-el-valle.md](campamentos/517-la-franja-en-el-valle.md): **la orilla en 3D**: cómo se arma la franja, por qué la cámara no se mueve y qué se ahorra para no pasar de 320 llamadas.
 - [518-el-lago.md](campamentos/518-el-lago.md) (los seis lugares del lago y los hitos de 4M y 4.5M, sus fotos y el abrigo de Navidad)
+- [519-la-ida-y-la-vuelta.md](campamentos/519-la-ida-y-la-vuelta.md): **ir a la orilla y volver**: qué se toca allí, el teclado, sin 3D y en la tele.
+- [520-el-letrero-del-prado.md](campamentos/520-el-letrero-del-prado.md): **el poste que reemplaza a la carpa de la montaña**: dónde va y cómo se junta con su botón.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

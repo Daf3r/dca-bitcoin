@@ -2,6 +2,7 @@
 // hoja. Se ven a 24–56 px: formas grandes, cantos gordos y pocos detalles. Cada uno cabe en un cuadro de 60, con el centro en el origen.
 import * as T from 'three';
 import { mate } from './materiales.js';
+import { formaPoste } from './poste.js';
 import { Modelo } from './util.js';
 
 const { PI, cos, sin } = Math;
@@ -419,6 +420,14 @@ export const PIEZAS = {
     return malla(m);
   },
   /** El farol del cumpleaños: el vidrio va limpio, porque encima lleva la inicial. */
+  /** (520) El letrero del prado, con su farolito. */
+  flechas() {
+    const { obra, luz } = formaPoste(), g = new T.Group(), a = malla(obra);
+    a.add(new T.Mesh(luz.geometria(), new T.MeshBasicMaterial({ vertexColors: true })));
+    a.scale.setScalar(0.56);
+    a.position.set(-5, -28, 0);
+    return g.add(a);
+  },
   farolillo() {
     const m = new Modelo(), v = new Modelo(), H = '#2b3f4c';
     m.torno([[0, -27], [15, -27], [16, -25], [14, -21], [12, -20], [0, -20]], H, { n: 8 }).torno([[12.4, 12], [16, 12.6], [16.4, 14.4], [6, 23], [4.6, 26], [0, 27]], H, { n: 8 }).pon(new T.TorusGeometry(4.4, 1.3, 10, 24), ORO, { y: 30 });

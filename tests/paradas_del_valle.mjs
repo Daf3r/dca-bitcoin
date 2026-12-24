@@ -162,9 +162,13 @@ async function senal(p) {
   });
   assert.equal(problema,null);
   assert.match(await b.getAttribute('aria-label'),/Molino del río/);
-  assert.match(await b.innerText(),/3\.15M/);
+  // (520) El letrero del prado dice adónde y cuánto falta, y no abre ningún menú: lleva a la orilla.
+  if (await b.locator('b').isVisible()) assert.match(await b.innerText(),/^Molino\s+del río\s+faltan 94,393$/);
+  assert.match(await b.getAttribute('aria-label'),/3,150,000 sats\. Faltan 94,393 sats\. Ir a la orilla$/);
   await b.click();
-  assert.equal(await p.inputValue('#ru-destino'),'3150000');
+  await p.waitForSelector('#d-orilla[open]');
+  assert.equal(await p.locator('#d-ruta').evaluate(d=>d.open),false);
+  assert.match(await p.getAttribute('.or-letrero','aria-label'),/Molino del río, 3,150,000 sats/);
   await p.keyboard.press('Escape');
   await p.waitForFunction(()=>document.activeElement.id==='m-parada');
 }
@@ -226,10 +230,13 @@ async function sendero(p,lector) {
   const m=String(gigante.paradas[0].m);
   const poste=p.locator('#m-parada');
   assert.equal(await poste.evaluate(el=>el.value),m);
-  assert.match(await poste.innerText(),/^(Faro|Molino|Embarcadero|Isla|Vado|Ninfas|Arco|Gran|Paso|Jardín|Nido|Teleférico)$/);
-  assert.ok((await poste.getAttribute('aria-label')).includes(Number(m).toLocaleString('en-US')));
+  assert.ok((await poste.getAttribute('aria-label')).includes(Number(m).toLocaleString('en-US')),'con un saldo enorme, la cifra exacta');
   await poste.press('Enter');
-  assert.equal(await p.inputValue('#ru-destino'),m,'Incluso con la etiqueta abreviada se elige el valor exacto');
+  await p.waitForSelector('#d-orilla[open]');
+  assert.ok((await p.getAttribute('.or-letrero','aria-label')).includes(Number(m).toLocaleString('en-US')));
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>document.activeElement.id==='m-parada');
+  await p.locator('#t-ruta').press('Enter');
   await revisar(p);
   await p.keyboard.press('Escape');
   await p.waitForFunction(()=>!document.querySelector('#ru-comparar button'));

@@ -6,7 +6,9 @@ import { $, R, S, esAdmin, rutaCercana } from './estado.js';
 import { avanceEnTexto, distanciaMeta, entero, etapasFuturas, fechaHablada, fechaLarga, haceCuanto, primerasLlegadas, rangoEtapa, textoMeta, usd } from './lib.js';
 import { fotoParada, lugarDeParada } from './arte-paradas.js';
 import { alumbrarSendero, panoramaRuta } from './arte-ruta.js';
+import { avisar } from './avisar.js';
 import { escribirCarta } from './capsulas.js';
+import { irALaOrilla } from './tresd.js';
 import { dibujarPostal } from './postal-llegada.js';
 import { abrirPelicula, hayPelicula } from './pelicula.js';
 import { abrirCumbres, cerrarCumbres, repintarCumbres } from './cumbres.js';
@@ -271,10 +273,8 @@ export function abrirRuta(meta = null,origen=null) {
   $('ru-contenido').scrollTop = 0;
   enVista.observe(escena);
 }
-$('m-parada').addEventListener('click',e=>{
-  const b=e.currentTarget;
-  if(!b.hidden && Number(b.value)===rutaCercana().paradas[0]?.m) abrirRuta(Number(b.value),b);
-});
+// (520) El letrero del prado no abre este mapa: cruza el lago.
+$('m-parada').addEventListener('click', (e) => { irALaOrilla(e.currentTarget).catch(() => avisar('No se pudo ir a la orilla. Revisa tu conexión.')); });
 $('t-ruta').addEventListener('click', () => abrirRuta());
 $('ru-cerrar').addEventListener('click', () => ventana.close());
 ventana.addEventListener('close', () => {

@@ -4,10 +4,12 @@ import { $, R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { conAmbiente } from './movimiento.js';
 import { trajeActual } from './equipo.js';
 import { enDock, irAPestana } from './pestanas.js';
+import { ponerLetrero } from './arte-paradas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, fechaCorta, nombreHito, rangoEtapa } from './lib.js';
 import { CAMBIAN, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
-import { calidad, companero, paseo, sigueLaTarjeta, tresD } from './tresd.js';
+import { datosOrilla } from './orilla-datos.js';
+import { calidad, companero, orilla3d, paseo, sigueLaTarjeta, tresD } from './tresd.js';
 import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
@@ -32,8 +34,7 @@ let campos = [];
 
 function sitio() {
   const esc = escalaMontana(R.sats, CAMPOS);
-  const m = rutaCercana().paradas[0]?.m;
-  return { esc, alt: altitud(R.sats, esc), parada: m ? altitud(m, esc) : undefined };
+  return { esc, alt: altitud(R.sats, esc) };
 }
 /** (489) Las etapas que ya se pasaron y se ven en esta montaña, de abajo arriba: cada una deja su letrero junto al sendero. */
 export function etapasPasadas(esc = escalaMontana(R.sats, CAMPOS)) {
@@ -62,6 +63,7 @@ function coloca() {
   if (!valle) return;
   if (dice.dataset.ver) { const p = valle.cabezaDe(dice.dataset.ver); if (p) lleva(dice, p, '-50%'); }
   farol?.coloca();
+  orilla3d.pinta?.();
   if (fuera) return;
   capa.hidden = !valle.enPortada;
   const toca = cuadro++ % 45 === 0;
@@ -85,8 +87,7 @@ function sitioTu(i) {
   return i ? i > 1 ? [[ox, oy + 17], '-50%'] : [[2 * ox - x, y], '-100%'] : [[x, y], '0%'];
 }
 function ladoTu() {
-  const b = capa.querySelector('.v3-tu'), w = b.offsetWidth, h = b.offsetHeight / 2, W = host.clientWidth, tapan = valle.cajasOsos(), campo = valle.cajaCampo(), carpa = valle.cajaParada();
-  if (carpa) tapan.push(carpa);
+  const b = capa.querySelector('.v3-tu'), w = b.offsetWidth, h = b.offsetHeight / 2, W = host.clientWidth, tapan = valle.cajasOsos(), campo = valle.cajaCampo();
   if (campo && !valle.acampada.dentro) tapan.push(campo);
   for (const c of campos) { const [x, y] = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`); tapan.push([x - n.offsetWidth - 4, y - n.offsetHeight / 2, x + 4, y + n.offsetHeight / 2]); }
   b.lado = Math.max(0, [0, 1, 2].findIndex((i) => {
@@ -103,8 +104,6 @@ function ladoEtapa() {
   const tapan = [[ox - k * 1.2, oy - k * 3.1, ox + k * 1.2, oy + 4], [t.left - aqui.left - 4, t.top - aqui.top - 3, t.right - aqui.left + 4, t.bottom - aqui.top + 3]];
   for (const c of campos) { const [x, y] = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`); tapan.push([x - n.offsetWidth - 6, y - n.offsetHeight / 2 - 3, x + k * 1.8, y + n.offsetHeight / 2 + 3]); }
   tapan.push(...valle.cajasOsos(), ...[valle.cajaCampo()].filter(Boolean));
-  const parada = $('m-parada');
-  if (!parada.hidden) { const r = parada.getBoundingClientRect(); tapan.push([r.left - aqui.left - 4, r.top - aqui.top, r.right - aqui.left + 4, r.bottom - aqui.top]); }
   b.lado = [1, -1].find((s) => {
     const [x, y] = valle.enAltitud(b.value, s * 2.1, 0.6), x0 = s > 0 ? x : x - w;
     return x0 > 8 && x0 + w < host.clientWidth - 8 && !tapan.some(([a, c, d, e]) => x0 < d && x0 + w > a && y - h / 2 < e && y + h / 2 > c);
@@ -128,41 +127,33 @@ function botones() {
   // La visita del claro se ve modelada: su botón es solo la zona de toque.
   caja($('m-fauna'), valle.caja('visita'));
   letrero(W, H);
+  valle.plantaPoste();
   ladoEtapa();
 }
-/** El botón de la próxima parada: abarca la carpa y su cifra, que va al lado donde no pise nada. */
+/** (520) El letrero del prado: abajo a la derecha, encima de la barra. El poste está plantado en el valle (`plantaPoste`), en el hueco que le deja el
+ * botón; el nombre y lo que falta van a su izquierda. En vertical queda junto al claro, donde está el animal que visita. */
 function letrero(W, H) {
-  const b = $('m-parada'), parada = rutaCercana().paradas[0], carpa = valle.cajaParada();
-  if (!parada || !carpa || !b.lastElementChild) { b.hidden = true; return; }
-  b.hidden = false;
-  const cifra = b.querySelector('b');
-  cifra.hidden = false;
-  const aqui = host.getBoundingClientRect(), w = cifra.offsetWidth, h = cifra.offsetHeight, [x0, y0, x1, y1] = carpa, cx = (x0 + x1) / 2, cy = y0 + (y1 - y0) * 0.6;
-  const tapan = [...escena.querySelectorAll('.cima > *, .saldo, .v3-rotulos > b')].map((n) => n.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - aqui.left - 6, r.top - aqui.top - 4, r.right - aqui.left + 6, r.bottom - aqui.top + 4]);
-  const [ox, oy] = valle.proyecta('punto'), k = Math.abs(valle.proyecta('tu')[0] - ox), estorbos = [];
-  tapan.push([ox - k * 0.8, oy - k * 1.9, ox + k * 0.8, oy]);
-  for (const c of campos) { const [x, y] = valle.proyecta(c.k); tapan.push([x + 8, y - k * 0.7, x + k * 1.8, y + k * 0.9]); }
-  tapan.push(valle.caja('estacion'), ...valle.cajasOsos(), ...[valle.cajaCampo()].filter(Boolean));
-  for (let a = 0; a <= 1; a += 0.012) { const [x, y] = valle.enAltitud(a); estorbos.push([x - 6, y - 6, x + 6, y + 6]); }
-  const pisa = (l, [x, y]) => l.filter(([a, c, e, g]) => x < e && x + w > a && y < g && y + h > c).length;
-  let mejor = null;
-  for (const [i, s] of [[x1 + 5, cy - h / 2], [x0 - w - 5, cy - h / 2], [cx - w / 2, y1 + 3], [cx - w / 2, y0 - h - 3], [x1 + 3, y0 - 4], [x0 - w - 3, y0 - 4]].entries()) {
-    const fuera = s[0] < 8 || s[0] + w > W - 8 || s[1] < 8 || s[1] + h > H - 8, c = i + pisa(tapan, s) * 40 + pisa(estorbos, s) * 5 + (fuera ? 400 : 0);
-    if (!mejor || c < mejor[0]) mejor = [c, ...s];
-  }
-  // Si en ningún lado cabe sin pisar algo, no se escribe: la cifra ya está bajo el saldo («Faltan … para …»).
-  if (mejor[0] >= 40) { cifra.hidden = true; caja(b, carpa); return; }
-  const [, x, y] = mejor, a = Math.min(x, x0), c = Math.min(y, y0), an = Math.max(48, Math.max(x + w, x1) - a), al = Math.max(48, Math.max(y + h, y1) - c);
-  Object.assign(b.style, { left: `${a.toFixed(0)}px`, top: `${c.toFixed(0)}px`, width: `${an.toFixed(0)}px`, height: `${al.toFixed(0)}px` });
-  cifra.style.transform = `translate(${(x - a).toFixed(1)}px, ${(y - c).toFixed(1)}px)`;
+  const b = $('m-parada'), parada = rutaCercana().paradas[0];
+  ponerLetrero(b, parada, R.sats);
+  b.removeAttribute('data-corto');
+  const ancho = W >= 1100 && ALTA.matches, alto = ancho ? Math.round(Math.min(112, H * 0.105)) : W >= 700 ? 78 : 60, barra = $('barra').getBoundingClientRect(), base = pie() ? $('pestanas').getBoundingClientRect().top - host.getBoundingClientRect().top - (ancho ? 10 : 15) : H - 10;
+  Object.assign(b.style, { left: '', width: '', right: `${Math.round(ancho && pie() ? W - barra.right + 6 : W < H * 1.07 ? Math.max(10, W - valle.caja('visita')[0] + 2) : 18)}px`, top: `${Math.round(base - alto)}px`, height: `${alto}px` });
 }
+/** Dónde se planta el poste, en píxeles de la escena: el centro del pie y lo que mide de alto. */
+const sitioPoste = () => {
+  const b = $('m-parada'), i = b.lastElementChild;
+  if (fuera || raiz.hasAttribute('data-tv') || b.hidden || !i) return null;
+  const aqui = host.getBoundingClientRect(), r = i.getBoundingClientRect();
+  return r.width ? [r.left + r.width / 2 - aqui.left, r.bottom - aqui.top - 3, r.height - 4] : null;
+};
 const ALTA = matchMedia('(min-height: 560px)'); // lo mismo que pide el CSS para que la escena llegue abajo
 /** Con la barra flotando sobre el prado, lo que ella tapa no cuenta para encuadrar. También mientras se espera (499): la escena ya mide lo mismo
  * y nadie volvería a medir al llegar el valle. */
 export const pie = () => ((raiz.hasAttribute('data-tresd') || raiz.hasAttribute('data-espera3d')) && enDock() && ALTA.matches ? $('pestanas').offsetHeight + 22 : 0);
 function margen() {
-  const suelo = host.getBoundingClientRect(), saldo = escena.querySelector(':scope > .saldo').getBoundingClientRect();
-  return [saldo.bottom - suelo.top + 34, 26];
+  const suelo = host.getBoundingClientRect(), n = escena.querySelector(':scope > .saldo'), saldo = n.getBoundingClientRect();
+  // En la orilla el saldo está más arriba (519): aquí cuenta el sitio que tiene en la portada.
+  return [saldo.bottom - new DOMMatrixReadOnly(getComputedStyle(n).transform).m42 - suelo.top + 34, 26];
 }
 
 async function encender() {
@@ -178,13 +169,13 @@ async function encender() {
   const url = new URL('./valle-3d.js', import.meta.url);
   url.search = new URL(import.meta.url).search;
   try {
-    const { montar } = await import(url.href), { esc, alt, parada } = sitio();
+    const { montar } = await import(url.href), { esc, alt } = sitio();
     rotulos(esc);
     puesto = esc.campos.join();
     const v = await montar(lienzo, {
       hilo: hiloDelDetalle, nivel: calidad.nivel, alAjustar: calidad.alAjustar,
-      caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: hora(), altitud: alt, parada, campos: esc.campos.length,
-      marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), semanas: listaDeFaroles(), companero: companero(), dia: hoyDelValle(), doce: desdeLasDoce, alPintar: coloca, alPerder: apagar,
+      caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: hora(), altitud: alt, poste: sitioPoste, campos: esc.campos.length,
+      marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), semanas: listaDeFaroles(), companero: companero(), dia: hoyDelValle(), orilla: datosOrilla(), doce: desdeLasDoce, alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
     });
@@ -214,6 +205,7 @@ function apagar() {
   lienzo?.remove();
   capa?.remove();
   valle = lienzo = capa = farol = null;
+  if (estaba) orilla3d.seFue?.();
   raiz.toggleAttribute('data-paseo', false);
   raiz.toggleAttribute('data-tresd', false);
   raiz.toggleAttribute('data-farolero-fuera', false);
@@ -250,6 +242,7 @@ function alDia() {
   valle.ponIncursion(incursion());
   valle.cambiaHora(hora());
   valle.ponDia(fuera?.dia?.() ?? hoyDelValle());
+  valle.ponOrilla(datosOrilla());
   descansa();
 }
 /** Entra o sale de la tele. */
@@ -340,13 +333,14 @@ async function pasea(alt) {
   valle?.pide();
   acabo();
 }
+orilla3d.valle = () => (fuera ? null : valle);
 /** Si el paisaje cambió y ya no hay paseo, quien lo pidió no se queda esperando. */
 function sinPaseo() { pedido?.llego(); pedido?.acabo(); pedido = null; }
 
 // `pintar.js` acaba de dibujar la montaña: el saldo pudo cambiar.
 document.addEventListener('libro:montana', ({ detail: desde }) => {
   if (!valle) { sinPaseo(); encender(); return; }
-  const { esc, alt, parada } = sitio();
+  const { esc, alt } = sitio();
   if (esc.campos.join() !== puesto) { sinPaseo(); apagar(); encender(); return; }
   rotulos(esc);
   cuadro = 0;
@@ -354,7 +348,7 @@ document.addEventListener('libro:montana', ({ detail: desde }) => {
   if (pedido) pasea(alt);
   else valle.sube(alt, desde === R.sats ? 0 : 2600);
   valle.ponSemanas(listaDeFaroles());
-  valle.ponParada(parada);
+  valle.ponOrilla(datosOrilla());
   valle.ponLetreros(letreros(esc));
 });
 encender();
