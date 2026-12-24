@@ -337,7 +337,7 @@ async function laApp(b) {
     await l.focus('#l-clave');
     await l.waitForFunction(() => !document.querySelector('#l-oso b').getAnimations().some((x) => x.playState === 'running'));
     assert.equal(await corrido(), 6, 'se tapa los ojos con la contraseña');
-    assert.deepEqual(await l.evaluate(() => [document.querySelectorAll('#montana svg').length, document.documentElement.scrollWidth - innerWidth, /entrada-(alta-)?tarde/.test(getComputedStyle(document.querySelector('.escena'), '::before').backgroundImage)]), [0, 0, true]);
+    assert.deepEqual(await l.evaluate(() => [document.querySelectorAll('#montana svg').length, document.documentElement.scrollWidth - innerWidth, /porton-(alta-)?tarde/.test(getComputedStyle(document.querySelector('.escena'), '::before').backgroundImage)]), [0, 0, true]);
     assert.doesNotMatch(await l.innerText('body'), /\d{3,}/, 'la entrada no enseña ningún dato');
   }
   assert.deepEqual(quejas, []);
