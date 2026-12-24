@@ -17754,4 +17754,37 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .ub-correo[data-via
 @media (max-width: 480px) { #ga-fotos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (forced-colors: active) { #ga-fotos > * { border: 1px solid CanvasText; } #ga-fotos i { forced-color-adjust: none; } }
 
+/* 603 · La foto del día: una hoja del álbum con su foto, y debajo cómo pasar a otro día. La foto manda en el ancho: cabe entera siempre. */
+.foto-del-dia { background-image: url("foto-del-dia.webp"); }
+#d-foto-dia { --alto: calc(100dvh - 24px - 23.5rem); width: min(74rem, calc(100vw - 24px), max(20rem, var(--alto) * 1.5 + 4rem)); min-width: min(20rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: clamp(12px, 1.6vw, 22px); overscroll-behavior: contain; }
+#d-foto-dia .dt-cab { margin-bottom: 10px; }
+#fd-t { margin: 0; font: 600 1.4rem/1.1 var(--serif); }
+.fd-valle { position: fixed; inset: 0; visibility: hidden; pointer-events: none; }
+.fd-hoja { margin: 0; padding: clamp(7px, 1vw, 13px); border-radius: 8px; background: linear-gradient(168deg, #fffaf0, #f6ead2); color: #33291c; box-shadow: 0 10px 26px -14px #1c0d04a0, inset 0 0 0 1px #6b4a2a30; }
+.fd-papel { position: relative; aspect-ratio: 3 / 2; border-radius: 3px; overflow: hidden; background: #cfe3e0; touch-action: pan-y pinch-zoom; }
+.fd-papel canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: translateX(10px); transition: opacity .28s ease, transform .28s ease; }
+.fd-papel canvas[data-ver] { z-index: 1; opacity: 1; transform: none; }
+.fd-hoja figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 18px; padding: 10px 6px 2px; }
+#fd-que { font: 600 1.3rem/1.2 var(--serif); }
+#fd-cuando { color: #6a5539; font-size: .9375rem; font-variant-numeric: lining-nums; }
+.fd-pasa { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
+.fd-fecha { min-height: var(--toque); padding: 6px 14px; border: 1px solid var(--s3); border-radius: 12px; background: var(--s1); color: var(--txt); font: 600 1rem var(--sans); }
+.fd-anio { margin-top: 2px; }
+.fd-rango { display: block; width: 100%; height: var(--toque); margin: 0; accent-color: var(--naranja-txt); cursor: pointer; }
+.fd-meses { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin: -9px 8px 0; color: var(--txt2); font-size: .8125rem; text-align: center; }
+.fd-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-top: 10px; }
+.fd-dice { min-height: 1.4em; margin: 4px 0 0; color: var(--txt2); font-size: .9375rem; line-height: 1.4; }
+.fd-dice:empty { display: none; }
+@media (max-width: 480px) { .fd-meses span:nth-child(even) { visibility: hidden; } .fd-fecha { flex: 1; min-width: 0; } .fd-pasa label { display: flex; flex: 1; min-width: 0; } }
+@media (max-height: 520px) and (min-width: 560px) {
+  #d-foto-dia { width: min(56rem, 96vw); padding: 10px 14px; }
+  #d-foto-dia[open] { display: grid; grid-template-columns: minmax(0, min(1.6fr, calc((100dvh - 7rem) * 1.5))) minmax(13rem, 1fr); grid-template-rows: repeat(5, auto) 1fr; column-gap: 16px; align-items: start; }
+  #d-foto-dia .dt-cab { grid-area: 1 / 2; margin: 0; }
+  .fd-hoja { grid-area: 1 / 1 / 7 / 2; }
+  .fd-pasa, .fd-anio, .fd-pie, .fd-dice { grid-column: 2; margin-top: 6px; }
+  .fd-fecha { flex: 1; min-width: 0; padding-inline: 8px; } .fd-pasa label { display: flex; flex: 1; min-width: 0; }
+  .fd-meses span:nth-child(even) { visibility: hidden; }
+}
+@media (forced-colors: active) { .fd-papel canvas { forced-color-adjust: none; } .fd-hoja { border: 1px solid CanvasText; } }
+
 :root { --fin-estilos: 1; }

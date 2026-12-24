@@ -66,7 +66,7 @@ async function enLaApp() {
       // La tarjeta de mentira no pinta: el cuadro sale de un lienzo liso, y solo hay que ver que se graba lo que dura.
       const De = window.VideoFrame, liso = new OffscreenCanvas(1080, 1920);
       liso.getContext('2d').fillRect(0, 0, 1080, 1920);
-      window.VideoFrame = function (_, o) { return new De(liso, o); };
+      window.VideoFrame = new Proxy(De, { construct: (C, [, o]) => new C(liso, o) });
     });
     await p.goto(`${srv.url}/ambiente`, { waitUntil: 'load' });
     await p.waitForFunction(() => document.documentElement.hasAttribute('data-tresd') && !document.getElementById('am-foto').hidden);

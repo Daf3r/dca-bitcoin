@@ -364,7 +364,7 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 | Un minuto | La abuela, junto al kiosco | Palmea al compás | |
 | Al acabar | Todos menos el músico | Se sueltan, miran al frente y aplauden; después vuelve cada uno a lo suyo | |
 
-- El pescador sigue en su muelle. No interrumpe una misa, una boda ni una fiesta (`rockola.js: CABE`).
+- El pescador sigue en su muelle. No interrumpe una misa, una boda ni una fiesta (`rockola.js: DE_DIARIO`).
 
 ## Lo que falta pasar al 3D
 | Qué | Su guion de hoy |

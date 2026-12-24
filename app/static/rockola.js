@@ -16,12 +16,12 @@ export const CANCIONES = {
 export const duraCancion = (id) => { const c = CANCIONES[id]; return c ? (c.compases * c.por * 60) / c.bpm : 0; };
 
 /** Los ratos de la plaza que ceden el paso al baile. En los demás (una misa, una boda, la fiesta de una meta) la plaza ya tiene lo suyo. */
-const CABE = new Set(['', 'rockola', 'amanece', 'clases', 'mercado', 'sombra', 'siesta', 'trompo', 'fresca', 'voceador', 'mejenga', 'atolada', 'pupusas', 'charcos', 'fresco', 'abrigo', 'aire', 'plaza', 'compras', 'tamales', 'estrena', 'recalentado',
+export const DE_DIARIO = new Set(['', 'rockola', 'amanece', 'clases', 'mercado', 'sombra', 'siesta', 'trompo', 'fresca', 'voceador', 'mejenga', 'atolada', 'pupusas', 'charcos', 'fresco', 'abrigo', 'aire', 'plaza', 'compras', 'tamales', 'estrena', 'recalentado',
   'limpia', 'guarda', 'almuerzo', 'adorna', 'elotes', 'baile', 'patria', 'mangos', 'paletero', 'globos', 'genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'musicos']);
 /** Por qué no puede sonar ahora, o vacío si puede. @param {{ momento?: string, h: number, santo?: boolean, lluvia?: number }} d */
 export function rockolaCalla({ momento = '', h, santo = false, lluvia = 0 }) {
   if (santo) return 'Hoy la rockola guarda silencio. El sábado vuelve a sonar.';
   if (h >= 22 || h < 4.5) return 'De noche el pueblo duerme. La rockola vuelve con el pan de la mañana.';
   if (lluvia > 0.02) return 'Con lluvia nadie baila. Cuando escampe, vuelve a sonar.';
-  return CABE.has(momento) ? '' : 'La plaza está ahora en otra cosa. La rockola suena cuando termine.';
+  return DE_DIARIO.has(momento) ? '' : 'La plaza está ahora en otra cosa. La rockola suena cuando termine.';
 }

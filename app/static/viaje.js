@@ -4,6 +4,7 @@ import { momentoDelDia } from './fechas-3d.js';
 import { MOMENTOS } from './dia-3d.js';
 import { celebracionesDe, diasDelValle } from './dias-del-valle.js';
 import { sinMovimiento } from './movimiento.js';
+import { DE_DIARIO } from './rockola.js';
 import { fechaEscrita, sumarDias } from './lib.js';
 
 const cielo = window.libroCielo, MES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
@@ -16,16 +17,30 @@ export const enFecha = (anio, n) => sumarDias(`${anio}-01-01`, n - 1);
 export const enNumero = (f) => Math.round((Date.parse(f) - Date.parse(`${f.slice(0, 4)}-01-01`)) / 864e5) + 1;
 export const relojDe = (h) => { const m = Math.round(h * 60) % 1440, x = Math.floor(m / 60); return `${x % 12 || 12}:${String(m % 60).padStart(2, '0')} ${x < 12 ? 'a. m.' : 'p. m.'}`; };
 
-/** Lo que pasa en la plaza a lo largo de un día: [hora, momento], con las reglas de siempre. `plaza` dice qué momento es cada turno (montar.js).
+/** Lo que pasa en la plaza a lo largo de un día: [hora, momento, hasta cuándo], con las reglas de siempre. `plaza` dice qué momento es cada turno (montar.js).
  * @param {string} f @param {(turno: string, navidad: boolean) => string} plaza */
 export function agendaDe(f, plaza) {
   const navidad = cielo.navidad(f), r = [];
   for (let c = 60; c < 288; c++) {
     // Cada cinco minutos, y las horas como decimales limpios: 5.5 y no 5.499.
     const h = Math.round((c / 12) * 1000) / 1000, m = plaza(momentoDelDia(cielo.turno(f, h), f, h, false, cielo.tiempo(f, h).estado), navidad);
-    if (r.at(-1)?.[1] !== m) r.push([h, m]);
+    if (r.at(-1)?.[1] !== m) r.push([h, m, h]);
+    r.at(-1)[2] = h;
   }
   return r.filter(([, m]) => m && MOMENTOS[m]);
+}
+/** Lo que en la foto del día se turna con lo de diario: vuelve muchas veces al año. Y lo que no se retrata: la plaza está vacía o durmiendo. */
+const SE_TURNAN = new Set(['lluvia', 'chubasco', 'posada', 'cuentos']), SIN_FOTO = new Set(['noche', 'fogata', 'misa', 'silencio']);
+/**
+ * (603) La foto del día de una fecha: a qué hora la tomó (`h`), qué pasaba en la plaza (`m`) y en qué segundo del valle (`t`). Si ese día hubo
+ * algo especial, es eso; si no, cada día un rato distinto.
+ * @param {string} f @param {(turno: string, navidad: boolean) => string} plaza
+ */
+export function fotoDe(f, plaza) {
+  const n = Math.round(Date.parse(f) / 864e5), l = agendaDe(f, plaza).filter(([, m]) => !SIN_FOTO.has(m)), raras = l.filter(([, m]) => !DE_DIARIO.has(m) && !SE_TURNAN.has(m)), de = raras.length ? raras : l;
+  const [desde, m, hasta] = de.length ? de[Math.floor(((n * 0.618034) % 1) * de.length)] : [17.2, '', 17.6];
+  // Ni al empezar ni al acabar: hacia el medio, y no siempre a la misma hora.
+  return { h: Math.round((desde + (hasta - desde) * (0.3 + 0.08 * (n % 6))) * 100) / 100, m, t: 60 + ((n * 11) % 47) };
 }
 /** Los días del año en que pasa algo que no pasa casi nunca: { fecha: [hora, momento, título] }. Con el dibujo, los del almanaque.
  * @param {number} anio @param {((turno: string, navidad: boolean) => string) | null} plaza */

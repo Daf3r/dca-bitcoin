@@ -1,0 +1,118 @@
+// (603) La foto del día: cada día el fotógrafo del pueblo le toma una a la plaza, siempre desde el mismo sitio, y aquí se pasan las hojas. No se
+// guarda ninguna: la fecha dice a qué hora la tomó, y el valle en 3D la vuelve a sacar, igual en todos los aparatos. El módulo se pide al abrir.
+import { avisar } from './avisar.js';
+import { MOMENTOS, otroDia } from './dia-3d.js';
+import { R } from './estado.js';
+import { altitud, diaDeFecha, diaPelicula, escalaMontana, fechaLarga, hoyISO, peliculaAscenso, sumarDias } from './lib.js';
+import { hoyDelValle, mudar } from './paisaje-3d.js';
+import { diasDelAnio, enFecha, enNumero, fotoDe, relojDe } from './viaje.js';
+
+const ventana = document.createElement('dialog');
+ventana.id = 'd-foto-dia';
+ventana.setAttribute('aria-labelledby', 'fd-t');
+ventana.innerHTML = `<div class="dt-cab"><h2 id="fd-t">La foto del día</h2><button type="button" class="cerrar">Cerrar</button></div>
+  <div class="fd-valle" aria-hidden="true"></div>
+  <figure class="fd-hoja"><div class="fd-papel" role="img" aria-labelledby="fd-que fd-cuando"><canvas></canvas><canvas></canvas></div>
+    <figcaption><b id="fd-que"></b><span id="fd-cuando"></span></figcaption></figure>
+  <div class="fd-pasa"><button type="button" class="dh-paso ant" aria-label="El día anterior"></button>
+    <label><span class="sr">Ir a un día</span><input type="date" class="fd-fecha" required></label>
+    <button type="button" class="dh-paso sig" aria-label="El día siguiente"></button></div>
+  <div class="fd-anio"><input type="range" class="fd-rango" step="1" aria-label="Día del año"><div class="fd-meses" aria-hidden="true">${['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'].map((m) => `<span>${m}</span>`).join('')}</div></div>
+  <div class="fd-pie"><button type="button" class="secundario fd-corre"></button><button type="button" class="enlace fd-guarda">Guardar esta foto</button></div>
+  <p class="fd-dice" role="status"></p>`;
+document.body.append(ventana);
+
+const de = (q) => /** @type {any} */ (ventana.querySelector(q)), papeles = /** @type {HTMLCanvasElement[]} */ ([...ventana.querySelectorAll('canvas')]);
+const ant = de('.ant'), sig = de('.sig'), fecha = de('.fd-fecha'), rango = de('.fd-rango'), corre = de('.fd-corre'), dice = de('.fd-dice');
+/** Al correr el año se pasa una hoja por semana, cada poco menos de un segundo: un año en tres cuartos de minuto. */
+const SEMANA = 7, CADA = 850;
+let P = null, valle = null, cual = '', ultima = '', arriba = 0, corriendo = 0, pide = 0;
+
+function toma(f) {
+  const { h, m, t } = fotoDe(f, valle.momentoDe), alto = altitud(diaPelicula(P, diaDeFecha(P, f)).sats, escalaMontana(R.sats, 3)), papel = papeles[1 - arriba], an = Math.round(Math.min(1500, Math.max(720, de('.fd-papel').clientWidth * Math.min(2, devicePixelRatio || 1))));
+  if (papel.width !== an) { papel.width = an; papel.height = Math.round((an * 2) / 3); }
+  valle.fotoDelDia(papel.getContext('2d', { alpha: false }), { dia: otroDia(f, h), alto, h, t });
+  papeles[arriba].removeAttribute('data-ver');
+  papel.setAttribute('data-ver', '');
+  arriba = 1 - arriba;
+  de('#fd-que').textContent = m ? MOMENTOS[m][0] : 'La plaza al caer la tarde';
+  de('#fd-cuando').textContent = `${fechaLarga(f)}, ${relojDe(h).replaceAll(' ', '\u00a0')}`;
+}
+/** Va a un día, dentro de los que hay. */
+function ve(f) {
+  if (!valle) return;
+  cual = f < P.desde ? P.desde : f > ultima ? ultima : f;
+  const a = Number(cual.slice(0, 4));
+  fecha.value = cual;
+  ant.disabled = cual === P.desde;
+  sig.disabled = cual === ultima;
+  rango.min = '1';
+  rango.max = String(diasDelAnio(a));
+  rango.value = String(enNumero(cual));
+  rango.setAttribute('aria-valuetext', fechaLarga(cual));
+  // Al arrastrar, un solo retrato por cuadro: el último día al que se llegó.
+  cancelAnimationFrame(pide);
+  pide = requestAnimationFrame(() => { if (valle) toma(cual); });
+}
+function para() {
+  clearInterval(corriendo);
+  corriendo = 0;
+  corre.textContent = 'Pasar las hojas';
+}
+corre.addEventListener('click', () => {
+  if (corriendo) { para(); return; }
+  // Desde el último día se empieza un año atrás.
+  if (cual >= ultima) ve(sumarDias(ultima, -52 * SEMANA));
+  corre.textContent = 'Parar aquí';
+  corriendo = window.setInterval(() => { if (document.hidden) return; ve(sumarDias(cual, SEMANA)); if (cual >= ultima) para(); }, CADA);
+});
+const pasa = (n) => { para(); ve(sumarDias(cual, n)); };
+ant.addEventListener('click', () => pasa(-1));
+sig.addEventListener('click', () => pasa(1));
+fecha.addEventListener('change', () => { para(); ve(fecha.value || cual); });
+rango.addEventListener('input', () => { para(); ve(enFecha(Number(cual.slice(0, 4)), Number(rango.value))); });
+de('.fd-guarda').addEventListener('click', () => {
+  para();
+  const f = cual;
+  papeles[arriba].toBlob((b) => {
+    if (!b) { avisar('No se pudo guardar la foto.', null, true); return; }
+    const url = URL.createObjectURL(b), a = Object.assign(document.createElement('a'), { href: url, download: `foto-del-dia-${f}.jpg` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 20_000);
+    dice.textContent = 'Foto guardada.';
+  }, 'image/jpeg', 0.93);
+});
+// Se pasa la hoja también con el dedo.
+let x0 = null;
+de('.fd-papel').addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+de('.fd-papel').addEventListener('pointerup', (e) => { const d = x0 === null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(d) > 40) { const b = d > 0 ? ant : sig; if (!b.disabled) b.click(); } });
+de('.cerrar').addEventListener('click', () => ventana.close());
+ventana.addEventListener('click', (e) => { if (e.target === ventana) ventana.close(); });
+ventana.addEventListener('close', () => {
+  para();
+  cancelAnimationFrame(pide);
+  for (const c of papeles) { c.width = c.height = 1; c.removeAttribute('data-ver'); }
+  if (!valle) return;
+  const v = valle;
+  valle = null;
+  v.alHoy(hoyDelValle());
+  mudar(null);
+});
+
+/** Abre el álbum por la última foto. Dice si pudo: sin el valle en 3D no hay con qué sacarlas. */
+export function abrir() {
+  P = peliculaAscenso(R.items, R.camino, hoyISO());
+  if (ventana.open || !P) return false;
+  ventana.showModal();
+  valle = mudar({ marco: de('.fd-valle'), quieto: true, pie: () => 0, margen: () => [0, 0], alApagar: () => { valle = null; ventana.close(); } });
+  if (!valle) { ventana.close(); return false; }
+  // La de hoy se toma a su hora; hasta entonces, la última es la de ayer.
+  const hoy = hoyISO(), q = fotoDe(hoy, valle.momentoDe), espera = window.libroCielo.hora() < q.h;
+  ultima = espera && P.desde < hoy ? sumarDias(hoy, -1) : hoy;
+  dice.textContent = espera && P.desde < hoy ? `La de hoy la toma el fotógrafo a las ${relojDe(q.h)}` : '';
+  [fecha.min, fecha.max] = [P.desde, ultima];
+  corre.hidden = P.desde > sumarDias(ultima, -SEMANA);
+  para();
+  ve(ultima);
+  return true;
+}

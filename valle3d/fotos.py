@@ -95,6 +95,24 @@ if all(map(os.path.exists, rutas)):
     foto.save(os.path.join(APP, 'foto-antes.webp'), quality=76, method=6)
     print('antes', foto.size)
 
+# (603) «La foto del día»: tres fotos sueltas sobre una hoja del álbum, con su borde de papel.
+rutas = [os.path.join(sys.argv[1], f'foto-del-dia-{k}.png') for k in ('lluvia', 'posada', 'mercado')]
+if all(map(os.path.exists, rutas)):
+    G, hoja = 2, Image.new('RGB', (1600, 1030), '#e9d6b0')
+    for ruta, ancho, (x, y), giro in zip(rutas, (800, 800, 940), ((400, 300), (1190, 330), (790, 640)), (7, -6, -2)):
+        foto = ImageEnhance.Brightness(Image.open(ruta).convert('RGB')).enhance(1.14 if 'posada' in ruta else 1)
+        an, al = ancho, ancho * 2 // 3
+        copia = Image.new('RGBA', (an + 44, al + 44), '#fffaf0')
+        copia.paste(foto.resize((an, al), Image.LANCZOS), (22, 22))
+        copia = copia.rotate(giro, Image.BICUBIC, expand=True)
+        sombra = Image.new('L', hoja.size, 0)
+        sombra.paste(copia.getchannel('A').point(lambda a: a * 90 // 255), (x - copia.width // 2 + 6, y - copia.height // 2 + 14))
+        hoja.paste(Image.new('RGB', hoja.size, '#5a3a1c'), (0, 0), sombra.filter(ImageFilter.GaussianBlur(14)))
+        hoja.paste(copia, (x - copia.width // 2, y - copia.height // 2), copia)
+    hoja = hoja.resize((800, 515), Image.LANCZOS)
+    hoja.save(os.path.join(APP, 'foto-del-dia.webp'), quality=78, method=6)
+    print('del-dia', hoja.size)
+
 # El sendero encendido del mapa de metas, solo: lo que cambia entre la foto con el camino apagado y la misma con el camino en dorado.
 for hora in ('dia', 'tarde', 'noche'):
     rutas = [os.path.join(sys.argv[1], f'foto-ruta-{hora}{x}.png') for x in ('', '-luz')]

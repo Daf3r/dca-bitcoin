@@ -610,6 +610,44 @@ export async function montar(lienzo, op) {
     const { width, height } = papel.canvas;
     enGrande(width, height, [0, 0, an, al], (c) => papel.drawImage(c, 0, 0));
   }
+  /**
+   * (603) La foto de un día: la plaza desde el sitio de siempre, a la hora `h` y con el reloj del valle en `t`. La misma fecha da siempre la misma
+   * foto. Ocupa todo el papel, tenga la forma que tenga.
+   * @param {CanvasRenderingContext2D} papel @param {{ dia: object, alto: number, h: number, t: number }} op
+   */
+  function fotoDelDia(papel, { dia: d, alto, h, t }) {
+    const { width, height } = papel.canvas, ve = al - pie, ancho = (ve * width) / height, luzDe = actual, relojDe = reloj, pasaDe = pasa;
+    pasa = horaDelDia = h;
+    actual = luzDelPaso(h);
+    const yo = osos.todos.find((x) => x.quien === 'tu')?.obj, estaba = yo?.visible;
+    if (avisos) avisos.G.visible = false; // los letreros llevan cifras
+    if (yo) yo.visible = false; // en el sendero va a otra escala: desde la plaza parecería un gigante
+    reloj = t - 12; // que lleven un rato en lo suyo
+    otroDia(d, enCamino(alto, campos), false);
+    reloj = t;
+    cam.position.set(...FOTOGRAFO.p);
+    cam.fov = FOTOGRAFO.fov;
+    cam.updateProjectionMatrix();
+    cam.lookAt(...FOTOGRAFO.o);
+    mueve(0);
+    tiempo.va(99);
+    alumbra();
+    alTamano(width, height, ancho, ve);
+    cam.setViewOffset(an, ve, (an - ancho) / 2, 0, ancho, ve);
+    espejo = 0;
+    r.shadowMap.needsUpdate = true;
+    r.render(e, cam);
+    fino?.mira(height, true);
+    r.shadowMap.needsUpdate = true;
+    r.render(e, cam);
+    papel.drawImage(r.domElement, 0, 0);
+    if (avisos) avisos.G.visible = true;
+    if (yo) yo.visible = estaba;
+    horaDelDia = null;
+    pasa = pasaDe;
+    actual = luzDe;
+    reloj = relojDe;
+  }
   /** Pone un día entero de golpe: la gente en su sitio, el tiempo, la nieve, «Tú» y las banderas que ya estaban. */
   function otroDia(d, donde, hoy) {
     cuadro = 0; // como en el primer cuadro: nada llega andando
@@ -626,7 +664,12 @@ export async function montar(lienzo, op) {
     mueve(0);
   }
   /** Se acabaron las postales: vuelve a ser hoy. */
-  const alHoy = (d) => { otroDia(d, enCamino(altitud, campos), true); pide(); };
+  const alHoy = (d) => { mide(); alumbra(); otroDia(d, enCamino(altitud, campos), true); pide(); };
+
+  /** La hora de la foto que se está tomando. @type {number | null} */
+  let horaDelDia = null;
+  /** Dónde pone su cámara el fotógrafo del pueblo: siempre en el mismo sitio, para que al pasar las hojas se vea cambiar el valle. */
+  const FOTOGRAFO = { p: [-35, 9.4, 131], o: [-36.4, 5, 100], fov: 35 };
 
   // ── La cámara ──
   let an = 1, al = 1, as = 1, pie = 0; // `pie`: lo que tapa la barra de abajo; el encuadre se hace con lo de encima y el prado sigue por detrás
@@ -844,7 +887,7 @@ export async function montar(lienzo, op) {
   let conAhorro = true, espejo = 0, cuadro = 0, repica = 0, horaFoto = op.aguja ?? 10.17, pregunta = 0, hAhora = 10.17, inv = {};
   const frio = { nevada: 0, nieva: 0, frio: 0 };
   /** La hora del reloj de la torre: la de la app o, sin ella, la de El Salvador. En una foto, una que vaya con su luz. */
-  const laHora = () => (FOTO ? horaFoto : guia && pasa !== null ? pasa : op.doce ? (op.doce() / 3600 + 24) % 24 : globalThis.libroCielo?.hora?.() ?? (((Date.now() / 3.6e6 - 6) % 24) + 24) % 24);
+  const laHora = () => horaDelDia ?? (FOTO ? horaFoto : guia && pasa !== null ? pasa : op.doce ? (op.doce() / 3600 + 24) % 24 : globalThis.libroCielo?.hora?.() ?? (((Date.now() / 3.6e6 - 6) % 24) + 24) % 24);
   /** La hora y lo que toca con el frío (fechas-3d.js: `invierno`), dos veces por segundo; lo demás se acerca poco a poco. */
   function elFrio(dt, deUna) {
     if (FOTO || deUna || pasa !== null || (pregunta -= dt) <= 0) {
@@ -1065,7 +1108,7 @@ export async function montar(lienzo, op) {
     poseLetrero(i) { cualAviso = i; return vista('letrero'); },
     /** La cámara va hasta el letrero `i`. */
     veLetrero(i, calma) { cualAviso = i; ve('letrero', calma); },
-    mide, ve, suelta, gira, retrata, rodaje, postal, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, caja, quien, pide,
+    mide, ve, suelta, gira, retrata, rodaje, postal, fotoDelDia, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
     /** Un punto del cable del teleférico: 0 abajo, 1 arriba. */
