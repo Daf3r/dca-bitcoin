@@ -31,7 +31,7 @@ const VISTAS = {
       banda: { osos: [V('cartero', -46, 112, 0.25, 3.05, { manos: ['palillo', 'redoble'], junto: [{ que: 'tambor' }] })] },
       musica: { osos: [V('musico', -46, 112, 0.25, 3.1)] },
       posada: { osos: [V('jose', -47.6, 111.6, 0.3, 3, { manos: ['vara', null], da: [[0, farolito('#ffb04a', -1)]] }), V('maria', -44.6, 112, 0.05, 2.9, { manos: [null, 'vara'], da: [[1, farolito('#ff6b5e')]] })] },
-      misa: { osos: [V('galan', -47.5, 111.6, 0.3, 3, { manos: [null, 'vela'], da: [[1, { que: 'vela' }]] }), V('dama', -44.6, 112, 0.05, 2.95, { manos: [null, 'vela'], da: [[1, { que: 'vela' }]] })] },
+      misa: { osos: [V('galan', -47.5, 111.6, 0.3, 3, { manos: [null, 'vaso'], da: [[1, { que: 'vela' }]] }), V('dama', -44.6, 112, 0.05, 2.95, { manos: [null, 'vaso'], da: [[1, { que: 'vela' }]] })] },
       cena: { osos: [V('abuela', -45.2, 112.4, 0.15, 3.05, { guarda: true, manos: ['bandeja', 'bandeja'], junto: [{ que: 'tamal', p: [0, 46, 38] }] })] },
       abrazo: { osos: [V('galan', -46.95, 112, 0.2, 3, { pose: { ladea: -0.13 }, manos: ['cruza', 'rodea'] }), V('dama', -45.05, 112, -0.2, 2.9, { pose: { ladea: 0.13 }, manos: ['rodea', 'cruza'] })] },
       regalo: { osos: [V('tallador', -46, 112, 0.2, 3, { manos: ['caja', 'caja'], junto: [{ que: 'paquete', p: [0, 34, 33] }] })] },

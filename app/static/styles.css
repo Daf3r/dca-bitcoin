@@ -17670,7 +17670,7 @@ html[data-efectos="ninguno"] .cm-llegada { transition:none; }
 .pu-f-plaza-banda { left: 0.21%; top: 65.76%; width: 23.85%; height: 31.16%; background-image: url("/foto-pueblo-plaza-banda.webp"); }
 .pu-f-plaza-musica { left: 0%; top: 64.13%; width: 25.52%; height: 30.8%; background-image: url("/foto-pueblo-plaza-musica.webp"); }
 .pu-f-plaza-posada { left: 0%; top: 67.03%; width: 31.98%; height: 27.36%; background-image: url("/foto-pueblo-plaza-posada.webp"); }
-.pu-f-plaza-misa { left: 0%; top: 66.49%; width: 29.27%; height: 28.08%; background-image: url("/foto-pueblo-plaza-misa.webp"); }
+.pu-f-plaza-misa { left: 0%; top: 66.49%; width: 29.48%; height: 28.08%; background-image: url("/foto-pueblo-plaza-misa.webp"); }
 .pu-f-plaza-cena { left: 1.04%; top: 65.04%; width: 25.31%; height: 31.34%; background-image: url("/foto-pueblo-plaza-cena.webp"); }
 .pu-f-plaza-abrazo { left: 0%; top: 67.93%; width: 27.19%; height: 26.09%; background-image: url("/foto-pueblo-plaza-abrazo.webp"); }
 .pu-f-plaza-regalo { left: 1.46%; top: 67.57%; width: 22.4%; height: 27.9%; background-image: url("/foto-pueblo-plaza-regalo.webp"); }
@@ -17780,11 +17780,11 @@ html[data-cerco] .pu-luna .pu-cerco { display: block; }
 @media (prefers-reduced-motion: no-preference) {
   html[data-efectos="todos"]:not([data-ligero], [data-discreto]) #d-pueblo[open] {
     /* Respiran: cada uno crece apenas desde sus pies, a su tiempo. */
-    & :is(.pu-oficio, .pu-guia, .pu-saluda, .pu-cola) { transform-origin: 50% 96%; animation: pu-respira 3.8s ease-in-out infinite alternate; }
+    & :is(.pu-oficio, .pu-guia, .pu-saluda, .pu-cola) { transform-origin: 50% 96%; animation: pu-respira 3.8s var(--respira, 0s) ease-in-out infinite alternate; }
     & .pu-rasgueo { animation: pu-rasgueo 1.9s ease-in-out infinite alternate; }
     & .pu-cola { animation-duration: 2.6s; }
-    & .pu-primero { animation-delay: -1.3s; }
-    & .pu-tercero { animation-delay: -2.4s; }
+    & .pu-primero { --respira: -1.3s; }
+    & .pu-tercero { --respira: -2.4s; }
     & .pu-aspas { transform-origin: 49.64% 51.28%; animation: pu-giro 26s linear infinite; }
     & .pu-fuente { animation: pu-agua .9s ease-in-out infinite alternate; }
     & .pu-vapor { animation: pu-humo 4.2s ease-in-out infinite alternate; }
@@ -17809,10 +17809,10 @@ html[data-cerco] .pu-luna .pu-cerco { display: block; }
     & .pu-alero { animation: pu-escampa 1.6s ease-out both; }
     & .pu-entrega { animation: pu-reparto 2.2s ease-out both; }
     & .pu-canasta { animation: pu-dejar 2.9s ease-out both; }
-    & .pu-sale { animation: pu-camino 5s ease-in-out both; }
+    & .pu-sale { animation: pu-camino 2.2s ease-out both; }
   }
   html[data-efectos="todos"]:not([data-ligero], [data-discreto]) #d-pueblo[open] .pu-linea ~ .caminata .pu-saluda {
-    animation: pu-respira 3.8s ease-in-out infinite alternate, pu-responde .86s ease-in-out calc(var(--respuesta, 4.05s) + var(--pu-espera, 0s));
+    animation: pu-respira 3.8s var(--respira, 0s) ease-in-out infinite alternate, pu-responde .86s ease-in-out calc(var(--respuesta, 4.05s) + var(--pu-espera, 0s));
   }
   #d-pueblo .pu-primero { --respuesta: 3.6s; }
   #d-pueblo .pu-tercero { --respuesta: 3.83s; }
@@ -17837,7 +17837,7 @@ html[data-cerco] .pu-luna .pu-cerco { display: block; }
 @keyframes pu-escampa { from { transform: translateX(-3%); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes pu-reparto { from { transform: translateX(-24%); opacity: 0; } 18% { opacity: 1; } to { transform: none; } }
 @keyframes pu-dejar { 0%, 62% { transform: translateX(-9%); opacity: 0; } 100% { transform: none; opacity: 1; } }
-@keyframes pu-camino { from { transform: translateX(-46%); } to { transform: none; } }
+@keyframes pu-camino { from { transform: translateX(-4%); opacity: 0; } 40% { opacity: 1; } to { transform: none; } }
 
 /* En el monitor, la escena manda: grande a la izquierda y, a su lado, lo que cuenta y lo que se elige. */
 @media (min-width: 1000px) and (min-height: 560px) {
