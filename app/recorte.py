@@ -39,6 +39,70 @@ def estilos_apertura(texto: str) -> str:
     return "\n".join(bloque.partition("/* @fin-apertura */")[0] for bloque in bloques)
 
 
+def _reglas(css: str) -> list[tuple[str, str]]:
+    """Las reglas de una hoja sin comentarios, en orden: (selector, cuerpo con sus llaves). Lo que va sin cuerpo (`@import`) sale con el cuerpo vacío."""
+    salida, inicio, hondo, abre, comilla = [], 0, 0, 0, ""
+    i = 0
+    while i < len(css):
+        c = css[i]
+        if comilla:
+            if c == "\\":
+                i += 1
+            elif c == comilla:
+                comilla = ""
+        elif c in "\"'":
+            comilla = c
+        elif c == "{":
+            if not hondo:
+                abre = i
+            hondo += 1
+        elif c == "}":
+            hondo -= 1
+            if not hondo:
+                salida.append((css[inicio:abre].strip(), css[abre:i + 1]))
+                inicio = i + 1
+        elif c == ";" and not hondo:
+            salida.append((css[inicio:i + 1].strip(), ""))
+            inicio = i + 1
+        i += 1
+    return salida
+
+
+_PARENTESIS = re.compile(r"\([^()]*\)")
+_NOMBRES = re.compile(r"[.#]([\w-]+)")
+
+
+def estilos_entrada(texto: str, html: str) -> str:
+    """La hoja de la entrada (506): de styles.css, en su orden, las reglas que pueden tocar algo de login.html.
+
+    Se quita solo lo que con seguridad no la toca: un selector que nombra una clase o un id que la página no tiene. Lo que va dentro de
+    un paréntesis (`:is()`, `:not()`…) no cuenta. `tests/hoja_entrada.mjs` comprueba que se ve igual que con la hoja entera.
+    """
+    hay = set(re.findall(r'\bid="([^"]+)"', html)) | {c for k in re.findall(r'\bclass="([^"]+)"', html) for c in k.split()}
+
+    def toca(selector: str) -> bool:
+        antes = None
+        while antes != selector:
+            antes, selector = selector, _PARENTESIS.sub("", selector)
+        return any(set(_NOMBRES.findall(s)) <= hay for s in selector.split(","))
+
+    def filtra(css: str) -> str:
+        salida = []
+        for selector, cuerpo in _reglas(css):
+            if selector.startswith(("@media", "@supports", "@container", "@layer")) and cuerpo:
+                dentro = filtra(cuerpo[1:-1])
+                if dentro:
+                    salida.append(f"{selector} {{\n{dentro}\n}}")
+            elif selector.startswith("@") or toca(selector):
+                salida.append(f"{selector} {cuerpo}".strip())
+        return "\n".join(salida)
+
+    hoja = filtra(_BLOQUE_CSS.sub("", texto))
+    # Las animaciones que nadie de aquí usa.
+    usadas = set(re.findall(r"[\w-]+", " ".join(re.findall(r"animation(?:-name)?\s*:([^;}]+)", hoja))))
+    return "\n".join(f"{s} {c}".strip() for s, c in _reglas(hoja) if not s.startswith("@keyframes") or s.split()[-1] in usadas)
+
+
 def sin_comentarios(texto: str, nombre: str) -> str:
     """Lo que se sirve de `nombre` (sin el `?v=`, que pone el servidor después): el mismo código sin sus comentarios."""
     ext = os.path.splitext(nombre)[1]

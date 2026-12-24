@@ -638,8 +638,8 @@ async function comprobarAcceso(navegador, url) {
       await p.goto(url+'/login');
       await p.locator('#l-oso b').waitFor({state:'attached'});
       await p.evaluate(()=>document.fonts.ready);
-      assert.ok(await p.evaluate(()=>/foto-entrada-/.test(getComputedStyle(document.querySelector('.escena'),'::before').backgroundImage)));
-      for(const nombre of ['/relieve.svg',width===390?'foto-entrada-alta-':'foto-entrada-']) {
+      assert.ok(await p.evaluate(()=>/foto-porton-/.test(getComputedStyle(document.querySelector('.escena'),'::before').backgroundImage)));
+      for(const nombre of ['/relieve.svg',width===390?'foto-porton-alta-':'foto-porton-']) {
         const recursos=pedidos.filter(u=>u.pathname.includes(nombre));
         assert.ok(recursos.length<=1&&recursos.every(u=>u.searchParams.has('v')),nombre+' se transfiere una sola vez, con su versión');
       }

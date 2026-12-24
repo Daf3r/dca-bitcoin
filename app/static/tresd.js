@@ -17,6 +17,18 @@ window.addEventListener('efectos', ({ detail }) => { if (detail !== 'todos' && !
 /** (495) Lo que se prestan la tele (tv.js) y el valle en 3D (tele-3d.js), sin que uno baje al otro: qué no se puede tapar, cómo volver a colocar y cómo llevar la cámara a un lugar.
  * @type {{ estorbos: ((base: DOMRect) => { duros: any[], suaves: any[], pueblo: any, lago: any, sobre: (r: any) => boolean } | null) | null, colocar: (() => void) | null, ir: ((lugar: string, calma?: number) => void) | null }} */
 export const tele = { estorbos: null, colocar: null, ir: null };
+/** (506) El valle se ajusta solo a cada aparato (valle3d/fuente/ajuste.js). El nivel que le fue bien se recuerda aquí, para no empezar otra vez desde
+ * arriba: 0 es todo. */
+const CALIDAD = 'libro.calidad';
+export const calidad = {
+  get nivel() { try { return Number(localStorage.getItem(CALIDAD)) || 0; } catch { return 0; } },
+  alAjustar(n) {
+    try {
+      if (n) localStorage.setItem(CALIDAD, String(n));
+      else localStorage.removeItem(CALIDAD);
+    } catch { /* se ajustará otra vez la próxima visita */ }
+  },
+};
 /** Pide el módulo del 3D si toca: pesa, así que quien no lo usa no lo baja. */
 export function pedirTresD() {
   if (!tresD()) return;

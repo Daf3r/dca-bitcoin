@@ -49,7 +49,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### Que se oiga, y que se vea en grande
 
 - **18. Cada escena con su sonido** (hecha en el [465](campamentos/465-el-valle-suena.md)). Hecho con código, sin grabaciones. Empiezan apagados y cambiarían solos con lo que pasa en el valle.
-- **19. El valle en 3D en la tele**. La sala ya tiene su vista, con fotos del valle. En vivo se verían la plaza, el tren y las fiestas moviéndose. Primero hay que probar si tu tele lo aguanta.
+- **19. El valle en 3D en la tele** (hecha en el [495](campamentos/495-el-modo-tv-en-3d.md)). La sala ya tiene su vista, con fotos del valle. En vivo se verían la plaza, el tren y las fiestas moviéndose. Primero hay que probar si tu tele lo aguanta.
 - **20. El valle mientras no tocas nada** (hecha en el [465](campamentos/465-el-valle-suena.md)). Si dejas la app abierta en el monitor unos minutos, los menús y los números se van y queda el valle con la hora. Al mover el ratón, todo vuelve.
 - **21. Un director de cámara** (hecha en el [465](campamentos/465-el-valle-suena.md)). El Modo ambiental recorre siempre los mismos lugares, en el mismo orden. Con esto escogería el plano según lo que esté pasando.
 
@@ -70,8 +70,8 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### Por dentro
 
-- **31. La calidad se ajusta sola**. El valle mide cómo va tu aparato y sube o baja el detalle sin preguntarte: todo en la PC, lo justo en un teléfono viejo.
-- **32. Primero la plaza**. Al abrir se ve enseguida la plaza y lo demás llega después: el bosque, los animales y las fiestas de otros días.
+- **31. La calidad se ajusta sola** (hecha en el [506](campamentos/506-abrir-mas-rapido.md)). El valle mide cómo va tu aparato y sube o baja el detalle sin preguntarte: todo en la PC, lo justo en un teléfono viejo.
+- **32. Primero la plaza** (hecha en el [506](campamentos/506-abrir-mas-rapido.md)). Al abrir se ve enseguida la plaza y lo demás llega después: el bosque, los animales y las fiestas de otros días.
 
 ### Pasa algo nuevo en el pueblo
 
@@ -94,7 +94,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **46. Pesca en la laguna**. Un juego de un minuto con el pescador. A veces sale una mojarra y a veces una bota. Cada pez nuevo queda en el cuaderno de avistamientos.
 - **47. La rockola del pueblo**. Una rockola en la plaza con música propia. Eliges una canción, el músico la toca y los que estén cerca bailan.
 - **48. Stickers del pueblo**. Los vecinos como stickers para mandarlos por mensaje, con sus frases y sin nada del libro. Los guardas desde la app y los usas en el chat de la familia.
-- **49. El calendario 2027**. Doce hojas para imprimir y pegar en la cocina, cada mes con su escena del pueblo y las fiestas marcadas.
+- **49. El calendario 2027** (hecha en el [508](campamentos/508-el-calendario-para-imprimir.md)). Doce hojas para imprimir y pegar en la cocina, cada mes con su escena del pueblo y las fiestas marcadas.
 
 ### Tu historia, dentro del valle
 
@@ -169,6 +169,6 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### Toda la app
 
-- **98. El portón se abre**. La pantalla de entrada pasa a ser el portón del valle. El farolero te espera ahí. Pones tu clave, se abren las hojas y entras caminando. No enseña ningún dato antes de entrar.
+- **98. El portón se abre** (hecha en el [507](campamentos/507-el-porton-se-abre.md)). La pantalla de entrada pasa a ser el portón del valle. El farolero te espera ahí. Pones tu clave, se abren las hojas y entras caminando. No enseña ningún dato antes de entrar.
 - **99. El valle en una ventanita** (hecha en el [478](campamentos/478-la-ventanita.md)). Mientras trabajas en la PC, el valle se queda en una ventana pequeña en la esquina, encima de lo demás, con el precio. Chrome y Edge ya lo permiten.
 - **100. Los menús cambian con la estación**. Un detalle pequeño en el borde de las tarjetas según la época: hojas en noviembre, luces en diciembre, gotas en invierno, papel picado en las fiestas de agosto.

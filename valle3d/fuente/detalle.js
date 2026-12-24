@@ -43,13 +43,15 @@ function lejos(q, ojo) {
 
 /**
  * @param {T.Scene} e @param {T.PerspectiveCamera} cam @param {(() => Worker) | undefined} abre cómo se abre el hilo; sin él se calcula aquí, a ratos
- * @returns {{ mira: (alto: number, ya?: boolean) => void, cierra: () => void, readonly cuenta: { piezas: number, faltan: number, ahorra: number } }}
+ * @returns {{ mira: (alto: number, ya?: boolean) => void, afloja: (n: number) => void, cierra: () => void, readonly cuenta: { piezas: number, faltan: number, ahorra: number } }}
  */
 export function detalles(e, cam, abre) {
   /** Una por malla: `g` es la entera, `l` la de lejos y `eps` lo que se aparta esa de la entera. */
   const sabe = new WeakMap(), guardadas = new Map(), hechas = [], cola = [], ojo = new T.Vector3(1e9), espera = new Map();
-  let hilo = null, roto = !abre, id = 0, alto = 0, k = 0, fov = 0, toca = 0, solo = null, viva = true, busca = 0, ocio = 0, activa = true;
+  let hilo = null, roto = !abre, id = 0, alto = 0, k = 0, fov = 0, toca = 0, solo = null, viva = true, busca = 0, ocio = 0, activa = true, suelto = 1;
 
+  /** Cuánto se puede apartar una pieza ahora mismo; a los ositos se les afloja menos, que son lo que más se mira. */
+  const cede = (q) => (q.oso ? HOLGURA_OSO * Math.min(1.5, suelto) : HOLGURA * suelto);
   /** `l` ya es la de lejos de `q`; y de quien tenga la misma forma, que un traje se quita y se vuelve a poner. */
   const usa = (q, l, eps) => { q.l = l; q.eps = eps; guardadas.set(q.g, [l, eps]); ojo.x = 1e9; };
   const pon = (q, I) => {
@@ -95,7 +97,7 @@ export function detalles(e, cam, abre) {
       if (q) q.fuera = true;
       if (n * (o.isInstancedMesh ? o.count : 1) < 600 || o.userData.entera) return;
       g.computeBoundingSphere();
-      const nueva = { o, g, s: g.boundingSphere, n, h: o.isSkinnedMesh ? HOLGURA_OSO : HOLGURA, l: null, eps: 0, pide: 0, va: false, no: false, fuera: false, van: '', sitios: null };
+      const nueva = { o, g, s: g.boundingSphere, n, oso: Boolean(o.isSkinnedMesh), l: null, eps: 0, pide: 0, va: false, no: false, fuera: false, van: '', sitios: null };
       sabe.set(o, nueva);
       hechas.push(nueva);
       cola.push(nueva);
@@ -115,7 +117,7 @@ export function detalles(e, cam, abre) {
       } else if (cola.length && espera.size < 2) {
         const q = cola.shift(), d = lejos(q, cam.position);
         if (q.fuera) return;
-        if (d > 0) manda(q, d * k * q.h); else q.eps = 1e-9; // está encima: cuando la cámara se aparte, volverá a la cola
+        if (d > 0) manda(q, d * k * cede(q)); else q.eps = 1e-9; // está encima: cuando la cámara se aparte, volverá a la cola
       }
       if (cola.length || espera.size) ocio = 0; else if (hilo && ++ocio > 900) { hilo.terminate(); hilo = null; } // ya no hace falta
       const quieta = ojo.distanceToSquared(cam.position) < 0.04;
@@ -124,12 +126,19 @@ export function detalles(e, cam, abre) {
       for (const q of hechas) {
         const d = q.no || q.va || (!q.l && !quieta) ? 0 : lejos(q, cam.position) * k;
         // Con la cámara parada más lejos que cuando se calculó, sobra detalle: se vuelve a calcular.
-        if (quieta && q.eps && d * q.h > q.eps * 1.9 && !cola.includes(q)) cola.push(q);
+        if (quieta && q.eps && d * cede(q) > q.eps * 1.9 && !cola.includes(q)) cola.push(q);
         if (!q.l || q.va) continue;
         if (q.o.geometry !== q.g && q.o.geometry !== q.l) continue; // le cambiaron la forma: `apunta` lo verá
-        const cabe = d * q.h * (q.o.geometry === q.l ? 1.12 : 1.04) >= q.eps, g = cabe ? q.l : q.g;
+        const cabe = d * cede(q) * (q.o.geometry === q.l ? 1.12 : 1.04) >= q.eps, g = cabe ? q.l : q.g;
         if (q.o.geometry !== g) q.o.geometry = g;
       }
+    },
+    /** (506) Con menos calidad, lo lejano se simplifica `n` veces más; al volver a subir, se calcula otra vez más fino. */
+    afloja(n) {
+      if (n === suelto) return;
+      if (n < suelto) for (const q of hechas) if (!cola.includes(q)) cola.push(q);
+      suelto = n;
+      ojo.x = 1e9;
     },
     /** `false`: todas enteras, como antes. Lo usa la prueba de la gráfica. */
     usa(si) { activa = si; ojo.x = 1e9; if (!si) for (const q of hechas) if (q.o.geometry === q.l) q.o.geometry = q.g; },

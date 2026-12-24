@@ -9,7 +9,7 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 
 | Vas a tocar | Lee antes |
 |---|---|
-| La escena, el arranque, el desplazamiento o una animación | [escena.md](docs/escena.md) (con las reglas completas) y [rendimiento.md](docs/rendimiento.md) |
+| La escena, el arranque, el desplazamiento o una animación | [escena.md](docs/escena.md) (con las reglas completas) y [rendimiento.md](docs/rendimiento.md); la calidad automática, [506](docs/campamentos/506-abrir-mas-rapido.md) |
 | El motor WebGL (`motor.js`, `sierra.js`, `macizo.js`, `relieve.js`) | [72](docs/campamentos/72-motor-y-sierra.md), [73](docs/campamentos/73-la-sierra.md), [74](docs/campamentos/74-el-macizo.md), [437, la luz](docs/campamentos/437-la-luz-del-valle.md) |
 | El valle en 3D, un guion de la plaza o una fiesta en 3D | [438](docs/campamentos/438-el-valle-en-3d.md), [los guiones](docs/valle-3d-guiones.md), [467](docs/campamentos/467-de-una-escena-a-otra-a-pie.md) (cómo caminan), [468](docs/campamentos/468-detalles-vivos.md) (animales, luces, nieve y todo lo que depende de la hora exacta), [LEEME](valle3d/LEEME.md) |
 | El sonido del valle, el valle a solas o la cámara del Modo ambiental | [465](docs/campamentos/465-el-valle-suena.md), [87](docs/campamentos/87-ambiente.md) |
@@ -20,6 +20,8 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 | Qué se mueve en el valle y cuándo | [51, el director](docs/campamentos/51-el-director-del-valle.md), [39b, el tempo](docs/campamentos/39b-el-tempo.md) |
 | Fiestas, temporadas, historias o visitas del pueblo | [40](docs/campamentos/40-el-dia-entero-del-pueblo.md) a [44](docs/campamentos/44-lluvia-y-verano.md), [53c](docs/campamentos/53c-historias-de-varios-dias.md), [54](docs/campamentos/54-la-memoria-del-dia.md), [55](docs/campamentos/55-encuentros-raros.md) |
 | Una meta: paradas, etapas o cumbres | [258, paradas](docs/campamentos/258-paradas-a-tu-ritmo.md), [21-etapas](docs/campamentos/21-etapas-mas-cercanas.md), [83](docs/campamentos/83-mapa-de-metas.md), [494, sus fotos](docs/campamentos/494-metas-y-pueblo-en-3d.md) |
+| La entrada y su portón | [507](docs/campamentos/507-el-porton-se-abre.md) |
+| El calendario para imprimir | [508](docs/campamentos/508-el-calendario-para-imprimir.md) |
 | La celebración o la fiesta del hito | [59](docs/campamentos/59-la-fiesta-del-hito.md) |
 | La hoja de anotar, el dinero o la ubicación de los sats | [24-precio](docs/campamentos/24-precio-de-la-compra.md), [70](docs/campamentos/70-metodo-de-compra.md), [63](docs/campamentos/63-anotar-y-buscar.md) |
 | Qué va en cada pestaña y en qué orden | [502, Resumen](docs/campamentos/502-el-resumen-de-un-vistazo.md), [503, Gráficos](docs/campamentos/503-como-va-lo-que-compre.md), [504, Historia](docs/campamentos/504-lo-que-hemos-vivido.md), [505, Movimientos](docs/campamentos/505-que-anote-y-donde-esta.md) |
@@ -38,7 +40,7 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 - **Dos motores para el paisaje dibujado**, el que se ve con el 3D apagado o sin él. Con «todos» los efectos y GPU, PixiJS 8 pinta la sierra y la roca en un lienzo y a los vecinos del pueblo en otro. La tele, la película, «Esenciales», «Ninguno», el ahorro de datos y los aparatos sin aceleración usan solo SVG. **Un cambio de paisaje se mira en los dos**: `?motor=pixi` y `?motor=svg`.
 - **El valle en 3D viene encendido donde hay tarjeta gráfica** (portada, tele, película, Modo ambiental y visitas). Se monta sobre la escena SVG, que se queda de respaldo; mientras llega se ve una foto suya. Se cambia en «Tu cuenta» → Apariencia, o con `?valle=3d` y `?valle=2d`; `?motor=…` pide el dibujo. Las pruebas del CI no tienen tarjeta y ven el dibujo: una de 3D lo pide. [438, 499]
 - **Dos librerías, generadas**: `pixi-valle.js` desde `motor/` (`npm ci --prefix motor && npm run build --prefix motor`) y `valle-3d.js` (Three.js) desde `valle3d/` (`npm ci --prefix valle3d` y, dentro, `node compilar.mjs --app`). No se editan a mano; el CI comprueba que corresponden a su fuente. No hay instalación en producción.
-- **Estilos**: `tipos.css`, `styles.css` y `/inicio.css`, que el servidor saca de `styles.css` (`recorte.estilos_apertura`) para pintar la portada antes. Las reglas nuevas van **antes** de `:root { --fin-estilos: 1; }`, que debe seguir siendo la última.
+- **Estilos**: `tipos.css`, `styles.css` y `/inicio.css`, que el servidor saca de `styles.css` (`recorte.estilos_apertura`) para pintar la portada antes. La entrada carga solo `/entrada.css`, que también sale de ahí (`estilos_entrada`). [507] Las reglas nuevas van **antes** de `:root { --fin-estilos: 1; }`, que debe seguir siendo la última.
 - **Antes de pintar** (`<head>`): `tema.js`, `accesibilidad.js`, `efectos.js`, `cielo.js` (con `blocking="render"`) y `errores.js` son scripts clásicos.
 - PWA instalable. `sw.js` es solo para avisos push: **sin evento `fetch` ni caché**. **Cero llamadas a terceros** desde el navegador; las de precio pasan por `_get_json` en el servidor (las pruebas lo simulan).
 - **Docker**: servicios `app`, `backup` y `avisos`, endurecidos; la app publica solo `127.0.0.1:18082`.
@@ -179,7 +181,7 @@ Lo marcado «Decidido … no se vuelve a preguntar» en un documento **no se vue
 
 ## Estado (24 dic 2026)
 - **En qué va todo, y lo que sigue: [docs/ESTADO.md](docs/ESTADO.md)**, una página. Se pone al día al cerrar cada lote.
-- El dueño aprobó [cien ideas](docs/proxima-version.md) y pidió los PR por lotes: uno por lote, apilado sobre el anterior mientras no esté en `main`, y una sesión por lote; cómo, en ESTADO.md. En la lista, cada idea hecha lleva su campamento. Los cuatro primeros lotes van del 464 al 501 y el quinto, las cuatro pestañas, del 502 al 505.
+- El dueño aprobó [cien ideas](docs/proxima-version.md) y pidió los PR por lotes: uno por lote y una sesión por lote. **Cada lote se mezcla en `main`, con su CI en verde, antes de abrir la sesión del siguiente**; cómo, en ESTADO.md. En la lista, cada idea hecha lleva su campamento. Los cuatro primeros lotes van del 464 al 501; el quinto, las cuatro pestañas, del 502 al 505, y el sexto, del 506 al 508.
 - El paisaje redibujado (`docs/pulido-visual/valle-nuevo/`) está en pausa: el dueño prefiere la escena de hoy, mejorada.
 - El dueño usa la app sobre todo en un monitor de 1920 × 1080: lo nuevo se mira primero ahí y después en el teléfono.
 - PR de Dependabot abiertos: #20 y #21 (acciones de GitHub) y #22 (Playwright 1.65), ya superado porque el repositorio usa una versión más nueva.

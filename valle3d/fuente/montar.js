@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { agua, UA } from './agua.js';
+import { ajuste, NIVELES } from './ajuste.js';
 import { caminoEncendido, halos, refugios, rio } from './camino.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { detalles } from './detalle.js';
@@ -31,7 +32,7 @@ import { MOMENTO, momentos } from './momentos.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
 import { calidad } from './osos.js';
 import { acompana, chispas, PIE, salida } from './pelicula.js';
-import { mezcla, Modelo, obra, paso, tope } from './util.js';
+import { mezcla, Modelo, obra, olvida, paso, tope } from './util.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
 import { visitas } from './visitas.js';
@@ -46,7 +47,7 @@ export const TURNOS = { ...MOMENTO, ...DIARIO };
  * Monta el valle en un lienzo. Quien lo llama pone la página: el tamaño (`caja`), los rótulos y los controles.
  * @param {HTMLCanvasElement} lienzo
  * @param {{ caja: () => [number, number], hilo?: () => Worker, entero?: boolean, hora?: string, vista?: string, t?: number, foto?: boolean, fijo?: boolean, ver?: number[], gl?: WebGL2RenderingContext,
- *   margen?: () => [number, number], pie?: () => number, marcas?: number[], letreros?: { a: number, cifra: string, dia: string, rango: number }[], parada?: number, altitud?: number, campos?: number, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
+ *   margen?: () => [number, number], pie?: () => number, marcas?: number[], letreros?: { a: number, cifra: string, dia: string, rango: number }[], parada?: number, altitud?: number, campos?: number, nivel?: number, alAjustar?: (nivel: number) => void, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
  */
 export async function montar(lienzo, op) {
   const FOTO = Boolean(op.foto), { alPintar, alCambiar, alPerder } = op;
@@ -634,19 +635,23 @@ export async function montar(lienzo, op) {
   };
 
   // ── Tamaño y calidad ──
-  let nivel = 0;
-  const NIVELES = LIGERO ? [[1, 4], [0.85, 5], [0.7, 6]] : [[1, 2], [0.85, 3], [0.7, 4]]; // [resolución, cada cuántos cuadros se rehacen el espejo y las sombras]
+  const ritmo = ajuste({ nivel: op.fijo ? 0 : op.nivel, ligero: LIGERO }), CALIDAD = NIVELES[LIGERO ? 'telefono' : 'pc'];
+  /** El lienzo con los puntos que tocan en este nivel, sin mover nada más. */
+  function nitidez() {
+    const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5.2e6 / (an * al))) * CALIDAD[ritmo.nivel][0];
+    fino?.afloja(CALIDAD[ritmo.nivel][2]);
+    r.setPixelRatio(dpr);
+    r.setSize(an, al, false);
+    tiempo.mide(an, al, dpr);
+    ajustaNav();
+  }
   function mide() {
     [an, al] = op.caja();
     pie = op.pie?.() ?? 0;
     as = an / (al - pie);
     vis.ponLugar(as < 1.07);
     colocaMundos();
-    const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5.2e6 / (an * al))) * NIVELES[nivel][0];
-    r.setPixelRatio(dpr);
-    r.setSize(an, al, false);
-    tiempo.mide(an, al, dpr);
-    ajustaNav();
+    nitidez();
     lago.getRenderTarget().setSize(Math.round(Math.min(1280, an * 0.55)), Math.round(Math.min(1280, al * 0.55)));
     cam.setViewOffset(an, al - pie, 0, 0, an, al);
     if (guia) pose = tomaDe(guia);
@@ -683,7 +688,7 @@ export async function montar(lienzo, op) {
   };
 
   // ── El bucle ──
-  let tAntes = 1, reloj = op.t || 0, antes = 0, pedido = false, viva = !document.hidden, ventana = 0, n60 = 0, lentos = 0, fps = 0;
+  let tAntes = 1, reloj = op.t || 0, antes = 0, pedido = false, viva = !document.hidden, ventana = 0, n60 = 0, fps = 0, estreno = 5, otroNivel = false;
   /** (478) La ventanita que tiene el lienzo: sus cuadros y su reloj son los de ella. @type {any} */
   let ventanita = null;
   const pide = () => {
@@ -764,6 +769,8 @@ export async function montar(lienzo, op) {
     pedido = false;
     if (ahora < antes) antes = 0; // el reloj de los cuadros puede volver atrás (al pasar a la ventanita, que cuenta desde que se abrió): el valle no
     if ((LIGERO || ventanita) && antes && ahora - antes < 30) { pide(); return; }
+    // Cambiar de tamaño borra el lienzo: se hace justo antes de pintar, y no se nota.
+    if (otroNivel) { otroNivel = false; nitidez(); espejo = 0; }
     const real = antes ? (ahora - antes) / 1000 : 0.016, dt = Math.min(0.05, real), vive = helado ? 0 : pasa === null || guia ? dt : dt * 3;
     antes = ahora;
     const quieto = reposo.matches && !FOTO;
@@ -781,7 +788,7 @@ export async function montar(lienzo, op) {
     encuadra(dt, seguido);
     mueve(vive);
     // Rehacer las sombras y el espejo unas 45 veces por segundo basta: en un monitor de 240 Hz no hace falta en uno de cada dos cuadros.
-    const cada = Math.max(NIVELES[nivel][1], conAhorro ? Math.round(fps / 45) : 0);
+    const cada = Math.max(CALIDAD[ritmo.nivel][1], conAhorro ? Math.round(fps / 45) : 0);
     cuadro++;
     // Las sombras y el espejo se turnan: nunca caen en el mismo cuadro.
     r.shadowMap.needsUpdate = quieto || cuadro % cada === 0;
@@ -794,12 +801,11 @@ export async function montar(lienzo, op) {
       ventana += real;
       if (++n60 === 60) {
         fps = 60 / ventana;
-        // Si el equipo no llega, baja un poco la resolución antes que perder fluidez.
-        lentos = fps < (LIGERO ? 26 : 42) ? lentos + 1 : 0;
-        if (lentos >= (LIGERO ? 2 : 3) && nivel < 2 && !op.fijo) {
-          nivel++;
-          lentos = 0;
-          mide();
+        // La calidad se ajusta sola (ajuste.js). Los primeros segundos no cuentan: la página todavía se está abriendo.
+        if (estreno > 0) estreno -= ventana;
+        else if (!op.fijo && !guia && !ventanita && !quieto && ritmo.mide(fps, ventana) !== null) {
+          otroNivel = true;
+          op.alAjustar?.(ritmo.nivel);
         }
         ventana = n60 = 0;
       }
@@ -822,7 +828,7 @@ export async function montar(lienzo, op) {
     antes = 0;
     pide();
   };
-  let pausado = false;
+  let pausado = false, destruido = false;
   // (476) El modo foto: nadie se mueve, pero la cámara y la luz sí.
   let helado = false;
   document.addEventListener('visibilitychange', alVer);
@@ -852,10 +858,22 @@ export async function montar(lienzo, op) {
     r.render(e, cam);
     alPintar?.();
   } else {
-    // Se compila todo antes de enseñarlo: así el primer movimiento ya es fluido.
-    await r.compileAsync(e, cam).catch(() => {});
+    // (506) Primero la plaza: antes de enseñar el valle se prepara solo lo que se ve ahora. El resto (las visitas del claro, los trajes de otra hora,
+    // los cohetes, la nieve…) era casi la mitad de la espera: se prepara después, con el valle ya en pantalla, unas pocas cosas por cuadro.
+    const luego = [], prepara = (l) => r.compileAsync(/** @type {any} */ ({ traverse: (f) => l.forEach(f), traverseVisible() {} }), cam, e).catch(() => {}), ya = [];
+    e.traverseVisible((o) => { ya.push(o); });
+    const vistos = new Set(ya);
+    e.traverse((o) => { if (/** @type {any} */ (o).material && !vistos.has(o)) luego.push(o); });
+    await prepara(ya);
     pinta(performance.now());
+    const sigue = () => {
+      if (destruido || !luego.length) return;
+      if (viva) prepara(luego.splice(0, 5));
+      setTimeout(sigue, viva ? 60 : 1000);
+    };
+    setTimeout(sigue, 400);
   }
+  olvida();
   return {
     ponLetreros(lista) { ponLetreros(lista); espejo = 0; pide(); },
     /** Los que se ven: dónde está cada uno y cuál es de la lista (`i`). */
@@ -903,7 +921,7 @@ export async function montar(lienzo, op) {
       return { t: reloj, ...(FOTO ? {} : { h: laHora() }), musica: Boolean(ve('musico')?.toca), cohetes: Math.max(nav?.fuerza.value ?? 0, fiesta.value), ...tr.userData.va(reloj), pesca: Boolean(pesca && (!pesca.fiesta || pesca.fiesta[4]?.casa)) };
     },
     get hora() { return hora; }, get vista() { return cual; }, get libre() { return libre; }, get enPortada() { return cual === 'portada' && !libre && tP >= 0.5; },
-    get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel }; },
+    get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel: ritmo.nivel }; },
     /** El ratón, de -1 a 1 en cada eje. */
     raton(x, y) { if (helado) return; raton.set(x, y); if (Math.hypot(x - donde.x, y - donde.y) > 0.012) { donde.set(x, y); quieto1 = 0; } },
     /** A quién voltea a ver ahora mismo quien está en la escena, y cuántas huellas hay en el sendero. Lo usan las pruebas. */
@@ -973,6 +991,7 @@ export async function montar(lienzo, op) {
     get ahorro() { return { ...fino?.cuenta, ...sombras?.cuenta }; },
     destruye() {
       viva = false;
+      destruido = true;
       fino?.cierra();
       sombras?.vacia();
       pausado = true;

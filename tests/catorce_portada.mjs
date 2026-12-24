@@ -29,7 +29,7 @@ try {
     // Los campos sirven aunque la foto tarde.
     let liberar;
     const paso = new Promise((r) => { liberar = r; });
-    await p.route('**/foto-entrada-*', async (ruta) => { await paso; await ruta.continue(); });
+    await p.route('**/foto-porton-*', async (ruta) => { await paso; await ruta.continue(); });
     await p.goto(`${s.url}/login`, { waitUntil: 'commit' });
     const usuario = p.locator('#l-usuario');
     try {
@@ -59,7 +59,7 @@ try {
       const id = `${width}×${height} a las ${hora}: ${JSON.stringify(info)}`;
       if (capturas) await p.screenshot({ type: 'jpeg', quality: 90, path: `${capturas}/entrada-${hora}-${width}.jpg` });
       assert.ok(info.ancho <= width + 1 && !info.marca && !info.oso && info.alto > 120, id);
-      assert.ok(new RegExp(`foto-entrada-(alta-)?${foto}\\.webp`).test(info.foto) && !info.dibujos, id);
+      assert.ok(new RegExp(`foto-porton-(alta-)?${foto}\\.webp`).test(info.foto) && !info.dibujos, id);
     }
     assert.deepEqual(errores, []);
     await ctx.close();

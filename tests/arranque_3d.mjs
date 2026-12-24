@@ -119,7 +119,7 @@ try {
     await p.context().clearCookies();
     await p.goto(`${s.url}/login`);
     assert.equal(await p.locator('.escena svg:not(.marca-ico), #l-oso svg').count(), 0, 'la entrada no trae dibujos');
-    assert.match(await p.evaluate(() => getComputedStyle(document.querySelector('.escena'), '::before').backgroundImage), /foto-entrada-dia/);
+    assert.match(await p.evaluate(() => getComputedStyle(document.querySelector('.escena'), '::before').backgroundImage), /foto-porton-dia/);
     await foto('arranque-entrada');
     await cerrar();
   }

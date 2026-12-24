@@ -277,12 +277,12 @@ export function mallaTerreno() {
     for (let u = -n; u <= n; u++) for (let v = -n; v <= n; v++) for (const [px, pz] of rej.get((a + u) * 8192 + b + v) || []) if ((px - x) ** 2 + (pz - z) ** 2 < s * s) return false;
     return true;
   };
-  const pone = (x, z) => {
+  const pone = (x, z, h = altura(x, z)) => {
     const k = clave(x, z);
     if (!rej.has(k)) rej.set(k, []);
     rej.get(k).push([x, z]);
     pts.push([x, z]);
-    alt.push(altura(x, z));
+    alt.push(h);
   };
   // Las orillas de las cintas van primero, para que el camino y el río tengan un borde limpio.
   for (const [c, anchos, salto] of [[camino, [0, ANCHO * 1.02, 2.1, 3.4], 2], [rioAlto, [0.42, 1.25, 2.3], 2], [rioBajo, [0.65, 1.6, 2.9], 2]]) {
@@ -298,11 +298,13 @@ export function mallaTerreno() {
     const x = p.x + Math.cos((a / 26) * 6.283) * R * largo, z = p.z + Math.sin((a / 26) * 6.283) * R;
     if (libre(x, z, 0.7)) pone(x, z);
   }
+  let alli = 0; // la altura que ya calculó `paso1`
   const paso1 = (x, z) => {
+    alli = NaN;
     if (x < -112 || x > 132 || z > 134 || z < -30) return 6.5;
     const l = Math.abs(aLaguna(x, z));
     if (l < 2.4 || (arroyoCerca(x, z)?.d ?? 9) < 3.4) return 0.9;
-    const h = altura(x, z);
+    const h = (alli = altura(x, z));
     if (h < -3.5) return 5;
     if (h > 42) return 1.05;
     if (h > 16) return 1.75;
@@ -312,9 +314,10 @@ export function mallaTerreno() {
   // De fino a grueso: cada celda prueba unos puntos al azar y solo entran los que dejan aire a sus vecinos.
   for (const [cx, veces] of [[1, 1], [1.7, 2], [3, 2], [6, 3]]) for (let x = x0; x < x1; x += cx) for (let z = z0; z < z1; z += cx) for (let v = 0; v < veces; v++) {
     const a = x + az() * cx, b = z + az() * cx;
+    if (!libre(a, b, 0.9 * 0.86)) continue; // ni el paso más corto cabe: no hace falta saber a qué altura está
     const s = paso1(a, b);
     if (s > cx * 1.9 && cx < 3) continue;
-    if (libre(a, b, s * 0.86)) pone(a, b);
+    if (libre(a, b, s * 0.86)) pone(a, b, alli || undefined);
   }
   for (let x = x0; x <= x1; x += 7) for (const z of [z0, z1]) pone(x, z);
   for (let z = z0; z <= z1; z += 7) for (const x of [x0, x1]) pone(x, z);

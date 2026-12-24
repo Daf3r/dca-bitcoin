@@ -30,6 +30,7 @@ import { montar } from './montar.js';
 import { calidad, oso } from './osos.js';
 import { carpa } from './parada.js';
 import { RED } from './piezas-red.js';
+import { PORTON } from './porton.js';
 import { SELLOS } from './piezas-sellos.js';
 import { altura, camino, enCamino } from './terreno.js';
 import { UTILERIA } from './utileria.js';
@@ -42,7 +43,7 @@ const enMano = (que, con) => { const o = { ...EN_MANO, ...EN_MANO_ANO, ...UTILER
 const enjambre = (n, t, k, ancho) => { const g = luciernagas(n); g.userData.mueve(t, 0, 0, 0, k, ancho); return g; };
 const cosa = ({ que, con = [], p = [0, 0, 0], r = [0, 0, 0], s = 1 }) => {
   const g = new T.Group();
-  g.add(CASITAS[que] ? CASITAS[que](...con) : CALLES[que] ? CALLES[que](...con) : que === 'carpa' ? carpa({ x: 0, y: 0, z: 0, firme: 0 }, ...con) : que === 'animal' ? animal(...con).obj : que === 'refugio' ? refugio(...con) : que === 'obra' ? obra(...con) : que === 'pano' ? pano(...con) : que === 'festejo' ? festejo(...con) : que === 'luciernagas' ? enjambre(...con) : enMano(que, con));
+  g.add(CASITAS[que] ? CASITAS[que](...con) : PORTON[que] ? PORTON[que](...con) : CALLES[que] ? CALLES[que](...con) : que === 'carpa' ? carpa({ x: 0, y: 0, z: 0, firme: 0 }, ...con) : que === 'animal' ? animal(...con).obj : que === 'refugio' ? refugio(...con) : que === 'obra' ? obra(...con) : que === 'pano' ? pano(...con) : que === 'festejo' ? festejo(...con) : que === 'luciernagas' ? enjambre(...con) : enMano(que, con));
   g.position.set(...p);
   g.rotation.set(...r);
   g.scale.setScalar(s);

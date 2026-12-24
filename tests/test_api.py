@@ -406,14 +406,14 @@ check(anon.get("/curvas.svg").status_code == 200, "curvas.svg (fondo del tema cl
 check(anon.get("/tiendas.svg").status_code == 200, "los toldos del valle son públicos")
 check(anon.get("/orillas.svg").status_code == 200, "el dibujo compartido de las orillas es público")
 check(anon.get("/insignias.webp").status_code == 200, "las insignias de los oficios del valle son públicas")
-check(all(anon.get(f"/{f}.webp").status_code == 200 for f in ("osito-entrada", "foto-entrada-dia", "foto-entrada-alta-noche")) and anon.get("/foto-anotar-dia.webp").status_code != 200, "la entrada con el valle en 3D es pública; las demás fotos, no (447)")
+check(all(anon.get(f"/{f}.webp").status_code == 200 for f in ("osito-entrada", "foto-entrada-dia", "foto-porton-alta-noche", "porton-marco-tarde", "porton-hojas-alta-dia")) and anon.get("/foto-anotar-dia.webp").status_code != 200, "la entrada con el valle en 3D es pública; las demás fotos, no (447)")
 # --- Tema claro/oscuro: tema.js público (lo piden también la entrada y el HTML), bloqueante en <head> y sin inline
 r = anon.get("/tema.js")
 check(r.status_code == 200 and r.mimetype == "text/javascript" and "libro.tema" in r.get_data(as_text=True), "tema.js público")
 for pagina in ("/", "/login"):
     h = cl.get(pagina).get_data(as_text=True) if pagina == "/" else anon.get(pagina).get_data(as_text=True)
     check(re.search(r'<script src="/tema\.js\?v=[0-9a-f]+"></script>', h) is not None, f"{pagina} carga tema.js versionado, sin defer ni module")
-    check(h.index("/tema.js") < h.index("/styles.css"), f"{pagina}: tema.js va antes del CSS (sin parpadeo)")
+    check(h.index("/tema.js") < h.index("/styles.css" if pagina == "/" else "/entrada.css"), f"{pagina}: tema.js va antes del CSS (sin parpadeo)")
 check("prefers-color-scheme" not in cl.get("/styles.css").get_data(as_text=True), "el CSS ya no depende de la consulta del sistema")
 check(anon.get("/icon-evil.js").status_code == 404 and anon.get("/api/compras").status_code == 401, "lo público no abre nada más")
 check(cl.get("/app.js", headers={"If-None-Match": f'"{V}-app.js"'}).status_code == 304, "304 con ETag")
@@ -466,6 +466,12 @@ _bloques = re.findall(r"/\* @apertura \*/(.*?)/\* @fin-apertura \*/", _fuente("s
 check(len(_bloques) == _fuente("styles.css").count("/* @apertura */") == _fuente("styles.css").count("/* @fin-apertura */") > 0, "inicio.css: todos los bloques se cierran")
 check(all(b.count("{") == b.count("}") for b in _bloques), "inicio.css: los bloques son reglas completas")
 check(_inicio == server._REF_CSS.sub(rf"\1?v={V}\2", recorte.sin_comentarios("\n".join(_bloques), "inicio.css")), "inicio.css: mismas reglas, orden y versión que en el libro")
+# (506) La entrada carga solo sus reglas. Una llave de más en styles.css deja sin efecto la regla siguiente, y aquí descuadraría el recorte.
+_entrada = anon.get("/entrada.css").get_data(as_text=True)
+check(all(x in _entrada for x in (".pag-login", "#l-oso", ".pt-hoja", f"foto-porton-dia.webp?v={V}")) and "#d-almanaque" not in _entrada and len(_entrada) < len(_css) / 5, "entrada.css: las reglas de la entrada, y nada más")
+check(not [x for x, _ in recorte._reglas(_css) if "}" in x], "styles.css: ninguna llave de más")
+check(recorte.estilos_entrada('.a, .b .c { x: 1 } :is(.a, .z) i { x: 2 } @media print { .a { y: "}" } .c { y: 3 } } @keyframes k { from { z: 1 } } @keyframes j { from { z: 1 } } .c { animation: j 1s }', '<i class="b c" id="d">')
+      == '.a, .b .c { x: 1 }\n:is(.a, .z) i { x: 2 }\n@media print {\n.c { y: 3 }\n}\n@keyframes j { from { z: 1 } }\n.c { animation: j 1s }', "entrada.css: quita solo lo que nombra algo que la página no tiene")
 for _pagina_fuentes in ("index", "login", "visita", "ambiente", "guia"):
     check(_fuente(_pagina_fuentes + ".html").count('rel="stylesheet" href="/tipos.css"') == 1, f"{_pagina_fuentes}: una sola declaración de las fuentes")
 check("@font-face" not in _inicio + _css and _tipos.count("@font-face") == 4 and f'/tipos.css?v={V}' in _idx, "la portada conserva las dos fuentes y sus reservas al sustituir inicio.css")

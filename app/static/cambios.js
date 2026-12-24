@@ -12,6 +12,14 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-vx-el-porton',
+    items: [
+      'La entrada es el portón del valle: al poner tu contraseña, las hojas se abren y entras caminando.',
+      'El valle llega antes, y su calidad se ajusta sola a cada aparato.',
+      'En el almanaque está el calendario 2027 para imprimir: doce hojas con sus fiestas y las lunas llenas.',
+    ],
+  },
+  {
     id: '2026-12-vw-pestanas-en-orden',
     items: [
       'Las cuatro pestañas tienen un orden nuevo: arriba lo principal, menos tarjetas y nada repetido.',

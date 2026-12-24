@@ -124,7 +124,14 @@
   }
   // Mientras el valle en 3D llega se ve su foto, desde el primer pintado, y no el dibujo: `data-espera3d` (la quita tresd.js).
   const elegido = valleElegido();
-  if (location.pathname !== '/login' && raiz.dataset.efectos === 'todos' && !ahorraDatos && !raiz.dataset.sin && elegido !== '2d' && (elegido === '3d' || tarjeta())) raiz.dataset.espera3d = '';
+  if (location.pathname !== '/login' && raiz.dataset.efectos === 'todos' && !ahorraDatos && !raiz.dataset.sin && elegido !== '2d' && (elegido === '3d' || tarjeta())) {
+    raiz.dataset.espera3d = '';
+    // (506) El valle se va bajando desde ya, detrás de lo demás: antes no se pedía hasta tener la portada entera, y pesa.
+    const v = new URL(document.currentScript.src).search;
+    for (const n of raiz.hasAttribute('data-solo-paisaje') ? ['valle-3d'] : ['valle-3d', 'paisaje-3d', 'dia-3d', 'fechas-3d']) {
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: `/${n}.js${v}`, fetchPriority: 'low' }));
+    }
+  }
   // Una carga costosa puede ocupar más que la duración de la transición.
   // Esperar solo las entradas de este panel. Las animaciones ambientales
   // duran indefinidamente y los cambios rápidos cancelan la entrada previa.
