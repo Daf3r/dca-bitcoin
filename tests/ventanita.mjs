@@ -39,7 +39,7 @@ try {
     });
   });
   await p.evaluate(() => window.documentPictureInPicture.window.document.querySelector('button').click());
-  assert.equal(await p.evaluate(() => window.documentPictureInPicture.window.document.querySelector('.vt-lugar').textContent), 'El camino');
+  assert.equal(await p.evaluate(() => window.documentPictureInPicture.window.document.querySelector('.vt-lugar').textContent), 'La escuela');
   await p.waitForFunction(() => window.vistas.size >= 3); // la cámara viaja y el pueblo se mueve
   // Al cerrarla, el valle vuelve a la portada.
   await p.evaluate(() => window.documentPictureInPicture.window.close());

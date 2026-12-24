@@ -179,6 +179,36 @@ if all(map(os.path.exists, rutas)):
     tira.save(os.path.join(APP, 'farolero.webp'), quality=64, method=6, alpha_quality=90)
     print('barra', tira.size)
 
+# (574) El osito de cada quien (ropas.json, con `retratos.mjs`): una tira por vecino con sus nueve ropas, en casillas de 260 × 300 con los pies abajo; y
+# otra con los nueve vecinos en su ropa de siempre, en casillas de 130 × 150, para escogerlos.
+ROPAS = 'suya rojo rosa miel verde mar azul lila cafe'.split()
+VECINOS = 'panadera abuela maestra osezna osezno cartero musico globero pescador'.split()
+if all(os.path.exists(os.path.join(sys.argv[1], f'{q}-{r}.png')) for q in VECINOS for r in ROPAS):
+    todos = Image.new('RGBA', (9 * 130, 150))
+    for i, q in enumerate(VECINOS):
+        l = [Image.open(os.path.join(sys.argv[1], f'{q}-{r}.png')).convert('RGBA') for r in ROPAS]
+        x0, y0, x1, y1 = l[0].getchannel('A').point(lambda v: 255 if v > 24 else 0).filter(ImageFilter.MinFilter(7)).getbbox()  # sin el hilo de la caña
+        caja = (x0 - 4, y0 - 4, x1 + 4, y1 + 4)
+        k = min(256 / (caja[2] - caja[0]), 296 / (caja[3] - caja[1]))
+        tira = Image.new('RGBA', (9 * 260, 300))
+        for j, foto in enumerate(l):
+            foto = foto.crop(caja)
+            foto = foto.resize((round(foto.width * k), round(foto.height * k)), Image.LANCZOS)
+            tira.alpha_composite(foto, (j * 260 + (260 - foto.width) // 2, 298 - foto.height))
+        tira.save(os.path.join(APP, f'oso-ropa-{q}.webp'), quality=74, alpha_quality=82, method=6)
+        todos.alpha_composite(tira.crop((0, 0, 260, 300)).resize((130, 150), Image.LANCZOS), (i * 130, 0))
+    todos.save(os.path.join(APP, 'oso-vecinos.webp'), quality=82, alpha_quality=90, method=6)
+
+# Dónde vive (casas.json, con `postales.mjs`): la foto de cada casa y una tira con las ocho, en casillas de 280 × 150.
+CASAS = 'panaderia plaza libreria amarilla blanca menta celeste rosada'.split()
+if all(os.path.exists(os.path.join(sys.argv[1], f'casa-{k}.png')) for k in CASAS):
+    tira = Image.new('RGB', (8 * 280, 150))
+    for i, k in enumerate(CASAS):
+        foto = ImageEnhance.Brightness(Image.open(os.path.join(sys.argv[1], f'casa-{k}.png')).convert('RGB')).enhance(1.1)
+        foto.save(os.path.join(APP, f'foto-casa-{k}.webp'), quality=68, method=6)
+        tira.paste(foto.crop((0, 60, 880, 531)).resize((280, 150), Image.LANCZOS), (i * 280, 0))
+    tira.save(os.path.join(APP, 'foto-casas.webp'), quality=74, method=6)
+
 # Los ositos sueltos de la interfaz (ositos.json, con `retratos.mjs`): recortados a lo que se ve y a 360 px de alto. Los de Navidad, cumpleaños
 # y sueño se recortan por la misma línea del suelo que el de siempre.
 SUELO = {}
@@ -451,3 +481,24 @@ if os.path.exists(os.path.join(sys.argv[1], 'agua-0-dia.png')):
     for nombre, tamano in (('balde', (120, 148)), ('barquita', (216, 92))):
         pieza(nombre).resize(tamano, Image.LANCZOS).save(os.path.join(APP, f'foto-marea-{nombre}.webp'), quality=84, alpha_quality=92, method=6)
     print('el lago de «Resultado»')
+
+# (575) Tu casa por dentro (sala.json y recuerdos.json, con `retratos.mjs`): la sala con cada campamento, a lo ancho y a lo alto, con la ventana
+# transparente; y lo que deja cada meta, en una hoja por estante con los pies siempre a la misma altura.
+for plano in ('ancha', 'alta'):
+    for n in range(5):
+        ruta = os.path.join(sys.argv[1], f'foto-sala-{plano}-{n}.png')
+        if os.path.exists(ruta):
+            Image.open(ruta).convert('RGBA').save(os.path.join(APP, f'foto-sala-{plano}-{n}.webp'), quality=84, alpha_quality=94, method=6)
+            print('sala', plano, n)
+RECUERDOS = (('pina brujula pajarera taza farol pan trompo ovillo guitarra buzon campana velero caracol pez salvavidas faro tren cabina botas catalejo maqueta', 7),
+             ('globo camara radio marimba tambor reloj avion aerostato piscucha ancla cofre telescopio caballo planetario cohete moneda', 8))
+for h, (cosas, cols) in enumerate(RECUERDOS):
+    cosas = cosas.split()
+    rutas = [os.path.join(sys.argv[1], f'recuerdo-{q}.png') for q in cosas]
+    if not all(map(os.path.exists, rutas)):
+        continue
+    hoja = Image.new('RGBA', (cols * 220, -(-len(cosas) // cols) * 250))
+    for i, ruta in enumerate(rutas):
+        hoja.paste(Image.open(ruta).convert('RGBA').resize((220, 250), Image.LANCZOS), (i % cols * 220, i // cols * 250))
+    hoja.save(os.path.join(APP, f'foto-recuerdos-{h}.webp'), quality=84, alpha_quality=94, method=6)
+    print('recuerdos', h, hoja.size)

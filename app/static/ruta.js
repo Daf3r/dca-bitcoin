@@ -1,7 +1,7 @@
 // El mapa solo consulta el libro. Un ensayo vive en el diálogo y se
 // descarta al cerrarlo. Escribir una carta usa el flujo habitual de sellado.
 import { compararAportes, lugares, plazoCercano } from './rumbo.js';
-import { $, R, S, esAdmin, rutaCercana } from './estado.js';
+import { $, R, S, rutaCercana } from './estado.js';
 import { avanceEnTexto, distanciaMeta, entero, etapasFuturas, fechaHablada, fechaLarga, haceCuanto, primerasLlegadas, rangoEtapa, textoMeta, usd } from './lib.js';
 import { fotoParada, lugarDeParada, tramoVivo } from './arte-paradas.js';
 import { alumbrarSendero, panoramaRuta } from './arte-ruta.js';
@@ -223,7 +223,7 @@ export function actualizarRuta() {
   const aviso = S.viejo || S.errorPrecio ? 'Cotización sin actualizar · ' : '';
   const edad = haceCuanto(S.precioTs).replace(/(\d) (\S+)$/, '$1\u00a0$2');
   $('ru-precio').textContent = d.dolares == null ? 'La ruta en sats sigue disponible sin cotización.' : `${aviso}1 BTC ≈ ${usd(S.precio)} · ${S.fuente} · ${edad}`;
-  $('ru-carta').hidden = !esAdmin() || m === personalizada?.sats;
+  $('ru-carta').hidden = m === personalizada?.sats;
   dibujar(m, (R.sats-desde)/(m-desde), parada);
   ritmo(d.falta);
 }
@@ -338,7 +338,7 @@ $('ru-atajos').addEventListener('click',e=>{
   cambiarImportes();
 });
 $('ru-carta').addEventListener('click', () => {
-  if (esAdmin() && Number(destino.value) > R.sats) escribirCarta(Number(destino.value));
+  if (Number(destino.value) > R.sats) escribirCarta(Number(destino.value));
 });
 
 // Un registro pequeño por fecha con primeras llegadas. La película y la

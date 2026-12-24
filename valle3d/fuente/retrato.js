@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { animal } from './animales.js';
 import { BODEGA } from './bodega.js';
+import { CASA } from './casa.js';
 import { CUARTOS } from './cuartos.js';
 import { pinoDelMes } from './bosque.js';
 import { GALERIA } from './galeria.js';
@@ -16,6 +17,7 @@ import { TOMA } from './gestos.js';
 import { U } from './materiales.js';
 import { PIEZAS as SUELTAS } from './piezas.js';
 import { RED } from './piezas-red.js';
+import { recuerdo } from './recuerdos.js';
 import { SELLOS } from './piezas-sellos.js';
 import { UTILERIA } from './utileria.js';
 
@@ -47,7 +49,7 @@ U.uNoche.value = 0;
 // Un borde que no se ve: tapa lo que quede detrás y deja pasar las patitas que se apoyan encima.
 const borde = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ colorWrite: false }));
 borde.renderOrder = -9;
-const hechos = new Map();
+const hechos = new Map(), RECUERDO = { recuerdo };
 /** Un pino de «Dos años en el valle» (`bosque:0` a `bosque:4`), con el trato de un oso. */
 const arbol = (k) => { const obj = pinoDelMes(k); obj.scale.setScalar(K); return { obj, anima() {} }; };
 /** Una pieza de los gráficos (`cabina`, `locomotora`, `piedra`…), a la escala de un oso de 100. */
@@ -80,7 +82,7 @@ const dame = (quien, fase, prendas = []) => {
 const toma = (q) => (typeof q === 'string' ? TOMA[q] : q);
 const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 }) => {
   const g = new T.Group();
-  g.add((UTILERIA[que] ?? MUELLE[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que] ?? BORDES[que])(...con));
+  g.add((UTILERIA[que] ?? CASA[que] ?? RECUERDO[que] ?? MUELLE[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que] ?? BORDES[que])(...con));
   g.position.set(x, y, z);
   g.rotation.set(rx, ry, rz);
   g.scale.setScalar(s);

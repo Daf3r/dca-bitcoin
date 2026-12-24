@@ -25,7 +25,7 @@ try {
       const dia = (n) => new Date(Date.UTC(2025, 0, 1 + n)).toISOString().slice(0, 10), libro = (...l) => l.map(([n, s]) => ({ fecha: dia(n), satsAcum: s }));
       return {
         turno: document.documentElement.dataset.turno, peli: peliculaDeHoy('vi-cine'), otra: peliculaDeHoy('pupusas'),
-        cartel: cartelConCine('cine'), pan: cartelConCine('pupusas'),
+        cartel: cartelConCine({ momento: 'cine' }), pan: cartelConCine({ momento: 'pupusas' }),
         vacio: alturasDelLibro([], 0, dia(9)), una: alturasDelLibro(libro([0, 50000]), 50000, dia(0)), lento: alturasDelLibro(libro([0, 20000], [90, 900000]), 900000, dia(100)),
       };
     });

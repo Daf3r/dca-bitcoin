@@ -5,8 +5,12 @@ import { conAmbiente } from './movimiento.js';
 import { trajeActual } from './equipo.js';
 import { enDock, irAPestana } from './pestanas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
-import { altitud, escalaMontana, fechaCorta, nombreHito, rangoEtapa } from './lib.js';
-import { CAMBIAN, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
+import { dfHoy } from './calculos-portada.js';
+import { verCartas } from './capsulas.js';
+import { cofre } from './fechas-3d.js';
+import { deLaFamilia, quienSopla } from './ositos-familia.js';
+import { altitud, cumpleHoy, escalaMontana, fechaCorta, nombreHito, rangoEtapa } from './lib.js';
+import { CAMBIAN, conPizarra, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
 import { calidad, companero, paseo, sigueLaTarjeta, tresD } from './tresd.js';
 import { peliculaDeHoy } from './cine-del-valle.js';
 import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
@@ -15,8 +19,10 @@ const raiz = document.documentElement, host = $('montana'), escena = host.parent
 const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-sin');
 /** (512) Los días en que se llegó a una meta: la última parada y las etapas del camino. Esa noche se acampa ahí. */
 const llegadas = () => [rutaCercana().ultima?.fecha, ...(R.camino ?? []).map((q) => q.fecha)].filter(Boolean);
-/** Lo que toca hoy en el valle, con el traje de quien sube, los cumpleaños y si hoy se llegó a una meta. */
-export const hoyDelValle = () => ({ ...diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy(), llegadas: llegadas() }), peli: peliculaDeHoy(raiz.dataset.turno) });
+/** Lo que toca hoy en el valle, con el traje de quien sube, los ositos de la familia, los cumpleaños, si hoy se llegó a una meta y el cofre de las cartas (la ventanita no lo lleva:
+ * flota encima de lo demás y la ve cualquiera). */
+export const hoyDelValle = () => ({ ...diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy(), llegadas: llegadas(), familia: S.ositos, sopla: quienSopla(S.ositos, cumpleHoy(S.cumples, window.libroCielo.dia())) },
+  fuera?.ventana ? undefined : cofre(S.capsulas, window.libroCielo.dia(), window.libroCielo.hora(), (ms) => dfHoy.format(ms), cumpleDeHoy())), peli: peliculaDeHoy(raiz.dataset.turno) });
 /** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js), cuenta la película (pelicula-3d.js) o posa (antes-y-hoy.js), quien tiene
  * el lienzo. `margen`: lo que dejan libre sus textos, arriba y abajo; `dia`: lo que se ve, si no es hoy; `quieto`: no se pinta solo, se retrata.
  * @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void, ventana?: Window, margen?: () => [number, number], dia?: () => object, quieto?: boolean } | null} */
@@ -25,7 +31,7 @@ let fuera = null;
 let suelta = null, tapada = () => false, llega = false;
 /** (509) El globito de los faroles y quien lo mueve. @type {any} */
 let farol, globo;
-let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, fallos = 0;
+let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, tAbre = 0, fallos = 0;
 /** «Tu cuenta» dice si ya se ve, si espera o si aquí no se puede. */
 const avisa = (si) => window.dispatchEvent(new CustomEvent('libro:tresd-listo', { detail: si }));
 /** Los campamentos que se ven, de abajo arriba: el valor y su refugio en el 3D. */
@@ -228,15 +234,30 @@ function saluda(e) {
   const c = lienzo.getBoundingClientRect(), nombre = valle?.toca(e.clientX - c.left, e.clientY - c.top);
   if (!nombre) { farol?.toca(e); return; }
   farol?.suelta();
-  dice.textContent = nombre === 'Tú' && vozLibro() ? 'Vamos aquí' : nombre;
+  dice.textContent = nombre === 'Tú' && vozLibro() ? 'Vamos aquí' : deLaFamilia(nombre, S.ositos);
   dice.dataset.ver = nombre;
   clearTimeout(tDice);
   tDice = setTimeout(() => delete dice.dataset.ver, 2400);
+  clearTimeout(tAbre); // si se tocan dos cosas seguidas, se abre solo la última
   // (480) El domingo por la mañana el osezno vende el periódico: se abre el Diario.
-  if (nombre === 'El osezno' && valle.momento === 'voceador' && !$('diario').hidden) { dice.textContent = '¡El Diario, el Diario!'; setTimeout(alDiario, 900); }
+  if (nombre === 'La cabaña') { dice.textContent = vozLibro() ? 'La casa del libro' : 'Tu casa'; tAbre = setTimeout(aLaCasa, 700); } // (575) se toca la puerta y se entra
+  if (nombre === 'El cofre') tAbre = setTimeout(alCofre, 700); // (573) las cartas, donde se leen
+  if (nombre === 'El osezno' && valle.momento === 'voceador' && !$('diario').hidden) { dice.textContent = '¡El Diario, el Diario!'; tAbre = setTimeout(alDiario, 900); }
+}
+const cierra = () => { if (fuera && !fuera.ventana) /** @type {HTMLDialogElement} */ ($('d-recorrido')).close(); };
+/** (573) Del cofre de la ceiba a las cartas: si hoy se abrió una, esa; si no, la lista. */
+export function alCofre() {
+  cierra();
+  irAPestana('resumen', { desplazar: false });
+  requestAnimationFrame(verCartas);
+}
+/** (575) De la puerta de la cabaña, adentro. */
+export function aLaCasa() {
+  cierra();
+  requestAnimationFrame(() => import('./puertas.js').then((m) => m.abrirSala()));
 }
 function alDiario() {
-  if (fuera && !fuera.ventana) /** @type {HTMLDialogElement} */ ($('d-recorrido')).close();
+  cierra();
   irAPestana('resumen', { desplazar: false });
   const t = $('t-diario');
   t.tabIndex = -1;
@@ -252,7 +273,9 @@ function alDia() {
   alaTele();
   valle.ponIncursion(incursion());
   valle.cambiaHora(hora());
-  valle.ponDia(fuera?.dia?.() ?? hoyDelValle());
+  // (572) La semana del libro va en la pizarra solo aquí; en la ventanita, que flota sobre lo que uno esté haciendo, y en un día de otro año, la del pueblo.
+  const otro = fuera?.dia?.();
+  valle.ponDia(conPizarra(otro ?? hoyDelValle(), alDia, otro || fuera?.ventana ? undefined : R.items));
   descansa();
 }
 /** Entra o sale de la tele. */
@@ -301,7 +324,7 @@ export function mudar(suyo) {
 new MutationObserver(alDia).observe(raiz, { attributeFilter: [...CAMBIAN, 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-tv-duerme'] });
 new MutationObserver(descansa).observe($('tv-marco'), { attributeFilter: ['hidden'] });
 new MutationObserver(() => { if (valle?.ligero) descansa(); }).observe(escena, { attributeFilter: ['data-desliza'] });
-for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje', 'libro:incursion']) window.addEventListener(e, alDia);
+for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje', 'libro:incursion', 'libro:cartas', 'libro:ositos']) window.addEventListener(e, alDia);
 window.addEventListener('libro:dia', () => valle?.ponSemanas(listaDeFaroles())); // el lunes empieza otro farol
 window.addEventListener('libro:companero', ({ detail }) => valle?.ponCompanero(detail));
 $('m-fauna').addEventListener('visita', alDia);

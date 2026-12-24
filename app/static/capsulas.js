@@ -6,10 +6,11 @@ import { TOPE_SATS } from './rumbo.js';
 import { cartaAbierta, cartaSellada } from './arte-sellos.js';
 import { osito } from './ositos.js';
 import { cumpleDeHoy } from './pintar.js';
-import { $, R, S, api, esAdmin, reducido, rutaCercana } from './estado.js';
+import { $, R, S, api, reducido, rutaCercana, vozLibro } from './estado.js';
 
-// Cartas para el futuro (campamento 15A, idea 33): el dueño escribe una carta con lacre que se abre sola en una fecha o al llegar a una
-// etapa. Toda la familia la ve abrirse. El texto de una carta sellada **nunca llega a la página** (lo guarda el servidor hasta su momento).
+// Cartas para el futuro (campamentos 15A y 573): cada quien escribe la suya, con lacre, y se abre sola en una fecha o al llegar a una etapa. Toda la
+// familia la ve abrirse. El texto de una carta sellada **nunca llega a la página**, tampoco a la de quien la escribió (lo guarda el servidor hasta su
+// momento), y solo esa persona puede anularla. En el valle están en un cofre, bajo la ceiba (valle3d/fuente/cofre.js).
 // Igual que la línea de Historia, la carta se fecha en el día del libro.
 const escritaEl = c => fechaLarga(dfHoy.format((c.creado ?? 0) * 1000));
 const CLAVE_LEIDAS = 'libro.capsulas.leidas';
@@ -17,13 +18,13 @@ const leidas = () => { try { return new Set(JSON.parse(localStorage.getItem(CLAV
 const marcarLeida = (id) => { try { localStorage.setItem(CLAVE_LEIDAS, JSON.stringify([...leidas().add(id)])); } catch { /* vale para esta visita */ } };
 const nodo = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; };
 
+let puestas = '';
 export function pintarCapsulas() {
   const caja = $('capsulas'), lista = $('cap-lista');
-  const admin = esAdmin();
   const hay = S.capsulas.length > 0;
-  caja.hidden = !S.cargado || (!hay && !admin) || !R?.nCompras;
-  $('cap-nueva').hidden = !admin;
-  $('cap-pista').hidden = !admin || hay;
+  caja.hidden = !S.cargado || !R?.nCompras;
+  $('cap-nueva').hidden = false;
+  $('cap-pista').hidden = hay;
   // (Campamentos 26 y 28) La invitación lleva al grande con su sobre lacrado; se vuelve a dibujar solo si cambia el gorrito del cumpleaños.
   const pista = $('cap-pista'), ya = pista.querySelector('.oso-ilu'), cumple = cumpleDeHoy();
   if (!pista.hidden && (!ya || (ya.dataset.lleva === 'cumple') !== cumple)) { ya?.remove(); pista.insertAdjacentHTML('afterbegin', osito('sobre', { tam: 72, cumple })); }
@@ -47,8 +48,8 @@ export function pintarCapsulas() {
       b.dataset.leer = c.id;
       cuerpo.append(b);
     } else {
-      cuerpo.append(nodo('b', null, 'Una carta sellada'), nodo('small', null, textoApertura(c)));
-      if (admin) {
+      cuerpo.append(nodo('b', null, c.mia ? 'Tu carta, sellada' : `Una carta de ${c.autor}, sellada`), nodo('small', null, textoApertura(c)));
+      if (c.mia) {
         const l = nodo('button', 'enlace', 'Anular');
         l.type = 'button';
         l.dataset.anular = c.id;
@@ -58,6 +59,18 @@ export function pintarCapsulas() {
     li.append(arte, cuerpo);
     lista.append(li);
   }
+  const ahora = S.capsulas.map((c) => `${c.id}${c.abierta}`).join();
+  if (ahora !== puestas) window.dispatchEvent(new Event('libro:cartas')); // el cofre del valle (paisaje-3d.js)
+  puestas = ahora;
+}
+/** (573) Desde el cofre del valle: la carta que se acaba de abrir, si está sin leer; si no, la lista, con el foco en su título. */
+export function verCartas() {
+  const vistas = leidas(), nueva = S.capsulas.findLast((c) => c.abierta && c.texto && !vistas.has(c.id)), t = $('t-capsulas');
+  abrirCartas(true);
+  t.tabIndex = -1;
+  $('capsulas').scrollIntoView({ block: 'center', behavior: 'instant' });
+  t.focus({ preventScroll: true });
+  if (nueva) abrirCarta(nueva.id);
 }
 
 /** (502) Una carta sin leer sale bajo la parada y la semana; leída, vive detrás del botón «Cartas» del Diario y se abre justo debajo de él.
@@ -81,8 +94,8 @@ $('dia-cartas').addEventListener('click', () => {
 // ------------------------------------------------------------ leer una carta abierta
 const dCarta = $('d-carta');
 /** Sella una carta (y la repinta); devuelve la que creó el servidor. */
-async function sellar(cuerpo) {
-  const c = await api('/api/capsulas', { metodo: 'POST', cuerpo });
+async function sellar(cuerpo, ruta = '/api/capsulas') {
+  const c = await api(ruta, { metodo: 'POST', ...(cuerpo && { cuerpo }) });
   S.capsulas = await api('/api/capsulas').catch(() => [...S.capsulas, c]);
   pintarCapsulas();
   return c;
@@ -102,8 +115,8 @@ $('cap-lista').addEventListener('click', async (e) => {
     quitar.disabled = true;
     try {
       await anular(c.id);
-      // Deshacer = volver a sellarla igual (el dueño tiene el texto; una carta anulada sigue en la base, pero no se «desanula»).
-      avisar('Carta anulada.', () => sellar({ texto: c.texto, ...(c.abre_fecha ? { abre_fecha: c.abre_fecha } : { abre_sats: c.abre_sats }) })
+      // Deshacer = el servidor sella otra igual, sin que el texto viaje (una carta anulada sigue en la base, pero no se «desanula»).
+      avisar('Carta anulada.', () => sellar(null, `/api/capsulas/${c.id}/sellar`)
         .then(() => avisar('Carta sellada otra vez.', null, true)).catch((err) => avisar(err.message, null, true)), true, { etiqueta: 'Deshacer', ms: 8000 });
     } catch (err) { avisar(err.message, null, true); }
     finally { quitar.disabled = false; }
@@ -181,7 +194,7 @@ function alternarCuando() {
 }
 for (const r of document.querySelectorAll('input[name="cap-cuando"]')) r.addEventListener('change', alternarCuando);
 // 410 · Primero el recorrido vivo. Los hitos comunes y cualquier destino
-// que haya elegido el dueño siguen disponibles, sin doblar una llegada.
+// que haya elegido siguen disponibles, sin doblar una llegada.
 function destinosDeCarta(etapa) {
   const sel = $('cap-etapa');
   sel.replaceChildren();
@@ -196,7 +209,7 @@ function destinosDeCarta(etapa) {
     }
     if (g.childElementCount) sel.append(g);
   }
-  grupo('Tu ruta', rutaCercana().paradas.map(p => p.m));
+  grupo(vozLibro() ? 'La ruta' : 'Tu ruta', rutaCercana().paradas.map(p => p.m));
   grupo('Otros destinos', [...etapasFuturas(R.sats), etapa]);
   const opcion = document.querySelector('input[name="cap-cuando"][value="etapa"]');
   opcion.disabled = vistos.size === 0;
@@ -209,7 +222,6 @@ function destinosDeCarta(etapa) {
 }
 $('cap-nueva').addEventListener('click', () => escribirCarta());
 export function escribirCarta(etapa = null) {
-  if (!esAdmin()) return;
   $('cap-texto').value = '';
   avisoDeCarta();
   $('cap-fecha').min = mananaISO();

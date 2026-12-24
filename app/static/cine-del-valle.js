@@ -20,7 +20,7 @@ export function alturasDelLibro(items, sats, hoy) {
 }
 /** La película de hoy para el valle, solo mientras hay cine. @param {string} turno */
 export const peliculaDeHoy = (turno) => (turno === 'vi-cine' ? alturasDelLibro(R.items ?? [], R.sats, hoyISO()) : undefined);
-/** El cartel de la plaza dentro de la app. @param {string} m @returns {[string, string]} */
-export const cartelConCine = (m) => (m === 'cine' && R.items?.length
+/** El cartel de la plaza dentro de la app. @param {{ momento: string, renglones?: string[] }} valle @returns {[string, string]} */
+export const cartelConCine = (valle) => (valle.momento === 'cine' && R.items?.length
   ? ['Cine en la plaza', vozLibro() ? 'Hoy pasan la película del libro: el sendero, encendido desde la primera compra.' : 'Hoy pasan tu película: el sendero, encendido desde tu primera compra.']
-  : cartelDePlaza(m));
+  : cartelDePlaza(valle));

@@ -1,6 +1,6 @@
 // (453) El Modo ambiental con el valle en 3D: la misma pantalla de visitas, a toda la ventana y sin una sola cifra. La cámara pasea despacio por
 // el valle, según lo que pasa en él (465, director-camara.js), y un cartel cuenta qué se ve. No importa el libro: el caminante sube con las horas del día, no con el saldo.
-import { CAMBIAN, cartelDeLaguna, cartelDeMilpa, cartelDePlaza, desdeLasDoce, diaDelValle, GEMINIDAS, hiloDelDetalle, HORA } from './dia-3d.js';
+import { CAMBIAN, cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, cartelDePlaza, conPizarra, desdeLasDoce, diaDelValle, GEMINIDAS, hiloDelDetalle, HORA } from './dia-3d.js';
 import { planoSiguiente } from './director-camara.js';
 import { calidad } from './tresd.js';
 
@@ -18,7 +18,7 @@ const LUGARES = {
 const PEDIDO = new URLSearchParams(location.search), ALTO = Number(PEDIDO.get('alto'));
 const alli = () => (ALTO > 0 && ALTO <= 1 && cielo.dia() === PEDIDO.get('dia') ? ALTO : 0);
 const alturaDeHoy = () => alli() || alturaDelDia(cielo.hora());
-const A_MANO = ['plaza', 'tu', 'cumbre', 'milpa', 'laguna', 'tren', 'gira', 'portada'];
+const A_MANO = ['plaza', 'escuela', 'tu', 'cumbre', 'milpa', 'laguna', 'tren', 'gira', 'portada'];
 
 /** Hasta dónde ha subido el caminante: sale a las 5 y a las 18 llega a la torre, donde no tapa a los osos de la cumbre. Ahí se queda hasta
  * que el valle se duerme. */
@@ -43,10 +43,10 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   boton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 
   /** El título y la línea de un lugar que no es la plaza. */
-  const letrero = () => (lugar === 'milpa' ? cartelDeMilpa() : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca, valle.momento) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : lugar === 'tu' && alli() ? ['Hasta aquí', 'A esta altura del camino se llegó ese día.'] : LUGARES[lugar]);
+  const letrero = () => (lugar === 'milpa' ? cartelDeMilpa() : lugar === 'escuela' ? cartelDeEscuela() : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca, valle.momento) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : lugar === 'tu' && alli() ? ['Hasta aquí', 'A esta altura del camino se llegó ese día.'] : LUGARES[lugar]);
   /** Lo que se ve: el momento de la plaza o el nombre del lugar. Se retira solo. */
   function cuenta() {
-    const [titulo, linea] = lugar === 'plaza' ? cartelDePlaza(valle.momento) : letrero(), caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
+    const [titulo, linea] = lugar === 'plaza' ? cartelDePlaza(valle) : letrero(), caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
     clearTimeout(tCartel);
     dicho = valle.momento;
     h.textContent = titulo;
@@ -82,7 +82,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   function alDia(deUna = false) {
     if (!valle || enFoto) return; // en el modo foto nadie se mueve de donde está
     valle.cambiaHora(HORA[raiz.dataset.cielo]);
-    dia = diaDelValle({ fauna: $('m-fauna')?.dataset.visita });
+    dia = conPizarra(diaDelValle({ fauna: $('m-fauna')?.dataset.visita }), alDia);
     valle.ponDia(deUna ? { ...dia, deUna } : dia);
     // Lo que pasa en la plaza cambió mientras se miraba: se cuenta lo nuevo.
     if (lugar === 'plaza' && !porContar && dicho !== valle.momento) cuenta();
@@ -166,7 +166,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     /** (476) El modo foto: todos quietos; se mueven la cámara y la luz. */
     foto: {
       empieza() { enFoto = true; clearTimeout(tSuelta); valle.pausa(pausado()); valle.congela(true); },
-      acaba() { enFoto = false; valle.congela(false); valle.pasaElDia(null); valle.pausa(pausado()); ve(LUGARES[lugar] || lugar === 'plaza' ? lugar : 'portada', 1.4, 60); alDia(true); if (quieto) dejaVer(); },
+      acaba() { enFoto = false; valle.congela(false); valle.pasaElDia(null); valle.pausa(pausado()); ve(LUGARES[lugar] || ['plaza', 'escuela'].includes(lugar) ? lugar : 'portada', 1.4, 60); alDia(true); if (quieto) dejaVer(); },
       luz: (h) => valle.pasaElDia(h),
       ve: (k) => { lugar = k; valle.ve(k, 0.8); },
       /** Se coge la cámara: desde aquí se mueve libre. */
