@@ -8,7 +8,7 @@ import { mezcla, paso, tope } from './util.js';
 
 const { PI, abs, atan2, cos, hypot, max, min, round, sin, sqrt } = Math;
 export const cerca = (a, b) => { const d = (a - b) % (2 * PI); return d > PI ? d - 2 * PI : d < -PI ? d + 2 * PI : d; };
-const NADA = { x: 0, y: 0, z: 0, ry: 0, rx: 0, rz: 0, fuera: true, anda: 0, zanco: 0, salto: 0, vuela: 0, frena: 0, bate: 0, hace: '', k: 0, u: 0, muestra: false };
+const NADA = { x: 0, y: 0, z: 0, ry: 0, rx: 0, rz: 0, fuera: true, anda: 0, zanco: 0, salto: 0, vuela: 0, frena: 0, bate: 0, hace: '', k: 0, u: 0, rama: 0, v: 0 };
 /** Cómo está un animal en un instante. `salto`, el brinco de 0 a 1; `bate`, cuánto aletea; `hace` y `k`, en qué está y con cuántas ganas; `u`, segundos que lleva. */
 export const estado = () => ({ ...NADA });
 
@@ -34,20 +34,24 @@ function marcha(L, v, a, b, v0 = 0, v1 = 0) {
  * El guion de un recorrido. Cada paso es uno de estos:
  *  { nace: [x, y, z], ry }                                       dónde empieza, ya escondido
  *  { vuela: [x, y, z], ry, por: [[x, y, z]…], v, cielo }         llega mirando a `ry`; `cielo`: es un punto del aire y no frena
- *  { anda: [[x, z]…], v }                                        a pie, por donde pisa
+ *  { anda: [[x, z]…], v, llano }                                 a pie, por donde pisa; `llano`: a esa altura y no a la del terreno
  *  { brinca: [[x, z] o [x, y, z]…], largo, alto, aire, pausa }   a saltos
  *  { para: peso, hace, mira, fijo, muestra, oculto }             quieto; lo que dura sale de repartir el tiempo que sobra, o `fijo` segundos
+ *  { desliza: [x, y, z], dura }                                 despacio y sin volverse, para quien flota
+ * Cualquiera puede llevar `da`: lo que se le cuenta al modelo mientras dura. `flota`: vive en el aire (un colibrí, una abeja): no despega ni se posa.
  * `zancada`: lo que avanza en un ciclo de patas. `giro`: a cuánto gira parado (rad/s). `ciclo`: lo que tiene que durar todo, con `falta` segundos sin nadie al final.
  */
-export function guion(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, acelera = 3 } = {}) {
+export function guion(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, acelera = 3, flota = false } = {}) {
+  const inicio = Object.assign({}, ...pasos.map((p) => Object.fromEntries(Object.keys(p.da ?? {}).map((k) => [k, 0]))));
   const S = [], q = { x: 0, y: 0, z: 0, ry: 0 }, V = new T.Vector3(), D = new T.Vector3();
   let zanco = 0;
-  const pon = (s) => { s.zanco = zanco; S.push(s); };
+  let da = null;
+  const pon = (s) => { s.zanco = zanco; s.da = da; S.push(s); };
   /** Se vuelve en el sitio, con pasitos. */
   const voltea = (ry, brinca) => {
     const de = q.ry, d = cerca(ry, de), { x, y, z } = q;
     if (abs(d) < 0.12) { q.ry = de + d; return; }
-    if (brinca) { // a brinquitos de menos de un cuarto de vuelta
+    if (flota) { const dura = max(0.25, abs(d) / giro); pon({ dura, en: (t, o) => { o.x = x; o.y = y; o.z = z; o.ry = de + d * paso(0, 1, t / dura); o.vuela = 1; } }); } else if (brinca) { // a brinquitos de menos de un cuarto de vuelta
       const n = Math.ceil(abs(d) / 1.1), T1 = 0.3, T2 = 0.14;
       pon({ dura: n * (T1 + T2), en: (t, o) => { const i = min(n - 1, Math.floor(t / (T1 + T2))), u = tope((t - i * (T1 + T2)) / T1); o.x = x; o.z = z; o.salto = u < 1 ? u : 0; o.y = y + 0.14 * 4 * u * (1 - u); o.ry = de + (d * (i + paso(0, 1, u))) / n; } });
     } else {
@@ -58,24 +62,32 @@ export function guion(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, ac
     q.ry = de + d;
   };
   for (const p of pasos) {
+    da = p.da ?? null;
     if (p.nace) { [q.x, q.y, q.z] = p.nace; q.ry = p.ry ?? 0; q.v = p.v ?? 0; continue; }
     if (p.para !== undefined || p.fijo !== undefined) {
       if (p.mira !== undefined) voltea(p.mira, p.brinca);
       const { x, y, z, ry } = q, s = { flexible: p.fijo === undefined ? p.para : 0, dura: p.fijo ?? 0, muestra: p.muestra, en: null };
       if (!p.sigue) q.v = 0; // `sigue`: espera en el aire, escondido, y sale ya volando
-      s.en = (t, o) => { o.x = x; o.y = y; o.z = z; o.ry = ry; o.fuera = Boolean(p.oculto); o.hace = p.hace ?? ''; o.k = paso(0, 0.7, t) * (1 - paso(s.dura - 0.7, s.dura, t)); o.u = t; o.rama = p.rama ?? 0; };
+      s.en = (t, o) => { o.x = x; o.y = y; o.z = z; o.ry = ry; o.fuera = Boolean(p.oculto); o.hace = p.hace ?? ''; o.k = paso(0, 0.7, t) * (1 - paso(s.dura - 0.7, s.dura, t)); o.u = t; o.rama = p.rama ?? 0; o.vuela = flota ? 1 : 0; };
       pon(s);
+      continue;
+    }
+    const cerquita = flota && p.vuela && !p.por && hypot(p.vuela[0] - q.x, p.vuela[2] - q.z) < 3.2; // a la flor de al lado se va de costado
+    if (p.desliza || cerquita) {
+      const a = { ...q }, [x, y, z] = p.desliza ?? p.vuela, ry = p.ry ?? a.ry, gira = cerca(ry, a.ry), dura = p.dura ?? max(0.6, hypot(x - a.x, y - a.y, z - a.z) / 2.4, abs(gira) / 4);
+      pon({ dura, en: (t, o) => { const k = paso(0, 1, t / dura); o.x = mezcla(a.x, x, k); o.y = mezcla(a.y, y, k) + (cerquita ? 0.35 * sin(PI * k) : 0); o.z = mezcla(a.z, z, k); o.ry = a.ry + gira * k; o.vuela = 1; } });
+      Object.assign(q, { x, y, z, ry: a.ry + gira, v: 0 });
       continue;
     }
     if (p.vuela) {
       const [x, y, z] = p.vuela, a = [q.x, q.y, q.z], rumbo = p.por?.[0] ?? p.vuela, hacia = atan2(rumbo[0] - q.x, rumbo[2] - q.z);
       // Si le queda a la espalda, primero se vuelve.
-      if (!q.v && abs(cerca(hacia, q.ry)) > 1.15) voltea(q.ry + cerca(hacia, q.ry) * 0.8, true);
+      if (!q.v && abs(cerca(hacia, q.ry)) > (flota ? 0.3 : 1.15)) voltea(q.ry + cerca(hacia, q.ry) * (flota ? 1 : 0.8), true);
       const P = [a], ry = p.ry ?? atan2(x - (p.por?.at(-1)?.[0] ?? q.x), z - (p.por?.at(-1)?.[2] ?? q.z)), lejos = hypot(x - q.x, z - q.z), k = min(1, lejos / 9);
-      if (!q.v) P.push([q.x + sin(q.ry) * 1.5 * k, q.y + 1.15 * k, q.z + cos(q.ry) * 1.5 * k]);
+      if (!q.v && !flota) P.push([q.x + sin(q.ry) * 1.5 * k, q.y + 1.15 * k, q.z + cos(q.ry) * 1.5 * k]);
       P.push(...(p.por ?? []));
-      if (!p.por && lejos > 8) { const m = lejos * 0.13 + 1.2; P.push([(q.x + x) / 2, max(q.y, y) + m, (q.z + z) / 2]); } // sin más señas, un arco
-      if (!p.cielo) P.push([x - sin(ry) * 2.3 * k, y + 1.05 * k, z - cos(ry) * 2.3 * k]);
+      if (!p.por && lejos > 8 && !flota) { const m = lejos * 0.13 + 1.2; P.push([(q.x + x) / 2, max(q.y, y) + m, (q.z + z) / 2]); } // sin más señas, un arco
+      if (!p.cielo && !flota) P.push([x - sin(ry) * 2.3 * k, y + 1.05 * k, z - cos(ry) * 2.3 * k]);
       P.push([x, y, z]);
       const l = linea(P), v = p.v ?? 10, m = marcha(l.L, v, p.arranca ?? 9, p.frenada ?? 7, q.v, p.cielo ? v : 0), de = q.v, ry0 = q.ry;
       pon({
@@ -94,6 +106,8 @@ export function guion(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, ac
           o.rz = -tope(cerca(r1, r0) * 0.75, -0.75, 0.75) * va * min(empieza, acaba);
           o.frena = p.cielo ? 0 : 1 - paso(0.3, 3.4, queda);
           o.rx = -sube * 0.7 * va * (1 - o.frena);
+          o.v = m.v(t);
+          if (flota) { o.vuela = 1; o.frena = 0; o.rz *= 0.6; return; }
           o.vuela = min(empieza ? 1 : 0, paso(0, 0.35, s) || (de ? 1 : 0), p.cielo ? 1 : paso(0, 0.3, queda));
           // Aletea al subir, al arrancar y al frenar; en llano, a ratos.
           o.bate = tope(max(sube * 2.4, 1 - paso(2, 7, de ? 9 : s), o.frena * 1.2, 0.95 * paso(-0.2, 0.35, sin(s * 0.33 + 1)) * (1 - paso(0.1, 0.4, -sube))));
@@ -113,10 +127,13 @@ export function guion(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, ac
         dura: m.dura,
         en: (t, o) => {
           const s = m.s(t), v = m.v(t);
+          // Los escalones (el borde de la plaza, el fin del muelle) se suben en dos pasos y no de un tirón.
+          let y = p.llano ?? 0;
+          if (p.llano === undefined) for (const d of [-0.4, -0.2, 0, 0.2, 0.4]) { l.en(tope(s + d, 0, l.L), V); y += suelo(V.x, V.z) / 5; }
           l.en(s, V); l.va(s, D);
-          o.x = V.x; o.z = V.z; o.y = suelo(V.x, V.z);
+          o.x = V.x; o.z = V.z; o.y = y;
           o.ry = atan2(D.x, D.z);
-          o.zanco += (n * s) / l.L; o.anda = paso(0, 0.45, v); o.v = v;
+          o.zanco += (n * s) / l.L; o.anda = paso(0, 0.45, v); o.v = v; o.k = paso(0, 0.3, t) * (1 - paso(m.dura - 0.3, m.dura, t));
         },
       });
       zanco += n;
@@ -134,12 +151,12 @@ export function guion(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, ac
           const i = min(n - 1, Math.floor(t / uno)), u = tope((t - i * uno) / aire), a = H[i], b = H[i + 1], r0 = i ? R[i - 1] : de, w = alto + max(0, abs(b.y - a.y) - 0.1) * 0.35;
           V.lerpVectors(a, b, u);
           o.x = V.x; o.z = V.z; o.y = V.y + w * 4 * u * (1 - u);
-          o.ry = r0 + cerca(R[i], r0) * paso(0, 0.7, u); o.salto = u < 1 ? max(u, 1e-3) : 0; o.v = largo / uno;
+          o.ry = r0 + cerca(R[i], r0) * paso(0, 0.7, u); o.salto = u < 1 ? max(u, 1e-3) : 0; o.v = largo / uno; o.k = paso(0, 0.25, t) * (1 - paso(n * uno - 0.25, n * uno, t));
         },
       });
     }
     l.en(l.L, V); l.va(l.L, D);
-    if (p.brinca) { const n = S.at(-1), o = estado(); n.en(n.dura, o); q.ry = o.ry; q.y = o.y; } else { q.ry = atan2(D.x, D.z); q.y = suelo(V.x, V.z); }
+    if (p.brinca) { const n = S.at(-1), o = estado(); n.en(n.dura, o); q.ry = o.ry; q.y = o.y; } else { q.ry = atan2(D.x, D.z); q.y = p.llano ?? suelo(V.x, V.z); }
     q.x = V.x; q.z = V.z;
   }
   // El tiempo que sobra se reparte entre las paradas.
@@ -151,11 +168,12 @@ export function guion(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, ac
     dura, ciclo, sobra, tramos: S,
     /** Dónde anda a los `t` segundos de empezar. */
     en(t, o) {
-      Object.assign(o, NADA);
+      Object.assign(o, NADA, inicio);
       const i = S.findIndex((s) => t < s.t0 + s.dura), s = S[max(0, i)];
       if (t < 0 || i < 0) return o;
       o.fuera = false; o.zanco = s.zanco;
       s.en(t - s.t0, o);
+      if (s.da) Object.assign(o, s.da);
       return o;
     },
     /** Para una foto: el instante en que está a lo suyo, delante de todos. */

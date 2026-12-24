@@ -1225,8 +1225,8 @@ export async function montar(lienzo, op) {
     get pajaros() { return tiempo.posados(); },
     /** Por dónde andan el perro y el gato en el segundo `t`, y la venada y su cría a los `t` segundos de asomar. Lo usan las pruebas. */
     animales: (t) => ({ ...vis.mascotas(t), ...vis.familia(t) }),
-    /** (610) Los animales sueltos, en el claro y en la plaza (sueltos.js). */
-    sueltos: vis.sueltos,
+    /** (610) Los animales sueltos, en el claro y en la plaza (sueltos.js), y quien los manda ir y venir (visitas.js). Los usan las pruebas. */
+    sueltos: vis.sueltos, visitas: vis,
     /**
      * Un cuadro suelto, para grabar un video: el segundo `t`, la cámara (`p` y `o`, o la portada si faltan), la hora como mezcla de dos
      * y hasta dónde va «Tú». Con los mismos datos sale siempre el mismo cuadro.

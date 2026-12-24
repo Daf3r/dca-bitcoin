@@ -238,12 +238,14 @@ function cuatroPatas({ obj, pieza }, { color, pie, gordo, cabeza: haz, sube, tro
   // La planta de las de atrás va aparte: al sentarse se queda en el suelo.
   for (const q of P) if (!q.del) q.planta = pieza(q.g, [8.6 * q.l, 6, -26], (m) => planta(m, 8.6 * q.l, -25));
   return (t, f, extra = {}) => {
-    const { anda = 0, zanco = 0, sienta: k = 0, mira = 0 } = extra, w = zanco * 2 * Math.PI, bota = Math.abs(Math.cos(w)) * anda * 1.5;
+    const { anda = 0, zanco = 0, sienta: k = 0, mira = 0, huele = 0 } = extra, w = zanco * 2 * Math.PI, bota = Math.abs(Math.cos(w)) * anda * 1.5;
     tronco.position.set(0, mezcla(30, 14, k) + bota, mezcla(-24, -16, k));
     tronco.scale.set(1 + 0.62 * k, 1, 1 + 0.12 * k);
     tronco.rotation.x = -1.12 * k + 0.02 * Math.sin(t * 2.4 + f) * (1 - anda);
     cabeza.position.set(C0.x + sube[0] * (1 - k), C0.y + sube[1] * (1 - k) + bota * 0.7, C0.z + sube[2] * (1 - k));
     cabeza.rotation.set(0.05 * Math.sin(w * 2) * anda + 0.04 * Math.sin(t * 1.1) * (1 - anda), mira + 0.42 * otea(t, f) * (1 - anda * 0.8), mezcla(0.16 * otea(t, f + 2, 6), 0.05 * Math.sin(w), anda));
+    // Con la nariz en el suelo.
+    if (huele) { cabeza.position.y -= 16 * huele; cabeza.position.z += 6 * huele; cabeza.rotation.x += huele * (0.46 + 0.05 * Math.sin(t * 12)); cabeza.rotation.y += huele * 0.25 * Math.sin(t * 1.7); }
     for (const { l, del, w: d, g, planta: pl } of P) {
       const v = Math.sin(w + d * 2 * Math.PI) * anda;
       if (del) { g.position.set(mezcla(8.4, 9, k) * l, mezcla(30, 35, k) + bota, mezcla(8, 6, k)); g.rotation.x = 0.55 * v - 0.3 * k; g.scale.y = 1 + 0.12 * k; }
@@ -532,7 +534,7 @@ const HACER = {
   ardilla({ obj, pieza }) {
     const R = '#c9552c', P = '#e8793a', L = '#ffdca8';
     const cola = pieza(obj, [0, 8, -14], (m) => {
-      const eje = [[0, 6, -12], [0, 12, -30], [0, 34, -40], [0, 60, -33], [0, 80, -30], [0, 91, -40], [0, 86, -50]], gordo = tabla([[0, 6], [0.16, 11], [0.4, 15], [0.66, 15.5], [0.85, 12], [1, 6]]);
+      const eje = [[0, 6, -12], [0, 12, -30], [0, 34, -40], [0, 60, -33], [0, 80, -30], [0, 91, -40], [0, 86, -50]], gordo = tabla([[0, 6], [0.16, 11], [0.4, 15], [0.66, 15.5], [0.85, 12], [0.94, 9.4], [0.985, 5], [1, 0.6]]);
       // Más clara por el lomo y en la punta.
       m.tubo(eje, gordo, (x, y, z) => mezclaColor(R, L, Math.max(0.62 * paso(8.4, 1, Math.abs(x)), 0.8 * paso(-46, -55, z))), { n: 26, tramos: 34, sx: 1.12 });
     });
@@ -569,15 +571,21 @@ const HACER = {
       for (const x of [-4.4, 0, 4.4]) m.sin(() => m.tubo([[x, 70, cara(x, 70)], [x * 1.1, 76.4, cara(x * 1.1, 76.4)]], (t) => 0.4 + 0.9 * Math.sin(Math.PI * t), R, { n: 6, tramos: 6 }));
     });
     const ojos = pieza(cabeza, [0, 64.6, 16], (m) => { for (const l of [-1, 1]) ojo(m, 9.6 * l, 64.6, enBola(0, 62, 4, 20, 17, 17.6)(9.6, 64.6) - 0.4, 3.9, 0.5 * l); });
+    // Cuando corre, la bellota va en la boca.
+    const enBoca = pieza(cabeza, [0, 53, 26], (m) => { bola(m, '#a9682f', 0, 52, 28.6, 4.6, 5.4, 4.6, { n: 14, k: 10 }); m.sin(() => bola(m, '#6f402a', 0, 55.4, 28.6, 5.2, 2.6, 5.2, { n: 14, k: 8 })); });
     /** `corre`, de 0 a 1: en cuatro patas y con la cola atrás; `salto`: cada brinco; `come`: roe; `busca`: agachada, revuelve el suelo; `lleva`: la bellota. */
     return (t, f, { corre: c = 0, salto = 0, come, busca = 0, lleva = 1 } = {}) => {
       const r = rato(t, f, 6, 3.4), roe = come ?? paso(0, 0.12, r) * (1 - paso(0.88, 1, r)), i = salto ? Math.sin(2 * Math.PI * salto) : 0, s = salto ? Math.sin(Math.PI * salto) : 0, g = Math.max(c, busca);
       manos.rotation.x = -0.36 * roe - 0.05 * roe * Math.sin(t * 17) + 0.5 * g - 0.6 * s * c + 0.22 * busca * Math.sin(t * 15);
-      bellota.scale.setScalar(Math.max(0.001, lleva));
+      bellota.scale.setScalar(Math.max(0.001, lleva * (1 - c)));
+      enBoca.scale.setScalar(Math.max(0.001, lleva * c));
       cabeza.rotation.set(0.16 * roe + 0.03 * roe * Math.sin(t * 17) - 0.7 * c + 0.1 * busca, (1 - roe) * (1 - g) * 0.5 * otea(t, f), 0);
-      cola.rotation.set(0.06 * Math.sin(t * 1.6 + f) - 0.62 * c - 0.3 * i * c, 0, 0.07 * Math.sin(t * 1.1 + f) + 0.12 * busca * Math.sin(t * 6));
+      cola.rotation.set(0.06 * Math.sin(t * 1.6 + f) - 0.85 * c - 0.3 * busca - 0.3 * i * c, 0, 0.07 * Math.sin(t * 1.1 + f) + 0.12 * busca * Math.sin(t * 6));
       cuerpo.position.y = 2 + 13 * g;
-      cuerpo.rotation.x = 0.92 * g - 0.3 * i * c;
+      const echa = 0.92 * g - 0.3 * i * c;
+      cuerpo.rotation.x = echa;
+      // La cola sigue a la grupa, que al echarse adelante sube.
+      if (g) cola.position.set(0, cuerpo.position.y + 6 * Math.cos(echa) + 14 * Math.sin(echa), 6 * Math.sin(echa) - 14 * Math.cos(echa)); else cola.position.set(0, 8, -14);
       cuerpo.scale.set(1, 1 + 0.012 * Math.sin(t * 3 + f) + 0.1 * s * c, 1);
       parpadea(ojos, t, f);
     };
@@ -793,7 +801,7 @@ const HACER = {
         linea(m, [[1.4 * l, 21.6, 54.6], [4 * l, 22.4, 48], [6.4 * l, 25, 41]], 0.5);
       }
     });
-    const ojos = pieza(cabeza, [0, 35, 36], (m) => { for (const l of [-1, 1]) ojo(m, 10 * l, 35.4, 34, 3.2, 0.95 * l); });
+    const ojos = pieza(cabeza, [0, 35, 36], (m) => { for (const l of [-1, 1]) ojo(m, 11.6 * l, 36.2, 35.4, 3.6, 0.92 * l); });
     /** `anda` y `zanco`, el paso; `zancada`, en sus medidas; `escarba`: con las manos; `huele`: con la nariz a ras, de lado a lado. */
     return (t, f, { anda = 0, zanco = 0, zancada = 30, escarba, huele = 0 } = {}) => {
       const u = rato(t, f, 8, 4), k = escarba ?? paso(0, 0.2, u) * (1 - paso(0.8, 1, u)), w = zanco * 2 * Math.PI;

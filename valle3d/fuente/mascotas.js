@@ -4,7 +4,9 @@
 import * as T from 'three';
 import { animal } from './animales.js';
 import { PISO } from './pueblo.js';
+import { altura } from './terreno.js';
 import { mezcla, paso, tope } from './util.js';
+import { irse, llegar, porLaPlaza, vaiven } from './vaiven.js';
 
 const DT = 1 / 30, CAMPOS = ['x', 'y', 'z', 'ry', 'anda', 'zanco', 'sienta', 'pasta', 'brinca'], K = CAMPOS.length;
 const cerca = (a, b) => { const d = (a - b) % (2 * Math.PI); return d > Math.PI ? d - 2 * Math.PI : d < -Math.PI ? d + 2 * Math.PI : d; };
@@ -161,35 +163,70 @@ export function familia([cx, cz, e], alto) {
   }, null);
   return { ella, la, llegan: LLEGAN, dura: DURA, seVan: SE_VAN, baile: BAILE, ya: YA };
 }
+// (610) Por dónde se van y vuelven: el perro, por el monte de los magueyes; el gato, por el callejón de la ceiba.
+const MONTE = [[-20.6, 116.4], [-18.2, 117.6]], CALLEJON = { x: -36.7, z: 94.6, sigue: [[-36.65, 91.4], [-36, 88.4]] }, AL_PIE = [-41.95, 99.75];
+/** Del suelo, o de lo alto de la banca, al callejón. Lo usan también los escondites de la plaza. */
+export const alCallejon = (de, gente) => ({ anda: porLaPlaza(de, null, gente, CALLEJON), v: 2.1 });
+export const delCallejon = (a, gente) => ({ anda: [CALLEJON.sigue[0], ...porLaPlaza(a, null, gente, CALLEJON).slice(0, -2).reverse(), a], v: 1.7 });
+export const FONDO = [CALLEJON.sigue[1][0], PISO, CALLEJON.sigue[1][1]];
+const vaDelPerro = (gente) => {
+  const op = { zancada: 1.3, giro: 5 };
+  return vaiven({
+    casa: { ...PERRO, y: PISO },
+    ida: (d) => irse(d, [{ anda: [...porLaPlaza([d.x, d.z], MONTE[0], gente()), MONTE[1]], v: 3.3 }], op),
+    vuelta: () => llegar([MONTE[1][0], altura(...MONTE[1]), MONTE[1][1]], [{ anda: [...porLaPlaza([PERRO.x, PERRO.z], MONTE[0], gente()).slice(0, -1).reverse(), [PERRO.x, PERRO.z]], v: 2.7 }], PERRO.ry, op),
+  });
+};
+const vaDelGato = (gente) => {
+  const op = { zancada: 1.05, giro: 4.2 }, salta = (p, alto) => ({ brinca: [p], largo: 9, alto, aire: 0.6, pausa: 0.05 });
+  return vaiven({
+    casa: { ...GATO, y: PISO + BANCA },
+    ida: (d) => irse(d, d.y > PISO + 0.3 ? [salta([AL_PIE[0], PISO, AL_PIE[1]], 0.42), alCallejon(AL_PIE, gente())] : [alCallejon([d.x, d.z], gente())], op),
+    vuelta: () => llegar(FONDO, [delCallejon([-42, 100.15], gente()), salta([GATO.x, PISO + BANCA, GATO.z], 0.5)], GATO.ry, op),
+  });
+};
 /** Los dos en la plaza. @param {any} osos el pueblo (vida.js) */
 export function mascotas(osos) {
   const G = new T.Group();
-  const hazlo = (sentado, anda, alto, fase, donde, suelo) => {
+  /** Quién está ahora en la plaza y no hay que atropellar. */
+  const gente = () => osos.todos.filter((s) => s.obj.visible && s.obj.position.z > 84).map((s) => [s.obj.position.x, s.obj.position.z]);
+  const hazlo = (sentado, anda, alto, fase, donde, suelo, va) => {
     const q = animal(sentado, { alto, fase }), p = animal(anda, { alto, fase });
     G.add(q.obj, p.obj);
-    return { q, p, donde, suelo };
+    return { q, p, suelo, va: va(gente), ahora: null, cuando: NaN, donde: (t) => { const d = donde(t); return { ...d, y: PISO + d.y, vuela: d.y > 0.02 && Math.abs(d.y - BANCA) > 0.02 }; } };
   };
-  const { cartero, vuelta } = osos.cartero, perro = hazlo('perro', 'perroAnda', 2.15, 1.9, paseoDelPerro(cartero, vuelta), 1.6), gato = hazlo('gato', 'gatoAnda', 1.75, 0.4, paseoDelGato(), 1.2);
-  const mueve = (m, t, extra, salto = 0) => {
-    const d = m.donde(t), sentado = d.sienta > 0.985, o = (sentado ? m.q : m.p);
+  const { cartero, vuelta } = osos.cartero, perro = hazlo('perro', 'perroAnda', 2.15, 1.9, paseoDelPerro(cartero, vuelta), 1.6, vaDelPerro), gato = hazlo('gato', 'gatoAnda', 1.75, 0.4, paseoDelGato(), 1.2, vaDelGato);
+  const mueve = (m, t, toca, yaEsta, extra, salto = 0) => {
+    const d = m.va.mueve(t, toca, m.donde(t), yaEsta);
+    m.ahora = d && { ...d }; m.cuando = t;
+    if (!d) { m.q.obj.visible = m.p.obj.visible = false; return null; }
+    const sentado = d.sienta > 0.985, o = (sentado ? m.q : m.p), brinca = d.salto > 0 ? Math.sin(d.salto * Math.PI) * 0.9 : 0;
     m.q.obj.visible = sentado;
     m.p.obj.visible = !sentado;
-    o.obj.position.set(d.x, PISO + d.y + salto, d.z);
+    o.obj.position.set(d.x, d.y + salto, d.z);
     o.obj.rotation.y = d.ry;
-    o.anima(t, { ...extra?.(d), anda: d.anda, zanco: d.zanco, sienta: d.sienta });
+    o.anima(t, { ...extra?.(d), anda: Math.max(d.anda, brinca), zanco: brinca ? 0.25 : d.zanco, sienta: d.sienta });
     return o.obj;
   };
+  const sitio = (m, t) => (m.cuando === t && m.ahora ? m.ahora : m.donde(t));
   return {
     grupo: G,
-    /** `salto`: lo que brinca el gato si lo tocan (600). `falta`: los segundos que faltan para que asome el tren; el perro lo oye antes que nadie y el gato, ni se inmuta. */
-    mueve(t, { perro: hayPerro, gato: hayGato, falta, salto = 0 }, sombra) {
-      for (const [m, si] of [[perro, hayPerro], [gato, hayGato]]) if (!si) m.q.obj.visible = m.p.obj.visible = false;
+    gente,
+    /**
+     * `perro` y `gato`: si les toca estar en la plaza; si no, se van a pie. `yaEsta`: de golpe. `salto`: lo que brinca el gato si lo tocan (600).
+     * `falta`: los segundos que faltan para que asome el tren; el perro lo oye antes que nadie y el gato, ni se inmuta.
+     */
+    mueve(t, { perro: hayPerro, gato: hayGato, falta, salto = 0, yaEsta = false }, sombra) {
       // Seis segundos antes de que asome y hasta que ya se ve.
       const oye = falta < 32 ? paso(6.5, 5.7, falta) : paso(61.2, 62.4, falta);
-      if (hayPerro) sombra(mueve(perro, t, (d) => ({ oye: oye * (1 - d.anda), hacia: tope(cerca(-1.75, d.ry), -1, 1) })), perro.suelo);
-      if (hayGato) sombra(mueve(gato, t, undefined, salto), gato.suelo);
+      const p = mueve(perro, t, hayPerro, yaEsta, (d) => ({ oye: oye * (1 - d.anda), hacia: tope(cerca(-1.75, d.ry), -1, 1) })), g = mueve(gato, t, hayGato, yaEsta, undefined, salto);
+      if (p) sombra(p, perro.suelo);
+      if (g) sombra(g, gato.suelo);
     },
+    /** Dónde anda el gato ahora mismo, o nulo si se fue. */
+    get gato() { return gato.ahora; },
+    get modos() { return [perro.va.modo, gato.va.modo]; },
     /** Dónde anda cada uno, para las pruebas y para no tropezar con ellos. */
-    sitio: (t) => ({ perro: { ...perro.donde(t) }, gato: { ...gato.donde(t) } }),
+    sitio: (t) => ({ perro: { ...sitio(perro, t) }, gato: { ...sitio(gato, t) } }),
   };
 }
