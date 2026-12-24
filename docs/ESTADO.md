@@ -8,8 +8,9 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   de 9 a 3 y Movimientos en 3. Van dentro las ideas 77 y 84. Ningún dato se perdió: cada documento dice a dónde se fue lo demás.
 - **Abrir más rápido, el portón y el calendario** (lote 6, campamentos 506 a 508, PR 249, en `main`): el valle llega antes y ajusta su calidad solo;
   la entrada es el portón del valle, que se abre al poner la contraseña; y el almanaque trae el calendario de 2027 para imprimir. Ideas 31, 32, 98, 49 y 19 (esta ya venía del 495).
-- **Anotar y subir** (lote 7, campamentos 509 a 514, rama `claude/lote-7-anotar-y-subir`): al guardar sale el recibo y la cámara sube contigo; cada farol es una
+- **Anotar y subir** (lote 7, campamentos 509 a 515, rama `claude/lote-7-anotar-y-subir`): al guardar sale el recibo y la cámara sube contigo; cada farol es una
   semana; se elige un compañero; el día que llegas a una meta se acampa ahí, y los avisos los trae el cartero. Ideas 7, 8, 54, 55, 86 y 94.
+  Y «Resultado», en Gráficos, es un lago: la barca flota a la altura de lo que vale el saldo. Lo pidió el dueño ese día. [515]
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 

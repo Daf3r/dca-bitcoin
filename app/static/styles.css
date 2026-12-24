@@ -2619,7 +2619,7 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
 @media (max-width: 379px) { :root { --tarjeta-relleno: 16px; } }
 /* @fin-apertura */
 :is(.tramo, .ubicacion, .capsulas, .esta-semana, .rep-curiosas, .rep-ganancia, .spd, .comienzo, .red) { padding: var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); }
-:is(.tramo > .tr-k, .ubicacion > h2, .capsulas > .sec-cab > h2, .rep-const > h3, .rep-curiosas > h3, .rep-ganancia > h3, .red-cab h2) {
+:is(.tramo > .tr-k, .ubicacion > h2, .capsulas > .sec-cab > h2, .rep-const > h3, .rep-curiosas > h3, .rep-ganancia h3, .red-cab h2) {
   font: 600 1.25rem/1.25 var(--serif); letter-spacing: -0.01em; color: var(--txt);
 }
 
@@ -7108,51 +7108,108 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-fiesta-hito] .
 /* Una pasada sobre Resumen, Gráficos, Historia y Movimientos, a partir de capturas reales en todos los tamaños. Nada cambia de sitio
    en la escena; aquí solo hay composición: quién va junto a quién y qué se lee primero. El detalle, en docs/campamentos/71. */
 
-/* 243 · El saldo, las ventas y los gastos. Cada banda parte del
-   mismo cero. Un resultado que se redondea a cero no toma color. */
-.rep-ganancia { background-color: var(--s1); min-width: 0; position:relative; container-type:inline-size; }
+/* 515 · «Resultado» es un lago. La marca dorada del poste es lo que costó el saldo; el agua llega hasta lo que vale hoy y la barca de los osos
+   flota ahí. Todo se mide con el alto del lago: una unidad de `marea.json` son .25cqh y la regla mide 25cqh a cada lado de la marca. */
+.rep-ganancia { background-color: var(--s1); min-width: 0; position:relative; container:resultado / inline-size; }
 .rep-ganancia[hidden] { display: none; }
 .gan-lista,.gan-base { margin:0; }
-.rep-ganancia :is(dt,dt small) { color:var(--txt2); }
-.rep-ganancia dt small { display:block; color:var(--txt3); font-size:.8125rem; line-height:1.35; }
+/* El lago va justo después del total; donde la tarjeta es ancha, a su derecha y entero. */
+.gan-cuerpo { display:flex; flex-direction:column; }
+.gan-lista { display:contents; }
+.gan-escena { order:1; }
+.gan-parte,.gan-cuerpo > :is(p,details) { order:2; }
+.gan-lista :is(dt,dt small) { color:var(--txt2); }
+.gan-lista :is(dt,dd) small { display:block; color:var(--txt3); font-size:.8125rem; font-weight:500; line-height:1.35; }
 .rep-ganancia dd { margin:0; font-weight:680; font-variant-numeric:tabular-nums; font-size:min(1.06rem,var(--cifra)); white-space:nowrap; }
-.gan-escriba { position:absolute; right:1%; top:-1.9rem; width:min(18%,4.1rem); aspect-ratio:239/360; background:url("oso-lee.webp") 50% 0/contain no-repeat; }
-html[data-navidad] .gan-escriba { background-image:url("oso-lee-navidad.webp"); }
-.gan-total { position:relative; padding:1px 0 13px; }
-.gan-total dt { font-size:.91rem; padding-inline-end:27%; }
-.gan-total dd { margin-top:.18rem; font:400 min(clamp(1.9rem,9vw,2.5rem), var(--cifra),14cqi)/1.08 var(--serif); letter-spacing:-.02em; }
-.rep-ganancia[data-largo] .gan-escriba { width:min(16%,3.4rem); top:-1.75rem; }
-.rep-ganancia[data-largo] .gan-total dd { margin-top:.7rem; }
-.gan-parte,.gan-base div { display:flex; flex-wrap:wrap; gap:3px 8px; align-items:baseline; justify-content:space-between; }
-.gan-parte { position:relative; padding:10px 0 17px; }
-.gan-parte:not([data-lado=ausente])::before,.gan-parte:not([data-lado=ausente])::after { content:""; position:absolute; bottom:1px; height:6px; border-radius:99px; }
-.gan-parte::before { inset-inline:0; background:linear-gradient(to right,transparent calc(50% - 1px),var(--txt2) 0 calc(50% + 1px),transparent 0),var(--s3); }
-.gan-parte::after { width:max(2px,var(--trazo)); }
-.gan-parte[data-lado=sube]::after { background:var(--sube); left:50%; }
-.gan-parte[data-lado=baja]::after { background:var(--baja); right:50%; }
-.gan-parte[data-lado=cero]::after { width:8px; height:8px; left:calc(50% - 4px); bottom:0; background:var(--txt2); }
-.gan-base { display:grid; gap:5px 1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,8em),1fr)); margin-top:18px; background:color-mix(in srgb,var(--s2) 68%,transparent); padding:.7rem .8rem; border-radius:14px; }
-.gan-base div { display:grid; justify-content:start; gap:2px; min-width:0; container-type:inline-size; }
-.gan-base dt { font-size:.855rem; }
-.gan-base dd { font-size:min(1rem,var(--cifra)); }
-@container (max-width: 15em) {
-  .gan-parte { display:grid; justify-content:start; }
-  .gan-base { gap:.7em; }
+.gan-total { padding:1px 0 12px; }
+.gan-total dt { font-size:.91rem; }
+.gan-total dd { margin-top:.12rem; font:400 min(clamp(1.9rem,9vw,2.5rem), var(--cifra),14cqi)/1.08 var(--serif); letter-spacing:-.02em; }
+.gan-parte { display:flex; flex-wrap:wrap; gap:3px 8px; align-items:center; justify-content:space-between; padding:11px 0; border-top:1px solid var(--s3); }
+.gan-parte dt { display:grid; grid-template-columns:auto 1fr; column-gap:12px; align-items:center; }
+.gan-parte dt small { grid-column:2; }
+.gan-parte dt::before { content:""; grid-row:1 / 3; width:46px; height:40px; background:url("foto-marea-barquita.webp") 50% 60% / contain no-repeat; }
+.gan-balde dt::before { background-image:url("foto-marea-balde.webp"); background-position:50% 50%; }
+.gan-parte dd { margin-left:auto; text-align:right; font-size:min(1.06rem,12cqi); }
+.gan-escena { position:relative; margin:4px 0 14px; --n:0; --x:43cqw; --hora:0%; --hondo:#003c65; }
+.gan-lago,.gan-base { container:lago / size; border-radius:18px; overflow:hidden; }
+.gan-lago { position:relative; isolation:isolate; height:clamp(300px,84cqi,420px); background:#6fcfd3 url("foto-lago-dia.webp") 62% 0 / cover no-repeat; }
+.gan-escena[data-llego], html:not([data-efectos="todos"]) .gan-escena { --n:var(--nivel,0); }
+.gan-lago i { display:block; }
+.gan-marea, .gan-nivel { transform:translateY(calc(var(--n) * -25cqh)); }
+.gan-marea { position:absolute; inset:52cqh 0 auto; height:74cqh; }
+.gan-marea::after { content:""; position:absolute; inset:65cqh 0 -35cqh; background:var(--hondo); z-index:3; }
+.gan-agua { position:absolute; z-index:2; left:0; top:-7.5cqh; height:75cqh; width:calc(100cqw + 100cqh); background:url("foto-marea-frente-dia.webp") 0 0 / 100cqh 75cqh repeat-x; }
+.gan-atras { z-index:0; top:-10.4cqh; background-image:url("foto-marea-atras-dia.webp"); left:-100cqh; width:calc(100cqw + 200cqh); }
+.gan-barca { position:absolute; z-index:1; left:calc(var(--x) + 5cqh); right:0; bottom:calc(100% - 7cqh); margin-inline:auto; width:min(100% - var(--x) - 2cqh,65cqh); aspect-ratio:640 / 466; }
+.gan-barca i { height:100%; background:url("foto-marea-barca.webp") var(--hora) 0 / 300% 100% no-repeat; transform-origin:52% 84%; }
+html[data-navidad] .gan-barca i { background-image:url("foto-marea-barca-navidad.webp"); }
+.gan-pez { position:absolute; z-index:4; left:calc(var(--x) + 14cqh); top:30cqh; width:13cqh; aspect-ratio:132 / 92; background:url("foto-marea-pez.webp") var(--hora) 0 / 300% 100% no-repeat; }
+.gan-pez + .gan-pez { left:16%; top:34cqh; width:8.4cqh; scale:-1 1; }
+.gan-escena[data-lado="baja"] .gan-pez { top:20cqh; }
+.gan-escena[data-lado="baja"] .gan-pez + .gan-pez { top:13cqh; }
+.gan-rincon { position:absolute; left:0; bottom:0; width:46cqh; aspect-ratio:2; background:url("foto-marea-rincon.webp") var(--hora) 0 / 300% 100% no-repeat; }
+.gan-poste { position:absolute; left:var(--x); top:0; width:32.5cqh; height:100%; margin-left:-16.25cqh; background:url("foto-marea-poste.webp") var(--hora) 0 / 300% 100% no-repeat; }
+.gan-poste b { position:absolute; right:calc(50% - 4.6cqh); top:27cqh; translate:0 -50%; color:#1d3140; font:680 max(3cqh,10.5px)/1 var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
+.gan-poste b:nth-of-type(2) { top:39.5cqh; }
+.gan-poste b:nth-of-type(3) { top:64.5cqh; }
+.gan-poste b:nth-of-type(4) { top:77cqh; }
+/* La franja del poste: de la marca al agua. */
+.gan-franja { position:absolute; left:calc(50% - 8.3cqh); top:27cqh; width:1.8cqh; height:25cqh; border-radius:9px; background:#1b7f4f; transform-origin:50% 100%; transform:scaleY(max(0,var(--n))); }
+.gan-escena[data-lado="baja"] .gan-franja { top:52cqh; background:#b4402c; transform-origin:50% 0; transform:scaleY(max(0,-1 * var(--n))); }
+.gan-escena[data-seco] :is(.gan-barca,.gan-franja) { visibility:hidden; }
+.gan-base { position:absolute; inset:0; }
+.gan-base dt { font-size:.8125rem; font-weight:560; line-height:1.25; }
+.gan-marca { position:absolute; right:calc(100% - var(--x) + 9.6cqh); top:52cqh; translate:0 -50%; max-width:calc(var(--x) - 9.6cqh - 5px); padding:6px 8px 7px; border-radius:9px; background:#fff1d6; color:#1d3140; box-shadow:0 2px 0 #a4683e,0 6px 14px #0a28384d; }
+.gan-marca::after { content:""; position:absolute; left:calc(100% - 1px); top:50%; translate:0 -50%; border:7px solid transparent; border-left:9px solid #fff1d6; border-right:0; }
+.gan-marca dd { font-size:min(1.06rem,(var(--x) - 9.6cqh - 23px) * 1.72 / var(--letras,9)); }
+.gan-nivel { position:absolute; left:calc(var(--x) + 9cqh); right:6px; top:59.6cqh; text-align:center; color:#fff; }
+.gan-nivel::before { content:""; position:absolute; z-index:-1; left:50%; top:50%; width:max(100%,170px); height:220%; translate:-50% -50%; background:radial-gradient(closest-side,color-mix(in srgb,var(--hondo) 56%,transparent) 45%,transparent); }
+.gan-nivel dd { font-size:min(1.06rem,(100cqw - var(--x) - 9cqh - 10px) * 1.72 / var(--letras,9)); }
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) .gan-escena { --hora:50%; --hondo:#1a1a5e; }
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) .gan-lago { background-color:#8a4f7c; background-image:url("foto-lago-tarde.webp"); }
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) .gan-agua { background-image:url("foto-marea-frente-tarde.webp"); }
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) .gan-atras { background-image:url("foto-marea-atras-tarde.webp"); }
+html[data-cielo="noche"] .gan-escena { --hora:100%; --hondo:#000f3f; }
+html[data-cielo="noche"] .gan-lago { background-color:#1b2a55; background-image:url("foto-lago-noche.webp"); }
+html[data-cielo="noche"] .gan-agua { background-image:url("foto-marea-frente-noche.webp"); }
+html[data-cielo="noche"] .gan-atras { background-image:url("foto-marea-atras-noche.webp"); }
+@container resultado (min-width: 47em) {
+  .gan-cuerpo { display:grid; grid-template:repeat(5,auto) 1fr / minmax(17rem,1fr) 2.1fr; gap:0 32px; }
+  .gan-cuerpo > *,.gan-lista > * { grid-column:1; }
+  .gan-cuerpo > .gan-escena { grid-area:1 / 2 / -1; order:0; margin:0; --x:33cqw; }
+  .gan-lago { height:400px; }
+}
+@container resultado (max-width: 24em) {
+  .gan-escena[data-largo] { --x:50cqw; }
+  .gan-escena[data-lado="baja"] .gan-pez:not(.gan-pez + .gan-pez) { display:none; }
+}
+/* En lo más estrecho, o con letra muy grande, el lago se queda sin rótulos y las dos cifras van debajo. */
+@container resultado (max-width: 17em) {
+  .gan-base { container-type:normal; position:static; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,7em),1fr)); gap:8px 12px; margin-top:12px; border-radius:0; }
+  .gan-base > div { position:static; max-width:none; translate:none; transform:none; padding:0 0 0 12px; text-align:left; color:var(--txt); background:none; box-shadow:none; border-radius:0; border-left:5px solid #ffc24a; }
+  .gan-base > .gan-nivel { border-color:#38a9bb; }
+  .gan-base .gan-marca::after, .gan-base .gan-nivel::before { display:none; }
+  .gan-base dt { color:var(--txt2); }
+  .gan-base dd { font-size:min(1.06rem,var(--cifra)); }
 }
 .gan-aviso { font-size:.88rem; color:var(--txt2); margin:10px 0 0; }
 .gan-ayuda { font-size:.9rem; margin-block:4px -.5rem; }
 .gan-ayuda summary { min-height:var(--toque); padding-block:.73rem; color:var(--naranja-txt); font-weight:650; cursor:pointer; }
 .gan-ayuda p { color:var(--txt2); margin:0 0 .6em; }
-@media(prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"] .rep-ganancia:has(.gan-ayuda[open]) .gan-lapiz { transform-origin:89px 57px; animation:contar 1.15s ease; }
-  html[data-efectos="todos"] .rep-ganancia:has(.gan-ayuda[open]) .gan-cabeza { transform-origin:52px 38px; animation:leer-suma 1.1s ease; }
-  @keyframes contar { 18%,47%,70% { transform:translate(-4px,1px) rotate(-8deg); } 33%,60% { transform:translate(2px,-2px) rotate(6deg); } }
-  @keyframes leer-suma { 30%,75% { transform:translate(0,2px) rotate(6deg); } }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] :is(.gan-marea,.gan-nivel,.gan-franja) { transition:transform 2.6s cubic-bezier(.3,.05,.25,1); }
+  html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-agua { animation:gan-corre 46s linear infinite; }
+  html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-atras { animation:gan-vuelve 62s linear infinite; }
+  html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-barca i { animation:gan-mece 6.4s ease-in-out infinite; }
+  html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-pez { animation:gan-nada 15s ease-in-out infinite; }
+  html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-pez + .gan-pez { animation:gan-nada 19s -7s ease-in-out infinite; }
 }
-@media(forced-colors:active) {
-  .gan-parte::before { outline:1px solid CanvasText; }
-  .gan-parte:not([data-lado=ausente])::after { background:Highlight; }
-  .gan-escriba { forced-color-adjust:none; }
+@keyframes gan-corre { to { transform:translateX(-100cqh); } }
+@keyframes gan-vuelve { to { transform:translateX(100cqh); } }
+@keyframes gan-mece { 0%,100% { transform:translateY(0) rotate(-1.1deg); } 50% { transform:translateY(-2.4%) rotate(1.3deg); } }
+@keyframes gan-nada { 0%,100% { transform:translate(0,0) rotate(1deg); } 30% { transform:translate(34%,-14%) rotate(-3deg); } 62% { transform:translate(78%,8%) rotate(3deg); } 80% { transform:translate(40%,12%) rotate(0); } }
+@media (forced-colors:active) {
+  .gan-lago { forced-color-adjust:none; }
 }
 
 /* --- Resumen · cartas, sin ninguna todavía: primero qué es y después «Escribir una carta» (en el teléfono y la tablet el enlace quedaba
@@ -7428,7 +7485,7 @@ html[data-efectos="todos"][data-cielo="dia"] .rayos {
 /* Entra la ilustración o el título de cada tarjeta. Si se desplaza también
    el control, un toque junto al borde puede caer fuera al soltar el dedo. */
 html[data-efectos="todos"] [data-aparece]:not(:focus-within)
-  :is(#t-tramo, .dia-cab, .gan-escriba, #const-mirador, #t-capsulas, #t-anios) {
+  :is(#t-tramo, .dia-cab, #const-mirador, #t-capsulas, #t-anios) {
   animation: pagina-llega 0.42s var(--t-sale) both;
 }
 :is(#t-tramo, .dia-cab, #t-capsulas, #t-anios) { --entrada-tarjeta: translateX(-8px); }

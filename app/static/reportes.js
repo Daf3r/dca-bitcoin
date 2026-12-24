@@ -1,4 +1,4 @@
-import { satsConUnidad, avanceEnTexto, usdMovimiento, aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, textoMeta, equilibrio, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, parteCustodia, ubicacionSats, usd, usd0 } from './lib.js';
+import { satsConUnidad, avanceEnTexto, usdMovimiento, aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, nivelDelLago, compacto, entero, satsCorto, textoMeta, equilibrio, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, parteCustodia, ubicacionSats, usd, usd0 } from './lib.js';
 import { diaCorto, domingo, rachaTxt } from './cadencia.js';
 export { rachaTxt, semanas } from './cadencia.js';
 import { cuadrar,enPausa } from './cuentas.js';
@@ -26,6 +26,14 @@ export function avanceCercano() {
 }
 
 
+// (515) El lago de «Resultado». El agua sale de la marca del costo la primera vez que se ve y llega hasta el valor de hoy; después sigue al precio.
+new IntersectionObserver((avisos) => {
+  const visto = avisos.at(-1).isIntersecting;
+  $('rep-ganancia').toggleAttribute('data-visible', visto);
+  if (visto) $('gan-escena').dataset.llego = '1';
+}, { threshold: 0.3 }).observe($('gan-escena'));
+const rayas = [1, 0.5, -0.5, -1];
+
 function pintarGanancia() {
   const ver = R.nVentas > 0;
   $('rep-ganancia').hidden = !ver;
@@ -40,20 +48,25 @@ function pintarGanancia() {
     // Las cifras de muchas posiciones pueden ocupar todo el ancho, incluso
     // con letra grande y el valor del saldo por encima de siete dígitos.
     el.style.setProperty('--cifra', `${(150 / texto.length).toFixed(2)}cqi`);
+    el.style.setProperty('--letras', texto.length);
     return el;
   };
-  const fila = (id, {texto,tono,peso}) => {
-    const el = cifra(id,texto);
-    el.dataset.tono = tono;
-    el.parentElement.dataset.lado = tono || (peso == null ? 'ausente' : 'cero');
-    el.parentElement.style.setProperty('--trazo', `${(50 * Math.abs(peso ?? 0)).toFixed(5)}%`);
-  };
   cifra('gan-total', total.texto).dataset.tono = total.tono;
-  $('rep-ganancia').toggleAttribute('data-largo',total.texto.length > 10);
-  fila('gan-real', realizada);
-  fila('gan-noreal', gan);
+  cifra('gan-real', realizada.texto).dataset.tono = realizada.tono;
+  cifra('gan-noreal', gan.texto).dataset.tono = gan.tono;
+  $('gan-pct').textContent = R.pct == null ? '' : pct(R.pct);
   cifra('gan-inv',usd(R.inv));
   cifra('gan-valor',R.valor == null ? '—' : usd(R.valor));
+
+  const lago = $('gan-escena'), { regla, nivel } = nivelDelLago(R);
+  lago.toggleAttribute('data-seco', nivel == null);
+  lago.toggleAttribute('data-largo', Math.max(...['gan-inv', 'gan-valor'].map((id) => $(id).textContent.length)) > 10);
+  lago.dataset.lado = gan.tono;
+  lago.style.setProperty('--nivel', (nivel ?? -1).toFixed(4));
+  lago.querySelectorAll('.gan-poste b').forEach((b, i) => {
+    const v = regla == null ? 0 : regla * Math.abs(rayas[i]);
+    b.textContent = regla == null ? '' : `${rayas[i] > 0 ? '+' : '−'}${v < 1000 ? v : compacto(v)}%`;
+  });
 
   const aviso = $('gan-aviso');
   aviso.hidden = R.valor != null && !S.viejo && !S.errorPrecio;

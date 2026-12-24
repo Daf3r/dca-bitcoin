@@ -28,6 +28,7 @@ La lista sale de abrir las cuatro pestañas, todas las ventanas y las páginas s
 - [x] Historia: pinos, cámara, cuadro, diploma, libro abierto y pasaporte.
 - [x] Brújula de las metas, sello de la incursión y cabecera del Diario.
 - [x] Movimientos y Gráficos sin compras: la escena de «Aún no hay nada».
+- **«Resultado»**, en Gráficos, es un lago con su poste y su barca, en fotos del valle. [515]
 
 ## 4. Pulso de la red y Observatorio (497)
 - [x] El tren de los bloques, el reloj de los diez minutos y el arco de la emisión.

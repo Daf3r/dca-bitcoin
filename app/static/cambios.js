@@ -14,8 +14,8 @@ export const CAMBIOS = [
   {
     id: '2026-12-vy-anotar-y-subir',
     items: [
-      'Al anotar una compra, sale el recibo y la cámara sube por el sendero. Un toque la salta.',
-      'Cada farol del camino es una semana: pásale por encima y te dice qué se compró.',
+      'Al anotar, sale el recibo y la cámara sube por el sendero. Cada farol del camino es una semana.',
+      'En Gráficos, «Resultado» es un lago: la barca flota a la altura de lo que vale hoy el saldo.',
       'En el mapa de metas, «Equipo», eliges quién sube contigo: un perro, un gato o un búho.',
       'El día que se llega a una meta, esa noche se acampa ahí. Y los avisos los trae el cartero.',
     ],

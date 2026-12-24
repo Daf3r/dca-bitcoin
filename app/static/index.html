@@ -909,25 +909,33 @@
   </section>
 
     <article class="rep rep-ganancia" id="rep-ganancia" aria-labelledby="t-ganancia" hidden>
+      <div class="gan-cuerpo">
       <h3 id="t-ganancia">Resultado</h3>
       <dl class="gan-lista">
-        <div class="gan-total"><dt><span id="gan-tipo"></span>
-          <i class="gan-escriba" aria-hidden="true"></i>
-        </dt><dd id="gan-total"></dd></div>
-        <div class="gan-parte"><dt>Ventas y gastos <small data-libro="lo que ya se vendió">lo que ya vendiste</small></dt><dd id="gan-real"></dd></div>
-        <div class="gan-parte"><dt>Cambio de valor <small data-libro="lo que el libro aún tiene">lo que aún tienes</small></dt><dd id="gan-noreal"></dd></div>
+        <div class="gan-total"><dt id="gan-tipo"></dt><dd id="gan-total"></dd></div>
+        <div class="gan-parte gan-barquita"><dt>Cambio de valor <small data-libro="lo que el libro aún tiene">lo que aún tienes</small></dt><dd><span id="gan-noreal"></span> <small id="gan-pct"></small></dd></div>
+        <div class="gan-parte gan-balde"><dt>Ventas y gastos <small data-libro="lo que ya se vendió">lo que ya vendiste</small></dt><dd id="gan-real"></dd></div>
       </dl>
-      <dl class="gan-base">
-        <div><dt>Costo del saldo</dt><dd id="gan-inv"></dd></div>
-        <div><dt>Valor actual</dt><dd id="gan-valor"></dd></div>
-      </dl>
+      <!-- El lago (515): la marca del poste es lo que costó el saldo y el agua llega hasta lo que vale hoy. -->
+      <div class="gan-escena" id="gan-escena">
+        <div class="gan-lago" aria-hidden="true">
+          <div class="gan-marea"><i class="gan-agua gan-atras"></i><i class="gan-barca"><i></i></i><i class="gan-agua"></i><i class="gan-pez"></i><i class="gan-pez"></i></div>
+          <i class="gan-rincon"></i>
+          <div class="gan-poste"><i class="gan-franja"></i><b></b><b></b><b></b><b></b></div>
+        </div>
+        <dl class="gan-base">
+          <div class="gan-marca"><dt>Costo del saldo</dt><dd id="gan-inv"></dd></div>
+          <div class="gan-nivel"><dt>Valor actual</dt><dd id="gan-valor"></dd></div>
+        </dl>
+      </div>
       <p class="gan-aviso" id="gan-aviso" hidden></p>
       <details class="gan-ayuda">
         <summary>Cómo se calcula</summary>
         <p>El resultado suma dos partes. La realizada resta el costo de los sats vendidos al importe recibido. Un gasto cuenta como venta.</p>
-        <p>La parte sin realizar compara el valor del saldo con su costo promedio ponderado. Las dos barras parten del centro y usan la misma escala.</p>
+        <p>La parte sin realizar compara el valor del saldo con su costo promedio ponderado. En el lago, la marca dorada es ese costo y el agua llega hasta el valor de hoy; la regla del poste va en porcentaje.</p>
         <p>Sin impuestos. El redondeo se hace al mostrar cada cifra.</p>
       </details>
+      </div>
     </article>
 
   <!-- Tres puertas iguales. Las dos primeras abren su tarjeta aquí debajo (pestanas.js: abrirPuerta); la tercera, el Observatorio. -->

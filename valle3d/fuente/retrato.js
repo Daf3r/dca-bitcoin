@@ -9,6 +9,7 @@ import { GALERIA } from './galeria.js';
 import { PELO } from './companero.js';
 import { cabinaDeCable, locomotora, tolva, vagonDeBloque, vapor } from './graficos.js';
 import { MOSTRADOR } from './mostrador.js';
+import { MUELLE } from './muelle.js';
 import { calidad, grosor, oso, QUIENES } from './osos.js';
 import { TOMA } from './gestos.js';
 import { U } from './materiales.js';
@@ -78,7 +79,7 @@ const dame = (quien, fase, prendas = []) => {
 const toma = (q) => (typeof q === 'string' ? TOMA[q] : q);
 const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 }) => {
   const g = new T.Group();
-  g.add((UTILERIA[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que])(...con));
+  g.add((UTILERIA[que] ?? MUELLE[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que])(...con));
   g.position.set(x, y, z);
   g.rotation.set(rx, ry, rz);
   g.scale.setScalar(s);
@@ -88,7 +89,8 @@ const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 
  * Una lista de osos: `[{ quien, x, y, z, s, ry, t, pose, fase, prendas, manos, da, junto, guarda }]`. `manos`: la postura de cada patita; `da`:
  * `[lado, cosa]`, lo que lleva en ella; `junto`: lo que está a su lado, en sus medidas. `vista` = { an, al, x, y, d, sube, gira, lente }.
  */
-window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.12, gira = 0, k = 1, linea = 0.0014, tapa, noche = false, lente = 20, lugar = [], alcance = 1, faroles = 0, luz } = {}) => {
+window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.12, gira = 0, k = 1, linea = 0.0014, tapa, noche = false, lente = 20, lugar = [], alcance = 1, faroles = 0, luz, niebla = 0.001 } = {}) => {
+  U.uNieblaD.value = niebla; // 0: sin bruma, para una toma desde muy lejos (el lago de «Resultado»)
   luces(noche);
   if (luz) [cielo.color, cielo.groundColor, sol.color].forEach((c, i) => { c.set(luz[i]); [cielo, null, sol][i] && ([cielo, null, sol][i].intensity = luz[i + 3]); }); // otra hora: [cielo, suelo, sol, fuerza del cielo, , fuerza del sol]
   if (faroles) U.uFaroles.value = faroles; // encendidos también de día: es un cuarto cerrado
