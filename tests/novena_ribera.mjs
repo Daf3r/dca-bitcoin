@@ -22,9 +22,9 @@ try {
       assert.ok(await agua.isVisible());
       const tonos=()=>agua.evaluate(el=>[...el.children].map(c=>getComputedStyle(c).stroke));
       assert.deepEqual(await tonos(),['rgb(134, 235, 255)','rgb(121, 255, 185)']);
-      await p.click('#m-retrato');
+      await p.click('#m-pueblo');
+      await p.click('#pu-retrato');
       await p.click('#retratos-incursion');
-      await p.keyboard.press('Escape');
       assert.notDeepEqual(await tonos(),['rgb(134, 235, 255)','rgb(121, 255, 185)']);
       const alba=await tonos();
       const visita=p.locator('#m-fauna'), lluvia=dia.includes('-07-');

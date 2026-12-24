@@ -19,20 +19,27 @@ export {
 } from './calculos-portada.js';
 
 const dfCorto = new Intl.DateTimeFormat('es-SV', { day: 'numeric', month: 'short' });
-/** 243 · Distancias al cero, en una sola escala para ambas partes.
+/** 243 · Las dos partes del resultado y su total, cada una con su texto y su tono.
  * Ningún importe del libro se recalcula a partir de lo que se muestra.
  * @param {{realizada:number,gan:number|null,total:number|null}} r
  */
 export function trazosResultado(r) {
-  const a = importeVisible(r.realizada), b = importeVisible(r.gan);
-  const max = Math.max(Math.abs(a ?? 0), Math.abs(b ?? 0));
-  const parte = n => ({
-    texto: n == null ? '—' : usdSigno(n),
-    tono: !n ? '' : n < 0 ? 'baja' : 'sube',
-    peso: n == null ? null : max ? n/max : 0,
-  });
-  const { texto, tono } = parte(importeVisible(r.total));
-  return { realizada: parte(a), gan: parte(b), total: { texto, tono } };
+  const parte = v => {
+    const n = importeVisible(v);
+    return { texto: n == null ? '—' : usdSigno(n), tono: !n ? '' : n < 0 ? 'baja' : 'sube' };
+  };
+  return { realizada: parte(r.realizada), gan: parte(r.gan), total: parte(r.total) };
+}
+/** (515) A qué altura flota la barca de «Resultado»: el cambio de valor, en parte de lo que costó el saldo, sobre una regla que se ajusta sola
+ * (10, 20, 50, 100, 200, 500 %…). `nivel` va de −1 a 1 y el 0 es la marca del costo; sin precio, `null`.
+ * @param {{gan:number|null,inv:number}} r
+ */
+export function nivelDelLago({ gan, inv }) {
+  if (gan == null) return { regla: null, nivel: null };
+  const p = inv > 0 ? (gan / inv) * 100 : 0;
+  let regla = 10;
+  for (let i = 0; Math.abs(p) > regla && i < 60; i++) regla *= i % 3 === 1 ? 2.5 : 2;
+  return { regla, nivel: p / regla };
 }
 export const compacto = (n) => nfComp.format(n).replace(/K$/, 'k'); // «500k», como los hitos («100k»)
 export const numCorto = (n) => nfComp.format(Math.round(n));

@@ -21,12 +21,13 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 | Fiestas, temporadas, historias o visitas del pueblo | [40](docs/campamentos/40-el-dia-entero-del-pueblo.md) a [44](docs/campamentos/44-lluvia-y-verano.md), [53c](docs/campamentos/53c-historias-de-varios-dias.md), [54](docs/campamentos/54-la-memoria-del-dia.md), [55](docs/campamentos/55-encuentros-raros.md) |
 | Una meta: paradas, etapas o cumbres | [258, paradas](docs/campamentos/258-paradas-a-tu-ritmo.md), [21-etapas](docs/campamentos/21-etapas-mas-cercanas.md), [83](docs/campamentos/83-mapa-de-metas.md), [494, sus fotos](docs/campamentos/494-metas-y-pueblo-en-3d.md) |
 | La entrada y su portón | [507](docs/campamentos/507-el-porton-se-abre.md) |
+| Lo que pasa al guardar una compra (el recibo, la cámara, los faroles), el compañero, la acampada o el cartero | [509](docs/campamentos/509-cada-farol-una-semana.md) a [514](docs/campamentos/514-el-cartero-trae-los-avisos.md) |
 | El calendario para imprimir | [508](docs/campamentos/508-el-calendario-para-imprimir.md) |
 | La celebración o la fiesta del hito | [59](docs/campamentos/59-la-fiesta-del-hito.md) |
 | La hoja de anotar, el dinero o la ubicación de los sats | [24-precio](docs/campamentos/24-precio-de-la-compra.md), [70](docs/campamentos/70-metodo-de-compra.md), [63](docs/campamentos/63-anotar-y-buscar.md) |
 | Qué va en cada pestaña y en qué orden | [502, Resumen](docs/campamentos/502-el-resumen-de-un-vistazo.md), [503, Gráficos](docs/campamentos/503-como-va-lo-que-compre.md), [504, Historia](docs/campamentos/504-lo-que-hemos-vivido.md), [505, Movimientos](docs/campamentos/505-que-anote-y-donde-esta.md) |
 | Reglas de negocio o un aviso push | [interfaz.md](docs/interfaz.md) |
-| Gráficos u Observatorio | [03](docs/campamentos/03-grafico.md), [85](docs/campamentos/85-observatorio.md), [241](docs/campamentos/241-lectura-del-libro.md), [464](docs/campamentos/464-graficos-dentro-del-valle.md) (los que van dentro del valle), [497](docs/campamentos/497-la-red-y-el-observatorio-en-3d.md) |
+| Gráficos u Observatorio | [03](docs/campamentos/03-grafico.md), [85](docs/campamentos/85-observatorio.md), [241](docs/campamentos/241-lectura-del-libro.md), [464](docs/campamentos/464-graficos-dentro-del-valle.md) (los que van dentro del valle), [515](docs/campamentos/515-resultado-es-un-lago.md) («Resultado»), [497](docs/campamentos/497-la-red-y-el-observatorio-en-3d.md) |
 | Historia, álbum o Anuario | [57-58](docs/campamentos/57-58-tu-historia-a-miles.md), [84](docs/campamentos/84-album-del-valle.md), [493, la Galería](docs/campamentos/493-la-galeria-en-3d.md), [498](docs/campamentos/498-sellos-anuario-y-calendario-en-3d.md) |
 | Un botón, una tarjeta, el dock o «Tu cuenta» | [64](docs/campamentos/64-un-solo-material.md), [68](docs/campamentos/68-diseno-pro.md), [69](docs/campamentos/69-los-osos-pro.md), [62](docs/campamentos/62-menus.md), [71](docs/campamentos/71-pulido-de-las-pestanas.md) |
 | La tele | [495, con el valle en 3D](docs/campamentos/495-el-modo-tv-en-3d.md), [21b](docs/campamentos/21b-tele-de-la-sala.md), [D](docs/campamentos/D-pantalla-grande-1080.md), [24-tele](docs/campamentos/24-pulido-final-a-tele.md), [89](docs/campamentos/89-el-valle-en-la-sala.md) |
@@ -110,6 +111,7 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 - Quién manda en la plaza: la meta cruzada, el turno del calendario, el ánimo del precio, la vida diaria. El precio nunca afea el valle. De 22:00 a 4:30 la plaza descansa.
 - **Todo sale del reloj**: a la misma hora, todos los aparatos ven lo mismo y no se guarda nada. `cielo.js: hora()` cambia cada minuto; los segundos los da `dia-3d.js: desdeLasDoce`. [468]
 - **El sonido empieza siempre apagado** y no se recuerda. Jueves y Viernes Santo, sin campana ni música. Un momento nuevo que suene va en `escenas-sonoras.js` y, si es fiesta, en `FIESTA` de `director-camara.js`. [465]
+- **Todo modelo o escena en 3D se revisa en imagen antes de darlo por hecho** (lo pidió el dueño): por seis lados, de cerca y en su escena, con la lista de [LEEME](valle3d/LEEME.md), «Revisión de un modelo». **Un solo sombrero por oso**: quien ya lleva algo en la cabeza (gorro de cocina, gorra, sombrero, moño) no se pone otro encima.
 - **Nadie le tapa la cara a otro** ni comparte sitio. Un guion nuevo lleva su ficha en `docs/valle-3d-guiones.md`.
 - Una foto se hace con `valle3d/postales.mjs`, `retratos.mjs` o `lugares.mjs` y `fotos.py`, y su toma se guarda en su lista `.json`. Un `background:` con id pisa la foto: usa `background-color`.
 
@@ -181,7 +183,7 @@ Lo marcado «Decidido … no se vuelve a preguntar» en un documento **no se vue
 
 ## Estado (24 dic 2026)
 - **En qué va todo, y lo que sigue: [docs/ESTADO.md](docs/ESTADO.md)**, una página. Se pone al día al cerrar cada lote.
-- El dueño aprobó [cien ideas](docs/proxima-version.md) y pidió los PR por lotes: uno por lote y una sesión por lote. **Cada lote se mezcla en `main`, con su CI en verde, antes de abrir la sesión del siguiente**; cómo, en ESTADO.md. En la lista, cada idea hecha lleva su campamento. Los cuatro primeros lotes van del 464 al 501; el quinto, las cuatro pestañas, del 502 al 505, y el sexto, del 506 al 508.
+- El dueño aprobó [cien ideas](docs/proxima-version.md) y pidió los PR por lotes: uno por lote y una sesión por lote. **Cada lote se mezcla en `main`, con su CI en verde, antes de abrir la sesión del siguiente**; cómo, en ESTADO.md. En la lista, cada idea hecha lleva su campamento. Los cuatro primeros lotes van del 464 al 501; el quinto, las cuatro pestañas, del 502 al 505, el sexto, del 506 al 508, y el séptimo, del 509 al 515.
 - El paisaje redibujado (`docs/pulido-visual/valle-nuevo/`) está en pausa: el dueño prefiere la escena de hoy, mejorada.
 - El dueño usa la app sobre todo en un monitor de 1920 × 1080: lo nuevo se mira primero ahí y después en el teléfono.
 - PR de Dependabot abiertos: #20 y #21 (acciones de GitHub) y #22 (Playwright 1.65), ya superado porque el repositorio usa una versión más nueva.

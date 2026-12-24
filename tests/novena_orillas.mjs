@@ -48,20 +48,18 @@ try{
     await p.waitForFunction(()=>!document.querySelector('#m-yo.anda'));
     const r=await p.evaluate(()=>{
       const m=document.getElementById('montana');
-      const tablero=document.querySelector('#m-retrato');
       const centro=e=>{const t=e.getBoundingClientRect();return [Math.round(t.x+t.width/2),Math.round(t.y+t.height/2)]};
-      const solape=!tablero.hidden && ['#m-pueblo','#m-agua','#m-fauna','.m-bandera'].some(sel=>[...document.querySelectorAll(sel)].some(el=>{
-        const r=tablero.getBoundingClientRect(), t=el.getBoundingClientRect();
-        return t.width && r.left<t.right && r.right>t.left && r.top<t.bottom && r.bottom>t.top;
-      }));
-      return {motor:m.dataset.motor??'svg',torre:centro(m.querySelector('.in-torre')),cartel:!tablero.hidden,solape,
+      const caja=sel=>document.querySelector(sel).getBoundingClientRect();
+      const zonas=['#m-pueblo','#m-agua','#m-fauna'].map(caja).filter(z=>z.width);
+      const solape=zonas.some((a,i)=>zonas.slice(i+1).some(z=>a.left<z.right && a.right>z.left && a.top<z.bottom && a.bottom>z.top));
+      return {motor:m.dataset.motor??'svg',torre:centro(m.querySelector('.in-torre')),solape,
         filas:[...document.querySelectorAll('#s-sats .od-col')].map(c=>{
           const fin=c.children[Number(c.style.getPropertyValue('--fila'))];
           return Math.abs(fin.getBoundingClientRect().y-c.parentElement.getBoundingClientRect().y);
         }),
         grupos:['.in-torre','.in-castillo','.in-cosmos'].map(k=>m.querySelectorAll(k).length)};
     });
-    console.log(width,r.motor,'· cartel',r.cartel,'· solape',r.solape);
+    console.log(width,r.motor,'· solape',r.solape);
     assert.equal(r.motor,webgl?'pixi':'svg');
     assert.deepEqual(r.grupos,[1,1,1]);
     assert.ok(!r.solape);

@@ -37,8 +37,9 @@ export function sitioParada(desde, s, troncos, estorba) {
   return mejor;
 }
 
-/** La carpa, armada en su sitio. `s`: más grande en vertical, que se mira desde más lejos. */
-export function carpa({ x, y, z, firme }, s = 1) {
+/** La carpa, armada en su sitio. `s`: más grande en vertical, que se mira desde más lejos. La `tuya`, donde acampas esa noche, es naranja y sin estrella: la
+ * estrella es de la meta que viene. */
+export function carpa({ x, y, z, firme }, s = 1, tuya = false) {
   const G = new T.Group(), m = new Modelo(), lona = new Modelo(), luz = new Modelo();
   const todos = (f) => { for (const q of [m, lona, luz]) q.m = new T.Matrix4().makeTranslation(x, y, z).scale(new T.Vector3(s, s, s)); f(); };
   todos(() => {
@@ -56,22 +57,22 @@ export function carpa({ x, y, z, firme }, s = 1) {
     // La lona, por gajos: pared, falda ondeada y techo.
     const abre = [GAJOS - 1, 0];
     for (let g = 0; g < GAJOS; g++) {
-      const de = g * GIRO, medio = de + GIRO / 2, color = g % 2 ? VERDE : CREMA;
+      const de = g * GIRO, medio = de + GIRO / 2, color = g % 2 ? (tuya ? '#e8702c' : VERDE) : CREMA;
       if (!abre.includes(g)) lona.pon(new T.CylinderGeometry(1.72, 1.84, 1.5, 2, 1, true, de, GIRO), color, { y: 0.86 });
       const perfil = [[1.98, 1.52], [1.62, 1.86], [1.12, 2.3], [0.62, 2.86], [0.24, 3.42], [0.07, 3.72]].map(([a, b]) => new T.Vector2(a, b));
       lona.pon(new T.LatheGeometry(perfil, 3, de, GIRO), color);
-      lona.pon(new T.CircleGeometry(0.5, 10, Math.PI, Math.PI), g % 2 ? CREMA : NAR, { x: Math.sin(medio) * 1.95, y: 1.56, z: Math.cos(medio) * 1.95, ry: medio, sy: 0.72 });
+      lona.pon(new T.CircleGeometry(0.5, 10, Math.PI, Math.PI), g % 2 ? CREMA : tuya ? '#b9432a' : NAR, { x: Math.sin(medio) * 1.95, y: 1.56, z: Math.cos(medio) * 1.95, ry: medio, sy: 0.72 });
     }
     m.torno([[1.94, 1.46], [2.03, 1.5], [2.03, 1.6], [1.94, 1.62]], '#ffb457', { n: 28 });
     // Las cortinas, recogidas a los lados, y la luz de dentro.
     luz.pon(new T.CylinderGeometry(1.5, 1.5, 1.42, 10, 1, true, -GIRO, GIRO * 2), '#8a5a35', { y: 0.82 });
-    for (const l of [-1, 1]) m.tubo([[l * 0.44, 1.52, 1.76], [l * 0.7, 1.05, 1.68], [l * 0.84, 0.75, 1.62], [l * 0.82, 0.12, 1.66]], (t) => 0.2 - Math.sin(t * 3.14) * 0.07, l < 0 ? VERDE : VERDE, { n: 7, tramos: 10 });
+    for (const l of [-1, 1]) m.tubo([[l * 0.44, 1.52, 1.76], [l * 0.7, 1.05, 1.68], [l * 0.84, 0.75, 1.62], [l * 0.82, 0.12, 1.66]], (t) => 0.2 - Math.sin(t * 3.14) * 0.07, tuya ? '#e8702c' : VERDE, { n: 7, tramos: 10 });
     for (const l of [-1, 1]) m.esfera(0.1, ORO, { x: l * 0.83, y: 0.78, z: 1.78, n: 8 });
     // La estrella de la punta.
     const E = new T.Shape();
     for (let k = 0; k < 10; k++) { const a = k * 0.6283, q = k % 2 ? 0.24 : 0.56; E[k ? 'lineTo' : 'moveTo'](Math.sin(a) * q, Math.cos(a) * q); }
-    m.cil(0.05, 0.05, 0.5, '#8a5a34', { y: 3.86, n: 6 });
-    luz.placa(E, 0.12, '#ffc94a', { y: 4.5, z: -0.06, bisel: 0.05 });
+    if (tuya) m.esfera(0.16, ORO, { y: 3.78, n: 10 });
+    else { m.cil(0.05, 0.05, 0.5, '#8a5a34', { y: 3.86, n: 6 }); luz.placa(E, 0.12, '#ffc94a', { y: 4.5, z: -0.06, bisel: 0.05 }); }
     // Delante: el farol en su poste, el tapete, un tronco para sentarse y la caja con provisiones.
     m.bloque(1.0, 0.04, 0.7, '#d9583a', { y: 0.12, z: 2.2, r: 0.02 }).bloque(1.0, 0.045, 0.14, CREMA, { y: 0.122, z: 2.2, r: 0.02 });
     m.cil(0.09, 0.07, 2.2, MADO, { x: 1.95, y: 1.15, z: 1.55, n: 7 }).tubo([[1.95, 2.2, 1.55], [1.8, 2.34, 1.65], [1.5, 2.3, 1.8]], 0.055, MADO, { n: 5, tramos: 6 });

@@ -43,9 +43,23 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 
 ## Las fotos de la app
 
-`postales.mjs` (el valle con su cámara), `retratos.mjs` (un oso, un animal o un pino con fondo transparente) y `lugares.mjs` (los seis lugares de «Próxima parada») sacan PNG; `fotos.py` los pasa a `app/static/foto-*.webp`. Cada toma está en su lista: `tomas.json`, `fondos.json`, `fauna.json`, `bosques.json`, `pinos.json` y `meses.json` (las doce hojas del calendario). El portón de la entrada (`porton.json`) lleva su propio paso, `porton.py`. La tabla completa, en [docs/campamentos/441](../docs/campamentos/441-la-app-con-el-valle-en-3d.md). Tienen su propio estudio: las cumbres (`cumbres.mjs`) y «El pueblo» por capas (`pueblo.mjs` y `capas.py`), los dos en [494](../docs/campamentos/494-metas-y-pueblo-en-3d.md); las medallas (`medallas.mjs` y `medallas.py`, [487](../docs/campamentos/487-la-vitrina.md)) y los cerros de cada año (`cerros.mjs` y `cerros.py`, [488](../docs/campamentos/488-la-sierra-de-los-anos.md)).
+`postales.mjs` (el valle con su cámara), `retratos.mjs` (un oso, un animal o un pino con fondo transparente) y `lugares.mjs` (los seis lugares de «Próxima parada») sacan PNG; `fotos.py` los pasa a `app/static/foto-*.webp`. Cada toma está en su lista: `tomas.json`, `fondos.json`, `fauna.json`, `bosques.json`, `pinos.json`, `meses.json` (las doce hojas del calendario), `caja.json`, `companeros.json` y `cartero.json` (la caja, los compañeros, el cartero y su buzón). El portón de la entrada (`porton.json`) lleva su propio paso, `porton.py`. La tabla completa, en [docs/campamentos/441](../docs/campamentos/441-la-app-con-el-valle-en-3d.md). Tienen su propio estudio: las cumbres (`cumbres.mjs`) y «El pueblo» por capas (`pueblo.mjs` y `capas.py`), los dos en [494](../docs/campamentos/494-metas-y-pueblo-en-3d.md); las medallas (`medallas.mjs` y `medallas.py`, [487](../docs/campamentos/487-la-vitrina.md)) y los cerros de cada año (`cerros.mjs` y `cerros.py`, [488](../docs/campamentos/488-la-sierra-de-los-anos.md)).
 
-`utileria.js`, `retrato.js`, `lugares.js`, `bosque.js`, `cerros.js`, `cumbres.js`, `calles.js`, `galeria.js` y `porton.js` son solo para fotos: no entran en `valle-3d.js`.
+`utileria.js`, `retrato.js`, `lugares.js`, `bosque.js`, `cerros.js`, `cumbres.js`, `calles.js`, `galeria.js`, `mostrador.js` y `porton.js` son solo para fotos: no entran en `valle-3d.js`.
+
+## Revisión de un modelo
+
+Lo pidió el dueño el 24 dic 2026, después de ver el gato de la mochila mal puesto y un oso con dos sombreros. **Nada en 3D se da por hecho sin verlo en imagen**, y vale igual para la app, las fotos y los videos:
+
+1. **Por seis lados** (frente, tres cuartos, los dos perfiles y la espalda), de cerca y a tamaño completo. De frente casi todo parece bien: así pasaron la rendija de las boinas y el velo de la novia, café por detrás. `node vueltas.mjs <hoja.png> guia+bonete osezno+gorro animal:gato` saca la hoja en segundos; con `--cuerpo`, de cuerpo entero.
+   Un paño suelto se modela por sus dos caras.
+2. **Sombreros: uno por cabeza.** La panadera, el cartero, el músico, el globero, el pescador y «Tú» ya llevan el suyo; la abuela lleva moño, la maestra una flor y la osezna un lazo. El gorro de Navidad y el bonete son para el guía, el osezno, el farolero y los dos pequeños de la cumbre. Lo que tape la cabeza asienta en ella, deja fuera las orejas y no deja que el copete lo atraviese.
+3. **Nada atraviesa nada**: ropa, mochilas, bufandas, manos, muebles y postes. Lo que se lleva se agarra: ni flota ni entra en la palma.
+4. **Todo pisa el suelo** y tiene su sombra. Nadie dentro de la fuente, de una banca o de una mesa, tampoco de camino.
+5. **Todas las caras se ven** en el encuadre final: ni otro oso, ni un farol, ni un objeto por delante. Un vaso junto a la oreja parece un teléfono: se separa.
+6. **La escala es la de su lugar**: en la cumbre los osos miden el doble que en la plaza.
+7. **En movimiento**, una tira de seis a ocho cuadros de cada cosa que cambia de manos, se abre o camina: los pies no resbalan y lo que pasa de uno a otro no queda en el aire.
+8. **En su escena**, de día y de noche, en 16:9 y en vertical, y que no salga dos veces quien ya está en la plaza (el perro, el gato).
 
 ## Lo que falta
 

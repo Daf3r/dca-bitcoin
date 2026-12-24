@@ -135,7 +135,6 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
       caja: () => [host.clientWidth, host.clientHeight], pie: () => { const c = $('am-camara'), m = $('am-viaje')?.offsetHeight || (c?.getBoundingClientRect().left > innerWidth / 3 ? 0 : c?.offsetHeight); return m ? m + 14 : 0; }, hora: HORA[raiz.dataset.cielo], altitud: alto, campos: 3, dia, doce: desdeLasDoce,
       // De pie, la cumbre queda debajo del reloj y de los botones.
       margen: () => [alta() ? Math.max(...['am-reloj', 'am-mando'].map((k) => $(k).getBoundingClientRect().bottom)) + 26 : 40, 26],
-      laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'],
       alPintar: () => { const p = dice.dataset.ver && valle?.cabezaDe(dice.dataset.ver); if (p) dice.style.transform = `translate(-50%, -50%) translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px)`; },
       alPerder: () => { destruye(); alPerder(); },
     });

@@ -491,7 +491,7 @@ const ATUENDO = {
     gorro(m) {
       m.hueso = CABEZA;
       m.en({ y: 84.5, z: -1, rx: -0.1, rz: 0.16 }, () => {
-        m.torno([[26.4, -1.6], [28.4, -0.6], [28.6, 2.6], [27.4, 3.6]], '#7d3423', { sz: 0.92, n: 36 });
+        m.torno([[26.4, -1.6], [28.4, -0.6], [28.6, 2.6], [27.4, 3.6], [27.2, 6], [26.4, 8.4]], '#7d3423', { sz: 0.92, n: 36 });
         m.en({ x: -2.2, y: 3.4 }, () => m.torno([[26, -0.6], [29.6, 2], [30.8, 5.4], [29.6, 9], [25, 12], [17, 14.2], [8, 15.2], [0, 15.4]], '#a34a33', { sz: 0.92, n: 38 }).cil(1.2, 1.5, 3.4, '#7d3423', { y: 16.4, n: 10 }));
       });
       // La pluma, prendida en la banda.
@@ -756,7 +756,8 @@ const VESTIR = {
       const a = mezcla(-1, 1, u) * mezcla(0.62, 1.2, paso(0, 0.4, v)), f = tope(v / 0.42) * 1.5708, w = tope((v - 0.42) / 0.58), o = 1.4 * Math.sin(u * 26) * w;
       return [Math.sin(a) * mezcla(35, 36 + 3 * w, tope(v / 0.42)), mezcla(71, 14, w) + 31.4 * Math.cos(a) * Math.cos(f), 1 - (34.5 + o) * Math.sin(f) * mezcla(1, Math.cos(a * 0.55), 0.7) + 3 * w];
     };
-    m.pon(sabana(44, 26, velo), '#ffffff');
+    // La tela por sus dos caras, sin contorno: con una sola, por detrás se veía el café del contorno.
+    m.sin(() => m.pon(sabana(44, 26, velo), '#ffffff').pon(sabana(44, 26, (u, v) => velo(1 - u, v)), '#ffffff'));
     m.tubo(Array.from({ length: 41 }, (_, i) => velo(i / 40, 1)), 1.1, F, { n: 6, tramos: 80 });
     for (const u of [0, 1]) m.tubo(Array.from({ length: 20 }, (_, i) => velo(u, i / 19)), 1, F, { n: 6, tramos: 50 });
     for (let i = 0; i < 9; i++) {
@@ -873,8 +874,9 @@ const VESTIR = {
       m.cil(0.85, 0.85, 8, ORO, { x: 3, y: 41, z: enTorso(2)(3, 40) + 0.7, rx: -0.2, n: 6 }).cil(0.95, 0.95, 1.6, '#f08a7c', { x: 3, y: 45.4, z: enTorso(2)(3, 40) - 0.2, rx: -0.2, n: 8 });
     });
     m.hueso = CABEZA;
+    // La banda sube por dentro de la copa: así, al ladearla, no queda una rendija por detrás.
     m.en({ y: 84.5, z: -1, rx: -0.1, rz: -0.14 }, () => {
-      m.torno([[26.4, -1.6], [28.4, -0.6], [28.6, 2.6], [27.4, 3.6]], '#1f6168', { sz: 0.92, n: 36 });
+      m.torno([[26.4, -1.6], [28.4, -0.6], [28.6, 2.6], [27.4, 3.6], [27.2, 6], [26.4, 8.4]], '#1f6168', { sz: 0.92, n: 36 });
       m.en({ x: 2.2, y: 3.4 }, () => m.torno([[26, -0.6], [29.6, 2], [30.8, 5.4], [29.6, 9], [25, 12], [17, 14.2], [8, 15.2], [0, 15.4]], '#2b7f86', { sz: 0.92, n: 38 }).cil(1.2, 1.5, 3.4, '#1f6168', { y: 16.4, n: 10 }));
     });
   },
@@ -966,6 +968,11 @@ const materialContorno = () => {
 let PIEL, LINEA;
 /** La piel y el contorno, los mismos para todo lo que vive en el valle. */
 export const pielYLinea = () => [PIEL ??= materialOso(), LINEA ??= materialContorno()];
+/** (511) El bolsillo de la mochila donde va el gato, abierto por arriba y con su hebilla. */
+export function bolsillo(m) {
+  m.bloque(23, 31, 21, '#e8812f', { y: 29, r: 6 }).bloque(24.6, 5, 22.6, '#f4964a', { y: 43.4, r: 2.4 }).bloque(18.4, 1, 16.6, '#6b3413', { y: 45.7, r: 0.4 });
+  m.bloque(1.6, 13, 13, '#f4964a', { x: -11.6, y: 25, r: 0.7 }).bloque(1.4, 11, 2.6, CUERO, { x: -12.4, y: 34, r: 0.5 }).bloque(1.6, 3.2, 3.8, ORO, { x: -12.8, y: 29.6, r: 0.6 });
+}
 /** Lo que se ponen encima según la época; va en el mismo esqueleto. `dy` baja la prenda en los que están sentados. */
 const PRENDAS = {
   /** Del pescador: se la quita cuando va a una fiesta. */
@@ -986,6 +993,11 @@ const PRENDAS = {
     m.hueso = MANO_D;
     m.cil(1.05, 1.05, 40, '#fff1d8', { x: 31, y: 54, z: 19, n: 7 });
   },
+  /** (511) Donde va el gato: cosido al costado de la mochila de «Tú». */
+  alforja(m) {
+    m.hueso = CUERPO;
+    m.en({ x: -30, z: -25.5 }, () => bolsillo(m));
+  },
   gorro(m, dy) {
     m.hueso = CABEZA;
     m.en({ y: 88.5 + dy, z: -1, rx: -0.12, rz: -0.1 }, () => {
@@ -999,8 +1011,9 @@ const PRENDAS = {
   /** El gorrito de cumpleaños: un cono a rayas con su pompón, sentado un poco de lado. */
   bonete(m, dy, [a, b] = ['#f0a216', '#1f7f86']) {
     m.hueso = CABEZA;
-    m.en({ y: 90 + dy, x: 4, z: 2, rx: -0.06, rz: -0.16 }, () => {
-      m.torno([[13.6, 0], [13.9, 1.2], [9.4, 13], [4.8, 24.6], [0, 33]], (x, y, z) => (Math.floor((Math.atan2(x, z) / 6.2832 + y * 0.022 + 1) * 8) % 2 ? a : b), { n: 64 });
+    // Centrado sobre el copete, que cabe entero dentro: más a un lado, una punta asoma por el cono.
+    m.en({ y: 91.4 + dy, x: 1.4, z: -0.4, rx: -0.02, rz: -0.09 }, () => {
+      m.torno([[13.6, 0], [13.9, 1.2], [10.4, 12.4], [4.9, 24.6], [0, 33]], (x, y, z) => (Math.floor((Math.atan2(x, z) / 6.2832 + y * 0.022 + 1) * 8) % 2 ? a : b), { n: 64 });
       m.tubo(Array.from({ length: 37 }, (_, i) => { const t = (i / 36) * 6.2832; return [Math.sin(t) * 13.8, 0.8, Math.cos(t) * 13.8]; }), (q) => 2.2 + 0.4 * Math.sin(q * 6.2832 * 12), '#fffaf0', { n: 8, tramos: 96 });
       m.esfera(4.6, '#e8573c', { y: 33.4, n: 16 });
     });
@@ -1112,7 +1125,7 @@ export function oso(quien, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
   };
   /** Se cambia de ropa sin dejar lo que hace: el mismo esqueleto con otra piel. */
   const cambia = (otro) => { [cuerpo.geometry, linea.geometry] = molde(otro); };
-  return { obj, anima, viste, guarda, suelta, da, cambia, quien, alto, suelto: b[SUELTO] };
+  return { obj, anima, viste, guarda, suelta, da, cambia, quien, alto, suelto: b[SUELTO], huesos: b };
 }
 export const QUIENES = Object.keys(VESTIR);
 /** Un oso quieto, de una pieza, para verse de lejos: la piel y su contorno, en sus medidas de siempre. */

@@ -106,20 +106,25 @@ const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
 // 243 · La misma regla para los dos componentes, conservando los
 // valores originales del libro hasta el último redondeo de presentación.
 {
-  const {trazosResultado}=L69;
+  const {trazosResultado,nivelDelLago}=L69;
   const a=trazosResultado({realizada:-.32,gan:-216.72,total:-217.04});
-  eq([a.total.texto,a.total.tono,a.gan.peso],['−$217.04','baja',-1],'243 · una pérdida aparece como pérdida');
-  ok(a.realizada.peso<0 && Math.abs(a.realizada.peso+.32/216.72)<1e-9,'243 · la proporción de cada salida se conserva');
+  eq([a.total.texto,a.total.tono,a.gan.tono,a.realizada.texto],['−$217.04','baja','baja','−$0.32'],'243 · una pérdida aparece como pérdida');
   const b=trazosResultado({realizada:3.41,gan:-3.407,total:.003});
-  eq([b.total.texto,b.total.tono,b.realizada.peso,b.gan.texto],['$0.00','',1,'−$3.41'],'243 · signos distintos y centavos neutros');
+  eq([b.total.texto,b.total.tono,b.realizada.tono,b.gan.texto],['$0.00','','sube','−$3.41'],'243 · signos distintos y centavos neutros');
   const c=trazosResultado({realizada:-.0049,gan:0,total:-.0049});
-  eq([c.total.texto,c.realizada.peso,c.gan.peso],['$0.00',0,0],'243 · ambos a cero y sin menos cero');
+  eq([c.total.texto,c.realizada.tono,c.gan.tono],['$0.00','',''],'243 · ambos a cero y sin menos cero');
   const d=trazosResultado({realizada:14,gan:null,total:null});
-  eq([d.total.texto,d.total.tono,d.gan.peso,d.realizada.texto],['—','',null,'+$14.00'],'243 · sin precio, la venta se conserva');
-  const e=trazosResultado({realizada:25,gan:-5,total:20});
-  eq([e.total.tono,e.realizada.peso,e.gan.peso],['sube',1,-.2],'243 · se compara ambos lados del cero con la misma escala');
+  eq([d.total.texto,d.total.tono,d.gan.texto,d.realizada.texto],['—','','—','+$14.00'],'243 · sin precio, la venta se conserva');
   const f=trazosResultado({realizada:1.004,gan:.004,total:1.008});
   eq(f.total.texto,'+$1.01','243 · el total usa el cálculo y no la suma de etiquetas redondeadas');
+  // 515 · La altura del agua: el cambio en parte del costo, en una regla que crece por pasos redondos.
+  const n=(gan,inv)=>{const x=nivelDelLago({gan,inv});return [x.regla,x.nivel==null?null:Math.round(x.nivel*1e4)/1e4];};
+  eq(n(-155.51,2056.4),[10,-.7562],'515 · una bajada de 7.6% se lee en la regla de 10%');
+  eq([n(0,100),n(10,100),n(-10,100)],[[10,0],[10,1],[10,-1]],'515 · la marca es el costo y los extremos caben');
+  eq([10.1,20.1,51,101,201,501,1001].map(g=>n(g,100)[0]),[20,50,100,200,500,1000,2000],'515 · la regla pasa por 20, 50, 100, 200, 500, 1000…');
+  eq(n(-100,100),[100,-1],'515 · si el saldo no valiera nada, el agua queda al pie de la regla');
+  eq([n(null,100),n(0,0)],[[null,null],[10,0]],'515 · sin precio no hay altura; sin saldo, queda en la marca');
+  ok([1e-9,7,99,1e5,1e12].every(g=>Math.abs(nivelDelLago({gan:g,inv:100}).nivel)<=1),'515 · el agua nunca se sale de la regla');
 }
 
 // 244 · El cambio en el saldo lo explican las entradas y salidas,

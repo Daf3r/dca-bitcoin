@@ -1,0 +1,424 @@
+[
+ {
+  "nombre": "cartero-0",
+  "osos": [
+   {
+    "quien": "cartero",
+    "t": 1.2,
+    "ry": 0.8,
+    "guarda": true,
+    "pose": {
+     "anda": 0.8,
+     "zanco": 0.0
+    },
+    "manos": [
+     "caja",
+     "caja"
+    ],
+    "junto": [
+     {
+      "que": "sobre",
+      "x": 0,
+      "y": 36,
+      "z": 37,
+      "s": 0.42,
+      "rx": -0.35
+     }
+    ]
+   }
+  ],
+  "vista": {
+   "an": 150,
+   "al": 180,
+   "x": 4,
+   "y": 54,
+   "d": 420,
+   "sube": 0.08,
+   "k": 3,
+   "lente": 19,
+   "linea": 0.0014
+  }
+ },
+ {
+  "nombre": "cartero-1",
+  "osos": [
+   {
+    "quien": "cartero",
+    "t": 1.2,
+    "ry": 0.8,
+    "guarda": true,
+    "pose": {
+     "anda": 0.8,
+     "zanco": 0.125
+    },
+    "manos": [
+     "caja",
+     "caja"
+    ],
+    "junto": [
+     {
+      "que": "sobre",
+      "x": 0,
+      "y": 36,
+      "z": 37,
+      "s": 0.42,
+      "rx": -0.35
+     }
+    ]
+   }
+  ],
+  "vista": {
+   "an": 150,
+   "al": 180,
+   "x": 4,
+   "y": 54,
+   "d": 420,
+   "sube": 0.08,
+   "k": 3,
+   "lente": 19,
+   "linea": 0.0014
+  }
+ },
+ {
+  "nombre": "cartero-2",
+  "osos": [
+   {
+    "quien": "cartero",
+    "t": 1.2,
+    "ry": 0.8,
+    "guarda": true,
+    "pose": {
+     "anda": 0.8,
+     "zanco": 0.25
+    },
+    "manos": [
+     "caja",
+     "caja"
+    ],
+    "junto": [
+     {
+      "que": "sobre",
+      "x": 0,
+      "y": 36,
+      "z": 37,
+      "s": 0.42,
+      "rx": -0.35
+     }
+    ]
+   }
+  ],
+  "vista": {
+   "an": 150,
+   "al": 180,
+   "x": 4,
+   "y": 54,
+   "d": 420,
+   "sube": 0.08,
+   "k": 3,
+   "lente": 19,
+   "linea": 0.0014
+  }
+ },
+ {
+  "nombre": "cartero-3",
+  "osos": [
+   {
+    "quien": "cartero",
+    "t": 1.2,
+    "ry": 0.8,
+    "guarda": true,
+    "pose": {
+     "anda": 0.8,
+     "zanco": 0.375
+    },
+    "manos": [
+     "caja",
+     "caja"
+    ],
+    "junto": [
+     {
+      "que": "sobre",
+      "x": 0,
+      "y": 36,
+      "z": 37,
+      "s": 0.42,
+      "rx": -0.35
+     }
+    ]
+   }
+  ],
+  "vista": {
+   "an": 150,
+   "al": 180,
+   "x": 4,
+   "y": 54,
+   "d": 420,
+   "sube": 0.08,
+   "k": 3,
+   "lente": 19,
+   "linea": 0.0014
+  }
+ },
+ {
+  "nombre": "cartero-4",
+  "osos": [
+   {
+    "quien": "cartero",
+    "t": 1.2,
+    "ry": 0.8,
+    "guarda": true,
+    "pose": {
+     "anda": 0.8,
+     "zanco": 0.5
+    },
+    "manos": [
+     "caja",
+     "caja"
+    ],
+    "junto": [
+     {
+      "que": "sobre",
+      "x": 0,
+      "y": 36,
+      "z": 37,
+      "s": 0.42,
+      "rx": -0.35
+     }
+    ]
+   }
+  ],
+  "vista": {
+   "an": 150,
+   "al": 180,
+   "x": 4,
+   "y": 54,
+   "d": 420,
+   "sube": 0.08,
+   "k": 3,
+   "lente": 19,
+   "linea": 0.0014
+  }
+ },
+ {
+  "nombre": "cartero-5",
+  "osos": [
+   {
+    "quien": "cartero",
+    "t": 1.2,
+    "ry": 0.8,
+    "guarda": true,
+    "pose": {
+     "anda": 0.8,
+     "zanco": 0.625
+    },
+    "manos": [
+     "caja",
+     "caja"
+    ],
+    "junto": [
+     {
+      "que": "sobre",
+      "x": 0,
+      "y": 36,
+      "z": 37,
+      "s": 0.42,
+      "rx": -0.35
+     }
+    ]
+   }
+  ],
+  "vista": {
+   "an": 150,
+   "al": 180,
+   "x": 4,
+   "y": 54,
+   "d": 420,
+   "sube": 0.08,
+   "k": 3,
+   "lente": 19,
+   "linea": 0.0014
+  }
+ },
+ {
+  "nombre": "cartero-6",
+  "osos": [
+   {
+    "quien": "cartero",
+    "t": 1.2,
+    "ry": 0.8,
+    "guarda": true,
+    "pose": {
+     "anda": 0.8,
+     "zanco": 0.75
+    },
+    "manos": [
+     "caja",
+     "caja"
+    ],
+    "junto": [
+     {
+      "que": "sobre",
+      "x": 0,
+      "y": 36,
+      "z": 37,
+      "s": 0.42,
+      "rx": -0.35
+     }
+    ]
+   }
+  ],
+  "vista": {
+   "an": 150,
+   "al": 180,
+   "x": 4,
+   "y": 54,
+   "d": 420,
+   "sube": 0.08,
+   "k": 3,
+   "lente": 19,
+   "linea": 0.0014
+  }
+ },
+ {
+  "nombre": "cartero-7",
+  "osos": [
+   {
+    "quien": "cartero",
+    "t": 1.2,
+    "ry": 0.8,
+    "guarda": true,
+    "pose": {
+     "anda": 0.8,
+     "zanco": 0.875
+    },
+    "manos": [
+     "caja",
+     "caja"
+    ],
+    "junto": [
+     {
+      "que": "sobre",
+      "x": 0,
+      "y": 36,
+      "z": 37,
+      "s": 0.42,
+      "rx": -0.35
+     }
+    ]
+   }
+  ],
+  "vista": {
+   "an": 150,
+   "al": 180,
+   "x": 4,
+   "y": 54,
+   "d": 420,
+   "sube": 0.08,
+   "k": 3,
+   "lente": 19,
+   "linea": 0.0014
+  }
+ },
+ {
+  "nombre": "cartero-8",
+  "osos": [
+   {
+    "quien": "cartero",
+    "t": 1.2,
+    "ry": 0.22,
+    "guarda": true,
+    "pose": {
+     "mece": 0.4
+    },
+    "manos": [
+     {
+      "en": [
+       15,
+       47,
+       35
+      ],
+      "dedos": [
+       -0.25,
+       0.35,
+       0.9
+      ],
+      "palma": [
+       -1,
+       0.1,
+       0
+      ],
+      "polo": [
+       40,
+       34,
+       8
+      ]
+     },
+     {
+      "en": [
+       15,
+       47,
+       35
+      ],
+      "dedos": [
+       -0.25,
+       0.35,
+       0.9
+      ],
+      "palma": [
+       -1,
+       0.1,
+       0
+      ],
+      "polo": [
+       40,
+       34,
+       8
+      ]
+     }
+    ],
+    "junto": [
+     {
+      "que": "sobre",
+      "x": 0,
+      "y": 46,
+      "z": 43,
+      "s": 0.5,
+      "rx": -0.12
+     }
+    ]
+   }
+  ],
+  "vista": {
+   "an": 150,
+   "al": 180,
+   "x": 4,
+   "y": 54,
+   "d": 420,
+   "sube": 0.08,
+   "k": 3,
+   "lente": 19,
+   "linea": 0.0014
+  }
+ },
+ {
+  "nombre": "buzon",
+  "osos": [],
+  "vista": {
+   "an": 120,
+   "al": 120,
+   "x": 2,
+   "y": 54,
+   "d": 380,
+   "sube": 0.16,
+   "gira": 0.42,
+   "k": 4,
+   "lente": 19,
+   "linea": 0.0014,
+   "lugar": [
+    {
+     "que": "buzon"
+    }
+   ]
+  }
+ }
+]

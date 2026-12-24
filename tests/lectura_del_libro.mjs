@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import axe from 'axe-core';
 import {comprobarToque,pagina,servidor} from './segunda_base.mjs';
-import {usd,usdSigno,entero} from '../app/static/lib.js';
+import {usd,usdSigno,entero,nivelDelLago} from '../app/static/lib.js';
 
 // Las lecturas periódicas de 30 y 60 s deben ver el mismo escenario que
 // la prueba. El libro inicial del servidor tiene 52 compras y ninguna venta.
@@ -272,9 +272,24 @@ async function resultado(p) {
   assert.equal(await p.textContent('#gan-noreal'),usdSigno(f.gan));
   assert.equal(await p.textContent('#gan-inv'),usd(f.inv));
   assert.equal(await p.textContent('#gan-valor'),usd(f.gan+f.inv));
-  const partes=t.locator('.gan-parte');
-  const medir=()=>partes.evaluateAll(es=>es.map(e=>[e.dataset.lado,e.style.getPropertyValue('--trazo')]));
-  assert.deepEqual((await medir()).map(([lado])=>lado),['sube','baja']);
+  // 515 · El lago: la marca es el costo y el agua queda a la altura del cambio de valor.
+  const lago=()=>p.locator('#gan-escena').evaluate(e=>({lado:e.dataset.lado,seco:e.hasAttribute('data-seco'),nivel:+e.style.getPropertyValue('--nivel'),
+    regla:[...e.querySelectorAll('.gan-poste b')].map(b=>b.textContent)}));
+  const nivel=(gan,inv)=>{const {regla,nivel}=nivelDelLago({gan,inv});return [regla,+nivel.toFixed(4)];};
+  let l=await lago();
+  assert.deepEqual([l.lado,l.seco,l.nivel],['baja',false,nivel(f.gan,f.inv)[1]]);
+  assert.ok(l.nivel<0 && l.regla[0]===`+${nivel(f.gan,f.inv)[0]}%` && l.regla[3]===`−${nivel(f.gan,f.inv)[0]}%`,JSON.stringify(l));
+  // Con el agua quieta en su sitio, la marca queda por encima del nivel, y al revés cuando vale más.
+  const alturas=()=>p.evaluate(async()=>{
+    const e=document.querySelector('#gan-escena');
+    e.scrollIntoView({block:'center'});
+    for(let k=0;k<80 && !e.dataset.llego;k++)await new Promise(r=>setTimeout(r,50));
+    await Promise.allSettled([...e.querySelectorAll('.gan-marea')].flatMap(x=>x.getAnimations()).map(a=>a.finished));
+    const r=e.querySelector('.gan-lago').getBoundingClientRect();
+    return (e.querySelector('.gan-marea').getBoundingClientRect().top-r.top)/r.height;
+  });
+  const baja=await alturas();
+  assert.ok(Math.abs(baja-(.52-.25*l.nivel))<.01,`el agua, a la altura del valor: ${baja}`);
   await ver();
   await t.locator('summary').press('Enter');
   await cargar(p,{precio:110000,viejo:true});
@@ -282,18 +297,23 @@ async function resultado(p) {
   assert.match(await t.innerText(),/sin actualizar/i);
   assert.ok(await t.locator('details').evaluate(e=>e.open));
   assert.match(await t.innerText(),/promedio ponderado/);
+  l=await lago();
+  assert.ok(l.lado==='sube' && l.nivel>0 && l.nivel<=1 && await alturas()<.52,JSON.stringify(l));
   await ver();
   await cargar(p,{precio:null,viejo:false});
   assert.equal(await p.textContent('#gan-valor'),'—');
   assert.equal(await p.textContent('#gan-noreal'),'—');
   assert.equal(await p.textContent('#gan-total'),'—');
   assert.equal(await p.textContent('#gan-real'),usdSigno(f.realizada));
-  assert.equal((await medir())[1][0],'ausente');
+  l=await lago();
+  assert.deepEqual([l.lado,l.seco,l.regla.join('')],['',true,'']);
+  assert.ok(await t.locator('.gan-barca').isHidden(),'sin precio, la barca no dice ninguna altura');
   await ver();
   const simples=[1,2,3].map(i=>compra(i,'2026-05-0'+i,10,10000));
   await cargar(p,{compras:simples.concat(compra(4,'2026-05-04',10,10000,'venta')),precio:100000});
   assert.equal(await p.textContent('#gan-total'),'$0.00');
-  assert.deepEqual((await medir()).map(([lado])=>lado),['cero','cero']);
+  l=await lago();
+  assert.deepEqual([l.lado,l.nivel],['',0]);
   await ver();
   const largo=await cargar(p,{compras:libro,precio:240000000});
   // Forzar también la relectura en los equipos que terminan en menos de un minuto.

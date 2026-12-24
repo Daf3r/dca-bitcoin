@@ -173,43 +173,6 @@ export function cajaCasa(x, y0, s, i, u, sol = 1) {
   const [w, h, d] = CASAS[i % CASAS.length], k = u * s, ancho = (w + d * 0.62) * k;
   return { x0: x - 1.4 * k, x1: x + ancho + 1.4 * k, y0: y0 - altoTejado(i) * k, ym: y0 - h * k, y1: y0, sol };
 }
-// El tablón queda entre la calle y la fauna. La senda sube desde la
-// izquierda hasta el inicio de la primera curva y después solo gana
-// altura. Basta medir esa recta a 16 px del borde del cartel.
-export function sitioTablon(pb, { W, H, bx, by, giro, fin }) {
-  const alLado = pb.forma === 'esc' || pb.forma === 'acostado';
-  const minimo = 68, margenSenda = 16;
-  const derecha = Math.round(fin - 6);
-  const ancho = Math.round(Math.min(108, Math.max(minimo, W * .085)));
-  const [cx, cy] = giro ?? [bx, by];
-  const bajoSenda = x => {
-    const t = Math.min(1, (x - margenSenda - bx) / Math.max(1, cx - bx));
-    return Math.ceil(by + (cy - by) * t + margenSenda);
-  };
-  if (alLado) {
-    // En pantallas anchas y bajas el cartel grande tapaba la subida.
-    // Conservar el mayor tamaño posible y una zona de toque de al menos 68 × 49.
-    for (let w = ancho; w >= minimo; w--) {
-      const x = derecha - w - Math.min(16, w - minimo);
-      if (x < Math.max(pb.xFin + 10, bx + 18)) continue;
-      const alto = Math.ceil(w * .72);
-      const y = Math.max(Math.round(Math.min(H - 16, pb.yg + 19) - alto), bajoSenda(x));
-      if (y + alto <= H - (w === minimo ? 6 : 16)) return { x, y, ancho: w, alto };
-    }
-    return null;
-  }
-  // En vertical los postes se apoyan en la loma, encima de los tejados.
-  const x = derecha - ancho, alto = Math.ceil(ancho * .72);
-  let pie = pb.yg - 52;
-  if (x < bx + 18 || Math.round(pie - alto) < by + 4) return null;
-  for (const q of pb.atras) {
-    const casa = cajaCasa(q.x, q.y, q.s, q.i, pb.u, pb.sol);
-    pie = Math.min(pie, casa.y0 - 2);
-  }
-  const y = Math.round(pie - alto);
-  return y >= bajoSenda(x) ? { x, y, ancho, alto } : null;
-}
-
 // 232 · La cubierta, la torre y los escalones caben en las mismas 30 unidades que
 // se reservan en la calle. Con la luz al otro lado se refleja la pieza completa.
 const ANCHO_IGLESIA = 30;

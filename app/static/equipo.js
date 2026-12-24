@@ -6,6 +6,7 @@ import { lugarDeParada, trajeDeRuta } from './arte-paradas.js';
 import { lugares } from './rumbo.js';
 import { abrirRuta } from './ruta.js';
 import { abrirLente } from './movimiento.js';
+import { companero, fijarCompanero, tresD } from './tresd.js';
 
 const prendas={
   senda:'Sombrero de camino', faro:'Impermeable de farero', molino:'Delantal del molino',
@@ -94,8 +95,26 @@ function probar(traje) {
   $('eq-auto').hidden=!eleccion;
 }
 
+// (511) Quién sube contigo: perro, gato o búho. Se elige por aparato y se ve al momento, en el valle en 3D.
+const NOTAS={
+  '':'Solo la mochila y la vara.',
+  perro:'Va detrás y se sienta cuando el guía descansa.',
+  gato:'Viaja en la mochila, sin caminar un paso.',
+  buho:'Llega al anochecer y se posa en la vara.',
+};
+const suben=$('eq-companero');
+function conCompanero() {
+  const quien=companero();
+  suben.hidden=!tresD();
+  suben.querySelector(`input[value="${quien}"]`).checked=true;
+  $('eq-compa-nota').textContent=NOTAS[quien];
+  retrato.dataset.sube=suben.hidden?'':quien;
+}
+suben.addEventListener('change',e=>{ fijarCompanero(e.target.value); conCompanero(); });
+
 $('t-equipo').addEventListener('click',()=>{
   if (ventana.open) return;
+  conCompanero();
   perchas.replaceChildren();
   for (const [traje] of catalogo) {
     const b=document.createElement('button');
@@ -234,7 +253,7 @@ function retratar(traje) {
   nuevo.dataset.traje=traje;
   nuevo.append(tira);
   let lugar=retrato.querySelector('.eq-lugar');
-  if (!lugar) { retrato.innerHTML='<div class="eq-lugar"></div>'; lugar=retrato.firstElementChild; }
+  if (!lugar) { retrato.innerHTML='<div class="eq-lugar"><i class="eq-sube"></i></div>'; lugar=retrato.firstElementChild; }
   lugar.append(nuevo);
   const entra=()=>{
     if (!nuevo.isConnected || nuevo.hasAttribute('data-listo')) return;

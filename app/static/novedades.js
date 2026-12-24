@@ -1,5 +1,5 @@
 import { btc, entero, fechaCorta, novedades, pct, usdMovimiento, usd, usdSigno } from './lib.js';
-import { ofrecerAvisos } from './cuenta.js';
+import { ofrecerAvisos, traeCarta } from './cuenta.js';
 import { revisarVisita } from './visita-local.js';
 import { enTV } from './tv.js';
 import { osito } from './ositos.js';
@@ -45,11 +45,17 @@ export function pintarNovedades() {
     dt.textContent = k; dd.textContent = v;
     dl.append(dt, dd);
   }
+  // (514) La bienvenida se abre sola; lo que pasó desde la última visita lo trae el cartero.
+  if (n.primera) abrirNovedades(true);
+  else traeCarta({ id: `visita-${R.items.at(-1)?.id}`, titulo: $('nov-titulo').textContent, abre: () => abrirNovedades(false) });
+}
+function abrirNovedades(primera) {
+  if (dNov.open) return;
   // (Campamento 26) La primera vez, los tres saludan arriba del título. Si con el dibujo la bienvenida no cabe en la pantalla (320 px de
   // ancho, letra grande), se quita: «Entendido» nunca queda fuera. Se mide una vez, al abrir.
   const osos = $('nov-osos');
-  osos.innerHTML = n.primera ? osito('saludan', { tam: 84, cumple: cumpleDeHoy() }) : '';
-  osos.hidden = !n.primera;
+  osos.innerHTML = primera ? osito('saludan', { tam: 84, cumple: cumpleDeHoy() }) : '';
+  osos.hidden = !primera;
   dNov.showModal();
   if (!osos.hidden && dNov.scrollHeight > dNov.clientHeight + 1) { osos.hidden = true; osos.textContent = ''; }
 }

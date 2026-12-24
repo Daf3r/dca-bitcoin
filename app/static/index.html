@@ -97,6 +97,7 @@
 <link rel="modulepreload" href="/hoja.js">
 <link rel="modulepreload" href="/reportes.js">
 <link rel="modulepreload" href="/celebracion.js">
+<link rel="modulepreload" href="/recibo.js">
 <link rel="modulepreload" href="/novedades.js">
 <link rel="modulepreload" href="/visita-local.js">
 <link rel="modulepreload" href="/csv.js">
@@ -349,24 +350,6 @@
   <button id="m-agua" type="button" aria-label="Hacer saltar un pez en el lago" title="Tocar el agua" hidden></button>
   <span class="sr" id="m-salto" role="status"></span>
   <button id="m-pueblo" type="button" aria-label="Pasear por el pueblo" title="Pasear por el pueblo" aria-haspopup="dialog" hidden></button>
-  <button id="m-retrato" type="button" aria-label="Abrir las estampas de Reed Richards y Victor von Doom" title="Estampas del valle" aria-haspopup="dialog" hidden>
-    <svg viewBox="0 0 100 72" aria-hidden="true">
-      <ellipse cx="50" cy="67" rx="49" ry="4.5" fill="#142426" opacity=".38"/>
-      <path fill="#522f25" d="M14 38h9v30h-9zm64 0h9v30h-9z"/>
-      <path fill="#b76c38" d="M15 43h3v23h-3zm64 0h3v23h-3z"/>
-      <rect x="6" y="12" width="88" height="47" rx="3" fill="#713822"/>
-      <rect x="8" y="14" width="84" height="42" rx="2" fill="#c08243"/>
-      <path fill="#482e2c" d="m0 17 15-10h70l15 10v3H0z"/>
-      <path fill="#1c6152" d="M0 16 15 5h70l15 11Z"/>
-      <path fill="none" stroke="#69a97c" stroke-width="2" d="M7 14 16 6h68l10 8"/>
-      <path fill="#f6bd64" d="M1 16h98v2H1zM7 54h86v2H7z"/>
-      <path fill="#693f23" d="m50 1 11 9-11 12-11-12Z"/>
-      <path fill="#ffe69b" d="m50 3 2 6 6 1-6 2-2 6-2-6-6-2 6-1Z"/>
-      <path fill="#428657" d="M3 68l-3-8 8 4 1-8 5 8 6-2-3 6Zm76 0 6-7 3 2 5-8 1 8 6-3-4 8Z"/>
-      <path fill="#ffd05a" d="M7 60h4v4H7zm84-1h4v4h-4z"/>
-    </svg>
-    <i class="lamina-polar" aria-hidden="true"></i><i class="lamina-pardo" aria-hidden="true"></i>
-  </button>
   <button id="m-fauna" type="button" aria-label="Abrir el cuaderno de campo" aria-haspopup="dialog" hidden></button>
   <!-- Modo pantalla grande (tv.js): solo se ve con html[data-tv]. Cada tarjeta se coloca donde no tapa el sendero, «Tú», los rótulos ni el
        saldo (campamento 21B: se mide lo dibujado y se elige el primer sitio libre; si no cabe en ninguno, no sale). -->
@@ -473,6 +456,11 @@
   <!-- Formas grises donde irá cada cosa mientras llegan los datos (pintar.js las quita). -->
   <div class="sk-cards" id="sk-cards" aria-hidden="true" data-p="resumen"><i></i><i></i><i></i></div>
 
+
+  <aside id="buzon" aria-labelledby="bz-t" data-p="resumen" hidden>
+    <i class="bz-foto" aria-hidden="true"></i>
+    <div><h2 id="bz-t">El cartero dejó una carta</h2><ul id="bz-lista"></ul></div>
+  </aside>
 
   <section class="tramo" id="tramo" aria-labelledby="t-tramo" hidden data-p="resumen">
     <!-- (502) La montaña de la foto, con el camino encendido hasta donde va el tramo: la misma del mapa de metas (arte-ruta.js). -->
@@ -903,25 +891,33 @@
   </section>
 
     <article class="rep rep-ganancia" id="rep-ganancia" aria-labelledby="t-ganancia" hidden>
+      <div class="gan-cuerpo">
       <h3 id="t-ganancia">Resultado</h3>
       <dl class="gan-lista">
-        <div class="gan-total"><dt><span id="gan-tipo"></span>
-          <i class="gan-escriba" aria-hidden="true"></i>
-        </dt><dd id="gan-total"></dd></div>
-        <div class="gan-parte"><dt>Ventas y gastos <small data-libro="lo que ya se vendió">lo que ya vendiste</small></dt><dd id="gan-real"></dd></div>
-        <div class="gan-parte"><dt>Cambio de valor <small data-libro="lo que el libro aún tiene">lo que aún tienes</small></dt><dd id="gan-noreal"></dd></div>
+        <div class="gan-total"><dt id="gan-tipo"></dt><dd id="gan-total"></dd></div>
+        <div class="gan-parte gan-barquita"><dt>Cambio de valor <small data-libro="lo que el libro aún tiene">lo que aún tienes</small></dt><dd><span id="gan-noreal"></span> <small id="gan-pct"></small></dd></div>
+        <div class="gan-parte gan-balde"><dt>Ventas y gastos <small data-libro="lo que ya se vendió">lo que ya vendiste</small></dt><dd id="gan-real"></dd></div>
       </dl>
-      <dl class="gan-base">
-        <div><dt>Costo del saldo</dt><dd id="gan-inv"></dd></div>
-        <div><dt>Valor actual</dt><dd id="gan-valor"></dd></div>
-      </dl>
+      <!-- El lago (515): la marca del poste es lo que costó el saldo y el agua llega hasta lo que vale hoy. -->
+      <div class="gan-escena" id="gan-escena">
+        <div class="gan-lago" aria-hidden="true">
+          <div class="gan-marea"><i class="gan-agua gan-atras"></i><i class="gan-barca"><i></i></i><i class="gan-agua"></i><i class="gan-pez"></i><i class="gan-pez"></i></div>
+          <i class="gan-rincon"></i>
+          <div class="gan-poste"><i class="gan-franja"></i><b></b><b></b><b></b><b></b></div>
+        </div>
+        <dl class="gan-base">
+          <div class="gan-marca"><dt>Costo del saldo</dt><dd id="gan-inv"></dd></div>
+          <div class="gan-nivel"><dt>Valor actual</dt><dd id="gan-valor"></dd></div>
+        </dl>
+      </div>
       <p class="gan-aviso" id="gan-aviso" hidden></p>
       <details class="gan-ayuda">
         <summary>Cómo se calcula</summary>
         <p>El resultado suma dos partes. La realizada resta el costo de los sats vendidos al importe recibido. Un gasto cuenta como venta.</p>
-        <p>La parte sin realizar compara el valor del saldo con su costo promedio ponderado. Las dos barras parten del centro y usan la misma escala.</p>
+        <p>La parte sin realizar compara el valor del saldo con su costo promedio ponderado. En el lago, la marca dorada es ese costo y el agua llega hasta el valor de hoy; la regla del poste va en porcentaje.</p>
         <p>Sin impuestos. El redondeo se hace al mostrar cada cifra.</p>
       </details>
+      </div>
     </article>
 
   <!-- Tres puertas iguales. Las dos primeras abren su tarjeta aquí debajo (pestanas.js: abrirPuerta); la tercera, el Observatorio. -->
@@ -2368,6 +2364,14 @@
     </div>
     <button type="button" class="eq-paseo" id="eq-prendas" aria-haspopup="dialog">Guardarropa de temporada</button>
     <div id="eq-perchas" role="group" aria-label="Probar trajes"></div>
+    <fieldset id="eq-companero" hidden>
+      <legend data-libro="¿Quién sube con el guía?">¿Quién sube contigo?</legend>
+      <label><input type="radio" name="eq-companero" value=""><i aria-hidden="true"></i><span>Nadie</span></label>
+      <label><input type="radio" name="eq-companero" value="perro"><i aria-hidden="true"></i><span>Perro</span></label>
+      <label><input type="radio" name="eq-companero" value="gato"><i aria-hidden="true"></i><span>Gato</span></label>
+      <label><input type="radio" name="eq-companero" value="buho"><i aria-hidden="true"></i><span>Búho</span></label>
+      <p id="eq-compa-nota" role="status"></p>
+    </fieldset>
     <div class="eq-opciones">
       <button type="button" id="eq-usar" hidden>Vestir al guía</button>
       <button type="button" id="eq-pista" hidden></button>

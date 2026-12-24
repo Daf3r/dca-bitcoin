@@ -55,6 +55,8 @@ FOTOS = {
     # El puente de «Pulso de la red», sin el sol ni la luna (quedan a la derecha del corte): el astro lo pone la app, con la fase de esa noche.
     'via-dia': (80, 1, 1, (0, 0, 1254, 760)), 'via-tarde': (80, 1.04, 1, (0, 0, 1254, 760)), 'via-noche': (80, 1.14, 1.02, (0, 0, 1254, 760)),
     **{f'mas-{k}-{h}': (74, {'dia': 1, 'tarde': 1.04, 'noche': 1.14}[h], 1, None) for k in ('bajo', 'alto') for h in ('dia', 'tarde', 'noche')},
+    # El lago de «Resultado» (515).
+    'lago-dia': (70, 1, 1.02, None), 'lago-tarde': (70, 1.04, 1, None), 'lago-noche': (70, 1.16, 1.02, None),
     # «Año por año» (464): el prado junto al lago; los pinos van aparte.
     'prado-dia': (76, 1, 1, None), 'prado-tarde': (76, 1.04, 1, None), 'prado-noche': (76, 1.14, 1.02, None),
     # Fondos de pantalla (fondos.json): van a tamaño completo porque se descargan.
@@ -386,3 +388,66 @@ if os.path.exists(os.path.join(sys.argv[1], 'correo-0.png')):
         tira.paste(Image.open(os.path.join(sys.argv[1], f'correo-{n}.png')).convert('RGBA').resize((200, 240), Image.LANCZOS), (n * 200, 0))
     tira.save(os.path.join(APP, 'foto-correo.webp'), quality=82, alpha_quality=92, method=6)
     print('correo', tira.size)
+
+# (513) La panadera y su caja registradora (caja.json, con `retratos.mjs`): esperando y con la manivela abajo, en una tira.
+if os.path.exists(os.path.join(sys.argv[1], 'caja-0.png')):
+    tira = Image.new('RGBA', (2 * 720, 464))
+    for n in range(2):
+        tira.paste(Image.open(os.path.join(sys.argv[1], f'caja-{n}.png')).convert('RGBA').crop((0, 100, 819, 628)).resize((720, 464), Image.LANCZOS), (n * 720, 0))
+    tira.save(os.path.join(APP, 'foto-caja.webp'), quality=84, alpha_quality=92, method=6)
+    print('caja', tira.size)
+
+# (511) Quién sube contigo (companeros.json, con `retratos.mjs`): el perro, el gato y el búho, en una tira.
+if os.path.exists(os.path.join(sys.argv[1], 'compa-perro.png')):
+    tira = Image.new('RGBA', (3 * 220, 220))
+    for n, q in enumerate(('perro', 'gato', 'buho')):
+        tira.paste(Image.open(os.path.join(sys.argv[1], f'compa-{q}.png')).convert('RGBA').resize((220, 220), Image.LANCZOS), (n * 220, 0))
+    tira.save(os.path.join(APP, 'foto-companeros.webp'), quality=84, alpha_quality=92, method=6)
+    print('companeros', tira.size)
+    alforja = Image.open(os.path.join(sys.argv[1], 'compa-alforja.png')).convert('RGBA')
+    alforja.save(os.path.join(APP, 'foto-alforja.webp'), quality=86, alpha_quality=92, method=6)
+    print('alforja', alforja.size)
+
+# (514) El cartero trae un aviso y su buzón (cartero.json, con `retratos.mjs`): ocho cuadros de paso y, en el último, enseña el sobre.
+if os.path.exists(os.path.join(sys.argv[1], 'cartero-0.png')):
+    tira = Image.new('RGBA', (9 * 270, 324))
+    for n in range(9):
+        tira.paste(Image.open(os.path.join(sys.argv[1], f'cartero-{n}.png')).convert('RGBA').resize((270, 324), Image.LANCZOS), (n * 270, 0))
+    tira.save(os.path.join(APP, 'foto-cartero.webp'), quality=82, alpha_quality=92, method=6)
+    Image.open(os.path.join(sys.argv[1], 'buzon.png')).convert('RGBA').resize((240, 240), Image.LANCZOS).save(os.path.join(APP, 'foto-buzon.webp'), quality=86, alpha_quality=94, method=6)
+    print('cartero', tira.size)
+
+# (515) Lo que va sobre el lago de «Resultado» (marea.json, con `retratos.mjs`): el agua se repite a lo ancho y es un poco transparente arriba, donde
+# se ve el casco; lo demás va en tiras de tres horas (día, tarde y noche).
+if os.path.exists(os.path.join(sys.argv[1], 'agua-0-dia.png')):
+    def pieza(nombre):
+        return Image.open(os.path.join(sys.argv[1], f'{nombre}.png')).convert('RGBA')
+
+    HORAS3 = ('dia', 'tarde', 'noche')
+    for h in HORAS3:
+        for v in (0, 1):
+            foto = pieza(f'agua-{v}-{h}').resize((640, 480), Image.LANCZOS)
+            velo = Image.new('L', (1, 480))
+            velo.putdata([round(255 * min(1, .8 + .2 * max(0, y - 70) / 60)) if v == 0 else 255 for y in range(480)])
+            foto.putalpha(ImageChops.multiply(foto.getchannel('A'), velo.resize((640, 480))))
+            foto.save(os.path.join(APP, f'foto-marea-{"atras" if v else "frente"}-{h}.webp'), quality=72, alpha_quality=80, method=6)
+    for nombre, an, al, calidad in (('poste', 260, 800, 82), ('barca', 640, 466, 84), ('barca-navidad', 640, 466, 84), ('rincon', 480, 240, 80), ('pez', 132, 92, 82)):
+        tira = Image.new('RGBA', (3 * an, al))
+        for n, h in enumerate(HORAS3):
+            tira.paste(pieza(f'{nombre}-{h}').resize((an, al), Image.LANCZOS), (n * an, 0))
+        if nombre in ('rincon', 'pez'):  # están bajo el agua: toman un poco de su color
+            for n, c in enumerate(('#0d6f8a', '#4a4488', '#173a72')):
+                sitio = (n * an, 0, (n + 1) * an, al)
+                parte = tira.crop(sitio)
+                agua = Image.blend(parte.convert('RGB'), Image.new('RGB', parte.size, c), .3 if nombre == 'rincon' else .12).convert('RGBA')
+                velo = parte.getchannel('A')
+                if nombre == 'rincon':  # la arena se pierde hacia la derecha
+                    orilla = Image.new('L', (an, 1))
+                    orilla.putdata([round(255 * min(1, max(0, (an - x) / an - .02) / .34)) for x in range(an)])
+                    velo = ImageChops.multiply(velo, orilla.resize((an, al)))
+                agua.putalpha(velo)
+                tira.paste(agua, sitio)
+        tira.save(os.path.join(APP, f'foto-marea-{nombre}.webp'), quality=calidad, alpha_quality=92, method=6)
+    for nombre, tamano in (('balde', (120, 148)), ('barquita', (216, 92))):
+        pieza(nombre).resize(tamano, Image.LANCZOS).save(os.path.join(APP, f'foto-marea-{nombre}.webp'), quality=84, alpha_quality=92, method=6)
+    print('el lago de «Resultado»')

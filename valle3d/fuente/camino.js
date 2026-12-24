@@ -1,7 +1,7 @@
-// Lo que va tallado en la montaña: el camino encendido hasta «Tú», sus faroles, el río con el salto, los refugios y el observatorio.
+// Lo que va tallado en la montaña: el camino encendido hasta «Tú» (sus faroles, en faroles.js), el río con el salto, los refugios y el observatorio.
 import * as T from 'three';
 import { LUZ, mate, NIEBLA, RUIDO, U } from './materiales.js';
-import { altura, camino, lejosDelCamino, rellanos, rioAlto, rioBajo, arroyo, largos, AGUA } from './terreno.js';
+import { altura, camino, rellanos, rioAlto, rioBajo, arroyo, AGUA } from './terreno.js';
 import { Modelo, mezcla, paso, semilla } from './util.js';
 import { UA } from './agua.js';
 
@@ -63,28 +63,6 @@ export function caminoEncendido() {
   falta.setIndex(ix);
   falta.setAttribute('color', new T.BufferAttribute(new Float32Array(p.count * 3).fill(0.82), 3));
   G.add(new T.Mesh(falta, mate({}, { cabezaV: 'varying float vPaso;', vertice: 'vPaso = uv.y;', cabeza: 'varying float vPaso; uniform float uTu;', color: 'if (vPaso < uTu + 2.6) discard;' })));
-  // Mojones a los dos lados; los de lo recorrido llevan luz.
-  const poste = new Modelo().cil(0.12, 0.075, 1.75, '#2c3d4d', { y: -0.1, n: 6 }).cil(0.17, 0.17, 0.07, '#22303d', { y: 0.8, n: 6 }).geometria(), foco = new T.SphereGeometry(0.19, 8, 6).translate(0, 0.98, 0), en = [], M = new T.Matrix4();
-  for (let i = 3; i < camino.length - 2; i += 6) for (const l of [-1, 1]) {
-    const q = camino[i], x = q.p.x + q.w.x * 1.38 * l, z = q.p.z + q.w.z * 1.38 * l;
-    // En la arista, donde el suelo se escapa, no hay mojón.
-    if (altura(x, z) > q.p.y - 0.75 && lejosDelCamino(x, z) > 1.25) en.push([x, q.p.y + q.k * 1.38 * l * 0.9, z, largos[i]]);
-  }
-  const P = new T.InstancedMesh(poste, mate(), en.length), L = new T.InstancedMesh(foco, brillo({ dia: '#ffe2a6', noche: '#ffc062', fuerza: 1.5 }), en.length);
-  en.forEach(([x, y, z], i) => {
-    M.makeTranslation(x, y, z);
-    P.setMatrixAt(i, M);
-    L.setMatrixAt(i, M);
-  });
-  P.castShadow = true;
-  P.frustumCulled = L.frustumCulled = false;
-  const H = halos(en.map(([x, y, z]) => [x, y + 0.98, z, 2.1]), '#ff9a3c', 0.42);
-  G.add(P, L, H);
-  /** Enciende hasta `s` metros: la brasa, los mojones y su halo. */
-  G.userData.hasta = (s) => {
-    U.uTu.value = s;
-    L.count = H.geometry.instanceCount = en.filter((e) => e[3] <= s).length;
-  };
   return G;
 }
 

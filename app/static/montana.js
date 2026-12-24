@@ -11,7 +11,7 @@ import { sinMovimiento, conAmbiente, quietudCalle, modoCalle, tallerCalle } from
 import { volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, nubeDeLluvia, arcoiris, huellaClima, arbolHonor, monedaB, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
-import { sitiosPueblo, lugaresPueblo, sitioTablon, altoAtrio, animalesPlaza, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
+import { sitiosPueblo, lugaresPueblo, altoAtrio, animalesPlaza, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
 import { OSOS, osos, sitioOsos, piesOsos, dentroDe, interiorPorFilas, osoTu, planosCarpa, CAJA_TU, K_OSO, PUNTAS_ESTIRA, PUNTAS_SOMBRERO, zetas, CAJA_ZETAS, plantado, etapaOsoNieve } from './arte-osos.js';
 import { escalaValle, formaValle, sitiosValle, sitiosLadera, sitiosDeRoca, roquedo, canton, milpa, sitiosMilpa, caminoReal, arbolPrimerDia, cajasArbol, alBordeDelPueblo, quebrada, pasoDelAgua, tule, vidaLago, orillaLago, lucesValle, piscuchas, hilosPiscuchas, grabadoLuna, marDeNiebla, potrero, bandadas, zompopos, relampago, sitioRayo, alturaVolcanes } from './arte-valle.js';
 const f1 = (n) => n.toFixed(1);
@@ -1855,32 +1855,15 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
     if (lagoG) lagoG.style.setProperty('--gz-x', lagoG.dataset.gz);
     if ((tocable || ambiente) && !pelicula) {
       const bordePlaza = Math.max(pb.xFin, pb.x0 + 48);
-      let sitio = sitioFauna(W, H, lg, bordePlaza);
-      const tablon = host.parentElement?.querySelector('#m-retrato');
-      const colocarTablon = x => sitioTablon(pb, { W, H, bx, by, giro: tramos[0], fin: Math.min(lg.cx - lg.rx, x) });
-      let cartel = tablon && tocable ? colocarTablon(sitio.x) : null;
-      // Si la curva baja hasta la orilla, acercar la fauna al agua.
-      // Solo cambia de sitio cuando ambos accesos caben separados.
-      if (tablon && tocable && !cartel && sitio.alLado && pb.forma === 'esc') {
-        const compacto = sitioFauna(W, H, lg, bordePlaza, true);
-        cartel = colocarTablon(compacto.x);
-        if (cartel) sitio = compacto;
-      }
+      const sitio = sitioFauna(W, H, lg, bordePlaza);
       dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1, estado.papel);
       visitaFauna(host, sitio);
-      // El tablón queda en el llano, fuera de las zonas de toque de la plaza,
-      // el lago y la fauna. No se monta dentro de la película ni en la tele.
-      if (tablon && tocable) {
+      if (tocable) {
         estado.orillas = {
           W, H, sy:c.sy, by, techo, ladoV, acostado:valle.forma === 'acostado',
           via:hayVia ? via.via : Math.min(by-15,c.sy+H*.3), trenK:hayVia ? via.k : 0,
         };
         host.dispatchEvent(new CustomEvent('libro:relieve', { detail: estado.orillas }));
-        tablon.hidden = !cartel;
-        if (cartel) {
-          const { x, y, ancho, alto } = cartel;
-          Object.assign(tablon.style,{left:`${x}px`,top:`${y}px`,width:`${ancho}px`,height:`${alto}px`});
-        }
       }
     }
     // Medir juntos el nombre y los asientos. La placa de Tú se reserva

@@ -2619,7 +2619,7 @@ html[data-tv]:not([data-tv-activo]) { cursor: none; }
 @media (max-width: 379px) { :root { --tarjeta-relleno: 16px; } }
 /* @fin-apertura */
 :is(.tramo, .ubicacion, .capsulas, .esta-semana, .rep-curiosas, .rep-ganancia, .spd, .comienzo, .red) { padding: var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); }
-:is(.tramo > .tr-k, .ubicacion > h2, .capsulas > .sec-cab > h2, .rep-const > h3, .rep-curiosas > h3, .rep-ganancia > h3, .red-cab h2) {
+:is(.tramo > .tr-k, .ubicacion > h2, .capsulas > .sec-cab > h2, .rep-const > h3, .rep-curiosas > h3, .rep-ganancia h3, .red-cab h2) {
   font: 600 1.25rem/1.25 var(--serif); letter-spacing: -0.01em; color: var(--txt);
 }
 
@@ -7108,51 +7108,108 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-fiesta-hito] .
 /* Una pasada sobre Resumen, Gráficos, Historia y Movimientos, a partir de capturas reales en todos los tamaños. Nada cambia de sitio
    en la escena; aquí solo hay composición: quién va junto a quién y qué se lee primero. El detalle, en docs/campamentos/71. */
 
-/* 243 · El saldo, las ventas y los gastos. Cada banda parte del
-   mismo cero. Un resultado que se redondea a cero no toma color. */
-.rep-ganancia { background-color: var(--s1); min-width: 0; position:relative; container-type:inline-size; }
+/* 515 · «Resultado» es un lago. La marca dorada del poste es lo que costó el saldo; el agua llega hasta lo que vale hoy y la barca de los osos
+   flota ahí. Todo se mide con el alto del lago: una unidad de `marea.json` son .25cqh y la regla mide 25cqh a cada lado de la marca. */
+.rep-ganancia { background-color: var(--s1); min-width: 0; position:relative; container:resultado / inline-size; }
 .rep-ganancia[hidden] { display: none; }
 .gan-lista,.gan-base { margin:0; }
-.rep-ganancia :is(dt,dt small) { color:var(--txt2); }
-.rep-ganancia dt small { display:block; color:var(--txt3); font-size:.8125rem; line-height:1.35; }
+/* El lago va justo después del total; donde la tarjeta es ancha, a su derecha y entero. */
+.gan-cuerpo { display:flex; flex-direction:column; }
+.gan-lista { display:contents; }
+.gan-escena { order:1; }
+.gan-parte,.gan-cuerpo > :is(p,details) { order:2; }
+.gan-lista :is(dt,dt small) { color:var(--txt2); }
+.gan-lista :is(dt,dd) small { display:block; color:var(--txt3); font-size:.8125rem; font-weight:500; line-height:1.35; }
 .rep-ganancia dd { margin:0; font-weight:680; font-variant-numeric:tabular-nums; font-size:min(1.06rem,var(--cifra)); white-space:nowrap; }
-.gan-escriba { position:absolute; right:1%; top:-1.9rem; width:min(18%,4.1rem); aspect-ratio:239/360; background:url("oso-lee.webp") 50% 0/contain no-repeat; }
-html[data-navidad] .gan-escriba { background-image:url("oso-lee-navidad.webp"); }
-.gan-total { position:relative; padding:1px 0 13px; }
-.gan-total dt { font-size:.91rem; padding-inline-end:27%; }
-.gan-total dd { margin-top:.18rem; font:400 min(clamp(1.9rem,9vw,2.5rem), var(--cifra),14cqi)/1.08 var(--serif); letter-spacing:-.02em; }
-.rep-ganancia[data-largo] .gan-escriba { width:min(16%,3.4rem); top:-1.75rem; }
-.rep-ganancia[data-largo] .gan-total dd { margin-top:.7rem; }
-.gan-parte,.gan-base div { display:flex; flex-wrap:wrap; gap:3px 8px; align-items:baseline; justify-content:space-between; }
-.gan-parte { position:relative; padding:10px 0 17px; }
-.gan-parte:not([data-lado=ausente])::before,.gan-parte:not([data-lado=ausente])::after { content:""; position:absolute; bottom:1px; height:6px; border-radius:99px; }
-.gan-parte::before { inset-inline:0; background:linear-gradient(to right,transparent calc(50% - 1px),var(--txt2) 0 calc(50% + 1px),transparent 0),var(--s3); }
-.gan-parte::after { width:max(2px,var(--trazo)); }
-.gan-parte[data-lado=sube]::after { background:var(--sube); left:50%; }
-.gan-parte[data-lado=baja]::after { background:var(--baja); right:50%; }
-.gan-parte[data-lado=cero]::after { width:8px; height:8px; left:calc(50% - 4px); bottom:0; background:var(--txt2); }
-.gan-base { display:grid; gap:5px 1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,8em),1fr)); margin-top:18px; background:color-mix(in srgb,var(--s2) 68%,transparent); padding:.7rem .8rem; border-radius:14px; }
-.gan-base div { display:grid; justify-content:start; gap:2px; min-width:0; container-type:inline-size; }
-.gan-base dt { font-size:.855rem; }
-.gan-base dd { font-size:min(1rem,var(--cifra)); }
-@container (max-width: 15em) {
-  .gan-parte { display:grid; justify-content:start; }
-  .gan-base { gap:.7em; }
+.gan-total { padding:1px 0 12px; }
+.gan-total dt { font-size:.91rem; }
+.gan-total dd { margin-top:.12rem; font:400 min(clamp(1.9rem,9vw,2.5rem), var(--cifra),14cqi)/1.08 var(--serif); letter-spacing:-.02em; }
+.gan-parte { display:flex; flex-wrap:wrap; gap:3px 8px; align-items:center; justify-content:space-between; padding:11px 0; border-top:1px solid var(--s3); }
+.gan-parte dt { display:grid; grid-template-columns:auto 1fr; column-gap:12px; align-items:center; }
+.gan-parte dt small { grid-column:2; }
+.gan-parte dt::before { content:""; grid-row:1 / 3; width:46px; height:40px; background:url("foto-marea-barquita.webp") 50% 60% / contain no-repeat; }
+.gan-balde dt::before { background-image:url("foto-marea-balde.webp"); background-position:50% 50%; }
+.gan-parte dd { margin-left:auto; text-align:right; font-size:min(1.06rem,12cqi); }
+.gan-escena { position:relative; margin:4px 0 14px; --n:0; --x:43cqw; --hora:0%; --hondo:#003c65; }
+.gan-lago,.gan-base { container:lago / size; border-radius:18px; overflow:hidden; }
+.gan-lago { position:relative; isolation:isolate; height:clamp(300px,84cqi,420px); background:#6fcfd3 url("foto-lago-dia.webp") 62% 0 / cover no-repeat; }
+.gan-escena[data-llego], html:not([data-efectos="todos"]) .gan-escena { --n:var(--nivel,0); }
+.gan-lago i { display:block; }
+.gan-marea, .gan-nivel { transform:translateY(calc(var(--n) * -25cqh)); }
+.gan-marea { position:absolute; inset:52cqh 0 auto; height:74cqh; }
+.gan-marea::after { content:""; position:absolute; inset:65cqh 0 -35cqh; background:var(--hondo); z-index:3; }
+.gan-agua { position:absolute; z-index:2; left:0; top:-7.5cqh; height:75cqh; width:calc(100cqw + 100cqh); background:url("foto-marea-frente-dia.webp") 0 0 / 100cqh 75cqh repeat-x; }
+.gan-atras { z-index:0; top:-10.4cqh; background-image:url("foto-marea-atras-dia.webp"); left:-100cqh; width:calc(100cqw + 200cqh); }
+.gan-barca { position:absolute; z-index:1; left:calc(var(--x) + 5cqh); right:0; bottom:calc(100% - 7cqh); margin-inline:auto; width:min(100% - var(--x) - 2cqh,65cqh); aspect-ratio:640 / 466; }
+.gan-barca i { height:100%; background:url("foto-marea-barca.webp") var(--hora) 0 / 300% 100% no-repeat; transform-origin:52% 84%; }
+html[data-navidad] .gan-barca i { background-image:url("foto-marea-barca-navidad.webp"); }
+.gan-pez { position:absolute; z-index:4; left:calc(var(--x) + 14cqh); top:30cqh; width:13cqh; aspect-ratio:132 / 92; background:url("foto-marea-pez.webp") var(--hora) 0 / 300% 100% no-repeat; }
+.gan-pez + .gan-pez { left:16%; top:34cqh; width:8.4cqh; scale:-1 1; }
+.gan-escena[data-lado="baja"] .gan-pez { top:20cqh; }
+.gan-escena[data-lado="baja"] .gan-pez + .gan-pez { top:13cqh; }
+.gan-rincon { position:absolute; left:0; bottom:0; width:46cqh; aspect-ratio:2; background:url("foto-marea-rincon.webp") var(--hora) 0 / 300% 100% no-repeat; }
+.gan-poste { position:absolute; left:var(--x); top:0; width:32.5cqh; height:100%; margin-left:-16.25cqh; background:url("foto-marea-poste.webp") var(--hora) 0 / 300% 100% no-repeat; }
+.gan-poste b { position:absolute; right:calc(50% - 4.6cqh); top:27cqh; translate:0 -50%; color:#1d3140; font:680 max(3cqh,10.5px)/1 var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
+.gan-poste b:nth-of-type(2) { top:39.5cqh; }
+.gan-poste b:nth-of-type(3) { top:64.5cqh; }
+.gan-poste b:nth-of-type(4) { top:77cqh; }
+/* La franja del poste: de la marca al agua. */
+.gan-franja { position:absolute; left:calc(50% - 8.3cqh); top:27cqh; width:1.8cqh; height:25cqh; border-radius:9px; background:#1b7f4f; transform-origin:50% 100%; transform:scaleY(max(0,var(--n))); }
+.gan-escena[data-lado="baja"] .gan-franja { top:52cqh; background:#b4402c; transform-origin:50% 0; transform:scaleY(max(0,-1 * var(--n))); }
+.gan-escena[data-seco] :is(.gan-barca,.gan-franja) { visibility:hidden; }
+.gan-base { position:absolute; inset:0; }
+.gan-base dt { font-size:.8125rem; font-weight:560; line-height:1.25; }
+.gan-marca { position:absolute; right:calc(100% - var(--x) + 9.6cqh); top:52cqh; translate:0 -50%; max-width:calc(var(--x) - 9.6cqh - 5px); padding:6px 8px 7px; border-radius:9px; background:#fff1d6; color:#1d3140; box-shadow:0 2px 0 #a4683e,0 6px 14px #0a28384d; }
+.gan-marca::after { content:""; position:absolute; left:calc(100% - 1px); top:50%; translate:0 -50%; border:7px solid transparent; border-left:9px solid #fff1d6; border-right:0; }
+.gan-marca dd { font-size:min(1.06rem,(var(--x) - 9.6cqh - 23px) * 1.72 / var(--letras,9)); }
+.gan-nivel { position:absolute; left:calc(var(--x) + 9cqh); right:6px; top:59.6cqh; text-align:center; color:#fff; }
+.gan-nivel::before { content:""; position:absolute; z-index:-1; left:50%; top:50%; width:max(100%,170px); height:220%; translate:-50% -50%; background:radial-gradient(closest-side,color-mix(in srgb,var(--hondo) 56%,transparent) 45%,transparent); }
+.gan-nivel dd { font-size:min(1.06rem,(100cqw - var(--x) - 9cqh - 10px) * 1.72 / var(--letras,9)); }
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) .gan-escena { --hora:50%; --hondo:#1a1a5e; }
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) .gan-lago { background-color:#8a4f7c; background-image:url("foto-lago-tarde.webp"); }
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) .gan-agua { background-image:url("foto-marea-frente-tarde.webp"); }
+html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) .gan-atras { background-image:url("foto-marea-atras-tarde.webp"); }
+html[data-cielo="noche"] .gan-escena { --hora:100%; --hondo:#000f3f; }
+html[data-cielo="noche"] .gan-lago { background-color:#1b2a55; background-image:url("foto-lago-noche.webp"); }
+html[data-cielo="noche"] .gan-agua { background-image:url("foto-marea-frente-noche.webp"); }
+html[data-cielo="noche"] .gan-atras { background-image:url("foto-marea-atras-noche.webp"); }
+@container resultado (min-width: 47em) {
+  .gan-cuerpo { display:grid; grid-template:repeat(5,auto) 1fr / minmax(17rem,1fr) 2.1fr; gap:0 32px; }
+  .gan-cuerpo > *,.gan-lista > * { grid-column:1; }
+  .gan-cuerpo > .gan-escena { grid-area:1 / 2 / -1; order:0; margin:0; --x:33cqw; }
+  .gan-lago { height:400px; }
+}
+@container resultado (max-width: 24em) {
+  .gan-escena[data-largo] { --x:50cqw; }
+  .gan-escena[data-lado="baja"] .gan-pez:not(.gan-pez + .gan-pez) { display:none; }
+}
+/* En lo más estrecho, o con letra muy grande, el lago se queda sin rótulos y las dos cifras van debajo. */
+@container resultado (max-width: 17em) {
+  .gan-base { container-type:normal; position:static; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,7em),1fr)); gap:8px 12px; margin-top:12px; border-radius:0; }
+  .gan-base > div { position:static; max-width:none; translate:none; transform:none; padding:0 0 0 12px; text-align:left; color:var(--txt); background:none; box-shadow:none; border-radius:0; border-left:5px solid #ffc24a; }
+  .gan-base > .gan-nivel { border-color:#38a9bb; }
+  .gan-base .gan-marca::after, .gan-base .gan-nivel::before { display:none; }
+  .gan-base dt { color:var(--txt2); }
+  .gan-base dd { font-size:min(1.06rem,var(--cifra)); }
 }
 .gan-aviso { font-size:.88rem; color:var(--txt2); margin:10px 0 0; }
 .gan-ayuda { font-size:.9rem; margin-block:4px -.5rem; }
 .gan-ayuda summary { min-height:var(--toque); padding-block:.73rem; color:var(--naranja-txt); font-weight:650; cursor:pointer; }
 .gan-ayuda p { color:var(--txt2); margin:0 0 .6em; }
-@media(prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"] .rep-ganancia:has(.gan-ayuda[open]) .gan-lapiz { transform-origin:89px 57px; animation:contar 1.15s ease; }
-  html[data-efectos="todos"] .rep-ganancia:has(.gan-ayuda[open]) .gan-cabeza { transform-origin:52px 38px; animation:leer-suma 1.1s ease; }
-  @keyframes contar { 18%,47%,70% { transform:translate(-4px,1px) rotate(-8deg); } 33%,60% { transform:translate(2px,-2px) rotate(6deg); } }
-  @keyframes leer-suma { 30%,75% { transform:translate(0,2px) rotate(6deg); } }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"] :is(.gan-marea,.gan-nivel,.gan-franja) { transition:transform 2.6s cubic-bezier(.3,.05,.25,1); }
+  html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-agua { animation:gan-corre 46s linear infinite; }
+  html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-atras { animation:gan-vuelve 62s linear infinite; }
+  html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-barca i { animation:gan-mece 6.4s ease-in-out infinite; }
+  html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-pez { animation:gan-nada 15s ease-in-out infinite; }
+  html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-pez + .gan-pez { animation:gan-nada 19s -7s ease-in-out infinite; }
 }
-@media(forced-colors:active) {
-  .gan-parte::before { outline:1px solid CanvasText; }
-  .gan-parte:not([data-lado=ausente])::after { background:Highlight; }
-  .gan-escriba { forced-color-adjust:none; }
+@keyframes gan-corre { to { transform:translateX(-100cqh); } }
+@keyframes gan-vuelve { to { transform:translateX(100cqh); } }
+@keyframes gan-mece { 0%,100% { transform:translateY(0) rotate(-1.1deg); } 50% { transform:translateY(-2.4%) rotate(1.3deg); } }
+@keyframes gan-nada { 0%,100% { transform:translate(0,0) rotate(1deg); } 30% { transform:translate(34%,-14%) rotate(-3deg); } 62% { transform:translate(78%,8%) rotate(3deg); } 80% { transform:translate(40%,12%) rotate(0); } }
+@media (forced-colors:active) {
+  .gan-lago { forced-color-adjust:none; }
 }
 
 /* --- Resumen · cartas, sin ninguna todavía: primero qué es y después «Escribir una carta» (en el teléfono y la tablet el enlace quedaba
@@ -7428,7 +7485,7 @@ html[data-efectos="todos"][data-cielo="dia"] .rayos {
 /* Entra la ilustración o el título de cada tarjeta. Si se desplaza también
    el control, un toque junto al borde puede caer fuera al soltar el dedo. */
 html[data-efectos="todos"] [data-aparece]:not(:focus-within)
-  :is(#t-tramo, .dia-cab, .gan-escriba, #const-mirador, #t-capsulas, #t-anios) {
+  :is(#t-tramo, .dia-cab, #const-mirador, #t-capsulas, #t-anios) {
   animation: pagina-llega 0.42s var(--t-sale) both;
 }
 :is(#t-tramo, .dia-cab, #t-capsulas, #t-anios) { --entrada-tarjeta: translateX(-8px); }
@@ -11649,12 +11706,6 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 
 .lamina-polar { background: #527c9c url("/observatorio-polar-mini.webp") center / cover; }
 .lamina-pardo { background: #185c53 url("/latveria-mini.webp") center / cover; }
-#m-retrato { position:absolute; min-height:48px; cursor:pointer; padding:0; border:0; background:none; touch-action:manipulation; }
-#m-retrato > svg { width:100%; display:block; }
-#m-retrato i { position:absolute; top:29%; left:12%; width:33%; aspect-ratio:1; box-shadow:0 0 0 1px #573521,0 0 0 2px #ffc66b; }
-#m-retrato i + i { left:55%; }
-#m-retrato:focus-visible { outline:3px solid var(--naranja); box-shadow:0 0 0 5px #102c32; border-radius:8px; }
-html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { display:none; }
 
 #d-retrato {
   --oro-retrato:#ffda8b; --filo-retrato:#ba9758;
@@ -14460,7 +14511,7 @@ html[data-tresd] .valle-3d { opacity: 1; }
 html[data-tresd] #montana > *, html[data-tresd] #m-laguna { visibility: hidden; }
 html[data-tresd] :is(#montana, #m-laguna) * { animation-play-state: paused !important; }
 /* El tablón y la visita del claro están modelados: aquí solo queda su botón, transparente. */
-html[data-tresd] #m-agua, html[data-tresd] :is(#m-retrato, #m-fauna) > *, html[data-tresd] #m-fauna::after { display: none; }
+html[data-tresd] #m-agua, html[data-tresd] #m-fauna > *, html[data-tresd] #m-fauna::after { display: none; }
 .v3-rotulos { pointer-events: none; overflow: hidden; }
 .v3-rotulos > * { position: absolute; left: 0; top: 0; white-space: nowrap; }
 .v3-rotulos b { font: 700 1.125rem/1 var(--serif); color: #fff8e8; text-shadow: var(--v3-filo); }
@@ -14489,6 +14540,22 @@ html[data-tresd] #m-parada b small { font: 650 0.75em/1 var(--sans); color: #fff
 @media (hover: hover) { html[data-tresd] #m-parada:hover b { background: none; color: #fff3d6; text-decoration: underline 2px #ffb95d; text-underline-offset: 4px; } }
 .v3-dice { padding: 0.5em 0.85em; border-radius: 14px; background: #fff8e8; color: #22181c; font: 650 0.9375rem/1.2 var(--sans); box-shadow: 0 6px 18px rgb(16 24 44 / 0.3); opacity: 0; transition: opacity 0.2s; }
 .v3-dice[data-ver] { opacity: 1; }
+/* (509) El globito de un farol: de qué semana es y qué se compró. */
+.v3-farol { display: grid; gap: 0.2em; justify-items: center; pointer-events: none; z-index: 2; }
+.v3-farol small { font-size: 0.8125rem; font-weight: 600; color: #6b5146; }
+/* (510) Mientras la cámara acompaña a «Tú» solo quedan el valle y el saldo, con una sombra suave detrás para que se lea sobre la nieve o el bosque. */
+html[data-paseo] :is(#escena-botones, .m-bandera, #m-parada, #m-pueblo, #m-fauna, .saldo > :not(.saldo-cab, .saldo-v)) { visibility: hidden; }
+
+/* (513) El recibo sale de la caja: descansa sobre la barra. El papel se mide a su tamaño de lectura y sale a la mitad, que es lo que cabe en la ranura. */
+.re-caja { --re: min(20rem, 82vw); position: fixed; z-index: 35; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 6.2rem); width: var(--re); aspect-ratio: 720 / 464; opacity: 0; transform: translate(-50%, 0); pointer-events: none; }
+.re-caja:not([data-ver]) { visibility: hidden; }
+.re-foto { position: absolute; inset: 0; overflow: hidden; }
+.re-foto i { position: absolute; inset: 0 auto 0 0; width: 200%; background: url("foto-caja.webp") 0 0 / 100% 100% no-repeat; }
+.re-ranura { position: absolute; top: 67.4%; left: 45.6%; width: calc(var(--re) * 0.245); height: 7rem; margin-left: calc(var(--re) * -0.1225); overflow: hidden; }
+.re-papel { display: grid; gap: 0.15rem; justify-items: center; width: calc(var(--re) * 0.49); padding: 0.7rem 0.4rem 0.95rem; background: linear-gradient(#e9dcc0, #fffaf0 1.1rem); color: #22181c; font: 500 0.9375rem/1.25 var(--sans); font-variant-numeric: tabular-nums; text-align: center; transform-origin: 0 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), 95% 100%, 90% calc(100% - 5px), 85% 100%, 80% calc(100% - 5px), 75% 100%, 70% calc(100% - 5px), 65% 100%, 60% calc(100% - 5px), 55% 100%, 50% calc(100% - 5px), 45% 100%, 40% calc(100% - 5px), 35% 100%, 30% calc(100% - 5px), 25% 100%, 20% calc(100% - 5px), 15% 100%, 10% calc(100% - 5px), 5% 100%, 0 calc(100% - 5px)); }
+.re-papel small { font-size: 0.8125rem; color: #6b5146; }
+.re-papel strong { font: 650 1.0625rem/1.2 var(--serif); }
+.re-suelto { position: absolute; top: 67.4%; left: 45.6%; opacity: 0; transform-origin: 50% 0; }
 
 /* ---------------------------------------------------------------- Campamento 439 · la barra, una sola en el monitor y en el teléfono */
 /* Una isla que flota abajo: las cuatro pestañas y, en el centro, «Anotar». En el monitor antes iba arriba del contenido y a lo ancho; ahora
@@ -14642,7 +14709,7 @@ html[data-espera3d][data-cielo="noche"] #montana { background-image: url("foto-e
   html[data-espera3d][data-cielo="noche"] #montana { background-image: url("foto-espera-noche.webp"); }
 }
 html[data-espera3d] #montana:empty::before, html[data-espera3d] #montana:empty::after { content: none; }
-html[data-espera3d]:not([data-tresd]) :is(#montana > *, .m-bandera, #m-parada, #m-pueblo, #m-retrato, #m-fauna, #m-laguna, #m-agua, #am-prado) { visibility: hidden; }
+html[data-espera3d]:not([data-tresd]) :is(#montana > *, .m-bandera, #m-parada, #m-pueblo, #m-fauna, #m-laguna, #m-agua, #am-prado) { visibility: hidden; }
 html[data-espera3d]:not([data-tresd]) #montana * { animation: none !important; }
 /* En 3D, el valle llega hasta el borde de la pantalla y la barra flota sobre el prado. */
 @media (min-height: 560px) {
@@ -15366,6 +15433,34 @@ html[data-cielo="noche"] .eq-guia { filter: brightness(.8) saturate(.92) hue-rot
   #eq-ficha { margin: 10px 0; }
   #eq-prendas { order: 3; }
   #eq-taller > .eq-opciones { order: 4; }
+}
+
+/* (511) Quién sube contigo: cuatro fichas con su foto. La elegida, con la píldora de tinta. */
+#eq-companero { min-width: 0; margin: 18px 0 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; text-align: center; }
+#eq-companero[hidden] { display: none; }
+#eq-companero legend { padding: 0; margin-bottom: 9px; font: 600 1.0625rem/1.25 var(--serif); }
+#eq-companero label { position: relative; display: grid; justify-items: center; align-content: end; gap: 4px; min-height: var(--toque); padding: 8px 4px; border-radius: 18px; background: var(--s2); font-weight: 600; font-size: 0.9375rem; cursor: pointer; }
+#eq-companero input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#eq-companero label i { width: min(56px, 90%); aspect-ratio: 1; background: url("foto-companeros.webp") 0 0 / 300% 100% no-repeat; }
+#eq-companero label:has([value=""]) i { background: none; }
+#eq-companero label:has([value=""]) i::before { content: ""; display: block; width: 44%; height: 3px; margin: 58% auto 0; border-radius: 3px; background: currentColor; opacity: 0.55; }
+#eq-companero label:has([value="gato"]) i { background-position-x: 50%; }
+#eq-companero label:has([value="buho"]) i, #eq-retrato[data-sube="buho"] .eq-sube { background-position-x: 100%; }
+#eq-companero label:has(:checked) { background: var(--txt); color: var(--fondo); }
+#eq-companero label:has(:focus-visible) { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
+#eq-compa-nota { grid-column: 1 / -1; min-height: 2lh; margin: 0; font-size: 0.9375rem; color: var(--txt2); }
+/* En su sitio, como en el valle: el perro a los pies, con su sombra; el búho en la vara, y el gato en la mochila, detrás del guía. */
+.eq-sube { position: absolute; z-index: 1; left: 21%; bottom: 13.2%; width: 15%; aspect-ratio: 1; background: url("foto-companeros.webp") 0 0 / 300% 100% no-repeat; }
+#eq-retrato[data-sube="perro"] .eq-sube { background-image: url("foto-companeros.webp"), radial-gradient(closest-side, rgb(28 42 52 / 0.5), transparent); background-size: 300% 100%, 88% 17%; background-position: 0 0, 50% 98%; }
+#eq-retrato[data-sube="buho"] .eq-sube { left: 60.4%; bottom: 46%; width: 13%; }
+#eq-retrato[data-sube="gato"] .eq-sube { z-index: auto; left: 26.5%; bottom: 15%; width: 21%; aspect-ratio: 11 / 15; background: url("foto-alforja.webp") 0 0 / 100% 100% no-repeat; }
+#eq-retrato:is(:not([data-sube]), [data-sube=""]) .eq-sube { display: none; }
+html[data-cielo="noche"] .eq-sube { filter: brightness(.8) saturate(.92) hue-rotate(6deg); }
+@media (min-width: 1000px) and (min-height: 620px), (min-width: 610px) and (max-height: 520px) {
+  #eq-taller:not([hidden]) { grid-template-rows: auto auto auto 1fr auto auto; }
+  #eq-retrato { grid-row: 1 / 7; align-self: center; }
+  #eq-companero { order: 2; }
+  #eq-companero legend, #eq-compa-nota { text-align: start; }
 }
 
 /* 450 · La portada del álbum: la plaza en 3D y el cronista en su mesa. La tira (cronista-*.webp) tiene cinco cuadros de lado a lado. */
@@ -17082,6 +17177,32 @@ html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-carta { animation: ca
 .foto-firma-estacion-dia { background-image: url("foto-firma-estacion-dia.webp"); } .foto-firma-estacion-noche { background-image: url("foto-firma-estacion-noche.webp"); }
 .foto-firma-jardin-dia { background-image: url("foto-firma-jardin-dia.webp"); } .foto-firma-jardin-noche { background-image: url("foto-firma-jardin-noche.webp"); }
 .foto-firma-molino-dia { background-image: url("foto-firma-molino-dia.webp"); } .foto-firma-molino-noche { background-image: url("foto-firma-molino-noche.webp"); }
+
+/* (514) El cartero: camina hasta el frente, sobre la barra, y enseña el sobre; la carta que no se abre queda en el buzón del Resumen. */
+.ct-caja { position: fixed; z-index: 8; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 6.4rem); display: flex; align-items: flex-end; gap: 4px; width: max-content; max-width: calc(100vw - 20px); transform: translateX(-50%); pointer-events: none; }
+.ct-oso { flex: none; width: clamp(92px, 24vw, 132px); aspect-ratio: 270 / 324; overflow: hidden; background: radial-gradient(closest-side, rgb(16 24 44 / 0.42), transparent) 50% 95% / 72% 11% no-repeat; }
+.ct-oso i { display: block; width: 900%; height: 100%; background: url("foto-cartero.webp") 0 0 / 100% 100% no-repeat; transform: translateX(-88.8889%); }
+.ct-globo { position: relative; box-sizing: border-box; width: min(17.5rem, 100vw - 124px); margin-bottom: 34px; padding: 14px 16px 8px; border-radius: 20px; background: var(--s1); color: var(--txt); box-shadow: 0 10px 28px rgb(16 24 44 / 0.34); pointer-events: auto; }
+.ct-globo::before { content: ""; position: absolute; left: -7px; bottom: 30px; width: 16px; height: 16px; border-radius: 0 0 0 4px; background: inherit; transform: rotate(45deg); }
+.ct-globo p { display: grid; gap: 2px; margin: 0 0 10px; }
+.ct-globo small { font-size: 0.875rem; color: var(--txt2); }
+.ct-globo strong { font: 620 1.125rem/1.25 var(--serif); overflow-wrap: anywhere; }
+.ct-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+.ct-botones .enlace { min-height: var(--toque); }
+/* Con el teléfono acostado, más pequeño y del lado de la montaña: no tapa el saldo ni la meta. */
+@media (max-height: 520px) and (min-width: 610px) {
+  .ct-caja { left: 69%; bottom: calc(env(safe-area-inset-bottom) + 4.7rem); }
+  .ct-oso { width: 78px; }
+  .ct-globo { margin-bottom: 8px; }
+}
+html:is([data-paseo], [data-a-solas], [data-tv], [data-privado]) .ct-caja { display: none; }
+#buzon:not([hidden]) { grid-column: 1 / -1; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; min-width: 0; padding: 12px 16px; border: 1px solid var(--s3); border-radius: var(--tarjeta-radio); background: var(--s1); }
+.bz-foto { width: 64px; aspect-ratio: 1; background: url("foto-buzon.webp") 50% 50% / 148% no-repeat; }
+#buzon h2 { margin: 0; font: 500 0.9375rem/1.3 var(--sans); color: var(--txt2); }
+#bz-lista { margin: 0; padding: 0; list-style: none; }
+#bz-lista li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
+#bz-lista span { font: 620 1.125rem/1.25 var(--serif); }
+@media print { .ct-caja, .re-caja { display: none; } }
 
 /* 502 · El Resumen dice cómo voy hoy. A la izquierda, la próxima parada con su montaña; a la derecha, la semana en una sola tarjeta; debajo,
    el Diario. En el teléfono, el mismo orden en una columna. El orden del documento es el que se ve: nada se muda. */

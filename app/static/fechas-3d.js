@@ -69,6 +69,13 @@ export function invierno(f, h) {
   };
 }
 
+/** (512) La noche en la parada: el día en que se llega a una meta se acampa ahí. De 18:30 a 22:00, con los de la cumbre de visita; después se duerme, hasta
+ * que amanece al otro día. @param {string[]} llegadas los días en que se llegó @param {string} f @param {number} h @returns {'' | 'visita' | 'duerme'} */
+export function acampada(llegadas, f, h) {
+  if (h >= 18.5) return !llegadas.includes(f) ? '' : h < 22 ? 'visita' : 'duerme';
+  return h < 5.25 && llegadas.includes(new Date(Date.parse(`${f}T12:00:00Z`) - 864e5).toISOString().slice(0, 10)) ? 'duerme' : '';
+}
+
 /** Las luces del pueblo, de 0 a 1. `sale`: el farolero hace su ronda (si se abre la app en ese rato, también); `faroles`: ya toca que alumbren;
  * `ventanas`: cuántas hay encendidas, que se apagan de una en una; `maestra`: la suya, la última; `horno`: el de la panadera, de cuatro a ocho
  * menos los lunes; `humo`: las cocinas de atrás. En las noches de fiesta no se apaga nadie.

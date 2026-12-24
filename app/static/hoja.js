@@ -8,7 +8,9 @@ import { celebrar, destello, fiestaVista } from './celebracion.js';
 import { actualizarSuave, cargarCompras, cargarHistorico, desdeHistorico } from './datos.js';
 import { irAPestana } from './pestanas.js';
 import { $, R, S, api, normalizar, precioVigente, reducido, rutaCercana } from './estado.js';
-import { MS_SUBIDA, pintar } from './pintar.js';
+import { MS_SUBIDA, ocuparEscena, pintar } from './pintar.js';
+import { preparaRecibo, saleElRecibo } from './recibo.js';
+import { paseo } from './tresd.js';
 import { resaltar } from './lista.js';
 import { avanceCercano, nombreMeta } from './reportes.js';
 import { sonarGuardado } from './sonido.js';
@@ -28,12 +30,13 @@ export const hoja = $('hoja');
 // datos y deshacer una corrección devuelve los valores de antes. Todo pasa por las rutas de siempre, así que queda en el Historial
 // (la app sigue sin «desanular» de verdad: se vuelve a anotar).
 const ESPERA_DESHACER = 8000;
+/** `retraso`: cuánto espera el aviso, en ms, o una promesa. */
 function conDeshacer(texto, deshacer, retraso = 0, sello = false) {
   const mostrar = () => avisar(texto, async () => {
     avisar('');
     try { await deshacer(); } catch (err) { avisar(err.message || 'No se pudo deshacer.', null, true); }
   }, true, { etiqueta: 'Deshacer', ms: ESPERA_DESHACER, sello });
-  if (retraso) setTimeout(mostrar, retraso); else mostrar();
+  if (typeof retraso === 'number') { if (retraso) setTimeout(mostrar, retraso); else mostrar(); } else retraso.then(mostrar);
 }
 const cuerpoDe = (c) => ({ fecha: c.fecha, monto: c.monto, sats: c.sats, txid: c.txid ?? '', tipo: c.tipo, nota: c.nota ?? '', extra: c.tipo === 'compra' && !!c.extra, etiquetas: c.etiquetas ?? [], destino: c.destino === 'billetera' ? 'billetera' : 'exchange', wallet_id: c.destino === 'billetera' ? (c.wallet_id ?? null) : null });
 /** (23) El `lugar` de un movimiento guardado: 'q' si es del exchange, '' si es de «Mi wallet» o el id de su wallet. */
@@ -299,6 +302,7 @@ export function abrirHoja(id = null, tipoInicial = 'compra') {
   clearTimeout(cierre);
   cierre = null;
   pendientes.clear();
+  if (!id) preparaRecibo();
   $('h-fecha').removeAttribute('aria-invalid');
   const c = id ? S.compras.find((x) => x.id === id) : null;
   Object.assign(H, { editando: c?.id ?? null, guardando: false, origen: document.activeElement, confirmadoPara: '', estimado: false, otroDia: false });
@@ -1699,7 +1703,11 @@ $('guardar').addEventListener('click', async () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       await new Promise((ok) => setTimeout(ok, 480));
     }
+    // (94) El comprobante sale de la caja y, después, (510) la cámara acompaña a «Tú» hasta donde llegó. Todo está ya guardado y pintado: solo se mira.
+    const recibo = festejo ? saleElRecibo(g) : null;
+    const va = festejo && !reducido() ? paseo.pide?.(recibo) ?? null : null;
     pintar({ montana: true, desde: antes.sats, festejo });
+    if (va) ocuparEscena(14_000);
     if (fiesta) { // (59) la fiesta de hoy: deja el farol en los dibujos que vengan y este aparato no la repite al volver a abrir
       // (Si hoy ya hubo otra, queda la destacada de las dos, como en el servidor.)
       const previa = S.fiesta?.dia === hoyISO() ? S.fiesta.hito : null;
@@ -1708,7 +1716,8 @@ $('guardar').addEventListener('click', async () => {
     }
     if (!editando && g.tipo === 'venta' && g.nota !== 'Comisión de retiro' && !reducido()) hundirMoneda(); // 16A: la venta queda en el lago
     if (festejo) sonarGuardado(antes.sats, R.sats); // solo si lo activaste en «Tu cuenta»
-    if (festejo && !reducido()) setTimeout(() => destello(), MS_SUBIDA);
+    if (va) va.llega.then(destello);
+    else if (festejo && !reducido()) setTimeout(() => destello(), MS_SUBIDA);
     if (S.histDesde && desdeHistorico() < S.histDesde) cargarHistorico();
     const texto = (editando ? 'Movimiento corregido.' : g.tipo === 'venta' ? `Venta anotada: −${satsConUnidad(g.sats)}` : `Anotado: +${satsConUnidad(g.sats)} · ${avanceCercano()}`) + (editando || g.destino !== 'billetera' ? '' : g.tipo === 'venta' ? ` Desde ${comillas(g.wallet_id ?? 0)}.` : walletsActivas().length || g.wallet_id ? ` En ${comillas(g.wallet_id ?? 0)}.` : ' En tu billetera.')
       + (g.txid_repetido?.length ? ' Ojo: ese TXID ya está en otra compra.' : '') + (g.txid_en_traslado?.length ? ' Ojo: ese TXID es de un traslado.' : '');
@@ -1726,10 +1735,10 @@ $('guardar').addEventListener('click', async () => {
         soltarFiesta(g.id);
         repintarTrasDeshacer('Deshecho: lo que anotaste quedó anulado. Queda en el historial.');
       };
-    conDeshacer(texto, deshacer, festejo && !reducido() ? MS_SUBIDA + 1300 : 0, !editando); // (69) lo nuevo llega sellado
+    conDeshacer(texto, deshacer, va ? va.acaba : festejo && !reducido() ? MS_SUBIDA + 1300 : 0, !editando); // (69) lo nuevo llega sellado
     // Si es la primera compra de su semana, nace el sello de esa semana (campamento 13C).
     const llegada = festejo ? paradaEstrenada(antes,R,g.id,paradasAntes) : null;
-    celebrar(antes, constancia, festejo ? selloNuevo(R.items, g.fecha) : null, fiesta, llegada);
+    celebrar(antes, constancia, festejo ? selloNuevo(R.items, g.fecha) : null, fiesta, llegada, va);
   } catch (err) {
     errorAlGuardar(err);
   }

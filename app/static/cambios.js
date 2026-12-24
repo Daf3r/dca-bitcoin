@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-vy-anotar-y-subir',
+    items: [
+      'Al anotar, sale el recibo y la cámara sube por el sendero. Cada farol del camino es una semana.',
+      'En Gráficos, «Resultado» es un lago: la barca flota a la altura de lo que vale hoy el saldo.',
+      'En el mapa de metas, «Equipo», eliges quién sube contigo: un perro, un gato o un búho.',
+      'El día que se llega a una meta, esa noche se acampa ahí. Y los avisos los trae el cartero.',
+    ],
+  },
+  {
     id: '2026-12-vx-el-porton',
     items: [
       'La entrada es el portón del valle: al poner tu contraseña, las hojas se abren y entras caminando.',
@@ -768,6 +777,8 @@ export const CAMBIOS = [
 const ULTIMO = CAMBIOS[0];
 
 const dCam = $('d-cambios');
+/** De qué versión es lo último: así se sabe si el cartero ya trajo esa carta. */
+export const ultimoCambio = ULTIMO.id;
 /** ¿Falta mostrar el aviso de cambios a esta persona? (Con `null` —cuenta nueva— se marca en silencio y no hay nada que mostrar.) */
 export function cambiosPendientes() {
   if (!S.rol || S.cambios === undefined) return false;
