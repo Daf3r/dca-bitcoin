@@ -8,7 +8,9 @@ try {
     const {p,abrir,cerrar,foto}=await pagina(b,s.url,{width,height,efectos,tema:'oscuro',muestra:true,dia:'2026-12-15',hora:8.25});
     await abrir();
     p.setDefaultTimeout(18000);
-    await p.locator('#t-equipo').evaluate(b=>b.click());
+    // (522) El equipo se abre tocando a «Tú» en la orilla.
+    await p.locator('#m-parada').evaluate(b=>b.click());
+    await p.locator('.or-tu').click();
     const anterior=await p.getAttribute('#m-yo .oso-tu','data-traje');
     await p.click('#eq-prendas');
     await p.waitForSelector('#d-lente[data-plan=armario]');
@@ -52,6 +54,7 @@ try {
     await p.waitForSelector('#d-lente',{state:'detached'});
     assert.equal(await p.evaluate(()=>document.activeElement.id),'eq-prendas');
     await p.click('#eq-cerrar');
+    await p.click('.or-volver');
     assert.equal(await p.locator('#m-huellas path').count(),1);
     assert.equal(await p.locator('#m-huellas path').isVisible(),efectos==='todos');
     if(efectos==='todos'){

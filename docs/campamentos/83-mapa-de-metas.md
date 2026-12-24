@@ -1,5 +1,7 @@
 # Campamento 83 · Mapa de metas
 
+> **Desde el [522](522-el-menu-repartido.md) el mapa ya no existe.** Las paradas están en la orilla, la simulación en Gráficos y las llegadas con su postal en Historia; aquí quedan las cumbres y las etapas («Tus metas»). Las reglas de cálculo de abajo siguen iguales.
+
 En Resumen, «Próxima etapa» mantiene el anillo y las divisiones del tramo. «Explorar metas» abre un mapa de objetivos para ambas clases de cuenta. La ruta usa dos escalas.
 
 - El anillo mide el avance entre la etapa anterior y la siguiente. Al pasar una etapa vuelve a comenzar.

@@ -18,7 +18,6 @@ try {
   },id);
   const mapa=async()=>{
     await p.click('#t-ruta');
-    await p.click('#ru-cumbres');
     await p.waitForSelector('#cm-lista');
   };
   const bandera=p.locator('.m-bandera[data-m="1000000"]');

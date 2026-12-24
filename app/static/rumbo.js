@@ -1,7 +1,7 @@
 // 258 · Las banderas de la montaña y las primeras llegadas del libro son
 // permanentes. Entre ellas caben paradas cortas que dependen de las compras.
 // Solo se lee el libro ya ordenado. Nada de cotizaciones, red o almacenamiento.
-import { etapasHasta, hoyISO, semana, simularAportes } from './calculos-portada.js';
+import { entero, etapasHasta, hoyISO, semana, simularAportes } from './calculos-portada.js';
 
 // Los seis de siempre. Las paradas de antes del paseo (orilla.js) los toman por turnos; los trajes del guía salen de ellos.
 export const lugares = [
@@ -278,4 +278,18 @@ export function plazoCercano(falta,ritmo) {
   const meses=semanas*7*12/365.25;
   if (meses>60) return 'Más de cinco años';
   return semanas<=12 ? `≈ ${Math.ceil(semanas)} ${semanas<=1?'semana':'semanas'}` : `≈ ${Math.ceil(meses)} meses`;
+}
+/** Lo mismo, dicho entero: «Unas 3 semanas». */
+export const plazoHablado = (falta, ritmo) => plazoCercano(falta, ritmo).replace(/^≈ 1 semana$/, 'Alrededor de una semana').replace(/^≈ (.+) semanas$/, 'Unas $1 semanas').replace(/^≈ (.+) meses$/, 'Unos $1 meses');
+
+/** (522) De dónde sale el ritmo: lo leen la próxima parada (Resumen) y «Tus metas». Sin ritmo, `titulo` dice por qué. */
+export function explicarRitmo({ ritmo, motivo }) {
+  const base = 'Hasta 26 semanas (182 días). Se agrupan las compras habituales por semana, se limita el peso de las grandes y se restan ventas y gastos. Las extras solo suman al saldo.'
+    + (ritmo?.reciente ? ' Se acortó el paso porque bajaron los aportes en al menos tres de las últimas cinco semanas con compras.' : '');
+  if (ritmo) return { titulo: '', detalle: `${ritmo.porSemana < 1 ? '<1' : entero(ritmo.porSemana)} sats netos por semana · ${ritmo.activas} de ${ritmo.semanas} semanas con compras habituales.`, base };
+  const [titulo, detalle] = {
+    pausa: ['Ritmo en pausa', 'Hace tiempo que no hay compras habituales. En Gráficos se puede simular un aporte.'],
+    salidas: ['Sin avance neto', 'Las salidas igualan o superan el ritmo habitual.'],
+  }[motivo] ?? ['Aprendiendo el ritmo', 'Se necesitan compras habituales en tres semanas distintas.'];
+  return { titulo, detalle, base };
 }

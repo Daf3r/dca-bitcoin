@@ -205,13 +205,13 @@ const vigila = new MutationObserver(refresca);
 /** @param {HTMLElement | null} desde quien la abrió: al volver, el foco regresa ahí. @param {{ m?: number, compra?: any }} [op] otro lugar para empezar, o la compra que
  * se acaba de guardar (paisaje-3d.js) */
 export function abrirOrilla(desde = null, { m, compra: nueva = null } = {}) {
-  if (ventana.open) return false;
+  if (ventana.open) { ir(puntos.find((p) => p.lugar.m === m)?.con); return false; } // (522) desde el equipo se pide ver otro lugar
   valle = orilla3d.valle();
   if (!leer()) return false;
   if (nueva && document.querySelector('dialog[open]')) return false; // mientras salía el recibo se abrió otra cosa
   compra = nueva;
   origen = desde;
-  con = m !== undefined && m !== d.sigue && puntos.some((p) => p.con === m) ? m : 'tu';
+  con = puntos.find((p) => p.lugar.m === m)?.con ?? 'tu';
   cara = false;
   dicho = '';
   subido = nueva ? 0 : scrollY;
@@ -267,7 +267,7 @@ despues.addEventListener('click', () => paso(1));
 volver.addEventListener('click', () => ventana.close());
 tu.addEventListener('click', () => abrirEquipo(tu));
 buzon.addEventListener('click', () => escribirCarta(puntos[aqui()].lugar.m));
-cima.addEventListener('click', () => abrirRuta(null, cima));
+cima.addEventListener('click', () => abrirRuta(escalaMontana(R.sats, 3).campos.at(-1), cima));
 ventana.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key];

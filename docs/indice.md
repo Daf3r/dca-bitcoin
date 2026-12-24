@@ -182,5 +182,6 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [519-la-ida-y-la-vuelta.md](campamentos/519-la-ida-y-la-vuelta.md): **ir a la orilla y volver**: qué se toca allí, el teclado, sin 3D y en la tele.
 - [520-el-letrero-del-prado.md](campamentos/520-el-letrero-del-prado.md): **el poste que reemplaza a la carpa de la montaña**: dónde va y cómo se junta con su botón.
 - [521-al-guardar-una-compra.md](campamentos/521-al-guardar-una-compra.md): **la caminata y la acampada, ya en la orilla**: qué sale y cuándo, cómo se salta y cuánto puede pesar.
+- [522-el-menu-repartido.md](campamentos/522-el-menu-repartido.md): **dónde quedó cada función del mapa de metas**: la orilla, Resumen, Gráficos («Simular aportes»), Historia («Llegadas» y la postal) y «Tus metas».
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

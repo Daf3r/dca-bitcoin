@@ -11866,10 +11866,10 @@ try {
           const c = (s) => document.querySelector(s).getBoundingClientRect();
           const rangos = c('#rangos'), lienzo = c('#lienzo'), log = c('#g-log'), sum = c('#ley-det > summary'), p0 = document.querySelector('#puertas').getBoundingClientRect();
           return { pegado: Math.round(lienzo.top - rangos.bottom), alPie: log.top >= lienzo.bottom - 1, mismoRenglon: Math.abs((log.top + log.bottom) / 2 - (sum.top + sum.bottom) / 2) < 8, aLaDerecha: log.left >= sum.left + 120, alto: log.height,
-            puertas: p0.top >= log.bottom && [...document.querySelectorAll('.puerta')].map((e) => e.id).join(' ') === 'pu-anios pu-red ob-abrir' && !document.getElementById('red').checkVisibility(), sinDesborde: document.documentElement.scrollWidth <= innerWidth };
+            puertas: p0.top >= log.bottom && [...document.querySelectorAll('.puerta')].map((e) => e.id).join(' ') === 'pu-anios pu-aportes pu-red ob-abrir' && !document.getElementById('red').checkVisibility(), sinDesborde: document.documentElement.scrollWidth <= innerWidth };
         });
         ok(g.pegado >= 0 && g.pegado <= 40 && g.alPie && g.mismoRenglon && g.aLaDerecha && g.alto >= 47.5 && g.sinDesborde, `71·escala ${w}: entre el rango y el dibujo no hay nada; la escala logarítmica va al pie, en el renglón de «Leyenda y series» (${JSON.stringify(g)})`);
-        ok(g.puertas, `503·puertas ${w}: los años, la red y el Observatorio, detrás de tres puertas cerradas (${JSON.stringify(g)})`);
+        ok(g.puertas, `503·puertas ${w}: los años, los aportes, la red y el Observatorio, detrás de cuatro puertas cerradas (${JSON.stringify(g)})`);
         // El teclado sigue lo que se ve: dibujo → leyenda → escala
         await r.p.focus('#lienzo');
         const orden = [];
@@ -11938,9 +11938,9 @@ try {
       await de.p.waitForSelector('#red:not([hidden])', { state: 'attached', timeout: 20_000 });
       const gr = await de.p.evaluate(() => {
         const c = (q) => document.querySelector(q).getBoundingClientRect(), g = c('.g-panel'), m = c('.prom'), d = c('.dolar'), q = [...document.querySelectorAll('.puerta')].map((e) => e.getBoundingClientRect());
-        return { ancho: Math.abs(m.left - g.left) <= 1 && Math.abs(d.right - g.right) <= 1, parejas: Math.abs(m.top - d.top) <= 1 && Math.abs(m.bottom - d.bottom) <= 1, puertas: q.length === 3 && q.every((r) => Math.abs(r.top - q[0].top) <= 1 && Math.abs(r.width - q[0].width) <= 1 && Math.abs(r.height - q[0].height) <= 1) };
+        return { ancho: Math.abs(m.left - g.left) <= 1 && Math.abs(d.right - g.right) <= 1, parejas: Math.abs(m.top - d.top) <= 1 && Math.abs(m.bottom - d.bottom) <= 1, puertas: q.length === 4 && q.every((r) => Math.abs(r.top - q[0].top) <= 1 && Math.abs(r.width - q[0].width) <= 1 && Math.abs(r.height - q[0].height) <= 1) };
       });
-      eq(gr, { ancho: true, parejas: true, puertas: true }, '503·gráficos 1440: el gráfico a lo ancho, dos tarjetas parejas y tres puertas iguales');
+      eq(gr, { ancho: true, parejas: true, puertas: true }, '503·gráficos 1440: el gráfico a lo ancho, dos tarjetas parejas y cuatro puertas iguales');
       await ir(de.p, 'movimientos');
       const mv = await de.p.evaluate(() => {
         const filas = [...document.querySelectorAll('#lista .fila')];
@@ -11987,7 +11987,7 @@ try {
         await sinTransiciones(sn.p);
         await sn.p.waitForSelector('#principal:not(.entra):not([data-entra]) #pu-anios');
         const sr = await sn.p.evaluate(() => { const v = [...document.querySelectorAll('.puerta')].filter((e) => e.checkVisibility()), g = document.querySelector('.g-panel').getBoundingClientRect(); return { ids: v.map((e) => e.id), llenan: Math.abs(v[0].getBoundingClientRect().left - g.left) <= 1 && Math.abs(v.at(-1).getBoundingClientRect().right - g.right) <= 1, red: document.getElementById('red').checkVisibility() }; });
-        eq(sr, { ids: ['pu-anios', 'ob-abrir'], llenan: true, red: false }, '503·gráficos sin nodo: dos puertas a todo lo ancho');
+        eq(sr, { ids: ['pu-anios', 'pu-aportes', 'ob-abrir'], llenan: true, red: false }, '503·gráficos sin nodo: tres puertas a todo lo ancho');
         await sn.ctx.close();
       } finally {
         sin.parar();
@@ -12094,7 +12094,7 @@ try {
     } finally { srv.parar(); }
   });
 
-  // ---------------------------------------------------------------- campamento 83: mapa de metas y ritmo de ahorro
+  // ---------------------------------------------------------------- campamentos 83 y 522: las metas, los aportes y las llegadas
   await bloque(async () => {
     const sinAviso = () => localStorage.setItem('libro.avisos.preguntado', '1');
     const ver = async (srv, quien, reducido = false) => {
@@ -12115,8 +12115,7 @@ try {
       eq(antes.slice(0, 2), [532702, 750000], '83 · usa los mismos sats y etapa del libro');
       eq(await p.evaluate(() => ['t-pct', 't-desde', 't-pct-etapa', 't-hasta', 't-pct-total'].map((id) => document.getElementById(id).textContent)),
         ['39%', 'Desde 500,000 sats', '39%', 'Total hacia 582,500 sats', '91%'], '83 · el anillo mide el tramo de la parada y el total cuenta desde cero');
-      eq([await p.inputValue('#ru-destino'),await p.textContent('#ru-cantidad')], ['582500', 'Faltan 49,798 sats'], '260 · la parada personal se antepone a la etapa grande');
-      await p.selectOption('#ru-destino', '750000');
+      eq(await p.inputValue('#ru-destino'), '750000', '522 · las metas empiezan en la próxima etapa: las paradas están en la orilla');
       eq(await p.textContent('#ru-cantidad'), 'Faltan 217,298 sats', '83 · distancia exacta de la próxima etapa');
       eq(await p.textContent('#ru-btc'), '0.00217298 BTC', '83 · ocho decimales para BTC');
       eq(await p.textContent('#ru-pct'), '71% de la meta', '83 · fracción sobre el total elegido');
@@ -12129,51 +12128,63 @@ try {
       await p.click('#ru-carta');
       eq([await p.inputValue('#cap-etapa'), await p.isChecked('[name=cap-cuando][value=etapa]')], ['125000000', true], '83 · una carta preselecciona el destino aunque esté lejos');
       await p.click('#cap-cancelar');
-      ok(await p.isVisible('#d-ruta') && await p.evaluate(() => document.activeElement?.id === 'ru-carta'), '83 · cancelar la carta vuelve al mapa');
+      ok(await p.isVisible('#d-ruta') && await p.evaluate(() => document.activeElement?.id === 'ru-carta'), '83 · cancelar la carta vuelve a las metas');
       await p.selectOption('#ru-destino', '750000');
-      await p.click('#ru-probar');
-      await p.selectOption('#ru-unidad', 'sats');
-      await p.fill('#ru-aporte', '100000');
-      await p.selectOption('#ru-cada', 'dos-semanas');
-      eq(await p.textContent('#ru-razon'), '100,000 sats cada 14 días · 3 aportes en total.', '83 · no redondea hacia abajo el último aporte');
-      await p.selectOption('#ru-unidad', 'usd');
-      eq(await p.inputValue('#ru-aporte'), '', '83 · al cambiar la unidad no se mezclan importes');
-      await p.fill('#ru-aporte', '0');
-      eq(await p.textContent('#ru-llegada'), 'Elige un aporte', '83 · entrada inválida sin cálculo');
-      await p.fill('#ru-aporte', '50');
-      ok((await p.textContent('#ru-razon')).includes('4 aportes') && /Precio fijo/.test(await p.textContent('#ru-supuesto')), '83 · se indican los supuestos del escenario en dólares');
-      await p.click('#ru-real');
-      ok(!await p.isVisible('#ru-aporte') && (await p.textContent('#ru-supuesto')).includes('182 días'), '83 · regreso al ritmo del libro');
-      await p.click('#ru-memoria');
-      eq([await p.textContent('#ru-dia'), await p.locator('#ru-huellas button').count()], ['500k sats', 3], '83 · el diario de ascensos comienza en la llegada más reciente');
-      const postal = p.locator('#ru-lamina canvas');
+      await p.click('#ru-simular');
+      await p.waitForFunction(() => document.querySelector('#ap-destino').value === '750000');
+      ok(!await p.isVisible('#d-ruta') && await p.isVisible('#aportes'), '522 · de una meta se pasa a simular los aportes que pide, en Gráficos');
+      await p.selectOption('#ap-unidad', 'sats');
+      await p.fill('#ap-aporte', '100000');
+      await p.selectOption('#ap-cada', 'dos-semanas');
+      eq(await p.textContent('#ap-razon'), '100,000 sats cada 14 días · 3 aportes en total.', '83 · no redondea hacia abajo el último aporte');
+      await p.selectOption('#ap-unidad', 'usd');
+      eq(await p.inputValue('#ap-aporte'), '', '83 · al cambiar la unidad no se mezclan importes');
+      await p.fill('#ap-aporte', '0');
+      eq(await p.textContent('#ap-llegada'), 'Elige un aporte', '83 · entrada inválida sin cálculo');
+      await p.fill('#ap-aporte', '50');
+      ok((await p.textContent('#ap-razon')).includes('4 aportes') && /Precio fijo/.test(await p.textContent('#ap-supuesto')), '83 · se indican los supuestos del escenario en dólares');
+      await p.click('#pu-aportes');
+      ok(!await p.isVisible('#ap-aporte') && await p.inputValue('#ap-aporte') === '', '522 · al cerrar la puerta el ensayo se descarta');
+      await p.click('#pestanas [data-pestana="resumen"]');
+      ok((await p.textContent('#t-calculo')).includes('182 días'), '522 · cómo se calcula el ritmo está en la próxima parada');
+      await p.click('#pestanas [data-pestana="historia"]');
+      await p.evaluate(() => { document.querySelector('#dh-sec-linea').open = true; for (const d of document.querySelectorAll('#dh-linea details')) d.open = true; });
+      const deEtapa = (m) => p.locator(`#dh-linea [data-postal="${m}"]`);
+      eq(await p.locator('#dh-linea [data-postal]').evaluateAll((l) => l.map((b) => b.dataset.postal)), ['100000', '250000', '500000'], '522 · cada etapa de la línea lleva su postal');
+      await deEtapa(500000).click();
+      const postal = p.locator('#ll-lamina canvas');
       // La postal lleva una foto: mientras llega, el lienzo está ocupado (y todavía enseña lo de antes).
-      const pintada = () => p.waitForSelector('#ru-lamina canvas:not([aria-busy])');
+      const pintada = () => p.waitForSelector('#ll-lamina canvas:not([aria-busy])');
       await pintada();
+      eq(await p.textContent('#ll-dia strong'), '500k sats', '83 · se abre en la llegada elegida');
       const limpia = await postal.evaluate((c) => c.toDataURL());
       ok(!/sats|BTC|20\d\d/.test(await postal.getAttribute('aria-label')), '83 · la postal sale sin datos por defecto');
-      const [descarga] = await Promise.all([p.waitForEvent('download'), p.click('#ru-guardar')]);
+      const [descarga] = await Promise.all([p.waitForEvent('download'), p.click('#ll-guardar')]);
       const bytes = readFileSync(await descarga.path());
       eq([descarga.suggestedFilename(), bytes.readUInt32BE(16), bytes.readUInt32BE(20)], ['postal-del-valle.png', 1600, 1000], '83 · se descarga el PNG local a tamaño de impresión');
       ok(bytes.equals(Buffer.from(limpia.split(',')[1], 'base64')), '83 · la copia coincide con la vista previa');
-      await p.check('#ru-incluir');
+      await p.check('#ll-incluir');
       await pintada();
       ok((await postal.getAttribute('aria-label')).includes('500k sats') && await postal.evaluate((c, png) => c.toDataURL() !== png, limpia), '83 · añadir la meta cambia también el dibujo');
-      await p.click('#ru-ant-dia');
-      eq(await p.textContent('#ru-dia'), '250k sats', '83 · se puede volver al día de la meta anterior');
-      await p.locator('#ru-huellas button').first().click();
-      eq(await p.textContent('#ru-dia'), '100k sats', '83 · se puede elegir un paso del mapa');
-      await p.click('#ru-ver');
+      await p.click('#ll-ant');
+      eq(await p.textContent('#ll-dia strong'), '250k sats', '83 · se puede volver al día de la meta anterior');
+      await p.click('#ll-ant');
+      eq(await p.textContent('#ll-dia strong'), '100k sats', '83 · y hasta la primera');
+      await p.click('#ll-ver');
       await p.waitForSelector('#pe-cerrar');
       eq(await p.inputValue('#pe-rango'), '14', '83 · la película se sitúa dos semanas después de la primera compra');
       await p.click('#pe-cerrar');
-      await p.waitForFunction(() => document.activeElement?.id === 'ru-ver');
-      await p.click('#ru-volver');
-      eq([await p.locator('#ru-lamina canvas').count(), await p.inputValue('#ru-destino')], [0, '582500'], '83 · el regreso libera el lienzo y muestra la siguiente parada');
-      await p.click('#ru-memoria');
-      ok(!await p.isChecked('#ru-incluir'), '83 · la inclusión de los datos se reinicia');
+      await p.waitForFunction(() => document.activeElement?.id === 'll-ver');
       await p.keyboard.press('Escape');
-      await p.waitForFunction(() => document.activeElement?.id === 't-ruta' && !document.querySelector('#ru-paisaje svg'));
+      await p.waitForFunction(() => document.activeElement?.dataset.postal === '500000' && !document.querySelector('#ll-lamina canvas'));
+      await deEtapa(500000).click();
+      await p.waitForSelector('#d-llegada[open]');
+      ok(!await p.isChecked('#ll-incluir'), '83 · la inclusión de los datos se reinicia');
+      await p.keyboard.press('Escape');
+      await p.click('#pestanas [data-pestana="resumen"]');
+      await p.click('#t-ruta');
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(() => document.activeElement?.id === 't-ruta' && !document.querySelector('#ru-paisaje span'));
       eq(await libro(), antes, '83 · la simulación y la carta cancelada dejan intactos compras, saldo, etapa y cartas');
       await p.click('#t-intercambiar');
       eq(await p.evaluate(() => ['t-pct', 't-desde', 't-pct-etapa', 't-hasta', 't-pct-total'].map((id) => document.getElementById(id).textContent)),
@@ -12188,28 +12199,28 @@ try {
       await p.click('#ru-cerrar');
       await p.waitForFunction(() => document.activeElement?.dataset.explorar === '100000000');
       ok(await enlace.isVisible(), '91 · se regresa al mismo sitio de la lista');
-      eq(consola, [], '83 · sin errores en el mapa');
+      eq(consola, [], '83 · sin errores en las metas, los aportes y las llegadas');
       await ctx.close();
       const l = await ver(srv, LECTOR, true);
       await l.p.setViewportSize({ width: 320, height: 568 });
       await l.p.evaluate(() => { window.libroAcc.fijarLetra('muy-grande'); window.libroAcc.fijarContraste('alto'); });
-      await l.p.click('#ru-probar');
       ok(!await l.p.isVisible('#ru-carta'), '83 · quien solo lee no puede sellar cartas');
-      ok(!/\b(tu|tus|tienes|compraste|llegas)\b/i.test(await l.p.innerText('#ru-contenido')), '83 · la cuenta de lectura mantiene la voz del libro');
+      ok(!/\b(tu|tus|tienes|compraste|llegas)\b/i.test(await l.p.innerText('#d-ruta')), '83 · la cuenta de lectura mantiene la voz del libro');
       eq(await l.p.evaluate(() => { const el = document.getElementById('ru-contenido'); return [el.scrollWidth - el.clientWidth, el.getAnimations({ subtree: true }).length]; }), [0, 0], '83 · sin desbordes ni movimiento a 320 px con letra máxima');
       await l.ctx.close();
     } finally { srv.parar(); }
     const sin = await servidor('sinprecio');
     try {
       const { p, ctx } = await ver(sin, ADMIN, true);
-      ok(!await p.isVisible('#ru-memoria'), '83 · sin primeras llegadas no se ofrece el menú de recuerdos');
+      eq(await p.locator('#dh-linea [data-postal]').count(), 0, '83 · sin primeras llegadas no se ofrecen postales');
       eq(await p.textContent('#ru-usd'), 'Sin precio en USD', '83 · sin cotización no se inventan dólares');
-      await p.click('#ru-probar');
-      await p.selectOption('#ru-unidad', 'usd');
-      eq(await p.textContent('#ru-llegada'), 'Dólares sin cotización', '83 · explica la limitación al simular');
-      await p.selectOption('#ru-unidad', 'sats');
-      await p.fill('#ru-aporte', '1');
-      eq(await p.textContent('#ru-llegada'), 'Más de cinco años', '83 · se puede simular en sats sin red y sin fecha falsa');
+      await p.click('#ru-simular');
+      await p.waitForFunction(() => document.querySelector('#ap-llegada').textContent);
+      await p.selectOption('#ap-unidad', 'usd');
+      eq(await p.textContent('#ap-llegada'), 'Dólares sin cotización', '83 · explica la limitación al simular');
+      await p.selectOption('#ap-unidad', 'sats');
+      await p.fill('#ap-aporte', '1');
+      eq(await p.textContent('#ap-llegada'), 'Más de cinco años', '83 · se puede simular en sats sin red y sin fecha falsa');
       await ctx.close();
     } finally { sin.parar(); }
   });
@@ -12222,7 +12233,6 @@ try {
         const a = await entrar(navegador, srv, quien, { pestanas: true, reducedMotion: reduce ? 'reduce' : 'no-preference' }, () => localStorage.setItem('libro.avisos.preguntado', '1'));
         for (let k = 0; k < 3 && await a.p.locator('dialog[open]').count(); k++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(350); }
         await a.p.click('#t-ruta');
-        await a.p.click('#ru-cumbres');
         await a.p.waitForSelector('#cm-lista');
         return a;
       };
@@ -12251,10 +12261,8 @@ try {
       eq(await p.textContent(personal + ' h3'), 'Mirador <privado>', '83 · el nombre se presenta como texto');
       await p.click(personal + ' .cm-botones button');
       eq(await p.inputValue('#ru-destino'), '827365', '83 · se puede planear una cifra fuera de la escala habitual');
-      eq(await p.getAttribute('#ru-paisaje', 'data-bandera'), 'luna', '83 · el mapa conserva la bandera personal');
+      eq(await p.getAttribute('#ru-paisaje', 'data-bandera'), 'luna', '83 · su foto lleva la bandera personal');
       eq(await p.textContent('#ru-cantidad'), 'Faltan 294,663 sats', '83 · distancia exacta de la cumbre personal');
-      await p.click('#ru-cumbres');
-      await p.waitForSelector('#cm-lista');
       const fecha = hoySV();
       const id = await escribir('POST', 0, { fecha, sats: 550000, monto: 425 });
       eq(await saldo(), 1082702, '83 · una compra cruza 750 mil y un millón');
@@ -12554,7 +12562,7 @@ try {
       await p.click('#cuenta-btn');
       eq(await elegidos(p), ['metas', 'historia', 'sesiones'], '91 · reaparecen los accesos al abrir la cuenta');
       await p.click('[data-acceso="metas"]');
-      ok(await p.isVisible('#d-ruta') && !await p.isVisible('#d-cuenta'), '91 · Metas abre el mapa directamente');
+      ok(await p.isVisible('#d-ruta') && !await p.isVisible('#d-cuenta'), '91 · Metas abre su ventana directamente');
       await p.keyboard.press('Escape');
       const l = await abrir(LECTOR);
       eq(await elegidos(l.p), ['metas', 'historia'], '91 · un acceso guardado por otra cuenta no da permiso');

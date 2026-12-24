@@ -1,6 +1,6 @@
 # 511 · Un compañero para la subida
 
-Lote 7, idea 55. En Mapa de metas → «Equipo» se elige quién sube con «Tú»: nadie, el perro, el gato o el búho.
+Lote 7, idea 55. En «Equipo», que se abre tocando a «Tú» en [la orilla](522-el-menu-repartido.md), se elige quién sube con «Tú»: nadie, el perro, el gato o el búho.
 
 - **El perro** lo sigue por el sendero y se sienta a su lado.
 - **El gato** va metido en un bolsillo cosido a la mochila, con las patitas en el borde. Se agacha cuando «Tú» saluda.

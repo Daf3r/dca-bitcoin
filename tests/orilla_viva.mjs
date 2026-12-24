@@ -102,6 +102,7 @@ async function conTresD() {
     assert.ok(Object.values(cajas).every(dentro) && cajas['.or-tu'][2] < cajas['.or-letrero'][2] && cajas['.or-cima'][3] < cajas['.or-letrero'][1], JSON.stringify(cajas));
     await p.locator('.or-cima').click();
     await p.locator('#d-ruta[open]').waitFor();
+    assert.equal(await p.inputValue('#ru-destino'), await p.evaluate(async () => String((await import(document.querySelector('link[href^="/estado.js"]').href)).R.meta)), '(522) la bandera abre las metas en esa cumbre');
     await p.keyboard.press('Escape');
     await p.waitForFunction(() => !document.querySelector('#d-ruta').open && document.querySelector('#d-orilla').open);
     await p.locator('.or-volver').click();

@@ -1,18 +1,17 @@
 // (519) Lo que dice la orilla: del libro a los letreros. Lo leen el valle en 3D (paisaje-3d.js), sus mandos (orilla-viva.js) y la tele: el mismo
 // paseo en los tres, y ninguna cuenta aparte.
-import { R, S, esAdmin, rutaCercana, vozLibro } from './estado.js';
+import { R, S, esAdmin, precioVigente, rutaCercana, vozLibro } from './estado.js';
 import { trajeActual } from './equipo.js';
 import { distanciaMeta, entero, fechaCorta, hoyISO, usd } from './lib.js';
 import { metros, paseo } from './orilla.js';
-import { plazoCercano } from './rumbo.js';
+import { explicarRitmo, plazoHablado } from './rumbo.js';
 
 /** Los banderines de las últimas compras: con más, el sendero sería una cerca. */
 const BANDERINES = 14;
 export const faltan = (n) => (n === 1 ? 'Falta 1 sat' : `Faltan ${entero(n)} sats`);
 /** Cuánto tardaría al ritmo de hoy, o por qué no se sabe. */
 export function plazo(falta, ruta) {
-  return plazoCercano(falta, ruta.ritmo).replace(/^≈ 1 semana$/, 'Alrededor de una semana').replace(/^≈ (.+) semanas$/, 'Unas $1 semanas').replace(/^≈ (.+) meses$/, 'Unos $1 meses')
-    || { historial: 'Aprendiendo el ritmo', pausa: 'Ritmo en pausa', salidas: 'Sin avance neto' }[ruta.motivo] || 'Sin ritmo todavía';
+  return plazoHablado(falta, ruta.ritmo) || explicarRitmo(ruta).titulo;
 }
 /** Lo que entró el día de una llegada: para el reverso de los lugares que ya se pasaron. */
 function eseDia(fecha) {
@@ -28,7 +27,7 @@ function letrero(p, ruta) {
     return { ...frente, hecho: true, abajo: hoy ? (vozLibro() ? 'Llegamos hoy' : 'Llegaste hoy') : p.fecha ? `${fechaCorta(p.fecha)} ${p.fecha.slice(0, 4)}` : 'Ya pasó',
       reverso: p.fecha ? [hoy ? 'Hoy' : `El ${fechaCorta(p.fecha)}`, `+${entero(sats)} sats`, `${n === 1 ? 'En una compra' : `En ${entero(n)} compras`}${hoy ? '' : ' ese día'}`] : null };
   }
-  const { falta, btc, dolares } = distanciaMeta(R.sats, p.m, S.precio);
+  const { falta, btc, dolares } = distanciaMeta(R.sats, p.m, precioVigente());
   return { ...frente, hecho: false, abajo: faltan(falta),
     reverso: [dolares == null ? 'Sin precio' : dolares > 0 && dolares < 0.01 ? '< $0.01' : `≈ ${usd(dolares)}`, `${btc} BTC`, plazo(falta, ruta)] };
 }

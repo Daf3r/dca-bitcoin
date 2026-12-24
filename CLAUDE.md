@@ -19,8 +19,8 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 | El dibujo, la ropa, los gestos o el motor de los osos | [435, el pueblo](docs/campamentos/435-osos-del-valle.md), [436, la montaña](docs/campamentos/436-los-cuatro-de-la-montana.md) |
 | Qué se mueve en el valle y cuándo | [51, el director](docs/campamentos/51-el-director-del-valle.md), [39b, el tempo](docs/campamentos/39b-el-tempo.md) |
 | Fiestas, temporadas, historias o visitas del pueblo | [40](docs/campamentos/40-el-dia-entero-del-pueblo.md) a [44](docs/campamentos/44-lluvia-y-verano.md), [53c](docs/campamentos/53c-historias-de-varios-dias.md), [54](docs/campamentos/54-la-memoria-del-dia.md), [55](docs/campamentos/55-encuentros-raros.md) |
-| Una meta: paradas, etapas o cumbres | [258, paradas](docs/campamentos/258-paradas-a-tu-ritmo.md), [21-etapas](docs/campamentos/21-etapas-mas-cercanas.md), [83](docs/campamentos/83-mapa-de-metas.md), [494, sus fotos](docs/campamentos/494-metas-y-pueblo-en-3d.md) |
-| La orilla del lago, sus lugares, sus letreros o las paradas | [516](docs/campamentos/516-la-escala-y-el-orden.md) a [521](docs/campamentos/521-al-guardar-una-compra.md) |
+| Una meta: paradas, etapas o cumbres | [258, paradas](docs/campamentos/258-paradas-a-tu-ritmo.md), [21-etapas](docs/campamentos/21-etapas-mas-cercanas.md), [83](docs/campamentos/83-mapa-de-metas.md), [494, sus fotos](docs/campamentos/494-metas-y-pueblo-en-3d.md), [522, dónde quedó cada función](docs/campamentos/522-el-menu-repartido.md) |
+| La orilla del lago, sus lugares, sus letreros o las paradas | [516](docs/campamentos/516-la-escala-y-el-orden.md) a [522](docs/campamentos/522-el-menu-repartido.md) |
 | La entrada y su portón | [507](docs/campamentos/507-el-porton-se-abre.md) |
 | Lo que pasa al guardar una compra (el recibo, la cámara, los faroles), el compañero, la acampada o el cartero | [521](docs/campamentos/521-al-guardar-una-compra.md) y [509](docs/campamentos/509-cada-farol-una-semana.md) a [514](docs/campamentos/514-el-cartero-trae-los-avisos.md) |
 | El calendario para imprimir | [508](docs/campamentos/508-el-calendario-para-imprimir.md) |
@@ -61,7 +61,7 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 - **Voz del lector**: a quien solo mira (`vozLibro()`) no se le tutea en nada que hable del saldo («Saldo del libro»). Un texto fijo con «tu…» lleva su otra forma en `data-libro` o `data-libro-aria`; uno armado en JS recibe `libro`. «Tu cuenta» y el libro de cumbre se quedan con «tú». [17, 20]
 - **Ganancia neutra**: verde o rojo solo dentro de `.rep-ganancia` o con `html[data-ganancia="color"]`. [17]
 - **Tres clases de meta**, que no se mezclan:
-  - *Parada*: la meta cercana, calculada con tu ritmo (unas dos semanas). Es la del Resumen, el mapa y la hoja de anotar. [258]
+  - *Parada*: la meta cercana, calculada con tu ritmo (unas dos semanas). Es la del Resumen, la orilla y la hoja de anotar. [258]
   - *Etapa*: la escalera permanente (100k; cada 250k hasta 2.5M; cada 500k hasta 5M; cada 1M hasta 10M; y así ×10). [21-etapas]
   - *Campamento*: las banderas de la montaña, potencias de 10. La cima es la siguiente por encima del saldo.
 - **La fiesta del hito** es una vez por etapa; la marca la guarda el servidor. Al cruzar varias se celebra la destacada (campamento > principal > intermedia). [59]
