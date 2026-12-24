@@ -29,3 +29,9 @@ tarjetas; cambia lo que cuenta cada una y en qué orden. Dentro va la idea 84, �
   (`reparto.firmes` en `postales.mjs`).
 - De 640 a 1399 px la foto se recorta por arriba (`aspect-ratio: 1440 / 584`), y el cartero lleva otro `bottom`.
 - Prueba: `tests/casitas_sats.mjs`. La lista, en `test_ui` (63·307 y 505), `bodega.mjs`, `franja_ano.mjs` y `tercera_meses.mjs`.
+- «Todo junto» coloca «Anotar compra» delante de la primera tarjeta de la columna (`pestanas.js: colocarAnotar`): si cambia cuál es la primera, cambia ahí.
+
+## Al cerrar el lote
+- Los barridos encontraron tres cosas de los pasos anteriores, ya arregladas: el botón del recibo medía 44 px; en el teléfono, con seis años o más, los cerros de Historia
+  bajaban de 48 px (ahora la sierra se desliza de lado); y su nombre accesible no coincidía con lo que se ve.
+- Lighthouse móvil, aquí y con la misma máquina: 70 de mediana en `main` y 70 en esta rama. La entrada, 91 y 91.

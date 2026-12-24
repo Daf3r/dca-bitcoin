@@ -80,7 +80,9 @@ try{
     }
     const dibujo=p.locator('#dh-lienzo'),campo=p.locator('#dh-recorrer');
     const elegir=async v=>{
-      await p.click('#dh-vistas [data-vh="'+v+'"]');
+      // (504) Tocar el cuadro que ya está abierto lo cierra.
+      const cuadro=p.locator('#dh-vistas [data-vh="'+v+'"]');
+      if(await cuadro.getAttribute('aria-pressed')!=='true')await cuadro.click();
       await dibujo.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
       await p.waitForSelector('#dh-lienzo[data-visible] > svg');
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
