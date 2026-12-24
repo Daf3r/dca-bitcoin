@@ -929,8 +929,9 @@ $('pas-ant').addEventListener('click', () => cambiarTrimestre(1));
 $('pas-sig').addEventListener('click', () => cambiarTrimestre(-1));
 
 function abrirSemana(s) {
-  const motivo = ['dia','lluvia','tarde','noche'][Number(s.periodo.at(-1)) - 1];
-  $('pas-postal').innerHTML = vineta(motivo) + selloSemana(s, { grande:true });
+  // La plaza del valle en la luz de su trimestre: las mismas fotos del álbum.
+  const motivo = ['oro','lluvia','tarde','noche'][Number(s.periodo.at(-1)) - 1];
+  $('pas-postal').innerHTML = foto(`album-${motivo}`, [960, 512]) + selloSemana(s, { grande:true });
   $('pas-numero').textContent = `Pasaporte · Sello ${s.numero}`;
   $('pas-fecha').textContent = s.nombre;
   $('pas-total').textContent = `+${entero(s.sats)} sats · ${s.n} ${s.n === 1 ? 'compra' : 'compras'}`;

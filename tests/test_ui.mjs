@@ -3449,7 +3449,7 @@ try {
       const nSellos = await p.locator('#dh-sellos .sello').count();
       ok(nSellos >= 3 && await p.locator('#dh-sellos .sello svg').count() === nSellos, `sellos: uno por etapa cruzada (${nSellos}) y con su dibujo`);
       await p.click('#dh-cert'); await p.waitForTimeout(300);
-      ok(await p.locator('#d-cert[open]').count() === 1 && await p.locator('#cert-lienzo svg').count() === 1 && /^Certificado de altitud de Daf3r\. A .* el libro tiene /.test(await p.textContent('#cert-desc')), 'certificado: se abre con su grabado y su descripción (con el nombre del dueño)');
+      ok(await p.locator('#d-cert[open]').count() === 1 && await p.locator('#cert-lienzo > svg').count() === 1 && /^Certificado de altitud de Daf3r\. A .* el libro tiene /.test(await p.textContent('#cert-desc')), 'certificado: se abre con su grabado y su descripción (con el nombre del dueño)');
       ok(!(await p.locator('#cert-lienzo').innerHTML()).includes('<script'), 'certificado: sin código dentro');
       await p.click('#cert-ok'); await p.waitForTimeout(200);
       ok(await p.locator('#d-cert[open]').count() === 0, 'certificado: se cierra');
@@ -3734,7 +3734,7 @@ try {
       ok(await p.locator('#cap-lista .cap-nueva').count() === 1, '15A cartas: la carta abierta que no has leído lleva «Nueva»');
       await p.click('#cap-lista button[data-leer]'); await p.waitForTimeout(500);
       ok(await p.locator('#d-carta[open]').count() === 1 && /Querida familia/.test(await p.innerText('#carta-texto')) && /Con cariño, papá/.test(await p.innerText('#carta-texto')), '15A cartas: se lee la carta con sus saltos de línea');
-      ok(/^De Daf3r, escrita el /.test((await p.textContent('#carta-de')).trim()) && await p.locator('#carta-arte svg').count() === 1, '15A cartas: dice de quién es y trae su dibujo');
+      ok(/^De Daf3r, escrita el /.test((await p.textContent('#carta-de')).trim()) && await p.locator('#carta-arte .carta-ico').count() === 1, '15A cartas: dice de quién es y trae su dibujo');
       await p.click('#carta-ok'); await p.waitForTimeout(300);
       ok(await p.locator('#cap-lista .cap-nueva').count() === 0, '15A cartas: tras leerla ya no dice «Nueva»');
       // ---- Escribir una carta sellada

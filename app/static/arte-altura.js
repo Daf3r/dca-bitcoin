@@ -174,35 +174,3 @@ export function medallon(tipo) {
     <path fill="#bb6033" d="M0 16l4 4-4 4-4-4ZM-14 19h9v1.4h-8ZM5 19h9l-1 1.4H5Z"/>
   </g>`;
 }
-
-// 413 · El mismo refugio que en la ruta, a la luz del amanecer una vez
-// alcanzado o bajo las estrellas si la familia aún no ha llegado.
-export function vistaDeCumbre(refugio, alcanzado) {
-  const k = Math.min(3.6, 54 / perfil(refugio).alto);
-  const pinos = [[4,78,1.2],[24,73,.7],[96,78,.55],[120,72,.82],[251,72,.85],[269,74,.56],[378,75,1],[399,83,1.35]];
-  const bosque = pinos.map(([x,y,s]) => `<g transform="translate(${x} ${y}) scale(${s})">
-    <path fill="#103d49" d="M-1 0v-5h-13l8-13h-5l7-13h-4l8-18 8 18H4l7 13H6l8 13H1v5Z"/>
-    <path fill="#428281" d="M0-47v14h-6ZM0-33v12l-8 1ZM0-20v11l-11 2Z"/>
-  </g>`).join('');
-  return `<svg viewBox="0 0 400 88" class="fi-lago" focusable="false" aria-hidden="true">
-    <circle fill="${alcanzado ? '#ffdf94' : '#b9e2ff'}" cx="147" cy="32" r="31" opacity=".2"/>
-    <circle fill="${alcanzado ? '#fff3bd' : '#e7f7ff'}" cx="147" cy="32" r="20"/>
-    <path fill="#ffefd8" opacity=".67" d="M14 13h46l-15-3h-7l-4-2H23ZM97 32h70l-16-3h-22l-13-4-8 4h-6ZM339 13h62l-8-5h-22l-6-4Z"/>
-    <path fill="${alcanzado ? '#b07a74' : '#7678a9'}" d="M0 42 32 17 79 48 112 18 163 57 205 26 218 32 245 7 303 54 360 23 400 46V88H0Z"/>
-    <path fill="#466072" d="M0 53 32 17 25 40 65 51 112 18 106 43 158 60 197 37 205 26 224 33 245 7 239 36 277 54 325 61 360 23 357 49 400 46V88H0Z"/>
-    <path fill="#fff0d4" d="M16 31 32 17 48 28 32 23 32 28 27 25ZM99 29 112 18 126 29 114 25 111 29 108 26ZM190 43 205 26 216 31 204 30 201 36ZM215 35 245 7 275 31 246 18 238 27 236 20ZM347 37 360 23 378 34 363 30 355 33 357 29Z"/>
-    <path fill="#295064" d="M0 54 90 44 162 61 186 51 206 55 231 46 282 40 367 52 400 41V88H0Z"/>
-    <path fill="#69a4a0" d="M61 59H275L247 78H103Z"/>
-    <path class="fi-reflejo" fill="#ffe4a4" d="M124 60h55l-8 2h-37Zm13 4h24l-6 2h-11Zm34 4h43l-7 1h-41Zm-29 1h17l-6 2h-19Z"/>
-    <path fill="#256262" d="M0 46Q63 45 152 78Q232 62 285 59L400 53V88H0Z"/>
-    ${bosque}
-    <path fill="#154347" d="M0 69Q51 75 107 71L184 86 280 70 400 67V88H0Z"/>
-    <path fill="#559072" d="M0 80Q55 67 115 82L192 88H0ZM210 88Q293 60 400 73V88Z"/>
-    <path fill="#ffe393" d="M267 88Q332 77 312 70Q348 73 303 88ZM15 77l23-1-8 2ZM87 80l24 1-15 1Z"/>
-    <ellipse cx="317" cy="70" rx="42" ry="4" fill="#0b283c" opacity=".68"/>
-    <g transform="translate(317 70) scale(${k.toFixed(2)})">${casaEnColor(refugio,alcanzado)}</g>
-    <ellipse cx="60" cy="80" rx="35" ry="4" fill="#092636" opacity=".55"/>
-    ${alcanzado ? '<path class="fi-aves" stroke="#254358" stroke-width="2" stroke-linecap="round" fill="none" d="M169 14q6 0 9 4 1-5 7-6m4-4q4 0 6 3 1-4 5-5"/>' :
-    '<path fill="#fff6bd" d="m90 5 1 5 5 1-5 1-1 5-1-5-5-1 5-1ZM183 18l1 3 3 1-3 1-1 3-1-3-3-1 3-1ZM285 4l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>'}
-  </svg>`;
-}

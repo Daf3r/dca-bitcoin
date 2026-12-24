@@ -621,7 +621,16 @@ function medalla({ dibuja, esmalte, tinte = '#06244f', cintas }) {
   g.add(o);
   return g;
 }
-const CUATRO = { millon: () => medalla({
+const CUATRO = { cumbre: () => medalla({ // la que enseña el guía en la tele al llegar a un hito
+  cintas: ['#1c5fa8', '#ffe1b0'],
+  dibuja(g, k, c) {
+    k(1); g.strokeStyle = c ?? '#fff';
+    for (let i = 0; i < 44; i++) { const a = (i / 44) * TAU; g.beginPath(); g.arc(sin(a) * 0.795, cos(a) * 0.795, 0.02, 0, TAU); g.fill(); }
+    lucerito(g, 0, 0.5, 0.17);
+    via(g, [[-0.68, -0.42], [-0.3, 0.06], [-0.17, -0.09], [0.08, 0.3], [0.3, 0], [0.4, 0.1], [0.68, -0.42]]); g.fill();
+    k(0.45); via(g, [[0.08, 0.3], [0.3, 0], [0.4, 0.1], [0.68, -0.42], [0.24, -0.42]]); g.fill(); via(g, [[-0.3, 0.06], [-0.17, -0.09], [-0.2, -0.42]]); g.fill(); k(1);
+  },
+}), millon: () => medalla({
   cintas: ['#b3261e', '#ffd58a'],
   dibuja(g, k, c) {
     k(1); g.strokeStyle = c ?? '#fff';
@@ -874,14 +883,136 @@ const CASAS = {
     return sombrea(new T.Mesh(o.geometria(), brillo({ vertexColors: true, fuerza: 1.05 })));
   },
 };
-function casa(que) {
+/** `sola`, para retratarla sobre fondo transparente: sin los resplandores de la noche. */
+function casa(que, sola = false) {
   const m = new Modelo(), v = new Modelo(), h = [], G = new T.Group();
   if (que !== 'puente') claro(m);
   const mas = CASAS[que](m, v, h);
-  G.add(hecha(m, dos()), new T.Mesh(v.geometria(), brillo({ vertexColors: true })), halos(h, '#ffa640', 0.9));
+  G.add(hecha(m, dos()), new T.Mesh(v.geometria(), brillo({ vertexColors: true })), ...(sola ? [] : [halos(h, '#ffa640', 0.9)]));
   if (mas) G.add(mas);
   return G;
 }
+
+// ── Lo que se lleva en las postales por fecha (fechas.json) ──
+/** Un color por punto sacado de un dibujo: `u` de izquierda a derecha y `v` de abajo arriba. */
+const pintado = (w, h, dibuja) => {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  dibuja(g);
+  const { data } = g.getImageData(0, 0, w, h);
+  return (u, v) => { const i = (min(h - 1, floor((1 - v) * h)) * w + min(w - 1, floor(u * w))) * 4; return `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`; };
+};
+const { floor } = Math;
+/** Un lazo de tela: dos orejas, el nudo y dos puntas que cuelgan. */
+function mono(m, donde, [hondo, claro], cola = 1) {
+  m.en(donde, () => {
+    for (const s of [-1, 1]) {
+      // La oreja: una bolsa de tela que nace del nudo, con pliegues que salen de él, y la boca oscura al final.
+      tela(m, 64, 26, (a, u) => { const g = a * TAU, w = 1.8 + 8.6 * sin(PI * min(1, u * 0.62 + 0.06)) ** 1.1, f = 1 + 0.07 * cos(g * 7) * (1 - u * 0.7); return [s * (1.5 + 20 * u - 3 * paso(0.86, 1, u)), cos(g) * w * f * (1 - 0.5 * paso(0.9, 1, u)) + 2.4 * u, sin(g) * (1.6 + 4.6 * sin(PI * min(1, u * 0.7))) * f * (1 - 0.5 * paso(0.9, 1, u))]; }, (a, u) => mezclaColor(hondo, claro, (0.35 + 0.65 * paso(0, 0.5, u)) * (0.72 + 0.28 * cos(a * TAU * 7)) * (1 - 0.8 * paso(0.93, 1, u))));
+      tela(m, 6, 20, (u, v) => { const b = (u - 0.5) * 2, y = v * 21 * cola; return [s * (2 + y * 0.42 + sin(v * 5) * 1.1) + b * (2.2 + 2.4 * v), -2 - y + (v > 0.94 ? abs(b) * 3.4 - 1.7 : 0), 2.4 * sin(v * 4) - 0.6]; }, (u, v) => mezclaColor(hondo, claro, 0.5 + 0.5 * sin(v * 5 + 0.6) * (abs(u - 0.5) < 0.4 ? 1 : 0.4)));
+    }
+    m.bloque(6.4, 7.6, 7.4, [hondo, claro], { r: 2.6, y: 0.4 });
+  });
+}
+const FECHAS = {
+  /** El mapa de la cumbre, abierto: la montaña, la ruta a puntos y la marca. */
+  mapa() {
+    const m = new Modelo(), W = 47, H = 33, cara = pintado(470, 330, (g) => {
+      g.fillStyle = '#f4dfae'; g.fillRect(0, 0, 470, 330);
+      g.fillStyle = '#e6c98d'; for (const x of [150, 316]) g.fillRect(x, 0, 5, 330);
+      g.fillStyle = '#8fc4a2'; g.beginPath(); g.ellipse(120, 292, 130, 42, 0, 0, TAU); g.fill();
+      g.fillStyle = '#7fb8cf'; g.beginPath(); g.ellipse(392, 274, 62, 26, 0, 0, TAU); g.fill();
+      g.fillStyle = '#5f7f8c'; via(g, [[60, 276], [150, 150], [186, 178], [250, 46], [330, 170], [352, 150], [420, 252], [300, 288]]); g.fill();
+      g.fillStyle = '#fffaf0'; via(g, [[250, 46], [218, 112], [240, 100], [256, 122], [272, 100], [288, 108]]); g.fill();
+      g.strokeStyle = '#c23b22'; g.lineWidth = 9; g.lineCap = 'round'; g.setLineDash([2, 20]); g.beginPath(); g.moveTo(92, 296); g.bezierCurveTo(190, 292, 330, 262, 262, 214); g.bezierCurveTo(196, 176, 300, 170, 262, 116); g.stroke(); g.setLineDash([]);
+      g.lineWidth = 11; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(250 - 13 * s, 62); g.lineTo(250 + 13 * s, 92); g.stroke(); }
+      g.strokeStyle = '#7a4a2a'; g.lineWidth = 5; g.beginPath(); g.arc(410, 62, 24, 0, TAU); g.stroke(); g.fillStyle = '#c23b22'; via(g, [[410, 32], [402, 62], [418, 62]]); g.fill(); g.fillStyle = '#7a4a2a'; via(g, [[410, 92], [402, 62], [418, 62]]); g.fill();
+    });
+    tela(m, 141, 99, (u, v) => { const x = (u - 0.5) * W; return [x, (v - 0.5) * H + 0.5 * sin(u * 9), 1.6 * abs(((u * 3) % 1) - 0.5) * 2 - 0.8 - 2.4 * (2 * u - 1) ** 2]; }, cara);
+    return hecha(m, papelado());
+  },
+  mono() { const m = new Modelo(); mono(m, { s: 1.12, y: 3 }, ['#a3131d', '#f2434a']); return hecha(m, dos()); },
+  /** La corona de la puerta: ramitas de pino, bayas, piñas y su lazo. */
+  corona() {
+    const m = new Modelo(), az = semilla(41), R = 17.5;
+    m.pon(new T.TorusGeometry(R, 4.2, 12, 60), '#1d6b3f');
+    for (let i = 0; i < 520; i++) {
+      const a = az() * TAU, b = az() * TAU, r = R + cos(b) * 4, L = 4.6 + az() * 3.2;
+      m.en({ x: cos(a) * r, y: sin(a) * r, z: sin(b) * 4, rz: a + (az() - 0.5) * 1.3 }, () => m.en({ rz: cos(b) > 0 ? -0.5 : 0.5, rx: 0.2 + sin(b) * 1.1 }, () => m.cil(0.75, 0.12, L, ['#1f7a45', '#69bf6c'], { y: L / 2, n: 5 })));
+    }
+    for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.3, x = cos(a) * R, y = sin(a) * R; if (i % 3 === 2) { m.torno([[0, -3], [1.8, -2.4], [2.6, -0.4], [2, 1.8], [0, 3.6]], '#8a5230', { x, y, z: 6, rz: a, n: 12 }); continue; } for (const [dx, dy] of [[-1.6, 0], [1.6, 0.4], [0, 2.3]]) m.esfera(1.75, ['#a30f19', '#f2434a'], { x: x + dx, y: y + dy, z: 6.2, n: 12 }); }
+    const l = new Modelo();
+    mono(l, { y: -R - 0.5, z: 7, s: 0.66 }, ['#a3131d', '#f2434a']);
+    return junta(hecha(m), hecha(l, dos()));
+  },
+  /** La galleta de jengibre: un osito con su glaseado. */
+  galleta() {
+    const m = new Modelo(), TOSTADA = (x, y, z) => mezclaColor('#a85f28', '#d98f4a', paso(-3, 3, z) * 0.7 + 0.3 * paso(18, 0, hypot(x, y - 2)));
+
+    const bolas = [[0, 12, 9], [-7.4, 19, 3.6], [7.4, 19, 3.6], [0, -3, 9.4], [-11.5, 0.6, 4.4], [11.5, 0.6, 4.4], [-6, -14.4, 4.9], [6, -14.4, 4.9]];
+    for (const [x, y, r] of bolas) m.torno([[0, -2.6], [r - 1.4, -2.6], [r - 0.2, -1.4], [r, 0], [r - 0.2, 1.4], [r - 1.4, 2.6], [0, 2.6 + r * 0.02]], TOSTADA, { x, y, rx: PI / 2, n: 40 });
+    const g = '#fffaf0', hilo = (l, r = 0.62) => m.tubo(l.map(([x, y]) => [x, y, 2.9]), r, g, { n: 8, tramos: 30 });
+    for (const [x, y, r] of [bolas[4], bolas[5]]) { const k = x < 0 ? PI : 0; hilo(Array.from({ length: 9 }, (_, i) => { const a = k - 1 + i / 4; return [x + cos(a) * r * 0.62, y + sin(a) * r * 0.62]; })); }
+    for (const x of [-6, 6]) hilo(Array.from({ length: 9 }, (_, i) => { const a = PI * (1.2 + i * 0.075); return [x + cos(a) * 3.1, -14.4 + sin(a) * 3.1]; }), 0.55);
+    for (const x of [-3.2, 3.2]) m.esfera(1.15, '#3a2018', { x, y: 13.4, z: 2.8, sz: 0.7, n: 14 });
+    m.esfera(1.5, '#3a2018', { y: 10.4, z: 2.9, sx: 1.3, sz: 0.7, n: 14 });
+    hilo(Array.from({ length: 9 }, (_, i) => { const a = PI * (1.15 + i * 0.0875); return [cos(a) * 4.2, 10.4 + sin(a) * 4.2]; }), 0.55);
+    for (const [y, c] of [[2, ROJO], [-2.6, VERDE], [-7.2, ROJO]]) m.esfera(1.55, c, { y, z: 3, sz: 0.8, n: 16 });
+    return hecha(m);
+  },
+  /** Cuatro pares de botas de hule, de mayor a menor, y el bastón de caramelo en las más pequeñas. En metros. */
+  botas() {
+    const m = new Modelo(), az = semilla(9);
+    const bota = (x, k, [a, b], ry) => m.en({ x, s: k, ry }, () => {
+      m.torno([[0, 0.05], [0.2, 0.05], [0.215, 0.2], [0.2, 0.5], [0.225, 0.84], [0.25, 0.86], [0.25, 0.94], [0.2, 0.94], [0.19, 0.86], [0, 0.6]], [a, b], { n: 30 });
+      m.esfera(0.2, [a, b], { z: 0.2, y: 0.15, sx: 1, sy: 0.76, sz: 1.35, n: 26 }).esfera(0.2, '#3a2a2e', { z: 0.14, y: 0.06, sx: 1.1, sy: 0.3, sz: 1.72, n: 30 });
+      m.torno([[0.24, 0.8], [0.262, 0.83], [0.262, 0.93], [0.24, 0.95]], CREMA, { n: 30 });
+    });
+    [[-1.72, 1.16, ['#14456b', '#3c86ba']], [-0.5, 1, ['#9c1f22', '#ee5a4c']], [0.6, 0.86, ['#0e6b66', '#38b8aa']], [1.55, 0.7, ['#c97410', '#ffc04a']]].forEach(([x, k, c], i) => { for (const s of [-1, 1]) bota(x + s * 0.24 * k, k, c, s * 0.09 + (az() - 0.5) * 0.12); if (i === 3) m.en({ x: x + 0.17, y: 0.36, z: 0.02, rz: -0.16, s: 0.7 }, () => { const l = [[0, 0, 0], [0, 0.42, 0], [0, 0.72, 0], [0.1, 0.88, 0], [0.24, 0.86, 0], [0.29, 0.72, 0]]; m.pon(new T.TubeGeometry(new T.CatmullRomCurve3(l.map((p) => new T.Vector3(...p))), 90, 0.05, 14), (x, y) => (floor((x * 0.9 + y) * 11) % 2 ? '#fff6ea' : '#e2323a')); }); });
+    return hecha(m, lustre({ roughness: 0.42, clearcoat: 0.35 }));
+  },
+  /** La cámara del mayor, en su trípode: el lente mira al cielo. */
+  camara() {
+    const m = new Modelo(), py = 52;
+    for (const a of [PI / 2 + 0.3, PI + 0.9, -0.6]) m.tubo([[cos(a) * 2, py - 4, sin(a) * 2], [cos(a) * 21, 0, sin(a) * 19]], (t) => 2.3 - 0.7 * t, MAD, { n: 10, tramos: 3 });
+    m.cil(4.4, 5.4, 5, '#24506c', { y: py - 3, n: 20 });
+    m.en({ y: py + 10, rx: -0.55 }, () => {
+      m.bloque(27, 18, 11, '#6b3b22', { r: 2.2 }).bloque(27.4, 5, 11.4, ['#d9a04a', '#ffd98a'], { y: 8.4, r: 1.6 }).bloque(9, 5, 8, '#6b3b22', { y: 12.4, r: 1.4 });
+      m.torno([[0, 0], [7.4, 0], [7.6, 4], [6.6, 5], [6.8, 12], [7.8, 13], [7.6, 15], [6.4, 15], [5.6, 12.4], [0, 12.4]], (x, y) => (y > 12.6 || y < 4.2 ? ORO : '#2c2430'), { z: 4.6, rx: PI / 2, n: 36 });
+      m.esfera(5.4, ['#2d6f8c', '#c9f3ff'], { z: 16.6, sz: 0.24, n: 26 }).cil(1.8, 1.8, 2.6, ROJO, { x: 9.4, y: 12, n: 16 });
+    });
+    return hecha(m);
+  },
+  /** Una flor de pascua en su maceta: brácteas rojas en dos vueltas, hojas verdes debajo y los botones dorados. */
+  pascua() {
+    const m = new Modelo(), v = new Modelo();
+    m.torno([[0, 0], [8.2, 0], [9.4, 1], [12, 15], [13.6, 15.4], [13.8, 19], [12.4, 19.4], [11.6, 17], [0, 17]], ['#9c4a26', '#d9804a'], { n: 40 });
+    const flor = (x, y, z, k, ry) => v.en({ x, y, z, s: k, ry }, () => {
+      for (let i = 0; i < 7; i++) hojita(v, 15, 5, ['#12582f', '#4fae5a'], { ry: i * 0.898, rx: 1.42 }, { dobla: 0.24, cae: 0.12 });
+      for (let i = 0; i < 6; i++) hojita(v, 14, 4.6, ['#a30d18', '#f23a3e'], { y: 1.4, ry: i * 1.047 + 0.3, rx: 1.2 }, { dobla: 0.24, cae: 0.16 });
+      for (let i = 0; i < 6; i++) hojita(v, 9.4, 3.6, ['#c2151f', '#ff6258'], { y: 2.4, ry: i * 1.047 + 0.8, rx: 0.86 }, { dobla: 0.24, cae: 0.16 });
+      for (let i = 0; i < 6; i++) m.en({ x, y, z, s: k, ry }, () => m.esfera(1.05, ['#e2a01c', '#ffe27a'], { x: cos(i * 1.05) * 1.5, z: sin(i * 1.05) * 1.5, y: 4.4 + (i % 2) * 0.5, n: 10 }));
+    });
+    for (const [x, y, z, k, r] of [[0, 33, 3, 1.02, 0], [-12, 27, 2, 0.84, 0.6], [12, 26.4, 3, 0.86, 1.1], [-4, 26, 12, 0.8, 2], [7, 38, -6, 0.74, 0.4]]) { v.en({ x, y, z }, () => v.en({ rx: 0.42 + z * 0.015, rz: -x * 0.022 }, () => flor(0, 0, 0, k, r))); m.tubo([[x * 0.2, 15, z * 0.2], [x * 0.7, y * 0.75, z * 0.6], [x, y, z]], 0.9, '#3f8a4a', { n: 7, tramos: 8 }); }
+    return junta(hecha(m), hecha(v, dos()));
+  },
+  /** Estrellas fugaces: cada una es [x, y, z, largo, grueso], en metros; caen todas del mismo punto del cielo, como en una lluvia de verdad. */
+  fugaces([cx, cy], ...l) {
+    const g = new T.BufferGeometry(), p = [], c = [], k = new T.Color();
+    for (const [x, y, z, L, w] of l) {
+      const a = Math.atan2(y - cy, x - cx), dx = cos(a), dy = sin(a), px = -dy, py = dx, N = 26;
+      for (let i = 0; i < N; i++) for (const [t, s] of [[i, 1], [i + 1, 1], [i, -1], [i, -1], [i + 1, 1], [i + 1, -1]]) {
+        const u = t / N, r = w * u ** 1.5 * (1 - paso(0.94, 1, u) * 0.75);
+        p.push(x + dx * L * (u - 1) + px * r * s, y + dy * L * (u - 1) + py * r * s, z);
+        k.set(mezclaColor('#7fb4ff', '#fffdf0', u ** 1.4)).multiplyScalar(u ** 2.2).toArray(c, c.length);
+      }
+    }
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+    return new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide, toneMapped: false }));
+  },
+};
 
 export const SELLOS = {
   ...CARTAS,
@@ -896,4 +1027,6 @@ export const SELLOS = {
   arbol,
   /** Un objeto del calendario, con el centro en el medio de su caja. */
   dia: (que) => CALENDARIO[que](),
+  /** Un objeto de una postal por fecha. */
+  fecha: (que, ...con) => FECHAS[que](...con),
 };

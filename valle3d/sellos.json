@@ -15,6 +15,7 @@
 {"nombre":"dia-libro","osos":[],"vista":{"an":384,"al":384,"y":50,"d":1400,"sube":0.17,"lente":4.418,"lugar":[{"que":"dia","con":["libro"]}]}},
 {"nombre":"dia-halving","osos":[],"vista":{"an":384,"al":384,"y":50,"d":1400,"sube":0.17,"lente":4.009,"lugar":[{"que":"dia","con":["halving"]}]}},
 {"nombre":"lacre-roja","osos":[],"vista":{"an":440,"al":440,"y":0,"d":1400,"sube":0,"lente":4.336,"lugar":[{"que":"lacre","con":["roja","monte",5]}]}},
+{"nombre":"lacre-oromonte","osos":[],"vista":{"an":440,"al":440,"y":0,"d":1400,"sube":0,"lente":4.336,"lugar":[{"que":"lacre","con":["oro","monte",7]}]}},
 {"nombre":"lacre-oro","osos":[],"vista":{"an":440,"al":440,"y":0,"d":1400,"sube":0,"lente":4.336,"lugar":[{"que":"lacre","con":["oro","oso",9]}]}},
 {"nombre":"lacre-huella","osos":[],"vista":{"an":440,"al":440,"y":0,"d":1400,"sube":0,"lente":4.336,"lugar":[{"que":"lacre","con":["roja","huella",3]}]}},
 {"nombre":"semana-0","osos":[],"vista":{"an":384,"al":384,"y":0,"d":1400,"sube":0,"lente":4.222,"lugar":[{"que":"semana","con":[0]}]}},
@@ -35,6 +36,7 @@
 {"nombre":"escarapela","osos":[],"vista":{"an":400,"al":440,"y":-15,"d":1400,"sube":0.02,"lente":5.039,"lugar":[{"que":"escarapela","ry":0.1}]}},
 {"nombre":"postales","osos":[],"vista":{"an":400,"al":320,"y":-3,"d":1400,"sube":0.05,"lente":3.862,"lugar":[{"que":"postales","ry":0.1}]}},
 {"nombre":"bandera","osos":[],"vista":{"an":240,"al":600,"y":14,"d":1400,"sube":0,"lente":4.499,"x":17,"lugar":[{"que":"bandera"}]}},
+{"nombre":"casita","osos":[],"vista":{"an":480,"al":384,"y":2.75,"d":1400,"sube":0.12,"lente":0.439,"lugar":[{"que":"casa","con":["cabana",true],"ry":-0.32}]}},
 {"nombre":"piedras-1","osos":[],"vista":{"an":300,"al":300,"y":17,"d":1400,"sube":0.2,"lente":2.537,"lugar":[{"que":"piedras","con":[1]}]}},
 {"nombre":"piedras-2","osos":[],"vista":{"an":300,"al":300,"y":37,"d":1400,"sube":0.2,"lente":3.355,"lugar":[{"que":"piedras","con":[2]}]}},
 {"nombre":"piedras-3","osos":[],"vista":{"an":300,"al":300,"y":37,"d":1400,"sube":0.2,"lente":3.355,"lugar":[{"que":"piedras","con":[3]}]}},
@@ -43,5 +45,8 @@
 {"nombre":"arbol-0","osos":[],"vista":{"an":440,"al":440,"y":47,"d":1400,"sube":0.14,"lente":4.173,"lugar":[{"que":"arbol","con":[0]}]}},
 {"nombre":"arbol-1","osos":[],"vista":{"an":440,"al":440,"y":47,"d":1400,"sube":0.14,"lente":4.173,"lugar":[{"que":"arbol","con":[1]}]}},
 {"nombre":"arbol-2","osos":[],"vista":{"an":440,"al":440,"y":47,"d":1400,"sube":0.14,"lente":4.173,"lugar":[{"que":"arbol","con":[2]}]}},
-{"nombre":"arbol-3","osos":[],"vista":{"an":440,"al":440,"y":47,"d":1400,"sube":0.14,"lente":4.173,"lugar":[{"que":"arbol","con":[3]}]}}
+{"nombre":"arbol-3","osos":[],"vista":{"an":440,"al":440,"y":47,"d":1400,"sube":0.14,"lente":4.173,"lugar":[{"que":"arbol","con":[3]}]}},
+{"nombre":"tvf-carta","osos":[{"quien":"cartero","t":1.9,"ry":-0.1,"fase":0}],"vista":{"an":480,"al":460,"x":0,"y":54,"d":425.3388532864516,"sube":0.07,"k":2,"linea":0.0019,"lente":17}},
+{"nombre":"tvf-bandera","osos":[{"quien":"maquinista","t":1.4,"ry":0.12,"fase":0,"pose":{"saluda":1,"brazo":-1},"manos":[null,"vara"],"junto":[{"que":"bandera","x":30.5,"y":21,"z":26,"s":1}]}],"vista":{"an":480,"al":460,"x":13,"y":57,"d":425.3388532864516,"sube":0.07,"k":2,"linea":0.0019,"lente":17}},
+{"nombre":"tvf-medalla","osos":[{"quien":"guia","t":1.5,"ry":0,"fase":0,"manos":["diario","diario"],"junto":[{"que":"medalla","con":["cumbre"],"y":25,"z":37,"s":0.42}]}],"vista":{"an":480,"al":460,"x":0,"y":45.5,"d":425.3388532864516,"sube":0.07,"k":2,"linea":0.0019,"lente":17}}
 ]

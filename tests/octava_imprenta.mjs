@@ -51,7 +51,9 @@ try {
     await p.locator('#lista .fila[data-id]').first().click();
     await p.waitForSelector('#d-comp[open]');
     assert.equal(await p.locator('#cp-arte svg.ed-oso[aria-hidden=true]').count(),1);
-    assert.equal(await p.locator('#cp-sello .ss-sol').count(),1);
+    // (498) El matasellos es la foto del sello 3D de la semana, con su número encima.
+    assert.match(await p.locator('#cp-sello svg.sello-sem-ico').evaluate((e)=>getComputedStyle(e).backgroundImage),/semanas\.webp/);
+    assert.equal(await p.locator('#cp-sello .ss-num').count(),1);
     assert.equal(await p.locator('#cp-sello .ss-yo').count(),1);
     await cabe('#d-comp');
     await foto('ticket-'+width);

@@ -3,7 +3,8 @@ import { horizonteIncursion } from './incursion.js';
 import { LAMINAS, lamina } from './fondos.js';
 import { proyectar } from './proyeccion.js';
 import { programasDelValle } from './estaciones-tv.js';
-import { animarPostal, archivoAnimado } from './ritmo-postal.js';
+import { conBorde } from './postal-llegada.js';
+import { animarPostal } from './ritmo-postal.js';
 
 const serie=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 export function portal() {
@@ -86,11 +87,15 @@ function laminasPaseo(incursion, dia) {
 export function pasear(incursion,alSalir) {
   const dia=window.libroCielo.dia(),vistas=laminasPaseo(incursion,dia);
   const programas=[{id:'paseo',nombre:'Paseo',demora:12000,vistas},...programasDelValle(dia)];
-  function guardar(escena){
+  async function guardar(escena){
     if(!escena?.postal)return;
-    const url=URL.createObjectURL(new Blob([archivoAnimado(escena)],{type:'image/svg+xml'}));
+    const lienzo=document.createElement('canvas');
+    try{await conBorde(lienzo,escena.foto);}catch{return;}
+    const datos=await new Promise(listo=>lienzo.toBlob(listo,'image/jpeg',.92));
+    if(!datos)return;
+    const url=URL.createObjectURL(datos);
     const enlace=document.createElement('a');
-    enlace.download=`valle-${escena.dia}.svg`;
+    enlace.download=`valle-${escena.dia}.jpg`;
     enlace.href=url;
     enlace.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
