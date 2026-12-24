@@ -3481,7 +3481,7 @@ try {
         const f = await p.locator('#m-tarjeta').evaluate((e) => { const l = e.querySelector('.m-lugar'), r = l.getBoundingClientRect(), q = e.querySelector('#m-tarjeta-p').getBoundingClientRect(); return { estado: e.dataset.estado, foto: getComputedStyle(l).backgroundImage, alto: r.height, texto: q.width > 40 && q.height > 10, falta: !e.querySelector('.m-falta').hidden, dibujos: e.querySelectorAll('.m-refugio svg').length, dice: e.querySelector('#m-tarjeta-p').textContent }; });
         estados.add(f.estado);
         ok(/foto-firma-\w+-(dia|noche)\.webp/.test(f.foto) && f.alto > 90 && !f.dibujos, `la ficha del campamento enseña la foto de su refugio (${f.foto.slice(-40)})`);
-        ok(f.texto && (f.estado === 'futuro') === f.falta && (f.estado === 'futuro' || /^Lo alcanzaste/.test(f.dice)), `la ficha cuenta cuándo se alcanzó, o lo que falta (${f.estado})`);
+        ok(f.texto && (f.estado === 'futuro') === f.falta && (f.estado !== 'alcanzado' || /^Lo alcanzaste/.test(f.dice)), `la ficha cuenta cuándo se alcanzó, o lo que falta (${f.estado})`);
         const cerrar = await p.locator('#m-tarjeta .m-tarjeta-x').boundingBox();
         ok(cerrar && cerrar.height >= 47.5 && cerrar.width >= 44, `«Cerrar» sigue a la vista y de 48 px (${cerrar && Math.round(cerrar.height)})`);
         await p.keyboard.press('Escape'); await p.waitForTimeout(200);

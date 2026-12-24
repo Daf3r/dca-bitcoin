@@ -411,7 +411,7 @@ try {
       await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(400);
       const n = await p.locator('.m-bandera').count();
       for (let k = n - 1; k >= 0; k--) { await p.locator('.m-bandera').nth(k).click({ force: true }); await p.waitForTimeout(900); if (await p.locator('#m-tarjeta.con-piedra').count()) break; }
-      await auditar(p, `petroglifo de un campamento ${esquema}`);
+      await auditar(p, `la ficha de un campamento ${esquema}`);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
       await tocarAjuste(p, '#dc-historia-btn'); await p.waitForTimeout(700);
