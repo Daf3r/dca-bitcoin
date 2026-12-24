@@ -450,3 +450,6 @@ export {
   HITOS_COMPRAS, HITOS_MESES, SEMANA0, dfHoy, hitosHasta, medidasConstancia, mesesEntre, nfComp,
   num, restarDias,
 };
+
+/** Por dónde va la talla de la próxima medalla (487): 0, el dibujo a lápiz; 1, el canto; 2, el cerro o los pinos; 3, el número; 4, tallada y encerada. */
+export const pasoDeTalla = (/** @type {number} */ avance) => [0.15, 0.4, 0.65, 0.9].filter((x) => avance >= x).length;
