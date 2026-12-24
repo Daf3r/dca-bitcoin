@@ -70,9 +70,12 @@ Solo se baja la foto de la lámina que se abre.
   cuadrada y lo escrito en ella crece; en una tableta de pie se ve entera.
 - El tope sigue en 400 nodos por dibujo, con 10,000 compras.
 
+Los botones de la cabecera (Fondos y Certificado) llevan también su miniatura en 3D: una foto del valle en su marco y un pergamino con su sello, en la misma tira
+(`foto-minis.webp`, diez objetos; si se añade otro, cambian `MINIS` en `fotos.py` y las posiciones de `.foto-mini-*`).
+
 ## Lo que se quitó
 Los seis paisajes en 2D, los osos de `arte-relieve.js` (quedan tres ayudas de dibujo que usan otras piezas), el horizonte común, el bastidor y la balanza de los
-talleres, y sus animaciones.
+talleres, y sus animaciones. También los iconos planos de «Fondos» y «Certificado», y la banderita que iba junto a la diferencia de la cámara.
 
 ## Lo que sigue en SVG
 Lo que es dato, no paisaje: estrellas y sus líneas, tela, notas, estela, luces de los faroles, líquidos de los frascos y rótulos; los iconos de los botones, y el papel

@@ -11572,7 +11572,6 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 .dh-galeria-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
 #dh-galeria-t { color: var(--txt); letter-spacing: -.032em; font: 580 clamp(1.35rem,2vw,1.8rem)/1.12 var(--serif); margin: 0; }
 #dh-cert { display: inline-flex; align-items: center; gap: 9px; margin: 0; min-height: var(--toque); padding: 5px 14px 5px 10px; background: var(--s1); border-radius: 15px; border: 1px solid var(--marco-galeria); color: var(--txt); font: 620 .87rem/1.2 var(--sans); cursor: pointer; }
-#dh-cert .pz { --pz:30px; }
 #dh-vistas { position: relative; gap: 4px; margin: 0 0 12px; padding: 5px; border-radius: 19px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--marco-galeria); scroll-margin-block-start: 8rem; }
 #dh-vistas button { min-width: 0; padding-inline: 4px; }
 #dh-vistas button:focus-visible { outline-offset: 1px; }
@@ -11615,7 +11614,6 @@ html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
   #dh-vistas button { min-width: 5.75rem; padding-inline: .55rem; }
   .dh-galeria-cab { gap: 6px; }
   #dh-cert { font-size: .82rem; padding: 4px 9px; gap: 6px; }
-  #dh-cert .pz { --pz:24px; }
   .dh-cert-largo { display: none; }
   :is(#dh-galeria,#d-pauta) .dh-sec > summary { padding-left: 14px; }
   :is(#dh-galeria,#d-pauta) .dh-sec-t { gap: 8px; }
@@ -17412,10 +17410,10 @@ html[data-cerco] .pu-luna .pu-cerco { display: block; }
 .foto-oso-gal-camara { background-image: url("oso-gal-camara.webp"); } .foto-oso-gal-canoa { background-image: url("oso-gal-canoa.webp"); }
 .foto-oso-gal-cielo { background-image: url("oso-gal-cielo.webp"); } .foto-oso-gal-musica { background-image: url("oso-gal-musica.webp"); }
 .foto-oso-gal-ovillo { background-image: url("oso-gal-ovillo.webp"); } .foto-oso-gal-piedra { background-image: url("oso-gal-piedra.webp"); }
-[class*="foto-mini-"] { background-image: url("foto-minis.webp"); background-size: 800% 100%; background-position: 0 0; }
-.foto-mini-tronco { background-position-x: calc(100% / 7); } .foto-mini-constelacion { background-position-x: calc(200% / 7); } .foto-mini-torre { background-position-x: calc(300% / 7); }
-.foto-mini-manta { background-position-x: calc(400% / 7); } .foto-mini-estratos { background-position-x: calc(500% / 7); }
-.foto-mini-partitura { background-position-x: calc(600% / 7); } .foto-mini-pasaporte { background-position-x: 100%; }
+[class*="foto-mini-"] { background-image: url("foto-minis.webp"); background-size: 1000% 100%; background-position: 0 0; }
+.foto-mini-tronco { background-position-x: calc(100% / 9); } .foto-mini-constelacion { background-position-x: calc(200% / 9); } .foto-mini-torre { background-position-x: calc(300% / 9); }
+.foto-mini-manta { background-position-x: calc(400% / 9); } .foto-mini-estratos { background-position-x: calc(500% / 9); } .foto-mini-partitura { background-position-x: calc(600% / 9); }
+.foto-mini-pasaporte { background-position-x: calc(700% / 9); } .foto-mini-fondos { background-position-x: calc(800% / 9); } .foto-mini-cert { background-position-x: 100%; }
 /* La primera y la última nota: el valle de mañana y de noche. */
 :is(.foto-ex-dia, .foto-ex-noche) { background-image: url("foto-luces.webp"); }
 .foto-ex-noche { background-color: #26406b; }
@@ -17423,6 +17421,7 @@ html[data-cerco] .pu-luna .pu-cerco { display: block; }
 .dh-emblema { width: 44px; height: 44px; flex: none; }
 #dh-vistas button { gap: 1px; min-height: max(76px, var(--toque)); }
 .dh-sec-t .dh-emblema { width: 40px; height: 40px; }
+.dh-galeria-cab .dh-emblema { width: 34px; height: 34px; }
 
 :is(#dh-galeria, #d-pauta) .dh-objeto:not([hidden]) {
   display: grid; align-items: start; grid-template-columns: minmax(0, 1fr); grid-template-areas: "anios" "obra" "titulo" "leer" "taller" "aviso";

@@ -357,6 +357,36 @@ function pasaporte() {
   for (const [y, w] of [[18, 28], [12, 18]]) m.bloque(w, 2.6, 1, ORO, { y, z: 5, r: 0.4 });
   return malla(m);
 }
+/** Una foto del valle en su marco de madera, de pie. */
+function marco() {
+  const m = new Modelo();
+  m.en({ y: 32, rx: -0.12 }, () => {
+    m.bloque(76, 58, 3, MAD2, { z: -1.6, r: 1.4 }).bloque(64, 46, 1.6, '#8fd6e6', { z: 0.6, r: 0.4 });
+    for (const l of [-1, 1]) m.bloque(76, 8, 8, MAD, { y: l * 25.4, z: 1, r: 2 }).bloque(8, 58, 8.4, MAD3, { x: l * 34.6, z: 1, r: 2 });
+    m.esfera(5.4, ORO, { x: 17, y: 11, z: 1.6, sz: 0.2, n: 26 });
+    const cerro = (q, c, z) => { const f = new T.Shape(); q.forEach(([x, y], i) => (i ? f.lineTo(x, y) : f.moveTo(x, y))); f.closePath(); m.placa(f, 1.2, c, { z, bisel: 0.3 }); };
+    cerro([[-30, -21], [-30, -6], [-24, -1], [-8, 16], [3, 2], [8, 5], [30, -11], [30, -21]], '#5f86a3', 1.6);
+    cerro([[-13.4, 10.2], [-8, 16], [-2.6, 9.2], [-6, 7], [-9, 9.4]], '#fffaf0', 3);
+    cerro([[-30, -21], [-30, -10], [-16, -6], [2, -13], [16, -9], [30, -14], [30, -21]], '#6fb255', 3);
+  });
+  // El pie, por detrás.
+  m.en({ y: 28, z: -13, rx: 0.3 }, () => m.bloque(12, 58, 3, MAD2, { r: 1.2 }));
+  return malla(m);
+}
+/** El certificado: un pergamino con las puntas enrolladas, su sello y su cinta. */
+function diploma() {
+  const m = new Modelo();
+  m.en({ y: 38, rx: -0.1 }, () => {
+    m.bloque(54, 64, 2, '#fff3d6', { r: 0.8 });
+    for (const l of [-1, 1]) m.cil(5, 5, 60, '#f2dcae', { y: l * 32, z: 1.6, rz: PI / 2, n: 26 }).cil(3, 3, 62, '#cfa468', { y: l * 32, z: 1.6, rz: PI / 2, n: 20 });
+    m.bloque(30, 4, 0.8, '#b8482f', { y: 18, z: 1.3, r: 0.3 });
+    for (const [y, w] of [[9, 40], [2, 40], [-5, 20]]) m.bloque(w, 2, 0.8, '#b99667', { x: (w - 40) / 2, y, z: 1.3, r: 0.3 });
+    for (const l of [-1, 1]) m.bloque(6, 14, 1.2, '#d2543a', { x: 14 + l * 3.4, y: -19.6, z: 3, rz: l * 0.24, r: 0.4 });
+    m.torno([[0, 0], [9.6, 0], [10.4, 1.4], [9.2, 3], [7.4, 3.2], [6.8, 2.4], [0, 2.4]], '#eda233', { x: 14, y: -11, z: 3, rx: PI / 2, n: 40 });
+    m.esfera(1, '#ffe2a0', { x: 14, y: -11, z: 5.4, sx: 4.6, sy: 4.6, sz: 1.2, n: 22 });
+  });
+  return malla(m);
+}
 function torrecita() {
   const G = new T.Group();
   [[0, 0, 0.62, 0], [2, 1, 0.5, 0], [-1.6, 3, 0.38, 0], [1, 5, 0.25, 0]].reduce((y, [x, k, s]) => { const g = canto(k, k === 3), h = 50 * MOLDE[k][1] * s; g.scale.setScalar(s); g.position.set(x, y + h * 0.86, 0); G.add(g); return y + h * 1.74; }, 0);
@@ -412,4 +442,4 @@ function muelles() {
   return G;
 }
 
-export const GALERIA = { tronco, copa, fruto, muelles, telar, canasta, atril, canto, losa, rio, canoa, remo, camara, piedra, ovillo: unOvillo, doblada, album, atrilito, torrecita, hitos, pasaporte };
+export const GALERIA = { tronco, copa, fruto, muelles, telar, canasta, atril, canto, losa, rio, canoa, remo, camara, piedra, ovillo: unOvillo, doblada, album, atrilito, torrecita, hitos, pasaporte, marco, diploma };

@@ -327,9 +327,9 @@ if os.path.exists(os.path.join(sys.argv[1], 'arbol-tronco.png')):
     tira.paste(parte('fruto', (64, 72)), (1200, 0))
     tira.save(os.path.join(APP, 'foto-gal-arbol.webp'), quality=80, alpha_quality=90, method=6)
     print('árbol')
-MINIS = 'linea tronco constelacion torre manta estratos partitura pasaporte'.split()
+MINIS = 'linea tronco constelacion torre manta estratos partitura pasaporte fondos cert'.split()
 if all(os.path.exists(os.path.join(sys.argv[1], f'mini-{k}.png')) for k in MINIS):
-    tira = Image.new('RGBA', (8 * 132, 132))
+    tira = Image.new('RGBA', (len(MINIS) * 132, 132))
     for i, k in enumerate(MINIS):
         foto = Image.open(os.path.join(sys.argv[1], f'mini-{k}.png')).convert('RGBA')
         foto = foto.crop(foto.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
