@@ -56,6 +56,7 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 | 14 | Las fiestas que faltan | 27 El desfile con sus trajes · 28 Los farolitos de septiembre · 29 Noches de cuento · 30 Flores y palmas · 35 El cine proyecta tu película · 36 Concurso de piscuchas | La 30 es de mayo; la 27 y la 28, de septiembre |
 | 15 | Gráficos y Resumen | 78 Los farolitos del lago · 79 El reloj del precio · 80 La luna del halving · 83 La mesa del guía | Antes de la 83, mirar si aún hace falta con el Resumen nuevo |
 | 16 | Jugar y compartir | 42 ¿Dónde está el gato? · 46 Pesca en la laguna · 47 La rockola del pueblo · 23 Un clip para tus historias · 24 La foto del día · 25 Postales que respiran · 48 Stickers del pueblo |  |
+| 17 | Los animales, sueltos | No es de las cien ideas: la pidió el dueño aparte | Ver «El lote 17», debajo de la tabla |
 
 **El lote 8, La orilla.** Lo decidió el dueño el 24 dic 2026: va antes de «El cielo y las estaciones» y en su propio lote. Las paradas pasan a ser un paseo junto al lago: 36 lugares en
 seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí sí se nota una compra pequeña.
@@ -73,10 +74,20 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
   encajan en el paseo.
 - **El peso**: hasta 320 llamadas de dibujo. En Navidad la página midió 319, sin gorro ni sombra en los osos de los lugares vecinos.
 
+**El lote 17, Los animales, sueltos.** Lo pidió el dueño el 24 dic 2026: «veo los animales como estáticos […] los pájaros giran en el mismo lugar, sería bueno darle más libertad en la app». Tiene
+razón: de las visitas del claro (`visitas.js: SITIO`) solo la venada con su cría llega andando, y en la plaza solo pasean el perro y el gato. Los pericos dan vueltas en una elipse sobre el claro
+(`animales.js: bandada`), los demás hacen su gesto en un punto fijo, y al cambiar de visita uno se encoge y el otro crece.
+- **Las aves cruzan el valle**: los pericos llegan volando, van de la milpa a la ceiba y a la laguna, se posan un rato y se van; el torogoz y los zanates cambian de rama.
+- **Los de tierra caminan**: el conejo, la ardilla, la gallina, el cusuco y la rana salen del monte, andan, se paran a comer y se vuelven a meter. En la plaza, el gallo y el garrobo también se mueven.
+- **De flor en flor**: el colibrí, la mariposa y la abeja recorren el prado, no una sola mata.
+- **Nadie aparece ni desaparece encogiéndose**: se entra y se sale por el monte o por el cielo.
+- **Lo que se respeta**: todo sale del reloj; una visita a la vez; nadie atraviesa osos, casas ni otro animal; el botón del cuaderno sigue al animal; con «esenciales» y «ninguno», lo de siempre; y se revisa
+  en tiras y con `movimiento.mjs`, igual que los osos. Va en un archivo propio, con lo mínimo en `visitas.js`, `mascotas.js` y `animales.js`, que también toca el 16.
+
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
 **de uno en uno, con tres o cuatro trabajando a la vez**. En marcha: 8, 12, 13 y 16; el 9 ya está en `main`. El siguiente se
-abre cuando uno entrega, sin esperar a que entre a `main`: 14 después del 13, y 15, 10 y 11 después del 8. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
+abre cuando uno entrega, sin esperar a que entre a `main`: 17 después del 13, luego el 14, y 15, 10 y 11 después del 8. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
 
 | Lote | Rama | Campamentos | Con quién roza |
 |---|---|---|---|
@@ -88,6 +99,7 @@ abre cuando uno entrega, sin esperar a que entre a `main`: 14 después del 13, y
 | 14 | `claude/lote-14-fiestas-que-faltan` | 580 a 589 | 13 (la plaza) y 9 (la noche sin postes) |
 | 15 | `claude/lote-15-graficos-y-resumen` | 590 a 599 | 8 (lo que muda a Gráficos y Resumen) y 9 (la luna) |
 | 16 | `claude/lote-16-jugar-y-compartir` | 600 a 609 | 8 (la pesca) y 11 (el gato) |
+| 17 | `claude/lote-17-animales-sueltos` | 610 a 619 | 16 (el gato y sus archivos) y 13 (el motor de caminar) |
 
 - **Las demás sesiones no abren otra.** Cada lote parte de la rama del 7, o de `main` si el 7 ya entró, y no toca la rama de otro.
 - **Para chocar poco**: lo nuevo va en archivos propios y en los compartidos (`montar.js`, `paisaje-3d.js`, `terreno.js`, `agua.js`, `styles.css`, `index.html`, `app.js`) queda solo la línea que lo llama.
