@@ -226,7 +226,7 @@ async function sendero(p,lector) {
   const m=String(gigante.paradas[0].m);
   const poste=p.locator('#m-parada');
   assert.equal(await poste.evaluate(el=>el.value),m);
-  assert.match(await poste.innerText(),/^(Faro|Molino|Paso|Jardín|Nido|Teleférico)$/);
+  assert.match(await poste.innerText(),/^(Faro|Molino|Embarcadero|Isla|Vado|Ninfas|Arco|Gran|Paso|Jardín|Nido|Teleférico)$/);
   assert.ok((await poste.getAttribute('aria-label')).includes(Number(m).toLocaleString('en-US')));
   await poste.press('Enter');
   assert.equal(await p.inputValue('#ru-destino'),m,'Incluso con la etiqueta abreviada se elige el valor exacto');

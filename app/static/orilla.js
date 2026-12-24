@@ -40,6 +40,8 @@ function deSiempre(p) {
   return { id, nombre };
 }
 export const estaHecho = (id) => HECHOS.has(id);
+/** Si tiene su foto: los hechos y los cuatro de antes del paseo. */
+export const conFoto = (id) => HECHOS.has(id) || lugares.some(([l]) => l === id);
 
 /** Si ya se llegó a ese lugar alguna vez. La parada donde arranca el paseo cuenta también por el lugar que tenía antes: su traje no se pierde. */
 export const visitado = (ruta, id) => ruta.pasadas.some((p) => lugarDeParada(p).id === id || (p.turno === 0 && deSiempre(p).id === id));

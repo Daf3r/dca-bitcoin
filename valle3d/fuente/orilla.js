@@ -70,9 +70,9 @@ const materiales = () => (MAT ??= {
 });
 const PASO = 0.4, CAMA = [[-1.2, -0.7], [-1.16, 0.06], [-1.02, 0.17], [-0.74, 0.17], [-0.7, 0.1], [0, 0.1], [0.7, 0.1], [0.74, 0.17], [1.02, 0.17], [1.16, 0.06], [1.2, -0.7]], E = (l) => l.map(([s, y]) => [s * K, y * K]);
 const PIEDRA = tonos('#3d5468', '#7d8f9c'), RAYA = 0.82;
-/** Quien ya lleva algo en la cabeza no se pone el gorro en Navidad. */
 const LLEVA = { pescador: 'cana', osezno: 'palo', abuela: 'baston' };
-const SIN_GORRO = new Set(['tu', 'guia', 'cartero', 'farolero', 'pescador', 'caminante', 'maquinista']);
+/** En Navidad, gorro solo para quien va con la cabeza libre; con sombrero, gorra, flor o moño, bufanda. */
+const ABRIGO = { osezno: 'gorro', astronomo: 'gorro', osezna: 'bufandaVerde', dama: 'bufandaVerde' };
 
 /** @param {{ ligero?: boolean, foto?: boolean, alQuitar?: (o: T.Object3D) => void }} op `alQuitar`: se llama antes de tirar un lugar */
 export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
@@ -166,8 +166,8 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       /** Lo que se mueve: `f(t)` en cada cuadro. */
       vive: (f) => q.vive.push(f),
       oso(quien, x, z, o = {}) {
-        // La ropa y el gorro de Navidad van cosidos: cada oso sigue siendo dos mallas.
-        const con = [...(o.prendas ?? []), ...(LLEVA[quien] && !o.guarda ? [LLEVA[quien]] : []), ...(nav && !o.sinGorro && !SIN_GORRO.has(quien) ? ['gorro'] : [])];
+        // La ropa y el abrigo de Navidad van cosidos: cada oso sigue siendo dos mallas.
+        const con = [...(o.prendas ?? []), ...(LLEVA[quien] && !o.guarda ? [LLEVA[quien]] : []), ...(nav ? [ABRIGO[quien] ?? 'bufanda'] : [])];
         const s = oso(quien, { alto: o.alto ?? 2.7, fase: o.fase ?? x * 0.7 + z, con }), t0 = o.t ?? 2.3 + abs(x), pose = o.pose ?? {};
         s.obj.position.set(x, (o.y ?? y(x, z)) - 0.02, z);
         s.obj.rotation.y = o.ry ?? 0;

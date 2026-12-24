@@ -330,7 +330,7 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 | `pelicula` | Tres osos en la cabina | |
 | `recuerdo-*` | Primera compra, campamento, mirador, racha, lluvia, bosque y carta | que salga quien firmó la carta |
 | `fondo-*`, `mirador-*`, `luces` | El valle entero a cinco luces, para guardar como fondo, y lo que pasa la tele | uno por fiesta |
-| `lugar-*`, `vivo-*`, `visita-*` | Los seis lugares de «Próxima parada», a cuatro horas y en Navidad; lo que se mueve en cada uno y los tres osos de visita | que cambien con la lluvia |
+| `lugar-*`, `visita-*` | Los lugares del paseo, a cuatro horas y en Navidad, y los tres osos de visita | que cambien con la lluvia |
 | `ano-0` a `ano-3` | La foto de fin de año en sus cuatro repartos, con el letrero en blanco | una por estación del año |
 | `fauna-*`, `especies` | Los quince animales del cuaderno, cada uno en su rincón | cada uno con su cría |
 | `paseo-1` a `-4` | El paseo nocturno: luces en el prado, el tejado entre pinos, la cabaña y el tecolote | un segundo paseo por la laguna |

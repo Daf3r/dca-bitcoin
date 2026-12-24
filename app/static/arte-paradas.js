@@ -3,7 +3,7 @@
 // en el dibujo, que se comparte entre el sendero y el mapa.
 import { entero, textoMeta } from './lib.js';
 import { lugares } from './rumbo.js';
-import { lugarDeParada } from './orilla.js';
+import { conFoto, lugarDeParada } from './orilla.js';
 import { foto } from './foto.js';
 
 export { lugarDeParada };
@@ -18,10 +18,8 @@ export function trajeDeRuta(ruta) {
   return 'senda';
 }
 
-// (455) Cada lugar, en 3D. Las seis fotos salen de una sola franja (valle3d/fuente/lugares.js): tres seguidas encajan una con otra.
-export const fotoParada=(p,clase='')=>{const {id}=lugarDeParada(p); return foto(`lugar-${id}`,[480,453],`ru-lugar pa-${id}${clase && ` ${clase}`}`);};
-/** Un tramo de la franja con lo que se mueve en él: el fondo sin el actor, el actor y lo que pasa por delante. Las capas se piden solo al verse. */
-export const tramoVivo=p=>{const {id}=lugarDeParada(p); return `<span class="foto foto-lugar-${id} ru-lugar pa-${id}">${id==='cristal'?'':`<i class="vivo vivo-${id}"><i></i><i></i>${id==='cabina'||id==='molino'?'':'<i></i>'}</i>`}</span>`;};
+/** (455, 518) La foto de un lugar del paseo; de los que aún no se hacen, el prado. */
+export const fotoParada=(p,clase='')=>{const {id}=lugarDeParada(p); return foto(`lugar-${conFoto(id)?id:'prado'}`,[480,453],`ru-lugar pa-${id}${clase && ` ${clase}`}`);};
 
 // El botón ocupa su propia repisa. No mueve al escalador, la familia,
 // la cumbre ni sus áreas táctiles. Se coloca al componer el relieve, nunca
@@ -82,7 +80,7 @@ function dibujarPoste(b,parada,escena,geo) {
   const {id,nombre}=lugarDeParada(parada);
   // Una cota con ocho decimales de BTC ocuparía casi todo el cielo
   // en móvil. El nombre del lugar cabe sin redondear una llegada.
-  const corto=nombre.split(' ')[0];
+  const corto=nombre.replace(/^(El|La|Las|Los) (\w)/,(_,__,l)=>l.toUpperCase()).split(' ')[0];
   // Las paradas fraccionarias conservan todos sus dígitos. Si no
   // cabe la unidad, primero se prueba la cifra sola y después el lugar.
   const unidad=parada.m<1e8 ? (parada.m===1?' sat':' sats') : '';

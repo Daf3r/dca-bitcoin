@@ -1018,6 +1018,8 @@ const PRENDAS = {
       m.esfera(4.6, '#e8573c', { y: 33.4, n: 16 });
     });
   },
+  /** La misma, en verde: para quien ya viste de rojo o de rosa. */
+  bufandaVerde: (m, dy) => PRENDAS.bufanda(m, dy, ['#2f8f5b', '#fff1dc']),
   bufanda(m, dy, [a, b] = ['#d9382f', '#fff1dc']) {
     m.hueso = CUERPO;
     const raya = (x, _y, z) => (Math.floor((Math.atan2(x, z) / 6.2832 + 0.5) * 14) % 2 ? a : b);

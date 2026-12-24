@@ -4,7 +4,7 @@ import { compararAportes, plazoCercano } from './rumbo.js';
 import { album } from './orilla.js';
 import { $, R, S, esAdmin, rutaCercana } from './estado.js';
 import { avanceEnTexto, distanciaMeta, entero, etapasFuturas, fechaHablada, fechaLarga, haceCuanto, primerasLlegadas, rangoEtapa, textoMeta, usd } from './lib.js';
-import { fotoParada, lugarDeParada, tramoVivo } from './arte-paradas.js';
+import { fotoParada, lugarDeParada } from './arte-paradas.js';
 import { alumbrarSendero, panoramaRuta } from './arte-ruta.js';
 import { escribirCarta } from './capsulas.js';
 import { dibujarPostal } from './postal-llegada.js';
@@ -73,7 +73,7 @@ function pintarParadas(escenario=null) {
       const b=document.createElement('button');
       b.type='button';
       b.value=String(p.m);
-      b.innerHTML=tramoVivo(p)+'<b></b> <span class="ru-plazo"></span>';
+      b.innerHTML=fotoParada(p)+'<b></b> <span class="ru-plazo"></span>';
       b.querySelector('b').textContent=textoMeta(p.m,false);
       return b;
     }));
