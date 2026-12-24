@@ -90,9 +90,9 @@ function armar() {
     <div id="cl-pie"><p>Tamaño carta, una hoja por mes.</p><button type="button" class="guardar" id="cl-todas">Imprimir las 12 hojas</button><button type="button" class="secundario" id="cl-una"></button><p id="cl-aviso" role="status"></p></div></div></div>`;
   const q = (id) => ventana.querySelector(`#${id}`);
   for (let i = 0; i < 12; i++) {
-    const b = nodo('button', mesDe(2027, i).slice(0, 3)), n = i;
+    const nombre = mesDe(2027, i), b = nodo('button', nombre.slice(0, 3)), n = i;
     b.setAttribute('type', 'button');
-    b.setAttribute('aria-label', mesDe(2027, i));
+    b.setAttribute('aria-label', `${nombre.slice(0, 3)}, ${nombre.toLowerCase()}`); // lo que se ve y, detrás, el nombre entero
     b.addEventListener('click', () => mostrar(n));
     q('cl-meses').append(b);
   }

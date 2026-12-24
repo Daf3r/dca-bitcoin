@@ -1,5 +1,6 @@
 // 508 · El calendario para imprimir: doce hojas carta con las fiestas en su día, sin ninguna cifra del libro.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { asuetos, escenas, fiestasPorDia, lunasLlenas, semanas } from '../app/static/hojas-del-ano.js';
 import { pagina, servidor } from './segunda_base.mjs';
@@ -15,10 +16,10 @@ assert.deepEqual(fiestasPorDia(2028, '2028-04-16', [], [{ nombre: 'Ana', cumple:
 assert.ok(asuetos(2027, '2027-03-28').includes('2027-03-26') && asuetos(2027, '2027-03-28').length === 11);
 assert.deepEqual([escenas('2027-03-28')[2][0], escenas('2028-04-16')[3][0]], ['santa', 'santa']);
 
-const { chromium } = createRequire(import.meta.url)('playwright');
+const require = createRequire(import.meta.url), { chromium } = require('playwright'), axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const b = await chromium.launch(), s = await servidor('anio');
 try {
-  await Promise.all([[1920, 1080, 'claro', '10', {}], [390, 844, 'oscuro', '20', { letra: 'grande' }], [320, 640, 'claro', '10', { contraste: 'alto' }], [844, 390, 'oscuro', '10', {}], [768, 1024, 'claro', '17.8', {}], [2560, 1440, 'oscuro', '20', {}]].map(async ([width, height, tema, hora, config]) => {
+  const casos = [[1920, 1080, 'claro', '10', {}], [390, 844, 'oscuro', '20', { letra: 'grande' }], [320, 640, 'claro', '10', { contraste: 'alto' }], [844, 390, 'oscuro', '10', {}], [768, 1024, 'claro', '17.8', {}], [2560, 1440, 'oscuro', '20', {}]], ver = async ([width, height, tema, hora, config]) => {
     const { p, abrir, foto, cerrar } = await pagina(b, s.url, { width, height, tema, hora, dia: '2026-12-24', config, lector: width === 390 }), id = `${width}×${height}`;
     await abrir();
     await p.evaluate(() => document.getElementById('pu-fiestas').click());
@@ -36,6 +37,9 @@ try {
     assert.match(m.lista, /Día de la Madre/);
     assert.ok(!/sats|BTC|\$/.test(m.texto), 'ninguna cifra del libro');
     await foto(`calendario-${width}`);
+    await p.evaluate(axe);
+    const faltas = await p.evaluate(async () => (await window.axe.run(document.getElementById('d-calendario'))).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`));
+    assert.deepEqual(faltas, [], `${id}: accesibilidad`);
     assert.equal(await p.locator('#cl-antes').isDisabled(), false);
     await p.click('#cl-antes');
     assert.equal(await p.locator('#cl-t').innerText(), 'Calendario 2026');
@@ -57,6 +61,7 @@ try {
     assert.equal(await p.locator('#d-calendario[open]').count(), 0);
     assert.equal(await p.locator('#d-almanaque[open]').count(), 1);
     await cerrar();
-  }));
+  };
+  for (let i = 0; i < casos.length; i += 2) await Promise.all(casos.slice(i, i + 2).map(ver)); // de dos en dos: el CI tiene pocos núcleos
   console.log('508 · El calendario: doce hojas carta, fiestas en su día y seis pantallas.');
 } finally { await b.close(); s.parar(); }
