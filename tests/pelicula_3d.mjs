@@ -93,6 +93,8 @@ try {
       await x.abrir();
       await x.p.waitForSelector('html[data-tresd] .escena > .valle-3d', { state: 'attached' });
       await x.p.waitForFunction(() => !document.getElementById('dh-peli').hidden);
+      // Hasta que acaba la subida de la entrada, «Tú» va sin rótulo ni huellas: si el 3D llega antes, la escena aún no está entera.
+      await x.p.waitForSelector('#m-etiquetas .eti-yo', { state: 'attached' });
       return x;
     };
     const mira = (p) => p.evaluate(() => {
