@@ -5,7 +5,7 @@ import * as T from 'three';
 import { entre as funde } from './camina.js';
 import { arma, enCapa } from './enseres.js';
 import { TOMA as V } from './gestos.js';
-import { ESCALERA as PELDANOS, MUELLE, RONDA } from './laguna.js';
+import { enRonda, ESCALERA as PELDANOS, MUELLE, RONDA } from './laguna.js';
 import { AGUA, altura } from './terreno.js';
 import { mezcla, Modelo, paso, semilla, tope } from './util.js';
 
@@ -161,6 +161,8 @@ function sombrilla(m, x, z, a, b, { r = 2.25, alto = 5.85, ladea = 0.1, ry = 0 }
 }
 /** Dónde se pone el petate, en la arena del otro lado del muelle: con la laguna delante. */
 const PETATE = [44.2, 89.35];
+/** A cuánto del centro del petate se pone cada quien, cada cuánto le ofrece otra tajada y hasta dónde la acerca: al medio, sin llegarle a la cara. */
+const LADO = 1.6, OFERTA = 11, OFRECE = { en: [24, 44, 35], dedos: [0.35, 0.05, 0.9], palma: [0, 1, 0], polo: [38, 26, 6] };
 /** El petate con las sandías y las sombrillas. `todos`: el día en que va el pueblo entero hay dos. */
 function playa(todos) {
   const m = new Modelo(), A = 2.9, F = 1.55, [X, Z] = PETATE, piso = (x, z) => altura(X + x, Z + z), cae = (z) => atan2(piso(0, z - 0.1) - piso(0, z + 0.1), 0.2);
@@ -211,7 +213,7 @@ export function verano({ pieza, lleva, cinne }) {
         osezno: [FILA[0], FILA[1], -1.5, (u, s, t) => { buzo = s; const [w, n] = va(u); return u < CORRE ? clavado(t, s, 0.2 + 0.05 * sin(t), 0) : clavado(t, s, w, n); }, { y: MUELLE.y }],
         // En su flotador, delante de la fila: los patitos creen que el de hule es la mamá.
         osezna: en(RONDA.x, RONDA.z, 0, (_u, s, t) => {
-          const a = t * 0.085 + 0.5, x = RONDA.x + cos(a) * RONDA.rx, z = RONDA.z + sin(a) * RONDA.rz, ola = 0.035 * sin(t * 1.9), c = ciclo(t, 13);
+          const a = enRonda(t), x = RONDA.x + cos(a) * RONDA.rx, z = RONDA.z + sin(a) * RONDA.rz, ola = 0.035 * sin(t * 1.9), c = ciclo(t, 13);
           s.obj.position.set(x, AGUA - 0.62 + ola, z);
           s.obj.rotation.set(0, atan2(-sin(a) * RONDA.rx, cos(a) * RONDA.rz), 0.03 * sin(t * 1.4));
           donde = [x, z, 1];
@@ -231,12 +233,17 @@ export function verano({ pieza, lleva, cinne }) {
           const w = desde(u), susto = w < 0.55 ? w / 0.55 : 0, ve = entre(w, 0.35, 0.9, 4.6, 5.4), grita = entre(w, 0.9, 1.3, 3.9, 4.4), no = entre(w, 4.2, 4.6, 6.2, 7);
           return { brinca: susto, gira: 0.95 * ve + 0.22 * no * sin(t * 7), baja: 0.25 * ve + 0.35 * no, mece: 0.7 * grita * sin(t * 8), manos: grita > 0.02 ? [{ capas: [[V.brindis, grita * (0.78 + 0.22 * sin(t * 13))]] }, null] : undefined };
         }, { casa: true, suyo: true }],
-        panadera: en(43.05, 88.1, 0.12, (_u, _s, t) => {
-          const c = ciclo(t, 11), da = entre(c, 1.5, 2.3, 4.6, 5.4);
-          return { propio: true, manos: [{ capas: [[V.junta, 1], [V.abre, 0.8 * da]] }, { capas: [[V.vaso, 1], [V.recibe, da]] }], gira: 0.4 * da, mece: 0.35 * sin(t * 1.4), saluda: 0 };
+        // Con el cartero al lado le ofrece otra tajada, que se queda a medio camino, y él enseña la que ya tiene. Sola, en la canícula, come de la suya y
+        // celebra cada clavado con la mano libre.
+        panadera: todos ? en(PETATE[0] - LADO, 88.1, 0.12, (_u, _s, t) => {
+          const da = entre(ciclo(t, OFERTA), 1.5, 2.3, 4.6, 5.4);
+          return { propio: true, manos: [{ capas: [[V.junta, 1], [V.abre, 0.6 * da]] }, { capas: [[V.vaso, 1], [OFRECE, da]] }], gira: 0.3 * da, mece: 0.35 * sin(t * 1.4) };
+        }) : en(PETATE[0], 88.1, 0, (u, _s, t) => {
+          const w = desde(u), ve = entre(w, 0.1, 0.6, 3.2, 4), c = ciclo(t, 12), come = (1 - ve) * max(entre(c, 1, 1.7, 2.9, 3.6), entre(c, 5, 5.7, 6.9, 7.6));
+          return { propio: true, manos: [{ capas: [[V.junta, 1], [V.brindis, ve * (0.86 + 0.14 * sin(t * 9))]] }, { capas: [[V.vaso, 1], [V.boca, come]] }], baja: 0.2 * come, gira: -0.25 * ve, mece: 0.3 * sin(t * 1.4) + 0.3 * come * sin(t * 9) };
         }),
         ...(todos && {
-          cartero: en(45.5, 88.2, -0.16, (_u, _s, t) => { const c = ciclo(t + 4, 9), come = max(entre(c, 1, 1.7, 2.9, 3.6), entre(c, 5, 5.7, 6.9, 7.6)); return { propio: true, manos: [{ capas: [[V.junta, 1]] }, { capas: [[V.vaso, 1], [V.boca, come]] }], baja: 0.2 * come, mece: 0.3 * sin(t * 1.1) + 0.3 * come * sin(t * 9) }; }),
+          cartero: en(PETATE[0] + LADO, 88.2, -0.16, (_u, _s, t) => { const c = ciclo(t, OFERTA), ve = entre(c, 2, 2.6, 4.6, 5.4), come = max(entre(c, 6, 6.7, 7.7, 8.4), entre(c, 8.8, 9.4, 10.2, 10.8)); return { propio: true, manos: [{ capas: [[V.junta, 1]] }, { capas: [[V.vaso, 1], [V.boca, come], [V.chispa, 0.5 * ve]] }], baja: 0.2 * come, gira: -0.3 * ve, mece: 0.3 * sin(t * 1.1) + 0.3 * come * sin(t * 9) }; }),
           maestra: en(28.5, 90.5, 0.3, (_u, _s, t) => ({ mece: 0.2 * sin(t * 0.7) }), { suyo: true }),
           musico: en(36.8, 87.6, 0.08, (_u, _s, t) => ({ toca: 1, mece: sin(t * 2.6) })),
         }),

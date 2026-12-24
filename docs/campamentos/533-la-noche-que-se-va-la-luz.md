@@ -10,6 +10,9 @@ Idea 40 de las cien. Una o dos noches al año se apagan los postes y las ventana
 - **Las luces** (`luces.js`): la corriente parpadea dos veces y se corta. A los seis segundos sale el farolero y hace la misma ronda de todos los días; en lo oscuro, su farol le alumbra el camino. Al volver, las
   ventanas se encienden casa por casa. Las bombillas de colores y el kiosco van con la corriente (`cuerda`, en `camino.js`); los postes, no: son del farolero. En cada ventana queda una
   candela que tiembla (`uPueblo.w`).
+- **La ronda, sin toparse con nadie** (vale también para la de todos los días): la ruta deja 1.85 m a quien está parado (`HOLGURA`) y esquiva la vuelta que corren los oseznos en la fuente
+  (`FUENTE`). El farolero mira tres segundos adelante y, si alguien se le va a cruzar, frena, se queda con los pies en el suelo y espera. Camina con el farolito bajo (`LLEVA`), lo arrima
+  al pecho si pasa junto a alguien (`RECOGE`) y solo lo alza para prender. El bordillo lo sube en un paso.
 - **El camino a la cumbre sigue encendido**: sus faroles son de las semanas del libro y no dependen del pueblo.
 - **El cielo** (`uVia`, en `cielo.js` de `valle3d/fuente`): la Vía Láctea con su grieta oscura y muchas más estrellas. Entra y sale en cinco segundos.
 - **La plaza**: con cada farol que prende, los oseznos brincan y los demás alzan la candela (`luces.js: RECIEN`).

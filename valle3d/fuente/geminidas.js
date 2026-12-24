@@ -76,7 +76,7 @@ export function fugaces() {
 
 // ── La manta del prado ──
 /** Quién baja, dónde se acuesta (desde el centro de la manta) y hacia dónde le quedan los pies: las cabezas, juntas. */
-const TRES = [['camisita', -3.15, 0.55, -0.3], ['guia', 0, 0.7, 0], ['chiquitin', 2.95, 0.5, 0.32]], BAJA = 14, SUBE = 19, TURNO = 1.2, ECHA = 1.04, TALLA = 0.585;
+const TRES = [['camisita', -3.15, 0.55, -0.3], ['guia', 0, 0.7, 0], ['chiquitin', 2.95, 0.5, 0.32]], BAJA = 14, SUBE = 19, TURNO = [2.2, 1.3], ECHA = 1.04, TALLA = 0.585;
 const ROLLO = ['#3f86a8', '#c4622a', '#5a9a68'];
 
 /** La manta de cuadros, un rollo de almohada para cada uno, el termo con sus tazas y un farolito rojo: con luz roja las estrellas se siguen viendo. */
@@ -113,6 +113,8 @@ function manta() {
 }
 
 const SUELTAS = [null, null];
+/** Lo alto que brinca cada uno entre la cumbre y el sendero (el chiquitín pasa por encima de los otros dos), y cuánto frena en las puntas del sendero. */
+const BRINCO = [2.4, 6.4, 6.8], LENTO = 0.64;
 /** @param {{ todos: any[] }} osos el pueblo (vida.js) */
 export function mirador(osos) {
   const G = new T.Group(), tres = TRES.map(([q]) => osos.todos.find((s) => s.quien === q)), u = [0, 0, 0], e = [0, 0, 0], mirando = [null, null, null];
@@ -120,26 +122,30 @@ export function mirador(osos) {
   /** Lo que pasa allá arriba, para que lo vean los tres. */
   const mira = (i) => (t) => {
     const { k, u: hace } = grande(son), ve = paso(0.35, 0.85, hace) * (1 - paso(3.1, 4, hace)), es = (((k % 3) + 3) % 3) === i, lado = [0.3, 0.05, -0.3][i];
-    const calma = { gira: lado * 0.6 + 0.24 * sin(t * 0.23 + i * 2), baja: 0.5, mece: 0.12 * sin(t * 0.7 + i) }, brazo = i === 0 ? 0 : 1, m = [V.panza, V.panza];
+    const calma = { gira: lado * 0.6 + 0.24 * sin(t * 0.23 + i * 2), baja: 0.5, mece: 0.12 * sin(t * 0.7 + i) }, brazo = i === 2 ? 1 : 0, m = [V.panza, V.panza]; // el guía, del lado de la camisita: el chiquitín está levantando los suyos
     // La grande: uno la señala; el chiquitín, si no le toca, levanta los dos bracitos.
     if (es) m[brazo] = { capas: [[V.panza, 1], [V.senala, ve]] };
     return { ...calma, baja: calma.baja * (1 - 0.7 * ve), manos: m, mece: calma.mece + (es ? 0 : 0.5 * ve * sin(t * 7 + i)), ...(i === 2 && !es && { saluda: ve, brazo: 0 }) };
   };
+  /** Lo que se alza en el metro `en` del sendero, a la altura `y`, para pasar por encima de «Tú», que está en el metro `yo`. */
+  const cerca = (en, yo) => 1 - paso(2.5, 17, abs(en - yo)), salva = (en, yo, y) => max(0, enLargo(yo).p.y + 9 - y) * cerca(en, yo);
+  /** Un punto del sendero, con las vueltas cortadas en curva: a esa velocidad, una esquina sería un tirón. */
+  const en3 = (s) => { const q = enLargo(s), a = enLargo(max(0, s - 1.6)).p, b = enLargo(min(L, s + 1.6)).p; return { p: new T.Vector3().addVectors(a, b).add(q.p).divideScalar(3), t: q.t }; };
   /** Por dónde va uno: `v`, de 0 (en la cumbre) a 1 (junto a la manta). `yo`: por dónde anda «Tú», que se salta de un brinco. */
   function lleva(i, v, baja, yo, dt) {
     const s = tres[i], o = s.obj, { p: casa, ry } = s.casa, [, a0, b0, r0] = TRES[i], giro = r0 + gira, dx = a0 * cos(gira) + b0 * sin(gira), dz = b0 * cos(gira) - a0 * sin(gira), fin = L - 1.5;
     let x, y, z, r;
     if (v < 0.08) {
-      const k = v / 0.08, q = enLargo(fin).p;
-      x = mezcla(casa.x, q.x, k); y = mezcla(casa.y, q.y + 0.2, k) + 2.4 * sin(PI * k); z = mezcla(casa.z, q.z, k); r = ry;
+      const u = v / 0.08, tapa = cerca(fin, yo), k = (u * u * (2 - u)) ** (1.5 + tapa), q = en3(fin).p; // primero sube y luego cruza: no roza a quien queda abajo
+      x = mezcla(casa.x, q.x, k); y = mezcla(casa.y, q.y + 0.2 + salva(fin, yo, q.y), paso(0, 1, u)) + (BRINCO[i] + 4 * tapa) * sin(PI * paso(0, 1, u)); z = mezcla(casa.z, q.z, k); r = ry;
     } else if (v < 0.76) {
-      const k = (v - 0.08) / 0.68, en = fin * (1 - (baja ? k ** 1.2 * (1.2 - 0.2 * k) : k)), q = enLargo(max(0, en)), a = atan2(q.t.x, q.t.z) + (baja ? PI : 0);
+      const k = (v - 0.08) / 0.68, en = fin * (1 - (k + LENTO * k * (1 - k) * (2 * k - 1))), q = en3(max(0, en)), a = atan2(q.t.x, q.t.z) + (baja ? PI : 0);
       x = q.p.x; z = q.p.z; r = tope(atan2(sin(a), cos(a)), -1.7, 1.7);
-      y = q.p.y + 0.2 + (baja ? 0.16 * abs(sin(k * PI * 19)) : 1.4 * abs(sin(k * PI * 24))) + 8.5 * cos(tope((en - yo) / 11, -1, 1) * PI * 0.5);
+      y = q.p.y + 0.2 + (baja ? 0.16 * abs(sin(k * PI * 19)) : 1.1 * abs(sin(k * PI * 24))) + salva(en, yo, q.p.y);
     } else {
-      const k = (v - 0.76) / 0.24, q = enLargo(0).p, bx = x0 + dx * talla, bz = z0 + dz * talla;
+      const k = (v - 0.76) / 0.24, q = en3(0).p, bx = x0 + dx * talla, bz = z0 + dz * talla;
       x = mezcla(q.x, bx, k); z = mezcla(q.z, bz, k); r = mezcla(tope(atan2(bx - q.x, bz - q.z) + (baja ? 0 : PI), -1.7, 1.7), giro, paso(0.85, 1, k));
-      y = mezcla(q.y, altura(bx, bz), k) + mezcla(0.2, 0.1, k) + 1.1 * abs(sin(k * PI * 6));
+      y = mezcla(q.y, altura(bx, bz), k) + mezcla(0.2, 0.1, k) + salva(0, yo, q.y) * (1 - paso(0, 0.6, k)) + 0.8 * abs(sin(k * PI * 6));
     }
     const c = mezcla(1, TALLA * talla, paso(0.1, 0.8, v)), t = paso(0, 1, e[i]), a = ECHA * t, alza = (s.alto / 100) * c;
     s.crece = c;
@@ -152,6 +158,7 @@ export function mirador(osos) {
     o.position.set(x - sin(r) * 6 * alza * t, y + (6.5 * alza + 0.1) * t, z - cos(r) * 6 * alza * t);
     for (const h of [5, 6]) s.huesos[h].rotation.x = (ECHA + 0.36) * t;
   }
+  const lejos = (i) => { const [, a, b] = TRES[i], p = en3(0).p; return Math.hypot(x0 + (a * cos(gira) + b * sin(gira)) * talla - p.x, z0 + (b * cos(gira) - a * sin(gira)) * talla - p.z); };
   function vuelve(i) {
     const s = tres[i], { p, ry, hace } = s.casa;
     mirando[i] = null;
@@ -162,6 +169,8 @@ export function mirador(osos) {
     for (const h of [5, 6]) s.huesos[h].rotation.x = 0;
     s.hace = hace;
   }
+  /** Lo que llevaba haciendo en la cumbre se deshace en un momento, y luego empieza a caminar. */
+  const suelta = (o, w, anda, q) => { const c = o.casa.hace?.(w) ?? {}; return { ...funde({ ...c, manos: c.manos ?? SUELTAS }, { ...anda, saluda: 0 }, max(q, 1e-4)), brazo: c.brazo ?? 0 }; };
   const S = sombras(1), M = new T.Matrix4();
   G.add(S);
   return {
@@ -181,16 +190,18 @@ export function mirador(osos) {
       if (tela) { tela.scale.setScalar(max(0.001, talla * paso(0, 1, crece))); tela.position.set(x0, altura(x0, z0), z0); tela.rotation.y = gira; }
       S.setMatrixAt(0, M.makeScale(10.5 * talla * crece, 1, 6.6 * talla * crece).setPosition(x0, altura(x0, z0) + 0.03, z0));
       S.instanceMatrix.needsUpdate = true;
+      // Al bajar va primero quien se echa más lejos del sendero, y al subir, al revés: así nadie pasa por encima de otro.
+      const fila = [0, 1, 2].sort((a, b) => (si ? 1 : -1) * (lejos(b) - lejos(a)));
       va = deUna ? 99 : u.every((v, i) => v === meta && e[i] === meta) ? 0 : va + dt;
       tres.forEach((o, i) => {
         const antes = u[i];
         if (deUna) { u[i] = llega; e[i] = llega < 1 ? 0 : meta; }
-        else if (va > i * TURNO) { if (si) { u[i] = acerca(u[i], 1, BAJA); if (u[i] === 1) e[i] = acerca(e[i], 1, 1.3); } else if (e[i] > 0) e[i] = acerca(e[i], 0, 1); else u[i] = acerca(u[i], 0, SUBE); }
+        else if (va > fila.indexOf(i) * TURNO[meta]) { if (si) { u[i] = acerca(u[i], 1, BAJA); if (u[i] === 1) e[i] = acerca(e[i], 1, 1.3); } else if (e[i] > 0) e[i] = acerca(e[i], 0, 1); else u[i] = acerca(u[i], 0, SUBE); }
         if (u[i] === 0) { if (antes) vuelve(i); return; }
         lleva(i, u[i], si, yo, deUna ? null : dt);
         const echado = paso(0.4, 1, e[i]), ve = mira(i);
         // De caminar a echarse, una postura entra en la otra: las patitas no saltan.
-        o.hace = (w) => { const anda = { mece: 0.5 * sin(w * 6 + i), saluda: si ? paso(0.02, 0.1, u[i]) * (1 - paso(0.3, 0.4, u[i])) : 0, brazo: 0, manos: SUELTAS }; return echado > 0 ? { ...funde(anda, ve(w), echado), propio: true } : anda; };
+        o.hace = (w) => { const anda = { mece: 0.5 * sin(w * 6 + i), saluda: si ? paso(0.02, 0.1, u[i]) * (1 - paso(0.3, 0.4, u[i])) : 0, brazo: 0, manos: SUELTAS }; const q = paso(0, 0.02, u[i]); return echado > 0 ? { ...funde(anda, ve(w), echado), propio: true } : q < 1 ? suelta(o, w, anda, q) : anda; };
       });
     },
   };

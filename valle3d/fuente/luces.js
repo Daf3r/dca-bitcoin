@@ -11,9 +11,15 @@ import { altura } from './terreno.js';
 import { mezcla, paso, tope } from './util.js';
 
 /** Los faroles en el orden de la ronda, de derecha a izquierda: cuál de `LAMPARAS` es, dónde está y dónde se para él: antes de llegar, para alzar la luz de cara a quien mira. */
-const RONDA = [[5, -19.2, 105.4, -17.9, 106.2], [3, -22.4, 97.3, -21, 98.3], [2, -29.1, 95.6, -26.8, 97.4], [1, -36.9, 95.7, -35.4, 97], [0, -47.6, 95.6, -46.6, 99.1], [4, -55.6, 107.5, -54.1, 108.3]];
+const RONDA = [[5, -19.2, 105.4, -17.9, 106.2], [3, -22.4, 97.3, -20.7, 97.7], [2, -29.1, 95.6, -26.8, 97.4], [1, -36.9, 95.7, -36.1, 97.7], [0, -47.6, 95.6, -47.6, 97.7], [4, -55.6, 107.5, -54.1, 108.3]];
 /** Por dónde sube y por dónde vuelve: el prado de delante, que tapa la barra de abajo. */
 const ABAJO = [[-6, 127], [-8.5, 120], [-13.4, 113]], VEL = 2.5, PARA = 2.5, SUBE = 0.95;
+/** Al caminar lleva el farolito bajo, para que el brazo no le tape la cara; con alguien al lado, se lo arrima al pecho. Solo lo alza para prender. */
+const LLEVA = { ...TOMA.vara, en: [31, 45, 23], dedos: [0.1, 0.12, 1] }, RECOGE = { ...TOMA.vara, en: [18, 43, 31], dedos: [-0.35, 0.1, 0.95] };
+/** Lo que le estorba a su camino cada quien que esté parado: que quepan dos cabezas. */
+const HOLGURA = 1.85;
+/** La vuelta que corren los oseznos alrededor de la fuente (vida.js): el centro y los dos radios. */
+const FUENTE = [-45.7, 104.2, 4.7, 4.1], enRonda = (x, z) => Math.abs(Math.hypot((x - FUENTE[0]) / FUENTE[2], (z - FUENTE[1]) / FUENTE[3]) - 1) < 0.15;
 const TODO = { faroles: 1, ventanas: 1, maestra: 1, horno: 0 };
 /** (533) Los segundos desde que prendió el último farol la noche sin luz: la plaza lo celebra (guiones.js). */
 export const RECIEN = { t: 99 };
@@ -26,13 +32,15 @@ export function luces(osos, estorbos = () => []) {
   // Su luz, que no depende de si el farol de al lado está encendido.
   const luz = halos([[0, 0, 0, 1.5]], '#ffb648', 0.62);
   luz.visible = false;
-  let quien = null, va = null, t = 0, espera = 0, hoy = { ...TODO }, hecha = false, corte = false, tCorte = 99, hay = 1, vivo = false;
+  let quien = null, va = null, t = 0, brio = 1, espera = 0, hoy = { ...TODO }, hecha = false, corte = false, tCorte = 99, hay = 1, vivo = false;
   // Los del kiosco y la calle de atrás no los prende nadie: van con la corriente. El del kiosco le sirve al farolero de luz en lo oscuro.
   const FIJAS = [6, 7].map((i) => LAMPARAS[i].clone());
   G.add(humo, luz);
   const abajo = (s) => s !== quien && s.obj.visible && s.obj.position.y < 4 && s.obj.position.x < -8, donde = new Map();
   const traza = () => {
-    const M = conGente(mapa(estorbos()), osos.todos.filter(abajo).map((s) => [s.obj.position.x, s.obj.position.z])), tramos = [];
+    const ahi = osos.todos.filter(abajo).map((s) => [s.obj.position.x, s.obj.position.z]), corren = ahi.some(([x, z]) => enRonda(x, z));
+    const vuelta = corren ? Array.from({ length: 14 }, (_, i) => [FUENTE[0] + FUENTE[2] * Math.cos(i * 0.449), FUENTE[1] + FUENTE[3] * Math.sin(i * 0.449)]) : [];
+    const M = conGente(mapa([...estorbos(), ...ahi.filter(([x, z]) => !enRonda(x, z)).map(([x, z]) => [x, z, HOLGURA])]), vuelta), tramos = [];
     let de = null;
     RONDA.forEach(([, , , x, z], i) => { const a = [x, z]; tramos.push(paseo(i ? ruta(M, de, a) : [...ABAJO, ...ruta(M, [-16.8, 109.5], a)], VEL)); de = a; });
     tramos.push(paseo([...ruta(M, de, [-16.8, 110.5]), ...[...ABAJO].reverse()], VEL));
@@ -55,16 +63,19 @@ export function luces(osos, estorbos = () => []) {
   /** Lo que hacen las patitas y el cuerpo en el segundo `s`. */
   const hace = (s) => {
     const [i, u, w] = lugar(s), [x, z, rumbo, d, anda] = va[i].en(u), o = quien.obj;
-    o.position.set(x, suelo(x, z), z);
+    const cerca = osos.todos.reduce((m, q) => (abajo(q) ? Math.min(m, Math.hypot(q.obj.position.x - x, q.obj.position.z - z)) : m), 9), lleva = { capas: [[LLEVA, 1], [RECOGE, 1 - paso(2.7, 3.7, cerca)]] };
+    // El bordillo de la plaza se sube en un paso, no de un cuadro al siguiente.
+    const y = [-0.24, -0.12, 0, 0.12, 0.24].reduce((m, k) => { const q = va[i].donde(tope(u + k, 0, va[i].dura)); return m + suelo(q[0], q[1]) / 5; }, 0);
+    o.position.set(x, y, z);
     if (w < 0) {
       // Al llegar y al salir se va volteando sin dejar de andar.
       const antes = i ? mira(i - 1) : rumbo, k = i ? paso(0, 0.8, u) : 1;
       o.rotation.y = gira(antes, rumbo, k);
-      return { anda: Math.max(anda, i ? 0.4 * (1 - k) : 0), zanco: d / 2, manos: [null, TOMA.farolAlto] };
+      return { anda: Math.max(anda, i ? 0.4 * (1 - k) : 0) * brio, zanco: d / 2, manos: [null, lleva] };
     }
     const llega = va[i].en(va[i].dura)[2], k = paso(0, 0.6, w), alza = paso(0.35, SUBE, w) * (1 - paso(1.7, 2.3, w));
     o.rotation.y = gira(llega, mira(i), k);
-    return { anda: 0.4 * 4 * k * (1 - k), zanco: d / 2 + k * 0.5, manos: [null, { capas: [[TOMA.farolAlto, 1 - alza], [TOMA.enciende, alza]] }], cielo: 0.55 * alza };
+    return { anda: 0.4 * 4 * k * (1 - k), zanco: d / 2 + k * 0.5, manos: [null, { capas: [...lleva.capas, [TOMA.enciende, alza]] }], cielo: 0.55 * alza };
   };
   /** Hacia dónde mira en cada farol: al farol, pero sin dar la espalda. */
   const mira = (i) => { const [, fx, fz, x, z] = RONDA[i], a = Math.atan2(fx - x, fz - z); return tope(a, -1.35, 1.35); };
@@ -89,18 +100,23 @@ export function luces(osos, estorbos = () => []) {
         if ((espera += dt) > (corte ? 6 : 3.5)) {
           quien ??= osos.suma('farolero', { alto: 3.2 });
           va = traza();
-          t = 0; avisa?.(true);
+          t = 0; brio = 1; avisa?.(true);
         }
       } else if (va) {
-        // Cede el paso: si alguien se le cruza por delante, espera a que pase.
-        const [i, u] = lugar(t + 0.7), p = va[i].donde(u), topa = osos.todos.some((s) => {
+        // Cede el paso: mira por dónde irá en los próximos tres segundos y por dónde irán los que andan, y si se topan, espera.
+        const [i, u] = lugar(t + 0.7), p = va[i].donde(u), mio = [0.3, 0.7, 1.1, 1.6, 2.1, 2.6, 3.1].map((k) => { const [j, w] = lugar(t + k); return [k, ...va[j].donde(w)]; });
+        const topa = osos.todos.some((s) => {
           if (!abajo(s)) return false;
-          const { x, z } = s.obj.position, a = donde.get(s), anda = a && Math.hypot(x - a[0], z - a[1]) > dt * 0.4;
-          donde.set(s, [x, z]);
-          return anda && Math.hypot(x - p[0], z - p[1]) < 1.6;
+          const { x, z } = s.obj.position, a = donde.get(s) ?? [x, z, 99], vx = (x - a[0]) / dt, vz = (z - a[1]) / dt, corre = Math.hypot(vx, vz), quieto = corre > 0.4 ? 0 : a[2] + dt;
+          donde.set(s, [x, z, quieto]);
+          if (quieto > 6) return false; // está en su sitio: el camino ya lo rodea
+          const g = Math.atan2((z - FUENTE[1]) / FUENTE[3], (x - FUENTE[0]) / FUENTE[2]), da = enRonda(x, z) ? Math.sign((x - FUENTE[0]) * vz - (z - FUENTE[1]) * vx) * corre / 4.4 : 0;
+          return mio.some(([k, px, pz]) => (da ? Math.hypot(FUENTE[0] + FUENTE[2] * Math.cos(g + da * k) - px, FUENTE[1] + FUENTE[3] * Math.sin(g + da * k) - pz) : Math.hypot(x + vx * k - px, z + vz * k - pz)) < 2.45);
         }) || animales.some((a) => a.anda > 0.2 && Math.hypot(a.x - p[0], a.z - p[1]) < 1.5);
         espera = topa ? espera + dt : 0;
-        if (!topa || espera > 3) t += dt;
+        // Se para y arranca en medio segundo, y parado no se queda con un pie en el aire.
+        brio += tope((!topa || espera > 14 ? 1 : 0) - brio, -dt / 0.45, dt / 0.45);
+        t += dt * brio;
         if (t >= dura()) { va = null; quien.obj.visible = false; hecha = true; avisa?.(false); }
       }
       if (!m.sale && m.ronda === undefined && !va) { hecha = false; espera = 0; }

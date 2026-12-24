@@ -9,7 +9,9 @@ export const MUELLE = { x: 38.7, z: 95.6, y: 0.62 };
 /** A qué altura del muelle está la escalera. */
 export const ESCALERA = 44.85;
 /** La vuelta corta, cuando hay gente en el agua: la osezna va delante con su flotador (verano.js). */
-export const RONDA = { x: 32.9, z: 93.7, rx: 2.15, rz: 1.1 };
+export const RONDA = { x: 32.9, z: 93.9, rx: 2.15, rz: 1.4 };
+/** Por qué ángulo de esa vuelta va quien nada en el segundo `t`, y el de quien va `d` metros detrás: así nadie se le monta a nadie en las curvas. */
+export const enRonda = (t, d = 0) => { let a = t * 0.085 + 0.5; for (let i = 0; i < 16 && d; i++) a -= d / 16 / Math.hypot(RONDA.rx * Math.sin(a), RONDA.rz * Math.cos(a)); return a; };
 /** El puentecito que cruza el arroyo, entre el muelle y el prado: por ahí va el pescador a la plaza. `y(x)`: a qué altura se pisa. */
 export const PUENTE = { x0: 44.1, x1: 50.1, z: 101.7, ancho: 1.9, y: (x) => 0.4 + 0.72 * Math.sin(Math.PI * Math.min(1, Math.max(0, (x - 44.1) / 6))) };
 export const barca = () => {
@@ -91,17 +93,20 @@ export function vidaDelAgua() {
   const foco = [x0 + 2.5, y + 2.46, zc - 1.16];
   G.add(quieto, luz, b, ve, pa, halos([[...foco, 3]], '#ffb04a', 0.6));
   G.userData.farol = [...foco, 9];
-  /** `nada`, de 0 a 1: con bañistas, los patos dan una vuelta más corta junto al río (verano.js: `RONDA`). */
+  /**
+   * `nada`, de 0 a 1: con bañistas, los patos dan una vuelta más corta junto al río (verano.js: `RONDA`) y la barca espera en el remanso del poniente,
+   * lejos de quien se baña.
+   */
   G.userData.mueve = (t, nada = 0) => {
-    b.position.set(31.6 + Math.sin(t * 0.17) * 0.25, AGUA + 0.36 + Math.sin(t * 1.1) * 0.035, 97.2);
-    b.rotation.set(Math.sin(t * 0.9) * 0.035, 0.32 + Math.sin(t * 0.21) * 0.08, Math.sin(t * 1.3) * 0.025);
+    b.position.set(mezcla(31.6, 27.6, nada) + Math.sin(t * 0.17) * mezcla(0.25, 0.08, nada), AGUA + 0.36 + Math.sin(t * 1.1) * 0.035, mezcla(97.2, 95.9, nada));
+    b.rotation.set(Math.sin(t * 0.9) * 0.035, mezcla(0.32, 1.35, nada) + Math.sin(t * 0.21) * 0.08, Math.sin(t * 1.3) * 0.025);
     const u = (t * 0.0042 + 0.42) % 1;
     ve.position.set(-150 + u * 105, AGUA + 0.62 + Math.sin(t * 0.8) * 0.06, -40 - Math.sin(u * 3.14) * 12);
     ve.rotation.set(Math.sin(t * 0.7) * 0.03, 0, 0.03 + Math.sin(t * 0.5) * 0.02);
     ve.scale.setScalar(Math.min(1, u * 12, (1 - u) * 12) * 1.25);
     // La mamá y sus patitos, en fila, dando la vuelta a la laguna.
     for (let i = 0; i < N; i++) {
-      const ax = mezcla(3.4, RONDA.rx, nada), az2 = mezcla(1.75, RONDA.rz, nada), a = t * 0.085 - i * mezcla(0.24, 0.34, nada) - (i ? 0.08 : 0) - 0.34 * nada, px = mezcla(33.4, RONDA.x, nada) + Math.cos(a) * ax, pz = mezcla(94.4, RONDA.z, nada) + Math.sin(a) * az2, s = i ? 0.62 : 1.05;
+      const ax = mezcla(3.4, RONDA.rx, nada), az2 = mezcla(1.75, RONDA.rz, nada), suelta = t * 0.085 - i * 0.24 - (i ? 0.08 : 0), a = nada ? mezcla(suelta, enRonda(t, 2.1 + 0.78 * i + (i ? 0.15 : 0)), nada) : suelta, px = mezcla(33.4, RONDA.x, nada) + Math.cos(a) * ax, pz = mezcla(94.4, RONDA.z, nada) + Math.sin(a) * az2, s = i ? 0.62 : 1.05;
       E.set(Math.sin(t * 2.2 + i) * 0.03, Math.atan2(-Math.cos(a) * az2, -Math.sin(a) * ax), 0);
       M.compose(new T.Vector3(px, AGUA + Math.sin(t * 1.7 + i) * 0.025, pz), Q.setFromEuler(E), new T.Vector3(s, s, s));
       pa.setMatrixAt(i, M);

@@ -9,9 +9,12 @@ Idea 12 de las cien. El Sábado de Gloria y la canícula de julio pasan al agua:
   fila. La vuelta dura 18 segundos.
 - **Sin saltos**: al cambiar de fase (carrera, vuelo, nado, escalera, sacudida) la postura nueva entra poco a poco, con la misma función que usa quien camina (`camina.js: entre`).
 - **El agua**: la corona, las gotas y los aros se dibujan solo mientras duran.
-- **El flotador de pato** va en la cintura de la osezna desde que sale de la plaza. En la laguna, los patitos de verdad la siguen a ella: dan una vuelta más corta junto al río (`laguna.js: RONDA`).
+- **El flotador de pato** va en la cintura de la osezna desde que sale de la plaza. En la laguna, los patitos de verdad la siguen a ella, cada uno a su distancia
+  (`laguna.js: enRonda`): dan una vuelta más corta junto al río (`RONDA`). La barca, mientras hay baño, espera en el remanso del poniente.
 - **El farolero**, que trabaja de noche, descansa en una llanta con su tajada de sandía.
 - **El pescador** no se mueve de su muelle: da un respingo con cada chapuzón, se vuelve y reclama con el puño en alto.
+- **La sandía**: en Gloria, la panadera le ofrece otra tajada al cartero, que se queda a medio camino entre los dos (`OFRECE`), y él le enseña la que ya tiene. En la canícula está sola: come de la suya
+  y celebra cada clavado con la mano libre.
 - **La arena**: petate, sandías y una sombrilla junto al muelle; la maestra lee bajo la suya, al otro lado del río. El petate se amolda a la bajada. Ahí ya no crecen piedras ni matas (`visitas.js: ARENA`).
 - **La escalera** del muelle se queda todo el año.
 - **A pie**: quien se mete al agua entra por la orilla del prado (`camina.js: VADO`), donde no hay barca ni patos. Al abrir la app a media tarde los clavados ya van en marcha (`corre`); si se llega

@@ -639,8 +639,8 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       fuera: ['globero'],
       luz: [-34.2, 2.4, 104.4, 9],
       estan: {
-        abuela: [-39.0, 101.9, 0.55, conCandela(0)], maestra: [-35.9, 100.9, 0.16, (t) => { const k = entre(ciclo(t, 13)[0], 2, 2.9, 8.4, 9.4), v = viva(); return { manos: [[V.junta, V.senala, k], [V.vela, V.brindis, v]], cielo: max(0.25 + 0.5 * k, 0.5 * v), mece: 0.3 * sin(t * 0.8) }; }],
-        panadera: [-31.6, 100.9, -0.12, conCandela(2.1)], cartero: [-28.1, 101.9, -0.5, conCandela(4.4)], musico: [-43.4, 103.4, 0.6, (t) => ({ toca: 1, mece: 0.6 * sin(t * 1.2) })],
+        abuela: [-38.9, 102.6, 0.6, conCandela(0)], maestra: [-35.9, 100.9, 0.16, (t) => { const k = entre(ciclo(t, 13)[0], 2, 2.9, 8.4, 9.4), v = viva(); return { manos: [[V.junta, V.senala, k], [V.vela, V.brindis, v]], cielo: max(0.25 + 0.5 * k, 0.5 * v), mece: 0.3 * sin(t * 0.8) }; }],
+        panadera: [-31.9, 101.7, -0.12, conCandela(2.1)], cartero: [-28.1, 102.5, -0.5, conCandela(4.4)], musico: [-43.4, 103.4, 0.6, (t) => ({ toca: 1, mece: 0.6 * sin(t * 1.2) })],
         osezna: [-36.9, 105.9, 0.5, asombro(0)], osezno: [-31.0, 105.9, -0.5, asombro(2.6)],
       },
       saca: () => [pieza('candelas', () => velitas([[-3.4, -0.5], [-2.5, 0.4], [-1.3, 0.9], [0, 1.1], [1.3, 0.9], [2.5, 0.4], [3.4, -0.5]].map(([x, z]) => [x * 0.62, z])), -34, PISO, 104.5)],
