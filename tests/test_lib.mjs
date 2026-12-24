@@ -2317,6 +2317,9 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
     const codigo = fs.readFileSync(new URL(`../app/static/${modulo}`, import.meta.url), 'utf8');
     for (const n of nombres) { usados.add(`oso-${n}.webp`); ok(codigo.includes(n.replace(/^gal-/, '')) && medida(`oso-${n}.webp`)[2] < 40_000, `ositos: ${n}, en ${modulo}`); }
   }
+  // (574) Las tiras de «Mi osito»: los nueve vecinos con sus nueve ropas.
+  const { OSITOS } = await import('../app/static/ositos-familia.js'), suCodigo = ['osito-mio.js', 'styles.css'].map((f) => fs.readFileSync(new URL(`../app/static/${f}`, import.meta.url), 'utf8')).join('');
+  for (const n of ['vecinos', ...Object.keys(OSITOS).map((k) => `ropa-${k}`)]) { usados.add(`oso-${n}.webp`); ok(suCodigo.includes(n === 'vecinos' ? 'oso-vecinos.webp' : 'oso-ropa-') && medida(`oso-${n}.webp`)[2] < 130_000, `ositos: la tira ${n} se usa y no pesa de más`); }
   const hay = fs.readdirSync(new URL('../app/static/', import.meta.url)).filter((f) => /^oso-.*\.webp$/.test(f));
   ok(hay.length === usados.size && hay.every((f) => usados.has(f)), `ositos: cada retrato se usa y ninguno falta (${hay.length})`);
   ok(osito('no-existe') === '', 'ositos: un nombre que no existe no dibuja nada');

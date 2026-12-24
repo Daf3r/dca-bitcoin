@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-vza-tu-casa-y-la-familia',
+    items: [
+      'Toca la puerta de la cabaña y entra: cada meta deja un recuerdo en el estante.',
+      'En «Tu cuenta» escoges tu osito, su ropa y su casa. En tu cumpleaños sopla las velas.',
+      'Cada quien puede sellar una carta. El día que toca, la desentierran bajo la ceiba.',
+      'Los oseznos crecen y pintan el mural de la escuela. Los domingos hay pizarra.',
+    ],
+  },
+  {
     id: '2026-12-vz-pasa-algo-en-el-pueblo',
     items: [
       'En el pueblo pasan cosas nuevas: una obra que dura un mes, el huerto de la abuela y el circo.',

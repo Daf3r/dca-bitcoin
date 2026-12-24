@@ -1,6 +1,7 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
 import { circoDelDia, huertoDelDia, obraDelDia, visitaDelDia } from './en-el-pueblo.js';
+import { diaDePintar, mural, seMide, sePinta } from './escuela-3d.js';
 import { acampada, frente, invierno, luces, momentoEn, sinLuz, tardeLibre, tiempoDelValle } from './fechas-3d.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
@@ -11,11 +12,12 @@ export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor
 
 /** Lo que toca según el calendario (`cielo.js` lo deja en `<html>`). Los regalos de la cumbre llegan con los cohetes del 24 y se quedan el 25.
  * @param {{ fauna?: string, traje?: string, cumple?: boolean, llegadas?: string[] }} suyo quién visita el claro (`arte-fauna.js`), el traje del guía, si alguien
- * cumple años y qué días se llegó a una meta */
-export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = [] } = {}) {
-  const raiz = document.documentElement, C = window.libroCielo, oscuras = () => sinLuz(C.apagon(C.dia()) && !cumple && !raiz.dataset.fiestaHito, C.hora());
+ * cumple años y qué días se llegó a una meta. `capsula`: el cofre de las cartas (fechas-3d.js: cofre), que solo manda la portada
+ * @param {{ cintas: number[], abre: number, abierto: boolean }} [capsula] */
+export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = [], familia = [], sopla } = {}, capsula) {
+  const raiz = document.documentElement, C = window.libroCielo, oscuras = () => sinLuz(C.apagon(C.dia()) && !cumple && !capsula?.abre && !raiz.dataset.fiestaHito, C.hora());
   return {
-    ...arma(C.dia(), C.hora(), { ...raiz.dataset, navidad: raiz.hasAttribute('data-navidad'), cohetes: raiz.hasAttribute('data-cohetes') }, cumple), fauna, traje,
+    ...arma(C.dia(), C.hora(), { ...raiz.dataset, navidad: raiz.hasAttribute('data-navidad'), cohetes: raiz.hasAttribute('data-cohetes') }, cumple, capsula?.abre), fauna, traje, familia, sopla, capsula: capsula && { ...capsula, hora: () => C.hora() },
     // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
     invierno: () => ({ ...invierno(C.dia(), C.hora()), geminidas: C.geminidas(C.dia(), C.hora()), frente: frente(raiz.dataset.tiempo, C.hora()), luces: luces(C.dia(), C.hora(), raiz.dataset.turno, oscuras()) }),
     acampa: () => acampada(llegadas, C.dia(), C.hora()),
@@ -31,16 +33,17 @@ export function otroDia(f, h) {
   };
 }
 /** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
-function arma(f, h, marcas, cumple = false) {
+function arma(f, h, marcas, cumple = false, carta = 0) {
   const { festivo, turno, mueve, mueve2, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
   const md = f.slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
   // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
   const fiestas = md >= '12-25' || md <= '01-06';
   return {
+    hoy: f, hora: h, vinieron: C.visitaDelDia, // la escuela: la talla de los oseznos, sus rayitas y el mural (escuela-3d.js)
     animal: C.animalDelPueblo(f, h), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
-    turno: momentoEn(C, f, h, { turno, cumple, tiempo }), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
+    turno: momentoEn(C, f, h, { turno, cumple, tiempo, carta }), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(f), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(f, h).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
     tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, seca: C.sequia(f), plata: C.plata(f, h), geminidas: C.geminidas(f, h), luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
@@ -85,12 +88,41 @@ export function cartelDeMilpa() {
   return ['La milpa', { siembra: 'El maíz apenas asoma. El espantapájaros ya tiene trabajo.', jilote: 'Está más alta que el pescador y ya tiene jilotes.', doblada: 'La caña está doblada y la mazorca se seca al sol. Entre los surcos crecen los ayotes.', tapisca: 'Quedan pocas mazorcas por recoger.', rastrojo: 'Ya se recogió la cosecha. La caña seca descansa en manojos hasta mayo.' }[C.milpa(C.dia())]];
 }
 
+/** (572) El módulo de la pizarra, que se pide el domingo por la tarde y nunca antes. @type {typeof import('./semana-3d.js') | null} */
+let semanas = null;
+/** Le pone a un día sus tres renglones, si toca pizarra. Con `items`, el primero es la semana del libro: solo lo pasa la portada. `llega`: a quién avisar
+ * cuando el módulo esté. @param {any} dia @param {() => void} llega @param {any[]} [items] */
+export function conPizarra(dia, llega, items) {
+  if (dia.turno !== 'pizarra' || dia.meta) return dia;
+  if (semanas) return { ...dia, pizarra: items ? semanas.renglonesDelLibro(dia.hoy, window.libroCielo, items) : semanas.renglonesDelPueblo(dia.hoy, window.libroCielo) };
+  const url = new URL('./semana-3d.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  import(url.href).then((m) => { semanas = m; llega(); }).catch(() => {});
+  return dia;
+}
+/** El cartel de la plaza: el momento que se ve y, si hay pizarra, lo que dice. @param {{ momento: string, renglones?: string[] }} valle @returns {[string, string]} */
+export const cartelDePlaza = ({ momento, renglones }) => (momento === 'pizarra' && renglones ? [MOMENTOS.pizarra[0], `${renglones.join('. ')}.`] : MOMENTOS[momento] ?? MOMENTOS['']);
+
+const NUMERO = ['', 'un dibujo', 'dos dibujos', 'tres dibujos', 'cuatro dibujos', 'cinco dibujos', 'seis dibujos', 'siete dibujos', 'ocho dibujos', 'nueve dibujos', 'diez dibujos', 'once dibujos', 'doce dibujos'];
+/** (570, 571) La escuela: las rayitas de la puerta y cómo va el mural. @returns {[string, string]} */
+export function cartelDeEscuela() {
+  const C = window.libroCielo, f = C.dia(), h = C.hora();
+  if (seMide(f, h) || sePinta(f, h)) return MOMENTOS[seMide(f, h) ? 'mide' : 'pinta'];
+  const { dibujos, va, anio } = mural(f, h, C.visitaDelDia), n = dibujos.length - (va < 1 ? 1 : 0), falta = Math.round((Date.parse(`${diaDePintar(f.slice(0, 7))}T12:00:00Z`) - Date.parse(`${f}T12:00:00Z`)) / 864e5);
+  const sigue = va || falta > 7 ? '' : falta < 1 ? ' Hoy pintan el que sigue.' : falta === 1 ? ' Mañana pintan el que sigue.' : ` En ${falta} días pintan el que sigue.`;
+  return ['La escuela', `En el marco de la puerta están las rayitas de los oseznos. ${n === 12 ? `El mural de ${anio} ya está completo.` : n ? `El mural lleva ${NUMERO[n]}.` : 'La pared está recién encalada: el mural empieza a fin de mes.'}${sigue}`];
+}
+
 /** Qué se ve en la plaza: el título y una línea por cada momento (`valle3d/fuente/momentos.js` y `guiones.js`). La prueba comprueba que no falta
  * ninguno. Lo del precio cuenta solo lo que hacen, nunca por qué. @type {Record<string, [string, string]>} */
 export const MOMENTOS = {
   '': ['La plaza', 'Cada quien anda en lo suyo: hay pan recién hecho, globos y una carta por entregar.'],
   amanece: ['Pan francés y café', 'La panadera sale con la primera canasta. Alguien todavía bosteza.'],
   clases: ['La clase en la plaza', 'La maestra señala la pizarra y los oseznos levantan la patita por turnos.'],
+  mide: ['¡Cuánto crecieron!', 'La maestra mide a los oseznos y hace una rayita nueva en el marco de la puerta, junto a las de otros años.'],
+  pinta: ['El mural de la escuela', 'Los oseznos pintan en la pared lo que pasó este mes en el pueblo. Cada quien tiene su bote.'],
+  pizarra: ['La pizarra del domingo', 'La maestra cuenta la semana en tres renglones.'],
+  capsula: ['La cápsula del tiempo', 'Hoy se abre una carta: el cartero saca el cofre de la ceiba y el pueblo se junta a oírla.'],
   mercado: ['Día de mercado', 'Uno pregunta, la abuela lo piensa y cierran con un apretón de manos. La osezna solo trae una moneda.'],
   sombra: ['El sol de mediodía', 'La abuela se pasó a la sombra de la ceiba y se echa aire con su soplador.'],
   siesta: ['La hora de la siesta', 'El osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.'],

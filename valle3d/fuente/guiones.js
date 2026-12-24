@@ -127,7 +127,7 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       fuera: ['musico'],
       estan: {
         // La abuela tapa a la osezna con su paraguas, y el osezno mira llover desde el kiosco.
-        osezna: [-36.75, 100.55, 0.2, bajoElParaguas],
+        osezna: [-36.75, 100.55, 0.2, (t, s) => { s.obj.position.x = -38.3 + 1.55 * s.crecio; return bajoElParaguas(t); }], // (570) crece: se arrima según su talla
         osezno: [-43.35, 97.45, 0.3, (t) => ({ manos: [null, [V.abre, V.senala, 0.25 + 0.2 * sin(t * 1.6)]], cielo: 0.35, mece: 0.4 * sin(t * 1.1 + 1) }), { y: PISO + 0.88 }],
         abuela: [-38.3, 100.4, 0.5, (t) => ({ manos: mano(V.parasol), mece: 0.3 * sin(t * 1.1), gira: 0.2 * sin(t * 0.5) })],
         maestra: [-31.9, 101.5, -0.4, (t) => ({ manos: [null, V.parasol], mece: 0.3 * sin(t * 1.1 + 2), baja: 0.1 })],
@@ -276,20 +276,20 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
     }),
     desfile: () => ({
       estan: {
-        maestra: [0, 0, 0, conBandera(enFila(0))], cartero: [0, 0, 0, (t, s) => ({ ...enFila(1.35)(t, s), manos: redobla(t) })], osezna: [0, 0, 0, conBandera(enFila(2.55, 1.35, 2.3, 1.5))], osezno: [0, 0, 0, conBandera(enFila(3.45, 1.35, 2.3, 1.5))], panadera: [0, 0, 0, conBandera(enFila(4.6))],
-        musico: [0, 0, 0, (t, s) => ({ ...enFila(5.95)(t, s), toca: 1 })], abuela: [-33.4, 97.8, 0.02, aplaude(0)], globero: ORILLADO,
+        maestra: [0, 0, 0, conBandera(enFila(0))], cartero: [0, 0, 0, (t, s) => ({ ...enFila(1.35)(t, s), manos: redobla(t) })], osezna: [0, 0, 0, conBandera(enFila(2.6, 1.35, 2.3, 1.5))], osezno: [0, 0, 0, conBandera(enFila(3.7, 1.35, 2.3, 1.5))], panadera: [0, 0, 0, conBandera(enFila(4.85))],
+        musico: [0, 0, 0, (t, s) => ({ ...enFila(6.1)(t, s), toca: 1 })], abuela: [-33.4, 97.8, 0.02, aplaude(0)], globero: ORILLADO,
       },
       saca: () => [adorna('patria'), conTambor('cartero')],
       lleva: () => ['maestra', 'osezna', 'osezno', 'panadera'].map((q) => lleva(q, 'banderita', 1, M.banderita(), V.vara)),
     }),
     antorcha: () => ({
-      estan: { cartero: [0, 0, 0, (t, s) => ({ ...enFila(0, 2.6, 2.3, 2.5)(t, s), manos: mano(V.vara) })], osezna: [0, 0, 0, conBandera(enFila(1.3, 2.6, 2.3, 1.9))], osezno: [0, 0, 0, conBandera(enFila(2.3, 2.6, 2.3, 1.9))], maestra: [-30.6, 98.8, -0.1, aplaude(0)], abuela: [-37.2, 98.6, 0.1, aplaude(1)], musico: [-39.6, 98.6, 0.35, musica[3]], globero: ORILLADO },
+      estan: { cartero: [0, 0, 0, (t, s) => ({ ...enFila(0, 2.6, 2.3, 2.5)(t, s), manos: mano(V.vara) })], osezna: [0, 0, 0, conBandera(enFila(1.4, 2.6, 2.3, 1.9))], osezno: [0, 0, 0, conBandera(enFila(2.6, 2.6, 2.3, 1.9))], maestra: [-30.6, 98.8, -0.1, aplaude(0)], abuela: [-37.2, 98.6, 0.1, aplaude(1)], musico: [-39.6, 98.6, 0.35, musica[3]], globero: ORILLADO },
       saca: () => [adorna('patria')],
       lleva: () => [lleva('cartero', 'antorcha', 1, M.antorcha, V.vara), ...['osezna', 'osezno'].map((q) => lleva(q, 'banderita', 1, M.banderita(), V.vara))],
     }),
     farolitos: () => ({
       luz: [-34, 3.4, 104, 9],
-      estan: { maestra: [0, 0, 0, conBandera(enFila(0, 1.1))], osezna: [0, 0, 0, conBandera(enFila(1.2, 1.1, 2.3, 1.4))], osezno: [0, 0, 0, conBandera(enFila(2.2, 1.1, 2.3, 1.4))], cartero: [0, 0, 0, conBandera(enFila(3.45, 1.1))], panadera: [0, 0, 0, conBandera(enFila(4.8, 1.1))], abuela: [-33.6, 97.9, 0.02, canta([V.junta, V.junta], 1)], musico: [-39.6, 98.6, 0.35, musica[3]], globero: ORILLADO },
+      estan: { maestra: [0, 0, 0, conBandera(enFila(0, 1.1))], osezna: [0, 0, 0, conBandera(enFila(1.2, 1.1, 2.3, 1.4))], osezno: [0, 0, 0, conBandera(enFila(2.3, 1.1, 2.3, 1.4))], cartero: [0, 0, 0, conBandera(enFila(3.55, 1.1))], panadera: [0, 0, 0, conBandera(enFila(4.8, 1.1))], abuela: [-33.6, 97.9, 0.02, canta([V.junta, V.junta], 1)], musico: [-39.6, 98.6, 0.35, musica[3]], globero: ORILLADO },
       saca: () => [adorna('patria')],
       lleva: () => [farolito('maestra', AZUL), farolito('osezna', '#8fc3ff'), farolito('osezno', AZUL), farolito('cartero', '#8fc3ff'), farolito('panadera', AZUL)],
     }),
@@ -346,7 +346,7 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
         // Palmea la masa y la pasa de una mano a otra.
         panadera: [-30.6, 101.2, 0.02, (t) => { const p = 0.5 + 0.5 * sin(t * 6.4), k = ciclo(t, 6)[0] < 4.4 ? 1 : 0; return { manos: [[V.junta, V.palillo, k * p * 0.8], [V.junta, V.palillo, k * (1 - p) * 0.8]], baja: 0.24, mece: 0.3 * sin(t * 1.6) }; }],
         cartero: [-35.3, 104.2, 0.75, brinda(0)], maestra: [-38.0, 104.6, 0.85, (t) => ({ mece: 0.3 * sin(t * 0.8) }), { suyo: true }], osezna: [-36.2, 106.8, 0.6, (t) => ({ brinca: ciclo(t, 6)[0] < 1.2 ? (ciclo(t, 6)[0] % 0.6) / 0.6 : 0, mece: 0.5 * sin(t * 1.4) })],
-        abuela: [-24.7, 103.1, -0.5, brinda(0.6)], musico: [-40.4, 100.3, 0.35, musica[3]],
+        abuela: [-24.7, 103.1, -0.5, brinda(0.6)], musico: [-40.4, 100.3, 0.35, musica[3]], osezno: [-28.6, 106.7, -0.75, (t) => ({ brinca: ciclo(t + 3, 6)[0] < 1.2 ? (ciclo(t + 3, 6)[0] % 0.6) / 0.6 : 0, mece: 0.5 * sin(t * 1.4 + 1) })],
       },
       saca: () => [pieza('comal', comal, -30.8, PISO, 103.4, 0)],
       lleva: () => copas('cartero', 'abuela'),
@@ -420,22 +420,28 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       saca: () => [pieza('pizzas', pizzas, -34.4, PISO, 104.4)],
       lleva: () => ['abuela', 'cartero', 'maestra', 'globero', 'osezna', 'osezno'].map((q) => lleva(q, 'rebanada', 1, M.rebanada, V.vaso)),
     }),
-    // El cumpleaños de alguien de la familia: cantan, la osezna sopla las velas y todos aplauden. Dieciocho segundos la vuelta.
-    cumple: () => {
-      const p = pieza('pastel', pastel, -34.4, PISO, 104.2), canta1 = (f) => (t, s) => (ciclo(t, 18)[0] < 9.4 ? { ...aplaude(f)(t * 0.62, s), mece: 0.8 * sin(t * 1.9 + f * 0.1), baja: 0.08 } : aplaude(f)(t, s));
-      return {
-        luz: [-34.4, 3.4, 105, 9],
-        estan: {
-          abuela: [-38.7, 102.0, 0.3, canta1(0)], panadera: [-36.2, 101.8, 0.14, canta1(1)], cartero: [-32.6, 101.8, -0.12, canta1(2)], maestra: [-30.0, 102.2, -0.26, canta1(3)], globero: [-41.3, 103.0, 0.6, canta1(4)],
-          osezna: [-37.6, 106.6, 0.75, (t, s) => {
-            const u = ciclo(t, 18)[0], sopla = entre(u, 8, 8.8, 9.6, 10.2);
-            p.userData.llamas.visible = u < 9.3 || u > 16.6;
-            return u > 10.4 && u < 16 ? salta(0)(t, s) : { ...aplaude(5)(t * 0.62, s), baja: 0.1 + 0.42 * sopla, mece: 0.6 * sin(t * 1.9) * (1 - sopla) };
-          }],
-          osezno: [-30.6, 106.4, -0.7, (t, s) => (ciclo(t, 18)[0] > 10.4 && ciclo(t, 18)[0] < 16 ? salta(0.5)(t, s) : aplaude(6)(t * 0.62, s))], musico: [-44.2, 101.4, 0.5, musica[3]],
-        },
-        saca: () => [adorna('nino'), p],
+    // El cumpleaños de alguien de la familia: cantan, sopla las velas quien cumple (574: el osito que escogió; si no tiene, la osezna) y todos aplauden.
+    // Dieciocho segundos la vuelta. La osezna le deja su sitio y se va al otro lado de la mesa.
+    cumple: (sopla) => {
+      const p = pieza('pastel', pastel, -34.4, PISO, 104.2), compas = (t) => { const [u, n] = ciclo(t, 18); return n * 14.4 + 0.6 * min(u, 9) + max(0, u - 9); }, // las palmas: despacio mientras cantan y luego deprisa, sin perder el compás
+        canta = (t) => { const u = ciclo(t, 18)[0]; return 1 - paso(8.8, 9.6, u) * (1 - paso(17.2, 18, u)); },
+        canta1 = (f) => (t) => { const k = canta(t), h = aplaude(f)(compas(t)); return { ...h, mece: mezcla(h.mece, 0.8 * sin(t * 1.9 + f * 0.1), k), baja: 0.08 * k }; },
+        // Apagadas las velas, siete brincos con los brazos arriba: suben y bajan poco a poco, y cada brinco se da entero.
+        brincan = (f, tarda) => (t) => { const u = ciclo(t, 18)[0] - tarda, k = entre(u, 10.3, 11, 15.3, 16); return { ...canta1(f)(t), saluda: 0.85 * k, brazo: 0, cielo: 0.3 * k, brinca: u > 10.9 && u < 15.27 ? ((u - 10.9) % 0.625) / 0.625 : 0 }; };
+      const frente = [-37.6, 106.6, 0.75], toca1 = musica[3], sopla1 = (t, s) => {
+        const u = ciclo(t, 18)[0], va = entre(u, 8, 8.8, 9.6, 10.2), alto = s.quien === 'osezna' || s.quien === 'osezno' ? 0 : 0.16;
+        p.userData.llamas.visible = u < 9.3 || u > 16.6;
+        if (s.quien === 'musico') return { ...toca1(t), baja: 0.1 + (0.42 + alto) * va, mece: 0.6 * sin(t * 1.9) * (1 - va) }; // no suelta la guitarra
+        const h = brincan(5, 0)(t); return { ...h, baja: h.baja + (0.42 + alto) * va, mece: h.mece * (1 - va) };
       };
+      const estan = {
+        abuela: [-27.2, 102.4, -0.45, canta1(0)], panadera: [-36.2, 101.8, 0.14, canta1(1)], cartero: [-32.6, 101.8, -0.12, canta1(2)], maestra: [-30.0, 102.2, -0.26, canta1(3)], globero: [-41.3, 103.0, 0.6, canta1(4)],
+        osezno: [-30.6, 106.4, -0.7, brincan(6, 0.28)], musico: [-44.2, 101.4, 0.5, musica[3]],
+      };
+      const quien = sopla in estan || sopla === 'pescador' ? sopla : 'osezna', deja = quien === 'osezno' ? estan.osezno : [-26.4, 105.4, -0.95, canta1(5)];
+      estan[quien] = [...frente, sopla1];
+      if (quien !== 'osezna') estan.osezna = deja;
+      return { luz: [-34.4, 3.4, 105, 9], estan, saca: () => [adorna('nino'), p] };
     },
     padre: (_d, h = enHombros([-35.6, 103.2], [abrazados(1), abrazados(-1)], [1.55, 0.4])) => ({
       estan: {

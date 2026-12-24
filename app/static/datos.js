@@ -32,7 +32,7 @@ export async function actualizarSuave({ regreso = false } = {}) {
   const { compras: inicio, traslados: retiros, wallets: lugares, usuario, rol } = S;
   try {
     // (Las lecturas salen a la vez: ver `cargarCompras`.)
-    const [crudas, traslados, recibidas, mensajes, capsulas, piedritas, cumples, firmas, montana, fiesta] = await Promise.all([
+    const [crudas, traslados, recibidas, mensajes, capsulas, piedritas, cumples, ositos, firmas, montana, fiesta] = await Promise.all([
       api('/api/compras'),
       api('/api/traslados'),
       api('/api/wallets').catch(() => null),
@@ -40,6 +40,7 @@ export async function actualizarSuave({ regreso = false } = {}) {
       api('/api/capsulas').catch(() => S.capsulas),
       api('/api/piedritas').catch(() => S.piedritas),
       api('/api/cumples').catch(() => S.cumples),
+      api('/api/ositos').catch(() => S.ositos),
       api('/api/firmas').catch(() => S.firmas),
       api('/api/montana').then((r) => r?.nombre ?? null).catch(() => S.montana),
       api('/api/fiesta').catch(() => S.fiesta),
@@ -57,6 +58,7 @@ export async function actualizarSuave({ regreso = false } = {}) {
     S.fiesta = fiesta;
     // Actualizar juntos los adornos y los movimientos si llegan a la vez.
     const adornos = JSON.stringify(piedritas) !== JSON.stringify(S.piedritas) || JSON.stringify(cumples) !== JSON.stringify(S.cumples) || JSON.stringify(firmas) !== JSON.stringify(S.firmas) || montana !== S.montana;
+    if (JSON.stringify(ositos) !== JSON.stringify(S.ositos)) { S.ositos = ositos; window.dispatchEvent(new CustomEvent('libro:ositos')); }
     if (adornos) {
       S.piedritas = piedritas; S.cumples = cumples; S.firmas = firmas; S.montana = montana;
       actualizarFirmas(firmas);
@@ -95,14 +97,15 @@ export async function cargarCompras() {
   try {
     // Rendimiento: las lecturas salen A LA VEZ (antes iban una tras otra: siete viajes de red antes de ver el saldo, lo que en
     // un teléfono con datos móviles es más de un segundo de espera). Si fallan las compras, falla todo, como antes; cada una de las
-    // demás conserva lo que había si falla (dónde están los sats, frases de las banderas y cartas, apacheta y cumpleaños).
-    const [compras, traslados, wallets, detalles, capsulas, piedritas, montana] = await Promise.all([
+    // demás conserva lo que había si falla (dónde están los sats, frases de las banderas y cartas, apacheta, cumpleaños y ositos).
+    const [compras, traslados, wallets, detalles, capsulas, piedritas, ositos, montana] = await Promise.all([
       leerCompras(),
       api('/api/traslados').catch(() => null),
       api('/api/wallets').catch(() => null),
       leerDetalles(),
       api('/api/capsulas').catch(() => S.capsulas),
       api('/api/piedritas').catch(() => S.piedritas),
+      api('/api/ositos').catch(() => S.ositos),
       api('/api/montana').then((r) => r?.nombre ?? null).catch(() => S.montana),
     ]);
     S.compras = compras;
@@ -115,6 +118,7 @@ export async function cargarCompras() {
     }
     S.capsulas = capsulas;
     S.piedritas = piedritas;
+    S.ositos = ositos;
     S.montana = montana;
     S.errorCarga = false;
     if (teniaError) avisar(''); // solo se quita el aviso de error propio: un «Deshacer» o un «Reconectando…» a la vista se quedan
