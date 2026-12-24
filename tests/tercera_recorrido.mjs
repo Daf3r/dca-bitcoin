@@ -148,7 +148,6 @@ async function recorrido(srv, libro, width, height, vuelta) {
     await modal('Dos años','#dh-comparar','#d-bosques');
     await medir('Movimientos',pestana('movimientos'),'#lista .fila');
     if (width >= 1100) await modal('Tabla','#l-tabla','#d-tabla');
-    if (await p.isVisible('#l-filtros')) await medir('Filtros','#l-filtros','#l-chips');
     await medir('Orden','#l-mas','#l-orden');
     await medir('Mes','#l-mes','#lista .fila');
     await medir('Volver',pestana('resumen'),'#tramo');

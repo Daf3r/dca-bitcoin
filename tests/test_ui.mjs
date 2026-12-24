@@ -91,8 +91,9 @@ const editarFila = async (p, fila) => { await (typeof fila === 'string' ? p.loca
 /** La fecha de la hoja de anotar: «Otro día» enseña el calendario (campamento 18) y ahí se escribe. */
 const ponerFecha = async (p, f) => { await p.click('#h-dia-otro'); await p.fill('#h-fecha', f); };
 // (Campamento 63) En el teléfono los tipos y «Fechas y orden» de la lista van bajo «Filtros»: se abren antes de tocarlos (en escritorio no hace falta).
-const abrirFiltros = async (p) => { if (await p.locator('#l-filtros').isVisible() && (await p.getAttribute('#l-filtros', 'aria-expanded')) !== 'true') await p.click('#l-filtros'); };
-const abrirFechas = async (p) => { await abrirFiltros(p); if ((await p.getAttribute('#l-mas', 'aria-expanded')) !== 'true') await p.click('#l-mas'); };
+/** Abre «Más» en Movimientos: los tipos menos usados, las fechas y el orden. */
+const abrirFiltros = async (p) => { if ((await p.getAttribute('#l-mas', 'aria-expanded')) !== 'true') await p.click('#l-mas'); };
+const abrirFechas = abrirFiltros;
 // (502) Sin una carta nueva, las cartas esperan tras el botón «Cartas» del Diario.
 const abrirCartas = async (p) => { if (await p.locator('#dia-cartas').isVisible() && !(await p.locator('#capsulas').isVisible())) { await p.click('#dia-cartas'); await p.waitForTimeout(200); } };
 /** (503) «Año por año» y la red se abren desde su puerta. Sin mover la página: quien prueba mira otra cosa. */
@@ -622,8 +623,8 @@ try {
         await guardarUnToque(p, '/api/traslados');
         eq((await datos(p, '/api/traslados')).length, 1, 'el traslado se guarda');
         eq((await datos(p, '/api/compras')).length, antesT.length, 'un traslado sin comisión no crea ningún gasto');
-        ok(await p.locator('#ub-datos').isVisible(), 'con un traslado sale la dona');
-        eq(await p.evaluate(() => [/^\d+%$/.test(document.getElementById('ub-pct').textContent), /de tus sats en tu wallet y \d+% en el exchange/.test(document.getElementById('ub-dona').getAttribute('aria-label')), document.querySelectorAll('#ub-dona-svg circle').length]), [true, true, 2], 'dona de wallet y exchange con su texto accesible');
+        ok(await p.locator('#ub-datos').isVisible(), 'con un traslado salen las casitas');
+        eq(await p.evaluate(() => [/de tus sats en tu wallet y \d+% en el exchange/.test(document.getElementById('ub-casitas').getAttribute('aria-label')), document.querySelectorAll('#ubicacion .ub-lista > div').length, document.getElementById('ub-correo').dataset.en]), [true, 2, 'casa'], '505·las dos casitas con su texto accesible, una barra por parte y el cartero junto a la que recibió');
         ok(/300,000 sats · \d+%/.test(await p.innerText('#ub-w')), 'la tarjeta dice cuánto hay en la wallet');
         ok((await p.locator('#lista .fila[data-tras]').count()) === 1, 'la lista muestra el traslado');
         // Sobrepasar lo que tienes en total se rechaza en la hoja
@@ -903,8 +904,8 @@ try {
           const ws = await datos(p, '/api/wallets');
           const tl = await datos(p, '/api/traslados');
           eq([ws.length, ws[0]?.nombre, tl.length, tl[0]?.wallet_id === ws[0]?.id], [1, 'Ledger', 1, true], 'se creó la wallet y el traslado va a ella');
-          ok(/Ledger/.test(await p.innerText('#ub-dona-text, #ub-lista').catch(() => '')) || /Ledger/.test(await p.innerText('#ubicacion')), 'la tarjeta de dónde están tus sats nombra la wallet');
-          ok(/en Ledger/.test(await p.getAttribute('#ub-dona', 'aria-label')), 'y su texto accesible también');
+          ok(/Ledger/.test(await p.innerText('#ub-datos').catch(() => '')) || /Ledger/.test(await p.innerText('#ubicacion')), 'la tarjeta de dónde están tus sats nombra la wallet');
+          ok(/en Ledger/.test(await p.getAttribute('#ub-casitas', 'aria-label')), 'y su texto accesible también');
           ok(/«Ledger»/.test(await p.innerText('#lista .fila[data-tras]')), 'la lista dice a qué wallet fue el traslado');
           // Con una wallet extra aparece el selector; cada wallet se valida por separado
           await p.waitForTimeout(6000);
@@ -936,7 +937,7 @@ try {
           await p.click('#guardar');
           await p.waitForTimeout(1800);
           eq(await p.$$eval('#ubicacion .ub-lista > div', (ds) => ds.map((d) => d.querySelector('dt').textContent.trim())), ['Mi wallet', 'Ledger', 'En el exchange'], 'la leyenda tiene una fila por wallet y una del exchange');
-          eq(await p.locator('#ub-dona-svg circle').count(), 3, 'la dona tiene un arco por wallet (más la pista)');
+          ok(await p.evaluate(() => [...document.querySelectorAll('#ubicacion .ub-lista > div')].every((d) => { const barra = parseFloat(getComputedStyle(d, '::after').width) / d.clientWidth * 100, dice = Number(/(\d+)%/.exec(d.innerText)?.[1]); return !Number.isFinite(dice) || Math.abs(barra - dice) < 3; })), '505·cada barra mide lo que dice su porcentaje');
           // «Tus datos»: archivar solo si está vacía
           await p.click('#cuenta-btn');
           await p.waitForTimeout(250);
@@ -1489,11 +1490,11 @@ try {
       eq(await p.locator('#lista .fila:not(:has(.f-extra))').count(), 0, 'búsqueda: todas son compras extra');
       await p.click('#l-limpiar');
       eq([await p.inputValue('#l-buscar'), await res()], ['', ''], 'filtros: «Quitar filtros» limpia todo');
-      await abrirFiltros(p); await p.click('#l-chips button[data-f="venta"]');
+      await abrirFiltros(p); await p.click('#l-ctl button[data-f="venta"]');
       eq(await filas(), compras.filter((c) => c.tipo === 'venta').length, 'filtro: ventas y gastos');
-      await abrirFiltros(p); await p.click('#l-chips button[data-f="traslado"]');
+      await abrirFiltros(p); await p.click('#l-ctl button[data-f="traslado"]');
       eq([await filas(), await p.evaluate(() => document.querySelector('#l-chips [data-f="traslado"]').getAttribute('aria-pressed'))], [traslados.length, 'true'], 'filtro: traslados');
-      await abrirFiltros(p); await p.click('#l-chips button[data-f="txid"]');
+      await abrirFiltros(p); await p.click('#l-ctl button[data-f="txid"]');
       eq(await filas(), 0, 'filtro: «Con TXID» sin ninguno dice que nada coincide');
       ok((await p.textContent('#lista .vacio')).includes('Nada coincide'), 'filtro: mensaje de que nada coincide');
       await quitar();
@@ -2194,10 +2195,10 @@ try {
       await p.reload({ waitUntil: 'networkidle' });
       await p.waitForTimeout(2500);
       // Las últimas 8 filas no traen de todo: se filtra por cada tipo para ver sus iconos
-      const contar = async (f, sel) => { await abrirFiltros(p); await p.click(`#l-chips button[data-f="${f}"]`); await p.waitForTimeout(300); return p.locator(`#lista ${sel}`).count(); };
+      const contar = async (f, sel) => { await abrirFiltros(p); await p.click(`#l-ctl button[data-f="${f}"]`); await p.waitForTimeout(300); return p.locator(`#lista ${sel}`).count(); };
       const nTras = await contar('traslado', '.f-sats .ico'), nExtra = await contar('extra', '.f-extra .ico'), nTx = await contar('txid', '.f-copiar .ico');
       const nExt = await p.locator('#lista .f-tx .ico').count(); // (queda filtrado por «Con TXID»)
-      await abrirFiltros(p); await p.click('#l-chips button[data-f="todos"]');
+      await abrirFiltros(p); await p.click('#l-ctl button[data-f="todos"]');
       const info = await p.evaluate(() => ({
         simbolos: ['traslado', 'externo', 'rayo', 'copiar', 'campana', 'lapiz', 'sube', 'baja'].map((n) => !!document.getElementById(`i-${n}`)),
         texto: document.getElementById('lista').innerText,
@@ -4672,12 +4673,12 @@ try {
     try {
       const { ctx, p, consola } = await entrar(navegador, mil18, ADMIN);
       await p.evaluate(() => document.getElementById('lista').scrollIntoView({ block: 'start' })); await p.waitForTimeout(300);
-      await abrirFiltros(p); await p.click('#l-chips button[data-f="venta"]'); await p.waitForTimeout(400);
+      await abrirFiltros(p); await p.click('#l-ctl button[data-f="venta"]'); await p.waitForTimeout(400);
       await p.locator('#lista .fila[data-tipo="venta"]').first().click(); await p.waitForTimeout(500);
       const v = await p.evaluate(() => ({ t: document.getElementById('cp-t').textContent, sats: document.getElementById('cp-sats').textContent, dts: [...document.querySelectorAll('#cp-datos dt')].map((x) => x.textContent), sello: document.getElementById('cp-sello').hidden, alt: document.getElementById('cp-alt').hidden, nota: document.getElementById('cp-nota').textContent }));
       ok(/^Venta o gasto n\.º \d+$/.test(v.t) && /^−[\d,]+ sats$/.test(v.sats) && v.dts.join('|') === 'Recibiste|Precio de BTC en la venta|De dónde salió|Altitud antes|Altitud después|Ganancia realizada' && v.sello && v.alt && v.nota === '«Gasto»', `18·comprobante: una venta dice lo que salió y su ganancia realizada, sin sello («${v.t}»)`);
       await p.click('#cp-cerrar'); await p.waitForTimeout(200);
-      await abrirFiltros(p); await p.click('#l-chips button[data-f="traslado"]'); await p.waitForTimeout(400);
+      await abrirFiltros(p); await p.click('#l-ctl button[data-f="traslado"]'); await p.waitForTimeout(400);
       await p.locator('#lista .fila[data-tipo="traslado"]').first().click(); await p.waitForTimeout(500);
       const t = await p.evaluate(() => ({ t: document.getElementById('cp-t').textContent, filas: [...document.querySelectorAll('#cp-datos .cp-fila')].map((f) => `${f.querySelector('dt').textContent}: ${f.querySelector('dd').textContent}`), editar: document.getElementById('cp-editar').textContent }));
       eq([t.t, t.filas, t.editar], ['Traslado', ['Salieron de: el exchange', 'Llegaron a: tu wallet', 'El saldo: no cambia'], 'Anular'], '18·comprobante: un traslado dice de dónde a dónde y ofrece anularlo');
@@ -6460,13 +6461,13 @@ try {
       ok(await a.p.locator('#ver-todas').isVisible(), '24c: hay más de lo que cabe en el primer tramo');
       await a.p.click('#ver-todas'); await a.p.waitForTimeout(300);
       eq(await a.p.evaluate(() => [document.getElementById('l-res').textContent, document.getElementById('lista').getBoundingClientRect().top + scrollY]), antes, '24c: «Ver más» no cambia la suma (es de todo lo filtrado) ni mueve la lista');
-      await abrirFiltros(a.p); await a.p.click('#l-chips button[data-f="compra"]'); await a.p.waitForTimeout(300);
+      await abrirFiltros(a.p); await a.p.click('#l-ctl button[data-f="compra"]'); await a.p.waitForTimeout(300);
       eq((await a.p.textContent('#l-res')).trim(), `${con('bono', 'compra').length} de ${total} movimientos · ${nf(bonoC)} sats comprados`, '24c: con otro filtro encima, solo lo que se ve (solo compras: «comprados»)');
-      await abrirFiltros(a.p); await a.p.click('#l-chips button[data-f="venta"]'); await a.p.waitForTimeout(300);
+      await abrirFiltros(a.p); await a.p.click('#l-ctl button[data-f="venta"]'); await a.p.waitForTimeout(300);
       eq((await a.p.textContent('#l-res')).trim(), `1 de ${total} movimientos · ${nf(bonoV)} sats vendidos`, '24c: solo la venta: «vendidos»');
-      await abrirFiltros(a.p); await a.p.click('#l-chips button[data-f="traslado"]'); await a.p.waitForTimeout(300);
+      await abrirFiltros(a.p); await a.p.click('#l-ctl button[data-f="traslado"]'); await a.p.waitForTimeout(300);
       eq((await a.p.textContent('#l-res')).trim(), `0 de ${total} movimientos`, '24c: los traslados no llevan etiquetas: nada que sumar');
-      await abrirFiltros(a.p); await a.p.click('#l-chips button[data-f="todos"]');
+      await abrirFiltros(a.p); await a.p.click('#l-ctl button[data-f="todos"]');
       await a.p.selectOption('#l-etq', 'cumpleaños'); await a.p.waitForTimeout(300);
       eq((await a.p.textContent('#l-res')).trim(), `${con('cumpleaños').length} de ${total} movimientos · ${nf(suma(con('cumpleaños', 'compra')))} sats comprados`, '24c: otra etiqueta, otra suma');
       await a.p.selectOption('#l-etq', ''); await a.p.fill('#l-buscar', 'caída'); await a.p.waitForTimeout(300);
@@ -9692,37 +9693,40 @@ try {
         eq(await cabe(), { cabe: true, pag: true, t: 'Escribe los sats para guardar' }, '63·306 y junto a «Anular», también cabe');
         await r.ctx.close();
       }
-      // 307 · la lista en el teléfono: buscador y «Filtros» en una fila
+      // 307 y 505 · la lista en el teléfono: el buscador, y debajo los tres filtros de siempre y «Más»
       {
         const r = await entrar(navegador, anio, ADMIN, { viewport: { width: 390, height: 844 } }, conLs());
         await cerrarTodo(r.p);
         await r.p.evaluate(() => document.getElementById('t-compras').scrollIntoView({ block: 'start' })); await r.p.waitForTimeout(300);
         const fila = () => r.p.evaluate(() => {
-          const t = document.getElementById('t-compras').getBoundingClientRect(), f = document.querySelector('#lista li[data-clave]').getBoundingClientRect(), b = document.getElementById('l-filtros'), q = b.getBoundingClientRect(), bus = document.getElementById('l-buscar').getBoundingClientRect();
+          const t = document.getElementById('t-compras').getBoundingClientRect(), f = document.querySelector('#lista li[data-clave]').getBoundingClientRect(), b = document.getElementById('l-mas');
+          const botones = [...document.querySelectorAll('#l-chips button, #l-mas')].map((e) => e.getBoundingClientRect());
           // La franja del año (475) se mide aparte: lo demás sigue ocupando lo que ocupaba.
           const fr = document.getElementById('franja'), e = getComputedStyle(fr), franja = fr.hidden ? 0 : fr.offsetHeight + parseFloat(e.marginTop) + parseFloat(e.marginBottom);
-          return { alto: Math.round(f.top - t.top - franja), franja, filtros: b.checkVisibility() ? b.innerText : null, exp: b.getAttribute('aria-expanded'), toque: q.height >= 47.5, juntos: Math.abs(q.top - bus.top) < 4, chips: document.getElementById('l-chips').checkVisibility(), pag: document.documentElement.scrollWidth <= innerWidth };
+          return { alto: Math.round(f.top - t.top - franja), franja, mas: b.innerText, exp: b.getAttribute('aria-expanded'), toque: botones.every((q) => q.height >= 47.5), juntos: botones.length === 4 && botones.every((q) => Math.abs(q.top - botones[0].top) < 4), dentro: document.getElementById('l-mas-c').checkVisibility(), pag: document.documentElement.scrollWidth <= innerWidth };
         });
         const a = await fila();
-        ok(a.alto <= 180 && a.franja <= 75 && a.filtros === 'Filtros' && a.exp === 'false' && a.toque && a.juntos && !a.chips && a.pag, `63·307 en el teléfono, el buscador y «Filtros» en una fila; los tipos plegados (${JSON.stringify(a)}; antes 331 px de título a primera fila)`);
-        await r.p.click('#l-filtros'); await r.p.waitForTimeout(200);
-        const b = await fila();
-        ok(b.exp === 'true' && b.chips && await r.p.locator('#l-mas').isVisible(), `63·307 «Filtros» abre los tipos y «Fechas y orden» (${JSON.stringify(b)})`);
+        ok(a.alto <= 240 && a.franja <= 75 && a.mas === 'Más' && a.exp === 'false' && a.toque && a.juntos && !a.dentro && a.pag, `63·307 en el teléfono, Todo, Compras, Traslados y «Más» en una fila; lo demás, plegado (${JSON.stringify(a)}; antes 331 px de título a primera fila)`);
         await r.p.click('#l-chips button[data-f="compra"]'); await r.p.waitForTimeout(300);
-        await r.p.click('#l-filtros'); await r.p.waitForTimeout(200);
+        const v = await fila();
+        ok(v.mas === 'Más' && v.exp === 'false' && await r.p.locator('#l-limpiar').isVisible(), `505·un filtro de los de fuera se ve en su botón; «Más» no lo repite (${JSON.stringify(v)})`);
+        await r.p.click('#l-mas'); await r.p.waitForTimeout(200);
+        ok((await fila()).dentro && await r.p.locator('#l-desde').isVisible() && await r.p.locator('#l-orden').isVisible(), '505·«Más» abre los otros tipos, las fechas y el orden');
+        await r.p.click('#l-mas-c button[data-f="extra"]'); await r.p.waitForTimeout(300);
+        eq(await r.p.$$eval('#l-ctl button[data-f][aria-pressed="true"]', (l) => l.map((e) => e.dataset.f)), ['extra'], '505·solo hay un tipo elegido, esté fuera o dentro de «Más»');
+        await r.p.click('#l-mas'); await r.p.waitForTimeout(200);
         const c = await fila();
-        ok(c.filtros === 'Filtros: compras' && c.exp === 'false' && !c.chips && await r.p.locator('#l-limpiar').isVisible(), `63·307 cerrado, «Filtros» dice qué filtro hay y «Quitar filtros» sigue a la vista (${JSON.stringify(c)})`);
+        ok(c.mas === 'Más: extra' && c.exp === 'false' && !c.dentro && c.pag && await r.p.locator('#l-limpiar').isVisible(), `63·307 cerrado, «Más» dice qué filtro hay y «Quitar filtros» sigue a la vista (${JSON.stringify(c)})`);
         await abrirFechas(r.p);
-        ok(await r.p.locator('#l-desde').isVisible() && (await r.p.getAttribute('#l-mas', 'aria-expanded')) === 'true', '63·307 «Fechas y orden» abre su panel');
         await r.p.fill('#l-desde', '2026-01-01'); await r.p.waitForTimeout(300);
-        eq(await r.p.innerText('#l-filtros'), 'Filtros: 2', '63·307 con dos filtros, «Filtros: 2»');
+        eq(await r.p.innerText('#l-mas'), 'Más: 2', '63·307 con dos filtros dentro, «Más: 2»');
         await r.p.click('#l-limpiar'); await r.p.waitForTimeout(300);
         const d = await fila();
-        ok(d.filtros === 'Filtros' && d.exp === 'true', `63·307 «Quitar filtros» limpia el rótulo y no cierra lo que abriste (${JSON.stringify(d)})`);
+        ok(d.mas === 'Más' && d.exp === 'true', `63·307 «Quitar filtros» limpia el rótulo y no cierra lo que abriste (${JSON.stringify(d)})`);
         eq(r.consola, [], `63 consola limpia (lista): ${r.consola.join(' | ')}`);
         await r.ctx.close();
       }
-      // 307 · en escritorio (pestaña «Movimientos»), todo en una fila y sin «Filtros»; en la columna estrecha de «todo junto», plegado como en
+      // 307 · en escritorio (pestaña «Movimientos»), todo en una fila; en la columna estrecha de «todo junto», el buscador encima como en
       // el teléfono (lo decide el ancho de la lista, no el de la ventana); con letra grande, sin desbordes
       for (const [w, letra, junto] of [[1100, '', false], [1440, '', false], [2560, '', false], [1440, 'grande', false], [1440, 'muy-grande', false], [1440, '', true]]) {
         const r = await entrar(navegador, anio, ADMIN, { viewport: { width: w, height: 900 }, pestanas: !junto, ...escritorio }, conLs(letra ? [['libro.letra', letra]] : []));
@@ -9734,15 +9738,15 @@ try {
           const chips = [...document.querySelectorAll('#l-chips button')].map((b) => b.getBoundingClientRect());
           const ctl = document.getElementById('l-ctl'), fr = document.getElementById('franja'), s = getComputedStyle(fr);
           const franja = fr.hidden ? 0 : fr.offsetHeight + parseFloat(s.marginTop) + parseFloat(s.marginBottom); // la 475, aparte
-          return { alto: Math.round(f.top - t.top - franja), franja, filtros: document.getElementById('l-filtros').checkVisibility(), unaFila: chips.every((c) => Math.abs(c.top - bus.top) < 4) && Math.abs(m.top - bus.top) < 4, pag: document.documentElement.scrollWidth <= innerWidth, ctl: ctl.scrollWidth <= ctl.clientWidth + 1 };
+          return { alto: Math.round(f.top - t.top - franja), franja, unaFila: chips.every((c) => Math.abs(c.top - bus.top) < 4) && Math.abs(m.top - bus.top) < 4, debajo: chips.every((c) => c.top >= bus.bottom - 1) && m.top >= bus.bottom - 1, pag: document.documentElement.scrollWidth <= innerWidth, ctl: ctl.scrollWidth <= ctl.clientWidth + 1 };
         });
-        if (junto) ok(e.filtros && e.pag && e.ctl, `63·307 a ${w} px en «todo junto» (la lista en su columna), plegado bajo «Filtros» y sin desbordes (${JSON.stringify(e)})`);
-        else if (letra) ok((e.filtros || e.unaFila) && e.pag && e.ctl, `63·307 a ${w} px con letra ${letra}: en una fila si cabe, plegado si no, y sin desbordes (${JSON.stringify(e)})`);
-        else ok(!e.filtros && e.unaFila && e.alto <= 200 && e.franja <= 75 && e.pag && e.ctl, `63·307 a ${w} px, buscador, tipos y «Fechas y orden» en una fila (${JSON.stringify(e)}; antes 276 px a 1100–1440 y 293 a 2560)`);
+        if (junto) ok(e.debajo && e.pag && e.ctl, `63·307 a ${w} px en «todo junto» (la lista en su columna), los filtros bajo el buscador y sin desbordes (${JSON.stringify(e)})`);
+        else if (letra) ok((e.debajo || e.unaFila) && e.pag && e.ctl, `63·307 a ${w} px con letra ${letra}: en una fila si cabe, debajo si no, y sin desbordes (${JSON.stringify(e)})`);
+        else ok(e.unaFila && e.alto <= 200 && e.franja <= 75 && e.pag && e.ctl, `63·307 a ${w} px, buscador, tipos y «Más» en una fila (${JSON.stringify(e)}; antes 276 px a 1100–1440 y 293 a 2560)`);
         if (w === 1440 && !letra && !junto) {
           await r.p.click('#l-mas'); await r.p.waitForTimeout(200);
           const m = await r.p.evaluate(() => { const c = document.getElementById('l-mas-c').getBoundingClientRect(), b = document.getElementById('l-buscar').getBoundingClientRect(); return { debajo: c.top >= b.bottom, ancho: c.width > 600 }; });
-          eq(m, { debajo: true, ancho: true }, '63·307 en escritorio, «Fechas y orden» abre su panel debajo de la fila, a lo ancho');
+          eq(m, { debajo: true, ancho: true }, '63·307 en escritorio, «Más» abre su panel debajo de la fila, a lo ancho');
         }
         await r.ctx.close();
       }
@@ -10312,7 +10316,7 @@ try {
       await l.p.click('#pestanas [data-pestana="historia"]'); await l.p.waitForTimeout(900);
       const fl = await l.p.evaluate(() => { const nv = document.getElementById('pestanas'), i = nv.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), cs = getComputedStyle(nv, '::before'); return { x: new DOMMatrixReadOnly(cs.transform).m41, centro: i.left + i.width / 2 - nv.getBoundingClientRect().left, muesca: /radial-gradient/.test(getComputedStyle(nv).backgroundImage), cifras: document.getElementById('dh-cifras').innerText }; });
       ok(Math.abs(fl.x - fl.centro) < 1.5 && !fl.muesca, `68·dock: quien solo mira, a 320 px: el farol en su sitio y sin muesca (${fl.x} / ${fl.centro})`);
-      ok(!/(^|\s)(tu|tus|tú)\s/i.test(fl.cifras) && /COMPRAS\s+1,000/i.test(fl.cifras), '68·historia: la lectora ve las mismas cifras, sin tutear');
+      ok(!/(^|\s)(tu|tus|tú)\s/i.test(fl.cifras) && /1,000 en todo el libro/i.test(fl.cifras), '68·historia: la lectora ve las mismas cifras, sin tutear');
       await l.ctx.close();
       // ---- Acostado: el dock bajo de siempre, sin farol ni muesca (la activa, con su píldora)
       const ac = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 844, height: 390 } });
@@ -10926,7 +10930,7 @@ try {
       const c1 = await ultima(p);
       eq([c1.sats, c1.destino], [50000, 'billetera'], 'método: la compra se guarda con destino billetera');
       await p.waitForTimeout(6000); // la celebración y su aviso
-      const ub = await p.evaluate(() => ({ ver: document.getElementById('ub-datos').checkVisibility(), w: document.getElementById('ub-w').innerText, aria: document.getElementById('ub-dona').getAttribute('aria-label') }));
+      const ub = await p.evaluate(() => ({ ver: document.getElementById('ub-datos').checkVisibility(), w: document.getElementById('ub-w').innerText, aria: document.getElementById('ub-casitas').getAttribute('aria-label') }));
       ok(ub.ver && /^50,000 sats/.test(ub.w), `método: «Dónde están tus sats» cuenta la compra en la wallet sin traslado (${ub.w})`);
       ok(/contando las compras que anotaste en la billetera$/.test(ub.aria), `método: su texto accesible lo dice («${ub.aria}»)`);
       eq((await p.evaluate(() => fetch('/api/traslados').then((r) => r.json()))).length, 0, 'método: no se creó ningún traslado');
@@ -11253,7 +11257,7 @@ try {
       const comp = (await p.innerText('#d-comp')).replace(/\s+/g, ' ');
       ok(/Salieron de Mi wallet/.test(comp) && /Ledger: 5,000 sats/.test(comp) && /Comisión de red 300 sats/.test(comp) && /5,300 sats/.test(comp) && /no cambia/.test(comp), `el comprobante: de dónde, a dónde, la comisión y el total («${comp.slice(0, 220)}»)`);
       await p.click('#cp-cerrar'); await p.waitForTimeout(200);
-      ok(/Ledger/.test(await p.getAttribute('#ub-dona', 'aria-label')), '«Dónde están tus sats» nombra a Ledger');
+      ok(/Ledger/.test(await p.getAttribute('#ub-casitas', 'aria-label')), '«Dónde están tus sats» nombra a Ledger');
       // Anular: se va también la comisión
       await p.waitForTimeout(6000);
       await editarFila(p, p.locator('#lista .fila[data-tras]').first());
@@ -11882,7 +11886,7 @@ try {
         // Movimientos con un filtro: la cuenta y «Quitar filtros», en un renglón
         await ir(r.p, 'movimientos');
         await abrirFiltros(r.p);
-        await r.p.click('#l-chips button[data-f="venta"]'); await r.p.waitForTimeout(300);
+        await r.p.click('#l-ctl button[data-f="venta"]'); await r.p.waitForTimeout(300);
         const fl = await r.p.evaluate(() => { const c = document.getElementById('l-res').getBoundingClientRect(), q = document.getElementById('l-limpiar').getBoundingClientRect(); return { texto: document.getElementById('l-res').innerText.trim().length > 0, renglon: q.top < c.bottom && q.bottom > c.top && q.left >= c.right - 1, debajo: q.top >= c.bottom - 1, toque: q.height >= 47.5 && q.height <= 60, dentro: q.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth }; });
         // (a 320 px la cuenta se quedaría en cuatro renglones: ahí van uno debajo del otro, como antes)
         eq(fl, { texto: true, renglon: w >= 380, debajo: w < 380, toque: true, dentro: true }, `71·filtros ${w}: la cuenta y «Quitar filtros» comparten renglón (a 320 px, uno debajo del otro), sin desbordes`);
@@ -11927,7 +11931,7 @@ try {
       await ponerFecha(de.p, libre);
       await de.p.click('#guardar');
       await de.p.waitForFunction((n) => document.querySelector('#const-hito progress').value === n, antesN + 1, { timeout: 15_000 });
-      ok(await de.p.evaluate(() => document.querySelector('.rep-const').parentElement.classList.contains('col-lateral')), `71·constancia 1440: al guardar una compra se vuelve a pintar (${antesN + 1} compras) sin dejar su columna`);
+      ok(await de.p.evaluate(() => document.querySelector('.rep-const').closest('[data-p]').dataset.p === 'resumen'), `71·constancia 1440: al guardar una compra se vuelve a pintar (${antesN + 1} compras) sin salir del Resumen`);
       await de.p.waitForTimeout(1500);
       await cerrarTodo(de.p);
       await ir(de.p, 'graficos');

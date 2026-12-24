@@ -97,9 +97,8 @@ try {
       assert.equal(await p.evaluate(()=>document.activeElement.id),'bm-calendario');
     }
     if(width===1280){
-      assert.equal(await p.innerText('#ub-pct'),'<1%');
       assert.equal(await p.innerText('#ub-w'),'1 sat · <1%');
-      assert.match(await p.getAttribute('#ub-dona','aria-label'),/menos del 1% .* más del 99%/);
+      assert.match(await p.getAttribute('#ub-casitas','aria-label'),/menos del 1% .* más del 99%/);
       await p.click('#pestanas [data-pestana="graficos"]');
       await p.click('#ob-abrir');
       assert.equal(await p.locator('#ob-reparto strong').first().innerText(),'1 sat');

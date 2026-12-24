@@ -136,7 +136,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### Gráficos que se tocan
 
 - **76. Mide entre dos días** (hecha en el [474](campamentos/474-medir-entre-dos-dias.md)). Arrastras dos marcas sobre el gráfico y te dice qué pasó en ese tramo: cuánto cambió el precio, cuántas compras hubo y cuánto juntaste.
-- **77. Mira cómo se forma tu promedio**. Las compras caen una por una y la línea del costo promedio sube o baja con cada una. Al principio salta mucho. Después de cincuenta, casi no se mueve.
+- **77. Mira cómo se forma tu promedio** (hecha en el [503](campamentos/503-como-va-lo-que-compre.md)). Las compras caen una por una y la línea del costo promedio sube o baja con cada una. Al principio salta mucho. Después de cincuenta, casi no se mueve.
 - **78. Los farolitos del lago**. Cada compra es un farolito sobre el agua. Vuela más alto si hoy vale más que el día que la hiciste, y flota más bajo si vale menos. Todos tienen el mismo color.
 - **79. El reloj del precio**. Las últimas veinticuatro horas dadas la vuelta como un reloj. El color de fondo es el cielo de esa hora.
 - **80. La luna del halving**. Una luna que tarda cuatro años en llenarse. El día del halving sale llena sobre el lago y empieza otra vez.
@@ -146,7 +146,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### Un Resumen que se siente en las manos
 
 - **83. La mesa del guía**. En el monitor, el Resumen puede ser la mesa de trabajo del guía. Cada objeto es una tarjeta de las de hoy y se abre al tocarlo. Las tarjetas de siempre siguen ahí para quien las prefiera.
-- **84. Cada wallet tiene su casa**. «Dónde están tus sats» se vuelve dos casas: la tuya, con el cofre, y la tienda del exchange. Al anotar un traslado, el cartero lleva el saquito de una a otra.
+- **84. Cada wallet tiene su casa** (hecha en el [505](campamentos/505-que-anote-y-donde-esta.md)). «Dónde están tus sats» se vuelve dos casas: la tuya, con el cofre, y la tienda del exchange. Al anotar un traslado, el cartero lleva el saquito de una a otra.
 - **85. El voceador del domingo** (hecha en el [480](campamentos/480-el-voceador.md)). El domingo el osezno sale a la plaza con el periódico en alto. Lo tocas y se abre el Diario.
 - **86. Cada farol, una semana**. El sendero ya tiene faroles. Aquí cada uno es una semana tuya: al pasar por encima se aviva y te dice qué compraste. Una semana sin compra tiene su farol igual, solo que apagado.
 

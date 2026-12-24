@@ -18,7 +18,7 @@ try {
     const consultar=()=>p.evaluate(()=>{
       const v=x=>document.getElementById(x).value;
       return {texto:v('l-buscar'),desde:v('l-desde'),hasta:v('l-hasta'),orden:v('l-orden'),
-        filtro:document.querySelector('#l-chips [aria-pressed=true]').dataset.f,mes:v('l-mes')};
+        filtro:document.querySelector('#l-ctl [data-f][aria-pressed=true]').dataset.f,mes:v('l-mes')};
     });
     await ir('movimientos');
     if(!corto)await p.evaluate(()=>{

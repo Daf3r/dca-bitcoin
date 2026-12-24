@@ -15,8 +15,9 @@ import { conCalma } from './calma.mjs';
 import { tocarAjuste, verAjuste } from './cuenta.mjs';
 
 // (Campamento 63) En el teléfono los tipos y «Fechas y orden» de la lista van bajo «Filtros»: se abren antes de tocarlos (en escritorio no hace falta).
-const abrirFiltros = async (p) => { if (await p.locator('#l-filtros').isVisible() && (await p.getAttribute('#l-filtros', 'aria-expanded')) !== 'true') await p.click('#l-filtros'); };
-const abrirFechas = async (p) => { await abrirFiltros(p); if ((await p.getAttribute('#l-mas', 'aria-expanded')) !== 'true') await p.click('#l-mas'); };
+/** Abre «Más» en Movimientos: los tipos menos usados, las fechas y el orden. */
+const abrirFiltros = async (p) => { if ((await p.getAttribute('#l-mas', 'aria-expanded')) !== 'true') await p.click('#l-mas'); };
+const abrirFechas = abrirFiltros;
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const AQUI = path.dirname(fileURLToPath(import.meta.url));

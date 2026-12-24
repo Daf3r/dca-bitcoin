@@ -28,7 +28,7 @@ const curva = (p, n) => new T.SplineCurve(p.map(([x, y]) => new T.Vector2(x, y))
 /** El perfil del saquito: la panza y, desde el amarre, la boca. */
 const PANZA = curva([[0.56, 0], [0.8, 0.07], [0.95, 0.3], [0.97, 0.56], [0.88, 0.84], [0.68, 1.12], [0.42, 1.33], [0.3, 1.43]], 34), BOCA = curva([[0.31, 1.49], [0.36, 1.6], [0.5, 1.77], [0.53, 1.8], [0.47, 1.79], [0.3, 1.62]], 18);
 /** Panza redonda, cuello amarrado y su parche. */
-function saco(m, { x = 0, y = 0, z = 0, s = 1, ry = 0, tela = '#efd09c', doblez = '#c9a066', parche = true } = {}) {
+export function saco(m, { x = 0, y = 0, z = 0, s = 1, ry = 0, tela = '#efd09c', doblez = '#c9a066', parche = true } = {}) {
   m.en({ x, y, z, s: s * 40, ry }, () => {
     m.torno([[0, 0], ...PANZA, ...BOCA, [0, 1.56]], (_x, py) => (py > 1.5 ? '#f7dfb4' : tela), { n: 44 });
     // Los pliegues bajan desde el amarre y se pierden en la panza.

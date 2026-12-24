@@ -4,6 +4,8 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 
 ## Qué quedó listo
 - **Los cuatro lotes de la versión nueva, en `main`**: campamentos 464 a 501, PR 244, 245, 246 y 247.
+- **Las cuatro pestañas, repensadas** (lote 5, campamentos 502 a 505, rama `claude/pestanas-orden-nuevo`): Resumen de 9 tarjetas a 4, Gráficos de 8 a 6, Historia
+  de 9 a 3 y Movimientos en 3. Van dentro las ideas 77 y 84. Ningún dato se perdió: cada documento dice a dónde se fue lo demás.
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -11,7 +13,12 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **El 3D viene encendido donde hay tarjeta gráfica**; el dibujo SVG queda solo de respaldo. Lo pidió el dueño: «FULL 3D, y no SVG como antes». [499]
 - **Nada nuevo se dibuja en SVG**: un lugar es una foto del valle; un osito, un retrato; un objeto, una pieza modelada. Así todo tiene la misma luz y el mismo material. [496, 500]
 - **No se tocan los cálculos ni los datos** al cambiar cómo se ve algo.
-- **Los PR van por lotes**, y cada uno se mezcla con su CI en verde: cuida los minutos gratis de GitHub.
+- **Un PR por lote, apilado sobre el anterior** mientras aquel no esté en `main`, y cada uno se mezcla con su CI en verde: cuida los minutos gratis de GitHub.
+  Lo pidió el dueño el 24 dic 2026: «al terminar este lote iniciar la nueva sesión y dejarle las indicaciones establecidas de apilar el pr y seguir en nuevas
+  sesiones por lotes pero hasta que todo esté en main».
+- **Mezclar en `main`** lo decide el dueño: el PR se deja listo y se le avisa. Todavía no ha dicho que las sesiones lo hagan solas.
+- **El orden de las pestañas**: cada una responde una pregunta, y lo principal va arriba y en grande. La propuesta que aprobó:
+  [El orden nuevo de las pestañas](https://claude.ai/artifact/CX4k35mTyBws6HwFLosstq). Se puede quitar una tarjeta si se rehace mejor y no se pierde ningún dato.
 - **El dueño usa la app en su portátil, a 1920 × 1080**: lo nuevo se mira primero ahí. En el teléfono casi solo anota.
 
 ## Qué falta
@@ -20,19 +27,11 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - Pedir antes la foto de la entrada: desde que es una foto, su Lighthouse bajó de 99 a 90–92. [499]
 - Lo que solo puede hacer el dueño: [pendientes.md](pendientes.md). De las cien ideas, lo que queda está en [proxima-version.md](proxima-version.md).
 
-## Lo que sigue: las cuatro pestañas
-**Meta**: repensar Resumen, Gráficos, Historia y Movimientos: qué es lo principal de cada una, en qué orden va y cuál es la mejor manera de contarlo, sin repetir. Palabras del dueño: «no solo rehacerlo, sino pensar una mejor manera de representar todo, más ordenado jerárquicamente», con permiso para eliminar lo que se rehaga mejor.
-- **Punto de partida**: la propuesta [El orden nuevo de las pestañas](https://claude.ai/artifact/CX4k35mTyBws6HwFLosstq): de 29 tarjetas a 16 (Resumen de 9 a 4, Gráficos de 8 a 6, Historia de 9 a 3, Movimientos se queda en 3). **El dueño la aprobó el 24 dic 2026.**
-- **Van dentro** las ideas 84 (las casitas de tus wallets) y 77 (cómo se forma tu promedio).
-- **Cómo**: una pestaña por paso, con 1 o 2 agentes como mucho, y capturas antes de seguir con la siguiente. Los cálculos y los datos no se tocan.
-- **Terminado** cuando cada pestaña se entiende de un vistazo a 1920 × 1080 y en el teléfono, no se perdió ningún dato, y pasa la «Definición de terminado» de CLAUDE.md.
-
 ## Los lotes que faltan
-Lo pidió el dueño el 24 dic 2026: las 59 ideas que quedan van por lotes, **una sesión por lote**. El reparto es una propuesta: él puede cambiar el orden cuando quiera. Qué es cada idea está en [proxima-version.md](proxima-version.md).
+Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedan van por lotes, **una sesión por lote**. El reparto es una propuesta: él puede cambiar el orden cuando quiera. Qué es cada idea está en [proxima-version.md](proxima-version.md).
 
 | Lote | Qué es | Ideas | Ojo |
 |---|---|---|---|
-| 5 | Las cuatro pestañas | 77 Mira cómo se forma tu promedio · 84 Cada wallet tiene su casa | En curso. Orden aprobado el 24 dic 2026 |
 | 6 | Abrir más rápido, la entrada y la tele | 31 La calidad se ajusta sola · 32 Primero la plaza · 98 El portón se abre · 19 El valle en 3D en la tele · 49 El calendario 2027 | Primero lo que aligera, porque los demás lotes añaden cosas al valle. La 19 se mide antes en la tele de verdad. La 49 va aquí porque es el calendario de 2027 |
 | 7 | Anotar y subir | 7 La cámara te acompaña · 8 La noche en la parada · 94 El recibo sale de la caja · 54 El cartero trae los avisos · 55 Un compañero para la subida · 86 Cada farol, una semana | Lo que se ve al guardar una compra |
 | 8 | El cielo y las estaciones | 10 Verde en invierno, dorado en verano · 11 Noche de Gemínidas · 12 Verano en la laguna · 13 Luna llena · 40 La noche que se va la luz · 100 Los menús cambian con la estación | La 10 conviene antes de mayo, cuando reverdece |
@@ -47,8 +46,10 @@ Lo pidió el dueño el 24 dic 2026: las 59 ideas que quedan van por lotes, **una
 **Al cerrar un lote**, en este orden:
 1. Todo probado («Definición de terminado» de CLAUDE.md), subido a su rama, y cada idea hecha marcada en proxima-version.md con su campamento.
 2. Esta página al día: qué quedó listo, qué se decidió, qué falta y el lote que sigue; el cerrado sale de la tabla.
-3. El PR, solo si el dueño lo pide. La sesión nueva parte de `main` si el lote ya se mezcló; si no, de la rama del lote.
-4. Se abre una sesión nueva para el lote que sigue, con el encargo de leer esta página y CLAUDE.md, y se le da el enlace al dueño.
+3. El PR del lote, sin esperar a que lo pida: contra `main` si el lote anterior ya se mezcló; si no, contra la rama del lote anterior (apilado). Se sigue hasta dejar su
+   CI en verde. Si el de abajo se mezcla, el de arriba pasa a apuntar a `main`.
+4. Se abre una sesión nueva para el lote que sigue, que parte de la rama de este (o de `main`, si ya se mezcló), con el encargo de leer esta página y CLAUDE.md y de
+   hacer lo mismo al terminar, y se le da el enlace al dueño. Así hasta que no queden lotes y todo esté en `main`.
 
 ## Páginas aprobadas
 [El valle en 3D](https://claude.ai/artifact/W4is3bmY2wXen8ew9jMbry) · [Las ideas](https://claude.ai/artifact/6fZdaqmxhe7ZVmjr9GK6GL) · [Los menús](https://claude.ai/artifact/Kfs9WgLw76WRm2CAU4oCoo) · [Los osos del valle](https://claude.ai/artifact/EfeqiWtq6ZV32hTKcF65GF) · [Avance](https://claude.ai/artifact/LehnZETRr6KnDre6dc55WJ). Son privadas: solo las abre la cuenta del dueño.

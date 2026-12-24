@@ -565,19 +565,6 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
 .tramo { background-color: var(--s1); display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; }
 .tramo > .tr-k, .tramo > .tr-v, .tramo > .tr-ritmo { grid-column: 1; }
 .tramo[hidden] { display: none; }
-/* Anillos y donas (anillo.js, clase `.rueda`; `.anillo` es el de la celebración): arcos sobre una pista; el número va en el centro. */
-.rueda { position: relative; width: 92px; aspect-ratio: 1; flex: none; }
-.rueda svg { display: block; width: 100%; height: 100%; }
-.an-pista { fill: none; stroke: var(--s3); stroke-width: 11; }
-.an-arco { fill: none; stroke-width: 11; stroke-linecap: round; transform-box: view-box; transform-origin: 50% 50%; transform: rotate(-90deg);
-  transition: stroke-dasharray 1.4s cubic-bezier(0.5, 0, 0.1, 1), stroke-dashoffset 1.4s cubic-bezier(0.5, 0, 0.1, 1); }
-@starting-style {
-  .an-arco { stroke-dasharray: 0 var(--an-largo) !important; }
-}
-.an-naranja { stroke: var(--naranja); }
-.an-centro { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font: 600 1.0625rem/1.1 var(--sans); color: var(--txt); }
-.an-centro b { font: 600 1.125rem/1.05 var(--sans); }
-.an-centro small { font-size: 0.6875rem; color: var(--txt3); font-weight: 400; }
 .tr-v { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; container-type: inline-size; }
 /* La meta («2.5M sats», «1,000 BTC») en un renglón: si no cabe en la columna, la letra baja (`--n`, los caracteres; pintar.js). */
 .tr-v b { font: 400 clamp(1.5rem, min(clamp(2.3rem, 10vw, 3.3rem), 100cqi / (var(--n, 7) * 0.56)), 3.3rem)/1.05 var(--serif); letter-spacing: -0.02em; white-space: nowrap; }
@@ -1330,18 +1317,21 @@ html[data-cielo="noche"] .foto-mas-alto { background-color:#2a3f72; background-i
 /* Dónde están tus sats: barra partida entre la wallet (naranja) y el exchange (gris). */
 .ubicacion { background: var(--s1); }
 .ubicacion[hidden], #ub-datos[hidden] { display: none; }
-#ub-datos { display: flex; align-items: center; gap: 18px; margin-top: 12px; }
+#ub-datos { display: contents; }
 #ub-datos[hidden] { display: none; }
-.ub-dona { width: 96px; }
-.ub-lista { display: grid; gap: 8px; flex: 1; min-width: 0; }
-.ub-lista > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; align-items: baseline; }
+/* Cada parte lleva su barra debajo, con el color de su marca. */
+.ub-lista { display: grid; min-width: 0; }
+.ub-lista > div { --tono: var(--naranja); position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; align-items: center; min-height: var(--toque); padding-bottom: 14px; }
+.ub-lista > div::before, .ub-lista > div::after { content: ""; position: absolute; left: 0; bottom: 4px; width: 100%; height: 10px; border-radius: 5px; background: var(--s3); }
+.ub-lista > div::after { width: var(--parte, 0%); background: var(--tono); }
+.ub-lista > div:has(.ub-e) { --tono: #3a86a8; }
+.ub-lista .ub-e { background: var(--tono); box-shadow: none; }
+.ub-lista > .ub-extra:has(.ub-c1) { --tono: var(--w1); } .ub-lista > .ub-extra:has(.ub-c2) { --tono: var(--w2); } .ub-lista > .ub-extra:has(.ub-c3) { --tono: var(--w3); } .ub-lista > .ub-extra:has(.ub-c4) { --tono: var(--w4); } .ub-lista > .ub-extra:has(.ub-c5) { --tono: var(--w5); }
 .ub-lista dt { display: flex; align-items: center; gap: 8px; color: var(--txt2); font-size: 0.9375rem; }
 .ub-lista dd { font-weight: 650; text-align: right; margin-left: auto; }
 .ub-lista dt i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
 .ub-w { background: var(--naranja); }
 /* Las demás wallets: un tono propio por wallet (el nombre y las cifras van al lado, así que el color no es lo único que las distingue). */
-.an-w1, .an-w2, .an-w3, .an-w4, .an-w5 { stroke-linecap: butt; }
-.an-w1 { stroke: var(--w1); } .an-w2 { stroke: var(--w2); } .an-w3 { stroke: var(--w3); } .an-w4 { stroke: var(--w4); } .an-w5 { stroke: var(--w5); }
 .ub-c1 { background: var(--w1); } .ub-c2 { background: var(--w2); } .ub-c3 { background: var(--w3); } .ub-c4 { background: var(--w4); } .ub-c5 { background: var(--w5); }
 .h-wallet { display: grid; gap: 8px; margin-top: 8px; }
 .h-wallet[hidden], .h-wallet [hidden] { display: none; }
@@ -1407,9 +1397,6 @@ html[data-cielo="noche"] .foto-mas-alto { background-color:#2a3f72; background-i
 .ubicacion.vacia #ub-anotar { padding: 0 12px 0 0; white-space: nowrap; } /* si baja de renglón, alineado con la pregunta */
 /* (70) Cada wallet de la tarjeta es un `.enlace` que abre su detalle: tinta con subrayado naranja y 48 px de toque. Las filas se juntan
    (sin hueco entre ellas) para que la tarjeta no crezca: el toque de 48 px ya les da el aire. */
-.ub-lista:has(.ub-ver) { gap: 0; }
-.ub-lista:has(.ub-ver) > div { align-items: center; }
-.ub-lista:has(.ub-ver) > div:last-child { min-height: 40px; }
 .ub-ver { gap: 8px; text-align: left; overflow-wrap: anywhere; }
 .ub-ver span { min-width: 0; }
 
@@ -1993,30 +1980,30 @@ html.tema-fundido:not([data-efectos="ninguno"]), html.tema-fundido:not([data-efe
 /* Buscar, filtrar y ordenar. */
 .l-ctl { display: grid; gap: 8px; margin: 0 0 10px; container-type: inline-size; }
 .l-ctl[hidden] { display: none; }
-/* (Campamento 63) Buscar y filtrar en una fila. En el teléfono, el buscador y «Filtros» (los tipos y «Fechas y orden» se abren con él);
-   donde caben (54rem de lista: la pestaña «Movimientos» en escritorio; no la columna estrecha de «todo junto»), todo en la misma fila y
-   sin «Filtros». */
+/* (Campamento 505) Buscar y filtrar: a la vista, el buscador y los tres filtros de siempre; «Más» abre debajo lo demás. Donde caben (la pestaña
+   «Movimientos» en escritorio), todo en la misma fila; en el teléfono, el buscador encima. */
 .l-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.l-fila .l-busca { flex: 1 1 9rem; min-width: 0; }
-.l-filtrar { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-:is(.l-filtros, .l-mas) { display: inline-flex; align-items: center; gap: 10px; min-height: var(--toque); cursor: pointer; touch-action: manipulation; font-weight: 650; font-size: 0.9375rem; }
-.l-filtros { flex: none; max-width: 100%; padding: 0 16px; border: 1.5px solid var(--s3); border-radius: 999px; background: none; color: var(--txt); }
-.l-mas { padding: 0 4px; } /* un enlace (campamento 64) con su flechita, que dice si está abierto */
-:is(.l-filtros, .l-mas)::after { content: ""; flex: none; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-:is(.l-filtros, .l-mas)[aria-expanded="true"]::after { margin-top: 4px; transform: rotate(-135deg); }
-:is(.l-filtros, .l-mas):focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) { .l-filtros:hover { background: var(--s2); } }
-@container not (min-width: 54rem) {
-  .l-ctl:not([data-filtros="1"]) :is(.l-filtrar, .l-mas-c) { display: none; }
+.l-fila .l-busca { flex: 1 1 16rem; min-width: 0; }
+.l-filtrar { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.l-filtrar .l-chips { flex: 1 1 auto; }
+.l-mas { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--toque); padding: 0 16px; border: 1.5px solid var(--s3); border-radius: 999px; background: none; color: var(--txt2); cursor: pointer; touch-action: manipulation; font-weight: 650; font-size: 0.9375rem; }
+.l-mas::after { content: ""; flex: none; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.l-mas[aria-expanded="true"]::after { margin-top: 4px; transform: rotate(-135deg); }
+.l-mas:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
+@container not (min-width: 40rem) {
+  .l-filtrar { gap: 5px; }
+  .l-filtrar .l-chips { display: contents; }
+  .l-filtrar button { flex: 1 1 auto; padding: 0 9px; }
+  .l-mas { gap: 7px; }
 }
-@container (min-width: 54rem) {
-  .l-filtros { display: none; }
+@container not (min-width: 20.5rem) { .l-filtrar button { flex-basis: 40%; } } /* a 320 px, de dos en dos */
+@container (min-width: 40rem) {
   .l-fila { flex-wrap: nowrap; }
   .l-fila .l-busca { flex: 1 1 12rem; }
-  .l-filtrar { flex: none; flex-wrap: nowrap; gap: 8px; }
+  .l-filtrar { flex: none; flex-wrap: nowrap; }
   .l-filtrar .l-chips { flex-wrap: nowrap; }
-  .l-filtrar .l-chips button { padding: 0 12px; }
   .l-mas-c { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); column-gap: 20px; }
+  .l-otros { grid-column: 1 / -1; }
 }
 .l-busca input { text-overflow: ellipsis; width: 100%; min-height: var(--toque); padding: 0 14px; border: 0; border-radius: 14px; background: var(--s2); color: var(--txt); font-size: 1rem; }
 .l-busca input:focus-visible, .l-mas-c :is(input, select):focus-visible, .f-notaed input:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
@@ -10984,8 +10971,6 @@ html[data-contraste="alto"] :is(#t-ruta,#t-recibo) { border-color: currentColor;
 #l-ctl { margin-bottom: 5px; }
 #l-ctl .l-fila { margin-top:0; }
 #l-buscar { border-radius: 15px; }
-#l-filtros { border-radius: 15px; }
-#l-ctl[data-filtros="1"] #l-filtros:not([aria-expanded=true]) { background-color: var(--s2); border-color: var(--naranja-txt); }
 /* 244 · Cada mes abre su balance sobre el mismo sendero. El título
    y el cambio siguen a la vista con el desglose abierto. */
 #lista { container:movimientos / inline-size; }
@@ -13635,20 +13620,19 @@ html:not([data-contraste=alto]) :is(.dolar,.prom,#rep-anios,#red) {
 
 /* 398 · La misma ruta de luz recorre los meses. El buscador mantiene
    el botón de borrar nativo y el dibujo nunca ocupa el área de lectura. */
-#l-periodo::before, #l-filtros, #l-chips button, #l-mas-c :is(input,select) {
+#l-periodo::before, #l-mas, #l-ctl .l-chips button, #l-mas-c :is(input,select) {
   border-color:transparent; background:var(--esmalte); box-shadow:var(--realce);
 }
 #l-periodo::before { inset:4px 0; }
 @container (max-width:19.5rem) {
   #l-periodo { margin-block:-4px; }
-  #l-ctl .l-busca { flex-basis:min(9rem,48%); }
 }
-#l-filtros[aria-expanded=true], #l-chips [aria-pressed=true], #l-periodo:has(#l-mes option:not(:first-child):checked)::before {
+#l-mas[data-puesto], #l-ctl .l-chips [aria-pressed=true], #l-periodo:has(#l-mes option:not(:first-child):checked)::before {
   background:var(--txt); color:var(--fondo); border-color:transparent; box-shadow:none;
 }
 #l-periodo:has(#l-mes option:not(:first-child):checked) { color:var(--fondo); }
 #l-periodo:has(#l-mes option:not(:first-child):checked)::after { border-color:currentColor; }
-#l-ctl[data-filtros="1"] #l-filtros { border-color:var(--tinta-oro); }
+#l-mas[aria-expanded=true]:not([data-puesto]) { color:var(--txt); border-color:var(--tinta-oro); }
 #l-buscar {
   background:var(--papel); color:var(--txt); border:1px solid var(--vidrio-medio);
   box-shadow:inset 0 2px 6px #001d3726, 0 1px 0 var(--vidrio-bajo);
@@ -13745,20 +13729,20 @@ html:not([data-contraste=alto]) :is(.dolar,.prom,#rep-anios,#red) {
 #lista .fila:active { background:color-mix(in srgb,var(--agua) 13%,transparent); }
 @media (hover:hover) and (pointer:fine) {
   #lista .fila:hover { background:color-mix(in srgb,var(--agua) 10%,transparent); }
-  #lista .mes-cab summary:hover, #l-filtros:hover, #l-chips button:hover, #l-periodo:hover::before {
+  #lista .mes-cab summary:hover, #l-mas:hover, #l-ctl .l-chips button:hover, #l-periodo:hover::before {
     box-shadow:inset 0 0 0 1px var(--tinta-oro),var(--realce);
   }
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-discreto],[data-ligero],[data-oculta],[data-reposo]) {
     & #lista details[open] dl { animation:mes-despliegue .28s ease-out; }
-    & #l-chips button, & #l-filtros, & #lista summary { transition:box-shadow .18s ease-out; }
+    & #l-ctl .l-chips button, & #l-mas, & #lista summary { transition:box-shadow .18s ease-out; }
   }
 }
 @keyframes mes-despliegue { from { transform:translateY(-4px); opacity:.4; } }
-html[data-contraste=alto] :is(#l-buscar,#l-filtros,#l-chips button,#l-mas-c input,#l-mas-c select) { border:1px solid currentColor; }
+html[data-contraste=alto] :is(#l-buscar,#l-mas,#l-ctl .l-chips button,#l-mas-c input,#l-mas-c select) { border:1px solid currentColor; }
 @media (forced-colors:active) {
-  #lista .fila::before, #lista .mes-cab summary, #l-chips button[aria-pressed=true] { border:2px solid ButtonText; }
+  #lista .fila::before, #lista .mes-cab summary, #l-ctl .l-chips button[aria-pressed=true] { border:2px solid ButtonText; }
 }
 
 /* El detalle en papel sigue imprimiéndose en claro. La tabla conserva el
@@ -15927,7 +15911,9 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .fr-llega summary {
   .h-linea .h-nota { min-height: 1.4em; margin: 0; }
 }
 /* 481 · El baúl de lo anulado. */
-.l-baul { display: flex; align-items: center; min-height: var(--toque); margin: 6px 0 0; }
+.l-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; margin-top: 8px; }
+.l-pie .ver-todas { margin: 0; }
+.l-baul { display: flex; align-items: center; min-height: var(--toque); margin: 0; }
 .l-baul[hidden] { display: none; }
 .d-baul { width: min(calc(100vw - 24px), 30rem); max-height: calc(100dvh - 32px); padding: 0 0 14px; overflow: hidden; flex-direction: column; }
 .d-baul[open] { display: flex; }
@@ -16373,12 +16359,12 @@ html[data-cielo="noche"] [data-cerro="pico-a"] i::before { background-image: url
 @media (min-width: 640px) { .bo-repisa, .bo-via:empty::before { flex-basis: 46.5%; } }
 @media (min-width: 1100px) { html[data-pestanas] .cuerpo[data-pestana="movimientos"] .bodega { margin-bottom: 4px; } }
 @media (min-width: 1400px) {
-  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(#bodega:not([hidden])) { max-width: 1384px; padding-inline: 20px; }
-  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] .col-lateral:has(#bodega:not([hidden])) { max-width: none; display: grid; grid-template-columns: 26.25rem minmax(0, 1fr); column-gap: 28px; align-items: start; }
-  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(#bodega:not([hidden])) > .pie { width: 100%; max-width: calc(100% - 26.25rem - 28px); margin-inline: auto 0; }
-  html[data-pestanas]:not([data-tv]) .bodega:not([hidden]) ~ .compras { grid-area: 1 / 2 / span 2; }
-  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] .col-lateral:has(#bodega:not([hidden])) { grid-template-rows: auto 1fr; }
-  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(#bodega:not([hidden])) #ubicacion { grid-area: 1 / 1; margin: 0 0 20px; }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) { max-width: 1384px; padding-inline: 20px; }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] .col-lateral:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) { max-width: none; display: grid; grid-template-columns: 26.25rem minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) > .pie { width: 100%; max-width: calc(100% - 26.25rem - 28px); margin-inline: auto 0; }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] .col-lateral:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) .compras { grid-area: 1 / 2 / span 2; }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] .col-lateral:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) { grid-template-rows: auto 1fr; }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(#compras) #ubicacion { grid-area: 1 / 1; margin: 0; }
   html[data-pestanas]:not([data-tv]) .bodega { --bo-filas: 2; grid-area: 2 / 1; margin: 0; aspect-ratio: 960 / 1400; border-radius: 18px; overflow: hidden; background: #6b3f29 url("foto-bodega.webp") center / 100% 100% no-repeat; box-shadow: 0 2px 4px #2a150833, 0 18px 34px -18px #2a1508a0; }
   html[data-pestanas]:not([data-tv]) :is(.bo-via, .bo-repisa) { position: absolute; margin: 0; padding: 0; border-radius: 0; }
   html[data-pestanas]:not([data-tv]) .bo-via { inset: 0; display: block; overflow: visible; }
@@ -16392,9 +16378,9 @@ html[data-cielo="noche"] [data-cerro="pico-a"] i::before { background-image: url
 }
 @media (min-width: 1400px) and (min-height: 760px) { html[data-pestanas]:not([data-tv]) .bodega { position: sticky; top: calc(var(--toque) + env(safe-area-inset-top) + 14px); } }
 @media (min-width: 1600px) and (min-height: 860px) {
-  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(#bodega:not([hidden])) { max-width: max(1450px, 90.625rem); }
-  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] .col-lateral:has(#bodega:not([hidden])) { grid-template-columns: 30.25rem minmax(0, 1fr); }
-  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(#bodega:not([hidden])) > .pie { max-width: calc(100% - 30.25rem - 28px); }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) { max-width: max(1450px, 90.625rem); }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] .col-lateral:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) { grid-template-columns: 30.25rem minmax(0, 1fr); }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) > .pie { max-width: calc(100% - 30.25rem - 28px); }
 }
 /* De noche, el cuarto queda a la luz de sus dos faroles. */
 html[data-cielo="noche"] .bo-repisa { background-image: linear-gradient(#1a090466, #1a090433), url("foto-bodega-repisa.webp"); }
@@ -17537,5 +17523,36 @@ html[data-contraste="alto"] :is(#dh-fecha, .rv-fila) { border: 1px solid current
 @media (hover: hover) { .dh-llevar button:hover { box-shadow: inset 0 0 0 1px var(--tinta-oro), var(--realce); } }
 html[data-contraste="alto"] .dh-llevar button { border-color: currentColor; }
 @container historia (max-width: 40rem) { .dh-llevar h4 { flex: 1 0 100%; margin-inline: 4px 0; box-sizing: border-box; max-width: calc(100% - 4px); } .dh-llevar button { flex: 1 1 auto; } .dh-cert-largo { display: none; } }
+
+/* ------------------------------------------------------------------------ Campamento 505 · Movimientos: qué anoté y dónde está */
+/* Las casitas van de lado a lado en lo alto de la tarjeta: la foto es de 1440 × 800 (`valle3d/casitas.json`) y el cartero, de una tira de nueve
+   cuadros (`correo.json`): ocho de paso y el último, quieto. Sus sitios van en porcentaje sobre la foto. */
+.ubicacion:not(.vacia) { display: grid; gap: 6px; }
+.ubicacion:not(.vacia)[hidden] { display: none; }
+.ubicacion:not(.vacia) > h2 { margin: 12px 0 0; }
+.ubicacion #ub-anotar.secundario { justify-self: start; margin: 10px 0 0; }
+.ub-casitas { position: relative; order: -1; aspect-ratio: 1440 / 800; margin: calc(var(--tarjeta-relleno) * -1) calc(var(--tarjeta-relleno) * -1) 0; border-radius: var(--tarjeta-radio) var(--tarjeta-radio) 0 0; overflow: hidden; background: #7fae62 url("foto-casitas-dia.webp") center / cover no-repeat; }
+html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) .ub-casitas { background-color: #59503a; background-image: url("foto-casitas-tarde.webp"); }
+html[data-cielo="noche"] .ub-casitas { background-color: #2c5449; background-image: url("foto-casitas-noche.webp"); }
+.ub-correo { --a: 262%; --de: 455%; position: absolute; left: 0; bottom: 3%; width: 14.6%; aspect-ratio: 200 / 240; overflow: hidden; transform: translateX(var(--a)); }
+.ub-correo[data-en="tienda"] { --a: 340%; --de: 126%; }
+.ub-correo::before { content: ""; position: absolute; left: 14%; bottom: 5%; width: 66%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, #10240c80, #10240c00); }
+.ub-correo i { position: absolute; inset: 0 auto 0 0; width: 900%; background: url("foto-correo.webp") 0 0 / 100% 100% no-repeat; transform: translateX(-88.8889%); }
+html[data-cielo="noche"] .ub-correo i { filter: brightness(.74) saturate(.9); }
+html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) .ub-correo i { filter: brightness(.9) sepia(.14); }
+/* Va de la puerta de una casita a la otra: el sitio lo mueve la caja y los pasos, su tira. */
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .ub-correo[data-viaja] { animation: ub-lleva 3.6s cubic-bezier(.3, .1, .5, 1) backwards; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .ub-correo[data-viaja] i { animation: ub-pasos .72s steps(8) 5; }
+.ub-correo[data-viaja][data-en="casa"] { --espejo: -1; }
+@keyframes ub-lleva { from { transform: translateX(var(--de)) scaleX(var(--espejo, 1)); } 99.9% { transform: translateX(var(--a)) scaleX(var(--espejo, 1)); } to { transform: translateX(var(--a)); } }
+@keyframes ub-pasos { from { transform: translateX(0); } to { transform: translateX(-88.8889%); } }
+/* Donde la tarjeta es ancha y no va al lado de la lista, la foto se recorta por arriba (las casitas, enteras) y las partes van de dos en dos. */
+@media (min-width: 640px) and (max-width: 1399px) {
+  html[data-pestanas] .ubicacion:not(.vacia) { grid-column: 1 / -1; }
+  html[data-pestanas] .ub-casitas { aspect-ratio: 1440 / 584; background-position: 50% 100%; }
+  html[data-pestanas] .ub-correo { bottom: 4.1%; }
+  html[data-pestanas] .ub-lista { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); column-gap: 32px; }
+}
+@media (forced-colors: active) { .ub-lista > div::before { border: 1px solid CanvasText; } .ub-lista > div::after { background: Highlight; forced-color-adjust: none; } }
 
 :root { --fin-estilos: 1; }

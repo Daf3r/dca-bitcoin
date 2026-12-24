@@ -69,7 +69,8 @@ try {
     assert.equal(await marcado(p), '2021-03');
     assert.ok(await filas(p) <= 60 && await p.isHidden('#ver-todas'));
     // La franja cuenta lo que la lista enseña.
-    await p.click('#l-chips [data-f="venta"]');
+    await p.click('#l-mas');
+    await p.click('#l-ctl [data-f="venta"]');
     await p.waitForFunction(() => /: \d+ salidas?$/.test(document.querySelector('.fr-mes:enabled').title));
     assert.equal(await p.$$eval('.fr-mes:enabled', (l) => l.reduce((n, x) => n + Number(x.title.match(/: (\d+)/)[1]), 0)), Number((await p.innerText('#l-res')).match(/^\d+/)[0]));
     await p.click('#l-chips [data-f="todos"]');
@@ -77,7 +78,6 @@ try {
     assert.ok(await p.isHidden('#franja'), 'un solo mes: no hay a dónde ir');
     await p.selectOption('#l-mes', '');
     assert.ok(await p.isVisible('#franja'));
-    await p.click('#l-mas');
     await p.selectOption('#l-orden', 'monto');
     assert.ok(await p.isHidden('#franja'), 'ordenada por monto, la lista no va por meses');
     await p.selectOption('#l-orden', 'antiguas');

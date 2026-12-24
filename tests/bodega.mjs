@@ -42,7 +42,9 @@ try {
     await p.click('.fr-mes[data-mes="2026-08"]');
     await p.waitForFunction(() => document.querySelector('.bo-repisa[data-leyendo]')?.dataset.mes === '2026-08');
     assert.deepEqual(await meses(p), ['2026-09', '2026-08', '2026-07']);
-    assert.ok(await p.evaluate(() => { const r = document.querySelector('#bodega').getBoundingClientRect(); return r.top >= 40 && r.bottom < document.querySelector('.pestanas').getBoundingClientRect().top; }), 'el mueble sigue a la vista');
+    await p.waitForFunction(() => { const r = document.querySelector('#bodega').getBoundingClientRect(); return r.top >= 40 && r.bottom < document.querySelector('.pestanas').getBoundingClientRect().top; }); // el mueble sigue a la vista
+    // Con la lista ya quieta en su mes: volver arriba a medio camino lo corrige el propio viaje.
+    await p.waitForFunction(() => { const y = scrollY, q = globalThis; const n = q.__y === y ? (q.__n ?? 0) + 1 : 0; [q.__y, q.__n] = [y, n]; return n > 20; });
     await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     await p.waitForFunction(() => document.querySelector('.bo-repisa[data-leyendo]')?.dataset.mes === '2026-12');
     // Con las flechas: una sola entrada, de saquito en saquito y de repisa en repisa.
@@ -57,13 +59,13 @@ try {
     assert.equal(await donde(), '2026-10:14');
     assert.equal(await p.locator('.bo-saco[tabindex="0"]').count(), 1);
     // Cuenta lo que la lista enseña: solo ventas, o ordenada por monto (que no va por meses).
-    await p.click('#l-chips [data-f="venta"]');
+    await p.click('#l-mas');
+    await p.click('#l-ctl [data-f="venta"]');
     await p.waitForFunction(() => /venta/.test(document.querySelector('.bo-placa')?.textContent) && !document.querySelector('.bo-saco:not([data-venta])'));
     await p.click('#l-chips [data-f="traslado"]');
     await p.waitForFunction(() => document.querySelector('#bodega').hidden);
     await p.click('#l-chips [data-f="todos"]');
     await p.waitForFunction(() => !document.querySelector('#bodega').hidden);
-    await p.click('#l-mas');
     await p.selectOption('#l-orden', 'monto');
     assert.ok(await p.isHidden('#bodega'));
     await cerrar();
@@ -72,8 +74,8 @@ try {
     const { p, foto, cerrar } = await abrir(o);
     await cabe(p);
     await comprobarToque(p, [`.bo-repisa:first-child ${ALLI}`]);
-    // Encima de la lista, y se desliza por dentro.
-    assert.ok(await p.evaluate(() => { const v = document.querySelector('#bo-via'), r = v.getBoundingClientRect(); return r.bottom <= document.querySelector('#t-compras').getBoundingClientRect().top && v.scrollWidth > v.clientWidth; }));
+    // Detrás de la lista (505), y se desliza por dentro.
+    assert.ok(await p.evaluate(() => { const v = document.querySelector('#bo-via'), r = v.getBoundingClientRect(); return r.top >= document.querySelector('#compras').getBoundingClientRect().bottom && v.scrollWidth > v.clientWidth; }));
     await foto(`bodega-${o.width}`);
     // Aquí no persigue a la lista: siguen los últimos meses.
     await p.evaluate(() => document.querySelector('.fr-mes[data-mes="2025-07"]').click());
