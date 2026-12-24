@@ -74,7 +74,8 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
 
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
-**de uno en uno, con tres o cuatro trabajando a la vez**. En marcha: 8, 9 y 13. Después, en este orden: 12, que casi no choca con nadie; 14, cuando entre el 13; y 15, 10, 11 y 16, cuando entre el 8.
+**de uno en uno, con tres o cuatro trabajando a la vez**. En marcha: 8, 12, 13 y 16; el 9 ya entregó. El siguiente se
+abre cuando uno entrega, sin esperar a que entre a `main`: 14 después del 13, y 15, 10 y 11 después del 8. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
 
 | Lote | Rama | Campamentos | Con quién roza |
 |---|---|---|---|
@@ -94,6 +95,8 @@ Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la 
 - **Los PR los lleva la sesión que organiza**, no la del lote (lo aclaró el dueño). El lote termina así: trae `main`, recompila `valle-3d.js` (es generado: un conflicto ahí nunca se resuelve a mano), pone su
   entrada de `CAMBIOS` arriba con un `id` mayor que el último, sube todo con sus pruebas locales en verde y avisa con un resumen. La que organiza abre el PR, sigue su CI, arregla lo que salga o se lo
   pasa al lote si es suyo, y lo mezcla con commit de mezcla. **A `main` se entra de uno en uno**, y con el CI en rojo no entra nada.
+- **Todo lo 3D, bien colocado, o no entra.** El dueño, el 24 dic 2026: «todo el modelaje o cosas 3d debe quedar de buena forma no deben quedar como osos encima o raros, etc. el movimiento de las manos acorde».
+  El lote dice qué escenas miró y en qué momentos, y la que organiza las mira por tiras, de principio a fin, antes de mezclar.
 - **Lo que quede por afinar no detiene el lote**: se apunta aquí debajo, en «Por afinar», y el dueño lo verá en una sesión aparte. Un fallo de verdad (algo roto, un dato mal, una prueba en rojo) sí se arregla antes.
 
 **Por afinar**: nada todavía.
