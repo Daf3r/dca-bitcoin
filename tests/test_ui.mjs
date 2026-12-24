@@ -9957,7 +9957,7 @@ try {
       eq(await p.getAttribute('#dh-lienzo .pieza.sel', 'data-i'), '0', '57: las flechas del teclado siguen moviendo lo elegido');
       ok(await p.locator('#dh-ant').isDisabled(), '57: en la primera, ‹ se apaga');
       // La marca de «extra», por mayoría: tantas cabezas naranjas como semanas con más de la mitad extra
-      const naranjas = await p.evaluate(() => (document.querySelector('#dh-lienzo .hp-cabeza.hp-extra')?.getAttribute('d').match(/M/g) ?? []).length);
+      const naranjas = await p.evaluate(() => ([...document.querySelectorAll('#dh-lienzo .hp-cabeza.hp-extra')].find((e) => !e.closest('.hp-semana'))?.getAttribute('d').match(/M/g) ?? []).length);
       eq(naranjas, fig.figuras.filter((f) => f.extra).length, '57: la cabeza naranja solo en las semanas de mayoría extra (sin aros)');
       await p.click('#dh-tocar'); await p.waitForTimeout(500);
       ok(await p.locator('#dh-lienzo .pieza.sonando').count() === 1 && (await p.innerText('#dh-tocar')).trim() === 'Detener', '57: «Tocar este año» suena una figura por semana');

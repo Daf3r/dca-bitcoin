@@ -64,7 +64,10 @@ Solo se baja la foto de la lámina que se abre.
 - `transform` en CSS pisa el atributo `transform`: lo que se coloca con el atributo va en un `<g>` y lo que se escala con CSS, en otro dentro.
 - En el río se ven los meses **del año** del elegido (`muelles(lista, i)`), no cinco muelles vecinos como antes: la foto tiene doce, de enero a diciembre.
 - En la constelación, al elegir una estrella el renglón grande pasa a ser su fecha. Tiene el mismo alto con las dos cosas, para que las flechas no se muevan.
-- En el monitor la obra se estira hasta el alto de los controles y se recorta por los lados, donde no hay datos (máximo 640 px).
+- Al llegar desde la estrella de Constancia (`visitarEstrella`), las fotos de encima pueden cargar un momento después y empujar la galería: durante segundo y medio se
+  vuelve a colocar, si nadie ha movido la página.
+- En el monitor la obra se estira hasta el alto de los controles y se recorta por los lados, donde no hay datos (máximo 640 px). En el teléfono es
+  cuadrada y lo escrito en ella crece; en una tableta de pie se ve entera.
 - El tope sigue en 400 nodos por dibujo, con 10,000 compras.
 
 ## Lo que se quitó
