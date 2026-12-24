@@ -1169,7 +1169,7 @@ ESCRITURA = ("POST", "PUT", "DELETE", "PATCH")
 PUBLICAS = {"/healthz", "/login", "/api/login", "/api/login/codigo", "/api/estado"}  # entrar con un código es entrar (campamento 21B)
 # El código de la página no es secreto: módulos, estilos, fuentes e icono se sirven sin sesión.
 DIBUJOS_SVG = ("curvas", "relieve", "orillas", "tiendas")
-RECURSO_PUBLICO = re.compile(rf"/(?:[\w-]+\.js|(?:inicio|styles|lente|tipos)\.css|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|grano)\.png|arranque-\d+x\d+\.jpg|(?:{'|'.join(DIBUJOS_SVG)})\.svg|(?:latveria|observatorio-polar)(?:-mini)?\.webp|insignias\.webp|foto-(?:entrada|espera)(?:-alta)?-(?:dia|tarde|noche|alba)\.webp|(?:osito-entrada|oso-[a-z-]+)\.webp|fonts/[\w.-]+)")
+RECURSO_PUBLICO = re.compile(rf"/(?:[\w-]+\.js|(?:inicio|entrada|styles|lente|tipos)\.css|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|grano)\.png|arranque-\d+x\d+\.jpg|(?:{'|'.join(DIBUJOS_SVG)})\.svg|(?:latveria|observatorio-polar)(?:-mini)?\.webp|insignias\.webp|(?:foto-(?:entrada|espera|porton)|porton-(?:hojas|marco))(?:-alta)?-(?:dia|tarde|noche|alba)\.webp|(?:osito-entrada|oso-[a-z-]+)\.webp|fonts/[\w.-]+)")
 
 
 # ------------------------------------------- registros estructurados, métricas y errores del navegador (ideas 95, 96, 74)
@@ -1450,11 +1450,17 @@ _GZ_CACHE: dict[tuple[str, str], bytes] = {}
 def _texto_servido(nombre: str, patron: re.Pattern[str] | None) -> str:
     clave = (VERSION, nombre)
     if clave not in _TEXTO_CACHE:
-        fuente = "styles.css" if nombre == "inicio.css" else nombre
+        fuente = "styles.css" if nombre in ("inicio.css", "entrada.css") else nombre
         with open(os.path.join(ESTATICOS, fuente), encoding="utf-8") as f:
             texto = f.read()
         if nombre == "inicio.css":
             texto = recorte.estilos_apertura(texto)
+        elif nombre == "entrada.css":
+            piezas = []
+            for n in ("login.html", "login.js", "porton.js"):  # las clases que pone el portón cuentan igual que las de la página
+                with open(os.path.join(ESTATICOS, n), encoding="utf-8") as f:
+                    piezas.append(f.read())
+            texto = recorte.estilos_entrada(texto, "\n".join(piezas))
         # Los dibujos no contienen importaciones. Sus referencias internas
         # (#id) y sus trazos se conservan sin ninguna transformación.
         _TEXTO_CACHE[clave] = texto if patron is None else patron.sub(rf"\1?v={VERSION}\2", recorte.sin_comentarios(texto, nombre))
@@ -1510,6 +1516,11 @@ def dibujo(nombre: str) -> Response:
 @app.get("/tipos.css")
 def estilos_tipos() -> Response:
     return _servir_versionado("tipos.css", "text/css", _REF_CSS, _cache_recurso())
+
+
+@app.get("/entrada.css")
+def estilos_entrada() -> Response:
+    return _servir_versionado("entrada.css", "text/css", _REF_CSS, _cache_recurso())
 
 
 @app.get("/inicio.css")

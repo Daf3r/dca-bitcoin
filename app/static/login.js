@@ -56,6 +56,25 @@ const pintarMayus = () => { const t = huboFallo && mayusculas ? 'Mayúsculas act
 const mirarMayus = (e) => { if (typeof e.getModifierState === 'function') { mayusculas = e.getModifierState('CapsLock'); pintarMayus(); } };
 for (const tipo of ['keydown', 'keyup', 'click']) form.addEventListener(tipo, mirarMayus);
 
+// (506) El portón: sus láminas se bajan cuando alguien se pone a escribir, o al rato, y se abre al entrar. Y con ellas, la hoja de estilos de
+// la app: la entrada usa la suya, seis veces más ligera (/entrada.css).
+let porton = null;
+function prepararPorton() {
+  if (porton) return;
+  const url = new URL('./porton.js', import.meta.url), { search } = new URL(import.meta.url);
+  url.search = search;
+  porton = import(url.href).then(async (m) => { await m.prepara(); return m; }).catch(() => null);
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', as: 'style', href: `/styles.css${search}` }));
+}
+addEventListener('focusin', prepararPorton, { once: true });
+addEventListener('load', () => setTimeout(prepararPorton, 2500), { once: true });
+/** Entrar: se abre el portón y se pasa a la app. Si las láminas no han llegado, se entra sin más. */
+async function entra(adonde) {
+  const m = await Promise.race([porton, null]);
+  if (m) { m.adelanta(); await m.abre().catch(() => {}); }
+  location.replace(adonde);
+}
+
 const boton = $('l-entrar');
 const error = (t) => { $('l-error').textContent = t; if (t) encajar(); };
 
@@ -125,7 +144,7 @@ fCodigo.addEventListener('submit', async (e) => {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Libro': '1' },
       body: JSON.stringify({ codigo: c }),
     });
-    if (r.ok) { location.replace('/#tv'); return; }
+    if (r.ok) { await entra('/#tv'); return; }
     const j = await r.json().catch(() => null);
     err.textContent = j?.error || `Error ${r.status}.`;
     if (r.status === 401) { codigo.value = ''; marcarError(codigo); }
@@ -151,7 +170,7 @@ form.addEventListener('submit', async (e) => {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Libro': '1' },
       body: JSON.stringify({ usuario, clave, compartido: $('l-compartido').checked }),
     });
-    if (r.ok) { location.replace(quiereTele ? '/#tv' : '/'); return; } // una tele con la sesión caducada vuelve a su pantalla grande
+    if (r.ok) { await entra(quiereTele ? '/#tv' : '/'); return; } // una tele con la sesión caducada vuelve a su pantalla grande
     const j = await r.json().catch(() => null);
     error(j?.error || `Error ${r.status}.`);
     if (r.status === 401) { huboFallo = true; pintarMayus(); $('l-clave').value = ''; marcarError($('l-clave')); }

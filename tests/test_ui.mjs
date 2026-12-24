@@ -136,11 +136,11 @@ const esperarFinRelevo = p => p.waitForFunction(() => document.querySelector('#m
   && document.querySelector('#montana #m-osos:not([data-relevo])')
   && !document.querySelector('#m-campos [data-senal]'), null, { timeout: 10_000 });
 // (499) La entrada no dibuja nada: es una foto del valle a la hora que es, y el osito, una tira de fotos.
-const fotoDeEntrada = p => p.evaluate(() => getComputedStyle(document.querySelector('.pag-login .escena'), '::before').backgroundImage.match(/foto-entrada-[a-z-]+(?=\.webp)/)?.[0] ?? '');
+const fotoDeEntrada = p => p.evaluate(() => getComputedStyle(document.querySelector('.pag-login .escena'), '::before').backgroundImage.match(/foto-porton-[a-z-]+(?=\.webp)/)?.[0] ?? '');
 const abrirEntrada = async (p, srv) => {
   await p.goto(`${srv.url}/login`);
   await p.locator('#f-login').waitFor({ state: 'visible', timeout: 8000 });
-  await p.waitForFunction(() => getComputedStyle(document.querySelector('.pag-login .escena'), '::before').backgroundImage.includes('foto-entrada-'), null, { timeout: 8000 });
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('.pag-login .escena'), '::before').backgroundImage.includes('foto-porton-'), null, { timeout: 8000 });
 };
 const datos = (p, ruta) => p.evaluate((r) => fetch(r).then((x) => x.json()), ruta);
 // Entre las 18:00 y las 23:59 de El Salvador, la fecha UTC ya es mañana.
@@ -2138,7 +2138,7 @@ try {
       const ctx = await navegador.newContext();
       const p = await ctx.newPage();
       await abrirEntrada(p, hoy);
-      ok(/^foto-entrada-/.test(await fotoDeEntrada(p)), 'la entrada: la foto del valle, igual para todos');
+      ok(/^foto-porton-/.test(await fotoDeEntrada(p)), 'la entrada: la foto del valle, igual para todos');
       eq(await p.evaluate(() => [document.querySelectorAll('.aurora-cinta').length, document.documentElement.dataset.acento ?? null]), [0, null], 'la entrada: sin aurora ni acento dorado (sin dato personal)');
       await ctx.close();
     } finally {
@@ -2264,7 +2264,7 @@ try {
         const oso = document.getElementById('l-oso');
         return { marca: document.documentElement.dataset.entrada ?? '', cuadro: Math.abs(Math.round(new DOMMatrix(getComputedStyle(oso.querySelector('b')).transform).m41 / oso.offsetWidth)) };
       });
-      eq(await fotoDeEntrada(p), 'foto-entrada-alta-noche', 'entrada: a las 22 h, el valle de noche');
+      eq(await fotoDeEntrada(p), 'foto-porton-alta-noche', 'entrada: a las 22 h, el valle de noche');
       eq(await estado(), { marca: '', cuadro: 0 }, 'entrada: en reposo, el osito mira al frente');
       await p.focus('#l-usuario');
       eq(await estado(), { marca: 'usuario', cuadro: 0 }, 'entrada: al enfocar el usuario, sigue mirando');
@@ -2275,7 +2275,7 @@ try {
       eq((await estado()).cuadro, 0, 'entrada: al salir del formulario todo vuelve a su sitio');
       for (const [hora, foto] of [[12, 'alta-dia'], [17.8, 'alta-tarde'], [22, 'alta-noche']]) {
         await p.evaluate((h) => window.libroCielo.fijarHora(h), hora);
-        eq(await fotoDeEntrada(p), `foto-entrada-${foto}`, `entrada: la foto de las ${hora} h`);
+        eq(await fotoDeEntrada(p), `foto-porton-${foto}`, `entrada: la foto de las ${hora} h`);
       }
       eq(consola, [], `consola limpia (entrada viva): ${consola.join(' | ')}`);
       await ctx.close();

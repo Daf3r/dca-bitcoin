@@ -13441,12 +13441,6 @@ html[data-cielo=noche] .dia-sierra i { background-image:url("foto-cerro-pico-a-n
 #diario .dia-oir { background:var(--esmalte); border-color:transparent; box-shadow:var(--realce); }
 #diario .dia-oir[aria-pressed=true] { color:var(--fondo); background:var(--txt); }
 #diario .dia-oir[aria-pressed=true] svg { color:inherit; }
-
-}
-#capsulas .cap-item {
-  background:radial-gradient(ellipse at 0 50%,color-mix(in srgb,var(--tinta-oro) 12%,transparent),transparent 67%),var(--esmalte);
-  box-shadow:var(--canto-fino);
-}
 #capsulas .cap-item:has(.cap-nueva) { box-shadow:inset 0 0 0 1.5px var(--lumbre),inset 0 2px 0 var(--vidrio-alto); }
 .rep-const .const-cifra b { letter-spacing:-.04em; color:var(--tinta-oro); }
 .rep-const .const-ficha {
@@ -15091,12 +15085,12 @@ html[data-a-solas="lejos"] #a-solas { animation: as-llega 3s ease-in-out backwar
 @keyframes rv-llega { from { opacity: 0; transform: translateY(-10px); } }
 @keyframes rv-sube { from { opacity: 0; transform: translateY(14px); } }
 
-/* 447 · La entrada con el valle en 3D (`data-portada3d` va escrito en login.html): la foto del valle a la hora que es, el formulario en su tarjeta y el osito
+/* 447 · La entrada con el valle en 3D (`data-portada3d` va escrito en login.html): la foto del portón y el valle a la hora que es, el formulario en su tarjeta y el osito
    asomado al borde. Se tapa los ojos mientras se escribe la contraseña. */
 html[data-portada3d] .pag-login {
   display: flex; flex-direction: column; min-height: 100svh;
   & .escena { background: #58b9cb; }
-  & .escena::before { content: ""; position: absolute; inset: 0; background: url("foto-entrada-alta-dia.webp") 40% 0 / cover no-repeat; transform-origin: 48% 30%; }
+  & .escena::before { content: ""; position: absolute; inset: 0; background: url("foto-porton-alta-dia.webp") 50% 100% / cover no-repeat; transform-origin: 40% 100%; }
   & .cima { position: relative; }
   & .login { flex: 1 0 auto; position: relative; z-index: 1; margin-top: -26px; padding-top: 24px; border-radius: 28px 28px 0 0; }
   & .cima { --cielo-sombra: transparent; }
@@ -15110,8 +15104,8 @@ html[data-portada3d] .pag-login {
   & #l-oso i { overflow: hidden; }
   & #l-oso b { width: calc(var(--w) * 15); background: url("osito-entrada.webp") 0 0 / 100% 100% no-repeat; }
 }
-html[data-portada3d][data-cielo="noche"] .pag-login .escena { background: #1b2850; &::before { background-image: url("foto-entrada-alta-noche.webp"); } }
-html[data-portada3d]:is([data-cielo="atardecer"], [data-cielo="amanecer"]) .pag-login .escena { background: #7b4270; &::before { background-image: url("foto-entrada-alta-tarde.webp"); } }
+html[data-portada3d][data-cielo="noche"] .pag-login .escena { background: #1b2850; &::before { background-image: url("foto-porton-alta-noche.webp"); } }
+html[data-portada3d]:is([data-cielo="atardecer"], [data-cielo="amanecer"]) .pag-login .escena { background: #7b4270; &::before { background-image: url("foto-porton-alta-tarde.webp"); } }
 html[data-portada3d]:not([data-cielo="dia"]) .pag-login .marca { color: #fff6e2; & b { color: #ffbd6e; } }
 :is(html[data-entrada="clave"], html:has(#l-ver[aria-pressed="true"]))[data-portada3d] #l-oso b { transform: translateX(calc(var(--w) * -6)); }
 @media (max-height: 720px) and (max-aspect-ratio: 149/100) { html[data-portada3d] .pag-login #l-oso { --h: 78px; } }
@@ -15119,16 +15113,16 @@ html[data-portada3d]:not([data-cielo="dia"]) .pag-login .marca { color: #fff6e2;
   html[data-portada3d] body.pag-login {
     display: grid; grid-template-columns: 1fr; min-height: 100svh;
     & > .escena { position: fixed; inset: 0; height: auto; min-height: 0; }
-    & > .escena::before { background-image: url("foto-entrada-dia.webp"); background-position: 100% 60%; }
+    & > .escena::before { background-image: url("foto-porton-dia.webp"); background-position: 50% 100%; }
     & > .login { position: relative; inset: auto; transform: none; min-height: 100svh; margin: 0; padding: 120px clamp(32px, 7vw, 168px) 40px 40px; border-radius: 0; background: none; justify-items: end; align-items: center; }
     & .login-caja { width: 26.5rem; padding: 30px 34px 26px; border-radius: 32px; background: url("relieve.svg") top center / 470px 305px repeat, var(--fondo); box-shadow: inset 0 0 0 1px var(--velo-borde, #ffffff52), 0 2px 6px #0010183d, 0 40px 80px -28px #000f18c9; }
     & #l-oso { --h: 148px; right: 14px; bottom: calc(100% - var(--h) * .137); }
   }
-  html[data-portada3d][data-cielo="noche"] body.pag-login > .escena::before { background-image: url("foto-entrada-noche.webp"); }
-  html[data-portada3d]:is([data-cielo="atardecer"], [data-cielo="amanecer"]) body.pag-login > .escena::before { background-image: url("foto-entrada-tarde.webp"); }
+  html[data-portada3d][data-cielo="noche"] body.pag-login > .escena::before { background-image: url("foto-porton-noche.webp"); }
+  html[data-portada3d]:is([data-cielo="atardecer"], [data-cielo="amanecer"]) body.pag-login > .escena::before { background-image: url("foto-porton-tarde.webp"); }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 3/2) {
-  html[data-portada3d] .pag-login { & .login { position: absolute; margin: 0; padding: 0; border-radius: 0; } & .escena::before { background-position: 60% 0; } & .login-caja { background: var(--fondo); } }
+  html[data-portada3d] .pag-login { & .login { position: absolute; margin: 0; padding: 0; border-radius: 0; } & .escena::before { background-position: 0 84%; } & .login-caja { background: var(--fondo); } }
 }
 @media (prefers-reduced-motion: no-preference) {
   html[data-portada3d]:is([data-efectos="todos"], [data-efectos="esenciales"]) {
@@ -15142,6 +15136,31 @@ html[data-portada3d][data-efectos="todos"] .pag-login .escena::before { animatio
 @keyframes lo-saluda { from { transform: translateX(calc(var(--w) * -7)); } to { transform: translateX(calc(var(--w) * -15)); } }
 @keyframes lo-tapa { from { transform: translateX(calc(var(--w) * -2)); } to { transform: translateX(calc(var(--w) * -6)); } }
 @keyframes lo-parpadea { 0% { transform: none; } 60% { transform: translateX(calc(var(--w) * -1)); } 63% { transform: none; } }
+@media (min-width: 920px) and (min-height: 600px) and (max-aspect-ratio: 3/2) { html[data-portada3d] body.pag-login > .escena::before { background-position: 80% 100%; } }
+
+/* 506 · El portón se abre: el valle, las dos hojas y el marco, en el mismo sitio que la foto cerrada (porton.js). Dónde caen las hojas lo dice valle3d/porton.py. */
+.pt { --pt-an: 920; --pt-al: 720; --pt-x: 31.522; --pt-y: 64.861; --pt-w: 38.804; --pt-h: 27.778; --pt-valle: url("foto-entrada-alta-dia.webp"); --pt-hojas: url("porton-hojas-alta-dia.webp"); --pt-marco: url("porton-marco-alta-dia.webp"); position: absolute; opacity: 0; pointer-events: none; }
+html[data-cielo="noche"] .pt { --pt-valle: url("foto-entrada-alta-noche.webp"); --pt-hojas: url("porton-hojas-alta-noche.webp"); --pt-marco: url("porton-marco-alta-noche.webp"); }
+html:is([data-cielo="atardecer"], [data-cielo="amanecer"]) .pt { --pt-valle: url("foto-entrada-alta-tarde.webp"); --pt-hojas: url("porton-hojas-alta-tarde.webp"); --pt-marco: url("porton-marco-alta-tarde.webp"); }
+@media (min-width: 920px) and (min-height: 600px) {
+  .pt { --pt-an: 1760; --pt-al: 990; --pt-x: 27.614; --pt-y: 70.505; --pt-w: 24.545; --pt-h: 24.343; --pt-valle: url("foto-entrada-dia.webp"); --pt-hojas: url("porton-hojas-dia.webp"); --pt-marco: url("porton-marco-dia.webp"); }
+  html[data-cielo="noche"] .pt { --pt-valle: url("foto-entrada-noche.webp"); --pt-hojas: url("porton-hojas-noche.webp"); --pt-marco: url("porton-marco-noche.webp"); }
+  html:is([data-cielo="atardecer"], [data-cielo="amanecer"]) .pt { --pt-valle: url("foto-entrada-tarde.webp"); --pt-hojas: url("porton-hojas-tarde.webp"); --pt-marco: url("porton-marco-tarde.webp"); }
+}
+.pt :is(div, i) { position: absolute; inset: 0; }
+.pt i { background: 0 0 / 100% 100% no-repeat; }
+.pt .pt-fondo { background-image: var(--pt-valle); }
+.pt .pt-marco { background-image: var(--pt-marco); }
+.pt .pt-hoja { inset: auto; left: calc(var(--pt-x) * 1%); top: calc(var(--pt-y) * 1%); width: calc(var(--pt-w) * .5%); height: calc(var(--pt-h) * 1%); background: var(--pt-hojas) 0 0 / 200% 100% no-repeat; transform-origin: 0 50%; }
+.pt .pt-hoja + .pt-hoja { left: calc((var(--pt-x) + var(--pt-w) / 2) * 1%); background-position: 100% 0; transform-origin: 100% 50%; }
+html[data-abre] {
+  overflow: hidden;
+  & .pt { opacity: 1; }
+  & .pt :is(.pt-fondo, .pt-porton, .pt-hoja) { will-change: transform; }
+  & body.pag-login { overflow: clip; }
+  & .pag-login .escena { overflow: visible; }
+  & .pag-login .escena::before { visibility: hidden; }
+}
 
 /* 448 · El almanaque, con cada fiesta fotografiada en el valle. En el monitor la foto manda: ocupa el alto y la fecha y el relato van sobre ella. */
 .foto-fiesta-nuevo { background-color: #26304f; background-image: url("foto-fiesta-nuevo.webp"); }
@@ -16577,7 +16596,7 @@ html[data-efectos="ninguno"] .cm-llegada { transition:none; }
 .pu-fondo, .pu-encendida { background-size: 100% 100%; }
 .pu-f { background-size: 100% 300%; background-repeat: no-repeat; }
 [data-luz="tarde"] .pu-f { background-position: 0 50%; }
-[data-luz="noche"] .pu-f { background-position: 0 100%; }
+[data-luz="noche"] .pu-f { background-position: 0 84%; }
 [data-luz="lluvia"] :is(.pu-f, .pu-cartel) { filter: saturate(.84) brightness(.93); }
 [data-luz="noche"][data-luces="no"] :is(.pu-f, .pu-cartel), [data-luz="noche"] .pu-cartel { filter: brightness(.82); }
 [data-luz="dia"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-dia.webp"); } [data-luz="tarde"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-tarde.webp"); } [data-luz="noche"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-noche.webp"); } [data-luz="lluvia"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-lluvia.webp"); }

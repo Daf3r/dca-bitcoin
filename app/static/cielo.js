@@ -1670,6 +1670,11 @@
   }
   function diaReal() { const f = diaTemporal; diaTemporal = null; try { return dia(); } finally { diaTemporal = f; } }
   aplicar();
+  // (506) La entrada: su foto se pide ya, sin esperar a la hoja de estilos (la misma dirección y los mismos cortes que en styles.css, «447»).
+  if (raiz.hasAttribute?.('data-portada3d')) {
+    const cual = { dia: 'dia', noche: 'noche' }[raiz.dataset.cielo] ?? 'tarde', ancha = matchMedia('(min-width: 920px) and (min-height: 600px)').matches;
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', fetchPriority: 'high', href: `/foto-porton-${ancha ? '' : 'alta-'}${cual}.webp${new URL(document.currentScript.src).search}` }));
+  }
   // Alinear el siguiente paso al minuto 0, 5, 10… evita arrastrar hasta
   // cinco minutos la fiesta anterior si la ventana se abrió a las 23:59.
   function siguientePaso() {
