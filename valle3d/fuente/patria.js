@@ -121,7 +121,7 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
   // ── El relevo del 14 ──
   /** Los cuatro puestos, en metros de la vuelta, los dos en lo recto (en la curva no se dan la cara), y quiénes corren. Son cinco: así a cada vuelta le toca a otro cada tramo. */
   const PUESTOS = [3.3, 9.3, RECTA + CURVA + 3.3, RECTA + CURVA + 9.3], CORREN = ['cartero', 'osezna', 'maestra', 'osezno', 'panadera'], PASA = 2.1, VEL = 2.7;
-  const alto = (q) => de[q].alto / 100, POSES = new Map(), poses = (a, b) => { const k = `${a} ${b}`; if (!POSES.has(k)) POSES.set(k, ALTURAS(alto(a), alto(b)).map((m, i) => tiende(alto(i ? b : a), m))); return POSES.get(k); };
+  const alto = (q) => de[q].alto / 100, POSES = new Map(), poses = (a, b) => { const k = `${a} ${b} ${alto(a)} ${alto(b)}`; if (!POSES.has(k)) POSES.set(k, ALTURAS(alto(a), alto(b)).map((m, i) => tiende(alto(i ? b : a), m))); return POSES.get(k); };
   /** Lo que mide el encuentro de dos: cuánto queda cada quien del otro, a lo largo y a lo ancho, para que las dos patitas caigan en el mismo mango. */
   const LADO = -6, FRENTE = 4, junto = (a, b) => { const [d, p] = poses(a, b); return [alto(a) * (d.en[2] + FRENTE) + alto(b) * (p.en[2] + FRENTE), alto(a) * (d.en[0] + LADO) + alto(b) * (p.en[0] + LADO)]; };
   const n = PUESTOS.length, dist = (j) => (j + 1 < n ? PUESTOS[j + 1] - PUESTOS[j] : VUELTA - PUESTOS[n - 1] + PUESTOS[0]);
@@ -169,15 +169,16 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
   }
 
   // ── El desfile del 15 ──
-  /** `FORMAN`, lo que esperan formados mientras llegan todos; `SALE`, dónde: ahí nadie se estorba al llegar ni al irse. `ACABA`, a las 11:50 y pico, ya otra vez en su sitio. */
-  const PASO = 1.15, COMPAS = 9, FORMAN = 15, SALE = 29, ACABA = 42620;
+  /** `FORMAN`, lo que esperan formados mientras llegan todos; `sale`, dónde: ahí nadie se estorba al llegar ni al irse (570: desde 2032 los chicos ya ocupan como los grandes, y es en otra punta). `ACABA`, a las 11:50 y pico, ya otra vez en su sitio. */
+  const PASO = 1.15, COMPAS = 9, FORMAN = 15, ACABA = 42620, sale = () => { const a = de.redoblante.alto; return a > 3.12 ? 21.6 : a > 3.06 ? 1.8 : 29; };
   /** Primero se forman, parados; y arrancan todos a la vez. Al abrir la app ya van andando (`corre`). */
   let vueltas = 1e6, yaNo = false;
   const cuenta = (t, T) => { vueltas = yaNo ? 0 : Math.max(0, floor(((ACABA - reloj(T) + t - FORMAN - 1.4) * PASO) / VUELTA)); }; // las que caben enteras antes de acabar
   const metros = (t) => { const u = Math.max(0, t - FORMAN), M = vueltas * VUELTA, r = M / PASO + 1.4 - u, k = 1.4; return M <= 0 || !u ? 0 : r <= 0 ? M : r < k ? M - (PASO * r * r) / (2 * k) : PASO * (u < k ? (u * u) / (2 * k) : u - k / 2); };
   const marcha = (t) => tope((metros(t + 0.05) - metros(t - 0.05)) / 0.1 / PASO);
-  const en = (i) => (t) => SALE + metros(t) - i;
-  const fila = (i, w, zancada, hace) => (t, s, T0) => { cuenta(t, T0); return { ...anda(s, en(i)(t), w, zancada), anda: marcha(t), propio: true, ...hace(t, s) }; };
+  const en = (i) => (t) => sale() + metros(t) - i;
+  // La zancada de los chicos va con su talla de ese día (570).
+  const fila = (i, w, zancada, hace) => (t, s, T0) => { cuenta(t, T0); return { ...anda(s, en(i)(t), w, zancada < 1 ? zancada * s.alto : zancada), anda: marcha(t), propio: true, ...hace(t, s) }; };
   const mira = (t, f) => 0.24 * sin(t * 0.37 + f);
   /** El número del bastón: molinete, lo lanza, lo atrapa y sigue a paso firme. */
   const VUELO = [4.3, 5.55], num = (t) => { const u = ciclo(t, COMPAS), gira = entre(u, 0.2, 0.9, 3.4, 3.9), tira = entre(u, 3.4, VUELO[0], VUELO[0] + 0.2, 4.95), coge = entre(u, 4.9, VUELO[1], VUELO[1] + 0.1, 6.2); return { u, gira, tira, coge }; };
@@ -189,8 +190,8 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
   const bombea = (t) => { const g = (h) => { const w = ciclo(t * (PASO / 2.0) * 2 + h, 2) / 2; return paso(0, 0.42, w) * (1 - paso(0.5, 0.94, w)); }; return [0, 1].map((h) => [PEGA, MAZO, g(h)]); };
   const FILA = {
     volcanena: fila(0, 0, 1.95, (t) => ({ manos: [{ capas: [[CINTURA, 1]] }, ASTA], mece: 0.15 * sin(t * 1.8), cielo: 0.06 })),
-    cachiporrista: fila(3, 1.08, 1.4, cachiporrista(1, 0)), companera: fila(3, -1.08, 1.4, cachiporrista(0, 1.3)),
-    redoblante: fila(5.4, 0, 1.45, (t) => ({ manos: redobla(t), gira: mira(t, 2), mece: 0.3 * sin(t * 2.7) })),
+    cachiporrista: fila(3, 1.08, 0.55, cachiporrista(1, 0)), companera: fila(3, -1.08, 0.55, cachiporrista(0, 1.3)),
+    redoblante: fila(5.4, 0, 0.55, (t) => ({ manos: redobla(t), gira: mira(t, 2), mece: 0.3 * sin(t * 2.7) })),
     bombo: fila(8.4, 0, 2.0, (t) => ({ manos: bombea(t), gira: mira(t, 4), mece: 0.3 * sin(t * 1.8) })),
     nahuizalca: fila(11.4, 1.3, 1.95, (t) => ({ manos: [CANASTO, CANASTO], gira: mira(t, 5), mece: 0.45 * sin(t * 1.8) })),
     campesino: fila(11.4, -1.3, 1.95, (t) => { const k = entre(ciclo(t, 11), 2, 2.8, 7, 7.8); return { manos: [MATATA, { capas: [[V.reposa, 0.5 * (1 - k)], [ALTA, k * (0.8 + 0.2 * sin(t * 5))]] }], gira: mira(t, 6), mece: 0.3 * sin(t * 1.8) }; }),
@@ -229,7 +230,7 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
   const nombra = () => { for (const [q, n1] of Object.entries(NOMBRES)) if (de[q]) de[q].nombre = n1; };
   /** Los que esperan, al acabar, a que los de adelante despejen el paso; las baquetas, quietas. */
   const QUEDAN = ['redoblante', 'bombo', 'nahuizalca', 'campesino'], REPOSO = { redoblante: { manos: [V.palillo, V.palillo] }, bombo: { manos: [MAZO, MAZO] } };
-  const DE_CASA = ['osezna', 'osezno', 'cartero', 'maestra', 'panadera', 'globero', 'abuela'];
+  const DE_CASA = ['osezna', 'cartero', 'panadera', 'osezno', 'maestra', 'globero', 'abuela'];
   const AFINA = [-38.8, 97.9, 0.3, (t) => { const k = entre(ciclo(t, 20), 9, 9.8, 15, 15.8); return { toca: k > 0.02 ? 0 : 1, afina: k, mece: 0.5 * sin(t * 1.6) * (1 - k) }; }];
   const cuelga = (q, k, hace) => { const o = de[q][k] ??= hace(); if (!o.parent) de[q].obj.add(o); if (!cosas.has(`${k} ${q}`)) cosas.set(`${k} ${q}`, o); return o; };
   const aplaude = (f) => (t) => { const u = ciclo(t + f, 13), a = 1 - entre(u, 8.6, 9.2, 11.8, 12.4), p = 0.24 + 0.24 * sin(t * 7 + f), m = { capas: [[V.reposa, 0.7 * (1 - a)], [V.junta, a], [V.abre, a * p]] }; return { manos: [m, { capas: [...m.capas, [ALTA, (1 - a) * (0.8 + 0.2 * sin(t * 5))]] }], mece: 0.4 * sin(t * 1.8 + f), gira: 0.4 * sin(t * 0.3 + f), propio: true }; };

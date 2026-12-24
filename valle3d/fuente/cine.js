@@ -224,7 +224,9 @@ const BOCADO = 6.4;
 /** @param {{ pieza: any, lleva: any }} con lo que presta momentos.js */
 export function cine({ pieza, lleva }) {
   /** Atrás del proyector, de cara al lente: la patita va en la manivela y da vueltas con ella. */
-  const s0 = sin(RUMBO), c0 = cos(RUMBO), ATRAS = 1.62, OPERA = [PROYECTOR[0] - s0 * ATRAS - c0 * 0.36, PROYECTOR[1] - c0 * ATRAS + s0 * 0.36], ALTO = 2.65, MAIZ = {};
+  const s0 = sin(RUMBO), c0 = cos(RUMBO), MAIZ = {};
+  /** Dónde se para, según lo que mida ese día (570): la manivela no se mueve. */
+  const puesto = (alto) => { const atras = 0.889 + 0.276 * alto, lado = 0.174 * alto - 0.101; return [PROYECTOR[0] - s0 * atras - c0 * lado, PROYECTOR[1] - c0 * atras + s0 * lado]; };
   return {
     cine: (dato) => {
       const peli = dato ? JSON.parse(dato) : null, en = (t) => ciclo(t, PELI), gusta = (u) => (peli ? entre(u, 26, 26.8, 31.6, 32.8) : 0);
@@ -240,12 +242,12 @@ export function cine({ pieza, lleva }) {
         const una = MAIZ[s.quien]; if (una) una.visible = u > 1.1 && u < 2.25;
         return { propio: true, manos: [V.cuna, derecha], cielo: sigue(en(t)) * (1 - 0.5 * boca), mece: mece(t, f, k), gira: 0.06 * sin(t * 0.31 + f), baja: 0.05 * mastica * (1 + sin(t * 12)) };
       };
-      const opera = (_u, _s, t) => { const w = -t * VUELTA * 2, r = (BRAZO * 100) / ALTO; return { manos: [V.reposa, { en: [17.4 + cos(w) * r, (GIRA[1] * 100) / ALTO + 2.4 + sin(w) * r, 27.6], dedos: [-0.2, 0.2, 0.95], palma: [-0.6, -0.7, 0.2], polo: [40, 22, 4] }], cielo: 0.06, mece: 0.2 * sin(t * 1.9), gira: 0.1 + 0.1 * sin(t * 0.4) }; };
+      const opera = (_u, s, t) => { const w = -t * VUELTA * 2, r = (BRAZO * 100) / s.alto; [s.obj.position.x, s.obj.position.z] = puesto(s.alto); return { manos: [V.reposa, { en: [17.4 + cos(w) * r, (GIRA[1] * 100) / s.alto + 2.4 + sin(w) * r, 27.6], dedos: [-0.2, 0.2, 0.95], palma: [-0.6, -0.7, 0.2], polo: [40, 22, 4] }], cielo: 0.06, mece: 0.2 * sin(t * 1.9), gira: 0.1 + 0.1 * sin(t * 0.4) }; };
       return {
         luz: [-33.2, 3.6, 101.8, 11],
         estan: {
           panadera: [-42.2, 102.9, 2.3, mira(8.4)], abuela: [-39.6, 104.5, 2.55, mira(5)], osezna: [-37.2, 105.6, 2.75, come(3)], cartero: [-34.7, 106, 2.95, mira(7)],
-          maestra: [-32, 106, -3.05, mira(1.4)], osezno: [...OPERA, RUMBO, opera], globero: [-23.3, 104.5, -2.15, come(0)],
+          maestra: [-32, 106, -3.05, mira(1.4)], osezno: [...puesto(2.65), RUMBO, opera], globero: [-23.3, 104.5, -2.15, come(0)],
         },
         lleva: () => ['osezna', 'globero'].flatMap((q) => [lleva(q, 'cartucho', 0, cartucho, V.cuna), (MAIZ[q] = lleva(q, 'palomita', 1, palomita, V.bocado))]),
         saca: () => [pieza(`sabana ${dato ?? ''}`, () => sabana(peli), SABANA[0], PISO, SABANA[1]), pieza('proyector', proyector, PROYECTOR[0], PISO, PROYECTOR[1], RUMBO)],

@@ -34,6 +34,8 @@ Fuentes: [1] [Trajes típicos](https://www.elsalvador.com/entretenimiento/arte-y
 - **Las cachiporristas** hacen el molinete por fuera, lejos de su cara y de su compañera; lanzan el bastón, lo siguen con la mirada y lo atrapan.
 - **Se cambian en casa**: los que se van y los que llegan vestidos no caben a la vez por las dos salidas de la plaza (se probó, y se encimaban). Por eso desde las 6:40 se van yendo a vestir (`visten`,
   `vistiendose`) y desde las 11:51 vuelven con la ropa de siempre: primero se van los de adelante y, tres minutos después, la banda y los dos de atrás (`guardan`; todos a la vez, se encimaban en la salida). Al llegar se forman, y arrancan todos juntos. El desfile da las vueltas enteras que caben y acaba formado en el mismo sitio.
+- **Los chicos crecen** [570]: la osezna, su compañera y el redoblante van de la talla de ese día (`escuela-3d.js: LLEVA`), y su paso también. Desde 2032 ya ocupan como los grandes, y la fila se forma
+  en otra punta de la vuelta (`patria.js: sale`), donde siguen sin encimarse. La cadena entera del 15, medida con las tallas de 2026 a 2040: `--talla 2035-09-15 --seguidos 15 patria visten vistiendose desfile guardan vistiendose visten patria`.
 
 Cada traje es un invitado, como María y José en la posada: el vecino queda en casa mientras tanto. No se tocó el motor común.
 

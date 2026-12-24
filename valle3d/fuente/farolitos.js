@@ -247,11 +247,12 @@ export function farolitos({ pieza, lleva, de }) {
     const v = 1.05, r = t * v - i * 4.2, d = ((r % LARGO) + LARGO) % LARGO, p = RONDA.getPointAt(d / LARGO), q = RONDA.getTangentAt(d / LARGO), mira = 0.5 + 0.5 * sin(t * 0.33 + i * 2);
     s.obj.position.set(p.x, PISO, p.z);
     s.obj.rotation.y = Math.atan2(q.x, q.z);
-    return { anda: 1, zanco: r / zancada, manos: [null, V.vara], gira: 0.3 * sin(t * 0.41 + i * 1.7), cielo: 0.2 * mira };
+    return { anda: 1, zanco: r / (zancada * s.crecio), manos: [null, V.vara], gira: 0.3 * sin(t * 0.41 + i * 1.7), cielo: 0.2 * mira };
   };
   /** Toma la casita, la alza para verla y la deja otra vez en la punta de la estrella. */
   const toma = (u) => entre(u, 3, 3.9, 9, 9.9), alza = (u) => entre(u, 4.1, 5.2, 7.6, 8.8);
-  const osezno = (t) => {
+  const osezno = (t, s) => {
+    s.obj.position.x = EL[0] + MANO * (1 - s.crecio); // (570) crece: se arrima según su talla
     const u = ciclo(t, ACOMODA), k = toma(u), a = alza(u), alegre = entre(u, 10.6, 11.2, 13.4, 14.2), m = { capas: [[V.reposa, 0.7 * (1 - k)], [AL_SUELO, k], [ALZADA, a], [V.junta, 0.75 * alegre], [V.abre, 0.22 * alegre * (0.5 + 0.5 * sin(t * 5.2))]] };
     return { propio: true, manos: [m, m], baja: 0.65 * k * (1 - a) + 0.12 * a, cielo: 0.05, brinca: u > 11 && u < 12.6 ? ((u - 11) % 0.8) / 0.8 : 0, mece: 0.3 * sin(t * 1.4) * (1 - k), gira: 0.35 * alegre };
   };

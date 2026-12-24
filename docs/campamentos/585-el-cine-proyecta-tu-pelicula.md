@@ -27,4 +27,6 @@ Dura 40 segundos y vuelve a empezar, según el reloj:
 - La sábana es más grande y está más alta: antes las cabezas tapaban la orilla de abajo. La cámara se acerca (`MIRADOR_CINE`).
 - El globero está a la derecha del todo: más adentro, en la portada quedaba encima del osezno.
 
+- **El osezno crece** [570] y la manivela no: se para según lo que mida ese día (`cine.js: puesto`), y la patita sigue en su sitio.
+
 En la app: `libro.dia` = `2027-01-16` y `libro.hora` = `20`. Pruebas: `noche_de_cine.mjs`, `movimiento.mjs --fino cine`, `--llega cine` y `--seguidos 30 pupusas cine fresca`; con libro, `cine='{"a":[…],"c":3}'`.
