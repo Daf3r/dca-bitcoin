@@ -22,7 +22,8 @@ El Cipitío de la tradición tiene los pies al revés, y eso se cuenta en «Las 
 
 ## Qué se ve (`valle3d/fuente/cuentos.js`)
 Una página dura 32 segundos.
-- **El dibujo**: 190 luciérnagas andan sueltas sobre la rueda; cuando la maestra levanta la vista del libro, se juntan sobre la copa de la ceiba y dibujan al personaje de esa noche. Son 26 dibujos y una sola llamada.
+- **El dibujo**: 190 luciérnagas andan sueltas sobre la rueda; cuando la maestra levanta la vista del libro, se juntan sobre la copa de la ceiba y dibujan al personaje de esa noche. Son 26 dibujos y una sola llamada. Van contra la copa y el cielo: más abajo, los tejados con luz se comían la mitad.
+- **La maestra lleva un solo libro**, el del cuento. Quien recibe algo con `lleva(…, 'libro', …)` no lleva `suyo: true`: su libro de siempre se quedaba abierto debajo.
 - **El Cipitío** (`ropa-cuento.js`): sombrerote de palma con la orilla roja, pañuelo, camisa que no le alcanza y descalzo. Se asoma dos veces, de brinquitos, pide silencio y se ríe tapándose la boca. Escondido, el sombrero le sobresale por los dos lados del tronco.
   La osezna oye algo y voltea justo cuando ya no hay nadie.
 - **La rueda** se abrió: antes los oseznos tapaban a la abuela y al cartero. Los dos están en su petate, y la abuela se queda del lado de donde viene (las pupusas), para no cruzar la plaza saludando con la copa en la mano.

@@ -59,8 +59,8 @@ function puntos(cual, N) {
   while (r.length < N) r.push(r[r.length - 7].clone());
   return r;
 }
-/** Dónde se dibuja, y de qué tamaño: encima de la rueda, contra la copa de la ceiba, que es lo más oscuro que hay detrás. */
-const AIRE = [-36.7, 7.7, 102.6], TALLA = 1.95;
+/** Dónde se dibuja, y de qué tamaño: sobre la copa de la ceiba y el cielo, que es lo más oscuro que hay detrás. Más abajo, los tejados con luz se comen el dibujo. */
+const AIRE = [-36.9, 9.3, 102.6], TALLA = 1.95;
 /** Las luciérnagas: andan sueltas sobre la rueda y, cuando `junta` sube, cada una va a su sitio del dibujo. Una llamada. */
 function luces(cual, junta) {
   const N = 190, az = semilla(77), en = puntos(cual, N), g = new T.BufferGeometry(), a = new Float32Array(N * 3), k = new Float32Array(N * 4);
@@ -133,7 +133,7 @@ export function cuentos({ pieza, lleva, copas }) {
       return {
         luz: [-34.6, 2.6, 104.4, 8],
         estan: {
-          maestra: [-34.6, 101.5, 0, maestra, { suyo: true }],
+          maestra: [-34.6, 101.5, 0, maestra],
           // La osezna oye algo detrás y voltea hacia la ceiba. Ya no hay nadie: solo un sombrero.
           osezna: [-37.5, 104.6, 0.72, oye(0, (u) => ({ gira: 0.95 * entre(u, 23.4, 24.2, 27, 28), ...(u > 23 && u < 28.4 ? { mece: 0, cielo: 0.1 } : {}) }))],
           osezno: [-31.7, 104.6, -0.72, oye(1, (u) => { const k = entre(u, 13.4, 14.2, 17.4, 18.4); return { manos: [V.junta, [V.junta, V.senala, k]], brinca: u > 12.4 && u < 13.2 ? (u - 12.4) / 0.8 : 0 }; })],

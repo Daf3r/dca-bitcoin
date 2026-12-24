@@ -7,7 +7,9 @@ import { cuentoDe, TITULOS } from '../app/static/noches-de-cuento.js';
 import { comprobarToque, pagina, servidor } from './segunda_base.mjs';
 
 // Los títulos, los textos y lo que dibujan las luciérnagas van en tres archivos y en el mismo orden.
-const figuras = [...fs.readFileSync(new URL('../valle3d/fuente/cuentos.js', import.meta.url), 'utf8').matchAll(/^ {2}\/\* (\S+) +\*\/ \[/gm)].map((m) => m[1]);
+const escena = fs.readFileSync(new URL('../valle3d/fuente/cuentos.js', import.meta.url), 'utf8');
+assert.doesNotMatch(escena, /maestra: \[[^\n]*suyo: true/, 'lleva el libro del cuento: el suyo de siempre se guarda, o se ven dos');
+const figuras = [...escena.matchAll(/^ {2}\/\* (\S+) +\*\/ \[/gm)].map((m) => m[1]);
 assert.equal(figuras.length, TITULOS.length);
 for (const [figura, palabra] of [['conejo', 'conejo'], ['tren', 'tren'], ['ceiba', 'ceiba'], ['cerro', 'cerro'], ['botón', 'botón'], ['caracol', 'caracol']]) assert.match(TITULOS[figuras.indexOf(figura)], new RegExp(palabra), figura);
 
