@@ -15114,9 +15114,9 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 }
 #d-recorrido button:focus-visible { outline: 3px solid #ffd58c; outline-offset: 2px; }
 @media (hover: hover) { .rv-barra button[aria-pressed="false"]:hover { background: #ffffff14; color: #fff; } }
-/* En el teléfono son siete: cada uno con su dibujo, y el nombre solo en el elegido, que se abre para que quepa con cualquier letra. */
+/* En el teléfono son ocho: cada uno con su dibujo, y el nombre solo en el elegido, que se abre para que quepa con cualquier letra. */
 @media (max-width: 480px) {
-  .rv-barra { display: flex; }
+  .rv-barra { display: flex; gap: 0; padding: 6px 5px; }
   .rv-barra button { flex: 1 1 0; }
   .rv-barra button[aria-pressed="true"] { flex-grow: 1.9; }
   .rv-barra button[aria-pressed="false"] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -23,6 +23,10 @@ export const SALIDAS = [
 ];
 /** De la plaza al muelle se va por el prado, se cruza el puentecito y se da la vuelta por la orilla. */
 const PRADO = { x: -16.6, z: 105.2, sigue: [[-10, 106], [0, 105.4], [10, 104.9], [20, 105.4], [32, 104], [41, 103], [43.4, PUENTE.z], [45.5, PUENTE.z], [48.7, PUENTE.z], [50.8, PUENTE.z], [51.4, 98.8], [50.2, 95.4], [47.6, 95.2], [MUELLE.x, 95.4]] };
+/** (570) A la escuela se sube por la loma, entre la librería y el sendero. */
+const LOMA = { x: -16, z: 100.4, sigue: [[-15, 96.6], [-13.4, 92.4], [-11.4, 88.4], [-9.6, 85.6]] };
+/** Por cuál de los dos se llega a ese punto, si está fuera de la plaza. */
+const porFuera = ([x, z]) => (x <= -15.5 ? null : x < 3 && z < 99 ? LOMA : PRADO);
 const casilla = (x, z) => tope(Math.round((x - X0) / C), 0, NX - 1) + NX * tope(Math.round((z - Z0) / C), 0, NZ - 1);
 const enPlaza = (x, z) => {
   let si = false;
@@ -103,18 +107,18 @@ function busca(M, [ax, az], [bx, bz]) {
   for (let i = 0; i < P.length - 1; ) { let j = P.length - 1; while (j > i + 1 && !libre(P[i], P[j])) j--; S.push(P[j]); i = j; }
   return S;
 }
-/** De un sitio a otro, estén donde estén: dentro de la plaza, en el muelle o detrás de las casas (`salida`). */
-/** Entre qué recodos del camino del prado está ese punto: cuántos deja del lado de la plaza. */
-const recodo = (p) => {
-  const L = [[PRADO.x, PRADO.z], ...PRADO.sigue];
+/** Entre qué recodos de ese camino (el del prado o el de la loma) está el punto: cuántos deja del lado de la plaza. */
+const recodo = (p, V) => {
+  const L = [[V.x, V.z], ...V.sigue];
   let mejor = 1e9, n = 0;
   for (let i = 1; i < L.length; i++) { const [a, b] = L[i - 1], [c, d] = L[i], k = tope(((p[0] - a) * (c - a) + (p[1] - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)), l = hypot(p[0] - mezcla(a, c, k), p[1] - mezcla(b, d, k)); if (l < mejor - 0.01) { mejor = l; n = Math.min(k > 0.98 ? i : i - 1, L.length - 2); } }
   return n;
 };
+/** De un sitio a otro, estén donde estén: dentro de la plaza, en el muelle, en la escuela o detrás de las casas (`salida`). */
 export function ruta(M, de, a, { entra = null, sale = null } = {}) {
-  // Quien ya va por el prado sigue desde donde está: solo le quedan los recodos que tiene delante.
-  const cabo = (p, s) => (s ? [[s.x, s.z], ...s.sigue] : p[0] > -15.5 ? [[PRADO.x, PRADO.z], ...PRADO.sigue.slice(0, recodo(p)), p] : [p]), A = cabo(de, entra), B = cabo(a, sale);
-  if (de[0] > -15.5 && a[0] > -15.5 && !entra && !sale) { const i = recodo(de), j = recodo(a); return [de, ...(i > j ? PRADO.sigue.slice(j, i).reverse() : PRADO.sigue.slice(i, j)), a]; }
+  // Quien ya va por el prado o por la loma sigue desde donde está: solo le quedan los recodos que tiene delante.
+  const V = porFuera(de), U = porFuera(a), cabo = (p, s, W) => (s ? [[s.x, s.z], ...s.sigue] : W ? [[W.x, W.z], ...W.sigue.slice(0, recodo(p, W)), p] : [p]), A = cabo(de, entra, V), B = cabo(a, sale, U);
+  if (V && V === U && !entra && !sale) { const i = recodo(de, V), j = recodo(a, V); return [de, ...(i > j ? V.sigue.slice(j, i).reverse() : V.sigue.slice(i, j)), a]; }
   return [...A.slice(1).reverse(), ...busca(M, A[0], B[0]), ...B.slice(1)];
 }
 export const largoDe = (P) => P.reduce((l, p, i) => l + (i ? hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), 0);

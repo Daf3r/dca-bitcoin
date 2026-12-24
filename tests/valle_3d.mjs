@@ -136,7 +136,7 @@ async function losVecinos(b) {
     const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { navidad: true } });
     let t = 40, anduvo = 0;
     v.cuadro({ t, horas: ['dia'] });
-    for (const [turno, dura] of [['manana', 20], ['posada', 22], ['nb-cena', 22], ['nb-misa', 24], ['', 24], ['tp-lluvia', 20], ['tarde', 2], ['nb-cena', 24]]) {
+    for (const [turno, dura] of [['manana', 20], ['posada', 22], ['nb-cena', 22], ['nb-misa', 24], ['', 24], ['tp-lluvia', 20], ['tarde', 2], ['nb-cena', 24], ['mide', 34], ['pinta', 24], ['', 26]]) {
       v.ponDia({ navidad: true, turno, apie: true });
       let antes = null;
       for (let i = 0; i <= dura * 10; i++, t += 0.1) {

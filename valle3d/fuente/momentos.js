@@ -11,6 +11,7 @@ import { TOMA } from './gestos.js';
 import { delAnio, MOMENTO_ANO } from './guiones.js';
 import { juntos } from './juntos.js';
 import { ARBOL, NACE } from './navidad.js';
+import { patio } from './patio.js';
 import { PISO } from './pueblo.js';
 import { chubasco } from './tormenta.js';
 import { mezcla, paso, tope } from './util.js';
@@ -21,7 +22,7 @@ const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#4a97ea', V 
 export const MOMENTO = {
   'tp-posada': 'posada', posada: 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde',
   'nb-tamales': 'tamales', 'nb-compras': 'compras', 'f31-limpia': 'limpia', 'f31-foto': 'retrato', 'n25-polvora': 'limpia', 'e1-barre': 'limpia', 'n25-estrena': 'estrena', 'n25-recalentado': 'recalentado', 'e6-guarda': 'guarda',
-  fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', ...MOMENTO_ANO,
+  mide: 'mide', pinta: 'pinta', fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', ...MOMENTO_ANO,
 };
 const curva = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 /** Hasta dónde llega lo que se repite: [cuánto lleva del ciclo, en qué vuelta va]. */
@@ -31,8 +32,9 @@ const ARRIBA = new Set(['guia', 'camisita', 'chiquitin', 'tu']);
 /** Lo que vuela o rueda lo lleva su dueño: sale cuando ya llegaron todos. Lo demás crece en su sitio en cuanto queda libre. */
 const SUELTAS = /^(sábana|carta suelta|pelota|piscucha|hilo|agua|papelillos|voladores|ondas|petalos|luciernagas|trompos|fuente)/;
 
-/** @param {any} gente lo que devuelve `vida()` @param {(t: number) => number} reloj los segundos desde las doce de la noche, negativos antes */
-export function momentos(gente, foto = false, reloj = (t) => t) {
+/** @param {any} gente lo que devuelve `vida()` @param {(t: number) => number} reloj los segundos desde las doce de la noche, negativos antes
+ * @param {() => { hoy: string, hora: number }} hoy qué día es en el valle */
+export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ hoy: '2026-12-24', hora: 12 })) {
   const G = new T.Group(), de = Object.fromEntries(gente.todos.map((s) => [s.quien, s])), chis = chisporroteo(5), luz = new T.Vector4(0, -99, 0, 1), cosas = new Map(), enMano = new Map(), brasas = [], duenos = new Map();
   G.add(chis);
   /** Un enser de la plaza: se arma la primera vez y luego se enseña o se guarda. */
@@ -197,6 +199,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   GUION.voceador = voceador({ pieza, lleva }, PISO);
   GUION.chubasco = chubasco({ pieza, lleva, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, cosas }, PISO);
   GUION.retrato = fotoDeAno({ pieza });
+  Object.assign(GUION, patio({ pieza, lleva, hoy }));
   GUION.finde = finDeAno({ pieza, lleva, chispa, conChispa, abraza, brasas, reloj });
   Object.assign(GUION, delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, chispa, copas, mano, brinda, canta, pasa, barre, cosas, de, LARGO, RUTA, MESA, puertaDeLaIglesia: () => pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2), extra: (o) => G.add(o) }));
   /** Los de la pelota: la esperan con los brazos abiertos y la empujan. */
@@ -283,21 +286,21 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
     const vieja = ahora ?? { guion: { estan: {} }, cosas: [], manos: [], nace: t }, nueva = arma(k), prisa = k === 'meta';
     nueva.nace = foto ? 0 : t;
     const nuevas = nueva.cosas.filter((o) => !vieja.cosas.includes(o) || SUELTAS.test(nombreDe(o))), viejas = vieja.cosas.filter((o) => !nueva.cosas.includes(o)), pisan = [...viejas, ...nueva.cosas].filter((o) => !SUELTAS.test(nombreDe(o))).map(huella).filter(Boolean);
-    const M = mapa([...pisan, ...(enNavidad ? [[NACE[0], NACE[1], 2.1], ...(mags ?? []).filter((m) => m.visible).map((m) => [m.position.x, m.position.z, 0.6])] : [])]), van = [];
+    const M = mapa([...pisan, ...(enNavidad ? [[NACE[0], NACE[1], 2.1], ...(mags ?? []).filter((m) => m.visible).map((m) => [m.position.x, m.position.z, 0.6])] : [])]), van = [], quedan = []; // los que se van a otra cosa y los que siguen en lo suyo: también a esos se les rodea
     for (const s of gente.todos) {
       if (ARRIBA.has(s.quien)) continue;
       // Lo que venía haciendo: su papel de antes, lo de siempre si aún no ha tenido otro, o nada si no estaba (los invitados, como María y José).
       const antes = s.papel === undefined ? papel(s, vieja) : s.papel, a = antes && s.obj.visible ? { ...antes, hace: s.papel === undefined ? antes.hace : s.hace } : null, b = papel(s, nueva);
       s.papel = b;
       if (!a && !b) continue;
-      if (a?.deSiempre && b?.deSiempre && !viaje) { s.hace = b.hace; continue; } // sigue en lo suyo
+      if (a?.deSiempre && b?.deSiempre && !viaje) { s.hace = b.hace; if (s.obj.visible) quedan.push({ s, b, t0: t, T: t }); continue; } // sigue en lo suyo
       van.push({ s, a, b, t0: t, T: t, saludos: [], lleva: nueva.manos.filter((o) => dueno(o) === s), deja: vieja.manos.filter((o) => dueno(o) === s) });
     }
     for (const v of van) { v.de = v.a && sitioEn(v.s, v.a, t + 1); v.hacia = v.b && sitioEn(v.s, v.b, t + 7); }
     // Los de más cerca eligen primero; los demás se acomodan a ellos.
-    const lejos = (v) => (v.de && v.hacia ? Math.hypot(v.de[0] - v.hacia[0], v.de[1] - v.hacia[1]) : 30), hechos = [];
+    const lejos = (v) => (v.de && v.hacia ? Math.hypot(v.de[0] - v.hacia[0], v.de[1] - v.hacia[1]) : 30), hechos = quedan.map((v) => ({ pasos: Array.from({ length: 100 }, (_, m) => sitioEn(v.s, v.b, t + m / 4)) })), parados = quedan.map((v) => sitioEn(v.s, v.b, t + 6));
     van.sort((p, q) => lejos(p) - lejos(q)).forEach((v, i) => {
-      const chico = v.s.alto < 3, sale0 = t + (prisa ? 0.1 : 0.55) + ((i * 0.618) % 1) * (prisa ? 0.3 : 2.4), otros = van.filter((w) => w !== v).map((w) => w.hacia).filter(Boolean);
+      const chico = v.s.alto < 3, sale0 = t + (prisa ? 0.1 : 0.55) + ((i * 0.618) % 1) * (prisa ? 0.3 : 2.4), otros = [...parados, ...van.filter((w) => w !== v).map((w) => w.hacia).filter(Boolean)];
       let mejor = null;
       const esquiva = [];
       for (let n = 0; n < (prisa ? 2 : 8); n++) {
@@ -326,9 +329,11 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
       // Si su puesto se mueve (el cartero en su ronda), lo que falte para dar justo con él se reparte en los últimos pasos.
       if (v.via && v.b) { const [x, z] = sitioEn(v.s, v.b, v.T), [x2, z2] = v.via.donde(v.via.dura); v.resto = [x - x2, z - z2]; }
       v.pasos = v.via ? Array.from({ length: Math.ceil((v.T - t) * 4) + 1 }, (_, m) => v.via.donde(t + m / 4 - v.t0)) : [v.hacia ?? v.de];
+      // Quien llega y sigue andando (el cartero en su ronda, la maestra de un osezno al otro) no se queda en la raya: los que vienen de más lejos cuentan con eso.
+      if (v.b) for (let m = v.pasos.length; m < 100; m++) v.pasos.push(sitioEn(v.s, v.b, t + m / 4));
       hechos.push(v);
     });
-    apartan(van);
+    apartan([...quedan, ...van]);
     // Los que se cruzan de frente se saludan.
     for (let i = 0; i < van.length; i++) for (let j = i + 1; j < van.length; j++) {
       const p = van[i], q = van[j];
@@ -364,13 +369,15 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
     for (const { t: c, x, z } of v.aparta ?? []) { const k = paso(c - 1.2, c - 0.15, u) * (1 - paso(c + 0.15, c + 1.2, u)) * paso(v.t0, v.t0 + 0.8, u) * (1 - paso(v.T - 0.8, v.T, u)); l[0] += x * k; l[1] += z * k; }
     return l;
   };
+  /** Lo mismo, contando con lo que anda después de llegar. */
+  const pisara = (v, u) => { if (u <= v.T || !v.b) return pisa(v, u); const [x, z] = sitioEn(v.s, v.b, u); return [x, z, 0]; };
   /** Si aun así dos se topan, el que anda da un paso a un lado; si andan los dos, la mitad cada uno. */
   function apartan(van) {
     for (let vuelta = 0; vuelta < 3; vuelta++) for (let i = 0; i < van.length; i++) for (let j = 0; j < i; j++) {
       const p = van[i], q = van[j], ini = Math.min(p.via ? p.t0 : 1e9, q.via ? q.t0 : 1e9), fin = Math.max(p.via ? p.T : 0, q.via ? q.T : 0);
       let d0 = 1.45, c = 0, l = null;
       for (let u = ini; u < fin; u += 0.12) {
-        const a = pisa(p, u), b = pisa(q, u), d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        const a = pisara(p, u), b = pisara(q, u), d = Math.hypot(a[0] - b[0], a[1] - b[1]);
         if (d < d0) { d0 = d; c = u; l = [a, b]; }
       }
       if (!l) continue;

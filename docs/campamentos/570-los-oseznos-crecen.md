@@ -1,0 +1,27 @@
+# 570 · Los oseznos crecen
+
+Lote 12, idea 52. El valle ya tiene escuela. En el marco de su puerta quedan las rayitas de lo que miden los oseznos, con su fecha.
+
+## Qué se ve
+- **La escuela** está en la loma, entre la librería y la primera vuelta del sendero. Se ve desde la portada, en el teléfono y en el monitor.
+- **Los oseznos** miden cada día lo que toca: cerca de un 4 % más al cabo de un año, y cada año un poco menos. Nunca alcanzan a los mayores. María y José, los de las posadas, son ellos dos y crecen igual.
+- **Las rayitas**: la osezna a la izquierda y el osezno a la derecha, desde 2024. Donde dos fechas se encimarían, queda solo la raya.
+- **El día de medirse** es el 15 de enero, de 8:00 a 12:00; si cae en fin de semana, el lunes. Es la escena `mide`. Si llueve, se miden adentro: la raya sale igual.
+- **«Escuela»** es una parada de Recorrer, del Modo ambiental, del modo foto y de la ventanita. Su cartel dice cómo va el mural.
+
+## Cómo está hecho
+- `app/static/escuela-3d.js` tiene las cuentas: `talla`, `rayas`, `diaDeMedirse`. Todo sale de la fecha. No se guarda nada, no hay datos del libro y un viaje a otro día enseña a los oseznos de entonces.
+- `valle3d/fuente/escuela.js` es la escuela. Lo quieto se funde con el pueblo y todo lo escrito y pintado va en un solo lienzo: una llamada de dibujo. Para no gastarla de más, el bordillo de la plaza pasó a fundirse también.
+- `valle3d/fuente/patio.js` tiene las dos escenas del patio. Quien va a la escuela sube por la loma (`camina.js: LOMA`).
+- `vida.js: crecen` cambia la talla y el paso de cada uno.
+
+## Decidido
+- **La escuela es un edificio nuevo** y no una casa de la plaza: necesitaba una puerta con marco ancho y una pared larga para el mural.
+- **La clase de la mañana sigue en la plaza**: ahí se ve mejor, y el lote 14 trabaja con la maestra.
+- **El primer año es 2024**, para que la puerta no empezara vacía.
+
+La prueba es `tests/escuela.mjs`.
+
+## De paso: nadie se topa al caminar
+Con la escuela tan lejos de la plaza, quien vuelve se cruza con más gente. Al planear una caminata (`momentos.js: sal`) ahora también se rodea a quien **no** cambia de
+sitio y se cuenta con lo que cada quien sigue andando después de llegar (el cartero en su ronda, la maestra de un osezno al otro). Antes se le daba por parado en la raya.

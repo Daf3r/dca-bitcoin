@@ -21,7 +21,7 @@ U.uLamp = { value: LAMPARAS };
 export const LUZ = /* glsl */ `
 uniform float uFarol[6]; uniform vec4 uPueblo; uniform vec3 uIza;
 float prendido(vec3 p, float claro, float suerte){
-  if (p.x > -8. || p.z < 60.) return distance(p.xz, vec2(-7.6, 45.9)) < 4.6 ? uIza.x : distance(p.xz, vec2(5.1, 24.)) < 4.4 ? uIza.y : 1.;
+  if (p.x > -3. || p.z < 60.) return distance(p.xz, vec2(-7.6, 45.9)) < 4.6 ? uIza.x : distance(p.xz, vec2(5.1, 24.)) < 4.4 ? uIza.y : 1.;
   // El farol que tenga más cerca, en el orden de la ronda.
   float f = p.x > -20.8 ? uFarol[0] : p.x > -25.5 ? uFarol[1] : p.x > -33. ? uFarol[2] : p.x > -42.2 ? uFarol[3] : p.x > -51.6 ? uFarol[4] : uFarol[5];
   float v = smoothstep(suerte*.9, suerte*.9 + .08, uPueblo.x);
@@ -31,7 +31,7 @@ float prendido(vec3 p, float claro, float suerte){
 }`;
 const LUMBRE = /* glsl */ `
 if (uFaroles > .01) {
-  vec3 nl = normalize((vec4(normal, 0.)*viewMatrix).xyz), suma = vec3(0.); bool villa = (vMundo.x < -8. && vMundo.z > 56.) || (vMundo.x < 4. && vMundo.z > 93.); // el prado de la fogata también
+  vec3 nl = normalize((vec4(normal, 0.)*viewMatrix).xyz), suma = vec3(0.); bool villa = (vMundo.x < -8. && vMundo.z > 56.) || (vMundo.x < 4. && vMundo.z > 93.) || (vMundo.x < 0. && vMundo.z > 70. && vMundo.z < 83.); // el prado de la fogata y la escuela también
   for (int k = 0; k < (villa ? 9 : 8); k++) {
     int i = villa ? (k < 8 ? k : 16) : k + 8;
     vec3 l = uLamp[i].xyz - vMundo; float d = length(l);

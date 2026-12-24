@@ -1,5 +1,6 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
+import { diaDePintar, mural, seMide, sePinta } from './escuela-3d.js';
 import { acampada, frente, invierno, luces, momentoDelDia, tiempoDelValle } from './fechas-3d.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
@@ -36,6 +37,7 @@ function arma(f, h, marcas, cumple = false) {
   // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
   const fiestas = md >= '12-25' || md <= '01-06';
   return {
+    hoy: f, hora: h, visita: C.visitaDelDia, // la escuela: la talla de los oseznos, sus rayitas y el mural (escuela-3d.js)
     animal: C.animalDelPueblo(f, h), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
@@ -75,12 +77,24 @@ export function cartelDeMilpa() {
   return ['La milpa', { siembra: 'El maíz apenas asoma. El espantapájaros ya tiene trabajo.', jilote: 'Está más alta que el pescador y ya tiene jilotes.', doblada: 'La caña está doblada y la mazorca se seca al sol. Entre los surcos crecen los ayotes.', tapisca: 'Quedan pocas mazorcas por recoger.', rastrojo: 'Ya se recogió la cosecha. La caña seca descansa en manojos hasta mayo.' }[C.milpa(C.dia())]];
 }
 
+const NUMERO = ['', 'un dibujo', 'dos dibujos', 'tres dibujos', 'cuatro dibujos', 'cinco dibujos', 'seis dibujos', 'siete dibujos', 'ocho dibujos', 'nueve dibujos', 'diez dibujos', 'once dibujos', 'doce dibujos'];
+/** (570, 571) La escuela: las rayitas de la puerta y cómo va el mural. @returns {[string, string]} */
+export function cartelDeEscuela() {
+  const C = window.libroCielo, f = C.dia(), h = C.hora();
+  if (seMide(f, h) || sePinta(f, h)) return MOMENTOS[seMide(f, h) ? 'mide' : 'pinta'];
+  const { dibujos, va, anio } = mural(f, h, C.visitaDelDia), n = dibujos.length - (va < 1 ? 1 : 0), falta = Math.round((Date.parse(`${diaDePintar(f.slice(0, 7))}T12:00:00Z`) - Date.parse(`${f}T12:00:00Z`)) / 864e5);
+  const sigue = va || falta > 7 ? '' : falta < 1 ? ' Hoy pintan el que sigue.' : falta === 1 ? ' Mañana pintan el que sigue.' : ` En ${falta} días pintan el que sigue.`;
+  return ['La escuela', `En el marco de la puerta están las rayitas de los oseznos. ${n === 12 ? `El mural de ${anio} ya está completo.` : n ? `El mural lleva ${NUMERO[n]}.` : 'La pared está recién encalada: el mural empieza a fin de mes.'}${sigue}`];
+}
+
 /** Qué se ve en la plaza: el título y una línea por cada momento (`valle3d/fuente/momentos.js` y `guiones.js`). La prueba comprueba que no falta
  * ninguno. Lo del precio cuenta solo lo que hacen, nunca por qué. @type {Record<string, [string, string]>} */
 export const MOMENTOS = {
   '': ['La plaza', 'Cada quien anda en lo suyo: hay pan recién hecho, globos y una carta por entregar.'],
   amanece: ['Pan francés y café', 'La panadera sale con la primera canasta. Alguien todavía bosteza.'],
   clases: ['La clase en la plaza', 'La maestra señala la pizarra y los oseznos levantan la patita por turnos.'],
+  mide: ['¡Cuánto crecieron!', 'La maestra mide a los oseznos y hace una rayita nueva en el marco de la puerta, junto a las de otros años.'],
+  pinta: ['El mural de la escuela', 'Los oseznos pintan en la pared lo que pasó este mes en el pueblo. La maestra les tiene el bote.'],
   mercado: ['Día de mercado', 'Tomates, guineos, elotes y naranjas en su manta. Los oseznos escogen.'],
   sombra: ['El sol de mediodía', 'La abuela se pasó a la sombra de la ceiba y se echa aire con su soplador.'],
   siesta: ['La hora de la siesta', 'El osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.'],

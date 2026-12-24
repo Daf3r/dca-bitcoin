@@ -14,6 +14,7 @@ import { luces } from './luces.js';
 import { clima } from './clima.js';
 import { daLaHora, huellas, nevada, relojDeTorre, vaho } from './detalles.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
+import { letrasDeEscuela } from './escuela.js';
 import { LISTAS, mezclaHoras, luzDelPaso } from './horas.js';
 import { incursion } from './incursion.js';
 import { vidaDelAgua } from './laguna.js';
@@ -78,8 +79,8 @@ export async function montar(lienzo, op) {
   const veg = vegetacion(LIGERO ? 5 : 3);
   e.add(veg);
   await espera();
-  const pue = pueblo();
-  e.add(pue);
+  const pue = pueblo(), aula = letrasDeEscuela();
+  e.add(pue, aula.malla);
   await espera();
   const via = viaducto(), tr = tren(), lag = vidaDelAgua(), osos = vida();
   e.add(via, tr, lag, osos.grupo, halos([via.userData.farol], '#ffb04a', 0.6));
@@ -415,6 +416,9 @@ export async function montar(lienzo, op) {
       ajustaNav();
       e.add(nav);
     }
+    // (570, 571) Los oseznos, de la talla que tienen ese día; en la escuela, sus rayitas y el mural de este año.
+    osos.crecen(dia.hoy ?? '2026-12-24');
+    aula.pon(dia.hoy ?? '2026-12-24', dia.hora ?? 12, dia.visita);
     veg.userData.florece(dia.flor);
     osos.vistelo(dia.traje);
     // En febrero el viento trae pétalos hasta la plaza.
@@ -422,7 +426,7 @@ export async function montar(lienzo, op) {
     if (petalos) petalos.visible = dia.flor === 'maquilishuat' && !dia.tiempo?.lluvia;
     const momento = momentoDe(dia);
     if ((momento || dia.navidad) && !mom) {
-      mom = momentos(osos, FOTO, op.doce ?? ((t) => (dia.doce ?? (dia.turno === 'f31-doce' ? 45 : -600)) + t));
+      mom = momentos(osos, FOTO, op.doce ?? ((t) => (dia.doce ?? (dia.turno === 'f31-doce' ? 45 : -600)) + t), () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12 }));
       sinEspejo(mom.grupo);
       e.add(mom.grupo);
       ajustaNav();
@@ -431,8 +435,8 @@ export async function montar(lienzo, op) {
       mom.pon(momento, d.apie ? false : d.deUna || FOTO || !cuadro || reposo.matches, dia.meta || (momento === 'retrato' ? String(dia.anio ?? '') : ''), dia.navidad); // `apie`: también en una foto (los videos)
       mom.ponDias(dia.navidad ? dia : {});
     }
-    // Si se está mirando la plaza y el pueblo se va al prado (o vuelve), la cámara lo sigue.
-    if (antes !== momento && [antes, momento].includes('fogata') && cual === 'plaza' && !libre && cuadro && !FOTO) ve('plaza', 2.2);
+    // Si se está mirando la plaza y el pueblo se va al prado o a la escuela (o vuelve), la cámara lo sigue.
+    if (antes !== momento && cuadro && !FOTO && [antes, momento].some((x) => SEVAN[x]) && cual === 'plaza' && !libre) ve('plaza', 2.2);
     if (nav) {
       nav.visible = Boolean(dia.navidad);
       nav.regalos.visible = Boolean(dia.regalos);
@@ -618,6 +622,7 @@ export async function montar(lienzo, op) {
   }
   const cu = rellanos.cumbre;
   let cualAviso = 0;
+  const SEVAN = { fogata: () => MIRADOR, mide: () => VISTAS.escuela, pinta: () => VISTAS.escuela };
   const VISTAS = {
     cumbre: { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 },
     get tu() { const { x, y, z } = tu.p; return { p: [x - 8, y + 9, z + 32], o: [x - 1, y + 3.7, z], fov: 27 }; },
@@ -639,9 +644,11 @@ export async function montar(lienzo, op) {
       }));
       return { ...lados.reduce((a, b) => (b.c < a.c ? b : a)), o };
     },
-    // Los viernes por la noche el pueblo está en el prado: la vista de la plaza se va con ellos.
-    get plaza() { return momentoDe(dia) === 'fogata' ? MIRADOR : { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
+    // Los viernes por la noche el pueblo está en el prado, y a veces en el patio de la escuela: la vista de la plaza se va con ellos.
+    get plaza() { return SEVAN[momentoDe(dia)]?.() ?? { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
     milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
+    // (570) La escuela y su mural, a la altura de los ojos de quien llega.
+    escuela: { p: [-4.4, 6.4, 103], o: [-5.2, 3.3, 80], fov: 24 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
     tren: { p: [-70, 15, 70], o: [-60, 6.3, 30], fov: 40 },
     // (483) Una franja muy ancha y baja: la plaza a la izquierda y, hasta donde quepa, el sendero, el río y el muelle.
@@ -650,7 +657,7 @@ export async function montar(lienzo, op) {
   const vista = (k) => {
     const v = VISTAS[k];
     if (!v) return portada();
-    const ancho = Math.max(1, (k === 'plaza' || k === 'tren' ? 1.5 : 1.05) / as);
+    const ancho = Math.max(1, (k === 'plaza' || k === 'tren' || k === 'escuela' ? 1.5 : 1.05) / as);
     const p = new T.Vector3(...v.p), o = new T.Vector3(...v.o), fov = Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho));
     // En vertical sobra alto: se sube la mirada para que haya más cielo (ahí va el cartel) y menos prado.
     if (as < 1) o.y += p.distanceTo(o) * 2 * Math.tan((fov * Math.PI) / 360) * 0.13;
