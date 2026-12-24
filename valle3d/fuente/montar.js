@@ -476,7 +476,7 @@ export async function montar(lienzo, op) {
     if (FOTO || !cuadro) U.uSeca.value = dia.seca ?? 0;
     if (FOTO && d.huellas !== undefined) pisadas(enCamino(d.huellas, campos).s, tu.s, false, -20);
     if (FOTO || !cuadro || antesPlata !== dia.plata) alumbra();
-    vis.pon({ fauna: dia.fauna, animal: dia.animal, solos: !momento || momento === 'sombra', venada: dia.venada, gato: dia.gato }, FOTO || !cuadro, FOTO || reposo.matches);
+    vis.pon({ fauna: dia.fauna, animal: dia.animal, solos: !momento || momento === 'sombra', venada: dia.venada, gato: dia.gato, andan: dia.andan }, FOTO || !cuadro, FOTO || reposo.matches);
     pide();
   }
 
@@ -1225,6 +1225,8 @@ export async function montar(lienzo, op) {
     get pajaros() { return tiempo.posados(); },
     /** Por dónde andan el perro y el gato en el segundo `t`, y la venada y su cría a los `t` segundos de asomar. Lo usan las pruebas. */
     animales: (t) => ({ ...vis.mascotas(t), ...vis.familia(t) }),
+    /** (610) Los animales sueltos, en el claro y en la plaza (sueltos.js). */
+    sueltos: vis.sueltos,
     /**
      * Un cuadro suelto, para grabar un video: el segundo `t`, la cámara (`p` y `o`, o la portada si faltan), la hora como mezcla de dos
      * y hasta dónde va «Tú». Con los mismos datos sale siempre el mismo cuadro.

@@ -30,7 +30,7 @@ function andarin({ x, z, ry, sentado = 1 }, { giro = 5, acelera = 5, zancada }) 
   };
   return a;
 }
-/** Ensaya un ciclo entero y lo guarda. `haz(t, a)` decide qué hace en cada instante; al acabar vuelve al segundo `desde` (lo de antes pasa una vez). */
+/** Ensaya un ciclo entero y lo guarda. `haz(t, a)` decide qué hace en cada instante; al acabar vuelve al segundo `desde` (lo de antes pasa una vez); con `null` no vuelve a empezar. */
 function ensaya(dura, a, haz, desde = 0) {
   const N = Math.round(dura / DT), D = new Float32Array((N + 1) * K);
   for (let i = 0; i <= N; i++) {
@@ -38,14 +38,14 @@ function ensaya(dura, a, haz, desde = 0) {
     D.set(CAMPOS.map((c) => a[c]), i * K);
   }
   // El final se acomoda al principio, para que al volver a empezar no dé un saltito.
-  const de = Math.round(desde / DT), M = Math.round(1.6 / DT);
-  for (const c of ['x', 'y', 'z', 'ry']) {
+  const de = Math.round((desde ?? 0) / DT), M = Math.round(1.6 / DT);
+  for (const c of desde === null ? [] : ['x', 'y', 'z', 'ry']) {
     const k = CAMPOS.indexOf(c), falta = c === 'ry' ? cerca(D[de * K + k], D[N * K + k]) : D[de * K + k] - D[N * K + k];
     for (let i = 0; i <= M; i++) D[(N - M + i) * K + k] += falta * paso(0, 1, i / M);
   }
-  const o = { x: 0, y: 0, z: 0, ry: 0, anda: 0, zanco: 0, sienta: 1, pasta: 0, brinca: 0 }, ciclo = dura - desde;
+  const o = { x: 0, y: 0, z: 0, ry: 0, anda: 0, zanco: 0, sienta: 1, pasta: 0, brinca: 0 }, ciclo = dura - (desde ?? 0);
   return (t) => {
-    const s = t < desde ? Math.max(0, t) : desde + ((((t - desde) % ciclo) + ciclo) % ciclo), u = (s / dura) * N, i = Math.min(N - 1, Math.floor(u)), f = u - i;
+    const s = desde === null ? tope(t, 0, dura) : t < desde ? Math.max(0, t) : desde + ((((t - desde) % ciclo) + ciclo) % ciclo), u = (s / dura) * N, i = Math.min(N - 1, Math.floor(u)), f = u - i;
     CAMPOS.forEach((c, k) => { o[c] = mezcla(D[i * K + k], D[(i + 1) * K + k], f); });
     o.sienta = paso(0, 1, o.sienta);
     return o;
@@ -104,40 +104,46 @@ export function paseoDelGato() {
   });
 }
 
-/** Por dónde baja la venada hasta el claro, desde su centro y en sus medidas: en el ancho sale de entre los pinos de la ladera; en el alto, del prado. */
+/** Por dónde baja la venada hasta el claro, desde su centro y en sus medidas, y por dónde se vuelve: en el ancho, el bosque de la ladera; en el alto, el prado. */
 const BAJADA = {
-  ancho: [[2.6, -33.5], [2.5, -30], [1.6, -26.6], [-2.4, -21.6], [-4.7, -17.5], [-5, -11.6], [-3.7, -7.1], [-2.7, -4.6], [-1.3, -3], [-0.3, -2.4]],
-  alto: [[17, 1.5], [12, 0.4], [7, -1.8], [3.4, -3.4], [0.6, -3.2], [-0.5, -2.7]],
+  ancho: [[9, -46.1], [6, -43.5], [4.55, -40], [2, -36.7], [2.3, -33.3], [2.6, -30], [1.6, -26.6], [-2.4, -21.6], [-4.7, -17.5], [-5, -11.6], [-3.7, -7.1], [-2.7, -4.6], [-1.3, -3], [-0.3, -2.4]],
+  alto: [[24, -8], [17, -7], [12, -6.2], [7, -5], [3.4, -4], [0.6, -3.2], [-0.5, -2.7]],
 };
+const SUBIDA = { ancho: [[0.5, -4], [-1.3, -5.7], [-3.9, -8.2], ...BAJADA.ancho.slice(0, 10).reverse()], alto: [[0.8, -4.2], [3.4, -5.1], [7, -5.7], ...BAJADA.alto.slice(0, 3).reverse()] };
 /**
- * La venada y su cría: bajan una sola vez y se quedan. Ella pasta y levanta la cabeza a mirar; la cría la sigue de cerca, y cada tanto da la
- * vuelta al tocón brincando y regresa. Devuelve los dos paseos y el segundo en que ya están en su sitio.
+ * La venada y su cría: bajan del bosque, se quedan un rato y (610) vuelven a subir. Ella pasta y levanta la cabeza a mirar; la cría la sigue de
+ * cerca, y cada tanto da la vuelta al tocón brincando y regresa. Dan una vuelta cada `dura` segundos, y empieza y termina entre los árboles.
  */
 export function familia([cx, cz, e], alto) {
-  const via = BAJADA[alto ? 'alto' : 'ancho'].map(([x, z]) => [cx + x * e, cz + z * e]), aqui = (x, z) => [cx + x * e, cz + z * e];
-  const rumbo = Math.atan2(via[1][0] - via[0][0], via[1][1] - via[0][1]), ELLA = alto ? 14 : 24, LLEGAN = ELLA + 4, BAILE = 46, DURA = LLEGAN + BAILE;
-  let en = 1;
+  const cual = alto ? 'alto' : 'ancho', aqui = ([x, z]) => [cx + x * e, cz + z * e], via = BAJADA[cual].map(aqui), sube = SUBIDA[cual].map(aqui);
+  const rumbo = Math.atan2(via[1][0] - via[0][0], via[1][1] - via[0][1]), ELLA = alto ? 17 : 25.5, LLEGAN = ELLA + 4, BAILE = 46, DURA = 240, SE_VAN = LLEGAN + 3 * BAILE - 1, YA = DURA - 6;
+  let en = 1, arriba = 0;
   const madre = andarin({ x: via[0][0], z: via[0][1], ry: rumbo, sentado: 0 }, { zancada: 2.7 * e, giro: 2.2, acelera: 2.2 });
   const ella = ensaya(DURA, madre, (t, a) => {
-    const fin = en === via.length - 1, d = a.va(...via[en], 2.15 * e, fin ? { mira: 0.98, llega: 0.15 } : { llega: 0.05 });
-    if (!fin && d < 1.3 * e) en++;
-    // Pasta un buen rato, levanta la cabeza y vuelve a lo suyo.
-    const u = (t - LLEGAN) % 11.5, come = t > LLEGAN && t < DURA - 2.5 && u > 1.5 && u < 8.6 ? 1 : 0;
-    a.pasta += (come - a.pasta) * DT * 2.4;
-  }, LLEGAN);
-  // La cría se queda del lado por donde llega, para no cruzársele.
-  const s = alto ? -1 : 1, LADO = aqui(-2.75 * s, -2.1), VUELTA = [aqui(-3.5 * s, 0.6), aqui(-0.9 * s, 2.9), aqui(3.3 * s, 1.7)], REGRESO = [aqui(-0.4 * s, 3.2), aqui(-3.7 * s, 1), LADO];
-  const cria = andarin({ x: via[0][0] - Math.sin(rumbo) * 3 * e, z: via[0][1] - Math.cos(rumbo) * 3 * e, ry: rumbo, sentado: 0 }, { zancada: 1.75 * e, giro: 4.4, acelera: 4.5 });
-  let i = 0, lista = null, salto = 0;
-  const la = ensaya(DURA, cria, (t, a) => {
-    const m = { ...ella(t) }, u = t - LLEGAN;
-    let corre = false;
-    if (u < 0) {
-      const lejos = Math.hypot(m.x - a.x, m.z - a.z), llega = t > ELLA - 3.5;
-      if (llega) a.va(...LADO, 2.4 * e, { mira: 1.15 * s });
-      else { a.va(m.x - Math.sin(m.ry) * 3 * e + Math.cos(m.ry) * 0.5, m.z - Math.cos(m.ry) * 3 * e - Math.sin(m.ry) * 0.5, 3 * e, { mira: m.ry, llega: 0.4 }); corre = lejos > 3.4 * e && Math.sin(t * 1.1) > 0.2; }
+    if (t > SE_VAN) {
+      const fin = arriba === sube.length - 1, d = a.va(...sube[arriba], 2.05 * e, { llega: fin ? 0.3 : 0.05 });
+      if (!fin && d < 1.3 * e) arriba++;
     } else {
-      const va = u > 11 && u < 24 ? VUELTA : u >= 24 && u < BAILE - 4 ? REGRESO : null;
+      const fin = en === via.length - 1, d = a.va(...via[en], 2.15 * e, fin ? { mira: 0.98, llega: 0.15 } : { llega: 0.05 });
+      if (!fin && d < 1.3 * e) en++;
+    }
+    // Pasta un buen rato, levanta la cabeza y vuelve a lo suyo.
+    const u = (t - LLEGAN) % 11.5, come = t > LLEGAN && t < SE_VAN - 2.5 && u > 1.5 && u < 8.6 ? 1 : 0;
+    a.pasta += (come - a.pasta) * DT * 2.4;
+  }, null);
+  // La cría se queda del lado por donde llega, para no cruzársele.
+  const s = alto ? -1 : 1, LADO = aqui([-2.75 * s, -2.1]), VUELTA = [[-3.5, 0.6], [-0.9, 2.9], [3.3, 1.7]].map(([x, z]) => aqui([x * s, z])), REGRESO = [...[[-0.4, 3.2], [-3.7, 1]].map(([x, z]) => aqui([x * s, z])), LADO];
+  const cria = andarin({ x: via[0][0] - Math.sin(rumbo) * 3 * e, z: via[0][1] - Math.cos(rumbo) * 3 * e, ry: rumbo, sentado: 0 }, { zancada: 1.75 * e, giro: 4.4, acelera: 4.5 });
+  let i = 0, lista = null, salto = 0, sigue = false;
+  const la = ensaya(DURA, cria, (t, a) => {
+    const m = { ...ella(t) }, lejos = Math.hypot(m.x - a.x, m.z - a.z), u = t - LLEGAN, b = u % BAILE;
+    let corre = false;
+    // Al irse la deja pasar y sale detrás.
+    if (t > SE_VAN && lejos > 4.4 * e) sigue = true;
+    if (sigue || t < ELLA - 3.5) { a.va(m.x - Math.sin(m.ry) * 3 * e + Math.cos(m.ry) * 0.5, m.z - Math.cos(m.ry) * 3 * e - Math.sin(m.ry) * 0.5, 3 * e, { mira: m.ry, llega: 0.4 }); corre = lejos > 3.4 * e && Math.sin(t * 1.1) > 0.2; }
+    else if (u < 0) a.va(...LADO, 2.4 * e, { mira: 1.15 * s });
+    else {
+      const va = t > SE_VAN - 1 ? null : b > 11 && b < 24 ? VUELTA : b >= 24 && b < BAILE - 4 ? REGRESO : null;
       if (!va) a.va(...LADO, 2 * e, { mira: 1.15 * s });
       else {
         if (va !== lista) { lista = va; i = 0; }
@@ -150,10 +156,10 @@ export function familia([cx, cz, e], alto) {
     if (salto > 0 || (corre && a.v > 2.1 * e)) { salto += DT / 0.62; if (salto >= 1) salto = 0; }
     a.brinca = salto;
     a.y = 0.62 * e * Math.sin(Math.PI * salto);
-    const come = (u > 1.5 && u < 9.5) || (u > BAILE - 3.6 && u < BAILE - 1.8) ? 1 : 0;
+    const come = u > 0 && t < SE_VAN - 1 && ((b > 1.5 && b < 9.5) || (b > BAILE - 3.6 && b < BAILE - 1.8)) ? 1 : 0;
     a.pasta += (come - a.pasta) * DT * 3;
-  }, LLEGAN);
-  return { ella, la, llegan: LLEGAN };
+  }, null);
+  return { ella, la, llegan: LLEGAN, dura: DURA, seVan: SE_VAN, baile: BAILE, ya: YA };
 }
 /** Los dos en la plaza. @param {any} osos el pueblo (vida.js) */
 export function mascotas(osos) {
