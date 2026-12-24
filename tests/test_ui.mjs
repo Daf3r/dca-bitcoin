@@ -70,7 +70,8 @@ async function entrarYa(browser, srv, [usuario, clave], opts = {}, init = null) 
   await p.addInitScript(([h, pes]) => { try { localStorage.setItem('libro.hora', String(h)); if (!pes) localStorage.setItem('libro.pestanas', 'todo'); } catch { /* sin almacenamiento */ } }, [hora, pestanas]);
   if (init) await (Array.isArray(init) ? p.addInitScript(init[0], init[1]) : p.addInitScript(init));
   const consola = [];
-  p.on('console', (m) => ['error', 'warning'].includes(m.type()) && consola.push(m.text()));
+  // El navegador no dice qué dirección falló: se añade su ruta (sin puerto ni versión), para poder explicar un fallo que solo sale en el CI.
+  p.on('console', (m) => ['error', 'warning'].includes(m.type()) && consola.push(/^Failed to load resource/.test(m.text()) ? `${m.text()} ${m.location().url.replace(/^https?:\/\/[^/]+|\?.*$/g, '')}` : m.text()));
   p.on('pageerror', (e) => consola.push(`pageerror ${e.message}`));
   // (Campamento 61) La entrada está lista cuando cargó y respondió su única llamada (/api/estado): lo mismo que «networkidle», sin
   // sus 500 ms de silencio de propina en cada una de las ~400 entradas de una corrida.
