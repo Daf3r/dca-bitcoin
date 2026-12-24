@@ -15,6 +15,10 @@ const RONDA = [[5, -19.2, 105.4, -17.9, 106.2], [3, -22.4, 97.3, -21, 98.3], [2,
 /** Por dónde sube y por dónde vuelve: el prado de delante, que tapa la barra de abajo. */
 const ABAJO = [[-6, 127], [-8.5, 120], [-13.4, 113]], VEL = 2.5, PARA = 2.5, SUBE = 0.95;
 const TODO = { faroles: 1, ventanas: 1, maestra: 1, horno: 0 };
+/** (533) Los segundos desde que prendió el último farol la noche sin luz: la plaza lo celebra (guiones.js). */
+export const RECIEN = { t: 99 };
+/** La corriente cuando se va: parpadea dos veces y se apaga. */
+const SE_VA = (t) => (t < 0.12 ? 1 : t < 0.3 ? 0.15 : t < 0.62 ? 0.9 : t < 0.74 ? 0.1 : t < 1.05 ? 0.55 : 0);
 
 /** @param {any} osos el pueblo (vida.js) @param {() => number[][]} estorbos lo que haya en la plaza */
 export function luces(osos, estorbos = () => []) {
@@ -22,7 +26,9 @@ export function luces(osos, estorbos = () => []) {
   // Su luz, que no depende de si el farol de al lado está encendido.
   const luz = halos([[0, 0, 0, 1.5]], '#ffb648', 0.62);
   luz.visible = false;
-  let quien = null, va = null, t = 0, espera = 0, hoy = { ...TODO }, hecha = false;
+  let quien = null, va = null, t = 0, espera = 0, hoy = { ...TODO }, hecha = false, corte = false, tCorte = 99, hay = 1, vivo = false;
+  // Los del kiosco y la calle de atrás no los prende nadie: van con la corriente. El del kiosco le sirve al farolero de luz en lo oscuro.
+  const FIJAS = [6, 7].map((i) => LAMPARAS[i].clone());
   G.add(humo, luz);
   const abajo = (s) => s !== quien && s.obj.visible && s.obj.position.y < 4 && s.obj.position.x < -8, donde = new Map();
   const traza = () => {
@@ -44,7 +50,7 @@ export function luces(osos, estorbos = () => []) {
   };
   const pinta = () => {
     RONDA.forEach(([i], k) => { LAMPARAS[i].w = alcance[k] * prende[k]; U.uFarol.value[k] = prende[k]; });
-    P.set(hoy.ventanas, hoy.maestra, hoy.horno, 0);
+    P.set(hoy.ventanas * hay, hoy.maestra * hay, hoy.horno, 1 - hay);
   };
   /** Lo que hacen las patitas y el cuerpo en el segundo `s`. */
   const hace = (s) => {
@@ -68,14 +74,19 @@ export function luces(osos, estorbos = () => []) {
     get fuera() { return Boolean(va); },
     /** Lo que toca ahora (`luces` de fechas-3d.js); `deUna`, sin paseos. `ronda`, en una foto: el segundo en que va. */
     mueve(dt, reloj, pide, { deUna = false, puede = true, avisa, animales = [] } = {}) {
-      const m = { ...TODO, ...pide }, noche = U.uFaroles.value > 0.05;
+      const m = { ...TODO, ...pide }, noche = U.uFaroles.value > 0.05, antes = corte;
+      corte = Boolean(m.apagon);
+      if (corte !== antes) tCorte = deUna || !vivo ? 99 : 0; else tCorte += dt;
+      vivo = true;
+      // Se va de golpe; vuelve poco a poco, casa por casa.
+      hay = corte ? SE_VA(tCorte) : paso(0, 5, tCorte);
       for (const k of ['ventanas', 'maestra', 'horno']) hoy[k] = deUna ? m[k] : hoy[k] + tope(m[k] - hoy[k], -dt / 6, dt / 6);
       // Si ya es de noche cuando se abre, los faroles están puestos. Si está oscureciendo, sale él.
       if (m.ronda !== undefined && !va) { quien ??= osos.suma('farolero', { alto: 3.2 }); va = traza(); }
       if (m.ronda !== undefined) t = m.ronda;
       else if (va && (!puede || deUna)) { va = null; quien.obj.visible = false; hecha = true; avisa?.(false); }
       else if (!va && m.sale && puede && !deUna && !hecha) {
-        if ((espera += dt) > 3.5) {
+        if ((espera += dt) > (corte ? 6 : 3.5)) {
           quien ??= osos.suma('farolero', { alto: 3.2 });
           va = traza();
           t = 0; avisa?.(true);
@@ -98,9 +109,15 @@ export function luces(osos, estorbos = () => []) {
         quien.hace = () => hace(t);
         let s = 0;
         RONDA.forEach((_, k) => { s += va[k].dura; prende[k] = paso(s + SUBE - 0.1, s + SUBE + 0.7, t); s += PARA; });
-      } else RONDA.forEach((_, k) => { const v = m.faroles && (hecha || !m.sale || !puede || deUna) ? 1 : 0; prende[k] = deUna || !noche ? v : prende[k] + tope(v - prende[k], -dt / 2, dt / 2); });
+      } else RONDA.forEach((_, k) => { const v = corte && !hecha ? (deUna ? (m.apagon * 6.5 > k + 0.5 ? 1 : 0) : Math.min(prende[k], hay)) : m.faroles && (hecha || !m.sale || !puede || deUna) ? 1 : 0; prende[k] = deUna || (corte && !hecha) || !noche ? v : prende[k] + tope(v - prende[k], -dt / 2, dt / 2); });
       luz.visible = Boolean(va);
       if (va) { quien.suelto.getWorldPosition(luz.position); luz.position.y -= quien.alto * 0.24; }
+      RECIEN.t = 99;
+      if (corte && va) { let s = 0; for (let k = 0; k < RONDA.length; k++) { s += va[k].dura; if (t > s + SUBE) RECIEN.t = t - s - SUBE; s += PARA; } }
+      if (corte || tCorte < 6) {
+        FIJAS.forEach((l, i) => { LAMPARAS[6 + i].copy(l).w = Math.max(0.01, l.w * hay); });
+        if (corte && va) LAMPARAS[6].set(luz.position.x, luz.position.y, luz.position.z, 7.5);
+      }
       humo.mueve(reloj, hoy.horno, m.humo ?? 0);
       pinta();
     },

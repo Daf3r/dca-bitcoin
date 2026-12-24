@@ -540,7 +540,7 @@ export function pueblo() {
   // Las bombillas de colores.
   const BC = ['#ffd27a', '#ff9e6b', '#fff0c0', '#ffb84d'], bm = new Modelo();
   focos.forEach(([x, y, z], i) => bm.esfera(0.1, BC[i % 4], { x, y, z, sy: 1.3, n: 7, m: 6 }));
-  const bomb = new T.Mesh(bm.geometria(), brillo({ vertexColors: true, noche: '#ffcf7a', fuerza: 1.5 }));
+  const bomb = new T.Mesh(bm.geometria(), brillo({ vertexColors: true, noche: '#ffcf7a', fuerza: 1.5, cuerda: 1 }));
   const agua = new T.Mesh(junta(fu), aguaViva());
   G.add(quieto, vid, verde, suelo, bordillo, bomb, agua, halos([...hal, ...focos.filter((_, i) => i % 2 === 0).map(([x, y, z]) => [x, y, z, 0.85]), [-44.2, PISO + 2.9, 96.6, 3], [-32.6, 2.2, 95.2, 3.4], [-25.9, 2.2, 94.8, 3], [-19.2, 2.4, 94.2, 3.2], [-51.2, 6, 96.6, 3.4], ...fila.map(([x, z]) => [x, altura(x, z) + 1.7, z + 3.4, 2.8])], '#ffae4a', 0.5));
   void roca;

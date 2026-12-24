@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { interes, planoSiguiente } from '../app/static/director-camara.js';
-import { momentoDelDia } from '../app/static/fechas-3d.js';
+import { luces, momentoDelDia, sinLuz } from '../app/static/fechas-3d.js';
 
 const ctx = { window: {}, localStorage: { getItem: () => null }, document: { documentElement: { style: { setProperty() {} }, dataset: {}, toggleAttribute() {} }, querySelectorAll: () => [], addEventListener() {} }, console };
 ctx.window = ctx;
@@ -36,5 +36,21 @@ assert.equal(momentoDelDia('duerme', '2027-03-22', 22.5), 'duerme');
 // ── 532 · Las Gemínidas ──
 assert.deepEqual([['12-12', 23], ['12-13', 18.9], ['12-13', 19], ['12-14', 4.9], ['12-14', 5], ['12-14', 23], ['12-15', 2], ['12-15', 19]].map(([d, h]) => C.geminidas(`2026-${d}`, h)), [false, false, true, true, false, true, true, false]);
 for (const h of [20, 23, 3]) assert.ok(interes({ h, estrellas: true }).cumbre >= 1.8 && planoSiguiente({ h, estrellas: true, tren: null, falta: 99 }, { antes: ['portada'], lleva: 200, toca: 100 }).lugar === 'cumbre', 'la cámara va con los que cuentan estrellas');
+
+// ── 533 · La noche que se va la luz ──
+globalThis.window = ctx;
+const { otroDia } = await import('../app/static/dia-3d.js');
+const cortes = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035].map((a) => dias(a).filter(C.apagon));
+assert.ok(cortes.every((l) => l.length === 1 || l.length === 2) && new Set(cortes.map((l) => l.length)).size === 2 && cortes.every((l) => l.at(-1).slice(5) >= '05-10' && l.at(-1).slice(5) <= '10-20'), `una o dos noches al año: ${cortes.map((l) => l.length)}`);
+for (const f of cortes.flat()) {
+  assert.ok(new Date(`${f}T12:00:00Z`).getUTCDay() !== 5 && C.turno(f, 21) === 'fresca' && C.plata(f, 21) === 0 && C.tiempo(f, 20.5).estado === 'despejado' && !C.llueveLaTarde(f), `${f}: una noche cualquiera, sin luna y sin lluvia`);
+  const [antes, oscuro, vuelve, tarde] = [20.4, 20.6, 21.5, 22].map((h) => otroDia(f, h));
+  assert.deepEqual([antes.turno, oscuro.turno, vuelve.turno, tarde.turno], ['fresca', 'apagon', 'heroe', 'duerme']);
+  assert.deepEqual([antes, oscuro, vuelve].map((d) => Boolean(d.invierno().luces.apagon)), [false, true, false]);
+  assert.ok(oscuro.invierno().luces.sale, 'el farolero hace su ronda');
+}
+assert.deepEqual([[true, 20.4], [true, 20.5], [true, 21.5], [true, 22], [false, 21]].map(([es, h]) => sinLuz(es, h)), ['', 'apagon', 'heroe', '', '']);
+assert.equal(momentoDelDia('vi-telescopio', '2027-03-02', 20.7, false, '', false, 'apagon'), 'vi-telescopio', 'una visita manda');
+assert.equal(luces('2027-03-02', 20.7).apagon, undefined);
 
 console.log('El cielo y las estaciones: las cuentas, bien.');

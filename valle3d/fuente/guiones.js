@@ -7,6 +7,7 @@ import { alfombra, arbolito, arco, banderines, bloques, brasero, cafe, camara, c
 import { canastos, chispitas, hamaca, pan, pizarra, trompos } from './enseres-dia.js';
 import { TOMA as V } from './gestos.js';
 import { MUELLE } from './laguna.js';
+import { RECIEN } from './luces.js';
 import { PISO } from './pueblo.js';
 import { mezcla, paso, tabla, tope } from './util.js';
 import { telescopio } from './utileria.js';
@@ -21,7 +22,7 @@ export const MOMENTO_ANO = {
   'n1-cuelga': 'cuelga', 'n1-plaza': 'elotes', 'n1-pinata': 'pinata', 'n1-dulces': 'dulces', 'd-flores': 'difuntos', 'd-vuelven': 'difuntos', 'd-velitas': 'velitas', 'i12-iglesia': 'domingo',
   'tp-mangos': 'mangos', 'p17-hombros': 'padre', 'vi-telescopio': 'telescopio', 'vi-boda': 'boda', 'vi-globos': 'globos', 'vi-fotografo': 'fotografo', 'vi-cine': 'cine', 'vi-paletero': 'paletero',
   // Las fechas que solo tienen escena aquí llegan ya con el nombre de su momento (app/static/fechas-3d.js).
-  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'aniversario', 'cumple', 'luna'].map((k) => [k, k])),
+  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'aniversario', 'cumple', 'luna', 'apagon', 'heroe'].map((k) => [k, k])),
 };
 /** Los turnos de un día cualquiera. Van después del ánimo del precio: si la semana se mueve, manda él. */
 export const DIARIO = { alba: 'amanece', amanece: 'amanece', manana: 'clases', mercado: 'mercado', tortillas: 'sombra', salida: 'sombra', siesta: 'siesta', tarde: 'trompo', vuelta: 'trompo', fresca: 'fresca' };
@@ -633,6 +634,29 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       lleva: () => [...copas('abuela'), farolito('cartero', '#ffb066')],
     }),
     // De noche cerrada: los niños y los que madrugan, en casa. Queda la música bajito, y dos que conversan.
+    // (533) Se fue la luz: cada quien con su candela y la cara al cielo. Con cada farol que prende el farolero, los oseznos brincan y los demás alzan la candela.
+    apagon: () => ({
+      fuera: ['globero'],
+      luz: [-34.2, 2.4, 104.4, 9],
+      estan: {
+        abuela: [-39.0, 101.9, 0.55, conCandela(0)], maestra: [-35.9, 100.9, 0.16, (t) => { const k = entre(ciclo(t, 13)[0], 2, 2.9, 8.4, 9.4), v = viva(); return { manos: [[V.junta, V.senala, k], [V.vela, V.brindis, v]], cielo: max(0.25 + 0.5 * k, 0.5 * v), mece: 0.3 * sin(t * 0.8) }; }],
+        panadera: [-31.6, 100.9, -0.12, conCandela(2.1)], cartero: [-28.1, 101.9, -0.5, conCandela(4.4)], musico: [-43.4, 103.4, 0.6, (t) => ({ toca: 1, mece: 0.6 * sin(t * 1.2) })],
+        osezna: [-36.9, 105.9, 0.5, asombro(0)], osezno: [-31.0, 105.9, -0.5, asombro(2.6)],
+      },
+      saca: () => [pieza('candelas', () => velitas([[-3.4, -0.5], [-2.5, 0.4], [-1.3, 0.9], [0, 1.1], [1.3, 0.9], [2.5, 0.4], [3.4, -0.5]].map(([x, z]) => [x * 0.62, z])), -34, PISO, 104.5)],
+      lleva: () => ['abuela', 'maestra', 'panadera', 'cartero'].map((q) => lleva(q, 'vela', 1, EN_MANO.vela, V.vela)),
+    }),
+    // …y cuando vuelve, a las nueve y media, el farolero está en medio y todos le aplauden.
+    heroe: () => ({
+      fuera: ['globero'],
+      luz: [-34, 2.8, 104.2, 9],
+      estan: {
+        // Alza su luz, saluda con la otra patita y hace una reverencia.
+        farolero: [-34.0, 103.2, 0, (t) => { const [u] = ciclo(t, 9), s = entre(u, 0.6, 1.1, 3.6, 4.2), r = entre(u, 5, 5.6, 6.4, 7.1); return { manos: [[V.junta, V.cruza, r], V.farolAlto], saluda: s, brazo: -1, baja: 0.9 * r, mece: 0.5 * sin(t * 1.8) * (1 - r), cielo: 0.15 * s }; }, { suyo: true }],
+        abuela: [-39.9, 102.6, 0.7, aplaude(0)], maestra: [-36.6, 100.4, 0.3, aplaude(1.4)], panadera: [-31.4, 100.4, -0.3, aplaude(2.6)], cartero: [-27.9, 102.4, -0.7, aplaude(3.8)], musico: [-43.4, 103.4, 0.6, (t) => ({ toca: 1, mece: 0.9 * sin(t * 2.4) })],
+        osezna: [-37.0, 105.7, 0.8, vitorea(0)], osezno: [-31.0, 105.7, -0.8, vitorea(1.7)],
+      },
+    }),
     noche: () => ({
       fuera: ['osezna', 'osezno', 'panadera', 'globero'],
       estan: { abuela: [-38.6, 100.6, 0.35, brinda(0.5)], maestra: [-35.4, 100.8, -0.4, (t) => ({ mece: 0.25 * sin(t * 0.7) }), { suyo: true }], cartero: [0, 0, 0, (t, s) => { const h = enFila(0, 0.95, 0, 1.9)(t, s); return { ...h, manos: mano(V.vara) }; }], musico: [-29.8, 100.2, -0.15, (t) => ({ toca: 1, mece: 0.6 * sin(t * 1.3) })] },
@@ -640,6 +664,21 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
     }),
   };
 
+  /** (533) Lo que dura la alegría de un farol recién prendido, de 0 a 1. */
+  function viva() { return entre(RECIEN.t, 0.1, 0.5, 2.2, 3); }
+  /** Con su candela, mirando el cielo a ratos. */
+  function conCandela(f) { return (t) => { const v = viva(), k = entre(ciclo(t + f, 11)[0], 3, 4.2, 8, 9.4); return { manos: [V.junta, [V.vela, V.brindis, v]], cielo: max(0.6 * k, 0.4 * v), baja: 0.16 * (1 - k) * (1 - v), gira: 0.2 * sin(t * 0.4 + f), mece: 0.35 * sin(t * 1.1 + f) }; }; }
+  /** Un osezno que señala una estrella, y otra, y otra. */
+  function asombro(f) {
+    return (t) => {
+      const [u, n] = ciclo(t + f, 7), k = entre(u, 0.8, 1.6, 5, 5.8), v = viva(), i = ((n % 2) + 2) % 2, m = [V.junta, V.junta];
+      m[i] = { capas: [[V.junta, 1], [V.senala, k * (1 - v)], [V.brindis, v]] };
+      m[1 - i] = [V.junta, V.brindis, v];
+      return { manos: m, cielo: 0.8 * (1 - v), mece: 0.4 * sin(t * 1.2 + f), brinca: v > 0.4 ? (RECIEN.t % 0.6) / 0.6 : 0 };
+    };
+  }
+  /** Brinca con los brazos arriba, por ratos. */
+  function vitorea(f) { return (t) => { const [u] = ciclo(t + f, 5), k = entre(u, 0.3, 0.8, 3.2, 3.8); return { manos: [[V.junta, V.brindis, k], [V.junta, V.brindis, k]], brinca: u > 0.6 && u < 3 ? ((u - 0.6) % 0.6) / 0.6 : 0, mece: 0.4 * sin(t * 2 + f), propio: true }; }; }
   /** Se abrazan de lado un buen rato y luego se miran. `lado`: 1, a la izquierda del otro. */
   function abrazados(lado, f = 0) {
     const m = lado > 0 ? [V.cruza, V.rodea] : [V.rodea, V.cruza];

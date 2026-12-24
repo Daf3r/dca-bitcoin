@@ -39,9 +39,13 @@ export const frente = (tiempo, h) => (tiempo === 'frente' && h >= 13.25 && h < 1
 const chubasco = (turno, h, tiempo) => turno === 'siesta' && h >= 13.5 && tiempo === 'frente';
 /** (531) La noche más llena del mes el músico no se va a dormir: toca hasta las once y media (cielo.js: `plenilunio`). */
 const serenata = (turno, h, plena) => plena && turno === 'duerme' && h >= 22 && h < 23.5;
+/** (533) La noche que se va la luz (cielo.js: `apagon`): de 20:30 a 21:30 el pueblo está a oscuras y el farolero va de poste en poste; al volver, le aplauden.
+ * @param {boolean} es si es esa noche @param {number} h @returns {'' | 'apagon' | 'heroe'} */
+export const sinLuz = (es, h) => (!es || h < 20.5 || h >= 22 ? '' : h < 21.5 ? 'apagon' : 'heroe');
 /** Lo que se cuenta en la plaza: el turno de la app o, si no es de fiesta, el pastel de quien cumple hoy (de 15:00 a 21:00) o el momento de la fecha.
- * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js` @param {boolean} [plena] la noche más llena del mes */
-export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '', plena = false) => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || (fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : serenata(turno, h, plena) ? 'luna' : turno));
+ * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js` @param {boolean} [plena] la noche más llena del mes
+ * @param {string} [oscuras] lo de `sinLuz` */
+export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '', plena = false, oscuras = '') => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || (turno === 'fresca' && oscuras ? oscuras : fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : serenata(turno, h, plena) ? 'luna' : turno));
 
 const LLUEVE = { llovizna: 0.4, lluvia: 0.7, aguacero: 1 };
 /** El tiempo que hace, de 0 a 1 cada cosa, a partir de lo que `cielo.js` deja en `<html>`. */
@@ -81,11 +85,12 @@ export function acampada(llegadas, f, h) {
 /** Las luces del pueblo, de 0 a 1. `sale`: el farolero hace su ronda (si se abre la app en ese rato, también); `faroles`: ya toca que alumbren;
  * `ventanas`: cuántas hay encendidas, que se apagan de una en una; `maestra`: la suya, la última; `horno`: el de la panadera, de cuatro a ocho
  * menos los lunes; `humo`: las cocinas de atrás. En las noches de fiesta no se apaga nadie.
- * @param {string} f @param {number} h @param {string} [turno] */
-export function luces(f, h, turno = '') {
+ * `apagon`, solo la noche que se va la luz: por dónde va, de 0 a 1.
+ * @param {string} f @param {number} h @param {string} [turno] @param {string} [oscuras] lo de `sinLuz` */
+export function luces(f, h, turno = '', oscuras = '') {
   const fiesta = /^(n1-|nb-|f31-|n25-|i12-|p14-|d-)/.test(turno) && !/duerme|madruga/.test(turno), lunes = new Date(`${f}T12:00:00Z`).getUTCDay() === 1;
   return {
-    sale: h >= 17.5 && h < 18.25, faroles: h >= 17.5 || h < 7 ? 1 : 0,
+    sale: (h >= 17.5 && h < 18.25) || oscuras === 'apagon', ...(oscuras === 'apagon' && { apagon: Math.max(0.01, h - 20.5) }), faroles: h >= 17.5 || h < 7 ? 1 : 0,
     ventanas: fiesta ? 1 : h < 5 ? 0 : h < 12 ? sube(5, 5.8, h) : h < 20 ? sube(17.7, 18.6, h) : 1 - (h - 20.4 < 0 ? 0 : Math.min(1, (h - 20.4) / 2.4)),
     maestra: fiesta || (h >= 17.7 && h < 23.3) || (h >= 5.4 && h < 12) ? 1 : 0,
     horno: lunes ? 0 : sube(3.9, 4.2, h) * (1 - sube(7.6, 8.4, h)),

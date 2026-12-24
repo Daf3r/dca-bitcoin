@@ -284,6 +284,7 @@
     conejo: true, // 179 · las noches de luna llena, los mares de la luna dibujan el conejo
     estrellas: true, // 180 · unas veinte de las 46 estrellas como en el cielo de aquí: Orión y las Cabritas (noviembre–marzo), el Alacrán (mayo–agosto)
     geminidas: true, // 181 · las noches del 13 y del 14 de diciembre los osos de la cumbre miran las estrellas fugaces en vez de dormir
+    apagon: true, // 533 · una o dos noches al año se va la luz en el pueblo (solo se ve en el valle en 3D)
     lucero: true, // 182 · Venus, el lucero de la tarde o de la mañana, cuando toca de verdad
     estaciones: true, // 69 · 18 · el día del solsticio o del equinoccio, en la línea de hoy
     planetas: true, // 69 · 16 · Marte, Júpiter y Saturno, quietos, las noches en que de verdad se ven
@@ -515,6 +516,20 @@
     const t = Math.min(1, Math.max(0, (luzDeLaNoche(nocheDe(f, h)) - 0.93) / 0.06));
     return t * t * (3 - 2 * t);
   }
+  /**
+   * (533) Las noches en que se va la luz: una entre mayo y octubre y, la mitad de los años, otra entre febrero y abril. Es una noche cualquiera, sin
+   * luna, sin lluvia por la tarde y sin fogata, y nunca en semana de fiesta ni con una historia o una visita. El sorteo dice desde qué día se busca.
+   */
+  const apagones = new Map();
+  function apagonesDe(anio) {
+    if (!apagones.has(anio)) {
+      const sirve = (f) => new Date(`${f}T12:00:00Z`).getUTCDay() !== 5 && luzDeLaNoche(f) < 0.3 && !llueveLaTarde(f) && !semanaDeFiesta(f) && [20.5, 21.9].every((h) => turno(f, h) === 'fresca' && !historiaAhora(f, h));
+      const busca = (desde, dias) => { const k = Math.abs(sorteo(desde, dias)); for (let i = 0; i < dias; i++) { const f = masDias(desde, (k + i) % dias); if (sirve(f)) return f; } return ''; };
+      apagones.set(anio, [busca(`${anio}-05-10`, 163), sorteo(`${anio}-02-01`, 2) ? busca(`${anio}-02-08`, 79) : ''].filter(Boolean));
+    }
+    return apagones.get(anio);
+  }
+  const apagon = (f) => COSTUMBRES.apagon && apagonesDe(f.slice(0, 4)).includes(f);
   /** (531) La noche más llena del mes, una sola por luna: el músico se queda tocando hasta tarde. */
   const plenilunio = (f) => lunaDeLaNoche(f) && luzDeLaNoche(f) >= luzDeLaNoche(diaAntes(f)) && luzDeLaNoche(f) > luzDeLaNoche(diaDespues(f));
   /** (179) El conejo en la luna: las noches de luna llena (la misma regla del director: la luna de las 21:00 de esa noche). */
@@ -1704,7 +1719,7 @@
   }
   if (typeof setTimeout === 'function') siguientePaso();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
-  window.libroCielo = { tiempo, climaElegido, elegirClima, dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, plata, plenilunio, verdor, sequia, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
+  window.libroCielo = { tiempo, climaElegido, elegirClima, dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, plata, plenilunio, apagon, verdor, sequia, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
     planetas, planetasAhora, elongaciones, estacionDelDia, fraseDelCielo, avisoValle,
     director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, disfrazDelDia,llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, orillaDelLago, orilla: ORILLA, banistas, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, pesoToque: PESO_TOQUE, tocaElBloque, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora, fijarDia, diaReal, horaPrestada };
 })();

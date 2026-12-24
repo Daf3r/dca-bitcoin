@@ -102,7 +102,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   };
 
   /** Cada momento: `estan` (quién y dónde: [x, z, giro, qué hace]), qué se saca, y su luz. A quien no se nombra, `resto` lo deja en lo suyo o lo manda a casa. */
-  const INVITA = { posada: [['maria', { alto: 2.6 }], ['jose', { alto: 2.65 }]], boda: [['novia', { alto: 3.4 }], ['novio', { alto: 3.55 }]], aniversario: [['dama', { alto: 3.4 }], ['galan', { alto: 3.6 }]] };
+  const INVITA = { posada: [['maria', { alto: 2.6 }], ['jose', { alto: 2.65 }]], boda: [['novia', { alto: 3.4 }], ['novio', { alto: 3.55 }]], aniversario: [['dama', { alto: 3.4 }], ['galan', { alto: 3.6 }]], heroe: [['farolero', { alto: 3.2 }]] };
   const GUION = {
     posada: () => ({
       luz: [-34, 3.4, 102.6, 11], fuera: ['pescador', 'osezna', 'osezno'],

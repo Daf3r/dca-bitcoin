@@ -26,6 +26,8 @@ float prendido(vec3 p, float claro, float suerte){
   // El farol que tenga más cerca, en el orden de la ronda.
   float f = p.x > -20.8 ? uFarol[0] : p.x > -25.5 ? uFarol[1] : p.x > -33. ? uFarol[2] : p.x > -42.2 ? uFarol[3] : p.x > -51.6 ? uFarol[4] : uFarol[5];
   float v = smoothstep(suerte*.9, suerte*.9 + .08, uPueblo.x);
+  // (533) Sin luz, en cada ventana hay una candela que tiembla.
+  v = max(v, uPueblo.w*(.30 + .09*sin(uTiempo*(5. + suerte*5.) + suerte*40.)));
   if (p.z > 86. && p.x > -36.4 && p.x < -29.4) v = max(v, uPueblo.z);
   if (p.z > 86. && p.x > -22.6) v = max(v, uPueblo.y);
   return mix(v, f, claro);

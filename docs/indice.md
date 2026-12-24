@@ -179,5 +179,6 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [530-verde-en-invierno-dorado-en-verano.md](campamentos/530-verde-en-invierno-dorado-en-verano.md): **el suelo cambia con la época** (idea 10): `sequia`, el color en `epoca.js`, qué se seca y cuánto, y la foto de espera dorada.
 - [531-luna-llena.md](campamentos/531-luna-llena.md): **el lago de plata** (idea 13): `plata`, `plenilunio`, la hora `luna` y la serenata del músico.
 - [532-las-geminidas.md](campamentos/532-las-geminidas.md): **las Gemínidas en el 3D** (idea 11): las estrellas fugaces, la manta del prado y cómo bajan los tres.
+- [533-la-noche-que-se-va-la-luz.md](campamentos/533-la-noche-que-se-va-la-luz.md): **la noche que se va la luz** (idea 40): qué noches, las candelas, la Vía Láctea y la ronda del farolero.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

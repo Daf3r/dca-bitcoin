@@ -1,29 +1,29 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
-import { acampada, frente, invierno, luces, momentoDelDia, tiempoDelValle } from './fechas-3d.js';
+import { acampada, frente, invierno, luces, momentoDelDia, sinLuz, tiempoDelValle } from './fechas-3d.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
 export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde' };
 
 /** Lo que `cielo.js` y la fiesta de una meta dejan en `<html>`: si cambia algo de esto, el valle también. */
-export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor', 'data-cohetes', 'data-turno', 'data-mueve', 'data-mueve2', 'data-hora-valle', 'data-tiempo', 'data-viento', 'data-arcos', 'data-suelo', 'data-animo', 'data-fiesta-hito', 'data-mar-niebla'];
+export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor', 'data-cohetes', 'data-turno', 'data-mueve', 'data-mueve2', 'data-hora-valle', 'data-media-hora', 'data-tiempo', 'data-viento', 'data-arcos', 'data-suelo', 'data-animo', 'data-fiesta-hito', 'data-mar-niebla'];
 
 /** Lo que toca según el calendario (`cielo.js` lo deja en `<html>`). Los regalos de la cumbre llegan con los cohetes del 24 y se quedan el 25.
  * @param {{ fauna?: string, traje?: string, cumple?: boolean, llegadas?: string[] }} suyo quién visita el claro (`arte-fauna.js`), el traje del guía, si alguien
  * cumple años y qué días se llegó a una meta */
 export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = [] } = {}) {
-  const raiz = document.documentElement, C = window.libroCielo;
+  const raiz = document.documentElement, C = window.libroCielo, oscuras = () => sinLuz(C.apagon(C.dia()) && !cumple && !raiz.dataset.fiestaHito, C.hora());
   return {
     ...arma(C.dia(), C.hora(), { ...raiz.dataset, navidad: raiz.hasAttribute('data-navidad'), cohetes: raiz.hasAttribute('data-cohetes') }, cumple), fauna, traje,
     // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
-    invierno: () => ({ ...invierno(C.dia(), C.hora()), geminidas: C.geminidas(C.dia(), C.hora()), frente: frente(raiz.dataset.tiempo, C.hora()), luces: luces(C.dia(), C.hora(), raiz.dataset.turno) }),
+    invierno: () => ({ ...invierno(C.dia(), C.hora()), geminidas: C.geminidas(C.dia(), C.hora()), frente: frente(raiz.dataset.tiempo, C.hora()), luces: luces(C.dia(), C.hora(), raiz.dataset.turno, oscuras()) }),
     acampa: () => acampada(llegadas, C.dia(), C.hora()),
   };
 }
 /** (484) Lo mismo para otro día y a otra hora, sin mover la fecha de la app: la película del ascenso y «El mismo lugar» miran el valle de entonces.
  * @param {string} f @param {number} h */
 export function otroDia(f, h) {
-  const C = window.libroCielo, aire = C.tiempo(f, h), turno = C.turno(f, h), hoy = { ...invierno(f, h), frente: frente(aire.estado, h), luces: luces(f, h, turno) };
+  const C = window.libroCielo, aire = C.tiempo(f, h), turno = C.turno(f, h), hoy = { ...invierno(f, h), frente: frente(aire.estado, h), luces: luces(f, h, turno, sinLuz(C.apagon(f), h)) };
   return {
     ...arma(f, h, { festivo: C.festivo(f), turno, mueve: C.mueve(f, h), mueve2: C.mueve2(f, h), flor: C.flor(f), navidad: C.navidad(f), cohetes: C.cohetes(f, h), tiempo: aire.estado, viento: aire.viento, arcos: String(aire.arcos), suelo: aire.suelo }),
     fauna: '', invierno: () => hoy, acampa: '',
@@ -39,7 +39,7 @@ function arma(f, h, marcas, cumple = false) {
     animal: C.animalDelPueblo(f, h), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
-    turno: momentoDelDia(turno, f, h, cumple, tiempo, C.plenilunio(f)), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
+    turno: momentoDelDia(turno, f, h, cumple, tiempo, C.plenilunio(f), sinLuz(C.apagon(f) && !cumple, h)), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(f), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(f, h).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
     tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, seca: C.sequia(f), plata: C.plata(f, h), geminidas: C.geminidas(f, h), luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
@@ -91,6 +91,8 @@ export const MOMENTOS = {
   fogata: ['La fogata del viernes', 'La abuela cuenta algo que da un poquito de miedo. Los oseznos asan bombones.'],
   fresca: ['Chocolate y plática', 'Los mayores conversan y los oseznos persiguen luciérnagas. No alcanzan ninguna.'],
   luna: ['La noche de luna llena', 'Se ve sin farol. El músico dijo que solo una más, y de eso hace rato.'],
+  apagon: ['Se fue la luz', 'Salieron las candelas y se ven más estrellas que nunca. El farolero ya va de poste en poste.'],
+  heroe: ['El héroe de la noche', 'Volvió la luz y le aplauden al farolero, que dice que no fue para tanto.'],
   noche: ['La ronda de la noche', 'Casi todos duermen. El cartero da la vuelta con su farolito.'],
   pupusas: ['Pupusas al comal', 'La panadera palmea la masa y el comal humea. Todos esperan con su vaso.'],
   cuentos: ['Cuentos a la luz de la luna', 'La maestra lee entre velitas y nadie hace ruido.'],
