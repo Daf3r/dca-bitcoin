@@ -229,7 +229,7 @@ Lo decide `lib.js: animoDelValle` con los cierres diarios (`data-animo`). **Nunc
 |---|---|---|---|
 | `fresco` | la semana baja un poco | Se juntan a tomar algo caliente; la abuela reparte | una manta compartida |
 | `abrigo` | la semana baja más | Brasero en medio de la plaza: extienden las patitas, la maestra lee, se arriman | castañas, un cuento distinto cada noche |
-| `aire` | la semana sube un poco | Los oseznos vuelan dos piscuchas, con su hilo y su carrete | una tercera, que se enrede en la ceiba |
+| `aire` | la semana sube un poco | Los oseznos vuelan dos piscuchas, con su hilo y su carrete | la que se enreda en la ceiba ya sale en el `concurso` (582) |
 | `plaza` | la semana sube más | Música, dos parejas bailando y las piscuchas arriba | más parejas; el pescador se anima |
 
 ## La fiesta de una meta · `meta`
@@ -314,6 +314,7 @@ La escena dibujada no las cuenta. Una fiesta, una visita o la lluvia de ese día
 | `maestro` | 22 de junio, 7:00 a 13:00 | Flores y manzana para la maestra | dibujos |
 | `moneda` | 7 de septiembre, 9:00 a 17:45 | La moneda grande en su pedestal (2021) | la estatua que gira |
 | `ahuachapan` | 7 de septiembre, 17:45 a 22:00 | Los farolitos de Ahuachapán: ningún poste prendido y 125 faroles de papel. Tres pasean con el suyo en una vara, el osezno levanta una casita y la deja, y el cartero endereza la estrella del arco ([580](campamentos/580-la-noche-de-los-farolitos.md)) | que se vean los faroles también en la barra |
+| `concurso` | los dos últimos domingos de octubre y el segundo y el cuarto sábado de noviembre, 14:30 a 17:00 | Diez piscuchas en el aire: ocho desde la plaza y dos desde los patios. La del osezno se enreda en la ceiba y la suelta a tirones; al final sube la del ganador del año, da dos vueltas y la abuela alza la cinta con sus colores ([582](campamentos/582-el-concurso-de-piscuchas.md)) | una con otra forma, de estrella o de barrilete |
 | `cartas` | 9 de octubre, 8:00 a 13:00 | El correo: hoy hay carta para todos | que el cartero reciba una |
 | `calabiuza` | 1 de noviembre, 17:45 a 21:00 | Ayotes con luz y ayote en miel junto al fuego. Sin sangre ni sustos | la carreta de papel |
 | `musicos` | 22 de noviembre, 16:00 a 20:00 | Guitarra, tambor y dos parejas | más instrumentos |

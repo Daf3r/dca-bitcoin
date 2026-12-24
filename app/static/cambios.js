@@ -16,6 +16,7 @@ export const CAMBIOS = [
     items: [
       'La noche del 7 de septiembre no se prende ningún poste: el pueblo se alumbra con farolitos de papel, como en Ahuachapán.',
       'El 14 la antorcha pasa de mano en mano. El 15 el desfile sale con trajes típicos, cachiporristas y banda de paz.',
+      'En octubre y noviembre hay concurso de piscuchas: diez en el aire, una que se enreda en la ceiba y un ganador distinto cada año.',
     ],
   },
   {
