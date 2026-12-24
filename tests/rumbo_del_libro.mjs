@@ -340,7 +340,7 @@ console.log('OK · un recuerdo por lugar, independiente de las etapas histórica
     assert.ok(x<sig.x&&sig.x-x<18.01);
   }
   // Una venta que baja de una etapa recién cruzada: la etapa vuelve a ser la que sigue, una sola vez y sin fecha.
-  const hasta=mas.findIndex((c,i)=>i>2&&plan(mas.slice(0,i+1)).pasadas.at(-1)?.m===4e6)+1, saldo=mas.slice(0,hasta).reduce((s,c)=>s+c.sats,0);
+  const hasta=mas.findIndex((_,i)=>i>2&&plan(mas.slice(0,i+1)).pasadas.at(-1)?.m===4e6)+1, saldo=mas.slice(0,hasta).reduce((s,c)=>s+c.sats,0);
   const vende=sats=>[...mas.slice(0,hasta),{...compra(120,sats,{tipo:'venta'}),fecha:mas[hasta-1].fecha}];
   assert.ok(hasta>2&&saldo>=4e6);
   const baja=plan(vende(saldo-3999500)), vb=paseo(baja);

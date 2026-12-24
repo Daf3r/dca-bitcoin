@@ -33,6 +33,13 @@ Con las paradas en [la orilla](519-la-ida-y-la-vuelta.md), la ventana de metas y
 - Si el libro no puede calcular paradas (por ejemplo, con una compra de fecha futura), no hay orilla y tampoco Equipo.
 - `rumbo.js` lo usan la entrada y las visitas: no importa `lib.js`. Lo que necesite de ahí va en `ruta.js`.
 - La puerta de «La red» aparece cuando responde el nodo y empuja lo de abajo: una prueba que mida posiciones en Gráficos la espera antes.
+- «Simular aportes» también se abre desde la orilla (la bandera de la cumbre → «Tus metas»): ahí la orilla se cierra sola y se queda en Gráficos.
+- Los cuatro datos de la simulación van de dos en dos mientras no quepa «Cada 14 días» entero.
+
+## La app no terminaba de abrir con el 3D
+Apareció al cerrar el lote y ya estaba en `main`: con el valle en 3D ocupando todo el procesador, 7 de cada 10 aperturas se quedaban con los esqueletos. La montaña se adelanta desde
+`requestIdleCallback`, y lo que cede con `scheduler.yield()` desde ahí queda con prioridad de fondo: sin ratos libres no sigue nunca. Ahora el rato libre solo dice cuándo empezar y el dibujo
+va en su propio turno (`saldo.js`). Con una tarjeta gráfica normal casi no se notaba. Lo revisa `tests/diecisiete_apertura.mjs`.
 
 ## Pruebas
 - `node tests/paradas_del_valle.mjs`: metas, simulación, llegadas y postal, en tres tamaños y con las dos cuentas.
