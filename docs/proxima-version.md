@@ -79,7 +79,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **34. El tren trae visitas** (hecha en el [543](campamentos/543-el-tren-trae-visitas.md)). Hoy el tren solo pasa. Aquí se detiene y baja gente nueva con sus maletas: una maestra de otro pueblo, un abuelo que vende sombreros. Se quedan unos días, conocen a los vecinos y se van en el mismo tren.
 - **35. El cine proyecta tu película**. La noche de cine ya existe, con sombras en la sábana. La idea es que ahí pasen tu historia: el sendero que se enciende desde la primera compra, con todo el pueblo mirando.
 - **36. Concurso de piscuchas**. En octubre y noviembre, cuando sopla. Diez piscuchas en el aire, una que se enreda en la ceiba y un ganador distinto cada año.
-- **37. Regateo en el mercado**. El mercado del sábado ya se pone. Falta que compren de verdad: uno pregunta, la otra lo piensa, cierran el trato con un apretón de manos y se llevan la canasta.
+- **37. Regateo en el mercado** (hecha en el [544](campamentos/544-regateo-en-el-mercado.md)). El mercado del sábado ya se pone. Falta que compren de verdad: uno pregunta, la otra lo piensa, cierran el trato con un apretón de manos y se llevan la canasta.
 - **38. Barquitos de papel**. Después de la lluvia los oseznos sueltan barquitos en la quebrada. Bajan con la corriente hasta la laguna y el pescador los va devolviendo.
 - **39. Un día en la playa**. Un lugar nuevo, detrás del puente: arena oscura, palmeras y olas. En Semana Santa y en agosto el pueblo se va para allá en tren y la plaza se queda tranquila.
 - **40. La noche que se va la luz**. Una o dos veces al año se apagan los postes. Salen las candelas, se ven más estrellas que nunca y el farolero es el héroe de la noche.

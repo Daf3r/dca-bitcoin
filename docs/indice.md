@@ -178,6 +178,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [515-resultado-es-un-lago.md](campamentos/515-resultado-es-un-lago.md): **la tarjeta «Resultado»**: el poste, el agua que llega hasta el valor de hoy, la regla en porcentaje y cómo se mide todo.
 - [540-la-obra-de-un-mes.md](campamentos/540-la-obra-de-un-mes.md): **la biblioteca que se levanta en febrero** (idea 6): sus 24 tardes, la cadena de mano en mano, la escalera del andamio y los caminos fuera de la plaza.
 - [541-el-huerto-de-la-abuela.md](campamentos/541-el-huerto-de-la-abuela.md): **el huerto que cambia cada mes** (idea 74): qué da, cómo se elige el día de la cosecha y el reparto por la plaza.
+- [544-regateo-en-el-mercado.md](campamentos/544-regateo-en-el-mercado.md): **en el mercado del sábado compran de verdad** (idea 37): preguntan, ella lo piensa, se dan la mano y se llevan la canasta.
 - [543-el-tren-trae-visitas.md](campamentos/543-el-tren-trae-visitas.md): **el tren se para y trae visitas** cuatro veces al año (idea 34): la estación sobre el viaducto, la maestra de visita, el sombrerero y su puesto.
 - [542-llega-el-circo.md](campamentos/542-llega-el-circo.md): **una semana de circo en el prado** (idea 41): la carpa que sube y baja, el ensayo, la función y el camino que rodea la pista.
 - [546-moverse-parejo.md](campamentos/546-moverse-parejo.md): **que nada en 3D dé tirones ni se deforme**: cómo se mide (`movimiento.mjs`) y lo que se arregló en el motor de los gestos.

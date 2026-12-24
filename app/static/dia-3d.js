@@ -86,7 +86,7 @@ export const MOMENTOS = {
   '': ['La plaza', 'Cada quien anda en lo suyo: hay pan recién hecho, globos y una carta por entregar.'],
   amanece: ['Pan francés y café', 'La panadera sale con la primera canasta. Alguien todavía bosteza.'],
   clases: ['La clase en la plaza', 'La maestra señala la pizarra y los oseznos levantan la patita por turnos.'],
-  mercado: ['Día de mercado', 'Tomates, guineos, elotes y naranjas en su manta. Los oseznos escogen.'],
+  mercado: ['Día de mercado', 'Uno pregunta, la abuela lo piensa y cierran con un apretón de manos. La osezna solo trae una moneda.'],
   sombra: ['El sol de mediodía', 'La abuela se pasó a la sombra de la ceiba y se echa aire con su soplador.'],
   siesta: ['La hora de la siesta', 'El osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.'],
   trompo: ['Tarde de trompos', 'Dos trompos bailan en el suelo. Gana el que cae de último.'],

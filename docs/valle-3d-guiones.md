@@ -244,7 +244,7 @@ Van después del ánimo del precio (`DIARIO` en `guiones.js`). Los domingos por 
 |---|---|---|---|
 | `amanece` | 4:30 a 7:00 | La panadera sale con la canasta; pan francés y café; el osezno bosteza | que reparta de puerta en puerta |
 | `clases` | lunes a viernes, 7:00 a 11:30 | La maestra señala la pizarra (el cerro, el sol y 1 + 1 = dos manzanas); los oseznos levantan la patita por turnos | otra lección cada día |
-| `mercado` | sábados, 7:00 a 11:30 | Cuatro canastos en su manta: tomates, guineos, elotes y naranjas, con su balanza; los oseznos escogen | que cambie con la temporada |
+| `mercado` | sábados, 7:00 a 11:30 | Tres tratos seguidos con la abuela: la maestra compra tomates y el cartero, naranjas (preguntan, ella lo piensa, dice que no, le ofrecen, se dan la mano y sale la canasta); la osezna solo trae una moneda y se lleva sus guineos ([544](campamentos/544-regateo-en-el-mercado.md)) | que cambie con la temporada |
 | `sombra` | 11:30 a 12:30 | La abuela se pasa a la sombra de la ceiba y se echa aire con su soplador de palma, once segundos sí y cuatro no. Los demás, en lo suyo; el perro y el gato también | que alguien le lleve agua de tamarindo |
 | `siesta` | 12:30 a 14:00 | El osezno duerme en la hamaca y la abuela lo mece; el cartero cabecea de pie | que la osezna le ponga una mantita |
 | `trompo` | 14:00 a 18:00 (si no llueve) | Dos trompos que bailan y cabecean; los oseznos tiran de la pita | capirucho y chibolas otros días |

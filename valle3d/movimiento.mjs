@@ -74,7 +74,7 @@ function mide(k, dato) {
     if (!llega) m.grupo.traverseVisible((o) => { // (al llegar, las cosas crecen en su sitio)
       if (o === m.grupo || o.isInstancedMesh || o.isPoints || !(o.isMesh || o.parent === m.grupo)) return;
       o.matrixWorld.decompose(pos, q1, esc);
-      if (pos.y < -20 || Math.max(Math.abs(esc.x), Math.abs(esc.y)) < 0.03) return antes.delete(`cosa ${nombre(o)} pieza`); // guardada
+      if (pos.y < -20 || (o.children.length && o.children.every((h) => !h.visible)) || Math.max(Math.abs(esc.x), Math.abs(esc.y)) < 0.03) return antes.delete(`cosa ${nombre(o)} pieza`); // guardada
       if (Number.isNaN(pos.x)) return apunta(`cosa ${o.name || o.id}`, 'sin sitio (NaN)', 9, u, 0);
       salta(`cosa ${nombre(o)}`, 'pieza', pos.toArray(), 1, u, TOPE.cosa);
     });

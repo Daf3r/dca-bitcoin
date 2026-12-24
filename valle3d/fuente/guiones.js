@@ -8,6 +8,7 @@ import { canastos, chispitas, hamaca, pan, pizarra, trompos } from './enseres-di
 import { TOMA as V } from './gestos.js';
 import { MUELLE } from './laguna.js';
 import { PISO } from './pueblo.js';
+import { regateo } from './regateo.js';
 import { mezcla, paso, tabla, tope } from './util.js';
 import { telescopio } from './utileria.js';
 
@@ -580,14 +581,7 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       lleva: () => [lleva('maestra', 'libro', 1, M.libro, V.libroB)],
     }),
     // Los sábados por la mañana: canastos en la plaza.
-    mercado: () => ({
-      estan: {
-        abuela: [-36.6, 101.6, 0.1, (t) => ({ manos: [[V.junta, V.abre, entre(ciclo(t, 8)[0], 1, 1.8, 4, 4.8)], [V.junta, V.abre, entre(ciclo(t, 8)[0], 1, 1.8, 4, 4.8) * 0.6]], baja: 0.2, mece: 0.3 * sin(t * 1.2) })], globero: [-31.6, 101.4, -0.05, (t) => ({ mece: 0.4 * sin(t * 1.6) }), { suyo: true }],
-        maestra: [-40.4, 103.6, 0.8, come(0)], cartero: [-27.6, 103.4, -0.8, (t) => ({ manos: [V.caja, V.caja], baja: 0.2, mece: 0.3 * sin(t * 1.1) })], osezna: [-39.0, 107.0, 1.9, recoge(0)], osezno: [-29.4, 106.6, -1.7, recoge(1.6)], panadera: [-34.1, 100.8, 0.02, aplaude(4)],
-      },
-      saca: () => [pieza('canastos', canastos, -34.2, PISO, 104.1)],
-      lleva: () => [lleva('maestra', 'mango', 1, M.mango, V.vaso), lleva('cartero', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja)],
-    }),
+    mercado: () => regateo({ pieza, lleva, de, canastos, recoge }),
     // De 11:30 a 12:30, con el sol arriba: la abuela se pasa a la sombra de la ceiba y se echa aire con el soplador. Los demás, en lo suyo.
     sombra: () => ({
       estan: { abuela: [-38.7, 95.6, 0.12, (t) => { const [u] = ciclo(t, 17), k = 1 - entre(u, 11, 11.8, 14.6, 15.4); return { manos: [V.junta, { capas: [[V.reposa, 1], [[V.sopla, V.soplaB, 0.5 + 0.5 * sin(t * 5.4)], k]] }], mece: 0.25 * sin(t * 0.8), cielo: 0.14 * k, gira: 0.3 * sin(t * 0.31) }; }] },
