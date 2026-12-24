@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-vista-pueblo-y-cumbres',
+    items: [
+      'Las cumbres ahora son fotos del valle en 3D, con los osos en cada etapa.',
+      'El pueblo estrena plaza, mercado, escuela y casa. El reloj de la torre da la hora.',
+      'Pinta tu casa y mírala al momento, de día, de noche o con lluvia.',
+      'En una pantalla grande, la escena se ve más grande y los controles quedan al lado.',
+    ],
+  },
+  {
     id: '2026-12-viajar-por-el-ano',
     items: [
       'En el Modo ambiental, toca la fecha y viaja a cualquier día del año, o mira un día entero en medio minuto.',

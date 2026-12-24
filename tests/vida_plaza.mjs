@@ -16,7 +16,7 @@ try{
       // Las dos pinturas se usan, sin añadir capas al follaje.
       for(const color of [0,1])assert.ok((await p.getAttribute('.v-pn-esfera.v-pe-'+color,'d')).length>0);
       await p.click('#m-pueblo');
-      const plaza=p.locator('#pu-paisaje'), luz=p.locator('#pu-luces'), calle=plaza.locator(':scope > svg');
+      const plaza=p.locator('#pu-paisaje'), luz=p.locator('#pu-luces'), calle=plaza.locator(':scope > .pu-calle');
       const ir=async i=>p.locator('#pu-menu button').nth(i).click();
       const momento=async(dia,hora,espera)=>{
         await p.evaluate(({dia,hora})=>{
@@ -26,8 +26,10 @@ try{
         },{dia,hora});
         assert.equal(await calle.getAttribute('data-fiesta'),espera||null,dia+' a las '+hora);
         assert.equal(await plaza.locator('.pu-diciembre').count(),espera?1:0);
-        assert.equal(await plaza.locator('.pu-pino').count(),espera?1:0);
-        assert.equal(await plaza.locator('.pu-procesion').count(),espera==='posada'?1:0);
+        // (494) El pino, las guirnaldas y las flores de pascua van en la foto de diciembre.
+        const fondo=await plaza.locator('.pu-fondo').evaluate(e=>getComputedStyle(e).backgroundImage);
+        assert.equal(/foto-pueblo-plaza-navidad-(dia|tarde|noche|lluvia)\.webp\?v=/.test(fondo),Boolean(espera),fondo);
+        assert.equal(await plaza.locator('.pu-f-plaza-posada').count(),espera==='posada'?1:0);
         assert.ok(await p.locator('#d-pueblo').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       };
       await momento('2026-12-01',9,'mercado');
@@ -41,7 +43,7 @@ try{
       for(const estado of ['true','false']){
         await p.keyboard.press('Space');
         assert.equal(await luz.getAttribute('aria-pressed'),estado);
-        assert.equal(await plaza.locator('.pu-pino circle.pu-destello').isVisible(),estado==='true');
+        assert.equal(await plaza.locator('.pu-destello.pu-farol').isVisible(),estado==='true');
       }
       await calle.evaluate(el=>el.dataset.prueba='misma');
       await momento('2026-12-01',9.5,'mercado');
@@ -54,7 +56,7 @@ try{
       assert.equal(await gestos(),efectos==='todos'?2:0);
       if(width===390){
         await p.click('#pu-clima');
-        assert.equal(await plaza.locator('.pu-pino circle.pu-destello').evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
+        assert.equal(await plaza.locator('.pu-destello.pu-farol').evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
         await p.click('#mt-cerrar');
         await p.waitForSelector('#d-tiempo[open]',{state:'detached'});
         for(const atributo of ['data-discreto','data-ligero']){

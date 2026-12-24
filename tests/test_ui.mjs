@@ -12204,9 +12204,9 @@ try {
       eq(await p.textContent('#ru-btc'), '0.00217298 BTC', '83 · ocho decimales para BTC');
       eq(await p.textContent('#ru-pct'), '71% de la meta', '83 · fracción sobre el total elegido');
       ok((await p.textContent('#ru-usd')).includes('$') && (await p.textContent('#ru-precio')).includes('Coinbase'), '83 · precio y fuente');
-      const punto = await p.getAttribute('.ru-pos', 'transform');
+      const donde = () => p.locator('.ru-pos').evaluate((e) => [e.style.left, e.style.top].join(' ')), punto = await donde();
       await p.click('#ru-sig');
-      ok(await p.getAttribute('.ru-pos', 'transform') !== punto && await p.inputValue('#ru-destino') === '1000000', '83 · el marcador se mueve al elegir otra meta');
+      ok(/^[\d.]+% [\d.]+%$/.test(punto) && await donde() !== punto && await p.inputValue('#ru-destino') === '1000000', '83 · el marcador se mueve al elegir otra meta');
       await p.selectOption('#ru-destino', '125000000');
       eq(await p.getAttribute('#ru-paisaje', 'data-nivel'), 'cima', '83 · continúa más allá de 1 BTC');
       await p.click('#ru-carta');
@@ -13057,7 +13057,10 @@ try {
       ok(await paseo.isVisible() && await p.locator('.pu-fuente').isVisible(), '79 · al tocar la calle se llega a la fuente');
       ok((await p.textContent('#pu-texto')).includes('alero'), '79 · con lluvia se reúnen bajo el alero');
       await p.click('#pu-despues');
-      eq(await p.locator('#pu-paisaje text').allTextContents(), ['PUPUSAS', 'CAFÉ', 'TIENDA'], '79 · los tres comercios del mercado');
+      // (494) Los tres comercios (pupusas, café y tienda) son una foto del valle, con el lado que toca con esta lluvia.
+      const local = await p.locator('.pu-fondo-mercado').evaluate(async (e) => { const i = new Image(); i.src = getComputedStyle(e).backgroundImage.slice(5, -2); await i.decode(); return [new URL(i.src).pathname, i.naturalWidth]; });
+      eq(local, ['/foto-pueblo-mercado-lluvia.webp', 960], '79 · los tres comercios del mercado');
+      eq(await p.locator('.pu-calle-mercado :is(.pu-oficio, .pu-guia)').count(), 2, '79 · la pupusera y el oso de la mochila');
       await p.click('#pu-despues');
       eq(await p.locator('.pu-aspas').evaluate((e) => getComputedStyle(e).animationName), 'pu-giro', '79 · el molino de la escuela tiene movimiento');
       await p.focus('#pu-despues');
@@ -13071,7 +13074,7 @@ try {
       await p.click('#pu-acciones .guardar');
       eq(await p.locator('#montana').getAttribute('data-pared'), 'jade', '79 · la fachada elegida se ve en la portada');
       await p.keyboard.press('Escape');
-      await p.waitForFunction(() => !document.querySelector('#pu-paisaje svg'));
+      await p.waitForFunction(() => !document.querySelector('#pu-paisaje .pu-calle'));
       eq(await plano(), antes, '79 · decorar la casa no mueve las puertas ni el camino');
       await p.emulateMedia({ reducedMotion: 'reduce' });
       await p.reload();

@@ -3,7 +3,8 @@
 // más `junto` (contar desde un sitio) y `reparto` ({ osos, cosas, sin }: quién sale y quién no). Sale en PNG.
 // Con `capas` salen láminas sueltas con el fondo transparente, para el libro que se abre (laminas.py): cada una es { de, a } (de qué
 // distancia a qué distancia de la cámara), con `cielo` si es la del fondo, o { solo: [actores] } para recortar a los osos sin suelo.
-// Una lámina puede llevar su propia cámara (`p`, `o`, `fov`), también contada desde el centro del valle (`suelta`).
+// O { todo, con: [actores], luces }: el cuadro entero con solo esos actores y las luces a la fuerza; de la diferencia sale cada capa con su
+// sombra (capas.py). Una lámina puede llevar su propia cámara (`p`, `o`, `fov`), también contada desde el centro del valle (`suelta`).
 import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -15,11 +16,13 @@ const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../test
 const entrada = `import * as T from 'three';
 import { animal } from './animales.js';
 import { refugio } from './bosque.js';
+import { CALLES } from './calles.js';
+import { UC } from './cielo.js';
 import { festejo, obra, pano } from './cumbres.js';
 import { EN_MANO } from './enseres.js';
 import { EN_MANO_ANO } from './enseres-ano.js';
 import { TOMA } from './gestos.js';
-import { LAMPARAS } from './materiales.js';
+import { LAMPARAS, U } from './materiales.js';
 import { montar } from './montar.js';
 import { calidad, oso } from './osos.js';
 import { carpa } from './parada.js';
@@ -34,14 +37,14 @@ const enMano = (que, con) => { const o = { ...EN_MANO, ...EN_MANO_ANO, ...UTILER
 const enjambre = (n, t, k, ancho) => { const g = luciernagas(n); g.userData.mueve(t, 0, 0, 0, k, ancho); return g; };
 const cosa = ({ que, con = [], p = [0, 0, 0], r = [0, 0, 0], s = 1 }) => {
   const g = new T.Group();
-  g.add(que === 'carpa' ? carpa({ x: 0, y: 0, z: 0, firme: 0 }, ...con) : que === 'animal' ? animal(...con).obj : que === 'refugio' ? refugio(...con) : que === 'obra' ? obra(...con) : que === 'pano' ? pano(...con) : que === 'festejo' ? festejo(...con) : que === 'luciernagas' ? enjambre(...con) : enMano(que, con));
+  g.add(CALLES[que] ? CALLES[que](...con) : que === 'carpa' ? carpa({ x: 0, y: 0, z: 0, firme: 0 }, ...con) : que === 'animal' ? animal(...con).obj : que === 'refugio' ? refugio(...con) : que === 'obra' ? obra(...con) : que === 'pano' ? pano(...con) : que === 'festejo' ? festejo(...con) : que === 'luciernagas' ? enjambre(...con) : enMano(que, con));
   g.position.set(...p);
   g.rotation.set(...r);
   g.scale.setScalar(s);
   return g;
 };
 /** Los actores de una foto: osos y objetos en el valle. \`y\` nulo: sobre el suelo. */
-function reparte({ osos = [], cosas = [], sin = [], vacio, tala = [], lamparas = [] }) {
+function reparte({ osos = [], cosas = [], sin = [], vacio, tala = [], lamparas = [], quita = [], borra = [], sinAgujas }) {
   for (const f of puestos) f();
   puestos = [];
   puestosDe = [];
@@ -60,6 +63,19 @@ function reparte({ osos = [], cosas = [], sin = [], vacio, tala = [], lamparas =
     o.instanceMatrix.needsUpdate = true;
     puestos.push(() => { for (const [i, k] of quitados) o.setMatrixAt(i, k); o.instanceMatrix.needsUpdate = true; });
   });
+  // «borra»: [x, z, radio] de lo que va fundido con lo demás (una banca de la plaza): sus vértices se recogen en un punto, bajo tierra.
+  if (borra.length) armado.e.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || !o.castShadow || !o.visible) return;
+    const q = o.geometry.attributes.position, era = [], v = new T.Vector3();
+    for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i).applyMatrix4(o.matrixWorld); if (borra.some(([x, z, r]) => Math.hypot(v.x - x, v.z - z) < r)) { era.push([i, q.getX(i), q.getY(i), q.getZ(i)]); q.setXYZ(i, 0, -60, 0); } }
+    if (!era.length) return;
+    q.needsUpdate = true;
+    puestos.push(() => { for (const k of era) q.setXYZ(...k); q.needsUpdate = true; });
+  });
+  // «quita»: [x, z, radio] de lo que se aparta de la foto (el perro y el gato de la plaza, una maceta suelta).
+  if (quita.length) armado.e.traverse((o) => { if (o.visible && o.parent && (o.position.x || o.position.z) && !o.isLight && quita.some(([x, z, r]) => Math.hypot(o.position.x - x, o.position.z - z) < r)) { o.visible = false; puestos.push(() => { o.visible = true; }); } });
+  // El reloj de la torre sin agujas: la app pone las suyas, a la hora que es.
+  if (sinAgujas) armado.e.traverse((o) => { if (Math.hypot(o.position.x + 56.3, o.position.z - 95.55) < 0.05 && o.children.length === 4) for (const a of o.children.slice(2)) { a.visible = false; puestos.push(() => { a.visible = true; }); } });
   // «lamparas»: [cuál, x, y, z, alcance], la luz que da en lo que tiene cerca (materiales.js: LAMPARAS).
   for (const [i, ...l] of lamparas) { const antes = LAMPARAS[i].clone(); LAMPARAS[i].set(...l); puestos.push(() => LAMPARAS[i].copy(antes)); }
   const pon = (o, [x, y, z]) => { o.position.set(x, y ?? altura(x, z), z); armado.e.add(o); puestosDe.push(o); puestos.push(() => o.removeFromParent()); };
@@ -119,18 +135,22 @@ window.toma = ({ junto, reparto = {}, ...q }) => {
   v.cuadro(q);
   if (!q.capas) return lienzo.toDataURL('image/png');
   const { e, r, cam } = armado, [cerca, lejos] = [cam.near, cam.far];
-  const laminas = q.capas.map(({ de = cerca, a = lejos, cielo = false, solo, p = q.p, o = q.o, fov = q.fov }) => {
+  const luz = U.uFaroles.value, laminas = q.capas.map(({ de = cerca, a = lejos, cielo = false, solo, todo, con = [], luces, t, p = q.p, o = q.o, fov = q.fov }) => {
+    if (t !== undefined) v.cuadro({ ...q, t });
     cam.position.set(...p);
     cam.fov = fov;
     cam.lookAt(...o);
     const vuelve = [], quita = (o) => { if (o.visible) { o.visible = false; vuelve.push(o); } };
-    const suyos = solo && new Set(solo.map((i) => puestosDe[i]));
+    const suyos = solo && new Set(solo.map((i) => puestosDe[i])), estos = new Set(con.map((i) => puestosDe[i]));
+    if (luces !== undefined) U.uFaroles.value = luces;
+    if (todo) UC.uAstroR.value = UC.uLuna.value > 0.5 ? 0 : UC.uAstroR.value; // la luna la pone la app, con la fase de hoy
     for (const o of e.children) {
       if (o.isLight) continue;
-      if (solo ? !suyos.has(o) : (puestosDe.includes(o) || (!cielo && o === e.children[0]) || (!cielo && (o === e.children[1] || o === e.children[2])))) quita(o);
+      if (todo ? puestosDe.includes(o) && !estos.has(o) : solo ? !suyos.has(o) : (puestosDe.includes(o) || (!cielo && o === e.children[0]) || (!cielo && (o === e.children[1] || o === e.children[2])))) quita(o);
     }
     // Los halos suman luz sobre lo de atrás: sin nada atrás serían cuadros negros. El agua no se deja cortar.
-    if (!cielo) e.traverse((o) => { if (o.material?.blending === T.AdditiveBlending || o.getReflectionCamera) quita(o); });
+    if (todo) r.shadowMap.needsUpdate = true;
+    if (!cielo && !todo) e.traverse((o) => { if (o.material?.blending === T.AdditiveBlending || o.getReflectionCamera) quita(o); });
     cam.near = de;
     cam.far = a;
     cam.updateProjectionMatrix();
@@ -138,6 +158,7 @@ window.toma = ({ junto, reparto = {}, ...q }) => {
     r.clear();
     r.render(e, cam);
     for (const o of vuelve) o.visible = true;
+    U.uFaroles.value = luz;
     return lienzo.toDataURL('image/png');
   });
   cam.near = cerca;

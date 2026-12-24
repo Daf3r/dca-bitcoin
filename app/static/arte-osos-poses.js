@@ -255,21 +255,3 @@ export function campistas(actividad) {
       return '';
   }
 }
-
-// Los tres al mismo nivel de suelo. El saludo gira en el hombro,
-// nunca arrastra ni la cinta ni la sombra. Unidades locales del peluche.
-export function paseoFamiliar() {
-  const grupoFamiliar = [
-    ['grande', 0, -1.6, 1, 5, [7.9, -12.7], -.34],
-    ['mameluco', -15.8, 0, .84, 9, [8.7, -11.3], .45],
-    ['chico', 14, .6, .71, -9, [8.4, -14], -.52],
-  ];
-  return `<g class="oso-ilu caminata">${grupoFamiliar.map(([quien,x,y,s,cabeza,a,mirada])=>{
-    const planos = oso(quien, { sueno:false, cabeza, mirada, corre:true, orejas:true,
-      brazos:[{ ...SALUDO, a, aparte:true }, { de:HOMBRO.sombra, a:[-5.25,-4], lado:'sombra' }] });
-    const cuerpo = grupo(quien,planos,0,0,1).svg;
-    return `<g transform="translate(${x} ${y}) scale(${s})"><g class="andar andar-${quien}">
-      <ellipse cx="-.6" cy="1.1" rx="7.9" ry="1.5" fill="#172738" opacity=".28"/>${cuerpo}
-    </g></g>`;
-  }).join('')}</g>`;
-}
