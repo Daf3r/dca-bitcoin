@@ -317,7 +317,6 @@ html[data-efectos="todos"] .marca-ico path { stroke-dasharray: 1; animation: ico
 @keyframes eco-respira { 50% { opacity: 0.78; } }
 html[data-efectos="todos"] .eco-fantasma { animation: eco-respira calc(var(--t-ambiente) * 0.5) var(--t-suave) infinite; }
 .eco-estela { fill: none; stroke: var(--eco); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.2; }
-.pag-login .eco, .pag-login .eco-txt { display: none; }
 .salida { fill: var(--monte); stroke: var(--naranja); stroke-width: 3; }
 .sendero-luz { fill: none; stroke: var(--naranja); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.42; }
 .sendero-hecho { fill: none; stroke: color-mix(in oklab, var(--naranja) 80%, #ffe6b8); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -337,7 +336,6 @@ html[data-efectos="todos"] .eco-fantasma { animation: eco-respira calc(var(--t-a
 /* Las etiquetas van sobre una placa (legibles sobre cualquier cielo o ladera); «Tú» en naranja, lo tuyo. */
 /* Rótulos: texto limpio con un halo suave del color de la roca, sin cajas. */
 .eti-yo { fill: #ffb15b; stroke: #713615; stroke-width: 1.25; }
-.pag-login .eti-yo { display: none; }
 .campo.alcanzado .banderin { fill: var(--naranja); opacity: 1; animation: ondea calc(var(--t-ambiente) * 0.325) var(--t-suave) infinite; }
 @keyframes ondea { 50% { transform: skewY(-6deg) scaleX(0.9); } }
 .campo-txt, .yo-txt { fill: #f7e8cf; font: 600 14px var(--serif); }
@@ -1859,7 +1857,6 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
 /* El lienzo es más alto que la escena y sube: así la montaña llena lo visible (la composición
    móvil reserva abajo el sitio del botón de anotar, que aquí no existe). */
 /* La entrada no representa a nadie: sin «Tú» ni camino recorrido, solo la salida. */
-.pag-login .yo, .pag-login .yo-txt, .pag-login .sendero-hecho, .pag-login .sendero-luz { display: none; }
 .pag-login .login { display: grid; justify-items: center; padding: 22px max(20px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
 .login-caja { display: grid; gap: 4px; width: min(24rem, 100%); }
 .login-caja h1 { font: 600 clamp(1.75rem, 7vw, 2.1rem)/1.1 var(--serif); }
@@ -2298,7 +2295,6 @@ html[data-efectos="todos"] .campo.sig .fogata { display: inline; }
 .linterna { opacity: 0; transition: opacity 1.5s; pointer-events: none; }
 html[data-cielo="noche"] .linterna { opacity: 0.5; }
 html[data-cielo="atardecer"] .linterna, html[data-cielo="amanecer"] .linterna { opacity: 0.22; }
-.pag-login .huellas, .pag-login .linterna { display: none; }
 
 /* ---------------------------------------------------------------- Campamento 5 (2/3) */
 /* Un dibujo por campamento (tienda, cabaña, refugio, torre de piedras): apagado hasta alcanzarlo. */
@@ -2455,7 +2451,6 @@ html[data-efectos="todos"][data-cielo="noche"] .aurora-cinta.a0 { animation: aur
 html[data-efectos="todos"][data-cielo="noche"] .aurora-cinta.a1 { animation: aurora-mece 23s -6s ease-in-out infinite alternate-reverse; }
 html[data-efectos="todos"][data-cielo="noche"] .aurora-cinta.a2 { animation: aurora-mece 29s -11s ease-in-out infinite alternate; }
 @keyframes aurora-mece { from { transform: translateX(-3%) scaleY(0.9); opacity: 0.45; } to { transform: translateX(3%) scaleY(1.12); opacity: 0.9; } }
-.pag-login .aurora { display: none; }
 
 /* Lago con el reflejo de la luna (su brillo sigue la fase: --luna-ilum la fija montana.js). */
 .lago-agua { opacity: 0.8; }
@@ -2555,14 +2550,6 @@ html[data-acento="oro"][data-tinta="oscura"] .marca-ico { stroke: #7a5600; }
 .lista .vacio.con-ilu, .hist .vacio.con-ilu { text-align: center; padding: 20px 0; }
 .lienzo .g-vacio .ilu, .lienzo .ilu { width: 64px; height: 64px; margin: 0 auto 10px; }
 
-/* Entrada que reacciona (idea 35): al enfocar el usuario el sol o la luna se agranda y las estrellas brillan; al enfocar la contraseña
-   la bandera de la cumbre se alza y su brillo crece. Solo CSS y transiciones (con efectos «ninguno» no hay animación). Sin datos personales. */
-.pag-login .halo, .pag-login .estrella, .pag-login .brillo-cima, .pag-login .banderin { transition: transform 0.7s ease, opacity 0.7s ease, fill 0.7s ease; }
-.pag-login .halo { transform-box: fill-box; transform-origin: center; }
-html[data-entrada="usuario"] .pag-login .halo { transform: scale(1.35); }
-html[data-entrada="usuario"] .pag-login .estrella { opacity: calc(var(--estrellas) * 1.35); }
-html[data-entrada="clave"] .pag-login .brillo-cima { opacity: 1; transform: scale(1.3); transform-box: fill-box; transform-origin: center; }
-html[data-entrada="clave"] .pag-login .campo .banderin { fill: var(--naranja); opacity: 1; animation: ondea calc(var(--t-ambiente) * 0.325) var(--t-suave) infinite; }
 
 /* ---------------------------------------------------------------- Campamento 6 (2/3): Tu historia, medallas y qué hay de nuevo */
 .historia-pg h3 { margin: 18px 0 8px; font: 650 0.9375rem var(--sans); color: var(--txt2); letter-spacing: 0.02em; }
@@ -5316,7 +5303,7 @@ html[data-efectos="todos"] .yo-nav { animation: nav-gira 9s linear infinite; }
   html[data-efectos="todos"] .yo-nav { animation-timing-function: steps(36); }
 }
 /* En Navidad, las noches tienen las estrellas algo más vivas. */
-html[data-navidad][data-cielo="noche"]:not([data-entrada="usuario"]) .estrella { opacity: calc(var(--estrellas, 0.75) * 1.25); }
+html[data-navidad][data-cielo="noche"] .estrella { opacity: calc(var(--estrellas, 0.75) * 1.25); }
 /* La ladera baja (arte-pueblo.js: laderaBaja): claros de pasto, bosquecillos con su lado de luz y peñas facetadas. */
 .lb-claro { fill: color-mix(in oklab, color-mix(in oklab, var(--v-pasto) 62%, var(--luz-roca)) calc(var(--v-luz) - 18%), var(--monte)); fill-opacity: 0.5; }
 .lb-pino-s { fill: color-mix(in oklab, var(--pino1) 80%, var(--monte-sombra)); }
@@ -13898,6 +13885,8 @@ html[data-cielo=noche] .dia-sierra i { background-image:url("foto-cerro-pico-a-n
 .diario .dia-edicion { border-color:color-mix(in srgb,var(--tinta-oro) 54%,transparent); }
 @media (max-width:599px) {
   .dia-sierra { width:92%; margin:-8px auto 4px; }
+  .dia-sierra i { width:60px; }
+  .const-meta .pz { --pz:1.4rem; }
   .diario .dia-edicion { margin-top:8px; padding-block:4px; }
   .diario .dia-titular { margin-block:12px 6px; }
 }
@@ -14355,10 +14344,6 @@ html[data-contraste=alto] :is(#l-buscar,#l-filtros,#l-chips button,#l-mas-c inpu
 
 /* 399 · El acceso es una ilustración pública. Las luces marcan el camino
    completo, sin consultar el libro ni dibujar un avance personal. */
-.pag-login .sendero-tierra path { stroke:#d78032; }
-.pag-login .sendero-borde path { stroke:#964825; }
-.pag-login .sendero { stroke:#fff8c6; stroke-width:2.5; opacity:.94; stroke-dasharray:1 10; }
-.pag-login .sendero-detalle { opacity:.58; }
 .pag-login .login-caja input:not([type=checkbox]) {
   background-color:var(--papel); color:var(--txt);
   border-color:var(--vidrio-medio); border-radius:14px;
@@ -16978,7 +16963,7 @@ html[data-cielo="noche"] [data-cerro="pico-a"] i::before { background-image: url
 }
 @media (min-width: 1400px) and (min-height: 760px) { html[data-pestanas]:not([data-tv]) .bodega { position: sticky; top: calc(var(--toque) + env(safe-area-inset-top) + 14px); } }
 @media (min-width: 1600px) and (min-height: 860px) {
-  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(#bodega:not([hidden])) { max-width: 1450px; }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(#bodega:not([hidden])) { max-width: max(1450px, 90.625rem); }
   html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] .col-lateral:has(#bodega:not([hidden])) { grid-template-columns: 30.25rem minmax(0, 1fr); }
   html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(#bodega:not([hidden])) > .pie { max-width: calc(100% - 30.25rem - 28px); }
 }
@@ -17016,7 +17001,7 @@ html[data-tv][data-tresd] .escena > .saldo::before {
 }
 html[data-tv][data-tresd][data-tv-pasea] .escena > .saldo::before { opacity: 1; }
 html[data-tv][data-tresd][data-tv-pasea] .escena > .saldo, html[data-tv][data-tresd][data-tv-pasea] .escena > .saldo * { color: var(--tv-papel); text-shadow: none; }
-.escena > .rv-cartel { display: none; }
+body:not(.pag-ambiente) > .escena > .rv-cartel { display: none; }
 html[data-tv][data-tresd] .escena > .rv-cartel { display: block; z-index: 3; top: 31%; left: max(5.4vw, env(safe-area-inset-left)); width: clamp(18rem, calc(var(--tv-placa, 24rem) + 17px + 1.4rem), calc(100vw - 48px)); }
 html[data-tv] .rv-cartel > div {
   color: var(--tv-papel); background: linear-gradient(125deg, rgb(25 64 72 / 96%), rgb(8 34 44 / 95%));
@@ -17515,9 +17500,9 @@ html:is([data-letra="grande"], [data-letra="muy-grande"]) #dh-objeto[data-arte="
 }
 /* En el atril ampliado y en la tele, una pauta sobre su papel, sin la foto. */
 #tvm-lienzo > :is(.foto, .rv-camara) { border-radius: 1.2rem; }
-/* Las láminas ya no son cuadradas: en una pantalla ancha, la columna del dibujo crece con ellas. */
+/* Las láminas ya no son cuadradas: cuando la tele rota sola, la columna del dibujo crece con ellas. En el álbum a mano no: los botones no se mueven. */
 @media (min-width: 1100px) and (min-aspect-ratio: 3/2) {
-  html[data-tv] .tv-marco:not([hidden]):has(> #tvm-lienzo > :is(.foto-gal-cielo, .foto-gal-piedras, .foto-gal-telar, .foto-gal-rio, .foto-gal-atril, .rv-camara)) {
+  html[data-tv]:not([data-sala]) .tv-marco:not([hidden]):has(> #tvm-lienzo > :is(.foto-gal-cielo, .foto-gal-piedras, .foto-gal-telar, .foto-gal-rio, .foto-gal-atril, .rv-camara)) {
     grid-template-columns: minmax(0, min(84vh, 47vw)) minmax(0, 26rem);
   }
 }

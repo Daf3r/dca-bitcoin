@@ -31,10 +31,10 @@ try {
     assert.deepEqual(await p.$$eval('.fr-ano > b', (l) => l.map((x) => x.textContent)), ['2021', '2022', '2023', '2024', '2025', '2026']);
     assert.equal(await p.locator('.fr-mes').count(), 72);
     assert.equal(await p.getByRole('option', { name: 'octubre 2026: 15 compras, 1 traslado', exact: true }).getAttribute('data-mes'), '2026-10');
-    assert.deepEqual([await p.isDisabled('[data-mes="2021-01"]'), await p.getAttribute('[data-mes="2021-01"]', 'title')], [true, 'enero 2021: sin movimientos']);
-    await comprobarToque(p, ['[data-mes="2026-05"]', '#fr-antes', '#fr-despues']);
+    assert.deepEqual([await p.isDisabled('.fr-mes[data-mes="2021-01"]'), await p.getAttribute('.fr-mes[data-mes="2021-01"]', 'title')], [true, 'enero 2021: sin movimientos']);
+    await comprobarToque(p, ['.fr-mes[data-mes="2026-05"]', '#fr-antes', '#fr-despues']);
     // Cerca: la lista se amplía y sigue empezando por lo último.
-    await p.click('[data-mes="2026-10"]');
+    await p.click('.fr-mes[data-mes="2026-10"]');
     await llega(p, '2026-10');
     await foto('franja-1920');
     assert.ok(await filas(p) > 20 && await p.isHidden('#ver-antes'));
@@ -42,14 +42,14 @@ try {
     await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await marca(p, '2026-12');
     // Si a medio viaje se sube otra vez, manda lo que se ve y no el mes que se tocó.
-    await p.evaluate(() => { document.querySelector('[data-mes="2026-09"]').click(); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' })); });
+    await p.evaluate(() => { document.querySelector('.fr-mes[data-mes="2026-09"]').click(); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' })); });
     await marca(p, '2026-12');
     // Lejos, con las flechas de año: se pinta ese trozo y no las quinientas filas de en medio.
     for (const ano of ['2025', '2024', '2023', '2022']) {
       await p.click('#fr-antes');
       await p.waitForFunction((a) => { const g = [...document.querySelectorAll('.fr-ano')].find((x) => x.textContent.startsWith(a)); return Math.abs(g.offsetLeft - document.querySelector('#fr-via').scrollLeft) < 2; }, ano);
     }
-    await p.click('[data-mes="2022-03"]');
+    await p.click('.fr-mes[data-mes="2022-03"]');
     await llega(p, '2022-03');
     const pocas = await filas(p);
     assert.ok(pocas <= 60, `${pocas} filas`);
@@ -81,7 +81,7 @@ try {
     await p.selectOption('#l-orden', 'monto');
     assert.ok(await p.isHidden('#franja'), 'ordenada por monto, la lista no va por meses');
     await p.selectOption('#l-orden', 'antiguas');
-    await p.click('[data-mes="2021-06"]');
+    await p.click('.fr-mes[data-mes="2021-06"]');
     await llega(p, '2021-06');
     await cerrar();
   }
@@ -117,11 +117,11 @@ try {
   }
   for (const o of [{ width: 390, efectos: 'ninguno', tema: 'oscuro' }, { width: 320, height: 640, lector: true, config: { letra: 'muy-grande' } }, { width: 768, height: 1024, config: { contraste: 'alto' } }]) {
     const { p, foto, cerrar } = await abrir(o);
-    await comprobarToque(p, ['[data-mes="2026-05"]']);
+    await comprobarToque(p, ['.fr-mes[data-mes="2026-05"]']);
     assert.ok(await p.isHidden('#fr-antes'), 'con el dedo se desliza');
     await cabe(p);
-    await p.evaluate(() => document.querySelector('[data-mes="2023-07"]').scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' }));
-    await p.locator('[data-mes="2023-07"]').click();
+    await p.evaluate(() => document.querySelector('.fr-mes[data-mes="2023-07"]').scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' }));
+    await p.locator('.fr-mes[data-mes="2023-07"]').click();
     await llega(p, '2023-07');
     await cabe(p);
     await foto(`franja-${o.width}`);

@@ -55,6 +55,8 @@ export async function pagina(browser,url,{width=390,height=844,escala=1,lector=f
     for(const [k,v] of Object.entries(cfg)) localStorage.setItem('libro.'+k,v);
   },{tema,hora,dia,efectos,'avisos.preguntado':'1',madrugada:'0',...config});
   async function abrir(ruta='/?motor=svg'){
+    // (499) `?motor=` pide el dibujo: la prueba que elige el 3D lo dice también en la dirección.
+    if(config.tresd==='3d'&&/[?&]motor=/.test(ruta)&&!/[?&]valle=/.test(ruta))ruta=ruta.replace(/([?&])motor=/,'$1valle=3d&motor=');
     // Con el motor y sin tarjeta gráfica (el CI), pintar la primera vista deja la página ocupada mucho más que el margen normal.
     const margen=ruta.includes('motor=pixi')?{timeout:65000}:{};
     await p.goto(url+ruta,{waitUntil:'domcontentloaded',...margen});

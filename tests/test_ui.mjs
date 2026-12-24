@@ -126,9 +126,12 @@ const esperarMontana = p => p.locator('#montana > svg[role="img"][viewBox]').wai
 const esperarFinRelevo = p => p.waitForFunction(() => document.querySelector('#m-yo:not(.anda)')
   && document.querySelector('#montana #m-osos:not([data-relevo])')
   && !document.querySelector('#m-campos [data-senal]'), null, { timeout: 10_000 });
-const entradaConMontana = async (p, srv) => {
+// (499) La entrada no dibuja nada: es una foto del valle a la hora que es, y el osito, una tira de fotos.
+const fotoDeEntrada = p => p.evaluate(() => getComputedStyle(document.querySelector('.pag-login .escena'), '::before').backgroundImage.match(/foto-entrada-[a-z-]+(?=\.webp)/)?.[0] ?? '');
+const abrirEntrada = async (p, srv) => {
   await p.goto(`${srv.url}/login`);
-  await esperarMontana(p);
+  await p.locator('#f-login').waitFor({ state: 'visible', timeout: 8000 });
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('.pag-login .escena'), '::before').backgroundImage.includes('foto-entrada-'), null, { timeout: 8000 });
 };
 const datos = (p, ruta) => p.evaluate((r) => fetch(r).then((x) => x.json()), ruta);
 // Entre las 18:00 y las 23:59 de El Salvador, la fecha UTC ya es mañana.
@@ -2021,8 +2024,8 @@ try {
     try {
       const ctx = await navegador.newContext();
       const p = await ctx.newPage();
-      await entradaConMontana(p, entrada);
-      eq(await p.evaluate(() => [document.querySelectorAll('.m-bandera').length, document.querySelectorAll('#m-bosque').length]), [0, 0], 'la entrada no tiene banderas tocables ni bosque (sin dato personal)');
+      await abrirEntrada(p, entrada);
+      eq(await p.evaluate(() => [document.querySelectorAll('.m-bandera').length, document.querySelectorAll('#m-bosque').length, document.querySelectorAll('.escena svg:not(.marca-ico)').length]), [0, 0, 0], 'la entrada no tiene banderas tocables, ni bosque, ni dibujo (sin dato personal)');
       await ctx.close();
     } finally {
       entrada.parar();
@@ -2125,8 +2128,9 @@ try {
       await r.ctx.close();
       const ctx = await navegador.newContext();
       const p = await ctx.newPage();
-      await entradaConMontana(p, hoy);
-      eq(await p.evaluate(() => [document.querySelectorAll('.aurora-cinta').length, !!document.querySelector('.lago-agua'), document.documentElement.dataset.acento ?? null]), [0, true, null], 'la entrada: lago sí, sin aurora ni acento dorado (sin dato personal)');
+      await abrirEntrada(p, hoy);
+      ok(/^foto-entrada-/.test(await fotoDeEntrada(p)), 'la entrada: la foto del valle, igual para todos');
+      eq(await p.evaluate(() => [document.querySelectorAll('.aurora-cinta').length, document.documentElement.dataset.acento ?? null]), [0, null], 'la entrada: sin aurora ni acento dorado (sin dato personal)');
       await ctx.close();
     } finally {
       hoy.parar();
@@ -2238,40 +2242,32 @@ try {
     } finally {
       sh.parar();
     }
-    // Entrada que reacciona: el campo enfocado marca <html> y la montaña responde
+    // Entrada que reacciona: el campo enfocado marca <html>, el osito se tapa los ojos con la contraseña y la foto sigue a la hora.
     const ent = await servidor('hoy');
     try {
       const ctx = await navegador.newContext({ ...devices['iPhone 13'] });
       const p = await ctx.newPage();
-      await p.addInitScript(() => { try { localStorage.setItem('libro.hora', '22'); localStorage.setItem('libro.pestanas', 'todo'); localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
+      await p.addInitScript(() => { try { localStorage.setItem('libro.hora', '22'); localStorage.setItem('libro.pestanas', 'todo'); localStorage.setItem('libro.efectos', 'ninguno'); } catch { /* sin almacenamiento */ } });
       const consola = [];
       p.on('console', (m) => ['error', 'warning'].includes(m.type()) && consola.push(m.text()));
-      await entradaConMontana(p, ent);
-      const estado = () => p.evaluate(() => ({ marca: document.documentElement.dataset.entrada ?? '', halo: new DOMMatrix(getComputedStyle(document.querySelector('.luna .halo')).transform).a, banderin: getComputedStyle(document.querySelector('.campo .banderin')).fill }));
-      const reposo = await estado();
+      await abrirEntrada(p, ent);
+      const estado = () => p.evaluate(() => {
+        const oso = document.getElementById('l-oso');
+        return { marca: document.documentElement.dataset.entrada ?? '', cuadro: Math.abs(Math.round(new DOMMatrix(getComputedStyle(oso.querySelector('b')).transform).m41 / oso.offsetWidth)) };
+      });
+      eq(await fotoDeEntrada(p), 'foto-entrada-alta-noche', 'entrada: a las 22 h, el valle de noche');
+      eq(await estado(), { marca: '', cuadro: 0 }, 'entrada: en reposo, el osito mira al frente');
       await p.focus('#l-usuario');
-      await p.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector('.luna .halo')).transform).a > 1.2, null, { timeout: 4000 });
-      const u = await estado();
-      ok(u.marca === 'usuario' && u.halo > reposo.halo, `entrada: al enfocar el usuario la luna se agranda (${reposo.halo.toFixed(2)} → ${u.halo.toFixed(2)})`);
+      eq(await estado(), { marca: 'usuario', cuadro: 0 }, 'entrada: al enfocar el usuario, sigue mirando');
       await p.focus('#l-clave');
-      // La bandera de la cumbre ya no es blanca en reposo (pulido visual: ámbar, para leerse de día): se espera a que cambie de su color de reposo.
-      await p.waitForFunction((antes) => getComputedStyle(document.querySelector('.campo .banderin')).fill !== antes && document.documentElement.dataset.entrada === 'clave', reposo.banderin, { timeout: 4000 });
-      const c = await estado();
-      ok(c.marca === 'clave' && c.banderin !== reposo.banderin, `entrada: al enfocar la contraseña la bandera de la cumbre se alza (${reposo.banderin} → ${c.banderin})`);
+      eq(await estado(), { marca: 'clave', cuadro: 6 }, 'entrada: al enfocar la contraseña se tapa los ojos');
       await p.evaluate(() => document.activeElement.blur());
       await p.waitForFunction(() => !document.documentElement.dataset.entrada, null, { timeout: 4000 });
-      ok(true, 'entrada: al salir del formulario todo vuelve a su sitio');
-      // Las ráfagas usan el calendario y no se acumulan con los toques.
-      for (const [dia, motivo] of [['2026-02-15', 'maquilishuat'], ['2026-04-02', 'fuego'], ['2026-09-15', 'papel']]) {
-        await p.evaluate((d) => {
-          localStorage.setItem('libro.dia', d);
-          window.libroCielo.fijarHora(12);
-          for (let i = 0; i < 3; i++) document.getElementById('montana').click();
-        }, dia);
-        eq(await p.locator('.brisa').count(), 1, 'una sola ráfaga tras tres toques');
-        eq(await p.locator('.brisa').getAttribute('data-motivo'), motivo, 'la ráfaga sigue la temporada');
+      eq((await estado()).cuadro, 0, 'entrada: al salir del formulario todo vuelve a su sitio');
+      for (const [hora, foto] of [[12, 'alta-dia'], [17.8, 'alta-tarde'], [22, 'alta-noche']]) {
+        await p.evaluate((h) => window.libroCielo.fijarHora(h), hora);
+        eq(await fotoDeEntrada(p), `foto-entrada-${foto}`, `entrada: la foto de las ${hora} h`);
       }
-      await p.waitForSelector('.brisa', { state: 'detached', timeout: 5000 });
       eq(consola, [], `consola limpia (entrada viva): ${consola.join(' | ')}`);
       await ctx.close();
     } finally {
@@ -2319,17 +2315,15 @@ try {
         ok(ind.visible && ind.vt === 'indice' && ind.alfa >= 0.85 && ind.contraste >= 4.5, `índice lateral (${tema}): visible, con fondo propio (${ind.alfa}) y letra a ${ind.contraste.toFixed(1)}:1 sobre él`);
       }
       await ctx.close();
-      // La entrada también sigue a su caja
+      // La entrada también sigue a su caja: la foto la llena entera y no ensancha la página
       const ctxL = await navegador.newContext({ viewport: { width: 1280, height: 900 } });
       const pl = await ctxL.newPage();
-      await entradaConMontana(pl, srv);
-      const h0 = await pl.locator('#montana > svg[role="img"]').evaluate((svg) => svg.viewBox.baseVal.height);
-      await pl.setViewportSize({ width: 1280, height: 700 });
-      await pl.waitForFunction((h) => {
-        const svg = document.querySelector('#montana > svg[role="img"]');
-        return svg && svg.viewBox.baseVal.height > 0 && svg.viewBox.baseVal.height !== h && Math.abs(svg.viewBox.baseVal.height - svg.parentElement.clientHeight) <= 2;
-      }, h0, { timeout: 4000 });
-      ok(h0 > 0, 'entrada: la montaña se redibuja y se ajusta a la caja si cambia solo el alto');
+      await abrirEntrada(pl, srv);
+      for (const height of [900, 700]) {
+        await pl.setViewportSize({ width: 1280, height });
+        const caja = await pl.evaluate(() => { const e = document.querySelector('.escena'), r = e.getBoundingClientRect(), s = getComputedStyle(e, '::before'); return { alto: Math.round(r.height), foto: [Math.round(parseFloat(s.width)), Math.round(parseFloat(s.height))], tamano: s.backgroundSize, pagina: document.documentElement.scrollWidth }; });
+        eq(caja, { alto: height, foto: [1280, height], tamano: 'cover', pagina: 1280 }, `entrada: la foto llena la pantalla a 1280 × ${height}`);
+      }
       await ctxL.close();
     } finally {
       srv.parar();
@@ -3767,6 +3761,7 @@ try {
       await p.click('#msg-guardar'); await p.waitForTimeout(900);
       eq(await p.inputValue('#msg-texto'), '', '410 · el editor olvida el mensaje al cerrar');
       ok(await p.locator('#d-mensaje[open]').count() === 0 && /Mensaje guardado/.test(await p.textContent('#aviso-txt')), '15A mensaje: se guarda y avisa');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(200); // la ficha sigue abierta y tapa la bandera
       await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(400);
       await p.locator(`.m-bandera[data-m="${info.abajo}"]`).click({ force: true }); await p.waitForTimeout(500);
       ok(await ver(p, '#m-mensaje') && (await p.textContent('#m-mensaje')) === 'Para mis hijos: sigan subiendo' && /^Cambiar el mensaje$/.test((await p.textContent('#m-escribir')).trim()), '15A mensaje: la frase sale al tocar la bandera');
@@ -4613,7 +4608,7 @@ try {
         eq([num(c.datos['Altitud después']), num(c.datos['Altitud después']) - num(c.datos['Altitud antes'])], [saldoHoy, ultima.sats], '18·comprobante: la altitud de antes y de después cuadran con el saldo');
         ok(/^\$[\d,]+\.\d\d$/.test(c.datos.Pagaste) && /^\$[\d,]+$/.test(c.datos['Precio de BTC en la compra']) && /^\$[\d,]+\.\d\d ((sube|baja) )?[+−]?\d+\.\d%$/.test(c.datos['Hoy valen']), `18·comprobante: lo que pagaste, el precio de la compra y lo que valen hoy (${c.datos.Pagaste} · ${c.datos['Hoy valen']})`);
         ok(/^((?:Etapa|Parada) de .+ · (?:de <?[\d.]+% a )?<?[\d.]+%\.$|Con esta compra llegaste a |Próxima parada: )/.test(c.alt ?? '') && !/de (\S+%) a \1\./.test(c.alt ?? ''), `18·comprobante: dónde quedó en la etapa («${c.alt}»)`);
-        ok(/^Sello de la semana n\.º \d+ · \d/.test(c.sello ?? '') && await p.locator('#cp-sello-ico svg').count() === 1, `18·comprobante: el sello de su semana («${c.sello}»)`);
+        ok(/^Sello de la semana n\.º \d+ · \d/.test(c.sello ?? '') && await p.locator('#cp-sello-ico > *').count() === 1, `18·comprobante: el sello de su semana («${c.sello}»)`);
         eq([c.editar, c.foco], ['Editar', 'cp-cerrar'], '18·comprobante: quien anota ve «Editar» y el foco empieza en «Cerrar»');
         const tinta = await p.evaluate(() => getComputedStyle(document.querySelector('#cp-datos dd .cp-var')).color === getComputedStyle(document.querySelector('#cp-datos dt')).color);
         ok(tinta, '18·comprobante: la variación va en tinta neutra (ni verde ni rojo)');
@@ -5948,15 +5943,15 @@ try {
           const r = m.getBoundingClientRect();
           return {
             visible: !m.hidden, op: getComputedStyle(m).opacity, vh: lienzo.dataset.vh, esperado: esperado?.vh, nombre: document.getElementById('tvm-t').textContent, nombreEsperado: esperado?.nombre,
-            desc: document.getElementById('tvm-desc').textContent, svg: lienzo.querySelectorAll('svg').length,
-            defsDelMarco: m.contains(lienzo) && defs.length > 0 && defs.every(d => document.getElementById(d.id) === d),
+            desc: document.getElementById('tvm-desc').textContent, obras: lienzo.children.length, // (493) una lámina: la foto del valle con sus datos encima
+            defsDelMarco: m.contains(lienzo) && defs.every(d => document.getElementById(d.id) === d),
             pantalla: Math.round(r.width) === innerWidth && Math.round(r.height) === innerHeight, animaciones: m.getAnimations({ subtree: true }).length, ids: lienzo.querySelectorAll('[id]').length,
           };
         });
         const t = await tele(sAnio, LECTOR, { hora: 20, marco: true, pares: [['libro.efectos', 'todos']] });
         await t.p.waitForFunction(() => !document.getElementById('tv-marco').hidden && getComputedStyle(document.getElementById('tv-marco')).opacity === '1', null, { timeout: 15000 });
         let m = await marco(t.p);
-        ok(m.visible && m.svg === 1 && m.vh === m.esperado && m.nombre === m.nombreEsperado && m.pantalla, `21B·32 a las :05 la tele enseña «${m.nombre}» (el que toca por la vuelta, de los que ya se ven bien) a toda la pantalla`);
+        ok(m.visible && m.obras === 1 && m.vh === m.esperado && m.nombre === m.nombreEsperado && m.pantalla, `21B·32 a las :05 la tele enseña «${m.nombre}» (el que toca por la vuelta, de los que ya se ven bien) a toda la pantalla`);
         ok(m.desc.length > 40 && !/\b(tu|tus|tienes|llevas)\b/i.test(m.desc), `21B·32 con su texto, en la voz del libro («${m.desc.slice(0, 70)}…»)`);
         ok(m.defsDelMarco, `21B·32 las definiciones de ${m.vh} pertenecen al marco`);
         await t.p.mouse.move(600, 400); await t.p.waitForTimeout(400); // un movimiento enseña «Salir»
@@ -5984,7 +5979,7 @@ try {
         await a.p.waitForFunction(() => !document.getElementById('tv-marco').hidden, null, { timeout: 15000 });
         m = await marco(a.p);
         ok(m.op === '1' && m.animaciones === 0, `21B·32 con efectos «ninguno» aparece sin fundido ni animaciones (${m.op}, ${m.animaciones})`);
-        ok(m.svg === 1 && m.vh === m.esperado && m.defsDelMarco, `21B·32 dueño: ${m.vh} tiene su dibujo y sus definiciones al aparecer (SVG: ${m.svg})`);
+        ok(m.obras === 1 && m.vh === m.esperado && m.defsDelMarco, `21B·32 dueño: ${m.vh} tiene su lámina y sus definiciones al aparecer (láminas: ${m.obras})`);
         ok(m.desc.length > 40 && !/\b(tu|tus|tienes|llevas)\b/i.test(m.desc), `21B·32 dueño: ${m.vh} habla en la voz del libro`);
         await tvMod(a.p, 'tv.salirTV();');
         ok(await a.p.evaluate(() => document.getElementById('tv-marco').hidden && !document.querySelector('#tvm-lienzo [id]')), '21B·32 al salir de la tele el marco se va y se vacía');
@@ -9554,7 +9549,7 @@ try {
         await r.p.keyboard.press('Escape'); await r.p.waitForTimeout(400);
         // Al pasar a «todo junto», vuelve a su sitio de siempre (antes de la lista)
         await r.p.evaluate(() => localStorage.setItem('libro.pestanas', 'todo')); await r.p.reload({ waitUntil: 'networkidle' }); await r.p.waitForTimeout(2000); await cerrarTodo(r.p);
-        eq(await r.p.evaluate(() => [document.getElementById('anotar').parentElement.className, document.getElementById('anotar').nextElementSibling?.id]), ['col-lateral', 'compras'], '62·304 en «todo junto», «Anotar» vuelve a la columna derecha');
+        eq(await r.p.evaluate(() => [document.getElementById('anotar').parentElement.className, document.getElementById('anotar').nextElementSibling?.id]), ['col-lateral', 'bodega'], '62·304 en «todo junto», «Anotar» vuelve a la columna derecha, antes de la bodega y la lista');
         await r.ctx.close();
       }
       // 303 · el dock: cada palabra cabe en su casilla y «Anotar» queda sobre el hueco
@@ -13347,7 +13342,7 @@ try {
       const entrarVisible = await inicio.evaluate(() => document.getElementById('l-entrar').getBoundingClientRect().bottom <= innerHeight);
       ok(entrarVisible,'86 · la acción de entrar cabe en 320 × 568');
       // El osito de la entrada es una tira de fotos: el cuadro 6 es el de los ojos tapados (447).
-      const cuadro = () => inicio.evaluate(() => { const o = document.getElementById('l-oso'); return Math.round(-new DOMMatrix(getComputedStyle(o.querySelector('b')).transform).m41 / o.offsetWidth); });
+      const cuadro = () => inicio.evaluate(() => { const o = document.getElementById('l-oso'); return Math.abs(Math.round(new DOMMatrix(getComputedStyle(o.querySelector('b')).transform).m41 / o.offsetWidth)); });
       eq(await cuadro(), 0, '399 · al llegar mira al frente');
       await inicio.focus('#l-usuario');
       await inicio.keyboard.press('Tab');

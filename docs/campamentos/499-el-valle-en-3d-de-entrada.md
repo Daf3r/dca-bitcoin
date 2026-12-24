@@ -40,3 +40,5 @@ Lighthouse móvil, tres corridas por lado en la misma máquina (24 dic 2026). La
 |---|---|---|
 | La app, mediana | 77 | 80 |
 | La entrada | 88 | 93 |
+
+En el CI, la app pasó de 89 (lote 3) a 94.

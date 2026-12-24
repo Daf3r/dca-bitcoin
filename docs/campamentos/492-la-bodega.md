@@ -32,6 +32,8 @@ Salen `foto-bodega.webp` (el mueble), `foto-bodega-repisa.webp` (una repisa reco
 ## Lo que muerde
 - Los sitios de las repisas van en porcentaje sobre la foto (`.bo-repisa:nth-child`): si se cambia la cámara o el alto del mueble, se vuelven a medir.
 - La repisa vacía se ve desde el primer momento (`.bo-via:empty`) mientras llega `bodega.js`: sin ella, la lista daba un salto al abrir la pestaña.
+- El ancho de la página en Movimientos va en `rem` desde 1600 px (`max(1450px, 90.625rem)`): a 2560 la letra crece, y con píxeles fijos la lista se quedaba tan estrecha que plegaba los filtros.
+- Las repisas llevan `data-mes`, igual que la franja del año: en una prueba, `.fr-mes[data-mes=…]`.
 - `franja-ano.js: avisarMes` es quien dice qué mes se está viendo. La bodega solo escucha.
 - Los saquitos son un botón con dos `::before`/`::after`, sin nodos de más: con mil compras `test_ui` no deja crecer la página más de 1100.
 

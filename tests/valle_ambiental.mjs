@@ -1,5 +1,5 @@
 // 453 · El Modo ambiental con el valle en 3D: se monta encima del dibujo, no enseña ni pide un solo dato del libro, se pausa de verdad y vuelve
-// al dibujo si se bajan los efectos. La tele se queda con el dibujo.
+// al dibujo si se bajan los efectos. La tele de la sala, también.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
@@ -63,8 +63,8 @@ try {
   assert.ok(await p.evaluate(() => document.getElementById('am-lente').offsetWidth > 0));
   assert.deepEqual(pedidos.filter((r) => r.startsWith('/api/')), [], 'el paisaje no consulta el libro');
   await cerrar();
-  // En la tele, el dibujo: ahí no siempre hay con qué mover el 3D.
-  const tele = await pagina(b, srv.url, { width: 640, height: 360, dia: '2026-12-22', hora: 12, config: { tresd: '3d' } });
+  // En la tele, igual (499): donde no hay con qué mover el 3D o se eligió el dibujo, el dibujo. Con tarjeta la mira arranque_3d.
+  const tele = await pagina(b, srv.url, { width: 640, height: 360, dia: '2026-12-22', hora: 12, config: { tresd: '2d' } });
   await tele.p.goto(`${srv.url}/ambiente/tv`, { waitUntil: 'load' });
   await tele.p.waitForSelector('#montana svg');
   await tele.p.waitForTimeout(1500);

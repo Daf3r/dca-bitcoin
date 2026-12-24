@@ -59,7 +59,8 @@ async function recorrido(b,libro,width) {
       await accesible(p,'#m-tarjeta');
       await foto('llegada');
       const hito=await p.getAttribute('.m-bandera[aria-expanded=true]','data-m');
-      const fecha=await p.locator('.pt-rel .pt-fecha').textContent();
+      const fecha=(await p.innerText('#m-tarjeta-p')).match(/\d{1,2} (?:de )?[a-z]+ (?:de )?\d{4}/)?.[0];
+      assert.ok(fecha,'la ficha dice cuándo se llegó');
       await p.click('#m-revivir');
       await p.waitForSelector('dialog[open] #pe-fecha');
       assert.ok((await p.textContent('#pe-fecha')).includes(fecha),[fecha,await p.textContent('#pe-fecha')]);
