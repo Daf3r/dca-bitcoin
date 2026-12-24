@@ -44,6 +44,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
       const o = hace();
       o.position.set(x, y, z);
       o.rotation.y = ry;
+      o.userData.nombre = k;
       cosas.set(k, o);
       G.add(o);
     }
@@ -65,11 +66,13 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   const RUTA = curva([[-34, 102.4], [-28, 102.4], [-24, 103.4], [-25.6, 105.3], [-30, 107], [-36.5, 108.2], [-42, 109.6], [-47.4, 110.2], [-52, 107.6], [-52.2, 102.8], [-48.6, 99.9], [-42.6, 100.6], [-38.4, 101.9]]), LARGO = RUTA.getLength(), ANDA = LARGO / 1.75, CANTA = 24, VUELTA = ANDA + CANTA;
   const CORO = { maestra: [-29.8, 100.0, -0.95], maria: [-35.3, 101.9, 0.22], jose: [-32.7, 102.1, -0.2], abuela: [-37.8, 99.7, 0.85], cartero: [-38.7, 103.0, 0.95], globero: [-29.6, 104.5, -1.0], musico: [-41.4, 101.0, 0.7] };
   const FILA = ['maestra', 'globero', 'jose', 'maria', 'abuela', 'cartero', 'musico']; // en el orden en que quedan del coro, para no cruzarse al salir ni al volver
+  /** Cada quien entra a la vuelta por donde le queda más cerca del coro: así nadie corre para alcanzar la fila. */
+  const ENTRA = Object.fromEntries(FILA.map((q) => { let l = 0, cerca = 99; for (let d = -10; d <= 6; d += 0.25) { const p = RUTA.getPointAt((d / LARGO + 1) % 1), m = Math.hypot(p.x - CORO[q][0], p.z - CORO[q][1]); if (m < cerca) { cerca = m; l = d; } } return [q, l]; }));
   const enFila = (t0, s) => {
     const i = FILA.indexOf(s.quien), [u] = ciclo(t0 + 3, VUELTA), D = u - CANTA, coro = CORO[s.quien];
     // Cada uno sale cuando le toca y llega cuando le toca: la fila se deshace en el coro y se vuelve a formar.
-    const sale = i * 1.15, v = LARGO / (ANDA - (FILA.length - 1) * 1.15 - 1), d = tope((D - sale) * v, 0, LARGO), en = d / LARGO, junto = 1 - paso(0, 6, d) * (1 - paso(LARGO - 7, LARGO - 0.2, d));
-    const p = RUTA.getPointAt(en % 1), q = RUTA.getTangentAt(en % 1), anda = d > 0.01 && d < LARGO - 0.01 ? paso(0, 0.8, d) * (1 - paso(LARGO - 0.8, LARGO, d)) : 0;
+    const sale = i * 1.15, v = LARGO / (ANDA - (FILA.length - 1) * 1.15 - 1), d = tope((D - sale) * v, 0, LARGO), en = ((d + ENTRA[s.quien]) / LARGO + 1) % 1, junto = 1 - paso(0, 6, d) * (1 - paso(LARGO - 7, LARGO - 0.2, d));
+    const p = RUTA.getPointAt(en), q = RUTA.getTangentAt(en), anda = d > 0.01 && d < LARGO - 0.01 ? paso(0, 0.8, d) * (1 - paso(LARGO - 0.8, LARGO, d)) : 0;
     s.obj.position.set(mezcla(p.x, coro[0], junto), PISO, mezcla(p.z, coro[1], junto));
     s.obj.rotation.y = gira(Math.atan2(q.x, q.z), coro[2], paso(0.25, 0.95, junto));
     return { anda, zanco: d / (['maria', 'jose'].includes(s.quien) ? 1.5 : 2), mece: (1 - anda) * Math.sin(t0 * 2.1) * 0.8, baja: 0 };
@@ -288,7 +291,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
     const vieja = ahora ?? { guion: { estan: {} }, cosas: [], manos: [], nace: t }, nueva = arma(k), prisa = k === 'meta';
     nueva.nace = foto ? 0 : t;
     const nuevas = nueva.cosas.filter((o) => !vieja.cosas.includes(o) || SUELTAS.test(nombreDe(o))), viejas = vieja.cosas.filter((o) => !nueva.cosas.includes(o)), pisan = [...viejas, ...nueva.cosas].filter((o) => !SUELTAS.test(nombreDe(o))).map(huella).filter(Boolean);
-    const M = mapa([...pisan, ...(enNavidad ? [[NACE[0], NACE[1], 2.1], ...(mags ?? []).filter((m) => m.visible).map((m) => [m.position.x, m.position.z, 0.6])] : [])]), van = [], quedan = [];
+    const M = mapa([...pisan, ...(enNavidad ? [[NACE[0], NACE[1], 2.1], ...(mags ?? []).filter((m) => m.visible).map((m) => [m.position.x, m.position.z, 0.6])] : [])]), van = [], quedan = [], rondan = [];
     for (const s of gente.todos) {
       if (ARRIBA.has(s.quien)) continue;
       // Lo que venía haciendo: su papel de antes, lo de siempre si aún no ha tenido otro, o nada si no estaba (los invitados, como María y José).
@@ -297,7 +300,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
       if (!a && !b) continue;
       if (a?.deSiempre && b?.deSiempre && !viaje) { // sigue en lo suyo; si no se mueve de ahí, los que pasan lo rodean
         const p = sitioEn(s, b, t), q = sitioEn(s, b, t + 4);
-        if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.3) quedan.push(p);
+        if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.3) quedan.push(p); else rondan.push({ s, b, t0: t, T: t }); // el cartero, en su ronda
         s.hace = b.hace;
         continue;
       }
@@ -305,7 +308,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
     }
     for (const v of van) { v.de = v.a && sitioEn(v.s, v.a, t + 1); v.hacia = v.b && sitioEn(v.s, v.b, t + 7); }
     // Los de más cerca eligen primero; los demás se acomodan a ellos.
-    const lejos = (v) => (v.de && v.hacia ? Math.hypot(v.de[0] - v.hacia[0], v.de[1] - v.hacia[1]) : 30), hechos = [];
+    const lejos = (v) => (v.de && v.hacia ? Math.hypot(v.de[0] - v.hacia[0], v.de[1] - v.hacia[1]) : 30), hechos = rondan.map((v) => ({ ...v, pasos: Array.from({ length: 96 }, (_, m) => pasoDe(v, t + m / 4)) }));
     van.sort((p, q) => lejos(p) - lejos(q)).forEach((v, i) => {
       const chico = v.s.alto < 3, sale0 = t + (prisa ? 0.1 : 0.55) + ((i * 0.618) % 1) * (prisa ? 0.3 : 2.4), otros = van.filter((w) => w !== v).map((w) => w.hacia).filter(Boolean);
       let mejor = null;
@@ -314,10 +317,11 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
         const t0 = sale0 + (prisa ? 0 : n * 0.4), w = { ...v, t0, T: t0 + 6 }, N = conGente(M, [...otros, ...quedan, ...esquiva]);
         if (v.a) w.de = sitioEn(v.s, v.a, t0);
         // A dónde llega depende de cuándo llega, si su puesto se mueve: se afina en dos vueltas.
+        const ya = v.a && v.b && sitioEn(v.s, v.b, t0); // si su puesto se mueve, estar cerca de donde pasará no es estar ya en él
         for (let k2 = 0; k2 < 6; k2++) {
           const antes = w.hacia;
           if (v.b) w.hacia = sitioEn(v.s, v.b, w.T);
-          if (w.a && w.b && Math.hypot(w.de[0] - w.hacia[0], w.de[1] - w.hacia[1]) < 0.4) { w.via = null; w.T = t0; break; }
+          if (ya && Math.hypot(w.de[0] - ya[0], w.de[1] - ya[1]) < 0.4) { w.via = null; w.T = t0; w.hacia = ya; break; }
           if (k2 && (!w.hacia || Math.hypot(antes[0] - w.hacia[0], antes[1] - w.hacia[1]) < 0.02)) break;
           const de = w.a?.sube?.pie ?? w.de ?? [0, 0], al = w.b?.sube?.pie ?? w.hacia ?? [0, 0];
           const P = w.a && w.b ? ruta(N, de, al) : SALIDAS.map((x) => ruta(N, de, al, w.a ? { sale: x } : { entra: x })).sort((p, q) => largoDe(p) - largoDe(q))[0];
@@ -330,7 +334,8 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
         }
         // Con quién se toparía: se mira cada cuarto de segundo. Si se topa, prueba a salir un poco después y a rodearlo.
         let topa = 0, peor = 1.6, donde = null;
-        if (w.via) for (let m = Math.ceil((t0 - t) * 4); m < (w.T - t) * 4; m++) { const [x, z] = w.via.donde(t + m / 4 - t0); for (const h of hechos) { const l = h.pasos[Math.min(m, h.pasos.length - 1)], d = Math.hypot(x - l[0], z - l[1]); topa += Math.max(0, 1.75 - d); if (d < peor) { peor = d; donde = l; } } }
+        const iba = v.a && Math.hypot(...sitioEn(v.s, v.a, t).map((n, j) => n - w.de[j])) > 0.3; // hasta que sale, sigue andando en lo de antes
+        if (w.via) for (let m = iba ? 0 : Math.ceil((t0 - t) * 4); m < (w.T - t) * 4; m++) { const [x, z] = pasoDe(w, t + m / 4); for (const h of hechos) { const l = h.pasos[Math.min(m, h.pasos.length - 1)], d = Math.hypot(x - l[0], z - l[1]); topa += Math.max(0, 1.75 - d); if (d < peor) { peor = d; donde = l; } } }
         if (!mejor || topa < mejor.topa - 0.3) { mejor = w; mejor.topa = topa; }
         if (!w.via || topa < 0.3) break;
         if (donde && Math.hypot(donde[0] - (w.hacia ?? donde)[0], donde[1] - (w.hacia ?? donde)[1]) > 1.6) esquiva.push(donde);
@@ -339,10 +344,10 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
       Object.assign(v, mejor, { zancada: 2 * (v.s.alto / 3.55) * Math.sqrt(mejor.vel / 2.3 || 1) });
       // Si su puesto se mueve (el cartero en su ronda), lo que falte para dar justo con él se reparte en los últimos pasos.
       if (v.via && v.b) { const [x, z] = sitioEn(v.s, v.b, v.T), [x2, z2] = v.via.donde(v.via.dura); v.resto = [x - x2, z - z2]; }
-      v.pasos = v.via ? Array.from({ length: Math.ceil((v.T - t) * 4) + 1 }, (_, m) => v.via.donde(t + m / 4 - v.t0)) : [v.hacia ?? v.de];
+      v.pasos = Array.from({ length: Math.max(48, Math.ceil((v.T - t) * 4) + 1) }, (_, m) => pasoDe(v, t + m / 4));
       hechos.push(v);
     });
-    apartan(van);
+    apartan([...van, ...rondan]);
     // Los que se cruzan de frente se saludan.
     for (let i = 0; i < van.length; i++) for (let j = i + 1; j < van.length; j++) {
       const p = van[i], q = van[j];
@@ -371,10 +376,14 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
     puesto = k;
   }
   /** Dónde pisa alguien en el segundo `u` de su viaje: su camino y, si iba a toparse con otro, un paso a un lado. */
+  /** Dónde está en ese momento: antes de salir, donde lo tenga lo que hacía; luego, por su camino; y al llegar, donde lo tenga lo nuevo. */
+  const pasoDe = (v, u) => { const q = u < v.t0 ? v.a : !v.via || u > v.T ? v.b : null; return q ? sitioEn(v.s, q, u) : v.via ? v.via.donde(tope(u - v.t0, 0, v.via.dura)) : v.hacia ?? v.de; };
+  /** Lo mismo, contando que quien aún no sale, o ya llegó, puede estarse moviendo en lo suyo. */
+  const anduvo = (v, u) => ((u < v.t0 ? v.a : !v.via || u > v.T ? v.b : null) ? pasoDe(v, u) : pisa(v, u));
   const pisa = (v, u) => {
     if (!v.via) return v.hacia ?? v.de;
     const l = v.via.en(tope(u - v.t0, 0, v.via.dura));
-    if (v.resto) { const k = paso(v.T - Math.max(1.6, Math.hypot(...v.resto) / 1.4), v.T, u); l[0] += v.resto[0] * k; l[1] += v.resto[1] * k; }
+    if (v.resto) { const k = paso(Math.max(v.t0, v.T - Math.max(1.6, Math.hypot(...v.resto) / 1.4)), v.T, u); l[0] += v.resto[0] * k; l[1] += v.resto[1] * k; }
     for (const { t: c, x, z } of v.aparta ?? []) { const k = paso(c - 1.2, c - 0.15, u) * (1 - paso(c + 0.15, c + 1.2, u)) * paso(v.t0, v.t0 + 0.8, u) * (1 - paso(v.T - 0.8, v.T, u)); l[0] += x * k; l[1] += z * k; }
     return l;
   };
@@ -384,7 +393,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
       const p = van[i], q = van[j], ini = Math.min(p.via ? p.t0 : 1e9, q.via ? q.t0 : 1e9), fin = Math.max(p.via ? p.T : 0, q.via ? q.T : 0);
       let d0 = 1.45, c = 0, l = null;
       for (let u = ini; u < fin; u += 0.12) {
-        const a = pisa(p, u), b = pisa(q, u), d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        const a = anduvo(p, u), b = anduvo(q, u), d = Math.hypot(a[0] - b[0], a[1] - b[1]);
         if (d < d0) { d0 = d; c = u; l = [a, b]; }
       }
       if (!l) continue;
@@ -403,8 +412,13 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   function anda(v, t, s) {
     const { a, b, t0, T, via } = v, o = s.obj;
     if (!via) { // ya está en su sitio: solo cambia de tarea
-      const h1 = a.hace(Math.min(t, t0 + 0.8), s), h2 = t > t0 ? b.hace(t, s) : h1;
-      return entre(h1, h2, paso(t0, t0 + 0.8, t));
+      const k = paso(t0, t0 + 0.8, t), h1 = a.hace(Math.min(t, t0 + 0.8), s);
+      if (t <= t0) return h1;
+      const x = o.position.x, z = o.position.z, r = o.rotation.y, h2 = b.hace(t, s);
+      o.position.x = mezcla(x, o.position.x, k);
+      o.position.z = mezcla(z, o.position.z, k);
+      o.rotation.y = gira(r, o.rotation.y, k);
+      return entre(h1, h2, k);
     }
     const h0 = a && t < t0 + 0.75 ? a.hace(Math.min(t, t0), s) : null, r0 = o.rotation.y, y0 = o.position.y;
     if (a && t < t0 - 0.4) return h0;
@@ -424,7 +438,10 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
       const h2 = b.hace(t, s);
       // Si a lo suyo le tocaba un brinco a medias, espera al siguiente.
       if (!v.brinca && (h2.brinca ?? 0) > 0.12) h2.brinca = 0; else v.brinca = true;
-      h = entre(h, h2, paso(T - 0.4, T + 0.45, t));
+      const k = paso(T - 0.4, T + 0.45, t), pie = h.zanco;
+      h = entre(h, h2, k);
+      // Si llega a una fila en marcha, no cambia de pie de golpe.
+      if (h2.anda > 0.05) { v.pie ??= Math.round((h2.zanco ?? 0) - pie); h.zanco = mezcla(pie, (h2.zanco ?? 0) - v.pie, k); }
       rf = o.rotation.y;
       yf = mezcla(y, o.position.y, paso(T - 0.7, T, t));
       if (t > T) { xf = o.position.x; zf = o.position.z; }

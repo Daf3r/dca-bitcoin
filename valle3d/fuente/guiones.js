@@ -48,7 +48,7 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
     const d = (((t * v - i * sep) % LARGO) + LARGO) % LARGO, p = RUTA.getPointAt(d / LARGO), q = RUTA.getTangentAt(d / LARGO);
     s.obj.position.set(p.x, PISO, p.z);
     s.obj.rotation.y = Math.atan2(q.x, q.z);
-    return { anda: 1, zanco: d / zancada };
+    return { anda: 1, zanco: (t * v - i * sep) / zancada }; // sin volver a cero al cerrar la vuelta: si no, cambia de pie de golpe
   };
   const redobla = (t) => { const u = t * 5.4; return [[V.palillo, V.redoble, 0.5 + 0.5 * sin(u)], [V.palillo, V.redoble, 0.5 - 0.5 * sin(u)]]; };
   const conTambor = (q) => { const o = de[q].tambor ??= tambor(); if (!o.parent) de[q].obj.add(o); return prestado(`tambor ${q}`, o); };

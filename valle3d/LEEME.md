@@ -59,6 +59,7 @@ Lo pidió el dueño el 24 dic 2026, después de ver el gato de la mochila mal pu
 5. **Todas las caras se ven** en el encuadre final: ni otro oso, ni un farol, ni un objeto por delante. Un vaso junto a la oreja parece un teléfono: se separa.
 6. **La escala es la de su lugar**: en la cumbre los osos miden el doble que en la plaza.
 7. **En movimiento**, una tira de seis a ocho cuadros de cada cosa que cambia de manos, se abre o camina: los pies no resbalan y lo que pasa de uno a otro no queda en el aire.
+   Antes, `node movimiento.mjs --fino <momento>` lo mide cuadro por cuadro, sin navegador y en segundos: ni saltos, ni brazos estirados de más, ni muñecas que giran de golpe. Con `--llega`, cómo caminan hasta su puesto; sin nombres, todos los momentos. `--seguidos 24 nada <momento> nada` revisa que al ir y volver a pie nadie se encime.
 8. **En su escena**, de día y de noche, en 16:9 y en vertical, y que no salga dos veces quien ya está en la plaza (el perro, el gato).
 
 ## Lo que falta

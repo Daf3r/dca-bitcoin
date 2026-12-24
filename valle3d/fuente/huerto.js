@@ -206,31 +206,32 @@ export function delHuerto({ lleva }) {
   }
 
   /** Por la plaza, uno por uno: se para al lado de cada vecino, le da lo suyo de patita a patita y conversan un rato. */
-  const FILA = [['panadera', -39.8], ['cartero', -35.2], ['maestra', -30.6], ['globero', -26]], Z = 100.9, C = 8.4, VUELTA = C * FILA.length + 7, A_SU_LADO = 2.4;
+  const FILA = [['panadera', -39.8], ['cartero', -35.2], ['maestra', -30.6], ['globero', -26]], Z = 100.9, C = 9.4, VUELTA = C * FILA.length + 12, // a paso de abuela
+    LLEGA = 3.3, A_SU_LADO = 2.4;
   function reparte(dato) {
     const que = QUE[(Number(dato) || 1) - 1] || 'tomate', k = que === 'izote' ? 22 : 28, da = lleva('abuela', `da ${que}`, 0, () => enPatita(que, k), V.recibe), tienen = FILA.map(([q]) => lleva(q, `tiene ${que}`, 1, () => enPatita(que, k), V.recibe)), CAMBIA = 3.9;
     const donde = (i) => FILA[i][1] + A_SU_LADO;
     const pasea = (t, s) => {
-      const u = ciclo(t, VUELTA), i = min(FILA.length - 1, floor(u / C)), w = u - i * C, vuelve = u > C * FILA.length ? u - C * FILA.length : 0;
-      const de = i ? donde(i - 1) : donde(0) - 4.2, camina = vuelve ? paso(0.3, 6.6, vuelve) : i || t > C ? paso(0, 2.3, w) : 1, x = vuelve ? mezcla(donde(FILA.length - 1), donde(0) - 4.2, camina) : i ? mezcla(de, donde(i), camina) : mezcla(donde(0) - 4.2, donde(0), camina), brio = 4 * camina * (1 - camina);
+      const u = ciclo(t, VUELTA), i = min(FILA.length - 1, floor(u / C)), w = u - i * C, v = w - LLEGA + 2.3, vuelve = u > C * FILA.length ? u - C * FILA.length : 0;
+      const de = i ? donde(i - 1) : donde(0) - 4.2, camina = vuelve ? paso(0.3, 11.4, vuelve) : i || t > C ? paso(0, LLEGA, w) : 1, x = vuelve ? mezcla(donde(FILA.length - 1), donde(0) - 4.2, camina) : i ? mezcla(de, donde(i), camina) : mezcla(donde(0) - 4.2, donde(0), camina), brio = 4 * camina * (1 - camina);
       s.obj.position.set(x, PISO, Z + 0.35 + (vuelve ? 2.6 : 2.0) * sin(PI * camina));
       // De camino mira hacia donde va; al llegar se vuelve hacia el vecino.
       const rumbo = vuelve ? -PI / 2 : PI / 2, parado = -0.5, anda = min(1, brio * 2.2);
       s.obj.rotation.y = mezcla(parado, rumbo, anda);
-      const o = vuelve ? 0 : entre(w, 2.7, 3.5, 4.4, 5.2), charla = vuelve ? 0 : entre(w, 5, 5.6, 7.6, 8.2);
-      return { propio: true, anda, zanco: x * 0.62 + (vuelve ? 0.3 : 0), manos: [{ capas: [[V.reposa, 1], [V.recibe, o]] }, V.vara], gira: -0.35 * (o + 0.7 * charla), baja: 0.2 * o + 0.18 * charla * max(0, sin(t * 4)), mece: 0.3 * sin(t * 1.2) };
+      const o = vuelve ? 0 : entre(v, 2.7, 3.5, 4.4, 5.2), charla = vuelve ? 0 : entre(v, 5, 5.6, 7.6, 8.2);
+      return { propio: true, anda, zanco: x * 0.72 + (vuelve ? 0.3 : 0), manos: [{ capas: [[V.reposa, 1], [V.recibe, o]] }, V.vara], gira: -0.35 * (o + 0.7 * charla), baja: 0.2 * o + 0.18 * charla * max(0, sin(t * 4)), mece: 0.3 * sin(t * 1.2) };
     };
     const recibe = (i) => (t) => {
-      const u = ciclo(t, VUELTA), w = u - i * C, o = entre(w, 2.9, 3.6, 4.3, 5.1), mira = entre(w, 5, 5.7, 7, 7.8), tiene = paso(4, 4.6, w) * (1 - paso(VUELTA - 1.6, VUELTA - 0.8, u)), ya = w > CAMBIA ? 1 : 0;
+      const u = ciclo(t, VUELTA), w = u - i * C - LLEGA + 2.3, o = entre(w, 2.9, 3.6, 4.3, 5.1), mira = entre(w, 5, 5.7, 7, 7.8), tiene = paso(4, 4.6, w) * (1 - paso(VUELTA - 1.6, VUELTA - 0.8, u)), ya = w > CAMBIA ? 1 : 0;
       return { propio: true, manos: [{ capas: [[V.reposa, 1], [V.junta, 0.5 * tiene * (1 - mira)]] }, { capas: [[V.reposa, 1], [V.caja, tiene], [V.recibe, o], [V.vaso, 0.7 * mira]] }], gira: 0.4 * entre(w, 0.6, 1.6, 7.8, 8.6), baja: 0.3 * o + 0.25 * entre(w, 4.4, 4.7, 4.9, 5.3), cielo: 0.25 * mira, mece: (0.2 + 0.2 * ya) * sin(t * 1.3 + i), brinca: ya && w > 5.8 && w < 6.4 && i % 2 === 0 ? (w - 5.8) / 0.6 : 0 };
     };
     return {
       estan: { abuela: [donde(0), Z + 0.35, -0.5, pasea], ...Object.fromEntries(FILA.map(([q, x], i) => [q, [x, Z, 0.32, recibe(i)]])) },
       lleva: () => [da, ...tienen, lleva('abuela', `canasto ${que}`, 1, canasto(que, true), V.vara)],
       mueve(t) {
-        const u = ciclo(t, VUELTA), i = floor(u / C), w = u - i * C;
+        const u = ciclo(t, VUELTA), i = floor(u / C), w = u - i * C - LLEGA + 2.3;
         da.children[0].scale.setScalar(max(0.001, i < FILA.length ? paso(2.4, 2.9, w) * (w < CAMBIA ? 1 : 0) : 0));
-        tienen.forEach((o, j) => { const w2 = u - j * C; o.children[0].scale.setScalar(max(0.001, (w2 >= CAMBIA ? 1 : 0) * (1 - paso(VUELTA - 1.6, VUELTA - 0.8, u)))); });
+        tienen.forEach((o, j) => { const w2 = u - j * C - LLEGA + 2.3; o.children[0].scale.setScalar(max(0.001, (w2 >= CAMBIA ? 1 : 0) * (1 - paso(VUELTA - 1.6, VUELTA - 0.8, u)))); });
       },
     };
   }

@@ -132,6 +132,21 @@ export function vida() {
     if (!h.anda && !h.toca && !['guia', 'camisita', 'chiquitin', 'tu', 'pescador'].includes(s.quien)) h.brinca = u > 0.2 && u < 0.66 ? q : 0;
   };
   const centro = new T.Vector3();
+  /** Nadie se voltea de un tirón: si de un cuadro a otro el giro cambia de golpe (una esquina cerrada, otro papel), lo que falte se reparte (gestos.js: `enlaza`). */
+  const vuelta = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+  function voltea(s, t) {
+    const y = s.obj.rotation.y, g = s.giro ??= { t: -99, va: y, v: 0, sale: y, vs: 0, d: 0, ini: -99, dura: 1 }, dt = t - g.t;
+    if (dt > 0 && dt < 0.2 && s.alla) {
+      const paso1 = vuelta(y - g.va);
+      if (Math.abs(paso1 - g.v * dt) > 0.13 + 9 * dt * dt) { g.d = vuelta(g.sale + g.vs * dt - y); g.ini = t; g.dura = 0.3 + 0.12 * Math.abs(g.d); g.v = 0; } else g.v = paso1 / dt;
+    } else { g.ini = -99; g.v = 0; g.sale = y; }
+    g.t = t;
+    g.va = y;
+    const sale = y + g.d * (1 - paso(0, 1, (t - g.ini) / g.dura));
+    g.vs = dt > 0 && dt < 0.2 ? vuelta(sale - g.sale) / dt : 0;
+    g.sale = s.obj.rotation.y = sale;
+    s.alla = true;
+  }
   let abrigo = null, puesto = 'tren';
   return {
     festeja(si) { doce = si; },
@@ -162,8 +177,9 @@ export function vida() {
     cabeza: (s, alza = 0.72) => centro.copy(s.obj.position).setY(s.obj.position.y + s.alto * alza),
     anima(t, mira, quieto, ojo) {
       todos.forEach((s, i) => {
-        if (!s.obj.visible) { S.setMatrixAt(i, NADA); return; }
+        if (!s.obj.visible) { S.setMatrixAt(i, NADA); s.alla = false; return; }
         const h = s.hace(t, s), w = t - s.toque;
+        voltea(s, t);
         // Si alguien lo toca, deja lo que hace y saluda.
         if (w >= 0 && w < 2.6 && !quieto) {
           const k = paso(0, 0.3, w) * (1 - paso(2.1, 2.6, w));

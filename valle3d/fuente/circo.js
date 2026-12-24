@@ -192,7 +192,7 @@ export function delCirco({ pieza, lleva }) {
     const k = encima(t, funcion), x = rueda(t, funcion), v = (rueda(t + 0.05, funcion) - rueda(t - 0.05, funcion)) / 0.1, sal = saludo(t, funcion), cae = funcion ? 0 : entre(ciclo(t, SE_CAE), 9.6, 10, 12, 12.6), salta = 4 * k * (1 - k), a = aplauden(t, funcion) * (1 - k), tiembla = funcion ? 1 : 1 + 1.6 * paso(6, 9.4, ciclo(t, SE_CAE));
     s.obj.position.set(mezcla(PELOTA[0] - 1.1, PELOTA[0] + x, k), mezcla(YP, YP + 2 * RB - 0.03, k) + 0.6 * salta, PELOTA[2] + 0.25 * (1 - k));
     s.obj.rotation.z = -0.1 * k * tiembla * sin(t * 1.3 + 0.6);
-    return { propio: true, anda: 0.55 * k * min(1, abs(v) * 1.6), zanco: -x * 1.15, manos: [0, 1].map((h) => ({ capas: [[V.reposa, 1], [V.junta, a * (0.5 + 0.5 * sin(t * 11))], [ANCHO, k], [ARRIBA, k * (0.5 + 0.5 * sin(t * 2.3 * tiembla + h * PI)) * 0.55], [h ? V.cruzada : ANCHO, sal], [V.boca, cae]] })), baja: 0.9 * sal + 0.35 * cae + 0.2 * k, mece: 0.5 * sin(t * 2.3 * tiembla) * k + 1.2 * cae * sin(t * 9), gira: 0.3 * (1 - k) * (1 - sal) };
+    return { propio: true, anda: 0.55 * k * min(1, abs(v) * 1.6), zanco: -x * 1.15, manos: [0, 1].map((h) => ({ capas: [[V.reposa, 1], [V.junta, a * (0.5 + 0.5 * sin(t * 11))], [ANCHO, k], [ARRIBA, k * (0.5 + (0.5 * sin(t * 2.3 + h * PI) + 0.12 * (tiembla - 1) * sin(t * 6.1 + h * PI))) * 0.55], [h ? V.cruzada : ANCHO, sal], [V.boca, cae]] })), baja: 0.9 * sal + 0.35 * cae + 0.2 * k, mece: 0.5 * tiembla * sin(t * 2.3) * k + 1.2 * cae * sin(t * 9), gira: 0.3 * (1 - k) * (1 - sal) };
   };
   // El aro: da vueltas en la cintura de la osezna; cuando no le toca, descansa en el suelo, a sus pies.
   const gira = (t, funcion) => (funcion ? activo(t, 2, true) : entre(ciclo(t + 4, 19), 0.6, 1.6, 15.4, 16.4)), W = 6.4;
@@ -221,7 +221,7 @@ export function delCirco({ pieza, lleva }) {
   /** La tarde en que la carpa sube, o baja: dos tiran de las cuerdas, la panadera clava las estacas y el músico les lleva el compás. */
   function carpa() {
     const TIRON = 3.2, jala = (f, lado) => (t) => { const u = ciclo(t + f, TIRON) / TIRON, k = u < 0.55 ? paso(0, 0.55, u) : 1 - paso(0.55, 1, u); return { propio: true, manos: [JALA(lado, 0, (lado > 0 ? 2 : 17) - 9 * k), JALA(lado, 1, (lado > 0 ? 17 : 2) - 9 * k)], baja: -0.15 + 0.35 * k, cielo: 0.35 * (1 - k), mece: 0.5 * sin(u * 2 * PI) }; };
-    const clava = (t) => { const u = ciclo(t, 1.9), k = paso(0, 0.9, u) * (1 - paso(0.95, 1.2, u)); return { propio: true, manos: [V.reposa, { capas: [[V.agarra, 1], [V.brindis, k]] }], baja: 0.75 - 0.4 * k, mece: 0.15 * sin(t) }; };
+    const clava = (t) => { const u = ciclo(t, 1.9), k = paso(0, 0.95, u) * (1 - paso(1, 1.45, u)); return { propio: true, manos: [V.reposa, { capas: [[V.agarra, 1], [V.brindis, k]] }], baja: 0.75 - 0.4 * k, mece: 0.15 * sin(t) }; };
     const anima = (f) => (t) => { const u = ciclo(t + f, 9), k = entre(u, 5, 5.6, 7.4, 8); return { propio: true, manos: [[V.junta, ARRIBA, k], [V.junta, ARRIBA, k]], cielo: 0.4, gira: 0.2 * sin(t * 0.7 + f), brinca: u > 5.6 && u < 7.4 ? ((u - 5.6) % 0.6) / 0.6 : 0, mece: 0.3 * sin(t * 1.4) }; };
     return {
       estan: {
