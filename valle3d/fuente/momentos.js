@@ -319,8 +319,8 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
       s.papel = b;
       if (!a && !b) continue;
       if (a?.deSiempre && b?.deSiempre && !viaje) { // sigue en lo suyo; si no se mueve de ahí, los que pasan lo rodean
-        const p = sitioEn(s, b, t), q = sitioEn(s, b, t + 4);
-        if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.3) quedan.push({ s, p }); else rondan.push({ s, b, t0: t, T: t }); // el cartero, en su ronda
+        const p = sitioEn(s, b, t); // (en su ronda se para casi cinco segundos: con mirar una sola vez parecía quieto, y los demás iban por donde él iba a pasar)
+        if ([3, 6, 9, 12].every((u) => { const q = sitioEn(s, b, t + u); return Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.3; })) quedan.push({ s, p, b, t0: t, T: t }); else rondan.push({ s, b, t0: t, T: t }); // el cartero, en su ronda
         s.hace = b.hace;
         continue;
       }
@@ -373,7 +373,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
       v.pasos = Array.from({ length: Math.max(72, Math.ceil((v.T - t) * 4) + 1) }, (_, m) => pasoDe(v, t + m / 4));
       hechos.push(v);
     });
-    apartan([...van, ...rondan]);
+    apartan([...van, ...rondan, ...quedan]); // (los que se quedan quietos también cuentan: al hacerse a un lado, se les metían encima)
     // Los que se cruzan de frente se saludan.
     for (let i = 0; i < van.length; i++) for (let j = i + 1; j < van.length; j++) {
       const p = van[i], q = van[j];

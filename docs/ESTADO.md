@@ -100,7 +100,7 @@ Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la 
 - **Lo que quede por afinar no detiene el lote**: se apunta aquí debajo, en «Por afinar», y el dueño lo verá en una sesión aparte. Un fallo de verdad (algo roto, un dato mal, una prueba en rojo) sí se arregla antes.
 
 **Por afinar**:
-- Lote 13: al cruzarse, una patita roza un instante a otro (una o dos décimas de segundo) camino de `retrato`, `bienvenida`, `sombra`, `desfile`, `globos`, `cumple` y `arbol`, y al volver de `despedida`. De la plaza a `cosecha`, el cartero y la abuela llegan a juntar las cabezas algo más de medio segundo. [546]
+- Lote 13: al ir de una escena a otra, a veces una patita roza un instante a otro (de una a cuatro décimas de segundo), según la hora; por ejemplo camino de `cumple`, `clases`, `ensayo`, `arbol` y `desfile`. Dos cabezas se rozan una o dos décimas en `posada` (maestra y globero) y al volver de `cumple` (cartero y panadera). [546]
 
 **Al cerrar un lote**, en este orden:
 1. Todo probado («Definición de terminado» de CLAUDE.md), subido a su rama, y cada idea hecha marcada en proxima-version.md con su campamento.
