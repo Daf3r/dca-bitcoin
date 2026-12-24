@@ -253,9 +253,6 @@
       <path fill="none" stroke="#ffcb74" opacity=".74" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".4 10" d="M-88 273c1 9 68 14 64 26-6 15-135 17-145 62"/>
     </g>
   </defs>
-  <linearGradient id="tr-cobre" x2=".8" y2="1">
-    <stop stop-color="#e37026"/><stop offset=".52" stop-color="#ffac3d"/><stop offset="1" stop-color="#ffdc89"/>
-  </linearGradient>
   <symbol id="i-cima-alcanzada" viewBox="13 -34 19 32">
     <path stroke="#ffe6b1" stroke-width="1.5" stroke-linecap="round" d="M15 -3V-31"/>
     <path fill="#ff852d" d="M15 -31C20 -34 24 -29 30 -31L27 -27L30 -23C24 -21 21 -26 15 -23Z"/>
@@ -535,7 +532,7 @@
     <div class="tr-siguientes">
       <div id="t-paradas" role="group" aria-label="Las paradas que siguen" hidden></div>
       <div class="tr-atajos">
-        <button id="t-ruta" class="secundario" type="button" aria-haspopup="dialog">Tus metas</button>
+        <button id="t-ruta" class="secundario" type="button" aria-haspopup="dialog" data-libro="Metas">Tus metas</button>
       </div>
     </div>
   </section>
@@ -1425,13 +1422,13 @@
 
   <footer class="pie">
     <p><span data-libro="Respaldo diario en el servidor familiar.">Respaldo diario en tu servidor.</span> Precios de Coinbase (Kraken de reserva).</p>
-    <button id="rt-abrir" type="button" class="secundario" aria-label="Tus tarjetas" aria-controls="rt-panel" aria-expanded="false">
+    <button id="rt-abrir" type="button" class="secundario" aria-label="Tus tarjetas" data-libro-aria="Tarjetas" aria-controls="rt-panel" aria-expanded="false">
       <i class="pz pz-tarjetas" aria-hidden="true"></i>
       Tarjetas
     </button>
     <section id="rt-panel" aria-labelledby="rt-titulo" hidden>
       <header>
-        <h2 id="rt-titulo">Tus tarjetas</h2>
+        <h2 id="rt-titulo" data-libro="Tarjetas">Tus tarjetas</h2>
         <div class="rt-modos">
           <button type="button" id="rt-compacto" aria-pressed="false">Compacto</button>
           <button type="button" id="rt-todas" aria-pressed="true">Mostrar todas</button>
