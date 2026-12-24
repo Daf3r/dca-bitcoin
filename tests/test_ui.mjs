@@ -5309,7 +5309,7 @@ try {
         });
         const m = await menu();
         eq(m.map((g) => g.grupo), ['Apariencia', 'Este aparato', 'El libro y el pueblo', 'Seguridad y datos', 'La tele'], '441·cuenta: cinco grupos, en orden (y «Avisos», con su propia vista)');
-        eq(m[2].items, ['historia', 'pueblo', 'invitar', 'montana', 'cumple'], '20·cuenta: «El libro y el pueblo» reúne historia, pueblo, invitaciones, nombre de la montaña y cumpleaños');
+        eq(m[2].items, ['historia', 'pueblo', 'invitar', 'montana', 'cumple', 'osito'], '20·cuenta: «El libro y el pueblo» reúne historia, pueblo, invitaciones, nombre de la montaña, cumpleaños y tu osito');
         ok(['tresd', 'ganancia', 'madrugada', 'valle'].every((x) => m[0].items.includes(x)) && ['pestanas', 'titulo', 'sonido'].every((x) => m[1].items.includes(x)), `441·cuenta: «Apariencia» (${m[0].items.join(', ')}) y «Este aparato» (${m[1].items.join(', ')})`);
         eq(await a.p.evaluate(() => [...document.querySelectorAll('#dc-sec-disp [data-ajuste]')].map((e) => e.dataset.ajuste)), ['tema', 'efectos', 'letra', 'contraste'], '441·cuenta: tema, efectos, letra y contraste, con sus opciones a la vista');
         eq(m[3].items, ['clave', 'sesiones', 'historial', 'datos', 'enlaces', 'sistema', 'salir-todas'], '20·cuenta: «Seguridad y datos» («Salir» va al pie de la portada y «Cerrar», arriba)');
@@ -5329,7 +5329,7 @@ try {
           const out = []; for (const e of document.querySelectorAll('#d-cuenta #dc-menu .dc-lista :is(h3.dc-grupo, button[data-cuenta])')) { if (e.matches('h3.dc-grupo')) out.push({ g: e.textContent.trim(), i: [] }); else if (!e.hidden) out.at(-1).i.push(e.dataset.cuenta); }
           return out;
         });
-        eq([ml.find((x) => x.g === 'El libro y el pueblo')?.i, ml.find((x) => x.g === 'Seguridad y datos')?.i], [['historia', 'pueblo', 'cumple'], ['clave', 'sesiones', 'salir-todas']], '20·cuenta: una lectora puede visitar el pueblo y conserva sus permisos');
+        eq([ml.find((x) => x.g === 'El libro y el pueblo')?.i, ml.find((x) => x.g === 'Seguridad y datos')?.i], [['historia', 'pueblo', 'cumple', 'osito'], ['clave', 'sesiones', 'salir-todas']], '20·cuenta: una lectora puede visitar el pueblo y conserva sus permisos');
         eq((await l.p.textContent('#dc-historia-btn')).trim(), 'Historia y medallas del libro', '20·cuenta: a quien solo mira, la historia se le nombra del libro');
         await l.ctx.close();
       }

@@ -5,6 +5,7 @@ Lote 12, idea 75. Junto a la escuela hay una pared encalada. Cada mes, los osezn
 ## Cuándo
 - Pintan **el último día de clases del mes**, de 9:30 a 12:00 (en diciembre, antes del 23). El dibujo avanza con la hora. Es la escena `pinta`.
 - Una semana antes ya está el boceto a lápiz.
+- Cada quien moja la brocha en su bote y pinta con la mano del lado de la pared, a la altura del cuadro de ese mes: la punta llega a la pared (medido en los doce). La maestra mira y aplaude, sin tapar a nadie.
 - El 1 de enero la pared amanece recién encalada, con el año nuevo arriba.
 
 ## Qué pintan

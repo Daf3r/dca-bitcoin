@@ -641,7 +641,7 @@ export async function montar(lienzo, op) {
   }
   const cu = rellanos.cumbre;
   let cualAviso = 0;
-  const SEVAN = { fogata: () => MIRADOR, mide: () => VISTAS.escuela, pinta: () => VISTAS.escuela, pizarra: () => (as < 1 ? { p: [-35.8, 6.4, 120], o: [-35.8, 2.7, 101], fov: 18 } : { p: [-35.4, 6.4, 122], o: [-35.6, 2.7, 101], fov: 28 }), capsula: () => (as < 1 ? { p: [-37.2, 9.4, 134], o: [-37, 2.3, 99.5], fov: 16.4 } : { p: [-37.4, 6, 117.5], o: [-37.2, 2.5, 99], fov: 33 }) };
+  const SEVAN = { fogata: () => MIRADOR, mide: () => ({ p: [-8.9, 6.2, 102], o: [-9.2, 3.2, 80], fov: 23 }), pinta: () => ({ p: [-1.7, 6.2, 102], o: [-1.7, 3.2, 80], fov: 23 }), pizarra: () => (as < 1 ? { p: [-35.8, 6.4, 120], o: [-35.8, 2.7, 101], fov: 18 } : { p: [-36.1, 6.4, 122], o: [-36.3, 2.7, 101], fov: 28 }), capsula: () => (as < 1 ? { p: [-37.2, 9.4, 134], o: [-37, 2.3, 99.5], fov: 16.4 } : { p: [-37.4, 6, 117.5], o: [-37.2, 2.5, 99], fov: 33 }) };
   const VISTAS = {
     // (532) La noche de las Gemínidas los tres están en el prado: se mira por encima de ellos, hacia el cielo.
     get cumbre() {

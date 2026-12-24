@@ -19,8 +19,14 @@ Lote 12, idea 52. El valle ya tiene escuela. En el marco de su puerta quedan las
 - **La escuela es un edificio nuevo** y no una casa de la plaza: necesitaba una puerta con marco ancho y una pared larga para el mural.
 - **La clase de la mañana sigue en la plaza**: ahí se ve mejor, y el lote 14 trabaja con la maestra.
 - **El primer año es 2024**, para que la puerta no empezara vacía.
+- **Cada escena de la escuela tiene su encuadre** (`montar.js: SEVAN`): la puerta cuando se miden y la pared cuando pintan.
 
 La prueba es `tests/escuela.mjs`.
+
+## La talla nueva, en las escenas de siempre
+Se revisaron todas con la talla de hoy y con la de 2035 (1.19 veces más altos). Donde uno de los dos va pegado a alguien, la distancia sale de su talla (`s.crecio`): bajo el paraguas de la
+abuela y en los hombros del cartero. En el desfile, la antorcha y los farolitos van más separados, y el globero mira desde un lado en vez de cruzarse. Una escena nueva con los
+oseznos se mira con las dos.
 
 ## De paso: nadie se topa al caminar
 Con la escuela tan lejos de la plaza, quien vuelve se cruza con más gente. Al planear una caminata (`momentos.js: sal`) ahora también se rodea a quien **no** cambia de

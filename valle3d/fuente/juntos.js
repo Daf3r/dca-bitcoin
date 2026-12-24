@@ -86,8 +86,8 @@ export function juntos({ cosas, lleva, extra }) {
         return { ...h, manos: [sujeta(0), sujeta(1)], ladea: h.ladea * (1 - k), gira: h.gira * (1 - k), mece: mezcla(h.mece, meneo(t), k), baja: 0.6 * agacha, anda: 0.5 * a * (v > 0 && v < 1 ? 1 : 0), zanco: v * 4, cielo: 0.25 * k * (1 - a) };
       },
       monta: (t, s) => {
-        const k = arriba(t), h = seAbraza(t, s), kx = paso(0.3, 0.95, k), ky = paso(0, 0.7, k), [a] = vuela(t), r = rumbo(t), m = -0.05 * meneo(t) * k, A = 2.56, d = 0.46;
-        const h0 = { x: x + alLado[0], z: z + alLado[1] }, h1 = { x: x - sin(r) * d + cos(r) * m * 2.2, z: z - cos(r) * d - sin(r) * m * 2.2 };
+        const k = arriba(t), h = seAbraza(t, s), kx = paso(0.3, 0.95, k), ky = paso(0, 0.7, k), [a] = vuela(t), r = rumbo(t), m = -0.05 * meneo(t) * k, g = s.crecio, A = 2.56 - 0.5 * (g - 1), d = 0.46 * g; // (570) según su talla
+        const h0 = { x: x + alLado[0] * g, z: z + alLado[1] * g }, h1 = { x: x - sin(r) * d + cos(r) * m * 2.2, z: z - cos(r) * d - sin(r) * m * 2.2 };
         s.obj.position.set(mezcla(h0.x, h1.x, kx), PISO + A * ky + 0.45 * sin(PI * k), mezcla(h0.z, h1.z, kx));
         s.obj.rotation.set(0, mezcla(-0.2, r, kx), m, 'YXZ');
         const saluda = entre(ciclo(t, 9)[0], 5, 5.6, 8, 8.6) * k * (1 - a), mano = (i) => ({ capas: [[Array.isArray(h.manos[i]) ? h.manos[i][1] : h.manos[i], 1 - k], [V.agarra, k], [V.alas, a], ...(i ? [[V.brindis, saluda]] : [])] });

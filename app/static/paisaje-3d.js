@@ -30,7 +30,7 @@ let fuera = null;
 let suelta = null, tapada = () => false, llega = false;
 /** (509) El globito de los faroles y quien lo mueve. @type {any} */
 let farol, globo;
-let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, fallos = 0;
+let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, tAbre = 0, fallos = 0;
 /** «Tu cuenta» dice si ya se ve, si espera o si aquí no se puede. */
 const avisa = (si) => window.dispatchEvent(new CustomEvent('libro:tresd-listo', { detail: si }));
 /** Los campamentos que se ven, de abajo arriba: el valor y su refugio en el 3D. */
@@ -237,10 +237,11 @@ function saluda(e) {
   dice.dataset.ver = nombre;
   clearTimeout(tDice);
   tDice = setTimeout(() => delete dice.dataset.ver, 2400);
+  clearTimeout(tAbre); // si se tocan dos cosas seguidas, se abre solo la última
   // (480) El domingo por la mañana el osezno vende el periódico: se abre el Diario.
-  if (nombre === 'La cabaña') { dice.textContent = vozLibro() ? 'La casa del libro' : 'Tu casa'; setTimeout(aLaCasa, 700); } // (575) se toca la puerta y se entra
-  if (nombre === 'El cofre') setTimeout(alCofre, 700); // (573) las cartas, donde se leen
-  if (nombre === 'El osezno' && valle.momento === 'voceador' && !$('diario').hidden) { dice.textContent = '¡El Diario, el Diario!'; setTimeout(alDiario, 900); }
+  if (nombre === 'La cabaña') { dice.textContent = vozLibro() ? 'La casa del libro' : 'Tu casa'; tAbre = setTimeout(aLaCasa, 700); } // (575) se toca la puerta y se entra
+  if (nombre === 'El cofre') tAbre = setTimeout(alCofre, 700); // (573) las cartas, donde se leen
+  if (nombre === 'El osezno' && valle.momento === 'voceador' && !$('diario').hidden) { dice.textContent = '¡El Diario, el Diario!'; tAbre = setTimeout(alDiario, 900); }
 }
 const cierra = () => { if (fuera && !fuera.ventana) /** @type {HTMLDialogElement} */ ($('d-recorrido')).close(); };
 /** (573) Del cofre de la ceiba a las cartas: si hoy se abrió una, esa; si no, la lista. */

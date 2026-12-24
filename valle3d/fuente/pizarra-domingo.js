@@ -98,9 +98,9 @@ export function pizarraDelDomingo({ pieza, lleva, hoy }, PISO) {
           const u = ciclo(t, VUELTA), k = [0, 1, 2].map((i) => toca(u, i)), algo = max(...k), a = fin(u), sigue = 0.07 * sin(t * 1.5);
           return { propio: true, manos: [{ capas: [[V.junta, 1], [V.abre, 0.5 * algo * (0.6 + 0.4 * sin(t * 1.3))]] }, { capas: [[V.vara, 1], ...k.map((w, i) => [APUNTA[i], w])] }], gira: 0.3 * algo + sigue - 0.12 * a, cielo: 0.12 * k[0], baja: 0.12 * k[2] + 0.2 * a, mece: 0.35 * sin(t * 1.2) };
         }],
-        osezna: [-41.9, 105.6, 1.25, (t) => { const u = ciclo(t, VUELTA), pide = entre(u, 8.9, 9.4, 11.6, 12.2), a = fin(u); return { propio: true, manos: [aplaude(a, t, 1), { capas: [[V.junta, 1], [V.pregon, pide], [V.abre, a * (0.24 + 0.24 * sin(t * 7.2 + 1))]] }], gira: 0.34, cielo: 0.24, brinca: u > 13.8 && u < 15 ? ((u - 13.8) % 0.6) / 0.6 : 0, mece: 0.4 * sin(t * 1.4) }; }],
-        osezno: [-27.9, 106.4, -1.35, (t) => { const u = ciclo(t, VUELTA), a = fin(u); return { propio: true, manos: [aplaude(a, t, 2), aplaude(a, t, 2)], gira: -0.34, cielo: 0.24, brinca: u > 14 && u < 15.2 ? ((u - 14) % 0.6) / 0.6 : 0, mece: 0.45 * sin(t * 1.6 + 1) }; }],
-        abuela: [-44.2, 100.9, 0.8, oye(1, 0)], cartero: [-29.7, 102.4, -0.5, oye(-1, 1.4)], panadera: [-41.9, 100.2, 0.55, oye(1, 2.6), { suyo: true }],
+        osezna: [-40.7, 106.5, 1.4, (t) => { const u = ciclo(t, VUELTA), pide = entre(u, 8.9, 9.4, 11.6, 12.2), a = fin(u); return { propio: true, manos: [aplaude(a, t, 1), { capas: [[V.junta, 1], [V.pregon, pide], [V.abre, a * (0.24 + 0.24 * sin(t * 7.2 + 1))]] }], gira: 0.34, cielo: 0.24, brinca: u > 13.8 && u < 15 ? ((u - 13.8) % 0.6) / 0.6 : 0, mece: 0.4 * sin(t * 1.4) }; }],
+        osezno: [-30.3, 107, -1.75, (t) => { const u = ciclo(t, VUELTA), a = fin(u); return { propio: true, manos: [aplaude(a, t, 2), aplaude(a, t, 2)], gira: -0.34, cielo: 0.24, brinca: u > 14 && u < 15.2 ? ((u - 14) % 0.6) / 0.6 : 0, mece: 0.45 * sin(t * 1.6 + 1) }; }],
+        abuela: [-44.1, 100.8, 0.8, oye(1, 0)], cartero: [-29.7, 102.4, -0.5, oye(-1, 1.4)], panadera: [-41.9, 100.1, 0.55, (t) => { const { manos: _m, ...h } = oye(1, 2.6)(t); return h; }, { suyo: true }], // con la canasta en las manos
       },
       saca: () => [pieza('pizarra del domingo', () => { const g = tabla(); g.add(letras.malla); return g; }, X, PISO, Z)],
       lleva: () => [lleva('maestra', 'puntero', 1, puntero, APUNTA[1])],

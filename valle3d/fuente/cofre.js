@@ -10,7 +10,7 @@ const { PI, cos, sin, abs, floor, max, sign } = Math, MAD = '#a3643a', MAD2 = '#
 const CINTAS = ['#e8573c', '#2f9ba0', '#8a5fd0', '#e76aa8', '#3f7fd0', '#5da04a'];
 const ciclo = (t, c) => t - floor(t / c) * c, entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u));
 /** Dónde está enterrado, al pie de la ceiba, y dónde lo ponen al sacarlo. */
-export const HOYO = [-39.5, 94.9], FUERA = [-38.3, 97.7];
+export const HOYO = [-39.5, 94.9], FUERA = [-38.9, 98.3];
 
 /** De qué color va la cinta de cada quien, y el cofre abierto: caja, luz y sobres en su grupo. */
 const cinta = (i) => CINTAS[i % CINTAS.length];
@@ -186,13 +186,13 @@ export function capsula({ pieza, lleva, hoy }, PISO) {
     return {
       luz: [FUERA[0], PISO + 2.2, FUERA[1] + 1.2, 9],
       estan: {
-        // El cartero cava hasta las cinco; después descansa en la pala y mira.
-        cartero: [-36.3, 97.0, -0.5, (t) => { const k = 0.5 + 0.5 * sin(t * 1.5), q = 1 - ya(t); return { propio: true, manos: [[V.escobaB, V.junta, 0.3 * k * q], [V.escobaA, V.vaso, 0.4 * k * q]], baja: 0.1 + (0.25 - 0.2 * k) * q, gira: -0.2, mece: 0.4 * q * sin(t * 1.5) + 0.2 * (1 - q) * sin(t) }; }],
+        // El cartero cava media hora de cara al hoyo; cuando el cofre sale, se voltea y descansa en la pala, a su lado.
+        cartero: [-37.9, 96.45, 0.35, (t, s) => { const k = 0.5 + 0.5 * sin(t * 1.5), q = 1 - ya(t), va = 4 * q * (1 - q); s.obj.position.set(-37.9, PISO, 96.45); s.obj.rotation.set(0, 0.35 - 2.68 * q, 0); return { anda: 0.5 * va, zanco: 0.8 * q, propio: true, manos: [[V.escobaB, V.junta, 0.3 * k * q], [V.escobaA, V.vaso, 0.4 * k * q]], baja: 0.1 + (0.25 - 0.2 * k) * q, gira: -0.42 * (1 - q), mece: 0.4 * q * sin(t * 1.5) + 0.2 * (1 - q) * sin(t) }; }],
         abuela: [-33.7, 98.6, -0.66, (t) => ({ propio: true, manos: [V.junta, { capas: [[V.pregon, 1], [V.vara, 0.12 + 0.06 * sin(t * 0.8)]] }], gira: -0.25, cielo: 0.08, mece: 0.25 * sin(t * 0.9) })],
         maestra: [-41.3, 100.4, 0.55, (t) => { const u = ciclo(t, VUELTA), q = ya(t), k = q * lee(u), mira = entre(u, 8.6, 9.3, 10.8, 11.6); return { propio: true, manos: [{ capas: [[V.junta, 1], [V.diario, q * (0.6 + 0.4 * k)]] }, { capas: [[V.junta, 1 - q], [V.diario, q]] }], baja: 0.34 * k * (1 - mira), gira: 0.12 * k * sin(t * 1.4) + 0.3 * mira, cielo: 0.1 * mira, mece: 0.3 * sin(t * 1.1) }; }],
         osezna: [-42.3, 104.3, 1.2, (t) => { const u = ciclo(t, VUELTA), a = ya(t) * fin(u); return { propio: true, manos: [palmas(a, t, 1), palmas(a, t, 1)], gira: 0.45, cielo: 0.16, brinca: a && u > 18.8 && u < 20 ? ((u - 18.8) % 0.6) / 0.6 : 0, mece: 0.4 * sin(t * 1.5) }; }],
         osezno: [-34.0, 104.7, -1.05, (t) => { const u = ciclo(t, VUELTA), a = ya(t); return { propio: true, manos: [V.junta, { capas: [[V.junta, 1], [V.vaso, a], [V.pregon, 3 * a * fin(u)]] }], gira: -0.45, cielo: 0.12, brinca: !a && ciclo(t, 5) < 0.6 ? ciclo(t, 5) / 0.6 : 0, mece: 0.45 * sin(t * 1.7 + 1) }; }],
-        panadera: [-30.5, 101.7, -0.85, oye(-1, 2), { suyo: true }],
+        panadera: [-30.5, 101.7, -0.85, (t) => { const { manos: _m, ...h } = oye(-1, 2)(t); return h; }, { suyo: true }], // no suelta la canasta para aplaudir
       },
       saca: () => [c, d, pieza('hoyo', hoyo, HOYO[0], PISO, HOYO[1])],
       lleva: () => [lleva('cartero', 'pala corta', 1, pala, V.escobaA), lleva('abuela', 'farol', 1, farol, V.pregon), papel, suyo],
