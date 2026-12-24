@@ -125,7 +125,7 @@ function objeto(cual) {
 
 // El codo y la palma se mueven juntos. En la caminata alternan según
 // la pierna que carga el peso. La cabeza gira por debajo del gorro.
-export function osoCerca(id,{actividad='mapa',elegido=false,mirada=0,abrigo='verano',montura='',saludo=false,mini=false,cuento=false}={}) {
+function osoCerca(id,{actividad='mapa',elegido=false,mirada=0,abrigo='verano',montura='',saludo=false,mini=false,cuento=false}={}) {
   const [luz,medio,sombra,ropa,oscuro]=pelaje[id];
   const sueno=actividad==='siesta';
   const anda=actividad==='paseo'&&!cuento;

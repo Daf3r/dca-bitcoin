@@ -22,7 +22,7 @@ export function abeto(mes) {
 }
 
 /** Los tres cronistas: cómo se guarda cada uno en el aparato y cuál de los ositos es. */
-export const CRONISTAS = { grande: 'guia', chico: 'chiquitin', mameluco: 'camisita' };
+const CRONISTAS = { grande: 'guia', chico: 'chiquitin', mameluco: 'camisita' };
 const cual = (quien) => (Object.hasOwn(CRONISTAS, quien) ? quien : 'grande');
 
 /** La cara del cronista, con el pañuelo de quien lo contiene (`data-panuelo`). */

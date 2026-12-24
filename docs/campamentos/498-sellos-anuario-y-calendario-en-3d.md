@@ -12,13 +12,14 @@ Apartado 5 de [todo en 3D](../todo-en-3d.md). Cambia el dibujo; las cifras, los 
   la constancia. **Cartas**: el sobre con su lacre, cerrado o abierto; la primera vez que se lee, el lacre se parte y la hoja asoma.
 - **Calendario de fiestas**: quince objetos, uno por fecha, reconocibles a 44 px. **Piedritas**: de una a cinco, en equilibrio.
 - **Celebración**: la moneda partida del halving y la medalla del primer millón. **Libro de firmas**: el refugio de cada campamento, de día si ya se llegó y de noche si no.
+- **La tarjeta de la tele al anotar**: el cartero con el sobre (una compra), el guía con la bandera (una etapa) y el oso con la medalla (un hito).
 
 ## Cómo se rehace cada foto
 Todo está modelado en `valle3d/fuente/piezas-sellos.js` (`SELLOS`), que no entra en la app. Desde `valle3d/`:
 
 | Lista | Se hace con | Sale |
 |---|---|---|
-| `sellos.json` | `node retratos.mjs sellos.json <carpeta>` | `dias`, `lacres`, `semanas`, `cartas`, `carta-abre`, `recuerdos`, `piedras`, `aniversarios`, `foto-medalla-*`, `foto-casita` |
+| `sellos.json` | `node retratos.mjs sellos.json <carpeta>` | `dias`, `lacres`, `semanas`, `cartas`, `carta-abre`, `recuerdos`, `piedras`, `aniversarios`, `avisos-tv`, `foto-medalla-*`, `foto-casita` |
 | `firmas.json` | `node postales.mjs firmas.json <carpeta>` y `VISITA=1 node lugares.mjs` | `foto-firma-<refugio>-<dia\|noche>` |
 | `fechas.json` | `node postales.mjs fechas.json <carpeta>` | `foto-fecha-*` |
 
@@ -38,4 +39,4 @@ Después, `python3 fotos-sellos.py <carpeta>` (o `<carpeta> fechas`, solo para l
 - El matasellos, la huella junto a cada firma y los iconos de un trazo: son tinta, no dibujos.
 - `arte-almanaque.js: motivo` y `arte-relieve.js`: los usa la escena de respaldo y otras partes.
 
-Pruebas: `catorce_estaciones`, `catorce_velada`, `catorce_postal`, `catorce_sala`, `octava_imprenta`, `segunda_libro` y `test_lib`.
+Pruebas: `catorce_estaciones`, `catorce_velada`, `catorce_postal`, `catorce_sala`, `octava_imprenta`, `dieciseis_correo` (la tarjeta de la tele), `segunda_libro` y `test_lib`.
