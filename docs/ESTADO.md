@@ -14,6 +14,8 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   El tablón de Doomsday se quitó de la plaza (tapaba al cartero); las estampas siguen en Historia. [501]
 - **El cielo y las estaciones** (lote 9, campamentos 530 a 535, rama `claude/lote-9-cielo-y-estaciones`): el suelo reverdece en mayo y se dora de noviembre a abril; la luna llena de plata, con serenata;
   las Gemínidas desde el prado; la noche que se va la luz; el Sábado de Gloria y la canícula en la laguna, y las tarjetas con lo de cada época en el borde. Ideas 10, 11, 12, 13, 40 y 100.
+- **Tu casa y la familia** (lote 12, campamentos 570 a 575, rama `claude/lote-12-tu-casa-y-la-familia`): la escuela, donde los oseznos se miden y pintan un mural cada mes; la pizarra del domingo;
+  cada quien sella su carta y el día que se abre la desentierran bajo la ceiba; cada persona escoge su osito, su ropa y su casa; y se entra a la cabaña, con un recuerdo por meta. Ideas 22, 50, 51, 52, 53 y 75.
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -38,6 +40,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 ## Qué falta
 - Medir los cuadros por segundo del lote 3 en el PC del dueño («Tu cuenta» → «Medir este aparato», con el cargador puesto).
 - Oír el sonido del valle: nadie lo ha escuchado todavía.
+- Que cada quien escoja su osito en «Tu cuenta» → «Mi osito», y que alguien más que el dueño selle su primera carta. [573, 574]
 - Probar en la tele de la sala que el valle va fluido (idea 19): ahora baja la calidad solo si le cuesta, y «Medir este aparato» dice en qué nivel quedó. [506]
 - Imprimir una hoja del calendario en la impresora de casa, y ver el portón en el iPhone. [507, 508]
 - Guardar una compra en el iPhone y ver si el paseo de la cámara va fluido y dura lo justo. [510]
@@ -51,7 +54,6 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 | 8 | La orilla: tus paradas, al otro lado del lago | No es de las cien ideas: la pensó el dueño aparte | Ver «El lote 8», debajo de la tabla |
 | 10 | Lugares nuevos | 64 La isla del faro · 82 El faro late con cada bloque · 65 La cueva detrás de la cascada · 39 Un día en la playa · 70 La vista desde arriba · 56 La montaña siguiente | La 82 necesita el faro de la 64 |
 | 11 | La cámara y los paseos | 43 La maqueta que giras · 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
-| 12 | Tu casa y la familia | 50 Tu casa por dentro · 51 La cápsula del tiempo · 52 Los oseznos crecen · 22 El osito de cada quien · 53 La pizarra del domingo · 75 El mural de la escuela |  |
 | 13 | Pasa algo en el pueblo | 6 Una obra que dura un mes · 34 El tren trae visitas · 37 Regateo en el mercado · 38 Barquitos de papel · 74 El huerto de la abuela · 41 Llega el circo |  |
 | 14 | Las fiestas que faltan | 27 El desfile con sus trajes · 28 Los farolitos de septiembre · 29 Noches de cuento · 30 Flores y palmas · 35 El cine proyecta tu película · 36 Concurso de piscuchas | La 30 es de mayo; la 27 y la 28, de septiembre |
 | 15 | Gráficos y Resumen | 78 Los farolitos del lago · 79 El reloj del precio · 80 La luna del halving · 83 La mesa del guía | Antes de la 83, mirar si aún hace falta con el Resumen nuevo |

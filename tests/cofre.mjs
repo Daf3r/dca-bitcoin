@@ -29,4 +29,5 @@ assert.equal(m('n25-cena', 18, 17), 'n25-cena', 'en Navidad manda la Navidad: el
 assert.equal(m('tp-lluvia', 17, 17), 'tp-lluvia', 'y con lluvia, la lluvia');
 assert.equal(m('vuelta', 17, 18, true), 'cumple', 'primero el pastel');
 assert.equal(m('fresca', 18, 18, true), 'capsula', 'y después el cofre');
+assert.equal(momentoDelDia('fresca', HOY, 20.7, false, '', false, 'apagon', 17), 'capsula', 'con una carta que abrir, la luz no se va');
 console.log('cofre: OK');

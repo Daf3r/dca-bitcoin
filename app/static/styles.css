@@ -17877,8 +17877,8 @@ html[data-cielo="noche"] .sa-cosa > i { filter: brightness(.86); }
   .sa-dice b { font-size: 1.125rem; }
   .sa-dice p { font-size: .9375rem; line-height: 1.32; }
 }
-/* En el Mapa de metas son cinco: con letra grande, en el teléfono, van en dos filas. */
-@media (max-width: 380px) { html[data-letra] .cm-menu { flex-wrap: wrap; } }
+/* En el Mapa de metas son cinco, y en una sola fila también con la letra más grande: ahí la suya crece menos. */
+@media (max-width: 380px) { html[data-letra] .cm-menu { gap: 1px; & button { font-size: .8rem; letter-spacing: -.02em; padding-inline: 2px; } } html[data-letra="muy-grande"] .cm-menu button { font-size: .72rem; } }
 /* Con la letra más grande el pie crece: la sala le deja su sitio. */
 @media (max-width: 480px) { html[data-letra] #d-sala { --abajo: 134px; } html[data-letra] .sa-dice p { line-height: 1.25; } }
 @media (max-width: 360px) { html[data-letra] #d-sala { --abajo: 158px; } .sa-cab h2 { font-size: 1.125rem; } }
