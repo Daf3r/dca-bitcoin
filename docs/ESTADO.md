@@ -4,9 +4,9 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 
 ## Qué quedó listo
 - **Los cuatro lotes de la versión nueva, en `main`**: campamentos 464 a 501, PR 244, 245, 246 y 247.
-- **Las cuatro pestañas, repensadas** (lote 5, campamentos 502 a 505, rama `claude/pestanas-orden-nuevo`): Resumen de 9 tarjetas a 4, Gráficos de 8 a 6, Historia
+- **Las cuatro pestañas, repensadas** (lote 5, campamentos 502 a 505, PR 248, en `main`): Resumen de 9 tarjetas a 4, Gráficos de 8 a 6, Historia
   de 9 a 3 y Movimientos en 3. Van dentro las ideas 77 y 84. Ningún dato se perdió: cada documento dice a dónde se fue lo demás.
-- **Abrir más rápido, el portón y el calendario** (lote 6, campamentos 506 a 508, rama `claude/lote-6-abrir-mas-rapido`): el valle llega antes y ajusta su calidad solo;
+- **Abrir más rápido, el portón y el calendario** (lote 6, campamentos 506 a 508, PR 249, en `main`): el valle llega antes y ajusta su calidad solo;
   la entrada es el portón del valle, que se abre al poner la contraseña; y el almanaque trae el calendario de 2027 para imprimir. Ideas 31, 32, 98, 49 y 19 (esta ya venía del 495).
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
@@ -15,10 +15,10 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **El 3D viene encendido donde hay tarjeta gráfica**; el dibujo SVG queda solo de respaldo. Lo pidió el dueño: «FULL 3D, y no SVG como antes». [499]
 - **Nada nuevo se dibuja en SVG**: un lugar es una foto del valle; un osito, un retrato; un objeto, una pieza modelada. Así todo tiene la misma luz y el mismo material. [496, 500]
 - **No se tocan los cálculos ni los datos** al cambiar cómo se ve algo.
-- **Un PR por lote, apilado sobre el anterior** mientras aquel no esté en `main`, y cada uno se mezcla con su CI en verde: cuida los minutos gratis de GitHub.
-  Lo pidió el dueño el 24 dic 2026: «al terminar este lote iniciar la nueva sesión y dejarle las indicaciones establecidas de apilar el pr y seguir en nuevas
-  sesiones por lotes pero hasta que todo esté en main».
-- **Mezclar en `main`** lo decide el dueño: el PR se deja listo y se le avisa. Todavía no ha dicho que las sesiones lo hagan solas.
+- **Cada lote se mezcla en `main` antes de abrir la sesión del siguiente.** Lo hace la sesión del lote, sin preguntar: un PR por lote, contra `main` y con su CI en verde.
+  Lo pidió el dueño el 24 dic 2026: «Documenta eso para cada lote deben subir todo a main antes de comenzar la nueva sesión con el nuevo lote». Sustituye a los PR apilados.
+- **Las sesiones se hablan antes de mezclar** si hay otra abierta en este repositorio, «para no hacer algo que arruine lo ya trabajado».
+- **Desplegar en el servidor** lo sigue haciendo el dueño: estar en `main` no cambia la app que usa la familia.
 - **El orden de las pestañas**: cada una responde una pregunta, y lo principal va arriba y en grande. La propuesta que aprobó:
   [El orden nuevo de las pestañas](https://claude.ai/artifact/CX4k35mTyBws6HwFLosstq). Se puede quitar una tarjeta si se rehace mejor y no se pierde ningún dato.
 - **El dueño usa la app en su portátil, a 1920 × 1080**: lo nuevo se mira primero ahí. En el teléfono casi solo anota.
@@ -48,10 +48,11 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 **Al cerrar un lote**, en este orden:
 1. Todo probado («Definición de terminado» de CLAUDE.md), subido a su rama, y cada idea hecha marcada en proxima-version.md con su campamento.
 2. Esta página al día: qué quedó listo, qué se decidió, qué falta y el lote que sigue; el cerrado sale de la tabla.
-3. El PR del lote, sin esperar a que lo pida: contra `main` si el lote anterior ya se mezcló; si no, contra la rama del lote anterior (apilado). Se sigue hasta dejar su
-   CI en verde. Si el de abajo se mezcla, el de arriba pasa a apuntar a `main`.
-4. Se abre una sesión nueva para el lote que sigue, que parte de la rama de este (o de `main`, si ya se mezcló), con el encargo de leer esta página y CLAUDE.md y de
-   hacer lo mismo al terminar, y se le da el enlace al dueño. Así hasta que no queden lotes y todo esté en `main`.
+3. El PR del lote contra `main`, sin esperar a que lo pida. Si `main` avanzó, se trae antes a la rama. Se sigue hasta dejar su CI en verde.
+4. Si otra sesión trabaja en el repositorio, se le avisa y se le pregunta si algo suyo choca. Después se mezcla en `main` **con commit de mezcla** (ni squash ni rebase:
+   así no se rompe una rama que parta de esta) y se comprueba que `main` quedó igual que lo probado. Con el CI en rojo o un conflicto sin resolver no se mezcla.
+5. Solo entonces se abre una sesión nueva para el lote que sigue, que parte de `main`, con el encargo de leer esta página y CLAUDE.md y de hacer lo mismo al terminar,
+   y se le da el enlace al dueño, con lo que le toca desplegar y mirar. Así hasta que no queden lotes.
 
 ## Páginas aprobadas
 [El valle en 3D](https://claude.ai/artifact/W4is3bmY2wXen8ew9jMbry) · [Las ideas](https://claude.ai/artifact/6fZdaqmxhe7ZVmjr9GK6GL) · [Los menús](https://claude.ai/artifact/Kfs9WgLw76WRm2CAU4oCoo) · [Los osos del valle](https://claude.ai/artifact/EfeqiWtq6ZV32hTKcF65GF) · [Avance](https://claude.ai/artifact/LehnZETRr6KnDre6dc55WJ). Son privadas: solo las abre la cuenta del dueño.

@@ -181,7 +181,7 @@ Lo marcado «Decidido … no se vuelve a preguntar» en un documento **no se vue
 
 ## Estado (24 dic 2026)
 - **En qué va todo, y lo que sigue: [docs/ESTADO.md](docs/ESTADO.md)**, una página. Se pone al día al cerrar cada lote.
-- El dueño aprobó [cien ideas](docs/proxima-version.md) y pidió los PR por lotes: uno por lote, apilado sobre el anterior mientras no esté en `main`, y una sesión por lote; cómo, en ESTADO.md. En la lista, cada idea hecha lleva su campamento. Los cuatro primeros lotes van del 464 al 501; el quinto, las cuatro pestañas, del 502 al 505, y el sexto, del 506 al 508.
+- El dueño aprobó [cien ideas](docs/proxima-version.md) y pidió los PR por lotes: uno por lote y una sesión por lote. **Cada lote se mezcla en `main`, con su CI en verde, antes de abrir la sesión del siguiente**; cómo, en ESTADO.md. En la lista, cada idea hecha lleva su campamento. Los cuatro primeros lotes van del 464 al 501; el quinto, las cuatro pestañas, del 502 al 505, y el sexto, del 506 al 508.
 - El paisaje redibujado (`docs/pulido-visual/valle-nuevo/`) está en pausa: el dueño prefiere la escena de hoy, mejorada.
 - El dueño usa la app sobre todo en un monitor de 1920 × 1080: lo nuevo se mira primero ahí y después en el teléfono.
 - PR de Dependabot abiertos: #20 y #21 (acciones de GitHub) y #22 (Playwright 1.65), ya superado porque el repositorio usa una versión más nueva.
