@@ -356,6 +356,11 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 - Los sitios se buscan en el momento (`acampada.js`): nadie tapa a nadie y nadie se sale de la pantalla. Muy cerca de la cumbre los tres no bajan.
 - No quita ninguna fiesta de la plaza: pasa en la montaña.
 
+## La noche de las Gemínidas (532)
+| Cuándo | Quién | Qué hace | Qué podría crecer |
+|---|---|---|---|
+| 13 y 14 de diciembre, de 19:00 a 5:00 | El guía, el chiquitín y el de la camisita | Bajan al prado, se echan en una manta de cuadros y cuentan estrellas fugaces; con cada grande, uno la señala | que uno se quede dormido; que Constancia lleve la cuenta en su cuaderno |
+
 ## Lo que falta pasar al 3D
 | Qué | Su guion de hoy |
 |---|---|

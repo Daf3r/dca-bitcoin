@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { interes, planoSiguiente } from '../app/static/director-camara.js';
 import { momentoDelDia } from '../app/static/fechas-3d.js';
 
 const ctx = { window: {}, localStorage: { getItem: () => null }, document: { documentElement: { style: { setProperty() {} }, dataset: {}, toggleAttribute() {} }, querySelectorAll: () => [], addEventListener() {} }, console };
@@ -31,5 +32,9 @@ for (const f of plenas) {
 // El músico toca de diez a once y media, y solo si la plaza se iba a dormir.
 assert.deepEqual([['duerme', 21.9], ['duerme', 22], ['duerme', 23.4], ['duerme', 23.5], ['nb-cena', 22]].map(([t, h]) => momentoDelDia(t, '2027-03-22', h, false, '', true)), ['duerme', 'luna', 'luna', 'duerme', 'nb-cena']);
 assert.equal(momentoDelDia('duerme', '2027-03-22', 22.5), 'duerme');
+
+// ── 532 · Las Gemínidas ──
+assert.deepEqual([['12-12', 23], ['12-13', 18.9], ['12-13', 19], ['12-14', 4.9], ['12-14', 5], ['12-14', 23], ['12-15', 2], ['12-15', 19]].map(([d, h]) => C.geminidas(`2026-${d}`, h)), [false, false, true, true, false, true, true, false]);
+for (const h of [20, 23, 3]) assert.ok(interes({ h, estrellas: true }).cumbre >= 1.8 && planoSiguiente({ h, estrellas: true, tren: null, falta: 99 }, { antes: ['portada'], lleva: 200, toca: 100 }).lugar === 'cumbre', 'la cámara va con los que cuentan estrellas');
 
 console.log('El cielo y las estaciones: las cuentas, bien.');

@@ -19,6 +19,7 @@ import { incursion } from './incursion.js';
 import { vidaDelAgua } from './laguna.js';
 import { lejania } from './lejania.js';
 import { MIRADOR } from './fogata.js';
+import { fugaces, mirador } from './geminidas.js';
 import { LAMPARAS, mate, U } from './materiales.js';
 import { pueblo } from './pueblo.js';
 import { materialSuelo } from './suelo.js';
@@ -387,6 +388,12 @@ export async function montar(lienzo, op) {
   });
   e.add(campamento.grupo);
   let acampa = '';
+  // ── (532) Las Gemínidas ──
+  const cieloAbierto = mirador(osos), lluviaE = fugaces();
+  let gem = 0, desfase = 0, ultimo = null;
+  /** Los segundos de la hora, para que todos vean la misma estrella: los del reloj de la app, sin los saltitos de preguntarlo cada poco. */
+  const segundo = () => (((reloj + desfase) % 3600) + 3600) % 3600;
+  e.add(cieloAbierto.grupo, lluviaE);
 
   // ── La época: se arma la primera vez que hace falta; el resto del año no pesa ──
   let dia = {}, nav = null, mom = null, cielos = null, petalos = null;
@@ -627,7 +634,12 @@ export async function montar(lienzo, op) {
   const cu = rellanos.cumbre;
   let cualAviso = 0;
   const VISTAS = {
-    cumbre: { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 },
+    // (532) La noche de las Gemínidas los tres están en el prado: se mira por encima de ellos, hacia el cielo.
+    get cumbre() {
+      if (!cieloAbierto.abajo) return { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 };
+      const [x, z, , g] = cieloAbierto.sitio, en = (a, b) => [x + a * Math.cos(g) + b * Math.sin(g), z + b * Math.cos(g) - a * Math.sin(g)], [px, pz] = en(-1.2, 16.5), [ox, oz] = en(0.4, -14);
+      return { p: [px, altura(x, z) + 3.1, pz], o: [ox, altura(x, z) + 5.6, oz], fov: 38 };
+    },
     get tu() { const { x, y, z } = tu.p; return { p: [x - 8, y + 9, z + 32], o: [x - 1, y + 3.7, z], fov: 27 }; },
     // Un letrero de cerca, desde donde ningún árbol lo tape.
     get letrero() {
@@ -767,6 +779,7 @@ export async function montar(lienzo, op) {
   /** La caja de un oso en la pantalla, esté donde esté. */
   const cajaDe = (s) => { const p = s.obj.position, m = s.alto; return [...enPantalla(p, -m * 0.4, m), ...enPantalla(p, m * 0.4, 0)]; };
   const caja = (k) => {
+    if (k === 'visita' && vis.cedido) return null; // (532) el claro es de otros por un rato
     const q = (k === 'visita' ? vis.esquinas : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   };
@@ -814,6 +827,7 @@ export async function montar(lienzo, op) {
       pregunta = 0.5; hAhora = laHora();
       inv = (typeof dia.invierno === 'function' ? dia.invierno() : dia.invierno) ?? {};
       acampa = viaje || sube || guia || ((cual !== 'portada' || libre || tP < 1) && !campamento.fase) ? '' : (typeof dia.acampa === 'function' ? dia.acampa() : dia.acampa) ?? '';
+      if (!FOTO && op.doce) { const s = op.doce(); if (s !== ultimo && Math.abs(s - reloj - desfase) > 0.4) desfase = s - reloj; ultimo = s; }
       tiempo.amanece(inv.neblina ?? dia.tiempo?.neblina ?? 0);
       tiempo.acerca(inv.frente ?? dia.tiempo?.frente);
     }
@@ -887,10 +901,16 @@ export async function montar(lienzo, op) {
     miran(dt);
     const deGolpe = FOTO || !cuadro || reposo.matches;
     campamento.mueve(reloj, dt, acampa, tu.s, deGolpe);
+    // De camino a la meta o con la acampada, los tres están en otra cosa.
+    const estrellas = (inv.geminidas ?? dia.geminidas ?? 0) > 0;
+    gem += ((estrellas ? 1 - tiempo.hoy.gris : 0) - gem) * (deGolpe ? 1 : Math.min(1, dt * 0.8));
+    lluviaE.mueve(segundo(), gem * paso(0.75, 1, U.uNoche.value), cam);
+    cieloAbierto.mueve(reloj, dt, estrellas && !acampa && !campamento.abajo, { s: segundo(), yo: tu.s, alto: as < 1.07, deUna: deGolpe, va: FOTO ? dia.geminidas : 1 });
+    vis.cede(as < 1.07 && cieloAbierto.abajo);
     if (!campamento.luz(luzTu)) luzTu.set(tu.p.x + 0.8, tu.p.y + 3.4, tu.p.z + 3.6, 7);
     zzz.mueve(reloj, campamento.dentro ? campamento.techo : null);
     linternas.mueve(reloj, dt);
-    nev.mueve(reloj, frio.nevada, frio.nieva, Boolean(campamento.abajo || dia.meta || (dia.navidad && dia.cohetes)));
+    nev.mueve(reloj, frio.nevada, frio.nieva, Boolean(campamento.abajo || cieloAbierto.abajo || dia.meta || (dia.navidad && dia.cohetes)));
     vah.mueve(reloj, frio.frio, frio.nevada > 0.6 ? 1 : 0);
     faroles.mueve(dt, reloj, inv.luces, { deUna: FOTO || !cuadro || reposo.matches, puede: !mom?.deCamino && !EN_GRANDE.has(momentoDe(dia)) && !tiempo.hoy.lluvia, avisa: op.alFarolero, animales: Object.values(vis.mascotas(reloj)) });
     epo.mueve(reloj);
@@ -1089,7 +1109,7 @@ export async function montar(lienzo, op) {
      * el tren (y cuánto le falta para asomar) y si alguien pesca en el muelle. `t` es el reloj del valle: se para en pausa y no corre más que los cuadros. */
     get suena() {
       const ve = (q) => osos.todos.find((s) => s.quien === q && s.obj.visible), pesca = ve('pescador');
-      return { t: reloj, ...(FOTO ? {} : { h: laHora() }), musica: Boolean(ve('musico')?.toca), cohetes: Math.max(nav?.fuerza.value ?? 0, fiesta.value), ...tr.userData.va(reloj), pesca: Boolean(pesca && (!pesca.fiesta || pesca.fiesta[4]?.casa)) };
+      return { t: reloj, ...(FOTO ? {} : { h: laHora() }), musica: Boolean(ve('musico')?.toca), cohetes: Math.max(nav?.fuerza.value ?? 0, fiesta.value), ...tr.userData.va(reloj), estrellas: cieloAbierto.abajo, pesca: Boolean(pesca && (!pesca.fiesta || pesca.fiesta[4]?.casa)) };
     },
     get hora() { return hora; }, get vista() { return cual; }, get libre() { return libre; }, get enPortada() { return cual === 'portada' && !libre && tP >= 0.5 && !viaje; },
     get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel: ritmo.nivel }; },

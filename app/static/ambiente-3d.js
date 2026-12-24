@@ -1,6 +1,6 @@
 // (453) El Modo ambiental con el valle en 3D: la misma pantalla de visitas, a toda la ventana y sin una sola cifra. La cámara pasea despacio por
 // el valle, según lo que pasa en él (465, director-camara.js), y un cartel cuenta qué se ve. No importa el libro: el caminante sube con las horas del día, no con el saldo.
-import { CAMBIAN, cartelDeLaguna, cartelDeMilpa, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA, MOMENTOS } from './dia-3d.js';
+import { CAMBIAN, cartelDeLaguna, cartelDeMilpa, desdeLasDoce, diaDelValle, GEMINIDAS, hiloDelDetalle, HORA, MOMENTOS } from './dia-3d.js';
 import { planoSiguiente } from './director-camara.js';
 import { calidad } from './tresd.js';
 
@@ -43,7 +43,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   boton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 
   /** El título y la línea de un lugar que no es la plaza. */
-  const letrero = () => (lugar === 'milpa' ? cartelDeMilpa() : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca) : lugar === 'tu' && alli() ? ['Hasta aquí', 'A esta altura del camino se llegó ese día.'] : LUGARES[lugar]);
+  const letrero = () => (lugar === 'milpa' ? cartelDeMilpa() : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : lugar === 'tu' && alli() ? ['Hasta aquí', 'A esta altura del camino se llegó ese día.'] : LUGARES[lugar]);
   /** Lo que se ve: el momento de la plaza o el nombre del lugar. Se retira solo. */
   function cuenta() {
     const [titulo, linea] = lugar === 'plaza' ? MOMENTOS[valle.momento] ?? MOMENTOS[''] : letrero(), caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
@@ -93,9 +93,9 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   /** Cada segundo, por si asoma el tren: el director dice si toca ir a otro lugar, y a cuál. */
   function paseo() {
     if (!valle || enFoto || pausado()) return;
-    const { t, tren, falta, cohetes } = valle.suena, lleva = t - desde, { milpa, faena, azacuanes } = dia.temporada, { lluvia, arco } = dia.tiempo;
+    const { t, tren, falta, cohetes, estrellas } = valle.suena, lleva = t - desde, { milpa, faena, azacuanes } = dia.temporada, { lluvia, arco } = dia.tiempo;
     if (porContar && lleva > 4.5) { porContar = false; cuenta(); }
-    const p = planoSiguiente({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa, faena, azacuanes, lluvia, arco }, { antes, lleva, toca });
+    const p = planoSiguiente({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa, faena, azacuanes, lluvia, arco, estrellas }, { antes, lleva, toca });
     if (p) ve(p.lugar, p.calma, p.segundos, true);
   }
   boton.addEventListener('click', () => {

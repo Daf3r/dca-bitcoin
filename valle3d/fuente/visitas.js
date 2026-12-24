@@ -14,7 +14,9 @@ import { sombras } from './vida.js';
 /** El claro: a lo ancho, en el prado, entre la salida del pueblo y la laguna; en vertical, al borde de la plaza y más grande. */
 export const CLAROS = { ancho: [11, 112.6, 1], alto: [-30.8, 119.4, 1.3] };
 /** Lo que hay sembrado no se mete en ninguno de los dos. */
-export const enClaro = (x, z, r = 0) => Object.values(CLAROS).some(([a, b, k]) => Math.hypot(x - a, z - b) < 2.5 * k + r);
+/** (532) Donde se tienden a mirar las estrellas fugaces: [x, z, tamaño, giro]. En vertical, en el mismo claro. */
+export const CIELO = { ancho: [0.6, 110.8, 1, 0], alto: [-33.4, 119.4, 1, -0.5] };
+export const enClaro = (x, z, r = 0) => [...Object.values(CLAROS), ...[-3.6, 0, 3.6].map((d) => [CIELO.ancho[0] + d, CIELO.ancho[1] + 0.2, 1.6])].some(([a, b, k]) => Math.hypot(x - a, z - b) < 2.5 * k + r);
 
 const TOCON = [-1.35, -0.3], FLOR = [1.55, -0.35], PIEDRA = [0.35, 0.75], ALTO_TOCON = 0.78;
 function claro() {
@@ -100,7 +102,7 @@ const PLAZA = {
 export function visitas(osos) {
   const G = new T.Group(), sitio = claro(), S = sombras(9), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), luces = luciernagas(), hechos = new Map();
   // `cual` está; `quiere` es quien toca: si no son el mismo, uno se va antes de que llegue el otro.
-  let lugar = CLAROS.ancho, cual = '', quiere = '', entra = 1, plaza = '', solo = true, dePlaza = [];
+  let lugar = CLAROS.ancho, cual = '', quiere = '', toca = '', cede = false, entra = 1, plaza = '', solo = true, dePlaza = [];
   const dame = (k, alto, fase) => {
     const c = `${k},${alto},${fase}`;
     if (!hechos.has(c)) { const a = animal(k, { alto, fase }); a.obj.visible = false; G.add(a.obj); hechos.set(c, a); }
@@ -144,7 +146,8 @@ export function visitas(osos) {
     },
     /** Quién está de visita en el claro y quién marca la hora en la plaza; `solos` es falso cuando la plaza está de fiesta. */
     pon({ fauna = '', animal: a = '', solos = true, venada }, yaEsta = false, quieta = false) {
-      quiere = fauna;
+      toca = fauna;
+      quiere = cede ? '' : toca;
       if (yaEsta) { cambia(); entra = 1; }
       // En una foto o con todo quieto, la venada ya está en el claro (`venada`, en una foto: los segundos que lleva).
       if (quieta && cual === 'venado') llevan = venada ?? suFamilia().llegan;
@@ -154,6 +157,9 @@ export function visitas(osos) {
       dePlaza = (PLAZA[plaza] ?? []).map(([k, alto, [x, z], ry], i) => { const o = dame(k, alto, i * 1.3 + 0.2); o.obj.position.set(x, PISO, z); o.obj.rotation.y = ry; return o; });
       if (plaza === 'tecolote') { const o = dame('buho', 1.5, 2.2); o.obj.position.set(...RAMA); o.obj.rotation.y = 0.2; dePlaza = [o]; }
     },
+    /** (532) El claro es de otros por un rato: la visita se va y después vuelve. */
+    cede(si) { if (si !== cede) { cede = si; quiere = si ? '' : toca; } },
+    get cedido() { return cede; },
     /** `falta`: los segundos que faltan para que asome el tren. */
     mueve(t, dt, falta = 30) {
       // La visita se va y llega la otra: se encoge y crece, sin dar saltos.

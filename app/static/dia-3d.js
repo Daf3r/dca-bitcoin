@@ -16,7 +16,7 @@ export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = [] }
   return {
     ...arma(C.dia(), C.hora(), { ...raiz.dataset, navidad: raiz.hasAttribute('data-navidad'), cohetes: raiz.hasAttribute('data-cohetes') }, cumple), fauna, traje,
     // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
-    invierno: () => ({ ...invierno(C.dia(), C.hora()), frente: frente(raiz.dataset.tiempo, C.hora()), luces: luces(C.dia(), C.hora(), raiz.dataset.turno) }),
+    invierno: () => ({ ...invierno(C.dia(), C.hora()), geminidas: C.geminidas(C.dia(), C.hora()), frente: frente(raiz.dataset.tiempo, C.hora()), luces: luces(C.dia(), C.hora(), raiz.dataset.turno) }),
     acampa: () => acampada(llegadas, C.dia(), C.hora()),
   };
 }
@@ -42,7 +42,7 @@ function arma(f, h, marcas, cumple = false) {
     turno: momentoDelDia(turno, f, h, cumple, tiempo, C.plenilunio(f)), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(f), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(f, h).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
-    tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, seca: C.sequia(f), plata: C.plata(f, h), luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
+    tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, seca: C.sequia(f), plata: C.plata(f, h), geminidas: C.geminidas(f, h), luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
     santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(f)), // la campana calla
   };
 }
@@ -68,6 +68,8 @@ export function cartelDeLaguna(pesca = true) {
   if (!pesca) return ['La laguna', 'Ahora el muelle está solo. Los patos aprovechan y, si tocas el agua, salta un pez.'];
   return ['La laguna', 'El pescador tantea la caña desde el muelle. Los patos pasan de largo y, si tocas el agua, salta un pez.'];
 }
+/** (532) La cumbre, la noche de las Gemínidas: los tres están en el prado. @type {[string, string]} */
+export const GEMINIDAS = ['Las Gemínidas', 'Los tres bajaron de la cumbre a contar estrellas fugaces. El chiquitín dice que van cien.'];
 /** Qué se ve en la milpa este mes, y quién la trabaja. @returns {[string, string]} */
 export function cartelDeMilpa() {
   const C = window.libroCielo, faena = C.temporadaDelPueblo(C.dia(), C.hora()).milpa;
