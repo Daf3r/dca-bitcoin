@@ -738,6 +738,7 @@ export async function montar(lienzo, op) {
   }
   function pinta(ahora) {
     pedido = false;
+    if (ahora < antes) antes = 0; // el reloj de los cuadros puede volver atrás (al pasar a la ventanita, que cuenta desde que se abrió): el valle no
     if ((LIGERO || ventanita) && antes && ahora - antes < 30) { pide(); return; }
     const real = antes ? (ahora - antes) / 1000 : 0.016, dt = Math.min(0.05, real), vive = helado ? 0 : pasa === null || guia ? dt : dt * 3;
     antes = ahora;
