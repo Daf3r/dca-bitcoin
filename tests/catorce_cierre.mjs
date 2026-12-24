@@ -41,7 +41,7 @@ try {
     assert.ok(await p.locator('#bm-calendario').isVisible(),'se puede entrar directo al calendario');
     assert.ok(await p.locator('#bm-cuentas').isHidden());
     assert.ok(await p.locator('#bm-sello svg').isVisible());
-    assert.equal(await p.locator('#bm-cuentas svg').count(),0,'el mes plegado no fabrica el desglose');
+    assert.equal(await p.locator('#bm-cuentas :is(svg,.pz,.re-objeto)').count(),0,'el mes plegado no fabrica el desglose');
     await portada.press('Enter');
     assert.equal(await portada.getAttribute('aria-expanded'),'true');
     assert.ok(await p.locator('#bm-cuentas').isVisible());

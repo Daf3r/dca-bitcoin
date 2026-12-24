@@ -1,5 +1,7 @@
 # 79 · Paseo por el pueblo
 
+> Desde el [494](494-metas-y-pueblo-en-3d.md) las cuatro vistas son fotos del valle en 3D, por capas. Lo que hace cada una sigue igual.
+
 Tocar la calle del valle o elegir «El pueblo y mi casa» en la cuenta abre cuatro vistas ilustradas. También se puede fijar como acceso rápido. Solo se dibuja la parada activa y al cerrar se libera la lámina.
 
 - En la plaza hay una fuente, la banca, los faroles y la iglesia. Al llover por la tarde, los osos se reúnen bajo el alero (N7). La plaza tiene sus propias visitas, sin alterar el calendario de los vecinos de la portada.

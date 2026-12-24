@@ -1,7 +1,7 @@
 import { fotoParada, lugarDeParada } from './arte-paradas.js';
 import { textoMeta, cruzo1Btc, diaHitoRed, entero, escalaFiesta, farolDeLaRed, etapaAnterior, etapaCelebrada, etapaSiguiente, fiestaPorVer, hoyISO, marcasFiesta, metaSiguiente, MS_FIESTA, nombreHito, nombreHitoMeses, rangoEtapa, redPorVer } from './lib.js';
 import { avisar } from './avisar.js';
-import { medallaHalving, medallaMillon } from './arte-fiesta.js';
+import { foto } from './foto.js';
 import { lacre, selloSemana } from './arte-sellos.js';
 import { dCuenta } from './cuenta.js';
 import { $, R, S, fijarR, reducido, vozLibro } from './estado.js';
@@ -62,7 +62,7 @@ function mostrarTarjetas(tarjetas, retraso) {
     $('hc-k').textContent = t.k;
     $('hc-txt').textContent = t.txt;
     el.classList.toggle('hito-parada', Boolean(t.parada));
-    $('hc-lacre').innerHTML = t.parada ? fotoParada(t.parada) : t.millon ? medallaMillon() : t.halving ? medallaHalving() : t.lacre ? lacre(t.lacre, { grande: true }) : t.sello ? selloSemana(t.sello, { grande: true, nuevo: true }) : ''; // el lacre de la etapa que cruzaste (13B) o el sello de la semana (13C)
+    $('hc-lacre').innerHTML = t.parada ? fotoParada(t.parada) : t.millon || t.halving ? foto(`medalla-${t.millon ? 'millon' : 'halving'}`, [220, 253], 'fi-medalla') : t.lacre ? lacre(t.lacre, { grande: true }) : t.sello ? selloSemana(t.sello, { grande: true, nuevo: true }) : ''; // el lacre de la etapa que cruzaste (13B) o el sello de la semana (13C)
     $('hc-sub').textContent = t.sub ?? '';
     $('hc-sub').hidden = !t.sub;
     el.classList.toggle('hito-red', Boolean(t.red)); // .red pertenece al panel de Gráficos y cambiaría la posición fija.

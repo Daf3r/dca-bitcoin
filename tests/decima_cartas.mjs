@@ -26,9 +26,8 @@ try {
       await d.waitFor();
       const comprobar=async()=>{
         assert.ok(await d.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth+1));
-        // Las cinco luces son fotos del valle en 3D; el portal sigue siendo un dibujo.
-        const portal=await d.locator('#cl-luces button').last().getAttribute('aria-pressed')==='true';
-        assert.equal(await d.locator(portal?'#cl-arte > svg':'#cl-arte > img.lista').count(),1);
+        // Las seis luces son fotos del valle en 3D, también la de «Doomsday» (501).
+        assert.equal(await d.locator('#cl-arte > img.lista').count(),1);
         assert.equal(await d.locator('#cl-arte > *').count(),1);
         assert.equal(await d.locator('text,image,foreignObject,script').count(),0);
         assert.doesNotMatch(await d.innerText(),/Luna|Ana\b|BTC|sats|USD|@|\$/i);
@@ -50,7 +49,7 @@ try {
       const nombres=new Set();
       if(width!==320)for(let i=0;i<6;i++){
         await d.locator('#cl-luces button').nth(i).click();
-        await d.locator('#cl-arte > :is(svg,img.lista)').waitFor();
+        await d.locator('#cl-arte > img.lista').waitFor();
         await comprobar();
         const archivo=p.waitForEvent('download');
         await p.click('#cl-guardar');
@@ -66,7 +65,7 @@ try {
       }
       if(width!==320)assert.equal(nombres.size,6);
       await d.locator('#cl-formato [aria-pressed=false]').click();
-      await d.locator('#cl-arte > :is(svg,img.lista)').waitFor();
+      await d.locator('#cl-arte > img.lista').waitFor();
       await comprobar();
       await p.keyboard.press('Escape');
       await d.waitFor({state:'detached'});

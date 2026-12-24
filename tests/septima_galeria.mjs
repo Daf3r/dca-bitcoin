@@ -6,9 +6,9 @@ import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 import { semanaEnTelar } from '../app/static/arte-taller.js';
 
-assert.equal(semanaEnTelar(53,52,{x:242,y:167}),52);
-assert.equal(semanaEnTelar(53,52,{x:270,y:167}),-1);
-assert.equal(semanaEnTelar(80,0,{x:46,y:51}),0);
+assert.equal(semanaEnTelar(53,52,{x:461,y:271}),52);
+assert.equal(semanaEnTelar(53,52,{x:508,y:271}),-1);
+assert.equal(semanaEnTelar(80,0,{x:132,y:86}),0);
 
 async function accesible(p,selector) {
   await p.waitForTimeout(350);
@@ -43,7 +43,7 @@ async function recorrido(b,libro,width) {
     await p.keyboard.press('Enter');
     await p.waitForSelector('#m-tarjeta:not([hidden])');
     assert.equal(await p.getAttribute('#m-tarjeta','data-estado'),'futuro');
-    assert.equal(await p.locator('#m-tarjeta .m-viajero svg').count(),1);
+    assert.match(await p.locator('#m-tarjeta .m-lugar').evaluate(e=>getComputedStyle(e).backgroundImage),/foto-firma-/,'la ficha lleva la foto de su refugio');
     assert.equal(await p.isVisible('#m-escribir'),!lector);
     if(!unica) await accesible(p,'#m-tarjeta');
     assert.ok(await p.locator('#m-tarjeta').evaluate(e=>{
@@ -59,7 +59,8 @@ async function recorrido(b,libro,width) {
       await accesible(p,'#m-tarjeta');
       await foto('llegada');
       const hito=await p.getAttribute('.m-bandera[aria-expanded=true]','data-m');
-      const fecha=await p.locator('.pt-rel .pt-fecha').textContent();
+      const fecha=(await p.innerText('#m-tarjeta-p')).match(/\d{1,2} (?:de )?[a-z]+ (?:de )?\d{4}/)?.[0];
+      assert.ok(fecha,'la ficha dice cuándo se llegó');
       await p.click('#m-revivir');
       await p.waitForSelector('dialog[open] #pe-fecha');
       assert.ok((await p.textContent('#pe-fecha')).includes(fecha),[fecha,await p.textContent('#pe-fecha')]);
@@ -115,21 +116,24 @@ async function recorrido(b,libro,width) {
         await p.click('#dv-brillo');
         const pts = await p.locator('#dv-taller polyline').first().evaluate(e=>Array.from(e.points,p=>[p.x,p.y]));
         assert.equal(pts.length,unica?1:7);
-        assert.ok(pts.every(([x,y])=>x>0 && x<360 && y>0 && y<224));
+        assert.ok(pts.every(([x,y])=>x>0 && x<640 && y>0 && y<480));
         if(muestra) {
           const [descarga]=await Promise.all([p.waitForEvent('download'),p.click('#dv-postal')]);
-          const arte=await readFile(await descarga.path(),'utf8');
-          assert.doesNotMatch(arte,/sats|2026-|Luna|<text|<script|foreignObject|href=|data:/i);
+          assert.match(descarga.suggestedFilename(),/^[a-z-]+\.jpg$/);
+          const arte=await readFile(await descarga.path());
+          assert.deepEqual([...arte.subarray(0,3)],[255,216,255]);
+          // Es solo la imagen: ni cifras ni fechas ni datos añadidos al archivo.
+          assert.doesNotMatch(arte.toString('latin1'),/\d sats|2026-|Luna|Exif|http:/);
           // Leer el archivo fuera de la app. La página del libro solo
           // permite cargar imágenes del propio servidor.
           const visor=await b.newPage();
-          assert.equal(await visor.evaluate(async svg=>{
+          assert.deepEqual(await visor.evaluate(async bytes=>{
             const imagen=new Image();
-            imagen.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+            imagen.src=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'image/jpeg'}));
             await imagen.decode();
             URL.revokeObjectURL(imagen.src);
-            return imagen.naturalWidth;
-          },arte),1800);
+            return [imagen.naturalWidth,imagen.naturalHeight];
+          },[...arte]),[1600,1200]);
           await visor.close();
         }
       } else if(vista==='torre') {

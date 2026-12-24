@@ -1,0 +1,5 @@
+[
+{"nombre":"arranque","an":780,"al":1695,"dia":{"tiempo":{"lluvia":0,"gris":0,"viento":0.2,"charcos":0,"arco":0,"doble":0,"mar":0}},"foto":{"t":6,"p":[-58,14,150],"o":[4,24,40],"fov":62,"horas":["noche"],"altitud":1,"reparto":{"osos":[],"cosas":[],"sin":["tu"]}}},
+{"nombre":"icono-tarde","an":1024,"al":1024,"dia":{"tiempo":{"lluvia":0,"gris":0,"viento":0.2,"charcos":0,"arco":0,"doble":0,"mar":0}},"foto":{"t":6,"p":[-20,20,150],"o":[-6,23,10],"fov":34,"horas":["tarde"],"altitud":1,"reparto":{"osos":[],"cosas":[],"sin":"todos","vacio":true}}},
+{"nombre":"icono-noche","an":1024,"al":1024,"dia":{"tiempo":{"lluvia":0,"gris":0,"viento":0.2,"charcos":0,"arco":0,"doble":0,"mar":0}},"foto":{"t":6,"p":[-20,20,150],"o":[-6,23,10],"fov":34,"horas":["noche"],"altitud":1,"reparto":{"osos":[],"cosas":[],"sin":"todos","vacio":true}}}
+]

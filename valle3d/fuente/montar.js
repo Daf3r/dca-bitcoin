@@ -11,6 +11,7 @@ import { clima } from './clima.js';
 import { daLaHora, huellas, nevada, relojDeTorre, vaho } from './detalles.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
 import { LISTAS, mezclaHoras, luzDelPaso } from './horas.js';
+import { incursion } from './incursion.js';
 import { vidaDelAgua } from './laguna.js';
 import { lejania } from './lejania.js';
 import { MIRADOR } from './fogata.js';
@@ -20,7 +21,7 @@ import { materialSuelo } from './suelo.js';
 import { carpa, sitioParada } from './parada.js';
 import { guardaSombras } from './sombras.js';
 import { TABLON, tablon } from './tablon.js';
-import { ESTACION, teleferico } from './teleferico.js';
+import { enElCable, ESTACION, teleferico } from './teleferico.js';
 import { temporada } from './temporada.js';
 import { AGUA, altura, camino, enCamino, enLargo, largos, mallaTerreno, PARADAS, rellanos } from './terreno.js';
 import { tren, viaducto } from './tren.js';
@@ -377,6 +378,27 @@ export async function montar(lienzo, op) {
     pide();
   }
 
+  /** (501) La noche de la incursión: se arma la primera vez que alguien la activa. */
+  let mundos = null;
+  /** En un cuadro de pie van por la cámara de la portada; en uno ancho, en su sitio fijo. */
+  function colocaMundos() {
+    if (!mundos) return;
+    if (as >= 1.07) { mundos.coloca(null); return; }
+    const v = portada(), q = new T.PerspectiveCamera(v.fov, as);
+    q.position.copy(v.p);
+    q.lookAt(v.o);
+    q.updateMatrixWorld();
+    const c = new T.Vector3(cu.x, cu.y, cu.z).project(q), cx = (c.x + 1) / 2, cy = (1 - c.y) / 2;
+    mundos.coloca((x, y, d, cumbre = false) => new T.Vector3((cumbre ? cx + x : x) * 2 - 1, 1 - (cumbre ? cy + y : y) * 2, 0.5).unproject(q).sub(q.position).setLength(d).add(q.position));
+  }
+  function ponIncursion(si) {
+    if (si && !mundos) { mundos = incursion(); colocaMundos(); mundos.grupo.visible = false; e.add(mundos.grupo); }
+    if (!mundos || mundos.grupo.visible === si) return;
+    mundos.grupo.visible = si;
+    espejo = 0;
+    pide();
+  }
+
   /** (472) La luz de una hora cualquiera: con llamadas seguidas, el sol cruza el cielo y el pueblo va más deprisa. `null`: vuelve a la hora que toca. */
   function pasaElDia(h) {
     if (h !== null) pasa = h;
@@ -619,6 +641,7 @@ export async function montar(lienzo, op) {
     pie = op.pie?.() ?? 0;
     as = an / (al - pie);
     vis.ponLugar(as < 1.07);
+    colocaMundos();
     const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5.2e6 / (an * al))) * NIVELES[nivel][0];
     r.setPixelRatio(dpr);
     r.setSize(an, al, false);
@@ -707,6 +730,7 @@ export async function montar(lienzo, op) {
       f.value = Math.abs(meta - f.value) < 0.02 ? meta : f.value + Math.sign(meta - f.value) * Math.min(dt * 1.4, Math.abs(meta - f.value));
       nav.doce.visible = f.value > 0;
     }
+    if (mundos?.grupo.visible) mundos.mueve(reloj);
     tr.userData.mueve(reloj);
     lag.userData.mueve(reloj);
     tel.userData.mueve(reloj, FOTO ? 0 : dt, dia.teleferico !== false);
@@ -840,9 +864,11 @@ export async function montar(lienzo, op) {
     poseLetrero(i) { cualAviso = i; return vista('letrero'); },
     /** La cámara va hasta el letrero `i`. */
     veLetrero(i, calma) { cualAviso = i; ve('letrero', calma); },
-    mide, ve, suelta, gira, retrata, postal, alHoy, rueda, cambiaHora, pasaElDia, ponDia, proyecta, caja, quien, pide,
+    mide, ve, suelta, gira, retrata, postal, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
+    /** Un punto del cable del teleférico: 0 abajo, 1 arriba. */
+    enCable: (u) => enPantalla(enElCable(u)),
     /** Otra parada: la carpa se muda. Sin altitud, se recoge. */
     ponParada(a) { if (a !== altoParada) { altoParada = a; plantaParada(); } },
     /** La caja de la carpa en la pantalla: [izquierda, arriba, derecha, abajo], o null. */

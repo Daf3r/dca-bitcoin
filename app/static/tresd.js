@@ -1,21 +1,31 @@
-// (Campamento 441) El valle en 3D es una elección de este aparato («Tu cuenta», Apariencia). `?valle=3d` lo prueba en una sola visita.
-const CLAVE = 'libro.tresd';
-let puesto = new URLSearchParams(location.search).get('valle');
-if (puesto === null) try { puesto = localStorage.getItem(CLAVE); } catch { /* sin almacenamiento: el dibujo de siempre */ }
+// (441, 499) El valle en 3D es el de siempre donde hay tarjeta gráfica; el dibujo queda de respaldo. En «Tu cuenta», Apariencia, se cambia en
+// este aparato, y `?valle=3d` o `?valle=2d` valen para una sola visita. La elección y la tarjeta las mira efectos.js, antes de pintar.
+const CLAVE = 'libro.tresd', raiz = document.documentElement;
+let puesto = window.libroEfectos.valleElegido();
 
-export const tresD = () => puesto === '3d';
-/** Pide el módulo del 3D si se eligió: pesa, así que quien no lo usa no lo baja. */
+export const tresD = () => puesto === '3d' || (puesto !== '2d' && window.libroEfectos.tarjeta());
+/** Antes de montar, si nadie lo pidió a mano: la tarjeta de ayer puede no estar hoy (un navegador que apagó la aceleración). */
+export const sigueLaTarjeta = () => puesto === '3d' || window.libroEfectos.tarjeta(true);
+/** (499) Se acabó de esperar: con el valle ya puesto, la foto se queda debajo mientras él aparece; si no se pudo, se ve el dibujo al momento. */
+export function yaNoEspera(puestoYa) {
+  if (!('espera3d' in raiz.dataset)) return;
+  if (puestoYa && raiz.hasAttribute('data-tresd')) setTimeout(() => delete raiz.dataset.espera3d, 1200);
+  else delete raiz.dataset.espera3d;
+}
+window.addEventListener('libro:tresd-listo', ({ detail }) => yaNoEspera(detail));
+window.addEventListener('efectos', ({ detail }) => { if (detail !== 'todos' && !raiz.hasAttribute('data-tresd')) yaNoEspera(false); });
+/** (495) Lo que se prestan la tele (tv.js) y el valle en 3D (tele-3d.js), sin que uno baje al otro: qué no se puede tapar, cómo volver a colocar y cómo llevar la cámara a un lugar.
+ * @type {{ estorbos: ((base: DOMRect) => { duros: any[], suaves: any[], pueblo: any, lago: any, sobre: (r: any) => boolean } | null) | null, colocar: (() => void) | null, ir: ((lugar: string, calma?: number) => void) | null }} */
+export const tele = { estorbos: null, colocar: null, ir: null };
+/** Pide el módulo del 3D si toca: pesa, así que quien no lo usa no lo baja. */
 export function pedirTresD() {
   if (!tresD()) return;
   const pide = (n) => { const url = new URL(n, import.meta.url); url.search = new URL(import.meta.url).search; return import(url.href); };
   pide('./paisaje-3d.js').then(() => { pide('./a-solas.js').catch(() => {}); }).catch(() => window.dispatchEvent(new CustomEvent('libro:tresd-listo', { detail: false })));
 }
 export function fijarTresD(si) {
-  puesto = si ? '3d' : '';
-  try {
-    if (si) localStorage.setItem(CLAVE, '3d');
-    else localStorage.removeItem(CLAVE);
-  } catch { /* vale para esta visita */ }
+  puesto = si ? '3d' : '2d';
+  try { localStorage.setItem(CLAVE, puesto); } catch { /* vale para esta visita */ }
   pedirTresD();
   window.dispatchEvent(new Event('libro:tresd'));
 }

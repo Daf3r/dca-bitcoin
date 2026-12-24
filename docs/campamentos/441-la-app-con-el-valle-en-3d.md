@@ -65,7 +65,7 @@ python3 fotos.py <carpeta>
 ## Se queda en dibujo, a propósito
 
 - **«Ver montaña»** (las etapas grandes de la tarjeta de metas): su lámina tiene escenas animadas propias del [78](78-refugios-y-rutinas.md) y una foto quieta sería perderlas.
-- «El pueblo» interactivo, la montaña de la barra de arriba y la cabecera del Diario, que son grabados.
+- La montaña de la barra de arriba y la cabecera del Diario, que son grabados.
 - La postal del día de la red familiar.
 
 ## Pruebas

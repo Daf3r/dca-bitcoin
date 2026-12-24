@@ -223,5 +223,5 @@ async function refrescarAlVolver() {
 document.addEventListener('visibilitychange', alVolver);
 window.addEventListener('pageshow', e => { if (e.persisted) alVolver(); });
 
-// (438) El valle en tres dimensiones, si se eligió en «Tu cuenta». Va después de la portada.
+// (438) El valle en tres dimensiones. Va después de la portada.
 pedirTresD();

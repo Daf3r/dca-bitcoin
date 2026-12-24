@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-vuelta-en-3d',
+    items: [
+      'Toda la app es ahora el valle en 3D: tarjetas, ventanas, metas, sellos y la Galería.',
+      'El 3D ya viene encendido si el aparato puede. Se apaga en Tu cuenta, en Apariencia.',
+      'En el modo TV la cámara pasea sola por el valle, de la plaza a la cumbre.',
+      'Movimientos tiene su bodega: una repisa por mes y un saquito por compra.',
+    ],
+  },
+  {
     id: '2026-12-vitrina-y-libro',
     items: [
       'Tus medallas están en una vitrina, tus años son una sierra y tus recuerdos, un libro que se abre.',

@@ -126,9 +126,12 @@ const esperarMontana = p => p.locator('#montana > svg[role="img"][viewBox]').wai
 const esperarFinRelevo = p => p.waitForFunction(() => document.querySelector('#m-yo:not(.anda)')
   && document.querySelector('#montana #m-osos:not([data-relevo])')
   && !document.querySelector('#m-campos [data-senal]'), null, { timeout: 10_000 });
-const entradaConMontana = async (p, srv) => {
+// (499) La entrada no dibuja nada: es una foto del valle a la hora que es, y el osito, una tira de fotos.
+const fotoDeEntrada = p => p.evaluate(() => getComputedStyle(document.querySelector('.pag-login .escena'), '::before').backgroundImage.match(/foto-entrada-[a-z-]+(?=\.webp)/)?.[0] ?? '');
+const abrirEntrada = async (p, srv) => {
   await p.goto(`${srv.url}/login`);
-  await esperarMontana(p);
+  await p.locator('#f-login').waitFor({ state: 'visible', timeout: 8000 });
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('.pag-login .escena'), '::before').backgroundImage.includes('foto-entrada-'), null, { timeout: 8000 });
 };
 const datos = (p, ruta) => p.evaluate((r) => fetch(r).then((x) => x.json()), ruta);
 // Entre las 18:00 y las 23:59 de El Salvador, la fecha UTC ya es mañana.
@@ -1324,14 +1327,6 @@ try {
       eq(await r.p.evaluate(() => [document.documentElement.dataset.sin ?? null, document.querySelectorAll('#montana > svg.capa').length]), [null, 3], 'medir: /medir?sin= vuelve a medir con todo');
       eq(r.consola, [], 'capas: consola limpia');
       await r.ctx.close();
-      // La entrada: la misma escena en capas (sin sesión).
-      const ctx = await navegador.newContext({ ...devices['iPhone 13'] });
-      const p = await ctx.newPage();
-      await p.addInitScript(() => { try { localStorage.setItem('libro.efectos', 'todos'); localStorage.setItem('libro.hora', '20'); } catch { /* sin almacenamiento */ } });
-      await p.goto(`${srv.url}/login`, { waitUntil: 'networkidle' });
-      await p.waitForTimeout(800);
-      eq(await p.evaluate(() => [document.querySelector('#montana > svg')?.getAttribute('role'), document.querySelectorAll('#montana > svg.capa').length]), ['img', 3], 'capas: la entrada también');
-      await ctx.close();
     } finally {
       srv.parar();
     }
@@ -2029,8 +2024,8 @@ try {
     try {
       const ctx = await navegador.newContext();
       const p = await ctx.newPage();
-      await entradaConMontana(p, entrada);
-      eq(await p.evaluate(() => [document.querySelectorAll('.m-bandera').length, document.querySelectorAll('#m-bosque').length]), [0, 0], 'la entrada no tiene banderas tocables ni bosque (sin dato personal)');
+      await abrirEntrada(p, entrada);
+      eq(await p.evaluate(() => [document.querySelectorAll('.m-bandera').length, document.querySelectorAll('#m-bosque').length, document.querySelectorAll('.escena svg:not(.marca-ico)').length]), [0, 0, 0], 'la entrada no tiene banderas tocables, ni bosque, ni dibujo (sin dato personal)');
       await ctx.close();
     } finally {
       entrada.parar();
@@ -2133,8 +2128,9 @@ try {
       await r.ctx.close();
       const ctx = await navegador.newContext();
       const p = await ctx.newPage();
-      await entradaConMontana(p, hoy);
-      eq(await p.evaluate(() => [document.querySelectorAll('.aurora-cinta').length, !!document.querySelector('.lago-agua'), document.documentElement.dataset.acento ?? null]), [0, true, null], 'la entrada: lago sí, sin aurora ni acento dorado (sin dato personal)');
+      await abrirEntrada(p, hoy);
+      ok(/^foto-entrada-/.test(await fotoDeEntrada(p)), 'la entrada: la foto del valle, igual para todos');
+      eq(await p.evaluate(() => [document.querySelectorAll('.aurora-cinta').length, document.documentElement.dataset.acento ?? null]), [0, null], 'la entrada: sin aurora ni acento dorado (sin dato personal)');
       await ctx.close();
     } finally {
       hoy.parar();
@@ -2161,7 +2157,7 @@ try {
           radios: radios.length,
         };
       });
-      ok(/^\/icon-luna-[0-7]\.svg$/.test(m.favicon), `favicon: la pestaña lleva la luna del día (${m.favicon})`);
+      ok(/^\/icon-luna-[0-7]\.png$/.test(m.favicon), `favicon: la pestaña lleva la luna del día (${m.favicon})`);
       ok(m.alt !== null && m.alt >= 0 && m.alt <= 1, `altímetro: la mini-cabecera lleva tu avance entre etapas (${m.alt})`);
       ok(m.leyAbierta === false, 'leyenda del gráfico: en el teléfono empieza plegada');
       ok(m.fondo.includes('curvas.svg'), 'tema claro: curvas de nivel de fondo');
@@ -2246,40 +2242,32 @@ try {
     } finally {
       sh.parar();
     }
-    // Entrada que reacciona: el campo enfocado marca <html> y la montaña responde
+    // Entrada que reacciona: el campo enfocado marca <html>, el osito se tapa los ojos con la contraseña y la foto sigue a la hora.
     const ent = await servidor('hoy');
     try {
       const ctx = await navegador.newContext({ ...devices['iPhone 13'] });
       const p = await ctx.newPage();
-      await p.addInitScript(() => { try { localStorage.setItem('libro.hora', '22'); localStorage.setItem('libro.pestanas', 'todo'); localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
+      await p.addInitScript(() => { try { localStorage.setItem('libro.hora', '22'); localStorage.setItem('libro.pestanas', 'todo'); localStorage.setItem('libro.efectos', 'ninguno'); } catch { /* sin almacenamiento */ } });
       const consola = [];
       p.on('console', (m) => ['error', 'warning'].includes(m.type()) && consola.push(m.text()));
-      await entradaConMontana(p, ent);
-      const estado = () => p.evaluate(() => ({ marca: document.documentElement.dataset.entrada ?? '', halo: new DOMMatrix(getComputedStyle(document.querySelector('.luna .halo')).transform).a, banderin: getComputedStyle(document.querySelector('.campo .banderin')).fill }));
-      const reposo = await estado();
+      await abrirEntrada(p, ent);
+      const estado = () => p.evaluate(() => {
+        const oso = document.getElementById('l-oso');
+        return { marca: document.documentElement.dataset.entrada ?? '', cuadro: Math.abs(Math.round(new DOMMatrix(getComputedStyle(oso.querySelector('b')).transform).m41 / oso.offsetWidth)) };
+      });
+      eq(await fotoDeEntrada(p), 'foto-entrada-alta-noche', 'entrada: a las 22 h, el valle de noche');
+      eq(await estado(), { marca: '', cuadro: 0 }, 'entrada: en reposo, el osito mira al frente');
       await p.focus('#l-usuario');
-      await p.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector('.luna .halo')).transform).a > 1.2, null, { timeout: 4000 });
-      const u = await estado();
-      ok(u.marca === 'usuario' && u.halo > reposo.halo, `entrada: al enfocar el usuario la luna se agranda (${reposo.halo.toFixed(2)} → ${u.halo.toFixed(2)})`);
+      eq(await estado(), { marca: 'usuario', cuadro: 0 }, 'entrada: al enfocar el usuario, sigue mirando');
       await p.focus('#l-clave');
-      // La bandera de la cumbre ya no es blanca en reposo (pulido visual: ámbar, para leerse de día): se espera a que cambie de su color de reposo.
-      await p.waitForFunction((antes) => getComputedStyle(document.querySelector('.campo .banderin')).fill !== antes && document.documentElement.dataset.entrada === 'clave', reposo.banderin, { timeout: 4000 });
-      const c = await estado();
-      ok(c.marca === 'clave' && c.banderin !== reposo.banderin, `entrada: al enfocar la contraseña la bandera de la cumbre se alza (${reposo.banderin} → ${c.banderin})`);
+      eq(await estado(), { marca: 'clave', cuadro: 6 }, 'entrada: al enfocar la contraseña se tapa los ojos');
       await p.evaluate(() => document.activeElement.blur());
       await p.waitForFunction(() => !document.documentElement.dataset.entrada, null, { timeout: 4000 });
-      ok(true, 'entrada: al salir del formulario todo vuelve a su sitio');
-      // Las ráfagas usan el calendario y no se acumulan con los toques.
-      for (const [dia, motivo] of [['2026-02-15', 'maquilishuat'], ['2026-04-02', 'fuego'], ['2026-09-15', 'papel']]) {
-        await p.evaluate((d) => {
-          localStorage.setItem('libro.dia', d);
-          window.libroCielo.fijarHora(12);
-          for (let i = 0; i < 3; i++) document.getElementById('montana').click();
-        }, dia);
-        eq(await p.locator('.brisa').count(), 1, 'una sola ráfaga tras tres toques');
-        eq(await p.locator('.brisa').getAttribute('data-motivo'), motivo, 'la ráfaga sigue la temporada');
+      eq((await estado()).cuadro, 0, 'entrada: al salir del formulario todo vuelve a su sitio');
+      for (const [hora, foto] of [[12, 'alta-dia'], [17.8, 'alta-tarde'], [22, 'alta-noche']]) {
+        await p.evaluate((h) => window.libroCielo.fijarHora(h), hora);
+        eq(await fotoDeEntrada(p), `foto-entrada-${foto}`, `entrada: la foto de las ${hora} h`);
       }
-      await p.waitForSelector('.brisa', { state: 'detached', timeout: 5000 });
       eq(consola, [], `consola limpia (entrada viva): ${consola.join(' | ')}`);
       await ctx.close();
     } finally {
@@ -2327,17 +2315,15 @@ try {
         ok(ind.visible && ind.vt === 'indice' && ind.alfa >= 0.85 && ind.contraste >= 4.5, `índice lateral (${tema}): visible, con fondo propio (${ind.alfa}) y letra a ${ind.contraste.toFixed(1)}:1 sobre él`);
       }
       await ctx.close();
-      // La entrada también sigue a su caja
+      // La entrada también sigue a su caja: la foto la llena entera y no ensancha la página
       const ctxL = await navegador.newContext({ viewport: { width: 1280, height: 900 } });
       const pl = await ctxL.newPage();
-      await entradaConMontana(pl, srv);
-      const h0 = await pl.locator('#montana > svg[role="img"]').evaluate((svg) => svg.viewBox.baseVal.height);
-      await pl.setViewportSize({ width: 1280, height: 700 });
-      await pl.waitForFunction((h) => {
-        const svg = document.querySelector('#montana > svg[role="img"]');
-        return svg && svg.viewBox.baseVal.height > 0 && svg.viewBox.baseVal.height !== h && Math.abs(svg.viewBox.baseVal.height - svg.parentElement.clientHeight) <= 2;
-      }, h0, { timeout: 4000 });
-      ok(h0 > 0, 'entrada: la montaña se redibuja y se ajusta a la caja si cambia solo el alto');
+      await abrirEntrada(pl, srv);
+      for (const height of [900, 700]) {
+        await pl.setViewportSize({ width: 1280, height });
+        const caja = await pl.evaluate(() => { const e = document.querySelector('.escena'), r = e.getBoundingClientRect(), s = getComputedStyle(e, '::before'); return { alto: Math.round(r.height), foto: [Math.round(parseFloat(s.width)), Math.round(parseFloat(s.height))], tamano: s.backgroundSize, pagina: document.documentElement.scrollWidth }; });
+        eq(caja, { alto: height, foto: [1280, height], tamano: 'cover', pagina: 1280 }, `entrada: la foto llena la pantalla a 1280 × ${height}`);
+      }
       await ctxL.close();
     } finally {
       srv.parar();
@@ -2771,10 +2757,10 @@ try {
       ok(login.every((e) => /device-width: \d+px\) and \(device-height: \d+px\) and \(-webkit-device-pixel-ratio: [23]\) and \(orientation: portrait\)/.test(e.media)), 'cada arranque lleva su media query exacta');
       for (const e of login) {
         const r = await fetch(`${srv.url}${e.href}`);
-        const dim = e.href.match(/arranque-(\d+)x(\d+)\.png/);
-        const png = Buffer.from(await r.arrayBuffer());
+        const dim = e.href.match(/arranque-(\d+)x(\d+)\.jpg/);
+        const foto = Buffer.from(await r.arrayBuffer()), sof = [0xc0, 0xc2].map((x) => foto.indexOf(Buffer.from([0xff, x]))).find((x) => x > 0); // de ahí salen el alto y el ancho
         const [w, h, d] = [Number(dim[1]), Number(dim[2]), Number(e.media.match(/pixel-ratio: (\d)/)[1])];
-        ok(r.status === 200 && /image\/png/.test(r.headers.get('content-type')) && png.readUInt32BE(16) === w && png.readUInt32BE(20) === h, `${e.href} se sirve sin sesión con sus medidas`);
+        ok(r.status === 200 && /image\/jpeg/.test(r.headers.get('content-type')) && foto.readUInt16BE(sof + 7) === w && foto.readUInt16BE(sof + 5) === h, `${e.href} se sirve sin sesión con sus medidas`);
         ok(e.media.includes(`device-width: ${w / d}px`) && e.media.includes(`device-height: ${h / d}px`), `${e.href} corresponde a su media query`);
       }
       // Insignia (idea 41): solo el admin y solo cuando toca comprar.
@@ -2798,23 +2784,6 @@ try {
       // El servicio de avisos la enciende con el recordatorio.
       const sw = await (await fetch(`${srv.url}/sw.js`)).text();
       ok(/setAppBadge\(1\)/.test(sw) && /etiqueta === 'recordatorio'/.test(sw), 'sw.js enciende la insignia solo con el recordatorio');
-      // Icono por tema (idea 89): el SVG cambia de colores con el tema del sistema.
-      const ctx = await navegador.newContext();
-      const pg = await ctx.newPage();
-      // Como favicon el SVG es una imagen (sin la CSP del documento): se dibuja en un canvas y se lee el pixel del fondo.
-      const fondo = async (esquema) => {
-        await pg.emulateMedia({ colorScheme: esquema });
-        await pg.goto(`${srv.url}/login`);
-        return pg.evaluate(() => new Promise((res, rej) => {
-          const im = new Image();
-          im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 32, 32); res(Array.from(g.getImageData(3, 16, 1, 1).data).slice(0, 3)); };
-          im.onerror = () => rej(new Error('no cargó el icono'));
-          im.src = `/icon.svg?${Date.now()}`;
-        }));
-      };
-      eq(await fondo('dark'), [14, 26, 46], 'icono oscuro con el sistema oscuro');
-      eq(await fondo('light'), [251, 232, 204], 'icono claro con el sistema claro');
-      await ctx.close();
     } finally {
       srv.parar();
     }
@@ -2857,7 +2826,7 @@ try {
           const r = (s) => document.querySelector(s).getBoundingClientRect();
           const caja = r('.login-caja'), boton = r('.login-caja .guardar'), marca = r('.cima .marca');
           return { alto: innerHeight, cajaB: caja.bottom, cajaT: caja.top, cajaR: caja.right, botonH: boton.height, botonB: boton.bottom, marcaB: marca.bottom,
-            scrollY: document.documentElement.scrollHeight > innerHeight + 1, montanaX: r('.montana').left };
+            scrollY: document.documentElement.scrollHeight > innerHeight + 1 };
         });
         ok(e.botonB <= e.alto && e.cajaT >= 0 && e.botonH >= 47.5, `entrada acostada ${w}×${h}: el botón «Entrar» se ve entero y mide ${Math.round(e.botonH)} px`);
         ok(!e.scrollY, `entrada acostada ${w}×${h}: cabe sin bajar la página`);
@@ -3422,9 +3391,9 @@ try {
       eq(await p.getAttribute('#dh-hasta','max'),await p.inputValue('#dh-hasta'),'el límite de la segunda fecha es hoy');
       ok(/Diferencia de .*sats/.test(await p.textContent('#dh-desc')), 'el lector recibe la comparación de saldos');
       await p.locator('#dh-recorrer').press('Home');
-      eq(await p.getAttribute('#dh-lienzo .rv-corte','width'),'0','el teclado puede dejar a la vista solo la noche');
+      eq(await p.getAttribute('#dh-lienzo .rv-corte','width'),'0','el teclado puede dejar a la vista solo la segunda fecha');
       await p.locator('#dh-recorrer').press('End');
-      eq(await p.getAttribute('#dh-lienzo .rv-corte','width'),'560','el teclado puede dejar a la vista solo el día');
+      eq(await p.getAttribute('#dh-lienzo .rv-corte','width'),'640','el teclado puede dejar a la vista solo la primera fecha');
       // Constelación
       await p.click('#dh-vistas [data-vh="constelacion"]'); await p.waitForTimeout(300);
       eq(await p.locator('#dh-lienzo .pieza[data-i]').count(), compras.length, 'constelación: una estrella por compra');
@@ -3450,7 +3419,7 @@ try {
       const nSellos = await p.locator('#dh-sellos .sello').count();
       ok(nSellos >= 3 && await p.locator('#dh-sellos .sello svg').count() === nSellos, `sellos: uno por etapa cruzada (${nSellos}) y con su dibujo`);
       await p.click('#dh-cert'); await p.waitForTimeout(300);
-      ok(await p.locator('#d-cert[open]').count() === 1 && await p.locator('#cert-lienzo svg').count() === 1 && /^Certificado de altitud de Daf3r\. A .* el libro tiene /.test(await p.textContent('#cert-desc')), 'certificado: se abre con su grabado y su descripción (con el nombre del dueño)');
+      ok(await p.locator('#d-cert[open]').count() === 1 && await p.locator('#cert-lienzo > svg').count() === 1 && /^Certificado de altitud de Daf3r\. A .* el libro tiene /.test(await p.textContent('#cert-desc')), 'certificado: se abre con su grabado y su descripción (con el nombre del dueño)');
       ok(!(await p.locator('#cert-lienzo').innerHTML()).includes('<script'), 'certificado: sin código dentro');
       await p.click('#cert-ok'); await p.waitForTimeout(200);
       ok(await p.locator('#d-cert[open]').count() === 0, 'certificado: se cierra');
@@ -3498,38 +3467,31 @@ try {
     try {
       const { ctx, p, consola } = await ent(navegador, sLargo, ADMIN, {}, sinAviso);
       const todos = await datos(p, '/api/compras');
-      // ---- La montaña: el petroglifo (antes de abrir «Tu cuenta»)
+      // ---- La montaña: la ficha de cada campamento, con la foto de su refugio (antes de abrir «Tu cuenta»)
       await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(500);
-      const nBand = await p.locator('.m-bandera').count();
-      let conPiedra = 0, sinPiedra = 0;
+      const nBand = await p.locator('.m-bandera').count(), estados = new Set();
       for (let k = 0; k < nBand; k++) {
         await p.locator('.m-bandera').nth(k).click({ force: true }); await p.waitForTimeout(500);
-        const piedra = await p.locator('#m-tarjeta.con-piedra').count();
-        if (piedra) {
-          conPiedra++;
-          ok(await p.locator('#m-tarjeta .m-pet svg').count() === 1 && /^Lo alcanzaste el /.test(await p.textContent('#m-tarjeta-p')), 'petroglifo: la piedra lleva su dibujo y el texto de siempre queda para los lectores');
-          const caja = await p.locator('#m-tarjeta-p').evaluate((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height]; });
-          ok(caja[0] <= 2 || caja[1] <= 2, `petroglifo: el texto plano queda oculto a la vista, no a los lectores (${caja})`);
-          const cerrar = await p.locator('#m-tarjeta .m-tarjeta-x').boundingBox();
-          ok(cerrar && cerrar.height >= 47.5 && cerrar.width >= 44, `petroglifo: «Cerrar» sigue a la vista y de 48 px (${cerrar && Math.round(cerrar.height)})`);
-        } else {
-          sinPiedra++;
-          ok(await p.locator('#m-tarjeta .m-pet svg').count() === 0, 'petroglifo: un campamento por alcanzar sigue con su tarjeta plana');
-        }
+        const f = await p.locator('#m-tarjeta').evaluate((e) => { const l = e.querySelector('.m-lugar'), r = l.getBoundingClientRect(), q = e.querySelector('#m-tarjeta-p').getBoundingClientRect(); return { estado: e.dataset.estado, foto: getComputedStyle(l).backgroundImage, alto: r.height, texto: q.width > 40 && q.height > 10, falta: !e.querySelector('.m-falta').hidden, dibujos: e.querySelectorAll('.m-refugio svg').length, dice: e.querySelector('#m-tarjeta-p').textContent }; });
+        estados.add(f.estado);
+        ok(/foto-firma-\w+-(dia|noche)\.webp/.test(f.foto) && f.alto > 90 && !f.dibujos, `la ficha del campamento enseña la foto de su refugio (${f.foto.slice(-40)})`);
+        ok(f.texto && (f.estado === 'futuro') === f.falta && (f.estado !== 'alcanzado' || /^Lo alcanzaste/.test(f.dice)), `la ficha cuenta cuándo se alcanzó, o lo que falta (${f.estado})`);
+        const cerrar = await p.locator('#m-tarjeta .m-tarjeta-x').boundingBox();
+        ok(cerrar && cerrar.height >= 47.5 && cerrar.width >= 44, `«Cerrar» sigue a la vista y de 48 px (${cerrar && Math.round(cerrar.height)})`);
         await p.keyboard.press('Escape'); await p.waitForTimeout(200);
       }
-      ok(conPiedra >= 1 && sinPiedra >= 1, `petroglifo: los alcanzados se tallan (${conPiedra}) y los que faltan, no (${sinPiedra})`);
-      ok(await p.locator('#m-tarjeta').isHidden(), 'petroglifo: Esc cierra la tarjeta');
+      ok(estados.has('futuro') && estados.has('alcanzado'), `hay campamentos alcanzados y por alcanzar (${[...estados]})`);
+      ok(await p.locator('#m-tarjeta').isHidden(), 'Esc cierra la ficha del campamento');
 
       await abrirHistoria(p);
       // ---- El río
       await p.click('#dh-vistas [data-vh="estratos"]'); await p.waitForTimeout(300);
       const meses = L.estratosMes(todos, hoySV());
       eq(Number(await p.getAttribute('#dh-recorrer','max')),meses.length,'un paso por mes, incluso sin compras');
-      ok(/Cada farol señala un mes/.test(await p.textContent('#dh-desc')) && await p.locator('#dh-lienzo .pieza[data-i]').count()===Math.min(5,meses.length),'los faroles describen los meses visibles');
+      ok(/Cada farol es un mes/.test(await p.textContent('#dh-desc')) && await p.locator('#dh-lienzo .pieza[data-i]').count()===meses.filter(m=>m.anio===meses.at(-1).anio).length,'los faroles describen los meses visibles: los del año elegido');
       await p.focus('#dh-lienzo'); await p.keyboard.press('Home'); await p.waitForTimeout(150);
       ok((await p.textContent('#dh-detalle')).startsWith(meses[0].nombre) && await p.locator('#dh-lienzo .pieza.sel').count() === 1, 'las flechas leen el mes del primer muelle');
-      const muelle=Math.min(3,meses.length-1);
+      const muelle=meses.filter(m=>m.anio===meses[0].anio).length-1;
       await p.locator('#dh-lienzo .rv-embarcadero[data-i="'+muelle+'"] circle[fill="transparent"]').click();
       eq(await p.locator('#dh-lienzo .pieza.sel').evaluateAll(ps=>ps.map(el=>Number(el.dataset.i))),[muelle],'tocar el farol elige exactamente ese mes');
       // ---- Partitura
@@ -3735,7 +3697,7 @@ try {
       ok(await p.locator('#cap-lista .cap-nueva').count() === 1, '15A cartas: la carta abierta que no has leído lleva «Nueva»');
       await p.click('#cap-lista button[data-leer]'); await p.waitForTimeout(500);
       ok(await p.locator('#d-carta[open]').count() === 1 && /Querida familia/.test(await p.innerText('#carta-texto')) && /Con cariño, papá/.test(await p.innerText('#carta-texto')), '15A cartas: se lee la carta con sus saltos de línea');
-      ok(/^De Daf3r, escrita el /.test((await p.textContent('#carta-de')).trim()) && await p.locator('#carta-arte svg').count() === 1, '15A cartas: dice de quién es y trae su dibujo');
+      ok(/^De Daf3r, escrita el /.test((await p.textContent('#carta-de')).trim()) && await p.locator('#carta-arte .carta-ico').count() === 1, '15A cartas: dice de quién es y trae su dibujo');
       await p.click('#carta-ok'); await p.waitForTimeout(300);
       ok(await p.locator('#cap-lista .cap-nueva').count() === 0, '15A cartas: tras leerla ya no dice «Nueva»');
       // ---- Escribir una carta sellada
@@ -3799,6 +3761,7 @@ try {
       await p.click('#msg-guardar'); await p.waitForTimeout(900);
       eq(await p.inputValue('#msg-texto'), '', '410 · el editor olvida el mensaje al cerrar');
       ok(await p.locator('#d-mensaje[open]').count() === 0 && /Mensaje guardado/.test(await p.textContent('#aviso-txt')), '15A mensaje: se guarda y avisa');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(200); // la ficha sigue abierta y tapa la bandera
       await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(400);
       await p.locator(`.m-bandera[data-m="${info.abajo}"]`).click({ force: true }); await p.waitForTimeout(500);
       ok(await ver(p, '#m-mensaje') && (await p.textContent('#m-mensaje')) === 'Para mis hijos: sigan subiendo' && /^Cambiar el mensaje$/.test((await p.textContent('#m-escribir')).trim()), '15A mensaje: la frase sale al tocar la bandera');
@@ -3902,7 +3865,7 @@ try {
       await l2.p.selectOption('#cu-mes', '04');
       eq(await l2.p.inputValue('#cu-dia'), '29', '409 · un día válido se conserva');
       eq(await l2.p.locator('#cu-dia option:disabled').count(), 1, '409 · abril llega hasta el 30');
-      eq((await l2.p.textContent('#cu-farol .fc-letra')).trim(), 'A', '409 · la inicial del farol coincide con la del valle');
+      eq((await l2.p.textContent('#cu-farol')).trim(), 'A', '409 · la inicial del farol coincide con la del valle');
       await l2.p.selectOption('#cu-mes', md.slice(0, 2)); await l2.p.selectOption('#cu-dia', md.slice(3));
       await l2.p.click('#cu-guardar'); await l2.p.waitForTimeout(900);
       ok(await l2.p.locator('#d-cumple[open]').count() === 0 && (await datos(l2.p, '/api/cumples')).some((c) => c.nombre === 'Ana' && c.cumple === md), '15B cumpleaños: se guarda');
@@ -4645,7 +4608,7 @@ try {
         eq([num(c.datos['Altitud después']), num(c.datos['Altitud después']) - num(c.datos['Altitud antes'])], [saldoHoy, ultima.sats], '18·comprobante: la altitud de antes y de después cuadran con el saldo');
         ok(/^\$[\d,]+\.\d\d$/.test(c.datos.Pagaste) && /^\$[\d,]+$/.test(c.datos['Precio de BTC en la compra']) && /^\$[\d,]+\.\d\d ((sube|baja) )?[+−]?\d+\.\d%$/.test(c.datos['Hoy valen']), `18·comprobante: lo que pagaste, el precio de la compra y lo que valen hoy (${c.datos.Pagaste} · ${c.datos['Hoy valen']})`);
         ok(/^((?:Etapa|Parada) de .+ · (?:de <?[\d.]+% a )?<?[\d.]+%\.$|Con esta compra llegaste a |Próxima parada: )/.test(c.alt ?? '') && !/de (\S+%) a \1\./.test(c.alt ?? ''), `18·comprobante: dónde quedó en la etapa («${c.alt}»)`);
-        ok(/^Sello de la semana n\.º \d+ · \d/.test(c.sello ?? '') && await p.locator('#cp-sello-ico svg').count() === 1, `18·comprobante: el sello de su semana («${c.sello}»)`);
+        ok(/^Sello de la semana n\.º \d+ · \d/.test(c.sello ?? '') && await p.locator('#cp-sello-ico > *').count() === 1, `18·comprobante: el sello de su semana («${c.sello}»)`);
         eq([c.editar, c.foco], ['Editar', 'cp-cerrar'], '18·comprobante: quien anota ve «Editar» y el foco empieza en «Cerrar»');
         const tinta = await p.evaluate(() => getComputedStyle(document.querySelector('#cp-datos dd .cp-var')).color === getComputedStyle(document.querySelector('#cp-datos dt')).color);
         ok(tinta, '18·comprobante: la variación va en tinta neutra (ni verde ni rojo)');
@@ -5556,7 +5519,7 @@ try {
           ok(ma.primer && ma.telar && ma.celdas >= 9 && ma.celdas < 20 && /4 hileras de 13 semanas/.test(ma.desc), `20·primer año (${esc}): la manta es una pieza de cuatro hileras en el telar (${ma.celdas} semanas tejidas)`);
           await a.p.focus('#dh-lienzo'); await a.p.keyboard.press('End'); await a.p.keyboard.press('ArrowUp'); await a.p.waitForTimeout(200);
           ok(/^Semana del /.test(await a.p.textContent('#dh-detalle')), '20·primer año: la manta se recorre con las flechas (arriba, una hilera)');
-        } else ok(!ma.primer && !ma.telar, `20·primer año (${esc}): con más de un año, la manta de siempre`);
+        } else ok(!ma.primer && ma.telar && ma.celdas > 52, `20·primer año (${esc}): con más de un año, la manta de siempre, con todas sus semanas en el telar (${ma.celdas})`);
         eq(a.consola, [], `20·primer año (${esc}): consola limpia`);
         await a.ctx.close();
       } finally { srv.parar(); }
@@ -5980,15 +5943,15 @@ try {
           const r = m.getBoundingClientRect();
           return {
             visible: !m.hidden, op: getComputedStyle(m).opacity, vh: lienzo.dataset.vh, esperado: esperado?.vh, nombre: document.getElementById('tvm-t').textContent, nombreEsperado: esperado?.nombre,
-            desc: document.getElementById('tvm-desc').textContent, svg: lienzo.querySelectorAll('svg').length,
-            defsDelMarco: m.contains(lienzo) && defs.length > 0 && defs.every(d => document.getElementById(d.id) === d),
+            desc: document.getElementById('tvm-desc').textContent, obras: lienzo.children.length, // (493) una lámina: la foto del valle con sus datos encima
+            defsDelMarco: m.contains(lienzo) && defs.every(d => document.getElementById(d.id) === d),
             pantalla: Math.round(r.width) === innerWidth && Math.round(r.height) === innerHeight, animaciones: m.getAnimations({ subtree: true }).length, ids: lienzo.querySelectorAll('[id]').length,
           };
         });
         const t = await tele(sAnio, LECTOR, { hora: 20, marco: true, pares: [['libro.efectos', 'todos']] });
         await t.p.waitForFunction(() => !document.getElementById('tv-marco').hidden && getComputedStyle(document.getElementById('tv-marco')).opacity === '1', null, { timeout: 15000 });
         let m = await marco(t.p);
-        ok(m.visible && m.svg === 1 && m.vh === m.esperado && m.nombre === m.nombreEsperado && m.pantalla, `21B·32 a las :05 la tele enseña «${m.nombre}» (el que toca por la vuelta, de los que ya se ven bien) a toda la pantalla`);
+        ok(m.visible && m.obras === 1 && m.vh === m.esperado && m.nombre === m.nombreEsperado && m.pantalla, `21B·32 a las :05 la tele enseña «${m.nombre}» (el que toca por la vuelta, de los que ya se ven bien) a toda la pantalla`);
         ok(m.desc.length > 40 && !/\b(tu|tus|tienes|llevas)\b/i.test(m.desc), `21B·32 con su texto, en la voz del libro («${m.desc.slice(0, 70)}…»)`);
         ok(m.defsDelMarco, `21B·32 las definiciones de ${m.vh} pertenecen al marco`);
         await t.p.mouse.move(600, 400); await t.p.waitForTimeout(400); // un movimiento enseña «Salir»
@@ -6016,7 +5979,7 @@ try {
         await a.p.waitForFunction(() => !document.getElementById('tv-marco').hidden, null, { timeout: 15000 });
         m = await marco(a.p);
         ok(m.op === '1' && m.animaciones === 0, `21B·32 con efectos «ninguno» aparece sin fundido ni animaciones (${m.op}, ${m.animaciones})`);
-        ok(m.svg === 1 && m.vh === m.esperado && m.defsDelMarco, `21B·32 dueño: ${m.vh} tiene su dibujo y sus definiciones al aparecer (SVG: ${m.svg})`);
+        ok(m.obras === 1 && m.vh === m.esperado && m.defsDelMarco, `21B·32 dueño: ${m.vh} tiene su lámina y sus definiciones al aparecer (láminas: ${m.obras})`);
         ok(m.desc.length > 40 && !/\b(tu|tus|tienes|llevas)\b/i.test(m.desc), `21B·32 dueño: ${m.vh} habla en la voz del libro`);
         await tvMod(a.p, 'tv.salirTV();');
         ok(await a.p.evaluate(() => document.getElementById('tv-marco').hidden && !document.querySelector('#tvm-lienzo [id]')), '21B·32 al salir de la tele el marco se va y se vacía');
@@ -6681,18 +6644,6 @@ try {
       ok(v.nodos <= 300 && v.total < 1100, `22 presupuesto con ballena: valle ${v.nodos}, escena ${v.total}`);
       await t.ctx.close();
     } finally { srv.parar(); srvB.parar(); }
-    // La entrada: el paisaje del valle sin nada de nadie (sin ventanas encendidas, árbol, piscuchas ni grabado).
-    const srvE = await servidor('anio');
-    try {
-      const ctx = await navegador.newContext({ ...devices['iPhone 13'] });
-      const p = await ctx.newPage();
-      await p.addInitScript(() => { try { localStorage.setItem('libro.hora', '20'); localStorage.setItem('libro.dia', '2026-10-20'); localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
-      await p.goto(`${srvE.url}/login`, { waitUntil: 'networkidle' });
-      await p.waitForTimeout(800);
-      const e = await p.evaluate(() => ({ canton: !!document.querySelector('.v-canton'), ventanas: document.querySelector('.v-luz')?.getAttribute('d') ?? null, arbol: !!document.querySelector('.v-arbol'), pis: document.querySelectorAll('.v-pis').length, grabado: !!document.querySelector('.v-grabado') }));
-      ok(e.canton && e.ventanas === '' && !e.arbol && e.pis === 0 && !e.grabado, '22 entrada: el pueblo está, pero sin ventanas encendidas, árbol del primer día, piscuchas ni grabado (sin datos de nadie)');
-      await ctx.close();
-    } finally { srvE.parar(); }
   });
 
   // ---------------------------------------------------------------- campamento 22B: el valle vivo, parte 2
@@ -6845,18 +6796,6 @@ try {
       ok(v.mar && v.vacas === 1, '22B lectora: el mismo valle (mar de niebla y vacas)');
       await t.ctx.close();
     } finally { srv.parar(); }
-    // La entrada: el mar de niebla y las vacas también (son paisaje, sin nada de nadie).
-    const srvE = await servidor('anio');
-    try {
-      const ctx = await navegador.newContext({ ...devices['iPhone 13'] });
-      const p = await ctx.newPage();
-      await p.addInitScript(() => { try { localStorage.setItem('libro.hora', '6'); localStorage.setItem('libro.dia', '2026-10-15'); localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
-      await p.goto(`${srvE.url}/login`, { waitUntil: 'networkidle' });
-      await p.waitForTimeout(800);
-      const e = await p.evaluate(() => ({ mar: !!document.querySelector('.v-mar-frente') && getComputedStyle(document.querySelector('.v-mar-frente')).display !== 'none', vacas: !!document.querySelector('.v-vaca'), mueve: document.documentElement.dataset.mueve }));
-      ok(e.mar && e.vacas && e.mueve === 'cruza', '22B entrada: el mar de niebla y las vacas también (paisaje, sin datos de nadie; a las 6 cruza el panadero, campamento 49)');
-      await ctx.close();
-    } finally { srvE.parar(); }
   });
 
   // ---------------------------------------------------------------- campamento 22C: el valle, de verdad (el pueblo delante, los campos, la ladera baja y la Navidad en toda la montaña)
@@ -6932,18 +6871,6 @@ try {
         await t.ctx.close();
       }
     } finally { srv.parar(); }
-    // La entrada en diciembre: el pueblo con su Navidad y las luminarias del sendero todas encendidas (no dicen nada de nadie).
-    const srvE = await servidor('anio');
-    try {
-      const ctx = await navegador.newContext({ ...devices['iPhone 13'] });
-      const p = await ctx.newPage();
-      await p.addInitScript(() => { try { localStorage.setItem('libro.hora', '21'); localStorage.setItem('libro.dia', '2026-12-24'); localStorage.setItem('libro.efectos', 'esenciales'); } catch { /* sin almacenamiento */ } });
-      await p.goto(`${srvE.url}/login`, { waitUntil: 'networkidle' });
-      await p.waitForTimeout(800);
-      const r = await p.evaluate(() => ({ pueblo: !!document.querySelector('.v-pueblo .v-ig-frente'), apagadas: (document.querySelector('.ns-off')?.getAttribute('d') || '').length, encendidas: ((document.querySelector('.ns-on')?.getAttribute('d') || '').match(/M/g) || []).length, ventanas: document.querySelector('.v-luz')?.getAttribute('d') ?? null }));
-      ok(r.pueblo && r.apagadas === 0 && r.encendidas > 0 && r.ventanas === '', `22C entrada: el pueblo y las luminarias, todas encendidas; sin ventanas de nadie (${JSON.stringify(r)})`);
-      await ctx.close();
-    } finally { srvE.parar(); }
   });
 
   // ---------------------------------------------------------------- campamento 23: tu camino, otra vez (tal día como hoy y la película del ascenso)
@@ -7459,22 +7386,6 @@ try {
         await tv.ctx.close();
       }
     } finally { srv.parar(); }
-
-    // ---- La entrada: los mismos osos (paisaje, sin nada de nadie: ni aurora ni gorrito), y nada tocado.
-    const sE = await servidor('anio');
-    try {
-      for (const [w, h] of [[390, 844], [1440, 900]]) {
-        const ctx = await navegador.newContext({ viewport: { width: w, height: h }, isMobile: w < 900, hasTouch: w < 900 });
-        const p = await ctx.newPage();
-        await p.addInitScript(() => { try { localStorage.setItem('libro.hora', '20'); localStorage.setItem('libro.dia', '2026-11-25'); localStorage.setItem('libro.efectos', 'todos'); } catch { /* sin almacenamiento */ } });
-        const consola = []; p.on('console', (m) => ['error', 'warning'].includes(m.type()) && consola.push(m.text()));
-        await p.goto(`${sE.url}/login`, { waitUntil: 'networkidle' }); await p.waitForTimeout(900);
-        const r = await p.evaluate(() => { const g = document.querySelector('#montana #m-osos.osos'); return { n: g ? g.querySelectorAll(':scope > .oso').length : 0, aurora: g?.classList.contains('con-aurora') ?? null, gorro: g?.querySelectorAll('.oso-gorro').length ?? null, caja: g ? (() => { const c = g.getBoundingClientRect(), f = document.querySelector('.login-caja')?.getBoundingClientRect(); return f ? c.left < f.right && c.right > f.left && c.top < f.bottom && c.bottom > f.top : false; })() : null }; });
-        eq(r, { n: 3, aurora: false, gorro: 0, caja: false }, `25·entrada ${w}×${h}: los tres osos, sin aurora ni gorrito y lejos del formulario`);
-        eq(consola, [], `25·entrada ${w}×${h}: consola limpia`);
-        await ctx.close();
-      }
-    } finally { sE.parar(); }
   });
 
   // ---------------------------------------------------------------- campamento 26: los osos en la interfaz (la lista y «Tu historia» sin compras, la bienvenida, las cartas y la guía)
@@ -8144,15 +8055,6 @@ try {
       const hilos = async (hora) => { const x = await entrar(navegador, anio, ADMIN, { hora, viewport: { width: 1440, height: 900 } }, conLs('2026-11-25', { 'libro.efectos': 'todos' })); await cerrar(x.p); const r = await pueblo(x.p); await x.ctx.close(); return r.hilos; };
       const [tarde, noche] = [await hilos(15), await hilos(23)];
       ok(tarde.length >= 2 && new Set(tarde).size === tarde.length && noche.length === tarde.length && new Set(noche).size === 1, `35: los hilos de las piscuchas, de tarde a cada osezno (${tarde.join(' · ')}) y de noche al poste del farol (${noche[0]})`);
-      // La entrada también enseña el pueblo de los osos (por la hora y el día; nada de la familia).
-      const ctx = await navegador.newContext({ ...devices['iPhone 13'] });
-      const pg = await ctx.newPage();
-      await pg.addInitScript(() => { try { localStorage.setItem('libro.hora', '15'); localStorage.setItem('libro.dia', '2026-10-14'); } catch { /* sin almacenamiento */ } });
-      await pg.goto(`${anio.url}/login`, { waitUntil: 'networkidle' });
-      await pg.waitForTimeout(800);
-      const ent = await pg.evaluate(() => ({ osos: (document.querySelector('.v-vecinos .v-vo-pie')?.getAttribute('d') ?? '').split('M').length - 1, gente: document.querySelectorAll('.v-gente').length }));
-      ok(ent.osos >= 6 && ent.gente === 0, `35: la entrada enseña a los vecinos osos de la tarde (${ent.osos})`);
-      await ctx.close();
     } finally {
       anio.parar();
     }
@@ -8236,15 +8138,6 @@ try {
         ok(/los vecinos son osos polares/.test(r.desc) && (de === 'día' ? r.oso !== 'none' : r.oso === 'none' && r.lampara !== 'none'), `38 de ${de}: la descripción dice que los vecinos son osos polares y el pescador del cayuco es un oso (de noche, solo su lámpara) (${r.oso}, ${r.lampara})`);
         await t.ctx.close();
       }
-      // La entrada enseña el pueblo de osos por la hora y el día, y nada de la familia: ninguna ventana encendida.
-      const ctx = await navegador.newContext({ ...devices['iPhone 13'] });
-      const pg = await ctx.newPage();
-      await pg.addInitScript(() => { try { localStorage.setItem('libro.hora', '21'); localStorage.setItem('libro.dia', '2026-09-16'); } catch { /* sin almacenamiento */ } });
-      await pg.goto(`${anio.url}/login`, { waitUntil: 'networkidle' });
-      await pg.waitForTimeout(800);
-      const e = await pg.evaluate(() => ({ vecinos: document.querySelectorAll('.v-vecinos path').length, luces: (document.querySelector('.v-pueblo .v-luz')?.getAttribute('d') ?? '').length, turno: document.documentElement.dataset.turno }));
-      ok(e.vecinos > 0 && e.luces === 0 && e.turno === 'fresca', `38 la entrada: los vecinos osos de su turno y ninguna ventana encendida (${JSON.stringify(e)})`);
-      await ctx.close();
     } finally {
       anio.parar();
     }
@@ -9071,8 +8964,6 @@ try {
     });
     // La tabla del tempo (campamento 39b): [un trozo único del selector, la animación, su duración]. Si alguien la vuelve a acortar, esto falla.
     const TABLA = [
-      // El correo vuela al ritmo del paisaje y la bufanda al del saludo.
-      ['#l-correo:not([hidden])', 'l-vuela', '16s'], ['#l-correo:not([hidden]) .l-fajin', 'l-sopla', '1.6s'],
       // La tabla incluye también las curvas --t-suave y --t-sale con duraciones fijas.
       ['.mes-cab details[open] .mes-peso', 'mes-detalle', '0.32s'],
       // Expedición · el volcán y el paseo, la luz, las tarjetas, el refugio y los osos.
@@ -9092,7 +8983,7 @@ try {
       ['.nube.n1', 'nube', '110s'], ['.nube.n2', 'nube', '150s'], ['.nube.n3', 'nube', '130s'],
       ['.par-lejos', 'asienta', '2s'], ['.par-medio', 'asienta', '2s'], ['.escena-abre[data-efectos="todos"] .resplandor', 'enciende', '2.6s'], ['.escena-abre[data-efectos="todos"] #m-yo', 'aparece-yo', '1s'],
       ['.escena', 'escena-fundido', '0.9s'],
-      ['.eco-fantasma', 'eco-respira', '8s'], ['.campo.alcanzado .banderin', 'ondea', '5.2s'], ['.pag-login .campo .banderin', 'ondea', '5.2s'],
+      ['.eco-fantasma', 'eco-respira', '8s'], ['.campo.alcanzado .banderin', 'ondea', '5.2s'],
       ['.hito-cel.va p', 'hito', '3.5s'], ['.hito-cel.grande.va p', '', '4.5s'], ['.hito-cel.ligera.va p', '', '2.6s'],
       ['.hito-parada.va .hc-lacre svg', 'lacre-cae', '0.96s'],
       ['.hc-lacre .lacre', 'lacre-cae', '1.1s'], ['.hc-lacre .lc-destello', 'lacre-destello', '1.4s'], ['.sello-sem-ico.nuevo', 'ss-estampa', '0.9s'], ['.sello-sem-ico.nuevo .ss-golpe', 'ss-golpe', '1s'],
@@ -9658,7 +9549,7 @@ try {
         await r.p.keyboard.press('Escape'); await r.p.waitForTimeout(400);
         // Al pasar a «todo junto», vuelve a su sitio de siempre (antes de la lista)
         await r.p.evaluate(() => localStorage.setItem('libro.pestanas', 'todo')); await r.p.reload({ waitUntil: 'networkidle' }); await r.p.waitForTimeout(2000); await cerrarTodo(r.p);
-        eq(await r.p.evaluate(() => [document.getElementById('anotar').parentElement.className, document.getElementById('anotar').nextElementSibling?.id]), ['col-lateral', 'compras'], '62·304 en «todo junto», «Anotar» vuelve a la columna derecha');
+        eq(await r.p.evaluate(() => [document.getElementById('anotar').parentElement.className, document.getElementById('anotar').nextElementSibling?.id]), ['col-lateral', 'bodega'], '62·304 en «todo junto», «Anotar» vuelve a la columna derecha, antes de la bodega y la lista');
         await r.ctx.close();
       }
       // 303 · el dock: cada palabra cabe en su casilla y «Anotar» queda sobre el hueco
@@ -9959,7 +9850,7 @@ try {
       eq(await p.getAttribute('#dh-lienzo .pieza.sel', 'data-i'), '0', '57: las flechas del teclado siguen moviendo lo elegido');
       ok(await p.locator('#dh-ant').isDisabled(), '57: en la primera, ‹ se apaga');
       // La marca de «extra», por mayoría: tantas cabezas naranjas como semanas con más de la mitad extra
-      const naranjas = await p.evaluate(() => (document.querySelector('#dh-lienzo svg > .hp-cabeza.hp-extra')?.getAttribute('d').match(/M/g) ?? []).length);
+      const naranjas = await p.evaluate(() => ([...document.querySelectorAll('#dh-lienzo .hp-cabeza.hp-extra')].find((e) => !e.closest('.hp-semana'))?.getAttribute('d').match(/M/g) ?? []).length);
       eq(naranjas, fig.figuras.filter((f) => f.extra).length, '57: la cabeza naranja solo en las semanas de mayoría extra (sin aros)');
       await p.click('#dh-tocar'); await p.waitForTimeout(500);
       ok(await p.locator('#dh-lienzo .pieza.sonando').count() === 1 && (await p.innerText('#dh-tocar')).trim() === 'Detener', '57: «Tocar este año» suena una figura por semana');
@@ -9983,7 +9874,7 @@ try {
       const est = L.estrellasConstelacion(todos);
       ok(est[0].semanal && await p.locator('#dh-lienzo .hc-vigia').count() === 1 && await p.locator('#dh-lienzo .pieza').count() === 0 && /una por semana con compras/.test(await p.innerText('#dh-desc')), `58: con ${todos.length} movimientos, una estrella por semana (${est.length}) y un solo vigía`);
       await p.locator('#dh-lienzo').scrollIntoViewIfNeeded(); await p.waitForTimeout(600);
-      const k = Math.floor(est.length * 0.6), punto = await p.evaluate((s) => { const svg = document.querySelector('#dh-lienzo svg'); const q = new DOMPoint(160 + (s.x - 0.5) * 268, 160 + (s.y - 0.5) * 268).matrixTransform(svg.getScreenCTM()); return [q.x, q.y]; }, est[k]);
+      const k = Math.floor(est.length * 0.6), punto = await p.evaluate(([x, y]) => { const svg = document.querySelector('#dh-lienzo svg'); const q = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()); return [q.x, q.y]; }, A.posicionesCielo(est)[k]);
       const bajo = await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.getAttribute('class'), punto);
       await p.mouse.click(punto[0], punto[1]); await p.waitForTimeout(200);
       ok(/^Semana del .+ · \d+ compras?( \(\d+ extra\))? · \+[\d,]+ sats$/.test(await p.innerText('#dh-detalle')) && await p.locator('#dh-lienzo .h-marca-c').count() === 1, `58: tocar el cielo lee la semana de la estrella más cercana (${await p.innerText('#dh-detalle')}; bajo el dedo: ${bajo})`);
@@ -11702,7 +11593,8 @@ try {
         localStorage.setItem('libro.dia', '2026-12-12');
         document.addEventListener('securitypolicyviolation', (e) => console.error(e.violatedDirective));
       });
-      const ruta = (modo) => p.goto(srv.url + '/login?motor=' + modo);
+      ok((await ctx.request.post(srv.url + '/api/login', { headers: { Origin: srv.url, 'X-Libro': '1' }, data: { usuario: ADMIN[0], clave: ADMIN[1] } })).ok(), '72 · con la sesión abierta');
+      const ruta = (modo) => p.goto(srv.url + '/?motor=' + modo);
       const gl = '#montana[data-motor="pixi"] > canvas.sierra-gl';
       const bosque = '#montana svg.par-medio > .pinar';
       const usarGL = () => p.waitForSelector(gl, { timeout: 10000 });
@@ -11711,10 +11603,13 @@ try {
         await p.waitForSelector(bosque);
         // La calle usa su propio lienzo 2D con los tres motores. La sierra en SVG
         // no deja atrás ningún contexto GL, ni siquiera uno sin el marcador.
-        const lienzos = await p.locator('#montana canvas').evaluateAll(lista=>lista.map(l=>
-          l.matches('#montana > canvas.v-paseantes[aria-hidden="true"]') && !!l.getContext('2d') &&
-          getComputedStyle(l).pointerEvents === 'none' && l.width*l.height <= 440000));
-        ok(lienzos.length<=1 && lienzos.every(Boolean), 'sierra SVG sin lienzos de motor y como máximo una calle 2D');
+        // El de los osos de la calle se va en el cuadro siguiente al de la sierra: se espera a que se haya ido.
+        const limpio = await p.waitForFunction(() => {
+          const lista = [...document.querySelectorAll('#montana canvas')];
+          return lista.length <= 1 && lista.every((l) => l.matches('#montana > canvas.v-paseantes[aria-hidden="true"]') && !!l.getContext('2d') &&
+            getComputedStyle(l).pointerEvents === 'none' && l.width * l.height <= 440000);
+        }, null, { timeout: 8000 }).then(() => true, () => false);
+        ok(limpio, 'sierra SVG sin lienzos de motor y como máximo una calle 2D');
       };
       await p.emulateMedia({ reducedMotion: 'reduce' });
       await ruta('pixi');
@@ -11750,10 +11645,7 @@ try {
       }
       await p.evaluate(() => document.querySelector('.sierra-gl').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
       await usarSVG();
-      await p.fill('#l-usuario', ADMIN[0]);
-      eq(await p.inputValue('#l-usuario'), ADMIN[0], 'tras perder WebGL, la entrada sigue funcionando');
-      await p.fill('#l-clave', ADMIN[1]);
-      await Promise.all([p.waitForURL('**/'), p.click('#l-entrar')]);
+      ok(/\d/.test(await p.innerText('#s-sats')), 'tras perder WebGL, el libro sigue funcionando');
       await p.setViewportSize({ width: 390, height: 844 });
       const geometria = () => p.evaluate(() => {
         const dato = (s) => document.querySelector(s).getAttribute('d');
@@ -12206,9 +12098,9 @@ try {
       eq(await p.textContent('#ru-btc'), '0.00217298 BTC', '83 · ocho decimales para BTC');
       eq(await p.textContent('#ru-pct'), '71% de la meta', '83 · fracción sobre el total elegido');
       ok((await p.textContent('#ru-usd')).includes('$') && (await p.textContent('#ru-precio')).includes('Coinbase'), '83 · precio y fuente');
-      const punto = await p.getAttribute('.ru-pos', 'transform');
+      const donde = () => p.locator('.ru-pos').evaluate((e) => [e.style.left, e.style.top].join(' ')), punto = await donde();
       await p.click('#ru-sig');
-      ok(await p.getAttribute('.ru-pos', 'transform') !== punto && await p.inputValue('#ru-destino') === '1000000', '83 · el marcador se mueve al elegir otra meta');
+      ok(/^[\d.]+% [\d.]+%$/.test(punto) && await donde() !== punto && await p.inputValue('#ru-destino') === '1000000', '83 · el marcador se mueve al elegir otra meta');
       await p.selectOption('#ru-destino', '125000000');
       eq(await p.getAttribute('#ru-paisaje', 'data-nivel'), 'cima', '83 · continúa más allá de 1 BTC');
       await p.click('#ru-carta');
@@ -13060,7 +12952,10 @@ try {
       ok(await paseo.isVisible() && await p.locator('.pu-fuente').isVisible(), '79 · al tocar la calle se llega a la fuente');
       ok((await p.textContent('#pu-texto')).includes('alero'), '79 · con lluvia se reúnen bajo el alero');
       await p.click('#pu-despues');
-      eq(await p.locator('#pu-paisaje text').allTextContents(), ['PUPUSAS', 'CAFÉ', 'TIENDA'], '79 · los tres comercios del mercado');
+      // (494) Los tres comercios (pupusas, café y tienda) son una foto del valle, con el lado que toca con esta lluvia.
+      const local = await p.locator('.pu-fondo-mercado').evaluate(async (e) => { const i = new Image(); i.src = getComputedStyle(e).backgroundImage.slice(5, -2); await i.decode(); return [new URL(i.src).pathname, i.naturalWidth]; });
+      eq(local, ['/foto-pueblo-mercado-lluvia.webp', 960], '79 · los tres comercios del mercado');
+      eq(await p.locator('.pu-calle-mercado :is(.pu-oficio, .pu-guia)').count(), 2, '79 · la pupusera y el oso de la mochila');
       await p.click('#pu-despues');
       eq(await p.locator('.pu-aspas').evaluate((e) => getComputedStyle(e).animationName), 'pu-giro', '79 · el molino de la escuela tiene movimiento');
       await p.focus('#pu-despues');
@@ -13074,7 +12969,7 @@ try {
       await p.click('#pu-acciones .guardar');
       eq(await p.locator('#montana').getAttribute('data-pared'), 'jade', '79 · la fachada elegida se ve en la portada');
       await p.keyboard.press('Escape');
-      await p.waitForFunction(() => !document.querySelector('#pu-paisaje svg'));
+      await p.waitForFunction(() => !document.querySelector('#pu-paisaje .pu-calle'));
       eq(await plano(), antes, '79 · decorar la casa no mueve las puertas ni el camino');
       await p.emulateMedia({ reducedMotion: 'reduce' });
       await p.reload();
@@ -13333,6 +13228,8 @@ try {
       const dato = () => p.textContent('#ob-dato');
       const cambiar = async (id, valor) => { await p.fill(id, valor); await p.dispatchEvent(id, 'change'); };
       ok(await p.locator('#ob-curva svg .ob-marca').isVisible(), '85 · curva de acumulación y guía');
+      eq(await p.evaluate(() => [document.querySelectorAll('#ob-lente svg').length, ...['.ob-cielo', '.ob-astro', '.ob-mira', '#ob-tendencia'].map((q) => getComputedStyle(document.querySelector(q)).backgroundImage.match(/([a-z-]+)\.webp/)?.[1])]),
+        [0, 'foto-red-cielo', 'red-astronomo', 'red-mira', 'foto-red-lago'], '497 · la cabecera y la curva van sobre fotos del valle');
       const saldo = await dato();
       const ultimo = await p.evaluate(async () => {
         const { fechaLarga } = await import(document.querySelector('link[href^="/lib.js"]').href);
@@ -13447,20 +13344,20 @@ try {
       await inicio.goto(`${srv.url}/login`);
       const entrarVisible = await inicio.evaluate(() => document.getElementById('l-entrar').getBoundingClientRect().bottom <= innerHeight);
       ok(entrarVisible,'86 · la acción de entrar cabe en 320 × 568');
-      const mangas = () => inicio.locator('#l-oso .op-brazo').evaluateAll((brazos) => brazos.map(b => getComputedStyle(b).opacity));
-      eq(await mangas(), ['0','0'], '399 · al llegar, una mano sostiene el farol');
+      // El osito de la entrada es una tira de fotos: el cuadro 6 es el de los ojos tapados (447).
+      const cuadro = () => inicio.evaluate(() => { const o = document.getElementById('l-oso'); return Math.abs(Math.round(new DOMMatrix(getComputedStyle(o.querySelector('b')).transform).m41 / o.offsetWidth)); });
+      eq(await cuadro(), 0, '399 · al llegar mira al frente');
       await inicio.focus('#l-usuario');
       await inicio.keyboard.press('Tab');
-      const gesto = await inicio.evaluate(()=>[document.activeElement.id, getComputedStyle(document.querySelector('#l-oso .op-manga')).opacity === '0',
-        document.querySelectorAll('#l-oso [data-sats]').length, document.querySelector('#l-oso').getAnimations({subtree:true}).length]);
-      eq(gesto,['l-clave',true,0,0],'86 · el pequeño se tapa los ojos por foco y respeta el movimiento reducido');
-      eq(await mangas(), ['1','1'], '399 · al enfocar la clave, ambas manos se levantan');
+      eq(await inicio.evaluate(()=>[document.activeElement.id, document.querySelectorAll('#l-oso [data-sats]').length, document.querySelector('#l-oso').getAnimations({subtree:true}).length]),
+        ['l-clave',0,0],'86 · el pequeño respeta el movimiento reducido');
+      eq(await cuadro(), 6, '86 · se tapa los ojos al enfocar la clave');
       await inicio.press('#l-ver','Enter');
       await inicio.focus('#l-usuario');
-      eq(await mangas(), ['1','1'], '399 · mantiene la mirada tapada mientras la clave está a la vista');
+      eq(await cuadro(), 6, '399 · mantiene la mirada tapada mientras la clave está a la vista');
       await inicio.press('#l-ver','Enter');
       await inicio.focus('#l-usuario');
-      eq(await mangas(), ['0','0'], '399 · vuelve al farol al ocultar y salir del campo');
+      eq(await cuadro(), 0, '399 · vuelve a mirar al ocultar y salir del campo');
       await inicio.press('#l-a-codigo','Enter');
       ok(await inicio.locator('#l-codigo').isVisible(),'86 · entra con el código por teclado');
       await inicio.close();
@@ -13777,6 +13674,7 @@ try {
         await p.click('#precio-abrir'); await listo(p); await p.waitForTimeout(700);
         const v = await p.evaluate(() => { const d = document.getElementById('d-precio'), c = d.getBoundingClientRect(); return { precio: document.getElementById('dpr-v').textContent, dentro: c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight, rebosa: d.scrollWidth > d.clientWidth, costo: document.getElementById('dpr-tu-k').textContent, estilos: d.querySelectorAll('svg [style]').length, chicos: [...d.querySelectorAll('button, input')].filter((x) => x.checkVisibility() && x.getBoundingClientRect().height < 47.5).length }; });
         ok(v.precio === await p.textContent('#precio') && v.dentro && !v.rebosa && !v.chicos && v.costo === (cuenta === LECTOR ? 'Costo promedio del libro' : 'Tu costo promedio'), `442 a ${w} px, cabe, dice el precio en vivo y el costo con su voz (${JSON.stringify(v)})`);
+        ok(await p.evaluate(() => /foto-llano-(dia|noche)\.webp/.test(getComputedStyle(document.getElementById('dpr-graf')).backgroundImage) && !document.querySelector('.dpr-lejos')), `497 a ${w} px, la línea del precio va sobre el valle`);
         // Los periodos cambian la línea y la frase; «Todo» solo con más de un año de cierres.
         const linea = () => p.evaluate(() => [document.querySelector('.dpr-linea').getAttribute('d').split('L').length, document.getElementById('dpr-cambio').textContent]);
         const mes = await linea();

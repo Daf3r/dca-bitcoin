@@ -32,9 +32,10 @@ try{
       const luz=p.locator('#pu-luces');
       const noche=hora===20;
       assert.equal(await luz.getAttribute('aria-pressed'),String(noche));
-      assert.equal(await plaza.locator('.pu-barquito').count(),1);
+      // (494) El barquito va en la foto de la fuente; lo que se mueve es su agua.
+      assert.equal(await plaza.locator('.pu-fuente').count(),1);
       if(width===390){
-        const barco=plaza.locator('.pu-barquito');
+        const barco=plaza.locator('.pu-fuente');
         const estado=()=>barco.evaluate(e=>getComputedStyle(e).animationPlayState);
         assert.equal(await estado(),'running');
         for(const [abrirFicha,id] of [['pu-fauna','d-fauna'],['pu-clima','d-tiempo'],['pu-fiestas','d-almanaque']]){
@@ -60,7 +61,7 @@ try{
       const fallos=await p.evaluate(async()=> (await axe.run('#d-pueblo',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes[0]?.target]));
       assert.deepEqual(fallos,[]);
       await p.click('#pu-despues');assert.equal(await luz.count(),0);
-      await p.click('#pu-cerrar');await p.waitForSelector('#pu-paisaje svg',{state:'detached'});
+      await p.click('#pu-cerrar');await p.waitForSelector('#pu-paisaje .pu-calle',{state:'detached'});
       if(width===390){
         await p.click('#cuenta-btn');await tocarAjuste(p, '#dc-sistema-btn');
         await p.click('[data-previa="halving"]');
@@ -80,7 +81,7 @@ try{
         await p.click('#cuenta-btn');await tocarAjuste(p, '#dc-sistema-btn');
         const vistas=await p.evaluate(()=>localStorage.getItem('libro.fiestas'));
         await p.click('[data-previa="millon"]');
-        await p.waitForSelector('#hito-cel .fi-millon');
+        await p.waitForSelector('#hito-cel svg.foto-medalla-millon');
         await comprobarTarjeta(p);
         await foto('millon-'+width);
         await p.keyboard.press('Escape');

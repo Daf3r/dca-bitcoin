@@ -80,15 +80,28 @@ window.addEventListener('efectos', () => {
   paisaje.style.setProperty('--pu-espera', '-6000ms');
 });
 
+/** Qué foto toca: de día, de tarde (también al amanecer), de noche o bajo la lluvia. */
+function alumbrar(llueve) {
+  const cielo = html.dataset.cielo;
+  paisaje.dataset.luz = cielo === 'noche' ? 'noche' : cielo === 'dia' ? (llueve ? 'lluvia' : 'dia') : 'tarde';
+}
+/** La luna es una foto; de ella se ve lo que está alumbrado hoy. */
+function ponerLuna() {
+  const fase = $('pu-fase');
+  dibujarLunaDelValle(fase);
+  const luz = fase?.querySelector('.astro')?.getAttribute('d');
+  if (luz) paisaje.querySelector('#pu-recorte path').setAttribute('d', luz);
+}
 function ilustrar(conservar = false) {
   resumenTiempo();
   const dia = window.libroCielo.dia();
   const llueve = html.matches('[data-lluvia][data-tarde]');
   const noche = html.dataset.cielo === 'noche';
+  alumbrar(llueve);
   const hora = window.libroCielo.hora();
   const geminidas = noche && !llueve && window.libroCielo.geminidas(dia, hora);
   const turno = indice < 2 ? repartoDelDia(dia, hora, llueve) : '';
-  // La plaza solo ve al panadero en la entrega. Conservar el SVG mantiene
+  // La plaza solo ve al panadero en la entrega. Conservar la escena mantiene
   // la caminata en curso y evita mover el texto que la familia está leyendo.
   const reparto = indice === 0 ? turno === 'entrega' : turno;
   const carga = indice === 0 ? cargaDelDia(dia,hora,llueve,turno) : '';
@@ -106,7 +119,7 @@ function ilustrar(conservar = false) {
   const mismaCalle = conservar && escenaActual === escena;
   if (mismaCalle) {
     // Otra media hora puede cambiar la fase sin reiniciar el tren ni los gestos.
-    if (noche) dibujarLunaDelValle($('pu-fase'));
+    if (noche) ponerLuna();
     if ($('pu-luces')) iluminar($('pu-luces'));
     if (oficioActual === oficio) return;
   }
@@ -124,7 +137,7 @@ function ilustrar(conservar = false) {
       if (relato) texto = fase && turno !== 'entrega' ? relato : texto + ' ' + relato;
       if (turno !== 'entrega') texto += ' Toca la torre para cambiar las luces.';
     }
-  } else if (indice === 1 && turno === 'horno') texto = 'El panadero enciende el horno y carga la bicicleta.';
+  } else if (indice === 1 && turno === 'horno') texto = 'La panadera enciende el horno y carga la bicicleta.';
   else if (indice === 1 && turno === 'reparto') texto = 'El pan de la mañana sale rumbo a la plaza.';
   else if (relato) texto = indice === 3 ? relato + ' ' + texto : relato;
   if (hito === 'millon') texto += ' El globo del millón sobrevuela la plaza.';
@@ -143,8 +156,8 @@ function ilustrar(conservar = false) {
   delete paisaje.dataset.luces;
   delete paisaje.dataset.alumbrado;
   paisaje.toggleAttribute('data-geminidas', geminidas);
-  paisaje.innerHTML = calle(indice, {o:opciones, crece, familia, acto:acto?.id, turno, carga, hito, oficio, fase});
-  if (noche) dibujarLunaDelValle($('pu-fase'));
+  paisaje.innerHTML = calle(indice, {o:opciones, crece, familia, acto:acto?.id, turno, carga, hito, oficio, fase, estelas:geminidas});
+  if (noche) ponerLuna();
   if (indice === 0) {
     const boton = document.createElement('button');
     boton.id = 'pu-luces';

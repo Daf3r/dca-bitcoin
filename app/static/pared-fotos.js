@@ -15,7 +15,7 @@ export function fotosDeAno(primera, hoy, hora) {
   return { tomadas, espera: lista ? 0 : este };
 }
 const retrato = (anio, grande = false) => foto(`ano-${anio % 4}${grande ? '-grande' : ''}`, [640, 400], 'fda-foto', '', `<text x="${LETRERO.x}" y="${LETRERO.y}" font-size="${LETRERO.cuerpo}" text-anchor="middle">${anio}</text>`);
-const CAMARA = '<svg class="fda-camara" viewBox="0 0 48 40" aria-hidden="true" focusable="false"><path d="M6 10h8l4-6h12l4 6h8q4 0 4 4v18q0 4-4 4H6q-4 0-4-4V14q0-4 4-4Z" fill="#a8642f"/><path d="M2 18h44v12H2Z" fill="#7a4526"/><circle cx="24" cy="22" r="11" fill="#ffc53a"/><circle cx="24" cy="22" r="8" fill="#1c2630"/><path d="M19 19a6 6 0 0 1 6-3" fill="none" stroke="#9fc4d8" stroke-width="2" stroke-linecap="round"/><rect x="36" y="13" width="6" height="3" rx="1.5" fill="#fff4de"/></svg>';
+const CAMARA = '<i class="fda-camara pz pz-camara" aria-hidden="true"></i>';
 
 /** La foto con su año, en un JPG. */
 async function enJpg(anio) {

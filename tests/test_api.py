@@ -357,24 +357,19 @@ check(r.status_code == 200 and r.mimetype == "font/woff2" and "immutable" in r.h
 # Las imágenes de fondo del CSS también van con su versión (antes se revalidaban en cada carga) y, con ella, no cambian nunca
 _css0 = cl.get("/styles.css").get_data(as_text=True)
 check(f'url("/grano.png?v={V}")' in _css0 and f'url("curvas.svg?v={V}")' in _css0 and f'url("relieve.svg?v={V}")' in _css0 and not re.search(r"""url\(\s*["']?[^"')#?]*\.(?:png|svg|webp|woff2)["']?\s*\)""", _css0), "las imágenes del CSS van versionadas (y nada sin versión)")
-# La precarga del acceso debe usar las mismas URL que el CSS. De otro modo
-# el navegador pide el fondo otra vez al terminar de leer la hoja.
+# La precarga del acceso debe usar las mismas URL que el CSS: de otro modo el navegador pide la letra otra vez al terminar de leer la hoja.
 _acceso = anon.get("/login").get_data(as_text=True)
-_img_acceso = re.findall(r'<link rel="preload" href="([^"]+)" as="image"', _acceso)
-for _fondo in ("relieve.svg", "sotobosque.svg"):
-    _ref = f"{_fondo}?v={V}"
-    check(_img_acceso.count("/" + _ref) == 1 and f'url("{_ref}")' in _css0, f"entrada y fondo comparten {_fondo} versionado")
 for _fuente in ("fraunces", "bricolage"):
     _ref = f"/fonts/{_fuente}.woff2?v={V}"
     check(f'href="{_ref}" as="font" type="font/woff2" crossorigin' in _acceso and f'url("{_ref}")' in _tipos, f"entrada y tipos comparten {_fuente} versionada")
 _dibujos = []
-for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/relieve.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml"), ("/insignias.webp", "image/webp"), ("/capitulos.webp", "image/webp"), ("/sotobosque.svg", "image/svg+xml"), ("/cordal.svg", "image/svg+xml")):
+for _img, _tipo in (("/grano.png", "image/png"), ("/curvas.svg", "image/svg+xml"), ("/relieve.svg", "image/svg+xml"), ("/orillas.svg", "image/svg+xml"), ("/tiendas.svg", "image/svg+xml"), ("/insignias.webp", "image/webp"), ("/capitulos.webp", "image/webp")):
     if _tipo == "image/svg+xml":
         _dibujos.append(_img)
     r = cl.get(f"{_img}?v={V}")
     check(r.status_code == 200 and r.mimetype == _tipo and r.headers["Cache-Control"] == "public, max-age=31536000, immutable", f"{_img} con la versión vigente: inmutable")
     check(cl.get(_img).headers["Cache-Control"] == "no-cache" and cl.get(f"{_img}?v=vieja").headers["Cache-Control"] == "no-cache", f"{_img} sin versión o con otra: se revalida")
-check(cl.get("/icon.svg").headers["Cache-Control"] == "no-cache", "resto de estáticos revalida")
+check(cl.get("/icon-pestana.png").headers["Cache-Control"] == "no-cache", "resto de estáticos revalida")
 # --- PWA: manifiesto e iconos públicos (el navegador los pide sin cookie), con su tipo y CSP
 import re
 import json as _json, struct as _struct
@@ -394,19 +389,19 @@ check(r.status_code == 200 and _struct.unpack(">II", r.data[16:24]) == (180, 180
 for pagina in ("/", "/login"):
     h = cl.get(pagina).get_data(as_text=True) if pagina == "/" else anon.get(pagina).get_data(as_text=True)
     check('rel="manifest" href="/manifest.webmanifest"' in h and 'rel="apple-touch-icon"' in h and 'apple-mobile-web-app-capable' in h, f"{pagina} enlaza manifiesto e icono de Apple")
-# --- Imágenes de arranque del iPhone (campamento 7): cada <link> apunta a un PNG público con las medidas de su nombre y su media query
+# --- Imágenes de arranque del iPhone (campamento 7): cada <link> apunta a una foto pública con las medidas de su nombre y su media query
 for pagina in ("/", "/login"):
     h = cl.get(pagina).get_data(as_text=True) if pagina == "/" else anon.get(pagina).get_data(as_text=True)
-    arr = re.findall(r'<link rel="apple-touch-startup-image" href="(/arranque-(\d+)x(\d+)\.png)" media="\(device-width: (\d+)px\) and \(device-height: (\d+)px\) and \(-webkit-device-pixel-ratio: (\d)\)', h)
+    arr = re.findall(r'<link rel="apple-touch-startup-image" href="(/arranque-(\d+)x(\d+)\.jpg)" media="\(device-width: (\d+)px\) and \(device-height: (\d+)px\) and \(-webkit-device-pixel-ratio: (\d)\)', h)
     check(len(arr) == 12, f"{pagina}: 12 imágenes de arranque enlazadas")
     for href, w, a, dw, dh, d in arr:
         r = anon.get(href)
-        check(r.status_code == 200 and r.mimetype == "image/png" and _struct.unpack(">II", r.data[16:24]) == (int(w), int(a))
+        _sof = re.search(rb"\xff[\xc0\xc2]..\x08(..)(..)", r.data, re.S)  # alto y ancho del JPEG
+        check(r.status_code == 200 and r.mimetype == "image/jpeg" and _sof is not None and tuple(_struct.unpack(">H", x)[0] for x in _sof.groups()) == (int(a), int(w))
               and int(dw) * int(d) == int(w) and int(dh) * int(d) == int(a), f"{href} público, mide lo que dice y coincide con su media query")
-r = anon.get("/icon.svg")
-check(r.status_code == 200 and "prefers-color-scheme:light" in r.get_data(as_text=True), "icon.svg cambia de colores con el tema del sistema")
-# Iconos de pestaña con la luna del día (ocho fases, normal y dorada) y curvas de nivel: públicos, como icon.svg
-check(all(anon.get(f"/icon-{t}-{k}.svg").status_code == 200 for t in ("luna", "oro") for k in range(8)), "los 16 iconos de pestaña con luna son públicos")
+check(anon.get("/icon-pestana.png").mimetype == "image/png", "el icono de la pestaña es público")
+# Iconos de pestaña con la luna del día (ocho fases, normal y dorada) y curvas de nivel: públicos
+check(all(anon.get(f"/icon-{t}-{k}.png").status_code == 200 for t in ("luna", "oro") for k in range(8)), "los 16 iconos de pestaña con luna son públicos")
 check(anon.get("/curvas.svg").status_code == 200, "curvas.svg (fondo del tema claro) es público")
 check(anon.get("/tiendas.svg").status_code == 200, "los toldos del valle son públicos")
 check(anon.get("/orillas.svg").status_code == 200, "el dibujo compartido de las orillas es público")

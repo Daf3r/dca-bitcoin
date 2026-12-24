@@ -6,8 +6,6 @@
   const raiz = document.documentElement;
   // La cubierta debe ocultar también el primer fotograma al recargar.
   if (location.hash === '#discreto' && (location.pathname === '/' || location.pathname === '/medir')) raiz.dataset.discreto = '';
-  // (447) La entrada con la foto del valle, si en este aparato se eligió el valle en 3D: también desde el primer fotograma.
-  try { if (location.pathname === '/login' && localStorage.getItem('libro.tresd') === '3d') raiz.dataset.portada3d = ''; } catch { /* la entrada de siempre */ }
   const sistema = matchMedia('(prefers-color-scheme: light)');
   const FONDO = { claro: '#fbe8cc', oscuro: '#0a1322' }; // color de la barra del navegador
   const preferencia = () => {

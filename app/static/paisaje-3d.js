@@ -1,4 +1,4 @@
-// (438) El valle en tres dimensiones, dentro de la app. Se pide solo si se elige, cuando la portada ya está lista, y se pinta encima del
+// (438) El valle en tres dimensiones, dentro de la app. Se pide cuando la portada ya está lista, y se pinta encima del
 // dibujo de siempre: si aquí no se puede (sin tarjeta gráfica, con ahorro de datos, sin efectos, en la tele), se queda el dibujo.
 import { $, R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { conAmbiente } from './movimiento.js';
@@ -7,16 +7,18 @@ import { enDock, irAPestana } from './pestanas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, fechaCorta, nombreHito, rangoEtapa } from './lib.js';
 import { CAMBIAN, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
-import { tresD } from './tresd.js';
+import { sigueLaTarjeta, tresD } from './tresd.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
-const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-tv') && !raiz.hasAttribute('data-sin');
+const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-sin');
 /** Lo que toca hoy en el valle, con el traje de quien sube y los cumpleaños. */
 export const hoyDelValle = () => diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy() });
 /** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js), cuenta la película (pelicula-3d.js) o posa (antes-y-hoy.js), quien tiene
  * el lienzo. `margen`: lo que dejan libre sus textos, arriba y abajo; `dia`: lo que se ve, si no es hoy; `quieto`: no se pinta solo, se retrata.
  * @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void, ventana?: Window, margen?: () => [number, number], dia?: () => object, quieto?: boolean } | null} */
 let fuera = null;
+/** (495) En la tele, la cámara pasea (tele-3d.js): cómo soltarla, y si ahora la pantalla enseña otra cosa. */
+let suelta = null, tapada = () => false, llega = false;
 let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, fallos = 0;
 /** «Tu cuenta» dice si ya se ve, si espera o si aquí no se puede. */
 const avisa = (si) => window.dispatchEvent(new CustomEvent('libro:tresd-listo', { detail: si }));
@@ -150,8 +152,9 @@ function letrero(W, H) {
   cifra.style.transform = `translate(${(x - a).toFixed(1)}px, ${(y - c).toFixed(1)}px)`;
 }
 const ALTA = matchMedia('(min-height: 560px)'); // lo mismo que pide el CSS para que la escena llegue abajo
-/** Con la barra flotando sobre el prado, lo que ella tapa no cuenta para encuadrar. */
-export const pie = () => (raiz.hasAttribute('data-tresd') && enDock() && ALTA.matches ? $('pestanas').offsetHeight + 22 : 0);
+/** Con la barra flotando sobre el prado, lo que ella tapa no cuenta para encuadrar. También mientras se espera (499): la escena ya mide lo mismo
+ * y nadie volvería a medir al llegar el valle. */
+export const pie = () => ((raiz.hasAttribute('data-tresd') || raiz.hasAttribute('data-espera3d')) && enDock() && ALTA.matches ? $('pestanas').offsetHeight + 22 : 0);
 function margen() {
   const suelo = host.getBoundingClientRect(), saldo = escena.querySelector(':scope > .saldo').getBoundingClientRect();
   return [saldo.bottom - suelo.top + 34, 26];
@@ -159,6 +162,7 @@ function margen() {
 
 async function encender() {
   if (lienzo || fallos > 1 || !permitido() || !S.cargado) return;
+  if (!sigueLaTarjeta()) { fallos = 2; avisa(false); return; }
   const mio = Object.assign(document.createElement('canvas'), { className: 'valle-3d' });
   lienzo = mio;
   capa = Object.assign(document.createElement('div'), { className: 'v3-rotulos', hidden: true });
@@ -173,7 +177,7 @@ async function encender() {
     puesto = esc.campos.join();
     const v = await montar(lienzo, {
       hilo: hiloDelDetalle,
-      caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: HORA[raiz.dataset.cielo], altitud: alt, parada, campos: esc.campos.length,
+      caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: hora(), altitud: alt, parada, campos: esc.campos.length,
       marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), dia: hoyDelValle(), doce: desdeLasDoce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
@@ -196,6 +200,8 @@ async function encender() {
 function apagar() {
   const estaba = valle, de = fuera;
   fuera = null;
+  suelta?.();
+  suelta = null;
   de?.alApagar();
   valle?.destruye();
   lienzo?.remove();
@@ -224,18 +230,38 @@ function alDiario() {
   t.tabIndex = -1;
   requestAnimationFrame(() => { $('diario').scrollIntoView({ block: 'start', behavior: reducido() ? 'instant' : 'smooth' }); t.focus({ preventScroll: true }); });
 }
+/** (501) La noche de la incursión, si alguien la activó en los retratos: el valle se queda en ella a cualquier hora. */
+const incursion = () => $('montana').hasAttribute('data-incursion');
+const hora = () => (incursion() ? 'incursion' : HORA[raiz.dataset.cielo]);
 function alDia() {
   if (!valle) { encender(); return; }
   if (!permitido()) { apagar(); return; }
   if (fuera?.quieto) { descansa(); return; }
-  valle.cambiaHora(HORA[raiz.dataset.cielo]);
+  alaTele();
+  valle.ponIncursion(incursion());
+  valle.cambiaHora(hora());
   valle.ponDia(fuera?.dia?.() ?? hoyDelValle());
   descansa();
+}
+/** Entra o sale de la tele. */
+function alaTele() {
+  const si = raiz.hasAttribute('data-tv');
+  if (!si) { suelta?.(); suelta = null; return; }
+  if (suelta || llega) return;
+  llega = true;
+  const url = new URL('./tele-3d.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  import(url.href).then((m) => {
+    llega = false;
+    if (!valle || suelta || !raiz.hasAttribute('data-tv')) return;
+    tapada = m.tapada;
+    suelta = m.enTele(valle);
+  }).catch(() => { llega = false; });
 }
 /** El valle se para si no se ve. En un teléfono, también mientras la página se desliza, como el dibujo (efectos.js: `data-desliza`): retoma
  * donde iba al soltar. En el PC sigue vivo, que va sobrado. */
 function descansa() {
-  valle?.pausa(fuera?.quieto || (!fuera && (raiz.hasAttribute('data-escena-fuera') || (valle.ligero && escena.hasAttribute('data-desliza')))) || (!fuera?.ventana && raiz.hasAttribute('data-reposo')));
+  valle?.pausa(fuera?.quieto || tapada() || (!fuera && (raiz.hasAttribute('data-escena-fuera') || (valle.ligero && escena.hasAttribute('data-desliza')))) || (!fuera?.ventana && raiz.hasAttribute('data-reposo')));
 }
 /** Muda el lienzo a la ventana del recorrido, o de vuelta a la portada con `null`. Devuelve el valle, si está. Con una `ventana` aparte, la página
  * se queda con el dibujo de siempre hasta que vuelva. @param {typeof fuera} suyo */
@@ -259,9 +285,10 @@ export function mudar(suyo) {
   alDia();
   return valle;
 }
-new MutationObserver(alDia).observe(raiz, { attributeFilter: [...CAMBIAN, 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv'] });
+new MutationObserver(alDia).observe(raiz, { attributeFilter: [...CAMBIAN, 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-tv-duerme'] });
+new MutationObserver(descansa).observe($('tv-marco'), { attributeFilter: ['hidden'] });
 new MutationObserver(() => { if (valle?.ligero) descansa(); }).observe(escena, { attributeFilter: ['data-desliza'] });
-for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje']) window.addEventListener(e, alDia);
+for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje', 'libro:incursion']) window.addEventListener(e, alDia);
 $('m-fauna').addEventListener('visita', alDia);
 new ResizeObserver(() => { cuadro = 0; valle?.mide(); }).observe(host);
 document.addEventListener('pointermove', (e) => {

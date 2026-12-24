@@ -32,6 +32,11 @@ export const HORAS = {
     niebla: '#32427a', nieblaSol: '#6a78b4', nieblaD: 0.00098, agua: '#14305f', aguaBaja: '#2b5a86', rio: '#1b4c8a', rioBajo: '#3f82bd', espuma: '#c8defa', brillo: '#cfe0ff', nube: '#7f92c6', nubeS: '#2f3f74', noche: 1, estrellas: 1, sat: 1.06, exp: 1.0, faroles: 1, tinte: new T.Vector3(0.9, 0.95, 1.1),
   },
 };
+// (501) La noche de la incursión: el cielo de una noche honda que se pone verde hacia el horizonte (incursion.js).
+HORAS.incursion = {
+  ...HORAS.noche, cielo: ['#050b22', '#0b1f3d', '#144458', '#2c7f80', '#86b98c'], halo: '#9ff0d8', haloF: 0.3, luz: '#9fe6e4', cenit: '#4f86b8', suelo: '#27405a', relleno: '#4fb0b4', rellenoF: 0.45,
+  niebla: '#2a5c70', nieblaSol: '#5fa79c', agua: '#103a58', aguaBaja: '#2b7480', rio: '#1a5f8a', rioBajo: '#46a5b5', brillo: '#c9fff0', nube: '#6f9fb4', nubeS: '#254b62', tinte: new T.Vector3(0.9, 1, 1.06),
+};
 const COLOR = /^#/;
 /** Prepara una hora para mezclarla: textos a colores. */
 const lista = (h) => Object.fromEntries(Object.entries(h).map(([k, v]) => [k, Array.isArray(v) ? v.map((c) => new T.Color(c)) : typeof v === 'string' && COLOR.test(v) ? new T.Color(v) : v?.isVector3 ? (k === 'tinte' ? v : v.clone().normalize()) : v]));

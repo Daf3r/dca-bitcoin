@@ -79,10 +79,7 @@ try {
         vistas.add(t);
         assert.doesNotMatch(await proy.innerText(),/sats|USD|BTC|compras?|[$@]|\d{4}/i);
         if(t==='Doomsday'){
-          assert.equal(await proy.locator('.in-torre,.in-castillo').count(),2);
-          assert.equal(await proy.locator('image,img,audio').count(),0);
-          await p.waitForFunction(()=>['.in-castillo','.in-torre','.in-cosmos'].every(sel=>
-            document.querySelector('#proyeccion '+sel+' use')?.getBBox().width>100));
+          assert.equal(await proy.locator('.foto-fondo-portal').count(),1);
           await foto('incursion-tv-'+width);
         }
         await tecla('ArrowRight');

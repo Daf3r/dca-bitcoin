@@ -1,0 +1,9 @@
+[
+{"nombre":"foto-vista-alba","an":960,"al":450,"dia":{"tiempo":{"lluvia":0,"gris":0,"viento":0.2,"charcos":0,"arco":0,"doble":0,"mar":0,"neblina":0.6}},"foto":{"t":4.4,"p":[33,4.6,131.5],"o":[36.5,6.6,92],"fov":33,"altitud":0.62,"horas":["amanecer"],"reparto":{"sin":"todos","vacio":true}}},
+{"nombre":"foto-vista-dia","an":960,"al":450,"dia":{"tiempo":{"lluvia":0,"gris":0,"viento":0.2,"charcos":0,"arco":0,"doble":0,"mar":0}},"foto":{"t":4.4,"p":[33,4.6,131.5],"o":[36.5,6.6,92],"fov":33,"altitud":0.62,"horas":["dia"],"reparto":{"sin":"todos","vacio":true}}},
+{"nombre":"foto-vista-tarde","an":960,"al":450,"dia":{"tiempo":{"lluvia":0,"gris":0,"viento":0.2,"charcos":0,"arco":0,"doble":0,"mar":0}},"foto":{"t":4.4,"p":[33,4.6,131.5],"o":[36.5,6.6,92],"fov":33,"altitud":0.62,"horas":["tarde"],"reparto":{"sin":"todos","vacio":true}}},
+{"nombre":"foto-vista-noche","an":960,"al":450,"dia":{"tiempo":{"lluvia":0,"gris":0,"viento":0.2,"charcos":0,"arco":0,"doble":0,"mar":0}},"foto":{"t":4.4,"p":[33,4.6,131.5],"o":[36.5,6.6,92],"fov":33,"altitud":0.62,"horas":["noche"],"reparto":{"sin":"todos","vacio":true}}},
+{"nombre":"foto-vista-gris","an":960,"al":450,"dia":{"tiempo":{"lluvia":0,"gris":0.8,"viento":0.5,"charcos":0,"arco":0,"doble":0,"mar":0}},"foto":{"t":4.4,"p":[33,4.6,131.5],"o":[36.5,6.6,92],"fov":33,"altitud":0.62,"horas":["dia"],"reparto":{"sin":"todos","vacio":true}}},
+{"nombre":"foto-vista-lluvia","an":960,"al":450,"dia":{"tiempo":{"lluvia":1,"gris":1,"viento":0.3,"charcos":1,"arco":0,"doble":0,"mar":0}},"foto":{"t":4.4,"p":[33,4.6,131.5],"o":[36.5,6.6,92],"fov":33,"altitud":0.62,"horas":["lluvia"],"reparto":{"sin":"todos","vacio":true}}},
+{"nombre":"foto-vista-arco","an":960,"al":450,"dia":{"tiempo":{"lluvia":0,"gris":0,"viento":0.2,"charcos":1,"arco":1,"doble":0,"mar":0}},"foto":{"t":4.4,"p":[33,4.6,131.5],"o":[36.5,6.6,92],"fov":33,"altitud":0.62,"horas":["dia"],"reparto":{"sin":"todos","vacio":true}}}
+]

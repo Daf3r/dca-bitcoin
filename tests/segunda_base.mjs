@@ -44,7 +44,8 @@ export async function pagina(browser,url,{width=390,height=844,escala=1,lector=f
   if(!diaReal)await ctx.addInitScript(diaDeLosDatos,hoy);
   assert.ok((await ctx.request.post(url+'/api/login',{headers:{Origin:url,'X-Libro':'1'},data})).ok());
   const p=await ctx.newPage();
-  p.setDefaultTimeout(12000);
+  // Con el valle en 3D pintado por software (el CI), la página está ocupada mucho más que de costumbre.
+  p.setDefaultTimeout(config.tresd==='3d'?65000:12000);
   const errores=[];
   p.on('pageerror',e=>errores.push(e.message));
   p.on('request',r=>{if(r.url().startsWith('http')&&!r.url().startsWith(url+'/'))errores.push('Origen externo');});
@@ -55,10 +56,13 @@ export async function pagina(browser,url,{width=390,height=844,escala=1,lector=f
     for(const [k,v] of Object.entries(cfg)) localStorage.setItem('libro.'+k,v);
   },{tema,hora,dia,efectos,'avisos.preguntado':'1',madrugada:'0',...config});
   async function abrir(ruta='/?motor=svg'){
+    // (499) `?motor=` pide el dibujo: la prueba que elige el 3D lo dice también en la dirección.
+    if(config.tresd==='3d'&&/[?&]motor=/.test(ruta)&&!/[?&]valle=/.test(ruta))ruta=ruta.replace(/([?&])motor=/,'$1valle=3d&motor=');
     // Con el motor y sin tarjeta gráfica (el CI), pintar la primera vista deja la página ocupada mucho más que el margen normal.
     const margen=ruta.includes('motor=pixi')?{timeout:65000}:{};
     await p.goto(url+ruta,{waitUntil:'domcontentloaded',...margen});
-    await p.waitForFunction(()=>document.querySelector('#m-yo') && document.querySelector('#sk-cards').hidden,null,margen);
+    await p.waitForFunction(()=>document.querySelector('#m-yo') && document.querySelector('#sk-cards').hidden,null,margen)
+      .catch(e=>{throw new Error(`No terminó de abrir ${ruta} a ${width}×${height}. ${errores.join(' · ')||'Sin errores en la página'}. ${e.message}`,{cause:e});});
     // `fonts.ready` también se cumple si la letra aún no se pidió: con el CI ocupado se medía la de reserva, más ancha, y un renglón se partía.
     const letras=await p.evaluate(async()=>(await Promise.all(['500 16px Bricolage','600 20px Fraunces'].map(l=>document.fonts.load(l)))).map(l=>l.length));
     assert.ok(letras.every(Boolean),'La letra de la app no cargó: las medidas no valdrían');

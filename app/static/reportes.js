@@ -2,7 +2,6 @@ import { satsConUnidad, avanceEnTexto, usdMovimiento, aFecha, fechasDeMes, camin
 import { diaCorto, domingo, rachaTxt } from './cadencia.js';
 export { rachaTxt, semanas } from './cadencia.js';
 import { cuadrar,enPausa } from './cuentas.js';
-import { mapaDeBolsillo } from './arte-constancia.js';
 import { foto } from './foto.js';
 import { pintarAnillo } from './anillo.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
@@ -335,9 +334,7 @@ function avanceConstancia(unidad, valor, proximo) {
   const falta = proximo?.faltan;
   const etiqueta = `${entero(valor)}${proximo ? ' de ' + entero(proximo.valor) : ''} ${unidad}`;
   const pista = proximo ? `${falta === 1 ? 'Falta' : 'Faltan'} ${falta} ${falta === 1 ? unidad === 'meses' ? 'mes' : 'compra' : unidad}` : 'Todas las medallas';
-  const marca = unidad === 'compras' ? '<path fill="#f3853d" d="M3 2h6l3 7H6zm18 0h-6l-3 7h6Z"/><circle fill="#ffcb67" cx="12" cy="14" r="8"/><path fill="#a95521" d="m12 8 1.8 3.7 4.2.5-3 2.9.6 4-3.6-2-3.6 2 .6-4-3-2.9 4.2-.5Z"/>' :
-    '<rect fill="#51bdaa" x="2" y="4" width="20" height="18" rx="4"/><path fill="#ffdb86" d="M2 9V8q0-4 4-4h12q4 0 4 4v1Z"/><path fill="none" stroke="#184e5d" stroke-linecap="round" stroke-width="2" d="M7 3v3m10-3v3M8 15l3 3 5-6"/>';
-  return `<div class="const-meta" title="${pista}"><span><svg aria-hidden="true" viewBox="0 0 24 24">${marca}</svg><b>${etiqueta}</b></span>
+  return `<div class="const-meta" title="${pista}"><span><i class="pz pz-${unidad === 'compras' ? 'medalla' : 'calendario'}" aria-hidden="true"></i><b>${etiqueta}</b></span>
     <progress aria-label="${etiqueta}. ${pista}" max="${proximo?.valor ?? valor}" value="${valor}"></progress></div>`;
 }
 
@@ -756,7 +753,6 @@ export function pintarComienzo() {
   if (!ver) return;
   const meta = rutaCercana().paradas[0]?.m ?? R.etapa;
   const falta = meta - R.sats;
-  if (!$('com-mapa').firstChild) $('com-mapa').innerHTML = mapaDeBolsillo();
   $('t-comienzo').textContent = `Rumbo a ${textoMeta(meta)}`;
   pegado($('com-txt'), `${falta === 1 ? 'Falta' : 'Faltan'} ${satsConUnidad(falta)}`);
 

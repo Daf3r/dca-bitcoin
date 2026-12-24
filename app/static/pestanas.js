@@ -35,7 +35,7 @@ export const enDock = () => porPestanas && (DOCK.matches || ISLA.matches);
  * foco, lo conserva.
  */
 function colocarAnotar() {
-  const a = $('anotar'), barra = $('barra'), lista = $('compras');
+  const a = $('anotar'), barra = $('barra'), lista = $('bodega');
   const enBarra = porPestanas && !DOCK.matches;
   if (enBarra ? a.parentElement === barra : a.nextElementSibling === lista) return;
   const conFoco = document.activeElement === a;

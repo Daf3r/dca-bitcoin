@@ -411,7 +411,7 @@ try {
       await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(400);
       const n = await p.locator('.m-bandera').count();
       for (let k = n - 1; k >= 0; k--) { await p.locator('.m-bandera').nth(k).click({ force: true }); await p.waitForTimeout(900); if (await p.locator('#m-tarjeta.con-piedra').count()) break; }
-      await auditar(p, `petroglifo de un campamento ${esquema}`);
+      await auditar(p, `la ficha de un campamento ${esquema}`);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
       await tocarAjuste(p, '#dc-historia-btn'); await p.waitForTimeout(700);
@@ -599,7 +599,7 @@ try {
         await p.waitForSelector('#dh-lienzo .rv-camara');
         await p.fill('#dh-hasta',await p.inputValue('#dh-desde'));
         await p.locator('#dh-cortina input').press('ArrowRight');
-        await p.waitForSelector('#dh-cortina [aria-valuetext="51% de día, 49% de noche"]');
+        await p.waitForSelector('#dh-cortina [aria-valuetext^="51% del "][aria-valuetext*=", 49% del "]');
         await auditar(p, `cámara del primer año ${esquema}`);
         await p.click('#dh-vistas [data-vh="manta"]'); await p.waitForTimeout(400);
         await p.locator('#dh-lienzo .pieza').nth(2).click({ force: true }); await p.waitForTimeout(250);

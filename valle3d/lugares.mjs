@@ -115,8 +115,8 @@ try {
   const guarda = async (n, url) => writeFile(resolve(carpeta, `${n}.png`), Buffer.from(url.split(',')[1], 'base64'));
   if (process.env.VISITA) {
     for (const l of cuales.split(',')) {
-      const [h, x, ancho, trio] = VISITA[l];
-      await guarda(`foto-visita-${l}`, await p.evaluate(([k, t, a]) => window.visita(k, t, a), [LUGARES.indexOf(l), trio(l), [LUGARES.indexOf(l), HORAS[h], 772 * K, 394 * K, x, x + ancho]]));
+      const [suya, x, ancho, trio] = VISITA[l], h = process.env.HORA || suya;
+      await guarda(`foto-visita-${l}${process.env.HORA ? `-${h}` : ''}`, await p.evaluate(([k, t, a]) => window.visita(k, t, a), [LUGARES.indexOf(l), trio(l), [LUGARES.indexOf(l), HORAS[h], 772 * K, 394 * K, x, x + ancho]]));
     }
   } else for (const h of horas.split(',')) {
     // «franja»: las seis seguidas en una sola imagen, para revisarlas.

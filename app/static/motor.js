@@ -19,7 +19,7 @@ export function acompanar(f) { compas = f; }
 export function desplazarSierra(x) {
   deriva = x;
 }
-const permitido = () => modo !== 'svg' && !raiz.hasAttribute('data-tresd') && conAmbiente() && !error && !navigator.connection?.saveData
+const permitido = () => modo !== 'svg' && !raiz.hasAttribute('data-tresd') && !raiz.hasAttribute('data-espera3d') && conAmbiente() && !error && !navigator.connection?.saveData
   && !raiz.hasAttribute('data-sin') && !raiz.hasAttribute('data-tv');
 const visible = () => !document.hidden && !raiz.hasAttribute('data-escena-fuera') && !raiz.hasAttribute('data-reposo') && !raiz.hasAttribute('data-discreto')
   && !raiz.hasAttribute('data-am-pausa') && !raiz.hasAttribute('data-lente') && !vista.host.closest('[data-desliza]');
@@ -83,10 +83,12 @@ function avanzar(ahora) {
 export const hayMotor = permitido;
 /** Un lienzo de Pixi, o `null` sin aceleración o si `sigue()` ya dice que no. Lo usan la sierra y los osos de la plaza. */
 export async function encender(clase, sigue) {
+  const forzar = modo === 'pixi';
+  // (499) Si al abrir ya se vio que no hay tarjeta gráfica, no se vuelve a mirar: abrir un contexto para eso cuesta.
+  if (!forzar && window.libroEfectos?.sinTarjeta?.()) { error = true; return null; }
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.className = clase;
-  const forzar = modo === 'pixi';
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power', stencil: true, failIfMajorPerformanceCaveat: !forzar });
   if (!gl) { error = true; return null; }
   // Algunos navegadores ofrecen WebGL por CPU incluso con la opción anterior.
@@ -193,7 +195,7 @@ export function montarSierra(host, geo) {
   if (host.id !== 'montana') return;
   if (!vista) {
     const observador = new MutationObserver(sincronizar);
-    observador.observe(raiz, { attributeFilter: ['data-tresd', 'data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-suelo', 'data-viento', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-reposo', 'data-am-pausa', 'data-discreto', 'data-tv', 'data-lente'] });
+    observador.observe(raiz, { attributeFilter: ['data-tresd', 'data-espera3d', 'data-efectos', 'data-ligero', 'data-cielo', 'data-flor', 'data-lluvia', 'data-suelo', 'data-viento', 'data-turno', 'data-epoca', 'data-navidad', 'data-escena-fuera', 'data-reposo', 'data-am-pausa', 'data-discreto', 'data-tv', 'data-lente'] });
     const escena = host.closest('.escena');
     if (escena) observador.observe(escena, { attributeFilter: ['data-desliza'] });
     document.addEventListener('visibilitychange', sincronizar);

@@ -31,6 +31,7 @@ try{
           return el.querySelector('.astro')?.getAttribute('d')===g.querySelector('.astro').getAttribute('d') &&
             el.querySelector('.luna-mares path')?.getAttribute('d')===g.querySelector('.luna-mares path').getAttribute('d');
         }),'fase y mares de la misma noche que la montaña');
+        assert.ok(await paisaje.evaluate(e=>e.querySelector('#pu-recorte path').getAttribute('d')===e.querySelector('#pu-fase .astro').getAttribute('d')),'la foto de la luna se recorta con esa fase');
       };
       const trazos=async (hay,mueve=false)=>{
         assert.equal(await paisaje.evaluate(e=>e.hasAttribute('data-geminidas')),hay);
@@ -81,10 +82,11 @@ try{
         if(i===2){
           // La luna no atraviesa el área de giro de las aspas ni siquiera al rotar.
           assert.ok(await luna.evaluate(g=>{
-            const centro=n=>new DOMPoint(0,0).matrixTransform(n.getCTM());
-            const a=centro(g), molino=g.ownerSVGElement.querySelector('.pu-aspas'), b=centro(molino);
-            const escala=n=>Math.hypot(n.getCTM().a,n.getCTM().b);
-            return Math.hypot(a.x-b.x,a.y-b.y) > 19*escala(g) + 62*escala(molino);
+            // (494) Las aspas giran alrededor de su eje; la más larga mide media foto.
+            const m=g.closest('.pu-calle').querySelector('.pu-aspas'), eje=getComputedStyle(m).transformOrigin.split(' ').map(parseFloat);
+            const caja=m.offsetParent.getBoundingClientRect(), l=g.closest('.pu-luna').getBoundingClientRect();
+            const dx=l.x+l.width/2-(caja.x+m.offsetLeft+eje[0]), dy=l.y+l.height/2-(caja.y+m.offsetTop+eje[1]);
+            return Math.hypot(dx,dy) > l.width/2 + m.offsetWidth/2;
           }),'la luna debe quedar fuera de las aspas');
         }
         if(width===390)await foto('parada-'+i);
@@ -107,7 +109,8 @@ try{
         assert.equal(await paisaje.locator('[data-figura]').count(),0);
         await cambiar(21,'2029-06-25');
         await fase();
-        assert.equal(await luna.locator('.astro').evaluate(e=>getComputedStyle(e).fill),'rgb(239, 153, 104)');
+        // (494) La luna es una foto recortada por su fase; en el eclipse se tiñe de cobre.
+        assert.match(await paisaje.locator('.pu-disco').evaluate(e=>getComputedStyle(e).backgroundImage),/^linear-gradient\(rgba\(216, 98, 58.+foto-pueblo-luna\.webp/);
       }
       await cambiar(21,'2026-12-24');
       await fase();
@@ -115,7 +118,7 @@ try{
       assert.ok(await paisaje.evaluate(e=>e.scrollWidth<=e.clientWidth+1 &&
         document.documentElement.scrollWidth<=innerWidth+1));
       await p.click('#pu-cerrar');
-      await p.waitForSelector('#pu-paisaje svg',{state:'detached'});
+      await p.waitForSelector('#pu-paisaje .pu-calle',{state:'detached'});
       console.log('OK · Cielo del pueblo',width,efectos);
     }finally{await cerrar()}
   }

@@ -124,14 +124,14 @@ try{
     assert.equal(await portada.locator('.cm-hito').count(),0);
   }
   await p.click('[data-editar="personal"]');
-  assert.equal(await p.locator('#cm-lugares svg[aria-hidden=true][focusable=false]').count(),4);
+  assert.equal(await p.locator('#cm-lugares .cm-postal[aria-hidden=true]').count(),4);
   const meta='Ruta privada 349';
   await p.fill('#cm-nombre',meta);
   await p.fill('#cm-sats','1520000');
   for(const lugar of ['pinar','estacion','mirador','lago']){
     await p.check('#cm-lugares [value="'+lugar+'"]');
     await p.waitForSelector('#cm-muestra [data-paraje="'+lugar+'"]');
-    assert.equal(await p.locator('#cm-muestra svg').first().evaluate((e,n)=>e.outerHTML.includes(n),meta),false);
+    assert.equal(await p.locator('#cm-muestra .cm-lamina').evaluate((e,n)=>e.outerHTML.includes(n),meta),false);
     await p.locator('#cm-muestra').scrollIntoViewIfNeeded();
     await foto('292-'+lugar);
   }

@@ -294,19 +294,10 @@ eq(metaSiguiente(1e5), 1e6, 'al cruzar 100k la meta pasa a 1M');
     ok(p.farol<0 && p.farol>-p.alto && p.alto<=21 && p.vidrio && p.lado,`238 · el farol de ${casas[i]} vive en la fachada`);
   }
   const { casaEnColor } = await import('../app/static/arte-altura.js');
-  const { guiaDeAltura } = await import('../app/static/arte-osos-poses.js');
-  const { petroglifo, refugioBandera } = await import('../app/static/arte.js');
-  for (const estado of ['futuro','alcanzado','regreso']) {
-    const guias = casas.map(tipo => guiaDeAltura(estado,tipo));
-    ok(new Set(guias).size === casas.length && guias.every(g=>g.includes('oso-ilu') && !/undefined|NaN|Infinity|style=/.test(g)),`238 · guías de cada lugar en `+estado);
-  }
   for(const tipo of casas) {
     const dibujo=casaEnColor(tipo);
-    const pendiente=refugioBandera(false,true,.4,tipo);
-    const vuelta=refugioBandera(false,true,.4,tipo,true);
-    const llegada=petroglifo({cifra:'1M',titulo:'Campamento',fecha:'5 oct 2026',refugio:tipo});
-    ok([dibujo,pendiente.dibujo,vuelta.dibujo,llegada].every(s=>s.includes(perfil(tipo).techo) && !/NaN|undefined/.test(s)),`238 · la misma silueta al ir, al volver y en el recuerdo de ${tipo}`);
-    ok(pendiente.dibujo!==vuelta.dibujo && pendiente.izquierda===vuelta.izquierda,`238 · el recuerdo no mueve al caminante de ${tipo}`);
+    ok(dibujo.includes(perfil(tipo).techo) && !/NaN|undefined/.test(dibujo),`238 · la misma silueta en color de ${tipo}`);
+    for(const h of ['dia','noche']) ok(fs.existsSync(new URL(`../app/static/foto-firma-${tipo}-${h}.webp`,import.meta.url)),`500 · la ficha de ${tipo} tiene su foto de ${h}`);
   }
 }
 
@@ -1064,6 +1055,13 @@ const aFechaTest = (f) => Date.parse(`${f}T00:00:00Z`);
   eq(g.map((x) => [x.etiqueta, x.resumen]), [['Noviembre 2026', '1 compra'], ['Octubre 2026', '2 compras · 1 venta · 1 traslado'], ['Septiembre 2026', '1 compra']], 'meses: etiqueta y resumen de cada uno');
   eq(agruparPorMes(ordenarMovimientos(m, 'antiguas')).map((x) => x.mes), ['2026-09', '2026-10', '2026-11'], 'meses: respetan el orden dado');
   eq(agruparPorMes([]), [], 'sin movimientos no hay meses');
+  // 492 · La bodega: una repisa por mes, en el orden de la lista; dentro, del saquito más viejo al más nuevo
+  const saca = (clave, fecha, sats, tipo = 'compra') => ({ clave, fecha, sats, tipo });
+  const guarda = L69.repisas([saca('c4', '2026-10-20', 8000), saca('t1', '2026-10-19', 9e6, 'traslado'), saca('c3', '2026-10-02', 1000), saca('c2', '2026-09-30', 27000, 'venta'), saca('c1', '2025-09-01', 1)]);
+  eq(guarda.map((r) => [r.mes, r.nombre, r.corto, r.sacos.map((x) => x.clave).join()]), [['2026-10', 'Octubre 2026 · 2 compras', 'Octubre · 2 compras', 'c3,c4'], ['2026-09', 'Septiembre 2026 · 1 venta', 'Septiembre · 1 venta', 'c2'], ['2025-09', 'Septiembre 2025 · 1 compra', 'Septiembre · 1 compra', 'c1']], 'bodega: por meses, sin los traslados');
+  eq(guarda.flatMap((r) => r.sacos).map((x) => [x.venta, Number(x.talla.toFixed(2))]), [[false, 0.42], [false, 0.84], [true, 1], [false, 0.42]], 'bodega: el doble de alto son ocho veces los sats, y nadie se queda en migas');
+  eq(L69.repisas([saca('c1', '2026-01-01', 5), saca('c2', '2026-01-02', 5), saca('c3', '2026-02-02', 5)]).map((r) => r.sacos.map((x) => x.clave).join()), ['c1,c2', 'c3'], 'bodega: con la lista de más antiguo a más reciente, igual');
+  eq(L69.repisas([saca('t1', '2026-01-01', 5, 'traslado')]), [], 'bodega: sin compras no sale');
   // 475 · La franja del año: doce meses por año, con lo que la lista enseña
   const { franjaDelAno, tramoHasta, inicioDeMes } = L69;
   const [f26] = franjaDelAno(m);
@@ -1605,13 +1603,13 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   eq([m.cols, m.filas, m.total, m.celdas.length, m.futuras], [13, 4, 52, 41, 11], 'primer año: la manta es una pieza de 4 hileras de 13 semanas, lo tejido y lo que falta');
   ok(/^Tu manta está en su primer año: 4 hileras de 13 semanas, 41 ya tejidas \(40 con compra\) y 11 en el telar\./.test(L.textoMantaPrimer(m)), 'primer año: lo que dice la manta');
   // Los dibujos del primer año: piezas tocables con su índice, sin estilos en línea
-  const rio=V.viajeRio(t.meses,{sel:2}), camara=V.camaraTiempo(1), svgM = A.mantaPrimer(m, { sel: 3 });
-  eq((rio.match(/class="pieza rv-embarcadero/g) ?? []).length, 5, 'primer año: cinco muelles del viaje en pantalla');
+  const rio=V.viajeRio(t.meses,{sel:2}), camara=V.camaraTiempo([{ fecha:'2025-11-20', alto:.1, dice:'20 nov 2025' },{ fecha:'2026-08-30', alto:.6, dice:'30 ago 2026' }]), svgM = A.mantaPrimer(m, { sel: 3 });
+  eq([(rio.match(/class="pieza rv-embarcadero/g) ?? []).length, V.muelles(t.meses,0)], [8, [0, 1]], 'primer año: en pantalla, los muelles del año del mes elegido');
   ok(rio.includes('data-i="2" class="pieza rv-embarcadero sel"') && rio.includes('rv-lumbre') && !rio.includes('data-anio'), 'cada muelle corresponde a su mes y el elegido enciende su farol');
   eq((svgM.match(/class="pieza celda/g) ?? []).length, 41, 'primer año: una celda tocable por semana tejida');
   ok(svgM.includes('ha-telar') && /data-i="3"/.test(svgM) && /class="pieza celda tono-\d( extra)? sel" data-i="3"/.test(svgM), 'primer año: la urdimbre del telar y la semana elegida');
   ok(![rio,camara,svgM].some((s) => / style=/.test(s)), 'primer año: sin estilos en línea (CSP)');
-  ok(camara.includes('rv-corte') && camara.includes('rv-aurora') && camara.includes('rv-bandera'), 'la cámara reúne el día y la noche en una ladera continua');
+  ok(camara.includes('rv-corte') && camara.includes('foto-gal-viento.webp') && camara.includes('foto-gal-lluvia-luz.webp') && camara.includes('>20 nov 2025<') && camara.includes('>30 ago 2026<'), 'la cámara enseña la misma montaña en las dos fechas, cada una con su estación, su sendero encendido y su rótulo');
   // 9 · un punto por mes
   const mes = L.comprasPorMes([c(1, '2026-01-05', 30_000, false, 'compra', 30), c(2, '2026-01-20', 10_000, false, 'compra', 20), c(3, '2026-01-12', 20_000, false, 'compra', 25), c(4, '2026-02-03', 50_000, false, 'compra', 40)]);
   eq(mes.map((x) => [x.mes, x.n, x.sats, x.monto, x.fecha, x.desde, x.hasta]), [['2026-01', 3, 60_000, 75, '2026-01-12', '2026-01-05', '2026-01-20'], ['2026-02', 1, 50_000, 40, '2026-02-03', '2026-02-03', '2026-02-03']], 'un punto por mes: junta las compras de cada mes (la fecha, la de la compra del medio)');
@@ -2285,10 +2283,11 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   const { ilustracion } = await import('../app/static/iconos.js');
   const ilu = ilustracion('montana');
   ok(/<circle cx="54"/.test(ilu) && !/style=|fill=|NaN/.test(ilu) && ilu.includes('aria-hidden="true"'), 'osos: la ilustración de la montaña lleva su osito, decorativo y en el mismo trazo');
-  // El sello de 1 BTC lleva la cabeza del oso en vez de la montañita (las tres copias del relieve); los demás, la montañita de siempre.
-  const montanitaDe = (svg) => (svg.match(/<path d="M[\d.]+ [\d.]+L/g) || []).length, osoDe = (svg) => (svg.match(/<path d="M[\d.]+ [\d.]+a/g) || []).length;
-  ok(osoDe(lacre(1e8)) === 3 && montanitaDe(lacre(1e8)) === 0 && osoDe(lacre(1e8, { grande: true })) === 3, 'osos: el lacre de 1 BTC lleva la cabeza del oso en relieve');
-  ok([1e5, 2.5e6, 1e7, 2.5e8, 1e9].every((m) => osoDe(lacre(m)) === 0 && montanitaDe(lacre(m)) === 3), 'osos: los demás lacres siguen con su montañita (también 2.5 y 10 BTC)');
+  // El sello de 1 BTC lleva la cabeza del oso en vez de la montañita: es otra celda de la foto de la cera. La cifra va encima, en relieve (sombra, filo y cara).
+  const cifras = (svg) => [...svg.matchAll(/class="lc-cifra"[^>]*>([^<]+)</g)].map((m) => m[1]);
+  ok(lacre(1e8).startsWith('<svg class="lacre con-oso"') && lacre(1e8, { grande: true }).startsWith('<svg class="lacre con-oso grande"'), 'osos: el lacre de 1 BTC lleva la cabeza del oso');
+  ok([1e5, 2.5e6, 1e7, 2.5e8, 1e9].every((m) => lacre(m).startsWith('<svg class="lacre"')), 'osos: los demás lacres siguen con su montañita (también 2.5 y 10 BTC)');
+  eq([1e5, 2.5e6, 1e8, 2.5e8].map((m) => cifras(lacre(m))), [['100k', '100k', '100k'], ['2.5M', '2.5M', '2.5M'], ['1', '1', '1'], ['2.5', '2.5', '2.5']], 'lacre: la cifra de su etapa, tres veces para el relieve');
   ok(!/NaN|undefined/.test(lacre(1e8)) && lacre(1e8).match(/<[a-z]/g).length === lacre(1e9).match(/<[a-z]/g).length, 'osos: el lacre de 1 BTC tiene los mismos nodos que los demás y sin NaN');
 }
 
@@ -2314,21 +2313,27 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   }
   delete globalThis.document;
   // (459) Los que no son sueltos: viven dentro de un dibujo (valle3d/red.json).
-  for (const [modulo, nombres] of Object.entries({ 'arte-red.js': ['telescopio'], 'styles.css': ['carga'], 'arte-observatorio.js': ['astronomo'], 'arte-osos-poses.js': ['viajero', 'llega'] })) {
+  for (const [modulo, nombres] of Object.entries({ 'styles.css': ['carga', 'llega'], 'arte-historia.js': ['gal-camara', 'gal-cielo', 'gal-piedra', 'gal-ovillo', 'gal-canoa', 'gal-musica'] })) {
     const codigo = fs.readFileSync(new URL(`../app/static/${modulo}`, import.meta.url), 'utf8');
-    for (const n of nombres) { usados.add(`oso-${n}.webp`); ok(codigo.includes(n) && medida(`oso-${n}.webp`)[2] < 40_000, `ositos: ${n}, en ${modulo}`); }
+    for (const n of nombres) { usados.add(`oso-${n}.webp`); ok(codigo.includes(n.replace(/^gal-/, '')) && medida(`oso-${n}.webp`)[2] < 40_000, `ositos: ${n}, en ${modulo}`); }
   }
   const hay = fs.readdirSync(new URL('../app/static/', import.meta.url)).filter((f) => /^oso-.*\.webp$/.test(f));
   ok(hay.length === usados.size && hay.every((f) => usados.has(f)), `ositos: cada retrato se usa y ninguno falta (${hay.length})`);
   ok(osito('no-existe') === '', 'ositos: un nombre que no existe no dibuja nada');
+  // (497) Las fotos de «Pulso de la red» y del Observatorio (valle3d/fotos-red.py): cada una se usa y ninguna pesa de más.
+  const usos = ['arte-red.js', 'styles.css'].map((f) => fs.readFileSync(new URL(`../app/static/${f}`, import.meta.url), 'utf8')).join('');
+  const deRed = fs.readdirSync(new URL('../app/static/', import.meta.url)).filter((f) => /^(foto-)?red-.*\.webp$/.test(f));
+  ok(deRed.length === 18 && deRed.every((f) => usos.includes(`"${f}"`) || usos.includes(`'${f.slice(0, -5)}'`)), `red: cada foto se usa (${deRed.length})`);
+  ok(deRed.every((f) => fs.statSync(new URL(`../app/static/${f}`, import.meta.url)).size <= (f.startsWith('foto-') ? 62_000 : 35_000)), 'red: ninguna foto pesa de más');
   ok(/ x="70" y="0" width="60" height="90"/.test(osito('lee', { tam: 90, pie: [100, 90] })), 'ositos: con `pie`, el osito se para en ese punto del dibujo');
 
   const P = await import('../app/static/arte-osos-poses.js');
   const { PARTES } = await import('../app/static/arte-osos.js');
   const nodos = (s) => (s.match(/<(svg|g|path)\b/g) || []).length;
   // El eje del saludo en styles.css es el hombro, medido sobre la caja del brazo dibujado.
-  const brazo = P.paseoFamiliar().match(/<g class="oso-saluda">(.*?)<\/g>/);
-  ok(brazo && ['oso-luz', 'oso-medio', 'oso-hocico'].every((c) => brazo[1].includes(`class="${c}"`)), 'poses: en el paseo, el brazo que saluda va aparte (el que se mueve), con su luz, su canto y su manita');
+  // (494) El paseo de la plaza ya es una foto; el brazo aparte se mira en los que acampan, con las mismas piezas.
+  const brazo = P.campistas('nieve').match(/<g class="oso-saluda">(.*?)<\/g>/);
+  ok(brazo && ['oso-luz', 'oso-medio', 'oso-hocico'].every((c) => brazo[1].includes(`class="${c}"`)), 'poses: el brazo que saluda va aparte (el que se mueve), con su luz, su canto y su manita');
   const lago = P.campistas('nieve').match(/<g class="oso-saluda">(.*?)<\/g>/)[1], k = 1.62, [x0, y0] = [22, 65]; // el del mameluco: su sitio y su talla en `campistas`
   const pts = [...lago.matchAll(/(-?\d+\.\d) (-?\d+\.\d)/g)].map((m) => [(Number(m[1]) - x0) / k, (Number(m[2]) - y0) / k]);
   const eje = (n) => { const v = pts.map((q) => q[n]), min = Math.min(...v); return ((P.SALUDO.de[n] - min) / (Math.max(...v) - min)) * 100; };
@@ -2357,6 +2362,10 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
     ok(new Set(vistas).size === 20 && vistas.every((s) => !/undefined|NaN|style=/.test(s) && s.includes('aria-hidden="true"')), `83 · cuatro banderas y cinco fases de construcción para ${tipo}`);
     const refugio = tipo === 'familia' ? 'cm-cabana' : 'cm-observatorio';
     ok(vistas.every((s,i) => s.includes('cm-tienda') === (i%5 < 2) && s.includes(refugio) === (i%5 >= 2)), `419 · la tienda da paso al refugio de ${tipo}`);
+    // Cada lugar, cada etapa y la fiesta de la llegada tienen su foto, y la hoja de estilos la pone (494).
+    const fotos = Object.keys(LUGARES).flatMap((l) => [0, 1, 2, 3, 4, 5].map((f) => `foto-cumbre-${tipo}-${l}-${f}`)), hoja = fs.readFileSync(new URL('../app/static/styles.css', import.meta.url), 'utf8');
+    ok(fotos.every((f) => fs.existsSync(new URL(`../app/static/${f}.webp`, import.meta.url)) && hoja.includes(`.${f} { background-image:url("${f}.webp"); }`)), `494 · las veinticuatro fotos de la cumbre ${tipo}`);
+    ok(Object.keys(LUGARES).every((l) => [0, 1, 2, 3, 4].every((f) => cumbreIlustrada(tipo, 'sol', f, l).includes(`foto-cumbre-${tipo}-${l}-${f} `))) && cumbreIlustrada(tipo, 'sol', null).includes('cm-portada'), `494 · la lámina de ${tipo} pide la de su lugar y su etapa`);
     eq(vistas.filter((s) => s.includes('cm-hito')).length, 4, `83 · el monumento ${tipo} solo aparece en la última fase`);
   }
   const { PARTES, OSOS, osos } = await import('../app/static/arte-osos.js');
@@ -3202,19 +3211,20 @@ const NAVIDAD41 = ['nb-madruga', 'nb-compras', 'nb-tamales', 'nb-cena', 'nb-misa
   ok(pt.every((p) => p.nExtra <= p.n && p.extra === p.nExtra > 0) && /^.+ · \d+ compras · \+[\d,]+ sats · \d+ extra$/.test(L.textoPiedra(pt.find((p) => p.nExtra))), 'torre 57: cada piedra cuenta sus extra y lo dice');
   const svgT = A.torre(pt);
   ok(/hm-veta hm-v[123]/.test(svgT) && (svgT.match(/hm-veta hm-v/g) ?? []).length === pt.filter((p) => p.nExtra).length, 'torre 57: la veta se enciende según la proporción');
-  // Un muelle por mes en la ventana, incluso cuando se acumulan miles de movimientos.
+  // Un muelle por mes del año en la foto, incluso cuando se acumulan miles de movimientos.
   const larga=L.estratosMes(libro(5000),'2026-12-31');
-  const mesesVisibles=new Set(larga.flatMap((_,i)=>V.muelles(larga.length,i)));
+  const mesesVisibles=new Set(larga.flatMap((_,i)=>V.muelles(larga,i)));
   ok(mesesVisibles.size===larga.length && larga.every((m,i)=>mesesVisibles.has(i) && m.nExtras<=m.nCompras), 'el recorrido completo permite visitar cada mes y conserva las compras extra');
   // El tope: ningún dibujo pasa de A.TOPE_NODOS con 1, 200, 1,000, 5,000 y 10,000 compras (cinco años), ni trae NaN
   const hoy = '2026-12-31';
   const casos = [['una', [c(1, '2026-06-01', 50_000, 1)]], ['iguales', Array.from({ length: 90 }, (_, k) => c(k + 1, `2026-${String(1 + (k % 12)).padStart(2, '0')}-0${1 + (k % 9)}`, 70_000))],
     ['todas extra', libro(800).map((x) => ({ ...x, extra: 1 }))], ['sin extra', libro(800).map((x) => ({ ...x, extra: 0 }))], ...[200, 1000, 5000, 10000].map((N) => [String(N), libro(N)])];
+  const camara = (a, b) => V.camaraTiempo([{ fecha: '2022-01-01', alto: a, dice: '1 ene 2022' }, { fecha: hoy, alto: b, dice: '31 dic 2026' }]);
   const medidas = {};
   for (const [nombre, items] of casos) {
     const as = L.partitura(items);
     const dib = {
-      camara: V.camaraTiempo(1), descenso:V.camaraTiempo(-1), llano:V.camaraTiempo(0), constelacion: A.constelacion(L.estrellasConstelacion(items)), torre: A.torre(L.piedrasTorre(items)),
+      camara: camara(.2,.9), descenso: camara(.9,.2), llano: camara(0,0), constelacion: A.constelacion(L.estrellasConstelacion(items)), torre: A.torre(L.piedrasTorre(items)),
       manta: A.manta(L.semanasManta(items, hoy)), rio: V.viajeRio(L.estratosMes(items, hoy)),
       partitura: Math.max(...as.map((a) => nodos(A.partitura(L.figurasPartitura(a))))), semana: Math.max(...as.map((a) => { const f = L.figurasPartitura(a); return nodos(A.partitura(f, { sel: f.figuras.length - 1 })); })),
       todos: nodos(A.partitura(L.figurasTodos(as), { sel: 0 })),

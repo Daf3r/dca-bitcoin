@@ -4,7 +4,7 @@ import { $, R, S } from './estado.js';
 import { abrirComprobante } from './comprobante.js';
 import { entero, fechaCorta, fechaHablada, hoyISO, libroAnual, medallas, semillero, ZONA } from './lib.js';
 import { arbolFamiliar, brote, postal, postalFamiliar, relieveAnual, retratoCronista } from './arte-postal.js';
-import { laFamilia } from './postal-llegada.js';
+import { conBorde } from './postal-llegada.js';
 import { abrirCarta } from './capsulas.js';
 import { cartaAbierta, insigniaPiedra, insigniaCumbre } from './arte-sellos.js';
 import { primeraVisita } from './cuaderno.js';
@@ -244,25 +244,26 @@ function prepararArchivo(datos,nombre){
   enlacePostal.download=`valle-${nombre}`;
   enlacePostal.hidden=false;
 }
-// (462) La foto de la familia se guarda con su borde de papel. Si no llega o se eligió otra, no hay archivo que ofrecer.
-async function prepararFoto(motivo,turno){
+// (462) La foto se guarda con su borde de papel. Si no llega o se eligió otra, no hay archivo que ofrecer.
+async function prepararFoto(cual,nombre,turno){
   const lienzo=document.createElement('canvas');
-  try{await laFamilia(lienzo,motivo);}catch{return;}
+  try{await conBorde(lienzo,cual);}catch{return;}
   const datos=await new Promise(listo=>lienzo.toBlob(listo,'image/jpeg',.92));
-  if(datos&&turno===intentoPostal&&postales.open)prepararArchivo(datos,`${motivo}.jpg`);
+  if(datos&&turno===intentoPostal&&postales.open)prepararArchivo(datos,`${nombre}.jpg`);
 }
 function reproducirPostal(){
   movimientoPostal?.soltar();
   movimientoPostal=null;
   pausaPostal.hidden=true;
   if(!postalActiva||!postales.open||document.documentElement.dataset.efectos!=='todos')return;
-  movimientoPostal=autorPostal.animarPostal(artePostal,postalActiva);
+  movimientoPostal=autorPostal.animarPostal(artePostal);
   movimientoPostal.pausar(detenida||document.hidden);
   pausaPostal.hidden=false;
   pausaPostal.textContent=detenida?'Continuar':'Pausar';
 }
 function revelarFecha(){
   if(!autorPostal||panelFecha.hidden||!postales.open)return;
+  const turno=++intentoPostal;
   soltarPostal();
   const estampa=autorPostal.postalDelDia(diaPostal.value);
   diaPostal.setAttribute('aria-invalid',String(!estampa));
@@ -276,7 +277,7 @@ function revelarFecha(){
   artePostal.hidden=false;
   artePostal.innerHTML=estampa.svg;
   artePostal.setAttribute('aria-label',estampa.titulo);
-  prepararArchivo(new Blob([autorPostal.archivoAnimado(estampa)],{type:'image/svg+xml'}),`${estampa.dia}.svg`);
+  prepararFoto(estampa.foto,estampa.dia,turno);
   reproducirPostal();
 }
 async function buscarPostal(turno){
@@ -311,14 +312,12 @@ function elegirPostal(boton){
   artePostal.hidden=false;
   detenida=false;
   if(!panelFecha.hidden){
-    enlacePostal.textContent='Guardar SVG animado';
     buscarPostal(turno);
     return;
   }
-  enlacePostal.textContent='Guardar foto';
   artePostal.innerHTML=postalFamiliar(motivo);
   artePostal.setAttribute('aria-label',`${boton.textContent}. Los tres ositos saludan junto a la laguna, bajo la montaña.`);
-  prepararFoto(motivo,turno);
+  prepararFoto(`familia-${motivo}`,motivo,turno);
 }
 for(const b of $('po-motivos').children)b.onclick=()=>elegirPostal(b);
 diaPostal.addEventListener('input',revelarFecha);
@@ -458,6 +457,10 @@ function pintarPerfil(a, tope) {
   const meses = a.meses;
   const alturas = meses.map((m) => m.sats / tope);
   $('an-relieve').innerHTML = relieveAnual(alturas, a.anteriores);
+  $('an-relieve').querySelectorAll('.an-montes > i').forEach((monte, i) => {
+    monte.style.height = `${alturas[i] * 55 / .75}%`;
+    monte.style.zIndex = String(20 - Math.round(alturas[i] * 18)); // los bajos, delante
+  });
   const leer = (i) => {
     const m = meses[i];
     const ind = $('an-lectura');

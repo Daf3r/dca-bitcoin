@@ -143,56 +143,6 @@ function leyendo() {
   sumar(pl, 'hocico', elipse(-6.6, -4.2, 1.6, 1.5, 9), elipse(6.7, -4.4, 1.6, 1.5, 9));
   return grupo('grande', pl, 0, 0, 1).svg;
 }
-// 238 · Objetos en la mano del guía. El anclaje es la mano, así se
-// pueden alzar en la llegada sin despegarse del brazo en la vuelta.
-const EQUIPO = {
-  cabana: `<path fill="none" stroke="#ffe097" stroke-width=".65" d="M-2 1q2-4.2 4 0M-1.9 1v5h4V1"/>
-    <path fill="#a93f28" d="M-2.7 1.6-1.2 0h2.4l1.6 1.6ZM-2.4 5h5L3 6.2h-6Z"/>
-    <path fill="#ffad3c" d="M-1.7 1.6h3.4v3.5h-3.4Z"/><path fill="#fffac2" d="M.2 2Q-2 5 .2 5 1.5 5 .2 2"/>`,
-  mirador: `<path fill="#162838" d="M-3 0h6l1.4 4.8h-9Z"/>
-    <path fill="#3f8391" d="M-3.6.4h2.7l.2 3.8h-3.5Zm4.6 0h2.6l.6 3.8H.7Z"/>
-    <path fill="#182944" stroke="#ffcc6c" stroke-width=".72" d="M-.4 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm4.9 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/>
-    <path fill="#b1fbfa" d="M-3.7 4q0-1.7 1.7-1.1ZM1.2 4q0-1.7 1.7-1.1Z"/>`,
-  observatorio: `<g transform="rotate(-33)"><path fill="#252e51" d="M-5-1.1h5v2.2h-5ZM-2-1.9h6v3.8h-6Z"/>
-    <path fill="#ffd17a" d="M-5.5-1.5h1.4v3h-1.4ZM-2.2-1.8h1.1v3.6h-1.1ZM0-1.9h3.9v3.8H0Z"/>
-    <path fill="#b75f33" d="M0 .5h3.9v1.4H0Z"/><path fill="#142442" d="M3.5-2.6h1.7v5.2H3.5Z"/><path fill="#8ae7f9" d="M4.7-2.2h1v4.4h-1Z"/></g>`,
-  faro: `<path fill="none" stroke="#16324b" stroke-width="1" d="M0 1q4-3 5 1t-4 5Q-4 8-4 4q0-4 4-3Z"/>
-    <circle cy="3" r="3.3" stroke="#e45431" stroke-width="1.9" fill="none"/>
-    <path fill="#fff2bf" d="M-1-1.4h2V.7h-2ZM-1 5.3h2v2h-2ZM-4.4 2h2v2h-2Zm6.7 0h2v2h-2Z"/>`,
-  estacion: `<g transform="rotate(-16)"><path fill="#cf5334" d="M-4 0h9v6h-9Z"/>
-    <path fill="#ffe79f" d="M-4 0h9v1q-1 1 0 2v2h-9V3q1-1 0-2Z"/>
-    <path fill="#7c3928" d="M1 0h.6v5H1ZM-3 1H0v.9h-3Zm0 1.6h2.6v1H-3Zm5-.5h2v1H2Z"/></g>`,
-  jardin: `<path fill="#214b41" d="M-1 2v-6h1.4v6Z"/>
-    <path fill="#82d773" d="M-.3 0Q-4 0-5-3.6q5-.4 4.7 3.6Zm0-1q.4-5 5-5-.1 4-5 5Z"/>
-    <path fill="#b34b29" d="M-3 1h6L2 6h-4Z"/><path fill="#ffbd6d" d="M-3.6.7h7v1.6h-7ZM-.4 3h1v2h-1Z"/>`,
-  biblioteca: `<path fill="#145859" d="M-3.5-2H3v8h-6.5Z"/>
-    <path fill="#ffe39a" d="M-2-1.6h.7v7H-2ZM-1-.4h3v1h-3Zm0 1.6h2v.6h-2ZM-2 4.5h5v1H-2Z"/>
-    <path fill="#ff7653" d="M.5 4h1V7l-.5-.8-.5.8Z"/>`,
-  molino: `<path fill="#ad5b28" d="M-1 5 0-4l1 9Zm0 0L-4-3 0 4ZM0 4l4-8-3 9Z"/>
-    <path fill="#ffe08e" d="M-.8-3l1-4 1 4-1 2ZM-1-1q-3-.4-3.7-4Q-2-5-.9-1ZM1-1q.3-4 3.8-5Q4-2 1-1ZM-1 2q-4 0-4-3 3 0 4 3Zm2 0q1-3 4-3 0 2-4 3Z"/>
-    <path fill="#ec6037" d="M-2 2h4v1.6h-4Z"/>`,
-  reloj: `<path fill="none" stroke="#ffbb50" stroke-width=".9" d="M-1-.4q1-2 2 0v1h-2Z"/>
-    <circle cy="3.6" r="3.3" fill="#ec9a45" stroke="#663133" stroke-width=".65"/><circle cy="3.6" r="2.6" fill="#fff2c9"/>
-    <path stroke="#242a4a" stroke-width=".8" fill="none" d="M0 1.5v2.2l1.4.9"/>`,
-  puente: `<circle cy="2" r="4" fill="#172d44" stroke="#ffca74" stroke-width=".84"/>
-    <path fill="#ff713c" d="M3-.9 1.1 3-1 1Z"/><path fill="#e7fffc" d="M-3 5-1 1 1.1 3Z"/>`,
-  planetario: `<circle cy="2" r="3.6" fill="#d88646"/><path fill="#ffdc84" d="M-3.6 2A3.6 3.6 0 0 1 3-.1Z"/>
-    <path stroke="#9ee6e9" stroke-width="1.2" fill="none" d="M3-.8q6-.8-1 2.8t-7 1q0-.6 1.7-1.6"/>`,
-  sol: `<path fill="#fb903b" d="M0-4l1.4 3 3-1-1.1 3L5 3l-3 .8-.5 3L0 5l-3 1 1-2.6-3-2.9 3-.1-1-3Z"/>
-    <circle cy="1.5" r="2.7" fill="#fff1a9"/>`,
-};
-
-/** El guía de los refugios, retratado en 3D (`valle3d/red.json`): de camino o saludando al llegar. `mano`, el puño que lleva el objeto. */
-const GUIA = { viajero: { ancho: 280, mano: [255, 187] }, llega: { ancho: 295, mano: [270, 169] } };
-export function guiaDeAltura(estado, tipo) {
-  const nombre = estado === 'alcanzado' ? 'llega' : 'viajero', { ancho, mano } = GUIA[nombre];
-  const url = new URL(`./oso-${nombre}.webp`, import.meta.url);
-  url.search = new URL(import.meta.url).search;
-  return `<svg class="oso-ilu oso-foto oso-pose-guia" viewBox="0 0 ${ancho + 45} 360" width="${Math.round((68 * (ancho + 45)) / 360)}" height="68" aria-hidden="true" focusable="false">
-    <image href="${url.href}" width="${ancho}" height="360"/>
-    <g class="m-equipo" transform="translate(${mano.join(' ')}) scale(11)"><g>${EQUIPO[tipo]}</g></g></svg>`;
-}
-
 // La pareja se dibuja por profundidad. El pequeño se asoma por
 // detrás del gorro y se agarra junto a las orejas del grande.
 export function aHombros() {
@@ -254,22 +204,4 @@ export function campistas(actividad) {
     default:
       return '';
   }
-}
-
-// Los tres al mismo nivel de suelo. El saludo gira en el hombro,
-// nunca arrastra ni la cinta ni la sombra. Unidades locales del peluche.
-export function paseoFamiliar() {
-  const grupoFamiliar = [
-    ['grande', 0, -1.6, 1, 5, [7.9, -12.7], -.34],
-    ['mameluco', -15.8, 0, .84, 9, [8.7, -11.3], .45],
-    ['chico', 14, .6, .71, -9, [8.4, -14], -.52],
-  ];
-  return `<g class="oso-ilu caminata">${grupoFamiliar.map(([quien,x,y,s,cabeza,a,mirada])=>{
-    const planos = oso(quien, { sueno:false, cabeza, mirada, corre:true, orejas:true,
-      brazos:[{ ...SALUDO, a, aparte:true }, { de:HOMBRO.sombra, a:[-5.25,-4], lado:'sombra' }] });
-    const cuerpo = grupo(quien,planos,0,0,1).svg;
-    return `<g transform="translate(${x} ${y}) scale(${s})"><g class="andar andar-${quien}">
-      <ellipse cx="-.6" cy="1.1" rx="7.9" ry="1.5" fill="#172738" opacity=".28"/>${cuerpo}
-    </g></g>`;
-  }).join('')}</g>`;
 }

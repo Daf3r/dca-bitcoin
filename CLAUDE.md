@@ -13,20 +13,20 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 | El motor WebGL (`motor.js`, `sierra.js`, `macizo.js`, `relieve.js`) | [72](docs/campamentos/72-motor-y-sierra.md), [73](docs/campamentos/73-la-sierra.md), [74](docs/campamentos/74-el-macizo.md), [437, la luz](docs/campamentos/437-la-luz-del-valle.md) |
 | El valle en 3D, un guion de la plaza o una fiesta en 3D | [438](docs/campamentos/438-el-valle-en-3d.md), [los guiones](docs/valle-3d-guiones.md), [467](docs/campamentos/467-de-una-escena-a-otra-a-pie.md) (cómo caminan), [468](docs/campamentos/468-detalles-vivos.md) (animales, luces, nieve y todo lo que depende de la hora exacta), [LEEME](valle3d/LEEME.md) |
 | El sonido del valle, el valle a solas o la cámara del Modo ambiental | [465](docs/campamentos/465-el-valle-suena.md), [87](docs/campamentos/87-ambiente.md) |
-| Una foto del valle (`foto-*.webp`) o un osito suelto de la interfaz | [441](docs/campamentos/441-la-app-con-el-valle-en-3d.md) |
+| Una foto del valle (`foto-*.webp`), un osito suelto o un objeto pequeño de la interfaz | [441](docs/campamentos/441-la-app-con-el-valle-en-3d.md), [496](docs/campamentos/496-los-objetos-de-las-tarjetas.md), [500](docs/campamentos/500-lo-que-quedaba-dibujado.md) |
 | La montaña, la cumbre o la bandera | [21-montana](docs/campamentos/21-montana-asentada.md), con sus tres rondas de «Decidido» |
 | «Tú», los osos de la cumbre o los vecinos | [31](docs/campamentos/31-tu-sube-como-oso.md), [47](docs/campamentos/47-los-osos-de-la-cumbre.md), [48](docs/campamentos/48-tu-con-mas-gestos.md), [35](docs/campamentos/35-pueblo-de-los-osos.md), [52](docs/campamentos/52-vecinos-con-oficio.md) |
 | El dibujo, la ropa, los gestos o el motor de los osos | [435, el pueblo](docs/campamentos/435-osos-del-valle.md), [436, la montaña](docs/campamentos/436-los-cuatro-de-la-montana.md) |
 | Qué se mueve en el valle y cuándo | [51, el director](docs/campamentos/51-el-director-del-valle.md), [39b, el tempo](docs/campamentos/39b-el-tempo.md) |
 | Fiestas, temporadas, historias o visitas del pueblo | [40](docs/campamentos/40-el-dia-entero-del-pueblo.md) a [44](docs/campamentos/44-lluvia-y-verano.md), [53c](docs/campamentos/53c-historias-de-varios-dias.md), [54](docs/campamentos/54-la-memoria-del-dia.md), [55](docs/campamentos/55-encuentros-raros.md) |
-| Una meta: paradas, etapas o cumbres | [258, paradas](docs/campamentos/258-paradas-a-tu-ritmo.md), [21-etapas](docs/campamentos/21-etapas-mas-cercanas.md), [83](docs/campamentos/83-mapa-de-metas.md) |
+| Una meta: paradas, etapas o cumbres | [258, paradas](docs/campamentos/258-paradas-a-tu-ritmo.md), [21-etapas](docs/campamentos/21-etapas-mas-cercanas.md), [83](docs/campamentos/83-mapa-de-metas.md), [494, sus fotos](docs/campamentos/494-metas-y-pueblo-en-3d.md) |
 | La celebración o la fiesta del hito | [59](docs/campamentos/59-la-fiesta-del-hito.md) |
 | La hoja de anotar, el dinero o la ubicación de los sats | [24-precio](docs/campamentos/24-precio-de-la-compra.md), [70](docs/campamentos/70-metodo-de-compra.md), [63](docs/campamentos/63-anotar-y-buscar.md) |
 | Reglas de negocio o un aviso push | [interfaz.md](docs/interfaz.md) |
-| Gráficos u Observatorio | [03](docs/campamentos/03-grafico.md), [85](docs/campamentos/85-observatorio.md), [241](docs/campamentos/241-lectura-del-libro.md), [464](docs/campamentos/464-graficos-dentro-del-valle.md) (los que van dentro del valle) |
-| Historia, álbum o Anuario | [57-58](docs/campamentos/57-58-tu-historia-a-miles.md), [84](docs/campamentos/84-album-del-valle.md) |
+| Gráficos u Observatorio | [03](docs/campamentos/03-grafico.md), [85](docs/campamentos/85-observatorio.md), [241](docs/campamentos/241-lectura-del-libro.md), [464](docs/campamentos/464-graficos-dentro-del-valle.md) (los que van dentro del valle), [497](docs/campamentos/497-la-red-y-el-observatorio-en-3d.md) |
+| Historia, álbum o Anuario | [57-58](docs/campamentos/57-58-tu-historia-a-miles.md), [84](docs/campamentos/84-album-del-valle.md), [493, la Galería](docs/campamentos/493-la-galeria-en-3d.md), [498](docs/campamentos/498-sellos-anuario-y-calendario-en-3d.md) |
 | Un botón, una tarjeta, el dock o «Tu cuenta» | [64](docs/campamentos/64-un-solo-material.md), [68](docs/campamentos/68-diseno-pro.md), [69](docs/campamentos/69-los-osos-pro.md), [62](docs/campamentos/62-menus.md), [71](docs/campamentos/71-pulido-de-las-pestanas.md) |
-| La tele | [21b](docs/campamentos/21b-tele-de-la-sala.md), [D](docs/campamentos/D-pantalla-grande-1080.md), [24-tele](docs/campamentos/24-pulido-final-a-tele.md), [89](docs/campamentos/89-el-valle-en-la-sala.md) |
+| La tele | [495, con el valle en 3D](docs/campamentos/495-el-modo-tv-en-3d.md), [21b](docs/campamentos/21b-tele-de-la-sala.md), [D](docs/campamentos/D-pantalla-grande-1080.md), [24-tele](docs/campamentos/24-pulido-final-a-tele.md), [89](docs/campamentos/89-el-valle-en-la-sala.md) |
 | Las invitaciones a ver el valle | [263](docs/campamentos/263-visitas-al-valle.md) |
 | El nodo, un TXID o la campana | [60](docs/campamentos/60-el-nodo.md), [464](docs/campamentos/464-graficos-dentro-del-valle.md) (el tren de los bloques) |
 | El servidor, la base, el acceso, el despliegue o el CI | [operacion.md](docs/operacion.md), [08](docs/campamentos/08-datos-sistema-sesiones-herramientas.md), [61](docs/campamentos/61-pruebas-rapidas.md) |
@@ -34,8 +34,8 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 ## Stack
 - **Servidor**, `app/server.py`: Flask y SQLite (WAL, `synchronous=FULL`), gunicorn con 2 workers × 4 hilos. Cuentas en `auth.py` y `usuarios.py`; avisos en `push.py` (envío), `avisos.py` (servicio programado) y `ritmo.py` (las mismas reglas que `lib.js`); `backup.py`, `salud.py`, `importar.py` y `recorte.py` (quita comentarios al servir). La lista de rutas con permisos y validaciones está en [docs/operacion.md](docs/operacion.md).
 - **Cliente**, `app/static/`: módulos ES **sin paso de build** (unos 190 archivos). `app.js` es la entrada, `lib.js` las cuentas puras (JSDoc revisado por `tsc`), `montana.js` la escena SVG, `cielo.js` la hora y el calendario, y los `arte-*.js` funciones que devuelven SVG como texto.
-- **Dos motores para el paisaje.** Con «todos» los efectos y GPU, PixiJS 8 pinta la sierra y la roca en un lienzo y a los vecinos del pueblo en otro. La tele, la película, «Esenciales», «Ninguno», el ahorro de datos y los aparatos sin aceleración usan solo SVG. **Un cambio de paisaje se mira en los dos**: `?motor=pixi` y `?motor=svg`.
-- **El valle en 3D** es una elección de cada aparato («Tu cuenta» → Apariencia, o `?valle=3d`), apagada al empezar. Se monta sobre la escena SVG, que se queda de respaldo. [438]
+- **Dos motores para el paisaje dibujado**, el que se ve con el 3D apagado o sin él. Con «todos» los efectos y GPU, PixiJS 8 pinta la sierra y la roca en un lienzo y a los vecinos del pueblo en otro. La tele, la película, «Esenciales», «Ninguno», el ahorro de datos y los aparatos sin aceleración usan solo SVG. **Un cambio de paisaje se mira en los dos**: `?motor=pixi` y `?motor=svg`.
+- **El valle en 3D viene encendido donde hay tarjeta gráfica** (portada, tele, película, Modo ambiental y visitas). Se monta sobre la escena SVG, que se queda de respaldo; mientras llega se ve una foto suya. Se cambia en «Tu cuenta» → Apariencia, o con `?valle=3d` y `?valle=2d`; `?motor=…` pide el dibujo. Las pruebas del CI no tienen tarjeta y ven el dibujo: una de 3D lo pide. [438, 499]
 - **Dos librerías, generadas**: `pixi-valle.js` desde `motor/` (`npm ci --prefix motor && npm run build --prefix motor`) y `valle-3d.js` (Three.js) desde `valle3d/` (`npm ci --prefix valle3d` y, dentro, `node compilar.mjs --app`). No se editan a mano; el CI comprueba que corresponden a su fuente. No hay instalación en producción.
 - **Estilos**: `tipos.css`, `styles.css` y `/inicio.css`, que el servidor saca de `styles.css` (`recorte.estilos_apertura`) para pintar la portada antes. Las reglas nuevas van **antes** de `:root { --fin-estilos: 1; }`, que debe seguir siendo la última.
 - **Antes de pintar** (`<head>`): `tema.js`, `accesibilidad.js`, `efectos.js`, `cielo.js` (con `blocking="render"`) y `errores.js` son scripts clásicos.
@@ -101,7 +101,8 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 - **El saldo de la tele nunca toca la montaña** (8 px de aire, con cualquier saldo). Si se rompe, se arregla el saldo, no la montaña. [24-tele]
 - Para probar otra hora o día: `localStorage` `libro.hora` (decimal) y `libro.dia` (AAAA-MM-DD). Las pruebas fijan siempre `libro.hora`. El velo nocturno, de 22:00 a 5:00, cambia los colores: para juzgarlos de noche usa las 20.
 
-**El valle en 3D y sus fotos** [438, 441]
+**El valle en 3D y sus fotos** [438, 441, 496, 500]
+- **Nada nuevo se dibuja en SVG** (lo pidió el dueño: toda la app en 3D). Un lugar o una escena es una foto del valle; un osito, un retrato (`osito()`); un objeto pequeño, una pieza (`<i class="pz pz-…">`). En SVG quedan los iconos de un trazo, las líneas de los gráficos y el respaldo. La lista está en [docs/todo-en-3d.md](docs/todo-en-3d.md).
 - **Todos los osos son blancos**; el de la izquierda lleva solo su camisita y el chiquitín va sin ropa. La ropa y los objetos van con lo que pasa y se miran por todos los lados: nada que parezca pegado encima.
 - Quién manda en la plaza: la meta cruzada, el turno del calendario, el ánimo del precio, la vida diaria. El precio nunca afea el valle. De 22:00 a 4:30 la plaza descansa.
 - **Todo sale del reloj**: a la misma hora, todos los aparatos ven lo mismo y no se guarda nada. `cielo.js: hora()` cambia cada minuto; los segundos los da `dia-3d.js: desdeLasDoce`. [468]
@@ -125,7 +126,7 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 - Cierra «Qué hay de nuevo» al entrar. Lee con `innerText` (`textContent` trae también las formas cortas ocultas).
 - Usa los ayudantes que ya hay: `verVista`, `ponerFecha`, `editarFila`, `abrirFiltros`, `abrirFechas`, `masAjustes`, `vigilarPiezas`. Abre `#ley-det` antes de tocar la leyenda.
 - Una prueba que simule una base vieja borra también su fila de `esquema`.
-- Las expediciones (`tests/segunda_base.mjs`) viven en el 12 dic 2026: `new Date()` y los datos son de ese día, así que no caducan. Si una compara fechas con el servidor, abre su página con `diaReal: true`; si necesita otra semana, con `hoy: 'AAAA-MM-DD'`.
+- Las expediciones (`tests/segunda_base.mjs`) viven en el 12 dic 2026: `new Date()` y los datos son de ese día, así que no caducan. Si una compara fechas con el servidor, abre su página con `diaReal: true`; si necesita otra semana, con `hoy: 'AAAA-MM-DD'`. El valle en 3D se pide con `config: { tresd: '3d' }`: sin tarjeta gráfica (el CI) sale el dibujo, y `?motor=` también lo pide. [499]
 - Espera por una condición, no por un tiempo fijo. Si algo falla solo en paralelo, repítelo solo antes de tocar la prueba.
 
 ## Definición de terminado (regla del dueño, para todo campamento nuevo)
@@ -176,8 +177,8 @@ Lo marcado «Decidido … no se vuelve a preguntar» en un documento **no se vue
 **Descartado en noviembre y hecho después.** Está en la app y no es un error: el Anuario, el cuaderno de avistamientos, la cubierta de privacidad, los sonidos, el presupuesto por mes, las postales, los patos, las golondrinas, el arcoíris, el cafetal, las alfombras de Semana Santa, la carga de módulos al pedirlos (`import(url.href)`) y `content-visibility`.
 
 ## Estado (23 dic 2026)
-- En `main`, hasta el campamento 463: los osos con dibujo nuevo ([435](docs/campamentos/435-osos-del-valle.md), [436](docs/campamentos/436-los-cuatro-de-la-montana.md)), [la luz del valle (437)](docs/campamentos/437-la-luz-del-valle.md) y, del 438 al 463, el valle en 3D y los menús nuevos ([438](docs/campamentos/438-el-valle-en-3d.md), [441](docs/campamentos/441-la-app-con-el-valle-en-3d.md)). El 3D viene apagado: cada quien lo enciende en «Tu cuenta», en Apariencia.
-- **La versión siguiente**: el dueño aprobó [cien ideas](docs/proxima-version.md) y pidió los PR por lotes. En `main`: el primero (464 a 468: gráficos dentro del valle, sonido, vecinos que caminan) y el segundo (469 a 476: viajar por el año, modo foto, medir entre dos días). El tercero es del 477 al 491: anotar en una línea, la ventanita, la película en 3D, la vitrina, el libro de los recuerdos y el valle más ligero. En la lista, cada idea hecha lleva su campamento.
+- **En qué va todo, y lo que sigue: [docs/ESTADO.md](docs/ESTADO.md)**, una página. Se pone al día al cerrar cada lote.
+- El dueño aprobó [cien ideas](docs/proxima-version.md) y pidió los PR por lotes; en la lista, cada idea hecha lleva su campamento. Los cuatro primeros lotes van del 464 al 500.
 - El paisaje redibujado (`docs/pulido-visual/valle-nuevo/`) está en pausa: el dueño prefiere la escena de hoy, mejorada.
 - El dueño usa la app sobre todo en un monitor de 1920 × 1080: lo nuevo se mira primero ahí y después en el teléfono.
 - PR de Dependabot abiertos: #20 y #21 (acciones de GitHub) y #22 (Playwright 1.65), ya superado porque el repositorio usa una versión más nueva.

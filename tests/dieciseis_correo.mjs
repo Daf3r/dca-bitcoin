@@ -14,7 +14,7 @@ try {
     });
     let soltar;
     const arte=new Promise(fin=>{soltar=fin;});
-    if(lento)await p.route('**/arte-estacion-tv.js*',async r=>{await arte;await r.continue();});
+    if(lento)await p.route('**/avisos-tv.webp*',async r=>{await arte;await r.continue();});
     try{
       await p.clock.setFixedTime(new Date('2026-12-15T00:12:00Z'));
       await abrir('/?motor=svg#tv');
@@ -26,10 +26,10 @@ try {
         await p.evaluate(()=>window.tv.fiestaTV(50,150,100));
         await p.waitForSelector('#tv-fiesta[data-sitio="1"] #tvf-txt');
         assert.equal(await p.textContent('#tvf-txt'),'+100 sats');
-        assert.ok(await p.locator('.tvf-sello').isHidden());
+        assert.ok(await p.locator('.tvf-sello').isVisible()); // su sitio, ya reservado
       }
       soltar();
-      await p.waitForSelector('html[data-tv-grabados] #tvf-carta',{state:'attached'});
+      await p.waitForSelector('html[data-tv-grabados]',{state:'attached'});
       for(const [sello,saldo,sats,valor] of [
         ['carta',90000,5000,'+5,000 sats'],
         ['bandera',90000,30000,'100k sats'],
@@ -42,7 +42,7 @@ try {
           const mueve=imagen.getAnimations().some(a=>a.animationName==='tvf-saluda');
           for(const a of caja.getAnimations({subtree:true})) if(a.effect.getTiming().iterations!==Infinity) a.finish();
           const r=caja.getBoundingClientRect(),d=imagen.getBoundingClientRect();
-          const uso=q('#tvf-dibujo');
+          const lamina=getComputedStyle(imagen);
           const cabe=['#tvf-k','#tvf-txt','#tvf-sub'].every(s=>{
             const e=q(s),t=e.getBoundingClientRect();
             return e.scrollWidth<=e.clientWidth+1 && t.left>=Math.max(r.left,d.right)-1 &&
@@ -50,17 +50,18 @@ try {
           });
           return {
             sitio:caja.dataset.sitio,ultimo:q('#tv-ultimo').dataset.sitio,
-            valor:q('#tvf-txt').textContent,href:uso.getAttribute('href'),
-            ancho:uso.getBBox().width,cabe,visible:d.width, mueve,
+            valor:q('#tvf-txt').textContent,lamina:lamina.backgroundImage,
+            celda:lamina.backgroundPositionX,forma:d.width/d.height,cabe,visible:d.width, mueve,
           };
         },[saldo,sats]);
         assert.equal(datos.sitio,'1',JSON.stringify(datos));
         assert.equal(datos.ultimo,'0');
         assert.equal(datos.valor,valor);
-        assert.equal(datos.href,'#tvf-'+sello);
+        assert.match(datos.lamina,/\/avisos-tv\.webp/);
+        assert.equal(datos.celda,{carta:'0px',bandera:'50%',medalla:'100%'}[sello]);
         assert.ok(datos.cabe,width+' · '+JSON.stringify(datos));
         if(width===320 && !datos.visible)continue; // aquí puede quedar solo el texto
-        assert.ok(datos.ancho>0 && datos.visible>0,width+' · '+JSON.stringify(datos));
+        assert.ok(datos.visible>0 && Math.abs(datos.forma-288/276)<.02,width+' · '+JSON.stringify(datos));
         if(width===1920)assert.equal(datos.mueve,false);
         else assert.ok(datos.mueve);
       }

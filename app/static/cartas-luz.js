@@ -1,8 +1,5 @@
 // 196 y 454 · El valle en 3D para guardarlo como fondo de pantalla. No se captura la
 // pantalla ni se lee el contenido de los paneles, la sesión o las compras.
-import {portal} from './viaje-tv.js';
-import {portalAlto} from './arte-cartas.js';
-import {orillas} from './incursion.js';
 import {fondo,LAMINAS} from './fondos.js';
 
 const luces=[['Alba','alba'],['Día','dia'],['Ocaso','ocaso'],['Azul','azul'],['Noche','noche'],['Portal','portal']];
@@ -12,24 +9,6 @@ const ruta=nombre=>{
   url.search=new URL(import.meta.url).search;
   return url.href;
 };
-
-/** El portal es un dibujo: se pasa a imagen con sus orillas dentro, sin copiar estilos ni direcciones del documento. */
-async function mural(svg,w,h,signal) {
-  const copia=new DOMParser().parseFromString(svg,'text/html').querySelector('svg');
-  copia.setAttribute('width',String(w));
-  copia.setAttribute('height',String(h));
-  copia.setAttribute('preserveAspectRatio','xMidYMid slice');
-  const usos=copia.querySelectorAll('use[href^="/orillas.svg"]');
-  if(usos.length) {
-    const r=await fetch(orillas,{signal,mode:'same-origin'});
-    if(!r.ok)throw Error('Orillas sin conexión');
-    const defs=new DOMParser().parseFromString(await r.text(),'image/svg+xml').querySelector('svg > defs');
-    if(!defs || !['portal','baxter','latveria'].every(id=>defs.querySelector('#'+id)))throw Error('Orillas incompletas');
-    copia.prepend(defs);
-    for(const uso of usos)uso.setAttribute('href','#'+uso.getAttribute('href').split('#')[1]);
-  }
-  return URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copia)],{type:'image/svg+xml;charset=utf-8'}));
-}
 
 /** Se vuelve a pintar en un lienzo: el archivo sale en JPG, que cualquier equipo acepta de fondo, y sin una sola etiqueta. */
 async function jpg(src,w,h,signal) {
@@ -45,7 +24,6 @@ async function jpg(src,w,h,signal) {
     if(!archivo)throw Error('Sin espacio para la imagen');
     return archivo;
   } finally {
-    if(src.startsWith('blob:'))URL.revokeObjectURL(src);
     lienzo.width=lienzo.height=1;
   }
 }
@@ -66,7 +44,7 @@ export function cartas(indice,dia,origen) {
     <div id="cl-arte" aria-hidden="true"></div>
     <div class="cl-hoja">
       <h3 id="cl-titulo" aria-live="polite"></h3>
-      <div id="cl-luces" role="group" aria-label="Luz del valle">${paleta.map(i=>`<button type="button" value="${i}">${luces[i][1]==='portal'?portal():`<i data-luz="${postal?'mirador-':''}${luces[i][1]}${!postal&&navidad?'-navidad':''}" aria-hidden="true"></i>`}${luces[i][0]}</button>`).join('')}</div>
+      <div id="cl-luces" role="group" aria-label="Luz del valle">${paleta.map(i=>`<button type="button" value="${i}"><i data-luz="${postal?'mirador-'+luces[i][1]:fondo(luces[i][1],navidad).slice(6)}" aria-hidden="true"></i>${luces[i][0]}</button>`).join('')}</div>
       <div id="cl-formato" role="group" aria-label="Formato de la imagen">
         <button type="button" value="movil">${postal?'Cuadrada':'Móvil'}</button>
         <button type="button" value="escritorio">${postal?'Panorámica':'Escritorio'}</button>
@@ -91,15 +69,12 @@ export function cartas(indice,dia,origen) {
     const luz=luces[indice][1];
     buscar('#cl-titulo').textContent=postal?`${{dia:'Mediodía',ocaso:'Tarde',noche:'Noche'}[luz]} en el mirador`:luz==='portal'?'Doomsday':LAMINAS[luz][0];
     d.toggleAttribute('data-bolsillo',movil);
-    if(luz==='portal')arte.innerHTML=movil?portalAlto(portal()):portal();
-    else {
-      const imagen=new Image();
-      imagen.alt='';
-      imagen.decoding='async';
-      imagen.onload=()=>imagen.classList.add('lista');
-      imagen.src=ruta(postal?`mirador-${luz}${movil?'-cuadrada':''}`:fondo(luz,navidad)+(movil?'-alta':''));
-      arte.replaceChildren(imagen);
-    }
+    const imagen=new Image();
+    imagen.alt='';
+    imagen.decoding='async';
+    imagen.onload=()=>imagen.classList.add('lista');
+    imagen.src=ruta(postal?`mirador-${luz}${movil?'-cuadrada':''}`:fondo(luz,navidad)+(movil?'-alta':''));
+    arte.replaceChildren(imagen);
     for (const b of temas.children)b.setAttribute('aria-pressed',String(+b.value===indice));
     for (const b of formato.children)b.setAttribute('aria-pressed',String(movil===(b.value==='movil')));
     aviso.textContent=medidas().join(' × ')+(postal?' px · Sin datos del libro':' px · Solo el paisaje');
@@ -129,10 +104,7 @@ export function cartas(indice,dia,origen) {
     aviso.textContent='Preparando el paisaje…';
     try {
       const [w,h]=medidas();
-      const pieza=arte.firstElementChild;
-      const src=pieza instanceof HTMLImageElement?pieza.src:await mural(pieza.outerHTML,w,h,signal);
-      if(signal.aborted || !d.open || discreto())return;
-      const archivo=await jpg(src,w,h,signal);
+      const archivo=await jpg(arte.querySelector('img').src,w,h,signal);
       if(signal.aborted || !d.open || discreto())return;
       descarga=URL.createObjectURL(archivo);
       descargar();

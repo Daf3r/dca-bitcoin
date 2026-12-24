@@ -29,21 +29,28 @@ assert.equal(compararFechas(items,'2026-08-31','2026-09-15').cambio,-30000);
 assert.equal(compararFechas(items,'2026-07-10','2026-07-10').cambio,0);
 for(const n of [1,2,3,5,6,23,87,187]) {
   for(let i=0;i<n;i++) {
-    const visibles=muelles(n,i);
-    assert.ok(visibles.length<=5 && visibles.includes(i));
-    assert.ok(visibles.every((m,k)=>m>=0 && m<n && (!k||m===visibles[k-1]+1)));
+    const lista=Array.from({length:n},(_,k)=>({mes:`${2010+Math.floor((k+6)/12)}-${String((k+6)%12+1).padStart(2,'0')}`})),visibles=muelles(lista,i);
+    assert.ok(visibles.length<=12 && visibles.includes(i));
+    assert.ok(visibles.every((m,k)=>m>=0 && m<n && lista[m].mes.slice(0,4)===lista[i].mes.slice(0,4) && (!k||m===visibles[k-1]+1)));
   }
 }
-for(const svg of [viajeRio(meses,{sel:3}),...[-1,0,1].map(cambio=>camaraTiempo(cambio))]) {
-  assert.doesNotMatch(svg,/undefined|NaN|Infinity|<image\b|<script\b/);
+const fechas=(a,b)=>[{fecha:'2026-07-10',alto:a,dice:'10 jul 2026'},{fecha:'2026-12-15',alto:b,dice:'15 dic 2026'}];
+for(const svg of [viajeRio(meses,{sel:3}),...[[.6,.2],[.4,.4],[0,1]].map(([a,b])=>camaraTiempo(fechas(a,b)))]) {
+  assert.doesNotMatch(svg,/undefined|NaN|Infinity|<script\b/);
+  // Las únicas imágenes son las fotos de la propia app.
+  for (const [,href] of svg.matchAll(/<image\b[^>]*href="([^"]+)"/g)) assert.match(href,/\/foto-(gal-[a-z]+(-luz)?|canoas)\.webp$/);
+  assert.equal((svg.match(/<image\b/g)??[]).length,(svg.match(/<image\b[^>]*href="/g)??[]).length);
   const ids=[...svg.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(ids.length,new Set(ids).size);
   for (const [,ref] of svg.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(ref));
   assert.ok(svg.match(/<[a-zA-Z]/g).length<=400);
 }
-assert.equal(viajeRio(meses,{sel:0}).match(/data-i="/g).length,5);
-assert.ok(viajeRio(meses,{sel:0}).includes('rv-remo'));
-assert.ok(camaraTiempo(-1).includes('rv-corte'));
+assert.equal(viajeRio(meses,{sel:0}).match(/data-i="/g).length,6);
+assert.ok(viajeRio(meses,{sel:0}).includes('rv-bote'));
+assert.ok(camaraTiempo(fechas(.5,.2)).includes('rv-corte'));
+// Sin saldo no hay sendero encendido; con él, sí.
+assert.equal(camaraTiempo(fechas(0,0)).includes('-luz.webp'),false);
+assert.ok(camaraTiempo(fechas(0,.1)).includes('-luz.webp'));
 
 const b=await chromium.launch(),s=await servidor('portafolio');
 try{
@@ -77,7 +84,8 @@ try{
       await dibujo.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
       await p.waitForSelector('#dh-lienzo[data-visible] > svg');
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-      assert.equal(await dibujo.locator('image,img').count(),0);
+      assert.ok(await dibujo.locator('image').evaluateAll(l=>l.every(e=>/^\/foto-[a-z-]+\.webp\?v=[0-9a-f]{12}$/.test(e.getAttribute('href')))));
+      assert.equal(await dibujo.locator('img').count(),0);
       assert.equal(await dibujo.locator('*').count()<=400,true);
       assert.ok(await dibujo.evaluate(e=>[...e.querySelectorAll('[id]')].every(n=>document.getElementById(n.id)===n)));
     };
@@ -90,12 +98,13 @@ try{
     assert.ok(n>5);
     assert.equal(await campo.inputValue(),String(n));
     const barco=await dibujo.locator('.rv-barca').elementHandle();
-    if(!lector)await p.waitForFunction(()=>['.rv-barca','.rv-remo','.rv-lumbre','.rv-cabeza'].every(c=>document.querySelector('#dh-lienzo '+c).getAnimations().length>0));
+    if(!lector)await p.waitForFunction(()=>['.rv-barca','.rv-lumbre'].every(c=>document.querySelector('#dh-lienzo '+c).getAnimations().length>0));
     else assert.equal(await dibujo.evaluate(e=>e.getAnimations({subtree:true}).length),0);
-    await dibujo.locator('.rv-embarcadero').nth(1).locator('circle[fill="transparent"]').click();
+    // El tercer muelle contando desde hoy, dentro del mismo año.
+    await dibujo.locator(`.rv-embarcadero[data-i="${n-4}"] circle[fill="transparent"]`).click();
     assert.equal(await campo.inputValue(),String(n-3));
     assert.equal(await p.textContent('#dh-cierre'),'Saldo final');
-    assert.ok(await barco.evaluate(el=>el.isConnected),'el remo no reinicia la palada');
+    assert.ok(await barco.evaluate(el=>el.isConnected),'la canoa no se rehace al cambiar de muelle');
     await campo.press('Home');
     // La cámara parte del primer día. El río suma el mes completo.
     const operaciones=await p.evaluate(()=>fetch('/api/compras').then(r=>r.json()));
@@ -120,7 +129,7 @@ try{
     await campo.press('Home');
     assert.equal(await dibujo.locator('.rv-corte').getAttribute('width'),'0');
     await campo.press('End');
-    assert.equal(await dibujo.locator('.rv-corte').getAttribute('width'),'560');
+    assert.equal(await dibujo.locator('.rv-corte').getAttribute('width'),'640');
     await campo.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
     const rect=await campo.boundingBox();
     await p.mouse.move(rect.x+rect.width-3,rect.y+rect.height*.5);

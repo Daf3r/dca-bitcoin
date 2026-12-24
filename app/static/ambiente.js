@@ -7,7 +7,7 @@ import { instalarParallax } from './parallax.js';
 import { dibujarMirador, detallesDelValle } from './mirador.js';
 import { sonidoValle } from './sonidos-valle.js';
 import { pasoDelTren } from './motor.js';
-import { tresD } from './tresd.js';
+import { sigueLaTarjeta, tresD, yaNoEspera } from './tresd.js';
 
 const $ = (id) => document.getElementById(id);
 const raiz = document.documentElement, cielo = window.libroCielo, host = $('montana');
@@ -24,9 +24,8 @@ const pausa = $('am-pausa'), mando = $('am-mando');
 let manual = false, conFlechas = false;
 const detenidas = new Set();
 
-// (453) Si en este aparato se eligió el valle en 3D, la pantalla es ese mismo valle. El dibujo se pinta antes, y se queda si aquí no se
-// puede. Una invitación y la tele usan siempre el dibujo.
-let tres = null, pidiendo = false, sinTres = Boolean(invitacion) || location.pathname === '/ambiente/tv';
+// (453, 499) La pantalla es el valle en 3D, también en una invitación y en la tele. El dibujo se queda donde no se puede.
+let tres = null, pidiendo = false, sinTres = false;
 const puede = () => !sinTres && tresD() && conAmbiente() && !navigator.connection?.saveData;
 async function montarTres() {
   if (tres || pidiendo || !puede()) return;
@@ -34,6 +33,7 @@ async function montarTres() {
   const url = new URL('./ambiente-3d.js', import.meta.url);
   url.search = new URL(import.meta.url).search;
   try {
+    if (!sigueLaTarjeta()) throw new Error('Sin tarjeta gráfica.');
     const v = await (await import(url.href)).montarAmbiente({ host, avisar, alPerder: () => { sinTres = true; tres = null; volverAlDibujo(); } });
     if (!puede()) { v.destruye(); return; }
     tres = v;
@@ -43,7 +43,7 @@ async function montarTres() {
   } catch (e) {
     console.warn('Se conserva el valle dibujado.', e);
     sinTres = true;
-  } finally { pidiendo = false; }
+  } finally { pidiendo = false; yaNoEspera(Boolean(tres)); }
 }
 function volverAlDibujo() {
   tres?.destruye();
@@ -213,6 +213,8 @@ if ($('am-viajar')) {
   $('am-viajar').addEventListener('click', async (e) => { const conTeclado = e.detail === 0, v = await conViaje(); v.muestra(!v.abierto, conTeclado); });
   const pedido = new URLSearchParams(location.search), d = pedido.get('dia') ?? '', x = pedido.has('hora') ? Number(pedido.get('hora')) : null;
   if (/^20\d\d-\d\d-\d\d$/.test(d) && !Number.isNaN(Date.parse(d)) && (x === null || (x >= 0 && x < 24)) && !$('am-viajar').disabled) conViaje().then((v) => { v.ve(d, x); v.muestra(true); });
+  // (501) «Un día en familia»: el día de hoy, entero, desde la cumbre. Empieza cuando el valle en 3D ya está.
+  else if (pedido.has('pasa') && !$('am-viajar').disabled) conViaje().then((v) => { v.muestra(true); v.pasa(pedido.get('lugar') ?? undefined); });
 }
 
 function silenciar() {

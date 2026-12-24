@@ -1367,6 +1367,31 @@ export function franjaDelAno(movs) {
   }));
 }
 /**
+ * (Campamento 492) La bodega: una repisa por mes, en el orden de la lista, y en ella un saquito por compra, del más viejo al más nuevo. `talla` va
+ * de 0.42 a 1: el saquito es un bulto, así que lo que crece con los sats es su volumen (raíz cúbica). La vara es una compra grande de las de siempre
+ * (nueve de cada diez son menores), que mide 0.84: con la más grande de todas, una sola compra enorme dejaba a las demás en migas. Una venta es un
+ * saquito que salió (`venta`); un traslado no junta ni saca, y no está.
+ * @param {{ clave: string, fecha: string, tipo: 'compra' | 'venta' | 'traslado', sats: number }[]} movs
+ * @returns {{ mes: string, nombre: string, corto: string, sacos: { clave: string, fecha: string, sats: number, venta: boolean, talla: number }[] }[]}
+ */
+export function repisas(movs) {
+  const van = movs.filter((m) => m.tipo !== 'traslado'), orden = van.map((m) => m.sats).sort((a, b) => a - b), vara = (orden[Math.floor((orden.length - 1) * 0.9)] ?? 0) || 1, meses = new Map();
+  for (const m of van) {
+    const mes = m.fecha.slice(0, 7);
+    const sacos = meses.get(mes) ?? [];
+    meses.set(mes, sacos);
+    sacos.push({ clave: m.clave, fecha: m.fecha, sats: m.sats, venta: m.tipo === 'venta', talla: Math.min(1, Math.max(0.42, 0.84 * Math.cbrt(m.sats / vara))) });
+  }
+  const viejoPrimero = (van[0]?.fecha ?? '') < (van.at(-1)?.fecha ?? '');
+  return [...meses].map(([mes, sacos]) => {
+    if (!viejoPrimero) sacos.reverse();
+    const ventas = sacos.filter((s) => s.venta).length, compras = sacos.length - ventas;
+    const cuantos = [compras && `${entero(compras)} ${compras === 1 ? 'compra' : 'compras'}`, ventas && `${entero(ventas)} ${ventas === 1 ? 'venta' : 'ventas'}`];
+    const nombre = `${tituloMes(mes)} · ${cuantos.filter(Boolean).join(', ')}`;
+    return { mes, nombre, corto: nombre.replace(/ \d{4} /, ' '), sacos };
+  });
+}
+/**
  * (Campamento 475) Qué filas pintar para llegar a la que se pide. Si ya está y tiene página por debajo, nada cambia. Si cuesta poco (hasta
  * `tope` filas en total), se amplía lo pintado hacia donde haga falta o se vuelve a pintar desde el principio; si queda lejos (un libro de
  * miles), la lista empieza en ella.

@@ -40,7 +40,12 @@ try{
       assert.ok(await calendario.evaluate(e=>[...e.querySelectorAll('.red-de')].every(d=>d.offsetWidth<=1&&d.offsetHeight<=1)));
       assert.match(await p.innerText('#red-fechas'),/3\.125 → 1\.5625 BTC/);
       assert.equal(await p.locator('#red-fondo .re-observatorio').count(),width===768?0:1);
-      assert.equal(await p.locator('#red-lista .re-senal use').count(),3);
+      // 497 · Los tres objetos, el aro y el arco son fotos. Si el arte no llega (768), queda el trazo de siempre.
+      assert.deepEqual(await p.locator('#red-lista .re-senal').evaluateAll(n=>n.map(e=>[e.dataset.objeto,/red-objetos\.webp/.test(getComputedStyle(e).backgroundImage)])),[['ajuste',true],['millon',true],['halving',true]]);
+      assert.deepEqual(await p.evaluate(()=>{
+        const red=document.getElementById('red'),igual=(copia,de)=>['stroke-dasharray','stroke-dashoffset'].every(k=>red.querySelector('[data-copia='+copia+']')?.getAttribute(k)===red.querySelector(de).getAttribute(k));
+        return [red.hasAttribute('data-fotos'),getComputedStyle(red.querySelector('.ra-va')).visibility,igual('va','.rr-va')&&igual('eras','.ra-va')&&igual('era','.ra-era')];
+      }),width===768?[false,'visible',false]:[true,'hidden',true]);
       assert.ok(await calendario.evaluate(e=>[...e.querySelectorAll('.red-anillo')].every(n=>{
         const valor=Number.parseFloat(n.querySelector('.ran-va').getAttribute('stroke-dasharray'));
         return Math.abs(parseInt(n.querySelector('.red-pct').textContent,10)-valor)<=1;

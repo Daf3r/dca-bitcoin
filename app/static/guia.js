@@ -1,14 +1,14 @@
-import { explicacionRed, ilustracionDia } from './arte-almanaque.js';
-import { locomotora, observatorio, sierra, viaducto } from './arte-red.js';
+import { explicacionRed, laminaRed } from './arte-almanaque.js';
+import { encender, locomotora, observatorio, sierra, viaducto } from './arte-red.js';
 import { latidoUltimaHora } from './lib.js';
-import { medallaMillon } from './arte-fiesta.js';
+import { foto } from './foto.js';
 import { ICONOS, avatar, ico, ilustracion, medalla } from './iconos.js';
 import { huella } from './arte-osos-poses.js';
 import { NOMBRES_OSITOS, osito } from './ositos.js';
 
 // Guía de estilo viva (idea 90; ver guia.html). Arma los ejemplos con los mismos módulos y estilos de la app.
 const $ = (id) => document.getElementById(id);
-$('guia-millon').innerHTML = medallaMillon();
+$('guia-millon').innerHTML = foto('medalla-millon', [220, 253], 'fi-medalla');
 
 // --- Controles de estado: tema, efectos, letra y contraste (lo que cambia cómo se ve todo)
 const CTL = [
@@ -203,6 +203,7 @@ function pintarEstacion() {
   $('red-fondo').innerHTML=observatorio;
   const puntos=[4,18,27,39,53].map(min=>({x:1-min/60,ultimo:min===4}));
   $('red-hora').innerHTML=viaducto(puntos,latidoUltimaHora(puntos,324,12));
+  encender(red);
 
   const escenas={
     dia:['ajuste','Ajuste de dificultad'],
@@ -213,8 +214,8 @@ function pintarEstacion() {
     const [id,titulo]=escenas[momento];
     red.dataset.luz=momento;
     for(const b of luz.children) b.setAttribute('aria-pressed', String(b.dataset.luz===momento));
-    postal.querySelector('svg')?.remove();
-    postal.insertAdjacentHTML('afterbegin',ilustracionDia(id,'guia-red'));
+    postal.querySelector('.re-lamina')?.remove();
+    postal.insertAdjacentHTML('afterbegin',laminaRed(id));
     $('guia-fecha').textContent=titulo;
     $('guia-razon').textContent=explicacionRed[id];
   }

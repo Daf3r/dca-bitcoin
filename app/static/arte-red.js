@@ -1,5 +1,5 @@
 // 464 · El tren de los bloques, en 3D. El puente, la locomotora y los vagones son fotos (styles.css: `.red-tren`); aquí va lo que se
-// dibuja encima: el astro de cada hora, la vía de la última hora y el reloj de la emisión.
+// pone encima: el astro de cada hora, la vía de la última hora y el reloj de la emisión.
 
 /** Una imagen del valle en 3D dentro de un SVG, con la versión de este módulo. */
 const imagen = (cual, x, y, an, al) => {
@@ -8,71 +8,51 @@ const imagen = (cual, x, y, an, al) => {
   return `<image href="${url.pathname}${url.search}" x="${x}" y="${y}" width="${an}" height="${al}"/>`;
 };
 
-// 227 · En el reloj de la emisión la aguja es el sol. El paisaje se
-// carga con la locomotora. La cifra y el arco funcionan sin esta lámina.
+// 497 · El aro del último bloque y el arco de la emisión, modelados en 3D (valle3d/fuente/piezas-red.js). Cada uno tiene dos fotos en las
+// mismas medidas: la vacía y la encendida. La encendida se ve solo donde ya pasó el trazo del dibujo, que sigue siendo el que lleva el dato
+// (red.js: `#red-va`, `#red-e-i`, `#red-e-a`): aquí se copia dentro de una máscara.
+const copia = (de) => `<mask id="re-m-${de}" class="re-mascara" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="120"><path data-copia="${de}"/></mask>`;
+const encendida = (de, foto, an, al) => `<g mask="url(#re-m-${de})">${imagen(foto, 0, 0, an, al)}</g>`;
+const DATOS = ['d', 'pathLength', 'transform', 'stroke-dasharray', 'stroke-dashoffset'];
+
+/** El astrónomo del valle, de noche y dentro del arco (227), y el arco por encima. */
 export const observatorio = `
-<defs>
-  <linearGradient id="re-bruma" x2="0" y2="1">
-    <stop stop-color="var(--obs-alto,#193866)"/><stop offset=".54" stop-color="var(--obs-bajo,#47788f)"/>
-    <stop offset=".9" stop-color="#f6ab76"/><stop offset="1" stop-color="#ffe7ac"/>
-  </linearGradient>
-  <clipPath id="re-ventana"><path d="M26 100a74 74 0 0 1 148 0v5H26Z"/></clipPath>
-  <path id="re-abetos" d="M0 22 6 4l6 18 5-12 5 12 8-22 8 22 5-10 5 10v5H0Z"/>
-  <path id="re-astro" d="M0-6 1-1 5 0 1 1 0 6-1 1-5 0-1-1Z"/>
-  <symbol id="re-cal-ajuste" viewBox="0 0 60 62">
-    <path fill="#456876" d="M10 51 28 20h6l17 31h-7L31 29 18 51Z"/>
-    <path fill="#6ea29d" d="m15 53 27-15 3 4-23 12zm0-12 3-4 26 14-5 2z"/>
-    <path fill="#754730" d="M5 51h50v6H5z"/><path fill="#bd8350" d="M9 48h42v5H9z"/>
-    <g transform="translate(30 23)">
-      <path fill="#965134" d="M-5-20H5l1 5 6 3 5-2 5 9-5 3v6l4 4-6 8-5-2-5 3-1 5h-9l-2-6-5-2-5 2-5-8 4-4v-6l-4-4 5-8 5 2 6-3Z"/>
-      <circle r="17" fill="#ffc261"/><circle r="13" fill="#274451"/>
-      <path fill="none" stroke="#ffcf6a" stroke-width="3.3" d="M-13 0h26M0-13v26m-9-22L9 9M9-9-9 9"/>
-      <circle r="6" fill="#b96033"/><circle r="3.8" fill="#fff2ba"/>
-    </g>
-  </symbol>
-  <symbol id="re-cal-millon" viewBox="0 0 60 62">
-    <path fill="#245968" d="m1 54 21-33 9 9 8-7 19 31Z"/>
-    <path fill="#5f9396" d="m4 54 24-39 13 39Z"/><path fill="#31505c" d="m28 15 6 22-5-5-2 22h28Z"/>
-    <path fill="#ffedcd" d="m17 33 11-18 11 15-7-3-2 7-5-6Z"/>
-    <path stroke="#9b5939" stroke-width="3" d="M28 19V2"/>
-    <path fill="#ff833d" d="M27 3Q41-1 53 7l-7 3 3 6-22-3Z"/>
-    <path fill="#ffe7a7" d="M35 6h4v6h-2V8h-2Z"/>
-    <path fill="#df9748" d="M1 51h57v4H1z"/><path fill="#8c5030" d="M7 55h46v3H7z"/>
-  </symbol>
-  <symbol id="re-cal-halving" viewBox="0 0 60 62">
-    <g transform="rotate(18 30 31)">
-      <path fill="#ae6432" d="M27 7a25 25 0 0 0 0 50ZM33 7a25 25 0 0 1 0 50Z"/>
-      <path fill="#ffbd59" d="M27 4a25 25 0 0 0 0 50Z"/>
-      <path fill="#5da3a3" d="M33 4a25 25 0 0 1 0 50Z"/>
-      <path d="M23 10a19 19 0 0 0 0 38ZM37 10a19 19 0 0 1 0 38Z" fill="none" stroke="#ffe6a0" stroke-width="2"/>
-      <path fill="#fff2b6" d="M11 29 16 19 21 29 16 39ZM39 27l4-7 4 7-4 7Z"/>
-    </g>
-    <use href="#re-astro" fill="#fff0a6" transform="translate(51 9) scale(1.5)"/>
-  </symbol>
-</defs>
-<g class="re-observatorio" clip-path="url(#re-ventana)">
-  <path fill="url(#re-bruma)" d="M22 22h156v90H22Z"/>
-  <path fill="#ffedbf" opacity=".5" d="M30 66q8-6 22-3l5-1q9-2 13 2h8l7 3H30Zm96 5q6-4 15-3 5-4 18-1l8 4Z"/>
-  <g fill="#ffefbd" class="re-astros">
-    <use href="#re-astro" transform="translate(73 44) scale(.75)"/>
-    <use href="#re-astro" transform="translate(138 52) scale(.9)"/>
-    <path d="M50 55h2v2h-2zm11-7h2v2h-2zm22-15h2v2h-2zm29-2h2v2h-2zm13 8h2v2h-2zm-6 10h2v2h-2zm36 13h2v2h-2z"/>
+<defs><clipPath id="re-ventana"><path d="M25 101V100a75 75 0 0 1 150 0v1Z"/></clipPath></defs>
+<g class="re-observatorio">
+  <g clip-path="url(#re-ventana)">
+    <g class="re-lente">${imagen('foto-red-mirador', 25, 25, 150, 76)}
+      <path class="re-astros" d="M64 40h.01M73 34h.01M94 31h.01M107 36h.01M118 30h.01M147 51h.01M156 66h.01"/></g>
   </g>
-  <path fill="#4d6682" d="m24 90 23-30 11 14 11-12 18 19 21-10 16 13 20-16 12 10 10-6 15 22v15H24Z"/>
-  <path fill="#ffdec3" d="M39 71 47 60l11 14-8-4-3 3-2-5Zm94 6 11-9 12 10-11-4-4 3-3-2Z"/>
-  <path fill="#225566" d="m20 80 34 8 12-7 27 12 22-8 14 5 22-10 39 14v14H20Z"/>
-  <g fill="#103643"><use href="#re-abetos" x="20" y="79"/><use href="#re-abetos" x="136" y="82"/></g>
-  <g class="re-lente">${imagen('oso-telescopio', 60, 32, 82, 71)}</g>
-  <path fill="#a55435" d="M21 96h160v12H21Z"/>
-  <path fill="#ffc077" d="M21 96h160v3H21Z"/>
-  <path stroke="#693837" stroke-width="4" stroke-dasharray="4 13" d="M25 104h150"/>
+  ${imagen('red-arco', 0, 0, 200, 112)}
 </g>`;
 
+/**
+ * Pone las fotos del aro y del arco en su sitio, bajo el trazo de hoy. `pinta` copia el dato en las máscaras y se llama cada vez que cambia.
+ * @param {HTMLElement} red
+ */
+export function encender(red) {
+  const aro = red.querySelector('.red-reloj'), arco = red.querySelector('.red-arco > svg');
+  aro.insertAdjacentHTML('afterbegin', imagen('red-aro', 0, 0, 120, 120) + copia('va') + encendida('va', 'red-aro-luz', 120, 120));
+  arco.querySelector('.ra-pista').insertAdjacentHTML('beforebegin', copia('eras') + encendida('eras', 'red-arco-eras', 200, 112) + copia('era') + encendida('era', 'red-arco-oro', 200, 112));
+  const pares = [['va', '.rr-va'], ['eras', '.ra-va'], ['era', '.ra-era']].map(([de, s]) => [red.querySelector(`[data-copia="${de}"]`), red.querySelector(s)]);
+  // El aro es un círculo y el arco, un trazo: la copia, siempre un trazo.
+  const pinta = () => {
+    for (const [a, de] of pares) {
+      for (const k of DATOS) if (de.hasAttribute(k)) a.setAttribute(k, de.getAttribute(k));
+      if (de.tagName === 'circle') a.setAttribute('d', 'M110 60A50 50 0 0 1 10 60A50 50 0 0 1 110 60');
+    }
+  };
+  pinta();
+  red.toggleAttribute('data-fotos', true);
+  return pinta;
+}
 
-/** El astro de la hora, dentro del aro del último bloque: el sol o la luna con la fase de esa noche (red.js: `luzDelAnden`). */
+/** El astro de la hora, dentro del aro del último bloque: el sol o la luna, con la cara encendida de esa noche (red.js: `luzDelAnden`). */
 export const sierra = `<svg viewBox="-60 -60 120 120" aria-hidden="true" focusable="false">
-  <g class="re-sol"><circle r="38" opacity=".3"/><circle r="25"/></g>
-  <g class="re-luna"><circle r="38" fill="#ffe8aa" opacity=".1"/><g id="re-fase" transform="scale(1.36)"><circle r="19" fill="#fff5ca"/></g></g>
+  <g class="re-sol"><circle r="40" opacity=".3"/>${imagen('red-sol', -34.3, -34.3, 68.6, 68.6)}</g>
+  <g class="re-luna"><circle r="40" fill="#ffe8aa" opacity=".1"/>
+    <mask id="re-cara" class="re-mascara" maskUnits="userSpaceOnUse" x="-36" y="-36" width="72" height="72"><g id="re-fase" transform="scale(1.58)"><circle class="astro" r="19"/></g></mask>
+    <g class="re-penumbra">${imagen('red-luna', -34.3, -34.3, 68.6, 68.6)}</g><g mask="url(#re-cara)">${imagen('red-luna', -34.3, -34.3, 68.6, 68.6)}<circle class="re-cobre" r="30"/></g></g>
 </svg>`;
 
 /** La locomotora con su humo. El maquinista va aparte para que salude al llegar un bloque. */
@@ -90,7 +70,7 @@ function vagones(pts) {
   return grupos.map(({ x, carga }) => {
     const n = carga.length;
     return `<g class="re-grupo" transform="translate(${x} 0)">
-      ${carga.some((p) => p.ultimo) ? '<circle class="rh-vivo" cx="0" cy="31" r="11.5"/>' : ''}
+      ${carga.some((p) => p.ultimo) ? '<ellipse class="rh-vivo" fill="url(#re-brillo)" cx="0" cy="33" rx="31" ry="19"/>' : ''}
       ${carga.map((p, i) => `<use href="#re-${p.ultimo ? 'bronce' : 'piedra'}" data-i="${p.i}"${p.ultimo ? ' class="rh-ultimo"' : ''} x="-21" y="${17 - (n > 1 ? 4 * (1 - i / (n - 1)) : 0)}" width="42" height="28"/>`).join('')}
       <rect class="re-borde" x="-21" y="17" width="42" height="28" rx="7"/>
       ${n > 1 ? `<g class="re-cuantos"><circle cy="10" r="9.5"/><text y="15.5" text-anchor="middle">${n}</text></g>` : ''}
@@ -99,10 +79,10 @@ function vagones(pts) {
 }
 
 export function viaducto(pts, latido) {
-  return `<defs>${['piedra', 'bronce'].map((k) => `<symbol id="re-${k}" viewBox="0 0 60 40">${imagen(`foto-tren-${k}-dia`, 0, 0, 60, 40)}</symbol>`).join('')}</defs>
+  return `<defs>${['piedra', 'bronce'].map((k) => `<symbol id="re-${k}" viewBox="0 0 60 40">${imagen(`foto-tren-${k}-dia`, 0, 0, 60, 40)}</symbol>`).join('')}
+    <radialGradient id="re-brillo"><stop offset=".35" stop-color="#ffc34d" stop-opacity=".75"/><stop offset="1" stop-color="#ffc34d" stop-opacity="0"/></radialGradient></defs>
   <g class="re-puente">
-    <path class="re-traviesas" d="M8 46.5H352"/>
-    <path class="re-riel" d="M4 43.4H356"/>
+    ${imagen('red-via', 0, 37.5, 360, 20)}
     <path class="rh-latido" transform="translate(18 53)" d="${latido}"/>
   </g>
   ${vagones(pts)}`;

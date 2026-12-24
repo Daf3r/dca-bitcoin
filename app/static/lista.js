@@ -341,6 +341,7 @@ export function pintarLista() {
     }
     $('ver-todas').hidden = $('ver-antes').hidden = true;
     pintarFranja([], saltarA);
+    aLaBodega([]);
     $('l-ctl').hidden = true;
     $('l-col').hidden = true;
     previas = null;
@@ -376,6 +377,7 @@ export function pintarLista() {
   const filas = vistos.slice(F.inicio, F.limite);
   const porMes = F.orden === 'recientes' || F.orden === 'antiguas';
   pintarFranja(controles && porMes ? vistos : [], saltarA);
+  aLaBodega(porMes ? vistos : [], resalte?.clave);
   $('l-col').textContent = precioVigente() ? 'desde entonces' : 'al último precio';
   $('l-col').hidden = !(S.precio && filas.some((m) => m.tipo === 'compra')); // «desde entonces»: solo si alguna fila lleva su porcentaje
   const porCompra = piedritasPorCompra(S.piedritas);
@@ -420,6 +422,17 @@ export function pintarLista() {
   seguirMeses();
   pintarEstadoTx();
   verificarTx();
+}
+
+/** (Campamento 492) La bodega se pide la primera vez que hay algo que guardar en ella. Si no llega, la lista sigue igual. */
+let bodega = null, paraBodega = null;
+function aLaBodega(...lo) {
+  paraBodega = lo;
+  if (bodega) return bodega.pintarBodega(...lo);
+  // Mientras llega se ve la repisa vacía, que ya guarda su sitio: así la lista no da un salto.
+  const caja = $('bodega');
+  caja.hidden = !lo[0].some((m) => m.tipo !== 'traslado');
+  if (!caja.hidden) import('./bodega.js').then((m) => { bodega = m; m.pintarBodega(...paraBodega); }, () => { caja.hidden = true; });
 }
 
 /** (Campamento 475) La franja lleva a un mes: primero se pinta lo que falte (nunca el libro entero) y después se va a su cabecera. */

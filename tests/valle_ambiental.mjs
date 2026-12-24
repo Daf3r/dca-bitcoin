@@ -1,5 +1,5 @@
 // 453 · El Modo ambiental con el valle en 3D: se monta encima del dibujo, no enseña ni pide un solo dato del libro, se pausa de verdad y vuelve
-// al dibujo si se bajan los efectos. La tele se queda con el dibujo.
+// al dibujo si se bajan los efectos. La tele de la sala, también.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
@@ -49,12 +49,12 @@ try {
   await p.waitForTimeout(2200);
   await p.evaluate(() => { window.tarde = 0; });
   assert.equal(await p.evaluate(() => window.trazos), parado, 'en pausa la tarjeta gráfica descansa');
-  await pulsa('am-luz');
-  await p.waitForFunction((n) => window.trazos > n, parado);
-  await p.waitForTimeout(5500);
+  // Aunque el primer cuadro tarde más de lo que la luz tiene para verse, como en un equipo muy ocupado.
+  await p.evaluate(() => { window.tarde = 3300; document.getElementById('am-luz').click(); setTimeout(() => { window.tarde = 0; }, 3000); });
+  await p.waitForFunction((n) => window.trazos > n, parado, { timeout: 40_000 });
+  // Y se vuelve a parar cuando la luz terminó de cambiar: cinco segundos seguidos sin pintar. Por software tarda lo que tarden sus cuadros.
+  await p.waitForFunction(() => { const v = window; if (v.trazos !== v.cuenta) { v.cuenta = v.trazos; v.desde = performance.now(); } return performance.now() - v.desde > 5000; }, null, { polling: 200 });
   const otra = await p.evaluate(() => window.trazos);
-  await p.waitForTimeout(1200);
-  assert.equal(await p.evaluate(() => window.trazos), otra);
   await pulsa('am-pausa');
   await p.waitForFunction((n) => window.trazos > n, otra);
   // Con menos efectos vuelve el dibujo, con su lupa y sus juegos.
@@ -63,8 +63,8 @@ try {
   assert.ok(await p.evaluate(() => document.getElementById('am-lente').offsetWidth > 0));
   assert.deepEqual(pedidos.filter((r) => r.startsWith('/api/')), [], 'el paisaje no consulta el libro');
   await cerrar();
-  // En la tele, el dibujo: ahí no siempre hay con qué mover el 3D.
-  const tele = await pagina(b, srv.url, { width: 640, height: 360, dia: '2026-12-22', hora: 12, config: { tresd: '3d' } });
+  // En la tele, igual (499): donde no hay con qué mover el 3D o se eligió el dibujo, el dibujo. Con tarjeta la mira arranque_3d.
+  const tele = await pagina(b, srv.url, { width: 640, height: 360, dia: '2026-12-22', hora: 12, config: { tresd: '2d' } });
   await tele.p.goto(`${srv.url}/ambiente/tv`, { waitUntil: 'load' });
   await tele.p.waitForSelector('#montana svg');
   await tele.p.waitForTimeout(1500);

@@ -1,0 +1,6 @@
+[
+{"nombre":"bodega","osos":[{"quien":"cartero","x":64,"y":-347,"z":44,"ry":-0.1,"t":1.2,"pose":{"saluda":1,"brazo":1}}],"vista":{"an":480,"al":700,"x":0,"y":0,"d":2200,"sube":0.05,"lente":18.08,"k":2,"linea":0.0008,"lugar":[{"que":"mueble","y":-228}],"alcance":2.6,"faroles":1}},
+{"nombre":"saquito-0","osos":[],"vista":{"an":96,"al":88,"x":0,"y":36.5,"d":1400,"sube":0.1,"lente":3.6,"k":6,"lugar":[{"que":"saquito","con":[0]}]}},
+{"nombre":"saquito-1","osos":[],"vista":{"an":96,"al":88,"x":0,"y":36.5,"d":1400,"sube":0.1,"lente":3.6,"k":6,"lugar":[{"que":"saquito","con":[1]}]}},
+{"nombre":"saquito-2","osos":[],"vista":{"an":96,"al":88,"x":0,"y":36.5,"d":1400,"sube":0.1,"lente":3.6,"k":6,"lugar":[{"que":"saquito","con":[2]}]}}
+]

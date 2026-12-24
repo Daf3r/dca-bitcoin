@@ -5,6 +5,8 @@ El mapa completo de la documentación: qué cuenta cada archivo y cuándo leerlo
 Los documentos son historia: cuando un campamento posterior cambió algo, manda lo más reciente. **«D»** = tiene un bloque «Decidido … no se vuelve a preguntar».
 
 **Por tema (léelos antes de tocar esa parte)**
+- [docs/ESTADO.md](ESTADO.md): **por aquí se empieza**: qué quedó listo, qué se decidió, qué falta y qué sigue, en una página.
+- [docs/todo-en-3d.md](todo-en-3d.md): la lista de todo lo que pasó del dibujo SVG al 3D, y lo que se queda en SVG con su motivo.
 - [docs/escena.md](escena.md): **antes de tocar la escena** (montaña, cielo, valle, pueblo, capas, celebración, la tele): por dónde leer y las reglas de arte, con enlaces.
 - [docs/proxima-version.md](proxima-version.md): **lo siguiente**, en el orden que eligió el dueño el 23 dic 2026: que los ositos caminen de una escena a otra, un solo estilo en Gráficos, sonido por escena, la tele y el uso real.
 - [docs/valle-3d-guiones.md](valle-3d-guiones.md): **los guiones del valle en 3D**, momento por momento: cuándo sale, quién está, qué hace, su luz, en qué archivo se cambia y qué se le puede mejorar. **Antes de tocar o añadir una escena en 3D**; cada momento nuevo lleva ahí su ficha.
@@ -151,5 +153,14 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [489-los-letreros-del-camino.md](campamentos/489-los-letreros-del-camino.md): **un letrero de madera por cada etapa pasada**, junto al sendero del valle en 3D: cuáles se ponen, dónde caben, desde dónde se miran y el paseo de uno en uno en «Recorrer el valle».
 - [490-el-valle-mas-ligero.md](campamentos/490-el-valle-mas-ligero.md): **el valle en 3D en un monitor de 240 Hz**: qué pesa, cómo se dibuja la mitad sin quitar nada, las sombras guardadas y la página que mide una gráfica.
 - [491-el-pronostico-con-el-valle.md](campamentos/491-el-pronostico-con-el-valle.md): **el pronóstico del Diario**: el Diario enseña una foto del pueblo con el mismo tiempo que anuncia; ocho pronósticos, ocho fotos.
+- [492-la-bodega.md](campamentos/492-la-bodega.md): **la bodega de Movimientos**: una repisa por mes y un saquito por compra; el mueble al lado de la lista en el monitor, las repisas que se deslizan en el teléfono, y cómo se sacan sus fotos.
+- [493-la-galeria-en-3d.md](campamentos/493-la-galeria-en-3d.md): **la Galería del valle sobre fotos del valle en 3D**: las seis láminas y sus talleres, dónde va cada dato en cada foto, cómo se rehacen las fotos y qué hay que volver a medir si se mueve una cámara.
+- [494-metas-y-pueblo-en-3d.md](campamentos/494-metas-y-pueblo-en-3d.md): **las cumbres, el mapa de metas y «El pueblo» en fotos del valle en 3D**: una foto por etapa, cómo se arma cada vista del pueblo por capas, cómo se rehace una y qué se quitó.
+- [495-el-modo-tv-en-3d.md](campamentos/495-el-modo-tv-en-3d.md): **el modo TV con el valle en 3D**: tarjetas que no tapan la montaña, el paseo de la cámara y qué se prestan `tv.js` y el valle.
+- [496-los-objetos-de-las-tarjetas.md](campamentos/496-los-objetos-de-las-tarjetas.md): **los objetos pequeños de las tarjetas**, modelados: la hoja `piezas.webp`, cómo se usa (`.pz`) y cómo se añade uno.
+- [498-sellos-anuario-y-calendario-en-3d.md](campamentos/498-sellos-anuario-y-calendario-en-3d.md): **los sellos, el Anuario, las postales por fecha y el calendario de fiestas en 3D**: qué lista hace cada foto, el orden de cada lámina y qué sigue siendo tinta.
+- [499-el-valle-en-3d-de-entrada.md](campamentos/499-el-valle-en-3d-de-entrada.md): **el 3D encendido de entrada**: quién lo ve, su foto mientras llega, la entrada, los iconos y cómo se prueba.
+- [500-lo-que-quedaba-dibujado.md](campamentos/500-lo-que-quedaba-dibujado.md): **los últimos dibujos**: los refugios por dentro, el cielo de hoy, la postal de la invitación y el mapa de bolsillo.
+- [501-doomsday-en-3d.md](campamentos/501-doomsday-en-3d.md): **«Doomsday» en el valle en 3D**: el portal, la torre y el castillo, y su foto para los fondos y la tele.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

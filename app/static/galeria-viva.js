@@ -1,7 +1,8 @@
 // Los talleres trabajan sobre un dibujo ya agrupado. No guardan estados
 // en el libro ni en el aparato. Al regresar solo entregan un índice.
 import { entero, fechaCorta, fechasDeMes } from './lib.js';
-import { arbol, cielo, piedras, telar, semanaEnTelar, corte, campanas } from './arte-taller.js';
+import { arbol, campanas, cielo, corte, ESTACIONES, fotoDelCielo, imagen, piedras, semanaEnTelar, telar } from './arte-taller.js';
+import { estacionDe } from './arte-viajes.js';
 import { emblemaHistoria } from './arte-historia.js';
 import { destelloRio } from './arte-piedras.js';
 import { R } from './estado.js';
@@ -25,7 +26,7 @@ export function explorar(vista, obra, elegido, ancla, volver) {
   d.setAttribute('aria-describedby','dv-guia');
   d.innerHTML = `<div class="dv-cab"><div><span class="dv-k">Galería del valle</span><h2 id="dv-nombre"></h2></div>
     <button type="button" id="dv-cerrar" autofocus aria-label="Cerrar taller"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="m3 3 12 12M15 3 3 15"/></svg></button></div>
-    <div id="dv-escena"><svg viewBox="0 0 360 224" aria-hidden="true" focusable="false"></svg></div>
+    <div id="dv-escena"><svg viewBox="0 0 640 480" aria-hidden="true" focusable="false"></svg></div>
     <div id="dv-mesa">
       <section id="dv-ficha" aria-live="polite" aria-atomic="true"><span class="dv-k" id="dv-periodo"></span>
         <strong id="dv-grande"></strong><span id="dv-cifra"></span></section>
@@ -47,7 +48,9 @@ export function explorar(vista, obra, elegido, ancla, volver) {
     el('grande').textContent = grande;
     el('cifra').textContent = cifra;
   };
+  // La foto de la escena se queda puesta mientras cambia el dibujo de encima.
   const pintar = dibujo => { svg.innerHTML = dibujo; };
+  const escena = cual => { svg.setAttribute('class','foto foto-gal-'+cual+(svg.classList.contains('dv-tactil')?' dv-tactil':'')); };
   const boton = (id,texto,accion,grupo='acciones') => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -157,7 +160,7 @@ export function explorar(vista, obra, elegido, ancla, volver) {
     el('nombre').textContent = nombre;
     el('guia').textContent = guia;
   };
-  talleres[vista]({obra,lista:obra.lista,elegido,ancla,titulo,anunciar,pintar,boton,opciones,campo,toque,obraOriginal,el,svg,
+  talleres[vista]({obra,lista:obra.lista,elegido,ancla,titulo,anunciar,pintar,escena,boton,opciones,campo,toque,obraOriginal,el,svg,
     alPausar:f=>{ pausa = f; }});
   document.body.append(d);
   document.addEventListener('visibilitychange',suspender);
@@ -199,6 +202,8 @@ function semilla(ui) {
     const origen = meses.findIndex(m=>m.mes===ui.ancla.slice(0,7));
     if (origen>=0) i=origen;
   }
+  // Las cuatro estaciones, pedidas de antemano: al recorrer los meses no parpadea ninguna.
+  for (const e of ESTACIONES) new Image().src = imagen('foto-gal-'+e);
   const pico = meses.reduce((a,b)=>a.comprados>=b.comprados?a:b);
   ui.titulo('El árbol de las estaciones','La copa gana ramas cada mes con compras. Los frutos dorados son extras, hasta doce por mes.');
   const actualizar = ui.campo('mes','Mes',meses.length,j=>{ parar(); ir(j); });
@@ -208,7 +213,9 @@ function semilla(ui) {
   function ir(j) {
     i = j;
     const m = meses[i], vivos = actividad[i];
-    ui.pintar(arbol(m,(i+1)/meses.length,vivos/activos));
+    const estacion = estacionDe(m.mes);
+    ui.escena(estacion);
+    ui.pintar(arbol(m,estacion,(i+1)/meses.length,vivos/activos));
     actualizar(i,m.nombre);
     ui.anunciar(cuenta(m.nCompras)+' en el mes',sats(m.comprados),`${vivos} de ${i+1} meses con compras · ${m.nExtras} extra en este mes`);
     ui.obraOriginal(i,'Ver este mes en la cámara',m);
@@ -224,17 +231,17 @@ function proyectarCielo(puntos) {
     n:puntos.length, aumento:true,
     dibujar(i,zoom) {
       const [x,y]=puntos[i];
-      const marco=zoom ? `${tope(x-90,181)} ${tope(y-56,113)} 180 112` : '0 0 360 224';
-      const arte=cielo(puntos,indices,i).replaceAll('id="dv-','id="pt-').replaceAll('url(#dv-','url(#pt-');
-      return { titulo:'Un cielo propio',svg:`<svg viewBox="${marco}" focusable="false">${arte}</svg>` };
+      const marco=zoom ? `${tope(x-160,321)} ${tope(y-120,241)} 320 240` : '0 0 640 480';
+      return { titulo:'Un cielo propio',svg:`<svg viewBox="${marco}" focusable="false">${cielo(puntos,indices,i,true)}</svg>` };
     },
   });
 }
 
 function trazar(ui) {
   const {lista,elegido} = ui;
-  // Historia ya dimensiona la espiral. El taller solo traduce el círculo al cielo horizontal.
-  const puntos = lista.map(e=>[Math.round(172+(e.x-.5)*291),Math.round(85+(e.y-.5)*135),e.mag]);
+  // Historia ya dimensiona la espiral. El taller solo traduce el círculo al cielo de la foto, por encima de la cumbre.
+  const puntos = lista.map(e=>[Math.round(320+(e.x-.5)*540),Math.round(122+(e.y-.5)*196),e.mag]);
+  ui.escena('cielo');
   let i = Math.max(0,elegido);
   const dibujo = elegido<0?[]:[i];
   const brillantes = lista.slice().sort((a,b)=>b.sats-a.sats).slice(0,7).map(x=>x.i).sort((a,b)=>a-b);
@@ -249,17 +256,18 @@ function trazar(ui) {
   ui.boton('brillo','Más brillantes',()=>{ dibujo.splice(0,dibujo.length,...brillantes); i=dibujo.at(-1); pintar(); });
   const limpiar = ui.boton('limpiar','Borrar trazo',()=>{ dibujo.length=0; pintar(); });
   const tv = ui.boton('tv','Ver en TV',()=>proyectarCielo(dibujo.map(j=>[puntos[j][0],puntos[j][1],.5])));
-  const postal = ui.boton('postal','Guardar cielo sin cifras',()=>{
-    const dibujoPlano = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 224" width="1800" height="1120">${cielo(puntos,dibujo,i,true)}</svg>`;
-    const url = URL.createObjectURL(new Blob([dibujoPlano],{type:'image/svg+xml'}));
+  const postal = ui.boton('postal','Guardar cielo sin cifras',async()=>{
+    const datos = await fotoDelCielo(puntos,dibujo.slice());
+    if (!datos) return;
+    const url = URL.createObjectURL(datos);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'cielo-del-valle.svg';
+    a.download = 'cielo-del-valle.jpg';
     a.click();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   });
   ui.toque(({x,y})=>{
-    let menor = 24**2, j = -1;
+    let menor = 42**2, j = -1;
     puntos.forEach(([a,b],k)=>{ const d=(a-x)**2+(b-y)**2; if (d<menor) { menor=d; j=k; } });
     if (j<0) return;
     i=j;
@@ -295,9 +303,9 @@ function apilar(ui) {
   const quitar = ui.boton('quitar','Quitar piedra',()=>{ parar(); ir(i-1); });
   poner.hidden = quitar.hidden = lista.length===1;
   const {sitios}=ui.obra;
+  ui.escena('piedras');
   ui.pintar(piedras(lista,sitios));
   const piezas=Array.from(ui.svg.querySelectorAll('.rio-canto'));
-  const reflejos=ui.svg.querySelectorAll('.rio-espejo');
   const cima=ui.svg.querySelector('.rio-marca');
   let anterior;
   ui.toque((_,objetivo)=>{
@@ -313,11 +321,8 @@ function apilar(ui) {
     const desde=anterior==null?0:Math.min(i,anterior)+1;
     const hasta=anterior==null?lista.length-1:Math.max(i,anterior);
     for(let t=desde;t<=hasta;t++) {
-      for(const parte of [piezas[t],reflejos[t]]) {
-        if (!parte) continue;
-        if (t<=i) parte.removeAttribute('display');
-        else parte.setAttribute('display','none');
-      }
+      if (t<=i) piezas[t].removeAttribute('display');
+      else piezas[t].setAttribute('display','none');
     }
     if (anterior!=null) piezas[anterior].firstElementChild.classList.remove('dv-cae');
     if (anterior==null || i>anterior) piezas[i].firstElementChild.classList.add('dv-cae');
@@ -339,6 +344,7 @@ function tejer(ui) {
   const tramos = ui.obra.grupos.filter(t=>t.tipo==='racha');
   const mejor = tramos.reduce((a,b)=>a.b-a.a>=b.b-b.a?a:b);
   let i;
+  ui.escena('telar h-manta');
   ui.titulo('El hilo dorado','El hilo une semanas seguidas con compras. Toca un rombo para ver su racha o una raya para visitar una pausa.');
   const actualizar = ui.campo('semana','Semana',lista.length,ir);
   // Se puede tejer también cuando el libro solo tiene una racha.
@@ -403,6 +409,7 @@ function compararMeses(ui) {
   const solo = lista.length===1;
   const cero = {nombre:'Inicio',comprados:0,vendidos:0,satsExtra:0,saldoFin:0};
   const variables = ['comprados','vendidos','saldoFin'];
+  ui.escena('muelles');
   ui.titulo(solo?'El primer muelle':'Entre dos muelles','');
   const marcar = ui.opciones('Qué comparar',['Compras','Ventas','Saldo'],j=>{ modo=j; pintar(); });
   const desde = ui.campo('izquierda','Izquierda',lista.length,j=>{ a=j; pintar(); });
@@ -433,6 +440,7 @@ function dueto(ui) {
   const notas = lista.map(n=>({precio:n.paso,sats:max===min?6:Math.round(12*(n.sats-min)/(max-min))}));
   let a = Math.max(0,elegido), b = Math.min(lista.length-1,a+7), voz = 2;
   let detener = null;
+  ui.escena('atril h-partitura');
   ui.titulo('Eco del valle','El oro canta el precio de BTC. El turquesa responde con los sats. En Eco oyes ambas voces por turnos.');
   const marcar = ui.opciones('Melodía',['Precio','Sats','Eco'],j=>{ voz=j; pintar(); });
   const desde = ui.campo('inicio','Desde',lista.length,j=>{ a=j; b=Math.min(a+15,Math.max(a,b)); pintar(); });

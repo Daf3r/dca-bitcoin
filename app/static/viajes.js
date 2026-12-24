@@ -1,6 +1,6 @@
 // Cierres civiles compartidos por el río, la cámara y sus talleres.
 // R.items contiene las salidas, incluidos gastos y comisiones, ya normalizadas.
-import {entero,estratosMes,fechasDeMes,fechaLarga,satsEn,tituloMes} from './lib.js';
+import {altitud,entero,escalaMontana,estratosMes,fechaCorta,fechasDeMes,fechaLarga,satsEn,tituloMes} from './lib.js';
 
 export function cierresDelViaje(items,hoy) {
   const vigentes=items.filter(c=>c.fecha<=hoy);
@@ -30,7 +30,13 @@ export function textoCamara(desde,hasta,{antes,despues,cambio}) {
 export function textoRio(meses) {
   if(!meses.length)return 'El viaje empieza con la primera compra.';
   const inicio=tituloMes(meses[0].mes),fin=tituloMes(meses.at(-1).mes);
-  return (meses.length===1?inicio:`${inicio} a ${fin}`)+'. Cada farol señala un mes. La luz más grande indica el mes elegido.';
+  return (meses.length===1?inicio:`${inicio} a ${fin}`)+'. Cada farol es un mes y brilla más cuanto más se compró. La canoa está en el mes elegido.';
+}
+
+/** Lo que enseña cada mitad de la cámara: la fecha y a qué altura de la montaña de hoy llegaba el saldo (la misma escala de la escena). */
+function diasDeLaCamara(items,desde,hasta) {
+  const escala=escalaMontana(satsEn(items,'9999-12-31'),3);
+  return [desde,hasta].map(fecha=>({fecha,alto:altitud(satsEn(items,fecha),escala),dice:fechaCorta(fecha)+' '+fecha.slice(0,4)}));
 }
 
 // Solo el paisaje visible necesita el módulo de ilustraciones. La reserva
@@ -78,7 +84,7 @@ export function viajeDe(vista,items,hoy,{tele,galeria}) {
   return {
     tipo:'camara',lista,p,desde,hasta:hoy,corte:50,preparar,
     desc:textoCamara(desde,hoy,comparar(hoy)),
-    montar:(caja,i)=>pintarEscena(caja,a=>a.camaraTiempo(comparar(lista[i]?.hasta??hoy).cambio,{p})),
+    montar:(caja,i)=>pintarEscena(caja,a=>a.camaraTiempo(diasDeLaCamara(items,desde,lista[i]?.hasta??hoy),{p})),
     detalle:i=>textoCamara(desde,lista[i].hasta,comparar(lista[i].hasta)),
   };
 }
@@ -86,8 +92,6 @@ export function viajeDe(vista,items,hoy,{tele,galeria}) {
 const id=nombre=>document.getElementById('dh-'+nombre);
 export function disponerViaje(tipo) {
   const fig=id('objeto'), camara=tipo==='camara', rio=tipo==='rio';
-  const hilos=tipo==='constelacion'||tipo==='manta';
-  fig.toggleAttribute('data-hilos',hilos);
   if(camara||rio)fig.dataset.viaje=tipo;
   else delete fig.dataset.viaje;
   id('viaje').hidden=!camara&&!rio;
@@ -104,18 +108,15 @@ export function disponerViaje(tipo) {
   } else if (campo.parentElement===id('cortina')) {
     fig.querySelector('.dh-pista').append(campo);
   }
-  // Primero los datos y los controles, después el taller complementario.
-  if(camara||rio||hilos)id('desc').before(id('taller'),id('aviso'));
-  else if(id('taller').parentElement===fig)fig.querySelector('.dh-obra').append(id('taller'),id('aviso'));
 }
 
 export function moverCorte(d,valor) {
   d.corte=valor;
-  const x=+(5.6*valor).toFixed(2);
+  const x=+(6.4*valor).toFixed(2);
   id('lienzo').querySelector('.rv-corte')?.setAttribute('width',String(x));
-  id('lienzo').querySelector('.rv-linde')?.setAttribute('d',`M${x} 0V440`);
+  id('lienzo').querySelector('.rv-linde')?.setAttribute('d',`M${x} 0V480`);
   id('cortina').style.setProperty('--division',valor+'%');
-  id('recorrer').setAttribute('aria-valuetext',`${valor}% de día, ${100-valor}% de noche`);
+  id('recorrer').setAttribute('aria-valuetext',`${valor}% del ${fechaLarga(d.desde)}, ${100-valor}% del ${fechaLarga(d.hasta)}`);
 }
 
 export function pintarComparacion(d,items) {
@@ -130,10 +131,11 @@ export function pintarComparacion(d,items) {
   hasta.previousElementSibling.textContent=fechaLarga(d.hasta);
   const saldos=compararFechas(items,d.desde,d.hasta);
   const sentido=Math.sign(saldos.cambio);
-  // Solo cambia la topografía cuando cambia el sentido del recorrido.
-  if(d.sentido!==sentido){
-    d.sentido=sentido;
-    pintarEscena(id('lienzo'),a=>a.camaraTiempo(sentido,{p:d.p,corte:d.corte}));
+  // La escena se repinta solo si cambia una de las dos fechas, no al mover la raya.
+  const fechas=d.desde+d.hasta;
+  if(d.fechas!==fechas){
+    d.fechas=fechas;
+    pintarEscena(id('lienzo'),a=>a.camaraTiempo(diasDeLaCamara(items,d.desde,d.hasta),{p:d.p,corte:d.corte}));
   }
   id('antes').textContent=cantidadSats(saldos.antes);
   id('despues').textContent=cantidadSats(saldos.despues);
@@ -141,9 +143,9 @@ export function pintarComparacion(d,items) {
   id('diferencia').querySelector('strong').textContent=diferenciaSats(saldos.cambio);
   const detalle=textoCamara(d.desde,d.hasta,saldos);
   id('detalle').textContent=detalle;
-  id('desc').textContent='De día a noche en la montaña. '+detalle;
+  id('desc').textContent='La misma montaña en dos fechas. '+detalle;
   const campo=id('recorrer');
-  campo.setAttribute('aria-label','Deslizar entre día y noche');
+  campo.setAttribute('aria-label','Deslizar entre las dos fechas');
   campo.max='100';
   campo.value=String(d.corte);
   moverCorte(d,d.corte);
@@ -167,8 +169,11 @@ export function pintarMes(d,i) {
 }
 
 export function encenderMes(d,i) {
-  // La barca mantiene la palada aunque se elija otro puerto.
+  // La canoa cambia de muelle; el agua y el vaivén siguen a su ritmo.
   const caja=id('lienzo'), muelles=caja.querySelector('.rv-muelles');
   if(!muelles)d.montar(caja,i);
-  else muelles.innerHTML=arte.lucesDelRio(d.lista,i,d.p);
+  else {
+    muelles.innerHTML=arte.lucesDelRio(d.lista,i,d.p);
+    caja.querySelector('.rv-barca').innerHTML=arte.canoa(d.lista[i]);
+  }
 }

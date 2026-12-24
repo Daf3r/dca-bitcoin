@@ -9,14 +9,11 @@ const srv = await servidor('anio');
 const ESPERA = 5000;
 try {
   const abre = async (op = {}, solas = String(ESPERA / 60000), tresd = true) => {
-    const x = await pagina(b, srv.url, { width: 1280, height: 720, hora: '10', dia: '2026-12-23', hoy: '2026-12-23', ...op });
+    const x = await pagina(b, srv.url, { width: 1280, height: 720, hora: '10', dia: '2026-12-23', hoy: '2026-12-23', ...op, config: { ...(tresd ? { tresd: '3d' } : {}), ...op.config } });
     const dicho = [];
     x.p.on('console', (m) => { if (['warning', 'error'].includes(m.type())) dicho.push(m.text().slice(0, 200)); });
     x.p.setDefaultTimeout(60000);
-    await x.p.addInitScript(({ solas, tresd }) => {
-      if (solas !== null) localStorage.setItem('libro.solas', solas);
-      if (tresd) localStorage.setItem('libro.tresd', '3d');
-    }, { solas, tresd });
+    await x.p.addInitScript((solas) => { if (solas !== null) localStorage.setItem('libro.solas', solas); }, solas);
     await x.abrir();
     // El valle en 3D tarda en montarse en una máquina sin tarjeta y ocupada: se espera más, y si no llega se dice qué contó la página.
     if (tresd && (op.efectos ?? 'todos') === 'todos') await x.p.waitForFunction(() => document.documentElement.hasAttribute('data-tresd'), null, { timeout: 150_000, polling: 250 }).catch((e) => { throw new Error(`el valle en 3D no llegó: ${dicho.join(' · ') || 'la página no avisó de nada'}`, { cause: e }); });

@@ -90,7 +90,7 @@ try {
         const lectura=await p.textContent('#dh-detalle');
         await campo.press('ArrowRight');
         assert.equal(await campo.inputValue(),'51');
-        assert.match(await campo.getAttribute('aria-valuetext'),/^51% de día, 49% de noche$/);
+        assert.match(await campo.getAttribute('aria-valuetext'),/^51% del \d+ [a-z]{3} \d{4}, 49% del \d+ [a-z]{3} \d{4}$/);
         assert.equal(await p.textContent('#dh-detalle'),lectura);
         await p.fill('#dh-hasta',await p.inputValue('#dh-desde'));
         assert.equal(await p.innerText('#dh-diferencia strong'),'0 sats');

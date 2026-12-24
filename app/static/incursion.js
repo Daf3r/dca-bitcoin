@@ -68,14 +68,6 @@ function cielo(W,H,sy,techo,ancho,via) {
   </g>`;
 }
 
-// La lámina de TV y la montaña usan el mismo SVG, incluidos los gradientes.
-export function horizonteIncursion() {
-  return {
-    cielo:cielo(960,540,100,0,true,0),
-    torre:baxter(),castillo:latveria(),
-  };
-}
-
 function pintar(host, plano) {
   for (const g of host.querySelectorAll('.in-cosmos,.in-orillas')) g.remove();
   if (!plano || !host.hasAttribute('data-incursion')) return;
@@ -108,6 +100,7 @@ export function prepararIncursion(host, boton, mostrar, plano) {
     boton.setAttribute('aria-pressed',String(enCurso));
     boton.querySelector('b').textContent=enCurso?'Volver al valle habitual':'Activar Doomsday';
     pintar(host,plano);
+    window.dispatchEvent(new Event('libro:incursion')); // el valle en 3D la lleva a su manera (paisaje-3d.js)
   };
   aplicar();
   host.addEventListener('libro:relieve',e=>{
