@@ -15,12 +15,13 @@ import { clima } from './clima.js';
 import { daLaHora, huellas, nevada, relojDeTorre, vaho } from './detalles.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
 import { cofreEnterrado, FUERA } from './cofre.js';
-import { letrasDeEscuela } from './escuela.js';
+import { BASE, ESCUELA, letrasDeEscuela, PARED, PISO_E } from './escuela.js';
 import { familia } from './familia.js';
 import { LISTAS, mezclaHoras, luzDelPaso } from './horas.js';
 import { incursion } from './incursion.js';
 import { vidaDelAgua } from './laguna.js';
 import { lejania } from './lejania.js';
+import { MIRADOR_OBRA } from './cuadrilla.js';
 import { MIRADOR } from './fogata.js';
 import { fugaces, mirador } from './geminidas.js';
 import { LAMPARAS, mate, U } from './materiales.js';
@@ -31,10 +32,16 @@ import { guardaSombras } from './sombras.js';
 import { enElCable, ESTACION, teleferico } from './teleferico.js';
 import { temporada } from './temporada.js';
 import { AGUA, altura, camino, enCamino, enLargo, largos, mallaTerreno, PARADAS, rellanos } from './terreno.js';
+import { estacion, MIRADOR_ANDEN } from './forasteros.js';
+import { MIRADOR_BARQUITOS } from './barquitos.js';
 import { tren, viaducto } from './tren.js';
 import { papelillos } from './enseres-ano.js';
 import { DIARIO } from './guiones.js';
 import { MOMENTO, momentos } from './momentos.js';
+import { hayCirco } from './camina.js';
+import { circo, MIRADOR_CIRCO } from './circo.js';
+import { huerto, MIRADOR_HUERTO } from './huerto.js';
+import { solar } from './obra.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
 import { calidad } from './osos.js';
 import { acompana, chispas, PIE, salida } from './pelicula.js';
@@ -86,15 +93,15 @@ export async function montar(lienzo, op) {
   e.add(pue, aula.malla, cofre.grupo);
   await espera();
   const via = viaducto(), tr = tren(), lag = vidaDelAgua(), osos = vida(), gente = familia(osos, pue.userData.casas);
-  e.add(via, tr, lag, osos.grupo, halos([via.userData.farol], '#ffb04a', 0.6));
+  e.add(via, tr, lag, osos.grupo, halos([via.userData.farol, ...via.userData.focos], '#ffb04a', 0.6));
   await espera();
   const altoPunto = { value: 900 }, rel0 = relojDeTorre(), nev = nevada(altoPunto, Object.fromEntries(osos.todos.map((s) => [s.quien, s]))), vah = vaho(osos.todos), hue = huellas(camino);
   // (511) Quien sube con «Tú», (512) la acampada de la noche en que se llega a una meta y sus zetas.
   const yo = osos.todos.find((s) => s.quien === 'tu'), compa = companero(yo), zzz = zetas();
   sinEspejo(nev, vah, hue, compa.grupo);
   e.add(rel0, nev, vah, hue, compa.grupo, zzz);
-  const vis = visitas(osos), tel = teleferico(), epo = temporada(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
-  e.add(vis.grupo, tel, epo.grupo);
+  const vis = visitas(osos), tel = teleferico(), epo = temporada(), bib = solar(), hue2 = huerto(), cir = circo(), est = estacion(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
+  e.add(vis.grupo, tel, epo.grupo, bib.grupo, hue2.grupo, cir.grupo, est.grupo);
   op.alArmar?.({ e, osos, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
   sinEspejo(pue, osos.grupo, tel, ref.vidrio, ...veg.userData.menudo);
   const lago = agua(16, 16);
@@ -321,7 +328,7 @@ export async function montar(lienzo, op) {
     const unidad = Math.abs(enPantalla(tu.p, 4, 0)[0] - enPantalla(tu.p)[0]) / 4;
     // Lo que no debe pisar, en la pantalla: el centro y medio ancho y medio alto en metros. «Tú» y su rótulo, los refugios, sus banderas y sus cifras.
     const cerca = [[enPantalla(tu.p, 0, 4.4), 3.6, 4.6], [enPantalla(tu.p, 6.2, 3.1), 2.2, 1], ...[['cabana', 0, 2, 4, 2.6], ['torre', 0, 3, 2.6, 3], ['cumbre', 0, 2, 4, 3], ['osos', 0, 2.4, 6, 3.6], ['cabana', 5.6, 6, 1.8, 1.4], ['torre', 4.4, 8, 1.8, 1.4], ['cumbre', -1, 6.6, 1.8, 1.4]].map(([k, a, b, w, h]) => [enPantalla(rellanos[k], a, b), w, h]),
-      [proyecta('c100k'), 2.6, 0.9], [proyecta('c1M'), 1.8, 0.9], [enPantalla(ESTACION, 0, 3), 4.4, 5], ...mas];
+      [proyecta('c100k'), 2.6, 0.9], [proyecta('c1M'), 1.8, 0.9], [enPantalla(ESTACION, 0, 3), 4.4, 5], [enPantalla(new T.Vector3(ESCUELA[0], PISO_E, ESCUELA[1]), 0, 3), 4.8, 3.8], [enPantalla(new T.Vector3(PARED[0], BASE, PARED[1]), 0, 1.7), 4, 2.4], ...mas];
     // Los árboles que quedan más cerca de la cámara: ninguno debe taparla.
     const copas = veg.userData.troncos.map(([x, y, z, t]) => {
       const p = new T.Vector3(x, y, z), [px, py] = enPantalla(p);
@@ -415,7 +422,11 @@ export async function montar(lienzo, op) {
   };
   /** Qué toca en la plaza: la fiesta de una meta manda; luego lo del calendario, y si es un día cualquiera, lo del precio. */
   /** Los momentos que ya llenan la plaza: esos días los faroles se encienden sin ronda. */
-  const EN_GRANDE = new Set(['meta', 'posada', 'cena', 'misa', 'doce', 'finde', 'desfile', 'farolitos', 'antorcha', 'calabiuza', 'velitas', 'boda', 'aniversario', 'cine', 'baile', 'plaza', 'musicos', 'fotografo', 'retrato', 'fogata', 'heroe']);
+  const EN_GRANDE = new Set(['meta', 'posada', 'cena', 'misa', 'doce', 'finde', 'desfile', 'farolitos', 'antorcha', 'calabiuza', 'velitas', 'boda', 'aniversario', 'cine', 'baile', 'plaza', 'musicos', 'fotografo', 'retrato', 'fogata', 'inaugura', 'heroe']);
+  /** Los momentos que se van de la plaza a otro sitio, y desde dónde se miran. */
+  const AFUERA = { fogata: MIRADOR, obra: MIRADOR_OBRA, inaugura: MIRADOR_OBRA, cosecha: MIRADOR_HUERTO, siembra: MIRADOR_HUERTO, carpa: MIRADOR_CIRCO, ensayo: MIRADOR_CIRCO, funcion: MIRADOR_CIRCO, anden: MIRADOR_ANDEN, barquitos: MIRADOR_BARQUITOS,
+    mide: () => ({ p: [14.7, 12.1, 100], o: [14.3, 8.6, 77], fov: 24 }), pinta: () => ({ p: [22.6, 11.8, 93.5], o: [23.1, 8.4, 71], fov: 23 }),
+    pizarra: () => (as < 1 ? { p: [-35.8, 6.4, 120], o: [-35.8, 2.7, 101], fov: 18 } : { p: [-36.1, 6.4, 122], o: [-36.3, 2.7, 101], fov: 28 }), capsula: () => (as < 1 ? { p: [-37.2, 9.4, 134], o: [-37, 2.3, 99.5], fov: 16.4 } : { p: [-37.4, 6, 117.5], o: [-37.2, 2.5, 99], fov: 33 }) };
   const momentoDe = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
   function ponDia(d) {
     const antes = momentoDe(dia), antesPlata = dia.plata;
@@ -427,7 +438,7 @@ export async function montar(lienzo, op) {
     }
     // (570, 571) Los oseznos, de la talla que tienen ese día; en la escuela, sus rayitas y el mural de este año.
     osos.crecen(dia.hoy ?? '2026-12-24');
-    aula.pon(dia.hoy ?? '2026-12-24', dia.hora ?? 12, dia.visita);
+    aula.pon(dia.hoy ?? '2026-12-24', dia.hora ?? 12, dia.vinieron);
     veg.userData.florece(dia.flor);
     osos.vistelo(dia.traje);
     gente.pon(dia.familia);
@@ -443,11 +454,11 @@ export async function montar(lienzo, op) {
       ajustaNav();
     }
     if (mom) {
-      mom.pon(momento, d.apie ? false : d.deUna || FOTO || !cuadro || reposo.matches, dia.meta || (momento === 'retrato' ? String(dia.anio ?? '') : momento === 'cumple' ? dia.sopla ?? '' : ''), dia.navidad); // `apie`: también en una foto (los videos)
+      mom.pon(momento, d.apie ? false : d.deUna || FOTO || !cuadro || reposo.matches, dia.meta || (momento === 'retrato' ? String(dia.anio ?? '') : momento === 'cumple' ? dia.sopla ?? '' : momento === 'obra' ? String(dia.obra ?? 0) : /^(cosecha|reparte)$/.test(momento) ? String(dia.huerto?.mes ?? 2) : dia.visita && /^(clases|pupusas|fresca)$/.test(momento) ? 'visita' : ''), dia.navidad); // `apie`: también en una foto (los videos)
       mom.ponDias(dia.navidad ? dia : {});
     }
-    // Si se está mirando la plaza y el pueblo se va al prado o a la escuela (o vuelve), la cámara lo sigue.
-    if (antes !== momento && cuadro && !FOTO && [antes, momento].some((x) => SEVAN[x]) && cual === 'plaza' && !libre) ve('plaza', 2.2);
+    // Si se está mirando la plaza y el pueblo se va a otro lado (al prado, a la obra, a la escuela) o vuelve, la cámara lo sigue.
+    if (antes !== momento && AFUERA[antes] !== AFUERA[momento] && cual === 'plaza' && !libre && cuadro && !FOTO) ve('plaza', 2.2);
     if (nav) {
       nav.visible = Boolean(dia.navidad);
       nav.regalos.visible = Boolean(dia.regalos);
@@ -471,6 +482,10 @@ export async function montar(lienzo, op) {
     if (epo.enFaena) delMuelle.visible = true;
     epo.pon(dia.temporada);
     if (epo.enFaena) delMuelle.visible = false;
+    if (bib.pon(dia.obra)) sinEspejo(bib.grupo);
+    if (hue2.pon(dia.huerto)) sinEspejo(hue2.grupo);
+    if (cir.pon(dia.circo)) sinEspejo(cir.grupo);
+    hayCirco(Boolean(dia.circo));
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
     if (FOTO || !cuadro) U.uSeca.value = dia.seca ?? 0;
     if (FOTO && d.huellas !== undefined) pisadas(enCamino(d.huellas, campos).s, tu.s, false, -20);
@@ -641,7 +656,6 @@ export async function montar(lienzo, op) {
   }
   const cu = rellanos.cumbre;
   let cualAviso = 0;
-  const SEVAN = { fogata: () => MIRADOR, mide: () => ({ p: [-8.9, 6.2, 102], o: [-9.2, 3.2, 80], fov: 23 }), pinta: () => ({ p: [-1.7, 6.2, 102], o: [-1.7, 3.2, 80], fov: 23 }), pizarra: () => (as < 1 ? { p: [-35.8, 6.4, 120], o: [-35.8, 2.7, 101], fov: 18 } : { p: [-36.1, 6.4, 122], o: [-36.3, 2.7, 101], fov: 28 }), capsula: () => (as < 1 ? { p: [-37.2, 9.4, 134], o: [-37, 2.3, 99.5], fov: 16.4 } : { p: [-37.4, 6, 117.5], o: [-37.2, 2.5, 99], fov: 33 }) };
   const VISTAS = {
     // (532) La noche de las Gemínidas los tres están en el prado: se mira por encima de ellos, hacia el cielo.
     get cumbre() {
@@ -668,11 +682,11 @@ export async function montar(lienzo, op) {
       }));
       return { ...lados.reduce((a, b) => (b.c < a.c ? b : a)), o };
     },
-    // Los viernes por la noche el pueblo está en el prado, y a veces en el patio de la escuela: la vista de la plaza se va con ellos.
-    get plaza() { return SEVAN[momentoDe(dia)]?.() ?? { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
+    // Los viernes por la noche el pueblo está en el prado, y otros días en la obra o en la escuela: la vista de la plaza se va con ellos.
+    get plaza() { const v = AFUERA[momentoDe(dia)]; return (typeof v === 'function' ? v() : v) ?? { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
     milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
     // (570) La escuela y su mural, a la altura de los ojos de quien llega.
-    escuela: { p: [-4.4, 6.4, 103], o: [-5.2, 3.3, 80], fov: 24 },
+    escuela: { p: [20, 12.3, 100], o: [19.2, 9.1, 77], fov: 24 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
     tren: { p: [-70, 15, 70], o: [-60, 6.3, 30], fov: 40 },
     // (483) Una franja muy ancha y baja: la plaza a la izquierda y, hasta donde quepa, el sendero, el río y el muelle.
@@ -903,7 +917,10 @@ export async function montar(lienzo, op) {
       nav.doce.visible = f.value > 0;
     }
     if (mundos?.grupo.visible) mundos.mueve(reloj);
+    // (543) El tren se para cuando trae visitas; `ini`, a qué segundo del día.
+    const rato = dia.visita?.anden ? ((op.doce ? op.doce() : (dia.doce ?? dia.visita.ini) + reloj) - dia.visita.ini + 43200) % 86400 - 43200 : null, y = tr.userData.para(reloj, rato, FOTO || !cuadro);
     tr.userData.mueve(reloj);
+    if (est.mueve(reloj, y, dia.visita?.anden === 'sale', tr.userData.vagon)) sinEspejo(est.grupo);
     nadan += (Number(Boolean(mom?.nada)) - nadan) * (FOTO || !cuadro ? 1 : Math.min(1, dt * 0.35));
     lag.userData.mueve(reloj, nadan);
     tel.userData.mueve(reloj, FOTO ? 0 : dt, dia.teleferico !== false);

@@ -1,4 +1,4 @@
-// (570) La escuela, en la loma: entre el pueblo y la primera vuelta del sendero. En el marco de la puerta van las rayitas de lo que crecen los
+// (570) La escuela, en lo plano de la loma: entre la primera vuelta del sendero y el río. En el marco de la puerta van las rayitas de lo que crecen los
 // oseznos (app/static/escuela-3d.js) y, al lado, la pared que pintan entre todos (mural.js). Lo quieto se funde con el pueblo (pueblo.js), y todo lo que va
 // escrito o pintado sale de un solo lienzo: una llamada de dibujo.
 import * as T from 'three';
@@ -12,13 +12,13 @@ import { obra, semilla } from './util.js';
 
 const { PI, cos, sin } = Math, CAL = '#fdf3dd', AZUL = '#3f86c6', AZULO = '#2c649e', ORO = '#e2a63c', MADO = '#5d331d', TABLA = '#f0d9a8', HIERRO = '#22323f';
 /** Dónde está y hacia dónde mira; `PISO_E`, el piso de la entrada. El frente queda en z local `FRENTE`. */
-export const ESCUELA = [-9.4, 78.4, 0.05], PISO_E = 0.86, FRENTE = 2.95, MARCO = 1.02;
+export const ESCUELA = [14.8, 75.4, 0.02], PISO_E = 6.78, FRENTE = 2.95, MARCO = 1.02;
 /** La pared del mural: el centro, el giro y la altura del suelo. */
-export const PARED = [-0.7, 79.3, -0.07], BASE = 1.4;
+export const PARED = [23.4, 70, -0.08], BASE = 6.62;
 /** Lo que ocupan la escuela, su patio y la pared: ahí no crece nada alto. `alto` también cuida que nada las tape desde la portada. */
-export const enEscuela = (x, z, r = 0, alto = false) => x > -14.4 - r && x < 3.9 + r && z > 74.6 - r && z < (alto ? 95 : 85) + r;
+export const enEscuela = (x, z, r = 0, alto = false) => x > 9.8 - r && x < 28.6 + r && z > 67.4 - r && z < (alto ? 95 : 82.6) + r;
 /** Las losas de la entrada: entre ellas no sale pasto. */
-export const enLosas = (x, z) => Math.abs(x + 9.05) < 1.15 && z > 82.6 && z < 89.4;
+export const enLosas = (x, z) => Math.abs(x - 14.95) < 1.15 && z > 79.6 && z < 86.2;
 /** De un punto de la escuela (local) al valle. */
 export const deEscuela = (x, z) => { const [a, b, g] = ESCUELA; return [a + x * cos(g) + z * sin(g), b - x * sin(g) + z * cos(g)]; };
 

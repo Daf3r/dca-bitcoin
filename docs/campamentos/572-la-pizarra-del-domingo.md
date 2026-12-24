@@ -9,8 +9,8 @@ Lote 12, idea 53. Los domingos, de 16:30 a 17:45, la maestra saca la pizarra a l
 - Al tocar la plaza, la cámara se acerca a la pizarra y el cartel repite los tres renglones en texto normal: así también los lee un lector de pantalla.
 
 ## Cómo está hecho
-- `app/static/fechas-3d.js: pizarra` dice cuándo: domingo, en el rato que va del partido a las pupusas. Si hay fiesta, visita o cumpleaños, mandan ellos. Sale unos 37 domingos al año.
-- `app/static/semana-3d.js` escribe los renglones. Se pide solo cuando toca (`dia-3d.js: conPizarra`). Lo del pueblo sale del calendario: mira qué escenas hubo de lunes a domingo y escoge las dos más señaladas.
+- `app/static/fechas-3d.js: pizarra` dice cuándo: domingo, en el rato que va del partido a las pupusas. Si hay fiesta, visita o cumpleaños, mandan ellos. Sale unos 36 domingos al año.
+- `app/static/semana-3d.js` escribe los renglones. Se pide solo cuando toca (`dia-3d.js: conPizarra`). Lo del pueblo sale del calendario: mira qué escenas hubo de lunes a domingo y escoge las dos más señaladas. También cuenta lo del lote 13: el circo, la obra y la inauguración de la biblioteca, la cosecha y los barquitos.
 - Las compras solo entran desde `paisaje-3d.js`, que ya conocía el libro. No se calcula nada nuevo ni se guarda nada.
 - `valle3d/fuente/pizarra-domingo.js` es la escena. El texto es un lienzo que se vuelve a pintar solo si cambia lo que dice.
 

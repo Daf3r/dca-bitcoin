@@ -1,7 +1,7 @@
 // (572) La pizarra del domingo: la maestra cuenta la semana en tres renglones. Aquí se decide cuándo y qué dice. Lo del libro solo entra desde la
 // portada (paisaje-3d.js); en el Modo ambiental y en las visitas, los tres renglones son del pueblo.
 import { momentoSonoro } from './escenas-sonoras.js';
-import { momentoDelDia } from './fechas-3d.js';
+import { momentoEn } from './fechas-3d.js';
 import { entero, semana } from './lib.js';
 
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -9,11 +9,11 @@ const mas = (f, n) => new Date(Date.parse(`${f}T12:00:00Z`) + n * 864e5).toISOSt
 
 /** Lo que se recuerda de cada momento, de lo más señalado a lo de todas las semanas. @type {[string, string][]} */
 const CUENTA = [
-  ['boda', 'hubo boda'], ['doce', 'vimos los cohetes'], ['finde', 'comimos las doce uvas'], ['genesis', 'cumplió años el primer bloque'], ['moneda', 'fue el día de la moneda'], ['pizza', 'comimos las dos pizzas'], ['aniversario', 'bailamos un vals'],
+  ['boda', 'hubo boda'], ['inaugura', 'estrenamos la biblioteca'], ['doce', 'vimos los cohetes'], ['finde', 'comimos las doce uvas'], ['genesis', 'cumplió años el primer bloque'], ['moneda', 'fue el día de la moneda'], ['pizza', 'comimos las dos pizzas'], ['aniversario', 'bailamos un vals'],
   ['desfile', 'hubo desfile'], ['pinata', 'rompimos la piñata'], ['calabiuza', 'salió la calabiuza'], ['mananitas', 'cantamos las mañanitas'], ['cruz', 'adornamos la cruz'], ['padre', 'abrazamos al cartero'], ['difuntos', 'llevamos flores'],
-  ['mide', 'medimos a los oseznos'], ['pinta', 'pintamos el mural'], ['abuelos', 'hubo flores para la abuela'], ['maestro', 'hubo flores para la maestra'], ['amistad', 'repartimos abrazos'], ['lectura', 'leímos a la sombra'], ['arbol', 'sembramos un arbolito'],
+  ['mide', 'medimos a los oseznos'], ['funcion', 'fuimos al circo'], ['pinta', 'pintamos el mural'], ['abuelos', 'hubo flores para la abuela'], ['maestro', 'hubo flores para la maestra'], ['amistad', 'repartimos abrazos'], ['lectura', 'leímos a la sombra'], ['arbol', 'sembramos un arbolito'],
   ['cartas', 'hubo carta para todos'], ['musicos', 'hubo música en la plaza'], ['cine', 'hubo cine en la plaza'], ['telescopio', 'miramos las estrellas'], ['fotografo', 'vino el fotógrafo'], ['globos', 'vino el de los globos'], ['paletero', 'vino el paletero'],
-  ['ramos', 'trenzamos las palmas'], ['baile', 'bailamos en la plaza'], ['atolada', 'hubo atol de elote'], ['posada', 'salimos de posada'], ['fogata', 'asamos bombones'], ['charcos', 'saltamos charcos'], ['mejenga', 'hubo partido'], ['mercado', 'hubo mercado'], ['cafe', 'secamos el café'],
+  ['cosecha', 'cosechamos el huerto'], ['barquitos', 'echamos barquitos'], ['obra', 'trabajamos en la biblioteca'], ['ramos', 'trenzamos las palmas'], ['baile', 'bailamos en la plaza'], ['atolada', 'hubo atol de elote'], ['posada', 'salimos de posada'], ['fogata', 'asamos bombones'], ['charcos', 'saltamos charcos'], ['mejenga', 'hubo partido'], ['mercado', 'hubo mercado'], ['cafe', 'secamos el café'],
 ];
 /** Lo de todas las semanas: si no hubo más, se alterna con lo que dice `SIEMPRE`, para que la pizarra no repita. */
 const SEMANAL = /bombones|mercado|partido|café|charcos|atol/;
@@ -33,7 +33,7 @@ export function semanaDelPueblo(f, C) {
     const dia = mas(f, n);
     for (const h of HORAS) {
       if (n === 0 && h > 16.5) break;
-      const m = nombre(momentoSonoro({ turno: momentoDelDia(C.turno(dia, h), dia, h) }));
+      const m = nombre(momentoSonoro({ turno: momentoEn(C, dia, h, { tiempo: '' }) }));
       if (!paso.has(m)) paso.set(m, dia);
     }
   }

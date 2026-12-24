@@ -179,6 +179,8 @@ export function capsula({ pieza, lleva, hoy }, PISO) {
     return K;
   }
   /** Cada vuelta, la maestra lee un rato y, al terminar, aplauden. */
+  /** Enseña su sobre a un lado, a la altura del hombro: más arriba le rozaría el cachete. */
+  const ENSENA = { en: [51, 60, 27], dedos: [0.12, 0.72, 0.6], palma: [-0.3, -0.3, 0.9], polo: [54, 28, 0] };
   const lee = (u) => entre(u, 1.5, 2.6, 17.4, 18.6), fin = (u) => entre(u, 18.4, 19, 22.4, 23.4), palmas = (k, t, f) => [V.junta, V.abre, k * (0.24 + 0.24 * sin(t * 7.2 + f))];
   const oye = (l, f) => (t) => { const u = ciclo(t, VUELTA), a = ya(t) * fin(u); return { propio: true, manos: [palmas(a, t, f), palmas(a, t, f)], gira: 0.3 * l, baja: 0.16 - 0.12 * ya(t), mece: 0.35 * sin(t * 1.1 + f) + 0.5 * a * sin(t * 3.6 + f) }; };
   return () => {
@@ -191,7 +193,7 @@ export function capsula({ pieza, lleva, hoy }, PISO) {
         abuela: [-33.7, 98.6, -0.66, (t) => ({ propio: true, manos: [V.junta, { capas: [[V.pregon, 1], [V.vara, 0.12 + 0.06 * sin(t * 0.8)]] }], gira: -0.25, cielo: 0.08, mece: 0.25 * sin(t * 0.9) })],
         maestra: [-41.3, 100.4, 0.55, (t) => { const u = ciclo(t, VUELTA), q = ya(t), k = q * lee(u), mira = entre(u, 8.6, 9.3, 10.8, 11.6); return { propio: true, manos: [{ capas: [[V.junta, 1], [V.diario, q * (0.6 + 0.4 * k)]] }, { capas: [[V.junta, 1 - q], [V.diario, q]] }], baja: 0.34 * k * (1 - mira), gira: 0.12 * k * sin(t * 1.4) + 0.3 * mira, cielo: 0.1 * mira, mece: 0.3 * sin(t * 1.1) }; }],
         osezna: [-42.3, 104.3, 1.2, (t) => { const u = ciclo(t, VUELTA), a = ya(t) * fin(u); return { propio: true, manos: [palmas(a, t, 1), palmas(a, t, 1)], gira: 0.45, cielo: 0.16, brinca: a && u > 18.8 && u < 20 ? ((u - 18.8) % 0.6) / 0.6 : 0, mece: 0.4 * sin(t * 1.5) }; }],
-        osezno: [-34.0, 104.7, -1.05, (t) => { const u = ciclo(t, VUELTA), a = ya(t); return { propio: true, manos: [V.junta, { capas: [[V.junta, 1], [V.vaso, a], [V.pregon, 3 * a * fin(u)]] }], gira: -0.45, cielo: 0.12, brinca: !a && ciclo(t, 5) < 0.6 ? ciclo(t, 5) / 0.6 : 0, mece: 0.45 * sin(t * 1.7 + 1) }; }],
+        osezno: [-34.0, 104.7, -1.05, (t) => { const u = ciclo(t, VUELTA), a = ya(t); return { propio: true, manos: [V.junta, { capas: [[V.junta, 1], [V.vaso, a * (1 - fin(u))], [ENSENA, a * entre(u, 18.4, 20, 21.8, 23.4)]] }], gira: -0.45, cielo: 0.12, brinca: !a && ciclo(t, 5) < 0.6 ? ciclo(t, 5) / 0.6 : 0, mece: 0.45 * sin(t * 1.7 + 1) }; }],
         panadera: [-30.5, 101.7, -0.85, (t) => { const { manos: _m, ...h } = oye(-1, 2)(t); return h; }, { suyo: true }], // no suelta la canasta para aplaudir
       },
       saca: () => [c, d, pieza('hoyo', hoyo, HOYO[0], PISO, HOYO[1])],

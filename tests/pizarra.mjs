@@ -29,6 +29,8 @@ for (const f of domingos) {
 }
 assert.ok(vistas.size > 14, `se cuentan cosas distintas (${vistas.size})`);
 assert.ok(semanaDelPueblo('2027-01-17', C).includes('El viernes medimos a los oseznos'), 'lo que pasó en la escuela, con su día');
+for (const [f, x] of [['2027-01-17', 'El lunes fuimos al circo'], ['2027-02-21', 'trabajamos en la biblioteca'], ['2027-02-28', 'Hoy estrenamos la biblioteca']]) assert.ok(semanaDelPueblo(f, C).some((y) => y.endsWith(x)), `${f}: ${x} (lote 13)`);
+assert.ok(domingos.filter((f) => semanaDelPueblo(f, C).some((y) => y.endsWith('cosechamos el huerto'))).length > 12, 'y la cosecha del mes');
 assert.equal(renglonesDelPueblo('2026-10-04', C)[0], 'Semana del 28 de septiembre al 4 de octubre');
 assert.equal(renglonesDelPueblo('2027-03-07', C)[0], 'Semana del 1 al 7 de marzo');
 

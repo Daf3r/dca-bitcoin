@@ -1,7 +1,7 @@
 // Las fechas que solo tienen escena en el valle en 3D (valle3d/fuente/guiones.js): el dibujo de siempre no las cuenta y `cielo.js` no las
 // conoce. Una línea cada una: de qué día a qué día (MM-DD), de qué hora a qué hora, y el momento. Lo cuenta docs/valle-3d-guiones.md.
+import { turnoDelCirco, turnoDelHuerto, turnoDeObra, turnoDeVisita } from './en-el-pueblo.js';
 import { seMide, sePinta } from './escuela-3d.js';
-
 /** @type {[string, string, number, number, string][]} */
 const FECHAS = [
   ['01-03', '01-03', 8, 22, 'genesis'], // el primer bloque de Bitcoin (2009)
@@ -25,7 +25,7 @@ const cafe = (md, h) => md >= '01-15' && md <= '02-28' && Number(md.slice(3)) % 
 /** El momento de una fecha (AAAA-MM-DD) y una hora (decimal), o ''. */
 export function fechaEspecial(f, h) {
   const md = f.slice(5), x = FECHAS.find(([a, b, h0, h1]) => md >= a && md <= b && h >= h0 && h < h1);
-  return x ? x[4] : cafe(md, h) ? 'cafe' : '';
+  return x ? x[4] : turnoDeVisita(f, h) || (cafe(md, h) ? 'cafe' : '');
 }
 /** (570, 571) Lo del patio de la escuela: el día que se miden los oseznos y, una vez al mes, el del mural. */
 const patio = (f, h) => (seMide(f, h) ? 'mide' : sePinta(f, h) ? 'pinta' : '');
@@ -34,6 +34,8 @@ const LLUEVE = { llovizna: 0.4, lluvia: 0.7, aguacero: 1 };
 const MANDA = /^(tp-lluvia|tp-charcos|vi-|sr-|ss-|sg-|m10-|p1[457]-|ag-|n1-|d-|i12-|nb-|f31-|n25-|e[16]-|desfile$)/;
 /** La foto de fin de año (valle3d/fuente/foto-ano.js): el 31, ya vestidos de estreno y con la última luz de la tarde. */
 export const FOTO = 15.5;
+/** (545) Al escampar, primero los charcos; desde las seis y cinco, los barquitos de papel en la quebrada (valle3d/fuente/barquitos.js). */
+const BARQUITOS = 18 + 5 / 60;
 /** Los viernes por la noche, si no hay otra cosa, el pueblo enciende una fogata en el prado (valle3d/fuente/fogata.js). */
 const fogata = (turno, f) => turno === 'fresca' && new Date(`${f}T12:00:00Z`).getUTCDay() === 5;
 /** Los domingos, de la salida de misa al almuerzo, el osezno vende el periódico (valle3d/fuente/voceador.js). */
@@ -54,7 +56,16 @@ export const sinLuz = (es, h) => (!es || h < 20.5 || h >= 22 ? '' : h < 21.5 ? '
 /** Lo que se cuenta en la plaza: el turno de la app o, si no es de fiesta, el pastel de quien cumple hoy (de 15:00 a 21:00) o el momento de la fecha.
  * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js` @param {boolean} [plena] la noche más llena del mes
  * @param {string} [oscuras] lo de `sinLuz` @param {number} [carta] desde qué hora desentierran el cofre, si hoy se abre una carta (`cofre`) */
-export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '', plena = false, oscuras = '', carta = 0) => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : carta && h >= carta && h < 21 ? 'capsula' : cumple && h >= 15 && h < 21 ? 'cumple' : patio(f, h) || fechaEspecial(f, h) || (turno === 'fresca' && oscuras ? oscuras : fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : pizarra(turno, f, h) ? 'pizarra' : chubasco(turno, h, tiempo) ? 'chubasco' : serenata(turno, h, plena) ? 'luna' : canicula(turno, f, h, tiempo) ? 'canicula' : turno));
+export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '', plena = false, oscuras = '', carta = 0) => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : turno === 'tp-charcos' && h >= BARQUITOS ? 'barquitos' : MANDA.test(turno ?? '') ? turno : carta && h >= carta && h < 21 ? 'capsula' : cumple && h >= 15 && h < 21 ? 'cumple' : patio(f, h) || fechaEspecial(f, h) || turnoDeObra(f, h) || turnoDelCirco(f, h) || (turno === 'fresca' && oscuras ? oscuras : fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : pizarra(turno, f, h) ? 'pizarra' : chubasco(turno, h, tiempo) ? 'chubasco' : serenata(turno, h, plena) ? 'luna' : canicula(turno, f, h, tiempo) ? 'canicula' : turno));
+
+/** Si a esa hora los vecinos andan en lo de cualquier tarde: ahí cabe la cosecha del huerto (541). @param {any} C `window.libroCielo` @returns {(f: string, h: number) => boolean} */
+export const tardeLibre = (C) => (f, h) => momentoDelDia(C.turno(f, h), f, h) === 'vuelta';
+/** Lo mismo que `momentoDelDia`, con lo que necesita mirar otros días. Es lo que usan el valle y el viaje por el año. @param {any} C @param {string} f @param {number} h
+ * @param {{ turno?: string, cumple?: boolean, tiempo?: string, carta?: number }} [hoy] si ya se saben, los de ahora */
+export function momentoEn(C, f, h, { turno = C.turno(f, h), cumple = false, tiempo = C.tiempo(f, h).estado, carta = 0 } = {}) {
+  const m = momentoDelDia(turno, f, h, cumple, tiempo, C.plenilunio(f), sinLuz(C.apagon(f) && !cumple && !carta, h), carta);
+  return (m === 'vuelta' && turnoDelHuerto(f, h, tardeLibre(C))) || m;
+}
 
 /** (573) El cofre de la ceiba: una cinta por carta sellada, del color de quien la escribió, y desde qué hora se desentierra la que se abre hoy: a las cinco
  * de la tarde o, si alguien cumple años, a las seis, después del pastel (0: ninguna). La que se abrió pasadas las nueve de la noche espera al día siguiente.

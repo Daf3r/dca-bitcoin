@@ -7,7 +7,7 @@ const RATO = { portada: 45, plaza: 45, tu: 26, cumbre: 30, laguna: 32, milpa: 26
 const VECINO = { tu: ['cumbre'], cumbre: ['tu'], laguna: ['milpa'], milpa: ['laguna'] };
 /** Los momentos en que la plaza es lo que hay que ver. */
 export const FIESTA = new Set(['posada', 'cena', 'misa', 'finde', 'retrato', 'aniversario', 'doce', 'recalentado', 'ramos', 'mananitas', 'almuerzo', 'elotes', 'baile', 'plaza', 'antorcha', 'farolitos', 'desfile', 'pinata', 'dulces', 'velitas', 'boda', 'cine', 'telescopio', 'musicos',
-  'cumple', 'calabiuza', 'pizza', 'moneda', 'genesis', 'amistad', 'fogata', 'pupusas', 'mejenga', 'meta', 'luna', 'apagon', 'heroe']);
+  'cumple', 'calabiuza', 'pizza', 'moneda', 'genesis', 'amistad', 'fogata', 'inaugura', 'funcion', 'anden', 'sombreros', 'pupusas', 'mejenga', 'meta', 'luna', 'apagon', 'heroe']);
 /** Los momentos que pasan en el patio de la escuela. */
 const PATIO = new Set(['mide', 'pinta']);
 /** (534) Los momentos en que la gente está en la laguna, y cuánto merece verse. @type {Record<string, number>} */

@@ -128,7 +128,7 @@
     raiz.dataset.espera3d = '';
     // (506) El valle se va bajando desde ya, detrás de lo demás: antes no se pedía hasta tener la portada entera, y pesa.
     const v = new URL(document.currentScript.src).search;
-    for (const n of raiz.hasAttribute('data-solo-paisaje') ? ['valle-3d'] : ['valle-3d', 'paisaje-3d', 'dia-3d', 'fechas-3d']) {
+    for (const n of raiz.hasAttribute('data-solo-paisaje') ? ['valle-3d'] : ['valle-3d', 'paisaje-3d', 'dia-3d', 'fechas-3d', 'en-el-pueblo']) {
       document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: `/${n}.js${v}`, fetchPriority: 'low' }));
     }
   }

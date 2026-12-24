@@ -75,18 +75,18 @@ export function juntos({ cosas, lleva, extra }) {
   /** Primero se abrazan; después sube de un brinco, y cada tanto dan una vuelta con los brazos abiertos, como un avión. */
   const SUBE = 14, GIRA = 15;
   function enHombros([x, z], [abraza, seAbraza], alLado) {
-    const arriba = (t) => paso(SUBE, SUBE + 1.5, t), vuela = (t) => { const [u, k] = ciclo(t - SUBE - 4, GIRA); return k < 0 ? [0, 0] : [entre(u, 3.4, 4.4, 9.2, 10.4), paso(4, 10, u)]; };
+    const arriba = (t) => paso(SUBE, SUBE + 2.6, t), vuela = (t) => { const [u, k] = ciclo(t - SUBE - 4, GIRA); return k < 0 ? [0, 0] : [entre(u, 3.4, 4.4, 9.2, 10.4), paso(4, 10, u)]; };
     const rumbo = (t) => mezcla(0.16, 0.05, arriba(t)) + 2 * PI * vuela(t)[1], meneo = (t) => arriba(t) * 0.7 * sin(t * 1.7);
     return {
       lleva: (t, s) => {
-        const k = arriba(t), [a, v] = vuela(t), h = abraza(t, s), agacha = entre(t, SUBE - 0.9, SUBE - 0.1, SUBE + 0.4, SUBE + 1.3);
+        const k = arriba(t), [a, v] = vuela(t), h = abraza(t, s), agacha = entre(t, SUBE - 0.9, SUBE - 0.1, SUBE + 0.6, SUBE + 2.2);
         s.obj.position.set(x, PISO, z);
         s.obj.rotation.y = rumbo(t);
         const sujeta = (i) => ({ capas: [[Array.isArray(h.manos[i]) ? h.manos[i][1] : h.manos[i], 1 - k], [V.sube, k]] });
         return { ...h, manos: [sujeta(0), sujeta(1)], ladea: h.ladea * (1 - k), gira: h.gira * (1 - k), mece: mezcla(h.mece, meneo(t), k), baja: 0.6 * agacha, anda: 0.5 * a * (v > 0 && v < 1 ? 1 : 0), zanco: v * 4, cielo: 0.25 * k * (1 - a) };
       },
       monta: (t, s) => {
-        const k = arriba(t), h = seAbraza(t, s), kx = paso(0.3, 0.95, k), ky = paso(0, 0.7, k), [a] = vuela(t), r = rumbo(t), m = -0.05 * meneo(t) * k, g = s.crecio, A = 2.56 - 0.5 * (g - 1), d = 0.46 * g; // (570) según su talla
+        const k = arriba(t), h = seAbraza(t, s), kx = paso(0.42, 1, k), ky = paso(0, 0.8, k), [a] = vuela(t), r = rumbo(t), m = -0.05 * meneo(t) * k, g = s.crecio, A = 2.56 - 0.5 * (g - 1), d = 0.46 * g; // (570) según su talla
         const h0 = { x: x + alLado[0] * g, z: z + alLado[1] * g }, h1 = { x: x - sin(r) * d + cos(r) * m * 2.2, z: z - cos(r) * d - sin(r) * m * 2.2 };
         s.obj.position.set(mezcla(h0.x, h1.x, kx), PISO + A * ky + 0.45 * sin(PI * k), mezcla(h0.z, h1.z, kx));
         s.obj.rotation.set(0, mezcla(-0.2, r, kx), m, 'YXZ');

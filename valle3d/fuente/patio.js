@@ -58,7 +58,7 @@ export function patio({ pieza, lleva, hoy }) {
     // La regla sube parada, del lado de la maestra, y ya arriba se acuesta sobre la cabeza: así no le roza la cara a nadie.
     const PARADA = (p) => ({ ...p, en: [36, min(p.en[1], 88), 18], dedos: [0.12, 1, 0.1], palma: [1, -0.12, 0.05] });
     // Cuánto dura arriba la regla, dentro de los segundos que le tocan a cada uno.
-    const pone = (w) => entre(w, 1.6, 2.8, MIDE - 3.4, MIDE - 2.4), mitad = VUELTA / 2;
+    const pone = (w) => entre(w, 1.4, 3.2, MIDE - 3.9, MIDE - 2.2), mitad = VUELTA / 2;
     /** El que se mide: quieto y muy derecho; luego se aparta y mira su raya. El que espera, mira al otro. */
     const osito = (q, l, desde) => (t, s) => {
       const u = ciclo(t - desde, VUELTA), espera = [l * 3.1, FRENTE + 2.7], h = anda(s, u, VUELTA, [[0, 0.01, l * MARCO, Z1, 0], [MIDE, MIDE + 2.1, ...espera, -l * 2.3], [VUELTA - 2.2, VUELTA - 0.1, l * MARCO, Z1, 0]]);
@@ -98,8 +98,8 @@ export function patio({ pieza, lleva, hoy }) {
       return { propio: true, manos: m, cielo: 0.22 * da * max(0, sube), baja: 0.3 * moja + 0.34 * da * max(0, -sube), gira: 0.4 * -l * ve, mece: da * 0.7 * sin(t * 2.6 + f), ladea: 0.1 * l * ve };
     };
     const ella = osito('osezna', -1, 0), el = osito('osezno', 1, 4.4);
-    // En los meses de la orilla, la maestra va del otro lado: a la derecha no cabe sin taparlos.
-    const lado = c + 1.4 + 2.1 > 4.6 ? -1 : 1, [mx, mz] = en(c + lado * 3.5, LEJOS + 1.5), [bx, bz] = en(c, LEJOS);
+    // Del centro para allá, la maestra va del otro lado: a la derecha el suelo baja.
+    const lado = c > 0 ? -1 : 1, [mx, mz] = en(c + lado * 3.5, LEJOS + 1.5), [bx, bz] = en(c, LEJOS);
     return {
       luz: [px + c, BASE + 3.2, bz + 2.4, 8],
       estan: {
