@@ -9,6 +9,7 @@ import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
 import { detalles } from './detalle.js';
 import { gente } from './gente-orilla.js';
+import { isla } from './faro.js';
 import { faroles as delSendero } from './faroles.js';
 import { luces } from './luces.js';
 import { clima } from './clima.js';
@@ -98,6 +99,8 @@ export async function montar(lienzo, op) {
   e.add(ori.grupo);
   // (521) Quién más hay allá: los tres que bajan a saludar, la carpa de la noche en que se llega y quien sube con «Tú».
   const alla = gente(ori, osos, (o) => sombras?.olvida(o));
+  const far = isla(); // (550) el faro, en su isla
+  e.add(far.grupo);
   op.alArmar?.({ e, osos, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
   sinEspejo(pue, osos.grupo, tel, ref.vidrio, ...veg.userData.menudo);
   const lago = agua(16, 16);
@@ -330,6 +333,7 @@ export async function montar(lienzo, op) {
     }
     if (!dia.meta && !dia.navidad) osos.festeja(false);
     osos.abriga(Boolean(dia.navidad));
+    far.pon(Boolean(dia.navidad));
     tiempo.pon(dia.tiempo, FOTO || !cuadro);
     // Las mañanas de faena, quien pesca está en la milpa.
     if (epo.enFaena) delMuelle.visible = true;
@@ -1000,6 +1004,7 @@ export async function montar(lienzo, op) {
     const enOrilla = Boolean(paseo.d) && (cual === 'orilla' || (tP < 1 && saleDe === 'orilla'));
     if (ori.grupo.visible !== enOrilla) {
       ori.grupo.visible = enOrilla;
+      far.refleja(!enOrilla);
       lluviaE.layers.set(enOrilla ? 1 : 0); // desde allá no se reflejan en el lago: con la acampada en Navidad se pasaba de 320 llamadas
       abarca(enOrilla ? 'orilla' : 'valle');
       alumbra();
@@ -1049,6 +1054,7 @@ export async function montar(lienzo, op) {
     const via = inv.luces?.apagon ? U.uNoche.value * (1 - tiempo.hoy.gris) : 0;
     UC.uVia.value = deGolpe ? via : UC.uVia.value + tope(via - UC.uVia.value, -dt / 5, dt / 5);
     epo.mueve(reloj);
+    far.mueve(segundo(), reloj);
     if (mom) {
       mom.mueve(reloj);
       LAMPARAS[16].copy(mom.luz);
@@ -1226,6 +1232,8 @@ export async function montar(lienzo, op) {
       pide();
     },
     camina,
+    /** (551) Un bloque nuevo: el faro da un destello. */
+    destello() { if (reposo.matches) return; far.destella(reloj); pide(); },
     /** (521) Al final no se fue a la orilla: lo que «Tú» tenía por andar queda andado. */
     deja: cortaCaminata,
     /** (509) Otra lista de semanas: 1 con compra, 0 sin ella. */

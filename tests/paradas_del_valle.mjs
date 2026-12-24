@@ -121,7 +121,7 @@ async function album(p) {
   assert.equal(await p.locator('#dh-linea [data-postal]').count(),0);
   await lugares.first().press('Enter');
   await firma();
-  assert.match(await leer(),/Faro del lago/);
+  assert.match(await leer(),/Mirador del faro/);
   assert.equal(await p.isChecked('#ll-incluir'),false);
   await p.keyboard.press('Escape');
   await p.waitForFunction(()=>!document.querySelector('#ll-lamina canvas'));

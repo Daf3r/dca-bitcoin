@@ -101,9 +101,9 @@ export function vidaDelAgua() {
     b.position.set(mezcla(31.6, 27.6, nada) + Math.sin(t * 0.17) * mezcla(0.25, 0.08, nada), AGUA + 0.36 + Math.sin(t * 1.1) * 0.035, mezcla(97.2, 95.9, nada));
     b.rotation.set(Math.sin(t * 0.9) * 0.035, mezcla(0.32, 1.35, nada) + Math.sin(t * 0.21) * 0.08, Math.sin(t * 1.3) * 0.025);
     const u = (t * 0.0042 + 0.42) % 1;
-    ve.position.set(-150 + u * 105, AGUA + 0.62 + Math.sin(t * 0.8) * 0.06, -40 - Math.sin(u * 3.14) * 12);
+    ve.position.set(-235 + u * 185, AGUA + 0.74 + Math.sin(t * 0.8) * 0.06, -148 - Math.sin(u * 3.14) * 10); // (550) por detrás de la isla: no le tapa el faro a nadie
     ve.rotation.set(Math.sin(t * 0.7) * 0.03, 0, 0.03 + Math.sin(t * 0.5) * 0.02);
-    ve.scale.setScalar(Math.min(1, u * 12, (1 - u) * 12) * 1.25);
+    ve.scale.setScalar(Math.min(1, u * 12, (1 - u) * 12) * 1.5);
     // La mamá y sus patitos, en fila, dando la vuelta a la laguna.
     for (let i = 0; i < N; i++) {
       const ax = mezcla(3.4, RONDA.rx, nada), az2 = mezcla(1.75, RONDA.rz, nada), suelta = t * 0.085 - i * 0.24 - (i ? 0.08 : 0), a = nada ? mezcla(suelta, enRonda(t, 2.1 + 0.78 * i + (i ? 0.15 : 0)), nada) : suelta, px = mezcla(33.4, RONDA.x, nada) + Math.cos(a) * ax, pz = mezcla(94.4, RONDA.z, nada) + Math.sin(a) * az2, s = i ? 0.62 : 1.05;

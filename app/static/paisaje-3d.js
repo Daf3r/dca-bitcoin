@@ -296,6 +296,7 @@ new MutationObserver(() => { if (valle?.ligero) descansa(); }).observe(escena, {
 for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje', 'libro:incursion']) window.addEventListener(e, alDia);
 window.addEventListener('libro:dia', () => valle?.ponSemanas(listaDeFaroles())); // el lunes empieza otro farol
 window.addEventListener('libro:companero', ({ detail }) => valle?.ponCompanero(detail));
+document.addEventListener('libro:bloque', () => valle?.destello()); // (551) red.js: llegó un bloque
 $('m-fauna').addEventListener('visita', alDia);
 new ResizeObserver(() => { cuadro = 0; valle?.mide(); }).observe(host);
 document.addEventListener('pointermove', (e) => {

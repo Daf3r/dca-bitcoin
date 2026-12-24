@@ -54,6 +54,8 @@ export async function cargarRed() {
   if (redVigente(S.red?.configurado ? S.red : null, r) !== r) return;
   const actual = { estado: r.estado, altura: r.bloque?.altura ?? 0, ms };
   const toque = toqueDeBloque({ previa, actual, ultimoToque, puede: puedeTocar() });
+  // (551) El faro del valle da un destello con cada bloque que llega mientras se mira: es la misma cuenta, sin la espera de la campana.
+  if (toqueDeBloque({ previa, actual })) document.dispatchEvent(new Event('libro:bloque'));
   previa = actual;
   S.red = r;
   sinRespuesta = false;

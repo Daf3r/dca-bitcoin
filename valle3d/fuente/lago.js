@@ -1,4 +1,4 @@
-// (518) Los lugares del lago, la primera región de la orilla (orilla.js): el faro, el molino, el embarcadero, la isla de las garzas, el vado, las ninfas, el
+// (518) Los lugares del lago, la primera región de la orilla (orilla.js): el mirador del faro (550, mirador-faro.js), el molino, el embarcadero, la isla de las garzas, el vado, las ninfas, el
 // arco de las campanas y la gran escalinata. Cada uno es un objeto con lo suyo: `suelo` cambia el terreno, `haz` lo arma y lo demás dice dónde no crece nada.
 import * as T from 'three';
 import { roca } from './camino.js';
@@ -6,6 +6,7 @@ import { lamina } from './enseres-ano.js';
 import { TOMA } from './gestos.js';
 import { barca, velero } from './laguna.js';
 import * as L from './lugares.js';
+import { mirador } from './mirador-faro.js';
 import { P } from './plantas.js';
 import { follaje } from './pueblo.js';
 import { mezcla, Modelo, paso, ruido, semilla } from './util.js';
@@ -57,7 +58,7 @@ function garza(m, x, y, z, s, ry, que = 'quieta') {
 /** Luces de Navidad por `pts` (solo cuando toca). */
 const luces = (c, pts, cae = 0.14, cada = 0.36, k = 1) => c.luces(pts, cae, cada, k);
 
-/** El faro y el molino son los de la franja de siempre (lugares.js), con su suelo y su sendero. */
+/** El molino es el de la franja de siempre (lugares.js), con su suelo y su sendero. */
 function suyo(k, hacer, o) {
   const X = L.cx(k);
   return {
@@ -79,7 +80,6 @@ function suyo(k, hacer, o) {
     ...o,
   };
 }
-const faro = suyo(0, L.faro, { ramal: [-0.2, 1.4, 1.5], estorba: [[-0.9, -1.3, 2.9], [2.3, -0.7, 2.7]] });
 const molino = suyo(1, L.molino, {
   ramal: [-1.9, 2.6, -1.5], estorba: [[-0.8, -0.6, 3.7], [2.2, 1.2, 2.2], [-3.2, 2.1, 1.1], [3.4, 6, 1.4], [3.7, 8.6, 2.2], [4.6, 11, 1.6], [6, 15, 1.8], [7, 19, 2]],
   // El sendero cruza el arroyo por su puentecito.
@@ -293,4 +293,4 @@ const arco = {
 export const CAMPO = { carpa: [-4.9, 12.4], fuego: [-0.95, 12.1] };
 molino.campo = -1.8;
 vado.campo = -9;
-export const LUGARES = { faro, molino, embarcadero, garzas, vado, ninfas, arco, escalinata };
+export const LUGARES = { faro: mirador, molino, embarcadero, garzas, vado, ninfas, arco, escalinata };

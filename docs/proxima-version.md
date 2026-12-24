@@ -120,7 +120,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### La escena, con más rincones
 
 - **63. Las pestañas son lugares**. Al cambiar de pestaña, la cámara viaja a otro sitio del pueblo y ese sitio queda arriba. Así cada parte de la app tiene su propio lugar y no siempre la misma portada.
-- **64. La isla del faro**. Una islita en el lago con su faro y la casa del farero. De noche la luz da vueltas despacio y pasa por el agua, el puente y la falda de la montaña.
+- **64. La isla del faro** (hecha en el [550](campamentos/550-la-isla-del-faro.md)). Una islita en el lago con su faro y la casa del farero. De noche la luz da vueltas despacio y pasa por el agua, el puente y la falda de la montaña.
 - **65. La cueva detrás de la cascada**. La cascada esconde una entrada. Adentro hay cristales de colores, uno por cada campamento que alcanzaste, y el farolero te alumbra el camino.
 - **66. Nieve en la cumbre** (hecha en el [468](campamentos/468-detalles-vivos.md)). De diciembre a enero nieva allá arriba, solo arriba. Los tres hacen un muñeco, le prestan un gorro y se tiran bolas de nieve.
 - **67. Amanece con neblina** (hecha en el [468](campamentos/468-detalles-vivos.md)). Algunas mañanas de noviembre a enero el pueblo amanece entre neblina y asoman los tejados. Se va levantando sola mientras sube el sol.
@@ -141,7 +141,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **79. El reloj del precio**. Las últimas veinticuatro horas dadas la vuelta como un reloj. El color de fondo es el cielo de esa hora.
 - **80. La luna del halving**. Una luna que tarda cuatro años en llenarse. El día del halving sale llena sobre el lago y empieza otra vez.
 - **81. Todo de un vistazo en el monitor** (hecha en el [483](campamentos/483-todo-de-un-vistazo.md)). En una pantalla de 1920 hay espacio de sobra. Una vista para la PC con los cuatro gráficos juntos, sin deslizar, y el valle arriba como una franja. Al pasar por uno, los otros marcan el mismo día.
-- **82. El faro late con cada bloque**. Cuando la red mina un bloque nuevo, el faro del lago da un destello más fuerte. Es una forma tranquila de ver que Bitcoin sigue andando, sin números.
+- **82. El faro late con cada bloque** (hecha en el [551](campamentos/551-el-faro-late-con-cada-bloque.md)). Cuando la red mina un bloque nuevo, el faro del lago da un destello más fuerte. Es una forma tranquila de ver que Bitcoin sigue andando, sin números.
 
 ### Un Resumen que se siente en las manos
 
