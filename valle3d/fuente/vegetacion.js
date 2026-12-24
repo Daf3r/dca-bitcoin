@@ -267,10 +267,11 @@ export function vegetacion(franjas = 1) {
   for (const l of [pinos, cerca, ...arboles]) quita(l, 1, 4.6);
   for (const l of [matas, ...piedras, mag]) quita(l, 0.7, 1);
   for (const l of [hierbas, flores]) quita(l, -0.9, 0.3);
-  const pi = mate(), ho = hojasMate(), nor = hojasMate(), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), ho, l), franjas)), arbol = siembra(florido(), ho, [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
-  const menudo = [enFranjas(siembra(mata(), ho, matas), franjas), enFranjas(siembra(mata(true), ho, cafe, { ladeo: 0.4 }), franjas), siembra(maguey(), nor, mag)];
+  // (530) En la época seca el pasto se dora entero, las matas a medias y los árboles redondos un poco; los pinos y el cafetal siguen verdes.
+  const pi = mate(), ho = hojasMate(), nor = hojasMate(), pasto = hojasMate({ seco: 1 }), monte = hojasMate({ seco: 0.62 }), copa = hojasMate({ seco: 0.34 }), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), copa, l), franjas)), arbol = siembra(florido(), ho, [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
+  const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(mata(true), ho, cafe, { ladeo: 0.4 }), franjas), siembra(maguey(), nor, mag)];
   G.add(...menudo, enFranjas(siembra(pino(9), ho, pinos), franjas), enFranjas(siembra(pino(9), ho, cerca), franjas), ...copas, siembra(junco(), nor, juncos, { capa: 0 }), ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
-  const h = enFranjas(siembra(hierba(), nor, hierbas, { sombra: false, capa: 1 }), franjas), f = siembra(flor(), nor, flores, { sombra: false, capa: 1 });
+  const h = enFranjas(siembra(hierba(), pasto, hierbas, { sombra: false, capa: 1 }), franjas), f = siembra(flor(), nor, flores, { sombra: false, capa: 1 });
   G.add(h, f, arbol, suelo);
   let florea = '';
   /** Febrero en rosa y abril en rojo: el maquilishuat de la plaza y casi la mitad de los árboles redondos del valle. */

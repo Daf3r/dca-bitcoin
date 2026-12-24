@@ -251,6 +251,11 @@ Van después del ánimo del precio (`DIARIO` en `guiones.js`). Los domingos por 
 | `pupusas` | 18:00 a 20:00 | La panadera palmea la masa; el comal humea y todos esperan con su vaso | que coman |
 | `fresca` | 20:00 a 22:00 | Chocolate, plática y música; los oseznos persiguen luciérnagas y no alcanzan ninguna | sillas en las puertas |
 | `cuentos` | luna llena, 20:00 a 21:00 | La maestra lee entre velitas y los oseznos escuchan | sombras de manos en la pared |
+| `luna` | la noche más llena del mes, 22:00 a 23:30 | El músico no se va a dormir: toca despacio y la abuela, la maestra y el cartero se quedan a oírlo mirando la luna. El lago está de plata ([531](campamentos/531-luna-llena.md)) | que alguien baile solo; un tecolote que conteste |
+| `apagon` | una o dos noches al año, 20:30 a 21:30 | Se va la luz: candelas en el suelo y en la mano, y la cara al cielo. La maestra señala la Vía Láctea y el farolero va de poste en poste; con cada uno que prende, los oseznos brincan ([533](campamentos/533-la-noche-que-se-va-la-luz.md)) | sombras de manos en la pared; el gato que se asusta |
+| `heroe` | esa misma noche, 21:30 a 22:00 | Volvió la luz: el farolero, en medio, saluda y hace su reverencia, y los demás le aplauden | que lo suban en hombros |
+| `gloria` | el Sábado de Gloria, 7:00 a 16:00, y el Domingo de Pascua, 10:00 a 16:00 | El pueblo se va a la laguna: el osezno se tira del muelle, de bomba y de cabeza; la osezna flota en un pato de hule y los patitos la siguen; el farolero, en su llanta; sandía bajo las sombrillas, la maestra lee y el músico toca. El pescador reclama por el ruido y la abuela cuida la plaza ([534](campamentos/534-verano-en-la-laguna.md)) | una guerra de agua; que el pescador acabe tirándose también |
+| `canicula` | del 15 de julio al 15 de agosto, 14:00 a 17:00 | Lo mismo en chico: los oseznos, el farolero y la panadera con su sandía. En la plaza, cada quien en lo suyo | que un día vaya el cartero con todo y bolsa |
 | `noche` | 22:00 a 4:30 | Todos en casa. La abuela y la maestra conversan, el músico toca bajito y el cartero hace la ronda con su farolito | alguien que vuelva tarde a casa |
 | `mejenga` | algunos domingos, 15:00 | Partido con la pelota nueva; los mayores animan | porterías con mochilas |
 | `atolada` | julio y agosto, sábados, 16:00 | La olla de atol de elote y todos con su vaso | desgranar maíz |
@@ -359,10 +364,13 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 - Los sitios se buscan en el momento (`acampada.js`): nadie tapa a nadie y nadie se sale de la pantalla. Muy cerca de la cumbre los tres no bajan.
 - No quita ninguna fiesta de la plaza: pasa en la montaña.
 
+## La noche de las Gemínidas (532)
+| Cuándo | Quién | Qué hace | Qué podría crecer |
+|---|---|---|---|
+| 13 y 14 de diciembre, de 19:00 a 5:00 | El guía, el chiquitín y el de la camisita | Bajan al prado, se echan en una manta de cuadros y cuentan estrellas fugaces; con cada grande, uno la señala | que uno se quede dormido; que Constancia lleve la cuenta en su cuaderno |
+
 ## Lo que falta pasar al 3D
 | Qué | Su guion de hoy |
 |---|---|
-| La canícula de julio | [44](campamentos/44-lluvia-y-verano.md) |
 | Las historias de varios días y el viajero | [53c](campamentos/53c-historias-de-varios-dias.md), [55](campamentos/55-encuentros-raros.md) |
-| El sábado de Gloria en la laguna | [42](campamentos/42-las-fiestas-del-ano.md) |
 | La tele en vivo (hoy pasa fotos del valle; `/ambiente` ya es 3D) | [21b](campamentos/21b-tele-de-la-sala.md) |

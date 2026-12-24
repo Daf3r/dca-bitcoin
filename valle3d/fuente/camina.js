@@ -3,7 +3,7 @@
 // irá alguien dentro de seis segundos, y con eso nadie se topa con nadie y los que se cruzan se saludan.
 import { MUELLE, PUENTE } from './laguna.js';
 import { PISO, PLAZA } from './pueblo.js';
-import { altura } from './terreno.js';
+import { aLaguna, altura } from './terreno.js';
 import { mezcla, tope } from './util.js';
 
 const C = 0.5, X0 = -64, Z0 = 84, NX = 98, NZ = 66, CUERPO = 0.8, { hypot, max, min, sqrt, PI } = Math;
@@ -114,10 +114,14 @@ const recodo = (p, V) => {
   for (let i = 1; i < L.length; i++) { const [a, b] = L[i - 1], [c, d] = L[i], k = tope(((p[0] - a) * (c - a) + (p[1] - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)), l = hypot(p[0] - mezcla(a, c, k), p[1] - mezcla(b, d, k)); if (l < mejor - 0.01) { mejor = l; n = Math.min(k > 0.98 ? i : i - 1, L.length - 2); } }
   return n;
 };
+/** Quien se mete a la laguna entra por la orilla del prado, donde no hay barca ni patos. */
+const enAgua = ([x, z]) => Math.abs(z - 95.4) > 1.2 || x < 37 ? aLaguna(x, z) < -0.3 : false, VADO = [[35.9, 101.4]];
+/** La arena del poniente se alcanza rodeando la laguna, sin pasar por el muelle. */
+const alPoniente = ([x, z]) => x > 22 && x < 33 && z < 98 && !enAgua([x, z]);
 /** De un sitio a otro, estén donde estén: dentro de la plaza, en el muelle, en la escuela o detrás de las casas (`salida`). */
 export function ruta(M, de, a, { entra = null, sale = null } = {}) {
   // Quien ya va por el prado o por la loma sigue desde donde está: solo le quedan los recodos que tiene delante.
-  const V = porFuera(de), U = porFuera(a), cabo = (p, s, W) => (s ? [[s.x, s.z], ...s.sigue] : W ? [[W.x, W.z], ...W.sigue.slice(0, recodo(p, W)), p] : [p]), A = cabo(de, entra, V), B = cabo(a, sale, U);
+  const V = porFuera(de), U = porFuera(a), cabo = (p, s, W) => (s ? [[s.x, s.z], ...s.sigue] : alPoniente(p) ? [[PRADO.x, PRADO.z], ...PRADO.sigue.slice(0, 4), [23.4, 99], p] : enAgua(p) ? [[PRADO.x, PRADO.z], ...PRADO.sigue.slice(0, 5), ...VADO, p] : W ? [[W.x, W.z], ...W.sigue.slice(0, recodo(p, W)), p] : [p]), A = cabo(de, entra, V), B = cabo(a, sale, U);
   if (V && V === U && !entra && !sale) { const i = recodo(de, V), j = recodo(a, V); return [de, ...(i > j ? V.sigue.slice(j, i).reverse() : V.sigue.slice(i, j)), a]; }
   return [...A.slice(1).reverse(), ...busca(M, A[0], B[0]), ...B.slice(1)];
 }

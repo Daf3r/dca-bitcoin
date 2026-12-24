@@ -132,7 +132,9 @@ function botones() {
   plaza.hidden = x1 < 60;
   caja(plaza, [Math.max(0, x0), y0, Math.min(W, x1), Math.min(H, y1)]);
   // La visita del claro se ve modelada: su botón es solo la zona de toque.
-  caja($('m-fauna'), valle.caja('visita'));
+  const visita = valle.caja('visita');
+  $('m-fauna').style.visibility = visita ? '' : 'hidden';
+  if (visita) caja($('m-fauna'), visita);
   letrero(W, H);
   ladoEtapa();
 }

@@ -130,7 +130,7 @@ async function losVecinos(b) {
   const carteles = await readFile(new URL('../app/static/dia-3d.js', import.meta.url), 'utf8');
   assert.deepEqual([...Object.values(sabe), 'fresco', 'abrigo', 'aire', 'plaza', 'meta'].filter((m) => !carteles.includes(`\n  ${m}: [`)), [], 'un momento sin cartel en dia-3d.js');
   // Estos turnos son de cada quien en lo suyo (vida.js); cualquier otro nuevo necesita su guion.
-  const SUYO = ['mananaLibre', 'e1-visitas', 'e1-fresca', 'e1-polvora', 'sg-solo', 'sg-lago', 'sg-vuelven', 'd-vacio', 'i12-plaza', 'i12-vuelta', 'vi-viajero', 'vi-aguacero', 'n25-polvora', 'n25-paseo', 'n25-fresca', 'nb-madruga', 'f31-estreno'];
+  const SUYO = ['mananaLibre', 'e1-visitas', 'e1-fresca', 'e1-polvora', 'sg-vuelven', 'd-vacio', 'i12-plaza', 'i12-vuelta', 'vi-viajero', 'vi-aguacero', 'n25-polvora', 'n25-paseo', 'n25-fresca', 'nb-madruga', 'f31-estreno'];
   assert.deepEqual(turnos.filter((t) => t && !sabe[t] && !SUYO.includes(t)), [], 'un turno del calendario sin guion en 3D');
   const nombres = [...new Set(Object.values(sabe))];
   assert.deepEqual(nombres.filter((m) => !ficha.includes(`\`${m}\``)), [], 'un momento sin ficha en docs/valle-3d-guiones.md');

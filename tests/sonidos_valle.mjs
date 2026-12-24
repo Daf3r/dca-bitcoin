@@ -82,7 +82,7 @@ try {
     const hora = await oye(9, (o) => { o.abre(0); o.pon(solo(escenaSonora({ h: 15 }), 'campana'), 0, 0.02); o.hora(3, 1.7); o.avanza(9); }), golpes = [];
     for (let t = 1; t < 9; t += 0.1) { const a = nivel(hora, Math.round((t - 0.1) * R), Math.round(t * R)), z = nivel(hora, Math.round(t * R), Math.round((t + 0.1) * R)); if (z > a + 5 && z > -45) golpes.push(Number(t.toFixed(1))); }
     const toques = {};
-    for (const q of ['campana', 'tren', 'aves', 'perro', 'fogata', 'lago', 'fiesta']) toques[q] = pico(await oye(2, (o) => { o.abre(0); o.toque(q, 0.6); }));
+    for (const q of ['campana', 'tren', 'aves', 'perro', 'fogata', 'lago', 'fiesta', 'chapuzon']) toques[q] = pico(await oye(2, (o) => { o.abre(0); o.toque(q, 0.6); }));
     return { medidas, cambio, cierre, toques, golpes };
   }, ESCENAS);
   if (process.env.NIVELES) for (const [k, m] of Object.entries(medidas)) console.log(k.padEnd(26), Object.entries(m).map(([n, x]) => `${n} ${x.toFixed(1)}`).join('  '));

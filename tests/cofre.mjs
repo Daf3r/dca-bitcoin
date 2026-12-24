@@ -20,7 +20,7 @@ assert.equal(de(saldo('2027-02-04T03:30:00Z'), 22).abre, 0, 'si se abrió pasada
 assert.equal(de(saldo('2027-02-04T03:30:00Z'), 18, '2027-02-04').abre, 17, '…espera al día siguiente');
 assert.ok(!JSON.stringify(de(l.map((c) => ({ ...c, texto: 'secreto' })), 18)).includes('secreto'), 'al valle no llega lo que dice ninguna carta');
 
-const m = (turno, h, carta_ = 0, cumple = false) => momentoDelDia(turno, HOY, h, cumple, '', carta_);
+const m = (turno, h, carta_ = 0, cumple = false) => momentoDelDia(turno, HOY, h, cumple, '', false, '', carta_);
 assert.equal(m('vuelta', 17, 17), 'capsula');
 assert.equal(m('fresca', 20.9, 17), 'capsula');
 assert.equal(m('vuelta', 16.9, 17), 'vuelta', 'antes de la hora, lo de siempre');

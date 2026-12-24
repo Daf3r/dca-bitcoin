@@ -3,7 +3,7 @@
 import { R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from './lib.js';
 import { quienEsQuien } from './ositos-familia.js';
-import { cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, cartelDePlaza } from './dia-3d.js';
+import { cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, cartelDePlaza, GEMINIDAS } from './dia-3d.js';
 import { aLaCasa, alCofre, etapasPasadas, mudar } from './paisaje-3d.js';
 import { sonidoValle } from './sonidos-valle.js';
 import { abrirVentanita, hayVentanita } from './ventanita.js';
@@ -37,9 +37,9 @@ const LUGARES = [
     const p = rutaCercana().paradas[0];
     return [vozLibro() ? 'Aquí vamos' : 'Aquí vas', p ? `${entero(R.sats)} sats. La próxima parada es ${textoMeta(p.m)}, y ya tiene su carpa.` : `${entero(R.sats)} sats en el camino.`];
   }],
-  ['cumbre', 'Cumbre', () => [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, 'El guía, el de la camisita y el chiquitín guardan el lugar desde el primer día.']],
+  ['cumbre', 'Cumbre', () => valle.suena.estrellas ? GEMINIDAS : [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, 'El guía, el de la camisita y el chiquitín guardan el lugar desde el primer día.']],
   ['milpa', 'Milpa', cartelDeMilpa],
-  ['laguna', 'Laguna', () => cartelDeLaguna(valle.suena.pesca)],
+  ['laguna', 'Laguna', () => cartelDeLaguna(valle.suena.pesca, valle.momento)],
   ['tren', 'Tren', () => ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.']],
   ['gira', 'Girar', () => ['Mira por donde quieras', matchMedia('(pointer: coarse)').matches ? 'Arrastra para girar y pellizca para acercarte.' : 'Arrastra para girar y usa la rueda para acercarte.']],
 ];

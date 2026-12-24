@@ -176,6 +176,12 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [513-el-recibo-sale-de-la-caja.md](campamentos/513-el-recibo-sale-de-la-caja.md): **el comprobante al guardar** (idea 94).
 - [514-el-cartero-trae-los-avisos.md](campamentos/514-el-cartero-trae-los-avisos.md): **el cartero y el buzón** (idea 54): qué cartas trae y qué pasa sin 3D.
 - [515-resultado-es-un-lago.md](campamentos/515-resultado-es-un-lago.md): **la tarjeta «Resultado»**: el poste, el agua que llega hasta el valor de hoy, la regla en porcentaje y cómo se mide todo.
+- [530-verde-en-invierno-dorado-en-verano.md](campamentos/530-verde-en-invierno-dorado-en-verano.md): **el suelo cambia con la época** (idea 10): `sequia`, el color en `epoca.js`, qué se seca y cuánto, y la foto de espera dorada.
+- [531-luna-llena.md](campamentos/531-luna-llena.md): **el lago de plata** (idea 13): `plata`, `plenilunio`, la hora `luna` y la serenata del músico.
+- [532-las-geminidas.md](campamentos/532-las-geminidas.md): **las Gemínidas en el 3D** (idea 11): las estrellas fugaces, la manta del prado y cómo bajan los tres.
+- [533-la-noche-que-se-va-la-luz.md](campamentos/533-la-noche-que-se-va-la-luz.md): **la noche que se va la luz** (idea 40): qué noches, las candelas, la Vía Láctea y la ronda del farolero.
+- [534-verano-en-la-laguna.md](campamentos/534-verano-en-la-laguna.md): **verano en la laguna** (idea 12): Gloria, Pascua y la canícula en el agua; los clavados, el flotador de pato y quién se queda en la plaza.
+- [535-los-menus-cambian-con-la-estacion.md](campamentos/535-los-menus-cambian-con-la-estacion.md): **los menús cambian con la estación** (idea 100): qué cuelga del borde de las tarjetas, qué días y cómo se hace una tira nueva.
 - [570-los-oseznos-crecen.md](campamentos/570-los-oseznos-crecen.md): **la escuela y las rayitas de la puerta** (idea 52): cuánto crecen, el día de medirse, dónde está la escuela y la parada «Escuela».
 - [571-el-mural-de-la-escuela.md](campamentos/571-el-mural-de-la-escuela.md): **el mural** (idea 75): qué dibujo toca cada mes, cuándo se pinta y cómo se añade uno.
 - [572-la-pizarra-del-domingo.md](campamentos/572-la-pizarra-del-domingo.md): **la pizarra del domingo** (idea 53): cuándo sale, qué dice en cada pantalla y por qué el libro solo entra desde la portada.
