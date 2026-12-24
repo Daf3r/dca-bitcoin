@@ -77,7 +77,7 @@ export function detalles(e, cam, abre) {
       try {
         if (!hilo) {
           hilo = abre();
-          hilo.onmessage = ({ data: [n, I] }) => { const x = espera.get(n); espera.delete(n); if (viva && x) pon(x, I); };
+          hilo.onmessage = ({ data: [n, I] }) => { const x = espera.get(n); espera.delete(n); if (viva && x && !x.fuera) pon(x, I); };
           hilo.onerror = () => { roto = true; hilo?.terminate(); hilo = null; for (const x of espera.values()) { x.va = false; cola.push(x); } espera.clear(); };
         }
         espera.set(++id, q);
@@ -139,6 +139,16 @@ export function detalles(e, cam, abre) {
       if (n < suelto) for (const q of hechas) if (!cola.includes(q)) cola.push(q);
       suelto = n;
       ojo.x = 1e9;
+    },
+    /** (517) Lo que cuelga de `raiz` se va a tirar: cada pieza recupera su forma entera y no se guarda nada suyo. Las que usa también otro se quedan. */
+    olvida(raiz) {
+      const van = new Set();
+      raiz.traverse((o) => { const q = sabe.get(o); if (q) { q.fuera = true; if (q.o.geometry === q.l) q.o.geometry = q.g; van.add(q); sabe.delete(o); } });
+      if (!van.size) return;
+      const quedan = new Set(hechas.filter((q) => !van.has(q)).map((q) => q.g));
+      for (const q of van) if (!quedan.has(q.g)) { guardadas.get(q.g)?.[0].dispose(); guardadas.delete(q.g); }
+      for (const l of [hechas, cola]) for (let i = l.length - 1; i >= 0; i--) if (van.has(l[i])) l.splice(i, 1);
+      if (solo && van.has(solo[0])) solo = null;
     },
     /** `false`: todas enteras, como antes. Lo usa la prueba de la gráfica. */
     usa(si) { activa = si; ojo.x = 1e9; if (!si) for (const q of hechas) if (q.o.geometry === q.l) q.o.geometry = q.g; },

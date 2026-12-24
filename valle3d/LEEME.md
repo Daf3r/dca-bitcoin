@@ -35,6 +35,7 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 - `navidad.js`: la época. `ponDia({ navidad, regalos, cohetes })` la pone y la quita; en la app lo decide el calendario de `cielo.js` (`data-navidad`, `data-festivo`, `data-cohetes`). Cada fiesta nueva entra por ahí.
 - `montar.js`: `montar(lienzo, opciones)` arma la escena por partes y lleva la cámara y la calidad. `principal.js` pone los controles de la demostración.
 - `pelicula.js`: la cámara de la película del ascenso, las chispas de cada etapa y por qué lado se mira cada tramo ([484](../docs/campamentos/484-la-pelicula-en-3d.md)). La mueve `montar.js: rueda`.
+- `orilla.js`: la franja de las paradas, al otro lado del lago ([517](../docs/campamentos/517-la-franja-en-el-valle.md)): el suelo, el agua, el sendero y qué lugares están armados. Cada lugar está en `lago.js`; `plantas.js` y `carteles.js` tienen lo que crece y los letreros. El faro y el molino salen de `lugares.js`, que además hace las fotos de los seis lugares de antes.
 - `letreros.js`: un letrero de madera por cada etapa pasada, junto al sendero ([489](../docs/campamentos/489-los-letreros-del-camino.md)).
 - `detalle.js` y `sombras.js`: qué pieza va entera y cuál con lo justo según lo lejos que esté, y las sombras de lo quieto, guardadas ([490](../docs/campamentos/490-el-valle-mas-ligero.md)). El cálculo está en `app/static/detalle-3d.js`, porque va en un hilo aparte.
 - `grafica.html` y `grafica.js`: la página que mide una gráfica: el valle como estaba, como está y con cada vez más carga.
@@ -45,7 +46,7 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 
 `postales.mjs` (el valle con su cámara), `retratos.mjs` (un oso, un animal o un pino con fondo transparente) y `lugares.mjs` (los seis lugares de «Próxima parada») sacan PNG; `fotos.py` los pasa a `app/static/foto-*.webp`. Cada toma está en su lista: `tomas.json`, `fondos.json`, `fauna.json`, `bosques.json`, `pinos.json`, `meses.json` (las doce hojas del calendario), `caja.json`, `companeros.json` y `cartero.json` (la caja, los compañeros, el cartero y su buzón). El portón de la entrada (`porton.json`) lleva su propio paso, `porton.py`. La tabla completa, en [docs/campamentos/441](../docs/campamentos/441-la-app-con-el-valle-en-3d.md). Tienen su propio estudio: las cumbres (`cumbres.mjs`) y «El pueblo» por capas (`pueblo.mjs` y `capas.py`), los dos en [494](../docs/campamentos/494-metas-y-pueblo-en-3d.md); las medallas (`medallas.mjs` y `medallas.py`, [487](../docs/campamentos/487-la-vitrina.md)) y los cerros de cada año (`cerros.mjs` y `cerros.py`, [488](../docs/campamentos/488-la-sierra-de-los-anos.md)).
 
-`utileria.js`, `retrato.js`, `lugares.js`, `bosque.js`, `cerros.js`, `cumbres.js`, `calles.js`, `galeria.js`, `mostrador.js` y `porton.js` son solo para fotos: no entran en `valle-3d.js`.
+`utileria.js`, `retrato.js`, `bosque.js`, `cerros.js`, `cumbres.js`, `calles.js`, `galeria.js`, `mostrador.js` y `porton.js` son solo para fotos: no entran en `valle-3d.js`.
 
 ## Revisión de un modelo
 

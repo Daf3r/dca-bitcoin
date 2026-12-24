@@ -47,7 +47,7 @@ export function agua(w, h) {
   });
   Object.assign(m.material.uniforms, U, UA, propios);
   m.rotation.x = -Math.PI / 2;
-  m.position.set(0, AGUA, -560);
+  m.position.set(0, AGUA, -522); // llega hasta debajo de la franja de las paradas (orilla.js)
   m.renderOrder = 5;
   return m;
 }

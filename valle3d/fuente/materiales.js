@@ -11,16 +11,18 @@ export const U = {
   uNeblina: { value: 0 }, uNevada: { value: 0 },
   // Las luces del pueblo (luces.js): cuánto alumbra cada farol de la plaza, y las ventanas, la de la maestra y el horno.
   uFarol: { value: [1, 1, 1, 1, 1, 1] }, uPueblo: { value: new T.Vector4(1, 1, 0, 0) },
+  uPaseo: { value: 0 }, // (517) cuánto se ha corrido la franja de la orilla: sus dibujos van con ella
   uTu: { value: 0 }, // metros de camino recorridos: hasta ahí, encendido
   uIza: { value: new T.Vector3(1, 1, 1) }, // (484) la bandera y las ventanas de la cabaña, la torre y la cumbre: 0, sin llegar; 1, izada y con luz
 };
-/** Los faroles que alumbran lo que tienen cerca: [x, y, z, alcance]. Los ocho primeros son del pueblo; los demás, de la montaña, y el último, del momento de fiesta en la plaza. */
-export const LAMPARAS = Array.from({ length: 17 }, () => new T.Vector4(0, -99, 0, 1));
+/** Los faroles que alumbran lo que tienen cerca: [x, y, z, alcance]. Los ocho primeros son del pueblo; los ocho que siguen, de la montaña; el 16, del momento de fiesta en la plaza, y los doce últimos, de la orilla. */
+export const LAMPARAS = Array.from({ length: 29 }, () => new T.Vector4(0, -99, 0, 1));
 U.uLamp = { value: LAMPARAS };
 /** Cuánto hay encendido de lo que alumbra en ese punto del pueblo. `claro`: si es un farol o un vitral; si no, una ventana. `suerte`: cuál le toca, de 0 a 1. */
 export const LUZ = /* glsl */ `
 uniform float uFarol[6]; uniform vec4 uPueblo; uniform vec3 uIza;
 float prendido(vec3 p, float claro, float suerte){
+  if (p.z > 200.) return 1.; // la orilla
   if (p.x > -8. || p.z < 60.) return distance(p.xz, vec2(-7.6, 45.9)) < 4.6 ? uIza.x : distance(p.xz, vec2(5.1, 24.)) < 4.4 ? uIza.y : 1.;
   // El farol que tenga más cerca, en el orden de la ronda.
   float f = p.x > -20.8 ? uFarol[0] : p.x > -25.5 ? uFarol[1] : p.x > -33. ? uFarol[2] : p.x > -42.2 ? uFarol[3] : p.x > -51.6 ? uFarol[4] : uFarol[5];
@@ -31,9 +33,9 @@ float prendido(vec3 p, float claro, float suerte){
 }`;
 const LUMBRE = /* glsl */ `
 if (uFaroles > .01) {
-  vec3 nl = normalize((vec4(normal, 0.)*viewMatrix).xyz), suma = vec3(0.); bool villa = (vMundo.x < -8. && vMundo.z > 56.) || (vMundo.x < 4. && vMundo.z > 93.); // el prado de la fogata también
-  for (int k = 0; k < (villa ? 9 : 8); k++) {
-    int i = villa ? (k < 8 ? k : 16) : k + 8;
+  vec3 nl = normalize((vec4(normal, 0.)*viewMatrix).xyz), suma = vec3(0.); bool orilla = vMundo.z > 200., villa = (vMundo.x < -8. && vMundo.z > 56.) || (vMundo.x < 4. && vMundo.z > 93.); // el prado de la fogata también
+  for (int k = 0; k < (orilla ? 12 : villa ? 9 : 8); k++) {
+    int i = orilla ? k + 17 : villa ? (k < 8 ? k : 16) : k + 8;
     vec3 l = uLamp[i].xyz - vMundo; float d = length(l);
     if (d < uLamp[i].w) { float a = 1. - d/uLamp[i].w; suma += vec3(1., .56, .22)*a*a*(.35 + .65*max(dot(nl, l/d), 0.)); }
   }
@@ -94,7 +96,7 @@ export function mate(op = {}, trozos = {}) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${trozos.vertice || ''}`)
       .replace('#include <fog_vertex>', `vec4 enMundo = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nenMundo = instanceMatrix*enMundo;\n#endif\nvMundo = (modelMatrix*enMundo).xyz;\n${trozos.verticeFin || ''}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform vec4 uLamp[17];\n${NIEBLA}\n${trozos.cabeza || ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vMundo; uniform vec4 uLamp[29];\n${NIEBLA}\n${trozos.cabeza || ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${trozos.color || trozos.normal ? `vec3 nm = normalize((vec4(normal, 0.)*viewMatrix).xyz);\n${trozos.color || ''}\n${trozos.normal ? `${trozos.normal}\nnormal = normalize((viewMatrix*vec4(nm, 0.)).xyz);` : ''}` : ''}`)
       .replace('#include <opaque_fragment>', `${LUMBRE.replace('LUMBRE_F', trozos.lumbre || '1.55')}\n${trozos.seco ? '' : MOJADO}\n${trozos.brillo || ''}\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
   };

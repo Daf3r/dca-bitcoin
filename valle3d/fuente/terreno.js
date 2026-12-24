@@ -59,6 +59,13 @@ function monteEn(x, z) {
   return z > -40 ? -suave(-h, -techo(x, z), 0.7) : h;
 }
 
+/**
+ * (517) La orilla de acá: hasta dónde llega el prado antes de que siga el lago, con la franja de las paradas al otro lado (orilla.js). Pasa por
+ * detrás de lo que alcanza a ver la portada en cualquier pantalla, así que desde ahí el valle es el de siempre.
+ */
+const COSTA = tabla([[-150, 152], [-108, 157], [-90, 168], [-70, 172], [-58, 168], [-46, 158], [-22, 156.5], [8, 156], [34, 153.5], [46, 147], [54, 139.5], [66, 137], [90, 138.5], [165, 137.5]]);
+export const costa = (x) => COSTA(x) + (ruido(x * 0.09 + 5, 2.5) - 0.5) * 4 + (ruido(x * 0.33, 6) - 0.5) * 1.4;
+
 function valleEn(x, z) {
   const orilla = mezcla(35, 20, paso(-16, 58, x)) + (ruido(x * 0.12 + 3, 1.5) - 0.5) * 6 + (ruido(x * 0.4, 8) - 0.5) * 1.6;
   const tierra = paso(orilla - 5, orilla + 4.5, z);
@@ -69,6 +76,7 @@ function valleEn(x, z) {
   const d = paso(52, 84, x) * paso(112, 84, z);
   if (d > 0) h += d * (0.9 + fbm(x * 0.05 + 30, z * 0.06, 2) * 4.2);
   h = mezcla(-4.6, h, tierra);
+  if (z > 134) h = mezcla(h, -4.6, paso(-0.6, 8, z - costa(x)));
   // El espolón donde entra el tren.
   const ex = x + 33.5, ez = z - 17.5, e = Math.hypot(ex * (ex < 0 ? 1.12 : 0.62), ez * (ez > 0 ? 0.98 : 0.8));
   const cerro = 14.2 * paso(12.5, 4.2, e) ** 0.8 - 3.6 * paso(6, 20, e) + (ruido(x * 0.3, z * 0.3) - 0.5) * 1.5 * paso(18, 8, e);
@@ -319,6 +327,8 @@ export function mallaTerreno() {
     if (s > cx * 1.9 && cx < 3) continue;
     if (libre(a, b, s * 0.86)) pone(a, b, alli || undefined);
   }
+  // La orilla de acá, con más puntos: desde el otro lado del lago se le ve el borde. Van al final, para no mover los demás.
+  for (const d of [-3, -0.4, 1.6, 3.6, 6.4]) for (let x = x0; x < x1; x += 2.2) { const z = costa(x) + d; if (z > 134.5 && libre(x, z, 1.5)) pone(x, z); }
   for (let x = x0; x <= x1; x += 7) for (const z of [z0, z1]) pone(x, z);
   for (let z = z0; z <= z1; z += 7) for (const x of [x0, x1]) pone(x, z);
   const tri = Delaunator.from(pts).triangles, pos = new Float32Array(pts.length * 3), zona = new Float32Array(pts.length * 4), senderos = new Float32Array(pts.length);
@@ -326,7 +336,7 @@ export function mallaTerreno() {
     pos.set([x, alt[i], z], i * 3);
     // Zonas que pinta el sombreador: arena, tierra apisonada y huerto.
     const l = aLaguna(x, z), o = alt[i];
-    const arena = Math.max(paso(2.6, 0.9, l), paso(AGUA + 1.1, AGUA + 0.35, o) * paso(52, 44, z), paso(2.2, 1.3, arroyoCerca(x, z)?.d ?? 9));
+    const arena = Math.max(paso(2.6, 0.9, l), paso(AGUA + 1.1, AGUA + 0.35, o) * paso(52, 44, z), z > 134 ? paso(-2.4, -0.6, z - costa(x)) : 0, paso(2.2, 1.3, arroyoCerca(x, z)?.d ?? 9));
     const c = caminoCerca(x, z), senda = paso(3.1, 1.5, c?.d ?? 9), farol = c ? paso(4.8, 0.6, c.d) : 0;
     senderos[i] = c ? largos[c.i] : 0;
     const huerto = paso(-30, -40, x) * paso(38.5, 41, z) * paso(57, 53, z);
