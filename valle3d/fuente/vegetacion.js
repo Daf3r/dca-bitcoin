@@ -7,8 +7,12 @@ import { mate } from './materiales.js';
 import { follaje, hoja, hojasMate } from './pueblo.js';
 import { estorba } from './teleferico.js';
 import { AGUA, aLaguna, altura, camino, enPueblo, lejosDelCamino, lejosDelRio, lejosDeRellanos, pendiente, playa, rellanos, rioAlto, rioBajo } from './terreno.js';
+import { enEstacion } from './anden.js';
 import { enVia, VIA } from './tren.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla } from './util.js';
+import { enCirco } from './circo.js';
+import { enHuerto } from './huerto.js';
+import { enSolar } from './obra.js';
 import { enMilpa } from './temporada.js';
 import { enClaro } from './visitas.js';
 
@@ -262,10 +266,11 @@ export function vegetacion(franjas = 1) {
     piedras[Math.round(px) % 3].push([p.x, altura(p.x, p.z) - 0.25, p.z, s, '#8d8fa6']);
   }
   // Nada alto bajo el cable del teleférico ni delante de sus estaciones, y nada en los claros donde se paran los animales.
-  const quita = (l, r, alto) => { for (let i = l.length - 1; i >= 0; i--) { const [x, y, z, s] = l[i]; if (enClaro(x, z, r * s) || enMilpa(x, z, r * s) || estorba(x, y, z, r * s, alto * s)) l.splice(i, 1); } };
+  const quita = (l, r, alto) => { for (let i = l.length - 1; i >= 0; i--) { const [x, y, z, s] = l[i]; if (enClaro(x, z, r * s) || enMilpa(x, z, r * s) || enSolar(x, z, r * s) || enHuerto(x, z, r * s) || enCirco(x, z, r * s) || enEstacion(x, z, r * s) || estorba(x, y, z, r * s, alto * s)) l.splice(i, 1); } };
   for (const l of [pinos, cerca, ...arboles]) quita(l, 1, 4.6);
   for (const l of [matas, ...piedras, mag]) quita(l, 0.7, 1);
   for (const l of [hierbas, flores]) quita(l, -0.9, 0.3);
+  cafe.splice(0, cafe.length, ...cafe.filter(([x, , z, s]) => !enEstacion(x, z, 0.7 * s)));
   // (530) En la época seca el pasto se dora entero, las matas a medias y los árboles redondos un poco; los pinos y el cafetal siguen verdes.
   const pi = mate(), ho = hojasMate(), nor = hojasMate(), pasto = hojasMate({ seco: 1 }), monte = hojasMate({ seco: 0.62 }), copa = hojasMate({ seco: 0.34 }), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), copa, l), franjas)), arbol = siembra(florido(), ho, [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
   const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(mata(true), ho, cafe, { ladeo: 0.4 }), franjas), siembra(maguey(), nor, mag)];
