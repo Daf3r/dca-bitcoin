@@ -8,11 +8,11 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   de 9 a 3 y Movimientos en 3. Van dentro las ideas 77 y 84. Ningún dato se perdió: cada documento dice a dónde se fue lo demás.
 - **Abrir más rápido, el portón y el calendario** (lote 6, campamentos 506 a 508, PR 249, en `main`): el valle llega antes y ajusta su calidad solo;
   la entrada es el portón del valle, que se abre al poner la contraseña; y el almanaque trae el calendario de 2027 para imprimir. Ideas 31, 32, 98, 49 y 19 (esta ya venía del 495).
-- **Anotar y subir** (lote 7, campamentos 509 a 515, rama `claude/lote-7-anotar-y-subir`): al guardar sale el recibo y la cámara sube contigo; cada farol es una
+- **Anotar y subir** (lote 7, campamentos 509 a 515, PR 250, en `main`): al guardar sale el recibo y la cámara sube contigo; cada farol es una
   semana; se elige un compañero; el día que llegas a una meta se acampa ahí, y los avisos los trae el cartero. Ideas 7, 8, 54, 55, 86 y 94.
   Y «Resultado», en Gráficos, es un lago: la barca flota a la altura de lo que vale el saldo. Lo pidió el dueño ese día. [515]
   El tablón de Doomsday se quitó de la plaza (tapaba al cartero); las estampas siguen en Historia. [501]
-- **El cielo y las estaciones** (lote 9, campamentos 530 a 535, rama `claude/lote-9-cielo-y-estaciones`): el suelo reverdece en mayo y se dora de noviembre a abril; la luna llena de plata, con serenata;
+- **El cielo y las estaciones** (lote 9, campamentos 530 a 535, PR 251, en `main`): el suelo reverdece en mayo y se dora de noviembre a abril; la luna llena de plata, con serenata;
   las Gemínidas desde el prado; la noche que se va la luz; el Sábado de Gloria y la canícula en la laguna, y las tarjetas con lo de cada época en el borde. Ideas 10, 11, 12, 13, 40 y 100.
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
@@ -75,13 +75,12 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
 
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
-**de uno en uno, con tres o cuatro trabajando a la vez**. En marcha: 8, 12, 13 y 16; el 9 ya entregó. El siguiente se
+**de uno en uno, con tres o cuatro trabajando a la vez**. En marcha: 8, 12, 13 y 16; el 9 ya está en `main`. El siguiente se
 abre cuando uno entrega, sin esperar a que entre a `main`: 14 después del 13, y 15, 10 y 11 después del 8. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
 
 | Lote | Rama | Campamentos | Con quién roza |
 |---|---|---|---|
 | 8 | `claude/lote-8-la-orilla` | 516 a 529 | Con todos los del lago: es suya la otra orilla |
-| 9 | `claude/lote-9-cielo-y-estaciones` | 530 a 539 | 8 (suelo y agua) y 15 (la luna) |
 | 13 | `claude/lote-13-pasa-algo-en-el-pueblo` | 540 a 549 | 8 (tren y prado) y 14 (la plaza) |
 | 10 | `claude/lote-10-lugares-nuevos` | 550 a 559 | 8: el faro (64 y 82) y la otra orilla (56) |
 | 11 | `claude/lote-11-camara-y-paseos` | 560 a 569 | 8 (el viaje de la cámara y el globo) y 16 (el gato) |
