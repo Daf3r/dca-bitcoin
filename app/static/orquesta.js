@@ -330,7 +330,7 @@ export function orquesta(c, { salida = c.destination, azar = Math.random } = {})
     },
     silba(t = c.currentTime + 0.05) { silbato(capa('tren', t).entrada, t); },
     /** Lo que suena al tocar algo del paisaje. */
-    toque(que, t = c.currentTime + 0.03) {
+    toque(que, t = c.currentTime + 0.03, v = 1) {
       if (!toques) { toques = gan(0.15); toques.connect(bus); pasa(toques, gan(0.5), eco); }
       const en = toques;
       if (que === 'campana') campana(en, t, 0.9);
@@ -340,7 +340,11 @@ export function orquesta(c, { salida = c.destination, azar = Math.random } = {})
       else if (que === 'gato') miau(en, t);
       else if (que === 'fogata') for (let i = 0; i < 9; i++) soplo(en, t + azar() * 0.9, 'bandpass', entre(900, 3000), 1.3, 0.03, 0.9, { sube: 0.002 });
       else if (que === 'lago') [0, 0.09, 0.21].forEach((d, i) => tono(en, t + d, 310 + 76 * i, 970, 0.14, 0.5));
-      else if (que === 'fiesta') [0, 4, 7, 12, 9, 4].forEach((s, i) => cuerda(en, t + i * 0.19, nota(RE, s), 1));
+      else if (que === 'chapuzon') { // el golpe en el agua, la cortina que cae y unas burbujas
+        soplo(en, t, 'lowpass', 520, 0.7, 0.34, 2.2 * v, { sube: 0.006 });
+        soplo(en, t + 0.04, 'bandpass', 1700, 0.6, 0.8, 1.1 * v, { sube: 0.05 });
+        [0.42, 0.55, 0.63, 0.8].forEach((d, i) => tono(en, t + d, 240 + 70 * i, 620 + 90 * i, 0.08, 0.3 * v));
+      } else if (que === 'fiesta') [0, 4, 7, 12, 9, 4].forEach((s, i) => cuerda(en, t + i * 0.19, nota(RE, s), 1));
     },
     /** Entra y sale sin escalón: un clic se oye más que cualquier grillo. */
     abre(t = c.currentTime) { final.gain.setValueAtTime(0, t); final.gain.linearRampToValueAtTime(1, t + 1.6); },

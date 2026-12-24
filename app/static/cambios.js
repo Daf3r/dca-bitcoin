@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-vz-el-cielo-y-las-estaciones',
+    items: [
+      'El suelo del valle cambia poco a poco: verde en invierno y dorado en verano.',
+      'La noche de luna llena, el lago se pone de plata. Y dos noches de diciembre llueven estrellas fugaces.',
+      'Una o dos noches al año se va la luz: salen las candelas y el farolero lo arregla.',
+      'El Sábado de Gloria y las tardes de la canícula, a la laguna. Las tarjetas se adornan según la época.',
+    ],
+  },
+  {
     id: '2026-12-vy-anotar-y-subir',
     items: [
       'Al anotar, sale el recibo y la cámara sube por el sendero. Cada farol del camino es una semana.',

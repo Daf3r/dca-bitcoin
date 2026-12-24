@@ -12,6 +12,8 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   semana; se elige un compañero; el día que llegas a una meta se acampa ahí, y los avisos los trae el cartero. Ideas 7, 8, 54, 55, 86 y 94.
   Y «Resultado», en Gráficos, es un lago: la barca flota a la altura de lo que vale el saldo. Lo pidió el dueño ese día. [515]
   El tablón de Doomsday se quitó de la plaza (tapaba al cartero); las estampas siguen en Historia. [501]
+- **El cielo y las estaciones** (lote 9, campamentos 530 a 535, rama `claude/lote-9-cielo-y-estaciones`): el suelo reverdece en mayo y se dora de noviembre a abril; la luna llena de plata, con serenata;
+  las Gemínidas desde el prado; la noche que se va la luz; el Sábado de Gloria y la canícula en la laguna, y las tarjetas con lo de cada época en el borde. Ideas 10, 11, 12, 13, 40 y 100.
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -47,7 +49,6 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 | Lote | Qué es | Ideas | Ojo |
 |---|---|---|---|
 | 8 | La orilla: tus paradas, al otro lado del lago | No es de las cien ideas: la pensó el dueño aparte | Ver «El lote 8», debajo de la tabla |
-| 9 | El cielo y las estaciones | 10 Verde en invierno, dorado en verano · 11 Noche de Gemínidas · 12 Verano en la laguna · 13 Luna llena · 40 La noche que se va la luz · 100 Los menús cambian con la estación | La 10 conviene antes de mayo, cuando reverdece |
 | 10 | Lugares nuevos | 64 La isla del faro · 82 El faro late con cada bloque · 65 La cueva detrás de la cascada · 39 Un día en la playa · 70 La vista desde arriba · 56 La montaña siguiente | La 82 necesita el faro de la 64 |
 | 11 | La cámara y los paseos | 43 La maqueta que giras · 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
 | 12 | Tu casa y la familia | 50 Tu casa por dentro · 51 La cápsula del tiempo · 52 Los oseznos crecen · 22 El osito de cada quien · 53 La pizarra del domingo · 75 El mural de la escuela |  |

@@ -4,7 +4,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { NIEBLA, RUIDO, U } from './materiales.js';
 import { AGUA, LIMITE, mapaAlturas } from './terreno.js';
 
-export const UA = { uAgua: { value: new T.Color() }, uAguaBaja: { value: new T.Color() }, uBrillo: { value: new T.Color() }, uRio: { value: new T.Color() }, uRioBajo: { value: new T.Color() }, uEspuma: { value: new T.Color() } };
+export const UA = { uAgua: { value: new T.Color() }, uAguaBaja: { value: new T.Color() }, uBrillo: { value: new T.Color() }, uRio: { value: new T.Color() }, uRioBajo: { value: new T.Color() }, uEspuma: { value: new T.Color() }, uPlata: { value: 0 } }; // `uPlata`: (531) el camino de la luna llena, de 0 a 1
 export function agua(w, h) {
   const g = new T.PlaneGeometry(3400, 1500), propios = { uAlturas: { value: mapaAlturas() }, uLim: { value: new T.Vector4(LIMITE.x0, LIMITE.z0, LIMITE.x1 - LIMITE.x0, LIMITE.z1 - LIMITE.z0) } };
   const m = new Reflector(g, {
@@ -13,7 +13,7 @@ export function agua(w, h) {
       name: 'Agua', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null } },
       vertexShader: 'uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vMundo; void main(){ vUv = textureMatrix*vec4(position,1.); vMundo = (modelMatrix*vec4(position,1.)).xyz; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: /* glsl */ `
-        uniform sampler2D tDiffuse, uAlturas; uniform vec4 uLim; uniform vec3 uAgua, uAguaBaja, uBrillo, uLuz; varying vec4 vUv; varying vec3 vMundo;
+        uniform sampler2D tDiffuse, uAlturas; uniform vec4 uLim; uniform vec3 uAgua, uAguaBaja, uBrillo, uLuz; uniform float uPlata; varying vec4 vUv; varying vec3 vMundo;
         ${NIEBLA}
         ${RUIDO}
         void main(){
@@ -35,6 +35,8 @@ export function agua(w, h) {
           float az = dot(normalize(v.xz), normalize(uSolVista.xz));
           float ch = ruido(vec2(P.x*mix(.9,.11,lejos), P.z*mix(3.,.5,lejos) - t*.7))*.6 + ruido(vec2(P.x*.3 - t*.2, P.z*.9))*.5;
           c += uBrillo*(smoothstep(.9965, 1., az)*.70 + smoothstep(.975, 1., az)*.08)*(.35 + .65*uNoche + .3*step(.2,uNoche)*(1.-uNoche))*smoothstep(.50, .74, ch);
+          // La luna llena: el camino se abre y el lago entero se llena de escamas de plata.
+          if (uPlata > .01) c += uBrillo*uPlata*(smoothstep(.90, 1., az)*.34 + .20)*smoothstep(mix(.56, .46, smoothstep(.95, 1., az)), .80, ch);
           // Espuma: una línea que respira junto a la orilla.
           float e = hondo + (ruido(P.xz*1.7 + t*.15) - .5)*.22 + sin(t*.7 + P.x*.25)*.05;
           c = mix(c, uBrillo*.55 + c*.5, smoothstep(.30, .12, e)*.72*step(0., hondo));

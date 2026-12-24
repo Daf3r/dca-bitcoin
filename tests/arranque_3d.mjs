@@ -13,14 +13,15 @@ const conTarjeta = () => {
 const mira = (p) => p.evaluate(() => {
   const h = document.getElementById('montana'), raiz = document.documentElement, dibujo = h.firstElementChild;
   return {
-    espera: 'espera3d' in raiz.dataset, tresd: raiz.hasAttribute('data-tresd'), foto: /foto-espera-(alta-)?(dia|tarde|noche|alba)/.exec(getComputedStyle(h).backgroundImage)?.[0] ?? '',
+    espera: 'espera3d' in raiz.dataset, tresd: raiz.hasAttribute('data-tresd'), foto: /foto-espera-(seca-)?(alta-)?(dia|tarde|noche|alba)/.exec(getComputedStyle(h).backgroundImage)?.[0] ?? '',
     dibujo: Boolean(dibujo) && getComputedStyle(dibujo).visibility === 'visible', lienzo: Boolean(document.querySelector('.valle-3d')), alto: h.clientHeight, motor: h.dataset.motor ?? '',
   };
 });
 try {
   // ------------------------------------------------------------ con tarjeta y sin haber elegido nada
-  for (const [width, height, hora, foto] of [[1920, 1080, 10, 'foto-espera-dia'], [390, 844, 20, 'foto-espera-alta-noche']]) {
-    const { p, foto: captura, cerrar } = await pagina(b, s.url, { width, height, hora });
+  // (530) En marzo el zacate está dorado, y la foto también; en agosto, verde.
+  for (const [width, height, hora, dia, foto] of [[1920, 1080, 10, '2026-03-10', 'foto-espera-seca-dia'], [390, 844, 20, '2026-08-10', 'foto-espera-alta-noche']]) {
+    const { p, foto: captura, cerrar } = await pagina(b, s.url, { width, height, hora, dia });
     p.setDefaultTimeout(150_000);
     await p.addInitScript(conTarjeta);
     // El módulo del valle espera a que se mire lo de antes.

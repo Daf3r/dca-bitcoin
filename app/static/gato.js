@@ -17,7 +17,7 @@ export const ESCONDITES = {
   maceta: { nombre: 'Junto a la casa amarilla', pista: 'Cuida unas flores que no son suyas.', en: [-24.85, 0.4, 94.75, 0.2] },
   toldo: { nombre: 'Dormido en el toldo', pista: 'Encontró una cama de rayas, tibia por el sol.', en: [-29.55, 3.04, 97.42, 0.1], pose: 'duerme', inclina: 0.4 },
   tejado: { nombre: 'En el tejado de la panadería', pista: 'Desde ahí huele el pan antes que nadie.', en: [-30.35, 5.5, 91.6, 0.05] },
-  muelle: { nombre: 'En el muelle', pista: 'Vigila una cubeta. Dice que solo la está mirando.', en: [42.6, 0.62, 95.75, -1.1] },
+  muelle: { nombre: 'En el muelle', pista: 'Vigila una cubeta. Dice que solo la está mirando.', en: [41.55, 0.62, 94.8, 0.05] },
   barca: { nombre: 'En la barca', pista: 'Se mece despacio y no sabe nadar.', en: [-0.86, 0.02, 0, 0.25], sobre: 'barca' },
   milpa: { nombre: 'En la milpa', pista: 'Le hace compañía a alguien que nunca se mueve.', en: [14.9, 0.49, 102.35, 0.2] },
   estacion: { nombre: 'En la estación del teleférico', pista: 'Espera una cabina, pero nunca se sube.', en: [36.85, 21.84, 31.6, 0.35], techo: true },

@@ -176,6 +176,12 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [513-el-recibo-sale-de-la-caja.md](campamentos/513-el-recibo-sale-de-la-caja.md): **el comprobante al guardar** (idea 94).
 - [514-el-cartero-trae-los-avisos.md](campamentos/514-el-cartero-trae-los-avisos.md): **el cartero y el buzón** (idea 54): qué cartas trae y qué pasa sin 3D.
 - [515-resultado-es-un-lago.md](campamentos/515-resultado-es-un-lago.md): **la tarjeta «Resultado»**: el poste, el agua que llega hasta el valor de hoy, la regla en porcentaje y cómo se mide todo.
+- [530-verde-en-invierno-dorado-en-verano.md](campamentos/530-verde-en-invierno-dorado-en-verano.md): **el suelo cambia con la época** (idea 10): `sequia`, el color en `epoca.js`, qué se seca y cuánto, y la foto de espera dorada.
+- [531-luna-llena.md](campamentos/531-luna-llena.md): **el lago de plata** (idea 13): `plata`, `plenilunio`, la hora `luna` y la serenata del músico.
+- [532-las-geminidas.md](campamentos/532-las-geminidas.md): **las Gemínidas en el 3D** (idea 11): las estrellas fugaces, la manta del prado y cómo bajan los tres.
+- [533-la-noche-que-se-va-la-luz.md](campamentos/533-la-noche-que-se-va-la-luz.md): **la noche que se va la luz** (idea 40): qué noches, las candelas, la Vía Láctea y la ronda del farolero.
+- [534-verano-en-la-laguna.md](campamentos/534-verano-en-la-laguna.md): **verano en la laguna** (idea 12): Gloria, Pascua y la canícula en el agua; los clavados, el flotador de pato y quién se queda en la plaza.
+- [535-los-menus-cambian-con-la-estacion.md](campamentos/535-los-menus-cambian-con-la-estacion.md): **los menús cambian con la estación** (idea 100): qué cuelga del borde de las tarjetas, qué días y cómo se hace una tira nueva.
 - [600-donde-esta-el-gato.md](campamentos/600-donde-esta-el-gato.md): **el gato amanece cada día en otro sitio** (idea 42): dónde se dice, cómo se añade un escondite y la prueba sin tarjeta gráfica.
 - [601-la-rockola-del-pueblo.md](campamentos/601-la-rockola-del-pueblo.md): **la rockola de la plaza** (idea 47): las cuatro canciones propias, los bailes, cuándo calla y cómo se añade otra.
 - [602-un-clip-para-tus-historias.md](campamentos/602-un-clip-para-tus-historias.md): **el clip de diez segundos** del modo foto (idea 23): cómo se graba cuadro a cuadro y cómo se arma el MP4.

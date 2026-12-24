@@ -6,11 +6,11 @@ const CADA = 300, ADELANTO = 1.6;
 export const diaSanto = () => ['jueves', 'viernes'].includes(window.libroCielo.fiestaDelAnio(window.libroCielo.dia()));
 
 /**
- * @param {() => { lugar?: string, momento?: string, h?: number, musica?: boolean, cohetes?: number, tren?: number | null }} [donde] lo que solo sabe la
+ * @param {() => { lugar?: string, momento?: string, h?: number, musica?: boolean, cohetes?: number, tren?: number | null, clavados?: number }} [donde] lo que solo sabe la
  *   pantalla: qué lugar se mira y, con el valle en 3D, qué se ve en él ahora mismo.
  */
 export function sonidoValle(donde = () => ({})) {
-  let ctx, orq, reglas, dia, latido = 0, antes = 0, silbo = false, /** @type {any} */ banda = null;
+  let ctx, orq, reglas, dia, latido = 0, antes = 0, silbo = false, clavados = -1, /** @type {any} */ banda = null;
   const activo = () => Boolean(ctx);
 
   /** Lo que se oye: el calendario (dia-3d.js) y lo que está a la vista. */
@@ -31,6 +31,10 @@ export function sonidoValle(donde = () => ({})) {
     // El tren silba una vez, antes de entrar al túnel.
     if (tren !== null && tren > 0.72 && !silbo) orq.silba();
     silbo = tren !== null && tren > 0.72;
+    // Un clavado en la laguna: suena cuando cae, si quien mira está cerca.
+    const va = d.clavados ?? -1, fuerza = reglas.CLAVADO[d.lugar ?? 'portada'] ?? 0;
+    if (va > clavados && clavados >= 0 && fuerza) orq.toque('chapuzon', undefined, fuerza);
+    clavados = va;
     orq.avanza(ctx.currentTime + ADELANTO);
     banda?.avanza(ctx.currentTime + ADELANTO);
     latido = setTimeout(cambiar, CADA);
@@ -47,6 +51,7 @@ export function sonidoValle(donde = () => ({})) {
       [orq, reglas, dia] = [o.orquesta(c), e, d];
       antes = mira().h;
       silbo = false;
+      clavados = -1;
       orq.abre();
       cambiar();
     } catch (e) {
