@@ -72,7 +72,7 @@ guarda(icono("icono-tarde", oso, 0.58, 0.47, 0.335), "icon-maskable-512.png", 51
 # Los accesos directos del icono: el mismo oso con su pieza (piezas.webp) en un disco.
 piezas = Image.open(ESTATICOS / "piezas.webp").convert("RGBA")
 paso = piezas.width // 5
-for nombre, k in (("anotar", 35), ("historia", 12), ("red", 8)):
+for nombre, k in (("anotar", 35), ("historia", 12), ("red", 27)):
     p = recorta(piezas.crop((k % 5 * paso, k // 5 * paso, (k % 5 + 1) * paso, (k // 5 + 1) * paso)))
     o = icono("icono-tarde", oso, 0.72, 0.38, 0.175)
     d = Image.new("RGBA", o.size)
