@@ -29,6 +29,12 @@ Una página dura 32 segundos.
 - **La rueda** se abrió: antes los oseznos tapaban a la abuela y al cartero. Los dos están en su petate, y la abuela se queda del lado de donde viene (las pupusas), para no cruzar la plaza saludando con la copa en la mano.
 - **La cámara** se acerca (`MIRADOR_CUENTOS`).
 
+## Si esa noche se va la luz
+El [apagón](533-la-noche-que-se-va-la-luz.md) cae a veces en martes (14 de abril de 2026, 18 de febrero de 2031): el cuento va de 20:00 a 20:30 y entonces se va la luz.
+- **Nadie se mueve de la rueda**: la maestra guarda el libro y toma su candela, los oseznos siguen en su petate mirando las estrellas y las velitas son las mismas (`cuentos.js: TRAS_CUENTO`; el día lo dice con `trasCuento`, en `dia-3d.js`).
+  Antes salían otras siete encima de las cinco y todos cambiaban de lugar a oscuras.
+- **Una llama no se va con la corriente**: las velitas y las candelas usaban el vidrio de los faroles y con el corte salían grises, también en un apagón cualquiera. Ahora son fuego (`camino.js: brillo`, `cuerda: -1`).
+
 De paso, en el [concurso de piscuchas](582-el-concurso-de-piscuchas.md) la panadera se corrió 80 cm: la patita de la maestra le quedaba encima.
 
-En la app: `libro.dia` = `2027-02-16` y `libro.hora` = `20.2`. Pruebas: `noches_de_cuento.mjs`, `movimiento.mjs --fino`, `--llega` y `--seguidos 30 pupusas cuentos fresca`.
+En la app: `libro.dia` = `2027-02-16` y `libro.hora` = `20.2`. Pruebas: `noches_de_cuento.mjs`, `movimiento.mjs --fino`, `--llega` y `--seguidos 30 pupusas cuentos fresca`. El paso al apagón: `--seguidos 30 cuentos=3 apagon=cuento heroe` y `ronda=apagon:cuento`.

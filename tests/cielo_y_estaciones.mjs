@@ -46,11 +46,14 @@ globalThis.window = ctx;
 const { otroDia } = await import('../app/static/dia-3d.js');
 const cortes = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035].map((a) => dias(a).filter(C.apagon));
 assert.ok(cortes.every((l) => l.length === 1 || l.length === 2) && new Set(cortes.map((l) => l.length)).size === 2 && cortes.every((l) => l.at(-1).slice(5) >= '05-10' && l.at(-1).slice(5) <= '10-20'), `una o dos noches al año: ${cortes.map((l) => l.length)}`);
+assert.ok(cortes.flat().some((f) => new Date(`${f}T12:00:00Z`).getUTCDay() === 2), 'alguna cae en martes');
 for (const f of cortes.flat()) {
   assert.ok(new Date(`${f}T12:00:00Z`).getUTCDay() !== 5 && C.turno(f, 21) === 'fresca' && C.plata(f, 21) === 0 && C.tiempo(f, 20.5).estado === 'despejado' && !C.llueveLaTarde(f), `${f}: una noche cualquiera, sin luna y sin lluvia`);
   const [antes, oscuro, vuelve, tarde] = [20.4, 20.6, 21.5, 22].map((h) => otroDia(f, h));
-  assert.deepEqual([antes.turno, oscuro.turno, vuelve.turno, tarde.turno], ['fresca', 'apagon', 'heroe', 'duerme']);
+  const martes = new Date(`${f}T12:00:00Z`).getUTCDay() === 2; // (584) los martes, a esa hora, la maestra lee un cuento: acaba y entonces se va la luz
+  assert.deepEqual([antes.turno, oscuro.turno, vuelve.turno, tarde.turno], [martes ? 'cuentos' : 'fresca', 'apagon', 'heroe', 'duerme'], f);
   assert.deepEqual([antes, oscuro, vuelve].map((d) => Boolean(d.invierno().luces.apagon)), [false, true, false]);
+  assert.deepEqual([antes, oscuro, vuelve].map((d) => d.trasCuento), [false, martes, false], `${f}: tras el cuento siguen sus mismas velitas`);
   assert.ok(oscuro.invierno().luces.sale, 'el farolero hace su ronda');
 }
 assert.deepEqual([[true, 20.4], [true, 20.5], [true, 21.5], [true, 22], [false, 21]].map(([es, h]) => sinLuz(es, h)), ['', 'apagon', 'heroe', '', '']);

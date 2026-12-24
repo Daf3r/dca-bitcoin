@@ -6,7 +6,7 @@ import { suelo } from './camina.js';
 import { arma, enCapa } from './enseres.js';
 import { ALTO_AGUA, EN_MANO_ANO, velitas } from './enseres-ano.js';
 import { TOMA as V } from './gestos.js';
-import { U } from './materiales.js';
+import { LAMPARAS, U } from './materiales.js';
 import { PISO } from './pueblo.js';
 import { mezcla, Modelo, paso, semilla, tope } from './util.js';
 
@@ -98,6 +98,16 @@ function petates() {
   return enCapa(arma(m));
 }
 
+// ── Las velitas, que siguen ahí si esa noche se va la luz ──
+const LUMBRE = [-34.6, 2.6, 104.4, 8];
+/** @param {any} pieza lo que presta momentos.js */
+const rueda = (pieza) => [pieza('velitas del cuento', () => velitas([[-1.6, 0], [-0.8, 0.6], [0, 0.8], [0.8, 0.6], [1.6, 0]]), -34.6, PISO, 105.2), pieza('petates', petates, 0, PISO, 0)];
+/** (533) Si la luz se va un martes, acaba de terminar el cuento: nadie se mueve de la rueda, y las velitas y los petates son los mismos. */
+export const TRAS_CUENTO = {
+  sitios: { abuela: [-25.9, 103.8, -0.85], maestra: [-34.6, 101.5, 0], panadera: [-28.7, 102.2, -0.7], cartero: [-40.6, 102.4, 0.72], osezna: [-37.5, 104.6, 0.72], osezno: [-31.7, 104.6, -0.72] },
+  guion: (pieza) => ({ luz: LUMBRE, saca: () => rueda(pieza), remata: () => LAMPARAS[16].set(...LUMBRE) }), // su luz no se apaga ni un momento mientras cambian de tarea
+};
+
 // ── Lo que hace cada quien en los 32 segundos que dura una página ──
 const PAGINA = 32;
 /** El dibujo se junta mientras la maestra levanta la vista del libro. */
@@ -131,7 +141,7 @@ export function cuentos({ pieza, lleva, copas }) {
     cuentos: (dato) => {
       const cual = Number(dato) || 0;
       return {
-        luz: [-34.6, 2.6, 104.4, 8],
+        luz: LUMBRE,
         estan: {
           maestra: [-34.6, 101.5, 0, maestra],
           // La osezna oye algo detrás y voltea hacia la ceiba. Ya no hay nadie: solo un sombrero.
@@ -141,7 +151,7 @@ export function cuentos({ pieza, lleva, copas }) {
           cartero: [-41.8, 102.5, 0.76, oye(2.6)], panadera: [-28.7, 102.2, -0.7, oye(2)], abuela: [-25.9, 103.8, -0.85, oye(1.5, () => ({ manos: [undefined, V.vaso] }))], globero: [-21.3, 100.3, -0.55, oye(3, () => ({ manos: undefined })), { suyo: true }],
           cipitio: [ESCONDE[0], ESCONDE[1], 0.36, cipitio],
         },
-        saca: () => [pieza('velitas del cuento', () => velitas([[-36.2, 105.2], [-35.4, 105.8], [-34.6, 106], [-33.8, 105.8], [-33, 105.2]]), 0, PISO, 0), pieza('petates', petates, 0, PISO, 0), pieza(`luciernagas del cuento ${cual}`, () => luces(cual, junta), ...AIRE)],
+        saca: () => [...rueda(pieza), pieza(`luciernagas del cuento ${cual}`, () => luces(cual, junta), ...AIRE)],
         lleva: () => [lleva('maestra', 'libro', 1, EN_MANO_ANO.libro, V.libroB), ...copas('abuela')],
         mueve(_u, t) { junta.value = dibujo(en(t)); },
       };

@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { EN_MANO, escalera, mesa, olla, pelota } from './enseres.js';
 import { alfombra, arbolito, arco, banderines, bloques, brasero, cafe, camara, carrito, chapoteo, comal, corazon, cruzDeMayo, dulces, EN_MANO_ANO as M, flores, hilo, monedon, papelillos, pastel, pinata, piscucha, pizzas, tambor, TIRAS, velitas, voladores } from './enseres-ano.js';
+import { TRAS_CUENTO } from './cuentos.js';
 import { canastos, chispitas, hamaca, pan, pizarra, trompos } from './enseres-dia.js';
 import { TOMA as V } from './gestos.js';
 import { MUELLE } from './laguna.js';
@@ -603,17 +604,21 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
     }),
     // De noche cerrada: los niños y los que madrugan, en casa. Queda la música bajito, y dos que conversan.
     // (533) Se fue la luz: cada quien con su candela y la cara al cielo. Con cada farol que prende el farolero, los oseznos brincan y los demás alzan la candela.
-    apagon: () => ({
-      fuera: ['globero'],
-      luz: [-34.2, 2.4, 104.4, 9],
-      estan: {
-        abuela: [-38.9, 102.6, 0.6, conCandela(0)], maestra: [-35.9, 100.9, 0.16, (t) => { const k = entre(ciclo(t, 13)[0], 2, 2.9, 8.4, 9.4), v = viva(); return { manos: [[V.junta, V.senala, k], [V.vela, V.brindis, v]], cielo: max(0.25 + 0.5 * k, 0.5 * v), mece: 0.3 * sin(t * 0.8) }; }],
-        panadera: [-31.9, 101.7, -0.12, conCandela(2.1)], cartero: [-28.1, 102.5, -0.5, conCandela(4.4)], musico: [-43.4, 103.4, 0.6, (t) => ({ toca: 1, mece: 0.6 * sin(t * 1.2) })],
-        osezna: [-36.9, 105.9, 0.5, asombro(0)], osezno: [-31.0, 105.9, -0.5, asombro(2.6)],
-      },
-      saca: () => [pieza('candelas', () => velitas([[-3.4, -0.5], [-2.5, 0.4], [-1.3, 0.9], [0, 1.1], [1.3, 0.9], [2.5, 0.4], [3.4, -0.5]].map(([x, z]) => [x * 0.62, z])), -34, PISO, 104.5)],
-      lleva: () => ['abuela', 'maestra', 'panadera', 'cartero'].map((q) => lleva(q, 'vela', 1, EN_MANO.vela, V.vela)),
-    }),
+    apagon: (tras) => {
+      const S = tras ? TRAS_CUENTO.sitios : { abuela: [-38.9, 102.6, 0.6], maestra: [-35.9, 100.9, 0.16], panadera: [-31.9, 101.7, -0.12], cartero: [-28.1, 102.5, -0.5], osezna: [-36.9, 105.9, 0.5], osezno: [-31.0, 105.9, -0.5] };
+      return {
+        fuera: ['globero'],
+        luz: [-34.2, 2.4, 104.4, 9],
+        estan: {
+          abuela: [...S.abuela, conCandela(0)], maestra: [...S.maestra, (t) => { const k = entre(ciclo(t, 13)[0], 2, 2.9, 8.4, 9.4), v = viva(); return { manos: [[V.junta, V.senala, k], [V.vela, V.brindis, v]], cielo: max(0.25 + 0.5 * k, 0.5 * v), mece: 0.3 * sin(t * 0.8) }; }],
+          panadera: [...S.panadera, conCandela(2.1)], cartero: [...S.cartero, conCandela(4.4)], musico: [-43.4, 103.4, 0.6, (t) => ({ toca: 1, mece: 0.6 * sin(t * 1.2) })],
+          osezna: [...S.osezna, asombro(0)], osezno: [...S.osezno, asombro(2.6)],
+        },
+        saca: () => [pieza('candelas', () => velitas([[-3.4, -0.5], [-2.5, 0.4], [-1.3, 0.9], [0, 1.1], [1.3, 0.9], [2.5, 0.4], [3.4, -0.5]].map(([x, z]) => [x * 0.62, z])), -34, PISO, 104.5)],
+        lleva: () => ['abuela', 'maestra', 'panadera', 'cartero'].map((q) => lleva(q, 'vela', 1, EN_MANO.vela, V.vela)),
+        ...(tras && TRAS_CUENTO.guion(pieza)),
+      };
+    },
     // …y cuando vuelve, a las nueve y media, el farolero está en medio y todos le aplauden.
     heroe: () => ({
       fuera: ['globero'],

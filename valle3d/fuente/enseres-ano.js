@@ -439,7 +439,7 @@ export function velitas(donde) {
     v.torno([[0, 0], [0.055, 0.05], [0.06, 0.1], [0.03, 0.2], [0, 0.28]], '#ffe7a8', { x, y: h + 0.05, z, n: 8 });
     l.push([x, h + 0.2, z + 0.05, 1.3]);
   });
-  const G = arma(m, v);
+  const G = arma(m, v, undefined, true, true);
   G.add(halos(l, '#ffb04a', 0.6));
   return enCapa(G);
 }

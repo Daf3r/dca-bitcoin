@@ -111,8 +111,9 @@ const SUELTOS = {
   ronda: { dura: 150, quienes: (q) => ![...TRES, 'tu'].includes(q), foco: 'farolero', arma: (g, dato) => {
     const m = momentos(g, false, (t) => 36000 + t), L = luces(g, () => m.estorbos ?? []);
     U.uFaroles.value = 1;
-    m.pon(dato ?? '', true, '');
-    return (u, t, dt) => { m.mueve(t); L.mueve(dt, t, { sale: true, apagon: dato === 'apagon' ? 0.01 : 0, faroles: 1 }, {}); };
+    const [k = '', con = ''] = (dato ?? '').split(':'); // `ronda=apagon:cuento`, con lo que ese momento necesita saber
+    m.pon(k, true, con);
+    return (u, t, dt) => { m.mueve(t); L.mueve(dt, t, { sale: true, apagon: k === 'apagon' ? 0.01 : 0, faroles: 1 }, {}); };
   } },
   geminidas: { dura: 170, quienes: (q) => TRES.includes(q), arma: (g) => { const c = mirador(g); return (u, t, dt) => c.mueve(t, dt, u > 3 && u < 90, { s: t % 3600, yo: 60, alto: false, deUna: false }); } },
 };
