@@ -2,6 +2,7 @@
 // oseznos por la tarde. Hay clavados desde el muelle, un flotador de pato al que siguen los patitos de verdad, sandía en la arena y el pescador, que
 // se queja del ruido. Todo queda de este lado del lago.
 import * as T from 'three';
+import { entre as funde } from './camina.js';
 import { arma, enCapa } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { ESCALERA as PELDANOS, MUELLE, RONDA } from './laguna.js';
@@ -18,49 +19,55 @@ const CORRE = 24;
 /** Un clavado completo, en segundos: toma carrera, vuela, se hunde, sale riéndose, nada a la escalera, sube, se sacude y vuelve a la fila. */
 const VUELTA = 18, VUELA = 4.1, CAE = 5.05, SALE = 6.1, NADA = 8, SUBE = 11.4, ARRIBA = 13.4, SECA = 14.2, VUELVE = 15.4, LISTO = 16.7;
 const FILA = [45.95, 95.35], BORDE = [42.6, 95.75], CHAPUZON = [40.95, 98.1], ESCALERA = [PELDANOS, 97.4];
-/** Por dónde va y qué hace: `n`, qué vuelta es; una va de bomba y la otra de cabeza. */
+const NADA_EN_MANO = [null, null], FASES = [VUELA, SALE, NADA, SUBE, SECA, VUELVE];
+/** Lo que hace en el segundo `w`. Al cambiar de fase, la postura nueva entra poco a poco: las manos no saltan de un sitio a otro. */
 function clavado(t, s, w, n) {
+  const i = FASES.findLastIndex((x) => w >= x), k = i < 0 ? 1 : paso(FASES[i], FASES[i] + 0.34, w), antes = k < 1 ? fase(t, s, w, n, i - 1) : null, h = fase(t, s, w, n, i);
+  return antes ? { ...funde(antes, h, max(k, 1e-4)), propio: true, monta: h.monta, zanco: (k < 0.5 ? antes : h).zanco } : h;
+}
+/** Por dónde va y qué hace en la fase `q` (−1, en la fila). `n`, qué vuelta es: una va de bomba y la otra de cabeza. */
+function fase(t, s, w, n, q) {
   const o = s.obj, alto = s.alto, h = alto / 2, sobre = MUELLE.y, bomba = n % 2 === 0, r0 = atan2(BORDE[0] - FILA[0], BORDE[1] - FILA[1]), r1 = atan2(CHAPUZON[0] - BORDE[0], CHAPUZON[1] - BORDE[1]);
   o.rotation.order = 'YXZ';
   const pon = (x, y, z, ry, rx = 0) => { o.position.set(x, y, z); o.rotation.set(rx, ry, 0); };
-  if (w < VUELA) {
+  if (q < 0) {
     const k = paso(2.5, VUELA + 0.35, w), d = 3.37 * k; // aún va rápido al llegar al borde
     pon(mezcla(FILA[0], BORDE[0], min(1, k * 1.05)), sobre, mezcla(FILA[1], BORDE[1], min(1, k * 1.05)), r0);
-    return { anda: entre(w, 2.5, 2.8, VUELA, VUELA + 0.2), zanco: d / 1.25, propio: true, brinca: w > 0.6 && w < 2.4 ? ((w - 0.6) % 0.6) / 0.6 : 0, saluda: entre(w, 0.3, 0.7, 1.9, 2.4), brazo: 0, cielo: 0.2 };
+    return { anda: entre(w, 2.5, 2.8, VUELA, VUELA + 0.2), zanco: d / 1.25, propio: true, brinca: w > 0.6 && w < 2.4 ? ((w - 0.6) % 0.6) / 0.6 : 0, saluda: entre(w, 0.3, 0.7, 1.9, 2.4), brazo: 0, cielo: 0.2, manos: NADA_EN_MANO };
   }
-  if (w < SALE) {
+  if (q === 0) {
     const k = (w - VUELA) / (CAE - VUELA), a = paso(0, 1, tope(k)), sube = 2.5 * 4 * k * (1 - k), centro = mezcla(sobre + h, AGUA + 0.2, k * k * 0.35 + k * 0.65) + (k < 1 ? sube : -9 * (k - 1));
     const gira = bomba ? 0.32 * sin(PI * tope(k)) : 2.72 * paso(0.12, 0.95, k);
     const x = mezcla(BORDE[0], CHAPUZON[0], min(k, 1.15)), z = mezcla(BORDE[1], CHAPUZON[1], min(k, 1.15));
     // Gira alrededor de su centro, no de los pies.
     pon(x - sin(r1) * sin(gira) * h, max(centro, AGUA - 5) - cos(gira) * h, z - cos(r1) * sin(gira) * h, mezcla(r0, r1, a), gira);
-    return bomba ? { propio: true, monta: 0.95 * paso(0.05, 0.35, k), manos: [V.agarra, V.agarra], baja: 0.5, cielo: 0 } : { propio: true, saluda: 1, brazo: 0, baja: 0.4 };
+    return bomba ? { propio: true, monta: 0.95 * paso(0.05, 0.35, k), manos: [V.agarra, V.agarra], baja: 0.5, cielo: 0 } : { propio: true, saluda: 1, brazo: 0, baja: 0.4, manos: NADA_EN_MANO };
   }
-  if (w < NADA) {
+  if (q === 1) {
     // Sale de golpe, se queda con la cabeza fuera y levanta los brazos.
     const k = paso(SALE, SALE + 0.45, w), y = mezcla(-3.4, -1.3, k) + 0.5 * entre(w, SALE + 0.1, SALE + 0.4, SALE + 0.4, SALE + 0.9) + 0.05 * sin(t * 3);
     pon(CHAPUZON[0] + 0.25, AGUA + y, CHAPUZON[1], mezcla(r1, -0.25, k));
-    return { propio: true, saluda: entre(w, SALE + 0.3, SALE + 0.7, NADA - 0.5, NADA), brazo: 0, mece: 0.8 * sin(t * 6), cielo: 0.4 };
+    return { propio: true, saluda: entre(w, SALE + 0.3, SALE + 0.7, NADA - 0.5, NADA), brazo: 0, mece: 0.8 * sin(t * 6), cielo: 0.4, manos: NADA_EN_MANO };
   }
-  if (w < SUBE) {
+  if (q === 2) {
     const k = paso(NADA, SUBE, w), rumbo = atan2(ESCALERA[0] - CHAPUZON[0], ESCALERA[1] - CHAPUZON[1]);
     pon(mezcla(CHAPUZON[0] + 0.25, ESCALERA[0], k), AGUA - mezcla(1.3, 1.05, k) + 0.06 * sin(t * 4.2), mezcla(CHAPUZON[1], ESCALERA[1], k), mezcla(mezcla(-0.25, rumbo, paso(NADA, NADA + 0.5, w)), PI, paso(SUBE - 0.6, SUBE, w)), 0.18 * entre(w, NADA, NADA + 0.5, SUBE - 0.6, SUBE));
     const b = 0.5 + 0.5 * sin(t * 5.2);
     return { propio: true, manos: [{ capas: [[V.junta, 1], [V.sube, b]] }, { capas: [[V.junta, 1], [V.sube, 1 - b]] }], mece: 0.5 * sin(t * 5.2), cielo: 0.3 };
   }
-  if (w < SECA) {
-    const k = paso(SUBE, ARRIBA, w), q = paso(ARRIBA, SECA, w), b = 0.5 + 0.5 * sin(w * 5.6);
-    pon(ESCALERA[0], mezcla(AGUA - 1.05, sobre, k) + 0.25 * sin(PI * q), mezcla(ESCALERA[1], FILA[1], q), PI * (1 - q));
-    return { propio: true, anda: 0.6 * max(1 - q, 0.4), zanco: w * 1.1, manos: q > 0.5 ? null : [{ capas: [[V.caja, 1], [V.sube, b * (1 - 2 * q)]] }, { capas: [[V.caja, 1], [V.sube, (1 - b) * (1 - 2 * q)]] }] };
+  if (q === 3) {
+    const k = paso(SUBE, ARRIBA, w), llega = paso(ARRIBA, SECA, w), b = 0.5 + 0.5 * sin(w * 5.6);
+    pon(ESCALERA[0], mezcla(AGUA - 1.05, sobre, k) + 0.25 * sin(PI * llega), mezcla(ESCALERA[1], FILA[1], llega), PI * (1 - llega));
+    return { propio: true, anda: 0.6 * max(1 - llega, 0.4), zanco: w * 1.1, manos: [b, 1 - b].map((x) => ({ capas: [[V.caja, 1 - llega], [V.sube, x * tope(1 - 2 * llega)]] })) };
   }
-  if (w < VUELVE) { // se sacude como un perrito
+  if (q === 4) { // se sacude como un perrito
     const k = entre(w, SECA, SECA + 0.2, VUELVE - 0.3, VUELVE);
     pon(ESCALERA[0], sobre, FILA[1], 0.26 * k * sin(t * 27));
     return { propio: true, mece: 3 * k * sin(t * 27), gira: -0.3 * k * sin(t * 27), manos: [V.alas, V.alas].map((m) => ({ capas: [[m, k * 0.8]] })) };
   }
-  const k = paso(VUELVE, LISTO, w), q = paso(LISTO - 0.2, VUELTA, w);
-  pon(mezcla(ESCALERA[0], FILA[0], k), sobre, FILA[1], mezcla(PI * 0.5 * paso(VUELVE, VUELVE + 0.3, w), r0, q));
-  return { propio: true, anda: max(entre(w, VUELVE, VUELVE + 0.3, LISTO - 0.2, LISTO), 0.4 * entre(q, 0, 0.3, 0.7, 1)), zanco: k * 1.1 + q };
+  const k = paso(VUELVE, LISTO, w), gira = paso(LISTO - 0.2, VUELTA, w);
+  pon(mezcla(ESCALERA[0], FILA[0], k), sobre, FILA[1], mezcla(PI * 0.5 * paso(VUELVE, VUELVE + 0.3, w), r0, gira));
+  return { propio: true, anda: max(entre(w, VUELVE, VUELVE + 0.3, LISTO - 0.2, LISTO), 0.4 * entre(gira, 0, 0.3, 0.7, 1)), zanco: k * 1.1 + gira, manos: NADA_EN_MANO };
 }
 
 /** Lo que hace el agua: la corona, las gotas que saltan y los aros que se abren. Una llamada cada cosa, y solo mientras se ve. */

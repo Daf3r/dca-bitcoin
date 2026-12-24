@@ -2,6 +2,7 @@
 // manta y las cuentan. Cada cuanto pasa una grande, y uno la señala. Salen del reloj: a la misma hora, en todos los aparatos cruza la misma.
 import * as T from 'three';
 import { arma } from './enseres.js';
+import { entre as funde } from './camina.js';
 import { halos } from './camino.js';
 import { TOMA as V } from './gestos.js';
 import { altura, enLargo, largos } from './terreno.js';
@@ -111,9 +112,10 @@ function manta() {
   return arma(m, v);
 }
 
+const SUELTAS = [null, null];
 /** @param {{ todos: any[] }} osos el pueblo (vida.js) */
 export function mirador(osos) {
-  const G = new T.Group(), tres = TRES.map(([q]) => osos.todos.find((s) => s.quien === q)), u = [0, 0, 0], e = [0, 0, 0];
+  const G = new T.Group(), tres = TRES.map(([q]) => osos.todos.find((s) => s.quien === q)), u = [0, 0, 0], e = [0, 0, 0], mirando = [null, null, null];
   let tela = null, crece = 0, va = 0, x0 = 0, z0 = 0, talla = 1, gira = 0, son = 0;
   /** Lo que pasa allá arriba, para que lo vean los tres. */
   const mira = (i) => (t) => {
@@ -121,10 +123,10 @@ export function mirador(osos) {
     const calma = { gira: lado * 0.6 + 0.24 * sin(t * 0.23 + i * 2), baja: 0.5, mece: 0.12 * sin(t * 0.7 + i) }, brazo = i === 0 ? 0 : 1, m = [V.panza, V.panza];
     // La grande: uno la señala; el chiquitín, si no le toca, levanta los dos bracitos.
     if (es) m[brazo] = { capas: [[V.panza, 1], [V.senala, ve]] };
-    return { ...calma, baja: calma.baja * (1 - 0.7 * ve), manos: m, mece: calma.mece + (es ? 0 : 0.5 * ve * sin(t * 7 + i)), ...(i === 2 && !es && ve > 0.02 && { manos: undefined, saluda: ve, brazo: 0 }) };
+    return { ...calma, baja: calma.baja * (1 - 0.7 * ve), manos: m, mece: calma.mece + (es ? 0 : 0.5 * ve * sin(t * 7 + i)), ...(i === 2 && !es && { saluda: ve, brazo: 0 }) };
   };
   /** Por dónde va uno: `v`, de 0 (en la cumbre) a 1 (junto a la manta). `yo`: por dónde anda «Tú», que se salta de un brinco. */
-  function lleva(i, v, baja, yo) {
+  function lleva(i, v, baja, yo, dt) {
     const s = tres[i], o = s.obj, { p: casa, ry } = s.casa, [, a0, b0, r0] = TRES[i], giro = r0 + gira, dx = a0 * cos(gira) + b0 * sin(gira), dz = b0 * cos(gira) - a0 * sin(gira), fin = L - 1.5;
     let x, y, z, r;
     if (v < 0.08) {
@@ -133,15 +135,18 @@ export function mirador(osos) {
     } else if (v < 0.76) {
       const k = (v - 0.08) / 0.68, en = fin * (1 - (baja ? k ** 1.2 * (1.2 - 0.2 * k) : k)), q = enLargo(max(0, en)), a = atan2(q.t.x, q.t.z) + (baja ? PI : 0);
       x = q.p.x; z = q.p.z; r = tope(atan2(sin(a), cos(a)), -1.7, 1.7);
-      y = q.p.y + 0.2 + (baja ? 0.16 * abs(sin(k * 60)) : 1.4 * abs(sin(k * PI * 24))) + 8.5 * cos(tope((en - yo) / 11, -1, 1) * PI * 0.5);
+      y = q.p.y + 0.2 + (baja ? 0.16 * abs(sin(k * PI * 19)) : 1.4 * abs(sin(k * PI * 24))) + 8.5 * cos(tope((en - yo) / 11, -1, 1) * PI * 0.5);
     } else {
       const k = (v - 0.76) / 0.24, q = enLargo(0).p, bx = x0 + dx * talla, bz = z0 + dz * talla;
       x = mezcla(q.x, bx, k); z = mezcla(q.z, bz, k); r = mezcla(tope(atan2(bx - q.x, bz - q.z) + (baja ? 0 : PI), -1.7, 1.7), giro, paso(0.85, 1, k));
-      y = mezcla(q.y, altura(bx, bz), k) + 0.1 + 1.1 * abs(sin(k * PI * 6));
+      y = mezcla(q.y, altura(bx, bz), k) + mezcla(0.2, 0.1, k) + 1.1 * abs(sin(k * PI * 6));
     }
     const c = mezcla(1, TALLA * talla, paso(0.1, 0.8, v)), t = paso(0, 1, e[i]), a = ECHA * t, alza = (s.alto / 100) * c;
     s.crece = c;
     o.scale.setScalar(alza);
+    // En las curvas del sendero gira con calma y siempre dando la cara, no de un cuadro al siguiente.
+    mirando[i] = dt === null || mirando[i] === null ? (dt === null ? r : ry) : mirando[i] + (r - mirando[i]) * (1 - Math.exp(-dt * 5));
+    r = mirando[i];
     o.rotation.set(-a, r, 0, 'YXZ');
     // Al echarse, la espalda queda sobre el rollo y las piernas, en la manta.
     o.position.set(x - sin(r) * 6 * alza * t, y + (6.5 * alza + 0.1) * t, z - cos(r) * 6 * alza * t);
@@ -149,6 +154,7 @@ export function mirador(osos) {
   }
   function vuelve(i) {
     const s = tres[i], { p, ry, hace } = s.casa;
+    mirando[i] = null;
     s.crece = 1;
     s.obj.scale.setScalar(s.alto / 100);
     s.obj.position.copy(p);
@@ -181,9 +187,10 @@ export function mirador(osos) {
         if (deUna) { u[i] = llega; e[i] = llega < 1 ? 0 : meta; }
         else if (va > i * TURNO) { if (si) { u[i] = acerca(u[i], 1, BAJA); if (u[i] === 1) e[i] = acerca(e[i], 1, 1.3); } else if (e[i] > 0) e[i] = acerca(e[i], 0, 1); else u[i] = acerca(u[i], 0, SUBE); }
         if (u[i] === 0) { if (antes) vuelve(i); return; }
-        lleva(i, u[i], si, yo);
+        lleva(i, u[i], si, yo, deUna ? null : dt);
         const echado = paso(0.4, 1, e[i]), ve = mira(i);
-        o.hace = (w) => (echado > 0 ? { ...ve(w), propio: true } : { mece: 0.5 * sin(w * 6 + i), saluda: si ? paso(0.02, 0.1, u[i]) * (1 - paso(0.3, 0.4, u[i])) : 0, brazo: 0 });
+        // De caminar a echarse, una postura entra en la otra: las patitas no saltan.
+        o.hace = (w) => { const anda = { mece: 0.5 * sin(w * 6 + i), saluda: si ? paso(0.02, 0.1, u[i]) * (1 - paso(0.3, 0.4, u[i])) : 0, brazo: 0, manos: SUELTAS }; return echado > 0 ? { ...funde(anda, ve(w), echado), propio: true } : anda; };
       });
     },
   };

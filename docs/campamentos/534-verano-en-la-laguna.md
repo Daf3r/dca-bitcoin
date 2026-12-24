@@ -7,6 +7,7 @@ Idea 12 de las cien. El Sábado de Gloria y la canícula de julio pasan al agua:
 - **Quién va**: en Gloria, el pueblo entero; la abuela se queda cuidando la plaza. En la canícula van los oseznos, el farolero y la panadera, y los demás siguen en lo suyo.
 - **El clavado** (`verano.js: clavado`): el osezno toma carrera por el muelle y se tira, una vez de bomba y otra de cabeza. Sale riéndose, nada a la escalera, sube, se sacude como un perrito y vuelve a la
   fila. La vuelta dura 18 segundos.
+- **Sin saltos**: al cambiar de fase (carrera, vuelo, nado, escalera, sacudida) la postura nueva entra poco a poco, con la misma función que usa quien camina (`camina.js: entre`).
 - **El agua**: la corona, las gotas y los aros se dibujan solo mientras duran.
 - **El flotador de pato** va en la cintura de la osezna desde que sale de la plaza. En la laguna, los patitos de verdad la siguen a ella: dan una vuelta más corta junto al río (`laguna.js: RONDA`).
 - **El farolero**, que trabaja de noche, descansa en una llanta con su tajada de sandía.
