@@ -21,6 +21,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **No se tocan los cálculos ni los datos** al cambiar cómo se ve algo.
 - **Cada lote se mezcla en `main` antes de abrir la sesión del siguiente.** Lo hace la sesión del lote, sin preguntar: un PR por lote, contra `main` y con su CI en verde.
   Lo pidió el dueño el 24 dic 2026: «Documenta eso para cada lote deben subir todo a main antes de comenzar la nueva sesión con el nuevo lote». Sustituye a los PR apilados.
+  **Excepción, el lote 8**: el dueño pidió empezarlo ese mismo día sin esperar. Parte de la rama del lote 7; cuando el 7 entre a `main`, trae `main` a la suya, y su PR va contra `main` después de eso.
 - **Las sesiones nuevas se abren con esfuerzo extra alto** (`effort: xhigh` al crearlas). Lo pidió el dueño el 24 dic 2026.
 - **Las sesiones se hablan antes de mezclar** si hay otra abierta en este repositorio, «para no hacer algo que arruine lo ya trabajado».
 - **Desplegar en el servidor** lo sigue haciendo el dueño: estar en `main` no cambia la app que usa la familia.
