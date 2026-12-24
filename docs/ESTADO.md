@@ -6,6 +6,8 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **Los cuatro lotes de la versión nueva, en `main`**: campamentos 464 a 501, PR 244, 245, 246 y 247.
 - **Las cuatro pestañas, repensadas** (lote 5, campamentos 502 a 505, rama `claude/pestanas-orden-nuevo`): Resumen de 9 tarjetas a 4, Gráficos de 8 a 6, Historia
   de 9 a 3 y Movimientos en 3. Van dentro las ideas 77 y 84. Ningún dato se perdió: cada documento dice a dónde se fue lo demás.
+- **Abrir más rápido, el portón y el calendario** (lote 6, campamentos 506 a 508, rama `claude/lote-6-abrir-mas-rapido`): el valle llega antes y ajusta su calidad solo;
+  la entrada es el portón del valle, que se abre al poner la contraseña; y el almanaque trae el calendario de 2027 para imprimir. Ideas 31, 32, 98, 49 y 19 (esta ya venía del 495).
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -24,15 +26,15 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 ## Qué falta
 - Medir los cuadros por segundo del lote 3 en el PC del dueño («Tu cuenta» → «Medir este aparato», con el cargador puesto).
 - Oír el sonido del valle: nadie lo ha escuchado todavía.
-- Pedir antes la foto de la entrada: desde que es una foto, su Lighthouse bajó de 99 a 90–92. [499]
+- Probar en la tele de la sala que el valle va fluido (idea 19): ahora baja la calidad solo si le cuesta, y «Medir este aparato» dice en qué nivel quedó. [506]
+- Imprimir una hoja del calendario en la impresora de casa, y ver el portón en el iPhone. [507, 508]
 - Lo que solo puede hacer el dueño: [pendientes.md](pendientes.md). De las cien ideas, lo que queda está en [proxima-version.md](proxima-version.md).
 
 ## Los lotes que faltan
-Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedan van por lotes, **una sesión por lote**. El reparto es una propuesta: él puede cambiar el orden cuando quiera. Qué es cada idea está en [proxima-version.md](proxima-version.md).
+Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por lotes, **una sesión por lote**. El reparto es una propuesta: él puede cambiar el orden cuando quiera. Qué es cada idea está en [proxima-version.md](proxima-version.md).
 
 | Lote | Qué es | Ideas | Ojo |
 |---|---|---|---|
-| 6 | Abrir más rápido, la entrada y la tele | 31 La calidad se ajusta sola · 32 Primero la plaza · 98 El portón se abre · 19 El valle en 3D en la tele · 49 El calendario 2027 | Primero lo que aligera, porque los demás lotes añaden cosas al valle. La 19 se mide antes en la tele de verdad. La 49 va aquí porque es el calendario de 2027 |
 | 7 | Anotar y subir | 7 La cámara te acompaña · 8 La noche en la parada · 94 El recibo sale de la caja · 54 El cartero trae los avisos · 55 Un compañero para la subida · 86 Cada farol, una semana | Lo que se ve al guardar una compra |
 | 8 | El cielo y las estaciones | 10 Verde en invierno, dorado en verano · 11 Noche de Gemínidas · 12 Verano en la laguna · 13 Luna llena · 40 La noche que se va la luz · 100 Los menús cambian con la estación | La 10 conviene antes de mayo, cuando reverdece |
 | 9 | Lugares nuevos | 64 La isla del faro · 82 El faro late con cada bloque · 65 La cueva detrás de la cascada · 39 Un día en la playa · 70 La vista desde arriba · 56 La montaña siguiente | La 82 necesita el faro de la 64 |
