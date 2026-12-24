@@ -159,18 +159,3 @@ export function casaEnColor(tipo, encendida = true) {
     + `<path fill="${encendida?'#ffb451':'#9f422c'}" d="${p.lado}"/>`
     + `<path fill="${encendida?'#fff6ad':'#ffae4b'}" d="${p.vidrio}"/>`;
 }
-
-// Esmalte azul, borde de latón y relieve. El cincel sigue dibujando
-// la orla por fuera de la miniatura.
-export function medallon(tipo) {
-  const p = perfil(tipo);
-  const k = Math.min(2.15,39/p.alto);
-  return `<g transform="translate(49 61)">
-    <circle cy="1" r="34" fill="#312c2a"/><circle r="32" fill="#ffdb90"/>
-    <circle cy="1" r="29.5" fill="#b96935"/><circle r="28" fill="#183451"/>
-    <path fill="#305468" d="M-26 9-17-6-12 1 1-15 12 3 17-4 26 10A28 28 0 0 1-26 9"/>
-    <path fill="#ffda85" d="M-24 14h48a28 28 0 0 1-48 0Zm3.5-24 1-3.7.9 3.7 3.5.8-3.5.9-.9 3.5-1-3.5-3.1-.9ZM14-17l1-3 1 3 3 .9-3 1-1 3-1-3-3-1Z"/>
-    <g transform="translate(0 14) scale(${k.toFixed(2)})">${casaEnColor(tipo)}</g>
-    <path fill="#bb6033" d="M0 16l4 4-4 4-4-4ZM-14 19h9v1.4h-8ZM5 19h9l-1 1.4H5Z"/>
-  </g>`;
-}

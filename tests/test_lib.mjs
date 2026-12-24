@@ -294,19 +294,10 @@ eq(metaSiguiente(1e5), 1e6, 'al cruzar 100k la meta pasa a 1M');
     ok(p.farol<0 && p.farol>-p.alto && p.alto<=21 && p.vidrio && p.lado,`238 · el farol de ${casas[i]} vive en la fachada`);
   }
   const { casaEnColor } = await import('../app/static/arte-altura.js');
-  const { guiaDeAltura } = await import('../app/static/arte-osos-poses.js');
-  const { petroglifo, refugioBandera } = await import('../app/static/arte.js');
-  for (const estado of ['futuro','alcanzado','regreso']) {
-    const guias = casas.map(tipo => guiaDeAltura(estado,tipo));
-    ok(new Set(guias).size === casas.length && guias.every(g=>g.includes('oso-ilu') && !/undefined|NaN|Infinity|style=/.test(g)),`238 · guías de cada lugar en `+estado);
-  }
   for(const tipo of casas) {
     const dibujo=casaEnColor(tipo);
-    const pendiente=refugioBandera(false,true,.4,tipo);
-    const vuelta=refugioBandera(false,true,.4,tipo,true);
-    const llegada=petroglifo({cifra:'1M',titulo:'Campamento',fecha:'5 oct 2026',refugio:tipo});
-    ok([dibujo,pendiente.dibujo,vuelta.dibujo,llegada].every(s=>s.includes(perfil(tipo).techo) && !/NaN|undefined/.test(s)),`238 · la misma silueta al ir, al volver y en el recuerdo de ${tipo}`);
-    ok(pendiente.dibujo!==vuelta.dibujo && pendiente.izquierda===vuelta.izquierda,`238 · el recuerdo no mueve al caminante de ${tipo}`);
+    ok(dibujo.includes(perfil(tipo).techo) && !/NaN|undefined/.test(dibujo),`238 · la misma silueta en color de ${tipo}`);
+    for(const h of ['dia','noche']) ok(fs.existsSync(new URL(`../app/static/foto-firma-${tipo}-${h}.webp`,import.meta.url)),`500 · la ficha de ${tipo} tiene su foto de ${h}`);
   }
 }
 

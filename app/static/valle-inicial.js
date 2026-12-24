@@ -4,7 +4,6 @@ import { $, R, S, esAdmin, reducido, rutaCercana, vozLibro } from './estado.js';
 import './casa.js';
 import { abrirMontana, subir } from './montana.js';
 import { ponerPoste, trajeDeRuta } from './arte-paradas.js';
-import { guiaDeAltura as dibujarGuia } from './arte-osos-poses.js';
 import {
   aniosDelLibro, aniversario, bosqueFamiliar, chocolateDelHito, cumpleHoy, eco, farolDeLaRed,
   farolDelHito, fiestaPorVer, hayAurora, hoyISO, llevaTu, lluviaEstrellas, mesesDelLibro, primeraCompra,
@@ -37,7 +36,7 @@ export function opcionesValle({ techo, pie }, inicio, plantar, traje, datos = S)
   const libro = vozLibro(), dia = diaVista(), ruta = rutaCercana();
   const cercana = ruta.paradas[0];
   return {
-    techo, pie, inicio, plantar, libro, tocable: true, dibujarGuia,
+    techo, pie, inicio, plantar, libro, tocable: true,
     parada: cercana ? { datos: cercana, medir: ponerPoste } : null,
     sats: R.sats, meta: R.meta, etapa: R.etapa, compras: R.nCompras, ventas: R.nVentas,
     fechas: Object.fromEntries(R.camino.map(h => [h.m, h.fecha])),

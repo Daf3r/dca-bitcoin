@@ -8,7 +8,7 @@ import { montarSierra, pasoDelTren, prepararVia, hayMotor, acompanar } from './m
 import { trazado, trenDeLaSierra } from './sierra.js';
 import { hoyISO, MAX_PINOS, estiranLosOsos, ultimoTramo, arbolesDe, escalaMontana, altitud, satsEnAltitud, descripcionMontana, nombreHito, rotuloHito, nombreRefugio, refugioDeHito, entero, textoCampamento, fechaLarga, iluminacionLunar, etapasHasta, etapaSiguiente, marcasDeEtapa, rangoEtapa, firmasDe, textoFirmantes, accionFirmas, arbolDelPrimerDia, inicialesGrabadas, fechaGrabada, lucesDelValle, piscuchasDelValle, textoValle, textoOsos, ANIMOS } from './lib.js';
 import { sinMovimiento, conAmbiente, quietudCalle, modoCalle, tallerCalle } from './movimiento.js';
-import { refugioBandera, volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, nubeDeLluvia, arcoiris, huellaClima, arbolHonor, monedaB, petroglifo, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
+import { volcanes, torogoz, papelPicado, cohetes, rehacerCohetes, clima, nubeDeLluvia, arcoiris, huellaClima, arbolHonor, monedaB, farolCumple, luciernagas, relojDeSol, monedasDelLago, FIGURAS_CIELO, sitioFigura, luceroD } from './arte.js';
 import { reparto, repartoFiesta, svgVecinos, manoDe, luzPupusa, cajaVecino, recorrido, tramoLibre } from './arte-vecinos.js';
 import { farolHito as dibujoFarolHito } from './arte-fiesta.js';
 import { sitiosPueblo, lugaresPueblo, sitioTablon, altoAtrio, animalesPlaza, pueblo, llano, bordeLlano, enBorde, primerPlano, lindero, campos as camposLlano, laderaBaja } from './arte-pueblo.js';
@@ -1348,7 +1348,7 @@ export function dibujarMontana(host, opciones) {
   while (!planos.next().done) { /* completar en este turno */ }
 }
 
-function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantas = [], plantar = false, tocable = false, dibujarGuia = null, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false }) {
+function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantas = [], plantar = false, tocable = false, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false }) {
   const W = Math.round(host.clientWidth), H = Math.round(host.clientHeight);
   if (!W || !H) return;
   const estilos = getComputedStyle(host);
@@ -1827,7 +1827,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
   // del último yield puede intentar encenderse en la generación anterior.
   montarSierra(host, { W, H, horizonte: horizonteVia, trazado: via, hayVia, sol: c.sol, sx: c.sx, sy: c.sy, izq, der, silueta, quiebre, vetas: roca.vetas, quebrada: ladera.quebrada });
   instalarMoneda(host);
-  estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, dibujarGuia, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, asiento: asientoEco, sats: eco.sats } : null, etapaDesc: etapa, silueta: [...cimaPts, [derX + W, H], [izqX - W, H]], valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
+  estado = { host, W, H, escalaTexto, L, camino, enAltura, esc, campos, etapas, sats, meta, c, nieveMedidas, fechas, compras, caja: null, primera, navFocos: navFocos.filter((f) => !campos.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 13 * ec) && !etapas.some(({ p }) => Math.hypot(p.x - f.x, p.y - f.y) < 9)), navN: -1, navTodas: !tocable, mensajes, puedeEscribir, firmas, techo, ec, libro, rotulo, pelicula, eco: ecoP ? { p: ecoP, asiento: asientoEco, sats: eco.sats } : null, etapaDesc: etapa, silueta: [...cimaPts, [derX + W, H], [izqX - W, H]], valle: tocable ? { luces: lucesDelValle(meses), arbol: arbolV ? { fecha: primera, etapa: arbolV.etapa } : null, milpa: Boolean(cm.milpa), foco: focoDelDia(), turno: infoV.turno, sem: diaSemana() } : null, osos: null };
   estado.papel = sitioPapelV && host.querySelector('.papel-picado') ? sitioPapelV : null;
   estado.franjaTren = hayVia ? { x: 0, y: via.via - 48 * via.k, w: via.tunel + 16 * via.k, h: 56 * via.k } : null;
   estado.sendero = elementosSendero(host, L);
@@ -2748,7 +2748,7 @@ function prepararTarjeta(tarjeta,caja) {
     <button type="button" id="m-subir" class="m-salto-hito"></button>
     <button type="button" class="m-tarjeta-x" aria-label="Cerrar campamento"><svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="m4 4 12 12M16 4 4 16"/></svg></button>
   </div>
-  <div class="m-refugio" aria-hidden="true"><div class="m-cerro"></div><div class="m-pet"></div><div class="m-viajero"></div></div>
+  <div class="m-refugio" aria-hidden="true"><div class="m-lugar"></div><span class="m-falta"><i></i></span></div>
   <b id="m-tarjeta-t"></b><p id="m-tarjeta-p"></p>
   <button type="button" id="m-interior" aria-haspopup="dialog">
     <i class="ci" aria-hidden="true"></i>
@@ -2800,16 +2800,11 @@ function abrirTarjeta(m) {
   tarjeta.querySelector('#m-tarjeta-t').textContent = t.titulo;
   tarjeta.querySelector('#m-tarjeta-p').textContent = t.texto;
   tarjeta.dataset.estado = t.alcanzado ? 'alcanzado' : fechas[m] ? 'regreso' : 'futuro';
-  // Un campamento alcanzado, con su fecha conocida, se «talla» en piedra (campamento 13C); el texto de siempre queda para los lectores.
-  const fecha = fechas[m] ?? null, piedra = Boolean(t.alcanzado && fecha);
-  tarjeta.querySelector('.m-pet').innerHTML = piedra ? petroglifo({ cifra: nombreHito(m), titulo: t.titulo, fecha: fechaLarga(fecha), cima: campo.cima, refugio }) : '';
-  tarjeta.classList.toggle('con-piedra', piedra);
-  const {dibujo,izquierda,abajo} = refugioBandera(t.alcanzado, campo.cima, Math.min(1,Math.max(0,sats/m)), refugio, tarjeta.dataset.estado === 'regreso');
-  tarjeta.querySelector('.m-cerro').innerHTML = dibujo;
-  const guia = tarjeta.querySelector('.m-viajero');
-  guia.innerHTML = estado.dibujarGuia?.(tarjeta.dataset.estado,refugio) ?? '';
-  guia.style.left = izquierda+'%';
-  guia.style.bottom = abajo+'%';
+  // (500) El lugar, en foto: el refugio con los tres de la montaña, de día o de noche. Lo que falta para llegar, en su raya.
+  const fecha = fechas[m] ?? null, lugar = tarjeta.querySelector('.m-lugar');
+  lugar.className = `m-lugar foto-firma-${refugio}-${document.documentElement.dataset.cielo === 'noche' ? 'noche' : 'dia'}`;
+  tarjeta.querySelector('.m-falta').hidden = tarjeta.dataset.estado !== 'futuro';
+  tarjeta.querySelector('.m-falta i').style.transform = `scaleX(${Math.min(1, Math.max(0, sats / m)).toFixed(4)})`;
   const puestos = campos.map(x=>x.m).sort((a,b)=>a-b);
   const indice = puestos.indexOf(m);
   const vecino = (id,hito,etiqueta)=>{
@@ -2823,7 +2818,7 @@ function abrirTarjeta(m) {
   vecino('#m-subir',puestos[indice+1],'Subir a ');
   tarjeta.querySelector('#m-puesto strong').textContent = rotuloHito(m);
   tarjeta.querySelector('#m-puesto span').textContent = puestos.length === 1 ? (fecha?'De vuelta':'Primera meta') : `${indice+1} de ${puestos.length}`;
-  tarjeta.querySelector('#m-revivir').hidden = !(piedra && estado.primera && estado.primera<hoyISO());
+  tarjeta.querySelector('#m-revivir').hidden = !(t.alcanzado && fecha && estado.primera && estado.primera<hoyISO());
   // El mensaje del dueño en esa bandera (15A): lo ven todos cuando el campamento ya se alcanzó; antes llega sellado (sin texto).
   const msg = (estado.mensajes ?? []).find((x) => x.hito === m);
   const pM = tarjeta.querySelector('#m-mensaje'), bE = tarjeta.querySelector('#m-escribir');
@@ -2876,11 +2871,7 @@ function cerrarTarjeta(devolverFoco = false) {
   const m = abierta;
   abierta = null;
   const tarjeta = caja.querySelector('#m-tarjeta');
-  if (tarjeta) {
-    tarjeta.hidden = true;
-    // Los osos y el grabado pueden reunir un centenar de trazos.
-    for (const dibujo of tarjeta.querySelector('.m-refugio').children) dibujo.replaceChildren();
-  }
+  if (tarjeta) tarjeta.hidden = true;
   caja.querySelectorAll('.m-bandera').forEach((b) => b.setAttribute('aria-expanded', 'false'));
   if (devolverFoco) caja.querySelector(`.m-bandera[data-m="${m}"]`)?.focus();
 }

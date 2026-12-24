@@ -2425,14 +2425,10 @@ html[data-tv] #m-parada { display:none; }
 #m-bajar::before { transform:rotate(135deg); }
 .m-ruta .m-tarjeta-x { background:radial-gradient(circle,var(--s2) 53%,transparent 55%); }
 .m-refugio { position:relative; border-radius:14px; overflow:hidden; isolation:isolate; margin-bottom:6px; }
-.m-paisaje { display:block; width:100%; height:auto; }
-.m-refugio .m-pet { position:absolute; width:65%; bottom:5%; left:2%; }
-.m-viajero { position:absolute; transform:translateX(-50%); height:58%; pointer-events:none; }
-.m-viajero .oso-ilu { display:block; width:auto; max-width:none; height:100%; }
-.con-piedra .m-viajero { height:71%; }
-.m-refugio .pt-laja .pt-rel { fill:#fff4cf; }
-.m-refugio .pt-laja .pt-rel-luz { fill:#584237; }
-.m-refugio .pt-laja .pt-fecha { font-size:15px; }
+/* (500) El lugar de ese campamento, en foto; y lo que falta para llegar, en su raya al pie. */
+.m-lugar { aspect-ratio:2/1; background-size:cover; background-position:50% 60%; }
+.m-falta { position:absolute; inset:auto 0 0; height:6px; background:#06161fb3; }
+.m-falta i { display:block; height:100%; background:var(--naranja); transform-origin:0 50%; border-radius:0 3px 3px 0; }
 #m-revivir { width:100%; background:var(--naranja); color:#201609; }
 .m-tarjeta #m-escribir { display:block; margin:9px 0 0; width:100%; border-radius:14px; }
 .m-tarjeta #m-firmas { background:var(--s2); border-radius:14px; margin:9px 0 0; }
@@ -2440,12 +2436,6 @@ html[data-tv] #m-parada { display:none; }
 @media (hover:hover) {
   .m-ruta button:hover:enabled { background:var(--s2); }
   #m-revivir:hover { background:#ffb568; }
-}
-@keyframes m-gesto { 0%,100% { transform:rotate(-4deg); } 50% { transform:rotate(6deg); } }
-@keyframes m-aire { to { transform:skewY(-6deg) scaleX(.88); } }
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"] .m-tarjeta:not([hidden]) .m-equipo > g { transform-box:fill-box; transform-origin:center 12%; animation:m-gesto 3s ease-in-out infinite; }
-  html[data-efectos="todos"] .m-tarjeta:not([hidden]) .m-viento { transform-origin:250px 12px; animation:m-aire 1.5s ease-in-out infinite alternate; }
 }
 html:not([data-efectos="ninguno"]) .m-tarjeta:not([hidden]) { animation: dlg-entra 0.22s ease-out; }
 
@@ -3167,50 +3157,6 @@ html:not([data-efectos="ninguno"]) .sello-sem-ico.nuevo .ss-golpe { animation: s
 /* La tarjeta de celebración del sello de la semana: el sello a la izquierda, como el lacre de las etapas. */
 .hito-cel.sello-semana .hc-lacre .sello-sem-ico { width: clamp(60px, 17vw, 72px); height: clamp(60px, 17vw, 72px); margin: -8px 0 -8px -4px; }
 .hito-cel.sello-semana b { font-size: 1.25rem; }
-
-/* El petroglifo: la laja sustituye al fondo de la tarjeta; el título y el texto quedan para los lectores (como `.sr`). */
-.m-tarjeta.con-piedra :is(#m-tarjeta-t, #m-tarjeta-p) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.m-pet:empty { display: none; }
-.m-pet svg { display: block; width: 100%; height: auto; overflow: visible; }
-.pt-laja {
-  --pt-piedra: #6c645c; --pt-canto: #3b3530; --pt-luz: #b4a998; --pt-sombra: #25201c; --pt-surco: #2a2420; --pt-cara: #b3a894; --pt-liquen: #8f9a6a;
-}
-
-:root[data-tema="claro"] .pt-laja { --pt-piedra: #847b70; --pt-canto: #4d453e; --pt-luz: #d8cfbf; --pt-cara: #c2b7a3; }
-.pt-suelo { fill: rgb(0 0 0 / 0.3); }
-.pt-canto { fill: var(--pt-canto); }
-.pt-piedra { fill: var(--pt-piedra); }
-.pt-media { fill: var(--pt-luz); opacity: 0.16; } .pt-luz { fill: var(--pt-luz); opacity: 0.34; } .pt-sombra { fill: var(--pt-sombra); opacity: 0.3; }
-.pt-grano { fill: none; stroke: var(--pt-sombra); stroke-width: 1.3; stroke-linecap: round; opacity: 0.45; }
-.pt-grano-luz { fill: none; stroke: var(--pt-luz); stroke-width: 1.1; stroke-linecap: round; opacity: 0.6; }
-.pt-liquen { fill: var(--pt-liquen); opacity: 0.55; }
-.pt-grieta { fill: none; stroke: var(--pt-sombra); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
-.pt-grieta-luz { fill: none; stroke: var(--pt-luz); stroke-width: 0.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.6; }
-.pt-filo { fill: none; stroke: #f3e7d0; stroke-width: 1.1; stroke-linecap: round; opacity: 0.6; }
-.pt-glifo path, .pt-raya { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 0; }
-.pt-surco-luz { stroke: var(--pt-luz); stroke-width: 2.2; opacity: 0.8; }
-.pt-surco-osc { stroke: var(--pt-sombra); stroke-width: 2.2; opacity: 0.85; }
-.pt-surco { stroke: var(--pt-surco); stroke-width: 1.7; }
-.pt-raya { stroke-width: 1.2; opacity: 0.5; }
-.pt-titular { font: 700 8px var(--sans, sans-serif); letter-spacing: 0.3em; }
-.pt-cifra { font-family: var(--sans, sans-serif); font-weight: 700; letter-spacing: -0.02em; }
-.pt-fecha { font: 600 13px var(--serif); letter-spacing: 0.01em; }
-.pt-rel-osc { fill: var(--pt-sombra); } .pt-rel-luz { fill: var(--pt-luz); } .pt-rel { fill: var(--pt-cara); }
-.pt-cima .pt-rel .pt-cifra { fill: color-mix(in oklab, var(--pt-cara) 65%, var(--naranja)); }
-.pt-astilla { fill: var(--pt-luz); opacity: 0; transform-box: fill-box; transform-origin: center; }
-.pt-astilla.a0 { --dx: -9px; --dy: -12px; --r: -140deg; } .pt-astilla.a1 { --dx: 12px; --dy: -8px; --r: 160deg; }
-.pt-astilla.a2 { --dx: -12px; --dy: 4px; --r: -90deg; } .pt-astilla.a3 { --dx: 10px; --dy: 6px; --r: 120deg; }
-.pt-astilla.a4 { --dx: -6px; --dy: -14px; --r: 200deg; } .pt-astilla.a5 { --dx: 11px; --dy: -11px; --r: -160deg; } .pt-astilla.a6 { --dx: 8px; --dy: 9px; --r: 90deg; }
-/* Tallar (acompaña a tu toque: también con «esenciales»): el glifo se graba, saltan las astillas y aparecen la cifra y la fecha. */
-html:not([data-efectos="ninguno"]) .m-tarjeta:not([hidden]) :is(.pt-glifo path, .pt-raya) { animation: pt-graba 0.9s cubic-bezier(0.4, 0, 0.3, 1) 0.1s both; }
-html:not([data-efectos="ninguno"]) .m-tarjeta:not([hidden]) .pt-texto { animation: pt-aparece 0.55s ease-out 0.55s both; }
-html:not([data-efectos="ninguno"]) .m-tarjeta:not([hidden]) .pt-astilla { animation: pt-salta 0.6s ease-out both; }
-.pt-astilla.a1 { animation-delay: 0.25s !important; } .pt-astilla.a2 { animation-delay: 0.4s !important; } .pt-astilla.a3 { animation-delay: 0.55s !important; }
-.pt-astilla.a4 { animation-delay: 0.6s !important; } .pt-astilla.a5 { animation-delay: 0.72s !important; } .pt-astilla.a6 { animation-delay: 0.84s !important; }
-.pt-astilla.a0 { animation-delay: 0.12s !important; }
-@keyframes pt-graba { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes pt-aparece { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
-@keyframes pt-salta { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.6); } }
 
 /* ============================================================================================================================
    Campamento 14 · pestañas (Resumen · Gráficos · Historia · Movimientos). Una vista a la vez: cada bloque de la página lleva `data-p`

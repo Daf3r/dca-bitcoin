@@ -3473,28 +3473,21 @@ try {
     try {
       const { ctx, p, consola } = await ent(navegador, sLargo, ADMIN, {}, sinAviso);
       const todos = await datos(p, '/api/compras');
-      // ---- La montaña: el petroglifo (antes de abrir «Tu cuenta»)
+      // ---- La montaña: la ficha de cada campamento, con la foto de su refugio (antes de abrir «Tu cuenta»)
       await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(500);
-      const nBand = await p.locator('.m-bandera').count();
-      let conPiedra = 0, sinPiedra = 0;
+      const nBand = await p.locator('.m-bandera').count(), estados = new Set();
       for (let k = 0; k < nBand; k++) {
         await p.locator('.m-bandera').nth(k).click({ force: true }); await p.waitForTimeout(500);
-        const piedra = await p.locator('#m-tarjeta.con-piedra').count();
-        if (piedra) {
-          conPiedra++;
-          ok(await p.locator('#m-tarjeta .m-pet svg').count() === 1 && /^Lo alcanzaste el /.test(await p.textContent('#m-tarjeta-p')), 'petroglifo: la piedra lleva su dibujo y el texto de siempre queda para los lectores');
-          const caja = await p.locator('#m-tarjeta-p').evaluate((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height]; });
-          ok(caja[0] <= 2 || caja[1] <= 2, `petroglifo: el texto plano queda oculto a la vista, no a los lectores (${caja})`);
-          const cerrar = await p.locator('#m-tarjeta .m-tarjeta-x').boundingBox();
-          ok(cerrar && cerrar.height >= 47.5 && cerrar.width >= 44, `petroglifo: «Cerrar» sigue a la vista y de 48 px (${cerrar && Math.round(cerrar.height)})`);
-        } else {
-          sinPiedra++;
-          ok(await p.locator('#m-tarjeta .m-pet svg').count() === 0, 'petroglifo: un campamento por alcanzar sigue con su tarjeta plana');
-        }
+        const f = await p.locator('#m-tarjeta').evaluate((e) => { const l = e.querySelector('.m-lugar'), r = l.getBoundingClientRect(), q = e.querySelector('#m-tarjeta-p').getBoundingClientRect(); return { estado: e.dataset.estado, foto: getComputedStyle(l).backgroundImage, alto: r.height, texto: q.width > 40 && q.height > 10, falta: !e.querySelector('.m-falta').hidden, dibujos: e.querySelectorAll('.m-refugio svg').length, dice: e.querySelector('#m-tarjeta-p').textContent }; });
+        estados.add(f.estado);
+        ok(/foto-firma-\w+-(dia|noche)\.webp/.test(f.foto) && f.alto > 90 && !f.dibujos, `la ficha del campamento enseña la foto de su refugio (${f.foto.slice(-40)})`);
+        ok(f.texto && (f.estado === 'futuro') === f.falta && (f.estado === 'futuro' || /^Lo alcanzaste/.test(f.dice)), `la ficha cuenta cuándo se alcanzó, o lo que falta (${f.estado})`);
+        const cerrar = await p.locator('#m-tarjeta .m-tarjeta-x').boundingBox();
+        ok(cerrar && cerrar.height >= 47.5 && cerrar.width >= 44, `«Cerrar» sigue a la vista y de 48 px (${cerrar && Math.round(cerrar.height)})`);
         await p.keyboard.press('Escape'); await p.waitForTimeout(200);
       }
-      ok(conPiedra >= 1 && sinPiedra >= 1, `petroglifo: los alcanzados se tallan (${conPiedra}) y los que faltan, no (${sinPiedra})`);
-      ok(await p.locator('#m-tarjeta').isHidden(), 'petroglifo: Esc cierra la tarjeta');
+      ok(estados.has('futuro') && estados.has('alcanzado'), `hay campamentos alcanzados y por alcanzar (${[...estados]})`);
+      ok(await p.locator('#m-tarjeta').isHidden(), 'Esc cierra la ficha del campamento');
 
       await abrirHistoria(p);
       // ---- El río

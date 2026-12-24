@@ -43,7 +43,7 @@ async function recorrido(b,libro,width) {
     await p.keyboard.press('Enter');
     await p.waitForSelector('#m-tarjeta:not([hidden])');
     assert.equal(await p.getAttribute('#m-tarjeta','data-estado'),'futuro');
-    assert.equal(await p.locator('#m-tarjeta .m-viajero svg').count(),1);
+    assert.match(await p.locator('#m-tarjeta .m-lugar').evaluate(e=>getComputedStyle(e).backgroundImage),/foto-firma-/,'la ficha lleva la foto de su refugio');
     assert.equal(await p.isVisible('#m-escribir'),!lector);
     if(!unica) await accesible(p,'#m-tarjeta');
     assert.ok(await p.locator('#m-tarjeta').evaluate(e=>{
