@@ -986,6 +986,15 @@ const PRENDAS = {
     m.hueso = MANO_D;
     m.cil(1.05, 1.05, 40, '#fff1d8', { x: 31, y: 54, z: 19, n: 7 });
   },
+  /** (511) La alforja del gato, colgada a un lado de la mochila de «Tú»: el saco, su borde y la correa que lo sujeta. */
+  alforja(m) {
+    m.hueso = CUERPO;
+    m.en({ x: -35, z: -23 }, () => {
+      m.torno([[0, 15], [8, 15.6], [12.4, 19], [13.6, 28], [13.2, 39], [12.4, 40.4], [11.6, 39], [11, 34], [0, 33]], '#e8812f', { n: 28 }).torno([[13, 37.4], [14.6, 38.6], [14.4, 41], [12.4, 41.4]], '#f4964a', { n: 28 });
+      m.bloque(9, 8, 3, '#f4964a', { y: 26, z: 13, r: 1.4 }).bloque(3, 2.6, 1.4, ORO, { y: 29.4, z: 14.6, r: 0.5 });
+    });
+    for (const z of [-30, -19]) m.tubo([[-20, 43, z], [-27, 46, z], [-34, 41, z]], 1.5, CUERO, { n: 7, tramos: 8 });
+  },
   gorro(m, dy) {
     m.hueso = CABEZA;
     m.en({ y: 88.5 + dy, z: -1, rx: -0.12, rz: -0.1 }, () => {
@@ -1112,7 +1121,7 @@ export function oso(quien, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
   };
   /** Se cambia de ropa sin dejar lo que hace: el mismo esqueleto con otra piel. */
   const cambia = (otro) => { [cuerpo.geometry, linea.geometry] = molde(otro); };
-  return { obj, anima, viste, guarda, suelta, da, cambia, quien, alto, suelto: b[SUELTO] };
+  return { obj, anima, viste, guarda, suelta, da, cambia, quien, alto, suelto: b[SUELTO], huesos: b };
 }
 export const QUIENES = Object.keys(VESTIR);
 /** Un oso quieto, de una pieza, para verse de lejos: la piel y su contorno, en sus medidas de siempre. */

@@ -252,6 +252,24 @@ function cuatroPatas({ obj, pieza }, { color, pie, gordo, cabeza: haz, sube, tro
     vive({ ...partes, cola }, t, f, { anda, sienta: k, ...extra });
   };
 }
+/** (511) Dormido, hecho un ovillo: la cabeza sobre las patitas y la cola alrededor. */
+function ovillo({ obj, pieza }, color, haz, listas) {
+  const cuerpo = pieza(obj, [0, 0, -4], (m) => {
+    bola(m, listas ?? color, 0, 14, -5, 31, 16, 24, { n: 34, k: 22 });
+    bola(m, listas ?? color, -17, 15, -5, 17, 15, 19, { n: 26, k: 18 });
+    for (const [x, z] of [[9, 20], [25, 17]]) { m.tubo([[x + 3, 9, z - 14], [x, 5.4, z - 2]], 5.6, color, { n: 12, tramos: 5 }); bola(m, CREMA, x, 4.6, z + 1, 6.8, 4.6, 8); }
+    m.tubo([[-29, 9, -14], [-37, 7, 2], [-29, 6, 17], [-13, 5.6, 24]], (t) => mezcla(5.8, 4.8, t), color, { n: 12, tramos: 24 });
+    m.tubo([[-19, 5.7, 22.4], [-13, 5.6, 24], [-8, 5.6, 24.4]], (t) => mezcla(5.1, 4, t), CREMA, { n: 12, tramos: 6 });
+  });
+  const { cabeza, ojos } = haz(pieza, cuerpo);
+  return (t, f) => {
+    const a = Math.sin(t * 1.5 + f);
+    cuerpo.scale.set(1 + 0.006 * a, 1 + 0.03 * a, 1);
+    cabeza.position.set(17, 13, 15); // aquí y no al armarlo: la barbilla, sobre las patitas
+    cabeza.rotation.set(0.1, 0.16, -0.2 + 0.015 * a);
+    ojos.scale.y = 0.13;
+  };
+}
 /** La gallina, el gallo y el zanate: el mismo cuerpo con otras plumas. */
 function corral({ obj, pieza }, { cuerpo: B, ala, cola: [K0, K1], cuello, arco, sin }) {
   const patas = sin ? '#3a3f55' : '#f0a23a';
@@ -313,6 +331,8 @@ function corral({ obj, pieza }, { cuerpo: B, ala, cola: [K0, K1], cuello, arco, 
 }
 
 const HACER = {
+  perroDuerme: (a) => ovillo(a, '#b8703c', cabezaDePerro),
+  gatoDuerme: (a) => ovillo(a, '#ec8f3f', cabezaDeGato, (x, y) => (y > 0.1 && Math.sin(x * 15) > 0.5 ? '#bf5f28' : '#ec8f3f')),
   gato({ obj, pieza }) {
     const N = '#ec8f3f', O = '#bf5f28', raya = (x, y, z) => (z < -4 && Math.sin(y * 0.52) > 0.42 ? O : N);
     const cuerpo = pieza(obj, [0, 4, -6], (m) => {
@@ -830,10 +850,14 @@ const HACER = {
   },
 };
 
-/** Un animal listo: `obj` va a la escena, `anima(t)` lo mueve. `alto`, en metros. */
-export function animal(cual, { alto = 1.6, fase = 0 } = {}) {
+/** Un animal listo: `obj` va a la escena, `anima(t)` lo mueve. `alto`, en metros; `pelo`, los tonos que cambian de uno a otro: { antes: ahora }. */
+export function animal(cual, { alto = 1.6, fase = 0, pelo } = {}) {
   const a = armazon(), anima = HACER[cual](a), obj = new T.Group();
   a.cierra();
+  if (pelo) {
+    const c = a.obj.children.find((o) => o.isSkinnedMesh && o.geometry.attributes.color).geometry.attributes.color, de = Object.entries(pelo).map((l) => l.map((x) => new T.Color(x)));
+    for (let i = 0; i < c.count; i++) for (const [q, n] of de) if (Math.abs(c.getX(i) - q.r) + Math.abs(c.getY(i) - q.g) + Math.abs(c.getZ(i) - q.b) < 0.004) { c.setXYZ(i, n.r, n.g, n.b); break; }
+  }
   obj.add(a.obj);
   obj.scale.setScalar(alto / 100);
   anima(0, fase);

@@ -7,18 +7,23 @@ import { enDock, irAPestana } from './pestanas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, fechaCorta, nombreHito, rangoEtapa } from './lib.js';
 import { CAMBIAN, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
-import { calidad, sigueLaTarjeta, tresD } from './tresd.js';
+import { calidad, companero, paseo, sigueLaTarjeta, tresD } from './tresd.js';
+import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
 const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-sin');
-/** Lo que toca hoy en el valle, con el traje de quien sube y los cumpleaños. */
-export const hoyDelValle = () => diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy() });
+/** (512) Los días en que se llegó a una meta: la última parada y las etapas del camino. Esa noche se acampa ahí. */
+const llegadas = () => [rutaCercana().ultima?.fecha, ...(R.camino ?? []).map((q) => q.fecha)].filter(Boolean);
+/** Lo que toca hoy en el valle, con el traje de quien sube, los cumpleaños y si hoy se llegó a una meta. */
+export const hoyDelValle = () => diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy(), llegadas: llegadas() });
 /** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js), cuenta la película (pelicula-3d.js) o posa (antes-y-hoy.js), quien tiene
  * el lienzo. `margen`: lo que dejan libre sus textos, arriba y abajo; `dia`: lo que se ve, si no es hoy; `quieto`: no se pinta solo, se retrata.
  * @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void, ventana?: Window, margen?: () => [number, number], dia?: () => object, quieto?: boolean } | null} */
 let fuera = null;
 /** (495) En la tele, la cámara pasea (tele-3d.js): cómo soltarla, y si ahora la pantalla enseña otra cosa. */
 let suelta = null, tapada = () => false, llega = false;
+/** (509) El globito de los faroles y quien lo mueve. @type {any} */
+let farol, globo;
 let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, fallos = 0;
 /** «Tu cuenta» dice si ya se ve, si espera o si aquí no se puede. */
 const avisa = (si) => window.dispatchEvent(new CustomEvent('libro:tresd-listo', { detail: si }));
@@ -47,7 +52,7 @@ function rotulos(esc) {
   const etapa = marcas(esc).find((m) => m > R.sats);
   capa.replaceChildren(...campos.map((c) => rotulo(c.k, nombreHito(c.m), c.k === 'cima' ? 'v3-cima' : '')), rotulo('tu', vozLibro() ? 'Vamos aquí' : 'Tú', 'v3-tu'));
   if (etapa && altitud(etapa, esc) - altitud(R.sats, esc) > 0.035) capa.append(Object.assign(rotulo('etapa', nombreHito(etapa), 'v3-etapa'), { value: altitud(etapa, esc) }));
-  capa.append(dice);
+  capa.append(dice, globo);
 }
 const marcas = (esc) => esc.campos.flatMap((m) => [m / 4, m / 2]).filter((m) => m > esc.base);
 const lleva = (n, [x, y], ax) => { n.style.transform = `translate(${ax}, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
@@ -56,12 +61,13 @@ const lleva = (n, [x, y], ax) => { n.style.transform = `translate(${ax}, -50%) t
 function coloca() {
   if (!valle) return;
   if (dice.dataset.ver) { const p = valle.cabezaDe(dice.dataset.ver); if (p) lleva(dice, p, '-50%'); }
+  farol?.coloca();
   if (fuera) return;
   capa.hidden = !valle.enPortada;
   const toca = cuadro++ % 45 === 0;
   if (toca) ladoTu();
   for (const b of capa.children) {
-    if (b === dice || b.dataset.k === 'etapa') continue;
+    if (b === dice || b === globo || b.dataset.k === 'etapa') continue;
     if (b.dataset.k === 'tu') lleva(b, ...sitioTu(b.lado ?? 0));
     else lleva(b, valle.proyecta(b.dataset.k), '-100%');
   }
@@ -79,8 +85,9 @@ function sitioTu(i) {
   return i ? i > 1 ? [[ox, oy + 17], '-50%'] : [[2 * ox - x, y], '-100%'] : [[x, y], '0%'];
 }
 function ladoTu() {
-  const b = capa.querySelector('.v3-tu'), w = b.offsetWidth, h = b.offsetHeight / 2, W = host.clientWidth, tapan = [valle.caja('osos')], carpa = valle.cajaParada();
+  const b = capa.querySelector('.v3-tu'), w = b.offsetWidth, h = b.offsetHeight / 2, W = host.clientWidth, tapan = valle.cajasOsos(), campo = valle.cajaCampo(), carpa = valle.cajaParada();
   if (carpa) tapan.push(carpa);
+  if (campo && !valle.acampada.dentro) tapan.push(campo);
   for (const c of campos) { const [x, y] = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`); tapan.push([x - n.offsetWidth - 4, y - n.offsetHeight / 2, x + 4, y + n.offsetHeight / 2]); }
   b.lado = Math.max(0, [0, 1, 2].findIndex((i) => {
     const [[x, y], ax] = sitioTu(i), x0 = x + (w * Number.parseInt(ax, 10)) / 100;
@@ -95,6 +102,7 @@ function ladoEtapa() {
   const w = b.offsetWidth, h = b.offsetHeight, [ox, oy] = valle.proyecta('punto'), k = valle.proyecta('tu')[0] - ox, aqui = host.getBoundingClientRect(), t = capa.querySelector('.v3-tu').getBoundingClientRect();
   const tapan = [[ox - k * 1.2, oy - k * 3.1, ox + k * 1.2, oy + 4], [t.left - aqui.left - 4, t.top - aqui.top - 3, t.right - aqui.left + 4, t.bottom - aqui.top + 3]];
   for (const c of campos) { const [x, y] = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`); tapan.push([x - n.offsetWidth - 6, y - n.offsetHeight / 2 - 3, x + k * 1.8, y + n.offsetHeight / 2 + 3]); }
+  tapan.push(...valle.cajasOsos(), ...[valle.cajaCampo()].filter(Boolean));
   const parada = $('m-parada');
   if (!parada.hidden) { const r = parada.getBoundingClientRect(); tapan.push([r.left - aqui.left - 4, r.top - aqui.top, r.right - aqui.left + 4, r.bottom - aqui.top]); }
   b.lado = [1, -1].find((s) => {
@@ -137,7 +145,7 @@ function letrero(W, H) {
   const [ox, oy] = valle.proyecta('punto'), k = Math.abs(valle.proyecta('tu')[0] - ox), estorbos = [];
   tapan.push([ox - k * 0.8, oy - k * 1.9, ox + k * 0.8, oy]);
   for (const c of campos) { const [x, y] = valle.proyecta(c.k); tapan.push([x + 8, y - k * 0.7, x + k * 1.8, y + k * 0.9]); }
-  tapan.push(valle.caja('estacion'), valle.caja('osos'));
+  tapan.push(valle.caja('estacion'), ...valle.cajasOsos(), ...[valle.cajaCampo()].filter(Boolean));
   for (let a = 0; a <= 1; a += 0.012) { const [x, y] = valle.enAltitud(a); estorbos.push([x - 6, y - 6, x + 6, y + 6]); }
   const pisa = (l, [x, y]) => l.filter(([a, c, e, g]) => x < e && x + w > a && y < g && y + h > c).length;
   let mejor = null;
@@ -167,6 +175,7 @@ async function encender() {
   lienzo = mio;
   capa = Object.assign(document.createElement('div'), { className: 'v3-rotulos', hidden: true });
   dice = Object.assign(document.createElement('span'), { className: 'v3-dice' });
+  globo = Object.assign(document.createElement('span'), { className: 'v3-dice v3-farol' });
   for (const n of [lienzo, capa]) n.setAttribute('aria-hidden', 'true');
   host.after(lienzo, capa);
   const url = new URL('./valle-3d.js', import.meta.url);
@@ -178,13 +187,14 @@ async function encender() {
     const v = await montar(lienzo, {
       hilo: hiloDelDetalle, nivel: calidad.nivel, alAjustar: calidad.alAjustar,
       caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: hora(), altitud: alt, parada, campos: esc.campos.length,
-      marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), dia: hoyDelValle(), doce: desdeLasDoce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
+      marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), semanas: listaDeFaroles(), companero: companero(), dia: hoyDelValle(), doce: desdeLasDoce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
     });
     if (lienzo !== mio) { v.destruye(); return; }
     valle = v;
     lienzo.addEventListener('click', saluda);
+    farol = escuchaFaroles(globo, lienzo, () => valle);
     raiz.toggleAttribute('data-tresd', true);
     coloca();
     alDia();
@@ -206,7 +216,8 @@ function apagar() {
   valle?.destruye();
   lienzo?.remove();
   capa?.remove();
-  valle = lienzo = capa = null;
+  valle = lienzo = capa = farol = null;
+  raiz.toggleAttribute('data-paseo', false);
   raiz.toggleAttribute('data-tresd', false);
   raiz.toggleAttribute('data-farolero-fuera', false);
   $('m-parada').removeAttribute('style');
@@ -215,7 +226,8 @@ function apagar() {
 }
 function saluda(e) {
   const c = lienzo.getBoundingClientRect(), nombre = valle?.toca(e.clientX - c.left, e.clientY - c.top);
-  if (!nombre) return;
+  if (!nombre) { farol?.toca(e); return; }
+  farol?.suelta();
   dice.textContent = nombre === 'Tú' && vozLibro() ? 'Vamos aquí' : nombre;
   dice.dataset.ver = nombre;
   clearTimeout(tDice);
@@ -270,10 +282,11 @@ export function mudar(suyo) {
   const lejos = Boolean(suyo?.ventana), estaba = Boolean(fuera?.ventana);
   fuera = suyo;
   delete dice.dataset.ver;
+  farol?.suelta();
   if (suyo) suyo.marco.prepend(lienzo);
   else host.after(lienzo);
-  if (suyo && !lejos) lienzo.after(dice);
-  else capa.append(dice);
+  if (suyo && !lejos) lienzo.after(dice, globo);
+  else capa.append(dice, globo);
   if (lejos !== estaba) {
     capa.hidden = lejos;
     raiz.toggleAttribute('data-tresd', !lejos);
@@ -289,20 +302,58 @@ new MutationObserver(alDia).observe(raiz, { attributeFilter: [...CAMBIAN, 'data-
 new MutationObserver(descansa).observe($('tv-marco'), { attributeFilter: ['hidden'] });
 new MutationObserver(() => { if (valle?.ligero) descansa(); }).observe(escena, { attributeFilter: ['data-desliza'] });
 for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje', 'libro:incursion']) window.addEventListener(e, alDia);
+window.addEventListener('libro:dia', () => valle?.ponSemanas(listaDeFaroles())); // el lunes empieza otro farol
+window.addEventListener('libro:companero', ({ detail }) => valle?.ponCompanero(detail));
 $('m-fauna').addEventListener('visita', alDia);
 new ResizeObserver(() => { cuadro = 0; valle?.mide(); }).observe(host);
 document.addEventListener('pointermove', (e) => {
   if (valle && !fuera?.ventana && e.pointerType === 'mouse') valle.raton((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
 }, { passive: true });
+// ── (510) La cámara te acompaña ──
+/** El paseo que pidió la hoja y aún no sale: `sale`, cuándo; `llego` y `acabo`, a quién avisar. @type {any} */
+let pedido = null;
+paseo.pide = (antes = Promise.resolve()) => {
+  if (!valle?.enPortada || fuera || reducido() || raiz.hasAttribute('data-tv') || document.hidden) return null;
+  const p = pedido = { antes };
+  // Se toma al pintar, en este mismo turno. Si no se dibujó la montaña, no hay paseo.
+  setTimeout(() => { if (pedido === p) sinPaseo(); });
+  return { llega: new Promise((f) => { p.llego = f; }), acaba: new Promise((f) => { p.acabo = f; }) };
+};
+async function pasea(alt) {
+  const { antes, llego, acabo } = pedido;
+  pedido = null;
+  raiz.toggleAttribute('data-paseo', true);
+  await antes;
+  const va = valle && !fuera ? valle.viaja(alt) : null;
+  if (!va) valle?.sube(alt, 0);
+  farol?.suelta();
+  cuadro = 0;
+  // Cualquier toque o tecla lo salta, y ese toque sigue a lo suyo.
+  const salta = () => va?.salta(), oye = { capture: true, passive: true };
+  if (va) for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, salta, oye);
+  await va?.llega;
+  llego();
+  await va?.acaba;
+  for (const ev of ['pointerdown', 'keydown', 'wheel']) removeEventListener(ev, salta, true);
+  raiz.toggleAttribute('data-paseo', false);
+  cuadro = 0;
+  valle?.pide();
+  acabo();
+}
+/** Si el paisaje cambió y ya no hay paseo, quien lo pidió no se queda esperando. */
+function sinPaseo() { pedido?.llego(); pedido?.acabo(); pedido = null; }
+
 // `pintar.js` acaba de dibujar la montaña: el saldo pudo cambiar.
 document.addEventListener('libro:montana', ({ detail: desde }) => {
-  if (!valle) { encender(); return; }
+  if (!valle) { sinPaseo(); encender(); return; }
   const { esc, alt, parada } = sitio();
-  if (esc.campos.join() !== puesto) { apagar(); encender(); return; }
+  if (esc.campos.join() !== puesto) { sinPaseo(); apagar(); encender(); return; }
   rotulos(esc);
   cuadro = 0;
   if (desde !== R.sats && !reducido()) valle.sube(altitud(desde, esc));
-  valle.sube(alt, desde === R.sats ? 0 : 2600);
+  if (pedido) pasea(alt);
+  else valle.sube(alt, desde === R.sats ? 0 : 2600);
+  valle.ponSemanas(listaDeFaroles());
   valle.ponParada(parada);
   valle.ponLetreros(letreros(esc));
 });

@@ -14489,6 +14489,11 @@ html[data-tresd] #m-parada b small { font: 650 0.75em/1 var(--sans); color: #fff
 @media (hover: hover) { html[data-tresd] #m-parada:hover b { background: none; color: #fff3d6; text-decoration: underline 2px #ffb95d; text-underline-offset: 4px; } }
 .v3-dice { padding: 0.5em 0.85em; border-radius: 14px; background: #fff8e8; color: #22181c; font: 650 0.9375rem/1.2 var(--sans); box-shadow: 0 6px 18px rgb(16 24 44 / 0.3); opacity: 0; transition: opacity 0.2s; }
 .v3-dice[data-ver] { opacity: 1; }
+/* (509) El globito de un farol: de qué semana es y qué se compró. */
+.v3-farol { display: grid; gap: 0.2em; justify-items: center; pointer-events: none; z-index: 2; }
+.v3-farol small { font-size: 0.8125rem; font-weight: 600; color: #6b5146; }
+/* (510) Mientras la cámara acompaña a «Tú» solo quedan el valle y el saldo, con una sombra suave detrás para que se lea sobre la nieve o el bosque. */
+html[data-paseo] #escena-botones, html[data-paseo] .m-bandera, html[data-paseo] :is(#m-parada, #m-pueblo, #m-retrato, #m-fauna) { visibility: hidden; }
 
 /* ---------------------------------------------------------------- Campamento 439 · la barra, una sola en el monitor y en el teléfono */
 /* Una isla que flota abajo: las cuatro pestañas y, en el centro, «Anotar». En el monitor antes iba arriba del contenido y a lo ancho; ahora

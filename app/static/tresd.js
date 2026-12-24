@@ -29,6 +29,20 @@ export const calidad = {
     } catch { /* se ajustará otra vez la próxima visita */ }
   },
 };
+/** (510) El paseo al guardar una compra: la hoja lo pide antes de pintar y el valle, si se ve y puede, lo toma (paisaje-3d.js). `antes`, una promesa: hasta
+ * que no se cumpla no sale (el recibo). Devuelve cuándo llega «Tú» y cuándo vuelve la cámara, o `null`: entonces sube como siempre.
+ * @type {{ pide: ((antes?: Promise<any>) => { llega: Promise<any>, acaba: Promise<any> } | null) | null }} */
+export const paseo = { pide: null };
+/** (511) Quién sube contigo: lo elige cada aparato en «Equipo» y no es un dato del libro. */
+const COMPANERO = 'libro.companero', SUBEN = ['perro', 'gato', 'buho'];
+export function companero() { try { const q = localStorage.getItem(COMPANERO) ?? ''; return SUBEN.includes(q) ? q : ''; } catch { return ''; } }
+export function fijarCompanero(quien) {
+  try {
+    if (quien) localStorage.setItem(COMPANERO, quien);
+    else localStorage.removeItem(COMPANERO);
+  } catch { /* vale hasta recargar */ }
+  window.dispatchEvent(new CustomEvent('libro:companero', { detail: quien }));
+}
 /** Pide el módulo del 3D si toca: pesa, así que quien no lo usa no lo baja. */
 export function pedirTresD() {
   if (!tresD()) return;

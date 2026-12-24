@@ -183,6 +183,7 @@ export function vida() {
           h.baja = (h.baja ?? 0) * (1 - k) + (v > 0.75 && v < 2.15 ? 1.15 * Math.sin((Math.PI * (v - 0.75)) / 0.7) ** 2 : 0) * k;
         }
         s.toca = Boolean(h.toca);
+        s.saluda = h.saluda ?? 0;
         s.anima(t, { ...h, mira });
         const p = s.obj.position, r = s.alto * (s.quien === 'tu' ? 0 : 0.78);
         const vive = r * (s.crece ?? 1) * (1 - (h.aire ?? 0)); // quien va en hombros no pisa el suelo

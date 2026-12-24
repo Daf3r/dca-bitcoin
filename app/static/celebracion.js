@@ -13,9 +13,10 @@ import { CLAVE_VISTAS, vistas } from './valle-inicial.js';
 // -------------------------------------------------------------- celebración
 /**
  * Solo cuando la acción de esta sesión cruza un hito; breve y sin bloquear nada. Si coinciden una etapa y un
- * hito de constancia (10 compras, 6 meses…), la tarjeta de la etapa sale primero y la de constancia después.
+ * hito de constancia (10 compras, 6 meses…), la tarjeta de la etapa sale primero y la de constancia después. `va`, el paseo de la cámara en 3D
+ * (tresd.js: `paseo`): la tarjeta espera a que «Tú» llegue, y la fiesta, a que la cámara vuelva.
  */
-export function celebrar(antes, constancia = [], sello = null, fiesta = null, parada = null) {
+export function celebrar(antes, constancia = [], sello = null, fiesta = null, parada = null, va = null) {
   const tarjetas = [];
   // Cualquier etapa que se cruce hacia arriba; si son varias, la destacada (campamento, principal, intermedia; campamento 21). Una
   // intermedia lleva una tarjeta ligera y breve, sin lacre: los sellos son de las principales y los campamentos.
@@ -31,8 +32,10 @@ export function celebrar(antes, constancia = [], sello = null, fiesta = null, pa
   if (sello) tarjetas.push({ k: 'Sello de la semana', txt: sello.nombre, grande: false, sello }); // el pasaporte de «Tu historia» (13C)
   // (Campamento 59) La fiesta del hito: solo si el servidor dice que esta etapa (la misma de la tarjeta) se cruzó por primera vez. Empieza
   // cuando «Tú» llega, como la tarjeta.
-  if (m && fiesta?.meta === m) setTimeout(() => fiestaDelHito({ escala: escalaFiesta(m), conTu: !vozLibro(), tv: enTV() }), reducido() ? 0 : MS_SUBIDA);
-  mostrarTarjetas(tarjetas, reducido() ? 0 : MS_SUBIDA);
+  const alLlegar = (cuando, f) => { if (cuando) cuando.then(f); else setTimeout(f, reducido() ? 0 : MS_SUBIDA); };
+  if (m && fiesta?.meta === m) alLlegar(va?.acaba, () => fiestaDelHito({ escala: escalaFiesta(m), conTu: !vozLibro(), tv: enTV() }));
+  if (va) va.llega.then(() => mostrarTarjetas(tarjetas, 0));
+  else mostrarTarjetas(tarjetas, reducido() ? 0 : MS_SUBIDA);
 }
 // El pie del saldo incluye la próxima meta y, en escritorio, sus atajos.
 // El margen de .saldo-d es negativo en el borde izquierdo del gráfico.

@@ -1,6 +1,6 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
-import { frente, invierno, luces, momentoDelDia, tiempoDelValle } from './fechas-3d.js';
+import { acampada, frente, invierno, luces, momentoDelDia, tiempoDelValle } from './fechas-3d.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
 export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde' };
@@ -9,13 +9,15 @@ export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardece
 export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor', 'data-cohetes', 'data-turno', 'data-mueve', 'data-mueve2', 'data-hora-valle', 'data-tiempo', 'data-viento', 'data-arcos', 'data-suelo', 'data-animo', 'data-fiesta-hito', 'data-mar-niebla'];
 
 /** Lo que toca según el calendario (`cielo.js` lo deja en `<html>`). Los regalos de la cumbre llegan con los cohetes del 24 y se quedan el 25.
- * @param {{ fauna?: string, traje?: string, cumple?: boolean }} suyo quién visita el claro (`arte-fauna.js`), el traje del guía y si alguien cumple años */
-export function diaDelValle({ fauna = '', traje, cumple = false } = {}) {
+ * @param {{ fauna?: string, traje?: string, cumple?: boolean, llegadas?: string[] }} suyo quién visita el claro (`arte-fauna.js`), el traje del guía, si alguien
+ * cumple años y qué días se llegó a una meta */
+export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = [] } = {}) {
   const raiz = document.documentElement, C = window.libroCielo;
   return {
     ...arma(C.dia(), C.hora(), { ...raiz.dataset, navidad: raiz.hasAttribute('data-navidad'), cohetes: raiz.hasAttribute('data-cohetes') }, cumple), fauna, traje,
     // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
     invierno: () => ({ ...invierno(C.dia(), C.hora()), frente: frente(raiz.dataset.tiempo, C.hora()), luces: luces(C.dia(), C.hora(), raiz.dataset.turno) }),
+    acampa: () => acampada(llegadas, C.dia(), C.hora()),
   };
 }
 /** (484) Lo mismo para otro día y a otra hora, sin mover la fecha de la app: la película del ascenso y «El mismo lugar» miran el valle de entonces.
@@ -24,7 +26,7 @@ export function otroDia(f, h) {
   const C = window.libroCielo, aire = C.tiempo(f, h), turno = C.turno(f, h), hoy = { ...invierno(f, h), frente: frente(aire.estado, h), luces: luces(f, h, turno) };
   return {
     ...arma(f, h, { festivo: C.festivo(f), turno, mueve: C.mueve(f, h), mueve2: C.mueve2(f, h), flor: C.flor(f), navidad: C.navidad(f), cohetes: C.cohetes(f, h), tiempo: aire.estado, viento: aire.viento, arcos: String(aire.arcos), suelo: aire.suelo }),
-    fauna: '', invierno: () => hoy,
+    fauna: '', invierno: () => hoy, acampa: '',
   };
 }
 /** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
