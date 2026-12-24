@@ -75,16 +75,16 @@ function dibujos() {
     L.forma([[x - r, y], [x + r, y], [x, y + r * 2.6]], '#2f6b4c', { arriba: '#3f8a5c' });
   }
   L.forma([[-W / 2, 0], [-W / 2, 0.34], ...Array.from({ length: 13 }, (_, i) => [-W / 2 + ((i + 1) / 13) * W, 0.24 + 0.07 * sin(i * 1.1)]), [W / 2, 0]], '#7fae5a', { arriba: '#9cc46c' });
-  const casa = (x, w, h, pared, teja) => { L.forma([[x, 0.2], [x + w, 0.2], [x + w, 0.2 + h], [x, 0.2 + h]], pared).forma([[x - 0.05, 0.2 + h], [x + w + 0.05, 0.2 + h], [x + w - 0.06, 0.38 + h], [x + 0.06, 0.38 + h]], teja, { a: 0 }); L.forma([[x + w * 0.3, 0.2 + h * 0.3], [x + w * 0.7, 0.2 + h * 0.3], [x + w * 0.7, 0.2 + h * 0.8], [x + w * 0.3, 0.2 + h * 0.8]], '#ffd27a', { clase: 5 }); };
+  const casa = (x, w, h, pared, teja) => { L.forma([[x, 0.2], [x + w, 0.2], [x + w, 0.2 + h], [x, 0.2 + h]], pared).forma([[x - 0.05, 0.2 + h], [x + w + 0.05, 0.2 + h], [x + w - 0.06, 0.38 + h], [x + 0.06, 0.38 + h]], teja); L.forma([[x + w * 0.3, 0.2 + h * 0.3], [x + w * 0.7, 0.2 + h * 0.3], [x + w * 0.7, 0.2 + h * 0.8], [x + w * 0.3, 0.2 + h * 0.8]], '#ffd27a', { clase: 5 }); };
   casa(-3.42, 0.3, 0.24, '#e9dcc0', '#c9572f'); casa(-3.06, 0.34, 0.28, '#6fb0c8', '#d2623a'); casa(-2.66, 0.3, 0.22, '#f0c86a', '#c9572f');
   L.forma([[-3.72, 0.2], [-3.5, 0.2], [-3.5, 0.8], [-3.61, 0.98], [-3.72, 0.8]], '#f4e9d2').forma([[-3.65, 0.56], [-3.57, 0.56], [-3.57, 0.7], [-3.65, 0.7]], '#ffd27a', { clase: 5 });
-  return { L, cumbre };
+  return L;
 }
 /** Cada refugio tiene su bandera: sube cuando la luz llega. */
 const refugios = (campos) => (campos >= 3 ? PARADAS.slice(1) : PARADAS.slice(4 - campos));
 /** @param {{ a: number[], c: number }} peli las alturas del libro, de la primera compra a hoy a pasos iguales, y cuántos campamentos se ven */
 function pelicula({ a, c }) {
-  const { L } = dibujos(), andado = a.map((n) => enCamino(n, c).s), hasta = andado.at(-1), az = semilla(12);
+  const L = dibujos(), andado = a.map((n) => enCamino(n, c).s), hasta = andado.at(-1), az = semilla(12);
   L.cinta(SENDERO.map((n) => n.p), (i) => mezcla(0.15, 0.075, SENDERO[i].s / TODO), '#ffffff', 2, (i) => SENDERO[i].s);
   for (const s of refugios(c)) { const [x, y] = enSendero(min(TODO, s)); L.forma([[x - 0.012, y], [x + 0.012, y], [x + 0.012, y + 0.42], [x - 0.012, y + 0.42]], '#6b4a30').forma([[x + 0.012, y + 0.42], [x + 0.3, y + 0.33], [x + 0.012, y + 0.23]], '#ff8a1f', { clase: 6, a: s }); }
   for (let s = 2.4; s < TODO - 1; s += 3.6) { const [x, y] = enSendero(s); L.punto(x, y + 0.1, 0.13 - 0.05 * (s / TODO), '#ffd98a', 3, s); }
@@ -98,11 +98,11 @@ function pelicula({ a, c }) {
   L.forma([[-0.15, 0.36], [-0.125, 0.43], [-0.06, 0.475], [0.06, 0.475], [0.125, 0.43], [0.15, 0.36]], '#2f62b4', { clase: 4 });
   for (const s of [-1, 1]) { T1(0.056 * s, 0.318, 0.017, 0.024, '#2a1512'); T1(0.1 * s, 0.278, 0.024, 0.016, '#f7a68e'); }
   T1(0, 0.282, 0.027, 0.019, '#2a1512');
-  // Los cohetes del final: salen de tres puntos y se abren.
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 26; i++) L.punto(0, 0, 0.055 + 0.03 * az(), ['#ffd45e', '#ff9ac0', '#9fe6ff', '#ffb04a'][j], 7, j + i / 26);
-  const uni = { ...U, uVa: { value: 0 }, uYo: { value: new T.Vector3(-9, -9, 0) }, uSol: { value: new T.Vector4(0, 0, 1, 0) }, uLuz: { value: new T.Vector3() }, uIris: { value: 0 }, uAma: { value: 0 }, uFiesta: { value: 0 }, uPrimera: { value: 0 } };
+  // Los cohetes del final: salen de cuatro puntos y se abren.
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 26; i++) L.punto(0, 0, 0.055 + 0.03 * az(), ['#ffd45e', '#ff9ac0', '#9fe6ff', '#ffb04a'][j], 7, j + (i + 0.5) / 26);
+  const uni = { ...U, uVa: { value: 0 }, uYo: { value: new T.Vector3(-9, -9, 0) }, uSol: { value: new T.Vector4(0, 0, 1, 0) }, uLuz: { value: new T.Vector3() }, uIris: { value: 0 }, uAma: { value: 0 }, uFiesta: { value: 0 } };
   const dib = new T.Mesh(L.geometria(), new T.ShaderMaterial({
-    uniforms: uni, vertexShader: `attribute vec3 color; attribute vec2 k; attribute vec2 q; varying vec3 vC; varying vec2 vK, vQ, vP; uniform vec3 uYo; uniform float uVa, uFiesta, uTiempo, uPrimera;
+    uniforms: uni, vertexShader: `attribute vec3 color; attribute vec2 k; attribute vec2 q; varying vec3 vC; varying vec2 vK, vQ, vP; uniform vec3 uYo; uniform float uVa, uFiesta, uTiempo;
       void main(){ vec3 p = position; float clase = k.x;
         if (clase == 4.) p.xy = 1.5*vec2(p.x*cos(uYo.z) - p.y*sin(uYo.z), p.x*sin(uYo.z) + p.y*cos(uYo.z)) + uYo.xy;
         if (clase == 6.) { float abre = smoothstep(k.y - 1.6, k.y - .2, uVa); p.y -= .19*(1. - abre); }
@@ -110,7 +110,7 @@ function pelicula({ a, c }) {
         if (clase == 8.) p.x += mod(uTiempo*.12 + k.y + 6., 12.) - 6. - k.y;
         p.xy = clamp(p.xy, vec2(${(-W / 2).toFixed(2)}, 0.), vec2(${(W / 2).toFixed(2)}, ${H.toFixed(2)}));
         vC = color; vK = k; vQ = q; vP = p.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(p, 1.); }`,
-    fragmentShader: `varying vec3 vC; varying vec2 vK, vQ, vP; uniform vec3 uYo, uLuz; uniform vec4 uSol; uniform float uTiempo, uVa, uIris, uAma, uFiesta, uPrimera;
+    fragmentShader: `varying vec3 vC; varying vec2 vK, vQ, vP; uniform vec3 uYo, uLuz; uniform vec4 uSol; uniform float uTiempo, uVa, uIris, uAma, uFiesta;
       float grano(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)))*43758.5453); }
       void main(){ float clase = floor(vK.x + .5), noche = uLuz.x, ocaso = uLuz.y, h = vP.y/${H.toFixed(2)}; vec3 c = vC, tinta = mix(mix(vec3(1.), vec3(1.05,.74,.60), ocaso), vec3(.27,.34,.62), noche);
         if (clase == 1.) { c = mix(mix(vec3(1.,.92,.74), vec3(.46,.76,.88), smoothstep(.05, .9, h)), mix(vec3(1.,.62,.34), vec3(.46,.36,.62), smoothstep(.1, .95, h)), ocaso); c = mix(c, mix(vec3(.20,.24,.50), vec3(.05,.08,.24), smoothstep(.1, .9, h)), noche);
