@@ -5,7 +5,7 @@ import { brillo, halos, prisma, ventana } from './camino.js';
 import { arma, enCapa, mesa, vapor } from './enseres.js';
 import { fuego, tambor } from './enseres-ano.js';
 import { mate } from './materiales.js';
-import { estrella, regalo } from './navidad.js';
+import { arbol as arbolDeNavidad, estrella, regalo } from './navidad.js';
 import { follaje, hojasMate, maceta, mata, puerta, tejado } from './pueblo.js';
 import { altura } from './terreno.js';
 import { mezcla, mezclaColor, Modelo, semilla } from './util.js';
@@ -469,6 +469,16 @@ export function casaDiciembre() {
   G.add(arma(m, v));
   return G;
 }
+/** El árbol de la plaza en diciembre: el mismo del valle, con sus luces y tres regalos al pie. */
+export function pinoDePlaza() {
+  const m = new Modelo(), v = new Modelo(), lu = [];
+  arbolDeNavidad(m, v, lu, [0, 0, 0], 9.4);
+  for (const [x, y, z, r, c] of lu) v.esfera(r * 1.15, c, { x, y, z, n: 8 });
+  regalo(m, -1.9, 0.1, 1.5, 1.1, 0.9, 0.95, '#3f8fe0', '#fff1dc', 0.3);
+  regalo(m, 0.2, 0.1, 2.1, 1.25, 0.65, 0.9, '#d9382f', '#ffe08a', -0.12);
+  regalo(m, 1.9, 0.1, 1.4, 0.9, 1.1, 0.85, '#ffb53d', '#c8322a', 0.2);
+  return arma(m, v);
+}
 /** El tren de madera: la máquina y dos vagones. */
 export function juguete() {
   const m = new Modelo();
@@ -688,4 +698,4 @@ export function tamal() {
   return enCapa(arma(m));
 }
 /** Todas las piezas, por su nombre. */
-export const CALLES = { lunaLlena, brujula, aguja, medallaDeRuta, vaporcito, humito: () => vapor(CASA.x + 3.1, CASA.h + 4.4, CASA.z - 0.6, 9), juguete, aro, coronaRey, paquete, tamal, tambor, mesa, mercado, horno, bicipan, mercadoDiciembre, escuela, aspas, escuelaDiciembre, solar, paredes, techo, jardin, caserio, farolitos, casaDiciembre, alero, trencito, tablon, barquito, pino, caballete, burbujas, globoDelMillon, ruedaDeFaroles };
+export const CALLES = { pinoDePlaza, lunaLlena, brujula, aguja, medallaDeRuta, vaporcito, humito: () => vapor(CASA.x + 3.1, CASA.h + 4.4, CASA.z - 0.6, 9), juguete, aro, coronaRey, paquete, tamal, tambor, mesa, mercado, horno, bicipan, mercadoDiciembre, escuela, aspas, escuelaDiciembre, solar, paredes, techo, jardin, caserio, farolitos, casaDiciembre, alero, trencito, tablon, barquito, pino, caballete, burbujas, globoDelMillon, ruedaDeFaroles };

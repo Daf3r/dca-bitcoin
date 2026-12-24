@@ -19,6 +19,7 @@ el mismo archivo, una debajo de otra (con lluvia usa la de día), y el CSS mueve
 
 - **Plaza**: el reloj da la hora de verdad, el trencito trae lo de la época y las luces de la iglesia y de la plaza se encienden por separado: es otra foto entera
   con todo encendido, partida en dos con `clip-path`. La fiesta del día cuelga del tablón, con su foto. Con lluvia, la abuela y los tres se juntan bajo el alero.
+  En diciembre está el mismo árbol del valle, con su estrella.
 - **Mercado y escuela**: quien trabaja a esa hora, el horno, el reparto en bicicleta y las aspas del molino, que giran.
 - **Mi casa**: 4 pinturas, 3 tejados, 2 patios y 2 mascotas son 11 opciones y 9 capas, no 48 fotos. Las casitas de la loma llegan con los meses del libro; el patio
   también crece (`pu-crece-N`).
