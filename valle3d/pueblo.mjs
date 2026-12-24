@@ -23,6 +23,7 @@ const VISTAS = {
       tablon: { cosas: [C('tablon', [-39.4, 0, 106.6], 0.05, [], 0.95)] },
       millon: { cosas: [C('globoDelMillon', [-43.4, 8.9, 92], 0, [], 0.62)] },
       halving: { cosas: [C('ruedaDeFaroles', [-43.6, 11.4, 92], 0, [], 0.72)] },
+      pino: { cosas: [C('pinoDePlaza', [-38.6, 0, 103.4], 0, [], 0.54)] },
       mesa: { cosas: [C('mesa', [-40.2, 0, 108.2], 0.04, [], 0.62)] },
       flores: { osos: [V('dama', -46, 112, 0.2, 3.1, { manos: [null, 'caja'], da: [[1, { que: 'ramo', con: ['#ff6f91', '#ffce5a', '#fffaf0'] }]] })] },
       pintor: { osos: [V('tallador', -46.9, 111.6, 0.75, 3, { manos: [null, 'pizca'], da: [[1, { que: 'lapiz' }]] })], cosas: [C('caballete', [-44, 0, 111.4], -0.5, [], 0.98)] },

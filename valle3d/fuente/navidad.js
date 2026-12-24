@@ -100,7 +100,7 @@ function destellos(lista) {
 }
 
 /** El árbol: seis faldas con las puntas caídas, esferas, guirnalda, luces en espiral y su estrella. */
-function arbol(m, v, lu, [X, Y, Z], alto) {
+export function arbol(m, v, lu, [X, Y, Z], alto) {
   const az = semilla(24), F = 6, R = alto * 0.31, en = (t) => R * (1 - t) ** 0.92 + 0.06;
   m.en({ x: X, y: Y, z: Z }, () => {
     // Su círculo de piedra en la hierba.

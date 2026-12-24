@@ -81,6 +81,7 @@ function plaza(vista) {
     ${capa('plaza-agua', 'pu-fuente')}
     ${turno === 'entrega' ? capa('plaza-bici', 'pu-canasta') : ''}
     ${trenDePlaza(carga)}
+    ${fase ? capa('plaza-pino') : ''}
     ${lluvia ? '' : capa('plaza-alero', 'pu-anden')}
     ${puestoDeFiesta(vista)}
     ${lluvia ? juntas('pu-estacion', juntas('pu-alero', capa('plaza-refugio'))) : familia(fase)}
