@@ -10,7 +10,7 @@ import { PISO } from './pueblo.js';
 import { rellanos } from './terreno.js';
 import { Modelo, paso, tope } from './util.js';
 
-const NOMBRE = { farolero: 'El farolero', guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', maria: 'La osezna, de María', jose: 'El osezno, de José', cartero: 'El cartero', dama: 'La del aniversario', galan: 'El del aniversario' };
+const NOMBRE = { farolero: 'El farolero', forastera: 'La maestra de visita', sombrerero: 'El sombrerero', guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', maria: 'La osezna, de María', jose: 'El osezno, de José', cartero: 'El cartero', dama: 'La del aniversario', galan: 'El del aniversario' };
 const vuelta = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 const RUTA_CARTERO = vuelta([[-22.2, 104.6], [-28, 104.4], [-34, 104.1], [-38.6, 105.4], [-38.4, 108.2], [-34, 108.2], [-28.4, 106.6], [-24.4, 105.4]]);
 const RUTA_FUENTE = vuelta(Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * 6.2832; return [-45.7 + Math.cos(a) * 4.7, 104.2 + Math.sin(a) * 4.1]; }));
@@ -33,7 +33,7 @@ export function sombras(n) {
 export function vida() {
   const G = new T.Group(), todos = [], o = rellanos.osos;
   /** Cuántos caben a la vez: los de siempre y los invitados (María y José en la posada, y los novios). */
-  const CABEN = 18;
+  const CABEN = 22;
   const pon = (quien, x, y, z, op, hace) => {
     const s = oso(quien, { fase: todos.length * 1.37 + 0.4, ...op });
     s.obj.position.set(x, y, z);
@@ -75,7 +75,7 @@ export function vida() {
   const A = 3.55, N = 2.55;
   pon('panadera', -33.4, PISO, 97.6, { alto: A, ry: 0.06 }, brinco(15, 6));
   pon('abuela', -38.6, PISO, 98.6, { alto: A * 0.9, ry: -0.1 }, saludo(19, 9));
-  pon('globero', -26.4, PISO, 101.2, { alto: A, ry: -0.1 }, saludo(16, 2));
+  pon('globero', -25.9, PISO, 101.2, { alto: A, ry: -0.1 }, saludo(16, 2));
   pon('maestra', -21.7, PISO, 100.2, { alto: A * 0.96, ry: -0.28 }, () => ({}));
   // Cada canción dura un minuto; antes de la siguiente, afina.
   pon('musico', -52.4, PISO, 101.2, { alto: A, ry: 0.3 }, (t) => { const u = (t + 40) % 66, k = paso(0, 0.7, u) * (1 - paso(5.4, 6.1, u)); return { toca: k > 0.02 ? 0 : 1, afina: k, mece: (1 - k) * Math.sin(t * 2.6) }; });
@@ -121,8 +121,8 @@ export function vida() {
   for (let i = 0; i < CABEN; i++) S.setMatrixAt(i, NADA);
   G.add(S);
 
-  // Las doce: miran al cielo y levantan los brazos por turnos. Quien lleva algo en la mano levanta la otra, o solo brinca.
-  const BRAZOS = { guia: 0, camisita: 0, chiquitin: 0, tu: -1, abuela: -1, globero: -1, cartero: -1, pescador: -1, osezna: 0, osezno: -1 };
+  // Las doce: miran al cielo y levantan los brazos por turnos. Quien lleva algo en la mano levanta la otra, o solo brinca; en la cumbre, los dos de los lados, el de afuera: el otro le tapaba la cara al guía.
+  const BRAZOS = { guia: 0, camisita: -1, chiquitin: 1, tu: -1, abuela: -1, globero: -1, cartero: -1, pescador: -1, osezna: 0, osezno: -1 };
   let doce = false;
   const enFiesta = (t, s, i, h) => {
     const u = (t * 0.31 + i * 0.37) % 1, arriba = paso(0.08, 0.2, u) * (1 - paso(0.66, 0.8, u)), q = (t * 1.55 + i * 0.29) % 1;
@@ -132,6 +132,21 @@ export function vida() {
     if (!h.anda && !h.toca && !['guia', 'camisita', 'chiquitin', 'tu', 'pescador'].includes(s.quien)) h.brinca = u > 0.2 && u < 0.66 ? q : 0;
   };
   const centro = new T.Vector3();
+  /** Nadie se voltea de un tirón: si de un cuadro a otro el giro cambia de golpe (una esquina cerrada, otro papel), lo que falte se reparte (gestos.js: `enlaza`). */
+  const vuelta = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+  function voltea(s, t) {
+    const y = s.obj.rotation.y, g = s.giro ??= { t: -99, va: y, v: 0, sale: y, vs: 0, d: 0, ini: -99, dura: 1 }, dt = t - g.t;
+    if (dt > 0 && dt < 0.2 && s.alla) {
+      const paso1 = vuelta(y - g.va);
+      if (Math.abs(paso1 - g.v * dt) > 0.13 + 9 * dt * dt) { g.d = vuelta(g.sale + g.vs * dt - y); g.ini = t; g.dura = 0.3 + 0.12 * Math.abs(g.d); g.v = 0; } else g.v = paso1 / dt;
+    } else { g.ini = -99; g.v = 0; g.sale = y; }
+    g.t = t;
+    g.va = y;
+    const sale = y + g.d * (1 - paso(0, 1, (t - g.ini) / g.dura));
+    g.vs = dt > 0 && dt < 0.2 ? vuelta(sale - g.sale) / dt : 0;
+    g.sale = s.obj.rotation.y = sale;
+    s.alla = true;
+  }
   let abrigo = null, puesto = 'tren';
   return {
     festeja(si) { doce = si; },
@@ -162,8 +177,9 @@ export function vida() {
     cabeza: (s, alza = 0.72) => centro.copy(s.obj.position).setY(s.obj.position.y + s.alto * alza),
     anima(t, mira, quieto, ojo) {
       todos.forEach((s, i) => {
-        if (!s.obj.visible) { S.setMatrixAt(i, NADA); return; }
+        if (!s.obj.visible) { S.setMatrixAt(i, NADA); s.alla = false; return; }
         const h = (s.suple ?? s.hace)(t, s), w = t - s.toque; // `suple`: lo que hace mientras juega con alguien (pesca.js)
+        voltea(s, t);
         // Si alguien lo toca, deja lo que hace y saluda.
         if (w >= 0 && w < 2.6 && !quieto) {
           const k = paso(0, 0.3, w) * (1 - paso(2.1, 2.6, w));
