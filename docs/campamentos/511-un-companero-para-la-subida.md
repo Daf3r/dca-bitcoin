@@ -16,3 +16,4 @@ Lote 7, idea 55. En Mapa de metas → «Equipo» se elige quién sube con «Tú�
 ## Lo que muerde
 - La cabeza de un animal dormido se coloca en su animación, no al armarlo: si no, flota.
 - Lo que va dentro de algo se modela solo hasta donde asoma (`animales.js: gatoAsoma`). La primera versión metía el gato entero y el cuerpo salía por detrás de la bolsa; lo vio el dueño. Se comprueba girando la cámara alrededor, no solo de frente.
+- El mismo repaso se pasó a todo lo que los osos llevan en la cabeza, por seis lados. Había tres fallos que de frente no se veían: el copete del guía asomaba por el gorrito de cumpleaños (sus siete fotos se rehicieron), las dos boinas dejaban una rendija por detrás y el velo de la novia se veía café por la espalda. Nadie lleva dos sombreros. La hoja la saca `valle3d/vueltas.mjs` y la lista de lo que se mira está en [LEEME](../../valle3d/LEEME.md), «Revisión de un modelo».
