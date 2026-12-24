@@ -96,7 +96,7 @@ try{
     await revisar('Tecolote');
     await p.keyboard.press('Escape');
     await p.click('#pestanas [data-pestana="graficos"]');
-    await p.click('#ob-atajo');
+    await p.click('#ob-abrir');
     await p.click('#ob-comparar summary');
     await p.waitForSelector('#ob-pares td');
     await p.press('#ob-guia','End');

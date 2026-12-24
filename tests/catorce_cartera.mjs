@@ -8,6 +8,7 @@ try {
   const {p,abrir,cerrar,foto}=await pagina(b,s.url,{width:390,dia,tema:'oscuro'});
   await p.clock.setFixedTime(new Date(dia+'T18:00:00Z'));
   await abrir();
+  await p.click('#pestanas [data-pestana=movimientos]');
   await p.locator('#ubicacion .ub-ver').first().click();
   await p.waitForSelector('#dw-conteo');
   const writes=[];
@@ -62,7 +63,7 @@ try {
     assert.equal(await q.textContent('#bm-concepto'),'Cambio sin desglose');
     assert.equal(await q.locator('#bm-cuentas .bm-extremos span').count(),2);
     assert.ok(await q.locator('#ubicacion .ub-ver').first().isHidden(),'no confirmar un saldo si faltan los traslados');
-    await q.waitForSelector('#ub-incompleta');
+    await q.waitForSelector('#ub-incompleta:not([hidden])',{state:'attached'}); // (502) vive en Movimientos
     await q.locator('#bm-calendario').press('Enter');
     await q.click('#ob-menu [data-ob="informe"]');
     await q.waitForSelector('#ob-cuentas .bm-incompleto');
@@ -78,6 +79,7 @@ try {
     assert.equal(await q.locator('#bm-cuentas dd').count(),4);
     assert.equal(await q.locator('#bm-cuentas .bm-incompleto').count(),0);
     assert.ok(await q.locator('#ub-incompleta').isHidden());
+    await q.click('#pestanas [data-pestana=movimientos]');
     await q.locator('#ubicacion .ub-ver').first().click();
     const conteo=q.locator('#dw-conteo');
     await conteo.fill('10000');

@@ -23,7 +23,7 @@ import './minicab.js';
 import './atajos.js';
 import './paleta.js';
 import './indice.js';
-import { irAPestana } from './pestanas.js';
+import { abrirPuerta, irAPestana } from './pestanas.js';
 import './mensajes.js';
 import './firmas.js';
 import './bautizo.js';
@@ -134,7 +134,7 @@ if (atajo) {
     irAPestana('graficos', { desplazar: false });
     let n = 0;
     const baja = setInterval(() => {
-      if (!$('red').hidden) { clearInterval(baja); $('red').scrollIntoView({ block: 'start' }); } else if (++n > 40) clearInterval(baja);
+      if (!$('red').hidden) { clearInterval(baja); abrirPuerta('red', true, true); } else if (++n > 40) clearInterval(baja);
     }, 250);
   }
 }

@@ -90,9 +90,18 @@ async function entrarYa(browser, srv, [usuario, clave], opts = {}, init = null) 
 const editarFila = async (p, fila) => { await (typeof fila === 'string' ? p.locator(fila) : fila).click(); await p.waitForTimeout(300); await p.click('#cp-editar'); };
 /** La fecha de la hoja de anotar: «Otro día» enseña el calendario (campamento 18) y ahí se escribe. */
 const ponerFecha = async (p, f) => { await p.click('#h-dia-otro'); await p.fill('#h-fecha', f); };
-// (Campamento 63) En el teléfono los tipos y «Fechas y orden» de la lista van bajo «Filtros»: se abren antes de tocarlos (en escritorio no hace falta).
-const abrirFiltros = async (p) => { if (await p.locator('#l-filtros').isVisible() && (await p.getAttribute('#l-filtros', 'aria-expanded')) !== 'true') await p.click('#l-filtros'); };
-const abrirFechas = async (p) => { await abrirFiltros(p); if ((await p.getAttribute('#l-mas', 'aria-expanded')) !== 'true') await p.click('#l-mas'); };
+/** Abre «Más» en Movimientos: los tipos menos usados, las fechas y el orden. */
+const abrirFiltros = async (p) => { if ((await p.getAttribute('#l-mas', 'aria-expanded')) !== 'true') await p.click('#l-mas'); };
+const abrirFechas = abrirFiltros;
+// (502) Sin una carta nueva, las cartas esperan tras el botón «Cartas» del Diario.
+const abrirCartas = async (p) => { if (await p.locator('#dia-cartas').isVisible() && !(await p.locator('#capsulas').isVisible())) { await p.click('#dia-cartas'); await p.waitForTimeout(200); } };
+/** (503) «Año por año» y la red se abren desde su puerta. Sin mover la página: quien prueba mira otra cosa. */
+const abrirPuerta = (p, id) => p.evaluate((d) => {
+  const y = scrollY, puerta = document.getElementById(d);
+  if (puerta.getAttribute('aria-expanded') !== 'true') { puerta.click(); scrollTo({ top: y, behavior: 'instant' }); }
+}, id);
+const cerrarCuadro = async (p) => { const b = p.locator('#dh-vistas [aria-pressed="true"]'); if (await b.count()) await b.click(); }; // (504) la sala sin ningún cuadro abierto
+const abrirBosque = async (p) => { if (!await p.locator('#dh-bosque').evaluate((d) => d.open)) await p.click('#dh-bosque > summary'); }; // (504) la postal y los pinos van plegados bajo la cordillera
 const verVista = async (p, v) => { await p.click(`#vistas button[data-vista="${v}"]`); await p.waitForTimeout(400); };
 // La respuesta y el cierre de la hoja son dos señales distintas. Este paso
 // exige un solo clic, incluso si la red tarda. No acepta confirmar por su cuenta.
@@ -459,18 +468,18 @@ try {
         {
           const compras = await datos(p, '/api/compras');
           const pcTramo = await p.evaluate(() => ({ txt: document.getElementById('t-pct').textContent, label: document.getElementById('t-anillo').getAttribute('aria-label'),
-            arco: getComputedStyle(document.querySelector('#t-anillo-svg .an-arco')).strokeDasharray, barra: !!document.querySelector('.tr-barra') }));
-          ok(/^\d+%$|^<1%$/.test(pcTramo.txt) && /^Vas en (?:menos del )?\d+% de la etapa de [\d,]+ sats a /.test(pcTramo.label) && !pcTramo.barra, `anillo de la etapa: ${pcTramo.txt} · «${pcTramo.label}»`);
-          const ind = await p.evaluate(() => ({ vis: !document.getElementById('g-indicador').hidden, left: document.getElementById('ind-hoy').style.left, label: document.getElementById('g-indicador').getAttribute('aria-label'),
-            t1: document.getElementById('ind-costo-t').textContent, t2: document.getElementById('ind-hoy-t').textContent }));
-          ok(ind.vis && /^\d+(\.\d)?%$/.test(ind.left) && /por (debajo de|encima de) tu costo promedio/.test(ind.label) && /^Tu costo promedio · \$/.test(ind.t1) && /^Hoy · \$/.test(ind.t2), `indicador del costo: ${ind.left} · ${ind.t2}`);
+            barra: new DOMMatrix(getComputedStyle(document.getElementById('t-barra')).transform).a }));
+          ok(/^\d+%$|^<1%$/.test(pcTramo.txt) && /^Vas en (?:menos del )?\d+% de la etapa de [\d,]+ sats a /.test(pcTramo.label) && Math.abs(pcTramo.barra * 100 - parseFloat(pcTramo.txt.replace('<', ''))) <= 1, `barra de la etapa (${pcTramo.barra}): ${pcTramo.txt} · «${pcTramo.label}»`);
+          const ind = await p.evaluate(() => ({ vis: !document.getElementById('pm-hoy-t').hidden, t: document.getElementById('pm-hoy-t').textContent, lee: document.getElementById('pm-lectura').textContent,
+            linea: document.querySelectorAll('#pm-lamina .pm-linea').length, hoy: document.querySelectorAll('#pm-lamina .pm-hoy').length }));
+          ok(ind.vis && /^BTC hoy · \$[\d,]+ \([+−]\d+\.\d%\)$/.test(ind.t) && /^Tu promedio, con [\d,]+ compras, es \$[\d,]+/.test(ind.lee) && ind.linea >= 1 && ind.hoy === 1, `503·promedio: la línea y el precio de hoy (${ind.t} · ${ind.lee})`);
           ok(await p.locator('#s-valor svg.mini polyline').count() === 1 && (await p.getAttribute('#s-valor svg.mini', 'aria-label')).startsWith('Valor de tu saldo en los últimos'), 'mini línea del valor junto a la ganancia');
           const dias = Math.round((Date.parse(`${hoySV()}T00:00:00Z`) - Date.parse(`${compras[0].fecha}T00:00:00Z`)) / 864e5);
           const cur = (await p.innerText('#curiosas')).replace(/\s+/g, ' ');
           ok(cur.includes(`${dias.toLocaleString('en-US')} días desde tu primera compra`) && /Tu saldo suma en promedio [\d,]+ sats por día/.test(cur), `cifras curiosas: «${cur.slice(0, 80)}»`);
           const prox = (await p.textContent('#prox')).trim();
           ok(/^Falta(n)? [\d,]+ sats? para /.test(prox), `distancia a la próxima etapa: «${prox}»`);
-          ok((await p.textContent('#toca-ultima')).startsWith('Última compra'), 'última compra junto a la constancia');
+          ok(/^\s*Última compra/.test(await p.innerText('#t-recibo')), 'última compra junto a la constancia');
           const altoProx = await p.evaluate(() => document.getElementById('prox').getBoundingClientRect().height);
           ok(altoProx < 26, `la línea de próxima compra cabe en una línea (${altoProx.toFixed(0)} px)`);
           const an = await p.evaluate(() => ({ n: document.querySelectorAll('#semanas i.con').length, de: document.querySelectorAll('#semanas i').length, label: document.getElementById('semanas').getAttribute('aria-label') }));
@@ -613,8 +622,8 @@ try {
         await guardarUnToque(p, '/api/traslados');
         eq((await datos(p, '/api/traslados')).length, 1, 'el traslado se guarda');
         eq((await datos(p, '/api/compras')).length, antesT.length, 'un traslado sin comisión no crea ningún gasto');
-        ok(await p.locator('#ub-datos').isVisible(), 'con un traslado sale la dona');
-        eq(await p.evaluate(() => [/^\d+%$/.test(document.getElementById('ub-pct').textContent), /de tus sats en tu wallet y \d+% en el exchange/.test(document.getElementById('ub-dona').getAttribute('aria-label')), document.querySelectorAll('#ub-dona-svg circle').length]), [true, true, 2], 'dona de wallet y exchange con su texto accesible');
+        ok(await p.locator('#ub-datos').isVisible(), 'con un traslado salen las casitas');
+        eq(await p.evaluate(() => [/de tus sats en tu wallet y \d+% en el exchange/.test(document.getElementById('ub-casitas').getAttribute('aria-label')), document.querySelectorAll('#ubicacion .ub-lista > div').length, document.getElementById('ub-correo').dataset.en]), [true, 2, 'casa'], '505·las dos casitas con su texto accesible, una barra por parte y el cartero junto a la que recibió');
         ok(/300,000 sats · \d+%/.test(await p.innerText('#ub-w')), 'la tarjeta dice cuánto hay en la wallet');
         ok((await p.locator('#lista .fila[data-tras]').count()) === 1, 'la lista muestra el traslado');
         // Sobrepasar lo que tienes en total se rechaza en la hoja
@@ -659,7 +668,7 @@ try {
         ok(!(await p.locator('#anotar').isVisible()), 'el lector no ve «Anotar compra»');
         ok(!(await p.locator('#toca').isVisible()), 'el lector no ve «te toca comprar»');
         eq((await p.textContent('#prox')).trim(), 'Lo anota Daf3r', 'el lector no ve la línea de última y próxima compra: en su sitio se dice quién lleva el libro (campamento 17)');
-        ok(await p.locator('#t-anillo').isVisible() && await p.locator('#g-indicador').isVisible() && await p.locator('#rep-curiosas').isVisible(), 'el lector sí ve el anillo, el indicador del costo y las cifras curiosas');
+        ok(await p.locator('#t-anillo').isVisible() && await p.locator('#pm-hoy-t').isVisible() && await p.locator('#rep-curiosas').isVisible(), 'el lector sí ve el anillo, el indicador del costo y las cifras curiosas');
         await verVista(p, 'valor');
         ok(await p.locator('#valor').isVisible(), 'el lector sí ve el gráfico de valor');
         await verVista(p, 'precio');
@@ -894,8 +903,8 @@ try {
           const ws = await datos(p, '/api/wallets');
           const tl = await datos(p, '/api/traslados');
           eq([ws.length, ws[0]?.nombre, tl.length, tl[0]?.wallet_id === ws[0]?.id], [1, 'Ledger', 1, true], 'se creó la wallet y el traslado va a ella');
-          ok(/Ledger/.test(await p.innerText('#ub-dona-text, #ub-lista').catch(() => '')) || /Ledger/.test(await p.innerText('#ubicacion')), 'la tarjeta de dónde están tus sats nombra la wallet');
-          ok(/en Ledger/.test(await p.getAttribute('#ub-dona', 'aria-label')), 'y su texto accesible también');
+          ok(/Ledger/.test(await p.innerText('#ub-datos').catch(() => '')) || /Ledger/.test(await p.innerText('#ubicacion')), 'la tarjeta de dónde están tus sats nombra la wallet');
+          ok(/en Ledger/.test(await p.getAttribute('#ub-casitas', 'aria-label')), 'y su texto accesible también');
           ok(/«Ledger»/.test(await p.innerText('#lista .fila[data-tras]')), 'la lista dice a qué wallet fue el traslado');
           // Con una wallet extra aparece el selector; cada wallet se valida por separado
           await p.waitForTimeout(6000);
@@ -927,7 +936,7 @@ try {
           await p.click('#guardar');
           await p.waitForTimeout(1800);
           eq(await p.$$eval('#ubicacion .ub-lista > div', (ds) => ds.map((d) => d.querySelector('dt').textContent.trim())), ['Mi wallet', 'Ledger', 'En el exchange'], 'la leyenda tiene una fila por wallet y una del exchange');
-          eq(await p.locator('#ub-dona-svg circle').count(), 3, 'la dona tiene un arco por wallet (más la pista)');
+          ok(await p.evaluate(() => [...document.querySelectorAll('#ubicacion .ub-lista > div')].every((d) => { const barra = parseFloat(getComputedStyle(d, '::after').width) / d.clientWidth * 100, dice = Number(/(\d+)%/.exec(d.innerText)?.[1]); return !Number.isFinite(dice) || Math.abs(barra - dice) < 3; })), '505·cada barra mide lo que dice su porcentaje');
           // «Tus datos»: archivar solo si está vacía
           await p.click('#cuenta-btn');
           await p.waitForTimeout(250);
@@ -1480,11 +1489,11 @@ try {
       eq(await p.locator('#lista .fila:not(:has(.f-extra))').count(), 0, 'búsqueda: todas son compras extra');
       await p.click('#l-limpiar');
       eq([await p.inputValue('#l-buscar'), await res()], ['', ''], 'filtros: «Quitar filtros» limpia todo');
-      await abrirFiltros(p); await p.click('#l-chips button[data-f="venta"]');
+      await abrirFiltros(p); await p.click('#l-ctl button[data-f="venta"]');
       eq(await filas(), compras.filter((c) => c.tipo === 'venta').length, 'filtro: ventas y gastos');
-      await abrirFiltros(p); await p.click('#l-chips button[data-f="traslado"]');
+      await abrirFiltros(p); await p.click('#l-ctl button[data-f="traslado"]');
       eq([await filas(), await p.evaluate(() => document.querySelector('#l-chips [data-f="traslado"]').getAttribute('aria-pressed'))], [traslados.length, 'true'], 'filtro: traslados');
-      await abrirFiltros(p); await p.click('#l-chips button[data-f="txid"]');
+      await abrirFiltros(p); await p.click('#l-ctl button[data-f="txid"]');
       eq(await filas(), 0, 'filtro: «Con TXID» sin ninguno dice que nada coincide');
       ok((await p.textContent('#lista .vacio')).includes('Nada coincide'), 'filtro: mensaje de que nada coincide');
       await quitar();
@@ -2167,7 +2176,7 @@ try {
       ok(await r.p.evaluate(() => document.getElementById('ley-det').open), 'leyenda del gráfico: tocar «Leyenda y series» la abre');
       await r.ctx.close();
       const g = await entrar(navegador, srv, ADMIN, { hora: 12, viewport: { width: 1280, height: 900 } }, claro);
-      ok(await g.p.evaluate(() => document.getElementById('ley-det').open), 'leyenda del gráfico: en pantalla ancha va abierta');
+      ok(await g.p.evaluate(() => !document.getElementById('ley-det').open), 'leyenda del gráfico: en pantalla ancha también empieza plegada (503)');
       eq(await g.p.evaluate(() => getComputedStyle(document.body, '::after').content), 'none', 'sin suelo bajo el botón en escritorio (el botón no flota)');
       await g.ctx.close();
     } finally {
@@ -2185,10 +2194,10 @@ try {
       await p.reload({ waitUntil: 'networkidle' });
       await p.waitForTimeout(2500);
       // Las últimas 8 filas no traen de todo: se filtra por cada tipo para ver sus iconos
-      const contar = async (f, sel) => { await abrirFiltros(p); await p.click(`#l-chips button[data-f="${f}"]`); await p.waitForTimeout(300); return p.locator(`#lista ${sel}`).count(); };
+      const contar = async (f, sel) => { await abrirFiltros(p); await p.click(`#l-ctl button[data-f="${f}"]`); await p.waitForTimeout(300); return p.locator(`#lista ${sel}`).count(); };
       const nTras = await contar('traslado', '.f-sats .ico'), nExtra = await contar('extra', '.f-extra .ico'), nTx = await contar('txid', '.f-copiar .ico');
       const nExt = await p.locator('#lista .f-tx .ico').count(); // (queda filtrado por «Con TXID»)
-      await abrirFiltros(p); await p.click('#l-chips button[data-f="todos"]');
+      await abrirFiltros(p); await p.click('#l-ctl button[data-f="todos"]');
       const info = await p.evaluate(() => ({
         simbolos: ['traslado', 'externo', 'rayo', 'copiar', 'campana', 'lapiz', 'sube', 'baja'].map((n) => !!document.getElementById(`i-${n}`)),
         texto: document.getElementById('lista').innerText,
@@ -2354,8 +2363,8 @@ try {
         svgsDecor: [...document.querySelectorAll('#historia svg')].every((s) => s.getAttribute('aria-hidden') === 'true'),
         hueco: document.querySelector('#dh-medallas .medalla.bloq small')?.textContent, textoMedalla: document.getElementById('vi-taller').innerText.replace(/\s+/g, ' '),
       }));
-      ok(h.ganadas >= 3 && h.bloq >= 1 && h.bloq <= 2 && h.medallas === h.ganadas + h.bloq, `medallas: las ganadas (${h.ganadas}) y solo la siguiente de cada tipo (${h.bloq})`);
-      ok(h.hueco === 'En el taller' && /Te faltan? \d+ (compras?|mes(es)?)\./.test(h.textoMedalla), `medallas: la que viene está en el taller y dice cuánto falta («${h.textoMedalla}»)`);
+      ok(h.ganadas >= 3 && h.bloq === 0 && h.medallas === h.ganadas, `medallas: en la vitrina, las ganadas (${h.ganadas}); la que viene solo sale en el taller (504)`);
+      ok(h.hueco === undefined && /Te faltan? \d+ (compras?|mes(es)?)\./.test(h.textoMedalla), `medallas: la que viene está en el taller y dice cuánto falta («${h.textoMedalla}»)`);
       ok(h.primera === 'Tu primera compra' && h.hoy === 'Hoy' && h.eventos.length >= 8 && h.eventos.every((e, i) => i === 0 || h.eventos[i - 1].t <= e.t), `historia: de la primera compra a hoy, en orden (${h.eventos.length} eventos)`);
       ok(h.eventos.some((e) => e.c.includes('h-hito')) && h.eventos.some((e) => e.c.includes('h-constancia')), 'historia: trae campamentos y constancia');
       ok(!h.desborda && h.svgsDecor, 'historia: sin desbordes y con las medallas como decoración (el texto las dice)');
@@ -3183,7 +3192,7 @@ try {
       ok(aviso.v && /^Tu saldo equivale a unas [\d,]+ pupusas, a \$0\.75 cada una\.$/.test(aviso.t), `pupusas tras siete toques (${aviso.t})`);
       await ctx.close();
       // Luna-moneda (45): tres toques a la luna, de noche.
-      const c3 = await ent(navegador, sAnio, ADMIN, { hora: 23 }, sinAviso);
+      const c3 = await ent(navegador, sAnio, ADMIN, { hora: 23 }, fijarDia('2026-03-10')); // en Nochebuena y el 31 no hay velo
       const pos = await c3.p.evaluate(() => { const b = document.querySelector('.luna .astro').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, mad: document.documentElement.hasAttribute('data-madrugada') }; });
       ok(pos.mad, 'madrugada: a las 23:00 el velo está puesto');
       for (let i = 0; i < 3; i++) { await c3.p.mouse.click(pos.x, pos.y); await c3.p.waitForTimeout(100); }
@@ -3381,11 +3390,11 @@ try {
     try {
       const { ctx, p, consola } = await ent(navegador, sLargo, ADMIN, {}, sinAviso);
       await abrirHistoria(p);
-      ok(await p.locator('#dh-v-linea').isVisible() && await p.locator('#dh-objeto').isHidden(), 'historia: por defecto se ve la línea de tiempo');
+      ok(await p.locator('#dh-v-linea').isVisible() && await p.locator('#dh-objeto').isHidden(), 'historia: el libro a la vista y ningún cuadro abierto (504)');
       const compras = (await datos(p, '/api/compras')).filter((c) => c.tipo !== 'venta');
       // La clave de la vista se conserva en los navegadores que ya la tenían guardada.
       await p.click('#dh-vistas [data-vh="tronco"]'); await p.waitForTimeout(300);
-      ok(await p.locator('#dh-objeto').isVisible() && await p.locator('#dh-v-linea').isHidden(), 'cámara visible al dejar Línea');
+      ok(await p.locator('#dh-objeto').isVisible() && await p.locator('#dh-v-linea').isVisible(), 'la cámara se abre en la sala y el libro sigue arriba');
       const primeraFecha=compras.map(c=>c.fecha).sort()[0];
       eq(await p.inputValue('#dh-desde'),primeraFecha,'la cámara se abre sobre la primera fecha del libro');
       eq(await p.getAttribute('#dh-hasta','max'),await p.inputValue('#dh-hasta'),'el límite de la segunda fecha es hoy');
@@ -3415,7 +3424,7 @@ try {
       const sw = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, w: Math.round(document.getElementById('dh-lienzo').getBoundingClientRect().width) }));
       ok(sw.sw <= sw.cw && sw.w > 200, `historia: sin scroll horizontal y con el dibujo a la vista (${sw.w} px)`);
       // Certificado de altitud y sellos de lacre (13B)
-      await p.click('#dh-vistas [data-vh="linea"]'); await p.waitForTimeout(200);
+      await cerrarCuadro(p); await p.waitForTimeout(200);
       const nSellos = await p.locator('#dh-sellos .sello').count();
       ok(nSellos >= 3 && await p.locator('#dh-sellos .sello svg').count() === nSellos, `sellos: uno por etapa cruzada (${nSellos}) y con su dibujo`);
       await p.click('#dh-cert'); await p.waitForTimeout(300);
@@ -3424,8 +3433,8 @@ try {
       await p.click('#cert-ok'); await p.waitForTimeout(200);
       ok(await p.locator('#d-cert[open]').count() === 0, 'certificado: se cierra');
       ok(await p.evaluate(() => localStorage.getItem('libro.historia.vista')) === 'linea', 'historia: se recuerda la vista elegida (la última)');
-      await p.click('#dh-vistas [data-vh="linea"]'); await p.waitForTimeout(200);
-      ok(await p.locator('#dh-v-linea').isVisible(), 'historia: se puede volver a la línea');
+      await cerrarCuadro(p); await p.waitForTimeout(200);
+      ok(await p.locator('#dh-objeto').isHidden(), 'historia: tocar el cuadro elegido lo cierra');
       eq(consola, [], `consola limpia (historia en objetos): ${consola.join(' | ')}`);
       await ctx.close();
       // Una lectora también los ve
@@ -3514,7 +3523,7 @@ try {
       ok(await p.locator('#dh-tocar').isHidden(), 'partitura: cambiar de vista para la música y esconde el botón');
       ok(await p.evaluate(() => localStorage.getItem('libro.historia.vista')) === 'estratos', 'historia: se recuerda la vista (estratos)');
       // ---- Pasaporte de semanas
-      await p.click('#dh-vistas [data-vh="linea"]'); await p.waitForTimeout(200);
+      await cerrarCuadro(p); await p.waitForTimeout(200);
       const pas = L.sellosSemana(todos, hoySV());
       eq(await p.locator('#dh-pasaporte li').count(), Math.min(24, pas.length), `pasaporte: un sello por semana con compras, de a 24 (${pas.length} en total)`);
       ok(await p.locator('#dh-pasaporte li svg').count() === Math.min(24, pas.length) && await p.locator('#dh-pas-txt').textContent() === L.textoPasaporte(pas), 'pasaporte: cada sello trae su dibujo y el texto cuenta todos');
@@ -3548,7 +3557,7 @@ try {
       ok(!vio, 'sello nuevo: una segunda compra de la misma semana no estrena otro sello');
       eq((await datos(p, '/api/compras')).length, todos.length + 2, 'sello nuevo: las dos compras se guardaron');
       await abrirHistoria(p);
-      await p.click('#dh-vistas [data-vh="linea"]'); await p.waitForTimeout(200);
+      await cerrarCuadro(p); await p.waitForTimeout(200);
       ok(await p.locator('#dh-pasaporte li').count() >= 1 && (await p.textContent('#dh-pas-txt')).includes(`${pas.length + 1} sellos`), 'pasaporte: el sello nuevo ya está en la libreta');
       eq(consola, [], `consola limpia (13C): ${consola.join(' | ')}`);
       await ctx.close();
@@ -3571,7 +3580,7 @@ try {
       ok(await p.locator('#dh-lienzo .pieza[data-i]').count() >= 1, 'El río abre con un solo mes de compras');
       await p.click('#dh-vistas [data-vh="partitura"]'); await p.waitForTimeout(300);
       ok(await p.locator('#dh-lienzo .pieza[data-i]').count() >= 1, 'partitura: con una compra hay una nota');
-      await p.click('#dh-vistas [data-vh="linea"]'); await p.waitForTimeout(200);
+      await cerrarCuadro(p); await p.waitForTimeout(200);
       ok(await p.locator('#dh-pasaporte li').count() === 1, 'pasaporte: con una compra, un sello');
       await ctx.close();
     } finally { sUna.parar(); }
@@ -3596,29 +3605,26 @@ try {
       };
       ok(await ver(p, '#pestanas') && await p.locator('#pestanas button').count() === 4, 'pestañas: la barra tiene cuatro botones');
       eq(await activa(), 'resumen', 'pestañas: por defecto se abre el Resumen');
-      await solo('resumen', ['#tramo', '#res-medallas', '.rep-const', '#ubicacion'], ['#compras', '#mercado', '#historia', '#rep-anios'], 'Resumen');
-      ok(await p.locator('#res-med-lista .medalla.ganada').count() >= 3, 'pestañas · Resumen: las medallas ganadas están a la vista');
-      ok(!/falta/i.test(await p.locator('#res-med-lista').innerText()), 'pestañas · Resumen: las medallas no dicen «te faltan» (reconocimiento, no presión)');
+      await solo('resumen', ['#tramo', '#esta-semana', '.rep-const', '#diario'], ['#compras', '#mercado', '#historia', '#rep-anios', '#ubicacion', '#rep-ganancia'], 'Resumen');
+      ok(!/te falta/i.test(await p.locator('#dia-medalla').innerText()), 'pestañas · Resumen: la noticia de una medalla no dice «te faltan» (reconocimiento, no presión)');
+      eq(await p.locator('#tramo, #esta-semana, #diario').count(), 3, 'pestañas · Resumen: la parada, la semana y el Diario (502)');
       await p.click('#pestanas [data-pestana="graficos"]'); await p.waitForTimeout(500);
-      await solo('graficos', ['#mercado', '#vistas', '#rep-anios'], ['#tramo', '#compras', '#historia', '#res-medallas'], 'Gráficos');
+      await solo('graficos', ['#mercado', '#vistas', '#pu-anios'], ['#tramo', '#compras', '#historia', '#esta-semana'], 'Gráficos');
       eq(await p.evaluate(() => localStorage.getItem('libro.pestana')), 'graficos', 'pestañas: se recuerda la pestaña');
       await p.click('#pestanas [data-pestana="historia"]'); await p.waitForTimeout(600);
       await solo('historia', ['#historia', '#dh-hoy', '#dh-vistas', '#dh-vitrina'], ['#tramo', '#compras', '#mercado'], 'Historia'); // (campamento 20) con el dibujo de hoy y las secciones plegadas
       ok(await p.locator('#dh-pasaporte li').count() >= 1 && await p.locator('#dh-linea .h-ev').count() >= 8, 'pestañas · Historia: trae el pasaporte y la línea de tiempo');
       await p.click('#dh-vistas [data-vh="tronco"]'); await p.waitForTimeout(300);
       ok(await p.locator('#dh-lienzo .rv-camara').isVisible() && await p.locator('#dh-cortina').isVisible(), 'la cámara se usa dentro de la pestaña de Historia');
-      await p.click('#dh-vistas [data-vh="linea"]'); await p.waitForTimeout(200);
+      await cerrarCuadro(p); await p.waitForTimeout(200);
       await p.click('#pestanas [data-pestana="movimientos"]'); await p.waitForTimeout(500);
-      await solo('movimientos', ['#compras', '#lista'], ['#tramo', '#mercado', '#historia', '#res-medallas'], 'Movimientos');
+      await solo('movimientos', ['#compras', '#lista', '#ubicacion'], ['#tramo', '#mercado', '#historia', '#esta-semana'], 'Movimientos');
       ok(await p.locator('#lista li').count() >= 8, 'pestañas · Movimientos: la lista está completa');
       // Se recuerda al recargar
       await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(2500);
       for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
       eq(await activa(), 'movimientos', 'pestañas: tras recargar sigue la última pestaña');
-      // «Ver mi historia» del Resumen y «Tu historia y medallas» de «Tu cuenta»
-      await p.click('#pestanas [data-pestana="resumen"]'); await p.waitForTimeout(400);
-      await p.click('#res-historia'); await p.waitForTimeout(500);
-      eq(await activa(), 'historia', 'pestañas: «Ver mi historia» lleva a la historia');
+      // «Tu historia y medallas» de «Tu cuenta»
       await p.click('#pestanas [data-pestana="resumen"]'); await p.waitForTimeout(400);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
       await tocarAjuste(p, '#dc-historia-btn'); await p.waitForTimeout(700);
@@ -3650,7 +3656,7 @@ try {
       await ctx.close();
       // Una lectora también las ve (sin Anotar), con sus medallas
       const l = await ent(sLargo, LECTOR);
-      ok(await ver(l.p, '#pestanas') && await ver(l.p, '#res-medallas'), 'pestañas: una lectora ve la barra y las medallas');
+      ok(await ver(l.p, '#pestanas') && await ver(l.p, '#esta-semana'), 'pestañas: una lectora ve la barra y la semana');
       ok(!(await ver(l.p, '#anotar')), 'pestañas: una lectora no tiene «Anotar»');
       await l.p.click('#pestanas [data-pestana="historia"]'); await l.p.waitForTimeout(600);
       ok(await ver(l.p, '#dh-vistas') && await l.p.locator('#dh-pasaporte li').count() >= 1, 'pestañas: una lectora también ve la historia');
@@ -3701,7 +3707,7 @@ try {
       await p.click('#carta-ok'); await p.waitForTimeout(300);
       ok(await p.locator('#cap-lista .cap-nueva').count() === 0, '15A cartas: tras leerla ya no dice «Nueva»');
       // ---- Escribir una carta sellada
-      await p.click('#cap-nueva'); await p.waitForTimeout(400);
+      await abrirCartas(p); await p.click('#cap-nueva'); await p.waitForTimeout(400);
       ok(await p.locator('#d-capsula[open]').count() === 1 && await p.locator('#cap-etapa option').count() >= 4 && await p.isDisabled('#cap-etapa'), '15A escribir: se abre el cuadro, con etapas por encima del saldo');
       await p.click('#cap-sellar'); await p.waitForTimeout(200);
       eq((await p.textContent('#cap-error')).trim(), 'Escribe la carta.', '15A escribir: una carta vacía no se sella');
@@ -3729,7 +3735,7 @@ try {
       ok(/^Se abre al llegar a /.test((await p.locator('#cap-lista .sellada small').first().textContent()).trim()), `15A escribir: dice a qué etapa se abre (${await p.locator('#cap-lista .sellada small').first().textContent()})`);
       ok(/Carta sellada/.test(await p.textContent('#aviso-txt')) && await p.isVisible('#aviso-btn'), '15A escribir: avisa y deja «Deshacer»');
       ok(!(await p.evaluate(() => document.body.innerText.includes('Hola futuro'))), '15A escribir: el texto de una carta sellada no está en la página');
-      await p.click('#cap-nueva'); await p.waitForTimeout(300);
+      await abrirCartas(p); await p.click('#cap-nueva'); await p.waitForTimeout(300);
       await p.fill('#cap-texto', 'Para el domingo.');
       await p.check('input[name="cap-cuando"][value="fecha"]');
       await p.fill('#cap-fecha', `${Number(hoySV().slice(0, 4)) + 2}-06-15`);
@@ -3787,6 +3793,7 @@ try {
       // ---- Una lectora
       const l = await ent(sLargo, LECTOR);
       ok(await ver(l.p, '#diario') && await l.p.locator('#dia-clasif li').count() === 3, '15A lectora: ve el Diario');
+      await abrirCartas(l.p);
       ok(await ver(l.p, '#capsulas') && !(await ver(l.p, '#cap-nueva')) && await l.p.locator('#cap-lista button[data-anular]').count() === 0, '15A lectora: ve las cartas pero no puede escribir ni anular');
       eq(await l.p.locator('#cap-lista .cap-item.sellada').count(), 1, '15A lectora: ve que hay una carta sellada');
       ok(!(await l.p.evaluate(() => document.body.innerText.includes('Hola futuro'))) && !JSON.stringify(await datos(l.p, '/api/capsulas')).includes('Hola futuro'), '15A lectora: el texto de la carta sellada no le llega');
@@ -3805,6 +3812,7 @@ try {
     const sHoy = await servidor('hoy');
     try {
       const a = await ent(sHoy, ADMIN);
+      await abrirCartas(a.p);
       ok(await ver(a.p, '#capsulas') && await ver(a.p, '#cap-pista') && await ver(a.p, '#cap-nueva'), '15A cartas: sin cartas, el dueño ve la invitación a escribir una');
       ok(await ver(a.p, '#diario'), '15A diario: con una sola compra ya hay portada');
       await a.ctx.close();
@@ -4112,7 +4120,7 @@ try {
         return {
           saldo: t('#t-saldo'), prox: t('#prox'), punto: t('#montana .yo-txt'), desc: t('#m-desc'), ayuda: t('#s-saldo-ayuda'), marca: document.documentElement.dataset.voz,
           banderas: [...document.querySelectorAll('.m-bandera')].map((b) => b.getAttribute('aria-label')).join(' | '),
-          todo: `${escena.textContent} ${document.title} ${t('#minicab')}`, medallas: t('#t-res-med'), pildora: pil ? [Math.round(pil.left), Math.round(pil.right)] : null, ancho: innerWidth,
+          todo: `${escena.textContent} ${document.title} ${t('#minicab')}`, historia: t('#t-historia'), pildora: pil ? [Math.round(pil.left), Math.round(pil.right)] : null, ancho: innerWidth,
         };
       });
       const tuteo = /(^|[^\p{L}])(t[uú]s?|te|ti|tuy[oa]s?|estás|vas|llevas|tienes)([^\p{L}]|$)/iu;
@@ -4126,9 +4134,9 @@ try {
         ok(v.ayuda.startsWith('Saldo del libro.') && /Se alcanzó el /.test(v.banderas) && /Faltan [\d,]+ sats para la cumbre\. El libro va al \d+%\./.test(v.banderas), `17·2 lectora: ayuda del saldo y banderas («${v.banderas.slice(0, 90)}»)`);
         ok(!tuteo.test(v.todo) && !tuteo.test(v.desc) && !tuteo.test(v.banderas) && !tuteo.test(v.ayuda), `17·2 lectora: en la escena, el título y la mini-cabecera nada dice «tu» («${(tuteo.exec(`${v.todo} ${v.desc} ${v.banderas}`) ?? [''])[0]}»)`);
         ok(v.pildora && v.pildora[0] >= 4 && v.pildora[1] <= v.ancho - 4, `17·2 lectora: la píldora «Vamos aquí» cabe en la escena (${v.pildora})`);
-        eq(v.medallas, 'Medallas del libro', '17·2 lectora: los títulos fijos también cambian');
-        const res = await l.p.evaluate(() => `${document.getElementById('res-med-n').textContent} ${document.getElementById('t-ritmo').textContent} ${document.getElementById('t-anillo').getAttribute('aria-label')}`);
-        ok(/^El libro ya tiene \d+ medallas/.test(res) && !tuteo.test(res), `17·2 lectora: medallas y próxima etapa hablan del libro («${res.slice(0, 80)}»)`);
+        eq(v.historia, 'La historia del libro', '17·2 lectora: los títulos fijos también cambian');
+        const res = await l.p.evaluate(() => `${document.getElementById('t-ritmo').textContent} ${document.getElementById('t-anillo').getAttribute('aria-label')}`);
+        ok(/El libro va en \d+ ?% de la etapa/.test(res) && !tuteo.test(res), `17·2 lectora: la próxima etapa habla del libro («${res.slice(0, 80)}»)`);
         // La tarjeta de una bandera por alcanzar.
         await l.p.locator('.m-bandera').first().click(); await l.p.waitForTimeout(300);
         ok(/^Faltan [\d,]+ sats para la cumbre\. El libro va al \d+%\.$/.test(await l.p.locator('#m-tarjeta-p').textContent()), '17·2 lectora: la tarjeta de la cumbre habla del libro');
@@ -4196,7 +4204,7 @@ try {
         // El dueño: todo como siempre.
         const a = await ent(s17, ADMIN, { viewport: { width: 390, height: 844 }, ...fijo });
         const v = await voz(a.p);
-        eq([v.saldo, v.punto, v.marca, v.medallas], ['Tu saldo', 'Tú', 'yo', 'Tus medallas'], '17·2 dueño: «Tu saldo» y «Tú», como siempre');
+        eq([v.saldo, v.punto, v.marca, v.historia], ['Tu saldo', 'Tú', 'yo', 'Tu historia'], '17·2 dueño: «Tu saldo» y «Tú», como siempre');
         ok(v.prox.startsWith('Falta') && v.desc.startsWith('Estás a ') && v.ayuda.startsWith('Tu saldo.'), '17·2 dueño: sus textos no cambian');
         await a.ctx.close();
       }
@@ -4268,6 +4276,7 @@ try {
       ok(d.titular && d.sub && d.boton && !d.grabado && !d.cols && d.exp === 'false', '17·4 teléfono: el Diario sale en portada (titular y una línea), plegado');
       ok(/^Leer el Diario de hoy · (hace un año, )?clasificados y pronóstico$/.test(d.txt) && d.ctl === 'dia-grabado dia-cols' && d.alto >= 47.5, `17·4 el botón dice qué abre y mide ${d.alto} px («${d.txt}»)`);
       const plegado = d.altoDiario, paginaAntes = d.pagina;
+      await abrirCartas(a.p);
       const cartas = await a.p.evaluate(() => {
         const b = document.getElementById('cap-nueva'), r = b.getBoundingClientRect();
         const t = document.getElementById('t-capsulas').getBoundingClientRect();
@@ -4293,7 +4302,7 @@ try {
       for (const [w, h] of [[768, 1024], [1440, 900]]) {
         const t = await ent(s17d, LECTOR, { viewport: { width: w, height: h }, isMobile: false, hasTouch: false });
         const e = await estadoDiario(t.p);
-        ok(!e.boton && e.grabado && e.cols && e.titular, `17·4 ${w} px: el Diario va abierto y sin botón`);
+        ok(e.boton && e.grabado && !e.cols && e.titular && e.exp === 'false', `17·4 ${w} px: el Diario sale en portada, con su foto, y el botón lo abre (502)`);
         await t.ctx.close();
       }
     } finally {
@@ -4663,12 +4672,12 @@ try {
     try {
       const { ctx, p, consola } = await entrar(navegador, mil18, ADMIN);
       await p.evaluate(() => document.getElementById('lista').scrollIntoView({ block: 'start' })); await p.waitForTimeout(300);
-      await abrirFiltros(p); await p.click('#l-chips button[data-f="venta"]'); await p.waitForTimeout(400);
+      await abrirFiltros(p); await p.click('#l-ctl button[data-f="venta"]'); await p.waitForTimeout(400);
       await p.locator('#lista .fila[data-tipo="venta"]').first().click(); await p.waitForTimeout(500);
       const v = await p.evaluate(() => ({ t: document.getElementById('cp-t').textContent, sats: document.getElementById('cp-sats').textContent, dts: [...document.querySelectorAll('#cp-datos dt')].map((x) => x.textContent), sello: document.getElementById('cp-sello').hidden, alt: document.getElementById('cp-alt').hidden, nota: document.getElementById('cp-nota').textContent }));
       ok(/^Venta o gasto n\.º \d+$/.test(v.t) && /^−[\d,]+ sats$/.test(v.sats) && v.dts.join('|') === 'Recibiste|Precio de BTC en la venta|De dónde salió|Altitud antes|Altitud después|Ganancia realizada' && v.sello && v.alt && v.nota === '«Gasto»', `18·comprobante: una venta dice lo que salió y su ganancia realizada, sin sello («${v.t}»)`);
       await p.click('#cp-cerrar'); await p.waitForTimeout(200);
-      await abrirFiltros(p); await p.click('#l-chips button[data-f="traslado"]'); await p.waitForTimeout(400);
+      await abrirFiltros(p); await p.click('#l-ctl button[data-f="traslado"]'); await p.waitForTimeout(400);
       await p.locator('#lista .fila[data-tipo="traslado"]').first().click(); await p.waitForTimeout(500);
       const t = await p.evaluate(() => ({ t: document.getElementById('cp-t').textContent, filas: [...document.querySelectorAll('#cp-datos .cp-fila')].map((f) => `${f.querySelector('dt').textContent}: ${f.querySelector('dd').textContent}`), editar: document.getElementById('cp-editar').textContent }));
       eq([t.t, t.filas, t.editar], ['Traslado', ['Salieron de: el exchange', 'Llegaron a: tu wallet', 'El saldo: no cambia'], 'Anular'], '18·comprobante: un traslado dice de dónde a dónde y ofrece anularlo');
@@ -5320,8 +5329,8 @@ try {
       for (const [w, h] of [[390, 844], [1440, 900]]) {
         const a = await ent(s20, ADMIN, { viewport: { width: w, height: h }, ...fijo });
         await a.p.click('#pestanas [data-pestana="graficos"]'); await a.p.waitForTimeout(700);
-        const y = await a.p.evaluate(() => Object.fromEntries(['vistas', 'mercado', 'lienzo', 'g-equilibrio', 'g-indicador', 'spd', 'rep-ext'].map((id) => [id, Math.round(document.getElementById(id).getBoundingClientRect().top + scrollY)])));
-        ok(y.vistas < y.mercado && y.lienzo < y['g-equilibrio'] && y['g-equilibrio'] < y['g-indicador'] && y['g-indicador'] < y.spd && y.spd < y['rep-ext'], `20·gráfico ${w}: selector, gráfico, sus frases y, abajo, «Sats por dólar» junto a «Mejor y peor precio» (${JSON.stringify(y)})`);
+        const y = await a.p.evaluate(() => Object.fromEntries(['vistas', 'lienzo', 'rep-ext', 'g-equilibrio', 'dolar', 'puertas'].map((id) => [id, Math.round(document.getElementById(id).getBoundingClientRect().top + scrollY)])));
+        ok(y.vistas < y.lienzo && y.lienzo < y['rep-ext'] && y['rep-ext'] < y['g-equilibrio'] && (w < 1000 ? y['g-equilibrio'] < y.dolar : Math.abs(y.dolar - y['rep-ext']) <= 1) && y.dolar < y.puertas && y['g-equilibrio'] < y.puertas, `20·gráfico ${w}: el gráfico, cómo se formó tu promedio, lo que compra un dólar y las tres puertas (${JSON.stringify(y)})`);
         await a.ctx.close();
       }
     } finally { s20.parar(); }
@@ -5457,7 +5466,7 @@ try {
       eq(await tuteo(l.p), [], '20·voz: quien solo mira no lee «tu/tus» en la página (gráficos recorridos, historia y sus seis dibujos)');
       await l.ctx.close();
       const a = await ent(sVoz, ADMIN, { pestanas: false });
-      ok(/^Tu costo promedio/.test((await a.p.textContent('#v-vs')) ?? 'Tu costo promedio') && /^Tu costo promedio · /.test(await a.p.textContent('#ind-costo-t')) && /compras tuyas aquí/.test(await a.p.textContent('#g-lectura')), '20·voz: el dueño lee lo de siempre');
+      ok(/^Tu costo promedio/.test((await a.p.textContent('#v-vs')) ?? 'Tu costo promedio') && /^Tu promedio, con /.test(await a.p.textContent('#pm-lectura')) && /compras tuyas aquí/.test(await a.p.textContent('#g-lectura')), '20·voz: el dueño lee lo de siempre');
       await a.ctx.close();
     } finally { sVoz.parar(); }
 
@@ -5471,7 +5480,7 @@ try {
       const esperado = L.objetoDeHoy(compras.map((c) => ({ ...c, sats: Number(c.sats) })), hoySV());
       ok(hoy.visible && hoy.svg === 1 && hoy.vh === esperado.vh && hoy.nombre === esperado.nombre && hoy.desc.length > 30 && hoy.y < hoy.ySel, `20·historia: arriba, el dibujo de hoy (${hoy.nombre}), el mismo que dice la cuenta del día`);
       const secs = await a.p.evaluate(() => [...document.querySelectorAll('#dh-v-linea details.dh-sec')].filter((d) => !d.hidden).map((d) => ({ s: d.dataset.sec, open: d.open, n: d.querySelector('.dh-n').textContent })));
-      ok(secs.length === 2 && secs.every((s) => !s.open && /^\d+ \w+|aún ninguna/.test(s.n)), `20·historia: las secciones van plegadas con su cuenta (${secs.map((s) => `${s.s}: ${s.n}`).join(' · ')})`);
+      ok(secs.length === 3 && secs.every((s) => !s.open && /^\d+ \w+|aún ninguna/.test(s.n)), `20·historia: las secciones van plegadas con su cuenta (${secs.map((s) => `${s.s}: ${s.n}`).join(' · ')})`);
       const alto = await a.p.evaluate(() => [...document.querySelectorAll('#dh-v-linea summary, #dh-hoy-ver')].every((e) => e.getBoundingClientRect().height >= 47.5));
       ok(alto, '20·historia: los títulos plegables y «Verlo de cerca» miden 48 px');
       await a.p.click('#dh-sec-linea > summary'); await a.p.waitForTimeout(200);
@@ -5485,8 +5494,8 @@ try {
       await a.p.click('#dh-hoy-ver'); await a.p.waitForTimeout(600);
       ok(await a.p.getAttribute(`#dh-vistas [data-vh="${hoy.vh}"]`, 'aria-pressed') === 'true' && await ver(a.p, '#dh-objeto') && await a.p.evaluate(() => document.activeElement?.id === 'dh-lienzo'), '20·historia: «Verlo de cerca» lo abre en el selector, con el foco en el dibujo');
       await a.p.click('#pestanas [data-pestana="resumen"]'); await a.p.waitForTimeout(500);
-      await a.p.click('#res-historia'); await a.p.waitForTimeout(900);
-      ok(await ver(a.p, '#dh-medallas .medalla') && await a.p.evaluate(() => { const { top, bottom } = document.getElementById('dh-vitrina').getBoundingClientRect(); return top < innerHeight * 0.6 && bottom > 0; }), '20·historia: «Ver todas mis medallas» lleva a la vitrina');
+      await a.p.click('#cuenta-btn'); await tocarAjuste(a.p, '#dc-historia-btn'); await a.p.waitForTimeout(900);
+      ok(await ver(a.p, '#dh-medallas .medalla') && await a.p.evaluate(() => { const { top, bottom } = document.getElementById('t-historia').getBoundingClientRect(); return top < innerHeight * 0.6 && bottom > 0; }), '20·historia: «Tu historia y medallas», en «Tu cuenta», abre la pestaña por su título, con la vitrina en ella (502)');
       eq(a.consola, [], `20·historia: consola limpia (${a.consola.join(' | ')})`);
       await a.ctx.close();
     } finally { sHis.parar(); }
@@ -5662,9 +5671,9 @@ try {
       await b.ctx.close();
       // La ruta personal va delante. Las dos etapas siguientes y los hitos de siempre permanecen disponibles.
       const cr = await ent(sAnio, ADMIN, { hora: 15 });
-      await cr.p.click('#cap-nueva'); await cr.p.waitForTimeout(400);
-      const paradas = await cr.p.locator('#t-paradas button').evaluateAll(bs => bs.map(b => b.value));
-      eq(paradas.length, 3, '21·cartas: las tres paradas de este recorrido');
+      await abrirCartas(cr.p); await cr.p.click('#cap-nueva'); await cr.p.waitForTimeout(400);
+      const paradas = [(await cr.p.textContent('#t-meta')).replace(/\D/g, ''), ...await cr.p.locator('#t-paradas button').evaluateAll(bs => bs.map(b => b.value))];
+      eq(paradas.length, 3, '21·cartas: la parada y las dos que siguen');
       const grupos = cr.p.locator('#cap-etapa optgroup');
       eq(await grupos.evaluateAll(gs => gs.map(g => g.label)), ['Tu ruta', 'Otros destinos'], '21·cartas: primero la ruta del libro');
       eq(await grupos.first().locator('option').evaluateAll(os => os.map(o => o.value)), paradas, '21·cartas: mismos saldos y orden que en el mapa');
@@ -5690,7 +5699,7 @@ try {
     const sHoy = await servidor('hoy');
     try {
       const h = await ent(sHoy, ADMIN, { hora: 15 });
-      eq([await h.p.textContent('#t-meta'),await h.p.locator('#t-paradas button').count()],['50k sats',3],'261 · el primer tramo ofrece paradas en 50, 75 y 100 mil');
+      eq([await h.p.textContent('#t-meta'),await h.p.locator('#t-paradas button').count()],['50k sats',2],'261 · el primer tramo ofrece paradas en 50, 75 y 100 mil');
       await h.p.click('#t-intercambiar');
       ok(!(await ver(h.p, '#t-esc')) && (await h.p.textContent('#t-meta')) === '100k sats', '21·próxima: al empezar no hay escalerita de etapas y la primera sigue en 100k');
       await h.ctx.close();
@@ -6451,13 +6460,13 @@ try {
       ok(await a.p.locator('#ver-todas').isVisible(), '24c: hay más de lo que cabe en el primer tramo');
       await a.p.click('#ver-todas'); await a.p.waitForTimeout(300);
       eq(await a.p.evaluate(() => [document.getElementById('l-res').textContent, document.getElementById('lista').getBoundingClientRect().top + scrollY]), antes, '24c: «Ver más» no cambia la suma (es de todo lo filtrado) ni mueve la lista');
-      await abrirFiltros(a.p); await a.p.click('#l-chips button[data-f="compra"]'); await a.p.waitForTimeout(300);
+      await abrirFiltros(a.p); await a.p.click('#l-ctl button[data-f="compra"]'); await a.p.waitForTimeout(300);
       eq((await a.p.textContent('#l-res')).trim(), `${con('bono', 'compra').length} de ${total} movimientos · ${nf(bonoC)} sats comprados`, '24c: con otro filtro encima, solo lo que se ve (solo compras: «comprados»)');
-      await abrirFiltros(a.p); await a.p.click('#l-chips button[data-f="venta"]'); await a.p.waitForTimeout(300);
+      await abrirFiltros(a.p); await a.p.click('#l-ctl button[data-f="venta"]'); await a.p.waitForTimeout(300);
       eq((await a.p.textContent('#l-res')).trim(), `1 de ${total} movimientos · ${nf(bonoV)} sats vendidos`, '24c: solo la venta: «vendidos»');
-      await abrirFiltros(a.p); await a.p.click('#l-chips button[data-f="traslado"]'); await a.p.waitForTimeout(300);
+      await abrirFiltros(a.p); await a.p.click('#l-ctl button[data-f="traslado"]'); await a.p.waitForTimeout(300);
       eq((await a.p.textContent('#l-res')).trim(), `0 de ${total} movimientos`, '24c: los traslados no llevan etiquetas: nada que sumar');
-      await abrirFiltros(a.p); await a.p.click('#l-chips button[data-f="todos"]');
+      await abrirFiltros(a.p); await a.p.click('#l-ctl button[data-f="todos"]');
       await a.p.selectOption('#l-etq', 'cumpleaños'); await a.p.waitForTimeout(300);
       eq((await a.p.textContent('#l-res')).trim(), `${con('cumpleaños').length} de ${total} movimientos · ${nf(suma(con('cumpleaños', 'compra')))} sats comprados`, '24c: otra etiqueta, otra suma');
       await a.p.selectOption('#l-etq', ''); await a.p.fill('#l-buscar', 'caída'); await a.p.waitForTimeout(300);
@@ -7442,6 +7451,7 @@ try {
       for (const w of [390, 320]) {
         const t = await entrar(navegador, hoy, ADMIN, { hora: 12, viewport: { width: w, height: 800 } }, conLs());
         await cerrar(t.p);
+        await abrirCartas(t.p); // (502) sin cartas, la invitación sale al tocar «Cartas» en el Diario
         const r = await t.p.evaluate(() => {
           const c = document.getElementById('cap-pista'), s = c.querySelector(':scope > svg.oso-pose-sobre'), txt = c.querySelector(':scope > span');
           const a = s?.getBoundingClientRect(), b = txt?.getBoundingClientRect();
@@ -9549,7 +9559,7 @@ try {
         await r.p.keyboard.press('Escape'); await r.p.waitForTimeout(400);
         // Al pasar a «todo junto», vuelve a su sitio de siempre (antes de la lista)
         await r.p.evaluate(() => localStorage.setItem('libro.pestanas', 'todo')); await r.p.reload({ waitUntil: 'networkidle' }); await r.p.waitForTimeout(2000); await cerrarTodo(r.p);
-        eq(await r.p.evaluate(() => [document.getElementById('anotar').parentElement.className, document.getElementById('anotar').nextElementSibling?.id]), ['col-lateral', 'bodega'], '62·304 en «todo junto», «Anotar» vuelve a la columna derecha, antes de la bodega y la lista');
+        eq(await r.p.evaluate(() => [document.getElementById('anotar').parentElement.className, document.getElementById('anotar').nextElementSibling?.id]), ['col-lateral', 'compras'], '62·304 en «todo junto», «Anotar» vuelve a la columna derecha, antes de la lista');
         await r.ctx.close();
       }
       // 303 · el dock: cada palabra cabe en su casilla y «Anotar» queda sobre el hueco
@@ -9682,37 +9692,40 @@ try {
         eq(await cabe(), { cabe: true, pag: true, t: 'Escribe los sats para guardar' }, '63·306 y junto a «Anular», también cabe');
         await r.ctx.close();
       }
-      // 307 · la lista en el teléfono: buscador y «Filtros» en una fila
+      // 307 y 505 · la lista en el teléfono: el buscador, y debajo los tres filtros de siempre y «Más»
       {
         const r = await entrar(navegador, anio, ADMIN, { viewport: { width: 390, height: 844 } }, conLs());
         await cerrarTodo(r.p);
         await r.p.evaluate(() => document.getElementById('t-compras').scrollIntoView({ block: 'start' })); await r.p.waitForTimeout(300);
         const fila = () => r.p.evaluate(() => {
-          const t = document.getElementById('t-compras').getBoundingClientRect(), f = document.querySelector('#lista li[data-clave]').getBoundingClientRect(), b = document.getElementById('l-filtros'), q = b.getBoundingClientRect(), bus = document.getElementById('l-buscar').getBoundingClientRect();
+          const t = document.getElementById('t-compras').getBoundingClientRect(), f = (document.querySelector('#lista li[data-clave]') ?? document.getElementById('lista')).getBoundingClientRect(), b = document.getElementById('l-mas');
+          const botones = [...document.querySelectorAll('#l-chips button, #l-mas')].map((e) => e.getBoundingClientRect());
           // La franja del año (475) se mide aparte: lo demás sigue ocupando lo que ocupaba.
           const fr = document.getElementById('franja'), e = getComputedStyle(fr), franja = fr.hidden ? 0 : fr.offsetHeight + parseFloat(e.marginTop) + parseFloat(e.marginBottom);
-          return { alto: Math.round(f.top - t.top - franja), franja, filtros: b.checkVisibility() ? b.innerText : null, exp: b.getAttribute('aria-expanded'), toque: q.height >= 47.5, juntos: Math.abs(q.top - bus.top) < 4, chips: document.getElementById('l-chips').checkVisibility(), pag: document.documentElement.scrollWidth <= innerWidth };
+          return { alto: Math.round(f.top - t.top - franja), franja, mas: b.innerText, exp: b.getAttribute('aria-expanded'), toque: botones.every((q) => q.height >= 47.5), juntos: botones.length === 4 && botones.every((q) => Math.abs(q.top - botones[0].top) < 4), dentro: document.getElementById('l-mas-c').checkVisibility(), pag: document.documentElement.scrollWidth <= innerWidth };
         });
         const a = await fila();
-        ok(a.alto <= 180 && a.franja <= 75 && a.filtros === 'Filtros' && a.exp === 'false' && a.toque && a.juntos && !a.chips && a.pag, `63·307 en el teléfono, el buscador y «Filtros» en una fila; los tipos plegados (${JSON.stringify(a)}; antes 331 px de título a primera fila)`);
-        await r.p.click('#l-filtros'); await r.p.waitForTimeout(200);
-        const b = await fila();
-        ok(b.exp === 'true' && b.chips && await r.p.locator('#l-mas').isVisible(), `63·307 «Filtros» abre los tipos y «Fechas y orden» (${JSON.stringify(b)})`);
+        ok(a.alto <= 240 && a.franja <= 75 && a.mas === 'Más' && a.exp === 'false' && a.toque && a.juntos && !a.dentro && a.pag, `63·307 en el teléfono, Todo, Compras, Traslados y «Más» en una fila; lo demás, plegado (${JSON.stringify(a)}; antes 331 px de título a primera fila)`);
         await r.p.click('#l-chips button[data-f="compra"]'); await r.p.waitForTimeout(300);
-        await r.p.click('#l-filtros'); await r.p.waitForTimeout(200);
+        const v = await fila();
+        ok(v.mas === 'Más' && v.exp === 'false' && await r.p.locator('#l-limpiar').isVisible(), `505·un filtro de los de fuera se ve en su botón; «Más» no lo repite (${JSON.stringify(v)})`);
+        await r.p.click('#l-mas'); await r.p.waitForTimeout(200);
+        ok((await fila()).dentro && await r.p.locator('#l-desde').isVisible() && await r.p.locator('#l-orden').isVisible(), '505·«Más» abre los otros tipos, las fechas y el orden');
+        await r.p.click('#l-mas-c button[data-f="extra"]'); await r.p.waitForTimeout(300);
+        eq(await r.p.$$eval('#l-ctl button[data-f][aria-pressed="true"]', (l) => l.map((e) => e.dataset.f)), ['extra'], '505·solo hay un tipo elegido, esté fuera o dentro de «Más»');
+        await r.p.click('#l-mas'); await r.p.waitForTimeout(200);
         const c = await fila();
-        ok(c.filtros === 'Filtros: compras' && c.exp === 'false' && !c.chips && await r.p.locator('#l-limpiar').isVisible(), `63·307 cerrado, «Filtros» dice qué filtro hay y «Quitar filtros» sigue a la vista (${JSON.stringify(c)})`);
+        ok(c.mas === 'Más: extra' && c.exp === 'false' && !c.dentro && c.pag && await r.p.locator('#l-limpiar').isVisible(), `63·307 cerrado, «Más» dice qué filtro hay y «Quitar filtros» sigue a la vista (${JSON.stringify(c)})`);
         await abrirFechas(r.p);
-        ok(await r.p.locator('#l-desde').isVisible() && (await r.p.getAttribute('#l-mas', 'aria-expanded')) === 'true', '63·307 «Fechas y orden» abre su panel');
         await r.p.fill('#l-desde', '2026-01-01'); await r.p.waitForTimeout(300);
-        eq(await r.p.innerText('#l-filtros'), 'Filtros: 2', '63·307 con dos filtros, «Filtros: 2»');
+        eq(await r.p.innerText('#l-mas'), 'Más: 2', '63·307 con dos filtros dentro, «Más: 2»');
         await r.p.click('#l-limpiar'); await r.p.waitForTimeout(300);
         const d = await fila();
-        ok(d.filtros === 'Filtros' && d.exp === 'true', `63·307 «Quitar filtros» limpia el rótulo y no cierra lo que abriste (${JSON.stringify(d)})`);
+        ok(d.mas === 'Más' && d.exp === 'true', `63·307 «Quitar filtros» limpia el rótulo y no cierra lo que abriste (${JSON.stringify(d)})`);
         eq(r.consola, [], `63 consola limpia (lista): ${r.consola.join(' | ')}`);
         await r.ctx.close();
       }
-      // 307 · en escritorio (pestaña «Movimientos»), todo en una fila y sin «Filtros»; en la columna estrecha de «todo junto», plegado como en
+      // 307 · en escritorio (pestaña «Movimientos»), todo en una fila; en la columna estrecha de «todo junto», el buscador encima como en
       // el teléfono (lo decide el ancho de la lista, no el de la ventana); con letra grande, sin desbordes
       for (const [w, letra, junto] of [[1100, '', false], [1440, '', false], [2560, '', false], [1440, 'grande', false], [1440, 'muy-grande', false], [1440, '', true]]) {
         const r = await entrar(navegador, anio, ADMIN, { viewport: { width: w, height: 900 }, pestanas: !junto, ...escritorio }, conLs(letra ? [['libro.letra', letra]] : []));
@@ -9724,15 +9737,15 @@ try {
           const chips = [...document.querySelectorAll('#l-chips button')].map((b) => b.getBoundingClientRect());
           const ctl = document.getElementById('l-ctl'), fr = document.getElementById('franja'), s = getComputedStyle(fr);
           const franja = fr.hidden ? 0 : fr.offsetHeight + parseFloat(s.marginTop) + parseFloat(s.marginBottom); // la 475, aparte
-          return { alto: Math.round(f.top - t.top - franja), franja, filtros: document.getElementById('l-filtros').checkVisibility(), unaFila: chips.every((c) => Math.abs(c.top - bus.top) < 4) && Math.abs(m.top - bus.top) < 4, pag: document.documentElement.scrollWidth <= innerWidth, ctl: ctl.scrollWidth <= ctl.clientWidth + 1 };
+          return { alto: Math.round(f.top - t.top - franja), franja, unaFila: chips.every((c) => Math.abs(c.top - bus.top) < 4) && Math.abs(m.top - bus.top) < 4, debajo: chips.every((c) => c.top >= bus.bottom - 1) && m.top >= bus.bottom - 1, pag: document.documentElement.scrollWidth <= innerWidth, ctl: ctl.scrollWidth <= ctl.clientWidth + 1 };
         });
-        if (junto) ok(e.filtros && e.pag && e.ctl, `63·307 a ${w} px en «todo junto» (la lista en su columna), plegado bajo «Filtros» y sin desbordes (${JSON.stringify(e)})`);
-        else if (letra) ok((e.filtros || e.unaFila) && e.pag && e.ctl, `63·307 a ${w} px con letra ${letra}: en una fila si cabe, plegado si no, y sin desbordes (${JSON.stringify(e)})`);
-        else ok(!e.filtros && e.unaFila && e.alto <= 200 && e.franja <= 75 && e.pag && e.ctl, `63·307 a ${w} px, buscador, tipos y «Fechas y orden» en una fila (${JSON.stringify(e)}; antes 276 px a 1100–1440 y 293 a 2560)`);
+        if (junto) ok(e.debajo && e.pag && e.ctl, `63·307 a ${w} px en «todo junto» (la lista en su columna), los filtros bajo el buscador y sin desbordes (${JSON.stringify(e)})`);
+        else if (letra) ok((e.debajo || e.unaFila) && e.pag && e.ctl, `63·307 a ${w} px con letra ${letra}: en una fila si cabe, debajo si no, y sin desbordes (${JSON.stringify(e)})`);
+        else ok(e.unaFila && e.alto <= 200 && e.franja <= 75 && e.pag && e.ctl, `63·307 a ${w} px, buscador, tipos y «Más» en una fila (${JSON.stringify(e)}; antes 276 px a 1100–1440 y 293 a 2560)`);
         if (w === 1440 && !letra && !junto) {
           await r.p.click('#l-mas'); await r.p.waitForTimeout(200);
           const m = await r.p.evaluate(() => { const c = document.getElementById('l-mas-c').getBoundingClientRect(), b = document.getElementById('l-buscar').getBoundingClientRect(); return { debajo: c.top >= b.bottom, ancho: c.width > 600 }; });
-          eq(m, { debajo: true, ancho: true }, '63·307 en escritorio, «Fechas y orden» abre su panel debajo de la fila, a lo ancho');
+          eq(m, { debajo: true, ancho: true }, '63·307 en escritorio, «Más» abre su panel debajo de la fila, a lo ancho');
         }
         await r.ctx.close();
       }
@@ -9760,8 +9773,8 @@ try {
         // 310 · una sola tarjeta: mismo radio, relleno y título
         const t = await r.p.evaluate(() => {
           const v = (e) => e?.checkVisibility();
-          const tarjetas = ['#tramo', '#res-medallas', '#capsulas', '.rep-const'].map((s) => document.querySelector(s)).filter(v).map((e) => { const c = getComputedStyle(e); return `${c.borderTopLeftRadius} ${c.paddingTop} ${c.paddingLeft}`; });
-          const titulos = ['#t-tramo', '#t-res-med', '#t-capsulas', '.rep-const h3'].map((s) => document.querySelector(s)).filter(v).map((e) => { const c = getComputedStyle(e); return `${c.fontSize} ${c.fontFamily.split(',')[0]}`; });
+          const tarjetas = ['#tramo', '#esta-semana', '#capsulas'].map((s) => document.querySelector(s)).filter(v).map((e) => { const c = getComputedStyle(e); return `${c.borderTopLeftRadius} ${c.paddingTop} ${c.paddingLeft}`; });
+          const titulos = ['#t-tramo', '#t-capsulas', '.rep-const h3'].map((s) => document.querySelector(s)).filter(v).map((e) => { const c = getComputedStyle(e); return `${c.fontSize} ${c.fontFamily.split(',')[0]}`; });
           return { tarjetas: [...new Set(tarjetas)], titulos: [...new Set(titulos)], tramo: document.getElementById('t-tramo').tagName + ':' + document.getElementById('t-tramo').innerText };
         });
         eq(t.tarjetas, [`24px ${w < 380 ? '16px 16px' : '20px 20px'}`], `64·310 ${w}: todas las tarjetas del Resumen con el mismo radio y relleno`);
@@ -9811,7 +9824,7 @@ try {
       await abrirHistoria(p);
       // ---- Cada dibujo, bajo el tope de nodos, sin scroll horizontal y pintado sin tardar
       for (const v of ['tronco', 'constelacion', 'torre', 'manta', 'estratos', 'partitura']) {
-        await p.click('#dh-vistas [data-vh="linea"]'); await p.waitForTimeout(150);
+        await cerrarCuadro(p); await p.waitForTimeout(150);
         const ms = await p.evaluate(async (v) => { const t = performance.now(); document.querySelector(`#dh-vistas [data-vh="${v}"]`).click(); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); return Math.round(performance.now() - t); }, v);
         await p.waitForTimeout(150);
         const m = await p.evaluate(() => ({ nodos: document.querySelectorAll('#dh-lienzo *').length, sw: document.documentElement.scrollWidth - document.documentElement.clientWidth, nan: /NaN|undefined|Infinity/.test(document.getElementById('dh-lienzo').innerHTML) }));
@@ -10003,7 +10016,7 @@ try {
       for (let k = 0; k < 3 && await r.p.locator('dialog[open]').count(); k++) { await r.p.keyboard.press('Escape'); await r.p.waitForTimeout(400); }
       return r;
     };
-    const tarjeta = (p) => p.waitForFunction(() => !document.getElementById('red').hidden || !document.getElementById('red-vacia').hidden, null, { timeout: 12_000 });
+    const tarjeta = (p) => p.waitForFunction(() => !document.getElementById('red').hidden || !document.getElementById('red-vacia').hidden, null, { timeout: 12_000 }).then(() => abrirPuerta(p, 'pu-red'));
     // Pide al servidor de pruebas que el nodo cambie y se refresque ya; la página pregunta en seguida (`libro:nodo-ya`, sin esperar el minuto).
     const nodo = (p, q) => p.evaluate(async (qs) => { await fetch(`/prueba/red?${qs}`); window.dispatchEvent(new Event('libro:nodo-ya')); await new Promise((r) => setTimeout(r, 900)); }, q);
     const capas = (p) => p.evaluate(() => [...document.querySelectorAll('#montana > svg.red-capa')].map((s) => s.getAttribute('class')));
@@ -10069,7 +10082,10 @@ try {
       await pe.p.waitForTimeout(4000);
       eq(await pe.p.textContent('#red-v'), '', '60: con «Resumen» a la vista, la tarjeta del nodo no se arma');
       await pe.p.click('#pestanas button[data-pestana="graficos"]'); await pe.p.waitForTimeout(400);
-      ok(/^978,4\d\d$/.test(await pe.p.textContent('#red-v')), '60: al abrir «Gráficos», la tarjeta, con lo último que llegó');
+      eq(await pe.p.textContent('#red-v'), '', '503: con su puerta cerrada tampoco');
+      ok(/^Bloque 978,4\d\d, hace/.test(await pe.p.textContent('#pu-red-t')), '503: la puerta dice el último bloque');
+      await abrirPuerta(pe.p, 'pu-red');
+      ok(/^978,4\d\d$/.test(await pe.p.textContent('#red-v')), '60: al abrir su puerta, la tarjeta, con lo último que llegó');
       await pe.ctx.close();
       // ---- Todos los tamaños, con letra grande y alto contraste: la tarjeta cabe sin desbordar
       for (const [w, hh, pares] of [[320, 640, [['libro.letra', 'grande']]], [390, 844, [['libro.contraste', 'alto']]], [768, 1024, []], [1440, 900, [['libro.tema', 'claro']]], [2560, 1300, []]]) {
@@ -10133,6 +10149,7 @@ try {
         for (let k = 0; k < 3 && await r.p.locator('dialog[open]').count(); k++) { await r.p.keyboard.press('Escape'); await r.p.waitForTimeout(400); }
         await r.p.waitForFunction(() => window.__mil.ondas > 0, null, { timeout: 8000 }).catch(() => {});
         eq(await r.p.evaluate(() => window.__mil), { ondas: 1, faroles: 1 }, `60: el mil al abrir lo ve ${quien}: dos toques y tres farolitos`);
+        await abrirPuerta(r.p, 'pu-red');
         ok(/Hoy la red pasó el bloque 979,000\./.test(await r.p.innerText('#red-hoy')), '60: la línea del día raro en la tarjeta');
         ok(/(^| )red#979000( |$)/.test(await r.p.evaluate(() => localStorage.getItem('libro.fiestas') ?? '')), '60: la marca del aparato, opaca (red#979000)');
         await r.p.reload(); await r.p.waitForTimeout(6500);
@@ -10248,7 +10265,9 @@ try {
       eq(await a.p.evaluate(() => document.getElementById('principal').dataset.entra), 'izq', '68·dock: hacia atrás, entra por la izquierda');
       // ---- (a) El nodo: el reloj del bloque (un tramo por minuto), el estado, las varas a escala, el arco de la emisión y los aros
       await a.p.click('#pestanas [data-pestana="graficos"]');
-      await a.p.waitForFunction(() => !document.getElementById('red').hidden && document.getElementById('red-v').textContent, null, { timeout: 15_000 });
+      await a.p.waitForFunction(() => !document.getElementById('red').hidden, null, { timeout: 15_000 });
+      await abrirPuerta(a.p, 'pu-red');
+      await a.p.waitForFunction(() => document.getElementById('red-v').textContent, null, { timeout: 15_000 });
       const n = await a.p.evaluate(() => ({ tramos: (document.getElementById('red-va').getAttribute('stroke-dasharray').match(/8\.6/g) ?? []).length, t: document.getElementById('red-t').textContent, estado: document.getElementById('red-estado').innerText, varas: ['red-c0', 'red-c1', 'red-c2'].map((id) => Number(document.getElementById(id).nextElementSibling.style.getPropertyValue('--f'))), cifras: ['red-c0', 'red-c1', 'red-c2'].map((id) => Number(document.getElementById(id).textContent)), arco: parseFloat(document.getElementById('red-e-i').getAttribute('stroke-dasharray')), pct: document.getElementById('red-e-p').textContent, aros: [...document.querySelectorAll('#red-lista .red-anillo')].map((x) => [x.querySelector('.red-pct').textContent, parseFloat(x.querySelector('.ran-va').getAttribute('stroke-dasharray'))]), estilo: document.getElementById('red').querySelectorAll('svg [style]:not(#red-orbita), svg[style]').length /* (el segundero lleva su retraso por CSSOM) */, bronce: getComputedStyle(document.getElementById('red-va')).stroke === getComputedStyle(document.querySelector('#red-lista .ran-va')).stroke }));
       const mins = Number(/hace (\d+) min/.exec(n.t)?.[1] ?? -1);
       const orb = await a.p.evaluate(() => { const g = document.getElementById('red-orbita'), c = getComputedStyle(g); return [c.display, c.animationName, c.animationDuration, parseFloat(g.style.animationDelay) <= 0 && parseFloat(g.style.animationDelay) > -60]; });
@@ -10266,17 +10285,17 @@ try {
       // ---- (c) «Historia»: el libro en cifras y el selector que se desliza
       await a.p.click('#pestanas [data-pestana="historia"]'); await a.p.waitForTimeout(700);
       const c = await a.p.evaluate(() => [...document.querySelectorAll('#dh-cifras > div')].map((d) => [d.querySelector('dt').innerText.toLowerCase(), d.querySelector('b').textContent, d.querySelector('small').textContent]));
-      ok(c.length === 4 && /^[a-z]{3} 20\d\d$/.test(c[0][1]) && /^hace \d+ años?( y \d+ mes(es)?)?$/.test(c[0][2]) && c[1][1] === '1,000' && Number(c[2][1]) > 250 && Number(c[3][1]) >= 10, `68·historia: el libro en cifras (${JSON.stringify(c)})`);
-      const co = await a.p.evaluate(() => { const h = document.getElementById('dh-cordillera'), ps = [...h.querySelectorAll('.dh-pico')]; return { n: ps.length, hoy: ps.filter((x) => x.classList.contains('hoy')).length, ultimoHoy: ps.at(-1)?.classList.contains('hoy'), altos: ps.map((x) => Math.round(x.querySelector('i').getBoundingClientRect().height)), cifras: ps.map((x) => x.querySelector('b').textContent), anios: ps.map((x) => x.querySelector('small').textContent), aria: h.getAttribute('aria-label'), rol: h.getAttribute('role'), dentro: ps.every((x) => { const r = x.querySelector('b').getBoundingClientRect(), c = h.getBoundingClientRect(); return r.top >= c.top - 1 && r.left >= c.left - 1 && r.right <= c.right + 1; }) }; });
-      ok(co.n === 6 && co.hoy === 1 && co.ultimoHoy && co.rol === 'img' && /^Sats sumados cada año: 2021, [\d.]+M sats; .*2026, [\d.]+M sats\.$/.test(co.aria) && co.anios.join() === '2021,2022,2023,2024,2025,2026' && co.dentro, `68·historia: la cordillera de los años, un pico por año y el de este año en naranja; dicha entera para quien no ve (${co.aria})`);
+      ok(c.length === 3 && /^[a-z]{3} 20\d\d$/.test(c[0][1]) && /^hace \d+ años?( y \d+ mes(es)?)?$/.test(c[0][2]) && /^1,000 en total$/m.test(c[1][2]) && Number(c[2][2].match(/^(\d+) en total$/m)?.[1]) > 250 && Number(c[2][1]) <= 53, `68·historia: el libro en cifras (${JSON.stringify(c)})`);
+      const co = await a.p.evaluate(() => { const h = document.getElementById('dh-cordillera'), ps = [...h.querySelectorAll('.dh-pico')]; return { n: ps.length, hoy: ps.filter((x) => x.classList.contains('hoy')).length, ultimoHoy: ps.at(-1)?.classList.contains('hoy'), altos: ps.map((x) => Math.round(x.querySelector('i').getBoundingClientRect().height)), cifras: ps.map((x) => x.querySelector('b').textContent), anios: ps.map((x) => x.querySelector('small').textContent), dicho: ps.map((x) => x.textContent), aria: h.getAttribute('aria-label'), rol: h.getAttribute('role'), dentro: ps.every((x) => { const r = x.querySelector('b').getBoundingClientRect(), c = h.getBoundingClientRect(); return r.top >= c.top - 1 && r.left >= c.left - 1 && r.right <= c.right + 1; }) }; });
+      ok(co.n === 6 && co.hoy === 1 && co.ultimoHoy && co.rol === 'group' && co.aria === 'Sats sumados cada año' && co.dicho.every((x, i) => new RegExp(`^[\\d.]+M sats en ${2021 + i}$`).test(x)) && co.anios.join() === '2021,2022,2023,2024,2025,2026' && co.dentro, `68·historia: la cordillera de los años, un pico por año y el de este año en naranja; cada uno se toca y dice su año y lo que sumó (${co.dicho.join(' · ')})`);
       ok(Math.max(...co.altos) > 60 && co.altos[co.cifras.map((x) => parseFloat(x)).indexOf(Math.max(...co.cifras.map((x) => parseFloat(x))))] === Math.max(...co.altos), `68·historia: el pico más alto es el del año que más sumó (${JSON.stringify(co.altos)} · ${JSON.stringify(co.cifras)})`);
-      const sel = async () => a.p.evaluate(() => { const v = document.getElementById('dh-vistas'), b = v.querySelector('[aria-pressed="true"]').getBoundingClientRect(), r = v.getBoundingClientRect(); return { desliza: v.scrollWidth > v.clientWidth + 20, alto: Math.round(r.height), dentro: b.left >= r.left - 1 && b.right <= r.right + 1, toque: Math.min(...[...v.querySelectorAll('button')].map((x) => x.getBoundingClientRect().height)), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; });
+      const sel = async () => a.p.evaluate(() => { const v = document.getElementById('dh-vistas'), b = (v.querySelector('[aria-pressed="true"]') ?? v.firstElementChild).getBoundingClientRect(), r = v.getBoundingClientRect(); return { desliza: v.scrollWidth > v.clientWidth + 20, alto: Math.round(r.height), dentro: b.left >= r.left - 1 && b.right <= r.right + 1, toque: Math.min(...[...v.querySelectorAll('button')].map((x) => x.getBoundingClientRect().height)), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; });
       let v = await sel();
       ok(v.desliza && v.alto < 90 && v.toque >= 48 && v.sw <= v.cw, `68·historia: en el teléfono el selector es una fila que se desliza, sin desbordar la página (${JSON.stringify(v)})`);
       await a.p.evaluate(() => document.querySelector('#dh-vistas [data-vh="partitura"]').click()); await a.p.waitForTimeout(900);
       v = await sel();
       ok(v.dentro && await a.p.locator('#dh-objeto').isVisible(), '68·historia: la vista elegida queda a la vista en la fila');
-      await a.p.click('#dh-vistas [data-vh="linea"]'); await a.p.waitForTimeout(300);
+      await cerrarCuadro(a.p); await a.p.waitForTimeout(300);
       // ---- (d) «Tu cuenta»: la portada y los grupos como listas unidas (los extremos a la vista, redondeados)
       await a.p.click('#cuenta-btn'); await a.p.waitForTimeout(500);
       const cu = await a.p.evaluate(() => getComputedStyle(document.getElementById('dc-quien')).backgroundImage !== 'none');
@@ -10296,7 +10315,7 @@ try {
       await l.p.click('#pestanas [data-pestana="historia"]'); await l.p.waitForTimeout(900);
       const fl = await l.p.evaluate(() => { const nv = document.getElementById('pestanas'), i = nv.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), cs = getComputedStyle(nv, '::before'); return { x: new DOMMatrixReadOnly(cs.transform).m41, centro: i.left + i.width / 2 - nv.getBoundingClientRect().left, muesca: /radial-gradient/.test(getComputedStyle(nv).backgroundImage), cifras: document.getElementById('dh-cifras').innerText }; });
       ok(Math.abs(fl.x - fl.centro) < 1.5 && !fl.muesca, `68·dock: quien solo mira, a 320 px: el farol en su sitio y sin muesca (${fl.x} / ${fl.centro})`);
-      ok(!/(^|\s)(tu|tus|tú)\s/i.test(fl.cifras) && /COMPRAS\s+1,000/i.test(fl.cifras), '68·historia: la lectora ve las mismas cifras, sin tutear');
+      ok(!/(^|\s)(tu|tus|tú)\s/i.test(fl.cifras) && /1,000 en total/i.test(fl.cifras), '68·historia: la lectora ve las mismas cifras, sin tutear');
       await l.ctx.close();
       // ---- Acostado: el dock bajo de siempre, sin farol ni muesca (la activa, con su píldora)
       const ac = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 844, height: 390 } });
@@ -10458,7 +10477,7 @@ try {
       await at.p.waitForFunction(() => document.getElementById('principal').dataset.pestana === 'historia', null, { timeout: 10_000 });
       ok(await at.p.evaluate(() => location.search === '' && document.querySelector('#pestanas [aria-current="true"]').dataset.pestana === 'historia'), '69·atajos: «Historia» abre su pestaña');
       await at.p.goto(`${srv.url}/?ir=red`);
-      await at.p.waitForFunction(() => { const r = document.getElementById('red'); return document.getElementById('principal').dataset.pestana === 'graficos' && !r.hidden && r.getBoundingClientRect().top < innerHeight * 0.5; }, null, { timeout: 20_000 });
+      await at.p.waitForFunction(() => { const r = document.getElementById('red'); return document.getElementById('principal').dataset.pestana === 'graficos' && r.checkVisibility() && r.getBoundingClientRect().top < innerHeight * 0.5; }, null, { timeout: 20_000 });
       ok(true, '69·atajos: «La red» abre «Gráficos» y baja hasta «Pulso de la red»');
       await at.ctx.close();
       const al = await entrar(navegador, srv, LECTOR, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } });
@@ -10466,20 +10485,20 @@ try {
       await al.p.waitForTimeout(4500);
       ok(await al.p.evaluate(() => document.getElementById('hoja').hidden && location.search === ''), '69·atajos: a quien solo mira, «Anotar» le abre la app de siempre (sin hoja)');
       await al.ctx.close();
-      // ---- Pase de rareza: (R4) a 1440 px «Pulso de la red» vive en la columna derecha y vuelve a su sitio desde 1600; (R3) «Salir en todos» es una píldora entera
+      // ---- Pase de rareza: (R4, desde el 503) la red se abre a todo lo ancho; (R3) «Salir en todos» es una píldora entera
       const de = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 1440, height: 900 } });
       await cerrar(de.p);
       await de.p.click('#pestanas [data-pestana="graficos"]');
-      await de.p.waitForSelector('#red:not([hidden])', { timeout: 20_000 });
-      // (Campamento 71) Ahí va solo: «Año por año», que iba encima, pasa al final de la columna de los gráficos.
-      const r4 = await de.p.evaluate(() => { const r = document.getElementById('red'), b = r.getBoundingClientRect(), an = document.getElementById('rep-anios'); return { lado: r.parentElement.classList.contains('col-lateral'), solo: an.parentElement.classList.contains('col-principal') && b.left >= an.getBoundingClientRect().right, ancho: Math.round(b.width), sinDesborde: document.documentElement.scrollWidth <= innerWidth && [...r.querySelectorAll(".red-v, .red-k, .red-lista li, .red-pie")].every((e) => e.getBoundingClientRect().right <= b.right + 1) }; });
-      ok(r4.lado && r4.solo && r4.ancho >= 360 && r4.sinDesborde, `69·rareza R4: a 1440 px el nodo va en la columna derecha (desde el 71, solo: «Año por año» a su izquierda), sin desbordes (${JSON.stringify(r4)})`);
+      await de.p.waitForSelector('#red:not([hidden])', { state: 'attached', timeout: 20_000 });
+      await abrirPuerta(de.p, 'pu-red');
+      const r4 = await de.p.evaluate(() => { const r = document.getElementById('red'), b = r.getBoundingClientRect(), m = document.querySelector('.g-panel').getBoundingClientRect(); return { ancho: Math.abs(b.left - m.left) <= 1 && Math.abs(b.right - m.right) <= 1, sinDesborde: document.documentElement.scrollWidth <= innerWidth && [...r.querySelectorAll('.red-v, .red-k, .red-lista li, .red-pie')].every((e) => e.getBoundingClientRect().right <= b.right + 1) }; });
+      eq(r4, { ancho: true, sinDesborde: true }, '503·la red: al abrir su puerta va a todo lo ancho, sin desbordes');
       // ---- (55 y 59) Lo que espera: los próximos bloques son vagones seleccionables, cada uno con su comisión y su ocupación
       const cola = await de.p.evaluate(() => ({ visto: !document.getElementById('red-cola').hidden, cubos: [...document.querySelectorAll('#red-cubos li')].map((li) => [li.querySelector('i').style.getPropertyValue('--lleno'), li.innerText.trim()]), t: document.getElementById('red-cola-t').innerText, total: document.getElementById('red-cola-n').textContent, opciones: document.querySelectorAll('#red-cubos input[type=radio][aria-label]').length, elegido: document.querySelector('#red-cubos input:checked')?.getAttribute('aria-label'), cabe: document.getElementById('red-cubos').getBoundingClientRect().right <= document.getElementById('red').getBoundingClientRect().right }));
       ok(cola.visto && JSON.stringify(cola.cubos) === JSON.stringify([['1', '2.4'], ['1', '1.2'], ['0.41', '1']]) && cola.total === '3 bloques en espera' && /Próximo bloque\s*100 % lleno\s*3,120 transacciones/.test(cola.t) && cola.opciones === 3 && /3,120 transacciones.*2\.4 sat\/vB/.test(cola.elegido) && cola.cabe, `69·cola: tres vagones seleccionables con ocupación, transacciones y comisión mediana (${JSON.stringify(cola)})`);
       await de.p.setViewportSize({ width: 1700, height: 900 });
       await de.p.waitForTimeout(500);
-      ok(await de.p.evaluate(() => document.getElementById('red').parentElement.classList.contains('col-principal') && document.getElementById('red').nextElementSibling.id === 'red-vacia'), '69·rareza R4: desde 1600 px vuelve a su sitio de siempre, con su renglón detrás');
+      ok(await de.p.evaluate(() => document.getElementById('red').checkVisibility() && document.getElementById('red').nextElementSibling.id === 'red-vacia'), '503·la red: al ensanchar la ventana sigue abierta, con su renglón detrás');
       await de.p.setViewportSize({ width: 1440, height: 900 });
       await de.p.click('#cuenta-btn');
       await de.p.waitForTimeout(600);
@@ -10910,7 +10929,7 @@ try {
       const c1 = await ultima(p);
       eq([c1.sats, c1.destino], [50000, 'billetera'], 'método: la compra se guarda con destino billetera');
       await p.waitForTimeout(6000); // la celebración y su aviso
-      const ub = await p.evaluate(() => ({ ver: document.getElementById('ub-datos').checkVisibility(), w: document.getElementById('ub-w').innerText, aria: document.getElementById('ub-dona').getAttribute('aria-label') }));
+      const ub = await p.evaluate(() => ({ ver: document.getElementById('ub-w').checkVisibility(), w: document.getElementById('ub-w').innerText, aria: document.getElementById('ub-casitas').getAttribute('aria-label') }));
       ok(ub.ver && /^50,000 sats/.test(ub.w), `método: «Dónde están tus sats» cuenta la compra en la wallet sin traslado (${ub.w})`);
       ok(/contando las compras que anotaste en la billetera$/.test(ub.aria), `método: su texto accesible lo dice («${ub.aria}»)`);
       eq((await p.evaluate(() => fetch('/api/traslados').then((r) => r.json()))).length, 0, 'método: no se creó ningún traslado');
@@ -11237,7 +11256,7 @@ try {
       const comp = (await p.innerText('#d-comp')).replace(/\s+/g, ' ');
       ok(/Salieron de Mi wallet/.test(comp) && /Ledger: 5,000 sats/.test(comp) && /Comisión de red 300 sats/.test(comp) && /5,300 sats/.test(comp) && /no cambia/.test(comp), `el comprobante: de dónde, a dónde, la comisión y el total («${comp.slice(0, 220)}»)`);
       await p.click('#cp-cerrar'); await p.waitForTimeout(200);
-      ok(/Ledger/.test(await p.getAttribute('#ub-dona', 'aria-label')), '«Dónde están tus sats» nombra a Ledger');
+      ok(/Ledger/.test(await p.getAttribute('#ub-casitas', 'aria-label')), '«Dónde están tus sats» nombra a Ledger');
       // Anular: se va también la comisión
       await p.waitForTimeout(6000);
       await editarFila(p, p.locator('#lista .fila[data-tras]').first());
@@ -11802,49 +11821,54 @@ try {
     const conLs = () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.madrugada', '0'); } catch { /* sin almacenamiento */ } };
     const cerrarTodo = async (p) => { for (let k = 0; k < 4 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
     const ir = async (p, cual) => { await p.click(`#pestanas [data-pestana="${cual}"]`); await p.waitForTimeout(500); };
-    // Las columnas del escritorio: dónde acaba lo último que se ve en cada una.
-    const columnas = (p) => p.evaluate(() => {
-      const fin = (sel) => Math.max(0, ...[...document.querySelector(sel).children].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().bottom + scrollY));
-      return { izq: Math.round(fin('.col-principal')), der: Math.round(fin('.col-lateral')) };
-    });
     try {
       // ---- El teléfono (390 px y, para lo estrecho, 320 px)
       for (const w of [390, 320]) {
         const r = await entrar(navegador, mil, ADMIN, { pestanas: true, hora: 10, viewport: { width: w, height: 844 } }, conLs);
         await cerrarTodo(r.p);
-        await r.p.waitForSelector('#rep-ganancia:not([hidden])', { timeout: 20_000 });
+        await r.p.waitForSelector('#rep-ganancia:not([hidden])', { state: 'attached', timeout: 20_000 });
+        await abrirCartas(r.p);
         const res = await r.p.evaluate(() => {
           const c = (s) => document.querySelector(s).getBoundingClientRect(), est = (s) => getComputedStyle(document.querySelector(s));
-          const tramo = c('#tramo'), anillo = c('#t-anillo'), cifra = c('#tramo .tr-v b'), ritmo = c('#t-ritmo'), relleno = parseFloat(est('#tramo').paddingLeft);
+          const tramo = c('#tramo'), barra = c('#t-anillo'), cifra = c('#tramo .tr-v b'), ritmo = c('#t-ritmo'), relleno = parseFloat(est('#tramo').paddingLeft);
           const cAn = c('#const-mirador svg'), cCi = c('.const-cifra b');
-          const gan = est('#rep-ganancia'), tr = est('#tramo'), total = c('.gan-total'), real = c('#gan-real'), dds = [...document.querySelectorAll('.gan-lista dd')];
           const pista = c('#cap-pista'), nueva = c('#cap-nueva');
           return {
-            anilloJunto: anillo.top < cifra.bottom && anillo.bottom > cifra.top && anillo.left >= cifra.right - 1, anilloSobreRitmo: anillo.bottom <= ritmo.top + 1,
+            barraBajoCifra: barra.top >= cifra.bottom - 1, barraSobreRitmo: barra.bottom <= ritmo.top + 1,
             ritmoAncho: Math.round(ritmo.width), dentro: Math.round(tramo.width - 2 * relleno),
             constJunto: cAn.top < cCi.bottom && cAn.bottom > cCi.top && cAn.right - .32 * cAn.width > cCi.right,
-            ganTarjeta: `${gan.borderTopLeftRadius} ${gan.paddingTop}` === `${tr.borderTopLeftRadius} ${tr.paddingTop}` && gan.backgroundColor === tr.backgroundColor && gan.boxShadow !== 'none',
-            totalPrimero: total.bottom <= real.top + 1, totalLetra: parseFloat(getComputedStyle(document.getElementById('gan-total')).fontSize),
-            cifrasEnUnRenglon: dds.every((d) => d.getClientRects().length === 1), tonos: dds.filter((d) => d.dataset.tono).map((d) => getComputedStyle(d).color !== getComputedStyle(document.body).color),
             cartaDespues: nueva.top >= pista.bottom - 1 && nueva.height >= 47.5, sinDesborde: document.documentElement.scrollWidth <= innerWidth,
           };
         });
-        ok(res.anilloJunto && res.anilloSobreRitmo && res.ritmoAncho >= res.dentro - 2, `71·etapa ${w}: el anillo va junto a la cifra y el ritmo ocupa todo el ancho de la tarjeta (${JSON.stringify(res)})`);
+        ok(res.barraBajoCifra && res.barraSobreRitmo && res.ritmoAncho >= res.dentro - 2, `71·etapa ${w}: la barra va bajo la cifra (502) y el ritmo ocupa todo el ancho de la tarjeta (${JSON.stringify(res)})`);
         ok(res.constJunto, `71·constancia ${w}: el oso del mirador queda al lado de la racha`);
-        ok(res.ganTarjeta && res.totalPrimero && res.totalLetra >= 28 && res.cifrasEnUnRenglon && res.tonos.length >= 1 && res.tonos.every(Boolean), `71·ganancia ${w}: es una tarjeta como las demás, con el total primero y en grande, cada cifra en un renglón y los tonos de siempre (${JSON.stringify(res)})`);
         ok(res.cartaDespues && res.sinDesborde, `71·cartas ${w}: sin cartas, «Escribir una carta» va después de la explicación, con sus 48 px`);
-        // Gráficos: nada entre el rango y el dibujo; la escala, al pie, en el renglón de la leyenda; lo tuyo antes que la red
+        // (502) «Ganancia» vive en Gráficos, con el mismo radio y relleno que las tarjetas del Resumen.
+        await ir(r.p, 'graficos'); // (el relleno común cambia con la pestaña: las dos tarjetas se miden en la misma)
+        await r.p.evaluate(() => { const t = getComputedStyle(document.getElementById('esta-semana')); document.documentElement.dataset.medida = `${t.borderTopLeftRadius} ${t.paddingTop}`; });
+        const gana = await r.p.evaluate(() => {
+          const c = (s) => document.querySelector(s).getBoundingClientRect(), gan = getComputedStyle(document.querySelector('#rep-ganancia'));
+          const total = c('.gan-total'), real = c('#gan-real'), dds = [...document.querySelectorAll('.gan-lista dd')];
+          return {
+            ganTarjeta: `${gan.borderTopLeftRadius} ${gan.paddingTop}` === document.documentElement.dataset.medida && gan.boxShadow !== 'none',
+            totalPrimero: total.bottom <= real.top + 1, totalLetra: parseFloat(getComputedStyle(document.getElementById('gan-total')).fontSize),
+            cifrasEnUnRenglon: dds.every((d) => d.getClientRects().length === 1), tonos: dds.filter((d) => d.dataset.tono).map((d) => getComputedStyle(d).color !== getComputedStyle(document.body).color),
+          };
+        });
+        ok(gana.ganTarjeta && gana.totalPrimero && gana.totalLetra >= 28 && gana.cifrasEnUnRenglon && gana.tonos.length >= 1 && gana.tonos.every(Boolean), `71·ganancia ${w}: es una tarjeta como las demás, con el total primero y en grande, cada cifra en un renglón y los tonos de siempre (${JSON.stringify(gana)})`);
+        await ir(r.p, 'resumen');
+        // Gráficos: nada entre el rango y el dibujo; la escala, al pie, en el renglón de la leyenda
         await ir(r.p, 'graficos');
         await r.p.waitForSelector('#g-log:not([hidden])', { timeout: 20_000 });
-        await r.p.waitForSelector('#red:not([hidden])', { timeout: 20_000 });
+        await r.p.waitForSelector('#red:not([hidden])', { state: 'attached', timeout: 20_000 });
         const g = await r.p.evaluate(() => {
           const c = (s) => document.querySelector(s).getBoundingClientRect();
-          const rangos = c('#rangos'), lienzo = c('#lienzo'), log = c('#g-log'), sum = c('#ley-det > summary'), anios = c('#rep-anios'), red = c('#red');
+          const rangos = c('#rangos'), lienzo = c('#lienzo'), log = c('#g-log'), sum = c('#ley-det > summary'), p0 = document.querySelector('#puertas').getBoundingClientRect();
           return { pegado: Math.round(lienzo.top - rangos.bottom), alPie: log.top >= lienzo.bottom - 1, mismoRenglon: Math.abs((log.top + log.bottom) / 2 - (sum.top + sum.bottom) / 2) < 8, aLaDerecha: log.left >= sum.left + 120, alto: log.height,
-            aniosAntes: anios.bottom <= red.top + 1 && document.getElementById('rep-anios').compareDocumentPosition(document.getElementById('red')) === Node.DOCUMENT_POSITION_FOLLOWING, sinDesborde: document.documentElement.scrollWidth <= innerWidth };
+            puertas: p0.top >= log.bottom && [...document.querySelectorAll('.puerta')].map((e) => e.id).join(' ') === 'pu-anios pu-red ob-abrir' && !document.getElementById('red').checkVisibility(), sinDesborde: document.documentElement.scrollWidth <= innerWidth };
         });
         ok(g.pegado >= 0 && g.pegado <= 40 && g.alPie && g.mismoRenglon && g.aLaDerecha && g.alto >= 47.5 && g.sinDesborde, `71·escala ${w}: entre el rango y el dibujo no hay nada; la escala logarítmica va al pie, en el renglón de «Leyenda y series» (${JSON.stringify(g)})`);
-        ok(g.aniosAntes, `71·años ${w}: «Año por año» va antes de «Pulso de la red», en la página y en el documento`);
+        ok(g.puertas, `503·puertas ${w}: los años, la red y el Observatorio, detrás de tres puertas cerradas (${JSON.stringify(g)})`);
         // El teclado sigue lo que se ve: dibujo → leyenda → escala
         await r.p.focus('#lienzo');
         const orden = [];
@@ -11861,7 +11885,7 @@ try {
         // Movimientos con un filtro: la cuenta y «Quitar filtros», en un renglón
         await ir(r.p, 'movimientos');
         await abrirFiltros(r.p);
-        await r.p.click('#l-chips button[data-f="venta"]'); await r.p.waitForTimeout(300);
+        await r.p.click('#l-ctl button[data-f="venta"]'); await r.p.waitForTimeout(300);
         const fl = await r.p.evaluate(() => { const c = document.getElementById('l-res').getBoundingClientRect(), q = document.getElementById('l-limpiar').getBoundingClientRect(); return { texto: document.getElementById('l-res').innerText.trim().length > 0, renglon: q.top < c.bottom && q.bottom > c.top && q.left >= c.right - 1, debajo: q.top >= c.bottom - 1, toque: q.height >= 47.5 && q.height <= 60, dentro: q.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth }; });
         // (a 320 px la cuenta se quedaría en cuatro renglones: ahí van uno debajo del otro, como antes)
         eq(fl, { texto: true, renglon: w >= 380, debajo: w < 380, toque: true, dentro: true }, `71·filtros ${w}: la cuenta y «Quitar filtros» comparten renglón (a 320 px, uno debajo del otro), sin desbordes`);
@@ -11881,21 +11905,20 @@ try {
       await lg.p.waitForSelector('#g-log:not([hidden])', { timeout: 20_000 });
       const gl = await lg.p.evaluate(() => { const log = document.getElementById('g-log').getBoundingClientRect(), sum = document.querySelector('#ley-det > summary').getBoundingClientRect(); return { debajo: log.top >= sum.bottom - 1, dentro: log.right <= innerWidth && log.left >= 0, sinDesborde: document.documentElement.scrollWidth <= innerWidth }; });
       eq(gl, { debajo: true, dentro: true, sinDesborde: true }, '71·escala: con letra muy grande a 320 px baja a su renglón, sin desbordes');
+      ok(await lg.p.evaluate(() => [...document.querySelectorAll('.gan-lista dd')].every((e) => e.getBoundingClientRect().right <= innerWidth)), '71: con letra muy grande a 320 px, «Ganancia» no se sale');
       await ir(lg.p, 'resumen');
-      ok(await lg.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.gan-lista dd, #const-mirador, #t-anillo')].every((e) => e.getBoundingClientRect().right <= innerWidth)), '71: con letra muy grande a 320 px, el Resumen sigue sin desbordes');
+      ok(await lg.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#const-mirador, #t-anillo')].every((e) => e.getBoundingClientRect().right <= innerWidth)), '71: con letra muy grande a 320 px, el Resumen sigue sin desbordes');
       await lg.ctx.close();
 
       // ---- Escritorio (1440 px): columnas parejas y la lista en un renglón
       const de = await entrar(navegador, mil, ADMIN, { pestanas: true, hora: 10, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLs);
       await cerrarTodo(de.p);
-      await de.p.waitForSelector('#rep-ganancia:not([hidden])', { timeout: 20_000 });
-      const cr = await columnas(de.p);
+      await de.p.waitForSelector('#rep-ganancia:not([hidden])', { state: 'attached', timeout: 20_000 });
       const res = await de.p.evaluate(() => {
-        const k = document.querySelector('.rep-const'), m = document.getElementById('res-medallas').getBoundingClientRect(), col = document.querySelector('.col-principal').getBoundingClientRect();
-        return { lado: k.parentElement.classList.contains('col-lateral') && document.documentElement.hasAttribute('data-const-lado'), tras: k.previousElementSibling?.id, visto: k.checkVisibility(), medallas: Math.round(m.width) === Math.round(col.width), enFila: new Set([...document.querySelectorAll('#res-medallas .medalla')].map((e) => Math.round(e.getBoundingClientRect().top))).size === 1 };
+        const [t, l, d] = ['tramo', 'esta-semana', 'diario'].map((id) => document.getElementById(id).getBoundingClientRect());
+        return { lado: t.right < l.left && Math.abs(t.top - l.top) <= 1 && Math.abs(t.bottom - l.bottom) <= 1, constancia: document.querySelector('#esta-semana > .rep-const')?.checkVisibility() === true, diario: d.top >= t.bottom && Math.abs(d.left - t.left) <= 1 && Math.abs(d.right - l.right) <= 1 };
       });
-      ok(res.lado && res.tras === 'ubicacion' && res.visto && res.medallas && res.enFila, `71·resumen 1440: «Constancia» sube a la columna derecha, bajo «Dónde están tus sats», y las medallas ocupan su ancho en una fila (${JSON.stringify(res)})`);
-      ok(Math.abs(cr.izq - cr.der) < Math.max(cr.izq, cr.der) * 0.35, `71·resumen 1440: las dos columnas acaban parejas (antes, la izquierda sacaba 900 px) (${JSON.stringify(cr)})`);
+      eq(res, { lado: true, constancia: true, diario: true }, '71·resumen 1440: la parada y «Esta semana» van parejas y el Diario, debajo a lo ancho (502)');
       // «Constancia» sigue viva en su sitio nuevo: una semana se deja tocar y una compra nueva la vuelve a pintar
       await de.p.click('#semanas'); await de.p.waitForTimeout(200);
       ok(/^\d+ \w+ al /.test(await de.p.innerText('#sem-det')), `71·constancia 1440: tocar una semana sigue diciendo sus compras (${await de.p.innerText('#sem-det')})`);
@@ -11907,18 +11930,16 @@ try {
       await ponerFecha(de.p, libre);
       await de.p.click('#guardar');
       await de.p.waitForFunction((n) => document.querySelector('#const-hito progress').value === n, antesN + 1, { timeout: 15_000 });
-      ok(await de.p.evaluate(() => document.querySelector('.rep-const').parentElement.classList.contains('col-lateral')), `71·constancia 1440: al guardar una compra se vuelve a pintar (${antesN + 1} compras) sin dejar su columna`);
+      ok(await de.p.evaluate(() => document.querySelector('.rep-const').closest('[data-p]').dataset.p === 'resumen'), `71·constancia 1440: al guardar una compra se vuelve a pintar (${antesN + 1} compras) sin salir del Resumen`);
       await de.p.waitForTimeout(1500);
       await cerrarTodo(de.p);
       await ir(de.p, 'graficos');
-      await de.p.waitForSelector('#red:not([hidden])', { timeout: 20_000 });
-      const cg = await columnas(de.p);
+      await de.p.waitForSelector('#red:not([hidden])', { state: 'attached', timeout: 20_000 });
       const gr = await de.p.evaluate(() => {
-        const a = document.getElementById('rep-anios'), r = document.getElementById('red');
-        return { aniosIzq: a.parentElement.classList.contains('col-principal') && a.previousElementSibling?.id === 'reportes', redDer: r.parentElement.classList.contains('col-lateral'), arriba: Math.abs(r.getBoundingClientRect().top - document.getElementById('vistas').getBoundingClientRect().top) <= 2, redAlFinal: a.compareDocumentPosition(r) === Node.DOCUMENT_POSITION_FOLLOWING };
+        const c = (q) => document.querySelector(q).getBoundingClientRect(), g = c('.g-panel'), m = c('.prom'), d = c('.dolar'), q = [...document.querySelectorAll('.puerta')].map((e) => e.getBoundingClientRect());
+        return { ancho: Math.abs(m.left - g.left) <= 1 && Math.abs(d.right - g.right) <= 1, parejas: Math.abs(m.top - d.top) <= 1 && Math.abs(m.bottom - d.bottom) <= 1, puertas: q.length === 3 && q.every((r) => Math.abs(r.top - q[0].top) <= 1 && Math.abs(r.width - q[0].width) <= 1 && Math.abs(r.height - q[0].height) <= 1) };
       });
-      ok(gr.aniosIzq && gr.redDer && gr.arriba && gr.redAlFinal, `71·gráficos 1440: «Año por año» baja a la columna de los gráficos y el nodo, solo en la suya, empieza a la altura de las vistas (${JSON.stringify(gr)})`);
-      ok(Math.abs(cg.izq - cg.der) < Math.max(cg.izq, cg.der) * 0.35, `71·gráficos 1440: las dos columnas acaban parejas (antes, la derecha doblaba a la izquierda) (${JSON.stringify(cg)})`);
+      eq(gr, { ancho: true, parejas: true, puertas: true }, '503·gráficos 1440: el gráfico a lo ancho, dos tarjetas parejas y tres puertas iguales');
       await ir(de.p, 'movimientos');
       const mv = await de.p.evaluate(() => {
         const filas = [...document.querySelectorAll('#lista .fila')];
@@ -11930,42 +11951,42 @@ try {
       eq(mv.ver, `Ver 25 más · quedan ${(total - 20).toLocaleString('en-US')}`, '71·lista 1440: «Ver más» cuenta desde los 20 que ya se ven');
       await de.p.click('#ver-todas'); await de.p.waitForTimeout(300);
       eq(await de.p.locator('#lista .fila').count(), 45, '71·lista 1440: y trae 25 más');
-      // Al estrechar la ventana cada tarjeta vuelve a su sitio; desde 1600 px, «Año por año» y el nodo, donde siempre
+      // Al estrechar la ventana cada tarjeta vuelve a su sitio
       await de.p.setViewportSize({ width: 900, height: 900 }); await de.p.waitForTimeout(400);
-      const est = await de.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.id, lado: document.documentElement.hasAttribute('data-const-lado'), anios: document.getElementById('rep-anios').parentElement.className, filas: document.querySelectorAll('#lista .fila').length }));
-      eq(est, { constancia: 'reportes', lado: false, anios: 'col-principal', filas: 45 }, '71: a 900 px «Constancia» vuelve con los reportes y «Año por año» sigue antes del nodo');
+      const est = await de.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.id, anios: document.getElementById('rep-anios').parentElement.className, filas: document.querySelectorAll('#lista .fila').length }));
+      eq(est, { constancia: 'esta-semana', anios: 'graf-r', filas: 45 }, '71: a 900 px «Constancia» sigue en la semana y «Año por año», en su sitio');
       await de.p.setViewportSize({ width: 1700, height: 900 }); await de.p.waitForTimeout(400);
-      const anc = await de.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.className, anios: document.getElementById('rep-anios').parentElement.className, red: document.getElementById('red').parentElement.className }));
-      eq(anc, { constancia: 'col-lateral', anios: 'col-lateral', red: 'col-principal' }, '71: desde 1600 px, «Año por año» a la derecha y el nodo en la columna ancha, como siempre');
+      const anc = await de.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.id, anios: document.getElementById('rep-anios').parentElement.className, red: document.getElementById('red').parentElement.className }));
+      eq(anc, { constancia: 'esta-semana', anios: 'graf-r', red: 'graf-r' }, '503: a 1700 px nada se muda de sitio');
       eq(de.consola, [], '71: sin errores en la consola');
       await de.ctx.close();
 
-      // ---- Tablet (768 px): «Dónde están tus sats» y «Ganancia» lado a lado y las cartas debajo, a lo ancho
+      // ---- Tablet (768 px): una columna con la parada, la semana y el Diario; las cartas, tras su botón (502)
       const ta = await entrar(navegador, mil, ADMIN, { pestanas: true, hora: 10, viewport: { width: 768, height: 1024 } }, conLs);
       await cerrarTodo(ta.p);
-      await ta.p.waitForSelector('#rep-ganancia:not([hidden])', { timeout: 20_000 });
+      await abrirCartas(ta.p);
       const tb = await ta.p.evaluate(() => {
         const c = (s) => document.querySelector(s).getBoundingClientRect();
-        const ub = c('#ubicacion'), gan = c('#rep-ganancia'), cap = c('#capsulas'), pista = c('#cap-pista'), nueva = c('#cap-nueva');
-        return { lado: Math.abs(ub.top - gan.top) <= 2 && gan.left >= ub.right, cartasDebajo: cap.top >= Math.max(ub.bottom, gan.bottom) - 1, aLoAncho: Math.abs(cap.left - ub.left) <= 1 && Math.abs(cap.right - gan.right) <= 1, cartaDespues: nueva.top >= pista.bottom - 1, constancia: document.querySelector('.rep-const').parentElement.id, sinDesborde: document.documentElement.scrollWidth <= innerWidth };
+        const t = c('#tramo'), l = c('#esta-semana'), d = c('#diario'), cap = c('#capsulas'), pista = c('#cap-pista'), nueva = c('#cap-nueva');
+        return { orden: t.bottom <= l.top && l.bottom <= d.top && d.bottom <= cap.top, aLoAncho: [l, d, cap].every((x) => Math.abs(x.left - t.left) <= 1 && Math.abs(x.right - t.right) <= 1), cartaDespues: nueva.top >= pista.bottom - 1, sinDesborde: document.documentElement.scrollWidth <= innerWidth };
       });
-      eq(tb, { lado: true, cartasDebajo: true, aLoAncho: true, cartaDespues: true, constancia: 'reportes', sinDesborde: true }, '71·tablet: «Dónde están tus sats» y «Ganancia» lado a lado, las cartas debajo a lo ancho y «Constancia» con los reportes');
+      eq(tb, { orden: true, aLoAncho: true, cartaDespues: true, sinDesborde: true }, '71·tablet: la parada, la semana, el Diario y las cartas, a lo ancho y en ese orden');
       await ta.ctx.close();
 
-      // ---- Sin nodo no hay tarjeta de la red: «Año por año» se queda en la columna derecha (si no, quedaría vacía)
+      // ---- Sin nodo no hay puerta de la red: quedan dos, que llenan el renglón
       const sin = await servidor('anio', { RED: 'sin' });
       try {
         const sn = await entrar(navegador, sin, ADMIN, { pestanas: true, hora: 10, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLs);
         await cerrarTodo(sn.p);
         await ir(sn.p, 'graficos');
-        await sn.p.waitForSelector('#rep-anios:not([hidden])', { timeout: 20_000 });
+        await sn.p.waitForSelector('#pu-anios:not([hidden])', { timeout: 20_000 });
         await sn.p.waitForSelector('#vistas:not([hidden])', { timeout: 20_000 });
         // La tarjeta entra al cruzar el umbral de visibilidad. «pagina-llega»
         // desplaza 10 px incluso después de acabar la entrada de la pestaña.
         await sinTransiciones(sn.p);
-        await sn.p.waitForSelector('#principal:not(.entra):not([data-entra]) #rep-anios:not([data-aparece])');
-        const sr = await sn.p.evaluate(() => { const a = document.getElementById('rep-anios'), r = document.getElementById('red'); return { anios: a.parentElement.className, visto: a.checkVisibility(), red: r.checkVisibility(), arriba: Math.abs(a.getBoundingClientRect().top - document.getElementById('vistas').getBoundingClientRect().top) <= 2 }; });
-        eq(sr, { anios: 'col-lateral', visto: true, red: false, arriba: true }, '71·gráficos 1440 sin nodo: «Año por año» sigue en la columna derecha, a la altura de las vistas');
+        await sn.p.waitForSelector('#principal:not(.entra):not([data-entra]) #pu-anios');
+        const sr = await sn.p.evaluate(() => { const v = [...document.querySelectorAll('.puerta')].filter((e) => e.checkVisibility()), g = document.querySelector('.g-panel').getBoundingClientRect(); return { ids: v.map((e) => e.id), llenan: Math.abs(v[0].getBoundingClientRect().left - g.left) <= 1 && Math.abs(v.at(-1).getBoundingClientRect().right - g.right) <= 1, red: document.getElementById('red').checkVisibility() }; });
+        eq(sr, { ids: ['pu-anios', 'ob-abrir'], llenan: true, red: false }, '503·gráficos sin nodo: dos puertas a todo lo ancho');
         await sn.ctx.close();
       } finally {
         sin.parar();
@@ -11975,12 +11996,13 @@ try {
       const tj = await entrar(navegador, mil, ADMIN, { hora: 10, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLs);
       await cerrarTodo(tj.p);
       const todo = await tj.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.id, anios: document.getElementById('rep-anios').parentElement.className, filas: document.querySelectorAll('#lista .fila').length, dosPisos: (() => { const f = document.querySelector('#lista .fila'); return f.querySelector('.f-det').getBoundingClientRect().top >= f.querySelector('.f-sats').getBoundingClientRect().bottom - 2; })() }));
-      eq(todo, { constancia: 'reportes', anios: 'col-lateral', filas: 8, dosPisos: true }, '71: en «todo junto» cada tarjeta sigue en su sitio y la lista es la bitácora de siempre, con 8');
+      eq(todo, { constancia: 'esta-semana', anios: 'graf-r', filas: 8, dosPisos: true }, '71: en «todo junto» cada tarjeta sigue en su sitio y la lista es la bitácora de siempre, con 8');
       await tj.ctx.close();
 
       // ---- Quien solo mira: la misma composición, con la voz del libro
       const ana = await entrar(navegador, mil, ['Ana', 'lectora-de-prueba'], { pestanas: true, hora: 10, viewport: { width: 390, height: 844 } }, conLs);
       await cerrarTodo(ana.p);
+      await ir(ana.p, 'graficos');
       await ana.p.waitForSelector('#rep-ganancia:not([hidden])', { timeout: 20_000 });
       const voz = await ana.p.evaluate(() => document.getElementById('rep-ganancia').innerText);
       ok(/lo que ya se vendió/.test(voz) && /lo que el libro aún tiene/.test(voz) && !/vendiste|tienes/.test(voz), `71·ganancia: a quien solo mira, la tarjeta le habla del libro (${voz.replace(/\s+/g, ' ')})`);
@@ -12098,7 +12120,7 @@ try {
       eq(await p.textContent('#ru-btc'), '0.00217298 BTC', '83 · ocho decimales para BTC');
       eq(await p.textContent('#ru-pct'), '71% de la meta', '83 · fracción sobre el total elegido');
       ok((await p.textContent('#ru-usd')).includes('$') && (await p.textContent('#ru-precio')).includes('Coinbase'), '83 · precio y fuente');
-      const donde = () => p.locator('.ru-pos').evaluate((e) => [e.style.left, e.style.top].join(' ')), punto = await donde();
+      const donde = () => p.locator('#ru-paisaje .ru-pos').evaluate((e) => [e.style.left, e.style.top].join(' ')), punto = await donde();
       await p.click('#ru-sig');
       ok(/^[\d.]+% [\d.]+%$/.test(punto) && await donde() !== punto && await p.inputValue('#ru-destino') === '1000000', '83 · el marcador se mueve al elegir otra meta');
       await p.selectOption('#ru-destino', '125000000');
@@ -12282,6 +12304,8 @@ try {
       for (let k = 0; k < 3 && await a.p.locator('dialog[open]').count(); k++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(350); }
       await a.p.click('#pestanas [data-pestana="historia"]');
       await a.p.locator('#dh-album').scrollIntoViewIfNeeded(); // va debajo del libro que se abre (485), y se pinta al verse
+      await abrirBosque(a.p);
+      await a.p.locator('#dh-postal').scrollIntoViewIfNeeded();
       await a.p.waitForSelector('#dh-postal[data-visible] .po-lamina');
       return a;
     };
@@ -12414,17 +12438,17 @@ try {
       eq(await p.textContent('#dh-anio'), '2024', '84 · Inicio lleva al primer año');
       eq(await p.locator('#dh-fecha option').count(), 3, '84 · dos compras el mismo día comparten recuerdo');
       ok((await p.textContent('#dh-balance')).includes('18,887 sats en 4 compras'), '84 · total anual de compras');
-      eq(await p.locator('.dh-pico[data-leido] small').textContent(), '2024', '84 · la cordillera indica la página sin alterar la altura');
+      eq(await p.locator('.dh-pico[aria-pressed="true"] small').textContent(), '2024', '84 · la cordillera indica la página sin alterar la altura');
+      await p.click('#dh-bosque > summary');
+      await p.waitForSelector('#dh-pinos button', { state: 'detached' });
       eq(await p.locator('#dh-pinos button').count(), 0, '84 · el bosque cerrado no consume nodos');
-      await p.click('#dh-bosque summary');
+      await p.click('#dh-bosque > summary');
       await p.waitForSelector('#dh-pinos button');
       eq([await p.locator('#dh-pinos button').count(), await p.locator('#dh-pinos button:enabled').count()], [12, 3], '84 · doce meses, tres con compras');
       await p.locator('#dh-pinos button').nth(2).click();
       eq([await p.inputValue('#dh-fecha'), await p.textContent('#dh-mes')], ['2024-03-12', 'Marzo · 3,333 sats en 2 compras'], '84 · al elegir un pino se abre el recuerdo y se lee la cifra exacta');
       await p.evaluate(() => window.libroCielo.fijarHora(23));
       ok(await p.locator('#dh-postal .cr-tira').isVisible(), '84 · el cronista sigue en su mesa de noche');
-      await p.click('#dh-bosque summary');
-      await p.waitForSelector('#dh-pinos button', { state: 'detached' });
       await p.locator('#dh-postal').scrollIntoViewIfNeeded();
       await p.selectOption('#dh-fecha', '2024-06-03');
       eq(await p.locator('.po-lamina').getAttribute('data-epoca'), 'lluvia', '84 · postal de junio');
@@ -13223,7 +13247,7 @@ try {
       for (let i = 0; i < 4 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
       await p.click('#pestanas [data-pestana="graficos"]');
       await p.waitForSelector('#vistas [data-vista="valor"]:visible');
-      await p.click('#ob-atajo');
+      await p.click('#ob-abrir');
       const foco = () => p.evaluate(() => document.activeElement.id);
       const dato = () => p.textContent('#ob-dato');
       const cambiar = async (id, valor) => { await p.fill(id, valor); await p.dispatchEvent(id, 'change'); };
@@ -13318,7 +13342,7 @@ try {
       ok(await p.isVisible('#ob-fuente'),'85 · cotización avisada sin conexión');
       await ctx.setOffline(false);
       await p.keyboard.press('Escape');
-      eq(await foco(),'ob-atajo','85 · vuelve al telescopio');
+      eq(await foco(),'ob-abrir','85 · vuelve al Observatorio');
       await p.click('#ob-abrir');
       await p.click('[data-ob="dca"]');
       eq(await p.inputValue('#ob-monto'),'25','85 · descarta la simulación al salir');
@@ -13579,7 +13603,8 @@ try {
           };
           window.actualizarAlbum([...anteriores,...S.compras]);
         });
-        const medallas = await p.textContent('#dh-c-medallas');
+        await abrirBosque(p);
+        const medallas = await p.textContent('#vi-cuenta');
         const huellas = () => p.locator('#an-huellas [data-huella]').evaluateAll(nodos=>nodos.map(n=>n.dataset.huella));
         await p.click('#dh-anuario');
         await p.click('#an-tab-familia');
@@ -13597,7 +13622,7 @@ try {
         eq(await huellas(),['cumbre'],'91·4 firma del 1 de enero UTC en su día de El Salvador');
         eq(await p.getAttribute('#an-huellas time','datetime'),'2025-12-31','91·4 la medianoche del valle');
         await p.keyboard.press('Escape');
-        eq(await p.textContent('#dh-c-medallas'),medallas,'91·4 los recuerdos no suman medallas');
+        eq(await p.textContent('#vi-cuenta'),medallas,'91·4 los recuerdos no suman medallas');
         await p.click('#pestanas [data-pestana="resumen"]');
         await p.click('#cuenta-btn');
         eq(await p.textContent('#dc-retomar span'),'2025','91·5 el menú señala el año elegido');
@@ -13625,6 +13650,7 @@ try {
           localStorage.setItem('libro.madrugada', '0');
         });
         for (let i = 0; i < 4 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+        await p.click('#pestanas [data-pestana="movimientos"]'); // (502) «Dónde está el Bitcoin» vive en Movimientos
         const saldo = await p.textContent('#s-sats');
         const simular = activo => p.evaluate(async activar => {
           const mod = k => import(document.querySelector('link[href^="/' + k + '.js"]').href);
@@ -13644,7 +13670,7 @@ try {
         await p.keyboard.press('Escape');
         await p.waitForFunction(() => document.activeElement?.classList.contains('ub-revisar'));
         await p.click('#pestanas [data-pestana="graficos"]');
-        await p.click('#ob-atajo');
+        await p.click('#ob-abrir');
         const nota = p.locator('#ob-reparto .ub-revision');
         ok(await nota.isVisible() && (await nota.innerText()).includes('en el reparto al'), '92 · el informe indica el día de corte');
         ok(await nota.evaluate(e => e.scrollWidth <= e.clientWidth + 1), '92 · la explicación del cierre cabe en el informe');

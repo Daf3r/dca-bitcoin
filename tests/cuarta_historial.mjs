@@ -40,7 +40,7 @@ try {
         }
         const estado=await import(q('link[href*="/estado.js"]').href);
         for(const vuelta of [1,2]) {
-          await medir('historia'+vuelta,()=>cambiar('historia'),'#dh-postal svg');
+          await medir('historia'+vuelta,()=>cambiar('historia'),'#dh-memoria .lb');
           await medir('movimientos'+vuelta,()=>cambiar('movimientos'),'#lista .fila');
           if(q('#l-tabla').checkVisibility()) {
             await medir('tabla'+vuelta,()=>q('#l-tabla').click(),'#dt tbody tr');

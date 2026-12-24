@@ -85,8 +85,8 @@ try{
       await p.waitForSelector('#lienzo svg:visible');
       assert.equal(await p.getAttribute('#rangos [data-r="182"]','aria-pressed'),'true');
       if(!junto)await p.click('#pestanas [data-pestana="movimientos"]');
-      if(await p.isVisible('#l-filtros'))await p.click('#l-filtros');
-      await p.click('#l-chips [data-f="extra"]');
+      await p.click('#l-mas');
+      await p.click('#l-ctl [data-f="extra"]');
       await p.fill('#l-buscar','semana');
       // Reproducir el último desplazamiento de la navegación anterior. En
       // Chromium llegó a sumar 204 px entre el atajo y el cuadro siguiente.
@@ -101,7 +101,7 @@ try{
       await foto('compras-'+width);
       await regresar('compras');
       assert.equal(await p.inputValue('#l-buscar'),'semana');
-      assert.equal(await p.getAttribute('#l-chips [data-f="extra"]','aria-pressed'),'true');
+      assert.equal(await p.getAttribute('#l-ctl [data-f="extra"]','aria-pressed'),'true');
       await ir('racha','t-constancia');
       await foto('racha-'+width);
       if(junto)await regresar('racha');

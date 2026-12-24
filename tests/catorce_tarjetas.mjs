@@ -29,7 +29,7 @@ try {
     const foco=sel=>p.locator(sel).evaluate(e=>e===document.activeElement);
     assert.ok(await boton.isVisible(),'configurar las tarjetas desde Resumen');
     assert.equal(await clave(),null);
-    assert.ok(await diario.isVisible()&&await ver('#res-medallas'));
+    assert.ok(await diario.isVisible());
     await boton.focus();
     await p.keyboard.press('Enter');
     assert.ok(await panel.isVisible()&&await foco('#rt-abrir'));
@@ -40,32 +40,37 @@ try {
     }),'la cabecera deja visible el control con el foco');
     assert.ok(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     assert.ok(await panel.evaluate(e=>[...e.querySelectorAll('button,label')].every(n=>n.getBoundingClientRect().height>=47.5)));
-    assert.equal(await panel.locator('input:checked').count(),5);
+    assert.equal(await panel.locator('input:checked').count(),4);
     await p.locator('#rt-compacto').focus();
     await p.keyboard.press('Space');
     assert.equal(await p.locator('#rt-compacto').getAttribute('aria-pressed'),'true');
     assert.ok(await foco('#rt-compacto'));
-    assert.ok(!await diario.isVisible()&&!await ver('#res-medallas')&&!await ver('#ubicacion'));
-    assert.ok(await ver('#tramo')&&await ver('.rep-const')&&await ver('#balance-mes')&&await ver('#rep-ganancia'));
+    assert.ok(!await diario.isVisible());
+    assert.ok(await ver('#tramo')&&await ver('.rep-const')&&await ver('#balance-mes'));
     assert.ok((await alto())-await panel.evaluate(e=>e.offsetHeight)<entero-170,'menos recorrido');
-    assert.equal(await clave(),'diario,res-medallas,ubicacion,capsulas');
+    assert.equal(await clave(),'diario,ubicacion,capsulas');
     await foto('299-'+width);
     await marca('diario').focus();
     await p.keyboard.press('Space');
     assert.ok(await diario.isVisible());
     assert.equal(await p.locator('#rt-compacto').getAttribute('aria-pressed'),'false');
-    assert.equal(await clave(),'res-medallas,ubicacion,capsulas');
+    assert.equal(await clave(),'ubicacion,capsulas');
     await p.keyboard.press('Escape');
     assert.ok(!await panel.isVisible()&&await foco('#rt-abrir'));
     await abrir();
-    assert.ok(await diario.isVisible()&&!await ver('#res-medallas')&&!await ver('#ubicacion'));
+    assert.ok(await diario.isVisible());
+    // (502) Las billeteras viven en Movimientos y lo escondido sigue escondido allí.
+    await p.locator('#pestanas [data-pestana="movimientos"]').click();
+    assert.ok(await ver('#compras')&&!await ver('#ubicacion'));
     // El ajuste nunca se impone a una advertencia ni a una carta recién abierta.
     await p.evaluate(()=>{
       const aviso=document.querySelector('#ub-revision');
       aviso.hidden=false;
       // El libro de muestra ya recibió una carta sin leer.
     });
-    assert.ok(await ver('#ub-revision')&&await ver('.cap-nueva'));
+    assert.ok(await ver('#ub-revision'));
+    await p.locator('#pestanas [data-pestana="resumen"]').click();
+    assert.ok(await ver('.cap-nueva'));
     await p.locator('.cap-nueva').evaluate(e=>e.remove());
     assert.ok(!await ver('#capsulas'));
     await p.locator('#pestanas [data-pestana="historia"]').click();
@@ -74,8 +79,8 @@ try {
     await boton.click();
     await p.locator('#rt-todas').click();
     assert.equal(await clave(),null);
-    assert.equal(await panel.locator('input:checked').count(),5);
-    assert.ok(await diario.isVisible()&&await ver('#res-medallas')&&await ver('#ubicacion'));
+    assert.equal(await panel.locator('input:checked').count(),4);
+    assert.ok(await diario.isVisible()&&await p.locator('#ubicacion:not([data-omitida])').count()===1);
     await p.locator('#rt-volver').click();
     assert.ok(!await panel.isVisible());
     await p.waitForFunction(()=>document.activeElement===document.getElementById('t-tramo')&&document.activeElement.getBoundingClientRect().top>=0);

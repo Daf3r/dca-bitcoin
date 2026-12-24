@@ -18,6 +18,7 @@ try{
       if(width===768)await p.route(/\/arte-red\.js\?v=/,r=>r.abort());
       await abrir();
       await p.click('#pestanas [data-pestana=graficos]');
+      await p.click('#pu-red'); // 503 · la red se abre desde su puerta
       await p.waitForSelector('#red-v:visible');
       if(width!==768)await p.waitForSelector('#red-motor .re-conductor',{state:'attached'});
       const calendario=p.locator('#red-ciclos'),boton=calendario.locator(':scope > summary');

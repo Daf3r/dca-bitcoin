@@ -28,7 +28,7 @@ async function abrirHistoria(p) {
       const t=performance.mark('dca-abre').startTime;
       boton.click();
       const click=performance.now()-t;
-      while(!document.querySelector('#dh-postal svg')){
+      while(!document.querySelector('#dh-memoria .lb')){
         if(performance.now()-t>10000)throw Error('No apareció la portada');
         await raf();
       }
@@ -61,7 +61,7 @@ try {
         return R.nCompras>=5000;
       }));
       const {click,total,eventos}=await abrirHistoria(p);
-      assert.ok(await p.locator('#dh-postal svg').isVisible());
+      assert.ok(await p.locator('#dh-memoria .lb').isVisible());
       assert.ok(await p.locator('#dh-pasaporte li').count() && await p.locator('#dh-linea time').count());
       await cerrar();
       const a=eventos.find(t=>t.name==='dca-abre');

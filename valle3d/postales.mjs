@@ -18,6 +18,7 @@ const entrada = `import * as T from 'three';
 import { animal } from './animales.js';
 import { refugio } from './bosque.js';
 import { CALLES } from './calles.js';
+import { CASITAS } from './casitas.js';
 import { UC } from './cielo.js';
 import { festejo, obra, pano } from './cumbres.js';
 import { EN_MANO } from './enseres.js';
@@ -41,7 +42,7 @@ const enMano = (que, con) => { const o = { ...EN_MANO, ...EN_MANO_ANO, ...UTILER
 const enjambre = (n, t, k, ancho) => { const g = luciernagas(n); g.userData.mueve(t, 0, 0, 0, k, ancho); return g; };
 const cosa = ({ que, con = [], p = [0, 0, 0], r = [0, 0, 0], s = 1 }) => {
   const g = new T.Group();
-  g.add(CALLES[que] ? CALLES[que](...con) : que === 'carpa' ? carpa({ x: 0, y: 0, z: 0, firme: 0 }, ...con) : que === 'animal' ? animal(...con).obj : que === 'refugio' ? refugio(...con) : que === 'obra' ? obra(...con) : que === 'pano' ? pano(...con) : que === 'festejo' ? festejo(...con) : que === 'luciernagas' ? enjambre(...con) : enMano(que, con));
+  g.add(CASITAS[que] ? CASITAS[que](...con) : CALLES[que] ? CALLES[que](...con) : que === 'carpa' ? carpa({ x: 0, y: 0, z: 0, firme: 0 }, ...con) : que === 'animal' ? animal(...con).obj : que === 'refugio' ? refugio(...con) : que === 'obra' ? obra(...con) : que === 'pano' ? pano(...con) : que === 'festejo' ? festejo(...con) : que === 'luciernagas' ? enjambre(...con) : enMano(que, con));
   g.position.set(...p);
   g.rotation.set(...r);
   g.scale.setScalar(s);
@@ -139,6 +140,8 @@ window.toma = ({ junto, reparto = {}, ...q }) => {
   v.ponIncursion(q.horas?.[0] === 'incursion'); // (501) la noche de «Doomsday»
   armado.cam.near = q.cerca ?? 0.5; // «cerca»: desde qué distancia se ve (deja fuera la orilla de este lado)
   v.cuadro(q);
+  // El valle mueve sus propias lámparas en cada cuadro: con «firmes», las de la foto se ponen después y se vuelve a pintar.
+  if (reparto.firmes) { for (const [i, ...l] of reparto.lamparas) LAMPARAS[i].set(...l); armado.r.render(armado.e, armado.cam); }
   if (!q.capas) return lienzo.toDataURL('image/png');
   const { e, r, cam } = armado, [cerca, lejos] = [cam.near, cam.far];
   const luz = U.uFaroles.value, laminas = q.capas.map(({ de = cerca, a = lejos, cielo = false, solo, todo, con = [], luces, t, p = q.p, o = q.o, fov = q.fov }) => {

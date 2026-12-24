@@ -28,7 +28,9 @@ export function pintarCapsulas() {
   const pista = $('cap-pista'), ya = pista.querySelector('.oso-ilu'), cumple = cumpleDeHoy();
   if (!pista.hidden && (!ya || (ya.dataset.lleva === 'cumple') !== cumple)) { ya?.remove(); pista.insertAdjacentHTML('afterbegin', osito('sobre', { tam: 72, cumple })); }
   lista.textContent = '';
+  $('dia-cartas').hidden = caja.hidden;
   const vistas = leidas();
+  colocarCartas(S.capsulas.some((c) => c.abierta && c.texto && !vistas.has(c.id)));
   for (const c of S.capsulas) {
     const li = nodo('li', `cap-item ${c.abierta ? 'abierta' : 'sellada'}`);
     li.dataset.id = c.id;
@@ -57,6 +59,24 @@ export function pintarCapsulas() {
     lista.append(li);
   }
 }
+
+/** (502) Una carta sin leer sale bajo la parada y la semana; leída, vive detrás del botón «Cartas» del Diario y se abre justo debajo de él.
+ *  Se muda el nodo, así el orden del teclado es el que se ve. Si el foco está dentro, espera al siguiente repintado. */
+function colocarCartas(nueva) {
+  const caja = $('capsulas'), lado = document.querySelector('.res-lado');
+  if (caja.contains(document.activeElement)) return;
+  if (nueva) { if (lado.nextElementSibling !== caja) lado.after(caja); }
+  else if ($('diario').nextElementSibling !== caja) $('diario').after(caja);
+}
+function abrirCartas(si) {
+  $('capsulas').toggleAttribute('data-abiertas', si);
+  $('dia-cartas').setAttribute('aria-expanded', String(si));
+}
+$('dia-cartas').addEventListener('click', () => {
+  const abrir = !$('capsulas').hasAttribute('data-abiertas');
+  abrirCartas(abrir);
+  if (abrir) $('capsulas').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+});
 
 // ------------------------------------------------------------ leer una carta abierta
 const dCarta = $('d-carta');
@@ -107,6 +127,8 @@ export function abrirCarta(id) {
 dCarta.addEventListener('close', () => {
   if (dCarta.open) return;
   $('carta-de').textContent = '';
+  // Leída la última nueva, su tarjeta se guarda tras «Cartas»: el foco va a ese botón.
+  if (!$('capsulas').checkVisibility() && !$('dia-cartas').hidden) $('dia-cartas').focus({ preventScroll: true });
   $('carta-texto').textContent = '';
 });
 $('carta-ok').addEventListener('click', () => dCarta.close());

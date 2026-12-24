@@ -6,9 +6,9 @@ import { $, R, S, vozLibro, rutaCercana } from './estado.js';
 
 // El Diario del Libro (campamento 15A, idea 46): una portada con lo que pasó, para todos (también los lectores). Es una tarjeta del
 // Resumen. Se arma con datos que ya existen (`lib.diario`); sin sección de «quién abrió y cuándo»: eso se sentiría como vigilancia.
-// (Campamento 17) En el teléfono el Diario ocupaba pantalla y media antes de «Próxima etapa». Ahora sale en portada (titular y una
-// línea) y «Leer el Diario de hoy» lo abre entero; otro toque lo pliega. Se recuerda la edición abierta (por dispositivo): la de
-// mañana vuelve a salir en portada. En tablet y escritorio el botón no existe y el Diario va abierto (lo decide el CSS).
+// (Campamento 17; desde el 502, en todos los tamaños) El Diario sale en portada: titular, una línea y las noticias cortas (mercado,
+// vitrina y tiempo). «Leer el Diario de hoy» lo abre entero; otro toque lo pliega. Se recuerda la edición abierta (por dispositivo): la
+// de mañana vuelve a salir en portada.
 const CLAVE_ABIERTO = 'libro.diario.abierto';
 let edicionAbierta = null;
 try { edicionAbierta = localStorage.getItem(CLAVE_ABIERTO); } catch { /* sin almacenamiento: plegado */ }
@@ -191,6 +191,7 @@ export function pintarDiario() {
     lista.append(li);
   }
   $('dia-pron').textContent = d.pronostico;
+  $('dia-cielo').lastElementChild.textContent = `${d.pronostico.split('. ')[0]}.`;
   caja.setAttribute('aria-description', textoDiario(d));
   pintarOir();
 }

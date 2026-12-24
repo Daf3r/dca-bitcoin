@@ -12,7 +12,6 @@ try {
     await abrir();
     await p.evaluate(axe.source);
     await p.click('#pestanas [data-pestana="historia"]');
-    await p.click('#dh-vistas [data-vh="linea"]');
     const seccion=p.locator('#dh-sec-linea');
     if(!await seccion.evaluate(e=>e.open)) await seccion.locator('summary').first().click();
     const reloj=()=>p.evaluate(()=>[window.libroCielo.dia(),window.libroCielo.hora(),document.documentElement.dataset.epoca]);

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {
-  descripcionMontana, fechasDeMes, ultimoMovimiento, movimientosLista, ordenarMovimientos, filtrarMovimientos, agruparPorMes, serieCostoPromedio, masMovieron, serieSatsAcum, semanasDetalle, tramosCaida, variacionAyer, satsPorDolar, serieSatsPorDolar, perfilDolar, escalaCompras, usdSignoCorto, numCorto, etiquetasUsadas, partirEtiquetas,
+  descripcionMontana, fechasDeMes, ultimoMovimiento, movimientosLista, ordenarMovimientos, filtrarMovimientos, agruparPorMes, serieCostoPromedio, masMovieron, serieSatsAcum, semanasDetalle, tramosCaida, variacionAyer, satsPorDolar, serieSatsPorDolar, perfilDolar, usdSignoCorto, numCorto, etiquetasUsadas, partirEtiquetas,
   pasoDeTalla, escalaMontana, altitud, metaSiguiente, nombreHito, textoCampamento, historia, medallas, hayAurora, acentoDe, cruzo1Btc, iluminacionLunar, textoMeses, resumen, serieGrafico, ubicar, muestrear, hoyISO, ZONA, precioDelDia, estimarMonto, mempoolUrl, extraerTxid, etapaSiguiente, etapaAnterior, etapasHasta, etapasCruzadas, novedades, avisosAlAnotar, constanciaCruzada, proximosHitosConstancia, tocaComprar, costoTrasCompra, caidaGrande, reposicion, montoHabitual, equilibrio, haceCuanto, serieValor, ticksDolares, ticksPrecio, costoVsPromedio, ubicacionSats, walletNeto, walletNetoDe, nombreWallet,
   satsEn, haceUnAnio, eco, fraccionAnio, aniosTronco, estrellasConstelacion, piedrasTorre, textoTronco, textoConstelacion, textoTorre, textoAnio, semanasManta, textoManta, textoSemanaManta, enLetras, datosCertificado, textoCertificado, sellos, textoSello, textoSubida, estratosMes, textoEstratos, textoEstrato, nombreSemana, sellosSemana, selloNuevo, textoSelloSemana, textoPasaporte, partitura, PASOS_HZ, textoPartitura, textoAnioPartitura, textoNota, etapasFuturas, mananaISO, diario, textoDiario, piedritasPorCompra, textoPiedritas, ultimaPiedrita, cumpleHoy, textoCumple, textoCumpleFecha, muestrasSismo, medianocheSV, tarjetaFiesta, numeroBonito, efemeride, lluviaEstrellas, aniversario, enPupusas, arbolesDe,
 } from '../app/static/lib.js';
@@ -101,11 +101,6 @@ const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
   eq(serieSatsPorDolar(hist,-1,30,'2026-03-12'),null,'242 · una cotización negativa no se pinta');
   eq(serieSatsPorDolar(hist,Infinity,30,'2026-03-12'),null,'242 · una cotización no finita no se pinta');
   eq(serieSatsPorDolar(hist.concat([['2026-03-12',90000]]),50000,30,'2026-03-12').length,21,'242 · el día actual tiene una sola cabina');
-  eq(escalaCompras(20,80,50),[0,1,.5],'242 · la cotización cae entre compras');
-  eq(escalaCompras(20,80,100),[0,.75,1],'242 · caben las cotizaciones superiores');
-  eq(escalaCompras(20,80,5),[.2,1,0],'242 · caben las cotizaciones inferiores');
-  eq(escalaCompras(50,50,50),[.5,.5,.5],'242 · los precios idénticos se reúnen en una marca');
-  eq(escalaCompras(50,50,null),null,'242 · sin cotización solo se leen las compras');
 }
 
 // 243 · La misma regla para los dos componentes, conservando los
@@ -855,7 +850,7 @@ eq(ubicacionSats([tr(600)], 1000).partes, [{ id: 0, nombre: 'Mi wallet', sats: 6
   // Modo madrugada (idea 20): de 22:00 a 5:00, y se apaga con `libro.madrugada` = 0
   {
     const raiz = ctx.document.documentElement;
-    delete almacen['libro.hora'];
+    almacen['libro.dia'] = '2026-11-07'; // en Nochebuena y el 31 no hay velo: con la fecha de hoy, la prueba fallaba esas noches
     const en = (h) => { almacen['libro.hora'] = String(h); C.aplicar(); return raiz.atributos.has('data-madrugada'); };
     eq([en(21.9), en(22), en(23.5), en(2), en(4.9), en(5), en(12)], [false, true, true, true, true, false, false], 'madrugada: de 22:00 a 5:00');
     C.fijarMadrugada(false);
@@ -981,7 +976,7 @@ const aFechaTest = (f) => Date.parse(`${f}T00:00:00Z`);
   eq(serieSatsAcum(R0.items, '2026-02-02').length, 5, 'si el último movimiento es de hoy no se repite el punto');
   eq(serieSatsAcum([], '2026-03-01'), [], 'sin movimientos no hay escalera');
   // Semanas: el monto de cada semana coincide con R.ultimas52 y hay sats y fechas
-  const R1 = resumen(Array.from({ length: 30 }, (_, i) => ({ id: i + 1, fecha: new Date(Date.UTC(2026, 0, 5 + i * 7)).toISOString().slice(0, 10), monto: 10 + i, sats: 20000 + i, precio: 50000, tipo: 'compra' })), 60000);
+  const R1 = resumen(Array.from({ length: 30 }, (_, i) => ({ id: i + 1, fecha: new Date(Date.UTC(2026, 0, 5 + i * 7)).toISOString().slice(0, 10), monto: 10 + i, sats: 20000 + i, precio: 50000, tipo: 'compra' })), 60000, '2026-12-12'); // un día fijo: desde el 12 ene 2027, la primera compra sale de las 52 semanas
   const sd = semanasDetalle(R1.items, R1.semanaRef);
   eq([sd.length, sd.map((s) => s.monto)], [52, R1.ultimas52], 'semanasDetalle: 52 semanas con los mismos montos que R.ultimas52');
   ok(sd.every((s) => aFechaTest(s.hasta) - aFechaTest(s.desde) === 6 * 864e5 && new Date(`${s.desde}T00:00:00Z`).getUTCDay() === 1), 'cada semana va de lunes a domingo');

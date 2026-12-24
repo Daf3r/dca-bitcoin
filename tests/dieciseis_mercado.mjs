@@ -121,7 +121,7 @@ try {
       await abrir();
       assert.equal(peticiones,0);
       await ir('graficos');
-      await caja.waitFor();
+      await caja.locator(':scope > summary').click(); // 503 · comparar dos meses se abre al tocarlo
       // El cambio de pestaña desplaza al comienzo de Gráficos.
       await p.locator('#principal[data-entra]').waitFor({state:'detached'});
       await enfocar();
@@ -156,16 +156,17 @@ try {
       assert.equal(await segunda.inputValue(),'2026-11');
       assert.equal(await p.innerText('#mv-usd'),'$100');
       if(width===1280){
-        // Mientras responde el nodo, los años y el puesto comparten columna.
-        assert.equal(await p.locator('.col-lateral > #rep-anios ~ #mercado-valle').count(),1);
+        // La puerta de la red llega después: nada de lo que se lee se mueve.
         nodo.resolve();
-        await p.waitForSelector('.col-principal > #rep-anios');
+        await p.waitForSelector('#pu-red:not([hidden])');
         await p.evaluate(()=>new Promise(fin=>requestAnimationFrame(()=>requestAnimationFrame(()=>fin()))));
         const conNodo=await posicion();
         assert.ok(conNodo.activo && Math.abs(despues.y-conNodo.y)<=1,JSON.stringify({despues,conNodo}));
         // El dibujo de la locomotora puede llegar después del nodo.
         // No reemplazar la descripción que ya se está leyendo ni mover
         // el presupuesto al completar la estación.
+        await p.evaluate(()=>document.getElementById('red').removeAttribute('data-cerrada'));
+        await p.evaluate(()=>document.dispatchEvent(new CustomEvent('libro:puerta')));
         const detalle=await p.locator('#red-cola-t b').elementHandle();
         const vagones=p.locator('#red-cubos .red-cubo-p');
         assert.ok(await vagones.count()>0);
@@ -176,9 +177,7 @@ try {
         assert.ok(conTren.activo && Math.abs(conNodo.y-conTren.y)<=1,JSON.stringify({conNodo,conTren}));
         for(const ancho of [1600,1440,1099,1100,1280]){
           await p.setViewportSize({width:ancho,height:940});
-          const anterior=ancho<1100?'spd':ancho<1600?'red':'rep-anios';
-          const columna=ancho<1100?'principal':'lateral';
-          await p.waitForSelector('.col-'+columna+' > #'+anterior+' ~ #mercado-valle');
+          await p.waitForFunction(w=>innerWidth===w,ancho);
           assert.ok(await boton.evaluate(e=>document.activeElement===e));
           assert.equal(await primera.inputValue(),'2026-12');
           assert.equal(await segunda.inputValue(),'2026-11');
@@ -275,6 +274,7 @@ try {
       await p.click('#pestanas [data-pestana="graficos"]');
       await p.waitForSelector('#spd:not([hidden])');
       await p.locator('#principal[data-entra]').waitFor({state:'detached'});
+      await p.click('#mercado-valle > summary');
       const arte=p.locator('#mv-arte');
       await arte.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
       await p.waitForSelector('#mv-arte[data-visible] svg');
@@ -288,7 +288,7 @@ try {
       }));
       const antes=await posicion();
       nodo.resolve();
-      await p.waitForSelector('.col-principal > #rep-anios');
+      await p.waitForSelector('#pu-red:not([hidden])');
       await p.evaluate(()=>new Promise(fin=>requestAnimationFrame(()=>requestAnimationFrame(fin))));
       const despues=await posicion();
       assert.equal(despues.foco,antes.foco);

@@ -17,6 +17,8 @@ async function mantenerMes(b,s,width) {
     await p.route(/\/arte-red\.js\?v=/,async r=>{await arte.promise;await r.continue();});
     await abrir();
     await p.waitForSelector('#spd:visible');
+    // 503 · Con la puerta de la red abierta antes de que lleguen sus datos.
+    await p.evaluate(()=>document.getElementById('pu-red').click());
     const mes=p.locator('#l-mes');
     const medir=()=>mes.evaluate(e=>{
       const r=e.getBoundingClientRect(),d=document.getElementById('red');
@@ -79,6 +81,7 @@ try{
       if(width===768)await p.route(/\/arte-red\.js\?v=/,r=>r.abort());
       await abrir();
       await p.click('#pestanas [data-pestana=graficos]');
+      await p.click('#pu-red'); // 503 · la red se abre desde su puerta
       await p.waitForSelector('#red-v:visible');
       if(width!==768)await p.waitForSelector('#red-motor .re-conductor',{state:'attached'});
       const com=p.locator('#red-com'),tam=p.locator('#red-vb'),total=p.locator('#red-total');

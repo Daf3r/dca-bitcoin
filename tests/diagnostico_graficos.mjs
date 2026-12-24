@@ -67,6 +67,7 @@ try{
           },{capture:true,once:true});
         },{boton,grafico});
         await p.locator(boton).press('Enter');
+        await p.locator('#pu-red').press('Enter');
         await p.waitForFunction(()=>performance.getEntriesByName('g-#red-motor .re-conductor').length);
         await p.waitForSelector(grafico);
         const datos=await p.evaluate(grafico=>{

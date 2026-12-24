@@ -14,30 +14,24 @@ try {
     await abrir();
     const cabe=async id=>assert.ok(await p.locator(id).evaluate(el=>el.scrollWidth<=el.clientWidth+1),id+' · '+width);
     if(width===1240) {
-      // Sin ventas ni traslados, la columna de las cartas tiene sitio para las medallas.
-      const boton=p.locator('#res-historia');
-      const medallas=p.locator('#res-medallas');
-      const lado=()=>medallas.evaluate(e=>e.parentElement.classList.contains('col-lateral'));
-      assert.ok(await lado(),'medallas junto al Diario sin ventas ni traslados');
+      // (502) La próxima parada y «Esta semana» van lado a lado y terminan a la misma altura; debajo de 1100 px, una sola columna.
+      const boton=p.locator('#t-ruta');
       await boton.focus();
       for(const ancho of [900,1100,1440,1240]){
         await p.setViewportSize({width:ancho,height:873});
-        await p.waitForFunction(a=>document.querySelector('#res-medallas').parentElement.classList.contains('col-lateral')===(a>=1100),ancho);
-        await p.waitForSelector('#res-historia:focus');
-        await cabe('#res-medallas');
-        if(ancho>=1100){
-          const diferencia=await p.evaluate(()=>{
-            const fin=id=>document.getElementById(id).getBoundingClientRect().bottom;
-            return Math.abs(fin('diario')-fin('res-medallas'));
-          });
-          assert.ok(diferencia<320,'columnas a '+ancho+' px, diferencia de '+diferencia+' px');
-        }
+        await p.waitForFunction(a=>{
+          const [t,l]=['tramo','esta-semana'].map(id=>document.getElementById(id).getBoundingClientRect());
+          return a>=1100?t.right<l.left&&Math.abs(t.bottom-l.bottom)<2&&Math.abs(t.top-l.top)<2:l.top>=t.bottom&&Math.abs(t.width-l.width)<2;
+        },ancho);
+        await p.waitForSelector('#t-ruta:focus');
+        for(const id of ['#tramo','#esta-semana','#diario'])await cabe(id);
       }
     }
     if(await p.isVisible('#dia-abrir[aria-expanded=false]')) {
       // Mientras está plegado, el Diario solo necesita el perfil y el punto de altitud.
       assert.equal(await p.locator('#dia-grabado .dm-yo').count(),1);
-      assert.equal(await p.locator('#dia-grabado .ed-oso').count(),0);
+      // (502) En pantallas anchas la portada lleva su foto; en el teléfono se pide al abrirlo.
+      if(await p.locator('#dia-grabado').isHidden())assert.equal(await p.locator('#dia-grabado .ed-oso').count(),0);
       await p.click('#dia-abrir');
     }
     await p.locator('#diario').scrollIntoViewIfNeeded();

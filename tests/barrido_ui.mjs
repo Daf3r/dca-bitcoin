@@ -66,7 +66,8 @@ const medir = () => {
     // Los cuadros de una animación (el farolero de la barra, el cronista) van en una lámina larga que su ventana recorta: es un adorno sin
     // texto, y lo que debe caber entero en la pantalla es la ventana.
     if ((r.right > vw + 1 || r.left < -1) && el.closest('[aria-hidden="true"]') && !el.textContent.trim()) {
-      const v = el.parentElement;
+      let v = el.parentElement;
+      while (v.parentElement && !/hidden|clip/.test(getComputedStyle(v).overflowX)) v = v.parentElement; // la ventana puede estar más arriba (la foto de la parada)
       if (/hidden|clip/.test(getComputedStyle(v).overflowX)) { const t = v.getBoundingClientRect(); if (t.right <= vw + 1 && t.left >= -1) continue; }
     }
     if (r.right > vw + 1 || r.left < -1) out.fuera.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''}`);

@@ -48,7 +48,7 @@ async function galeria(p,c,vuelta) {
         await cuadro();
         const t=performance.mark('novena-inicio-'+paso).startTime;
         q(boton).click();
-        const destino=paso==='portada'?'#dh-postal svg':paso==='linea'?'#dh-v-linea':'#dh-lienzo svg';
+        const destino=paso==='portada'?'#dh-memoria .lb':'#dh-lienzo svg';
         while(!q(destino)?.checkVisibility()){
           if(performance.now()-t>15000)throw Error('Vista sin dibujar');
           await cuadro();

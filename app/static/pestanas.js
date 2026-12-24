@@ -1,5 +1,5 @@
 import { $, reducido } from './estado.js';
-import { refrescarHistoria, verMedallas } from './historia.js';
+import { refrescarHistoria } from './historia.js';
 
 // Pestañas (campamento 14): Resumen · Gráficos · Historia · Movimientos. Una sola vista a la vez, sin el scroll largo.
 // No se mueve nada de sitio: cada bloque de la página lleva `data-p` con la pestaña a la que pertenece y el CSS esconde los demás
@@ -35,7 +35,7 @@ export const enDock = () => porPestanas && (DOCK.matches || ISLA.matches);
  * foco, lo conserva.
  */
 function colocarAnotar() {
-  const a = $('anotar'), barra = $('barra'), lista = $('bodega');
+  const a = $('anotar'), barra = $('barra'), lista = $('compras');
   const enBarra = porPestanas && !DOCK.matches;
   if (enBarra ? a.parentElement === barra : a.nextElementSibling === lista) return;
   const conFoco = document.activeElement === a;
@@ -44,99 +44,24 @@ function colocarAnotar() {
 }
 
 /**
- * (Campamento 69, pase de rareza R4) En escritorio estrecho (1100–1599 px) y por pestañas, «Pulso de la red» baja a la columna de la
- * derecha: antes era una tarjeta larga en la columna ancha junto a media página vacía. Se muda el nodo (como «Anotar»): su sitio de
- * siempre lo guarda una marca. Desde 1600 px y en «todo junto», donde siempre. Cuando aparece en la columna lateral,
- * abre la columna por encima del Mercado. «Año por año» pasa a la columna de los gráficos (ver colocarTarjetas).
+ * (503) Las puertas de Gráficos: «Año por año» y «La red» abren su tarjeta debajo, de una en una. Lo que está cerrado no se pinta: cada módulo
+ * espera a `libro:puerta`. `ir`: baja hasta la tarjeta y le da el foco (al llegar desde otro sitio); al tocar la puerta, el foco se queda en ella.
  */
-const MEDIA_RED = window.matchMedia('(min-width: 1100px) and (max-width: 1599px)');
-let marcaRed = null;
-function colocarRed() {
-  const red = $('red'), vacia = $('red-vacia'), lateral = document.querySelector('.col-lateral');
-  if (!red || !vacia || !lateral) return;
-  const alLado = porPestanas && MEDIA_RED.matches;
-  if (alLado === (red.parentElement === lateral)) return;
-  const foco = document.activeElement;
-  const restaurar = foco instanceof HTMLElement && red.contains(foco);
-  if (alLado) {
-    marcaRed ??= document.createComment('red');
-    red.before(marcaRed);
-    const puesto = lateral.querySelector('#mercado-valle');
-    if (puesto) puesto.before(red, vacia);
-    else lateral.append(red, vacia);
-  } else if (marcaRed?.parentNode) marcaRed.after(red, vacia);
-  document.documentElement.toggleAttribute('data-red-lado', alLado);
-  if (restaurar && document.activeElement !== foco) foco.focus();
+const PUERTAS = { 'rep-anios': 'pu-anios', red: 'pu-red' };
+export const puertaAbierta = (/** @type {string} */ id) => !$(id).hasAttribute('data-cerrada');
+export function abrirPuerta(/** @type {string} */ id, abrir = true, ir = false) {
+  for (const [tarjeta, puerta] of Object.entries(PUERTAS)) {
+    const si = tarjeta === id && abrir;
+    $(tarjeta).toggleAttribute('data-cerrada', !si);
+    $(puerta).setAttribute('aria-expanded', String(si));
+  }
+  document.dispatchEvent(new CustomEvent('libro:puerta', { detail: abrir ? id : '' }));
+  if (!abrir || $(id).hidden) return;
+  if (ir) $(id).focus({ preventScroll: true });
+  const calma = !ir && !reducido();
+  $(id).scrollIntoView({ block: 'start', behavior: calma ? 'smooth' : 'instant' });
 }
-
-/**
- * (Campamento 71) Dos tarjetas cambian de columna para que ninguna pestaña quede junto a media página vacía; como «Anotar» y el nodo,
- * se mudan (el orden del documento sigue siendo el que se ve y el del teclado) y una marca les guarda su sitio de siempre:
- * - «Constancia», en escritorio, sube a la columna derecha del Resumen, bajo «Dónde están tus sats»: la izquierda era 900 px más larga
- *   que la derecha, y así las medallas ocupan su ancho entero (`html[data-const-lado]`).
- * - «Año por año», por debajo de 1600 px, va al final de la columna de los gráficos: en el teléfono quedaba detrás de «Pulso de la red»
- *   (lo tuyo, después de lo de la red) y de 1100 a 1599 px la columna derecha (años y nodo) doblaba a la izquierda. En escritorio solo
- *   se muda **si la tarjeta del nodo se ve**: sin nodo (o sin conexión con él) se queda a la derecha, que si no quedaría vacía; por eso
- *   se vuelve a mirar cada vez que la tarjeta aparece o se esconde.
- * En «todo junto», cada una en su sitio.
- */
-const MEDIA_ESCRITORIO = window.matchMedia('(min-width: 1100px)'), MEDIA_ANCHA = window.matchMedia('(min-width: 1600px)');
-const marcas = new Map();
-function mudar(el, si, poner) {
-  if (!el) return;
-  const mudado = marcas.get(el)?.parentNode != null;
-  if (si === mudado) return;
-  // Al responder el nodo, «Año por año» puede cambiar de columna entre
-  // enfocar un mes y pulsar Intro. Mover un nodo con after() le quita el foco.
-  const foco = document.activeElement;
-  const restaurar = foco instanceof HTMLElement && el.contains(foco);
-  if (si) {
-    if (!marcas.has(el)) marcas.set(el, document.createComment('71'));
-    el.before(marcas.get(el));
-    poner(el);
-  } else { const m = marcas.get(el); m.after(el); m.remove(); }
-  if (restaurar && document.activeElement !== foco) foco.focus({preventScroll:el.id !== 'rep-anios' && el.id !== 'mercado-valle'});
-}
-// 184 · En Resumen, cuando faltan las tarjetas de ganancia y distribución,
-// el último tramo de la columna derecha queda libre junto al Diario.
-// Aprovecharlo sin medir la página ni duplicar las medallas o su botón.
-export function colocarMedallas() {
-  const medallas = $('res-medallas'), ubicacion = $('ubicacion');
-  const alLado = porPestanas && MEDIA_ESCRITORIO.matches && !$('reportes').hidden &&
-    $('rep-ganancia').hidden && (ubicacion.hidden || ubicacion.classList.contains('vacia'));
-  // (459) El mes va con ellas, bajo «Constancia» (las semanas y su mes): las dos columnas terminan casi a la vez.
-  mudar($('balance-mes'), alLado, el => document.querySelector('.rep-const').after(el));
-  if (alLado === medallas.parentElement.classList.contains('col-lateral')) return;
-  mudar(medallas, alLado, el => $('capsulas').after(el));
-}
-/**
- * (Campamento 443) En el monitor (desde 1600 px) «Gráficos» abre con el gráfico a todo el ancho y, bajo él, «Precio de BTC al comprar»
- * junto al Observatorio; lo demás queda en dos columnas parejas. Antes el gráfico ocupaba un tercio de la pantalla y la columna derecha
- * se acababa a media página. Se mudan de verdad (el orden que se ve es el del teclado), con su marca para volver.
- */
-const A_LO_ANCHO = ['vistas', 'vz-abrir', 'mercado', 'valor', 'costo-prom', 'sats-acum', 'reportes', 'ob-abrir'];
-function colocarAncha() {
-  const si = porPestanas && MEDIA_ANCHA.matches;
-  for (const id of A_LO_ANCHO) mudar($(id), si, (el) => $('col-ancha').append(el));
-  document.documentElement.toggleAttribute('data-ancha', si);
-}
-function colocarTarjetas() {
-  const constLado = porPestanas && MEDIA_ESCRITORIO.matches;
-  mudar(document.querySelector('.rep-const'), constLado, (el) => $('ubicacion').after(el));
-  document.documentElement.toggleAttribute('data-const-lado', constLado);
-  colocarMedallas();
-  const red = $('red'), conNodo = Boolean(red && !red.hidden);
-  // 372 · En escritorio el puesto aprovecha el espacio libre bajo el nodo
-  // o los años. Las dos columnas conservan sus cabeceras y el mismo
-  // selector mantiene el mes, el presupuesto y el foco al girar la pantalla.
-  // (443) A todo el ancho, el nodo llena una columna y «Sats por dólar» encabeza la otra; sin nodo, el puesto se queda a la izquierda.
-  const ancha = porPestanas && MEDIA_ANCHA.matches;
-  mudar($('spd'), ancha && conNodo, (el) => document.querySelector('.col-lateral').prepend(el));
-  mudar($('mercado-valle'), porPestanas && MEDIA_ESCRITORIO.matches && (!ancha || conNodo), el => document.querySelector('.col-lateral').append(el));
-  colocarAncha();
-  mudar($('rep-anios'), porPestanas && !MEDIA_ANCHA.matches && (conNodo || !MEDIA_ESCRITORIO.matches), (el) => $('reportes').after(el));
-}
-if ($('red')) new MutationObserver(colocarTarjetas).observe($('red'), { attributes: true, attributeFilter: ['hidden'] });
+for (const [tarjeta, puerta] of Object.entries(PUERTAS)) $(puerta).addEventListener('click', () => abrirPuerta(tarjeta, !puertaAbierta(tarjeta)));
 
 /**
  * (Campamento 68) El farol del dock: la píldora encendida detrás del dibujo de la pestaña activa. Se mide el centro del dibujo (vale con
@@ -223,8 +148,6 @@ function aplicar() {
     if (b.dataset.pestana === actual) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
   }
   colocarAnotar();
-  colocarRed();
-  colocarTarjetas();
   if (enDock()) ponerFarolero($('pestanas'));
   if (!$('principal').inert || !('ResizeObserver' in window)) solicitarIndicador();
   if (graficosVisible()) document.dispatchEvent(new Event('libro:mostrar-graficos'));
@@ -258,9 +181,6 @@ export function verPestanaUnRato(cual) {
 
 DOCK.addEventListener('change', colocarAnotar);
 ISLA.addEventListener('change', () => solicitarIndicador());
-MEDIA_RED.addEventListener('change', colocarRed);
-MEDIA_ESCRITORIO.addEventListener('change', colocarTarjetas);
-MEDIA_ANCHA.addEventListener('change', colocarTarjetas);
 // El farol sigue a su pestaña si la barra o sus casillas cambian de ancho (girar el teléfono, la letra, el hueco de «Anotar» que
 // llega con la cuenta, la fuente que termina de cargar): se miran la barra y cada pestaña.
 let solicitudIndicador=0;
@@ -474,7 +394,6 @@ function prepararTarjetas() {
     const valor = omitidas.length ? omitidas.join(',') : null;
     guardar(clave, valor);
     $('rt-aviso').textContent = leer(clave) === valor ? texto : 'El cambio solo durará esta visita.';
-    colocarMedallas();
   }
   function cambiar(todo) {
     // El panel está tras las tarjetas. Mantener el mando bajo el dedo,
@@ -509,5 +428,4 @@ function prepararTarjetas() {
 }
 prepararTarjetas();
 
-$('res-historia').addEventListener('click', () => { irAPestana('historia'); verMedallas(); }); // con sus medallas abiertas (campamento 20)
 aplicar();

@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-vw-pestanas-en-orden',
+    items: [
+      'Las cuatro pestañas tienen un orden nuevo: arriba lo principal, menos tarjetas y nada repetido.',
+      'En Gráficos ves cómo se formó tu promedio, compra por compra.',
+      'Historia es un solo libro, año por año, con la vitrina y la sala de cuadros detrás.',
+      'En Movimientos, tus sats están en dos casitas, y el cartero lleva cada traslado de una a otra.',
+    ],
+  },
+  {
     id: '2026-12-vuelta-en-3d',
     items: [
       'Toda la app es ahora el valle en 3D: tarjetas, ventanas, metas, sellos y la Galería.',

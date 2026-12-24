@@ -243,7 +243,7 @@ async function precios(p){
   assert.match(await p.innerText('#rep-ext'),/sin actualizar/i);
   await cargar(p,{precio:null,viejo:false});
   assert.equal(await p.isVisible('#spd'),false);
-  assert.equal(await p.isVisible('#ext-escala'),false);
+  assert.equal(await p.isVisible('#pm-hoy-t'),false);
   assert.equal(await p.locator('#extremos .ext').count(),2);
   const iguales=libro.map(r=>({...r,precio:50000}));
   await cargar(p,{compras:iguales,precio:50000});
@@ -386,15 +386,15 @@ try {
       await p.evaluate(axe.source);
       const datos=await cargar(p,{compras:libro,traslados:[],precio:48000});
       if(width===390){
-        await entradaEstable(p,'.gan-ayuda summary');
         await entradaEstable(p,'#sem-ant');
       }
       await p.click('#pestanas [data-pestana="graficos"]');
+      await p.click('#pu-anios'); // 503 · los años se abren desde su puerta
       if(width===390)await entradaEstable(p,'#an-sats');
       await anual(p);
       await precios(p);
-      await p.click('#pestanas [data-pestana="resumen"]');
       await resultado(p);
+      await p.click('#pestanas [data-pestana="resumen"]');
       await movimientos(p,width===320);
       console.log('OK · lectura del libro',width,entero(libro.length),usd(datos.inv),usdSigno(datos.total));
     }finally{await cerrar()}

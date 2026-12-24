@@ -15,8 +15,9 @@ import { conCalma } from './calma.mjs';
 import { tocarAjuste, verAjuste } from './cuenta.mjs';
 
 // (Campamento 63) En el teléfono los tipos y «Fechas y orden» de la lista van bajo «Filtros»: se abren antes de tocarlos (en escritorio no hace falta).
-const abrirFiltros = async (p) => { if (await p.locator('#l-filtros').isVisible() && (await p.getAttribute('#l-filtros', 'aria-expanded')) !== 'true') await p.click('#l-filtros'); };
-const abrirFechas = async (p) => { await abrirFiltros(p); if ((await p.getAttribute('#l-mas', 'aria-expanded')) !== 'true') await p.click('#l-mas'); };
+/** Abre «Más» en Movimientos: los tipos menos usados, las fechas y el orden. */
+const abrirFiltros = async (p) => { if ((await p.getAttribute('#l-mas', 'aria-expanded')) !== 'true') await p.click('#l-mas'); };
+const abrirFechas = abrirFiltros;
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -455,6 +456,7 @@ try {
       await p.click('#cap-lista button[data-leer]'); await p.waitForTimeout(700);
       await auditar(p, `carta abierta ${esquema}`);
       await p.click('#carta-ok'); await p.waitForTimeout(300);
+      if (!(await p.locator('#cap-nueva').isVisible())) await p.click('#dia-cartas'); // (502) leída la nueva, las cartas esperan tras el botón del Diario
       await p.click('#cap-nueva'); await p.waitForTimeout(500);
       await p.fill('#cap-texto', 'Querida familia: si leen esto, llegamos.');
       await auditar(p, `escribir una carta ${esquema}`);

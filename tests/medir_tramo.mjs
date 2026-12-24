@@ -73,6 +73,7 @@ try {
     assert.deepEqual([await tinta(''), await tinta('color')], [true, false], 'el cambio del precio, neutro salvo con los colores de ganancia');
     // Al repintarse el gráfico (cada vez que llega un precio) las marcas no se mueven
     for (const visto of ['false', 'true']) {
+      await p.evaluate(() => { document.getElementById('ley-det').open = true; }); // (503) la leyenda va plegada
       await p.click('#mercado .leyenda [data-serie="compras"]');
       await p.waitForSelector(`#mercado .leyenda [data-serie="compras"][aria-pressed="${visto}"]`);
     }

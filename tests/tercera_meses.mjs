@@ -17,7 +17,7 @@ try {
       return [document.querySelector('#lista li[data-clave]').getBoundingClientRect().top - document.querySelector('#t-compras').getBoundingClientRect().top - alto, alto];
     });
     console.log(width, '· del título a la primera fila', Math.round(distancia), '· la franja', franja);
-    assert.ok(distancia <= (width < 1100 ? 180 : 200) && franja <= 75);
+    assert.ok(distancia <= (width < 1100 ? 265 : 200) && franja <= 75);
     const cabeMes = async () => {
       const caja = await p.locator('#l-mes').evaluate(el => ({
         etiqueta: el.parentElement.offsetWidth, control: el.offsetWidth,
@@ -28,7 +28,6 @@ try {
     await cabeMes();
     const recibo = await p.innerText('#t-cantidad');
     const primera = await p.locator('#lista li[data-clave]').first().getAttribute('data-clave');
-    if (await p.isVisible('#l-filtros')) await p.click('#l-filtros');
     await p.click('#l-chips [data-f="compra"]');
     await p.selectOption('#l-mes', '2026-02');
     await cabeMes();

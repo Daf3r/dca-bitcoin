@@ -112,7 +112,6 @@
 <link rel="modulepreload" href="/indice.js">
 <link rel="modulepreload" href="/anotar.js">
 <link rel="modulepreload" href="/entrada.js">
-<link rel="modulepreload" href="/anillo.js">
 <link rel="modulepreload" href="/insignia.js">
 <link rel="modulepreload" href="/senal-precio.js">
 <link rel="modulepreload" href="/reloj-tv.js">
@@ -127,6 +126,7 @@
 <link rel="modulepreload" href="/intervalos.js">
 <link rel="modulepreload" href="/valor.js">
 <link rel="modulepreload" href="/escalera.js">
+<link rel="modulepreload" href="/promedio.js">
 <link rel="modulepreload" href="/sonido.js">
 <link rel="modulepreload" href="/tresd.js">
 <link rel="modulepreload" href="/avisos.js">
@@ -253,9 +253,6 @@
       <path fill="none" stroke="#ffcb74" opacity=".74" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".4 10" d="M-88 273c1 9 68 14 64 26-6 15-135 17-145 62"/>
     </g>
   </defs>
-  <linearGradient id="tr-cobre" x2=".8" y2="1">
-    <stop stop-color="#e37026"/><stop offset=".52" stop-color="#ffac3d"/><stop offset="1" stop-color="#ffdc89"/>
-  </linearGradient>
   <symbol id="i-cima-alcanzada" viewBox="13 -34 19 32">
     <path stroke="#ffe6b1" stroke-width="1.5" stroke-linecap="round" d="M15 -3V-31"/>
     <path fill="#ff852d" d="M15 -31C20 -34 24 -29 30 -31L27 -27L30 -23C24 -21 21 -26 15 -23Z"/>
@@ -472,37 +469,17 @@
   </div>
   <!-- Dos columnas en escritorio; en móvil y tablet los contenedores no cuentan (display: contents)
        y el orden visual es el del documento, igual que el de tabulación. -->
-  <div class="col-ancha" id="col-ancha"></div><!-- (443) desde 1600 px, los gráficos a todo el ancho (pestanas.js: colocarAncha) -->
   <div class="col-principal">
-  <!-- Recordatorio según tu ritmo (solo admin): al día, te toca, último día o racha reiniciada. -->
-  <p class="toca" id="toca" role="status" hidden data-p="resumen"><i class="pz pz-calendario" aria-hidden="true"></i><span><strong id="toca-txt"></strong><span id="toca-ultima"></span></span><span class="to-plazo" id="toca-plazo"><small id="toca-limite">Cierre</small><time id="toca-fecha"></time></span></p>
   <!-- Formas grises donde irá cada cosa mientras llegan los datos (pintar.js las quita). -->
   <div class="sk-cards" id="sk-cards" aria-hidden="true" data-p="resumen"><i></i><i></i><i></i></div>
-  <!-- La última piedrita que dejó alguien de la familia en una compra (campamento 15B; solo el dueño). -->
-  <p class="pie-ultima" id="pie-ultima" data-p="resumen" hidden><span class="pie-ico" id="pie-ico" aria-hidden="true"></span><span id="pie-txt"></span></p>
 
-  <!-- Gran caída (opcional, solo admin): dice cuánto cayó el precio y qué haría reponer con una compra como las tuyas.
-       Es información, no una recomendación; se puede ocultar por hoy. -->
-  <div class="caida" id="caida" role="status" hidden data-p="resumen">
-    <p id="caida-txt"></p>
-    <button type="button" class="enlace" id="caida-ocultar">Ocultar hoy</button>
-    <p id="caida-ejemplo" hidden></p>
-  </div>
-
-  <aside id="vueltas" aria-labelledby="vu-cambios" data-p="resumen" hidden>
-    <i class="pz pz-periodico" aria-hidden="true"></i>
-    <div><p>Desde la última visita en este equipo</p><h2 id="vu-cambios"></h2>
-      <button type="button" class="enlace" id="vu-abrir">Ver movimientos</button></div>
-    <button type="button" id="vu-cerrar" aria-label="Cerrar el resumen de cambios">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-        <path d="m5 5 14 14M5 19 19 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-      </svg>
-    </button>
-  </aside>
 
   <section class="tramo" id="tramo" aria-labelledby="t-tramo" hidden data-p="resumen">
+    <!-- (502) La montaña de la foto, con el camino encendido hasta donde va el tramo: la misma del mapa de metas (arte-ruta.js). -->
+    <div class="ruta-foto" id="t-montana" aria-hidden="true"></div>
     <h2 class="tr-k" id="t-tramo" tabindex="-1">Próxima etapa</h2>
     <p class="tr-v"><b id="t-meta"></b><span id="t-falta"></span></p>
+    <div class="tr-anillo" id="t-anillo" role="img" aria-label=""><span class="tr-barra" aria-hidden="true"><i id="t-barra"></i></span><span id="t-pct"></span></div>
     <details class="tr-ritmo" id="t-progreso">
       <summary id="t-ritmo"></summary>
       <div class="tr-medidas">
@@ -518,7 +495,6 @@
         <p id="t-media"></p>
       </div>
     </details>
-    <div class="rueda tr-anillo" id="t-anillo" role="img" aria-label=""><svg id="t-anillo-svg"></svg><span class="an-centro" id="t-pct"></span></div>
     <!-- El tramo en curso (campamento 21): las etapas entre la última con sello y la siguiente, como una escalerita. pintar.js la pinta. -->
     <div class="tr-pasos" id="t-pasos" hidden>
       <div class="tr-valle" aria-hidden="true">
@@ -545,36 +521,80 @@
           <path class="tr-flores" d="M17 83l2-7 2 7Zm62 1 1-6 2 6Zm36 2 2-4 1 4Zm43 2 1-7 2 7Zm192-6 2-5 2 4Zm70-2 3-6 1 6Zm48-1 2-8 2 8Z"/>
         </svg>
         <span class="tr-refugio" id="t-refugio"></span>
-        <span id="t-pueblos" hidden></span>
         <span class="tr-viajero" id="t-viajero"></span>
       </div>
       <span class="tr-esc" id="t-esc" aria-hidden="true"></span>
-      <div id="t-paradas" role="group" aria-label="Visitar las próximas paradas" hidden></div>
       <div class="tr-pie"><p class="tr-pasos-t" id="t-pasos-t"></p>
         <button type="button" id="t-intercambiar" hidden>Ver montaña</button>
       </div>
     </div>
-    <div class="tr-atajos">
-      <button id="t-ruta" type="button" aria-haspopup="dialog" aria-label="Explorar metas">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="3"/><path d="M9 18h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h2m4 2V2l7 3-7 3Z"/></svg>
-        Metas
-      </button>
-      <button id="t-equipo" type="button" aria-haspopup="dialog" aria-controls="d-equipo">
-        <i class="pz pz-mochila" aria-hidden="true"></i>
-        Equipo
-      </button>
-      <button id="t-anuario" type="button" aria-haspopup="dialog" hidden>
-        <svg class="ico" aria-hidden="true"><use href="#i-libro"/></svg>
-        Anuario
-      </button>
+    <div class="tr-siguientes">
+      <div id="t-paradas" role="group" aria-label="Las paradas que siguen" hidden></div>
+      <div class="tr-atajos">
+        <button id="t-ruta" class="secundario" type="button" aria-haspopup="dialog" data-libro="Metas">Tus metas</button>
+      </div>
     </div>
-    <button id="t-recibo" type="button" aria-haspopup="dialog" hidden>
+  </section>
+
+
+  <!-- (502) Al lado de la parada: la semana (lo que toca, la racha, la última compra y el mes) y, si hay, una carta sin leer. -->
+  <div class="res-lado">
+  <section class="comienzo" id="comienzo" aria-labelledby="t-comienzo" hidden data-p="resumen">
+    <div class="com-ficha">
+      <div class="com-cab">
+        <div>
+          <p class="com-k">Siguiente paso</p>
+          <h2 id="t-comienzo"></h2>
+          <p class="com-txt" id="com-txt"></p>
+        </div>
+        <i class="pz pz-mapa" id="com-mapa" aria-hidden="true"></i>
+      </div>
+      <ul class="com-datos">
+        <li><span id="com-aporte"></span><b id="com-cantidad"></b><small id="com-estimacion"></small></li>
+        <li><span>Racha</span><b id="com-racha"></b><small id="com-racha-sub"></small></li>
+      </ul>
+      <button type="button" class="secundario" id="com-anotar">Anotar la siguiente compra</button>
+    </div>
+  </section>
+
+  <section class="esta-semana" id="esta-semana" aria-label="Esta semana" data-p="resumen">
+  <!-- Recordatorio según tu ritmo (solo admin): al día, te toca, último día o racha reiniciada. -->
+  <p class="toca" id="toca" role="status" hidden data-p="resumen"><i class="pz pz-calendario" aria-hidden="true"></i><span><strong id="toca-txt"></strong><span id="toca-ultima"></span></span><span class="to-plazo" id="toca-plazo"><small id="toca-limite">Cierre</small><time id="toca-fecha"></time></span></p>
+  <article class="rep rep-const" id="constancia" data-p="resumen">
+      <h3 id="t-constancia" tabindex="-1">Constancia</h3>
+      <div class="const-cab">
+        <p class="const-cifra"><b id="const-racha"></b><span id="const-unidad"></span></p>
+        <div id="const-mirador" aria-hidden="true"></div>
+      </div>
+      <button type="button" id="const-estrella" aria-controls="dh-galeria" aria-label="Ver esta semana en Constelación">
+          <i class="pz pz-estrella" aria-hidden="true"></i>
+      </button>
+      <button type="button" id="const-postal" title="Guardar postal del mirador" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/>
+            <circle cx="12" cy="13" r="4"/><path d="M18 10h1"/>
+          </svg>
+          <span class="sr">Guardar postal del mirador</span>
+      </button>
+      <p class="rep-txt" id="const-txt" hidden></p>
+      <div class="const-periodo">
+        <span id="const-rango"></span>
+        <span id="const-cuenta"></span>
+      </div>
+      <div class="semanas" id="semanas" tabindex="0" role="slider" aria-label="Semana" aria-valuemin="1" aria-valuenow="1" aria-valuemax="1" aria-controls="sem-det"></div>
+      <div class="const-ficha">
+        <button type="button" class="const-flecha" id="sem-ant" aria-label="Semana anterior" aria-controls="semanas"></button>
+        <p id="sem-det" class="const-dato"></p>
+        <button type="button" class="const-flecha" id="sem-sig" aria-label="Semana siguiente" aria-controls="semanas"></button>
+        <button type="button" id="sem-abrir" hidden>Ver compras<span class="sr"> de la semana</span></button>
+      </div>
+      <div id="const-hito" role="group" aria-label="Progreso de las medallas"></div>
+    </article>
+  <button id="t-recibo" type="button" aria-haspopup="dialog" hidden>
       <i class="pz pz-recibo" aria-hidden="true"></i>
       <span><b id="t-tipo"></b><small id="t-fecha"></small></span>
       <strong id="t-cantidad"></strong>
     </button>
-  </section>
-
   <section class="bm" id="balance-mes" data-p="resumen" aria-labelledby="bm-titulo" hidden>
     <header class="bm-cab">
       <h2>
@@ -582,6 +602,7 @@
           <span aria-hidden="true" id="bm-sello"></span>
           <span class="bm-indice">
             <span id="bm-titulo"></span>
+            <span id="bm-sats"></span>
             <span class="bm-cifra"><span id="bm-concepto">Cambio de valor</span> <strong id="bm-valor"></strong></span>
             <span class="sr" id="bm-accion">Cierre del mes</span>
           </span>
@@ -669,23 +690,58 @@
       <span class="sr" id="bm-anuncio" role="status"></span>
     </div>
   </section>
+  </section>
+
+  </div>
+
+  <!-- Cartas para el futuro (campamento 15A): selladas hasta su fecha o su etapa. El texto de una carta sellada nunca llega a la página.
+       (502) Aquí, a la vista, solo la que aún no se ha leído; las demás, bajo el Diario, con su botón «Cartas» (capsulas.js: colocarCartas). -->
+  <section class="capsulas" id="capsulas" data-p="resumen" aria-labelledby="t-capsulas" hidden>
+    <div class="sec-cab"><h2 id="t-capsulas">Cartas para el futuro</h2><button type="button" class="enlace" id="cap-nueva" aria-label="Escribir una carta" hidden>Escribir<span> una carta</span></button></div>
+    <p class="cap-pista" id="cap-pista" hidden><span>Escribe una carta que se abra sola en una fecha o al llegar a una etapa. Toda la familia podrá leerla cuando llegue el momento.</span></p>
+    <ul class="cap-lista" id="cap-lista"></ul>
+  </section>
+
+  <aside id="vueltas" aria-labelledby="vu-cambios" data-p="resumen" hidden>
+    <i class="pz pz-periodico" aria-hidden="true"></i>
+    <div><p>Desde la última visita en este equipo</p><h2 id="vu-cambios"></h2>
+      <button type="button" class="enlace" id="vu-abrir">Ver movimientos</button></div>
+    <button type="button" id="vu-cerrar" aria-label="Cerrar el resumen de cambios">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="m5 5 14 14M5 19 19 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </aside>
+  <!-- La última piedrita que dejó alguien de la familia en una compra (campamento 15B; solo el dueño). -->
+  <p class="pie-ultima" id="pie-ultima" data-p="resumen" hidden><span class="pie-ico" id="pie-ico" aria-hidden="true"></span><span id="pie-txt"></span></p>
 
   <!-- El Diario del Libro (campamento 15A): la portada de lo que pasó, para todos. diario.js la pinta. Va después de «Próxima etapa» (campamento 17). -->
   <section class="diario" id="diario" data-p="resumen" aria-labelledby="t-diario" hidden>
     <header class="dia-cab"><p class="dia-nombre">El Diario del Libro</p><p class="dia-edicion" id="dia-edicion"></p></header>
     <h2 class="dia-titular" id="t-diario"></h2>
     <p class="dia-sub" id="dia-sub"></p>
+    <!-- (502) Las noticias cortas. La gran caída (opcional, solo admin) es información, no una recomendación; se puede ocultar por hoy. -->
+    <div class="dia-noticias" id="dia-noticias">
+      <div class="caida" id="caida" role="status" hidden data-p="resumen">
+        <p id="caida-txt"></p>
+        <button type="button" class="enlace" id="caida-ocultar">Ocultar hoy</button>
+        <p id="caida-ejemplo" hidden></p>
+      </div>
+      <p id="dia-medalla" hidden><b>Vitrina.</b> <button type="button" class="enlace" id="dia-medalla-ver"></button></p>
+      <p id="dia-cielo"><b>Tiempo.</b> <span></span></p>
+    </div>
     <!-- «Escuchar» (campamento 19): el Diario leído con la voz del propio aparato. Solo sale si el aparato tiene una voz en español suya (diario.js). -->
     <div class="dia-mandos">
+    <!-- El Diario sale en portada (titular, una línea y las noticias) y este botón lo abre entero (campamento 17; desde el 502, en todos los tamaños). -->
+    <button type="button" class="dia-abrir" id="dia-abrir" aria-expanded="false" aria-controls="dia-grabado dia-cols"><b id="dia-abrir-t">Leer el Diario de hoy</b><span id="dia-abrir-d"></span></button>
     <button type="button" class="dia-oir" id="dia-oir" aria-pressed="false" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bocina"/></svg><span>Escuchar el Diario</span></button>
     <button type="button" class="dia-oir" id="dia-archivo" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
         <path d="M2 4h20v5H2zM4 9v11h16V9M9 13h6"/>
       </svg>Archivo
     </button>
+    <button type="button" class="dia-oir" id="dia-cartas" aria-expanded="false" aria-controls="capsulas" hidden><i class="pz pz-sobre" aria-hidden="true"></i>Cartas</button>
     </div>
-    <!-- En el teléfono el Diario sale en portada (titular y una línea) y este botón lo abre entero; en tablet y escritorio va siempre abierto (campamento 17). -->
-    <button type="button" class="dia-abrir" id="dia-abrir" aria-expanded="false" aria-controls="dia-grabado dia-cols"><b id="dia-abrir-t">Leer el Diario de hoy</b><span id="dia-abrir-d"></span></button>
     <div class="dia-grabado" id="dia-grabado" role="img" aria-label=""></div>
     <div class="dia-cols" id="dia-cols">
       <section class="dia-bloque" id="dia-hace-b" aria-labelledby="t-dia-hace"><h3 id="t-dia-hace"><i class="pz pz-hace" aria-hidden="true"></i>Hace un año</h3><p class="dia-tal" id="dia-tal" hidden></p><p id="dia-hace"></p><p class="dia-nota" id="dia-nota" hidden><span id="dia-nota-k"></span> <span class="dia-nota-q" id="dia-nota-q"></span></p></section>
@@ -694,27 +750,17 @@
     </div>
   </section>
 
-  <!-- Tus medallas a la vista (campamento 14): las ya ganadas y, apagada, la que sigue. Es un reconocimiento, no una lista de pendientes. -->
-  <section class="res-medallas" id="res-medallas" data-p="resumen" aria-labelledby="t-res-med" hidden>
-    <h2 id="t-res-med" data-libro="Medallas del libro">Tus medallas</h2>
-    <span class="res-med-total" id="res-med-total" aria-hidden="true"></span>
-    <p class="sr" id="res-med-n"></p>
-    <ul class="med-rejilla" id="res-med-lista"></ul>
-    <button type="button" class="secundario sigue" id="res-historia" data-libro="Ver todas las medallas">Ver todas mis medallas</button>
-  </section>
 
+  <!-- (503) «¿Cómo va lo que compré?»: el gráfico, tu promedio y lo que compra un dólar, y tres puertas. El orden es el del documento en todos
+       los tamaños; las columnas salen del ancho del contenedor (styles.css: `@container graf`), sin mudar nada con JS. -->
+  <div class="graf" data-p="graficos"><div class="graf-r">
+  <div class="g-panel">
   <!-- Qué gráfico ver: Precio, Valor, Costo promedio o Sats. Solo salen las vistas con datos; se recuerda la última por dispositivo. -->
-  <div class="rangos vistas" id="vistas" role="group" aria-label="Qué gráfico ver" hidden data-p="graficos">
+  <div class="rangos vistas" id="vistas" role="group" aria-label="Qué gráfico ver" hidden>
     <button type="button" data-vista="precio" aria-pressed="true">Precio</button><button type="button" data-vista="valor" aria-pressed="false">Valor</button><button type="button" data-vista="costo" aria-pressed="false">Costo</button><button type="button" data-vista="sats" aria-pressed="false">Sats</button>
-    <button type="button" id="ob-atajo" aria-haspopup="dialog" aria-label="Abrir observatorio" title="Observatorio">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 10 13-7 3 6-14 5zM6 11l-4 2 1 3 4-2m5-1-4 8m5-9 4 9M15 5l3 5"/></svg>
-    </button>
   </div>
 
-  <!-- (483) Los cuatro gráficos juntos. Solo en una pantalla ancha (styles.css) y cuando hay datos para los cuatro. -->
-  <button type="button" class="secundario" id="vz-abrir" aria-haspopup="dialog" hidden data-p="graficos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h7v6H4zM13.5 4.5h6.5v6h-6.5zM4 13.5h7v6H4zM13.5 13.5h6.5v6h-6.5z"/></svg>Todo de un vistazo</button>
-
-  <section class="mercado" id="mercado" aria-labelledby="t-mercado" data-p="graficos">
+  <section class="mercado" id="mercado" aria-labelledby="t-mercado">
     <div class="sec-cab">
       <h2 id="t-mercado" data-libro="El precio y las compras">El precio y tus compras</h2>
       <div class="rangos" id="rangos" role="group" aria-label="Rango del gráfico">
@@ -746,17 +792,10 @@
       </details>
       <button type="button" class="g-op" id="g-log" aria-pressed="false" hidden>Escala logarítmica</button>
     </div>
-    <!-- Las frases del gráfico van bajo el dibujo (campamento 20): primero se ve el gráfico. El equilibrio y dónde está el precio de hoy
-         frente a tu costo promedio (una barra serena, sin colores de alarma). -->
-    <p class="equilibrio" id="g-equilibrio" hidden></p>
-    <div class="indicador" id="g-indicador" role="img" aria-label="" hidden>
-      <div class="ind-pista"><i class="ind-costo"></i><i class="ind-hoy" id="ind-hoy"></i></div>
-      <p class="ind-eti"><span id="ind-costo-t"></span><span id="ind-hoy-t"></span></p>
-    </div>
   </section>
 
   <!-- Lo que pusiste (neto) frente a lo que vale tu saldo, día a día. Desde 3 compras y con histórico. -->
-  <section class="valor" id="valor" aria-labelledby="t-valor" hidden data-p="graficos">
+  <section class="valor" id="valor" aria-labelledby="t-valor" hidden>
     <div class="sec-cab"><h2 id="t-valor" data-libro="Lo que se puso y lo que vale">Lo que pusiste y lo que vale</h2></div>
     <p class="lectura" id="v-lectura"></p>
     <p class="sr" id="v-sr" aria-live="polite"></p>
@@ -766,7 +805,7 @@
   </section>
 
   <!-- Cómo ha ido cambiando tu costo promedio con cada compra (desde 3 compras). -->
-  <section class="valor" id="costo-prom" aria-labelledby="t-costo" hidden data-p="graficos">
+  <section class="valor" id="costo-prom" aria-labelledby="t-costo" hidden>
     <div class="sec-cab"><h2 id="t-costo" data-libro="Cómo cambia el costo promedio">Cómo cambia tu costo promedio</h2></div>
     <p class="lectura fija" id="c-lectura"></p>
     <p class="sr" id="c-sr" aria-live="polite"></p>
@@ -775,25 +814,42 @@
   </section>
 
   <!-- La escalera de tus sats: sube con cada compra y baja con cada venta (desde 2 movimientos). -->
-  <section class="valor" id="sats-acum" aria-labelledby="t-sats" hidden data-p="graficos">
+  <section class="valor" id="sats-acum" aria-labelledby="t-sats" hidden>
     <div class="sec-cab"><h2 id="t-sats" data-libro="Los sats, compra a compra">Tus sats, compra a compra</h2></div>
     <p class="lectura fija" id="s-lectura"></p>
     <p class="sr" id="s-sr" aria-live="polite"></p>
     <div class="lienzo" id="s-lienzo" tabindex="0" role="img" aria-label="Tus sats acumulados con cada compra. Usa las flechas para recorrerlo." data-libro-aria="Los sats del libro, acumulados con cada compra. Usa las flechas para recorrerlo."></div>
   </section>
 
-  <button id="ob-abrir" class="ob-abrir" type="button" data-p="graficos" aria-haspopup="dialog">
-    <span id="ob-portada" aria-hidden="true"></span>
-    <span><strong>Observatorio</strong><span>Informes, actividad y simulador DCA</span></span>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-  </button>
+  <!-- (483) Los cuatro gráficos juntos. Solo en una pantalla ancha (styles.css) y cuando hay datos para los cuatro. -->
+  <button type="button" class="secundario" id="vz-abrir" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h7v6H4zM13.5 4.5h6.5v6h-6.5zM4 13.5h7v6H4zM13.5 13.5h6.5v6h-6.5z"/></svg>Todo de un vistazo</button>
+  </div>
 
-  <!-- Sats por dólar: cuántos sats compra $1 hoy y cómo ha cambiado en el último mes. Solo informa. Va después de los gráficos, junto a
-       «Mejor y peor precio» (campamento 20: en la pestaña Gráficos lo primero es el selector y el gráfico). -->
-  <section class="spd" id="spd" aria-labelledby="t-spd" hidden data-p="graficos">
+  <!-- (503 · idea 77) Tu promedio, compra por compra, entre la más baja y la más alta. Lo dibuja promedio.js. -->
+  <section class="prom" id="rep-ext" aria-labelledby="ext-titulo" hidden>
+    <h2 id="ext-titulo" data-libro="Cómo se formó el promedio">Cómo se formó tu promedio</h2>
+    <p class="pm-lectura" id="pm-lectura"></p>
+    <div class="pm-cuerpo">
+      <div class="pm-dibujo" id="pm-dibujo">
+        <div class="pm-lamina" id="pm-lamina" aria-hidden="true"></div>
+        <input id="pm-paso" type="range" min="1" max="1" step="1" value="1" aria-label="El costo promedio, compra por compra">
+      </div>
+      <div class="pm-mando">
+        <button type="button" class="secundario" id="pm-ver"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg><span>Ver cómo se forma</span></button>
+        <p class="pm-clave" aria-hidden="true"><span class="pm-k-c">Cada compra</span><span class="pm-k-p">Costo promedio</span><span class="pm-k-h" id="pm-hoy-t"></span></p>
+      </div>
+      <div class="extremos" id="extremos"></div>
+    </div>
+    <p class="equilibrio" id="g-equilibrio" hidden></p>
+  </section>
+
+  <section class="dolar" id="dolar" aria-labelledby="t-dolar">
+    <h2 id="t-dolar">Lo que compra un dólar</h2>
+  <!-- Sats por dólar: cuántos sats compra $1 hoy y cómo ha cambiado en el último mes. Solo informa. Es la primera mitad de «Lo que compra un dólar» (503). -->
+  <section class="spd" id="spd" aria-labelledby="t-spd" hidden>
     <div class="spd-cab">
       <div>
-        <h2 class="spd-k" id="t-spd">Sats por dólar</h2>
+        <h3 class="spd-k" id="t-spd">Sats por dólar</h3>
         <p class="spd-v"><b id="spd-v">—</b> <span>sats</span></p>
       </div>
       <div class="spd-dato"><b id="spd-dato"></b><span id="spd-cuando"></span></div>
@@ -816,8 +872,9 @@
     </div>
   </section>
 
-  <section class="mv" id="mercado-valle" aria-labelledby="mv-titulo" hidden data-p="graficos">
-    <h2 id="mv-titulo">El mercado del valle</h2>
+  <details class="mv-pliega" id="mercado-valle" hidden>
+    <summary><span id="mv-titulo">Comparar dos meses</span><span id="mv-resumen"></span></summary>
+    <div class="mv">
     <div class="mv-arte" id="mv-arte" aria-hidden="true"></div>
     <div class="mv-cuenta">
       <div class="mv-monto" role="group" aria-label="Presupuesto de comparación">
@@ -841,62 +898,65 @@
       </div>
       <p class="sr" role="status" id="mv-anuncio"></p>
     </div>
+    </div>
+  </details>
   </section>
 
-  <section class="reportes" id="reportes" aria-labelledby="t-rep" hidden>
-    <h2 class="sr" id="t-rep">Reportes</h2>
-    <article class="rep rep-const" data-p="resumen">
-      <h3 id="t-constancia" tabindex="-1">Constancia</h3>
-      <div class="const-cab">
-        <p class="const-cifra"><b id="const-racha"></b><span id="const-unidad"></span></p>
-        <div id="const-mirador" aria-hidden="true"></div>
-      </div>
-      <button type="button" id="const-estrella" aria-controls="dh-galeria" aria-label="Ver esta semana en Constelación">
-          <i class="pz pz-estrella" aria-hidden="true"></i>
-      </button>
-      <button type="button" id="const-postal" title="Guardar postal del mirador" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/>
-            <circle cx="12" cy="13" r="4"/><path d="M18 10h1"/>
-          </svg>
-          <span class="sr">Guardar postal del mirador</span>
-      </button>
-      <p class="rep-txt" id="const-txt" hidden></p>
-      <div class="const-periodo">
-        <span id="const-rango"></span>
-        <span id="const-cuenta"></span>
-      </div>
-      <div class="semanas" id="semanas" tabindex="0" role="slider" aria-label="Semana" aria-valuemin="1" aria-valuenow="1" aria-valuemax="1" aria-controls="sem-det"></div>
-      <div class="const-ficha">
-        <button type="button" class="const-flecha" id="sem-ant" aria-label="Semana anterior" aria-controls="semanas"></button>
-        <p id="sem-det" class="const-dato"></p>
-        <button type="button" class="const-flecha" id="sem-sig" aria-label="Semana siguiente" aria-controls="semanas"></button>
-        <button type="button" id="sem-abrir" hidden>Ver compras<span class="sr"> de la semana</span></button>
-      </div>
-      <div id="const-hito" role="group" aria-label="Progreso de las medallas"></div>
+    <article class="rep rep-ganancia" id="rep-ganancia" aria-labelledby="t-ganancia" hidden>
+      <h3 id="t-ganancia">Resultado</h3>
+      <dl class="gan-lista">
+        <div class="gan-total"><dt><span id="gan-tipo"></span>
+          <i class="gan-escriba" aria-hidden="true"></i>
+        </dt><dd id="gan-total"></dd></div>
+        <div class="gan-parte"><dt>Ventas y gastos <small data-libro="lo que ya se vendió">lo que ya vendiste</small></dt><dd id="gan-real"></dd></div>
+        <div class="gan-parte"><dt>Cambio de valor <small data-libro="lo que el libro aún tiene">lo que aún tienes</small></dt><dd id="gan-noreal"></dd></div>
+      </dl>
+      <dl class="gan-base">
+        <div><dt>Costo del saldo</dt><dd id="gan-inv"></dd></div>
+        <div><dt>Valor actual</dt><dd id="gan-valor"></dd></div>
+      </dl>
+      <p class="gan-aviso" id="gan-aviso" hidden></p>
+      <details class="gan-ayuda">
+        <summary>Cómo se calcula</summary>
+        <p>El resultado suma dos partes. La realizada resta el costo de los sats vendidos al importe recibido. Un gasto cuenta como venta.</p>
+        <p>La parte sin realizar compara el valor del saldo con su costo promedio ponderado. Las dos barras parten del centro y usan la misma escala.</p>
+        <p>Sin impuestos. El redondeo se hace al mostrar cada cifra.</p>
+      </details>
     </article>
-    <article class="rep rep-curiosas" id="rep-curiosas" data-p="ninguna">
-      <h3>Cifras curiosas</h3>
-      <ul class="curiosas" id="curiosas"></ul>
-    </article>
-    <article class="rep rep-hitos" data-p="ninguna">
-      <h3>Etapas</h3>
-      <ol class="hitos" id="hitos"></ol>
-    </article>
-    <article class="rep rep-ext" id="rep-ext" aria-labelledby="ext-titulo" data-p="graficos">
-      <h3 id="ext-titulo">Precio de BTC al comprar</h3>
-      <div id="ext-escala" hidden>
-        <div class="ext-ley"><b id="ext-cotizacion"></b><span id="ext-lugar"></span></div>
-        <div class="ext-regla" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <!-- Tres puertas iguales. Las dos primeras abren su tarjeta aquí debajo (pestanas.js: abrirPuerta); la tercera, el Observatorio. -->
+  <div class="puertas" id="puertas">
+    <button type="button" class="puerta" id="pu-anios" aria-expanded="false" aria-controls="rep-anios" hidden>
+      <span class="pu-foto pu-anios" aria-hidden="true"></span>
+      <span><strong>Año por año</strong><span id="pu-anios-t"></span></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+    <button type="button" class="puerta" id="pu-red" aria-expanded="false" aria-controls="red" hidden>
+      <span class="pu-foto pu-red" aria-hidden="true"></span>
+      <span><strong>La red</strong><span id="pu-red-t"></span></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+  <button id="ob-abrir" class="puerta ob-abrir" type="button" aria-haspopup="dialog">
+    <span id="ob-portada" aria-hidden="true"></span>
+    <span><strong>Observatorio</strong><span>Informes, actividad y simulador</span></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+  </div>
+    <article class="rep rep-anios" id="rep-anios" tabindex="-1" data-cerrada aria-labelledby="t-anios" hidden>
+      <div class="an-unidad">
+        <h3 id="t-anios">Año por año</h3>
+        <div role="group" aria-label="Unidad de los importes">
+          <button type="button" id="an-usd" aria-pressed="true">USD</button>
+          <button type="button" id="an-sats" aria-pressed="false">Sats</button>
+        </div>
       </div>
-      <div class="extremos" id="extremos"></div>
+      <div id="anios"></div>
     </article>
-  </section>
 
   <!-- (Campamento 60) «Pulso de la red»: el nodo de la casa (red.js). Es la campana del pueblo y su color es el bronce. Solo existe si hay nodo
        (`MEMPOOL_URL`): sin él la sección sigue escondida. Informa y no opina: ni adjetivos ni colores sobre las comisiones o el ritmo, las
        fechas siempre «aprox.». El resumen de la emisión se despliega al pedirlo. Sin conexión, un renglón en voz baja (#red-vacia). -->
-  <section class="red" id="red" tabindex="-1" aria-labelledby="t-red" hidden data-p="graficos">
+  <section class="red" id="red" data-cerrada tabindex="-1" aria-labelledby="t-red" hidden>
     <div class="red-cab">
       <div><h2 id="t-red">Pulso de la red</h2><p class="red-fuente" data-libro="desde el nodo del libro">desde tu nodo</p></div>
       <p class="red-estado" id="red-estado" hidden></p>
@@ -1027,7 +1087,21 @@
     </details>
     <p class="red-hoy" id="red-hoy" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-campanario"/></svg><span id="red-hoy-t"></span></p>
   </section>
-  <p class="red vacia" id="red-vacia" tabindex="-1" hidden data-p="graficos"><b>Pulso de la red.</b> <span id="red-vacia-t"></span></p>
+  <p class="red vacia" id="red-vacia" tabindex="-1" hidden><b>Pulso de la red.</b> <span id="red-vacia-t"></span></p>
+  </div></div>
+
+  <section class="reportes" id="reportes" aria-labelledby="t-rep" data-p="ninguna" hidden>
+    <h2 class="sr" id="t-rep">Reportes</h2>
+    <article class="rep rep-curiosas" id="rep-curiosas" data-p="ninguna">
+      <h3>Cifras curiosas</h3>
+      <ul class="curiosas" id="curiosas"></ul>
+    </article>
+    <article class="rep rep-hitos" data-p="ninguna">
+      <h3>Etapas</h3>
+      <ol class="hitos" id="hitos"></ol>
+    </article>
+  </section>
+
   </div>
 
   <div class="col-lateral">
@@ -1035,13 +1109,6 @@
        pestañas, un solo conjunto); ahí se lee «Anotar» y el nombre accesible sigue siendo «Anotar compra». En escritorio por pestañas se muda al
        final de la barra (campamento 62, `#barra`); en escritorio «todo junto», va aquí, pegajoso. -->
   <button class="anotar" type="button" id="anotar"><svg class="an-mas" aria-hidden="true" focusable="false"><use href="#i-sumar"/></svg><span class="an-txt"><span class="an-t">Anotar</span><span class="an-c"> compra</span></span></button>
-
-  <!-- (Campamento 492) La bodega: una repisa por mes y un saquito por compra. En el monitor es un mueble al lado de la lista; en el teléfono, sus
-       repisas se deslizan. La llena `bodega.js`; ordenada por monto o sin compras, no sale. -->
-  <section class="bodega" id="bodega" aria-label="La bodega: cada compra es un saquito, y su tamaño, los sats que juntó" hidden data-p="movimientos">
-    <p class="bo-rotulo" id="bo-rotulo" aria-hidden="true">La bodega</p>
-    <div class="bo-via" id="bo-via"></div>
-  </section>
 
   <section class="compras" id="compras" aria-labelledby="t-compras" data-p="movimientos">
     <button class="enlace" id="periodo-volver" type="button" hidden></button>
@@ -1058,20 +1125,22 @@
       </div>
     </div>
     <!-- Buscar, filtrar y ordenar (sale cuando hay más movimientos de los que caben en la primera pantalla). Solo cambia lo que se ve en la lista: los totales son siempre los de todo.
-         (Campamento 63) En una fila: en el teléfono, el buscador y «Filtros», que abre los tipos y «Fechas y orden» (y dice qué filtro hay:
-         «Filtros: compras»); donde caben (la lista de escritorio), todo en la misma fila y sin «Filtros». «Fechas y orden» abre su panel debajo. -->
+         (Campamento 505) A la vista, el buscador y los tres filtros de siempre; «Más» abre debajo los demás tipos, las fechas y el orden, y dice
+         qué hay puesto ahí dentro: «Más: ventas». -->
     <div class="l-ctl" id="l-ctl" hidden>
       <div class="l-fila">
         <label class="l-busca"><span class="sr" data-libro="Buscar en los movimientos">Buscar en tus movimientos</span><input type="search" id="l-buscar" placeholder="Nota, mes o monto…" autocomplete="off" autocapitalize="none" enterkeyhint="search"></label>
-        <button type="button" class="l-filtros" id="l-filtros" aria-expanded="false" aria-controls="l-filtrar">Filtros</button>
-        <div class="l-filtrar" id="l-filtrar">
+        <div class="l-filtrar">
           <div class="l-chips" id="l-chips" role="group" aria-label="Filtrar por tipo">
-            <button type="button" data-f="todos" aria-pressed="true">Todo</button><button type="button" data-f="compra" aria-pressed="false">Compras</button><button type="button" data-f="venta" aria-pressed="false">Ventas</button><button type="button" data-f="traslado" aria-pressed="false">Traslados</button><button type="button" data-f="extra" aria-pressed="false">Extra</button><button type="button" data-f="txid" aria-pressed="false">Con TXID</button>
+            <button type="button" data-f="todos" aria-pressed="true">Todo</button><button type="button" data-f="compra" aria-pressed="false">Compras</button><button type="button" data-f="traslado" aria-pressed="false">Traslados</button>
           </div>
-          <button type="button" class="enlace l-mas" id="l-mas" aria-expanded="false" aria-controls="l-mas-c">Fechas y orden</button>
+          <button type="button" class="l-mas" id="l-mas" aria-expanded="false" aria-controls="l-mas-c">Más</button>
         </div>
       </div>
-      <div class="l-mas-c" id="l-mas-c" role="group" aria-label="Fechas y orden" hidden>
+      <div class="l-mas-c" id="l-mas-c" role="group" aria-label="Más filtros y orden" hidden>
+        <div class="l-chips l-otros" role="group" aria-label="Otros tipos">
+          <button type="button" data-f="venta" aria-pressed="false">Ventas</button><button type="button" data-f="extra" aria-pressed="false">Extra</button><button type="button" data-f="txid" aria-pressed="false">Con TXID</button>
+        </div>
         <label>Desde <input type="date" id="l-desde"></label>
         <label>Hasta <input type="date" id="l-hasta"></label>
         <label id="l-etq-l" hidden>Etiqueta <select id="l-etq"><option value="">Todas</option></select></label>
@@ -1090,17 +1159,21 @@
     <p class="l-col" aria-hidden="true"><span>BTC <span id="l-col" aria-hidden="true" hidden>desde entonces</span></span></p>
     <button type="button" class="secundario ver-todas" id="ver-antes" hidden></button>
     <ul class="lista" id="lista"><li class="vacio">Cargando compras…</li></ul>
-    <button type="button" class="secundario ver-todas" id="ver-todas" hidden></button>
-    <button type="button" class="enlace l-baul" id="l-baul" aria-haspopup="dialog" hidden>El baúl de lo anulado</button>
+    <div class="l-pie">
+      <button type="button" class="secundario ver-todas" id="ver-todas" hidden></button>
+      <button type="button" class="enlace l-baul" id="l-baul" aria-haspopup="dialog" hidden>El baúl de lo anulado</button>
+    </div>
   </section>
 
   <!-- Dónde están tus sats: lo trasladado a tu wallet frente al saldo total. La ven todos cuando hay traslados;
        el admin, además, ve una pista para anotar el primero. -->
-  <section class="ubicacion" id="ubicacion" aria-labelledby="t-ubic" hidden data-p="resumen">
+  <section class="ubicacion" id="ubicacion" aria-labelledby="t-ubic" hidden data-p="movimientos">
     <h2 id="t-ubic" data-libro="Dónde están los sats">Dónde están tus sats</h2>
     <p class="ub-pista" id="ub-incompleta" role="status" hidden>Faltan los traslados para calcular el saldo de cada wallet.</p>
     <div id="ub-datos" hidden>
-      <div class="rueda ub-dona" id="ub-dona" role="img" aria-label=""><svg id="ub-dona-svg"></svg><span class="an-centro"><b id="ub-pct"></b><small>wallet</small></span></div>
+      <!-- (Campamento 505) Las dos casitas: la de la familia, con su cofre, y la tienda del exchange. El cartero descansa donde dejó el último
+           traslado y, al anotar otro, lleva el saquito de una a otra. -->
+      <div class="ub-casitas" id="ub-casitas" role="img" aria-label=""><span class="ub-correo" id="ub-correo" aria-hidden="true"><i></i></span></div>
       <dl class="ub-lista">
         <div><dt><button type="button" class="enlace ub-ver" id="ub-w-b" data-wallet="0"><i class="ub-w" aria-hidden="true"></i> <span id="ub-w-t">En tu wallet</span></button></dt><dd id="ub-w"></dd></div>
         <div><dt><i class="ub-e" aria-hidden="true"></i> En el exchange</dt><dd id="ub-e"></dd></div>
@@ -1118,63 +1191,15 @@
     </aside>
   </section>
 
-  <!-- Cartas para el futuro (campamento 15A): selladas hasta su fecha o su etapa. El texto de una carta sellada nunca llega a la página. -->
-  <section class="capsulas" id="capsulas" data-p="resumen" aria-labelledby="t-capsulas" hidden>
-    <div class="sec-cab"><h2 id="t-capsulas">Cartas para el futuro</h2><button type="button" class="enlace" id="cap-nueva" aria-label="Escribir una carta" hidden>Escribir<span> una carta</span></button></div>
-    <p class="cap-pista" id="cap-pista" hidden><span>Escribe una carta que se abra sola en una fecha o al llegar a una etapa. Toda la familia podrá leerla cuando llegue el momento.</span></p>
-    <ul class="cap-lista" id="cap-lista"></ul>
+  <!-- (Campamento 492) La bodega: una repisa por mes y un saquito por compra. En el monitor es un mueble al lado de la lista; en el teléfono, sus
+       repisas se deslizan. La llena `bodega.js`; ordenada por monto o sin compras, no sale. -->
+  <section class="bodega" id="bodega" aria-label="La bodega: cada compra es un saquito, y su tamaño, los sats que juntó" hidden data-p="movimientos">
+    <p class="bo-rotulo" id="bo-rotulo" aria-hidden="true">La bodega</p>
+    <div class="bo-via" id="bo-via"></div>
   </section>
 
-  <section class="comienzo" id="comienzo" aria-labelledby="t-comienzo" hidden data-p="resumen">
-    <div class="com-ficha">
-      <div class="com-cab">
-        <div>
-          <p class="com-k">Siguiente paso</p>
-          <h2 id="t-comienzo"></h2>
-          <p class="com-txt" id="com-txt"></p>
-        </div>
-        <i class="pz pz-mapa" id="com-mapa" aria-hidden="true"></i>
-      </div>
-      <ul class="com-datos">
-        <li><span id="com-aporte"></span><b id="com-cantidad"></b><small id="com-estimacion"></small></li>
-        <li><span>Racha</span><b id="com-racha"></b><small id="com-racha-sub"></small></li>
-      </ul>
-      <button type="button" class="secundario" id="com-anotar">Anotar la siguiente compra</button>
-    </div>
-  </section>
 
-    <article class="rep rep-ganancia" id="rep-ganancia" aria-labelledby="t-ganancia" hidden data-p="resumen">
-      <h3 id="t-ganancia">Resultado</h3>
-      <dl class="gan-lista">
-        <div class="gan-total"><dt><span id="gan-tipo"></span>
-          <i class="gan-escriba" aria-hidden="true"></i>
-        </dt><dd id="gan-total"></dd></div>
-        <div class="gan-parte"><dt>Ventas y gastos <small data-libro="lo que ya se vendió">lo que ya vendiste</small></dt><dd id="gan-real"></dd></div>
-        <div class="gan-parte"><dt>Cambio de valor <small data-libro="lo que el libro aún tiene">lo que aún tienes</small></dt><dd id="gan-noreal"></dd></div>
-      </dl>
-      <dl class="gan-base">
-        <div><dt>Costo del saldo</dt><dd id="gan-inv"></dd></div>
-        <div><dt>Valor actual</dt><dd id="gan-valor"></dd></div>
-      </dl>
-      <p class="gan-aviso" id="gan-aviso" hidden></p>
-      <details class="gan-ayuda">
-        <summary>Cómo se calcula</summary>
-        <p>El resultado suma dos partes. La realizada resta el costo de los sats vendidos al importe recibido. Un gasto cuenta como venta.</p>
-        <p>La parte sin realizar compara el valor del saldo con su costo promedio ponderado. Las dos barras parten del centro y usan la misma escala.</p>
-        <p>Sin impuestos. El redondeo se hace al mostrar cada cifra.</p>
-      </details>
-    </article>
 
-    <article class="rep rep-anios" id="rep-anios" aria-labelledby="t-anios" hidden data-p="graficos">
-      <div class="an-unidad">
-        <h3 id="t-anios">Año por año</h3>
-        <div role="group" aria-label="Unidad de los importes">
-          <button type="button" id="an-usd" aria-pressed="true">USD</button>
-          <button type="button" id="an-sats" aria-pressed="false">Sats</button>
-        </div>
-      </div>
-      <div id="anios"></div>
-    </article>
   </div>
 
   <!-- Tu historia (antes dentro de «Tu cuenta»): una pestaña de la página. historia.js la pinta. -->
@@ -1182,80 +1207,97 @@
     <h2 id="t-historia" tabindex="-1" data-libro="La historia del libro">Tu historia</h2>
     <p class="vacio con-ilu" id="dh-vacio" hidden></p>
     <div id="dh-cuerpo">
-      <!-- (485) El libro que se abre: los recuerdos, uno por página. Lo monta libro-abierto.js al llegar. -->
-      <section id="dh-memoria" aria-labelledby="rv-t" hidden>
-        <div class="rv-cab"><h3 id="rv-t">Recuerdos del valle</h3><span class="rv-cuenta"></span></div>
-        <div class="rv-paisaje"></div>
-        <div class="rv-ficha">
-          <div class="rv-fecha">
-            <button type="button" data-anterior class="dh-paso ant" aria-label="Recuerdo anterior"></button>
-            <div aria-live="polite" aria-atomic="true">
-              <time></time><h4 class="rv-titulo"></h4>
+      <!-- 504 · Un solo libro, año por año: a un lado se abre la página del recuerdo (libro-abierto.js); al otro, el año con sus cifras y todos sus
+           recuerdos (recuerdos.js). Debajo, un cerro por año para pasar de uno a otro, y tres pliegues: los meses, el pasaporte y el camino entero. -->
+      <section class="dh-portada" id="dh-portada" aria-labelledby="dh-album-t">
+        <div class="lbr">
+          <div id="dh-memoria" role="group" aria-label="El recuerdo abierto" hidden>
+            <div class="rv-paisaje"></div>
+            <div class="rv-ficha">
+              <button type="button" data-anterior class="dh-paso ant" aria-label="Recuerdo anterior"></button>
+              <div class="rv-dice" aria-live="polite" aria-atomic="true">
+                <p class="rv-cuando"><time></time> <span class="rv-cuenta"></span></p><h3 class="rv-titulo"></h3>
+                <p class="rv-pie"></p>
+              </div>
+              <button type="button" data-siguiente class="dh-paso sig" aria-label="Recuerdo siguiente"></button>
+              <button type="button" class="secundario" data-abrir>Ver en el camino</button>
             </div>
-            <button type="button" data-siguiente class="dh-paso sig" aria-label="Recuerdo siguiente"></button>
           </div>
-          <p class="rv-pie"></p>
-          <div class="rv-rail">
-            <div class="rv-hitos" aria-hidden="true"></div>
-            <input type="range" min="1" max="1" value="1" step="1" aria-label="Recorrer los recuerdos">
-          </div>
-          <button type="button" data-abrir>
-            <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V3h16v18l-4-3-4 3-4-3-4 3ZM8 8h8m-8 5h6"/></svg>
-            <span>Ver en la línea</span>
-          </button>
-        </div>
-      </section>
-      <!-- (Campamento 68) El libro en cifras: cuatro datos del camino (desde cuándo, compras, semanas con compra y medallas), en una cinta. -->
-      <div class="dh-portada" id="dh-portada">
-      <section id="dh-album" class="dh-album" aria-labelledby="dh-album-t" hidden>
-        <div id="dh-postal" class="dh-postal" aria-hidden="true"></div>
-        <div class="dh-hoja">
-          <header>
-            <div>
-              <h3 id="dh-album-t">Álbum del valle</h3>
-              <p id="dh-anio"></p>
+          <div id="dh-album" class="dh-album" hidden>
+            <header>
+              <div>
+                <h3 id="dh-album-t"><span data-libro="El libro de">Tu libro de</span> <span id="dh-anio"></span></h3>
+                <p id="dh-balance" role="status" aria-atomic="true"></p>
+              </div>
+              <div class="dh-pasos" id="dh-hojear" role="group" aria-label="Cambiar de año">
+                <button type="button" class="dh-paso ant" id="dh-previo" aria-label="Año anterior"></button>
+                <button type="button" class="dh-paso sig" id="dh-proximo" aria-label="Año siguiente"></button>
+              </div>
+            </header>
+            <dl class="dh-cifras" id="dh-cifras">
+              <div><dt>Desde</dt><dd><b id="dh-c-desde"></b><small id="dh-c-tiempo"></small></dd></div>
+              <div><dt>Compras</dt><dd><b id="dh-c-compras"></b><small id="dh-c-ritmo"></small></dd></div>
+              <div><dt>Semanas</dt><dd><b id="dh-c-semanas"></b><small id="dh-c-racha"></small></dd></div>
+            </dl>
+            <div id="dh-indice" role="group" aria-label="Recuerdos del año"></div>
+            <div class="dh-acciones">
+              <button class="secundario" type="button" id="dh-anuario" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-libro"/></svg>Anuario</button>
+              <button class="secundario" type="button" id="dh-fiestas" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-campanario"/></svg>Almanaque</button>
             </div>
-            <div class="dh-pasos" id="dh-hojear" role="group" aria-label="Cambiar de año">
-              <button type="button" class="dh-paso ant" id="dh-previo" aria-label="Año anterior"></button>
-              <button type="button" class="dh-paso sig" id="dh-proximo" aria-label="Año siguiente"></button>
-            </div>
-          </header>
-          <p id="dh-balance" role="status" aria-atomic="true"></p>
-          <div id="dh-recuerdos" class="dh-recuerdos">
-            <label class="sr" for="dh-fecha">Días de compra</label>
-            <select id="dh-fecha"></select>
-            <button type="button" id="dh-revivir" class="secundario" aria-label="Ver ese día"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg><span>Ver ese día</span></button>
-          </div>
-          <div class="dh-acciones">
-            <button class="enlace" type="button" id="dh-cambiar-oso" aria-haspopup="dialog"><span id="dh-cara" aria-hidden="true"></span>Elegir oso</button>
-            <button class="enlace" type="button" id="dh-fiestas" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-campanario"/></svg>Almanaque</button>
-            <button class="enlace" type="button" id="dh-anuario" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-libro"/></svg>Anuario</button>
           </div>
         </div>
-        <details class="dh-bosque" id="dh-bosque">
-          <summary>
-            <i class="dh-pino" aria-hidden="true"></i>
-            <span id="dh-bosque-t">El bosque del año</span>
-          </summary>
-          <div class="dh-mirador">
-            <p id="dh-bosque-d">Cada pino crece con los sats del mes. Tócalo para ver la última compra.</p>
-            <button type="button" id="dh-estaciones" class="enlace" aria-haspopup="dialog">Cuatro estaciones</button>
-            <button type="button" id="dh-comparar" class="secundario" aria-haspopup="dialog" hidden>Comparar años</button>
-          </div>
-          <div id="dh-pinos" role="group" aria-labelledby="dh-bosque-t" aria-describedby="dh-bosque-d"></div>
-          <p id="dh-mes" role="status" aria-atomic="true"></p>
-        </details>
+        <!-- La cordillera de los años: un cerro por año, tan alto como los sats que se sumaron ese año. Cada uno abre su año. -->
+        <p class="dh-cord-k" id="dh-cord-k" aria-hidden="true">Sats sumados cada año</p>
+        <div class="dh-cordillera" id="dh-cordillera" role="group" aria-label="Sats sumados cada año"></div>
+        <!-- Los pliegues, cada uno con su cuenta (campamento 20). Se recuerda cuáles abriste (por dispositivo). -->
+        <div id="dh-v-linea">
+          <details class="dh-sec dh-bosque" id="dh-bosque" data-sec="bosque">
+            <summary><h3 class="dh-sec-t"><i class="dh-pino" aria-hidden="true"></i><span id="dh-bosque-t">El bosque del año</span></h3> <span class="dh-n" id="dh-n-bosque"></span></summary>
+            <div class="dh-mes-a-mes">
+              <div id="dh-postal" class="dh-postal" aria-hidden="true"></div>
+              <div class="dh-hoja">
+                <div id="dh-recuerdos" class="dh-recuerdos">
+                  <label for="dh-fecha">Días de compra</label>
+                  <select id="dh-fecha"></select>
+                  <button type="button" id="dh-revivir" class="secundario" aria-label="Ver ese día"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg><span>Ver ese día</span></button>
+                </div>
+                <p id="dh-bosque-d">Cada pino crece con los sats del mes. Tócalo para ver la última compra.</p>
+                <div id="dh-pinos" role="group" aria-labelledby="dh-bosque-t" aria-describedby="dh-bosque-d"></div>
+                <p id="dh-mes" role="status" aria-atomic="true"></p>
+                <div class="dh-mirador">
+                  <button class="enlace" type="button" id="dh-cambiar-oso" aria-haspopup="dialog"><span id="dh-cara" aria-hidden="true"></span>Elegir oso</button>
+                  <button type="button" id="dh-estaciones" class="enlace" aria-haspopup="dialog">Cuatro estaciones</button>
+                  <button type="button" id="dh-comparar" class="enlace" aria-haspopup="dialog" hidden>Comparar años</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="dh-sec" id="dh-pas-caja" data-sec="pasaporte" hidden>
+            <summary><h3 class="dh-sec-t" data-emblema="pasaporte">Pasaporte de semanas</h3> <span class="dh-n" id="dh-n-pasaporte"></span></summary>
+            <p class="dh-pas-txt" id="dh-pas-txt"></p>
+            <div id="pas-nav">
+              <div class="dh-pasos" role="group" aria-label="Trimestre del pasaporte">
+                <button type="button" class="dh-paso ant" id="pas-ant" aria-label="Trimestre anterior con sellos"></button>
+                <select id="pas-periodo" aria-label="Ver trimestre"></select>
+                <button type="button" class="dh-paso sig" id="pas-sig" aria-label="Trimestre siguiente con sellos"></button>
+              </div>
+              <span id="pas-cuenta" role="status"></span>
+            </div>
+            <ul class="pasaporte" id="dh-pasaporte"></ul>
+            <button type="button" class="enlace" id="dh-pas-mas" hidden>Ver más</button>
+          </details>
+          <details class="dh-sec" id="dh-sec-linea" data-sec="linea">
+            <summary><h3 class="dh-sec-t" data-emblema="linea"><span data-libro="Cómo llegó el libro hasta aquí">Cómo llegaste hasta aquí</span></h3> <span class="dh-n" id="dh-n-linea"></span></summary>
+            <div id="dh-filtros" hidden>
+              <label for="dh-momentos">Mostrar</label>
+              <select id="dh-momentos"></select>
+              <span id="dh-encontrados" role="status"></span>
+            </div>
+            <button type="button" class="enlace" id="dh-recuerdo" aria-haspopup="dialog"><span>Ver el valle de aquel día</span><i aria-hidden="true"></i></button>
+            <ol class="historia" id="dh-linea"></ol>
+          </details>
+        </div>
       </section>
-      <dl class="dh-cifras" id="dh-cifras">
-        <div><dt>Desde</dt><dd><b id="dh-c-desde"></b><small id="dh-c-tiempo"></small></dd></div>
-        <div><dt>Compras</dt><dd><b id="dh-c-compras"></b><small id="dh-c-ritmo"></small></dd></div>
-        <div><dt>Semanas con compra</dt><dd><b id="dh-c-semanas"></b><small id="dh-c-racha"></small></dd></div>
-        <div><dt>Medallas</dt><dd><b id="dh-c-medallas"></b><small id="dh-c-sellos"></small></dd></div>
-      </dl>
-      <!-- La cordillera de los años: un pico por año, tan alto como los sats que se sumaron ese año; el de este año, en naranja. -->
-      <p class="dh-cord-k" id="dh-cord-k" aria-hidden="true">Sats sumados cada año</p>
-      <div class="dh-cordillera" id="dh-cordillera" role="img" aria-label=""></div>
-      </div>
       <!-- (487) La vitrina: las medallas y los sellos, a la vista, y al lado el taller donde se talla la próxima (vitrina.js). -->
       <section class="vitrina" id="dh-vitrina" aria-labelledby="t-vitrina">
         <header><h3 id="t-vitrina">La vitrina</h3><p id="vi-cuenta"></p></header>
@@ -1269,50 +1311,35 @@
           <div class="vi-elige" id="vi-elige" role="group" aria-label="Qué medalla ver en el taller"></div>
         </section>
       </section>
-      <!-- 488 · Lo que se mira: el dibujo de hoy, la película, el mismo lugar y las fotos. En el monitor, en dos columnas. -->
+      <!-- 504 · La sala de cuadros: tres marcos iguales (cuatro con el valle en 3D) y, debajo, los demás dibujos de tu historia: al tocar uno se abre
+           ahí mismo, y al volver a tocarlo se guarda. Al final, lo que se puede llevar uno. -->
+      <section id="dh-galeria" aria-labelledby="dh-galeria-t">
+      <h3 id="dh-galeria-t">La sala de cuadros</h3>
       <div class="dh-mira">
       <!-- El objeto de hoy (campamento 20): uno de los dibujos, el mismo todo el día, entre los que ya se ven bien con los datos
            (lib.objetoDeHoy). Es una portada: el dibujo no se toca aquí; «Verlo de cerca» lo abre abajo, en el selector. -->
       <article class="dh-hoy" id="dh-hoy" aria-labelledby="dh-hoy-t" hidden>
         <div class="dh-lienzo dh-hoy-lienzo" id="dh-hoy-lienzo" role="img" aria-labelledby="dh-hoy-desc"></div>
-        <div class="dh-hoy-txt">
-          <p class="dh-hoy-k">El dibujo de hoy</p>
-          <h3 id="dh-hoy-t"></h3>
-          <p class="dh-hoy-desc" id="dh-hoy-desc"></p>
-          <button type="button" class="secundario sigue" id="dh-hoy-ver">Verlo de cerca</button>
-        </div>
+        <h4><span class="dh-hoy-k">El cuadro de hoy:</span> <span id="dh-hoy-t"></span></h4>
+        <p id="dh-hoy-desc"></p>
+        <button type="button" class="secundario" id="dh-hoy-ver">Verlo de cerca</button>
       </article>
       <!-- La película del ascenso (campamento 23): el camino del libro, de la primera compra a hoy, sobre la montaña de hoy. -->
       <section class="dh-peli" id="dh-peli" aria-labelledby="dh-peli-t" hidden>
-        <div class="dh-peli-txt"><h3 id="dh-peli-t">La película del ascenso</h3><p id="dh-peli-d"></p></div>
+        <h4 id="dh-peli-t">La película del ascenso</h4><p id="dh-peli-d"></p>
         <button type="button" class="secundario dh-peli-ver" id="dh-peli-ver"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg>Ver la película</button>
       </section>
       <!-- 486 · El mismo lugar en dos días. Sale solo con el valle en 3D (pelicula.js); su ventana la arma antes-y-hoy.js. -->
       <section class="dh-peli dh-lugar" id="dh-lugar" aria-labelledby="dh-lugar-t" hidden>
-        <div class="dh-peli-txt"><h3 id="dh-lugar-t">El mismo lugar, el primer día y hoy</h3><p>El valle desde el mismo sitio en dos fechas. Mueve la raya para ver una u otra.</p></div>
+        <h4 id="dh-lugar-t">El mismo lugar, el primer día y hoy</h4><p>El valle desde el mismo sitio en dos fechas. Mueve la raya para ver una u otra.</p>
         <button type="button" class="secundario dh-peli-ver" id="dh-lugar-ver"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-fecha"/></svg>Ver los dos días</button>
         <svg class="foto foto-antes oso-ilu" viewBox="0 0 160 103" aria-hidden="true" focusable="false"></svg>
       </section>
       <!-- (469) La foto de fin de año: un marco por cada diciembre. Los cuelga pared-fotos.js, que se pide al llegar aquí. -->
-      <section class="dh-fotos" id="dh-fotos" aria-labelledby="dh-fotos-t"><h3 id="dh-fotos-t">La foto de fin de año</h3></section>
+      <section class="dh-fotos" id="dh-fotos" aria-labelledby="dh-fotos-t"><h4 id="dh-fotos-t">La foto de fin de año</h4></section>
       </div>
-      <section id="dh-galeria" aria-labelledby="dh-galeria-t">
-      <header class="dh-galeria-cab">
-        <h3 id="dh-galeria-t">Galería del valle</h3>
-        <button type="button" id="dh-fondos" aria-haspopup="dialog">
-          <i class="foto dh-emblema foto-mini-fondos" aria-hidden="true"></i>
-          <span>Fondos</span>
-        </button>
-        <button type="button" id="dh-retrato" aria-label="Abrir las estampas de Reed Richards y Victor von Doom" title="Estampas del valle" aria-haspopup="dialog">
-          <i class="lamina-polar" aria-hidden="true"></i><i class="lamina-pardo" aria-hidden="true"></i><span>Estampas</span>
-        </button>
-        <button type="button" class="dh-cert-btn" id="dh-cert" aria-haspopup="dialog">
-          <i class="foto dh-emblema foto-mini-cert" aria-hidden="true"></i>
-          <span>Certificado<span class="dh-cert-largo"> de altitud</span></span>
-        </button>
-      </header>
+      <h4 id="dh-todos-t">Todos los cuadros</h4>
       <div class="dh-vistas" id="dh-vistas" role="group" aria-label="Cómo ver tu historia" data-libro-aria="Cómo ver la historia del libro">
-        <button type="button" data-vh="linea" aria-pressed="true">Línea</button>
         <button type="button" data-vh="tronco" aria-pressed="false">Cámara</button>
         <button type="button" data-vh="constelacion" aria-pressed="false">Constelación</button>
         <button type="button" data-vh="torre" aria-pressed="false">Piedras</button>
@@ -1324,33 +1351,6 @@
         <i class="pz pz-estrella" aria-hidden="true"></i>
         Volver a Constancia
       </button>
-      <!-- La línea en secciones plegadas, cada una con su cuenta (campamento 20). Se recuerda cuáles abriste (por dispositivo). -->
-      <div id="dh-v-linea">
-        <details class="dh-sec" id="dh-pas-caja" data-sec="pasaporte" hidden>
-          <summary><h3 class="dh-sec-t" data-emblema="pasaporte">Pasaporte de semanas</h3> <span class="dh-n" id="dh-n-pasaporte"></span></summary>
-          <p class="dh-pas-txt" id="dh-pas-txt"></p>
-          <div id="pas-nav">
-            <div class="dh-pasos" role="group" aria-label="Trimestre del pasaporte">
-              <button type="button" class="dh-paso ant" id="pas-ant" aria-label="Trimestre anterior con sellos"></button>
-              <select id="pas-periodo" aria-label="Ver trimestre"></select>
-              <button type="button" class="dh-paso sig" id="pas-sig" aria-label="Trimestre siguiente con sellos"></button>
-            </div>
-            <span id="pas-cuenta" role="status"></span>
-          </div>
-          <ul class="pasaporte" id="dh-pasaporte"></ul>
-          <button type="button" class="enlace" id="dh-pas-mas" hidden>Ver más</button>
-        </details>
-        <details class="dh-sec" id="dh-sec-linea" data-sec="linea">
-          <summary><h3 class="dh-sec-t" data-emblema="linea"><span data-libro="Cómo llegó el libro hasta aquí">Cómo llegaste hasta aquí</span></h3> <span class="dh-n" id="dh-n-linea"></span></summary>
-          <div id="dh-filtros" hidden>
-            <label for="dh-momentos">Mostrar</label>
-            <select id="dh-momentos"></select>
-            <span id="dh-encontrados" role="status"></span>
-          </div>
-          <button type="button" class="enlace" id="dh-recuerdo" aria-haspopup="dialog"><span>Ver el valle de aquel día</span><i aria-hidden="true"></i></button>
-          <ol class="historia" id="dh-linea"></ol>
-        </details>
-      </div>
       <figure class="dh-objeto" id="dh-objeto" hidden>
         <div class="dh-presenta">
           <div class="dh-tema">
@@ -1420,19 +1420,33 @@
         <span id="dh-aviso" role="status"></span>
         <figcaption id="dh-desc" class="sr"></figcaption>
       </figure>
+      <div class="dh-llevar" role="group" aria-labelledby="dh-llevar-t">
+        <h4 id="dh-llevar-t">Para llevar</h4>
+        <button type="button" id="dh-fondos" aria-haspopup="dialog">
+          <i class="foto dh-emblema foto-mini-fondos" aria-hidden="true"></i>
+          <span>Fondos</span>
+        </button>
+        <button type="button" id="dh-retrato" aria-label="Abrir las estampas de Reed Richards y Victor von Doom" title="Estampas del valle" aria-haspopup="dialog">
+          <i class="lamina-polar" aria-hidden="true"></i><i class="lamina-pardo" aria-hidden="true"></i><span>Estampas</span>
+        </button>
+        <button type="button" class="dh-cert-btn" id="dh-cert" aria-haspopup="dialog">
+          <i class="foto dh-emblema foto-mini-cert" aria-hidden="true"></i>
+          <span>Certificado<span class="dh-cert-largo"> de altitud</span></span>
+        </button>
+      </div>
       </section>
     </div>
   </section>
 
   <footer class="pie">
     <p><span data-libro="Respaldo diario en el servidor familiar.">Respaldo diario en tu servidor.</span> Precios de Coinbase (Kraken de reserva).</p>
-    <button id="rt-abrir" type="button" class="secundario" aria-label="Tarjetas del resumen" aria-controls="rt-panel" aria-expanded="false">
+    <button id="rt-abrir" type="button" class="secundario" aria-label="Tus tarjetas" data-libro-aria="Tarjetas" aria-controls="rt-panel" aria-expanded="false">
       <i class="pz pz-tarjetas" aria-hidden="true"></i>
       Tarjetas
     </button>
     <section id="rt-panel" aria-labelledby="rt-titulo" hidden>
       <header>
-        <h2 id="rt-titulo">Tarjetas del resumen</h2>
+        <h2 id="rt-titulo" data-libro="Tarjetas">Tus tarjetas</h2>
         <div class="rt-modos">
           <button type="button" id="rt-compacto" aria-pressed="false">Compacto</button>
           <button type="button" id="rt-todas" aria-pressed="true">Mostrar todas</button>
@@ -1440,13 +1454,12 @@
       </header>
       <div class="rt-lista" role="group" aria-labelledby="rt-titulo">
         <label><input type="checkbox" value="diario" checked>Diario</label>
-        <label><input type="checkbox" value="res-medallas" checked>Medallas</label>
         <label><input type="checkbox" value="ubicacion" checked>Billeteras</label>
         <label><input type="checkbox" value="capsulas" checked>Cartas</label>
         <label><input type="checkbox" value="rep-ganancia" checked>Resultado</label>
       </div>
       <div class="rt-salida">
-        <p id="rt-aviso" role="status">Solo en este dispositivo. Los avisos y las cartas nuevas siguen visibles.</p>
+        <p id="rt-aviso" role="status">Solo en este dispositivo. Las cartas nuevas siguen visibles.</p>
         <button type="button" id="rt-volver" class="secundario">Ver resumen</button>
       </div>
     </section>
@@ -2392,6 +2405,7 @@
     <div class="cm-menu" role="group" aria-label="Vistas del mapa">
       <button id="ru-ruta" type="button" aria-controls="ru-plan" aria-pressed="true">Ruta</button>
       <button id="ru-cumbres" type="button" aria-controls="cm-cumbres" aria-pressed="false">Cumbres</button>
+      <button id="t-equipo" type="button" aria-haspopup="dialog" aria-controls="d-equipo">Equipo</button>
       <button id="ru-memoria" type="button" aria-controls="ru-recuerdos" aria-pressed="false" hidden>Llegadas</button>
     </div>
     <section id="cm-cumbres" aria-label="Cumbres del libro" hidden>

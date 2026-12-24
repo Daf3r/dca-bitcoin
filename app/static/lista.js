@@ -31,27 +31,27 @@ function ordenGuardado() {
 }
 const F = { texto: '', filtro: 'todos', desde: '', hasta: '', etiqueta: '', orden: ordenGuardado(), inicio: 0, limite: INICIAL };
 const hayFiltros = () => !!(F.texto.trim() || F.filtro !== 'todos' || F.desde || F.hasta || F.etiqueta);
-// (Campamento 63) En el teléfono los tipos y «Fechas y orden» van plegados bajo «Filtros». Lo abierto lo decide quien toca: nada lo cierra
-// solo (tampoco quitar los filtros), y cerrado, el botón dice qué filtro hay («Filtros: compras»). La búsqueda se ve en su campo.
-let filtrosAbiertos = false;
-let fechasAbiertas = false;
+// (Campamento 505) «Más» lleva debajo los tipos menos usados, las fechas y el orden. Lo abierto lo decide quien toca: nada lo cierra solo (tampoco
+// quitar los filtros), y cerrado dice qué hay puesto dentro («Más: ventas»). Los tres de fuera y la búsqueda ya se ven.
+let masAbierto = false;
 let visitaHistoria = null;
 let filtrosEnLibroCorto = false;
-const NOMBRE_FILTRO = { compra: 'compras', venta: 'ventas', traslado: 'traslados', extra: 'extra', txid: 'con TXID' };
+const DENTRO = { venta: 'ventas', extra: 'extra', txid: 'con TXID' };
+const tipos = () => document.querySelectorAll('#l-ctl button[data-f]');
+const marcarTipo = () => tipos().forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === F.filtro)));
 function pintarControles() {
-  const puestos = [F.filtro !== 'todos' ? NOMBRE_FILTRO[F.filtro] : '', F.desde || F.hasta ? 'fechas' : '', F.etiqueta ? 'etiqueta' : ''].filter(Boolean);
-  const b = $('l-filtros');
-  b.textContent = !puestos.length ? 'Filtros' : puestos.length === 1 ? `Filtros: ${puestos[0]}` : `Filtros: ${puestos.length}`;
-  b.setAttribute('aria-expanded', String(filtrosAbiertos));
-  $('l-ctl').dataset.filtros = filtrosAbiertos ? '1' : '';
-  $('l-mas').setAttribute('aria-expanded', String(fechasAbiertas));
-  $('l-mas-c').hidden = !fechasAbiertas;
+  const puestos = [DENTRO[F.filtro], F.desde || F.hasta ? 'fechas' : '', F.etiqueta ? 'etiqueta' : ''].filter(Boolean);
+  const b = $('l-mas');
+  b.textContent = !puestos.length ? 'Más' : puestos.length === 1 ? `Más: ${puestos[0]}` : `Más: ${puestos.length}`;
+  b.toggleAttribute('data-puesto', puestos.length > 0);
+  b.setAttribute('aria-expanded', String(masAbierto));
+  $('l-mas-c').hidden = !masAbierto;
 }
 function quitarFiltros() {
   filtrosEnLibroCorto = false;
   Object.assign(F, { texto: '', filtro: 'todos', desde: '', hasta: '', etiqueta: '', inicio: 0, limite: INICIAL });
   $('l-buscar').value = ''; $('l-desde').value = ''; $('l-hasta').value = ''; $('l-etq').value = '';
-  document.querySelectorAll('#l-chips button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === 'todos')));
+  marcarTipo();
 }
 
 /**
@@ -583,16 +583,16 @@ function editarNota(btn) {
 const reiniciar = () => { Object.assign(F, { inicio: 0, limite: INICIAL }); pintarLista(); };
 /**
  * (Campamento 57) «Ver estas compras» de la partitura: la lista con solo las compras de esas fechas (los demás filtros se quitan; el orden
- * se queda). «Fechas y orden» queda abierto para que se vea qué filtro hay y se pueda quitar.
+ * se queda). «Más» queda abierto para que se vea qué filtro hay y se pueda quitar.
  */
 export function verComprasEntre(desde, hasta) {
-  const visita = { usuario:S.usuario, rol:S.rol, filtros:{...F}, filtrosAbiertos, fechasAbiertas };
+  const visita = { usuario:S.usuario, rol:S.rol, filtros:{...F}, masAbierto };
   visitaHistoria = visita;
   quitarFiltros();
   Object.assign(F, { filtro: 'compra', desde, hasta });
   $('l-desde').value = desde; $('l-hasta').value = hasta;
-  document.querySelectorAll('#l-chips button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === 'compra')));
-  fechasAbiertas = Boolean(desde || hasta);
+  marcarTipo();
+  masAbierto = Boolean(desde || hasta);
   pintarControles();
   reiniciar();
   // 142 · Conservar las preferencias solo en memoria y durante esta visita.
@@ -605,14 +605,13 @@ export function verComprasEntre(desde, hasta) {
     if (S.usuario !== visita.usuario || S.rol !== visita.rol) { quitarFiltros(); pintarControles(); pintarLista(); return; }
     if (consulta() === temporal) {
       Object.assign(F, visita.filtros);
-      filtrosAbiertos = visita.filtrosAbiertos;
-      fechasAbiertas = visita.fechasAbiertas;
+      masAbierto = visita.masAbierto;
       $('l-buscar').value = F.texto;
       $('l-desde').value = F.desde;
       $('l-hasta').value = F.hasta;
       $('l-etq').value = F.etiqueta;
       $('l-orden').value = F.orden;
-      for (const b of $('l-chips').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.f === F.filtro));
+      marcarTipo();
     }
     filtrosEnLibroCorto = hayFiltros();
     pintarControles();
@@ -627,11 +626,11 @@ selectorMes.addEventListener('change', () => {
   reiniciar();
 });
 $('l-buscar').addEventListener('input', (e) => { F.texto = e.target.value; reiniciar(); });
-$('l-chips').addEventListener('click', (e) => {
+$('l-ctl').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-f]');
   if (!b) return;
   F.filtro = b.dataset.f;
-  document.querySelectorAll('#l-chips button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  marcarTipo();
   reiniciar();
 });
 $('l-desde').addEventListener('change', (e) => { F.desde = e.target.value; reiniciar(); });
@@ -643,8 +642,7 @@ $('l-orden').addEventListener('change', (e) => {
   try { if (F.orden === 'recientes') localStorage.removeItem(CLAVE_ORDEN); else localStorage.setItem(CLAVE_ORDEN, F.orden); } catch { /* vale solo para esta visita */ }
   reiniciar();
 });
-$('l-filtros').addEventListener('click', () => { filtrosAbiertos = !filtrosAbiertos; pintarControles(); });
-$('l-mas').addEventListener('click', () => { fechasAbiertas = !fechasAbiertas; pintarControles(); });
+$('l-mas').addEventListener('click', () => { masAbierto = !masAbierto; pintarControles(); });
 $('l-limpiar').addEventListener('click', () => { quitarFiltros(); pintarLista(); $('l-buscar').focus(); });
 $('ver-todas').addEventListener('click', () => {
   const antes = F.limite;

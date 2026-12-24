@@ -15,6 +15,7 @@ try {
     const cierre=p.locator('#balance-mes');
     await p.evaluate(()=>document.getElementById('tramo').scrollIntoView());
     await cierre.waitFor();
+    await cierre.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'})); // 502 · va dentro de «Esta semana», más abajo
     await p.waitForFunction(()=>document.querySelector('#bm-valor')?.textContent.includes('$'));
     assert.match(await cierre.innerText(),/Diciembre 2026/);
     // La cifra del mes llega al acercar la tarjeta. El Diario no debe
@@ -37,7 +38,7 @@ try {
       assert.ok(Math.max(...altos) - Math.min(...altos) < 1, `${width} px · alturas del cierre ${altos}`);
     }
     const portada=p.locator('#bm-abrir');
-    assert.ok((await cierre.boundingBox()).height<=110,'el cierre ocupa un renglón de la página antes de entrar');
+    assert.ok((await cierre.boundingBox()).height<=125,'el cierre ocupa un renglón de la página antes de entrar');
     assert.ok(await p.locator('#bm-calendario').isVisible(),'se puede entrar directo al calendario');
     assert.ok(await p.locator('#bm-cuentas').isHidden());
     assert.ok(await p.locator('#bm-sello svg').isVisible());
@@ -96,11 +97,10 @@ try {
       assert.equal(await p.evaluate(()=>document.activeElement.id),'bm-calendario');
     }
     if(width===1280){
-      assert.equal(await p.innerText('#ub-pct'),'<1%');
       assert.equal(await p.innerText('#ub-w'),'1 sat · <1%');
-      assert.match(await p.getAttribute('#ub-dona','aria-label'),/menos del 1% .* más del 99%/);
+      assert.match(await p.getAttribute('#ub-casitas','aria-label'),/menos del 1% .* más del 99%/);
       await p.click('#pestanas [data-pestana="graficos"]');
-      await p.click('#ob-atajo');
+      await p.click('#ob-abrir');
       assert.equal(await p.locator('#ob-reparto strong').first().innerText(),'1 sat');
       const partes=await p.locator('#ob-reparto progress').evaluateAll(barras=>
         barras.map(b=>[b.getAttribute('aria-valuetext'),b.parentElement.innerText.trim()]));

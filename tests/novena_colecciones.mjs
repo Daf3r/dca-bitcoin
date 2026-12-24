@@ -8,7 +8,7 @@ try {
       lector:width===320,efectos:width===1152?'todos':'ninguno',config:width===320?{letra:'muy-grande'}:{}});
     p.setDefaultTimeout(25000);
     await abrir();
-    await p.click('#res-historia');
+    await p.click('#pestanas [data-pestana=historia]');
     const lista=p.locator('#dh-medallas');
     await p.waitForSelector('#dh-medallas .ganada');
     assert.equal(await lista.locator('section').count(),2);

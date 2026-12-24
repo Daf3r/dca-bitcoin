@@ -6,7 +6,6 @@
 import { $, S, api, vozLibro } from './estado.js';
 import { HALVING_CADA, ZONA, ecoAlAbrir, emisionRed, entero, fechaAprox, haceRato, hitosDeRed, latidoUltimaHora, lineaHoyRed, marcasDeBloques, puntosUltimaHora, redPorVer, redVigente, textoComision, textoRecompensa, textoUltimaHora, toqueDeBloque } from './lib.js';
 import { conAmbiente, nivelEfectos } from './movimiento.js';
-import { anclarPuesto } from './balanza.js';
 import { fiestasConfirmadas } from './dias-del-valle.js';
 import { abrirPueblo } from './puertas.js';
 import { explicacionRed, laminaRed } from './arte-almanaque.js';
@@ -16,7 +15,7 @@ import { enTV, teleDormida, teleEnSilencio } from './tv.js';
 import { enFiesta } from './fiesta.js';
 import { reproduciendo } from './pelicula.js';
 import { farolDeLaRedEncendido, fiestaVista, marcasVistas, revisarFiesta } from './celebracion.js';
-import { enPestanas, graficosVisible } from './pestanas.js';
+import { enPestanas, graficosVisible, puertaAbierta } from './pestanas.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const raiz = document.documentElement;
@@ -115,11 +114,7 @@ export function pintarRed() {
   // lista. Corregir solo el salto que el propio navegador no haya compensado.
   const lista = !enPestanas() && !enTV() && window.scrollY > 0 ? $('compras') : null;
   const antes = lista && !document.activeElement?.closest('#red, #red-vacia') ? lista.getBoundingClientRect() : null;
-  const volver = enPestanas() && graficosVisible() && raiz.hasAttribute('data-red-lado') ? anclarPuesto() : null;
   pintarTarjeta(hitos);
-  // El observador de pestañas primero recoloca los años al aparecer o
-  // desaparecer el nodo. Medir la posición definitiva en el mismo cuadro.
-  if (volver) requestAnimationFrame(volver);
   if (antes?.height && antes.top < innerHeight &&
       (antes.top < innerHeight / 2 || lista.contains(document.activeElement))) {
     // Redondear los dos bordes evita que WebKit acumule un píxel en cada reconexión.
@@ -562,9 +557,20 @@ function pintarFechas(r, ahora, em) {
   $('red-fechas').hidden = !filas.length;
 }
 
+/** (503) La puerta «La red»: el último bloque y la fecha más cercana del halving; si hoy es un día raro, eso. Sin nodo o sin conexión no sale. */
+function pintarPuerta(r) {
+  const hay = Boolean(r?.configurado && r.bloque && !datoVencido(r));
+  $('pu-red').hidden = !hay;
+  if (!hay || !graficosVisible()) return;
+  const ahora = ahoraRed(), raro = hitosDeRed(r)[0], hace = r.bloque.ts && r.bloque.ts <= ahora ? `, ${haceRato(ahora - r.bloque.ts)}` : '';
+  const bloque = `Bloque ${entero(r.bloque.altura)}${hace}`;
+  $('pu-red-t').textContent = raro ? lineaHoyRed(raro, ahora).join('')
+    : r.halving ? `${bloque}. Próximo halving, ${fechaAprox(r.halving.ts, ahora, r.halving.faltan)}` : bloque;
+}
 function pintarTarjeta(hitos = fiestasConfirmadas(S.red)) {
   const r = S.red, sec = $('red'), vac = $('red-vacia');
   if (!sec || !vac) return;
+  pintarPuerta(r);
   const libro = vozLibro(), nodo = libro ? 'el nodo del libro' : 'tu nodo';
   // Sin nodo o durante la primera consulta, dejar libre el sitio del andén.
   const enRed = sec.contains(document.activeElement);
@@ -589,7 +595,7 @@ function pintarTarjeta(hitos = fiestasConfirmadas(S.red)) {
   vac.hidden = true;
   // (Lighthouse) La tarjeta vive al final de «Gráficos»: con otra pestaña a la vista no se arma (nada de trabajo en el arranque); se
   // arma al abrir «Gráficos» (`libro:pestana`) con lo último que llegó.
-  if (!graficosVisible()) { tarjetaPendiente = true; return; }
+  if (!graficosVisible() || !puertaAbierta('red')) { tarjetaPendiente = true; return; }
   tarjetaPendiente = false;
   prepararAnden(sec);
   const ahora = ahoraRed(), b = r.bloque;
@@ -869,7 +875,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && !reproduciendo
 setInterval(() => { if (document.visibilityState === 'visible' && !$('pr-paisaje') && S.red?.bloque) pintarRed(); }, 30_000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cargarRed(); });
 window.addEventListener('libro:dia', () => { if (S.red?.hoy?.length) pintarRed(); });
-document.addEventListener('libro:pestana', () => { if (tarjetaPendiente && graficosVisible()) pintarTarjeta(); });
+for (const cambio of ['libro:pestana', 'libro:puerta']) document.addEventListener(cambio, () => { if (tarjetaPendiente && graficosVisible()) pintarTarjeta(); });
 // Preguntar ya, sin esperar el minuto (las pruebas lo usan: un cambio de pestaña, además, redibuja la escena con las compras).
 window.addEventListener('libro:nodo-ya', () => cargarRed());
 window.addEventListener('offline', perderConexion);

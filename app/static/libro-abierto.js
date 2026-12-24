@@ -69,7 +69,8 @@ export function abrirLibro(raiz) {
   let turno = 0, puesta = '', pies = /** @type {HTMLElement[]} */ ([]);
 
   const escribir = (ficha) => {
-    const [d, a] = partesDe(ficha.fecha);
+    // Un año sin recuerdos trae solo el año (504).
+    const [d, a] = ficha.fecha.length > 4 ? partesDe(ficha.fecha) : [ficha.fecha, ''];
     dia.innerHTML = `${d}<small>${a}</small>`;
     sats.innerHTML = ficha.sats ? `+${entero(ficha.sats)}<small>sats</small>` : '';
   };

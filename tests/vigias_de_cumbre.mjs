@@ -80,6 +80,7 @@ async function relevo(p,lector) {
 async function puesto(p,lector) {
   const b=p.locator('#eq-cima'), cartel=p.locator('#eq-turno');
   const mirar=()=>b.press('Enter');
+  await p.locator('#t-ruta').click();
   await p.locator('#t-equipo').click();
   const prenda=await p.locator('#eq-perchas [aria-pressed=true]').getAttribute('value');
   assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/arte-vigias.js')).length),0);
@@ -116,6 +117,8 @@ async function puesto(p,lector) {
   await p.keyboard.press('Escape');
   await p.waitForFunction(()=>document.activeElement.id==='t-equipo'&&!document.querySelector('#eq-vista .vg-cima'));
   await p.evaluate(()=>window.libroCielo.fijarHora(13));
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>!document.querySelector('dialog[open]'));
   assert.equal(await p.locator('#eq-vista .vg-cima').count(),0,'sin observador ni ilustración al cerrar');
 }
 
@@ -125,17 +128,20 @@ async function vestir(p,lector) {
   const percha=id=>p.locator(`#eq-perchas button[value="${id}"]`);
   const abrir=p.locator('#t-equipo');
   const usar=p.locator('#eq-usar');
+  const abrirEquipo=async()=>{await p.click('#t-ruta');await abrir.click();};
+  const salir=async()=>{await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('dialog[open]')&&document.activeElement.id==='t-ruta');};
   const verificar=async nombre=>{
     assert.equal(await guia.getAttribute('data-traje'),nombre);
-    assert.equal(await p.locator('#t-viajero .guia-mini').getAttribute('data-traje'),nombre);
+    assert.equal(await p.locator('#t-tramo').getAttribute('data-traje'),nombre);
   };
   const estado=()=>p.evaluate(()=>[...Object.keys(localStorage),...Object.keys(sessionStorage)].filter(x=>/traje|vestuario|equipo/u.test(x)));
   const antes=await estado();
   await cargar(p,6);
   await verificar('faro');
-  const filas=await p.locator('.tr-atajos button:visible').evaluateAll(bs=>bs.map(b=>b.offsetTop));
-  assert.equal(filas.length,3);
-  assert.equal(new Set(filas).size,1,'Metas, Equipo y Anuario quedan en una sola fila');
+  // (502) Equipo es una de las vistas del mapa de metas.
+  await p.click('#t-ruta');
+  const filas=await p.locator('#ru-contenido .cm-menu button:visible').evaluateAll(bs=>bs.map(b=>b.offsetTop));
+  assert.equal(new Set(filas).size,1,'las vistas de Metas quedan en una sola fila');
   await abrir.focus();
   await p.keyboard.press('Enter');
   await p.waitForSelector('#d-equipo:modal');
@@ -158,8 +164,10 @@ async function vestir(p,lector) {
   await verificar('faro');
   await p.locator('#eq-pista').click();
   assert.equal(await p.inputValue('#ru-destino'),'500000');
-  await p.keyboard.press('Escape');
-  await p.waitForFunction(()=>document.activeElement.id==='eq-pista');
+  // (502) «Ver parada en Metas» cierra el Equipo y deja el mapa en esa parada; al cerrarlo, el foco vuelve a «Tus metas».
+  assert.equal(await p.locator('#d-equipo').evaluate(d=>d.open),false);
+  await salir();
+  await abrirEquipo();
   // El evento close puede despacharse en el siguiente cuadro. Al volver
   // el foco ya no debe quedar ningún retrato, incluso si se reabre enseguida.
   await p.locator('#t-equipo').evaluate(b=>b.addEventListener('focus',()=>{
@@ -169,9 +177,10 @@ async function vestir(p,lector) {
   await p.waitForFunction(()=>document.activeElement.id==='t-equipo');
   assert.equal(await p.evaluate(()=>window.fotosAlSalir),0,'el retrato se guarda antes de devolver el foco');
   assert.equal(await p.locator('#eq-retrato .eq-guia').count(),0,'al cerrar no se siguen animando los dibujos');
+  await salir();
   await cargar(p,24);
   await verificar('cabina');
-  await abrir.click();
+  await abrirEquipo();
   await percha('faro').focus();
   await p.keyboard.press('ArrowRight');
   assert.equal(await percha('molino').getAttribute('aria-pressed'),'true');
@@ -179,18 +188,21 @@ async function vestir(p,lector) {
   assert.equal(await usar.isEnabled(),true);
   await p.evaluate(()=>{window.cumbreInicial=document.getElementById('m-osos')});
   await usar.click();
-  await p.waitForFunction(()=>!document.querySelector('dialog[open]') && document.activeElement.id==='t-equipo');
+  await p.waitForFunction(()=>!document.querySelector('#d-equipo[open]') && document.activeElement.id==='t-equipo');
+  await salir();
   await verificar('molino');
   assert.equal(await p.evaluate(()=>window.cumbreInicial===document.getElementById('m-osos')),true,'solo cambia la ropa');
   if(lector) assert.equal(await p.locator('#m-yo .oso-tu').evaluate(e=>e.getAnimations().length),0);
   await cargar(p,24);
   await verificar('molino');
-  await abrir.click();
+  await abrirEquipo();
   await p.locator('#eq-auto').click();
+  await salir();
   await verificar('cabina');
-  await abrir.click();
+  await abrirEquipo();
   await percha('senda').click();
   await usar.click();
+  await salir();
   await verificar('senda');
   await cargar(p,26);
   await verificar('faro');

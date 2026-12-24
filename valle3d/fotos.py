@@ -24,6 +24,8 @@ FOTOS = {
     **{f'cima-{k}': (72, 1.1 if 'noche' in k else 1, 1, None) for k in 'dia tarde noche lluvia navidad navidad-tarde navidad-noche'.split()},
     **{f'album-{k}': (72, 1.1 if k == 'noche' else 1, 1, None) for k in 'oro tarde lluvia noche'.split()},
     'arbol': (72, 1, 1, None),
+    # Las dos casitas de «Dónde están tus sats» (casitas.json, 505).
+    'casitas-dia': (68, 1.06, 1.02, None), 'casitas-tarde': (68, 1.06, 1, None), 'casitas-noche': (68, 1.16, 1.02, None),
     # La foto de fin de año: a tamaño completo para guardarla; su miniatura sale de la misma (abajo).
     **{f'ano-{i}': (78, 1, 1.02, (8, 0, 1912, 1190)) for i in range(4)},
     # Las postales de la familia: a tamaño completo, porque se guardan.
@@ -374,3 +376,11 @@ if all(os.path.exists(r) for f in rutas for r in f):
             tira.paste(Image.open(r).convert('RGBA').crop((1420, 92, 1772, 332)), (n * 352, j * 240))
     tira.save(os.path.join(APP, 'foto-cumbre-banderas.webp'), quality=86, alpha_quality=94, method=6)
     print('banderas de las cumbres')
+
+# (505) El cartero que lleva el saquito de una casita a la otra (correo.json, con `retratos.mjs`): ocho cuadros de paso y uno quieto, en una tira.
+if os.path.exists(os.path.join(sys.argv[1], 'correo-0.png')):
+    tira = Image.new('RGBA', (9 * 200, 240))
+    for n in range(9):
+        tira.paste(Image.open(os.path.join(sys.argv[1], f'correo-{n}.png')).convert('RGBA').resize((200, 240), Image.LANCZOS), (n * 200, 0))
+    tira.save(os.path.join(APP, 'foto-correo.webp'), quality=82, alpha_quality=92, method=6)
+    print('correo', tira.size)
