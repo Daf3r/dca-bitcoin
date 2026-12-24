@@ -340,8 +340,8 @@ try {
   assert.ok((await detalles()).every(n=>n>0),'el detalle aparece al abrirla con los datos actuales');
   await cerrar();
   console.log('305 · Odómetro sin forzar medidas y consulta sin rehacer la portada');
-  // Entre 700 y 1099 px el recordatorio usa las dos columnas en
-  // Resumen y solo la primera en «Todo junto», desde la primera cifra.
+  // Entre 700 y 1099 px el recordatorio usa las dos columnas desde la
+  // primera cifra, en Resumen y en «Todo junto» (502).
   for(const todo of [false,true]){
     const vista=await pagina(b,s.url,{width:820,height:1180,muestra:true,dia:'2026-12-14',
       efectos:'ninguno',config:todo?{pestanas:'todo'}:{}});
@@ -369,7 +369,7 @@ try {
       }));
       await q.evaluate(()=>scrollTo({top:200,behavior:'instant'}));
       const antes=await medir();
-      assert.equal(antes[0][1]>410,!todo,'solo en Resumen la semana ocupa ambas columnas');
+      assert.ok(antes[0][1]>410,'502 · la semana ocupa ambas columnas, también en «Todo junto»');
       assert.ok(await q.locator('#principal').evaluate(el=>el.inert));
       reanudar();
       await q.waitForFunction(()=>!document.getElementById('principal').inert&&document.getElementById('sk-cards').hidden);
