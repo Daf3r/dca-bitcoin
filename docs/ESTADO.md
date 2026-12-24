@@ -21,7 +21,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **No se tocan los cálculos ni los datos** al cambiar cómo se ve algo.
 - **Cada lote se mezcla en `main` antes de abrir la sesión del siguiente.** Lo hace la sesión del lote, sin preguntar: un PR por lote, contra `main` y con su CI en verde.
   Lo pidió el dueño el 24 dic 2026: «Documenta eso para cada lote deben subir todo a main antes de comenzar la nueva sesión con el nuevo lote». Sustituye a los PR apilados.
-  **Excepción, solo por el 24 dic 2026: tres lotes a la vez**, para aprovechar el día. El dueño avisa cuándo se vuelve a uno a la vez, y va mirando el límite de uso, que se reinicia cada 5 horas.
+  **Excepción, solo por el 24 dic 2026: tres o cuatro lotes a la vez**, para aprovechar el día. El dueño avisa cuándo se vuelve a uno a la vez, y va mirando el límite de uso, que se reinicia cada 5 horas.
   Cómo se trabaja mientras dure: [«Varios lotes a la vez»](#varios-lotes-a-la-vez), más abajo.
 - **Las sesiones nuevas se abren con esfuerzo extra alto** (`effort: xhigh` al crearlas). Lo pidió el dueño el 24 dic 2026.
 - **Las pruebas largas las corre GitHub.** Aquí, antes de subir: `verificar_todo.mjs rapidas`, los bloques y expediciones de lo que se tocó, y `barrido pestanas`, que el CI no corre. La interfaz
@@ -74,7 +74,7 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
 
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
-**de uno en uno y nunca más de tres a la vez**. En marcha: 8, 9 y 13. Después, en este orden: 12, que casi no choca con nadie; 14, cuando entre el 13; y 15, 10, 11 y 16, cuando entre el 8.
+**de uno en uno, con tres o cuatro trabajando a la vez**. En marcha: 8, 9 y 13. Después, en este orden: 12, que casi no choca con nadie; 14, cuando entre el 13; y 15, 10, 11 y 16, cuando entre el 8.
 
 | Lote | Rama | Campamentos | Con quién roza |
 |---|---|---|---|
