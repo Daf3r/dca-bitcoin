@@ -17711,4 +17711,22 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .ub-correo[data-via
 }
 @media (forced-colors: active) { .ub-lista > div::before { border: 1px solid CanvasText; } .ub-lista > div::after { background: Highlight; forced-color-adjust: none; } }
 
+/* 535 · Los menús cambian con la estación: del borde de arriba de las tarjetas cuelgan luces, hojas, gotas o papel picado (cielo.js: adorno). Caben en
+   el relleno, así que no tapan ni mueven nada. Cada tira es una foto pequeña que se repite (valle3d/bordes.json) y se pide solo en su época. */
+html[data-adorno] { --borde-k: .72; }
+html[data-adorno="hojas"] { --borde: url("borde-hojas.webp"); --borde-ancho: 240px; }
+html[data-adorno="luces"] { --borde: url("borde-luces.webp"); --borde-ancho: 160px; }
+html[data-adorno="luces"]:is([data-cielo="noche"], [data-tema="oscuro"]) { --borde: url("borde-luces-noche.webp"); }
+html[data-adorno="gotas"] { --borde: url("borde-gotas.webp"); --borde-ancho: 200px; }
+html[data-adorno="picado"] { --borde: url("borde-picado.webp"); --borde-ancho: 180px; }
+@media (min-width: 700px) { html[data-adorno] { --borde-k: 1; } }
+@media screen and (forced-colors: none) {
+  :where(html[data-adorno]) :where(.tramo, .esta-semana, .capsulas, .g-panel, .prom, .dolar, .dh-portada, .ubicacion) { position: relative; }
+  html[data-adorno]:not([data-efectos="ninguno"], [data-contraste="alto"]) :is(.tramo, .esta-semana, .capsulas, .g-panel, .prom, .dolar, .dh-portada, .ubicacion:not(.vacia))::before {
+    content: ""; position: absolute; z-index: 1; top: 0; inset-inline: var(--tarjeta-radio); height: calc(24px * var(--borde-k)); pointer-events: none;
+    background: var(--borde) center top / calc(var(--borde-ancho) * var(--borde-k)) calc(24px * var(--borde-k)) round;
+  }
+}
+@media (max-width: 479px) { html[data-adorno] .graf-r > .g-panel::before { display: none; } } /* ahí el gráfico no va en tarjeta */
+
 :root { --fin-estilos: 1; }

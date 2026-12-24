@@ -638,6 +638,15 @@
   const eclipse = (f, h) => COSTUMBRES.eclipse && ECLIPSES.some(([d, a, b]) => d === f && h >= a && h < b);
   // ---------------------------------------------------------------------------------------------------- (Campamento 44) lluvia y verano
   /** (167) La canícula: del 15 de julio al 15 de agosto (fechas fijas y aproximadas: la de verdad cambia cada año). */
+  /** (535) Lo que cuelga del borde de las tarjetas: papel picado en las fiestas de agosto, hojas en noviembre, luces en Navidad y gotas en el invierno,
+   * menos en la canícula. De enero a abril, nada. @param {string} f @returns {'' | 'picado' | 'hojas' | 'luces' | 'gotas'} */
+  function adorno(f) {
+    const d = f.slice(5);
+    if (d >= '08-01' && d <= '08-06') return 'picado';
+    if (d >= '11-01' && d <= '11-30') return 'hojas';
+    if (d >= '12-01' || d <= '01-06') return 'luces';
+    return epoca(f) === 'lluviosa' && !canicula(f) ? 'gotas' : '';
+  }
   const canicula = (f) => COSTUMBRES.canicula && f.slice(5) >= '07-15' && f.slice(5) <= '08-15';
   /** (Campamento 57) ¿Anda hoy un osezno disfrazado de capa y máscara? Solo la fecha (nunca las cuentas): diciembre de 2026, del 1 al 31. */
   const disfrazDelDia = (f) => Boolean(COSTUMBRES.disfrazDiciembre && f && f >= '2026-12-01' && f <= '2026-12-31');
@@ -1658,6 +1667,8 @@
     // aire seco de la tarde) y el cerco de la luna (171): nada se redibuja.
     raiz.toggleAttribute('data-lluvia', llueveLaTarde(d));
     raiz.toggleAttribute('data-canicula', canicula(d));
+    const ad = adorno(d);
+    if (ad) raiz.dataset.adorno = ad; else delete raiz.dataset.adorno; // (535)
     raiz.toggleAttribute('data-cerco', cerco(d, h));
     // Modo madrugada (idea 20): de 22:00 a 5:00 la página se atenúa y se calienta un poco (un velo en el CSS), para abrirla en la cama.
     raiz.toggleAttribute('data-madrugada', madrugadaActiva(d, h));
@@ -1719,7 +1730,7 @@
   }
   if (typeof setTimeout === 'function') siguientePaso();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
-  window.libroCielo = { tiempo, climaElegido, elegirClima, dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, plata, plenilunio, apagon, verdor, sequia, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
+  window.libroCielo = { tiempo, climaElegido, elegirClima, dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, plata, plenilunio, apagon, verdor, sequia, adorno, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
     planetas, planetasAhora, elongaciones, estacionDelDia, fraseDelCielo, avisoValle,
     director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, disfrazDelDia,llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, orillaDelLago, orilla: ORILLA, banistas, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, pesoToque: PESO_TOQUE, tocaElBloque, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora, fijarDia, diaReal, horaPrestada };
 })();

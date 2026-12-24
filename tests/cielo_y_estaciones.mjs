@@ -62,4 +62,8 @@ assert.deepEqual([13.9, 14, 16.9, 17].map((h) => enAgua('2027-07-20', h) === 'ca
 assert.equal(enAgua('2027-07-18', 15.5), 'tp-mejenga', 'el domingo hay partido');
 for (const momento of ['gloria', 'canicula']) assert.equal(planoSiguiente({ h: 15, momento, tren: null, falta: 99 }, { antes: ['portada'], lleva: 200, toca: 100 }).lugar, 'laguna', `${momento}: la cámara va al agua`);
 
+// ── 535 · Los menús cambian con la estación ──
+assert.deepEqual(['2027-01-06', '2027-01-07', '2027-04-30', '2027-05-01', '2027-07-14', '2027-07-20', '2027-08-01', '2027-08-06', '2027-08-07', '2027-08-16', '2027-10-31', '2027-11-01', '2027-11-30', '2027-12-01'].map(C.adorno),
+  ['luces', '', '', 'gotas', 'gotas', '', 'picado', 'picado', '', 'gotas', 'gotas', 'hojas', 'hojas', 'luces']);
+
 console.log('El cielo y las estaciones: las cuentas, bien.');
