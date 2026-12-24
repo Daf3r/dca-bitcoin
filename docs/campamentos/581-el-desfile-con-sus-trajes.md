@@ -33,7 +33,7 @@ Fuentes: [1] [Trajes típicos](https://www.elsalvador.com/entretenimiento/arte-y
 - **Lo que llevan no está pegado a nadie**: la antorcha, la bandera, los bastones y el canasto van cada cuadro a donde están las patitas (`remata`). Por eso pueden cambiar de mano o volar.
 - **Las cachiporristas** hacen el molinete por fuera, lejos de su cara y de su compañera; lanzan el bastón, lo siguen con la mirada y lo atrapan.
 - **Se cambian en casa**: los que se van y los que llegan vestidos no caben a la vez por las dos salidas de la plaza (se probó, y se encimaban). Por eso desde las 6:40 se van yendo a vestir (`visten`,
-  `vistiendose`) y desde las 11:51 vuelven con la ropa de siempre. Al llegar se forman, y arrancan todos juntos. El desfile da las vueltas enteras que caben y acaba formado en el mismo sitio.
+  `vistiendose`) y desde las 11:51 vuelven con la ropa de siempre: primero se van los de adelante y, tres minutos después, la banda y los dos de atrás (`guardan`; todos a la vez, se encimaban en la salida). Al llegar se forman, y arrancan todos juntos. El desfile da las vueltas enteras que caben y acaba formado en el mismo sitio.
 
 Cada traje es un invitado, como María y José en la posada: el vecino queda en casa mientras tanto. No se tocó el motor común.
 

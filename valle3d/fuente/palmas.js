@@ -95,7 +95,7 @@ const LLEVA = { en: [46, 46, 3], dedos: [0.15, 0.1, 1], palma: [-0.95, 0.05, 0.1
 /** Quién va, de adelante hacia atrás: en este orden nadie se roza al irse, cada quien para su lado (medido con `--seguidos`). La abuela lleva su traje de Panchimalco (`pancha`, ropa-patria.js), así que ella misma queda fuera. */
 const VAN = ['pancha', 'osezna', 'maestra', 'panadera', 'osezno', 'pescador', 'globero', 'cartero'], ENTRE = 2.5;
 /** Cuántos metros va cada uno detrás de la primera: el globero, un poco más, por las alas de los dos sombreros. */
-const ATRAS = VAN.map((_, i) => i * ENTRE + (i > 5 ? 0.4 : 0));
+const ATRAS = VAN.map((_, i) => i * ENTRE + (i > 5 ? 0.6 : 0));
 
 /** @param {{ pieza: any, lleva: any, de: any, reloj: (t: number) => number }} con lo que presta momentos.js */
 export function palmas({ pieza, lleva, de, reloj }) {

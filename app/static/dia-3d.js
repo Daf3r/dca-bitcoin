@@ -140,6 +140,7 @@ export const MOMENTOS = {
   antorcha: ['La antorcha', 'Va de mano en mano, dando la vuelta a la plaza. Cada quien la corre un tramo.'],
   farolitos: ['Los farolitos', 'Una vuelta a la plaza en fila, cada quien con su luz.'],
   visten: ['Se están cambiando', 'En la plaza quedan las banderitas. Casi todos están en casa, con el traje.'],
+  guardan: ['Acabó el desfile', 'Unos ya van a cambiarse. Los demás esperan su turno, con los tambores callados.'],
   vistiendose: ['Se están cambiando', 'En la plaza quedan las banderitas. Casi todos están en casa, con el traje.'],
   palmas: ['Flores y Palmas', 'Las palmas van cargadas de flores, de la iglesia al pie de la montaña, como en Panchimalco.'],
   concurso: ['Concurso de piscuchas', 'Hay diez en el aire. La del osezno se enreda en la ceiba, y la abuela ya tiene lista la cinta.'],

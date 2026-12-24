@@ -129,7 +129,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   };
 
   /** Cada momento: `estan` (quién y dónde: [x, z, giro, qué hace]), qué se saca, y su luz. A quien no se nombra, `resto` lo deja en lo suyo o lo manda a casa. */
-  const INVITA = { desfile: TRAJES, palmas: TRAJES.filter(([q]) => q === 'pancha'), cuentos: [['cipitio', { alto: 2.4 }]], bienvenida: VISITAS, sombreros: VISITAS, despedida: VISITAS, posada: [['maria', { alto: 2.6 }], ['jose', { alto: 2.65 }]], boda: [['novia', { alto: 3.4 }], ['novio', { alto: 3.55 }]], aniversario: [['dama', { alto: 3.4 }], ['galan', { alto: 3.6 }]], ...Object.fromEntries(['heroe', 'gloria', 'canicula', 'concurso'].map((k) => [k, [['farolero', { alto: 3.2 }]]])) };
+  const INVITA = { desfile: TRAJES, guardan: TRAJES.filter(([q]) => ['redoblante', 'bombo', 'nahuizalca', 'campesino'].includes(q)), palmas: TRAJES.filter(([q]) => q === 'pancha'), cuentos: [['cipitio', { alto: 2.4 }]], bienvenida: VISITAS, sombreros: VISITAS, despedida: VISITAS, posada: [['maria', { alto: 2.6 }], ['jose', { alto: 2.65 }]], boda: [['novia', { alto: 3.4 }], ['novio', { alto: 3.55 }]], aniversario: [['dama', { alto: 3.4 }], ['galan', { alto: 3.6 }]], ...Object.fromEntries(['heroe', 'gloria', 'canicula', 'concurso'].map((k) => [k, [['farolero', { alto: 3.2 }]]])) };
   const GUION = {
     posada: () => ({
       luz: [-34, 3.4, 102.6, 11], fuera: ['pescador', 'osezna', 'osezno'],

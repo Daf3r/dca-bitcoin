@@ -22,8 +22,8 @@ const sinApagon = { apagon: () => false }, papel = (f, h, otra) => { const l = l
 assert.deepEqual([papel('2027-09-07', 17.6), papel('2027-09-07', 21), papel('2027-09-07', 22), papel('2027-09-07', 17.6, true), papel('2027-09-08', 17.6)], [[false, 0.01], [false, 0.01], [false, 0], [true, 0], [true, 0]]);
 assert.equal(luces('2027-09-07', 21.5, 'fresca', 'papel').ventanas, 1, 'esa noche nadie apaga su ventana');
 // (581) El 15 de septiembre, antes y después del desfile se van a casa a cambiarse.
-assert.deepEqual([['p15-banderitas', 6.6], ['p15-banderitas', 6 + 40 / 60], ['p15-banderitas', 6 + 50 / 60], ['desfile', 7], ['desfile', 11 + 50 / 60], ['desfile', 11 + 51 / 60], ['p15-plaza', 12], ['p15-plaza', 12 + 10 / 60]].map(([t, h]) => momentoDelDia(t, '2027-09-15', h)),
-  ['p15-banderitas', 'visten', 'vistiendose', 'desfile', 'desfile', 'vistiendose', 'visten', 'p15-plaza']);
+assert.deepEqual([['p15-banderitas', 6.6], ['p15-banderitas', 6 + 40 / 60], ['p15-banderitas', 6 + 50 / 60], ['desfile', 7], ['desfile', 11 + 50 / 60], ['desfile', 11 + 51 / 60], ['desfile', 11 + 54 / 60], ['p15-plaza', 12], ['p15-plaza', 12 + 10 / 60]].map(([t, h]) => momentoDelDia(t, '2027-09-15', h)),
+  ['p15-banderitas', 'visten', 'vistiendose', 'desfile', 'desfile', 'guardan', 'vistiendose', 'visten', 'p15-plaza']);
 // (583) Flores y Palmas: el primer domingo de mayo, de tres a cinco y tres cuartos; si alguien pide lluvia para ese día, no salen.
 assert.deepEqual([2027, 2028, 2029, 2030].map((y) => Array.from({ length: 31 }, (_x, i) => `${y}-05-${String(i + 1).padStart(2, '0')}`).filter((f) => momentoDelDia('tp-mejenga', f, 15.5) === 'palmas').join()), ['2027-05-02', '2028-05-07', '2029-05-06', '2030-05-05']);
 assert.deepEqual([['tarde', 14.9], ['vi-globos', 15], ['siembra', 17.7], ['vuelta', 17.75]].map(([t, h]) => momentoDelDia(t, '2028-05-07', h)), ['tarde', 'palmas', 'palmas', 'vuelta']);

@@ -172,8 +172,8 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
   /** `FORMAN`, lo que esperan formados mientras llegan todos; `SALE`, dónde: ahí nadie se estorba al llegar ni al irse. `ACABA`, a las 11:50 y pico, ya otra vez en su sitio. */
   const PASO = 1.15, COMPAS = 9, FORMAN = 15, SALE = 29, ACABA = 42620;
   /** Primero se forman, parados; y arrancan todos a la vez. Al abrir la app ya van andando (`corre`). */
-  let vueltas = 1e6;
-  const cuenta = (t, T) => { vueltas = Math.max(0, floor(((ACABA - reloj(T) + t - FORMAN - 1.4) * PASO) / VUELTA)); }; // las que caben enteras antes de acabar
+  let vueltas = 1e6, yaNo = false;
+  const cuenta = (t, T) => { vueltas = yaNo ? 0 : Math.max(0, floor(((ACABA - reloj(T) + t - FORMAN - 1.4) * PASO) / VUELTA)); }; // las que caben enteras antes de acabar
   const metros = (t) => { const u = Math.max(0, t - FORMAN), M = vueltas * VUELTA, r = M / PASO + 1.4 - u, k = 1.4; return M <= 0 || !u ? 0 : r <= 0 ? M : r < k ? M - (PASO * r * r) / (2 * k) : PASO * (u < k ? (u * u) / (2 * k) : u - k / 2); };
   const marcha = (t) => tope((metros(t + 0.05) - metros(t - 0.05)) / 0.1 / PASO);
   const en = (i) => (t) => SALE + metros(t) - i;
@@ -219,6 +219,16 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
     o.quaternion.setFromRotationMatrix(EJES.makeBasis(X, D, Z));
     o.scale.setScalar(s.alto / 100);
   }
+  /** El canasto, entre las dos patitas de quien lo lleva. */
+  function llevaElCanasto() {
+    const c = pieza('pasa canasto', canasto);
+    c.position.copy(palma('nahuizalca', 0, A)).add(palma('nahuizalca', 1, B)).multiplyScalar(0.5);
+    c.rotation.y = de.nahuizalca.obj.rotation.y;
+    c.scale.setScalar(de.nahuizalca.alto / 100);
+  }
+  const nombra = () => { for (const [q, n1] of Object.entries(NOMBRES)) if (de[q]) de[q].nombre = n1; };
+  /** Los que esperan, al acabar, a que los de adelante despejen el paso; las baquetas, quietas. */
+  const QUEDAN = ['redoblante', 'bombo', 'nahuizalca', 'campesino'], REPOSO = { redoblante: { manos: [V.palillo, V.palillo] }, bombo: { manos: [MAZO, MAZO] } };
   const DE_CASA = ['osezna', 'osezno', 'cartero', 'maestra', 'panadera', 'globero', 'abuela'];
   const AFINA = [-38.8, 97.9, 0.3, (t) => { const k = entre(ciclo(t, 20), 9, 9.8, 15, 15.8); return { toca: k > 0.02 ? 0 : 1, afina: k, mece: 0.5 * sin(t * 1.6) * (1 - k) }; }];
   const cuelga = (q, k, hace) => { const o = de[q][k] ??= hace(); if (!o.parent) de[q].obj.add(o); if (!cosas.has(`${k} ${q}`)) cosas.set(`${k} ${q}`, o); return o; };
@@ -238,8 +248,21 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
     // Antes y después del desfile se van a casa a cambiarse, primero unos y luego otros: por las dos salidas de la plaza no caben todos a la vez.
     visten: () => ({ fuera: DE_CASA.slice(0, 3), estan: {}, saca: () => [adorna()] }),
     vistiendose: () => ({ fuera: DE_CASA, estan: { musico: AFINA }, saca: () => [adorna()] }),
+    // Acabado el desfile, se va primero la mitad; la otra se queda en su lugar, con lo suyo quieto, hasta que hay paso.
+    guardan() {
+      yaNo = true;
+      nombra();
+      return {
+        fuera: DE_CASA,
+        estan: { ...Object.fromEntries(QUEDAN.map((q) => [q, [0, 0, 0, (t, s, T0) => ({ ...FILA[q](t, s, T0), ...REPOSO[q] })]])), musico: AFINA },
+        saca: () => [adorna(), pieza('pasa canasto', canasto), cuelga('redoblante', 'tambor', tambor), cuelga('bombo', 'bombo', bombo)],
+        lleva: () => [...[0, 1].flatMap((l) => [lleva('redoblante', 'baqueta', l, baqueta, V.palillo), lleva('bombo', 'mazo', l, mazo, MAZO)]), agarre('nahuizalca', 0), agarre('nahuizalca', 1)],
+        remata: llevaElCanasto,
+      };
+    },
     desfile() {
-      for (const [q, n1] of Object.entries(NOMBRES)) if (de[q]) de[q].nombre = n1;
+      yaNo = false;
+      nombra();
       return {
         corre: FORMAN + 2,
         fuera: DE_CASA,
@@ -253,11 +276,7 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
           iza(t);
           baraja(t, 'cachiporrista', 1, 0);
           baraja(t, 'companera', 0, 1);
-          // El canasto, entre las dos patitas de quien lo lleva.
-          const c = pieza('pasa canasto', canasto);
-          c.position.copy(palma('nahuizalca', 0, A)).add(palma('nahuizalca', 1, B)).multiplyScalar(0.5);
-          c.rotation.y = de.nahuizalca.obj.rotation.y;
-          c.scale.setScalar(de.nahuizalca.alto / 100);
+          llevaElCanasto();
         },
       };
     },

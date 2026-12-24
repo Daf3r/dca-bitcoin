@@ -55,7 +55,7 @@ const concurso = (turno, f, h, tiempo) => {
   return /^(tarde|tp-mejenga|vuelta)$/.test(turno) && h >= 14.5 && h < 17 && !(tiempo in LLUEVE) && ((s === 0 && md >= '10-18' && md <= '10-31') || (s === 6 && md >= '11-01' && md <= '11-30' && (n === 2 || n === 4)));
 };
 /** (581) El 15 de septiembre, un rato antes y un rato después del desfile, se van a casa a cambiarse: primero unos y luego otros (valle3d/fuente/patria.js). */
-const seVisten = (turno, h) => (turno === 'p15-banderitas' && h > 6.66 ? (h > 6.82 ? 'vistiendose' : 'visten') : turno === 'desfile' && h > 11.84 ? 'vistiendose' : turno === 'p15-plaza' && h < 12.16 ? 'visten' : '');
+const seVisten = (turno, h) => (turno === 'p15-banderitas' && h > 6.66 ? (h > 6.82 ? 'vistiendose' : 'visten') : turno === 'desfile' && h > 11.84 ? (h < 11.9 ? 'guardan' : 'vistiendose') : turno === 'p15-plaza' && h < 12.16 ? 'visten' : '');
 /** (533) La noche que se va la luz (cielo.js: `apagon`): de 20:30 a 21:30 el pueblo está a oscuras y el farolero va de poste en poste; al volver, le aplauden.
  * @param {boolean} es si es esa noche @param {number} h @returns {'' | 'apagon' | 'heroe'} */
 export const sinLuz = (es, h) => (!es || h < 20.5 || h >= 22 ? '' : h < 21.5 ? 'apagon' : 'heroe');
