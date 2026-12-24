@@ -543,14 +543,52 @@ export async function montar(lienzo, op) {
    * @returns {Promise<Blob | null>}
    */
   const retrata = (ancho, alto, marco) => enGrande(ancho, alto, marco, (c) => new Promise((f) => c.toBlob(f, 'image/jpeg', 0.95)));
-  /** Pinta un cuadro de otro tamaño, se lo da a `toma` y deja todo como estaba. */
-  function enGrande(ancho, alto, [x, y, w, h], toma) {
-    const k = alto / h, reflejo = lago.getRenderTarget();
+  /** El lienzo a otro tamaño, para un trozo de pantalla de `w` × `h`. */
+  function alTamano(ancho, alto, w, h) {
     r.setPixelRatio(1);
     r.setSize(ancho, alto, false);
-    tiempo.mide(w, h, k);
+    tiempo.mide(w, h, alto / h);
     altoPunto.value = alto / 2;
-    reflejo.setSize(Math.min(2048, ancho), Math.min(2048, alto));
+    lago.getRenderTarget().setSize(Math.min(2048, ancho), Math.min(2048, alto));
+  }
+  /** (602) Mientras se graba, el valle no se pinta solo: lo mueve la grabación. */
+  let graba = false;
+  /**
+   * Un video de lo que se ve dentro de un marco: `cuadros` pasos iguales, sin mirar el reloj, y la cámara se acerca apenas. `toma` recibe el
+   * lienzo recién pintado; si devuelve `false`, se deja a medias. Dice si llegó al final.
+   * @param {{ ancho: number, alto: number, marco: [number, number, number, number], cuadros?: number, por?: number, acerca?: number }} op
+   * @param {(lienzo: HTMLCanvasElement, i: number) => any} toma
+   */
+  async function rodaje({ ancho, alto, marco: [x, y, w, h], cuadros = 300, por = 30, acerca = 0.06 }, toma) {
+    const estaba = helado, dt = 1 / por, medio = [an, al - pie];
+    graba = true;
+    helado = false;
+    try {
+      alTamano(ancho, alto, w, h);
+      for (let i = 0; i < cuadros; i++) {
+        const u = i / Math.max(1, cuadros - 1), k = 1 - acerca * u * u * (3 - 2 * u);
+        reloj += dt;
+        cuadro++;
+        if (tiempo.va(dt)) alumbra();
+        mueve(dt);
+        cam.setViewOffset(...medio, x + (w * (1 - k)) / 2, y + (h * (1 - k)) / 2, w * k, h * k);
+        espejo = 0;
+        r.shadowMap.needsUpdate = true;
+        r.info.reset();
+        r.render(e, cam);
+        fino?.mira(alto, true);
+        if ((await toma(r.domElement, i)) === false || destruido) return false;
+      }
+      return true;
+    } finally {
+      graba = false;
+      helado = estaba;
+      if (!destruido) { mide(); antes = 0; pide(); }
+    }
+  }
+  /** Pinta un cuadro de otro tamaño, se lo da a `toma` y deja todo como estaba. */
+  function enGrande(ancho, alto, [x, y, w, h], toma) {
+    alTamano(ancho, alto, w, h);
     cam.setViewOffset(an, al - pie, x, y, w, h);
     espejo = 0;
     r.shadowMap.needsUpdate = true;
@@ -781,6 +819,7 @@ export async function montar(lienzo, op) {
     ajustaNav();
   }
   function mide() {
+    if (graba) return; // al acabar se vuelve a medir
     [an, al] = op.caja();
     pie = op.pie?.() ?? 0;
     as = an / (al - pie);
@@ -828,10 +867,10 @@ export async function montar(lienzo, op) {
   /** (478) La ventanita que tiene el lienzo: sus cuadros y su reloj son los de ella. @type {any} */
   let ventanita = null;
   const pide = () => {
-    if (!pedido && !FOTO && viva) {
+    if (!pedido && !FOTO && viva && !graba) {
       pedido = true;
       // Si se pausa con un cuadro ya pedido, ese tampoco se pinta: al volver se pide otro.
-      (ventanita ?? window).requestAnimationFrame((t) => { if (viva) pinta(t); else pedido = false; });
+      (ventanita ?? window).requestAnimationFrame((t) => { if (viva && !graba) pinta(t); else pedido = false; });
     }
   };
   /** Una huella por paso (2.1 metros), a un lado y al otro, por donde acaba de pasar «Tú». */
@@ -1026,7 +1065,7 @@ export async function montar(lienzo, op) {
     poseLetrero(i) { cualAviso = i; return vista('letrero'); },
     /** La cámara va hasta el letrero `i`. */
     veLetrero(i, calma) { cualAviso = i; ve('letrero', calma); },
-    mide, ve, suelta, gira, retrata, postal, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, caja, quien, pide,
+    mide, ve, suelta, gira, retrata, rodaje, postal, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
     /** Un punto del cable del teleférico: 0 abajo, 1 arriba. */

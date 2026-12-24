@@ -8947,7 +8947,7 @@ html[data-am-foto] .pag-ambiente .escena { overflow:hidden; }
 #am-rayo { position:absolute; inset:0; z-index:6; background:#fff9ea; opacity:0; pointer-events:none; }
 #am-rayo[data-ver] { animation:ac-rayo .42s ease-out; }
 @keyframes ac-rayo { from { opacity:.85; } to { opacity:0; } }
-#ac-t { margin:0 12px 0 6px; font:600 21px/1.2 var(--serif); }
+#ac-t { margin:0 12px 0 6px; font:600 21px/1.2 var(--serif); white-space:nowrap; }
 #ac-pista { flex:1; margin:0; font-size:14px; font-weight:560; color:#cfe6e4; }
 .ac-fila { display:flex; gap:6px; margin:6px 0; overflow-x:auto; scrollbar-width:none; }
 #am-camara .ac-fila button { flex:1 0 auto; background:#ffffff14; font-size:14px; white-space:nowrap; }
@@ -8958,6 +8958,22 @@ html[data-am-foto] .pag-ambiente .escena { overflow:hidden; }
 #am-camara #ac-guarda { background:#ffda95; color:#192d32; padding-inline:16px 20px; }
 #am-camara #ac-manda { background:#ffffff14; }
 #am-aviso { z-index:8; }
+/* 602 · Foto o clip. Mientras se graba, el lienzo se queda dentro del marco. */
+#ac-modos { display:flex; margin-right:10px; padding:3px; border-radius:27px; background:#ffffff14; }
+#am-camara #ac-modos button { min-height:48px; padding-inline:16px; font-size:14px; }
+#am-camara #ac-modos button[aria-pressed="true"] { background:#fff9ea; color:#192d32; }
+#am-camara #ac-otro { background:#ffffff14; }
+#am-camara button:disabled { opacity:.5; }
+#ac-dice { min-height:48px; margin:6px 0; display:flex; align-items:center; font-size:15px; font-weight:560; text-wrap:balance; }
+#ac-avance { height:6px; margin:0 0 10px; border-radius:3px; background:#ffffff2b; overflow:hidden; }
+#ac-avance i { display:block; height:100%; background:#ffda95; transform-origin:0 0; }
+@media (max-width:620px) {
+  #ac-t { flex:1; font-size:19px; }
+  #ac-pista { display:none; }
+  #ac-modos { margin-right:2px; }
+}
+html[data-am-graba] .pag-ambiente .escena { background:#06222b; }
+html[data-am-graba] #am-marco { box-shadow:0 0 0 200vmax #06222b; border-color:#ffda95; }
 @media (min-width: 1800px) {
   #am-mando { gap: 9px; border-radius: 56px; padding: 12px; }
   #am-mando button, #am-mando a { min-height: 68px; min-width: 68px; padding-inline: 16px; }
@@ -9046,7 +9062,11 @@ html[data-am-pausa] .pag-ambiente .escena ::after { animation-play-state:paused 
 @media (max-height:460px) and (min-width:560px) {
   #am-camara { left:auto; right:max(10px,env(safe-area-inset-right)); top:50%; bottom:auto; width:330px; transform:translateY(-50%); }
   #ac-pista { display:none; }
-  #ac-t { flex:1; }
+  #ac-t { flex:1; font-size:18px; margin-right:6px; }
+  #ac-modos { margin-right:0; }
+  #am-camara #ac-modos button { padding-inline:12px; }
+  #am-camara .av-pie { flex-wrap:wrap; justify-content:center; gap:0 6px; }
+  #am-camara .av-pie input { flex:1 0 100%; order:-1; }
 }
 @media (max-width:371px) and (orientation:landscape) {
   #am-mando #am-salir { left:0; top:70px; right:auto; }
