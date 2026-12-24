@@ -181,12 +181,11 @@ async function sendero(p,lector) {
   if(!lector)assert.match(await p.innerText('#prox'),/94,393 sats para 3.15M/);
   assert.match(await p.innerText('#t-ritmo'),/2 semanas/);
   assert.match(await p.innerText('#t-pasos-t'),/Jardín de cristal/);
-  assert.equal(await p.locator('#t-pueblos .ru-lugar').count(),3);
-  assert.ok(await p.locator('#t-pueblos .ru-lugar').evaluateAll(l=>l.every(n=>/navidad/.test(getComputedStyle(n).backgroundImage))),'Hay luces para las tres paradas, incluida la primera');
-  // Las tres fotos encajan una con otra y su suelo es el de la tarjeta.
-  assert.ok(await p.evaluate(()=>{const v=document.querySelector('.tr-valle').getBoundingClientRect(),l=[...document.querySelectorAll('#t-pueblos .ru-lugar')].map(n=>n.getBoundingClientRect());
-    return l.every((r,i)=>Math.abs(r.bottom-v.bottom)<1&&(!i||Math.abs(l[i-1].right-1-r.left)<.6||Math.abs(l[i-1].right-r.left)<1.6));}));
-  assert.equal(await cercanas.count(),3);
+  // (502) La parada va en la foto grande del sendero, con su medallón, y las dos que siguen llevan su miniatura.
+  assert.ok(await p.locator('#t-montana .ru-medallon').evaluate(n=>/navidad/.test(getComputedStyle(n).backgroundImage)),'la parada tiene sus luces');
+  assert.equal(await p.locator('#t-paradas .ru-lugar').count(),2);
+  assert.ok(await p.locator('#t-paradas .ru-lugar').evaluateAll(l=>l.every(n=>/navidad/.test(getComputedStyle(n).backgroundImage))),'y las dos siguientes también');
+  assert.equal(await cercanas.count(),2);
   await p.locator('#tramo').scrollIntoViewIfNeeded();
   await revisar(p,'#tramo');
   await cercanas.last().press('Enter');

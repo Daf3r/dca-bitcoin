@@ -455,6 +455,7 @@ try {
       await p.click('#cap-lista button[data-leer]'); await p.waitForTimeout(700);
       await auditar(p, `carta abierta ${esquema}`);
       await p.click('#carta-ok'); await p.waitForTimeout(300);
+      if (!(await p.locator('#cap-nueva').isVisible())) await p.click('#dia-cartas'); // (502) leída la nueva, las cartas esperan tras el botón del Diario
       await p.click('#cap-nueva'); await p.waitForTimeout(500);
       await p.fill('#cap-texto', 'Querida familia: si leen esto, llegamos.');
       await auditar(p, `escribir una carta ${esquema}`);

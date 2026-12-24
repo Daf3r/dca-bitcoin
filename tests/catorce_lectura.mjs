@@ -21,19 +21,9 @@ try{
     });
     p.setDefaultTimeout(30000);
     await abrir();
-    const medallas=p.locator('#res-medallas');
-    await medallas.waitFor();
-    const cuenta=await medallas.evaluate(e=>{
-      const nota=e.querySelector('#res-med-n');
-      const numero=e.querySelector('.res-med-total');
-      return {
-        leida:nota.textContent.match(/\d+/)?.[0], dibujada:numero?.textContent,
-        oculta:numero?.getAttribute('aria-hidden'),alto:nota.getBoundingClientRect().height,
-        cabe:e.scrollWidth<=e.clientWidth+1,
-      };
-    });
-    assert.equal(cuenta.dibujada,cuenta.leida,'una sola cifra visible junto al título');
-    assert.ok(cuenta.oculta==='true'&&cuenta.cabe&&cuenta.alto<=1,'el total también se anuncia en palabras una vez');
+    // (502) El Diario avisa una vez de la medalla ganada esta semana; la colección vive en Historia.
+    const noticia=p.locator('#dia-medalla');
+    if(await noticia.isVisible())assert.ok(await noticia.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&/medalla/i.test(e.innerText)));
     const aviso=p.locator('#caida');
     if(lector)assert.ok(!await aviso.isVisible());
     else{
@@ -87,9 +77,9 @@ try{
         return [estilo.backgroundImage,estilo.backgroundPositionX,parseFloat(estilo.width),
           r.right<=innerWidth+1&&r.left>=-1&&el.scrollWidth<=el.clientWidth+1];
       });
-      assert.match(dibujo[0],/insignias\.webp\?v=/);
+      assert.match(dibujo[0],vista==='resumen'?/(insignias|guia-trajes)\.webp\?v=/:/insignias\.webp\?v=/); // (502) el guía del Resumen va vestido
       assert.ok(dibujo[2]>=30&&dibujo[3],vista+' conserva el título');
-      fondos.push(dibujo[1]);
+      fondos.push(dibujo[0]+dibujo[1]);
     }
     assert.equal(new Set(fondos).size,4);
     assert.equal(new Set(insignias.map(r=>r.url())).size,1,'las cuatro vistas comparten una URL');

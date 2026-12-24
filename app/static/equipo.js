@@ -35,6 +35,7 @@ export function vestirViajero(lectura) {
   if (viajero.dataset.traje!==traje) {
     viajero.dataset.traje=traje;
     viajero.innerHTML=miniatura(traje);
+    $('t-tramo').dataset.traje=traje; // (502) el guía junto a «Próxima parada» lleva lo mismo (el CSS lo viste)
     // El osito del valle en 3D se cambia a la vez.
     window.dispatchEvent(new Event('libro:traje'));
   }
@@ -124,7 +125,7 @@ $('eq-pista').addEventListener('click',()=>{
   const ruta=rutaCercana();
   if (prueba===trajeActual(ruta)) { ventana.close(); return; }
   const parada=ruta.paradas.find(p=>lugarDeParada(p).id===prueba);
-  if (parada) { abrirRuta(parada.m,$('eq-pista')); return; }
+  if (parada) { ventana.close(); abrirRuta(parada.m,$('t-ruta')); return; } // el mapa sigue abierto debajo: solo cambia de destino
   const actual=trajeActual(ruta);
   probar(actual);
   perchas.querySelector('[aria-pressed="true"]').focus();

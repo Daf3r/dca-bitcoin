@@ -101,7 +101,7 @@ try {
         await p.click('#ob-rangos [data-plazo="12"]');
         await p.click('#ob-series [data-curva="valor"]');
       }
-      if (numero === 5) await p.click('#t-anuario');
+      if (numero === 5) { await tab('historia'); await p.click('#dh-anuario'); }
       if (numero === 6) {
         if (await p.isVisible('#caida-ocultar')) await p.click('#caida-ocultar');
         await p.locator('#tramo').evaluate(e => scrollBy({top:e.getBoundingClientRect().top - 65, behavior:'instant'}));

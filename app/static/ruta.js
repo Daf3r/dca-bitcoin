@@ -3,8 +3,8 @@
 import { compararAportes, lugares, plazoCercano } from './rumbo.js';
 import { $, R, S, esAdmin, rutaCercana } from './estado.js';
 import { avanceEnTexto, distanciaMeta, entero, etapasFuturas, fechaHablada, fechaLarga, haceCuanto, primerasLlegadas, rangoEtapa, textoMeta, usd } from './lib.js';
-import { fotoParada, lugarDeParada } from './arte-paradas.js';
-import { panoramaRuta, tramoRecorrido } from './arte-ruta.js';
+import { fotoParada, lugarDeParada, tramoVivo } from './arte-paradas.js';
+import { alumbrarSendero, panoramaRuta } from './arte-ruta.js';
 import { escribirCarta } from './capsulas.js';
 import { dibujarPostal } from './postal-llegada.js';
 import { abrirPelicula, hayPelicula } from './pelicula.js';
@@ -20,6 +20,10 @@ let jornadas = [], indice = 0, registro = '', movimientos = null;
 const enVista = new IntersectionObserver((avisos) => {
   escena.toggleAttribute('data-visible', avisos.at(-1).isIntersecting && ventana.open);
 }, { root: $('ru-contenido') });
+// Lo que se mueve en los lugares (el velero, el tren, la cabina…) solo corre con ellos a la vista.
+new IntersectionObserver((avisos) => {
+  $('ru-comparar').toggleAttribute('data-visible', avisos.at(-1).isIntersecting && ventana.open);
+}, { root: $('ru-contenido') }).observe($('ru-comparar'));
 
 function metas() {
   // Mantener al alcance la cumbre y su primera etapa siguiente. Al cruzar
@@ -48,11 +52,7 @@ function dibujar(meta, avance, parada) {
   }
   clave = id;
   $('ru-plan').style.setProperty('--recorrido',`${avance*100}%`);
-  const { recorte, x, y } = tramoRecorrido(avance);
-  /** @type {HTMLElement} */ (escena.querySelector('.ru-luz')).style.clipPath = recorte;
-  const aqui = /** @type {HTMLElement} */ (escena.querySelector('.ru-pos'));
-  aqui.style.left = `${(x / 10).toFixed(2)}%`;
-  aqui.style.top = `${((y * 100) / 460).toFixed(2)}%`;
+  alumbrarSendero(escena, avance);
 }
 
 // La distancia de cada columna se mide siempre desde el saldo presente.
@@ -72,7 +72,7 @@ function pintarParadas(escenario=null) {
       const b=document.createElement('button');
       b.type='button';
       b.value=String(p.m);
-      b.innerHTML=fotoParada(p)+'<b></b> <span class="ru-plazo"></span>';
+      b.innerHTML=tramoVivo(p)+'<b></b> <span class="ru-plazo"></span>';
       b.querySelector('b').textContent=textoMeta(p.m,false);
       return b;
     }));
@@ -261,7 +261,7 @@ export function abrirRuta(meta = null,origen=null) {
   cada.value=ritmo?.frecuencia ?? 'semana';
   prepararAporte();
   if (ritmo) aporte.value=String(enDolares ? ritmo.aporteUSD : ritmo.aporteSats);
-  ventana.showModal();
+  if (!ventana.open) ventana.showModal();
   modo(false);
   if (objetivos.includes(meta)) {
     destino.value = String(meta);

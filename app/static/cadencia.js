@@ -17,10 +17,10 @@ export function domingo(semanasMas = 0) {
 }
 
 // ------------------------------------------------------------- te toca comprar
+// (502) La racha no se repite aquí: es la cifra grande que va justo debajo, en la misma tarjeta.
 function textoToca(t) {
-  const conRacha = t.racha >= 2;
-  if (t.estado === 'hecho' || t.estado === 'aldia') return R.racha ? `Al día ${rachaTxt(R.racha)}` : 'Al día';
-  if (t.estado === 'toca' || t.estado === 'ultimo') return conRacha ? rachaTxt(t.racha) : 'Semana pendiente';
+  if (t.estado === 'hecho' || t.estado === 'aldia') return 'Al día';
+  if (t.estado === 'toca' || t.estado === 'ultimo') return R.paso === 2 ? 'Quincena pendiente' : 'Semana pendiente';
   return 'La próxima compra inicia una racha';
 }
 /** Recordatorio según tu ritmo; solo lo ve el admin (los lectores no compran). */
@@ -48,6 +48,8 @@ export function pintarToca() {
   const rotulo=cuando===hoyISO()?'Hoy':`Dom ${diaCorto(cuando)}`;
   if(fecha.dateTime!==cuando)fecha.dateTime=cuando;
   if(fecha.textContent!==rotulo)fecha.textContent=rotulo;
-  const pie = ultima ? `Última compra · ${diaCorto(ultima.fecha)}` : '';
+  // El recibo de debajo ya dice la última compra; aquí solo hace falta si lo último fue otra cosa.
+  const otra = R.items.at(-1) !== ultima || S.traslados?.some(x => x.fecha >= ultima?.fecha);
+  const pie = ultima && otra ? `Última compra · ${diaCorto(ultima.fecha)}` : '';
   if ($('toca-ultima').textContent!==pie) $('toca-ultima').textContent=pie;
 }

@@ -27,8 +27,6 @@ try {
     assert.equal(await p.locator('#lista .fila').count(), 0);
     await paso('t-ruta', 'd-ruta');
     await volver('t-ruta');
-    await paso('t-anuario', 'd-anuario');
-    await volver('t-anuario');
     const tab = nombre => p.click('#pestanas [data-pestana="' + nombre + '"]');
     await tab('historia');
     await p.click('#dh-cambiar-oso');
@@ -39,10 +37,9 @@ try {
     assert.equal(await p.getAttribute('#dh-postal', 'data-panuelo'), 'verde');
     await p.click('#dh-previo');
     const anio = await p.innerText('#dh-anio');
-    await tab('resumen');
-    await paso('t-anuario', 'd-anuario');
+    await paso('dh-anuario', 'd-anuario');
     assert.equal(await p.innerText('#an-anio'), anio);
-    await volver('t-anuario');
+    await volver('dh-anuario');
     await tab('movimientos');
     assert.equal(await p.locator('#lista li[data-clave]').first().getAttribute('data-clave'), await p.getAttribute('#t-recibo', 'data-clave'));
     await cerrar();

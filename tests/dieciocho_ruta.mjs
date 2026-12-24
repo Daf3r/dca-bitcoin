@@ -14,19 +14,16 @@ async function comprobarResumen(p) {
       rango.selectNodeContents(n);
       return rango.getClientRects().length;
     };
-    const figuras=[...document.querySelectorAll('#t-pueblos > .ru-lugar')];
     const botones=[...document.querySelectorAll('#t-paradas button')];
-    document.querySelector('.tr-valle').scrollIntoView({block:'center',behavior:'instant'});
-    const paradas=botones.map((boton,i)=>{
-      const r=figuras[i].getBoundingClientRect();
-      const area=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-      return [lineas(boton),area===boton,boton.getBoundingClientRect().height>=44];
+    document.querySelector('#t-paradas').scrollIntoView({block:'center',behavior:'instant'});
+    return botones.map(boton=>{
+      const r=boton.getBoundingClientRect(),i=boton.querySelector('.ru-lugar')?.getBoundingClientRect();
+      const area=i&&document.elementFromPoint(i.x+i.width/2,i.y+i.height/2);
+      return [lineas(boton.querySelector('b')??boton),!!area&&boton.contains(area),r.height>=44];
     });
-    const insignias=[...document.querySelectorAll('#res-med-lista b')].map(b=>lineas(b)<=b.textContent.trim().split(/\s+/).length);
-    return {paradas,insignias};
   });
-  assert.deepEqual(estado.paradas,Array.from({length:3},()=>[1,true,true]));
-  assert.ok(estado.insignias.length>=2&&estado.insignias.every(Boolean));
+  // (502) La próxima parada es la foto grande; las dos siguientes son botones con su miniatura.
+  assert.deepEqual(estado,Array.from({length:2},()=>[1,true,true]));
   await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
 }
 

@@ -1,5 +1,5 @@
 import { $, reducido } from './estado.js';
-import { refrescarHistoria, verMedallas } from './historia.js';
+import { refrescarHistoria } from './historia.js';
 
 // Pestañas (campamento 14): Resumen · Gráficos · Historia · Movimientos. Una sola vista a la vez, sin el scroll largo.
 // No se mueve nada de sitio: cada bloque de la página lleva `data-p` con la pestaña a la que pertenece y el CSS esconde los demás
@@ -70,15 +70,13 @@ function colocarRed() {
 }
 
 /**
- * (Campamento 71) Dos tarjetas cambian de columna para que ninguna pestaña quede junto a media página vacía; como «Anotar» y el nodo,
- * se mudan (el orden del documento sigue siendo el que se ve y el del teclado) y una marca les guarda su sitio de siempre:
- * - «Constancia», en escritorio, sube a la columna derecha del Resumen, bajo «Dónde están tus sats»: la izquierda era 900 px más larga
- *   que la derecha, y así las medallas ocupan su ancho entero (`html[data-const-lado]`).
+ * (Campamento 71) Una tarjeta cambia de columna para que Gráficos no quede junto a media página vacía; como «Anotar» y el nodo, se muda
+ * (el orden del documento sigue siendo el que se ve y el del teclado) y una marca le guarda su sitio de siempre:
  * - «Año por año», por debajo de 1600 px, va al final de la columna de los gráficos: en el teléfono quedaba detrás de «Pulso de la red»
  *   (lo tuyo, después de lo de la red) y de 1100 a 1599 px la columna derecha (años y nodo) doblaba a la izquierda. En escritorio solo
  *   se muda **si la tarjeta del nodo se ve**: sin nodo (o sin conexión con él) se queda a la derecha, que si no quedaría vacía; por eso
  *   se vuelve a mirar cada vez que la tarjeta aparece o se esconde.
- * En «todo junto», cada una en su sitio.
+ * En «todo junto», en su sitio. (El Resumen ya no muda nada: su orden es el del documento desde el 502.)
  */
 const MEDIA_ESCRITORIO = window.matchMedia('(min-width: 1100px)'), MEDIA_ANCHA = window.matchMedia('(min-width: 1600px)');
 const marcas = new Map();
@@ -97,18 +95,6 @@ function mudar(el, si, poner) {
   } else { const m = marcas.get(el); m.after(el); m.remove(); }
   if (restaurar && document.activeElement !== foco) foco.focus({preventScroll:el.id !== 'rep-anios' && el.id !== 'mercado-valle'});
 }
-// 184 · En Resumen, cuando faltan las tarjetas de ganancia y distribución,
-// el último tramo de la columna derecha queda libre junto al Diario.
-// Aprovecharlo sin medir la página ni duplicar las medallas o su botón.
-export function colocarMedallas() {
-  const medallas = $('res-medallas'), ubicacion = $('ubicacion');
-  const alLado = porPestanas && MEDIA_ESCRITORIO.matches && !$('reportes').hidden &&
-    $('rep-ganancia').hidden && (ubicacion.hidden || ubicacion.classList.contains('vacia'));
-  // (459) El mes va con ellas, bajo «Constancia» (las semanas y su mes): las dos columnas terminan casi a la vez.
-  mudar($('balance-mes'), alLado, el => document.querySelector('.rep-const').after(el));
-  if (alLado === medallas.parentElement.classList.contains('col-lateral')) return;
-  mudar(medallas, alLado, el => $('capsulas').after(el));
-}
 /**
  * (Campamento 443) En el monitor (desde 1600 px) «Gráficos» abre con el gráfico a todo el ancho y, bajo él, «Precio de BTC al comprar»
  * junto al Observatorio; lo demás queda en dos columnas parejas. Antes el gráfico ocupaba un tercio de la pantalla y la columna derecha
@@ -121,10 +107,6 @@ function colocarAncha() {
   document.documentElement.toggleAttribute('data-ancha', si);
 }
 function colocarTarjetas() {
-  const constLado = porPestanas && MEDIA_ESCRITORIO.matches;
-  mudar(document.querySelector('.rep-const'), constLado, (el) => $('ubicacion').after(el));
-  document.documentElement.toggleAttribute('data-const-lado', constLado);
-  colocarMedallas();
   const red = $('red'), conNodo = Boolean(red && !red.hidden);
   // 372 · En escritorio el puesto aprovecha el espacio libre bajo el nodo
   // o los años. Las dos columnas conservan sus cabeceras y el mismo
@@ -474,7 +456,6 @@ function prepararTarjetas() {
     const valor = omitidas.length ? omitidas.join(',') : null;
     guardar(clave, valor);
     $('rt-aviso').textContent = leer(clave) === valor ? texto : 'El cambio solo durará esta visita.';
-    colocarMedallas();
   }
   function cambiar(todo) {
     // El panel está tras las tarjetas. Mantener el mando bajo el dedo,
@@ -509,5 +490,4 @@ function prepararTarjetas() {
 }
 prepararTarjetas();
 
-$('res-historia').addEventListener('click', () => { irAPestana('historia'); verMedallas(); }); // con sus medallas abiertas (campamento 20)
 aplicar();

@@ -167,7 +167,7 @@ document.addEventListener('libro:mostrar-graficos', () => {
 
 export function pintarReportes() {
   // Con menos de tres compras los reportes serían casi vacíos: su lugar lo ocupa «Siguiente paso».
-  $('reportes').hidden = R.nCompras < 3;
+  $('reportes').hidden = $('constancia').hidden = R.nCompras < 3;
   if (R.nCompras < 3) { graficosPendientes = false; $('rep-anios').hidden = true; $('rep-ganancia').hidden = true; return; }
   pintarGanancia();
   const lb = vozLibro(); // a quien solo mira se le habla del libro, no de «ti» (campamento 17; segunda pasada en el 20)

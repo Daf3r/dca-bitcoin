@@ -93,6 +93,8 @@ const ponerFecha = async (p, f) => { await p.click('#h-dia-otro'); await p.fill(
 // (Campamento 63) En el teléfono los tipos y «Fechas y orden» de la lista van bajo «Filtros»: se abren antes de tocarlos (en escritorio no hace falta).
 const abrirFiltros = async (p) => { if (await p.locator('#l-filtros').isVisible() && (await p.getAttribute('#l-filtros', 'aria-expanded')) !== 'true') await p.click('#l-filtros'); };
 const abrirFechas = async (p) => { await abrirFiltros(p); if ((await p.getAttribute('#l-mas', 'aria-expanded')) !== 'true') await p.click('#l-mas'); };
+// (502) Sin una carta nueva, las cartas esperan tras el botón «Cartas» del Diario.
+const abrirCartas = async (p) => { if (await p.locator('#dia-cartas').isVisible() && !(await p.locator('#capsulas').isVisible())) { await p.click('#dia-cartas'); await p.waitForTimeout(200); } };
 const verVista = async (p, v) => { await p.click(`#vistas button[data-vista="${v}"]`); await p.waitForTimeout(400); };
 // La respuesta y el cierre de la hoja son dos señales distintas. Este paso
 // exige un solo clic, incluso si la red tarda. No acepta confirmar por su cuenta.
@@ -459,8 +461,8 @@ try {
         {
           const compras = await datos(p, '/api/compras');
           const pcTramo = await p.evaluate(() => ({ txt: document.getElementById('t-pct').textContent, label: document.getElementById('t-anillo').getAttribute('aria-label'),
-            arco: getComputedStyle(document.querySelector('#t-anillo-svg .an-arco')).strokeDasharray, barra: !!document.querySelector('.tr-barra') }));
-          ok(/^\d+%$|^<1%$/.test(pcTramo.txt) && /^Vas en (?:menos del )?\d+% de la etapa de [\d,]+ sats a /.test(pcTramo.label) && !pcTramo.barra, `anillo de la etapa: ${pcTramo.txt} · «${pcTramo.label}»`);
+            barra: new DOMMatrix(getComputedStyle(document.getElementById('t-barra')).transform).a }));
+          ok(/^\d+%$|^<1%$/.test(pcTramo.txt) && /^Vas en (?:menos del )?\d+% de la etapa de [\d,]+ sats a /.test(pcTramo.label) && Math.abs(pcTramo.barra * 100 - parseFloat(pcTramo.txt.replace('<', ''))) <= 1, `barra de la etapa (${pcTramo.barra}): ${pcTramo.txt} · «${pcTramo.label}»`);
           const ind = await p.evaluate(() => ({ vis: !document.getElementById('g-indicador').hidden, left: document.getElementById('ind-hoy').style.left, label: document.getElementById('g-indicador').getAttribute('aria-label'),
             t1: document.getElementById('ind-costo-t').textContent, t2: document.getElementById('ind-hoy-t').textContent }));
           ok(ind.vis && /^\d+(\.\d)?%$/.test(ind.left) && /por (debajo de|encima de) tu costo promedio/.test(ind.label) && /^Tu costo promedio · \$/.test(ind.t1) && /^Hoy · \$/.test(ind.t2), `indicador del costo: ${ind.left} · ${ind.t2}`);
@@ -470,7 +472,7 @@ try {
           ok(cur.includes(`${dias.toLocaleString('en-US')} días desde tu primera compra`) && /Tu saldo suma en promedio [\d,]+ sats por día/.test(cur), `cifras curiosas: «${cur.slice(0, 80)}»`);
           const prox = (await p.textContent('#prox')).trim();
           ok(/^Falta(n)? [\d,]+ sats? para /.test(prox), `distancia a la próxima etapa: «${prox}»`);
-          ok((await p.textContent('#toca-ultima')).startsWith('Última compra'), 'última compra junto a la constancia');
+          ok(/^\s*Última compra/.test(await p.innerText('#t-recibo')), 'última compra junto a la constancia');
           const altoProx = await p.evaluate(() => document.getElementById('prox').getBoundingClientRect().height);
           ok(altoProx < 26, `la línea de próxima compra cabe en una línea (${altoProx.toFixed(0)} px)`);
           const an = await p.evaluate(() => ({ n: document.querySelectorAll('#semanas i.con').length, de: document.querySelectorAll('#semanas i').length, label: document.getElementById('semanas').getAttribute('aria-label') }));
@@ -3596,11 +3598,11 @@ try {
       };
       ok(await ver(p, '#pestanas') && await p.locator('#pestanas button').count() === 4, 'pestañas: la barra tiene cuatro botones');
       eq(await activa(), 'resumen', 'pestañas: por defecto se abre el Resumen');
-      await solo('resumen', ['#tramo', '#res-medallas', '.rep-const', '#ubicacion'], ['#compras', '#mercado', '#historia', '#rep-anios'], 'Resumen');
-      ok(await p.locator('#res-med-lista .medalla.ganada').count() >= 3, 'pestañas · Resumen: las medallas ganadas están a la vista');
-      ok(!/falta/i.test(await p.locator('#res-med-lista').innerText()), 'pestañas · Resumen: las medallas no dicen «te faltan» (reconocimiento, no presión)');
+      await solo('resumen', ['#tramo', '#esta-semana', '.rep-const', '#diario'], ['#compras', '#mercado', '#historia', '#rep-anios', '#ubicacion', '#rep-ganancia'], 'Resumen');
+      ok(!/te falta/i.test(await p.locator('#dia-medalla').innerText()), 'pestañas · Resumen: la noticia de una medalla no dice «te faltan» (reconocimiento, no presión)');
+      eq(await p.locator('#tramo, #esta-semana, #diario').count(), 3, 'pestañas · Resumen: la parada, la semana y el Diario (502)');
       await p.click('#pestanas [data-pestana="graficos"]'); await p.waitForTimeout(500);
-      await solo('graficos', ['#mercado', '#vistas', '#rep-anios'], ['#tramo', '#compras', '#historia', '#res-medallas'], 'Gráficos');
+      await solo('graficos', ['#mercado', '#vistas', '#rep-anios'], ['#tramo', '#compras', '#historia', '#esta-semana'], 'Gráficos');
       eq(await p.evaluate(() => localStorage.getItem('libro.pestana')), 'graficos', 'pestañas: se recuerda la pestaña');
       await p.click('#pestanas [data-pestana="historia"]'); await p.waitForTimeout(600);
       await solo('historia', ['#historia', '#dh-hoy', '#dh-vistas', '#dh-vitrina'], ['#tramo', '#compras', '#mercado'], 'Historia'); // (campamento 20) con el dibujo de hoy y las secciones plegadas
@@ -3609,16 +3611,13 @@ try {
       ok(await p.locator('#dh-lienzo .rv-camara').isVisible() && await p.locator('#dh-cortina').isVisible(), 'la cámara se usa dentro de la pestaña de Historia');
       await p.click('#dh-vistas [data-vh="linea"]'); await p.waitForTimeout(200);
       await p.click('#pestanas [data-pestana="movimientos"]'); await p.waitForTimeout(500);
-      await solo('movimientos', ['#compras', '#lista'], ['#tramo', '#mercado', '#historia', '#res-medallas'], 'Movimientos');
+      await solo('movimientos', ['#compras', '#lista', '#ubicacion'], ['#tramo', '#mercado', '#historia', '#esta-semana'], 'Movimientos');
       ok(await p.locator('#lista li').count() >= 8, 'pestañas · Movimientos: la lista está completa');
       // Se recuerda al recargar
       await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(2500);
       for (let k = 0; k < 3 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
       eq(await activa(), 'movimientos', 'pestañas: tras recargar sigue la última pestaña');
-      // «Ver mi historia» del Resumen y «Tu historia y medallas» de «Tu cuenta»
-      await p.click('#pestanas [data-pestana="resumen"]'); await p.waitForTimeout(400);
-      await p.click('#res-historia'); await p.waitForTimeout(500);
-      eq(await activa(), 'historia', 'pestañas: «Ver mi historia» lleva a la historia');
+      // «Tu historia y medallas» de «Tu cuenta»
       await p.click('#pestanas [data-pestana="resumen"]'); await p.waitForTimeout(400);
       await p.click('#cuenta-btn'); await p.waitForTimeout(300);
       await tocarAjuste(p, '#dc-historia-btn'); await p.waitForTimeout(700);
@@ -3650,7 +3649,7 @@ try {
       await ctx.close();
       // Una lectora también las ve (sin Anotar), con sus medallas
       const l = await ent(sLargo, LECTOR);
-      ok(await ver(l.p, '#pestanas') && await ver(l.p, '#res-medallas'), 'pestañas: una lectora ve la barra y las medallas');
+      ok(await ver(l.p, '#pestanas') && await ver(l.p, '#esta-semana'), 'pestañas: una lectora ve la barra y la semana');
       ok(!(await ver(l.p, '#anotar')), 'pestañas: una lectora no tiene «Anotar»');
       await l.p.click('#pestanas [data-pestana="historia"]'); await l.p.waitForTimeout(600);
       ok(await ver(l.p, '#dh-vistas') && await l.p.locator('#dh-pasaporte li').count() >= 1, 'pestañas: una lectora también ve la historia');
@@ -3701,7 +3700,7 @@ try {
       await p.click('#carta-ok'); await p.waitForTimeout(300);
       ok(await p.locator('#cap-lista .cap-nueva').count() === 0, '15A cartas: tras leerla ya no dice «Nueva»');
       // ---- Escribir una carta sellada
-      await p.click('#cap-nueva'); await p.waitForTimeout(400);
+      await abrirCartas(p); await p.click('#cap-nueva'); await p.waitForTimeout(400);
       ok(await p.locator('#d-capsula[open]').count() === 1 && await p.locator('#cap-etapa option').count() >= 4 && await p.isDisabled('#cap-etapa'), '15A escribir: se abre el cuadro, con etapas por encima del saldo');
       await p.click('#cap-sellar'); await p.waitForTimeout(200);
       eq((await p.textContent('#cap-error')).trim(), 'Escribe la carta.', '15A escribir: una carta vacía no se sella');
@@ -3729,7 +3728,7 @@ try {
       ok(/^Se abre al llegar a /.test((await p.locator('#cap-lista .sellada small').first().textContent()).trim()), `15A escribir: dice a qué etapa se abre (${await p.locator('#cap-lista .sellada small').first().textContent()})`);
       ok(/Carta sellada/.test(await p.textContent('#aviso-txt')) && await p.isVisible('#aviso-btn'), '15A escribir: avisa y deja «Deshacer»');
       ok(!(await p.evaluate(() => document.body.innerText.includes('Hola futuro'))), '15A escribir: el texto de una carta sellada no está en la página');
-      await p.click('#cap-nueva'); await p.waitForTimeout(300);
+      await abrirCartas(p); await p.click('#cap-nueva'); await p.waitForTimeout(300);
       await p.fill('#cap-texto', 'Para el domingo.');
       await p.check('input[name="cap-cuando"][value="fecha"]');
       await p.fill('#cap-fecha', `${Number(hoySV().slice(0, 4)) + 2}-06-15`);
@@ -3787,6 +3786,7 @@ try {
       // ---- Una lectora
       const l = await ent(sLargo, LECTOR);
       ok(await ver(l.p, '#diario') && await l.p.locator('#dia-clasif li').count() === 3, '15A lectora: ve el Diario');
+      await abrirCartas(l.p);
       ok(await ver(l.p, '#capsulas') && !(await ver(l.p, '#cap-nueva')) && await l.p.locator('#cap-lista button[data-anular]').count() === 0, '15A lectora: ve las cartas pero no puede escribir ni anular');
       eq(await l.p.locator('#cap-lista .cap-item.sellada').count(), 1, '15A lectora: ve que hay una carta sellada');
       ok(!(await l.p.evaluate(() => document.body.innerText.includes('Hola futuro'))) && !JSON.stringify(await datos(l.p, '/api/capsulas')).includes('Hola futuro'), '15A lectora: el texto de la carta sellada no le llega');
@@ -3805,6 +3805,7 @@ try {
     const sHoy = await servidor('hoy');
     try {
       const a = await ent(sHoy, ADMIN);
+      await abrirCartas(a.p);
       ok(await ver(a.p, '#capsulas') && await ver(a.p, '#cap-pista') && await ver(a.p, '#cap-nueva'), '15A cartas: sin cartas, el dueño ve la invitación a escribir una');
       ok(await ver(a.p, '#diario'), '15A diario: con una sola compra ya hay portada');
       await a.ctx.close();
@@ -4112,7 +4113,7 @@ try {
         return {
           saldo: t('#t-saldo'), prox: t('#prox'), punto: t('#montana .yo-txt'), desc: t('#m-desc'), ayuda: t('#s-saldo-ayuda'), marca: document.documentElement.dataset.voz,
           banderas: [...document.querySelectorAll('.m-bandera')].map((b) => b.getAttribute('aria-label')).join(' | '),
-          todo: `${escena.textContent} ${document.title} ${t('#minicab')}`, medallas: t('#t-res-med'), pildora: pil ? [Math.round(pil.left), Math.round(pil.right)] : null, ancho: innerWidth,
+          todo: `${escena.textContent} ${document.title} ${t('#minicab')}`, medallas: t('#dh-vitrina h3, #dh-vitrina h2, #dh-vitrina summary'), pildora: pil ? [Math.round(pil.left), Math.round(pil.right)] : null, ancho: innerWidth,
         };
       });
       const tuteo = /(^|[^\p{L}])(t[uú]s?|te|ti|tuy[oa]s?|estás|vas|llevas|tienes)([^\p{L}]|$)/iu;
@@ -4127,7 +4128,7 @@ try {
         ok(!tuteo.test(v.todo) && !tuteo.test(v.desc) && !tuteo.test(v.banderas) && !tuteo.test(v.ayuda), `17·2 lectora: en la escena, el título y la mini-cabecera nada dice «tu» («${(tuteo.exec(`${v.todo} ${v.desc} ${v.banderas}`) ?? [''])[0]}»)`);
         ok(v.pildora && v.pildora[0] >= 4 && v.pildora[1] <= v.ancho - 4, `17·2 lectora: la píldora «Vamos aquí» cabe en la escena (${v.pildora})`);
         eq(v.medallas, 'Medallas del libro', '17·2 lectora: los títulos fijos también cambian');
-        const res = await l.p.evaluate(() => `${document.getElementById('res-med-n').textContent} ${document.getElementById('t-ritmo').textContent} ${document.getElementById('t-anillo').getAttribute('aria-label')}`);
+        const res = await l.p.evaluate(() => `${document.getElementById('t-ritmo').textContent} ${document.getElementById('t-anillo').getAttribute('aria-label')}`);
         ok(/^El libro ya tiene \d+ medallas/.test(res) && !tuteo.test(res), `17·2 lectora: medallas y próxima etapa hablan del libro («${res.slice(0, 80)}»)`);
         // La tarjeta de una bandera por alcanzar.
         await l.p.locator('.m-bandera').first().click(); await l.p.waitForTimeout(300);
@@ -4268,6 +4269,7 @@ try {
       ok(d.titular && d.sub && d.boton && !d.grabado && !d.cols && d.exp === 'false', '17·4 teléfono: el Diario sale en portada (titular y una línea), plegado');
       ok(/^Leer el Diario de hoy · (hace un año, )?clasificados y pronóstico$/.test(d.txt) && d.ctl === 'dia-grabado dia-cols' && d.alto >= 47.5, `17·4 el botón dice qué abre y mide ${d.alto} px («${d.txt}»)`);
       const plegado = d.altoDiario, paginaAntes = d.pagina;
+      await abrirCartas(a.p);
       const cartas = await a.p.evaluate(() => {
         const b = document.getElementById('cap-nueva'), r = b.getBoundingClientRect();
         const t = document.getElementById('t-capsulas').getBoundingClientRect();
@@ -4293,7 +4295,7 @@ try {
       for (const [w, h] of [[768, 1024], [1440, 900]]) {
         const t = await ent(s17d, LECTOR, { viewport: { width: w, height: h }, isMobile: false, hasTouch: false });
         const e = await estadoDiario(t.p);
-        ok(!e.boton && e.grabado && e.cols && e.titular, `17·4 ${w} px: el Diario va abierto y sin botón`);
+        ok(e.boton && e.grabado && !e.cols && e.titular && e.exp === 'false', `17·4 ${w} px: el Diario sale en portada, con su foto, y el botón lo abre (502)`);
         await t.ctx.close();
       }
     } finally {
@@ -5485,7 +5487,7 @@ try {
       await a.p.click('#dh-hoy-ver'); await a.p.waitForTimeout(600);
       ok(await a.p.getAttribute(`#dh-vistas [data-vh="${hoy.vh}"]`, 'aria-pressed') === 'true' && await ver(a.p, '#dh-objeto') && await a.p.evaluate(() => document.activeElement?.id === 'dh-lienzo'), '20·historia: «Verlo de cerca» lo abre en el selector, con el foco en el dibujo');
       await a.p.click('#pestanas [data-pestana="resumen"]'); await a.p.waitForTimeout(500);
-      await a.p.click('#res-historia'); await a.p.waitForTimeout(900);
+      await a.p.click('#cuenta-btn'); await tocarAjuste(a.p, '#dc-historia-btn'); await a.p.waitForTimeout(900);
       ok(await ver(a.p, '#dh-medallas .medalla') && await a.p.evaluate(() => { const { top, bottom } = document.getElementById('dh-vitrina').getBoundingClientRect(); return top < innerHeight * 0.6 && bottom > 0; }), '20·historia: «Ver todas mis medallas» lleva a la vitrina');
       eq(a.consola, [], `20·historia: consola limpia (${a.consola.join(' | ')})`);
       await a.ctx.close();
@@ -5662,9 +5664,9 @@ try {
       await b.ctx.close();
       // La ruta personal va delante. Las dos etapas siguientes y los hitos de siempre permanecen disponibles.
       const cr = await ent(sAnio, ADMIN, { hora: 15 });
-      await cr.p.click('#cap-nueva'); await cr.p.waitForTimeout(400);
-      const paradas = await cr.p.locator('#t-paradas button').evaluateAll(bs => bs.map(b => b.value));
-      eq(paradas.length, 3, '21·cartas: las tres paradas de este recorrido');
+      await abrirCartas(cr.p); await cr.p.click('#cap-nueva'); await cr.p.waitForTimeout(400);
+      const paradas = [(await cr.p.textContent('#t-meta')).replace(/\D/g, ''), ...await cr.p.locator('#t-paradas button').evaluateAll(bs => bs.map(b => b.value))];
+      eq(paradas.length, 3, '21·cartas: la parada y las dos que siguen');
       const grupos = cr.p.locator('#cap-etapa optgroup');
       eq(await grupos.evaluateAll(gs => gs.map(g => g.label)), ['Tu ruta', 'Otros destinos'], '21·cartas: primero la ruta del libro');
       eq(await grupos.first().locator('option').evaluateAll(os => os.map(o => o.value)), paradas, '21·cartas: mismos saldos y orden que en el mapa');
@@ -5690,7 +5692,7 @@ try {
     const sHoy = await servidor('hoy');
     try {
       const h = await ent(sHoy, ADMIN, { hora: 15 });
-      eq([await h.p.textContent('#t-meta'),await h.p.locator('#t-paradas button').count()],['50k sats',3],'261 · el primer tramo ofrece paradas en 50, 75 y 100 mil');
+      eq([await h.p.textContent('#t-meta'),await h.p.locator('#t-paradas button').count()],['50k sats',2],'261 · el primer tramo ofrece paradas en 50, 75 y 100 mil');
       await h.p.click('#t-intercambiar');
       ok(!(await ver(h.p, '#t-esc')) && (await h.p.textContent('#t-meta')) === '100k sats', '21·próxima: al empezar no hay escalerita de etapas y la primera sigue en 100k');
       await h.ctx.close();
@@ -9760,8 +9762,8 @@ try {
         // 310 · una sola tarjeta: mismo radio, relleno y título
         const t = await r.p.evaluate(() => {
           const v = (e) => e?.checkVisibility();
-          const tarjetas = ['#tramo', '#res-medallas', '#capsulas', '.rep-const'].map((s) => document.querySelector(s)).filter(v).map((e) => { const c = getComputedStyle(e); return `${c.borderTopLeftRadius} ${c.paddingTop} ${c.paddingLeft}`; });
-          const titulos = ['#t-tramo', '#t-res-med', '#t-capsulas', '.rep-const h3'].map((s) => document.querySelector(s)).filter(v).map((e) => { const c = getComputedStyle(e); return `${c.fontSize} ${c.fontFamily.split(',')[0]}`; });
+          const tarjetas = ['#tramo', '#esta-semana', '#capsulas'].map((s) => document.querySelector(s)).filter(v).map((e) => { const c = getComputedStyle(e); return `${c.borderTopLeftRadius} ${c.paddingTop} ${c.paddingLeft}`; });
+          const titulos = ['#t-tramo', '#t-capsulas', '.rep-const h3'].map((s) => document.querySelector(s)).filter(v).map((e) => { const c = getComputedStyle(e); return `${c.fontSize} ${c.fontFamily.split(',')[0]}`; });
           return { tarjetas: [...new Set(tarjetas)], titulos: [...new Set(titulos)], tramo: document.getElementById('t-tramo').tagName + ':' + document.getElementById('t-tramo').innerText };
         });
         eq(t.tarjetas, [`24px ${w < 380 ? '16px 16px' : '20px 20px'}`], `64·310 ${w}: todas las tarjetas del Resumen con el mismo radio y relleno`);
@@ -11812,27 +11814,37 @@ try {
       for (const w of [390, 320]) {
         const r = await entrar(navegador, mil, ADMIN, { pestanas: true, hora: 10, viewport: { width: w, height: 844 } }, conLs);
         await cerrarTodo(r.p);
-        await r.p.waitForSelector('#rep-ganancia:not([hidden])', { timeout: 20_000 });
+        await r.p.waitForSelector('#rep-ganancia:not([hidden])', { state: 'attached', timeout: 20_000 });
+        await abrirCartas(r.p);
         const res = await r.p.evaluate(() => {
           const c = (s) => document.querySelector(s).getBoundingClientRect(), est = (s) => getComputedStyle(document.querySelector(s));
-          const tramo = c('#tramo'), anillo = c('#t-anillo'), cifra = c('#tramo .tr-v b'), ritmo = c('#t-ritmo'), relleno = parseFloat(est('#tramo').paddingLeft);
+          const tramo = c('#tramo'), barra = c('#t-anillo'), cifra = c('#tramo .tr-v b'), ritmo = c('#t-ritmo'), relleno = parseFloat(est('#tramo').paddingLeft);
           const cAn = c('#const-mirador svg'), cCi = c('.const-cifra b');
-          const gan = est('#rep-ganancia'), tr = est('#tramo'), total = c('.gan-total'), real = c('#gan-real'), dds = [...document.querySelectorAll('.gan-lista dd')];
           const pista = c('#cap-pista'), nueva = c('#cap-nueva');
           return {
-            anilloJunto: anillo.top < cifra.bottom && anillo.bottom > cifra.top && anillo.left >= cifra.right - 1, anilloSobreRitmo: anillo.bottom <= ritmo.top + 1,
+            barraBajoCifra: barra.top >= cifra.bottom - 1, barraSobreRitmo: barra.bottom <= ritmo.top + 1,
             ritmoAncho: Math.round(ritmo.width), dentro: Math.round(tramo.width - 2 * relleno),
             constJunto: cAn.top < cCi.bottom && cAn.bottom > cCi.top && cAn.right - .32 * cAn.width > cCi.right,
-            ganTarjeta: `${gan.borderTopLeftRadius} ${gan.paddingTop}` === `${tr.borderTopLeftRadius} ${tr.paddingTop}` && gan.backgroundColor === tr.backgroundColor && gan.boxShadow !== 'none',
-            totalPrimero: total.bottom <= real.top + 1, totalLetra: parseFloat(getComputedStyle(document.getElementById('gan-total')).fontSize),
-            cifrasEnUnRenglon: dds.every((d) => d.getClientRects().length === 1), tonos: dds.filter((d) => d.dataset.tono).map((d) => getComputedStyle(d).color !== getComputedStyle(document.body).color),
             cartaDespues: nueva.top >= pista.bottom - 1 && nueva.height >= 47.5, sinDesborde: document.documentElement.scrollWidth <= innerWidth,
           };
         });
-        ok(res.anilloJunto && res.anilloSobreRitmo && res.ritmoAncho >= res.dentro - 2, `71·etapa ${w}: el anillo va junto a la cifra y el ritmo ocupa todo el ancho de la tarjeta (${JSON.stringify(res)})`);
+        ok(res.barraBajoCifra && res.barraSobreRitmo && res.ritmoAncho >= res.dentro - 2, `71·etapa ${w}: la barra va bajo la cifra (502) y el ritmo ocupa todo el ancho de la tarjeta (${JSON.stringify(res)})`);
         ok(res.constJunto, `71·constancia ${w}: el oso del mirador queda al lado de la racha`);
-        ok(res.ganTarjeta && res.totalPrimero && res.totalLetra >= 28 && res.cifrasEnUnRenglon && res.tonos.length >= 1 && res.tonos.every(Boolean), `71·ganancia ${w}: es una tarjeta como las demás, con el total primero y en grande, cada cifra en un renglón y los tonos de siempre (${JSON.stringify(res)})`);
         ok(res.cartaDespues && res.sinDesborde, `71·cartas ${w}: sin cartas, «Escribir una carta» va después de la explicación, con sus 48 px`);
+        // (502) «Ganancia» vive en Gráficos, con el mismo radio y relleno que las tarjetas del Resumen.
+        await r.p.evaluate(() => { const t = getComputedStyle(document.getElementById('esta-semana')); document.documentElement.dataset.medida = `${t.borderTopLeftRadius} ${t.paddingTop}`; });
+        await ir(r.p, 'graficos');
+        const gana = await r.p.evaluate(() => {
+          const c = (s) => document.querySelector(s).getBoundingClientRect(), gan = getComputedStyle(document.querySelector('#rep-ganancia'));
+          const total = c('.gan-total'), real = c('#gan-real'), dds = [...document.querySelectorAll('.gan-lista dd')];
+          return {
+            ganTarjeta: `${gan.borderTopLeftRadius} ${gan.paddingTop}` === document.documentElement.dataset.medida && gan.boxShadow !== 'none',
+            totalPrimero: total.bottom <= real.top + 1, totalLetra: parseFloat(getComputedStyle(document.getElementById('gan-total')).fontSize),
+            cifrasEnUnRenglon: dds.every((d) => d.getClientRects().length === 1), tonos: dds.filter((d) => d.dataset.tono).map((d) => getComputedStyle(d).color !== getComputedStyle(document.body).color),
+          };
+        });
+        ok(gana.ganTarjeta && gana.totalPrimero && gana.totalLetra >= 28 && gana.cifrasEnUnRenglon && gana.tonos.length >= 1 && gana.tonos.every(Boolean), `71·ganancia ${w}: es una tarjeta como las demás, con el total primero y en grande, cada cifra en un renglón y los tonos de siempre (${JSON.stringify(gana)})`);
+        await ir(r.p, 'resumen');
         // Gráficos: nada entre el rango y el dibujo; la escala, al pie, en el renglón de la leyenda; lo tuyo antes que la red
         await ir(r.p, 'graficos');
         await r.p.waitForSelector('#g-log:not([hidden])', { timeout: 20_000 });
@@ -11881,21 +11893,20 @@ try {
       await lg.p.waitForSelector('#g-log:not([hidden])', { timeout: 20_000 });
       const gl = await lg.p.evaluate(() => { const log = document.getElementById('g-log').getBoundingClientRect(), sum = document.querySelector('#ley-det > summary').getBoundingClientRect(); return { debajo: log.top >= sum.bottom - 1, dentro: log.right <= innerWidth && log.left >= 0, sinDesborde: document.documentElement.scrollWidth <= innerWidth }; });
       eq(gl, { debajo: true, dentro: true, sinDesborde: true }, '71·escala: con letra muy grande a 320 px baja a su renglón, sin desbordes');
+      ok(await lg.p.evaluate(() => [...document.querySelectorAll('.gan-lista dd')].every((e) => e.getBoundingClientRect().right <= innerWidth)), '71: con letra muy grande a 320 px, «Ganancia» no se sale');
       await ir(lg.p, 'resumen');
-      ok(await lg.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.gan-lista dd, #const-mirador, #t-anillo')].every((e) => e.getBoundingClientRect().right <= innerWidth)), '71: con letra muy grande a 320 px, el Resumen sigue sin desbordes');
+      ok(await lg.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#const-mirador, #t-anillo')].every((e) => e.getBoundingClientRect().right <= innerWidth)), '71: con letra muy grande a 320 px, el Resumen sigue sin desbordes');
       await lg.ctx.close();
 
       // ---- Escritorio (1440 px): columnas parejas y la lista en un renglón
       const de = await entrar(navegador, mil, ADMIN, { pestanas: true, hora: 10, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLs);
       await cerrarTodo(de.p);
-      await de.p.waitForSelector('#rep-ganancia:not([hidden])', { timeout: 20_000 });
-      const cr = await columnas(de.p);
+      await de.p.waitForSelector('#rep-ganancia:not([hidden])', { state: 'attached', timeout: 20_000 });
       const res = await de.p.evaluate(() => {
-        const k = document.querySelector('.rep-const'), m = document.getElementById('res-medallas').getBoundingClientRect(), col = document.querySelector('.col-principal').getBoundingClientRect();
-        return { lado: k.parentElement.classList.contains('col-lateral') && document.documentElement.hasAttribute('data-const-lado'), tras: k.previousElementSibling?.id, visto: k.checkVisibility(), medallas: Math.round(m.width) === Math.round(col.width), enFila: new Set([...document.querySelectorAll('#res-medallas .medalla')].map((e) => Math.round(e.getBoundingClientRect().top))).size === 1 };
+        const [t, l, d] = ['tramo', 'esta-semana', 'diario'].map((id) => document.getElementById(id).getBoundingClientRect());
+        return { lado: t.right < l.left && Math.abs(t.top - l.top) <= 1 && Math.abs(t.bottom - l.bottom) <= 1, constancia: document.querySelector('#esta-semana > .rep-const')?.checkVisibility() === true, diario: d.top >= t.bottom && Math.abs(d.left - t.left) <= 1 && Math.abs(d.right - l.right) <= 1 };
       });
-      ok(res.lado && res.tras === 'ubicacion' && res.visto && res.medallas && res.enFila, `71·resumen 1440: «Constancia» sube a la columna derecha, bajo «Dónde están tus sats», y las medallas ocupan su ancho en una fila (${JSON.stringify(res)})`);
-      ok(Math.abs(cr.izq - cr.der) < Math.max(cr.izq, cr.der) * 0.35, `71·resumen 1440: las dos columnas acaban parejas (antes, la izquierda sacaba 900 px) (${JSON.stringify(cr)})`);
+      eq(res, { lado: true, constancia: true, diario: true }, '71·resumen 1440: la parada y «Esta semana» van parejas y el Diario, debajo a lo ancho (502)');
       // «Constancia» sigue viva en su sitio nuevo: una semana se deja tocar y una compra nueva la vuelve a pintar
       await de.p.click('#semanas'); await de.p.waitForTimeout(200);
       ok(/^\d+ \w+ al /.test(await de.p.innerText('#sem-det')), `71·constancia 1440: tocar una semana sigue diciendo sus compras (${await de.p.innerText('#sem-det')})`);
@@ -11932,24 +11943,24 @@ try {
       eq(await de.p.locator('#lista .fila').count(), 45, '71·lista 1440: y trae 25 más');
       // Al estrechar la ventana cada tarjeta vuelve a su sitio; desde 1600 px, «Año por año» y el nodo, donde siempre
       await de.p.setViewportSize({ width: 900, height: 900 }); await de.p.waitForTimeout(400);
-      const est = await de.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.id, lado: document.documentElement.hasAttribute('data-const-lado'), anios: document.getElementById('rep-anios').parentElement.className, filas: document.querySelectorAll('#lista .fila').length }));
-      eq(est, { constancia: 'reportes', lado: false, anios: 'col-principal', filas: 45 }, '71: a 900 px «Constancia» vuelve con los reportes y «Año por año» sigue antes del nodo');
+      const est = await de.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.id, anios: document.getElementById('rep-anios').parentElement.className, filas: document.querySelectorAll('#lista .fila').length }));
+      eq(est, { constancia: 'esta-semana', anios: 'col-principal', filas: 45 }, '71: a 900 px «Constancia» sigue en la semana y «Año por año» sigue antes del nodo');
       await de.p.setViewportSize({ width: 1700, height: 900 }); await de.p.waitForTimeout(400);
-      const anc = await de.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.className, anios: document.getElementById('rep-anios').parentElement.className, red: document.getElementById('red').parentElement.className }));
-      eq(anc, { constancia: 'col-lateral', anios: 'col-lateral', red: 'col-principal' }, '71: desde 1600 px, «Año por año» a la derecha y el nodo en la columna ancha, como siempre');
+      const anc = await de.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.id, anios: document.getElementById('rep-anios').parentElement.className, red: document.getElementById('red').parentElement.className }));
+      eq(anc, { constancia: 'esta-semana', anios: 'col-lateral', red: 'col-principal' }, '71: desde 1600 px, «Año por año» a la derecha y el nodo en la columna ancha, como siempre');
       eq(de.consola, [], '71: sin errores en la consola');
       await de.ctx.close();
 
-      // ---- Tablet (768 px): «Dónde están tus sats» y «Ganancia» lado a lado y las cartas debajo, a lo ancho
+      // ---- Tablet (768 px): una columna con la parada, la semana y el Diario; las cartas, tras su botón (502)
       const ta = await entrar(navegador, mil, ADMIN, { pestanas: true, hora: 10, viewport: { width: 768, height: 1024 } }, conLs);
       await cerrarTodo(ta.p);
-      await ta.p.waitForSelector('#rep-ganancia:not([hidden])', { timeout: 20_000 });
+      await abrirCartas(ta.p);
       const tb = await ta.p.evaluate(() => {
         const c = (s) => document.querySelector(s).getBoundingClientRect();
-        const ub = c('#ubicacion'), gan = c('#rep-ganancia'), cap = c('#capsulas'), pista = c('#cap-pista'), nueva = c('#cap-nueva');
-        return { lado: Math.abs(ub.top - gan.top) <= 2 && gan.left >= ub.right, cartasDebajo: cap.top >= Math.max(ub.bottom, gan.bottom) - 1, aLoAncho: Math.abs(cap.left - ub.left) <= 1 && Math.abs(cap.right - gan.right) <= 1, cartaDespues: nueva.top >= pista.bottom - 1, constancia: document.querySelector('.rep-const').parentElement.id, sinDesborde: document.documentElement.scrollWidth <= innerWidth };
+        const t = c('#tramo'), l = c('#esta-semana'), d = c('#diario'), cap = c('#capsulas'), pista = c('#cap-pista'), nueva = c('#cap-nueva');
+        return { orden: t.bottom <= l.top && l.bottom <= d.top && d.bottom <= cap.top, aLoAncho: [l, d, cap].every((x) => Math.abs(x.left - t.left) <= 1 && Math.abs(x.right - t.right) <= 1), cartaDespues: nueva.top >= pista.bottom - 1, sinDesborde: document.documentElement.scrollWidth <= innerWidth };
       });
-      eq(tb, { lado: true, cartasDebajo: true, aLoAncho: true, cartaDespues: true, constancia: 'reportes', sinDesborde: true }, '71·tablet: «Dónde están tus sats» y «Ganancia» lado a lado, las cartas debajo a lo ancho y «Constancia» con los reportes');
+      eq(tb, { orden: true, aLoAncho: true, cartaDespues: true, sinDesborde: true }, '71·tablet: la parada, la semana, el Diario y las cartas, a lo ancho y en ese orden');
       await ta.ctx.close();
 
       // ---- Sin nodo no hay tarjeta de la red: «Año por año» se queda en la columna derecha (si no, quedaría vacía)
@@ -11975,12 +11986,13 @@ try {
       const tj = await entrar(navegador, mil, ADMIN, { hora: 10, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLs);
       await cerrarTodo(tj.p);
       const todo = await tj.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.id, anios: document.getElementById('rep-anios').parentElement.className, filas: document.querySelectorAll('#lista .fila').length, dosPisos: (() => { const f = document.querySelector('#lista .fila'); return f.querySelector('.f-det').getBoundingClientRect().top >= f.querySelector('.f-sats').getBoundingClientRect().bottom - 2; })() }));
-      eq(todo, { constancia: 'reportes', anios: 'col-lateral', filas: 8, dosPisos: true }, '71: en «todo junto» cada tarjeta sigue en su sitio y la lista es la bitácora de siempre, con 8');
+      eq(todo, { constancia: 'esta-semana', anios: 'col-lateral', filas: 8, dosPisos: true }, '71: en «todo junto» cada tarjeta sigue en su sitio y la lista es la bitácora de siempre, con 8');
       await tj.ctx.close();
 
       // ---- Quien solo mira: la misma composición, con la voz del libro
       const ana = await entrar(navegador, mil, ['Ana', 'lectora-de-prueba'], { pestanas: true, hora: 10, viewport: { width: 390, height: 844 } }, conLs);
       await cerrarTodo(ana.p);
+      await ir(ana.p, 'graficos');
       await ana.p.waitForSelector('#rep-ganancia:not([hidden])', { timeout: 20_000 });
       const voz = await ana.p.evaluate(() => document.getElementById('rep-ganancia').innerText);
       ok(/lo que ya se vendió/.test(voz) && /lo que el libro aún tiene/.test(voz) && !/vendiste|tienes/.test(voz), `71·ganancia: a quien solo mira, la tarjeta le habla del libro (${voz.replace(/\s+/g, ' ')})`);

@@ -1,4 +1,4 @@
-import { archivarSellos, fechasDeMes, tituloMes, aniosTronco, bosqueDelAnio, refugiosPorAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, nombreSemana, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre } from './lib.js';
+import { archivarSellos, fechasDeMes, tituloMes, aniosTronco, bosqueDelAnio, refugiosPorAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, nombreSemana, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre, sumarDias } from './lib.js';
 import {enfocarHilo,indiceDelGrupo,prepararHilos} from './hilos.js';
 import {disponerViaje,encenderMes,moverCorte,pintarComparacion,pintarMes,viajeDe} from './viajes.js';
 import { cantoSuelto, colocarCantos, marcaPiedra } from './arte-piedras.js';
@@ -1000,9 +1000,6 @@ export function refrescarHistoria({ forzar = false } = {}) {
   pintarHistoria();
 }
 
-/** Las medallas del Resumen: las tres más recientes ya ganadas y, apagada, la siguiente (sin «te faltan»: es un reconocimiento,
- *  no una presión). Una rejilla visible que se envuelve, nada que haya que deslizar; el resto, con «Ver todas mis medallas». */
-const MED_RESUMEN = 3;
 function insignia(m, pendiente) {
   const li = nodo('li', `medalla ${m.ganada ? 'ganada' : 'bloq'}`);
   const ficha = m.ganada ? nodo('button', 'med-abrir') : li;
@@ -1062,27 +1059,15 @@ dialogoMedalla.addEventListener('close', () => {
   $('med-ver').onclick = null;
 });
 
-let medallasEnResumen = '';
-export function pintarMedallasResumen() {
-  const caja = $('res-medallas'), lista = $('res-med-lista');
-  const ms = R?.items && R.nCompras ? medallas(R) : [];
-  const ganadas = ms.filter((m) => m.ganada).sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
-  // Una actualización de precio conserva el botón que tiene el foco.
-  const firma = `${vozLibro()}-${ms.map((m) => `${m.clave}.${m.fecha ?? m.falta}`).join(',')}`;
-  if (firma === medallasEnResumen) return;
-  medallasEnResumen = firma;
-  caja.hidden = !ganadas.length;
-  lista.textContent = '';
-  if (!ganadas.length) return;
-  const ya = vozLibro() ? 'El libro ya tiene' : 'Ya tienes'; // a quien solo mira se le habla del libro (campamento 17)
-  $('res-med-total').textContent = String(ganadas.length);
-  $('res-med-n').textContent = ganadas.length === 1 ? `${ya} 1 medalla.`
-    : ganadas.length > MED_RESUMEN ? `${ya} ${ganadas.length} medallas. Aquí, las más recientes.` : `${ya} ${ganadas.length} medallas.`;
-  const siguiente = ms.find((m) => !m.ganada && m.tipo === 'compras') ?? ms.find((m) => !m.ganada);
-  for (const m of [...ganadas.slice(0, MED_RESUMEN), ...(siguiente ? [siguiente] : [])]) {
-    lista.append(insignia(m, 'La siguiente'));
-  }
+/** (502) Una medalla recién ganada sale en el Diario durante una semana; todas viven en la vitrina de Historia. */
+export function pintarMedallaNueva() {
+  const desde = sumarDias(hoyISO(), -6);
+  const m = R?.items && R.nCompras ? medallas(R).filter((x) => x.ganada && x.fecha >= desde).sort((a, b) => a.fecha.localeCompare(b.fecha)).at(-1) : null;
+  $('dia-medalla').hidden = !m;
+  const texto = m ? `Medalla nueva: ${m.titulo}` : '';
+  if ($('dia-medalla-ver').textContent !== texto) $('dia-medalla-ver').textContent = texto;
 }
+$('dia-medalla-ver').addEventListener('click', () => { irAPestana('historia'); verMedallas(); });
 
 // (Campamento 20, 5a) La línea va en secciones plegadas con su cuenta («10 ganadas», «52 semanas»…); el dispositivo recuerda cuáles
 // abriste (`libro.historia.abiertas`, con try/catch). Por defecto, todas plegadas: la pestaña abre con el dibujo de hoy.
@@ -1572,9 +1557,6 @@ $('dh-bosque').addEventListener('toggle', () => {
 });
 fechaAlbum.addEventListener('change', () => { pintarPostal(); recordarPagina(); });
 $('dh-cambiar-oso').addEventListener('click', () => elegirCronista(pintarPostal, Number(fechaAlbum.value.slice(5, 7))));
-$('t-anuario').addEventListener('click', () => {
-  if (R.nCompras) abrirAnuario(actualizarMarca() ?? Number(hoyISO().slice(0, 4)));
-});
 $('dh-anuario').addEventListener('click', () => { recordarPagina(); abrirAnuario(album[pagina].anio); });
 $('dh-previo').addEventListener('click', () => { hojear(pagina - 1); recordarPagina(); });
 $('dh-proximo').addEventListener('click', () => { hojear(pagina + 1); recordarPagina(); });

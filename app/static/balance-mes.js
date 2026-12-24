@@ -113,8 +113,12 @@ function dibujar(anunciar=false){
   $('bm-valor').dataset.signo=signo(c.cambio);
   $('bm-concepto').textContent=S.lecturaIntegra?'Cambio de valor':'Cambio sin desglose';
   $('bm-concepto').toggleAttribute('data-incompleto', !S.lecturaIntegra);
+  // (502) Cerrado, el mes ya dice lo que se juntó: cuántas compras y cuántos sats.
+  const juntado=R.items.reduce((n,x)=>x.tipo!=='venta'&&x.fecha.startsWith(mes)?n+x.sats:n,0);
+  const compras=c.compras===1?'1 compra':entero(c.compras)+' compras';
+  $('bm-sats').textContent=c.compras?`${compras} · +${entero(juntado)}\u00a0sats`:'Sin compras'; // la cifra y su unidad, juntas
   const hito=c.etapa?' · '+nombreHito(c.etapa)+(c.etapa<1e8?' sats':''):'';
-  $('bm-recuento').textContent=(c.compras===1?'1 compra':entero(c.compras)+' compras')+hito;
+  $('bm-recuento').textContent=compras+hito;
   // Cada mes, un lugar del camino. El hito sale del historial, nunca de la foto.
   if(impreso!==mes){$('bm-sello').innerHTML=fotoParada({orden:Number(mes.slice(5))-1});impreso=mes;}
   if (!hoja.hidden) pintarCambio($('bm-cuentas'),c,{actual,cargando});

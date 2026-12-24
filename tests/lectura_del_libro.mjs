@@ -386,7 +386,6 @@ try {
       await p.evaluate(axe.source);
       const datos=await cargar(p,{compras:libro,traslados:[],precio:48000});
       if(width===390){
-        await entradaEstable(p,'.gan-ayuda summary');
         await entradaEstable(p,'#sem-ant');
       }
       await p.click('#pestanas [data-pestana="graficos"]');

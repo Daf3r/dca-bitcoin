@@ -32,7 +32,7 @@ try {
         assert.ok(await p.locator('#t-progreso').evaluate(el=>el.open));
         assert.match(await p.textContent('#t-meta'),/1,217,500/,'El acceso devuelve a la parada del saldo');
         assert.match(await p.textContent('#t-altura'),/1\.25M/);
-        assert.match(await p.innerText('#toca'),/Última compra/);
+        assert.match(await p.innerText('#t-recibo'),/Última compra/);
         assert.doesNotMatch(await p.innerText('#toca'),/undefined|NaN/);
       }else assert.match(await p.innerText('#prox'),/Lo anota/);
       await p.locator('#semanas').press('Home');

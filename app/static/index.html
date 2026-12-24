@@ -474,35 +474,16 @@
        y el orden visual es el del documento, igual que el de tabulación. -->
   <div class="col-ancha" id="col-ancha"></div><!-- (443) desde 1600 px, los gráficos a todo el ancho (pestanas.js: colocarAncha) -->
   <div class="col-principal">
-  <!-- Recordatorio según tu ritmo (solo admin): al día, te toca, último día o racha reiniciada. -->
-  <p class="toca" id="toca" role="status" hidden data-p="resumen"><i class="pz pz-calendario" aria-hidden="true"></i><span><strong id="toca-txt"></strong><span id="toca-ultima"></span></span><span class="to-plazo" id="toca-plazo"><small id="toca-limite">Cierre</small><time id="toca-fecha"></time></span></p>
   <!-- Formas grises donde irá cada cosa mientras llegan los datos (pintar.js las quita). -->
   <div class="sk-cards" id="sk-cards" aria-hidden="true" data-p="resumen"><i></i><i></i><i></i></div>
-  <!-- La última piedrita que dejó alguien de la familia en una compra (campamento 15B; solo el dueño). -->
-  <p class="pie-ultima" id="pie-ultima" data-p="resumen" hidden><span class="pie-ico" id="pie-ico" aria-hidden="true"></span><span id="pie-txt"></span></p>
 
-  <!-- Gran caída (opcional, solo admin): dice cuánto cayó el precio y qué haría reponer con una compra como las tuyas.
-       Es información, no una recomendación; se puede ocultar por hoy. -->
-  <div class="caida" id="caida" role="status" hidden data-p="resumen">
-    <p id="caida-txt"></p>
-    <button type="button" class="enlace" id="caida-ocultar">Ocultar hoy</button>
-    <p id="caida-ejemplo" hidden></p>
-  </div>
-
-  <aside id="vueltas" aria-labelledby="vu-cambios" data-p="resumen" hidden>
-    <i class="pz pz-periodico" aria-hidden="true"></i>
-    <div><p>Desde la última visita en este equipo</p><h2 id="vu-cambios"></h2>
-      <button type="button" class="enlace" id="vu-abrir">Ver movimientos</button></div>
-    <button type="button" id="vu-cerrar" aria-label="Cerrar el resumen de cambios">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-        <path d="m5 5 14 14M5 19 19 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-      </svg>
-    </button>
-  </aside>
 
   <section class="tramo" id="tramo" aria-labelledby="t-tramo" hidden data-p="resumen">
+    <!-- (502) La montaña de la foto, con el camino encendido hasta donde va el tramo: la misma del mapa de metas (arte-ruta.js). -->
+    <div class="ruta-foto" id="t-montana" aria-hidden="true"></div>
     <h2 class="tr-k" id="t-tramo" tabindex="-1">Próxima etapa</h2>
     <p class="tr-v"><b id="t-meta"></b><span id="t-falta"></span></p>
+    <div class="tr-anillo" id="t-anillo" role="img" aria-label=""><span class="tr-barra" aria-hidden="true"><i id="t-barra"></i></span><span id="t-pct"></span></div>
     <details class="tr-ritmo" id="t-progreso">
       <summary id="t-ritmo"></summary>
       <div class="tr-medidas">
@@ -518,7 +499,6 @@
         <p id="t-media"></p>
       </div>
     </details>
-    <div class="rueda tr-anillo" id="t-anillo" role="img" aria-label=""><svg id="t-anillo-svg"></svg><span class="an-centro" id="t-pct"></span></div>
     <!-- El tramo en curso (campamento 21): las etapas entre la última con sello y la siguiente, como una escalerita. pintar.js la pinta. -->
     <div class="tr-pasos" id="t-pasos" hidden>
       <div class="tr-valle" aria-hidden="true">
@@ -545,36 +525,80 @@
           <path class="tr-flores" d="M17 83l2-7 2 7Zm62 1 1-6 2 6Zm36 2 2-4 1 4Zm43 2 1-7 2 7Zm192-6 2-5 2 4Zm70-2 3-6 1 6Zm48-1 2-8 2 8Z"/>
         </svg>
         <span class="tr-refugio" id="t-refugio"></span>
-        <span id="t-pueblos" hidden></span>
         <span class="tr-viajero" id="t-viajero"></span>
       </div>
       <span class="tr-esc" id="t-esc" aria-hidden="true"></span>
-      <div id="t-paradas" role="group" aria-label="Visitar las próximas paradas" hidden></div>
       <div class="tr-pie"><p class="tr-pasos-t" id="t-pasos-t"></p>
         <button type="button" id="t-intercambiar" hidden>Ver montaña</button>
       </div>
     </div>
-    <div class="tr-atajos">
-      <button id="t-ruta" type="button" aria-haspopup="dialog" aria-label="Explorar metas">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="3"/><path d="M9 18h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h2m4 2V2l7 3-7 3Z"/></svg>
-        Metas
-      </button>
-      <button id="t-equipo" type="button" aria-haspopup="dialog" aria-controls="d-equipo">
-        <i class="pz pz-mochila" aria-hidden="true"></i>
-        Equipo
-      </button>
-      <button id="t-anuario" type="button" aria-haspopup="dialog" hidden>
-        <svg class="ico" aria-hidden="true"><use href="#i-libro"/></svg>
-        Anuario
-      </button>
+    <div class="tr-siguientes">
+      <div id="t-paradas" role="group" aria-label="Las paradas que siguen" hidden></div>
+      <div class="tr-atajos">
+        <button id="t-ruta" class="secundario" type="button" aria-haspopup="dialog">Tus metas</button>
+      </div>
     </div>
-    <button id="t-recibo" type="button" aria-haspopup="dialog" hidden>
+  </section>
+
+
+  <!-- (502) Al lado de la parada: la semana (lo que toca, la racha, la última compra y el mes) y, si hay, una carta sin leer. -->
+  <div class="res-lado">
+  <section class="comienzo" id="comienzo" aria-labelledby="t-comienzo" hidden data-p="resumen">
+    <div class="com-ficha">
+      <div class="com-cab">
+        <div>
+          <p class="com-k">Siguiente paso</p>
+          <h2 id="t-comienzo"></h2>
+          <p class="com-txt" id="com-txt"></p>
+        </div>
+        <i class="pz pz-mapa" id="com-mapa" aria-hidden="true"></i>
+      </div>
+      <ul class="com-datos">
+        <li><span id="com-aporte"></span><b id="com-cantidad"></b><small id="com-estimacion"></small></li>
+        <li><span>Racha</span><b id="com-racha"></b><small id="com-racha-sub"></small></li>
+      </ul>
+      <button type="button" class="secundario" id="com-anotar">Anotar la siguiente compra</button>
+    </div>
+  </section>
+
+  <section class="esta-semana" id="esta-semana" aria-label="Esta semana" data-p="resumen">
+  <!-- Recordatorio según tu ritmo (solo admin): al día, te toca, último día o racha reiniciada. -->
+  <p class="toca" id="toca" role="status" hidden data-p="resumen"><i class="pz pz-calendario" aria-hidden="true"></i><span><strong id="toca-txt"></strong><span id="toca-ultima"></span></span><span class="to-plazo" id="toca-plazo"><small id="toca-limite">Cierre</small><time id="toca-fecha"></time></span></p>
+  <article class="rep rep-const" id="constancia" data-p="resumen">
+      <h3 id="t-constancia" tabindex="-1">Constancia</h3>
+      <div class="const-cab">
+        <p class="const-cifra"><b id="const-racha"></b><span id="const-unidad"></span></p>
+        <div id="const-mirador" aria-hidden="true"></div>
+      </div>
+      <button type="button" id="const-estrella" aria-controls="dh-galeria" aria-label="Ver esta semana en Constelación">
+          <i class="pz pz-estrella" aria-hidden="true"></i>
+      </button>
+      <button type="button" id="const-postal" title="Guardar postal del mirador" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/>
+            <circle cx="12" cy="13" r="4"/><path d="M18 10h1"/>
+          </svg>
+          <span class="sr">Guardar postal del mirador</span>
+      </button>
+      <p class="rep-txt" id="const-txt" hidden></p>
+      <div class="const-periodo">
+        <span id="const-rango"></span>
+        <span id="const-cuenta"></span>
+      </div>
+      <div class="semanas" id="semanas" tabindex="0" role="slider" aria-label="Semana" aria-valuemin="1" aria-valuenow="1" aria-valuemax="1" aria-controls="sem-det"></div>
+      <div class="const-ficha">
+        <button type="button" class="const-flecha" id="sem-ant" aria-label="Semana anterior" aria-controls="semanas"></button>
+        <p id="sem-det" class="const-dato"></p>
+        <button type="button" class="const-flecha" id="sem-sig" aria-label="Semana siguiente" aria-controls="semanas"></button>
+        <button type="button" id="sem-abrir" hidden>Ver compras<span class="sr"> de la semana</span></button>
+      </div>
+      <div id="const-hito" role="group" aria-label="Progreso de las medallas"></div>
+    </article>
+  <button id="t-recibo" type="button" aria-haspopup="dialog" hidden>
       <i class="pz pz-recibo" aria-hidden="true"></i>
       <span><b id="t-tipo"></b><small id="t-fecha"></small></span>
       <strong id="t-cantidad"></strong>
     </button>
-  </section>
-
   <section class="bm" id="balance-mes" data-p="resumen" aria-labelledby="bm-titulo" hidden>
     <header class="bm-cab">
       <h2>
@@ -582,6 +606,7 @@
           <span aria-hidden="true" id="bm-sello"></span>
           <span class="bm-indice">
             <span id="bm-titulo"></span>
+            <span id="bm-sats"></span>
             <span class="bm-cifra"><span id="bm-concepto">Cambio de valor</span> <strong id="bm-valor"></strong></span>
             <span class="sr" id="bm-accion">Cierre del mes</span>
           </span>
@@ -669,23 +694,58 @@
       <span class="sr" id="bm-anuncio" role="status"></span>
     </div>
   </section>
+  </section>
+
+  </div>
+
+  <!-- Cartas para el futuro (campamento 15A): selladas hasta su fecha o su etapa. El texto de una carta sellada nunca llega a la página.
+       (502) Aquí, a la vista, solo la que aún no se ha leído; las demás, bajo el Diario, con su botón «Cartas» (capsulas.js: colocarCartas). -->
+  <section class="capsulas" id="capsulas" data-p="resumen" aria-labelledby="t-capsulas" hidden>
+    <div class="sec-cab"><h2 id="t-capsulas">Cartas para el futuro</h2><button type="button" class="enlace" id="cap-nueva" aria-label="Escribir una carta" hidden>Escribir<span> una carta</span></button></div>
+    <p class="cap-pista" id="cap-pista" hidden><span>Escribe una carta que se abra sola en una fecha o al llegar a una etapa. Toda la familia podrá leerla cuando llegue el momento.</span></p>
+    <ul class="cap-lista" id="cap-lista"></ul>
+  </section>
+
+  <aside id="vueltas" aria-labelledby="vu-cambios" data-p="resumen" hidden>
+    <i class="pz pz-periodico" aria-hidden="true"></i>
+    <div><p>Desde la última visita en este equipo</p><h2 id="vu-cambios"></h2>
+      <button type="button" class="enlace" id="vu-abrir">Ver movimientos</button></div>
+    <button type="button" id="vu-cerrar" aria-label="Cerrar el resumen de cambios">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="m5 5 14 14M5 19 19 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </aside>
+  <!-- La última piedrita que dejó alguien de la familia en una compra (campamento 15B; solo el dueño). -->
+  <p class="pie-ultima" id="pie-ultima" data-p="resumen" hidden><span class="pie-ico" id="pie-ico" aria-hidden="true"></span><span id="pie-txt"></span></p>
 
   <!-- El Diario del Libro (campamento 15A): la portada de lo que pasó, para todos. diario.js la pinta. Va después de «Próxima etapa» (campamento 17). -->
   <section class="diario" id="diario" data-p="resumen" aria-labelledby="t-diario" hidden>
     <header class="dia-cab"><p class="dia-nombre">El Diario del Libro</p><p class="dia-edicion" id="dia-edicion"></p></header>
     <h2 class="dia-titular" id="t-diario"></h2>
     <p class="dia-sub" id="dia-sub"></p>
+    <!-- (502) Las noticias cortas. La gran caída (opcional, solo admin) es información, no una recomendación; se puede ocultar por hoy. -->
+    <div class="dia-noticias" id="dia-noticias">
+      <div class="caida" id="caida" role="status" hidden data-p="resumen">
+        <p id="caida-txt"></p>
+        <button type="button" class="enlace" id="caida-ocultar">Ocultar hoy</button>
+        <p id="caida-ejemplo" hidden></p>
+      </div>
+      <p id="dia-medalla" hidden><b>Vitrina.</b> <button type="button" class="enlace" id="dia-medalla-ver"></button></p>
+      <p id="dia-cielo"><b>Tiempo.</b> <span></span></p>
+    </div>
     <!-- «Escuchar» (campamento 19): el Diario leído con la voz del propio aparato. Solo sale si el aparato tiene una voz en español suya (diario.js). -->
     <div class="dia-mandos">
+    <!-- El Diario sale en portada (titular, una línea y las noticias) y este botón lo abre entero (campamento 17; desde el 502, en todos los tamaños). -->
+    <button type="button" class="dia-abrir" id="dia-abrir" aria-expanded="false" aria-controls="dia-cols"><b id="dia-abrir-t">Leer el Diario de hoy</b><span id="dia-abrir-d"></span></button>
     <button type="button" class="dia-oir" id="dia-oir" aria-pressed="false" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bocina"/></svg><span>Escuchar el Diario</span></button>
     <button type="button" class="dia-oir" id="dia-archivo" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
         <path d="M2 4h20v5H2zM4 9v11h16V9M9 13h6"/>
       </svg>Archivo
     </button>
+    <button type="button" class="dia-oir" id="dia-cartas" aria-expanded="false" aria-controls="capsulas" hidden><i class="pz pz-sobre" aria-hidden="true"></i>Cartas</button>
     </div>
-    <!-- En el teléfono el Diario sale en portada (titular y una línea) y este botón lo abre entero; en tablet y escritorio va siempre abierto (campamento 17). -->
-    <button type="button" class="dia-abrir" id="dia-abrir" aria-expanded="false" aria-controls="dia-grabado dia-cols"><b id="dia-abrir-t">Leer el Diario de hoy</b><span id="dia-abrir-d"></span></button>
     <div class="dia-grabado" id="dia-grabado" role="img" aria-label=""></div>
     <div class="dia-cols" id="dia-cols">
       <section class="dia-bloque" id="dia-hace-b" aria-labelledby="t-dia-hace"><h3 id="t-dia-hace"><i class="pz pz-hace" aria-hidden="true"></i>Hace un año</h3><p class="dia-tal" id="dia-tal" hidden></p><p id="dia-hace"></p><p class="dia-nota" id="dia-nota" hidden><span id="dia-nota-k"></span> <span class="dia-nota-q" id="dia-nota-q"></span></p></section>
@@ -694,14 +754,6 @@
     </div>
   </section>
 
-  <!-- Tus medallas a la vista (campamento 14): las ya ganadas y, apagada, la que sigue. Es un reconocimiento, no una lista de pendientes. -->
-  <section class="res-medallas" id="res-medallas" data-p="resumen" aria-labelledby="t-res-med" hidden>
-    <h2 id="t-res-med" data-libro="Medallas del libro">Tus medallas</h2>
-    <span class="res-med-total" id="res-med-total" aria-hidden="true"></span>
-    <p class="sr" id="res-med-n"></p>
-    <ul class="med-rejilla" id="res-med-lista"></ul>
-    <button type="button" class="secundario sigue" id="res-historia" data-libro="Ver todas las medallas">Ver todas mis medallas</button>
-  </section>
 
   <!-- Qué gráfico ver: Precio, Valor, Costo promedio o Sats. Solo salen las vistas con datos; se recuerda la última por dispositivo. -->
   <div class="rangos vistas" id="vistas" role="group" aria-label="Qué gráfico ver" hidden data-p="graficos">
@@ -845,36 +897,6 @@
 
   <section class="reportes" id="reportes" aria-labelledby="t-rep" hidden>
     <h2 class="sr" id="t-rep">Reportes</h2>
-    <article class="rep rep-const" data-p="resumen">
-      <h3 id="t-constancia" tabindex="-1">Constancia</h3>
-      <div class="const-cab">
-        <p class="const-cifra"><b id="const-racha"></b><span id="const-unidad"></span></p>
-        <div id="const-mirador" aria-hidden="true"></div>
-      </div>
-      <button type="button" id="const-estrella" aria-controls="dh-galeria" aria-label="Ver esta semana en Constelación">
-          <i class="pz pz-estrella" aria-hidden="true"></i>
-      </button>
-      <button type="button" id="const-postal" title="Guardar postal del mirador" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/>
-            <circle cx="12" cy="13" r="4"/><path d="M18 10h1"/>
-          </svg>
-          <span class="sr">Guardar postal del mirador</span>
-      </button>
-      <p class="rep-txt" id="const-txt" hidden></p>
-      <div class="const-periodo">
-        <span id="const-rango"></span>
-        <span id="const-cuenta"></span>
-      </div>
-      <div class="semanas" id="semanas" tabindex="0" role="slider" aria-label="Semana" aria-valuemin="1" aria-valuenow="1" aria-valuemax="1" aria-controls="sem-det"></div>
-      <div class="const-ficha">
-        <button type="button" class="const-flecha" id="sem-ant" aria-label="Semana anterior" aria-controls="semanas"></button>
-        <p id="sem-det" class="const-dato"></p>
-        <button type="button" class="const-flecha" id="sem-sig" aria-label="Semana siguiente" aria-controls="semanas"></button>
-        <button type="button" id="sem-abrir" hidden>Ver compras<span class="sr"> de la semana</span></button>
-      </div>
-      <div id="const-hito" role="group" aria-label="Progreso de las medallas"></div>
-    </article>
     <article class="rep rep-curiosas" id="rep-curiosas" data-p="ninguna">
       <h3>Cifras curiosas</h3>
       <ul class="curiosas" id="curiosas"></ul>
@@ -1096,7 +1118,7 @@
 
   <!-- Dónde están tus sats: lo trasladado a tu wallet frente al saldo total. La ven todos cuando hay traslados;
        el admin, además, ve una pista para anotar el primero. -->
-  <section class="ubicacion" id="ubicacion" aria-labelledby="t-ubic" hidden data-p="resumen">
+  <section class="ubicacion" id="ubicacion" aria-labelledby="t-ubic" hidden data-p="movimientos">
     <h2 id="t-ubic" data-libro="Dónde están los sats">Dónde están tus sats</h2>
     <p class="ub-pista" id="ub-incompleta" role="status" hidden>Faltan los traslados para calcular el saldo de cada wallet.</p>
     <div id="ub-datos" hidden>
@@ -1118,32 +1140,9 @@
     </aside>
   </section>
 
-  <!-- Cartas para el futuro (campamento 15A): selladas hasta su fecha o su etapa. El texto de una carta sellada nunca llega a la página. -->
-  <section class="capsulas" id="capsulas" data-p="resumen" aria-labelledby="t-capsulas" hidden>
-    <div class="sec-cab"><h2 id="t-capsulas">Cartas para el futuro</h2><button type="button" class="enlace" id="cap-nueva" aria-label="Escribir una carta" hidden>Escribir<span> una carta</span></button></div>
-    <p class="cap-pista" id="cap-pista" hidden><span>Escribe una carta que se abra sola en una fecha o al llegar a una etapa. Toda la familia podrá leerla cuando llegue el momento.</span></p>
-    <ul class="cap-lista" id="cap-lista"></ul>
-  </section>
 
-  <section class="comienzo" id="comienzo" aria-labelledby="t-comienzo" hidden data-p="resumen">
-    <div class="com-ficha">
-      <div class="com-cab">
-        <div>
-          <p class="com-k">Siguiente paso</p>
-          <h2 id="t-comienzo"></h2>
-          <p class="com-txt" id="com-txt"></p>
-        </div>
-        <i class="pz pz-mapa" id="com-mapa" aria-hidden="true"></i>
-      </div>
-      <ul class="com-datos">
-        <li><span id="com-aporte"></span><b id="com-cantidad"></b><small id="com-estimacion"></small></li>
-        <li><span>Racha</span><b id="com-racha"></b><small id="com-racha-sub"></small></li>
-      </ul>
-      <button type="button" class="secundario" id="com-anotar">Anotar la siguiente compra</button>
-    </div>
-  </section>
 
-    <article class="rep rep-ganancia" id="rep-ganancia" aria-labelledby="t-ganancia" hidden data-p="resumen">
+    <article class="rep rep-ganancia" id="rep-ganancia" aria-labelledby="t-ganancia" hidden data-p="graficos">
       <h3 id="t-ganancia">Resultado</h3>
       <dl class="gan-lista">
         <div class="gan-total"><dt><span id="gan-tipo"></span>
@@ -1426,13 +1425,13 @@
 
   <footer class="pie">
     <p><span data-libro="Respaldo diario en el servidor familiar.">Respaldo diario en tu servidor.</span> Precios de Coinbase (Kraken de reserva).</p>
-    <button id="rt-abrir" type="button" class="secundario" aria-label="Tarjetas del resumen" aria-controls="rt-panel" aria-expanded="false">
+    <button id="rt-abrir" type="button" class="secundario" aria-label="Tus tarjetas" aria-controls="rt-panel" aria-expanded="false">
       <i class="pz pz-tarjetas" aria-hidden="true"></i>
       Tarjetas
     </button>
     <section id="rt-panel" aria-labelledby="rt-titulo" hidden>
       <header>
-        <h2 id="rt-titulo">Tarjetas del resumen</h2>
+        <h2 id="rt-titulo">Tus tarjetas</h2>
         <div class="rt-modos">
           <button type="button" id="rt-compacto" aria-pressed="false">Compacto</button>
           <button type="button" id="rt-todas" aria-pressed="true">Mostrar todas</button>
@@ -1440,13 +1439,12 @@
       </header>
       <div class="rt-lista" role="group" aria-labelledby="rt-titulo">
         <label><input type="checkbox" value="diario" checked>Diario</label>
-        <label><input type="checkbox" value="res-medallas" checked>Medallas</label>
         <label><input type="checkbox" value="ubicacion" checked>Billeteras</label>
         <label><input type="checkbox" value="capsulas" checked>Cartas</label>
         <label><input type="checkbox" value="rep-ganancia" checked>Resultado</label>
       </div>
       <div class="rt-salida">
-        <p id="rt-aviso" role="status">Solo en este dispositivo. Los avisos y las cartas nuevas siguen visibles.</p>
+        <p id="rt-aviso" role="status">Solo en este dispositivo. Las cartas nuevas siguen visibles.</p>
         <button type="button" id="rt-volver" class="secundario">Ver resumen</button>
       </div>
     </section>
@@ -2392,6 +2390,7 @@
     <div class="cm-menu" role="group" aria-label="Vistas del mapa">
       <button id="ru-ruta" type="button" aria-controls="ru-plan" aria-pressed="true">Ruta</button>
       <button id="ru-cumbres" type="button" aria-controls="cm-cumbres" aria-pressed="false">Cumbres</button>
+      <button id="t-equipo" type="button" aria-haspopup="dialog" aria-controls="d-equipo">Equipo</button>
       <button id="ru-memoria" type="button" aria-controls="ru-recuerdos" aria-pressed="false" hidden>Llegadas</button>
     </div>
     <section id="cm-cumbres" aria-label="Cumbres del libro" hidden>

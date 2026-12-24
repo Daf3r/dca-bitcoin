@@ -21,7 +21,7 @@ const SENDERO = [
   [543, 278, 527, 277, 558, 279], [542, 267, 527, 271, 557, 263], [547, 253, 538, 263, 556, 244], [554, 235, 550, 246, 558, 223],
   [561, 214, 560, 226, 562, 202], [568, 196, 557, 205, 580, 187], [572, 187, 558, 192, 587, 181],
 ];
-const HORA = { bosque: 'dia', sierra: 'tarde', cima: 'noche' }, AN = 1000, AL = 460;
+const HORA = { bosque: 'dia', sierra: 'tarde', cima: 'noche', cielo: 'cielo' }, AN = 1000, AL = 460;
 
 /** Hasta dónde llega lo recorrido: el recorte del sendero encendido (`clip-path`) y el punto donde va el libro, en las medidas de la foto.
  * @param {number} avance de 0 a 1 */
@@ -30,10 +30,28 @@ export function tramoRecorrido(avance) {
   let resta = largo.reduce((a, b) => a + b, 0) * Math.min(1, Math.max(0, avance)), i = 1;
   while (i < SENDERO.length - 1 && resta > largo[i]) resta -= largo[i++];
   const k = Math.min(1, resta / (largo[i] || 1)), fin = SENDERO[i].map((n, j) => SENDERO[i - 1][j] + (n - SENDERO[i - 1][j]) * k);
-  // Más ancho que el camino: el resplandor y los faroles también son suyos.
-  const borde = (q, j) => [0, 1].map((e) => { const d = (q[j + e] - q[e]) * 1.7, aire = e ? 22 : 8; return `${((q[e] + d + Math.sign(d || 1) * aire) / 10).toFixed(1)}%`; }).join(' ');
-  const ida = [...SENDERO.slice(0, i), fin];
-  return { recorte: `polygon(${[...ida.map((q) => borde(q, 2)), ...ida.reverse().map((q) => borde(q, 4))].join(', ')})`, x: fin[0], y: (fin[1] * AL) / 1000 };
+  // Una pieza por tramo, más ancha que el camino (el resplandor y los faroles también son suyos). Todas giran hacia el mismo lado, así que
+  // donde se solapan suman: un solo contorno se cruzaba consigo mismo en las curvas y el camino salía a parches.
+  const ida = [...SENDERO.slice(0, i), fin].map(([x, y]) => [x, (y * AL) / AN]), piezas = [], ancla = [];
+  const punto = (x, y) => `${(x / (AN / 100)).toFixed(1)}% ${(y / (AL / 100)).toFixed(1)}%`;
+  for (let n = 1; n < ida.length; n++) {
+    const [[x0, y0], [x1, y1]] = [ida[n - 1], ida[n]], l = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / l, uy = (y1 - y0) / l;
+    const w = 4 + y0 * 0.048, a = w / 2, b = n < ida.length - 1 ? w / 2 : 0; // se alarga para cubrir la curva, menos donde va el libro
+    const [ax, ay, bx, by] = [x0 - ux * a, y0 - uy * a, x1 + ux * b, y1 + uy * b];
+    const inicio = punto(ax - uy * w, ay + ux * w);
+    piezas.push(inicio, punto(ax + uy * w, ay - ux * w), punto(bx + uy * w, by - ux * w), punto(bx - uy * w, by + ux * w), inicio);
+    ancla.push(inicio);
+  }
+  return { recorte: `polygon(${[...piezas, ...ancla.reverse()].join(', ')})`, x: fin[0], y: (fin[1] * AL) / 1000 };
+}
+
+/** Enciende el sendero de un panorama ya puesto hasta `avance` y coloca ahí la brújula del libro. */
+export function alumbrarSendero(/** @type {HTMLElement} */ caja, /** @type {number} */ avance) {
+  const { recorte, x, y } = tramoRecorrido(avance);
+  /** @type {HTMLElement} */ (caja.querySelector('.ru-luz')).style.clipPath = recorte;
+  const aqui = /** @type {HTMLElement} */ (caja.querySelector('.ru-pos'));
+  aqui.style.left = `${(x / 10).toFixed(2)}%`;
+  aqui.style.top = `${((y * 100) / AL).toFixed(2)}%`;
 }
 
 export function panoramaRuta(nivel, emblema = '', parada = null) {

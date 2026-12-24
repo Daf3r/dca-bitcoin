@@ -5,9 +5,9 @@ export { tituloConSaldo, fijarTituloConSaldo, pintarTitulo } from './privacidad.
 import { pintarSaldo, pintarMinicab, pintarPrecio, pintarTextos } from './saldo.js';
 export { pintarLinea, pintarMinicab, pintarPrecio, anchoCifra } from './saldo.js';
 import { avanceEnTexto, escalaFiesta, MS_FIESTA, acentoDe, aniversario, cumpleHoy, efemeride, lluviaEstrellas, cruzo1Btc, entero, etapaCelebrada, nombreHito, rangoEtapa, numCorto, tramoEtapas, satsCorto, textoMeta } from './lib.js';
-import { pintarAnillo } from './anillo.js';
 import { actualizarRuta, abrirRuta } from './ruta.js';
-import { lugarDeParada, tramoVivo } from './arte-paradas.js';
+import { fotoParada, lugarDeParada } from './arte-paradas.js';
+import { alumbrarSendero, panoramaRuta } from './arte-ruta.js';
 import { plazoCercano } from './rumbo.js';
 import { avisar } from './avisar.js';
 import { pintarFavicon } from './favicon.js';
@@ -27,10 +27,10 @@ import { actualizarIndice } from './indice.js';
 import { pintarLista, pintarRecibo, pintarUltimaPiedrita } from './lista.js';
 import { actualizarGraficos } from './mercado.js';
 import { pintarNovedades } from './novedades.js';
-import { pintarMedallasResumen, refrescarHistoria } from './historia.js';
+import { pintarMedallaNueva, refrescarHistoria } from './historia.js';
 import { pintarDiario } from './diario.js';
 import { pintarCapsulas } from './capsulas.js';
-import { colocarMedallas, historiaVisible, invitarAnotar, irAPestana } from './pestanas.js';
+import { historiaVisible, invitarAnotar, irAPestana } from './pestanas.js';
 import { pintarBalance } from './balance-mes.js';
 import { pintarCaida, pintarComienzo, pintarEquilibrio, pintarReportes, pintarUbicacion } from './reportes.js';
 
@@ -121,8 +121,7 @@ function pintarTarjetas() {
   pintarBalance();
 }
 function pintarRecuerdos() {
-  pintarMedallasResumen();
-  colocarMedallas();
+  pintarMedallaNueva();
   pintarDiario();
   pintarCapsulas();
   if (historiaVisible()) refrescarHistoria();
@@ -343,30 +342,33 @@ $('t-paradas').addEventListener('click',e=>{
   abrirRuta(Number(b.value),b);
 });
 
+// (502) Las que siguen, detrás de la que está en la foto. Cada una abre el mapa de metas en su sitio.
 function prepararPueblos(lista,lectura) {
-  const zona=$('t-paradas'), dibujo=$('t-pueblos');
-  dibujo.hidden=zona.hidden=!lista.length;
-  refugio.hidden=!!lista.length;
+  const zona=$('t-paradas');
+  zona.hidden=!lista.length;
   const clave=lista.map(p=>p.m+'/'+p.orden).join();
   if (vistaDePueblos!==clave) {
     vistaDePueblos=clave;
     const foco=zona.contains(document.activeElement) && document.activeElement.value;
-    dibujo.innerHTML=lista.map(tramoVivo).join('');
-    zona.replaceChildren(...lista.map((p,i)=>{
+    const rotulo=document.createElement('span');
+    rotulo.textContent='Después';
+    zona.replaceChildren(...lista.map((p)=>{
       const b=document.createElement('button');
       b.type='button';
       b.setAttribute('aria-haspopup','dialog');
       b.value=String(p.m);
-      b.textContent=textoMeta(p.m,false);
-      b.dataset.orden=String(i+1);
+      b.innerHTML=fotoParada(p)+'<b></b>';
+      b.lastChild.textContent=textoMeta(p.m,false);
       b.title=lugarDeParada(p).nombre;
       return b;
     }));
-    zona.toggleAttribute('data-largas',[...zona.children].some(b=>b.textContent.length>7));
-    if (foco) ([...zona.children].find(b=>b.value===foco)??zona.firstChild??$('t-ruta')).focus({preventScroll:true});
+    zona.prepend(rotulo);
+    zona.toggleAttribute('data-largas',lista.some(p=>textoMeta(p.m,false).length>9));
+    if (foco) ([...zona.querySelectorAll('button')].find(b=>b.value===foco)??zona.querySelector('button')??$('t-ruta')).focus({preventScroll:true});
   }
+  const botones=zona.querySelectorAll('button');
   for (const [i,p] of lista.entries()) {
-    const b=zona.children[i];
+    const b=botones[i];
     const plazo=plazoCercano(p.m-R.sats,lectura.ritmo).replace('≈','Aproximadamente');
     const distancia=p.m-R.sats;
     const resto=distancia===1?'Falta 1 sat':`Faltan ${entero(distancia)} sats`;
@@ -374,9 +376,27 @@ function prepararPueblos(lista,lectura) {
   }
 }
 
+// (502) La montaña de la parada: la foto del mapa de metas con el sendero encendido hasta donde va el tramo. Su hora la pone el cielo, en
+// el CSS (`foto-ruta-cielo`): al anochecer no se redibuja nada.
+const panorama=$('t-montana');
+let panoramaDe='';
+new IntersectionObserver((avisos) => panorama.toggleAttribute('data-visible',avisos.at(-1).isIntersecting)).observe(panorama);
+function pintarPanorama(parada,p) {
+  panorama.hidden=!parada;
+  if (!parada) return;
+  const clave=`${parada.m}/${parada.orden}`;
+  if (panoramaDe!==clave) {
+    panoramaDe=clave;
+    const lienzo=document.createElement('div');
+    lienzo.className='ruta-lienzo';
+    lienzo.innerHTML=panoramaRuta('cielo','',parada);
+    panorama.replaceChildren(lienzo);
+  }
+  alumbrarSendero(panorama,p);
+}
+
 function pintarTramo() {
   actualizarRuta();
-  $('t-anuario').hidden = !R.nCompras;
   $('tramo').hidden = !S.cargado || (S.errorCarga && !R.n);
   const lectura=rutaCercana();
   const paradas=lectura.paradas;
@@ -389,7 +409,7 @@ function pintarTramo() {
   $('t-tramo').textContent=cerca?'Próxima parada':'Próxima etapa';
   $('tramo').toggleAttribute('data-paradas',cerca);
   $('t-intercambiar').hidden=!paradas.length;
-  $('t-intercambiar').textContent=cerca?'Ver montaña':'Ver paradas';
+  $('t-intercambiar').textContent=cerca?'Ver etapa':'Ver parada';
   const meta=textoMeta(hasta);
   $('t-meta').textContent = meta;
   $('t-meta').style.setProperty('--n', String(meta.length));
@@ -401,7 +421,8 @@ function pintarTramo() {
   const unidad=hasta>=1e8?(restante===1?' sat':' sats'):'';
   dual(falta, entero(restante)+unidad, restante>=1e8 ? satsCorto(restante) : numCorto(restante)+unidad);
   const p = Math.max(0,Math.min(1,(R.sats-desde)/(hasta-desde)));
-  requestAnimationFrame(() => pintarAnillo($('t-anillo-svg'), [{ clase: 'an-naranja', desde: 0, hasta: p }]));
+  requestAnimationFrame(() => { $('t-barra').style.transform = `scaleX(${p.toFixed(4)})`; });
+  pintarPanorama(cerca ? parada : null, p);
   const etapa=avanceEnTexto(R.sats,hasta,desde);
   $('t-pct').textContent=etapa;
   $('t-anillo').title=`Avance desde ${entero(desde)} sats hasta ${meta}`;
@@ -409,15 +430,15 @@ function pintarTramo() {
   const tr=cerca ? {pasos:paradas.map(p=>p.m),hechas:0} : tramoEtapas(R.sats);
   const mapa=!!R.n && (cerca || tr.pasos.length>=2);
   $('t-pasos').hidden=!mapa&&!paradas.length;
-  valle.hidden=$('t-esc').hidden=!mapa;
+  valle.hidden=$('t-esc').hidden=!mapa || cerca;
   const esc=$('t-esc');
   tramoVisible=mapa && !cerca ? tr : null;
-  prepararPueblos(cerca?paradas:[],lectura);
-  if (mapa) {
+  prepararPueblos(cerca?paradas.slice(1):[],lectura);
+  vestirViajero(lectura);
+  if (mapa && !cerca) {
     if(esc.children.length!==tr.pasos.length) esc.replaceChildren(...tr.pasos.map(()=>document.createElement('i')));
     $('t-pasos').style.setProperty('--n',String(tr.pasos.length));
     const viajero=$('t-viajero');
-    vestirViajero(lectura);
     // El hueco entre segmentos solo cuenta al terminar una etapa.
     const posicion=(tr.hechas+p)/tr.pasos.length;
     viajero.style.setProperty('--pos',String(posicion));
@@ -443,7 +464,7 @@ function pintarTramo() {
   $('t-total').querySelector('progress').value=R.sats/hasta;
   $('t-altura').textContent=cerca && !parada.permanente ?
     `Siguiente etapa de la montaña · ${textoMeta(R.etapa)}` : R.sats<10000 ?
-    'El sendero empieza en 10,000 sats. El anillo cuenta desde el primer sat.' :
+    'El sendero empieza en 10,000 sats. La barra cuenta desde el primer sat.' :
     `Cumbre de ${textoMeta(R.meta)}. Al alcanzarla, la montaña se amplía hasta la siguiente bandera.`;
   const ritmo=lectura.ritmo;
   $('t-media').hidden=!ritmo;

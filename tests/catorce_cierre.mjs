@@ -37,7 +37,7 @@ try {
       assert.ok(Math.max(...altos) - Math.min(...altos) < 1, `${width} px · alturas del cierre ${altos}`);
     }
     const portada=p.locator('#bm-abrir');
-    assert.ok((await cierre.boundingBox()).height<=110,'el cierre ocupa un renglón de la página antes de entrar');
+    assert.ok((await cierre.boundingBox()).height<=125,'el cierre ocupa un renglón de la página antes de entrar');
     assert.ok(await p.locator('#bm-calendario').isVisible(),'se puede entrar directo al calendario');
     assert.ok(await p.locator('#bm-cuentas').isHidden());
     assert.ok(await p.locator('#bm-sello svg').isVisible());
