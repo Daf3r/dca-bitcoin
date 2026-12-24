@@ -100,6 +100,8 @@ const abrirPuerta = (p, id) => p.evaluate((d) => {
   const y = scrollY, puerta = document.getElementById(d);
   if (puerta.getAttribute('aria-expanded') !== 'true') { puerta.click(); scrollTo({ top: y, behavior: 'instant' }); }
 }, id);
+const cerrarCuadro = async (p) => { const b = p.locator('#dh-vistas [aria-pressed="true"]'); if (await b.count()) await b.click(); }; // (504) la sala sin ningún cuadro abierto
+const abrirBosque = async (p) => { if (!await p.locator('#dh-bosque').evaluate((d) => d.open)) await p.click('#dh-bosque > summary'); }; // (504) la postal y los pinos van plegados bajo la cordillera
 const verVista = async (p, v) => { await p.click(`#vistas button[data-vista="${v}"]`); await p.waitForTimeout(400); };
 // La respuesta y el cierre de la hoja son dos señales distintas. Este paso
 // exige un solo clic, incluso si la red tarda. No acepta confirmar por su cuenta.
@@ -2361,8 +2363,8 @@ try {
         svgsDecor: [...document.querySelectorAll('#historia svg')].every((s) => s.getAttribute('aria-hidden') === 'true'),
         hueco: document.querySelector('#dh-medallas .medalla.bloq small')?.textContent, textoMedalla: document.getElementById('vi-taller').innerText.replace(/\s+/g, ' '),
       }));
-      ok(h.ganadas >= 3 && h.bloq >= 1 && h.bloq <= 2 && h.medallas === h.ganadas + h.bloq, `medallas: las ganadas (${h.ganadas}) y solo la siguiente de cada tipo (${h.bloq})`);
-      ok(h.hueco === 'En el taller' && /Te faltan? \d+ (compras?|mes(es)?)\./.test(h.textoMedalla), `medallas: la que viene está en el taller y dice cuánto falta («${h.textoMedalla}»)`);
+      ok(h.ganadas >= 3 && h.bloq === 0 && h.medallas === h.ganadas, `medallas: en la vitrina, las ganadas (${h.ganadas}); la que viene solo sale en el taller (504)`);
+      ok(h.hueco === undefined && /Te faltan? \d+ (compras?|mes(es)?)\./.test(h.textoMedalla), `medallas: la que viene está en el taller y dice cuánto falta («${h.textoMedalla}»)`);
       ok(h.primera === 'Tu primera compra' && h.hoy === 'Hoy' && h.eventos.length >= 8 && h.eventos.every((e, i) => i === 0 || h.eventos[i - 1].t <= e.t), `historia: de la primera compra a hoy, en orden (${h.eventos.length} eventos)`);
       ok(h.eventos.some((e) => e.c.includes('h-hito')) && h.eventos.some((e) => e.c.includes('h-constancia')), 'historia: trae campamentos y constancia');
       ok(!h.desborda && h.svgsDecor, 'historia: sin desbordes y con las medallas como decoración (el texto las dice)');
@@ -3388,11 +3390,11 @@ try {
     try {
       const { ctx, p, consola } = await ent(navegador, sLargo, ADMIN, {}, sinAviso);
       await abrirHistoria(p);
-      ok(await p.locator('#dh-v-linea').isVisible() && await p.locator('#dh-objeto').isHidden(), 'historia: por defecto se ve la línea de tiempo');
+      ok(await p.locator('#dh-v-linea').isVisible() && await p.locator('#dh-objeto').isHidden(), 'historia: el libro a la vista y ningún cuadro abierto (504)');
       const compras = (await datos(p, '/api/compras')).filter((c) => c.tipo !== 'venta');
       // La clave de la vista se conserva en los navegadores que ya la tenían guardada.
       await p.click('#dh-vistas [data-vh="tronco"]'); await p.waitForTimeout(300);
-      ok(await p.locator('#dh-objeto').isVisible() && await p.locator('#dh-v-linea').isHidden(), 'cámara visible al dejar Línea');
+      ok(await p.locator('#dh-objeto').isVisible() && await p.locator('#dh-v-linea').isVisible(), 'la cámara se abre en la sala y el libro sigue arriba');
       const primeraFecha=compras.map(c=>c.fecha).sort()[0];
       eq(await p.inputValue('#dh-desde'),primeraFecha,'la cámara se abre sobre la primera fecha del libro');
       eq(await p.getAttribute('#dh-hasta','max'),await p.inputValue('#dh-hasta'),'el límite de la segunda fecha es hoy');
@@ -3422,7 +3424,7 @@ try {
       const sw = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, w: Math.round(document.getElementById('dh-lienzo').getBoundingClientRect().width) }));
       ok(sw.sw <= sw.cw && sw.w > 200, `historia: sin scroll horizontal y con el dibujo a la vista (${sw.w} px)`);
       // Certificado de altitud y sellos de lacre (13B)
-      await p.click('#dh-vistas [data-vh="linea"]'); await p.waitForTimeout(200);
+      await cerrarCuadro(p); await p.waitForTimeout(200);
       const nSellos = await p.locator('#dh-sellos .sello').count();
       ok(nSellos >= 3 && await p.locator('#dh-sellos .sello svg').count() === nSellos, `sellos: uno por etapa cruzada (${nSellos}) y con su dibujo`);
       await p.click('#dh-cert'); await p.waitForTimeout(300);
@@ -3431,8 +3433,8 @@ try {
       await p.click('#cert-ok'); await p.waitForTimeout(200);
       ok(await p.locator('#d-cert[open]').count() === 0, 'certificado: se cierra');
       ok(await p.evaluate(() => localStorage.getItem('libro.historia.vista')) === 'linea', 'historia: se recuerda la vista elegida (la última)');
-      await p.click('#dh-vistas [data-vh="linea"]'); await p.waitForTimeout(200);
-      ok(await p.locator('#dh-v-linea').isVisible(), 'historia: se puede volver a la línea');
+      await cerrarCuadro(p); await p.waitForTimeout(200);
+      ok(await p.locator('#dh-objeto').isHidden(), 'historia: tocar el cuadro elegido lo cierra');
       eq(consola, [], `consola limpia (historia en objetos): ${consola.join(' | ')}`);
       await ctx.close();
       // Una lectora también los ve
@@ -3521,7 +3523,7 @@ try {
       ok(await p.locator('#dh-tocar').isHidden(), 'partitura: cambiar de vista para la música y esconde el botón');
       ok(await p.evaluate(() => localStorage.getItem('libro.historia.vista')) === 'estratos', 'historia: se recuerda la vista (estratos)');
       // ---- Pasaporte de semanas
-      await p.click('#dh-vistas [data-vh="linea"]'); await p.waitForTimeout(200);
+      await cerrarCuadro(p); await p.waitForTimeout(200);
       const pas = L.sellosSemana(todos, hoySV());
       eq(await p.locator('#dh-pasaporte li').count(), Math.min(24, pas.length), `pasaporte: un sello por semana con compras, de a 24 (${pas.length} en total)`);
       ok(await p.locator('#dh-pasaporte li svg').count() === Math.min(24, pas.length) && await p.locator('#dh-pas-txt').textContent() === L.textoPasaporte(pas), 'pasaporte: cada sello trae su dibujo y el texto cuenta todos');
@@ -3555,7 +3557,7 @@ try {
       ok(!vio, 'sello nuevo: una segunda compra de la misma semana no estrena otro sello');
       eq((await datos(p, '/api/compras')).length, todos.length + 2, 'sello nuevo: las dos compras se guardaron');
       await abrirHistoria(p);
-      await p.click('#dh-vistas [data-vh="linea"]'); await p.waitForTimeout(200);
+      await cerrarCuadro(p); await p.waitForTimeout(200);
       ok(await p.locator('#dh-pasaporte li').count() >= 1 && (await p.textContent('#dh-pas-txt')).includes(`${pas.length + 1} sellos`), 'pasaporte: el sello nuevo ya está en la libreta');
       eq(consola, [], `consola limpia (13C): ${consola.join(' | ')}`);
       await ctx.close();
@@ -3578,7 +3580,7 @@ try {
       ok(await p.locator('#dh-lienzo .pieza[data-i]').count() >= 1, 'El río abre con un solo mes de compras');
       await p.click('#dh-vistas [data-vh="partitura"]'); await p.waitForTimeout(300);
       ok(await p.locator('#dh-lienzo .pieza[data-i]').count() >= 1, 'partitura: con una compra hay una nota');
-      await p.click('#dh-vistas [data-vh="linea"]'); await p.waitForTimeout(200);
+      await cerrarCuadro(p); await p.waitForTimeout(200);
       ok(await p.locator('#dh-pasaporte li').count() === 1, 'pasaporte: con una compra, un sello');
       await ctx.close();
     } finally { sUna.parar(); }
@@ -3614,7 +3616,7 @@ try {
       ok(await p.locator('#dh-pasaporte li').count() >= 1 && await p.locator('#dh-linea .h-ev').count() >= 8, 'pestañas · Historia: trae el pasaporte y la línea de tiempo');
       await p.click('#dh-vistas [data-vh="tronco"]'); await p.waitForTimeout(300);
       ok(await p.locator('#dh-lienzo .rv-camara').isVisible() && await p.locator('#dh-cortina').isVisible(), 'la cámara se usa dentro de la pestaña de Historia');
-      await p.click('#dh-vistas [data-vh="linea"]'); await p.waitForTimeout(200);
+      await cerrarCuadro(p); await p.waitForTimeout(200);
       await p.click('#pestanas [data-pestana="movimientos"]'); await p.waitForTimeout(500);
       await solo('movimientos', ['#compras', '#lista', '#ubicacion'], ['#tramo', '#mercado', '#historia', '#esta-semana'], 'Movimientos');
       ok(await p.locator('#lista li').count() >= 8, 'pestañas · Movimientos: la lista está completa');
@@ -4118,7 +4120,7 @@ try {
         return {
           saldo: t('#t-saldo'), prox: t('#prox'), punto: t('#montana .yo-txt'), desc: t('#m-desc'), ayuda: t('#s-saldo-ayuda'), marca: document.documentElement.dataset.voz,
           banderas: [...document.querySelectorAll('.m-bandera')].map((b) => b.getAttribute('aria-label')).join(' | '),
-          todo: `${escena.textContent} ${document.title} ${t('#minicab')}`, medallas: t('#dh-vitrina h3, #dh-vitrina h2, #dh-vitrina summary'), pildora: pil ? [Math.round(pil.left), Math.round(pil.right)] : null, ancho: innerWidth,
+          todo: `${escena.textContent} ${document.title} ${t('#minicab')}`, historia: t('#t-historia'), pildora: pil ? [Math.round(pil.left), Math.round(pil.right)] : null, ancho: innerWidth,
         };
       });
       const tuteo = /(^|[^\p{L}])(t[uú]s?|te|ti|tuy[oa]s?|estás|vas|llevas|tienes)([^\p{L}]|$)/iu;
@@ -4132,9 +4134,9 @@ try {
         ok(v.ayuda.startsWith('Saldo del libro.') && /Se alcanzó el /.test(v.banderas) && /Faltan [\d,]+ sats para la cumbre\. El libro va al \d+%\./.test(v.banderas), `17·2 lectora: ayuda del saldo y banderas («${v.banderas.slice(0, 90)}»)`);
         ok(!tuteo.test(v.todo) && !tuteo.test(v.desc) && !tuteo.test(v.banderas) && !tuteo.test(v.ayuda), `17·2 lectora: en la escena, el título y la mini-cabecera nada dice «tu» («${(tuteo.exec(`${v.todo} ${v.desc} ${v.banderas}`) ?? [''])[0]}»)`);
         ok(v.pildora && v.pildora[0] >= 4 && v.pildora[1] <= v.ancho - 4, `17·2 lectora: la píldora «Vamos aquí» cabe en la escena (${v.pildora})`);
-        eq(v.medallas, 'Medallas del libro', '17·2 lectora: los títulos fijos también cambian');
+        eq(v.historia, 'La historia del libro', '17·2 lectora: los títulos fijos también cambian');
         const res = await l.p.evaluate(() => `${document.getElementById('t-ritmo').textContent} ${document.getElementById('t-anillo').getAttribute('aria-label')}`);
-        ok(/^El libro ya tiene \d+ medallas/.test(res) && !tuteo.test(res), `17·2 lectora: medallas y próxima etapa hablan del libro («${res.slice(0, 80)}»)`);
+        ok(/El libro va en \d+ ?% de la etapa/.test(res) && !tuteo.test(res), `17·2 lectora: la próxima etapa habla del libro («${res.slice(0, 80)}»)`);
         // La tarjeta de una bandera por alcanzar.
         await l.p.locator('.m-bandera').first().click(); await l.p.waitForTimeout(300);
         ok(/^Faltan [\d,]+ sats para la cumbre\. El libro va al \d+%\.$/.test(await l.p.locator('#m-tarjeta-p').textContent()), '17·2 lectora: la tarjeta de la cumbre habla del libro');
@@ -4202,7 +4204,7 @@ try {
         // El dueño: todo como siempre.
         const a = await ent(s17, ADMIN, { viewport: { width: 390, height: 844 }, ...fijo });
         const v = await voz(a.p);
-        eq([v.saldo, v.punto, v.marca, v.medallas], ['Tu saldo', 'Tú', 'yo', 'Tus medallas'], '17·2 dueño: «Tu saldo» y «Tú», como siempre');
+        eq([v.saldo, v.punto, v.marca, v.historia], ['Tu saldo', 'Tú', 'yo', 'Tu historia'], '17·2 dueño: «Tu saldo» y «Tú», como siempre');
         ok(v.prox.startsWith('Falta') && v.desc.startsWith('Estás a ') && v.ayuda.startsWith('Tu saldo.'), '17·2 dueño: sus textos no cambian');
         await a.ctx.close();
       }
@@ -5478,7 +5480,7 @@ try {
       const esperado = L.objetoDeHoy(compras.map((c) => ({ ...c, sats: Number(c.sats) })), hoySV());
       ok(hoy.visible && hoy.svg === 1 && hoy.vh === esperado.vh && hoy.nombre === esperado.nombre && hoy.desc.length > 30 && hoy.y < hoy.ySel, `20·historia: arriba, el dibujo de hoy (${hoy.nombre}), el mismo que dice la cuenta del día`);
       const secs = await a.p.evaluate(() => [...document.querySelectorAll('#dh-v-linea details.dh-sec')].filter((d) => !d.hidden).map((d) => ({ s: d.dataset.sec, open: d.open, n: d.querySelector('.dh-n').textContent })));
-      ok(secs.length === 2 && secs.every((s) => !s.open && /^\d+ \w+|aún ninguna/.test(s.n)), `20·historia: las secciones van plegadas con su cuenta (${secs.map((s) => `${s.s}: ${s.n}`).join(' · ')})`);
+      ok(secs.length === 3 && secs.every((s) => !s.open && /^\d+ \w+|aún ninguna/.test(s.n)), `20·historia: las secciones van plegadas con su cuenta (${secs.map((s) => `${s.s}: ${s.n}`).join(' · ')})`);
       const alto = await a.p.evaluate(() => [...document.querySelectorAll('#dh-v-linea summary, #dh-hoy-ver')].every((e) => e.getBoundingClientRect().height >= 47.5));
       ok(alto, '20·historia: los títulos plegables y «Verlo de cerca» miden 48 px');
       await a.p.click('#dh-sec-linea > summary'); await a.p.waitForTimeout(200);
@@ -5493,7 +5495,7 @@ try {
       ok(await a.p.getAttribute(`#dh-vistas [data-vh="${hoy.vh}"]`, 'aria-pressed') === 'true' && await ver(a.p, '#dh-objeto') && await a.p.evaluate(() => document.activeElement?.id === 'dh-lienzo'), '20·historia: «Verlo de cerca» lo abre en el selector, con el foco en el dibujo');
       await a.p.click('#pestanas [data-pestana="resumen"]'); await a.p.waitForTimeout(500);
       await a.p.click('#cuenta-btn'); await tocarAjuste(a.p, '#dc-historia-btn'); await a.p.waitForTimeout(900);
-      ok(await ver(a.p, '#dh-medallas .medalla') && await a.p.evaluate(() => { const { top, bottom } = document.getElementById('dh-vitrina').getBoundingClientRect(); return top < innerHeight * 0.6 && bottom > 0; }), '20·historia: «Ver todas mis medallas» lleva a la vitrina');
+      ok(await ver(a.p, '#dh-medallas .medalla') && await a.p.evaluate(() => { const { top, bottom } = document.getElementById('t-historia').getBoundingClientRect(); return top < innerHeight * 0.6 && bottom > 0; }), '20·historia: «Tu historia y medallas», en «Tu cuenta», abre la pestaña por su título, con la vitrina en ella (502)');
       eq(a.consola, [], `20·historia: consola limpia (${a.consola.join(' | ')})`);
       await a.ctx.close();
     } finally { sHis.parar(); }
@@ -7449,6 +7451,7 @@ try {
       for (const w of [390, 320]) {
         const t = await entrar(navegador, hoy, ADMIN, { hora: 12, viewport: { width: w, height: 800 } }, conLs());
         await cerrar(t.p);
+        await abrirCartas(t.p); // (502) sin cartas, la invitación sale al tocar «Cartas» en el Diario
         const r = await t.p.evaluate(() => {
           const c = document.getElementById('cap-pista'), s = c.querySelector(':scope > svg.oso-pose-sobre'), txt = c.querySelector(':scope > span');
           const a = s?.getBoundingClientRect(), b = txt?.getBoundingClientRect();
@@ -9818,7 +9821,7 @@ try {
       await abrirHistoria(p);
       // ---- Cada dibujo, bajo el tope de nodos, sin scroll horizontal y pintado sin tardar
       for (const v of ['tronco', 'constelacion', 'torre', 'manta', 'estratos', 'partitura']) {
-        await p.click('#dh-vistas [data-vh="linea"]'); await p.waitForTimeout(150);
+        await cerrarCuadro(p); await p.waitForTimeout(150);
         const ms = await p.evaluate(async (v) => { const t = performance.now(); document.querySelector(`#dh-vistas [data-vh="${v}"]`).click(); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); return Math.round(performance.now() - t); }, v);
         await p.waitForTimeout(150);
         const m = await p.evaluate(() => ({ nodos: document.querySelectorAll('#dh-lienzo *').length, sw: document.documentElement.scrollWidth - document.documentElement.clientWidth, nan: /NaN|undefined|Infinity/.test(document.getElementById('dh-lienzo').innerHTML) }));
@@ -10279,17 +10282,17 @@ try {
       // ---- (c) «Historia»: el libro en cifras y el selector que se desliza
       await a.p.click('#pestanas [data-pestana="historia"]'); await a.p.waitForTimeout(700);
       const c = await a.p.evaluate(() => [...document.querySelectorAll('#dh-cifras > div')].map((d) => [d.querySelector('dt').innerText.toLowerCase(), d.querySelector('b').textContent, d.querySelector('small').textContent]));
-      ok(c.length === 4 && /^[a-z]{3} 20\d\d$/.test(c[0][1]) && /^hace \d+ años?( y \d+ mes(es)?)?$/.test(c[0][2]) && c[1][1] === '1,000' && Number(c[2][1]) > 250 && Number(c[3][1]) >= 10, `68·historia: el libro en cifras (${JSON.stringify(c)})`);
-      const co = await a.p.evaluate(() => { const h = document.getElementById('dh-cordillera'), ps = [...h.querySelectorAll('.dh-pico')]; return { n: ps.length, hoy: ps.filter((x) => x.classList.contains('hoy')).length, ultimoHoy: ps.at(-1)?.classList.contains('hoy'), altos: ps.map((x) => Math.round(x.querySelector('i').getBoundingClientRect().height)), cifras: ps.map((x) => x.querySelector('b').textContent), anios: ps.map((x) => x.querySelector('small').textContent), aria: h.getAttribute('aria-label'), rol: h.getAttribute('role'), dentro: ps.every((x) => { const r = x.querySelector('b').getBoundingClientRect(), c = h.getBoundingClientRect(); return r.top >= c.top - 1 && r.left >= c.left - 1 && r.right <= c.right + 1; }) }; });
-      ok(co.n === 6 && co.hoy === 1 && co.ultimoHoy && co.rol === 'img' && /^Sats sumados cada año: 2021, [\d.]+M sats; .*2026, [\d.]+M sats\.$/.test(co.aria) && co.anios.join() === '2021,2022,2023,2024,2025,2026' && co.dentro, `68·historia: la cordillera de los años, un pico por año y el de este año en naranja; dicha entera para quien no ve (${co.aria})`);
+      ok(c.length === 3 && /^[a-z]{3} 20\d\d$/.test(c[0][1]) && /^hace \d+ años?( y \d+ mes(es)?)?$/.test(c[0][2]) && /^1,000 en total$/m.test(c[1][2]) && Number(c[2][2].match(/^(\d+) en total$/m)?.[1]) > 250 && Number(c[2][1]) <= 53, `68·historia: el libro en cifras (${JSON.stringify(c)})`);
+      const co = await a.p.evaluate(() => { const h = document.getElementById('dh-cordillera'), ps = [...h.querySelectorAll('.dh-pico')]; return { n: ps.length, hoy: ps.filter((x) => x.classList.contains('hoy')).length, ultimoHoy: ps.at(-1)?.classList.contains('hoy'), altos: ps.map((x) => Math.round(x.querySelector('i').getBoundingClientRect().height)), cifras: ps.map((x) => x.querySelector('b').textContent), anios: ps.map((x) => x.querySelector('small').textContent), dicho: ps.map((x) => x.getAttribute('aria-label')), aria: h.getAttribute('aria-label'), rol: h.getAttribute('role'), dentro: ps.every((x) => { const r = x.querySelector('b').getBoundingClientRect(), c = h.getBoundingClientRect(); return r.top >= c.top - 1 && r.left >= c.left - 1 && r.right <= c.right + 1; }) }; });
+      ok(co.n === 6 && co.hoy === 1 && co.ultimoHoy && co.rol === 'group' && co.aria === 'Sats sumados cada año' && co.dicho.every((x, i) => new RegExp(`^${2021 + i}, [\\d.]+M sats$`).test(x)) && co.anios.join() === '2021,2022,2023,2024,2025,2026' && co.dentro, `68·historia: la cordillera de los años, un pico por año y el de este año en naranja; cada uno se toca y dice su año y lo que sumó (${co.dicho.join(' · ')})`);
       ok(Math.max(...co.altos) > 60 && co.altos[co.cifras.map((x) => parseFloat(x)).indexOf(Math.max(...co.cifras.map((x) => parseFloat(x))))] === Math.max(...co.altos), `68·historia: el pico más alto es el del año que más sumó (${JSON.stringify(co.altos)} · ${JSON.stringify(co.cifras)})`);
-      const sel = async () => a.p.evaluate(() => { const v = document.getElementById('dh-vistas'), b = v.querySelector('[aria-pressed="true"]').getBoundingClientRect(), r = v.getBoundingClientRect(); return { desliza: v.scrollWidth > v.clientWidth + 20, alto: Math.round(r.height), dentro: b.left >= r.left - 1 && b.right <= r.right + 1, toque: Math.min(...[...v.querySelectorAll('button')].map((x) => x.getBoundingClientRect().height)), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; });
+      const sel = async () => a.p.evaluate(() => { const v = document.getElementById('dh-vistas'), b = (v.querySelector('[aria-pressed="true"]') ?? v.firstElementChild).getBoundingClientRect(), r = v.getBoundingClientRect(); return { desliza: v.scrollWidth > v.clientWidth + 20, alto: Math.round(r.height), dentro: b.left >= r.left - 1 && b.right <= r.right + 1, toque: Math.min(...[...v.querySelectorAll('button')].map((x) => x.getBoundingClientRect().height)), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; });
       let v = await sel();
       ok(v.desliza && v.alto < 90 && v.toque >= 48 && v.sw <= v.cw, `68·historia: en el teléfono el selector es una fila que se desliza, sin desbordar la página (${JSON.stringify(v)})`);
       await a.p.evaluate(() => document.querySelector('#dh-vistas [data-vh="partitura"]').click()); await a.p.waitForTimeout(900);
       v = await sel();
       ok(v.dentro && await a.p.locator('#dh-objeto').isVisible(), '68·historia: la vista elegida queda a la vista en la fila');
-      await a.p.click('#dh-vistas [data-vh="linea"]'); await a.p.waitForTimeout(300);
+      await cerrarCuadro(a.p); await a.p.waitForTimeout(300);
       // ---- (d) «Tu cuenta»: la portada y los grupos como listas unidas (los extremos a la vista, redondeados)
       await a.p.click('#cuenta-btn'); await a.p.waitForTimeout(500);
       const cu = await a.p.evaluate(() => getComputedStyle(document.getElementById('dc-quien')).backgroundImage !== 'none');
@@ -10483,7 +10486,7 @@ try {
       const de = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 1440, height: 900 } });
       await cerrar(de.p);
       await de.p.click('#pestanas [data-pestana="graficos"]');
-      await de.p.waitForSelector('#red:not([hidden])', { timeout: 20_000 });
+      await de.p.waitForSelector('#red:not([hidden])', { state: 'attached', timeout: 20_000 });
       await abrirPuerta(de.p, 'pu-red');
       const r4 = await de.p.evaluate(() => { const r = document.getElementById('red'), b = r.getBoundingClientRect(), m = document.querySelector('.g-panel').getBoundingClientRect(); return { ancho: Math.abs(b.left - m.left) <= 1 && Math.abs(b.right - m.right) <= 1, sinDesborde: document.documentElement.scrollWidth <= innerWidth && [...r.querySelectorAll('.red-v, .red-k, .red-lista li, .red-pie')].every((e) => e.getBoundingClientRect().right <= b.right + 1) }; });
       eq(r4, { ancho: true, sinDesborde: true }, '503·la red: al abrir su puerta va a todo lo ancho, sin desbordes');
@@ -11838,8 +11841,8 @@ try {
         ok(res.constJunto, `71·constancia ${w}: el oso del mirador queda al lado de la racha`);
         ok(res.cartaDespues && res.sinDesborde, `71·cartas ${w}: sin cartas, «Escribir una carta» va después de la explicación, con sus 48 px`);
         // (502) «Ganancia» vive en Gráficos, con el mismo radio y relleno que las tarjetas del Resumen.
+        await ir(r.p, 'graficos'); // (el relleno común cambia con la pestaña: las dos tarjetas se miden en la misma)
         await r.p.evaluate(() => { const t = getComputedStyle(document.getElementById('esta-semana')); document.documentElement.dataset.medida = `${t.borderTopLeftRadius} ${t.paddingTop}`; });
-        await ir(r.p, 'graficos');
         const gana = await r.p.evaluate(() => {
           const c = (s) => document.querySelector(s).getBoundingClientRect(), gan = getComputedStyle(document.querySelector('#rep-ganancia'));
           const total = c('.gan-total'), real = c('#gan-real'), dds = [...document.querySelectorAll('.gan-lista dd')];
@@ -11854,7 +11857,7 @@ try {
         // Gráficos: nada entre el rango y el dibujo; la escala, al pie, en el renglón de la leyenda
         await ir(r.p, 'graficos');
         await r.p.waitForSelector('#g-log:not([hidden])', { timeout: 20_000 });
-        await r.p.waitForSelector('#red:not([hidden])', { timeout: 20_000 });
+        await r.p.waitForSelector('#red:not([hidden])', { state: 'attached', timeout: 20_000 });
         const g = await r.p.evaluate(() => {
           const c = (s) => document.querySelector(s).getBoundingClientRect();
           const rangos = c('#rangos'), lienzo = c('#lienzo'), log = c('#g-log'), sum = c('#ley-det > summary'), p0 = document.querySelector('#puertas').getBoundingClientRect();
@@ -11928,7 +11931,7 @@ try {
       await de.p.waitForTimeout(1500);
       await cerrarTodo(de.p);
       await ir(de.p, 'graficos');
-      await de.p.waitForSelector('#red:not([hidden])', { timeout: 20_000 });
+      await de.p.waitForSelector('#red:not([hidden])', { state: 'attached', timeout: 20_000 });
       const gr = await de.p.evaluate(() => {
         const c = (q) => document.querySelector(q).getBoundingClientRect(), g = c('.g-panel'), m = c('.prom'), d = c('.dolar'), q = [...document.querySelectorAll('.puerta')].map((e) => e.getBoundingClientRect());
         return { ancho: Math.abs(m.left - g.left) <= 1 && Math.abs(d.right - g.right) <= 1, parejas: Math.abs(m.top - d.top) <= 1 && Math.abs(m.bottom - d.bottom) <= 1, puertas: q.length === 3 && q.every((r) => Math.abs(r.top - q[0].top) <= 1 && Math.abs(r.width - q[0].width) <= 1 && Math.abs(r.height - q[0].height) <= 1) };
@@ -12298,6 +12301,8 @@ try {
       for (let k = 0; k < 3 && await a.p.locator('dialog[open]').count(); k++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(350); }
       await a.p.click('#pestanas [data-pestana="historia"]');
       await a.p.locator('#dh-album').scrollIntoViewIfNeeded(); // va debajo del libro que se abre (485), y se pinta al verse
+      await abrirBosque(a.p);
+      await a.p.locator('#dh-postal').scrollIntoViewIfNeeded();
       await a.p.waitForSelector('#dh-postal[data-visible] .po-lamina');
       return a;
     };
@@ -12430,17 +12435,17 @@ try {
       eq(await p.textContent('#dh-anio'), '2024', '84 · Inicio lleva al primer año');
       eq(await p.locator('#dh-fecha option').count(), 3, '84 · dos compras el mismo día comparten recuerdo');
       ok((await p.textContent('#dh-balance')).includes('18,887 sats en 4 compras'), '84 · total anual de compras');
-      eq(await p.locator('.dh-pico[data-leido] small').textContent(), '2024', '84 · la cordillera indica la página sin alterar la altura');
+      eq(await p.locator('.dh-pico[aria-pressed="true"] small').textContent(), '2024', '84 · la cordillera indica la página sin alterar la altura');
+      await p.click('#dh-bosque > summary');
+      await p.waitForSelector('#dh-pinos button', { state: 'detached' });
       eq(await p.locator('#dh-pinos button').count(), 0, '84 · el bosque cerrado no consume nodos');
-      await p.click('#dh-bosque summary');
+      await p.click('#dh-bosque > summary');
       await p.waitForSelector('#dh-pinos button');
       eq([await p.locator('#dh-pinos button').count(), await p.locator('#dh-pinos button:enabled').count()], [12, 3], '84 · doce meses, tres con compras');
       await p.locator('#dh-pinos button').nth(2).click();
       eq([await p.inputValue('#dh-fecha'), await p.textContent('#dh-mes')], ['2024-03-12', 'Marzo · 3,333 sats en 2 compras'], '84 · al elegir un pino se abre el recuerdo y se lee la cifra exacta');
       await p.evaluate(() => window.libroCielo.fijarHora(23));
       ok(await p.locator('#dh-postal .cr-tira').isVisible(), '84 · el cronista sigue en su mesa de noche');
-      await p.click('#dh-bosque summary');
-      await p.waitForSelector('#dh-pinos button', { state: 'detached' });
       await p.locator('#dh-postal').scrollIntoViewIfNeeded();
       await p.selectOption('#dh-fecha', '2024-06-03');
       eq(await p.locator('.po-lamina').getAttribute('data-epoca'), 'lluvia', '84 · postal de junio');
@@ -13595,7 +13600,8 @@ try {
           };
           window.actualizarAlbum([...anteriores,...S.compras]);
         });
-        const medallas = await p.textContent('#dh-c-medallas');
+        await abrirBosque(p);
+        const medallas = await p.textContent('#vi-cuenta');
         const huellas = () => p.locator('#an-huellas [data-huella]').evaluateAll(nodos=>nodos.map(n=>n.dataset.huella));
         await p.click('#dh-anuario');
         await p.click('#an-tab-familia');
@@ -13613,7 +13619,7 @@ try {
         eq(await huellas(),['cumbre'],'91·4 firma del 1 de enero UTC en su día de El Salvador');
         eq(await p.getAttribute('#an-huellas time','datetime'),'2025-12-31','91·4 la medianoche del valle');
         await p.keyboard.press('Escape');
-        eq(await p.textContent('#dh-c-medallas'),medallas,'91·4 los recuerdos no suman medallas');
+        eq(await p.textContent('#vi-cuenta'),medallas,'91·4 los recuerdos no suman medallas');
         await p.click('#pestanas [data-pestana="resumen"]');
         await p.click('#cuenta-btn');
         eq(await p.textContent('#dc-retomar span'),'2025','91·5 el menú señala el año elegido');
@@ -13641,6 +13647,7 @@ try {
           localStorage.setItem('libro.madrugada', '0');
         });
         for (let i = 0; i < 4 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
+        await p.click('#pestanas [data-pestana="movimientos"]'); // (502) «Dónde está el Bitcoin» vive en Movimientos
         const saldo = await p.textContent('#s-sats');
         const simular = activo => p.evaluate(async activar => {
           const mod = k => import(document.querySelector('link[href^="/' + k + '.js"]').href);

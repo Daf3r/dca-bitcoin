@@ -734,7 +734,7 @@
     <!-- «Escuchar» (campamento 19): el Diario leído con la voz del propio aparato. Solo sale si el aparato tiene una voz en español suya (diario.js). -->
     <div class="dia-mandos">
     <!-- El Diario sale en portada (titular, una línea y las noticias) y este botón lo abre entero (campamento 17; desde el 502, en todos los tamaños). -->
-    <button type="button" class="dia-abrir" id="dia-abrir" aria-expanded="false" aria-controls="dia-cols"><b id="dia-abrir-t">Leer el Diario de hoy</b><span id="dia-abrir-d"></span></button>
+    <button type="button" class="dia-abrir" id="dia-abrir" aria-expanded="false" aria-controls="dia-grabado dia-cols"><b id="dia-abrir-t">Leer el Diario de hoy</b><span id="dia-abrir-d"></span></button>
     <button type="button" class="dia-oir" id="dia-oir" aria-pressed="false" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bocina"/></svg><span>Escuchar el Diario</span></button>
     <button type="button" class="dia-oir" id="dia-archivo" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
@@ -1202,80 +1202,97 @@
     <h2 id="t-historia" tabindex="-1" data-libro="La historia del libro">Tu historia</h2>
     <p class="vacio con-ilu" id="dh-vacio" hidden></p>
     <div id="dh-cuerpo">
-      <!-- (485) El libro que se abre: los recuerdos, uno por página. Lo monta libro-abierto.js al llegar. -->
-      <section id="dh-memoria" aria-labelledby="rv-t" hidden>
-        <div class="rv-cab"><h3 id="rv-t">Recuerdos del valle</h3><span class="rv-cuenta"></span></div>
-        <div class="rv-paisaje"></div>
-        <div class="rv-ficha">
-          <div class="rv-fecha">
-            <button type="button" data-anterior class="dh-paso ant" aria-label="Recuerdo anterior"></button>
-            <div aria-live="polite" aria-atomic="true">
-              <time></time><h4 class="rv-titulo"></h4>
+      <!-- 504 · Un solo libro, año por año: a un lado se abre la página del recuerdo (libro-abierto.js); al otro, el año con sus cifras y todos sus
+           recuerdos (recuerdos.js). Debajo, un cerro por año para pasar de uno a otro, y tres pliegues: los meses, el pasaporte y el camino entero. -->
+      <section class="dh-portada" id="dh-portada" aria-labelledby="dh-album-t">
+        <div class="lbr">
+          <div id="dh-memoria" role="group" aria-label="El recuerdo abierto" hidden>
+            <div class="rv-paisaje"></div>
+            <div class="rv-ficha">
+              <button type="button" data-anterior class="dh-paso ant" aria-label="Recuerdo anterior"></button>
+              <div class="rv-dice" aria-live="polite" aria-atomic="true">
+                <p class="rv-cuando"><time></time> <span class="rv-cuenta"></span></p><h4 class="rv-titulo"></h4>
+                <p class="rv-pie"></p>
+              </div>
+              <button type="button" data-siguiente class="dh-paso sig" aria-label="Recuerdo siguiente"></button>
+              <button type="button" class="secundario" data-abrir>Ver en el camino</button>
             </div>
-            <button type="button" data-siguiente class="dh-paso sig" aria-label="Recuerdo siguiente"></button>
           </div>
-          <p class="rv-pie"></p>
-          <div class="rv-rail">
-            <div class="rv-hitos" aria-hidden="true"></div>
-            <input type="range" min="1" max="1" value="1" step="1" aria-label="Recorrer los recuerdos">
-          </div>
-          <button type="button" data-abrir>
-            <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V3h16v18l-4-3-4 3-4-3-4 3ZM8 8h8m-8 5h6"/></svg>
-            <span>Ver en la línea</span>
-          </button>
-        </div>
-      </section>
-      <!-- (Campamento 68) El libro en cifras: cuatro datos del camino (desde cuándo, compras, semanas con compra y medallas), en una cinta. -->
-      <div class="dh-portada" id="dh-portada">
-      <section id="dh-album" class="dh-album" aria-labelledby="dh-album-t" hidden>
-        <div id="dh-postal" class="dh-postal" aria-hidden="true"></div>
-        <div class="dh-hoja">
-          <header>
-            <div>
-              <h3 id="dh-album-t">Álbum del valle</h3>
-              <p id="dh-anio"></p>
+          <div id="dh-album" class="dh-album" hidden>
+            <header>
+              <div>
+                <h3 id="dh-album-t"><span data-libro="El libro de">Tu libro de</span> <span id="dh-anio"></span></h3>
+                <p id="dh-balance" role="status" aria-atomic="true"></p>
+              </div>
+              <div class="dh-pasos" id="dh-hojear" role="group" aria-label="Cambiar de año">
+                <button type="button" class="dh-paso ant" id="dh-previo" aria-label="Año anterior"></button>
+                <button type="button" class="dh-paso sig" id="dh-proximo" aria-label="Año siguiente"></button>
+              </div>
+            </header>
+            <dl class="dh-cifras" id="dh-cifras">
+              <div><dt>Desde</dt><dd><b id="dh-c-desde"></b><small id="dh-c-tiempo"></small></dd></div>
+              <div><dt>Compras</dt><dd><b id="dh-c-compras"></b><small id="dh-c-ritmo"></small></dd></div>
+              <div><dt>Semanas</dt><dd><b id="dh-c-semanas"></b><small id="dh-c-racha"></small></dd></div>
+            </dl>
+            <div id="dh-indice" role="group" aria-label="Recuerdos del año"></div>
+            <div class="dh-acciones">
+              <button class="secundario" type="button" id="dh-anuario" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-libro"/></svg>Anuario</button>
+              <button class="secundario" type="button" id="dh-fiestas" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-campanario"/></svg>Almanaque</button>
             </div>
-            <div class="dh-pasos" id="dh-hojear" role="group" aria-label="Cambiar de año">
-              <button type="button" class="dh-paso ant" id="dh-previo" aria-label="Año anterior"></button>
-              <button type="button" class="dh-paso sig" id="dh-proximo" aria-label="Año siguiente"></button>
-            </div>
-          </header>
-          <p id="dh-balance" role="status" aria-atomic="true"></p>
-          <div id="dh-recuerdos" class="dh-recuerdos">
-            <label class="sr" for="dh-fecha">Días de compra</label>
-            <select id="dh-fecha"></select>
-            <button type="button" id="dh-revivir" class="secundario" aria-label="Ver ese día"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg><span>Ver ese día</span></button>
-          </div>
-          <div class="dh-acciones">
-            <button class="enlace" type="button" id="dh-cambiar-oso" aria-haspopup="dialog"><span id="dh-cara" aria-hidden="true"></span>Elegir oso</button>
-            <button class="enlace" type="button" id="dh-fiestas" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-campanario"/></svg>Almanaque</button>
-            <button class="enlace" type="button" id="dh-anuario" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-libro"/></svg>Anuario</button>
           </div>
         </div>
-        <details class="dh-bosque" id="dh-bosque">
-          <summary>
-            <i class="dh-pino" aria-hidden="true"></i>
-            <span id="dh-bosque-t">El bosque del año</span>
-          </summary>
-          <div class="dh-mirador">
-            <p id="dh-bosque-d">Cada pino crece con los sats del mes. Tócalo para ver la última compra.</p>
-            <button type="button" id="dh-estaciones" class="enlace" aria-haspopup="dialog">Cuatro estaciones</button>
-            <button type="button" id="dh-comparar" class="secundario" aria-haspopup="dialog" hidden>Comparar años</button>
-          </div>
-          <div id="dh-pinos" role="group" aria-labelledby="dh-bosque-t" aria-describedby="dh-bosque-d"></div>
-          <p id="dh-mes" role="status" aria-atomic="true"></p>
-        </details>
+        <!-- La cordillera de los años: un cerro por año, tan alto como los sats que se sumaron ese año. Cada uno abre su año. -->
+        <p class="dh-cord-k" id="dh-cord-k" aria-hidden="true">Sats sumados cada año</p>
+        <div class="dh-cordillera" id="dh-cordillera" role="group" aria-label="Sats sumados cada año"></div>
+        <!-- Los pliegues, cada uno con su cuenta (campamento 20). Se recuerda cuáles abriste (por dispositivo). -->
+        <div id="dh-v-linea">
+          <details class="dh-sec dh-bosque" id="dh-bosque" data-sec="bosque">
+            <summary><h3 class="dh-sec-t"><i class="dh-pino" aria-hidden="true"></i><span id="dh-bosque-t">El bosque del año</span></h3> <span class="dh-n" id="dh-n-bosque"></span></summary>
+            <div class="dh-mes-a-mes">
+              <div id="dh-postal" class="dh-postal" aria-hidden="true"></div>
+              <div class="dh-hoja">
+                <div id="dh-recuerdos" class="dh-recuerdos">
+                  <label for="dh-fecha">Días de compra</label>
+                  <select id="dh-fecha"></select>
+                  <button type="button" id="dh-revivir" class="secundario" aria-label="Ver ese día"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg><span>Ver ese día</span></button>
+                </div>
+                <p id="dh-bosque-d">Cada pino crece con los sats del mes. Tócalo para ver la última compra.</p>
+                <div id="dh-pinos" role="group" aria-labelledby="dh-bosque-t" aria-describedby="dh-bosque-d"></div>
+                <p id="dh-mes" role="status" aria-atomic="true"></p>
+                <div class="dh-mirador">
+                  <button class="enlace" type="button" id="dh-cambiar-oso" aria-haspopup="dialog"><span id="dh-cara" aria-hidden="true"></span>Elegir oso</button>
+                  <button type="button" id="dh-estaciones" class="enlace" aria-haspopup="dialog">Cuatro estaciones</button>
+                  <button type="button" id="dh-comparar" class="enlace" aria-haspopup="dialog" hidden>Comparar años</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="dh-sec" id="dh-pas-caja" data-sec="pasaporte" hidden>
+            <summary><h3 class="dh-sec-t" data-emblema="pasaporte">Pasaporte de semanas</h3> <span class="dh-n" id="dh-n-pasaporte"></span></summary>
+            <p class="dh-pas-txt" id="dh-pas-txt"></p>
+            <div id="pas-nav">
+              <div class="dh-pasos" role="group" aria-label="Trimestre del pasaporte">
+                <button type="button" class="dh-paso ant" id="pas-ant" aria-label="Trimestre anterior con sellos"></button>
+                <select id="pas-periodo" aria-label="Ver trimestre"></select>
+                <button type="button" class="dh-paso sig" id="pas-sig" aria-label="Trimestre siguiente con sellos"></button>
+              </div>
+              <span id="pas-cuenta" role="status"></span>
+            </div>
+            <ul class="pasaporte" id="dh-pasaporte"></ul>
+            <button type="button" class="enlace" id="dh-pas-mas" hidden>Ver más</button>
+          </details>
+          <details class="dh-sec" id="dh-sec-linea" data-sec="linea">
+            <summary><h3 class="dh-sec-t" data-emblema="linea"><span data-libro="Cómo llegó el libro hasta aquí">Cómo llegaste hasta aquí</span></h3> <span class="dh-n" id="dh-n-linea"></span></summary>
+            <div id="dh-filtros" hidden>
+              <label for="dh-momentos">Mostrar</label>
+              <select id="dh-momentos"></select>
+              <span id="dh-encontrados" role="status"></span>
+            </div>
+            <button type="button" class="enlace" id="dh-recuerdo" aria-haspopup="dialog"><span>Ver el valle de aquel día</span><i aria-hidden="true"></i></button>
+            <ol class="historia" id="dh-linea"></ol>
+          </details>
+        </div>
       </section>
-      <dl class="dh-cifras" id="dh-cifras">
-        <div><dt>Desde</dt><dd><b id="dh-c-desde"></b><small id="dh-c-tiempo"></small></dd></div>
-        <div><dt>Compras</dt><dd><b id="dh-c-compras"></b><small id="dh-c-ritmo"></small></dd></div>
-        <div><dt>Semanas con compra</dt><dd><b id="dh-c-semanas"></b><small id="dh-c-racha"></small></dd></div>
-        <div><dt>Medallas</dt><dd><b id="dh-c-medallas"></b><small id="dh-c-sellos"></small></dd></div>
-      </dl>
-      <!-- La cordillera de los años: un pico por año, tan alto como los sats que se sumaron ese año; el de este año, en naranja. -->
-      <p class="dh-cord-k" id="dh-cord-k" aria-hidden="true">Sats sumados cada año</p>
-      <div class="dh-cordillera" id="dh-cordillera" role="img" aria-label=""></div>
-      </div>
       <!-- (487) La vitrina: las medallas y los sellos, a la vista, y al lado el taller donde se talla la próxima (vitrina.js). -->
       <section class="vitrina" id="dh-vitrina" aria-labelledby="t-vitrina">
         <header><h3 id="t-vitrina">La vitrina</h3><p id="vi-cuenta"></p></header>
@@ -1289,50 +1306,35 @@
           <div class="vi-elige" id="vi-elige" role="group" aria-label="Qué medalla ver en el taller"></div>
         </section>
       </section>
-      <!-- 488 · Lo que se mira: el dibujo de hoy, la película, el mismo lugar y las fotos. En el monitor, en dos columnas. -->
+      <!-- 504 · La sala de cuadros: tres marcos iguales (cuatro con el valle en 3D) y, debajo, los demás dibujos de tu historia: al tocar uno se abre
+           ahí mismo, y al volver a tocarlo se guarda. Al final, lo que se puede llevar uno. -->
+      <section id="dh-galeria" aria-labelledby="dh-galeria-t">
+      <h3 id="dh-galeria-t">La sala de cuadros</h3>
       <div class="dh-mira">
       <!-- El objeto de hoy (campamento 20): uno de los dibujos, el mismo todo el día, entre los que ya se ven bien con los datos
            (lib.objetoDeHoy). Es una portada: el dibujo no se toca aquí; «Verlo de cerca» lo abre abajo, en el selector. -->
       <article class="dh-hoy" id="dh-hoy" aria-labelledby="dh-hoy-t" hidden>
         <div class="dh-lienzo dh-hoy-lienzo" id="dh-hoy-lienzo" role="img" aria-labelledby="dh-hoy-desc"></div>
-        <div class="dh-hoy-txt">
-          <p class="dh-hoy-k">El dibujo de hoy</p>
-          <h3 id="dh-hoy-t"></h3>
-          <p class="dh-hoy-desc" id="dh-hoy-desc"></p>
-          <button type="button" class="secundario sigue" id="dh-hoy-ver">Verlo de cerca</button>
-        </div>
+        <h4><span class="dh-hoy-k">El cuadro de hoy:</span> <span id="dh-hoy-t"></span></h4>
+        <p id="dh-hoy-desc"></p>
+        <button type="button" class="secundario" id="dh-hoy-ver">Verlo de cerca</button>
       </article>
       <!-- La película del ascenso (campamento 23): el camino del libro, de la primera compra a hoy, sobre la montaña de hoy. -->
       <section class="dh-peli" id="dh-peli" aria-labelledby="dh-peli-t" hidden>
-        <div class="dh-peli-txt"><h3 id="dh-peli-t">La película del ascenso</h3><p id="dh-peli-d"></p></div>
+        <h4 id="dh-peli-t">La película del ascenso</h4><p id="dh-peli-d"></p>
         <button type="button" class="secundario dh-peli-ver" id="dh-peli-ver"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg>Ver la película</button>
       </section>
       <!-- 486 · El mismo lugar en dos días. Sale solo con el valle en 3D (pelicula.js); su ventana la arma antes-y-hoy.js. -->
       <section class="dh-peli dh-lugar" id="dh-lugar" aria-labelledby="dh-lugar-t" hidden>
-        <div class="dh-peli-txt"><h3 id="dh-lugar-t">El mismo lugar, el primer día y hoy</h3><p>El valle desde el mismo sitio en dos fechas. Mueve la raya para ver una u otra.</p></div>
+        <h4 id="dh-lugar-t">El mismo lugar, el primer día y hoy</h4><p>El valle desde el mismo sitio en dos fechas. Mueve la raya para ver una u otra.</p>
         <button type="button" class="secundario dh-peli-ver" id="dh-lugar-ver"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-fecha"/></svg>Ver los dos días</button>
         <svg class="foto foto-antes oso-ilu" viewBox="0 0 160 103" aria-hidden="true" focusable="false"></svg>
       </section>
       <!-- (469) La foto de fin de año: un marco por cada diciembre. Los cuelga pared-fotos.js, que se pide al llegar aquí. -->
-      <section class="dh-fotos" id="dh-fotos" aria-labelledby="dh-fotos-t"><h3 id="dh-fotos-t">La foto de fin de año</h3></section>
+      <section class="dh-fotos" id="dh-fotos" aria-labelledby="dh-fotos-t"><h4 id="dh-fotos-t">La foto de fin de año</h4></section>
       </div>
-      <section id="dh-galeria" aria-labelledby="dh-galeria-t">
-      <header class="dh-galeria-cab">
-        <h3 id="dh-galeria-t">Galería del valle</h3>
-        <button type="button" id="dh-fondos" aria-haspopup="dialog">
-          <i class="foto dh-emblema foto-mini-fondos" aria-hidden="true"></i>
-          <span>Fondos</span>
-        </button>
-        <button type="button" id="dh-retrato" aria-label="Abrir las estampas de Reed Richards y Victor von Doom" title="Estampas del valle" aria-haspopup="dialog">
-          <i class="lamina-polar" aria-hidden="true"></i><i class="lamina-pardo" aria-hidden="true"></i><span>Estampas</span>
-        </button>
-        <button type="button" class="dh-cert-btn" id="dh-cert" aria-haspopup="dialog">
-          <i class="foto dh-emblema foto-mini-cert" aria-hidden="true"></i>
-          <span>Certificado<span class="dh-cert-largo"> de altitud</span></span>
-        </button>
-      </header>
+      <h4 id="dh-todos-t">Todos los cuadros</h4>
       <div class="dh-vistas" id="dh-vistas" role="group" aria-label="Cómo ver tu historia" data-libro-aria="Cómo ver la historia del libro">
-        <button type="button" data-vh="linea" aria-pressed="true">Línea</button>
         <button type="button" data-vh="tronco" aria-pressed="false">Cámara</button>
         <button type="button" data-vh="constelacion" aria-pressed="false">Constelación</button>
         <button type="button" data-vh="torre" aria-pressed="false">Piedras</button>
@@ -1344,33 +1346,6 @@
         <i class="pz pz-estrella" aria-hidden="true"></i>
         Volver a Constancia
       </button>
-      <!-- La línea en secciones plegadas, cada una con su cuenta (campamento 20). Se recuerda cuáles abriste (por dispositivo). -->
-      <div id="dh-v-linea">
-        <details class="dh-sec" id="dh-pas-caja" data-sec="pasaporte" hidden>
-          <summary><h3 class="dh-sec-t" data-emblema="pasaporte">Pasaporte de semanas</h3> <span class="dh-n" id="dh-n-pasaporte"></span></summary>
-          <p class="dh-pas-txt" id="dh-pas-txt"></p>
-          <div id="pas-nav">
-            <div class="dh-pasos" role="group" aria-label="Trimestre del pasaporte">
-              <button type="button" class="dh-paso ant" id="pas-ant" aria-label="Trimestre anterior con sellos"></button>
-              <select id="pas-periodo" aria-label="Ver trimestre"></select>
-              <button type="button" class="dh-paso sig" id="pas-sig" aria-label="Trimestre siguiente con sellos"></button>
-            </div>
-            <span id="pas-cuenta" role="status"></span>
-          </div>
-          <ul class="pasaporte" id="dh-pasaporte"></ul>
-          <button type="button" class="enlace" id="dh-pas-mas" hidden>Ver más</button>
-        </details>
-        <details class="dh-sec" id="dh-sec-linea" data-sec="linea">
-          <summary><h3 class="dh-sec-t" data-emblema="linea"><span data-libro="Cómo llegó el libro hasta aquí">Cómo llegaste hasta aquí</span></h3> <span class="dh-n" id="dh-n-linea"></span></summary>
-          <div id="dh-filtros" hidden>
-            <label for="dh-momentos">Mostrar</label>
-            <select id="dh-momentos"></select>
-            <span id="dh-encontrados" role="status"></span>
-          </div>
-          <button type="button" class="enlace" id="dh-recuerdo" aria-haspopup="dialog"><span>Ver el valle de aquel día</span><i aria-hidden="true"></i></button>
-          <ol class="historia" id="dh-linea"></ol>
-        </details>
-      </div>
       <figure class="dh-objeto" id="dh-objeto" hidden>
         <div class="dh-presenta">
           <div class="dh-tema">
@@ -1440,6 +1415,20 @@
         <span id="dh-aviso" role="status"></span>
         <figcaption id="dh-desc" class="sr"></figcaption>
       </figure>
+      <div class="dh-llevar" role="group" aria-labelledby="dh-llevar-t">
+        <h4 id="dh-llevar-t">Para llevar</h4>
+        <button type="button" id="dh-fondos" aria-haspopup="dialog">
+          <i class="foto dh-emblema foto-mini-fondos" aria-hidden="true"></i>
+          <span>Fondos</span>
+        </button>
+        <button type="button" id="dh-retrato" aria-label="Abrir las estampas de Reed Richards y Victor von Doom" title="Estampas del valle" aria-haspopup="dialog">
+          <i class="lamina-polar" aria-hidden="true"></i><i class="lamina-pardo" aria-hidden="true"></i><span>Estampas</span>
+        </button>
+        <button type="button" class="dh-cert-btn" id="dh-cert" aria-haspopup="dialog">
+          <i class="foto dh-emblema foto-mini-cert" aria-hidden="true"></i>
+          <span>Certificado<span class="dh-cert-largo"> de altitud</span></span>
+        </button>
+      </div>
       </section>
     </div>
   </section>

@@ -68,7 +68,7 @@ try {
       const cuenta=await prueba('#cuenta-btn','#d-cuenta[open]');
       await p.keyboard.press('Escape');
       await p.waitForSelector('#cuenta-btn:focus');
-      const historia=await prueba('#pestanas [data-pestana="historia"]','#dh-postal svg');
+      const historia=await prueba('#pestanas [data-pestana="historia"]','#dh-memoria .lb');
       const lista=await prueba('#pestanas [data-pestana="movimientos"]','#lista .fila');
       const volver=await prueba('#pestanas [data-pestana="resumen"]','#m-yo');
       assert.equal(await p.locator('#m-yo').count(),1);

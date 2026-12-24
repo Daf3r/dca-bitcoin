@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { servidor, pagina } from './segunda_base.mjs';
+import { servidor, pagina, abrirBosque } from './segunda_base.mjs';
 
 const b = await chromium.launch(), s = await servidor('portafolio');
 try {
@@ -99,6 +99,7 @@ try {
     await p.waitForSelector('#dh-retrato:focus');
     assert.equal(await tronco.getAttribute('aria-pressed'),'true',`Cámara conservada a ${width} al regresar`);
     await p.waitForSelector('#d-retrato img[src]',{state:'detached'});
+    await abrirBosque(p);
     await p.click('#dh-cambiar-oso');
     assert.equal(await p.locator('#cr-osos .cr-retrato').count(),3);
     await foto('cronistas-'+width);

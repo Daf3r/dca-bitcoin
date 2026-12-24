@@ -16,17 +16,18 @@ try {
     await x.p.waitForFunction(() => document.getElementById('dh-fotos').dataset.clave);
     return x;
   };
-  const marcos = (p) => p.evaluate(() => [...document.querySelectorAll('#dh-fotos button.fda-marco')].map((m) => [Number(m.value), m.querySelector('text').textContent, getComputedStyle(m.querySelector('.foto')).backgroundImage.match(/foto-ano-(\d)/)?.[1]]));
+  const marcos = (p) => p.evaluate(() => [...document.querySelectorAll('#dh-fotos .fda-marco:has(text)')].map((m) => [Number(m.querySelector('text').textContent), m.querySelector('text').textContent, getComputedStyle(m.querySelector('.foto')).backgroundImage.match(/foto-ano-(\d)/)?.[1]]));
   const debe = (de, a) => Array.from({ length: de - a + 1 }, (_, i) => [de - i, String(de - i), String((de - i) % 4)]);
 
   for (const op of [{ width: 1920, height: 1080 }, { width: 390 }, { width: 320, tema: 'oscuro', hora: '20' }, { width: 844, height: 390, lector: true }]) {
     const { p, cerrar } = await abre(largo, op);
     const l = await marcos(p);
-    assert.deepEqual(l, debe(2025, l.at(-1)[0]), 'una por año, del último al primero');
+    assert.deepEqual(l, debe(2025, 2025), 'colgada, la última; las demás se pasan en grande (504)');
+    assert.match(await p.innerText('#dh-fotos .secundario'), /^Ver las \d fotos$/);
     assert.match(await p.innerText('#dh-fotos p'), /La de 2026 se toma el 31 de diciembre por la tarde\.$/);
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `sin desbordar a ${op.width}`);
     // En grande: el foco entra, los pasos llegan hasta los extremos y, al cerrar, vuelve al marco.
-    await p.locator('#dh-fotos button.fda-marco').first().focus();
+    await p.locator('#dh-fotos button').focus();
     await p.keyboard.press('Enter');
     assert.equal(await p.innerText('#fda-t'), 'La foto de 2025');
     assert.equal(await p.innerText('#fda-dice'), 'Esta vez parpadeó la panadera.');
@@ -42,7 +43,7 @@ try {
       assert.ok(jpg.length > 150_000 && jpg[0] === 0xff && jpg[1] === 0xd8, 'un JPG entero');
     }
     await p.keyboard.press('Escape');
-    await p.waitForFunction(() => !document.getElementById('d-foto-ano') && document.activeElement.value === '2025');
+    await p.waitForFunction(() => !document.getElementById('d-foto-ano') && document.activeElement.matches('#dh-fotos button'));
     await cerrar();
   }
   // El 31: antes de las tres y media todavía no; después, ya está colgada.

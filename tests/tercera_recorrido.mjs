@@ -140,11 +140,11 @@ async function recorrido(srv, libro, width, height, vuelta) {
     await medir('Gráficos',pestana('graficos'),'#lienzo .g-linea');
     await modal('Ampliar','#g-ampliar','#d-grafico');
     await modal('Observatorio','#ob-abrir','#d-observatorio');
-    await medir('Historia',pestana('historia'),'#dh-postal svg');
-    await modal('Cronista','#dh-cambiar-oso','#d-cronista');
+    await medir('Historia',pestana('historia'),'#dh-memoria .lb');
     await modal('Almanaque','#dh-fiestas','#d-almanaque');
     await modal('Anuario','#dh-anuario','#d-anuario','#an-papel');
     await medir('Bosque','#dh-bosque summary','#dh-pinos button');
+    await modal('Cronista','#dh-cambiar-oso','#d-cronista');
     await modal('Dos años','#dh-comparar','#d-bosques');
     await medir('Movimientos',pestana('movimientos'),'#lista .fila');
     if (width >= 1100) await modal('Tabla','#l-tabla','#d-tabla');

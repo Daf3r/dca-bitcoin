@@ -32,6 +32,7 @@ import { irAPestana } from './pestanas.js';
 const nodo = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; };
 
 const CLAVE_VISTA = 'libro.historia.vista';
+// 'linea' es la sala sin ningún cuadro abierto (504); el nombre viene de cuando la línea del tiempo era una de las vistas.
 const VISTAS = ['linea', 'tronco', 'constelacion', 'torre', 'manta', 'estratos', 'partitura'];
 let vista = (() => { try { const v = localStorage.getItem(CLAVE_VISTA); return VISTAS.includes(v) ? v : 'linea'; } catch { return 'linea'; } })();
 let seleccion = null; // índice de la pieza que se está leyendo
@@ -94,7 +95,7 @@ export function colgarObra(caja,d,i=null) {
 function prepararGaleria() {
   if ($('dh-vistas').querySelector('.dh-emblema')) return;
   for (const b of $('dh-vistas').children) b.insertAdjacentHTML('afterbegin',emblemaHistoria(b.dataset.vh));
-  for (const h of $('dh-v-linea').querySelectorAll('.dh-sec-t')) h.insertAdjacentHTML('afterbegin', emblemaHistoria(h.dataset.emblema));
+  for (const h of $('dh-v-linea').querySelectorAll('[data-emblema]')) h.insertAdjacentHTML('afterbegin', emblemaHistoria(h.dataset.emblema));
 }
 
 function rotulosGaleria(d) {
@@ -332,7 +333,6 @@ function pintarObjeto(recorrer = false, tejido, dia = null, camara = null) {
     else if(!datos.grupos && datos.tipo!=='camara')lienzo.innerHTML=datos.dibujar(seleccion);
   } else {
     const fig = $('dh-objeto'), esLinea = vista === 'linea';
-    $('dh-v-linea').hidden = !esLinea;
     $('dh-tocar').hidden = vista !== 'partitura';
     $('dh-tocar').textContent = 'Tocar este año';
     $('dh-pasos').hidden = true;
@@ -448,8 +448,7 @@ for(const campo of ['desde','hasta']) {
 }
 $('dh-vistas').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-vh]');
-  if (!b || b.dataset.vh === vista) return;
-  cambiarVista(b.dataset.vh);
+  if (b) cambiarVista(b.dataset.vh === vista ? 'linea' : b.dataset.vh);
 });
 // 223 · La constelación se visita sin sustituir la preferencia de
 // la galería. Un cambio expreso de obra sí se recuerda, como siempre.
@@ -1136,14 +1135,17 @@ function verEseDia(fecha, que) {
 
 // (Campamentos 68 y 488) La sierra de los años: un cerro por año (los doce últimos como mucho), tan alto como los sats que se sumaron ese
 // año; en el de este año está «Tú» con su bandera. Loma, cerro o pico nevado, según su altura; los bajos van delante, para que ninguno tape a
-// otro. Decorativa para la vista y dicha entera en su `aria-label`. Las alturas van por CSSOM.
+// otro. Cada cerro es el botón de su año (504). Las alturas van por CSSOM.
 function pintarCordillera(anios) {
   const host = $('dh-cordillera'), tope = Math.max(1, ...anios.map((a) => a.comprados));
   $('dh-cord-k').hidden = host.hidden = anios.length < 2;
-  if (anios.length < 2) { host.textContent = ''; host.removeAttribute('aria-label'); return; }
+  if (anios.length < 2) { host.textContent = ''; return; }
   host.dataset.n = String(anios.length);
   host.replaceChildren(...anios.map((a, i) => {
-    const pico = nodo('span', `dh-pico${a.completo ? '' : ' hoy'}`), monte = nodo('i');
+    const pico = nodo('button', `dh-pico${a.completo ? '' : ' hoy'}`), monte = nodo('i');
+    pico.type = 'button';
+    pico.setAttribute('aria-label', `${a.anio}, ${a.comprados > 0 ? `${compacto(a.comprados)} sats` : 'ninguno'}`);
+    pico.addEventListener('click', () => { hojear(album.findIndex((x) => x.anio === a.anio)); recordarPagina(); });
     const parte = a.comprados / tope;
     pico.dataset.anio = String(a.anio);
     if (a.comprados > 0) pico.dataset.cerro = `${parte >= 0.55 ? 'pico' : parte >= 0.2 ? 'cerro' : 'loma'}-${i % 2 ? 'a' : 'b'}`;
@@ -1152,7 +1154,6 @@ function pintarCordillera(anios) {
     pico.append(nodo('b', null, a.comprados > 0 ? compacto(a.comprados) : '—'), monte, nodo('small', null, anios.length > 7 ? `’${String(a.anio).slice(2)}` : String(a.anio)));
     return pico;
   }));
-  host.setAttribute('aria-label', `Sats sumados cada año: ${anios.map((a) => `${a.anio}, ${a.comprados > 0 ? `${compacto(a.comprados)} sats` : 'ninguno'}`).join('; ')}.`);
 }
 // 84 · Un álbum por libro. Se conserva la fecha que se está leyendo durante
 // una edición. Un año sin compras también tiene su página, sin días inventados.
@@ -1229,9 +1230,11 @@ function hojear(indice) {
   const balance = $('dh-balance');
   balance.replaceChildren(nodo('span', 'sr', `${a.anio}. `));
   if (!a.nCompras) balance.append('Un año sin compras.');
-  else balance.append(nodo('strong', null, `${entero(a.comprados)} sats`), ` en ${entero(a.nCompras)} ${a.nCompras === 1 ? 'compra' : 'compras'}.`);
+  else balance.append(nodo('strong', null, `${entero(a.comprados)} sats`), nodo('span', null, ` en ${entero(a.nCompras)} ${a.nCompras === 1 ? 'compra' : 'compras'}.`));
   if (a.nVentas) balance.append(` Salieron ${entero(a.vendidos)} sats.`);
-  for (const pico of $('dh-cordillera').children) pico.toggleAttribute('data-leido', Number(pico.dataset.anio) === a.anio);
+  for (const pico of $('dh-cordillera').children) pico.setAttribute('aria-pressed', String(Number(pico.dataset.anio) === a.anio));
+  pintarAnio();
+  libroVivo?.irAnio(a.anio);
   const recuerdos = dias.get(a.anio) ?? [];
   $('dh-recuerdos').hidden = !recuerdos.length;
   fechaAlbum.replaceChildren(...recuerdos.map((d) => {
@@ -1244,6 +1247,7 @@ function hojear(indice) {
   }
   $('dh-bosque-t').textContent = `El bosque de ${a.anio}`;
   $('dh-bosque').hidden = !recuerdos.length;
+  cuenta('bosque', `${new Set(recuerdos.map((d) => d.fecha.slice(0, 7))).size} ${new Set(recuerdos.map((d) => d.fecha.slice(0, 7))).size === 1 ? 'mes' : 'meses'}`);
   if ($('dh-bosque').open && recuerdos.length) plantarBosque();
   else vaciarBosque();
   pintarPostal();
@@ -1252,6 +1256,7 @@ function hojear(indice) {
 function pintarPostal() {
   const anio = album[pagina].anio, mes = Number(fechaAlbum.value.slice(5, 7));
   fechasLeidas.set(anio, fechaAlbum.value);
+  if (!$('dh-bosque').open) return; // la postal se dibuja al abrir los meses
   const { quien, color } = preferenciaCronista();
   const clave = `${anio}-${mes}-${quien}`;
   const cara = $('dh-cara');
@@ -1553,7 +1558,7 @@ function marcarMes() {
 $('dh-bosque').addEventListener('toggle', () => {
   if (!$('dh-bosque').open || !album.length || $('dh-bosque').hidden) return vaciarBosque();
   plantarBosque();
-  marcarMes();
+  pintarPostal();
 });
 fechaAlbum.addEventListener('change', () => { pintarPostal(); recordarPagina(); });
 $('dh-cambiar-oso').addEventListener('click', () => elegirCronista(pintarPostal, Number(fechaAlbum.value.slice(5, 7))));
@@ -1583,9 +1588,22 @@ new IntersectionObserver(entradas => {
   target.toggleAttribute('data-visible',isIntersecting);
 }).observe($('dh-lienzo'));
 
-// (Campamento 68) El libro en cifras: la cinta después del álbum. Solo datos (sin «tú»: vale para quien anota y para quien mira).
+// (Campamentos 68 y 504) El año en cifras, bajo su título. Solo datos (sin «tú»: vale para quien anota y para quien mira).
 const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-function pintarCifras(primera, ganadas, nSellos) {
+let aniosLibro = { meses: 0 };
+/** Las cifras del año que se lee y, debajo de cada una, las del libro entero. */
+function pintarAnio() {
+  const a = album[pagina];
+  if (!a) return;
+  const semanas = pasSellos.filter((x) => x.periodo.startsWith(`${a.anio}-`)).length, varios = album.length > 1;
+  const total = (n) => varios ? `${entero(n)} en total` : '';
+  const junto = (...t) => t.filter(Boolean).join('\n');
+  $('dh-c-compras').textContent = entero(a.nCompras);
+  $('dh-c-ritmo').textContent = junto(total(R.nCompras), aniosLibro.meses >= 2 ? `unas ${entero(Math.max(1, Math.round(R.nCompras / aniosLibro.meses)))} al mes` : '');
+  $('dh-c-semanas').textContent = entero(semanas);
+  $('dh-c-racha').textContent = junto(total(pasSellos.length), R.racha > 1 ? `${entero(R.racha)} seguidas` : '');
+}
+function pintarCifras(primera) {
   $('dh-portada').hidden = !primera;
   if (!primera) return;
   const anios = aniosTronco(R.items, hoyISO());
@@ -1593,15 +1611,11 @@ function pintarCifras(primera, ganadas, nSellos) {
   abrirAlbum(anios);
   const [a, m] = primera.split('-').map(Number), [ha, hm, hd] = hoyISO().split('-').map(Number);
   const meses = Math.max(0, (ha - a) * 12 + (hm - m) - (hd < Number(primera.slice(8)) ? 1 : 0)), an = Math.floor(meses / 12), me = meses % 12;
+  aniosLibro = { meses };
   const partes = [an ? `${an} ${an === 1 ? 'año' : 'años'}` : '', me ? `${me} ${me === 1 ? 'mes' : 'meses'}` : ''].filter(Boolean);
   $('dh-c-desde').textContent = `${MES_CORTO[m - 1]} ${a}`;
   $('dh-c-tiempo').textContent = partes.length ? `hace ${partes.join(' y ')}` : 'este mes';
-  $('dh-c-compras').textContent = entero(R.nCompras);
-  $('dh-c-ritmo').textContent = meses >= 2 ? `unas ${entero(Math.max(1, Math.round(R.nCompras / meses)))} al mes` : '';
-  $('dh-c-semanas').textContent = entero(pasSellos.length);
-  $('dh-c-racha').textContent = R.racha > 1 ? `${entero(R.racha)} seguidas` : '';
-  $('dh-c-medallas').textContent = entero(ganadas);
-  $('dh-c-sellos').textContent = nSellos ? `${entero(nSellos)} ${nSellos === 1 ? 'sello' : 'sellos'} de lacre` : '';
+  pintarAnio();
 }
 
 const familias = [
@@ -1688,6 +1702,12 @@ const portadaLinea=$('dh-memoria');
 const plantillaRecuerdos=document.createElement('template');
 plantillaRecuerdos.content.append(...portadaLinea.childNodes);
 let pendienteLinea=null;
+// El libro ya montado (recuerdos.js: presentar). El año y el recuerdo se siguen el uno al otro.
+let libroVivo=null;
+function leerAnio(anio) {
+  const i=album.findIndex(a=>a.anio===anio);
+  if(i>=0&&i!==pagina) { hojear(i); recordarPagina(); }
+}
 function mostrarEnLinea(ficha,boton) {
   if(ficha.id!=null) { abrirComprobante('c'+ficha.id,boton); return; }
   if(ficha.carta!=null) { abrirCarta(ficha.carta); return; }
@@ -1712,8 +1732,10 @@ async function dibujarRecuerdos(){
     const [{recuerdos,presentar},{abrirLibro}]=await Promise.all([cargar('recuerdos'),cargar('libro-abierto')]);
     if(trabajo!==pendienteLinea)return;
     const lista=recuerdos(R.items,trabajo.eventos);
-    if(lista.length)presentar(portadaLinea,lista,abrirLibro,mostrarEnLinea);
-    else portadaLinea.hidden=true;
+    if(lista.length) {
+      libroVivo=presentar(portadaLinea,$('dh-indice'),lista,abrirLibro,mostrarEnLinea,leerAnio);
+      libroVivo.irAnio(album[pagina].anio);
+    } else portadaLinea.hidden=true;
   } catch (error) {
     // La línea completa sigue disponible aunque falle la descarga del dibujo.
     if(trabajo!==pendienteLinea)return;
@@ -1726,7 +1748,7 @@ async function dibujarRecuerdos(){
 new IntersectionObserver(entradas=>{
   portadaLinea.toggleAttribute('data-visible',entradas.at(-1).isIntersecting);
   dibujarRecuerdos();
-}).observe(portadaLinea);
+}).observe(portadaLinea.parentElement); // con el índice del año, que en el teléfono queda debajo
 
 // 469 · La pared de fotos se pide al entrar en Historia, bastante antes de llegar a ella: al colgarse crece, y si creciera a la vista empujaría lo
 // de abajo. Se vuelve a mirar cada vez que asoma: el 31, a las tres y media, cambia sola.
@@ -1748,6 +1770,8 @@ new IntersectionObserver(entradas=>{
 function colocarRecuerdos(eventos) {
   // La plantilla inicial nunca contiene datos. Al cambiar de libro se
   // retiran tanto el dibujo anterior como sus eventos y controles.
+  libroVivo=null;
+  $('dh-indice').replaceChildren();
   portadaLinea.replaceChildren(plantillaRecuerdos.content.cloneNode(true));
   portadaLinea.hidden=!eventos.length;
   pendienteLinea=eventos.length?{eventos}:null;
@@ -1833,9 +1857,8 @@ export function pintarHistoria() {
     cab.append(nodo('span',null,`${n} ${n === 1 ? 'ganada' : 'ganadas'}`));
     serie.append(cab,estuche);
     med.append(serie);
-    for (const m of piezas) {
-      estuche.append(insignia(m, 'En el taller'));
-    }
+    // La que se está tallando ya se ve en el taller, al lado (504). Aquí deja su hueco solo si la puerta estaría vacía.
+    for (const m of piezas) if (m.ganada || !n) estuche.append(insignia(m, 'En el taller'));
   }
   pintarTaller(ms);
   // Sellos de lacre (13B): uno por cada etapa que ya cruzaste.
@@ -1855,7 +1878,8 @@ export function pintarHistoria() {
   }
   pintarPasaporte(tejido);
   const { eventos, extrasOcultas } = historia(R, undefined, { libro: vozLibro(), cartas: S.capsulas });
-  pintarCifras(eventos.find((e) => e.clase === 'primera')?.fecha, ganadas, ss.length);
+  libroVivo = null; // el de los datos anteriores ya no manda
+  pintarCifras(eventos.find((e) => e.clase === 'primera')?.fecha);
   cuenta('linea', `${eventos.length} ${eventos.length === 1 ? 'momento' : 'momentos'}`);
   for (const e of eventos) {
     const li = nodo('li', `h-ev h-${e.clase}`);

@@ -19,7 +19,7 @@ const vistas = [
 if (process.argv.includes('--pestanas')) vistas.push(
   ['06-resumen', 390, 844, 3, 18.3, 'oscuro', null, '#t-recibo'],
   ['07-graficos', 390, 844, 3, 12, 'claro', null, '#lienzo .g-linea'],
-  ['08-historia', 390, 844, 3, 19, 'oscuro', null, '#dh-postal svg'],
+  ['08-historia', 390, 844, 3, 19, 'oscuro', null, '#dh-memoria .lb'],
   ['09-movimientos', 390, 844, 3, 10, 'claro', null, '#lista .fila'],
   ['10-bosques', 1440, 960, 2, 19, 'oscuro', 'd-bosques', '#db-dibujos svg'],
 );

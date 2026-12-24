@@ -31,7 +31,7 @@ try{
       const {R}=await modulo('estado'),{dibujosListos}=await modulo('lib'),{pintarHistoria}=await modulo('historia');
       const t=performance.now();
       q('#pestanas [data-pestana="historia"]').click();
-      while(!q('#dh-postal svg')?.checkVisibility()){
+      while(!q('#dh-memoria .lb')?.checkVisibility()){
         if(performance.now()-t>8000)throw Error('No apareció la portada');
         await cuadro();
       }

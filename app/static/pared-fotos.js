@@ -84,16 +84,17 @@ function abrir(anios, anio, vuelve) {
   obs.observe(raiz, { attributeFilter: ['data-discreto'] });
 }
 
-/** Cuelga los marcos. @param {HTMLElement} lugar @param {string} primera el día de la primera compra */
+/** Cuelga el marco. @param {HTMLElement} lugar @param {string} primera el día de la primera compra */
 export function pared(lugar, primera) {
   const C = window.libroCielo, hoy = C.dia(), { tomadas, espera } = fotosDeAno(primera, hoy, C.hora()), clave = `${tomadas} ${espera} ${hoy.slice(5) === '12-31'}`;
   if (lugar.dataset.clave === clave) return;
   lugar.dataset.clave = clave;
   const cuando = hoy.slice(5) === '12-31' ? 'hoy a las 3:30 de la tarde' : 'el 31 de diciembre por la tarde';
-  lugar.toggleAttribute('data-sola', !tomadas.length);
-  lugar.innerHTML = tomadas.length
-    ? `<div class="fda-cab"><h3 id="dh-fotos-t">La foto de fin de año</h3><p>El pueblo entero, una vez al año${espera ? `. La de ${espera} se toma ${cuando}.` : '. La de este año ya está colgada.'}</p></div>
-      <ul class="fda-pared">${espera ? `<li class="fda-espera"><span class="fda-marco">${CAMARA}</span><b>${espera}</b></li>` : ''}${tomadas.map((a) => `<li><button type="button" class="fda-marco" value="${a}" aria-label="Ver la foto de ${a}">${retrato(a)}</button><b aria-hidden="true">${a}</b></li>`).join('')}</ul>`
-    : `${CAMARA}<div class="fda-cab"><h3 id="dh-fotos-t">La foto de fin de año</h3><p>La primera se toma ${cuando}.</p></div>`;
-  for (const b of lugar.querySelectorAll('button')) b.addEventListener('click', () => abrir(tomadas, Number(b.value), b));
+  // (504) En la sala, un solo marco: la última foto. Las demás se pasan dentro, con las flechas.
+  lugar.toggleAttribute('data-vacia', !tomadas.length);
+  lugar.innerHTML = `${tomadas.length ? `<div class="fda-marco" aria-hidden="true">${retrato(tomadas[0])}</div>` : CAMARA}<h4 id="dh-fotos-t">La foto de fin de año</h4>
+    <p>${!tomadas.length ? `La primera se toma ${cuando}.` : `El pueblo entero, una vez al año. ${espera ? `La de ${espera} se toma ${cuando}.` : 'La de este año ya está colgada.'}`}</p>
+    ${tomadas.length ? `<button type="button" class="secundario">${tomadas.length === 1 ? `Ver la foto de ${tomadas[0]}` : `Ver las ${tomadas.length} fotos`}</button>` : ''}`;
+  const ver = lugar.querySelector('button');
+  ver?.addEventListener('click', () => abrir(tomadas, tomadas[0], ver));
 }

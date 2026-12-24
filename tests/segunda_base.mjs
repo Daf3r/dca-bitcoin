@@ -102,3 +102,7 @@ export async function comprobarToque(p, selectores) {
   }, selectores);
   assert.deepEqual(problemas, []);
 }
+/** Deja la sala sin ningún cuadro abierto (504): se cierra tocando el que está elegido. */
+export const cerrarCuadro = async (p) => { const b = p.locator('#dh-vistas [aria-pressed="true"]'); if (await b.count()) await b.click(); };
+/** El bosque del año (la postal, los días de compra y los pinos) va plegado bajo la cordillera. */
+export const abrirBosque = async (p) => { if (!await p.locator('#dh-bosque').evaluate((d) => d.open)) await p.click('#dh-bosque > summary'); };

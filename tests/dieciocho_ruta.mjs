@@ -2,7 +2,7 @@
 // aunque lectura, tamaño de letra, barra reducida y ancho sean distintos.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { pagina, servidor } from './segunda_base.mjs';
+import { pagina, servidor, abrirBosque } from './segunda_base.mjs';
 import { tocarAjuste } from './cuenta.mjs';
 
 // Una cantidad puede romperse en dos líneas sin producir scroll horizontal.
@@ -207,6 +207,7 @@ async function comprobarMapa(p) {
 
 // La ficha de consulta debe dejar a la vista el extremo elegido.
 async function comprobarAlbum(p, teclado) {
+  await abrirBosque(p);
   await p.locator('#dh-postal .po-llama').waitFor({state:'attached'});
   const lectura=await p.locator('#dh-postal').evaluate(el=>{
     const marco=el.getBoundingClientRect();
@@ -247,7 +248,7 @@ async function comprobarAlbum(p, teclado) {
     };
   });
   assert.deepEqual(sierra,{formas:true,tu:true,libres:true},'488 · la sierra de los años');
-  await p.click('#dh-bosque summary');
+  await abrirBosque(p);
   await p.locator('#dh-pinos button:enabled svg').first().waitFor();
   const pinos=await p.locator('#dh-pinos button').evaluateAll(botones=>botones.every(b=>{
     const r=b.getBoundingClientRect(),i=b.querySelector('svg');
@@ -256,7 +257,7 @@ async function comprobarAlbum(p, teclado) {
     return r.width>=44 && r.height>=44 && copa.width>0 && copa.left>=r.left && copa.right<=r.right;
   }));
   assert.ok(pinos,'las copas y el área táctil quedan en su mes');
-  await p.click('#dh-bosque summary');
+  await p.click('#dh-bosque > summary');
   if (!teclado) return;
   const vistas=p.locator('#dh-vistas button');
   for (const [tecla,desde,hasta] of [['End',0,-1],['Home',-1,0]]) {

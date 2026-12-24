@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {leerJpg} from './jpeg.mjs';
 import axe from 'axe-core';
 import {chromium} from 'playwright';
-import {pagina,servidor} from './segunda_base.mjs';
+import {pagina,servidor,cerrarCuadro} from './segunda_base.mjs';
 
 const b=await chromium.launch(),s=await servidor('portafolio');
 try {
@@ -71,7 +71,7 @@ try {
       await d.waitFor({state:'detached'});
       assert.equal(await p.evaluate(()=>document.activeElement.id),'dh-fondos');
       if(width===390){
-        await p.click('#dh-vistas [data-vh=linea]');
+        await cerrarCuadro(p);
         const linea=p.locator('#dh-sec-linea');
         if(!await linea.evaluate(e=>e.open))await linea.locator('summary').first().click();
         await p.click('#dh-recuerdo');

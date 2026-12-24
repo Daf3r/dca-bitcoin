@@ -1,7 +1,7 @@
 // 113 · Cada destino se abre con una activación desde el Resumen.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { pagina, servidor } from './segunda_base.mjs';
+import { pagina, servidor, abrirBosque } from './segunda_base.mjs';
 
 const browser = await chromium.launch(), srv = await servidor('anio');
 try {
@@ -29,6 +29,7 @@ try {
     await volver('t-ruta');
     const tab = nombre => p.click('#pestanas [data-pestana="' + nombre + '"]');
     await tab('historia');
+    await abrirBosque(p);
     await p.click('#dh-cambiar-oso');
     await p.check('#cr-osos [value="chico"]');
     await p.check('#cr-colores [value="verde"]');

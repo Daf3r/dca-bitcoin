@@ -39,8 +39,8 @@ try {
       assert.match(await p.innerText('#dh-hoy-desc'),/notas en \d+ semanas de 2026/);
       assert.equal(await p.locator('#dh-hoy-lienzo .hp-semana').count(),0,'la portada no ofrece tocar una semana');
     }
-    assert.equal(await vistas.locator('button svg').count(),7);
-    assert.equal(await p.locator('#dh-v-linea .dh-sec-t svg').count(),2,'el pasaporte y el camino; las medallas y los sellos tienen su vitrina (487)');
+    assert.equal(await vistas.locator('button svg').count(),6);
+    assert.equal(await p.locator('#dh-v-linea > details').count(),3,'el bosque del año, el pasaporte y el camino, dentro del libro (504)');
     const actual = () => vistas.locator('[aria-pressed="true"]').getAttribute('data-vh');
     const accesible = async () => {
       // El contenedor de la pestaña se desliza y pasa de 0 a 1 de opacidad.
@@ -72,10 +72,12 @@ try {
       if (vista==='partitura') await comprobarPie('#dh-lienzo');
       assert.ok(r.ancho<=1 && r.fuera<=1 && !r.texto && r.nodos<=400 && r.toques, vista+' '+width+' '+JSON.stringify(r));
     };
-    await vistas.locator('[data-vh="linea"]').press('End');
+    await vistas.locator('[data-vh="tronco"]').press('End');
     assert.equal(await actual(),'partitura');
     await vistas.locator('[data-vh="partitura"]').press('ArrowRight');
-    assert.equal(await actual(),'linea');
+    assert.equal(await actual(),'tronco');
+    await vistas.locator('[aria-pressed="true"]').click();
+    assert.equal(await vistas.locator('[aria-pressed="true"]').count(),0,'tocar el cuadro elegido lo cierra');
     for (const vista of ['tronco','constelacion','torre','manta','estratos','partitura']) {
       await vistas.locator('[data-vh="'+vista+'"]').click();
       assert.equal(await actual(), vista);

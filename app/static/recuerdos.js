@@ -1,4 +1,4 @@
-import {entero,fechaLarga} from './lib.js';
+import {entero,fechaCorta,fechaLarga} from './lib.js';
 
 // La portada de Línea admite solo hitos ocurridos. La instantánea de hoy
 // sigue en la cronología completa. Las notas y cartas no salen en portada.
@@ -43,63 +43,94 @@ const paisajes = {
   carta:'M2 5h20v14H2ZM2 5l10 8L22 5',
 };
 
-// Como máximo ocho paradas a la vista. El campo nativo recorre el libro
-// entero y anuncia tanto la fecha como la clase del momento.
-function paradas(fila,lista,i) {
-  // El centro de cada dibujo coincide con su paso real del campo nativo.
-  // En un libro largo se reservan primero el paso elegido y luego los extremos.
-  const fin=lista.length-1, distancia=Math.max(1,Math.ceil(fin/7));
-  const visibles=[i];
-  for (const extremo of [0,fin]) {
-    const tramos=Math.floor(Math.abs(extremo-i)/distancia);
-    for(let k=1;k<=tramos;k++)visibles.push(i+Math.round(k*(extremo-i)/tramos));
-  }
-  fila.replaceChildren(...visibles.sort((a,b)=>a-b).map(j=>{
-    const hito=document.createElement('span');
-    hito.className='rv-hito'+(i===j?' rv-elegido':'');
-    hito.style.left=(fin?100*j/fin:50)+'%';
-    hito.innerHTML=`<svg viewBox="-1 -1 26 26"><path d="${paisajes[lista[j].arte]}"/></svg>`;
-    return hito;
-  }));
-}
+const A_LA_VISTA = 5;
+const icono = (arte) => `<svg viewBox="-1 -1 26 26" aria-hidden="true" focusable="false"><path d="${paisajes[arte]}"/></svg>`;
 
-export function presentar(raiz,lista,abrirLibro,abrir) {
+/**
+ * El libro abierto y su índice (504): `raiz` lleva la página y sus flechas; `indice`, los recuerdos del año, del último al primero. Con muchos
+ * se ven cinco, los de alrededor del abierto. Devuelve cómo ir a un año. `alCambiar` avisa del año que se está leyendo.
+ */
+export function presentar(raiz,indice,lista,abrirLibro,abrir,alCambiar) {
   const anterior=raiz.querySelector('[data-anterior]'), siguiente=raiz.querySelector('[data-siguiente]');
-  const camino=raiz.querySelector('input'), boton=raiz.querySelector('[data-abrir]');
-  const dia=raiz.querySelector('time'), arte=raiz.querySelector('.rv-paisaje');
-  const fila=raiz.querySelector('.rv-hitos'), libro=abrirLibro(arte);
-  let actual;
+  const boton=raiz.querySelector('[data-abrir]'), dia=raiz.querySelector('time'), arte=raiz.querySelector('.rv-paisaje');
+  const libro=abrirLibro(arte), anioDe=(f)=>Number(f.fecha.slice(0,4));
+  // `actual` es el recuerdo abierto; en un año sin recuerdos cae entre dos (k + .5), y las flechas siguen llevando a los vecinos.
+  let actual=-1, anio=0, todos=false;
+  function listar() {
+    const suyos=lista.map((_,i)=>i).filter(i=>anioDe(lista[i])===anio).reverse();
+    const foco=indice.contains(document.activeElement);
+    const lugar=Math.max(0,suyos.indexOf(actual));
+    const desde=todos?0:Math.max(0,Math.min(lugar-2,suyos.length-A_LA_VISTA));
+    const filas=suyos.slice(desde,todos?undefined:desde+A_LA_VISTA).map(i=>{
+      const b=document.createElement('button'),f=lista[i],t=document.createElement('time'),n=document.createElement('span');
+      b.type='button';
+      b.className='rv-fila';
+      b.setAttribute('aria-pressed',String(i===actual));
+      b.innerHTML=icono(f.arte);
+      t.dateTime=f.fecha;
+      t.textContent=fechaCorta(f.fecha);
+      n.textContent=f.titulo;
+      b.append(t,n);
+      b.onclick=()=>ir(i);
+      return b;
+    });
+    if(suyos.length>A_LA_VISTA) {
+      const b=document.createElement('button');
+      b.type='button';
+      b.className='enlace rv-todos';
+      b.setAttribute('aria-expanded',String(todos));
+      b.textContent=todos?'Ver menos':`Ver los ${suyos.length} recuerdos`;
+      b.onclick=()=>{ todos=!todos; listar(); indice.querySelector('.rv-todos').focus({preventScroll:true}); };
+      filas.push(b);
+    }
+    indice.replaceChildren(...filas);
+    if(foco)indice.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+  }
+  function pon(ficha,titulo,leyenda,sentido) {
+    anterior.disabled=actual<=0;
+    siguiente.disabled=actual>=lista.length-1;
+    raiz.querySelector('.rv-titulo').textContent=titulo;
+    raiz.querySelector('.rv-pie').textContent=leyenda;
+    boton.hidden=!ficha.titulo;
+    listar();
+    libro.pon(ficha,sentido);
+  }
   function ir(i) {
     const ficha=lista[i];
     if(!ficha||i===actual)return;
-    const sentido=i-(actual??i);
+    const sentido=i-actual, otro=anioDe(ficha);
+    if(otro!==anio)todos=false;
     actual=i;
-    anterior.disabled=i===0;
-    siguiente.disabled=i===lista.length-1;
-    camino.value=String(i+1);
-    paradas(fila,lista,i);
-    const cuenta=`${i+1} de ${lista.length}`;
-    raiz.querySelector('.rv-cuenta').textContent=cuenta;
+    anio=otro;
+    raiz.querySelector('.rv-cuenta').textContent=`${i+1} de ${lista.length}`;
     dia.textContent=fechaLarga(ficha.fecha);
     dia.dateTime=ficha.fecha;
-    raiz.querySelector('.rv-titulo').textContent=ficha.titulo;
-    const leyenda=ficha.id!=null?`Compra n.º ${entero(ficha.numero)} · +${entero(ficha.sats)} sats`:'';
-    raiz.querySelector('.rv-pie').textContent=leyenda;
-    camino.setAttribute('aria-valuetext',[cuenta,dia.textContent,ficha.titulo,leyenda].filter(Boolean).join(' · '));
-    boton.querySelector('span').textContent=ficha.id!=null?'Ver comprobante':ficha.carta!=null?'Leer la carta':'Ver en la línea';
-    libro.pon(ficha,sentido);
+    boton.textContent=ficha.id!=null?'Ver comprobante':ficha.carta!=null?'Leer la carta':'Ver en el camino';
+    pon(ficha,ficha.titulo,ficha.id!=null?`Compra n.º ${entero(ficha.numero)} · +${entero(ficha.sats)} sats`:'',sentido);
+    alCambiar(anio);
+  }
+  function irAnio(nuevo) {
+    if(nuevo===anio)return;
+    const ultimo=lista.findLastIndex(f=>anioDe(f)===nuevo);
+    if(ultimo>=0) { ir(ultimo); return; }
+    const sentido=nuevo-anio;
+    actual=lista.findLastIndex(f=>anioDe(f)<nuevo)+.5;
+    anio=nuevo;
+    todos=false;
+    raiz.querySelector('.rv-cuenta').textContent='';
+    dia.textContent='';
+    dia.removeAttribute('datetime');
+    pon({arte:'bosque',fecha:String(nuevo)},`Sin recuerdos en ${nuevo}`,'',sentido);
   }
   function avanzar(delta) {
-    ir(actual+delta);
-    // Si la flecha enfocada deja de estar disponible, continuar con el deslizador.
-    if (delta<0?anterior.disabled:siguiente.disabled) camino.focus({preventScroll:true});
+    ir(delta<0?Math.ceil(actual)-1:Math.floor(actual)+1);
+    // Si la flecha enfocada deja de estar disponible, el foco sigue en la otra.
+    if(delta<0&&anterior.disabled)siguiente.focus({preventScroll:true});
+    if(delta>0&&siguiente.disabled)anterior.focus({preventScroll:true});
   }
   anterior.onclick=()=>avanzar(-1);
   siguiente.onclick=()=>avanzar(1);
   boton.onclick=()=>abrir(lista[actual],boton);
-  camino.max=String(lista.length);
-  camino.disabled=lista.length===1;
-  camino.oninput=()=>ir(camino.valueAsNumber-1);
   let inicio;
   arte.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return;
@@ -111,7 +142,7 @@ export function presentar(raiz,lista,abrirLibro,abrir) {
     if(!inicio||!e.isPrimary)return;
     const dx=e.clientX-inicio.x,dy=e.clientY-inicio.y;
     inicio=null;
-    if(Math.abs(dx)>Math.max(28,Math.abs(dy)*1.5))ir(actual+Math.sign(-dx));
+    if(Math.abs(dx)>Math.max(28,Math.abs(dy)*1.5))ir(dx>0?Math.ceil(actual)-1:Math.floor(actual)+1);
   };
-  ir(lista.length-1);
+  return {irAnio};
 }

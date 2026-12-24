@@ -15,7 +15,6 @@ try{
       await abrir();
       await p.evaluate(axe.source);
       await p.click('#pestanas [data-pestana="historia"]');
-      await p.click('#dh-vistas [data-vh="linea"]');
       const sec=p.locator('#dh-sec-linea');
       if(!await sec.evaluate(e=>e.open))await sec.locator('summary').first().click();
       const filtro=p.locator('#dh-momentos');
