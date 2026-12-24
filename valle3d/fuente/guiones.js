@@ -81,15 +81,19 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
 
   // ── Los charcos: carrerita, salto adentro y tres brincos ──
   let agua = null;
-  const HACIA = tabla([[0, 0.14], [0.45, 1.35], [1.35, 1.35], [1.85, -0.1], [4.9, -0.1], [5.4, -1.35], [6.3, -1.35], [7.2, 0.14], [7.6, 0.14]]); // de frente, a la carrera, de frente en el charco y de vuelta
-  const CHARCO = { osezna: [-30.6, 107.2, 1, 0], osezno: [-38.6, 105.8, -1, 3.1] };
-  const chapotea = (q, i) => (t, s) => {
-    const [x, z, l, f] = CHARCO[q], [u] = ciclo(t + f, 7.6), va = paso(0.5, 1.5, u), sale = paso(5.2, 6.3, u), k = va * (1 - sale), salto = u > 1.05 && u < 1.6 ? (u - 1.05) / 0.55 : 0, b = u > 1.9 && u < 4.9 ? ((u - 1.9) % 0.75) / 0.75 : 0;
-    s.obj.position.set(x - l * 3.3 * (1 - k), PISO, z + 0.2 * (1 - k));
-    s.obj.rotation.y = l * HACIA(u);
-    const cae = u >= 1.55 && u < 1.9 ? u - 1.55 : u >= 1.9 && u < 5.2 ? (u - 1.9) % 0.75 : 9;
-    agua?.userData.salta(i, x, z + 0.3, u > 1.55 && u < 5.3 ? cae : 9);
-    return { anda: (u > 0.4 && u < 1.05) || (u > 5.2 && u < 6.3) ? 1 : 0, zanco: u * 1.9, brinca: salto || b, saluda: entre(u, 1.6, 2, 4.6, 5.1), brazo: 0, propio: true };
+  const CHARCO = { osezna: [-30.6, 107.2, 1, 0], osezno: [-38.6, 105.8, -1, 4.1] };
+  const chapotea = (q, i) => {
+    const [x, z, l, f] = CHARCO[q], VA = 8.2, CARRERA = 3.3, SALTA = 1.9;
+    return (t, s) => {
+      // Corre de lado, salta adentro, tres brincos de frente, y vuelve andando a tomar impulso.
+      const [u] = ciclo(t + f, VA), va = paso(0.7, SALTA + 0.45, u), sale = paso(5.6, 7.5, u), k = va - sale, salto = u > SALTA && u < SALTA + 0.6 ? (u - SALTA) / 0.6 : 0, b = u > 2.75 && u < 5 ? ((u - 2.75) % 0.75) / 0.75 : 0;
+      const corre = entre(u, 0.7, 1.05, SALTA - 0.2, SALTA + 0.05), vuelve = entre(u, 5.6, 6, 7, 7.45);
+      s.obj.position.set(x - l * CARRERA * (1 - k), PISO, z + 0.2 * (1 - k));
+      s.obj.rotation.y = l * (0.14 + 1.2 * entre(u, 0.3, 1, SALTA + 0.1, SALTA + 0.75) - 1.5 * entre(u, 5, 5.8, 7.1, 7.9));
+      const cae = u >= SALTA + 0.6 && u < 2.75 ? u - SALTA - 0.6 : u >= 2.75 && u < 5.7 ? (u - 2.75) % 0.75 : 9;
+      agua?.userData.salta(i, x, z + 0.3, cae);
+      return { anda: max(corre, vuelve), zanco: 3 * k, brinca: salto || b, saluda: entre(u, 2.4, 2.9, 4.7, 5.3), brazo: 0, propio: true };
+    };
   };
 
   // ── La fiesta de una meta ──

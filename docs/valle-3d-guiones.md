@@ -326,6 +326,7 @@ La escena dibujada no las cuenta. Una fiesta, una visita o la lluvia de ese día
 | `bienvenida` | Ese jueves, 10:15 a 11:30 | Las dos maestras se dan la mano y se presentan a los demás; el osezno se prueba un sombrero enorme que se le va hasta la nariz y el sombrerero se ríe ([543](campamentos/543-el-tren-trae-visitas.md)) | que abran la maleta |
 | `sombreros` | Ese sábado, 14:00 a 16:00 | El puesto del sombrerero: le tira tres al osezno, el enorme, el chiquito y el suyo; él los ataja con la cabeza y los devuelve ([543](campamentos/543-el-tren-trae-visitas.md)) | que la osezna también se pruebe uno |
 | `despedida` | Ese domingo, 15:30 a 16:00 | Se dan la mano otra vez, con las maletas hechas; el osezno saluda con su sombrero puesto ([543](campamentos/543-el-tren-trae-visitas.md)) | un regalo del pueblo para el camino |
+| `barquitos` | Los días que escampa por la tarde, 18:05 a 18:30 | En la quebrada: la osezna suelta barquitos de papel, bajan con la corriente hasta la laguna, el pescador los empuja de vuelta con su red y el osezno los recoge en la orilla y se los lleva corriendo ([545](campamentos/545-barquitos-de-papel.md)) | que un pato se quede con uno |
 | `aniversario` | 23 de diciembre, 7:00 a 18:30 y 20:00 a 22:00 (en medio, la posada) | Una pareja vestida de fiesta (`dama` y `galan`) baila un vals frente al corazón de rosas; cada 24 s se detiene y se abraza de cara a la plaza, y todos aplauden. Guitarra, pétalos y banderines | un ramo que se entrega; otras fechas de la familia |
 
 ## Las fotos de las tarjetas

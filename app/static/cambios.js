@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-vz-pasa-algo-en-el-pueblo',
+    items: [
+      'En el pueblo pasan cosas nuevas: una obra que dura un mes, el huerto de la abuela y el circo.',
+      'Algunos jueves el tren trae visitas: se bajan en la estación, saludan y venden sombreros.',
+      'El sábado, en el mercado, se regatea. Y al escampar, los oseznos sueltan barquitos de papel.',
+      'Todo lo que se mueve en el valle va más parejo.',
+    ],
+  },
+  {
     id: '2026-12-vy-anotar-y-subir',
     items: [
       'Al anotar, sale el recibo y la cámara sube por el sendero. Cada farol del camino es una semana.',

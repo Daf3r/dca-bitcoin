@@ -29,9 +29,11 @@ const OBRA = { es: (x, z) => x > -18.2 && x < 4 && z < 94.2, x: -17.1, z: 101.6,
 const RODEO = [[-10, 106], [0, 107], [8, 111], [13, 114.8], [25, 114.8], [31, 110], [41, 103], ...PRADO.sigue.slice(6)], DERECHO = PRADO.sigue;
 /** Al circo se llega por el prado. */
 const CIRCO = { es: (x, z) => PRADO.sigue === RODEO && x > 9.5 && x < 28 && z > 102, x: -16.6, z: 105.2, sigue: [[-10, 106], [0, 106], [8, 107.6]] };
+/** (545) A la quebrada se llega por el prado y se sube por la orilla de la laguna. */
+const QUEBRADA = { es: (x, z) => x > 22 && x < 31.5 && z > 82 && z < 96.5, x: -16.6, z: 105.2, sigue: [[-10, 106], [0, 105.4], [10, 104.9], [18.5, 104.4], [21.8, 101], [22.6, 97], [23.7, 92.8], [24.3, 90.4], [26.7, 87.9], [28.1, 86.6], [28.45, 85.5]] };
 export const hayCirco = (si) => { PRADO.sigue = si ? RODEO : DERECHO; };
 /** Los caminos que salen de la plaza: `es`, qué sitios quedan en cada uno. El primero que lo reconoce manda. */
-const RAMALES = [OBRA, CIRCO, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
+const RAMALES = [OBRA, CIRCO, QUEBRADA, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
 const casilla = (x, z) => tope(Math.round((x - X0) / C), 0, NX - 1) + NX * tope(Math.round((z - Z0) / C), 0, NZ - 1);
 const enPlaza = (x, z) => {
   let si = false;

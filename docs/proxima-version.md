@@ -80,7 +80,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **35. El cine proyecta tu película**. La noche de cine ya existe, con sombras en la sábana. La idea es que ahí pasen tu historia: el sendero que se enciende desde la primera compra, con todo el pueblo mirando.
 - **36. Concurso de piscuchas**. En octubre y noviembre, cuando sopla. Diez piscuchas en el aire, una que se enreda en la ceiba y un ganador distinto cada año.
 - **37. Regateo en el mercado** (hecha en el [544](campamentos/544-regateo-en-el-mercado.md)). El mercado del sábado ya se pone. Falta que compren de verdad: uno pregunta, la otra lo piensa, cierran el trato con un apretón de manos y se llevan la canasta.
-- **38. Barquitos de papel**. Después de la lluvia los oseznos sueltan barquitos en la quebrada. Bajan con la corriente hasta la laguna y el pescador los va devolviendo.
+- **38. Barquitos de papel** (hecha en el [545](campamentos/545-barquitos-de-papel.md)). Después de la lluvia los oseznos sueltan barquitos en la quebrada. Bajan con la corriente hasta la laguna y el pescador los va devolviendo.
 - **39. Un día en la playa**. Un lugar nuevo, detrás del puente: arena oscura, palmeras y olas. En Semana Santa y en agosto el pueblo se va para allá en tren y la plaza se queda tranquila.
 - **40. La noche que se va la luz**. Una o dos veces al año se apagan los postes. Salen las candelas, se ven más estrellas que nunca y el farolero es el héroe de la noche.
 - **41. Llega el circo** (hecha en el [542](campamentos/542-llega-el-circo.md)). Una semana al año levantan una carpa a rayas en el prado. El globero hace malabares, el músico toca y los oseznos ensayan su número.

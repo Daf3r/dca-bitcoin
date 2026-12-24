@@ -162,6 +162,7 @@ export const MOMENTOS = {
   carpa: ['El circo en el prado', 'Dos tiran de las cuerdas, la panadera clava las estacas y la carpa se mueve poquito a poco.'],
   ensayo: ['Ensayo general', 'Unos practican los malabares, otros la pelota y el aro. A veces algo se cae, y otra vez.'],
   funcion: ['Función de circo', 'Con las luces encendidas, cada quien hace su número y el pueblo aplaude.'],
+  barquitos: ['Barquitos de papel', 'Bajan con la corriente hasta la laguna y el pescador los manda de vuelta.'],
   anden: ['El tren se paró', 'Trae visitas: una maestra de otro pueblo y un abuelo que vende sombreros.'],
   bienvenida: ['Llegó visita', 'Las dos maestras se dan la mano, y el osezno se prueba un sombrero que le queda enorme.'],
   sombreros: ['Sombreros a la medida', 'Uno muy grande, otro muy chiquito… y el que le queda.'],
