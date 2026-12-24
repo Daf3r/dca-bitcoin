@@ -1,12 +1,14 @@
 import { explicacionRed, laminaRed } from './arte-almanaque.js';
 import { encender, locomotora, observatorio, sierra, viaducto } from './arte-red.js';
 import { latidoUltimaHora } from './lib.js';
+import { foto } from './foto.js';
 import { ICONOS, avatar, ico, ilustracion, medalla } from './iconos.js';
 import { huella } from './arte-osos-poses.js';
 import { NOMBRES_OSITOS, osito } from './ositos.js';
 
 // Guía de estilo viva (idea 90; ver guia.html). Arma los ejemplos con los mismos módulos y estilos de la app.
 const $ = (id) => document.getElementById(id);
+$('guia-millon').innerHTML = foto('medalla-millon', [220, 253], 'fi-medalla');
 
 // --- Controles de estado: tema, efectos, letra y contraste (lo que cambia cómo se ve todo)
 const CTL = [

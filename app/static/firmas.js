@@ -1,10 +1,9 @@
 import { avisar } from './avisar.js';
 import { fechaLarga, firmasDe, nombreHito, refugioDeHito } from './lib.js';
 import { edicion } from './edicion.js';
-import { pintarLago } from './vista-lago.js';
+import { foto } from './foto.js';
 import { avatar } from './iconos.js';
 import { huella } from './arte-osos-poses.js';
-import { osito } from './ositos.js';
 import { $, S, api, esAdmin } from './estado.js';
 import { actualizarFirmas } from './montana.js';
 import { refrescarHistoria } from './historia.js';
@@ -72,10 +71,8 @@ export function abrirFirmas(m, { alcanzado: alc = false } = {}) {
   const vista = $('fi-vista');
   const refugio = refugioDeHito(m);
   vista.dataset.refugio = refugio;
-  vista.classList.toggle('fi-noche', !alcanzado);
-  // Con la luz del amanecer si ya se llegó; bajo las estrellas si todavía no.
-  vista.innerHTML = osito(alcanzado ? 'lee' : 'mochila');
-  pintarLago(vista, alcanzado ? 6 : 21);
+  // (498) El refugio de ese campamento en 3D, con los tres ositos: de día si ya se llegó y de noche si todavía no.
+  vista.innerHTML = foto(`firma-${refugio}-${alcanzado ? 'dia' : 'noche'}`, [960, 480]);
   pintarLista();
   pintarFormulario();
   // (Campamento 29) Una huella de oso junto a «Libro de cumbre», del color de la tinta del cuaderno: los de la cumbre también firman.

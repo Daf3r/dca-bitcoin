@@ -3,7 +3,6 @@ import {chromium} from 'playwright';
 import {readFile} from 'node:fs/promises';
 import axe from 'axe-core';
 import {servidor,pagina} from './segunda_base.mjs';
-import {archivoAnimado} from '../app/static/ritmo-postal.js';
 import {postalDelDia} from '../app/static/estaciones-tv.js';
 
 const b=await chromium.launch(),s=await servidor('portafolio');
@@ -40,7 +39,9 @@ try{
         await p.waitForSelector('#po-guardar[download="valle-flor.jpg"]');
       }
       await nuevo.press('Enter');
-      await p.waitForSelector('#po-guardar[download="valle-2026-12-24.svg"]');
+      await p.waitForSelector('#po-guardar[download="valle-2026-12-24.jpg"]');
+      // (498) Una foto del valle en 3D, sin ningún trazo dibujado, y se acerca despacio.
+      assert.deepEqual(await estampa.evaluate(e=>[e.querySelectorAll('*').length,e.querySelector('image').getAttribute('href').split('?')[0]]),[1,'/foto-'+postalDelDia('2026-12-24').foto+'.webp']);
       assert.equal(await fecha.inputValue(),'2026-12-24');
       const enMarcha=()=>estampa.evaluate(e=>e.getAnimations({subtree:true}).filter(a=>a.playState==='running').length);
       if(quieto)assert.equal(await enMarcha(),0);
@@ -60,27 +61,26 @@ try{
       assert.equal(await guardar.getAttribute('href'),null);
       assert.equal(await estampa.count(),0);
       await fecha.fill('2024-02-29');
-      assert.equal(await guardar.getAttribute('download'),'valle-2024-02-29.svg');
+      await p.waitForSelector('#po-guardar[download="valle-2024-02-29.jpg"]');
       assert.notEqual(await guardar.getAttribute('href'),vieja);
       const descarga=p.waitForEvent('download');
       await guardar.click();
       const archivo=await descarga;
-      assert.equal(archivo.suggestedFilename(),'valle-2024-02-29.svg');
-      const svg=await readFile(await archivo.path(),'utf8');
-      assert.equal(svg,archivoAnimado(postalDelDia('2024-02-29')));
-      assert.ok(await p.evaluate(txt=>!new DOMParser().parseFromString(txt,'image/svg+xml').querySelector('parsererror'),svg));
+      assert.equal(archivo.suggestedFilename(),'valle-2024-02-29.jpg');
+      // El archivo es una imagen suelta, con su borde de papel y sin ningún dato del libro.
+      const bytes=await readFile(await archivo.path());
+      assert.deepEqual([...bytes.subarray(0,3)],[0xff,0xd8,0xff]);
+      assert.ok(bytes.length>40000);
+      assert.doesNotMatch(bytes.toString('latin1'),/sats|BTC|2024-02-29/);
+      const medida=await p.evaluate(async datos=>{
+        const i=await createImageBitmap(new Blob([new Uint8Array(datos)]));
+        const c=new OffscreenCanvas(1,1).getContext('2d');
+        c.drawImage(i,4,4,1,1,0,0,1,1);
+        return [i.width>900&&i.height>500,[...c.getImageData(0,0,1,1).data].slice(0,3)];
+      },[...bytes]);
+      assert.ok(medida[0]);
+      assert.ok(medida[1].every((n,k)=>Math.abs(n-[255,240,207][k])<8),'borde de papel '+medida[1]);
       assert.equal(solicita,1);
-      if(width===390){
-        const copia=await b.newPage();
-        const peticiones=[];
-        copia.on('request',r=>peticiones.push(r.url()));
-        await copia.setContent(svg);
-        assert.ok(await copia.evaluate(()=>document.getAnimations().length>0));
-        await copia.emulateMedia({reducedMotion:'reduce'});
-        assert.equal(await copia.evaluate(()=>document.getAnimations().length),0);
-        assert.deepEqual(peticiones,[]);
-        await copia.close();
-      }
       await p.keyboard.press('Escape');
       await p.waitForSelector('#an-postales:focus');
       // El diálogo devuelve el foco antes de emitir el evento close.
@@ -88,7 +88,7 @@ try{
       assert.equal(await guardar.getAttribute('href'),null);
       assert.equal(await fecha.inputValue(),'');
       assert.equal(await estampa.count(),0);
-      console.log('252 · postal animada, fecha, archivo autónomo, privacidad y retorno',width);
+      console.log('252 y 498 · postal por fecha en 3D, archivo con su borde, privacidad y retorno',width);
     }finally{await cerrar();}
   }
 }finally{await b.close();s.parar();}

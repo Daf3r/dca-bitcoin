@@ -354,56 +354,10 @@ const escT = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 // Campamento 15B · piedritas, farol de cumpleaños, luciérnagas y sismógrafo. Funciones puras, sin azar y sin <defs> propios (las
 // piedritas salen muchas veces por página); los colores los pone el CSS (bloque «Campamento 15B»).
 // ---------------------------------------------------------------------------------------------
-/**
- * Una piedra de río con cuatro anclas (izquierda, arriba, derecha, abajo) desplazadas por `v`, para que cada una sea distinta: el
- * contorno, la cara que mira a la luz (arriba a la derecha), la cara en sombra (abajo a la izquierda), un filo de luz y, si `veta`,
- * la veta de cuarzo que las hace reconocibles (las piedras de una apacheta se escogen por bonitas).
- */
-function piedra(cx, cy, rx, ry, v, tono = 0, veta = false) {
-  const K = 0.62;
-  const L = [cx - rx, cy + v[0] * ry], T = [cx + v[1] * rx, cy - ry], Rr = [cx + rx, cy + v[2] * ry], B = [cx + v[3] * rx, cy + ry];
-  const P = (q) => `${f1(q[0])} ${f1(q[1])}`;
-  const arco = (a, b, ax, ay, bx, by) => `C${f1(a[0] + ax)} ${f1(a[1] + ay)} ${f1(b[0] + bx)} ${f1(b[1] + by)} ${P(b)}`;
-  const kx = K * rx, ky = K * ry;
-  const lt = arco(L, T, 0, -ky, -kx, 0), tr = arco(T, Rr, kx, 0, 0, -ky), rb = arco(Rr, B, 0, ky, kx, 0), bl = arco(B, L, -kx, 0, 0, ky);
-  const c = [cx + rx * 0.18, cy - ry * 0.05];
-  const contorno = `M${P(L)}${lt}${tr}${rb}${bl}Z`;
-  // La cara iluminada: de la cima a la derecha por el borde y de vuelta por el centro; la sombra: de la derecha baja a la izquierda.
-  const luz = `M${P(T)}${tr}L${f1(c[0] + rx * 0.1)} ${f1(c[1] + ry * 0.2)}L${f1(cx - rx * 0.35)} ${f1(cy - ry * 0.35)}Z`;
-  const som = `M${f1(cx + rx * 0.62)} ${f1(cy + ry * 0.72)}${arco([cx + rx * 0.62, cy + ry * 0.72], B, -kx * 0.3, ky * 0.25, kx * 0.4, 0)}${bl}L${f1(cx - rx * 0.2)} ${f1(cy + ry * 0.25)}Z`;
-  const filo = `M${f1(cx - rx * 0.55)} ${f1(cy - ry * 0.72)}Q${f1(T[0])} ${f1(cy - ry * 1.02)} ${f1(cx + rx * 0.72)} ${f1(cy - ry * 0.55)}`;
-  const vt = veta ? `<path class="pi-veta" d="M${f1(cx - rx * 0.9)} ${f1(cy + ry * 0.12)}Q${f1(cx - rx * 0.05)} ${f1(cy + ry * 0.62)} ${f1(cx + rx * 0.92)} ${f1(cy - ry * 0.02)}"/>` : '';
-  return `<g class="pi-p pi-t${tono}"><path class="pi-cuerpo" d="${contorno}"/><path class="pi-luz" d="${luz}"/><path class="pi-som" d="${som}"/>${vt}<path class="pi-filo" d="${filo}"/><path class="pi-borde" d="${contorno}"/></g>`;
-}
-/** Una piedrita (el gesto de la apacheta): una piedra de río con su veta de cuarzo, facetada con la luz del proyecto. */
-export function piedrita() {
-  return '<svg class="pie-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-    + '<ellipse class="pi-suelo" cx="12.4" cy="19.6" rx="9.4" ry="1.7"/>'
-    + `<g class="pi-una">${piedra(12, 13.4, 9.4, 6.3, [0.22, -0.16, 0.08, 0.1], 0, true)}</g></svg>`;
-}
-// Las piedras de la apacheta, de abajo arriba: tamaño, forma (anclas), desplazamiento lateral (equilibrio) y tono.
-const APACHETA = [
-  { rx: 9.4, ry: 3.9, v: [0.3, -0.2, 0.15, 0.08], dx: 0, t: 0 },
-  { rx: 7.2, ry: 3.3, v: [0.1, 0.22, 0.3, -0.1], dx: 1.1, t: 1 },
-  { rx: 5.8, ry: 2.9, v: [0.35, -0.3, 0.05, 0.15], dx: -0.9, t: 2 },
-  { rx: 4.6, ry: 2.5, v: [0.15, 0.12, 0.35, 0], dx: 0.7, t: 0 },
-  { rx: 3.5, ry: 2.4, v: [0.3, -0.05, 0.2, 0.1], dx: -0.2, t: 1 },
-];
-/** La apacheta de `n` piedritas (de 1 a 5 se apilan en equilibrio, cada una distinta; más de 5 se quedan en 5). */
-export function apacheta(n = 1) {
-  const k = Math.min(5, Math.max(1, Math.round(Number(n) || 1)));
-  if (k === 1) return piedrita();
-  let y = 21.2, s = '';
-  const alto = APACHETA.slice(0, k).reduce((a, p) => a + p.ry * 1.72, 0);
-  const esc = Math.min(1, 19.5 / alto);
-  APACHETA.slice(0, k).forEach((p, i) => {
-    const rx = p.rx * esc, ry = p.ry * esc;
-    y -= ry;
-    s += piedra(12 + p.dx * esc, y, rx, ry, p.v, p.t, i === k - 1);
-    y -= ry * 0.72;
-  });
-  return `<svg class="pie-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse class="pi-suelo" cx="12.4" cy="21.6" rx="${f1(10 * esc + 0.4)}" ry="1.5"/>${s}</svg>`;
-}
+/** (498) La apacheta de `n` piedritas, en 3D: de 1 a 5 en equilibrio; más de 5 se quedan en 5. */
+export const apacheta = (n = 1) => `<svg class="piedras de-${Math.min(5, Math.max(1, Math.round(Number(n) || 1)))}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg>`;
+/** Una piedrita sola, el gesto de la apacheta. */
+export const piedrita = () => apacheta(1);
 /**
  * El farol extra de un cumpleaños: un farolito de papel facetado (el lenguaje de los faroles de los campamentos: tejado de dos aguas,
  * cara en sombra, filo de luz) sobre una estaca clavada en una piedra; la inicial va recortada en el papel y la llama la enciende por

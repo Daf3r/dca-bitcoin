@@ -81,7 +81,7 @@ try{
         await p.click('#cuenta-btn');await tocarAjuste(p, '#dc-sistema-btn');
         const vistas=await p.evaluate(()=>localStorage.getItem('libro.fiestas'));
         await p.click('[data-previa="millon"]');
-        await p.waitForSelector('#hito-cel .fi-millon');
+        await p.waitForSelector('#hito-cel svg.foto-medalla-millon');
         await comprobarTarjeta(p);
         await foto('millon-'+width);
         await p.keyboard.press('Escape');

@@ -200,31 +200,7 @@ export function farolHito(x0, x1, y, k) {
   return `<g class="v-farol-hito" aria-hidden="true"><path class="fi-halo" d="${circulo(x, yf + 1.4 * k, 3.6 * k)}"/><path class="fi-cordel" d="${cordel}"/><path class="fi-cuerpo" d="${cuerpo}"/></g>`;
 }
 
-// 208 · La moneda del campanario. Ocho luminarias al inicio del rito.
-// Cuatro se apagan en la segunda mitad, igual que en la procesión del valle.
-export function medallaHalving() {
-  // Un trazo para los cuatro puntos cardinales y el mismo girado para los intermedios.
-  const hilera='M48 6l2.8 6L48 16l-2.8-4ZM90 48l-6 2.8L80 48l4-2.8ZM48 90l-2.8-6L48 80l2.8 4ZM6 48l6-2.8L16 48l-4 2.8Z';
-  return `<svg class="fi-medalla" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
-    <path fill="#a9502a" d="M24 63L17 93l15-7 8 9 8-25 9 25 9-9 13 6-7-30Z"/>
-    <circle cx="48" cy="48" r="43" fill="#804125"/>
-    <circle cx="48" cy="45" r="42" fill="#ffdf87" stroke="#c17839" stroke-width="2"/>
-    <g transform="translate(0 -3)">
-      <circle cx="48" cy="48" r="38" fill="#122f42"/>
-      <circle cx="48" cy="48" r="31" fill="#254560" stroke="#ce9758"/>
-      <path fill="#ffe097" d="${hilera}"/>
-      <path class="fi-cuatro" fill="#ffad58" transform="rotate(45 48 48)" d="${hilera}"/>
-      <circle cx="48" cy="48" r="25" fill="#e9903b" stroke="#ffdd85" stroke-width="2"/>
-      <path fill="#16363d" d="M48 23a25 25 0 0 1 0 50Z"/>
-      <path fill="#ffedb2" d="M29 52L42 35l6 9 5-7 15 20-15-9-5 5-8-9Z"/>
-      <path fill="#c96e35" d="M26 58l12-8 8 6 2-2v18q-16 0-22-14Z"/>
-      <path fill="#729f91" d="M48 60l11-6 10 7q-6 11-21 11Z"/>
-      <path fill="#fff0be" d="M53 29l1.8 3.2L58 34l-3.2 1.4L53 39l-1.6-3.6L48 34l3.4-1.8ZM72 6l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
-      <path fill="none" stroke="#fff0be" stroke-width="2" d="M48 22v52"/>
-    </g></svg>`;
-}
-
-// 229 · La cinta del primer millón sirve también como estandarte en la plaza.
+// 229 · La cinta del primer millón, como estandarte en la plaza de respaldo.
 // El monograma está trazado para que se lea igual a cualquier escala.
 export const monograma = '<path fill="none" stroke="#fff2bd" stroke-linejoin="round" stroke-linecap="round" stroke-width="4.5" d="m-19-5 6-5V9m-6 0h12m6 0v-19L8 2l9-12V9"/>';
 export function cintaMillon() {
@@ -245,7 +221,6 @@ export function cintaMillon() {
     <path fill="#fff2b1" d="M31-49l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/>
   </g>`;
 }
-export const medallaMillon = () => `<svg class="fi-medalla fi-millon" viewBox="-48 -51 96 104" aria-hidden="true" focusable="false">${cintaMillon()}</svg>`;
 
 // Un único grupo de luz a escala del pueblo. Las dos mitades se separan
 // sobre el campanario cuando se apagan los cuatro faroles alternos.

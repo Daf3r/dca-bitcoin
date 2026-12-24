@@ -76,10 +76,10 @@ export async function cuatroEstaciones(lienzo, enCuadro = false) {
   }));
 }
 
-// 191 · 462 · La postal de la familia, con su borde de papel.
-/** @param {HTMLCanvasElement} lienzo @param {string} motivo «flor», «lluvia» o «luz» */
-export async function laFamilia(lienzo, motivo) {
-  const imagen = await traer(`familia-${motivo}`), M = 28;
+// 191 · 462 · Una foto del valle con su borde de papel: las tres de la familia y las de cada fecha (498).
+/** @param {HTMLCanvasElement} lienzo @param {string} cual el nombre de la foto (`foto-<cual>.webp`) */
+export async function conBorde(lienzo, cual) {
+  const imagen = await traer(cual), M = 28;
   lienzo.width = imagen.naturalWidth + 2 * M;
   lienzo.height = imagen.naturalHeight + 2 * M;
   const c = lienzo.getContext('2d');

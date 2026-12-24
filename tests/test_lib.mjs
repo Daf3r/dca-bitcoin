@@ -2283,10 +2283,11 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   const { ilustracion } = await import('../app/static/iconos.js');
   const ilu = ilustracion('montana');
   ok(/<circle cx="54"/.test(ilu) && !/style=|fill=|NaN/.test(ilu) && ilu.includes('aria-hidden="true"'), 'osos: la ilustración de la montaña lleva su osito, decorativo y en el mismo trazo');
-  // El sello de 1 BTC lleva la cabeza del oso en vez de la montañita (las tres copias del relieve); los demás, la montañita de siempre.
-  const montanitaDe = (svg) => (svg.match(/<path d="M[\d.]+ [\d.]+L/g) || []).length, osoDe = (svg) => (svg.match(/<path d="M[\d.]+ [\d.]+a/g) || []).length;
-  ok(osoDe(lacre(1e8)) === 3 && montanitaDe(lacre(1e8)) === 0 && osoDe(lacre(1e8, { grande: true })) === 3, 'osos: el lacre de 1 BTC lleva la cabeza del oso en relieve');
-  ok([1e5, 2.5e6, 1e7, 2.5e8, 1e9].every((m) => osoDe(lacre(m)) === 0 && montanitaDe(lacre(m)) === 3), 'osos: los demás lacres siguen con su montañita (también 2.5 y 10 BTC)');
+  // El sello de 1 BTC lleva la cabeza del oso en vez de la montañita: es otra celda de la foto de la cera. La cifra va encima, en relieve (sombra, filo y cara).
+  const cifras = (svg) => [...svg.matchAll(/class="lc-cifra"[^>]*>([^<]+)</g)].map((m) => m[1]);
+  ok(lacre(1e8).startsWith('<svg class="lacre con-oso"') && lacre(1e8, { grande: true }).startsWith('<svg class="lacre con-oso grande"'), 'osos: el lacre de 1 BTC lleva la cabeza del oso');
+  ok([1e5, 2.5e6, 1e7, 2.5e8, 1e9].every((m) => lacre(m).startsWith('<svg class="lacre"')), 'osos: los demás lacres siguen con su montañita (también 2.5 y 10 BTC)');
+  eq([1e5, 2.5e6, 1e8, 2.5e8].map((m) => cifras(lacre(m))), [['100k', '100k', '100k'], ['2.5M', '2.5M', '2.5M'], ['1', '1', '1'], ['2.5', '2.5', '2.5']], 'lacre: la cifra de su etapa, tres veces para el relieve');
   ok(!/NaN|undefined/.test(lacre(1e8)) && lacre(1e8).match(/<[a-z]/g).length === lacre(1e9).match(/<[a-z]/g).length, 'osos: el lacre de 1 BTC tiene los mismos nodos que los demás y sin NaN');
 }
 

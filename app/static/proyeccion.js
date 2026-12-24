@@ -40,7 +40,7 @@ export function proyectar({ n, dibujar, aumento=false, demora=6000, alSalir, sal
   const reproducir=boton('pausa','Pausa',alternar);
   const siguiente=boton('siguiente','Siguiente',()=>paso(1));
   const lupa=boton('lupa','Acercar',()=>ampliar(!zoom));
-  const postal=sala&&boton('postal','Guardar postal animada',()=>sala.guardar(actual));
+  const postal=sala&&boton('postal','Guardar postal',()=>sala.guardar(actual));
   const salir=boton('salir','Volver',cerrar);
   salir.append('Volver');
   lupa.hidden=!aumento;
@@ -112,7 +112,7 @@ export function proyectar({ n, dibujar, aumento=false, demora=6000, alSalir, sal
   }
   function movimiento(){
     animacion?.soltar();
-    animacion=actual?.postal&&raiz.dataset.efectos==='todos'?sala.animar(lienzo,actual):null;
+    animacion=actual?.postal&&raiz.dataset.efectos==='todos'?sala.animar(lienzo):null;
     if(pausa||document.hidden)animacion?.pausar(true);
   }
   function pintar(){

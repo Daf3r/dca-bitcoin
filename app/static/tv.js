@@ -73,7 +73,6 @@ export function fiestaTV(antes, despues, sats) {
   ocultarMarco(true); // una compra nueva siempre gana al marco de la historia
   const caja = $('tv-fiesta');
   caja.dataset.sello = t.sello;
-  $('tvf-dibujo').setAttribute('href', '#tvf-' + t.sello);
   $('tvf-k').textContent = t.titulo;
   $('tvf-txt').textContent = t.texto;
   $('tvf-sub').textContent = t.sub;
@@ -1082,12 +1081,12 @@ async function mantenerDespierta() {
 let ilustraciones;
 function vestirEstacion() {
   if (ilustraciones) return;
-  const url = new URL('./arte-estacion-tv.js', import.meta.url);
-  url.search = new URL(import.meta.url).search;
+  const url = new URL('./arte-estacion-tv.js', import.meta.url), avisos = new URL('./avisos-tv.webp', url);
+  url.search = avisos.search = new URL(import.meta.url).search;
+  new Image().src = avisos.href; // (498) la lámina de los avisos, lista antes de la primera compra
   ilustraciones = import(url.href).then(({ grabados }) => {
     $('tv-grabados').innerHTML = grabados;
     raiz.dataset.tvGrabados = '1';
-    if (!$('tv-fiesta').hidden) programarColocar();
   }).catch(() => { ilustraciones = null; });
 }
 

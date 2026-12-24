@@ -2922,7 +2922,7 @@ html[data-efectos="todos"] .hc-titila.tw3 { animation-duration: 8.8s; animation-
 /* (Campamento 58) La constelación por semanas: un solo vigía, invisible, recibe el toque de todo el cielo. */
 .hc-vigia { fill: transparent; cursor: pointer; }
 
-/* Campamento 13B · sellos de lacre, certificado y manta (el dibujo vive en arte-sellos.js y arte-historia.js). */
+/* Campamento 13B · sellos de lacre, certificado y manta (los sellos, al final: «Campamento 498»; el certificado, en arte-sellos.js). */
 .dh-cert-btn { margin: 0 0 14px; }
 .sellos { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: 12px 8px; margin: 0 0 14px; padding: 0; list-style: none; }
 .sello { display: grid; justify-items: center; align-content: start; gap: 2px; text-align: center; }
@@ -2930,29 +2930,6 @@ html[data-efectos="todos"] .hc-titila.tw3 { animation-duration: 8.8s; animation-
 .sello b { font-size: 0.8125rem; line-height: 1.2; }
 .sello small { font-size: 0.75rem; line-height: 1.25; color: var(--txt2); }
 .sello .sello-d { color: var(--txt); font-weight: 600; } /* (69 · 43) los días de subida, en tinta */
-/* El sello de lacre: cera bermellón (dorada desde 1 BTC), con su huella y la cifra en relieve. Colores propios en los dos temas. */
-.lacre, .certificado { --lc-0: #f0774a; --lc-1: #c8361f; --lc-2: #7d1a10; --lc-luz: #ffc3a0; --lc-osc: #4a0d06; --lc-sombra: rgb(30 6 2 / 0.4); }
-html[data-acento="oro"] :is(.lacre, .certificado) { --lc-0: #f7d36a; --lc-1: #cf9a22; --lc-2: #7a5208; --lc-luz: #fff2c4; --lc-osc: #3f2a02; }
-.lacre { display: block; overflow: visible; }
-.lc-sombra { fill: var(--lc-sombra); }
-.lc-c0 { stop-color: var(--lc-0); } .lc-c1 { stop-color: var(--lc-1); } .lc-c2 { stop-color: var(--lc-2); }
-.lc-h0 { stop-color: var(--lc-2); } .lc-h1 { stop-color: var(--lc-0); }
-.lc-a0 { stop-color: var(--lc-luz); } .lc-a1 { stop-color: var(--lc-1); } .lc-a2 { stop-color: var(--lc-osc); }
-.lc-b0 { stop-color: #fff; stop-opacity: 0.55; } .lc-b1 { stop-color: #fff; stop-opacity: 0; }
-.lc-canto-luz { fill: none; stroke: var(--lc-luz); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
-.lc-aro { fill: none; stroke-width: 3.2; }
-.lc-hondo { opacity: 0.8; }
-.lc-grab-osc { fill: none; stroke: var(--lc-osc); stroke-width: 0.7; opacity: 0.55; } .lc-grab-luz { fill: none; stroke: var(--lc-luz); stroke-width: 0.6; opacity: 0.45; }
-.lc-grano { fill: none; stroke: var(--lc-luz); stroke-width: 1.1; stroke-linecap: round; opacity: 0.5; }
-.lc-rel-osc { fill: var(--lc-osc); stroke: var(--lc-osc); opacity: 0.85; } .lc-rel-luz { fill: var(--lc-luz); stroke: var(--lc-luz); } .lc-rel { fill: var(--lc-0); stroke: var(--lc-0); }
-.lacre :is(.lc-rel-osc, .lc-rel-luz, .lc-rel) path, .certificado :is(.lc-rel-osc, .lc-rel-luz, .lc-rel) path { stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; }
-.lacre :is(.lc-rel-osc, .lc-rel-luz, .lc-rel) text, .certificado :is(.lc-rel-osc, .lc-rel-luz, .lc-rel) text { stroke: none; }
-.lc-cifra { font-family: var(--serif); font-weight: 700; letter-spacing: -0.02em; }
-.lc-unidad { font: 700 8.5px var(--sans, sans-serif); letter-spacing: 0.14em; }
-.lc-chispa { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; opacity: 0.75; }
-.lc-destello { fill: none; stroke: var(--lc-luz); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; pointer-events: none; }
-.sello .lacre { width: 56px; height: 56px; }
-
 /* En la tarjeta de celebración: el sello va a la izquierda del texto, cae y se aplasta (acompaña a una acción: también con «esenciales»). */
 .hito-cel p { position: relative; }
 .hito-cel p:has(> .hc-lacre:not(:empty)) { grid-template-columns: auto auto; column-gap: 12px; align-items: center; padding-left: 14px; text-align: left; justify-items: start; }
@@ -3092,35 +3069,10 @@ html:not([data-efectos="ninguno"]) .hp-toque.sonando { animation: hp-suena 0.42s
 .pasaporte .sello-sem { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; text-align: center; }
 .pasaporte .sello-sem b { font-size: 0.75rem; line-height: 1.2; color: var(--txt); }
 .pasaporte .sello-sem small { font-size: 0.75rem; line-height: 1.25; color: var(--txt2); }
-.pasaporte .sello-sem-ico { width: 68px; height: 68px; }
+.pasaporte .sello-sem-ico { width: 78px; height: 78px; }
 .dh-pas-txt { margin: 0 0 10px; font-size: 0.875rem; color: var(--txt2); }
 #dh-pas-mas { margin: 0 0 14px; }
 
-/* El sello: tinta por estación (más clara en el tema oscuro, más honda en el claro: siempre ≥ 3:1 sobre el papel y sobre las tarjetas). */
-.sello-sem-ico { --ss-t: #95aaf0; display: block; overflow: visible; }
-.sello-sem-ico.ss-t1 { --ss-t: #86c49c; } .sello-sem-ico.ss-t2 { --ss-t: #e8a06a; } .sello-sem-ico.ss-t3 { --ss-t: #ec90a3; }
-:root[data-tema="claro"] .sello-sem-ico { --ss-t: #2c3f8f; }
-:root[data-tema="claro"] .sello-sem-ico.ss-t1 { --ss-t: #2c5e3d; } :root[data-tema="claro"] .sello-sem-ico.ss-t2 { --ss-t: #94441a; } :root[data-tema="claro"] .sello-sem-ico.ss-t3 { --ss-t: #7d1f38; }
-.ss-tinta { opacity: 0.92; }
-.ss-aro { fill: none; stroke: var(--ss-t); stroke-width: 2.4; }
-.ss-aro2 { fill: none; stroke: var(--ss-t); stroke-width: 0.9; }
-.ss-eco { fill: none; stroke: var(--ss-t); stroke-width: 0.6; opacity: 0.35; }
-.ss-micro { fill: var(--ss-t); font: 700 4.1px var(--sans, sans-serif); letter-spacing: 0.04em; }
-.ss-aire { fill:#b2d7e6; }
-.ss-t1 .ss-aire { fill:#abdbc0; }
-.ss-t2 .ss-aire { fill:#ffd89f; }
-.ss-t3 .ss-aire { fill:#f5b6a4; }
-.ss-sol { fill:#fff1a3; }
-.ss-lejos { fill:#609393; }
-.ss-monte { fill:#365476; }
-.ss-vertiente { fill:#387078; }
-.ss-nieve { fill:#fff8df; }
-.ss-pinar { fill:#0f4042; }
-.ss-senda { fill: none; stroke: #fffbd9; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.1 1.6; }
-.ss-yo { fill:#f67529; stroke:#fff1b6; stroke-width:.9; }
-.ss-num { fill:#132f46; font: 700 6.2px var(--sans, sans-serif); letter-spacing: 0.02em; }
-.ss-extra { fill:#933718; }
-.ss-golpe { fill: none; stroke: var(--ss-t); stroke-width: 1.4; opacity: 0; transform-box: fill-box; transform-origin: center; pointer-events: none; }
 /* El sello recién nacido se estampa: cae grande, se aplasta y rebota un poco (también con «esenciales»: acompaña a tu compra). */
 html:not([data-efectos="ninguno"]) .sello-sem-ico.nuevo { animation: ss-estampa calc(var(--t-gesto) * 0.5625) cubic-bezier(0.3, 0, 0.3, 1) 0.5s both; }
 html:not([data-efectos="ninguno"]) .sello-sem-ico.nuevo .ss-golpe { animation: ss-golpe calc(var(--t-gesto) * 0.625) var(--t-sale) 0.9s both; }
@@ -3375,10 +3327,6 @@ html[data-pestanas] .indice { display: none; }
 .historia-pg[hidden] { display: none; }
 
 /* ================================================================ Campamento 15A · el Diario, las cartas y los mensajes */
-/* La paleta de la cera es la del lacre (bermellón; dorada desde 1 BTC): la comparten el sobre, el sello pequeño del mensaje y el botón «Sellar». */
-:is(.carta-ico, .m-mensaje, #cap-sellar) { --lc-0: #f0774a; --lc-1: #c8361f; --lc-2: #7d1a10; --lc-luz: #ffc3a0; --lc-osc: #4a0d06; --lc-sombra: rgb(30 6 2 / 0.4); }
-html[data-acento="oro"] :is(.carta-ico, .m-mensaje, #cap-sellar) { --lc-0: #f7d36a; --lc-1: #cf9a22; --lc-2: #7a5208; --lc-luz: #fff2c4; --lc-osc: #3f2a02; }
-
 /* --- El Diario del Libro: una portada de periódico. Papel tintado en oscuro, papel de periódico crema en claro; la tinta es la del texto
    (así hereda el alto contraste). Filetes finos, cabecera con carácter (Fraunces) y nada de letra diminuta: el cuerpo va a 1rem o más. */
 .diario {
@@ -3473,61 +3421,6 @@ html[data-letra="muy-grande"] .cap-item { grid-template-columns: 72px minmax(0, 
   html[data-letra="muy-grande"] .cap-item { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
   html[data-letra="muy-grande"] .cap-arte { width: 84px; }
 }
-
-/* El sobre (arte-sellos.js: cartaSellada / cartaAbierta): papel propio y cálido, igual en los dos temas; la cera, la del lacre. */
-.carta-ico {
-  --ca-p0: #f5e7c9; --ca-p1: #d9c095; --ca-pb: #ead6af; --ca-pa: #e9d4ab; --ca-pl: #b99b6b; --ca-dentro: #8a704c;
-  --ca-hoja: #fffaf0; --ca-tinta: #6f5c45; --ca-canto: #6e5230; --ca-filo: #fff8e8; --ca-sombra: rgb(0 0 0 / 0.32);
-}
-:root[data-tema="claro"] .carta-ico { --ca-sombra: rgb(110 70 30 / 0.2); }
-.ca-sombra { fill: var(--ca-sombra); }
-.ca-papel { fill: var(--ca-p0); }
-.ca-solapa-i { fill: var(--ca-p1); }
-.ca-solapa-d { fill: var(--ca-p0); }
-.ca-solapa-b { fill: var(--ca-pb); }
-.ca-solapa-a { fill: var(--ca-pa); }
-.ca-solapa-abierta { fill: var(--ca-p1); }
-.ca-pliegue { fill: var(--ca-pl); opacity: 0.85; }
-.ca-dentro { fill: var(--ca-dentro); }
-.ca-filo { fill: none; stroke: var(--ca-filo); stroke-width: 0.8; stroke-linecap: round; opacity: 0.9; }
-.ca-canto { fill: none; stroke: var(--ca-canto); stroke-width: 0.8; stroke-linejoin: round; opacity: 0.55; }
-.ca-hoja { fill: var(--ca-hoja); stroke: var(--ca-canto); stroke-width: 0.5; stroke-opacity: 0.4; }
-.ca-renglon { fill: none; stroke: var(--ca-tinta); stroke-width: 1.3; stroke-linecap: round; opacity: 0.5; }
-.ca-firma { fill: none; stroke: var(--ca-tinta); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
-.ca-cera-c { fill: var(--lc-1); }
-.ca-cera-luz { fill: none; stroke: var(--lc-0); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.ca-hondo { fill: var(--lc-2); opacity: 0.45; }
-.ca-aro { fill: none; stroke: var(--lc-luz); stroke-width: 0.9; stroke-dasharray: 30 70; stroke-dashoffset: -70; opacity: 0.8; }
-.carta-ico :is(.lc-rel-osc, .lc-rel-luz, .lc-rel) { stroke-width: 0.9; stroke-linejoin: round; stroke-linecap: round; }
-.ca-brillo { fill: #fff; opacity: 0.5; }
-.ca-aro-roto { fill: none; stroke: var(--lc-2); stroke-width: 1.1; stroke-linecap: round; opacity: 0.6; }
-.ca-borde-solapa { fill: none; stroke: var(--ca-canto); stroke-width: 0.7; stroke-linejoin: round; opacity: 0.4; }
-.ca-rotura { fill: none; stroke: var(--lc-luz); stroke-width: 0.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
-.ca-destello { fill: none; stroke: var(--lc-luz); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
-.ca-migas { fill: none; stroke: var(--lc-1); stroke-width: 2.6; stroke-linecap: round; opacity: 0; transform-box: view-box; transform-origin: 48px 59px; }
-/* Abrir la carta (solo la primera lectura; acompaña a una acción, así que también con «esenciales»): el lacre tiembla, se parte en dos
-   mitades que se separan, salta un destello con migas de cera y la carta asoma del sobre. */
-html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-mitad { transform-box: fill-box; transform-origin: 50% 50%; }
-html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-mitad-i { animation: ca-parte-i 0.75s cubic-bezier(0.3, 0, 0.2, 1) 0.2s both; }
-html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-mitad-d { animation: ca-parte-d 0.75s cubic-bezier(0.3, 0, 0.2, 1) 0.2s both; }
-html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-destello { animation: ca-destello 0.6s ease-out 0.5s both; }
-html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-migas { animation: ca-migas 0.7s ease-out 0.5s both; }
-html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-carta { animation: ca-asoma 0.8s var(--resorte) 0.75s both; }
-@keyframes ca-parte-i {
-  0% { transform: translate(4.6px, -1.4px) rotate(17deg); }
-  22% { transform: translate(4.6px, -1.4px) rotate(14deg); }
-  36% { transform: translate(4.6px, -1.4px) rotate(19deg); }
-  100% { transform: none; }
-}
-@keyframes ca-parte-d {
-  0% { transform: translate(-4.8px, -2.4px) rotate(-14deg); }
-  22% { transform: translate(-4.8px, -2.4px) rotate(-11deg); }
-  36% { transform: translate(-4.8px, -2.4px) rotate(-16deg); }
-  100% { transform: none; }
-}
-@keyframes ca-destello { 0% { opacity: 0.9; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1.7); } }
-@keyframes ca-migas { 0% { opacity: 1; transform: scale(0.35); } 70% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
-@keyframes ca-asoma { 0% { transform: translateY(16px); } 100% { transform: none; } }
 
 /* 412 · El sobre se abre sobre la sierra. El matasellos y el cierre
    se quedan al alcance de la mano aunque la carta ocupe varias pantallas. */
@@ -3662,7 +3555,7 @@ html[data-contraste="alto"] .d-carta .carta-de { color: #3d2412; }
 }
 /* «Sellar la carta» lleva una gota de cera: el gesto es sellar. */
 #cap-sellar { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
-#cap-sellar::before { content: ""; flex: none; width: 16px; height: 16px; border-radius: 50% 46% 52% 48%; background: radial-gradient(circle at 64% 34%, var(--lc-luz) 0 12%, var(--lc-0) 24%, var(--lc-1) 58%, var(--lc-2)); box-shadow: 0 1px 0 rgb(0 0 0 / 0.25); }
+#cap-sellar::before { content: ""; flex: none; width: 22px; height: 22px; margin-block: -3px; background: url("lacres.webp") 100% 0 / 400% 100% no-repeat; }
 
 /* Mensaje de la bandera. El sello sustituye la cita antes de llegar. */
 .m-tarjeta .m-mensaje { position: relative; margin: 10px 0 8px; padding: 8px 12px 8px 14px; border-left: 3px solid var(--naranja); border-radius: 0 10px 10px 0; background: color-mix(in srgb, var(--naranja) 9%, transparent); color: var(--txt); font: italic 400 1.0625rem/1.45 var(--serif); }
@@ -3670,9 +3563,7 @@ html[data-contraste="alto"] .d-carta .carta-de { color: #3d2412; }
 .m-tarjeta .m-mensaje:not([data-sellado="1"])::after { content: "»"; }
 .m-tarjeta .m-mensaje[data-sellado="1"] { padding: 8px 10px 8px 38px; border: 1px dashed var(--s3); border-radius: 12px; background: none; color: var(--txt2); font: 600 0.9375rem/1.4 var(--sans); }
 .m-tarjeta .m-mensaje[data-sellado="1"]::before {
-  content: ""; position: absolute; left: 10px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 52% 46% 50% 48%;
-  background: radial-gradient(circle at 50% 50%, transparent 0 34%, rgb(0 0 0 / 0.18) 36% 44%, transparent 46%), radial-gradient(circle at 64% 32%, var(--lc-luz) 0 10%, var(--lc-0) 22%, var(--lc-1) 58%, var(--lc-2));
-  box-shadow: 1px 1.5px 0 var(--lc-sombra);
+  content: ""; position: absolute; left: 8px; top: 50%; width: 24px; height: 24px; margin-top: -12px; background: url("lacres.webp") 100% 0 / 400% 100% no-repeat;
 }
 .m-tarjeta-escribir {
   min-height: var(--toque); margin: 0 6px 0 0; padding: 0 14px; border: 1.5px solid var(--s3); border-radius: 999px; background: var(--s1);
@@ -3689,21 +3580,6 @@ html[data-contraste="alto"] .d-carta .carta-de { color: #3d2412; }
 :is(.d-capsula, .d-mensaje) .d-bot button { padding: 0 15px; }
 
 /* ================================================================ Campamento 15B · piedritas, farol de cumpleaños, luciérnagas y la tele */
-/* --- La piedra (arte.js: piedrita/apacheta). Tonos propios de piedra de río (iguales en los dos temas: es un objeto, no la interfaz),
-   con su cara al sol arriba a la derecha, su cara en sombra y una veta de cuarzo. */
-.pie-svg { display: block; width: 100%; height: 100%; overflow: visible;
-  --pi-c: #b39274; --pi-l: #e4cba9; --pi-s: #6b513d; --pi-o: #3b2a1d; --pi-v: #fbf3e4; --pi-f: #fff6e6; --pi-suelo: rgb(20 10 4 / 0.32); }
-.pi-t1 { --pi-c: #9d9890; --pi-l: #d3cdc2; --pi-s: #5b5650; }
-.pi-t2 { --pi-c: #b3826a; --pi-l: #e0b9a1; --pi-s: #6a4434; }
-.pi-cuerpo { fill: var(--pi-c); }
-.pi-luz { fill: var(--pi-l); opacity: 0.85; }
-.pi-som { fill: var(--pi-s); opacity: 0.55; }
-.pi-veta { fill: none; stroke: var(--pi-v); stroke-width: 1.1; stroke-linecap: round; opacity: 0.85; }
-.pi-filo { fill: none; stroke: var(--pi-f); stroke-width: 0.7; stroke-linecap: round; opacity: 0.8; }
-.pi-borde { fill: none; stroke: var(--pi-o); stroke-width: 0.8; stroke-linejoin: round; opacity: 0.75; }
-.pi-suelo { fill: var(--pi-suelo); }
-:root[data-tema="claro"] .pie-svg { --pi-suelo: rgb(90 55 20 / 0.22); }
-
 /* --- En la lista: «Dejar una piedrita». Una píldora de 48 px con la piedra en un hueco redondo. Sin dejar: contorno discreto y la
    piedra gris; dejada: relleno cálido, borde naranja, la piedra con su color y una palomita (no depende solo del color: cambia el
    texto, el borde y aparece la marca). */
@@ -3713,8 +3589,8 @@ html[data-contraste="alto"] .d-carta .carta-de { color: #3d2412; }
   font: 600 0.9375rem/1.25 var(--sans); text-align: left; cursor: pointer; touch-action: manipulation;
 }
 .f-pie-b .f-pie-ico { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--s2); }
-.f-pie-b .pie-svg { width: 28px; height: 28px; }
-.f-pie-b[aria-pressed="false"] .pie-svg { --pi-c: #8f8a84; --pi-l: #bdb7ae; --pi-s: #57524d; --pi-v: #d9d4cc; }
+.f-pie-b .piedras { width: 32px; height: 32px; }
+.f-pie-b[aria-pressed="false"] .piedras { filter: grayscale(1); opacity: .8; }
 .f-pie-b[aria-pressed="true"] { border: 2px solid var(--naranja); padding-left: 5px; background: color-mix(in srgb, var(--naranja) 15%, var(--s1)); }
 .f-pie-b[aria-pressed="true"] .f-pie-ico { background: color-mix(in srgb, var(--naranja) 26%, var(--s1)); }
 /* La palomita: un círculo naranja con la marca hecha de dos bordes. */
@@ -3732,8 +3608,8 @@ html[data-contraste="alto"] .d-carta .carta-de { color: #3d2412; }
 @media (hover: hover) and (pointer: fine) { .f-pie-b:hover { border-color: var(--naranja); } }
 /* Al dejarla (el botón recibe el foco tras el toque; con el teclado no se repite al tabular): la piedra cae, rebota y se asienta, y la
    palomita aparece. Acompaña a una acción: también con «esenciales». */
-.f-pie-b .pi-una { transform-box: fill-box; transform-origin: 50% 100%; }
-html:not([data-efectos="ninguno"]) .f-pie-b[aria-pressed="true"]:is(:focus:not(:focus-visible), .recien) .pi-una { animation: pie-cae 0.62s cubic-bezier(0.3, 0, 0.25, 1) both; }
+.f-pie-b .piedras { transform-origin: 50% 100%; }
+html:not([data-efectos="ninguno"]) .f-pie-b[aria-pressed="true"]:is(:focus:not(:focus-visible), .recien) .piedras { animation: pie-cae 0.62s cubic-bezier(0.3, 0, 0.25, 1) both; }
 html:not([data-efectos="ninguno"]) .f-pie-b[aria-pressed="true"]:is(:focus:not(:focus-visible), .recien) .f-pie-ico::after,
 html:not([data-efectos="ninguno"]) .f-pie-b[aria-pressed="true"]:is(:focus:not(:focus-visible), .recien) .f-pie-ico::before { animation: pie-marca 0.32s var(--resorte) 0.45s both; }
 @keyframes pie-cae {
@@ -3754,7 +3630,7 @@ html[data-contraste="alto"] .f-pie-b[aria-pressed="true"] { border-color: var(--
 .pie-ultima { display: flex; gap: 12px; align-items: center; margin: 0; padding: 12px 16px; border-radius: 16px; background-color: var(--s1); border: 1px solid var(--s3); color: var(--txt); font-size: 0.9375rem; line-height: 1.4; }
 .pie-ultima[hidden] { display: none; }
 .pie-ultima .pie-ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--s2); box-shadow: inset 0 1px 0 var(--filo); }
-.pie-ultima .pie-svg { width: 30px; height: 30px; }
+.pie-ultima .piedras { width: 34px; height: 34px; }
 .cuerpo[data-pestana="resumen"] .pie-ultima { padding: 14px 18px; border-radius: 20px; font-size: 1.0625rem; }
 @media (min-width: 1100px) { .pie-ultima { align-self: start; } }
 
@@ -3929,7 +3805,10 @@ html[data-tv] .tv-fiesta.grande {
   background: linear-gradient(125deg, #764429, #452639 55%, #281e33);
   border-color: #ffd679; box-shadow: inset 0 1px 0 #ffe99b66, 0 0 0 .38em #ffbe4826, 0 .4em 1.6em #1a162964;
 }
-.tvf-sello { width: min(7.1em, 10.4vw); height: auto; grid-area: 1 / 1 / 4 / 2; align-self: center; transform-origin: 50% 86%; }
+/* (498) El cartero con la carta, el guía con la bandera de la etapa o el oso con la medalla del hito: valle3d/sellos.json (tvf-…). */
+.tvf-sello { width: min(7.4em, 10.8vw); aspect-ratio: 288 / 276; grid-area: 1 / 1 / 4 / 2; align-self: center; transform-origin: 50% 86%; background: url("avisos-tv.webp") 0 0 / 300% 100% no-repeat; }
+.tv-fiesta[data-sello="bandera"] .tvf-sello { background-position-x: 50%; }
+.tv-fiesta[data-sello="medalla"] .tvf-sello { background-position-x: 100%; }
 html[data-tv] .tv-fiesta > :is(small, b, #tvf-sub) { grid-column: 2; }
 html[data-tv] .tv-fiesta small {
   align-self: end; color: #8defcf; font: 750 .98rem/1.25 var(--sans);
@@ -3943,7 +3822,6 @@ html[data-tv] .tv-fiesta b {
 html[data-tv] .tv-fiesta #tvf-sub { align-self: start; font: 550 1.15rem/1.26 var(--sans); color: #e2f1eb; }
 html[data-tv] .tv-fiesta.grande b { font-size: 3.55rem; color: #ffe6a2; }
 html[data-tv] .tv-fiesta.grande #tvf-sub { color: #fff6e6; }
-html[data-tv]:not([data-tv-grabados]) .tvf-sello { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   html[data-tv]:not([data-efectos="ninguno"]) .tv-fiesta.va .tvf-sello { animation: tvf-saluda .92s ease-out .22s both; }
 }
@@ -4228,9 +4106,7 @@ html[data-contraste="alto"] .cp-papel { --cp-tinta: #17100a; --cp-tinta2: #3d322
 .cp-etq li { padding: 1px 9px; border: 1px solid var(--cp-linea); border-radius: 999px; font-size: 0.8125rem; color: var(--cp-tinta2); overflow-wrap: anywhere; }
 .cp-sello { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1.5px dashed var(--cp-linea); }
 .cp-sello-ico { flex: none; }
-.cp-sello .sello-sem-ico { width: 60px; height: 60px; --ss-t: #2c3f8f; }
-.cp-sello .sello-sem-ico.ss-t1 { --ss-t: #2c5e3d; } .cp-sello .sello-sem-ico.ss-t2 { --ss-t: #94441a; } .cp-sello .sello-sem-ico.ss-t3 { --ss-t: #7d1f38; }
-.cp-sello .ss-extra { fill: var(--cp-acento); }
+.cp-sello .sello-sem-ico { width: 60px; height: 60px; }
 .d-comp .cp-papel .cp-sello p { display: grid; gap: 1px; min-width: 0; font-size: 0.875rem; color: var(--cp-tinta2); }
 .cp-sello p b { color: var(--cp-tinta); font-weight: 650; }
 .cp-tx { display: grid; gap: 2px; padding: 10px 0 2px; border-top: 1.5px dashed var(--cp-linea); font-size: 0.875rem; }
@@ -4245,7 +4121,7 @@ html[data-contraste="alto"] .cp-papel { --cp-tinta: #17100a; --cp-tinta2: #3d322
 .cp-enlace:focus-visible { outline: 2px solid var(--cp-tinta); outline-offset: 2px; border-radius: 4px; }
 .cp-enlace .ico { width: 1em; height: 1em; }
 .d-comp .cp-papel .cp-pie { display: flex; align-items: center; gap: 8px; padding: 8px 0 2px; border-top: 1.5px dashed var(--cp-linea); font-size: 0.875rem; color: var(--cp-tinta2); }
-.cp-pie-ico svg { display: block; width: 26px; height: auto; }
+.cp-pie-ico svg { width: 34px; height: 34px; }
 .d-comp .cp-papel .cp-aviso { min-height: 1.4em; font-size: 0.8125rem; font-weight: 600; color: var(--cp-acento); text-align: center; }
 .cp-aviso:empty { display: none; }
 .d-comp .d-bot #cp-editar { margin-right: auto; }
@@ -4308,12 +4184,9 @@ html:not([data-efectos="ninguno"]) .dia-oir[aria-pressed="true"] .ico { animatio
 .d-firmas[open] { display:grid; grid-template-rows:minmax(0,1fr) auto; gap:10px; }
 .fi-hojas { min-width:0; overflow:auto; overscroll-behavior:contain; border-radius:12px; scrollbar-width:thin; }
 #fi-vista {
-  position:relative; border-radius:11px 11px 0 0; margin:calc(-1 * var(--orla)) calc(-1 * var(--orla)) 9px;
-  overflow:hidden;
+  position:relative; border-radius:11px 11px 0 0; margin:calc(-1 * var(--orla)) calc(-1 * var(--orla)) 9px; background-color:#35553f; overflow:hidden;
 }
-#fi-vista { aspect-ratio:400/88; background-color:#5a5f86; }
-#fi-vista .vl { background-position:50% 72%; }
-#fi-vista .oso-ilu { position:absolute; z-index:9; bottom:5%; left:7%; width:16%; height:88%; }
+#fi-vista .foto { width:100%; }
 .fi-papel {
   --fi-papel: #fbf5e6; --fi-tinta: #2a2018; --fi-tinta2: #5e5142; --fi-linea: #cdbd98; --fi-acento: #8a3f00;
   margin:0 0 12px; padding:var(--orla) var(--orla) 8px; border-radius:12px; color:var(--fi-tinta); background-color:var(--fi-papel);
@@ -8521,7 +8394,7 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
   color: var(--txt2); margin: 5px 0; font-size: 0.9rem; line-height: 1.4;
 }
 .an-flor { display: flex; align-items: center; gap: 15px; padding: 4px 0; }
-.an-flor svg { width: clamp(46px, 7vw, 66px); flex: none; transform: rotate(-7deg); }
+.an-flor svg { width: clamp(58px, 8vw, 78px); flex: none; margin: -6px 0; transform: rotate(-5deg); }
 #an-participacion { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 #an-participacion:not(:empty) { margin-top: 12px; }
 #an-participacion > span { color: var(--txt); font-size: .94rem; font-weight: 560; }
@@ -8553,7 +8426,7 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
 #an-inicio { display: flex; gap: 6px 18px; justify-content: space-between; flex-wrap: wrap; align-items: baseline; }
 #an-inicio strong { color: var(--txt); }
 #an-nota { display: flex; gap: 12px; align-items: center; margin-top: 18px; font-size: .83rem; }
-#an-nota svg { flex: none; width: 46px; height: 46px; transform: rotate(15deg); color: var(--naranja-txt); }
+#an-nota svg { flex: none; width: 54px; height: 54px; transform: rotate(15deg); }
 .an-tabla tbody th i { display: inline-block; width: 36%; height: 6px; float: right; margin-top: .42em; border-radius: 5px; background: linear-gradient(90deg, #3c9382 var(--mes), var(--s3) var(--mes)); }
 .an-tabla .an-max th i { background: #d27a3e; }
 @media (hover:hover) {
@@ -8570,12 +8443,7 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
   container-type: inline-size; --tinta: #134449; --dorado: #ffde94;
 }
 .an-paisaje { position: relative; padding-bottom: 2.15rem; background: #103e44; }
-#an-relieve {
-  position: relative; height: clamp(145px, 28cqi, 210px);
-  background: radial-gradient(circle at 83% 24%, #fff6cf 0 17px, #ffdf92a8 18px 25px, transparent 26px),
-    linear-gradient(174deg, #ea8373, #ffc783 33%, #ffe595 51%, #ef8969 73%);
-}
-#an-relieve svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+#an-relieve { position: relative; height: clamp(170px, 32cqi, 252px); overflow: hidden; }
 #an-cumbres { position: absolute; inset: 0 0 2.15rem; display: flex; }
 #an-cumbres button {
   position: relative; flex: 1 1 0; min-width: 0; min-height: 0; height: 100%; padding: 0; margin: 0;
@@ -8621,7 +8489,6 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
   #an-lectura :is(strong,b) { width: 100%; }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"] #an-relieve[data-visible] .an-nube { animation: po-cielo 18s ease-in-out infinite alternate; }
   html[data-efectos="todos"] #an-arbol[data-visible] .an-petalo { animation: an-flor 7.6s linear infinite; }
   html[data-efectos="todos"] #an-arbol[data-visible] .an-petalo-d { animation-delay: -3.2s; animation-duration: 9s; }
   html[data-efectos="todos"] #an-cumbres i { transition: width .26s, height .26s, box-shadow .26s; }
@@ -10120,7 +9987,6 @@ html[data-escena-fuera] .huella-tiempo *, .escena[data-desliza] .huella-tiempo *
 }
 #ca-lista button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--naranja-txt); }
 #ca-lista button[aria-current]::after { content: ""; position: absolute; width: 6px; height: 6px; top: 7px; right: 7px; background: var(--naranja-txt); border-radius: 50%; }
-#ca-lista svg { width: min(46px, 85%); height: auto; }
 #ca-lista button:hover { background: var(--s3); }
 .agua-cohetes { display: none; opacity: .8; }
 html[data-cohetes] .agua-cohetes { display: inline; }
@@ -12069,7 +11935,6 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 .d-comp .cp-pista { background:#16575a2b; height:5px; }
 .d-comp .cp-pista::before,.d-comp .cp-despues { background:#146555; }
 .d-comp .cp-antes { border-color:#146555; }
-.cp-sello-ico { padding:3px; border-radius:50%; background:#fff9e9; box-shadow:0 1px 3px #7a451f27; }
 .d-comp .cp-aviso:empty { display:none; }
 @media(max-width:359px) {
   .d-comp .cp-papel { --cp-margen:12px; }
@@ -12262,13 +12127,8 @@ html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { d
 #pas-postal { position:relative; background:#13273c; }
 #pas-postal > svg:first-child { display:block; width:100%; }
 #pas-postal .sello-sem-ico {
-  position:absolute; width:24%; height:auto; right:5%; bottom:-18%; border-radius:50%;
-  background:#fff1d7; box-shadow:0 4px 12px #03172733; border:3px solid #ffe7bb;
+  position:absolute; width:26%; height:auto; right:5%; bottom:-14%;
 }
-#pas-postal .sello-sem-ico.ss-t0 { --ss-t:#253c7a; }
-#pas-postal .sello-sem-ico.ss-t1 { --ss-t:#17583e; }
-#pas-postal .sello-sem-ico.ss-t2 { --ss-t:#914009; }
-#pas-postal .sello-sem-ico.ss-t3 { --ss-t:#7d1f38; }
 #pas-info { padding:clamp(14px,4vw,22px); }
 #pas-numero { display:block; padding-right:26%; font:710 .8rem var(--sans); letter-spacing:.045em; text-transform:uppercase; color:var(--naranja-txt); }
 #pas-fecha { margin:10px 0 0; font:580 clamp(1.36rem,5vw,1.9rem)/1.1 var(--serif); }
@@ -12779,10 +12639,10 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
   .hito-cel.hito-red b { font-size:1rem; }
   .hito-cel.hito-red .hc-sub { grid-column:3; font-size:.75rem; }
 }
-.fi-cuatro, .fi-luna { opacity:.2; }
+.fi-luna { opacity:.2; }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"] .hito-cel.va .fi-medalla { animation: fi-acuna 950ms ease-out both; }
-  html[data-efectos="todos"] :is(.hito-cel.va .fi-cuatro,.fiesta-eclipse .fi-luna) { animation: fi-partir 2.4s ease-in-out both; }
+  html[data-efectos="todos"] .fiesta-eclipse .fi-luna { animation: fi-partir 2.4s ease-in-out both; }
   html[data-efectos="todos"] .montana .fiesta-eclipse { animation: fi-ocaso 3.8s ease-in-out both; }
 }
 @keyframes fi-acuna { from { opacity:0; transform:translateY(-12px) rotate(-25deg) scale(.64) } 70% { transform:rotate(6deg) scale(1.04) } }
@@ -14503,7 +14363,6 @@ html[data-contraste=alto] :is(#l-buscar,#l-filtros,#l-chips button,#l-mas-c inpu
 #d-comp .cp-sats::after { right:calc(-1 * var(--cp-margen)); border-radius:7px 0 0 7px; }
 #d-comp .cp-alt { background:linear-gradient(135deg,#fff9e685,#eee8c23d),#28696821; border:1px solid #a879413d; }
 #d-comp .cp-despues { box-shadow:0 0 0 2px var(--cp-papel),0 0 0 3px #aa7313; }
-#d-comp .cp-sello-ico { transform:rotate(-7deg); box-shadow:0 2px 4px #74321538,inset 0 0 0 1px #aa692840; }
 
 /* 399 · El acceso es una ilustración pública. Las luces marcan el camino
    completo, sin consultar el libro ni dibujar un avance personal. */
@@ -15923,7 +15782,6 @@ html[data-portada3d][data-efectos="todos"] .pag-login .escena::before { animatio
   #ca-pasos button:focus-visible { outline-color: var(--txt); }
   #ca-indice { display: flex; flex-direction: column; min-height: 0; }
   #ca-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(74px, 1fr); flex: 1; gap: 9px; }
-  #ca-lista svg { width: 44px; }
   #ca-lista button { font-size: .875rem; }
 }
 
@@ -16849,7 +16707,7 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 #dh-medallas .med-abrir:focus-visible { outline-color: #ffc061; }
 .vi-cajon { padding: 12px clamp(10px, 1.6vw, 22px) 14px; border-radius: 10px; background: linear-gradient(180deg, #dcc7a0, #f3e6c9 16%, #efe0c0); color: #33210f; box-shadow: inset 0 8px 12px -6px #6b451f, inset 0 0 0 2px #3a2012; }
 .vi-cajon .sellos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.4rem), 1fr)); margin: 0; }
-.vi-cajon .sello .lacre { width: 64px; height: 64px; }
+.vi-cajon .sello .lacre { width: 76px; height: 76px; }
 .vi-cajon .sello b { font-size: .9375rem; }
 .vi-cajon .sello small { font-size: .8125rem; color: #5a4226; }
 .vi-cajon .sello .sello-d { color: #33210f; }
@@ -17720,5 +17578,98 @@ html:is([data-letra="grande"], [data-letra="muy-grande"]) #dh-objeto[data-arte="
 .dv-voz { font: 760 14px var(--sans, system-ui, sans-serif); }
 .dv-musica .dh-notas { opacity: 1; }
 .rio-canto :is(use, .rio-apoyo) { pointer-events: none; }
+/* ================================================================ Campamento 498 · los sellos, el anuario y el calendario, en 3D
+   Cada objeto es una celda de su lámina (valle3d/sellos.json, valle3d/fotos-sellos.py). Encima, en SVG, solo lo que cambia con el libro.
+   ================================================================ */
+:where(.lacre, .sello-sem-ico, .carta-ico, .recuerdo, .piedras, .an-brota, #ca-lista svg) { display: block; background: 0 0 / 100% 100% no-repeat; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+/* La cera: roja, dorada desde 1 BTC, la del oso (1 BTC) y la de la huella. La cifra lleva su sombra, su filo de luz y su cara. */
+.lacre { overflow: visible; background-image: url("lacres.webp"); background-size: 400% 100%; }
+html[data-acento="oro"] .lacre { background-position-x: 33.333%; }
+html .lacre.con-oso { background-position-x: 66.667%; }
+html .lacre.de-huella { background-position-x: 100%; }
+.lacre, .c-sello { --lc-cara: #ffe4d6; --lc-luz: #ff9c86; --lc-osc: #6d0f0b; }
+html[data-acento="oro"] .lacre, .lacre.con-oso, .c-sello.oro { --lc-cara: #fff7dc; --lc-luz: #ffe08a; --lc-osc: #7d4300; }
+.lc-rel-osc { fill: var(--lc-osc); } .lc-rel-luz { fill: var(--lc-luz); } .lc-rel { fill: var(--lc-cara); }
+.lc-cifra { font-family: var(--serif); font-weight: 750; letter-spacing: -0.02em; }
+.lc-unidad { font: 800 10px var(--sans); letter-spacing: 0.1em; }
+.lc-destello { fill: none; stroke: #ffd9a8; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; pointer-events: none; }
+.sello .lacre { width: 66px; height: 66px; }
+/* La insignia de cada semana: el esmalte cambia con la estación. */
+.sello-sem-ico { --ss-t: #4b63d6; overflow: visible; background-image: url("semanas.webp"); background-size: 500% 100%; }
+.sello-sem-ico.ss-t1 { --ss-t: #3fa35f; background-position-x: 25%; } .sello-sem-ico.ss-t2 { --ss-t: #ee7a34; background-position-x: 50%; } .sello-sem-ico.ss-t3 { --ss-t: #bb3350; background-position-x: 75%; }
+.ss-g0 { rotate: -11deg; } .ss-g1 { rotate: -6deg; } .ss-g3 { rotate: 6deg; } .ss-g4 { rotate: 11deg; }
+.ss-micro { fill: #fff8e4; font: 750 4.4px var(--sans); letter-spacing: 0.02em; }
+.ss-yo-luz { fill: #fff3c4; opacity: .55; } .ss-yo { fill: #ff7a1f; stroke: #fff6da; stroke-width: .9; }
+.ss-num { fill: #fff8e4; font: 750 6px var(--sans); }
+.ss-golpe { fill: none; stroke: var(--ss-t); stroke-width: 1.4; opacity: 0; transform-box: fill-box; transform-origin: center; pointer-events: none; }
+/* Las cartas: cerrada (con montañita si se abre con una etapa; con estrella si se abre en una fecha) y abierta. */
+.carta-ico { background-image: url("cartas.webp"); background-size: 300% 100%; }
+.carta-ico.de-fecha { background-position-x: 50%; } .carta-ico.abierta { background-position-x: 100%; }
+/* La primera lectura, por capas: la hoja sube entre el fondo y el frente del sobre, y la cera se parte. Con «ninguno», ya abierta. */
+.carta-ico.abriendo { position: relative; aspect-ratio: 112 / 98; background: none; }
+.carta-ico.abriendo i { position: absolute; inset: 0; background: url("carta-abre.webp") 0 0 / 500% 100% no-repeat; }
+.carta-ico.abriendo .ca-carta { background-position-x: 25%; } .carta-ico.abriendo .ca-frente { background-position-x: 50%; }
+.carta-ico.abriendo .ca-mitad-i { background-position-x: 75%; } .carta-ico.abriendo .ca-mitad-d { background-position-x: 100%; }
+.carta-ico.abriendo .ca-mitad { transform-origin: 50% 64%; }
+.carta-ico.abriendo .ca-destello { inset: 49% 36% auto; aspect-ratio: 1; border: 2px solid #ffd9a8; border-radius: 50%; background: none; opacity: 0; }
+html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-mitad-i { animation: ca-parte-i 0.75s cubic-bezier(0.3, 0, 0.2, 1) 0.2s both; }
+html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-mitad-d { animation: ca-parte-d 0.75s cubic-bezier(0.3, 0, 0.2, 1) 0.2s both; }
+html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-destello { animation: ca-destello 0.6s ease-out 0.5s both; }
+html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-carta { animation: ca-asoma 0.8s var(--resorte) 0.75s both; }
+@keyframes ca-parte-i { 0%, 22% { transform: translateX(3.5%) rotate(9deg); } 36% { transform: translateX(3.5%) rotate(12deg); } 100% { transform: none; } }
+@keyframes ca-parte-d { 0%, 22% { transform: translateX(-3.5%) rotate(-9deg); } 36% { transform: translateX(-3.5%) rotate(-12deg); } 100% { transform: none; } }
+@keyframes ca-destello { 0% { opacity: 0.9; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes ca-asoma { 0% { transform: translateY(24%); } 100% { transform: none; } }
+/* Recuerdos de familia, piedritas y el árbol de cada aniversario. */
+.recuerdo { background-image: url("recuerdos.webp"); background-size: 300% 100%; }
+.recuerdo.de-escarapela { background-position-x: 50%; } .recuerdo.de-postales { background-position-x: 100%; }
+#an-postales .recuerdo { flex: none; width: 58px; height: 58px; margin: -9px 0; }
+.piedras { width: 100%; height: 100%; background-image: url("piedras.webp"); background-size: 500% 100%; }
+.piedras.de-2 { background-position-x: 25%; } .piedras.de-3 { background-position-x: 50%; } .piedras.de-4 { background-position-x: 75%; } .piedras.de-5 { background-position-x: 100%; }
+.an-brota { background-image: url("aniversarios.webp"); background-size: 400% 100%; }
+.an-brota.de-1 { background-position-x: 33.333%; } .an-brota.de-2 { background-position-x: 66.667%; } .an-brota.de-3 { background-position-x: 100%; }
+/* Las medallas de la red. */
+.foto-medalla-millon, .foto-medalla-halving { background-color: transparent; }
+.foto-medalla-millon { background-image: url("foto-medalla-millon.webp"); } .foto-medalla-halving { background-image: url("foto-medalla-halving.webp"); }
+/* El calendario: un objeto por fiesta, en el orden de `fotos-sellos.py: DIAS`. */
+#ca-lista svg { width: min(58px, 92%); aspect-ratio: 1; background-image: url("dias.webp"); background-size: 1600% 100%; background-position-x: calc(var(--dia, 0) * 100% / 15); }
+#ca-lista [data-dia="flor"] { --dia: 1; } #ca-lista [data-dia="amistad"] { --dia: 2; } #ca-lista [data-dia="santa"] { --dia: 3; } #ca-lista [data-dia="madre"] { --dia: 4; } #ca-lista [data-dia="pizza"] { --dia: 5; }
+#ca-lista [data-dia="padre"] { --dia: 6; } #ca-lista [data-dia="feria"] { --dia: 7; } #ca-lista [data-dia="patria"] { --dia: 8; } #ca-lista [data-dia="nino"] { --dia: 9; } #ca-lista [data-dia="difuntos"] { --dia: 10; }
+#ca-lista [data-dia="mercado"] { --dia: 11; } #ca-lista [data-dia="cumple"] { --dia: 12; } #ca-lista [data-dia="libro"] { --dia: 13; } #ca-lista [data-dia="millon"] { --dia: 14; } #ca-lista [data-dia="halving"] { --dia: 15; }
+/* Las cumbres del año: un cerro por mes sobre el llano, siempre de día (el anuario es un libro impreso). La base, al 75 %. */
+#an-relieve { background: url("foto-llano-dia.webp") 34% 100% / auto 88% no-repeat, linear-gradient(#8ed3dc, #dff1df 62%); }
+#an-relieve, #an-relieve i::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.an-montes { position: absolute; inset: 0 0 25%; display: flex; align-items: flex-end; }
+.an-montes i { position: relative; flex: 1 1 0; min-width: 0; }
+.an-montes i::before { content: ""; position: absolute; left: 50%; bottom: calc(var(--base) * -100%); height: calc(var(--foto) * 100%); aspect-ratio: var(--forma); min-width: 100%; max-width: 260%; transform: translateX(-50%); background: 50% 100% / 100% 100% no-repeat; }
+.an-montes i:not([data-monte])::before { content: none; }
+[data-monte="loma-a"] { --foto: 2.6; --base: 0.8667; --forma: 3.2168; } [data-monte="loma-b"] { --foto: 2.4118; --base: 0.7647; --forma: 3.0464; }
+[data-monte="cerro-a"] { --foto: 1.3636; --base: 0.2955; --forma: 2; } [data-monte="cerro-b"] { --foto: 1.381; --base: 0.3095; --forma: 2.1577; }
+[data-monte^="pico"] { --foto: 1.2105; --base: 0.1711; --forma: 1.5764; }
+.an-montes [data-monte="loma-a"]::before { background-image: url("foto-cerro-loma-a-dia.webp"); } .an-montes [data-monte="loma-b"]::before { background-image: url("foto-cerro-loma-b-dia.webp"); }
+.an-montes [data-monte="cerro-a"]::before { background-image: url("foto-cerro-cerro-a-dia.webp"); } .an-montes [data-monte="cerro-b"]::before { background-image: url("foto-cerro-cerro-b-dia.webp"); }
+.an-montes [data-monte="pico-a"]::before { background-image: url("foto-cerro-pico-a-dia.webp"); } .an-montes [data-monte="pico-b"]::before { background-image: url("foto-cerro-pico-b-dia.webp"); }
+/* Lo que dejan los años anteriores en las dos orillas: hasta tres cabañas y diez pinos. */
+.an-pino, .an-casa { position: absolute; background: 50% 100% / contain no-repeat; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.an-pino { --alto: 24%; bottom: 7%; height: var(--alto); aspect-ratio: .53; background-image: url("foto-pino-0-dia.webp"); }
+.an-pino[data-pino="1"] { --alto: 19%; bottom: 10%; background-image: url("foto-pino-1-dia.webp"); } .an-pino[data-pino="2"] { --alto: 27%; bottom: 4%; background-image: url("foto-pino-2-dia.webp"); }
+.an-montes + .an-pino { left: 1%; } .an-montes ~ .an-pino:nth-child(3) { right: 1%; } .an-montes ~ .an-pino:nth-child(4) { left: 5%; } .an-montes ~ .an-pino:nth-child(5) { right: 5%; } .an-montes ~ .an-pino:nth-child(6) { left: 8.5%; }
+.an-montes ~ .an-pino:nth-child(7) { right: 9%; } .an-montes ~ .an-pino:nth-child(8) { left: 24%; } .an-montes ~ .an-pino:nth-child(9) { right: 27%; } .an-montes ~ .an-pino:nth-child(10) { left: 28%; } .an-montes ~ .an-pino:nth-child(11) { right: 31%; }
+.an-casa { width: clamp(48px, 9.5cqi, 84px); aspect-ratio: 1.25; bottom: 5%; right: 13%; background-image: url("foto-casita.webp"); }
+.an-casa + .an-casa { right: auto; left: 13%; bottom: 3%; } .an-casa + .an-casa + .an-casa { right: 41%; left: auto; bottom: 2%; width: clamp(40px, 7.5cqi, 66px); }
+/* El libro de firmas: el refugio de cada campamento, de día o de noche. */
+@media (max-height: 480px) { #fi-vista .foto { aspect-ratio: 3 / 1; background-size: cover; background-position: 50% 78%; height: auto; } }
+.foto-firma-cabana-dia { background-image: url("foto-firma-cabana-dia.webp"); } .foto-firma-cabana-noche { background-image: url("foto-firma-cabana-noche.webp"); }
+.foto-firma-observatorio-dia { background-image: url("foto-firma-observatorio-dia.webp"); } .foto-firma-observatorio-noche { background-image: url("foto-firma-observatorio-noche.webp"); }
+.foto-firma-biblioteca-dia { background-image: url("foto-firma-biblioteca-dia.webp"); } .foto-firma-biblioteca-noche { background-image: url("foto-firma-biblioteca-noche.webp"); }
+.foto-firma-reloj-dia { background-image: url("foto-firma-reloj-dia.webp"); } .foto-firma-reloj-noche { background-image: url("foto-firma-reloj-noche.webp"); }
+.foto-firma-puente-dia { background-image: url("foto-firma-puente-dia.webp"); } .foto-firma-puente-noche { background-image: url("foto-firma-puente-noche.webp"); }
+.foto-firma-planetario-dia { background-image: url("foto-firma-planetario-dia.webp"); } .foto-firma-planetario-noche { background-image: url("foto-firma-planetario-noche.webp"); }
+.foto-firma-sol-dia { background-image: url("foto-firma-sol-dia.webp"); } .foto-firma-sol-noche { background-image: url("foto-firma-sol-noche.webp"); }
+.foto-firma-faro-dia { background-image: url("foto-firma-faro-dia.webp"); } .foto-firma-faro-noche { background-image: url("foto-firma-faro-noche.webp"); }
+.foto-firma-mirador-dia { background-image: url("foto-firma-mirador-dia.webp"); } .foto-firma-mirador-noche { background-image: url("foto-firma-mirador-noche.webp"); }
+.foto-firma-estacion-dia { background-image: url("foto-firma-estacion-dia.webp"); } .foto-firma-estacion-noche { background-image: url("foto-firma-estacion-noche.webp"); }
+.foto-firma-jardin-dia { background-image: url("foto-firma-jardin-dia.webp"); } .foto-firma-jardin-noche { background-image: url("foto-firma-jardin-noche.webp"); }
+.foto-firma-molino-dia { background-image: url("foto-firma-molino-dia.webp"); } .foto-firma-molino-noche { background-image: url("foto-firma-molino-noche.webp"); }
 
 :root { --fin-estilos: 1; }

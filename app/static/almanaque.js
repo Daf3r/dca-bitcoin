@@ -2,7 +2,6 @@ import { $, S, esAdmin } from './estado.js';
 import { escribirCarta } from './capsulas.js';
 import { fechaCorta, fechaHablada } from './lib.js';
 import { diasDelValle, celebracionesDe } from './dias-del-valle.js';
-import { motivo } from './arte-almanaque.js';
 import { foto } from './foto.js';
 
 const cielo = window.libroCielo, ventana = $('d-almanaque'), hoja = $('ca-hoja'), lista = $('ca-lista');
@@ -57,7 +56,7 @@ function preparar(conservar = false) {
     const esHoy = coinciden.includes(e);
     if (esHoy) b.setAttribute('aria-current', 'date');
     b.setAttribute('aria-label', `${rotulo}, ${e.titulo}${esHoy ? ', hoy' : ''}`);
-    b.innerHTML = `<svg viewBox="-56 -55 112 110" aria-hidden="true">${motivo(e.id)}</svg>`;
+    b.innerHTML = '<svg viewBox="0 0 1 1" aria-hidden="true" focusable="false"></svg>'; // (498) su objeto en 3D: `dias.webp`, por `data-dia`
     b.append(rotulo);
     return b;
   }));

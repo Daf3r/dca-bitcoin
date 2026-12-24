@@ -38,7 +38,7 @@ try{
     try{
       await p.clock.install({time:new Date('2026-12-14T17:00:00Z')});
       const red=[];
-      p.on('request',r=>{ if(/estaciones-tv|arte-diciembre|ritmo-postal/.test(r.url()))red.push(r.url()); });
+      p.on('request',r=>{ if(/estaciones-tv|viaje-tv|ritmo-postal/.test(r.url()))red.push(r.url()); });
       await abrir('/?motor=svg#tv');
       assert.equal(red.length,0);
       await tecla('ArrowLeft');
@@ -94,8 +94,8 @@ try{
         const descarga=p.waitForEvent('download');
         await control('postal').press('Enter');
         const f=await descarga;
-        assert.equal(f.suggestedFilename(),'valle-2026-12-01.svg');
-        assert.match(await readFile(await f.path(),'utf8'),/@keyframes/);
+        assert.equal(f.suggestedFilename(),'valle-2026-12-01.jpg');
+        assert.deepEqual([...(await readFile(await f.path())).subarray(0,3)],[0xff,0xd8,0xff]);
         await p.clock.resume(); // axe usa temporizadores para recorrer el documento.
       }
       await p.evaluate(axe.source);
