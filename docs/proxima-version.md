@@ -36,7 +36,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 - **10. Verde en invierno, dorado en verano** (hecha en el [530](campamentos/530-verde-en-invierno-dorado-en-verano.md)). El zacate se seca de noviembre a abril y reverdece con las primeras lluvias de mayo, poco a poco, como allá. La milpa y los árboles en flor ya siguen ese calendario; falta el suelo.
 - **11. Noche de Gemínidas** (hecha en el [532](campamentos/532-las-geminidas.md)). La escena dibujada ya las tiene y el 3D todavía no. Los tres bajan de la cumbre, se acuestan en el prado y cuentan estrellas fugaces.
-- **12. Verano en la laguna**. El Sábado de Gloria y la canícula de julio pasan al agua: flotadores, clavados desde el muelle, sandía y el pescador que se queja del ruido.
+- **12. Verano en la laguna** (hecha en el [534](campamentos/534-verano-en-la-laguna.md)). El Sábado de Gloria y la canícula de julio pasan al agua: flotadores, clavados desde el muelle, sandía y el pescador que se queja del ruido.
 - **13. Luna llena** (hecha en el [531](campamentos/531-luna-llena.md)). Una noche al mes el lago se pone de plata, hay sombra de luna y el músico se queda tocando hasta tarde.
 
 ### Gráficos dentro del mismo valle

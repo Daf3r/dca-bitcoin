@@ -31,7 +31,7 @@ cartel.setAttribute('aria-hidden', 'true');
 export const tapada = () => raiz.hasAttribute('data-tv') && (raiz.dataset.tvDuerme === '1' || !$('tv-marco').hidden);
 
 function cuenta() {
-  const [titulo, linea] = lugar === 'plaza' ? MOMENTOS[valle.momento] ?? MOMENTOS[''] : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca).map((l) => l.replace(/ y, si tocas el agua.*/, '.')) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : CARTELES[lugar]?.() ?? ['', ''];
+  const [titulo, linea] = lugar === 'plaza' ? MOMENTOS[valle.momento] ?? MOMENTOS[''] : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca, valle.momento).map((l) => l.replace(/ y, si tocas el agua.*/, '.')) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : CARTELES[lugar]?.() ?? ['', ''];
   dicho = valle.momento;
   const caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
   h.textContent = titulo;

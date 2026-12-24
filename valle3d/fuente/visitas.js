@@ -16,7 +16,9 @@ export const CLAROS = { ancho: [11, 112.6, 1], alto: [-30.8, 119.4, 1.3] };
 /** Lo que hay sembrado no se mete en ninguno de los dos. */
 /** (532) Donde se tienden a mirar las estrellas fugaces: [x, z, tamaño, giro]. En vertical, en el mismo claro. */
 export const CIELO = { ancho: [0.6, 110.8, 1, 0], alto: [-33.4, 119.4, 1, -0.5] };
-export const enClaro = (x, z, r = 0) => [...Object.values(CLAROS), ...[-3.6, 0, 3.6].map((d) => [CIELO.ancho[0] + d, CIELO.ancho[1] + 0.2, 1.6])].some(([a, b, k]) => Math.hypot(x - a, z - b) < 2.5 * k + r);
+/** (534) La arena donde se pone el pueblo cuando va a la laguna (verano.js). */
+const ARENA = [[43.5, 88.7, 1], [37.3, 87.9, 0.45], [28.4, 89.8, 0.7]];
+export const enClaro = (x, z, r = 0) => [...Object.values(CLAROS), ...[-3.6, 0, 3.6].map((d) => [CIELO.ancho[0] + d, CIELO.ancho[1] + 0.2, 1.6]), ...ARENA].some(([a, b, k]) => Math.hypot(x - a, z - b) < 2.5 * k + r);
 
 const TOCON = [-1.35, -0.3], FLOR = [1.55, -0.35], PIEDRA = [0.35, 0.75], ALTO_TOCON = 0.78;
 function claro() {

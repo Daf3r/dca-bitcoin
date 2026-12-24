@@ -53,4 +53,13 @@ assert.deepEqual([[true, 20.4], [true, 20.5], [true, 21.5], [true, 22], [false, 
 assert.equal(momentoDelDia('vi-telescopio', '2027-03-02', 20.7, false, '', false, 'apagon'), 'vi-telescopio', 'una visita manda');
 assert.equal(luces('2027-03-02', 20.7).apagon, undefined);
 
+// ── 534 · Verano en la laguna ──
+const enAgua = (f, h) => otroDia(f, h).turno;
+assert.deepEqual([['2027-03-27', 6.5], ['2027-03-27', 7], ['2027-03-27', 15.9], ['2027-03-27', 16.5], ['2027-03-28', 9], ['2027-03-28', 12]].map(([f, h]) => enAgua(f, h)), ['amanece', 'sg-lago', 'sg-solo', 'sg-vuelven', 'misa', 'sg-solo']);
+const bano = dias(2027).filter((f) => enAgua(f, 14.5) === 'canicula');
+assert.ok(bano.length >= 20 && bano.every(C.canicula) && !bano.some(C.llueveLaTarde), `las tardes de la canícula: ${bano.length}`);
+assert.deepEqual([13.9, 14, 16.9, 17].map((h) => enAgua('2027-07-20', h) === 'canicula'), [false, true, true, false]);
+assert.equal(enAgua('2027-07-18', 15.5), 'tp-mejenga', 'el domingo hay partido');
+for (const momento of ['gloria', 'canicula']) assert.equal(planoSiguiente({ h: 15, momento, tren: null, falta: 99 }, { antes: ['portada'], lleva: 200, toca: 100 }).lugar, 'laguna', `${momento}: la cámara va al agua`);
+
 console.log('El cielo y las estaciones: las cuentas, bien.');

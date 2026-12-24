@@ -676,6 +676,7 @@ export async function montar(lienzo, op) {
     if (as < 1) o.y += p.distanceTo(o) * 2 * Math.tan((fov * Math.PI) / 360) * 0.13;
     return { p, o, fov, aire: 0.3 };
   };
+  let nadan = 0;
   let cual = VISTAS[op.vista] ? op.vista : 'portada', pose = vista(cual), deP = null, aP = null, tP = 1, dura = 1, libre = false;
   const raton = new T.Vector2(), suave = new T.Vector2(), ctl = new OrbitControls(cam, lienzo);
   // Mientras la cámara es fija, el dedo mueve la página.
@@ -892,7 +893,8 @@ export async function montar(lienzo, op) {
     }
     if (mundos?.grupo.visible) mundos.mueve(reloj);
     tr.userData.mueve(reloj);
-    lag.userData.mueve(reloj);
+    nadan += (Number(Boolean(mom?.nada)) - nadan) * (FOTO || !cuadro ? 1 : Math.min(1, dt * 0.35));
+    lag.userData.mueve(reloj, nadan);
     tel.userData.mueve(reloj, FOTO ? 0 : dt, dia.teleferico !== false);
     vis.mueve(reloj, dt, tr.userData.va(reloj).falta);
     const h = elFrio(dt, !cuadro || reposo.matches);
@@ -1112,7 +1114,7 @@ export async function montar(lienzo, op) {
      * el tren (y cuánto le falta para asomar) y si alguien pesca en el muelle. `t` es el reloj del valle: se para en pausa y no corre más que los cuadros. */
     get suena() {
       const ve = (q) => osos.todos.find((s) => s.quien === q && s.obj.visible), pesca = ve('pescador');
-      return { t: reloj, ...(FOTO ? {} : { h: laHora() }), musica: Boolean(ve('musico')?.toca), cohetes: Math.max(nav?.fuerza.value ?? 0, fiesta.value), ...tr.userData.va(reloj), estrellas: cieloAbierto.abajo, pesca: Boolean(pesca && (!pesca.fiesta || pesca.fiesta[4]?.casa)) };
+      return { t: reloj, ...(FOTO ? {} : { h: laHora() }), musica: Boolean(ve('musico')?.toca), cohetes: Math.max(nav?.fuerza.value ?? 0, fiesta.value), ...tr.userData.va(reloj), estrellas: cieloAbierto.abajo, clavados: mom?.clavados ?? -1, pesca: Boolean(pesca && (!pesca.fiesta || pesca.fiesta[4]?.casa)) };
     },
     get hora() { return hora; }, get vista() { return cual; }, get libre() { return libre; }, get enPortada() { return cual === 'portada' && !libre && tP >= 0.5 && !viaje; },
     get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel: ritmo.nivel }; },

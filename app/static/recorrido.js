@@ -36,7 +36,7 @@ const LUGARES = [
   }],
   ['cumbre', 'Cumbre', () => valle.suena.estrellas ? GEMINIDAS : [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, 'El guía, el de la camisita y el chiquitín guardan el lugar desde el primer día.']],
   ['milpa', 'Milpa', cartelDeMilpa],
-  ['laguna', 'Laguna', () => cartelDeLaguna(valle.suena.pesca)],
+  ['laguna', 'Laguna', () => cartelDeLaguna(valle.suena.pesca, valle.momento)],
   ['tren', 'Tren', () => ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.']],
   ['gira', 'Girar', () => ['Mira por donde quieras', matchMedia('(pointer: coarse)').matches ? 'Arrastra para girar y pellizca para acercarte.' : 'Arrastra para girar y usa la rueda para acercarte.']],
 ];

@@ -8,6 +8,8 @@ const VECINO = { tu: ['cumbre'], cumbre: ['tu'], laguna: ['milpa'], milpa: ['lag
 /** Los momentos en que la plaza es lo que hay que ver. */
 export const FIESTA = new Set(['posada', 'cena', 'misa', 'finde', 'retrato', 'aniversario', 'doce', 'recalentado', 'ramos', 'mananitas', 'almuerzo', 'elotes', 'baile', 'plaza', 'antorcha', 'farolitos', 'desfile', 'pinata', 'dulces', 'velitas', 'boda', 'cine', 'telescopio', 'musicos',
   'cumple', 'calabiuza', 'pizza', 'moneda', 'genesis', 'amistad', 'fogata', 'pupusas', 'mejenga', 'meta', 'luna', 'apagon', 'heroe']);
+/** (534) Los momentos en que la gente está en la laguna, y cuánto merece verse. @type {Record<string, number>} */
+const EN_EL_AGUA = { gloria: 4, canicula: 2.4 };
 /** Los segundos de vuelo desde la portada al viaducto: hay que salir antes de que el tren asome. */
 const SALE = [6, 9];
 
@@ -31,6 +33,7 @@ export function interes({ h, momento = '', milpa = '', faena = '', lluvia = 0, c
   if (faena) w.milpa = 2.6;
   // (532) La noche de las Gemínidas, con los que las cuentan.
   if (estrellas) w.cumbre = 3;
+  if (EN_EL_AGUA[momento]) { w.laguna = EN_EL_AGUA[momento]; if (momento === 'gloria') w.plaza = 0.5; }
   if (fiesta || cohetes) { w.plaza = 4; for (const k of ['tu', 'cumbre', 'laguna', 'milpa']) w[k] *= (k === 'milpa' && faena) || (k === 'cumbre' && estrellas) ? 1 : 0.6; }
   return w;
 }
@@ -44,6 +47,7 @@ function queda(lugar, { h, momento = '', faena = '', arco = 0, cohetes = 0, azac
   if (fiesta && lugar === 'portada') s = 32;
   if (faena && lugar === 'milpa') s = 46;
   if (estrellas && lugar === 'cumbre') s = 75;
+  if (EN_EL_AGUA[momento] && lugar === 'laguna') s = 70;
   // Lo que se ve en el cielo se mira de lejos: los cohetes, el arcoíris, los azacuanes.
   if (lugar === 'portada' && (cohetes || arco > 0.3 || azacuanes || estrellas)) s = Math.max(s, 75);
   if (momento === 'silencio') calma = 6;

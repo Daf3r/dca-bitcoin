@@ -61,9 +61,12 @@ export function desdeLasDoce() {
   return s > 43200 ? s - 86400 : s;
 }
 
-/** Quién está en la laguna. `pesca`: si el pescador se ve de verdad en el muelle; en una fiesta baja a la plaza. @returns {[string, string]} */
-export function cartelDeLaguna(pesca = true) {
+/** Quién está en la laguna. `pesca`: si el pescador se ve de verdad en el muelle; en una fiesta baja a la plaza. `momento`: el de la plaza, por si se vino al agua.
+ * @returns {[string, string]} */
+export function cartelDeLaguna(pesca = true, momento = '') {
   const C = window.libroCielo;
+  if (momento === 'gloria') return ['Todos al agua', 'Hay clavados, sandía y un flotador al que siguen los patitos. El pescador dice que así no pica nada.'];
+  if (momento === 'canicula') return ['Canícula en la laguna', 'Los oseznos se bañan toda la tarde y la panadera llevó sandía. El pescador ya se quejó del ruido.'];
   if (C.temporadaDelPueblo(C.dia(), C.hora()).milpa) return ['La laguna', 'Hoy el muelle está solo: el pescador anda en la milpa. Los patos aprovechan.'];
   if (!pesca) return ['La laguna', 'Ahora el muelle está solo. Los patos aprovechan y, si tocas el agua, salta un pez.'];
   return ['La laguna', 'El pescador tantea la caña desde el muelle. Los patos pasan de largo y, si tocas el agua, salta un pez.'];
@@ -90,6 +93,8 @@ export const MOMENTOS = {
   voceador: ['El periódico del domingo', 'El osezno anuncia la primera plana. Los mayores ya van por la segunda página.'],
   fogata: ['La fogata del viernes', 'La abuela cuenta algo que da un poquito de miedo. Los oseznos asan bombones.'],
   fresca: ['Chocolate y plática', 'Los mayores conversan y los oseznos persiguen luciérnagas. No alcanzan ninguna.'],
+  gloria: ['Todos en la laguna', 'La plaza se quedó sola. La abuela dice que alguien tiene que cuidar las bancas.'],
+  canicula: ['Tarde de canícula', 'Los oseznos se fueron a la laguna. Los demás aprovechan el silencio.'],
   luna: ['La noche de luna llena', 'Se ve sin farol. El músico dijo que solo una más, y de eso hace rato.'],
   apagon: ['Se fue la luz', 'Salieron las candelas y se ven más estrellas que nunca. El farolero ya va de poste en poste.'],
   heroe: ['El héroe de la noche', 'Volvió la luz y le aplauden al farolero, que dice que no fue para tanto.'],
