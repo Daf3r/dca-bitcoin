@@ -26,13 +26,13 @@ assert.deepEqual([['p15-banderitas', 6.6], ['p15-banderitas', 6 + 40 / 60], ['p1
   ['p15-banderitas', 'visten', 'vistiendose', 'desfile', 'desfile', 'guardan', 'vistiendose', 'visten', 'p15-plaza']);
 // (583) Flores y Palmas: el primer domingo de mayo, de tres a cinco y tres cuartos; si alguien pide lluvia para ese día, no salen.
 assert.deepEqual([2027, 2028, 2029, 2030].map((y) => Array.from({ length: 31 }, (_x, i) => `${y}-05-${String(i + 1).padStart(2, '0')}`).filter((f) => momentoDelDia('tp-mejenga', f, 15.5) === 'palmas').join()), ['2027-05-02', '2028-05-07', '2029-05-06', '2030-05-05']);
-assert.deepEqual([['tarde', 14.9], ['vi-globos', 15], ['siembra', 17.7], ['vuelta', 17.75]].map(([t, h]) => momentoDelDia(t, '2028-05-07', h)), ['tarde', 'palmas', 'palmas', 'vuelta']);
+assert.deepEqual([['tarde', 14.9], ['vi-globos', 15], ['siembra', 17.7], ['pupusas', 17.75]].map(([t, h]) => momentoDelDia(t, '2028-05-07', h)), ['tarde', 'palmas', 'palmas', 'pupusas']);
 assert.equal(momentoDelDia('tp-lluvia', '2028-05-07', 15.5, false, 'lluvia'), 'tp-lluvia');
 // (582) El concurso de piscuchas: cuatro tardes al año, si no llueve ni hay otra cosa.
 const vuelan = (y) => Array.from({ length: 61 }, (_x, i) => new Date(Date.UTC(y, 9, 1 + i)).toISOString().slice(0, 10)).filter((f) => momentoDelDia('tarde', f, 15.5) === 'concurso');
 assert.deepEqual(vuelan(2026), ['2026-10-18', '2026-10-25', '2026-11-14', '2026-11-28']);
 assert.deepEqual(vuelan(2027), ['2027-10-24', '2027-10-31', '2027-11-13', '2027-11-27']);
-assert.deepEqual([['tarde', 14.4], ['tarde', 14.5], ['tp-mejenga', 16.9], ['vuelta', 17], ['vi-globos', 15.5], ['tp-lluvia', 15.5]].map(([t, h]) => momentoDelDia(t, '2026-10-25', h)), ['tarde', 'concurso', 'concurso', 'vuelta', 'vi-globos', 'tp-lluvia']);
+assert.deepEqual([['tarde', 14.4], ['tarde', 14.5], ['tp-mejenga', 16.9], ['vuelta', 17], ['vi-globos', 15.5], ['tp-lluvia', 15.5]].map(([t, h]) => momentoDelDia(t, '2026-10-25', h)), ['tarde', 'concurso', 'concurso', 'pizarra', 'vi-globos', 'tp-lluvia'], 'y el domingo, después, la pizarra');
 assert.equal(momentoDelDia('d-flores', '2027-11-01', 9), 'd-flores', 'la fiesta del calendario manda');
 assert.equal(momentoDelDia('pupusas', '2027-11-01', 18), 'calabiuza');
 assert.equal(momentoDelDia('siesta', '2027-03-02', 13), 'siesta');
