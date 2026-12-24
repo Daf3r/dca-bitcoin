@@ -24,7 +24,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **3. El farolero sale a trabajar** (hecha en el [468](campamentos/468-detalles-vivos.md)). El osito que vive en la barra de abajo baja a la plaza cuando oscurece y prende los faroles uno por uno. Al terminar vuelve a su lugar en la barra.
 - **4. El perro sigue al cartero** (hecha en el [468](campamentos/468-detalles-vivos.md)). Los animales también caminan: el perro va detrás del cartero, el gato se baja de la banca y la venada entra del bosque con su cría.
 - **5. El pueblo despierta y se duerme** (hecha en el [468](campamentos/468-detalles-vivos.md)). La panadera prende el horno a las cuatro y sale humo. De noche las ventanas se apagan una por una, y la última es la de la maestra.
-- **6. Una obra que dura un mes**. El pueblo construye algo entre todos, por ejemplo una biblioteca. Cada día hay un poco más: andamios, techo, pintura. El último día la inauguran y se queda para siempre.
+- **6. Una obra que dura un mes** (hecha en el [540](campamentos/540-la-obra-de-un-mes.md)). El pueblo construye algo entre todos, por ejemplo una biblioteca. Cada día hay un poco más: andamios, techo, pintura. El último día la inauguran y se queda para siempre.
 
 ### La montaña y tú
 
@@ -76,14 +76,14 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### Pasa algo nuevo en el pueblo
 
 - **33. Un paseo en globo**. Algunas mañanas sale un globo desde el prado. Va despacio sobre el pueblo, pasa junto a la montaña y desde la canasta te saludan. En el monitor se vería cruzar la pantalla entera.
-- **34. El tren trae visitas**. Hoy el tren solo pasa. Aquí se detiene y baja gente nueva con sus maletas: una maestra de otro pueblo, un abuelo que vende sombreros. Se quedan unos días, conocen a los vecinos y se van en el mismo tren.
+- **34. El tren trae visitas** (hecha en el [543](campamentos/543-el-tren-trae-visitas.md)). Hoy el tren solo pasa. Aquí se detiene y baja gente nueva con sus maletas: una maestra de otro pueblo, un abuelo que vende sombreros. Se quedan unos días, conocen a los vecinos y se van en el mismo tren.
 - **35. El cine proyecta tu película**. La noche de cine ya existe, con sombras en la sábana. La idea es que ahí pasen tu historia: el sendero que se enciende desde la primera compra, con todo el pueblo mirando.
 - **36. Concurso de piscuchas**. En octubre y noviembre, cuando sopla. Diez piscuchas en el aire, una que se enreda en la ceiba y un ganador distinto cada año.
-- **37. Regateo en el mercado**. El mercado del sábado ya se pone. Falta que compren de verdad: uno pregunta, la otra lo piensa, cierran el trato con un apretón de manos y se llevan la canasta.
-- **38. Barquitos de papel**. Después de la lluvia los oseznos sueltan barquitos en la quebrada. Bajan con la corriente hasta la laguna y el pescador los va devolviendo.
+- **37. Regateo en el mercado** (hecha en el [544](campamentos/544-regateo-en-el-mercado.md)). El mercado del sábado ya se pone. Falta que compren de verdad: uno pregunta, la otra lo piensa, cierran el trato con un apretón de manos y se llevan la canasta.
+- **38. Barquitos de papel** (hecha en el [545](campamentos/545-barquitos-de-papel.md)). Después de la lluvia los oseznos sueltan barquitos en la quebrada. Bajan con la corriente hasta la laguna y el pescador los va devolviendo.
 - **39. Un día en la playa**. Un lugar nuevo, detrás del puente: arena oscura, palmeras y olas. En Semana Santa y en agosto el pueblo se va para allá en tren y la plaza se queda tranquila.
 - **40. La noche que se va la luz** (hecha en el [533](campamentos/533-la-noche-que-se-va-la-luz.md)). Una o dos veces al año se apagan los postes. Salen las candelas, se ven más estrellas que nunca y el farolero es el héroe de la noche.
-- **41. Llega el circo**. Una semana al año levantan una carpa a rayas en el prado. El globero hace malabares, el músico toca y los oseznos ensayan su número.
+- **41. Llega el circo** (hecha en el [542](campamentos/542-llega-el-circo.md)). Una semana al año levantan una carpa a rayas en el prado. El globero hace malabares, el músico toca y los oseznos ensayan su número.
 
 ### Para jugar y para mirar
 
@@ -130,7 +130,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **71. A la altura del gato**. La cámara baja al suelo y sigue al gato por la plaza. Todo se ve enorme. Sería una vista más en «Recorrer el valle».
 - **72. Un día en medio minuto** (hecha en el [472](campamentos/472-viajar-por-el-ano.md)). Un botón que pasa el día entero en treinta segundos: el sol cruza, las sombras giran, la gente va y viene, se encienden los faroles y salen las estrellas.
 - **73. La tormenta se ve venir** (hecha en el [482](campamentos/482-la-tormenta-se-ve-venir.md)). Antes de llover, una cortina gris cruza el lago y se levanta viento. La gente recoge la ropa, tapa los puestos y corre a los portales. Hoy la lluvia empieza de golpe.
-- **74. El huerto de la abuela**. Detrás de su casa siembra en mayo, y cada mes hay algo distinto: tomates, güisquiles, flor de izote. Cuando cosecha, reparte por la plaza.
+- **74. El huerto de la abuela** (hecha en el [541](campamentos/541-el-huerto-de-la-abuela.md)). Detrás de su casa siembra en mayo, y cada mes hay algo distinto: tomates, güisquiles, flor de izote. Cuando cosecha, reparte por la plaza.
 - **75. El mural de la escuela**. Los pequeños pintan una pared. Cada mes agregan un dibujo de lo que pasó en el pueblo y al final del año está llena.
 
 ### Gráficos que se tocan

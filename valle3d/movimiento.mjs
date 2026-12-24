@@ -1,0 +1,223 @@
+// Revisa cómo se mueven los osos y las cosas de cada momento, cuadro por cuadro y sin navegador: que nada dé saltos, que ningún brazo se
+// estire de más ni se tuerza la muñeca, y que nada se aplaste. Es la parte «en movimiento» de la revisión de un modelo (LEEME.md); la tira de
+// cuadros se mira aparte, porque hay cosas que solo se ven.
+// Uso: node movimiento.mjs [--segundos 60] [--fino] [--llega] ensayo funcion obra=10 cosecha=5   (sin nombres, todos)
+//      node movimiento.mjs --seguidos 24 nada obra=15 nada reparte=5 nada   (uno tras otro, a pie: nadie se encima ni salta; `nada` es la plaza de siempre)
+//      node movimiento.mjs cumbre ronda ronda=obra geminidas   (lo que no es un momento de la plaza: `SUELTOS`)
+//      `=dato` es lo que ese momento necesita saber (el mes del huerto, las tardes de obra); `--llega`, cómo caminan hasta su puesto.
+import { build } from 'esbuild';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : Number(arg.splice(i, 2)[1]); };
+const MIRA = lee('--mira', 0), DURA = lee('--segundos', 60), SEGUIDOS = lee('--seguidos', 0), llega = arg.includes('--llega') && Boolean(arg.splice(arg.indexOf('--llega'), 1)), PASO = 1 / 30;
+/** Lo que se perdona: metros de salto en un cuadro (en un adulto), cuánto se estira un brazo (el motor llega a 1.3) y grados que gira de golpe una patita.
+ * Con `--fino`, lo que se le pide a algo nuevo; sin él, lo que no se le perdona a nada. */
+const TOPE = arg.includes('--fino') && arg.splice(arg.indexOf('--fino'), 1) ? { salto: 0.1, cosa: 0.25, estira: 1.31, tuerce: 34, roce: 0.12, mano: 0.1, pico: 9 } : { salto: 0.3, cosa: 0.6, estira: 1.31, tuerce: 45, roce: 0.3, mano: 0.25, pico: 9 };
+
+// Las texturas que se dibujan en un lienzo no hacen falta aquí.
+const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
+globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false };
+const { outputFiles } = await build({
+  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { hayCirco } from './camina.js'; export { estacion } from './forasteros.js'; export { tren, ALTO } from './tren.js'; export { luces } from './luces.js'; export { mirador } from './geminidas.js'; export { U } from './materiales.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'movimiento.js' },
+  write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
+});
+const casa = await mkdtemp(join(tmpdir(), 'movimiento-')), archivo = join(casa, 'm.mjs');
+await writeFile(archivo, outputFiles[0].text);
+const { vida, momentos, MOMENTO, hayCirco, estacion, tren, ALTO, luces, mirador, U, T } = await import(pathToFileURL(archivo).href);
+await rm(casa, { recursive: true });
+
+const PARTES = { cabeza: 2, 'patita izq.': 11, 'patita der.': 12, 'pie izq.': 13, 'pie der.': 14 }, V = () => new T.Vector3(), Q = () => new T.Quaternion(), q1 = Q(), pos = V(), esc = V();
+const DE_DOCE = { finde: -400, doce: -100 }, DE_CIRCO = /^(carpa|ensayo|funcion)$/;
+/** Pone un momento, lo deja correr y apunta lo peor de cada quien y de cada cosa. */
+function mide(k, dato) {
+  if (k === 'anden') return mide2(dato);
+  if (SUELTOS[k]) return mide3(SUELTOS[k], dato);
+  const gente = vida(), m = momentos(gente, false, (t) => (DE_DOCE[k] ?? 36000) + t), raiz = new T.Group(), antes = new Map(), malo = new Map(), t0 = 100;
+  hayCirco(DE_CIRCO.test(k));
+  raiz.add(gente.grupo, m.grupo);
+  const apunta = (quien, que, cuanto, t, tope) => { const c = `${quien} · ${que}`, x = malo.get(c) ?? { n: 0, peor: 0, t: 0 }; if (cuanto > tope) x.n++; if (cuanto > x.peor) { x.peor = cuanto; x.t = t; } x.tope = tope; malo.set(c, x); };
+  const salta = (quien, que, p, escala, t, tope) => { // cuánto se aparta de donde lo llevaba su propio paso
+    const c = `${quien} ${que}`, l = antes.get(c) ?? [];
+    if (l.length === 2) apunta(quien, `${que} da un salto (m)`, Math.hypot(...[0, 1, 2].map((i) => p[i] - 2 * l[1][i] + l[0][i])) / escala, t, tope);
+    antes.set(c, [...l, p].slice(-2));
+    if (MIRA && Math.abs(t - MIRA) < 0.17 && globalThis.process.env.QUIEN === c) console.log('     ', c, t.toFixed(3), p.map((x) => x.toFixed(3)).join(' '));
+  };
+  if (llega) { m.pon('', true, ''); m.mueve(t0 - PASO); gente.anima(t0 - PASO, [0, 0], false, null); }
+  m.pon(k, !llega, dato);
+  for (let n = 0; n < DURA / PASO; n++) {
+    const t = t0 + n * PASO, u = n * PASO;
+    m.mueve(t);
+    gente.anima(t, [0, 0], false, null);
+    m.remata(t);
+    raiz.updateMatrixWorld(true);
+    for (const s of gente.todos) {
+      s.huesos[2].getWorldPosition(pos); // buceando (verano.js) nadie lo ve
+      if (!s.obj.visible || pos.y < -2) { for (const c of [...antes.keys()]) if (c.startsWith(`${s.quien} `)) antes.delete(c); continue; }
+      if (['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)) continue;
+      const talla = s.alto / 3.55;
+      for (const [que, i] of Object.entries(PARTES)) {
+        s.huesos[i].getWorldPosition(pos);
+        salta(s.quien, que, pos.toArray(), talla, u, TOPE.salto);
+      }
+      for (const [que, codo, mano] of [['brazo izq.', 9, 11], ['brazo der.', 10, 12]]) {
+        const c = `${s.quien} largo ${codo}`, L = s.huesos[codo].position.length(), L0 = antes.get(c) ?? L;
+        antes.set(c, Math.min(L, L0));
+        apunta(s.quien, `${que} se estira (veces)`, L / Math.min(L, L0), u, TOPE.estira);
+        const w = `${s.quien} giro ${mano}`, g = s.huesos[mano].getWorldQuaternion(Q()), a = antes.get(w);
+        if (a) apunta(s.quien, `${que}, la muñeca gira de golpe (°)`, (a.angleTo(g) * 180) / Math.PI, u, TOPE.tuerce);
+        antes.set(w, g);
+      }
+      const e = s.obj.scale;
+      if (Math.max(Math.abs(e.x - e.y), Math.abs(e.z - e.y)) > 1e-4) apunta(s.quien, 'se aplasta', Math.max(e.x, e.y, e.z) / Math.min(e.x, e.y, e.z), u, 1.001);
+    }
+    if (!(n % 3)) for (const [q, que, h] of encima(gente.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)))) apunta(q, `${que} (m)`, h, u, /^patita/.test(que) ? TOPE.mano : TOPE.roce);
+    if (n % 45 === 20) for (const s of gente.todos) if (s.obj.visible) { const [h, donde] = pico(s); apunta(s.quien, `un pico en la malla: ${donde} (centésimas)`, h, u, TOPE.pico); }
+    // Lo que rueda, vuela o se lleva en la mano. Lo que son muchas cosas chiquitas (papelillos, chispas) se mira a ojo.
+    if (!llega) m.grupo.traverseVisible((o) => { // (al llegar, las cosas crecen en su sitio)
+      if (o === m.grupo || o.isInstancedMesh || o.isPoints || !(o.isMesh || o.parent === m.grupo)) return;
+      o.matrixWorld.decompose(pos, q1, esc);
+      if (pos.y < -20 || (o.children.length && o.children.every((h) => !h.visible)) || Math.max(Math.abs(esc.x), Math.abs(esc.y)) < 0.03) return antes.delete(`cosa ${nombre(o)} pieza`); // guardada
+      if (Number.isNaN(pos.x)) return apunta(`cosa ${o.name || o.id}`, 'sin sitio (NaN)', 9, u, 0);
+      salta(`cosa ${nombre(o)}`, 'pieza', pos.toArray(), 1, u, TOPE.cosa);
+    });
+  }
+  return [...malo].filter(([, x]) => x.n).sort((a, b) => b[1].peor / b[1].tope - a[1].peor / a[1].tope);
+}
+/** (543) El andén no es de la plaza: su gente y su tren van aparte. Se miran la llegada o la salida enteras, y un rato de la espera. */
+function mide2(sale) {
+  const est = estacion(), tr = tren(), antes = new Map(), malo = new Map();
+  for (const [a, b] of [[0, 70], [ALTO.sale - 60, ALTO.sale + 50]]) {
+    antes.clear();
+    for (let y = a; y < b; y += PASO) {
+      tr.userData.para(y, y, true);
+      tr.userData.mueve(y);
+      est.mueve(y, y, sale === 'sale', tr.userData.vagon);
+      est.grupo.updateMatrixWorld(true);
+      const mira = (c, p, escala, tope) => { const l = antes.get(c) ?? [], d = l.length === 2 ? Math.hypot(...[0, 1, 2].map((i) => p[i] - 2 * l[1][i] + l[0][i])) / escala : 0, x = malo.get(c) ?? { n: 0, peor: 0, t: 0 }; if (d > tope) x.n++; if (d > x.peor) { x.peor = d; x.t = y; } x.tope = tope; malo.set(c, x); antes.set(c, [...l, p].slice(-2)); };
+      for (const [q, s] of Object.entries(est.todos)) for (const [que, i] of Object.entries(PARTES)) { if (s.obj.visible) { s.huesos[i].getWorldPosition(pos); mira(`${q} · ${que} da un salto (m)`, pos.toArray(), s.alto / 3.55, TOPE.salto); } else antes.delete(`${q} · ${que} da un salto (m)`); }
+      if (!tr.userData.vagon.visible) antes.delete('el vagón · da un salto (m)'); else mira('el vagón · da un salto (m)', tr.userData.vagon.position.toArray(), 1, 0.03);
+    }
+  }
+  return [...malo].filter(([, x]) => x.n).sort((p, q) => q[1].peor - p[1].peor);
+}
+const TRES = ['guia', 'camisita', 'chiquitin'];
+/** Lo que no es un momento de la plaza: los tres de la cumbre (el saludo, un toque y las doce), la ronda del farolero (`ronda=fresca`, con quien esté) y
+ * la noche de las Gemínidas, que bajan y vuelven a subir. Cada uno: `arma(gente, dato)` da lo que mueve en el segundo `u`; `quienes`, a quién se mira; `solo`, qué. */
+const SUELTOS = {
+  cumbre: { dura: 240, quienes: (q) => TRES.includes(q), solo: /^patita/, arma: (g) => (u, t) => { g.festeja(u > 150); if (Math.abs(u - 60) < PASO / 2) for (const s of g.todos) if (TRES.includes(s.quien)) s.toque = t; } },
+  ronda: { dura: 150, quienes: (q) => ![...TRES, 'tu'].includes(q), foco: 'farolero', arma: (g, dato) => {
+    const m = momentos(g, false, (t) => 36000 + t), L = luces(g, () => m.estorbos ?? []);
+    U.uFaroles.value = 1;
+    m.pon(dato ?? '', true, '');
+    return (u, t, dt) => { m.mueve(t); L.mueve(dt, t, { sale: true, apagon: dato === 'apagon' ? 0.01 : 0, faroles: 1 }, {}); };
+  } },
+  geminidas: { dura: 170, quienes: (q) => TRES.includes(q), arma: (g) => { const c = mirador(g); return (u, t, dt) => c.mueve(t, dt, u > 3 && u < 90, { s: t % 3600, yo: 60, alto: false, deUna: false }); } },
+};
+function mide3({ dura, quienes, solo, foco, arma }, dato) {
+  const g = vida(), mueve = arma(g, dato), antes = new Map(), malo = new Map();
+  const apunta = (c, d, u, tope) => { const x = malo.get(c) ?? { n: 0, peor: 0, t: 0 }; if (d > tope) x.n++; if (d > x.peor) { x.peor = d; x.t = u; } x.tope = tope; malo.set(c, x); };
+  for (let n = 0; n < dura / PASO; n++) {
+    const u = n * PASO, t = 100 + u;
+    mueve(u, t, PASO);
+    g.anima(t, [0, 0], false, null);
+    g.grupo.updateMatrixWorld(true);
+    const ellos = g.todos.filter((s) => s.obj.visible && quienes(s.quien));
+    for (const s of g.todos) if (!ellos.includes(s)) for (const que in PARTES) antes.delete(`${s.quien} ${que}`);
+    for (const s of ellos) if (!foco || s.quien === foco) for (const [que, i] of Object.entries(PARTES)) {
+      s.huesos[i].getWorldPosition(pos);
+      const c = `${s.quien} ${que}`, l = antes.get(c) ?? [], p = pos.toArray();
+      if (l.length === 2) apunta(`${s.quien} · ${que} da un salto (m)`, Math.hypot(...[0, 1, 2].map((j) => p[j] - 2 * l[1][j] + l[0][j])) / (s.alto * (s.crece ?? 1) / 3.55), u, TOPE.salto);
+      antes.set(c, [...l, p].slice(-2));
+    }
+    if (!(n % 3)) for (const [q, que, h] of encima(ellos)) if ((!solo || solo.test(que)) && (!foco || q === foco || que.endsWith(foco))) apunta(`${q} · ${que} (m)`, h, u, /^patita/.test(que) ? TOPE.mano : TOPE.roce);
+  }
+  U.uFaroles.value = 0;
+  return [...malo].filter(([, x]) => x.n).sort((p, q) => q[1].peor - p[1].peor);
+}
+/**
+ * Quién se mete en quién, en metros: cada oso es su cabeza y su torso (dos elipsoides, con las medidas de osos.js), y cada patita, su centro.
+ * Devuelve [quién, qué, cuánto]. Lo que se roza al darse la mano o abrazarse cae por debajo del tope.
+ */
+const { max } = Math, CASCO = [[2, [0, 22, 1], [30, 26.5, 28]], [1, [0, 0, 0], [22.5, 21, 20]]], M4 = () => new T.Matrix4(), v1 = V(), v2 = V();
+function encima(lista) {
+  const E = lista.map((s) => {
+    return { s, partes: CASCO.map(([h, c, r], i) => { const m = i ? s.obj.matrixWorld : s.huesos[h].matrixWorld, e = m.getMaxScaleOnAxis(), centro = V().set(c[0], i ? 27 : c[1], c[2]).applyMatrix4(m); return { que: i ? 'el torso' : 'la cabeza', centro, r, e, inv: M4().copy(m).setPosition(0, 0, 0).invert() }; }), manos: [11, 12].map((h) => s.huesos[h].getWorldPosition(V())) };
+  });
+  const radio = (p, d) => { v2.copy(d).normalize().applyMatrix4(p.inv); return 1 / Math.hypot(v2.x / p.r[0], v2.y / p.r[1], v2.z / p.r[2]); }, sale = [];
+  for (let i = 0; i < E.length; i++) {
+    for (const [j, mano] of E[i].manos.entries()) for (const o of E) for (const p of o.partes) {
+      v1.copy(mano).sub(p.centro);
+      const d = v1.length(), hondo = radio(p, v1) - d;
+      if (hondo > 0.02) sale.push([E[i].s.quien, `patita ${j ? 'der.' : 'izq.'} dentro de ${p.que}${o === E[i] ? '' : ` de ${o.s.quien}`}`, hondo]);
+    }
+    for (let j = 0; j < i; j++) for (const p of E[i].partes) for (const q of E[j].partes) {
+      v1.copy(p.centro).sub(q.centro);
+      const d = v1.length();
+      if (d > 3) continue;
+      const hondo = radio(p, v1) + radio(q, v1) - d;
+      if (hondo > 0) sale.push([E[i].s.quien, `${p.que} en ${q.que} de ${E[j].s.quien}`, hondo]);
+    }
+  }
+  return sale;
+}
+/** Cuánto se estira la malla de un oso: la peor arista entre vértices que obedecen a huesos distintos, en centésimas de su alto y de más que en
+ * reposo. Un puño, un cuello o una falda mal repartidos salen aquí como un pico. (546) */
+const ARISTAS = new Map(), m1 = M4(), v3 = V();
+function pico(s) {
+  let peor = [0, ''];
+  s.obj.traverse((o) => {
+    if (!o.isSkinnedMesh || o.material.side === T.BackSide || !o.visible) return;
+    const g = o.geometry, { position: P, skinIndex: I, skinWeight: W } = g.attributes;
+    if (!ARISTAS.has(g)) {
+      const ix = g.index.array, L = new Map(), de = (i) => `${I.getX(i)} ${W.getX(i).toFixed(2)}`;
+      for (let i = 0; i < ix.length; i += 3) for (const [a, b] of [[ix[i], ix[i + 1]], [ix[i + 1], ix[i + 2]], [ix[i + 2], ix[i]]]) if (a < b && de(a) !== de(b)) L.set(a * 1e6 + b, [a, b, v1.fromBufferAttribute(P, a).distanceTo(v2.fromBufferAttribute(P, b))]);
+      ARISTAS.set(g, [...L.values()]);
+    }
+    const M = o.skeleton.bones.map((h, i) => M4().multiplyMatrices(h.matrixWorld, o.skeleton.boneInverses[i])), e = 1 / o.matrixWorld.getMaxScaleOnAxis(), hecho = new Map();
+    const pon = (i) => { if (!hecho.has(i)) { const r = V(); for (const [h, w] of [[I.getX(i), W.getX(i)], [I.getY(i), W.getY(i)]]) if (w) r.addScaledVector(v3.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).applyMatrix4(m1.copy(M[h])), w); hecho.set(i, r); } return hecho.get(i); };
+    for (const [a, b, l] of ARISTAS.get(g)) { const d = pon(a).distanceTo(pon(b)) * e - l; if (d > peor[0]) peor = [d, `huesos ${I.getX(a)} y ${I.getX(b)}, en ${[P.getX(a), P.getY(a), P.getZ(a)].map((x) => x.toFixed(0))}`]; }
+  });
+  return peor;
+}
+const nombre = (o) => { let p = o; while (p && !p.userData.nombre && p.parent?.parent) p = p.parent; return `${p?.userData.nombre ?? '?'} #${o.id}`; };
+const DATO = { obra: 10, cosecha: 10, reparte: 10, siembra: 5 }, lista = arg.length ? arg : [...new Set(Object.values(MOMENTO))].map((k) => (DATO[k] ? `${k}=${DATO[k]}` : k));
+let mal = 0;
+/** Un momento tras otro, caminando de uno al siguiente: nadie salta ni pisa el sitio de otro. */
+function seguidos() {
+  const gente = vida(), k0 = lista.map((x) => x.split('=')), m = momentos(gente, false, (t) => (DE_DOCE[k0.find(([k]) => DE_DOCE[k])?.[0]] ?? 36000) + t), malos = [];
+  let t = 40, antes = {};
+  hayCirco(false);
+  m.pon('', true, '');
+  for (const [i, [k, dato = '']] of k0.entries()) {
+    const nom = k === 'nada' ? '' : k;
+    hayCirco(DE_CIRCO.test(k) || (k === 'nada' && DE_CIRCO.test(k0[i - 1]?.[0] ?? '')));
+    m.pon(nom, !i, dato);
+    for (let n = 0; n < SEGUIDOS * 10; n++, t += 0.1) {
+      m.mueve(t);
+      gente.anima(t, [0, 0], false, null);
+      m.remata(t);
+      const S = Object.fromEntries(gente.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu', 'pescador'].includes(s.quien)).map((s) => [s.quien, s.obj.position.toArray()])), Q = Object.keys(S), di = (que) => malos.push(`${i} ${k} a los ${(n / 10).toFixed(1)} s: ${que}`);
+      for (const q of Q) {
+        const [x, y, z] = S[q], w = antes[q];
+        if (w && (Math.hypot(x - w[0], z - w[2]) > 0.6 || Math.abs(y - w[1]) > (max(y, w[1]) < 0.75 ? 0.25 : 0.5))) di(`${q} salta de ${w.map((v) => v.toFixed(1))} a ${S[q].map((v) => v.toFixed(1))}`);
+      }
+      gente.grupo.updateMatrixWorld(true); // (detrás de las casas nadie los ve)
+      for (const [q, que, h] of encima(gente.todos.filter((s) => S[s.quien] && !(S[s.quien][2] < 92 && S[s.quien][0] < -17)))) if (/ de /.test(que) && h > (/^patita/.test(que) ? TOPE.mano : TOPE.roce)) di(`${q}: ${que} (${h.toFixed(2)} m) en ${S[q][0].toFixed(1)}, ${S[q][2].toFixed(1)}`);
+      antes = S;
+    }
+  }
+  console.log(malos.length ? malos.slice(0, 4000).join('\n') : 'nadie se encima ni salta');
+  process.exit(malos.length ? 1 : 0);
+}
+if (SEGUIDOS) seguidos();
+for (const x of lista) {
+  const [k, dato = ''] = x.split('='), l = mide(k, dato);
+  if (l.length) mal++;
+  console.log(`${l.length ? '✗' : '✓'} ${x}`);
+  for (const [que, { n, peor, t }] of l.slice(0, 14)) console.log(`   ${que}: ${peor.toFixed(2)} en el segundo ${t.toFixed(1)}${n > 1 ? ` · ${n} cuadros` : ''}`);
+}
+process.exitCode = mal ? 1 : 0;
+console.log(mal ? `${mal} de ${lista.length} con algo que mirar` : `${lista.length} momentos, todo se mueve parejo`);
