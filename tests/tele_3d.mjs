@@ -4,17 +4,18 @@ import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 
 const b = await chromium.launch();
-/** Lo que presta el valle a la tele: el mismo objeto que usa tv.js. */
-const tele = (p, f, ...a) => p.evaluate(async ([f, a]) => {
-  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('/tresd.js'));
-  const { tele } = await import(url);
-  for (let i = 0; i < 100 && !tele.ir && a[0] !== 'fuera'; i++) await new Promise((r) => setTimeout(r, 200));
-  return new Function('tele', 'a', f)(tele, a);
-}, [f, a]);
+/** Lo que presta el valle a la tele (el mismo objeto que usa tv.js), a mano en `window.__tele`. Espera a que el valle lo llene. */
+const prestado = async (p) => {
+  await p.evaluate(async () => {
+    const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('/tresd.js'));
+    window.__tele = (await import(url)).tele;
+  });
+  await p.waitForFunction(() => window.__tele.ir);
+};
 /** Las tarjetas que se ven y pisan algo, o se salen; y si el saldo queda a menos de 8 px de la montaña. */
-const TAPAN = `
+const TAPAN = () => {
   const E = document.querySelector('#montana').parentElement, base = E.getBoundingClientRect();
-  const { duros, sobre } = tele.estorbos(base), malas = [];
+  const { duros, sobre } = window.__tele.estorbos(base), malas = [];
   const caja = (e) => { const r = e.getBoundingClientRect(); return { x: r.x - base.x, y: r.y - base.y, w: r.width, h: r.height }; };
   for (const id of ['tv-ultimo', 'tv-reloj', 'tv-sismo', 'tv-red']) {
     const e = document.getElementById(id), c = caja(e);
@@ -23,34 +24,35 @@ const TAPAN = `
     if (duros.some((d) => d.x < c.x + c.w && d.x + d.w > c.x && d.y < c.y + c.h && d.y + d.h > c.y)) malas.push(id + ' tapa');
   }
   for (const e of document.querySelectorAll('#s-sats, #s-unidad, #s-valor > *')) { const c = caja(e); if (c.w && sobre({ x: c.x - 8, y: c.y - 8, w: c.w + 16, h: c.h + 16 })) malas.push('el saldo toca la montaña'); }
-  return malas;`;
+  return malas;
+};
 try {
   for (const [libro, width, height, hora] of [['anio', 1920, 1080, 10], ['milbtc', 1920, 1080, 20], ['anio', 1366, 768, 17]]) {
     const s = await servidor(libro), { p, abrir, foto, cerrar } = await pagina(b, s.url, { width, height, hora, config: { tresd: '3d' } });
     p.setDefaultTimeout(120000);
     await abrir('/#tv');
     await p.waitForSelector('html[data-tv][data-tresd]', { state: 'attached' });
-    await tele(p, '');
+    await prestado(p);
     await p.waitForSelector('#tv-reloj[data-sitio]', { state: 'attached' });
     await p.waitForFunction(() => !document.documentElement.hasAttribute('data-tv-pasea'));
-    assert.deepEqual(await tele(p, TAPAN), [], `${libro} a ${width}`);
+    assert.deepEqual(await p.evaluate(TAPAN), [], `${libro} a ${width}`);
     assert.equal(await p.locator('svg.tv-camino').count(), 0, 'el tren ya cruza el valle: no se dibuja otro encima');
     await foto(`tele-3d-${libro}-${width}`);
     if (libro === 'anio' && width === 1920) {
       // Sale a la plaza: se van los datos que acompañan, se queda el saldo, y el cartel cuenta qué pasa sin tapar el saldo.
-      await tele(p, 'tele.ir(a[0], 0.01)', 'plaza');
+      await p.evaluate(() => window.__tele.ir('plaza', 0.01));
       await p.waitForSelector('#tv-cartel h2');
       await p.waitForFunction(() => +getComputedStyle(document.querySelector('#tv-red')).opacity === 0 && +getComputedStyle(document.querySelector('.saldo'), '::before').opacity === 1);
       const [saldo, cartel] = await p.evaluate(() => ['#s-valor', '#tv-cartel'].map((x) => { const r = document.querySelector(x).getBoundingClientRect(); return [r.top, r.bottom]; }));
       assert.ok(cartel[0] >= saldo[1], 'el cartel va debajo del saldo');
       await foto('tele-3d-plaza');
-      await tele(p, 'tele.ir(a[0], 0.01)', 'portada');
+      await p.evaluate(() => window.__tele.ir('portada', 0.01));
       await p.waitForFunction(() => !document.documentElement.hasAttribute('data-tv-pasea') && !document.querySelector('#tv-cartel').childElementCount);
-      assert.deepEqual(await tele(p, TAPAN), [], 'al volver, cada tarjeta está en su sitio');
+      assert.deepEqual(await p.evaluate(TAPAN), [], 'al volver, cada tarjeta está en su sitio');
       // Fuera de la tele, el valle recupera su cámara.
       await p.evaluate(() => { location.hash = ''; });
       await p.waitForFunction(() => !document.querySelector('#tv-cartel'));
-      assert.equal(await tele(p, 'return tele.estorbos', 'fuera'), null);
+      assert.equal(await p.evaluate(() => window.__tele.estorbos), null);
     }
     await cerrar();
     s.parar();

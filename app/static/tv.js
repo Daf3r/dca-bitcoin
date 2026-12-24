@@ -1119,6 +1119,8 @@ function quitarApertura() {
 function prepararTele() {
   quitarApertura();
   vestirEstacion();
+  // (495) Con el valle en 3D no hay relevo que tapar: su lienzo, o su foto mientras llega, ya está puesto.
+  if (raiz.hasAttribute('data-tresd') || raiz.hasAttribute('data-espera3d')) return;
   apertura = document.createElement('div');
   apertura.className = 'tv-apertura';
   apertura.innerHTML = '<svg viewBox="-300 0 600 360" focusable="false"><use href="#alb-valle"/></svg>';
@@ -1127,7 +1129,7 @@ function prepararTele() {
   limiteApertura = setTimeout(quitarApertura,2500);
 }
 function revelarTele() {
-  if (cuadroApertura) return;
+  if (cuadroApertura || !apertura) return;
   cuadroApertura = requestAnimationFrame(()=>{
     const host = $('montana');
     const plano = host.querySelector(':scope > svg[role="img"]')?.viewBox.baseVal;
