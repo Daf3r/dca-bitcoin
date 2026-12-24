@@ -4,7 +4,7 @@ import { sinMovimiento } from './movimiento.js';
 import { relojDe } from './viaje.js';
 
 const cielo = window.libroCielo, TOPE = 3840;
-const LUGARES = [['portada', 'El valle'], ['plaza', 'La plaza'], ['tu', 'El camino'], ['cumbre', 'La cumbre'], ['milpa', 'La milpa'], ['laguna', 'La laguna'], ['tren', 'El tren']];
+const LUGARES = [['portada', 'El valle'], ['plaza', 'La plaza'], ['escuela', 'La escuela'], ['tu', 'El camino'], ['cumbre', 'La cumbre'], ['milpa', 'La milpa'], ['laguna', 'La laguna'], ['tren', 'El tren']];
 /** El tamaño de esta pantalla en puntos de verdad, si va en ese sentido; si no, el de costumbre. */
 function dePantalla(acostada, [an, al]) {
   const k = devicePixelRatio || 1, w = Math.round(screen.width * k), h = Math.round(screen.height * k);

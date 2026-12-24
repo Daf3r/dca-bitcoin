@@ -78,7 +78,7 @@ function escribe(habla = false) {
     boton.setAttribute('aria-disabled', String(!v));
     boton.setAttribute('aria-label', v ? `${dice}: ${v.con === 'tu' ? (libro ? 'donde vamos' : 'donde vas') : v.lugar.nombre}` : `${dice}: no hay más lugares`);
   }
-  buzon.hidden = !(cara && d.buzon && !p.hecho);
+  buzon.hidden = !(cara && !p.hecho);
   buzon.setAttribute('aria-label', `${conCarta(p.m) ? 'Escribir otra carta' : 'Escribir una carta'} para cuando ${libro ? 'el libro llegue' : 'llegues'} a ${p.nombre}`);
   tu.setAttribute('aria-label', libro ? 'El guía: ver el equipo' : 'Tú: ver el equipo');
   tu.title = 'Equipo';

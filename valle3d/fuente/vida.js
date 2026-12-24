@@ -1,5 +1,6 @@
 // Quién vive dónde y qué hace. Todo sale del tiempo: no hay estado que guardar ni que se desordene.
 import * as T from 'three';
+import { LLEVA, talla } from '../../app/static/escuela-3d.js';
 import { brillo, halos } from './camino.js';
 import { juego } from './detalles.js';
 import { TOMA } from './gestos.js';
@@ -43,6 +44,7 @@ export function vida() {
     s.toque = -9;
     s.mirado = -9;
     s.casa = { p: s.obj.position.clone(), ry: s.obj.rotation.y, hace };
+    s.crecio = 1;
     G.add(s.obj);
     todos.push(s);
     return s;
@@ -72,7 +74,7 @@ export function vida() {
   const quieto = saludo(13, 4), sube = { anda: 0, zanco: 0 };
   const yo = pon('tu', 0, 0, 0, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, (t) => (sube.anda > 0.01 ? sube : quieto(t)));
   // El pueblo.
-  const A = 3.55, N = 2.55;
+  const A = 3.55, N = talla('2026-12-24');
   pon('panadera', -33.4, PISO, 97.6, { alto: A, ry: 0.06 }, brinco(15, 6));
   pon('abuela', -38.6, PISO, 98.6, { alto: A * 0.9, ry: -0.1 }, saludo(19, 9));
   pon('globero', -25.9, PISO, 101.2, { alto: A, ry: -0.1 }, saludo(16, 2));
@@ -95,7 +97,7 @@ export function vida() {
       s.obj.rotation.y = r * (1 - parado) + -0.12 * parado;
       // Se voltea dando pasitos, no como en una peana.
       const pasitos = 4 * parado * (1 - parado) * Math.min(1, Math.abs(r + 0.12) / 1.4), andando = Math.max(u < anda ? Math.min(1, f * 14, (1 - f) * 14) : 0, 0.45 * pasitos), sal = paso(0.4, 0.8, w) * (1 - paso(pausa - 1.1, pausa - 0.6, w));
-      return { anda: andando, zanco: dist / zancada + (r * parado * 0.5) / Math.PI, ...(brinca ? { brinca: w > 0.6 && w < pausa - 0.95 ? ((w - 0.6) % 0.62) / 0.62 : 0 } : sacude && k % 2 ? alSacudir(w) : { saluda: sal, brazo: -1 }) };
+      return { anda: andando, zanco: dist / (zancada * s.crecio) + (r * parado * 0.5) / Math.PI, ...(brinca ? { brinca: w > 0.6 && w < pausa - 0.95 ? ((w - 0.6) % 0.62) / 0.62 : 0 } : sacude && k % 2 ? alSacudir(w) : { saluda: sal, brazo: -1 }) };
     };
     // Por dónde va, sin moverlo: para el perro que lo sigue (mascotas.js).
     hace.vuelta = ciclo * paradas;
@@ -147,7 +149,7 @@ export function vida() {
     g.sale = s.obj.rotation.y = sale;
     s.alla = true;
   }
-  let abrigo = null, puesto = 'tren';
+  let abrigo = null, puesto = 'tren', deHoy = '2026-12-24';
   return {
     festeja(si) { doce = si; },
     /** La ropa de Navidad: gorro para dos y bufanda para casi todos. */
@@ -158,10 +160,15 @@ export function vida() {
       abrigo.forEach((p) => { p.visible = true; });
     },
     grupo: G, todos,
+    /** (570) Los oseznos, de la talla que tienen ese día; María y José, también. */
+    crecen(f) {
+      deHoy = f;
+      for (const s of todos) if (LLEVA[s.quien]) { s.alto = talla(f) * LLEVA[s.quien]; s.crecio = s.alto / (N * LLEVA[s.quien]); s.obj.scale.setScalar(s.alto / 100); }
+    },
     /** Por dónde va el cartero en su paseo, y cada cuánto da la vuelta. */
     cartero: { cartero: reparto.casa.hace.donde, vuelta: reparto.casa.hace.vuelta },
     /** Un invitado: solo está en su momento (momentos.js). El que ya vino es el mismo. */
-    suma: (quien, op) => { const ya = todos.find((s) => s.quien === quien); if (ya) return ya; const s = pon(quien, 0, -99, 0, op, () => ({})); s.casa = null; s.obj.visible = false; return s; },
+    suma: (quien, op) => { const ya = todos.find((s) => s.quien === quien); if (ya) return ya; const s = pon(quien, 0, -99, 0, LLEVA[quien] ? { ...op, alto: talla(deHoy) * LLEVA[quien] } : op, () => ({})); s.casa = null; s.obj.visible = false; return s; },
     faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],
     /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o subiendo de lado. */
     ponTu({ p, s, t: d }, anda = 0) {

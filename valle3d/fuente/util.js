@@ -95,6 +95,7 @@ export class Modelo {
   }
   /** (506) Escribe la pieza ya en su sitio, de una pasada: antes se copiaba la forma dos veces por pieza, y son miles al abrir. */
   pon(geo, color, donde = {}) {
+    if (this.tinte) color = this.tinte(color);
     const { position: { array: P }, normal } = geo.attributes, N = normal.array, n = P.length / 3, c = new Float32Array(n * 3), p = new Float32Array(n * 3), l = new Float32Array(n * 3);
     if (color instanceof Float32Array) c.set(color);
     else if (typeof color === 'string') {

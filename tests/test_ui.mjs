@@ -70,7 +70,8 @@ async function entrarYa(browser, srv, [usuario, clave], opts = {}, init = null) 
   await p.addInitScript(([h, pes]) => { try { localStorage.setItem('libro.hora', String(h)); if (!pes) localStorage.setItem('libro.pestanas', 'todo'); } catch { /* sin almacenamiento */ } }, [hora, pestanas]);
   if (init) await (Array.isArray(init) ? p.addInitScript(init[0], init[1]) : p.addInitScript(init));
   const consola = [];
-  p.on('console', (m) => ['error', 'warning'].includes(m.type()) && consola.push(m.text()));
+  // El navegador no dice qué dirección falló: se añade su ruta (sin puerto ni versión), para poder explicar un fallo que solo sale en el CI.
+  p.on('console', (m) => ['error', 'warning'].includes(m.type()) && consola.push(/^Failed to load resource/.test(m.text()) ? `${m.text()} ${m.location().url.replace(/^https?:\/\/[^/]+|\?.*$/g, '')}` : m.text()));
   p.on('pageerror', (e) => consola.push(`pageerror ${e.message}`));
   // (Campamento 61) La entrada está lista cuando cargó y respondió su única llamada (/api/estado): lo mismo que «networkidle», sin
   // sus 500 ms de silencio de propina en cada una de las ~400 entradas de una corrida.
@@ -3794,7 +3795,8 @@ try {
       const l = await ent(sLargo, LECTOR);
       ok(await ver(l.p, '#diario') && await l.p.locator('#dia-clasif li').count() === 3, '15A lectora: ve el Diario');
       await abrirCartas(l.p);
-      ok(await ver(l.p, '#capsulas') && !(await ver(l.p, '#cap-nueva')) && await l.p.locator('#cap-lista button[data-anular]').count() === 0, '15A lectora: ve las cartas pero no puede escribir ni anular');
+      ok(await ver(l.p, '#capsulas') && await ver(l.p, '#cap-nueva') && await l.p.locator('#cap-lista button[data-anular]').count() === 0, '573 lectora: ve las cartas, puede escribir la suya y no anula la de otro');
+      ok(/^Una carta de .+, sellada$/.test((await l.p.innerText('#cap-lista .sellada b')).trim()), '573 lectora: la sellada dice de quién es');
       eq(await l.p.locator('#cap-lista .cap-item.sellada').count(), 1, '15A lectora: ve que hay una carta sellada');
       ok(!(await l.p.evaluate(() => document.body.innerText.includes('Hola futuro'))) && !JSON.stringify(await datos(l.p, '/api/capsulas')).includes('Hola futuro'), '15A lectora: el texto de la carta sellada no le llega');
       await l.p.click('#cap-lista button[data-leer]'); await l.p.waitForTimeout(500);
@@ -3817,7 +3819,14 @@ try {
       ok(await ver(a.p, '#diario'), '15A diario: con una sola compra ya hay portada');
       await a.ctx.close();
       const l = await ent(sHoy, LECTOR);
-      ok(!(await ver(l.p, '#capsulas')), '15A cartas: sin cartas, una lectora no ve la tarjeta');
+      await abrirCartas(l.p);
+      ok(await ver(l.p, '#cap-pista') && await ver(l.p, '#cap-nueva'), '573 cartas: sin cartas, la lectora también ve la invitación');
+      await l.p.click('#cap-nueva'); await l.p.fill('#cap-texto', 'Una carta de Ana'); await l.p.fill('#cap-fecha', await l.p.getAttribute('#cap-fecha', 'min')); await l.p.click('#cap-sellar');
+      await l.p.waitForSelector('#cap-lista .sellada', { state: 'attached' });
+      ok(!JSON.stringify(await datos(l.p, '/api/capsulas')).includes('Una carta de Ana'), '573 cartas: sellada, su texto no vuelve ni a quien la escribió');
+      await l.p.click('#cap-lista button[data-anular]'); await l.p.waitForFunction(() => !document.querySelector('#cap-lista .sellada'));
+      await l.p.click('#aviso-btn'); await l.p.waitForSelector('#cap-lista .sellada', { state: 'attached' });
+      ok((await l.p.innerText('#cap-lista .sellada b')).trim() === 'Tu carta, sellada', '573 cartas: «Deshacer» la vuelve a sellar en el servidor');
       await l.ctx.close();
     } finally { sHoy.parar(); }
   });
@@ -5301,7 +5310,7 @@ try {
         });
         const m = await menu();
         eq(m.map((g) => g.grupo), ['Apariencia', 'Este aparato', 'El libro y el pueblo', 'Seguridad y datos', 'La tele'], '441·cuenta: cinco grupos, en orden (y «Avisos», con su propia vista)');
-        eq(m[2].items, ['historia', 'pueblo', 'invitar', 'montana', 'cumple'], '20·cuenta: «El libro y el pueblo» reúne historia, pueblo, invitaciones, nombre de la montaña y cumpleaños');
+        eq(m[2].items, ['historia', 'pueblo', 'invitar', 'montana', 'cumple', 'osito'], '20·cuenta: «El libro y el pueblo» reúne historia, pueblo, invitaciones, nombre de la montaña, cumpleaños y tu osito');
         ok(['tresd', 'ganancia', 'madrugada', 'valle'].every((x) => m[0].items.includes(x)) && ['pestanas', 'titulo', 'sonido'].every((x) => m[1].items.includes(x)), `441·cuenta: «Apariencia» (${m[0].items.join(', ')}) y «Este aparato» (${m[1].items.join(', ')})`);
         eq(await a.p.evaluate(() => [...document.querySelectorAll('#dc-sec-disp [data-ajuste]')].map((e) => e.dataset.ajuste)), ['tema', 'efectos', 'letra', 'contraste'], '441·cuenta: tema, efectos, letra y contraste, con sus opciones a la vista');
         eq(m[3].items, ['clave', 'sesiones', 'historial', 'datos', 'enlaces', 'sistema', 'salir-todas'], '20·cuenta: «Seguridad y datos» («Salir» va al pie de la portada y «Cerrar», arriba)');
@@ -5321,7 +5330,7 @@ try {
           const out = []; for (const e of document.querySelectorAll('#d-cuenta #dc-menu .dc-lista :is(h3.dc-grupo, button[data-cuenta])')) { if (e.matches('h3.dc-grupo')) out.push({ g: e.textContent.trim(), i: [] }); else if (!e.hidden) out.at(-1).i.push(e.dataset.cuenta); }
           return out;
         });
-        eq([ml.find((x) => x.g === 'El libro y el pueblo')?.i, ml.find((x) => x.g === 'Seguridad y datos')?.i], [['historia', 'pueblo', 'cumple'], ['clave', 'sesiones', 'salir-todas']], '20·cuenta: una lectora puede visitar el pueblo y conserva sus permisos');
+        eq([ml.find((x) => x.g === 'El libro y el pueblo')?.i, ml.find((x) => x.g === 'Seguridad y datos')?.i], [['historia', 'pueblo', 'cumple', 'osito'], ['clave', 'sesiones', 'salir-todas']], '20·cuenta: una lectora puede visitar el pueblo y conserva sus permisos');
         eq((await l.p.textContent('#dc-historia-btn')).trim(), 'Historia y medallas del libro', '20·cuenta: a quien solo mira, la historia se le nombra del libro');
         await l.ctx.close();
       }
@@ -12204,7 +12213,7 @@ try {
       const l = await ver(srv, LECTOR, true);
       await l.p.setViewportSize({ width: 320, height: 568 });
       await l.p.evaluate(() => { window.libroAcc.fijarLetra('muy-grande'); window.libroAcc.fijarContraste('alto'); });
-      ok(!await l.p.isVisible('#ru-carta'), '83 · quien solo lee no puede sellar cartas');
+      ok(await l.p.isVisible('#ru-carta'), '573 · quien solo lee también escribe la suya');
       ok(!/\b(tu|tus|tienes|compraste|llegas)\b/i.test(await l.p.innerText('#d-ruta')), '83 · la cuenta de lectura mantiene la voz del libro');
       eq(await l.p.evaluate(() => { const el = document.getElementById('ru-contenido'); return [el.scrollWidth - el.clientWidth, el.getAnimations({ subtree: true }).length]; }), [0, 0], '83 · sin desbordes ni movimiento a 320 px con letra máxima');
       await l.ctx.close();

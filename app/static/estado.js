@@ -18,11 +18,12 @@ export const S = {
   piedritas: [], // las piedritas de los lectores en las compras (15B): { compra_id, quien, creado }
   cumples: [], // los cumpleaños que puso la familia (15B): { nombre, cumple: 'MM-DD' }
   cumple: null, // el tuyo
+  ositos: [], // el osito de cada quien (574): { nombre, quien, ropa, casa }, con los nombres cortos de ositos-familia.js
   mensajes: [], // las frases de las banderas (15A): { hito, texto, sellado, por }
   firmas: [], // el libro de cumbre (19): { id, hito, quien, texto, creado, editado, mia }
   montana: null, // el nombre de la montaña (19), si quien anota le puso uno
   fiesta: null, // (59) la fiesta de hoy (`/api/fiesta`): { dia, hito: { meta, rango, id } | null, halving }
-  capsulas: [], // las cartas selladas (15A): { id, abre_fecha, abre_sats, abierta, texto (solo si ya se abrió o eres el dueño), … }
+  capsulas: [], // las cartas selladas (15A): { id, abre_fecha, abre_sats, abierta, autor, mia, anota, texto (solo si ya se abrió), … }
   usuario: null, rol: null, borradores: null,
   espacioLectura:null, lecturaIntegra:false, visita:0,
   familia: null, // el valle (22): { personas, iniciales } de las cuentas activas (llega con /api/yo)
@@ -93,7 +94,6 @@ export function ajustarRol({ rol, mantenimiento }) {
  */
 export const vozLibro = () => (S.rol ? S.rol !== 'admin' : document.documentElement.hasAttribute('data-lector'));
 /**
- * Quién lleva el libro, si el navegador ya lo sabe: sale de las cartas y de los mensajes de las banderas (solo los escribe quien
- * anota). No se le pregunta nada nuevo al servidor: sin ese dato, quien lo use dice «quien lleva el libro».
+ * Quién lleva el libro, si el navegador ya lo sabe: sale de sus cartas (`anota`, 573: las escribe cada quien) y de los mensajes de las banderas. No se le pregunta nada nuevo al servidor: sin ese dato, quien lo use dice «quien lleva el libro».
  */
-export const quienAnota = () => S.capsulas?.findLast?.((c) => c.autor)?.autor ?? S.mensajes?.findLast?.((m) => m.por)?.por ?? null;
+export const quienAnota = () => S.capsulas?.findLast?.((c) => c.anota)?.autor ?? S.mensajes?.findLast?.((m) => m.por)?.por ?? null;

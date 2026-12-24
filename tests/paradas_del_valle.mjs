@@ -291,7 +291,7 @@ async function lejos(p,lector) {
   await p.selectOption('#ru-destino','5000000');
   assert.match(await p.innerText('#ru-llegada'),/Unos 7 meses/);
   assert.match(await p.innerText('#ru-rango'),/Etapa futura/);
-  assert.equal(await p.isVisible('#ru-carta'),!lector);
+  assert.ok(await p.isVisible('#ru-carta')); // (573) cada quien escribe la suya
   if(!lector){
     await p.click('#ru-carta');
     assert.equal(await p.inputValue('#cap-etapa'),'5000000');

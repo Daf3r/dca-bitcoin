@@ -29,7 +29,7 @@ async function elValle(b) {
     const NOMBRES = { arco: 'El arco de las campanas', escalinata: 'La gran escalinata' };
     const ids = ['faro', 'molino', 'arco', 'embarcadero', 'garzas', 'vado', 'ninfas', 'escalinata'], cual = (id) => O.REGIONES.flatMap((q) => q.lugares).find(([l]) => l === id)?.[1] ?? NOMBRES[id];
     const anchos = ids.map((id) => (NOMBRES[id] ? 36 : 18)), xs = anchos.map((w, i) => anchos.slice(0, i).reduce((a, b) => a + b, 0) + w / 2 - 9);
-    const paseo = (en, mas = {}) => ({ lugares: ids.map((id, i) => ({ m: (i + 1) * 1e5, id, nombre: cual(id), region: 'lago', ancho: anchos[i], x: xs[i], hecho: i + 1 <= en, cifra: String((i + 1) * 1e5), abajo: i + 1 <= en ? 'Llegaste hoy' : 'Faltan', reverso: null })), traje: 'faro', banderines: [2], buzon: true, tu: (i => (i < 0 ? 0 : xs[i]) + (en % 1) * (anchos[i + 1] ?? 0))(Math.floor(en) - 1), ...mas });
+    const paseo = (en, mas = {}) => ({ lugares: ids.map((id, i) => ({ m: (i + 1) * 1e5, id, nombre: cual(id), region: 'lago', ancho: anchos[i], x: xs[i], hecho: i + 1 <= en, cifra: String((i + 1) * 1e5), abajo: i + 1 <= en ? 'Llegaste hoy' : 'Faltan', reverso: null })), traje: 'faro', banderines: [2], tu: (i => (i < 0 ? 0 : xs[i]) + (en % 1) * (anchos[i + 1] ?? 0))(Math.floor(en) - 1), ...mas });
     const semanas = Array.from({ length: 12 }, (_, i) => (i === 4 ? 0 : 1)), lienzo = document.createElement('canvas');
     Object.assign(lienzo.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', zIndex: 99 });
     document.body.append(lienzo);

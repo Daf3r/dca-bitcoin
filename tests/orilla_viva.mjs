@@ -28,9 +28,8 @@ async function conTeclado(p, quieta, admin = true) {
   assert.equal(await p.locator('.or-letrero').getAttribute('aria-pressed'), 'true');
   assert.match(await dice(p), /^Aproximadamente \$[\d,.]+\. [\d.]+ BTC\. /, 'el reverso: dólares, bitcoin y tiempo');
   // En 3D, el buzón se puede tocar cuando la cámara ya se acercó.
-  if (admin) await p.locator('.or-buzon').waitFor({ timeout: 60000 });
-  else assert.equal(await p.locator('.or-buzon').isVisible(), false, 'el buzón es solo de quien escribe el libro');
-  if (admin) assert.match(await p.locator('.or-buzon').getAttribute('aria-label'), /^Escribir una carta para cuando llegues a /);
+  await p.locator('.or-buzon').waitFor({ timeout: 60000 });
+  assert.match(await p.locator('.or-buzon').getAttribute('aria-label'), admin ? /^Escribir una carta para cuando llegues a / : /^Escribir una carta para cuando el libro llegue a /, 'cada quien escribe la suya (573)');
   await p.keyboard.press('Enter');
   assert.equal(await letrero(p), frente, 'otra vez de frente');
   // Hasta el final por la derecha y hasta el principio por la izquierda: cada lugar se dice, y en el extremo no hay más.

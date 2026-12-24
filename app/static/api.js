@@ -5,7 +5,7 @@
 const CON_ETAG = /^\/api\/(compras|traslados|historico)(\?|$)/;
 // Una colección vacía llega como []. Una respuesta a medias no debe
 // sustituir lo ya leído ni quedarse en memoria para una futura respuesta 304.
-const LISTAS = /^\/api\/(compras|traslados|wallets|mensajes|capsulas|piedritas|cumples|firmas)(\?|$)/;
+const LISTAS = /^\/api\/(compras|traslados|wallets|mensajes|capsulas|piedritas|cumples|ositos|firmas)(\?|$)/;
 const guardadas = new Map();
 // Si el servidor se reinicia (o Caddy no lo alcanza) una lectura se reintenta sola unos segundos antes de rendirse; las escrituras no
 // se repiten nunca (podrían duplicarse). Una página de error de Caddy o de Cloudflare no es JSON: un 503 de la app sí lo es y no se reintenta.

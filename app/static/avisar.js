@@ -134,8 +134,8 @@ if (document.getElementById('aviso')) setTimeout(avisoAlmanaque, 1200);
 let enCamino;
 export function cancelarVista() { enCamino?.abort(); }
 
-// Un solo destino pendiente desde el saldo, el pueblo o los interiores.
-export function esperarVista(titulo, cargar, abrir) {
+// Un solo destino pendiente desde el saldo, el pueblo o los interiores. `sobre`: la ventana desde la que se pidió, si se abre encima de ella.
+export function esperarVista(titulo, cargar, abrir, sobre = null) {
   cancelarVista();
   const viaje = new AbortController();
   enCamino = viaje;
@@ -156,7 +156,7 @@ export function esperarVista(titulo, cargar, abrir) {
     if (viaje.signal.aborted) return;
     cancelar();
     if (document.hidden || document.documentElement.matches('[data-tv],[data-discreto]') ||
-        document.querySelector('dialog[open],#hoja:not([hidden])')) return;
+        [...document.querySelectorAll('dialog[open],#hoja:not([hidden])')].some(d => d !== sobre)) return;
     abrir(m);
   }, () => {
     if (viaje.signal.aborted) return;

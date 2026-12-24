@@ -319,7 +319,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     // Un brinco que se empieza se acaba, y a medias no se empieza.
     if (dt > 0 && dt < 0.2) brinca = brinca < 0.02 && salto0 > 0.03 && salto0 < 0.97 ? min(1, salto0 + dt / 0.55) : brinca > 0.12 + 2 * dt && salto0 <= 0.01 ? 0 : brinca;
     salto0 = brinca;
-    const va = Math.sqrt(anda) * min(1.6, abs(zanco - zanco0) * PI * 2), trote = min(va, trote0 * 1.2 + 0.03);
+    const va = Math.sqrt(anda) * min(1.6, abs(zanco - zanco0) * PI * 2), trote = min(max(va, trote0), trote0 * 1.2 + 0.03);
     zanco0 = zanco;
     trote0 = va;
     const f = t + fase * 7.3, res = sin(f * 1.9), w = zanco * PI * 2, s = sin(w) * anda, co = cos(w) * anda, quieto = 1 - anda;

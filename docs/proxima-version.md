@@ -55,7 +55,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### La familia y los recuerdos
 
-- **22. El osito de cada quien**. Cada persona de la casa escoge su osito, su ropa y dónde vive en el pueblo. En su cumpleaños es quien sopla las velas. Está siempre en la plaza: no dice quién abrió la app ni cuándo.
+- **22. El osito de cada quien** (hecha en el [574](campamentos/574-el-osito-de-cada-quien.md)). Cada persona de la casa escoge su osito, su ropa y dónde vive en el pueblo. En su cumpleaños es quien sopla las velas. Está siempre en la plaza: no dice quién abrió la app ni cuándo.
 - **23. Un clip para tus historias**. Un botón que graba diez segundos del valle en vertical, a la hora que quieras. Solo sale el paisaje: ni saldo, ni nombres, ni metas.
 - **24. La foto del día**. El fotógrafo del pueblo toma una foto de la plaza cada día y la pega en el tablón. Al año tienes 365, y puedes pasar las hojas para ver cómo cambió el valle.
 - **25. Postales que respiran**. Al pasar el ratón por una foto del álbum, se mueve un poco: el humo sube, el agua corre, alguien parpadea.
@@ -98,10 +98,10 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### Tu historia, dentro del valle
 
-- **50. Tu casa por dentro**. Tocas la puerta de la cabaña y entras. Cada meta deja algo en el estante, así que la sala se va llenando contigo. Por la ventana se ve la montaña a la hora que es.
-- **51. La cápsula del tiempo**. Las cartas selladas ya existen. Aquí las entierran en un cofre bajo la ceiba, cada quien con la suya. El día que toca abrirlas, el pueblo se junta con el farol y la desentierran.
-- **52. Los oseznos crecen**. Cada año crecen un poquito. En el marco de la puerta de la escuela quedan las rayitas con la fecha, como en las casas de verdad. En unos años los vas a ver grandes.
-- **53. La pizarra del domingo**. Los domingos por la tarde la maestra saca la pizarra y cuenta la semana del libro y la del pueblo, en tres renglones escritos con tiza.
+- **50. Tu casa por dentro** (hecha en el [575](campamentos/575-tu-casa-por-dentro.md)). Tocas la puerta de la cabaña y entras. Cada meta deja algo en el estante, así que la sala se va llenando contigo. Por la ventana se ve la montaña a la hora que es.
+- **51. La cápsula del tiempo** (hecha en el [573](campamentos/573-la-capsula-del-tiempo.md)). Las cartas selladas ya existen. Aquí las entierran en un cofre bajo la ceiba, cada quien con la suya. El día que toca abrirlas, el pueblo se junta con el farol y la desentierran.
+- **52. Los oseznos crecen** (hecha en el [570](campamentos/570-los-oseznos-crecen.md)). Cada año crecen un poquito. En el marco de la puerta de la escuela quedan las rayitas con la fecha, como en las casas de verdad. En unos años los vas a ver grandes.
+- **53. La pizarra del domingo** (hecha en el [572](campamentos/572-la-pizarra-del-domingo.md)). Los domingos por la tarde la maestra saca la pizarra y cuenta la semana del libro y la del pueblo, en tres renglones escritos con tiza.
 - **54. El cartero trae los avisos** (hecha en el [514](campamentos/514-el-cartero-trae-los-avisos.md)). Los avisos dentro de la app llegan con él: camina hasta el frente, te enseña el sobre y lo abres. Si no lo abres, lo deja en el buzón.
 - **55. Un compañero para la subida** (hecha en el [511](campamentos/511-un-companero-para-la-subida.md)). Eliges quién sube contigo: el perro, el gato en la mochila o un búho que solo sale de noche. Te sigue por el sendero y duerme en la carpa.
 - **56. La montaña siguiente**. Cuando llegues a la cima, desde arriba se ve otra más grande al otro lado del lago. El tren te lleva y empieza un valle nuevo. El anterior se queda como está, para visitarlo.
@@ -131,7 +131,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **72. Un día en medio minuto** (hecha en el [472](campamentos/472-viajar-por-el-ano.md)). Un botón que pasa el día entero en treinta segundos: el sol cruza, las sombras giran, la gente va y viene, se encienden los faroles y salen las estrellas.
 - **73. La tormenta se ve venir** (hecha en el [482](campamentos/482-la-tormenta-se-ve-venir.md)). Antes de llover, una cortina gris cruza el lago y se levanta viento. La gente recoge la ropa, tapa los puestos y corre a los portales. Hoy la lluvia empieza de golpe.
 - **74. El huerto de la abuela** (hecha en el [541](campamentos/541-el-huerto-de-la-abuela.md)). Detrás de su casa siembra en mayo, y cada mes hay algo distinto: tomates, güisquiles, flor de izote. Cuando cosecha, reparte por la plaza.
-- **75. El mural de la escuela**. Los pequeños pintan una pared. Cada mes agregan un dibujo de lo que pasó en el pueblo y al final del año está llena.
+- **75. El mural de la escuela** (hecha en el [571](campamentos/571-el-mural-de-la-escuela.md)). Los pequeños pintan una pared. Cada mes agregan un dibujo de lo que pasó en el pueblo y al final del año está llena.
 
 ### Gráficos que se tocan
 
