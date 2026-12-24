@@ -138,7 +138,7 @@ function portal() {
   return { g, mueve(t) { mundo.rotation.y = t * 0.035; chispa.position.set(cos(t * 0.35) * 1.72, sin(t * 0.35) * 1.72, 0); } };
 }
 
-/** Las tres piezas en su sitio del valle. En un teléfono de pie, `coloca` recibe cómo ir de un punto de la pantalla (de 0 a 1) y una distancia a un punto del valle. */
+/** Las tres piezas en su sitio del valle. En un teléfono de pie, `coloca` recibe cómo ir de un punto de la pantalla (de 0 a 1, o contado desde la cumbre) y una distancia a un punto del valle. */
 export function incursion() {
   const G = new T.Group(), a = torre(), b = castillo(), c = portal();
   const sitio = (o, px, d, y, s, ry = 0) => { const p = rayo(px, 400, d); o.position.set(p.x, y, p.z); o.scale.setScalar(s); o.rotation.y = ry; };
@@ -149,9 +149,9 @@ export function incursion() {
     coloca(alto) {
       if (alto) {
         // De pie: cada uno junto a una orilla de la pantalla, y el portal, a la derecha de la cumbre.
-        const [p, q, r] = [alto(0.09, 0.5, 600), alto(0.93, 0.5, 600), alto(0.81, 0.405, 900)];
+        const [p, q, r] = [alto(0.09, 0.5, 600), alto(0.93, 0.5, 600), alto(0.3, -0.012, 420, true)];
         a.g.position.set(p.x, -1, p.z); b.position.set(q.x, -1, q.z); c.g.position.copy(r);
-        a.g.scale.setScalar(1.3); b.scale.setScalar(1); c.g.scale.setScalar(27);
+        a.g.scale.setScalar(1.3); b.scale.setScalar(1); c.g.scale.setScalar(12.5);
         return;
       }
       sitio(a.g, 168, 600, -1, 1.3, 0.2);

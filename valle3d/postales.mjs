@@ -136,6 +136,7 @@ window.toma = ({ junto, reparto = {}, ...q }) => {
     for (const x of [...(reparto.osos ?? []), ...(reparto.cosas ?? [])]) x.p = x.p.map((n, i) => (n === null ? null : n + d[i]));
   }
   reparte(reparto);
+  v.ponIncursion(q.horas?.[0] === 'incursion'); // (501) la noche de «Doomsday»
   armado.cam.near = q.cerca ?? 0.5; // «cerca»: desde qué distancia se ve (deja fuera la orilla de este lado)
   v.cuadro(q);
   if (!q.capas) return lienzo.toDataURL('image/png');

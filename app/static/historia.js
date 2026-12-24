@@ -11,7 +11,6 @@ import { cuatroEstaciones, dosBosques } from './postal-llegada.js';
 import { valleDeFecha } from './fondos.js';
 import { abrirCarta } from './capsulas.js';
 import { abrirAnuario, elegirCronista, preferenciaCronista } from './anuario.js';
-import { vineta } from './arte-editorial.js';
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
 import { tocarPasos } from './sonido.js';
 import { ico, medalla } from './iconos.js';

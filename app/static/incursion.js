@@ -68,14 +68,6 @@ function cielo(W,H,sy,techo,ancho,via) {
   </g>`;
 }
 
-// La lámina de TV y la montaña usan el mismo SVG, incluidos los gradientes.
-export function horizonteIncursion() {
-  return {
-    cielo:cielo(960,540,100,0,true,0),
-    torre:baxter(),castillo:latveria(),
-  };
-}
-
 function pintar(host, plano) {
   for (const g of host.querySelectorAll('.in-cosmos,.in-orillas')) g.remove();
   if (!plano || !host.hasAttribute('data-incursion')) return;

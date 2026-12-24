@@ -55,7 +55,7 @@ FOTOS = {
     'prado-dia': (76, 1, 1, None), 'prado-tarde': (76, 1.04, 1, None), 'prado-noche': (76, 1.14, 1.02, None),
     # Fondos de pantalla (fondos.json): van a tamaño completo porque se descargan.
     **{f'fondo-{k}{x}': (76, 1.14 if 'noche' in k else 1.04 if 'azul' in k else 1, 1, None)
-       for k in 'alba alba-navidad dia dia-navidad ocaso ocaso-navidad azul azul-navidad noche noche-navidad'.split() for x in ('', '-alta')},
+       for k in 'alba alba-navidad dia dia-navidad ocaso ocaso-navidad azul azul-navidad noche noche-navidad portal'.split() for x in ('', '-alta')},
     **{f'mirador-{k}{x}': (76, 1.14 if k == 'noche' else 1, 1, None) for k in 'dia ocaso noche'.split() for x in ('', '-cuadrada')},
 }
 for nombre, (calidad, luz, color, corte) in FOTOS.items():
@@ -133,8 +133,8 @@ for lugar in LUGARES:
         hoja.save(os.path.join(APP, f'vivo-{lugar}-{hora}.webp'), quality=74, alpha_quality=88, method=6)
         print('lugar', lugar, hora)
 
-# Las miniaturas de «Cartas de luz» y de la postal, en una sola tira: trece vistas de 288 × 162.
-TIRA = [f'fondo-{k}{x}' for x in ('', '-navidad') for k in 'alba dia ocaso azul noche'.split()] + [f'mirador-{k}' for k in 'dia ocaso noche'.split()]
+# Las miniaturas de «Cartas de luz» y de la postal, en una sola tira: catorce vistas de 288 × 162.
+TIRA = [f'fondo-{k}{x}' for x in ('', '-navidad') for k in 'alba dia ocaso azul noche'.split()] + [f'mirador-{k}' for k in 'dia ocaso noche'.split()] + ['fondo-portal']
 if all(os.path.exists(os.path.join(sys.argv[1], f'foto-{n}.png')) for n in TIRA):
     tira = Image.new('RGB', (288 * len(TIRA), 162))
     for i, n in enumerate(TIRA):

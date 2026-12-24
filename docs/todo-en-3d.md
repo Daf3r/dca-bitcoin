@@ -36,10 +36,10 @@ La lista sale de abrir las cuatro pestañas, todas las ventanas y las páginas s
 - [x] La guía (`guia.html`): postal, medalla del millón y arco.
 
 ## 5. Anuario, sellos y calendario (498)
-- [ ] «Las cumbres del año», la medalla de la familia, las postales y las huellas del Anuario.
-- [ ] Los sellos de lacre, el sello de cada semana y el certificado.
-- [ ] Los dibujos del calendario de fiestas (`#ca-lista`).
-- [ ] La celebración: medallas del halving y del millón; las firmas y las piedritas.
+- [x] «Las cumbres del año», la medalla de la familia, las postales y las huellas del Anuario.
+- [x] Los sellos de lacre, el sello de cada semana y el certificado.
+- [x] Los dibujos del calendario de fiestas (`#ca-lista`).
+- [x] La celebración: medallas del halving y del millón; las firmas y las piedritas.
 
 ## 6. Galería del valle (493)
 - [x] El cuadro de hoy, los siete dibujos, sus miniaturas y el fondo de la sala.
@@ -55,3 +55,4 @@ La lista sale de abrir las cuatro pestañas, todas las ventanas y las páginas s
 - [x] La postal (`postal-valle.js`), el mapa de bolsillo de Constancia y la ventana de «Viajar en el tiempo».
 - [x] Los interiores (`interiores.js`), la sala (`sala.js`) y el viaje de la tele (`viaje-tv.js`).
 - [x] «Hace un año», la revisión de la ubicación y los botones con dibujito de Historia.
+- [x] «Doomsday»: el botón no hacía nada con el 3D, y su portal seguía dibujado en los fondos y en la tele (501).

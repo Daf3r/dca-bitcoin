@@ -12397,17 +12397,6 @@ html[data-tv][data-sala-contraste] #proyeccion h2 { color:#fff; }
   #proyeccion #proy-salir svg { width:22px; height:22px; }
 }
 
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"]:not([data-ligero]) #proyeccion .in-estela {
-    animation:in-agua 4s ease-in-out infinite alternate;
-    transform-box:fill-box; transform-origin:50% 0;
-  }
-  #proyeccion .in-estela:nth-of-type(even) { animation-delay:-2s; }
-}
-@keyframes in-agua {
-  from { opacity:.56; transform:skewX(2deg) scaleY(.96); }
-  to { opacity:1; transform:skewX(-4deg); }
-}
 
 /* 193, 196 y 454 · Los fondos de pantalla. Una sola vista montada, incluso en móvil. */
 #dh-fondos {
@@ -12433,16 +12422,16 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
 #cl-arte { border-radius:15px; aspect-ratio:16/9; overflow:hidden; background:#102538; width:100%; margin:auto; }
 [data-bolsillo] #cl-arte { aspect-ratio:1/2; max-width:min(25rem,38dvh); }
 #d-cartas[data-mirador][data-bolsillo] #cl-arte { aspect-ratio:1; max-width:min(34rem,70dvh); }
-#cl-arte > :is(svg,img) { width:100%; height:100%; display:block; object-fit:cover; }
+#cl-arte > img { width:100%; height:100%; display:block; object-fit:cover; }
 #cl-arte > img { opacity:0; transition:opacity .28s ease; }
 #cl-arte > img.lista { opacity:1; }
 #cl-titulo { font:600 clamp(1.3rem,2.3vw,2rem)/1.1 var(--serif); margin:0 0 14px; text-wrap:balance; }
 #cl-luces,#cl-formato { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:14px; }
-#cl-luces :is(i,button > svg) { display:block; width:100%; aspect-ratio:16/9; border-radius:9px; margin-bottom:5px; overflow:hidden; }
-#cl-luces i { background:url("foto-luces.webp") calc(var(--n)*100%/12) 0/1300% 100%; }
+#cl-luces i { display:block; width:100%; aspect-ratio:16/9; border-radius:9px; margin-bottom:5px; overflow:hidden; }
+#cl-luces i { background:url("foto-luces.webp") calc(var(--n)*100%/13) 0/1400% 100%; }
 #cl-luces [data-luz="alba"] { --n:0; } #cl-luces [data-luz="dia"] { --n:1; } #cl-luces [data-luz="ocaso"] { --n:2; } #cl-luces [data-luz="azul"] { --n:3; } #cl-luces [data-luz="noche"] { --n:4; }
 #cl-luces [data-luz="alba-navidad"] { --n:5; } #cl-luces [data-luz="dia-navidad"] { --n:6; } #cl-luces [data-luz="ocaso-navidad"] { --n:7; } #cl-luces [data-luz="azul-navidad"] { --n:8; } #cl-luces [data-luz="noche-navidad"] { --n:9; }
-#cl-luces [data-luz="mirador-dia"] { --n:10; } #cl-luces [data-luz="mirador-ocaso"] { --n:11; } #cl-luces [data-luz="mirador-noche"] { --n:12; }
+#cl-luces [data-luz="mirador-dia"] { --n:10; } #cl-luces [data-luz="mirador-ocaso"] { --n:11; } #cl-luces [data-luz="mirador-noche"] { --n:12; } #cl-luces [data-luz="portal"] { --n:13; }
 #cl-luces button,#cl-formato button {
   border-radius:13px; background:var(--s2); color:var(--txt); font-size:.87rem; font-weight:620;
   border:2px solid transparent; padding:4px; min-height:var(--toque); overflow-wrap:anywhere;
@@ -15749,6 +15738,7 @@ html[data-portada3d][data-efectos="todos"] .pag-login .escena::before { animatio
 .foto-fondo-ocaso-navidad { background-image: url("foto-fondo-ocaso-navidad.webp"); }
 .foto-fondo-azul { background-image: url("foto-fondo-azul.webp"); }
 .foto-fondo-azul-navidad { background-image: url("foto-fondo-azul-navidad.webp"); }
+.foto-fondo-portal { background-color:#0b2a40; background-image:url("foto-fondo-portal.webp"); }
 .foto-fondo-noche { background-image: url("foto-fondo-noche.webp"); }
 .foto-fondo-noche-navidad { background-image: url("foto-fondo-noche-navidad.webp"); }
 #ca-arte > .foto { aspect-ratio: 8 / 5; height: auto; }

@@ -388,7 +388,8 @@ export async function montar(lienzo, op) {
     q.position.copy(v.p);
     q.lookAt(v.o);
     q.updateMatrixWorld();
-    mundos.coloca((x, y, d) => new T.Vector3(x * 2 - 1, 1 - y * 2, 0.5).unproject(q).sub(q.position).setLength(d).add(q.position));
+    const c = new T.Vector3(cu.x, cu.y, cu.z).project(q), cx = (c.x + 1) / 2, cy = (1 - c.y) / 2;
+    mundos.coloca((x, y, d, cumbre = false) => new T.Vector3((cumbre ? cx + x : x) * 2 - 1, 1 - (cumbre ? cy + y : y) * 2, 0.5).unproject(q).sub(q.position).setLength(d).add(q.position));
   }
   function ponIncursion(si) {
     if (si && !mundos) { mundos = incursion(); colocaMundos(); mundos.grupo.visible = false; e.add(mundos.grupo); }

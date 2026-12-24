@@ -13,8 +13,8 @@ export const LAMINAS = {
 };
 export const LUZ = { amanecer: 'alba', dia: 'dia', atardecer: 'ocaso', noche: 'noche' };
 
-/** El nombre de la foto, sin `foto-`. En Navidad, la misma vista con sus luces. */
-export const fondo = (luz, navidad = false) => `fondo-${luz}${navidad ? '-navidad' : ''}`;
+/** El nombre de la foto, sin `foto-`. En Navidad, la misma vista con sus luces; la de «Doomsday» (`portal`, 501) es siempre la misma. */
+export const fondo = (luz, navidad = false) => `fondo-${luz}${navidad && luz !== 'portal' ? '-navidad' : ''}`;
 
 /** @param {string} luz @param {boolean} [navidad] @param {string} [clase] @param {string} [encima] */
 export const lamina = (luz, navidad = false, clase = '', encima = '') => foto(fondo(luz, navidad), [960, 540], clase, '', encima);
