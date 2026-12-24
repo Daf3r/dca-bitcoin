@@ -1395,7 +1395,7 @@ def exigir_sesion() -> Any:
         resp.headers["Retry-After"] = "60"
         return resp, 429
     if request.method in ESCRITURA and u["rol"] != "admin" and ruta not in ("/api/logout", "/api/clave", "/api/visto", "/api/cambios-visto", "/api/errores") \
-            and not ruta.startswith(("/api/push/", "/api/sesiones/", "/api/piedritas/", "/api/yo/", "/api/firmas/")):
+            and not ruta.startswith(("/api/push/", "/api/sesiones/", "/api/piedritas/", "/api/yo/", "/api/firmas/", "/api/capsulas")):
         return jsonify(error="Tu cuenta es de solo lectura."), 403
     return None
 
@@ -2738,21 +2738,27 @@ def guardar_mensaje(hito: int) -> Any:
     return jsonify(hito=hito, texto=texto or None)
 
 
-def _capsula_json(r: sqlite3.Row, saldo: int, hoy: str, admin: bool) -> dict[str, Any]:
+# (573) Cada quien, también un lector, sella la suya y solo quien la selló la anula. Mientras está sellada, el texto no sale de aquí para nadie: ni para quien
+# la escribió. `mia` y `anota` (si la escribió quien lleva el libro) es todo lo que la página necesita saber de su autor.
+_SQL_CAPSULA = """SELECT c.id, c.texto, c.abre_fecha, c.abre_sats, c.creado, c.autor, c.abierta_ts, c.anulada_ts, COALESCE(u.rol = 'admin', 0) AS anota
+    FROM capsulas c LEFT JOIN usuarios u ON u.nombre = c.autor"""
+VUELVE_A_SELLAR = 600  # segundos para arrepentirse de haberla anulado
+
+
+def _capsula_json(r: sqlite3.Row, saldo: int, hoy: str) -> dict[str, Any]:
     abierta = bool(r["abierta_ts"]) or (r["abre_fecha"] is not None and hoy >= r["abre_fecha"]) or (r["abre_sats"] is not None and saldo >= r["abre_sats"])
-    return {"id": r["id"], "abre_fecha": r["abre_fecha"], "abre_sats": r["abre_sats"], "creado": r["creado"], "autor": r["autor"],
-            "abierta": abierta, "abierta_ts": r["abierta_ts"], "texto": r["texto"] if (abierta or admin) else None}
+    return {"id": r["id"], "abre_fecha": r["abre_fecha"], "abre_sats": r["abre_sats"], "creado": r["creado"], "autor": r["autor"], "mia": r["autor"] == quien(),
+            "anota": bool(r["anota"]), "abierta": abierta, "abierta_ts": r["abierta_ts"], "texto": r["texto"] if abierta else None}
 
 
 @app.get("/api/capsulas")
 def listar_capsulas() -> Response:
-    """Las cartas selladas. Las ven todos; el texto solo llega cuando la carta ya se abrió (el dueño la ve siempre: la escribió él)."""
+    """Las cartas selladas. Las ven todos; el texto solo llega cuando la carta ya se abrió, también a quien la escribió."""
     conn = db()
-    admin = g.usuario["rol"] == "admin"
     saldo, hoy = saldo_actual(conn), ritmo.hoy_sv().isoformat()
     out = []
-    for r in conn.execute("SELECT id, texto, abre_fecha, abre_sats, creado, autor, abierta_ts FROM capsulas WHERE anulada_ts IS NULL ORDER BY id"):
-        c = _capsula_json(r, saldo, hoy, admin)
+    for r in conn.execute(f"{_SQL_CAPSULA} WHERE c.anulada_ts IS NULL ORDER BY c.id").fetchall():
+        c = _capsula_json(r, saldo, hoy)
         if c["abierta"] and not r["abierta_ts"]:  # primera vez que se ve abierta: queda abierta aunque el saldo luego baje
             ahora = int(time.time())
             conn.execute("UPDATE capsulas SET abierta_ts = ? WHERE id = ? AND abierta_ts IS NULL", (ahora, r["id"]))
@@ -2762,55 +2768,75 @@ def listar_capsulas() -> Response:
     return jsonify(out)
 
 
+def _abre_despues(conn: sqlite3.Connection, fecha: Any, sats: Any) -> None:
+    """Cuándo se abre una carta: una fecha futura o un saldo por alcanzar, una de las dos."""
+    if (fecha is None) == (sats is None):
+        raise ValueError("Elige cuándo se abre: una fecha o un saldo.")
+    if fecha is not None:
+        if not isinstance(fecha, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fecha):
+            raise ValueError("Fecha inválida.")
+        d = date.fromisoformat(fecha)
+        if d <= ritmo.hoy_sv():
+            raise ValueError("La fecha tiene que ser futura.")
+        if d > ritmo.hoy_sv() + timedelta(days=366 * 40):
+            raise ValueError("Esa fecha queda demasiado lejos.")
+        return
+    if isinstance(sats, bool) or not isinstance(sats, int) or sats <= 0 or sats > MAX_SATS:
+        raise ValueError("Saldo inválido.")
+    if sats <= saldo_actual(conn):
+        raise ValueError("El libro ya tiene ese saldo: elige uno más arriba.")
+
+
+def _sella(conn: sqlite3.Connection, texto: str, fecha: str | None, sats: int | None) -> Any:
+    if conn.execute("SELECT COUNT(*) FROM capsulas WHERE anulada_ts IS NULL AND abierta_ts IS NULL AND autor = ?", (quien(),)).fetchone()[0] >= MAX_CAPSULAS:
+        return jsonify(error=f"Ya tienes {MAX_CAPSULAS} cartas selladas. Espera a que se abra alguna."), 400
+    cur = conn.execute("INSERT INTO capsulas (texto, abre_fecha, abre_sats, creado, autor) VALUES (?, ?, ?, ?, ?)", (texto, fecha, sats, int(time.time()), quien()))
+    cid = int(cur.lastrowid or 0)
+    auth.auditar(conn, quien(), "capsula_sellada", "capsula", cid, None, {"abre_fecha": fecha, "abre_sats": sats, "largo": len(texto)}, auth.ip_resumida(ip_real()))
+    conn.commit()
+    r = conn.execute(f"{_SQL_CAPSULA} WHERE c.id = ?", (cid,)).fetchone()
+    return jsonify(_capsula_json(r, saldo_actual(conn), ritmo.hoy_sv().isoformat())), 201
+
+
 @app.post("/api/capsulas")
 def sellar_capsula() -> Any:
-    if (e := _solo_admin()) is not None:
-        return e
+    """Cada quien sella la suya, también un lector."""
     body: Any = request.get_json(silent=True)
     if not isinstance(body, dict):
         return jsonify(error="Datos inválidos."), 400
     conn = db()
     try:
         texto = parse_carta(body.get("texto"))
-        fecha, sats = body.get("abre_fecha"), body.get("abre_sats")
-        if (fecha is None) == (sats is None):
-            raise ValueError("Elige cuándo se abre: una fecha o un saldo.")
-        if fecha is not None:
-            if not isinstance(fecha, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fecha):
-                raise ValueError("Fecha inválida.")
-            d = date.fromisoformat(fecha)
-            if d <= ritmo.hoy_sv():
-                raise ValueError("La fecha tiene que ser futura.")
-            if d > ritmo.hoy_sv() + timedelta(days=366 * 40):
-                raise ValueError("Esa fecha queda demasiado lejos.")
-        else:
-            if isinstance(sats, bool) or not isinstance(sats, int) or sats <= 0 or sats > MAX_SATS:
-                raise ValueError("Saldo inválido.")
-            if sats <= saldo_actual(conn):
-                raise ValueError("Ese saldo ya lo tienes: elige uno más arriba.")
+        _abre_despues(conn, body.get("abre_fecha"), body.get("abre_sats"))
     except ValueError as err:
         return jsonify(error=str(err)), 400
-    if conn.execute("SELECT COUNT(*) FROM capsulas WHERE anulada_ts IS NULL AND abierta_ts IS NULL").fetchone()[0] >= MAX_CAPSULAS:
-        return jsonify(error=f"Ya hay {MAX_CAPSULAS} cartas selladas. Espera a que se abra alguna."), 400
-    cur = conn.execute("INSERT INTO capsulas (texto, abre_fecha, abre_sats, creado, autor) VALUES (?, ?, ?, ?, ?)",
-                       (texto, fecha, sats, int(time.time()), quien()))
-    cid = int(cur.lastrowid or 0)
-    auth.auditar(conn, quien(), "capsula_sellada", "capsula", cid, None, {"abre_fecha": fecha, "abre_sats": sats, "largo": len(texto)}, auth.ip_resumida(ip_real()))
-    conn.commit()
-    r = conn.execute("SELECT id, texto, abre_fecha, abre_sats, creado, autor, abierta_ts FROM capsulas WHERE id = ?", (cid,)).fetchone()
-    return jsonify(_capsula_json(r, saldo_actual(conn), ritmo.hoy_sv().isoformat(), True)), 201
+    return _sella(conn, texto, body.get("abre_fecha"), body.get("abre_sats"))
+
+
+@app.post("/api/capsulas/<int:cid>/sellar")
+def volver_a_sellar(cid: int) -> Any:
+    """«Deshacer» tras anular: se sella otra igual sin que el texto viaje. Solo quien la escribió y solo un rato."""
+    conn = db()
+    r = conn.execute(f"{_SQL_CAPSULA} WHERE c.id = ? AND c.autor = ? AND c.anulada_ts > ? AND c.abierta_ts IS NULL", (cid, quien(), int(time.time()) - VUELVE_A_SELLAR)).fetchone()
+    if not r:
+        return jsonify(error="Esa carta ya no se puede volver a sellar."), 404
+    try:
+        _abre_despues(conn, r["abre_fecha"], r["abre_sats"])
+    except ValueError as err:
+        return jsonify(error=str(err)), 400
+    return _sella(conn, r["texto"], r["abre_fecha"], r["abre_sats"])
 
 
 @app.delete("/api/capsulas/<int:cid>")
 def anular_capsula(cid: int) -> Any:
-    """Una carta aún sellada se puede anular (queda la fila). Una ya abierta es parte de la historia: no."""
-    if (e := _solo_admin()) is not None:
-        return e
+    """Una carta aún sellada la anula quien la escribió (queda la fila). Una ya abierta es parte de la historia: no."""
     conn = db()
-    r = conn.execute("SELECT id, texto, abre_fecha, abre_sats, creado, autor, abierta_ts FROM capsulas WHERE id = ? AND anulada_ts IS NULL", (cid,)).fetchone()
+    r = conn.execute(f"{_SQL_CAPSULA} WHERE c.id = ? AND c.anulada_ts IS NULL", (cid,)).fetchone()
     if not r:
         return jsonify(error="Esa carta no existe."), 404
-    if _capsula_json(r, saldo_actual(conn), ritmo.hoy_sv().isoformat(), True)["abierta"]:
+    if r["autor"] != quien():
+        return jsonify(error="Esa carta es de otra persona: solo quien la selló puede anularla."), 403
+    if _capsula_json(r, saldo_actual(conn), ritmo.hoy_sv().isoformat())["abierta"]:
         return jsonify(error="Esa carta ya se abrió: es parte de la historia y no se borra."), 409
     conn.execute("UPDATE capsulas SET anulada_ts = ? WHERE id = ?", (int(time.time()), cid))
     auth.auditar(conn, quien(), "capsula_anulada", "capsula", cid, {"abre_fecha": r["abre_fecha"], "abre_sats": r["abre_sats"]}, None, auth.ip_resumida(ip_real()))

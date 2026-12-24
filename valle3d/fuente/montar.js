@@ -14,6 +14,7 @@ import { luces } from './luces.js';
 import { clima } from './clima.js';
 import { daLaHora, huellas, nevada, relojDeTorre, vaho } from './detalles.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
+import { cofreEnterrado, FUERA } from './cofre.js';
 import { letrasDeEscuela } from './escuela.js';
 import { LISTAS, mezclaHoras, luzDelPaso } from './horas.js';
 import { incursion } from './incursion.js';
@@ -21,7 +22,7 @@ import { vidaDelAgua } from './laguna.js';
 import { lejania } from './lejania.js';
 import { MIRADOR } from './fogata.js';
 import { LAMPARAS, mate, U } from './materiales.js';
-import { pueblo } from './pueblo.js';
+import { pueblo, PISO } from './pueblo.js';
 import { materialSuelo } from './suelo.js';
 import { carpa, sitioParada } from './parada.js';
 import { guardaSombras } from './sombras.js';
@@ -79,8 +80,8 @@ export async function montar(lienzo, op) {
   const veg = vegetacion(LIGERO ? 5 : 3);
   e.add(veg);
   await espera();
-  const pue = pueblo(), aula = letrasDeEscuela();
-  e.add(pue, aula.malla);
+  const pue = pueblo(), aula = letrasDeEscuela(), cofre = cofreEnterrado(PISO);
+  e.add(pue, aula.malla, cofre.grupo);
   await espera();
   const via = viaducto(), tr = tren(), lag = vidaDelAgua(), osos = vida();
   e.add(via, tr, lag, osos.grupo, halos([via.userData.farol], '#ffb04a', 0.6));
@@ -425,8 +426,9 @@ export async function montar(lienzo, op) {
     if (dia.flor === 'maquilishuat' && !petalos) { petalos = papelillos({ value: 0.13 }, ['#ff9ccb', '#ffc4de', '#ff86bb'], true); sinEspejo(petalos); e.add(petalos); }
     if (petalos) petalos.visible = dia.flor === 'maquilishuat' && !dia.tiempo?.lluvia;
     const momento = momentoDe(dia);
+    cofre.pon(dia.capsula, momento === 'capsula');
     if ((momento || dia.navidad) && !mom) {
-      mom = momentos(osos, FOTO, op.doce ?? ((t) => (dia.doce ?? (dia.turno === 'f31-doce' ? 45 : -600)) + t), () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12, pizarra: dia.pizarra }));
+      mom = momentos(osos, FOTO, op.doce ?? ((t) => (dia.doce ?? (dia.turno === 'f31-doce' ? 45 : -600)) + t), () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12, pizarra: dia.pizarra, capsula: dia.capsula }));
       sinEspejo(mom.grupo);
       e.add(mom.grupo);
       ajustaNav();
@@ -622,7 +624,7 @@ export async function montar(lienzo, op) {
   }
   const cu = rellanos.cumbre;
   let cualAviso = 0;
-  const SEVAN = { fogata: () => MIRADOR, mide: () => VISTAS.escuela, pinta: () => VISTAS.escuela, pizarra: () => (as < 1 ? { p: [-35.8, 6.4, 120], o: [-35.8, 2.7, 101], fov: 18 } : { p: [-35.4, 6.4, 122], o: [-35.6, 2.7, 101], fov: 28 }) };
+  const SEVAN = { fogata: () => MIRADOR, mide: () => VISTAS.escuela, pinta: () => VISTAS.escuela, pizarra: () => (as < 1 ? { p: [-35.8, 6.4, 120], o: [-35.8, 2.7, 101], fov: 18 } : { p: [-35.4, 6.4, 122], o: [-35.6, 2.7, 101], fov: 28 }), capsula: () => (as < 1 ? { p: [-37.2, 9.4, 134], o: [-37, 2.3, 99.5], fov: 16.4 } : { p: [-37.4, 6, 117.5], o: [-37.2, 2.5, 99], fov: 33 }) };
   const VISTAS = {
     cumbre: { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 },
     get tu() { const { x, y, z } = tu.p; return { p: [x - 8, y + 9, z + 32], o: [x - 1, y + 3.7, z], fov: 27 }; },
@@ -1083,6 +1085,8 @@ export async function montar(lienzo, op) {
     get momento() { return momentoDe(dia); },
     /** (572) Lo que hoy dice la pizarra, para quien lo lea fuera del lienzo. */
     get renglones() { return dia.pizarra; },
+    /** (573) Las cintas del cofre de la ceiba, si se ve. */
+    get cofre() { return dia.capsula; },
     /** Lo que se oye y se ve pasar ahora mismo, para el altavoz y para quien mueve la cámara: si el músico toca, cuántos cohetes hay, por dónde va
      * el tren (y cuánto le falta para asomar) y si alguien pesca en el muelle. `t` es el reloj del valle: se para en pausa y no corre más que los cuadros. */
     get suena() {
@@ -1138,6 +1142,12 @@ export async function montar(lienzo, op) {
         if (Math.hypot(a - x, b - y) < Math.max(12, m * (compa.cual === 'perro' ? 2.2 : 1.4))) { compa.toca(reloj); pide(); return NOMBRES[compa.cual]; }
       }
       if (!s) {
+        // (573) El cofre de la ceiba, enterrado o ya fuera.
+        const w = momentoDe(dia) === 'capsula' ? FUERA : cofre.sitio;
+        if (w) {
+          const [a, b] = enPantalla(v4.set(w[0], PISO + 0.6, w[1])), m = Math.abs(enPantalla(v4, 1, 0)[0] - a);
+          if (Math.hypot(a - x, b - y) < Math.max(14, m * 1.1)) return 'El cofre';
+        }
         // El agua de la laguna: salta un pez.
         v3.set(33.8, AGUA, 97.8).project(cam);
         const lejos = cam.position.distanceTo(v3.clone().unproject(cam)), k = ((al - pie) / 2 / Math.tan((cam.fov * Math.PI) / 360)) / lejos;

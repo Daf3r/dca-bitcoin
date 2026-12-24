@@ -100,7 +100,7 @@ export function pizarraDelDomingo({ pieza, lleva, hoy }, PISO) {
         }],
         osezna: [-41.9, 105.6, 1.25, (t) => { const u = ciclo(t, VUELTA), pide = entre(u, 8.9, 9.4, 11.6, 12.2), a = fin(u); return { propio: true, manos: [aplaude(a, t, 1), { capas: [[V.junta, 1], [V.pregon, pide], [V.abre, a * (0.24 + 0.24 * sin(t * 7.2 + 1))]] }], gira: 0.34, cielo: 0.24, brinca: u > 13.8 && u < 15 ? ((u - 13.8) % 0.6) / 0.6 : 0, mece: 0.4 * sin(t * 1.4) }; }],
         osezno: [-27.9, 106.4, -1.35, (t) => { const u = ciclo(t, VUELTA), a = fin(u); return { propio: true, manos: [aplaude(a, t, 2), aplaude(a, t, 2)], gira: -0.34, cielo: 0.24, brinca: u > 14 && u < 15.2 ? ((u - 14) % 0.6) / 0.6 : 0, mece: 0.45 * sin(t * 1.6 + 1) }; }],
-        abuela: [-44.4, 102.6, 0.8, oye(1, 0)], cartero: [-29.7, 102.4, -0.5, oye(-1, 1.4)], panadera: [-42, 100.7, 0.55, oye(1, 2.6), { suyo: true }],
+        abuela: [-44.2, 100.9, 0.8, oye(1, 0)], cartero: [-29.7, 102.4, -0.5, oye(-1, 1.4)], panadera: [-41.9, 100.2, 0.55, oye(1, 2.6), { suyo: true }],
       },
       saca: () => [pieza('pizarra del domingo', () => { const g = tabla(); g.add(letras.malla); return g; }, X, PISO, Z)],
       lleva: () => [lleva('maestra', 'puntero', 1, puntero, APUNTA[1])],

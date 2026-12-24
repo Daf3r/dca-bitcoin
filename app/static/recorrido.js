@@ -1,9 +1,9 @@
 // (446) Recorrer el valle en 3D: la escena ocupa toda la pantalla y la cámara vuela de un lugar a otro, con un cartel que cuenta qué pasa
 // ahí. Se pide al tocar el pueblo (puertas.js) y solo existe con el valle en 3D encendido. Lo que ocurre lo decide el valle de siempre.
-import { R, reducido, rutaCercana, vozLibro } from './estado.js';
+import { R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from './lib.js';
 import { cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, cartelDePlaza } from './dia-3d.js';
-import { etapasPasadas, mudar } from './paisaje-3d.js';
+import { alCofre, etapasPasadas, mudar } from './paisaje-3d.js';
 import { sonidoValle } from './sonidos-valle.js';
 import { abrirVentanita, hayVentanita } from './ventanita.js';
 
@@ -58,13 +58,18 @@ document.body.append(ventana);
 const cartel = ventana.querySelector('.rv-cartel'), barra = /** @type {HTMLElement} */ (ventana.querySelector('.rv-barra')), botones = [...barra.children].map((b) => /** @type {HTMLButtonElement} */ (b));
 let valle, dicho = '';
 
+/** (573) El cofre de la ceiba: hoy se abrió una carta, o cuántas guarda. */
+function cofreDeLaPlaza() {
+  const n = S.capsulas.filter((c) => !c.abierta).length;
+  return valle.cofre?.abierto ? 'Leer la carta' : n ? `${n} ${n === 1 ? 'carta' : 'cartas'} en el cofre` : '';
+}
 /** El cartel cambia si cambia lo que pasa: la hora sigue corriendo mientras se mira. */
 function cuenta() {
   const lugar = LUGARES.find(([k]) => k === ventana.dataset.lugar);
   if (!valle || !lugar) return;
-  const [titulo, linea] = lugar[2]();
-  if (dicho === lugar[0] + titulo + linea) return; // el mismo texto puede salir en la plaza y en la escuela
-  dicho = lugar[0] + titulo + linea;
+  const [titulo, linea] = lugar[2](), cartas = lugar[0] === 'plaza' ? cofreDeLaPlaza() : '';
+  if (dicho === lugar[0] + titulo + linea + cartas) return; // el mismo texto puede salir en la plaza y en la escuela
+  dicho = lugar[0] + titulo + linea + cartas;
   const texto = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
   h.textContent = titulo;
   p.textContent = linea;
@@ -74,6 +79,11 @@ function cuenta() {
     b.setAttribute('aria-haspopup', 'dialog');
     b.addEventListener('click', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); });
     texto.append(b);
+    if (cartas) {
+      const q = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: cartas });
+      q.addEventListener('click', () => { calla(); alCofre(); });
+      texto.append(q);
+    }
   }
   // De letrero en letrero, sendero abajo; pasado el último, se vuelve a donde va «Tú».
   const n = lugar[0] === 'tu' ? pasadas().length : 0, tenia = /** @type {HTMLElement | null} */ (document.activeElement)?.dataset.paso;

@@ -11,11 +11,12 @@ export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor
 
 /** Lo que toca según el calendario (`cielo.js` lo deja en `<html>`). Los regalos de la cumbre llegan con los cohetes del 24 y se quedan el 25.
  * @param {{ fauna?: string, traje?: string, cumple?: boolean, llegadas?: string[] }} suyo quién visita el claro (`arte-fauna.js`), el traje del guía, si alguien
- * cumple años y qué días se llegó a una meta */
-export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = [] } = {}) {
+ * cumple años y qué días se llegó a una meta. `capsula`: el cofre de las cartas (fechas-3d.js: cofre), que solo manda la portada
+ * @param {{ cintas: number[], abre: number, abierto: boolean }} [capsula] */
+export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = [] } = {}, capsula) {
   const raiz = document.documentElement, C = window.libroCielo;
   return {
-    ...arma(C.dia(), C.hora(), { ...raiz.dataset, navidad: raiz.hasAttribute('data-navidad'), cohetes: raiz.hasAttribute('data-cohetes') }, cumple), fauna, traje,
+    ...arma(C.dia(), C.hora(), { ...raiz.dataset, navidad: raiz.hasAttribute('data-navidad'), cohetes: raiz.hasAttribute('data-cohetes') }, cumple, capsula?.abre), fauna, traje, capsula: capsula && { ...capsula, hora: () => C.hora() },
     // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
     invierno: () => ({ ...invierno(C.dia(), C.hora()), frente: frente(raiz.dataset.tiempo, C.hora()), luces: luces(C.dia(), C.hora(), raiz.dataset.turno) }),
     acampa: () => acampada(llegadas, C.dia(), C.hora()),
@@ -31,7 +32,7 @@ export function otroDia(f, h) {
   };
 }
 /** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
-function arma(f, h, marcas, cumple = false) {
+function arma(f, h, marcas, cumple = false, carta = 0) {
   const { festivo, turno, mueve, mueve2, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
   const md = f.slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
   // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
@@ -41,7 +42,7 @@ function arma(f, h, marcas, cumple = false) {
     animal: C.animalDelPueblo(f, h), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
-    turno: momentoDelDia(turno, f, h, cumple, tiempo), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
+    turno: momentoDelDia(turno, f, h, cumple, tiempo, carta), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(f), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(f, h).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
     tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
@@ -111,6 +112,7 @@ export const MOMENTOS = {
   mide: ['¡Cuánto crecieron!', 'La maestra mide a los oseznos y hace una rayita nueva en el marco de la puerta, junto a las de otros años.'],
   pinta: ['El mural de la escuela', 'Los oseznos pintan en la pared lo que pasó este mes en el pueblo. La maestra les tiene el bote.'],
   pizarra: ['La pizarra del domingo', 'La maestra cuenta la semana en tres renglones.'],
+  capsula: ['La cápsula del tiempo', 'Hoy se abre una carta: el cartero saca el cofre de la ceiba y el pueblo se junta a oírla.'],
   mercado: ['Día de mercado', 'Tomates, guineos, elotes y naranjas en su manta. Los oseznos escogen.'],
   sombra: ['El sol de mediodía', 'La abuela se pasó a la sombra de la ceiba y se echa aire con su soplador.'],
   siesta: ['La hora de la siesta', 'El osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.'],

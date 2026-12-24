@@ -3794,7 +3794,8 @@ try {
       const l = await ent(sLargo, LECTOR);
       ok(await ver(l.p, '#diario') && await l.p.locator('#dia-clasif li').count() === 3, '15A lectora: ve el Diario');
       await abrirCartas(l.p);
-      ok(await ver(l.p, '#capsulas') && !(await ver(l.p, '#cap-nueva')) && await l.p.locator('#cap-lista button[data-anular]').count() === 0, '15A lectora: ve las cartas pero no puede escribir ni anular');
+      ok(await ver(l.p, '#capsulas') && await ver(l.p, '#cap-nueva') && await l.p.locator('#cap-lista button[data-anular]').count() === 0, '573 lectora: ve las cartas, puede escribir la suya y no anula la de otro');
+      ok(/^Una carta de .+, sellada$/.test((await l.p.innerText('#cap-lista .sellada b')).trim()), '573 lectora: la sellada dice de quién es');
       eq(await l.p.locator('#cap-lista .cap-item.sellada').count(), 1, '15A lectora: ve que hay una carta sellada');
       ok(!(await l.p.evaluate(() => document.body.innerText.includes('Hola futuro'))) && !JSON.stringify(await datos(l.p, '/api/capsulas')).includes('Hola futuro'), '15A lectora: el texto de la carta sellada no le llega');
       await l.p.click('#cap-lista button[data-leer]'); await l.p.waitForTimeout(500);
@@ -3817,7 +3818,14 @@ try {
       ok(await ver(a.p, '#diario'), '15A diario: con una sola compra ya hay portada');
       await a.ctx.close();
       const l = await ent(sHoy, LECTOR);
-      ok(!(await ver(l.p, '#capsulas')), '15A cartas: sin cartas, una lectora no ve la tarjeta');
+      await abrirCartas(l.p);
+      ok(await ver(l.p, '#cap-pista') && await ver(l.p, '#cap-nueva'), '573 cartas: sin cartas, la lectora también ve la invitación');
+      await l.p.click('#cap-nueva'); await l.p.fill('#cap-texto', 'Una carta de Ana'); await l.p.fill('#cap-fecha', await l.p.getAttribute('#cap-fecha', 'min')); await l.p.click('#cap-sellar');
+      await l.p.waitForSelector('#cap-lista .sellada', { state: 'attached' });
+      ok(!JSON.stringify(await datos(l.p, '/api/capsulas')).includes('Una carta de Ana'), '573 cartas: sellada, su texto no vuelve ni a quien la escribió');
+      await l.p.click('#cap-lista button[data-anular]'); await l.p.waitForFunction(() => !document.querySelector('#cap-lista .sellada'));
+      await l.p.click('#aviso-btn'); await l.p.waitForSelector('#cap-lista .sellada', { state: 'attached' });
+      ok((await l.p.innerText('#cap-lista .sellada b')).trim() === 'Tu carta, sellada', '573 cartas: «Deshacer» la vuelve a sellar en el servidor');
       await l.ctx.close();
     } finally { sHoy.parar(); }
   });
@@ -12196,7 +12204,7 @@ try {
       await l.p.setViewportSize({ width: 320, height: 568 });
       await l.p.evaluate(() => { window.libroAcc.fijarLetra('muy-grande'); window.libroAcc.fijarContraste('alto'); });
       await l.p.click('#ru-probar');
-      ok(!await l.p.isVisible('#ru-carta'), '83 · quien solo lee no puede sellar cartas');
+      ok(await l.p.isVisible('#ru-carta'), '573 · quien solo lee también escribe la suya desde el mapa');
       ok(!/\b(tu|tus|tienes|compraste|llegas)\b/i.test(await l.p.innerText('#ru-contenido')), '83 · la cuenta de lectura mantiene la voz del libro');
       eq(await l.p.evaluate(() => { const el = document.getElementById('ru-contenido'); return [el.scrollWidth - el.clientWidth, el.getAnimations({ subtree: true }).length]; }), [0, 0], '83 · sin desbordes ni movimiento a 320 px con letra máxima');
       await l.ctx.close();

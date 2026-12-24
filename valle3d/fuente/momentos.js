@@ -5,6 +5,7 @@ import * as T from 'three';
 import { conGente, entre, gira, largoDe, mapa, paseo, ruta, SALIDAS, suelo } from './camina.js';
 import { cajones, chisporroteo, EN_MANO, escalera, mesa, olla, pelota, puertaAbierta, reyes, trencito } from './enseres.js';
 import { finDeAno } from './fin-de-ano.js';
+import { capsula } from './cofre.js';
 import { fogata } from './fogata.js';
 import { fotoDeAno } from './foto-ano.js';
 import { TOMA } from './gestos.js';
@@ -23,7 +24,7 @@ const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#4a97ea', V 
 export const MOMENTO = {
   'tp-posada': 'posada', posada: 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde',
   'nb-tamales': 'tamales', 'nb-compras': 'compras', 'f31-limpia': 'limpia', 'f31-foto': 'retrato', 'n25-polvora': 'limpia', 'e1-barre': 'limpia', 'n25-estrena': 'estrena', 'n25-recalentado': 'recalentado', 'e6-guarda': 'guarda',
-  mide: 'mide', pinta: 'pinta', fogata: 'fogata', voceador: 'voceador', pizarra: 'pizarra', chubasco: 'chubasco', ...MOMENTO_ANO,
+  mide: 'mide', pinta: 'pinta', fogata: 'fogata', voceador: 'voceador', pizarra: 'pizarra', capsula: 'capsula', chubasco: 'chubasco', ...MOMENTO_ANO,
 };
 const curva = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 /** Hasta dónde llega lo que se repite: [cuánto lleva del ciclo, en qué vuelta va]. */
@@ -199,6 +200,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   GUION.fogata = fogata({ pieza, lleva });
   GUION.voceador = voceador({ pieza, lleva }, PISO);
   GUION.pizarra = pizarraDelDomingo({ pieza, lleva, hoy }, PISO);
+  GUION.capsula = capsula({ pieza, lleva, hoy }, PISO);
   GUION.chubasco = chubasco({ pieza, lleva, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, cosas }, PISO);
   GUION.retrato = fotoDeAno({ pieza });
   Object.assign(GUION, patio({ pieza, lleva, hoy }));

@@ -354,7 +354,7 @@ const simular=async(p,lector)=>{
   await extra.fill('100');
   assert.match(await p.innerText('#ru-precio'),/sin actualizar/);
   assert.match(await p.innerText('#ru-supuesto'),/sin actualizar/);
-  assert.equal(await p.isVisible('#ru-carta'),!lector);
+  assert.ok(await p.isVisible('#ru-carta')); // (573) cada quien escribe la suya
   await revisar(p);
   await p.keyboard.press('Escape');
   await p.waitForFunction(()=>document.querySelector('#ru-extra').value==='');

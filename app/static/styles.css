@@ -15096,6 +15096,7 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 .rv-cartel h2 { margin: 0; font: 640 1.375rem/1.16 var(--serif); color: #ffe2a8; text-wrap: balance; }
 .rv-cartel p { margin: 6px 0 0; font-size: 1rem; line-height: 1.42; color: #eafaf5; text-wrap: pretty; }
 .rv-cartel .enlace { min-height: var(--toque); margin: 4px 0 -12px; padding: 0; color: #ffd58c; }
+.rv-cartel .enlace + .enlace { margin-left: 22px; }
 .rv-mandos { position: absolute; right: max(18px, env(safe-area-inset-right)); top: max(18px, env(safe-area-inset-top)); display: flex; gap: 10px; }
 #d-recorrido .cierre-libro { position: static; width: 52px; height: 52px; margin: 0; border: 0; color: #f4fffb; }
 #d-recorrido .cierre-libro[hidden] { display: none; }

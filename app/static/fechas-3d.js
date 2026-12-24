@@ -44,8 +44,19 @@ export const frente = (tiempo, h) => (tiempo === 'frente' && h >= 13.25 && h < 1
 /** Desde y media, el viento ya se nota en la plaza (valle3d/fuente/tormenta.js). */
 const chubasco = (turno, h, tiempo) => turno === 'siesta' && h >= 13.5 && tiempo === 'frente';
 /** Lo que se cuenta en la plaza: el turno de la app o, si no es de fiesta, el pastel de quien cumple hoy (de 15:00 a 21:00) o el momento de la fecha.
- * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js` */
-export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '') => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : patio(f, h) || fechaEspecial(f, h) || (fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : pizarra(turno, f, h) ? 'pizarra' : chubasco(turno, h, tiempo) ? 'chubasco' : turno));
+ * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js`
+ * @param {number} [carta] desde qué hora desentierran el cofre, si hoy se abre una carta (`cofre`) */
+export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '', carta = 0) => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : carta && h >= carta && h < 21 ? 'capsula' : cumple && h >= 15 && h < 21 ? 'cumple' : patio(f, h) || fechaEspecial(f, h) || (fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : pizarra(turno, f, h) ? 'pizarra' : chubasco(turno, h, tiempo) ? 'chubasco' : turno));
+
+/** (573) El cofre de la ceiba: una cinta por carta sellada, del color de quien la escribió, y desde qué hora se desentierra la que se abre hoy: a las cinco
+ * de la tarde o, si alguien cumple años, a las seis, después del pastel (0: ninguna). La que se abrió pasadas las nueve de la noche espera al día siguiente.
+ * De lo que dicen las cartas aquí no llega nada. @param {{ autor: string, abierta: boolean, abre_fecha: string | null, abierta_ts: number | null }[]} cartas
+ * @param {string} f @param {number} h @param {(ms: number) => string} diaDe @param {boolean} [cumple] */
+export function cofre(cartas, f, h, diaDe, cumple = false) {
+  const quienes = [...new Set(cartas.map((c) => c.autor))], hoy = cartas.filter((c) => c.abierta && (c.abre_fecha ?? diaDe(((c.abierta_ts ?? 0) + 10800) * 1000)) === f);
+  const abre = hoy.length ? (cumple ? 18 : 17) : 0, fuera = Boolean(abre) && h >= abre;
+  return { cintas: cartas.filter((c) => !c.abierta || (!fuera && hoy.includes(c))).map((c) => quienes.indexOf(c.autor)), abre, abierto: fuera };
+}
 
 const LLUEVE = { llovizna: 0.4, lluvia: 0.7, aguacero: 1 };
 /** El tiempo que hace, de 0 a 1 cada cosa, a partir de lo que `cielo.js` deja en `<html>`. */

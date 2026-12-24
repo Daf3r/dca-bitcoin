@@ -99,7 +99,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### Tu historia, dentro del valle
 
 - **50. Tu casa por dentro**. Tocas la puerta de la cabaña y entras. Cada meta deja algo en el estante, así que la sala se va llenando contigo. Por la ventana se ve la montaña a la hora que es.
-- **51. La cápsula del tiempo**. Las cartas selladas ya existen. Aquí las entierran en un cofre bajo la ceiba, cada quien con la suya. El día que toca abrirlas, el pueblo se junta con el farol y la desentierran.
+- **51. La cápsula del tiempo** (hecha en el [573](campamentos/573-la-capsula-del-tiempo.md)). Las cartas selladas ya existen. Aquí las entierran en un cofre bajo la ceiba, cada quien con la suya. El día que toca abrirlas, el pueblo se junta con el farol y la desentierran.
 - **52. Los oseznos crecen** (hecha en el [570](campamentos/570-los-oseznos-crecen.md)). Cada año crecen un poquito. En el marco de la puerta de la escuela quedan las rayitas con la fecha, como en las casas de verdad. En unos años los vas a ver grandes.
 - **53. La pizarra del domingo** (hecha en el [572](campamentos/572-la-pizarra-del-domingo.md)). Los domingos por la tarde la maestra saca la pizarra y cuenta la semana del libro y la del pueblo, en tres renglones escritos con tiza.
 - **54. El cartero trae los avisos** (hecha en el [514](campamentos/514-el-cartero-trae-los-avisos.md)). Los avisos dentro de la app llegan con él: camina hasta el frente, te enseña el sobre y lo abres. Si no lo abres, lo deja en el buzón.
