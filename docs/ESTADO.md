@@ -91,9 +91,9 @@ Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la 
 - **Las demás sesiones no abren otra.** Cada lote parte de la rama del 7, o de `main` si el 7 ya entró, y no toca la rama de otro.
 - **Para chocar poco**: lo nuevo va en archivos propios y en los compartidos (`montar.js`, `paisaje-3d.js`, `terreno.js`, `agua.js`, `styles.css`, `index.html`, `app.js`) queda solo la línea que lo llama.
   En esta página cada lote cambia solo su renglón y añade el suyo en «Qué quedó listo». Si dos lotes necesitan lo mismo, se escriben y lo hace uno.
-- **A `main` se entra de uno en uno.** Con el lote listo y el CI de su PR en verde, la sesión le pide turno a la del lote 7, que lleva la fila por orden de llegada. Con el turno: trae `main`, recompila
-  `valle-3d.js` (es generado: un conflicto ahí nunca se resuelve a mano), pone su entrada de `CAMBIOS` arriba con un `id` mayor que el último, renumera su migración si otro lote usó ese número, sube,
-  espera el CI en verde, mezcla con commit de mezcla y avisa que terminó. Con el CI en rojo no entra nada.
+- **Los PR los lleva la sesión que organiza**, no la del lote (lo aclaró el dueño). El lote termina así: trae `main`, recompila `valle-3d.js` (es generado: un conflicto ahí nunca se resuelve a mano), pone su
+  entrada de `CAMBIOS` arriba con un `id` mayor que el último, sube todo con sus pruebas locales en verde y avisa con un resumen. La que organiza abre el PR, sigue su CI, arregla lo que salga o se lo
+  pasa al lote si es suyo, y lo mezcla con commit de mezcla. **A `main` se entra de uno en uno**, y con el CI en rojo no entra nada.
 - **Lo que quede por afinar no detiene el lote**: se apunta aquí debajo, en «Por afinar», y el dueño lo verá en una sesión aparte. Un fallo de verdad (algo roto, un dato mal, una prueba en rojo) sí se arregla antes.
 
 **Por afinar**: nada todavía.
