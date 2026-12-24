@@ -457,6 +457,7 @@ export async function montar(lienzo, op) {
     epo.pon(dia.temporada);
     if (epo.enFaena) delMuelle.visible = false;
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
+    if (FOTO || !cuadro) U.uSeca.value = dia.seca ?? 0;
     if (FOTO && d.huellas !== undefined) pisadas(enCamino(d.huellas, campos).s, tu.s, false, -20);
     if (FOTO || !cuadro) alumbra();
     vis.pon({ fauna: dia.fauna, animal: dia.animal, solos: !momento || momento === 'sombra', venada: dia.venada }, FOTO || !cuadro, FOTO || reposo.matches);
@@ -857,6 +858,9 @@ export async function montar(lienzo, op) {
       if (u === 1) sube = null;
     }
     U.uTiempo.value = reloj;
+    // (530) El suelo cambia con la época; si se viaja a otro mes, en un par de segundos.
+    const seca = (dia.seca ?? 0) - U.uSeca.value;
+    if (seca) U.uSeca.value += Math.sign(seca) * Math.min(Math.abs(seca), reposo.matches ? 1 : dt * 0.5);
     const truenan = mom?.calla ? 0 : mom?.estalla ? 1 : Number(dia.cohetes ?? 0);
     if (nav && FOTO && (mom?.calla || mom?.estalla)) { nav.fuerza.value = truenan; nav.doce.visible = truenan > 0; }
     if (nav && !FOTO && nav.fuerza.value !== truenan) {

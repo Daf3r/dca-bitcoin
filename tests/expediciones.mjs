@@ -24,7 +24,7 @@ const CALCULOS = [
   'quince_recados', 'quince_banco', 'quince_fuente', 'quince_juegos', 'quince_turnos', 'quince_ritmo', 'catorce_plazuela', 'catorce_relato',
   'catorce_navidad', 'catorce_oficios', 'catorce_pan', 'catorce_fachadas', 'quince_fachadas', 'catorce_recreo', 'catorce_semanas', 'catorce_taller',
   'catorce_viento', 'catorce_cuentas', 'catorce_plan', 'catorce_intervalos', 'catorce_qr', 'catorce_ocaso', 'catorce_velada', 'catorce_estaciones',
-  'travesia_nieve',
+  'travesia_nieve', 'cielo_y_estaciones',
 ];
 /** Las que se corren a mano: diagnósticos, capturas y comparaciones. No están en el CI. */
 const A_MANO = [

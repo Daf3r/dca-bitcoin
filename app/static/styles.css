@@ -14708,6 +14708,17 @@ html[data-espera3d][data-cielo="noche"] #montana { background-image: url("foto-e
   html[data-espera3d][data-cielo="atardecer"] #montana { background-image: url("foto-espera-tarde.webp"); }
   html[data-espera3d][data-cielo="noche"] #montana { background-image: url("foto-espera-noche.webp"); }
 }
+/* 530 · De mediados de diciembre a mediados de mayo el zacate está dorado (cielo.js: `data-seca`), y su foto también (la misma lista). */
+html[data-espera3d][data-seca] #montana, html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-alta-dia.webp"); }
+html[data-espera3d][data-seca][data-cielo="amanecer"] #montana { background-image: url("foto-espera-seca-alta-alba.webp"); }
+html[data-espera3d][data-seca][data-cielo="atardecer"] #montana { background-image: url("foto-espera-seca-alta-tarde.webp"); }
+html[data-espera3d][data-seca][data-cielo="noche"] #montana { background-image: url("foto-espera-seca-alta-noche.webp"); }
+@media (min-aspect-ratio: 1/1) {
+  html[data-espera3d][data-seca] #montana, html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-dia.webp"); }
+  html[data-espera3d][data-seca][data-cielo="amanecer"] #montana { background-image: url("foto-espera-seca-alba.webp"); }
+  html[data-espera3d][data-seca][data-cielo="atardecer"] #montana { background-image: url("foto-espera-seca-tarde.webp"); }
+  html[data-espera3d][data-seca][data-cielo="noche"] #montana { background-image: url("foto-espera-seca-noche.webp"); }
+}
 html[data-espera3d] #montana:empty::before, html[data-espera3d] #montana:empty::after { content: none; }
 html[data-espera3d]:not([data-tresd]) :is(#montana > *, .m-bandera, #m-parada, #m-pueblo, #m-fauna, #m-laguna, #m-agua, #am-prado) { visibility: hidden; }
 html[data-espera3d]:not([data-tresd]) #montana * { animation: none !important; }

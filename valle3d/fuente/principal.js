@@ -43,7 +43,7 @@ function di(t) {
 const falla = (t) => { raiz.dataset.estado = 'sin'; aviso.textContent = t; };
 
 // La Navidad se ve puesta: es la época en que se enseña. En las capturas, solo si se pide.
-let fiesta = { navidad: FOTO ? q.has('navidad') : q.get('navidad') !== '0', regalos: q.has('regalos'), cohetes: q.has('cohetes'), turno: q.get('turno') ?? '', fauna: q.get('fauna') ?? 'venado', animal: q.get('animal') ?? '', tren: q.has('tren'), reyes: q.has('reyes') ? +q.get('reyes') : null };
+let fiesta = { navidad: FOTO ? q.has('navidad') : q.get('navidad') !== '0', regalos: q.has('regalos'), cohetes: q.has('cohetes'), turno: q.get('turno') ?? '', fauna: q.get('fauna') ?? 'venado', animal: q.get('animal') ?? '', tren: q.has('tren'), reyes: q.has('reyes') ? +q.get('reyes') : null, ...(q.has('seca') && { seca: +q.get('seca') }), ...(q.has('luna') && { luna: +q.get('luna') }) };
 
 async function arranca() {
   try {
