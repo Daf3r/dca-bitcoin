@@ -8,6 +8,7 @@ import { ponerLetrero } from './arte-paradas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, fechaCorta, nombreHito, rangoEtapa } from './lib.js';
 import { CAMBIAN, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
+import { cristales, delCristal } from './cueva-3d.js';
 import { datosOrilla, fijarLlegada } from './orilla-datos.js';
 import { calidad, companero, irALaOrilla, orilla3d, paseo, sigueLaTarjeta, tresD } from './tresd.js';
 import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
@@ -178,7 +179,7 @@ async function encender() {
     const v = await montar(lienzo, {
       hilo: hiloDelDetalle, nivel: calidad.nivel, alAjustar: calidad.alAjustar,
       caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: hora(), altitud: alt, poste: sitioPoste, campos: esc.campos.length,
-      marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), semanas: listaDeFaroles(), companero: companero(), dia: hoyDelValle(), orilla: datosOrilla(), doce: desdeLasDoce, alPintar: coloca, alPerder: apagar,
+      marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), semanas: listaDeFaroles(), companero: companero(), cristales: cristales(), alCristal: delCristal, dia: hoyDelValle(), orilla: datosOrilla(), doce: desdeLasDoce, alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
     });
@@ -217,7 +218,11 @@ function apagar() {
 }
 function saluda(e) {
   const c = lienzo.getBoundingClientRect(), nombre = valle?.toca(e.clientX - c.left, e.clientY - c.top);
-  if (!nombre) { farol?.toca(e); return; }
+  if (!nombre) {
+    // (552) Detrás de la cascada hay una cueva: se abre en el recorrido.
+    if (!farol?.toca(e) && !raiz.hasAttribute('data-tv') && valle?.enCascada(e.clientX - c.left, e.clientY - c.top)) document.dispatchEvent(new Event('libro:cueva'));
+    return;
+  }
   farol?.suelta();
   dice.textContent = nombre === 'Tú' && vozLibro() ? 'Vamos aquí' : nombre;
   dice.dataset.ver = nombre;
@@ -353,5 +358,6 @@ document.addEventListener('libro:montana', ({ detail: desde }) => {
     valle.ponOrilla(datosOrilla());
   }
   valle.ponLetreros(letreros(esc));
+  valle.ponCristales(cristales());
 });
 encender();

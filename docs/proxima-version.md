@@ -121,7 +121,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 - **63. Las pestañas son lugares**. Al cambiar de pestaña, la cámara viaja a otro sitio del pueblo y ese sitio queda arriba. Así cada parte de la app tiene su propio lugar y no siempre la misma portada.
 - **64. La isla del faro** (hecha en el [550](campamentos/550-la-isla-del-faro.md)). Una islita en el lago con su faro y la casa del farero. De noche la luz da vueltas despacio y pasa por el agua, el puente y la falda de la montaña.
-- **65. La cueva detrás de la cascada**. La cascada esconde una entrada. Adentro hay cristales de colores, uno por cada campamento que alcanzaste, y el farolero te alumbra el camino.
+- **65. La cueva detrás de la cascada** (hecha en el [552](campamentos/552-la-cueva-de-los-cristales.md)). La cascada esconde una entrada. Adentro hay cristales de colores, uno por cada campamento que alcanzaste, y el farolero te alumbra el camino.
 - **66. Nieve en la cumbre** (hecha en el [468](campamentos/468-detalles-vivos.md)). De diciembre a enero nieva allá arriba, solo arriba. Los tres hacen un muñeco, le prestan un gorro y se tiran bolas de nieve.
 - **67. Amanece con neblina** (hecha en el [468](campamentos/468-detalles-vivos.md)). Algunas mañanas de noviembre a enero el pueblo amanece entre neblina y asoman los tejados. Se va levantando sola mientras sube el sol.
 - **68. Súbete al teleférico**. Tocas la cabina y haces el viaje completo por dentro, con alguien del pueblo al lado. Sirve también como paseo tranquilo cuando dejas la app abierta.

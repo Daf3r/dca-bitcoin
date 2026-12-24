@@ -4,6 +4,7 @@ import { LUZ, mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { altura, camino, rellanos, rioAlto, rioBajo, arroyo, AGUA } from './terreno.js';
 import { Modelo, mezcla, paso, semilla } from './util.js';
 import { UA } from './agua.js';
+import { boca } from './boca-cueva.js';
 
 /** Extiende un perfil [[s, y], …] a lo largo de una cinta. `s` va a lo ancho y `y` sale de la ladera. */
 export function barrido(c, perfil, de = 0, a = c.length - 1, puntas = true) {
@@ -184,6 +185,7 @@ export function rio() {
     if (Math.cos(an - Math.atan2(rioBajo[2].p.z - b.z, rioBajo[2].p.x - b.x)) > 0.72) continue; // por ahí sale el agua
     pi.pon(roca(i), az() < 0.5 ? '#8197a6' : '#6b8294', { x, y: b.y + 0.1, z, s: Math.sin(an) < -0.2 ? s * 1.9 : s, ry: az() * 6 });
   }
+  boca(pi, roca); // (552) la entrada de la cueva
   const piedras = new T.Mesh(pi.geometria(), mate());
   piedras.castShadow = piedras.receiveShadow = true;
   G.add(piedras);

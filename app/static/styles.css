@@ -15011,7 +15011,7 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 @media (max-width: 480px) { .rv-mandos { flex-direction: column-reverse; } .rv-cartel { width: calc(100vw - 100px); } }
 .rv-barra {
   position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px;
-  width: min(40rem, calc(100vw - 20px)); padding: 7px; border-radius: 30px;
+  width: min(46rem, calc(100vw - 20px)); padding: 7px; border-radius: 30px;
 }
 .rv-barra button { display: grid; justify-items: center; align-content: center; gap: 5px; min-width: 0; min-height: 62px; padding: 6px 2px; border: 0; border-radius: 23px; background: none; color: #d9efea; font: 640 .9375rem/1 var(--sans); letter-spacing: -.012em; cursor: pointer; }
 .rv-barra svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -15020,11 +15020,13 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 }
 #d-recorrido button:focus-visible { outline: 3px solid #ffd58c; outline-offset: 2px; }
 @media (hover: hover) { .rv-barra button[aria-pressed="false"]:hover { background: #ffffff14; color: #fff; } }
-/* En el teléfono son siete: cada uno con su dibujo, y el nombre solo en el elegido, que se abre para que quepa con cualquier letra. */
+/* En el teléfono, cada uno con su dibujo, y el nombre solo en el elegido, que se abre para que quepa con cualquier letra. (552) Como ya no caben todos con
+   una zona de toque cómoda, la barra se desliza con el dedo y el elegido se trae solo a la vista. */
 @media (max-width: 480px) {
-  .rv-barra { display: flex; }
-  .rv-barra button { flex: 1 1 0; }
-  .rv-barra button[aria-pressed="true"] { flex-grow: 1.9; }
+  .rv-barra { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .rv-barra::-webkit-scrollbar { display: none; }
+  .rv-barra button { flex: 1 0 max(var(--toque), 15.6%); } /* el último que se ve queda a medias: así se nota que hay más */
+  .rv-barra button[aria-pressed="true"] { flex: 1.9 0 auto; padding-inline: 12px; }
   .rv-barra button[aria-pressed="false"] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 480px) { .rv-barra button { font-size: .8125rem; min-height: 56px; } .rv-cartel > div { padding: 13px 16px 14px; border-radius: 20px; } .rv-cartel h2 { font-size: 1.1875rem; } .rv-cartel p { font-size: .9375rem; } }

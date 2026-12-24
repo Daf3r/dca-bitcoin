@@ -25,8 +25,41 @@ async function elFaroYLosBloques(b, url) {
   await cerrar();
 }
 
-const b = await chromium.launch(), s = await servidor('hoy');
+/** (552) Se entra a la cueva tocando la cascada y desde la barra; hay un cristal por campamento, cada uno dice el suyo, y al salir vuelve el valle. */
+async function laCueva(b, url) {
+  const { p, abrir, cerrar } = await pagina(b, url, { width: 1100, height: 700, hora: '10', config: { tresd: '3d' } });
+  p.setDefaultTimeout(60000);
+  await p.emulateMedia({ reducedMotion: 'reduce' }); // la cámara llega de una vez
+  await abrir('/?valle=3d');
+  await p.waitForFunction(() => document.documentElement.hasAttribute('data-tresd'));
+  const hechos = 2; // el libro de prueba «anio» tiene 1.2 millones de sats: van 100k y 1M
+  // La cascada está a la derecha de la montaña: se busca tocando, como lo haría una persona.
+  await p.waitForFunction(() => {
+    const c = document.querySelector('.escena > canvas.valle-3d'), q = c?.getBoundingClientRect();
+    for (let y = 0.4; q && y < 0.8 && !document.querySelector('#d-recorrido[open]'); y += 0.02) for (let x = 0.6; x < 0.85; x += 0.02) c.dispatchEvent(new MouseEvent('click', { clientX: q.left + x * q.width, clientY: q.top + y * q.height, bubbles: true }));
+    return document.querySelector('#d-recorrido[open]');
+  }, null, { polling: 500 });
+  await p.waitForSelector('#d-recorrido[open][data-lugar=cueva] > canvas');
+  assert.match(await p.innerText('.rv-cartel'), /La cueva de los cristales[\s\S]*Hay un cristal por cada campamento que alcanzaste: 100k[\s\S]*todavía duerme\./);
+  // Tocar un cristal: a la izquierda del farolero está el primero.
+  const toca = (x0, x1) => p.evaluate(([a, z]) => { const c = document.querySelector('#d-recorrido > canvas'), q = c.getBoundingClientRect(), d = document.querySelector('.v3-dice'), hay = new Set(); for (let y = 0.35; y < 0.85; y += 0.03) for (let x = a; x < z; x += 0.02) { c.dispatchEvent(new MouseEvent('click', { clientX: x * q.width, clientY: y * q.height, bubbles: true })); if (d.dataset.ver) hay.add(d.textContent); } return [...hay]; }, [x0, x1]);
+  await p.waitForFunction(() => { const c = document.querySelector('#d-recorrido > canvas'), q = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent('click', { clientX: 0.4 * q.width, clientY: 0.6 * q.height, bubbles: true })); return document.querySelector('.v3-dice').textContent === 'El farolero'; });
+  const dicen = await toca(0, 1), campos = dicen.filter((t) => /^Campamento/.test(t));
+  assert.equal(campos.length, hechos, dicen.join(' | '));
+  assert.match(campos.find((t) => t.includes('100k')) ?? '', /^Campamento 100k · \d+ [a-z]{3} \d{4}$/);
+  assert.equal(dicen.filter((t) => /todavía duerme$/.test(t)).length, 1, 'el que sigue duerme');
+  // A otro lugar y de vuelta al libro: el lienzo regresa a la portada.
+  await p.click('[data-lugar=plaza]');
+  assert.doesNotMatch(await p.innerText('.rv-cartel'), /cueva/);
+  await p.click('[data-lugar=cueva]');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(() => !document.querySelector('#d-recorrido[open]') && document.querySelector('.escena canvas'));
+  await cerrar();
+}
+
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), [s, anio] = await Promise.all([servidor('hoy'), servidor('anio')]);
 try {
-  await elFaroYLosBloques(b, s.url);
+  await Promise.all([elFaroYLosBloques(b, s.url), laCueva(b, anio.url)]);
   console.log('550 a 555 · El faro da un destello con cada bloque que llega, y solo entonces.');
-} finally { await b.close(); s.parar(); }
+  console.log('552 · A la cueva se entra por la cascada; un cristal por campamento, y el que sigue duerme.');
+} finally { await b.close(); s.parar(); anio.parar(); }

@@ -366,6 +366,13 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 |---|---|---|---|
 | 13 y 14 de diciembre, de 19:00 a 5:00 | El guía, el chiquitín y el de la camisita | Bajan al prado, se echan en una manta de cuadros y cuentan estrellas fugaces; con cada grande, uno la señala | que uno se quede dormido; que Constancia lleve la cuenta en su cuaderno |
 
+## La cueva de los cristales (552)
+| Cuándo | Quién | Qué hace | Qué podría crecer |
+|---|---|---|---|
+| Al entrar por la cascada, a cualquier hora | El farolero | Entra delante con su farol, mira cada cristal al encenderse, sube el farol para que se vean todos, saluda y cada tanto lo vuelve a subir | que un día lo acompañe el osezno |
+
+- Es otra escena (`cueva.js`): mientras se está dentro no se ve la plaza, así que el farolero no está en dos sitios.
+
 ## Lo que falta pasar al 3D
 | Qué | Su guion de hoy |
 |---|---|
