@@ -106,7 +106,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       l, h, c, f, fija: a.fija, hombro: b[3 + i], codo: b[9 + i], mano: b[11 + i], L1: c.distanceTo(h), L2: f.distanceTo(c),
       u: c.clone().sub(h).normalize(), v: f.clone().sub(c).normalize(), meta: new T.Vector3(), pone: new T.Quaternion(), polo: new T.Vector3(),
       hola: gira([0.12 * l, 1, 0.05], [-0.12 * l, 0.06, 1]), arriba: gira([0.1 * l, 1, 0.1], [-0.5 * l, 0, 0.85]), dentro: gira([-0.25 * l, 0.55, 0.8], [-1, 0, 0].map((v) => v * l)),
-      baja: gira([-0.8 * l, 0.25, 0.25], [0, -1, -0.2]), pie: gira([-0.2 * l, 0.1, 1], [-0.6 * l, -0.7, 0]), punta: gira([0.75 * l, 0.5, 0.42], [-0.3 * l, -0.8, 0.3]), pagina: gira([-0.75, 0.45, 0.5].map((v, k) => (k ? v : v * l)), [0, -0.6, -0.8]),
+      baja: gira([-0.8 * l, 0.25, 0.25], [0, -1, -0.2]), pie: gira([-0.2 * l, 0.1, 1], [-0.6 * l, -0.7, 0]), punta: gira([0.75 * l, 0.5, 0.42], [-0.3 * l, -0.8, 0.3]), ofrece: gira([0.45 * l, 0.25, 0.85], [-0.2 * l, 0.95, -0.2]), pagina: gira([-0.75, 0.45, 0.5].map((v, k) => (k ? v : v * l)), [0, -0.6, -0.8]),
     };
   });
   const [zurdo, diestro] = brazos;
@@ -214,9 +214,9 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
 
   /** Lo suyo: el gesto del oficio de cada uno. `k` lo apaga mientras saluda o camina. Devuelve lo que hace la cabeza: [baja, gira, ladea]. */
   const OFICIO = {
-    guia(t, k) { // enseña el valle con la patita
+    guia(t, k) { // enseña el valle con la patita, delante del pecho: a los lados tiene las cabezas de los otros dos (546)
       const [g, u] = cada(t, 14, 9, 3.6, 0.8);
-      lleva(diestro, g * k, 37 + 3 * sin(u * 0.9), 55 + 3 * sin(u * 0.9 + 1), 20, diestro.punta, { polo: [34, 30, 0] });
+      lleva(diestro, g * k, 9.5 + 2.4 * sin(u * 0.9), 35 + 1.6 * sin(u * 0.9 + 1), 36, diestro.ofrece, { arco: 3, polo: [38, 22, 4] });
       return [0, g * k * 0.32, 0];
     },
     camisita(t, k) { // aplaude
@@ -358,7 +358,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
         inclina(a, g * 0.85);
       }
       if (sacude) mueve(a, a.l * 3.4 * sacude, 3 * sacude + 0.6 * sin(t * 19) * sacude, 0);
-      if (!a.fija && !ocupado) mueve(a, a.l * vuela * 9, res * 0.25 + vuela * 12 - encoge * 1.5, vuela * 3);
+      if (!a.fija && !ocupado) mueve(a, quien === 'guia' ? 0 : a.l * vuela * 9, res * 0.25 + vuela * (quien === 'guia' ? 4 : 12) - encoge * 1.5, vuela * 3);
     }
     const k = manos ? 0 : quieto * (1 - tope(saluda * 1.6)) * (1 - tope(sal * 3)), [cx, cy, cz] = OFICIO(t + fase * 3.1, k);
     if (manos) brazos.forEach((a, i) => {
@@ -373,8 +373,9 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     const alza = tope(saluda), n = t * 8.4; // quien lo pide ya lo trae suave: suavizarlo dos veces era un tirón
     for (const a of brazos) {
       if (a.l !== cual && cual !== 0) continue;
-      // Hola: el antebrazo se mece y la patita llega un poco después.
-      if (cual) lleva(a, alza, a.l * (37.5 + 3.2 * brio * sin(n)), 66, 15, a.hola, { arco: 12, vaiven: -0.34 * brio * sin(n - 0.65), polo: [a.l * 40, 41, 2] });
+      // Hola: el antebrazo se mece y la patita llega un poco después. El guía, entre los otros dos, lo hace delante del pecho: con el brazo abierto les metía la mano en la cabeza. (546)
+      if (quien === 'guia') lleva(a, alza, a.l * (13.5 + 2.2 * brio * sin(n + (cual ? 0 : a.l))), 37, 33, a.hola, { arco: 3, vaiven: -0.3 * brio * sin(n - 0.65 + (cual ? 0 : a.l)), polo: [a.l * 38, 22, 4] });
+      else if (cual) lleva(a, alza, a.l * (37.5 + 3.2 * brio * sin(n)), 66, 15, a.hola, { arco: 12, vaiven: -0.34 * brio * sin(n - 0.65), polo: [a.l * 40, 41, 2] });
       else lleva(a, alza, a.l * (38 + 2.4 * sin(n * 0.8 + a.l)), 76 + 1.5 * sin(n * 0.6), 12, a.arriba, { arco: 14, vaiven: 0.2 * sin(n * 0.8 - 0.6 + a.l), polo: [a.l * 44, 52, 0] });
     }
     // Lo que apoya en el suelo (el bastón, la vara) no se mueve aunque el cuerpo respire.

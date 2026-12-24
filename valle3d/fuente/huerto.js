@@ -172,14 +172,15 @@ const QUE = ['chile', 'tomate', 'rabano', '', 'siembra', 'izote', 'ejote', 'pipi
 /** Los tres momentos del huerto. @param {{ lleva: Function }} con */
 export function delHuerto({ lleva }) {
   const en = (u, v, ry, hace, mas) => { const [x, z] = aqui(u, v); return [x, z, ry, hace, { y: suelo(x, z), ...mas }]; };
-  const entrada = { sube: aqui(W / 2 + 1.1, FILAS.paso) }; // se entra por el hueco de la cerca, no por encima de los surcos
+  const entrada = { sube: aqui(W / 2 + 0.4, FILAS.paso) }; // se entra por el hueco de la cerca, no por encima de los surcos
   const riega = (t) => { const u = ciclo(t, 8), e = entre(u, 1, 2, 5.6, 6.6); return { propio: true, manos: [null, { capas: [[V.vara, 1], [V.agarra, 0.55 * e]] }], baja: 0.55 * e, mece: 0.3 * sin(t * 1.2), gira: 0.12 * sin(t * 0.9) * e, brinca: u > 7.2 && u < 7.8 ? (u - 7.2) / 0.6 : 0 }; };
+  const RIEGA = [3.75, D / 2 + 0.35, -1.2, riega]; // en la esquina, a un par de pasos de donde ella llega
   const andaDeLado = (t, cada, sitios) => { const n = floor(t / cada), u = t - n * cada, a = sitios[n % sitios.length], b = sitios[(n + 1) % sitios.length], k = paso(cada - 1.4, cada, u); return { u, x: mezcla(a, b, k), va: k * (1 - k) * 4, hacia: Math.sign(b - a) }; };
   const mueveA = (s, u, v) => { const [x, z] = aqui(u, v); s.obj.position.set(x, suelo(x, z) + 0.05, z); };
 
   function cosecha(dato) {
     const que = QUE[(Number(dato) || 1) - 1] || 'tomate', alto = que === 'guisquil' || que === 'izote', fila = que === 'guisquil' ? -0.75 : que === 'izote' ? -0.6 : FILAS.paso, C = 7.4;
-    const sitios = que === 'izote' ? [-1.35, -1.35] : que === 'guisquil' ? [0.1, 1.2, 0.7] : [-1.3, 0.1, 1.4, 0.4], l = que === 'izote' ? 0 : 1, con = (a, b) => (l ? [a, b] : [b, a]), pieza = lleva('abuela', `corta ${que}`, l, () => enPatita(que, que === 'izote' ? 22 : 28), V.agarra), ajena = lleva('osezna', `mira ${que}`, 1, () => enPatita(que, que === 'izote' ? 26 : 34), V.vaso);
+    const sitios = que === 'izote' ? [-1.35, -1.35] : que === 'guisquil' ? [0.1, 1.2, 0.7] : [-1.5, -0.3, 0.9, 0.2], l = que === 'izote' ? 0 : 1, con = (a, b) => (l ? [a, b] : [b, a]), pieza = lleva('abuela', `corta ${que}`, l, () => enPatita(que, que === 'izote' ? 22 : 28), V.agarra), ajena = lleva('osezna', `mira ${que}`, 1, () => enPatita(que, que === 'izote' ? 26 : 34), V.vaso);
     /** Corta, lo mira, lo echa al canasto y da un paso a la siguiente mata. */
     const corta = (t, s) => {
       const { u, x, va, hacia } = andaDeLado(t, C, sitios), baja = entre(u, 0.3, 1.1, 1.7, 2.5), ve = entre(u, 1.9, 2.7, 3.7, 4.3), echa = entre(u, 3.9, 4.6, 4.9, 5.7), arriba = alto ? baja : 0;
@@ -189,7 +190,7 @@ export function delHuerto({ lleva }) {
     };
     const ensena = (t) => { const u = ciclo(t + 3, 10), o = entre(u, 2, 2.9, 6.2, 7.2); return { propio: true, manos: [V.reposa, { capas: [[V.vaso, 1], [V.brindis, o]] }], cielo: 0.4 * o, baja: 0.25 * (1 - o), mece: 0.4 * sin(t * 1.8), brinca: u > 3.2 && u < 4.4 ? ((u - 3.2) % 0.6) / 0.6 : 0 }; };
     return {
-      estan: { abuela: en(sitios[0], fila, 0.1, corta, entrada), osezna: en(-2.05, D / 2 + 1.15, 0.35, ensena), osezno: en(3.35, D / 2 + 0.1, -1.2, riega) },
+      estan: { abuela: en(sitios[0], fila, 0.1, corta, entrada), osezna: en(-2.05, D / 2 + 1.15, 0.35, ensena), osezno: en(...RIEGA) },
       lleva: () => [pieza, ajena, lleva('abuela', `canasto ${que}`, 1 - l, canasto(que, true), V.vara), lleva('osezno', 'regadera', 1, EN_MANO_ANO.regadera, V.vara)],
       mueve(t) { const u = ciclo(t, C); pieza.children[0].scale.setScalar(max(0.001, paso(1.1, 1.5, u) * (1 - paso(4.5, 4.9, u)))); },
     };
@@ -197,10 +198,10 @@ export function delHuerto({ lleva }) {
 
   /** Mayo: la abuela abre el hoyo con el chuzo, la osezna echa la semilla y el osezno riega. */
   function siembra() {
-    const hinca = (t, s) => { const { u, x, va, hacia } = andaDeLado(t, 5.4, [-1.6, -0.5, 0.6, 1.6, 0.6, -0.5]), k = entre(u, 0.6, 1, 1.3, 1.9) + entre(u, 2.2, 2.6, 2.9, 3.5); mueveA(s, x, FILAS.paso); s.obj.rotation.y = HUERTO.ry + 0.12 + 0.6 * hacia * va; return { propio: true, anda: 0.5 * va, zanco: x * 1.2, manos: [V.reposa, CLAVA(k)], baja: 0.4 + 0.3 * k, mece: 0.25 * sin(t * 1.1) }; };
+    const hinca = (t, s) => { const { u, x, va, hacia } = andaDeLado(t, 5.4, [-1.6, -0.75, 0.1, 0.95, 0.1, -0.75]), k = entre(u, 0.6, 1.2, 1.4, 2) + entre(u, 2.2, 2.8, 3, 3.6); mueveA(s, x, FILAS.paso); s.obj.rotation.y = HUERTO.ry + 0.12 + 0.6 * hacia * va; return { propio: true, anda: 0.5 * va, zanco: x * 1.2, manos: [V.reposa, CLAVA(k)], baja: 0.4 + 0.3 * k, mece: 0.25 * sin(t * 1.1) }; };
     const echa = (t) => { const u = ciclo(t + 2, 5.4), k = entre(u, 1.4, 2.1, 3.2, 4); return { propio: true, manos: [V.cuna, { capas: [[V.junta, 1], [V.pizca, k]] }], baja: 0.35 + 0.4 * k, mece: 0.35 * sin(t * 1.5), gira: 0.15 * sin(t * 0.8) }; };
     return {
-      estan: { abuela: en(-1.6, FILAS.paso, 0.12, hinca, entrada), osezna: en(-1.6, D / 2 + 1.3, 0.75, echa), osezno: en(3.35, D / 2 + 0.1, -1.2, riega) },
+      estan: { abuela: en(-1.6, FILAS.paso, 0.12, hinca), osezna: en(-1.6, D / 2 + 1.3, 0.75, echa), osezno: en(...RIEGA) },
       lleva: () => [lleva('abuela', 'chuzo', 1, chuzo, CLAVA(0)), lleva('osezno', 'regadera', 1, EN_MANO_ANO.regadera, V.vara)],
     };
   }

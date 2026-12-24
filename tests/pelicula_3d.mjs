@@ -102,6 +102,7 @@ try {
     const espera = (p, f, x) => p.waitForFunction(f, x, { polling: 60 });
     {
       const { p, cerrar } = await abre();
+      await p.waitForSelector('#m-huellas .huellas-oso', { state: 'attached' }); // al abrir, «Tú» sube sin rótulos ni huellas: se cuenta cuando ya llegó
       const antes = await p.evaluate(() => ({ nodos: document.querySelectorAll('#montana svg *').length, hoy: document.querySelector('#s-sats .sr').textContent.trim() }));
       await p.evaluate(() => { window.aMano(); document.getElementById('dh-peli-ver').click(); });
       await espera(p, () => document.getElementById('pe-play').dataset.estado === 'pausa' && document.querySelector('#d-pelicula .valle-3d'));

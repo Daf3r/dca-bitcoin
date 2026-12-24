@@ -54,6 +54,7 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 | 10 | Lugares nuevos | 64 La isla del faro · 82 El faro late con cada bloque · 65 La cueva detrás de la cascada · 39 Un día en la playa · 70 La vista desde arriba · 56 La montaña siguiente | La 82 necesita el faro de la 64 |
 | 11 | La cámara y los paseos | 43 La maqueta que giras · 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
 | 12 | Tu casa y la familia | 50 Tu casa por dentro · 51 La cápsula del tiempo · 52 Los oseznos crecen · 22 El osito de cada quien · 53 La pizarra del domingo · 75 El mural de la escuela |  |
+| 13 | Pasa algo en el pueblo | 6 Una obra que dura un mes · 34 El tren trae visitas · 37 Regateo en el mercado · 38 Barquitos de papel · 74 El huerto de la abuela · 41 Llega el circo |  |
 | 14 | Las fiestas que faltan | 27 El desfile con sus trajes · 28 Los farolitos de septiembre · 29 Noches de cuento · 30 Flores y palmas · 35 El cine proyecta tu película · 36 Concurso de piscuchas | La 30 es de mayo; la 27 y la 28, de septiembre |
 | 15 | Gráficos y Resumen | 78 Los farolitos del lago · 79 El reloj del precio · 80 La luna del halving · 83 La mesa del guía | Antes de la 83, mirar si aún hace falta con el Resumen nuevo |
 | 16 | Jugar y compartir | 42 ¿Dónde está el gato? · 46 Pesca en la laguna · 47 La rockola del pueblo · 23 Un clip para tus historias · 24 La foto del día · 25 Postales que respiran · 48 Stickers del pueblo |  |
@@ -82,6 +83,7 @@ Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la 
 |---|---|---|---|
 | 8 | `claude/lote-8-la-orilla` | 516 a 529 | Con todos los del lago: es suya la otra orilla |
 | 9 | `claude/lote-9-cielo-y-estaciones` | 530 a 539 | 8 (suelo y agua) y 15 (la luna) |
+| 13 | `claude/lote-13-pasa-algo-en-el-pueblo` | 540 a 549 | 8 (tren y prado) y 14 (la plaza) |
 | 10 | `claude/lote-10-lugares-nuevos` | 550 a 559 | 8: el faro (64 y 82) y la otra orilla (56) |
 | 11 | `claude/lote-11-camara-y-paseos` | 560 a 569 | 8 (el viaje de la cámara y el globo) y 16 (el gato) |
 | 12 | `claude/lote-12-tu-casa-y-la-familia` | 570 a 579 | 14 (la maestra) y 16 (el cuaderno) |
@@ -98,7 +100,7 @@ Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la 
 - **Lo que quede por afinar no detiene el lote**: se apunta aquí debajo, en «Por afinar», y el dueño lo verá en una sesión aparte. Un fallo de verdad (algo roto, un dato mal, una prueba en rojo) sí se arregla antes.
 
 **Por afinar**:
-- Lote 13: al cruzarse, una patita roza un instante a otro (una o dos décimas de segundo) camino de `retrato`, `bienvenida`, `sombra`, `desfile`, `globos`, `cumple` y `arbol`, y al volver de `despedida`. [546]
+- Lote 13: al ir de una escena a otra, a veces una patita roza un instante a otro (de una a cuatro décimas de segundo), según la hora; por ejemplo camino de `cumple`, `clases`, `ensayo`, `arbol` y `desfile`. Dos cabezas se rozan una o dos décimas en `posada` (maestra y globero) y al volver de `cumple` (cartero y panadera). [546]
 
 **Al cerrar un lote**, en este orden:
 1. Todo probado («Definición de terminado» de CLAUDE.md), subido a su rama, y cada idea hecha marcada en proxima-version.md con su campamento.
