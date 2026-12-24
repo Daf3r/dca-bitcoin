@@ -148,9 +148,9 @@ export function incursion() {
     grupo: G,
     coloca(alto) {
       if (alto) {
-        // De pie: cada uno junto a una orilla de la pantalla, y el portal, a la derecha de la cumbre.
-        const [p, q, r] = [alto(0.09, 0.5, 600), alto(0.93, 0.5, 600), alto(0.3, -0.012, 420, true)];
-        a.g.position.set(p.x, -1, p.z); b.position.set(q.x, -1, q.z); c.g.position.copy(r);
+        // De pie: cada uno junto a una orilla de la pantalla, y el portal, a la derecha de la cumbre. La torre, algo hundida: así su «4» queda por debajo del rótulo de la parada.
+        const [p, q, r] = [alto(0.06, 0.5, 600), alto(0.93, 0.5, 600), alto(0.3, -0.012, 420, true)];
+        a.g.position.set(p.x, -15, p.z); b.position.set(q.x, -1, q.z); c.g.position.copy(r);
         a.g.scale.setScalar(1.3); b.scale.setScalar(1); c.g.scale.setScalar(12.5);
         return;
       }
