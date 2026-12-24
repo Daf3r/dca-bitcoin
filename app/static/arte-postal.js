@@ -10,7 +10,7 @@ import { foto } from './foto.js';
 export const abeto = (mes) => foto(`pino-mes pino-${mes === 12 ? 3 : mes % 3}`, [240, 354]);
 
 /** Los tres cronistas: cómo se guarda cada uno en el aparato y cuál de los ositos es. */
-export const CRONISTAS = { grande: 'guia', chico: 'chiquitin', mameluco: 'camisita' };
+const CRONISTAS = { grande: 'guia', chico: 'chiquitin', mameluco: 'camisita' };
 const cual = (quien) => (Object.hasOwn(CRONISTAS, quien) ? quien : 'grande');
 
 /** La cara del cronista, con el pañuelo de quien lo contiene (`data-panuelo`). */
