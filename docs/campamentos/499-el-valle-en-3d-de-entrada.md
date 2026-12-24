@@ -41,4 +41,4 @@ Lighthouse móvil, tres corridas por lado en la misma máquina (24 dic 2026). La
 | La app, mediana | 77 | 80 |
 | La entrada | 88 | 93 |
 
-En el CI, la app pasó de 89 (lote 3) a 94.
+En el CI, la app dio 89 con el lote 3, y 94 y 87 en dos corridas del lote 4: queda igual, dentro del vaivén de la medida. La entrada sí bajó, de 99 a 90–92, porque ahora espera la foto del valle (lo más grande se ve a los 3.6 s en el teléfono lento de la prueba).

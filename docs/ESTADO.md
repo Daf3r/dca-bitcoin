@@ -17,6 +17,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 ## Qué falta
 - Medir los cuadros por segundo del lote 3 en el PC del dueño («Tu cuenta» → «Medir este aparato», con el cargador puesto).
 - Oír el sonido del valle: nadie lo ha escuchado todavía.
+- Pedir antes la foto de la entrada: desde que es una foto, su Lighthouse bajó de 99 a 90–92. [499]
 - Lo que solo puede hacer el dueño: [pendientes.md](pendientes.md). De las cien ideas, lo que queda está en [proxima-version.md](proxima-version.md).
 
 ## Lo que sigue: las cuatro pestañas
