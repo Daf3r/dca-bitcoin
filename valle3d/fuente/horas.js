@@ -32,6 +32,12 @@ export const HORAS = {
     niebla: '#32427a', nieblaSol: '#6a78b4', nieblaD: 0.00098, agua: '#14305f', aguaBaja: '#2b5a86', rio: '#1b4c8a', rioBajo: '#3f82bd', espuma: '#c8defa', brillo: '#cfe0ff', nube: '#7f92c6', nubeS: '#2f3f74', noche: 1, estrellas: 1, sat: 1.06, exp: 1.0, faroles: 1, tinte: new T.Vector3(0.9, 0.95, 1.1),
   },
 };
+// (531) La noche de luna llena: la misma noche con más luna y menos cielo. La luz es de plata, las sombras se marcan, el lago brilla y hay menos estrellas.
+HORAS.luna = {
+  ...HORAS.noche, cielo: ['#0c1a38', '#16305c', '#254681', '#48639c', '#7d72ac'], astro: '#fffaf0', halo: '#cfdcff', haloF: 0.72, astroR: 0.034, estrellas: 0.42,
+  luz: '#d2e1ff', luzF: 2.35, cenit: '#6680d0', suelo: '#303b6a', cenitF: 0.94, relleno: '#7f98dc', rellenoF: 0.4,
+  niebla: '#42558e', nieblaSol: '#94a6da', agua: '#2b5287', aguaBaja: '#5b8fb8', rio: '#3c70b0', rioBajo: '#7db0dc', espuma: '#eaf3ff', brillo: '#f1f6ff', nube: '#a9bbe6', nubeS: '#3f5290', tinte: new T.Vector3(0.92, 0.97, 1.08),
+};
 // (501) La noche de la incursión: el cielo de una noche honda que se pone verde hacia el horizonte (incursion.js).
 HORAS.incursion = {
   ...HORAS.noche, cielo: ['#050b22', '#0b1f3d', '#144458', '#2c7f80', '#86b98c'], halo: '#9ff0d8', haloF: 0.3, luz: '#9fe6e4', cenit: '#4f86b8', suelo: '#27405a', relleno: '#4fb0b4', rellenoF: 0.45,

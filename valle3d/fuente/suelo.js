@@ -1,11 +1,13 @@
 // El color del terreno, decidido punto a punto: lascas de roca con aristas limpias, nieve que baja por las crestas, prado con
 // manchas de pincel, senda, arena y huerto. Así la malla puede ser sencilla y el dibujo sigue nítido de cerca.
+import { EPOCA } from './epoca.js';
 import { mate, RUIDO } from './materiales.js';
 import { PICO } from './terreno.js';
 
 const LASCAS = /* glsl */ `
 varying vec4 vZona; varying float vSendero; uniform float uTu;
 ${RUIDO}
+${EPOCA}
 // Celdas alargadas: devuelve el azar de la celda (xy) y la distancia a su borde (z).
 vec3 lascas(vec2 p){
   vec2 i = floor(p), f = fract(p); float a = 9., b = 9.; vec2 id = vec2(0.);
@@ -42,6 +44,8 @@ export function materialSuelo({ cen = PICO, nieve = 38.2, roca = 19.5, k = 1 } =
       prado = mix(prado, mix(vec3(.050,.190,.140), vec3(.085,.255,.150), tono(m2 + m1*.4, .52, .66)), alto*.85);
       float hierba = ruido(vec2(P.x*3.4, P.z*1.5))*ruido(vec2(P.x*1.3 + 9., P.z*3.1));
       prado *= .95 + .16*smoothstep(.25, .55, hierba);
+      // El zacate seco (epoca.js): lo hondo del bosque y lo que está junto a la laguna aguantan más.
+      if (uSeca > .004) prado = secado(prado, clamp(m1*.45 + m2*.55 + alto*.12, 0., 1.), 1. - alto*.45 - .55*smoothstep(.0, .22, max(vZona.x, -vZona.y)));
       // Huerto: surcos de tierra y hojas.
       float s = abs(fract(P.z*.46 + ruido(P.xz*.12)*.35) - .5)*2.;
       prado = mix(prado, mix(vec3(.42,.27,.12), vec3(.30,.47,.12), smoothstep(.3, .5, s)), vZona.z*.85);

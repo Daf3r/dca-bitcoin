@@ -24,17 +24,19 @@ const LADO = {
 const DE_TURNO = {
   'tp-posada': 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-foto': 'retrato', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde', 'nb-tamales': 'tamales', 'n25-recalentado': 'recalentado',
   misa: 'domingo', 'ag-misa': 'domingo', 'i12-iglesia': 'domingo', 'sr-ramos': 'ramos', 'sr-vuelta': 'ramos', 'ss-silencio': 'silencio', 'm10-mananitas': 'mananitas', 'm10-flores': 'mananitas', 'm10-visita': 'mananitas', 'm10-mesa': 'almuerzo',
-  'ag-almuerzo': 'almuerzo', 'ag-elotes': 'elotes', 'n1-plaza': 'elotes', 'ag-plaza': 'baile', 'p14-farolitos': 'farolitos', 'vi-boda': 'boda', 'd-velitas': 'velitas', 'tp-atolada': 'atolada', 'tp-cuentos': 'cuentos', duerme: 'noche',
+  'ag-almuerzo': 'almuerzo', 'ag-elotes': 'elotes', 'n1-plaza': 'elotes', 'ag-plaza': 'baile', 'p14-farolitos': 'farolitos', 'vi-boda': 'boda', 'd-velitas': 'velitas', 'tp-atolada': 'atolada', 'tp-cuentos': 'cuentos', duerme: 'noche', 'sg-lago': 'gloria', 'sg-solo': 'gloria',
 };
 /** Con qué aire toca la guitarra; lo demás, suave. */
-const ALEGRE = new Set(['posada', 'cena', 'doce', 'finde', 'retrato', 'recalentado', 'mananitas', 'almuerzo', 'elotes', 'baile', 'farolitos', 'boda', 'aniversario', 'plaza', 'meta', 'musicos', 'cumple', 'amistad', 'pizza', 'moneda', 'cruz', 'mercado']);
+const ALEGRE = new Set(['posada', 'cena', 'doce', 'finde', 'retrato', 'recalentado', 'mananitas', 'almuerzo', 'elotes', 'baile', 'farolitos', 'boda', 'aniversario', 'plaza', 'meta', 'musicos', 'cumple', 'amistad', 'pizza', 'moneda', 'cruz', 'mercado', 'gloria']);
 /** Los ratos en que hay música aunque nadie diga si el músico está (en el valle dibujado no siempre se le ve). */
-const CON_MUSICA = new Set([...ALEGRE, 'misa', 'domingo', 'ramos', 'velitas', 'fresca', 'cuentos', 'fogata']);
+const CON_MUSICA = new Set([...ALEGRE, 'misa', 'domingo', 'ramos', 'velitas', 'fresca', 'cuentos', 'fogata', 'luna', 'apagon', 'heroe']);
 const CON_FUEGO = { pupusas: 1, tamales: 0.8, elotes: 1, abrigo: 1, calabiuza: 1, atolada: 0.8, fresco: 0.4, fogata: 1 };
 const CON_TAMBOR = new Set(['desfile', 'meta', 'musicos']);
 /** Cómo repica: llamando a misa o de fiesta. */
 const CON_CAMPANA = { misa: 'misa', domingo: 'misa', ramos: 'misa', boda: 'fiesta', doce: 'fiesta', meta: 'fiesta' };
 
+/** (534) Cuánto se oye un clavado desde cada lugar; lo demás, demasiado lejos. @type {Record<string, number>} */
+export const CLAVADO = { laguna: 1, portada: 0.45, tren: 0.3, tu: 0.2, plaza: 0.12 };
 /** Cada cuánto da la torre un toque de la hora y, la noche del 31, una uva; y lo que duran las doce. En segundos; los mismos de `valle3d/fuente` (`fin-de-ano.js`, `detalles.js`). */
 export const TOQUE = 2.3, UVA = 3;
 const UVAS = 12 * UVA;
@@ -62,7 +64,7 @@ export function escenaSonora(d) {
     brisa: 0.5 + 0.5 * viento + 0.1 * n, fuente: 1 - 0.35 * n, lago: 1, hojas: (milpa === 'siembra' ? 0.25 : milpa === 'rastrojo' ? 0.45 : 1) * (0.55 + 0.45 * viento),
     aves, grillos: n * seco, ranas: lluviosa ? entre(18.6, 19.6, h < 12 ? h + 24 : h) * (1 - entre(27.5, 29, h < 12 ? h + 24 : h)) * seco : 0,
     lluvia: agua && 0.35 + 0.65 * agua, tejas: agua ? 0.3 + 0.7 * agua : 0.12 * (tiempo.charcos ?? 0), brasas: CON_FUEGO[m] ?? 0,
-    guitarra: toca ? (m === 'noche' || m === 'siesta' || m === 'cuentos' || m === 'fogata' ? 0.55 : 1) : 0, tambor: !santo && CON_TAMBOR.has(m) ? 1 : 0, campana: 1, cohetes: santo ? 0 : d.cohetes ?? 0,
+    guitarra: toca ? (m === 'noche' || m === 'siesta' || m === 'cuentos' || m === 'fogata' || m === 'luna' || m === 'apagon' ? 0.55 : 1) : 0, tambor: !santo && CON_TAMBOR.has(m) ? 1 : 0, campana: 1, cohetes: santo ? 0 : d.cohetes ?? 0,
     // Se acerca despacio y calla al entrar al túnel.
     tren: tren === null ? 0 : (0.12 + 0.88 * entre(0, 0.72, tren)) * (1 - entre(0.93, 1, tren)),
   };

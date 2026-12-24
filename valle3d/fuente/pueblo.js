@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, halos, prisma, roca, ventana } from './camino.js';
+import { EPOCA } from './epoca.js';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { UA } from './agua.js';
 import { altura } from './terreno.js';
@@ -539,7 +540,7 @@ export function pueblo() {
   // Las bombillas de colores.
   const BC = ['#ffd27a', '#ff9e6b', '#fff0c0', '#ffb84d'], bm = new Modelo();
   focos.forEach(([x, y, z], i) => bm.esfera(0.1, BC[i % 4], { x, y, z, sy: 1.3, n: 7, m: 6 }));
-  const bomb = new T.Mesh(bm.geometria(), brillo({ vertexColors: true, noche: '#ffcf7a', fuerza: 1.5 }));
+  const bomb = new T.Mesh(bm.geometria(), brillo({ vertexColors: true, noche: '#ffcf7a', fuerza: 1.5, cuerda: 1 }));
   const agua = new T.Mesh(junta(fu), aguaViva());
   G.add(quieto, vid, verde, suelo, bordillo, bomb, agua, halos([...hal, ...focos.filter((_, i) => i % 2 === 0).map(([x, y, z]) => [x, y, z, 0.85]), [-44.2, PISO + 2.9, 96.6, 3], [-32.6, 2.2, 95.2, 3.4], [-25.9, 2.2, 94.8, 3], [-19.2, 2.4, 94.2, 3.2], [-51.2, 6, 96.6, 3.4], ...fila.map(([x, z]) => [x, altura(x, z) + 1.7, z + 3.4, 2.8])], '#ffae4a', 0.5));
   void roca;
@@ -571,10 +572,10 @@ function bici(m, x, z, ry) {
     mata(m, 0.78, 1.22, 0, 0.42, az, undefined, 6);
   });
 }
-/** Hojas: se mecen con el viento y llevan pinceladas claras y oscuras. */
-export function hojasMate(op = {}) {
-  return mate(op, {
-    cabezaV: '', cabeza: RUIDO, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
+/** Hojas: se mecen con el viento y llevan pinceladas claras y oscuras. `seco`, de 0 a 1: cuánto se dora esta planta en la época seca (epoca.js). */
+export function hojasMate({ seco = 0, ...op } = {}) {
+  return mate({ ...op, uniforms: { uSeco: { value: seco } } }, {
+    cabezaV: '', cabeza: `${RUIDO}\n${EPOCA}\nuniform float uSeco;`, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
     vertice: `
       #ifdef USE_INSTANCING
       float fz = instanceMatrix[3].x*.31 + instanceMatrix[3].z*.23;
@@ -582,7 +583,7 @@ export function hojasMate(op = {}) {
       float fz = position.x*.22 + position.z*.17;
       #endif
       float me = max(position.y, 0.)*.011; transformed.x += sin(uTiempo*1.15 + fz)*me + sin(uTiempo*2.3 + fz*2.1)*me*.35; transformed.z += cos(uTiempo*.9 + fz)*me*.6;`,
-    color: 'float ho = ruido(vMundo.xz*2.6 + vMundo.y*2.1)*.6 + ruido(vMundo.xy*4.7 + vMundo.z*1.7)*.4; diffuseColor.rgb *= .80 + .5*smoothstep(.34, .70, ho);',
+    color: 'float ho = ruido(vMundo.xz*2.6 + vMundo.y*2.1)*.6 + ruido(vMundo.xy*4.7 + vMundo.z*1.7)*.4; diffuseColor.rgb *= .80 + .5*smoothstep(.34, .70, ho); if (uSeco*uSeca > .004) diffuseColor.rgb = secado(diffuseColor.rgb, clamp(ruido(vMundo.xz*.085 + 3.)*.7 + ho*.3, 0., 1.), uSeco)*(1. + .3*uSeca*uSeco*uSeco);',
   });
 }
 /** Une geometrías que solo llevan posición y uv. */
