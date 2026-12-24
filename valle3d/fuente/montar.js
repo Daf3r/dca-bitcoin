@@ -20,7 +20,9 @@ import { vidaDelAgua } from './laguna.js';
 import { lejania } from './lejania.js';
 import { MIRADOR } from './fogata.js';
 import { LAMPARAS, mate, U } from './materiales.js';
-import { pueblo } from './pueblo.js';
+import { PISO, pueblo } from './pueblo.js';
+import { MIRA_ROCKOLA, ROCKOLA, rockola } from './rockola.js';
+import { rockolaCalla } from '../../app/static/rockola.js';
 import { materialSuelo } from './suelo.js';
 import { carpa, sitioParada } from './parada.js';
 import { guardaSombras } from './sombras.js';
@@ -88,7 +90,9 @@ export async function montar(lienzo, op) {
   // (511) Quien sube con «Tú», (512) la acampada de la noche en que se llega a una meta y sus zetas.
   const yo = osos.todos.find((s) => s.quien === 'tu'), compa = companero(yo), zzz = zetas();
   sinEspejo(nev, vah, hue, compa.grupo);
-  e.add(rel0, nev, vah, hue, compa.grupo, zzz);
+  const roc = rockola(); // (601)
+  sinEspejo(roc.grupo);
+  e.add(rel0, nev, vah, hue, compa.grupo, zzz, roc.grupo);
   const vis = visitas(osos, lag.userData), tel = teleferico(), epo = temporada(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
   e.add(vis.grupo, tel, epo.grupo);
   op.alArmar?.({ e, osos, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
@@ -406,9 +410,10 @@ export async function montar(lienzo, op) {
   /** Qué toca en la plaza: la fiesta de una meta manda; luego lo del calendario, y si es un día cualquiera, lo del precio. */
   /** Los momentos que ya llenan la plaza: esos días los faroles se encienden sin ronda. */
   const EN_GRANDE = new Set(['meta', 'posada', 'cena', 'misa', 'doce', 'finde', 'desfile', 'farolitos', 'antorcha', 'calabiuza', 'velitas', 'boda', 'aniversario', 'cine', 'baile', 'plaza', 'musicos', 'fotografo', 'retrato', 'fogata']);
-  const momentoDe = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
-  function ponDia(d) {
-    const antes = momentoDe(dia);
+  const loSuyo = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
+  /** Mientras suena la rockola se baila, si lo que toca cede el paso. */
+  const momentoDe = (d) => { const m = loSuyo(d); return roc.id && d === dia && !rockolaCalla({ momento: m, h: 12, lluvia: d.tiempo?.lluvia }) ? 'rockola' : m; };
+  function ponDia(d, antes = momentoDe(dia)) {
     dia = { ...dia, ...d };
     if (dia.navidad && !nav) {
       nav = navidad(veg.userData.pinos);
@@ -425,14 +430,15 @@ export async function montar(lienzo, op) {
       mom = momentos(osos, FOTO, op.doce ?? ((t) => (dia.doce ?? (dia.turno === 'f31-doce' ? 45 : -600)) + t));
       sinEspejo(mom.grupo);
       e.add(mom.grupo);
+      mom.mueve(reloj); // (601) que sepa la hora: si no, al primer momento llegaban todos de golpe
       ajustaNav();
     }
     if (mom) {
-      mom.pon(momento, d.apie ? false : d.deUna || FOTO || !cuadro || reposo.matches, dia.meta || (momento === 'retrato' ? String(dia.anio ?? '') : ''), dia.navidad); // `apie`: también en una foto (los videos)
+      mom.pon(momento, d.apie ? false : d.deUna || FOTO || !cuadro || reposo.matches, dia.meta || (momento === 'retrato' ? String(dia.anio ?? '') : momento === 'rockola' ? roc.id : ''), dia.navidad); // `apie`: también en una foto (los videos)
       mom.ponDias(dia.navidad ? dia : {});
     }
     // Si se está mirando la plaza y el pueblo se va al prado (o vuelve), la cámara lo sigue.
-    if (antes !== momento && [antes, momento].includes('fogata') && cual === 'plaza' && !libre && cuadro && !FOTO) ve('plaza', 2.2);
+    if (antes !== momento && [antes, momento].some((m) => m === 'fogata' || m === 'rockola') && cual === 'plaza' && !libre && cuadro && !FOTO) ve('plaza', 2.2);
     if (nav) {
       nav.visible = Boolean(dia.navidad);
       nav.regalos.visible = Boolean(dia.regalos);
@@ -640,7 +646,7 @@ export async function montar(lienzo, op) {
       return { ...lados.reduce((a, b) => (b.c < a.c ? b : a)), o };
     },
     // Los viernes por la noche el pueblo está en el prado: la vista de la plaza se va con ellos.
-    get plaza() { return momentoDe(dia) === 'fogata' ? MIRADOR : { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
+    get plaza() { return momentoDe(dia) === 'fogata' ? MIRADOR : momentoDe(dia) === 'rockola' ? { ...MIRA_ROCKOLA, ...(as < 1 && { p: [-31.6, 9.8, 134.8] }) } : { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
     milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
     tren: { p: [-70, 15, 70], o: [-60, 6.3, 30], fov: 40 },
@@ -869,6 +875,7 @@ export async function montar(lienzo, op) {
     tr.userData.mueve(reloj);
     lag.userData.mueve(reloj);
     tel.userData.mueve(reloj, FOTO ? 0 : dt, dia.teleferico !== false);
+    roc.mueve(reloj, dt);
     vis.mueve(reloj, dt, tr.userData.va(reloj).falta, tiempo.hoy.lluvia);
     const h = elFrio(dt, !cuadro || reposo.matches);
     rel0.pon(h);
@@ -1133,6 +1140,11 @@ export async function montar(lienzo, op) {
         const [a, b] = enPantalla(v4.copy(vis.oculto.cabeza), 0, -0.4), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
         if (Math.hypot(a - x, b - y) < Math.max(14, m * 1.3)) { vis.oculto.toca(reloj); pide(); return 'El gato'; }
       }
+      // (601) La rockola, si se mira la plaza o se anda por libre.
+      if (!s && (cual === 'plaza' || libre)) {
+        const [a, b] = enPantalla(v4.set(ROCKOLA[0], PISO + 1.4, ROCKOLA[1])), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
+        if (Math.hypot(a - x, (b - y) * 0.7) < Math.max(22, m * 1.15)) return 'La rockola';
+      }
       if (!s) {
         // El agua de la laguna: salta un pez.
         v3.set(33.8, AGUA, 97.8).project(cam);
@@ -1150,6 +1162,10 @@ export async function montar(lienzo, op) {
     get izadas() { return [iza.x, iza.y]; },
     /** (600) Dónde está ahora el gato, con la cabeza en metros del valle; nulo si ahora no está: fue al claro, se mojaba o la plaza está de fiesta. */
     get gato() { const c = vis.oculto.cabeza; return c && { id: vis.oculto.cual, cabeza: c.toArray(), pantalla: enPantalla(v4.copy(c)) }; },
+    /** (601) Suena `id` y la plaza baila al compás de `segundos()`, lo que lleva la canción; sin nada, cada quien vuelve a lo suyo. */
+    rockola(id = '', segundos, mas = {}) { const antes = momentoDe(dia); roc.toca(id, segundos, reloj); ponDia(mas, antes); },
+    /** Lo que habría en la plaza sin la rockola: con eso se sabe si puede sonar (rockola.js: `rockolaCalla`). */
+    get sinRockola() { return loSuyo(dia); },
     /** Todos quietos, como en una foto; la cámara y la luz siguen. */
     congela(si) { helado = si; pide(); },
     pausa(si) { pausado = si; if (si) cortaViaje(); alVer(); },

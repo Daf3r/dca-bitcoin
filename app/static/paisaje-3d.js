@@ -227,6 +227,7 @@ function saluda(e) {
   if (!nombre) { farol?.toca(e); return; }
   farol?.suelta();
   if (nombre === 'El gato') { maulla(); return; }
+  if (nombre === 'La rockola') { document.dispatchEvent(new Event('libro:rockola')); return; } // (601) recorrido.js
   dice.textContent = nombre === 'Tú' && vozLibro() ? 'Vamos aquí' : nombre;
   dice.dataset.ver = nombre;
   clearTimeout(tDice);

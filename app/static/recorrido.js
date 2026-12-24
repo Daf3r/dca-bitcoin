@@ -4,6 +4,7 @@ import { R, reducido, rutaCercana, vozLibro } from './estado.js';
 import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from './lib.js';
 import { cartelDeLaguna, cartelDeMilpa, MOMENTOS } from './dia-3d.js';
 import { etapasPasadas, mudar } from './paisaje-3d.js';
+import { rockolaDelRecorrido } from './rockola-hoja.js';
 import { sonidoValle } from './sonidos-valle.js';
 import { abrirVentanita, hayVentanita } from './ventanita.js';
 
@@ -27,7 +28,7 @@ function cartelDelLetrero({ m, fecha }) {
 }
 /** Cada lugar: su botón, su cartel y lo que dice. @type {[string, string, () => [string, string]][]} */
 const LUGARES = [
-  ['plaza', 'Plaza', () => MOMENTOS[valle.momento] ?? MOMENTOS['']],
+  ['plaza', 'Plaza', () => (rocola.suena ? rocola.cartel() : MOMENTOS[valle.momento] ?? MOMENTOS[''])],
   ['tu', '', () => {
     const q = pasadas()[aviso];
     if (q) return cartelDelLetrero(q);
@@ -60,9 +61,10 @@ let valle, dicho = '';
 function cuenta() {
   const lugar = LUGARES.find(([k]) => k === ventana.dataset.lugar);
   if (!valle || !lugar) return;
-  const [titulo, linea] = lugar[2]();
-  if (dicho === titulo + linea) return;
-  dicho = titulo + linea;
+  const [titulo, linea] = lugar[2](), clave = titulo + linea + rocola.clave;
+  if (dicho === clave) return;
+  dicho = clave;
+  if (rocola.abierta) { cartel.replaceChildren(rocola.hoja()); return; }
   const texto = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
   h.textContent = titulo;
   p.textContent = linea;
@@ -71,7 +73,10 @@ function cuenta() {
     const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: 'Entrar a las casas' });
     b.setAttribute('aria-haspopup', 'dialog');
     b.addEventListener('click', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); });
-    texto.append(b);
+    const pie = document.createElement('div');
+    pie.className = 'rv-pie';
+    pie.append(...rocola.botones(), ...(rocola.suena ? [] : [b]));
+    texto.append(pie);
   }
   // De letrero en letrero, sendero abajo; pasado el último, se vuelve a donde va «Tú».
   const n = lugar[0] === 'tu' ? pasadas().length : 0, tenia = /** @type {HTMLElement | null} */ (document.activeElement)?.dataset.paso;
@@ -93,6 +98,7 @@ function cuenta() {
 }
 function ir(k, letrero = -1) {
   if (!valle) return;
+  rocola.cierra();
   aviso = letrero;
   if (aviso >= 0) valle.veLetrero(aviso, 1.3);
   else if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, 1.7);
@@ -133,12 +139,16 @@ mini.addEventListener('click', async () => {
 });
 // (465) El mismo altavoz del Modo ambiental: apagado hasta que se toca, y otra vez al salir o al dejar la página.
 const altavoz = /** @type {HTMLButtonElement} */ (ventana.querySelector('.rv-sonido')), sonido = sonidoValle(() => (valle ? { lugar: ventana.dataset.lugar, momento: valle.momento, ...valle.suena } : {}));
+// (601) La rockola: suena por el mismo altavoz, y calla con él.
+const rocola = rockolaDelRecorrido({ valle: () => valle, sonido, altavoz: (si) => altavoz.setAttribute('aria-pressed', String(si)), pinta: () => { dicho = ''; cuenta(); } });
+document.addEventListener('libro:rockola', () => { if (ventana.open) rocola.abre(); });
 function calla() {
+  rocola.para();
   sonido.parar();
   altavoz.setAttribute('aria-pressed', 'false');
 }
 altavoz.addEventListener('click', async () => {
-  if (sonido.activo()) { calla(); return; }
+  if (sonido.activo()) { calla(); cuenta(); return; }
   altavoz.setAttribute('aria-pressed', 'true');
   try { await sonido.empezar(); } catch { altavoz.hidden = true; }
   if (!sonido.activo() || document.hidden || !ventana.open) calla();

@@ -355,6 +355,17 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 - Los sitios se buscan en el momento (`acampada.js`): nadie tapa a nadie y nadie se sale de la pantalla. Muy cerca de la cumbre los tres no bajan.
 - No quita ninguna fiesta de la plaza: pasa en la montaña.
 
+## La rockola (cuando alguien pone una canción) · [601](campamentos/601-la-rockola-del-pueblo.md)
+| Cuándo | Quién | Qué hace | Lleva |
+|---|---|---|---|
+| Al elegirla | Todos | Dejan lo suyo y llegan andando; los bailes arrancan a los seis u ocho segundos | |
+| Un minuto | El músico, a la derecha de la rockola | La sigue con su guitarra | La guitarra |
+| Un minuto | Maestra y cartero, panadera y globero, los dos oseznos | Bailan en parejas; en el tren, en fila | |
+| Un minuto | La abuela, junto al kiosco | Palmea al compás | |
+| Al acabar | Todos menos el músico | Se sueltan, miran al frente y aplauden; después vuelve cada uno a lo suyo | |
+
+- El pescador sigue en su muelle. No interrumpe una misa, una boda ni una fiesta (`rockola.js: CABE`).
+
 ## Lo que falta pasar al 3D
 | Qué | Su guion de hoy |
 |---|---|

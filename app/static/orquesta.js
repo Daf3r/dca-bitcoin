@@ -284,6 +284,8 @@ export function orquesta(c, { salida = c.destination, azar = Math.random } = {})
     q.lado.disconnect();
   }
   return {
+    /** (601) Los instrumentos sueltos, para la banda de la rockola (rockola-musica.js). */
+    voces: { c, tono, soplo, cuerda, silbato, gan, filtro, pasa, nota, bus, eco },
     /** Pone la escena desde `t`: cada cosa va a su volumen y a su lado despacio. @param {ReturnType<typeof import('./escenas-sonoras.js').escenaSonora>} e */
     pon(e, t = c.currentTime, tarda = CAMBIO) {
       const de = lejos !== e.lejos;

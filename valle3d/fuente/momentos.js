@@ -12,6 +12,7 @@ import { delAnio, MOMENTO_ANO } from './guiones.js';
 import { juntos } from './juntos.js';
 import { ARBOL, NACE } from './navidad.js';
 import { PISO } from './pueblo.js';
+import { bailes } from './rockola.js';
 import { chubasco } from './tormenta.js';
 import { mezcla, paso, tope } from './util.js';
 import { voceador } from './voceador.js';
@@ -195,6 +196,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   };
   GUION.fogata = fogata({ pieza, lleva });
   GUION.voceador = voceador({ pieza, lleva }, PISO);
+  GUION.rockola = bailes();
   GUION.chubasco = chubasco({ pieza, lleva, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, cosas }, PISO);
   GUION.retrato = fotoDeAno({ pieza });
   GUION.finde = finDeAno({ pieza, lleva, chispa, conChispa, abraza, brasas, reloj });

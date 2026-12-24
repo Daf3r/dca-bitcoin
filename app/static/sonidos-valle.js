@@ -10,14 +10,14 @@ export const diaSanto = () => ['jueves', 'viernes'].includes(window.libroCielo.f
  *   pantalla: qué lugar se mira y, con el valle en 3D, qué se ve en él ahora mismo.
  */
 export function sonidoValle(donde = () => ({})) {
-  let ctx, orq, reglas, dia, latido = 0, antes = 0, silbo = false;
+  let ctx, orq, reglas, dia, latido = 0, antes = 0, silbo = false, /** @type {any} */ banda = null;
   const activo = () => Boolean(ctx);
 
   /** Lo que se oye: el calendario (dia-3d.js) y lo que está a la vista. */
   function mira() {
     const C = window.libroCielo, f = C.dia(), h = C.hora();
     const { turno, animo, meta, tiempo, cohetes, temporada } = dia.diaDelValle(), ahora = { cohetes: Number(cohetes), ...donde() };
-    return { h, santo: diaSanto(), turno, animo, meta, tiempo, milpa: temporada.milpa, lluviosa: C.epoca(f) === 'lluviosa', ...ahora };
+    return { h, santo: diaSanto(), turno, animo, meta, tiempo, milpa: temporada.milpa, lluviosa: C.epoca(f) === 'lluviosa', ...ahora, ...(banda && { musica: false }) };
   }
   function cambiar() {
     if (!orq) return;
@@ -32,6 +32,7 @@ export function sonidoValle(donde = () => ({})) {
     if (tren !== null && tren > 0.72 && !silbo) orq.silba();
     silbo = tren !== null && tren > 0.72;
     orq.avanza(ctx.currentTime + ADELANTO);
+    banda?.avanza(ctx.currentTime + ADELANTO);
     latido = setTimeout(cambiar, CADA);
   }
   async function empezar() {
@@ -57,16 +58,29 @@ export function sonidoValle(donde = () => ({})) {
   function parar(ya = false) {
     clearTimeout(latido);
     const c = ctx, o = orq;
-    ctx = orq = null;
+    ctx = orq = banda = null;
     if (!c) return;
     if (ya || !o) { c.close().catch(() => {}); return; }
     o.cierra();
     setTimeout(() => c.close().catch(() => {}), 420);
   }
+  /** (601) La rockola: enciende el altavoz si hacía falta y toca una canción. Devuelve la banda (rockola-musica.js), o nulo si no se pudo. */
+  async function rockola(id) {
+    if (!ctx) await empezar();
+    const c = ctx, u = new URL('./rockola-musica.js', import.meta.url);
+    u.search = new URL(import.meta.url).search;
+    const m = await import(u.href);
+    if (!orq || c !== ctx || diaSanto()) return null;
+    callaRockola();
+    banda = m.banda(orq.voces, id, ctx.currentTime + 0.25);
+    cambiar();
+    return banda;
+  }
+  function callaRockola() { banda?.para(); banda = null; }
   /** Lo que suena al tocar algo del paisaje dibujado. */
   function sonido(que) {
     if (!orq || ((que === 'campana' || que === 'fiesta') && diaSanto())) return;
     orq.toque(que);
   }
-  return { activo, cambiar, empezar, parar, sonido };
+  return { activo, cambiar, empezar, parar, sonido, rockola, callaRockola };
 }
