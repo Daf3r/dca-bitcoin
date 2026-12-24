@@ -212,7 +212,7 @@ const ninfas = {
     alta(-5.9, -3.4, 2.9, 1.15, 0); alta(-4.4, -5.6, 3.5, 1.2, 1); alta(4.2, -4.0, 3.2, 1.2, 0); alta(6.5, -4.6, 2.6, 1.05, 1); alta(1.0, -6.0, 3.0, 1.1, 0);
     sombrilla(-5.0, -4.4, 2.2, 1.0, 1); sombrilla(-6.9, -4.3, 1.8, 0.9, -1); sombrilla(5.4, -5.2, 2.2, 1.05, 1); sombrilla(3.0, -5.6, 1.8, 0.85, -1); sombrilla(-0.6, -6.4, 2.0, 0.9, 1); sombrilla(-2.6, -5.9, 2.5, 0.95, -1); sombrilla(7.2, -3.4, 1.7, 0.8, 1);
     c.lamp(-1.5, 0.9, 1.8, 4.6); c.lamp(4.6, 1.8, -2.6, 5); c.lamp(-4.9, 2.0, -3, 5);
-    c.oso('osezno', 3.9, 1.0, { y: 0.02, alto: 1.95, ry: -0.5, guarda: true, pose: { brinca: 0.5 }, t: 2 }); c.oso('panadera', -6.2, 5.9, { alto: 2.45, ry: 1.9, guarda: true, pose: { manos: [null, TOMA.senala] }, t: 1.2 });
+    c.oso('osezno', 3.9, 1.0, { y: 0.02, alto: 1.95, ry: -0.5, guarda: true, pose: { brinca: 0.5 }, t: 2 }); c.oso('panadera', 6.1, 5.4, { alto: 2.45, ry: -1.15, guarda: true, pose: { manos: [TOMA.senala, null] }, t: 1.2 });
     c.animal('rana', 0.7, 2.9, { alto: 1.0, ry: -0.3, y: -0.24 }); c.animal('rana', 0.1, -0.8, { alto: 0.85, ry: 0.7, y: -0.24 });
   },
 };
