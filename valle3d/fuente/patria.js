@@ -32,7 +32,7 @@ const tiende = (alto, m) => { const y = m / alto - 1.5, k = tope((y - 45) / 23);
 /** A qué altura la da uno y la toma el otro, un poco más abajo: lo más arriba que alcanza el más chico. */
 const ALTURAS = (da, pide) => (da < 0.03 ? [1.8, 1.48] : pide < 0.03 ? [2, 1.68] : [2.2, 1.86]);
 /** El asta, a plomo y por fuera del hombro: por delante, desde algún lado siempre le cruzaba los lentes. */
-const ASTA = { en: [45, 46, 15], dedos: [0.15, 0.1, 1], palma: [-0.95, 0.05, 0.15], polo: [50, 28, -10] };
+const ASTA = { en: [46, 46, 6], dedos: [0.15, 0.1, 1], palma: [-0.95, 0.05, 0.15], polo: [50, 26, -14] };
 /** El bastón de la cachiporrista: a un lado, y arriba para lanzarlo; la otra patita, en la cintura. */
 const MOLINETE = { en: [44, 50, 22], dedos: [0.35, 0.3, 0.9], palma: [-0.9, 0.2, 0.3], polo: [44, 30, -4] }, LANZA = { en: [42, 68, 20], dedos: [0.2, 0.85, 0.5], palma: [-0.7, 0.4, 0.5], polo: [48, 44, 0] }, FIRME = { en: [27, 42, 26], dedos: [-0.1, 0.15, 1], palma: [-1, 0.1, 0], polo: [42, 26, 0] };
 const CINTURA = { en: [28, 31, 12], dedos: [-0.6, -0.2, 0.75], palma: [-0.75, 0, -0.65], polo: [48, 36, -12] };

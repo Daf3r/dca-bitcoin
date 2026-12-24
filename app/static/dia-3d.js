@@ -140,6 +140,7 @@ export const MOMENTOS = {
   farolitos: ['Los farolitos', 'Una vuelta a la plaza en fila, cada quien con su luz.'],
   visten: ['Se están cambiando', 'En la plaza quedan las banderitas. Casi todos están en casa, con el traje.'],
   vistiendose: ['Se están cambiando', 'En la plaza quedan las banderitas. Casi todos están en casa, con el traje.'],
+  palmas: ['Flores y Palmas', 'Las palmas van cargadas de flores, de la iglesia al pie de la montaña, como en Panchimalco.'],
   concurso: ['Concurso de piscuchas', 'Hay diez en el aire. La del osezno se enreda en la ceiba, y la abuela ya tiene lista la cinta.'],
   desfile: ['El desfile', 'La bandera, las cachiporristas, la banda de paz y los trajes de Panchimalco, Nahuizalco y volcaneña.'],
   cuelga: ['Día de los niños', 'Primero hay que colgar la piñata.'],

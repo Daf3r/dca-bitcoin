@@ -46,6 +46,8 @@ const chubasco = (turno, h, tiempo) => turno === 'siesta' && h >= 13.5 && tiempo
 const serenata = (turno, h, plena) => plena && turno === 'duerme' && h >= 22 && h < 23.5;
 /** (534) En la canícula, del 15 de julio al 15 de agosto, las tardes no traen lluvia: de dos a cinco los oseznos se van a la laguna (valle3d/fuente/verano.js). */
 const canicula = (turno, f, h, tiempo) => (turno === 'tarde' || turno === 'vuelta') && h < 17 && f.slice(5) >= '07-15' && f.slice(5) <= '08-15' && !(tiempo in LLUEVE);
+/** (583) Flores y Palmas, como en Panchimalco: el primer domingo de mayo, con la procesión a las tres (valle3d/fuente/palmas.js). Va antes que la visita o el partido de ese domingo. */
+const palmas = (f, h, tiempo) => h >= 15 && h < 17.75 && /-05-0[1-7]$/.test(f) && new Date(`${f}T12:00:00Z`).getUTCDay() === 0 && !(tiempo in LLUEVE);
 /** (582) El concurso de piscuchas, cuatro tardes al año mientras sopla: los dos últimos domingos de octubre y, en noviembre, el segundo y el cuarto sábado (valle3d/fuente/concurso.js). */
 const concurso = (turno, f, h, tiempo) => {
   const s = new Date(`${f}T12:00:00Z`).getUTCDay(), md = f.slice(5), n = Math.ceil(Number(md.slice(3)) / 7);
@@ -62,7 +64,7 @@ export const laLuz = (C, f, h, otra = false) => (otra ? '' : f.slice(5) === '09-
 /** Lo que se cuenta en la plaza: el turno de la app o, si no es de fiesta, el pastel de quien cumple hoy (de 15:00 a 21:00) o el momento de la fecha.
  * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js` @param {boolean} [plena] la noche más llena del mes
  * @param {string} [oscuras] lo de `sinLuz` */
-export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '', plena = false, oscuras = '') => seVisten(turno, h) || (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : turno === 'tp-charcos' && h >= BARQUITOS ? 'barquitos' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || (concurso(turno, f, h, tiempo) && 'concurso') || turnoDeObra(f, h) || turnoDelCirco(f, h) || (turno === 'fresca' && oscuras ? oscuras : fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : serenata(turno, h, plena) ? 'luna' : canicula(turno, f, h, tiempo) ? 'canicula' : turno));
+export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '', plena = false, oscuras = '') => seVisten(turno, h) || (palmas(f, h, tiempo) && 'palmas') || (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : turno === 'tp-charcos' && h >= BARQUITOS ? 'barquitos' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || (concurso(turno, f, h, tiempo) && 'concurso') || turnoDeObra(f, h) || turnoDelCirco(f, h) || (turno === 'fresca' && oscuras ? oscuras : fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : serenata(turno, h, plena) ? 'luna' : canicula(turno, f, h, tiempo) ? 'canicula' : turno));
 
 /** Si a esa hora los vecinos andan en lo de cualquier tarde: ahí cabe la cosecha del huerto (541). @param {any} C `window.libroCielo` @returns {(f: string, h: number) => boolean} */
 export const tardeLibre = (C) => (f, h) => momentoDelDia(C.turno(f, h), f, h) === 'vuelta';
