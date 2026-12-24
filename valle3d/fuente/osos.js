@@ -166,32 +166,39 @@ function brazo(m, l, o = {}) {
     Y = (o.dedos ? v3(o.dedos) : F.clone().sub(c)).normalize();
     Z.addScaledVector(Y, -Z.dot(Y)).normalize();
   }
-  const cur = new T.CatmullRomCurve3([h, c, F]), en = (u) => cur.getPointAt(u).toArray(), n0 = m.partes.length;
+  const cur = new T.CatmullRomCurve3([h, c, F]), en = (u) => cur.getPointAt(u).toArray(), n0 = m.partes.length, anillos = new Map(); // de cuántos vértices es cada vuelta de un tubo
   m.hueso = l < 0 ? BRAZO_I : BRAZO_D;
   const t0 = o.manga ? largo - 0.12 : 0, piel = (u) => (7.5 - 1.9 * u) * gr;
   m.tubo([en(t0), en(mezcla(t0, 1, 0.33)), en(mezcla(t0, 1, 0.66)), en(1)], (u) => piel(mezcla(t0, 1, u)) - (o.manga ? 0.4 : 0), PELO, { n: 12, tramos: o.manga ? 5 : 12 });
+  anillos.set(m.partes.at(-1), 13);
   // Una manga corta va entera con el brazo: si siguiera al codo, se arrugaría al doblarlo.
   const n1 = m.partes.length;
   if (o.manga) {
     const ray = o.rayas, K = ray ? 22 : 16, N = 14, boca = (u) => (u > 0.999 ? -2.2 : u > 1 - 1.5 / K ? 0.9 : 1.1); // la boca de la manga se cierra sobre el pelo
-    m.tubo([h.toArray(), en(largo * 0.33), en(largo * 0.66), en(largo)], (u) => (piel(u * largo) + boca(u)) * gr, ray ? (_x, _y, _z, i) => ray[Math.floor((Math.floor(i / (N + 1)) / (K + 1)) * ray.length * (o.vueltas ?? 3)) % ray.length] : o.manga, { n: N, tramos: K, tapas: false }).esfera((piel(0) + 1.1) * gr, ray ? ray[0] : o.manga, { x: h.x, y: h.y, z: h.z, n: 14 });
+    m.tubo([h.toArray(), en(largo * 0.33), en(largo * 0.66), en(largo)], (u) => (piel(u * largo) + boca(u)) * gr, ray ? (_x, _y, _z, i) => ray[Math.floor((Math.floor(i / (N + 1)) / (K + 1)) * ray.length * (o.vueltas ?? 3)) % ray.length] : o.manga, { n: N, tramos: K, tapas: false });
+    anillos.set(m.partes.at(-1), N + 1);
+    m.esfera((piel(0) + 1.1) * gr, ray ? ray[0] : o.manga, { x: h.x, y: h.y, z: h.z, n: 14 });
     if (o.puno) {
       const a = en(largo - 0.13), b = en(Math.min(1, largo + 0.04)), R = piel(largo - 0.05) + 2.3;
       m.tubo([a, en(largo - 0.045), b], (u) => R - 3.6 * Math.abs(u * 2 - 1) ** 7, o.puno, { n: 16, tramos: 8, tapas: false });
+      anillos.set(m.partes.at(-1), 17);
     }
   }
   const corta = o.manga && largo < 0.5 ? m.partes.slice(n1) : [];
-  // Reparto entre brazo y antebrazo, según a qué altura del brazo queda cada vértice.
-  const inv = m.m.clone().invert(), q = new T.Vector3(), mues = Array.from({ length: 33 }, (_, i) => cur.getPointAt(i / 32)), te = h.distanceTo(c) / (h.distanceTo(c) + c.distanceTo(F)), B = m.hueso;
+  // Reparto entre brazo y antebrazo, según a qué altura del brazo queda. Va anillo por anillo: vértice por vértice, lo de adentro del codo
+  // cae más cerca del hombro que de su muñeca, y al levantar la patita la manga se estiraba en un pico. (546)
+  const inv = m.m.clone().invert(), q = new T.Vector3(), eje = new T.Vector3(), mues = Array.from({ length: 65 }, (_, i) => cur.getPointAt(i / 64)), te = h.distanceTo(c) / (h.distanceTo(c) + c.distanceTo(F)), B = m.hueso;
   for (const g of m.partes.slice(n0)) {
     if (corta.includes(g)) continue;
-    const w = g.attributes.hueso, pos = g.attributes.position;
-    for (let i = 0; i < w.count; i++) {
-      q.fromBufferAttribute(pos, i).applyMatrix4(inv);
+    const w = g.attributes.hueso, pos = g.attributes.position, n = anillos.get(g) ?? w.count;
+    for (let a = 0; a < w.count; a += n) {
+      eje.set(0, 0, 0);
+      for (let i = a; i < a + n; i++) eje.add(q.fromBufferAttribute(pos, i));
+      eje.divideScalar(n).applyMatrix4(inv);
       let mejor = 1e9, u = 0;
-      mues.forEach((s, j) => { const d = s.distanceToSquared(q); if (d < mejor) { mejor = d; u = j / 32; } });
+      mues.forEach((s, j) => { const d = s.distanceToSquared(eje); if (d < mejor) { mejor = d; u = j / 64; } });
       const e = paso(te - 0.21, te + 0.21, u);
-      w.setX(i, e >= 0.995 ? HIJO[B] : B + e);
+      for (let i = a; i < a + n; i++) w.setX(i, e >= 0.995 ? HIJO[B] : B + e);
     }
   }
   mano(m, l, F, Y, Z, cierra, gr);

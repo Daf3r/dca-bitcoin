@@ -13,7 +13,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   Y «Resultado», en Gráficos, es un lago: la barca flota a la altura de lo que vale el saldo. Lo pidió el dueño ese día. [515]
   El tablón de Doomsday se quitó de la plaza (tapaba al cartero); las estampas siguen en Historia. [501]
 - **Pasa algo en el pueblo** (lote 13, campamentos 540 a 546, rama `claude/lote-13-pasa-algo-en-el-pueblo`): una obra que dura un mes (la biblioteca), el huerto de la abuela, el circo, las visitas
-  del tren, el regateo del sábado y los barquitos de papel. Ideas 6, 34, 37, 38, 41 y 74. Y una regla nueva del dueño: todo lo que se mueve en 3D se mide y se mira en movimiento. [546]
+  del tren, el regateo del sábado y los barquitos de papel. Ideas 6, 34, 37, 38, 41 y 74. Y una regla nueva del dueño: todo lo que se mueve en 3D se mide y se mira en movimiento, y nadie queda encima de nadie. [546]
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -97,7 +97,7 @@ Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la 
 - **Lo que quede por afinar no detiene el lote**: se apunta aquí debajo, en «Por afinar», y el dueño lo verá en una sesión aparte. Un fallo de verdad (algo roto, un dato mal, una prueba en rojo) sí se arregla antes.
 
 **Por afinar**:
-- Lote 13: en `pupusas`, el osezno roza un instante al músico al llegar; en `mercado`, la osezna a la maestra, según a qué hora empiece. En `chubasco`, la sábana da un tironcito al empezar. [546]
+- Lote 13: al cruzarse, una patita roza un instante a otro (una o dos décimas de segundo) camino de `retrato`, `bienvenida`, `sombra`, `desfile`, `globos`, `cumple` y `arbol`, y al volver de `despedida`. [546]
 
 **Al cerrar un lote**, en este orden:
 1. Todo probado («Definición de terminado» de CLAUDE.md), subido a su rama, y cada idea hecha marcada en proxima-version.md con su campamento.

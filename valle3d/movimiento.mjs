@@ -14,7 +14,7 @@ const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2
 const MIRA = lee('--mira', 0), DURA = lee('--segundos', 60), SEGUIDOS = lee('--seguidos', 0), llega = arg.includes('--llega') && Boolean(arg.splice(arg.indexOf('--llega'), 1)), PASO = 1 / 30;
 /** Lo que se perdona: metros de salto en un cuadro (en un adulto), cuánto se estira un brazo (el motor llega a 1.3) y grados que gira de golpe una patita.
  * Con `--fino`, lo que se le pide a algo nuevo; sin él, lo que no se le perdona a nada. */
-const TOPE = arg.includes('--fino') && arg.splice(arg.indexOf('--fino'), 1) ? { salto: 0.1, cosa: 0.25, estira: 1.31, tuerce: 34 } : { salto: 0.3, cosa: 0.6, estira: 1.31, tuerce: 45 };
+const TOPE = arg.includes('--fino') && arg.splice(arg.indexOf('--fino'), 1) ? { salto: 0.1, cosa: 0.25, estira: 1.31, tuerce: 34, roce: 0.12, mano: 0.1, pico: 9 } : { salto: 0.3, cosa: 0.6, estira: 1.31, tuerce: 45, roce: 0.3, mano: 0.25, pico: 9 };
 
 // Las texturas que se dibujan en un lienzo no hacen falta aquí.
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
@@ -70,6 +70,8 @@ function mide(k, dato) {
       const e = s.obj.scale;
       if (Math.max(Math.abs(e.x - e.y), Math.abs(e.z - e.y)) > 1e-4) apunta(s.quien, 'se aplasta', Math.max(e.x, e.y, e.z) / Math.min(e.x, e.y, e.z), u, 1.001);
     }
+    if (!(n % 3)) for (const [q, que, h] of encima(gente.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)))) apunta(q, `${que} (m)`, h, u, /^patita/.test(que) ? TOPE.mano : TOPE.roce);
+    if (n % 45 === 20) for (const s of gente.todos) if (s.obj.visible) { const [h, donde] = pico(s); apunta(s.quien, `un pico en la malla: ${donde} (centésimas)`, h, u, TOPE.pico); }
     // Lo que rueda, vuela o se lleva en la mano. Lo que son muchas cosas chiquitas (papelillos, chispas) se mira a ojo.
     if (!llega) m.grupo.traverseVisible((o) => { // (al llegar, las cosas crecen en su sitio)
       if (o === m.grupo || o.isInstancedMesh || o.isPoints || !(o.isMesh || o.parent === m.grupo)) return;
@@ -98,6 +100,51 @@ function mide2(sale) {
   }
   return [...malo].filter(([, x]) => x.n).sort((p, q) => q[1].peor - p[1].peor);
 }
+/**
+ * Quién se mete en quién, en metros: cada oso es su cabeza y su torso (dos elipsoides, con las medidas de osos.js), y cada patita, su centro.
+ * Devuelve [quién, qué, cuánto]. Lo que se roza al darse la mano o abrazarse cae por debajo del tope.
+ */
+const { max } = Math, CASCO = [[2, [0, 22, 1], [30, 26.5, 28]], [1, [0, 0, 0], [22.5, 21, 20]]], M4 = () => new T.Matrix4(), v1 = V(), v2 = V();
+function encima(lista) {
+  const E = lista.map((s) => {
+    return { s, partes: CASCO.map(([h, c, r], i) => { const m = i ? s.obj.matrixWorld : s.huesos[h].matrixWorld, e = m.getMaxScaleOnAxis(), centro = V().set(c[0], i ? 27 : c[1], c[2]).applyMatrix4(m); return { que: i ? 'el torso' : 'la cabeza', centro, r, e, inv: M4().copy(m).setPosition(0, 0, 0).invert() }; }), manos: [11, 12].map((h) => s.huesos[h].getWorldPosition(V())) };
+  });
+  const radio = (p, d) => { v2.copy(d).normalize().applyMatrix4(p.inv); return 1 / Math.hypot(v2.x / p.r[0], v2.y / p.r[1], v2.z / p.r[2]); }, sale = [];
+  for (let i = 0; i < E.length; i++) {
+    for (const [j, mano] of E[i].manos.entries()) for (const o of E) for (const p of o.partes) {
+      v1.copy(mano).sub(p.centro);
+      const d = v1.length(), hondo = radio(p, v1) - d;
+      if (hondo > 0.02) sale.push([E[i].s.quien, `patita ${j ? 'der.' : 'izq.'} dentro de ${p.que}${o === E[i] ? '' : ` de ${o.s.quien}`}`, hondo]);
+    }
+    for (let j = 0; j < i; j++) for (const p of E[i].partes) for (const q of E[j].partes) {
+      v1.copy(p.centro).sub(q.centro);
+      const d = v1.length();
+      if (d > 3) continue;
+      const hondo = radio(p, v1) + radio(q, v1) - d;
+      if (hondo > 0) sale.push([E[i].s.quien, `${p.que} en ${q.que} de ${E[j].s.quien}`, hondo]);
+    }
+  }
+  return sale;
+}
+/** Cuánto se estira la malla de un oso: la peor arista entre vértices que obedecen a huesos distintos, en centésimas de su alto y de más que en
+ * reposo. Un puño, un cuello o una falda mal repartidos salen aquí como un pico. (546) */
+const ARISTAS = new Map(), m1 = M4(), v3 = V();
+function pico(s) {
+  let peor = [0, ''];
+  s.obj.traverse((o) => {
+    if (!o.isSkinnedMesh || o.material.side === T.BackSide || !o.visible) return;
+    const g = o.geometry, { position: P, skinIndex: I, skinWeight: W } = g.attributes;
+    if (!ARISTAS.has(g)) {
+      const ix = g.index.array, L = new Map(), de = (i) => `${I.getX(i)} ${W.getX(i).toFixed(2)}`;
+      for (let i = 0; i < ix.length; i += 3) for (const [a, b] of [[ix[i], ix[i + 1]], [ix[i + 1], ix[i + 2]], [ix[i + 2], ix[i]]]) if (a < b && de(a) !== de(b)) L.set(a * 1e6 + b, [a, b, v1.fromBufferAttribute(P, a).distanceTo(v2.fromBufferAttribute(P, b))]);
+      ARISTAS.set(g, [...L.values()]);
+    }
+    const M = o.skeleton.bones.map((h, i) => M4().multiplyMatrices(h.matrixWorld, o.skeleton.boneInverses[i])), e = 1 / o.matrixWorld.getMaxScaleOnAxis(), hecho = new Map();
+    const pon = (i) => { if (!hecho.has(i)) { const r = V(); for (const [h, w] of [[I.getX(i), W.getX(i)], [I.getY(i), W.getY(i)]]) if (w) r.addScaledVector(v3.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).applyMatrix4(m1.copy(M[h])), w); hecho.set(i, r); } return hecho.get(i); };
+    for (const [a, b, l] of ARISTAS.get(g)) { const d = pon(a).distanceTo(pon(b)) * e - l; if (d > peor[0]) peor = [d, `huesos ${I.getX(a)} y ${I.getX(b)}, en ${[P.getX(a), P.getY(a), P.getZ(a)].map((x) => x.toFixed(0))}`]; }
+  });
+  return peor;
+}
 const nombre = (o) => { let p = o; while (p && !p.userData.nombre && p.parent?.parent) p = p.parent; return `${p?.userData.nombre ?? '?'} #${o.id}`; };
 const DATO = { obra: 10, cosecha: 10, reparte: 10, siembra: 5 }, lista = arg.length ? arg : [...new Set(Object.values(MOMENTO))].map((k) => (DATO[k] ? `${k}=${DATO[k]}` : k));
 let mal = 0;
@@ -118,13 +165,14 @@ function seguidos() {
       const S = Object.fromEntries(gente.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu', 'pescador'].includes(s.quien)).map((s) => [s.quien, s.obj.position.toArray()])), Q = Object.keys(S), di = (que) => malos.push(`${i} ${k} a los ${(n / 10).toFixed(1)} s: ${que}`);
       for (const q of Q) {
         const [x, y, z] = S[q], w = antes[q];
-        if (w && (Math.hypot(x - w[0], z - w[2]) > 0.6 || Math.abs(y - w[1]) > 0.5)) di(`${q} salta de ${w.map((v) => v.toFixed(1))} a ${S[q].map((v) => v.toFixed(1))}`);
-        for (const r of Q) if (r < q && Math.hypot(x - S[r][0], z - S[r][2]) < 0.75) di(`${q} encima de ${r} en ${x.toFixed(1)}, ${z.toFixed(1)}`);
+        if (w && (Math.hypot(x - w[0], z - w[2]) > 0.6 || Math.abs(y - w[1]) > (max(y, w[1]) < 0.75 ? 0.25 : 0.5))) di(`${q} salta de ${w.map((v) => v.toFixed(1))} a ${S[q].map((v) => v.toFixed(1))}`);
       }
+      gente.grupo.updateMatrixWorld(true); // (detrás de las casas nadie los ve)
+      for (const [q, que, h] of encima(gente.todos.filter((s) => S[s.quien] && !(S[s.quien][2] < 92 && S[s.quien][0] < -17)))) if (/ de /.test(que) && h > (/^patita/.test(que) ? TOPE.mano : TOPE.roce)) di(`${q}: ${que} (${h.toFixed(2)} m) en ${S[q][0].toFixed(1)}, ${S[q][2].toFixed(1)}`);
       antes = S;
     }
   }
-  console.log(malos.length ? malos.slice(0, 40).join('\n') : 'nadie se encima ni salta');
+  console.log(malos.length ? malos.slice(0, 4000).join('\n') : 'nadie se encima ni salta');
   process.exit(malos.length ? 1 : 0);
 }
 if (SEGUIDOS) seguidos();

@@ -8,7 +8,7 @@ import { arma, enCapa } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { mate } from './materiales.js';
 import { oso } from './osos.js';
-import { ALTO } from './tren.js';
+import { ALTO, PUERTA_VAGON, vagon as hacerVagon } from './tren.js';
 import { mezcla, Modelo, paso, tope } from './util.js';
 
 const { sin, cos, PI, floor, max } = Math;
@@ -49,7 +49,8 @@ export function cajas() {
 // ── En el andén ──
 const PASEA = 0.98;
 /** La puerta del vagón y dónde espera cada quien, en medidas del andén. */
-const PUERTA = [0, 0.95], ESPERA = { forastera: [1.75, 3.05, 0.28], sombrerero: [-1.35, 3.0, 0.12] };
+// Adentro esperan a un lado de la puerta, donde no se ven.
+const PUERTA = [0, 0.95], ADENTRO = [[1.32, 0.02], [0.45, 0.04], [0, 0.42]], ESPERA = { forastera: [1.75, 3.05, 0.28], sombrerero: [-1.35, 3.0, 0.12] };
 const ABRE = ALTO.llega + 1.6, SUBEN = ALTO.sale - 46, SEVAN = ALTO.sale + 17;
 /** Cuánto tarda en salir cada uno tras el otro. */
 const TURNO = { forastera: 0, sombrerero: 3.4 };
@@ -58,41 +59,41 @@ const aMundo = (P) => P.map(([x, z]) => enAnden(x, z));
 /** El andén con su gente. `mueve(t, y, sale)`: `y`, los segundos desde que asomó el tren que se para (null, si hoy no); `sale`, si es el domingo y se van. */
 export function estacion() {
   const G = new T.Group(), todos = {};
-  let puerta = null;
+  let puerta = null, caras = null;
   G.visible = false;
-  function arman() {
+  function arman(vagon) {
     for (const [q, cosa, alto] of [['forastera', maleta, 1.4], ['sombrerero', cajas, 1.46]]) {
       const s = oso(q, { alto, fase: q === 'forastera' ? 0.3 : 0.7 }), [ex, ez, giro] = ESPERA[q], T0 = TURNO[q];
       s.da(1, cosa(), V.maleta);
       // Llegan: de la puerta a su sitio; luego, grada abajo y por detrás de la casita. Los que se van hacen lo mismo al revés.
       const [cx, cz] = TAQUILLA, baja = [[ex, ez], [3.3, 3.5], [4.5, 4.3], [4.5, 5.6], [4.5, 9.6], [4.5, 10.9], [cx - 0.4 + (q === 'forastera' ? 0.7 : -0.1), cz - 1.95]];
-      s.vias = { baja: paseo(aMundo([[PUERTA[0], 0.35], [PUERTA[0], 1.7], [ex, ez]]), PASEA), seVa: paseo(aMundo(baja), PASEA), viene: paseo(aMundo([...baja].reverse()), PASEA), sube: paseo(aMundo([[ex, ez], [PUERTA[0], 1.9], [PUERTA[0], 0.35]]), PASEA) };
+      s.vias = { baja: paseo(aMundo([...ADENTRO, [PUERTA[0], 1.7], [ex, ez]]), PASEA), seVa: paseo(aMundo(baja), PASEA), viene: paseo(aMundo([...baja].reverse()), PASEA), sube: paseo(aMundo([[ex, ez], [PUERTA[0], 1.9], ...[...ADENTRO].reverse()]), PASEA) };
       s.espera = [...enAnden(ex, ez), giro];
       s.T0 = T0;
       todos[q] = s;
       G.add(s.obj);
     }
-    // La puerta que se corre, y lo oscuro de adentro.
-    const h = new Modelo(), p = new Modelo(), v = new Modelo();
-    h.caja(1.0, 1.42, 0.03, '#1a1420', { y: 1.45, z: 0.745 }).caja(1.0, 0.05, 0.04, ORO, { y: 0.77, z: 0.76 });
-    p.bloque(1.02, 1.44, 0.05, '#e0563a', { y: 1.45, z: 0.785, r: 0.02 }).esfera(0.04, ORO, { x: 0.38, y: 1.4, z: 0.82, n: 8 }).caja(1.02, 0.08, 0.055, ORO, { y: 1.5, z: 0.785 });
-    v.caja(0.56, 0.46, 0.06, '#4c7f8a', { y: 1.84, z: 0.785 });
+    // La puerta que se corre. Mientras alguien sube o baja, el vagón es el que tiene el hueco hecho (tren.js): nadie atraviesa la pared.
+    const p = new Modelo(), v = new Modelo(), W = PUERTA_VAGON;
+    p.bloque(W + 0.02, 1.44, 0.05, vagon.userData.color, { y: 1.45, z: 0.735, r: 0.02 }).esfera(0.04, ORO, { x: 0.5, y: 1.4, z: 0.77, n: 8 }).caja(W + 0.02, 0.08, 0.055, ORO, { y: 1.5, z: 0.735 });
+    v.caja(0.56, 0.46, 0.06, '#4c7f8a', { y: 1.84, z: 0.735 });
     puerta = new T.Group();
-    const hoja = new T.Group();
+    const hoja = new T.Group(), [m2, v2] = hacerVagon(vagon.userData.color, vagon.userData.oscuro, true);
     hoja.add(new T.Mesh(p.geometria(), mate()), new T.Mesh(v.geometria(), brillo({ vertexColors: true })));
-    puerta.add(new T.Mesh(h.geometria(), mate()), hoja);
+    puerta.add(hoja);
+    caras = [vagon.children.slice(0, 2).map((x) => x.geometry), [m2.geometria(), v2.geometria()]];
     puerta.userData.hoja = hoja;
   }
   /** Lo que hace mientras espera: mira el valle, saluda a los de abajo y conversa con el otro. */
   const espera = (q, t) => {
     const ella = q === 'forastera', u = ciclo(t + (ella ? 0 : 1.2), 26), habla = entre(u, 9, 10, 17, 18), saluda = entre(u, 3, 3.8, 6.6, 7.4), lejos = entre(u, 19.4, 20.6, 24, 25.2), lado = ella ? -1 : 1;
     return {
-      manos: [{ capas: [[V.reposa, 0.85 * (1 - saluda)], [ella ? V.abre : V.senala, (ella ? 0.8 * habla * (0.6 + 0.4 * sin(t * 2.2)) : 0.75 * lejos)]] }, V.maleta], saluda: saluda, brazo: 0,
+      manos: [{ capas: [[V.reposa, 0.85 * (1 - saluda)], [ella ? V.abre : V.senala, (ella ? 0.8 * habla * (0.6 + 0.4 * sin(t * 2.2)) : 0.75 * lejos)]] }, V.maleta], saluda: saluda, brazo: -1,
       gira: 0.62 * lado * habla * -1 + 0.35 * lejos * lado, cielo: 0.28 * lejos + 0.12 * saluda, baja: 0.22 * habla * max(0, sin(t * (ella ? 2.6 : 3.1))), mece: 0.3 * sin(t * 1.1 + (ella ? 0 : 2)),
     };
   };
   /** Despide al tren que los trajo: hacia él, con la patita en alto. */
-  const adios = (t) => ({ manos: [null, V.maleta], saluda: 1, brazo: 0, cielo: 0.1, mece: 0.4 * sin(t * 1.6) });
+  const adios = (t) => ({ manos: [null, V.maleta], saluda: 1, brazo: -1, cielo: 0.1, mece: 0.4 * sin(t * 1.6) });
   function ponlo(s, via, u, t, h = {}) {
     const [x, z, r, d, brio] = via.en(u), largo = 2 * (s.alto / 3.55) * 0.92;
     s.obj.position.set(x, pisa(x, z), z);
@@ -107,7 +108,8 @@ export function estacion() {
   function anda(q, t, y, sale) {
     const s = todos[q], T0 = s.T0, giro = s.espera[2];
     if (sale) {
-      const v = s.vias.viene, t0 = 1.5 + T0 * 0.8, t1 = t0 + v.dura, b0 = SUBEN + T0;
+      const v = s.vias.viene, t0 = 1.5 + (q === 'sombrerero' ? 0 : 2.8), // su sitio está más allá: entra primero, para no pasar por encima de ella
+         t1 = t0 + v.dura, b0 = SUBEN + T0;
       if (y < t0) return null;
       if (y < t1) return ponlo(s, v, y - t0, t);
       if (y < b0) {
@@ -119,7 +121,7 @@ export function estacion() {
       }
       return y < b0 + s.vias.sube.dura ? ponlo(s, s.vias.sube, y - b0, t) : null;
     }
-    const v = s.vias.baja, t0 = ABRE + 1.4 + T0, t1 = t0 + v.dura, b0 = SEVAN + T0 * 0.7;
+    const v = s.vias.baja, t0 = ABRE + 0.4 + T0, t1 = t0 + v.dura, b0 = SEVAN + T0 * 0.7;
     if (y < t0) return null;
     if (y < t1) return ponlo(s, v, y - t0, t);
     if (y < b0) {
@@ -138,15 +140,14 @@ export function estacion() {
     todos,
     mueve(t, y, sale, vagon) {
       G.visible = y !== null;
-      if (puerta) puerta.visible = false;
-      if (y === null) return false;
+      const abre = (si) => { if (puerta && puerta.visible !== si) { puerta.visible = si; caras[si ? 1 : 0].forEach((g, i) => { vagon.children[i].geometry = g; }); } };
+      if (y === null) { abre(false); return false; }
       const nueva = !puerta;
-      if (nueva) arman();
-      if (puerta.parent !== vagon) vagon.add(puerta);
+      if (nueva) { arman(vagon); puerta.visible = false; vagon.add(puerta); }
       // Se abre para que bajen y se cierra; el domingo, se abre cuando ya van a subir.
-      const [a, b] = sale ? [SUBEN - 3, SUBEN + 9] : [ABRE, ABRE + 11], k = entre(y, a, a + 1.4, b, b + 1.4);
-      puerta.visible = k > 0;
-      puerta.userData.hoja.position.x = -1.04 * k;
+      const [a, b] = sale ? [SUBEN - 3, SUBEN + 11] : [ABRE, ABRE + 11], k = entre(y, a, a + 1.4, b, b + 1.4);
+      abre(k > 0);
+      puerta.userData.hoja.position.x = -1.3 * k;
       for (const [q, s] of Object.entries(todos)) {
         const h = anda(q, t, y, sale);
         s.obj.visible = Boolean(h);
@@ -265,7 +266,7 @@ export function forasteros({ pieza, lleva, enCabeza, de }) {
         sombrerero: [...EL, -0.12, (t) => { const [u, i] = paso1(t), toma = entre(u, 0.2, 0.9, 1.5, 2.2), tira = entre(u, 1.2, 1.75, 2, 2.8), ataja = entre(u, 9.4, 10.1, 11, 11.8), bien = i === 2 ? entre(u, 3.4, 4, 8, 9) : 0, jaja = i < 2 ? entre(u, 3.2, 3.7, 5.6, 6.6) : 0; return { propio: true, manos: [{ capas: [[V.reposa, 0.7], [V.caja, toma], [V.recibe, max(tira, ataja)]] }, { capas: [[V.reposa, 0.7 * (1 - jaja)], [V.junta, 0.8 * jaja], [V.abre, 0.8 * bien]] }], gira: -0.55 * max(tira, ataja, jaja * 0.6, bien * 0.6), baja: 0.25 * toma + rie(t, jaja).baja, mece: rie(t, jaja).mece }; }],
         osezno: [...NINO, (t) => { const [u, i] = paso1(t), sigue = 0.6 * entre(u, 1, 1.7, 2.2, 2.8), carga = i === 0 ? entre(u, 4.2, 4.9, 7.4, 8) : 0, busca = i === 1 ? entre(u, 4, 4.6, 6.6, 7.2) : 0, feliz = i === 2 && u > 3.4 && u < 7.6 ? ((u - 3.4) % 0.7) / 0.7 : 0, quita = entre(u, 8.6, 9.2, 9.6, 10.4); return { propio: true, manos: [0, 1].map(() => ({ capas: [[V.asombra, max(carga, quita, 0.9 * busca)]] })), cielo: sigue + 0.35 * busca + 0.2 * carga, gira: 0.4 * busca * sin((u - 4) * 2.4) + (i === 2 ? 0.35 * entre(u, 3.4, 4, 7, 8) * sin((u - 3.4) * 1.8) : 0), brinca: feliz, mece: 0.35 * sin(t * 1.7) }; }],
         osezna: [-36.9, 105.6, 0.8, (t) => { const [u, i] = paso1(t), k = entre(u, 3.2, 3.7, 6.4, 7.2); return { manos: [0, 1].map(() => ({ capas: [[V.junta, k * (i === 2 ? 1 : 0.9)], [V.abre, i === 2 ? 0.45 * k * (0.5 + 0.5 * sin(t * 11)) : 0]] })), brinca: i === 2 && u > 3.8 && u < 5.6 ? ((u - 3.8) % 0.6) / 0.6 : 0, mece: 0.4 * sin(t * 1.4) + 0.4 * sin(t * 9) * (i < 2 ? k : 0) }; }],
-        forastera: [-23.6, 102.8, -0.5, (t) => { const u = ciclo(t, 16), k = entre(u, 1, 1.8, 6, 7); return { propio: true, manos: [{ capas: [[V.reposa, 0.8], [V.abre, 0.8 * k * (0.6 + 0.4 * sin(t * 2.2))]] }, { capas: [[V.reposa, 0.8]] }], gira: 0.5 * entre(u, 0.6, 1.4, 11.6, 12.6), baja: 0.22 * entre(u, 7.4, 8.2, 11, 12) * max(0, sin(t * 3)), mece: 0.3 * sin(t) }; }],
+        forastera: [-23.3, 102.7, -0.5, (t) => { const u = ciclo(t, 16), k = entre(u, 1, 1.8, 6, 7); return { propio: true, manos: [{ capas: [[V.reposa, 0.8], [V.abre, 0.8 * k * (0.6 + 0.4 * sin(t * 2.2))]] }, { capas: [[V.reposa, 0.8]] }], gira: 0.5 * entre(u, 0.6, 1.4, 11.6, 12.6), baja: 0.22 * entre(u, 7.4, 8.2, 11, 12) * max(0, sin(t * 3)), mece: 0.3 * sin(t) }; }],
         maestra: [-20.9, 103.8, -0.85, (t) => { const u = ciclo(t, 16), k = entre(u, 7.4, 8.2, 11.4, 12.4); return { manos: [{ capas: [[V.junta, 0.7]] }, { capas: [[V.junta, 0.7], [V.abre, 0.9 * k * (0.6 + 0.4 * sin(t * 2.5))]] }], baja: 0.22 * entre(u, 1.4, 2.2, 6, 7) * max(0, sin(t * 3.1)), mece: 0.3 * sin(t * 1.2 + 1) }; }],
         globero: [-43.4, 100.6, 0.55, (t) => ({ mece: 0.4 * sin(t * 1.4) }), { suyo: true }],
         abuela: [-40.4, 101.8, 0.6, (t) => ({ mece: 0.3 * sin(t * 1.1), baja: 0.15 * entre(ciclo(t, 13), 4, 4.6, 6.6, 7.4), gira: 0.2 * sin(t * 0.4) }), { suyo: true }],

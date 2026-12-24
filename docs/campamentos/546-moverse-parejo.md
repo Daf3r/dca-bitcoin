@@ -23,3 +23,20 @@ La primera medida dio 252 tirones notables en 70 momentos; algunos, de más de u
 - **La posada**: el músico corría a siete metros por segundo para alcanzar la fila. Cada quien entra a la vuelta por donde le queda más cerca.
 - **El saludo** subía la mano en una décima de segundo: estaba suavizado dos veces, y eso lo volvía un tirón.
 - La abuela ya no corre al repartir la cosecha.
+
+## Nadie encima de nadie, y las manos acordes
+El mismo día el dueño lo hizo condición para entrar a `main`: «todo el modelaje o cosas 3d debe quedar de buena forma no deben quedar como osos encima o raros, etc. el movimiento de las manos acorde». Los cuatro puntos están en [LEEME](../../valle3d/LEEME.md).
+
+`movimiento.mjs` aprendió a medirlo: cada oso es una cabeza y un torso con sus medidas de verdad, y se apunta quién entra en quién, y cuánto. También mira cuánto se estira la malla. Con el año entero encadenado salieron unos 400 roces; quedaron ocho, de una o dos décimas de segundo, al cruzarse.
+
+- **Más aire entre quienes caminan** (`camina.js: aire`): 2.2 m entre adultos, 1.8 con un osezno. Se rodea a quien espera, a quien todavía no sale y a quien se mueve en su puesto; si no cabe, se sale antes o después. Los sitios de catorce guiones se abrieron.
+- **El borde de la plaza** se sube en un paso corto, sin salto (`camina.js: suelo`).
+- **De un gesto a otro**, la patita rodea el cuerpo en vez de atravesarlo (`gestos.js: rodea`).
+- **Los puños de las mangas**: al levantar el brazo les salía un pico blanco, a todos los osos con manga larga. El puño se repartía entre brazo y antebrazo vértice por vértice; ahora, por anillos (`osos.js: brazo`).
+- **Subir a los hombros** (`juntos.js: enHombros`) es más lento y con un arco limpio. Ahí el roce es a propósito.
+- **La puerta del vagón** tiene fondo: antes, al salir, la nariz asomaba por un panel oscuro. Mientras está abierta se cambia por un vagón con hueco (`tren.js: vagon`). Los visitantes entran y salen por un lado del hueco, y saludan con la patita libre, no con la de la maleta.
+- **Repartir la cosecha**: la abuela rodeaba a cada vecino caminando de lado, y volvía por la ruta de los oseznos en la fuente. Ahora mira hacia donde pisa y empieza la vuelta más al frente.
+- **El camino al circo** da la vuelta por delante de la pista, y los **patos** rodean el bote de remos.
+- **El agua de los charcos** eran bolas blancas: nunca le llegaba el tamaño de la pantalla y salía hasta el doble de grande. Ahora son gotas (`enseres-ano.js: ALTO_AGUA`). Viene de antes; lo comparte la tarde de los barquitos.
+- **La carta del chubasco** caía de golpe al acabar el brinco del cartero.
+- **La inauguración** se recompuso desde la cámara de la app: los postes del listón tapaban a los oseznos y el globero quedaba cortado, así que se queda en la plaza.

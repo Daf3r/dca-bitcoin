@@ -8,6 +8,18 @@ import { mezcla, Modelo, semilla } from './util.js';
 export const MUELLE = { x: 38.7, z: 95.6, y: 0.62 };
 /** El puentecito que cruza el arroyo, entre el muelle y el prado: por ahí va el pescador a la plaza. `y(x)`: a qué altura se pisa. */
 export const PUENTE = { x0: 44.1, x1: 50.1, z: 101.7, ancho: 1.9, y: (x) => 0.4 + 0.72 * Math.sin(Math.PI * Math.min(1, Math.max(0, (x - 44.1) / 6))) };
+/** Una vuelta en óvalo que se recorre por metros, para que la fila no se apriete en las puntas: [x, z, hacia dónde mira]. */
+function vuelta(cx, cz, rx, rz, ry, n = 240) {
+  const c = Math.cos(ry), s = Math.sin(ry), D = [0], en = (a) => { const u = Math.cos(a) * rx, v = Math.sin(a) * rz; return [cx + u * c + v * s, cz - u * s + v * c]; };
+  for (let i = 1; i <= n; i++) { const [a, b] = en(((i - 1) / n) * Math.PI * 2), [c, d] = en((i / n) * Math.PI * 2); D.push(D[i - 1] + Math.hypot(c - a, d - b)); }
+  return (d) => {
+    const u = ((d % D[n]) + D[n]) % D[n];
+    let i = 1;
+    while (D[i] < u) i++;
+    const a = ((i - 1 + (u - D[i - 1]) / (D[i] - D[i - 1])) / n) * Math.PI * 2;
+    return [...en(a), Math.atan2(-Math.cos(a) * rz, -Math.sin(a) * rx) + ry];
+  };
+}
 export const barca = () => {
   const m = new Modelo(), g = new T.SphereGeometry(1, 22, 12, 0, 6.2832, 1.5708, 1.5708), p = g.attributes.position;
   // El casco: media esfera estirada con proa y popa levantadas.
@@ -84,6 +96,7 @@ export function vidaDelAgua() {
   const foco = [x0 + 2.5, y + 2.46, zc - 1.16];
   G.add(quieto, luz, b, ve, pa, halos([[...foco, 3]], '#ffb04a', 0.6));
   G.userData.farol = [...foco, 9];
+  const ronda = vuelta(31.6, 97.3, 3.15, 1.62, 0.32);
   G.userData.mueve = (t) => {
     b.position.set(31.6 + Math.sin(t * 0.17) * 0.25, AGUA + 0.36 + Math.sin(t * 1.1) * 0.035, 97.2);
     b.rotation.set(Math.sin(t * 0.9) * 0.035, 0.32 + Math.sin(t * 0.21) * 0.08, Math.sin(t * 1.3) * 0.025);
@@ -91,10 +104,10 @@ export function vidaDelAgua() {
     ve.position.set(-150 + u * 105, AGUA + 0.62 + Math.sin(t * 0.8) * 0.06, -40 - Math.sin(u * 3.14) * 12);
     ve.rotation.set(Math.sin(t * 0.7) * 0.03, 0, 0.03 + Math.sin(t * 0.5) * 0.02);
     ve.scale.setScalar(Math.min(1, u * 12, (1 - u) * 12) * 1.25);
-    // La mamá y sus patitos, en fila, dando la vuelta a la laguna.
+    // La mamá y sus patitos, en fila, dando la vuelta a la barca: ni la rozan ni se cruzan con los barquitos de papel. (546)
     for (let i = 0; i < N; i++) {
-      const a = t * 0.085 - i * 0.24 - (i ? 0.08 : 0), px = 33.4 + Math.cos(a) * 3.4, pz = 94.4 + Math.sin(a) * 1.75, s = i ? 0.62 : 1.05;
-      E.set(Math.sin(t * 2.2 + i) * 0.03, Math.atan2(-Math.cos(a) * 1.75, -Math.sin(a) * 3.4), 0);
+      const [px, pz, giro] = ronda(t * 0.24 - (i ? 0.3 + i * 0.72 : 0)), s = i ? 0.62 : 1.05;
+      E.set(Math.sin(t * 2.2 + i) * 0.03, giro, 0);
       M.compose(new T.Vector3(px, AGUA + Math.sin(t * 1.7 + i) * 0.025, pz), Q.setFromEuler(E), new T.Vector3(s, s, s));
       pa.setMatrixAt(i, M);
     }

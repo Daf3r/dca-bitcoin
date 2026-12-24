@@ -101,15 +101,39 @@ export function maquina() {
   v.cil(0.15, 0.15, 0.05, '#fff6d8', { x: 2.06, y: 2.02, rz: Math.PI / 2, n: 12 });
   return [m, v, 4.9];
 }
-export function vagon(color, oscuro) {
+/** Lo ancho de la puerta: que quepa quien baja con todo y sombrero. */
+export const PUERTA_VAGON = 1.28;
+/** Un vagón. Con `abierto`, sin la puerta de este lado y con su hueco de verdad adentro: es el que se usa mientras alguien sube o baja (forasteros.js). */
+export function vagon(color, oscuro, abierto = false) {
   const m = new Modelo(), v = new Modelo(), C = '#fff0d2';
   ruedas(m, [-1.35, -0.85, 0.85, 1.35], 0.27);
-  m.bloque(4.2, 0.2, 1.2, '#2a2f3a', { y: 0.6, r: 0.04 }).bloque(4.0, 0.82, 1.35, color, { y: 1.12, r: 0.06 }).bloque(4.04, 0.1, 1.4, '#ffce5a', { y: 1.5, r: 0.03 }).bloque(3.9, 0.72, 1.28, C, { y: 1.88, r: 0.05 });
+  const W = PUERTA_VAGON, h = W / 2;
+  /** Una pieza de lado a lado; si está abierto, en dos mitades y con el fondo detrás. */
+  const tramo = (an, al, f, c, y, r) => {
+    if (!abierto) return m.bloque(an, al, f, c, { y, r });
+    for (const s of [-1, 1]) m.bloque(an / 2 - h, al, f, c, { x: s * (an / 4 + h / 2), y, r });
+    return m.bloque(W + 0.1, al, 0.12, c, { y, z: 0.06 - f / 2, r: 0.02 });
+  };
+  m.bloque(4.2, 0.2, 1.2, '#2a2f3a', { y: 0.6, r: 0.04 });
+  tramo(4.0, 0.82, 1.35, color, 1.12, 0.06);
+  tramo(4.04, 0.1, 1.4, '#ffce5a', 1.5, 0.03);
+  tramo(3.9, 0.72, 1.28, C, 1.88, 0.05);
+  if (abierto) { // por dentro: madera oscura, el piso y la ventana del otro lado
+    m.caja(W, 1.5, 0.03, '#5a3d33', { y: 1.46, z: -0.52 }).caja(W, 0.05, 1.18, '#453029', { y: 0.72, z: 0.06 }).caja(W, 0.04, 1.18, '#2c1f22', { y: 2.21, z: 0.06 });
+    for (const s of [-1, 1]) m.caja(0.03, 1.5, 1.16, '#3a282a', { x: s * (h - 0.005), y: 1.46, z: 0.05 });
+    v.caja(0.62, 0.46, 0.03, '#4c7f8a', { y: 1.86, z: -0.49 });
+  }
   m.torno([[0.0, 0.36], [0.4, 0.31], [0.72, 0.13], [0.8, 0]], oscuro, { y: 2.22, sx: 2.72, n: 24 }).bloque(4.3, 0.1, 1.56, oscuro, { y: 2.24, r: 0.04 });
   for (const l of [-1, 1]) {
-    for (const x of [-1.58, -0.94, 0.94, 1.58]) v.caja(0.5, 0.46, 0.05, '#4c7f8a', { x, y: 1.9, z: 0.65 * l });
+    for (const x of [-1.6, -1.01, 1.01, 1.6]) v.caja(0.5, 0.46, 0.05, '#4c7f8a', { x, y: 1.9, z: 0.65 * l });
     // La puerta, al medio, con su ventanita y su estribo.
-    m.bloque(1.16, 1.52, 0.06, oscuro, { y: 1.47, z: 0.67 * l, r: 0.03 }).bloque(1.0, 1.42, 0.06, color, { y: 1.45, z: 0.69 * l, r: 0.03 }).caja(1.0, 0.07, 0.24, '#2a2f3a', { y: 0.62, z: 0.74 * l }).esfera(0.04, '#ffce5a', { x: 0.38, y: 1.4, z: 0.73 * l, n: 8 });
+    m.caja(W, 0.07, 0.24, '#2a2f3a', { y: 0.62, z: 0.74 * l });
+    if (abierto && l > 0) { // solo el marco: la hoja la mueve forasteros.js
+      for (const s of [-1, 1]) m.bloque(0.08, 1.52, 0.06, oscuro, { x: s * (h + 0.04), y: 1.47, z: 0.67, r: 0.02 });
+      m.bloque(W + 0.16, 0.08, 0.06, oscuro, { y: 2.19, z: 0.67, r: 0.02 }).caja(W, 0.04, 0.04, '#ffce5a', { y: 0.73, z: 0.66 });
+      continue;
+    }
+    m.bloque(W + 0.16, 1.52, 0.06, oscuro, { y: 1.47, z: 0.67 * l, r: 0.03 }).bloque(W, 1.42, 0.06, color, { y: 1.45, z: 0.69 * l, r: 0.03 }).esfera(0.04, '#ffce5a', { x: 0.5, y: 1.4, z: 0.73 * l, n: 8 });
     v.caja(0.56, 0.46, 0.04, '#4c7f8a', { y: 1.84, z: 0.72 * l });
   }
   m.bloque(0.5, 0.12, 0.2, '#2a2f3a', { x: 2.25, y: 0.6, r: 0.03 });
@@ -166,7 +190,7 @@ export function tren() {
     alto = { R: t - x + hoy };
     return x - hoy;
   };
-  G.userData.vagon = piezas[1][0]; // de donde se bajan
+  G.userData.vagon = Object.assign(piezas[1][0], { userData: { color: '#e0563a', oscuro: '#8f2f2a' } }); // de donde se bajan
   G.userData.mueve = (t) => {
     const { s, antes, desde } = va(t), corre = paso(0, 1.2, s - antes(0.4));
     piezas.forEach(([g, d]) => {

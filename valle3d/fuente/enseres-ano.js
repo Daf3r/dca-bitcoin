@@ -496,22 +496,23 @@ export function voladores(n = 7) {
   G.userData.sube = (i, x, y, z, k) => { const g = G.children[i]; g.visible = k > 0.01; g.position.set(x, y, z); g.scale.setScalar(1.35 * k + 0.001); };
   return enCapa(G);
 }
+export const ALTO_AGUA = { value: 540 }; // media altura del lienzo, en puntos: la pone montar.js por `momentos.alto` (antes no le llegaba y las gotas salían del doble)
 /** Agua que salta de un charco. `salta(i, x, z, hace)`: hace cuánto cayó ahí un osito. */
-export function chapoteo(n = 2, cuantas = 40) {
-  const az = semilla(19), N = n * cuantas, k = new Float32Array(N * 4), en = Array.from({ length: n }, () => new T.Vector4(0, -99, 0, 9)), alto = { value: 900 };
+export function chapoteo(n = 2, cuantas = 70) {
+  const az = semilla(19), N = n * cuantas, k = new Float32Array(N * 4), en = Array.from({ length: n }, () => new T.Vector4(0, -99, 0, 9));
   for (let i = 0; i < N; i++) k.set([Math.floor(i / cuantas), az(), az(), az()], i * 4);
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 3), 3));
   g.setAttribute('k', new T.BufferAttribute(k, 4));
   const p = new T.Points(g, new T.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { ...U, uEn: { value: en }, uAlto: alto },
-    vertexShader: `attribute vec4 k; uniform vec4 uEn[${n}]; uniform float uAlto; varying float vA; void main(){ vec4 o = uEn[int(k.x)]; float t = o.w/.62, a = k.y*6.2832, v = .55 + k.z*.75;
-      vec3 q = o.xyz + vec3(cos(a)*(.55 + v*t*1.7), .05 + t*(1. - t)*(1.3 + k.w*k.w*3.8), sin(a)*(.35 + v*t*1.1)); vA = step(t, 1.)*smoothstep(1., .7, t); vec4 e = viewMatrix*vec4(q, 1.); gl_Position = projectionMatrix*e; gl_PointSize = clamp(uAlto*projectionMatrix[1][1]*(.07 + .10*k.z)/-e.z, 1.5, 40.)*vA; }`,
-    fragmentShader: `varying float vA; void main(){ vec2 q = gl_PointCoord*2. - 1.; float r = length(q); gl_FragColor = vec4(mix(vec3(.72,.90,.98), vec3(1.), smoothstep(.1, -.5, q.y + q.x*.3)), smoothstep(1., .75, r)*.92*vA); ${FIN} }`,
+    transparent: true, depthWrite: false, uniforms: { ...U, uEn: { value: en }, uAlto: ALTO_AGUA },
+    vertexShader: `attribute vec4 k; uniform vec4 uEn[${n}]; uniform float uAlto; varying float vA; void main(){ vec4 o = uEn[int(k.x)]; float t = o.w/.62, a = k.y*6.2832, v = .45 + k.w*.85;
+      vec3 q = o.xyz + vec3(cos(a)*(.55 + v*t*1.7), .05 + t*(1. - t)*(1.3 + k.w*k.w*3.8), sin(a)*(.35 + v*t*1.1)); vA = step(t, 1.)*smoothstep(1., .7, t); vec4 e = viewMatrix*vec4(q, 1.); gl_Position = projectionMatrix*e; gl_PointSize = clamp(uAlto*projectionMatrix[1][1]*(.055 + .085*k.z*k.z)/-e.z, 1.5, 40.)*vA; }`,
+    fragmentShader: `varying float vA; void main(){ vec2 q = gl_PointCoord*2. - 1.; float r = length(q); gl_FragColor = vec4(mix(vec3(.30,.66,.86), vec3(.93,.98,1.), smoothstep(.35, -.55, q.y + q.x*.4)), smoothstep(1., .8, r)*.9*vA); ${FIN} }`,
   }));
   p.frustumCulled = false;
   p.renderOrder = 22;
-  p.userData = { alto, salta(i, x, z, hace) { en[i].set(x, PISO + 0.05, z, hace); } };
+  p.userData = { salta(i, x, z, hace) { en[i].set(x, PISO + 0.05, z, hace); } };
   return enCapa(p);
 }
 

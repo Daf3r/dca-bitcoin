@@ -20,7 +20,7 @@ sendero. Cada tarde sube un poco; el domingo 28 la inauguran y se queda para sie
   - *La cadena*: piedras, ladrillos, vigas, tejas, libros o macetas pasan de mano en mano hasta el cartero, que los coloca. Cada objeto se pone en `remata`, entre las
     dos patitas de quien lo tiene en ese instante; por eso no flota aunque los brazos se muevan.
   - *La pintura*: el cartero arriba, el globero abajo, la panadera con la cubeta y los oseznos con sus macetas.
-  - *La inauguración* (domingo 28, de 10:00 a 12:30): la abuela corta el listón a los nueve segundos y todos aplauden. Repica la campana y toca el músico.
+  - *La inauguración* (domingo 28, de 10:00 a 12:30): la abuela corta el listón a los nueve segundos y todos aplauden. Repica la campana y toca el músico. El globero se queda en la plaza: en la vista de la obra no cabía entero.
 - **Subir al andamio**: un puesto puede llevar `sube`, el pie de su escalera (`momentos.js: papel`). Quien va ahí camina hasta la escalera, sube por ella y baja por el mismo lado.
 - **Caminos**: `camina.js` tenía uno solo fuera de la plaza, el del prado. Ahora hay una lista (`RAMALES`): cada uno dice qué sitios son suyos y por dónde se llega.
 - **Apartarse**: `apartan` revisa seis veces en lugar de tres. En un camino angosto, con tres, alguno pasaba por encima de otro.

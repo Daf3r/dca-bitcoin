@@ -166,6 +166,16 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     s.sale = sale;
     r.set(...sale);
   }
+  /** Al pasar de un gesto a otro la patita rodea el cuerpo: si el camino corto lo atraviesa, sale por donde le quede más cerca. */
+  function rodea(m) {
+    const y = m.y - dy;
+    if (y < 11 || y > 50) return;
+    const x = m.x / 22, z = m.z / 20, e = Math.hypot(x, z, (y - 28) / 23), k = 1.02 - e;
+    if (k <= 0) return;
+    const l = Math.hypot(x, z + 0.35) || 1;
+    m.x += (22 * k * x) / l;
+    m.z += (20 * k * (z + 0.35)) / l;
+  }
   /** Lleva la patita a `meta`, dobla el codo hacia `polo` y la gira hasta `pone`. Si no alcanza, el brazo se estira un poco. */
   function llega(a) {
     D.copy(a.meta).sub(a.h);
@@ -372,6 +382,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
         a.pone.premultiply(inv);
       }
       enlaza(a, t, dt);
+      rodea(a.meta);
       llega(a);
     }
     ca.rotation.set(-0.02 + sin(f * 0.53) * 0.03 - mira[1] * 0.12 - alza * 0.04 - cielo * 0.26 + baja * 0.26 + cx + anda * (0.02 * cos(2 * w) - 0.05) + encoge * 0.05, giro + lado * 0.2 * (1 - anda * 0.6) * (1 - min(1, abs(cy) * 3)) + mira[0] * 0.28 + s * 0.1 + cy + gira - ba * 0.2, sin(f * 0.44 + 1.3) * 0.045 - alza * 0.1 * cual + cz - co * 0.06 + mece * 0.07 + ladea);

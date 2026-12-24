@@ -75,7 +75,7 @@ export function vida() {
   const A = 3.55, N = 2.55;
   pon('panadera', -33.4, PISO, 97.6, { alto: A, ry: 0.06 }, brinco(15, 6));
   pon('abuela', -38.6, PISO, 98.6, { alto: A * 0.9, ry: -0.1 }, saludo(19, 9));
-  pon('globero', -26.4, PISO, 101.2, { alto: A, ry: -0.1 }, saludo(16, 2));
+  pon('globero', -25.9, PISO, 101.2, { alto: A, ry: -0.1 }, saludo(16, 2));
   pon('maestra', -21.7, PISO, 100.2, { alto: A * 0.96, ry: -0.28 }, () => ({}));
   // Cada canción dura un minuto; antes de la siguiente, afina.
   pon('musico', -52.4, PISO, 101.2, { alto: A, ry: 0.3 }, (t) => { const u = (t + 40) % 66, k = paso(0, 0.7, u) * (1 - paso(5.4, 6.1, u)); return { toca: k > 0.02 ? 0 : 1, afina: k, mece: (1 - k) * Math.sin(t * 2.6) }; });

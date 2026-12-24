@@ -85,7 +85,7 @@ const cubeta = (tono) => () => enGrupo((m) => m.torno([[0, 0], [0.36, 0], [0.42,
 const palo = (tono) => () => enCapa(enGrupo((m) => m.cil(1.1, 1.1, 34, MADC, { y: -10, n: 8 }).cil(1.25, 1.25, 7, tono, { y: -25, n: 9 })));
 
 /** El listón de la entrada: dos postes con flores y la cinta roja con su moño, en dos mitades que caen al cortarlo. */
-const POSTE = 2.05, ZL = F + 2.62, YL = 0.82;
+const POSTE = 2.95, ZL = F + 2.62, YL = 0.82;
 function liston() {
   const G = new T.Group(), y0 = tierra(0, ZL);
   G.add(enGrupo((m) => {
@@ -129,7 +129,7 @@ export function cuadrilla({ pieza, lleva, cosas, extra }) {
   const suelta = (k, hace) => { if (!cosas.has(k)) { const o = hace(); extra(o); cosas.set(k, o); } return cosas.get(k); };
   const conPlano = (t) => { const u = ciclo(t, 11), ve = entre(u, 4.2, 5, 8.2, 9.2); return { propio: true, manos: [V.diario, V.diario], baja: 0.5 * (1 - ve), cielo: 0.25 * ve, gira: -0.62 * ve + 0.1 * sin(t * 0.7), mece: 0.2 * sin(t * 0.9) }; };
   const comun = () => ({
-    estan: { maestra: en(7.1, F + 1.7, -0.3, conPlano) }, saca: () => [],
+    estan: { maestra: en(7.5, F + 1.9, -0.32, conPlano) }, saca: () => [],
     lleva: () => [lleva('maestra', 'plano', 1, plano, V.diario)],
   });
 
@@ -137,8 +137,8 @@ export function cuadrilla({ pieza, lleva, cosas, extra }) {
   function cadena(k, { que, d, pone }) {
     const c = comun(), sube = andamioDe(k), arriba = sube && k >= 9 ? sube.piso : undefined, corta = d < 0;
     const fila = corta ? ['osezna', 'osezno', 'panadera'] : ['osezna', 'osezno', 'panadera', 'globero'], N = fila.length, ultimo = 'cartero';
-    const sitios = corta ? [[4.8, F + 3.5, -0.2], [3.15, F + 3.65, -0.08], [1.35, F + 3.25, 0.05]] : [[-4.7, F + 4.0, 0.2], [-2.95, F + 4.3, 0.1], [-0.95, F + 4.05, 0], [1.2, F + 3.35, -0.1]];
-    const origen = corta ? [6.0, F + 3.5] : [-5.95, F + 3.8], palmas = [...fila, ultimo].map((q) => [0, 1].map((i) => lleva(q, 'palma', i, () => new T.Group(), i === (d > 0 ? 0 : 1) ? V.recibe : V.caja)));
+    const sitios = corta ? [[5.05, F + 3.45, -0.2], [3.25, F + 3.65, -0.08], [1.2, F + 3.25, 0.05]] : [[-4.7, F + 4.0, 0.2], [-2.95, F + 4.3, 0.1], [-0.95, F + 4.05, 0], [1.2, F + 3.35, -0.1]];
+    const origen = corta ? [6.25, F + 3.45] : [-5.95, F + 3.8], palmas = [...fila, ultimo].map((q) => [0, 1].map((i) => lleva(q, 'palma', i, () => new T.Group(), i === (d > 0 ? 0 : 1) ? V.recibe : V.caja)));
     /** En qué va cada uno: cuánto recibe y cuánto da, de 0 a 1. */
     const va = (j, t) => { const f = t / MEDIO - j; return [cerca(f, 0), cerca(f, 1)]; };
     const lado = (izq, der) => (d > 0 ? [izq, der] : [der, izq]);
@@ -193,6 +193,7 @@ export function cuadrilla({ pieza, lleva, cosas, extra }) {
     const pinta = (f) => (t) => { const u = 0.5 + 0.5 * sin(t * 1.7 + f), moja = entre(ciclo(t + f, 13), 10, 10.7, 11.8, 12.6), a = u * (1 - moja); return { propio: true, manos: [V.reposa, { capas: [[PINTA, 1], [PINTA_ALTO, a], [V.junta, moja * 0.6]] }], cielo: 0.5 * a - 0.2 * (1 - a), gira: 0.42 * (1 - moja), baja: 0.4 * moja, mece: 0.25 * sin(t * 1.7 + f) }; };
     const pincela = (f) => (t) => { const u = ciclo(t + f, 9), ve = entre(u, 5.6, 6.3, 7.9, 8.6); return { propio: true, manos: [V.reposa, { capas: [[PINCEL, 1], [V.junta, 0.35 * ve + 0.12 * sin(t * 3 + f) * (1 - ve) + 0.12]] }], baja: 0.7 * (1 - ve), cielo: 0.3 * ve, gira: (f ? -0.5 : 0.5) * ve, ladea: 0.12 * sin(t * 0.8 + f), mece: 0.2 * sin(t * 3 + f), brinca: ve > 0.9 && u > 7 && u < 7.6 ? (u - 7) / 0.6 : 0 }; };
     const revuelve = (t) => ({ propio: true, manos: [null, { capas: [[V.agarra, 1], [V.caja, 0.5 + 0.5 * sin(t * 2.1)]] }], baja: 0.45, mece: 0.35 * sin(t * 2.1), gira: 0.1 * sin(t * 0.6) });
+    const conQuien = k > 19 ? -1 : 1; // del lado donde no le tapa la cara al que pinta
     const suyo = [-3.2, -1.95, -1.95, 1.95, 2.3][k - 17];
     return {
       estan: {
@@ -200,9 +201,9 @@ export function cuadrilla({ pieza, lleva, cosas, extra }) {
         cartero: sube ? en(sube.x - (k < 19 && k > 17 ? 0.2 : 0.4), sube.z, 1.18, pinta(0), sube.piso + 0.03, escalera(sube)) : en(-4.1, F + 1.5, 1.18, pinta(0)),
         globero: en(suyo, F + 1.42 + desde, 1.18, pinta(2.2), k === 19 ? -0.36 : undefined),
         osezna: en(-0.7, F + 4.7, 0.16, pincela(0)), osezno: en(1.9, F + 4.6, -0.2, pincela(4)),
-        panadera: en(4.6, F + 3.1, -0.15, revuelve),
+        panadera: en(4.3 * conQuien, F + 3.3, -0.12, revuelve),
       },
-      saca: () => [...c.saca(), saca('maceta de la osezna', dePintar('#f58db0', -0.72), -0.55, F + 5.65, 0.1), saca('maceta del osezno', dePintar('#ffd05e', 0.72), 1.72, F + 5.55, -0.15), saca(`cubeta ${tono}`, cubeta(tono), 4.88, F + 4.05)],
+      saca: () => [...c.saca(), saca('maceta de la osezna', dePintar('#f58db0', -0.72), -0.55, F + 5.65, 0.1), saca('maceta del osezno', dePintar('#ffd05e', 0.72), 1.72, F + 5.55, -0.15), saca(`cubeta ${tono}`, cubeta(tono), 4.3 * conQuien + 0.28, F + 4.25)],
       lleva: () => [...c.lleva(), lleva('cartero', `brocha ${tono}`, 1, brocha(tono), PINTA), lleva('globero', `brocha ${tono}`, 1, brocha(tono), PINTA), lleva('osezna', 'pincel', 1, pincel('#f58db0'), PINCEL), lleva('osezno', 'pincel', 1, pincel('#ffd05e'), PINCEL), lleva('panadera', `palo ${tono}`, 1, palo(tono), V.agarra)],
     };
   }
@@ -214,15 +215,15 @@ export function cuadrilla({ pieza, lleva, cosas, extra }) {
       const k = fiesta(t), u = ciclo(t + f, 12), a = k * (t < CORTA + 9 ? 1 : entre(u, 0, 0.6, 5, 6)), p = 0.5 + 0.5 * sin(t * 11 + f);
       return { propio: true, manos: manos ?? [[V.caja, V.junta, a * p], [V.caja, V.junta, a * p]], mece: (0.3 + 0.4 * a) * sin(t * 2.4 + f), cielo: 0.3 * a, brinca: a > 0.5 && f > 2 && ciclo(t + f, 2.4) < 0.6 ? ciclo(t + f, 2.4) / 0.6 : 0 };
     };
-    const corta = (t) => { const k = entre(t, CORTA - 2.2, CORTA - 1.2, CORTA + 0.8, CORTA + 1.8), z = fiesta(t); return { propio: true, manos: [{ capas: [[V.junta, 1], [V.abre, z * (0.5 + 0.3 * sin(t * 1.6))]] }, { capas: [[V.vaso, 1], [V.agarra, k], [V.brindis, z * 0.6 * (1 - k)]] }], baja: 0.5 * k, cielo: 0.3 * z * (1 - k), mece: 0.4 * sin(t * 2), gira: 0.2 * sin(t * 0.7) * (1 - k) }; };
+    const corta = (t) => { const k = entre(t, CORTA - 2.2, CORTA - 1.2, CORTA + 0.8, CORTA + 1.8), z = fiesta(t); return { propio: true, manos: [{ capas: [[V.junta, 1], [V.abre, z * (0.24 + 0.14 * sin(t * 1.6))]] }, { capas: [[V.vaso, 1], [V.agarra, k], [V.brindis, z * 0.6 * (1 - k)]] }], baja: 0.5 * k, cielo: 0.3 * z * (1 - k), mece: 0.4 * sin(t * 2), gira: 0.2 * sin(t * 0.7) * (1 - k) }; };
     const L = () => { const o = saca('el listón', liston, 0, 0, 0, 0); return o; };
     return {
       luz: [SOLAR.x, 3.5, SOLAR.z + 6, 10],
       estan: {
         abuela: en(0, F + 1.62, 0, corta, -0.42),
-        osezna: en(-1.25, F + 1.9, 0.12, aplaude(2.6), -0.52), osezno: en(1.25, F + 1.9, -0.12, aplaude(3.4), -0.52),
-        panadera: en(-3.1, F + 2.5, 0.42, aplaude(0)), maestra: en(-5.1, F + 2.9, 0.55, aplaude(1.1)), cartero: en(3.1, F + 2.5, -0.42, aplaude(0.6)),
-        globero: en(7.0, F + 1.7, -0.45, (t) => ({ mece: 0.5 * sin(t * 2), cielo: 0.2 * fiesta(t) }), undefined, { suyo: true }), musico: en(5.0, F + 3.0, -0.4, (t) => ({ toca: 1, propio: true, mece: sin(t * 2.6) })),
+        osezna: en(-1.95, F + 1.95, 0.2, aplaude(2.6), -0.52), osezno: en(1.95, F + 1.95, -0.2, aplaude(3.4), -0.52),
+        panadera: en(-4.1, F + 2.4, 0.42, aplaude(0)), maestra: en(6.3, F + 2.4, -0.46, aplaude(1.1)), cartero: en(4.1, F + 2.4, -0.42, aplaude(0.6)),
+        musico: en(8.85, F + 1.95, -0.5, (t) => ({ toca: 1, propio: true, mece: sin(t * 2.6) })),
       },
       saca: () => [L(), saca('banderines de la biblioteca', () => { const g = banderines(['#e0493c', '#ffc53a', '#3fae6a', '#4a97ea', '#f58db0'], [[[-SOLAR.an / 2 - 0.5, 2.95, F + 0.62], [-1.5, 3.62, F + 0.72], 0.32], [[1.5, 3.62, F + 0.72], [SOLAR.an / 2 + 0.5, 2.95, F + 0.62], 0.32]]); return g; }, 0, 0, 0, 0)],
       lleva: () => [lleva('abuela', 'tijeras', 1, tijeras, V.vaso)],

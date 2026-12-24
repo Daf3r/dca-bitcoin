@@ -2,7 +2,7 @@
 // (app/static/en-el-pueblo.js); aquí, cómo se ve, quién lo trabaja y cómo se reparte por la plaza.
 import * as T from 'three';
 import { hoja } from './animales.js';
-import { suelo } from './camina.js';
+import { gira, paseo, suelo } from './camina.js';
 import { arma, enCapa } from './enseres.js';
 import { EN_MANO_ANO } from './enseres-ano.js';
 import { TOMA as V } from './gestos.js';
@@ -189,7 +189,7 @@ export function delHuerto({ lleva }) {
     };
     const ensena = (t) => { const u = ciclo(t + 3, 10), o = entre(u, 2, 2.9, 6.2, 7.2); return { propio: true, manos: [V.reposa, { capas: [[V.vaso, 1], [V.brindis, o]] }], cielo: 0.4 * o, baja: 0.25 * (1 - o), mece: 0.4 * sin(t * 1.8), brinca: u > 3.2 && u < 4.4 ? ((u - 3.2) % 0.6) / 0.6 : 0 }; };
     return {
-      estan: { abuela: en(sitios[0], fila, 0.1, corta, entrada), osezna: en(-2.05, D / 2 + 1.15, 0.35, ensena), osezno: en(2.0, D / 2 + 1.0, -0.95, riega) },
+      estan: { abuela: en(sitios[0], fila, 0.1, corta, entrada), osezna: en(-2.05, D / 2 + 1.15, 0.35, ensena), osezno: en(3.35, D / 2 + 0.1, -1.2, riega) },
       lleva: () => [pieza, ajena, lleva('abuela', `canasto ${que}`, 1 - l, canasto(que, true), V.vara), lleva('osezno', 'regadera', 1, EN_MANO_ANO.regadera, V.vara)],
       mueve(t) { const u = ciclo(t, C); pieza.children[0].scale.setScalar(max(0.001, paso(1.1, 1.5, u) * (1 - paso(4.5, 4.9, u)))); },
     };
@@ -200,26 +200,27 @@ export function delHuerto({ lleva }) {
     const hinca = (t, s) => { const { u, x, va, hacia } = andaDeLado(t, 5.4, [-1.6, -0.5, 0.6, 1.6, 0.6, -0.5]), k = entre(u, 0.6, 1, 1.3, 1.9) + entre(u, 2.2, 2.6, 2.9, 3.5); mueveA(s, x, FILAS.paso); s.obj.rotation.y = HUERTO.ry + 0.12 + 0.6 * hacia * va; return { propio: true, anda: 0.5 * va, zanco: x * 1.2, manos: [V.reposa, CLAVA(k)], baja: 0.4 + 0.3 * k, mece: 0.25 * sin(t * 1.1) }; };
     const echa = (t) => { const u = ciclo(t + 2, 5.4), k = entre(u, 1.4, 2.1, 3.2, 4); return { propio: true, manos: [V.cuna, { capas: [[V.junta, 1], [V.pizca, k]] }], baja: 0.35 + 0.4 * k, mece: 0.35 * sin(t * 1.5), gira: 0.15 * sin(t * 0.8) }; };
     return {
-      estan: { abuela: en(-1.6, FILAS.paso, 0.12, hinca, entrada), osezna: en(-1.6, D / 2 + 1.3, 0.75, echa), osezno: en(2.0, D / 2 + 1.0, -0.95, riega) },
+      estan: { abuela: en(-1.6, FILAS.paso, 0.12, hinca, entrada), osezna: en(-1.6, D / 2 + 1.3, 0.75, echa), osezno: en(3.35, D / 2 + 0.1, -1.2, riega) },
       lleva: () => [lleva('abuela', 'chuzo', 1, chuzo, CLAVA(0)), lleva('osezno', 'regadera', 1, EN_MANO_ANO.regadera, V.vara)],
     };
   }
 
   /** Por la plaza, uno por uno: se para al lado de cada vecino, le da lo suyo de patita a patita y conversan un rato. */
-  const FILA = [['panadera', -39.8], ['cartero', -35.2], ['maestra', -30.6], ['globero', -26]], Z = 100.9, C = 9.4, VUELTA = C * FILA.length + 12, // a paso de abuela
-    LLEGA = 3.3, A_SU_LADO = 2.4;
+  const FILA = [['panadera', -39.8], ['cartero', -35.2], ['maestra', -30.6], ['globero', -26]], Z = 100.9, C = 10.7, VUELTA = C * FILA.length + 11, // a paso de abuela
+    LLEGA = 4.5, A_SU_LADO = 2.4;
   function reparte(dato) {
     const que = QUE[(Number(dato) || 1) - 1] || 'tomate', k = que === 'izote' ? 22 : 28, da = lleva('abuela', `da ${que}`, 0, () => enPatita(que, k), V.recibe), tienen = FILA.map(([q]) => lleva(q, `tiene ${que}`, 1, () => enPatita(que, k), V.recibe)), CAMBIA = 3.9;
     const donde = (i) => FILA[i][1] + A_SU_LADO;
+    // Rodea al vecino por delante, mirando hacia donde pisa, y de regreso pasa frente a toda la fila. Empieza a la derecha de la fuente: los oseznos le dan vueltas.
+    const ENTRA = [-38.2, 104.3], Z0 = Z + 0.35, tramo = (i) => { if (!i) return paseo([ENTRA, [donde(0), Z0]], 1.7); const x = donde(i - 1); return paseo([[x, Z0], [x + 0.2, Z0 + 2], [x + 2, Z0 + 2.6], [x + 3.6, Z0 + 1.5], [donde(i), Z0]], 2.05); };
+    const TRAMOS = FILA.map((_, i) => tramo(i)), FIN = donde(FILA.length - 1), REGRESO = paseo([[FIN, Z0], [FIN - 0.4, Z0 + 2], [FIN - 2.4, Z0 + 2.9], [ENTRA[0] + 2, ENTRA[1]], ENTRA], 2);
     const pasea = (t, s) => {
       const u = ciclo(t, VUELTA), i = min(FILA.length - 1, floor(u / C)), w = u - i * C, v = w - LLEGA + 2.3, vuelve = u > C * FILA.length ? u - C * FILA.length : 0;
-      const de = i ? donde(i - 1) : donde(0) - 4.2, camina = vuelve ? paso(0.3, 11.4, vuelve) : i || t > C ? paso(0, LLEGA, w) : 1, x = vuelve ? mezcla(donde(FILA.length - 1), donde(0) - 4.2, camina) : i ? mezcla(de, donde(i), camina) : mezcla(donde(0) - 4.2, donde(0), camina), brio = 4 * camina * (1 - camina);
-      s.obj.position.set(x, PISO, Z + 0.35 + (vuelve ? 2.6 : 2.0) * sin(PI * camina));
-      // De camino mira hacia donde va; al llegar se vuelve hacia el vecino.
-      const rumbo = vuelve ? -PI / 2 : PI / 2, parado = -0.5, anda = min(1, brio * 2.2);
-      s.obj.rotation.y = mezcla(parado, rumbo, anda);
+      const va = vuelve ? REGRESO : TRAMOS[i], en = vuelve ? vuelve - 0.3 : i || t > C ? w - max(0, LLEGA - va.dura) : 99, [x, z, rumbo, andado, anda] = va.en(en), k = paso(0, 0.8, en) * (1 - paso(va.dura - 0.8, va.dura + 0.5, en));
+      s.obj.position.set(x, PISO, z);
+      s.obj.rotation.y = gira(-0.5, rumbo, k); // al llegar se vuelve hacia el vecino
       const o = vuelve ? 0 : entre(v, 2.7, 3.5, 4.4, 5.2), charla = vuelve ? 0 : entre(v, 5, 5.6, 7.6, 8.2);
-      return { propio: true, anda, zanco: x * 0.72 + (vuelve ? 0.3 : 0), manos: [{ capas: [[V.reposa, 1], [V.recibe, o]] }, V.vara], gira: -0.35 * (o + 0.7 * charla), baja: 0.2 * o + 0.18 * charla * max(0, sin(t * 4)), mece: 0.3 * sin(t * 1.2) };
+      return { propio: true, anda, zanco: andado * 0.72, manos: [{ capas: [[V.reposa, 1], [V.recibe, o]] }, V.vara], gira: -0.35 * (o + 0.7 * charla), baja: 0.2 * o + 0.18 * charla * max(0, sin(t * 4)), mece: 0.3 * sin(t * 1.2) };
     };
     const recibe = (i) => (t) => {
       const u = ciclo(t, VUELTA), w = u - i * C - LLEGA + 2.3, o = entre(w, 2.9, 3.6, 4.3, 5.1), mira = entre(w, 5, 5.7, 7, 7.8), tiene = paso(4, 4.6, w) * (1 - paso(VUELTA - 1.6, VUELTA - 0.8, u)), ya = w > CAMBIA ? 1 : 0;

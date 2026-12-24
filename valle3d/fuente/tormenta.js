@@ -213,7 +213,7 @@ export function chubasco({ pieza, lleva, extra, prestado, cosas }, PISO) {
       if (E[2].y < E[3].y) [E[2], E[3]] = [E[3], E[2]];
       tela.userData.tiende(E, LARGO, 0.2 + 0.14 * sin(t * 1.7) + 0.95 * k.rafaga, t);
       cosas.get('tendedero').userData.sopla(t, 0.55 + 0.3 * sin(t * 0.8) + 0.3 * k.rafaga);
-      const o = cosas.get('carta suelta'), [x, z] = donde(t + 0.95), sube = salto(t - 0.1);
+      const o = cosas.get('carta suelta'), [x, z] = donde(t + 0.95), sube = sin(PI * salto(t - 0.1)) ** 2; // sube y baja: antes caía de golpe al acabar el brinco (546)
       o.position.set(x, PISO + 2.85 + 0.35 * sin(t * 2.3) + 0.9 * sube, z);
       o.rotation.set(0.5 * sin(t * 3.1), t * 1.2 + sin(t * 1.7), 0.6 * sin(t * 2.6 + 1));
     },
