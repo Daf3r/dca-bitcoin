@@ -612,34 +612,38 @@ export async function montar(lienzo, op) {
   }
   /**
    * (603) La foto de un día: la plaza desde el sitio de siempre, a la hora `h` y con el reloj del valle en `t`. La misma fecha da siempre la misma
-   * foto. Ocupa todo el papel, tenga la forma que tenga.
-   * @param {CanvasRenderingContext2D} papel @param {{ dia: object, alto: number, h: number, t: number }} op
+   * foto. Ocupa todo el papel, tenga la forma que tenga. Con `sigue`, la que ya está puesta unos instantes después: así la foto se mueve (604).
+   * @param {CanvasRenderingContext2D} papel @param {{ dia: object, alto: number, h: number, t: number, sigue?: number }} op `sigue`, los segundos desde el cuadro anterior
    */
-  function fotoDelDia(papel, { dia: d, alto, h, t }) {
+  function fotoDelDia(papel, { dia: d, alto, h, t, sigue = 0 }) {
     const { width, height } = papel.canvas, ve = al - pie, ancho = (ve * width) / height, luzDe = actual, relojDe = reloj, pasaDe = pasa;
     pasa = horaDelDia = h;
     actual = luzDelPaso(h);
     const yo = osos.todos.find((x) => x.quien === 'tu')?.obj, estaba = yo?.visible;
     if (avisos) avisos.G.visible = false; // los letreros llevan cifras
     if (yo) yo.visible = false; // en el sendero va a otra escala: desde la plaza parecería un gigante
-    reloj = t - 12; // que lleven un rato en lo suyo
-    otroDia(d, enCamino(alto, campos), false);
+    if (!sigue) {
+      reloj = t - 12; // que lleven un rato en lo suyo
+      otroDia(d, enCamino(alto, campos), false);
+    }
     reloj = t;
     cam.position.set(...FOTOGRAFO.p);
     cam.fov = FOTOGRAFO.fov;
     cam.updateProjectionMatrix();
     cam.lookAt(...FOTOGRAFO.o);
-    mueve(0);
-    tiempo.va(99);
+    mueve(sigue);
+    tiempo.va(sigue || 99);
     alumbra();
-    alTamano(width, height, ancho, ve);
+    if (!sigue) alTamano(width, height, ancho, ve);
     cam.setViewOffset(an, ve, (an - ancho) / 2, 0, ancho, ve);
     espejo = 0;
     r.shadowMap.needsUpdate = true;
     r.render(e, cam);
-    fino?.mira(height, true);
-    r.shadowMap.needsUpdate = true;
-    r.render(e, cam);
+    if (!sigue) {
+      fino?.mira(height, true);
+      r.shadowMap.needsUpdate = true;
+      r.render(e, cam);
+    }
     papel.drawImage(r.domElement, 0, 0);
     if (avisos) avisos.G.visible = true;
     if (yo) yo.visible = estaba;

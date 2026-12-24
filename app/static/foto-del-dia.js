@@ -4,6 +4,7 @@ import { avisar } from './avisar.js';
 import { MOMENTOS, otroDia } from './dia-3d.js';
 import { R } from './estado.js';
 import { altitud, diaDeFecha, diaPelicula, escalaMontana, fechaLarga, hoyISO, peliculaAscenso, sumarDias } from './lib.js';
+import { conAmbiente } from './movimiento.js';
 import { hoyDelValle, mudar } from './paisaje-3d.js';
 import { diasDelAnio, enFecha, enNumero, fotoDe, relojDe } from './viaje.js';
 
@@ -26,18 +27,35 @@ const de = (q) => /** @type {any} */ (ventana.querySelector(q)), papeles = /** @
 const ant = de('.ant'), sig = de('.sig'), fecha = de('.fd-fecha'), rango = de('.fd-rango'), corre = de('.fd-corre'), dice = de('.fd-dice');
 /** Al correr el año se pasa una hoja por semana, cada poco menos de un segundo: un año en tres cuartos de minuto. */
 const SEMANA = 7, CADA = 850;
-let P = null, valle = null, cual = '', ultima = '', arriba = 0, corriendo = 0, pide = 0;
+let P = null, valle = null, cual = '', ultima = '', arriba = 0, corriendo = 0, pide = 0, puesta = null;
 
 function toma(f) {
   const { h, m, t } = fotoDe(f, valle.momentoDe), alto = altitud(diaPelicula(P, diaDeFecha(P, f)).sats, escalaMontana(R.sats, 3)), papel = papeles[1 - arriba], an = Math.round(Math.min(1500, Math.max(720, de('.fd-papel').clientWidth * Math.min(2, devicePixelRatio || 1))));
   if (papel.width !== an) { papel.width = an; papel.height = Math.round((an * 2) / 3); }
-  valle.fotoDelDia(papel.getContext('2d', { alpha: false }), { dia: otroDia(f, h), alto, h, t });
+  puesta = { dia: otroDia(f, h), alto, h, t };
+  valle.fotoDelDia(papel.getContext('2d', { alpha: false }), puesta);
   papeles[arriba].removeAttribute('data-ver');
   papel.setAttribute('data-ver', '');
   arriba = 1 - arriba;
   de('#fd-que').textContent = m ? MOMENTOS[m][0] : 'La plaza al caer la tarde';
   de('#fd-cuando').textContent = `${fechaLarga(f)}, ${relojDe(h).replaceAll(' ', '\u00a0')}`;
 }
+/**
+ * (604) Con el ratón encima, o con el dedo puesto, la foto se mueve: el agua corre, el humo sube y alguien parpadea. Es el valle de ese día, que sigue
+ * desde donde se quedó; al quitarlo vuelve a ser la foto.
+ */
+let viva = 0, antes = 0;
+function respira(ahora) {
+  viva = requestAnimationFrame(respira);
+  // Treinta veces por segundo bastan. Mientras se pasan las hojas, manda la hoja nueva.
+  if (!valle || !puesta || corriendo || ahora - antes < 30) return;
+  const sigue = Math.min(0.1, (ahora - antes) / 1000);
+  antes = ahora;
+  puesta.t += sigue;
+  valle.fotoDelDia(papeles[arriba].getContext('2d', { alpha: false }), { ...puesta, sigue });
+}
+function anima() { if (!viva && conAmbiente()) { antes = performance.now(); viva = requestAnimationFrame(respira); } }
+function aquieta() { if (!viva) return; cancelAnimationFrame(viva); viva = 0; if (valle && !corriendo) toma(cual); }
 /** Va a un día, dentro de los que hay. */
 function ve(f) {
   if (!valle) return;
@@ -74,6 +92,7 @@ rango.addEventListener('input', () => { para(); ve(enFecha(Number(cual.slice(0, 
 de('.fd-guarda').addEventListener('click', () => {
   para();
   const f = cual;
+  if (viva) aquieta();
   papeles[arriba].toBlob((b) => {
     if (!b) { avisar('No se pudo guardar la foto.', null, true); return; }
     const url = URL.createObjectURL(b), a = Object.assign(document.createElement('a'), { href: url, download: `foto-del-dia-${f}.jpg` });
@@ -84,13 +103,19 @@ de('.fd-guarda').addEventListener('click', () => {
 });
 // Se pasa la hoja también con el dedo.
 let x0 = null;
-de('.fd-papel').addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+de('.fd-papel').addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') anima(); });
+de('.fd-papel').addEventListener('pointerleave', () => aquieta());
+de('.fd-papel').addEventListener('pointercancel', () => { x0 = null; aquieta(); });
+de('.fd-papel').addEventListener('pointerdown', (e) => { x0 = e.clientX; if (e.pointerType !== 'mouse') anima(); });
 de('.fd-papel').addEventListener('pointerup', (e) => { const d = x0 === null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(d) > 40) { const b = d > 0 ? ant : sig; if (!b.disabled) b.click(); } });
 de('.cerrar').addEventListener('click', () => ventana.close());
 ventana.addEventListener('click', (e) => { if (e.target === ventana) ventana.close(); });
 ventana.addEventListener('close', () => {
   para();
   cancelAnimationFrame(pide);
+  cancelAnimationFrame(viva);
+  viva = 0;
+  puesta = null;
   for (const c of papeles) { c.width = c.height = 1; c.removeAttribute('data-ver'); }
   if (!valle) return;
   const v = valle;

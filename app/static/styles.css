@@ -16176,6 +16176,43 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 }
 @keyframes lb-mece { 0%, 18% { transform: rotate(-.9deg); } 82%, 100% { transform: rotate(1.1deg); } }
 @media (forced-colors: active) { .lb-pag, .lb-hoja { border: 1px solid CanvasText; } }
+/* 604 · Las láminas que cobran vida: una tira con sus cuadros, uno al lado del otro, que corre detrás de una ventana del tamaño de uno. */
+.lb-viva { position: absolute; overflow: hidden; visibility: hidden; }
+.lb-viva > i { width: calc(var(--n) * 100%); height: 100%; background-size: 100% 100%; animation: lb-saluda calc(var(--n) * 155ms) steps(var(--n), jump-none) infinite; }
+.lb-sin-pausa > i { animation-name: lb-corre; animation-duration: calc(var(--n) * 93.5ms); }
+.lb-sin-pausa { clip-path: inset(1px); } /* que no asome el borde del cuadro de al lado */
+.lb[data-vive] .lb-viva { visibility: visible; }
+.lb[data-vive] .lb-actor > i { background-image: none; }
+@keyframes lb-saluda { 60% { transform: translateX(calc(100% / var(--n) - 100%)); } 60.01% { transform: none; } }
+/* El tren sale por un lado del puente y vuelve a entrar por el otro. Va en su lámina, entre el lago y el puente. */
+.lb[data-escena="tren"] .lb-pie:nth-child(2) { overflow: hidden; }
+.lb[data-vive] .lamina-tren-3 { animation: lb-tren 10s linear infinite; }
+@keyframes lb-tren { 0% { animation-timing-function: cubic-bezier(.35, 0, .8, .8); } 52% { transform: translateX(83%); } 52.01% { transform: translateX(-78%); animation-timing-function: cubic-bezier(.2, .2, .65, 1); } }
+@keyframes lb-corre { to { transform: translateX(calc(100% / var(--n) - 100%)); } }
+/* vivas.py: dónde va cada tira, en partes de su lámina */
+.viva-primera-3 { --n: 16; left: -0.34%; top: -1.97%; width: 100.34%; height: 101.97%; } .viva-primera-3 > i { background-image: url("viva-primera-3.webp"); }
+.lb[data-vive] .lamina-campamento-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 62.51% 1.05%, 62.51% 36.23%, 82.27% 36.23%, 82.27% 1.05%, 62.51% 1.05%, 0 0); }
+.viva-campamento-1 { --n: 22; left: 62.01%; top: 0.15%; width: 20.76%; height: 36.98%; } .viva-campamento-1 > i { background-image: url("viva-campamento-1.webp"); }
+.viva-campamento-2 { --n: 16; left: -0.92%; top: -2.27%; width: 100.92%; height: 102.27%; } .viva-campamento-2 > i { background-image: url("viva-campamento-2.webp"); }
+.viva-campamento-3 { --n: 16; left: 0.0%; top: -1.59%; width: 100.0%; height: 101.59%; } .viva-campamento-3 > i { background-image: url("viva-campamento-3.webp"); }
+.lb[data-vive] .lamina-torre-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 63.65% -1.57%, 63.65% 32.74%, 88.62% 32.74%, 88.62% -1.57%, 63.65% -1.57%, 0 0); }
+.viva-torre-1 { --n: 22; left: 63.15%; top: -2.47%; width: 25.97%; height: 36.11%; } .viva-torre-1 > i { background-image: url("viva-torre-1.webp"); }
+.viva-torre-2 { --n: 16; left: -0.81%; top: -2.37%; width: 106.31%; height: 102.37%; } .viva-torre-2 > i { background-image: url("viva-torre-2.webp"); }
+.viva-torre-3 { --n: 16; left: -3.8%; top: -1.56%; width: 104.64%; height: 101.56%; } .viva-torre-3 > i { background-image: url("viva-torre-3.webp"); }
+.lb[data-vive] .lamina-cumbre-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 36.38% -1.61%, 36.38% 35.03%, 53.74% 35.03%, 53.74% -1.61%, 36.38% -1.61%, 0 0); }
+.viva-cumbre-1 { --n: 22; left: 35.88%; top: -2.51%; width: 18.36%; height: 38.44%; } .viva-cumbre-1 > i { background-image: url("viva-cumbre-1.webp"); }
+.viva-cumbre-2 { --n: 28; left: -17.85%; top: -0.87%; width: 118.09%; height: 101.22%; } .viva-cumbre-2 > i { background-image: url("viva-cumbre-2.webp"); }
+.viva-cumbre-3 { --n: 28; left: -22.63%; top: 0.0%; width: 122.63%; height: 100.0%; } .viva-cumbre-3 > i { background-image: url("viva-cumbre-3.webp"); }
+.viva-cumbre-4 { --n: 28; left: 0.0%; top: -1.38%; width: 130.05%; height: 101.72%; } .viva-cumbre-4 > i { background-image: url("viva-cumbre-4.webp"); }
+.viva-sendero-2 { --n: 28; left: -6.32%; top: -2.74%; width: 106.32%; height: 102.74%; } .viva-sendero-2 > i { background-image: url("viva-sendero-2.webp"); }
+.lb[data-vive] .lamina-muelle-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 40.61% 17.89%, 40.61% 75.86%, 50.34% 75.86%, 50.34% 17.89%, 40.61% 17.89%, 0 0); }
+.viva-muelle-1 { --n: 16; left: 40.11%; top: 16.99%; width: 10.73%; height: 59.77%; } .viva-muelle-1 > i { background-image: url("viva-muelle-1.webp"); }
+.viva-muelle-2 { --n: 28; left: -8.13%; top: -2.38%; width: 108.5%; height: 102.38%; } .viva-muelle-2 > i { background-image: url("viva-muelle-2.webp"); }
+.viva-tren-2 { --n: 16; left: -0.92%; top: -2.42%; width: 100.92%; height: 102.42%; } .viva-tren-2 > i { background-image: url("viva-tren-2.webp"); }
+.viva-nocturno-0 { --n: 16; left: -3.99%; top: 0.0%; width: 103.99%; height: 100.0%; } .viva-nocturno-0 > i { background-image: url("viva-nocturno-0.webp"); }
+.viva-lluvia-2 { --n: 28; left: 0.0%; top: 0.0%; width: 100.77%; height: 100.0%; } .viva-lluvia-2 > i { background-image: url("viva-lluvia-2.webp"); }
+.viva-bosque-2 { --n: 28; left: -10.77%; top: -0.93%; width: 110.94%; height: 100.93%; } .viva-bosque-2 > i { background-image: url("viva-bosque-2.webp"); }
+.viva-carta-2 { --n: 28; left: -5.87%; top: -2.5%; width: 105.87%; height: 102.5%; } .viva-carta-2 > i { background-image: url("viva-carta-2.webp"); }
 .lamina-bosque-0 { aspect-ratio: 1240/497; background-image: url("lamina-bosque-0.webp"); }
 .lamina-bosque-1 { aspect-ratio: 1240/424; background-image: url("lamina-bosque-1.webp"); }
 .lamina-bosque-2 { aspect-ratio: 585/429; background-image: url("lamina-bosque-2.webp"); }
@@ -16212,8 +16249,9 @@ html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c
 .lamina-torre-2 { aspect-ratio: 491/590; background-image: url("lamina-torre-2.webp"); }
 .lamina-torre-3 { aspect-ratio: 474/576; background-image: url("lamina-torre-3.webp"); }
 .lamina-tren-0 { aspect-ratio: 1240/497; background-image: url("lamina-tren-0.webp"); }
-.lamina-tren-1 { aspect-ratio: 1240/356; background-image: url("lamina-tren-1.webp"); }
+.lamina-tren-1 { aspect-ratio: 1240/222; background-image: url("lamina-tren-1.webp"); }
 .lamina-tren-2 { aspect-ratio: 545/660; background-image: url("lamina-tren-2.webp"); }
+.lamina-tren-3 { aspect-ratio: 1240/356; background-image: url("lamina-tren-3.webp"); }
 
 /* ---------------------------------------------------------------- Campamento 487: la vitrina. Las medallas, de oro y esmalte; la próxima, en
    madera a medio tallar: los cinco pasos van en una tira y cada clase enseña el suyo. Salen de valle3d/medallas.mjs. */

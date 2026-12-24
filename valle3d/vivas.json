@@ -1,0 +1,13 @@
+[
+{"de":"primera","capas":{"3":{"saluda":true}}},
+{"de":"campamento","capas":{"1":{"caja":[870,112,1164,352],"ondea":true},"2":{"saluda":true},"3":{"saluda":true}}},
+{"de":"torre","capas":{"1":{"caja":[770,96,1090,330],"ondea":true},"2":{"saluda":true},"3":{"saluda":true}}},
+{"de":"cumbre","capas":{"1":{"caja":[500,24,760,300],"ondea":true},"2":{"brazo":-1,"desde":3},"3":{"brazo":-1,"desde":0},"4":{"brazo":1,"desde":6}}},
+{"de":"sendero","capas":{"2":{"brazo":-1}}},
+{"de":"muelle","capas":{"1":{"caja":[560,320,712,626]},"2":{"brazo":-1}}},
+{"de":"tren","capas":{"2":{"saluda":true}}},
+{"de":"nocturno","capas":{"0":{"saluda":true}}},
+{"de":"lluvia","capas":{"2":{"brazo":-1,"quien":[1]}}},
+{"de":"bosque","capas":{"2":{"brazo":-1,"quien":[1]}}},
+{"de":"carta","capas":{"2":{"brazo":-1}}}
+]
