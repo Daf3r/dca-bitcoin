@@ -9,6 +9,7 @@ import { GALERIA } from './galeria.js';
 import { PELO } from './companero.js';
 import { cabinaDeCable, locomotora, tolva, vagonDeBloque, vapor } from './graficos.js';
 import { BORDES } from './guirnaldas.js';
+import { LUNA } from './luna.js';
 import { MOSTRADOR } from './mostrador.js';
 import { MUELLE } from './muelle.js';
 import { calidad, grosor, oso, QUIENES } from './osos.js';
@@ -80,7 +81,7 @@ const dame = (quien, fase, prendas = []) => {
 const toma = (q) => (typeof q === 'string' ? TOMA[q] : q);
 const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 }) => {
   const g = new T.Group();
-  g.add((UTILERIA[que] ?? MUELLE[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que] ?? BORDES[que])(...con));
+  g.add((UTILERIA[que] ?? MUELLE[que] ?? LUNA[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que] ?? BORDES[que])(...con));
   g.position.set(x, y, z);
   g.rotation.set(rx, ry, rz);
   g.scale.setScalar(s);

@@ -1538,6 +1538,11 @@ def estilos_calendario() -> Response:
     return _servir_versionado("calendario.css", "text/css", _REF_CSS, _cache_recurso())
 
 
+@app.get("/graficos-vivos.css")
+def estilos_vivos() -> Response:
+    return _servir_versionado("graficos-vivos.css", "text/css", _REF_CSS, _cache_recurso())
+
+
 @app.get("/styles.css")
 def estilos() -> Response:
     return _servir_versionado("styles.css", "text/css", _REF_CSS, _cache_recurso())

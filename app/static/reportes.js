@@ -5,12 +5,12 @@ import { cuadrar,enPausa } from './cuentas.js';
 import { foto } from './foto.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
 import { sinMovimiento } from './movimiento.js';
-import { $, R, S, esAdmin, vozLibro, rutaCercana } from './estado.js';
+import { $, R, S, esAdmin, traer, vozLibro, rutaCercana } from './estado.js';
 import { abrirComprobante } from './comprobante.js';
 import { abrirHoja } from './hoja.js';
 import { plazo } from './pintar.js';
 import { verComprasEntre } from './lista.js';
-import { irAPestana, puertaAbierta } from './pestanas.js';
+import { graficosVisible, irAPestana, puertaAbierta } from './pestanas.js';
 import { pintarPromedio } from './promedio.js';
 import { abrirRuta } from './ruta.js';
 import { visitarEstrella } from './historia.js';
@@ -184,7 +184,12 @@ document.addEventListener('libro:mostrar-graficos', () => {
 });
 document.addEventListener('libro:puerta', () => pintarAnios());
 
+/** (590) La luna del halving, el reloj del precio y los farolitos: sus módulos se piden al ver Gráficos. */
+const pedirVivas = () => { if (graficosVisible()) traer('graficos-vivos').then((m) => m.pintar()).catch(() => {}); }; // sin red, la próxima vuelta lo intenta
+for (const cambio of ['libro:mostrar-graficos', 'libro:bloques']) document.addEventListener(cambio, pedirVivas);
+
 export function pintarReportes() {
+  pedirVivas();
   // Con menos de tres compras los reportes serían casi vacíos: su lugar lo ocupa «Siguiente paso».
   $('reportes').hidden = $('constancia').hidden = R.nCompras < 3;
   $('rep-ext').hidden = !R.nCompras;
