@@ -52,7 +52,8 @@ try {
     }
     await c.close();
   }));
-  const [suya, entera] = await Promise.all(['entrada', 'styles'].map(async (n) => (await (await fetch(`${s.url}/${n}.css`)).text()).length));
+  // Con el cliente de Playwright: el fetch de Node se cae a veces con un archivo grande y el proceso ocupado (`assert(!this.paused)`, de undici).
+  const c = await b.newContext(), [suya, entera] = await Promise.all(['entrada', 'styles'].map(async (n) => (await (await c.request.get(`${s.url}/${n}.css`)).text()).length));
   assert.ok(suya * 5 < entera, `la hoja de la entrada: ${suya} de ${entera}`);
   console.log(`506 · La hoja de la entrada: ${Math.round(suya / 1000)} de ${Math.round(entera / 1000)} KB, y se ve igual en nueve casos.`);
 } finally { await b.close(); s.parar(); }
