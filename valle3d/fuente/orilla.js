@@ -5,6 +5,7 @@
 import * as T from 'three';
 import { animal } from './animales.js';
 import { barrido, brillo, halos } from './camino.js';
+import { formaBuzon } from './buzon.js';
 import { banderin, cartel } from './carteles.js';
 import { LUGARES } from './lago.js';
 import { FOCOS, luces, ponNavidad, senda as sendero } from './lugares.js';
@@ -81,7 +82,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
   G.visible = false;
   /** Por dónde va «Tú», y lo que mira la cámara: el centro y cuánto cabe a cada lado, a la altura de los letreros. */
   const yo = { x: 0, oso: null, anda: 0 }, mira = { x: 0, cabe: 4 };
-  let sigue = null, lista = [], nav = false, foco = 0, meta = 0, obraEn = null, faltan = [], firma = '', banderas = null;
+  let sigue = null, lista = [], nav = false, foco = 0, meta = 0, obraEn = null, faltan = [], firma = '', banderas = null, deBanderas = '';
 
   // ── El suelo ──
   let cerca1 = null;
@@ -454,6 +455,9 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     ponTu(yo.x, yo.anda);
   }
   function ponBanderines(l) {
+    const de = l?.map((x) => x.toFixed(2)).join() ?? '';
+    if (de === deBanderas) return;
+    deBanderas = de;
     if (banderas) { banderas.removeFromParent(); banderas.dispose(); banderas.geometry.dispose(); banderas = null; }
     if (!l?.length) return;
     const M = new T.Matrix4(), E1 = new T.Euler(0, 0.12, 0);
@@ -464,6 +468,28 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     banderas.frustumCulled = false;
     G.add(banderas);
   }
+
+  // ── (519) El buzón, junto al letrero que se mira de cerca ──
+  const buz = { o: null, q: null, carta: -1, k: 0, va: 0 };
+  function ponBuzon(q, carta = 0) {
+    buz.va = q ? 1 : 0;
+    if (!q) return;
+    if (!buz.o) { buz.o = new T.Mesh(undefined, materiales().obra); buz.o.castShadow = buz.o.receiveShadow = true; buz.o.layers.set(1); G.add(buz.o); }
+    if (buz.carta !== carta) { buz.o.geometry?.dispose(); buz.o.geometry = formaBuzon(carta); buz.carta = carta; }
+    const x = q.planta.x - 3.95, z = (q.p?.letrero ?? 16.6) + 0.1;
+    buz.o.position.set(x, suelo(x, z) - 0.05, z);
+    buz.o.rotation.y = 0.32;
+  }
+  function creceBuzon(dt) {
+    if (!buz.o || (buz.k === buz.va && buz.o.visible === buz.va > 0)) return;
+    buz.k = buz.va > buz.k ? min(1, buz.k + dt / 0.45) : max(0, buz.k - dt / 0.3);
+    buz.o.visible = buz.k > 0;
+    // Sube de un salto, con un rebote chico.
+    const u = buz.k, e = u < 1 ? 1 - (1 - u) ** 3 + sin(u * 3.1416) * 0.08 : 1;
+    buz.o.scale.set(0.031, 0.031 * max(0.001, e), 0.031);
+  }
+  /** El lugar de la parada `m`. */
+  const deLa = (m) => lista.find((q) => q.m === m) ?? null;
 
   return {
     grupo: G,
@@ -488,6 +514,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
         if (obraEn && !lista.includes(obraEn.q)) obraEn = null;
         nav = navidad;
         cerca1 = null;
+        deBanderas = '';
         for (const q of vivos.keys()) if (q.nombre) ponCartel(q);
         junta();
       } else {
@@ -521,6 +548,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     mueve(t, dt) {
       if (!G.visible) return;
       if (comunes) for (const o of comunes.children) if (!o.isInstancedMesh) o.visible = U.uFaroles.value > 0.01;
+      creceBuzon(dt);
       yo.oso?.anima(t, yo.pose ? { ...pasos, ...yo.pose(t) } : pasos);
       for (const q of vivos.keys()) {
         q.O.visible = lejosDe(q, foco) < alcance;
@@ -533,6 +561,11 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     },
     /** El letrero de un lugar. */
     cartel: (i) => lista[i]?.cartel ?? null,
+    /** El de la parada `m`: en qué metro está plantado, a qué distancia y sus dos caras; `null` si aún no se arma. */
+    letrero(m) { const q = deLa(m); return q?.planta ? { x: q.planta.x, z: q.p?.letrero ?? 16.6, quieto: q.planta.t === 1, cara: q.cartel.cara, voltea: q.cartel.voltea } : null; },
+    /** Saca el buzón junto al letrero de la parada `m`, o lo recoge con `null`. `carta`: 1, si ya hay una esperando. */
+    ponBuzon: (m, carta) => ponBuzon(m === null ? null : deLa(m), carta),
+    get buzon() { return buz.k === 1 ? buz.o.position : null; },
     get cuenta() { return { vivos: vivos.size, faltan: faltan.length + (obraEn ? 1 : 0) }; },
     destruye() { for (const q of [...vivos.keys()]) tira(q); if (obraEn) tira(obraEn.q); ponBanderines([]); junta(); },
   };

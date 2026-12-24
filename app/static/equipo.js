@@ -64,7 +64,7 @@ function aplicar(traje) {
   ventana.close();
   cambiar(trajeActual(ruta));
   vestirViajero(ruta);
-  $('t-equipo').focus({preventScroll:true});
+  deDonde.focus({preventScroll:true});
 }
 
 function probar(traje) {
@@ -113,8 +113,11 @@ function conCompanero() {
 }
 suben.addEventListener('change',e=>{ fijarCompanero(e.target.value); conCompanero(); });
 
-$('t-equipo').addEventListener('click',()=>{
+/** Quién lo abrió: ahí vuelve el foco. */
+let deDonde=$('t-equipo');
+export function abrirEquipo(origen=$('t-equipo')) {
   if (ventana.open) return;
+  deDonde=origen;
   conCompanero();
   perchas.replaceChildren();
   for (const [traje] of catalogo) {
@@ -125,7 +128,8 @@ $('t-equipo').addEventListener('click',()=>{
   probar(trajeActual(rutaCercana()));
   ventana.showModal();
   $('eq-taller').scrollTop=0;
-});
+}
+$('t-equipo').addEventListener('click',()=>abrirEquipo());
 perchas.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if (b) probar(b.value);

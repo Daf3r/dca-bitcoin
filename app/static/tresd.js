@@ -33,6 +33,10 @@ export const calidad = {
  * que no se cumpla no sale (el recibo). Devuelve cuándo llega «Tú» y cuándo vuelve la cámara, o `null`: entonces sube como siempre.
  * @type {{ pide: ((antes?: Promise<any>) => { llega: Promise<any>, acaba: Promise<any> } | null) | null }} */
 export const paseo = { pide: null };
+/** (519) La orilla con el valle en 3D: paisaje-3d.js dice cuál es el valle (o nada, si el lienzo está en otra parte) y orilla-viva.js, que se pide al
+ * ir, qué colocar en cada cuadro y qué hacer si el 3D se apaga estando allá.
+ * @type {{ valle: () => any, pinta: (() => void) | null, seFue: (() => void) | null }} */
+export const orilla3d = { valle: () => null, pinta: null, seFue: null };
 /** (511) Quién sube contigo: lo elige cada aparato en «Equipo» y no es un dato del libro. */
 const COMPANERO = 'libro.companero', SUBEN = ['perro', 'gato', 'buho'];
 export function companero() { try { const q = localStorage.getItem(COMPANERO) ?? ''; return SUBEN.includes(q) ? q : ''; } catch { return ''; } }
@@ -70,4 +74,10 @@ export function fijarSolas(si) {
     else localStorage.setItem(SOLAS, '0');
   } catch { /* vale para esta visita */ }
   window.dispatchEvent(new Event('libro:solas'));
+}
+/** (519) Va a la orilla. Sus mandos se bajan la primera vez que se va. @param {HTMLElement | null} [desde] ahí vuelve el foco @param {any} [op] */
+export async function irALaOrilla(desde = null, op = {}) {
+  const url = new URL('./orilla-viva.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  return (await import(url.href)).abrirOrilla(desde, op);
 }
