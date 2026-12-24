@@ -18,7 +18,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   cada quien sella su carta y el día que se abre la desentierran bajo la ceiba; cada persona escoge su osito, su ropa y su casa; y se entra a la cabaña, con un recuerdo por meta. Ideas 22, 50, 51, 52, 53 y 75.
 - **Pasa algo en el pueblo** (lote 13, campamentos 540 a 546, PR 252, en `main`): una obra que dura un mes (la biblioteca), el huerto de la abuela, el circo, las visitas
   del tren, el regateo del sábado y los barquitos de papel. Ideas 6, 34, 37, 38, 41 y 74. Y una regla nueva del dueño: todo lo que se mueve en 3D se mide y se mira en movimiento, y nadie queda encima de nadie. [546]
-- **Las fiestas que faltan** (lote 14, campamentos 580 a 585, rama `claude/lote-14-fiestas-que-faltan`): los farolitos de Ahuachapán, el desfile del 15 con trajes típicos y banda de paz, el concurso
+- **Las fiestas que faltan** (lote 14, campamentos 580 a 585, PR 255, en `main`): los farolitos de Ahuachapán, el desfile del 15 con trajes típicos y banda de paz, el concurso
   de piscuchas, las flores y palmas de Panchimalco, las noches de cuento (26, y se leen en la app) y el cine, que proyecta el libro sin una cifra. Ideas 27, 28, 29, 30, 35 y 36.
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
@@ -90,15 +90,14 @@ razón: de las visitas del claro (`visitas.js: SITIO`) solo la venada con su cr�
 
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
-**con cuatro sesiones trabajando siempre** (lo pidió así ese día): en cuanto una entrega y solo espera su turno, se abre la siguiente. En marcha: 8, 10, 15 y 16; el 9, el 12 y el 13 ya están en `main`, y el
-14 (PR 255) ya entregó. El 10 y el 15 partieron de la rama del 8: uno por su faro y el paseo del lago, el otro por lo que mudó a Gráficos. Una sesión que solo espera su turno o un detalle del CI no cuenta entre las cuatro. Falta por abrir el 11. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
+**con cuatro sesiones trabajando siempre** (lo pidió así ese día): en cuanto una entrega y solo espera su turno, se abre la siguiente. En marcha: 8, 10, 11 y 16; el 9, el 12, el 13 y el 14 ya están en
+`main`, y el 15 ya entregó y espera al 8. El 10 y el 15 partieron de la rama del 8: uno por su faro y el paseo del lago, el otro por lo que mudó a Gráficos. El 11 partió de la del 16, por el gato. **Entran en este orden: 16, 8, 15, 10 y 11.** Una sesión que solo espera su turno o un detalle del CI no cuenta entre las cuatro. Ya no queda ninguno por abrir. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
 
 | Lote | Rama | Campamentos | Con quién roza |
 |---|---|---|---|
 | 8 | `claude/lote-8-la-orilla` | 516 a 529 | Con todos los del lago: es suya la otra orilla |
 | 10 | `claude/lote-10-lugares-nuevos` | 550 a 559 | 8: el faro (64 y 82) y la otra orilla (56) |
 | 11 | `claude/lote-11-camara-y-paseos` | 560 a 569 | 8 (el viaje de la cámara y el globo) y 16 (el gato) |
-| 14 | `claude/lote-14-fiestas-que-faltan` | 580 a 589 | 13 (la plaza) y 9 (la noche sin postes) |
 | 15 | `claude/lote-15-graficos-y-resumen` | 590 a 599 | 8 (lo que muda a Gráficos y Resumen) y 9 (la luna) |
 | 16 | `claude/lote-16-jugar-y-compartir` | 600 a 614 | 8 (la pesca) y 11 (el gato) |
 
