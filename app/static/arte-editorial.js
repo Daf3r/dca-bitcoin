@@ -36,30 +36,5 @@ export function portada(altitud, completa = true) {
   return foto('diario', [320, 199], 'ed-oso', '', via);
 }
 
-// Viñetas del día en el Diario y de los dos extremos de una obra.
-export function vineta(momento) {
-  const noche=momento==='noche', lluvia=momento==='lluvia', tarde=momento==='tarde';
-  const [cielo,agua,sierra]=noche?['#2a375f','#6985aa','#485582']:lluvia?['#7aa9af','#99d2c4','#548681']
-    :tarde?['#f0a371','#efbd82','#966579']:['#87cdc1','#addec6','#609797'];
-  return `<svg viewBox="0 0 230 82" aria-hidden="true" focusable="false">
-    <path d="M0 0h230v82H0Z" fill="${cielo}"/>
-    <circle cx="${tarde?140:83}" cy="31" r="26" opacity=".28" fill="#fff3c3"/>
-    <circle cx="${tarde?140:83}" cy="31" r="19" fill="#ffe692"/>
-    ${noche?'<path fill="#2a375f" d="M79 7a18 18 0 0 0 24 22V7Z"/><path fill="#ffefc2" d="M31 8l2 6 5 1-5 1-2 6-1-6-6-1 6-1Zm114 9 1 4 5 1-5 1-1 5-1-5-5-1 5-1Z"/>':
-    `<path fill="${lluvia?'#dce8dd':'#fff4cf'}" d="M6 29q7-10 18-8 6-11 19-6 9-3 16 6 12-1 17 8Zm148-12q4-6 16-6 10-14 22-5 10-1 19 11Z"/>`}
-    <path fill="${sierra}" d="M0 43 28 31 66 43 107 13 131 34 149 23 201 40 230 27v44H0Z"/>
-    <path fill="#fff2c7" d="m83 31 24-18 24 21-20-10-4 6-5-7Zm53 0 13-8 14 5-14-1-4 5-3-3Z"/>
-    <path fill="#275661" d="M0 40Q44 31 87 50l49-2q70-22 94-9v28H0Z"/>
-    <path fill="${agua}" d="M0 51h230v31H0Z"/>
-    <path stroke="#fff9cb" stroke-width="1.6" d="M69 55h37m-28 4h12m31 0h37m-24-4h23m-43 10h21M80 68h23"/>
-    <path fill="#133e48" d="M0 23 14 49l-6-2 12 13 7-23 8 18-4-2 10 9 31 4-20 3 31 13H0Zm230 1-18 33-8-20-7 21q-12-10-52 9l24 2-46 13h107Z"/>
-    <path fill="#c35938" d="M140 67l21-27 21 24-13 5Z"/><path fill="#ffc05b" d="m132 70 17-27h14l-16 27Z"/>
-    <path fill="#fff3a8" d="m157 66 7-16 11 15Z"/>
-    <path stroke="#e8f0dc" stroke-width="1.4" fill="none" stroke-linecap="round" d="M186 55q7-5 1-9t5-7"/>
-    <path fill="#ff994e" d="M181 64q-3-6 4-10l-1 4 5-4q7 11-8 10"/>
-    ${lluvia?'<path stroke="#fff9ed" stroke-width="1.4" d="M28 28l-4 7m16-5-5 9m14-8-4 7m136-20-3 6m14-5-4 8m13-9-4 6"/>':''}
-  </svg>`;
-}
-
 // La cabecera del pliego (496): un cerro nevado del valle entre dos filetes. Está visible incluso con la edición cerrada.
 export const cabeceraDiario = '<span class="dia-sierra" aria-hidden="true"><i></i></span>';
