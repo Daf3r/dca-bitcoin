@@ -29,7 +29,7 @@ try {
       // Con una máscara del 80 %, ni los ojos ni el hocico pueden perderse.
       if(purpose==='maskable' && data[i]<30 && data[i+1]<16 && data[i+2]<16) {
         assert.ok(Math.hypot(x,y)<.4,'Rasgo fuera de la zona segura');
-        cara[x<-.03 ? 0 : x>.15 ? 2 : 1]++;
+        cara[x<-.05 ? 0 : x>.09 ? 2 : 1]++;
       }
     }
     if(src.includes('insignia')){

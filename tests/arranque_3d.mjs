@@ -65,6 +65,37 @@ try {
     assert.deepEqual([v.tresd, v.foto, v.dibujo], [false, '', true], `${caso}: el dibujo`);
     await cerrar();
   }
+  // ------------------------------------------------------------ una invitación y la tele de la sala: también en 3D, y sin nada que una visita no pueda pedir
+  {
+    const dueno = await pagina(b, s.url, { width: 1280, height: 720 });
+    const r = await dueno.p.context().request.post(`${s.url}/api/valle/invitacion`, { headers: { Origin: s.url, 'X-Libro': '1' }, data: {} });
+    const { pase } = await r.json();
+    assert.ok(r.ok() && pase, 'hay invitación');
+    const fuera = await b.newContext({ viewport: { width: 1280, height: 720 } }), v = await fuera.newPage(), quejas = [];
+    await v.addInitScript(conTarjeta);
+    await v.addInitScript(() => { localStorage.setItem('libro.hora', '17.6'); localStorage.setItem('libro.efectos', 'todos'); });
+    v.setDefaultTimeout(150_000);
+    v.on('pageerror', (e) => quejas.push(e.message));
+    v.on('response', (x) => { if (x.status() >= 400) quejas.push(`${x.status()} ${new URL(x.url()).pathname}`); });
+    await v.goto(`${s.url}/visita#${pase}`);
+    await v.locator('#vv-accion').waitFor();
+    assert.match(await v.locator('#vv-arte .pv-paisaje').evaluate((e) => getComputedStyle(e).backgroundImage), /foto-entrada-tarde\.webp/, 'la portada de la visita es la foto del valle');
+    if (process.env.CAPTURAS) await v.screenshot({ path: `${process.env.CAPTURAS}/visita-portada.png` });
+    await v.locator('#vv-accion').click();
+    await v.waitForSelector('html[data-tresd]', { state: 'attached' });
+    await v.waitForSelector('html:not([data-espera3d])', { state: 'attached' });
+    assert.deepEqual(quejas, [], 'la visita');
+    assert.equal(await v.locator('#am-prado:visible, #am-lente:visible').count(), 0, 'sin el prado dibujado');
+    assert.doesNotMatch(await v.innerText('body'), /sats|\$/, 'una visita no ve cifras');
+    if (process.env.CAPTURAS) await v.screenshot({ path: `${process.env.CAPTURAS}/arranque-visita.png`, timeout: 90_000 });
+    await fuera.close();
+    await dueno.p.addInitScript(conTarjeta);
+    dueno.p.setDefaultTimeout(150_000);
+    await dueno.p.goto(`${s.url}/ambiente/tv`);
+    await dueno.p.waitForSelector('html[data-tresd]', { state: 'attached' });
+    if (process.env.CAPTURAS) await dueno.p.screenshot({ path: `${process.env.CAPTURAS}/arranque-ambiente-tv.png`, timeout: 90_000 });
+    await dueno.cerrar();
+  }
   // ------------------------------------------------------------ se apaga y se queda apagado
   {
     const { p, abrir, cerrar } = await pagina(b, s.url, { width: 1280, height: 800, hora: 10, config: { tresd: '3d' } });

@@ -2,7 +2,6 @@ import { satsConUnidad, avanceEnTexto, usdMovimiento, aFecha, fechasDeMes, camin
 import { diaCorto, domingo, rachaTxt } from './cadencia.js';
 export { rachaTxt, semanas } from './cadencia.js';
 import { cuadrar,enPausa } from './cuentas.js';
-import { mapaDeBolsillo } from './arte-constancia.js';
 import { foto } from './foto.js';
 import { pintarAnillo } from './anillo.js';
 import { dual, pegado, pegarHtml } from './cifras.js';
@@ -754,7 +753,6 @@ export function pintarComienzo() {
   if (!ver) return;
   const meta = rutaCercana().paradas[0]?.m ?? R.etapa;
   const falta = meta - R.sats;
-  if (!$('com-mapa').firstChild) $('com-mapa').innerHTML = mapaDeBolsillo();
   $('t-comienzo').textContent = `Rumbo a ${textoMeta(meta)}`;
   pegado($('com-txt'), `${falta === 1 ? 'Falta' : 'Faltan'} ${satsConUnidad(falta)}`);
 

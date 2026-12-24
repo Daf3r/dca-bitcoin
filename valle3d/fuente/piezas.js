@@ -392,6 +392,32 @@ export const PIEZAS = {
     m.tubo([[-27, -22, 0], [-18, -18, 0], [-9, -24, 0], [2, -19.4, 0], [12, -23, 0]], 1.7, TEAL, { n: 10, tramos: 40 });
     return malla(m);
   },
+  /** El mapa de bolsillo, medio desdoblado: la ladera, el lago, el camino por andar y el alfiler de la meta. */
+  mapa() {
+    const m = new Modelo(), W = 21, A = 0.66, dx = W * cos(A), dz = W * sin(A);
+    // Tres hojas en zigzag: `u`, de 0 a 3, recorre el papel de lado a lado y da la x y la z de cada punto.
+    const xz = (u) => { const i = Math.min(2, Math.floor(u)), f = u - i, z = (i % 2 ? 1 - f : f) * dz; return [(u - 1.5) * dx, z - dz / 2]; };
+    m.en({ rz: 0.05, rx: -0.42, ry: 0.2 }, () => {
+      for (let i = 0; i < 3; i++) {
+        const [x, z] = xz(i + 0.5), ry = i % 2 ? A : -A;
+        m.en({ x, z, ry }, () => {
+          m.bloque(W + 0.6, 45, 1.6, CREMA, { r: 0.7 }).bloque(W - (i === 1 ? 0 : 2.4), 38, 0.9, i === 1 ? '#8cc26a' : '#7bb65f', { x: i === 0 ? 1.2 : i === 2 ? -1.2 : 0, z: 0.8, r: 0.3 });
+          if (i === 0) m.esfera(6.4, '#58b6cf', { x: 1.2, y: -11.4, z: 0.9, sy: 0.9, sz: 0.12, n: 26 });
+          if (i === 1) monte(m, -1, 1.4, 1.2, 8, { roca: TEAL });
+          if (i === 2) for (const [px, py, s] of [[-5, -13, 1], [2.4, -15.4, 0.8]]) m.cil(3.5 * s, 0, 8 * s, TEAL2, { x: px, y: py, z: 1.6, sz: 0.4, n: 14 });
+        });
+      }
+      const sobre = (u, y, h = 1.6) => { const [x, z] = xz(u); return [x, y, z + h]; };
+      const camino = [[0.2, -1.6], [0.6, 1.2], [0.96, -3.4], [1.4, -9.6], [1.8, -7], [2.05, -2.6], [2.3, 1.6], [2.44, 6]];
+      for (let k = 0; k < camino.length - 1; k++) {
+        const [u0, y0] = camino[k], [u1, y1] = camino[k + 1], q = (f) => sobre(u0 + (u1 - u0) * f, y0 + (y1 - y0) * f, 1.9);
+        m.tubo([q(0.14), q(0.8)], 1.25, NARANJA, { n: 8, tramos: 1 });
+      }
+      const [px, , pz] = sobre(2.46, 0);
+      m.cil(0.9, 0.5, 9, '#d8dde0', { x: px, y: 11.6, z: pz + 2.4, rx: 0.5, n: 12 }).esfera(4.6, ROJO, { x: px, y: 16.4, z: pz + 5, n: 26 });
+    });
+    return malla(m);
+  },
   /** El farol del cumpleaños: el vidrio va limpio, porque encima lleva la inicial. */
   farolillo() {
     const m = new Modelo(), v = new Modelo(), H = '#2b3f4c';
