@@ -7,19 +7,21 @@ const RATO = { portada: 45, plaza: 45, tu: 26, cumbre: 30, laguna: 32, milpa: 26
 const VECINO = { tu: ['cumbre'], cumbre: ['tu'], laguna: ['milpa'], milpa: ['laguna'] };
 /** Los momentos en que la plaza es lo que hay que ver. */
 export const FIESTA = new Set(['posada', 'cena', 'misa', 'finde', 'retrato', 'aniversario', 'doce', 'recalentado', 'ramos', 'mananitas', 'almuerzo', 'elotes', 'baile', 'plaza', 'antorcha', 'farolitos', 'desfile', 'pinata', 'dulces', 'velitas', 'boda', 'cine', 'telescopio', 'musicos',
-  'cumple', 'calabiuza', 'pizza', 'moneda', 'genesis', 'amistad', 'fogata', 'pupusas', 'mejenga', 'meta']);
+  'cumple', 'calabiuza', 'pizza', 'moneda', 'genesis', 'amistad', 'fogata', 'pupusas', 'mejenga', 'meta', 'luna', 'apagon', 'heroe']);
+/** (534) Los momentos en que la gente está en la laguna, y cuánto merece verse. @type {Record<string, number>} */
+const EN_EL_AGUA = { gloria: 4, canicula: 2.4 };
 /** Los segundos de vuelo desde la portada al viaducto: hay que salir antes de que el tren asome. */
 const SALE = [6, 9];
 
 /**
- * @typedef {{ h: number, momento?: string, tren?: number | null, falta?: number, milpa?: string, faena?: string, lluvia?: number, arco?: number, cohetes?: number, azacuanes?: string, orilla?: boolean }} Pasa
+ * @typedef {{ h: number, momento?: string, tren?: number | null, falta?: number, milpa?: string, faena?: string, lluvia?: number, arco?: number, cohetes?: number, azacuanes?: string, orilla?: boolean, estrellas?: boolean }} Pasa
  *   la hora, el momento de la plaza, por dónde va el tren y cuánto le falta para asomar, la milpa del mes y quien la trabaja, lo que hay en el cielo y si
  *   se puede cruzar a la orilla (519, solo en la tele)
  * @typedef {{ lugar: string, segundos: number, calma: number }} Plano `calma`: cuántas veces más despacio que un vuelo a mano
  */
 
 /** Cuánto merece verse cada lugar ahora, sin contar lo que ya se vio. @param {Pasa} d @returns {Record<string, number>} */
-export function interes({ h, momento = '', milpa = '', faena = '', lluvia = 0, cohetes = 0, orilla = false }) {
+export function interes({ h, momento = '', milpa = '', faena = '', lluvia = 0, cohetes = 0, orilla = false, estrellas = false }) {
   const noche = h >= 19 || h < 5, tarde = h >= 22 || h < 4.5, fiesta = FIESTA.has(momento);
   const w = { plaza: 1, tu: 0.7, cumbre: 0.8, laguna: 0.8, orilla: 0, milpa: { siembra: 1, jilote: 1.1, doblada: 1.1, tapisca: 1.1, rastrojo: 0.4 }[milpa] ?? 0 };
   // Al salir y al ponerse el sol, arriba: el caminante se pone en marcha y la cumbre se enciende.
@@ -32,20 +34,25 @@ export function interes({ h, momento = '', milpa = '', faena = '', lluvia = 0, c
   if (faena) w.milpa = 2.6;
   // (519) La orilla cuenta lo mismo que «Tú»: por dónde va el libro. A toda hora, que tiene sus faroles; de madrugada duerme.
   if (orilla) w.orilla = tarde ? 0 : lluvia > 0.2 ? 0.4 : 1;
-  if (fiesta || cohetes) { w.plaza = 4; for (const k of ['tu', 'cumbre', 'laguna', 'milpa', 'orilla']) w[k] *= k === 'milpa' && faena ? 1 : 0.6; }
+  // (532) La noche de las Gemínidas, con los que las cuentan.
+  if (estrellas) w.cumbre = 3;
+  if (EN_EL_AGUA[momento]) { w.laguna = EN_EL_AGUA[momento]; if (momento === 'gloria') w.plaza = 0.5; }
+  if (fiesta || cohetes) { w.plaza = 4; for (const k of ['tu', 'cumbre', 'laguna', 'milpa', 'orilla']) w[k] *= (k === 'milpa' && faena) || (k === 'cumbre' && estrellas) ? 1 : 0.6; }
   return w;
 }
 
 /** Lo que se queda en un lugar, y con cuánta calma llega. @param {string} lugar @param {Pasa} d @returns {Plano} */
-function queda(lugar, { h, momento = '', faena = '', arco = 0, cohetes = 0, azacuanes = '' }) {
+function queda(lugar, { h, momento = '', faena = '', arco = 0, cohetes = 0, azacuanes = '', estrellas = false }) {
   const noche = h >= 19 || h < 5, tarde = h >= 22 || h < 4.5, fiesta = FIESTA.has(momento);
   let s = RATO[lugar], calma = 4.2;
   if (noche) { calma = tarde ? 6 : 5.2; if (lugar === 'portada') s = tarde ? 110 : 80; if (lugar === 'laguna') s = tarde ? 70 : 50; }
   if (fiesta && lugar === 'plaza') s = 85;
   if (fiesta && lugar === 'portada') s = 32;
   if (faena && lugar === 'milpa') s = 46;
+  if (estrellas && lugar === 'cumbre') s = 75;
+  if (EN_EL_AGUA[momento] && lugar === 'laguna') s = 70;
   // Lo que se ve en el cielo se mira de lejos: los cohetes, el arcoíris, los azacuanes.
-  if (lugar === 'portada' && (cohetes || arco > 0.3 || azacuanes)) s = Math.max(s, 75);
+  if (lugar === 'portada' && (cohetes || arco > 0.3 || azacuanes || estrellas)) s = Math.max(s, 75);
   if (momento === 'silencio') calma = 6;
   if (lugar === 'tren') calma = 4.2; // el vuelo está medido para llegar con él
   return { lugar, segundos: s, calma };

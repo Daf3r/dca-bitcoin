@@ -5,6 +5,7 @@
 import * as T from 'three';
 import { animal } from './animales.js';
 import { barrido, brillo, halos } from './camino.js';
+import { EPOCA } from './epoca.js';
 import { formaBuzon } from './buzon.js';
 import { banderin, cartel } from './carteles.js';
 import { CAMPO, LUGARES } from './lago.js';
@@ -42,7 +43,13 @@ const AG = { a: { value: new T.Color() }, b: { value: new T.Color() }, luz: { va
 
 let MAT = null;
 const materiales = () => (MAT ??= {
-  obra: mate(), luz: brillo({ vertexColors: true, side: T.DoubleSide }), hojas: hojasMate({ side: T.DoubleSide }), chorro: aguaViva(),
+  obra: mate(), luz: brillo({ vertexColors: true, side: T.DoubleSide }), hojas: hojasMate({ side: T.DoubleSide, seco: -0.55 }), chorro: aguaViva(),
+  // (530) El prado se seca con el del valle, por manchas; el sendero, la arena y las rocas no, y lo de junto al agua, menos.
+  tierra: mate({}, {
+    cabeza: `uniform float uPaseo;${RUIDO}\n${EPOCA}`,
+    color: `vec3 co = diffuseColor.rgb; float se = smoothstep(.0, .05, co.g - co.r)*smoothstep(.02, .08, co.g - co.b)*mix(.4, 1., smoothstep(${Z0 - 6}., ${Z0 - 3}., vMundo.z));
+      if (se*uSeca > .004) { vec2 q = vMundo.xz - vec2(uPaseo, 0.); diffuseColor.rgb = secado(co, clamp(ruido(q*.17 + 3.)*.62 + ruido(q*.62 + 9.)*.38, 0., 1.), se); }`,
+  }),
   // Dos tonos, rayitas de luz y espuma donde toca tierra; `tinte`, el color de cada punto si el lugar lo pide.
   agua: new T.ShaderMaterial({
     uniforms: { ...U, ...AG }, vertexShader: 'attribute float hondo; attribute vec4 tinte; uniform float uPaseo; varying float vH; varying vec4 vT; varying vec3 vP; void main(){ vH = hondo; vT = tinte; vP = (modelMatrix*vec4(position, 1.)).xyz; vP.x -= uPaseo; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
@@ -312,7 +319,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     for (const [n, a] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(n, new T.BufferAttribute(a, 3));
     g.setIndex(new T.BufferAttribute(ix, 1));
     // No da sombra: son lomas suaves, y así no se dibuja dos veces.
-    const o = new T.Mesh(g, materiales().obra);
+    const o = new T.Mesh(g, materiales().tierra);
     o.receiveShadow = true;
     O.add(o);
     if (!wi.length) return;

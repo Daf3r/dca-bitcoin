@@ -183,5 +183,11 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [520-el-letrero-del-prado.md](campamentos/520-el-letrero-del-prado.md): **el poste que reemplaza a la carpa de la montaña**: dónde va y cómo se junta con su botón.
 - [521-al-guardar-una-compra.md](campamentos/521-al-guardar-una-compra.md): **la caminata y la acampada, ya en la orilla**: qué sale y cuándo, cómo se salta y cuánto puede pesar.
 - [522-el-menu-repartido.md](campamentos/522-el-menu-repartido.md): **dónde quedó cada función del mapa de metas**: la orilla, Resumen, Gráficos («Simular aportes»), Historia («Llegadas» y la postal) y «Tus metas».
+- [530-verde-en-invierno-dorado-en-verano.md](campamentos/530-verde-en-invierno-dorado-en-verano.md): **el suelo cambia con la época** (idea 10): `sequia`, el color en `epoca.js`, qué se seca y cuánto, y la foto de espera dorada.
+- [531-luna-llena.md](campamentos/531-luna-llena.md): **el lago de plata** (idea 13): `plata`, `plenilunio`, la hora `luna` y la serenata del músico.
+- [532-las-geminidas.md](campamentos/532-las-geminidas.md): **las Gemínidas en el 3D** (idea 11): las estrellas fugaces, la manta del prado y cómo bajan los tres.
+- [533-la-noche-que-se-va-la-luz.md](campamentos/533-la-noche-que-se-va-la-luz.md): **la noche que se va la luz** (idea 40): qué noches, las candelas, la Vía Láctea y la ronda del farolero.
+- [534-verano-en-la-laguna.md](campamentos/534-verano-en-la-laguna.md): **verano en la laguna** (idea 12): Gloria, Pascua y la canícula en el agua; los clavados, el flotador de pato y quién se queda en la plaza.
+- [535-los-menus-cambian-con-la-estacion.md](campamentos/535-los-menus-cambian-con-la-estacion.md): **los menús cambian con la estación** (idea 100): qué cuelga del borde de las tarjetas, qué días y cómo se hace una tira nueva.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

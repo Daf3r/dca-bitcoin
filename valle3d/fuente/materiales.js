@@ -9,6 +9,7 @@ export const U = {
   uLluvia: { value: 0 }, uMojado: { value: 0 }, uViento: { value: 0 }, uMar: { value: 0 },
   // La neblina de las mañanas frías, entre las casas, y la nieve que baja por la montaña (detalles.js).
   uNeblina: { value: 0 }, uNevada: { value: 0 },
+  uSeca: { value: 0 }, // (530) lo seco que está el zacate: 0, verde; 1, dorado (epoca.js)
   // Las luces del pueblo (luces.js): cuánto alumbra cada farol de la plaza, y las ventanas, la de la maestra y el horno.
   uFarol: { value: [1, 1, 1, 1, 1, 1] }, uPueblo: { value: new T.Vector4(1, 1, 0, 0) },
   uPaseo: { value: 0 }, // (517) cuánto se ha corrido la franja de la orilla: sus dibujos van con ella
@@ -27,6 +28,8 @@ float prendido(vec3 p, float claro, float suerte){
   // El farol que tenga más cerca, en el orden de la ronda.
   float f = p.x > -20.8 ? uFarol[0] : p.x > -25.5 ? uFarol[1] : p.x > -33. ? uFarol[2] : p.x > -42.2 ? uFarol[3] : p.x > -51.6 ? uFarol[4] : uFarol[5];
   float v = smoothstep(suerte*.9, suerte*.9 + .08, uPueblo.x);
+  // (533) Sin luz, en cada ventana hay una candela que tiembla.
+  v = max(v, uPueblo.w*(.30 + .09*sin(uTiempo*(5. + suerte*5.) + suerte*40.)));
   if (p.z > 86. && p.x > -36.4 && p.x < -29.4) v = max(v, uPueblo.z);
   if (p.z > 86. && p.x > -22.6) v = max(v, uPueblo.y);
   return mix(v, f, claro);
