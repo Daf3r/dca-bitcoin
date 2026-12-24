@@ -77,6 +77,21 @@ export function cartelDeMilpa() {
   return ['La milpa', { siembra: 'El maíz apenas asoma. El espantapájaros ya tiene trabajo.', jilote: 'Está más alta que el pescador y ya tiene jilotes.', doblada: 'La caña está doblada y la mazorca se seca al sol. Entre los surcos crecen los ayotes.', tapisca: 'Quedan pocas mazorcas por recoger.', rastrojo: 'Ya se recogió la cosecha. La caña seca descansa en manojos hasta mayo.' }[C.milpa(C.dia())]];
 }
 
+/** (572) El módulo de la pizarra, que se pide el domingo por la tarde y nunca antes. @type {typeof import('./semana-3d.js') | null} */
+let semanas = null;
+/** Le pone a un día sus tres renglones, si toca pizarra. Con `items`, el primero es la semana del libro: solo lo pasa la portada. `llega`: a quién avisar
+ * cuando el módulo esté. @param {any} dia @param {() => void} llega @param {any[]} [items] */
+export function conPizarra(dia, llega, items) {
+  if (dia.turno !== 'pizarra' || dia.meta) return dia;
+  if (semanas) return { ...dia, pizarra: items ? semanas.renglonesDelLibro(dia.hoy, window.libroCielo, items) : semanas.renglonesDelPueblo(dia.hoy, window.libroCielo) };
+  const url = new URL('./semana-3d.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  import(url.href).then((m) => { semanas = m; llega(); }).catch(() => {});
+  return dia;
+}
+/** El cartel de la plaza: el momento que se ve y, si hay pizarra, lo que dice. @param {{ momento: string, renglones?: string[] }} valle @returns {[string, string]} */
+export const cartelDePlaza = ({ momento, renglones }) => (momento === 'pizarra' && renglones ? [MOMENTOS.pizarra[0], `${renglones.join('. ')}.`] : MOMENTOS[momento] ?? MOMENTOS['']);
+
 const NUMERO = ['', 'un dibujo', 'dos dibujos', 'tres dibujos', 'cuatro dibujos', 'cinco dibujos', 'seis dibujos', 'siete dibujos', 'ocho dibujos', 'nueve dibujos', 'diez dibujos', 'once dibujos', 'doce dibujos'];
 /** (570, 571) La escuela: las rayitas de la puerta y cómo va el mural. @returns {[string, string]} */
 export function cartelDeEscuela() {
@@ -95,6 +110,7 @@ export const MOMENTOS = {
   clases: ['La clase en la plaza', 'La maestra señala la pizarra y los oseznos levantan la patita por turnos.'],
   mide: ['¡Cuánto crecieron!', 'La maestra mide a los oseznos y hace una rayita nueva en el marco de la puerta, junto a las de otros años.'],
   pinta: ['El mural de la escuela', 'Los oseznos pintan en la pared lo que pasó este mes en el pueblo. La maestra les tiene el bote.'],
+  pizarra: ['La pizarra del domingo', 'La maestra cuenta la semana en tres renglones.'],
   mercado: ['Día de mercado', 'Tomates, guineos, elotes y naranjas en su manta. Los oseznos escogen.'],
   sombra: ['El sol de mediodía', 'La abuela se pasó a la sombra de la ceiba y se echa aire con su soplador.'],
   siesta: ['La hora de la siesta', 'El osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.'],

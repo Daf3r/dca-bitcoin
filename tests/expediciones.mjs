@@ -19,7 +19,7 @@ const NAVEGADOR = {
 };
 /** Las que solo hacen cuentas. */
 const CALCULOS = [
-  'calidad_sola', 'escuela',
+  'calidad_sola', 'escuela', 'pizarra',
   'test_lib', 'rumbo_del_libro', 'trajes_del_valle', 'catorce_ritmo', 'catorce_paseo', 'catorce_familia', 'catorce_calle', 'quince_calles', 'quince_planos',
   'quince_recados', 'quince_banco', 'quince_fuente', 'quince_juegos', 'quince_turnos', 'quince_ritmo', 'catorce_plazuela', 'catorce_relato',
   'catorce_navidad', 'catorce_oficios', 'catorce_pan', 'catorce_fachadas', 'quince_fachadas', 'catorce_recreo', 'catorce_semanas', 'catorce_taller',

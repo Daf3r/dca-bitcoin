@@ -37,13 +37,15 @@ export const FOTO = 15.5;
 const fogata = (turno, f) => turno === 'fresca' && new Date(`${f}T12:00:00Z`).getUTCDay() === 5;
 /** Los domingos, de la salida de misa al almuerzo, el osezno vende el periódico (valle3d/fuente/voceador.js). */
 const voceador = (turno, f, h) => turno === 'mananaLibre' && h >= 10 && new Date(`${f}T12:00:00Z`).getUTCDay() === 0;
+/** (572) Los domingos, de vuelta del partido y antes de las pupusas, la maestra saca la pizarra (valle3d/fuente/pizarra.js). */
+const pizarra = (turno, f, h) => turno === 'vuelta' && h >= 16.5 && new Date(`${f}T12:00:00Z`).getUTCDay() === 0;
 /** (482) Antes de la lluvia: la tormenta se ve al otro lado del lago desde las 13:15 y a las dos ya está encima. De 0 a 1. */
 export const frente = (tiempo, h) => (tiempo === 'frente' && h >= 13.25 && h < 14 ? Math.max(0.02, (h - 13.25) / 0.75) : 0);
 /** Desde y media, el viento ya se nota en la plaza (valle3d/fuente/tormenta.js). */
 const chubasco = (turno, h, tiempo) => turno === 'siesta' && h >= 13.5 && tiempo === 'frente';
 /** Lo que se cuenta en la plaza: el turno de la app o, si no es de fiesta, el pastel de quien cumple hoy (de 15:00 a 21:00) o el momento de la fecha.
  * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js` */
-export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '') => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : patio(f, h) || fechaEspecial(f, h) || (fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : turno));
+export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '') => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : patio(f, h) || fechaEspecial(f, h) || (fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : pizarra(turno, f, h) ? 'pizarra' : chubasco(turno, h, tiempo) ? 'chubasco' : turno));
 
 const LLUEVE = { llovizna: 0.4, lluvia: 0.7, aguacero: 1 };
 /** El tiempo que hace, de 0 a 1 cada cosa, a partir de lo que `cielo.js` deja en `<html>`. */

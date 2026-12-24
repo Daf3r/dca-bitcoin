@@ -6,7 +6,7 @@ import { trajeActual } from './equipo.js';
 import { enDock, irAPestana } from './pestanas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, fechaCorta, nombreHito, rangoEtapa } from './lib.js';
-import { CAMBIAN, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
+import { CAMBIAN, conPizarra, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
 import { calidad, companero, paseo, sigueLaTarjeta, tresD } from './tresd.js';
 import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
 
@@ -249,7 +249,9 @@ function alDia() {
   alaTele();
   valle.ponIncursion(incursion());
   valle.cambiaHora(hora());
-  valle.ponDia(fuera?.dia?.() ?? hoyDelValle());
+  // (572) La semana del libro va en la pizarra solo aquí; en la ventanita, que flota sobre lo que uno esté haciendo, y en un día de otro año, la del pueblo.
+  const otro = fuera?.dia?.();
+  valle.ponDia(conPizarra(otro ?? hoyDelValle(), alDia, otro || fuera?.ventana ? undefined : R.items));
   descansa();
 }
 /** Entra o sale de la tele. */

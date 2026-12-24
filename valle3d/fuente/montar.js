@@ -426,7 +426,7 @@ export async function montar(lienzo, op) {
     if (petalos) petalos.visible = dia.flor === 'maquilishuat' && !dia.tiempo?.lluvia;
     const momento = momentoDe(dia);
     if ((momento || dia.navidad) && !mom) {
-      mom = momentos(osos, FOTO, op.doce ?? ((t) => (dia.doce ?? (dia.turno === 'f31-doce' ? 45 : -600)) + t), () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12 }));
+      mom = momentos(osos, FOTO, op.doce ?? ((t) => (dia.doce ?? (dia.turno === 'f31-doce' ? 45 : -600)) + t), () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12, pizarra: dia.pizarra }));
       sinEspejo(mom.grupo);
       e.add(mom.grupo);
       ajustaNav();
@@ -622,7 +622,7 @@ export async function montar(lienzo, op) {
   }
   const cu = rellanos.cumbre;
   let cualAviso = 0;
-  const SEVAN = { fogata: () => MIRADOR, mide: () => VISTAS.escuela, pinta: () => VISTAS.escuela };
+  const SEVAN = { fogata: () => MIRADOR, mide: () => VISTAS.escuela, pinta: () => VISTAS.escuela, pizarra: () => (as < 1 ? { p: [-35.8, 6.4, 120], o: [-35.8, 2.7, 101], fov: 18 } : { p: [-35.4, 6.4, 122], o: [-35.6, 2.7, 101], fov: 28 }) };
   const VISTAS = {
     cumbre: { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 },
     get tu() { const { x, y, z } = tu.p; return { p: [x - 8, y + 9, z + 32], o: [x - 1, y + 3.7, z], fov: 27 }; },
@@ -1081,6 +1081,8 @@ export async function montar(lienzo, op) {
     momentoDe: (turno, navidad) => momentoDe({ turno, navidad }),
     /** Lo que pasa en la plaza, o vacío si cada quien está en lo suyo. */
     get momento() { return momentoDe(dia); },
+    /** (572) Lo que hoy dice la pizarra, para quien lo lea fuera del lienzo. */
+    get renglones() { return dia.pizarra; },
     /** Lo que se oye y se ve pasar ahora mismo, para el altavoz y para quien mueve la cámara: si el músico toca, cuántos cohetes hay, por dónde va
      * el tren (y cuánto le falta para asomar) y si alguien pesca en el muelle. `t` es el reloj del valle: se para en pausa y no corre más que los cuadros. */
     get suena() {
