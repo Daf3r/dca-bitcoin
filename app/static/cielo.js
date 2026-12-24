@@ -116,6 +116,16 @@
     return m >= 5 && m <= 10 ? 1 : 0;
   }
   /**
+   * (530) Lo seco que está el zacate del valle en 3D, de 0 (verde) a 1 (dorado). A diferencia de `verdor`, va con los meses: empieza a
+   * secarse en noviembre, en Navidad va por la mitad, está dorado de marzo a abril y reverdece en mayo, con las primeras lluvias. En la
+   * canícula se le nota un poco.
+   */
+  const SEQUIA = [['01-01', 0.54], ['02-01', 0.8], ['03-01', 1], ['05-01', 1], ['05-12', 0.72], ['06-01', 0.08], ['06-10', 0], ['07-15', 0], ['07-28', 0.12], ['08-20', 0], ['11-01', 0], ['12-01', 0.24], ['12-32', 0.54]];
+  function sequia(f) {
+    const dia1 = (md) => Number(md.slice(0, 2)) * 31 + Number(md.slice(3)), d = dia1(f.slice(5)), i = Math.max(1, SEQUIA.findIndex(([md]) => dia1(md) > d)), [a, va] = SEQUIA[i - 1], [b, vb] = SEQUIA[i];
+    return va + ((vb - va) * (d - dia1(a))) / (dia1(b) - dia1(a));
+  }
+  /**
    * La neblina (idea 55; campamento 53B: otro ritmo), de 0 a 1. De mañana: se forma despacio de 5:00 a 6:30, llena el valle hasta las
    * 7:00 y se levanta poco a poco hasta las 9:00. Al caer la tarde vuelve fina (hasta `NIEBLA_TARDE`), si se da el día `f`: en la
    * lluviosa, de 16:30 a 18:30; en la seca, de 17:30 a 19:00 (se va antes de la noche: a las 19:00 se encienden las luces del valle,
@@ -274,6 +284,7 @@
     conejo: true, // 179 · las noches de luna llena, los mares de la luna dibujan el conejo
     estrellas: true, // 180 · unas veinte de las 46 estrellas como en el cielo de aquí: Orión y las Cabritas (noviembre–marzo), el Alacrán (mayo–agosto)
     geminidas: true, // 181 · las noches del 13 y del 14 de diciembre los osos de la cumbre miran las estrellas fugaces en vez de dormir
+    apagon: true, // 533 · una o dos noches al año se va la luz en el pueblo (solo se ve en el valle en 3D)
     lucero: true, // 182 · Venus, el lucero de la tarde o de la mañana, cuando toca de verdad
     estaciones: true, // 69 · 18 · el día del solsticio o del equinoccio, en la línea de hoy
     planetas: true, // 69 · 16 · Marte, Júpiter y Saturno, quietos, las noches en que de verdad se ven
@@ -500,6 +511,27 @@
   // ---------------------------------------------------------------------------------------------------- (Campamento 46) luna y estrellas
   /** La noche de una fecha y hora: la de la tarde (antes del mediodía, la del día antes). */
   const nocheDe = (f, h) => (h < 12 ? diaAntes(f) : f);
+  /** (531) Lo de plata que se pone el valle en 3D con la luna, de 0 a 1: crece dos noches antes de la más llena y se va dos después. */
+  function plata(f, h) {
+    const t = Math.min(1, Math.max(0, (luzDeLaNoche(nocheDe(f, h)) - 0.93) / 0.06));
+    return t * t * (3 - 2 * t);
+  }
+  /**
+   * (533) Las noches en que se va la luz: una entre mayo y octubre y, la mitad de los años, otra entre febrero y abril. Es una noche cualquiera, sin
+   * luna, sin lluvia por la tarde y sin fogata, y nunca en semana de fiesta ni con una historia o una visita. El sorteo dice desde qué día se busca.
+   */
+  const apagones = new Map();
+  function apagonesDe(anio) {
+    if (!apagones.has(anio)) {
+      const sirve = (f) => new Date(`${f}T12:00:00Z`).getUTCDay() !== 5 && luzDeLaNoche(f) < 0.3 && !llueveLaTarde(f) && !semanaDeFiesta(f) && [20.5, 21.9].every((h) => turno(f, h) === 'fresca' && !historiaAhora(f, h));
+      const busca = (desde, dias) => { const k = Math.abs(sorteo(desde, dias)); for (let i = 0; i < dias; i++) { const f = masDias(desde, (k + i) % dias); if (sirve(f)) return f; } return ''; };
+      apagones.set(anio, [busca(`${anio}-05-10`, 163), sorteo(`${anio}-02-01`, 2) ? busca(`${anio}-02-08`, 79) : ''].filter(Boolean));
+    }
+    return apagones.get(anio);
+  }
+  const apagon = (f) => COSTUMBRES.apagon && apagonesDe(f.slice(0, 4)).includes(f);
+  /** (531) La noche más llena del mes, una sola por luna: el músico se queda tocando hasta tarde. */
+  const plenilunio = (f) => lunaDeLaNoche(f) && luzDeLaNoche(f) >= luzDeLaNoche(diaAntes(f)) && luzDeLaNoche(f) > luzDeLaNoche(diaDespues(f));
   /** (179) El conejo en la luna: las noches de luna llena (la misma regla del director: la luna de las 21:00 de esa noche). */
   const conejo = (f, h) => COSTUMBRES.conejo && lunaDeLaNoche(nocheDe(f, h));
   /**
@@ -606,6 +638,15 @@
   const eclipse = (f, h) => COSTUMBRES.eclipse && ECLIPSES.some(([d, a, b]) => d === f && h >= a && h < b);
   // ---------------------------------------------------------------------------------------------------- (Campamento 44) lluvia y verano
   /** (167) La canícula: del 15 de julio al 15 de agosto (fechas fijas y aproximadas: la de verdad cambia cada año). */
+  /** (535) Lo que cuelga del borde de las tarjetas: papel picado en las fiestas de agosto, hojas en noviembre, luces en Navidad y gotas en el invierno,
+   * menos en la canícula. De enero a abril, nada. @param {string} f @returns {'' | 'picado' | 'hojas' | 'luces' | 'gotas'} */
+  function adorno(f) {
+    const d = f.slice(5);
+    if (d >= '08-01' && d <= '08-06') return 'picado';
+    if (d >= '11-01' && d <= '11-30') return 'hojas';
+    if (d >= '12-01' || d <= '01-06') return 'luces';
+    return epoca(f) === 'lluviosa' && !canicula(f) ? 'gotas' : '';
+  }
   const canicula = (f) => COSTUMBRES.canicula && f.slice(5) >= '07-15' && f.slice(5) <= '08-15';
   /** (Campamento 57) ¿Anda hoy un osezno disfrazado de capa y máscara? Solo la fecha (nunca las cuentas): diciembre de 2026, del 1 al 31. */
   const disfrazDelDia = (f) => Boolean(COSTUMBRES.disfrazDiciembre && f && f >= '2026-12-01' && f <= '2026-12-31');
@@ -1192,6 +1233,7 @@
     // en los de zompopos o en una mañana de la milpa (el viajero) y, con el cine encendido, en una noche de luna llena: manda el primero
     // (los azacuanes y los zompopos vuelan igual; la milpa tiene su gente; el viajero y la sábana siguen en el pueblo).
     ['azacuanes', 'globos'], ['azacuanes', 'viajero'], ['zompopos', 'viajero'], ['temporada', 'viajero'], ['cine', 'luna']];
+  function diaDespues(f) { return new Date(Date.parse(`${f}T12:00:00Z`) + 864e5).toISOString().slice(0, 10); }
   function diaAntes(f) { return new Date(Date.parse(`${f}T12:00:00Z`) - 864e5).toISOString().slice(0, 10); }
   /**
    * (Campamento 51, idea 227) La rutina del día, cuando no hay nada raro: a quién se fija uno hoy en el pueblo. Una baraja fija de seis
@@ -1578,6 +1620,7 @@
     // El valle vivo, parte 2 (campamento 22B): el verdor del valle (variable de 0 a 1), el mar de niebla del amanecer (su espesor, de 0
     // a 1), los árboles en flor y lo que se mueve (uno a la vez); la escena lo dibuja todo y el CSS enseña lo que toca.
     raiz.style.setProperty('--v-verde', verdor(d).toFixed(3));
+    raiz.toggleAttribute('data-seca', sequia(d) >= 0.4); // (530) la foto de espera, con el zacate dorado
     const mar = marNiebla(h, d);
     raiz.style.setProperty('--v-mar', mar.toFixed(3));
     raiz.toggleAttribute('data-mar-niebla', mar > 0);
@@ -1624,6 +1667,8 @@
     // aire seco de la tarde) y el cerco de la luna (171): nada se redibuja.
     raiz.toggleAttribute('data-lluvia', llueveLaTarde(d));
     raiz.toggleAttribute('data-canicula', canicula(d));
+    const ad = adorno(d);
+    if (ad) raiz.dataset.adorno = ad; else delete raiz.dataset.adorno; // (535)
     raiz.toggleAttribute('data-cerco', cerco(d, h));
     // Modo madrugada (idea 20): de 22:00 a 5:00 la página se atenúa y se calienta un poco (un velo en el CSS), para abrirla en la cama.
     raiz.toggleAttribute('data-madrugada', madrugadaActiva(d, h));
@@ -1685,7 +1730,7 @@
   }
   if (typeof setTimeout === 'function') siguientePaso();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
-  window.libroCielo = { tiempo, climaElegido, elegirClima, dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
+  window.libroCielo = { tiempo, climaElegido, elegirClima, dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, plata, plenilunio, apagon, verdor, sequia, adorno, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
     planetas, planetasAhora, elongaciones, estacionDelDia, fraseDelCielo, avisoValle,
     director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, disfrazDelDia,llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, orillaDelLago, orilla: ORILLA, banistas, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, pesoToque: PESO_TOQUE, tocaElBloque, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora, fijarDia, diaReal, horaPrestada };
 })();

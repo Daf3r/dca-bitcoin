@@ -20,6 +20,7 @@ import { ARBOL, NACE } from './navidad.js';
 import { PISO } from './pueblo.js';
 import { chubasco } from './tormenta.js';
 import { mezcla, paso, tope } from './util.js';
+import { verano } from './verano.js';
 import { voceador } from './voceador.js';
 
 const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#4a97ea', V = TOMA;
@@ -27,7 +28,7 @@ const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#4a97ea', V 
 export const MOMENTO = {
   'tp-posada': 'posada', posada: 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde',
   'nb-tamales': 'tamales', 'nb-compras': 'compras', 'f31-limpia': 'limpia', 'f31-foto': 'retrato', 'n25-polvora': 'limpia', 'e1-barre': 'limpia', 'n25-estrena': 'estrena', 'n25-recalentado': 'recalentado', 'e6-guarda': 'guarda',
-  obra: 'obra', inaugura: 'inaugura', cosecha: 'cosecha', siembra: 'siembra', reparte: 'reparte', carpa: 'carpa', ensayo: 'ensayo', funcion: 'funcion', anden: 'anden', barquitos: 'barquitos', bienvenida: 'bienvenida', sombreros: 'sombreros', despedida: 'despedida', fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', ...MOMENTO_ANO,
+  obra: 'obra', inaugura: 'inaugura', cosecha: 'cosecha', siembra: 'siembra', reparte: 'reparte', carpa: 'carpa', ensayo: 'ensayo', funcion: 'funcion', anden: 'anden', barquitos: 'barquitos', bienvenida: 'bienvenida', sombreros: 'sombreros', despedida: 'despedida', fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', 'sg-lago': 'gloria', 'sg-solo': 'gloria', canicula: 'canicula', ...MOMENTO_ANO,
 };
 const curva = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 /** Hasta dónde llega lo que se repite: [cuánto lleva del ciclo, en qué vuelta va]. */
@@ -35,7 +36,7 @@ const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
 /** Los de la cumbre y «Tú» no bajan a la plaza. */
 const ARRIBA = new Set(['guia', 'camisita', 'chiquitin', 'tu']);
 /** Lo que vuela o rueda lo lleva su dueño: sale cuando ya llegaron todos. Lo demás crece en su sitio en cuanto queda libre. */
-const SUELTAS = /^(pasa |sábana|carta suelta|pelota|piscucha|hilo|agua|papelillos|voladores|ondas|petalos|luciernagas|trompos|fuente)/;
+const SUELTAS = /^(pasa |sábana|carta suelta|pelota|piscucha|hilo|agua|papelillos|voladores|ondas|flotador|petalos|luciernagas|trompos|fuente)/;
 
 /** @param {any} gente lo que devuelve `vida()` @param {(t: number) => number} reloj los segundos desde las doce de la noche, negativos antes */
 export function momentos(gente, foto = false, reloj = (t) => t) {
@@ -65,6 +66,12 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   const enCabeza = (quien, k, hace) => {
     const c = `${quien} ${k}`;
     if (!enMano.has(c)) { const g = new T.Group(), o = hace(); g.position.y = -49; g.add(o); de[quien].huesos[2].add(g); enMano.set(c, g); duenos.set(g, de[quien]); }
+    return enMano.get(c);
+  };
+  /** Algo que se pone en el cuerpo: cuelga de un hueso y va con quien lo lleva. */
+  const cinne = (quien, k, hueso, hace) => {
+    const c = `${quien} ${k}`;
+    if (!enMano.has(c)) { const o = hace(); de[quien].huesos[hueso].add(o); enMano.set(c, o); duenos.set(o, de[quien]); }
     return enMano.get(c);
   };
   const farolito = (q, color, lado = 1) => lleva(q, 'farolito', lado, (l) => EN_MANO.farolito(color, l), V.vara);
@@ -117,7 +124,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   };
 
   /** Cada momento: `estan` (quién y dónde: [x, z, giro, qué hace]), qué se saca, y su luz. A quien no se nombra, `resto` lo deja en lo suyo o lo manda a casa. */
-  const INVITA = { bienvenida: VISITAS, sombreros: VISITAS, despedida: VISITAS, posada: [['maria', { alto: 2.6 }], ['jose', { alto: 2.65 }]], boda: [['novia', { alto: 3.4 }], ['novio', { alto: 3.55 }]], aniversario: [['dama', { alto: 3.4 }], ['galan', { alto: 3.6 }]] };
+  const INVITA = { bienvenida: VISITAS, sombreros: VISITAS, despedida: VISITAS, posada: [['maria', { alto: 2.6 }], ['jose', { alto: 2.65 }]], boda: [['novia', { alto: 3.4 }], ['novio', { alto: 3.55 }]], aniversario: [['dama', { alto: 3.4 }], ['galan', { alto: 3.6 }]], ...Object.fromEntries(['heroe', 'gloria', 'canicula'].map((k) => [k, [['farolero', { alto: 3.2 }]]])) };
   const GUION = {
     posada: () => ({
       luz: [-34, 3.4, 102.6, 11], fuera: ['pescador', 'osezna', 'osezno'],
@@ -211,6 +218,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   GUION.fogata = fogata({ pieza, lleva });
   Object.assign(GUION, cuadrilla({ pieza, lleva, cosas, extra: (o) => G.add(o) }), delHuerto({ lleva }), delCirco({ pieza, lleva }));
   Object.assign(GUION, forasteros({ pieza, lleva, enCabeza, de }));
+  Object.assign(GUION, verano({ pieza, lleva, cinne }));
   GUION.voceador = voceador({ pieza, lleva }, PISO);
   GUION.chubasco = chubasco({ pieza, lleva, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, cosas }, PISO);
   GUION.retrato = fotoDeAno({ pieza });
@@ -538,6 +546,10 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
       });
       alumbra();
     },
+    /** Si hay gente bañándose en la laguna: los patos se arriman al río (laguna.js). */
+    get nada() { return Boolean(ahora?.guion.nada); },
+    /** Cuántos clavados van, para quien los oye; −1 si no hay nadie en el muelle. */
+    get clavados() { return viaje ? -1 : ahora?.guion.clavados?.(reloj0 - (ahora.nace ?? reloj0)) ?? -1; },
     /** Cuánto repican las campanas, de 0 a 1. */
     get campana() { const c = ahora?.guion.campana; return typeof c === 'function' ? c() : c ?? 0; },
     /** La campana golpe a golpe (el ángulo), si alguien la está tocando así; si no, nulo. */
@@ -549,7 +561,8 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
     get cohetes() { return ahora?.guion.cohetes?.() ?? 0; },
     mueve(t) {
       reloj0 = t;
-      if (ahora) ahora.nace ??= foto ? 0 : t;
+      // Un rato que ya iba en marcha cuando se abrió la app no empieza de cero (verano.js: los clavados).
+      if (ahora) ahora.nace ??= (foto ? 0 : t) - (ahora.guion.corre ?? 0);
       ahora?.guion.mueve?.(t - ahora.nace, t);
       if (viaje) pasea(t);
       tren?.[0].visible && tren[1](t);

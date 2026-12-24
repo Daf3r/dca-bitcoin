@@ -25,7 +25,7 @@ sendero. Cada tarde sube un poco; el domingo 28 la inauguran y se queda para sie
 - **Caminos**: `camina.js` tenía uno solo fuera de la plaza, el del prado. Ahora hay una lista (`RAMALES`): cada uno dice qué sitios son suyos y por dónde se llega.
 - **Apartarse**: `apartan` revisa seis veces en lugar de tres. En un camino angosto, con tres, alguno pasaba por encima de otro.
 - **La cámara**: la vista de la plaza se va a la obra (`montar.js: AFUERA`), igual que con la fogata.
-- **De noche** sus ventanas se encienden con las del pueblo (`materiales.js: prendido`).
+- **De noche** sus ventanas se encienden con las del pueblo (`materiales.js: prendido`), y la noche que se va la luz [533] se apagan con ellas: sus resplandores van en las medidas del valle, no en las de la casa.
 
 Pruebas: `tests/valle_3d.mjs` revisa las fechas, arma la obra con cada una de sus 24 tardes y mira que se llegue a pie sin saltos.
 

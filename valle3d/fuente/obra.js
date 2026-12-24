@@ -341,10 +341,14 @@ export function biblioteca(k) {
   const pared = new T.Mesh(m.geometria(), mate());
   pared.castShadow = pared.receiveShadow = true;
   GR.add(pared);
-  if (v.partes.length) GR.add(new T.Mesh(v.geometria(), brillo({ vertexColors: true })), halos([[0, 1.5, F + 1.1, 3], [-VEN.x, 1.7, F + 0.4, 2.2], [VEN.x, 1.7, F + 0.4, 2.2]], '#ffb04a', 0.42));
+  if (v.partes.length) GR.add(new T.Mesh(v.geometria(), brillo({ vertexColors: true })));
   GR.position.set(SOLAR.x, SOLAR.y, SOLAR.z);
   GR.rotation.y = SOLAR.ry;
-  return GR;
+  if (!v.partes.length) return GR;
+  // Los resplandores van en las medidas del valle, no en las de la casa: así se apagan con sus ventanas, también la noche que se va la luz.
+  const casa = new T.Group(), hal = [[0, 1.5, F + 1.1, 3], [-VEN.x, 1.7, F + 0.4, 2.2], [VEN.x, 1.7, F + 0.4, 2.2]].map(([x, y, z, r]) => { const [a, b] = enObra(x, z); return [a, SOLAR.y + y, b, r]; });
+  casa.add(GR, halos(hal, '#ffb04a', 0.42));
+  return casa;
 }
 
 /** El solar en el valle: `pon(k)` lo deja como está hoy. */

@@ -160,8 +160,8 @@ export function vida() {
     grupo: G, todos,
     /** Por dónde va el cartero en su paseo, y cada cuánto da la vuelta. */
     cartero: { cartero: reparto.casa.hace.donde, vuelta: reparto.casa.hace.vuelta },
-    /** Un invitado: solo está en su momento (momentos.js). */
-    suma: (quien, op) => { const s = pon(quien, 0, -99, 0, op, () => ({})); s.casa = null; s.obj.visible = false; return s; },
+    /** Un invitado: solo está en su momento (momentos.js). El que ya vino es el mismo. */
+    suma: (quien, op) => { const ya = todos.find((s) => s.quien === quien); if (ya) return ya; const s = pon(quien, 0, -99, 0, op, () => ({})); s.casa = null; s.obj.visible = false; return s; },
     faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],
     /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o subiendo de lado. */
     ponTu({ p, s, t: d }, anda = 0) {

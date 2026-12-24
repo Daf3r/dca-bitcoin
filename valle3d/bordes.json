@@ -1,0 +1,7 @@
+[
+{"nombre":"borde-hojas","osos":[],"vista":{"an":240,"al":24,"x":0,"y":-10,"d":2800,"sube":0,"lente":0.4911,"k":6,"alcance":2,"niebla":0,"lugar":[{"que":"hojas"}]}},
+{"nombre":"borde-luces","osos":[],"vista":{"an":160,"al":24,"x":0,"y":-10,"d":2800,"sube":0,"lente":0.4911,"k":6,"alcance":2,"niebla":0,"lugar":[{"que":"luces","con":[false]}]}},
+{"nombre":"borde-luces-noche","osos":[],"vista":{"an":160,"al":24,"x":0,"y":-10,"d":2800,"sube":0,"lente":0.4911,"k":6,"alcance":2,"niebla":0,"lugar":[{"que":"luces","con":[true]}]}},
+{"nombre":"borde-gotas","osos":[],"vista":{"an":200,"al":24,"x":0,"y":-10,"d":2800,"sube":0,"lente":0.4911,"k":6,"alcance":2,"niebla":0,"lugar":[{"que":"gotas"}]}},
+{"nombre":"borde-picado","osos":[],"vista":{"an":180,"al":24,"x":0,"y":-10,"d":2800,"sube":0,"lente":0.4911,"k":6,"alcance":2,"niebla":0,"lugar":[{"que":"picado"}]}}
+]

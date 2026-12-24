@@ -3,7 +3,7 @@
 // irá alguien dentro de seis segundos, y con eso nadie se topa con nadie y los que se cruzan se saludan.
 import { MUELLE, PUENTE } from './laguna.js';
 import { PISO, PLAZA } from './pueblo.js';
-import { altura } from './terreno.js';
+import { aLaguna, altura } from './terreno.js';
 import { mezcla, paso, tope } from './util.js';
 
 const C = 0.5, X0 = -64, Z0 = 84, NX = 98, NZ = 66, CUERPO = 0.8, { hypot, max, min, sqrt, PI } = Math;
@@ -32,9 +32,12 @@ const CARPA = [[-10, 106], [0, 106.4], [6, 109.6]], conCirco = (x, z) => PRADO.s
 const CIRCO = { es: (x, z) => conCirco(x, z) && x <= 21.6, x: -16.6, z: 105.2, sigue: CARPA }, CIRCO_ALLA = { es: conCirco, x: -16.6, z: 105.2, sigue: [...CARPA, [9.4, 113.6], [14, 115.2], [23, 114.6], [26.4, 112]] };
 /** (545) A la quebrada se llega por el prado y se sube por la orilla de la laguna. */
 const QUEBRADA = { es: (x, z) => x > 22 && x < 31.5 && z > 82 && z < 96.5, x: -16.6, z: 105.2, sigue: [[-10, 106], [0, 105.4], [10, 104.9], [18.5, 104.4], [21.8, 101], [22.6, 97], [23.7, 92.8], [24.3, 90.4], [26.7, 87.9], [28.1, 86.6], [28.45, 85.5]] };
+/** (534) Quien se mete a la laguna entra por la orilla del prado, donde no hay barca ni patos; la arena del poniente se alcanza rodeándola, sin pasar por el muelle. */
+const enAgua = (x, z) => (Math.abs(z - 95.4) > 1.2 || x < 37) && aLaguna(x, z) < -0.3;
+const LAGUNA = { es: enAgua, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 5), [35.9, 101.4], [34.4, 97]] }, PONIENTE = { es: (x, z) => x > 22 && x < 33 && z < 98, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 4), [23.4, 99], [24.4, 96]] };
 export const hayCirco = (si) => { PRADO.sigue = si ? RODEO : DERECHO; };
 /** Los caminos que salen de la plaza: `es`, qué sitios quedan en cada uno. El primero que lo reconoce manda. */
-const RAMALES = [OBRA, CIRCO, CIRCO_ALLA, QUEBRADA, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
+const RAMALES = [OBRA, CIRCO, CIRCO_ALLA, QUEBRADA, LAGUNA, PONIENTE, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
 const casilla = (x, z) => tope(Math.round((x - X0) / C), 0, NX - 1) + NX * tope(Math.round((z - Z0) / C), 0, NZ - 1);
 const enPlaza = (x, z) => {
   let si = false;

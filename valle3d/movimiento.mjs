@@ -52,7 +52,8 @@ function mide(k, dato) {
     m.remata(t);
     raiz.updateMatrixWorld(true);
     for (const s of gente.todos) {
-      if (!s.obj.visible) { for (const c of [...antes.keys()]) if (c.startsWith(`${s.quien} `)) antes.delete(c); continue; }
+      s.huesos[2].getWorldPosition(pos); // buceando (verano.js) nadie lo ve
+      if (!s.obj.visible || pos.y < -2) { for (const c of [...antes.keys()]) if (c.startsWith(`${s.quien} `)) antes.delete(c); continue; }
       if (['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)) continue;
       const talla = s.alto / 3.55;
       for (const [que, i] of Object.entries(PARTES)) {

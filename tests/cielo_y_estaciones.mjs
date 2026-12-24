@@ -1,0 +1,69 @@
+// (530 y siguientes) El cielo y las estaciones: las cuentas del lote, sin navegador. Todo sale de la fecha y la hora.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { interes, planoSiguiente } from '../app/static/director-camara.js';
+import { luces, momentoDelDia, sinLuz } from '../app/static/fechas-3d.js';
+
+const ctx = { window: {}, localStorage: { getItem: () => null }, document: { documentElement: { style: { setProperty() {} }, dataset: {}, toggleAttribute() {} }, querySelectorAll: () => [], addEventListener() {} }, console };
+ctx.window = ctx;
+vm.runInNewContext(fs.readFileSync(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), ctx);
+const C = ctx.libroCielo, dias = (anio) => Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(anio, 0, 1 + i)).toISOString().slice(0, 10));
+
+// ── 530 · Verde en invierno, dorado en verano ──
+const seca = dias(2027).map((f) => [f, C.sequia(f)]);
+assert.ok(seca.every(([, v]) => v >= 0 && v <= 1));
+assert.ok(seca.every(([, v], i) => !i || Math.abs(v - seca[i - 1][1]) < 0.04), 'de un día a otro no se nota');
+assert.ok(Math.abs(C.sequia('2026-12-31') - C.sequia('2027-01-01')) < 0.02, 'el año nuevo no da un salto');
+assert.deepEqual(['2027-03-15', '2027-04-30', '2027-06-20', '2027-10-31'].map(C.sequia), [1, 1, 0, 0]);
+const entre = (a, b) => seca.filter(([f]) => f >= `2027-${a}` && f <= `2027-${b}`).map(([, v]) => v);
+assert.ok(entre('11-01', '12-31').every((v, i, l) => !i || v > l[i - 1]), 'de noviembre a Navidad se va secando');
+assert.ok(entre('05-01', '06-10').every((v, i, l) => !i || v < l[i - 1]), 'en mayo reverdece poco a poco');
+assert.ok(C.sequia('2027-07-28') > 0.05 && C.sequia('2027-07-28') < 0.2, 'en la canícula, apenas');
+
+// ── 531 · Luna llena ──
+const plenas = dias(2027).filter(C.plenilunio);
+assert.ok(plenas.length >= 12 && plenas.length <= 13, `una por luna: ${plenas}`);
+assert.ok(plenas.every((f, i) => !i || [29, 30, 31].includes((Date.parse(f) - Date.parse(plenas[i - 1])) / 864e5)), 'una vez al mes');
+for (const f of plenas) {
+  assert.ok(C.plata(f, 21) > 0.95 && C.plata(f, 21) === C.plata(new Date(Date.parse(f) + 864e5).toISOString().slice(0, 10), 2), `${f}: la plata dura toda la noche`);
+  assert.equal(C.plata(new Date(Date.parse(f) + 7 * 864e5).toISOString().slice(0, 10), 21), 0, 'a la semana ya no hay');
+}
+// El músico toca de diez a once y media, y solo si la plaza se iba a dormir.
+assert.deepEqual([['duerme', 21.9], ['duerme', 22], ['duerme', 23.4], ['duerme', 23.5], ['nb-cena', 22]].map(([t, h]) => momentoDelDia(t, '2027-03-22', h, false, '', true)), ['duerme', 'luna', 'luna', 'duerme', 'nb-cena']);
+assert.equal(momentoDelDia('duerme', '2027-03-22', 22.5), 'duerme');
+
+// ── 532 · Las Gemínidas ──
+assert.deepEqual([['12-12', 23], ['12-13', 18.9], ['12-13', 19], ['12-14', 4.9], ['12-14', 5], ['12-14', 23], ['12-15', 2], ['12-15', 19]].map(([d, h]) => C.geminidas(`2026-${d}`, h)), [false, false, true, true, false, true, true, false]);
+for (const h of [20, 23, 3]) assert.ok(interes({ h, estrellas: true }).cumbre >= 1.8 && planoSiguiente({ h, estrellas: true, tren: null, falta: 99 }, { antes: ['portada'], lleva: 200, toca: 100 }).lugar === 'cumbre', 'la cámara va con los que cuentan estrellas');
+
+// ── 533 · La noche que se va la luz ──
+globalThis.window = ctx;
+const { otroDia } = await import('../app/static/dia-3d.js');
+const cortes = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035].map((a) => dias(a).filter(C.apagon));
+assert.ok(cortes.every((l) => l.length === 1 || l.length === 2) && new Set(cortes.map((l) => l.length)).size === 2 && cortes.every((l) => l.at(-1).slice(5) >= '05-10' && l.at(-1).slice(5) <= '10-20'), `una o dos noches al año: ${cortes.map((l) => l.length)}`);
+for (const f of cortes.flat()) {
+  assert.ok(new Date(`${f}T12:00:00Z`).getUTCDay() !== 5 && C.turno(f, 21) === 'fresca' && C.plata(f, 21) === 0 && C.tiempo(f, 20.5).estado === 'despejado' && !C.llueveLaTarde(f), `${f}: una noche cualquiera, sin luna y sin lluvia`);
+  const [antes, oscuro, vuelve, tarde] = [20.4, 20.6, 21.5, 22].map((h) => otroDia(f, h));
+  assert.deepEqual([antes.turno, oscuro.turno, vuelve.turno, tarde.turno], ['fresca', 'apagon', 'heroe', 'duerme']);
+  assert.deepEqual([antes, oscuro, vuelve].map((d) => Boolean(d.invierno().luces.apagon)), [false, true, false]);
+  assert.ok(oscuro.invierno().luces.sale, 'el farolero hace su ronda');
+}
+assert.deepEqual([[true, 20.4], [true, 20.5], [true, 21.5], [true, 22], [false, 21]].map(([es, h]) => sinLuz(es, h)), ['', 'apagon', 'heroe', '', '']);
+assert.equal(momentoDelDia('vi-telescopio', '2027-03-02', 20.7, false, '', false, 'apagon'), 'vi-telescopio', 'una visita manda');
+assert.equal(luces('2027-03-02', 20.7).apagon, undefined);
+
+// ── 534 · Verano en la laguna ──
+const enAgua = (f, h) => otroDia(f, h).turno;
+assert.deepEqual([['2027-03-27', 6.5], ['2027-03-27', 7], ['2027-03-27', 15.9], ['2027-03-27', 16.5], ['2027-03-28', 9], ['2027-03-28', 12]].map(([f, h]) => enAgua(f, h)), ['amanece', 'sg-lago', 'sg-solo', 'sg-vuelven', 'misa', 'sg-solo']);
+const bano = dias(2027).filter((f) => enAgua(f, 14.5) === 'canicula');
+assert.ok(bano.length >= 20 && bano.every(C.canicula) && !bano.some(C.llueveLaTarde), `las tardes de la canícula: ${bano.length}`);
+assert.deepEqual([13.9, 14, 16.9, 17].map((h) => enAgua('2027-07-20', h) === 'canicula'), [false, true, true, false]);
+assert.equal(enAgua('2027-07-18', 15.5), 'tp-mejenga', 'el domingo hay partido');
+for (const momento of ['gloria', 'canicula']) assert.equal(planoSiguiente({ h: 15, momento, tren: null, falta: 99 }, { antes: ['portada'], lleva: 200, toca: 100 }).lugar, 'laguna', `${momento}: la cámara va al agua`);
+
+// ── 535 · Los menús cambian con la estación ──
+assert.deepEqual(['2027-01-06', '2027-01-07', '2027-04-30', '2027-05-01', '2027-07-14', '2027-07-20', '2027-08-01', '2027-08-06', '2027-08-07', '2027-08-16', '2027-10-31', '2027-11-01', '2027-11-30', '2027-12-01'].map(C.adorno),
+  ['luces', '', '', 'gotas', 'gotas', '', 'picado', 'picado', '', 'gotas', 'gotas', 'hojas', 'hojas', 'luces']);
+
+console.log('El cielo y las estaciones: las cuentas, bien.');

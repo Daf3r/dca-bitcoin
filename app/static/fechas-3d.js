@@ -26,6 +26,7 @@ export function fechaEspecial(f, h) {
   const md = f.slice(5), x = FECHAS.find(([a, b, h0, h1]) => md >= a && md <= b && h >= h0 && h < h1);
   return x ? x[4] : turnoDeVisita(f, h) || (cafe(md, h) ? 'cafe' : '');
 }
+const LLUEVE = { llovizna: 0.4, lluvia: 0.7, aguacero: 1 };
 /** Los turnos que mandan sobre estas fechas: la lluvia y todo lo que el calendario de la app ya cuenta ese día (fiestas y visitas). */
 const MANDA = /^(tp-lluvia|tp-charcos|vi-|sr-|ss-|sg-|m10-|p1[457]-|ag-|n1-|d-|i12-|nb-|f31-|n25-|e[16]-|desfile$)/;
 /** La foto de fin de año (valle3d/fuente/foto-ano.js): el 31, ya vestidos de estreno y con la última luz de la tarde. */
@@ -40,20 +41,27 @@ const voceador = (turno, f, h) => turno === 'mananaLibre' && h >= 10 && new Date
 export const frente = (tiempo, h) => (tiempo === 'frente' && h >= 13.25 && h < 14 ? Math.max(0.02, (h - 13.25) / 0.75) : 0);
 /** Desde y media, el viento ya se nota en la plaza (valle3d/fuente/tormenta.js). */
 const chubasco = (turno, h, tiempo) => turno === 'siesta' && h >= 13.5 && tiempo === 'frente';
+/** (531) La noche más llena del mes el músico no se va a dormir: toca hasta las once y media (cielo.js: `plenilunio`). */
+const serenata = (turno, h, plena) => plena && turno === 'duerme' && h >= 22 && h < 23.5;
+/** (534) En la canícula, del 15 de julio al 15 de agosto, las tardes no traen lluvia: de dos a cinco los oseznos se van a la laguna (valle3d/fuente/verano.js). */
+const canicula = (turno, f, h, tiempo) => (turno === 'tarde' || turno === 'vuelta') && h < 17 && f.slice(5) >= '07-15' && f.slice(5) <= '08-15' && !(tiempo in LLUEVE);
+/** (533) La noche que se va la luz (cielo.js: `apagon`): de 20:30 a 21:30 el pueblo está a oscuras y el farolero va de poste en poste; al volver, le aplauden.
+ * @param {boolean} es si es esa noche @param {number} h @returns {'' | 'apagon' | 'heroe'} */
+export const sinLuz = (es, h) => (!es || h < 20.5 || h >= 22 ? '' : h < 21.5 ? 'apagon' : 'heroe');
 /** Lo que se cuenta en la plaza: el turno de la app o, si no es de fiesta, el pastel de quien cumple hoy (de 15:00 a 21:00) o el momento de la fecha.
- * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js` */
-export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '') => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : turno === 'tp-charcos' && h >= BARQUITOS ? 'barquitos' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || turnoDeObra(f, h) || turnoDelCirco(f, h) || (fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : turno));
+ * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js` @param {boolean} [plena] la noche más llena del mes
+ * @param {string} [oscuras] lo de `sinLuz` */
+export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '', plena = false, oscuras = '') => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : turno === 'tp-charcos' && h >= BARQUITOS ? 'barquitos' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || turnoDeObra(f, h) || turnoDelCirco(f, h) || (turno === 'fresca' && oscuras ? oscuras : fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : serenata(turno, h, plena) ? 'luna' : canicula(turno, f, h, tiempo) ? 'canicula' : turno));
 
 /** Si a esa hora los vecinos andan en lo de cualquier tarde: ahí cabe la cosecha del huerto (541). @param {any} C `window.libroCielo` @returns {(f: string, h: number) => boolean} */
 export const tardeLibre = (C) => (f, h) => momentoDelDia(C.turno(f, h), f, h) === 'vuelta';
 /** Lo mismo que `momentoDelDia`, con lo que necesita mirar otros días. Es lo que usan el valle y el viaje por el año. @param {any} C @param {string} f @param {number} h
  * @param {{ turno?: string, cumple?: boolean, tiempo?: string }} [hoy] si ya se saben, los de ahora */
 export function momentoEn(C, f, h, { turno = C.turno(f, h), cumple = false, tiempo = C.tiempo(f, h).estado } = {}) {
-  const m = momentoDelDia(turno, f, h, cumple, tiempo);
+  const m = momentoDelDia(turno, f, h, cumple, tiempo, C.plenilunio(f), sinLuz(C.apagon(f) && !cumple, h));
   return (m === 'vuelta' && turnoDelHuerto(f, h, tardeLibre(C))) || m;
 }
 
-const LLUEVE = { llovizna: 0.4, lluvia: 0.7, aguacero: 1 };
 /** El tiempo que hace, de 0 a 1 cada cosa, a partir de lo que `cielo.js` deja en `<html>`. */
 export function tiempoDelValle({ tiempo = '', viento = '', arcos = '0', suelo = '' }, mar = 0) {
   const lluvia = suelo === 'saltos' ? LLUEVE[tiempo] ?? 0.7 : 0;
@@ -91,11 +99,12 @@ export function acampada(llegadas, f, h) {
 /** Las luces del pueblo, de 0 a 1. `sale`: el farolero hace su ronda (si se abre la app en ese rato, también); `faroles`: ya toca que alumbren;
  * `ventanas`: cuántas hay encendidas, que se apagan de una en una; `maestra`: la suya, la última; `horno`: el de la panadera, de cuatro a ocho
  * menos los lunes; `humo`: las cocinas de atrás. En las noches de fiesta no se apaga nadie.
- * @param {string} f @param {number} h @param {string} [turno] */
-export function luces(f, h, turno = '') {
+ * `apagon`, solo la noche que se va la luz: por dónde va, de 0 a 1.
+ * @param {string} f @param {number} h @param {string} [turno] @param {string} [oscuras] lo de `sinLuz` */
+export function luces(f, h, turno = '', oscuras = '') {
   const fiesta = /^(n1-|nb-|f31-|n25-|i12-|p14-|d-)/.test(turno) && !/duerme|madruga/.test(turno), lunes = new Date(`${f}T12:00:00Z`).getUTCDay() === 1;
   return {
-    sale: h >= 17.5 && h < 18.25, faroles: h >= 17.5 || h < 7 ? 1 : 0,
+    sale: (h >= 17.5 && h < 18.25) || oscuras === 'apagon', ...(oscuras === 'apagon' && { apagon: Math.max(0.01, h - 20.5) }), faroles: h >= 17.5 || h < 7 ? 1 : 0,
     ventanas: fiesta ? 1 : h < 5 ? 0 : h < 12 ? sube(5, 5.8, h) : h < 20 ? sube(17.7, 18.6, h) : 1 - (h - 20.4 < 0 ? 0 : Math.min(1, (h - 20.4) / 2.4)),
     maestra: fiesta || (h >= 17.7 && h < 23.3) || (h >= 5.4 && h < 12) ? 1 : 0,
     horno: lunes ? 0 : sube(3.9, 4.2, h) * (1 - sube(7.6, 8.4, h)),
