@@ -10887,7 +10887,7 @@ button#m-fauna[data-noche]::after {
 #t-recibo {
   grid-column: 1/-1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px;
   font: 500 .94rem/1.3 var(--sans); text-align: left; color: var(--txt);
-  margin: 0; padding: 0; border: none; background: none;
+  min-height: var(--toque); margin: 0; padding: 0; border: none; background: none;
 }
 #t-recibo .pz { --pz:44px; transform: rotate(-6deg); }
 #t-recibo span { flex: 1 1 max-content; min-width: 0; overflow-wrap: anywhere; }
@@ -16280,7 +16280,7 @@ html[data-cielo="noche"] :is(.dh-cord-k, .dh-cordillera) { --cs-tinta: #f3f1e6; 
 .dh-cord-k { position: relative; z-index: 1; margin: 0 0 -2.6rem; padding: 14px 18px 0; height: 2.6rem; color: var(--cs-tinta); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; pointer-events: none; }
 .dh-cord-k[hidden], .dh-cordillera[hidden] { display: none; }
 /* `isolation`: los cerros se ordenan entre ellos con su `z-index` y, sin él, tapaban la barra de abajo al pasar por debajo. */
-.dh-cordillera { --rotulos: calc(6.4rem + 1rem); container: cordillera / inline-size; position: relative; isolation: isolate; display: flex; align-items: flex-end; height: max(268px, 16.75rem); padding: 0 10px; overflow: hidden;
+.dh-cordillera { --rotulos: calc(6.4rem + 1rem); container: cordillera / inline-size; position: relative; isolation: isolate; display: flex; align-items: flex-end; height: max(268px, 16.75rem); padding: 0 10px; overflow: hidden; overflow: clip;
   background: url("foto-llano-dia.webp") 34% 100% / max(100%, 78rem) auto no-repeat, linear-gradient(#8ed3dc, #dff1df 62%); }
 html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) .dh-cordillera { background-image: url("foto-llano-tarde.webp"), linear-gradient(#5b3a7c, #ec8a78 58%, #ffbf7d); }
 html[data-cielo="noche"] .dh-cordillera { background-image: url("foto-llano-noche.webp"), linear-gradient(#0d1a3c, #2c3f7c 68%); }
@@ -17416,6 +17416,10 @@ html[data-cielo="noche"] .pu-red { background-color: #1d2f5c; background-image: 
 button.dh-pico { margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
 .dh-pico:focus-visible { outline: 3px solid var(--cs-tinta); outline-offset: -4px; border-radius: 14px; }
 .dh-pico small { width: auto; }
+/* Con más años de los que caben a 48 px, la sierra se desliza de lado y el año elegido queda a la vista (historia.js). */
+@container historia (max-width: 20rem) { .dh-cordillera:has(> :nth-child(6)) { overflow: auto hidden; scrollbar-width: none; > .dh-pico { flex: 1 0 var(--toque); } } }
+@container historia (max-width: 24rem) { .dh-cordillera:has(> :nth-child(7)) { overflow: auto hidden; scrollbar-width: none; > .dh-pico { flex: 1 0 var(--toque); } } }
+@container historia (max-width: 29rem) { .dh-cordillera:has(> :nth-child(8)) { overflow: auto hidden; scrollbar-width: none; > .dh-pico { flex: 1 0 var(--toque); } } }
 .dh-pico[aria-pressed="true"] small { height: auto; margin: 0 0 .3rem; padding: .2rem .7rem; border-radius: 999px; background: var(--txt); color: var(--fondo); font-weight: 700; text-shadow: none; }
 @media (hover: hover) { .dh-pico[aria-pressed="false"]:hover small { text-decoration: underline 2px; text-underline-offset: 3px; } }
 /* Los pliegues: en una fila cuando están cerrados; al abrir uno, uno debajo de otro. */

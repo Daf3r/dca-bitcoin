@@ -1144,14 +1144,13 @@ function pintarCordillera(anios) {
   host.replaceChildren(...anios.map((a, i) => {
     const pico = nodo('button', `dh-pico${a.completo ? '' : ' hoy'}`), monte = nodo('i');
     pico.type = 'button';
-    pico.setAttribute('aria-label', `${a.anio}, ${a.comprados > 0 ? `${compacto(a.comprados)} sats` : 'ninguno'}`);
     pico.addEventListener('click', () => { hojear(album.findIndex((x) => x.anio === a.anio)); recordarPagina(); });
     const parte = a.comprados / tope;
     pico.dataset.anio = String(a.anio);
     if (a.comprados > 0) pico.dataset.cerro = `${parte >= 0.55 ? 'pico' : parte >= 0.2 ? 'cerro' : 'loma'}-${i % 2 ? 'a' : 'b'}`;
     pico.style.zIndex = String(20 - Math.round(parte * 18));
     monte.style.height = a.comprados ? `max(1px, (100% - var(--rotulos)) * ${parte})` : '0px';
-    pico.append(nodo('b', null, a.comprados > 0 ? compacto(a.comprados) : '—'), monte, nodo('small', null, anios.length > 7 ? `’${String(a.anio).slice(2)}` : String(a.anio)));
+    pico.append(nodo('b', null, a.comprados > 0 ? compacto(a.comprados) : '—'), nodo('span', 'sr', a.comprados > 0 ? ' sats en ' : ' sin compras en '), monte, nodo('small', null, anios.length > 7 ? `’${String(a.anio).slice(2)}` : String(a.anio)));
     return pico;
   }));
 }
@@ -1232,7 +1231,12 @@ function hojear(indice) {
   if (!a.nCompras) balance.append('Un año sin compras.');
   else balance.append(nodo('strong', null, `${entero(a.comprados)} sats`), nodo('span', null, ` en ${entero(a.nCompras)} ${a.nCompras === 1 ? 'compra' : 'compras'}.`));
   if (a.nVentas) balance.append(` Salieron ${entero(a.vendidos)} sats.`);
-  for (const pico of $('dh-cordillera').children) pico.setAttribute('aria-pressed', String(Number(pico.dataset.anio) === a.anio));
+  const sierra = $('dh-cordillera');
+  for (const pico of sierra.children) {
+    const es = Number(pico.dataset.anio) === a.anio;
+    pico.setAttribute('aria-pressed', String(es));
+    if (es) sierra.scrollLeft = pico.offsetLeft - (sierra.clientWidth - pico.offsetWidth) / 2; // si no caben todos (un teléfono y muchos años)
+  }
   pintarAnio();
   libroVivo?.irAnio(a.anio);
   const recuerdos = dias.get(a.anio) ?? [];
