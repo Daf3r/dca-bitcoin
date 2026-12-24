@@ -257,3 +257,27 @@ for t in json.load(open(os.path.join(AQUI, 'cuartos.json'), encoding='utf-8')):
     if os.path.exists(ruta):
         Image.open(ruta).convert('RGBA').save(os.path.join(APP, f"{t['nombre']}.webp"), quality=80, alpha_quality=88, method=6)
         print(t['nombre'])
+# (494) Las dos cumbres (cumbres.mjs): cada etapa entera; los cuatro paisajes del editor, en una tira; y las cuatro banderas, de noche arriba y
+# de día abajo, cortadas por el mismo cuadro (en 960 × 505: 710, 46, 176 × 120), que es donde las pone `.cm-bandera`.
+for nombre in [f'cumbre-{t}-{q}-{f}' for t in ('personal', 'familia') for q in ('mirador', 'lago', 'pinar', 'estacion') for f in range(6)]:
+    ruta = os.path.join(sys.argv[1], f'foto-{nombre}.png')
+    if os.path.exists(ruta):
+        foto = Image.open(ruta).convert('RGB')
+        foto = ImageEnhance.Brightness(foto).enhance(1.1) if 'personal' in nombre else foto
+        foto.save(os.path.join(APP, f'foto-{nombre}.webp'), quality=76, method=6)
+        print(nombre)
+rutas = [os.path.join(sys.argv[1], f'lugar-{q}.png') for q in ('mirador', 'lago', 'pinar', 'estacion')]
+if all(map(os.path.exists, rutas)):
+    tira = Image.new('RGB', (4 * 288, 180))
+    for n, r in enumerate(rutas):
+        tira.paste(Image.open(r).convert('RGB').resize((288, 180), Image.LANCZOS), (n * 288, 0))
+    tira.save(os.path.join(APP, 'foto-cumbre-lugares.webp'), quality=80, method=6)
+    print('lugares de las cumbres')
+rutas = [[os.path.join(sys.argv[1], f'pano-{t}-{b}-0.png') for b in ('sol', 'luna', 'pino', 'flor')] for t in ('personal', 'familia')]
+if all(os.path.exists(r) for f in rutas for r in f):
+    tira = Image.new('RGBA', (4 * 352, 2 * 240))
+    for j, fila in enumerate(rutas):
+        for n, r in enumerate(fila):
+            tira.paste(Image.open(r).convert('RGBA').crop((1420, 92, 1772, 332)), (n * 352, j * 240))
+    tira.save(os.path.join(APP, 'foto-cumbre-banderas.webp'), quality=86, alpha_quality=94, method=6)
+    print('banderas de las cumbres')

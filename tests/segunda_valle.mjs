@@ -29,17 +29,20 @@ try {
   await p.click('#m-pueblo');
   await p.waitForSelector('#d-pueblo[open] .caminata');
   await p.waitForTimeout(1820);
-  const huellas=await p.locator('.caminata .andar').evaluateAll(grupos=>grupos.map(g=>({
-    pies:g.querySelectorAll('.tr-pie-i,.tr-pie-d').length,
-    paso:getComputedStyle(g).getPropertyValue('--paso').trim(),
-    brazo:!!g.querySelector('.oso-saluda'),sombra:!!g.querySelector('ellipse')
+  // (494) Los tres son fotos del valle, cada una con su sombra. Respiran a destiempo.
+  const familia=await p.locator('.caminata .pu-saluda').evaluateAll(l=>Promise.all(l.map(async e=>{
+    const i=new Image(); i.src=getComputedStyle(e).backgroundImage.slice(5,-2); await i.decode();
+    return {foto:new URL(i.src).pathname,x:e.getBoundingClientRect().right,entera:i.naturalWidth>100,pausa:getComputedStyle(e).animationDelay.split(',')[0]};
   })));
-  assert.equal(new Set(huellas.map(h=>h.paso)).size,3);
-  assert.ok(huellas.every(h=>h.brazo&&h.sombra&&h.pies===2));
+  // En el HTML van de derecha a izquierda, por las sombras; en la foto, el de la camisita queda a la izquierda.
+  familia.sort((a,b)=>a.x-b.x);
+  assert.deepEqual(familia.map(o=>o.foto),['camisita','guia','chiquitin'].map(q=>`/foto-pueblo-plaza-${q}.webp`));
+  assert.equal(new Set(familia.map(o=>o.pausa)).size,3);
+  assert.ok(familia.every(o=>o.entera));
   await foto('94-familia');
   await p.emulateMedia({reducedMotion:'reduce'});
   assert.equal(await p.locator('.caminata').evaluate(e=>e.getAnimations({subtree:true}).filter(a=>a.playState==='running').length),0);
-  console.log('94 · Tres andares, sombra y reposo');
+  console.log('94 · La familia saluda y reposa');
   await p.keyboard.press('Escape');
   await p.emulateMedia({reducedMotion:'no-preference'});
   await p.evaluate(()=>window.libroCielo.fijarHora(5));
@@ -64,7 +67,7 @@ try {
   assert.equal(await p.evaluate(()=>document.activeElement.id),'pu-antes');
   await p.waitForTimeout(2560);
   await foto('96-entrega');
-  assert.notEqual(await p.locator('.pu-entrega .v-vo-pelo').evaluate(e=>getComputedStyle(e).fill),'rgb(0, 0, 0)');
+  assert.match(await p.locator('.pu-entrega').evaluate(e=>getComputedStyle(e).backgroundImage),/foto-pueblo-plaza-entrega\.webp\?v=/);
   await p.keyboard.press('Escape');
   await p.waitForTimeout(250);
   const salida=await p.evaluate(()=>{

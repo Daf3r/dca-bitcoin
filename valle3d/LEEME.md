@@ -43,9 +43,9 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 
 ## Las fotos de la app
 
-`postales.mjs` (el valle con su cámara), `retratos.mjs` (un oso, un animal o un pino con fondo transparente) y `lugares.mjs` (los seis lugares de «Próxima parada») sacan PNG; `fotos.py` los pasa a `app/static/foto-*.webp`. Cada toma está en su lista: `tomas.json`, `fondos.json`, `fauna.json`, `bosques.json` y `pinos.json`. La tabla completa, en [docs/campamentos/441](../docs/campamentos/441-la-app-con-el-valle-en-3d.md). Dos tienen su propio estudio: las medallas (`medallas.mjs` y `medallas.py`, [487](../docs/campamentos/487-la-vitrina.md)) y los cerros de cada año (`cerros.mjs` y `cerros.py`, [488](../docs/campamentos/488-la-sierra-de-los-anos.md)).
+`postales.mjs` (el valle con su cámara), `retratos.mjs` (un oso, un animal o un pino con fondo transparente) y `lugares.mjs` (los seis lugares de «Próxima parada») sacan PNG; `fotos.py` los pasa a `app/static/foto-*.webp`. Cada toma está en su lista: `tomas.json`, `fondos.json`, `fauna.json`, `bosques.json` y `pinos.json`. La tabla completa, en [docs/campamentos/441](../docs/campamentos/441-la-app-con-el-valle-en-3d.md). Tienen su propio estudio: las cumbres (`cumbres.mjs`) y «El pueblo» por capas (`pueblo.mjs` y `capas.py`), los dos en [494](../docs/campamentos/494-metas-y-pueblo-en-3d.md); las medallas (`medallas.mjs` y `medallas.py`, [487](../docs/campamentos/487-la-vitrina.md)) y los cerros de cada año (`cerros.mjs` y `cerros.py`, [488](../docs/campamentos/488-la-sierra-de-los-anos.md)).
 
-`utileria.js`, `retrato.js`, `lugares.js`, `bosque.js` y `cerros.js` son solo para fotos: no entran en `valle-3d.js`.
+`utileria.js`, `retrato.js`, `lugares.js`, `bosque.js`, `cerros.js`, `cumbres.js` y `calles.js` son solo para fotos: no entran en `valle-3d.js`.
 
 ## Lo que falta
 

@@ -117,9 +117,9 @@ try{
       if(width===768){
         await foto(plaza,'pan-millon');
         assert.ok(await plaza.evaluate(e=>{
-          const pan=e.querySelector('.pu-entrega').getBoundingClientRect();
-          const cinta=e.querySelector('.pu-fiesta').getBoundingClientRect();
-          return cinta.right<pan.left || pan.right<cinta.left;
+          // (494) La foto del panadero lleva su sombra a la derecha: él ocupa los tres cuartos de la izquierda.
+          const pan=e.querySelector('.pu-entrega').getBoundingClientRect(), cinta=e.querySelector('.pu-cartel').getBoundingClientRect();
+          return pan.left+pan.width*.75<cinta.left;
         }),'la condecoración deja ver al panadero');
         await p.evaluate(()=>{
           localStorage.setItem('libro.hora','14');
@@ -128,7 +128,7 @@ try{
         assert.equal(await plaza.locator('.pu-linea[data-carga=regalos]').count(),1);
         assert.equal(await abierto(),1);
       }
-      assert.equal(await plaza.locator('.pu-hito .ca-globo').count(),1);
+      assert.equal(await plaza.locator('.pu-hito .pu-f-plaza-millon').count(),1);
       await plaza.locator('.pu-hito').evaluate(n=>n.dataset.marca='igual');
       await nodo(ok);
       assert.equal(await plaza.locator('.pu-hito').getAttribute('data-marca'),'igual');

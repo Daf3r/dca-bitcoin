@@ -102,13 +102,6 @@ function lunaPartida() {
   </g>`;
 }
 
-// Los dos elementos del cielo caben al lado de la torre. No sustituyen
-// la celebración familiar que pueda coincidir ese día en la fuente.
-export function hitoEnPlaza(id) {
-  if (!['halving','millon'].includes(id)) return '';
-  return `<g class="pu-hito" data-red="${id}">${id==='millon'?en(68,32,.49,globo()):en(66,39,.58,lunaPartida())}</g>`;
-}
-
 export function motivo(id) {
   switch (id) {
     case 'nuevo': return estallido()+en(0,0,.8,estrella(crema));

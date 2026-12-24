@@ -50,7 +50,9 @@ function dibujar(meta, avance, parada) {
   $('ru-plan').style.setProperty('--recorrido',`${avance*100}%`);
   const { recorte, x, y } = tramoRecorrido(avance);
   /** @type {HTMLElement} */ (escena.querySelector('.ru-luz')).style.clipPath = recorte;
-  escena.querySelector('.ru-pos').setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  const aqui = /** @type {HTMLElement} */ (escena.querySelector('.ru-pos'));
+  aqui.style.left = `${(x / 10).toFixed(2)}%`;
+  aqui.style.top = `${((y * 100) / 460).toFixed(2)}%`;
 }
 
 // La distancia de cada columna se mide siempre desde el saldo presente.

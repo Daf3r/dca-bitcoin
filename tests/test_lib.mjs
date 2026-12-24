@@ -2330,8 +2330,9 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   const { PARTES } = await import('../app/static/arte-osos.js');
   const nodos = (s) => (s.match(/<(svg|g|path)\b/g) || []).length;
   // El eje del saludo en styles.css es el hombro, medido sobre la caja del brazo dibujado.
-  const brazo = P.paseoFamiliar().match(/<g class="oso-saluda">(.*?)<\/g>/);
-  ok(brazo && ['oso-luz', 'oso-medio', 'oso-hocico'].every((c) => brazo[1].includes(`class="${c}"`)), 'poses: en el paseo, el brazo que saluda va aparte (el que se mueve), con su luz, su canto y su manita');
+  // (494) El paseo de la plaza ya es una foto; el brazo aparte se mira en los que acampan, con las mismas piezas.
+  const brazo = P.campistas('nieve').match(/<g class="oso-saluda">(.*?)<\/g>/);
+  ok(brazo && ['oso-luz', 'oso-medio', 'oso-hocico'].every((c) => brazo[1].includes(`class="${c}"`)), 'poses: el brazo que saluda va aparte (el que se mueve), con su luz, su canto y su manita');
   const lago = P.campistas('nieve').match(/<g class="oso-saluda">(.*?)<\/g>/)[1], k = 1.62, [x0, y0] = [22, 65]; // el del mameluco: su sitio y su talla en `campistas`
   const pts = [...lago.matchAll(/(-?\d+\.\d) (-?\d+\.\d)/g)].map((m) => [(Number(m[1]) - x0) / k, (Number(m[2]) - y0) / k]);
   const eje = (n) => { const v = pts.map((q) => q[n]), min = Math.min(...v); return ((P.SALUDO.de[n] - min) / (Math.max(...v) - min)) * 100; };
@@ -2360,6 +2361,10 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
     ok(new Set(vistas).size === 20 && vistas.every((s) => !/undefined|NaN|style=/.test(s) && s.includes('aria-hidden="true"')), `83 · cuatro banderas y cinco fases de construcción para ${tipo}`);
     const refugio = tipo === 'familia' ? 'cm-cabana' : 'cm-observatorio';
     ok(vistas.every((s,i) => s.includes('cm-tienda') === (i%5 < 2) && s.includes(refugio) === (i%5 >= 2)), `419 · la tienda da paso al refugio de ${tipo}`);
+    // Cada lugar, cada etapa y la fiesta de la llegada tienen su foto, y la hoja de estilos la pone (494).
+    const fotos = Object.keys(LUGARES).flatMap((l) => [0, 1, 2, 3, 4, 5].map((f) => `foto-cumbre-${tipo}-${l}-${f}`)), hoja = fs.readFileSync(new URL('../app/static/styles.css', import.meta.url), 'utf8');
+    ok(fotos.every((f) => fs.existsSync(new URL(`../app/static/${f}.webp`, import.meta.url)) && hoja.includes(`.${f} { background-image:url("${f}.webp"); }`)), `494 · las veinticuatro fotos de la cumbre ${tipo}`);
+    ok(Object.keys(LUGARES).every((l) => [0, 1, 2, 3, 4].every((f) => cumbreIlustrada(tipo, 'sol', f, l).includes(`foto-cumbre-${tipo}-${l}-${f} `))) && cumbreIlustrada(tipo, 'sol', null).includes('cm-portada'), `494 · la lámina de ${tipo} pide la de su lugar y su etapa`);
     eq(vistas.filter((s) => s.includes('cm-hito')).length, 4, `83 · el monumento ${tipo} solo aparece en la última fase`);
   }
   const { PARTES, OSOS, osos } = await import('../app/static/arte-osos.js');

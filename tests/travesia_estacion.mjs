@@ -35,7 +35,7 @@ try{
       const volver=async()=>{
         await p.click('#pu-cerrar');
         await p.waitForFunction(()=>!document.querySelector('#montana[data-tren-plaza]'));
-        await p.waitForSelector('#pu-paisaje svg',{state:'detached'});
+        await p.waitForSelector('#pu-paisaje .pu-calle',{state:'detached'});
       };
       const fin=async()=>plaza.evaluate(e=>{
         for(const a of e.getAnimations({subtree:true}))if(a.effect.getTiming().iterations===1)a.finish();
@@ -81,10 +81,11 @@ try{
       }
       await fin();
       const libres=await plaza.evaluate(el=>{
-        const v=el.querySelector('.pu-maquinista').getBoundingClientRect();
-        return [...el.querySelectorAll('.caminata .andar')].every(oso=>{
+        // (494) Cada uno es una foto recortada con su sombra: de él importa la cara, en los dos tercios de arriba.
+        const v=el.querySelector('.pu-maquinista').getBoundingClientRect(), cara=v.top+v.height*.66, familia=[...el.querySelectorAll('.caminata .pu-saluda')];
+        return familia.length===3 && familia.every(oso=>{
           const r=oso.getBoundingClientRect();
-          return r.top>v.bottom || r.left>v.right || r.right<v.left;
+          return r.top>cara || r.left>v.right || r.right<v.left;
         });
       });
       assert.ok(libres,'se ve al maquinista al saludar');

@@ -39,7 +39,7 @@ try {
       await p.click('#pu-luces');
       await p.waitForSelector('#montana[data-plaza="si"]',{state:'attached'});
       await p.click('#pu-cerrar');
-      await p.waitForSelector('#pu-paisaje svg',{state:'detached'});
+      await p.waitForSelector('#pu-paisaje .pu-calle',{state:'detached'});
       assert.equal(await p.locator('#montana').getAttribute('data-plaza'),'si');
       await p.click('#m-pueblo');
       await luces('todas');

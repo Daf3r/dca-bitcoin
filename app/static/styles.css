@@ -2355,9 +2355,9 @@ html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transf
   color:#fff5d1; cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent;
   filter:drop-shadow(0 2px 1px #16273661);
 }
-#m-parada svg { display:block; width:64px; height:43px; margin-bottom:-5px; }
+#m-parada .ru-lugar { display:block; width:60px; height:43px; margin-bottom:-4px; border-radius:9px; box-shadow:inset 0 0 0 1.5px #ffc271; background-size:cover; background-position:50% 76%; }
 #m-parada[data-corto] { height:48px; }
-#m-parada[data-corto] svg { width:45px; height:30px; }
+#m-parada[data-corto] .ru-lugar { width:43px; height:30px; }
 #m-parada b {
   width:100%; margin-bottom:4px; font:780 13px/20px var(--sans); letter-spacing:-.025em; white-space:nowrap;
   border-block:1.5px solid #ffc271; padding:0 6px 0 12px;
@@ -6516,10 +6516,6 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 #red[data-luz=dia] .re-luna, #red[data-luz=ocre] .re-luna, #red[data-luz=noche] .re-sol { display:none; }
 .re-sol { fill:#fffbe6; }
 #red[data-luz=ocre] .re-sol { fill:#ffd98c; }
-#pu-fase .astro { fill:#fff4d9; }
-#pu-fase .luna-sombra { fill:#aac6ff; opacity:.23; }
-#pu-fase .luna-mares { fill:#2e4c76; opacity:.22; }
-#pu-fase .luna-limbo { stroke:#2e4c76; }
 #red .rr-pista { stroke:var(--aro-pista); }
 #red .rr-onda { stroke:var(--bronce); }
 #red .red-heroe-t { position:relative; width:fit-content; max-width:calc(100% - clamp(62px,21cqi,84px) - 18px); padding:12px 0 calc(6.1 * var(--m) + 6px) 14px; }
@@ -8799,7 +8795,12 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
 #ru-destino option { font-size: 1rem; }
 #ru-paisaje { position: relative; aspect-ratio: 1000 / 460; border-radius: 17px 17px 0 0; overflow: hidden; }
 #ru-paisaje > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-#ru-paisaje > .ru-medallon { inset: 20% auto auto 72.4%; width: 9.7%; height: auto; aspect-ratio: 1; border-radius: 50%; background-position: 50% 70%; transform: translate(-50%, -50%); }
+#ru-paisaje { container-type: inline-size; }
+#ru-paisaje > .ru-medallon { inset: 20% auto auto 72.4%; width: 9.9%; height: auto; aspect-ratio: 1; border-radius: 50%; background-position: 50% 70%; transform: translate(-50%, -50%); box-shadow: 0 0 0 .3cqw #e8a13c, 0 0 0 .9cqw #fff6df, 0 .5cqw 1.4cqw .7cqw #0b2b3870; }
+/* 494 · Unos puntos llevan de la cumbre a lo que espera; la medalla dice por dónde va el libro. */
+#ru-paisaje > .ru-espera { inset: 10.6% auto auto 60.4%; width: 6.6%; height: 8%; border-top: max(2px, .34cqw) dotted #fff3cf; border-radius: 50%; clip-path: inset(-4px 0 58% 0); }
+#ru-paisaje > .ru-pos { inset: auto; width: 5.4%; height: auto; aspect-ratio: 1; margin: -2.7% 0 0 -2.7%; }
+.ru-yo { position: absolute; inset: 0; background: url("/foto-ruta-medalla.webp") center / 100% no-repeat; filter: drop-shadow(0 0 .7cqw #fff0c0c0) drop-shadow(0 .3cqw .3cqw #0b2b3890); }
 .ru-avance {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px;
   padding: 10px 16px; border-radius: 0 0 17px 17px; font: 570 .92rem/1.3 var(--sans); color: #fffbec;
@@ -8856,7 +8857,6 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
 @media (max-height: 480px) {
   #d-ruta { max-height: 100dvh; max-width: 100%; width: 100%; border-radius: 0; }
 }
-@keyframes ru-izar { 50% { transform: scaleX(.89) skewY(4deg); } }
 
 /* 254 · El vestuario se dibuja solo al abrir. Siete muestras quietas
    y un único guía en el muelle, con el cielo y las fiestas del valle. */
@@ -9050,9 +9050,6 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
   #ru-plan .ru-fraccion { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 10px; }
   #ru-modos, #ru-proximas { margin-top:7px; }
 }
-.pa-fiesta { display:none; }
-html[data-navidad] .pa-fiesta { display:inline; }
-html[data-cielo="noche"] .pa-haz { fill:#fff9c1; }
 @media(hover:hover) {
   #ru-comparar button:hover { border-color:var(--txt); }
   #ru-atajos button:enabled:hover { border-color:currentColor; }
@@ -9134,16 +9131,12 @@ html[data-cielo="noche"] .pa-haz { fill:#fff9c1; }
 #cm-pareja .cm-vista { border-bottom:2px solid var(--cm-luz); }
 #cm-pareja .cm-ficha { background:radial-gradient(ellipse at 90% 4%,color-mix(in srgb,var(--cm-luz) 12%,transparent),transparent 56%); }
 .cm-vista { width: 100%; overflow: hidden; border-radius: 18px 18px 0 0; }
-.cm-personal { background: linear-gradient(#242759, #895892 32%, #ff9d78 62%); }
-.cm-familia { background: linear-gradient(#45bdd8, #bee7d1 47%, #ffe193 71%); }
-.cm-lamina { display: block; width: 100%; }
-.cm-lamina .oso-bufanda { display: none; }
 .cm-ficha { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 16px; }
 .cm-clase { text-transform: uppercase; font-size: .78rem; font-weight: 700; color: var(--tinta-oro); letter-spacing: .06em; }
 #cm-cumbres h3 { font: 650 1.38rem/1.18 var(--serif); margin: 5px 0 9px; }
 #cm-cumbres .cm-saldo { font-size: .94rem; line-height: 1.38; font-weight: 575; margin: 0; font-variant-numeric: tabular-nums; }
 .cm-progreso { height: 8px; width: 100%; background: var(--s3); margin: 12px 0; border-radius: 12px; overflow: hidden; }
-.cm-progreso i { display: block; height: 100%; background: var(--naranja); border-radius: inherit; }
+.cm-progreso > i { display: block; height: 100%; background: var(--naranja); border-radius: inherit; }
 #cm-cumbres .cm-obra, #cm-cumbres .cm-nota { color: var(--txt2); font-size: .9rem; line-height: 1.45; margin: 0; }
 #cm-cumbres .cm-nota { margin: 16px 2px 0; }
 #cm-aviso:not(:empty) { margin-bottom: 12px; color: var(--txt); }
@@ -9182,14 +9175,14 @@ html[data-efectos] .cm-botones .secundario { transition-property: transform, box
   border:1px solid var(--s3); pointer-events:none;
 }
 #cm-banderas span { gap:4px; padding:7px 0; border-radius:12px; }
-#cm-banderas svg { width:min(44px,80%); }
+#cm-banderas .cm-pano { width:min(52px,84%); }
 #cm-banderas input:checked + span { text-decoration:underline; text-underline-offset:3px; }
 :is(#cm-lugares,#cm-banderas) input:focus-visible + span { outline:3px solid var(--txt); outline-offset:2px; }
 #cm-lugares span {
   gap:5px; padding:3px 3px 7px;
   border-radius:14px; min-height:var(--toque);
 }
-#cm-lugares span svg { width:100%; height:auto; border-radius:11px 11px 5px 5px; }
+#cm-lugares .cm-postal { width:100%; border-radius:11px 11px 5px 5px; }
 :is(#cm-lugares,#cm-banderas) input:checked + span {
   background:var(--amanecer); color:#152f39; box-shadow:var(--metal);
   border-color:var(--lumbre);
@@ -9205,21 +9198,12 @@ html[data-efectos] .cm-botones .secundario { transition-property: transform, box
 #cm-error { color: var(--txt); border-left: 3px solid var(--naranja); padding-left: 9px; }
 #ru-rango { overflow-wrap: anywhere; }
 #ru-destino { text-overflow: ellipsis; }
-.cm-confeti { opacity: 0; }
-.cm-vista[data-fiesta] .cm-confeti { opacity: 1; }
-.cm-izar { transform-origin: 0 5px; }
-.cm-hito { transform-origin: 346px 145px; }
 @media (max-width: 380px) { .cm-menu button { font-size: .86rem; } }
 @media (hover:hover) { .cm-botones button:hover { filter: brightness(1.12); } }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"] .cm-vista[data-visible] .cm-izar { animation: ru-izar 2.6s ease-in-out infinite; }
-  html[data-efectos="todos"] .cm-vista[data-visible] .cm-luz { animation: po-luz 3.4s ease-in-out infinite alternate; }
-  html[data-efectos="todos"] .cm-vista[data-visible] .cm-brisa { animation: po-cielo 22s ease-in-out infinite alternate; }
   html:not([data-efectos="ninguno"]) .cm-vista[data-fiesta] .cm-hito { animation: cm-alzar 1.25s var(--t-suave) both; }
-  html:not([data-efectos="ninguno"]) .cm-vista[data-fiesta] .cm-confeti { animation: cm-lluvia 2s ease-in-out .3s 2 both; }
 }
 @keyframes cm-alzar { 0% { transform: scale(.1); } 65% { transform: scale(1.14); } 100% { transform: none; } }
-@keyframes cm-lluvia { 0% { opacity: 0; transform: translateY(-48px); } 38% { opacity: 1; } 100% { opacity: 0; transform: translateY(80px); } }
 
 .dc-trazo {
   width: 21px; height: 21px; fill: none; flex: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round;
@@ -9838,160 +9822,11 @@ html[data-tv] #m-pueblo { display: none; }
 #pu-nota { margin-top: 4px; font-size: .86rem; }
 #pu-paisaje {
   position: relative;
-  --pu-cielo: #57c3d9; --pu-fondo: #ffeeb9; --pu-lejos: #7cae9e; --pu-monte: #478282; --pu-roca: #76b59a;
-  --pu-ventana: #24465a; --pu-verde: #72a652; --pu-plaza: #e5b378; --pu-tierra: #d29760;
   border-radius: 18px; overflow: hidden; background: var(--s2); isolation: isolate;
-}
-#pu-paisaje > svg { width: 100%; display: block; }
-.pu-estrella, .pu-farol { display: none; }
-.pu-nubes { opacity: .76; }
-html:is([data-cielo="amanecer"],[data-cielo="atardecer"]) #pu-paisaje {
-  --pu-cielo: #bb84a7; --pu-fondo: #ffd982; --pu-ventana: #ffda82; --pu-lejos: #b68985; --pu-monte: #6b6686; --pu-roca: #ad7693;
-}
-html[data-cielo="noche"] #pu-paisaje {
-  --pu-cielo: #1a2646; --pu-fondo: #58638a; --pu-ventana: #ffcf81; --pu-lejos: #344666; --pu-monte: #19354a; --pu-roca: #3e5d77;
-  --pu-verde: #174d49; --pu-plaza: #7d6264; --pu-tierra: #554451;
-}
-html[data-cielo="noche"] .pu-estrella, html:is([data-cielo="noche"],[data-cielo="atardecer"]) .pu-farol { display: inline; }
-html[data-cielo="noche"] .pu-nubes { opacity: .22; }
-.pu-sombra, .pu-fugaz, .pu-cerco, html[data-cielo="noche"] .pu-sol { display:none; }
-html[data-cielo="noche"] .pu-sombra, html[data-cerco] .pu-cerco { display:inline; }
-.pu-aureola { opacity:.56; }
-html[data-luna-llena] .pu-aureola { opacity:.93; }
-html[data-eclipse] .pu-aureola { opacity:.26; }
-html[data-eclipse] #pu-fase .astro { fill:#ef9968; }
-/* El rastro corto queda también en la vista quieta. Con todos los
-   efectos pasan dos estrellas por turnos, detrás de la sierra. */
-#pu-paisaje[data-geminidas] .pu-fugaz { display:inline; transform:translateX(26px); }
-#pu-paisaje[data-geminidas] .pu-tardia { display:none; }
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) #d-pueblo[open] #pu-paisaje[data-geminidas] .pu-fugaz {
-    display:inline; opacity:0;
-    animation:pu-fugaz 8.6s ease-out 1.2s infinite;
-  }
-  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) #d-pueblo[open] #pu-paisaje[data-geminidas] .pu-tardia { animation-delay:5.9s; }
-}
-@keyframes pu-fugaz {
-  0% { opacity:0; transform:translateX(0); }
-  3% { opacity:1; }
-  8% { opacity:.95; }
-  13%,100% { opacity:0; transform:translateX(88px); }
 }
 @media (prefers-reduced-motion: reduce) {
   #d-pueblo, #d-pueblo::backdrop, #d-pueblo * { animation: none !important; transition: none !important; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"] #d-pueblo[open] .pu-aspas { animation: pu-giro 21s linear infinite; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-cola { transform-origin: 7px -5px; animation: pu-cariño 1.25s ease-in-out infinite alternate; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-fuente { animation: pu-agua 1.6s ease-in-out infinite alternate; transform-origin: 106px 156px; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-chorro { animation: pu-gota .94s ease-in-out infinite; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-vapor { animation: pu-humo 3.6s ease-out infinite; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-campana { transform-box: fill-box; transform-origin: center top; animation: pu-toque 12s ease-in-out infinite; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-nubes { animation: pu-nube 32s ease-in-out -14s infinite alternate; }
-  html[data-efectos="todos"]:not([data-ligero]) #d-pueblo[open] .pu-copa { animation: brisa-comun 11s ease-in-out infinite; }
-}
-/* 235 · Navidad a pie de calle. La decoración se conserva con la luz
-   apagada. Los destellos comparten el control de la campana. */
-.pu-destello { display:none; }
-#pu-paisaje[data-luces="si"] .pu-destello,
-html:is([data-cielo="amanecer"],[data-cielo="atardecer"],[data-cielo="noche"]) #pu-paisaje:not([data-luces]) .pu-destello { display:inline; }
-html[data-cielo="noche"] #pu-paisaje > svg[data-fiesta] .pu-sombra { opacity:.17; }
-#pu-paisaje[data-luces="no"] .pu-bombillas { stroke:#ebba60; }
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) #d-pueblo[open] {
-    & .pu-pino .pu-destello { animation:pu-guia 3.6s ease-in-out infinite alternate; }
-    & .pu-pino .pu-destello:is(circle) { animation-delay:-2.4s; }
-    & .pu-madera { animation:pu-madera 8.8s ease-in-out infinite; }
-  }
-}
-@keyframes pu-guia { 0%,15% { opacity:.31; } 75%,100% { opacity:.78; } }
-@keyframes pu-madera {
-  0%,20%,100% { transform:translateX(-8px); }
-  44%,66% { transform:translateX(7px); }
-}
-/* 233 · Acciones de los vecinos. Los puntos de apoyo son locales al
-   cuerpo (nuca, codo, muñeca), en unidades del dibujo. */
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"]:not([data-ligero],[data-discreto]) #d-pueblo[open] .pu-oficio {
-    & .pu-cabeza { transform-origin:0 -24px; animation:pu-asiente 6.8s ease-in-out infinite; }
-    & .pu-redoble { transform-origin:-16px -18px; animation:pu-redoble 1.6s ease-in-out infinite; }
-    & .pu-contra { animation-delay:-.2s; }
-    & .pu-rasgueo { transform-origin:16px -20px; animation:pu-rasgueo 2.4s ease-in-out infinite; }
-    & .pu-carta { transform-origin:-11px -16px; animation:pu-carta 6s ease-in-out infinite; }
-    & .pu-riega { transform-origin:-6px -15px; animation:pu-riega 4.4s ease-in-out infinite; }
-    & .pu-gotas { animation:pu-gotas 4.4s ease-in infinite; }
-    & .pu-pompas { animation:pu-pompas 5.2s ease-out infinite; }
-    & .pu-espatula { transform-origin:20px -11px; animation:pu-espatula 4.6s ease-in-out infinite; }
-    & .pu-pupusa { animation:pu-vuelta 4.6s linear infinite; }
-    & .pu-mango { transform-origin:12px -14px; animation:pu-mango 4.9s ease-in-out infinite; }
-  }
-}
-@keyframes pu-asiente {
-  0%,28%,66%,100% { transform:rotate(0); }
-  13% { transform:rotate(5deg) translateY(1px); }
-  47% { transform:rotate(-4deg); }
-}
-@keyframes pu-redoble {
-  0%,24%,49%,73%,100% { transform:rotate(0); }
-  12%,37%,62% { transform:rotate(-30deg); }
-  83% { transform:rotate(-16deg); }
-}
-@keyframes pu-rasgueo {
-  0%,24%,50%,100% { transform:rotate(-26deg); }
-  13%,39%,67%,88% { transform:rotate(24deg); }
-  79% { transform:rotate(-14deg); }
-}
-@keyframes pu-carta {
-  0%,18%,84%,100% { transform:translate(0,0); }
-  37%,65% { transform:translate(-4px,-7px) rotate(18deg); }
-  51% { transform:translate(-4px,-8px) rotate(9deg); }
-}
-@keyframes pu-riega {
-  0%,15%,93%,100% { transform:rotate(-7deg); }
-  36%,70% { transform:rotate(-31deg); }
-}
-@keyframes pu-gotas {
-  0%,24%,36%,49%,62%,75%,100% { transform:translate(1px,9px); opacity:0; }
-  25%,38%,51%,64% { transform:translate(1px,9px); opacity:1; }
-  35%,48%,61%,74% { transform:translate(-6px,17px); opacity:.15; }
-}
-@keyframes pu-pompas {
-  0%,92%,100% { transform:translate(-6px,4px) scale(.8); opacity:0; }
-  15% { opacity:.91; }
-  54% { transform:translate(13px,-24px); opacity:.78; }
-  87% { transform:translate(8px,-54px) scale(1.1); opacity:0; }
-}
-@keyframes pu-espatula {
-  0%,8%,34%,50%,75%,100% { transform:rotate(0); }
-  14% { transform:rotate(-7deg); }
-  19%,60% { transform:rotate(22deg); }
-  27%,70% { transform:rotate(7deg); }
-}
-@keyframes pu-vuelta {
-  0%,8% { transform:translate(0,0) rotate(0); }
-  14% { transform:translate(0,2px) rotate(-7deg); }
-  19% { transform:translate(-4px,-11px) rotate(28deg); }
-  23% { transform:translate(-7px,-15px) rotate(94deg); }
-  25% { transform:translate(-8px,-15.5px) rotate(125deg); }
-  28% { transform:translate(-6px,-13px) rotate(166deg); }
-  33% { transform:translate(0,0) rotate(180deg); }
-  55% { transform:translate(0,0) rotate(180deg); }
-  60% { transform:translate(-4px,-11px) rotate(152deg); }
-  65% { transform:translate(-8px,-15.5px) rotate(81deg); }
-  69% { transform:translate(-6px,-13px) rotate(31deg); }
-  74%,100% { transform:translate(0,0) rotate(0); }
-}
-@keyframes pu-mango {
-  0%,20%,80%,100% { transform:rotate(10deg); }
-  39%,55% { transform:translateY(-3px) rotate(-28deg); }
-}
-@keyframes pu-giro { to { transform: rotate(360deg); } }
-@keyframes pu-cariño { from { transform: rotate(-14deg); } to { transform: rotate(24deg); } }
-@keyframes pu-agua { to { transform: scaleY(.83); } }
-@keyframes pu-gota { 0%,100% { opacity: 0; } 45% { opacity: 1; transform: translateY(-5px); } }
-@keyframes pu-nube { to { transform: translateX(75px); } }
-@keyframes pu-humo { from { opacity: 0; } 20% { opacity: .92; } to { opacity: 0; transform: translate(5px,-12px); } }
-@keyframes pu-toque { 3%,9% { transform: rotate(-25deg); } 6%,12% { transform: rotate(24deg); } 15%,100% { transform: rotate(0); } }
 @media (max-width: 490px) {
   #pu-contenido { padding: 10px 12px 16px; }
   #pu-menu button { font-size: .82rem; padding: 4px; }
@@ -10323,15 +10158,6 @@ html[data-cohetes] .agua-cohetes { display: inline; }
   #ca-meses { margin-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"]:not([data-ligero]) .pu-fiesta .ca-rueda { animation: ca-vuelta 30s linear infinite; }
-  html[data-efectos="todos"]:not([data-ligero]) .pu-fiesta .ca-cabina { animation: ca-vuelta 30s linear infinite reverse; }
-  html[data-efectos="todos"]:not([data-ligero]) .pu-fiesta :is(.ca-tela,.ca-pinata) {
-    transform-box: fill-box; transform-origin: 50% top; animation: ca-mecer 4s ease-in-out infinite alternate;
-  }
-  html[data-efectos="todos"]:not([data-ligero]) .pu-fiesta .ca-llama {
-    transform-box: fill-box; transform-origin: 50% bottom; animation: ca-vela 2.6s ease-in-out infinite alternate;
-  }
-  html[data-efectos="todos"]:not([data-ligero]) .pu-fiesta .ca-fuego { animation: ca-flor 4.8s ease-out infinite; }
   html[data-efectos="todos"][data-cohetes]:not([data-ligero],[data-tv]) .agua-cohetes path { animation: ca-onda 2.3s ease-in-out infinite alternate; }
   html[data-efectos="todos"][data-cohetes] .agua-cohetes path:nth-child(2) { animation-delay: -1.8s; }
 }
@@ -11296,25 +11122,10 @@ html[data-sala="album"]:not([data-sala-pieza]) #tvm-cuenta {
 }
 @media (hover: hover) { .ub-revisar:hover strong { text-decoration: underline; text-underline-offset: 3px; } }
 
-/* 94 · La familia camina. El traslado es común a pie y sombra, el
-   balanceo es del cuerpo y la pisada libre alterna con la de apoyo. */
-.caminata .andar { --paso: .68s; --vaiven: 3deg; --hola: 14deg; --vuelta: 2; }
-.caminata .andar-chico { --paso: .43s; --vaiven: -7deg; --hola: 23deg; --vuelta: 4; }
-.caminata .andar-mameluco { --paso: .57s; --vaiven: -4deg; --hola: 10deg; --vuelta: 3; }
-.caminata :is(.oso,.tr-pie-i,.tr-pie-d) { transform-box: fill-box; transform-origin: center bottom; }
-.caminata .oso-oreja { transform-box: fill-box; transform-origin: center 83%; }
+/* 94 · Los de la cumbre estiran los brazos al saltar. */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"] .caminata .andar { animation: juntos-llegan 1.7s ease-out both; }
-  html[data-efectos="todos"] .caminata .oso { animation: juntos-cadera var(--paso) ease-in-out var(--vuelta); }
-  html[data-efectos="todos"] .caminata .tr-pie-i { animation: juntos-piso var(--paso) ease-in-out var(--vuelta); }
-  html[data-efectos="todos"] .caminata .tr-pie-d { animation: juntos-piso var(--paso) ease-in-out var(--vuelta) reverse; }
-  html[data-efectos="todos"] .caminata .oso-saluda { animation: juntos-hola var(--paso) ease-in-out 1.7s var(--vuelta); }
-  html[data-efectos="todos"] .caminata .oso-oreja-d { animation: po-escucha 2.4s ease-in-out 1.45s; }
   html[data-efectos="todos"] .osos.salta:not([data-sin-estirar]) .oso-brazos { display:inline; transform-box:fill-box; transform-origin:center bottom; animation: juntos-hola .59s .2s ease-in-out 2; --hola: 9deg; }
 }
-@keyframes juntos-llegan { from { translate: -7px 0; } to { translate: 0 0; } }
-@keyframes juntos-cadera { 25% { rotate: var(--vaiven); } 75% { rotate: calc(-1 * var(--vaiven)); } }
-@keyframes juntos-piso { 0%,49%,100% { transform:none; } 74% { transform:translate(.65px,-1.3px) rotate(14deg); } }
 @keyframes juntos-hola { 25% { rotate: var(--hola); } 75% { rotate: calc(-.57 * var(--hola)); } }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -11334,77 +11145,6 @@ html[data-cielo="noche"] .nevero { fill:color-mix(in oklab,var(--nieve) 78%,#87c
    queda delante de ambos, así que se deja ver la falda bajo la capa. */
 #montana[data-motor="pixi"] .v-mar:not(.v-mar-pueblo) { opacity: calc(var(--v-mar, 0) * .3); }
 #montana[data-motor="pixi"] .niebla { opacity:.28; }
-
-/* 222 · La aguja y el brazo giran sobre sus ejes locales. La biela
-   completa sus vueltas al frenar, después descansa con el maquinista. */
-.pu-horaria { transform:rotate(var(--pu-hora,0deg)); }
-.pu-minutero { transform:rotate(var(--pu-minuto,0deg)); }
-.pu-faro, .pu-soplo { opacity:0; }
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos] #d-pueblo[open] .pu-soplo { animation:pu-chimenea 1.85s ease-out calc(2s + var(--pu-espera,0s)) both; }
-  html[data-efectos=todos] #d-pueblo[open] .pu-faro { animation:pu-linterna 2.1s ease-out calc(1s + var(--pu-espera,0s)); }
-  html[data-efectos=todos] #d-pueblo[open] .pu-senal { animation:pu-brazo .8s ease-in-out calc(2.65s + var(--pu-espera,0s)) backwards; }
-  html[data-efectos=todos] #d-pueblo[open] .pu-biela { animation:pu-acople .42s linear var(--pu-espera,0s) 7; }
-}
-@keyframes pu-chimenea {
-  from { opacity:0; transform:translate(15px,2px) scale(.88); }
-  26% { opacity:.84; }
-  to { opacity:0; transform:translate(-28px,-17px) scale(1.12); }
-}
-@keyframes pu-linterna { 30%,70% { opacity:.56; } }
-@keyframes pu-brazo { 0% { transform:rotate(42deg); } 70% { transform:rotate(-5deg); } }
-@keyframes pu-acople {
-  0%,100% { transform:translate(0,-1.6px); }
-  25% { transform:translate(1.6px,0); }
-  50% { transform:translate(0,1.6px); }
-  75% { transform:translate(-1.6px,0); }
-}
-
-/* 96 · El horno y la parada del tren. Los finales son también las
-   escenas estáticas, con el pan entregado y el grupo bajo techo. */
-#pu-paisaje :is(.pu-pan,.pu-entrega) { --oso-pelo:#fff5df; --monte:#6f6070; --monte-sombra:#422f40; --v-blanco:88%; --v-luz:68%; --vo-rojo:#cf4736; --vo-palma:#df9653; }
-.pu-pan:not([data-reparto="horno"]) .pu-llama { opacity:.22; }
-.pu-pan[data-reparto="reparto"] .pu-bici { translate:196px 0; }
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"] #d-pueblo[open] .pu-pan[data-reparto="reparto"] .pu-bici { animation: pu-camino 6s ease-in-out both; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-entrega { animation: pu-reparto 2.2s ease-out both; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-canasta { animation: pu-dejar 2.9s ease-out both; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-vagon { animation: pu-estacion 4.8s cubic-bezier(.16,.35,.28,1) var(--pu-espera,0s) both; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-alero { animation: pu-escampa 2.2s .8s ease-in-out both; }
-}
-/* 217 · Desde la ventanilla. Primero frena el tren y después la familia
-   contesta por turnos. El mismo paseo en el resto del libro conserva su ritmo. */
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos] #d-pueblo[open] .pu-viajero {
-    transform-box:fill-box; transform-origin:center bottom;
-    animation:pu-asoma 1.2s calc(var(--asoma,3s) + var(--pu-espera,0s)) ease-in-out;
-  }
-  .pu-vecino { --asoma:3.22s; }
-  .pu-maquinista { --asoma:3.42s; }
-  html[data-efectos=todos] #d-pueblo[open] .pu-manita {
-    transform-box:fill-box; transform-origin:30% bottom;
-    animation:pu-saludo 1.35s calc(3.15s + var(--pu-espera,0s)) ease-in-out;
-  }
-  #d-pueblo .andar-chico { --respuesta:3.6s; }
-  #d-pueblo .andar-mameluco { --respuesta:3.83s; }
-  html[data-efectos=todos] #d-pueblo[open] .pu-linea ~ g .caminata .oso-saluda {
-    animation:juntos-hola var(--paso) ease-in-out 1.7s var(--vuelta),pu-responde .86s ease-in-out calc(var(--respuesta,4.05s) + var(--pu-espera,0s));
-  }
-}
-@keyframes pu-asoma { 36% { translate:0 -1.8px; rotate:9deg; } 72% { translate:0 -.65px; rotate:-4deg; } }
-@keyframes pu-saludo { 22%,62% { translate:0 -2px; rotate:28deg; } 42%,82% { translate:0 -2px; rotate:-22deg; } }
-@keyframes pu-responde { 24%,71% { rotate:-22deg; } 47% { rotate:var(--hola); } }
-@keyframes pu-camino { 0%,13% { translate:0 0; } 55% { translate:95px 9px; } 100% { translate:196px 0; } }
-@keyframes pu-dejar { 0%,70% { translate:-14px -10px; opacity:0; } 100% { translate:0 0; opacity:1; } }
-/* El panadero rodea el puesto en primer plano y frena junto a la familia. */
-.pu-fiesta + g .pu-entrega { --pu-entrada:23px; --pu-curva:20px; }
-@keyframes pu-reparto {
-  from { translate:-108px var(--pu-entrada,12px); }
-  43% { translate:-44px var(--pu-curva,5px); }
-  to { translate:0 0; }
-}
-@keyframes pu-estacion { from { translate:-298px 0; } to { translate:0 0; } }
-@keyframes pu-escampa { 0% { translate:-46px 0; } 50% { translate:-23px 7px; } 100% { translate:0 0; } }
 
 /* 97 · Un vuelo sustituye al anillo. Las dos siluetas nadan en un
    único trazo con los mismos comandos a ambos lados del encuentro. */
@@ -11434,8 +11174,6 @@ html:is([data-suelo="saltos"],[data-suelo="charcos"]) #montana .v-teja {
 html:is([data-suelo="saltos"],[data-suelo="charcos"]) #montana .v-techo-l {
   fill:color-mix(in oklab, var(--v-teja) 58%,var(--monte-sombra));
 }
-html:is([data-suelo="saltos"],[data-suelo="charcos"]) #pu-paisaje .pu-rocio { opacity:.7; }
-.pu-rocio { opacity:0; }
 html[data-suelo="charcos"] #montana .niebla { opacity:.63; translate:0 7%; }
 html[data-suelo="charcos"] #montana[data-motor="pixi"] .niebla { opacity:.41; }
 html[data-suelo="charcos"] #montana .v-ribazo-sol { fill:var(--nieve); opacity:.52; }
@@ -11455,7 +11193,6 @@ html[data-suelo="charcos"] #montana .v-ribazo-sol { fill:var(--nieve); opacity:.
 :is(html[data-escena-fuera],.escena[data-desliza],.pe-montana[data-corre]) #montana :is(.v-brote,.tu-lluvia,.oso-tu .oso-bufanda,.ribera-reflejo) { animation-play-state:paused !important; }
 
 /* 99 · Huellas conservadas tras una venta */
-.cm-vista[data-fiesta] .cm-guia { display:none; }
 .cm-archivo { width:100%; margin-top:12px; border-block:1px solid var(--s3); }
 .cm-archivo summary { padding-block:13px; color:var(--txt); font-weight:650; cursor:pointer; }
 .cm-archivo label { display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; }
@@ -12850,15 +12587,15 @@ html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { d
   content:""; position:absolute; width:var(--cm-pico); inset:0 auto 0 0; border-radius:inherit;
   background:repeating-linear-gradient(120deg,#4db7a6 0 3px,transparent 3px 6px);
 }
-.cm-progreso i { position:relative; }
-.cm-progreso i::after {
+.cm-progreso > i { position:relative; }
+.cm-progreso > i::after {
   content:""; position:absolute; top:50%; right:0; transform:translate(50%,-50%);
   border-radius:50%; width:12px; height:12px; background:var(--naranja); border:2px solid var(--txt);
   box-shadow:0 0 0 2px var(--s1);
 }
-.cm-progreso span { position:absolute; right:0; bottom:100%; height:22px; width:2px; border-radius:2px; background:var(--txt2); }
-.cm-progreso svg { position:absolute; width:22px; transform:scaleX(-1); right:0; top:-2px; }
-.cm-progreso[data-estado="alcanzada"] i::after { background:var(--sube); }
+.cm-progreso span { position:absolute; right:0; bottom:100%; height:23px; width:2px; border-radius:2px; background:var(--txt2); }
+.cm-progreso .cm-pano { position:absolute; width:27px; transform:scaleX(-1); right:1px; top:-3px; }
+.cm-progreso[data-estado="alcanzada"] > i::after { background:var(--sube); }
 
 /* 188 · Los dos lados del lago comparten el viento de la ribera. */
 .ribera-espejo .lago-espectro {
@@ -13206,34 +12943,12 @@ html[data-discreto] :is(#dh-fondos,#dr-fondos) { display:none; }
 #montana[data-plaza="si"] .v-pueblo :is(.v-ig-ventana,.v-ig-hueco,.v-ig-campana) { fill:#ffe18b; }
 #montana[data-plaza="no"] .v-pueblo .v-farol-luz { display:none; }
 #montana[data-plaza="no"] .v-pueblo :is(.v-ig-ventana,.v-ig-hueco,.v-farol-lampara) { fill:#302b32; }
-#pu-paisaje:is([data-alumbrado="ninguna"],[data-alumbrado="templo"],[data-alumbrado="horno"]) .pu-farol { display:none; }
-#pu-paisaje:is([data-alumbrado="ninguna"],[data-alumbrado="templo"],[data-alumbrado="horno"]) .pu-lampara,
-#pu-paisaje[data-luces="no"] .pu-roseton { fill:#24465a; }
-#pu-paisaje:is([data-alumbrado="iglesia"],[data-alumbrado="faroles"],[data-alumbrado="todas"]) .pu-farol { display:inline; }
-#pu-paisaje:is([data-alumbrado="iglesia"],[data-alumbrado="faroles"],[data-alumbrado="todas"]) .pu-lampara,
-#pu-paisaje[data-luces="si"] .pu-roseton { fill:#ffe099; }
-html #pu-paisaje[data-alumbrado]:not([data-alumbrado="todas"]) { --pu-ventana:#24465a; }
-html #pu-paisaje[data-alumbrado="todas"] { --pu-ventana:#ffdf80; }
 /* 209 · Encender desde la torre. */
 #pu-luces {
-  position:absolute; left:33.5%; top:29.13%; transform:translate(-50%,-50%); width:max(44px,9%); aspect-ratio:1;
+  position:absolute; left:8.09%; top:28.27%; transform:translate(-50%,-50%);
   border:none; border-radius:50%; padding:0; cursor:pointer; background:transparent; touch-action:manipulation;
 }
 #pu-luces:focus-visible { outline:3px solid #112937; box-shadow:0 0 0 6px #fff5bb; }
-#pu-paisaje[data-luces="no"] .pu-guirnalda { display:none; }
-#pu-paisaje[data-luces="si"] .pu-campana { fill:#fff2ac; }
-@media(prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"] #d-pueblo[open] .pu-barquito { animation:pu-navega 6.4s ease-in-out -2s infinite; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-ondas { animation:pu-rizos 3.1s ease-in-out infinite alternate; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-golondrinas { animation:pu-vuelo 21s linear -3s infinite; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-chispas { animation:pu-brillo 6s ease-in-out -1s infinite alternate; }
-  html[data-efectos="todos"] #d-pueblo[open] .pu-guirnalda { animation:pu-encender .52s ease-out; }
-}
-@keyframes pu-navega { 0%,100% { transform:translate(-4px,1px) rotate(-5deg) } 35% { transform:translate(5px,-1px) rotate(4deg) } 62% { transform:translate(11px,1px) rotate(1deg) } }
-@keyframes pu-rizos { from { opacity:.45; transform:translateX(-2px) } to { opacity:1; transform:translateX(3px) } }
-@keyframes pu-vuelo { from { transform:translate(-78px,8px) } 34% { transform:translate(106px,-8px) } 68% { transform:translate(277px,16px) } 93%,to { transform:translate(405px,0) } }
-@keyframes pu-brillo { from { opacity:.32; transform:translate(-3px,2px) } to { opacity:.98; transform:translate(5px,-8px) } }
-@keyframes pu-encender { from { opacity:.05 } to { opacity:1 } }
 
 /* La cámara completa solo se descarga al salir de paseo. */
 #pu-lente {
@@ -13631,20 +13346,8 @@ html[data-ganancia=color] .bm-cuentas [data-signo=negativo] { --bm-tono:var(--ba
   #bp-editor:not([hidden]) { gap:9px; }
 }
 
-/* 292 · El lugar del mapa no se dibuja en la postal que se comparte. */
+/* 292 · El editor mide sus columnas por su propio ancho. */
 #cm-editor { container-type:inline-size; }
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"]:not([data-oculta],[data-discreto]) .cm-vista[data-visible] {
-    & .cm-visor { animation:cm-astro 8s ease-in-out infinite alternate; }
-    & .cm-bote { transform-origin:197px 118px; animation:cm-lago 6s ease-in-out infinite alternate; }
-    & .cm-convoy { animation:cm-tren 12s ease-in-out infinite; }
-    & .cm-vaho { animation:cm-vuelo 3s ease-out infinite; }
-  }
-  @keyframes cm-astro { 0%,32%,100% { transform:none; } 49%,75% { transform:rotate(8deg); } }
-  @keyframes cm-lago { 0% { transform:translate(-9px,2px) rotate(-3deg); } 100% { transform:translate(12px,-1px) rotate(2deg); } }
-  @keyframes cm-tren { 0%,100% { transform:translateX(-10px); } 37%,70% { transform:translateX(11px); } }
-  @keyframes cm-vuelo { 0% { opacity:0; } 35% { opacity:.8; } 100% { transform:translate(-20px,-13px); opacity:0; } }
-}
 
 /* 294 · Sobre de la visita local. Solo categorías, sin cifras. */
 :where(#vueltas):not([hidden]) {
@@ -15458,8 +15161,8 @@ body[data-mant="1"] #dh-iniciar { display:none; }
   border-color:var(--vidrio-medio);
 }
 #ru-t { display:flex; gap:10px; align-items:center; }
-#ru-t .pz { --pz:40px; }
-.ru-aguja { transform-origin:24px 24px; transform:rotate(32deg); }
+.ru-brujula { flex:none; position:relative; width:42px; height:42px; background:url("/foto-ruta-brujula.webp") center / 100% no-repeat; }
+.ru-aguja { position:absolute; inset:0; background:url("/foto-ruta-aguja.webp") center / 100% no-repeat; transform:rotate(32deg); }
 #d-ruta:has(#ru-cumbres[aria-pressed=true]) .ru-aguja { transform:rotate(-12deg); }
 #d-ruta:has(#ru-memoria[aria-pressed=true]) .ru-aguja { transform:rotate(-57deg); }
 #ru-cerrar, #d-ruta .ru-controles button {
@@ -15512,14 +15215,6 @@ body[data-mant="1"] #dh-iniciar { display:none; }
   html[data-efectos="todos"] .ru-aguja { transition:transform .48s cubic-bezier(.22,.75,.3,1.22); }
 }
 
-/* 419 · Los refugios antes y después de elegir lugar. */
-@media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos]:not([data-oculta],[data-ligero],[data-discreto]) .cm-vista[data-visible] {
-    & .cm-humo { animation:cm-humo 5.5s ease-in-out infinite alternate; }
-  }
-}
-@keyframes cm-humo { to { opacity:.42; transform:translate(-5px,-3px); } }
-
 /* 420 · Comparar sin salir del editor. */
 #cm-editor :is(input,button), [data-editar], #cm-cambio { scroll-margin-block:8px; }
 #cm-cambio {
@@ -15536,7 +15231,7 @@ body[data-mant="1"] #dh-iniciar { display:none; }
   padding-right:38px; color:var(--tinta-oro); font-size:.78rem; font-weight:720; letter-spacing:.06em; text-transform:uppercase;
 }
 #cm-versiones dd { margin:2px 0 0; font-variant-numeric:tabular-nums; }
-#cm-versiones :is(svg,.pz) { position:absolute; width:33px; top:5px; right:10px; }
+#cm-versiones .cm-pano { position:absolute; width:36px; top:6px; right:9px; }
 #cm-versiones dd b { display:block; color:var(--txt); font-size:.98rem; }
 #cm-cambio:not([hidden]) ~ #cm-controles button { flex:1 1 13rem; }
 #cm-cambio:not([hidden]) ~ #cm-controles #cm-quitar { flex-basis:100%; }
@@ -17848,5 +17543,293 @@ html[data-efectos="todos"]:not([data-discreto]) .re-lamina > i { animation: re-l
 .dpr-graf { background: linear-gradient(#12314a00 24%, #12314a8c 52%, #0c2a3899), url("foto-llano-noche.webp") 30% 100% / auto 74% repeat-x, var(--dpr-cielo); }
 html[data-tema="claro"] .dpr-graf { background: url("foto-llano-dia.webp") 30% 100% / auto 74% repeat-x, var(--dpr-cielo); }
 .dpr-area { opacity: 0.72; }
+/* 494 · Las cumbres con el valle en 3D: una foto por lugar, por meta y por etapa de la obra (la 5 es la de la fiesta), y la bandera aparte,
+   en el sitio del mástil, que es el mismo en todas. */
+.cm-lamina { position:relative; display:block; width:100%; aspect-ratio:960/505; overflow:hidden; background:#8fb9a8; }
+.cm-personal .cm-lamina { background:#6b4a63; }
+.cm-lamina > .foto, .cm-llegada, .cm-llegada > .foto { position:absolute; inset:0; width:100%; height:100%; background-color:transparent; }
+.cm-pano { display:block; aspect-ratio:352/240; background:url("foto-cumbre-banderas.webp") 0 100%/400% 200% no-repeat; }
+.cm-lamina > .cm-pano { position:absolute; left:73.96%; top:9.1%; width:18.33%; transform-origin:3.4% 50%; }
+.cm-personal .cm-lamina > .cm-pano { background-position-y:0; }
+.cm-pano-luna { background-position-x:33.333%; } .cm-pano-pino { background-position-x:66.667%; } .cm-pano-flor { background-position-x:100%; }
+.cm-postal { display:block; aspect-ratio:288/180; background:url("foto-cumbre-lugares.webp") 0 0/400% 100% no-repeat; }
+.cm-postal-lago { background-position-x:33.333%; } .cm-postal-pinar { background-position-x:66.667%; } .cm-postal-estacion { background-position-x:100%; }
+/* El brillo de la estrella de oro: de siempre, tenue; al celebrar, crece. */
+.cm-hito { position:absolute; left:65.6%; top:39.6%; width:19%; aspect-ratio:1; margin:-9.5% 0 0 -9.5%; opacity:.7; pointer-events:none;
+  background:linear-gradient(90deg,transparent 8%,#fff6c8 50%,transparent 92%) center/100% 2.2% no-repeat, linear-gradient(transparent 8%,#fff6c8 50%,transparent 92%) center/2.2% 100% no-repeat, radial-gradient(circle,#ffeaa3b3,#ffd15e59 32%,transparent 66%); }
+.cm-llegada { opacity:0; transition:opacity .55s ease-out; }
+.cm-llegada[data-lista] { opacity:1; }
+html[data-efectos="ninguno"] .cm-llegada { transition:none; }
+.ru-emblema { display:grid; place-items:center; }
+.ru-emblema .cm-pano { width:72%; }
+/* Las cinco etapas, cada una en su cuarto de la barra. */
+.cm-escala { position:relative; width:calc(100% - 15px); height:1.9rem; margin:-7px 0 9px; padding:0; list-style:none; color:var(--txt2); font:560 .78rem/1.2 var(--sans); }
+.cm-escala li { position:absolute; top:0; left:0; padding-top:12px; white-space:nowrap; }
+.cm-escala li::before { content:""; position:absolute; top:0; left:0; width:7px; height:7px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--txt3); }
+.cm-escala li:not(:first-child,:last-child) { transform:translateX(-50%); }
+.cm-escala li:not(:first-child,:last-child)::before { left:calc(50% - 3.5px); }
+.cm-escala li:nth-child(2) { left:25%; } .cm-escala li:nth-child(3) { left:50%; } .cm-escala li:nth-child(4) { left:75%; }
+.cm-escala li:last-child { left:auto; right:0; } .cm-escala li:last-child::before { left:auto; right:0; }
+.cm-escala li[data-hecha]::before { box-shadow:none; background:var(--naranja); }
+.cm-escala li[data-hecha="aqui"] { color:var(--txt); font-weight:720; }
+.cm-ficha { container-type:inline-size; }
+@container (max-width:18em) { .cm-escala li:not([data-hecha="aqui"]) { font-size:0; } }
+.foto-cumbre-personal-mirador-0 { background-image:url("foto-cumbre-personal-mirador-0.webp"); } .foto-cumbre-personal-mirador-1 { background-image:url("foto-cumbre-personal-mirador-1.webp"); } .foto-cumbre-personal-mirador-2 { background-image:url("foto-cumbre-personal-mirador-2.webp"); }
+.foto-cumbre-personal-mirador-3 { background-image:url("foto-cumbre-personal-mirador-3.webp"); } .foto-cumbre-personal-mirador-4 { background-image:url("foto-cumbre-personal-mirador-4.webp"); } .foto-cumbre-personal-mirador-5 { background-image:url("foto-cumbre-personal-mirador-5.webp"); }
+.foto-cumbre-personal-lago-0 { background-image:url("foto-cumbre-personal-lago-0.webp"); } .foto-cumbre-personal-lago-1 { background-image:url("foto-cumbre-personal-lago-1.webp"); } .foto-cumbre-personal-lago-2 { background-image:url("foto-cumbre-personal-lago-2.webp"); }
+.foto-cumbre-personal-lago-3 { background-image:url("foto-cumbre-personal-lago-3.webp"); } .foto-cumbre-personal-lago-4 { background-image:url("foto-cumbre-personal-lago-4.webp"); } .foto-cumbre-personal-lago-5 { background-image:url("foto-cumbre-personal-lago-5.webp"); }
+.foto-cumbre-personal-pinar-0 { background-image:url("foto-cumbre-personal-pinar-0.webp"); } .foto-cumbre-personal-pinar-1 { background-image:url("foto-cumbre-personal-pinar-1.webp"); } .foto-cumbre-personal-pinar-2 { background-image:url("foto-cumbre-personal-pinar-2.webp"); }
+.foto-cumbre-personal-pinar-3 { background-image:url("foto-cumbre-personal-pinar-3.webp"); } .foto-cumbre-personal-pinar-4 { background-image:url("foto-cumbre-personal-pinar-4.webp"); } .foto-cumbre-personal-pinar-5 { background-image:url("foto-cumbre-personal-pinar-5.webp"); }
+.foto-cumbre-personal-estacion-0 { background-image:url("foto-cumbre-personal-estacion-0.webp"); } .foto-cumbre-personal-estacion-1 { background-image:url("foto-cumbre-personal-estacion-1.webp"); } .foto-cumbre-personal-estacion-2 { background-image:url("foto-cumbre-personal-estacion-2.webp"); }
+.foto-cumbre-personal-estacion-3 { background-image:url("foto-cumbre-personal-estacion-3.webp"); } .foto-cumbre-personal-estacion-4 { background-image:url("foto-cumbre-personal-estacion-4.webp"); } .foto-cumbre-personal-estacion-5 { background-image:url("foto-cumbre-personal-estacion-5.webp"); }
+.foto-cumbre-familia-mirador-0 { background-image:url("foto-cumbre-familia-mirador-0.webp"); } .foto-cumbre-familia-mirador-1 { background-image:url("foto-cumbre-familia-mirador-1.webp"); } .foto-cumbre-familia-mirador-2 { background-image:url("foto-cumbre-familia-mirador-2.webp"); }
+.foto-cumbre-familia-mirador-3 { background-image:url("foto-cumbre-familia-mirador-3.webp"); } .foto-cumbre-familia-mirador-4 { background-image:url("foto-cumbre-familia-mirador-4.webp"); } .foto-cumbre-familia-mirador-5 { background-image:url("foto-cumbre-familia-mirador-5.webp"); }
+.foto-cumbre-familia-lago-0 { background-image:url("foto-cumbre-familia-lago-0.webp"); } .foto-cumbre-familia-lago-1 { background-image:url("foto-cumbre-familia-lago-1.webp"); } .foto-cumbre-familia-lago-2 { background-image:url("foto-cumbre-familia-lago-2.webp"); }
+.foto-cumbre-familia-lago-3 { background-image:url("foto-cumbre-familia-lago-3.webp"); } .foto-cumbre-familia-lago-4 { background-image:url("foto-cumbre-familia-lago-4.webp"); } .foto-cumbre-familia-lago-5 { background-image:url("foto-cumbre-familia-lago-5.webp"); }
+.foto-cumbre-familia-pinar-0 { background-image:url("foto-cumbre-familia-pinar-0.webp"); } .foto-cumbre-familia-pinar-1 { background-image:url("foto-cumbre-familia-pinar-1.webp"); } .foto-cumbre-familia-pinar-2 { background-image:url("foto-cumbre-familia-pinar-2.webp"); }
+.foto-cumbre-familia-pinar-3 { background-image:url("foto-cumbre-familia-pinar-3.webp"); } .foto-cumbre-familia-pinar-4 { background-image:url("foto-cumbre-familia-pinar-4.webp"); } .foto-cumbre-familia-pinar-5 { background-image:url("foto-cumbre-familia-pinar-5.webp"); }
+.foto-cumbre-familia-estacion-0 { background-image:url("foto-cumbre-familia-estacion-0.webp"); } .foto-cumbre-familia-estacion-1 { background-image:url("foto-cumbre-familia-estacion-1.webp"); } .foto-cumbre-familia-estacion-2 { background-image:url("foto-cumbre-familia-estacion-2.webp"); }
+.foto-cumbre-familia-estacion-3 { background-image:url("foto-cumbre-familia-estacion-3.webp"); } .foto-cumbre-familia-estacion-4 { background-image:url("foto-cumbre-familia-estacion-4.webp"); } .foto-cumbre-familia-estacion-5 { background-image:url("foto-cumbre-familia-estacion-5.webp"); }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-efectos="todos"]:not([data-oculta],[data-discreto]) .cm-vista[data-visible] .cm-lamina > .cm-pano { animation:cm-ondea 3.6s ease-in-out infinite; }
+  html[data-efectos="todos"]:not([data-oculta],[data-discreto]) .cm-vista[data-visible]:not([data-fiesta]) .cm-hito { animation:cm-brilla 3.4s ease-in-out infinite alternate; }
+  html[data-efectos="todos"] .cm-vista[data-fiesta] .cm-lamina > .cm-pano { animation-duration:1.3s; }
+}
+@keyframes cm-ondea { 50% { transform:scaleX(.955) skewY(2.6deg); } }
+@keyframes cm-brilla { from { opacity:.4; } to { opacity:.95; } }
+
+/* 494 · El pueblo en fotos del valle en 3D. Cada lugar es una foto de fondo y, encima, las capas de lo que cambia, hechas con la misma cámara
+   (`valle3d/pueblo.mjs` y `capas.py`, que también escribe las reglas `.pu-f-…` con el sitio de cada una). Una capa lleva sus tres luces una
+   debajo de otra; el fondo, una foto por luz. `#pu-paisaje[data-luz]` elige. */
+.pu-calle { position: relative; aspect-ratio: 960 / 552; overflow: hidden; pointer-events: none; }
+.pu-calle i { position: absolute; }
+.pu-calle :is(.pu-j, .pu-fondo, .pu-encendida, .pu-estrella, .pu-chubasco) { position: absolute; inset: 0; }
+.pu-fondo, .pu-encendida { background-size: 100% 100%; }
+.pu-f { background-size: 100% 300%; background-repeat: no-repeat; }
+[data-luz="tarde"] .pu-f { background-position: 0 50%; }
+[data-luz="noche"] .pu-f { background-position: 0 100%; }
+[data-luz="lluvia"] :is(.pu-f, .pu-cartel) { filter: saturate(.84) brightness(.93); }
+[data-luz="noche"][data-luces="no"] :is(.pu-f, .pu-cartel), [data-luz="noche"] .pu-cartel { filter: brightness(.82); }
+[data-luz="dia"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-dia.webp"); } [data-luz="tarde"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-tarde.webp"); } [data-luz="noche"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-noche.webp"); } [data-luz="lluvia"] .pu-fondo-plaza { background-image: url("/foto-pueblo-plaza-lluvia.webp"); }
+[data-luz="dia"] .pu-fondo-plaza-navidad { background-image: url("/foto-pueblo-plaza-navidad-dia.webp"); } [data-luz="tarde"] .pu-fondo-plaza-navidad { background-image: url("/foto-pueblo-plaza-navidad-tarde.webp"); } [data-luz="noche"] .pu-fondo-plaza-navidad { background-image: url("/foto-pueblo-plaza-navidad-noche.webp"); } [data-luz="lluvia"] .pu-fondo-plaza-navidad { background-image: url("/foto-pueblo-plaza-navidad-lluvia.webp"); }
+[data-luz="dia"] .pu-fondo-mercado { background-image: url("/foto-pueblo-mercado-dia.webp"); } [data-luz="tarde"] .pu-fondo-mercado { background-image: url("/foto-pueblo-mercado-tarde.webp"); } [data-luz="noche"] .pu-fondo-mercado { background-image: url("/foto-pueblo-mercado-noche.webp"); } [data-luz="lluvia"] .pu-fondo-mercado { background-image: url("/foto-pueblo-mercado-lluvia.webp"); }
+[data-luz="dia"] .pu-fondo-escuela { background-image: url("/foto-pueblo-escuela-dia.webp"); } [data-luz="tarde"] .pu-fondo-escuela { background-image: url("/foto-pueblo-escuela-tarde.webp"); } [data-luz="noche"] .pu-fondo-escuela { background-image: url("/foto-pueblo-escuela-noche.webp"); } [data-luz="lluvia"] .pu-fondo-escuela { background-image: url("/foto-pueblo-escuela-lluvia.webp"); }
+[data-luz="dia"] .pu-fondo-casa { background-image: url("/foto-pueblo-casa-dia.webp"); } [data-luz="tarde"] .pu-fondo-casa { background-image: url("/foto-pueblo-casa-tarde.webp"); } [data-luz="noche"] .pu-fondo-casa { background-image: url("/foto-pueblo-casa-noche.webp"); } [data-luz="lluvia"] .pu-fondo-casa { background-image: url("/foto-pueblo-casa-lluvia.webp"); }
+[data-luz="dia"] .pu-encendida-plaza { background-image: url("/foto-pueblo-plaza-dia-luces.webp"); } [data-luz="tarde"] .pu-encendida-plaza { background-image: url("/foto-pueblo-plaza-tarde-luces.webp"); } [data-luz="noche"] .pu-encendida-plaza { background-image: url("/foto-pueblo-plaza-noche-luces.webp"); } [data-luz="lluvia"] .pu-encendida-plaza { background-image: url("/foto-pueblo-plaza-lluvia-luces.webp"); }
+[data-luz="dia"] .pu-encendida-plaza-navidad { background-image: url("/foto-pueblo-plaza-navidad-dia-luces.webp"); } [data-luz="tarde"] .pu-encendida-plaza-navidad { background-image: url("/foto-pueblo-plaza-navidad-tarde-luces.webp"); } [data-luz="noche"] .pu-encendida-plaza-navidad { background-image: url("/foto-pueblo-plaza-navidad-noche-luces.webp"); } [data-luz="lluvia"] .pu-encendida-plaza-navidad { background-image: url("/foto-pueblo-plaza-navidad-lluvia-luces.webp"); }
+.pu-f-plaza-agua { left: 23.12%; top: 56.88%; width: 12.4%; height: 16.12%; background-image: url("/foto-pueblo-plaza-agua.webp"); }
+.pu-f-plaza-alero { left: 42.4%; top: 44.02%; width: 57.6%; height: 41.12%; background-image: url("/foto-pueblo-plaza-alero.webp"); }
+.pu-f-plaza-tablon { left: 15.42%; top: 47.64%; width: 44.48%; height: 33.88%; background-image: url("/foto-pueblo-plaza-tablon.webp"); }
+.pu-f-plaza-millon { left: 3.96%; top: 6.7%; width: 41.25%; height: 48.37%; background-image: url("/foto-pueblo-plaza-millon.webp"); }
+.pu-f-plaza-halving { left: 25.42%; top: 1.81%; width: 22.6%; height: 40.4%; background-image: url("/foto-pueblo-plaza-halving.webp"); }
+.pu-f-plaza-mesa { left: 32.19%; top: 70.11%; width: 25.1%; height: 14.13%; background-image: url("/foto-pueblo-plaza-mesa.webp"); }
+.pu-f-plaza-flores { left: 0.73%; top: 66.67%; width: 22.81%; height: 27.9%; background-image: url("/foto-pueblo-plaza-flores.webp"); }
+.pu-f-plaza-pintor { left: 0%; top: 62.32%; width: 31.77%; height: 30.98%; background-image: url("/foto-pueblo-plaza-pintor.webp"); }
+.pu-f-plaza-pompas { left: 0.73%; top: 70.83%; width: 19.79%; height: 23.37%; background-image: url("/foto-pueblo-plaza-pompas.webp"); }
+.pu-f-plaza-burbujas { left: 18.44%; top: 60.69%; width: 12.81%; height: 23.37%; background-image: url("/foto-pueblo-plaza-burbujas.webp"); }
+.pu-f-plaza-banda { left: 0.21%; top: 65.76%; width: 23.85%; height: 31.16%; background-image: url("/foto-pueblo-plaza-banda.webp"); }
+.pu-f-plaza-musica { left: 0%; top: 64.13%; width: 25.52%; height: 30.8%; background-image: url("/foto-pueblo-plaza-musica.webp"); }
+.pu-f-plaza-posada { left: 0%; top: 67.03%; width: 31.98%; height: 27.36%; background-image: url("/foto-pueblo-plaza-posada.webp"); }
+.pu-f-plaza-misa { left: 0%; top: 66.49%; width: 29.48%; height: 28.08%; background-image: url("/foto-pueblo-plaza-misa.webp"); }
+.pu-f-plaza-cena { left: 1.04%; top: 65.04%; width: 25.31%; height: 31.34%; background-image: url("/foto-pueblo-plaza-cena.webp"); }
+.pu-f-plaza-abrazo { left: 0%; top: 67.93%; width: 27.19%; height: 26.09%; background-image: url("/foto-pueblo-plaza-abrazo.webp"); }
+.pu-f-plaza-regalo { left: 1.46%; top: 67.57%; width: 22.4%; height: 27.9%; background-image: url("/foto-pueblo-plaza-regalo.webp"); }
+.pu-f-plaza-reyes { left: 0%; top: 65.58%; width: 36.04%; height: 29.71%; background-image: url("/foto-pueblo-plaza-reyes.webp"); }
+.pu-f-plaza-entrega { left: 12.6%; top: 63.59%; width: 28.96%; height: 32.61%; background-image: url("/foto-pueblo-plaza-entrega.webp"); }
+.pu-f-plaza-bici { left: 18.02%; top: 66.49%; width: 23.12%; height: 20.47%; background-image: url("/foto-pueblo-plaza-bici.webp"); }
+.pu-f-plaza-tren { left: 45.52%; top: 52.54%; width: 54.48%; height: 23.55%; background-image: url("/foto-pueblo-plaza-tren.webp"); }
+.pu-f-plaza-tren-flor { left: 45.52%; top: 52.54%; width: 54.48%; height: 23.55%; background-image: url("/foto-pueblo-plaza-tren-flor.webp"); }
+.pu-f-plaza-tren-cafe { left: 45.52%; top: 52.54%; width: 54.48%; height: 23.55%; background-image: url("/foto-pueblo-plaza-tren-cafe.webp"); }
+.pu-f-plaza-tren-milpa { left: 45.52%; top: 52.54%; width: 54.48%; height: 23.55%; background-image: url("/foto-pueblo-plaza-tren-milpa.webp"); }
+.pu-f-plaza-tren-regalos { left: 45.52%; top: 52.54%; width: 54.48%; height: 23.55%; background-image: url("/foto-pueblo-plaza-tren-regalos.webp"); }
+.pu-f-plaza-ventana { left: 73.54%; top: 56.7%; width: 7.5%; height: 9.78%; background-image: url("/foto-pueblo-plaza-ventana.webp"); }
+.pu-f-plaza-vecino { left: 71.98%; top: 57.25%; width: 15.52%; height: 14.13%; background-image: url("/foto-pueblo-plaza-vecino.webp"); }
+.pu-f-plaza-maquinista { left: 65.73%; top: 55.62%; width: 7.5%; height: 13.77%; background-image: url("/foto-pueblo-plaza-maquinista.webp"); }
+.pu-f-plaza-camisita { left: 34.79%; top: 76.27%; width: 22.4%; height: 22.28%; background-image: url("/foto-pueblo-plaza-camisita.webp"); }
+.pu-f-plaza-guia { left: 42.5%; top: 73.01%; width: 29.38%; height: 25.72%; background-image: url("/foto-pueblo-plaza-guia.webp"); }
+.pu-f-plaza-chiquitin { left: 58.96%; top: 79.35%; width: 23.96%; height: 19.2%; background-image: url("/foto-pueblo-plaza-chiquitin.webp"); }
+.pu-f-plaza-guia-gorro { left: 41.35%; top: 68.12%; width: 30.42%; height: 30.62%; background-image: url("/foto-pueblo-plaza-guia-gorro.webp"); }
+.pu-f-plaza-refugio { left: 10.31%; top: 34.96%; width: 84.38%; height: 60.14%; background-image: url("/foto-pueblo-plaza-refugio.webp"); }
+.pu-f-mercado-comal { left: 0%; top: 45.83%; width: 24.06%; height: 28.26%; background-image: url("/foto-pueblo-mercado-comal.webp"); }
+.pu-f-mercado-fruta { left: 63.54%; top: 46.38%; width: 20.42%; height: 26.09%; background-image: url("/foto-pueblo-mercado-fruta.webp"); }
+.pu-f-mercado-mochila { left: 25.94%; top: 47.83%; width: 32.4%; height: 36.23%; background-image: url("/foto-pueblo-mercado-mochila.webp"); }
+.pu-f-mercado-horno { left: 21.56%; top: 56.52%; width: 17.08%; height: 22.64%; background-image: url("/foto-pueblo-mercado-horno.webp"); }
+.pu-f-mercado-carga { left: 0%; top: 49.64%; width: 23.96%; height: 37.14%; background-image: url("/foto-pueblo-mercado-carga.webp"); }
+.pu-f-mercado-sale { left: 32.4%; top: 51.45%; width: 62.6%; height: 39.13%; background-image: url("/foto-pueblo-mercado-sale.webp"); }
+.pu-f-mercado-navidad { left: 4.58%; top: 36.96%; width: 89.58%; height: 44.38%; background-image: url("/foto-pueblo-mercado-navidad.webp"); }
+.pu-f-mercado-vapor { left: 7.71%; top: 36.78%; width: 36.77%; height: 24.09%; background-image: url("/foto-pueblo-mercado-vapor.webp"); }
+.pu-f-escuela-aspas { left: 66.15%; top: 0.54%; width: 32.29%; height: 56.16%; background-image: url("/foto-pueblo-escuela-aspas.webp"); }
+.pu-f-escuela-lee { left: 24.79%; top: 56.52%; width: 29.69%; height: 29.35%; background-image: url("/foto-pueblo-escuela-lee.webp"); }
+.pu-f-escuela-maestra { left: 6.88%; top: 51.45%; width: 29.9%; height: 32.79%; background-image: url("/foto-pueblo-escuela-maestra.webp"); }
+.pu-f-escuela-cuentos { left: 8.02%; top: 49.82%; width: 28.75%; height: 34.24%; background-image: url("/foto-pueblo-escuela-cuentos.webp"); }
+.pu-f-escuela-banda { left: 7.19%; top: 51.27%; width: 29.9%; height: 34.96%; background-image: url("/foto-pueblo-escuela-banda.webp"); }
+.pu-f-escuela-navidad { left: 4.38%; top: 31.34%; width: 64.27%; height: 39.67%; background-image: url("/foto-pueblo-escuela-navidad.webp"); }
+.pu-f-casa-pared-jade { left: 27.6%; top: 45.11%; width: 45%; height: 28.62%; background-image: url("/foto-pueblo-casa-pared-jade.webp"); }
+.pu-f-casa-pared-coral { left: 27.4%; top: 37.5%; width: 45.21%; height: 36.23%; background-image: url("/foto-pueblo-casa-pared-coral.webp"); }
+.pu-f-casa-pared-lago { left: 27.6%; top: 45.11%; width: 45%; height: 28.62%; background-image: url("/foto-pueblo-casa-pared-lago.webp"); }
+.pu-f-casa-teja-cafe { left: 24.17%; top: 8.7%; width: 51.77%; height: 37.5%; background-image: url("/foto-pueblo-casa-teja-cafe.webp"); }
+.pu-f-casa-teja-pino { left: 24.17%; top: 8.7%; width: 51.77%; height: 37.5%; background-image: url("/foto-pueblo-casa-teja-pino.webp"); }
+.pu-f-casa-flores { left: 0%; top: 69.57%; width: 43.33%; height: 16.85%; background-image: url("/foto-pueblo-casa-flores.webp"); }
+.pu-f-casa-huerto { left: 0%; top: 68.66%; width: 43.12%; height: 18.48%; background-image: url("/foto-pueblo-casa-huerto.webp"); }
+.pu-f-casa-casita-1 { left: 4.9%; top: 32.43%; width: 23.85%; height: 29.71%; background-image: url("/foto-pueblo-casa-casita-1.webp"); }
+.pu-f-casa-casita-2 { left: 72.08%; top: 29.17%; width: 13.44%; height: 30.8%; background-image: url("/foto-pueblo-casa-casita-2.webp"); }
+.pu-f-casa-casita-3 { left: 7.6%; top: 23.91%; width: 23.54%; height: 25.54%; background-image: url("/foto-pueblo-casa-casita-3.webp"); }
+.pu-f-casa-casita-4 { left: 65.21%; top: 15.22%; width: 13.44%; height: 26.99%; background-image: url("/foto-pueblo-casa-casita-4.webp"); }
+.pu-f-casa-casita-5 { left: 74.69%; top: 20.65%; width: 14.69%; height: 35.51%; background-image: url("/foto-pueblo-casa-casita-5.webp"); }
+.pu-f-casa-farolitos { left: 37.19%; top: 40.22%; width: 25.42%; height: 21.74%; background-image: url("/foto-pueblo-casa-farolitos.webp"); }
+.pu-f-casa-gato { left: 45.1%; top: 65.76%; width: 22.4%; height: 20.11%; background-image: url("/foto-pueblo-casa-gato.webp"); }
+.pu-f-casa-perro { left: 45.42%; top: 65.22%; width: 21.15%; height: 20.83%; background-image: url("/foto-pueblo-casa-perro.webp"); }
+.pu-f-casa-guia { left: 48.75%; top: 57.97%; width: 32.29%; height: 30.62%; background-image: url("/foto-pueblo-casa-guia.webp"); }
+.pu-f-casa-correo { left: 6.04%; top: 54.53%; width: 34.17%; height: 36.23%; background-image: url("/foto-pueblo-casa-correo.webp"); }
+.pu-f-casa-riego { left: 13.02%; top: 59.06%; width: 27.29%; height: 34.78%; background-image: url("/foto-pueblo-casa-riego.webp"); }
+.pu-f-casa-navidad { left: 5.73%; top: 40.4%; width: 94.27%; height: 46.56%; background-image: url("/foto-pueblo-casa-navidad.webp"); }
+.pu-f-casa-juguete { left: 71.98%; top: 76.27%; width: 28.02%; height: 15.4%; background-image: url("/foto-pueblo-casa-juguete.webp"); }
+.pu-f-casa-humo { left: 61.25%; top: 0%; width: 4.48%; height: 8.51%; background-image: url("/foto-pueblo-casa-humo.webp"); }
+/* Las luces de la plaza: la iglesia y su campana a un lado, y los faroles, las guirnaldas y las casas al otro. */
+.pu-encendida { display: none; }
+[data-luces="si"] .pu-guirnalda, :is([data-alumbrado="iglesia"], [data-alumbrado="faroles"], [data-alumbrado="todas"]) .pu-farol { display: block; }
+.pu-calle .pu-guirnalda { clip-path: inset(0 69.8% 0 0); }
+.pu-calle .pu-farol { clip-path: inset(0 0 0 30.2%); }
+.pu-campana { left: 8.09%; top: 28.27%; width: min(7%, 42px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, #ffe49ab8, #ffd36a00); opacity: 0; }
+[data-luces="si"] .pu-campana { opacity: 1; }
+/* El reloj de la torre marca la hora de aquí. */
+.pu-reloj { left: 7.66%; top: 39.78%; width: 4.4%; aspect-ratio: 1; translate: -50% -50%; }
+.pu-reloj i { left: 46.5%; bottom: 50%; width: 7%; height: 25%; border-radius: 9px; background: #2b2320; transform-origin: 50% 100%; transform: rotate(var(--pu-hora, 0deg)); }
+.pu-reloj .pu-minutero { left: 47.5%; width: 5%; height: 37%; transform: rotate(var(--pu-minuto, 0deg)); }
+/* La fiesta de hoy, en el tablón. */
+.pu-cartel { left: 41.55%; top: 55.2%; width: 15.1%; height: 17%; background-size: cover; background-position: 50% 40%; box-shadow: 0 0 0 1px #6b3f2566; }
+/* El jardín: las matas que ya brotaron, desde el sendero hacia la cerca. */
+.pu-patio:is(.pu-crece-0, .pu-crece-1) { clip-path: inset(0 0 0 51.7%); }
+.pu-patio:is(.pu-crece-2, .pu-crece-3) { clip-path: inset(0 0 0 27.6%); }
+/* El cielo de hoy: la luna con su fase, las estrellas de la temporada y las que cruzan. */
+.pu-estrella, [data-luz="noche"] .pu-sol, [data-luz="lluvia"] .pu-sol { display: none; }
+[data-luz="noche"] .pu-estrella { display: block; }
+.pu-calle { --cx: 56%; --cy: 8.5%; --luna: 6%; }
+.pu-calle-mercado { --cx: 16%; --cy: 6.4%; --luna: 4.6%; }
+.pu-calle-escuela { --cx: 96.6%; --cy: 5%; --luna: 4.6%; }
+.pu-calle-casa { --cx: 21.5%; --cy: 6.5%; --luna: 4.6%; }
+.pu-calle :is(.pu-luna, .pu-sol) { position: absolute; left: var(--cx); top: var(--cy); width: var(--luna); aspect-ratio: 1; translate: -50% -50%; }
+.pu-calle .pu-sol { width: 26%; border-radius: 50%; background: radial-gradient(closest-side, #fffbe2d9, #fff3c457 42%, #fff3c400); }
+[data-luz="tarde"] .pu-sol { background: radial-gradient(closest-side, #ffe9b8d9, #ffc98257 42%, #ffb06a00); }
+.pu-luna > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pu-luna > svg { overflow: visible; display: block; }
+#pu-fase .luna-sombra { fill: #aac6ff; opacity: .2; }
+#pu-fase :is(.astro, .luna-mares) { opacity: 0; }
+.pu-disco { background-image: url("/foto-pueblo-luna.webp"); background-size: cover; clip-path: url("#pu-recorte"); }
+html[data-eclipse] .pu-disco { background-image: linear-gradient(#d8623ab3, #d8623ab3), url("/foto-pueblo-luna.webp"); }
+.pu-luna .pu-aureola { inset: -58%; width: auto; height: auto; border-radius: 50%; background: radial-gradient(closest-side, #edeeff85, #83c4ff00); opacity: .56; }
+html[data-luna-llena] .pu-aureola { opacity: .93; }
+html[data-eclipse] .pu-aureola { opacity: .26; }
+.pu-luna .pu-cerco { inset: -34%; width: auto; height: auto; border-radius: 50%; border: 1px solid #bdeaff7a; display: none; }
+html[data-cerco] .pu-luna .pu-cerco { display: block; }
+.pu-figura { position: absolute; left: 32%; top: 1.5%; width: 12%; fill: #fff8e6; overflow: visible; }
+.pu-calle:not(.pu-calle-plaza) .pu-figura { display: none; }
+.pu-estela { left: 47%; top: 4%; width: 12%; height: 0; rotate: 155deg; }
+.pu-otra { left: 28%; top: 3%; rotate: 20deg; }
+.pu-calle-mercado .pu-estela { left: 11%; } .pu-calle-mercado .pu-otra { left: 7%; }
+.pu-calle-escuela .pu-estela { left: 82%; } .pu-calle-escuela .pu-otra { left: 86%; }
+.pu-calle-casa .pu-estela { left: 18%; } .pu-calle-casa .pu-otra { left: 17%; }
+.pu-fugaz { left: 0; top: -1px; width: 46%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff8e600, #fff8e6); translate: 60% 0; }
+.pu-tardia { opacity: 0; }
+/* El aguacero: dos cortinas de gotas, a distinto paso, y lo que salpica en el suelo. */
+.pu-chubasco { overflow: hidden; }
+.pu-chubasco i { inset: -16% -8% -8%; rotate: 9deg; background: radial-gradient(.9px 10px at 26% 34%, #eff8ffb8 55%, #eff8ff00) 0 0 / 43px 71px, radial-gradient(.8px 7px at 74% 78%, #eff8ff96 55%, #eff8ff00) 0 0 / 43px 71px; }
+.pu-chubasco i + i { opacity: .8; background: radial-gradient(1.1px 13px at 40% 60%, #eff8ffb0 55%, #eff8ff00) 0 0 / 67px 107px, radial-gradient(.8px 9px at 88% 20%, #eff8ff96 55%, #eff8ff00) 0 0 / 67px 107px; }
+.pu-chubasco::after { content: ""; position: absolute; inset: 62% 0 0; opacity: .7; background: radial-gradient(2.6px 1px at 20% 30%, #f2fbffc4 60%, #f2fbff00) 0 0 / 83px 37px, radial-gradient(2.2px .9px at 70% 62%, #f2fbffa0 60%, #f2fbff00) 11px 7px / 61px 53px, radial-gradient(2px .8px at 44% 80%, #f2fbff96 60%, #f2fbff00) 5px 0 / 107px 29px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-efectos="todos"]:not([data-ligero], [data-discreto]) #d-pueblo[open] {
+    /* Respiran: cada uno crece apenas desde sus pies, a su tiempo. */
+    & :is(.pu-oficio, .pu-guia, .pu-saluda, .pu-cola) { transform-origin: 50% 96%; animation: pu-respira 3.8s var(--respira, 0s) ease-in-out infinite alternate; }
+    & .pu-rasgueo { animation: pu-rasgueo 1.9s ease-in-out infinite alternate; }
+    & .pu-cola { animation-duration: 2.6s; }
+    & .pu-primero { --respira: -1.3s; }
+    & .pu-tercero { --respira: -2.4s; }
+    & .pu-aspas { transform-origin: 49.64% 51.28%; animation: pu-giro 26s linear infinite; }
+    & .pu-fuente { animation: pu-agua .9s ease-in-out infinite alternate; }
+    & .pu-vapor { animation: pu-humo 4.2s ease-in-out infinite alternate; }
+    & .pu-pompas { animation: pu-pompas 5.2s ease-out infinite; }
+    & .pu-madera { animation: pu-madera 8.8s ease-in-out infinite; }
+    & .pu-encendida { animation: pu-encender .52s ease-out; }
+    & .pu-destello { animation: pu-guia 3.6s ease-in-out infinite alternate; }
+    & .pu-hito > .pu-f { animation: pu-flota 6s ease-in-out infinite; }
+    & .pu-chubasco i { --cae: 71px; animation: pu-llueve .5s linear infinite; }
+    & .pu-chubasco i + i { --cae: 107px; animation-duration: .62s; }
+    & .pu-chubasco::after { animation: pu-salpica .46s ease-in-out infinite alternate; }
+    & .pu-fugaz { opacity: 0; animation: pu-fugaz 8.6s ease-out 1.2s infinite; }
+    & .pu-tardia { animation-delay: 5.9s; }
+  }
+  /* El tren entra por la derecha y frena; sus pasajeros se asoman, uno saluda y la familia contesta por turnos. El pan llega a la plaza. */
+  html[data-efectos="todos"] #d-pueblo[open] {
+    & .pu-vagon { animation: pu-estacion 4.8s cubic-bezier(.16, .35, .28, 1) var(--pu-espera, 0s) both; }
+    & .pu-viajero { transform-origin: 50% 100%; animation: pu-asoma 1.2s calc(var(--asoma, 3s) + var(--pu-espera, 0s)) ease-in-out; }
+    & .pu-ventana { animation: pu-asoma 1.2s calc(3s + var(--pu-espera, 0s)) ease-in-out, pu-saludo 1.35s calc(3.15s + var(--pu-espera, 0s)) ease-in-out; }
+    & .pu-vecino { --asoma: 3.22s; }
+    & .pu-maquinista { --asoma: 3.42s; }
+    & .pu-alero { animation: pu-escampa 1.6s ease-out both; }
+    & .pu-entrega { animation: pu-reparto 2.2s ease-out both; }
+    & .pu-canasta { animation: pu-dejar 2.9s ease-out both; }
+    & .pu-sale { animation: pu-camino 2.2s ease-out both; }
+  }
+  html[data-efectos="todos"]:not([data-ligero], [data-discreto]) #d-pueblo[open] .pu-linea ~ .caminata .pu-saluda {
+    animation: pu-respira 3.8s var(--respira, 0s) ease-in-out infinite alternate, pu-responde .86s ease-in-out calc(var(--respuesta, 4.05s) + var(--pu-espera, 0s));
+  }
+  #d-pueblo .pu-primero { --respuesta: 3.6s; }
+  #d-pueblo .pu-tercero { --respuesta: 3.83s; }
+}
+@keyframes pu-respira { from { transform: scale(1); } to { transform: scale(1.006, 1.014); } }
+@keyframes pu-rasgueo { from { transform: rotate(-1.1deg); } to { transform: rotate(1.1deg); } }
+@keyframes pu-giro { to { transform: rotate(360deg); } }
+@keyframes pu-agua { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pu-humo { from { opacity: .4; transform: translateY(2%); } to { opacity: 1; transform: translateY(-2%); } }
+@keyframes pu-pompas { 0% { transform: translate(-6%, 8%) scale(.8); opacity: 0; } 18%, 60% { opacity: 1; } 100% { transform: translate(12%, -34%) scale(1.06); opacity: 0; } }
+@keyframes pu-madera { 0%, 20%, 100% { transform: translateX(-1.6%); } 44%, 66% { transform: translateX(1.4%); } }
+@keyframes pu-encender { from { opacity: .05; } to { opacity: 1; } }
+@keyframes pu-guia { from { opacity: .72; } to { opacity: 1; } }
+@keyframes pu-llueve { to { transform: translateY(var(--cae)); } }
+@keyframes pu-salpica { from { opacity: .3; } to { opacity: .85; } }
+@keyframes pu-fugaz { 0% { opacity: 0; transform: translateX(0); } 3% { opacity: 1; } 8% { opacity: .95; } 13%, 100% { opacity: 0; transform: translateX(150%); } }
+@keyframes pu-estacion { from { transform: translateX(58%); } to { transform: none; } }
+@keyframes pu-asoma { 36% { transform: translateY(-2.5%) rotate(3deg); } 72% { transform: rotate(-1.5deg); } }
+@keyframes pu-saludo { 22%, 62% { rotate: 5deg; } 42%, 82% { rotate: -4deg; } }
+@keyframes pu-flota { 0%, 100% { transform: translateY(.8%) rotate(-.5deg); } 50% { transform: translateY(-1.4%) rotate(.5deg); } }
+@keyframes pu-responde { 24%, 71% { rotate: -3deg; } 47% { rotate: 2.4deg; } }
+@keyframes pu-escampa { from { transform: translateX(-3%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pu-reparto { from { transform: translateX(-24%); opacity: 0; } 18% { opacity: 1; } to { transform: none; } }
+@keyframes pu-dejar { 0%, 62% { transform: translateX(-9%); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes pu-camino { from { transform: translateX(-4%); opacity: 0; } 40% { opacity: 1; } to { transform: none; } }
+
+/* En el monitor, la escena manda: grande a la izquierda y, a su lado, lo que cuenta y lo que se elige. */
+@media (min-width: 1000px) and (min-height: 560px) {
+  #d-pueblo { width: min(84rem, calc(100vw - 48px)); }
+  #pu-contenido { display: grid; grid-template: auto auto 1fr auto / 1.04fr 1.04fr minmax(20rem, 1fr); gap: 0 12px; align-items: start; padding: 14px 22px 22px; }
+  #pu-paisaje { grid-area: 1 / 1 / 4 / 3; margin-right: 14px; }
+  #pu-lente { grid-area: 4 / 1; }
+  #pu-clima { grid-area: 4 / 2; width: calc(100% - 14px); margin-top: 12px; }
+  #pu-menu { grid-area: 1 / 3; margin: 0; }
+  #pu-ficha { grid-area: 2 / 3; }
+  #pu-ficha h3 { font-size: 1.8rem; margin-top: 20px; }
+  #pu-ficha p { font-size: 1.04rem; }
+  #pu-casa, #pu-recorrido { grid-area: 3 / 3 / 5; }
+  #pu-recorrido { align-self: end; }
+}
+/* En el teléfono, la cámara y el cielo comparten renglón, para que la casa se vea mientras se pinta; y al fijarse abajo, «Guardar casa» llega al borde. */
+@media (min-width: 380px) and (max-width: 490px) and (min-height: 651px) {
+  #pu-contenido { display: grid; grid-template-columns: 1fr 1.08fr; grid-auto-rows: max-content; gap: 0 8px; align-content: start; }
+  #pu-contenido > :not(#pu-lente, #pu-clima) { grid-column: 1 / -1; min-width: 0; }
+  #pu-paisaje { margin-inline: -12px; border-radius: 0; }
+  #pu-lente { padding-inline: 8px; gap: 7px; font-size: .86rem; }
+  #pu-lente svg { width: 21px; }
+  #pu-clima { display: grid; grid-template-columns: 22px 1fr 12px; gap: 0 6px; padding: 5px 8px; white-space: nowrap; line-height: 1.22; font-size: .86rem; }
+  #pu-clima svg { grid-row: 1 / 3; align-self: center; }
+  #pu-clima svg:last-child { width: 12px; grid-column: 3; }
+  #pu-estado { grid-area: 2 / 2; margin: 0; }
+  #pu-acciones { bottom: -16px; padding-bottom: 16px; }
+}
+/* Con el teléfono acostado, los cuatro lugares caben en un renglón y la foto se ve entera. */
+@media (max-height: 520px) and (min-width: 560px) {
+  #pu-menu { flex-wrap: nowrap; }
+  #pu-menu button { flex: 1 0 auto; font-size: .84rem; padding: 4px 6px; }
+}
 
 :root { --fin-estilos: 1; }
