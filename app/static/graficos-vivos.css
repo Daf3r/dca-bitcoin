@@ -38,5 +38,39 @@ html[data-efectos="todos"]:not([data-ligero], [data-oculta]) .lh[data-visible] .
   .lh-cuerpo { grid-template: auto / minmax(17rem, 1fr) 2.1fr; gap: 32px; align-items: center; }
   .lh-escena { height: 400px; }
 }
-@media (forced-colors: active) { .viva, .viva-renglon { border: 1px solid CanvasText; } .viva :is(i, .lh-escena) { forced-color-adjust: none; } }
+/* 591 · El reloj del precio. La escena mide 330 × 300, con el centro del reloj en (199, 156) y la carátula de 100 de radio: las mismas medidas de
+   la foto, de la línea y de la manecilla. */
+.rp-cuerpo { display: grid; gap: 12px; height: 100%; align-content: space-between; }
+.rp-dos { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: .7rem 0 0; }
+.rp-dos dt { display: flex; align-items: center; gap: 7px; color: var(--txt2); font-size: .95rem; }
+.rp-dos dt i { width: 0; height: 0; border: 6px solid transparent; }
+.rp-dos .rp-alto { border-top: 0; border-bottom: 10px solid var(--txt); }
+.rp-dos .rp-bajo { border-bottom: 0; border-top: 10px solid var(--txt); }
+.rp-dos dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rp-escena { container: reloj / inline-size; position: relative; width: min(100% + 20px, 470px); margin-inline: -10px; aspect-ratio: 330 / 300; justify-self: center; align-self: end; }
+.rp-escena > * { position: absolute; }
+.rp-foto, .rp-escena > svg { inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rp[data-cerca] .rp-foto { background: url("foto-reloj.webp") center / contain no-repeat; }
+.rp-escena > svg { transition: opacity .3s; }
+.rp:not([data-listo]) .rp-escena > svg { opacity: 0; }
+.rp-escena path, .rp-escena circle { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.rp-escena .rp-guia { stroke: rgb(255 255 255 / .34); stroke-width: 1; stroke-dasharray: 1 4; }
+.rp-escena .rp-banda { fill: rgb(255 255 255 / .36); }
+.rp-funda { stroke: rgb(12 25 54 / .62); stroke-width: 6; }
+.rp-linea { stroke: #fff; stroke-width: 2.8; }
+.rp-escena .rp-marcas path { fill: #fff; stroke: #0c1936; stroke-width: 1.6; }
+.rp-escena .rp-punto circle { fill: #fff; stroke: #0c1936; stroke-width: 2.6; }
+.rp-punto path { stroke: #fff; stroke-width: 1.6; }
+/* La manecilla mide 40 × 90 y gira sobre el centro del reloj, que le queda 40 por debajo. */
+.rp-mano { left: calc(179 / 330 * 100%); top: calc(26 / 300 * 100%); width: calc(40 / 330 * 100%); height: calc(90 / 300 * 100%); transform: rotate(var(--g, 0deg)); transform-origin: 50% calc(130 / 90 * 100%); pointer-events: none; }
+.rp[data-cerca][data-astro="sol"] .rp-mano { background: url("foto-reloj-sol.webp") center / contain no-repeat; }
+.rp[data-cerca][data-astro="luna"] .rp-mano { background: url("foto-reloj-luna.webp") center / contain no-repeat; }
+.rp-dial { left: calc(99 / 330 * 100%); top: calc(56 / 300 * 100%); width: calc(200 / 330 * 100%); aspect-ratio: 1; border-radius: 50%; cursor: pointer; touch-action: pan-y; }
+.rp-dial:focus-visible { outline: 3px solid var(--foco, var(--txt)); outline-offset: 3px; }
+html[data-efectos="todos"] .rp-mano { transition: transform 2.4s cubic-bezier(.3, .1, .2, 1); }
+html[data-efectos="todos"] .rp:not([data-llego]) .rp-mano { transform: rotate(calc(var(--g, 0deg) - 360deg)); }
+html[data-efectos="ninguno"] .rp-escena > svg { transition: none; }
+@container viva (min-width: 46rem) { .rp-cuerpo { grid-template-columns: minmax(17rem, 1fr) 1.2fr; gap: 32px; align-items: center; } }
+@container graf (min-width: 69rem) { .graf-r:has(> #luna-halving.viva:not([hidden])):has(> #reloj-precio.viva) > :is(#reloj-precio, #luna-halving) { grid-column: span 6; & .lh-escena { height: 420px; } } }
+@media (forced-colors: active) { .viva, .viva-renglon { border: 1px solid CanvasText; } .viva :is(i, .lh-escena, .rp-escena) { forced-color-adjust: none; } }
 @media print { .viva { break-inside: avoid; box-shadow: none; border: 1px solid #999; } }

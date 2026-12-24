@@ -4133,6 +4133,71 @@ def historico() -> Any:
     return resp
 
 
+# ------------------------------------------------------- las últimas 24 horas (591, «El reloj del precio»)
+# Una vela por hora, solo en memoria: cada proceso guarda la suya. Se piden cuando alguien llega al reloj, en segundo plano y de una en una;
+# valen diez minutos y, tras un fallo, se espera antes de volver a intentar. La hora que falte, falta: no se rellena.
+CB_HORAS = "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600&start={a}&end={b}"
+KR_HORAS = "https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=60&since={ts}"
+HORAS_TTL = 600
+HORAS_ESPERA_FALLO_S = 300
+_horas: dict[str, Any] = {"velas": [], "ts": 0.0, "fallo": 0.0, "pidiendo": False}
+_horas_candado = threading.Lock()
+
+
+def _vela(ts: Any, abre: Any, minimo: Any, maximo: Any, cierra: Any) -> list[float] | None:
+    """[hora en que empieza, abre, mínimo, máximo, cierra], o nada si algún número no se entiende."""
+    cifras = [float(x) for x in (abre, minimo, maximo, cierra)]
+    if not all(math.isfinite(x) and x > 0 for x in cifras):
+        return None
+    return [int(ts), *(round(x, 2) for x in cifras)]
+
+
+def descargar_horas(ahora: float) -> list[list[float]]:
+    """Las 24 velas que acaban en la hora en curso, de la más vieja a la más nueva."""
+    desde = int(ahora // 3600 - 23) * 3600
+    try:
+        a, b = (datetime.fromtimestamp(t, UTC).strftime("%Y-%m-%dT%H:%M:%SZ") for t in (desde, ahora))
+        filas = [_vela(v[0], v[3], v[1], v[2], v[4]) for v in _get_json(CB_HORAS.format(a=a, b=b))]
+    except Exception:
+        filas = []
+    if not any(filas):
+        j = _get_json(KR_HORAS.format(ts=desde - 1))
+        if j.get("error"):
+            raise ValueError(str(j["error"]))
+        filas = [_vela(f[0], f[1], f[3], f[2], f[4]) for f in next(v for k, v in j["result"].items() if k != "last")]
+    velas = {v[0]: v for v in filas if v and desde <= v[0] <= ahora}
+    if not velas:
+        raise ValueError("sin velas")
+    return [velas[k] for k in sorted(velas)]
+
+
+def _traer_horas() -> None:
+    try:
+        velas = descargar_horas(time.time())
+        with _horas_candado:
+            _horas.update(velas=velas, ts=time.time())
+    except Exception:
+        with _horas_candado:
+            _horas["fallo"] = time.time()
+    finally:
+        _horas["pidiendo"] = False
+
+
+@app.get("/api/precio/horas")
+def precio_horas() -> Any:
+    ahora = time.time()
+    with _horas_candado:
+        toca = ahora - _horas["ts"] >= HORAS_TTL and ahora - _horas["fallo"] >= HORAS_ESPERA_FALLO_S
+        if toca and not _horas["pidiendo"]:
+            _horas["pidiendo"] = True
+            threading.Thread(target=_traer_horas, daemon=True).start()
+        cargando = _horas["pidiendo"]
+        velas = [v for v in _horas["velas"] if v[0] >= (ahora // 3600 - 23) * 3600]
+    if not velas and not cargando:
+        return jsonify(error="Las últimas 24 horas no están disponibles ahora."), 503
+    return jsonify(velas=velas, cargando=cargando)
+
+
 @app.errorhandler(404)
 @app.errorhandler(405)
 @app.errorhandler(413)

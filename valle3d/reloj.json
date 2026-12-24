@@ -1,0 +1,5 @@
+[
+{"nombre":"reloj","osos":[{"quien":"maquinista","x":-155,"z":24,"ry":0.35,"t":1.2,"fase":0.2,"manos":[null,{"en":[30,36,30],"dedos":[0.1,0.35,0.9],"palma":[-0.3,0.8,-0.2],"polo":[42,24,4]}],"da":[[1,{"que":"relojito","s":0.62,"y":4}]],"pose":{"cielo":0.4}}],"vista":{"an":330,"al":300,"x":-34,"y":134,"d":1400,"sube":0,"lente":12.231,"k":6,"alcance":3,"niebla":0,"linea":0.0009,"lugar":[{"que":"reloj"}]}},
+{"nombre":"reloj-sol","osos":[],"vista":{"an":40,"al":90,"x":0,"y":85,"d":1400,"sube":0,"lente":3.682,"k":8,"alcance":3,"niebla":0,"lugar":[{"que":"manecilla","con":["sol"]}]}},
+{"nombre":"reloj-luna","osos":[],"vista":{"an":40,"al":90,"x":0,"y":85,"d":1400,"sube":0,"lente":3.682,"k":8,"alcance":3,"niebla":0,"lugar":[{"que":"manecilla","con":["luna"]}]}}
+]

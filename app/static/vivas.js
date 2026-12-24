@@ -4,9 +4,12 @@ export const foto = (n) => { const u = new URL(`./${n}.webp`, import.meta.url); 
 const ojo = 'IntersectionObserver' in window ? new IntersectionObserver((avisos) => {
   for (const { target, isIntersecting } of avisos) { target.toggleAttribute('data-visible', isIntersecting); if (isIntersecting) target.dataset.llego = ''; }
 }, { threshold: 0.15 }) : null;
-const cerca = ojo ? new IntersectionObserver((avisos) => { for (const { target, isIntersecting } of avisos) if (isIntersecting) { target.dataset.cerca = ''; cerca.unobserve(target); } }, { rootMargin: '500px' }) : null;
-/** `data-cerca`, cuando toca pedir sus fotos; `data-visible`, mientras se ve (lo que se mueve solo corre ahí); `data-llego`, desde la primera vez. @param {HTMLElement} caja */
-export function seVe(caja) {
-  if (!ojo) { caja.dataset.cerca = caja.dataset.llego = ''; return; }
+/** Lo que hay que pedir al acercarse. @type {Map<Element, () => void>} */
+const pide = new Map();
+const cerca = ojo ? new IntersectionObserver((avisos) => { for (const { target, isIntersecting } of avisos) if (isIntersecting) { target.dataset.cerca = ''; pide.get(target)?.(); } }, { rootMargin: '500px' }) : null;
+/** `data-cerca`, cuando toca pedir sus fotos (y `alLlegar`, lo que pida al servidor, cada vez que se acerca); `data-visible`, mientras se ve (lo que se mueve solo corre ahí); `data-llego`, desde la primera vez. @param {HTMLElement} caja @param {() => void} [alLlegar] */
+export function seVe(caja, alLlegar) {
+  if (!ojo) { caja.dataset.cerca = caja.dataset.llego = ''; alLlegar?.(); return; }
+  if (alLlegar) pide.set(caja, alLlegar);
   ojo.observe(caja); cerca.observe(caja);
 }

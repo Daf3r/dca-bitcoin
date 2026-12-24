@@ -3,13 +3,15 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import axe from 'axe-core';
+import { cuandoFue, giroDeHora, vueltaDelPrecio } from '../app/static/cuentas-vivas.js';
 import { pagina, servidor } from './segunda_base.mjs';
 
 const b = await chromium.launch();
-const abre = async (s, opciones) => {
+const abre = async (s, opciones, prepara) => {
   const q = await pagina(b, s.url, opciones);
+  await prepara?.(q.p);
   await q.abrir();
-  assert.equal(await q.p.evaluate(() => performance.getEntriesByType('resource').some((e) => /graficos-vivos|foto-luna/.test(e.name))), false, 'nada de esto se pide al abrir la app');
+  assert.equal(await q.p.evaluate(() => performance.getEntriesByType('resource').some((e) => /graficos-vivos|foto-luna|foto-reloj|precio\/horas/.test(e.name))), false, 'nada de esto se pide al abrir la app');
   await q.p.click('button[data-pestana="graficos"]');
   return q;
 };
@@ -68,7 +70,98 @@ async function luna() {
   })]);
 }
 
+// (591) Las velas de una prueba: la hora `k` hacia atrás cierra en 77,000 + 100·k y abre en la de antes; dentro de cada una se mueve 50 más.
+const velasHasta = (t, faltan = []) => Array.from({ length: 24 }, (_, i) => 23 - i).filter((k) => !faltan.includes(k)).map((k) => { const c = 77000 + 100 * k; return [Math.floor(t / 3600) * 3600 - k * 3600, c + 100, c - 50, c + 150, c]; });
+function cuentasDelReloj() {
+  const t = Date.parse('2026-12-24T20:30:00-06:00') / 1000, v = vueltaDelPrecio(velasHasta(t), t, 77500), h = (iso) => Date.parse(iso) / 1000;
+  assert.deepEqual([v.puntos.length, v.huecos, v.puntos[0].precio, v.puntos.at(-1)], [25, 0, 79400, { ts: t, precio: 77500, ahora: true }], 'veinticuatro horas en punto y ahora');
+  assert.deepEqual([v.alto.precio, cuandoFue(v.alto.ts, t), v.bajo.precio, v.bajo.ahora], [79450, 'ayer a las 9\u00a0p.\u00a0m.', 76950, undefined]);
+  // Sin precio de ahora no se inventa: la vuelta acaba en la última hora en punto.
+  assert.equal(vueltaDelPrecio(velasHasta(t), t, null).puntos.at(-1).ts, h('2026-12-24T20:00:00-06:00'));
+  // Las horas que faltan cortan la línea y no se rellenan; si el precio de ahora es el más alto, lo dice.
+  const c = vueltaDelPrecio(velasHasta(t, [5, 6, 12]), t, 90000);
+  assert.deepEqual([c.huecos, c.puntos.filter((p) => p.corta).length, c.alto], [3, 3, { ts: t, precio: 90000, ahora: true }]);
+  // Una lectura de hace unos minutos no deja hueco al cambiar la hora; una de hace una hora, sí.
+  assert.deepEqual([600, 3000].map((s) => Boolean(vueltaDelPrecio(velasHasta(t), Math.floor(t / 3600) * 3600 + 3600 + s, 77500).puntos.at(-1).corta)), [false, true]);
+  assert.deepEqual(['T12:00', 'T00:00', 'T06:00', 'T18:00'].map((x) => giroDeHora(h(`2026-12-24${x}:00-06:00`))), [0, -180, -90, 90], 'el mediodía arriba, la medianoche abajo, el amanecer a la izquierda');
+  assert.deepEqual([['T12:00', 0], ['T00:00', 0], ['T13:00', 0], ['T01:10', 1]].map(([x, m]) => cuandoFue(h(`2026-12-24${x}:00-06:00`), t, !!m)), ['al mediodía', 'a la medianoche', 'a la 1\u00a0p.\u00a0m.', 'a la 1:10\u00a0a.\u00a0m.']);
+}
+/** El aparato, a esa hora de verdad, y lo que contesta el servidor. */
+const aLas = (iso, responde) => async (p) => {
+  await p.addInitScript((t) => { const D = Date, d = t - D.now(); window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + d); } static now() { return D.now() + d; } }; }, Date.parse(iso));
+  await p.route('**/api/precio/horas', responde);
+};
+async function reloj() {
+  cuentasDelReloj();
+  const s = await servidor('anio');
+  const mira = async (o, iso, faltan, nombre, prueba) => {
+    let pedidos = 0;
+    // La primera vez las velas vienen en camino: se vuelve a preguntar una vez, y ya no más.
+    const q = await abre(s, { diaReal: true, ...o }, aLas(iso, (r) => r.fulfill({ json: pedidos++ ? { cargando: false, velas: velasHasta(Date.parse(iso) / 1000, faltan) } : { cargando: true, velas: [] } })));
+    await q.p.waitForSelector('#reloj-precio .rp-dial');
+    await q.p.evaluate(() => document.querySelector('.rp-escena').scrollIntoView({ block: 'center' }));
+    await q.p.waitForSelector('#reloj-precio[data-listo][data-visible]');
+    await q.p.waitForTimeout(o.efectos ? 300 : 2700);
+    assert.equal(await quieta(q.p, '#reloj-precio'), 0, 'el reloj no se mueve sin parar');
+    await cabe(q.p, '#reloj-precio');
+    await q.foto(`reloj-${nombre}`);
+    await prueba(q.p);
+    assert.equal(pedidos, 2, 'se pregunta una vez y otra más, no en bucle');
+    await q.cerrar();
+  };
+  const dice = (p) => p.innerText('#reloj-precio').then((t) => t.replace(/\s+/g, ' '));
+  const lee = (p) => p.innerText('.rp .viva-v').then((t) => t.replace(/\s+/g, ' '));
+  const cortes = (p) => p.evaluate(() => document.querySelector('.rp-linea').getAttribute('d').match(/M/g).length);
+  try {
+    await Promise.all([
+      mira({ width: 1920, height: 1080 }, '2026-12-24T20:30:00-06:00', [], '1920', async (p) => {
+        assert.match(await dice(p), /\$77,598 ahora, a las 8:30 p\. m\. Lo más alto \$79,450, ayer hacia las 9 p\. m\. Lo más bajo \$76,950, hacia las 8 p\. m\./);
+        assert.doesNotMatch(await dice(p), /Donde se corta/);
+        assert.deepEqual([await cortes(p), await p.getAttribute('#reloj-precio', 'data-astro')], [1, 'luna']);
+        // El mismo precio que enseña el resto de la app, y la manecilla sobre la hora.
+        assert.ok((await p.innerText('.g-panel')).includes('$77,598'));
+        const giro = await p.evaluate(() => { const m = new DOMMatrix(getComputedStyle(document.querySelector('.rp-mano')).transform); return Math.round((Math.atan2(m.b, m.a) * 180) / Math.PI); });
+        assert.equal(giro, 128, 'a las 8:30 de la noche la manecilla está abajo a la derecha');
+        // Con el ratón se lee la hora que hay debajo; al salir vuelve a ahora.
+        const c = await p.locator('.rp-dial').boundingBox();
+        await p.mouse.move(c.x + c.width * 0.5, c.y + c.height * 0.12);
+        assert.equal(await lee(p), '$77,900 al mediodía');
+        await p.mouse.move(c.x + c.width * 0.5, c.y - 200);
+        assert.match(await lee(p), /ahora/);
+      }),
+      mira({ width: 320, height: 640, config: { letra: 'muy-grande' }, efectos: 'ninguno', lector: true }, '2026-12-24T09:02:00-06:00', [5, 6, 12], '320', async (p) => {
+        assert.match(await dice(p), /Donde se corta, falta el dato de esa hora\./);
+        assert.deepEqual([await cortes(p), await p.getAttribute('#reloj-precio', 'data-astro')], [3, 'sol']);
+        // Con el teclado, hora a hora, y lo dice el control.
+        await p.focus('.rp-dial');
+        await p.keyboard.press('ArrowLeft');
+        assert.equal((await p.getAttribute('.rp-dial', 'aria-valuetext')).replace(/\s/g, ' '), '$77,100, a las 9 a. m.');
+        await p.keyboard.press('Home');
+        assert.match(await lee(p), /^\$79,400 ayer a las 10 a\. m\.$/);
+        await p.keyboard.press('Escape');
+        assert.match(await lee(p), /ahora/);
+      }),
+      mira({ width: 390, height: 844, tema: 'oscuro', efectos: 'esenciales' }, '2026-12-24T01:10:00-06:00', [], '390', async (p) => {
+        const c = await p.locator('.rp-dial').boundingBox();
+        assert.ok(c.width >= 190, `la carátula se toca bien: ${c.width}`);
+        await p.touchscreen.tap(c.x + c.width * 0.12, c.y + c.height * 0.5);
+        assert.match(await lee(p), /ayer a las 6 a\. m\./);
+        await p.touchscreen.tap(c.x + c.width * 0.5, c.y + c.height * 0.5);
+        assert.match(await lee(p), /ahora/);
+      }),
+    ]);
+    // Sin red en el servidor, un renglón; y no se insiste.
+    let n = 0;
+    const q = await abre(s, { width: 390, diaReal: true }, aLas('2026-12-24T10:00:00-06:00', (r) => { n++; return r.fulfill({ status: 503, json: { error: 'no' } }); }));
+    await q.p.waitForSelector('#reloj-precio:not([hidden])');
+    await q.p.evaluate(() => document.querySelector('#reloj-precio').scrollIntoView({ block: 'center' }));
+    await q.p.waitForSelector('#reloj-precio.viva-renglon');
+    assert.deepEqual([await dice(q.p), n], ['El reloj del precio. Las últimas 24 horas no están disponibles ahora.', 1]);
+    await q.cerrar();
+  } finally { s.parar(); }
+}
+
 try {
-  await luna();
-  console.log('Las tarjetas vivas de Gráficos: la luna del halving.');
+  await Promise.all([luna(), reloj()]);
+  console.log('Las tarjetas vivas de Gráficos: la luna del halving y el reloj del precio.');
 } finally { await b.close(); }

@@ -296,6 +296,56 @@ check(r.status_code == 503 and "error" in r.get_json(), "503 sin datos")
 c2 = server.connect(); c2.execute("DELETE FROM meta"); c2.commit(); c2.close()
 modo["cb"] = modo["kr"] = "ok"
 
+# --- (591) las últimas 24 horas, vela por hora, con los exchanges simulados
+from urllib.parse import parse_qs as _pq, urlparse as _up
+_era_json, esta_hora = server._get_json, int(_t.time() // 3600) * 3600
+pedidos: list = []
+faltan: set = set()
+red = {"cb": "ok", "kr": "ok", "lento": 0.0}
+def falso_horas(url, timeout=8):
+    pedidos.append(url)
+    _t.sleep(red["lento"])
+    quien = "cb" if "api.exchange.coinbase.com" in url else "kr"
+    check("granularity=3600" in url or "interval=60" in url, url)
+    if red[quien] != "ok":
+        raise OSError("sin red")
+    horas = [esta_hora - k * 3600 for k in range(26) if k not in faltan]
+    if quien == "cb":
+        q = _pq(_up(url).query)
+        check(q["start"][0] == _dt.fromtimestamp(esta_hora - 23 * 3600, _tz.utc).strftime("%Y-%m-%dT%H:%M:%SZ") and q["end"][0].endswith("Z"), url)
+        return [[h, 100, 400, 200, 300 + (esta_hora - h) / 3600, 9] for h in horas]  # la más nueva primero, como la de verdad
+    return {"error": [], "result": {"XXBTZUSD": [[h, "210", "410", "110", "310", "0", "0", 1] for h in reversed(horas)], "last": 0}}
+server._get_json = falso_horas
+def de_cero(): server._horas.update(velas=[], ts=0.0, fallo=0.0, pidiendo=False); pedidos.clear(); faltan.clear()
+def las_horas():
+    for _ in range(100):
+        r = cl.get("/api/precio/horas")
+        if r.status_code != 200 or not r.get_json()["cargando"]:
+            return r
+        _t.sleep(0.02)
+    raise AssertionError("las horas no llegaron")
+de_cero(); red["lento"] = 0.15
+t0 = _t.time(); r = cl.get("/api/precio/horas"); dt_ = _t.time() - t0
+check(r.status_code == 200 and r.get_json() == {"velas": [], "cargando": True} and dt_ < 0.12, f"591 · no espera a la descarga ({dt_:.3f}s)")
+check(cl.get("/api/precio/horas").get_json()["cargando"] and len(pedidos) <= 1, "591 · un solo pedido a la vez")
+red["lento"] = 0.0
+j = las_horas().get_json()
+check(len(j["velas"]) == 24 and j["velas"][0][0] == esta_hora - 23 * 3600 and j["velas"][-1] == [esta_hora, 200, 100, 400, 300], f"591 · 24 velas en orden {j['velas'][-1]}")
+las_horas(); check(len(pedidos) == 1, "591 · vale diez minutos")
+server._horas["ts"] -= 601; las_horas(); _t.sleep(0.05); check(len(pedidos) == 2, "591 · pasados diez, se vuelve a pedir")
+# Sin Coinbase, Kraken; y la hora que falta queda en hueco.
+de_cero(); red["cb"] = "caido"; faltan.update((4, 5))
+j = las_horas().get_json()
+check(len(j["velas"]) == 22 and j["velas"][-1] == [esta_hora, 210, 110, 410, 310] and esta_hora - 4 * 3600 not in [v[0] for v in j["velas"]], "591 · Kraken de reserva, con sus huecos")
+# Sin red: lo que había sigue, lo que ya salió de las 24 horas no, y se espera antes de volver a intentar.
+red["kr"] = "caido"; server._horas["ts"] -= 601; server._horas["velas"][0][0] -= 7200
+n = len(pedidos); r = las_horas(); _t.sleep(0.05)
+check(r.status_code == 200 and len(cl.get("/api/precio/horas").get_json()["velas"]) == 21 and len(pedidos) == n + 2, "591 · sin red, lo guardado y una sola vuelta")
+de_cero(); cl.get("/api/precio/horas"); _t.sleep(0.05); r = las_horas()
+check(r.status_code == 503 and "error" in r.get_json() and len(pedidos) == 2, "591 · sin nada, se dice")
+check(server.app.test_client().get("/api/precio/horas").status_code == 401, "591 · con el mismo permiso que el precio")
+de_cero(); red.update(cb="ok", kr="ok"); server._get_json = _era_json
+
 # --- robustez y seguridad
 r = cl.get("/api/nada")
 check(r.status_code == 404 and r.is_json and r.get_json()["error"], "404 de la API en JSON")
