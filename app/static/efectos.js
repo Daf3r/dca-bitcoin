@@ -135,7 +135,7 @@
       Promise.allSettled(entradas.map(a => a.finished)).then(fin);
     });
   }
-  window.libroEfectos = { preferencia, efectivo, ligero, fijar, alTerminar, tarjeta, valleElegido };
+  window.libroEfectos = { preferencia, efectivo, ligero, fijar, alTerminar, tarjeta, sinTarjeta: () => hay === false, valleElegido };
 
   // Pausar lo que no se ve.
   const alVisibilidad = () => {

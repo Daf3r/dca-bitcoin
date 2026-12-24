@@ -32,3 +32,11 @@ El icono de la app, los accesos directos, el de la pestaña y las doce pantallas
 - Lo que puede pedir una invitación está en `server.py: RECURSO_PUBLICO`. Una foto nueva que salga ahí se añade a esa lista.
 
 Pruebas: `node tests/arranque_3d.mjs` y `node tests/catorce_portada.mjs`.
+
+## Medido: el arranque
+Lighthouse móvil, tres corridas por lado en la misma máquina (24 dic 2026). La primera medida bajó cuatro puntos (de 78 a 74): sin tarjeta, se abría un contexto WebGL para mirar si la hay (`efectos.js: tarjeta`) y otro igual en `motor.js: encender`. Ahora el motor pregunta antes a `libroEfectos.sinTarjeta()`.
+
+| | Lote 3 | Lote 4 |
+|---|---|---|
+| La app, mediana | 77 | 80 |
+| La entrada | 88 | 93 |

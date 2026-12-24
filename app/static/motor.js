@@ -83,10 +83,12 @@ function avanzar(ahora) {
 export const hayMotor = permitido;
 /** Un lienzo de Pixi, o `null` sin aceleración o si `sigue()` ya dice que no. Lo usan la sierra y los osos de la plaza. */
 export async function encender(clase, sigue) {
+  const forzar = modo === 'pixi';
+  // (499) Si al abrir ya se vio que no hay tarjeta gráfica, no se vuelve a mirar: abrir un contexto para eso cuesta.
+  if (!forzar && window.libroEfectos?.sinTarjeta?.()) { error = true; return null; }
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.className = clase;
-  const forzar = modo === 'pixi';
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power', stencil: true, failIfMajorPerformanceCaveat: !forzar });
   if (!gl) { error = true; return null; }
   // Algunos navegadores ofrecen WebGL por CPU incluso con la opción anterior.
