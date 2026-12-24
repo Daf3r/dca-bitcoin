@@ -19,3 +19,31 @@ export function turnoDeObra(f, h) {
   if (f < OBRA.empieza || f > OBRA.inaugura || h < OBRA.de || h >= OBRA.a) return '';
   return new Date(`${f}T12:00:00Z`).getUTCDay() ? 'obra' : '';
 }
+
+/** (541) Lo que da el huerto de la abuela cada mes, de enero a diciembre. En abril descansa la tierra y en mayo, con las primeras lluvias, se
+ * siembra; el izote florece de mayo a julio. */
+export const HUERTO = ['chile', 'tomate', 'rabano', '', 'siembra', 'izote', 'ejote', 'pipian', 'chile', 'guisquil', 'tomate', 'rabano'];
+/** @type {Map<string, string>} */
+const cosechas = new Map();
+/** El día de la cosecha de ese mes: el primero, desde el 8 (el 3 en mayo), con la tarde libre. `libre(f, h)` dice si a esa hora no pasa nada
+ * más en el pueblo (dia-3d.js). Si ninguno lo está, el 15, y ese mes nadie la ve. @param {string} f @param {(f: string, h: number) => boolean} libre */
+export function diaDelHuerto(f, libre) {
+  const mes = f.slice(0, 7);
+  if (!cosechas.has(mes)) {
+    const dias = Array.from({ length: 20 }, (_, i) => `${mes}-${String(i + (mes.endsWith('-05') ? 3 : 8)).padStart(2, '0')}`);
+    cosechas.set(mes, dias.find((d) => libre(d, 16.1) && libre(d, 17.5)) ?? dias.find((d) => libre(d, 16.6) && libre(d, 17.5)) ?? `${mes}-15`);
+  }
+  return cosechas.get(mes) ?? '';
+}
+/** Cómo está el huerto: `que` da este mes y en qué va, 0 creciendo, 1 a punto y 2 ya cortado. @param {string} f @param {number} h @param {(f: string, h: number) => boolean} libre */
+export function huertoDelDia(f, h, libre) {
+  const que = HUERTO[Number(f.slice(5, 7)) - 1], dia = diaDelHuerto(f, libre), hecho = f > dia || (f === dia && h >= 17);
+  return { mes: Number(f.slice(5, 7)), que, fase: hecho && que ? 2 : que && que !== 'siembra' && f.slice(8) >= '08' ? 1 : 0 };
+}
+/** La tarde de la cosecha: de cuatro a cinco cortan; hasta un cuarto para las seis, la abuela reparte. @param {string} f @param {number} h
+ * @param {(f: string, h: number) => boolean} libre @returns {'' | 'siembra' | 'cosecha' | 'reparte'} */
+export function turnoDelHuerto(f, h, libre) {
+  const que = HUERTO[Number(f.slice(5, 7)) - 1];
+  if (!que || h < 16 || h >= 17.75 || f !== diaDelHuerto(f, libre)) return '';
+  return que === 'siembra' ? 'siembra' : h < 17 ? 'cosecha' : 'reparte';
+}

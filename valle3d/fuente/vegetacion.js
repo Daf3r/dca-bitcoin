@@ -9,6 +9,7 @@ import { estorba } from './teleferico.js';
 import { AGUA, aLaguna, altura, camino, enPueblo, lejosDelCamino, lejosDelRio, lejosDeRellanos, pendiente, playa, rellanos, rioAlto, rioBajo } from './terreno.js';
 import { enVia, VIA } from './tren.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla } from './util.js';
+import { enHuerto } from './huerto.js';
 import { enSolar } from './obra.js';
 import { enMilpa } from './temporada.js';
 import { enClaro } from './visitas.js';
@@ -263,7 +264,7 @@ export function vegetacion(franjas = 1) {
     piedras[Math.round(px) % 3].push([p.x, altura(p.x, p.z) - 0.25, p.z, s, '#8d8fa6']);
   }
   // Nada alto bajo el cable del teleférico ni delante de sus estaciones, y nada en los claros donde se paran los animales.
-  const quita = (l, r, alto) => { for (let i = l.length - 1; i >= 0; i--) { const [x, y, z, s] = l[i]; if (enClaro(x, z, r * s) || enMilpa(x, z, r * s) || enSolar(x, z, r * s) || estorba(x, y, z, r * s, alto * s)) l.splice(i, 1); } };
+  const quita = (l, r, alto) => { for (let i = l.length - 1; i >= 0; i--) { const [x, y, z, s] = l[i]; if (enClaro(x, z, r * s) || enMilpa(x, z, r * s) || enSolar(x, z, r * s) || enHuerto(x, z, r * s) || estorba(x, y, z, r * s, alto * s)) l.splice(i, 1); } };
   for (const l of [pinos, cerca, ...arboles]) quita(l, 1, 4.6);
   for (const l of [matas, ...piedras, mag]) quita(l, 0.7, 1);
   for (const l of [hierbas, flores]) quita(l, -0.9, 0.3);

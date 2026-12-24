@@ -1,7 +1,7 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
-import { obraDelDia } from './en-el-pueblo.js';
-import { acampada, frente, invierno, luces, momentoDelDia, tiempoDelValle } from './fechas-3d.js';
+import { huertoDelDia, obraDelDia } from './en-el-pueblo.js';
+import { acampada, frente, invierno, luces, momentoEn, tardeLibre, tiempoDelValle } from './fechas-3d.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
 export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde' };
@@ -40,11 +40,12 @@ function arma(f, h, marcas, cumple = false) {
     animal: C.animalDelPueblo(f, h), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
-    turno: momentoDelDia(turno, f, h, cumple, tiempo), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
+    turno: momentoEn(C, f, h, { turno, cumple, tiempo }), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(f), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(f, h).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
     tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
     obra: obraDelDia(f, h), // (540) la biblioteca, tarde a tarde
+    huerto: huertoDelDia(f, h, tardeLibre(C)), // (541) lo que hay sembrado este mes y si ya se cortó
     santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(f)), // la campana calla
   };
 }
@@ -156,6 +157,9 @@ export const MOMENTOS = {
   calabiuza: ['La Calabiuza', 'Ayotes con luz y ayote en miel junto al fuego.'],
   obra: ['La obra del pueblo', 'Una cadena de patitas y la biblioteca sube un poco más cada tarde.'],
   inaugura: ['La biblioteca abre sus puertas', 'La abuela corta el listón y el pueblo entero aplaude.'],
+  siembra: ['La abuela siembra', 'Ya cayeron las primeras lluvias: ella abre el hoyo, la osezna echa la semilla y el osezno riega.'],
+  cosecha: ['La cosecha de la abuela', 'Cada mes su huerto da algo distinto. Hoy toca cortar.'],
+  reparte: ['Alcanza para todos', 'La abuela pasa con el canasto y a cada vecino le deja algo de su huerto.'],
   musicos: ['Día del músico', 'Guitarra, tambor y dos parejas que no se sientan.'],
 };
 

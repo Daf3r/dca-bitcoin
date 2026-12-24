@@ -7,6 +7,7 @@ import { cajones, chisporroteo, EN_MANO, escalera, mesa, olla, pelota, puertaAbi
 import { finDeAno } from './fin-de-ano.js';
 import { cuadrilla } from './cuadrilla.js';
 import { fogata } from './fogata.js';
+import { delHuerto } from './huerto.js';
 import { fotoDeAno } from './foto-ano.js';
 import { TOMA } from './gestos.js';
 import { delAnio, MOMENTO_ANO } from './guiones.js';
@@ -22,7 +23,7 @@ const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#4a97ea', V 
 export const MOMENTO = {
   'tp-posada': 'posada', posada: 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde',
   'nb-tamales': 'tamales', 'nb-compras': 'compras', 'f31-limpia': 'limpia', 'f31-foto': 'retrato', 'n25-polvora': 'limpia', 'e1-barre': 'limpia', 'n25-estrena': 'estrena', 'n25-recalentado': 'recalentado', 'e6-guarda': 'guarda',
-  obra: 'obra', inaugura: 'inaugura', fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', ...MOMENTO_ANO,
+  obra: 'obra', inaugura: 'inaugura', cosecha: 'cosecha', siembra: 'siembra', reparte: 'reparte', fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', ...MOMENTO_ANO,
 };
 const curva = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 /** Hasta dónde llega lo que se repite: [cuánto lleva del ciclo, en qué vuelta va]. */
@@ -195,7 +196,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
     }),
   };
   GUION.fogata = fogata({ pieza, lleva });
-  Object.assign(GUION, cuadrilla({ pieza, lleva, cosas, extra: (o) => G.add(o) }));
+  Object.assign(GUION, cuadrilla({ pieza, lleva, cosas, extra: (o) => G.add(o) }), delHuerto({ lleva }));
   GUION.voceador = voceador({ pieza, lleva }, PISO);
   GUION.chubasco = chubasco({ pieza, lleva, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, cosas }, PISO);
   GUION.retrato = fotoDeAno({ pieza });
@@ -286,14 +287,19 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
     const vieja = ahora ?? { guion: { estan: {} }, cosas: [], manos: [], nace: t }, nueva = arma(k), prisa = k === 'meta';
     nueva.nace = foto ? 0 : t;
     const nuevas = nueva.cosas.filter((o) => !vieja.cosas.includes(o) || SUELTAS.test(nombreDe(o))), viejas = vieja.cosas.filter((o) => !nueva.cosas.includes(o)), pisan = [...viejas, ...nueva.cosas].filter((o) => !SUELTAS.test(nombreDe(o))).map(huella).filter(Boolean);
-    const M = mapa([...pisan, ...(enNavidad ? [[NACE[0], NACE[1], 2.1], ...(mags ?? []).filter((m) => m.visible).map((m) => [m.position.x, m.position.z, 0.6])] : [])]), van = [];
+    const M = mapa([...pisan, ...(enNavidad ? [[NACE[0], NACE[1], 2.1], ...(mags ?? []).filter((m) => m.visible).map((m) => [m.position.x, m.position.z, 0.6])] : [])]), van = [], quedan = [];
     for (const s of gente.todos) {
       if (ARRIBA.has(s.quien)) continue;
       // Lo que venía haciendo: su papel de antes, lo de siempre si aún no ha tenido otro, o nada si no estaba (los invitados, como María y José).
       const antes = s.papel === undefined ? papel(s, vieja) : s.papel, a = antes && s.obj.visible ? { ...antes, hace: s.papel === undefined ? antes.hace : s.hace } : null, b = papel(s, nueva);
       s.papel = b;
       if (!a && !b) continue;
-      if (a?.deSiempre && b?.deSiempre && !viaje) { s.hace = b.hace; continue; } // sigue en lo suyo
+      if (a?.deSiempre && b?.deSiempre && !viaje) { // sigue en lo suyo; si no se mueve de ahí, los que pasan lo rodean
+        const p = sitioEn(s, b, t), q = sitioEn(s, b, t + 4);
+        if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.3) quedan.push(p);
+        s.hace = b.hace;
+        continue;
+      }
       van.push({ s, a, b, t0: t, T: t, saludos: [], lleva: nueva.manos.filter((o) => dueno(o) === s), deja: vieja.manos.filter((o) => dueno(o) === s) });
     }
     for (const v of van) { v.de = v.a && sitioEn(v.s, v.a, t + 1); v.hacia = v.b && sitioEn(v.s, v.b, t + 7); }
@@ -304,10 +310,10 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
       let mejor = null;
       const esquiva = [];
       for (let n = 0; n < (prisa ? 2 : 8); n++) {
-        const t0 = sale0 + (prisa ? 0 : n * 0.4), w = { ...v, t0, T: t0 + 6 }, N = conGente(M, [...otros, ...esquiva]);
+        const t0 = sale0 + (prisa ? 0 : n * 0.4), w = { ...v, t0, T: t0 + 6 }, N = conGente(M, [...otros, ...quedan, ...esquiva]);
         if (v.a) w.de = sitioEn(v.s, v.a, t0);
         // A dónde llega depende de cuándo llega, si su puesto se mueve: se afina en dos vueltas.
-        for (let k2 = 0; k2 < 3; k2++) {
+        for (let k2 = 0; k2 < 6; k2++) {
           const antes = w.hacia;
           if (v.b) w.hacia = sitioEn(v.s, v.b, w.T);
           if (w.a && w.b && Math.hypot(w.de[0] - w.hacia[0], w.de[1] - w.hacia[1]) < 0.4) { w.via = null; w.T = t0; break; }
@@ -367,7 +373,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   const pisa = (v, u) => {
     if (!v.via) return v.hacia ?? v.de;
     const l = v.via.en(tope(u - v.t0, 0, v.via.dura));
-    if (v.resto) { const k = paso(v.T - 1.6, v.T, u); l[0] += v.resto[0] * k; l[1] += v.resto[1] * k; }
+    if (v.resto) { const k = paso(v.T - Math.max(1.6, Math.hypot(...v.resto) / 1.4), v.T, u); l[0] += v.resto[0] * k; l[1] += v.resto[1] * k; }
     for (const { t: c, x, z } of v.aparta ?? []) { const k = paso(c - 1.2, c - 0.15, u) * (1 - paso(c + 0.15, c + 1.2, u)) * paso(v.t0, v.t0 + 0.8, u) * (1 - paso(v.T - 0.8, v.T, u)); l[0] += x * k; l[1] += z * k; }
     return l;
   };
