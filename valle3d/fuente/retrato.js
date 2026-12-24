@@ -4,6 +4,7 @@ import * as T from 'three';
 import { animal } from './animales.js';
 import { BODEGA } from './bodega.js';
 import { CUARTOS } from './cuartos.js';
+import { EN_MANO_ANO } from './enseres-ano.js';
 import { pinoDelMes } from './bosque.js';
 import { GALERIA } from './galeria.js';
 import { PELO } from './companero.js';
@@ -79,7 +80,9 @@ const dame = (quien, fase, prendas = []) => {
 const toma = (q) => (typeof q === 'string' ? TOMA[q] : q);
 const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 }) => {
   const g = new T.Group();
-  g.add((UTILERIA[que] ?? MUELLE[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que])(...con));
+  // `mano:ramo`: lo que un vecino lleva en la patita en sus fiestas (605).
+  if (que.startsWith('mano:')) g.add(EN_MANO_ANO[que.slice(5)](...con)(1));
+  else g.add((UTILERIA[que] ?? MUELLE[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que])(...con));
   g.position.set(x, y, z);
   g.rotation.set(rx, ry, rz);
   g.scale.setScalar(s);

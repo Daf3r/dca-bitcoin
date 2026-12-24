@@ -93,7 +93,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **45. Modo foto** (hecha en el [476](campamentos/476-el-modo-foto.md)). Se congela el valle, mueves la cámara y la luz, eliges el formato y la guardas. Sirve para tu fondo de 1920 × 1080 o para mandarla a la familia, siempre sin cifras.
 - **46. Pesca en la laguna**. Un juego de un minuto con el pescador. A veces sale una mojarra y a veces una bota. Cada pez nuevo queda en el cuaderno de avistamientos.
 - **47. La rockola del pueblo** (hecha en el [601](campamentos/601-la-rockola-del-pueblo.md)). Una rockola en la plaza con música propia. Eliges una canción, el músico la toca y los que estén cerca bailan.
-- **48. Stickers del pueblo**. Los vecinos como stickers para mandarlos por mensaje, con sus frases y sin nada del libro. Los guardas desde la app y los usas en el chat de la familia.
+- **48. Stickers del pueblo** (hecha en el [605](campamentos/605-stickers-del-pueblo.md)). Los vecinos como stickers para mandarlos por mensaje, con sus frases y sin nada del libro. Los guardas desde la app y los usas en el chat de la familia.
 - **49. El calendario 2027** (hecha en el [508](campamentos/508-el-calendario-para-imprimir.md)). Doce hojas para imprimir y pegar en la cocina, cada mes con su escena del pueblo y las fiestas marcadas.
 
 ### Tu historia, dentro del valle
