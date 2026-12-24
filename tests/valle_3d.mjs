@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { circoDelDia, diaDelHuerto, huertoDelDia, obraDelDia, turnoDelCirco, turnoDelHuerto, turnoDeObra, turnoDeVisita, visitaDelDia } from '../app/static/en-el-pueblo.js';
 import { escenaSonora } from '../app/static/escenas-sonoras.js';
-import { fechaEspecial, frente, invierno, luces, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
+import { fechaEspecial, frente, invierno, laLuz, luces, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
 import { pagina, servidor } from './segunda_base.mjs';
 import { sinTarjeta } from './sin_tarjeta.mjs';
 
@@ -16,6 +16,23 @@ assert.equal(fechaEspecial('2027-02-15', 9), 'cafe');
 assert.equal(fechaEspecial('2027-02-16', 9), '', 'el café, cada tercer día');
 assert.equal(momentoDelDia('tarde', '2027-09-07', 15), 'moneda');
 assert.equal(momentoDelDia('tp-lluvia', '2027-09-07', 15), 'tp-lluvia', 'si llueve, llueve');
+// (580) La noche del 7, los farolitos: ningún poste se prende, el farolero no sale y a las diez vuelve la luz. Con cumpleaños, el pastel y con luz.
+assert.deepEqual([17.7, 17.75, 21.9, 22].map((h) => momentoDelDia(h < 22 ? 'fresca' : 'duerme', '2027-09-07', h)), ['moneda', 'ahuachapan', 'ahuachapan', 'duerme']);
+const sinApagon = { apagon: () => false }, papel = (f, h, otra) => { const l = luces(f, h, 'fresca', laLuz(sinApagon, f, h, otra)); return [l.sale, l.apagon ?? 0]; };
+assert.deepEqual([papel('2027-09-07', 17.6), papel('2027-09-07', 21), papel('2027-09-07', 22), papel('2027-09-07', 17.6, true), papel('2027-09-08', 17.6)], [[false, 0.01], [false, 0.01], [false, 0], [true, 0], [true, 0]]);
+assert.equal(luces('2027-09-07', 21.5, 'fresca', 'papel').ventanas, 1, 'esa noche nadie apaga su ventana');
+// (581) El 15 de septiembre, antes y después del desfile se van a casa a cambiarse.
+assert.deepEqual([['p15-banderitas', 6.6], ['p15-banderitas', 6 + 40 / 60], ['p15-banderitas', 6 + 50 / 60], ['desfile', 7], ['desfile', 11 + 50 / 60], ['desfile', 11 + 51 / 60], ['desfile', 11 + 54 / 60], ['p15-plaza', 12], ['p15-plaza', 12 + 10 / 60]].map(([t, h]) => momentoDelDia(t, '2027-09-15', h)),
+  ['p15-banderitas', 'visten', 'vistiendose', 'desfile', 'desfile', 'guardan', 'vistiendose', 'visten', 'p15-plaza']);
+// (583) Flores y Palmas: el primer domingo de mayo, de tres a cinco y tres cuartos; si alguien pide lluvia para ese día, no salen.
+assert.deepEqual([2027, 2028, 2029, 2030].map((y) => Array.from({ length: 31 }, (_x, i) => `${y}-05-${String(i + 1).padStart(2, '0')}`).filter((f) => momentoDelDia('tp-mejenga', f, 15.5) === 'palmas').join()), ['2027-05-02', '2028-05-07', '2029-05-06', '2030-05-05']);
+assert.deepEqual([['tarde', 14.9], ['vi-globos', 15], ['siembra', 17.7], ['pupusas', 17.75]].map(([t, h]) => momentoDelDia(t, '2028-05-07', h)), ['tarde', 'palmas', 'palmas', 'pupusas']);
+assert.equal(momentoDelDia('tp-lluvia', '2028-05-07', 15.5, false, 'lluvia'), 'tp-lluvia');
+// (582) El concurso de piscuchas: cuatro tardes al año, si no llueve ni hay otra cosa.
+const vuelan = (y) => Array.from({ length: 61 }, (_x, i) => new Date(Date.UTC(y, 9, 1 + i)).toISOString().slice(0, 10)).filter((f) => momentoDelDia('tarde', f, 15.5) === 'concurso');
+assert.deepEqual(vuelan(2026), ['2026-10-18', '2026-10-25', '2026-11-14', '2026-11-28']);
+assert.deepEqual(vuelan(2027), ['2027-10-24', '2027-10-31', '2027-11-13', '2027-11-27']);
+assert.deepEqual([['tarde', 14.4], ['tarde', 14.5], ['tp-mejenga', 16.9], ['vuelta', 17], ['vi-globos', 15.5], ['tp-lluvia', 15.5]].map(([t, h]) => momentoDelDia(t, '2026-10-25', h)), ['tarde', 'concurso', 'concurso', 'pizarra', 'vi-globos', 'tp-lluvia'], 'y el domingo, después, la pizarra');
 assert.equal(momentoDelDia('d-flores', '2027-11-01', 9), 'd-flores', 'la fiesta del calendario manda');
 assert.equal(momentoDelDia('pupusas', '2027-11-01', 18), 'calabiuza');
 assert.equal(momentoDelDia('siesta', '2027-03-02', 13), 'siesta');

@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wa-las-fiestas-que-faltaban',
+    items: [
+      'En septiembre hay noche de farolitos, como en Ahuachapán, y desfile con trajes típicos.',
+      'En octubre y noviembre, concurso de piscuchas. En mayo, las palmas de Panchimalco.',
+      'Los martes hay cuento en la plaza, cada vez uno distinto, y se puede leer.',
+      'El cine cuenta el libro: el sendero se enciende desde la primera compra.',
+    ],
+  },
+  {
     id: '2026-12-vza-tu-casa-y-la-familia',
     items: [
       'Toca la puerta de la cabaña y entra: cada meta deja un recuerdo en el estante.',

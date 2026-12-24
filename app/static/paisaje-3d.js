@@ -12,6 +12,7 @@ import { deLaFamilia, quienSopla } from './ositos-familia.js';
 import { altitud, cumpleHoy, escalaMontana, fechaCorta, nombreHito, rangoEtapa } from './lib.js';
 import { CAMBIAN, conPizarra, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
 import { calidad, companero, paseo, sigueLaTarjeta, tresD } from './tresd.js';
+import { peliculaDeHoy } from './cine-del-valle.js';
 import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
@@ -20,8 +21,8 @@ const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveD
 const llegadas = () => [rutaCercana().ultima?.fecha, ...(R.camino ?? []).map((q) => q.fecha)].filter(Boolean);
 /** Lo que toca hoy en el valle, con el traje de quien sube, los ositos de la familia, los cumpleaños, si hoy se llegó a una meta y el cofre de las cartas (la ventanita no lo lleva:
  * flota encima de lo demás y la ve cualquiera). */
-export const hoyDelValle = () => diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy(), llegadas: llegadas(), familia: S.ositos, sopla: quienSopla(S.ositos, cumpleHoy(S.cumples, window.libroCielo.dia())) },
-  fuera?.ventana ? undefined : cofre(S.capsulas, window.libroCielo.dia(), window.libroCielo.hora(), (ms) => dfHoy.format(ms), cumpleDeHoy()));
+export const hoyDelValle = () => ({ ...diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy(), llegadas: llegadas(), familia: S.ositos, sopla: quienSopla(S.ositos, cumpleHoy(S.cumples, window.libroCielo.dia())) },
+  fuera?.ventana ? undefined : cofre(S.capsulas, window.libroCielo.dia(), window.libroCielo.hora(), (ms) => dfHoy.format(ms), cumpleDeHoy())), peli: peliculaDeHoy(raiz.dataset.turno) });
 /** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js), cuenta la película (pelicula-3d.js) o posa (antes-y-hoy.js), quien tiene
  * el lienzo. `margen`: lo que dejan libre sus textos, arriba y abajo; `dia`: lo que se ve, si no es hoy; `quieto`: no se pinta solo, se retrata.
  * @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void, ventana?: Window, margen?: () => [number, number], dia?: () => object, quieto?: boolean } | null} */

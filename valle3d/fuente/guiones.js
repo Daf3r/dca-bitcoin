@@ -3,7 +3,8 @@
 // Lo cuenta, con sus porqués, docs/valle-3d-guiones.md.
 import * as T from 'three';
 import { EN_MANO, escalera, mesa, olla, pelota } from './enseres.js';
-import { alfombra, arbolito, arco, banderines, bloques, brasero, cafe, camara, carrito, chapoteo, cine, comal, corazon, cruzDeMayo, dulces, EN_MANO_ANO as M, flores, hilo, monedon, papelillos, pastel, pinata, piscucha, pizzas, tambor, TIRAS, velitas, voladores } from './enseres-ano.js';
+import { alfombra, arbolito, arco, banderines, bloques, brasero, cafe, camara, carrito, chapoteo, comal, corazon, cruzDeMayo, dulces, EN_MANO_ANO as M, flores, hilo, monedon, papelillos, pastel, pinata, piscucha, pizzas, tambor, TIRAS, velitas, voladores } from './enseres-ano.js';
+import { TRAS_CUENTO } from './cuentos.js';
 import { canastos, chispitas, hamaca, pan, pizarra, trompos } from './enseres-dia.js';
 import { TOMA as V } from './gestos.js';
 import { MUELLE } from './laguna.js';
@@ -23,7 +24,7 @@ export const MOMENTO_ANO = {
   'n1-cuelga': 'cuelga', 'n1-plaza': 'elotes', 'n1-pinata': 'pinata', 'n1-dulces': 'dulces', 'd-flores': 'difuntos', 'd-vuelven': 'difuntos', 'd-velitas': 'velitas', 'i12-iglesia': 'domingo',
   'tp-mangos': 'mangos', 'p17-hombros': 'padre', 'vi-telescopio': 'telescopio', 'vi-boda': 'boda', 'vi-globos': 'globos', 'vi-fotografo': 'fotografo', 'vi-cine': 'cine', 'vi-paletero': 'paletero',
   // Las fechas que solo tienen escena aquí llegan ya con el nombre de su momento (app/static/fechas-3d.js).
-  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'aniversario', 'cumple', 'luna', 'apagon', 'heroe'].map((k) => [k, k])),
+  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'aniversario', 'cumple', 'luna', 'apagon', 'heroe', 'visten', 'vistiendose', 'guardan', 'concurso', 'palmas', 'cuentos'].map((k) => [k, k])),
 };
 /** Los turnos de un día cualquiera. Van después del ánimo del precio: si la semana se mueve, manda él. */
 export const DIARIO = { alba: 'amanece', amanece: 'amanece', manana: 'clases', mercado: 'mercado', tortillas: 'sombra', salida: 'sombra', siesta: 'siesta', tarde: 'trompo', vuelta: 'trompo', fresca: 'fresca' };
@@ -274,19 +275,6 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       saca: () => [adorna('patria')],
       lleva: () => ['osezna', 'osezno', 'maestra', 'abuela'].map((q) => lleva(q, 'banderita', 1, M.banderita(), V.vara)),
     }),
-    desfile: () => ({
-      estan: {
-        maestra: [0, 0, 0, conBandera(enFila(0))], cartero: [0, 0, 0, (t, s) => ({ ...enFila(1.35)(t, s), manos: redobla(t) })], osezna: [0, 0, 0, conBandera(enFila(2.6, 1.35, 2.3, 1.5))], osezno: [0, 0, 0, conBandera(enFila(3.7, 1.35, 2.3, 1.5))], panadera: [0, 0, 0, conBandera(enFila(4.85))],
-        musico: [0, 0, 0, (t, s) => ({ ...enFila(6.1)(t, s), toca: 1 })], abuela: [-33.4, 97.8, 0.02, aplaude(0)], globero: ORILLADO,
-      },
-      saca: () => [adorna('patria'), conTambor('cartero')],
-      lleva: () => ['maestra', 'osezna', 'osezno', 'panadera'].map((q) => lleva(q, 'banderita', 1, M.banderita(), V.vara)),
-    }),
-    antorcha: () => ({
-      estan: { cartero: [0, 0, 0, (t, s) => ({ ...enFila(0, 2.6, 2.3, 2.5)(t, s), manos: mano(V.vara) })], osezna: [0, 0, 0, conBandera(enFila(1.4, 2.6, 2.3, 1.9))], osezno: [0, 0, 0, conBandera(enFila(2.6, 2.6, 2.3, 1.9))], maestra: [-30.6, 98.8, -0.1, aplaude(0)], abuela: [-37.2, 98.6, 0.1, aplaude(1)], musico: [-39.6, 98.6, 0.35, musica[3]], globero: ORILLADO },
-      saca: () => [adorna('patria')],
-      lleva: () => [lleva('cartero', 'antorcha', 1, M.antorcha, V.vara), ...['osezna', 'osezno'].map((q) => lleva(q, 'banderita', 1, M.banderita(), V.vara))],
-    }),
     farolitos: () => ({
       luz: [-34, 3.4, 104, 9],
       estan: { maestra: [0, 0, 0, conBandera(enFila(0, 1.1))], osezna: [0, 0, 0, conBandera(enFila(1.2, 1.1, 2.3, 1.4))], osezno: [0, 0, 0, conBandera(enFila(2.3, 1.1, 2.3, 1.4))], cartero: [0, 0, 0, conBandera(enFila(3.55, 1.1))], panadera: [0, 0, 0, conBandera(enFila(4.8, 1.1))], abuela: [-33.6, 97.9, 0.02, canta([V.junta, V.junta], 1)], musico: [-39.6, 98.6, 0.35, musica[3]], globero: ORILLADO },
@@ -350,16 +338,6 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       },
       saca: () => [pieza('comal', comal, -30.8, PISO, 103.4, 0)],
       lleva: () => copas('cartero', 'abuela'),
-    }),
-    // Luna llena: la maestra lee, y los oseznos escuchan alrededor de las velitas.
-    cuentos: () => ({
-      luz: [-34, 2.4, 104.6, 7],
-      estan: {
-        maestra: [-34.0, 102.2, 0, (t) => ({ manos: [V.libroA, V.libroB], baja: 0.1 + 0.14 * sin(t * 0.6), gira: 0.35 * sin(t * 0.43), mece: 0.3 * sin(t * 0.8) })], osezna: [-37.0, 105.2, 1.0, (t) => ({ manos: [V.junta, V.junta], mece: 0.3 * sin(t), cielo: 0.12 })], osezno: [-31.0, 105.2, -1.0, (t) => ({ manos: [V.junta, V.junta], mece: 0.3 * sin(t + 2), cielo: 0.12 })],
-        abuela: [-37.6, 101.4, 0.6, brinda(0.4)], cartero: [-30.2, 101.4, -0.6, brinda(0)], panadera: [-28.4, 103.4, -0.9, brinda(0.7)],
-      },
-      saca: () => [pieza('velitas del cuento', () => velitas([[-35.6, 105.0], [-34.8, 105.5], [-34.0, 105.7], [-33.2, 105.5], [-32.4, 105.0]]), 0, PISO, 0)],
-      lleva: () => [lleva('maestra', 'libro', 1, M.libro, V.libroB), ...copas('abuela', 'cartero', 'panadera')],
     }),
     // ─────────────────────────────── Más fechas del año ───────────────────────────────
     // 3 de enero: el primer bloque. Tres cubos de luz encadenados en medio de la plaza.
@@ -513,14 +491,6 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       },
       saca: () => [adorna('nino'), conTambor('pescador')],
     }),
-    // El cine del pueblo: la sábana al fondo y todos de espaldas, mirándola.
-    cine: () => ({
-      luz: [-33.6, 3.6, 101.4, 11],
-      estan: {
-        osezna: [-35.5, 105.4, 3.05, mira(0, -1)], osezno: [-33.4, 105.5, -3.05, mira(3, 1)], abuela: [-38.2, 104.2, 2.8, mira(5, -1)], cartero: [-30.6, 104.4, -2.85, mira(7, 1)], maestra: [-28.2, 103.6, -2.65, mira(1.4, 1)], panadera: [-40.6, 103.4, 2.6, mira(8.4, -1)], globero: [-26.0, 102.4, -2.4, mira(4, 1)],
-      },
-      saca: () => [pieza('cine', cine, -33.6, PISO, 98.9)],
-    }),
     // Luna nueva: el cielo más oscuro, y un telescopio en la plaza.
     telescopio: () => ({
       luz: [-34, 2, 104, 5],
@@ -640,17 +610,21 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
     }),
     // De noche cerrada: los niños y los que madrugan, en casa. Queda la música bajito, y dos que conversan.
     // (533) Se fue la luz: cada quien con su candela y la cara al cielo. Con cada farol que prende el farolero, los oseznos brincan y los demás alzan la candela.
-    apagon: () => ({
-      fuera: ['globero'],
-      luz: [-34.2, 2.4, 104.4, 9],
-      estan: {
-        abuela: [-38.9, 102.6, 0.6, conCandela(0)], maestra: [-35.9, 100.9, 0.16, (t) => { const k = entre(ciclo(t, 13)[0], 2, 2.9, 8.4, 9.4), v = viva(); return { manos: [[V.junta, V.senala, k], [V.vela, V.brindis, v]], cielo: max(0.25 + 0.5 * k, 0.5 * v), mece: 0.3 * sin(t * 0.8) }; }],
-        panadera: [-31.9, 101.7, -0.12, conCandela(2.1)], cartero: [-28.1, 102.5, -0.5, conCandela(4.4)], musico: [-43.4, 103.4, 0.6, (t) => ({ toca: 1, mece: 0.6 * sin(t * 1.2) })],
-        osezna: [-36.9, 105.9, 0.5, asombro(0)], osezno: [-31.0, 105.9, -0.5, asombro(2.6)],
-      },
-      saca: () => [pieza('candelas', () => velitas([[-3.4, -0.5], [-2.5, 0.4], [-1.3, 0.9], [0, 1.1], [1.3, 0.9], [2.5, 0.4], [3.4, -0.5]].map(([x, z]) => [x * 0.62, z])), -34, PISO, 104.5)],
-      lleva: () => ['abuela', 'maestra', 'panadera', 'cartero'].map((q) => lleva(q, 'vela', 1, EN_MANO.vela, V.vela)),
-    }),
+    apagon: (tras) => {
+      const S = tras ? TRAS_CUENTO.sitios : { abuela: [-38.9, 102.6, 0.6], maestra: [-35.9, 100.9, 0.16], panadera: [-31.9, 101.7, -0.12], cartero: [-28.1, 102.5, -0.5], osezna: [-36.9, 105.9, 0.5], osezno: [-31.0, 105.9, -0.5] };
+      return {
+        fuera: ['globero'],
+        luz: [-34.2, 2.4, 104.4, 9],
+        estan: {
+          abuela: [...S.abuela, conCandela(0)], maestra: [...S.maestra, (t) => { const k = entre(ciclo(t, 13)[0], 2, 2.9, 8.4, 9.4), v = viva(); return { manos: [[V.junta, V.senala, k], [V.vela, V.brindis, v]], cielo: max(0.25 + 0.5 * k, 0.5 * v), mece: 0.3 * sin(t * 0.8) }; }],
+          panadera: [...S.panadera, conCandela(2.1)], cartero: [...S.cartero, conCandela(4.4)], musico: [-43.4, 103.4, 0.6, (t) => ({ toca: 1, mece: 0.6 * sin(t * 1.2) })],
+          osezna: [...S.osezna, asombro(0)], osezno: [...S.osezno, asombro(2.6)],
+        },
+        saca: () => [pieza('candelas', () => velitas([[-3.4, -0.5], [-2.5, 0.4], [-1.3, 0.9], [0, 1.1], [1.3, 0.9], [2.5, 0.4], [3.4, -0.5]].map(([x, z]) => [x * 0.62, z])), -34, PISO, 104.5)],
+        lleva: () => ['abuela', 'maestra', 'panadera', 'cartero'].map((q) => lleva(q, 'vela', 1, EN_MANO.vela, V.vela)),
+        ...(tras && TRAS_CUENTO.guion(pieza)),
+      };
+    },
     // …y cuando vuelve, a las nueve y media, el farolero está en medio y todos le aplauden.
     heroe: () => ({
       fuera: ['globero'],
@@ -691,8 +665,6 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
   }
   /** Ofrece lo que lleva y lo vuelve a guardar. */
   function ofrece(f, d = V.caja) { return (t) => { const k = entre(ciclo(t + f, 7)[0], 1, 1.8, 4.6, 5.4); return { manos: [k > 0.02 ? [V.junta, V.abre, k * 0.5] : V.junta, [d, V.vaso, k]], mece: 0.4 * sin(t * 1.4 + f), brinca: ciclo(t + f, 7)[0] > 5.6 && ciclo(t + f, 7)[0] < 6.2 ? (ciclo(t + f, 7)[0] - 5.6) / 0.6 : 0 }; }; }
-  /** De espaldas a quien mira: ve algo en el fondo y de vez en cuando se lo comenta a quien tiene al lado. */
-  function mira(f, lado = 1, alza = 0.12) { return (t) => ({ manos: [V.junta, V.junta], cielo: alza, gira: 0.75 * lado * entre(ciclo(t + f, 10)[0], 2, 2.6, 4.2, 5), mece: 0.25 * sin(t * 0.9 + f) }); }
   /** Van juntos, uno medio paso delante del otro para que se vean los dos, y se paran a mirar. */
   function enPareja(lado) {
     return (t, s) => {

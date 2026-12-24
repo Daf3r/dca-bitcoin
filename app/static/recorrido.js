@@ -3,7 +3,8 @@
 import { R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from './lib.js';
 import { quienEsQuien } from './ositos-familia.js';
-import { cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, cartelDePlaza, GEMINIDAS } from './dia-3d.js';
+import { cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, GEMINIDAS } from './dia-3d.js';
+import { cartelConCine } from './cine-del-valle.js';
 import { aLaCasa, alCofre, etapasPasadas, mudar } from './paisaje-3d.js';
 import { sonidoValle } from './sonidos-valle.js';
 import { abrirVentanita, hayVentanita } from './ventanita.js';
@@ -29,7 +30,7 @@ function cartelDelLetrero({ m, fecha }) {
 }
 /** Cada lugar: su botón, su cartel y lo que dice. @type {[string, string, () => [string, string]][]} */
 const LUGARES = [
-  ['plaza', 'Plaza', () => cartelDePlaza(valle)],
+  ['plaza', 'Plaza', () => cartelConCine(valle)],
   ['escuela', 'Escuela', cartelDeEscuela],
   ['tu', '', () => {
     const q = pasadas()[aviso];
@@ -76,15 +77,21 @@ function cuenta() {
   p.textContent = linea;
   texto.append(h, p, ...(ellos ? [Object.assign(document.createElement('p'), { className: 'rv-ellos', textContent: ellos })] : []));
   if (lugar[0] === 'plaza') {
-    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: 'Entrar a las casas' });
-    b.setAttribute('aria-haspopup', 'dialog');
-    b.addEventListener('click', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); });
-    texto.append(b);
+    const abre = (/** @type {string} */ que, /** @type {() => void} */ fn) => {
+      const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: que });
+      b.setAttribute('aria-haspopup', 'dialog');
+      b.addEventListener('click', fn);
+      return b;
+    }, puertas = document.createElement('div');
+    puertas.className = 'rv-puertas';
+    if (valle.momento === 'cuentos') puertas.append(abre('Leer el cuento', () => { import('./cuentos-del-valle.js').then((m) => m.abrirCuento()).catch(() => {}); }));
+    puertas.append(abre('Entrar a las casas', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); }));
     if (cartas) {
       const q = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: cartas });
       q.addEventListener('click', () => { calla(); alCofre(); });
-      texto.append(q);
+      puertas.append(q);
     }
+    texto.append(puertas);
   }
   // (575) En el sendero está la cabaña: se entra por aquí o tocando su puerta.
   if (lugar[0] === 'tu' && aviso < 0) {

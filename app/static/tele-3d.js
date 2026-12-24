@@ -1,7 +1,8 @@
 // (495) El modo TV con el valle en 3D. Dos cosas: qué no pueden tapar sus tarjetas (tv.js las coloca) y el paseo de la cámara, que cada poco va a
 // ver un lugar y vuelve. Lejos de la portada se quedan el saldo, la hora y el precio, y un cartel cuenta qué se mira. Lo pide paisaje-3d.js.
 import { $, R, vozLibro } from './estado.js';
-import { cartelDeLaguna, cartelDeMilpa, cartelDePlaza, GEMINIDAS } from './dia-3d.js';
+import { cartelDeLaguna, cartelDeMilpa, GEMINIDAS } from './dia-3d.js';
+import { cartelConCine } from './cine-del-valle.js';
 import { planoSiguiente } from './director-camara.js';
 import { entero, escalaMontana, nombreHito } from './lib.js';
 import { hoyDelValle } from './paisaje-3d.js';
@@ -31,7 +32,7 @@ cartel.setAttribute('aria-hidden', 'true');
 export const tapada = () => raiz.hasAttribute('data-tv') && (raiz.dataset.tvDuerme === '1' || !$('tv-marco').hidden);
 
 function cuenta() {
-  const [titulo, linea] = lugar === 'plaza' ? cartelDePlaza(valle) : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca, valle.momento).map((l) => l.replace(/ y, si tocas el agua.*/, '.')) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : CARTELES[lugar]?.() ?? ['', ''];
+  const [titulo, linea] = lugar === 'plaza' ? cartelConCine(valle) : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca, valle.momento).map((l) => l.replace(/ y, si tocas el agua.*/, '.')) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : CARTELES[lugar]?.() ?? ['', ''];
   dicho = valle.momento;
   const caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
   h.textContent = titulo;

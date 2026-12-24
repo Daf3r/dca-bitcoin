@@ -4,8 +4,8 @@
 const { exp, max, min } = Math, mediodia = (f) => Date.parse(`${f}T12:00:00Z`), diaDe = (f) => new Date(mediodia(f)).getUTCDay();
 /** Lo que mide la osezna en `CUANDO`, en metros del valle, y lo que le falta por crecer: cada año un poquito menos, hasta quedar casi como los mayores. */
 const HOY = 2.55, FALTA = 0.6, CUANDO = mediodia('2026-12-24'), ANIO = 365.25 * 864e5, LENTO = 5;
-/** Lo que le lleva el osezno a su hermana; María y José, los de la posada, son ellos dos. @type {Record<string, number>} */
-export const LLEVA = { osezna: 1, osezno: 1.04, maria: 1.02, jose: 1.04 };
+/** Lo que le lleva el osezno a su hermana; María y José, los de la posada, son ellos dos, y los tres chiquitos del desfile van con su traje puesto (581). @type {Record<string, number>} */
+export const LLEVA = { osezna: 1, osezno: 1.04, maria: 1.02, jose: 1.04, cachiporrista: 1, companera: 1.02, redoblante: 1.04 };
 /** Lo que mide la osezna ese día (AAAA-MM-DD). @param {string} f */
 export const talla = (f) => max(1.55, HOY + FALTA * (1 - exp((CUANDO - mediodia(f)) / ANIO / LENTO)));
 
