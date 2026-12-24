@@ -14,7 +14,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   El tablón de Doomsday se quitó de la plaza (tapaba al cartero); las estampas siguen en Historia. [501]
 - **El cielo y las estaciones** (lote 9, campamentos 530 a 535, PR 251, en `main`): el suelo reverdece en mayo y se dora de noviembre a abril; la luna llena de plata, con serenata;
   las Gemínidas desde el prado; la noche que se va la luz; el Sábado de Gloria y la canícula en la laguna, y las tarjetas con lo de cada época en el borde. Ideas 10, 11, 12, 13, 40 y 100.
-- **Tu casa y la familia** (lote 12, campamentos 570 a 575, PR 253): la escuela, donde los oseznos se miden y pintan un mural cada mes; la pizarra del domingo;
+- **Tu casa y la familia** (lote 12, campamentos 570 a 575, PR 253, en `main`): la escuela, donde los oseznos se miden y pintan un mural cada mes; la pizarra del domingo;
   cada quien sella su carta y el día que se abre la desentierran bajo la ceiba; cada persona escoge su osito, su ropa y su casa; y se entra a la cabaña, con un recuerdo por meta. Ideas 22, 50, 51, 52, 53 y 75.
 - **Pasa algo en el pueblo** (lote 13, campamentos 540 a 546, PR 252, en `main`): una obra que dura un mes (la biblioteca), el huerto de la abuela, el circo, las visitas
   del tren, el regateo del sábado y los barquitos de papel. Ideas 6, 34, 37, 38, 41 y 74. Y una regla nueva del dueño: todo lo que se mueve en 3D se mide y se mira en movimiento, y nadie queda encima de nadie. [546]
@@ -89,15 +89,14 @@ razón: de las visitas del claro (`visitas.js: SITIO`) solo la venada con su cr�
 
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
-**con cuatro sesiones trabajando siempre** (lo pidió así ese día): en cuanto una entrega y solo espera su turno, se abre la siguiente. En marcha: 8, 14, 15 y 16; el 9 y el 13 ya están en `main`, y el
-12 (PR 253) ya entregó. El 14 partió de la rama del 13, por el motor de movimiento, y el 15 de la del 8, por lo que mudó a Gráficos. Una sesión que solo espera su turno o un detalle del CI no cuenta entre las cuatro. Faltan por abrir el 10 y el 11. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
+**con cuatro sesiones trabajando siempre** (lo pidió así ese día): en cuanto una entrega y solo espera su turno, se abre la siguiente. En marcha: 8, 10, 15 y 16; el 9, el 12 y el 13 ya están en `main`, y el
+14 (PR 255) ya entregó. El 10 y el 15 partieron de la rama del 8: uno por su faro y el paseo del lago, el otro por lo que mudó a Gráficos. Una sesión que solo espera su turno o un detalle del CI no cuenta entre las cuatro. Falta por abrir el 11. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
 
 | Lote | Rama | Campamentos | Con quién roza |
 |---|---|---|---|
 | 8 | `claude/lote-8-la-orilla` | 516 a 529 | Con todos los del lago: es suya la otra orilla |
 | 10 | `claude/lote-10-lugares-nuevos` | 550 a 559 | 8: el faro (64 y 82) y la otra orilla (56) |
 | 11 | `claude/lote-11-camara-y-paseos` | 560 a 569 | 8 (el viaje de la cámara y el globo) y 16 (el gato) |
-| 12 | `claude/lote-12-tu-casa-y-la-familia` | 570 a 579 | 14 (la maestra) y 16 (el cuaderno) |
 | 14 | `claude/lote-14-fiestas-que-faltan` | 580 a 589 | 13 (la plaza) y 9 (la noche sin postes) |
 | 15 | `claude/lote-15-graficos-y-resumen` | 590 a 599 | 8 (lo que muda a Gráficos y Resumen) y 9 (la luna) |
 | 16 | `claude/lote-16-jugar-y-compartir` | 600 a 614 | 8 (la pesca) y 11 (el gato) |
