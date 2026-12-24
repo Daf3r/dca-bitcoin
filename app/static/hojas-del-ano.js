@@ -21,7 +21,7 @@ export const asuetos = (anio, pascua) => [mueve(pascua, -3), mueve(pascua, -2), 
 
 /** Lo que se escribe en cada día: { 'AAAA-MM-DD': ['Día de la Madre'] }. */
 export function fiestasPorDia(anio, pascua, compras = [], cumples = [], red = null) {
-  const dias = {}, poner = (f, t) => { (dias[f] ??= []).push(t); };
+  const dias = {}, poner = (f, t) => { dias[f] ??= []; dias[f].push(t); };
   for (const [d, t] of [['01-06', 'Reyes'], ['05-01', 'Día del Trabajo'], ['05-03', 'Día de la Cruz'], ['08-01', 'Fiestas agostinas'], ['08-06', 'El Salvador del Mundo'], ['09-14', 'La antorcha'], ['09-15', 'Independencia'],
     ['11-01', 'Todos los Santos'], ['11-02', 'Día de los Difuntos'], ['12-01', 'Mercado navideño'], ['12-24', 'Nochebuena'], ['12-25', 'Navidad'], ['12-31', 'Fin de año']]) poner(`${anio}-${d}`, t);
   for (const [n, t] of [[-7, 'Domingo de Ramos'], [-3, 'Jueves Santo'], [-2, 'Viernes Santo'], [-1, 'Sábado de Gloria'], [0, 'Domingo de Pascua']]) poner(mueve(pascua, n), t);
