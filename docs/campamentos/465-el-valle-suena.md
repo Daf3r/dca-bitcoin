@@ -40,7 +40,7 @@ El paseo del Modo ambiental ya no es una lista fija. `director-camara.js` es una
 - **Sin saltos**: del mismo lugar no se repite plano, y entre lugares se pasa de lejos salvo entre vecinos (caminante y cumbre, laguna y milpa). Los demás vuelos atravesarían la iglesia, la ceiba o la ladera.
 - **El letrero es cierto**: si el pescador no está en el muelle, lo dice; y si cambia lo que pasa en la plaza mientras se mira, cuenta lo nuevo.
 - Elegir un lugar a mano sigue dando dos minutos en él; después continúa el paseo.
-- **El tiempo es el del valle**, no el del reloj (`valle.suena.t`): el 3D avanza como mucho 0.05 s por cuadro, y en un aparato lento la cámara cambiaba de destino antes de llegar. Por lo mismo, en pausa el paseo también se para. El letrero sale cuando la cámara ya está llegando.
+- **El tiempo es el del valle**, no el del reloj (`valle.suena.t`): el 3D avanza como mucho 0.05 s por cuadro, y en un aparato lento la cámara cambiaba de destino antes de llegar. Por lo mismo, en pausa el paseo también se para. El letrero sale cuando la cámara ya está llegando. Lo mismo la luz que se elige en pausa (`dejaVer`): se vuelve a parar cuando el valle avanzó 2.6 s, no a los 2.7 s de reloj, que en un equipo muy ocupado pasaban sin pintar un solo cuadro.
 
 ## Pruebas
 `tests/sonidos_valle.mjs`, `tests/valle_a_solas.mjs` y `tests/director_camara.mjs` (sin navegador). `valle_3d.mjs` comprueba además que cada turno suene como se ve, el paso del tren y el altavoz del recorrido.

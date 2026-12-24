@@ -49,12 +49,12 @@ try {
   await p.waitForTimeout(2200);
   await p.evaluate(() => { window.tarde = 0; });
   assert.equal(await p.evaluate(() => window.trazos), parado, 'en pausa la tarjeta gráfica descansa');
-  await pulsa('am-luz');
-  await p.waitForFunction((n) => window.trazos > n, parado);
-  await p.waitForTimeout(5500);
+  // Aunque el primer cuadro tarde más de lo que la luz tiene para verse, como en un equipo muy ocupado.
+  await p.evaluate(() => { window.tarde = 3300; document.getElementById('am-luz').click(); setTimeout(() => { window.tarde = 0; }, 3000); });
+  await p.waitForFunction((n) => window.trazos > n, parado, { timeout: 40_000 });
+  // Y se vuelve a parar cuando la luz terminó de cambiar: cinco segundos seguidos sin pintar. Por software tarda lo que tarden sus cuadros.
+  await p.waitForFunction(() => { const v = window; if (v.trazos !== v.cuenta) { v.cuenta = v.trazos; v.desde = performance.now(); } return performance.now() - v.desde > 5000; }, null, { polling: 200 });
   const otra = await p.evaluate(() => window.trazos);
-  await p.waitForTimeout(1200);
-  assert.equal(await p.evaluate(() => window.trazos), otra);
   await pulsa('am-pausa');
   await p.waitForFunction((n) => window.trazos > n, otra);
   // Con menos efectos vuelve el dibujo, con su lupa y sus juegos.

@@ -69,11 +69,14 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   }
   let enFoto = false;
   const pausado = () => (!enFoto && quieto) || raiz.hasAttribute('data-reposo') || document.hidden;
-  /** En pausa, la luz que se elige sí se ve: se mueve lo que tarda en cambiar y se vuelve a parar. */
+  /** En pausa, la luz que se elige sí se ve: se mueve lo que tarda en cambiar y se vuelve a parar. Se cuenta con el reloj del valle: en un
+   * equipo muy ocupado, 2.7 segundos pueden pasar sin un solo cuadro, y la luz se quedaba como estaba. */
   function dejaVer() {
     clearTimeout(tSuelta);
     valle.pausa(false);
-    if (quieto) tSuelta = setTimeout(() => valle?.pausa(true), 2700);
+    if (!quieto) return;
+    const t0 = valle.suena.t, para = () => { if (!valle) return; if (valle.suena.t - t0 < 2.6) tSuelta = window.setTimeout(para, 300); else valle.pausa(true); };
+    tSuelta = window.setTimeout(para, 2700);
   }
   function alDia(deUna = false) {
     if (!valle || enFoto) return; // en el modo foto nadie se mueve de donde está
@@ -162,7 +165,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     mira(k, segundos = 120) { if (alli()) [k, segundos] = ['tu', 20]; if (lugar !== k || valle.libre) ve(k, 1.4, segundos); else { desde = valle.suena.t; toca = segundos; } },
     /** (476) El modo foto: todos quietos; se mueven la cámara y la luz. */
     foto: {
-      empieza() { enFoto = true; valle.pausa(pausado()); valle.congela(true); },
+      empieza() { enFoto = true; clearTimeout(tSuelta); valle.pausa(pausado()); valle.congela(true); },
       acaba() { enFoto = false; valle.congela(false); valle.pasaElDia(null); valle.pausa(pausado()); ve(LUGARES[lugar] || lugar === 'plaza' ? lugar : 'portada', 1.4, 60); alDia(true); if (quieto) dejaVer(); },
       luz: (h) => valle.pasaElDia(h),
       ve: (k) => { lugar = k; valle.ve(k, 0.8); },
