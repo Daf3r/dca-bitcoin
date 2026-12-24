@@ -155,7 +155,7 @@ export function constelacion(estrellas, { sel = null, puntos = null } = {}) {
   if (meses[0].fila) {
     const { an, al, mes } = meses[0], a0 = Number(mes.slice(0, 4)), filas = Number(meses.at(-1).mes.slice(0, 4)) - a0 + 1, paso = Math.ceil(13 / al);
     const x0 = CIELO.x + 34, y0 = meses[0].y - boveda(meses[0].x, 24);
-    for (let a = 0; a < filas; a += paso) letra(x0 - 5, y0 + a * al + boveda(x0 - 20, 24) + 4, `${a0 + a}`, 'end');
+    for (let a = 0; a < filas; a += paso) letra(x0 - 1, y0 + a * al + boveda(x0 - 20, 24) + 4, `${a0 + a}`, 'end');
     for (let m = 0; m < 12; m++) { const x = x0 + (m + 0.5) * an; letra(x, y0 - al / 2 + boveda(x, 24) - 4, MES_C[m]); }
   } else for (const m of meses) letra(m.x, m.y + m.al / 2 + 7, m.dice);
   // Titileo (solo con todos los efectos): doce estrellas como mucho, de las destacadas, en cuatro ritmos.
