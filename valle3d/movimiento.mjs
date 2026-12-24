@@ -3,6 +3,7 @@
 // cuadros se mira aparte, porque hay cosas que solo se ven.
 // Uso: node movimiento.mjs [--segundos 60] [--fino] [--llega] ensayo funcion obra=10 cosecha=5   (sin nombres, todos)
 //      node movimiento.mjs --seguidos 24 nada obra=15 nada reparte=5 nada   (uno tras otro, a pie: nadie se encima ni salta; `nada` es la plaza de siempre)
+//      node movimiento.mjs cumbre ronda ronda=obra geminidas   (lo que no es un momento de la plaza: `SUELTOS`)
 //      `=dato` es lo que ese momento necesita saber (el mes del huerto, las tardes de obra); `--llega`, cómo caminan hasta su puesto.
 import { build } from 'esbuild';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -20,12 +21,12 @@ const TOPE = arg.includes('--fino') && arg.splice(arg.indexOf('--fino'), 1) ? { 
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false };
 const { outputFiles } = await build({
-  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { hayCirco } from './camina.js'; export { estacion } from './forasteros.js'; export { tren, ALTO } from './tren.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'movimiento.js' },
+  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { hayCirco } from './camina.js'; export { estacion } from './forasteros.js'; export { tren, ALTO } from './tren.js'; export { luces } from './luces.js'; export { mirador } from './geminidas.js'; export { U } from './materiales.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'movimiento.js' },
   write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'movimiento-')), archivo = join(casa, 'm.mjs');
 await writeFile(archivo, outputFiles[0].text);
-const { vida, momentos, MOMENTO, hayCirco, estacion, tren, ALTO, T } = await import(pathToFileURL(archivo).href);
+const { vida, momentos, MOMENTO, hayCirco, estacion, tren, ALTO, luces, mirador, U, T } = await import(pathToFileURL(archivo).href);
 await rm(casa, { recursive: true });
 
 const PARTES = { cabeza: 2, 'patita izq.': 11, 'patita der.': 12, 'pie izq.': 13, 'pie der.': 14 }, V = () => new T.Vector3(), Q = () => new T.Quaternion(), q1 = Q(), pos = V(), esc = V();
@@ -33,6 +34,7 @@ const DE_DOCE = { finde: -400, doce: -100 }, DE_CIRCO = /^(carpa|ensayo|funcion)
 /** Pone un momento, lo deja correr y apunta lo peor de cada quien y de cada cosa. */
 function mide(k, dato) {
   if (k === 'anden') return mide2(dato);
+  if (SUELTOS[k]) return mide3(SUELTOS[k], dato);
   const gente = vida(), m = momentos(gente, false, (t) => (DE_DOCE[k] ?? 36000) + t), raiz = new T.Group(), antes = new Map(), malo = new Map(), t0 = 100;
   hayCirco(DE_CIRCO.test(k));
   raiz.add(gente.grupo, m.grupo);
@@ -99,6 +101,40 @@ function mide2(sale) {
       if (!tr.userData.vagon.visible) antes.delete('el vagón · da un salto (m)'); else mira('el vagón · da un salto (m)', tr.userData.vagon.position.toArray(), 1, 0.03);
     }
   }
+  return [...malo].filter(([, x]) => x.n).sort((p, q) => q[1].peor - p[1].peor);
+}
+const TRES = ['guia', 'camisita', 'chiquitin'];
+/** Lo que no es un momento de la plaza: los tres de la cumbre (el saludo, un toque y las doce), la ronda del farolero (`ronda=fresca`, con quien esté) y
+ * la noche de las Gemínidas, que bajan y vuelven a subir. Cada uno: `arma(gente, dato)` da lo que mueve en el segundo `u`; `quienes`, a quién se mira; `solo`, qué. */
+const SUELTOS = {
+  cumbre: { dura: 240, quienes: (q) => TRES.includes(q), solo: /^patita/, arma: (g) => (u, t) => { g.festeja(u > 150); if (Math.abs(u - 60) < PASO / 2) for (const s of g.todos) if (TRES.includes(s.quien)) s.toque = t; } },
+  ronda: { dura: 150, quienes: (q) => ![...TRES, 'tu'].includes(q), foco: 'farolero', arma: (g, dato) => {
+    const m = momentos(g, false, (t) => 36000 + t), L = luces(g, () => m.estorbos ?? []);
+    U.uFaroles.value = 1;
+    m.pon(dato ?? '', true, '');
+    return (u, t, dt) => { m.mueve(t); L.mueve(dt, t, { sale: true, apagon: dato === 'apagon' ? 0.01 : 0, faroles: 1 }, {}); };
+  } },
+  geminidas: { dura: 170, quienes: (q) => TRES.includes(q), arma: (g) => { const c = mirador(g); return (u, t, dt) => c.mueve(t, dt, u > 3 && u < 90, { s: t % 3600, yo: 60, alto: false, deUna: false }); } },
+};
+function mide3({ dura, quienes, solo, foco, arma }, dato) {
+  const g = vida(), mueve = arma(g, dato), antes = new Map(), malo = new Map();
+  const apunta = (c, d, u, tope) => { const x = malo.get(c) ?? { n: 0, peor: 0, t: 0 }; if (d > tope) x.n++; if (d > x.peor) { x.peor = d; x.t = u; } x.tope = tope; malo.set(c, x); };
+  for (let n = 0; n < dura / PASO; n++) {
+    const u = n * PASO, t = 100 + u;
+    mueve(u, t, PASO);
+    g.anima(t, [0, 0], false, null);
+    g.grupo.updateMatrixWorld(true);
+    const ellos = g.todos.filter((s) => s.obj.visible && quienes(s.quien));
+    for (const s of g.todos) if (!ellos.includes(s)) for (const que in PARTES) antes.delete(`${s.quien} ${que}`);
+    for (const s of ellos) if (!foco || s.quien === foco) for (const [que, i] of Object.entries(PARTES)) {
+      s.huesos[i].getWorldPosition(pos);
+      const c = `${s.quien} ${que}`, l = antes.get(c) ?? [], p = pos.toArray();
+      if (l.length === 2) apunta(`${s.quien} · ${que} da un salto (m)`, Math.hypot(...[0, 1, 2].map((j) => p[j] - 2 * l[1][j] + l[0][j])) / (s.alto * (s.crece ?? 1) / 3.55), u, TOPE.salto);
+      antes.set(c, [...l, p].slice(-2));
+    }
+    if (!(n % 3)) for (const [q, que, h] of encima(ellos)) if ((!solo || solo.test(que)) && (!foco || q === foco || que.endsWith(foco))) apunta(`${q} · ${que} (m)`, h, u, /^patita/.test(que) ? TOPE.mano : TOPE.roce);
+  }
+  U.uFaroles.value = 0;
   return [...malo].filter(([, x]) => x.n).sort((p, q) => q[1].peor - p[1].peor);
 }
 /**

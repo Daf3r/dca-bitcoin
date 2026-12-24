@@ -121,8 +121,8 @@ export function vida() {
   for (let i = 0; i < CABEN; i++) S.setMatrixAt(i, NADA);
   G.add(S);
 
-  // Las doce: miran al cielo y levantan los brazos por turnos. Quien lleva algo en la mano levanta la otra, o solo brinca.
-  const BRAZOS = { guia: 0, camisita: 0, chiquitin: 0, tu: -1, abuela: -1, globero: -1, cartero: -1, pescador: -1, osezna: 0, osezno: -1 };
+  // Las doce: miran al cielo y levantan los brazos por turnos. Quien lleva algo en la mano levanta la otra, o solo brinca; en la cumbre, los dos de los lados, el de afuera: el otro le tapaba la cara al guía.
+  const BRAZOS = { guia: 0, camisita: -1, chiquitin: 1, tu: -1, abuela: -1, globero: -1, cartero: -1, pescador: -1, osezna: 0, osezno: -1 };
   let doce = false;
   const enFiesta = (t, s, i, h) => {
     const u = (t * 0.31 + i * 0.37) % 1, arriba = paso(0.08, 0.2, u) * (1 - paso(0.66, 0.8, u)), q = (t * 1.55 + i * 0.29) % 1;
