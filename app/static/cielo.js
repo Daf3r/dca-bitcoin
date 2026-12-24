@@ -510,6 +510,13 @@
   // ---------------------------------------------------------------------------------------------------- (Campamento 46) luna y estrellas
   /** La noche de una fecha y hora: la de la tarde (antes del mediodía, la del día antes). */
   const nocheDe = (f, h) => (h < 12 ? diaAntes(f) : f);
+  /** (531) Lo de plata que se pone el valle en 3D con la luna, de 0 a 1: crece dos noches antes de la más llena y se va dos después. */
+  function plata(f, h) {
+    const t = Math.min(1, Math.max(0, (luzDeLaNoche(nocheDe(f, h)) - 0.93) / 0.06));
+    return t * t * (3 - 2 * t);
+  }
+  /** (531) La noche más llena del mes, una sola por luna: el músico se queda tocando hasta tarde. */
+  const plenilunio = (f) => lunaDeLaNoche(f) && luzDeLaNoche(f) >= luzDeLaNoche(diaAntes(f)) && luzDeLaNoche(f) > luzDeLaNoche(diaDespues(f));
   /** (179) El conejo en la luna: las noches de luna llena (la misma regla del director: la luna de las 21:00 de esa noche). */
   const conejo = (f, h) => COSTUMBRES.conejo && lunaDeLaNoche(nocheDe(f, h));
   /**
@@ -1202,6 +1209,7 @@
     // en los de zompopos o en una mañana de la milpa (el viajero) y, con el cine encendido, en una noche de luna llena: manda el primero
     // (los azacuanes y los zompopos vuelan igual; la milpa tiene su gente; el viajero y la sábana siguen en el pueblo).
     ['azacuanes', 'globos'], ['azacuanes', 'viajero'], ['zompopos', 'viajero'], ['temporada', 'viajero'], ['cine', 'luna']];
+  function diaDespues(f) { return new Date(Date.parse(`${f}T12:00:00Z`) + 864e5).toISOString().slice(0, 10); }
   function diaAntes(f) { return new Date(Date.parse(`${f}T12:00:00Z`) - 864e5).toISOString().slice(0, 10); }
   /**
    * (Campamento 51, idea 227) La rutina del día, cuando no hay nada raro: a quién se fija uno hoy en el pueblo. Una baraja fija de seis
@@ -1696,7 +1704,7 @@
   }
   if (typeof setTimeout === 'function') siguientePaso();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplicar(); });
-  window.libroCielo = { tiempo, climaElegido, elegirClima, dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, verdor, sequia, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
+  window.libroCielo = { tiempo, climaElegido, elegirClima, dia, fiesta, epoca, cohetes, cohetesPuestos, festivo, turnoFiesta, pascua, fiestaDelAnio, turnoDelAnio, mueveAnio, costumbres: COSTUMBRES, temporadaDelPueblo, temporadaAhora, faenaDelDia, posadaDe, navidad, piscuchas, milpa, fogon, lunaLlena, plata, plenilunio, verdor, sequia, marNiebla, flor, azacuanes, zompopos, mueve, mueveRutina, mueve2, hayActor, turno, escuela, sombraDelPueblo, lucesDelPueblo, puertaIglesia,
     planetas, planetasAhora, elongaciones, estacionDelDia, fraseDelCielo, avisoValle,
     director, foco, historias: HISTORIAS, historiasDesde: HISTORIAS_DESDE, calendarioHistorias, historiaDelDia, historiaAhora, plazaOcupada, conElOsezno, obrasDelPueblo, pesoObras: PESO_OBRAS, memoriaDelDia, claveMemoria, visitas: VISITAS, visitasDesde: VISITAS_DESDE, calendarioVisitas, visitaDelDia, turnoVisita, plazaDeVisita, viajeroAhora, visperaAhora, visitaAhora, lunaNueva, raros: RAROS, chucho, pelotaOlvidada, charcosAhora, rastros: RASTROS, diaDeFiesta, semanaDeFiesta, descanso: DESCANSO, canicula, disfrazDelDia,llueveLaTarde, charcos, cerco, conejo, figuraDelCielo, geminidas, lucero, luceroAhora, eclipse, eclipses: ECLIPSES, poseCumbre, cumbre: CUMBRE, poseTu, tu: TU, baul: BAUL, baulDeLaCumbre, relevoDelBaul, nocheDeTu, animalDelPueblo, poseValle, valle: VALLE, orillaDelLago, orilla: ORILLA, banistas, sorteo, gestoDeLosOsos, gestosCumbre: GESTOS_CUMBRE, rutinaDelDia, ambiente, fraseDelFoco, fraseRutina, focos: FOCOS, choques: CHOQUES, rareza: RAREZA, rutinas: RUTINAS, ambientales: AMBIENTALES, maxAmbientales: MAX_AMBIENTALES, mapaDelDia, pesoMueve: PESO_MUEVE, pesoToque: PESO_TOQUE, tocaElBloque, fiestaHito, vacaciones, madrugadaPref, fijarMadrugada, hora, franja, colores, tinta, faseLunar, saludo, paletas: P, tintas: TINTA, aplicar, fijarHora, fijarDia, diaReal, horaPrestada };
 })();

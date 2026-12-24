@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { momentoDelDia } from '../app/static/fechas-3d.js';
 
 const ctx = { window: {}, localStorage: { getItem: () => null }, document: { documentElement: { style: { setProperty() {} }, dataset: {}, toggleAttribute() {} }, querySelectorAll: () => [], addEventListener() {} }, console };
 ctx.window = ctx;
@@ -18,5 +19,17 @@ const entre = (a, b) => seca.filter(([f]) => f >= `2027-${a}` && f <= `2027-${b}
 assert.ok(entre('11-01', '12-31').every((v, i, l) => !i || v > l[i - 1]), 'de noviembre a Navidad se va secando');
 assert.ok(entre('05-01', '06-10').every((v, i, l) => !i || v < l[i - 1]), 'en mayo reverdece poco a poco');
 assert.ok(C.sequia('2027-07-28') > 0.05 && C.sequia('2027-07-28') < 0.2, 'en la canícula, apenas');
+
+// ── 531 · Luna llena ──
+const plenas = dias(2027).filter(C.plenilunio);
+assert.ok(plenas.length >= 12 && plenas.length <= 13, `una por luna: ${plenas}`);
+assert.ok(plenas.every((f, i) => !i || [29, 30, 31].includes((Date.parse(f) - Date.parse(plenas[i - 1])) / 864e5)), 'una vez al mes');
+for (const f of plenas) {
+  assert.ok(C.plata(f, 21) > 0.95 && C.plata(f, 21) === C.plata(new Date(Date.parse(f) + 864e5).toISOString().slice(0, 10), 2), `${f}: la plata dura toda la noche`);
+  assert.equal(C.plata(new Date(Date.parse(f) + 7 * 864e5).toISOString().slice(0, 10), 21), 0, 'a la semana ya no hay');
+}
+// El músico toca de diez a once y media, y solo si la plaza se iba a dormir.
+assert.deepEqual([['duerme', 21.9], ['duerme', 22], ['duerme', 23.4], ['duerme', 23.5], ['nb-cena', 22]].map(([t, h]) => momentoDelDia(t, '2027-03-22', h, false, '', true)), ['duerme', 'luna', 'luna', 'duerme', 'nb-cena']);
+assert.equal(momentoDelDia('duerme', '2027-03-22', 22.5), 'duerme');
 
 console.log('El cielo y las estaciones: las cuentas, bien.');

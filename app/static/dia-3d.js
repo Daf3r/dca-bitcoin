@@ -39,10 +39,10 @@ function arma(f, h, marcas, cumple = false) {
     animal: C.animalDelPueblo(f, h), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
-    turno: momentoDelDia(turno, f, h, cumple, tiempo), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
+    turno: momentoDelDia(turno, f, h, cumple, tiempo, C.plenilunio(f)), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(f), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(f, h).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
-    tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, seca: C.sequia(f), luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
+    tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, seca: C.sequia(f), plata: C.plata(f, h), luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
     santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(f)), // la campana calla
   };
 }
@@ -88,6 +88,7 @@ export const MOMENTOS = {
   voceador: ['El periódico del domingo', 'El osezno anuncia la primera plana. Los mayores ya van por la segunda página.'],
   fogata: ['La fogata del viernes', 'La abuela cuenta algo que da un poquito de miedo. Los oseznos asan bombones.'],
   fresca: ['Chocolate y plática', 'Los mayores conversan y los oseznos persiguen luciérnagas. No alcanzan ninguna.'],
+  luna: ['La noche de luna llena', 'Se ve sin farol. El músico dijo que solo una más, y de eso hace rato.'],
   noche: ['La ronda de la noche', 'Casi todos duermen. El cartero da la vuelta con su farolito.'],
   pupusas: ['Pupusas al comal', 'La panadera palmea la masa y el comal humea. Todos esperan con su vaso.'],
   cuentos: ['Cuentos a la luz de la luna', 'La maestra lee entre velitas y nadie hace ruido.'],

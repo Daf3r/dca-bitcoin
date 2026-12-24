@@ -177,5 +177,6 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [514-el-cartero-trae-los-avisos.md](campamentos/514-el-cartero-trae-los-avisos.md): **el cartero y el buzón** (idea 54): qué cartas trae y qué pasa sin 3D.
 - [515-resultado-es-un-lago.md](campamentos/515-resultado-es-un-lago.md): **la tarjeta «Resultado»**: el poste, el agua que llega hasta el valor de hoy, la regla en porcentaje y cómo se mide todo.
 - [530-verde-en-invierno-dorado-en-verano.md](campamentos/530-verde-en-invierno-dorado-en-verano.md): **el suelo cambia con la época** (idea 10): `sequia`, el color en `epoca.js`, qué se seca y cuánto, y la foto de espera dorada.
+- [531-luna-llena.md](campamentos/531-luna-llena.md): **el lago de plata** (idea 13): `plata`, `plenilunio`, la hora `luna` y la serenata del músico.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

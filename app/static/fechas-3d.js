@@ -37,9 +37,11 @@ const voceador = (turno, f, h) => turno === 'mananaLibre' && h >= 10 && new Date
 export const frente = (tiempo, h) => (tiempo === 'frente' && h >= 13.25 && h < 14 ? Math.max(0.02, (h - 13.25) / 0.75) : 0);
 /** Desde y media, el viento ya se nota en la plaza (valle3d/fuente/tormenta.js). */
 const chubasco = (turno, h, tiempo) => turno === 'siesta' && h >= 13.5 && tiempo === 'frente';
+/** (531) La noche más llena del mes el músico no se va a dormir: toca hasta las once y media (cielo.js: `plenilunio`). */
+const serenata = (turno, h, plena) => plena && turno === 'duerme' && h >= 22 && h < 23.5;
 /** Lo que se cuenta en la plaza: el turno de la app o, si no es de fiesta, el pastel de quien cumple hoy (de 15:00 a 21:00) o el momento de la fecha.
- * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js` */
-export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '') => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || (fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : turno));
+ * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js` @param {boolean} [plena] la noche más llena del mes */
+export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '', plena = false) => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || (fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : serenata(turno, h, plena) ? 'luna' : turno));
 
 const LLUEVE = { llovizna: 0.4, lluvia: 0.7, aguacero: 1 };
 /** El tiempo que hace, de 0 a 1 cada cosa, a partir de lo que `cielo.js` deja en `<html>`. */

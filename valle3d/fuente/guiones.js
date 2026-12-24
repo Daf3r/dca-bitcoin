@@ -21,7 +21,7 @@ export const MOMENTO_ANO = {
   'n1-cuelga': 'cuelga', 'n1-plaza': 'elotes', 'n1-pinata': 'pinata', 'n1-dulces': 'dulces', 'd-flores': 'difuntos', 'd-vuelven': 'difuntos', 'd-velitas': 'velitas', 'i12-iglesia': 'domingo',
   'tp-mangos': 'mangos', 'p17-hombros': 'padre', 'vi-telescopio': 'telescopio', 'vi-boda': 'boda', 'vi-globos': 'globos', 'vi-fotografo': 'fotografo', 'vi-cine': 'cine', 'vi-paletero': 'paletero',
   // Las fechas que solo tienen escena aquí llegan ya con el nombre de su momento (app/static/fechas-3d.js).
-  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'aniversario', 'cumple'].map((k) => [k, k])),
+  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'aniversario', 'cumple', 'luna'].map((k) => [k, k])),
 };
 /** Los turnos de un día cualquiera. Van después del ánimo del precio: si la semana se mueve, manda él. */
 export const DIARIO = { alba: 'amanece', amanece: 'amanece', manana: 'clases', mercado: 'mercado', tortillas: 'sombra', salida: 'sombra', siesta: 'siesta', tarde: 'trompo', vuelta: 'trompo', fresca: 'fresca' };
@@ -621,6 +621,16 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       saca: () => [pieza('luciernagas', chispitas)],
       lleva: () => copas('abuela', 'maestra', 'panadera', 'cartero'),
       mueve: (t) => cosas.get('luciernagas')?.userData.mueve(t),
+    }),
+    // (531) La noche más llena del mes, de diez a once y media: el músico sigue tocando, y tres se quedaron a oírlo mirando la luna.
+    luna: () => ({
+      fuera: ['osezna', 'osezno', 'panadera', 'globero'],
+      luz: [-35.4, 2.6, 104.6, 7],
+      estan: {
+        musico: [-35.4, 102.8, 0.12, (t) => ({ toca: 1, cielo: 0.3 + 0.2 * sin(t * 0.21), mece: 0.8 * sin(t * 1.1) })], abuela: [-39.6, 103.4, 0.5, brinda(0.5)],
+        maestra: [-31.4, 103.2, -0.4, (t) => ({ manos: [V.junta, V.junta], cielo: 0.55, mece: 0.6 * sin(t * 1.1 + 0.4) })], cartero: [-27.6, 104.4, -0.6, (t) => ({ manos: mano(V.vara), cielo: 0.4, mece: 0.45 * sin(t * 1.1 + 0.9) })],
+      },
+      lleva: () => [...copas('abuela'), farolito('cartero', '#ffb066')],
     }),
     // De noche cerrada: los niños y los que madrugan, en casa. Queda la música bajito, y dos que conversan.
     noche: () => ({

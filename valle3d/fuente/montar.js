@@ -408,7 +408,7 @@ export async function montar(lienzo, op) {
   const EN_GRANDE = new Set(['meta', 'posada', 'cena', 'misa', 'doce', 'finde', 'desfile', 'farolitos', 'antorcha', 'calabiuza', 'velitas', 'boda', 'aniversario', 'cine', 'baile', 'plaza', 'musicos', 'fotografo', 'retrato', 'fogata']);
   const momentoDe = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
   function ponDia(d) {
-    const antes = momentoDe(dia);
+    const antes = momentoDe(dia), antesPlata = dia.plata;
     dia = { ...dia, ...d };
     if (dia.navidad && !nav) {
       nav = navidad(veg.userData.pinos);
@@ -459,7 +459,7 @@ export async function montar(lienzo, op) {
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
     if (FOTO || !cuadro) U.uSeca.value = dia.seca ?? 0;
     if (FOTO && d.huellas !== undefined) pisadas(enCamino(d.huellas, campos).s, tu.s, false, -20);
-    if (FOTO || !cuadro) alumbra();
+    if (FOTO || !cuadro || antesPlata !== dia.plata) alumbra();
     vis.pon({ fauna: dia.fauna, animal: dia.animal, solos: !momento || momento === 'sombra', venada: dia.venada }, FOTO || !cuadro, FOTO || reposo.matches);
     pide();
   }
@@ -490,7 +490,14 @@ export async function montar(lienzo, op) {
   let pasa = null; // la hora de «Un día en medio minuto», o null
   let hora = LISTAS[op.hora] ? op.hora : 'tarde', deHora = null, aHora = null, tHora = 1, actual = LISTAS[hora];
   /** La hora con el tiempo encima: con lluvia, la luz es otra. */
-  const alumbra = () => ilumina(tiempo.hoy.gris > 0.004 ? mezclaHoras(actual, LISTAS.lluvia, paso(0, 1, tiempo.hoy.gris) * 0.88) : actual);
+  const alumbra = () => {
+    let l = actual;
+    // (531) Con luna llena la noche se pone de plata; el astro y la dirección de la luz siguen siendo los de la hora.
+    const plata = paso(0.6, 1, l.noche) * (dia.plata ?? 0) * (1 - tiempo.hoy.gris);
+    if (plata > 0.004) l = { ...mezclaHoras(l, LISTAS.luna, plata), astroEn: l.astroEn, luzDe: l.luzDe };
+    UA.uPlata.value = plata;
+    ilumina(tiempo.hoy.gris > 0.004 ? mezclaHoras(l, LISTAS.lluvia, paso(0, 1, tiempo.hoy.gris) * 0.88) : l);
+  };
   alumbra();
   function cambiaHora(k) {
     if (k === hora || !LISTAS[k]) return;
