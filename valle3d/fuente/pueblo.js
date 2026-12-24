@@ -481,7 +481,7 @@ export function pueblo() {
   casa(m, v, { x: -32.9, y: PISO, z: 91.6, w: 6.0, d: 4.9, h: 2.9, alto: 2.1, color: '#4f9fd6', zoc: '#2f6cab', semi: 2, postigos: '#fff4de', pc: '#8a5230', chimenea: 1.5, flores: false, extra: ({ w, d, h: H }) => {
     letrero(m, H + 1.35, d / 2 - 0.35, pan, '#c13f2c', '#f0b94e', true);
     for (const s of [-1, 1]) for (const k of [-0.22, 0.22]) m.esfera(0.2, '#e7a653', { x: s * (w / 2 - 1.05) + k, y: 1.3, z: d / 2 + 0.12, sx: 1.05, sy: 0.6, sz: 0.5, n: 10 });
-    m.en({ x: -w / 2 - 0.9, z: d / 2 + 0.6 }, () => { maceta(m, 0.2, 0, -0.2, 1, az); });
+    maceta(m, w / 2 - 0.35, 0, d / 2 + 0.55, 1, az); // (560) estaba en la boca del callejón, y quien salía por ahí la atravesaba
   } });
   casa(m, v, { x: -25.8, y: PISO, z: 91.4, w: 5.3, d: 4.6, h: 2.75, color: '#f2bd4c', zoc: '#c97434', semi: 3, arcoP: true, pc: TEAL, extra: ({ d }) => {
     maceta(m, 2.45, 0, d / 2 + 0.55, 0.95, az);

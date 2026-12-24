@@ -1,0 +1,87 @@
+// (560) Los paseos de «Recorrer el valle». A la altura del gato: la cámara no atraviesa nada ni marea, él no se le echa encima a nadie, y al
+// acabar todo queda como estaba. Y en la app, su botón en el cartel de la plaza.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { pagina, servidor } from './segunda_base.mjs';
+import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
+
+/** Lo fijo de la plaza: círculos [x, z, r] y rectángulos [x0, x1, z0, z1]. Lo grueso de camina.js: `FIJOS`. */
+const FIJOS = [[-45.6, 104.2, 2.75], [-44.2, 96.6, 2.45], [-39.2, 91.2, 2], [-51.6, 110.2, 0.9], [-37.5, 111.7, 0.9], [-29.6, 111.4, 0.9], [-24.1, 97, 0.7], [-58.4, -47.8, 70, 97.2], [-35.9, -16.4, 70, 94.1], [-31, -27.9, 96.7, 98.1], [-42.8, -40.4, 97.9, 98.9]];
+
+const srv = await servidor('hoy'), b = await chromium.launch();
+try {
+  const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 390, height: 844, dia: '2026-12-12', hora: '10', config: { tresd: '3d' } });
+  await p.addInitScript(sinTarjeta);
+  await p.addInitScript(appSinTarjeta);
+  await abrir();
+
+  const paseos = await p.evaluate(async (FIJOS) => {
+    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), dt = 1 / 30, r = {};
+    let cam = null, t = 0;
+    const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [900, 600], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: {}, alArmar: (a) => { cam = a.cam; } });
+    // Un día cualquiera, uno con prisa alrededor de la fuente, uno lleno, lloviendo, desde un tejado y a mediodía, cuando el gato no está.
+    for (const [nombre, dia] of Object.entries({ cualquiera: {}, sombra: { turno: 'tortillas' }, posada: { turno: 'tp-posada' }, lluvia: { turno: 'tp-lluvia', lluvia: 1 }, tejado: { gato: 'tejado', hora: 10 }, mediodia: { hora: 12.2 } })) {
+      t += 500;
+      const da = (s, f, vuela = false) => { for (let k = 0; k < s / dt; k++) { t += dt; v.cuadro({ t, dt, ver: false, vuela }); f?.(); } };
+      v.ve('plaza');
+      v.ponDia(dia, true);
+      da(2);
+      r[nombre] = { fijo: 9, gente: 9, gato: 9, giro: 0, tiron: 0, anda: 0 };
+      const q = r[nombre], casa = v.gato?.cabeza;
+      let p0 = null, d0 = null, v0 = null, g0 = null;
+      v.ve('gato', 2.2);
+      da(3, null, true);
+      da(36, () => {
+        const c = cam.position, d = cam.getWorldDirection(c.clone()), g = v.aGatas;
+        for (const e of FIJOS) q.fijo = Math.min(q.fijo, e.length === 4 ? Math.hypot(Math.max(e[0] - c.x, 0, c.x - e[1]), Math.max(e[2] - c.z, 0, c.z - e[3])) : Math.hypot(c.x - e[0], c.z - e[1]) - e[2]);
+        for (const s of g.gente) { q.gente = Math.min(q.gente, Math.hypot(c.x - s.x, c.z - s.z) - s.r); q.gato = Math.min(q.gato, Math.hypot(g.x - s.x, g.z - s.z) - s.r); }
+        if (p0) {
+          const u = c.clone().sub(p0).divideScalar(dt);
+          if (v0) q.tiron = Math.max(q.tiron, u.distanceTo(v0) / dt);
+          v0 = u;
+          q.giro = Math.max(q.giro, (d.angleTo(d0) / dt) * 57.3);
+          q.anda += Math.hypot(g.x - g0.x, g.z - g0.z);
+        }
+        p0 = c.clone(); d0 = d; g0 = { x: g.x, z: g.z };
+      });
+      q.toca = v.toca(...v.aGatas.pantalla) ?? null;
+      v.ve('tren');
+      // Vuelve a pie a su sitio y a sus horas: los días de banca, también se baja un rato cada tanto.
+      const enCasa = () => { const ya = v.gato?.cabeza; return casa ? Boolean(ya) && Math.hypot(...casa.map((x, k) => x - ya[k])) < 0.4 : !ya; };
+      da(10);
+      for (let k = 0; k < 24 && !enCasa(); k++) da(5);
+      q.fase = v.aGatas.fase;
+      q.vuelve = enCasa();
+    }
+    v.destruye();
+    return r;
+  }, FIJOS);
+  for (const [n, q] of Object.entries(paseos)) {
+    assert(q.fijo > 0.3 && q.gente > 0.3, `${n}: la cámara pasa a ${q.fijo.toFixed(2)} m de lo fijo y a ${q.gente.toFixed(2)} de la gente`);
+    assert(q.gato > 0.1, `${n}: el gato pasa a ${q.gato.toFixed(2)} m de alguien`);
+    assert(q.giro < 60 && q.tiron < 15, `${n}: la cámara gira a ${q.giro.toFixed(0)}° por segundo y tira a ${q.tiron.toFixed(1)}`);
+    assert(q.anda > 10, `${n}: solo anduvo ${q.anda.toFixed(1)} m`);
+    assert.deepEqual([q.fase, q.vuelve], ['no', true], `${n}: ${JSON.stringify(q)}`);
+  }
+
+  assert.equal(paseos.cualquiera.toca, 'El gato escondido', 'También de paseo maúlla si lo tocan');
+
+  // En la app: el botón sale del cartel de la plaza, el foco no se pierde y cambiar de lugar también lo acaba.
+  await p.waitForSelector('html[data-tresd] .escena > .valle-3d', { state: 'attached' });
+  await p.evaluate(() => document.getElementById('m-pueblo').click());
+  await p.locator('#d-recorrido[open] [data-paseo="gato"]').click();
+  const cartel = p.locator('.rv-cartel');
+  assert.match(await cartel.innerText(), /A la altura del gato/);
+  assert(await p.locator('[data-paseo="vuelve"]').evaluate((e) => e === document.activeElement), 'El foco pasa a «Volver»');
+  await p.waitForFunction(() => /enorme/.test(document.querySelector('.rv-cartel')?.textContent ?? ''), null, { timeout: 30000 });
+  assert(await p.locator('[data-paseo="vuelve"]').evaluate((e) => e === document.activeElement), 'Y ahí sigue cuando el cartel cambia');
+  await p.locator('[data-paseo="vuelve"]').click();
+  assert(await p.locator('[data-paseo="gato"]').evaluate((e) => e === document.activeElement));
+  await p.locator('[data-paseo="gato"]').click();
+  await p.locator('[data-lugar="laguna"]').click();
+  assert.doesNotMatch(await cartel.innerText(), /altura del gato/);
+  await p.locator('[data-lugar="plaza"]').click();
+  assert.equal(await p.locator('[data-paseo="gato"]').count(), 1);
+  await cerrar();
+  console.log('OK 560 · los paseos: a la altura del gato, sin atravesar nada ni marear');
+} finally { srv.parar(); await b.close(); }

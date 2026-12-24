@@ -2,6 +2,7 @@
 // (`principal.js`) o la app (`app/static/paisaje-3d.js`).
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { aGatas } from './a-gatas.js';
 import { acampada, zetas } from './acampada.js';
 import { agua, UA } from './agua.js';
 import { ajuste, NIVELES } from './ajuste.js';
@@ -105,8 +106,10 @@ export async function montar(lienzo, op) {
   e.add(rel0, nev, vah, hue, compa.grupo, zzz, roc.grupo, pes.grupo);
   const vis = visitas(osos, lag.userData), tel = teleferico(), epo = temporada(), bib = solar(), hue2 = huerto(), cir = circo(), est = estacion(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
   e.add(vis.grupo, tel, epo.grupo, bib.grupo, hue2.grupo, cir.grupo, est.grupo);
+  const gat = aGatas({ osos, vis, estorbos: () => mom?.estorbos ?? [], seVe: (p) => { v3.set(...p).project(cam); return v3.z < 1 && Math.abs(v3.x) < 1.06 && Math.abs(v3.y) < 1.1; } }); // (560)
+  e.add(gat.grupo);
   op.alArmar?.({ e, osos, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
-  sinEspejo(pue, osos.grupo, tel, ref.vidrio, ...veg.userData.menudo);
+  sinEspejo(pue, osos.grupo, gat.grupo, tel, ref.vidrio, ...veg.userData.menudo);
   const lago = agua(16, 16);
   e.add(lago);
   cam.layers.enable(1);
@@ -777,6 +780,7 @@ export async function montar(lienzo, op) {
     get franja() { const d = Math.max(0, 7.4 - as) * 7; return { p: [-2 - d, 9, 190], o: [-d, 7.5, 0], fov: 11 }; },
   };
   const vista = (k) => {
+    if (VIVAS[k]) return VIVAS[k].pose;
     const v = VISTAS[k];
     if (!v) return portada();
     const ancho = Math.max(1, (k === 'plaza' || k === 'tren' ? 1.5 : 1.05) / as);
@@ -785,8 +789,10 @@ export async function montar(lienzo, op) {
     if (as < 1) o.y += p.distanceTo(o) * 2 * Math.tan((fov * Math.PI) / 360) * 0.13;
     return { p, o, fov, aire: 0.3 };
   };
+  /** Las vistas que se mueven solas: la cámara va con alguien. `empieza` y `acaba` los llama `ve`. */
+  const VIVAS = { gato: gat };
   let nadan = 0;
-  let cual = VISTAS[op.vista] ? op.vista : 'portada', pose = vista(cual), deP = null, aP = null, tP = 1, dura = 1, libre = false;
+  let cual = VISTAS[op.vista] && !VIVAS[op.vista] ? op.vista : 'portada', pose = vista(cual), deP = null, aP = null, tP = 1, dura = 1, libre = false;
   const raton = new T.Vector2(), suave = new T.Vector2(), ctl = new OrbitControls(cam, lienzo);
   // Mientras la cámara es fija, el dedo mueve la página.
   lienzo.style.touchAction = 'pan-y';
@@ -800,6 +806,8 @@ export async function montar(lienzo, op) {
       lienzo.style.touchAction = 'pan-y';
       pose = { p: cam.position.clone(), o: ctl.target.clone(), fov: cam.fov, aire: 0 };
     }
+    if (cual !== k) VIVAS[cual]?.acaba();
+    VIVAS[k]?.empieza(reloj);
     cual = k;
     deP = pose;
     aP = vista(k);
@@ -839,7 +847,14 @@ export async function montar(lienzo, op) {
   }
   const LIM = new T.Box3(new T.Vector3(-85, 0, 10), new T.Vector3(75, 52, 118));
   /** Entre dos encuadres. */
-  function entrePoses(a, b, k) { return { p: a.p.clone().lerp(b.p, k), o: a.o.clone().lerp(b.o, k), fov: mezcla(a.fov, b.fov, k), aire: mezcla(a.aire, b.aire, k) }; }
+  function entrePoses(a, b, k) {
+    const p = a.p.clone().lerp(b.p, k);
+    // (560) Donde se aterriza entre la gente se baja al final, y de ahí se sale para arriba: así no se cruza por en medio de nadie.
+    const n = Math.min(24, Math.max(6, Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z) * 0.4));
+    if (b.posa) p.y = mezcla(a.p.y, b.p.y, k ** n);
+    if (a.posa) p.y = mezcla(a.p.y, b.p.y, 1 - (1 - k) ** n);
+    return { p, o: a.o.clone().lerp(b.o, k), fov: mezcla(a.fov, b.fov, k), aire: mezcla(a.aire, b.aire, k), cerca: mezcla(a.cerca ?? 4, b.cerca ?? 4, k), pisa: mezcla(a.pisa ?? 1.5, b.pisa ?? 1.5, k), posa: k > 0.99 && b.posa };
+  }
   /** `real`: lo que de verdad pasó desde el cuadro anterior; en un aparato lento, `dt` se queda corto. */
   function encuadra(dt, real = dt) {
     if (libre) {
@@ -854,7 +869,8 @@ export async function montar(lienzo, op) {
     }
     if (viaje) sigueViaje(real);
     else if (guia) pose = entrePoses(pose, tomaDe(guia), cerca1(real, guia.deprisa ? 4.5 : 2.6));
-    else if (tP < 1) {
+    else if (tP < 1 || VIVAS[cual]) {
+      if (VIVAS[cual]) aP = vista(cual);
       tP = Math.min(1, tP + dt / dura);
       pose = entrePoses(deP, aP, tP < 0.5 ? 4 * tP ** 3 : 1 - (-2 * tP + 2) ** 3 / 2);
     }
@@ -862,9 +878,10 @@ export async function montar(lienzo, op) {
     suave.lerp(raton, a);
     // Un vaivén mínimo, para que el volumen se note sin tocar nada.
     const vx = (suave.x * 5.2 + Math.sin(reloj * 0.16) * 0.9) * pose.aire * m, vy = (-suave.y * 1.7 + Math.sin(reloj * 0.11) * 0.25) * pose.aire * m;
-    cam.position.set(pose.p.x + vx, Math.max(pose.p.y + vy, altura(pose.p.x + vx, pose.p.z) + 1.5), pose.p.z);
-    if (cam.fov !== pose.fov) {
+    cam.position.set(pose.p.x + vx, Math.max(pose.p.y + vy, altura(pose.p.x + vx, pose.p.z) + (pose.pisa ?? 1.5)), pose.p.z);
+    if (cam.fov !== pose.fov || cam.near !== (pose.cerca ?? 4)) {
       cam.fov = pose.fov;
+      cam.near = pose.cerca ?? 4;
       cam.updateProjectionMatrix();
     }
     cam.lookAt(pose.o);
@@ -1010,6 +1027,7 @@ export async function montar(lienzo, op) {
     lag.userData.mueve(reloj, nadan);
     tel.userData.mueve(reloj, FOTO ? 0 : dt, dia.teleferico !== false);
     roc.mueve(reloj, dt);
+    gat.mueve(reloj, dt, { alto: as, llueve: tiempo.hoy.lluvia, deUna: reposo.matches, vigila: cual !== 'portada' });
     vis.mueve(reloj, dt, tr.userData.va(reloj).falta, tiempo.hoy.lluvia);
     const h = elFrio(dt, !cuadro || reposo.matches);
     rel0.pon(h);
@@ -1185,7 +1203,7 @@ export async function montar(lienzo, op) {
       return [a, b, c, d];
     },
     /** Dónde está la cabeza del osito que acaba de saludar. */
-    cabezaDe: (nombre) => { if (nombre === 'El gato escondido') return vis.oculto.cabeza ? enPantalla(v4.copy(vis.oculto.cabeza), 0, 1.1) : undefined; if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; const s = osos.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
+    cabezaDe: (nombre) => { if (nombre === 'El gato escondido') { const c = gat.cabeza ?? vis.oculto.cabeza; return c ? enPantalla(v4.copy(c), 0, 1.1) : undefined; } if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; const s = osos.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
     /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */
     sube(a, ms = 0) {
       if (viaje?.a === a) return; // ya va para allá
@@ -1248,7 +1266,7 @@ export async function montar(lienzo, op) {
      * Un cuadro suelto, para grabar un video: el segundo `t`, la cámara (`p` y `o`, o la portada si faltan), la hora como mezcla de dos
      * y hasta dónde va «Tú». Con los mismos datos sale siempre el mismo cuadro.
      */
-    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja, pasa: seguida, banderas, ligera = false, dt = 0, ver = true }) {
+    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja, pasa: seguida, banderas, ligera = false, dt = 0, ver = true, vuela = false }) {
       horaFoto = aguja ?? { amanecer: 6.18, lluvia: 15.6, dia: 10.17, tarde: 17.6, noche: 20.1 }[k < 0.5 ? a : b] ?? 10.17;
       reloj = t;
       actual = seguida === undefined ? mezclaHoras(LISTAS[a], LISTAS[b], k) : luzDelPaso(seguida);
@@ -1264,7 +1282,7 @@ export async function montar(lienzo, op) {
         cam.fov = fov;
         cam.updateProjectionMatrix();
         cam.lookAt(...o);
-      } else encuadra(9);
+      } else encuadra(vuela ? dt : 9);
       mueve(dt);
       if (!ver) return; // un paso de algo que no se puede saltar (606), sin pintarlo
       r.shadowMap.needsUpdate = sombras;
@@ -1279,6 +1297,10 @@ export async function montar(lienzo, op) {
     toca(x, y) {
       if (pes.activa) { pes.toca(); pide(); return 'La pesca'; } // (606) en plena partida, tocar es lanzar o jalar
       const s = quien(x, y);
+      if (gat.cabeza && !(s && s.obj.position.distanceTo(cam.position) < gat.cabeza.distanceTo(cam.position))) {
+        const [a, b] = enPantalla(v4.copy(gat.cabeza), 0, -0.5), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
+        if (Math.hypot(a - x, b - y) < Math.max(14, m * 1.3)) { gat.toca(reloj); pide(); return 'El gato escondido'; }
+      }
       // Quien sube con «Tú» es más chico: si el dedo cae en él, es para él.
       if (compa.cabeza && (!s || s === yo)) {
         const [a, b] = enPantalla(v4.copy(compa.cabeza), 0, -0.5), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
@@ -1310,7 +1332,9 @@ export async function montar(lienzo, op) {
     /** Cuánto han subido las banderas de la cabaña y de la torre, de 0 a 1. Lo usan las pruebas. */
     get izadas() { return [iza.x, iza.y]; },
     /** (600) Dónde está ahora el gato, con la cabeza en metros del valle; nulo si ahora no está: fue al claro, se mojaba o la plaza está de fiesta. */
-    get gato() { const c = vis.oculto.cabeza; return c && { id: vis.oculto.cual, cabeza: c.toArray(), pantalla: enPantalla(v4.copy(c)) }; },
+    get gato() { const c = gat.cabeza && vis.oculto.quiere === 'banca' ? gat.cabeza : vis.oculto.cabeza; return c && { id: vis.oculto.cual, cabeza: c.toArray(), pantalla: enPantalla(v4.copy(c)) }; },
+    /** (560) El gato, mientras se le sigue: en qué va, dónde está y dónde está la cámara. Lo usan el cartel y las pruebas. */
+    get aGatas() { return { fase: gat.fase, ...gat.va, camara: [...gat.pose.p.toArray(), ...gat.pose.o.toArray()], pantalla: gat.cabeza && enPantalla(v4.copy(gat.cabeza), 0, -0.5) }; },
     /** (601) Suena `id` y la plaza baila al compás de `segundos()`, lo que lleva la canción; sin nada, cada quien vuelve a lo suyo. */
     rockola(id = '', segundos, mas = {}) { const antes = momentoDe(dia); roc.toca(id, segundos, reloj); ponDia(mas, antes); },
     /** (606) Un minuto con el pescador: la cámara baja al muelle y él hace lo que diga la partida (app/static/pesca.js). Sin ella, la deja. */

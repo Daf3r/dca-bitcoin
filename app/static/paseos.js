@@ -1,0 +1,51 @@
+// (560) Los paseos de «Recorrer el valle»: a la altura del gato. Cada uno sale de un lugar, y ahí mismo, en su cartel, está el botón que lo
+// empieza; mientras dura, el cartel cuenta por dónde se va y deja volver. Lo que se ve lo hace el valle (valle3d/fuente); aquí no se guarda nada.
+
+/**
+ * `en`: el lugar de donde sale; `vista`: la cámara del valle; `hay`: si ahora se puede; `cartel`: título y línea, según por dónde va.
+ * @type {{ id: string, en: string, vista: string, boton: string, vuelve: string, hay: (v: any) => boolean, cartel: (v: any) => [string, string] }[]}
+ */
+const PASEOS = [
+  {
+    id: 'gato', en: 'plaza', vista: 'gato', boton: 'Seguir al gato', vuelve: 'Volver a la plaza', hay: () => true,
+    cartel: (v) => ['A la altura del gato', v.aGatas.fase === 'llama' ? 'Ya viene: va a asomar por el callejón.' : v.aGatas.sienta > 0.9 ? 'Se sentó a mirar. Desde aquí abajo, todo se ve enorme.' : 'Anda de vuelta por la plaza. Desde aquí abajo, todo se ve enorme.'],
+  },
+];
+
+/** @param {{ valle: () => any, pinta: () => void, vuelve: (lugar: string) => void }} de */
+export function paseosDelRecorrido({ valle, pinta, vuelve }) {
+  /** @type {typeof PASEOS[number] | null} */
+  let va = null;
+  const enlace = (texto, dato, alTocar) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: texto });
+    b.dataset.paseo = dato;
+    b.addEventListener('click', alTocar);
+    return b;
+  };
+  const enfoca = (dato) => /** @type {HTMLElement | null} */ (document.querySelector(`.rv-cartel [data-paseo="${dato}"]`))?.focus({ preventScroll: true });
+  const paseos = {
+    /** El que se está dando, o vacío. */
+    get va() { return va?.id ?? ''; },
+    /** Los botones que salen del cartel de un lugar. */
+    botones: (lugar) => PASEOS.filter((p) => p.en === lugar && p.hay(valle())).map((p) => enlace(p.boton, p.id, () => paseos.empieza(p.id))),
+    /** Lo que identifica esos botones, para no rehacer el cartel sin motivo. */
+    clave: (lugar) => PASEOS.filter((p) => p.en === lugar && p.hay(valle())).map((p) => p.id).join(),
+    empieza(id) {
+      const p = PASEOS.find((q) => q.id === id), v = valle();
+      if (!p || !v) return;
+      va = p;
+      v.ve(p.vista, 2.2);
+      pinta();
+      enfoca('vuelve');
+    },
+    /** Se deja sin mover la cámara: ya va a otro lugar. */
+    para() { va = null; },
+    /** @returns {[string, string]} */
+    cartel: () => /** @type {NonNullable<typeof va>} */ (va).cartel(valle()),
+    regreso() {
+      const p = /** @type {NonNullable<typeof va>} */ (va);
+      return enlace(p.vuelve, 'vuelve', () => { vuelve(p.en); enfoca(p.id); });
+    },
+  };
+  return paseos;
+}
