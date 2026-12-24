@@ -34,10 +34,10 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### El cielo y las estaciones
 
-- **10. Verde en invierno, dorado en verano**. El zacate se seca de noviembre a abril y reverdece con las primeras lluvias de mayo, poco a poco, como allá. La milpa y los árboles en flor ya siguen ese calendario; falta el suelo.
-- **11. Noche de Gemínidas**. La escena dibujada ya las tiene y el 3D todavía no. Los tres bajan de la cumbre, se acuestan en el prado y cuentan estrellas fugaces.
-- **12. Verano en la laguna**. El Sábado de Gloria y la canícula de julio pasan al agua: flotadores, clavados desde el muelle, sandía y el pescador que se queja del ruido.
-- **13. Luna llena**. Una noche al mes el lago se pone de plata, hay sombra de luna y el músico se queda tocando hasta tarde.
+- **10. Verde en invierno, dorado en verano** (hecha en el [530](campamentos/530-verde-en-invierno-dorado-en-verano.md)). El zacate se seca de noviembre a abril y reverdece con las primeras lluvias de mayo, poco a poco, como allá. La milpa y los árboles en flor ya siguen ese calendario; falta el suelo.
+- **11. Noche de Gemínidas** (hecha en el [532](campamentos/532-las-geminidas.md)). La escena dibujada ya las tiene y el 3D todavía no. Los tres bajan de la cumbre, se acuestan en el prado y cuentan estrellas fugaces.
+- **12. Verano en la laguna** (hecha en el [534](campamentos/534-verano-en-la-laguna.md)). El Sábado de Gloria y la canícula de julio pasan al agua: flotadores, clavados desde el muelle, sandía y el pescador que se queja del ruido.
+- **13. Luna llena** (hecha en el [531](campamentos/531-luna-llena.md)). Una noche al mes el lago se pone de plata, hay sombra de luna y el músico se queda tocando hasta tarde.
 
 ### Gráficos dentro del mismo valle
 
@@ -82,7 +82,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **37. Regateo en el mercado**. El mercado del sábado ya se pone. Falta que compren de verdad: uno pregunta, la otra lo piensa, cierran el trato con un apretón de manos y se llevan la canasta.
 - **38. Barquitos de papel**. Después de la lluvia los oseznos sueltan barquitos en la quebrada. Bajan con la corriente hasta la laguna y el pescador los va devolviendo.
 - **39. Un día en la playa**. Un lugar nuevo, detrás del puente: arena oscura, palmeras y olas. En Semana Santa y en agosto el pueblo se va para allá en tren y la plaza se queda tranquila.
-- **40. La noche que se va la luz**. Una o dos veces al año se apagan los postes. Salen las candelas, se ven más estrellas que nunca y el farolero es el héroe de la noche.
+- **40. La noche que se va la luz** (hecha en el [533](campamentos/533-la-noche-que-se-va-la-luz.md)). Una o dos veces al año se apagan los postes. Salen las candelas, se ven más estrellas que nunca y el farolero es el héroe de la noche.
 - **41. Llega el circo**. Una semana al año levantan una carpa a rayas en el prado. El globero hace malabares, el músico toca y los oseznos ensayan su número.
 
 ### Para jugar y para mirar
@@ -171,4 +171,4 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 - **98. El portón se abre** (hecha en el [507](campamentos/507-el-porton-se-abre.md)). La pantalla de entrada pasa a ser el portón del valle. El farolero te espera ahí. Pones tu clave, se abren las hojas y entras caminando. No enseña ningún dato antes de entrar.
 - **99. El valle en una ventanita** (hecha en el [478](campamentos/478-la-ventanita.md)). Mientras trabajas en la PC, el valle se queda en una ventana pequeña en la esquina, encima de lo demás, con el precio. Chrome y Edge ya lo permiten.
-- **100. Los menús cambian con la estación**. Un detalle pequeño en el borde de las tarjetas según la época: hojas en noviembre, luces en diciembre, gotas en invierno, papel picado en las fiestas de agosto.
+- **100. Los menús cambian con la estación** (hecha en el [535](campamentos/535-los-menus-cambian-con-la-estacion.md)). Un detalle pequeño en el borde de las tarjetas según la época: hojas en noviembre, luces en diciembre, gotas en invierno, papel picado en las fiestas de agosto.

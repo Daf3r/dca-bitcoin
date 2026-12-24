@@ -14708,6 +14708,17 @@ html[data-espera3d][data-cielo="noche"] #montana { background-image: url("foto-e
   html[data-espera3d][data-cielo="atardecer"] #montana { background-image: url("foto-espera-tarde.webp"); }
   html[data-espera3d][data-cielo="noche"] #montana { background-image: url("foto-espera-noche.webp"); }
 }
+/* 530 · De mediados de diciembre a mediados de mayo el zacate está dorado (cielo.js: `data-seca`), y su foto también (la misma lista). */
+html[data-espera3d][data-seca] #montana, html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-alta-dia.webp"); }
+html[data-espera3d][data-seca][data-cielo="amanecer"] #montana { background-image: url("foto-espera-seca-alta-alba.webp"); }
+html[data-espera3d][data-seca][data-cielo="atardecer"] #montana { background-image: url("foto-espera-seca-alta-tarde.webp"); }
+html[data-espera3d][data-seca][data-cielo="noche"] #montana { background-image: url("foto-espera-seca-alta-noche.webp"); }
+@media (min-aspect-ratio: 1/1) {
+  html[data-espera3d][data-seca] #montana, html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-dia.webp"); }
+  html[data-espera3d][data-seca][data-cielo="amanecer"] #montana { background-image: url("foto-espera-seca-alba.webp"); }
+  html[data-espera3d][data-seca][data-cielo="atardecer"] #montana { background-image: url("foto-espera-seca-tarde.webp"); }
+  html[data-espera3d][data-seca][data-cielo="noche"] #montana { background-image: url("foto-espera-seca-noche.webp"); }
+}
 html[data-espera3d] #montana:empty::before, html[data-espera3d] #montana:empty::after { content: none; }
 html[data-espera3d]:not([data-tresd]) :is(#montana > *, .m-bandera, #m-parada, #m-pueblo, #m-fauna, #m-laguna, #m-agua, #am-prado) { visibility: hidden; }
 html[data-espera3d]:not([data-tresd]) #montana * { animation: none !important; }
@@ -17699,5 +17710,23 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .ub-correo[data-via
   html[data-pestanas] .ub-lista { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); column-gap: 32px; }
 }
 @media (forced-colors: active) { .ub-lista > div::before { border: 1px solid CanvasText; } .ub-lista > div::after { background: Highlight; forced-color-adjust: none; } }
+
+/* 535 · Los menús cambian con la estación: del borde de arriba de las tarjetas cuelgan luces, hojas, gotas o papel picado (cielo.js: adorno). Caben en
+   el relleno, así que no tapan ni mueven nada. Cada tira es una foto pequeña que se repite (valle3d/bordes.json) y se pide solo en su época. */
+html[data-adorno] { --borde-k: .72; }
+html[data-adorno="hojas"] { --borde: url("borde-hojas.webp"); --borde-ancho: 240px; }
+html[data-adorno="luces"] { --borde: url("borde-luces.webp"); --borde-ancho: 160px; }
+html[data-adorno="luces"]:is([data-cielo="noche"], [data-tema="oscuro"]) { --borde: url("borde-luces-noche.webp"); }
+html[data-adorno="gotas"] { --borde: url("borde-gotas.webp"); --borde-ancho: 200px; }
+html[data-adorno="picado"] { --borde: url("borde-picado.webp"); --borde-ancho: 180px; }
+@media (min-width: 700px) { html[data-adorno] { --borde-k: 1; } }
+@media screen and (forced-colors: none) {
+  :where(html[data-adorno]) :where(.tramo, .esta-semana, .capsulas, .g-panel, .prom, .dolar, .dh-portada, .ubicacion) { position: relative; }
+  html[data-adorno]:not([data-efectos="ninguno"], [data-contraste="alto"]) :is(.tramo, .esta-semana, .capsulas, .g-panel, .prom, .dolar, .dh-portada, .ubicacion:not(.vacia))::before {
+    content: ""; position: absolute; z-index: 1; top: 0; inset-inline: var(--tarjeta-radio); height: calc(24px * var(--borde-k)); pointer-events: none;
+    background: var(--borde) left top / calc(var(--borde-ancho) * var(--borde-k)) calc(24px * var(--borde-k)) round;
+  }
+}
+@media (max-width: 479px) { html[data-adorno] .graf-r > .g-panel::before { display: none; } } /* ahí el gráfico no va en tarjeta */
 
 :root { --fin-estilos: 1; }

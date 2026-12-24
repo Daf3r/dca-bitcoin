@@ -2,7 +2,8 @@
 import * as T from 'three';
 import { LEJOS } from './geometria.js';
 import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
-import { mate } from './materiales.js';
+import { EPOCA } from './epoca.js';
+import { mate, RUIDO } from './materiales.js';
 import { materialSuelo } from './suelo.js';
 import { fbm, mezcla, paso, ruido, semilla, tabla, tinta } from './util.js';
 
@@ -29,7 +30,7 @@ function sierra({ cresta, d, fondo, px0 = -900, px1 = 2820, salto = 14, filas = 
   return g;
 }
 export function lejania() {
-  const G = new T.Group(), m = mate({}, { color: 'diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), step(.01, uNoche));' }), volcan = tabla(LEJOS.filter((_, i) => i % 2 === 0));
+  const G = new T.Group(), TINTE = 'diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), step(.01, uNoche));', m = mate({}, { color: TINTE }), volcan = tabla(LEJOS.filter((_, i) => i % 2 === 0));
   const cr = (px) => (px < -20 ? mezcla(294, 330, paso(-20, -260, px)) + (fbm(px * 0.012, 2) - 0.5) * 40 * paso(-20, -200, px) : px > 1950 ? 334 - 46 * paso(1950, 2250, px) * paso(2600, 2350, px) + (fbm(px * 0.012, 5) - 0.5) * 24 : volcan(px));
   G.add(new T.Mesh(sierra({ cresta: cr, d: 1250, fondo: 260, filas: 12, abajo: '#6f9c86', arriba: '#87a7a4', barranco: 0.9, ancho: 0.03, salto: 12 }), m));
   const b = (base, amp, k, s) => (px) => base - (fbm(px * k + s, s, 3) - 0.5) * amp;
@@ -38,7 +39,8 @@ export function lejania() {
   // La orilla con bosque: alta a los lados y casi al ras del agua junto a la montaña.
   const lado = (px) => mezcla(438, 482, paso(150, 760, px)) - 52 * paso(1400, 1560, px) + 14 * paso(1650, 1960, px) - 10 * paso(2100, 2400, px) - (fbm(px * 0.011 + 2, 6, 3) - 0.5) * 22 - 8 * paso(-100, -500, px);
   const orilla = sierra({ cresta: lado, d: 690, fondo: 62, filas: 6, abajo: '#5c9a55', arriba: '#3f7f52', barranco: 0.25 });
-  G.add(new T.Mesh(orilla, m));
+  // (530) En la época seca, los potreros entre los pinos también se doran.
+  G.add(new T.Mesh(orilla, mate({}, { cabeza: `${RUIDO}\n${EPOCA}`, color: `if (uSeca > .004) diffuseColor.rgb = secado(diffuseColor.rgb, clamp(ruido(vMundo.xz*vec2(.030, .06) + 3.), 0., 1.), .72);\n${TINTE}` })));
   // Sus pinos: conos de pocas caras; a esa distancia basta la silueta.
   const cono = new T.ConeGeometry(1, 3.2, 5, 1).translate(0, 1.5, 0), az = semilla(31), n = 760, im = new T.InstancedMesh(cono, mate({ vertexColors: false, color: '#2f6f55' }), n), M = new T.Matrix4(), c = new T.Color();
   for (let i = 0; i < n; i++) {
