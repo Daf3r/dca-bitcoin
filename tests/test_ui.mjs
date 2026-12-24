@@ -90,7 +90,6 @@ async function entrarYa(browser, srv, [usuario, clave], opts = {}, init = null) 
 const editarFila = async (p, fila) => { await (typeof fila === 'string' ? p.locator(fila) : fila).click(); await p.waitForTimeout(300); await p.click('#cp-editar'); };
 /** La fecha de la hoja de anotar: «Otro día» enseña el calendario (campamento 18) y ahí se escribe. */
 const ponerFecha = async (p, f) => { await p.click('#h-dia-otro'); await p.fill('#h-fecha', f); };
-// (Campamento 63) En el teléfono los tipos y «Fechas y orden» de la lista van bajo «Filtros»: se abren antes de tocarlos (en escritorio no hace falta).
 /** Abre «Más» en Movimientos: los tipos menos usados, las fechas y el orden. */
 const abrirFiltros = async (p) => { if ((await p.getAttribute('#l-mas', 'aria-expanded')) !== 'true') await p.click('#l-mas'); };
 const abrirFechas = abrirFiltros;
@@ -3193,7 +3192,7 @@ try {
       ok(aviso.v && /^Tu saldo equivale a unas [\d,]+ pupusas, a \$0\.75 cada una\.$/.test(aviso.t), `pupusas tras siete toques (${aviso.t})`);
       await ctx.close();
       // Luna-moneda (45): tres toques a la luna, de noche.
-      const c3 = await ent(navegador, sAnio, ADMIN, { hora: 23 }, sinAviso);
+      const c3 = await ent(navegador, sAnio, ADMIN, { hora: 23 }, fijarDia('2026-03-10')); // en Nochebuena y el 31 no hay velo
       const pos = await c3.p.evaluate(() => { const b = document.querySelector('.luna .astro').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, mad: document.documentElement.hasAttribute('data-madrugada') }; });
       ok(pos.mad, 'madrugada: a las 23:00 el velo está puesto');
       for (let i = 0; i < 3; i++) { await c3.p.mouse.click(pos.x, pos.y); await c3.p.waitForTimeout(100); }
