@@ -16,6 +16,7 @@ import { actualizarMarca, retomarAlbum } from './historia.js';
 import { abrirCumple, etiquetaCumple } from './cumple.js';
 import { abrirMontana, etiquetaMontana } from './bautizo.js';
 import { avatar, ico } from './iconos.js';
+import { OSITOS } from './ositos-familia.js';
 import { osito } from './ositos.js';
 import { fijarValleSiguePrecio, valleSiguePrecio } from './montana.js';
 import { avisar } from './avisar.js';
@@ -359,6 +360,7 @@ $('cuenta-btn').addEventListener('click', () => {
   etiquetaTema(); etiquetaEfectos(); etiquetaTitulo(); etiquetaSonido(); etiquetaValle(); etiquetaTeleDuerme(); etiquetaMadrugada();
   $('dc-pestanas').textContent = etiquetaModo();
   $('dc-cumple').textContent = etiquetaCumple();
+  etiquetaOsito();
   etiquetaMontana();
   etiquetasAccesibilidad();
   prepararAccesos();
@@ -492,6 +494,16 @@ export function traeCarta(carta) {
   url.search = new URL(import.meta.url).search;
   import(url.href).then((m) => m.llegaCarta(carta), () => { if (!document.querySelector('dialog[open]')) carta.abre(); });
 }
+/** (574) El osito de cada quien: qué dice su botón y cómo se abre. */
+function etiquetaOsito() {
+  const yo = S.ositos.find((o) => o.nombre === S.usuario);
+  $('dc-osito').textContent = `Mi osito: ${yo ? OSITOS[yo.quien] : 'sin escoger'}`;
+}
+function abrirMiOsito() {
+  const url = new URL('./osito-mio.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  import(url.href).then((m) => { dCuenta.close(); setTimeout(m.abrirOsito, 120); }, () => avisar('No se pudo abrir. Revisa la conexión.', null, true));
+}
 // Tras entrar: una sola vez por dispositivo se ofrece activar los avisos. Los lectores primero ven su bienvenida.
 export async function ofrecerAvisos() {
   if (avisosOfrecidos || !S.rol || !S.cargado || document.querySelector('dialog[open]') || enTV() || enMedir()) return;
@@ -555,6 +567,7 @@ dCuenta.addEventListener('click', async (e) => {
     requestAnimationFrame(retomarAlbum);
   }
   else if (accion === 'cumple') { dCuenta.close(); setTimeout(abrirCumple, 120); }
+  else if (accion === 'osito') abrirMiOsito();
   else if (accion === 'montana') { dCuenta.close(); setTimeout(abrirMontana, 120); }
   else if (accion === 'pestanas') { fijarModoPestanas(!enPestanas()); $('dc-pestanas').textContent = etiquetaModo(); }
   else if (accion === 'datos') irA('datos', pintarWallets);

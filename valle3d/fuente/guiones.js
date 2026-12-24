@@ -413,22 +413,25 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       saca: () => [pieza('pizzas', pizzas, -34.4, PISO, 104.4)],
       lleva: () => ['abuela', 'cartero', 'maestra', 'globero', 'osezna', 'osezno'].map((q) => lleva(q, 'rebanada', 1, M.rebanada, V.vaso)),
     }),
-    // El cumpleaños de alguien de la familia: cantan, la osezna sopla las velas y todos aplauden. Dieciocho segundos la vuelta.
-    cumple: () => {
+    // El cumpleaños de alguien de la familia: cantan, sopla las velas quien cumple (574: el osito que escogió; si no tiene, la osezna) y todos aplauden.
+    // Dieciocho segundos la vuelta. La osezna le deja su sitio y se va al otro lado de la mesa.
+    cumple: (sopla) => {
       const p = pieza('pastel', pastel, -34.4, PISO, 104.2), canta1 = (f) => (t, s) => (ciclo(t, 18)[0] < 9.4 ? { ...aplaude(f)(t * 0.62, s), mece: 0.8 * sin(t * 1.9 + f * 0.1), baja: 0.08 } : aplaude(f)(t, s));
-      return {
-        luz: [-34.4, 3.4, 105, 9],
-        estan: {
-          abuela: [-38.7, 102.0, 0.3, canta1(0)], panadera: [-36.2, 101.8, 0.14, canta1(1)], cartero: [-32.6, 101.8, -0.12, canta1(2)], maestra: [-30.0, 102.2, -0.26, canta1(3)], globero: [-41.3, 103.0, 0.6, canta1(4)],
-          osezna: [-37.6, 106.6, 0.75, (t, s) => {
-            const u = ciclo(t, 18)[0], sopla = entre(u, 8, 8.8, 9.6, 10.2);
-            p.userData.llamas.visible = u < 9.3 || u > 16.6;
-            return u > 10.4 && u < 16 ? salta(0)(t, s) : { ...aplaude(5)(t * 0.62, s), baja: 0.1 + 0.42 * sopla, mece: 0.6 * sin(t * 1.9) * (1 - sopla) };
-          }],
-          osezno: [-30.6, 106.4, -0.7, (t, s) => (ciclo(t, 18)[0] > 10.4 && ciclo(t, 18)[0] < 16 ? salta(0.5)(t, s) : aplaude(6)(t * 0.62, s))], musico: [-44.2, 101.4, 0.5, musica[3]],
-        },
-        saca: () => [adorna('nino'), p],
+      const frente = [-37.6, 106.6, 0.75], toca1 = musica[3], sopla1 = (t, s) => {
+        const u = ciclo(t, 18)[0], va = entre(u, 8, 8.8, 9.6, 10.2), alto = s.quien === 'osezna' || s.quien === 'osezno' ? 0 : 0.16;
+        p.userData.llamas.visible = u < 9.3 || u > 16.6;
+        if (s.quien === 'musico') return { ...toca1(t), baja: 0.1 + (0.42 + alto) * va, mece: 0.6 * sin(t * 1.9) * (1 - va) }; // no suelta la guitarra
+        return u > 10.4 && u < 16 ? salta(0)(t, s) : { ...aplaude(5)(t * 0.62, s), baja: 0.1 + (0.42 + alto) * va, mece: 0.6 * sin(t * 1.9) * (1 - va) };
       };
+      const estan = {
+        abuela: [-38.7, 102.0, 0.3, canta1(0)], panadera: [-36.2, 101.8, 0.14, canta1(1)], cartero: [-32.6, 101.8, -0.12, canta1(2)], maestra: [-30.0, 102.2, -0.26, canta1(3)], globero: [-41.3, 103.0, 0.6, canta1(4)],
+        osezno: [-30.6, 106.4, -0.7, (t, s) => (ciclo(t, 18)[0] > 10.4 && ciclo(t, 18)[0] < 16 ? salta(0.5)(t, s) : aplaude(6)(t * 0.62, s))], musico: [-44.2, 101.4, 0.5, musica[3]],
+      };
+      const quien = sopla in estan || sopla === 'pescador' ? sopla : 'osezna', deja = quien === 'osezno' ? estan.osezno : [-26.4, 105.4, -0.95, canta1(5)];
+      if (quien !== 'osezna' && quien !== 'osezno') estan.abuela = [-27.2, 102.4, -0.45, canta1(0)]; // un grande la taparía
+      estan[quien] = [...frente, sopla1];
+      if (quien !== 'osezna') estan.osezna = deja;
+      return { luz: [-34.4, 3.4, 105, 9], estan, saca: () => [adorna('nino'), p] };
     },
     padre: (_d, h = enHombros([-35.6, 103.2], [abrazados(1), abrazados(-1)], [1.55, 0.4])) => ({
       estan: {

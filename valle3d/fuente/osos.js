@@ -1,6 +1,7 @@
 // Los ositos. Cada uno es una sola pieza con huesos: se modela en las medidas del dibujo de la app (100 de alto, los pies en 0)
 // y se lleva a escala al ponerlo en su sitio. Todos son blancos; lo que cambia es la ropa.
 import * as T from 'three';
+import { ROPAS } from '../../app/static/ositos-familia.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mate, NIEBLA, U } from './materiales.js';
 import { AGARRE, gestos } from './gestos.js';
@@ -1032,14 +1033,34 @@ const PRENDAS = {
 const i2 = (f, a, b) => (f % 4 === 1 || f % 4 === -3 ? a : b);
 /** Cuántos cortes lleva lo redondo: los justos en el valle; el estudio de retratos pide más. */
 export const calidad = { detalle: 0.74 };
+/** (574) La tela de cada vecino: el primer tono es el principal y los demás, sus sombras y sus filos. Con otra ropa cambian todos juntos. */
+const TELA = {
+  panadera: ['#178489'], abuela: ['#b04263', '#8f2f4b', '#c74f6e', '#9e3655', '#e06a86'], maestra: ['#f2a32c'], osezna: ['#f389ab', '#f0608c', '#d8436f', '#b03a5a'], osezno: ['#178489', '#12696e'],
+  cartero: ['#3f78c4', '#4a8ad4', '#2d5fa6', '#27406f', '#26406f', '#26355a', '#1f3058'], musico: ['#2a3263', '#232b52'], globero: ['#e0503a', '#b93a28'], pescador: ['#efb63c', '#e9ad33', '#d99a26'],
+};
+/** De un tono al otro guardando la luz de cada sombra. @param {string} quien @param {string} ropa */
+function tinte(quien, ropa) {
+  const hsl = (c) => new T.Color(c).getHSL({ h: 0, s: 0, l: 0 }, T.SRGBColorSpace), a = hsl(TELA[quien][0]), b = hsl(ROPAS[ropa][1]), M = new Map();
+  for (const c of TELA[quien]) {
+    const q = hsl(c);
+    M.set(c, `#${new T.Color().setHSL(b.h, tope((b.s * q.s) / a.s), tope(b.l + (q.l - a.l) * 0.8, 0.1, 0.9), T.SRGBColorSpace).getHexString(T.SRGBColorSpace)}`);
+  }
+  const de = (c) => M.get(c) ?? c;
+  return (color) => (typeof color === 'string' ? de(color) : Array.isArray(color) ? color.map(de) : typeof color === 'function' ? (...q) => de(color(...q)) : color);
+}
 const moldes = new Map();
+/** `quien` puede llevar otra ropa: `maestra~lila`. */
 function molde(quien, prenda, ...tonos) {
   const clave = [quien, prenda, ...tonos].join();
   if (moldes.has(clave)) return moldes.get(clave);
   const m = new Modelo();
   m.detalle = calidad.detalle;
   if (prenda) PRENDAS[prenda](m, SENTADOS.has(quien) ? -9 : 0, tonos.length ? tonos : undefined);
-  else VESTIR[quien](m);
+  else {
+    const [q, ropa] = quien.split('~');
+    if (ropa) m.tinte = tinte(q, ropa);
+    VESTIR[q](m);
+  }
   const g = m.geometria(), h = g.attributes.hueso, n = h.count, si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
     const v = h.getX(i) % 100, a = Math.floor(v + 1e-4), r = Math.max(0, v - a);
@@ -1065,10 +1086,10 @@ for (const t of Object.keys(ATUENDO)) for (const [q, peana] of [['tu', true], ['
 const SUELTOS = { globero: [MANO_D, [33, 52, 14]], osezno: [MANO_D, [31, 74, 21]], pescador: [MANO_D, [38, 80, 74]], panadera: [CUERPO, [0, 20, 22]], cartero: [MANO_D, [22.5, 37.4, 27.4]], farolero: [MANO_D, [40, 60, 19]] };
 
 /** Un oso listo para vivir: `obj` va a la escena y `anima(t, …)` lo mueve (gestos.js). `fase` evita que todos hagan lo mismo a la vez. */
-export function oso(quien, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
+export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
   PIEL ??= materialOso();
   LINEA ??= materialContorno();
-  const [g, c, art] = molde(quien), dy = art.sentado ? -9 : 0, baja = (p) => [p[0], p[1] + dy, p[2]], [ai, ad] = art.brazos, [deQuien, porDonde] = SUELTOS[quien] ?? [CUERPO, [0, 12, 0]];
+  const [quien] = cual.split('~'), [g, c, art] = molde(cual), dy = art.sentado ? -9 : 0, baja = (p) => [p[0], p[1] + dy, p[2]], [ai, ad] = art.brazos, [deQuien, porDonde] = SUELTOS[quien] ?? [CUERPO, [0, 12, 0]];
   const pata = (l) => (art.sentado ? [11 * l, 13, 4] : [9.6 * l, 19, 0]), pie = (l) => (art.sentado ? [19 * l, 9, 17] : [9.6 * l, 6, 0]);
   const puntos = [
     [0, 0, 0], [0, 12 + dy, 0], [0, 49 + dy, 0], baja(ai.h.toArray()), baja(ad.h.toArray()), pata(-1), pata(1), [0, 73.2 + dy, OJO_Z], baja(porDonde),

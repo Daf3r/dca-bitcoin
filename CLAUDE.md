@@ -116,7 +116,7 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 - Una foto se hace con `valle3d/postales.mjs`, `retratos.mjs` o `lugares.mjs` y `fotos.py`, y su toma se guarda en su lista `.json`. Un `background:` con id pisa la foto: usa `background-color`.
 
 **Datos y servidor**
-- **Migraciones** (hoy 27): una nueva AL FINAL con el número siguiente, **idempotente** y con su prueba. Nunca se editan ni reordenan las anteriores. [08]
+- **Migraciones** (hoy 28): una nueva AL FINAL con el número siguiente, **idempotente** y con su prueba. Nunca se editan ni reordenan las anteriores. [08]
 - **Paridad Python ↔ JS**: `ritmo.py` repite reglas de `lib.js`, y la ubicación de los sats está en los dos lados. Si cambias una, cambia la otra (`test_api` las compara).
 - Borrar una compra o un traslado es **anular** (`anulada_ts`; no se desanula, se vuelve a anotar). Una wallet se archiva. Ninguna wallet queda en negativo. [70]
 - La auditoría es de solo añadir, va en la misma transacción que el cambio y **nunca guarda secretos** ni el texto de una carta. Los textos sellados no viajan.

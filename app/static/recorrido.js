@@ -2,6 +2,7 @@
 // ahí. Se pide al tocar el pueblo (puertas.js) y solo existe con el valle en 3D encendido. Lo que ocurre lo decide el valle de siempre.
 import { R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from './lib.js';
+import { quienEsQuien } from './ositos-familia.js';
 import { cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, cartelDePlaza } from './dia-3d.js';
 import { alCofre, etapasPasadas, mudar } from './paisaje-3d.js';
 import { sonidoValle } from './sonidos-valle.js';
@@ -67,13 +68,13 @@ function cofreDeLaPlaza() {
 function cuenta() {
   const lugar = LUGARES.find(([k]) => k === ventana.dataset.lugar);
   if (!valle || !lugar) return;
-  const [titulo, linea] = lugar[2](), cartas = lugar[0] === 'plaza' ? cofreDeLaPlaza() : '';
-  if (dicho === lugar[0] + titulo + linea + cartas) return; // el mismo texto puede salir en la plaza y en la escuela
-  dicho = lugar[0] + titulo + linea + cartas;
+  const [titulo, linea] = lugar[2](), cartas = lugar[0] === 'plaza' ? cofreDeLaPlaza() : '', ellos = lugar[0] === 'plaza' ? quienEsQuien(S.ositos) : '';
+  if (dicho === lugar[0] + titulo + linea + cartas + ellos) return; // el mismo texto puede salir en la plaza y en la escuela
+  dicho = lugar[0] + titulo + linea + cartas + ellos;
   const texto = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
   h.textContent = titulo;
   p.textContent = linea;
-  texto.append(h, p);
+  texto.append(h, p, ...(ellos ? [Object.assign(document.createElement('p'), { className: 'rv-ellos', textContent: ellos })] : []));
   if (lugar[0] === 'plaza') {
     const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: 'Entrar a las casas' });
     b.setAttribute('aria-haspopup', 'dialog');

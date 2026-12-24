@@ -17701,4 +17701,80 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .ub-correo[data-via
 }
 @media (forced-colors: active) { .ub-lista > div::before { border: 1px solid CanvasText; } .ub-lista > div::after { background: Highlight; forced-color-adjust: none; } }
 
+/* ------------------------------------------------------------------------ Campamento 574 · El osito de cada quien */
+/* Arriba, el osito con su ropa delante de su casa; debajo (al lado, si hay ancho), lo que se escoge. Los vecinos van en una tira de nueve y cada uno tiene
+   otra con sus nueve ropas (`valle3d/ropas.json`); las casas son fotos del valle (`valle3d/casas.json`). */
+.d-osito { width: min(calc(100vw - 24px), 30rem); padding: 0; background: var(--s1); scroll-padding: calc(clamp(150px, 27vh, 230px) + 8px) 0 calc(var(--toque) + 84px); }
+#f-osito { display: grid; grid-template-columns: minmax(0, 1fr); }
+.om-foto { position: sticky; top: 0; z-index: 2; height: clamp(150px, 27vh, 230px); overflow: hidden; background: #7aa85a center 42% / cover no-repeat; }
+.om-foto::after { content: ""; position: absolute; left: 50%; bottom: 3.5%; width: 104px; height: 15px; border-radius: 50%; background: radial-gradient(closest-side, #10240c99, #10240c00); transform: translateX(-50%); }
+.om-oso { position: absolute; z-index: 1; left: 50%; bottom: 4.5%; height: 82%; aspect-ratio: 260 / 300; background: 0 0 / 900% 100% no-repeat; background-position-x: calc(var(--ropa, 0) * 12.5%); transform: translateX(-50%); }
+html[data-cielo="noche"] .om-foto { filter: brightness(.86) saturate(.95); }
+#d-osito[data-casa="panaderia"] .om-foto { background-image: url("foto-casa-panaderia.webp"); }
+#d-osito[data-casa="plaza"] .om-foto { background-image: url("foto-casa-plaza.webp"); }
+#d-osito[data-casa="libreria"] .om-foto { background-image: url("foto-casa-libreria.webp"); }
+#d-osito[data-casa="amarilla"] .om-foto { background-image: url("foto-casa-amarilla.webp"); }
+#d-osito[data-casa="blanca"] .om-foto { background-image: url("foto-casa-blanca.webp"); }
+#d-osito[data-casa="menta"] .om-foto { background-image: url("foto-casa-menta.webp"); }
+#d-osito[data-casa="celeste"] .om-foto { background-image: url("foto-casa-celeste.webp"); }
+#d-osito[data-casa="rosada"] .om-foto { background-image: url("foto-casa-rosada.webp"); }
+#d-osito[data-quien="panadera"] .om-oso { background-image: url("oso-ropa-panadera.webp"); }
+#d-osito[data-quien="abuela"] .om-oso { background-image: url("oso-ropa-abuela.webp"); }
+#d-osito[data-quien="maestra"] .om-oso { background-image: url("oso-ropa-maestra.webp"); }
+#d-osito[data-quien="osezna"] .om-oso { background-image: url("oso-ropa-osezna.webp"); }
+#d-osito[data-quien="osezno"] .om-oso { background-image: url("oso-ropa-osezno.webp"); }
+#d-osito[data-quien="cartero"] .om-oso { background-image: url("oso-ropa-cartero.webp"); }
+#d-osito[data-quien="musico"] .om-oso { background-image: url("oso-ropa-musico.webp"); }
+#d-osito[data-quien="globero"] .om-oso { background-image: url("oso-ropa-globero.webp"); }
+#d-osito[data-quien="pescador"] .om-oso { background-image: url("oso-ropa-pescador.webp"); }
+#d-osito:not([data-quien]) .om-foto::after { display: none; }
+.om-cab { padding: 14px 18px 0; }
+.om-cab h2 { margin: 0; font: 620 1.375rem/1.15 var(--serif); outline: none; }
+.om-frase { margin: 3px 0 0; font-size: 1rem; line-height: 1.35; color: var(--txt2); }
+.om-lista { padding: 8px 18px 4px; }
+.om-cab :is(.msg-ayuda, .om-familia) { margin: 10px 0 0; font-size: 1rem; line-height: 1.45; }
+.om-g { min-width: 0; margin: 16px 0 0; padding: 0; border: 0; display: grid; gap: 8px; text-align: center; }
+.om-g legend { padding: 0; margin-bottom: 8px; font: 620 1.0625rem/1.25 var(--serif); color: var(--txt); text-align: start; }
+.om-g label { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; min-height: var(--toque); padding: 8px 4px; border-radius: 16px; background: var(--s2); font: 600 .9375rem/1.2 var(--sans); color: var(--txt); cursor: pointer; }
+.om-g input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.om-g label:has(:checked) { background: var(--txt); color: var(--fondo); }
+.om-g label:has(:focus-visible) { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
+.om-g label:has(:disabled) { background: none; box-shadow: inset 0 0 0 1px var(--linea); color: var(--txt2); font-weight: 500; }
+.om-g :disabled { cursor: default; }
+.om-g-quien, .om-g-ropa { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.om-quien i { height: 84px; aspect-ratio: 130 / 150; background: url("oso-vecinos.webp") 0 0 / 900% 100% no-repeat; background-position-x: calc(var(--n) * 12.5%); }
+.om-quien:has(:disabled) i { opacity: .5; }
+.om-quien { --n: 0; } .om-quien[data-k="abuela"] { --n: 1; } .om-quien[data-k="maestra"] { --n: 2; } .om-quien[data-k="osezna"] { --n: 3; } .om-quien[data-k="osezno"] { --n: 4; }
+.om-quien[data-k="cartero"] { --n: 5; } .om-quien[data-k="musico"] { --n: 6; } .om-quien[data-k="globero"] { --n: 7; } .om-quien[data-k="pescador"] { --n: 8; }
+.om-ropa { grid-template-columns: auto minmax(0, 1fr); justify-items: start !important; align-items: center; align-content: center !important; gap: 8px !important; padding: 6px 8px !important; text-align: start; }
+.om-ropa i { width: 26px; height: 26px; border-radius: 50%; background: var(--tono, #c9c2b4); box-shadow: inset 0 0 0 1.5px #ffffff8c, 0 0 0 1px #0000002e; }
+.om-g-casa { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.om-casa { padding: 5px 5px 8px !important; }
+.om-casa i { width: 100%; aspect-ratio: 280 / 150; border-radius: 12px; background: url("foto-casas.webp") 0 0 / 800% 100% no-repeat; background-position-x: calc(var(--n) * 100% / 7); }
+.om-casa { --n: 0; } .om-casa[data-k="plaza"] { --n: 1; } .om-casa[data-k="libreria"] { --n: 2; } .om-casa[data-k="amarilla"] { --n: 3; } .om-casa[data-k="blanca"] { --n: 4; }
+.om-casa[data-k="menta"] { --n: 5; } .om-casa[data-k="celeste"] { --n: 6; } .om-casa[data-k="rosada"] { --n: 7; }
+.om-familia { color: var(--txt2); }
+.d-osito .hoja-error { margin: 0; padding: 0 18px; }
+.d-osito .d-bot { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; margin: 0; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: var(--s1); border-top: 1px solid var(--linea); }
+.d-osito #om-quitar { grid-column: 1 / -1; border: 0; background: none; color: var(--txt2); text-decoration: underline; text-underline-offset: 4px; min-height: 40px; }
+@media (min-width: 760px) {
+  .d-osito { width: min(calc(100vw - 48px), 62rem); overflow: hidden; }
+  #f-osito { grid-template: auto minmax(0, 1fr) auto auto / clamp(15rem, 38%, 24rem) minmax(0, 1fr); max-height: calc(100dvh - 48px); }
+  .om-foto { position: relative; grid-area: 1 / 1; height: min(46dvh, 20.5rem); border-radius: 0 0 24px 0; }
+  .om-cab { grid-area: 2 / 1; padding: 18px 22px; overflow-y: auto; }
+  .om-lista { grid-area: 1 / 2 / 3 / 3; overflow-y: auto; overscroll-behavior: contain; padding: 4px 24px 20px; }
+  .d-osito :is(.hoja-error, .d-bot) { grid-column: 1 / -1; padding-inline: 24px; }
+  .om-g-quien { grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr)); }
+  .om-g-ropa { grid-template-columns: repeat(auto-fill, minmax(9.2rem, 1fr)); }
+  .om-g-casa { grid-template-columns: repeat(auto-fill, minmax(7.6rem, 1fr)); }
+  .d-osito .d-bot { position: static; grid-template-columns: auto 1fr auto auto; }
+  .d-osito #om-quitar { grid-area: 1 / 1; padding-inline: 0; }
+  .d-osito #om-cancelar { grid-column: 3; }
+  .d-osito #om-guardar { grid-column: 4; min-width: 9rem; }
+}
+@media (max-width: 359px) { .om-g-ropa { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 759px) { html[data-letra="muy-grande"] :is(.om-g-quien, .om-g-ropa) { grid-template-columns: repeat(2, minmax(0, 1fr)); } html[data-letra="muy-grande"] .om-g-casa { grid-template-columns: minmax(0, 1fr); } }
+html[data-contraste="alto"] .om-g label:not(:has(:checked)) { box-shadow: inset 0 0 0 1.5px var(--txt2); }
+@media (forced-colors: active) { .om-g label:has(:checked) { outline: 3px solid Highlight; } .om-ropa i { forced-color-adjust: none; } }
+
 :root { --fin-estilos: 1; }

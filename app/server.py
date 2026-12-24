@@ -470,6 +470,17 @@ def _m_pases_valle(conn: sqlite3.Connection) -> None:
         END""")
 
 
+def _m_ositos(conn: sqlite3.Connection) -> None:
+    # El osito de cada quien (campamento 574): a qué vecino del pueblo escogió cada persona, de qué color se viste y dónde vive. Uno por persona, y un
+    # vecino es de una sola. No guarda cuándo lo escogió.
+    conn.execute("""CREATE TABLE IF NOT EXISTS ositos (
+        usuario_id INTEGER PRIMARY KEY REFERENCES usuarios(id),
+        quien      TEXT NOT NULL UNIQUE,
+        ropa       TEXT NOT NULL,
+        casa       TEXT NOT NULL
+    )""")
+
+
 MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]], ...] = (
     (1, "tablas base (compras, precios, traslados, cuentas, avisos)", _m_tablas_base),
     (2, "columnas de compras (sats, anulación, txid, tipo, nota, extra) e índice de TXID", _m_columnas_compras),
@@ -498,6 +509,7 @@ MIGRACIONES_ESQUEMA: tuple[tuple[int, str, Callable[[sqlite3.Connection], None]]
     (25, "consultas_envio (confirmación de un alta sin repetirla)", _m_consultas_envio),
     (26, "recibos_retiro (retiro y gasto en una transacción)", _m_recibos_retiro),
     (27, "pases_valle (invitaciones temporales al paisaje)", _m_pases_valle),
+    (28, "ositos (el vecino del pueblo que escogió cada persona)", _m_ositos),
 )
 VERSION_ESQUEMA = MIGRACIONES_ESQUEMA[-1][0]
 
@@ -2918,6 +2930,51 @@ def listar_cumples() -> Response:
     """Los cumpleaños que la familia puso (solo nombre, mes y día) de las cuentas activas."""
     rows = db().execute("SELECT nombre, cumple FROM usuarios WHERE activo = 1 AND cumple IS NOT NULL ORDER BY nombre").fetchall()
     return jsonify([dict(r) for r in rows])
+
+
+# ------------------------------------------------- el osito de cada quien (campamento 574, idea 22)
+# Los nombres cortos son los de `ositos-familia.js` (test_api compara las dos listas). No hay fechas ni auditoría: es una preferencia que ve la familia,
+# como el cumpleaños, y no dice quién abrió la app.
+OSITOS = {"panadera": "La panadera", "abuela": "La abuela", "maestra": "La maestra", "osezna": "La osezna", "osezno": "El osezno", "cartero": "El cartero",
+          "musico": "El músico", "globero": "El globero", "pescador": "El pescador"}
+ROPAS = ("suya", "rojo", "rosa", "miel", "verde", "mar", "azul", "lila", "cafe")
+CASAS = ("panaderia", "plaza", "libreria", "amarilla", "blanca", "menta", "celeste", "rosada")
+
+
+@app.get("/api/ositos")
+def listar_ositos() -> Response:
+    """Quién es quién en el pueblo: el vecino que escogió cada cuenta activa, su ropa y su casa."""
+    rows = db().execute("SELECT u.nombre, o.quien, o.ropa, o.casa FROM ositos o JOIN usuarios u ON u.id = o.usuario_id WHERE u.activo = 1 ORDER BY u.id").fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.put("/api/yo/osito")
+def guardar_osito() -> Any:
+    """Cada persona escoge el suyo, también un lector. `{"quien": null}` lo deja libre. Un vecino que ya es de alguien no se puede tomar."""
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or "quien" not in body:
+        return jsonify(error="Escoge un osito."), 400
+    conn, yo, quien = db(), g.usuario["id"], body["quien"]
+    if quien is None:
+        conn.execute("DELETE FROM ositos WHERE usuario_id = ?", (yo,))
+        conn.commit()
+        return jsonify(quien=None)
+    ropa, casa = body.get("ropa", "suya"), body.get("casa")
+    if not isinstance(quien, str) or quien not in OSITOS:
+        return jsonify(error="Escoge un osito de la lista."), 400
+    if ropa not in ROPAS or casa not in CASAS:
+        return jsonify(error="Escoge su ropa y su casa de la lista."), 400
+    # El de una cuenta que ya no está activa queda libre.
+    conn.execute("DELETE FROM ositos WHERE quien = ? AND usuario_id IN (SELECT id FROM usuarios WHERE activo = 0)", (quien,))
+    try:
+        conn.execute("INSERT INTO ositos (usuario_id, quien, ropa, casa) VALUES (?, ?, ?, ?) "
+                     "ON CONFLICT(usuario_id) DO UPDATE SET quien = excluded.quien, ropa = excluded.ropa, casa = excluded.casa", (yo, quien, ropa, casa))
+    except sqlite3.IntegrityError:
+        conn.rollback()
+        otro = conn.execute("SELECT u.nombre FROM ositos o JOIN usuarios u ON u.id = o.usuario_id WHERE o.quien = ?", (quien,)).fetchone()
+        return jsonify(error=f"{OSITOS[quien]} ya es de {otro['nombre'] if otro else 'alguien más'}. Escoge otro osito."), 409
+    conn.commit()
+    return jsonify(quien=quien, ropa=ropa, casa=casa)
 
 
 # ------------------------------------------------- el libro de cumbre (campamento 19, idea 18)

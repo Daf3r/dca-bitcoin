@@ -8,7 +8,8 @@ import { cumpleDeHoy, pintarMontana } from './pintar.js';
 import { dfHoy } from './calculos-portada.js';
 import { verCartas } from './capsulas.js';
 import { cofre } from './fechas-3d.js';
-import { altitud, escalaMontana, fechaCorta, nombreHito, rangoEtapa } from './lib.js';
+import { deLaFamilia, quienSopla } from './ositos-familia.js';
+import { altitud, cumpleHoy, escalaMontana, fechaCorta, nombreHito, rangoEtapa } from './lib.js';
 import { CAMBIAN, conPizarra, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
 import { calidad, companero, paseo, sigueLaTarjeta, tresD } from './tresd.js';
 import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
@@ -17,9 +18,9 @@ const raiz = document.documentElement, host = $('montana'), escena = host.parent
 const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-sin');
 /** (512) Los días en que se llegó a una meta: la última parada y las etapas del camino. Esa noche se acampa ahí. */
 const llegadas = () => [rutaCercana().ultima?.fecha, ...(R.camino ?? []).map((q) => q.fecha)].filter(Boolean);
-/** Lo que toca hoy en el valle, con el traje de quien sube, los cumpleaños, si hoy se llegó a una meta y el cofre de las cartas (la ventanita no lo lleva:
+/** Lo que toca hoy en el valle, con el traje de quien sube, los ositos de la familia, los cumpleaños, si hoy se llegó a una meta y el cofre de las cartas (la ventanita no lo lleva:
  * flota encima de lo demás y la ve cualquiera). */
-export const hoyDelValle = () => diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy(), llegadas: llegadas() },
+export const hoyDelValle = () => diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy(), llegadas: llegadas(), familia: S.ositos, sopla: quienSopla(S.ositos, cumpleHoy(S.cumples, window.libroCielo.dia())) },
   fuera?.ventana ? undefined : cofre(S.capsulas, window.libroCielo.dia(), window.libroCielo.hora(), (ms) => dfHoy.format(ms), cumpleDeHoy()));
 /** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js), cuenta la película (pelicula-3d.js) o posa (antes-y-hoy.js), quien tiene
  * el lienzo. `margen`: lo que dejan libre sus textos, arriba y abajo; `dia`: lo que se ve, si no es hoy; `quieto`: no se pinta solo, se retrata.
@@ -230,7 +231,7 @@ function saluda(e) {
   const c = lienzo.getBoundingClientRect(), nombre = valle?.toca(e.clientX - c.left, e.clientY - c.top);
   if (!nombre) { farol?.toca(e); return; }
   farol?.suelta();
-  dice.textContent = nombre === 'Tú' && vozLibro() ? 'Vamos aquí' : nombre;
+  dice.textContent = nombre === 'Tú' && vozLibro() ? 'Vamos aquí' : deLaFamilia(nombre, S.ositos);
   dice.dataset.ver = nombre;
   clearTimeout(tDice);
   tDice = setTimeout(() => delete dice.dataset.ver, 2400);
@@ -313,7 +314,7 @@ export function mudar(suyo) {
 new MutationObserver(alDia).observe(raiz, { attributeFilter: [...CAMBIAN, 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-tv-duerme'] });
 new MutationObserver(descansa).observe($('tv-marco'), { attributeFilter: ['hidden'] });
 new MutationObserver(() => { if (valle?.ligero) descansa(); }).observe(escena, { attributeFilter: ['data-desliza'] });
-for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje', 'libro:incursion', 'libro:cartas']) window.addEventListener(e, alDia);
+for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje', 'libro:incursion', 'libro:cartas', 'libro:ositos']) window.addEventListener(e, alDia);
 window.addEventListener('libro:dia', () => valle?.ponSemanas(listaDeFaroles())); // el lunes empieza otro farol
 window.addEventListener('libro:companero', ({ detail }) => valle?.ponCompanero(detail));
 $('m-fauna').addEventListener('visita', alDia);

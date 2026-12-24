@@ -16,6 +16,7 @@ import { daLaHora, huellas, nevada, relojDeTorre, vaho } from './detalles.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
 import { cofreEnterrado, FUERA } from './cofre.js';
 import { letrasDeEscuela } from './escuela.js';
+import { familia } from './familia.js';
 import { LISTAS, mezclaHoras, luzDelPaso } from './horas.js';
 import { incursion } from './incursion.js';
 import { vidaDelAgua } from './laguna.js';
@@ -83,7 +84,7 @@ export async function montar(lienzo, op) {
   const pue = pueblo(), aula = letrasDeEscuela(), cofre = cofreEnterrado(PISO);
   e.add(pue, aula.malla, cofre.grupo);
   await espera();
-  const via = viaducto(), tr = tren(), lag = vidaDelAgua(), osos = vida();
+  const via = viaducto(), tr = tren(), lag = vidaDelAgua(), osos = vida(), gente = familia(osos, pue.userData.casas);
   e.add(via, tr, lag, osos.grupo, halos([via.userData.farol], '#ffb04a', 0.6));
   await espera();
   const altoPunto = { value: 900 }, rel0 = relojDeTorre(), nev = nevada(altoPunto, Object.fromEntries(osos.todos.map((s) => [s.quien, s]))), vah = vaho(osos.todos), hue = huellas(camino);
@@ -422,6 +423,7 @@ export async function montar(lienzo, op) {
     aula.pon(dia.hoy ?? '2026-12-24', dia.hora ?? 12, dia.visita);
     veg.userData.florece(dia.flor);
     osos.vistelo(dia.traje);
+    gente.pon(dia.familia);
     // En febrero el viento trae pétalos hasta la plaza.
     if (dia.flor === 'maquilishuat' && !petalos) { petalos = papelillos({ value: 0.13 }, ['#ff9ccb', '#ffc4de', '#ff86bb'], true); sinEspejo(petalos); e.add(petalos); }
     if (petalos) petalos.visible = dia.flor === 'maquilishuat' && !dia.tiempo?.lluvia;
@@ -434,7 +436,7 @@ export async function montar(lienzo, op) {
       ajustaNav();
     }
     if (mom) {
-      mom.pon(momento, d.apie ? false : d.deUna || FOTO || !cuadro || reposo.matches, dia.meta || (momento === 'retrato' ? String(dia.anio ?? '') : ''), dia.navidad); // `apie`: también en una foto (los videos)
+      mom.pon(momento, d.apie ? false : d.deUna || FOTO || !cuadro || reposo.matches, dia.meta || (momento === 'retrato' ? String(dia.anio ?? '') : momento === 'cumple' ? dia.sopla ?? '' : ''), dia.navidad); // `apie`: también en una foto (los videos)
       mom.ponDias(dia.navidad ? dia : {});
     }
     // Si se está mirando la plaza y el pueblo se va al prado o a la escuela (o vuelve), la cámara lo sigue.
@@ -1042,7 +1044,7 @@ export async function montar(lienzo, op) {
       return [a, b, c, d];
     },
     /** Dónde está la cabeza del osito que acaba de saludar. */
-    cabezaDe: (nombre) => { if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; const s = osos.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
+    cabezaDe: (nombre) => { if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; if (nombre.startsWith('casa:')) { const q = gente.donde(nombre); return q && enPantalla(v4.set(q[0], q[1] + 1.3, q[2])); } const s = osos.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
     /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */
     sube(a, ms = 0) {
       if (viaje?.a === a) return; // ya va para allá
@@ -1142,6 +1144,8 @@ export async function montar(lienzo, op) {
         if (Math.hypot(a - x, b - y) < Math.max(12, m * (compa.cual === 'perro' ? 2.2 : 1.4))) { compa.toca(reloj); pide(); return NOMBRES[compa.cual]; }
       }
       if (!s) {
+        const casa = gente.toca(x, y, cam, (p) => enPantalla(p), (p) => Math.abs(enPantalla(p, 1, 0)[0] - enPantalla(p)[0]));
+        if (casa) return casa;
         // (573) El cofre de la ceiba, enterrado o ya fuera.
         const w = momentoDe(dia) === 'capsula' ? FUERA : cofre.sitio;
         if (w) {

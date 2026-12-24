@@ -302,7 +302,7 @@ La escena dibujada no las cuenta. Una fiesta, una visita o la lluvia de ese día
 | `amistad` | 14 de febrero, 8:00 a 20:00 | Banderines de corazones, tarjetas y abrazos | tarjetas al tablón |
 | `lectura` | 23 de abril, 8:00 a 13:00 | Cada quien con su libro, a la sombra de la ceiba | intercambiar libros |
 | `cruz` | 3 de mayo, 7:00 a 18:00 | La cruz de mayo con papel de China y fruta | frutas que se llevan |
-| `cumple` | el cumpleaños de cada quien, 15:00 a 21:00 | Mesa con pastel de dos pisos, banderines y regalos: cantan, la osezna sopla las velas y todos aplauden (18 s la vuelta) | el nombre en el pastel |
+| `cumple` | el cumpleaños de cada quien, 15:00 a 21:00 | Mesa con pastel de dos pisos, banderines y regalos: cantan, sopla las velas el osito de quien cumple ([574](campamentos/574-el-osito-de-cada-quien.md)) o, si no escogió, la osezna, y todos aplauden (18 s la vuelta) | el nombre en el pastel |
 | `pizza` | 22 de mayo, 11:00 a 20:00 | Las dos pizzas de 2010, en mantel de cuadros | diez mil granos de maíz |
 | `arbol` | 21 de junio, 7:00 a 13:00 | Siembran un arbolito y la osezna lo riega | que quede sembrado y crezca |
 | `maestro` | 22 de junio, 7:00 a 13:00 | Flores y manzana para la maestra | dibujos |

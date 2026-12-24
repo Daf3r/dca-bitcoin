@@ -307,7 +307,7 @@ async function visitar(p,lector) {
   await p.waitForFunction(()=>!document.querySelector('#ru-comparar button'));
 }
 
-const simular=async(p,lector)=>{
+const simular=async p=>{
   const boton=p.locator('#t-ruta');
   const importe=p.locator('#ru-aporte'), extra=p.locator('#ru-extra');
   const abrir=()=>boton.press('Enter');
@@ -385,7 +385,7 @@ try{
       assert.equal(sats,2972307);
       await sendero(p,lector);
       await visitar(p,lector);
-      await simular(p,lector);
+      await simular(p);
       await album(p);
       assert.deepEqual(peticiones,[],'La prueba de aportes no escribe en el servidor');
       const final=await p.evaluate(async()=>{

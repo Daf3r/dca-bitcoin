@@ -68,7 +68,7 @@ async function losVecinos(b) {
   // quince minutos a una gráfica simulada que no tenía nada que pintar. Los sombreadores se compilan de verdad en el primer tramo.
   await p.evaluate(sinTarjeta);
   // Todos los turnos de un año entero, cada media hora.
-  const { turnos, sabe, malos, pesa, tapados, campo, toca, trenes } = await p.evaluate(async () => {
+  const { turnos, sabe, malos, pesa, tapados, campo, toca, trenes, familia } = await p.evaluate(async () => {
     const C = window.libroCielo, turnos = new Set(), malos = [];
     for (let i = 0; i < 365; i++) for (let h = 0; h < 24; h += 0.5) turnos.add(C.turno(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), h));
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), sabe = V.TURNOS, pesa = {}, tapados = [], toca = [], CARA = 3, QUIENES = ['La panadera', 'La abuela', 'El globero', 'La maestra', 'El músico', 'El cartero', 'La osezna', 'El osezno'];
@@ -76,10 +76,10 @@ async function losVecinos(b) {
     const v = await V.montar(lienzo, { caja: () => [320, 180], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: {} });
     const uno = {};
     for (const [t, m] of Object.entries(sabe)) uno[m] ??= t; // un turno por cada momento
-    for (const [m, turno] of [...Object.entries(uno), ...['fresco', 'abrigo', 'aire', 'plaza'].map((a) => [a, '']), ...['intermedia', 'campamento', 'millon'].map((a) => [`meta ${a}`, ''])]) {
+    for (const [m, turno] of [...Object.entries(uno), ...['fresco', 'abrigo', 'aire', 'plaza'].map((a) => [a, '']), ...['intermedia', 'campamento', 'millon'].map((a) => [`meta ${a}`, '']), ...['panadera', 'abuela', 'maestra', 'osezno', 'cartero', 'musico', 'globero', 'pescador'].map((q) => [`cumple ${q}`, 'cumple'])]) {
       try {
         const meta = m.startsWith('meta ') ? m.slice(5) : '';
-        v.ponDia({ navidad: /^(posada|nb-|n25-|f31-|e1-|e6-)/.test(turno), turno, animo: turno || meta ? '' : m, meta, tiempo: { lluvia: 0, gris: 0, viento: 0.1, charcos: 0, arco: 0, doble: 0, mar: 0, ...(m === 'lluvia' && { lluvia: 1, gris: 1 }), ...(m === 'charcos' && { charcos: 1, arco: 1 }) } });
+        v.ponDia({ sopla: m.startsWith('cumple ') ? m.slice(7) : undefined, navidad: /^(posada|nb-|n25-|f31-|e1-|e6-)/.test(turno), turno, animo: turno || meta ? '' : m, meta, tiempo: { lluvia: 0, gris: 0, viento: 0.1, charcos: 0, arco: 0, doble: 0, mar: 0, ...(m === 'lluvia' && { lluvia: 1, gris: 1 }), ...(m === 'charcos' && { charcos: 1, arco: 1 }) } });
         const cerca = {};
         for (const t of [0.5, 6, 14]) {
           v.cuadro({ t, horas: ['dia'] });
@@ -91,6 +91,13 @@ async function losVecinos(b) {
         pesa[m] = v.info.calls;
         if (v.suena.musica) toca.push(m);
       } catch (e) { malos.push(`${m}: ${e.message}`); }
+    }
+    // (574) Con los ositos de la familia no se dibuja nada más: cambian la ropa y el color de las puertas. Y al dejarlos libres, todo vuelve.
+    const familia = [];
+    for (const f of [[], [{ quien: 'maestra', ropa: 'lila', casa: 'libreria' }, { quien: 'cartero', ropa: 'rojo', casa: 'libreria' }, { quien: 'osezna', ropa: 'suya', casa: 'rosada' }], []]) {
+      v.ponDia({ turno: '', animo: '', meta: '', navidad: false, sopla: undefined, familia: f });
+      v.cuadro({ t: 3, horas: ['dia'] });
+      familia.push([v.info.calls, v.info.triangles, Boolean(v.cabezaDe('casa:libreria'))]);
     }
     // (458) La milpa en sus cinco etapas, con quien la trabaja, los azacuanes y el pez que salta al tocar el agua.
     const campo = {};
@@ -104,11 +111,13 @@ async function losVecinos(b) {
     // (465) Por dónde va el tren, para quien lo oye y quien lo mira: una vuelta entera, segundo a segundo.
     const trenes = [];
     for (let t = 20; t < 84; t++) { v.cuadro({ t, horas: ['dia'] }); const { tren, falta } = v.suena; trenes.push([tren, falta]); }
-    return { turnos: [...turnos], sabe, malos, pesa, tapados, campo, toca, trenes };
+    return { turnos: [...turnos], sabe, malos, pesa, tapados, campo, toca, trenes, familia };
   });
   tramo('los momentos');
   assert.deepEqual(malos, [], 'cada momento se arma y se mueve sin errores');
   assert.deepEqual(tapados, [], 'un oso le tapa la cara a otro');
+  assert.deepEqual(familia[1], familia[0], 'los ositos de la familia no añaden nada que dibujar');
+  assert.deepEqual(familia[2], familia[0]);
   // (465) El sonido y el 3D cuentan el mismo día: cada turno suena como el momento que se ve.
   const suena = (d) => { const { capas, aire, campana } = escenaSonora({ h: 10, lugar: 'plaza', ...d }); return { capas, aire, campana }; };
   for (const [turno, momento] of Object.entries(sabe)) assert.deepEqual(suena({ turno }), suena({ turno, momento }), `${turno} se ve como ${momento} y suena distinto`);

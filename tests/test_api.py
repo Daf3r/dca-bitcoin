@@ -829,7 +829,7 @@ with sqlite3.connect(":memory:") as copia, server.connect() as original:
     copia.execute("DROP TABLE consultas_envio")
     copia.execute("DELETE FROM esquema WHERE version >= 25")
     copia.commit()
-    check(server.migrar(copia) == [25, 26, 27], "desde la versión 24 migran consulta, recibo de retiro y pases del valle")
+    check(server.migrar(copia) == [25, 26, 27, 28], "desde la versión 24 migran consulta, recibo de retiro, pases del valle y ositos")
     check(server.migrar(copia) == [], "las migraciones de recibos son idempotentes")
     check(not copia.execute("SELECT * FROM consultas_envio").fetchall() and not copia.execute("SELECT * FROM recibos_retiro").fetchall(),
           "la actualización no fabrica recibos para envíos anteriores")
@@ -2634,6 +2634,31 @@ check(adm.put("/api/yo/cumple", json={"cumple": "02-29"}).status_code == 200, "e
 check(adm.get("/api/cumples").get_json() == [{"nombre": "Daf3r", "cumple": "02-29"}, {"nombre": "Luz", "cumple": "03-14"}] and anon.get("/api/cumples").status_code == 401, "la familia ve los cumpleaños (solo nombre, mes y día)")
 check(luz.put("/api/yo/cumple", json={"cumple": None}).status_code == 200 and luz.get("/api/yo").get_json()["cumple"] is None and len(adm.get("/api/cumples").get_json()) == 1, "se puede quitar")
 check(server.version_esquema(server.connect()) >= 15, "la base está al menos en la migración 15")
+
+# --- Campamento 574: el osito de cada quien (idea 22). Cada persona escoge un vecino del pueblo, su ropa y su casa; un vecino es de una sola.
+_js_o = open(os.path.join(server.ESTATICOS, "ositos-familia.js"), encoding="utf-8").read()
+def _claves(nombre: str) -> list[str]:
+    return re.findall(r"(\w+): (?:\[|')", re.search(rf"export const {nombre} = \{{(.*?)\n\}};", _js_o, re.S).group(1))
+check(_claves("OSITOS") == list(server.OSITOS) and _claves("ROPAS") == list(server.ROPAS) and _claves("CASAS") == list(server.CASAS), "(574) el servidor y la app conocen los mismos ositos, ropas y casas")
+check(adm.get("/api/ositos").get_json() == [] and anon.get("/api/ositos").status_code == 401 and anon.put("/api/yo/osito", json={"quien": "abuela"}).status_code == 401, "(574) al principio nadie escogió, y sin sesión no se ve")
+_o = {"quien": "maestra", "ropa": "lila", "casa": "rosada"}
+for malo in ({}, [], {"ropa": "lila"}, {**_o, "quien": "guia"}, {**_o, "quien": 3}, {**_o, "quien": ["maestra"]}, {**_o, "ropa": "<b>"}, {**_o, "ropa": None}, {**_o, "ropa": ["lila"]}, {**_o, "casa": "iglesia"}, {"quien": "maestra"}):
+    check(luz.put("/api/yo/osito", json=malo).status_code == 400, f"(574) osito rechazado: {malo!r}")
+r = luz.put("/api/yo/osito", json=_o)
+check(r.status_code == 200 and r.get_json() == _o and adm.get("/api/ositos").get_json() == [{"nombre": "Luz", **_o}], f"(574) una lectora escoge el suyo y lo ve la familia {r.data}")
+r = adm.put("/api/yo/osito", json={"quien": "maestra", "casa": "blanca"})
+check(r.status_code == 409 and r.get_json()["error"] == "La maestra ya es de Luz. Escoge otro osito." and len(adm.get("/api/ositos").get_json()) == 1, f"(574) un vecino es de una sola persona {r.data}")
+check(adm.put("/api/yo/osito", json={"quien": "cartero", "casa": "rosada"}).get_json() == {"quien": "cartero", "ropa": "suya", "casa": "rosada"}, "(574) sin ropa, la de siempre; y una casa puede ser de dos")
+check(luz.put("/api/yo/osito", json={**_o, "quien": "osezna"}).status_code == 200 and [x["quien"] for x in adm.get("/api/ositos").get_json()] == ["cartero", "osezna"], "(574) se cambia de osito sin dejar el anterior ocupado")
+check(luz.put("/api/yo/osito", json={**_o, "quien": "cartero"}).status_code == 409 and [x["quien"] for x in adm.get("/api/ositos").get_json()] == ["cartero", "osezna"], "(574) si el nuevo ya es de alguien, conserva el suyo")
+_cx = server.connect(); _cx.execute("UPDATE usuarios SET activo = 0 WHERE nombre = 'Luz'"); _cx.commit()
+check([x["nombre"] for x in adm.get("/api/ositos").get_json()] == ["Daf3r"], "(574) una cuenta inactiva no sale en el pueblo")
+check(adm.put("/api/yo/osito", json={"quien": "osezna", "casa": "plaza"}).status_code == 200, "(574) y su osito queda libre")
+_cx.execute("UPDATE usuarios SET activo = 1 WHERE nombre = 'Luz'"); _cx.commit()
+check(sql("PRAGMA table_info(ositos)") and [c[1] for c in sql("PRAGMA table_info(ositos)")] == ["usuario_id", "quien", "ropa", "casa"] and not [x for x in audit() if "osito" in x["accion"]], "(574) no se guarda cuándo se escogió")
+check(adm.put("/api/yo/osito", json={"quien": None}).get_json() == {"quien": None} and adm.get("/api/ositos").get_json() == [], "(574) se puede dejar libre")
+_cx.execute("DROP TABLE ositos"); _cx.execute("DELETE FROM esquema WHERE version = 28"); _cx.commit()
+check(server.migrar(_cx) == [28] and server.migrar(_cx) == [] and adm.get("/api/ositos").get_json() == [], "(574) la migración 28 es idempotente"); _cx.close()
 
 # --- Campamento 19 (1/4): el Diario llega el domingo (idea 20). Para todos, apagado por defecto, a las 18:00 del domingo y sin cifras.
 check("diario" in push.categorias_de("lector") and "diario" in push.categorias_de("admin") and push.CATEGORIAS["diario"]["defecto"] is False,

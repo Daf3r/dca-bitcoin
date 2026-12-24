@@ -55,7 +55,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### La familia y los recuerdos
 
-- **22. El osito de cada quien**. Cada persona de la casa escoge su osito, su ropa y dónde vive en el pueblo. En su cumpleaños es quien sopla las velas. Está siempre en la plaza: no dice quién abrió la app ni cuándo.
+- **22. El osito de cada quien** (hecha en el [574](campamentos/574-el-osito-de-cada-quien.md)). Cada persona de la casa escoge su osito, su ropa y dónde vive en el pueblo. En su cumpleaños es quien sopla las velas. Está siempre en la plaza: no dice quién abrió la app ni cuándo.
 - **23. Un clip para tus historias**. Un botón que graba diez segundos del valle en vertical, a la hora que quieras. Solo sale el paisaje: ni saldo, ni nombres, ni metas.
 - **24. La foto del día**. El fotógrafo del pueblo toma una foto de la plaza cada día y la pega en el tablón. Al año tienes 365, y puedes pasar las hojas para ver cómo cambió el valle.
 - **25. Postales que respiran**. Al pasar el ratón por una foto del álbum, se mueve un poco: el humo sube, el agua corre, alguien parpadea.

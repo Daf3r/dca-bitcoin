@@ -15,6 +15,7 @@ export const S = {
   piedritas: [], // las piedritas de los lectores en las compras (15B): { compra_id, quien, creado }
   cumples: [], // los cumpleaños que puso la familia (15B): { nombre, cumple: 'MM-DD' }
   cumple: null, // el tuyo
+  ositos: [], // el osito de cada quien (574): { nombre, quien, ropa, casa }, con los nombres cortos de ositos-familia.js
   mensajes: [], // las frases de las banderas (15A): { hito, texto, sellado, por }
   firmas: [], // el libro de cumbre (19): { id, hito, quien, texto, creado, editado, mia }
   montana: null, // el nombre de la montaña (19), si quien anota le puso uno
