@@ -4,7 +4,7 @@ import { R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from './lib.js';
 import { quienEsQuien } from './ositos-familia.js';
 import { cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, cartelDePlaza } from './dia-3d.js';
-import { alCofre, etapasPasadas, mudar } from './paisaje-3d.js';
+import { aLaCasa, alCofre, etapasPasadas, mudar } from './paisaje-3d.js';
 import { sonidoValle } from './sonidos-valle.js';
 import { abrirVentanita, hayVentanita } from './ventanita.js';
 
@@ -85,6 +85,12 @@ function cuenta() {
       q.addEventListener('click', () => { calla(); alCofre(); });
       texto.append(q);
     }
+  }
+  // (575) En el sendero está la cabaña: se entra por aquí o tocando su puerta.
+  if (lugar[0] === 'tu' && aviso < 0) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: vozLibro() ? 'Entrar a la casa' : 'Entrar a tu casa' });
+    b.addEventListener('click', () => { calla(); aLaCasa(); });
+    texto.append(b);
   }
   // De letrero en letrero, sendero abajo; pasado el último, se vuelve a donde va «Tú».
   const n = lugar[0] === 'tu' ? pasadas().length : 0, tenia = /** @type {HTMLElement | null} */ (document.activeElement)?.dataset.paso;

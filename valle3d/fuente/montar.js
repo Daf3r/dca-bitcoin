@@ -1146,6 +1146,9 @@ export async function montar(lienzo, op) {
       if (!s) {
         const casa = gente.toca(x, y, cam, (p) => enPantalla(p), (p) => Math.abs(enPantalla(p, 1, 0)[0] - enPantalla(p)[0]));
         if (casa) return casa;
+        // (575) La puerta de la cabaña.
+        const [c0, c1] = enPantalla(v4.copy(rellanos.cabana), 0.2, 1.5), cm = Math.abs(enPantalla(v4, 1.2, 1.5)[0] - c0);
+        if (Math.abs(c0 - x) < Math.max(20, cm * 2.3) && Math.abs(c1 - y) < Math.max(16, cm * 1.7)) return 'La cabaña';
         // (573) El cofre de la ceiba, enterrado o ya fuera.
         const w = momentoDe(dia) === 'capsula' ? FUERA : cofre.sitio;
         if (w) {

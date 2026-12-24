@@ -236,6 +236,7 @@ function saluda(e) {
   clearTimeout(tDice);
   tDice = setTimeout(() => delete dice.dataset.ver, 2400);
   // (480) El domingo por la mañana el osezno vende el periódico: se abre el Diario.
+  if (nombre === 'La cabaña') { dice.textContent = vozLibro() ? 'La casa del libro' : 'Tu casa'; setTimeout(aLaCasa, 700); } // (575) se toca la puerta y se entra
   if (nombre === 'El cofre') setTimeout(alCofre, 700); // (573) las cartas, donde se leen
   if (nombre === 'El osezno' && valle.momento === 'voceador' && !$('diario').hidden) { dice.textContent = '¡El Diario, el Diario!'; setTimeout(alDiario, 900); }
 }
@@ -245,6 +246,11 @@ export function alCofre() {
   cierra();
   irAPestana('resumen', { desplazar: false });
   requestAnimationFrame(verCartas);
+}
+/** (575) De la puerta de la cabaña, adentro. */
+export function aLaCasa() {
+  cierra();
+  requestAnimationFrame(() => import('./puertas.js').then((m) => m.abrirSala()));
 }
 function alDiario() {
   cierra();

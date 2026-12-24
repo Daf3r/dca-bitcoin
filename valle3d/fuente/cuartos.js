@@ -49,7 +49,7 @@ function alfombra(m, c = TEAL) {
   for (let i = 0; i < 40; i++) { const a = (i / 40) * PI * 2; m.bloque(2.6, 1.2, 6, CREMA, { x: -10 + cos(a) * 107, y: 0.8, z: 16 + sin(a) * 107 * 0.44, ry: PI / 2 - a, r: 0.4 }); }
 }
 
-function mesita(m) {
+export function mesita(m) {
   m.en({ x: -128, z: 14 }, () => {
     m.torno([[0, 40], [31, 40], [32.4, 41.6], [32.4, 43.4], [31, 45], [0, 45]], MAD3, { n: 44 }).torno([[0, 34], [23, 34], [24, 37], [23, 40], [0, 40]], MAD2, { n: 36 });
     for (let k = 0; k < 3; k++) { const a = 0.5 + (k * 2 * PI) / 3; m.tubo([[cos(a) * 13, 36, sin(a) * 13], [cos(a) * 17, 18, sin(a) * 17], [cos(a) * 24, 1.6, sin(a) * 24]], (t) => 3.2 - t, MAD2, { n: 12, tramos: 10 }); }
@@ -63,7 +63,7 @@ function mesita(m) {
 }
 
 /** Un farol de colgar. `v`: lo que da luz. */
-function farol(m, v, x, y, z, s = 1.25) {
+export function farol(m, v, x, y, z, s = 1.25) {
   m.tubo([[x, 182, z], [x, y + 42 * s, z]], 1, HIERRO, { n: 8, tramos: 1 });
   m.en({ x, y, z, s }, () => {
     m.torno([[0, 0], [11, 0], [11.6, 1.6], [9.4, 4.4], [8, 5], [0, 5]], HIERRO, { n: 30 }).torno([[0, 42], [2.4, 41.4], [3.4, 38], [9.8, 32], [10.4, 30], [8, 29.4], [0, 29.4]], HIERRO, { n: 30 });
@@ -72,7 +72,7 @@ function farol(m, v, x, y, z, s = 1.25) {
   v.en({ x, y, z, s }, () => v.torno([[0, 5], [6.8, 5.4], [7.7, 17], [6.8, 29], [0, 29.4]], '#ffe6a6', { n: 28 }));
 }
 
-function maceta(m, x, y, z, s, c = ROJO) {
+export function maceta(m, x, y, z, s, c = ROJO) {
   m.torno([[0, 0], [8, 0], [10.6, 13], [12, 13.4], [12.2, 17], [10.6, 17.4], [10, 15], [0, 15]].map(([a, b]) => [a * s, b * s]), c, { x, y, z, n: 32 });
   m.torno([[0, 15], [10.2, 15]].map(([a, b]) => [a * s, b * s]), '#4b3324', { x, y, z, n: 28 });
 }
@@ -90,10 +90,10 @@ function hoja(m, l, ancho, dobla, c) {
   m.pon(g, c).pon(d, c);
   m.tubo(Array.from({ length: 7 }, (_, i) => { const t = i / 6; return [0, l * t * (1 - 0.18 * dobla * t), dobla * t * t * l * 0.55 + 0.5]; }), (t) => 0.9 - t * 0.6, '#9ccf7c', { n: 6, tapas: false });
 }
-const planta = (m, n, l, w, c = [HOJA, HOJA2]) => { for (let i = 0; i < n; i++) m.en({ ry: i * 2.4 + 0.4, rx: 0.16 + 0.44 * (((i * 3) % 4) / 3) }, () => hoja(m, l * (0.78 + 0.22 * (((i * 7) % 5) / 4)), w, 0.4 + 0.5 * (((i * 3) % 4) / 3), c[i % c.length])); };
+export const planta = (m, n, l, w, c = [HOJA, HOJA2]) => { for (let i = 0; i < n; i++) m.en({ ry: i * 2.4 + 0.4, rx: 0.16 + 0.44 * (((i * 3) % 4) / 3) }, () => hoja(m, l * (0.78 + 0.22 * (((i * 7) % 5) / 4)), w, 0.4 + 0.5 * (((i * 3) % 4) / 3), c[i % c.length])); };
 const estante = (m, x, y, w, z = Z + 14) => { m.bloque(w, 4.4, 26, MAD3, { x, y, z, r: 1.2 }); for (const s of [-1, 1]) m.placa(forma([[0, 0], [16, 0], [0, -14]]), 3.4, MAD2, { x: x + s * (w / 2 - 8) - 1.7, y: y - 2, z: Z + 1, ry: -PI / 2, bisel: 0.4 }); };
 const LOMOS = [ROJO, TEAL, ORO2, AZUL, '#8a3f5c', '#4f7d3c', NARANJA, NOCHE];
-function libros(m, x, y, n, az, z = Z + 15) {
+export function libros(m, x, y, n, az, z = Z + 15) {
   for (let i = 0, q = x; i < n; i++) {
     const w = 4.4 + az() * 3.4, h = 19 + az() * 9, c = LOMOS[(az() * 8) | 0], cae = i === n - 1 ? 0.2 : 0;
     m.en({ x: q + w / 2 + (cae ? 2.6 : 0), y, z, rz: cae }, () => m.bloque(w, h, 17, c, { y: h / 2, r: 1 }).bloque(w + 0.3, 1.4, 17.2, ORO, { y: h * 0.8, r: 0.3 }).bloque(w + 0.3, 1.4, 17.2, ORO, { y: h * 0.24, r: 0.3 }));

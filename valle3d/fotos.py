@@ -481,3 +481,24 @@ if os.path.exists(os.path.join(sys.argv[1], 'agua-0-dia.png')):
     for nombre, tamano in (('balde', (120, 148)), ('barquita', (216, 92))):
         pieza(nombre).resize(tamano, Image.LANCZOS).save(os.path.join(APP, f'foto-marea-{nombre}.webp'), quality=84, alpha_quality=92, method=6)
     print('el lago de «Resultado»')
+
+# (575) Tu casa por dentro (sala.json y recuerdos.json, con `retratos.mjs`): la sala con cada campamento, a lo ancho y a lo alto, con la ventana
+# transparente; y lo que deja cada meta, en una hoja por estante con los pies siempre a la misma altura.
+for plano in ('ancha', 'alta'):
+    for n in range(5):
+        ruta = os.path.join(sys.argv[1], f'foto-sala-{plano}-{n}.png')
+        if os.path.exists(ruta):
+            Image.open(ruta).convert('RGBA').save(os.path.join(APP, f'foto-sala-{plano}-{n}.webp'), quality=84, alpha_quality=94, method=6)
+            print('sala', plano, n)
+RECUERDOS = (('pina brujula pajarera taza farol pan trompo ovillo guitarra buzon campana velero caracol pez salvavidas faro tren cabina botas catalejo maqueta', 7),
+             ('globo camara radio marimba tambor reloj avion aerostato piscucha ancla cofre telescopio caballo planetario cohete moneda', 8))
+for h, (cosas, cols) in enumerate(RECUERDOS):
+    cosas = cosas.split()
+    rutas = [os.path.join(sys.argv[1], f'recuerdo-{q}.png') for q in cosas]
+    if not all(map(os.path.exists, rutas)):
+        continue
+    hoja = Image.new('RGBA', (cols * 220, -(-len(cosas) // cols) * 250))
+    for i, ruta in enumerate(rutas):
+        hoja.paste(Image.open(ruta).convert('RGBA').resize((220, 250), Image.LANCZOS), (i % cols * 220, i // cols * 250))
+    hoja.save(os.path.join(APP, f'foto-recuerdos-{h}.webp'), quality=84, alpha_quality=94, method=6)
+    print('recuerdos', h, hoja.size)

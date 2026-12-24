@@ -323,6 +323,30 @@ async function laApp(b) {
   assert.deepEqual(await q.evaluate(() => [document.activeElement.id, document.documentElement.hasAttribute('data-recorre')]), ['m-pueblo', false], 'al salir, el foco vuelve al pueblo');
   await q.waitForFunction(() => window.contextos.length === 1 && window.contextos[0].state === 'closed');
   assert.equal(await altavoz(), 'false', 'al salir se calla');
+  // (575) Se toca la puerta de la cabaña y se entra: por la ventana está el valle vivo, que al salir vuelve a la portada.
+  const tocaLaCasa = (donde) => q.waitForFunction((donde) => {
+    const c = document.querySelector(`${donde} > .valle-3d`), dice = document.querySelector('.v3-dice');
+    if (!c || document.getElementById('d-sala')?.open) return !!document.querySelector('#d-sala[open]');
+    const r = c.getBoundingClientRect();
+    for (let y = 0.3; y < 0.95; y += 0.03) for (let x = 0.2; x < 0.95; x += 0.02) {
+      c.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + r.width * x, clientY: r.top + r.height * y }));
+      if (dice.textContent === 'Tu casa') return true;
+    }
+    return false;
+  }, donde, { polling: 700 });
+  await tocaLaCasa('.escena');
+  await q.waitForSelector('#d-sala[data-lista] .sa-ventana:not([data-foto]) > .valle-3d', { state: 'attached' });
+  await q.keyboard.press('Escape');
+  await q.waitForFunction(() => document.querySelector('.escena > .valle-3d') && !document.querySelector('dialog[open]'));
+  // Y desde el sendero de «Recorrer», con su botón.
+  await q.evaluate(() => document.getElementById('m-pueblo').click());
+  await q.waitForSelector('#d-recorrido[open] > canvas');
+  await q.evaluate(() => document.querySelector('[data-lugar=tu]').click());
+  await q.locator('.rv-cartel button', { hasText: 'Entrar a tu casa' }).evaluate((x) => x.click());
+  await q.waitForSelector('#d-sala[data-lista] .sa-ventana > .valle-3d', { state: 'attached' });
+  assert.equal(await q.evaluate(() => document.getElementById('d-recorrido').open), false);
+  await q.keyboard.press('Escape');
+  await q.waitForFunction(() => document.querySelector('.escena > .valle-3d') && !document.querySelector('dialog[open]'));
   await app.cerrar();
   // La entrada (447): sin sesión, con la foto a su hora y el osito que se tapa los ojos mientras se escribe la clave. Sin montaña ni cifras.
   const fuera = await b.newContext({ viewport: { width: 1360, height: 800 } }), l = await fuera.newPage(), quejas = [];
