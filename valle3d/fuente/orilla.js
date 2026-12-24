@@ -7,7 +7,7 @@ import { animal } from './animales.js';
 import { barrido, brillo, halos } from './camino.js';
 import { formaBuzon } from './buzon.js';
 import { banderin, cartel } from './carteles.js';
-import { LUGARES } from './lago.js';
+import { CAMPO, LUGARES } from './lago.js';
 import { FOCOS, luces, ponNavidad, senda as sendero } from './lugares.js';
 import { LAMPARAS, mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { oso } from './osos.js';
@@ -80,9 +80,11 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
   const G = new T.Group(), fino = ligero ? 0.55 : 1, vivos = new Map();
   G.position.set(X0, 0, Z0);
   G.visible = false;
-  /** Por dónde va «Tú», y lo que mira la cámara: el centro y cuánto cabe a cada lado, a la altura de los letreros. */
-  const yo = { x: 0, oso: null, anda: 0 }, mira = { x: 0, cabe: 4 };
-  let sigue = null, lista = [], nav = false, foco = 0, meta = 0, obraEn = null, faltan = [], firma = '', banderas = null, deBanderas = '';
+  /** Por dónde anda «Tú» y el metro que le toca (`en`, hasta donde llega la brasa), y lo que mira la cámara: el centro y cuánto cabe a cada lado, a la altura de los letreros. */
+  const yo = { x: 0, en: 0, oso: null, anda: 0, pose: null, luz: null }, mira = { x: 0, cabe: 4 };
+  let sigue = null, lista = [], nav = false, foco = 0, meta = 0, obraEn = null, faltan = [], firma = '', banderas = null, deBanderas = '', brota = null;
+  /** (521) El lugar al que se acaba de llegar, si se celebra; si los letreros se quedan donde están; y los metros que «Tú» va a andar. */
+  let llegada = null, sujetos = false, tramo = null, campo = null;
 
   // ── El suelo ──
   let cerca1 = null;
@@ -188,9 +190,18 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       },
     };
   }
+  /** El último lugar al que se llegó. */
+  const alcanzado = () => lista.filter((o) => o.nombre && o.hecho).at(-1);
+  /** En qué metro se queda «Tú» la noche que acampa junto a ese lugar. */
+  const campoDe = (q) => q.x + (q.p?.campo ?? 0);
   /** ¿Está libre ese punto? Ni sendero, ni ramal, ni lo que ocupa el lugar, ni delante de lo que se quiere ver. */
-  function libre({ p, x: X, w }, lx, z, r) {
+  function libre({ p, x: X, w, i }, lx, z, r) {
     if (abs(z - senda(X + lx)) < 1.4 + r) return false;
+    // Donde se acampa la noche en que se llega (gente-orilla.js), solo hierba baja.
+    if (z > 9.6 && z < 15.2) for (const q of [lista[i - 1], lista[i], lista[i + 1]]) if (q) {
+      const d = X + lx - campoDe(q);
+      if ((r >= 0.2 && d > -7.6 && d < 2.6) || hypot(d - CAMPO.carpa[0], z - CAMPO.carpa[1]) < 2.1 + r || hypot(d - CAMPO.fuego[0], z - CAMPO.fuego[1]) < 0.9 + r) return false;
+    }
     if (!p) return true;
     if (!p.suyo && r >= 0.3 && z > 2.2 && z < 7.2 && abs(lx) < w / 2 - 2.6) return false;
     if (alRamal(p, lx, z) < 0.75 + r || (p.estorba ?? []).some(([a, b, k]) => hypot(lx - a, z - b) < k + r)) return false;
@@ -337,17 +348,24 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
   }
   /**
    * Dónde va el letrero de un lugar. El de la parada que sigue acompaña a «Tú», siempre a su derecha; los de atrás quedan antes de su lugar, y los de
-   * más adelante, en el centro. El del lugar que se está mirando cabe siempre en el cuadro.
+   * más adelante, en el centro. El del lugar que se está mirando cabe siempre en el cuadro. Recién llegado (521), el que acompaña es el de ese lugar.
    */
   function sitioDe(q) {
     let x = q.x - (q.hecho ? 5.6 : 0.45);
     const conTu = abs(mira.x - yo.x) < 9;
+    // Con visita o de noche en la carpa, el del lugar al que se llegó queda a su derecha y deja ver a todos.
+    const suyo = campo ? alcanzado() : llegada, ahi = campo ? campo[0] : yo.x;
+    if (suyo && abs(mira.x - ahi) < 9) {
+      const alli = min(ahi + (campo?.[1] ?? 6), mira.x + mira.cabe);
+      return q === suyo ? alli : q.x > suyo.x ? max(x, alli + 6.4) : x;
+    }
     if (q === sigue && conTu) x = min(yo.x + 8.55, max(x, yo.x + 7.6));
     return (conTu ? q === sigue : abs(q.x - mira.x) < 1) ? min(max(x, mira.x - mira.cabe), mira.x + mira.cabe) : x;
   }
   function ponCartel(q) {
     if (!q.cartel) { q.cartel = cartel(q, { px: ligero ? 120 : 200 }); q.O.add(q.cartel.G); q.planta = null; }
     q.cartel.escribe(q);
+    if (sujetos && q.planta) return;
     const x = sitioDe(q);
     if (q.planta && abs(q.planta.x - x) < 0.3) return;
     q.planta = { x, t: q.planta && G.visible && !foto ? 0 : 1 };
@@ -355,7 +373,8 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
   }
   function clava(q) {
     const g = q.cartel.G, z = q.p?.letrero ?? 16.6;
-    g.position.set(q.planta.x - q.x, suelo(q.planta.x, z), z);
+    // Con un pie en el arroyo, lo sostiene la orilla.
+    g.position.set(q.planta.x - q.x, max(...[-2, 0, 2].map((d) => suelo(q.planta.x + d, z))), z);
     g.rotation.y = -0.1;
     g.scale.setScalar(0.95);
   }
@@ -385,9 +404,9 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
   const lejosDe = (q, x) => max(0, abs(q.x - x) - q.w / 2);
   /** Los que se ven desde donde se está o hacia donde se va, del más cercano al más lejano; de paso tira los que quedaron lejos. */
   function reparte() {
-    const van = [foco, meta], d = (q) => min(...van.map((x) => lejosDe(q, x)));
+    const van = [foco, meta], enTramo = (q) => tramo && q.x + q.w / 2 > tramo[0] - alcance && q.x - q.w / 2 < tramo[1] + alcance, d = (q) => (enTramo(q) ? 0 : min(...van.map((x) => lejosDe(q, x))));
     for (const q of [...vivos.keys()]) if (d(q) > alcance + 26) tira(q);
-    faltan = lista.filter((q) => !vivos.has(q) && q !== obraEn?.q && min(lejosDe(q, meta), lejosDe(q, foco)) < alcance).sort((a, b) => lejosDe(a, meta) - lejosDe(b, meta));
+    faltan = lista.filter((q) => !vivos.has(q) && q !== obraEn?.q && d(q) < alcance).sort((a, b) => lejosDe(a, meta) - lejosDe(b, meta));
     // Y, de reserva, el que sigue a cada lado.
     if (!faltan.length && !obraEn) faltan = lista.filter((q) => !vivos.has(q) && lejosDe(q, meta) < alcance + 18);
   }
@@ -420,7 +439,8 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
   function lumbre() {
     const l = [...vivos.keys()].flatMap((q) => q.lamparas.map(([a, b, z, r]) => [q.x + a - foco, b, z, r])).sort((a, b) => abs(a[0]) - abs(b[0]));
     for (let i = 0; i < 11; i++) LAMPARAS[17 + i].set(...(l[i] ? [l[i][0] + X0, l[i][1], l[i][2] + Z0, l[i][3]] : [0, -99, 0, 1]));
-    LAMPARAS[28].set(X0 + yo.x - foco + 0.6, piso(yo.x) + 1.6, Z0 + senda(yo.x) + 1.7, 4.6);
+    const [a, b, c, d] = yo.luz ?? [yo.x + 0.6, piso(yo.x) + 1.6, senda(yo.x) + 1.7, 4.6];
+    LAMPARAS[28].set(X0 + a - foco, b, Z0 + c, d);
   }
   function coloca(x) {
     foco = x;
@@ -429,20 +449,22 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     lumbre();
   }
   const pasos = { anda: 0, zanco: 0 };
-  /** Lleva a «Tú» al metro `x`; `anda`, de 0 (parado, mirando a la cámara) a 1; `lado`, hacia dónde va. */
-  function ponTu(x, anda = 0, lado = 1) {
+  /** Lleva a «Tú» al metro `x`; `anda`, de 0 (parado, mirando a la cámara) a 1; `lado`, hacia dónde va; `tranco`, lo que avanza en una zancada, si corre. */
+  function ponTu(x, anda = 0, lado = 1, tranco = 0) {
+    yo.zanco = (yo.zanco ?? 0) + abs(x - yo.x) / max(tranco, 1.815);
     yo.x = x;
     yo.anda = anda;
-    uHasta.value = x;
     if (!yo.oso || !lista.length) return;
     const { obj, alto: a } = yo.oso, r = Math.atan2(lado, lado * (senda(x + 0.3) - senda(x - 0.3)) / 0.6), y = piso(x);
     obj.position.set(x, y + 0.08, senda(x));
     obj.rotation.y = mezcla(0.55, r, anda);
     pasos.anda = anda;
-    pasos.zanco = x / (0.55 * a);
+    pasos.zanco = yo.zanco;
     yo.sombra.setMatrixAt(0, new T.Matrix4().makeScale(a * 0.8, 1, a * 0.62).setPosition(x, y + 0.13, senda(x)));
     yo.sombra.instanceMatrix.needsUpdate = true;
   }
+  /** Hasta dónde llega lo andado. */
+  function brasa(x) { yo.en = x; uHasta.value = x; }
   /** «Tú», con el traje de su última parada. */
   function viste(traje) {
     if (yo.traje === traje && yo.oso) return;
@@ -454,16 +476,27 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     G.add(yo.oso.obj, yo.sombra);
     ponTu(yo.x, yo.anda);
   }
+  const M1 = new T.Matrix4(), M2 = new T.Matrix4(), E1 = new T.Euler(0, 0.12, 0);
+  const deBanderin = (x, k = 1) => { const z = senda(x) - 1.75, e = max(0.001, k < 1 ? k + 0.16 * sin(k * PI) : 1); return M1.makeRotationFromEuler(E1).multiply(M2.makeScale(e, e, e)).setPosition(x, suelo(x, z), z); };
+  function brotaBanderin(dt) {
+    if (!brota || !banderas) return;
+    brota.k = min(1, brota.k + dt / 0.55);
+    banderas.setMatrixAt(brota.i, deBanderin(brota.x, brota.k));
+    banderas.instanceMatrix.needsUpdate = true;
+    if (brota.k === 1) brota = null;
+  }
   function ponBanderines(l) {
     const de = l?.map((x) => x.toFixed(2)).join() ?? '';
     if (de === deBanderas) return;
     deBanderas = de;
     if (banderas) { banderas.removeFromParent(); banderas.dispose(); banderas.geometry.dispose(); banderas = null; }
     if (!l?.length) return;
-    const M = new T.Matrix4(), E1 = new T.Euler(0, 0.12, 0);
     banderas = new T.InstancedMesh(banderin(), materiales().obra, l.length);
-    l.forEach((x, i) => { const z = senda(x) - 1.75; banderas.setMatrixAt(i, M.makeRotationFromEuler(E1).setPosition(x, suelo(x, z), z)); });
-    banderas.castShadow = banderas.receiveShadow = true;
+    // El que se acaba de dejar crece desde el suelo.
+    const nuevo = brota === null ? -1 : l.findIndex((x) => abs(x - brota.x) < 0.02);
+    brota = nuevo < 0 ? null : { ...brota, i: nuevo };
+    l.forEach((x, i) => banderas.setMatrixAt(i, deBanderin(x, i === nuevo ? brota.k : 1)));
+    banderas.receiveShadow = true;
     banderas.layers.set(1);
     banderas.frustumCulled = false;
     G.add(banderas);
@@ -522,14 +555,32 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
         for (const q of lista) { const n = con.get(q.x); if (n) { Object.assign(q, n); if (vivos.has(q)) ponCartel(q); } }
       }
       sigue = lista.find((q) => q.nombre && !q.hecho) ?? null;
-      ponTu(d.tu, yo.anda);
+      const junto = abs(yo.x - yo.en) < 0.01; // de noche puede estar junto a su carpa
+      brasa(d.tu);
+      if (junto || !yo.oso) ponTu(d.tu, yo.anda);
       if (d.traje) viste(d.traje);
       ponBanderines(d.banderines);
       reparte();
     },
     /** Los lugares, con lo que mide y dónde queda cada uno. */
     get lista() { return lista; },
-    suelo, piso, senda, prepara, coloca,
+    suelo, piso, senda, prepara, coloca, brasa,
+    /** Las lámparas, otra vez: cambió la de «Tú». */
+    alumbra: lumbre,
+    /** (521) El lugar al que se acaba de llegar (su parada) o `null`: su letrero va junto a «Tú». */
+    llego(m) { llegada = m == null ? null : deLa(m); },
+    /** Esta noche se acampa: el metro de «Tú» y a cuántos de él va el letrero, o nulo. */
+    acampa(c) { if (String(c) === String(campo)) return; campo = c; for (const q of vivos.keys()) if (q.nombre) ponCartel(q); },
+    /** Los letreros se quedan donde están, aunque «Tú» se mueva. */
+    sujeta(si) { sujetos = si; },
+    /** Los metros que se van a recorrer: sus lugares se arman antes. `null`, ninguno. */
+    recorre(t) { tramo = t; reparte(); },
+    /** «Tú» pasó por la parada `m`: su letrero dice lo nuevo. */
+    pasa(m, cara) { const q = deLa(m); if (!q) return; Object.assign(q, cara); if (vivos.has(q)) ponCartel(q); },
+    /** El banderín del metro `x` acaba de plantarse. */
+    estrena(x) { brota = { x, k: 0 }; },
+    /** El último lugar al que se llegó, y en qué metro se acampa junto a él. */
+    get alcanzado() { const q = alcanzado(); return q ? { m: q.m, x: campoDe(q) } : null; },
     get foco() { return foco; },
     ponTu,
     get tu() { return yo; },
@@ -549,6 +600,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       if (!G.visible) return;
       if (comunes) for (const o of comunes.children) if (!o.isInstancedMesh) o.visible = U.uFaroles.value > 0.01;
       creceBuzon(dt);
+      brotaBanderin(dt);
       yo.oso?.anima(t, yo.pose ? { ...pasos, ...yo.pose(t) } : pasos);
       for (const q of vivos.keys()) {
         q.O.visible = lejosDe(q, foco) < alcance;

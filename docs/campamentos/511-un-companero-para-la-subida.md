@@ -7,6 +7,8 @@ Lote 7, idea 55. En Mapa de metas → «Equipo» se elige quién sube con «Tú�
 - **El búho** solo sale de noche, de 18:00 a 5:30, y se posa en la vara. De día no está.
 - De diez a cinco, el perro y el gato duermen. Si esa noche [se acampa](512-la-noche-en-la-parada.md), el perro se echa delante de la carpa.
 
+- En [la orilla](521-al-guardar-una-compra.md) va con «Tú» igual que en la montaña.
+
 ## Cómo está hecho
 - `valle3d/fuente/companero.js`, con los animales de `animales.js`. Llevan otro pelo que los de la plaza, para que nadie los confunda.
 - Se guarda en el aparato (`libro.companero`): es un gusto, no un dato. Empieza en «Nadie», y cambia al momento (`libro:companero`).

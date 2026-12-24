@@ -13,8 +13,8 @@ import { CLAVE_VISTAS, vistas } from './valle-inicial.js';
 // -------------------------------------------------------------- celebración
 /**
  * Solo cuando la acción de esta sesión cruza un hito; breve y sin bloquear nada. Si coinciden una etapa y un
- * hito de constancia (10 compras, 6 meses…), la tarjeta de la etapa sale primero y la de constancia después. `va`, el paseo de la cámara en 3D
- * (tresd.js: `paseo`): la tarjeta espera a que «Tú» llegue, y la fiesta, a que la cámara vuelva.
+ * hito de constancia (10 compras, 6 meses…), la tarjeta de la etapa sale primero y la de constancia después. `va`, el paseo por la orilla
+ * (tresd.js: `paseo`): las tarjetas y la fiesta esperan a que se vuelva al valle.
  */
 export function celebrar(antes, constancia = [], sello = null, fiesta = null, parada = null, va = null) {
   const tarjetas = [];
@@ -34,14 +34,14 @@ export function celebrar(antes, constancia = [], sello = null, fiesta = null, pa
   // cuando «Tú» llega, como la tarjeta.
   const alLlegar = (cuando, f) => { if (cuando) cuando.then(f); else setTimeout(f, reducido() ? 0 : MS_SUBIDA); };
   if (m && fiesta?.meta === m) alLlegar(va?.acaba, () => fiestaDelHito({ escala: escalaFiesta(m), conTu: !vozLibro(), tv: enTV() }));
-  if (va) va.llega.then(() => mostrarTarjetas(tarjetas, 0));
+  // (521) Lo de las paradas ya se vio en la orilla, si no se saltó.
+  if (va) va.acaba.then((visto) => mostrarTarjetas(visto ? tarjetas.filter((t) => !t.parada) : tarjetas, 0));
   else mostrarTarjetas(tarjetas, reducido() ? 0 : MS_SUBIDA);
 }
 // El pie del saldo incluye la próxima meta y, en escritorio, sus atajos.
 // El margen de .saldo-d es negativo en el borde izquierdo del gráfico.
 function ubicarTarjeta(el) {
-  // (510) Con la cámara de paseo solo queda el número: la tarjeta sube y no le tapa la cara a «Tú».
-  const saldo = document.querySelector(document.documentElement.hasAttribute('data-paseo') ? '.saldo-v' : '.saldo')?.getBoundingClientRect();
+  const saldo = document.querySelector('.saldo')?.getBoundingClientRect();
   if (!saldo) return;
   const apaisada = matchMedia('(max-height:520px) and (min-aspect-ratio:3/2)').matches;
   const lateral = innerWidth >= 1100 || apaisada;
@@ -49,7 +49,7 @@ function ubicarTarjeta(el) {
   el.style.justifyItems = lateral ? 'start' : '';
   el.style.paddingLeft = lateral ? `${Math.round(saldo.left)}px` : '';
 }
-for (const e of ['resize', 'libro:paseo']) window.addEventListener(e, () => {
+window.addEventListener('resize', () => {
   const el = $('hito-cel');
   if (el && !el.hidden) ubicarTarjeta(el);
 });

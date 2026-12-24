@@ -288,4 +288,9 @@ const arco = {
 };
 
 /** Los lugares hechos. Uno que falte enseña su prado. */
+/** (521) La noche en que se llega se acampa delante del sendero: la carpa y el fuego, a cuántos metros de «Tú» (y su `z`). Donde el agua cruza el prado, el
+ * campamento va a un lado: `campo`, el metro del lugar donde se queda «Tú». */
+export const CAMPO = { carpa: [-4.9, 12.4], fuego: [-0.95, 12.1] };
+molino.campo = -1.8;
+vado.campo = -9;
 export const LUGARES = { faro, molino, embarcadero, garzas, vado, ninfas, arco, escalinata };

@@ -32,6 +32,9 @@ function letrero(p, ruta) {
   return { ...frente, hecho: false, abajo: faltan(falta),
     reverso: [dolares == null ? 'Sin precio' : dolares > 0 && dolares < 0.01 ? '< $0.01' : `≈ ${usd(dolares)}`, `${btc} BTC`, plazo(falta, ruta)] };
 }
+/** (521) La parada a la que se acaba de llegar con una compra, mientras se está allá: su letrero queda junto a «Tú». */
+let llegada = /** @type {number | null} */ (null);
+export const fijarLlegada = (m = null) => { llegada = m; };
 /** El paseo entero, o `null` si aún no hay a dónde ir. `tu` y los banderines, en metros. */
 export function datosOrilla() {
   const ruta = rutaCercana();
@@ -44,7 +47,7 @@ export function datosOrilla() {
     if (tipo !== 'venta' && satsAcum < R.sats && ![...marcas].some((q) => Math.abs(q - x) < 0.9)) marcas.add(x);
   }
   return { lugares: lista.map((p) => ({ m: p.m, id: p.id, region: p.region, ancho: p.ancho, x: p.x, orden: p.orden, fecha: p.fecha ?? '', permanente: p.permanente, ...letrero(p, ruta) })),
-    tu: metros(lista, R.sats), traje: trajeActual(ruta), banderines: [...marcas].sort((a, b) => a - b), buzon: esAdmin(), sigue: ruta.paradas[0].m };
+    tu: metros(lista, R.sats), traje: trajeActual(ruta), banderines: [...marcas].sort((a, b) => a - b), buzon: esAdmin(), sigue: ruta.paradas[0].m, llegada: lista.some((p) => p.m === llegada) ? llegada : null };
 }
 /** Si ya hay una carta esperando en esa meta: el buzón la enseña. */
 export const conCarta = (m) => S.capsulas.some((c) => c.abre_sats === m && !c.abierta);

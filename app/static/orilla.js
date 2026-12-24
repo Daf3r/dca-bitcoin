@@ -52,6 +52,17 @@ export function album(ruta) {
   return [...de.values()];
 }
 
+/** (521) El nombre dentro de una frase: «el molino del río», «la isla de las garzas». */
+export const conArticulo = (nombre) => (/^(el|la|los|las) /i.test(nombre) ? nombre[0].toLowerCase() + nombre.slice(1) : `el ${nombre[0].toLowerCase()}${nombre.slice(1)}`);
+/** «al molino del río», «a la isla de las garzas». */
+export const alLugar = (nombre) => `a ${conArticulo(nombre)}`.replace(/^a el /, 'al ');
+/** Varios lugares en un renglón: «Molino, arco y embarcadero». Con más de tres, cuántos faltan. @param {string[]} nombres */
+export function enFila(nombres) {
+  const cortos = nombres.map((n) => conArticulo(n).replace(/^\S+ /, '').replace(/^(faro|molino|arco|horno|beneficio|barco) .+/, '$1'));
+  const l = cortos.length > 3 ? [...cortos.slice(0, 3), `${cortos.length - 3} más`] : cortos, junta = l.length > 1 ? `${l.slice(0, -1).join(', ')} ${/^h?i/.test(l.at(-1)) ? 'e' : 'y'} ${l.at(-1)}` : l[0];
+  return junta[0].toUpperCase() + junta.slice(1);
+}
+
 /** Los lugares del paseo, de izquierda a derecha: los que ya se pasaron, con su fecha, y los tres que vienen. `x`: a cuántos metros del
  * primero está su centro, que es donde se llega. */
 export function paseo(ruta) {

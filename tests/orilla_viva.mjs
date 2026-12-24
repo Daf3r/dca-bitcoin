@@ -1,5 +1,5 @@
 // 519 · Ir a la orilla y volver: con el teclado y con lo que oye un lector de pantalla, sin 3D (la foto de cada lugar) y con él.
-// `PARTE=foto` o `PARTE=tresd` corre una sola.
+// Y (521) lo que pasa al guardar una compra. `PARTE=foto`, `PARTE=tresd` o `PARTE=compra` corre una sola.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { comprobarToque, pagina, servidor } from './segunda_base.mjs';
@@ -89,14 +89,13 @@ async function lasFotos() {
 }
 async function conTresD() {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const quieta = (p) => p.waitForFunction(() => document.querySelector('#d-orilla').hasAttribute('data-llego'), null, { timeout: 90000, polling: 150 });
   try {
     const { p, abrir, foto, cerrar } = await pagina(b, libro.url, { config: { tresd: '3d' } });
     await abrir('/?valle=3d');
     await p.waitForFunction(() => document.documentElement.hasAttribute('data-tresd'), null, { timeout: 120000 });
-    assert.ok(await conTeclado(p, quieta) > 3);
+    assert.ok(await conTeclado(p, quieta3d) > 3);
     await abre(p);
-    await quieta(p);
+    await quieta3d(p);
     await foto('519-orilla-3d');
     const cajas = await p.evaluate(() => Object.fromEntries(['.or-letrero', '.or-tu', '.or-cima'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [s, [r.left, r.top, r.right, r.bottom].map(Math.round)]; })));
     const [w, h] = [390, 844], dentro = ([a, c, e, f]) => a >= -20 && e <= w + 20 && c > 0 && f < h;
@@ -110,8 +109,63 @@ async function conTresD() {
     await cerrar();
   } finally { await b.close(); }
 }
+/** (521) Al guardar, se va solo a la orilla: se puede saltar, y si se pasó una parada se dice ahí, una vez. */
+async function laCompra() {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), s = await servidor('anio');
+  try {
+    const { p, abrir, foto, cerrar } = await pagina(b, s.url, { config: { tresd: '3d' }, diaReal: true, hora: '10' });
+    await abrir('/?valle=3d');
+    await p.waitForFunction(() => document.documentElement.hasAttribute('data-tresd'), null, { timeout: 120000 });
+    const anota = async (sats) => {
+      await p.click('#anotar');
+      await p.fill('#h-sats', String(sats)); await p.fill('#h-usd', String((sats * 0.0007).toFixed(2)));
+      await p.click('#guardar');
+      const confirmar = p.locator('#hoja.abierta #guardar:enabled', { hasText: /^Sí, guardar así$/ });
+      if (await confirmar.isVisible()) await confirmar.click();
+      await p.locator('#d-orilla[open][data-anda]').waitFor({ timeout: 60000 });
+    };
+    const avisoEn = () => p.evaluate(() => ({ dentro: Boolean(document.querySelector('#d-orilla #aviso')), se: !document.querySelector('#aviso').hidden, dice: document.querySelector('#aviso-txt').textContent }));
+    const enCasa = () => p.waitForFunction(() => !document.querySelector('#d-orilla').open && !document.documentElement.hasAttribute('data-en-orilla'));
+    // Desde otra pestaña y saltándosela: se vuelve al valle, con lo anotado a la vista y su «Deshacer».
+    await p.click('#pestanas [data-pestana="movimientos"]');
+    const saldo = await p.locator('#s-saldo-v').textContent();
+    await anota(1200);
+    assert.equal(await p.locator('.or-volver').textContent(), 'Saltar'); assert.match(await enfocado(p), /or-volver/, 'el foco, en lo único que se puede hacer');
+    assert.equal(await p.locator('[data-paso="1"]').isVisible(), false);
+    assert.notEqual(await p.locator('#s-saldo-v').textContent(), saldo, 'el saldo ya es el nuevo');
+    assert.equal((await avisoEn()).se, false, 'nada tapa el camino');
+    await p.keyboard.press('Escape');
+    await enCasa();
+    await p.locator('#aviso:not([hidden])').waitFor();
+    const a = await avisoEn();
+    assert.ok(!a.dentro && /^Anotado: \+1,200 sats/.test(a.dice), JSON.stringify(a)); assert.equal(await p.locator('#aviso-btn').textContent(), 'Deshacer');
+    assert.equal(await p.evaluate(() => document.querySelector('#principal').dataset.pestana), 'resumen');
+    await p.waitForFunction(() => document.querySelector('#aviso').hidden, null, { timeout: 30000 });
+    // Una que pasa la parada: al llegar se dice una vez, y «Deshacer» sale ya en el valle.
+    const { falta, pasa } = await p.evaluate(async () => { const v = new URL(document.querySelector('script[src*="app.js"]').src).search, E = await import(`/estado.js${v}`), O = await import(`/orilla.js${v}`), q = E.rutaCercana().paradas[0]; return { falta: q.m - E.R.sats, pasa: O.alLugar(O.lugarDeParada(q).nombre) }; });
+    await anota(falta + 1500);
+    await p.waitForFunction(() => !document.querySelector('#d-orilla').hasAttribute('data-anda'), null, { timeout: 120000, polling: 100 });
+    const dicho = await dice(p);
+    assert.ok(dicho.startsWith(`Llegaste ${pasa}. Sigue`) && /: faltan [\d,]+$/.test(dicho), dicho);
+    assert.equal(await p.locator('.or-volver').textContent(), 'Volver al valle');
+    await quieta3d(p);
+    assert.match(await letrero(p), /Llegaste hoy\./, 'el letrero de al lado es el del lugar al que se llegó');
+    assert.equal((await avisoEn()).se, false);
+    await comprobarToque(p, ['[data-paso="-1"]', '.or-volver', '[data-paso="1"]']);
+    await foto('521-llegada');
+    await p.keyboard.press('ArrowRight');
+    assert.equal(await p.locator('.or-aviso').isVisible(), false, 'al ir a otro lugar, la tarjeta se quita');
+    assert.match(await dice(p), /Faltan [\d,]+ sats/);
+    await p.locator('.or-volver').click();
+    await enCasa();
+    await p.locator('#aviso:not([hidden])').waitFor();
+    assert.equal(await p.locator('.hito-parada:not([hidden])').count(), 0, 'lo de la parada ya se dijo');
+    await cerrar();
+  } finally { s.parar(); await b.close(); }
+}
+const quieta3d = (p) => p.waitForFunction(() => document.querySelector('#d-orilla').hasAttribute('data-llego'), null, { timeout: 90000, polling: 150 });
 try {
-  const partes = { foto: lasFotos, tresd: conTresD };
+  const partes = { foto: lasFotos, tresd: conTresD, compra: laCompra };
   for (const [k, corre] of Object.entries(partes)) if ((process.env.PARTE ?? k) === k) await corre();
-  console.log('519 · La orilla: ida y vuelta con el teclado, lo que se oye en cada lugar, con 3D y con su foto');
+  console.log('519 · La orilla: ida y vuelta con el teclado, lo que se oye en cada lugar, con 3D y con su foto; y lo que pasa al guardar una compra');
 } finally { libro.parar(); }

@@ -8,16 +8,17 @@ import { ponerLetrero } from './arte-paradas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
 import { altitud, escalaMontana, fechaCorta, nombreHito, rangoEtapa } from './lib.js';
 import { CAMBIAN, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
-import { datosOrilla } from './orilla-datos.js';
-import { calidad, companero, orilla3d, paseo, sigueLaTarjeta, tresD } from './tresd.js';
+import { datosOrilla, fijarLlegada } from './orilla-datos.js';
+import { calidad, companero, irALaOrilla, orilla3d, paseo, sigueLaTarjeta, tresD } from './tresd.js';
 import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
 const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-sin');
-/** (512) Los días en que se llegó a una meta: la última parada y las etapas del camino. Esa noche se acampa ahí. */
-const llegadas = () => [rutaCercana().ultima?.fecha, ...(R.camino ?? []).map((q) => q.fecha)].filter(Boolean);
+/** (512) Los días en que se llegó a una meta: la última parada y las etapas del camino. Esa noche se acampa ahí, en la orilla. */
+let llegadas = /** @type {string[]} */ ([]);
+const miraLlegadas = () => { llegadas = [rutaCercana().ultima?.fecha, ...(R.camino ?? []).map((q) => q.fecha)].filter(Boolean); };
 /** Lo que toca hoy en el valle, con el traje de quien sube, los cumpleaños y si hoy se llegó a una meta. */
-export const hoyDelValle = () => diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy(), llegadas: llegadas() });
+export const hoyDelValle = () => { miraLlegadas(); return diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy(), llegadas: () => llegadas }); };
 /** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js), cuenta la película (pelicula-3d.js) o posa (antes-y-hoy.js), quien tiene
  * el lienzo. `margen`: lo que dejan libre sus textos, arriba y abajo; `dia`: lo que se ve, si no es hoy; `quieto`: no se pinta solo, se retrata.
  * @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void, ventana?: Window, margen?: () => [number, number], dia?: () => object, quieto?: boolean } | null} */
@@ -66,6 +67,7 @@ function coloca() {
   orilla3d.pinta?.();
   if (fuera) return;
   capa.hidden = !valle.enPortada;
+  if (alVolver && valle.enPortada) { alVolver(); alVolver = null; cuadro = 0; }
   const toca = cuadro++ % 45 === 0;
   if (toca) ladoTu();
   for (const b of capa.children) {
@@ -87,8 +89,7 @@ function sitioTu(i) {
   return i ? i > 1 ? [[ox, oy + 17], '-50%'] : [[2 * ox - x, y], '-100%'] : [[x, y], '0%'];
 }
 function ladoTu() {
-  const b = capa.querySelector('.v3-tu'), w = b.offsetWidth, h = b.offsetHeight / 2, W = host.clientWidth, tapan = valle.cajasOsos(), campo = valle.cajaCampo();
-  if (campo && !valle.acampada.dentro) tapan.push(campo);
+  const b = capa.querySelector('.v3-tu'), w = b.offsetWidth, h = b.offsetHeight / 2, W = host.clientWidth, tapan = valle.cajasOsos();
   for (const c of campos) { const [x, y] = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`); tapan.push([x - n.offsetWidth - 4, y - n.offsetHeight / 2, x + 4, y + n.offsetHeight / 2]); }
   b.lado = Math.max(0, [0, 1, 2].findIndex((i) => {
     const [[x, y], ax] = sitioTu(i), x0 = x + (w * Number.parseInt(ax, 10)) / 100;
@@ -103,7 +104,7 @@ function ladoEtapa() {
   const w = b.offsetWidth, h = b.offsetHeight, [ox, oy] = valle.proyecta('punto'), k = valle.proyecta('tu')[0] - ox, aqui = host.getBoundingClientRect(), t = capa.querySelector('.v3-tu').getBoundingClientRect();
   const tapan = [[ox - k * 1.2, oy - k * 3.1, ox + k * 1.2, oy + 4], [t.left - aqui.left - 4, t.top - aqui.top - 3, t.right - aqui.left + 4, t.bottom - aqui.top + 3]];
   for (const c of campos) { const [x, y] = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`); tapan.push([x - n.offsetWidth - 6, y - n.offsetHeight / 2 - 3, x + k * 1.8, y + n.offsetHeight / 2 + 3]); }
-  tapan.push(...valle.cajasOsos(), ...[valle.cajaCampo()].filter(Boolean));
+  tapan.push(...valle.cajasOsos());
   b.lado = [1, -1].find((s) => {
     const [x, y] = valle.enAltitud(b.value, s * 2.1, 0.6), x0 = s > 0 ? x : x - w;
     return x0 > 8 && x0 + w < host.clientWidth - 8 && !tapan.some(([a, c, d, e]) => x0 < d && x0 + w > a && y - h / 2 < e && y + h / 2 > c);
@@ -206,7 +207,6 @@ function apagar() {
   capa?.remove();
   valle = lienzo = capa = farol = null;
   if (estaba) orilla3d.seFue?.();
-  raiz.toggleAttribute('data-paseo', false);
   raiz.toggleAttribute('data-tresd', false);
   raiz.toggleAttribute('data-farolero-fuera', false);
   $('m-parada').removeAttribute('style');
@@ -299,43 +299,40 @@ new ResizeObserver(() => { cuadro = 0; valle?.mide(); }).observe(host);
 document.addEventListener('pointermove', (e) => {
   if (valle && !fuera?.ventana && e.pointerType === 'mouse') valle.raton((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
 }, { passive: true });
-// ── (510) La cámara te acompaña ──
-/** El paseo que pidió la hoja y aún no sale: `sale`, cuándo; `llego` y `acabo`, a quién avisar. @type {any} */
-let pedido = null;
+// ── (521) Al guardar una compra se va a la orilla ──
+/** El paseo que pidió la hoja y aún no sale: `antes`, cuándo; `d0`, la orilla de antes de la compra; `llego`, `aviso` y `acabo`, a quién decírselo. @type {any} */
+let pedido = null, alVolver = null;
 paseo.pide = (antes = Promise.resolve()) => {
-  if (!valle?.enPortada || fuera || reducido() || raiz.hasAttribute('data-tv') || document.hidden) return null;
+  const d0 = valle?.enPortada && !fuera && !reducido() && !raiz.hasAttribute('data-tv') && !document.hidden ? datosOrilla() : null;
+  if (!d0) return null;
   /** @type {any} */
-  const p = { antes };
+  const p = { antes, d0 }, promete = (n) => new Promise((f) => { p[n] = f; });
   pedido = p;
   // Se toma al pintar, en este mismo turno. Si no se dibujó la montaña, no hay paseo.
   setTimeout(() => { if (pedido === p) sinPaseo(); });
-  return { llega: new Promise((f) => { p.llego = f; }), acaba: new Promise((f) => { p.acabo = f; }) };
+  p.llega = promete('llego');
+  return { llega: p.llega, avisa: promete('aviso'), acaba: promete('acabo') };
 };
-async function pasea(alt) {
-  const { antes, llego, acabo } = pedido;
-  pedido = null;
-  raiz.toggleAttribute('data-paseo', true);
-  await antes;
-  const va = valle && !fuera ? valle.viaja(alt) : null;
-  if (!va) valle?.sube(alt, 0);
-  farol?.suelta();
-  cuadro = 0;
-  // Cualquier toque o tecla lo salta, y ese toque sigue a lo suyo.
-  const salta = () => va?.salta(), oye = { capture: true, passive: true };
-  if (va) for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, salta, oye);
-  await va?.llega;
-  llego();
-  await va?.acaba;
-  for (const ev of ['pointerdown', 'keydown', 'wheel']) removeEventListener(ev, salta, true);
-  raiz.toggleAttribute('data-paseo', false);
-  window.dispatchEvent(new Event('libro:paseo'));
-  cuadro = 0;
-  valle?.pide();
-  acabo();
+const suelta1 = (p, visto = false) => { p.llego(); p.aviso(); p.acabo(visto); };
+/** Mientras sale el recibo se arma el tramo; después la cámara cruza el lago y «Tú» lo anda. En la montaña queda ya en su nueva altura. */
+async function alaOrilla(p, alt) {
+  const v = valle, antes = new Set(p.d0.lugares.filter((q) => !q.hecho).map((q) => q.m)), paso = datosOrilla()?.lugares.filter((q) => q.hecho && antes.has(q.m)) ?? [];
+  fijarLlegada(paso.at(-1)?.m);
+  const anda = v.camina(datosOrilla(), p.d0.tu);
+  let fue = false;
+  if (anda) {
+    await p.antes;
+    farol?.suelta();
+    fue = valle === v && !fuera && await irALaOrilla(null, { compra: { paso, anda, llego: p.llego, aviso: p.aviso, volvio(visto) { alVolver = () => p.acabo(visto); setTimeout(() => alVolver?.(), 2600); } } }).catch(() => false);
+  }
+  if (fue) { p.llega.then(() => valle?.sube(alt, valle.enPortada ? 1600 : 0)); return; }
+  fijarLlegada();
+  valle?.sube(alt, 2600);
+  setTimeout(() => suelta1(p), 2600);
 }
 orilla3d.valle = () => (fuera ? null : valle);
 /** Si el paisaje cambió y ya no hay paseo, quien lo pidió no se queda esperando. */
-function sinPaseo() { pedido?.llego(); pedido?.acabo(); pedido = null; }
+function sinPaseo() { if (pedido) suelta1(pedido); pedido = null; }
 
 // `pintar.js` acaba de dibujar la montaña: el saldo pudo cambiar.
 document.addEventListener('libro:montana', ({ detail: desde }) => {
@@ -343,12 +340,14 @@ document.addEventListener('libro:montana', ({ detail: desde }) => {
   const { esc, alt } = sitio();
   if (esc.campos.join() !== puesto) { sinPaseo(); apagar(); encender(); return; }
   rotulos(esc);
+  miraLlegadas(); // si se llegó con esta compra, esta noche se acampa
   cuadro = 0;
   if (desde !== R.sats && !reducido()) valle.sube(altitud(desde, esc));
-  if (pedido) pasea(alt);
-  else valle.sube(alt, desde === R.sats ? 0 : 2600);
   valle.ponSemanas(listaDeFaroles());
-  valle.ponOrilla(datosOrilla());
+  if (pedido) { alaOrilla(pedido, alt); pedido = null; } else {
+    valle.sube(alt, desde === R.sats ? 0 : 2600);
+    valle.ponOrilla(datosOrilla());
+  }
   valle.ponLetreros(letreros(esc));
 });
 encender();

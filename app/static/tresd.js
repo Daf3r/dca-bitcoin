@@ -29,9 +29,10 @@ export const calidad = {
     } catch { /* se ajustará otra vez la próxima visita */ }
   },
 };
-/** (510) El paseo al guardar una compra: la hoja lo pide antes de pintar y el valle, si se ve y puede, lo toma (paisaje-3d.js). `antes`, una promesa: hasta
- * que no se cumpla no sale (el recibo). Devuelve cuándo llega «Tú» y cuándo vuelve la cámara, o `null`: entonces sube como siempre.
- * @type {{ pide: ((antes?: Promise<any>) => { llega: Promise<any>, acaba: Promise<any> } | null) | null }} */
+/** (521) El paseo al guardar una compra: la hoja lo pide antes de pintar y el valle, si puede, lo toma y va a la orilla (paisaje-3d.js). `antes`, una promesa:
+ * hasta que no se cumpla no sale (el recibo). Devuelve cuándo llega «Tú», cuándo se puede avisar de lo anotado sin tapar nada y cuándo se vuelve al valle, con
+ * lo que se vio allá; o `null`: entonces sube como siempre.
+ * @type {{ pide: ((antes?: Promise<any>) => { llega: Promise<any>, avisa: Promise<any>, acaba: Promise<boolean> } | null) | null }} */
 export const paseo = { pide: null };
 /** (519) La orilla con el valle en 3D: paisaje-3d.js dice cuál es el valle (o nada, si el lienzo está en otra parte) y orilla-viva.js, que se pide al
  * ir, qué colocar en cada cuadro y qué hacer si el 3D se apaga estando allá.

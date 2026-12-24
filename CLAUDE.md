@@ -20,8 +20,9 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 | Qué se mueve en el valle y cuándo | [51, el director](docs/campamentos/51-el-director-del-valle.md), [39b, el tempo](docs/campamentos/39b-el-tempo.md) |
 | Fiestas, temporadas, historias o visitas del pueblo | [40](docs/campamentos/40-el-dia-entero-del-pueblo.md) a [44](docs/campamentos/44-lluvia-y-verano.md), [53c](docs/campamentos/53c-historias-de-varios-dias.md), [54](docs/campamentos/54-la-memoria-del-dia.md), [55](docs/campamentos/55-encuentros-raros.md) |
 | Una meta: paradas, etapas o cumbres | [258, paradas](docs/campamentos/258-paradas-a-tu-ritmo.md), [21-etapas](docs/campamentos/21-etapas-mas-cercanas.md), [83](docs/campamentos/83-mapa-de-metas.md), [494, sus fotos](docs/campamentos/494-metas-y-pueblo-en-3d.md) |
+| La orilla del lago, sus lugares, sus letreros o las paradas | [516](docs/campamentos/516-la-escala-y-el-orden.md) a [521](docs/campamentos/521-al-guardar-una-compra.md) |
 | La entrada y su portón | [507](docs/campamentos/507-el-porton-se-abre.md) |
-| Lo que pasa al guardar una compra (el recibo, la cámara, los faroles), el compañero, la acampada o el cartero | [509](docs/campamentos/509-cada-farol-una-semana.md) a [514](docs/campamentos/514-el-cartero-trae-los-avisos.md) |
+| Lo que pasa al guardar una compra (el recibo, la cámara, los faroles), el compañero, la acampada o el cartero | [521](docs/campamentos/521-al-guardar-una-compra.md) y [509](docs/campamentos/509-cada-farol-una-semana.md) a [514](docs/campamentos/514-el-cartero-trae-los-avisos.md) |
 | El calendario para imprimir | [508](docs/campamentos/508-el-calendario-para-imprimir.md) |
 | La celebración o la fiesta del hito | [59](docs/campamentos/59-la-fiesta-del-hito.md) |
 | La hoja de anotar, el dinero o la ubicación de los sats | [24-precio](docs/campamentos/24-precio-de-la-compra.md), [70](docs/campamentos/70-metodo-de-compra.md), [63](docs/campamentos/63-anotar-y-buscar.md) |

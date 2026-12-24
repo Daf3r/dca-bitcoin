@@ -1703,7 +1703,7 @@ $('guardar').addEventListener('click', async () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       await new Promise((ok) => setTimeout(ok, 480));
     }
-    // (94) El comprobante sale de la caja y, después, (510) la cámara acompaña a «Tú» hasta donde llegó. Todo está ya guardado y pintado: solo se mira.
+    // (94) El comprobante sale de la caja y, después, (521) se va a la orilla a ver a «Tú» andar lo que se anotó. Todo está ya guardado y pintado: solo se mira.
     const recibo = festejo ? saleElRecibo(g) : null;
     const va = festejo && !reducido() ? paseo.pide?.(recibo) ?? null : null;
     pintar({ montana: true, desde: antes.sats, festejo });
@@ -1716,7 +1716,7 @@ $('guardar').addEventListener('click', async () => {
     }
     if (!editando && g.tipo === 'venta' && g.nota !== 'Comisión de retiro' && !reducido()) hundirMoneda(); // 16A: la venta queda en el lago
     if (festejo) sonarGuardado(antes.sats, R.sats); // solo si lo activaste en «Tu cuenta»
-    if (va) va.llega.then(destello);
+    if (va) va.acaba.then(destello);
     else if (festejo && !reducido()) setTimeout(() => destello(), MS_SUBIDA);
     if (S.histDesde && desdeHistorico() < S.histDesde) cargarHistorico();
     const texto = (editando ? 'Movimiento corregido.' : g.tipo === 'venta' ? `Venta anotada: −${satsConUnidad(g.sats)}` : `Anotado: +${satsConUnidad(g.sats)} · ${avanceCercano()}`) + (editando || g.destino !== 'billetera' ? '' : g.tipo === 'venta' ? ` Desde ${comillas(g.wallet_id ?? 0)}.` : walletsActivas().length || g.wallet_id ? ` En ${comillas(g.wallet_id ?? 0)}.` : ' En tu billetera.')
@@ -1735,7 +1735,7 @@ $('guardar').addEventListener('click', async () => {
         soltarFiesta(g.id);
         repintarTrasDeshacer('Deshecho: lo que anotaste quedó anulado. Queda en el historial.');
       };
-    conDeshacer(texto, deshacer, va ? va.acaba : festejo && !reducido() ? MS_SUBIDA + 1300 : 0, !editando); // (69) lo nuevo llega sellado
+    conDeshacer(texto, deshacer, va ? va.avisa : festejo && !reducido() ? MS_SUBIDA + 1300 : 0, !editando); // (69) lo nuevo llega sellado
     // Si es la primera compra de su semana, nace el sello de esa semana (campamento 13C).
     const llegada = festejo ? paradaEstrenada(antes,R,g.id,paradasAntes) : null;
     celebrar(antes, constancia, festejo ? selloNuevo(R.items, g.fecha) : null, fiesta, llegada, va);
