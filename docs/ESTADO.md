@@ -8,6 +8,8 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   de 9 a 3 y Movimientos en 3. Van dentro las ideas 77 y 84. Ningún dato se perdió: cada documento dice a dónde se fue lo demás.
 - **Abrir más rápido, el portón y el calendario** (lote 6, campamentos 506 a 508, rama `claude/lote-6-abrir-mas-rapido`): el valle llega antes y ajusta su calidad solo;
   la entrada es el portón del valle, que se abre al poner la contraseña; y el almanaque trae el calendario de 2027 para imprimir. Ideas 31, 32, 98, 49 y 19 (esta ya venía del 495).
+- **Anotar y subir** (lote 7, campamentos 509 a 514, rama `claude/lote-7-anotar-y-subir`): al guardar sale el recibo y la cámara sube contigo; cada farol es una
+  semana; se elige un compañero; el día que llegas a una meta se acampa ahí, y los avisos los trae el cartero. Ideas 7, 8, 54, 55, 86 y 94.
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -21,6 +23,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **Mezclar en `main`** lo decide el dueño: el PR se deja listo y se le avisa. Todavía no ha dicho que las sesiones lo hagan solas.
 - **El orden de las pestañas**: cada una responde una pregunta, y lo principal va arriba y en grande. La propuesta que aprobó:
   [El orden nuevo de las pestañas](https://claude.ai/artifact/CX4k35mTyBws6HwFLosstq). Se puede quitar una tarjeta si se rehace mejor y no se pierde ningún dato.
+- **Los avisos llegan con el cartero solo donde hay 3D**; con el dibujo se abren como siempre. Y el compañero empieza en «Nadie»: lo elige cada quien. [511, 514]
 - **El dueño usa la app en su portátil, a 1920 × 1080**: lo nuevo se mira primero ahí. En el teléfono casi solo anota.
 
 ## Qué falta
@@ -28,6 +31,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - Oír el sonido del valle: nadie lo ha escuchado todavía.
 - Probar en la tele de la sala que el valle va fluido (idea 19): ahora baja la calidad solo si le cuesta, y «Medir este aparato» dice en qué nivel quedó. [506]
 - Imprimir una hoja del calendario en la impresora de casa, y ver el portón en el iPhone. [507, 508]
+- Guardar una compra en el iPhone y ver si el paseo de la cámara va fluido y dura lo justo. [510]
 - Lo que solo puede hacer el dueño: [pendientes.md](pendientes.md). De las cien ideas, lo que queda está en [proxima-version.md](proxima-version.md).
 
 ## Los lotes que faltan
@@ -35,7 +39,6 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 
 | Lote | Qué es | Ideas | Ojo |
 |---|---|---|---|
-| 7 | Anotar y subir | 7 La cámara te acompaña · 8 La noche en la parada · 94 El recibo sale de la caja · 54 El cartero trae los avisos · 55 Un compañero para la subida · 86 Cada farol, una semana | Lo que se ve al guardar una compra |
 | 8 | El cielo y las estaciones | 10 Verde en invierno, dorado en verano · 11 Noche de Gemínidas · 12 Verano en la laguna · 13 Luna llena · 40 La noche que se va la luz · 100 Los menús cambian con la estación | La 10 conviene antes de mayo, cuando reverdece |
 | 9 | Lugares nuevos | 64 La isla del faro · 82 El faro late con cada bloque · 65 La cueva detrás de la cascada · 39 Un día en la playa · 70 La vista desde arriba · 56 La montaña siguiente | La 82 necesita el faro de la 64 |
 | 10 | La cámara y los paseos | 43 La maqueta que giras · 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |

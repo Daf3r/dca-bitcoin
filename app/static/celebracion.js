@@ -40,7 +40,8 @@ export function celebrar(antes, constancia = [], sello = null, fiesta = null, pa
 // El pie del saldo incluye la próxima meta y, en escritorio, sus atajos.
 // El margen de .saldo-d es negativo en el borde izquierdo del gráfico.
 function ubicarTarjeta(el) {
-  const saldo = document.querySelector('.saldo')?.getBoundingClientRect();
+  // (510) Con la cámara de paseo solo queda el número: la tarjeta sube y no le tapa la cara a «Tú».
+  const saldo = document.querySelector(document.documentElement.hasAttribute('data-paseo') ? '.saldo-v' : '.saldo')?.getBoundingClientRect();
   if (!saldo) return;
   const apaisada = matchMedia('(max-height:520px) and (min-aspect-ratio:3/2)').matches;
   const lateral = innerWidth >= 1100 || apaisada;
@@ -48,7 +49,7 @@ function ubicarTarjeta(el) {
   el.style.justifyItems = lateral ? 'start' : '';
   el.style.paddingLeft = lateral ? `${Math.round(saldo.left)}px` : '';
 }
-window.addEventListener('resize', () => {
+for (const e of ['resize', 'libro:paseo']) window.addEventListener(e, () => {
   const el = $('hito-cel');
   if (el && !el.hidden) ubicarTarjeta(el);
 });

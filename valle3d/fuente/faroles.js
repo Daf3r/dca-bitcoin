@@ -9,6 +9,8 @@ import { Modelo, paso } from './util.js';
 const FIN = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>';
 /** Cuántos se avivan a la vez, lo que dura un destello, y a qué altura del poste va el vidrio. */
 const VIVOS = 14, DURA = 1.5, ALTO = 0.98;
+/** Lo que ocupa la peana de «Tú», en metros de camino a cada lado: ahí no cabe un poste. */
+const PEANA = 2.5;
 
 /** Dónde cabe un poste: a los dos lados del camino, menos en la arista, donde el suelo se escapa. De la salida a la cumbre. */
 function sitios() {
@@ -49,6 +51,18 @@ export function faroles() {
   G.add(P, L, A, H, R);
 
   /** Los que llevan vidrio, de abajo arriba: `i`, cuál de la lista (o -1, sin libro), y `luz`, si esa semana hubo compra. */
+  /** Hasta dónde van encendidos con «Tú» a `s` metros: justo detrás de su peana; en los primeros pasos, el de la salida. */
+  const tras = (s) => Math.max(s - PEANA, Math.min(s, en[0].s));
+  /** Los postes que pillaría la peana se guardan, y vuelven cuando pasa. */
+  let guardados = [];
+  function aparta(s) {
+    const junto = en.flatMap((q, i) => (Math.abs(q.s - s) < PEANA && q.s > tras(s) ? [i] : []));
+    if (junto.join() === guardados.join()) return;
+    for (const i of guardados) P.setMatrixAt(i, M.makeTranslation(en[i].x, en[i].y, en[i].z));
+    for (const i of junto) P.setMatrixAt(i, M.makeScale(0, 0, 0));
+    guardados = junto;
+    P.instanceMatrix.needsUpdate = true;
+  }
   let puestos = [], van = 0, deLista = '', yaVan = -1;
   /** Los que se avivan ahora: el puesto, desde cuándo y cuánto dura; el que se mira se queda vivo hasta que se suelte. */
   const vivos = [];
@@ -56,7 +70,7 @@ export function faroles() {
 
   /** Reparte la lista (de la semana más vieja a la de ahora: 1 con compra, 0 sin ella) por lo subido hasta `s` metros. Sin lista, todos encendidos. */
   function reparte(lista, s) {
-    const k = en.filter((q) => q.s <= s).length, de = `${k}|${lista ? lista.join('') : '-'}`;
+    const k = en.filter((q) => q.s <= tras(s)).length, de = `${k}|${lista ? lista.join('') : '-'}`;
     if (de === deLista) return;
     deLista = de;
     if (!lista) puestos = en.map((q) => ({ ...q, i: -1, luz: true }));
@@ -79,8 +93,9 @@ export function faroles() {
     reparte,
     /** Enciende hasta `s` metros. `t`, el reloj: con él, los que se acaban de encender dan un destello, uno tras otro. */
     hasta(s, t) {
+      aparta(s);
       van = 0;
-      while (van < puestos.length && puestos[van].s <= s) van++;
+      while (van < puestos.length && puestos[van].s <= tras(s)) van++;
       if (van === yaVan) return;
       if (t !== undefined && yaVan >= 0) for (let j = yaVan; j < van; j++) if (puestos[j].luz) vivos.push({ j, t, dura: DURA });
       yaVan = van;
@@ -88,12 +103,14 @@ export function faroles() {
       A.count = van - L.count;
     },
     /** Los que se ven con su semana, para saber cuál se toca. */
-    get todos() { return puestos.slice(0, van).filter((q) => q.i >= 0); },
+    todos() { return puestos.slice(0, van).filter((q) => q.i >= 0); },
     /** Aviva el de la semana `i` un rato (`dura`), o mientras se mira (`dura` 0). -1: ninguno. */
     aviva(i, t, dura = 0) {
       const j = puestos.findIndex((q) => q.i === i && i >= 0);
       if (dura) { if (j >= 0 && j < van) vivos.push({ j, t, dura }); } else mirado = j;
     },
+    /** A qué altura del suelo está el vidrio. */
+    vidrio: ALTO,
     /** La punta del farol de la semana `i`, o nada si no tiene. */
     punta(i) { const q = puestos.slice(0, van).find((o) => o.i === i); return q && new T.Vector3(q.x, q.y + ALTO + 0.5, q.z); },
     mueve(t, dt) {

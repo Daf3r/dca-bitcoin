@@ -28,7 +28,7 @@ export function companero(yo) {
   const nuevo = (que, op) => { const a = animal(que, { fase: 2.3, ...op }); a.obj.visible = false; return a; };
   function arma() {
     if (cual === 'perro') piezas = { sentado: nuevo('perro', { alto: ALTO, pelo: PELO.perro }), anda: nuevo('perroAnda', { alto: ALTO, pelo: PELO.perro }), duerme: nuevo('perroDuerme', { alto: ALTO, pelo: PELO.perro }) };
-    if (cual === 'gato') piezas = { mochila: nuevo('gato', { alto: 45, pelo: PELO.gato }), duerme: nuevo('gatoDuerme', { alto: ALTO * 0.82, pelo: PELO.gato }) };
+    if (cual === 'gato') piezas = { mochila: nuevo('gatoAsoma', { alto: 45, pelo: PELO.gato }), duerme: nuevo('gatoDuerme', { alto: ALTO * 0.82, pelo: PELO.gato }) };
     if (cual === 'buho') piezas = { posado: nuevo('buho', { alto: 27 }) };
     for (const [k, a] of Object.entries(piezas)) (k === 'mochila' ? yo.huesos[1] : k === 'posado' ? yo.huesos[0] : G).add(a.obj);
     if (cual === 'gato') { if (alforja) alforja.visible = true; else alforja = yo.viste('alforja'); }
@@ -111,8 +111,8 @@ export function companero(yo) {
       }
       if (cual === 'gato') {
         const a = ve('mochila'), baja = Math.max(paso(0.05, 0.5, saluda), 0);
-        a.obj.position.set(-35, 11 - 26 * baja + brinca * 7, -25);
-        a.obj.rotation.set(0, -0.12, 0.05);
+        a.obj.position.set(-32, 15.6 - 15 * baja + brinca * 4, -24.5);
+        a.obj.rotation.set(0, -0.16, 0.07);
         a.anima(t);
         a.obj.updateWorldMatrix(true, false);
         cabeza.set(0, 78, 0).applyMatrix4(a.obj.matrixWorld);

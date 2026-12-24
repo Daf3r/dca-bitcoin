@@ -986,14 +986,13 @@ const PRENDAS = {
     m.hueso = MANO_D;
     m.cil(1.05, 1.05, 40, '#fff1d8', { x: 31, y: 54, z: 19, n: 7 });
   },
-  /** (511) La alforja del gato, colgada a un lado de la mochila de «Tú»: el saco, su borde y la correa que lo sujeta. */
+  /** (511) Donde va el gato: un bolsillo grande cosido al costado de la mochila de «Tú», abierto por arriba y con su hebilla. */
   alforja(m) {
     m.hueso = CUERPO;
-    m.en({ x: -35, z: -23 }, () => {
-      m.torno([[0, 15], [8, 15.6], [12.4, 19], [13.6, 28], [13.2, 39], [12.4, 40.4], [11.6, 39], [11, 34], [0, 33]], '#e8812f', { n: 28 }).torno([[13, 37.4], [14.6, 38.6], [14.4, 41], [12.4, 41.4]], '#f4964a', { n: 28 });
-      m.bloque(9, 8, 3, '#f4964a', { y: 26, z: 13, r: 1.4 }).bloque(3, 2.6, 1.4, ORO, { y: 29.4, z: 14.6, r: 0.5 });
+    m.en({ x: -30, z: -25.5 }, () => {
+      m.bloque(23, 31, 21, '#e8812f', { y: 29, r: 6 }).bloque(24.6, 5, 22.6, '#f4964a', { y: 43.4, r: 2.4 }).bloque(18.4, 1, 16.6, '#6b3413', { y: 45.7, r: 0.4 });
+      m.bloque(1.6, 13, 13, '#f4964a', { x: -11.6, y: 25, r: 0.7 }).bloque(1.4, 11, 2.6, CUERO, { x: -12.4, y: 34, r: 0.5 }).bloque(1.6, 3.2, 3.8, ORO, { x: -12.8, y: 29.6, r: 0.6 });
     });
-    for (const z of [-30, -19]) m.tubo([[-20, 43, z], [-27, 46, z], [-34, 41, z]], 1.5, CUERO, { n: 7, tramos: 8 });
   },
   gorro(m, dy) {
     m.hueso = CABEZA;

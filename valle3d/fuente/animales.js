@@ -409,6 +409,25 @@ const HACER = {
       },
     });
   },
+  /** (511) El gato metido en la mochila: solo lo que asoma, con las patitas en el borde, que queda a 44. */
+  gatoAsoma({ obj, pieza }) {
+    const N = '#ec8f3f';
+    const cuerpo = pieza(obj, [0, 30, -4], (m) => {
+      m.torno(suave([[0, 24], [15, 25], [18.4, 34], [17.6, 46], [15.4, 54], [0, 58]], 24), N, { z: -5, sz: 0.86, n: 30 });
+      bola(m, CREMA, 0, 45, 4.6, 11, 11, 8);
+      for (const l of [-1, 1]) {
+        m.tubo([[12 * l, 45, 4], [12.4 * l, 51, 13], [12 * l, 49, 22]], (t) => mezcla(5.6, 5, t), N, { n: 12, tramos: 10 });
+        bola(m, CREMA, 12 * l, 47, 24.4, 6.4, 5, 5.6);
+        for (const k of [-1, 1]) linea(m, [[(12 + k * 2) * l, 48.6, 29.4], [(12 + k * 2) * l, 45.4, 29.7]], 0.5, '#b98a66');
+      }
+    });
+    const { cabeza, ojos } = cabezaDeGato(pieza, cuerpo);
+    return (t, f) => {
+      cuerpo.scale.y = 1 + 0.012 * Math.sin(t * 1.9 + f);
+      cabeza.rotation.set(0.05 * Math.sin(t * 0.7 + f), 0.4 * otea(t, f), 0.08 * otea(t, f + 3, 7));
+      parpadea(ojos, t, f);
+    };
+  },
   /** El gato de pie, con la cola en alto cuando anda. */
   gatoAnda({ obj, pieza }) {
     const N = '#ec8f3f', O = '#bf5f28', raya = (x, y, z) => (y > 33 && Math.sin(z * 0.62) > 0.45 ? O : N);

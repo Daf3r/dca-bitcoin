@@ -12,7 +12,7 @@ import { mezcla, Modelo, paso, tope } from './util.js';
 
 const L = largos.at(-1), { sin, PI, abs, sign, min } = Math;
 /** Quiénes bajan, lo que ocupa cada uno a cada lado, en metros, lo que tardan en bajar y en subir, y cuánto sale uno después de otro, en segundos. */
-const TRES = ['guia', 'chiquitin', 'camisita'], ANCHO = [2.1, 1.5, 1.7], BAJA = 8, SUBE = 13, TURNO = 1.1;
+const TRES = ['guia', 'chiquitin', 'camisita'], ANCHO = [2.6, 1.8, 2.1], BAJA = 8, SUBE = 13, TURNO = 1.1;
 /** A cuántos metros de «Tú» caben, por orden de gusto; el fuego va al primero. */
 const FOGON = 4.8, SITIOS = Array.from({ length: 34 }, (_, i) => (8.8 + (i >> 1)) * (i % 2 ? 1 : -1));
 

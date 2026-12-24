@@ -757,6 +757,8 @@ export async function montar(lienzo, op) {
   };
   /** La caja que ocupa un sitio: la plaza, la laguna, el tablón o el claro de la visita. */
   const [TBX, TBZ] = TABLON, CAJAS = { osos: [-1, 1].flatMap((s) => [0.4, 5.4].map((h) => rellanos.osos.clone().add(new T.Vector3(4.6 * s, h, 0)).toArray())), estacion: [-1, 1].flatMap((s) => [ESTACION.clone().add(new T.Vector3(4.6 * s, 0, 2)).toArray(), ESTACION.clone().add(new T.Vector3(2.4 * s, 7.4, 2)).toArray()]), tablon: [[TBX - 2.4, 0.3, TBZ], [TBX + 2.4, 0.3, TBZ], [TBX, 4.2, TBZ]], plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
+  /** La caja de un oso en la pantalla, esté donde esté. */
+  const cajaDe = (s) => { const p = s.obj.position, m = s.alto; return [...enPantalla(p, -m * 0.4, m), ...enPantalla(p, m * 0.4, 0)]; };
   const caja = (k) => {
     const q = (k === 'visita' ? vis.esquinas : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
@@ -1054,7 +1056,7 @@ export async function montar(lienzo, op) {
     farolEn(x, y, holgura = 14) {
       let mejor = -1, d0 = holgura;
       if (guia || viaje) return -1;
-      for (const q of linternas.todos) { const [a, b] = enPantalla(v4.set(q.x, q.y + 0.7, q.z)), d = Math.hypot(a - x, b - y); if (d < d0) [mejor, d0] = [q.i, d]; }
+      for (const q of linternas.todos()) { const [a, b] = enPantalla(v4.set(q.x, q.y + linternas.vidrio, q.z)), d = Math.hypot(a - x, b - y); if (d < d0) [mejor, d0] = [q.i, d]; }
       return mejor;
     },
     /** Aviva un farol: un rato (`ms`) o mientras se mira. -1, ninguno. */
@@ -1064,7 +1066,8 @@ export async function montar(lienzo, op) {
     ponCompanero(quien) { compa.pon(quien); pide(); },
     /** (512) Lo que hay armado esta noche, para los rótulos y las pruebas: la fase, cuántos bajaron y las cajas de los tres de la cumbre. */
     get acampada() { return { fase: campamento.fase, abajo: campamento.abajo, dentro: campamento.dentro, carpa: campamento.carpa }; },
-    cajasOsos: () => (campamento.abajo ? osos.todos.filter((s) => ['guia', 'camisita', 'chiquitin'].includes(s.quien)).map((s) => { const p = s.obj.position, m = s.alto; return [...enPantalla(p, -m * 0.4, m), ...enPantalla(p, m * 0.4, 0)]; }) : [caja('osos')]),
+    cajasOsos: () => (campamento.abajo ? osos.todos.filter((s) => ['guia', 'camisita', 'chiquitin'].includes(s.quien)).map(cajaDe) : [caja('osos')]),
+    cajaTu: () => cajaDe(yo),
     cajaCampo() { const c = campamento.carpa; if (!c) return null; const p = v4.set(c.x, c.y, c.z).clone(); return [...enPantalla(p, -2.3 * c.s, 4.9 * c.s), ...enPantalla(p, 2.3 * c.s, -0.3 * c.s)]; },
     /** Dónde está cada vecino del pueblo que se ve: { quien: [x, y, z, hacia dónde mira] }. Lo usan las pruebas. */
     get sitios() { return Object.fromEntries(osos.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)).map((s) => [s.quien, [s.obj.position.x, s.obj.position.y, s.obj.position.z, s.obj.rotation.y]])); },

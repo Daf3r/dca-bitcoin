@@ -169,5 +169,11 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [506-abrir-mas-rapido.md](campamentos/506-abrir-mas-rapido.md): **el valle llega antes y su calidad se ajusta sola** (ideas 31, 32 y 19): qué se baja primero, los cuatro niveles y las medidas.
 - [507-el-porton-se-abre.md](campamentos/507-el-porton-se-abre.md): **la entrada es el portón del valle** (idea 98): las láminas, cómo se entra caminando y `/entrada.css`, la hoja ligera que sale sola de `styles.css`.
 - [508-el-calendario-para-imprimir.md](campamentos/508-el-calendario-para-imprimir.md): **el calendario para imprimir** (idea 49): doce hojas carta con su escena, las fiestas, los asuetos y las lunas llenas.
+- [509-cada-farol-una-semana.md](campamentos/509-cada-farol-una-semana.md): **cada farol del sendero es una semana** (idea 86): cómo se reparten y qué dice cada uno.
+- [510-la-camara-te-acompana.md](campamentos/510-la-camara-te-acompana.md): **la cámara sube contigo al guardar** (idea 7): sus tiempos, cómo se salta y qué se esconde mientras dura.
+- [511-un-companero-para-la-subida.md](campamentos/511-un-companero-para-la-subida.md): **perro, gato o búho** (idea 55): qué hace cada uno y dónde se elige.
+- [512-la-noche-en-la-parada.md](campamentos/512-la-noche-en-la-parada.md): **la acampada del día en que se llega** (idea 8): sus horas y cómo se busca el sitio.
+- [513-el-recibo-sale-de-la-caja.md](campamentos/513-el-recibo-sale-de-la-caja.md): **el comprobante al guardar** (idea 94).
+- [514-el-cartero-trae-los-avisos.md](campamentos/514-el-cartero-trae-los-avisos.md): **el cartero y el buzón** (idea 54): qué cartas trae y qué pasa sin 3D.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

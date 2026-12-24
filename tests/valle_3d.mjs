@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 import { escenaSonora } from '../app/static/escenas-sonoras.js';
 import { fechaEspecial, frente, invierno, luces, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
 import { pagina, servidor } from './segunda_base.mjs';
+import { sinTarjeta } from './sin_tarjeta.mjs';
 
 // ---------------------------------------------------------------- las cuentas, sin navegador
 assert.equal(fechaEspecial('2027-05-22', 12), 'pizza');
@@ -65,16 +66,7 @@ async function losVecinos(b) {
   await p.evaluate(() => { for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'clear', 'clearBufferfv', 'clearBufferfi', 'clearBufferiv', 'blitFramebuffer', 'invalidateFramebuffer']) WebGL2RenderingContext.prototype[f] = () => {}; });
   // Los tramos de después solo miran quién está dónde: van con una tarjeta de mentira que a todo dice que sí. Con la de verdad, en el CI esperaban
   // quince minutos a una gráfica simulada que no tenía nada que pintar. Los sombreadores se compilan de verdad en el primer tramo.
-  await p.evaluate(() => {
-    const GL = WebGL2RenderingContext, SABE = {
-      getParameter: (k) => (k === GL.VERSION ? 'WebGL 2.0' : k === GL.SHADING_LANGUAGE_VERSION ? 'WebGL GLSL ES 3.00' : k === GL.SCISSOR_BOX || k === GL.VIEWPORT ? new Int32Array(4) : k === GL.MAX_SAMPLES ? 4 : 4096),
-      getProgramParameter: (_, k) => (k === GL.ACTIVE_UNIFORMS || k === GL.ACTIVE_ATTRIBUTES ? 0 : true), getShaderParameter: () => true, getShaderPrecisionFormat: () => ({ precision: 23, rangeMin: 127, rangeMax: 127 }),
-      getContextAttributes: () => ({ alpha: false, antialias: true, depth: true, stencil: false }), checkFramebufferStatus: () => GL.FRAMEBUFFER_COMPLETE, getProgramInfoLog: () => '', getShaderInfoLog: () => '', getShaderSource: () => '',
-      getError: () => 0, isContextLost: () => false, getSupportedExtensions: () => [], getExtension: () => finge({}),
-    };
-    const finge = (cosas) => { const hechas = new Map(); return new Proxy(cosas, { get: (o, k) => { if (k in o) return o[k]; if (typeof k !== 'string') return undefined; if (typeof GL[k] === 'number') return GL[k]; if (!hechas.has(k)) hechas.set(k, k.startsWith('create') ? () => ({}) : () => null); return hechas.get(k); } }); };
-    window.sinTarjeta = (canvas) => finge({ ...SABE, canvas });
-  });
+  await p.evaluate(sinTarjeta);
   // Todos los turnos de un año entero, cada media hora.
   const { turnos, sabe, malos, pesa, tapados, campo, toca, trenes } = await p.evaluate(async () => {
     const C = window.libroCielo, turnos = new Set(), malos = [];

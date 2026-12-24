@@ -314,7 +314,9 @@ document.addEventListener('pointermove', (e) => {
 let pedido = null;
 paseo.pide = (antes = Promise.resolve()) => {
   if (!valle?.enPortada || fuera || reducido() || raiz.hasAttribute('data-tv') || document.hidden) return null;
-  const p = pedido = { antes };
+  /** @type {any} */
+  const p = { antes };
+  pedido = p;
   // Se toma al pintar, en este mismo turno. Si no se dibujó la montaña, no hay paseo.
   setTimeout(() => { if (pedido === p) sinPaseo(); });
   return { llega: new Promise((f) => { p.llego = f; }), acaba: new Promise((f) => { p.acabo = f; }) };
@@ -336,6 +338,7 @@ async function pasea(alt) {
   await va?.acaba;
   for (const ev of ['pointerdown', 'keydown', 'wheel']) removeEventListener(ev, salta, true);
   raiz.toggleAttribute('data-paseo', false);
+  window.dispatchEvent(new Event('libro:paseo'));
   cuadro = 0;
   valle?.pide();
   acabo();

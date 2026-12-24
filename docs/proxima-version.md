@@ -28,8 +28,8 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### La montaña y tú
 
-- **7. La cámara te acompaña**. Al guardar una compra, la cámara baja contigo al sendero y sube a tu paso. Los faroles del tramo nuevo se prenden uno a uno. Dura unos segundos y se puede saltar.
-- **8. La noche en la parada**. El día que llegas a una meta, esa noche acampas ahí. Los de la cumbre bajan a visitarte y la carpa queda encendida hasta que amanece.
+- **7. La cámara te acompaña** (hecha en el [510](campamentos/510-la-camara-te-acompana.md)). Al guardar una compra, la cámara baja contigo al sendero y sube a tu paso. Los faroles del tramo nuevo se prenden uno a uno. Dura unos segundos y se puede saltar.
+- **8. La noche en la parada** (hecha en el [512](campamentos/512-la-noche-en-la-parada.md)). El día que llegas a una meta, esa noche acampas ahí. Los de la cumbre bajan a visitarte y la carpa queda encendida hasta que amanece.
 - **9. La película, en 3D** (hecha en el [484](campamentos/484-la-pelicula-en-3d.md)). Tu historia desde la primera compra: el sendero se enciende, pasan los días y llegas hasta hoy. Ahora es un dibujo; así sería con el valle de verdad.
 
 ### El cielo y las estaciones
@@ -102,8 +102,8 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **51. La cápsula del tiempo**. Las cartas selladas ya existen. Aquí las entierran en un cofre bajo la ceiba, cada quien con la suya. El día que toca abrirlas, el pueblo se junta con el farol y la desentierran.
 - **52. Los oseznos crecen**. Cada año crecen un poquito. En el marco de la puerta de la escuela quedan las rayitas con la fecha, como en las casas de verdad. En unos años los vas a ver grandes.
 - **53. La pizarra del domingo**. Los domingos por la tarde la maestra saca la pizarra y cuenta la semana del libro y la del pueblo, en tres renglones escritos con tiza.
-- **54. El cartero trae los avisos**. Los avisos dentro de la app llegan con él: camina hasta el frente, te enseña el sobre y lo abres. Si no lo abres, lo deja en el buzón.
-- **55. Un compañero para la subida**. Eliges quién sube contigo: el perro, el gato en la mochila o un búho que solo sale de noche. Te sigue por el sendero y duerme en la carpa.
+- **54. El cartero trae los avisos** (hecha en el [514](campamentos/514-el-cartero-trae-los-avisos.md)). Los avisos dentro de la app llegan con él: camina hasta el frente, te enseña el sobre y lo abres. Si no lo abres, lo deja en el buzón.
+- **55. Un compañero para la subida** (hecha en el [511](campamentos/511-un-companero-para-la-subida.md)). Eliges quién sube contigo: el perro, el gato en la mochila o un búho que solo sale de noche. Te sigue por el sendero y duerme en la carpa.
 - **56. La montaña siguiente**. Cuando llegues a la cima, desde arriba se ve otra más grande al otro lado del lago. El tren te lleva y empieza un valle nuevo. El anterior se queda como está, para visitarlo.
 
 ### Detalles chiquitos
@@ -148,7 +148,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **83. La mesa del guía**. En el monitor, el Resumen puede ser la mesa de trabajo del guía. Cada objeto es una tarjeta de las de hoy y se abre al tocarlo. Las tarjetas de siempre siguen ahí para quien las prefiera.
 - **84. Cada wallet tiene su casa** (hecha en el [505](campamentos/505-que-anote-y-donde-esta.md)). «Dónde están tus sats» se vuelve dos casas: la tuya, con el cofre, y la tienda del exchange. Al anotar un traslado, el cartero lleva el saquito de una a otra.
 - **85. El voceador del domingo** (hecha en el [480](campamentos/480-el-voceador.md)). El domingo el osezno sale a la plaza con el periódico en alto. Lo tocas y se abre el Diario.
-- **86. Cada farol, una semana**. El sendero ya tiene faroles. Aquí cada uno es una semana tuya: al pasar por encima se aviva y te dice qué compraste. Una semana sin compra tiene su farol igual, solo que apagado.
+- **86. Cada farol, una semana** (hecha en el [509](campamentos/509-cada-farol-una-semana.md)). El sendero ya tiene faroles. Aquí cada uno es una semana tuya: al pasar por encima se aviva y te dice qué compraste. Una semana sin compra tiene su farol igual, solo que apagado.
 
 ### La historia, para volver a verla
 
@@ -162,7 +162,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 - **92. La bodega** (hecha en el [492](campamentos/492-la-bodega.md)). Cada compra es un saquito y su tamaño es lo que juntaste. Hay una repisa por mes. La lista de siempre sigue abajo, y al tocar un saquito se abre su comprobante.
 - **93. Llévame a ese día** (hecha en el [479](campamentos/479-llevame-a-ese-dia.md)). Cada compra pasó en un punto del sendero. Un botón en el comprobante te lleva a ese punto, con la hora y el tiempo que hacía.
-- **94. El recibo sale de la caja**. Al guardar, la panadera marca la venta y el comprobante sale de la máquina. Dura un segundo y se puede saltar.
+- **94. El recibo sale de la caja** (hecha en el [513](campamentos/513-el-recibo-sale-de-la-caja.md)). Al guardar, la panadera marca la venta y el comprobante sale de la máquina. Dura un segundo y se puede saltar.
 - **95. Anota escribiendo una línea** (hecha en el [477](campamentos/477-anotar-en-una-linea.md)). En la PC, un renglón que entiende «25 ayer» o «40 el 12 a 81000» y enseña cómo lo entendió antes de guardar.
 - **96. La franja del año** (hecha en el [475](campamentos/475-la-franja-del-ano.md)). Encima de la lista, una franja con los doce meses. Tocas uno y la lista salta ahí. Con varios años, se desliza.
 - **97. El baúl de lo anulado** (hecha en el [481](campamentos/481-el-baul-de-lo-anulado.md)). Lo que anulas no desaparece: va a un baúl aparte, con la fecha y el motivo si lo escribiste. Hoy está, pero cuesta encontrarlo.
