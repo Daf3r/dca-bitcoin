@@ -664,6 +664,8 @@ export function montarCalle(host,calle,previa) {
       comprobar=ahora+7500;
       turno();
     }
+    // Si la sierra pierde la tarjeta gráfica no hay ningún aviso: los osos vuelven a su lienzo de siempre en este mismo cuadro.
+    if(tablado&&!calle.motor?.())guardarOsos();
     const dt=pasoCalle(anterior,ahora);
     reloj.ahora+=dt;
     entregar(dt);
