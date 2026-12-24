@@ -94,7 +94,7 @@ abre cuando uno entrega, sin esperar a que entre a `main`: 14 después del 13, y
   En esta página cada lote cambia solo su renglón y añade el suyo en «Qué quedó listo». Si dos lotes necesitan lo mismo, se escriben y lo hace uno.
 - **Los PR los lleva la sesión que organiza**, no la del lote (lo aclaró el dueño). El lote termina así: trae `main`, recompila `valle-3d.js` (es generado: un conflicto ahí nunca se resuelve a mano), pone su
   entrada de `CAMBIOS` arriba con un `id` mayor que el último, sube todo con sus pruebas locales en verde y avisa con un resumen. La que organiza abre el PR, sigue su CI, arregla lo que salga o se lo
-  pasa al lote si es suyo, y lo mezcla con commit de mezcla. **A `main` se entra de uno en uno**, y con el CI en rojo no entra nada.
+  pasa al lote si es suyo, y lo mezcla con commit de mezcla. **A `main` se entra de uno en uno**, y con el CI en rojo no entra nada. Cuando el lote ya está en `main`, y no antes, archiva su sesión.
 - **Todo lo 3D, bien colocado, o no entra.** El dueño, el 24 dic 2026: «todo el modelaje o cosas 3d debe quedar de buena forma no deben quedar como osos encima o raros, etc. el movimiento de las manos acorde».
   El lote dice qué escenas miró y en qué momentos, y la que organiza las mira por tiras, de principio a fin, antes de mezclar.
 - **Lo que quede por afinar no detiene el lote**: se apunta aquí debajo, en «Por afinar», y el dueño lo verá en una sesión aparte. Un fallo de verdad (algo roto, un dato mal, una prueba en rojo) sí se arregla antes.
