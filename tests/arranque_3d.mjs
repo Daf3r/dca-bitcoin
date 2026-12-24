@@ -121,6 +121,25 @@ try {
     await foto('arranque-entrada');
     await cerrar();
   }
+  // ------------------------------------------------------------ (501) con el 3D, el panorama dibujado no se abre: se va al valle
+  {
+    const { p, abrir, cerrar } = await pagina(b, s.url, { width: 1280, height: 720, hora: 10, config: { tresd: '3d' } });
+    p.setDefaultTimeout(120_000);
+    const llega = () => p.waitForSelector('html[data-tresd]', { state: 'attached' });
+    await abrir('/');
+    await llega();
+    assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById('eq-prendas')).display), 'none', 'el guardarropa es del dibujo');
+    await Promise.all([p.waitForURL((u) => u.pathname === '/ambiente' && u.search === '?lugar=plaza'), p.evaluate(() => document.getElementById('pu-lente').click())]);
+    await llega();
+    assert.ok(await p.evaluate(() => document.getElementById('am-lente').hidden), 'ni desde el Modo ambiental');
+    await p.goto(`${s.url}/`);
+    await llega();
+    await Promise.all([p.waitForURL((u) => u.pathname === '/ambiente' && u.searchParams.has('pasa')), p.evaluate(() => document.getElementById('eq-familia').click())]);
+    await p.waitForSelector('html[data-am-pasa]', { state: 'attached' });
+    assert.equal(await p.evaluate(() => document.querySelectorAll('#d-lente').length), 0);
+    assert.doesNotMatch(await p.innerText('body'), /sats|\$/, 'sin una cifra');
+    await cerrar();
+  }
   console.log('arranque_3d: bien');
 } finally {
   await b.close();

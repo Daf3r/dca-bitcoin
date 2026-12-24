@@ -15,3 +15,12 @@ El botón «Activar Doomsday» (en los retratos del valle) solo cambiaba la esce
 - El respaldo sin 3D conserva su dibujo (`orillas.svg`).
 
 Pruebas: `decima_cartas`, `novena_sala` y `tele_3d`.
+
+## «Explorar el valle» va al valle
+El panorama de `lente.js` (269) era lo último dibujado que se abría con el 3D encendido: unos 700 nodos, con interiores y capítulos. No se rehace: el valle en 3D ya es ese lugar.
+- **Con el 3D** (`html[data-tresd]`), `movimiento.js: abrirLente` abre el Modo ambiental en un lugar: `/ambiente?lugar=plaza` desde «El pueblo» y `/ambiente?lugar=cumbre&pasa=1` desde «Un día en familia», que enseña el día entero en medio minuto. No lleva ninguna cifra.
+- **«Guardarropa de temporada»** no sale con el 3D: sus capas eran del dibujo, y en 3D cada quien ya va vestido según el día.
+- **Sin 3D**, el panorama sigue igual, con sus pruebas (`catorce_camara`, `catorce_osos`).
+
+## La torre, en el teléfono
+De pie, el rótulo de la parada pisaba el «4» de la torre. Ahora la torre va más a la orilla y algo hundida.

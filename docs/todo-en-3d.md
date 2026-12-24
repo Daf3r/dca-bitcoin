@@ -56,3 +56,9 @@ La lista sale de abrir las cuatro pestañas, todas las ventanas y las páginas s
 - [x] Los interiores (`interiores.js`), la sala (`sala.js`) y el viaje de la tele (`viaje-tv.js`).
 - [x] «Hace un año», la revisión de la ubicación y los botones con dibujito de Historia.
 - [x] «Doomsday»: el botón no hacía nada con el 3D, y su portal seguía dibujado en los fondos y en la tele (501).
+- [x] El panorama de «Explorar el valle» (`lente.js`): con el 3D, ese botón y «Un día en familia» llevan al valle de verdad; «Guardarropa de temporada» no sale, porque cada quien ya va vestido según el día (501).
+
+## Lo que sigue en SVG, y por qué
+- **La escena de respaldo** (montaña, pueblo, osos y panorama): solo en un aparato sin tarjeta gráfica, con ahorro de datos o si se apaga el 3D en «Tu cuenta».
+- **Lo que sale de los datos**: líneas y ejes de los gráficos, el sendero y los puntos sobre una foto, el grabado y la roseta del certificado, el tejido de la galería.
+- **Iconos de un trazo** de los botones, matasellos y huellas de tinta.
