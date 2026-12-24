@@ -12,6 +12,7 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 | La escena, el arranque, el desplazamiento o una animación | [escena.md](docs/escena.md) (con las reglas completas) y [rendimiento.md](docs/rendimiento.md); la calidad automática, [506](docs/campamentos/506-abrir-mas-rapido.md) |
 | El motor WebGL (`motor.js`, `sierra.js`, `macizo.js`, `relieve.js`) | [72](docs/campamentos/72-motor-y-sierra.md), [73](docs/campamentos/73-la-sierra.md), [74](docs/campamentos/74-el-macizo.md), [437, la luz](docs/campamentos/437-la-luz-del-valle.md) |
 | El valle en 3D, un guion de la plaza o una fiesta en 3D | [438](docs/campamentos/438-el-valle-en-3d.md), [los guiones](docs/valle-3d-guiones.md), [467](docs/campamentos/467-de-una-escena-a-otra-a-pie.md) (cómo caminan), [468](docs/campamentos/468-detalles-vivos.md) (animales, luces, nieve y todo lo que depende de la hora exacta), [LEEME](valle3d/LEEME.md) |
+| El color del suelo, la luna, las estrellas, un apagón, la laguna en verano o el adorno de las tarjetas | [530](docs/campamentos/530-verde-en-invierno-dorado-en-verano.md) a [535](docs/campamentos/535-los-menus-cambian-con-la-estacion.md) |
 | El sonido del valle, el valle a solas o la cámara del Modo ambiental | [465](docs/campamentos/465-el-valle-suena.md), [87](docs/campamentos/87-ambiente.md) |
 | Una foto del valle (`foto-*.webp`), un osito suelto o un objeto pequeño de la interfaz | [441](docs/campamentos/441-la-app-con-el-valle-en-3d.md), [496](docs/campamentos/496-los-objetos-de-las-tarjetas.md), [500](docs/campamentos/500-lo-que-quedaba-dibujado.md) |
 | La montaña, la cumbre o la bandera | [21-montana](docs/campamentos/21-montana-asentada.md), con sus tres rondas de «Decidido» |
@@ -183,7 +184,7 @@ Lo marcado «Decidido … no se vuelve a preguntar» en un documento **no se vue
 
 ## Estado (24 dic 2026)
 - **En qué va todo, y lo que sigue: [docs/ESTADO.md](docs/ESTADO.md)**, una página. Se pone al día al cerrar cada lote.
-- El dueño aprobó [cien ideas](docs/proxima-version.md) y pidió los PR por lotes: uno por lote y una sesión por lote. **Cada lote se mezcla en `main`, con su CI en verde, antes de abrir la sesión del siguiente**; cómo, en ESTADO.md. En la lista, cada idea hecha lleva su campamento. Los cuatro primeros lotes van del 464 al 501; el quinto, las cuatro pestañas, del 502 al 505, el sexto, del 506 al 508, y el séptimo, del 509 al 515.
+- El dueño aprobó [cien ideas](docs/proxima-version.md) y pidió los PR por lotes: uno por lote y una sesión por lote. **Cada lote se mezcla en `main`, con su CI en verde, antes de abrir la sesión del siguiente**; cómo, en ESTADO.md. En la lista, cada idea hecha lleva su campamento. Los cuatro primeros lotes van del 464 al 501; el quinto, las cuatro pestañas, del 502 al 505, el sexto, del 506 al 508, el séptimo, del 509 al 515, y el noveno, del 530 al 535.
 - El paisaje redibujado (`docs/pulido-visual/valle-nuevo/`) está en pausa: el dueño prefiere la escena de hoy, mejorada.
 - El dueño usa la app sobre todo en un monitor de 1920 × 1080: lo nuevo se mira primero ahí y después en el teléfono.
 - PR de Dependabot abiertos: #20 y #21 (acciones de GitHub) y #22 (Playwright 1.65), ya superado porque el repositorio usa una versión más nueva.

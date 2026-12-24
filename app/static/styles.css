@@ -17724,7 +17724,7 @@ html[data-adorno="picado"] { --borde: url("borde-picado.webp"); --borde-ancho: 1
   :where(html[data-adorno]) :where(.tramo, .esta-semana, .capsulas, .g-panel, .prom, .dolar, .dh-portada, .ubicacion) { position: relative; }
   html[data-adorno]:not([data-efectos="ninguno"], [data-contraste="alto"]) :is(.tramo, .esta-semana, .capsulas, .g-panel, .prom, .dolar, .dh-portada, .ubicacion:not(.vacia))::before {
     content: ""; position: absolute; z-index: 1; top: 0; inset-inline: var(--tarjeta-radio); height: calc(24px * var(--borde-k)); pointer-events: none;
-    background: var(--borde) center top / calc(var(--borde-ancho) * var(--borde-k)) calc(24px * var(--borde-k)) round;
+    background: var(--borde) left top / calc(var(--borde-ancho) * var(--borde-k)) calc(24px * var(--borde-k)) round;
   }
 }
 @media (max-width: 479px) { html[data-adorno] .graf-r > .g-panel::before { display: none; } } /* ahí el gráfico no va en tarjeta */
