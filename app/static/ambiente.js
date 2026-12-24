@@ -213,6 +213,8 @@ if ($('am-viajar')) {
   $('am-viajar').addEventListener('click', async (e) => { const conTeclado = e.detail === 0, v = await conViaje(); v.muestra(!v.abierto, conTeclado); });
   const pedido = new URLSearchParams(location.search), d = pedido.get('dia') ?? '', x = pedido.has('hora') ? Number(pedido.get('hora')) : null;
   if (/^20\d\d-\d\d-\d\d$/.test(d) && !Number.isNaN(Date.parse(d)) && (x === null || (x >= 0 && x < 24)) && !$('am-viajar').disabled) conViaje().then((v) => { v.ve(d, x); v.muestra(true); });
+  // (501) «Un día en familia»: el día de hoy, entero, desde la cumbre. Empieza cuando el valle en 3D ya está.
+  else if (pedido.has('pasa') && !$('am-viajar').disabled) conViaje().then((v) => { v.muestra(true); v.pasa(pedido.get('lugar') ?? undefined); });
 }
 
 function silenciar() {

@@ -146,6 +146,9 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   reloj = window.setInterval(paseo, 1000);
   mide.observe(host);
   mira.observe(raiz, { attributeFilter: CAMBIAN });
+  // (501) Desde «El pueblo» o el equipo del guía se pide un lugar: se empieza en él.
+  const pedido = PEDIDO.get('lugar') ?? '';
+  if (A_MANO.includes(pedido) && pedido !== 'portada' && !alli()) ve(pedido, 1.4, 120);
   return {
     destruye,
     /** Lo que se oye desde donde se mira. Con el paisaje en pausa, el tren no pasa. */

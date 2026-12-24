@@ -36,6 +36,11 @@ export function dejarPintar() {
 let cargaLente;
 export async function abrirLente(boton, opciones={}) {
   if (boton.hasAttribute('aria-busy') || document.querySelector('#d-lente[open]')) return;
+  // (501) Con el valle en 3D no se abre el panorama dibujado: se va al valle, a la plaza o a la cumbre con su día entero.
+  if (document.documentElement.hasAttribute('data-tresd') && !opciones.ambiente) {
+    location.assign(opciones.iniciar === 'familia' ? '/ambiente?lugar=cumbre&pasa=1' : `/ambiente?lugar=${opciones.zona === 'plaza' ? 'plaza' : 'cumbre'}`);
+    return;
+  }
   boton.setAttribute('aria-busy','true');
   if (!cargaLente) {
     const recurso=nombre=>{

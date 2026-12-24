@@ -164,7 +164,7 @@ export function mandoDeViaje({ tres, abre, alCambiar, alVolver, avisar, despiert
     if (t - puesto > 125) { puesto = t; cielo.fijarHora(h); alCambiar(false); ponHora(); marca(); }
     pasa = requestAnimationFrame(paso);
   }
-  function arranca() {
+  function arranca(lugar = 'portada') {
     if (pasa) { para(); return; }
     viajando = true;
     enMarcha();
@@ -176,11 +176,11 @@ export function mandoDeViaje({ tres, abre, alCambiar, alVolver, avisar, despiert
     play.setAttribute('aria-pressed', 'true');
     play.lastChild.textContent = 'Detener';
     vuelve.hidden = false;
-    tres()?.mira('portada', 60);
+    tres()?.mira(lugar, 60);
     pasa = requestAnimationFrame(paso);
     aguanta();
   }
-  let antesDePasar = 10;
+  let antesDePasar = 10, porPasar = '';
   function para() {
     if (!pasa) return;
     cancelAnimationFrame(pasa);
@@ -236,14 +236,16 @@ export function mandoDeViaje({ tres, abre, alCambiar, alVolver, avisar, despiert
   sig.addEventListener('click', () => salta(1));
   cierra.addEventListener('click', () => muestra(false, true));
   vuelve.addEventListener('click', () => { regresa(); avisar('De vuelta en hoy'); anio.focus({ preventScroll: true }); });
-  play.addEventListener('click', arranca);
+  play.addEventListener('click', () => arranca());
   caja.addEventListener('pointermove', aguanta, { passive: true });
   // Las flechas mueven el día o la hora, no la luz del paisaje; Escape cierra el mando, no la pantalla.
   caja.addEventListener('keydown', (e) => { e.stopPropagation(); aguanta(); if (e.key === 'Escape') muestra(false, true); });
   return { muestra, ve, regresa,
     /** La luz se cambió con el botón de siempre: la hora del mando la sigue. */
     luz() { if (caja.hidden && !viajando) return; h = cielo.hora(); ponHora(); marca(); },
+    /** El día entero desde un lugar: ahora, o en cuanto llegue el valle en 3D. */
+    pasa(lugar = 'portada') { if (sinMovimiento()) return; if (tres()) arranca(lugar); else porPasar = lugar; },
     /** El valle en 3D acaba de llegar: ahora sí se sabe qué pasa cada día. */
-    alMontar() { if (sinHora) { prepara(); h = especiales.get(f)?.[0] ?? h; } if (!caja.hidden) { prepara(); escribe(); } if (viajando) llega(); },
+    alMontar() { if (porPasar && !sinMovimiento()) { const l = porPasar; porPasar = ''; prepara(); escribe(); arranca(l); return; } if (sinHora) { prepara(); h = especiales.get(f)?.[0] ?? h; } if (!caja.hidden) { prepara(); escribe(); } if (viajando) llega(); },
     get abierto() { return !caja.hidden; }, get hora() { return h; }, get viajando() { return viajando; }, get pasando() { return Boolean(pasa); } };
 }
