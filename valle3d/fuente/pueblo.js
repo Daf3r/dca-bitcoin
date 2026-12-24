@@ -14,7 +14,7 @@ export const ALEROS = [], PUERTAS = [];
 const CREMA = '#fdf0d6', TEJA = ['#d4573a', '#c84a32', '#dd6a48', '#b9422e', '#e07b56'], MAD = '#8a5230', MADO = '#5d331d', MARCO = '#fff4de', NAR = '#e5793c', TEAL = '#1f8f8c';
 
 /** Un faldón de teja: canales curvos y filas que se montan unas sobre otras. El alero queda en y = 0, z = largo. */
-function faldon(w, largo, alto, tonos, az) {
+export function faldon(w, largo, alto, tonos, az) {
   const cols = Math.round(w / 0.4), L = Math.hypot(largo, alto), filas = Math.max(3, Math.round(L / 0.55)), pos = [], col = [], ix = [], c = new T.Color(), n = 5;
   const ny = largo / L, nz = alto / L; // normal del faldón
   for (let f = 0; f < filas; f++) for (let k = 0; k < cols; k++) {

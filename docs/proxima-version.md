@@ -24,7 +24,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **3. El farolero sale a trabajar** (hecha en el [468](campamentos/468-detalles-vivos.md)). El osito que vive en la barra de abajo baja a la plaza cuando oscurece y prende los faroles uno por uno. Al terminar vuelve a su lugar en la barra.
 - **4. El perro sigue al cartero** (hecha en el [468](campamentos/468-detalles-vivos.md)). Los animales también caminan: el perro va detrás del cartero, el gato se baja de la banca y la venada entra del bosque con su cría.
 - **5. El pueblo despierta y se duerme** (hecha en el [468](campamentos/468-detalles-vivos.md)). La panadera prende el horno a las cuatro y sale humo. De noche las ventanas se apagan una por una, y la última es la de la maestra.
-- **6. Una obra que dura un mes**. El pueblo construye algo entre todos, por ejemplo una biblioteca. Cada día hay un poco más: andamios, techo, pintura. El último día la inauguran y se queda para siempre.
+- **6. Una obra que dura un mes** (hecha en el [540](campamentos/540-la-obra-de-un-mes.md)). El pueblo construye algo entre todos, por ejemplo una biblioteca. Cada día hay un poco más: andamios, techo, pintura. El último día la inauguran y se queda para siempre.
 
 ### La montaña y tú
 

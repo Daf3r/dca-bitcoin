@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { obraDelDia, turnoDeObra } from '../app/static/en-el-pueblo.js';
 import { escenaSonora } from '../app/static/escenas-sonoras.js';
 import { fechaEspecial, frente, invierno, luces, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
 import { pagina, servidor } from './segunda_base.mjs';
@@ -29,6 +30,10 @@ assert.equal(momentoDelDia('fresca', '2027-03-05', 20.7, true), 'cumple');
 assert.ok(escenaSonora({ h: 20.7, lugar: 'plaza', momento: 'fogata' }).capas.brasas > 0.9);
 // El voceador, los domingos de diez a once y media, si la mañana está libre.
 assert.deepEqual([['mananaLibre', '2027-03-07', 10], ['mananaLibre', '2027-03-07', 7.2], ['mananaLibre', '2027-03-06', 10], ['misa', '2027-03-07', 10], ['tp-lluvia', '2027-03-07', 10.5]].map(([t, f, h]) => momentoDelDia(t, f, h)), ['voceador', 'mananaLibre', 'mananaLibre', 'misa', 'tp-lluvia']);
+// (540) La biblioteca: 24 tardes de febrero de 2027, de lunes a sábado; el domingo 28 se inaugura y ya se queda para siempre.
+assert.deepEqual([['2027-01-31', 20], ['2027-02-01', 17.7], ['2027-02-01', 17.8], ['2027-02-07', 12], ['2027-02-27', 17.7], ['2027-02-27', 18], ['2027-02-28', 9], ['2031-07-01', 3]].map(([f, h]) => obraDelDia(f, h)), [0, 0, 1, 6, 23, 24, 24, 24]);
+assert.deepEqual([['2027-02-01', 14], ['2027-02-01', 13.9], ['2027-02-07', 15], ['2027-02-28', 11], ['2027-02-28', 15], ['2027-03-01', 15], ['2027-01-30', 15]].map(([f, h]) => turnoDeObra(f, h)), ['obra', '', '', 'inaugura', '', '', '']);
+assert.deepEqual([['tarde', '2027-02-10', 15], ['tp-lluvia', '2027-02-10', 15], ['mananaLibre', '2027-02-28', 11]].map(([t, f, h]) => momentoDelDia(t, f, h)), ['obra', 'tp-lluvia', 'inaugura']);
 // La tormenta se ve venir: crece de la una y cuarto a las dos y, desde y media, el viento ya se nota en la plaza.
 assert.deepEqual([13, 13.25, 13.625, 13.99, 14].map((h) => Math.round(frente('frente', h) * 100)), [0, 2, 50, 99, 0]);
 assert.equal(frente('nubes', 13.6), 0, 'si no va a llover, no viene nada');
@@ -79,7 +84,7 @@ async function losVecinos(b) {
     for (const [m, turno] of [...Object.entries(uno), ...['fresco', 'abrigo', 'aire', 'plaza'].map((a) => [a, '']), ...['intermedia', 'campamento', 'millon'].map((a) => [`meta ${a}`, ''])]) {
       try {
         const meta = m.startsWith('meta ') ? m.slice(5) : '';
-        v.ponDia({ navidad: /^(posada|nb-|n25-|f31-|e1-|e6-)/.test(turno), turno, animo: turno || meta ? '' : m, meta, tiempo: { lluvia: 0, gris: 0, viento: 0.1, charcos: 0, arco: 0, doble: 0, mar: 0, ...(m === 'lluvia' && { lluvia: 1, gris: 1 }), ...(m === 'charcos' && { charcos: 1, arco: 1 }) } });
+        v.ponDia({ navidad: /^(posada|nb-|n25-|f31-|e1-|e6-)/.test(turno), turno, animo: turno || meta ? '' : m, meta, obra: m === 'obra' ? 10 : 24, tiempo: { lluvia: 0, gris: 0, viento: 0.1, charcos: 0, arco: 0, doble: 0, mar: 0, ...(m === 'lluvia' && { lluvia: 1, gris: 1 }), ...(m === 'charcos' && { charcos: 1, arco: 1 }) } });
         const cerca = {};
         for (const t of [0.5, 6, 14]) {
           v.cuadro({ t, horas: ['dia'] });
@@ -101,6 +106,11 @@ async function losVecinos(b) {
         campo[milpa] = v.info.calls;
       } catch (e) { malos.push(`milpa ${milpa}: ${e.message}`); }
     }
+    // (540) La obra, tarde a tarde: la cadena, la pintura y la biblioteca terminada.
+    for (let obra = 0; obra <= 24; obra++) {
+      try { v.ponDia({ turno: obra < 24 ? 'obra' : '', obra }); for (const t of [1, 9.5]) v.cuadro({ t, horas: ['dia'] }); campo[`obra ${obra}`] = v.info.calls; } catch (e) { malos.push(`obra ${obra}: ${e.message}`); }
+    }
+    v.ponDia({ turno: '', obra: 0 });
     // (465) Por dónde va el tren, para quien lo oye y quien lo mira: una vuelta entera, segundo a segundo.
     const trenes = [];
     for (let t = 20; t < 84; t++) { v.cuadro({ t, horas: ['dia'] }); const { tren, falta } = v.suena; trenes.push([tren, falta]); }
@@ -136,8 +146,8 @@ async function losVecinos(b) {
     const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { navidad: true } });
     let t = 40, anduvo = 0;
     v.cuadro({ t, horas: ['dia'] });
-    for (const [turno, dura] of [['manana', 20], ['posada', 22], ['nb-cena', 22], ['nb-misa', 24], ['', 24], ['tp-lluvia', 20], ['tarde', 2], ['nb-cena', 24]]) {
-      v.ponDia({ navidad: true, turno, apie: true });
+    for (const [turno, dura] of [['manana', 20], ['posada', 22], ['nb-cena', 22], ['nb-misa', 24], ['', 24], ['tp-lluvia', 20], ['tarde', 2], ['nb-cena', 24], ['obra', 26], ['', 24], ['inaugura', 24], ['fogata', 26]]) {
+      v.ponDia({ navidad: true, turno, apie: true, obra: turno === 'inaugura' ? 24 : 15 });
       let antes = null;
       for (let i = 0; i <= dura * 10; i++, t += 0.1) {
         v.cuadro({ t, horas: ['dia'] });

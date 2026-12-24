@@ -18,6 +18,7 @@ import { LISTAS, mezclaHoras, luzDelPaso } from './horas.js';
 import { incursion } from './incursion.js';
 import { vidaDelAgua } from './laguna.js';
 import { lejania } from './lejania.js';
+import { MIRADOR_OBRA } from './cuadrilla.js';
 import { MIRADOR } from './fogata.js';
 import { LAMPARAS, mate, U } from './materiales.js';
 import { pueblo } from './pueblo.js';
@@ -31,6 +32,7 @@ import { tren, viaducto } from './tren.js';
 import { papelillos } from './enseres-ano.js';
 import { DIARIO } from './guiones.js';
 import { MOMENTO, momentos } from './momentos.js';
+import { solar } from './obra.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
 import { calidad } from './osos.js';
 import { acompana, chispas, PIE, salida } from './pelicula.js';
@@ -89,8 +91,8 @@ export async function montar(lienzo, op) {
   const yo = osos.todos.find((s) => s.quien === 'tu'), compa = companero(yo), zzz = zetas();
   sinEspejo(nev, vah, hue, compa.grupo);
   e.add(rel0, nev, vah, hue, compa.grupo, zzz);
-  const vis = visitas(osos), tel = teleferico(), epo = temporada(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
-  e.add(vis.grupo, tel, epo.grupo);
+  const vis = visitas(osos), tel = teleferico(), epo = temporada(), bib = solar(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
+  e.add(vis.grupo, tel, epo.grupo, bib.grupo);
   op.alArmar?.({ e, osos, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
   sinEspejo(pue, osos.grupo, tel, ref.vidrio, ...veg.userData.menudo);
   const lago = agua(16, 16);
@@ -405,7 +407,9 @@ export async function montar(lienzo, op) {
   };
   /** Qué toca en la plaza: la fiesta de una meta manda; luego lo del calendario, y si es un día cualquiera, lo del precio. */
   /** Los momentos que ya llenan la plaza: esos días los faroles se encienden sin ronda. */
-  const EN_GRANDE = new Set(['meta', 'posada', 'cena', 'misa', 'doce', 'finde', 'desfile', 'farolitos', 'antorcha', 'calabiuza', 'velitas', 'boda', 'aniversario', 'cine', 'baile', 'plaza', 'musicos', 'fotografo', 'retrato', 'fogata']);
+  const EN_GRANDE = new Set(['meta', 'posada', 'cena', 'misa', 'doce', 'finde', 'desfile', 'farolitos', 'antorcha', 'calabiuza', 'velitas', 'boda', 'aniversario', 'cine', 'baile', 'plaza', 'musicos', 'fotografo', 'retrato', 'fogata', 'inaugura']);
+  /** Los momentos que se van de la plaza a otro sitio, y desde dónde se miran. */
+  const AFUERA = { fogata: MIRADOR, obra: MIRADOR_OBRA, inaugura: MIRADOR_OBRA };
   const momentoDe = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
   function ponDia(d) {
     const antes = momentoDe(dia);
@@ -428,11 +432,11 @@ export async function montar(lienzo, op) {
       ajustaNav();
     }
     if (mom) {
-      mom.pon(momento, d.apie ? false : d.deUna || FOTO || !cuadro || reposo.matches, dia.meta || (momento === 'retrato' ? String(dia.anio ?? '') : ''), dia.navidad); // `apie`: también en una foto (los videos)
+      mom.pon(momento, d.apie ? false : d.deUna || FOTO || !cuadro || reposo.matches, dia.meta || (momento === 'retrato' ? String(dia.anio ?? '') : momento === 'obra' ? String(dia.obra ?? 0) : ''), dia.navidad); // `apie`: también en una foto (los videos)
       mom.ponDias(dia.navidad ? dia : {});
     }
     // Si se está mirando la plaza y el pueblo se va al prado (o vuelve), la cámara lo sigue.
-    if (antes !== momento && [antes, momento].includes('fogata') && cual === 'plaza' && !libre && cuadro && !FOTO) ve('plaza', 2.2);
+    if (antes !== momento && AFUERA[antes] !== AFUERA[momento] && cual === 'plaza' && !libre && cuadro && !FOTO) ve('plaza', 2.2);
     if (nav) {
       nav.visible = Boolean(dia.navidad);
       nav.regalos.visible = Boolean(dia.regalos);
@@ -456,6 +460,7 @@ export async function montar(lienzo, op) {
     if (epo.enFaena) delMuelle.visible = true;
     epo.pon(dia.temporada);
     if (epo.enFaena) delMuelle.visible = false;
+    if (bib.pon(dia.obra)) sinEspejo(bib.grupo);
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
     if (FOTO && d.huellas !== undefined) pisadas(enCamino(d.huellas, campos).s, tu.s, false, -20);
     if (FOTO || !cuadro) alumbra();
@@ -640,7 +645,7 @@ export async function montar(lienzo, op) {
       return { ...lados.reduce((a, b) => (b.c < a.c ? b : a)), o };
     },
     // Los viernes por la noche el pueblo está en el prado: la vista de la plaza se va con ellos.
-    get plaza() { return momentoDe(dia) === 'fogata' ? MIRADOR : { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
+    get plaza() { return AFUERA[momentoDe(dia)] ?? { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
     milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
     tren: { p: [-70, 15, 70], o: [-60, 6.3, 30], fov: 40 },

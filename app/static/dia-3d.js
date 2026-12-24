@@ -1,5 +1,6 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
+import { obraDelDia } from './en-el-pueblo.js';
 import { acampada, frente, invierno, luces, momentoDelDia, tiempoDelValle } from './fechas-3d.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
@@ -43,6 +44,7 @@ function arma(f, h, marcas, cumple = false) {
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(f), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(f, h).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
     tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
+    obra: obraDelDia(f, h), // (540) la biblioteca, tarde a tarde
     santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(f)), // la campana calla
   };
 }
@@ -152,6 +154,8 @@ export const MOMENTOS = {
   moneda: ['La moneda en la plaza', 'Un 7 de septiembre, en 2021, bitcoin empezó a circular en El Salvador.'],
   cartas: ['Hoy hay carta', 'El cartero vació el bolso: una para cada quien.'],
   calabiuza: ['La Calabiuza', 'Ayotes con luz y ayote en miel junto al fuego.'],
+  obra: ['La obra del pueblo', 'Una cadena de patitas y la biblioteca sube un poco más cada tarde.'],
+  inaugura: ['La biblioteca abre sus puertas', 'La abuela corta el listón y el pueblo entero aplaude.'],
   musicos: ['Día del músico', 'Guitarra, tambor y dos parejas que no se sientan.'],
 };
 

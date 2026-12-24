@@ -5,6 +5,7 @@ import * as T from 'three';
 import { conGente, entre, gira, largoDe, mapa, paseo, ruta, SALIDAS, suelo } from './camina.js';
 import { cajones, chisporroteo, EN_MANO, escalera, mesa, olla, pelota, puertaAbierta, reyes, trencito } from './enseres.js';
 import { finDeAno } from './fin-de-ano.js';
+import { cuadrilla } from './cuadrilla.js';
 import { fogata } from './fogata.js';
 import { fotoDeAno } from './foto-ano.js';
 import { TOMA } from './gestos.js';
@@ -21,7 +22,7 @@ const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#4a97ea', V 
 export const MOMENTO = {
   'tp-posada': 'posada', posada: 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde',
   'nb-tamales': 'tamales', 'nb-compras': 'compras', 'f31-limpia': 'limpia', 'f31-foto': 'retrato', 'n25-polvora': 'limpia', 'e1-barre': 'limpia', 'n25-estrena': 'estrena', 'n25-recalentado': 'recalentado', 'e6-guarda': 'guarda',
-  fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', ...MOMENTO_ANO,
+  obra: 'obra', inaugura: 'inaugura', fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', ...MOMENTO_ANO,
 };
 const curva = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 /** Hasta dónde llega lo que se repite: [cuánto lleva del ciclo, en qué vuelta va]. */
@@ -29,7 +30,7 @@ const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
 /** Los de la cumbre y «Tú» no bajan a la plaza. */
 const ARRIBA = new Set(['guia', 'camisita', 'chiquitin', 'tu']);
 /** Lo que vuela o rueda lo lleva su dueño: sale cuando ya llegaron todos. Lo demás crece en su sitio en cuanto queda libre. */
-const SUELTAS = /^(sábana|carta suelta|pelota|piscucha|hilo|agua|papelillos|voladores|ondas|petalos|luciernagas|trompos|fuente)/;
+const SUELTAS = /^(pasa |sábana|carta suelta|pelota|piscucha|hilo|agua|papelillos|voladores|ondas|petalos|luciernagas|trompos|fuente)/;
 
 /** @param {any} gente lo que devuelve `vida()` @param {(t: number) => number} reloj los segundos desde las doce de la noche, negativos antes */
 export function momentos(gente, foto = false, reloj = (t) => t) {
@@ -194,6 +195,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
     }),
   };
   GUION.fogata = fogata({ pieza, lleva });
+  Object.assign(GUION, cuadrilla({ pieza, lleva, cosas, extra: (o) => G.add(o) }));
   GUION.voceador = voceador({ pieza, lleva }, PISO);
   GUION.chubasco = chubasco({ pieza, lleva, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, cosas }, PISO);
   GUION.retrato = fotoDeAno({ pieza });
@@ -216,11 +218,12 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   }
   /** El papel de alguien en ese momento: `hace` lo deja en su sitio y dice qué hace. Nulo si ese rato no está. */
   function papel(s, esc) {
-    const e = esc.guion.estan[s.quien], { casa, y = PISO, suyo } = e?.[4] ?? {}, p = !e || casa ? s.casa?.p : null;
+    const e = esc.guion.estan[s.quien], { casa, y = PISO, suyo, sube } = e?.[4] ?? {}, p = !e || casa ? s.casa?.p : null;
     if ((!e && !s.casa) || esc.guion.fuera?.includes(s.quien)) return null;
-    // Quien lleva `casa` hace lo de siempre con algo más encima; `y`, a qué altura pisa; `suyo`, que no suelta lo que lleva siempre.
+    // Quien lleva `casa` hace lo de siempre con algo más encima; `y`, a qué altura pisa; `suyo`, que no suelta lo que lleva siempre; `sube`, el
+    // pie de la escalera por la que llega a su puesto y se baja de él (540).
     return {
-      deSiempre: !e, guarda: Boolean(e) && !suyo,
+      sube: sube && { pie: sube, y, largo: Math.hypot(sube[0] - e[0], sube[1] - e[1]) }, deSiempre: !e, guarda: Boolean(e) && !suyo,
       hace(t, q) {
         const u = t - (esc.nace ?? t);
         s.fiesta = e;
@@ -309,8 +312,12 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
           if (v.b) w.hacia = sitioEn(v.s, v.b, w.T);
           if (w.a && w.b && Math.hypot(w.de[0] - w.hacia[0], w.de[1] - w.hacia[1]) < 0.4) { w.via = null; w.T = t0; break; }
           if (k2 && (!w.hacia || Math.hypot(antes[0] - w.hacia[0], antes[1] - w.hacia[1]) < 0.02)) break;
-          const P = w.a && w.b ? ruta(N, w.de, w.hacia) : SALIDAS.map((x) => ruta(N, w.de ?? [0, 0], w.hacia ?? [0, 0], w.a ? { sale: x } : { entra: x })).sort((p, q) => largoDe(p) - largoDe(q))[0], L = largoDe(P);
-          w.vel = tope(L / 8.5, chico ? 2.5 : 2.3, 3.8) * (prisa ? 1.7 : 1);
+          const de = w.a?.sube?.pie ?? w.de ?? [0, 0], al = w.b?.sube?.pie ?? w.hacia ?? [0, 0];
+          const P = w.a && w.b ? ruta(N, de, al) : SALIDAS.map((x) => ruta(N, de, al, w.a ? { sale: x } : { entra: x })).sort((p, q) => largoDe(p) - largoDe(q))[0];
+          if (w.a?.sube) P.unshift(w.de);
+          if (w.b?.sube) P.push(w.hacia);
+          const L = largoDe(P);
+          w.vel = tope(L / 8.5, chico ? 2.5 : 2.3, w.a?.sube || w.b?.sube ? 2.8 : 3.8) * (prisa ? 1.7 : 1);
           w.via = paseo(P, w.vel);
           w.T = t0 + w.via.dura;
         }
@@ -366,7 +373,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   };
   /** Si aun así dos se topan, el que anda da un paso a un lado; si andan los dos, la mitad cada uno. */
   function apartan(van) {
-    for (let vuelta = 0; vuelta < 3; vuelta++) for (let i = 0; i < van.length; i++) for (let j = 0; j < i; j++) {
+    for (let vuelta = 0; vuelta < 6; vuelta++) for (let i = 0; i < van.length; i++) for (let j = 0; j < i; j++) {
       const p = van[i], q = van[j], ini = Math.min(p.via ? p.t0 : 1e9, q.via ? q.t0 : 1e9), fin = Math.max(p.via ? p.T : 0, q.via ? q.T : 0);
       let d0 = 1.45, c = 0, l = null;
       for (let u = ini; u < fin; u += 0.12) {
@@ -383,6 +390,8 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
       if (B) (q.aparta ??= []).push({ t: c, x: (-x / n) * falta, z: (-z / n) * falta });
     }
   }
+  /** A qué altura va quien sube o baja por una escalera, según lo que lleva andado; los demás, por el suelo. */
+  const porEscalera = ({ a, b, via }, d, piso) => (b?.sube && d > via.largo - b.sube.largo ? mezcla(piso, b.sube.y, 1 - (via.largo - d) / b.sube.largo) : a?.sube && d < a.sube.largo ? mezcla(a.sube.y, piso, d / a.sube.largo) : piso);
   /** Lo que hace quien va de camino: acaba lo suyo, se voltea, anda y, al llegar, se pone a lo nuevo. */
   function anda(v, t, s) {
     const { a, b, t0, T, via } = v, o = s.obj;
@@ -392,7 +401,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
     }
     const h0 = a && t < t0 + 0.75 ? a.hace(Math.min(t, t0), s) : null, r0 = o.rotation.y, y0 = o.position.y;
     if (a && t < t0 - 0.4) return h0;
-    const [x, z, rumbo, d, brio] = pisa(v, t), dx = 0.4 * Math.sin(rumbo), dz = 0.4 * Math.cos(rumbo), y = (suelo(x - dx, z - dz) + suelo(x, z) + suelo(x + dx, z + dz)) / 3, gA = a ? paso(t0 - 0.25, t0 + 0.6, t) : 1, gB = b ? paso(T - 0.5, T + 0.4, t) : 0;
+    const [x, z, rumbo, d, brio] = pisa(v, t), dx = 0.4 * Math.sin(rumbo), dz = 0.4 * Math.cos(rumbo), piso = (suelo(x - dx, z - dz) + suelo(x, z) + suelo(x + dx, z + dz)) / 3, y = porEscalera(v, d, piso), gA = a ? paso(t0 - 0.25, t0 + 0.6, t) : 1, gB = b ? paso(T - 0.5, T + 0.4, t) : 0;
     // De camino lleva en la mano lo que va a usar.
     const cargan = v.lleva.length && b ? (v.postura ??= postura(v)) : null, giro = (gA < 1 ? Math.sin(Math.PI * gA) : 0) + (gB > 0 && gB < 1 ? Math.sin(Math.PI * gB) : 0);
     let h = { anda: Math.max(brio, 0.4 * giro), zanco: d / v.zancada + 0.5 * gA + 0.5 * gB, toca: h0?.toca, propio: true, ...(cargan && { manos: cargan }) };
