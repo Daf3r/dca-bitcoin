@@ -9,6 +9,7 @@ import { altitud, escalaMontana, fechaCorta, nombreHito, rangoEtapa } from './li
 import { CAMBIAN, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
 import { calidad, companero, paseo, sigueLaTarjeta, tresD } from './tresd.js';
 import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
+import { encontrados, encuentra, SITIOS } from './gato.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
 const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-sin');
@@ -225,12 +226,22 @@ function saluda(e) {
   const c = lienzo.getBoundingClientRect(), nombre = valle?.toca(e.clientX - c.left, e.clientY - c.top);
   if (!nombre) { farol?.toca(e); return; }
   farol?.suelta();
+  if (nombre === 'El gato') { maulla(); return; }
   dice.textContent = nombre === 'Tú' && vozLibro() ? 'Vamos aquí' : nombre;
   dice.dataset.ver = nombre;
   clearTimeout(tDice);
   tDice = setTimeout(() => delete dice.dataset.ver, 2400);
   // (480) El domingo por la mañana el osezno vende el periódico: se abre el Diario.
   if (nombre === 'El osezno' && valle.momento === 'voceador' && !$('diario').hidden) { dice.textContent = '¡El Diario, el Diario!'; setTimeout(alDiario, 900); }
+}
+/** (600) Encontraron al gato: maúlla (si el altavoz está encendido) y, la primera vez en cada sitio, queda en el cuaderno. */
+function maulla() {
+  const id = valle.gato?.id, nuevo = id && encuentra(id, window.libroCielo.dia()), n = Object.keys(encontrados()).length;
+  dice.textContent = !nuevo ? '¡Miau!' : n === SITIOS.length ? '¡Lo encontraste en todos sus escondites!' : `¡Miau! Lo encontraste · ${n} de ${SITIOS.length}`;
+  dice.dataset.ver = 'El gato';
+  clearTimeout(tDice);
+  tDice = setTimeout(() => delete dice.dataset.ver, nuevo ? 4200 : 2000);
+  document.dispatchEvent(new Event('libro:gato'));
 }
 function alDiario() {
   if (fuera && !fuera.ventana) /** @type {HTMLDialogElement} */ ($('d-recorrido')).close();

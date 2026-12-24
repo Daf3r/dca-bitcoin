@@ -161,6 +161,15 @@ if all(os.path.exists(os.path.join(sys.argv[1], f'foto-fauna-{n}.png')) for n in
     tira.save(os.path.join(APP, 'foto-especies.webp'), quality=76, method=6)
     print('especies', tira.size)
 
+# (600) Los catorce escondites del gato (gato.json), en el orden de `gato.js`, en una tira de 300 × 240.
+GATO = 'banca puesto fuente kiosco ceiba maceta toldo tejado muelle barca milpa estacion cabana rosada'.split()
+if all(os.path.exists(os.path.join(sys.argv[1], f'gato-{n}.png')) for n in GATO):
+    tira = Image.new('RGB', (300 * len(GATO), 240))
+    for i, n in enumerate(GATO):
+        tira.paste(Image.open(os.path.join(sys.argv[1], f'gato-{n}.png')).convert('RGB').resize((300, 240), Image.LANCZOS), (300 * i, 0))
+    tira.save(os.path.join(APP, 'foto-gatos.webp'), quality=76, method=6)
+    print('gatos', tira.size)
+
 # Los tres osos de «Pulso de la red», el de la cabecera del Observatorio y el guía de los refugios (red.json, con `retratos.mjs`), recortados a lo que se ve en cada dibujo.
 for k, caja, ancho in (('carga', (108, 112, 768, 840), 240), ('telescopio', (192, 156, 924, 790), 300),
                        ('astronomo', (59, 32, 696, 818), 180), ('viajero', (18, 0, 577, 720), 280), ('llega', (52, 0, 641, 720), 295)):

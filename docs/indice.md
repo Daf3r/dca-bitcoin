@@ -176,5 +176,6 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [513-el-recibo-sale-de-la-caja.md](campamentos/513-el-recibo-sale-de-la-caja.md): **el comprobante al guardar** (idea 94).
 - [514-el-cartero-trae-los-avisos.md](campamentos/514-el-cartero-trae-los-avisos.md): **el cartero y el buzón** (idea 54): qué cartas trae y qué pasa sin 3D.
 - [515-resultado-es-un-lago.md](campamentos/515-resultado-es-un-lago.md): **la tarjeta «Resultado»**: el poste, el agua que llega hasta el valor de hoy, la regla en porcentaje y cómo se mide todo.
+- [600-donde-esta-el-gato.md](campamentos/600-donde-esta-el-gato.md): **el gato amanece cada día en otro sitio** (idea 42): dónde se dice, cómo se añade un escondite y la prueba sin tarjeta gráfica.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

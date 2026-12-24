@@ -164,24 +164,24 @@ export function mascotas(osos) {
     return { q, p, donde, suelo };
   };
   const { cartero, vuelta } = osos.cartero, perro = hazlo('perro', 'perroAnda', 2.15, 1.9, paseoDelPerro(cartero, vuelta), 1.6), gato = hazlo('gato', 'gatoAnda', 1.75, 0.4, paseoDelGato(), 1.2);
-  const mueve = (m, t, extra) => {
+  const mueve = (m, t, extra, salto = 0) => {
     const d = m.donde(t), sentado = d.sienta > 0.985, o = (sentado ? m.q : m.p);
     m.q.obj.visible = sentado;
     m.p.obj.visible = !sentado;
-    o.obj.position.set(d.x, PISO + d.y, d.z);
+    o.obj.position.set(d.x, PISO + d.y + salto, d.z);
     o.obj.rotation.y = d.ry;
     o.anima(t, { ...extra?.(d), anda: d.anda, zanco: d.zanco, sienta: d.sienta });
     return o.obj;
   };
   return {
     grupo: G,
-    /** `falta`: los segundos que faltan para que asome el tren; el perro lo oye antes que nadie y el gato, ni se inmuta. */
-    mueve(t, { perro: hayPerro, gato: hayGato, falta }, sombra) {
+    /** `salto`: lo que brinca el gato si lo tocan (600). `falta`: los segundos que faltan para que asome el tren; el perro lo oye antes que nadie y el gato, ni se inmuta. */
+    mueve(t, { perro: hayPerro, gato: hayGato, falta, salto = 0 }, sombra) {
       for (const [m, si] of [[perro, hayPerro], [gato, hayGato]]) if (!si) m.q.obj.visible = m.p.obj.visible = false;
       // Seis segundos antes de que asome y hasta que ya se ve.
       const oye = falta < 32 ? paso(6.5, 5.7, falta) : paso(61.2, 62.4, falta);
       if (hayPerro) sombra(mueve(perro, t, (d) => ({ oye: oye * (1 - d.anda), hacia: tope(cerca(-1.75, d.ry), -1, 1) })), perro.suelo);
-      if (hayGato) sombra(mueve(gato, t), gato.suelo);
+      if (hayGato) sombra(mueve(gato, t, undefined, salto), gato.suelo);
     },
     /** Dónde anda cada uno, para las pruebas y para no tropezar con ellos. */
     sitio: (t) => ({ perro: { ...perro.donde(t) }, gato: { ...gato.donde(t) } }),

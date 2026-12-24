@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { animal, hoja } from './animales.js';
 import { brillo, halos } from './camino.js';
+import { escondite } from './escondite.js';
 import { familia, mascotas } from './mascotas.js';
 import { mate } from './materiales.js';
 import { PISO } from './pueblo.js';
@@ -96,9 +97,9 @@ const PLAZA = {
   zanates: [['zanate', 1.45, [LADO[0] - 0.7, LADO[1] - 0.7], 0.8], ['zanate', 1.45, [LADO[0] + 1.1, LADO[1] + 0.2], 0.4], ['zanate', 1.45, [LADO[0] + 2.9, LADO[1] - 0.5], -0.7]],
 };
 
-/** @param {any} osos el pueblo (vida.js) */
-export function visitas(osos) {
-  const G = new T.Group(), sitio = claro(), S = sombras(9), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), luces = luciernagas(), hechos = new Map();
+/** @param {any} osos el pueblo (vida.js) @param {{ barca: any }} lleva lo que se mueve y puede llevar al gato encima */
+export function visitas(osos, lleva) {
+  const G = new T.Group(), sitio = claro(), S = sombras(10), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), luces = luciernagas(), hechos = new Map();
   // `cual` está; `quiere` es quien toca: si no son el mismo, uno se va antes de que llegue el otro.
   let lugar = CLAROS.ancho, cual = '', quiere = '', entra = 1, plaza = '', solo = true, dePlaza = [];
   const dame = (k, alto, fase) => {
@@ -107,9 +108,9 @@ export function visitas(osos) {
     return hechos.get(c);
   };
   // El gato de la plaza acompaña a la abuela desde la banca de la ceiba, y el perro cuida la entrada.
-  const deCasa = mascotas(osos);
+  const deCasa = mascotas(osos), oculto = escondite(lleva); // (600) o el gato amanece en otro sitio
   luces.visible = false;
-  G.add(sitio, S, luces, deCasa.grupo);
+  G.add(sitio, S, luces, deCasa.grupo, oculto.grupo);
   sitio.layers.set(1);
   const enClaroPon = (k) => {
     const d = SITIO[k];
@@ -143,8 +144,9 @@ export function visitas(osos) {
       if (visita) { esconde(); visita = enClaroPon(cual); }
     },
     /** Quién está de visita en el claro y quién marca la hora en la plaza; `solos` es falso cuando la plaza está de fiesta. */
-    pon({ fauna = '', animal: a = '', solos = true, venada }, yaEsta = false, quieta = false) {
+    pon({ fauna = '', animal: a = '', solos = true, venada, gato }, yaEsta = false, quieta = false) {
       quiere = fauna;
+      oculto.pon(gato, yaEsta);
       if (yaEsta) { cambia(); entra = 1; }
       // En una foto o con todo quieto, la venada ya está en el claro (`venada`, en una foto: los segundos que lleva).
       if (quieta && cual === 'venado') llevan = venada ?? suFamilia().llegan;
@@ -154,8 +156,8 @@ export function visitas(osos) {
       dePlaza = (PLAZA[plaza] ?? []).map(([k, alto, [x, z], ry], i) => { const o = dame(k, alto, i * 1.3 + 0.2); o.obj.position.set(x, PISO, z); o.obj.rotation.y = ry; return o; });
       if (plaza === 'tecolote') { const o = dame('buho', 1.5, 2.2); o.obj.position.set(...RAMA); o.obj.rotation.y = 0.2; dePlaza = [o]; }
     },
-    /** `falta`: los segundos que faltan para que asome el tren. */
-    mueve(t, dt, falta = 30) {
+    /** `falta`: los segundos que faltan para que asome el tren; `lluvia`, cuánto llueve. */
+    mueve(t, dt, falta = 30, lluvia = 0) {
       // La visita se va y llega la otra: se encoge y crece, sin dar saltos.
       if (quiere !== cual) {
         entra = Math.max(0, entra - dt * 1.6);
@@ -185,9 +187,11 @@ export function visitas(osos) {
       }
       luces.visible = cual === 'luciernagas';
       if (luces.visible) luces.userData.mueve(t, x, y, z, e * k);
-      deCasa.mueve(t, { perro: cual !== 'perro' && solo, gato: cual !== 'gato' && solo, falta }, sombra);
+      const enBanca = cual !== 'gato' && solo && oculto.cual === 'banca';
+      oculto.mueve(t, dt, { claro: cual === 'gato', lluvia, banca: enBanca && deCasa.sitio(t).gato }, sombra);
+      deCasa.mueve(t, { perro: cual !== 'perro' && solo, gato: enBanca, falta, salto: oculto.salto }, sombra);
       for (const o of dePlaza) { o.obj.visible = true; o.anima(t); if (plaza !== 'tecolote') sombra(o.obj, o.alto * 0.8); }
-      while (n < 9) S.setMatrixAt(n++, NADA);
+      while (n < 10) S.setMatrixAt(n++, NADA);
       S.instanceMatrix.needsUpdate = true;
     },
     /** Las esquinas de lo que ocupa la visita, para su botón. */
@@ -196,6 +200,8 @@ export function visitas(osos) {
       return [[x - 2.2 * e, y, z], [x + 2.2 * e, y, z], [x, y + 2.7 * e, z]];
     },
     get cual() { return cual; },
+    /** (600) El gato, en su escondite de hoy o en la banca. */
+    oculto,
     /** Dónde andan el perro y el gato de la plaza. */
     mascotas: (t) => deCasa.sitio(t),
     /** La venada y su cría a los `t` segundos de asomar. */

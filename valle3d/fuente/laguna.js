@@ -29,6 +29,7 @@ export const barca = () => {
   h.index.array.reverse();
   h.computeVertexNormals();
   m.pon(h, '#b9783f');
+  m.cil(1, 1, 0.05, '#c98f56', { y: -0.24, sx: 1.64, sz: 0.63, n: 40 }); // (600) el piso: sin él, el agua de la laguna se veía adentro
   const b = Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * 6.2832, x = Math.cos(a), z = Math.sin(a); return [x * 1.97, 0.3 * x * x + 0.02, z * 0.8 * (1 - 0.35 * x ** 4)]; });
   m.tubo(b.slice(0, -1), 0.075, '#8a4a24', { cerrado: true, tramos: 48, n: 7 }).tubo(b.slice(0, -1).map(([x, y, z]) => [x * 0.985, y - 0.17, z * 0.975]), 0.05, '#fff4dc', { cerrado: true, tramos: 48, n: 6 });
   for (const x of [-0.85, 0.35]) m.bloque(0.38, 0.08, 1.36, '#d99a58', { x, y: -0.02, r: 0.03 });
@@ -84,6 +85,7 @@ export function vidaDelAgua() {
   const foco = [x0 + 2.5, y + 2.46, zc - 1.16];
   G.add(quieto, luz, b, ve, pa, halos([[...foco, 3]], '#ffb04a', 0.6));
   G.userData.farol = [...foco, 9];
+  G.userData.barca = b;
   G.userData.mueve = (t) => {
     b.position.set(31.6 + Math.sin(t * 0.17) * 0.25, AGUA + 0.36 + Math.sin(t * 1.1) * 0.035, 97.2);
     b.rotation.set(Math.sin(t * 0.9) * 0.035, 0.32 + Math.sin(t * 0.21) * 0.08, Math.sin(t * 1.3) * 0.025);

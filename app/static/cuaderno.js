@@ -131,8 +131,15 @@ function abrir() {
   ofrecerPaseo();
   ventana.showModal();
   $('fa-hoja').scrollTop = 0;
+  elGato();
 }
 
+/** (600) La hoja del gato de la plaza: se pide al abrir el cuaderno. */
+async function elGato() {
+  const url = new URL('./cuaderno-gato.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  try { (await import(url.href)).pintaGato($('fa-gato'), () => ventana.close()); } catch { /* el cuaderno sigue sin ella */ }
+}
 lista.addEventListener('click', (e) => {
   const id = e.target.closest('[data-especie]')?.dataset.especie;
   if (!id) return;

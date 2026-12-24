@@ -10,3 +10,13 @@ export function sinTarjeta() {
   const finge = (cosas) => { const hechas = new Map(); return new Proxy(cosas, { get: (o, k) => { if (k in o) return o[k]; if (typeof k !== 'string') return undefined; if (typeof GL[k] === 'number') return GL[k]; if (!hechas.has(k)) hechas.set(k, k.startsWith('create') ? () => ({}) : () => null); return hechas.get(k); } }); };
   window.sinTarjeta = (canvas) => finge({ ...SABE, canvas });
 }
+/** (600) La app entera con esa tarjeta: el valle en 3D corre de verdad (quién está dónde, a quién se toca) sin pintar un píxel. Va en `p.addInitScript`,
+ * después de `sinTarjeta`. */
+export function appSinTarjeta() {
+  const de = HTMLCanvasElement.prototype.getContext, suyo = new WeakMap();
+  HTMLCanvasElement.prototype.getContext = function (/** @type {any} */ tipo, /** @type {any[]} */ ...mas) {
+    if (tipo !== 'webgl2') return /** @type {any} */ (de).call(this, tipo, ...mas);
+    if (!suyo.has(this)) suyo.set(this, /** @type {any} */ (window).sinTarjeta(this));
+    return suyo.get(this);
+  };
+}

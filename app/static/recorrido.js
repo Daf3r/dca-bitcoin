@@ -143,6 +143,7 @@ altavoz.addEventListener('click', async () => {
   try { await sonido.empezar(); } catch { altavoz.hidden = true; }
   if (!sonido.activo() || document.hidden || !ventana.open) calla();
 });
+document.addEventListener('libro:gato', () => sonido.sonido('gato'));
 document.addEventListener('visibilitychange', () => { if (document.hidden) calla(); });
 ventana.querySelector('.rv-cerrar').addEventListener('click', () => ventana.close());
 ventana.addEventListener('close', () => {

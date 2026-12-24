@@ -17700,4 +17700,22 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .ub-correo[data-via
 }
 @media (forced-colors: active) { .ub-lista > div::before { border: 1px solid CanvasText; } .ub-lista > div::after { background: Highlight; forced-color-adjust: none; } }
 
+/* (600) «¿Dónde está el gato?», en el cuaderno de campo: la pista de hoy y las fotos de donde ya apareció. */
+#fa-gato { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--linea); }
+.ga-cab { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+.ga-cab h3 { margin: 0; font: 600 1.2rem var(--serif); }
+.ga-cab span { font-size: .88rem; color: var(--txt2); font-weight: 600; font-variant-numeric: tabular-nums; }
+#fa-gato p { margin: 8px 0 0; font-size: .94rem; line-height: 1.45; text-wrap: pretty; }
+#fa-gato #ga-dice { color: var(--txt2); font-size: .88rem; }
+#ga-busca { margin: 12px 0 0; }
+#ga-fotos { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; margin-top: 14px; }
+#ga-fotos > * { display: grid; place-items: center; position: relative; width: 100%; min-width: 0; aspect-ratio: 5 / 4; min-height: var(--toque); margin: 0; padding: 0; border: 0; border-radius: 12px; overflow: clip; }
+#ga-fotos > span { background-color: var(--s2); color: var(--txt2); font: 600 1.2rem var(--serif); }
+#ga-fotos button { cursor: pointer; background-color: var(--s2); }
+#ga-fotos i { position: absolute; inset: 0; background: url("foto-gatos.webp") calc(var(--n) * 100% / 13) 50% / auto 100%; }
+#ga-fotos [aria-pressed="true"] { box-shadow: 0 0 0 2px var(--fondo), 0 0 0 4px var(--txt); }
+#ga-fotos button:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 3px; }
+@media (max-width: 480px) { #ga-fotos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (forced-colors: active) { #ga-fotos > * { border: 1px solid CanvasText; } #ga-fotos i { forced-color-adjust: none; } }
+
 :root { --fin-estilos: 1; }

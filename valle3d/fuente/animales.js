@@ -262,12 +262,13 @@ function ovillo({ obj, pieza }, color, haz, listas) {
     m.tubo([[-19, 5.7, 22.4], [-13, 5.6, 24], [-8, 5.6, 24.4]], (t) => mezcla(5.1, 4, t), CREMA, { n: 12, tramos: 6 });
   });
   const { cabeza, ojos } = haz(pieza, cuerpo);
-  return (t, f) => {
+  // (600) `despierta`: levanta la cabeza y abre los ojos, sin pararse.
+  return (t, f, { despierta: d = 0 } = {}) => {
     const a = Math.sin(t * 1.5 + f);
     cuerpo.scale.set(1 + 0.006 * a, 1 + 0.03 * a, 1);
-    cabeza.position.set(17, 13, 15); // aquí y no al armarlo: la barbilla, sobre las patitas
-    cabeza.rotation.set(0.1, 0.16, -0.2 + 0.015 * a);
-    ojos.scale.y = 0.13;
+    cabeza.position.set(17, 13 + 5 * d, 15); // aquí y no al armarlo: la barbilla, sobre las patitas
+    cabeza.rotation.set(0.1 - 0.16 * d, 0.16 - 0.1 * d, (-0.2 + 0.015 * a) * (1 - d));
+    ojos.scale.y = 0.13 + 0.87 * d;
   };
 }
 /** La gallina, el gallo y el zanate: el mismo cuerpo con otras plumas. */
