@@ -10,6 +10,7 @@ import { delCirco } from './circo.js';
 import { barquitos } from './barquitos.js';
 import { concurso } from './concurso.js';
 import { palmas } from './palmas.js';
+import { cuentos } from './cuentos.js';
 import { conVisitas, forasteros, VISITAS } from './forasteros.js';
 import { cuadrilla } from './cuadrilla.js';
 import { farolitos } from './farolitos.js';
@@ -128,7 +129,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   };
 
   /** Cada momento: `estan` (quién y dónde: [x, z, giro, qué hace]), qué se saca, y su luz. A quien no se nombra, `resto` lo deja en lo suyo o lo manda a casa. */
-  const INVITA = { desfile: TRAJES, palmas: TRAJES.filter(([q]) => q === 'pancha'), bienvenida: VISITAS, sombreros: VISITAS, despedida: VISITAS, posada: [['maria', { alto: 2.6 }], ['jose', { alto: 2.65 }]], boda: [['novia', { alto: 3.4 }], ['novio', { alto: 3.55 }]], aniversario: [['dama', { alto: 3.4 }], ['galan', { alto: 3.6 }]], ...Object.fromEntries(['heroe', 'gloria', 'canicula', 'concurso'].map((k) => [k, [['farolero', { alto: 3.2 }]]])) };
+  const INVITA = { desfile: TRAJES, palmas: TRAJES.filter(([q]) => q === 'pancha'), cuentos: [['cipitio', { alto: 2.4 }]], bienvenida: VISITAS, sombreros: VISITAS, despedida: VISITAS, posada: [['maria', { alto: 2.6 }], ['jose', { alto: 2.65 }]], boda: [['novia', { alto: 3.4 }], ['novio', { alto: 3.55 }]], aniversario: [['dama', { alto: 3.4 }], ['galan', { alto: 3.6 }]], ...Object.fromEntries(['heroe', 'gloria', 'canicula', 'concurso'].map((k) => [k, [['farolero', { alto: 3.2 }]]])) };
   const GUION = {
     posada: () => ({
       luz: [-34, 3.4, 102.6, 11], fuera: ['pescador', 'osezna', 'osezno'],
@@ -228,7 +229,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   GUION.retrato = fotoDeAno({ pieza });
   GUION.finde = finDeAno({ pieza, lleva, chispa, conChispa, abraza, brasas, reloj });
   Object.assign(GUION, delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, chispa, copas, mano, brinda, canta, pasa, barre, cosas, de, LARGO, RUTA, MESA, puertaDeLaIglesia: () => pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2), extra: (o) => G.add(o) }));
-  Object.assign(GUION, farolitos({ pieza, lleva, de }), patria({ pieza, lleva, de, cosas, reloj }), concurso({ pieza, lleva, de, reloj }), palmas({ pieza, lleva, de, reloj })); // (580 a 583)
+  Object.assign(GUION, farolitos({ pieza, lleva, de }), patria({ pieza, lleva, de, cosas, reloj }), concurso({ pieza, lleva, de, reloj }), palmas({ pieza, lleva, de, reloj }), cuentos({ pieza, lleva, copas })); // (580 a 584)
   conVisitas(GUION, { invita, brinda, copas });
   GUION.barquitos = () => barquitos({ pieza, de, charcos: GUION.charcos() });
   /** Los de la pelota: la esperan con los brazos abiertos y la empujan. */

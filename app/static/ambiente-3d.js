@@ -1,6 +1,6 @@
 // (453) El Modo ambiental con el valle en 3D: la misma pantalla de visitas, a toda la ventana y sin una sola cifra. La cámara pasea despacio por
 // el valle, según lo que pasa en él (465, director-camara.js), y un cartel cuenta qué se ve. No importa el libro: el caminante sube con las horas del día, no con el saldo.
-import { CAMBIAN, cartelDeLaguna, cartelDeMilpa, desdeLasDoce, diaDelValle, GEMINIDAS, hiloDelDetalle, HORA, MOMENTOS } from './dia-3d.js';
+import { CAMBIAN, cartelDeLaguna, cartelDeMilpa, cartelDePlaza, desdeLasDoce, diaDelValle, GEMINIDAS, hiloDelDetalle, HORA } from './dia-3d.js';
 import { planoSiguiente } from './director-camara.js';
 import { calidad } from './tresd.js';
 
@@ -46,7 +46,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   const letrero = () => (lugar === 'milpa' ? cartelDeMilpa() : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca, valle.momento) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : lugar === 'tu' && alli() ? ['Hasta aquí', 'A esta altura del camino se llegó ese día.'] : LUGARES[lugar]);
   /** Lo que se ve: el momento de la plaza o el nombre del lugar. Se retira solo. */
   function cuenta() {
-    const [titulo, linea] = lugar === 'plaza' ? MOMENTOS[valle.momento] ?? MOMENTOS[''] : letrero(), caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
+    const [titulo, linea] = lugar === 'plaza' ? cartelDePlaza(valle.momento) : letrero(), caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
     clearTimeout(tCartel);
     dicho = valle.momento;
     h.textContent = titulo;

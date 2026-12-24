@@ -1,6 +1,7 @@
 // Las fechas que solo tienen escena en el valle en 3D (valle3d/fuente/guiones.js): el dibujo de siempre no las cuenta y `cielo.js` no las
 // conoce. Una línea cada una: de qué día a qué día (MM-DD), de qué hora a qué hora, y el momento. Lo cuenta docs/valle-3d-guiones.md.
 import { turnoDelCirco, turnoDelHuerto, turnoDeObra, turnoDeVisita } from './en-el-pueblo.js';
+import { hayCuento } from './noches-de-cuento.js';
 /** @type {[string, string, number, number, string][]} */
 const FECHAS = [
   ['01-03', '01-03', 8, 22, 'genesis'], // el primer bloque de Bitcoin (2009)
@@ -64,7 +65,7 @@ export const laLuz = (C, f, h, otra = false) => (otra ? '' : f.slice(5) === '09-
 /** Lo que se cuenta en la plaza: el turno de la app o, si no es de fiesta, el pastel de quien cumple hoy (de 15:00 a 21:00) o el momento de la fecha.
  * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js` @param {boolean} [plena] la noche más llena del mes
  * @param {string} [oscuras] lo de `sinLuz` */
-export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '', plena = false, oscuras = '') => seVisten(turno, h) || (palmas(f, h, tiempo) && 'palmas') || (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : turno === 'tp-charcos' && h >= BARQUITOS ? 'barquitos' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || (concurso(turno, f, h, tiempo) && 'concurso') || turnoDeObra(f, h) || turnoDelCirco(f, h) || (turno === 'fresca' && oscuras ? oscuras : fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : serenata(turno, h, plena) ? 'luna' : canicula(turno, f, h, tiempo) ? 'canicula' : turno));
+export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '', plena = false, oscuras = '') => seVisten(turno, h) || (palmas(f, h, tiempo) && 'palmas') || (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : turno === 'tp-charcos' && h >= BARQUITOS ? 'barquitos' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || (concurso(turno, f, h, tiempo) && 'concurso') || turnoDeObra(f, h) || turnoDelCirco(f, h) || (turno === 'fresca' && oscuras ? oscuras : fogata(turno, f) ? 'fogata' : hayCuento(turno, f, h, plena) ? 'cuentos' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : serenata(turno, h, plena) ? 'luna' : canicula(turno, f, h, tiempo) ? 'canicula' : turno));
 
 /** Si a esa hora los vecinos andan en lo de cualquier tarde: ahí cabe la cosecha del huerto (541). @param {any} C `window.libroCielo` @returns {(f: string, h: number) => boolean} */
 export const tardeLibre = (C) => (f, h) => momentoDelDia(C.turno(f, h), f, h) === 'vuelta';

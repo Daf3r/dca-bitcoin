@@ -2,7 +2,7 @@
 // ahí. Se pide al tocar el pueblo (puertas.js) y solo existe con el valle en 3D encendido. Lo que ocurre lo decide el valle de siempre.
 import { R, reducido, rutaCercana, vozLibro } from './estado.js';
 import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from './lib.js';
-import { cartelDeLaguna, cartelDeMilpa, GEMINIDAS, MOMENTOS } from './dia-3d.js';
+import { cartelDeLaguna, cartelDeMilpa, cartelDePlaza, GEMINIDAS } from './dia-3d.js';
 import { etapasPasadas, mudar } from './paisaje-3d.js';
 import { sonidoValle } from './sonidos-valle.js';
 import { abrirVentanita, hayVentanita } from './ventanita.js';
@@ -27,7 +27,7 @@ function cartelDelLetrero({ m, fecha }) {
 }
 /** Cada lugar: su botón, su cartel y lo que dice. @type {[string, string, () => [string, string]][]} */
 const LUGARES = [
-  ['plaza', 'Plaza', () => MOMENTOS[valle.momento] ?? MOMENTOS['']],
+  ['plaza', 'Plaza', () => cartelDePlaza(valle.momento)],
   ['tu', '', () => {
     const q = pasadas()[aviso];
     if (q) return cartelDelLetrero(q);
@@ -68,10 +68,16 @@ function cuenta() {
   p.textContent = linea;
   texto.append(h, p);
   if (lugar[0] === 'plaza') {
-    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: 'Entrar a las casas' });
-    b.setAttribute('aria-haspopup', 'dialog');
-    b.addEventListener('click', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); });
-    texto.append(b);
+    const abre = (/** @type {string} */ que, /** @type {() => void} */ fn) => {
+      const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: que });
+      b.setAttribute('aria-haspopup', 'dialog');
+      b.addEventListener('click', fn);
+      return b;
+    }, puertas = document.createElement('div');
+    puertas.className = 'rv-puertas';
+    if (valle.momento === 'cuentos') puertas.append(abre('Leer el cuento', () => { import('./cuentos-del-valle.js').then((m) => m.abrirCuento()).catch(() => {}); }));
+    puertas.append(abre('Entrar a las casas', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); }));
+    texto.append(puertas);
   }
   // De letrero en letrero, sendero abajo; pasado el último, se vuelve a donde va «Tú».
   const n = lugar[0] === 'tu' ? pasadas().length : 0, tenia = /** @type {HTMLElement | null} */ (document.activeElement)?.dataset.paso;

@@ -18,6 +18,7 @@ export const CAMBIOS = [
       'El 14 la antorcha pasa de mano en mano. El 15 el desfile sale con trajes típicos, cachiporristas y banda de paz.',
       'En octubre y noviembre hay concurso de piscuchas: diez en el aire, una que se enreda en la ceiba y un ganador distinto cada año.',
       'El primer domingo de mayo, las palmas cargadas de flores salen de la iglesia al pie de la montaña, como en Panchimalco.',
+      'Los martes y las noches de luna llena hay cuento en la plaza, cada vez uno distinto, y se puede leer. Alguien de sombrerote lo oye detrás de la ceiba.',
     ],
   },
   {

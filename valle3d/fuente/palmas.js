@@ -94,6 +94,8 @@ function arcoDeFlores() {
 const LLEVA = { en: [46, 46, 3], dedos: [0.15, 0.1, 1], palma: [-0.95, 0.05, 0.15], polo: [50, 26, -16] }, ALZA = { en: [44, 60, 3], dedos: [0.15, 0.35, 1], palma: [-0.95, 0.05, 0.15], polo: [54, 38, -16] };
 /** Quién va, de adelante hacia atrás: en este orden nadie se roza al irse, cada quien para su lado (medido con `--seguidos`). La abuela lleva su traje de Panchimalco (`pancha`, ropa-patria.js), así que ella misma queda fuera. */
 const VAN = ['pancha', 'osezna', 'maestra', 'panadera', 'osezno', 'pescador', 'globero', 'cartero'], ENTRE = 2.5;
+/** Cuántos metros va cada uno detrás de la primera: el globero, un poco más, por las alas de los dos sombreros. */
+const ATRAS = VAN.map((_, i) => i * ENTRE + (i > 5 ? 0.4 : 0));
 
 /** @param {{ pieza: any, lleva: any, de: any, reloj: (t: number) => number }} con lo que presta momentos.js */
 export function palmas({ pieza, lleva, de, reloj }) {
@@ -108,7 +110,7 @@ export function palmas({ pieza, lleva, de, reloj }) {
   }
   const agarre = (q) => lleva(q, 'agarre', 0, NADA, V.vara);
   const camina = (i) => (u, s, t) => {
-    const v = van(u, t), d = metros(v), k = tope((metros(v + 0.05) - metros(v - 0.05)) / 0.1 / VA), a = alzadas(v), g = ciclo(IGLESIA + d - i * ENTRE, LARGO) / LARGO;
+    const v = van(u, t), d = metros(v), k = tope((metros(v + 0.05) - metros(v - 0.05)) / 0.1 / VA), a = alzadas(v), g = ciclo(IGLESIA + d - ATRAS[i], LARGO) / LARGO;
     RUTA.getPointAt(g, P);
     RUTA.getTangentAt(g, Q);
     s.obj.position.set(P.x, PISO, P.z);

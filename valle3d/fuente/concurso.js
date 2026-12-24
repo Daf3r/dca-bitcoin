@@ -17,7 +17,7 @@ export const MIRADOR_CONCURSO = { p: [-35.5, 8.2, 136], o: [-36, 7.4, 100], fov:
 /** Quiénes vuelan: dónde están, dónde vuela la suya cuando nadie la molesta, sus dos colores y su compás. El viento sopla hacia la derecha: así cada hilo pasa por encima de los demás. */
 const VUELAN = [
   ['pescador', [-49.4, 100.4], [-44.2, 15.2, 95.5], [TEAL, CREMA], 0.4], ['cartero', [-47.4, 109.2], [-38.6, 13.2, 104.4], [AZUL, ORO], 2.1], ['osezno', [-41.6, 107.4], [-34.2, 11.6, 102], [ROJO, ORO], 3.4],
-  ['farolero', [-38.2, 101.6], [-30.8, 15.6, 96], [MORADO, ROSA], 5.2], ['maestra', [-35.4, 106.6], [-28.4, 14.3, 101.2], [NARANJA, CREMA], 1.2], ['panadera', [-32.2, 101], [-23.8, 16, 96], [VERDE, ORO], 4.3],
+  ['farolero', [-38.2, 101.6], [-30.8, 15.6, 96], [MORADO, ROSA], 5.2], ['maestra', [-35.4, 106.6], [-28.4, 14.3, 101.2], [NARANJA, CREMA], 1.2], ['panadera', [-31.4, 101], [-23.8, 16, 96], [VERDE, ORO], 4.3],
   ['osezna', [-29.6, 107.6], [-22.4, 11.3, 103], [ROSA, CREMA], 0], ['globero', [-26.2, 102.2], [-16, 13.8, 97], [ORO, ROJO], 2.8],
 ];
 /** Las de los patios: el hilo sube de detrás de las casas. */

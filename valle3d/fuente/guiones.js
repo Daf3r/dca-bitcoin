@@ -23,7 +23,7 @@ export const MOMENTO_ANO = {
   'n1-cuelga': 'cuelga', 'n1-plaza': 'elotes', 'n1-pinata': 'pinata', 'n1-dulces': 'dulces', 'd-flores': 'difuntos', 'd-vuelven': 'difuntos', 'd-velitas': 'velitas', 'i12-iglesia': 'domingo',
   'tp-mangos': 'mangos', 'p17-hombros': 'padre', 'vi-telescopio': 'telescopio', 'vi-boda': 'boda', 'vi-globos': 'globos', 'vi-fotografo': 'fotografo', 'vi-cine': 'cine', 'vi-paletero': 'paletero',
   // Las fechas que solo tienen escena aquí llegan ya con el nombre de su momento (app/static/fechas-3d.js).
-  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'aniversario', 'cumple', 'luna', 'apagon', 'heroe', 'visten', 'vistiendose', 'concurso', 'palmas'].map((k) => [k, k])),
+  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'aniversario', 'cumple', 'luna', 'apagon', 'heroe', 'visten', 'vistiendose', 'concurso', 'palmas', 'cuentos'].map((k) => [k, k])),
 };
 /** Los turnos de un día cualquiera. Van después del ánimo del precio: si la semana se mueve, manda él. */
 export const DIARIO = { alba: 'amanece', amanece: 'amanece', manana: 'clases', mercado: 'mercado', tortillas: 'sombra', salida: 'sombra', siesta: 'siesta', tarde: 'trompo', vuelta: 'trompo', fresca: 'fresca' };
@@ -337,16 +337,6 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       },
       saca: () => [pieza('comal', comal, -30.8, PISO, 103.4, 0)],
       lleva: () => copas('cartero', 'abuela'),
-    }),
-    // Luna llena: la maestra lee, y los oseznos escuchan alrededor de las velitas.
-    cuentos: () => ({
-      luz: [-34, 2.4, 104.6, 7],
-      estan: {
-        maestra: [-34.0, 102.2, 0, (t) => ({ manos: [V.libroA, V.libroB], baja: 0.1 + 0.14 * sin(t * 0.6), gira: 0.35 * sin(t * 0.43), mece: 0.3 * sin(t * 0.8) })], osezna: [-37.0, 105.2, 1.0, (t) => ({ manos: [V.junta, V.junta], mece: 0.3 * sin(t), cielo: 0.12 })], osezno: [-31.0, 105.2, -1.0, (t) => ({ manos: [V.junta, V.junta], mece: 0.3 * sin(t + 2), cielo: 0.12 })],
-        abuela: [-37.6, 101.4, 0.6, brinda(0.4)], cartero: [-30.2, 101.4, -0.6, brinda(0)], panadera: [-28.4, 103.4, -0.9, brinda(0.7)],
-      },
-      saca: () => [pieza('velitas del cuento', () => velitas([[-35.6, 105.0], [-34.8, 105.5], [-34.0, 105.7], [-33.2, 105.5], [-32.4, 105.0]]), 0, PISO, 0)],
-      lleva: () => [lleva('maestra', 'libro', 1, M.libro, V.libroB), ...copas('abuela', 'cartero', 'panadera')],
     }),
     // ─────────────────────────────── Más fechas del año ───────────────────────────────
     // 3 de enero: el primer bloque. Tres cubos de luz encadenados en medio de la plaza.

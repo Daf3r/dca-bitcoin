@@ -65,7 +65,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **26. Doce uvas y doce campanadas** (hecha en el [466](campamentos/466-las-doce-uvas-y-las-manos.md)). La del 31 de diciembre, y es la única con prisa. La mesa ya existe. Faltan las uvas, la campana que da las doce y que todos coman una con cada golpe.
 - **27. El desfile con sus trajes** (hecha en el [581](campamentos/581-el-desfile-con-sus-trajes.md)). El 15 de septiembre con trajes típicos completos, cachiporristas y la antorcha pasando de mano en mano. Hoy desfilan con su ropa de siempre.
 - **28. Los farolitos de septiembre** (hecha en el [580](campamentos/580-la-noche-de-los-farolitos.md)). La noche del 7, como en Ahuachapán: el pueblo entero con farolitos de papel en puertas, ventanas y suelo, con la luz de los postes apagada.
-- **29. Noches de cuento**. La maestra ya cuenta cuentos con velas. Que cada noche sea uno distinto y se pueda leer. Y que el Cipitío, con su sombrerote, se asome detrás de la ceiba.
+- **29. Noches de cuento** (hecha en el [584](campamentos/584-noches-de-cuento.md)). La maestra ya cuenta cuentos con velas. Que cada noche sea uno distinto y se pueda leer. Y que el Cipitío, con su sombrerote, se asome detrás de la ceiba.
 - **30. Flores y palmas** (hecha en el [583](campamentos/583-flores-y-palmas.md)). En mayo, como en Panchimalco: palmas cargadas de flores de colores, en procesión desde la iglesia hasta el pie de la montaña.
 
 ### Por dentro
