@@ -415,11 +415,12 @@ function terminarPeriodo() {
   v?.restaurar();
   return v;
 }
-function abrirPeriodo({desde,hasta}, mes) {
+/** `vuelve` (592): a qué pieza de Gráficos se vuelve cuando no se salió de un mes de «Año por año». */
+export function abrirPeriodo({desde,hasta}, mes, vuelve = null) {
   document.dispatchEvent(new Event('libro:otro-periodo'));
-  const v = { mes, usuario:S.usuario, rol:S.rol, y:scrollY, restaurar:verComprasEntre(desde,hasta) };
+  const v = { mes, vuelve, usuario:S.usuario, rol:S.rol, y:scrollY, restaurar:verComprasEntre(desde,hasta) };
   visitaPeriodo = v;
-  volverPeriodo.textContent = mes ? '← Volver a Gráficos' : '← Volver a Constancia';
+  volverPeriodo.textContent = mes || vuelve ? '← Volver a Gráficos' : '← Volver a Constancia';
   volverPeriodo.hidden = false;
   irAPestana('movimientos',{desplazar:false});
   requestAnimationFrame(()=>{
@@ -435,9 +436,9 @@ document.addEventListener('libro:pestana', e=>{
 volverPeriodo.addEventListener('click',()=>{
   const v=terminarPeriodo();
   if (!v || v.usuario!==S.usuario || v.rol!==S.rol) return;
-  irAPestana(v.mes?'graficos':'resumen',{desplazar:false});
+  irAPestana(v.mes||v.vuelve?'graficos':'resumen',{desplazar:false});
   requestAnimationFrame(()=>{
-    const destino=v.mes ? $('anios').querySelector(`[data-periodo="${v.mes}"]`) ?? $('anios').querySelector('summary')
+    const destino=v.vuelve ? $(v.vuelve) : v.mes ? $('anios').querySelector(`[data-periodo="${v.mes}"]`) ?? $('anios').querySelector('summary')
       : $('sem-abrir').hidden ? $('semanas') : $('sem-abrir');
     const anio=destino?.closest('details');
     if (anio) anio.open=true;

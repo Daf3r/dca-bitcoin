@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import axe from 'axe-core';
-import { cuandoFue, giroDeHora, vueltaDelPrecio } from '../app/static/cuentas-vivas.js';
+import { cuandoFue, farolitos, giroDeHora, vueltaDelPrecio } from '../app/static/cuentas-vivas.js';
 import { pagina, servidor } from './segunda_base.mjs';
 
 const b = await chromium.launch();
@@ -11,7 +11,7 @@ const abre = async (s, opciones, prepara) => {
   const q = await pagina(b, s.url, opciones);
   await prepara?.(q.p);
   await q.abrir();
-  assert.equal(await q.p.evaluate(() => performance.getEntriesByType('resource').some((e) => /graficos-vivos|foto-luna|foto-reloj|precio\/horas/.test(e.name))), false, 'nada de esto se pide al abrir la app');
+  assert.equal(await q.p.evaluate(() => performance.getEntriesByType('resource').some((e) => /graficos-vivos|foto-luna|foto-reloj|farolito|precio\/horas/.test(e.name))), false, 'nada de esto se pide al abrir la app');
   await q.p.click('button[data-pestana="graficos"]');
   return q;
 };
@@ -167,7 +167,83 @@ async function reloj() {
   } finally { s.parar(); }
 }
 
+// ------------------------------------------------------------ 592 · los farolitos
+function cuentasDeFarolitos() {
+  const c = (id, fecha, precio, monto = 100, tipo = 'compra') => ({ id, fecha, precio, monto, sats: Math.round((monto / precio) * 1e8), tipo });
+  const r = (l) => l.map((x) => Math.round(x * 100) / 100);
+  // Una a una: el cambio es el del comprobante, las ventas no cuentan y la cuerda queda donde el precio es el mismo.
+  const v = farolitos([c(1, '2026-01-05', 50000), c(2, '2026-01-06', 100000), c(3, '2026-01-07', 200000), c(4, '2026-01-08', 90000, 50, 'venta')], 100000, 10);
+  assert.deepEqual([v.junta, v.compras, v.mas, v.menos, v.arriba, v.abajo, r(v.luces.map((l) => l.cambio)), r(v.luces.map((l) => l.alto)), r([v.cuerda])], ['', 3, 1, 1, 100, -50, [100, 0, -50], [1, 0.5, 0], [0.5]]);
+  // Todas arriba, todas abajo o todas igual: la cuerda se sigue viendo y nadie se sale.
+  for (const p of [40000, 60000, 50000]) { const w = farolitos([c(1, '2026-01-05', 50000), c(2, '2026-01-06', 50010)], p, 10); assert.ok(w.cuerda >= 0 && w.cuerda <= 1 && w.luces.every((l) => l.alto >= 0 && l.alto <= 1), String(p)); }
+  // Si no caben: por día, por semana (de lunes a domingo), por mes, por tres meses y por año; al precio promedio de lo que se juntó.
+  const diario = Array.from({ length: 800 }, (_, i) => c(i, new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(0, 10), 40000 + i * 50));
+  assert.deepEqual([800, 200, 30, 10, 3].map((tope) => { const w = farolitos(diario, 60000, tope); return [w.junta, w.luces.length, w.compras]; }), [['', 800, 800], ['una semana', 115, 800], ['un mes', 27, 800], ['tres meses', 9, 800], ['un año', 3, 800]]);
+  const [dos] = farolitos([c(1, '2026-01-05', 50000, 100), c(2, '2026-01-05', 100000, 300), c(3, '2026-01-06', 100000)], 100000, 2).luces;
+  assert.deepEqual([dos.ids, Math.round(dos.precio), dos.sats], [[1, 2], 80000, 500000]);
+}
+async function lago() {
+  const dice = (p, sel = '#farolitos') => p.innerText(sel).then((t) => t.replace(/\s+/g, ' '));
+  const mira = async (s, nombre, o, prueba) => {
+    const q = await abre(s, { diaReal: true, ...o });
+    await q.p.waitForSelector('#farolitos .fl-mando', { state: 'attached' });
+    await q.p.evaluate(() => document.querySelector('.fl-escena').scrollIntoView({ block: 'center' }));
+    await q.p.waitForSelector('#farolitos[data-visible][data-listo]');
+    await q.p.waitForTimeout(o.efectos ? 300 : 2000);
+    assert.equal(await quieta(q.p, '#farolitos'), o.efectos ? 0 : 2, 'solo titila la luz, y solo con todos los efectos');
+    // Hay farolitos encendidos en el lienzo, y ninguno se sale de la escena.
+    assert.ok(await q.p.evaluate(() => { const c = document.querySelector('.fl-escena canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 230 && d[i + 1] > 170 && d[i + 3] > 200) n++; return n; }) > 300, `se ven los farolitos: ${nombre}`);
+    await cabe(q.p, '#farolitos');
+    await prueba(q.p);
+    await q.foto(`farolitos-${nombre}`);
+    await q.cerrar();
+  };
+  const con = async (esc, ...casos) => { const s = await servidor(esc); try { await Promise.all(casos.map((c) => mira(s, ...c))); } finally { s.parar(); } };
+  await Promise.all([
+    con('anio', ['52-1920', { width: 1920, height: 1080 }, async (p) => {
+      assert.match(await dice(p), /\d+ de 52 compras valen hoy más que el día en que se hicieron Cada farolito es una compra\./);
+      // Con el teclado, del último hacia atrás; Intro abre su comprobante, que dice lo mismo.
+      await p.focus('.fl-mando');
+      await p.keyboard.press('ArrowLeft');
+      assert.deepEqual([await p.getAttribute('.fl-mando', 'aria-valuenow'), await p.getAttribute('.fl-mando', 'aria-valuemax')], ['51', '52']);
+      const texto = await dice(p, '#fl-lee');
+      assert.match(texto, /^\d+ \S+ 202\d · [\d,]+ sats a \$[\d,]+ · hoy ([+−][\d.]+%|vale lo mismo)$/);
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#d-comp[open]');
+      assert.ok((await dice(p, '#d-comp')).includes(texto.match(/[\d,]+ sats/)[0]), 'el comprobante es el de ese farolito');
+      await p.keyboard.press('Escape');
+    }], ['juntas-320', { width: 320, height: 640, config: { letra: 'muy-grande' }, efectos: 'ninguno', lector: true }, async (p) => {
+      assert.match(await dice(p), /Cada farolito junta las compras de un mes\./);
+      assert.doesNotMatch(await dice(p), /\b(tu|tus|compraste|hiciste)\b/i);
+      const c = await p.locator('.fl-mando').boundingBox();
+      await p.mouse.click(c.x + c.width * 0.7, c.y + c.height * 0.3);
+      assert.match(await dice(p, '#fl-lee'), /\d+ compras, [\d,]+ sats a \$[\d,]+ de promedio/);
+      const cuantas = Number((await dice(p, '#fl-lee')).match(/(\d+) compras/)[1]);
+      await p.click('#fl-abre');
+      // Movimientos se abre en esas compras y no en otras.
+      await p.waitForFunction(() => /\d/.test(document.querySelector('#l-res').innerText), null, { timeout: 8000 });
+      assert.equal(Number((await dice(p, '#l-res')).match(/\d+/)[0]), cuantas, 'las mismas compras que juntaba el farolito');
+      await p.click('#periodo-volver');
+      await p.waitForFunction(() => document.activeElement.id === 'fl-abre' && document.activeElement.checkVisibility(), null, { timeout: 8000 });
+    }]),
+    con('miles', ['5000-390', { width: 390, height: 844, tema: 'oscuro', efectos: 'esenciales' }, async (p) => {
+      assert.match(await dice(p), /de 5,000 compras[\s\S]*junta las compras de (tres meses|un año)/);
+    }]),
+    (async () => {
+      const s = await servidor('sinprecio');
+      try {
+        const q = await abre(s, { width: 390, diaReal: true });
+        await q.p.waitForSelector('#farolitos.viva-renglon');
+        assert.equal(await dice(q.p), 'Los farolitos del lago. Sin el precio de BTC no se sabe a qué altura va cada uno.');
+        await q.cerrar();
+      } finally { s.parar(); }
+    })(),
+  ]);
+}
+
 try {
-  await Promise.all([luna(), reloj()]);
-  console.log('Las tarjetas vivas de Gráficos: la luna del halving y el reloj del precio.');
+  cuentasDeFarolitos();
+  // Por tandas: todas las páginas a la vez tardan demasiado en abrir. `SOLO=lago` corre una.
+  for (const tanda of [[luna, reloj], [lago]]) await Promise.all(tanda.filter((f) => !process.env.SOLO || process.env.SOLO === f.name).map((f) => f()));
+  console.log('Las tarjetas vivas de Gráficos: la luna del halving, el reloj del precio y los farolitos del lago.');
 } finally { await b.close(); }
