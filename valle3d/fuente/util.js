@@ -1,6 +1,5 @@
 // Herramientas comunes: azar con semilla, ruido suave y un «modelador» que junta muchas piezas en una sola geometría.
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const semilla = (n) => () => {
   n = (Math.imul(n, 1664525) + 1013904223) >>> 0;
@@ -51,10 +50,20 @@ export function tabla(p) {
   };
 }
 
-const col = new T.Color();
 /** Color de un texto hexadecimal, ya en espacio lineal. */
 export const tinta = (c) => new T.Color(c);
 export const mezclaColor = (a, b, t) => '#' + new T.Color(a).lerp(new T.Color(b), t).getHexString();
+
+const tonos = new Map();
+/** Los colores se repiten: cada uno se convierte una vez. */
+function tono(c) {
+  let t = tonos.get(c);
+  if (!t) tonos.set(c, (t = new T.Color(c)));
+  return t;
+}
+const giro = new T.Matrix3();
+/** La matriz de lo que se pone en `donde`, dentro de `m`. */
+const puesta = (m, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, sx = s, sy = s, sz = s }) => m.clone().multiply(new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3(sx, sy, sz)));
 
 /** Cuánto se redondea todo lo que se modela. En un teléfono, menos (montar.js: `LIGERO`). */
 export const obra = { detalle: 1 };
@@ -70,9 +79,9 @@ export class Modelo {
     this.detalle = obra.detalle; // menos de 1 quita cortes a todo lo redondo
   }
   /** Todo lo que se ponga dentro de `f` queda movido, girado y a escala. */
-  en({ x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, sx = s, sy = s, sz = s }, f) {
+  en(donde, f) {
     const antes = this.m;
-    this.m = antes.clone().multiply(new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3(sx, sy, sz)));
+    this.m = puesta(antes, donde);
     f(this);
     this.m = antes;
     return this;
@@ -80,34 +89,40 @@ export class Modelo {
   redondo(n) {
     return Math.max(5, Math.round(n * this.detalle));
   }
+  /** (506) Escribe la pieza ya en su sitio, de una pasada: antes se copiaba la forma dos veces por pieza, y son miles al abrir. */
   pon(geo, color, donde = {}) {
-    let g = geo.index ? geo : geo.clone();
-    if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);
-    g = g.clone();
-    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
-    const n = g.attributes.position.count, p = g.attributes.position, c = new Float32Array(n * 3);
+    const { position: { array: P }, normal } = geo.attributes, N = normal.array, n = P.length / 3, c = new Float32Array(n * 3), p = new Float32Array(n * 3), l = new Float32Array(n * 3);
     if (color instanceof Float32Array) c.set(color);
     else if (typeof color === 'string') {
-      col.set(color);
-      for (let i = 0; i < n; i++) col.toArray(c, i * 3);
+      const { r, g, b } = tono(color);
+      for (let i = 0; i < c.length; i += 3) { c[i] = r; c[i + 1] = g; c[i + 2] = b; }
     } else if (Array.isArray(color)) {
-      g.computeBoundingBox();
-      const { min, max } = g.boundingBox, a = new T.Color(color[0]), b = new T.Color(color[1]);
-      for (let i = 0; i < n; i++) col.copy(a).lerp(b, (p.getY(i) - min.y) / (max.y - min.y || 1)).toArray(c, i * 3);
-    } else for (let i = 0; i < n; i++) col.set(color(p.getX(i), p.getY(i), p.getZ(i), i)).toArray(c, i * 3);
-    g.setAttribute('color', new T.BufferAttribute(c, 3));
-    const antes = this.m;
-    this.en(donde, () => {
-      g.applyMatrix4(this.m);
-      if (this.m.determinant() < 0) {
-        const ix = g.index.array;
-        for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]];
+      const a = tono(color[0]), b = tono(color[1]);
+      let abajo = Infinity, arriba = -Infinity;
+      for (let i = 1; i < P.length; i += 3) { if (P[i] < abajo) abajo = P[i]; if (P[i] > arriba) arriba = P[i]; }
+      const alto = arriba - abajo || 1;
+      for (let i = 0; i < c.length; i += 3) {
+        const t = (P[i + 1] - abajo) / alto;
+        c[i] = a.r + (b.r - a.r) * t; c[i + 1] = a.g + (b.g - a.g) * t; c[i + 2] = a.b + (b.b - a.b) * t;
       }
-    });
-    this.m = antes;
-    const h = new Float32Array(n).fill(this.hueso);
-    g.setAttribute('hueso', new T.BufferAttribute(h, 1));
-    g.morphAttributes = {};
+    } else for (let i = 0; i < n; i++) { const { r, g, b } = tono(color(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], i)); c[i * 3] = r; c[i * 3 + 1] = g; c[i * 3 + 2] = b; }
+    const m = puesta(this.m, donde), e = m.elements, k = giro.getNormalMatrix(m).elements;
+    for (let i = 0; i < p.length; i += 3) {
+      const x = P[i], y = P[i + 1], z = P[i + 2], nx = N[i], ny = N[i + 1], nz = N[i + 2];
+      p[i] = e[0] * x + e[4] * y + e[8] * z + e[12];
+      p[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+      p[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+      const a = k[0] * nx + k[3] * ny + k[6] * nz, b = k[1] * nx + k[4] * ny + k[7] * nz, d = k[2] * nx + k[5] * ny + k[8] * nz, u = 1 / (Math.sqrt(a * a + b * b + d * d) || 1);
+      l[i] = a * u; l[i + 1] = b * u; l[i + 2] = d * u;
+    }
+    const orden = geo.index ? geo.index.array.slice() : Uint32Array.from({ length: n }, (_, i) => i);
+    if (m.determinant() < 0) for (let i = 0; i < orden.length; i += 3) { const a = orden[i]; orden[i] = orden[i + 1]; orden[i + 1] = a; }
+    const g = new T.BufferGeometry();
+    g.setIndex(new T.BufferAttribute(orden, 1));
+    g.setAttribute('position', new T.BufferAttribute(p, 3));
+    g.setAttribute('normal', new T.BufferAttribute(l, 3));
+    g.setAttribute('color', new T.BufferAttribute(c, 3));
+    g.setAttribute('hueso', new T.BufferAttribute(new Float32Array(n).fill(this.hueso), 1));
     this.partes.push(g);
     return this;
   }
@@ -119,10 +134,10 @@ export class Modelo {
     return this.pon(bloque(w, h, d, o.r ?? Math.min(w, h, d) * 0.16), color, o);
   }
   cil(r0, r1, h, color, o = {}) {
-    return this.pon(new T.CylinderGeometry(r1, r0, h, this.redondo(o.n ?? 16), 1, o.abierto ?? false), color, o);
+    return this.pon(cilindro(r1, r0, h, this.redondo(o.n ?? 16), o.abierto ?? false), color, o);
   }
   esfera(r, color, o = {}) {
-    return this.pon(new T.SphereGeometry(r, this.redondo(o.n ?? 16), o.m ?? Math.max(4, Math.round((o.n ?? 16) * 0.66 * this.detalle))), color, o);
+    return this.pon(bola(r, this.redondo(o.n ?? 16), o.m ?? Math.max(4, Math.round((o.n ?? 16) * 0.66 * this.detalle))), color, o);
   }
   torno(puntos, color, o = {}) {
     return this.pon(new T.LatheGeometry(puntos.map(([x, y]) => new T.Vector2(x, y)), this.redondo(o.n ?? 24)), color, o);
@@ -144,7 +159,7 @@ export class Modelo {
         const R = typeof r === 'function' ? r(t) : r;
         if (R > 0.001) {
           c.getPointAt(t, q);
-          this.pon(new T.SphereGeometry(R, o.n ?? 8, 6), color, { x: q.x, y: q.y, z: q.z });
+          this.pon(bola(R, o.n ?? 8, 6), color, { x: q.x, y: q.y, z: q.z });
         }
       }
     }
@@ -155,18 +170,38 @@ export class Modelo {
     return this.pon(g, color, o);
   }
   geometria() {
-    const g = mergeGeometries(this.partes, false);
-    for (const p of this.partes) p.dispose();
+    const de = this.partes, junta = new T.BufferGeometry();
     this.partes = [];
-    return g;
+    let n = 0, m = 0;
+    for (const { attributes: a, index } of de) { n += a.position.count; m += index.count; }
+    for (const [k, cada] of [['position', 3], ['normal', 3], ['color', 3], ['hueso', 1]]) {
+      const todo = new Float32Array(n * cada);
+      let v = 0;
+      for (const { attributes: a } of de) { todo.set(a[k].array, v); v += a[k].array.length; }
+      junta.setAttribute(k, new T.BufferAttribute(todo, cada));
+    }
+    const orden = new (n > 65535 ? Uint32Array : Uint16Array)(m);
+    let v = 0, base = 0;
+    for (const { attributes: a, index: { array: x } } of de) {
+      for (let i = 0; i < x.length; i++) orden[v++] = x[i] + base;
+      base += a.position.count;
+    }
+    junta.setIndex(new T.BufferAttribute(orden, 1));
+    return junta;
   }
 }
 const guardadas = new Map();
-function caja(w, h, d) {
-  const k = `c${w},${h},${d}`;
-  if (!guardadas.has(k)) guardadas.set(k, new T.BoxGeometry(w, h, d));
-  return guardadas.get(k);
-}
+/** Una forma que se repite se hace una vez. */
+const guarda = (k, haz) => {
+  let g = guardadas.get(k);
+  if (!g) guardadas.set(k, (g = haz()));
+  return g;
+};
+/** Con el valle ya armado sobran: lo que llegue después las vuelve a hacer. */
+export const olvida = () => { guardadas.clear(); tonos.clear(); };
+const caja = (w, h, d) => guarda(`c${w},${h},${d}`, () => new T.BoxGeometry(w, h, d));
+const cilindro = (a, b, h, n, abierto) => guarda(`l${a},${b},${h},${n},${abierto}`, () => new T.CylinderGeometry(a, b, h, n, 1, abierto));
+const bola = (r, n, m) => guarda(`e${r},${n},${m}`, () => new T.SphereGeometry(r, n, m));
 function bloque(w, h, d, r) {
   const k = `b${w},${h},${d},${r}`;
   if (guardadas.has(k)) return guardadas.get(k);

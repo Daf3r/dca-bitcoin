@@ -31,7 +31,7 @@ import { MOMENTO, momentos } from './momentos.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
 import { calidad } from './osos.js';
 import { acompana, chispas, PIE, salida } from './pelicula.js';
-import { mezcla, Modelo, obra, paso, tope } from './util.js';
+import { mezcla, Modelo, obra, olvida, paso, tope } from './util.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
 import { visitas } from './visitas.js';
@@ -822,7 +822,7 @@ export async function montar(lienzo, op) {
     antes = 0;
     pide();
   };
-  let pausado = false;
+  let pausado = false, destruido = false;
   // (476) El modo foto: nadie se mueve, pero la cámara y la luz sí.
   let helado = false;
   document.addEventListener('visibilitychange', alVer);
@@ -852,10 +852,22 @@ export async function montar(lienzo, op) {
     r.render(e, cam);
     alPintar?.();
   } else {
-    // Se compila todo antes de enseñarlo: así el primer movimiento ya es fluido.
-    await r.compileAsync(e, cam).catch(() => {});
+    // (506) Primero la plaza: antes de enseñar el valle se prepara solo lo que se ve ahora. El resto (las visitas del claro, los trajes de otra hora,
+    // los cohetes, la nieve…) era casi la mitad de la espera: se prepara después, con el valle ya en pantalla, unas pocas cosas por cuadro.
+    const luego = [], prepara = (l) => r.compileAsync(/** @type {any} */ ({ traverse: (f) => l.forEach(f), traverseVisible() {} }), cam, e).catch(() => {}), ya = [];
+    e.traverseVisible((o) => { ya.push(o); });
+    const vistos = new Set(ya);
+    e.traverse((o) => { if (/** @type {any} */ (o).material && !vistos.has(o)) luego.push(o); });
+    await prepara(ya);
     pinta(performance.now());
+    const sigue = () => {
+      if (destruido || !luego.length) return;
+      if (viva) prepara(luego.splice(0, 5));
+      setTimeout(sigue, viva ? 60 : 1000);
+    };
+    setTimeout(sigue, 400);
   }
+  olvida();
   return {
     ponLetreros(lista) { ponLetreros(lista); espejo = 0; pide(); },
     /** Los que se ven: dónde está cada uno y cuál es de la lista (`i`). */
@@ -973,6 +985,7 @@ export async function montar(lienzo, op) {
     get ahorro() { return { ...fino?.cuenta, ...sombras?.cuenta }; },
     destruye() {
       viva = false;
+      destruido = true;
       fino?.cierra();
       sombras?.vacia();
       pausado = true;
