@@ -17,7 +17,7 @@ const C = 21, LLEGA = 2.7, CAMBIA = 16.95, REGRESA = [17.7, 20.6];
 const ELLA = [-34.2, 101.45];
 /** Quién compra, dónde espera, hasta dónde se acerca y de qué lado queda (-1, a la izquierda de quien mira). */
 const TRATOS = [
-  { q: 'maestra', de: [-40.9, 102.5], mira: 0.75, a: [-36.8, 101.45], lado: -1, que: 'tomates' },
+  { q: 'maestra', de: [-38.3, 99], mira: 0.75, a: [-36.8, 101.45], lado: -1, que: 'tomates' },
   { q: 'cartero', de: [-27.3, 103.1], mira: -0.75, a: [-31.6, 101.45], lado: 1, que: 'naranjas' },
   { q: 'osezna', de: [-39.6, 106.1], mira: 1.05, a: [-36.65, 101.7], lado: -1, que: 'guineos' },
 ];

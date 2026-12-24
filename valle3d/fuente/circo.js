@@ -134,7 +134,7 @@ export function circo() {
 
 // ── La gente ──
 const AU = 0.0355; // una centésima de oso, en metros
-const ARRIBA = { en: [41, 74, 10], dedos: [0.3, 1, 0.2], palma: [-0.6, 0, 0.8], polo: [48, 48, 0] }, ANCHO = { en: [46, 60, 8], dedos: [0.9, 0.5, 0.2], palma: [0, -0.4, 0.9], polo: [40, 46, -8] };
+const ARRIBA = { en: [41, 74, 10], dedos: [0.3, 1, 0.2], palma: [-0.6, 0, 0.8], polo: [48, 48, 0] }, ALTA = { ...ARRIBA, en: [36, 80, 10] }, ANCHO = { en: [46, 60, 8], dedos: [0.9, 0.5, 0.2], palma: [0, -0.4, 0.9], polo: [40, 46, -8] };
 /** Las patitas del malabar: suben y bajan con lo que cae. */
 const ATRAPA = (k) => ({ en: [24, 45 - 5 * k, 31], dedos: [0, 0.15, 1], palma: [0, 1, 0], polo: [42, 22, 4] });
 const BOLAS = [['#e8452f', CREMA], ['#2a9d9f', CREMA], ['#ffb52e', '#e2452f']];
@@ -187,12 +187,16 @@ export function delCirco({ pieza, lleva }) {
   };
   // La pelota: el osezno camina encima mientras ella rueda de un lado a otro. Ensayando se cae, se sacude y vuelve a subir.
   const SE_CAE = 15, encima = (t, funcion) => { if (funcion) return activo(t, 1, true); const c = ciclo(t, SE_CAE); return paso(1.2, 2.1, c) * (1 - paso(9.6, 10.4, c)); };
-  const rueda = (t, funcion) => 0.52 * sin(t * 1.3) * (funcion ? activo(t, 1, true) : entre(ciclo(t, SE_CAE), 1.8, 2.6, 8.8, 11.5));
+  const rueda = (t, funcion) => {
+    if (!funcion) return 0.52 * sin(t * 1.3) * entre(ciclo(t, SE_CAE), 1.8, 2.6, 8.8, 11.5);
+    const u = ciclo(t, VUELTA), solo = entre(u, TURNO + 0.2, TURNO + 1, 2 * TURNO - 1, 2 * TURNO), juntos = entre(u, 3 * TURNO + 0.2, 3 * TURNO + 1, VUELTA - 5, VUELTA - 4.2);
+    return 0.52 * sin(t * 1.3) * solo + (0.1 * sin(t * 1.3) - 0.51) * juntos; // con los tres a la vez, más a su lado: que no le ponga la patita encima al globero
+  };
   const equilibra = (funcion) => (t, s) => {
-    const k = encima(t, funcion), x = rueda(t, funcion), v = (rueda(t + 0.05, funcion) - rueda(t - 0.05, funcion)) / 0.1, sal = saludo(t, funcion), cae = funcion ? 0 : entre(ciclo(t, SE_CAE), 9.6, 10, 12, 12.6), salta = 4 * k * (1 - k), a = aplauden(t, funcion) * (1 - k), tiembla = funcion ? 1 : 1 + 1.6 * paso(6, 9.4, ciclo(t, SE_CAE));
+    const k = encima(t, funcion), alzada = funcion && ciclo(t, VUELTA) > 3 * TURNO ? 0.8 * k : 0, x = rueda(t, funcion), v = (rueda(t + 0.05, funcion) - rueda(t - 0.05, funcion)) / 0.1, sal = saludo(t, funcion), cae = funcion ? 0 : entre(ciclo(t, SE_CAE), 9.6, 10, 12, 12.6), salta = 4 * k * (1 - k), a = aplauden(t, funcion) * (1 - k), tiembla = funcion ? 1 : 1 + 1.6 * paso(6, 9.4, ciclo(t, SE_CAE));
     s.obj.position.set(mezcla(PELOTA[0] - 1.1, PELOTA[0] + x, k), mezcla(YP, YP + 2 * RB - 0.03, k) + 0.6 * salta, PELOTA[2] + 0.25 * (1 - k));
     s.obj.rotation.z = -0.1 * k * tiembla * sin(t * 1.3 + 0.6);
-    return { propio: true, anda: 0.55 * k * min(1, abs(v) * 1.6), zanco: -x * 1.15, manos: [0, 1].map((h) => ({ capas: [[V.reposa, 1], [V.junta, a * (0.5 + 0.5 * sin(t * 11))], [ANCHO, k], [ARRIBA, k * (0.5 + (0.5 * sin(t * 2.3 + h * PI) + 0.12 * (tiembla - 1) * sin(t * 6.1 + h * PI))) * 0.55], [h ? V.cruzada : ANCHO, sal], [V.boca, cae]] })), baja: 0.9 * sal + 0.35 * cae + 0.2 * k, mece: 0.5 * tiembla * sin(t * 2.3) * k + 1.2 * cae * sin(t * 9), gira: 0.3 * (1 - k) * (1 - sal) };
+    return { propio: true, anda: 0.55 * k * min(1, abs(v) * 1.6), zanco: -x * 1.15, manos: [0, 1].map((h) => ({ capas: [[V.reposa, 1], [V.junta, a * (0.5 + 0.5 * sin(t * 11))], [ANCHO, k], [ARRIBA, k * (0.5 + (0.5 * sin(t * 2.3 + h * PI) + 0.12 * (tiembla - 1) * sin(t * 6.1 + h * PI))) * 0.55], [ALTA, alzada], [h ? V.cruzada : ANCHO, sal], [V.boca, cae]] })), baja: 0.9 * sal + 0.35 * cae + 0.2 * k, mece: 0.5 * tiembla * sin(t * 2.3) * k + 1.2 * cae * sin(t * 9), gira: 0.3 * (1 - k) * (1 - sal) };
   };
   // El aro: da vueltas en la cintura de la osezna; cuando no le toca, descansa en el suelo, a sus pies.
   const gira = (t, funcion) => (funcion ? activo(t, 2, true) : entre(ciclo(t + 4, 19), 0.6, 1.6, 15.4, 16.4)), W = 6.4;

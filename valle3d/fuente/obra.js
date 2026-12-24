@@ -137,7 +137,15 @@ function gradas(m) {
   for (let i = 0; i < 4; i++) m.bloque(2.5 + i * 0.36, 0.19, 0.42, i % 2 ? '#e3d3ad' : '#d6c6a2', { y: -0.1 - i * 0.175, z: F + CEN.sale + 0.2 + i * 0.32, r: 0.05 }).caja(2.4 + i * 0.36, 0.9, 0.4, '#b9ae98', { y: -0.6 - i * 0.175, z: F + CEN.sale + 0.18 + i * 0.32 });
 }
 /** El andamio, con su tabla y su escalera, delante de `x`. */
-function andamio(m, { x, z, ancho, piso, lado }) {
+function andamio(m, { x, z, ancho, piso, lado, baja }) {
+  // Para pintar basta una tarima baja con sus dos gradas: desde más arriba se llega al techo y no a la pared.
+  if (baja) {
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { const X = x + a * (ancho / 2 - 0.1), Z = z + b * 0.38, y = tierra(X, Z) - 0.1; m.cil(0.075, 0.085, piso - y, MAD, { x: X, y: (piso + y) / 2, z: Z, n: 8 }); }
+    for (const b of [-0.38, 0.38]) m.cil(0.055, 0.055, ancho, MADC, { x, y: piso - 0.16, z: z + b, rz: PI / 2, n: 7 });
+    for (const b of [-0.36, 0, 0.36]) m.bloque(ancho + 0.2, 0.08, 0.33, b ? '#cf9558' : '#dba869', { x, y: piso, z: z + b, r: 0.02 });
+    for (const [i, k] of [[1, 0.66], [2, 0.33]]) { const X = x + lado * (ancho / 2 + 0.06 + i * 0.34), s = tierra(X, z) - 0.05, alto = (piso - s) * k; m.bloque(0.36, alto, 0.8, i % 2 ? '#c98d4e' : MADC, { x: X, y: s + alto / 2, z, r: 0.03 }); }
+    return;
+  }
   const lados = [[-ancho / 2, -0.45], [ancho / 2, -0.45], [-ancho / 2, 0.45], [ancho / 2, 0.45]];
   for (const [a, b] of lados) { const y = tierra(x + a, z + b); m.cil(0.075, 0.085, 4.4 - y - 0.2, MAD, { x: x + a, y: (4.2 + y) / 2, z: z + b, n: 8 }); }
   for (const y of [piso, 3.7]) for (const b of [-0.45, 0.45]) m.cil(0.06, 0.06, ancho + 0.5, MADC, { x, y: y - 0.1, z: z + b, rz: PI / 2, n: 7 });
@@ -153,7 +161,7 @@ function andamio(m, { x, z, ancho, piso, lado }) {
   });
 }
 /** Dónde está el andamio con `k` tardes hechas: del lado de quien coloca y, en la pintura, de un paño a otro. `lado`, el de su escalera. Nulo si no hace falta. */
-export const andamioDe = (k) => (k < 8 || k > 20 ? null : k < 18 ? { x: 2.9, z: F + 1.3, ancho: 3.1, piso: k < 11 ? 1.2 : 1.95, lado: 1 } : { x: [-4, 0.55, 4][k - 18], z: F + (k === 19 ? 1.95 : 1.3), ancho: k === 19 ? 2.3 : 1.9, piso: 1.95, lado: k === 18 ? -1 : 1 });
+export const andamioDe = (k) => (k < 8 || k > 20 ? null : k < 17 ? { x: 2.9, z: F + 1.3, ancho: 3.1, piso: k < 11 ? 1.2 : 1.95, lado: 1 } : { x: [-2.55, -5.25, -2.55, 0.33][k - 17], z: F + (k % 2 ? 2.52 : 1.9), ancho: 1.7, piso: 0.62, lado: -1, baja: true });
 /** El libro abierto de la fachada, en relieve. */
 function libro(m, y, z, s = 1) {
   m.en({ y, z, s }, () => {

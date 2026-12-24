@@ -16,7 +16,10 @@ export const MIRADOR_OBRA = { p: [-0.4, 14.6, 111], o: [-10.6, 2.3, 84.3], fov: 
 const ANIL = '#4f78c8', BLANCO = '#fffaf0', MAD = '#a9683a', MADC = '#d39a5b', LADRILLO = ['#c9774f', '#bf6b45', '#d1845c'], LOMOS = ['#e8573c', '#ffd05e', '#2f9ba0', '#f58db0', '#7fb552', '#8a5fd0'];
 const ciclo = (t, c) => t - floor(t / c) * c, entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u));
 /** La patita estirada hacia la pared, abajo y arriba; y la que sostiene un pincel por delante. */
-const PINTA = { en: [41, 34, 10], dedos: [1, 0.12, 0.2], palma: [0, -1, 0.1], polo: [40, 16, -10] }, PINTA_ALTO = { en: [39, 74, 9], dedos: [1, 0.12, 0.2], palma: [0, -1, 0.1], polo: [48, 46, -8] };
+/** La brocha contra la pared, con la patita a la altura `y`, para quien está girado `a` de cara a su lado: la patita va delante, donde se ve, y las cerdas llegan al muro. */
+const BROCHA = (a, y) => ({ en: [38 * cos(a) + 31 * sin(a), y, 38 * sin(a) - 31 * cos(a)], dedos: [0.15 * cos(a) + 0.99 * sin(a), 0.1, 0.15 * sin(a) - 0.99 * cos(a)], palma: [0, -1, 0.1], polo: [42, y * 0.75 - 9, -6] });
+/** Pintan frente a frente, cada uno a un lado de lo que pintan. */
+const CARTERO_PINTA = 1.5, GLOBERO_PINTA = 1.25, BROCHAS = [[BROCHA(CARTERO_PINTA, 31), BROCHA(CARTERO_PINTA, 63)], [BROCHA(GLOBERO_PINTA, 20), BROCHA(GLOBERO_PINTA, 43)]]; // el globero pinta lo de abajo, sin pasarse la patita por la cara
 /** Quien recibe de un osezno baja la patita hasta la suya. */
 const BAJITO = { en: [37, 30, 28], dedos: [0.8, -0.2, 0.55], palma: [0, 1, 0], polo: [38, 16, 0] };
 const PINCEL = { en: [11, 41, 33], dedos: [-0.35, -0.2, 0.9], palma: [-0.5, -0.8, 0], polo: [38, 30, 4] };
@@ -189,22 +192,24 @@ export function cuadrilla({ pieza, lleva, cosas, extra }) {
 
   /** Los días de pintura: arriba del andamio, desde el suelo, y los oseznos con sus macetas. */
   function pintan(k) {
-    const c = comun(), sube = andamioDe(k), tono = k === 17 ? '#e6d9c1' : k === 21 ? BLANCO : ANIL, desde = k === 19 ? 0.62 : 0;
-    const pinta = (f) => (t) => { const u = 0.5 + 0.5 * sin(t * 1.7 + f), moja = entre(ciclo(t + f, 13), 10, 10.7, 11.8, 12.6), a = u * (1 - moja); return { propio: true, manos: [V.reposa, { capas: [[PINTA, 1], [PINTA_ALTO, a], [V.junta, moja * 0.6]] }], cielo: 0.5 * a - 0.2 * (1 - a), gira: 0.42 * (1 - moja), baja: 0.4 * moja, mece: 0.25 * sin(t * 1.7 + f) }; };
+    const c = comun(), sube = andamioDe(k), tono = k === 17 ? '#e6d9c1' : k === 21 ? BLANCO : ANIL, alCentro = k % 2 && k < 21;
+    // `n`: 0, el cartero; 1, el globero, que lo hace al revés.
+    const pinta = (f, n) => (t) => { const u = 0.5 + 0.5 * sin(t * 1.7 + f), moja = entre(ciclo(t + f, 13), 10, 10.7, 11.8, 12.6), a = u * (1 - moja), m = [V.reposa, { capas: [[BROCHAS[n][0], 1], [BROCHAS[n][1], a], [V.junta, moja * 0.6]] }]; return { propio: true, manos: n ? m.reverse() : m, cielo: 0.3 * a - 0.25 * (1 - a), gira: (n ? -0.3 : 0.3) * (1 - moja), baja: 0.4 * moja, mece: 0.25 * sin(t * 1.7 + f) }; };
     const pincela = (f) => (t) => { const u = ciclo(t + f, 9), ve = entre(u, 5.6, 6.3, 7.9, 8.6); return { propio: true, manos: [V.reposa, { capas: [[PINCEL, 1], [V.junta, 0.35 * ve + 0.12 * sin(t * 3 + f) * (1 - ve) + 0.12]] }], baja: 0.7 * (1 - ve), cielo: 0.3 * ve, gira: (f ? -0.5 : 0.5) * ve, ladea: 0.12 * sin(t * 0.8 + f), mece: 0.2 * sin(t * 3 + f), brinca: ve > 0.9 && u > 7 && u < 7.6 ? (u - 7) / 0.6 : 0 }; };
     const revuelve = (t) => ({ propio: true, manos: [null, { capas: [[V.agarra, 1], [V.caja, 0.5 + 0.5 * sin(t * 2.1)]] }], baja: 0.45, mece: 0.35 * sin(t * 2.1), gira: 0.1 * sin(t * 0.6) });
-    const conQuien = k > 19 ? -1 : 1; // del lado donde no le tapa la cara al que pinta
-    const suyo = [-3.2, -1.95, -1.95, 1.95, 2.3][k - 17];
+    const enLaCubeta = k === 20 ? -4.3 : alCentro ? 5.1 : 4.3; // la panadera, donde no le tapa la cara al que pinta
+    const suyo = [2.55, -0.33, 2.55, 5.35, -0.6][k - 17]; // la brocha llega 1.45 más allá: a un paño de pared, no al hueco de una ventana
     return {
       estan: {
         ...c.estan,
-        cartero: sube ? en(sube.x - (k < 19 && k > 17 ? 0.2 : 0.4), sube.z, 1.18, pinta(0), sube.piso + 0.03, escalera(sube)) : en(-4.1, F + 1.5, 1.18, pinta(0)),
-        globero: en(suyo, F + 1.42 + desde, 1.18, pinta(2.2), k === 19 ? -0.36 : undefined),
-        osezna: en(-0.7, F + 4.7, 0.16, pincela(0)), osezno: en(1.9, F + 4.6, -0.2, pincela(4)),
-        panadera: en(4.3 * conQuien, F + 3.3, -0.12, revuelve),
+        ...(k === 20 && { maestra: en(8.4, F + 1.7, -0.42, conPlano) }),
+        cartero: sube ? en(sube.x, sube.z, CARTERO_PINTA, pinta(0, 0), sube.piso + 0.04, escalera(sube)) : en(-5.1, F + 1.9, CARTERO_PINTA, pinta(0, 0)),
+        globero: en(suyo, F + (alCentro ? 2.52 : 1.9), -GLOBERO_PINTA, pinta(2.2, 1)),
+        osezna: en(-0.7, F + 4.7, 0.16, pincela(0)), osezno: en(2.7, F + 4.6, -0.2, pincela(4)),
+        panadera: en(enLaCubeta, F + 3.3, -0.12, revuelve),
       },
-      saca: () => [...c.saca(), saca('maceta de la osezna', dePintar('#f58db0', -0.72), -0.55, F + 5.65, 0.1), saca('maceta del osezno', dePintar('#ffd05e', 0.72), 1.72, F + 5.55, -0.15), saca(`cubeta ${tono}`, cubeta(tono), 4.3 * conQuien + 0.28, F + 4.25)],
-      lleva: () => [...c.lleva(), lleva('cartero', `brocha ${tono}`, 1, brocha(tono), PINTA), lleva('globero', `brocha ${tono}`, 1, brocha(tono), PINTA), lleva('osezna', 'pincel', 1, pincel('#f58db0'), PINCEL), lleva('osezno', 'pincel', 1, pincel('#ffd05e'), PINCEL), lleva('panadera', `palo ${tono}`, 1, palo(tono), V.agarra)],
+      saca: () => [...c.saca(), saca('maceta de la osezna', dePintar('#f58db0', -0.72), -0.55, F + 5.65, 0.1), saca('maceta del osezno', dePintar('#ffd05e', 0.72), 2.52, F + 5.55, -0.15), saca(`cubeta ${tono}`, cubeta(tono), enLaCubeta + 0.28, F + 4.25)],
+      lleva: () => [...c.lleva(), lleva('cartero', `brocha ${tono}`, 1, brocha(tono), BROCHAS[0][0]), lleva('globero', `brocha ${tono}`, 0, brocha(tono), BROCHAS[1][0]), lleva('osezna', 'pincel', 1, pincel('#f58db0'), PINCEL), lleva('osezno', 'pincel', 1, pincel('#ffd05e'), PINCEL), lleva('panadera', `palo ${tono}`, 1, palo(tono), V.agarra)],
     };
   }
 
