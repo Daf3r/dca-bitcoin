@@ -150,7 +150,7 @@ function ilustrar(conservar = false) {
   }
   mostrar(opciones, paisaje);
   $('pu-fiestas').hidden = indice !== 0;
-  $('pu-retrato').hidden = indice !== 0 || !$('m-retrato').hidden;
+  $('pu-retrato').hidden = indice !== 0;
   $('pu-fiestas').textContent = acto ? `Hoy · ${acto.titulo}` : 'Almanaque del valle';
   const enfocado = document.activeElement?.id === 'pu-luces';
   delete paisaje.dataset.luces;

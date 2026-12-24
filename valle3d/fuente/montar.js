@@ -24,7 +24,6 @@ import { pueblo } from './pueblo.js';
 import { materialSuelo } from './suelo.js';
 import { carpa, sitioParada } from './parada.js';
 import { guardaSombras } from './sombras.js';
-import { TABLON, tablon } from './tablon.js';
 import { enElCable, ESTACION, teleferico } from './teleferico.js';
 import { temporada } from './temporada.js';
 import { AGUA, altura, camino, enCamino, enLargo, largos, mallaTerreno, PARADAS, rellanos } from './terreno.js';
@@ -90,8 +89,8 @@ export async function montar(lienzo, op) {
   const yo = osos.todos.find((s) => s.quien === 'tu'), compa = companero(yo), zzz = zetas();
   sinEspejo(nev, vah, hue, compa.grupo);
   e.add(rel0, nev, vah, hue, compa.grupo, zzz);
-  const vis = visitas(osos), tel = teleferico(), tab = tablon(op.laminas, () => pide()), epo = temporada(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
-  e.add(vis.grupo, tel, tab, epo.grupo);
+  const vis = visitas(osos), tel = teleferico(), epo = temporada(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
+  e.add(vis.grupo, tel, epo.grupo);
   op.alArmar?.({ e, osos, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
   sinEspejo(pue, osos.grupo, tel, ref.vidrio, ...veg.userData.menudo);
   const lago = agua(16, 16);
@@ -755,8 +754,8 @@ export async function montar(lienzo, op) {
     const [p, dx, dy] = ANCLAS[k];
     return enPantalla(p ?? tu.p, dx, dy);
   };
-  /** La caja que ocupa un sitio: la plaza, la laguna, el tablón o el claro de la visita. */
-  const [TBX, TBZ] = TABLON, CAJAS = { osos: [-1, 1].flatMap((s) => [0.4, 5.4].map((h) => rellanos.osos.clone().add(new T.Vector3(4.6 * s, h, 0)).toArray())), estacion: [-1, 1].flatMap((s) => [ESTACION.clone().add(new T.Vector3(4.6 * s, 0, 2)).toArray(), ESTACION.clone().add(new T.Vector3(2.4 * s, 7.4, 2)).toArray()]), tablon: [[TBX - 2.4, 0.3, TBZ], [TBX + 2.4, 0.3, TBZ], [TBX, 4.2, TBZ]], plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
+  /** La caja que ocupa un sitio: la plaza, la laguna o el claro de la visita. */
+  const CAJAS = { osos: [-1, 1].flatMap((s) => [0.4, 5.4].map((h) => rellanos.osos.clone().add(new T.Vector3(4.6 * s, h, 0)).toArray())), estacion: [-1, 1].flatMap((s) => [ESTACION.clone().add(new T.Vector3(4.6 * s, 0, 2)).toArray(), ESTACION.clone().add(new T.Vector3(2.4 * s, 7.4, 2)).toArray()]), plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
   /** La caja de un oso en la pantalla, esté donde esté. */
   const cajaDe = (s) => { const p = s.obj.position, m = s.alto; return [...enPantalla(p, -m * 0.4, m), ...enPantalla(p, m * 0.4, 0)]; };
   const caja = (k) => {

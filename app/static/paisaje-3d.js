@@ -125,10 +125,7 @@ function botones() {
   const plaza = $('m-pueblo'), [x0, y0, x1, y1] = valle.caja('plaza');
   plaza.hidden = x1 < 60;
   caja(plaza, [Math.max(0, x0), y0, Math.min(W, x1), Math.min(H, y1)]);
-  // El tablón y la visita del claro se ven modelados: sus botones son solo la zona de toque.
-  const tablon = $('m-retrato'), t = valle.caja('tablon');
-  tablon.hidden = t[2] < 40 || t[0] > W - 40;
-  caja(tablon, t);
+  // La visita del claro se ve modelada: su botón es solo la zona de toque.
   caja($('m-fauna'), valle.caja('visita'));
   letrero(W, H);
   ladoEtapa();
@@ -187,7 +184,7 @@ async function encender() {
     const v = await montar(lienzo, {
       hilo: hiloDelDetalle, nivel: calidad.nivel, alAjustar: calidad.alAjustar,
       caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: hora(), altitud: alt, parada, campos: esc.campos.length,
-      marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), semanas: listaDeFaroles(), companero: companero(), dia: hoyDelValle(), doce: desdeLasDoce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
+      marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), semanas: listaDeFaroles(), companero: companero(), dia: hoyDelValle(), doce: desdeLasDoce, alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
     });

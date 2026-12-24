@@ -787,14 +787,13 @@ $('dr-fondos').addEventListener('click',e=>{
   const luz=luces.querySelector('[aria-pressed="true"]')?.value;
   verFondos(e.currentTarget,({'6':0,'12':1,'17.6':2,'22':4})[luz] ?? 2,diaRecuerdo.value);
 });
-$('m-retrato').addEventListener('click', abrirRetratos);
 $('pu-retrato').addEventListener('click', abrirRetratos);
 prepararIncursion($('montana'), $('retratos-incursion'), () => {
   retratos.close();
   if ($('d-pueblo').open) $('d-pueblo').close();
   irAPestana('resumen');
   window.scrollTo({top:0,behavior:'instant'});
-  ($('m-retrato').hidden ? $('s-ocultar') : $('m-retrato')).focus({preventScroll:true});
+  $('s-ocultar').focus({preventScroll:true});
 }, planoDeOrillas($('montana')));
 
 // 180 · La impresión parte siempre de una copia sin nombres ni cantidades.

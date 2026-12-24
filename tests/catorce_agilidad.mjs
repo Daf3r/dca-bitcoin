@@ -44,7 +44,7 @@ try {
   await p.evaluate(()=>{window.tipos=[...document.fonts].filter(f=>/^(Bricolage|Fraunces)$/.test(f.family));});
   const cssInicial=await p.evaluate(()=>[...document.getElementById('estilos-inicio').sheet.cssRules]
     .filter(r=>!r.selectorText?.includes('data-espera3d')) // (499) la foto mientras llega el 3D sí va con lo primero
-    .map(r=>r.cssText).join(' ').match(/#pv-postal|#vv-accion|\.pt-astilla|#m-retrato|insignias\.svg/g));
+    .map(r=>r.cssText).join(' ').match(/#pv-postal|#vv-accion|\.pt-astilla|insignias\.svg/g));
   const medirMeta=()=>p.locator('#prox button').evaluate(b=>({
     alto:b.getBoundingClientRect().height, estilo:getComputedStyle(b).display,
     rueda:getComputedStyle(b,'::before').content, letra:getComputedStyle(b).fontSize,

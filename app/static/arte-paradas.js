@@ -53,7 +53,7 @@ export function ponerPoste(b,parada,{host,W,H,p,yo,k,by,placa,camino,L,l,tren,pa
   const cajas=[[yo.x-24*k,yo.y-43*k,yo.x+24*k,yo.y+8*k]];
   // El último punto del cordel también debe respetar el nombre.
   if (placa) cajas.push([placa.x-6,placa.y-4,placa.x+placa.w+6,placa.y+placa.h+4]);
-  const reserva='.cima,.saldo,.m-bandera,#m-agua,#m-retrato,#m-fauna,#m-pueblo,#m-etiquetas text,#m-etiquetas rect,#m-eco .eco-anillo,#m-campos .campo-ico,#m-campos .banderin';
+  const reserva='.cima,.saldo,.m-bandera,#m-agua,#m-fauna,#m-pueblo,#m-etiquetas text,#m-etiquetas rect,#m-eco .eco-anillo,#m-campos .campo-ico,#m-campos .banderin';
   for (const el of escena.querySelectorAll(reserva)) {
     const r=el.getBoundingClientRect();
     if (!r.width || !r.height) continue;

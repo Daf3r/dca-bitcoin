@@ -28,7 +28,6 @@ valle: `x` crece hacia el árbol de Navidad, `z` crece hacia quien mira; la plaz
 | El paseo del perro, del gato y de la venada con su cría | `mascotas.js` |
 | Dónde se pone cada animal, el claro y la plaza | `visitas.js`: `SITIO`, `PLAZA`, `CLAROS`, `RAMA` |
 | El teleférico | `teleferico.js`: `ABAJO`, `ARRIBA`, `APOYOS`; el viaje, al final (`ESPERA`, `VIAJE`) |
-| El tablón de las estampas | `tablon.js` |
 | Qué datos llegan de la app | `app/static/paisaje-3d.js: delDia` |
 
 **Añadir un momento**: 1) una función en `GUION` con `estan: { quien: [x, z, giro, (t) => gesto] }`, y si hace falta `saca`, `lleva`, `luz`, `fuera`,
@@ -127,10 +126,6 @@ suyo. Dura cuatro segundos. No insiste hasta que el ratón pase por otro. En el 
 - **Cuándo**: cuando lo dice el director del valle (`data-mueve` o `data-mueve2` = `teleferico`: de 10:00 a 13:00 y, en pantallas anchas, casi todo el día). Fuera de esa hora termina el viaje y espera abajo.
 - **Qué pasa**: dos cabinas a la vez; mientras la roja sube con tres ositos, la amarilla baja con uno. Esperan 7 s y viajan 34 s. Se mecen un poco al andar.
 - *Se puede mejorar*: que un osito se baje y suba otro; que saluden al cruzarse; la polea que gire.
-
-## El tablón de las estampas · `tablon.js`
-- **Dónde**: a la salida del pueblo, junto al arranque del sendero. Lleva las dos estampas de la app y se toca para verlas de cuerpo entero (`#m-retrato`).
-- *Se puede mejorar*: un farolito para la noche; un aviso clavado en los días de fiesta.
 
 ## La Navidad (1 de diciembre al 6 de enero)
 Toda la época: el árbol con su estrella, luces en casas, sendero y pinos, el portal con María, José, el Niño y el buey, coronas, flores de

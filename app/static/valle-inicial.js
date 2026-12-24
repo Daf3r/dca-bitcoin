@@ -53,7 +53,7 @@ export function opcionesValle({ techo, pie }, inicio, plantar, traje, datos = S)
 
 let anticipo;
 const habilitar = permitir => {
-  for (const id of ['m-parada', 'm-banderas', 'm-agua', 'm-pueblo', 'm-retrato', 'm-fauna']) $(id).inert = !permitir;
+  for (const id of ['m-parada', 'm-banderas', 'm-agua', 'm-pueblo', 'm-fauna']) $(id).inert = !permitir;
 };
 
 export function adelantarValle(yo, compras, detalles) {

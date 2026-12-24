@@ -21,30 +21,16 @@ try {
     });
     const antes = await medirValle();
     assert.ok(antes.sendero?.startsWith('M') && antes.banderas>0 && antes.saldo);
-    const tablero=p.locator('#m-retrato');
+    // El tablón de la plaza se quitó: las estampas se abren desde «El pueblo» y desde Historia.
+    const estampas=async()=>{ await p.click('#m-pueblo'); await p.click('#pu-retrato'); };
+    assert.equal(await p.locator('#m-retrato').count(),0);
     assert.deepEqual(cargas,[]);
     if (width!==320) {
-      assert.equal(await tablero.isVisible(),true);
-      const libre=await tablero.evaluate(e=>{
-        const r=e.getBoundingClientRect();
-        return ['#m-pueblo','#m-agua','#m-fauna','.m-bandera'].every(sel=>[...document.querySelectorAll(sel)].every(b=>{
-          const t=b.getBoundingClientRect();
-          return r.left>=t.right||r.right<=t.left||r.top>=t.bottom||r.bottom<=t.top;
-        }));
-      });
-      assert.ok(libre,'toques independientes');
-      const separado=await tablero.evaluate(e=>{
-        const r=e.getBoundingClientRect();
-        return [...document.querySelectorAll('#montana .v-pueblo .v-techo-l')].every(tejas=>{
-          const t=tejas.getBoundingClientRect();
-          return r.left>=t.right||r.right<=t.left||r.bottom+1<=t.top;
-        });
-      });
-      assert.ok(separado,'los postes del cartel no descansan encima de una casa');
-      await tablero.click();
+      await estampas();
       assert.deepEqual(orillas,[], 'el valle habitual y las estampas no descargan los edificios');
       await p.click('#retratos-incursion');
       await p.waitForSelector('#montana[data-incursion] .in-castillo');
+      assert.equal(await p.locator('dialog[open]').count(),0);
       await p.waitForFunction(()=>['.in-castillo','.in-torre','.in-cosmos'].every(sel=>
         document.querySelector('#montana '+sel+' use')?.getBBox().width>100));
       assert.equal(orillas.length,1,'el cielo y las dos orillas comparten una sola descarga');
@@ -52,7 +38,7 @@ try {
       assert.equal(await p.locator('#montana .in-torre').count(),1);
       assert.deepEqual(await medirValle(),antes);
       await foto('incursion-'+width);
-      await tablero.click();
+      await estampas();
       assert.equal(await p.locator('#d-retrato figure:visible').count(),2);
       assert.equal(await p.locator('#d-retrato button#retratos-incursion').getAttribute('aria-pressed'),'true');
       await p.click('#retratos-incursion');

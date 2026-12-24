@@ -4,33 +4,14 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {servidor,pagina} from './segunda_base.mjs';
 
-// Distancia en pantalla al trazo que ve el usuario. En escritorio el
-// tablón está a la derecha de la calle. En vertical queda sobre las tejas.
-async function revisarTablon(p){
-  const cartel=p.locator('#m-retrato');
-  assert.ok(await cartel.isVisible(),'conservar el tablón en la loma');
-  const espacio=await cartel.evaluate(el=>{
-    const r=el.getBoundingClientRect(),s=document.querySelector('#m-sendero');
-    const libre=[...document.querySelectorAll('#montana .v-pueblo .v-techo-l')].every(teja=>{
-      const t=teja.getBoundingClientRect();
-      return r.left>=t.right||r.right<=t.left||r.bottom+1<=t.top;
-    });
-    const m=s.getScreenCTM(),total=s.getTotalLength();
-    let distancia=Infinity;
-    for(let i=0;i<=total;i+=2){
-      const punto=s.getPointAtLength(i);
-      const {x,y}=new DOMPoint(punto.x,punto.y).matrixTransform(m);
-      distancia=Math.min(distancia,Math.hypot(Math.max(0,r.left-x,x-r.right),Math.max(0,r.top-y,y-r.bottom)));
-    }
-    const fauna=document.querySelector('#m-fauna').getBoundingClientRect();
-    const agua=document.querySelector('#m-agua').getBoundingClientRect();
-    const aparte=(a,b)=>a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom;
-    const accesos=aparte(r,fauna)&&aparte(r,agua)&&aparte(fauna,agua);
-    return {libre,distancia,accesos,ancho:r.width,alto:r.height};
+// La plaza, el lago y la visita se tocan por separado, y el tablón que tapaba al cartero ya no está.
+async function revisarAccesos(p){
+  assert.equal(await p.locator('#m-retrato').count(),0);
+  const aparte=await p.evaluate(()=>{
+    const [a,z]=['#m-fauna','#m-agua'].map(sel=>document.querySelector(sel).getBoundingClientRect());
+    return a.right<=z.left||a.left>=z.right||a.bottom<=z.top||a.top>=z.bottom;
   });
-  assert.ok(espacio.libre&&espacio.distancia>=16,'el tablón deja libres las tejas y el sendero');
-  assert.ok(espacio.accesos,'tres zonas de toque independientes junto al lago');
-  assert.ok(espacio.ancho>=68&&espacio.alto>=48,'espacio para tocar el tablón');
+  assert.ok(aparte,'dos zonas de toque independientes junto al lago');
 }
 
 const s=await servidor('portafolio'),b=await chromium.launch();
@@ -102,7 +83,7 @@ try{
       assert.ok(terraza.farol>0,`${width} px · margen del farol bajo la terraza ${terraza.farol}`);
       assert.ok(terraza.chimenea>0,`${width} px · chimenea bajo la terraza ${terraza.chimenea}`);
       assert.ok(terraza.desfase<.2,`${width} px · sombra al pie de las puertas ${terraza.desfase}`);
-      if(width!==320)await revisarTablon(p);
+      if(width!==320)await revisarAccesos(p);
       if(pc){
         const aire=await p.locator('#montana').evaluate(g=>{
           const copa=g.querySelector('.v-arbol .v-ar-copa').getBoundingClientRect();
@@ -168,7 +149,7 @@ try{
     try{
       await abrir('/?motor=svg');
       await p.waitForSelector('#montana .v-chimenea');
-      await revisarTablon(p);
+      await revisarAccesos(p);
     }finally{await cerrar()}
   }
 }finally{await b.close();s.parar();}

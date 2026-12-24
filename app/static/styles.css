@@ -11706,12 +11706,6 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 
 .lamina-polar { background: #527c9c url("/observatorio-polar-mini.webp") center / cover; }
 .lamina-pardo { background: #185c53 url("/latveria-mini.webp") center / cover; }
-#m-retrato { position:absolute; min-height:48px; cursor:pointer; padding:0; border:0; background:none; touch-action:manipulation; }
-#m-retrato > svg { width:100%; display:block; }
-#m-retrato i { position:absolute; top:29%; left:12%; width:33%; aspect-ratio:1; box-shadow:0 0 0 1px #573521,0 0 0 2px #ffc66b; }
-#m-retrato i + i { left:55%; }
-#m-retrato:focus-visible { outline:3px solid var(--naranja); box-shadow:0 0 0 5px #102c32; border-radius:8px; }
-html:is([data-tv],[data-reposo],[data-tv-duerme],[data-discreto]) #m-retrato { display:none; }
 
 #d-retrato {
   --oro-retrato:#ffda8b; --filo-retrato:#ba9758;
@@ -14517,7 +14511,7 @@ html[data-tresd] .valle-3d { opacity: 1; }
 html[data-tresd] #montana > *, html[data-tresd] #m-laguna { visibility: hidden; }
 html[data-tresd] :is(#montana, #m-laguna) * { animation-play-state: paused !important; }
 /* El tablón y la visita del claro están modelados: aquí solo queda su botón, transparente. */
-html[data-tresd] #m-agua, html[data-tresd] :is(#m-retrato, #m-fauna) > *, html[data-tresd] #m-fauna::after { display: none; }
+html[data-tresd] #m-agua, html[data-tresd] #m-fauna > *, html[data-tresd] #m-fauna::after { display: none; }
 .v3-rotulos { pointer-events: none; overflow: hidden; }
 .v3-rotulos > * { position: absolute; left: 0; top: 0; white-space: nowrap; }
 .v3-rotulos b { font: 700 1.125rem/1 var(--serif); color: #fff8e8; text-shadow: var(--v3-filo); }
@@ -14550,7 +14544,7 @@ html[data-tresd] #m-parada b small { font: 650 0.75em/1 var(--sans); color: #fff
 .v3-farol { display: grid; gap: 0.2em; justify-items: center; pointer-events: none; z-index: 2; }
 .v3-farol small { font-size: 0.8125rem; font-weight: 600; color: #6b5146; }
 /* (510) Mientras la cámara acompaña a «Tú» solo quedan el valle y el saldo, con una sombra suave detrás para que se lea sobre la nieve o el bosque. */
-html[data-paseo] :is(#escena-botones, .m-bandera, #m-parada, #m-pueblo, #m-retrato, #m-fauna, .saldo > :not(.saldo-cab, .saldo-v)) { visibility: hidden; }
+html[data-paseo] :is(#escena-botones, .m-bandera, #m-parada, #m-pueblo, #m-fauna, .saldo > :not(.saldo-cab, .saldo-v)) { visibility: hidden; }
 
 /* (513) El recibo sale de la caja: descansa sobre la barra. El papel se mide a su tamaño de lectura y sale a la mitad, que es lo que cabe en la ranura. */
 .re-caja { --re: min(20rem, 82vw); position: fixed; z-index: 35; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 6.2rem); width: var(--re); aspect-ratio: 720 / 464; opacity: 0; transform: translate(-50%, 0); pointer-events: none; }
@@ -14715,7 +14709,7 @@ html[data-espera3d][data-cielo="noche"] #montana { background-image: url("foto-e
   html[data-espera3d][data-cielo="noche"] #montana { background-image: url("foto-espera-noche.webp"); }
 }
 html[data-espera3d] #montana:empty::before, html[data-espera3d] #montana:empty::after { content: none; }
-html[data-espera3d]:not([data-tresd]) :is(#montana > *, .m-bandera, #m-parada, #m-pueblo, #m-retrato, #m-fauna, #m-laguna, #m-agua, #am-prado) { visibility: hidden; }
+html[data-espera3d]:not([data-tresd]) :is(#montana > *, .m-bandera, #m-parada, #m-pueblo, #m-fauna, #m-laguna, #m-agua, #am-prado) { visibility: hidden; }
 html[data-espera3d]:not([data-tresd]) #montana * { animation: none !important; }
 /* En 3D, el valle llega hasta el borde de la pantalla y la barra flota sobre el prado. */
 @media (min-height: 560px) {
