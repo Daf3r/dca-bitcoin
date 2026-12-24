@@ -58,7 +58,7 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 | 11 | La cámara y los paseos | 43 La maqueta que giras · 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
 | 14 | Las fiestas que faltan | 27 El desfile con sus trajes · 28 Los farolitos de septiembre · 29 Noches de cuento · 30 Flores y palmas · 35 El cine proyecta tu película · 36 Concurso de piscuchas | La 30 es de mayo; la 27 y la 28, de septiembre |
 | 15 | Gráficos y Resumen | 78 Los farolitos del lago · 79 El reloj del precio · 80 La luna del halving · 83 La mesa del guía | Antes de la 83, mirar si aún hace falta con el Resumen nuevo |
-| 16 | Jugar y compartir | 42 ¿Dónde está el gato? · 46 Pesca en la laguna · 47 La rockola del pueblo · 23 Un clip para tus historias · 24 La foto del día · 25 Postales que respiran · 48 Stickers del pueblo |  |
+| 16 | Jugar y compartir | 42 ¿Dónde está el gato? · 46 Pesca en la laguna · 47 La rockola del pueblo · 23 Un clip para tus historias · 24 La foto del día · 25 Postales que respiran · 48 Stickers del pueblo · y los animales, sueltos | Los animales los pidió el dueño aparte: ver «Los animales, sueltos», debajo de la tabla |
 
 **El lote 8, La orilla.** Lo decidió el dueño el 24 dic 2026: va antes de «El cielo y las estaciones» y en su propio lote. Las paradas pasan a ser un paseo junto al lago: 36 lugares en
 seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí sí se nota una compra pequeña.
@@ -76,28 +76,40 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
   encajan en el paseo.
 - **El peso**: hasta 320 llamadas de dibujo. En Navidad la página midió 319, sin gorro ni sombra en los osos de los lugares vecinos.
 
+**Los animales, sueltos (lote 16, campamentos 610 a 614).** Lo pidió el dueño el 24 dic 2026: «veo los animales como estáticos […] los pájaros giran en el mismo lugar, sería bueno darle más libertad en la app». Tiene
+razón: de las visitas del claro (`visitas.js: SITIO`) solo la venada con su cría llega andando, y en la plaza solo pasean el perro y el gato. Los pericos dan vueltas en una elipse sobre el claro
+(`animales.js: bandada`), los demás hacen su gesto en un punto fijo, y al cambiar de visita uno se encoge y el otro crece.
+- **Primero se piensa** (también lo pidió él): una tabla con cada animal, de dónde llega, por dónde anda, dónde se para, cómo se va y con quién podría cruzarse. Después se hace.
+- **Las aves cruzan el valle**: los pericos llegan volando, van de la milpa a la ceiba y a la laguna, se posan un rato y se van; el torogoz y los zanates cambian de rama.
+- **Los de tierra caminan**: el conejo, la ardilla, la gallina, el cusuco y la rana salen del monte, andan, se paran a comer y se vuelven a meter. En la plaza, el gallo y el garrobo también se mueven.
+- **De flor en flor**: el colibrí, la mariposa y la abeja recorren el prado, no una sola mata.
+- **Nadie aparece ni desaparece encogiéndose**: se entra y se sale por el monte o por el cielo.
+- **Lo que se respeta**: todo sale del reloj; una visita a la vez; nadie atraviesa osos, casas ni otro animal; el botón del cuaderno sigue al animal; con «esenciales» y «ninguno», lo de siempre; y se revisa
+  en tiras y con `movimiento.mjs`, igual que los osos. Va en un archivo propio, con lo mínimo en `visitas.js`, `mascotas.js` y `animales.js`.
+
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
-**de uno en uno, con tres o cuatro trabajando a la vez**. Ya en `main`: 9 y 13. En marcha: 8 y 12. Después, en este orden: 14; y 15, 10, 11 y 16, cuando entre el 8.
+**con cuatro sesiones trabajando siempre** (lo pidió así ese día): en cuanto una entrega y solo espera su turno, se abre la siguiente. En marcha: 8, 14, 15 y 16; el 9 y el 13 ya están en `main`, y el
+12 (PR 253) ya entregó. El 14 partió de la rama del 13, por el motor de movimiento, y el 15 de la del 8, por lo que mudó a Gráficos. Una sesión que solo espera su turno o un detalle del CI no cuenta entre las cuatro. Faltan por abrir el 10 y el 11. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
 
 | Lote | Rama | Campamentos | Con quién roza |
 |---|---|---|---|
 | 8 | `claude/lote-8-la-orilla` | 516 a 529 | Con todos los del lago: es suya la otra orilla |
-| 9 | `claude/lote-9-cielo-y-estaciones` | 530 a 539 | 8 (suelo y agua) y 15 (la luna) |
-| 13 | `claude/lote-13-pasa-algo-en-el-pueblo` | 540 a 549 | 8 (tren y prado) y 14 (la plaza) |
 | 10 | `claude/lote-10-lugares-nuevos` | 550 a 559 | 8: el faro (64 y 82) y la otra orilla (56) |
 | 11 | `claude/lote-11-camara-y-paseos` | 560 a 569 | 8 (el viaje de la cámara y el globo) y 16 (el gato) |
 | 12 | `claude/lote-12-tu-casa-y-la-familia` | 570 a 579 | 14 (la maestra) y 16 (el cuaderno) |
 | 14 | `claude/lote-14-fiestas-que-faltan` | 580 a 589 | 13 (la plaza) y 9 (la noche sin postes) |
 | 15 | `claude/lote-15-graficos-y-resumen` | 590 a 599 | 8 (lo que muda a Gráficos y Resumen) y 9 (la luna) |
-| 16 | `claude/lote-16-jugar-y-compartir` | 600 a 609 | 8 (la pesca) y 11 (el gato) |
+| 16 | `claude/lote-16-jugar-y-compartir` | 600 a 614 | 8 (la pesca) y 11 (el gato) |
 
-- **Las demás sesiones no abren otra.** Cada lote parte de `main`, que ya tiene el 7, y no toca la rama de otro.
+- **Las demás sesiones no abren otra.** Cada lote parte de la rama del 7, o de `main` si el 7 ya entró, y no toca la rama de otro.
 - **Para chocar poco**: lo nuevo va en archivos propios y en los compartidos (`montar.js`, `paisaje-3d.js`, `terreno.js`, `agua.js`, `styles.css`, `index.html`, `app.js`) queda solo la línea que lo llama.
   En esta página cada lote cambia solo su renglón y añade el suyo en «Qué quedó listo». Si dos lotes necesitan lo mismo, se escriben y lo hace uno.
-- **A `main` se entra de uno en uno.** Con el lote listo y el CI de su PR en verde, la sesión le pide turno a la del lote 7, que lleva la fila por orden de llegada. Con el turno: trae `main`, recompila
-  `valle-3d.js` (es generado: un conflicto ahí nunca se resuelve a mano), pone su entrada de `CAMBIOS` arriba con un `id` mayor que el último, renumera su migración si otro lote usó ese número, sube,
-  espera el CI en verde, mezcla con commit de mezcla y avisa que terminó. Con el CI en rojo no entra nada.
+- **Los PR los lleva la sesión que organiza**, no la del lote (lo aclaró el dueño). El lote termina así: trae `main`, recompila `valle-3d.js` (es generado: un conflicto ahí nunca se resuelve a mano), pone su
+  entrada de `CAMBIOS` arriba con un `id` mayor que el último, sube todo con sus pruebas locales en verde y avisa con un resumen. La que organiza abre el PR, sigue su CI, arregla lo que salga o se lo
+  pasa al lote si es suyo, y lo mezcla con commit de mezcla. **A `main` se entra de uno en uno**, y con el CI en rojo no entra nada. Cuando el lote ya está en `main`, y no antes, archiva su sesión.
+- **Todo lo 3D, bien colocado, o no entra.** El dueño, el 24 dic 2026: «todo el modelaje o cosas 3d debe quedar de buena forma no deben quedar como osos encima o raros, etc. el movimiento de las manos acorde».
+  El lote dice qué escenas miró y en qué momentos, y la que organiza las mira por tiras, de principio a fin, antes de mezclar.
 - **Lo que quede por afinar no detiene el lote**: se apunta aquí debajo, en «Por afinar», y el dueño lo verá en una sesión aparte. Un fallo de verdad (algo roto, un dato mal, una prueba en rojo) sí se arregla antes.
 
 **Por afinar**:
