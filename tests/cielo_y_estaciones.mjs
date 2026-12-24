@@ -21,6 +21,10 @@ assert.ok(entre('11-01', '12-31').every((v, i, l) => !i || v > l[i - 1]), 'de no
 assert.ok(entre('05-01', '06-10').every((v, i, l) => !i || v < l[i - 1]), 'en mayo reverdece poco a poco');
 assert.ok(C.sequia('2027-07-28') > 0.05 && C.sequia('2027-07-28') < 0.2, 'en la canícula, apenas');
 
+// ── 580 · Los farolitos: esa tarde no llueve, y de noche no hay charcos ──
+for (const y of [2026, 2027, 2028, 2029]) assert.ok([15, 18, 20].every((h) => !['saltos', 'charcos'].includes(C.tiempo(`${y}-09-07`, h).suelo)), `${y}: el 7 de septiembre, seco`);
+assert.equal(C.turno('2027-09-07', 18), 'fresca');
+
 // ── 531 · Luna llena ──
 const plenas = dias(2027).filter(C.plenilunio);
 assert.ok(plenas.length >= 12 && plenas.length <= 13, `una por luna: ${plenas}`);

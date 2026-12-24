@@ -238,11 +238,13 @@ const PASEAN = [['maestra', 'farol', 0, 0.82], ['osezna', 'estrella', 3, 0.6], [
 const AL_SUELO = { en: [12, 19, 37], dedos: [-0.15, -0.4, 1], palma: [-1, 0.2, 0], polo: [34, 16, 8] }, ALZADA = { en: [12, 38, 33], dedos: [-0.1, 0.15, 1], palma: [-1, 0.15, 0], polo: [36, 24, 4] };
 const A_LA_ESTRELLA = { en: [20, 82, 30], dedos: [-0.3, 0.6, 0.75], palma: [-0.95, -0.1, 0.1], polo: [46, 52, 8] };
 const ACOMODA = 15, CUELGA = 16;
-/** @param {{ pieza: any, lleva: any, de: any, RUTA: any, LARGO: number }} con lo que presta momentos.js */
-export function farolitos({ pieza, lleva, de, RUTA, LARGO }) {
-  /** Pasean con su farol, uno tras otro, por la vuelta de siempre a la plaza. */
+/** La ronda da la vuelta a la fuente: ahí no pasa delante de quien acomoda sus faroles ni de la abuela. */
+const RONDA = new T.CatmullRomCurve3(Array.from({ length: 16 }, (_, i) => new T.Vector3(-45.9 + 4.9 * sin((i / 8) * PI), PISO, 104.55 - 4.3 * cos((i / 8) * PI))), true, 'centripetal'), LARGO = RONDA.getLength();
+/** @param {{ pieza: any, lleva: any, de: any }} con lo que presta momentos.js */
+export function farolitos({ pieza, lleva, de }) {
+  /** Pasean con su farol, uno tras otro, alrededor de la fuente. */
   const pasea = (i, zancada) => (t, s) => {
-    const v = 1.05, r = t * v - i * 2.6, d = ((r % LARGO) + LARGO) % LARGO, p = RUTA.getPointAt(d / LARGO), q = RUTA.getTangentAt(d / LARGO), mira = 0.5 + 0.5 * sin(t * 0.33 + i * 2);
+    const v = 1.05, r = t * v - i * 4.2, d = ((r % LARGO) + LARGO) % LARGO, p = RONDA.getPointAt(d / LARGO), q = RONDA.getTangentAt(d / LARGO), mira = 0.5 + 0.5 * sin(t * 0.33 + i * 2);
     s.obj.position.set(p.x, PISO, p.z);
     s.obj.rotation.y = Math.atan2(q.x, q.z);
     return { anda: 1, zanco: r / zancada, manos: [null, V.vara], gira: 0.3 * sin(t * 0.41 + i * 1.7), cielo: 0.2 * mira };
