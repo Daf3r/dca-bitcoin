@@ -125,7 +125,7 @@ const embarcadero = {
     m.tubo([[1.65, 0.25, 0.55], [2.1, 0.05, -0.3], [2.5, Y + 0.1, -0.95]], 0.035, '#e6cf9c', { n: 5 }); m.cil(0.1, 0.13, 0.34, '#6e4026', { x: 2.5, y: Y + 0.2, z: -1.0, n: 9 });
     // La carga: canastos, un barril y dos remos apoyados.
     for (const [x, z, s] of [[3.5, -2.3, 1], [4.1, -1.75, 0.8]]) m.torno([[0, 0], [0.26, 0], [0.36, 0.42], [0.4, 0.44], [0.36, 0.48], [0, 0.4]], '#d9a45a', { x, y: Y + 0.05, z, s, n: 14 }); for (let i = 0; i < 9; i++) m.esfera(0.13, i % 2 ? '#ff9a2e' : '#ffc24a', { x: 3.5 + cos(i * 2.4) * 0.2, y: Y + 0.52 + (i % 3) * 0.05, z: -2.3 + sin(i * 2.4) * 0.2, n: 8 });
-    c.oso('maestra', -5.0, 0.4, { y: Y + 0.04, alto: 2.45, ry: 0.75, guarda: true, pose: { manos: [null, TOMA.senala] }, t: 1.1 });
+    c.oso('maestra', 3.5, 4.6, { alto: 2.45, ry: -0.5, guarda: true, pose: { manos: [TOMA.senala, null] }, t: 1.1 });
   },
 };
 

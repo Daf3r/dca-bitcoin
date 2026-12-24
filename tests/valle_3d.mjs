@@ -338,10 +338,10 @@ async function laOrilla(b) {
           const n = `${q.id}, ${forma}${navidad ? ', en Navidad' : ''}`;
           pesa[n] = v.info.calls;
           if (!v.orilla.listo()) lejos.push(n);
-          // Quién tapa a quién, vistos desde la cámara: la cara de uno contra la cabeza y el cuerpo de los que están más cerca.
+          // Quién tapa a quién, vistos desde la cámara (quien queda fuera del cuadro no se dibuja): la cara de uno contra la cabeza y el cuerpo de los que están más cerca.
           const cam = v.ojo(), en = (o, a, k) => cam.en(o.obj.getWorldPosition(cam.v()).setY(o.obj.getWorldPosition(cam.v()).y + a * o.alto), k * o.alto);
           for (const l of v.orilla.lista) {
-            const g = (l.O ? l.osos : []).map((o) => ({ o, cara: en(o, 0.62, 0.2), cabeza: en(o, 0.66, 0.33), cuerpo: en(o, 0.25, 0.24), mira: Math.cos(o.obj.rotation.y) > 0 }));
+            const g = (l.O ? l.osos : []).filter((o) => o.obj.visible).map((o) => ({ o, cara: en(o, 0.62, 0.2), cabeza: en(o, 0.66, 0.33), cuerpo: en(o, 0.25, 0.24), mira: Math.cos(o.obj.rotation.y) > 0 }));
             for (const u of g) for (const w of g) if (u !== w && w.mira && u.cabeza[2] < w.cara[2]) {
               let tapa = 0;
               for (let a = 0; a < 40; a++) { const d = w.cara[3] * Math.sqrt((a + 0.5) / 40), X = w.cara[0] + Math.cos(a * 2.4) * d, Y = w.cara[1] + Math.sin(a * 2.4) * d; if ([u.cabeza, u.cuerpo].some((c) => Math.hypot(X - c[0], Y - c[1]) < c[3])) tapa++; }

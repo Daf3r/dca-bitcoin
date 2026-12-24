@@ -6,7 +6,7 @@ La primera de las seis regiones del paseo, completa: seis lugares y dos etapas c
 |---|---|---|
 | Faro del lago | descanso | Es el de siempre, con su casita |
 | Molino del río | oficio | La rueda gira y el sendero cruza por el puente |
-| El embarcadero | viaje | El pescador lleva a la osezna en la barca con toldo; la maestra avisa desde la campana |
+| El embarcadero | viaje | El pescador lleva a la osezna en la barca con toldo; la maestra les dice adiós desde la orilla |
 | La isla de las garzas | animales | Tres pescan, dos anidan en el amate y una planea; el osezno y la abuela miran desde la cerca |
 | El vado | cruce | Se cruza por las piedras, bajo la cascada |
 | Las ninfas | naturaleza | El osezno en las hojas, con las ranas; la panadera se las señala. De noche brillan las flores |
