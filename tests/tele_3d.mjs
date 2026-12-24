@@ -62,7 +62,8 @@ try {
   await abrir('/#tv');
   await p.waitForSelector('#tv-red[data-sitio]', { state: 'attached' });
   assert.equal(await p.locator('#tv-cartel').count(), 0);
-  assert.ok(await p.locator('.tv-camino, #tvred-via:not([hidden])').count(), 'la última hora sigue dibujada');
+  // La última hora sigue dibujada: junto a la montaña o en la propia tarjeta, cuando llega la lectura del nodo.
+  await p.waitForSelector('.tv-camino, #tvred-via:not([hidden])', { state: 'attached' });
   await cerrar();
   s.parar();
   console.log('tele_3d: bien');
