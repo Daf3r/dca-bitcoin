@@ -1,7 +1,7 @@
 import { $, R, S } from './estado.js';
 import { abrirVisitas } from './privacidad.js';
 import { pintarSenales } from './senal-precio.js';
-import { fondoGaleria, osoGaleria, recortePauta } from './arte-historia.js';
+import { encuadrarPauta, osoGaleria, recortePauta } from './arte-historia.js';
 import { satsConUnidad, chocan, corrimientoReloj, derivaTele, dibujosListos, fechaCorta, fechaEscrita, hoyISO, medianocheSV, modoTele, muestrasSismo, rejilla, riel, sitioLibre, tarjetaFiesta, textoReloj, usdMovimiento, usd, usd0 } from './lib.js';
 import { sismografo } from './arte.js';
 import { sinMovimiento } from './movimiento.js';
@@ -828,7 +828,9 @@ function recorrerObra(paso) {
   colgarObra($('tvm-lienzo'),obra,i);
   if (obra.tipo==='partitura') {
     const p = recortePauta(obra.fig,i);
-    $('tvm-lienzo').firstElementChild.setAttribute('viewBox',`0 ${p.y} 320 ${p.alto}`);
+    const hoja = $('tvm-lienzo').firstElementChild;
+    encuadrarPauta(hoja,p);
+    hoja.classList.add('pauta');
     $('tv-marco').querySelector('.tvm-k').textContent = `Pauta ${p.j+1} de ${p.n}`;
   }
   if (obra.tipo==='lago') {
@@ -841,15 +843,11 @@ function recorrerObra(paso) {
 
 function controlesObra(dentro) {
   const marco = $('tv-marco');
-  if (dentro && sala.obra.tipo!=='lago') {
-    marco.insertAdjacentHTML('afterbegin', fondoGaleria(sala.obra.tipo,true));
-    if (sala.obra.tipo === 'partitura') {
-      marco.insertAdjacentHTML('beforeend','<div class="tvm-oso" aria-hidden="true">'+osoGaleria('partitura')+'</div>');
-    }
+  if (dentro && sala.obra.tipo==='partitura') {
+    marco.insertAdjacentHTML('beforeend','<div class="tvm-oso" aria-hidden="true">'+osoGaleria('partitura')+'</div>');
   } else {
     if (marco.querySelector('.tvm-oso')) marco.querySelector('.tvm-k').textContent = 'Historia del libro';
     marco.querySelector('.tvm-oso')?.remove();
-    marco.querySelector(':scope > .dh-horizonte')?.remove();
   }
   if (dentro) rotularObra(null);
   raiz.toggleAttribute('data-sala-pieza',dentro);

@@ -20,7 +20,9 @@ function medirTV({left=0,top=0,right=0,bottom=0,valle=false}={}) {
   const errores=[];
   if (!valle && obra.dataset.vh!=='postal') {
     const defs=[...obra.querySelectorAll('defs [id]')];
-    if (!defs.length) errores.push('sin definiciones');
+    // La escena es una foto del valle: puesta por su clase o como imagen dentro del dibujo. El atril de la sala lleva solo su papel.
+    const lamina=obra.querySelector('svg');
+    if (!lamina?.querySelector('image[href*="/foto-"]') && !getComputedStyle(lamina).backgroundImage.includes('/foto-gal-')) errores.push('sin escena');
     for (const d of defs) if (document.getElementById(d.id)!==d) errores.push('definición fuera del marco '+d.id);
   }
   for (const [j,{id,r}] of cajas.entries()) {

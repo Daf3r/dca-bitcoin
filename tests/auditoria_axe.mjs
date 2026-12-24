@@ -599,7 +599,7 @@ try {
         await p.waitForSelector('#dh-lienzo .rv-camara');
         await p.fill('#dh-hasta',await p.inputValue('#dh-desde'));
         await p.locator('#dh-cortina input').press('ArrowRight');
-        await p.waitForSelector('#dh-cortina [aria-valuetext="51% de día, 49% de noche"]');
+        await p.waitForSelector('#dh-cortina [aria-valuetext^="51% del "][aria-valuetext*=", 49% del "]');
         await auditar(p, `cámara del primer año ${esquema}`);
         await p.click('#dh-vistas [data-vh="manta"]'); await p.waitForTimeout(400);
         await p.locator('#dh-lienzo .pieza').nth(2).click({ force: true }); await p.waitForTimeout(250);

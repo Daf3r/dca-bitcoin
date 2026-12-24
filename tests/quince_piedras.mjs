@@ -31,7 +31,9 @@ for (const cantidad of [...Array.from({length:41},(_,i)=>i),41,52,80,201,10000])
   assert.equal(geometria(sala).length,lista.length);
   assert.doesNotMatch(sala,/dh-horizonte|h-rio-/);
   for(const dibujo of [galeria,taller,sala]) {
-    assert.doesNotMatch(dibujo,/NaN|undefined|Infinity|2026-|<text|<script|foreignObject|href=|data:/);
+    assert.doesNotMatch(dibujo,/NaN|undefined|Infinity|2026-|<text|<script|foreignObject|data:/);
+    // Los cantos salen de la tira de la app; lo demás apunta a su propio símbolo.
+    for(const [,href] of dibujo.matchAll(/href="([^"]+)"/g)) assert.match(href,/^#|\/foto-cantos\.webp$/);
     assert.equal((dibujo.match(/hm-veta hm-v/g)||[]).length,lista.filter(p=>p.nExtra).length);
     nodos=Math.max(nodos,dibujo.match(/<[a-z]/g).length);
     assert.ok(nodos<=TOPE_NODOS);
@@ -84,7 +86,7 @@ try {
         const otraBoya=await vigilar(taller);
         const visibles=()=>taller.locator('.rio-canto:not([display="none"])').count();
         assert.equal(await visibles(),n);
-        await taller.locator('.rio-canto').nth(k).click();
+        await taller.locator('.rio-canto .rio-toque').nth(k).click();
         assert.equal(await visibles(),k+1);
         if (n>1) {
           await p.click('#dv-quitar');

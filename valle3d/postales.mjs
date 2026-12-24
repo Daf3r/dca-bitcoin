@@ -1,5 +1,5 @@
 // Fotos del valle en 3D para las tarjetas de la app: `node postales.mjs <lista.json> <carpeta>`. Cada toma es
-// { nombre, an, al, dia, foto }, y `foto` es lo que recibe `cuadro` (montar.js): { t, p, o, fov, horas, altitud, anda },
+// { nombre, an, al, dia, foto }, y `foto` es lo que recibe `cuadro` (montar.js): { t, p, o, fov, horas, altitud, anda, cerca },
 // más `junto` (contar desde un sitio) y `reparto` ({ osos, cosas, sin }: quién sale y quién no). Sale en PNG.
 // Con `capas` salen láminas sueltas con el fondo transparente, para el libro que se abre (laminas.py): cada una es { de, a } (de qué
 // distancia a qué distancia de la cámara), con `cielo` si es la del fondo, o { solo: [actores] } para recortar a los osos sin suelo.
@@ -22,6 +22,7 @@ import { UC } from './cielo.js';
 import { festejo, obra, pano } from './cumbres.js';
 import { EN_MANO } from './enseres.js';
 import { EN_MANO_ANO } from './enseres-ano.js';
+import { GALERIA } from './galeria.js';
 import { TOMA } from './gestos.js';
 import { LAMPARAS, U } from './materiales.js';
 import { montar } from './montar.js';
@@ -34,7 +35,7 @@ import { luciernagas } from './visitas.js';
 let v, lienzo, armado, puestos = [], puestosDe = [];
 const hechos = new Map();
 /** Lo que se lleva en la mano: algunas piezas se eligen primero y se arman después. */
-const enMano = (que, con) => { const o = { ...EN_MANO, ...EN_MANO_ANO, ...UTILERIA, ...RED }[que](...con); return typeof o === 'function' ? o() : o; };
+const enMano = (que, con) => { const o = { ...EN_MANO, ...EN_MANO_ANO, ...UTILERIA, ...RED, ...GALERIA }[que](...con); return typeof o === 'function' ? o() : o; };
 /** Luciérnagas quietas: cuántas, en qué instante, con qué tamaño y a lo ancho de cuánto. */
 const enjambre = (n, t, k, ancho) => { const g = luciernagas(n); g.userData.mueve(t, 0, 0, 0, k, ancho); return g; };
 const cosa = ({ que, con = [], p = [0, 0, 0], r = [0, 0, 0], s = 1 }) => {
@@ -134,6 +135,7 @@ window.toma = ({ junto, reparto = {}, ...q }) => {
     for (const x of [...(reparto.osos ?? []), ...(reparto.cosas ?? [])]) x.p = x.p.map((n, i) => (n === null ? null : n + d[i]));
   }
   reparte(reparto);
+  armado.cam.near = q.cerca ?? 0.5; // «cerca»: desde qué distancia se ve (deja fuera la orilla de este lado)
   v.cuadro(q);
   if (!q.capas) return lienzo.toDataURL('image/png');
   const { e, r, cam } = armado, [cerca, lejos] = [cam.near, cam.far];

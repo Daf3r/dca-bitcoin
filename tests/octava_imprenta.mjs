@@ -68,11 +68,12 @@ try {
     await cabe('#d-cert');
     await p.keyboard.press('Escape');
     await p.waitForSelector('#dh-cert:focus');
-    for(const vista of ['tronco','constelacion','torre','manta','estratos','partitura']) {
+    const escenas={tronco:'.rv-camara image[href*="foto-gal-"]',constelacion:'.foto-gal-cielo',torre:'.foto-gal-piedras',manta:'.foto-gal-telar',estratos:'.foto-gal-rio',partitura:'.foto-gal-atril'};
+    for(const [vista,escena] of Object.entries(escenas)) {
       await p.click('#dh-vistas [data-vh='+vista+']');
       await p.waitForSelector('#dh-taller');
       await p.waitForSelector('#dh-lienzo > svg');
-      assert.equal(await p.locator('#dh-objeto :is(.dh-horizonte,.rv-fondo)[data-pieza='+vista+']').count(),1);
+      assert.ok(await p.locator('#dh-lienzo '+escena).count()>0,'la escena de '+vista);
       await cabe('#dh-objeto');
       await foto(vista+'-'+width);
       if(vista==='tronco') {
@@ -80,7 +81,7 @@ try {
         await corte.press('Home');
         assert.equal(await p.getAttribute('#dh-lienzo .rv-corte','width'),'0');
         await corte.press('End');
-        assert.equal(await p.getAttribute('#dh-lienzo .rv-corte','width'),'560');
+        assert.equal(await p.getAttribute('#dh-lienzo .rv-corte','width'),'640');
         assert.equal(await p.inputValue('#dh-desde'),await p.getAttribute('#dh-desde','min'));
         assert.equal(await p.inputValue('#dh-hasta'),await p.getAttribute('#dh-hasta','max'));
         continue;

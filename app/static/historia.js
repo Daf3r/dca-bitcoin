@@ -1,8 +1,8 @@
 import { archivarSellos, fechasDeMes, tituloMes, aniosTronco, bosqueDelAnio, refugiosPorAnio, compacto, datosCertificado, diasDeCompra, entero, nombreHito, nombreSemana, firmasDe, textoFirmantes, estrellasConstelacion, fechaCorta, fechaHablada, fechaLarga, figurasPartitura, figurasTodos, historia, hoyISO, medallas, mantaPrimerAnio, objetoDeHoy, partitura, piedrasTorre, primerAnio, satsEn, sellos, sellosSemana, semanasManta, textoAnioPartitura, textoCertificado, textoConstelacion, textoEstrato, textoEstrella, textoFigura, textoManta, textoMantaPrimer, textoPartitura, textoPasaporte, textoPiedra, textoSello, textoSubida, textoSelloSemana, textoSemanaManta, textoTodos, textoTorre } from './lib.js';
 import {enfocarHilo,indiceDelGrupo,prepararHilos} from './hilos.js';
 import {disponerViaje,encenderMes,moverCorte,pintarComparacion,pintarMes,viajeDe} from './viajes.js';
-import { colocarCantos, marcaPiedra, orillaDe } from './arte-piedras.js';
-import { recortePauta, fondoGaleria, emblemaHistoria, osoGaleria, posicionesCielo, constelacion, manta, mantaPrimer, partitura as dibujarPartitura, torre } from './arte-historia.js';
+import { cantoSuelto, colocarCantos, marcaPiedra } from './arte-piedras.js';
+import { encuadrarPauta, recortePauta, emblemaHistoria, osoGaleria, posicionesCielo, constelacion, manta, mantaPrimer, partitura as dibujarPartitura, torre } from './arte-historia.js';
 import { cargarCompras } from './datos.js';
 import { primeraPagina } from './arte-archivo.js';
 import { abrirHoja } from './hoja.js';
@@ -86,7 +86,7 @@ export function colgarObra(caja,d,i=null) {
   if (d.montar) { d.montar(caja,i); return; }
   const svg=i==null?d.svg:d.dibujar(i);
   caja.innerHTML=caja.id==='dh-hoy-lienzo'
-    ? svg.replaceAll('id="h-','id="hoy-h-').replaceAll('url(#h-','url(#hoy-h-')
+    ? svg.replaceAll('id="h-','id="hoy-h-').replaceAll('url(#h-','url(#hoy-h-').replaceAll('href="#h-','href="#hoy-h-')
     : svg;
 }
 
@@ -100,8 +100,8 @@ function prepararGaleria() {
 
 function rotulosGaleria(d) {
   switch (d.tipo) {
-    case 'camara': return ['La cámara del tiempo', 'El sendero muestra si el saldo subió, bajó o siguió igual.', 'Mes', 'meses'];
-    case 'rio': return ['El viaje del río', 'Cada farol señala un mes. El más luminoso marca la parada actual.', 'Mes', 'meses'];
+    case 'camara': return ['La cámara del tiempo', 'La misma montaña en dos fechas: el sendero se enciende hasta donde llegaba el saldo.', 'Mes', 'meses'];
+    case 'rio': return ['El viaje del río', 'Cada farol es un mes: brilla más cuanto más se compró. La canoa está en el que eliges.', 'Mes', 'meses'];
     case 'constelacion': return ['El cielo del valle', d.lista[0]?.semanal ? 'Una estrella por semana. Elige un mes para unirlas.' : 'Una estrella por compra. Elige un mes para unirlas.', 'Estrella', 'estrellas'];
     case 'torre': {
       const guia=d.lista.length===1?'Aquí empieza la torre del río.':'Las primeras compras forman la base y las últimas, la cima.';
@@ -221,7 +221,8 @@ function extremos(d, unidad) {
     const cuando = typeof elemento.mes==='string' && /^\d{4}-\d{2}$/.test(elemento.mes) ? tituloMes(elemento.mes)
         : fechaLarga(elemento.desde ?? elemento.fecha);
     const tipo = i ? (masculino?'Último':'Última') : (masculino?'Primer':'Primera');
-    const miniatura=d.tipo==='torre'?orillaDe(elemento,i===1):vineta(i?'noche':'dia');
+    // La primera, con la luz de la mañana en el valle; la última, con la de la noche. En la torre, las dos piedras de verdad.
+    const miniatura=d.tipo==='torre'?cantoSuelto(elemento):foto(i?'ex-noche':'ex-dia',[96,80]);
     boton.innerHTML=miniatura+'<span></span><strong></strong>';
     boton.querySelector('span').textContent = tipo+' '+unidad.toLowerCase();
     boton.querySelector('strong').textContent = cuando;
@@ -237,10 +238,8 @@ function controlesGaleria(d) {
   const fig = $('dh-objeto'), n = d.lista.length, i = indiceEn();
   const [titulo, guia, pieza, plural] = rotulosGaleria(d);
   if (fig.dataset.arte !== vista) {
-    fig.querySelector('.dh-obra > .dh-horizonte')?.remove();
-    if (vista !== 'torre' && !fig.dataset.viaje) $('dh-lienzo').insertAdjacentHTML('beforebegin',fondoGaleria(vista));
     fig.dataset.arte = vista;
-    $('dh-interprete').innerHTML = fig.dataset.viaje ? '' : osoGaleria(vista);
+    $('dh-interprete').innerHTML = osoGaleria(vista);
     $('dh-sello').innerHTML = emblemaHistoria(vista);
   }
   $('dh-taller').hidden = !n;
@@ -252,7 +251,7 @@ function controlesGaleria(d) {
     ? destacada.semanal ? nombreSemana(destacada.desde, destacada.hasta) : fechaLarga(destacada.fecha)
     : `${entero(n)} ${n === 1 ? pieza.toLowerCase() : plural}`;
   if (d.tipo==='torre' && d.lista.some(p=>p.n>1)) {
-    $('dh-unidad').textContent+=` · ${entero(d.lista.reduce((total,p)=>total+p.n,0))} compras`;
+    $('dh-unidad').append(nodo('span','sr',' · '), nodo('small','',`${entero(d.lista.reduce((total,p)=>total+p.n,0))} compras`));
   }
   $('dh-pieza-k').textContent = d.tipo === 'partitura' ? 'Partitura' : pieza;
   $('dh-recorrer').setAttribute('aria-label', 'Recorrer ' + plural);
@@ -319,11 +318,18 @@ function pintarObjeto(recorrer = false, tejido, dia = null, camara = null) {
   if (recorrer && datos) {
     const lienzo=$('dh-lienzo');
     if (datos.tipo==='torre') {
-      // La boya y el pescador siguen a su ritmo mientras se recorre el libro.
+      // Los reflejos del agua siguen a su ritmo mientras se recorre el libro.
       lienzo.querySelector('.pieza.sel')?.classList.remove('sel');
       if (seleccion!=null) lienzo.querySelector(`.pieza[data-i="${seleccion}"]`)?.classList.add('sel');
       lienzo.querySelector('.rio-marca').innerHTML=marcaPiedra(datos.sitios,seleccion);
-    } else if(datos.tipo==='rio')encenderMes(datos,seleccion);
+    } else if(datos.tipo==='rio') {
+      encenderMes(datos,seleccion);
+      for (const b of anios.querySelectorAll('button')) {
+        const elegido=Number(b.dataset.anio)===datos.lista[seleccion]?.anio;
+        b.classList.toggle('sel',elegido);
+        b.setAttribute('aria-pressed',String(elegido));
+      }
+    }
     else if(!datos.grupos && datos.tipo!=='camara')lienzo.innerHTML=datos.dibujar(seleccion);
   } else {
     const fig = $('dh-objeto'), esLinea = vista === 'linea';
@@ -363,7 +369,9 @@ function pintarObjeto(recorrer = false, tejido, dia = null, camara = null) {
     }
     prepararHilos(d,R.items,hoyISO(),dia);
     $('dh-desc').textContent = d.desc;
-    anios.hidden = d.tipo !== 'partitura' || d.anios.length <= 1;
+    // Los años de la partitura, y los del río: cada año son doce muelles.
+    const delRio = d.tipo === 'rio' ? [...new Set(d.lista.map((m) => m.anio))] : [];
+    anios.hidden = (d.tipo === 'partitura' ? d.anios : delRio).length <= 1;
     anios.textContent = '';
     const boton = (anio, elegido) => {
       const li = nodo('li');
@@ -374,6 +382,7 @@ function pintarObjeto(recorrer = false, tejido, dia = null, camara = null) {
       li.append(b);
       anios.append(li);
     };
+    if (delRio.length > 1) for (const a of delRio.reverse()) boton(a, a === d.lista[seleccion]?.anio);
     if (d.tipo === 'partitura') {
       anioPartitura = d.todos ? 'todos' : d.anio?.anio ?? null;
       if (d.anios.length > 1) boton('todos', d.todos);
@@ -483,8 +492,17 @@ export function visitarEstrella(dia) {
   requestAnimationFrame(() => {
     if (visitaEstrella !== v) return;
     regresoMirador.focus({preventScroll:true});
-    const margen = $('minicab').offsetHeight + $('barra').offsetHeight + 14;
-    window.scrollTo({top:scrollY + regresoMirador.getBoundingClientRect().top - margen, behavior:'instant'});
+    let puesto = 0;
+    const colocar = () => {
+      const margen = $('minicab').offsetHeight + $('barra').offsetHeight + 14;
+      window.scrollTo({top:scrollY + regresoMirador.getBoundingClientRect().top - margen, behavior:'instant'});
+      puesto = scrollY;
+    };
+    colocar();
+    // Lo de encima (las fotos, los recuerdos) puede llegar un momento después. Si nadie ha movido la página, se vuelve a colocar.
+    const llega = new ResizeObserver(() => { if (visitaEstrella === v && Math.abs(scrollY - puesto) < 2) colocar(); });
+    llega.observe($('dh-galeria').parentElement);
+    setTimeout(() => llega.disconnect(), 1500);
   });
 }
 document.addEventListener('libro:pestana', ({detail}) => {
@@ -524,7 +542,7 @@ $('dh-anios').addEventListener('click', (e) => {
   if (!b) return;
   const year = b.dataset.anio;
   if (vista === 'partitura') { anioPartitura = year === 'todos' ? 'todos' : Number(year); seleccion = null; pintarObjeto(); }
-  else elegir(Number(year) === seleccion ? null : Number(year));
+  else elegir(porIndice(datos, datos.lista.findLastIndex((m) => m.anio === Number(year))));
   const activo = $('dh-anios').querySelector(`[data-anio="${year}"]`);
   activo?.focus({ preventScroll:true });
   activo?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
@@ -548,10 +566,7 @@ let posicionPagina = 0;
 function enfocarPauta(i) {
   if (!atril.open || datos?.tipo !== 'partitura') return;
   const p = recortePauta(datos.fig,i), svg = $('dh-lienzo').firstElementChild;
-  if (!p || !svg) return;
-  const caja = `0 ${p.y} 320 ${p.alto}`;
-  if (svg.getAttribute('viewBox') === caja) return;
-  svg.setAttribute('viewBox',caja);
+  if (!p || !svg || !encuadrarPauta(svg,p)) return;
   $('dp-pagina').textContent = `Pauta ${p.j+1} de ${p.n}`;
 }
 // 146 · Usar la misma tira de años en la cabecera del atril apaisado.

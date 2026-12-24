@@ -45,7 +45,7 @@ for(const n of [1,2,12,300,301,600,601,5000]) {
   assert.equal(red.match(/class="hv-trazo" d="([^"]+)/)?.[1].split('M').length??1,pos.length);
   const svg=constelacion(estrellas)+red;
   assert.ok((svg.match(/<[a-z]/gi)??[]).length<=TOPE_NODOS);
-  assert.doesNotMatch(svg,/NaN|Infinity|undefined|<image |<script /);
+  assert.doesNotMatch(svg,/NaN|Infinity|undefined|<script /);
 }
 console.log('370 y 371 · Semana compartida, cambio de año, domingo, pausas y libro denso');
 

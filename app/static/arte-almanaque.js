@@ -1,5 +1,5 @@
 // 82 · El motivo de cada celebración, que se posa en el primer plano de la plaza durante su fecha. Las láminas del almanaque y de la red son fotos.
-import { cintaMillon, monograma } from './arte-fiesta.js';
+import { cintaMillon } from './arte-fiesta.js';
 
 export const explicacionRed = {
   ajuste:'Cada 2,016 bloques la red ajusta la dificultad para mantener una media de 10 minutos por bloque.',
@@ -37,71 +37,7 @@ const pino = (x,y,k) => en(x,y,k,trazo('#144e43','M0-69 21-37 13-37 30-14 18-14 
   +en(0,-66,.66,estrella('#ffdd73')) + veces(10, i=>disco(color(i), (i%4-1.5)*(6+i), -34+4*i,3)));
 const estallido = () => `<g class="ca-fuego">${volver(12, i => linea(color(i),3,'M0-12V-27M0-34V-37'))}</g>`;
 
-// Coordenadas locales del objeto, de −50 a 50 y apoyado a y=40.
-// 229 · El mismo globo viaja por la plaza, la tarjeta del nodo y el
-// almanaque. Todos sus trazos son locales, sin fechas ni cifras del libro.
-function globo() {
-  return `<g class="ca-globo">
-    <path fill="#7a3c30" d="M-17 34h34l-4 11h-26Z"/>
-    <path fill="#ffc758" d="M-17 35h34v5h-34Z"/>
-    <path stroke="#744138" stroke-width="2" d="M-12 39l-6 31M12 39l6 31"/>
-    <path fill="#bf5b35" stroke="#7f3b31" stroke-width="1.6" d="M-15 35C-82-10-33-57 0-54 34-56 82-10 15 35Z"/>
-    <path fill="#ff9f3e" d="M-11 35C-64-4-42-51 0-54 39-55 63-6 11 35Z"/>
-    <path fill="#ffe3a1" d="M-9 35C-46-8-34-52 0-54 31-53 47-7 9 35Z"/>
-    <path fill="#068087" d="M-6 35C-30-11-20-50 0-54 19-51 32-7 6 35Z"/>
-    <path fill="#69cec0" d="M-5 33Q-21-27-1-53L-2 33Z"/>
-    <path d="M-36-24Q-22-48-3-47" stroke="#fff6c6" stroke-width="3.5" stroke-linecap="round" opacity=".71" fill="none"/>
-    <path fill="#692e39" opacity=".28" d="M-45-1Q-13 27 42-6 41 17 15 35H-15Q-40 17-45-1Z"/>
-    <path fill="none" stroke="#814833" stroke-width="1.7" d="M-43-1q9 15 21 7M43-1Q35 14 22 6"/>
-    <circle r="25" cy="-4" fill="#0c3d53" stroke="#985132" stroke-width="2"/>
-    <circle r="22" cy="-4" stroke="#ffce74" stroke-width="2.8" fill="none"/>
-    ${en(0,-4,.9,monograma)}
-    <g transform="translate(0 59)">
-      <path fill="#28787d" d="M-14 15Q-13 5 0 5 12 5 14 15Z"/>
-      <path fill="#fb6239" d="m6 5 17-3 10-6-1 6 5 3-10 3-18 3Z"/>
-      <g fill="#ffdeb1" stroke="#895340" stroke-width="1.3">
-        <circle cx="-9" cy="-5" r="4"/><circle cx="9" cy="-5" r="4"/>
-        <path d="M-12 0a12 10 0 0 0 24 0 12 10 0 0 0-24 0Z"/>
-      </g>
-      <path fill="#774438" d="M-12 0q-4-13 12-13 15 0 12 13L9-3H-8Z"/>
-      <g fill="#244958" stroke="#f2a957" stroke-width="1.4">
-        <circle cx="-5" cy="-6" r="4.5"/><circle cx="5" cy="-6" r="4.5"/>
-      </g>
-      <path fill="#fff5cc" d="M-8-6l4-3v2l-4 3ZM2-6l4-3v2L2-4Z"/>
-      <g fill="#46272a"><circle cx="-5" cy="1" r="1.5"/><circle cx="5" cy="1" r="1.5"/><path d="M-3 4q3-1 6 0-3 5-6 0Z"/></g>
-    </g>
-    <path fill="#94432e" d="M-19 68h38l-4 18h-30Z"/>
-    <path fill="#d67a38" d="M-16 69H9L8 84h-20Z"/>
-    <path stroke="#ffd974" stroke-width="2" fill="none" d="M-20 69h40M-8 71l2 14M8 71 6 85M-17 77h34"/>
-    <path stroke="#fff1c2" stroke-width="6" stroke-linecap="round" d="M-11 68h2M9 68h2"/>
-  </g>`;
-}
-
-function lunaPartida() {
-  const mitad = `<path fill="#ffc15b" d="M-2-36a36 36 0 0 0 0 72Z"/>
-    <path fill="#de7337" d="M-2-7-16-20-37 6Q-30 34-2 36Z"/>
-    <path fill="#fff1bf" d="m-29-4 13-16 14 13-8-2-6 3-2-6Z"/>
-    <path fill="#c35232" d="M-33 16-15 6-2 18V36Q-21 34-33 16Z"/>`;
-  const noche = `<path fill="#122c52" d="M2-36a36 36 0 0 1 0 72Z"/>
-    <path fill="#2b8b96" d="M2 7 14-6 37 6Q31 30 2 36Z"/>
-    <path fill="#0b5066" d="M2 16 25 6 34 15Q21 35 2 36Z"/>
-    <path fill="#bcefe1" d="m6 2 8-8 11 6-7-1-3 3-2-3Z"/>
-    <path fill="#fff4bc" d="M14-29q-5 10 7 13-6 6-12-1-5-9 5-12Zm12 12 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>`;
-  return `<g class="ca-eclipse">
-    <circle r="45" fill="#ffc768" opacity=".2"/>
-    <circle r="42" stroke="#ffe49a" stroke-width="1.8" fill="#112e42"/>
-    <g class="ca-ocaso">${mitad}</g>
-    <g class="ca-luna">${noche}</g>
-    ${veces(8,i=>`<g transform="rotate(${i*45+22.5}) translate(0 -52)">
-      <g transform="rotate(${-i*45-22.5})">
-        <path fill="#6e3942" d="M-4-6h8v13h-8Z"/>
-        <path fill="${i%2?'#4e7786':'#ffb14d'}" d="M-6-4q6-3 12 0V4q-6 3-12 0Z"/>
-        ${i%2?'':'<g class="ca-vigilia">'+disco('#ffd27455',0,0,10)+disco(crema,0,0,3)+'</g>'}
-        <path stroke="#ffdd84" stroke-width="1.8" d="M0 7v3"/>
-      </g></g>`)}
-  </g>`;
-}
-
+// Coordenadas locales del objeto, de −50 a 50 y apoyado a y=40. Todos los trazos son locales, sin fechas ni cifras del libro.
 export function motivo(id) {
   switch (id) {
     case 'nuevo': return estallido()+en(0,0,.8,estrella(crema));
