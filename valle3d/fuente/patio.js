@@ -55,6 +55,8 @@ export function patio({ pieza, lleva, hoy }) {
   /** Se miden de uno en uno: la osezna a la izquierda, el osezno a la derecha, y la maestra en medio, del lado del otro. */
   function mide() {
     const alto = talla(hoy().hoy), Z1 = FRENTE + 0.86, alza = (q) => ({ en: [46, tope((alto * LLEVA[q]) / 3.408 * 100 + 8.6, 60, 97), 14], dedos: [1, 0.02, 0.12], palma: [0, -1, 0.05], polo: [44, 46, -6] }), arriba = { osezna: alza('osezna'), osezno: alza('osezno') };
+    // La regla sube parada, del lado de la maestra, y ya arriba se acuesta sobre la cabeza: así no le roza la cara a nadie.
+    const PARADA = (p) => ({ ...p, en: [36, min(p.en[1], 88), 18], dedos: [0.12, 1, 0.1], palma: [1, -0.12, 0.05] });
     // Cuánto dura arriba la regla, dentro de los segundos que le tocan a cada uno.
     const pone = (w) => entre(w, 1.6, 2.8, MIDE - 3.4, MIDE - 2.4), mitad = VUELTA / 2;
     /** El que se mide: quieto y muy derecho; luego se aparta y mira su raya. El que espera, mira al otro. */
@@ -65,7 +67,7 @@ export function patio({ pieza, lleva, hoy }) {
     };
     const maestra = (t, s) => {
       const u = ciclo(t, VUELTA), h = anda(s, u, VUELTA, [[0, 0.01, 0.94, FRENTE + 1.12, -0.42], [MIDE + 1.4, MIDE + 3.6, -0.94, FRENTE + 1.12, 0.42], [VUELTA - 3.2, VUELTA - 1, 0.94, FRENTE + 1.12, -0.42]]);
-      const a = pone(u), b = pone(ciclo(t - mitad, VUELTA)), m = (k, q) => ({ capas: [[V.junta, 1], [arriba[q], k]] });
+      const a = pone(u), b = pone(ciclo(t - mitad, VUELTA)), m = (k, q) => ({ capas: [[V.junta, 1], [PARADA(arriba[q]), paso(0, 0.55, k)], [arriba[q], paso(0.4, 1, k)]] });
       return { ...h, propio: true, manos: [m(a, 'osezna'), m(b, 'osezno')], gira: -0.34 * a + 0.34 * b, ladea: 0.05 * a - 0.05 * b, baja: 0.1 * max(a, b), mece: (1 - max(a, b)) * 0.4 * sin(t * 1.5) };
     };
     const reglas = [lleva('maestra', 'regla', 0, regla, arriba.osezna), lleva('maestra', 'regla', 1, regla, arriba.osezno)], de = (x, z) => { const [a, b] = deEscuela(x, z); return [a, b, { y: piso(x, z) }]; }, [ax, az, ay] = de(-5.3, FRENTE + 1.7);
@@ -76,7 +78,7 @@ export function patio({ pieza, lleva, hoy }) {
         abuela: [ax, az, 0.75, (t) => { const k = max(...[0, mitad].map((d) => entre(ciclo(t - d, VUELTA), MIDE - 2.2, MIDE - 1.6, MIDE + 2, MIDE + 3))); return { propio: true, manos: [[V.junta, V.abre, k * (0.24 + 0.24 * sin(t * 7.2))], [V.junta, V.abre, k * (0.24 + 0.24 * sin(t * 7.2))]], mece: 0.4 * sin(t * 1.3) + 0.5 * k * sin(t * 3.6), gira: 0.15 * sin(t * 0.4) }; }, ay],
       },
       lleva: () => reglas,
-      mueve(t) { const u = ciclo(t, VUELTA); reglas.forEach((o, i) => { const k = pone(ciclo(u - i * mitad, VUELTA)); o.visible = k > 0.03; o.scale.setScalar(max(0.01, tope(k * 2.2))); }); },
+      mueve(t) { const u = ciclo(t, VUELTA); reglas.forEach((o, i) => { const k = pone(ciclo(u - i * mitad, VUELTA)); o.visible = k > 0.3; o.scale.setScalar(max(0.01, tope((k - 0.28) * 4))); }); },
     };
   }
   /** Pintan los dos, uno a cada lado del cuadro del mes, con la patita del lado de la pared; en la otra, cada quien tiene su bote. */
