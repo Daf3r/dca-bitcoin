@@ -13597,13 +13597,11 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
   display:flex; align-items:center; justify-content:center; gap:12px; padding:12px 0 2px;
   font:760 clamp(1.32rem,7.9cqi,2.25rem)/1.2 var(--sans); letter-spacing:-.04em; text-wrap:balance; text-align:center; overflow-wrap:anywhere;
 }
-#dh-diferencia svg { color:var(--naranja-txt); flex:none; }
 @container (max-width:20rem) {
   #dh-fechas:not([hidden]) { grid-template-columns:minmax(0,1fr); }
   #dh-fechas label+label { border:0; }
   #dh-fechas label { flex-direction:row; justify-content:space-between; flex-wrap:wrap; }
   #dh-fechas label strong { flex:1 1 6rem; }
-  #dh-diferencia svg { display:none; }
 }
 #dh-fechas .rv-elegir {
   display:flex; align-items:center; justify-content:center; gap:7px; position:relative;
