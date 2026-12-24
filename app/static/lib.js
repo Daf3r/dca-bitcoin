@@ -13,7 +13,7 @@ import {
 export {
   TEXTO_BONITO, ZONA, aFecha, btc, enPausa, enPupusas, entero, etapaAnterior, etapaSiguiente,
   etapasHasta, fechaLarga, haceCuanto, hora, hoyISO, importeVisible, metaSiguiente, nombreHito,
-  numeroBonito, pct, proximosHitosConstancia, rangoEtapa, resumen, semana, serieGrafico,
+  numeroBonito, pasoDeTalla, pct, proximosHitosConstancia, rangoEtapa, resumen, semana, serieGrafico,
   serieValor, simularAportes, sumarDias, sumarMeses, textoMeta, tocaComprar, usd, usd0, usdSigno,
   usdSignoCorto, variacionAyer, variacionDelDia,
 } from './calculos-portada.js';
@@ -355,26 +355,31 @@ export function historia(R, hoy = hoyISO(), { maxExtras = 8, libro = false, cart
 
 /**
  * Medallas de constancia (idea 38): las que ya tienes (con su fecha) y, de cada tipo, la siguiente. No se muestran todas las
- * demás: es un reconocimiento por lo que ya hiciste, no una lista de pendientes.
+ * demás: es un reconocimiento por lo que ya hiciste, no una lista de pendientes. La siguiente lleva su `avance`, de 0 (la anterior
+ * recién ganada) a 1: con él se sabe por dónde va su talla (487).
  */
 export function medallas(R, hoy = hoyISO()) {
   if (!R?.nCompras) return [];
   const compras = R.items.filter((c) => c.tipo !== 'venta');
   const primera = compras[0].fecha, meses = mesesEntre(primera, hoy);
   const out = [];
-  let proxima = false;
+  let proxima = false, antes = 0;
   for (const h of HITOS_COMPRAS) {
+    if (h <= compras.length) antes = h;
     if (h <= compras.length) out.push({ clave: `c${h}`, tipo: 'compras', valor: h, ganada: true, fecha: compras[h - 1].fecha, titulo: `${h} compras` });
-    else if (!proxima) { out.push({ clave: `c${h}`, tipo: 'compras', valor: h, ganada: false, falta: h - compras.length, titulo: `${h} compras` }); proxima = true; }
+    else if (!proxima) { out.push({ clave: `c${h}`, tipo: 'compras', valor: h, ganada: false, falta: h - compras.length, avance: (compras.length - antes) / (h - antes), titulo: `${h} compras` }); proxima = true; }
   }
   proxima = false;
+  let desde = primera;
   for (const m of HITOS_MESES) {
     const f = sumarMeses(primera, m);
+    if (f <= hoy) desde = f;
     if (f <= hoy) out.push({ clave: `t${m}`, tipo: 'tiempo', valor: m, ganada: true, fecha: f, titulo: `${nombreHitoMeses(m)} comprando` });
-    else if (!proxima) { out.push({ clave: `t${m}`, tipo: 'tiempo', valor: m, ganada: false, falta: Math.max(1, m - meses), titulo: `${nombreHitoMeses(m)} comprando` }); proxima = true; }
+    else if (!proxima) { out.push({ clave: `t${m}`, tipo: 'tiempo', valor: m, ganada: false, falta: Math.max(1, m - meses), avance: (Date.parse(hoy) - Date.parse(desde)) / (Date.parse(f) - Date.parse(desde)), titulo: `${nombreHitoMeses(m)} comprando` }); proxima = true; }
   }
   return out;
 }
+
 
 /** Hitos de constancia que cruza una compra nueva: de cantidad (10, 25…) y de tiempo (6 meses, 1 año…). */
 export function constanciaCruzada(antes, despues) {
@@ -2291,7 +2296,7 @@ export function diario(R, hoy = hoyISO(), destino = R?.etapa) {
   ];
   if (sem % 2) clasificados.reverse();
   const epoca = Number(hoy.slice(5, 7)) >= 5 && Number(hoy.slice(5, 7)) <= 10 ? 'lluviosa' : 'seca';
-  const clima = epoca === 'lluviosa' ? 'lluvia' : ['dia','dia','tarde','noche'][sem % 4];
+  const clima = `${epoca}-${sem % 4}`; // la foto del valle con ese mismo tiempo (491)
   const pronostico = `${PRONOSTICOS[epoca][sem % 4].replace(/^./, (ch) => ch.toUpperCase())}. Es el clima, no un consejo: la montaña no adivina nada.`;
   const esc = escalaMontana(R.sats);
   const primera = compras[0].fecha;

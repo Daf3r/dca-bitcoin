@@ -31,16 +31,22 @@ const MANDA = /^(tp-lluvia|tp-charcos|vi-|sr-|ss-|sg-|m10-|p1[457]-|ag-|n1-|d-|i
 export const FOTO = 15.5;
 /** Los viernes por la noche, si no hay otra cosa, el pueblo enciende una fogata en el prado (valle3d/fuente/fogata.js). */
 const fogata = (turno, f) => turno === 'fresca' && new Date(`${f}T12:00:00Z`).getUTCDay() === 5;
+/** Los domingos, de la salida de misa al almuerzo, el osezno vende el periódico (valle3d/fuente/voceador.js). */
+const voceador = (turno, f, h) => turno === 'mananaLibre' && h >= 10 && new Date(`${f}T12:00:00Z`).getUTCDay() === 0;
+/** (482) Antes de la lluvia: la tormenta se ve al otro lado del lago desde las 13:15 y a las dos ya está encima. De 0 a 1. */
+export const frente = (tiempo, h) => (tiempo === 'frente' && h >= 13.25 && h < 14 ? Math.max(0.02, (h - 13.25) / 0.75) : 0);
+/** Desde y media, el viento ya se nota en la plaza (valle3d/fuente/tormenta.js). */
+const chubasco = (turno, h, tiempo) => turno === 'siesta' && h >= 13.5 && tiempo === 'frente';
 /** Lo que se cuenta en la plaza: el turno de la app o, si no es de fiesta, el pastel de quien cumple hoy (de 15:00 a 21:00) o el momento de la fecha.
- * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] */
-export const momentoDelDia = (turno, f, h, cumple = false) => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || (fogata(turno, f) ? 'fogata' : turno));
+ * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js` */
+export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '') => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || (fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : turno));
 
 const LLUEVE = { llovizna: 0.4, lluvia: 0.7, aguacero: 1 };
 /** El tiempo que hace, de 0 a 1 cada cosa, a partir de lo que `cielo.js` deja en `<html>`. */
 export function tiempoDelValle({ tiempo = '', viento = '', arcos = '0', suelo = '' }, mar = 0) {
   const lluvia = suelo === 'saltos' ? LLUEVE[tiempo] ?? 0.7 : 0;
   return {
-    lluvia, gris: lluvia ? 0.75 + 0.25 * lluvia : tiempo === 'frente' ? 0.7 : tiempo === 'escampa' ? 0.12 : 0,
+    lluvia, gris: lluvia ? 0.75 + 0.25 * lluvia : tiempo === 'frente' ? 0.3 : tiempo === 'escampa' ? 0.12 : 0,
     viento: { fuerte: 1, brisa: 0.35 }[viento] ?? 0.08, charcos: suelo === 'charcos' ? 1 : lluvia ? 0.55 : 0, arco: arcos === '0' || !arcos ? 0 : 1, doble: arcos === '2' ? 1 : 0, mar,
   };
 }

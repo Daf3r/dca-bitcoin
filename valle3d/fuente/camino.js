@@ -388,13 +388,15 @@ function banderas(b) {
     hu.setX(i, Math.min(...d));
   }
   const pano = new T.Mesh(g, mate({ side: T.DoubleSide }, {
-    cabezaV: 'attribute float hueso;',
-    vertice: 'float fb = hueso; float on = sin(fb*2.1 - uTiempo*3.1 + position.y*.5 + position.x*.05); transformed.z += on*.17*fb*.55; transformed.y += sin(fb*1.3 - uTiempo*2.2)*.05*fb - fb*fb*.012;',
+    cabezaV: 'attribute float hueso; uniform vec3 uIza;',
+    vertice: 'float fb = hueso; float on = sin(fb*2.1 - uTiempo*3.1 + position.y*.5 + position.x*.05); transformed.z += on*.17*fb*.55; transformed.y += sin(fb*1.3 - uTiempo*2.2)*.05*fb - fb*fb*.012; float iza = position.y < 22. ? uIza.x : position.y < 42. ? uIza.y : uIza.z; transformed.x -= fb*(1. - smoothstep(0., .5, iza)); transformed.y -= (1. - iza)*4.6;', // (484) sin izar, plegada al pie del asta
     normal: 'nm = normalize(nm + vec3(cos(vMundo.x*2.1 - uTiempo*3.1)*.35, 0., 0.));',
   }));
+  pano.userData.entera = true; // se dobla al ondear: con menos cortes, el bordado se saldría del paño (detalle.js)
   palo.castShadow = pano.castShadow = true;
   const G = new T.Group();
   G.add(palo, pano);
+  G.userData.pano = pano;
   return G;
 }
 function parte(g) {

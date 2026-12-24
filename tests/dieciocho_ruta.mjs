@@ -235,6 +235,21 @@ async function comprobarAlbum(p, teclado) {
   });
   assert.ok(cordillera.length>1 && cordillera.every(c=>Math.abs(c.h-c.esperado)<.2),
     'Cada pico conserva su proporción '+JSON.stringify(cordillera));
+  // 488 · La forma sale de la altura, «Tú» está solo en el año en curso y las cifras no se enciman.
+  const sierra=await p.evaluate(()=>{
+    const picos=[...document.querySelectorAll('.dh-pico')], alto=x=>x.querySelector('i').getBoundingClientRect().height;
+    const tope=Math.max(...picos.map(alto)), foto=(x,s)=>getComputedStyle(x.querySelector('i'),s).backgroundImage;
+    const cifras=picos.map(x=>x.querySelector('b').getBoundingClientRect());
+    return {
+      formas:picos.filter(x=>alto(x)>1).every(x=>{
+        const k=alto(x)/tope, forma=k>=.55?'pico':k>=.2?'cerro':'loma';
+        return Math.abs(k-.55)<.01||Math.abs(k-.2)<.01||x.dataset.cerro.startsWith(forma)&&foto(x,'::before').includes(`foto-cerro-${x.dataset.cerro}-`);
+      }),
+      tu:picos.map(x=>foto(x,'::after').includes('foto-cerro-tu-')).join()===picos.map(x=>x.matches('.hoy')).join(),
+      libres:cifras.every((a,i)=>cifras.slice(i+1).every(b=>a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1))
+    };
+  });
+  assert.deepEqual(sierra,{formas:true,tu:true,libres:true},'488 · la sierra de los años');
   await p.click('#dh-bosque summary');
   await p.locator('#dh-pinos button:enabled svg').first().waitFor();
   const pinos=await p.locator('#dh-pinos button').evaluateAll(botones=>botones.every(b=>{

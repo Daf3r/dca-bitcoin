@@ -62,6 +62,15 @@ export const TOMA = {
   agarra: { en: [11, 41, 28], dedos: [-0.1, -0.3, 1], palma: [0, -1, -0.3], polo: [34, 30, 6] },
   alas: { en: [47, 51, 6], dedos: [1, 0.15, 0.1], palma: [0, -1, 0.1], polo: [32, 46, -14] },
   enfoca: { en: [24, 58, 22], dedos: [-0.2, 0.6, 0.75], palma: [0.2, -0.6, 0.8], polo: [38, 30, 0] },
+  // El periódico del domingo (voceador.js): en alto y de frente, la patita junto a la boca para llamar, y abierto, tomado por los bordes.
+  pregon: { en: [43, 80, 16], dedos: [-0.1, 0.8, 0.5], palma: [-0.35, -0.3, 0.9], polo: [48, 46, 0] },
+  bocina: { en: [25, 53, 36], dedos: [-0.15, 0.9, 0.35], palma: [-0.95, 0, -0.1], polo: [44, 32, 8] },
+  diario: { en: [20.5, 37, 31], dedos: [-0.45, 0.35, 0.85], palma: [-0.9, 0.1, -0.3], polo: [42, 24, 4] },
+  // La sábana entre dos (tormenta.js): una esquina arriba y otra abajo; juntas, para doblarla; y la mano que sujeta el sombrero.
+  sabanaAlta: { en: [18, 68, 31], dedos: [-0.1, 0.35, 0.95], palma: [-0.85, -0.3, 0], polo: [40, 40, 4] },
+  sabanaBaja: { en: [18, 30, 33], dedos: [-0.1, 0.05, 1], palma: [-0.95, 0.2, 0], polo: [38, 20, 4] },
+  sabanaJunta: { en: [21, 88, 25], dedos: [-0.1, 0.8, 0.6], palma: [-0.85, -0.3, 0], polo: [40, 46, 6] },
+  sabanaJuntaB: { en: [17, 41, 35], dedos: [-0.1, 0.2, 1], palma: [-0.95, 0, 0], polo: [38, 28, 6] },
   // El farolero de la barra (barra.json): una patita apoyada en el canto y la otra que sube el farol, para que el canto no lo corte.
   borde: { en: [22, 41.5, 23.5], dedos: [0.08, -0.72, 0.68], palma: [0, -0.65, -0.75], polo: [30, 36, 12] },
   farolAlto: { en: [40, 69.4, 19], dedos: [0.1, 0.1, 1], palma: [0, -1, 0.1], polo: [44, 44, 6] },

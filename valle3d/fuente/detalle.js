@@ -1,0 +1,143 @@
+// (490) Cada pieza, con los triángulos que se ven. El cálculo está en app/static/detalle-3d.js y va en un hilo aparte; aquí se decide qué pieza lo
+// merece, con cuánta holgura, y cuál de las dos toca según lo cerca que esté la cámara. No falta ninguna pieza ni ningún color: es la misma forma con
+// menos puntos. Al acercarse, vuelve la entera.
+import * as T from 'three';
+import { simplifica } from '../../app/static/detalle-3d.js';
+
+/** Cuánto se puede apartar la forma, en puntos de la pantalla: con el suavizado de bordes, no llega a verse. En los ositos, un tercio: el cachete y el
+ * botón van a menos de un punto de la piel, y con más holgura la piel los tapa. */
+const HOLGURA = 0.6, HOLGURA_OSO = 0.2;
+const M = new T.Matrix4(), V = new T.Vector3();
+const crudo = (a) => (a.isInterleavedBufferAttribute ? null : a.array);
+
+/** Lo que hace falta de una pieza para calcularla, o `null` si no se puede: sin forma propia, o demasiado chica para que se note. */
+function pieza(g) {
+  const { position: p, normal, color, skinIndex, skinWeight, ...mas } = g.attributes, m = g.index?.count ?? p?.count ?? 0;
+  if (!p || p.itemSize !== 3 || !crudo(p) || m < 90 || g.groups.length || Object.keys(g.morphAttributes).length || g.drawRange.start || Number.isFinite(g.drawRange.count)) return null;
+  const otras = [];
+  for (const [k, a] of Object.entries(mas)) if (k !== 'uv' && !a.isInstancedBufferAttribute) { if (!crudo(a)) return null; otras.push([a.array, a.itemSize]); }
+  return { pos: p.array, indice: g.index?.array ?? null, nor: normal && crudo(normal), col: color && crudo(color), cw: color?.itemSize, ck: color?.normalized ? 1 / 255 : 1, si: skinIndex && crudo(skinIndex), sw: skinWeight && crudo(skinWeight), otras };
+}
+/** A qué distancia de la cámara está lo más cercano de una pieza, medida en sus propias unidades: la holgura va en esas. */
+function lejos(q, ojo) {
+  const { o, s } = q;
+  if (o.isInstancedMesh) {
+    const van = `${o.instanceMatrix.version} ${o.count}`;
+    if (q.van !== van) {
+      q.van = van;
+      q.sitios = new Float32Array(o.count * 4);
+      for (let i = 0; i < o.count; i++) {
+        o.getMatrixAt(i, M);
+        M.premultiply(o.matrixWorld);
+        V.copy(s.center).applyMatrix4(M).toArray(q.sitios, i * 4);
+        q.sitios[i * 4 + 3] = M.getMaxScaleOnAxis();
+      }
+    }
+    let d = 1e9;
+    for (let i = 0, l = q.sitios; i < l.length; i += 4) if (l[i + 3] > 1e-6) d = Math.min(d, Math.hypot(l[i] - ojo.x, l[i + 1] - ojo.y, l[i + 2] - ojo.z) / l[i + 3]);
+    return d - s.radius;
+  }
+  const esc = o.matrixWorld.getMaxScaleOnAxis() || 1;
+  return ojo.distanceTo(V.copy(s.center).applyMatrix4(o.matrixWorld)) / esc - s.radius;
+}
+
+/**
+ * @param {T.Scene} e @param {T.PerspectiveCamera} cam @param {(() => Worker) | undefined} abre cómo se abre el hilo; sin él se calcula aquí, a ratos
+ * @returns {{ mira: (alto: number, ya?: boolean) => void, cierra: () => void, readonly cuenta: { piezas: number, faltan: number, ahorra: number } }}
+ */
+export function detalles(e, cam, abre) {
+  /** Una por malla: `g` es la entera, `l` la de lejos y `eps` lo que se aparta esa de la entera. */
+  const sabe = new WeakMap(), guardadas = new Map(), hechas = [], cola = [], ojo = new T.Vector3(1e9), espera = new Map();
+  let hilo = null, roto = !abre, id = 0, alto = 0, k = 0, fov = 0, toca = 0, solo = null, viva = true, busca = 0, ocio = 0, activa = true;
+
+  /** `l` ya es la de lejos de `q`; y de quien tenga la misma forma, que un traje se quita y se vuelve a poner. */
+  const usa = (q, l, eps) => { q.l = l; q.eps = eps; guardadas.set(q.g, [l, eps]); ojo.x = 1e9; };
+  const pon = (q, I) => {
+    q.va = false;
+    q.eps = q.pide;
+    if (!I) return;
+    const l = new T.BufferGeometry();
+    for (const [n, a] of Object.entries(q.g.attributes)) l.setAttribute(n, a); // los mismos datos: en la gráfica no ocupan dos veces
+    l.setIndex(new T.BufferAttribute(q.g.attributes.position.count < 65536 ? Uint16Array.from(I) : I, 1));
+    l.boundingSphere = q.g.boundingSphere;
+    l.boundingBox = q.g.boundingBox;
+    l.userData.entera = q.g;
+    usa(q, l, q.pide);
+  };
+  function manda(q, eps) {
+    const p = pieza(q.g);
+    if (!p) { q.no = true; return; }
+    const [l, de] = guardadas.get(q.g) ?? [];
+    if (l && de <= eps * 1.04 && de > eps * 0.55) { usa(q, l, de); return; }
+    q.va = true;
+    q.pide = eps;
+    if (!roto) {
+      try {
+        if (!hilo) {
+          hilo = abre();
+          hilo.onmessage = ({ data: [n, I] }) => { const x = espera.get(n); espera.delete(n); if (viva && x) pon(x, I); };
+          hilo.onerror = () => { roto = true; hilo?.terminate(); hilo = null; for (const x of espera.values()) { x.va = false; cola.push(x); } espera.clear(); };
+        }
+        espera.set(++id, q);
+        hilo.postMessage([id, p, eps]);
+        return;
+      } catch { roto = true; espera.clear(); }
+    }
+    solo = [q, simplifica(p, eps)];
+  }
+  /** Apunta lo que haya nuevo en la escena: los trajes, las visitas y lo de temporada llegan cuando toca. */
+  function apunta() {
+    e.traverseVisible((o) => {
+      if (!o.isMesh || !o.geometry?.attributes || o.geometry.userData.entera) return;
+      const q = sabe.get(o);
+      if (q?.g === o.geometry) return;
+      const g = o.geometry, n = (g.index?.count ?? g.attributes.position?.count ?? 0) / 3;
+      if (q) q.fuera = true;
+      if (n * (o.isInstancedMesh ? o.count : 1) < 600 || o.userData.entera) return;
+      g.computeBoundingSphere();
+      const nueva = { o, g, s: g.boundingSphere, n, h: o.isSkinnedMesh ? HOLGURA_OSO : HOLGURA, l: null, eps: 0, pide: 0, va: false, no: false, fuera: false, van: '', sitios: null };
+      sabe.set(o, nueva);
+      hechas.push(nueva);
+      cola.push(nueva);
+    });
+    for (let i = hechas.length - 1; i >= 0; i--) if (hechas[i].fuera) hechas.splice(i, 1);
+  }
+
+  return {
+    /** Una vez por cuadro. `h`: el alto del dibujo, en puntos. `ya`: no espera a que toque. */
+    mira(h, ya = false) {
+      if (!activa) return;
+      if (h !== alto || cam.fov !== fov) { alto = h; fov = cam.fov; k = (2 * Math.tan((fov * Math.PI) / 360)) / h; ojo.x = 1e9; }
+      if (ya || busca-- <= 0) { busca = 90; apunta(); }
+      if (solo) {
+        const [q, g] = solo, r = g.next();
+        if (r.done) { solo = null; pon(q, r.value); }
+      } else if (cola.length && espera.size < 2) {
+        const q = cola.shift(), d = lejos(q, cam.position);
+        if (q.fuera) return;
+        if (d > 0) manda(q, d * k * q.h); else q.eps = 1e-9; // está encima: cuando la cámara se aparte, volverá a la cola
+      }
+      if (cola.length || espera.size) ocio = 0; else if (hilo && ++ocio > 900) { hilo.terminate(); hilo = null; } // ya no hace falta
+      const quieta = ojo.distanceToSquared(cam.position) < 0.04;
+      if (!ya && quieta && ++toca % 30) return;
+      ojo.copy(cam.position);
+      for (const q of hechas) {
+        const d = q.no || q.va || (!q.l && !quieta) ? 0 : lejos(q, cam.position) * k;
+        // Con la cámara parada más lejos que cuando se calculó, sobra detalle: se vuelve a calcular.
+        if (quieta && q.eps && d * q.h > q.eps * 1.9 && !cola.includes(q)) cola.push(q);
+        if (!q.l || q.va) continue;
+        if (q.o.geometry !== q.g && q.o.geometry !== q.l) continue; // le cambiaron la forma: `apunta` lo verá
+        const cabe = d * q.h * (q.o.geometry === q.l ? 1.12 : 1.04) >= q.eps, g = cabe ? q.l : q.g;
+        if (q.o.geometry !== g) q.o.geometry = g;
+      }
+    },
+    /** `false`: todas enteras, como antes. Lo usa la prueba de la gráfica. */
+    usa(si) { activa = si; ojo.x = 1e9; if (!si) for (const q of hechas) if (q.o.geometry === q.l) q.o.geometry = q.g; },
+    cierra() { viva = false; hilo?.terminate(); hilo = null; for (const q of hechas) if (q.o.geometry === q.l) q.o.geometry = q.g; for (const [l] of guardadas.values()) l.dispose(); },
+    get cuenta() {
+      let ahorra = 0;
+      for (const q of hechas) if (q.l && q.o.geometry === q.l) ahorra += (q.n - q.l.index.count / 3) * (q.o.isInstancedMesh ? q.o.count : 1);
+      return { piezas: hechas.length, faltan: cola.length + espera.size + (solo ? 1 : 0), ahorra: Math.round(ahorra) };
+    },
+  };
+}

@@ -139,6 +139,7 @@
 <link rel="modulepreload" href="/wallets.js">
 <link rel="modulepreload" href="/sistema.js">
 <link rel="modulepreload" href="/historia.js">
+<link rel="modulepreload" href="/vitrina.js">
 <link rel="modulepreload" href="/incursion.js">
 <link rel="modulepreload" href="/pestanas.js">
 <link rel="modulepreload" href="/diario.js">
@@ -766,6 +767,9 @@
     </button>
   </div>
 
+  <!-- (483) Los cuatro gráficos juntos. Solo en una pantalla ancha (styles.css) y cuando hay datos para los cuatro. -->
+  <button type="button" class="secundario" id="vz-abrir" aria-haspopup="dialog" hidden data-p="graficos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h7v6H4zM13.5 4.5h6.5v6h-6.5zM4 13.5h7v6H4zM13.5 13.5h6.5v6h-6.5z"/></svg>Todo de un vistazo</button>
+
   <section class="mercado" id="mercado" aria-labelledby="t-mercado" data-p="graficos">
     <div class="sec-cab">
       <h2 id="t-mercado" data-libro="El precio y las compras">El precio y tus compras</h2>
@@ -1170,6 +1174,7 @@
     <button type="button" class="secundario ver-todas" id="ver-antes" hidden></button>
     <ul class="lista" id="lista"><li class="vacio">Cargando compras…</li></ul>
     <button type="button" class="secundario ver-todas" id="ver-todas" hidden></button>
+    <button type="button" class="enlace l-baul" id="l-baul" aria-haspopup="dialog" hidden>El baúl de lo anulado</button>
   </section>
 
   <!-- Dónde están tus sats: lo trasladado a tu wallet frente al saldo total. La ven todos cuando hay traslados;
@@ -1299,6 +1304,29 @@
     <h2 id="t-historia" tabindex="-1" data-libro="La historia del libro">Tu historia</h2>
     <p class="vacio con-ilu" id="dh-vacio" hidden></p>
     <div id="dh-cuerpo">
+      <!-- (485) El libro que se abre: los recuerdos, uno por página. Lo monta libro-abierto.js al llegar. -->
+      <section id="dh-memoria" aria-labelledby="rv-t" hidden>
+        <div class="rv-cab"><h3 id="rv-t">Recuerdos del valle</h3><span class="rv-cuenta"></span></div>
+        <div class="rv-paisaje"></div>
+        <div class="rv-ficha">
+          <div class="rv-fecha">
+            <button type="button" data-anterior class="dh-paso ant" aria-label="Recuerdo anterior"></button>
+            <div aria-live="polite" aria-atomic="true">
+              <time></time><h4 class="rv-titulo"></h4>
+            </div>
+            <button type="button" data-siguiente class="dh-paso sig" aria-label="Recuerdo siguiente"></button>
+          </div>
+          <p class="rv-pie"></p>
+          <div class="rv-rail">
+            <div class="rv-hitos" aria-hidden="true"></div>
+            <input type="range" min="1" max="1" value="1" step="1" aria-label="Recorrer los recuerdos">
+          </div>
+          <button type="button" data-abrir>
+            <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V3h16v18l-4-3-4 3-4-3-4 3ZM8 8h8m-8 5h6"/></svg>
+            <span>Ver en la línea</span>
+          </button>
+        </div>
+      </section>
       <!-- (Campamento 68) El libro en cifras: cuatro datos del camino (desde cuándo, compras, semanas con compra y medallas), en una cinta. -->
       <div class="dh-portada" id="dh-portada">
       <section id="dh-album" class="dh-album" aria-labelledby="dh-album-t" hidden>
@@ -1350,6 +1378,21 @@
       <p class="dh-cord-k" id="dh-cord-k" aria-hidden="true">Sats sumados cada año</p>
       <div class="dh-cordillera" id="dh-cordillera" role="img" aria-label=""></div>
       </div>
+      <!-- (487) La vitrina: las medallas y los sellos, a la vista, y al lado el taller donde se talla la próxima (vitrina.js). -->
+      <section class="vitrina" id="dh-vitrina" aria-labelledby="t-vitrina">
+        <header><h3 id="t-vitrina">La vitrina</h3><p id="vi-cuenta"></p></header>
+        <div class="vi-mueble">
+          <div id="dh-medallas"></div>
+          <section class="vi-cajon" id="dh-sellos-caja" aria-labelledby="vi-sellos-t" hidden><h4 id="vi-sellos-t">Sellos de lacre</h4><ul class="sellos" id="dh-sellos"></ul></section>
+        </div>
+        <section class="vi-taller" id="vi-taller" aria-labelledby="vi-taller-t" hidden>
+          <div class="vi-banco" aria-hidden="true"><div id="vi-pieza"></div></div>
+          <div class="vi-ficha" aria-live="polite" aria-atomic="true"><h4 id="vi-taller-t">En el taller</h4><b id="vi-nombre"></b><p id="vi-paso"></p></div>
+          <div class="vi-elige" id="vi-elige" role="group" aria-label="Qué medalla ver en el taller"></div>
+        </section>
+      </section>
+      <!-- 488 · Lo que se mira: el dibujo de hoy, la película, el mismo lugar y las fotos. En el monitor, en dos columnas. -->
+      <div class="dh-mira">
       <!-- El objeto de hoy (campamento 20): uno de los dibujos, el mismo todo el día, entre los que ya se ven bien con los datos
            (lib.objetoDeHoy). Es una portada: el dibujo no se toca aquí; «Verlo de cerca» lo abre abajo, en el selector. -->
       <article class="dh-hoy" id="dh-hoy" aria-labelledby="dh-hoy-t" hidden>
@@ -1366,8 +1409,15 @@
         <div class="dh-peli-txt"><h3 id="dh-peli-t">La película del ascenso</h3><p id="dh-peli-d"></p></div>
         <button type="button" class="secundario dh-peli-ver" id="dh-peli-ver"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reproducir"/></svg>Ver la película</button>
       </section>
+      <!-- 486 · El mismo lugar en dos días. Sale solo con el valle en 3D (pelicula.js); su ventana la arma antes-y-hoy.js. -->
+      <section class="dh-peli dh-lugar" id="dh-lugar" aria-labelledby="dh-lugar-t" hidden>
+        <div class="dh-peli-txt"><h3 id="dh-lugar-t">El mismo lugar, el primer día y hoy</h3><p>El valle desde el mismo sitio en dos fechas. Mueve la raya para ver una u otra.</p></div>
+        <button type="button" class="secundario dh-peli-ver" id="dh-lugar-ver"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-fecha"/></svg>Ver los dos días</button>
+        <svg class="foto foto-antes oso-ilu" viewBox="0 0 160 103" aria-hidden="true" focusable="false"></svg>
+      </section>
       <!-- (469) La foto de fin de año: un marco por cada diciembre. Los cuelga pared-fotos.js, que se pide al llegar aquí. -->
       <section class="dh-fotos" id="dh-fotos" aria-labelledby="dh-fotos-t"><h3 id="dh-fotos-t">La foto de fin de año</h3></section>
+      </div>
       <section id="dh-galeria" aria-labelledby="dh-galeria-t">
       <header class="dh-galeria-cab">
         <h3 id="dh-galeria-t">Galería del valle</h3>
@@ -1409,38 +1459,8 @@
       </button>
       <!-- La línea en secciones plegadas, cada una con su cuenta (campamento 20). Se recuerda cuáles abriste (por dispositivo). -->
       <div id="dh-v-linea">
-        <section id="dh-memoria" aria-labelledby="rv-t" hidden>
-          <div class="rv-cab"><h3 id="rv-t">Recuerdos del valle</h3><span class="rv-cuenta"></span></div>
-          <div class="rv-paisaje"></div>
-          <div class="rv-ficha">
-            <div class="rv-fecha">
-              <button type="button" data-anterior class="dh-paso ant" aria-label="Recuerdo anterior"></button>
-              <div aria-live="polite" aria-atomic="true">
-                <time></time><h4 class="rv-titulo"></h4>
-              </div>
-              <button type="button" data-siguiente class="dh-paso sig" aria-label="Recuerdo siguiente"></button>
-            </div>
-            <p class="rv-pie"></p>
-            <div class="rv-rail">
-              <div class="rv-hitos" aria-hidden="true"></div>
-              <input type="range" min="1" max="1" value="1" step="1" aria-label="Recorrer los recuerdos">
-            </div>
-            <button type="button" data-abrir>
-              <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V3h16v18l-4-3-4 3-4-3-4 3ZM8 8h8m-8 5h6"/></svg>
-              <span>Ver en la línea</span>
-            </button>
-          </div>
-        </section>
-        <details class="dh-sec" id="dh-sec-medallas" data-sec="medallas">
-          <summary><h3 class="dh-sec-t">Medallas</h3> <span class="dh-n" id="dh-n-medallas"></span></summary>
-          <div id="dh-medallas"></div>
-        </details>
-        <details class="dh-sec" id="dh-sellos-caja" data-sec="sellos" hidden>
-          <summary><h3 class="dh-sec-t">Sellos de lacre</h3> <span class="dh-n" id="dh-n-sellos"></span></summary>
-          <ul class="sellos" id="dh-sellos"></ul>
-        </details>
         <details class="dh-sec" id="dh-pas-caja" data-sec="pasaporte" hidden>
-          <summary><h3 class="dh-sec-t">Pasaporte de semanas</h3> <span class="dh-n" id="dh-n-pasaporte"></span></summary>
+          <summary><h3 class="dh-sec-t" data-emblema="pasaporte">Pasaporte de semanas</h3> <span class="dh-n" id="dh-n-pasaporte"></span></summary>
           <p class="dh-pas-txt" id="dh-pas-txt"></p>
           <div id="pas-nav">
             <div class="dh-pasos" role="group" aria-label="Trimestre del pasaporte">
@@ -1454,7 +1474,7 @@
           <button type="button" class="enlace" id="dh-pas-mas" hidden>Ver más</button>
         </details>
         <details class="dh-sec" id="dh-sec-linea" data-sec="linea">
-          <summary><h3 class="dh-sec-t"><span data-libro="Cómo llegó el libro hasta aquí">Cómo llegaste hasta aquí</span></h3> <span class="dh-n" id="dh-n-linea"></span></summary>
+          <summary><h3 class="dh-sec-t" data-emblema="linea"><span data-libro="Cómo llegó el libro hasta aquí">Cómo llegaste hasta aquí</span></h3> <span class="dh-n" id="dh-n-linea"></span></summary>
           <div id="dh-filtros" hidden>
             <label for="dh-momentos">Mostrar</label>
             <select id="dh-momentos"></select>
@@ -1639,6 +1659,12 @@
       <button type="button" data-tipo="compra" aria-pressed="true">Compra</button>
       <button type="button" data-tipo="venta" aria-pressed="false">Venta o gasto</button>
       <button type="button" data-tipo="traslado" aria-pressed="false">Traslado</button>
+    </div>
+    <!-- (477) Solo en la computadora: se escribe la compra en una línea y la hoja se llena. `una-linea.js` llega al enfocar el campo. -->
+    <div class="h-linea" id="h-linea-caja">
+      <label class="h-usd" for="h-linea">En una línea</label>
+      <input id="h-linea" type="text" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="25 ayer en Quantfury" aria-describedby="h-linea-dice">
+      <p class="h-nota" id="h-linea-dice" role="status"></p>
     </div>
     <label class="h-sats"><span id="h-sats-l">Sats que recibiste</span>
       <input id="h-sats" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="h-sats-error hc-uno hc-pie">
@@ -3056,6 +3082,7 @@
     </section>
     <button type="button" id="cp-vinculo" hidden></button>
     <div class="cp-alt" id="cp-alt" hidden><span class="cp-pista" aria-hidden="true"><i class="cp-antes"></i><i class="cp-despues"></i></span><p id="cp-alt-t"></p></div>
+    <a class="enlace" id="cp-dia" href="/ambiente">Ver ese día en el valle</a>
     <p class="cp-nota" id="cp-nota" hidden></p>
     <ul class="cp-etq" id="cp-etq" aria-label="Etiquetas" hidden></ul>
     <div class="cp-sello" id="cp-sello" hidden><span class="cp-sello-ico" id="cp-sello-ico" aria-hidden="true"></span><p><b id="cp-sello-t"></b><span id="cp-sello-d"></span></p></div>
@@ -3259,10 +3286,11 @@
   </div>
 </dialog>
 
-<!-- La película del ascenso (campamento 23, idea 29): «Tú» repite el camino día por día sobre la montaña de hoy, en 15 s, con un
+<!-- La película del ascenso (campamento 23, idea 29; en 3D desde el 484, en `#pe-valle`): «Tú» repite el camino día por día sobre la montaña de hoy, en 15 s, con un
      deslizador (con efectos «ninguno», solo el deslizador). Mientras está abierta, la escena de la página sale del documento (pelicula.js):
      sus `url(#m-…)` se resolverían contra la otra escena. El dibujo es decorativo: el rótulo y el deslizador lo dicen todo. -->
 <dialog id="d-pelicula" class="d-pelicula" aria-labelledby="pe-t" aria-describedby="pe-cap">
+  <div class="pe-valle" id="pe-valle" aria-hidden="true"></div>
   <div class="pe-escena" id="pe-escena">
     <div class="montana pe-montana" id="pe-montana" aria-hidden="true"></div>
     <div class="pe-cab"><h2 id="pe-t">La película del ascenso</h2><button type="button" class="pe-cerrar cierre-libro" id="pe-cerrar"><span class="sr">Cerrar</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button></div>

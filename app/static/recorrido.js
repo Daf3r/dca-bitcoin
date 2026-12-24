@@ -1,10 +1,11 @@
 // (446) Recorrer el valle en 3D: la escena ocupa toda la pantalla y la cámara vuela de un lugar a otro, con un cartel que cuenta qué pasa
 // ahí. Se pide al tocar el pueblo (puertas.js) y solo existe con el valle en 3D encendido. Lo que ocurre lo decide el valle de siempre.
 import { R, reducido, rutaCercana, vozLibro } from './estado.js';
-import { entero, escalaMontana, nombreHito, textoMeta } from './lib.js';
+import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from './lib.js';
 import { cartelDeLaguna, cartelDeMilpa, MOMENTOS } from './dia-3d.js';
-import { mudar } from './paisaje-3d.js';
+import { etapasPasadas, mudar } from './paisaje-3d.js';
 import { sonidoValle } from './sonidos-valle.js';
+import { abrirVentanita, hayVentanita } from './ventanita.js';
 
 const I = {
   plaza: '<path d="M4 10 12 4l8 6M6 10v9m12-9v9M4 19.5h16M9.5 19v-5h5v5"/>',
@@ -16,10 +17,20 @@ const I = {
   gira: '<path d="M20 11a8 8 0 0 0-14.3-3.6L3.5 9.6M3.5 4.6v5h5M4 13a8 8 0 0 0 14.3 3.6l2.2-2.2m0 5v-5h-5"/>',
 };
 const dibujo = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${I[k]}</svg>`;
+/** (489) El letrero que se mira en el sendero, contando desde abajo, o -1: donde va «Tú». */
+let aviso = -1;
+const pasadas = () => { const l = etapasPasadas(); return valle ? valle.letreros.map((q) => l[q.i]).filter(Boolean) : []; };
+/** @returns {[string, string]} */
+function cartelDelLetrero({ m, fecha }) {
+  const libro = vozLibro(), dias = Math.round((aFecha(fecha).getTime() - aFecha(R.items[0].fecha).getTime()) / 864e5);
+  return [textoMeta(m), `${libro ? 'Por aquí pasó el libro' : 'Pasaste por aquí'} el ${fechaLarga(fecha)}, ${dias > 0 ? `a ${entero(dias)} ${dias === 1 ? 'día' : 'días'} de empezar` : 'el primer día'}.`];
+}
 /** Cada lugar: su botón, su cartel y lo que dice. @type {[string, string, () => [string, string]][]} */
 const LUGARES = [
   ['plaza', 'Plaza', () => MOMENTOS[valle.momento] ?? MOMENTOS['']],
   ['tu', '', () => {
+    const q = pasadas()[aviso];
+    if (q) return cartelDelLetrero(q);
     const p = rutaCercana().paradas[0];
     return [vozLibro() ? 'Aquí vamos' : 'Aquí vas', p ? `${entero(R.sats)} sats. La próxima parada es ${textoMeta(p.m)}, y ya tiene su carpa.` : `${entero(R.sats)} sats en el camino.`];
   }],
@@ -36,6 +47,7 @@ ventana.setAttribute('aria-label', 'Recorrer el valle');
 ventana.innerHTML = `<div class="rv-cartel" aria-live="polite"></div>
   <div class="rv-mandos">
     <button type="button" class="cierre-libro rv-sonido" aria-label="Sonidos del valle" title="Sonidos del valle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="rv-no" d="M16 10l5 5M21 10l-5 5"/><path class="rv-si" d="M16 9Q19 12 16 15M19 6Q24 12 19 18"/></svg></button>
+    <button type="button" class="cierre-libro rv-mini" aria-label="Verlo en una ventanita" title="Verlo en una ventanita" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h5"/><rect x="13" y="14" width="8" height="6" rx="1.6"/></svg></button>
     <button type="button" class="cierre-libro rv-toda" aria-label="Pantalla completa" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     <button type="button" class="cierre-libro rv-cerrar" aria-label="Volver al libro"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cerrar"/></svg></button>
   </div>
@@ -61,11 +73,29 @@ function cuenta() {
     b.addEventListener('click', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); });
     texto.append(b);
   }
+  // De letrero en letrero, sendero abajo; pasado el último, se vuelve a donde va «Tú».
+  const n = lugar[0] === 'tu' ? pasadas().length : 0, tenia = /** @type {HTMLElement | null} */ (document.activeElement)?.dataset.paso;
+  if (n) {
+    const pasos = document.createElement('div');
+    pasos.className = 'rv-pasos';
+    pasos.innerHTML = aviso < 0 ? '<button type="button" class="enlace" data-paso="-1">Ver los letreros del camino</button>'
+      : `<button type="button" data-paso="-1" aria-label="El letrero de antes"${aviso ? '' : ' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5 8 12l7 7"/></svg></button>
+        <span>${aviso + 1} de ${n}</span>
+        <button type="button" data-paso="1" aria-label="${aviso < n - 1 ? 'El letrero que sigue' : vozLibro() ? 'Volver a donde vamos' : 'Volver a donde vas'}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></button>`;
+    for (const b of pasos.querySelectorAll('button')) b.addEventListener('click', () => {
+      const i = (aviso < 0 ? n : aviso) + Number(b.dataset.paso);
+      ir('tu', i < n ? i : -1);
+    });
+    texto.append(pasos);
+  }
   cartel.replaceChildren(texto);
+  if (tenia) (texto.querySelector(`[data-paso="${tenia}"]:not(:disabled)`) ?? texto.querySelector('[data-paso]:not(:disabled)'))?.focus({ preventScroll: true });
 }
-function ir(k) {
+function ir(k, letrero = -1) {
   if (!valle) return;
-  if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, 1.7);
+  aviso = letrero;
+  if (aviso >= 0) valle.veLetrero(aviso, 1.3);
+  else if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, 1.7);
   ventana.dataset.lugar = k;
   for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.lugar === k));
   cuenta();
@@ -90,6 +120,16 @@ document.addEventListener('fullscreenchange', () => {
   const si = Boolean(document.fullscreenElement);
   toda.setAttribute('aria-pressed', String(si));
   toda.setAttribute('aria-label', si ? 'Salir de pantalla completa' : 'Pantalla completa');
+});
+// (478) Se cierra el recorrido y el valle sigue en una ventana pequeña, encima de las demás.
+/** Cierra y espera a que el lienzo haya vuelto a la portada. @returns {Promise<void>} */
+const cerrado = () => new Promise((f) => { ventana.addEventListener('close', () => f(), { once: true }); ventana.close(); });
+const mini = /** @type {HTMLButtonElement} */ (ventana.querySelector('.rv-mini'));
+mini.hidden = !hayVentanita();
+mini.addEventListener('click', async () => {
+  const lugar = ventana.dataset.lugar; // desde un letrero, la ventanita se queda con «Tú»
+  try { if (await abrirVentanita(lugar === 'gira' ? 'plaza' : lugar, cerrado)) return; } catch { /* el navegador no la abrió */ }
+  mini.hidden = true;
 });
 // (465) El mismo altavoz del Modo ambiental: apagado hasta que se toca, y otra vez al salir o al dejar la página.
 const altavoz = /** @type {HTMLButtonElement} */ (ventana.querySelector('.rv-sonido')), sonido = sonidoValle(() => (valle ? { lugar: ventana.dataset.lugar, momento: valle.momento, ...valle.suena } : {}));

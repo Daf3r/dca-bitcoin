@@ -858,6 +858,26 @@ const VESTIR = {
       });
     });
   },
+  /** El tallador de las medallas: camisa remangada, delantal de cuero con su lápiz y boina. Sale solo en los retratos, no en el valle. */
+  tallador(m) {
+    const TELA = '#e9dcc0', D = '#a8623a', H = '#7d4426', B = { manga: TELA, puno: '#2b7f86' }, baja = (a) => 13.5 + 5 * tope((Math.abs(a) - 0.8) / 0.6) ** 2;
+    base(m, { orejas: 'lado', cejas: '#d2ab8c', pantalon: '#33506b', bota: '#6b4028', brazos: [B, B] }, () => {
+      prenda(m, TELA, 15);
+      m.torno([[12, 46.4], [17.4, 47.4], [17.2, 50], [12.6, 52.4]], '#2b7f86', { sz: 0.95, n: 28 });
+      pano(m, -1.4, 1.4, (a) => mezcla(43, 29.4, paso(0.44, 0.74, Math.abs(a))), baja, 1.7, D, 40, 9);
+      m.tubo(Array.from({ length: 25 }, (_, i) => { const a = mezcla(-1.4, 1.4, i / 24); return enRopa(a, baja(a), 1.6); }), 0.85, H, { n: 7, tramos: 60 });
+      correa(m, [[-3.05, 29.4], [-2, 29.2], [-1, 29.2], [0, 29], [1, 29.2], [2, 29.2], [3.05, 29.4]], 1.4, H, 1.6);
+      for (const l of [-1, 1]) correa(m, [[0.44 * l, 42.4], [0.6 * l, 47.4], [1.4 * l, 50.8], [2.4 * l, 50.6]], 1.4, H, 0.8);
+      // El bolsillo del pecho, con el lápiz asomado.
+      m.sin(() => { const Q = (x, y) => enTorso(2)(x, y); tela(m, [-6, -3, 0, 3, 6], () => 39.6, () => 32.4, Q, 0.5, '#bd744a'); tela(m, [-6, -3, 0, 3, 6], () => 39.8, () => 38.4, Q, 0.9, H, 2); });
+      m.cil(0.85, 0.85, 8, ORO, { x: 3, y: 41, z: enTorso(2)(3, 40) + 0.7, rx: -0.2, n: 6 }).cil(0.95, 0.95, 1.6, '#f08a7c', { x: 3, y: 45.4, z: enTorso(2)(3, 40) - 0.2, rx: -0.2, n: 8 });
+    });
+    m.hueso = CABEZA;
+    m.en({ y: 84.5, z: -1, rx: -0.1, rz: -0.14 }, () => {
+      m.torno([[26.4, -1.6], [28.4, -0.6], [28.6, 2.6], [27.4, 3.6]], '#1f6168', { sz: 0.92, n: 36 });
+      m.en({ x: 2.2, y: 3.4 }, () => m.torno([[26, -0.6], [29.6, 2], [30.8, 5.4], [29.6, 9], [25, 12], [17, 14.2], [8, 15.2], [0, 15.4]], '#2b7f86', { sz: 0.92, n: 38 }).cil(1.2, 1.5, 3.4, '#1f6168', { y: 16.4, n: 10 }));
+    });
+  },
   /** El de la barra de abajo: asomado al borde, con su farol. Sale solo en su retrato (retratos.mjs), no en el valle. */
   farolero(m) {
     base(m, { boca: 'abierta', copete: true, bota: '#6f3f24', brazos: [{ codo: [-26.5, 33, 3] }, { codo: [30, 42, 8], agarra: { p: [40, 60, 19], eje: [0.95, 0, -0.3] }, dedos: [0.1, 0.1, 1], palma: [0, -1, 0.1] }] }, () => {

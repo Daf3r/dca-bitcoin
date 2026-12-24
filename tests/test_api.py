@@ -346,6 +346,8 @@ r = cl.get("/pintar.js")
 t = r.get_data(as_text=True)
 check(r.mimetype == "text/javascript" and f"./lib.js?v={V}'" in t and f"./montana.js?v={V}'" in t and r.headers["Cache-Control"] == "no-cache", "módulos con imports versionados")
 check(f"./lib.js?v={V}'" in cl.get("/grafico.js").get_data(as_text=True), "también en los módulos importados")
+check(not [m for m in sorted(os.listdir(server.ESTATICOS)) if m.endswith(".js") and re.search(r"""import\s*\(\s*['"]\./[\w-]+\.js['"]""", cl.get(f"/{m}").get_data(as_text=True))],
+      "(483) y en los que se piden después, con import('./x.js')")
 check(cl.get(f"/app.js?v={V}").headers["Cache-Control"] == "public, max-age=31536000, immutable", "inmutable con la versión vigente")
 check(cl.get("/app.js?v=vieja").headers["Cache-Control"] == "no-cache", "versión vieja: se revalida")
 _tipos = anon.get("/tipos.css").get_data(as_text=True)
@@ -1096,6 +1098,12 @@ check(r.status_code == 409 and "tu wallet" in r.get_json()["error"] and "2017-03
 check(adm.delete(f"/api/traslados/{T2}").status_code == 204, "anular el traslado de vuelta")
 check(adm.delete(f"/api/traslados/{T1}").status_code == 204, "ahora sí se anula el primero")
 check(adm.get("/api/traslados").get_json() == [] and adm.delete(f"/api/traslados/{T1}").status_code == 404, "anulados no salen y no se anulan dos veces")
+# (481) El baúl: lo anulado, de lo último a lo primero y con su momento; solo para quien anota
+_baul = adm.get("/api/anulados").get_json()
+check([t["id"] for t in _baul["traslados"]][:2] == [T1, T2] or {T1, T2} <= {t["id"] for t in _baul["traslados"]}, f"el baúl tiene los traslados anulados {_baul['traslados'][:3]}")
+check(all(isinstance(m["anulada_ts"], int) for l in _baul.values() for m in l) and not ({c["id"] for c in _baul["compras"]} & {c["id"] for c in adm.get("/api/compras").get_json()}),
+      "el baúl y el libro no se cruzan")
+check(server.app.test_client().get("/api/anulados").status_code == 401, "el baúl pide sesión")
 # Auditoría (alta y anulación) y TXID verificable
 au = adm.get("/api/auditoria").get_json()
 check(any(a["accion"] == "alta" and a["entidad"] == "traslado" and a["despues"]["sats"] == 3000000 for a in au), "la auditoría guarda el alta del traslado")
@@ -2497,6 +2505,8 @@ for _pag, _raiz in (("/", "app.js"), ("/login", "login.js"), ("/ambiente", "ambi
     _html = _cl.get(_pag).get_data(as_text=True)
     _pre = _re2.findall(r'<link rel="modulepreload" href="/([\w-]+\.js)\?v=[0-9a-f]+">', _html)
     check(sorted(_pre) == sorted(m for m in _grafo_js(_raiz) if m != _raiz), f"{_pag}: modulepreload de todos los módulos con su versión ({len(_pre)})")
+# Lo primero que corre (la cifra) no espera por las cuentas grandes: basta con el módulo pequeño.
+check("lib.js" not in _grafo_js("saldo.js"), "la cifra se pinta sin bajar lib.js")
 
 # --- Campamento 15A: mensajes en la bandera y cartas selladas
 check(len(sql("SELECT name FROM sqlite_master WHERE name IN ('mensajes_bandera', 'capsulas')")) == 2, "las tablas de mensajes y cápsulas existen (migraciones 12 y 13)")

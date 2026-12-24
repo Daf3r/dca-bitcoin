@@ -251,7 +251,8 @@ export const pendiente = (x, z) => Math.hypot(altura(x + 0.6, z) - altura(x - 0.
 /** Metros de camino desde la salida hasta cada punto. */
 export const largos = camino.reduce((l, n, i) => (l.push(i ? l[i - 1] + camino[i - 1].p.distanceTo(n.p) : 0), l), []);
 const junto = ({ x, z }) => camino.reduce((m, n, i) => { const d = Math.hypot(n.p.x - x, n.p.z - z); return d < m[0] ? [d, i] : m; }, [1e9, 0])[1];
-const PARADAS = [0, ...['cabana', 'torre', 'cumbre'].map((k) => largos[junto(rellanos[k])])];
+/** A cuántos metros de la salida están la cabaña, la torre y la cumbre. */
+export const PARADAS = [0, ...['cabana', 'torre', 'cumbre'].map((k) => largos[junto(rellanos[k])])];
 /**
  * El punto del camino de una altitud de 0 a 1 (`lib.js: altitud`). Los campamentos se reparten a partes iguales esa altitud, así que
  * cada tramo del camino, de un refugio al siguiente, es una potencia de diez. Con menos de tres, los refugios son los de más arriba.

@@ -330,6 +330,7 @@ $('h-avanzado').addEventListener('toggle', (e) => {
 });
 // El nombre de una wallet sin crear solo se conserva al cambiar de ficha en la misma hoja.
 function prepararFicha(c, tipoInicial, cambio = false) {
+  limpiarLinea();
   H.estimado = false;
   H.sats = c ? String(c.sats) : '';
   // Al editar, los dólares y el precio de esa compra; mientras no se toquen se guarda su monto tal cual (puede llevar más de dos decimales).
@@ -391,6 +392,30 @@ function prepararFicha(c, tipoInicial, cambio = false) {
   limpiarError();
   reiniciarQf();
   pintarHoja();
+}
+/** (481) Desde el baúl: la hoja, llena con lo que decía el movimiento anulado. No guarda nada: se revisa y se guarda como uno nuevo. */
+export function anotarOtraVez(m) {
+  const tipo = m.tipo ?? 'traslado', activa = (id) => (!id || walletsActivas().some((w) => w.id === id) ? String(id || '') : '');
+  recuperarBorradores();
+  if (borradores.has(tipo)) { abrirHoja(null, tipo); avisar('Hay un borrador a medias. Guárdalo o descártalo, y vuelve al baúl.'); return; }
+  abrirHoja(null, tipo);
+  if (H.tipo !== tipo) prepararFicha(null, tipo, true);
+  Object.assign(H, { sats: String(m.sats), txid: m.txid ?? '', nota: m.nota ?? '' });
+  if (m.tipo) Object.assign(H, { usd: montoCampo(m.monto), manda: 'usd', etq: (m.etiquetas ?? []).join(', '), extra: !!m.extra, lugar: m.destino === 'billetera' ? activa(m.wallet_id) : 'q' });
+  else {
+    const entre = m.sentido === 'entre_wallets';
+    Object.assign(H, { sentido: m.sentido, wallet: activa(entre ? m.wallet_destino_id : m.wallet_id), walletDe: entre ? activa(m.wallet_id) : '', comision: m.comision ? String(m.comision) : '' });
+    $('h-comision').value = $('h-com-e-in').value = satsEnCampo(H.comision);
+  }
+  $('h-sats').value = satsEnCampo(H.sats);
+  $('h-txid').value = H.txid;
+  $('h-nota').value = H.nota;
+  $('h-etq').value = H.etq;
+  $('h-extra').checked = H.extra;
+  conDetalles(!!(H.txid || H.etq || H.extra || H.comision));
+  fijarFecha(m.fecha);
+  pintarHoja();
+  guardarBorrador();
 }
 function sugerirEtiquetas() {
   $('h-etq-lista').replaceChildren(...etiquetasUsadas(S.compras).map(({ nombre }) => Object.assign(document.createElement('option'), { value: nombre })));
@@ -521,6 +546,68 @@ function aplicarAtajo(valor) {
 }
 $('h-repetir').addEventListener('click', () => aplicarAtajo(ultimaCompra()));
 $('h-habitual').addEventListener('click', () => aplicarAtajo(compraDeSiempre()));
+// ---- (477) En una línea: «25 ayer» llena la hoja. Solo en la computadora; nunca guarda: eso sigue siendo «Guardar».
+/** @type {typeof import('./una-linea.js')|null} */
+let lector = null;
+const linea = /** @type {HTMLInputElement} */ ($('h-linea'));
+function limpiarLinea() {
+  linea.value = '';
+  $('h-linea-dice').textContent = '';
+}
+async function traerLector() {
+  if (lector) return;
+  const url = new URL('./una-linea.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  lector = await import(url.href).catch(() => null);
+  if (linea.value) leerRenglon();
+}
+function leerRenglon() {
+  const hoy = hoyISO(), v = lector?.leerLinea(linea.value, hoy, walletsActivas()), dice = (t) => { $('h-linea-dice').textContent = t; };
+  if (!v || H.guardando) return dice('');
+  // A medias («25 ay») se dice qué falta y la hoja se queda como estaba.
+  if (v.no.length) return dice(`No entiendo «${v.no[0]}».`);
+  if (!v.usd && !v.sats) return dice('Escribe cuánto: 25, o 30,000 sats.');
+  if (v.tipo && v.tipo !== H.tipo) {
+    const t = linea.value;
+    prepararFicha(null, v.tipo, true);
+    linea.value = t;
+  }
+  fijarFecha(v.fecha || hoy);
+  const traslado = H.tipo === 'traslado', w = v.lugar === 'wallet' ? walletDeSiempre() : v.lugar; // '' es «Mi wallet»
+  if (traslado) {
+    H.sentido = v.alExchange ? 'a_exchange' : 'a_wallet';
+    if (v.lugar) H.wallet = w;
+    H.comision = v.comision ? String(v.comision) : '';
+    $('h-comision').value = $('h-com-e-in').value = satsEnCampo(H.comision);
+    if (H.comision) conDetalles(true);
+  } else if (v.lugar) H.lugar = v.lugar === 'wallet' && H.lugar !== 'q' ? H.lugar : w;
+  const porDia = v.usd && !v.sats && !v.precio ? paraLaFecha(v.usd) : null;
+  H.sats = String(v.sats || (v.precio ? Math.round((v.usd / v.precio) * 1e8) : porDia?.sats) || '');
+  H.usd = v.usd ? montoCampo(v.usd) : '';
+  H.precio = v.precio && !v.usd ? precioCampo(v.precio) : '';
+  H.manda = porDia?.sats ? 'atajo' : v.usd ? 'usd' : v.precio ? 'precio' : '';
+  H.estimado = !v.sats && !!H.sats; // los sats que salen de una cuenta se confirman antes de guardar
+  $('h-sats').value = satsEnCampo(H.sats);
+  if (v.nota) $('h-nota').value = H.nota = v.nota.slice(0, 120);
+  if (H.tipo === 'compra' && v.extra !== H.extra) {
+    $('h-extra').checked = H.extra = v.extra;
+    if (v.extra) conDetalles(true);
+  }
+  limpiarError();
+  pintarHoja();
+  guardarBorrador();
+  const cuanto = [v.usd && usdMovimiento(v.usd), v.sats && satsConUnidad(v.sats)].filter(Boolean).join(' por ');
+  const enWallet = (x) => nombreWallet(S.wallets, Number(x) || 0), dia = fechaEscrita(v.fecha || hoy, hoy);
+  dice(traslado
+    ? `Traslado de ${cuanto} · ${v.alExchange ? `de ${enWallet(H.wallet)} a Quantfury` : `de Quantfury a ${enWallet(H.wallet)}`} · ${dia}${v.comision ? ` · comisión de ${satsConUnidad(v.comision)}` : ''}`
+    : `${H.tipo === 'venta' ? 'Venta' : v.extra ? 'Compra extra' : 'Compra'} de ${cuanto} · ${H.tipo === 'venta' ? 'sale de' : 'en'} ${H.lugar === 'q' ? 'Quantfury' : enWallet(H.lugar)} · ${dia}${v.precio ? ` · BTC a $${precioCampo(v.precio)}` : ''}`);
+}
+linea.addEventListener('focus', traerLector);
+linea.addEventListener('input', leerRenglon);
+// Si corriges la hoja a mano, el renglón ya no dice lo que hay: se vacía.
+const A_MANO = new Set(['h-sats', 'h-usd', 'h-precio', 'h-fecha', 'h-extra', 'h-comision', 'h-com-e-in']);
+hoja.addEventListener('input', (e) => { if (linea.value && A_MANO.has(/** @type {HTMLElement} */ (e.target).id)) limpiarLinea(); });
+for (const id of ['h-dia', 'h-sentido']) $(id).addEventListener('click', limpiarLinea);
 /** (69 · 38) La wallet del último traslado, si sigue activa: es la que se propone en el siguiente (se puede cambiar). */
 function walletDeSiempre() {
   let u = null;
@@ -719,6 +806,7 @@ for (const [id, campo] of [['h-de', 'walletDe'], ['h-a', 'wallet'], ['h-destino'
   const escoger = (b, alNombre) => {
     if (!b || b.getAttribute('aria-disabled') === 'true') return;
     H[campo] = b.dataset.v;
+    limpiarLinea();
     if (campo === 'lugar') recordarLugar();
     limpiarError();
     pintarHoja();
@@ -1084,6 +1172,7 @@ function pintarHoja() {
     }
     boton.hidden = true;
   }
+  $('h-linea-caja').hidden = !!H.editando || !$('h-incierto').hidden;
   const h = H.tipo === 'compra' && !H.editando ? compraDeSiempre() : null;
   const u = H.tipo === 'compra' && !H.editando ? ultimaCompra() : null;
   pintarAtajo($('h-habitual'), 'Compra de siempre:', h);

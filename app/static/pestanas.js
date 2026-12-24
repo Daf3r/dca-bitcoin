@@ -114,7 +114,7 @@ export function colocarMedallas() {
  * junto al Observatorio; lo demás queda en dos columnas parejas. Antes el gráfico ocupaba un tercio de la pantalla y la columna derecha
  * se acababa a media página. Se mudan de verdad (el orden que se ve es el del teclado), con su marca para volver.
  */
-const A_LO_ANCHO = ['vistas', 'mercado', 'valor', 'costo-prom', 'sats-acum', 'reportes', 'ob-abrir'];
+const A_LO_ANCHO = ['vistas', 'vz-abrir', 'mercado', 'valor', 'costo-prom', 'sats-acum', 'reportes', 'ob-abrir'];
 function colocarAncha() {
   const si = porPestanas && MEDIA_ANCHA.matches;
   for (const id of A_LO_ANCHO) mudar($(id), si, (el) => $('col-ancha').append(el));

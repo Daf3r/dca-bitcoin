@@ -544,6 +544,18 @@ function pintarSatsAcum() {
   });
 }
 
+// (483) Los cuatro gráficos juntos, en la computadora. El módulo se pide la primera vez que se abre.
+let vistazo = null;
+$('vz-abrir').addEventListener('click', async () => {
+  if (!vistazo) {
+    const url = new URL('./vistazo.js', import.meta.url);
+    url.search = new URL(import.meta.url).search;
+    try { vistazo = await import(url.href); }
+    catch { avisar('No se pudieron abrir los cuatro gráficos. Vuelve a tocar el botón.', null, true); return; }
+  }
+  vistazo.abrir();
+});
+
 // Las cotizaciones cambian también fuera de Gráficos. Conservar sólo la
 // invalidación, nunca una copia del saldo, y dibujar al entrar con ancho real.
 let pendiente = false;
@@ -556,6 +568,7 @@ export function actualizarGraficos() {
   actualizarBalanza(R.anios,S.usuario,S.rol);
   pintarVistas();
   pintarCurvasVisibles();
+  vistazo?.actualizar();
   volver?.();
 }
 function pintarCurvasVisibles() {
@@ -573,6 +586,7 @@ export function pintarVistas() {
   if (!d[vista]) vista = 'precio';
   document.querySelector('.cuerpo').dataset.vista = vista;
   document.querySelectorAll('#vistas button[data-vista]').forEach((b) => { b.hidden = !d[b.dataset.vista]; b.setAttribute('aria-pressed', String(b.dataset.vista === vista)); });
+  $('vz-abrir').hidden = !d.valor || $('vistas').hidden;
   $('costo-prom').hidden = !d.costo;
   $('sats-acum').hidden = !d.sats;
   if (vista === 'costo') pintarCosto();

@@ -80,7 +80,7 @@ const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 
  * Una lista de osos: `[{ quien, x, y, z, s, ry, t, pose, fase, prendas, manos, da, junto, guarda }]`. `manos`: la postura de cada patita; `da`:
  * `[lado, cosa]`, lo que lleva en ella; `junto`: lo que está a su lado, en sus medidas. `vista` = { an, al, x, y, d, sube, gira, lente }.
  */
-window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.12, gira = 0, k = 1, linea = 0.0014, tapa, noche = false, lente = 20 } = {}) => {
+window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.12, gira = 0, k = 1, linea = 0.0014, tapa, noche = false, lente = 20, lugar = [] } = {}) => {
   luces(noche);
   if (tapa) {
     borde.scale.set(20, 6, 4);
@@ -115,7 +115,13 @@ window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.
     o.limpia = () => { for (const g of puestas) g.removeFromParent(); if (q.guarda) o.guarda(false); };
     return o;
   });
+  // `lugar`: lo que no gira con ningún oso (el taller), en sus medidas y desde el centro.
+  const sitio = new T.Group();
+  for (const c of lugar) sitio.add(cosa(c));
+  sitio.scale.setScalar(K);
+  E.add(sitio);
   r.render(E, cam);
+  E.remove(sitio);
   const url = r.domElement.toDataURL('image/png');
   for (const o of puestos) { o.limpia(); E.remove(o.obj); }
   return url;

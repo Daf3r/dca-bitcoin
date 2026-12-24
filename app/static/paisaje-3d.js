@@ -3,16 +3,19 @@
 import { $, R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { conAmbiente } from './movimiento.js';
 import { trajeActual } from './equipo.js';
-import { enDock } from './pestanas.js';
+import { enDock, irAPestana } from './pestanas.js';
 import { cumpleDeHoy, pintarMontana } from './pintar.js';
-import { altitud, escalaMontana, nombreHito } from './lib.js';
-import { CAMBIAN, desdeLasDoce, diaDelValle, HORA } from './dia-3d.js';
+import { altitud, escalaMontana, fechaCorta, nombreHito, rangoEtapa } from './lib.js';
+import { CAMBIAN, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
 import { tresD } from './tresd.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
 const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-tv') && !raiz.hasAttribute('data-sin');
-const delDia = () => diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy() });
-/** Mientras se recorre el valle (recorrido.js), la ventana que tiene el lienzo. @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void } | null} */
+/** Lo que toca hoy en el valle, con el traje de quien sube y los cumpleaños. */
+export const hoyDelValle = () => diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy() });
+/** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js), cuenta la película (pelicula-3d.js) o posa (antes-y-hoy.js), quien tiene
+ * el lienzo. `margen`: lo que dejan libre sus textos, arriba y abajo; `dia`: lo que se ve, si no es hoy; `quieto`: no se pinta solo, se retrata.
+ * @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void, ventana?: Window, margen?: () => [number, number], dia?: () => object, quieto?: boolean } | null} */
 let fuera = null;
 let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, fallos = 0;
 /** «Tu cuenta» dice si ya se ve, si espera o si aquí no se puede. */
@@ -25,6 +28,11 @@ function sitio() {
   const m = rutaCercana().paradas[0]?.m;
   return { esc, alt: altitud(R.sats, esc), parada: m ? altitud(m, esc) : undefined };
 }
+/** (489) Las etapas que ya se pasaron y se ven en esta montaña, de abajo arriba: cada una deja su letrero junto al sendero. */
+export function etapasPasadas(esc = escalaMontana(R.sats, CAMPOS)) {
+  return (R.camino ?? []).filter((q) => q.fecha && q.m <= R.sats && q.m >= esc.campos[0] && altitud(q.m, esc) < 0.999);
+}
+export const letreros = (esc) => etapasPasadas(esc).map(({ m, fecha }, i, l) => ({ a: altitud(m, esc), cifra: nombreHito(m), dia: `${fechaCorta(fecha)} ${fecha.slice(0, 4)}`, rango: esc.campos.includes(m) ? 3 : rangoEtapa(m) !== 'intermedia' ? 2 : Number(i === l.length - 1) }));
 const rotulo = (k, texto, clase = '') => {
   const b = Object.assign(document.createElement('b'), { className: clase, textContent: texto });
   b.dataset.k = k;
@@ -164,8 +172,9 @@ async function encender() {
     rotulos(esc);
     puesto = esc.campos.join();
     const v = await montar(lienzo, {
-      caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen, hora: HORA[raiz.dataset.cielo], altitud: alt, parada, campos: esc.campos.length,
-      marcas: marcas(esc).map((m) => altitud(m, esc)), dia: delDia(), doce: desdeLasDoce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
+      hilo: hiloDelDetalle,
+      caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: HORA[raiz.dataset.cielo], altitud: alt, parada, campos: esc.campos.length,
+      marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), dia: hoyDelValle(), doce: desdeLasDoce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
     });
@@ -205,26 +214,46 @@ function saluda(e) {
   dice.dataset.ver = nombre;
   clearTimeout(tDice);
   tDice = setTimeout(() => delete dice.dataset.ver, 2400);
+  // (480) El domingo por la mañana el osezno vende el periódico: se abre el Diario.
+  if (nombre === 'El osezno' && valle.momento === 'voceador' && !$('diario').hidden) { dice.textContent = '¡El Diario, el Diario!'; setTimeout(alDiario, 900); }
+}
+function alDiario() {
+  if (fuera && !fuera.ventana) /** @type {HTMLDialogElement} */ ($('d-recorrido')).close();
+  irAPestana('resumen', { desplazar: false });
+  const t = $('t-diario');
+  t.tabIndex = -1;
+  requestAnimationFrame(() => { $('diario').scrollIntoView({ block: 'start', behavior: reducido() ? 'instant' : 'smooth' }); t.focus({ preventScroll: true }); });
 }
 function alDia() {
   if (!valle) { encender(); return; }
   if (!permitido()) { apagar(); return; }
+  if (fuera?.quieto) { descansa(); return; }
   valle.cambiaHora(HORA[raiz.dataset.cielo]);
-  valle.ponDia(delDia());
+  valle.ponDia(fuera?.dia?.() ?? hoyDelValle());
   descansa();
 }
 /** El valle se para si no se ve. En un teléfono, también mientras la página se desliza, como el dibujo (efectos.js: `data-desliza`): retoma
  * donde iba al soltar. En el PC sigue vivo, que va sobrado. */
 function descansa() {
-  valle?.pausa((!fuera && (raiz.hasAttribute('data-escena-fuera') || (valle.ligero && escena.hasAttribute('data-desliza')))) || raiz.hasAttribute('data-reposo'));
+  valle?.pausa(fuera?.quieto || (!fuera && (raiz.hasAttribute('data-escena-fuera') || (valle.ligero && escena.hasAttribute('data-desliza')))) || (!fuera?.ventana && raiz.hasAttribute('data-reposo')));
 }
-/** Muda el lienzo a la ventana del recorrido, o de vuelta a la portada con `null`. Devuelve el valle, si está. @param {typeof fuera} suyo */
+/** Muda el lienzo a la ventana del recorrido, o de vuelta a la portada con `null`. Devuelve el valle, si está. Con una `ventana` aparte, la página
+ * se queda con el dibujo de siempre hasta que vuelva. @param {typeof fuera} suyo */
 export function mudar(suyo) {
   if (!valle) return null;
+  const lejos = Boolean(suyo?.ventana), estaba = Boolean(fuera?.ventana);
   fuera = suyo;
   delete dice.dataset.ver;
-  if (suyo) suyo.marco.prepend(lienzo, dice);
-  else { host.after(lienzo); capa.append(dice); }
+  if (suyo) suyo.marco.prepend(lienzo);
+  else host.after(lienzo);
+  if (suyo && !lejos) lienzo.after(dice);
+  else capa.append(dice);
+  if (lejos !== estaba) {
+    capa.hidden = lejos;
+    raiz.toggleAttribute('data-tresd', !lejos);
+    if (lejos) { $('m-parada').removeAttribute('style'); pintarMontana(false); }
+    valle.enVentanita(suyo?.ventana ?? null);
+  }
   cuadro = 0;
   valle.mide();
   alDia();
@@ -236,7 +265,7 @@ for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje']) wind
 $('m-fauna').addEventListener('visita', alDia);
 new ResizeObserver(() => { cuadro = 0; valle?.mide(); }).observe(host);
 document.addEventListener('pointermove', (e) => {
-  if (valle && e.pointerType === 'mouse') valle.raton((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+  if (valle && !fuera?.ventana && e.pointerType === 'mouse') valle.raton((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
 }, { passive: true });
 // `pintar.js` acaba de dibujar la montaña: el saldo pudo cambiar.
 document.addEventListener('libro:montana', ({ detail: desde }) => {
@@ -248,5 +277,6 @@ document.addEventListener('libro:montana', ({ detail: desde }) => {
   if (desde !== R.sats && !reducido()) valle.sube(altitud(desde, esc));
   valle.sube(alt, desde === R.sats ? 0 : 2600);
   valle.ponParada(parada);
+  valle.ponLetreros(letreros(esc));
 });
 encender();

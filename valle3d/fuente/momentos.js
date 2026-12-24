@@ -12,14 +12,16 @@ import { delAnio, MOMENTO_ANO } from './guiones.js';
 import { juntos } from './juntos.js';
 import { ARBOL, NACE } from './navidad.js';
 import { PISO } from './pueblo.js';
+import { chubasco } from './tormenta.js';
 import { mezcla, paso, tope } from './util.js';
+import { voceador } from './voceador.js';
 
 const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#4a97ea', V = TOMA;
 /** De un turno de la app, el momento que se ve aquí. */
 export const MOMENTO = {
   'tp-posada': 'posada', posada: 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde',
   'nb-tamales': 'tamales', 'nb-compras': 'compras', 'f31-limpia': 'limpia', 'f31-foto': 'retrato', 'n25-polvora': 'limpia', 'e1-barre': 'limpia', 'n25-estrena': 'estrena', 'n25-recalentado': 'recalentado', 'e6-guarda': 'guarda',
-  fogata: 'fogata', ...MOMENTO_ANO,
+  fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', ...MOMENTO_ANO,
 };
 const curva = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 /** Hasta dónde llega lo que se repite: [cuánto lleva del ciclo, en qué vuelta va]. */
@@ -27,7 +29,7 @@ const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
 /** Los de la cumbre y «Tú» no bajan a la plaza. */
 const ARRIBA = new Set(['guia', 'camisita', 'chiquitin', 'tu']);
 /** Lo que vuela o rueda lo lleva su dueño: sale cuando ya llegaron todos. Lo demás crece en su sitio en cuanto queda libre. */
-const SUELTAS = /^(pelota|piscucha|hilo|agua|papelillos|voladores|ondas|petalos|luciernagas|trompos|fuente)/;
+const SUELTAS = /^(sábana|carta suelta|pelota|piscucha|hilo|agua|papelillos|voladores|ondas|petalos|luciernagas|trompos|fuente)/;
 
 /** @param {any} gente lo que devuelve `vida()` @param {(t: number) => number} reloj los segundos desde las doce de la noche, negativos antes */
 export function momentos(gente, foto = false, reloj = (t) => t) {
@@ -192,6 +194,8 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
     }),
   };
   GUION.fogata = fogata({ pieza, lleva });
+  GUION.voceador = voceador({ pieza, lleva }, PISO);
+  GUION.chubasco = chubasco({ pieza, lleva, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, cosas }, PISO);
   GUION.retrato = fotoDeAno({ pieza });
   GUION.finde = finDeAno({ pieza, lleva, chispa, conChispa, abraza, brasas, reloj });
   Object.assign(GUION, delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, chispa, copas, mano, brinda, canta, pasa, barre, cosas, de, LARGO, RUTA, MESA, puertaDeLaIglesia: () => pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2), extra: (o) => G.add(o) }));

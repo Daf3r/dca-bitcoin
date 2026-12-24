@@ -76,7 +76,6 @@ try{
   await p.click('#an-cerrar');
   await p.waitForSelector('#an-museo figure',{state:'detached'});
   console.log('100 · Semillero, paginación, privacidad e impresión');
-  await p.click('#dh-sec-medallas summary');
   const med = p.locator('#dh-medallas [data-medalla="c10"]');
   await med.click();
   await p.click('#med-omitir');

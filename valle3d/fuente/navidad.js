@@ -1,6 +1,7 @@
 // La Navidad del valle (del 1 de diciembre al 6 de enero): el árbol de la plaza, el nacimiento, luces de colores en las casas, el sendero y
 // los pinos, y los cohetes de las doce. Se arma la primera vez que hace falta y se guarda o se saca entera.
 import * as T from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, halos } from './camino.js';
 import { mate, NIEBLA, U } from './materiales.js';
 import { ALEROS, PISO, PUERTAS } from './pueblo.js';
@@ -15,7 +16,7 @@ export const NACE = [-23.6, 107.6];
 
 /** Bombillas de colores: de día, vidrio pintado; de noche, encendidas y cada una con su parpadeo. [x, y, z, radio, color, halo] */
 function luces(lista) {
-  const G = new T.Group(), n = lista.length, C = new T.Color(), M = new T.Matrix4(), g = new T.IcosahedronGeometry(1, 1);
+  const G = new T.Group(), n = lista.length, C = new T.Color(), M = new T.Matrix4(), g = mergeVertices(new T.IcosahedronGeometry(1, 1).deleteAttribute('uv'));
   const cuerpo = new T.InstancedMesh(g, new T.ShaderMaterial({
     uniforms: { ...U },
     vertexShader: `varying vec3 vC, vN, vMundo; varying float vT; uniform float uTiempo; void main(){ vec4 p = instanceMatrix*vec4(position, 1.); vMundo = (modelMatrix*p).xyz; vN = normal; vC = instanceColor;

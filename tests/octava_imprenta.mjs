@@ -45,7 +45,7 @@ try {
     assert.equal(await p.locator('#dia-grabado svg .dm-yo').count(),1);
     assert.equal(await p.locator('#dia-grabado .ed-oso').count(),1);
     await cabe('#diario');
-    assert.ok(await p.locator('#dia-tiempo svg').count());
+    assert.match(await p.locator('#dia-tiempo').evaluate((e) => getComputedStyle(e).backgroundImage), /foto-tiempo-(seca|lluviosa)-[0-3]/);
     await foto('diario-'+width);
     await p.click('#pestanas [data-pestana=movimientos]');
     await p.locator('#lista .fila[data-id]').first().click();

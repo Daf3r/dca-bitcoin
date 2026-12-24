@@ -1405,7 +1405,8 @@ def exigir_sesion() -> Any:
 # referencias. Así una caché intermedia (Cloudflare) nunca mezcla HTML nuevo con JS o CSS viejos.
 # Y salen sin sus comentarios (recorte.py): en el código se quedan, porque son su documentación.
 ESTATICOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
-_REF_JS = re.compile(r"""((?:from|import)\s*['"]\./[\w-]+\.js)(['"])""")
+# (También `import('./x.js')`: sin su versión, el navegador cargaría el módulo dos veces, cada una con su estado.)
+_REF_JS = re.compile(r"""((?:from\s*|import\s*\(?\s*)['"]\./[\w-]+\.js)(['"])""")
 _REF_HTML = re.compile(r"""((?:href|src)="/(?:[\w-]+\.(?:js|css|webp|svg)|fonts/[\w-]+\.woff2))(")""")
 # En el CSS, las fuentes y las imágenes de fondo (`/grano.png`, `curvas.svg`): con la versión vigente van `immutable` (ver `cabeceras`).
 _REF_CSS = re.compile(r"""(url\("(?:/fonts/[\w-]+\.woff2|/?[\w-]+\.(?:png|svg|webp)))("\))""")
@@ -2557,6 +2558,19 @@ def editar(cid: int) -> Any:
 def listar_traslados() -> Response:
     rows = db().execute(f"SELECT {TRAS_COLS} FROM traslados WHERE anulada_ts IS NULL ORDER BY fecha, id").fetchall()
     return jsonify([fila_traslado(r) for r in rows])
+
+
+@app.get("/api/anulados")
+def listar_anulados() -> Any:
+    """(481) El baúl: lo anulado, de lo último a lo primero. La comisión de un traslado anulado va con él, no aparte. Solo quien anota."""
+    if (e := _solo_admin()) is not None:
+        return e
+    conn = db()
+    compras = conn.execute(f"SELECT {COLS}, anulada_ts FROM compras WHERE anulada_ts IS NOT NULL AND id NOT IN "
+                           "(SELECT comision_id FROM traslados WHERE comision_id IS NOT NULL) ORDER BY anulada_ts DESC, id DESC LIMIT 300").fetchall()
+    traslados = conn.execute(f"SELECT {TRAS_COLS}, anulada_ts FROM traslados WHERE anulada_ts IS NOT NULL ORDER BY anulada_ts DESC, id DESC LIMIT 300").fetchall()
+    return jsonify(compras=[{**fila(r), "anulada_ts": r["anulada_ts"]} for r in compras],
+                   traslados=[{**fila_traslado(r), "anulada_ts": r["anulada_ts"]} for r in traslados])
 
 
 @app.get("/api/wallets")

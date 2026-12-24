@@ -2,7 +2,7 @@
 // Todo va en medidas de oso (100 = su altura).
 import * as T from 'three';
 import { mate } from './materiales.js';
-import { Modelo } from './util.js';
+import { Modelo, semilla } from './util.js';
 import { brillo, halos } from './camino.js';
 import { hilo, piscucha } from './enseres-ano.js';
 
@@ -49,7 +49,13 @@ export function telescopio() {
   return malla(m);
 }
 
+/** Un papel escrito: el título y cuatro renglones. */
+function hoja(m, c) {
+  m.bloque(17, 25, 0.7, c, { r: 0.25 });
+  m.sin(() => { m.bloque(11, 1.7, 0.3, '#7a4324', { y: 8.6, z: 0.5, r: 0.1 }); for (let i = 0; i < 4; i++) m.bloque(i === 3 ? 7 : 12, 0.9, 0.3, '#bfae92', { x: i === 3 ? -2.5 : 0, y: 5 - i * 2.6, z: 0.5, r: 0.1 }); });
+}
 export const UTILERIA = {
+  papel() { const m = new Modelo(); hoja(m, '#fff6e2'); return malla(m); },
   telescopio,
   /** Se sostiene por los dos lados. */
   abaco() {
@@ -171,6 +177,49 @@ export const UTILERIA = {
     m.pon(g, (_x, y) => ((y > 9 && y < 13) || (y > 16.5 && y < 18.2) || y < 3.4 ? b : a));
     return malla(m);
   },
+  /** El taller de las medallas: la pared de tablas con sus herramientas, el banco y el atril donde espera la que se está tallando. */
+  taller() {
+    const m = new Modelo(), az = semilla(23), TAB = ['#7f5a45', '#78543f', '#87624c', '#7c5742'], HOJA = '#cfd8dc';
+    m.bloque(340, 230, 2, '#4a3226', { y: 80, z: -54, r: 0.1 });
+    for (let i = 0; i < 17; i++) m.bloque(17.5, 230, 4, TAB[(az() * 4) | 0], { x: -124 + i * 18, y: 80, z: -52, r: 0.7 });
+    m.bloque(330, 7, 7, '#8a5230', { x: 20, y: 5, z: -48, r: 1.4 });
+    // El listón de las gubias, de la más ancha a la más fina, y el mazo colgado.
+    m.bloque(98, 6, 5, '#7a4628', { x: 62, y: 121, z: -46.5, r: 1.2 });
+    for (let i = 0; i < 6; i++) { const x = 22 + i * 16, w = 4.2 - i * 0.5; m.torno([[0, 0], [2.2, 0.6], [3.3, 6], [2.6, 12], [3.2, 17], [2.2, 19], [0, 19]], i % 2 ? '#b5472f' : '#d79a45', { x, y: 118, z: -41.5, n: 16 }).cil(1.1, 1.1, 5, ORO2, { x, y: 116, z: -41.5, n: 12 }).bloque(w, 18, 1.5, HOJA, { x, y: 105, z: -41.5, r: 0.5 }); }
+    // La repisa: un bote con pinceles, el de la cera y una medalla de madera ya lista.
+    m.bloque(78, 4, 17, '#8a5230', { x: -88, y: 104, z: -43, r: 1 });
+    for (const s of [-1, 1]) m.bloque(4, 11, 11, '#7a4628', { x: -88 + s * 28, y: 97, z: -45, r: 1 });
+    m.torno([[0, 0], [6.4, 0], [7, 1], [7.2, 13], [6.2, 13.4], [6, 11], [0, 11]], '#2b7f86', { x: -112, y: 106, z: -42, n: 26 });
+    for (const [x, z, a, c] of [[-2, 1, 0.2, ROJO], [1.6, -1, -0.16, ORO], [0.4, 2, -0.02, CREMA]]) m.en({ x: -112 + x, y: 114, z: -42 + z, rz: a }, () => m.cil(0.9, 0.8, 15, MAD, { y: 5, n: 8 }).torno([[0, 0], [1.5, 0.6], [1.7, 3], [0, 7]], c, { y: 12.4, n: 12 }));
+    m.torno([[0, 0], [8, 0], [8.4, 1], [8.4, 8], [0, 8]], ORO, { x: -90, y: 106, z: -42, n: 28 }).torno([[0, 8], [8.9, 8], [8.9, 10.6], [0, 11]], ORO2, { x: -90, y: 106, z: -42, n: 28 });
+    // El banco.
+    m.bloque(300, 8, 52, '#b9743e', { x: 10, y: 27, z: 47, r: 1.6 }).bloque(300, 34, 5, '#9a5a30', { x: 10, y: 6, z: 69, r: 1 });
+    for (const x of [-60, 0, 60, 118]) m.bloque(2, 0.5, 51, '#a3622f', { x, y: 31.2, z: 47, r: 0.2 });
+    // El atril: dos patas, el travesaño donde se apoya la pieza y su tope.
+    m.en({ x: 72, y: 31, z: 42, rx: -0.16, s: 1.32 }, () => {
+      for (const s of [-1, 1]) m.tubo([[s * 19, 0, 2], [s * 7, 62, -2]], 2.3, MAD, { n: 10, tramos: 1 });
+      m.bloque(52, 5, 9, MAD2, { y: 7, z: 4, r: 1.2 }).bloque(52, 3, 2.4, MAD, { y: 10.4, z: 7.6, r: 0.8 }).bloque(26, 4, 4, MAD2, { y: 52, z: -0.6, r: 1 });
+    }).tubo([[72, 108, 28], [72, 32, 24]], 2.4, MAD2, { n: 8, tramos: 1 });
+    // Virutas: cintas de madera enrolladas, y el mazo a mano.
+    for (let i = 0; i < 19; i++) {
+      const x = i < 13 ? 26 + az() * 84 : -60 + az() * 60, z = 57 + az() * 12, k = 1.6 + az() * 2.2, n = 1.2 + az() * 1.3, w = 2 + az() * 2.4, c = ['#f0cf9a', '#e6bd80', '#f7deb2'][(az() * 3) | 0], a = az() * PI * 2;
+      const g = new T.PlaneGeometry(1, 1, 34, 1), p = g.attributes.position;
+      for (let j = 0; j < p.count; j++) { const u = p.getX(j) + 0.5, t = u * n * 2 * PI, q = k * (1 - 0.5 * u); p.setXYZ(j, cos(t) * q, q * sin(t), p.getY(j) * w + u * 1.6); }
+      g.computeVertexNormals();
+      const d = g.clone(), ix = d.index.array;
+      for (let j = 0; j < ix.length; j += 3) [ix[j], ix[j + 1]] = [ix[j + 1], ix[j]];
+      d.computeVertexNormals();
+      m.en({ x, y: 31 + k, z, ry: a }, () => m.pon(g, c).pon(d, c));
+    }
+    m.en({ x: -46, y: 35.6, z: 56, ry: 0.5 }, () => m.cil(5, 5, 15, '#c4804a', { rz: PI / 2, n: 24 }).cil(5.3, 5.3, 1.6, MAD2, { x: -6, rz: PI / 2, n: 24 }).cil(5.3, 5.3, 1.6, MAD2, { x: 6, rz: PI / 2, n: 24 }).cil(1.7, 1.4, 24, MAD, { z: 12, y: -1.6, rx: PI / 2, n: 12 }));
+    return malla(m);
+  },
+  /** Una gubia: la punta en el origen, el mango hacia arriba. */
+  gubia() {
+    const m = new Modelo();
+    m.bloque(3, 13, 1.1, '#d5dde1', { y: 6.5, r: 0.4 }).cil(1.3, 1.3, 3, ORO2, { y: 14, n: 14 }).torno([[0, 15], [2, 15.4], [3.1, 20], [2.5, 26], [3.2, 32], [2.2, 34.6], [0, 35]], '#b5472f', { n: 20 });
+    return malla(m);
+  },
   /** Una zeta de sueño, del grosor de un dedo. */
   zeta(k = 5, c = CREMA) {
     const m = new Modelo(), l = [[-k, k, 0], [k, k, 0], [-k, -k, 0], [k, -k, 0]];
@@ -208,6 +257,34 @@ export const UTILERIA = {
     return malla(m);
   },
   /** La bandera de la meta en su asta, agarrada por la mitad. */
+  /** El baúl de lo anulado (481): duelas, zunchos de hierro y la tapa abierta hacia atrás; se asoman los papeles guardados. */
+  baul(abre = 1.28) {
+    const m = new Modelo(), W = 74, H = 30, D = 42, HIERRO = '#33484f', T1 = '#a8683a', T2 = '#96592f', FONDO = '#3b231a', g = 3.4;
+    for (let i = 0; i < 3; i++) for (const z of [-1, 1]) m.bloque(W, H / 3 - 0.3, g, i % 2 ? T2 : T1, { y: 2 + (i + 0.5) * (H / 3), z: z * (D - g) / 2, r: 0.9 });
+    for (let i = 0; i < 3; i++) for (const x of [-1, 1]) m.bloque(g, H / 3 - 0.3, D - g, i % 2 ? T1 : T2, { x: x * (W - g) / 2, y: 2 + (i + 0.5) * (H / 3), r: 0.9 });
+    m.bloque(W - 5, 1.6, D - 5, FONDO, { y: 16, r: 0.3 });
+    const clavo = (x, y, z) => m.sin(() => m.esfera(1.25, ORO, { x, y, z, n: 10 }));
+    for (const x of [-24, 24]) { m.bloque(6.4, H + 1.4, 1.2, HIERRO, { x, y: 2 + H / 2, z: D / 2 + 0.3, r: 0.4 }); for (const y of [7, 17, 27]) clavo(x, y, D / 2 + 1.1); }
+    for (const x of [-1, 1]) for (const z of [-1, 1]) m.bloque(8, 5, 8, HIERRO, { x: x * (W / 2 - 3), y: 3, z: z * (D / 2 - 3), r: 1.2 });
+    m.bloque(12, 13, 2, ORO2, { y: 25, z: D / 2 + 0.9, r: 1.4 }).cil(1.9, 1.9, 0.8, FONDO, { y: 26, z: D / 2 + 2, rx: PI / 2, n: 16 }).bloque(1.7, 5, 0.8, FONDO, { y: 22.8, z: D / 2 + 1.9, r: 0.3 });
+    for (const x of [-1, 1]) m.tubo([[x * (W / 2 + 0.4), 22, -7], [x * (W / 2 + 4), 17, -4], [x * (W / 2 + 4), 17, 4], [x * (W / 2 + 0.4), 22, 7]], 1.3, HIERRO, { n: 8, tramos: 16 });
+    // La tapa gira en el canto de atrás.
+    m.en({ y: 2 + H, z: -D / 2, rx: -abre }, () => {
+      // Un arco rebajado de ocho duelas, con sus dos costados y los zunchos que lo siguen.
+      const R = D / 2, K = 0.66, N = 8, en = (q, r = R) => [R + cos(q) * r, sin(q) * r * K];
+      const duela = (w, r, i, n, c, grueso, x = 0) => {
+        const [z0, y0] = en((i / n) * PI, r), [z1, y1] = en(((i + 1) / n) * PI, r);
+        m.bloque(w, Math.hypot(z1 - z0, y1 - y0) + 0.5, grueso, c, { x, y: (y0 + y1) / 2, z: (z0 + z1) / 2, rx: Math.atan2(z1 - z0, y1 - y0), r: Math.min(0.8, grueso * 0.3) });
+      };
+      for (let i = 0; i < N; i++) duela(W, R - 1.2, i, N, i % 2 ? T2 : T1, 2.6);
+      for (const x of [-24, 24]) for (let i = 0; i < 12; i++) duela(6.4, R + 0.6, i, 12, HIERRO, 1.3, x);
+      const costado = new T.Shape(Array.from({ length: 25 }, (_, i) => { const [z, y] = en((i / 24) * PI, R - 2); return new T.Vector2(-z, y); }));
+      for (const x of [-1, 1]) m.pon(new T.ExtrudeGeometry(costado, { depth: g, bevelEnabled: false }), T2, { x: x * (W / 2 - 2.4) - g / 2, ry: PI / 2 });
+    });
+    // Los papeles: cada uno a su altura y con su giro.
+    for (const [x, y, z, rz, rx, c] of [[-19, 29, -8, 0.16, -0.12, '#fff6e2'], [-5, 32, -3, -0.1, -0.06, '#fbe9c8'], [10, 29, -9, 0.07, -0.14, '#fff6e2'], [21, 27, 2, -0.2, 0.04, '#f7dfb4']]) m.en({ x, y, z, rz, rx }, () => hoja(m, c));
+    return malla(m);
+  },
   bandera() {
     const m = new Modelo(), g = new T.PlaneGeometry(34, 21, 18, 6), p = g.attributes.position;
     m.cil(1.5, 1.5, 96, MAD, { y: 12, n: 12 }).esfera(3, ORO, { y: 61, n: 16 });

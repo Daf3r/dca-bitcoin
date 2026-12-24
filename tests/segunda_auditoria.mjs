@@ -113,7 +113,6 @@ try{
     await revisar('Comprobante');
     await p.click('#cp-cerrar');
     await p.click('#an-cerrar');
-    await p.click('#dh-sec-medallas summary');
     await p.click('#dh-medallas [data-medalla="c10"]');
     await p.click('#med-girar');
     await p.waitForTimeout(750);

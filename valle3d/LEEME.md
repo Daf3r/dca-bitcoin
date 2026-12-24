@@ -10,6 +10,7 @@ cd valle3d
 npm ci
 node compilar.mjs          # la demostración, en salida/ (o en la carpeta que se le pase)
 node compilar.mjs --app    # app/static/valle-3d.js
+node compilar.mjs --grafica <carpeta>    # la página que mide una gráfica con este valle (490)
 ```
 
 La demostración se abre con doble clic en `index.html`: son cinco archivos con rutas relativas y no llama a nadie. Three.js va a versión exacta en este `package.json` y se empaqueta con esbuild; `node_modules/` y `salida/` no se suben.
@@ -33,14 +34,18 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 - `agua.js`, `suelo.js`, `cielo.js`, `materiales.js`, `horas.js`: sombreadores y las paletas de cada hora. Cambiar de hora mezcla números; no se vuelve a construir nada.
 - `navidad.js`: la época. `ponDia({ navidad, regalos, cohetes })` la pone y la quita; en la app lo decide el calendario de `cielo.js` (`data-navidad`, `data-festivo`, `data-cohetes`). Cada fiesta nueva entra por ahí.
 - `montar.js`: `montar(lienzo, opciones)` arma la escena por partes y lleva la cámara y la calidad. `principal.js` pone los controles de la demostración.
+- `pelicula.js`: la cámara de la película del ascenso, las chispas de cada etapa y por qué lado se mira cada tramo ([484](../docs/campamentos/484-la-pelicula-en-3d.md)). La mueve `montar.js: rueda`.
+- `letreros.js`: un letrero de madera por cada etapa pasada, junto al sendero ([489](../docs/campamentos/489-los-letreros-del-camino.md)).
+- `detalle.js` y `sombras.js`: qué pieza va entera y cuál con lo justo según lo lejos que esté, y las sombras de lo quieto, guardadas ([490](../docs/campamentos/490-el-valle-mas-ligero.md)). El cálculo está en `app/static/detalle-3d.js`, porque va en un hilo aparte.
+- `grafica.html` y `grafica.js`: la página que mide una gráfica: el valle como estaba, como está y con cada vez más carga.
 
 **Rendimiento.** Todo lo que se mueve es función del reloj. El espejo del agua y las sombras se turnan, nunca en el mismo cuadro. Si el equipo no llega a 42 fps durante unos segundos seguidos, baja la resolución en dos pasos. Se detiene con la pestaña oculta, y con «reducir movimiento» solo pinta cuando algo cambia.
 
 ## Las fotos de la app
 
-`postales.mjs` (el valle con su cámara), `retratos.mjs` (un oso, un animal o un pino con fondo transparente) y `lugares.mjs` (los seis lugares de «Próxima parada») sacan PNG; `fotos.py` los pasa a `app/static/foto-*.webp`. Cada toma está en su lista: `tomas.json`, `fondos.json`, `fauna.json`, `bosques.json` y `pinos.json`. La tabla completa, en [docs/campamentos/441](../docs/campamentos/441-la-app-con-el-valle-en-3d.md).
+`postales.mjs` (el valle con su cámara), `retratos.mjs` (un oso, un animal o un pino con fondo transparente) y `lugares.mjs` (los seis lugares de «Próxima parada») sacan PNG; `fotos.py` los pasa a `app/static/foto-*.webp`. Cada toma está en su lista: `tomas.json`, `fondos.json`, `fauna.json`, `bosques.json` y `pinos.json`. La tabla completa, en [docs/campamentos/441](../docs/campamentos/441-la-app-con-el-valle-en-3d.md). Dos tienen su propio estudio: las medallas (`medallas.mjs` y `medallas.py`, [487](../docs/campamentos/487-la-vitrina.md)) y los cerros de cada año (`cerros.mjs` y `cerros.py`, [488](../docs/campamentos/488-la-sierra-de-los-anos.md)).
 
-`utileria.js`, `retrato.js`, `lugares.js` y `bosque.js` son solo para fotos: no entran en `valle-3d.js`.
+`utileria.js`, `retrato.js`, `lugares.js`, `bosque.js` y `cerros.js` son solo para fotos: no entran en `valle-3d.js`.
 
 ## Lo que falta
 

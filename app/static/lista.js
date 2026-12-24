@@ -403,6 +403,7 @@ export function pintarLista() {
   pegado($('l-res'), hayFiltros() ? textoResultadosLista(vistos.length, todos.length, F.etiqueta ? vistos : null) : '');
   $('l-limpiar').hidden = !hayFiltros();
   pintarControles();
+  $('l-baul').hidden = !esAdmin();
   const vt = $('ver-todas');
   const faltan = vistos.length - F.inicio - filas.length;
   vt.hidden = faltan <= 0;
@@ -646,6 +647,12 @@ $('ver-antes').addEventListener('click', () => {
   const filas = $('lista').querySelectorAll('.fila'), nueva = filas[habia - F.inicio]?.closest('li').previousElementSibling;
   if (nueva) window.scrollBy({ top: nueva.getBoundingClientRect().top - cab, behavior: 'instant' });
   filas[habia - F.inicio - 1]?.focus({ preventScroll: true });
+});
+
+$('l-baul').addEventListener('click', async () => {
+  const url = new URL('./baul.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  try { (await import(url.href)).abrirBaul(); } catch { avisar('No se pudo abrir. Prueba otra vez.', null, true); }
 });
 
 // Tabla compacta (solo en pantallas anchas): los mismos movimientos, con los filtros y el orden de ahora.

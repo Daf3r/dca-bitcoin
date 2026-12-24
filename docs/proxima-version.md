@@ -30,7 +30,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 - **7. La cámara te acompaña**. Al guardar una compra, la cámara baja contigo al sendero y sube a tu paso. Los faroles del tramo nuevo se prenden uno a uno. Dura unos segundos y se puede saltar.
 - **8. La noche en la parada**. El día que llegas a una meta, esa noche acampas ahí. Los de la cumbre bajan a visitarte y la carpa queda encendida hasta que amanece.
-- **9. La película, en 3D**. Tu historia desde la primera compra: el sendero se enciende, pasan los días y llegas hasta hoy. Ahora es un dibujo; así sería con el valle de verdad.
+- **9. La película, en 3D** (hecha en el [484](campamentos/484-la-pelicula-en-3d.md)). Tu historia desde la primera compra: el sendero se enciende, pasan los días y llegas hasta hoy. Ahora es un dibujo; así sería con el valle de verdad.
 
 ### El cielo y las estaciones
 
@@ -129,7 +129,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **70. La vista desde arriba**. Tocas la cumbre y te sientas con los tres a mirar lo que quedó abajo: el pueblo encendido, el cafetal y el lago.
 - **71. A la altura del gato**. La cámara baja al suelo y sigue al gato por la plaza. Todo se ve enorme. Sería una vista más en «Recorrer el valle».
 - **72. Un día en medio minuto** (hecha en el [472](campamentos/472-viajar-por-el-ano.md)). Un botón que pasa el día entero en treinta segundos: el sol cruza, las sombras giran, la gente va y viene, se encienden los faroles y salen las estrellas.
-- **73. La tormenta se ve venir**. Antes de llover, una cortina gris cruza el lago y se levanta viento. La gente recoge la ropa, tapa los puestos y corre a los portales. Hoy la lluvia empieza de golpe.
+- **73. La tormenta se ve venir** (hecha en el [482](campamentos/482-la-tormenta-se-ve-venir.md)). Antes de llover, una cortina gris cruza el lago y se levanta viento. La gente recoge la ropa, tapa los puestos y corre a los portales. Hoy la lluvia empieza de golpe.
 - **74. El huerto de la abuela**. Detrás de su casa siembra en mayo, y cada mes hay algo distinto: tomates, güisquiles, flor de izote. Cuando cosecha, reparte por la plaza.
 - **75. El mural de la escuela**. Los pequeños pintan una pared. Cada mes agregan un dibujo de lo que pasó en el pueblo y al final del año está llena.
 
@@ -140,35 +140,35 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **78. Los farolitos del lago**. Cada compra es un farolito sobre el agua. Vuela más alto si hoy vale más que el día que la hiciste, y flota más bajo si vale menos. Todos tienen el mismo color.
 - **79. El reloj del precio**. Las últimas veinticuatro horas dadas la vuelta como un reloj. El color de fondo es el cielo de esa hora.
 - **80. La luna del halving**. Una luna que tarda cuatro años en llenarse. El día del halving sale llena sobre el lago y empieza otra vez.
-- **81. Todo de un vistazo en el monitor**. En una pantalla de 1920 hay espacio de sobra. Una vista para la PC con los cuatro gráficos juntos, sin deslizar, y el valle arriba como una franja. Al pasar por uno, los otros marcan el mismo día.
+- **81. Todo de un vistazo en el monitor** (hecha en el [483](campamentos/483-todo-de-un-vistazo.md)). En una pantalla de 1920 hay espacio de sobra. Una vista para la PC con los cuatro gráficos juntos, sin deslizar, y el valle arriba como una franja. Al pasar por uno, los otros marcan el mismo día.
 - **82. El faro late con cada bloque**. Cuando la red mina un bloque nuevo, el faro del lago da un destello más fuerte. Es una forma tranquila de ver que Bitcoin sigue andando, sin números.
 
 ### Un Resumen que se siente en las manos
 
 - **83. La mesa del guía**. En el monitor, el Resumen puede ser la mesa de trabajo del guía. Cada objeto es una tarjeta de las de hoy y se abre al tocarlo. Las tarjetas de siempre siguen ahí para quien las prefiera.
 - **84. Cada wallet tiene su casa**. «Dónde están tus sats» se vuelve dos casas: la tuya, con el cofre, y la tienda del exchange. Al anotar un traslado, el cartero lleva el saquito de una a otra.
-- **85. El voceador del domingo**. El domingo el osezno sale a la plaza con el periódico en alto. Lo tocas y se abre el Diario.
+- **85. El voceador del domingo** (hecha en el [480](campamentos/480-el-voceador.md)). El domingo el osezno sale a la plaza con el periódico en alto. Lo tocas y se abre el Diario.
 - **86. Cada farol, una semana**. El sendero ya tiene faroles. Aquí cada uno es una semana tuya: al pasar por encima se aviva y te dice qué compraste. Una semana sin compra tiene su farol igual, solo que apagado.
 
 ### La historia, para volver a verla
 
-- **87. El libro que se abre**. Tu historia como un libro de esos que se levantan al abrirlos. Cada capítulo es un día importante: la primera compra, el millón, la mejor racha. Pasas la página y se arma otra escena.
-- **88. La medalla se va tallando**. La próxima medalla no sale de golpe. Está en el taller y se ve cuánto le falta: primero es madera con el dibujo a lápiz y se termina con tu compra número cien.
-- **89. El mismo lugar, el primer día y hoy**. La misma cámara, con todo como estaba tu primer día y como está hoy. Vale para cualquier fecha de tu historia.
-- **90. Cada parada con su letrero**. En cada meta que pasaste queda un letrero de madera con la cifra y el día. Al recorrer el sendero te los vas encontrando.
+- **87. El libro que se abre** (hecha en el [485](campamentos/485-el-libro-que-se-abre.md)). Tu historia como un libro de esos que se levantan al abrirlos. Cada capítulo es un día importante: la primera compra, el millón, la mejor racha. Pasas la página y se arma otra escena.
+- **88. La medalla se va tallando** (hecha en el [487](campamentos/487-la-vitrina.md)). La próxima medalla no sale de golpe. Está en el taller y se ve cuánto le falta: primero es madera con el dibujo a lápiz y se termina con tu compra número cien.
+- **89. El mismo lugar, el primer día y hoy** (hecha en el [486](campamentos/486-el-mismo-lugar.md)). La misma cámara, con todo como estaba tu primer día y como está hoy. Vale para cualquier fecha de tu historia.
+- **90. Cada parada con su letrero** (hecha en el [489](campamentos/489-los-letreros-del-camino.md)). En cada meta que pasaste queda un letrero de madera con la cifra y el día. Al recorrer el sendero te los vas encontrando.
 - **91. La foto de fin de año** (hecha en el [469](campamentos/469-la-foto-de-fin-de-ano.md)). El 31 el fotógrafo junta a todos y saca una foto. Se cuelga en la pared, al lado de la del año anterior, y la siguiente ya tiene su marco esperando.
 
 ### Movimientos y anotar
 
 - **92. La bodega**. Cada compra es un saquito y su tamaño es lo que juntaste. Hay una repisa por mes. La lista de siempre sigue abajo, y al tocar un saquito se abre su comprobante.
-- **93. Llévame a ese día**. Cada compra pasó en un punto del sendero. Un botón en el comprobante te lleva a ese punto, con la hora y el tiempo que hacía.
+- **93. Llévame a ese día** (hecha en el [479](campamentos/479-llevame-a-ese-dia.md)). Cada compra pasó en un punto del sendero. Un botón en el comprobante te lleva a ese punto, con la hora y el tiempo que hacía.
 - **94. El recibo sale de la caja**. Al guardar, la panadera marca la venta y el comprobante sale de la máquina. Dura un segundo y se puede saltar.
-- **95. Anota escribiendo una línea**. En la PC, un renglón que entiende «25 ayer» o «40 el 12 a 81000» y enseña cómo lo entendió antes de guardar.
+- **95. Anota escribiendo una línea** (hecha en el [477](campamentos/477-anotar-en-una-linea.md)). En la PC, un renglón que entiende «25 ayer» o «40 el 12 a 81000» y enseña cómo lo entendió antes de guardar.
 - **96. La franja del año** (hecha en el [475](campamentos/475-la-franja-del-ano.md)). Encima de la lista, una franja con los doce meses. Tocas uno y la lista salta ahí. Con varios años, se desliza.
-- **97. El baúl de lo anulado**. Lo que anulas no desaparece: va a un baúl aparte, con la fecha y el motivo si lo escribiste. Hoy está, pero cuesta encontrarlo.
+- **97. El baúl de lo anulado** (hecha en el [481](campamentos/481-el-baul-de-lo-anulado.md)). Lo que anulas no desaparece: va a un baúl aparte, con la fecha y el motivo si lo escribiste. Hoy está, pero cuesta encontrarlo.
 
 ### Toda la app
 
 - **98. El portón se abre**. La pantalla de entrada pasa a ser el portón del valle. El farolero te espera ahí. Pones tu clave, se abren las hojas y entras caminando. No enseña ningún dato antes de entrar.
-- **99. El valle en una ventanita**. Mientras trabajas en la PC, el valle se queda en una ventana pequeña en la esquina, encima de lo demás, con el precio. Chrome y Edge ya lo permiten.
+- **99. El valle en una ventanita** (hecha en el [478](campamentos/478-la-ventanita.md)). Mientras trabajas en la PC, el valle se queda en una ventana pequeña en la esquina, encima de lo demás, con el precio. Chrome y Edge ya lo permiten.
 - **100. Los menús cambian con la estación**. Un detalle pequeño en el borde de las tarjetas según la época: hojas en noviembre, luces en diciembre, gotas en invierno, papel picado en las fiestas de agosto.

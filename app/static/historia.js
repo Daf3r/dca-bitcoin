@@ -15,6 +15,7 @@ import { vineta } from './arte-editorial.js';
 import { certificado, lacre, selloSemana } from './arte-sellos.js';
 import { tocarPasos } from './sonido.js';
 import { ico, medalla } from './iconos.js';
+import { pintarTaller } from './vitrina.js';
 import { osito } from './ositos.js';
 import { foto } from './foto.js';
 import { cumpleDeHoy, pintarTitulo } from './pintar.js';
@@ -94,10 +95,7 @@ export function colgarObra(caja,d,i=null) {
 function prepararGaleria() {
   if ($('dh-vistas').querySelector('.dh-emblema')) return;
   for (const b of $('dh-vistas').children) b.insertAdjacentHTML('afterbegin',emblemaHistoria(b.dataset.vh));
-  const marcas = ['medallas','lacre','pasaporte','linea'];
-  for (const [i, h] of [...$('dh-v-linea').querySelectorAll('.dh-sec-t')].entries()) {
-    h.insertAdjacentHTML('afterbegin', emblemaHistoria(marcas[i]));
-  }
+  for (const h of $('dh-v-linea').querySelectorAll('.dh-sec-t')) h.insertAdjacentHTML('afterbegin', emblemaHistoria(h.dataset.emblema));
 }
 
 function rotulosGaleria(d) {
@@ -485,8 +483,17 @@ export function visitarEstrella(dia) {
   requestAnimationFrame(() => {
     if (visitaEstrella !== v) return;
     regresoMirador.focus({preventScroll:true});
-    const margen = $('minicab').offsetHeight + $('barra').offsetHeight + 14;
-    window.scrollTo({top:scrollY + regresoMirador.getBoundingClientRect().top - margen, behavior:'instant'});
+    let puesto = 0;
+    const colocar = () => {
+      const margen = $('minicab').offsetHeight + $('barra').offsetHeight + 14;
+      window.scrollTo({top:scrollY + regresoMirador.getBoundingClientRect().top - margen, behavior:'instant'});
+      puesto = scrollY;
+    };
+    colocar();
+    // Lo de encima (las fotos, los recuerdos) puede llegar un momento después. Si nadie ha movido la página, se vuelve a colocar.
+    const llega = new ResizeObserver(() => { if (visitaEstrella === v && Math.abs(scrollY - puesto) < 2) colocar(); });
+    llega.observe($('dh-galeria').parentElement);
+    setTimeout(() => llega.disconnect(), 1500);
   });
 }
 document.addEventListener('libro:pestana', ({detail}) => {
@@ -1090,12 +1097,9 @@ for (const d of document.querySelectorAll('#dh-v-linea details.dh-sec')) {
     try { localStorage.setItem(CLAVE_ABIERTAS, [...abiertas].join(',')); } catch { /* vale para esta visita */ }
   });
 }
-/** «Ver todas mis medallas» (Resumen): la línea de la historia con sus medallas abiertas y a la vista. */
+/** «Ver todas mis medallas» (Resumen): la vitrina, a la vista. */
 export function verMedallas() {
-  const b = $('dh-vistas').querySelector('[data-vh="linea"]');
-  if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
-  $('dh-sec-medallas').open = true;
-  requestAnimationFrame(() => $('dh-sec-medallas').scrollIntoView({ block: 'start', behavior: reducido() ? 'auto' : 'smooth' }));
+  requestAnimationFrame(() => $('dh-vitrina').scrollIntoView({ block: 'start', behavior: reducido() ? 'auto' : 'smooth' }));
 }
 
 // (Campamento 20, 5a) El dibujo de hoy: una portada arriba de la historia con uno de los dibujos, el mismo todo el día, entre los que ya se
@@ -1139,17 +1143,21 @@ function verEseDia(fecha, que) {
   return b;
 }
 
-// (Campamento 68) La cordillera de los años: un pico por año (los doce últimos como mucho), tan alto como los sats que se sumaron ese
-// año; el de este año, en naranja (lo de ahora). Decorativa para la vista y dicha entera en su `aria-label`. Las alturas van por CSSOM.
+// (Campamentos 68 y 488) La sierra de los años: un cerro por año (los doce últimos como mucho), tan alto como los sats que se sumaron ese
+// año; en el de este año está «Tú» con su bandera. Loma, cerro o pico nevado, según su altura; los bajos van delante, para que ninguno tape a
+// otro. Decorativa para la vista y dicha entera en su `aria-label`. Las alturas van por CSSOM.
 function pintarCordillera(anios) {
   const host = $('dh-cordillera'), tope = Math.max(1, ...anios.map((a) => a.comprados));
   $('dh-cord-k').hidden = host.hidden = anios.length < 2;
   if (anios.length < 2) { host.textContent = ''; host.removeAttribute('aria-label'); return; }
   host.dataset.n = String(anios.length);
-  host.replaceChildren(...anios.map((a) => {
+  host.replaceChildren(...anios.map((a, i) => {
     const pico = nodo('span', `dh-pico${a.completo ? '' : ' hoy'}`), monte = nodo('i');
+    const parte = a.comprados / tope;
     pico.dataset.anio = String(a.anio);
-    monte.style.height = a.comprados ? `max(1px, (100% - var(--rotulos)) * ${a.comprados / tope})` : '0px';
+    if (a.comprados > 0) pico.dataset.cerro = `${parte >= 0.55 ? 'pico' : parte >= 0.2 ? 'cerro' : 'loma'}-${i % 2 ? 'a' : 'b'}`;
+    pico.style.zIndex = String(20 - Math.round(parte * 18));
+    monte.style.height = a.comprados ? `max(1px, (100% - var(--rotulos)) * ${parte})` : '0px';
     pico.append(nodo('b', null, a.comprados > 0 ? compacto(a.comprados) : '—'), monte, nodo('small', null, anios.length > 7 ? `’${String(a.anio).slice(2)}` : String(a.anio)));
     return pico;
   }));
@@ -1713,10 +1721,10 @@ async function dibujarRecuerdos(){
     return import(url.href);
   };
   try {
-    const [{recuerdos,presentar},{postalRecuerdo}]=await Promise.all([cargar('recuerdos'),cargar('arte-recuerdos')]);
+    const [{recuerdos,presentar},{abrirLibro}]=await Promise.all([cargar('recuerdos'),cargar('libro-abierto')]);
     if(trabajo!==pendienteLinea)return;
     const lista=recuerdos(R.items,trabajo.eventos);
-    if(lista.length)presentar(portadaLinea,lista,postalRecuerdo,mostrarEnLinea);
+    if(lista.length)presentar(portadaLinea,lista,abrirLibro,mostrarEnLinea);
     else portadaLinea.hidden=true;
   } catch (error) {
     // La línea completa sigue disponible aunque falle la descarga del dibujo.
@@ -1829,7 +1837,6 @@ export function pintarHistoria() {
   if (peli && !$('dh-peli').querySelector('.oso-ilu')) $('dh-peli').insertAdjacentHTML('beforeend', foto('pelicula', [160, 103], 'oso-ilu'));
   $('dh-peli-d').textContent = `Cómo subió ${vozLibro() ? 'el libro' : 'tu libro'}, de la primera compra a hoy, sobre la montaña de hoy.`;
   const ms = medallas(R), ganadas = ms.filter((m) => m.ganada).length;
-  cuenta('medallas', ganadas ? `${ganadas} ${ganadas === 1 ? 'ganada' : 'ganadas'}` : 'aún ninguna');
   for (const [tipo, titulo] of [['compras','Compras'],['tiempo','Tiempo en el valle']]) {
     const serie = nodo('section'), cab = nodo('h4',null,titulo), estuche = nodo('ul','medallas');
     serie.dataset.serie = tipo;
@@ -1839,14 +1846,15 @@ export function pintarHistoria() {
     serie.append(cab,estuche);
     med.append(serie);
     for (const m of piezas) {
-      const unidad = m.tipo === 'compras' ? (m.falta === 1 ? 'compra' : 'compras') : (m.falta === 1 ? 'mes' : 'meses');
-      estuche.append(insignia(m, `Próxima: ${vozLibro() ? '' : 'te '}${m.falta === 1 ? 'falta' : 'faltan'} ${m.falta} ${unidad}`));
+      estuche.append(insignia(m, 'En el taller'));
     }
   }
+  pintarTaller(ms);
   // Sellos de lacre (13B): uno por cada etapa que ya cruzaste.
   const ss = sellos(R), caja = $('dh-sellos');
   $('dh-sellos-caja').hidden = !ss.length;
-  cuenta('sellos', `${ss.length} ${ss.length === 1 ? 'sello' : 'sellos'}`);
+  const una = (n, x, y) => `${n} ${n === 1 ? x : y}`;
+  $('vi-cuenta').textContent = [ganadas ? una(ganadas, 'medalla', 'medallas') : 'La primera medalla está en el taller', ...(ss.length ? [una(ss.length, 'sello', 'sellos')] : [])].join(' y ');
   caja.textContent = '';
   for (const [k, x] of ss.entries()) {
     const li = nodo('li', 'sello');

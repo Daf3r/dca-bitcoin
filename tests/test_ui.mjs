@@ -2366,10 +2366,10 @@ try {
         hoy: document.querySelector('#dh-linea li:last-child strong')?.textContent,
         desborda: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
         svgsDecor: [...document.querySelectorAll('#historia svg')].every((s) => s.getAttribute('aria-hidden') === 'true'),
-        textoMedalla: document.querySelector('#dh-medallas .medalla.bloq')?.innerText.replace(/\s+/g, ' '),
+        hueco: document.querySelector('#dh-medallas .medalla.bloq small')?.textContent, textoMedalla: document.getElementById('vi-taller').innerText.replace(/\s+/g, ' '),
       }));
       ok(h.ganadas >= 3 && h.bloq >= 1 && h.bloq <= 2 && h.medallas === h.ganadas + h.bloq, `medallas: las ganadas (${h.ganadas}) y solo la siguiente de cada tipo (${h.bloq})`);
-      ok(/Próxima: te faltan? \d+ (compras?|mes(es)?)/.test(h.textoMedalla), `medallas: la que falta dice cuánto («${h.textoMedalla}»)`);
+      ok(h.hueco === 'En el taller' && /Te faltan? \d+ (compras?|mes(es)?)\./.test(h.textoMedalla), `medallas: la que viene está en el taller y dice cuánto falta («${h.textoMedalla}»)`);
       ok(h.primera === 'Tu primera compra' && h.hoy === 'Hoy' && h.eventos.length >= 8 && h.eventos.every((e, i) => i === 0 || h.eventos[i - 1].t <= e.t), `historia: de la primera compra a hoy, en orden (${h.eventos.length} eventos)`);
       ok(h.eventos.some((e) => e.c.includes('h-hito')) && h.eventos.some((e) => e.c.includes('h-constancia')), 'historia: trae campamentos y constancia');
       ok(!h.desborda && h.svgsDecor, 'historia: sin desbordes y con las medallas como decoración (el texto las dice)');
@@ -3641,7 +3641,7 @@ try {
       await solo('graficos', ['#mercado', '#vistas', '#rep-anios'], ['#tramo', '#compras', '#historia', '#res-medallas'], 'Gráficos');
       eq(await p.evaluate(() => localStorage.getItem('libro.pestana')), 'graficos', 'pestañas: se recuerda la pestaña');
       await p.click('#pestanas [data-pestana="historia"]'); await p.waitForTimeout(600);
-      await solo('historia', ['#historia', '#dh-hoy', '#dh-vistas', '#dh-sec-medallas'], ['#tramo', '#compras', '#mercado'], 'Historia'); // (campamento 20) con el dibujo de hoy y las secciones plegadas
+      await solo('historia', ['#historia', '#dh-hoy', '#dh-vistas', '#dh-vitrina'], ['#tramo', '#compras', '#mercado'], 'Historia'); // (campamento 20) con el dibujo de hoy y las secciones plegadas
       ok(await p.locator('#dh-pasaporte li').count() >= 1 && await p.locator('#dh-linea .h-ev').count() >= 8, 'pestañas · Historia: trae el pasaporte y la línea de tiempo');
       await p.click('#dh-vistas [data-vh="tronco"]'); await p.waitForTimeout(300);
       ok(await p.locator('#dh-lienzo .rv-camara').isVisible() && await p.locator('#dh-cortina').isVisible(), 'la cámara se usa dentro de la pestaña de Historia');
@@ -5508,7 +5508,7 @@ try {
       const esperado = L.objetoDeHoy(compras.map((c) => ({ ...c, sats: Number(c.sats) })), hoySV());
       ok(hoy.visible && hoy.svg === 1 && hoy.vh === esperado.vh && hoy.nombre === esperado.nombre && hoy.desc.length > 30 && hoy.y < hoy.ySel, `20·historia: arriba, el dibujo de hoy (${hoy.nombre}), el mismo que dice la cuenta del día`);
       const secs = await a.p.evaluate(() => [...document.querySelectorAll('#dh-v-linea details.dh-sec')].filter((d) => !d.hidden).map((d) => ({ s: d.dataset.sec, open: d.open, n: d.querySelector('.dh-n').textContent })));
-      ok(secs.length === 4 && secs.every((s) => !s.open && /^\d+ \w+|aún ninguna/.test(s.n)), `20·historia: las secciones van plegadas con su cuenta (${secs.map((s) => `${s.s}: ${s.n}`).join(' · ')})`);
+      ok(secs.length === 2 && secs.every((s) => !s.open && /^\d+ \w+|aún ninguna/.test(s.n)), `20·historia: las secciones van plegadas con su cuenta (${secs.map((s) => `${s.s}: ${s.n}`).join(' · ')})`);
       const alto = await a.p.evaluate(() => [...document.querySelectorAll('#dh-v-linea summary, #dh-hoy-ver')].every((e) => e.getBoundingClientRect().height >= 47.5));
       ok(alto, '20·historia: los títulos plegables y «Verlo de cerca» miden 48 px');
       await a.p.click('#dh-sec-linea > summary'); await a.p.waitForTimeout(200);
@@ -5518,12 +5518,12 @@ try {
       await a.p.click('#dh-sec-linea > summary'); await a.p.waitForTimeout(200);
       await a.p.reload({ waitUntil: 'networkidle' }); await a.p.waitForTimeout(2500);
       for (let k = 0; k < 3 && await a.p.locator('dialog[open]').count(); k++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(300); }
-      ok(await a.p.evaluate(() => document.getElementById('dh-sec-linea').open && !document.getElementById('dh-sec-medallas').open) && (await a.p.textContent('#dh-hoy-t')) === hoy.nombre, '20·historia: el dispositivo recuerda qué abriste y el dibujo de hoy sigue siendo el mismo');
+      ok(await a.p.evaluate(() => document.getElementById('dh-sec-linea').open && !document.getElementById('dh-pas-caja').open) && (await a.p.textContent('#dh-hoy-t')) === hoy.nombre, '20·historia: el dispositivo recuerda qué abriste y el dibujo de hoy sigue siendo el mismo');
       await a.p.click('#dh-hoy-ver'); await a.p.waitForTimeout(600);
       ok(await a.p.getAttribute(`#dh-vistas [data-vh="${hoy.vh}"]`, 'aria-pressed') === 'true' && await ver(a.p, '#dh-objeto') && await a.p.evaluate(() => document.activeElement?.id === 'dh-lienzo'), '20·historia: «Verlo de cerca» lo abre en el selector, con el foco en el dibujo');
       await a.p.click('#pestanas [data-pestana="resumen"]'); await a.p.waitForTimeout(500);
       await a.p.click('#res-historia'); await a.p.waitForTimeout(900);
-      ok(await a.p.evaluate(() => document.getElementById('dh-sec-medallas').open) && await ver(a.p, '#dh-medallas .medalla') && await a.p.getAttribute('#dh-vistas [data-vh="linea"]', 'aria-pressed') === 'true', '20·historia: «Ver todas mis medallas» abre su sección');
+      ok(await ver(a.p, '#dh-medallas .medalla') && await a.p.evaluate(() => { const { top, bottom } = document.getElementById('dh-vitrina').getBoundingClientRect(); return top < innerHeight * 0.6 && bottom > 0; }), '20·historia: «Ver todas mis medallas» lleva a la vitrina');
       eq(a.consola, [], `20·historia: consola limpia (${a.consola.join(' | ')})`);
       await a.ctx.close();
     } finally { sHis.parar(); }
@@ -12389,6 +12389,7 @@ try {
       });
       for (let k = 0; k < 3 && await a.p.locator('dialog[open]').count(); k++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(350); }
       await a.p.click('#pestanas [data-pestana="historia"]');
+      await a.p.locator('#dh-album').scrollIntoViewIfNeeded(); // va debajo del libro que se abre (485), y se pinta al verse
       await a.p.waitForSelector('#dh-postal[data-visible] .po-lamina');
       return a;
     };
@@ -12482,8 +12483,7 @@ try {
       await p.selectOption('#dh-momentos', 'constancia');
       ok(await p.locator('#dh-linea > .h-constancia:visible').count() > 0 && !await p.locator('#dh-linea .h-leer').isVisible(), '84 · al cambiar de filtro solo quedan los momentos del grupo');
       await p.selectOption('#dh-momentos', '');
-      ok(await p.locator('#dh-medallas .med-grabado').count() > 1 && await p.locator('#dh-linea > .h-primera:visible').count() === 1, '84 · la línea completa acompaña las insignias');
-      await p.locator('#dh-sec-medallas summary').click();
+      ok(await p.locator('#dh-medallas .ganada .med').count() > 1 && await p.locator('#dh-linea > .h-primera:visible').count() === 1, '84 · la línea completa acompaña las insignias');
       const medalla10 = p.locator('#dh-medallas [data-medalla="c10"]');
       await medalla10.click();
       eq(await p.textContent('#med-t'), '10 compras', '84 · la medalla abre su recuerdo');

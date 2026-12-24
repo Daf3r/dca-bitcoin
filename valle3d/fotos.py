@@ -3,7 +3,7 @@ import json
 import os
 import sys
 
-from PIL import Image, ImageChops, ImageEnhance
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(AQUI, '../app/static')
@@ -26,12 +26,15 @@ FOTOS = {
     # Las postales de la familia: a tamaño completo, porque se guardan.
     'familia-flor': (76, 1, 1, None), 'familia-lluvia': (76, 1, 1, None), 'familia-luz': (76, 1.14, 1.02, None),
     'medalla-dia': (72, 1, 1, None), 'medalla-noche': (72, 1.1, 1.02, None), 'cert': (74, 1, 1, None),
+    'baul': (74, 1, 1.02, None),
+    # El pronóstico del Diario (491): una foto por cada tiempo.
+    **{f'tiempo-{e}-{i}': (74, 1.12 if (e, i) == ('seca', 3) else 1, 1.02, None) for e in ('lluviosa', 'seca') for i in range(4)},
+    # «Todo de un vistazo» sin 3D: la misma franja que enseña la cámara (483).
+    'franja-dia': (72, 1, 1, None), 'franja-tarde': (72, 1.04, 1, None), 'franja-noche': (72, 1.14, 1.02, None),
     **{f'recibo-{k}': (72, 1, 1, None) for k in 'compra venta traslado'.split()},
     **{f'estacion-{k}': (74, 1.1 if k == 'diciembre' else 1, 1, None) for k in 'flor lluvia viento diciembre'.split()},
     'guia-dia': (72, 1, 1, None), 'guia-tarde': (72, 1, 1, None), 'guia-noche': (72, 1.1, 1.02, None),
-    'recuerdo-primera': (70, 1, 1, None), 'recuerdo-campamento': (70, 1.06, 1, None), 'recuerdo-sendero': (70, 1, 1, None),
-    'recuerdo-racha': (72, 1.12, 1, None), 'recuerdo-lluvia': (70, .9, .72, None), 'recuerdo-bosque': (70, 1.08, 1.05, None),
-    'recuerdo-carta': (70, 1, 1, None), 'privado': (74, 1.12, 1.02, None),
+    'privado': (74, 1.12, 1.02, None),
     # El cuaderno de campo y su paseo de noche (fauna.json).
     **{f'fauna-{k}': (74, 1.16 if k in ('buho', 'luciernagas', 'cusuco') else 1.06 if k in ('conejo', 'rana') else 1, 1, None)
        for k in 'venado buho gallina colibri ardilla torogoz abeja mariposa perro gato bandada conejo rana luciernagas cusuco'.split()},
@@ -63,6 +66,23 @@ for nombre, (calidad, luz, color, corte) in FOTOS.items():
         nombre += '-grande'
     foto.save(os.path.join(APP, f'foto-{nombre}.webp'), quality=calidad, method=6)
     print(nombre, foto.size)
+
+# (486) «El mismo lugar»: la mitad izquierda es del primer día y la derecha, de hoy, con la raya que se arrastra.
+rutas = [os.path.join(sys.argv[1], f'foto-antes-{k}.png') for k in ('ayer', 'hoy')]
+if all(map(os.path.exists, rutas)):
+    foto, hoy = (Image.open(r).convert('RGB') for r in rutas)
+    (w, h), G = foto.size, 4
+    foto.paste(hoy.crop((w // 2, 0, w, h)), (w // 2, 0))
+    raya = Image.new('L', (w * G, h * G), 0)
+    trazo = ImageDraw.Draw(raya)
+    x, y, r = w * G // 2, round(h * G * .7), 46 * G
+    trazo.rectangle((x - 4 * G, 0, x + 4 * G, h * G), fill=255)
+    trazo.ellipse((x - r, y - r, x + r, y + r), fill=255)
+    for s in (-1, 1):
+        trazo.line([(x + s * 12 * G, y - 13 * G), (x + s * 25 * G, y), (x + s * 12 * G, y + 13 * G)], fill=0, width=6 * G, joint='curve')
+    foto.paste(Image.new('RGB', (w, h), '#fffaf0'), (0, 0), raya.resize((w, h), Image.LANCZOS))
+    foto.save(os.path.join(APP, 'foto-antes.webp'), quality=76, method=6)
+    print('antes', foto.size)
 
 # El sendero encendido del mapa de metas, solo: lo que cambia entre la foto con el camino apagado y la misma con el camino en dorado.
 for hora in ('dia', 'tarde', 'noche'):

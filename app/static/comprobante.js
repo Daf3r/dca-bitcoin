@@ -1,5 +1,5 @@
 import { referencia } from './cuentas.js';
-import { satsConUnidad, unidadSats, textoMeta, comisionesDeRed, comprobante, entero, fechaEscrita, hoyISO, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, textoTramo, usdMovimiento, usd, usd0, usdSigno } from './lib.js';
+import { altitud, escalaMontana, satsConUnidad, unidadSats, textoMeta, comisionesDeRed, comprobante, entero, fechaEscrita, hoyISO, mempoolUrl, nombreHito, nombreWallet, pct, piedritasPorCompra, textoMinado, textoPiedritas, textoTramo, usdMovimiento, usd, usd0, usdSigno } from './lib.js';
 import { billete } from './arte-editorial.js';
 import { apacheta } from './arte.js';
 import { selloSemana } from './arte-sellos.js';
@@ -96,6 +96,11 @@ function avisarEnPapel(texto) {
  * La regla del avance: dónde estaba el saldo antes de este movimiento y dónde quedó (solo compras). Si cruzó una etapa de la montaña se
  * dice la etapa. Si no, la parada de aquel día, la misma meta del Resumen y de la hoja de anotar (434). Sin paradas, la etapa.
  */
+/** (479) Al Modo ambiental, en el día del movimiento y, si es una compra, con «Tú» donde quedó. Va solo la altura en el camino, sin cifras. */
+function pintarDia(c) {
+  const esc = c.despues > 0 ? escalaMontana(R.sats, 3) : null, alto = esc ? altitud(c.despues, esc) : 0;
+  $('cp-dia').setAttribute('href', `/ambiente?dia=${c.fecha}${alto > 0 ? `&alto=${Math.min(1, alto).toFixed(3)}` : ''}`);
+}
 function pintarAltitud(c) {
   const caja = $('cp-alt');
   caja.hidden = c.tipo !== 'compra';
@@ -186,6 +191,7 @@ function pintarCompra(c,comision) {
   if (venta && c.realizada != null) fila(dl, comision ? 'Resultado realizado' : 'Ganancia realizada', usdSigno(Math.abs(c.realizada)<.005 ? 0 : c.realizada));
   pintarValor(c);
   pintarAltitud(c);
+  pintarDia(c);
   const nota = $('cp-nota');
   nota.hidden = !c.nota || (comision && c.nota==='Comisión de red');
   nota.textContent = c.nota ? `«${c.nota}»` : '';
@@ -236,6 +242,7 @@ function pintarTraslado(t) {
     fila(dl, 'El saldo', 'no cambia');
   }
   $('cp-alt').hidden = true;
+  pintarDia(t);
   const nota = $('cp-nota');
   nota.hidden = !t.nota;
   nota.textContent = t.nota ? `«${t.nota}»` : '';

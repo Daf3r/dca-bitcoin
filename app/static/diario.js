@@ -1,5 +1,5 @@
 import { altitud, archivoDiario, diario, diarioParaOir, entero, escalaMontana, fechaHablada, fechaLarga, hoyISO, nombreHito, textoDiario, tituloMes } from './lib.js';
-import { cabeceraDiario, portada, vineta } from './arte-editorial.js';
+import { cabeceraDiario, portada } from './arte-editorial.js';
 import { pegado } from './cifras.js';
 import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js';
 import { $, R, S, vozLibro, rutaCercana } from './estado.js';
@@ -72,11 +72,7 @@ function pintarLaminas(d) {
     grab.dataset.altitud = clave;
     grab.innerHTML = portada(d.altitud, completa);
   }
-  const tiempo = $('dia-tiempo');
-  if (completa && tiempo.dataset.clima !== d.clima) {
-    tiempo.innerHTML = vineta(d.clima);
-    tiempo.dataset.clima = d.clima;
-  }
+  if (completa) $('dia-tiempo').className = `tiempo-${d.clima}`;
 }
 
 // 182 · Archivo reconstruido al abrirlo. Nunca guarda notas, simula un
