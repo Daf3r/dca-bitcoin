@@ -1,7 +1,7 @@
 // Juego de iconos propio (campamento 6, idea 33): un solo trazo (2 px, puntas redondas, `currentColor`) para todo. Los dibujos
 // viven como <symbol> en el sprite de index.html (`#i-…`); aquí solo se arma el <svg> que los usa.
 import { foto } from './foto.js';
-import { pasoDeTalla } from './lib.js';
+import { pasoDeTalla } from './calculos-portada.js'; // el módulo pequeño: iconos.js va en el arranque
 
 export const ICONOS = ['cordillera', 'columnas', 'bitacora', 'flujos', 'sumar', 'traslado', 'externo', 'rayo', 'monedas', 'billetera', 'exchange', 'fecha', 'copiar', 'campana', 'lapiz', 'sube', 'baja', 'zopilote', 'bocina', 'libro', 'reproducir', 'pausa', 'campanario', 'cima-alcanzada'];
 

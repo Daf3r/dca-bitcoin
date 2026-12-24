@@ -13,7 +13,7 @@ import {
 export {
   TEXTO_BONITO, ZONA, aFecha, btc, enPausa, enPupusas, entero, etapaAnterior, etapaSiguiente,
   etapasHasta, fechaLarga, haceCuanto, hora, hoyISO, importeVisible, metaSiguiente, nombreHito,
-  numeroBonito, pct, proximosHitosConstancia, rangoEtapa, resumen, semana, serieGrafico,
+  numeroBonito, pasoDeTalla, pct, proximosHitosConstancia, rangoEtapa, resumen, semana, serieGrafico,
   serieValor, simularAportes, sumarDias, sumarMeses, textoMeta, tocaComprar, usd, usd0, usdSigno,
   usdSignoCorto, variacionAyer, variacionDelDia,
 } from './calculos-portada.js';
@@ -380,8 +380,6 @@ export function medallas(R, hoy = hoyISO()) {
   return out;
 }
 
-/** Por dónde va la talla de la próxima medalla (487): 0, el dibujo a lápiz; 1, el canto; 2, el cerro o los pinos; 3, el número; 4, tallada y encerada. */
-export const pasoDeTalla = (/** @type {number} */ avance) => [0.15, 0.4, 0.65, 0.9].filter((x) => avance >= x).length;
 
 /** Hitos de constancia que cruza una compra nueva: de cantidad (10, 25…) y de tiempo (6 meses, 1 año…). */
 export function constanciaCruzada(antes, despues) {

@@ -66,6 +66,7 @@ try {
     p.on('pageerror',e=>errores.push(e.message));
     await abrir();
     await p.click('#pestanas [data-pestana="historia"]');
+    await p.locator('#dh-cordillera').scrollIntoViewIfNeeded(); // la pared se cuelga a cuatro mil puntos de distancia: con el libro que se abre (485), arriba del todo aún queda más lejos
     await p.waitForSelector('#dh-fotos[data-clave]'); // la pared de fotos, ya colgada: lo de abajo no se mueve más
     const vista=v=>p.click('#dh-vistas [data-vh="'+v+'"]');
     const mes=p.locator('#dh-grupo'),campo=p.locator('#dh-recorrer');

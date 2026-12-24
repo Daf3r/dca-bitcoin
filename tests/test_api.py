@@ -2505,6 +2505,8 @@ for _pag, _raiz in (("/", "app.js"), ("/login", "login.js"), ("/ambiente", "ambi
     _html = _cl.get(_pag).get_data(as_text=True)
     _pre = _re2.findall(r'<link rel="modulepreload" href="/([\w-]+\.js)\?v=[0-9a-f]+">', _html)
     check(sorted(_pre) == sorted(m for m in _grafo_js(_raiz) if m != _raiz), f"{_pag}: modulepreload de todos los módulos con su versión ({len(_pre)})")
+# Lo primero que corre (la cifra) no espera por las cuentas grandes: basta con el módulo pequeño.
+check("lib.js" not in _grafo_js("saldo.js"), "la cifra se pinta sin bajar lib.js")
 
 # --- Campamento 15A: mensajes en la bandera y cartas selladas
 check(len(sql("SELECT name FROM sqlite_master WHERE name IN ('mensajes_bandera', 'capsulas')")) == 2, "las tablas de mensajes y cápsulas existen (migraciones 12 y 13)")

@@ -17741,7 +17741,8 @@ html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) :is(.dh-cord-k, .dh-c
 html[data-cielo="noche"] :is(.dh-cord-k, .dh-cordillera) { --cs-tinta: #f3f1e6; --cs-halo: #0d1a36; }
 .dh-cord-k { position: relative; z-index: 1; margin: 0 0 -2.6rem; padding: 14px 18px 0; height: 2.6rem; color: var(--cs-tinta); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; pointer-events: none; }
 .dh-cord-k[hidden], .dh-cordillera[hidden] { display: none; }
-.dh-cordillera { --rotulos: calc(6.4rem + 1rem); container: cordillera / inline-size; position: relative; display: flex; align-items: flex-end; height: max(268px, 16.75rem); padding: 0 10px; overflow: hidden;
+/* `isolation`: los cerros se ordenan entre ellos con su `z-index` y, sin él, tapaban la barra de abajo al pasar por debajo. */
+.dh-cordillera { --rotulos: calc(6.4rem + 1rem); container: cordillera / inline-size; position: relative; isolation: isolate; display: flex; align-items: flex-end; height: max(268px, 16.75rem); padding: 0 10px; overflow: hidden;
   background: url("foto-llano-dia.webp") 34% 100% / max(100%, 78rem) auto no-repeat, linear-gradient(#8ed3dc, #dff1df 62%); }
 html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) .dh-cordillera { background-image: url("foto-llano-tarde.webp"), linear-gradient(#5b3a7c, #ec8a78 58%, #ffbf7d); }
 html[data-cielo="noche"] .dh-cordillera { background-image: url("foto-llano-noche.webp"), linear-gradient(#0d1a3c, #2c3f7c 68%); }
