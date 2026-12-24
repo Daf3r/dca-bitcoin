@@ -5,6 +5,8 @@ El mapa completo de la documentación: qué cuenta cada archivo y cuándo leerlo
 Los documentos son historia: cuando un campamento posterior cambió algo, manda lo más reciente. **«D»** = tiene un bloque «Decidido … no se vuelve a preguntar».
 
 **Por tema (léelos antes de tocar esa parte)**
+- [docs/ESTADO.md](ESTADO.md): **por aquí se empieza**: qué quedó listo, qué se decidió, qué falta y qué sigue, en una página.
+- [docs/todo-en-3d.md](todo-en-3d.md): la lista de todo lo que pasó del dibujo SVG al 3D, y lo que se queda en SVG con su motivo.
 - [docs/escena.md](escena.md): **antes de tocar la escena** (montaña, cielo, valle, pueblo, capas, celebración, la tele): por dónde leer y las reglas de arte, con enlaces.
 - [docs/proxima-version.md](proxima-version.md): **lo siguiente**, en el orden que eligió el dueño el 23 dic 2026: que los ositos caminen de una escena a otra, un solo estilo en Gráficos, sonido por escena, la tele y el uso real.
 - [docs/valle-3d-guiones.md](valle-3d-guiones.md): **los guiones del valle en 3D**, momento por momento: cuándo sale, quién está, qué hace, su luz, en qué archivo se cambia y qué se le puede mejorar. **Antes de tocar o añadir una escena en 3D**; cada momento nuevo lleva ahí su ficha.
