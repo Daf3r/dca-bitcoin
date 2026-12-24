@@ -8,7 +8,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   de 9 a 3 y Movimientos en 3. Van dentro las ideas 77 y 84. Ningún dato se perdió: cada documento dice a dónde se fue lo demás.
 - **Abrir más rápido, el portón y el calendario** (lote 6, campamentos 506 a 508, PR 249, en `main`): el valle llega antes y ajusta su calidad solo;
   la entrada es el portón del valle, que se abre al poner la contraseña; y el almanaque trae el calendario de 2027 para imprimir. Ideas 31, 32, 98, 49 y 19 (esta ya venía del 495).
-- **Anotar y subir** (lote 7, campamentos 509 a 515, rama `claude/lote-7-anotar-y-subir`): al guardar sale el recibo y la cámara sube contigo; cada farol es una
+- **Anotar y subir** (lote 7, campamentos 509 a 515, PR 250, en `main`): al guardar sale el recibo y la cámara sube contigo; cada farol es una
   semana; se elige un compañero; el día que llegas a una meta se acampa ahí, y los avisos los trae el cartero. Ideas 7, 8, 54, 55, 86 y 94.
   Y «Resultado», en Gráficos, es un lago: la barca flota a la altura de lo que vale el saldo. Lo pidió el dueño ese día. [515]
   El tablón de Doomsday se quitó de la plaza (tapaba al cartero); las estampas siguen en Historia. [501]
@@ -74,7 +74,7 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
 
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
-**de uno en uno, con tres o cuatro trabajando a la vez**. En marcha: 8, 9 y 13. Después, en este orden: 12, que casi no choca con nadie; 14, cuando entre el 13; y 15, 10, 11 y 16, cuando entre el 8.
+**de uno en uno, con tres o cuatro trabajando a la vez**. En marcha: 8, 9, 12 y 13. Después, en este orden: 14, cuando entre el 13; y 15, 10, 11 y 16, cuando entre el 8.
 
 | Lote | Rama | Campamentos | Con quién roza |
 |---|---|---|---|
@@ -88,7 +88,7 @@ Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la 
 | 15 | `claude/lote-15-graficos-y-resumen` | 590 a 599 | 8 (lo que muda a Gráficos y Resumen) y 9 (la luna) |
 | 16 | `claude/lote-16-jugar-y-compartir` | 600 a 609 | 8 (la pesca) y 11 (el gato) |
 
-- **Las demás sesiones no abren otra.** Cada lote parte de la rama del 7, o de `main` si el 7 ya entró, y no toca la rama de otro.
+- **Las demás sesiones no abren otra.** Cada lote parte de `main`, que ya tiene el 7, y no toca la rama de otro.
 - **Para chocar poco**: lo nuevo va en archivos propios y en los compartidos (`montar.js`, `paisaje-3d.js`, `terreno.js`, `agua.js`, `styles.css`, `index.html`, `app.js`) queda solo la línea que lo llama.
   En esta página cada lote cambia solo su renglón y añade el suyo en «Qué quedó listo». Si dos lotes necesitan lo mismo, se escriben y lo hace uno.
 - **A `main` se entra de uno en uno.** Con el lote listo y el CI de su PR en verde, la sesión le pide turno a la del lote 7, que lleva la fila por orden de llegada. Con el turno: trae `main`, recompila
