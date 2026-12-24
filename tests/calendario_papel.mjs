@@ -37,6 +37,8 @@ try {
     assert.match(m.lista, /Día de la Madre/);
     assert.ok(!/sats|BTC|\$/.test(m.texto), 'ninguna cifra del libro');
     await foto(`calendario-${width}`);
+    // La ventana entra en 0.24 s con un fundido: medir los colores antes de que termine daba un contraste falso de vez en cuando.
+    await p.evaluate(() => Promise.all(document.getElementById('d-calendario').getAnimations().map((a) => a.finished)));
     await p.evaluate(axe);
     const faltas = await p.evaluate(async () => (await window.axe.run(document.getElementById('d-calendario'))).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`));
     assert.deepEqual(faltas, [], `${id}: accesibilidad`);
