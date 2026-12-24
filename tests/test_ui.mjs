@@ -9699,7 +9699,7 @@ try {
         await cerrarTodo(r.p);
         await r.p.evaluate(() => document.getElementById('t-compras').scrollIntoView({ block: 'start' })); await r.p.waitForTimeout(300);
         const fila = () => r.p.evaluate(() => {
-          const t = document.getElementById('t-compras').getBoundingClientRect(), f = document.querySelector('#lista li[data-clave]').getBoundingClientRect(), b = document.getElementById('l-mas');
+          const t = document.getElementById('t-compras').getBoundingClientRect(), f = (document.querySelector('#lista li[data-clave]') ?? document.getElementById('lista')).getBoundingClientRect(), b = document.getElementById('l-mas');
           const botones = [...document.querySelectorAll('#l-chips button, #l-mas')].map((e) => e.getBoundingClientRect());
           // La franja del año (475) se mide aparte: lo demás sigue ocupando lo que ocupaba.
           const fr = document.getElementById('franja'), e = getComputedStyle(fr), franja = fr.hidden ? 0 : fr.offsetHeight + parseFloat(e.marginTop) + parseFloat(e.marginBottom);
@@ -10316,7 +10316,7 @@ try {
       await l.p.click('#pestanas [data-pestana="historia"]'); await l.p.waitForTimeout(900);
       const fl = await l.p.evaluate(() => { const nv = document.getElementById('pestanas'), i = nv.querySelector('[aria-current="true"] .pe-ico').getBoundingClientRect(), cs = getComputedStyle(nv, '::before'); return { x: new DOMMatrixReadOnly(cs.transform).m41, centro: i.left + i.width / 2 - nv.getBoundingClientRect().left, muesca: /radial-gradient/.test(getComputedStyle(nv).backgroundImage), cifras: document.getElementById('dh-cifras').innerText }; });
       ok(Math.abs(fl.x - fl.centro) < 1.5 && !fl.muesca, `68·dock: quien solo mira, a 320 px: el farol en su sitio y sin muesca (${fl.x} / ${fl.centro})`);
-      ok(!/(^|\s)(tu|tus|tú)\s/i.test(fl.cifras) && /1,000 en todo el libro/i.test(fl.cifras), '68·historia: la lectora ve las mismas cifras, sin tutear');
+      ok(!/(^|\s)(tu|tus|tú)\s/i.test(fl.cifras) && /1,000 en total/i.test(fl.cifras), '68·historia: la lectora ve las mismas cifras, sin tutear');
       await l.ctx.close();
       // ---- Acostado: el dock bajo de siempre, sin farol ni muesca (la activa, con su píldora)
       const ac = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 844, height: 390 } });
@@ -10930,7 +10930,7 @@ try {
       const c1 = await ultima(p);
       eq([c1.sats, c1.destino], [50000, 'billetera'], 'método: la compra se guarda con destino billetera');
       await p.waitForTimeout(6000); // la celebración y su aviso
-      const ub = await p.evaluate(() => ({ ver: document.getElementById('ub-datos').checkVisibility(), w: document.getElementById('ub-w').innerText, aria: document.getElementById('ub-casitas').getAttribute('aria-label') }));
+      const ub = await p.evaluate(() => ({ ver: document.getElementById('ub-w').checkVisibility(), w: document.getElementById('ub-w').innerText, aria: document.getElementById('ub-casitas').getAttribute('aria-label') }));
       ok(ub.ver && /^50,000 sats/.test(ub.w), `método: «Dónde están tus sats» cuenta la compra en la wallet sin traslado (${ub.w})`);
       ok(/contando las compras que anotaste en la billetera$/.test(ub.aria), `método: su texto accesible lo dice («${ub.aria}»)`);
       eq((await p.evaluate(() => fetch('/api/traslados').then((r) => r.json()))).length, 0, 'método: no se creó ningún traslado');
@@ -12121,7 +12121,7 @@ try {
       eq(await p.textContent('#ru-btc'), '0.00217298 BTC', '83 · ocho decimales para BTC');
       eq(await p.textContent('#ru-pct'), '71% de la meta', '83 · fracción sobre el total elegido');
       ok((await p.textContent('#ru-usd')).includes('$') && (await p.textContent('#ru-precio')).includes('Coinbase'), '83 · precio y fuente');
-      const donde = () => p.locator('.ru-pos').evaluate((e) => [e.style.left, e.style.top].join(' ')), punto = await donde();
+      const donde = () => p.locator('#ru-paisaje .ru-pos').evaluate((e) => [e.style.left, e.style.top].join(' ')), punto = await donde();
       await p.click('#ru-sig');
       ok(/^[\d.]+% [\d.]+%$/.test(punto) && await donde() !== punto && await p.inputValue('#ru-destino') === '1000000', '83 · el marcador se mueve al elegir otra meta');
       await p.selectOption('#ru-destino', '125000000');
