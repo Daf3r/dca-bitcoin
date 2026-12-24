@@ -3,6 +3,7 @@
 import { R, reducido, rutaCercana, vozLibro } from './estado.js';
 import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from './lib.js';
 import { cartelDeLaguna, cartelDeMilpa, GEMINIDAS, MOMENTOS } from './dia-3d.js';
+import { cartelDeArriba } from './arriba-3d.js';
 import { cartelDeLaCueva } from './cueva-3d.js';
 import { etapasPasadas, mudar } from './paisaje-3d.js';
 import { sonidoValle } from './sonidos-valle.js';
@@ -44,6 +45,9 @@ const LUGARES = [
   ['gira', 'Girar', () => ['Mira por donde quieras', matchMedia('(pointer: coarse)').matches ? 'Arrastra para girar y pellizca para acercarte.' : 'Arrastra para girar y usa la rueda para acercarte.']],
 ];
 
+/** (553) Sentado en la cumbre: no tiene botón en la barra, se llega desde el cartel de la cumbre o tocándola. @type {typeof LUGARES[number]} */
+const ARRIBA = ['arriba', '', () => cartelDeArriba(valle.suena)];
+
 const ventana = document.createElement('dialog');
 ventana.id = 'd-recorrido';
 ventana.setAttribute('aria-label', 'Recorrer el valle');
@@ -61,7 +65,7 @@ let valle, dicho = '';
 
 /** El cartel cambia si cambia lo que pasa: la hora sigue corriendo mientras se mira. */
 function cuenta() {
-  const lugar = LUGARES.find(([k]) => k === ventana.dataset.lugar);
+  const lugar = [...LUGARES, ARRIBA].find(([k]) => k === ventana.dataset.lugar);
   if (!valle || !lugar) return;
   const [titulo, linea] = lugar[2]();
   if (dicho === titulo + linea) return;
@@ -74,6 +78,12 @@ function cuenta() {
     const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: 'Entrar a las casas' });
     b.setAttribute('aria-haspopup', 'dialog');
     b.addEventListener('click', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); });
+    texto.append(b);
+  }
+  if (lugar[0] === 'cumbre' || lugar === ARRIBA) {
+    const a = lugar === ARRIBA, b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: a ? 'Verla de frente' : valle.suena.estrellas ? 'Subir a mirar' : 'Sentarse con ellos' });
+    b.dataset.paso = 'cima';
+    b.addEventListener('click', () => ir(a ? 'cumbre' : 'arriba'));
     texto.append(b);
   }
   // De letrero en letrero, sendero abajo; pasado el último, se vuelve a donde va «Tú».
@@ -100,9 +110,10 @@ function ir(k, letrero = -1) {
   if (aviso >= 0) valle.veLetrero(aviso, 1.3);
   else if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, 1.7);
   ventana.dataset.lugar = k;
-  for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.lugar === k));
+  const suyo = k === 'arriba' ? 'cumbre' : k;
+  for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.lugar === suyo));
   // En el teléfono la barra se desliza: el elegido, al centro.
-  const b = botones.find((q) => q.dataset.lugar === k);
+  const b = botones.find((q) => q.dataset.lugar === suyo);
   barra.scrollTo({ left: b.offsetLeft - (barra.clientWidth - b.offsetWidth) / 2, behavior: reducido() ? 'instant' : 'smooth' });
   cuenta();
 }
@@ -174,7 +185,7 @@ export function recorrer(lugar = 'plaza') {
     valle = mudar({ marco: ventana, pie: () => barra.offsetHeight + 26, alApagar: () => ventana.close() });
     if (!valle) { ventana.close(); return; }
     ir(lugar);
-    botones.find((b) => b.dataset.lugar === lugar)?.focus({ preventScroll: true });
+    botones.find((b) => b.getAttribute('aria-pressed') === 'true')?.focus({ preventScroll: true });
     reloj = window.setInterval(cuenta, 2000);
   }, reducido() ? 0 : 260);
 }

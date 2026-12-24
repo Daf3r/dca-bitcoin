@@ -43,6 +43,7 @@ export function abrirPueblo() { entrar(pueblo, m => m.abrirPueblo()); }
 // (446) Con el valle en 3D, el pueblo se visita con la cámara; desde ahí se entra a las casas.
 $('m-pueblo').addEventListener('click', () => { if (document.documentElement.hasAttribute('data-tresd')) entrar(recorrido, m => m.recorrer()); else abrirPueblo(); });
 document.addEventListener('libro:cueva', () => entrar(recorrido, m => m.recorrer('cueva'))); // (552) se tocó la cascada
+document.addEventListener('libro:cumbre', () => entrar(recorrido, m => m.recorrer('arriba'))); // (553) se tocó la cumbre
 document.addEventListener('libro:refugio', e => {
   const boton = $('m-interior');
   entrar(refugio, m => {

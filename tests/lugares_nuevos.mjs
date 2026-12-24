@@ -54,7 +54,31 @@ async function laCueva(b, url) {
   await p.click('[data-lugar=cueva]');
   await p.keyboard.press('Escape');
   await p.waitForFunction(() => !document.querySelector('#d-recorrido[open]') && document.querySelector('.escena canvas'));
+  await laCumbre(p);
   await cerrar();
+}
+
+/** (553) Tocando la cumbre uno se sienta con los tres; desde el cartel se va y se viene, y al girar la cámara baja sola. */
+async function laCumbre(p) {
+  // La bandera y el mirador, encima de los tres: tocarlos a ellos es saludarlos.
+  await p.waitForFunction(() => {
+    const c = document.querySelector('.escena > canvas.valle-3d'), q = c?.getBoundingClientRect();
+    for (let y = 0.06; q && y < 0.4 && !document.querySelector('#d-recorrido[open]'); y += 0.02) for (let x = 0.55; x < 0.75; x += 0.02) c.dispatchEvent(new MouseEvent('click', { clientX: q.left + x * q.width, clientY: q.top + y * q.height, bubbles: true }));
+    return document.querySelector('#d-recorrido[open]');
+  }, null, { polling: 500 });
+  const lugar = (k) => p.waitForSelector(`#d-recorrido[open][data-lugar=${k}] > canvas`);
+  await lugar('arriba');
+  assert.match(await p.innerText('.rv-cartel'), /^Desde la cumbre\s+Abajo, el pueblo y el cafetal/);
+  assert.equal(await p.getAttribute('[data-lugar=cumbre]', 'aria-pressed'), 'true', 'en la barra sigue siendo la cumbre');
+  await p.click('[data-paso=cima]');
+  await lugar('cumbre');
+  assert.equal(await p.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).textContent), 'Sentarse con ellos', 'el foco se queda en el mismo botón');
+  await p.keyboard.press('Enter');
+  await lugar('arriba');
+  await p.click('[data-lugar=gira]');
+  await lugar('gira');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(() => !document.querySelector('#d-recorrido[open]') && document.querySelector('.escena canvas'));
 }
 
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), [s, anio] = await Promise.all([servidor('hoy'), servidor('anio')]);
@@ -62,4 +86,5 @@ try {
   await Promise.all([elFaroYLosBloques(b, s.url), laCueva(b, anio.url)]);
   console.log('550 a 555 · El faro da un destello con cada bloque que llega, y solo entonces.');
   console.log('552 · A la cueva se entra por la cascada; un cristal por campamento, y el que sigue duerme.');
+  console.log('553 · En la cumbre uno se sienta con los tres; se llega tocándola o desde su cartel.');
 } finally { await b.close(); s.parar(); anio.parar(); }

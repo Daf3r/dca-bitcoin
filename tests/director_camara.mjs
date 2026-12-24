@@ -53,6 +53,13 @@ assert.ok(dia.filter((p) => p.lugar === 'tren').length >= 3, 'el tren sale varia
 const tele = paseo({ ...DIAS['un día cualquiera'], orilla: true });
 assert.ok(parte(tele, 'orilla') > 0.06 && parte(tele, 'orilla') < 0.2 && tele.every((p, i) => p.lugar !== 'orilla' || tele[i + 1]?.lugar === 'portada' || i === tele.length - 1), 'la orilla, una escena más, y se vuelve de lejos');
 assert.ok(tele.some((p) => p.lugar === 'milpa') && tele.some((p) => p.lugar === 'tu') && !paseo({ ...DIAS['la madrugada'], orilla: true }).some((p) => p.lugar === 'orilla'));
+// (553) En el Modo ambiental, además, uno se sienta en la cumbre: más al irse el sol y de noche. Sin decirlo (la tele), nunca.
+const cima = (k) => paseo({ ...DIAS[k], cima: true });
+for (const k of ['un día cualquiera', 'la noche']) {
+  const l = cima(k), n = parte(l, 'arriba');
+  assert.ok(n > 0.04 && n < 0.3 && l.every((p, i) => p.lugar !== 'arriba' || l[i - 1].lugar === 'portada' && [undefined, 'portada'].includes(l[i + 1]?.lugar)), `${k}: ${n}`);
+}
+assert.ok(parte(cima('la noche'), 'arriba') > parte(cima('un día cualquiera'), 'arriba') && !dia.some((p) => p.lugar === 'arriba'));
 // Elegir un lugar a mano: se queda lo que le tocó y el paseo sigue desde ahí.
 assert.equal(planoSiguiente({ h: 10, tren: null, falta: 8 }, { antes: ['portada', 'cumbre'], lleva: 119, toca: 120 }), null);
 assert.equal(planoSiguiente({ h: 10, tren: null, falta: 30 }, { antes: ['portada', 'gira'], lleva: 120, toca: 120 }).lugar, 'portada');

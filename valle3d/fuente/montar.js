@@ -10,6 +10,7 @@ import { companero, NOMBRES } from './companero.js';
 import { detalles } from './detalle.js';
 import { gente } from './gente-orilla.js';
 import { frente, gruta } from './cueva.js';
+import { asiento, otraOrilla, vuelo } from './otra-orilla.js';
 import { isla } from './faro.js';
 import { faroles as delSendero } from './faroles.js';
 import { luces } from './luces.js';
@@ -107,7 +108,8 @@ export async function montar(lienzo, op) {
   op.alArmar?.({ e, osos, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
   sinEspejo(pue, osos.grupo, tel, ref.vidrio, ...veg.userData.menudo);
   const lago = agua(16, 16);
-  e.add(lago);
+  const otra = otraOrilla(lago); // (553) lo que solo se ve desde la cumbre
+  e.add(lago, otra.grupo);
   cam.layers.enable(1);
   lago.getReflectionCamera(cam).layers.set(0);
   [[-47.6, 4.5, 95.6, 13], [-36.9, 4.5, 95.7, 13], [-29.1, 4.5, 95.6, 13], [-22.4, 4.5, 97.3, 13], [-55.6, 4.5, 107.5, 13], [-19.2, 4.5, 105.4, 12], [-44.2, 3.3, 96.6, 9], [-36.9, 4.5, 70, 14],
@@ -557,6 +559,7 @@ export async function montar(lienzo, op) {
     orilla: {},
     // (552) La cascada de frente, sin nada más: detrás está la cueva (cueva.js), que tiene su propia cámara.
     cueva: {},
+    arriba: {}, // (553) sentado con los tres (otra-orilla.js: asiento)
     // (483) Una franja muy ancha y baja: la plaza a la izquierda y, hasta donde quepa, el sendero, el río y el muelle.
     get franja() { const d = Math.max(0, 7.4 - as) * 7; return { p: [-2 - d, 9, 190], o: [-d, 7.5, 0], fov: 11 }; },
   };
@@ -748,13 +751,14 @@ export async function montar(lienzo, op) {
     if (!v) return portada();
     if (k === 'orilla') return deOrilla();
     if (k === 'cueva') return frente(as);
+    if (k === 'arriba') return asiento(as);
     const ancho = Math.max(1, (k === 'plaza' || k === 'tren' ? 1.5 : 1.05) / as);
     const p = new T.Vector3(...v.p), o = new T.Vector3(...v.o), fov = Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho));
     // En vertical sobra alto: se sube la mirada para que haya más cielo (ahí va el cartel) y menos prado.
     if (as < 1) o.y += p.distanceTo(o) * 2 * Math.tan((fov * Math.PI) / 360) * 0.13;
     return { p, o, fov, aire: 0.3 };
   };
-  let nadan = 0;
+  let nadan = 0, rodea = false, porSoltar = false; // `rodea`: la cámara va o viene de la cumbre, dándole la vuelta (553); `porSoltar`: al llegar abajo queda libre
   let saleDe = '', cual = VISTAS[op.vista] ? op.vista : 'portada', pose = vista(cual), deP = null, aP = null, tP = 1, dura = 1, libre = false;
   const raton = new T.Vector2(), suave = new T.Vector2(), ctl = new OrbitControls(cam, lienzo);
   // Mientras la cámara es fija, el dedo mueve la página.
@@ -770,6 +774,9 @@ export async function montar(lienzo, op) {
       lienzo.style.touchAction = 'pan-y';
       pose = { p: cam.position.clone(), o: ctl.target.clone(), fov: cam.fov, aire: 0 };
     }
+    rodea = k === 'arriba' || cual === 'arriba' || (rodea && tP < 1);
+    if (rodea && otra.prepara()) { const l = []; otra.grupo.traverse((o) => { if (/** @type {any} */ (o).material) l.push(o); }); compila(l); }
+    porSoltar = false;
     saleDe = tP < 1 && saleDe === 'orilla' ? saleDe : cual;
     cual = k;
     deP = pose;
@@ -777,13 +784,14 @@ export async function montar(lienzo, op) {
     letra.k = 0;
     aP = vista(k);
     if (gru.dentro) { gru.sale(); deP = vista('cueva'); }
-    dura = reposo.matches ? 0.01 : (1.1 + Math.min(1.1, deP.p.distanceTo(aP.p) / 120)) * calma;
+    dura = reposo.matches ? 0.01 : rodea ? 2.7 * calma : (1.1 + Math.min(1.1, deP.p.distanceTo(aP.p) / 120)) * calma;
     tP = 0;
     alCambiar?.();
     pide();
   }
   function suelta() {
     if (libre) return ve('portada');
+    if (cual === 'arriba' || (rodea && tP < 1)) { ve('portada', 1.7); porSoltar = true; return; }
     if (gru.dentro || cual === 'cueva') { gru.corta(); cual = 'portada'; pose = portada(); }
     cortaCaminata();
     libre = ctl.enabled = true;
@@ -803,6 +811,7 @@ export async function montar(lienzo, op) {
   /** La cámara, a pasos (con el teclado): cuánto gira a cada lado y cuánto se acerca. */
   function gira(lado, sube, acerca = 1) {
     if (!libre) suelta();
+    if (!libre) return;
     const s = new T.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)), entre = (v, a, b) => Math.min(b, Math.max(a, v));
     s.theta = entre(s.theta + lado, ctl.minAzimuthAngle, ctl.maxAzimuthAngle);
     s.phi = entre(s.phi + sube, ctl.minPolarAngle, ctl.maxPolarAngle);
@@ -850,7 +859,9 @@ export async function montar(lienzo, op) {
     if (guia) pose = entrePoses(pose, tomaDe(guia), cerca1(real, guia.deprisa ? 4.5 : 2.6));
     else if (tP < 1) {
       tP = Math.min(1, tP + dt / dura);
-      pose = entrePoses(deP, aP, tP < 0.5 ? 4 * tP ** 3 : 1 - (-2 * tP + 2) ** 3 / 2);
+      const k = tP < 0.5 ? 4 * tP ** 3 : 1 - (-2 * tP + 2) ** 3 / 2;
+      pose = rodea ? vuelo(deP, aP, paso(0, 1, tP), cual === 'arriba') : entrePoses(deP, aP, k);
+      if (tP === 1 && porSoltar) { porSoltar = false; suelta(); return; }
     }
     const m = reposo.matches ? 0 : 1, a = 1 - Math.exp(-dt * 3.2);
     suave.lerp(raton, a);
@@ -1111,6 +1122,7 @@ export async function montar(lienzo, op) {
     if (guia) subePelicula(seguido);
     chi.va(dt);
     encuadra(dt, seguido);
+    if (!FOTO) otra.ve(cual === 'arriba' || (rodea && tP < 1));
     mueve(vive);
     // Rehacer las sombras y el espejo unas 45 veces por segundo basta: en un monitor de 240 Hz no hace falta en uno de cada dos cuadros.
     const cada = Math.max(CALIDAD[ritmo.nivel][1], conAhorro ? Math.round(fps / 45) : 0);
@@ -1261,6 +1273,12 @@ export async function montar(lienzo, op) {
       const b = rellanos.poza, [ax, ay] = enPantalla(v4.set(b.x + 0.3, b.y + 1.1, b.z - 2)), m = Math.abs(enPantalla(v4, 1, 0)[0] - ax);
       return Math.abs(x - ax) < Math.max(20, m * 2.3) && Math.abs(y - ay) < Math.max(22, m * 2.6);
     },
+    /** (553) ¿Ese punto cae en la cumbre: el mirador, la bandera o la nieve de arriba? */
+    enCumbre(x, y) {
+      if (guia || gru.dentro || (cual !== 'portada' && cual !== 'cumbre') || tP < 1) return false;
+      const [ax, ay] = enPantalla(v4.set(cu.x + 1, cu.y + 2.5, cu.z)), m = Math.abs(enPantalla(v4, 1, 0)[0] - ax);
+      return Math.abs(x - ax) < Math.max(24, m * 6) && Math.abs(y - ay) < Math.max(26, m * 8.5);
+    },
     ponSemanas(lista) { semanas = lista; reparte(); enciende(); pide(); },
     /** La semana (su lugar en la lista) del farol que está en (x, y), o -1. */
     farolEn(x, y, holgura = 14) {
@@ -1310,7 +1328,7 @@ export async function montar(lienzo, op) {
      * Un cuadro suelto, para grabar un video: el segundo `t`, la cámara (`p` y `o`, o la portada si faltan), la hora como mezcla de dos
      * y hasta dónde va «Tú». Con los mismos datos sale siempre el mismo cuadro.
      */
-    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja, pasa: seguida, banderas, ligera = false, cueva }) {
+    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja, pasa: seguida, banderas, ligera = false, cueva, arriba, desde = 'portada' }) {
       horaFoto = aguja ?? { amanecer: 6.18, lluvia: 15.6, dia: 10.17, tarde: 17.6, noche: 20.1 }[k < 0.5 ? a : b] ?? 10.17;
       reloj = t;
       actual = seguida === undefined ? mezclaHoras(LISTAS[a], LISTAS[b], k) : luzDelPaso(seguida);
@@ -1322,6 +1340,13 @@ export async function montar(lienzo, op) {
         if (p) { cam.position.set(...p); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(...o); gru.dibuja(); }
         return;
       }
+      // (553) La vista desde la cumbre: `arriba`, por dónde va el vuelo desde otra vista, de 0 a 1.
+      if (arriba !== undefined) {
+        otra.prepara();
+        const q = vuelo(vista(desde), vista('arriba'), arriba, true);
+        [p, o, fov] = [p ?? q.p.toArray(), o ?? q.o.toArray(), fov ?? q.fov];
+      }
+      otra.ve(arriba !== undefined);
       if (alt !== undefined) {
         tu = enCamino(alt, campos);
         ponTu(anda);

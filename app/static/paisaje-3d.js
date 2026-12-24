@@ -221,6 +221,8 @@ function saluda(e) {
   if (!nombre) {
     // (552) Detrás de la cascada hay una cueva: se abre en el recorrido.
     if (!farol?.toca(e) && !raiz.hasAttribute('data-tv') && valle?.enCascada(e.clientX - c.left, e.clientY - c.top)) document.dispatchEvent(new Event('libro:cueva'));
+    // (553) En la cumbre uno se sienta con los tres a mirar el valle.
+    else if (!raiz.hasAttribute('data-tv') && valle?.enCumbre(e.clientX - c.left, e.clientY - c.top)) document.dispatchEvent(new Event('libro:cumbre'));
     return;
   }
   farol?.suelta();
