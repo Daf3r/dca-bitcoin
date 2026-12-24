@@ -7,7 +7,7 @@ Lote 16, idea 42. El gato de la plaza amanece cada día en otro sitio del valle.
 - **La pista** está en el cuaderno («¿Dónde está el gato?»), con las fotos de los sitios donde ya apareció y «Buscarlo en el valle». Los que faltan son un signo de pregunta, sin decir cuáles son.
 - Al tocarlo brinca; si duerme, abre los ojos y levanta la cabeza. El maullido solo suena con el altavoz encendido, como todo.
 - A las doce sigue yendo al claro del prado (es la visita de esa hora) y a la una vuelve. Si llueve, no se queda donde se moja.
-- El gato de compañero es gris con collar rojo (511) y el de la plaza, naranja con collar verde azulado: nunca salen dos iguales.
+- El gato de compañero es gris con collar rojo (511) y el de la plaza, naranja con collar verde azulado: nunca salen dos iguales. Al tocarlos también se distinguen (`montar.js: toca`): «El gato escondido» es el que cuenta en el cuaderno; «El gato», el que sube contigo.
 
 ## Cómo está hecho
 - **`app/static/gato.js` es el único sitio que dice dónde está cada día**: `dondeEstaElGato(fecha)` da el escondite y `ESCONDITES[id].en`, sus metros en el valle. Ahí se guarda también lo encontrado (`libro.gato`: la primera fecha de cada sitio, en el aparato).

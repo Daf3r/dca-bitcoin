@@ -1168,7 +1168,7 @@ export async function montar(lienzo, op) {
       return [a, b, c, d];
     },
     /** Dónde está la cabeza del osito que acaba de saludar. */
-    cabezaDe: (nombre) => { if (nombre === 'El gato') return vis.oculto.cabeza ? enPantalla(v4.copy(vis.oculto.cabeza), 0, 1.1) : undefined; if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; const s = osos.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
+    cabezaDe: (nombre) => { if (nombre === 'El gato escondido') return vis.oculto.cabeza ? enPantalla(v4.copy(vis.oculto.cabeza), 0, 1.1) : undefined; if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; const s = osos.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
     /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */
     sube(a, ms = 0) {
       if (viaje?.a === a) return; // ya va para allá
@@ -1265,10 +1265,10 @@ export async function montar(lienzo, op) {
         const [a, b] = enPantalla(v4.copy(compa.cabeza), 0, -0.5), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
         if (Math.hypot(a - x, b - y) < Math.max(12, m * (compa.cual === 'perro' ? 2.2 : 1.4))) { compa.toca(reloj); pide(); return NOMBRES[compa.cual]; }
       }
-      // (600) El gato, en su escondite: el dedo tiene más holgura que él, que es chico.
+      // (600) El gato, en su escondite (el que acompaña a «Tú» es otro, y se llama «El gato»): el dedo tiene más holgura que él, que es chico.
       if (vis.oculto.cabeza && !s) {
         const [a, b] = enPantalla(v4.copy(vis.oculto.cabeza), 0, -0.4), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
-        if (Math.hypot(a - x, b - y) < Math.max(14, m * 1.3)) { vis.oculto.toca(reloj); pide(); return 'El gato'; }
+        if (Math.hypot(a - x, b - y) < Math.max(14, m * 1.3)) { vis.oculto.toca(reloj); pide(); return 'El gato escondido'; }
       }
       // (601) La rockola, si se mira la plaza o se anda por libre.
       if (!s && (cual === 'plaza' || libre)) {

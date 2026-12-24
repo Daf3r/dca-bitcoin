@@ -229,7 +229,7 @@ function saluda(e) {
   if (!nombre) { farol?.toca(e); return; }
   farol?.suelta();
   if (nombre === 'La pesca') return; // (606) tocar el agua fue lanzar o jalar
-  if (nombre === 'El gato') { maulla(); return; }
+  if (nombre === 'El gato escondido') { maulla(); return; }
   if (nombre === 'La rockola') { document.dispatchEvent(new Event('libro:rockola')); return; } // (601) recorrido.js
   dice.textContent = nombre === 'Tú' && vozLibro() ? 'Vamos aquí' : nombre;
   dice.dataset.ver = nombre;
@@ -242,7 +242,7 @@ function saluda(e) {
 function maulla() {
   const id = valle.gato?.id, nuevo = id && encuentra(id, window.libroCielo.dia()), n = Object.keys(encontrados()).length;
   dice.textContent = !nuevo ? '¡Miau!' : n === SITIOS.length ? '¡Lo encontraste en todos sus escondites!' : `¡Miau! Lo encontraste · ${n} de ${SITIOS.length}`;
-  dice.dataset.ver = 'El gato';
+  dice.dataset.ver = 'El gato escondido';
   clearTimeout(tDice);
   tDice = setTimeout(() => delete dice.dataset.ver, nuevo ? 4200 : 2000);
   document.dispatchEvent(new Event('libro:gato'));

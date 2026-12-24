@@ -36,13 +36,18 @@ try {
     v.ponDia({ gato: 'fuente' });
     v.cuadro({ t: 80 });
     const g = v.gato, toca = v.toca(...g.pantalla);
+    // Con un gato de compañero hay dos: tocar al que sube con «Tú» no es encontrar al escondido.
+    v.ponCompanero('gato');
+    v.cuadro({ t: 80.5, dt: 0.5 });
+    const c = v.cabezaDe('El gato'), con = v.toca(c[0], c[1] + 3);
+    v.ponCompanero('');
     v.ponDia({ gato: 'fuente', fauna: 'gato' });
     v.cuadro({ t: 81 });
     const enElClaro = v.gato;
     v.destruye();
-    return { mal: [...mal], id: g.id, toca, enElClaro };
+    return { mal: [...mal], id: g.id, toca, con, enElClaro };
   }, ESCONDITES);
-  assert.deepEqual(encima, { mal: [], id: 'fuente', toca: 'El gato', enElClaro: null });
+  assert.deepEqual(encima, { mal: [], id: 'fuente', toca: 'El gato escondido', con: 'El gato', enElClaro: null });
 
   // Ya en la app: se busca con el dedo en la plaza, de lado a lado.
   await p.waitForSelector('html[data-tresd] .escena > .valle-3d', { state: 'attached' });
