@@ -71,6 +71,9 @@ try {
     const cajas = await p.evaluate(() => [...document.querySelectorAll('.vz-panel')].map((n) => { const r = n.getBoundingClientRect(); return [r.x, r.right, r.y, r.bottom]; }));
     assert.ok(cajas.every(([x, r, y], i) => x >= 0 && r <= 700 && (!i || y >= cajas[i - 1][3])), `apilados: ${JSON.stringify(cajas)}`);
     await p.setViewportSize({ width, height });
+    // Desde 1600 px el botón se muda a la columna ancha: se espera a que esté en su sitio y a que la página se haya pintado así.
+    await p.waitForFunction((ancha) => document.documentElement.hasAttribute('data-ancha') === ancha, width >= 1600);
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     await p.waitForFunction(() => getComputedStyle(document.getElementById('vz-abrir')).display !== 'none'); // a 700 px el botón no se ofrece: al cerrar, el foco vuelve a él solo si ya se ve
     await p.keyboard.press('Escape');
     await p.waitForFunction(() => !document.getElementById('d-vistazo').open && document.activeElement.id === 'vz-abrir');
