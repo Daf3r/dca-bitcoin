@@ -61,5 +61,35 @@
    "k": 4,
    "linea": 0.0022
   }
+ },
+ {
+  "nombre": "compa-alforja",
+  "osos": [
+   {
+    "quien": "animal:gatoAsoma:suyo",
+    "ry": 0.3,
+    "t": 1,
+    "junto": [
+     {
+      "que": "alforja",
+      "x": 4.4,
+      "y": -56,
+      "z": -2.2,
+      "s": 2.222
+     }
+    ]
+   }
+  ],
+  "vista": {
+   "an": 110,
+   "al": 150,
+   "x": 0,
+   "y": 30,
+   "d": 500,
+   "sube": 0.1,
+   "lente": 20,
+   "k": 2.6,
+   "linea": 0.0022
+  }
  }
 ]

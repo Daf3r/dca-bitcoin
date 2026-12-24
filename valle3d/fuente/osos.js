@@ -966,6 +966,11 @@ const materialContorno = () => {
 let PIEL, LINEA;
 /** La piel y el contorno, los mismos para todo lo que vive en el valle. */
 export const pielYLinea = () => [PIEL ??= materialOso(), LINEA ??= materialContorno()];
+/** (511) El bolsillo de la mochila donde va el gato, abierto por arriba y con su hebilla. */
+export function bolsillo(m) {
+  m.bloque(23, 31, 21, '#e8812f', { y: 29, r: 6 }).bloque(24.6, 5, 22.6, '#f4964a', { y: 43.4, r: 2.4 }).bloque(18.4, 1, 16.6, '#6b3413', { y: 45.7, r: 0.4 });
+  m.bloque(1.6, 13, 13, '#f4964a', { x: -11.6, y: 25, r: 0.7 }).bloque(1.4, 11, 2.6, CUERO, { x: -12.4, y: 34, r: 0.5 }).bloque(1.6, 3.2, 3.8, ORO, { x: -12.8, y: 29.6, r: 0.6 });
+}
 /** Lo que se ponen encima según la época; va en el mismo esqueleto. `dy` baja la prenda en los que están sentados. */
 const PRENDAS = {
   /** Del pescador: se la quita cuando va a una fiesta. */
@@ -986,13 +991,10 @@ const PRENDAS = {
     m.hueso = MANO_D;
     m.cil(1.05, 1.05, 40, '#fff1d8', { x: 31, y: 54, z: 19, n: 7 });
   },
-  /** (511) Donde va el gato: un bolsillo grande cosido al costado de la mochila de «Tú», abierto por arriba y con su hebilla. */
+  /** (511) Donde va el gato: cosido al costado de la mochila de «Tú». */
   alforja(m) {
     m.hueso = CUERPO;
-    m.en({ x: -30, z: -25.5 }, () => {
-      m.bloque(23, 31, 21, '#e8812f', { y: 29, r: 6 }).bloque(24.6, 5, 22.6, '#f4964a', { y: 43.4, r: 2.4 }).bloque(18.4, 1, 16.6, '#6b3413', { y: 45.7, r: 0.4 });
-      m.bloque(1.6, 13, 13, '#f4964a', { x: -11.6, y: 25, r: 0.7 }).bloque(1.4, 11, 2.6, CUERO, { x: -12.4, y: 34, r: 0.5 }).bloque(1.6, 3.2, 3.8, ORO, { x: -12.8, y: 29.6, r: 0.6 });
-    });
+    m.en({ x: -30, z: -25.5 }, () => bolsillo(m));
   },
   gorro(m, dy) {
     m.hueso = CABEZA;

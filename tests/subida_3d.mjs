@@ -96,6 +96,10 @@ async function laApp(b) {
     const s = await servidor('anio'), { p, abrir, cerrar } = await pagina(b, s.url, { width, height, efectos, diaReal: true });
     try {
       await abrir('/?motor=svg');
+      // (509) Lo que dice cada farol sale del libro: los sats de todas las semanas suman las compras, y la de ahora va al final.
+      const f = await p.evaluate(async () => { const F = await import('/faroles-3d.js'), l = F.listaDeFaroles(); return { l, t: l.map((_, i) => F.textoDeFarol(i)), items: (await (await fetch('/api/compras')).json()) }; });
+      assert.equal(f.t.at(-1)[0], 'Esta semana'); assert.ok(f.t.every(([, que], i) => (f.l[i] ? /\+[\d,]+ sats$/ : /^(Sin compra|Aún sin compra)$/).test(que)), JSON.stringify(f.t));
+      assert.equal(f.t.reduce((n, [, que]) => n + Number(/\+([\d,]+) sats/.exec(que)?.[1].replaceAll(',', '') ?? 0), 0), (f.items.items ?? f.items).filter((c) => c.sats > 0 && !c.anulada_ts).reduce((n, c) => n + c.sats, 0), 'los faroles suman lo comprado');
       await p.click('#anotar');
       await p.fill('#h-sats', '41000'); await p.fill('#h-usd', '30');
       await p.evaluate(() => { window.salio = null; new MutationObserver(() => { const c = document.querySelector('.re-caja[data-ver] .re-suelto'); if (c && !window.salio) window.salio = { texto: c.innerText, toca: getComputedStyle(c.closest('.re-caja')).pointerEvents, ancho: c.scrollWidth - c.clientWidth }; }).observe(document.body, { childList: true, subtree: true, attributes: true }); });

@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { brillo } from './camino.js';
 import { mate } from './materiales.js';
+import { bolsillo } from './osos.js';
 import { Modelo } from './util.js';
 
 const MAD = '#a4683e', MAD2 = '#7d4a2b', MAD3 = '#c98f5c', VERDE = '#1c7f78', VERDE2 = '#135f5c', ORO = '#ffc24a', ORO2 = '#d9922c', CREMA = '#fbeccb', TINTA = '#1b2733';
@@ -77,4 +78,10 @@ function buzon(v = 1) {
   o.castShadow = o.receiveShadow = true;
   return o;
 }
-export const MOSTRADOR = { caja, buzon };
+/** (511) El bolsillo del gato, para su retrato en Equipo. */
+function alforja() {
+  const m = new Modelo();
+  bolsillo(m);
+  return new T.Mesh(m.geometria(), mate());
+}
+export const MOSTRADOR = { caja, buzon, alforja };

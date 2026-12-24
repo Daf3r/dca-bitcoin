@@ -10,6 +10,7 @@ Lote 7, idea 55. En Mapa de metas → «Equipo» se elige quién sube con «Tú�
 ## Cómo está hecho
 - `valle3d/fuente/companero.js`, con los animales de `animales.js`. Llevan otro pelo que los de la plaza, para que nadie los confunda.
 - Se guarda en el aparato (`libro.companero`): es un gusto, no un dato. Empieza en «Nadie», y cambia al momento (`libro:companero`).
+- En el retrato de Equipo cada uno va en su sitio: el perro a los pies con su sombra, el búho en la vara y el gato en la mochila, detrás del guía (`.eq-sube`, `foto-alforja.webp`).
 - La opción no sale donde no hay 3D. Su foto es `foto-companeros.webp` (tomas en `valle3d/companeros.json`).
 
 ## Lo que muerde

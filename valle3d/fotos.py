@@ -402,6 +402,9 @@ if os.path.exists(os.path.join(sys.argv[1], 'compa-perro.png')):
         tira.paste(Image.open(os.path.join(sys.argv[1], f'compa-{q}.png')).convert('RGBA').resize((220, 220), Image.LANCZOS), (n * 220, 0))
     tira.save(os.path.join(APP, 'foto-companeros.webp'), quality=84, alpha_quality=92, method=6)
     print('companeros', tira.size)
+    alforja = Image.open(os.path.join(sys.argv[1], 'compa-alforja.png')).convert('RGBA')
+    alforja.save(os.path.join(APP, 'foto-alforja.webp'), quality=86, alpha_quality=92, method=6)
+    print('alforja', alforja.size)
 
 # (514) El cartero trae un aviso y su buzón (cartero.json, con `retratos.mjs`): ocho cuadros de paso y, en el último, enseña el sobre.
 if os.path.exists(os.path.join(sys.argv[1], 'cartero-0.png')):
