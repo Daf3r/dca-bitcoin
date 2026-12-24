@@ -850,7 +850,7 @@ eq(ubicacionSats([tr(600)], 1000).partes, [{ id: 0, nombre: 'Mi wallet', sats: 6
   // Modo madrugada (idea 20): de 22:00 a 5:00, y se apaga con `libro.madrugada` = 0
   {
     const raiz = ctx.document.documentElement;
-    delete almacen['libro.hora'];
+    almacen['libro.dia'] = '2026-11-07'; // en Nochebuena y el 31 no hay velo: con la fecha de hoy, la prueba fallaba esas noches
     const en = (h) => { almacen['libro.hora'] = String(h); C.aplicar(); return raiz.atributos.has('data-madrugada'); };
     eq([en(21.9), en(22), en(23.5), en(2), en(4.9), en(5), en(12)], [false, true, true, true, true, false, false], 'madrugada: de 22:00 a 5:00');
     C.fijarMadrugada(false);
@@ -976,7 +976,7 @@ const aFechaTest = (f) => Date.parse(`${f}T00:00:00Z`);
   eq(serieSatsAcum(R0.items, '2026-02-02').length, 5, 'si el último movimiento es de hoy no se repite el punto');
   eq(serieSatsAcum([], '2026-03-01'), [], 'sin movimientos no hay escalera');
   // Semanas: el monto de cada semana coincide con R.ultimas52 y hay sats y fechas
-  const R1 = resumen(Array.from({ length: 30 }, (_, i) => ({ id: i + 1, fecha: new Date(Date.UTC(2026, 0, 5 + i * 7)).toISOString().slice(0, 10), monto: 10 + i, sats: 20000 + i, precio: 50000, tipo: 'compra' })), 60000);
+  const R1 = resumen(Array.from({ length: 30 }, (_, i) => ({ id: i + 1, fecha: new Date(Date.UTC(2026, 0, 5 + i * 7)).toISOString().slice(0, 10), monto: 10 + i, sats: 20000 + i, precio: 50000, tipo: 'compra' })), 60000, '2026-12-12'); // un día fijo: desde el 12 ene 2027, la primera compra sale de las 52 semanas
   const sd = semanasDetalle(R1.items, R1.semanaRef);
   eq([sd.length, sd.map((s) => s.monto)], [52, R1.ultimas52], 'semanasDetalle: 52 semanas con los mismos montos que R.ultimas52');
   ok(sd.every((s) => aFechaTest(s.hasta) - aFechaTest(s.desde) === 6 * 864e5 && new Date(`${s.desde}T00:00:00Z`).getUTCDay() === 1), 'cada semana va de lunes a domingo');

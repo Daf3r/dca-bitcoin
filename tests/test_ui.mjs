@@ -9559,7 +9559,7 @@ try {
         await r.p.keyboard.press('Escape'); await r.p.waitForTimeout(400);
         // Al pasar a «todo junto», vuelve a su sitio de siempre (antes de la lista)
         await r.p.evaluate(() => localStorage.setItem('libro.pestanas', 'todo')); await r.p.reload({ waitUntil: 'networkidle' }); await r.p.waitForTimeout(2000); await cerrarTodo(r.p);
-        eq(await r.p.evaluate(() => [document.getElementById('anotar').parentElement.className, document.getElementById('anotar').nextElementSibling?.id]), ['col-lateral', 'bodega'], '62·304 en «todo junto», «Anotar» vuelve a la columna derecha, antes de la bodega y la lista');
+        eq(await r.p.evaluate(() => [document.getElementById('anotar').parentElement.className, document.getElementById('anotar').nextElementSibling?.id]), ['col-lateral', 'compras'], '62·304 en «todo junto», «Anotar» vuelve a la columna derecha, antes de la lista');
         await r.ctx.close();
       }
       // 303 · el dock: cada palabra cabe en su casilla y «Anotar» queda sobre el hueco
