@@ -16,6 +16,8 @@ En la última parada corriente a la que se llegó **antes del 12 dic 2026** (`ru
 una parada no cambie con las compras que vengan. Las de antes no tienen `turno`: conservan su lugar de siempre, uno de los seis de antes.
 Un libro que empieza después arranca en el faro con su primera parada.
 
+**Si una venta baja el saldo**, «Tú» se queda junto al último lugar al que llegó y lo que falta se cuenta desde el saldo nuevo. Si baja de una etapa ya cruzada, esa etapa vuelve a ser la que sigue; su llegada se conserva en Historia.
+
 ## Cómo está hecho
 - `rumbo.js`: cada parada lleva su `turno`, y `pasadas` trae todas las llegadas con su fecha (antes solo se guardaba la última de cada lugar, `visitas`).
 - `orilla.js`, sin DOM: `lugarDeParada`, `paseo` (los lugares con su metro), `metros` (dónde va un saldo), `album` y `visitado`.

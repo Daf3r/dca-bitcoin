@@ -105,8 +105,11 @@ async function conTresD() {
     assert.equal(await p.inputValue('#ru-destino'), await p.evaluate(async () => String((await import(document.querySelector('link[href^="/estado.js"]').href)).R.meta)), '(522) la bandera abre las metas en esa cumbre');
     await p.keyboard.press('Escape');
     await p.waitForFunction(() => !document.querySelector('#d-ruta').open && document.querySelector('#d-orilla').open);
-    await p.locator('.or-volver').click();
-    await p.waitForFunction(() => !document.documentElement.hasAttribute('data-en-orilla'));
+    // Desde ahí, «Simular aportes» sale de la orilla y se queda en Gráficos.
+    await p.locator('.or-cima').click();
+    await p.locator('#ru-simular').click();
+    await p.waitForFunction(() => !document.documentElement.hasAttribute('data-en-orilla') && !document.querySelector('dialog[open]') && document.activeElement?.id === 'aportes');
+    assert.equal(await p.evaluate(() => document.querySelector('#principal').dataset.pestana), 'graficos');
     await cerrar();
   } finally { await b.close(); }
 }
@@ -117,13 +120,13 @@ async function laCompra() {
     const { p, abrir, foto, cerrar } = await pagina(b, s.url, { config: { tresd: '3d' }, diaReal: true, hora: '10' });
     await abrir('/?valle=3d');
     await p.waitForFunction(() => document.documentElement.hasAttribute('data-tresd'), null, { timeout: 120000 });
-    const anota = async (sats) => {
+    const anota = async (sats, va = true) => {
       await p.click('#anotar');
       await p.fill('#h-sats', String(sats)); await p.fill('#h-usd', String((sats * 0.0007).toFixed(2)));
       await p.click('#guardar');
       const confirmar = p.locator('#hoja.abierta #guardar:enabled', { hasText: /^Sí, guardar así$/ });
       if (await confirmar.isVisible()) await confirmar.click();
-      await p.locator('#d-orilla[open][data-anda]').waitFor({ timeout: 60000 });
+      if (va) await p.locator('#d-orilla[open][data-anda]').waitFor({ timeout: 60000 });
     };
     const avisoEn = () => p.evaluate(() => ({ dentro: Boolean(document.querySelector('#d-orilla #aviso')), se: !document.querySelector('#aviso').hidden, dice: document.querySelector('#aviso-txt').textContent }));
     const enCasa = () => p.waitForFunction(() => !document.querySelector('#d-orilla').open && !document.documentElement.hasAttribute('data-en-orilla'));
@@ -142,6 +145,15 @@ async function laCompra() {
     assert.ok(!a.dentro && /^Anotado: \+1,200 sats/.test(a.dice), JSON.stringify(a)); assert.equal(await p.locator('#aviso-btn').textContent(), 'Deshacer');
     assert.equal(await p.evaluate(() => document.querySelector('#principal').dataset.pestana), 'resumen');
     await p.waitForFunction(() => document.querySelector('#aviso').hidden, null, { timeout: 30000 });
+    // Si mientras sale el recibo se empieza a anotar otra, la orilla no se abre encima de la hoja.
+    await anota(1300, false);
+    await p.waitForFunction(() => document.querySelector('#hoja').hidden, null, { polling: 30 });
+    await p.click('#anotar');
+    await p.waitForTimeout(6000);
+    assert.equal(await p.locator('#d-orilla').evaluate((d) => d.open), false, 'la orilla no tapa la hoja');
+    assert.equal(await p.locator('#hoja').isVisible(), true);
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(() => document.querySelector('#hoja').hidden);
     // Una que pasa la parada: al llegar se dice una vez, y «Deshacer» sale ya en el valle.
     const { falta, pasa } = await p.evaluate(async () => { const v = new URL(document.querySelector('script[src*="app.js"]').src).search, E = await import(`/estado.js${v}`), O = await import(`/orilla.js${v}`), q = E.rutaCercana().paradas[0]; return { falta: q.m - E.R.sats, pasa: O.alLugar(O.lugarDeParada(q).nombre) }; });
     await anota(falta + 1500);

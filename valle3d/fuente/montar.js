@@ -715,6 +715,7 @@ export async function montar(lienzo, op) {
     ponOrilla(c.d);
     c.llego();
   }
+  /** Lo que faltaba por andar se da por andado: alguien lo saltó, o al final no se fue a la orilla. */
   function cortaCaminata() { if (caminata) { caminata.c1 = caminata.fija ? caminata.c0 : caminata.c1; acabaCaminata(); } }
 
   /**
@@ -1225,6 +1226,8 @@ export async function montar(lienzo, op) {
       pide();
     },
     camina,
+    /** (521) Al final no se fue a la orilla: lo que «Tú» tenía por andar queda andado. */
+    deja: cortaCaminata,
     /** (509) Otra lista de semanas: 1 con compra, 0 sin ella. */
     ponSemanas(lista) { semanas = lista; reparte(); enciende(); pide(); },
     /** La semana (su lugar en la lista) del farol que está en (x, y), o -1. */

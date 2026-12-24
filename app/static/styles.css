@@ -17699,6 +17699,8 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .or-cima { transiti
   .ap-cuerpo { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   #ap-comparar .ru-lugar { max-width: 13rem; }
 }
+/* Con las dos mitades lado a lado, los cuatro datos caben en una fila solo si hay sitio para «Cada 14 días». */
+@container graf (min-width: 46rem) and (max-width: 71.99rem) { #ap-ajustes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Cuatro puertas: de dos en dos hasta que caben en una fila. Sin nodo son tres, y ya caben. */
 @container graf (min-width: 46rem) and (max-width: 63.99rem) {
   .puertas:not(:has(> [hidden])) { grid-template: minmax(150px, auto) auto minmax(150px, auto) auto / repeat(2, minmax(0, 1fr)); margin-bottom: -28px; > .puerta { margin-bottom: 28px; } }
@@ -17715,6 +17717,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .or-cima { transiti
 #dh-llegadas-d { margin-block: 4px 12px; color: var(--txt2); font-size: .93rem; }
 #dh-llegadas .pz { --pz: 38px; margin-inline: 1px; }
 .h-llegada { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.h-llegada .enlace { min-width: var(--toque); }
 #d-llegada { width: min(40rem, calc(100vw - 24px)); max-height: 94dvh; padding: 0; overflow: hidden; }
 #d-llegada[open] { display: flex; flex-direction: column; }
 #ll-hoja { min-height: 0; padding: 0 clamp(14px, 3vw, 24px) 18px; overflow-y: auto; overscroll-behavior: contain; }

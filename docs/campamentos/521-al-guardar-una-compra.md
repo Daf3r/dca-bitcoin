@@ -8,7 +8,9 @@ La caminata del lote 7 (la montaña, [510](510-la-camara-te-acompana.md)) pasa a
 3. **Si no se pasó ninguna parada**, la cámara no se mueve: se ve cuánto avanzó hacia el letrero. Al llegar sale el aviso con «Deshacer».
 4. **Si se pasó una o más**, la cámara va con él. Brota un banderín en cada lugar, los tres osos salen a saludar **una sola vez**, al final, y una tarjeta dice a dónde llegó y qué sigue.
    El letrero de al lado es el del lugar alcanzado: «Llegaste hoy».
-5. Se queda ahí hasta que uno toca «Volver al valle». Entonces salen la tarjeta de la etapa, la fiesta del hito y el «Deshacer», en ese orden y no antes.
+5. Se queda ahí hasta que uno toca «Volver al valle». Entonces salen la tarjeta de la etapa y la fiesta del hito y, un momento después, el «Deshacer».
+
+Si mientras sale el recibo se abre otra ventana o se empieza a anotar otra compra, no se va a la orilla.
 
 **Se salta** con el botón «Saltar» o con Escape, desde el primer momento: se vuelve al valle con todo donde iba a quedar. La compra ya está guardada antes de empezar.
 

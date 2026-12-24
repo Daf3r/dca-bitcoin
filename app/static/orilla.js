@@ -67,16 +67,19 @@ export function enFila(nombres) {
  * primero está su centro, que es donde se llega. */
 export function paseo(ruta) {
   let x = 0, antes = 0;
-  return [...ruta.pasadas.filter((p) => p.turno != null), ...ruta.paradas].map((p, i) => {
+  // Si una venta dejó el saldo por debajo de una etapa ya cruzada, esa etapa es otra vez la que sigue: va una sola vez, como meta.
+  const sigue = ruta.paradas[0]?.m ?? Infinity;
+  return [...ruta.pasadas.filter((p) => p.turno != null && p.m < sigue), ...ruta.paradas].map((p, i) => {
     const ancho = p.permanente ? HITO : PARADA;
     if (i) x += (antes + ancho) / 2;
     antes = ancho;
     return { ...p, ...lugarDeParada(p), ancho, x };
   });
 }
-/** En qué metro del paseo va un saldo: la fracción andada entre un lugar y el siguiente. @param {ReturnType<typeof paseo>} lista @param {number} sats */
-export function metros(lista, sats) {
-  const i = lista.findIndex((p) => p.m > sats);
+/** En qué metro del paseo va un saldo: la fracción andada entre un lugar y el siguiente. Con `tu`, donde está «Tú»: una venta no lo devuelve de un lugar al
+ * que ya llegó. @param {ReturnType<typeof paseo>} lista @param {number} sats */
+export function metros(lista, sats, tu = false) {
+  const i = lista.findIndex((p) => p.m > sats && !(tu && p.fecha));
   if (i < 0) return lista.at(-1)?.x ?? 0;
   const p = lista[i], de = lista[i - 1]?.x ?? p.x - p.ancho;
   return de + (p.x - de) * Math.max(0, Math.min(1, (sats - p.desde) / (p.m - p.desde)));

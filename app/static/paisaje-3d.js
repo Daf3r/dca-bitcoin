@@ -325,9 +325,10 @@ async function alaOrilla(p, alt) {
   if (anda) {
     await p.antes;
     farol?.suelta();
-    fue = valle === v && !fuera && await irALaOrilla(null, { compra: { paso, anda, llego: p.llego, aviso: p.aviso, volvio(visto) { alVolver = () => p.acabo(visto); setTimeout(() => alVolver?.(), 2600); } } }).catch(() => false);
+    fue = valle === v && !fuera && await irALaOrilla(null, { compra: { paso, anda, llego: p.llego, aviso: p.aviso, volvio(visto) { alVolver = () => { p.acabo(visto); setTimeout(p.aviso, 1300); }; setTimeout(() => alVolver?.(), 2600); } } }).catch(() => false);
   }
   if (fue) { p.llega.then(() => valle?.sube(alt, valle.enPortada ? 1600 : 0)); return; }
+  valle?.deja();
   fijarLlegada();
   valle?.sube(alt, 2600);
   setTimeout(() => suelta1(p), 2600);
