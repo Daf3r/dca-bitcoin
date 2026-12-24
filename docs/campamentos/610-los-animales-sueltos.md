@@ -32,7 +32,30 @@ seco** es un tronco sin hojas junto al claro, para que se posen las aves. **Las 
 | **Patos** (siempre) | La misma elipse | — | En fila, por toda la laguna: del muelle al río; a ratos la mamá mete la cabeza y los patitos la rodean | — | La barca, el muelle y quien se baña |
 | **Peces** (siempre) | Uno salta en tres sitios, por turnos | — | Se queda como está: ya cambia de sitio (y desde el 606 salen con la caña) | — | — |
 
-**Lo que descansa.** Nadie está en movimiento todo el tiempo: entre el 50 % y el 80 % de cada visita es comer, mirar o estar quieto. Con lluvia, las aves y los insectos no salen (ya era así) y sale la rana.
-Con la plaza de fiesta no salen el gallo, el garrobo ni los zanates; si el claro es de otros, la visita se va a pie o volando y vuelve después.
+**Lo que descansa.** Nadie está en movimiento todo el tiempo, pero tampoco se queda plantado: menos del 60 % del rato quieto y ninguna parada de más de 15 segundos (612). Con lluvia, las aves y los insectos no salen
+(ya era así) y sale la rana. Con la plaza de fiesta no salen el gallo, el garrobo ni los zanates; si el claro es de otros, la visita se va a pie o volando y vuelve después.
 
 **Lo que no cambia.** Una visita a la vez; todo sale del reloj; no se guarda nada; quién toca a cada hora lo sigue diciendo `arte-fauna.js`.
+
+## 611 · Las aves cruzan el valle
+
+- `valle3d/fuente/andanzas.js` es el motor: un guion es una lista de pasos (`nace`, `vuela`, `anda`, `brinca`, `para`…) y de ella sale dónde está el animal en cualquier segundo. No guarda nada entre un cuadro y otro.
+  Lo que sobra del ciclo se reparte entre las paradas, así cada vuelta dura lo justo y empieza y acaba fuera de la vista.
+- `rutas.js` lleva los guiones; `sueltos.js` los pone en escena: quién entra, quién se va (`huye`, por el camino más corto) y su sombra.
+- **Los pericos** tienen tres vueltas por el valle entero (puente, milpa, palo seco, claro, ceiba, almendro) y dan una ronda por el aire antes de posarse. En el suelo van a brinquitos de un bocado a otro. Levanta el vuelo
+  primero el que está más cerca de a donde van, para que ninguno pase por encima de otro.
+- El cuerpo se ladea en las curvas, aletean al subir, al arrancar y al frenar, y planean a ratos. El torogoz sale tras un bichito, lo coge en el aire y vuelve a su rama por el otro lado.
+- La semana del circo (542) el claro se corre hacia el pueblo y las aves no vuelan por encima de la carpa.
+
+## 612 · Los de tierra salen del monte, y nadie se queda plantado
+
+- **La regla**, medida en `tests/animales_sueltos.mjs` con los recorridos de verdad, en los tres encuadres y en todas las vueltas: ninguna parada pasa de 15 segundos sin salir de un círculo de 35 centímetros, y menos del 60 %
+  del rato se está quieto. Se exceptúan los tecolotes, que velan en su rama, y el garrobo al sol (hasta 30 segundos). Dos vueltas seguidas no repiten el orden.
+- `paseo.js` es de donde sale: qué parte del prado es de cada encuadre, qué hay plantado en ella (el pasto sí se pisa) y cómo se parte una parada larga en dos con un paseo en medio, a un punto libre y lejos de donde ya estuvo.
+  `rodeo` hace que nadie atraviese el tocón, la piedra, el palo seco ni las flores: si algo queda en medio, se le da la vuelta.
+- **La venada y su cría** van cada una a lo suyo y echan a andar a la vez, a cada bocado. Los sitios se eligen antes: que no se crucen, que la madre no tape a la cría y que las dos quepan de vuelta por el mismo camino.
+  Las semillas de `SEMILLAS` están probadas; si se toca `venado`, se vuelven a buscar (la prueba dice si una ya no vale).
+- **Los de la plaza casi nunca bajaban**: solo salían si los vecinos no estaban en nada, y a su hora casi siempre están en algo. El gallo se veía dos días al año. Ahora comparten la plaza con lo de todos los días
+  (`guiones.js: cabeAnimal`): el gallo con «amanece», el garrobo con la siesta, los zanates con las pupusas y los trompos, y el tecolote con la noche, que tampoco salía nunca. En una fiesta, con lluvia o en Semana Santa siguen
+  sin bajar. La misma prueba cuenta los días de 2027: gallo 362, garrobo 172, zanates 228 y tecolote 129.
+- Su sitio es la orilla sur de la plaza, a más de un metro del perro.

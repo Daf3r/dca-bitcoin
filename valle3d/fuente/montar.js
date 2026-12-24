@@ -24,7 +24,7 @@ import { fugaces, mirador } from './geminidas.js';
 import { LAMPARAS, mate, U } from './materiales.js';
 import { PISO, pueblo } from './pueblo.js';
 import { MIRA_PESCA, pesca } from './pesca.js';
-import { MIRA_ROCKOLA, ROCKOLA, rockola } from './rockola.js';
+import { miraRockola, ROCKOLA, rockola } from './rockola.js';
 import { rockolaCalla } from '../../app/static/rockola.js';
 import { materialSuelo } from './suelo.js';
 import { carpa, sitioParada } from './parada.js';
@@ -36,7 +36,7 @@ import { estacion, MIRADOR_ANDEN } from './forasteros.js';
 import { MIRADOR_BARQUITOS } from './barquitos.js';
 import { tren, viaducto } from './tren.js';
 import { papelillos } from './enseres-ano.js';
-import { DIARIO } from './guiones.js';
+import { cabeAnimal, DIARIO } from './guiones.js';
 import { MOMENTO, momentos } from './momentos.js';
 import { hayCirco } from './camina.js';
 import { circo, MIRADOR_CIRCO } from './circo.js';
@@ -427,10 +427,12 @@ export async function montar(lienzo, op) {
   /** Los momentos que ya llenan la plaza: esos días los faroles se encienden sin ronda. */
   const EN_GRANDE = new Set(['meta', 'posada', 'cena', 'misa', 'doce', 'finde', 'desfile', 'farolitos', 'antorcha', 'calabiuza', 'velitas', 'boda', 'aniversario', 'cine', 'baile', 'plaza', 'musicos', 'fotografo', 'retrato', 'fogata', 'inaugura', 'heroe']);
   /** Los momentos que se miran desde otro sitio, y desde dónde: los que se van de la plaza y el corro de la rockola. */
-  const AFUERA = { fogata: MIRADOR, obra: MIRADOR_OBRA, inaugura: MIRADOR_OBRA, cosecha: MIRADOR_HUERTO, siembra: MIRADOR_HUERTO, carpa: MIRADOR_CIRCO, ensayo: MIRADOR_CIRCO, funcion: MIRADOR_CIRCO, anden: MIRADOR_ANDEN, barquitos: MIRADOR_BARQUITOS, rockola: MIRA_ROCKOLA };
+  const AFUERA = { fogata: MIRADOR, obra: MIRADOR_OBRA, inaugura: MIRADOR_OBRA, cosecha: MIRADOR_HUERTO, siembra: MIRADOR_HUERTO, carpa: MIRADOR_CIRCO, ensayo: MIRADOR_CIRCO, funcion: MIRADOR_CIRCO, anden: MIRADOR_ANDEN, barquitos: MIRADOR_BARQUITOS };
+  const afuera = (m) => (m === 'rockola' ? miraRockola(roc.id, as < 1) : AFUERA[m]);
   const loSuyo = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
   /** Mientras suena la rockola se baila, si lo que toca cede el paso. */
   const momentoDe = (d) => { const m = loSuyo(d); return roc.id && d === dia && !rockolaCalla({ momento: m, h: 12, lluvia: d.tiempo?.lluvia }) ? 'rockola' : m; };
+  let miraba; // desde dónde se mira la plaza ahora: entre dos canciones también puede cambiar
   function ponDia(d, antes = momentoDe(dia)) {
     const antesPlata = dia.plata;
     dia = { ...dia, ...d };
@@ -457,7 +459,9 @@ export async function montar(lienzo, op) {
       mom.ponDias(dia.navidad ? dia : {});
     }
     // Si se está mirando la plaza y el pueblo se va al prado (o vuelve), la cámara lo sigue.
-    if (antes !== momento && AFUERA[antes] !== AFUERA[momento] && cual === 'plaza' && !libre && cuadro && !FOTO) ve('plaza', 2.2);
+    const va = afuera(momento), venia = miraba;
+    miraba = va;
+    if (va !== venia && cual === 'plaza' && !libre && cuadro && !FOTO) ve('plaza', 2.2);
     if (nav) {
       nav.visible = Boolean(dia.navidad);
       nav.regalos.visible = Boolean(dia.regalos);
@@ -490,7 +494,7 @@ export async function montar(lienzo, op) {
     if (FOTO && d.huellas !== undefined) pisadas(enCamino(d.huellas, campos).s, tu.s, false, -20);
     if (FOTO || !cuadro || antesPlata !== dia.plata) alumbra();
     vis.ponLugar(undefined, Boolean(dia.circense));
-    vis.pon({ fauna: dia.fauna, animal: dia.animal, solos: !momento || momento === 'sombra', venada: dia.venada, gato: dia.gato, andan: dia.andan }, FOTO || !cuadro, FOTO || reposo.matches);
+    vis.pon({ fauna: dia.fauna, animal: cabeAnimal(momento, dia.animal) ? dia.animal : '', solos: !momento || momento === 'sombra', venada: dia.venada, gato: dia.gato, andan: dia.andan }, FOTO || !cuadro, FOTO || reposo.matches);
     pide();
   }
 
@@ -768,7 +772,7 @@ export async function montar(lienzo, op) {
       return { ...lados.reduce((a, b) => (b.c < a.c ? b : a)), o };
     },
     // Los viernes por la noche el pueblo está en el prado: la vista de la plaza se va con ellos.
-    get plaza() { const m = momentoDe(dia); return m === 'rockola' && as < 1 ? { ...MIRA_ROCKOLA, p: [-31.6, 9.8, 134.8] } : AFUERA[m] ?? { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
+    get plaza() { return afuera(momentoDe(dia)) ?? { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
     milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
     pesca: MIRA_PESCA,

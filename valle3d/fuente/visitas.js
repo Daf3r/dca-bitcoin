@@ -9,7 +9,7 @@ import { mascotas } from './mascotas.js';
 import { mate } from './materiales.js';
 import { PISO } from './pueblo.js';
 import { paloSeco, prado } from './prado.js';
-import { ALTO_TOCON, FLOR, PIEDRA, TOCON } from './rutas.js';
+import { ALTO_TOCON, FLOR, PIEDRA, TOCON } from './paseo.js';
 import { sueltos } from './sueltos.js';
 import { altura } from './terreno.js';
 import { Modelo, paso, semilla } from './util.js';
@@ -110,14 +110,14 @@ export function visitas(osos, lleva) {
       visita.ponLugar(e, lugar, ahora);
       marca.ponLugar(e, [0, 0, 1], ahora);
     },
-    /** Quién está de visita en el claro y quién marca la hora en la plaza; `solos` es falso cuando la plaza está de fiesta. */
+    /** Quién está de visita en el claro y quién marca la hora en la plaza; `solos`: sin nada en la plaza, y entonces también andan ahí el perro y el gato. */
     pon({ fauna = '', animal: a = '', solos = true, venada, gato, andan = false }, yaEsta = false, quieta = false) {
       toca = fauna;
       oculto.pon(gato, yaEsta);
       // En una foto o con todo quieto, cada uno está ya a lo suyo (`venada`: los segundos que lleva; `andan`: como en la app).
       const foto = quieta && !andan ? { venada } : null;
       visita.pon(cede ? '' : toca, ahora, yaEsta, foto);
-      marca.pon(solos ? a : '', ahora, yaEsta, foto);
+      marca.pon(a, ahora, yaEsta, foto);
       deGolpe ||= yaEsta || quieta;
       if (yaEsta) brillan = toca === 'luciernagas' && !cede ? 1 : 0;
       solo = solos;
@@ -161,7 +161,7 @@ export function visitas(osos, lleva) {
     get modos() { return [...deCasa.modos, oculto.modo]; },
     /** Dónde andan el perro y el gato de la plaza. */
     mascotas: (t) => deCasa.sitio(t),
-    /** La venada y su cría a los `t` segundos de asomar. */
-    familia: (t) => { const [ella, cria] = visita.en('venado', t); return ella ? { ella, cria } : {}; },
+    /** La venada y su cría a los `t` segundos de asomar; quien sigue en el bosque no está. */
+    familia: (t) => Object.fromEntries(visita.en('venado', t).map((o, i) => [i ? 'cria' : 'ella', o]).filter(([, o]) => !o.fuera)),
   };
 }
