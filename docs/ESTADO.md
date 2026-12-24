@@ -21,7 +21,9 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **No se tocan los cálculos ni los datos** al cambiar cómo se ve algo.
 - **Cada lote se mezcla en `main` antes de abrir la sesión del siguiente.** Lo hace la sesión del lote, sin preguntar: un PR por lote, contra `main` y con su CI en verde.
   Lo pidió el dueño el 24 dic 2026: «Documenta eso para cada lote deben subir todo a main antes de comenzar la nueva sesión con el nuevo lote». Sustituye a los PR apilados.
-  **Excepción, el lote 8**: el dueño pidió empezarlo ese mismo día sin esperar. Parte de la rama del lote 7; cuando el 7 entre a `main`, trae `main` a la suya, y su PR va contra `main` después de eso.
+  **Excepción, solo por el 24 dic 2026**: el dueño pidió aprovechar el día y que cada lote empiece sin esperar al anterior. Él avisa cuándo se vuelve a la normalidad, un lote a la vez.
+  Mientras dure: el lote nuevo parte de la rama del 7 (o de `main`, si el 7 ya entró); cada PR va contra `main` y se mezcla cuando su CI está en verde; antes de mezclar, la sesión trae `main`,
+  recompila `valle-3d.js` y repite sus pruebas; y se avisa a las otras sesiones. Los números de campamento van reservados para no chocar: **lote 8, del 516 al 529; lote 9, del 530 al 539**.
 - **Las sesiones nuevas se abren con esfuerzo extra alto** (`effort: xhigh` al crearlas). Lo pidió el dueño el 24 dic 2026.
 - **Las sesiones se hablan antes de mezclar** si hay otra abierta en este repositorio, «para no hacer algo que arruine lo ya trabajado».
 - **Desplegar en el servidor** lo sigue haciendo el dueño: estar en `main` no cambia la app que usa la familia.
