@@ -20,18 +20,19 @@ const TOPE = arg.includes('--fino') && arg.splice(arg.indexOf('--fino'), 1) ? { 
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false };
 const { outputFiles } = await build({
-  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { hayCirco } from './camina.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'movimiento.js' },
+  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { hayCirco } from './camina.js'; export { estacion } from './forasteros.js'; export { tren, ALTO } from './tren.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'movimiento.js' },
   write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'movimiento-')), archivo = join(casa, 'm.mjs');
 await writeFile(archivo, outputFiles[0].text);
-const { vida, momentos, MOMENTO, hayCirco, T } = await import(pathToFileURL(archivo).href);
+const { vida, momentos, MOMENTO, hayCirco, estacion, tren, ALTO, T } = await import(pathToFileURL(archivo).href);
 await rm(casa, { recursive: true });
 
 const PARTES = { cabeza: 2, 'patita izq.': 11, 'patita der.': 12, 'pie izq.': 13, 'pie der.': 14 }, V = () => new T.Vector3(), Q = () => new T.Quaternion(), q1 = Q(), pos = V(), esc = V();
 const DE_DOCE = { finde: -400, doce: -100 }, DE_CIRCO = /^(carpa|ensayo|funcion)$/;
 /** Pone un momento, lo deja correr y apunta lo peor de cada quien y de cada cosa. */
 function mide(k, dato) {
+  if (k === 'anden') return mide2(dato);
   const gente = vida(), m = momentos(gente, false, (t) => (DE_DOCE[k] ?? 36000) + t), raiz = new T.Group(), antes = new Map(), malo = new Map(), t0 = 100;
   hayCirco(DE_CIRCO.test(k));
   raiz.add(gente.grupo, m.grupo);
@@ -79,6 +80,23 @@ function mide(k, dato) {
     });
   }
   return [...malo].filter(([, x]) => x.n).sort((a, b) => b[1].peor / b[1].tope - a[1].peor / a[1].tope);
+}
+/** (543) El andén no es de la plaza: su gente y su tren van aparte. Se miran la llegada o la salida enteras, y un rato de la espera. */
+function mide2(sale) {
+  const est = estacion(), tr = tren(), antes = new Map(), malo = new Map();
+  for (const [a, b] of [[0, 70], [ALTO.sale - 60, ALTO.sale + 50]]) {
+    antes.clear();
+    for (let y = a; y < b; y += PASO) {
+      tr.userData.para(y, y, true);
+      tr.userData.mueve(y);
+      est.mueve(y, y, sale === 'sale', tr.userData.vagon);
+      est.grupo.updateMatrixWorld(true);
+      const mira = (c, p, escala, tope) => { const l = antes.get(c) ?? [], d = l.length === 2 ? Math.hypot(...[0, 1, 2].map((i) => p[i] - 2 * l[1][i] + l[0][i])) / escala : 0, x = malo.get(c) ?? { n: 0, peor: 0, t: 0 }; if (d > tope) x.n++; if (d > x.peor) { x.peor = d; x.t = y; } x.tope = tope; malo.set(c, x); antes.set(c, [...l, p].slice(-2)); };
+      for (const [q, s] of Object.entries(est.todos)) for (const [que, i] of Object.entries(PARTES)) { if (s.obj.visible) { s.huesos[i].getWorldPosition(pos); mira(`${q} · ${que} da un salto (m)`, pos.toArray(), s.alto / 3.55, TOPE.salto); } else antes.delete(`${q} · ${que} da un salto (m)`); }
+      if (!tr.userData.vagon.visible) antes.delete('el vagón · da un salto (m)'); else mira('el vagón · da un salto (m)', tr.userData.vagon.position.toArray(), 1, 0.03);
+    }
+  }
+  return [...malo].filter(([, x]) => x.n).sort((p, q) => q[1].peor - p[1].peor);
 }
 const nombre = (o) => { let p = o; while (p && !p.userData.nombre && p.parent?.parent) p = p.parent; return `${p?.userData.nombre ?? '?'} #${o.id}`; };
 const DATO = { obra: 10, cosecha: 10, reparte: 10, siembra: 5 }, lista = arg.length ? arg : [...new Set(Object.values(MOMENTO))].map((k) => (DATO[k] ? `${k}=${DATO[k]}` : k));

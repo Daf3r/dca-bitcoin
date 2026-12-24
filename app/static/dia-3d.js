@@ -1,6 +1,6 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
-import { circoDelDia, huertoDelDia, obraDelDia } from './en-el-pueblo.js';
+import { circoDelDia, huertoDelDia, obraDelDia, visitaDelDia } from './en-el-pueblo.js';
 import { acampada, frente, invierno, luces, momentoEn, tardeLibre, tiempoDelValle } from './fechas-3d.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
@@ -47,6 +47,7 @@ function arma(f, h, marcas, cumple = false) {
     obra: obraDelDia(f, h), // (540) la biblioteca, tarde a tarde
     huerto: huertoDelDia(f, h, tardeLibre(C)), // (541) lo que hay sembrado este mes y si ya se cortó
     circo: circoDelDia(f, h), // (542) la carpa del prado, y cuánto lleva subida
+    visita: visitaDelDia(f, h), // (543) quienes llegaron en el tren, y si está en el andén
     santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(f)), // la campana calla
   };
 }
@@ -161,6 +162,10 @@ export const MOMENTOS = {
   carpa: ['El circo en el prado', 'Dos tiran de las cuerdas, la panadera clava las estacas y la carpa se mueve poquito a poco.'],
   ensayo: ['Ensayo general', 'Unos practican los malabares, otros la pelota y el aro. A veces algo se cae, y otra vez.'],
   funcion: ['Función de circo', 'Con las luces encendidas, cada quien hace su número y el pueblo aplaude.'],
+  anden: ['El tren se paró', 'Trae visitas: una maestra de otro pueblo y un abuelo que vende sombreros.'],
+  bienvenida: ['Llegó visita', 'Las dos maestras se dan la mano, y el osezno se prueba un sombrero que le queda enorme.'],
+  sombreros: ['Sombreros a la medida', 'Uno muy grande, otro muy chiquito… y el que le queda.'],
+  despedida: ['Hasta la próxima', 'Se van en el tren de las cuatro. El osezno se queda con su sombrero.'],
   siembra: ['La abuela siembra', 'Ya cayeron las primeras lluvias: ella abre el hoyo, la osezna echa la semilla y el osezno riega.'],
   cosecha: ['La cosecha de la abuela', 'Cada mes su huerto da algo distinto. Hoy toca cortar.'],
   reparte: ['Alcanza para todos', 'La abuela pasa con el canasto y a cada vecino le deja algo de su huerto.'],

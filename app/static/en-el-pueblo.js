@@ -1,4 +1,4 @@
-// Lo que pasa en el pueblo y dura varios días (lote 13): la obra de la biblioteca. Solo se ve en el valle en 3D, y todo sale de la fecha y la
+// Lo que pasa en el pueblo y dura varios días (lote 13): la obra, el huerto, el circo y las visitas. Solo se ve en el valle en 3D, y todo sale de la fecha y la
 // hora: el mismo día, todos los aparatos ven lo mismo y no se guarda nada. Cómo se ve cada cosa está en `valle3d/fuente/`.
 
 /** Los días de una fecha a otra. @param {string} a @param {string} b */
@@ -63,4 +63,24 @@ export function turnoDelCirco(f, h) {
   if (md < CIRCO.sube || md > CIRCO.baja) return '';
   if (md === CIRCO.sube || md === CIRCO.baja) return h >= CIRCO.de && h < CIRCO.a ? 'carpa' : '';
   return h >= 15 && h < CIRCO.a ? 'ensayo' : h >= CIRCO.a && h < 20 && md >= '01-10' ? 'funcion' : '';
+}
+
+/** (543) El tren trae visitas cuatro veces al año, de jueves a domingo: el tercer jueves de enero, mayo y noviembre, y el segundo de julio. */
+const JUEVES = { '01': 3, '05': 3, '07': 2, 11: 3 }, LLEGA = [10, 10.25], SALE = [16, 16.25];
+/** Las visitas de ese momento, o nada: en qué `dia` van (0, el jueves), y si hay tren en el andén, para qué y desde qué segundo del día.
+ * @param {string} f @param {number} h @returns {{ dia: number, anden: '' | 'llega' | 'sale', ini: number } | undefined} */
+export function visitaDelDia(f, h) {
+  const n = (new Date(`${f}T12:00:00Z`).getUTCDay() + 3) % 7; // desde el jueves
+  if (n > 3) return undefined;
+  const jueves = new Date(Date.parse(`${f}T12:00:00Z`) - n * 864e5).toISOString().slice(0, 10), mes = jueves.slice(5, 7);
+  if (Math.ceil(Number(jueves.slice(8)) / 7) !== JUEVES[/** @type {keyof typeof JUEVES} */ (mes)] || (n === 0 && h < LLEGA[0]) || (n === 3 && h >= SALE[1])) return undefined;
+  const anden = n === 0 && h < LLEGA[1] ? 'llega' : n === 3 && h >= SALE[0] ? 'sale' : '';
+  return { dia: n, anden, ini: (anden === 'sale' ? SALE[0] : LLEGA[0]) * 3600 };
+}
+/** Qué hacen a esta hora, además de andar con los vecinos. @param {string} f @param {number} h @returns {'' | 'anden' | 'bienvenida' | 'sombreros' | 'despedida'} */
+export function turnoDeVisita(f, h) {
+  const v = visitaDelDia(f, h);
+  if (!v) return '';
+  if (v.anden) return 'anden';
+  return v.dia === 0 && h < 11.5 ? 'bienvenida' : v.dia === 2 && h >= 14 && h < 16 ? 'sombreros' : v.dia === 3 && h >= 15.5 ? 'despedida' : '';
 }

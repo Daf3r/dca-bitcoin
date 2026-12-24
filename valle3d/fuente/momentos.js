@@ -6,6 +6,7 @@ import { conGente, entre, gira, largoDe, mapa, paseo, ruta, SALIDAS, suelo } fro
 import { cajones, chisporroteo, EN_MANO, escalera, mesa, olla, pelota, puertaAbierta, reyes, trencito } from './enseres.js';
 import { finDeAno } from './fin-de-ano.js';
 import { delCirco } from './circo.js';
+import { conVisitas, forasteros, VISITAS } from './forasteros.js';
 import { cuadrilla } from './cuadrilla.js';
 import { fogata } from './fogata.js';
 import { delHuerto } from './huerto.js';
@@ -24,7 +25,7 @@ const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#4a97ea', V 
 export const MOMENTO = {
   'tp-posada': 'posada', posada: 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde',
   'nb-tamales': 'tamales', 'nb-compras': 'compras', 'f31-limpia': 'limpia', 'f31-foto': 'retrato', 'n25-polvora': 'limpia', 'e1-barre': 'limpia', 'n25-estrena': 'estrena', 'n25-recalentado': 'recalentado', 'e6-guarda': 'guarda',
-  obra: 'obra', inaugura: 'inaugura', cosecha: 'cosecha', siembra: 'siembra', reparte: 'reparte', carpa: 'carpa', ensayo: 'ensayo', funcion: 'funcion', fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', ...MOMENTO_ANO,
+  obra: 'obra', inaugura: 'inaugura', cosecha: 'cosecha', siembra: 'siembra', reparte: 'reparte', carpa: 'carpa', ensayo: 'ensayo', funcion: 'funcion', anden: 'anden', bienvenida: 'bienvenida', sombreros: 'sombreros', despedida: 'despedida', fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', ...MOMENTO_ANO,
 };
 const curva = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 /** Hasta dónde llega lo que se repite: [cuánto lleva del ciclo, en qué vuelta va]. */
@@ -56,6 +57,12 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   const lleva = (quien, k, lado, hace, toma) => {
     const c = `${quien} ${k} ${lado}`;
     if (!enMano.has(c)) { enMano.set(c, de[quien].da(lado, hace(lado ? 1 : -1), toma)); duenos.set(enMano.get(c), de[quien]); }
+    return enMano.get(c);
+  };
+  /** Algo en la cabeza, en las medidas del oso y con el suelo en sus pies. */
+  const enCabeza = (quien, k, hace) => {
+    const c = `${quien} ${k}`;
+    if (!enMano.has(c)) { const g = new T.Group(), o = hace(); g.position.y = -49; g.add(o); de[quien].huesos[2].add(g); enMano.set(c, g); duenos.set(g, de[quien]); }
     return enMano.get(c);
   };
   const farolito = (q, color, lado = 1) => lleva(q, 'farolito', lado, (l) => EN_MANO.farolito(color, l), V.vara);
@@ -108,7 +115,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   };
 
   /** Cada momento: `estan` (quién y dónde: [x, z, giro, qué hace]), qué se saca, y su luz. A quien no se nombra, `resto` lo deja en lo suyo o lo manda a casa. */
-  const INVITA = { posada: [['maria', { alto: 2.6 }], ['jose', { alto: 2.65 }]], boda: [['novia', { alto: 3.4 }], ['novio', { alto: 3.55 }]], aniversario: [['dama', { alto: 3.4 }], ['galan', { alto: 3.6 }]] };
+  const INVITA = { bienvenida: VISITAS, sombreros: VISITAS, despedida: VISITAS, posada: [['maria', { alto: 2.6 }], ['jose', { alto: 2.65 }]], boda: [['novia', { alto: 3.4 }], ['novio', { alto: 3.55 }]], aniversario: [['dama', { alto: 3.4 }], ['galan', { alto: 3.6 }]] };
   const GUION = {
     posada: () => ({
       luz: [-34, 3.4, 102.6, 11], fuera: ['pescador', 'osezna', 'osezno'],
@@ -201,11 +208,13 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   };
   GUION.fogata = fogata({ pieza, lleva });
   Object.assign(GUION, cuadrilla({ pieza, lleva, cosas, extra: (o) => G.add(o) }), delHuerto({ lleva }), delCirco({ pieza, lleva }));
+  Object.assign(GUION, forasteros({ pieza, lleva, enCabeza, de }));
   GUION.voceador = voceador({ pieza, lleva }, PISO);
   GUION.chubasco = chubasco({ pieza, lleva, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, cosas }, PISO);
   GUION.retrato = fotoDeAno({ pieza });
   GUION.finde = finDeAno({ pieza, lleva, chispa, conChispa, abraza, brasas, reloj });
   Object.assign(GUION, delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, chispa, copas, mano, brinda, canta, pasa, barre, cosas, de, LARGO, RUTA, MESA, puertaDeLaIglesia: () => pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2), extra: (o) => G.add(o) }));
+  conVisitas(GUION, { invita, brinda, copas });
   /** Los de la pelota: la esperan con los brazos abiertos y la empujan. */
   function pasa(t, cual) {
     const [u, n] = ciclo(t, 2.1), mia = n % 2 === cual, k = mia ? 1 - paso(0.15, 0.7, u) : paso(1.1, 1.9, u);

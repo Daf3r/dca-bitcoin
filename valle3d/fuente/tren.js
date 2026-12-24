@@ -1,5 +1,6 @@
 // El viaducto y el tren: la vía viene del oeste sobre el lago, gira y entra en el espolón de roca junto al pueblo.
 import * as T from 'three';
+import { anden } from './anden.js';
 import { brillo } from './camino.js';
 import { mate } from './materiales.js';
 import { Modelo, paso, semilla } from './util.js';
@@ -70,10 +71,12 @@ export function viaducto() {
     m.cil(0.08, 0.08, 0.5, '#22323f', { y: y0 + H + 2.35, z: -0.4, n: 6 }).cil(0.36, 0.08, 0.26, '#22323f', { y: y0 + H + 3.15, z: -0.4, n: 6 });
     v.en({ x: b.x, y: 0, z: b.z, ry: rb - Math.PI / 2 }, () => v.cil(0.17, 0.26, 0.5, '#fff3d0', { y: y0 + H + 2.78, z: -0.4, n: 6 }));
   });
+  const focos = anden(m, v); // (543)
   const g = new T.Mesh(m.geometria(), mate()), w = new T.Mesh(v.geometria(), brillo({ vertexColors: true })), G = new T.Group();
   g.castShadow = g.receiveShadow = true;
   G.add(g, w);
   G.userData.farol = [b.x, VIA + 5.6, b.z, 4.2];
+  G.userData.focos = focos;
   return G;
 }
 
@@ -103,10 +106,27 @@ export function vagon(color, oscuro) {
   ruedas(m, [-1.35, -0.85, 0.85, 1.35], 0.27);
   m.bloque(4.2, 0.2, 1.2, '#2a2f3a', { y: 0.6, r: 0.04 }).bloque(4.0, 0.82, 1.35, color, { y: 1.12, r: 0.06 }).bloque(4.04, 0.1, 1.4, '#ffce5a', { y: 1.5, r: 0.03 }).bloque(3.9, 0.72, 1.28, C, { y: 1.88, r: 0.05 });
   m.torno([[0.0, 0.36], [0.4, 0.31], [0.72, 0.13], [0.8, 0]], oscuro, { y: 2.22, sx: 2.72, n: 24 }).bloque(4.3, 0.1, 1.56, oscuro, { y: 2.24, r: 0.04 });
-  for (let i = 0; i < 5; i++) for (const l of [-1, 1]) v.caja(0.54, 0.46, 0.05, '#4c7f8a', { x: -1.5 + i * 0.75, y: 1.9, z: 0.65 * l });
+  for (const l of [-1, 1]) {
+    for (const x of [-1.58, -0.94, 0.94, 1.58]) v.caja(0.5, 0.46, 0.05, '#4c7f8a', { x, y: 1.9, z: 0.65 * l });
+    // La puerta, al medio, con su ventanita y su estribo.
+    m.bloque(1.16, 1.52, 0.06, oscuro, { y: 1.47, z: 0.67 * l, r: 0.03 }).bloque(1.0, 1.42, 0.06, color, { y: 1.45, z: 0.69 * l, r: 0.03 }).caja(1.0, 0.07, 0.24, '#2a2f3a', { y: 0.62, z: 0.74 * l }).esfera(0.04, '#ffce5a', { x: 0.38, y: 1.4, z: 0.73 * l, n: 8 });
+    v.caja(0.56, 0.46, 0.04, '#4c7f8a', { y: 1.84, z: 0.72 * l });
+  }
   m.bloque(0.5, 0.12, 0.2, '#2a2f3a', { x: 2.25, y: 0.6, r: 0.03 });
   return [m, v, 4.75];
 }
+const VEL = 5.6, CICLO = 64, INI = 20;
+/** (543) El tren que se para en el andén: entra como cualquiera, frena, espera y sigue. Los segundos, desde que asoma. */
+const PARA = 113.72, FRENA = 26, ARRANCA = 40, QUIETO = (PARA - FRENA - INI) / VEL;
+export const ALTO = { llega: QUIETO + (2 * FRENA) / VEL, sale: 780, libre: 780 + (2 * ARRANCA) / VEL + 3 };
+/** Por dónde va la máquina a los `y` segundos de asomar. */
+const viene = (y) => {
+  if (y < QUIETO) return INI + y * VEL;
+  if (y < ALTO.llega) return PARA - ((ALTO.llega - y) ** 2 * VEL * VEL) / (4 * FRENA);
+  if (y < ALTO.sale) return PARA;
+  const w = y - ALTO.sale, ta = (2 * ARRANCA) / VEL;
+  return PARA + (w < ta ? (w * w * VEL * VEL) / (4 * ARRANCA) : ARRANCA + (w - ta) * VEL);
+};
 /** El tren y su humo. `mueve(t)` lo lleva por la vía; al entrar en el túnel cada pieza se esconde. */
 export function tren() {
   const G = new T.Group(), mm = mate(), mv = brillo({ vertexColors: true }), piezas = [];
@@ -123,29 +143,46 @@ export function tren() {
   const N = 42, hg = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mate({ vertexColors: false, color: '#ffffff' }, { brillo: 'vec3 hu = mix(vec3(.90,.91,.93), vec3(.30,.36,.56), smoothstep(.5, 1., uNoche))*mix(vec3(1.), vec3(1.,.80,.76), 4.*uNoche*(1. - uNoche)); outgoingLight = mix(outgoingLight*.9, hu, .5 + .25*normal.y);' }), N), M = new T.Matrix4();
   hg.frustumCulled = false;
   G.add(hg);
-  const VEL = 5.6, CICLO = 64, INI = 20, PASO = 0.11;
+  const PASO = 0.11;
   /** Por dónde va: de 0, cuando asoma por la izquierda de la portada, a 1, en la boca del túnel; null, si no se ve. `falta`, los segundos hasta que asome. */
   const ASOMA = 74;
-  G.userData.va = (t) => {
-    const tt = (t + 14) % CICLO, k = (INI + tt * VEL - ASOMA) / (BOCA - ASOMA), asoma = (ASOMA - INI) / VEL;
-    return { tren: k >= 0 && k <= 1 ? k : null, falta: (asoma - tt + CICLO) % CICLO };
+  /** Lo que hace a esa hora: `s`, por dónde va la máquina; `antes(e)`, por dónde iba hace `e` segundos; `desde`, cuántos lleva de camino. */
+  let hoy = null, alto = null;
+  const va = (t) => {
+    const tt = (t + 14) % CICLO, y = alto ? t - alto.R : -1;
+    if (y >= 0 && y < ALTO.libre) return { s: viene(y), antes: (e) => viene(y - e), desde: y, y };
+    // Mientras hay uno en el andén, el siguiente espera a que la vía quede libre.
+    return alto && t >= alto.R && t - tt < alto.R + ALTO.libre ? { s: -99, antes: () => -99, desde: 0, y } : { s: INI + tt * VEL, antes: (e) => INI + (tt - e) * VEL, desde: tt, y };
   };
+  G.userData.va = (t) => {
+    const tt = (t + 14) % CICLO, asoma = (ASOMA - INI) / VEL, { s, y } = va(t), k = (s - ASOMA) / (BOCA - ASOMA);
+    return { tren: k >= 0 && k <= 1 && !(y > ALTO.llega && y < ALTO.sale) ? k : null, falta: s < 0 ? CICLO : y >= 0 && y < ALTO.libre ? (y < asoma ? asoma - y : CICLO) : (asoma - tt + CICLO) % CICLO };
+  };
+  /** (543) Hoy se para: `x`, los segundos que lleva ese rato (nada, si no toca). El que se para es el primero que asome, para que nadie vea
+   * desaparecer a otro; si se abre la app a medias, ya está ahí. Devuelve cuántos lleva desde que asomó. @param {number} t @param {number | null} x @param {boolean} deUna */
+  G.userData.para = (t, x, deUna) => {
+    if (x === null) { hoy = null; return null; }
+    if (hoy === null) hoy = deUna || x > 30 ? 0 : Math.ceil((t - x + 14) / CICLO) * CICLO - 14 - (t - x);
+    alto = { R: t - x + hoy };
+    return x - hoy;
+  };
+  G.userData.vagon = piezas[1][0]; // de donde se bajan
   G.userData.mueve = (t) => {
-    const tt = (t + 14) % CICLO, s = INI + tt * VEL;
+    const { s, antes, desde } = va(t), corre = paso(0, 1.2, s - antes(0.4));
     piezas.forEach(([g, d]) => {
       const q = s - d, p = en(q);
       g.visible = q < BOCA + 2.5 && q > 6;
       if (!g.visible) return;
-      g.position.set(p.x, VIA + Math.sin(t * 9 + d) * 0.012, p.z);
+      g.position.set(p.x, VIA + Math.sin(t * 9 + d) * 0.012 * corre, p.z);
       g.rotation.y = rumbo(q);
     });
     for (let i = 0; i < N; i++) {
-      const k = Math.floor(tt / PASO) - i, edad = tt - k * PASO, vida = edad / (N * PASO), sc = INI + k * PASO * VEL + 1.35;
+      const k = Math.floor(desde / PASO) - i, edad = desde - k * PASO, vida = edad / (N * PASO), sc = antes(edad) + 1.35, brio = paso(0, 2.2, sc - antes(edad + 0.4) - 1.35);
       if (sc > BOCA - 0.8 || k < 0 || sc < 10) {
         hg.setMatrixAt(i, M.makeScale(0, 0, 0));
         continue;
       }
-      const p = en(sc), a = Math.sin(k * 12.9) * 0.5 + 0.5, r = (0.34 + Math.sqrt(vida) * (0.6 + a * 0.42)) * (1 - paso(0.72, 1, vida));
+      const p = en(sc), a = Math.sin(k * 12.9) * 0.5 + 0.5, r = (0.34 + Math.sqrt(vida) * (0.6 + a * 0.42)) * (1 - paso(0.72, 1, vida)) * (0.42 + 0.58 * brio); // parado, apenas resopla
       M.makeScale(r, r * 0.92, r).setPosition(p.x - vida * 1.1 + (a - 0.5) * 0.7 * vida, VIA + 2.85 + Math.sqrt(vida) * 2.3 + Math.sin(k * 5.1) * 0.35 * vida, p.z + Math.sin(k * 7.7) * 0.5 * vida);
       hg.setMatrixAt(i, M);
     }

@@ -81,6 +81,11 @@ export const TOMA = {
   clavija: { en: [41, 50, 24], dedos: [0.5, 0.05, 0.75], palma: [0.1, -1, 0], polo: [44, 28, -2] },
   sopla: { en: [31, 38, 25], dedos: [-0.1, 0.25, 0.95], palma: [-1, 0.05, 0.1], polo: [42, 24, -2] },
   soplaB: { en: [26, 39.5, 30], dedos: [-0.55, 0.3, 0.8], palma: [-0.85, -0.05, -0.5], polo: [42, 24, 0] },
+  // Lo que cuelga del brazo (forasteros.js): la maleta y las cajas de sombreros; y el apretón de manos.
+  maleta: { en: [35, 21.5, 7], dedos: [0.06, -1, 0.12], palma: [-1, 0, 0.1], polo: [42, 28, -6] },
+  aprieta: { en: [1, 39, 40], dedos: [-0.3, 0.12, 0.95], palma: [-0.95, 0, -0.3], polo: [32, 22, 12] },
+  aprietaB: { en: [1, 32.5, 40], dedos: [-0.3, 0, 0.95], palma: [-0.95, 0, -0.3], polo: [32, 18, 12] },
+  asombra: { en: [31, 76, 13], dedos: [-0.35, 0.85, 0.3], palma: [-0.8, -0.2, -0.3], polo: [48, 48, 2] },
   reposa: { en: [19, 33, 28], dedos: [-0.4, 0.05, 0.9], palma: [-1, 0.2, -0.3], polo: [36, 24, 4] },
   abre: { en: [41, 44, 15], dedos: [0.75, 0.3, 0.5], palma: [-0.35, 0.65, 0.65], polo: [38, 26, -4] },
 };

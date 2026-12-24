@@ -1,6 +1,6 @@
 // Las fechas que solo tienen escena en el valle en 3D (valle3d/fuente/guiones.js): el dibujo de siempre no las cuenta y `cielo.js` no las
 // conoce. Una línea cada una: de qué día a qué día (MM-DD), de qué hora a qué hora, y el momento. Lo cuenta docs/valle-3d-guiones.md.
-import { turnoDelCirco, turnoDelHuerto, turnoDeObra } from './en-el-pueblo.js';
+import { turnoDelCirco, turnoDelHuerto, turnoDeObra, turnoDeVisita } from './en-el-pueblo.js';
 /** @type {[string, string, number, number, string][]} */
 const FECHAS = [
   ['01-03', '01-03', 8, 22, 'genesis'], // el primer bloque de Bitcoin (2009)
@@ -24,7 +24,7 @@ const cafe = (md, h) => md >= '01-15' && md <= '02-28' && Number(md.slice(3)) % 
 /** El momento de una fecha (AAAA-MM-DD) y una hora (decimal), o ''. */
 export function fechaEspecial(f, h) {
   const md = f.slice(5), x = FECHAS.find(([a, b, h0, h1]) => md >= a && md <= b && h >= h0 && h < h1);
-  return x ? x[4] : cafe(md, h) ? 'cafe' : '';
+  return x ? x[4] : turnoDeVisita(f, h) || (cafe(md, h) ? 'cafe' : '');
 }
 /** Los turnos que mandan sobre estas fechas: la lluvia y todo lo que el calendario de la app ya cuenta ese día (fiestas y visitas). */
 const MANDA = /^(tp-lluvia|tp-charcos|vi-|sr-|ss-|sg-|m10-|p1[457]-|ag-|n1-|d-|i12-|nb-|f31-|n25-|e[16]-|desfile$)/;

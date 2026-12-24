@@ -76,7 +76,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### Pasa algo nuevo en el pueblo
 
 - **33. Un paseo en globo**. Algunas mañanas sale un globo desde el prado. Va despacio sobre el pueblo, pasa junto a la montaña y desde la canasta te saludan. En el monitor se vería cruzar la pantalla entera.
-- **34. El tren trae visitas**. Hoy el tren solo pasa. Aquí se detiene y baja gente nueva con sus maletas: una maestra de otro pueblo, un abuelo que vende sombreros. Se quedan unos días, conocen a los vecinos y se van en el mismo tren.
+- **34. El tren trae visitas** (hecha en el [543](campamentos/543-el-tren-trae-visitas.md)). Hoy el tren solo pasa. Aquí se detiene y baja gente nueva con sus maletas: una maestra de otro pueblo, un abuelo que vende sombreros. Se quedan unos días, conocen a los vecinos y se van en el mismo tren.
 - **35. El cine proyecta tu película**. La noche de cine ya existe, con sombras en la sábana. La idea es que ahí pasen tu historia: el sendero que se enciende desde la primera compra, con todo el pueblo mirando.
 - **36. Concurso de piscuchas**. En octubre y noviembre, cuando sopla. Diez piscuchas en el aire, una que se enreda en la ceiba y un ganador distinto cada año.
 - **37. Regateo en el mercado**. El mercado del sábado ya se pone. Falta que compren de verdad: uno pregunta, la otra lo piensa, cierran el trato con un apretón de manos y se llevan la canasta.

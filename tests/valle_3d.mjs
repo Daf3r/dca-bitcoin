@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { circoDelDia, diaDelHuerto, huertoDelDia, obraDelDia, turnoDelCirco, turnoDelHuerto, turnoDeObra } from '../app/static/en-el-pueblo.js';
+import { circoDelDia, diaDelHuerto, huertoDelDia, obraDelDia, turnoDelCirco, turnoDelHuerto, turnoDeObra, turnoDeVisita, visitaDelDia } from '../app/static/en-el-pueblo.js';
 import { escenaSonora } from '../app/static/escenas-sonoras.js';
 import { fechaEspecial, frente, invierno, luces, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
 import { pagina, servidor } from './segunda_base.mjs';
@@ -42,6 +42,9 @@ assert.deepEqual([['2027-06-07', 9], ['2027-06-08', 9], ['2027-06-09', 17], ['20
 // (542) El circo, del 8 al 14 de enero: la carpa sube y baja a la vista, y la función empieza al anochecer.
 assert.deepEqual([['01-08', 13.9], ['01-08', 14], ['01-08', 15.5], ['01-08', 17], ['01-11', 9], ['01-14', 14], ['01-14', 15.5], ['01-14', 17.7], ['01-14', 17.8], ['01-15', 9]].map(([d, h]) => circoDelDia(`2027-${d}`, h)?.alza), [undefined, 0.05, 0.5, 1, 1, 1, 0.55, 0.05, undefined, undefined]);
 assert.deepEqual([['01-08', 14], ['01-09', 14.9], ['01-09', 15], ['01-09', 18], ['01-10', 17.75], ['01-13', 19.9], ['01-13', 20], ['01-14', 17.7], ['01-15', 16]].map(([d, h]) => turnoDelCirco(`2027-${d}`, h)), ['carpa', '', 'ensayo', '', 'funcion', 'funcion', '', 'carpa', '']);
+// (543) Las visitas del tren: de jueves a domingo, cuatro veces al año. El domingo se van a las cuatro.
+assert.deepEqual([['01-21', 9.9], ['01-21', 10], ['01-21', 10.3], ['01-23', 5], ['01-24', 16], ['01-24', 16.3], ['01-14', 12], ['02-18', 12], ['05-23', 9], ['07-08', 11], ['11-21', 9]].map(([d, h]) => { const v = visitaDelDia(`2027-${d}`, h); return v && `${v.dia}${v.anden}`; }), [undefined, '0llega', '0', '2', '3sale', undefined, undefined, undefined, '3', '0', '3']);
+assert.deepEqual([['01-21', 10.1], ['01-21', 11], ['01-21', 11.5], ['01-22', 9], ['01-23', 14], ['01-23', 16], ['01-24', 15.5], ['01-24', 16.2], ['01-24', 17]].map(([d, h]) => turnoDeVisita(`2027-${d}`, h)), ['anden', 'bienvenida', '', '', 'sombreros', '', 'despedida', 'anden', '']);
 // La tormenta se ve venir: crece de la una y cuarto a las dos y, desde y media, el viento ya se nota en la plaza.
 assert.deepEqual([13, 13.25, 13.625, 13.99, 14].map((h) => Math.round(frente('frente', h) * 100)), [0, 2, 50, 99, 0]);
 assert.equal(frente('nubes', 13.6), 0, 'si no va a llover, no viene nada');
