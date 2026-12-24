@@ -11,6 +11,8 @@ export const PALO = [-4.3, -2.2], RAMAS = [[-0.98, 2.52, 0.2], [0.02, 3.3, 0.02]
 /** `monte`: [x, z, lo que mide]. `matas`: [x, z, tamaño, giro]. Uno para cada encuadre: en vertical, el claro queda junto a la plaza. */
 export const PRADO = {
   ancho: { monte: [[-18.2, 118, 1], [25.6, 111.2, 1]], matas: [[5.7, 116.3, 0.95, 0.6], [17.8, 115.7, 1.05, 2.1], [17.2, 108.9, 0.9, 3.8]] },
+  /** (542) La semana del circo, más acá: la pista se queda con el sitio de siempre. */
+  circo: { monte: [[-18.2, 118, 1], [7.4, 118.4, 0.95]], matas: [[-7.4, 116.7, 0.95, 0.6], [4.4, 116.5, 1, 2.1], [-9.2, 111.4, 0.9, 3.8]] },
   alto: { monte: [[-18.2, 118, 1.15], [-20.4, 126.6, 1.15]], matas: [[-41.2, 121.4, 1.15, 0.6], [-35.4, 124.6, 1.1, 2.1], [-25.4, 123.2, 1.2, 3.8]] },
 };
 const LADO = { x: 2.35, y: 2.35, z: 1.75 }; // hasta dónde tapa un matorral

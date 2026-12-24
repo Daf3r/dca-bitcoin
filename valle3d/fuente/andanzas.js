@@ -4,7 +4,7 @@
 // visita, nadie tiene que encogerse ni aparecer de golpe. Los guiones están en rutas.js.
 import * as T from 'three';
 import { suelo } from './camina.js';
-import { mezcla, paso, tope } from './util.js';
+import { mezcla, paso, semilla, tope } from './util.js';
 
 const { PI, abs, atan2, cos, hypot, max, min, round, sin, sqrt } = Math;
 export const cerca = (a, b) => { const d = (a - b) % (2 * PI); return d > PI ? d - 2 * PI : d < -PI ? d + 2 * PI : d; };
@@ -38,12 +38,39 @@ function marcha(L, v, a, b, v0 = 0, v1 = 0) {
  *  { brinca: [[x, z] o [x, y, z]…], largo, alto, aire, pausa }   a saltos
  *  { para: peso, hace, mira, fijo, muestra, oculto }             quieto; lo que dura sale de repartir el tiempo que sobra, o `fijo` segundos
  *  { desliza: [x, y, z], dura }                                 despacio y sin volverse, para quien flota
+ *  { hasta: segundo }                                           lo de antes se reparte para acabar justo en ese segundo: así tres salen a la vez
  * Cualquiera puede llevar `da`: lo que se le cuenta al modelo mientras dura. `flota`: vive en el aire (un colibrí, una abeja): no despega ni se posa.
+ * `tope`: lo más que se queda en un sitio al que hubo que subirse (el tocón, una rama). `vaga`: quien anda por el suelo no se queda clavado; si una
+ * parada pasa de `cada` segundos, la parte en dos y da unos pasos a otro punto de por ahí (`va(punto)`), a la distancia `radio` y donde esté `libre(de, a, y de ahí al paso que sigue)`;
+ * `luego`, lo que hace allí en vez de repetir.
  * `zancada`: lo que avanza en un ciclo de patas. `giro`: a cuánto gira parado (rad/s). `ciclo`: lo que tiene que durar todo, con `falta` segundos sin nadie al final.
  */
-export function guion(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, acelera = 3, flota = false } = {}) {
+export function guion(pasos, op = {}) {
+  const { vaga } = op;
+  let l = pasos, g = arma(l, op);
+  if (!vaga) return g;
+  const { cada = 9 } = vaga, az = semilla(vaga.semi ?? 7), ya = new Set();
+  for (let n = 0; n < 60; n++) {
+    // Lo que se queda en cada sitio: una parada, o dos seguidas sin moverse entre una y otra.
+    const P = g.paradas.filter((q) => q.suelo && !ya.has(l[q.i])), [p] = P.map((q) => { const s = P.find((r) => r.i === q.i + 1); return { ...q, dos: Boolean(s), dura: q.dura + (s?.dura ?? 0) }; }).filter((q) => q.dura > cada).sort((a, b) => b.dura - a.dura);
+    if (!p) break;
+    const w = l.slice(p.i + (p.dos ? 2 : 1)).find((r) => !r.hasta), w0 = w?.anda?.[0] ?? w?.brinca?.[0], sig = w0?.length === 3 ? [w0[0], w0[2]] : w0, aqui = [p.x, p.z];
+    let a = null;
+    for (let k = 0; k < 160 && !a; k++) { const w1 = az() * 2 * PI, r = mezcla(...vaga.radio, az()), b = [p.x + sin(w1) * r, p.z + cos(w1) * r]; if (vaga.libre(aqui, b, sig)) a = b; }
+    if (!a) { ya.add(l[p.i]); continue; }
+    if (p.dos) l = [...l.slice(0, p.i + 1), vaga.va(a), ...l.slice(p.i + 1)];
+    else {
+      const { muestra, ...q } = l[p.i], otra = vaga.luego?.[q.hace];
+      q.para /= 2;
+      l = [...l.slice(0, p.i), { ...q, muestra }, vaga.va(a), { ...q, ...(q.mira !== undefined && { mira: q.mira + (az() - 0.5) * 0.9 }), ...(otra && { hace: otra, mira: undefined }) }, ...l.slice(p.i + 1)];
+    }
+    g = arma(l, op);
+  }
+  return g;
+}
+function arma(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, acelera = 3, flota = false, tope: lomas = Infinity } = {}) {
   const inicio = Object.assign({}, ...pasos.map((p) => Object.fromEntries(Object.keys(p.da ?? {}).map((k) => [k, 0]))));
-  const S = [], q = { x: 0, y: 0, z: 0, ry: 0 }, V = new T.Vector3(), D = new T.Vector3();
+  const S = [], cortes = [], q = { x: 0, y: 0, z: 0, ry: 0 }, V = new T.Vector3(), D = new T.Vector3();
   let zanco = 0;
   let da = null;
   const pon = (s) => { s.zanco = zanco; s.da = da; S.push(s); };
@@ -61,12 +88,13 @@ export function guion(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, ac
     }
     q.ry = de + d;
   };
-  for (const p of pasos) {
+  for (const [i, p] of pasos.entries()) {
     da = p.da ?? null;
     if (p.nace) { [q.x, q.y, q.z] = p.nace; q.ry = p.ry ?? 0; q.v = p.v ?? 0; continue; }
+    if (p.hasta !== undefined) { cortes.push([S.length, p.hasta]); continue; }
     if (p.para !== undefined || p.fijo !== undefined) {
       if (p.mira !== undefined) voltea(p.mira, p.brinca);
-      const { x, y, z, ry } = q, s = { flexible: p.fijo === undefined ? p.para : 0, dura: p.fijo ?? 0, muestra: p.muestra, en: null };
+      const { x, y, z, ry } = q, sube = abs(y - suelo(x, z)) > 0.12, s = { i, x, z, suelo: !sube && p.para !== undefined, tope: p.tope ?? (sube ? lomas : Infinity), flexible: p.fijo === undefined ? p.para : 0, dura: p.fijo ?? 0, muestra: p.muestra, en: null };
       if (!p.sigue) q.v = 0; // `sigue`: espera en el aire, escondido, y sale ya volando
       s.en = (t, o) => { o.x = x; o.y = y; o.z = z; o.ry = ry; o.fuera = Boolean(p.oculto); o.hace = p.hace ?? ''; o.k = paso(0, 0.7, t) * (1 - paso(s.dura - 0.7, s.dura, t)); o.u = t; o.rama = p.rama ?? 0; o.vuela = flota ? 1 : 0; };
       pon(s);
@@ -159,13 +187,24 @@ export function guion(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, ac
     if (p.brinca) { const n = S.at(-1), o = estado(); n.en(n.dura, o); q.ry = o.ry; q.y = o.y; } else { q.ry = atan2(D.x, D.z); q.y = p.llano ?? suelo(V.x, V.z); }
     q.x = V.x; q.z = V.z;
   }
-  // El tiempo que sobra se reparte entre las paradas.
-  const fijas = S.reduce((a, s) => a + s.dura, 0), pesos = S.reduce((a, s) => a + (s.flexible ?? 0), 0), sobra = ciclo - falta - fijas;
-  let t0 = 0;
-  for (const s of S) { if (s.flexible) s.dura = max(0.8, (s.flexible / pesos) * sobra); s.t0 = t0; t0 += s.dura; }
+  // El tiempo que sobra se reparte entre las paradas, de un corte al siguiente.
+  const F = S.filter((s) => s.flexible);
+  let t0 = 0, desde = 0, sobra = 0;
+  for (const [n, hasta] of [...cortes, [S.length, ciclo - falta]]) {
+    const T1 = S.slice(desde, n), f = T1.filter((s) => s.flexible), llenas = new Set();
+    sobra = hasta - t0 - T1.reduce((a, s) => a + s.dura, 0);
+    // Las que tienen tope se quedan en él, y lo suyo se reparte entre las demás.
+    for (let antes = -1; antes !== llenas.size;) {
+      antes = llenas.size;
+      const libres = f.filter((s) => !llenas.has(s)), pesos = libres.reduce((a, s) => a + s.flexible, 0), queda = sobra - [...llenas].reduce((a, s) => a + s.dura, 0);
+      for (const s of libres) { s.dura = max(0.8, (s.flexible / pesos) * queda); if (s.dura > s.tope) { s.dura = s.tope; llenas.add(s); } }
+    }
+    for (const s of T1) { s.t0 = t0; t0 += s.dura; }
+    desde = n;
+  }
   const dura = t0, luce = S.find((s) => s.muestra) ?? S.find((s) => s.flexible);
   return {
-    dura, ciclo, sobra, tramos: S,
+    dura, ciclo, sobra, tramos: S, paradas: F,
     /** Dónde anda a los `t` segundos de empezar. */
     en(t, o) {
       Object.assign(o, NADA, inicio);

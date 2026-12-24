@@ -15,9 +15,8 @@ import { altura } from './terreno.js';
 import { Modelo, paso, semilla } from './util.js';
 import { sombras } from './vida.js';
 
-/** El claro: a lo ancho, en el prado, entre la salida del pueblo y la laguna; en vertical, al borde de la plaza y más grande. */
-export const CLAROS = { ancho: [11, 112.6, 1], alto: [-30.8, 119.4, 1.3] };
-/** Lo que hay sembrado no se mete en ninguno de los dos. */
+/** El claro: a lo ancho, en el prado, entre la salida del pueblo y la laguna (la semana del circo, más cerca del pueblo); en vertical, al borde de la plaza y más grande. Lo sembrado no se mete en ninguno. */
+export const CLAROS = { ancho: [11, 112.6, 1], circo: [0.4, 112.4, 1], alto: [-30.8, 119.4, 1.3] };
 /** (532) Donde se tienden a mirar las estrellas fugaces: [x, z, tamaño, giro]. En vertical, en el mismo claro. */
 export const CIELO = { ancho: [0.6, 110.8, 1, 0], alto: [-33.4, 119.4, 1, -0.5] };
 /** (534) La arena donde se pone el pueblo cuando va a la laguna (verano.js). */
@@ -82,7 +81,7 @@ export function luciernagas(N = 11) {
 /** @param {any} osos el pueblo (vida.js) @param {{ barca: any }} lleva lo que se mueve y puede llevar al gato encima */
 export function visitas(osos, lleva) {
   const G = new T.Group(), sitio = claro(), S = sombras(14), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), luces = luciernagas(), hechos = new Map(), prados = new Map();
-  let encuadre = '', lugar = CLAROS.ancho, toca = '', cede = false, brillan = 0, solo = true, ahora = 0, deGolpe = true;
+  let encuadre = '', lugar = CLAROS.ancho, toca = '', cede = false, brillan = 0, solo = true, ahora = 0, deGolpe = true, conCirco = false;
   const dame = (k, alto, fase) => {
     const c = `${k},${alto.toFixed(3)},${fase}`;
     if (!hechos.has(c)) { const a = animal(k, { alto, fase }); a.obj.visible = false; G.add(a.obj); hechos.set(c, a); }
@@ -97,9 +96,10 @@ export function visitas(osos, lleva) {
   sitio.layers.set(1);
   return {
     grupo: G,
-    /** En vertical, el claro queda junto a la plaza. */
-    ponLugar(alto) {
-      const e = alto ? 'alto' : 'ancho';
+    /** En vertical, el claro queda junto a la plaza; con el circo en el prado, se corre hacia el pueblo. */
+    ponLugar(alto = encuadre === 'alto', circo = conCirco) {
+      conCirco = circo;
+      const e = alto ? 'alto' : circo ? 'circo' : 'ancho';
       if (e === encuadre) return;
       encuadre = e; lugar = CLAROS[e];
       const [x, z, k] = lugar;
@@ -137,7 +137,7 @@ export function visitas(osos, lleva) {
       const si = toca === 'luciernagas' && !cede;
       brillan = Math.min(1, Math.max(0, brillan + (si ? dt : -dt) / 5));
       luces.visible = brillan > 0;
-      if (luces.visible) luces.userData.mueve(t, x, altura(x, z), z, e, 1, brillan, encuadre === 'ancho' ? 1 : 0.5);
+      if (luces.visible) luces.userData.mueve(t, x, altura(x, z), z, e, 1, brillan, encuadre === 'alto' ? 0.5 : 1);
       // El gato vive en la banca o en su escondite; si le toca el claro, la plaza está de fiesta o cambia de sitio, se va a pie y luego vuelve.
       const enBanca = toca !== 'gato' && solo && oculto.quiere === 'banca' && oculto.cual === 'banca';
       deCasa.mueve(t, { perro: toca !== 'perro' && solo, gato: enBanca, falta, salto: oculto.salto, yaEsta: deGolpe }, sombra);

@@ -888,12 +888,12 @@ const HACER = {
     };
   },
   bandada({ obj, pieza }) {
-    const V = '#6fbf3f', O = '#2f8f4c', L = '#c6e25a';
+    const V = '#6fbf3f', O = '#2f8f4c', L = '#e4f08c', AZUL = '#2f7fe0', CLARO = '#7cc0ff'; // las plumas largas, azules: sobre la copa de un árbol, es lo que se les ve
     const uno = (g, x, y, z, k) => {
       const cuerpo = pieza(g, [0, 0, 0], (m) => {
         m.tubo([[0, -1, -20], [0, 1, -9], [0, 2, 3], [0, 5, 11]], tabla([[0, 3], [0.35, 8.4], [0.7, 9.6], [1, 7]]), V, { n: 18, tramos: 16 });
         m.sin(() => m.tubo([[0, -2, -8], [0, -1.4, 2], [0, 2, 10]], tabla([[0, 4], [0.5, 8.2], [1, 6.4]]), L, { n: 14, tramos: 10 }));
-        for (const [a, l] of [[0, 25], [-0.16, 20], [0.16, 20]]) hoja(m, l, [[0, 2.4], [0.5, 3], [1, 0]], 1.2, a ? V : O, { y: 0, z: -17, rx: -1.62, rz: a });
+        for (const [a, l] of [[0, 25], [-0.16, 20], [0.16, 20]]) hoja(m, l, [[0, 2.4], [0.5, 3], [1, 0]], 1.2, (_x, y) => (y > l * 0.45 ? AZUL : a ? V : O), { y: 0, z: -17, rx: -1.62, rz: a, n: 16 });
       });
       const cabeza = pieza(cuerpo, [0, 7, 10], (m) => {
         const cara = enBola(0, 11, 14, 9, 8.4, 9);
@@ -903,7 +903,7 @@ const HACER = {
         for (const l of [-1, 1]) { m.sin(() => bola(m, '#fffdf4', 6 * l, 12.4, cara(6, 12.4) - 0.1, 2.5, 2.8, 1.1, { ry: 0.7 * l, n: 14, k: 10 })); ojo(m, 6.2 * l, 12.4, cara(6, 12.4) + 0.5, 1.6, 0.7 * l); }
       });
       const alas = [-1, 1].map((l) => pieza(cuerpo, [6 * l, 5, 2], (m) => m.en({ x: 5 * l, y: 5, z: 1, rz: -1.5 * l }, () => {
-        hoja(m, 31, [[0, 5], [0.3, 7.6], [0.65, 6.4], [0.9, 3], [1, 0]], 1.6, O, { ry: Math.PI / 2 * l, n: 16 });
+        hoja(m, 31, [[0, 5], [0.3, 7.6], [0.65, 6.4], [0.9, 3], [1, 0]], 1.6, (x, y) => (y > 17 + 0.5 * Math.abs(x) ? AZUL : y > 14 ? CLARO : O), { ry: Math.PI / 2 * l, n: 16 });
         m.sin(() => hoja(m, 17, [[0, 4], [0.4, 5.4], [0.8, 3.6], [1, 0]], 2, V, { ry: Math.PI / 2 * l, y: 1, z: 0.6 }));
       })));
       alas.forEach((o) => { o.rotation.order = 'ZYX'; });

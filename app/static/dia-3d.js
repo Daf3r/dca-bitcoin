@@ -1,6 +1,6 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
-import { circoDelDia, huertoDelDia, obraDelDia, visitaDelDia } from './en-el-pueblo.js';
+import { circoDelDia, huertoDelDia, obraDelDia, semanaDelCirco, visitaDelDia } from './en-el-pueblo.js';
 import { acampada, frente, invierno, luces, momentoEn, sinLuz, tardeLibre, tiempoDelValle } from './fechas-3d.js';
 import { dondeEstaElGato } from './gato.js';
 
@@ -47,7 +47,7 @@ function arma(f, h, marcas, cumple = false) {
     tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, seca: C.sequia(f), plata: C.plata(f, h), geminidas: C.geminidas(f, h), luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
     obra: obraDelDia(f, h), // (540) la biblioteca, tarde a tarde
     huerto: huertoDelDia(f, h, tardeLibre(C)), // (541) lo que hay sembrado este mes y si ya se cortó
-    circo: circoDelDia(f, h), // (542) la carpa del prado, y cuánto lleva subida
+    circo: circoDelDia(f, h), circense: semanaDelCirco(f), // (542) la carpa del prado, y cuánto lleva subida; esa semana entera, los animales se corren hacia el pueblo
     visita: visitaDelDia(f, h), // (543) quienes llegaron en el tren, y si está en el andén
     santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(f)), // la campana calla
   };
