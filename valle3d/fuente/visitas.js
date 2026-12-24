@@ -146,11 +146,12 @@ export function visitas(osos, lleva) {
       while (n < 14) S.setMatrixAt(n++, NADA);
       S.instanceMatrix.needsUpdate = true;
     },
-    /** Las esquinas de lo que ocupa la visita, para su botón: la sigue por donde vaya; si no hay nadie a la vista, el claro. */
+    /** Las esquinas del claro, y las de lo que ocupa la visita, para su botón: quien va delante y los que lleve al lado; si no hay nadie a la vista, el claro. */
+    get claro() { const [x, z, e] = lugar, y = altura(x, z); return [[x - 2.2 * e, y, z], [x + 2.2 * e, y, z], [x, y + 2.7 * e, z]]; },
     get esquinas() {
-      const A = visita.aqui, [x, z, e] = lugar, y = altura(x, z);
-      if (!A.length) return [[x - 2.2 * e, y, z], [x + 2.2 * e, y, z], [x, y + 2.7 * e, z]];
-      return A.flatMap((o) => [[o.x - 0.5 * o.alto, o.y, o.z], [o.x + 0.5 * o.alto, o.y, o.z], [o.x, o.y + 0.9 * o.alto, o.z]]);
+      const A = visita.aqui, [ella] = A;
+      if (!ella) return this.claro;
+      return A.filter((o) => Math.hypot(o.x - ella.x, o.y - ella.y, o.z - ella.z) < 3).flatMap((o) => [[o.x - 0.5 * o.alto, o.y, o.z], [o.x + 0.5 * o.alto, o.y, o.z], [o.x, o.y + 0.9 * o.alto, o.z]]);
     },
     get cual() { return visita.cual || (brillan > 0 ? 'luciernagas' : ''); },
     /** (600) El gato, en su escondite de hoy o en la banca. */

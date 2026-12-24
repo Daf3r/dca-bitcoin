@@ -65,6 +65,8 @@ export function pasea(cual, L, va, { radio = [2, 7.5], cuerpo = 0.45, cada = 8, 
   const e = L[2], E = estorbos(cual, L), { mira } = ZONA[cual], libre = pasa(E, cuerpo * e, radio[0] * e);
   return { va, cada, quieto, corto, semi, luego, radio, rodea: rodeo(E, cuerpo * e), libre: (a, b, sig) => dentro(...b) && (grande || !tapado(b, E, mira)) && libre(a, b, sig) };
 }
+/** Para quien se va deprisa: por dónde pasa sin pisar nada de lo que hay en el prado. */
+export const esquiva = (cual, L, cuerpo = 0.45) => rodeo(estorbos(cual, L), cuerpo * L[2]);
 /** Lo que hay en la orilla de la plaza: la banca del frente y el sitio del perro, que se guarda a más de un metro. */
 const EN_LA_ORILLA = [[-37.5, 111.7, 1.4], [-29.6, 111.4, 2.2]];
 /** En la plaza, cada quien en su pedazo: [x de, x a, z de, z a]. */

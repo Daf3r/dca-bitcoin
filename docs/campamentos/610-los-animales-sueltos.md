@@ -59,3 +59,20 @@ seco** es un tronco sin hojas junto al claro, para que se posen las aves. **Las 
   (`guiones.js: cabeAnimal`): el gallo con «amanece», el garrobo con la siesta, los zanates con las pupusas y los trompos, y el tecolote con la noche, que tampoco salía nunca. En una fiesta, con lluvia o en Semana Santa siguen
   sin bajar. La misma prueba cuenta los días de 2027: gallo 362, garrobo 172, zanates 228 y tecolote 129.
 - Su sitio es la orilla sur de la plaza, a más de un metro del perro.
+
+## 613 · Patos por toda la laguna, luciérnagas de paseo y nadie que desaparezca
+
+- **Los patos** (`patos.js`) dan la vuelta a la barca y después se van de paseo: por detrás del muelle, hasta la boca del río y de regreso, en tres minutos. Paran tres veces; en las dos que hay sitio los patitos dejan la
+  fila y rodean a su madre, y todos comen de cabeza, por turnos. La madre frena y arranca poco a poco.
+- Con gente en el agua o con los barquitos de papel (y desde los charcos de antes) se quedan en la vuelta de siempre; si estaban de paseo, se dan prisa en volver.
+- **El pez** salta en el sitio que a esa hora les quede más lejos (`temporada.js`), y se añadió un cuarto sitio. Antes podía caer entre ellos.
+- **Las luciérnagas** se encienden y se apagan de una en una, y la nube se pasea por el prado.
+- **Irse a media vuelta** (una fiesta, la lluvia, el claro cedido): cada quien se va desde donde esté, rodeando lo que haya. El conejo daba error, el gallo y el tecolote de la ceiba desaparecían de golpe, y la cría podía
+  meterse en su madre: ahora uno sale primero y el otro espera lo justo. La prueba lo mira en nueve momentos de cada vuelta.
+
+## 614 · El botón va donde va el animal
+
+- `#m-fauna`, que abre el cuaderno, sigue a la visita seis veces por segundo (`paisaje-3d.js: sigueLaVisita`), siempre de 48 px o más y dentro de la pantalla. Se mueve con `transform`.
+- Se queda quieto mientras tiene encima el puntero o el dedo. Con el teclado no hace falta: Intro lo abre esté donde esté.
+- Si la visita va por fuera de la pantalla, o por delante del saldo, de una bandera o de la próxima parada, el botón la espera en el claro, para no tapar otro. En una familia sigue a quien va delante y a los que lleve al lado.
+- Lo mira `tests/boton_animal.mjs`, en el teléfono y en el escritorio.

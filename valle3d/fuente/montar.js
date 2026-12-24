@@ -894,7 +894,7 @@ export async function montar(lienzo, op) {
   const cajaDe = (s) => { const p = s.obj.position, m = s.alto; return [...enPantalla(p, -m * 0.4, m), ...enPantalla(p, m * 0.4, 0)]; };
   const caja = (k) => {
     if (k === 'visita' && vis.cedido) return null; // (532) el claro es de otros por un rato
-    const q = (k === 'visita' ? vis.esquinas : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
+    const q = (k === 'visita' ? vis.esquinas : k === 'claro' ? vis.claro : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   };
 
@@ -1011,7 +1011,7 @@ export async function montar(lienzo, op) {
     tr.userData.mueve(reloj);
     if (est.mueve(reloj, y, dia.visita?.anden === 'sale', tr.userData.vagon)) sinEspejo(est.grupo);
     nadan += (Number(Boolean(mom?.nada)) - nadan) * (FOTO || !cuadro ? 1 : Math.min(1, dt * 0.35));
-    lag.userData.mueve(reloj, nadan);
+    lag.userData.mueve(reloj, nadan, !/^(charcos|barquitos)$/.test(momentoDe(dia)));
     tel.userData.mueve(reloj, FOTO ? 0 : dt, dia.teleferico !== false);
     roc.mueve(reloj, dt);
     vis.mueve(reloj, dt, tr.userData.va(reloj).falta, tiempo.hoy.lluvia);
@@ -1036,7 +1036,7 @@ export async function montar(lienzo, op) {
     // (533) Con el pueblo a oscuras sale la Vía Láctea; al volver la luz se va despacio.
     const via = inv.luces?.apagon ? U.uNoche.value * (1 - tiempo.hoy.gris) : 0;
     UC.uVia.value = deGolpe ? via : UC.uVia.value + tope(via - UC.uVia.value, -dt / 5, dt / 5);
-    epo.mueve(reloj);
+    epo.mueve(reloj, lag.userData.patos.lejos);
     if (mom) {
       mom.mueve(reloj);
       LAMPARAS[16].copy(mom.luz);

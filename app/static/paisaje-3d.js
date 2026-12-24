@@ -25,7 +25,7 @@ let fuera = null;
 let suelta = null, tapada = () => false, llega = false;
 /** (509) El globito de los faroles y quien lo mueve. @type {any} */
 let farol, globo;
-let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, fallos = 0;
+let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, tVisita = 0, fallos = 0;
 /** «Tu cuenta» dice si ya se ve, si espera o si aquí no se puede. */
 const avisa = (si) => window.dispatchEvent(new CustomEvent('libro:tresd-listo', { detail: si }));
 /** Los campamentos que se ven, de abajo arriba: el valor y su refugio en el 3D. */
@@ -73,6 +73,7 @@ function coloca() {
     else lleva(b, valle.proyecta(b.dataset.k), '-100%');
   }
   if (toca) botones();
+  if (toca || performance.now() - tVisita > 160) sigueLaVisita();
   const etapa = capa.querySelector('.v3-etapa');
   if (etapa?.lado) lleva(etapa, valle.enAltitud(etapa.value, etapa.lado * 2.1, 0.6), etapa.lado > 0 ? '0%' : '-100%');
 }
@@ -126,12 +127,28 @@ function botones() {
   const plaza = $('m-pueblo'), [x0, y0, x1, y1] = valle.caja('plaza');
   plaza.hidden = x1 < 60;
   caja(plaza, [Math.max(0, x0), y0, Math.min(W, x1), Math.min(H, y1)]);
-  // La visita del claro se ve modelada: su botón es solo la zona de toque.
-  const visita = valle.caja('visita');
-  $('m-fauna').style.visibility = visita ? '' : 'hidden';
-  if (visita) caja($('m-fauna'), visita);
   letrero(W, H);
   ladoEtapa();
+}
+const conPuntero = matchMedia('(hover: hover)');
+/** (614) La visita del claro se ve modelada: su botón es solo la zona de toque, y va donde ella, unas pocas veces por segundo. Se queda quieto
+ * mientras alguien tiene encima el puntero o el dedo; y si la visita va por fuera de la pantalla o por detrás del saldo o de otro botón, la espera en el claro. */
+function sigueLaVisita() {
+  tVisita = performance.now();
+  if (!valle.enPortada) return;
+  const b = $('m-fauna'), ella = valle.caja('visita');
+  b.style.visibility = ella ? '' : 'hidden';
+  if (!ella || !b.offsetWidth || b.matches(':active') || (conPuntero.matches && b.matches(':hover'))) return;
+  const W = host.clientWidth, H = host.clientHeight, aqui = host.getBoundingClientRect();
+  const sitio = ([a, c, d, e]) => { const w = Math.min(160, Math.max(48, d - a)), h = Math.min(160, Math.max(48, e - c)); return [(a + d - w) / 2, (c + e - h) / 2, w, h]; };
+  const tapa = ([x, y, w, h]) => [...escena.querySelectorAll('.saldo, .m-bandera, #m-parada')].map((n) => n.getBoundingClientRect()).some((r) => r.width && x < r.right - aqui.left && x + w > r.left - aqui.left && y < r.bottom - aqui.top && y + h > r.top - aqui.top);
+  let q = sitio(ella);
+  if (q[0] + q[2] / 2 < 0 || q[0] + q[2] / 2 > W || q[1] < 0 || q[1] + q[3] / 2 > H || tapa(q)) q = sitio(valle.caja('claro'));
+  const [x, y, w, h] = q;
+  // De tamaño cambia solo si se nota; de sitio, con `transform`, que no obliga a recolocar la página.
+  if (Math.abs(b.offsetWidth - w) > 7 || Math.abs(b.offsetHeight - h) > 7) Object.assign(b.style, { width: `${w.toFixed(0)}px`, height: `${h.toFixed(0)}px` });
+  b.style.left = b.style.top = '0';
+  b.style.transform = `translate(${Math.min(Math.max(x, 0), W - w).toFixed(0)}px, ${Math.min(Math.max(y, 0), H - h).toFixed(0)}px)`;
 }
 /** El botón de la próxima parada: abarca la carpa y su cifra, que va al lado donde no pise nada. */
 function letrero(W, H) {

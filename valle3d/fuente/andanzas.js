@@ -86,14 +86,14 @@ export function guion(pasos, op = {}) {
   }
   return g;
 }
-function arma(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, acelera = 3, flota = false, tope: lomas = Infinity, vaga } = {}, hechas = new Map()) {
+function arma(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, acelera = 3, flota = false, tope: lomas = Infinity, vaga, rodea: evita = vaga?.rodea } = {}, hechas = new Map()) {
   /** La línea por unos puntos, hecha una sola vez aunque el guion se arme varias. */
   const linea = (P) => { const k = P.join(' '); if (!hechas.has(k)) hechas.set(k, traza(P)); return hechas.get(k); };
   /** El camino desde donde está, rodeando lo que haya en medio (paseo.js). Los saltos a lo alto van derechos. */
   const rodea = (via) => {
-    if (!vaga?.rodea || via.some((w) => w.length > 2)) return via;
+    if (!evita || via.some((w) => w.length > 2)) return via;
     const k = `r ${q.x},${q.z} ${via.join(' ')}`;
-    if (!hechas.has(k)) { let de = [q.x, q.z]; hechas.set(k, via.flatMap((b) => { const r = vaga.rodea(de, b); de = b; return r; })); }
+    if (!hechas.has(k)) { let de = [q.x, q.z]; hechas.set(k, via.flatMap((b) => { const r = evita(de, b); de = b; return r; })); }
     return hechas.get(k);
   };
   const inicio = Object.assign({}, ...pasos.map((p) => Object.fromEntries(Object.keys(p.da ?? {}).map((k) => [k, 0]))));
@@ -249,13 +249,13 @@ function arma(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, acelera = 
   };
 }
 /**
- * Los guiones de un animal, uno tras otro según el reloj. Se arman la primera vez que hacen falta. `huye(o, u)`: por dónde se va si hay que irse ya (cómo está y los segundos que lleva).
+ * Los guiones de un animal, uno tras otro según el reloj. Se arman la primera vez que hacen falta. `huye(o, u, i)`: por dónde se va si hay que irse ya (cómo está, los segundos que lleva y en cuál de sus vueltas).
  * @param {(() => ReturnType<typeof guion>)[]} haz @param {(o: any) => ReturnType<typeof guion>} huye
  */
 export function recorrido(haz, ciclo, huye) {
   const G = [], cual = (t) => ((Math.floor(t / ciclo) % haz.length) + haz.length) % haz.length;
   const dame = (i) => (G[i] ??= haz[i]());
-  return { ciclo, cuantos: haz.length, guion: dame, huye, u: (t) => ((t % ciclo) + ciclo) % ciclo, en(t, o) { return dame(cual(t)).en(this.u(t), o); }, luce: (t, o, foto) => dame(0).en(dame(0).luce(t, foto), o) };
+  return { ciclo, cuantos: haz.length, guion: dame, cual, huye, u: (t) => ((t % ciclo) + ciclo) % ciclo, en(t, o) { return dame(cual(t)).en(this.u(t), o); }, luce: (t, o, foto) => dame(0).en(dame(0).luce(t, foto), o) };
 }
 /** Alguien que sigue su recorrido: entra y sale por donde debe, aunque lo llamen a media vuelta. */
 export function andante(rec) {
@@ -274,7 +274,7 @@ export function andante(rec) {
       if (modo === 'fuera' || modo === 'sale') return;
       if (!yaEsta) this.mueve(t);
       if (yaEsta || o.fuera) { modo = 'fuera'; o.fuera = true; return; }
-      sale = rec.huye({ ...o }, modo === 'suyo' ? t - desde : rec.u(t)); modo = 'sale'; desde = t;
+      sale = rec.huye({ ...o }, ...(modo === 'suyo' ? [t - desde, 0] : [rec.u(t), rec.cual(t)])); modo = 'sale'; desde = t;
     },
     mueve(t) {
       if (modo === 'reloj') return rec.en(t, o);

@@ -1,7 +1,7 @@
 // (610) Por dónde anda cada animal, a qué se para y por dónde se va. Son guiones para andanzas.js; la tabla de quién hace qué, y por qué, está en
 // docs/campamentos/610-los-animales-sueltos.md. Lo que se escribe «desde el claro» va en sus medidas, así vale para los dos encuadres.
 import { guion, recorrido } from './andanzas.js';
-import { ALTO_TOCON, baraja, enPlaza, estorbos, FLOR, pasea, PIEDRA, TOCON } from './paseo.js';
+import { ALTO_TOCON, baraja, enPlaza, esquiva, estorbos, FLOR, pasea, PIEDRA, TOCON } from './paseo.js';
 import { FLORES, florDe, PALO, PRADO, RAMAS } from './prado.js';
 import { altura } from './terreno.js';
 import { semilla } from './util.js';
@@ -104,10 +104,19 @@ const CAMINOS = {
 /** (542) La semana del circo, la pista ocupa el claro: los animales se quedan de este lado del prado. */
 CAMINOS.circo = { A: CAMINOS.ancho.A, B: [7.4, 117.9], llega: [...CAMINOS.ancho.llega.slice(0, 3), [-5.2, 113.9]], sale: [[3.7, 111.6], [5.6, 113.4], [6.9, 115.6], [7.4, 117.9]], da: [[3.4, 111.2], [1, 110.7], [-2, 110.8]] };
 const alReves = (l) => [...l].reverse(), nace = ([x, z]) => ({ nace: [x, altura(x, z), z] }), mira = (a, b) => atan2(b[0] - a[0], b[1] - a[1]);
+/** El camino para irse sin volver sobre sus pasos: fuera el punto que quede casi encima o que obligue a darse la vuelta. */
+const derecho = (o, l) => {
+  const P = [[o.x, o.z], ...l];
+  for (let i = 1; i < P.length - 1;) {
+    const [a, b, c] = [P[i - 1], P[i], P[i + 1]], u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - b[0], c[1] - b[1]], n = hypot(...u) * hypot(...v);
+    if (hypot(...u) < 1 || (u[0] * v[0] + u[1] * v[1]) / n < 0.2) { P.splice(i, 1); i = 1; } else i++;
+  }
+  return P.slice(1);
+};
 /** Se va andando (o a brincos) al monte que tenga más cerca. */
-const alMonte = (cual, paso1, op) => (o) => {
+const alMonte = (cual, L, paso1, op) => (o) => {
   const C = CAMINOS[cual], [m] = [C.A, C.B].sort((a, b) => hypot(a[0] - o.x, a[1] - o.z) - hypot(b[0] - o.x, b[1] - o.z)), via = m === C.A ? alReves(C.llega).filter(([x]) => x < o.x - 0.6 || cual === 'alto' && x > o.x + 0.6) : C.sale.slice(0, -1).filter(([x]) => x > o.x + 0.6);
-  return guion([{ nace: [o.x, o.y, o.z], ry: o.ry }, ...(o.y > altura(o.x, o.z) + 0.25 ? [{ brinca: [[o.x + sin(o.ry) * 1.3, o.z + cos(o.ry) * 1.3]], largo: 2, aire: 0.4 }] : []), paso1([...via, m])], { ...op, ciclo: 0, falta: 0 });
+  return guion([{ nace: [o.x, o.y, o.z], ry: o.ry }, ...(o.y > altura(o.x, o.z) + 0.25 ? [{ brinca: [[o.x + sin(o.ry) * 1.3, o.z + cos(o.ry) * 1.3]], largo: 2, aire: 0.4 }] : []), paso1(derecho(o, [...via, m]))], { giro: 5, ...op, rodea: esquiva(cual, L), ciclo: 0, falta: 0 });
 };
 
 // ── La gallina ──
@@ -120,7 +129,7 @@ function gallina(cual, L) {
       : [nace(C.A), anda(...C.llega.slice(0, -2)), pica(1), anda(...C.llega.slice(-2)), ...medio, anda(...borde), pica(1), anda(...C.sale.slice(1))];
     return guion(pasos, { ...op, vaga: pasea(cual, L, (p) => ({ anda: [p], v: 0.95 * e }), { semi: 11 + i, luego: { escarba: 'pica' } }) });
   };
-  return [{ modelos: [['gallina', 2]], rec: recorrido(vueltas(4, 1, uno), 150, alMonte(cual, (via) => ({ anda: via, v: 2.6 * e }), op)), sombra: 1.5, pose: (o) => ({ ...o, vuela: 0, zancada: 34, pica: o.hace === 'pica' ? o.k : 0, escarba: o.hace === 'escarba' ? o.k : 0 }) }];
+  return [{ modelos: [['gallina', 2]], rec: recorrido(vueltas(4, 1, uno), 150, alMonte(cual, L, (via) => ({ anda: via, v: 2.6 * e }), op)), sombra: 1.5, pose: (o) => ({ ...o, vuela: 0, zancada: 34, pica: o.hace === 'pica' ? o.k : 0, escarba: o.hace === 'escarba' ? o.k : 0 }) }];
 }
 // ── El conejo ── Come avanzando a brinquitos, y de vez en cuando echa una carrera.
 function conejo(cual, L) {
@@ -131,7 +140,7 @@ function conejo(cual, L) {
     return guion([nace(C.B), (i % 2 ? corre : brinca)(...alReves(C.sale).slice(1)), oye(1), brinca(a), { ...come(2, true), mira: -0.35 }, oye(0.8), brinca(b), come(1.5), brinca(c), come(1.4), oye(0.8), ...(i % 2 ? [corre(...alReves(C.llega), C.A)] : [corre(P(-3.2, 1.2), P(-2.9, -1.1), ...alReves(C.da), ...C.sale)])],
       { ciclo: 120, falta: 6, giro: 5, vaga: pasea(cual, L, (p) => brinca(p), { semi: 21 + i, luego: { alerta: 'come' }, radio: [2.6, 8] }) });
   };
-  return [{ modelos: [['conejo', 2.1]], rec: recorrido(vueltas(4, 2, uno), 120, alMonte(cual, corre, {})), sombra: 1.4, pose: (o) => ({ salto: o.salto, come: o.hace === 'come' ? o.k : 0, alerta: o.hace === 'alerta' ? o.k : 0, agacha: o.v > 4 ? o.k : 0 }) }];
+  return [{ modelos: [['conejo', 2.1]], rec: recorrido(vueltas(4, 2, uno), 120, alMonte(cual, L, (via) => corre(...via), {})), sombra: 1.4, pose: (o) => ({ salto: o.salto, come: o.hace === 'come' ? o.k : 0, alerta: o.hace === 'alerta' ? o.k : 0, agacha: o.v > 4 ? o.k : 0 }) }];
 }
 // ── La ardilla ── Busca por el prado, y cuando da con una bellota se la lleva al tocón.
 function ardilla(cual, L) {
@@ -143,7 +152,7 @@ function ardilla(cual, L) {
     return guion([nace(C.B), corre(0, ...alReves(C.sale).slice(1, 3)), busca(0.7), corre(0, C.sale[0], ...(cual !== 'alto' ? [P(3.4, 1.2)] : []), P(2, 1.9)), busca(1), ...alTocon(true), baja(a), busca(1), ...(i === 1 ? [corre(0, P(1.2, 2.2)), busca(1)] : []), ...alTocon(), baja(b), busca(1), ...(i === 2 ? [corre(0, P(...c)), busca(1)] : []),
       ...(i % 2 ? [corre(1, ...alReves(C.llega), C.A)] : [corre(1, P(-3, -1), ...alReves(C.da), ...C.sale)])], { ciclo: 120, falta: 6, giro: 6, tope: 6, vaga: pasea(cual, L, (p) => corre(0, p), { cada: 6, semi: 61 + i, radio: [2.8, 8], quieto: 0.37, corto: cual === 'alto' ? 1.9 : 2.4 }) });
   };
-  return [{ modelos: [['ardilla', 1.75]], rec: recorrido(vueltas(3, 3, uno), 120, alMonte(cual, (via) => corre(1, ...via), {})), sombra: 1.15, pose: (o) => ({ corre: o.corre ? Math.max(o.k, o.salto ? 0.6 : 0) : 0, salto: o.salto, come: o.hace === 'roe' ? o.k : 0, busca: o.hace === 'busca' ? o.k : 0, lleva: o.hace === 'busca' ? 0 : o.lleva }) }];
+  return [{ modelos: [['ardilla', 1.75]], rec: recorrido(vueltas(3, 3, uno), 120, alMonte(cual, L, (via) => corre(1, ...via), {})), sombra: 1.15, pose: (o) => ({ corre: o.corre ? Math.max(o.k, o.salto ? 0.6 : 0) : 0, salto: o.salto, come: o.hace === 'roe' ? o.k : 0, busca: o.hace === 'busca' ? o.k : 0, lleva: o.hace === 'busca' ? 0 : o.lleva }) }];
 }
 // ── La rana ── En el ancho sale del agua; en el alto, del monte.
 function rana(cual, L) {
@@ -157,7 +166,7 @@ function rana(cual, L) {
     return guion([...viene, ...(i === 2 ? [...medio, ...roca1, salta(b), canta(1)] : [...roca1, ...medio, ...(i ? [] : roca2)]), ...va], { ciclo: 150, falta: 6, tope: 8, vaga: pasea(cual, L, (p) => salta(p), { cuerpo: 0.35, radio: [3.4, 8], quieto: 0.35, corto: 2.1, semi: 51 + i }) });
   };
   // Quien se la encuentra lejos del agua la ve irse al monte.
-  return [{ modelos: [['rana', 1.75]], rec: recorrido(vueltas(3, 4, uno), 150, alMonte(cual, (via) => ({ ...salta(...via), pausa: 0.12, largo: 1.9 * e }), {})), sombra: 1.2, pose: (o) => ({ salto: o.salto, calla: o.hace === 'canta' ? 1 - o.k : 1 }) }];
+  return [{ modelos: [['rana', 1.75]], rec: recorrido(vueltas(3, 4, uno), 150, alMonte(cual, L, (via) => ({ ...salta(...via), pausa: 0.12, largo: 1.9 * e }), {})), sombra: 1.2, pose: (o) => ({ salto: o.salto, calla: o.hace === 'canta' ? 1 - o.k : 1 }) }];
 }
 // ── El cusuco ──
 function cusuco(cual, L) {
@@ -168,7 +177,7 @@ function cusuco(cual, L) {
       : [nace(C.A), trota(...C.llega), escarba(1), ...medio, ...(i ? [] : [huele(P(3.4, -0.2)), trota(...C.da, P(-3, -0.9)), escarba(1.2), huele(P(-2.9, 1.3)), trota(P(-0.6, 2.2), P(3.2, 1.4))]), trota(...C.sale)];
     return guion(pasos, { ...op, vaga: pasea(cual, L, (p) => huele(p), { cuerpo: 0.7, radio: [1.8, 6], semi: 51 + i }) });
   };
-  return [{ modelos: [['cusuco', 2.9]], rec: recorrido(vueltas(4, 5, uno), 150, alMonte(cual, (via) => ({ anda: via, v: 2.4 * e }), op)), sombra: 2.1, pose: (o) => ({ anda: o.anda, zanco: o.zanco, zancada: 30, escarba: o.hace === 'escarba' ? o.k : 0, huele: o.huele ? o.k : 0 }) }];
+  return [{ modelos: [['cusuco', 2.9]], rec: recorrido(vueltas(4, 5, uno), 150, alMonte(cual, L, (via) => ({ anda: via, v: 2.4 * e }), op)), sombra: 2.1, pose: (o) => ({ anda: o.anda, zanco: o.zanco, zancada: 30, escarba: o.hace === 'escarba' ? o.k : 0, huele: o.huele ? o.k : 0 }) }];
 }
 // ── El perro y el gato, de visita ── Vienen de la plaza (mascotas.js los trae hasta el monte), y por eso tardan en asomar.
 const sentado = (o) => (o.hace === 'sienta' ? o.k : 0);
@@ -181,7 +190,7 @@ function perro(cual, L) {
     return guion([nace(C.A), LEJOS, trota(...C.llega), anda(a), huele(1), anda(b), sienta(2, 0.16, true), anda(c), huele(1), ...(i === 1 ? [] : [trota(cual === 'alto' ? P(2.9, 1.7) : P(3.4, -0.4), ...C.da, P(-3, -0.6)), anda(P(-2.6, 1.6)), sienta(1.4, 0.4)]), trota(...alReves(C.llega), C.A)],
       { ...op, vaga: pasea(cual, L, (p) => (hypot(p[0] - L[0], p[1] - L[1]) > 4.5 ? trota(p) : anda(p)), { cuerpo: 0.6, radio: [2, 8], semi: 61 + i, luego: { sienta: 'huele' } }) });
   };
-  return [{ ...deVisita('perro', 2.4), rec: recorrido(vueltas(3, 6, uno), 150, alMonte(cual, (via) => ({ anda: via, v: 3.2 * e }), op)) }];
+  return [{ ...deVisita('perro', 2.4), rec: recorrido(vueltas(3, 6, uno), 150, alMonte(cual, L, (via) => ({ anda: via, v: 3.2 * e }), op)) }];
 }
 function gato(cual, L) {
   const s = sitio(L), e = s.e, C = CAMINOS[cual], P = s.en, op = { zancada: 1.17 * e, giro: 3.2, ciclo: 180, falta: 6, tope: 9 }, anda = (...via) => ({ anda: via, v: 1.25 * e }), sienta = (para, mira1, m) => ({ para, hace: 'sienta', mira: mira1, muestra: m }), T = s.tocon();
@@ -191,7 +200,7 @@ function gato(cual, L) {
     return guion([nace(C.A), LEJOS, anda(...C.llega.slice(0, -1)), sienta(0.7), anda(C.llega.at(-1), ...(cual !== 'alto' ? [P(-2.6, 1.6)] : [P(0.9, 2)])), ...(i === 1 ? [sienta(1, 0.3), anda(a), sienta(1, -0.2)] : []), ...alTocon(3, 0.2, true), salta(P(-0.6, 1.7)), anda(a, b), sienta(1.4, -0.3), ...(i ? [] : [...alTocon(2.4, -0.2), salta(P(-0.4, 1.8))]), anda(...alReves(C.llega), C.A)],
       { ...op, vaga: pasea(cual, L, (p) => anda(p), { radio: [2, 7], semi: 71 + i }) });
   };
-  return [{ ...deVisita('gato', 1.95), rec: recorrido(vueltas(3, 7, uno), 180, alMonte(cual, (via) => ({ anda: via, v: 2.4 * e }), op)) }];
+  return [{ ...deVisita('gato', 1.95), rec: recorrido(vueltas(3, 7, uno), 180, alMonte(cual, L, (via) => ({ anda: via, v: 2.4 * e }), op)) }];
 }
 // ── La venada y su cría ──
 /** Por dónde bajan hasta delante del claro, desde su centro y en sus medidas: en el ancho, por el bosque de la ladera; en el alto, por el prado. Se vuelven por lo mismo. */
@@ -247,14 +256,34 @@ function venado(cual, L) {
     const { K } = plan(i), brinca = (p) => ({ brinca: [p], largo: 1.45 * e, alto: 0.6 * e, aire: 0.56, pausa: 0.05 });
     return guion([nace(via[0]), { fijo: 2.7, oculto: true }, camina(...via.slice(1, -2)), ...K.flatMap(([p, q], n) => [...(n ? [n % 3 ? brinca(p) : { anda: [p], v: 1.9 * e }] : []), n % 2 ? pasta(2) : otea(1), ...(q !== p ? [{ anda: [q], v: 0.9 * e }] : []), pasta(2, n === 2), { hasta: T1(n) }]), { fijo: 3.4 }, camina(...sube.slice(0, -1)), { para: 1 }], { ...op, zancada: 1.75 * e, giro: 4.4, acelera: 4.5 });
   };
-  /** Si hay que irse ya, cada quien por el camino de vuelta, al mismo paso: quien está más cerca va delante. */
-  const huye = (zancada) => (o) => { const d = (q) => hypot(q[0] - o.x, q[1] - o.z), n = sube.reduce((m, q, i) => (d(q) < d(sube[m]) ? i : m), 0); return guion([nace([o.x, o.z]), { anda: sube.slice(n + (n && n < sube.length - 1 ? 1 : 0)), v: 3 * e }], { ciclo: 0, falta: 0, zancada, giro: 5 }); };
+  /** Si hay que irse ya, los dos por el camino de vuelta. Uno sale primero y el otro espera lo justo para no alcanzarlo ni cruzársele: se prueba quién y cuánto. */
+  const vuelve = (o, zancada, espera) => {
+    const d = (q) => hypot(q[0] - o.x, q[1] - o.z), n = sube.reduce((m, q, i) => (d(q) < d(sube[m]) ? i : m), 0);
+    return guion([{ nace: [o.x, o.y, o.z], ry: o.ry }, ...(o.salto ? [{ brinca: [[o.x + sin(o.ry) * 0.3 * e, o.z + cos(o.ry) * 0.3 * e]], largo: 2, alto: 0.1, aire: 0.3 }] : []), ...(espera ? [{ fijo: espera }] : []), { anda: derecho(o, sube.slice(n)), v: 3 * e }], { ciclo: 0, falta: 0, zancada, giro: 5, rodea: esquiva(cual, L, 0.8) });
+  };
+  let huida = {};
+  const huye = (j) => (o, u, i) => {
+    const los = dos.map((q) => q.rec.guion(i).en(u, {}));
+    if (los.some((q) => q.fuera)) return vuelve(o, dos[j].zancada, 0);
+    if (huida.u !== u || huida.i !== i) {
+      let mejor = -1;
+      for (const [a, b] of [[0, 0], [0, 1.2], [1.2, 0], [0, 2], [2, 0], [0, 3], [3, 0], [0, 4.5], [4.5, 0], [0, 7], [7, 0]]) {
+        const G = los.map((q, n) => vuelve(q, dos[n].zancada, [a, b][n])), p = {}, q = {};
+        let cerca = 3 * e;
+        for (let t = 0; t < 30; t += 0.15) { G[0].en(t, p); G[1].en(t, q); if (p.fuera || q.fuera) break; cerca = Math.min(cerca, hypot(p.x - q.x, p.z - q.z)); }
+        const vale = Math.min(cerca / e, 2.4) - 0.04 * (a + b);
+        if (vale > mejor) { mejor = vale; huida = { u, i, G }; }
+      }
+    }
+    return huida.G[j];
+  };
   const pose = (o) => ({ ...o, brinca: o.salto, pasta: o.hace === 'pasta' ? o.k : 0, otea: 0 });
-  return [['venada', 4.1, 0.7, madre, 2.7, 2.7], ['cria', 2.55, 2.1, cria, 1.7, 1.75]].map(([k, mide, fase, haz, sombra, z]) => {
-    const rec = recorrido([0, 1, 2].map((i) => () => haz(i)), 240, huye(z * e));
+  const dos = [['venada', 4.1, 0.7, madre, 2.7, 2.7], ['cria', 2.55, 2.1, cria, 1.7, 1.75]].map(([k, mide, fase, haz, sombra, z], j) => {
+    const rec = recorrido([0, 1, 2].map((i) => () => haz(i)), 240, huye(j));
     // Para una foto, los dos en el mismo segundo.
-    return { modelos: [[k, mide, fase]], sombra, pose, rec: { ...rec, luce: (t, o, foto) => rec.guion(0).en(foto?.venada ?? T1(2) - 3.4 + (((t % 6) + 6) % 6) * 0.3, o) } };
+    return { zancada: z * e, modelos: [[k, mide, fase]], sombra, pose, rec: { ...rec, luce: (t, o, foto) => rec.guion(0).en(foto?.venada ?? T1(2) - 3.4 + (((t % 6) + 6) % 6) * 0.3, o) } };
   });
+  return dos;
 }
 // ── El torogoz y el tecolote, en el palo seco ──
 function torogoz(cual, L) {
@@ -329,7 +358,7 @@ function gallo() {
     const S = [[-31.8, 113.9], [-34.2, 113.4], [-36.6, 114.6]], [a, b, c] = i ? baraja(az, S) : S;
     return guion([nace(PLAZA_A), anda(...AL_BORDE), pica(1), anda(a), canta(1, 0.3), anda(b), { ...pica(1), mira: 0.7 }, canta(1.2, 0.3, true), anda(c), pica(1), canta(1, -0.2), anda(...alReves(AL_BORDE), PLAZA_A)], { ...op, vaga: enPlaza([-43.5, -22, 112.6, 115.6], (p) => ({ anda: [p], v: 1 }), { radio: [1.5, 6], semi: 81 + i, luego: { canta: 'pica' } }) });
   };
-  return [{ crece: false, modelos: [['gallo', 2.15]], rec: recorrido(vueltas(3, 8, uno), 180, () => guion([{ nace: PLAZA_A }], { ciclo: 0 })), sombra: 1.6, pose: (o) => ({ ...o, vuela: 0, zancada: 34, pica: o.hace === 'pica' ? o.k : 0, canta: o.hace === 'canta' ? o.k * quiquiriqui(o.u) : 0 }) }];
+  return [{ crece: false, modelos: [['gallo', 2.15]], rec: recorrido(vueltas(3, 8, uno), 180, huyeAlMonte(3, op)), sombra: 1.6, pose: (o) => ({ ...o, vuela: 0, zancada: 34, pica: o.hace === 'pica' ? o.k : 0, canta: o.hace === 'canta' ? o.k * quiquiriqui(o.u) : 0 }) }];
 }
 /** Saca el pecho, canta y descansa: dos veces cada seis segundos. */
 const quiquiriqui = (u) => { const v = u % 5.5; return v < 0.5 ? v * 2 : v < 2.6 ? 1 : v < 3.1 ? (3.1 - v) * 2 : 0; };
@@ -366,7 +395,7 @@ const RAMA = [-36.55, 4.56, 93.2];
 function tecolote() {
   const v = 6, techo = [-31, 5.3, 91.95], atras = [-27, 1.6, 85.8], quieto = (para, mira1, m) => ({ para, mira: mira1, rama: 1, brinca: true, muestra: m }), ida = { vuela: techo, v, por: [[-35.4, 4.9, 95.6], [-32.6, 6.6, 95]] }, vuelta = { vuela: RAMA, v, por: [[-32.2, 6.4, 95.4], [-35.2, 5.2, 96]] };
   const uno = () => guion([{ nace: atras }, { vuela: techo, v }, quieto(0.25, 0.2), vuelta, quieto(3, 0.2, true), ida, quieto(0.4, 0.1), vuelta, quieto(3, 0.3), ida, quieto(0.4, 0.4), vuelta, quieto(3, 0.1), ida, quieto(0.25, 0.2), { vuela: atras, v }], { ciclo: 900, falta: 5, giro: 3 });
-  return [{ crece: false, modelos: [['buho', 1.5, 2.2]], rec: recorrido([uno], 900, () => guion([{ nace: atras }], { ciclo: 0 })), sombra: 0, pose: (o) => o }];
+  return [{ crece: false, modelos: [['buho', 1.5, 2.2]], rec: recorrido([uno], 900, (o) => guion([{ nace: [o.x, o.y, o.z], ry: o.ry, v: o.vuela > 0.5 ? 4 : 0 }, { vuela: atras, v, por: o.z > 92.6 ? [[-32.6, 7, 94]] : undefined }], { ciclo: 0, giro: 3 })), sombra: 0, pose: (o) => o }];
 }
 
 /**

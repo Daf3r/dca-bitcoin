@@ -16,8 +16,8 @@ export const CAMBIOS = [
     items: [
       'En «Recorrer el valle» se puede pescar un minuto en la laguna y poner una canción en la rockola de la plaza.',
       'El gato amanece cada día en otro sitio. Si lo encuentras, queda en el cuaderno de campo.',
-      'En Historia hay stickers del pueblo para el chat y una foto de la plaza de cada día.',
-      'En el Modo ambiental, la cámara también graba un clip de diez segundos.',
+      'Los animales ya no se quedan en su sitio: cruzan el valle, pasean por el prado y se vuelven al monte.',
+      'En Historia hay stickers y la foto de cada día. En el Modo ambiental, un clip de diez segundos.',
     ],
   },
   {

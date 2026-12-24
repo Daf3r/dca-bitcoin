@@ -6,9 +6,12 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { momentoEn } from '../app/static/fechas-3d.js';
 import { cabeAnimal, DIARIO } from '../valle3d/fuente/guiones.js';
+import { VUELTA } from '../valle3d/fuente/laguna.js';
 import { MOMENTO } from '../valle3d/fuente/momentos.js';
 import { estorbos } from '../valle3d/fuente/paseo.js';
+import { patos } from '../valle3d/fuente/patos.js';
 import { TROPA } from '../valle3d/fuente/rutas.js';
+import { AGUA, altura } from '../valle3d/fuente/terreno.js';
 import { CLAROS } from '../valle3d/fuente/visitas.js';
 
 const DE_LA_PLAZA = ['gallo', 'garrobo', 'zanates', 'tecolote'], DE_TIERRA = ['venado', 'gallina', 'conejo', 'ardilla', 'rana', 'cusuco', 'perro', 'gato'], PASO = 0.1;
@@ -53,6 +56,26 @@ for (const [cual, lugar] of Object.entries(CLAROS)) for (const k of Object.keys(
   // La venada y su cría van juntas, y ninguna se mete en la otra.
   if (k === 'venado') for (let t = 0; t < R[0].ciclo * R[0].cuantos; t += PASO) { const [a, b] = R.map((r) => r.en(t, {})); if (!a.fuera && !b.fuera && Math.hypot(a.x - b.x, a.z - b.z) < 1.9 * e) males.push(`${cual}, la venada y su cría a ${Math.hypot(a.x - b.x, a.z - b.z).toFixed(1)} m a los ${t.toFixed(0)} s`); }
 }
+// (613) Si hay que irse a media vuelta, cada quien se va desde donde esté: sin desaparecer, sin saltos y sin pisar nada.
+for (const [cual, lugar] of Object.entries(CLAROS)) for (const k of Object.keys(TROPA)) {
+  const R = TROPA[k](cual, lugar).flatMap((t) => t.recs ?? [t.rec]), E = estorbos(cual, lugar);
+  for (let t = 5; t < R[0].ciclo * R[0].cuantos; t += R[0].ciclo / 9.3) {
+    const O = R.map((rec) => rec.en(t, {})), H = R.map((rec, i) => (O[i].fuera ? null : rec.huye({ ...O[i] }, rec.u(t), rec.cual(t)))), antes = [], quien = `${cual}, ${k}: si se va en el segundo ${t.toFixed(0)}`;
+    for (let u = 0; u < 40; u += 0.05) {
+      const P = H.map((h) => (h ? h.en(u, {}) : { fuera: true }));
+      if (!u) P.forEach((p, i) => { if (H[i] && (p.fuera || Math.hypot(p.x - O[i].x, p.y - O[i].y, p.z - O[i].z) > 0.35)) males.push(`${quien}, desaparece o da un salto`); });
+      if (P.every((p) => p.fuera)) break;
+      if (u > 35) { males.push(`${quien}, tarda demasiado`); break; }
+      P.forEach((p, i) => {
+        if (p.fuera) return;
+        if (antes[i] && Math.hypot(p.x - antes[i].x, p.y - antes[i].y, p.z - antes[i].z) > 0.65) males.push(`${quien}, da un tirón a los ${u.toFixed(1)} s`);
+        if (u > 1 && DE_TIERRA.includes(k)) E.forEach(([x, z, r], j) => { if (!(j === 0 || j === 2) && Math.hypot(p.x - x, p.z - z) - r < -0.15) males.push(`${quien}, atraviesa lo que hay en ${x.toFixed(1)}, ${z.toFixed(1)}`); });
+        antes[i] = p;
+      });
+      if (k === 'venado' && P.every((p) => !p.fuera) && Math.hypot(P[0].x - P[1].x, P[0].z - P[1].z) < 1.6 * lugar[2]) males.push(`${quien}, la venada y su cría se enciman a los ${u.toFixed(1)} s (${Math.hypot(P[0].x - P[1].x, P[0].z - P[1].z).toFixed(1)} m)`);
+    }
+  }
+}
 assert.deepEqual([...new Set(males)].slice(0, 20), []);
 
 // Los de la plaza guardan al menos un metro con el perro, que cuida la entrada (mascotas.js: PERRO).
@@ -60,6 +83,33 @@ for (const k of ['gallo', 'garrobo', 'zanates']) for (const { rec } of TROPA[k](
   rec.en(t, o);
   if (!o.fuera && o.y < 3) assert.ok(Math.hypot(o.x + 29.6, o.z - 111.4) > 2.1, `${k} se arrima al perro a los ${t.toFixed(1)} s`);
 }
+
+// (613) Los patos: por toda la laguna, sin subirse a la orilla, al muelle, a la barca ni unos a otros, y sin tirones. El pez salta lejos de ellos.
+const flota = patos(VUELTA), lugares = [], PEZ = [[33.6, 96.9], [35.4, 98.6], [32.4, 98.9], [33.4, 94.4]];
+const nadan = (f, t, libre) => { const l = []; const enVuelta = f.mueve(t, libre, AGUA, (_i, _m, x, z, g) => l.push([x, z, g])); return { l, enVuelta }; };
+const lejos = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), gira = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+let brinco = null, peorPez = 9;
+for (let t = 0, w = null; t < flota.ciclo * 4; t += PASO) {
+  const { l } = nadan(flota, t, true), de = Math.floor(t / 46), s = (t - de * 46 - 21) / 1.5;
+  for (const [i, p] of l.entries()) {
+    const quien = `${i ? `el patito ${i}` : 'la mamá pata'} a los ${t.toFixed(1)} s`, muelle = Math.hypot(Math.max(37.3 - p[0], 0, p[0] - 47.6), Math.max(94.1 - p[1], 0, p[1] - 96.7));
+    assert.ok(AGUA - altura(p[0], p[1]) > 0.3, `${quien} se sale del agua en ${p.slice(0, 2).map((v) => v.toFixed(1))}`);
+    assert.ok(muelle > 0.42, `${quien} se mete en el muelle`);
+    for (let j = 0; j < i; j++) assert.ok(lejos(p, l[j]) > 0.55, `${quien} se encima de otro`);
+    if (w) { assert.ok(lejos(p, w[i]) < 0.18, `${quien} da un tirón de ${lejos(p, w[i]).toFixed(2)} m`); assert.ok(gira(p[2], w[i][2]) < 0.2, `${quien} se da la vuelta de golpe`); }
+  }
+  if (s > 0 && s < 1) { if (brinco?.de !== de) brinco = { de, en: PEZ[flota.lejos(PEZ)] }; for (const p of l) peorPez = Math.min(peorPez, lejos(p, [brinco.en[0] + (s - 0.5) * 2.1, brinco.en[1] + (s - 0.5) * 0.5])); }
+  if (t < flota.ciclo) lugares.push(l[0]);
+  w = l;
+}
+assert.ok(peorPez > 0.6, `el pez salta a ${peorPez.toFixed(2)} m de un pato`);
+assert.ok(Math.max(...lugares.map((p) => p[0])) - Math.min(...lugares.map((p) => p[0])) > 13, 'los patos no recorren la laguna');
+// Si llegan los barquitos de papel a medio paseo, se dan prisa en volver a su vuelta.
+const aprisa = patos(VUELTA);
+let vuelven = 0;
+nadan(aprisa, 40, true);
+for (let t = 40; t < 120; t += PASO) if (!nadan(aprisa, t, false).enVuelta) vuelven = t - 40;
+assert.ok(vuelven > 5 && vuelven < 40, `los patos tardan ${vuelven.toFixed(0)} s en despejar el agua`);
 
 // Y se ven casi todos los días en que les toca: antes bastaba con que los vecinos estuvieran en lo de siempre para que no bajaran.
 const ctx = { window: {}, localStorage: { getItem: () => null }, document: { documentElement: { style: { setProperty() {} }, dataset: {}, toggleAttribute() {} }, querySelectorAll: () => [], addEventListener() {} }, addEventListener() {}, setInterval() {}, setTimeout() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) };
