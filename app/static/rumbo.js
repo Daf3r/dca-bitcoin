@@ -3,7 +3,7 @@
 // Solo se lee el libro ya ordenado. Nada de cotizaciones, red o almacenamiento.
 import { etapasHasta, hoyISO, semana, simularAportes } from './calculos-portada.js';
 
-// El orden de los lugares también sirve de índice en Llegadas.
+// Los seis de siempre. Las paradas de antes del paseo (orilla.js) los toman por turnos; los trajes del guía salen de ellos.
 export const lugares = [
   ['faro','Faro del lago'], ['molino','Molino del río'],
   ['tren','Paso del pinar'], ['cristal','Jardín de cristal'],
@@ -23,12 +23,15 @@ function siguienteHito(saldo) {
   return hitos[a] ?? TOPE_SATS;
 }
 const VENTANA = 26;
+// (516) El paseo de la orilla empieza en la última parada corriente de antes de este día. Una fecha fija: así el número de una
+// parada, que dice su lugar, no cambia con las compras que vengan.
+const PASEO = '2026-12-12';
 const bosque = [0,10_000,25_000,50_000,75_000,100_000];
 function primeras(saldo) {
   if (!saldo || saldo>=bosque[bosque.length-1]) return [];
   const i=bosque.findIndex(n=>n>saldo);
   return bosque.slice(i,i+3).map((m,j)=>({
-    desde:bosque[i+j-1],m,orden:i+j-1,permanente:m===100_000,
+    desde:bosque[i+j-1],m,orden:i+j-1,etapas:0,permanente:m===100_000,
   }));
 }
 const mediana = (valores) => {
@@ -95,12 +98,15 @@ function escala(desde,porSemana,hito=siguienteHito(desde)) {
   return Math.min(hito,Math.max(desde+1,Math.round((desde+paso)/unidad)*unidad));
 }
 
-function siguientes(desde,porSemana,orden) {
+/** `orden` cuenta todas las paradas; `etapas`, cuántas de las anteriores eran etapas de la montaña. */
+function siguientes(desde,porSemana,{orden,etapas}) {
   const paradas = [];
   while (paradas.length < 3 && desde < TOPE_SATS) {
     const hito = siguienteHito(desde);
     const m = escala(desde,porSemana,hito);
-    paradas.push({desde,m,orden:orden++,permanente:m===hito && m!==TOPE_SATS});
+    const permanente=m===hito && m!==TOPE_SATS;
+    paradas.push({desde,m,orden:orden++,etapas,permanente});
+    if (permanente) etapas++;
     desde=m;
   }
   return paradas;
@@ -114,15 +120,14 @@ function siguientes(desde,porSemana,orden) {
  */
 export function rumboDelLibro(libro,hoy=hoyISO()) {
   const filas=[];
-  let paradas=[], ultima=null, maximo=0, orden=0, huboRitmo=false;
-  // Una postal por lugar. Solo las alturas alcanzadas por primera vez
-  // dejan recuerdo. Las etapas históricas conservan su propio registro.
-  const album = new Map();
+  let paradas=[], maximo=0, sigue={orden:0,etapas:0}, huboRitmo=false;
+  // Solo las alturas alcanzadas por primera vez dejan recuerdo.
+  // Las etapas históricas conservan su propio registro.
+  const pasadas=[];
+  const trasDe=p=>({orden:p.orden+1,etapas:p.etapas+(p.permanente?1:0)});
   const recordar=(p,fecha)=>{
-    ultima={...p,fecha};
-    const lugar=p.orden%lugares.length;
-    album.delete(lugar);
-    album.set(lugar,ultima);
+    pasadas.push({...p,fecha});
+    sigue=trasDe(p);
   };
   let previa='', s=0, anterior=null, aprendiendo=0, retomado=false;
   const actual=semana(hoy);
@@ -151,10 +156,7 @@ export function rumboDelLibro(libro,hoy=hoyISO()) {
     // entrada. Solo recordar la última de las que estaban a la vista.
     if (!huboRitmo) {
       const primera=primeras(saldo-c.sats).filter(p=>p.m<=saldo && p.m>maximo).at(-1);
-      if (primera) {
-        recordar(primera,c.fecha);
-        orden=primera.orden+1;
-      }
+      if (primera) recordar(primera,c.fecha);
     }
     let base=saldo, llegada=false;
     // Una extra puede cruzar las tres paradas a la vez. La siguiente
@@ -162,10 +164,7 @@ export function rumboDelLibro(libro,hoy=hoyISO()) {
     for (const p of paradas) {
       if (saldo<p.m) break;
       llegada=true;
-      if (p.m>maximo) {
-        orden=p.orden+1;
-        recordar(p,c.fecha);
-      }
+      if (p.m>maximo) recordar(p,c.fecha);
       base=p.m;
     }
     maximo=Math.max(maximo,saldo);
@@ -197,10 +196,10 @@ export function rumboDelLibro(libro,hoy=hoyISO()) {
     }
     aprendiendo=0;
     if (base<saldo && escala(base,ritmo.porSemana)<=saldo) base=saldo;
-    paradas=siguientes(base,ritmo.porSemana,orden);
+    paradas=siguientes(base,ritmo.porSemana,sigue);
     // Si se aprende a pocos pasos de la primera señal, no alejarla.
     if (inicial && inicial.m>saldo && inicial.m<paradas[0]?.m) {
-      paradas=[inicial,...siguientes(inicial.m,ritmo.porSemana,inicial.orden+1).slice(0,2)];
+      paradas=[inicial,...siguientes(inicial.m,ritmo.porSemana,trasDe(inicial)).slice(0,2)];
     }
   }
   recortar(filas,actual);
@@ -209,10 +208,20 @@ export function rumboDelLibro(libro,hoy=hoyISO()) {
   // diferente del libro. Tampoco se extrapolan fechas futuras.
   const cierre=libro.items.at(-1);
   if ((cierre && cierre.fecha>hoy) || (cierre?.satsAcum??0)!==libro.sats) {
-    return {paradas:[],visitas:[],ultima:null,ritmo:null,motivo:'historial'};
+    return {paradas:[],pasadas:[],ultima:null,ritmo:null,motivo:'historial'};
   }
   if (!huboRitmo) paradas=primeras(libro.sats);
-  return { ...lectura,paradas,ultima,visitas:[...album.values()] };
+  return { ...lectura,...enTurnos(pasadas,paradas) };
+}
+
+/** (516) A cada parada, su `turno` en el paseo: cuántas corrientes van desde donde empieza. Las etapas no lo gastan, y las de antes
+ * del paseo no lo tienen. */
+function enTurnos(pasadas,paradas) {
+  const inicio=pasadas.filter(p=>!p.permanente && p.fecha<PASEO).at(-1);
+  const de=inicio ? inicio.orden-inicio.etapas : 0;
+  const poner=({etapas,...p})=>({...p,turno:inicio && p.orden<inicio.orden ? null : p.orden-etapas-de});
+  const antes=pasadas.map(poner);
+  return {pasadas:antes,ultima:antes.at(-1)??null,paradas:paradas.map(poner)};
 }
 
 // 261 · Una sola estampa para el punto más alto recién estrenado.

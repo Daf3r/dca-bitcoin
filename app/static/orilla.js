@@ -1,0 +1,70 @@
+// (516) «La orilla»: las paradas son un paseo junto al lago. Aquí, del libro a los metros y al lugar: cuentas puras, sin DOM.
+// El número de la parada dice el lugar, y es el mismo en todos los aparatos. No se guarda nada.
+import { etapasHasta } from './calculos-portada.js';
+import { lugares } from './rumbo.js';
+
+/** Lo que mide una parada corriente y una etapa, en metros del valle. */
+export const PARADA = 18, HITO = 36;
+
+/** Las seis regiones, en su orden, con sus seis lugares: uno de cada clase y nunca dos de la misma seguidos. Los identificadores de los seis
+ * de siempre no cambian (`tren` es el pinar; `cabina`, el teleférico): de ellos salen sus fotos y sus trajes. */
+export const REGIONES = [
+  { id: 'lago', nombre: 'El lago', lugares: [['faro', 'Faro del lago', 'descanso'], ['molino', 'Molino del río', 'oficio'], ['embarcadero', 'El embarcadero', 'viaje'], ['garzas', 'La isla de las garzas', 'animales'], ['vado', 'El vado', 'cruce'], ['ninfas', 'Las ninfas', 'naturaleza']] },
+  { id: 'bosque', nombre: 'El bosque', lugares: [['tren', 'Paso del pinar', 'viaje'], ['ceiba', 'La ceiba vieja', 'naturaleza'], ['apiario', 'El apiario', 'animales'], ['aserradero', 'El aserradero', 'oficio'], ['tronco', 'El tronco caído', 'cruce'], ['casa', 'La casa del árbol', 'descanso']] },
+  { id: 'cafetal', nombre: 'El cafetal', lugares: [['beneficio', 'El beneficio de café', 'oficio'], ['cabina', 'Teleférico', 'viaje'], ['maquilishuat', 'El maquilishuat', 'naturaleza'], ['hamacas', 'Las hamacas', 'descanso'], ['torogoces', 'El paredón de los torogoces', 'animales'], ['bugambilias', 'El túnel de bugambilias', 'cruce']] },
+  { id: 'talleres', nombre: 'Los talleres', lugares: [['horno', 'El horno de barro', 'oficio'], ['anil', 'El paso de añil', 'cruce'], ['cristal', 'Jardín de cristal', 'naturaleza'], ['palomar', 'El palomar', 'animales'], ['bus', 'La parada del bus', 'viaje'], ['pupuseria', 'La pupusería', 'descanso']] },
+  { id: 'canon', nombre: 'El cañón', lugares: [['puente', 'El puente colgante', 'cruce'], ['termales', 'Las termales', 'descanso'], ['iguanas', 'Las iguanas al sol', 'animales'], ['salinas', 'Las salinas', 'oficio'], ['garrucha', 'La garrucha', 'viaje'], ['salto', 'El salto', 'naturaleza']] },
+  { id: 'cerro', nombre: 'El cerro del viento', lugares: [['globo', 'El globo', 'viaje'], ['rebano', 'El rebaño', 'animales'], ['girasoles', 'El girasolar', 'naturaleza'], ['nido', 'Nido de nubes', 'descanso'], ['piscuchas', 'El taller de piscuchas', 'oficio'], ['escalera', 'La escalera de nubes', 'cruce']] },
+];
+/** Las etapas que tienen su propio hito. Las demás se turnan los dos del lago. */
+const HITOS = {
+  4e6: ['arco', 'El arco de las campanas'], 4.5e6: ['escalinata', 'La gran escalinata'], 5e6: ['observatorio', 'El observatorio'], 6e6: ['acueducto', 'El acueducto'],
+  7e6: ['anfiteatro', 'El anfiteatro'], 8e6: ['vapor', 'El barco de vapor'], 9e6: ['reloj', 'El reloj de sol'], 1e7: ['cumbre', 'La cumbre'],
+};
+/** Los que ya se hicieron. De los demás se enseña el prado con su letrero hasta que llegue su región. */
+const HECHOS = new Set(['faro', 'molino', 'embarcadero', 'garzas', 'vado', 'ninfas', 'arco', 'escalinata']);
+const TODOS = REGIONES.flatMap((r) => r.lugares.map(([id, nombre, clase]) => ({ id, nombre, clase, region: r.id })));
+
+/** El lugar de una parada (`rumbo.js`). Las de antes del paseo, sin `turno`, conservan el suyo: uno de los seis de siempre.
+ * @param {{ m?: number, orden: number, turno?: number|null, permanente?: boolean }} p
+ * @returns {{ id: string, nombre: string, clase?: string, region?: string }} */
+export function lugarDeParada(p) {
+  if (p.turno == null) return deSiempre(p);
+  if (!p.permanente) return TODOS[p.turno % TODOS.length];
+  // Una etapa no gasta turno: queda en la región de la parada que acaba de pasar.
+  const [id, nombre] = HITOS[p.m] ?? HITOS[etapasHasta(p.m).length % 2 ? 4e6 : 4.5e6];
+  return { id, nombre, clase: 'hito', region: TODOS[Math.max(0, p.turno - 1) % TODOS.length].region };
+}
+function deSiempre(p) {
+  const [id, nombre] = lugares[p.orden % lugares.length];
+  return { id, nombre };
+}
+export const estaHecho = (id) => HECHOS.has(id);
+
+/** Si ya se llegó a ese lugar alguna vez. La parada donde arranca el paseo cuenta también por el lugar que tenía antes: su traje no se pierde. */
+export const visitado = (ruta, id) => ruta.pasadas.some((p) => lugarDeParada(p).id === id || (p.turno === 0 && deSiempre(p).id === id));
+/** La última llegada a cada lugar, de la más antigua a la más reciente. */
+export function album(ruta) {
+  const de = new Map();
+  for (const p of ruta.pasadas) { const { id } = lugarDeParada(p); de.delete(id); de.set(id, p); }
+  return [...de.values()];
+}
+
+/** Los lugares del paseo, de izquierda a derecha: los que ya se pasaron, con su fecha, y los tres que vienen. `x`: a cuántos metros del
+ * primero está su centro, que es donde se llega. */
+export function paseo(ruta) {
+  let x = 0, antes = 0;
+  return [...ruta.pasadas.filter((p) => p.turno != null), ...ruta.paradas].map((p, i) => {
+    const ancho = p.permanente ? HITO : PARADA;
+    if (i) x += (antes + ancho) / 2;
+    antes = ancho;
+    return { ...p, ...lugarDeParada(p), ancho, x };
+  });
+}
+/** En qué metro del paseo va un saldo: la fracción andada entre un lugar y el siguiente. @param {ReturnType<typeof paseo>} lista @param {number} sats */
+export function metros(lista, sats) {
+  const i = lista.findIndex((p) => p.m > sats);
+  if (i < 0) return lista.at(-1)?.x ?? 0;
+  const p = lista[i], de = lista[i - 1]?.x ?? p.x - p.ancho;
+  return de + (p.x - de) * Math.max(0, Math.min(1, (sats - p.desde) / (p.m - p.desde)));
+}

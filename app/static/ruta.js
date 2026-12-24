@@ -1,6 +1,7 @@
 // El mapa solo consulta el libro. Un ensayo vive en el diálogo y se
 // descarta al cerrarlo. Escribir una carta usa el flujo habitual de sellado.
-import { compararAportes, lugares, plazoCercano } from './rumbo.js';
+import { compararAportes, plazoCercano } from './rumbo.js';
+import { album } from './orilla.js';
 import { $, R, S, esAdmin, rutaCercana } from './estado.js';
 import { avanceEnTexto, distanciaMeta, entero, etapasFuturas, fechaHablada, fechaLarga, haceCuanto, primerasLlegadas, rangoEtapa, textoMeta, usd } from './lib.js';
 import { fotoParada, lugarDeParada, tramoVivo } from './arte-paradas.js';
@@ -351,7 +352,7 @@ function actualizarLlegadas() {
   if (movimientos === R.items) return;
   movimientos = R.items;
   const dias = primerasLlegadas(R.items);
-  const sellos = rutaCercana().visitas;
+  const sellos = album(rutaCercana());
   const marca = JSON.stringify([dias,sellos]);
   if (marca === registro) return;
   registro = marca;
@@ -380,7 +381,7 @@ $('ru-lugares').addEventListener('click',()=>elegirSerie(true));
 function cargarRecuerdos() {
   $('ru-cotas').setAttribute('aria-pressed',String(!enLugares));
   $('ru-lugares').setAttribute('aria-pressed',String(enLugares));
-  $('ru-lugares').textContent=`Lugares · ${visitas.length} de ${lugares.length}`;
+  $('ru-lugares').textContent=`Lugares · ${visitas.length}`;
   $('ru-coleccion').textContent=enLugares ? 'Última llegada a cada lugar' : 'Primeras llegadas';
   huellas.toggleAttribute('data-sellos',enLugares);
   huellas.replaceChildren(...jornadas.map((dia, i) => {

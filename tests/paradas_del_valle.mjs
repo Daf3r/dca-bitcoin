@@ -138,9 +138,9 @@ async function anotar(p) {
   await p.click('#guardar');
   await p.waitForSelector('#hito-cel.hito-parada:not([hidden])',{timeout:8000});
   assert.deepEqual(post,[100000]);
-  assert.equal(await p.textContent('#hc-k'),'Jardín de cristal');
+  assert.equal(await p.textContent('#hc-k'),'Molino del río');
   assert.equal(await p.textContent('#hc-txt'),'3.15M sats');
-  assert.equal(await p.locator('#hc-lacre .pa-cristal').count(),1);
+  assert.equal(await p.locator('#hc-lacre .pa-molino').count(),1);
   assert.equal(await p.textContent('#t-meta'),'3.3M sats');
   const lectura=await p.evaluate(async()=>(await fetch('/api/compras')).json());
   assert.deepEqual(lectura.map(c=>c.sats),[...compras.map(c=>c.sats),...post],'el refresco conserva el movimiento local');
@@ -161,7 +161,7 @@ async function senal(p) {
     return null;
   });
   assert.equal(problema,null);
-  assert.match(await b.getAttribute('aria-label'),/Jardín de cristal/);
+  assert.match(await b.getAttribute('aria-label'),/Molino del río/);
   assert.match(await b.innerText(),/3\.15M/);
   await b.click();
   assert.equal(await p.inputValue('#ru-destino'),'3150000');
@@ -180,7 +180,7 @@ async function sendero(p,lector) {
   assert.deepEqual(await actual(),['3.15M sats','37%','Desde 3,000,000 sats','97%']);
   if(!lector)assert.match(await p.innerText('#prox'),/94,393 sats para 3.15M/);
   assert.match(await p.innerText('#t-ritmo'),/2 semanas/);
-  assert.match(await p.innerText('#t-pasos-t'),/Jardín de cristal/);
+  assert.match(await p.innerText('#t-pasos-t'),/Molino del río/);
   // (502) La parada va en la foto grande del sendero, con su medallón, y las dos que siguen llevan su miniatura.
   assert.ok(await p.locator('#t-montana .ru-medallon').evaluate(n=>/navidad/.test(getComputedStyle(n).backgroundImage)),'la parada tiene sus luces');
   assert.equal(await p.locator('#t-paradas .ru-lugar').count(),2);

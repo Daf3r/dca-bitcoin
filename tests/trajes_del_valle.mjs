@@ -6,8 +6,10 @@ import { CAJA_TU, osoTu } from '../app/static/arte-osos.js';
 import { trajeDeRuta } from '../app/static/arte-paradas.js';
 import { resumen } from '../app/static/lib.js';
 import { lugares, rumboDelLibro } from '../app/static/rumbo.js';
+import { lugarDeParada, visitado } from '../app/static/orilla.js';
 
-const dia = i=>new Date(Date.UTC(2026,0,5+7*i)).toISOString().slice(0,10);
+// En enero de 2027 ya hay paseo (516): cada parada toma el lugar de su número.
+const dia = i=>new Date(Date.UTC(2027,0,4+7*i)).toISOString().slice(0,10);
 const mov = (i,sats,tipo='compra')=>({id:i+1,tipo,sats,monto:sats/2000,precio:50000,fecha:dia(i)});
 const ruta = xs=>rumboDelLibro(resumen(xs,50000,dia(xs.length)),dia(xs.length));
 assert.equal(trajeDeRuta(ruta([])),'senda');
@@ -19,13 +21,15 @@ inicio.push(mov(2,5000,'venta'));
 assert.equal(trajeDeRuta(ruta(inicio)),'faro','una salida no le quita la gorra');
 const marcha=[];
 const visto=new Set();
-for(let i=0;i<38;i++) {
+let puesto='senda';
+for(let i=0;i<90;i++) {
   marcha.push(mov(i,20000));
   const r=ruta(marcha);
   if (!r.ultima) continue;
-  const lugar=lugares[r.ultima.orden%lugares.length][0];
-  assert.equal(trajeDeRuta(r),lugar);
-  visto.add(lugar);
+  const lugar=lugarDeParada(r.ultima).id;
+  if (lugares.some(([l])=>l===lugar)) { puesto=lugar; visto.add(lugar); }
+  assert.equal(trajeDeRuta(r),puesto,'en un lugar sin traje propio sigue con el del anterior');
+  assert.ok(visitado(r,puesto));
 }
 assert.equal(visto.size,lugares.length);
 assert.doesNotMatch(osoTu(),/data-traje|oso-ribete/,'el eco y las películas conservan su silueta');

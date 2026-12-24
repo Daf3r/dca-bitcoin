@@ -3,16 +3,19 @@
 // en el dibujo, que se comparte entre el sendero y el mapa.
 import { entero, textoMeta } from './lib.js';
 import { lugares } from './rumbo.js';
+import { lugarDeParada } from './orilla.js';
 import { foto } from './foto.js';
 
-export function lugarDeParada(p) {
-  const [id,nombre]=lugares[p.orden%lugares.length];
-  return {id,nombre};
-}
+export { lugarDeParada };
 
 // Las visitas son las únicas que visten al guía. El cartel indica el futuro.
+// (516) Si el último lugar no tiene traje propio, sigue con el del anterior.
 export function trajeDeRuta(ruta) {
-  return ruta.ultima ? lugarDeParada(ruta.ultima).id : 'senda';
+  for (let i=ruta.pasadas.length-1;i>=0;i--) {
+    const {id}=lugarDeParada(ruta.pasadas[i]);
+    if (lugares.some(([l])=>l===id)) return id;
+  }
+  return 'senda';
 }
 
 // (455) Cada lugar, en 3D. Las seis fotos salen de una sola franja (valle3d/fuente/lugares.js): tres seguidas encajan una con otra.

@@ -4,6 +4,7 @@ import { $, rutaCercana } from './estado.js';
 import { patronDeTraje } from './arte-osos.js';
 import { lugarDeParada, trajeDeRuta } from './arte-paradas.js';
 import { lugares } from './rumbo.js';
+import { visitado as yaVisitado } from './orilla.js';
 import { abrirRuta } from './ruta.js';
 import { abrirLente } from './movimiento.js';
 import { companero, fijarCompanero, tresD } from './tresd.js';
@@ -14,7 +15,7 @@ const prendas={
 };
 const catalogo=[['senda','El sendero'],...lugares];
 const lugar=id=>catalogo.find(([t])=>t===id)[1];
-const disponible=(ruta,id)=>id==='senda' || ruta.visitas.some(p=>lugarDeParada(p).id===id);
+const disponible=(ruta,id)=>id==='senda' || yaVisitado(ruta,id);
 const ventana=$('d-equipo'), perchas=$('eq-perchas'), retrato=$('eq-retrato');
 let eleccion=null, prueba='';
 
