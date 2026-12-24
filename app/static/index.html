@@ -1002,13 +1002,7 @@
               <span id="bl-adelanto" hidden>Hora adelantada</span>
             </div>
             <div class="bl-talon">
-              <svg viewBox="0 0 58 40" aria-hidden="true">
-                <circle cx="29" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2"/>
-                <circle cx="29" cy="20" r="15" fill="none" stroke="currentColor" stroke-dasharray="1 2"/>
-                <path fill="currentColor" d="M1 14h15v2H1zm3 5h10v2H4zm2 5h9v2H6zm36-10h15v2H42zm2 5h10v2H44zm-1 5h9v2h-9zM14 28l10-12 3 4 6-10 11 18Z"/>
-                <path fill="#ffedc5" d="m30 18 3-6 4 7-3-2-1 2Zm-9 4 3-4 2 3-2-1Z"/>
-                <circle cx="23" cy="12" r="2.4" fill="#ac4b18"/>
-              </svg>
+              <i class="re-objeto" data-objeto="sello" aria-hidden="true"></i>
               <b id="bl-cuenta"></b>
             </div>
           </div>
@@ -1025,14 +1019,7 @@
           <p class="sr" id="red-escala"></p>
           <details id="red-calculo">
             <summary>
-              <svg viewBox="0 0 34 34" aria-hidden="true" focusable="false">
-                <rect x="5" y="3" width="24" height="30" rx="5" fill="#ae633b"/>
-                <rect x="5" y="1" width="24" height="29" rx="5" fill="#ffbf5c"/>
-                <rect x="8" y="4" width="18" height="7" rx="2" fill="#103447"/>
-                <path fill="none" stroke="#c1e5d6" stroke-width="2" d="M13 7h2m2 0h2m2 0h2"/>
-                <path stroke="#924c34" stroke-width="4" stroke-linecap="round" d="M11 16h0m6 0h0m6 0h0M11 23h0m6 0h0"/>
-                <path stroke="#fff2c6" stroke-width="4" stroke-linecap="round" d="M23 22v3"/>
-              </svg>
+              <i class="re-objeto" data-objeto="calculadora" aria-hidden="true"></i>
               <span>Calcular en sats</span>
             </summary>
             <div class="re-calcula">
@@ -1059,26 +1046,14 @@
     </div>
     <details id="red-ciclos">
       <summary>
-        <svg class="red-insignia" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-          <circle cx="18" cy="19" r="15.5" fill="#ae5b2d"/>
-          <circle cx="18" cy="17" r="14.5" fill="#f9b349" stroke="#ffe18a" stroke-width="2"/>
-          <circle cx="18" cy="17" r="11.5" stroke="#ca7838" fill="none" stroke-dasharray="1.3 1.8"/>
-          <g transform="rotate(13 18 17)" stroke="#663118" stroke-width="2.4" fill="none">
-            <path d="M12 11h8a3 3 0 0 1 0 6h-5 6a3 3 0 0 1 0 6h-9m3-12v12M16 8v3m4-3v3m-4 12v3m4-3v3"/>
-          </g>
-        </svg>
+        <i class="red-insignia re-objeto" data-objeto="moneda" aria-hidden="true"></i>
         <span>Emisión y próximas fechas</span>
       </summary>
       <div class="red-mapa">
         <div class="red-emi" id="red-emi" role="group" aria-label="La emisión">
           <div class="red-arco">
             <svg viewBox="0 0 200 112" aria-hidden="true" focusable="false">
-              <g id="red-fondo">
-                <circle fill="#ffd785" cx="94" cy="52" r="12"/>
-                <path fill="#568894" d="m30 97 32-38 13 15 16-10 24 15 19-24 37 42Z"/>
-                <path fill="#ffedae" d="m52 71 10-12 11 13-10-4zm70-1 12-15 12 14-11-4z"/>
-                <path fill="#21465e" d="m30 97 44-12 22 5 42-12 33 19Z"/>
-              </g>
+              <g id="red-fondo"></g>
               <path class="ra-pista" d="M16 100A84 84 0 0 1 184 100" pathLength="100"/>
               <path class="ra-va" id="red-e-i" d="M16 100A84 84 0 0 1 184 100" pathLength="100" stroke-dasharray="0 100"/>
               <path class="ra-era" id="red-e-a" d="M16 100A84 84 0 0 1 184 100" pathLength="100" stroke-dasharray="0 100"/>
@@ -2143,7 +2118,7 @@
 <!-- (442) El precio: su camino por periodos, frente a tu costo, y un cambio de dólares a sats (precio.js, al abrirlo). -->
 <dialog id="d-precio" aria-labelledby="dpr-t">
   <div class="dpr-cab">
-    <svg class="dpr-moneda" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#cot-moneda"/></svg>
+    <i class="dpr-moneda re-objeto" data-objeto="moneda" aria-hidden="true"></i>
     <div>
       <h2 id="dpr-t">1 BTC</h2>
       <p class="dpr-v" id="dpr-v">—</p>

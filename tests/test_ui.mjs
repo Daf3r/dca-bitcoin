@@ -13330,6 +13330,8 @@ try {
       const dato = () => p.textContent('#ob-dato');
       const cambiar = async (id, valor) => { await p.fill(id, valor); await p.dispatchEvent(id, 'change'); };
       ok(await p.locator('#ob-curva svg .ob-marca').isVisible(), '85 · curva de acumulación y guía');
+      eq(await p.evaluate(() => [document.querySelectorAll('#ob-lente svg').length, ...['.ob-cielo', '.ob-astro', '.ob-mira', '#ob-tendencia'].map((q) => getComputedStyle(document.querySelector(q)).backgroundImage.match(/([a-z-]+)\.webp/)?.[1])]),
+        [0, 'foto-red-cielo', 'red-astronomo', 'red-mira', 'foto-red-lago'], '497 · la cabecera y la curva van sobre fotos del valle');
       const saldo = await dato();
       const ultimo = await p.evaluate(async () => {
         const { fechaLarga } = await import(document.querySelector('link[href^="/lib.js"]').href);
@@ -13774,6 +13776,7 @@ try {
         await p.click('#precio-abrir'); await listo(p); await p.waitForTimeout(700);
         const v = await p.evaluate(() => { const d = document.getElementById('d-precio'), c = d.getBoundingClientRect(); return { precio: document.getElementById('dpr-v').textContent, dentro: c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight, rebosa: d.scrollWidth > d.clientWidth, costo: document.getElementById('dpr-tu-k').textContent, estilos: d.querySelectorAll('svg [style]').length, chicos: [...d.querySelectorAll('button, input')].filter((x) => x.checkVisibility() && x.getBoundingClientRect().height < 47.5).length }; });
         ok(v.precio === await p.textContent('#precio') && v.dentro && !v.rebosa && !v.chicos && v.costo === (cuenta === LECTOR ? 'Costo promedio del libro' : 'Tu costo promedio'), `442 a ${w} px, cabe, dice el precio en vivo y el costo con su voz (${JSON.stringify(v)})`);
+        ok(await p.evaluate(() => /foto-llano-(dia|noche)\.webp/.test(getComputedStyle(document.getElementById('dpr-graf')).backgroundImage) && !document.querySelector('.dpr-lejos')), `497 a ${w} px, la línea del precio va sobre el valle`);
         // Los periodos cambian la línea y la frase; «Todo» solo con más de un año de cierres.
         const linea = () => p.evaluate(() => [document.querySelector('.dpr-linea').getAttribute('d').split('L').length, document.getElementById('dpr-cambio').textContent]);
         const mes = await linea();

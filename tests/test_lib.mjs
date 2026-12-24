@@ -2321,13 +2321,18 @@ ok(iluminacionLunar(0) === 0 && Math.abs(iluminacionLunar(0.5) - 1) < 1e-9 && Ma
   }
   delete globalThis.document;
   // (459) Los que no son sueltos: viven dentro de un dibujo (valle3d/red.json).
-  for (const [modulo, nombres] of Object.entries({ 'arte-red.js': ['telescopio'], 'styles.css': ['carga'], 'arte-observatorio.js': ['astronomo'], 'arte-osos-poses.js': ['viajero', 'llega'] })) {
+  for (const [modulo, nombres] of Object.entries({ 'styles.css': ['carga'], 'arte-osos-poses.js': ['viajero', 'llega'] })) {
     const codigo = fs.readFileSync(new URL(`../app/static/${modulo}`, import.meta.url), 'utf8');
     for (const n of nombres) { usados.add(`oso-${n}.webp`); ok(codigo.includes(n) && medida(`oso-${n}.webp`)[2] < 40_000, `ositos: ${n}, en ${modulo}`); }
   }
   const hay = fs.readdirSync(new URL('../app/static/', import.meta.url)).filter((f) => /^oso-.*\.webp$/.test(f));
   ok(hay.length === usados.size && hay.every((f) => usados.has(f)), `ositos: cada retrato se usa y ninguno falta (${hay.length})`);
   ok(osito('no-existe') === '', 'ositos: un nombre que no existe no dibuja nada');
+  // (497) Las fotos de «Pulso de la red» y del Observatorio (valle3d/fotos-red.py): cada una se usa y ninguna pesa de más.
+  const usos = ['arte-red.js', 'styles.css'].map((f) => fs.readFileSync(new URL(`../app/static/${f}`, import.meta.url), 'utf8')).join('');
+  const deRed = fs.readdirSync(new URL('../app/static/', import.meta.url)).filter((f) => /^(foto-)?red-.*\.webp$/.test(f));
+  ok(deRed.length === 18 && deRed.every((f) => usos.includes(`"${f}"`) || usos.includes(`'${f.slice(0, -5)}'`)), `red: cada foto se usa (${deRed.length})`);
+  ok(deRed.every((f) => fs.statSync(new URL(`../app/static/${f}`, import.meta.url)).size <= (f.startsWith('foto-') ? 62_000 : 35_000)), 'red: ninguna foto pesa de más');
   ok(/ x="70" y="0" width="60" height="90"/.test(osito('lee', { tam: 90, pie: [100, 90] })), 'ositos: con `pie`, el osito se para en ese punto del dibujo');
 
   const P = await import('../app/static/arte-osos-poses.js');

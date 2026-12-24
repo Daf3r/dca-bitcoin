@@ -48,7 +48,6 @@ function dibujar(entra) {
   graf.querySelector('svg')?.remove();
   graf.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${W} ${ALTO}" aria-hidden="true" focusable="false">
     <defs><linearGradient id="dpr-luz" x2="0" y2="1"><stop class="dpr-l1"/><stop class="dpr-l2" offset="1"/></linearGradient></defs>
-    <path class="dpr-lejos" d="M0 ${ALTO}V${n1(ALTO * 0.62)}L${n1(W * 0.13)} ${n1(ALTO * 0.47)} ${n1(W * 0.22)} ${n1(ALTO * 0.58)} ${n1(W * 0.38)} ${n1(ALTO * 0.36)} ${n1(W * 0.53)} ${n1(ALTO * 0.6)} ${n1(W * 0.66)} ${n1(ALTO * 0.45)} ${n1(W * 0.84)} ${n1(ALTO * 0.64)} ${W} ${n1(ALTO * 0.5)}V${ALTO}Z"/>
     <g class="dpr-sube"><path class="dpr-area" fill="url(#dpr-luz)" d="M0 ${ALTO}V${n1(sitio[0][1])}L${d.slice(1)}H${W}V${ALTO}Z"/><path class="dpr-linea" d="${d}"/></g>
     ${conCosto ? `<path class="dpr-costo" d="M6 ${n1(yc)}H${W - 6}"/>` : ''}
     ${compras.length <= 80 ? `<g class="dpr-compras">${compras.map((c) => { const [cx, cy] = sitio[dia.get(c.fecha)]; return `<circle cx="${n1(cx)}" cy="${n1(cy)}" r="${compras.length > 12 ? 2.3 : 4.6}"/>`; }).join('')}</g>` : ''}

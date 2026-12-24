@@ -6344,9 +6344,9 @@ html[data-contraste="alto"][data-tema="claro"] { --bronce-txt: #5a3c08; }
    punto late despacio solo con «todos» (una animación de opacidad y escala, pequeña); con menos efectos, quieto. */
 .rh-latido { overflow: visible; }
 .rh-latido path { fill: none; stroke: var(--bronce); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0.85; }
-.rh-vivo { fill: var(--bronce-luz); stroke: var(--bronce-sombra); stroke-width: 1; transform-box: fill-box; transform-origin: center; }
+.rh-vivo { transform-box: fill-box; transform-origin: center; }
 html[data-efectos="todos"] .rh-vivo { animation: red-late 2.4s ease-in-out infinite; }
-@keyframes red-late { 0%, 100% { transform: scale(1); opacity: 1; } 12% { transform: scale(1.7); opacity: 0.55; } 30% { transform: scale(1); opacity: 1; } }
+@keyframes red-late { 0%, 100% { transform: scale(1); opacity: 1; } 12% { transform: scale(1.25); opacity: 0.55; } 30% { transform: scale(1); opacity: 1; } }
 .red-emi-pie { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; font-size: 0.875rem; color: var(--txt2); }
 .red-emi-pie span:first-child { font-weight: 600; color: var(--txt); }
 .red-emi-nota { margin-top: 6px; color: var(--txt3); font-size: 0.8125rem; line-height: 1.35; }
@@ -6584,10 +6584,10 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 #red[data-luz=dia] .re-luna, #red[data-luz=ocre] .re-luna, #red[data-luz=noche] .re-sol { display:none; }
 .re-sol { fill:#fffbe6; }
 #red[data-luz=ocre] .re-sol { fill:#ffd98c; }
-#re-fase .astro, #pu-fase .astro { fill:#fff4d9; }
-#re-fase .luna-sombra, #pu-fase .luna-sombra { fill:#aac6ff; opacity:.23; }
-#re-fase .luna-mares, #pu-fase .luna-mares { fill:#2e4c76; opacity:.22; }
-#re-fase .luna-limbo, #pu-fase .luna-limbo { stroke:#2e4c76; }
+#pu-fase .astro { fill:#fff4d9; }
+#pu-fase .luna-sombra { fill:#aac6ff; opacity:.23; }
+#pu-fase .luna-mares { fill:#2e4c76; opacity:.22; }
+#pu-fase .luna-limbo { stroke:#2e4c76; }
 #red .rr-pista { stroke:var(--aro-pista); }
 #red .rr-onda { stroke:var(--bronce); }
 #red .red-heroe-t { position:relative; width:fit-content; max-width:calc(100% - clamp(62px,21cqi,84px) - 18px); padding:12px 0 calc(6.1 * var(--m) + 6px) 14px; }
@@ -6604,9 +6604,6 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 #red-n::after { content:""; display:inline-block; border:solid var(--naranja-txt); border-width:0 2px 2px 0; transform:rotate(45deg); width:6px; height:6px; margin:0 2px 3px 8px; }
 #red-ultima[open] #red-n::after { transform:rotate(225deg); margin-bottom:0; }
 #red-ultima #red-min { margin:4px 10px 10px; text-wrap:pretty; color:var(--txt2); }
-#red-hora .rh-vivo { fill:var(--bronce-luz); stroke:none; opacity:.34; }
-#red-hora .re-traviesas { stroke:color-mix(in srgb,var(--txt) 26%,transparent); stroke-width:5; stroke-dasharray:3.4 6.6; }
-#red-hora .re-riel { stroke:var(--txt2); stroke-width:1.8; stroke-linecap:round; }
 #red-hora .rh-latido { fill:none; stroke:var(--bronce); stroke-width:1.4; stroke-linejoin:round; opacity:.75; }
 #red-hora .re-cuantos circle { fill:var(--txt); }
 #red-hora text { fill:var(--fondo); font:700 15px var(--sans); }
@@ -6632,7 +6629,7 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
   content:""; position:absolute; background:var(--s1); width:12px; height:12px; border-radius:50%; top:-6px; left:-7px;
 }
 .bl-talon::after { top:auto; bottom:-6px; }
-.bl-talon svg { color:#236765; width:54px; transform:rotate(5deg); }
+.bl-talon .re-objeto { width:46px; margin:0 auto; }
 #red-ventana { font-size:.875rem; margin:6px 12px 10px; line-height:1.35; color:var(--txt2); text-wrap:pretty; }
 #red-marcas { font-size:.82rem; text-align:center; color:var(--txt2); padding:10px 8px 7px; text-wrap:balance; }
 #red-times { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,5.35rem),1fr)); padding:2px 10px 10px; list-style:none; margin:0; gap:6px; }
@@ -6648,7 +6645,7 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 @container (width < 18rem) {
   .bl-datos { padding-left:9px; }
   .bl-talon { padding:4px 6px; }
-  .bl-talon svg { width:43px; }
+  .bl-talon .re-objeto { width:40px; }
 }
 @media (forced-colors:active) {
   #red-times button, #red-billete { border:1px solid ButtonText; }
@@ -6665,7 +6662,7 @@ html[data-efectos="ninguno"] .red.llega :is(.rr-onda, .red-v) { animation: none;
 #red-calculo[open] { margin-bottom:16px; }
 #red-calculo summary { gap:8px; min-height:48px; color:var(--naranja-txt); border-radius:11px; }
 #red-calculo summary span { flex:1; }
-#red-calculo summary svg { width:26px; height:26px; flex:none; }
+#red-calculo summary .re-objeto { width:30px; flex:none; }
 #red-calculo summary:focus-visible, #red-pesos button:focus-visible { outline:2px solid var(--naranja-txt); outline-offset:2px; }
 #red-calculo label { display:block; margin-bottom:6px; font-weight:600; }
 .re-calcula { padding:12px; border-radius:16px; background:var(--s2); }
@@ -6759,7 +6756,7 @@ html[data-red-lado] .col-lateral > .red { margin-top: 24px; }
 #red-ciclos > summary span { flex: 1; }
 #red-ciclos > summary:focus-visible { outline: 2px solid var(--naranja-txt); outline-offset: 2px; }
 #red-ciclos > summary::after { flex: none; }
-#red-ciclos .red-insignia { width: 29px; height: 29px; flex: none; }
+#red-ciclos .red-insignia { width: 32px; flex: none; }
 .red-mapa { display: grid; grid-template-columns: minmax(0,1fr); margin-top: 8px; gap: 16px; }
 #red-emi {
   display: grid; grid-column: auto; grid-template-columns: minmax(0, .98fr) minmax(0, 1fr);
@@ -6841,12 +6838,11 @@ html[data-red-lado] .col-lateral > .red { margin-top: 24px; }
 #red-lista details[open] .red-ft::after { transform:rotate(225deg); margin-bottom:-1px; }
 #red-lista details[open] .red-ft, #red-lista summary:hover .red-ft { color:var(--naranja-txt); }
 .re-postal { margin-bottom:12px; border-radius:14px; background:var(--s1); overflow:hidden; }
-.re-postal > svg { display:block; width:100%; }
 .re-postal p { margin:0; padding:9px 11px 11px; font-size:.865rem; line-height:1.38; text-wrap:pretty; }
 @media (max-height:520px) and (min-aspect-ratio:3/2) {
   #red-lista .re-postal { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); align-items:center; }
   #red-lista .re-postal p { padding:6px 9px; line-height:1.25; }
-  #red-lista .re-postal > svg { border-radius:12px; }
+  #red-lista .re-lamina { border-radius:12px; }
 }
 #red-lista > li + li { border-top: 1px solid color-mix(in srgb,var(--txt2) 19%,transparent); }
 #red-lista .re-senal {
@@ -6902,19 +6898,16 @@ html[data-red-lado] .col-lateral > .red { margin-top: 24px; }
   #red-emi .red-arco { max-width: 164px; }
   #red-e-p { display: table; margin: 6px auto 0; }
 }
-#red-ciclos:not(:has(.re-observatorio)) .re-senal { display:none; }
-#red[data-luz=dia] #red-fondo { --obs-alto:#275979; --obs-bajo:#70aeb1; }
-#red[data-luz=ocre] #red-fondo { --obs-alto:#604774; --obs-bajo:#d28175; }
 @media (prefers-reduced-motion: no-preference) {
   html[data-efectos=todos]:not([data-discreto]) #red[data-anden] :is(#red-ciclos[open],.guia-observatorio) #red-emi[data-vista] .re-astros {
     animation: re-centella 4.8s ease-in-out infinite;
   }
   html[data-efectos=todos]:not([data-discreto]) #red[data-anden] :is(#red-ciclos[open],.guia-observatorio) #red-emi[data-vista] .re-lente {
-    animation: re-observa 7.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 40% 100%;
+    animation: re-observa 16s ease-in-out infinite; transform-origin: 100px 60px;
   }
 }
 @keyframes re-centella { 0%,40%,65%,100% { opacity:.68; } 18%,76% { opacity:1; } 50% { opacity:.3; } }
-@keyframes re-observa { 0%,20%,90%,100% { transform: rotate(0); } 38%,54% { transform: rotate(2.4deg); } 72% { transform: rotate(-1.2deg); } }
+@keyframes re-observa { 0%,20%,90%,100% { transform: none; } 45%,65% { transform: scale(1.05); } }
 @media (forced-colors: active) {
   #red-emi { border:1px solid CanvasText; }
   #red-eras tr[aria-current]> * { border-block:2px solid Highlight; }
@@ -9968,7 +9961,7 @@ html[data-cielo="noche"] .pu-sombra, html[data-cerco] .pu-cerco { display:inline
 .pu-aureola { opacity:.56; }
 html[data-luna-llena] .pu-aureola { opacity:.93; }
 html[data-eclipse] .pu-aureola { opacity:.26; }
-html[data-eclipse] :is(#pu-fase,#re-fase) .astro { fill:#ef9968; }
+html[data-eclipse] #pu-fase .astro { fill:#ef9968; }
 /* El rastro corto queda también en la vista quieta. Con todos los
    efectos pasan dos estrellas por turnos, detrás de la sierra. */
 #pu-paisaje[data-geminidas] .pu-fugaz { display:inline; transform:translateX(26px); }
@@ -10443,22 +10436,14 @@ html[data-cohetes] .agua-cohetes { display: inline; }
   html[data-efectos="todos"][data-cohetes]:not([data-ligero],[data-tv]) .agua-cohetes path { animation: ca-onda 2.3s ease-in-out infinite alternate; }
   html[data-efectos="todos"][data-cohetes] .agua-cohetes path:nth-child(2) { animation-delay: -1.8s; }
 }
-/* El reloj del nodo es un dibujo, nunca una cuenta atrás. Solo se anima
-   una postal desplegada, visible y con todo el movimiento permitido. */
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"]:not([data-ligero],[data-discreto]) :is(
-    #red[data-anden] #red-ciclos[open] #red-lista[data-vista] details[open],
-    #red[data-anden] #guia-postal[data-vista],
     #d-pueblo[open] .pu-hito
   ) {
     --ca-aire:ca-aire 5.4s ease-in-out infinite;
     --ca-sol:ca-ocaso 6s ease-in-out infinite;
-    --ca-tic:ca-vuelta 60s steps(60) infinite;
-    --ca-giro:ca-vuelta 24s linear infinite;
   }
   .ca-globo { animation:var(--ca-aire,none); }
-  .ca-mecanismo { animation:var(--ca-giro,none); }
-  .ca-segundos { animation:var(--ca-tic,none); }
   .ca-ocaso { animation:var(--ca-sol,none); }
   .ca-luna { animation:var(--ca-sol,none); --ca-dx:2px; }
 }
@@ -10618,12 +10603,6 @@ html[data-cohetes] .agua-cohetes { display: inline; }
   #ob-abrir { gap: 4px; }
   #ob-abrir strong { font-size: 1.14rem; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"]:not([data-ligero]) #ob-abrir[data-visible] .ob-mira { transform-origin: 114px 46px; animation: ob-giro 8s ease-in-out infinite alternate; }
-  html[data-efectos="todos"]:not([data-ligero]) .ob-luceros { animation: ob-luz 6s ease-in-out infinite alternate; }
-}
-@keyframes ob-giro { 20% { transform: rotate(0); } 100% { transform: rotate(13deg); } }
-@keyframes ob-luz { from { opacity: .22; } to { opacity: .8; } }
 @media (prefers-reduced-motion: reduce) {
   #d-observatorio, #d-observatorio::backdrop, #d-observatorio * { animation: none !important; transition: none !important; }
 }
@@ -11149,9 +11128,8 @@ html[data-tema="oscuro"] :is(#d-cuenta, .hoja-panel, #d-anuario, #d-paseo, #d-ob
 body[data-mant="1"] :is(#l-iniciar,#l-importar) { display: none; }
 
 /* 90 · El observador, el archivo y el primer bolsillo. */
-#ob-lente .ob-mira { transform-origin: 114px 46px; }
-#ob-lente[data-plazo="30"] .ob-mira { transform: rotate(20deg); }
-#ob-lente[data-plazo="6"] .ob-mira { transform: rotate(10deg); }
+#ob-lente[data-plazo="30"] .ob-mira { transform: rotate(14deg); }
+#ob-lente[data-plazo="6"] .ob-mira { transform: rotate(7deg); }
 #ob-lente[data-plazo="todo"] .ob-mira { transform: rotate(-7deg); }
 #ob-lente[data-plazo="elegir"] .ob-mira { transform: rotate(6deg); }
 .ar-oso { display: block; width: 74px; height: auto; flex: none; }
@@ -13651,7 +13629,7 @@ html[data-ganancia=color] #bm-valor[data-signo=negativo] { color:var(--baja); }
 .bm-cuentas .bm-huecos,#ob-hoja .bm-huecos { margin-top:9px; font-size:.88rem; color:var(--naranja-txt); }
 .bm-cuentas summary { padding:12px 0; cursor:pointer; font-size:.89rem; width:fit-content; color:var(--txt); }
 .bm-cuentas summary::marker { color:var(--naranja-txt); }
-.bm-cuentas dt svg { flex:none; width:24px; height:24px; }
+.bm-cuentas dt .re-objeto { flex:none; width:32px; margin:-4px 0 -4px -3px; }
 html[data-ganancia=color] .bm-cuentas [data-signo=positivo] { --bm-tono:var(--sube); }
 html[data-ganancia=color] .bm-cuentas [data-signo=negativo] { --bm-tono:var(--baja); }
 .bm-cuentas dd, #ob-hoja .bm-cuentas dd, .bm-cuentas > strong {
@@ -15535,9 +15513,6 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 }
 #ob-t { color:inherit; text-shadow:0 2px 4px #031225; }
 #ob-lente { position:absolute; inset:0; overflow:hidden; z-index:-1; pointer-events:none; }
-#ob-lente > svg {
-  position:absolute; right:0; bottom:0; height:100%; width:auto; max-width:none;
-}
 #ob-lente::after {
   content:""; position:absolute; inset:0;
   background:linear-gradient(90deg,#0d223eeb, #0b294acf 7rem, transparent min(65%,22rem));
@@ -15548,7 +15523,7 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 }
 #ob-cerrar:focus-visible { outline-color:#ffdc90; }
 #ob-tendencia, .ob-resultado {
-  background:radial-gradient(ellipse at 94% 32%,#27717282,transparent 70%),linear-gradient(155deg,#142744,#1c4061 60%,#0c3640);
+  background:#142b52;
   box-shadow:inset 0 0 0 1px #73e0d54f,inset 0 1px 0 #d6ffff75,0 10px 21px -15px #001622b0;
 }
 #ob-rangos button[aria-pressed=true], #ob-comparar { background:var(--esmalte); box-shadow:var(--canto-fino); }
@@ -15574,7 +15549,6 @@ body[data-mant="1"] #dh-iniciar { display:none; }
   #ob-dia { grid-area:1 / 2 / 4 / 3; margin-top:0; padding:20px; }
 }
 @media (max-width:530px) {
-  #ob-lente .ob-cupula { display:none; }
   #d-observatorio .an-cab { min-height:60px; }
   #ob-menu { display:grid; grid-template-columns:repeat(3,1fr); }
   #ob-menu button { padding-inline:3px; }
@@ -15583,8 +15557,6 @@ body[data-mant="1"] #dh-iniciar { display:none; }
 }
 @media (max-width:359px) {
   #d-observatorio .an-cab { min-height:56px; padding-inline:14px 8px; }
-  /* El dibujo no crece con el botón de cerrar: con más alto, la luna y el astrónomo tapaban el título. */
-  #ob-lente > svg { height:56px; }
   #ob-lente::after { background:linear-gradient(90deg,#0d223edb,#0b2544bf 40%,transparent 60%); }
   #ob-dia { padding:12px; }
 }
@@ -15592,11 +15564,9 @@ body[data-mant="1"] #dh-iniciar { display:none; }
   #d-observatorio .an-cab { min-height:50px; padding-block:3px; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"]:not([data-ligero]) #ob-lente .ob-firmamento {
-    animation: ob-hilo 1.1s ease-out both;
-  }
+  html[data-efectos="todos"]:not([data-ligero]) #ob-lente .ob-cielo { animation: ob-hilo 1.1s ease-out both; }
 }
-@keyframes ob-hilo { from { opacity:.18; transform:translateY(-5px); } }
+@keyframes ob-hilo { from { opacity:.3; transform:translateX(14px); } }
 
 /* 417 · Las dos estrategias comparten escala, total y comisión. */
 .ob-resultado .ob-unica {
@@ -16311,7 +16281,7 @@ html[data-tv] .cot-abrir { display: none; }
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--txt) 13%, transparent), 0 30px 80px -20px #000a;
 }
 /* De día el cielo del gráfico amanece: la línea va en tinta y los rótulos, oscuros sobre el cielo. */
-html[data-tema="claro"] #d-precio { --dpr-oro: #a4430f; --dpr-alto: #6fa7a0; --dpr-bajo: #cfe0c6; --dpr-cielo: linear-gradient(#a9d8dc, #e7ecd2 60%, #fbe3b4); --dpr-letra: #0d3440; --dpr-halo-letra: #f4f0da; --dpr-monte: #3d7a86; --dpr-filo: #fffdf3; }
+html[data-tema="claro"] #d-precio { --dpr-oro: #a4430f; --dpr-alto: #6fa7a0; --dpr-bajo: #cfe0c6; --dpr-cielo: linear-gradient(#a9d8dc, #e7ecd2 60%, #fbe3b4); --dpr-letra: #0d3440; --dpr-halo-letra: #f4f0da; --dpr-filo: #fffdf3; }
 #d-precio::backdrop { background: #02101a5c; backdrop-filter: none; }
 .dpr-cab { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 14px; }
 .dpr-moneda { width: 56px; height: 56px; }
@@ -16336,7 +16306,6 @@ html[data-ganancia="color"] #dpr-cambio[data-tono="baja"] { color: var(--baja); 
 .dpr-graf[hidden] { display: none; }
 .dpr-graf:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
 .dpr-graf svg { display: block; width: 100%; height: 176px; }
-.dpr-lejos { fill: var(--dpr-monte, #0a2836); opacity: 0.3; }
 .dpr-l1 { stop-color: var(--dpr-alto); } .dpr-l2 { stop-color: var(--dpr-bajo); }
 .dpr-linea { fill: none; stroke: var(--dpr-oro); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
 .dpr-costo { fill: none; stroke: var(--naranja); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
@@ -17926,5 +17895,51 @@ html[data-tv] .rv-cartel > div {
 }
 /* La franja del precio, baja y ancha: cabe en el cielo, entre la fila de arriba y los osos de la cumbre. */
 @media (min-width: 1100px) and (min-height: 560px) { html[data-tv][data-tresd] .tv-sismo.tv-tarjeta { width: clamp(15rem, 23vw, 25rem); } }
+
+/* ------------------------------------------------------------------------ Campamento 497 · la red y el Observatorio, en 3D */
+/* Los objetos pequeños: una tira de diez (valle3d/fotos-red.py). El tamaño lo pone cada sitio. */
+.re-objeto { --n: 0; display: block; aspect-ratio: 1; background: url("red-objetos.webp") calc(var(--n) * 100% / 9) 0 / 1000% 100% no-repeat; }
+.re-objeto[data-objeto="millon"] { --n: 1; } .re-objeto[data-objeto="halving"] { --n: 2; } .re-objeto[data-objeto="sello"] { --n: 3; }
+.re-objeto[data-objeto="calculadora"] { --n: 4; } .re-objeto[data-objeto="moneda"] { --n: 5; } .re-objeto[data-objeto="aporte"] { --n: 6; }
+.re-objeto[data-objeto="salida"] { --n: 7; } .re-objeto[data-objeto="cadena"] { --n: 8; } .re-objeto[data-objeto="tablero"] { --n: 9; }
+.re-medalla { display: block; width: 60px; aspect-ratio: 150 / 220; background: url("red-medalla.webp") center / contain no-repeat; }
+/* El aro y el arco (arte-red.js: `encender`): con las fotos puestas, el trazo solo sirve de máscara y se deja de ver. */
+.re-mascara path { fill: none; stroke: #fff; stroke-width: 15; }
+#re-m-va path { stroke-width: 12; }
+#red[data-fotos] :is(.red-reloj > :is(.rr-pista, .rr-va), .red-arco > svg > :is(.ra-pista, .ra-va, .ra-era, .ra-eras)) { visibility: hidden; }
+@media (forced-colors: active) { #red[data-fotos] :is(.red-reloj > .rr-va, .red-arco > svg > :is(.ra-va, .ra-era)) { visibility: visible; } }
+/* La cara de la luna que esa noche no recibe luz. */
+.re-penumbra { opacity: 0.2; }
+#re-cara .astro { fill: #fff; stroke: none; }
+#re-cara :not(#re-fase, .astro) { display: none; }
+.re-cobre { display: none; fill: #b8522a; opacity: 0.62; }
+html[data-eclipse] .re-cobre { display: inline; }
+.re-astros { fill: none; stroke: #fffbe0; stroke-width: 1.5; stroke-linecap: round; }
+/* La lámina de una fecha: la plaza en 3D con lo suyo. */
+.re-lamina { display: block; overflow: hidden; aspect-ratio: 1000 / 514; background-color: #38617a; }
+.re-lamina > i { display: block; height: 100%; background: url("foto-red-ajuste.webp") center / cover no-repeat; }
+.re-lamina[data-lamina="millon"] > i { background-image: url("foto-red-millon.webp"); }
+.re-lamina[data-lamina="halving"] > i { background-image: url("foto-red-halving.webp"); }
+#guia-postal .re-lamina { border-radius: 14px 0 0 14px; }
+html[data-efectos="todos"]:not([data-discreto]) .re-lamina > i { animation: re-llega 9s cubic-bezier(0.2, 0.6, 0.2, 1) both; }
+@keyframes re-llega { from { transform: scale(1.07); } }
+/* La cabecera del Observatorio: la noche del valle y el astrónomo, que apunta a la luna. */
+.ob-cielo, .ob-astro, .ob-mira { position: absolute; display: block; }
+.ob-cielo { inset: 0; background: url("foto-red-cielo.webp") 100% 0 / cover no-repeat; }
+.ob-astro { right: max(208px, 22.8%); bottom: 0; height: 100%; aspect-ratio: 400 / 300; background: url("red-astronomo.webp") 50% 100% / contain no-repeat; }
+.ob-mira { left: 47%; top: 33.3%; width: 66%; height: 61.3%; background: url("red-mira.webp") center / contain no-repeat; transform-origin: 41% 68%; }
+@media (max-width: 809px) {
+  .ob-cielo { background-position-x: right -70px; }
+  .ob-astro { right: 124px; height: min(100%, 60px); }
+}
+@media (max-width: 384px) {
+  .ob-cielo { background-position-x: 45%; }
+  .ob-astro { right: 80px; height: min(100%, 58px); }
+}
+/* La línea del Observatorio, sobre el lago de noche; la del precio, sobre el llano. */
+#ob-tendencia, .ob-resultado { background-image: linear-gradient(#0c1c3f8c, #0f23468c 45%, #0d223f99), url("foto-red-lago.webp"); background-position: 50% 100%; background-size: auto, cover; }
+.dpr-graf { background: linear-gradient(#12314a00 24%, #12314a8c 52%, #0c2a3899), url("foto-llano-noche.webp") 30% 100% / auto 74% repeat-x, var(--dpr-cielo); }
+html[data-tema="claro"] .dpr-graf { background: url("foto-llano-dia.webp") 30% 100% / auto 74% repeat-x, var(--dpr-cielo); }
+.dpr-area { opacity: 0.72; }
 
 :root { --fin-estilos: 1; }
