@@ -9,7 +9,7 @@ import { conAmbiente, nivelEfectos } from './movimiento.js';
 import { anclarPuesto } from './balanza.js';
 import { fiestasConfirmadas } from './dias-del-valle.js';
 import { abrirPueblo } from './puertas.js';
-import { explicacionRed, ilustracionDia } from './arte-almanaque.js';
+import { explicacionRed, laminaRed } from './arte-almanaque.js';
 import { caminoDeBloques, farolitos, luzDelArco, toqueBloque } from './arte-fiesta.js';
 import { dibujarLunaDelValle, ponerFarolHito, sitiosFiesta } from './montana.js';
 import { enTV, teleDormida, teleEnSilencio } from './tv.js';
@@ -135,7 +135,7 @@ export function pintarRed() {
 }
 let tarjetaPendiente = false;
 let andenPreparado = false, ilustrando = false;
-let dibujarPuente, puntos = [];
+let dibujarPuente, pintaFotos = () => {}, puntos = [];
 let horario = [], indice = 0;
 
 // 464 · El tren de los bloques. Junto a la locomotora va el más viejo y al final, en bronce, el último. Caben cinco (en pantallas
@@ -337,13 +337,14 @@ function prepararAnden(sec) {
   ilustrando = true;
   const url = new URL('./arte-red.js', import.meta.url);
   url.search = new URL(import.meta.url).search;
-  import(url.href).then(({sierra,locomotora,viaducto,observatorio}) => {
+  import(url.href).then(({sierra,locomotora,viaducto,observatorio,encender}) => {
     dibujarPuente = viaducto;
     actualizarPuente();
     $('red-sierra').innerHTML = sierra;
     luzDelAnden(sec);
     $('red-fondo').innerHTML = observatorio;
     $('red-motor').innerHTML = locomotora;
+    pintaFotos = encender(sec);
   }).catch(() => { ilustrando = false; });
 }
 
@@ -481,7 +482,7 @@ function nuevaFecha(nombre) {
     for (const otra of $('red-lista').querySelectorAll('details[open]')) {
       if (otra !== ficha) otra.open = false;
     }
-    postal.innerHTML = ilustracionDia(nombre,'re-'+nombre);
+    postal.innerHTML = laminaRed(nombre);
     postal.append(Object.assign(document.createElement('p'),{textContent:explicacionRed[nombre]}));
     // Al cerrarse una postal anterior, la nueva puede quedar por encima
     // de la cabecera. Respetar el espacio que la página reserva al menú.
@@ -511,8 +512,9 @@ function pintarFechas(r, ahora, em) {
     const d = item.querySelector('summary');
     const dt = Object.assign(document.createElement('b'), { className: 'red-ft', textContent: titulo });
     const dd = Object.assign(document.createElement('span'), { className: 'red-fw', textContent: cuando });
-    const icono = svgEl('svg', { class: 're-senal', 'aria-hidden': 'true', focusable: 'false', viewBox:'0 0 60 62' });
-    icono.append(svgEl('use', { href:'#re-cal-'+nombre }));
+    const icono = Object.assign(document.createElement('i'), { className: 're-senal re-objeto' });
+    icono.dataset.objeto = nombre;
+    icono.setAttribute('aria-hidden', 'true');
     // «tramo» llega redondeado a cuatro decimales. Si todavía falta un
     // bloque, ni el anillo ni la cifra deben anunciar el 100 %.
     const hechos = Math.max(0, Math.min(largo, largo - evento.faltan));
@@ -656,6 +658,7 @@ function pintarTarjeta(hitos = fiestasConfirmadas(S.red)) {
   $('red-e-a').setAttribute('stroke-dashoffset', (-era0 * 100).toFixed(2));
   $('red-e-hoy').setAttribute('cx', (100 - 84 * Math.cos(ang)).toFixed(1));
   $('red-e-hoy').setAttribute('cy', (100 - 84 * Math.sin(ang)).toFixed(1));
+  pintaFotos();
   $('red-e-p').textContent = `${(Math.floor(em.fraccion * 1000) / 10).toFixed(1)} % emitido`;
   $('red-e-r').textContent = `${textoRecompensa(em.recompensa)} BTC nuevos por bloque`;
   $('red-e-era').textContent = `Era ${entero(em.era)} · ${entero(em.enEra)} de ${entero(HALVING_CADA)} bloques`;

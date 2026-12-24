@@ -1,14 +1,14 @@
-// 82 · Ilustraciones de las fiestas. El motivo de cada celebración
-// se posa también en el primer plano de la plaza durante su fecha.
+// 82 · El motivo de cada celebración, que se posa en el primer plano de la plaza durante su fecha. Las láminas del almanaque y de la red son fotos.
 import { cintaMillon, monograma } from './arte-fiesta.js';
-import { aHombros } from './arte-osos-poses.js';
-import { osito } from './ositos.js';
 
 export const explicacionRed = {
   ajuste:'Cada 2,016 bloques la red ajusta la dificultad para mantener una media de 10 minutos por bloque.',
   millon:'El bloque génesis es el 0. El globo celebra el primer millón de bloques desde aquel día.',
   halving:'Cada 210,000 bloques, el subsidio se reduce a la mitad. Las comisiones van aparte.',
 };
+
+/** La lámina de una fecha de la red: una foto de la plaza en 3D (497, styles.css: `.re-lamina`). */
+export const laminaRed = (nombre) => `<i class="re-lamina" data-lamina="${nombre}" aria-hidden="true"><i></i></i>`;
 
 const veces = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
 const color = (i) => ['#fc7a62','#ffe779','#53dfbd','#ffa0b8','#62cbf8'][i%5];
@@ -19,7 +19,6 @@ const en = (x,y,k,svg) => `<g transform="translate(${x} ${y}) scale(${k})">${svg
 const volver = (n, svg) => veces(n, (i) => `<g transform="rotate(${i*360/n})">${svg(i)}</g>`);
 const estrella = (c) => trazo(c, 'M0-16 5-5 17-5 8 3 10 15 0 9-10 15-8 3-17-5-5-5Z');
 const flor = (x,y,k,c) => en(x,y,k,volver(5,()=>disco(c,0,-6,5)) + disco('#ffd574',0,0,4));
-const petalos = (n) => veces(n,i=>flor((i*43+12)%395,157+(i*23)%49,.22+i%4*.09,i%2?'#ffaba3':'#fff3c2'));
 const corazon = (c) => trazo(c,'M0 13C-29-4-9-22 0-10C10-22 28-4 0 13Z');
 const miel = '#ffcb54', rojo = '#de4844', azul = '#215fba', crema = '#fff1bf', nogal = '#793f33';
 const sobre = () => trazo('#df9050','M-35-17H35V29H-35Z') + trazo(crema,'M-34-20H34V24H-34Z') +
@@ -110,29 +109,6 @@ export function hitoEnPlaza(id) {
   return `<g class="pu-hito" data-red="${id}">${id==='millon'?en(68,32,.49,globo()):en(66,39,.58,lunaPartida())}</g>`;
 }
 
-function relojDelAjuste() {
-  const engranaje = k => `<g transform="scale(${k} ${Math.abs(k)})">
-    <g class="ca-mecanismo">
-      ${volver(12,()=>trazo('#c8793f','M-6-42h12l2 15H-8Z'))}
-      <circle r="34" fill="#1d5f68" stroke="#ffc760" stroke-width="5"/>
-      ${volver(8,()=>linea('#ffc760',4,'M0-30V-9'))}
-      ${disco('#205564',0,0,14)}${disco(miel,0,0,9)}
-    </g></g>`;
-  return `<g>
-    ${trazo('#713e31','M-67 74h135v15H-67Z')+trazo('#eca253','M-72 69H71V77H-72Z')}
-    ${trazo('#266072','M-53 69-37-29 0-50 40-29 57 69Z')}
-    ${trazo('#123544','M-38-21H38L48 66H-47Z')}
-    ${en(-36,31,.99,engranaje(.94))+en(29,43,1,engranaje(-.69))}
-    ${disco('#be662b',0,-17,45)+disco('#fdc66d',0,-20,44)+disco('#102f46',0,-20,39)+disco('#fff1bd',0,-20,35)}
-    <g transform="translate(0 -20)">
-      ${volver(12,()=>linea('#663f37',2.2,'M0-30v5'))}
-      <path fill="none" d="M-13-12 0 0 17-12" stroke-linecap="round" stroke="#182f43" stroke-width="4.6"/>
-      <g class="ca-segundos">${linea('#d35633',2.5,'M0-26V7')}</g>
-      ${disco('#ed9336',0,0,4)}
-    </g>
-  </g>`;
-}
-
 export function motivo(id) {
   switch (id) {
     case 'nuevo': return estallido()+en(0,0,.8,estrella(crema));
@@ -164,72 +140,4 @@ export function motivo(id) {
       linea(crema,2.4,'M-37 1 0 21 37 1M-15-26 20-7V29');
     default: return '';
   }
-}
-
-const luces = () => linea('#453031',2,'M-10 0Q170 82 410 0')+
-  veces(17,i=>disco(color(i), -10+22.5*i+.235*i*i, 164*(i/16)*(1-i/16),4));
-const mesa = trazo('#674037','M-58 2H60V11H52V31H44V11H-43V31H-52V11H-58Z')+
-  trazo('#d78144','M-63-4H66V4H-63Z');
-const oferta = (id) => en(303,161,1,mesa + en(0,-37,1,motivo(id)));
-function carpa(id) {
-  return trazo('#8d5133','M242 90H249V188H242ZM356 90H363V188H356Z')+
-    trazo(id==='mercado'?'#14775c':rojo,'M220 98 242 63H362L382 98Z')+
-    veces(6,i=>trazo('#ffe29e',`M${242+i*20} 63h10L${233+i*27} 98h-13Z`))+
-    veces(12,i=>disco(i%2?'#ffefbb':'#ffb348',228+i*13.3,98,5))+
-    (id==='mercado'?en(300,58,.94,estrella(miel)):'')+oferta(id);
-}
-const casas = veces(10,i=>en(i*46-19,137-(i*29)%10,.83,
-  trazo(i%2?'#e2a065':'#cc8f66','M0-22H50V15H0Z')+trazo('#a44934','M-6-18 2-34H41L55-18Z')+
-  trazo('#ffdf96','M7-10H19V1H7ZM25-10H34V1H25Z')));
-const palmas = () => veces(6,i=>`<g transform="rotate(${17*i-43})">${trazo(i%2?'#719747':'#216552','M0 0Q-14-47 0-77Q15-44 0 0Z')}</g>`);
-const escenario = {
-  nuevo: () => en(82,62,.94,estallido()) + en(301,46,.68,estallido()) +
-    en(336,121,1.12,estallido())+trazo('#7bdde1','M0 150H400V192H0Z')+
-    veces(21,i=>linea(color(i),3,`M${i%2?23+(i*23)%101:267+(i*31)%109} ${151+(i*13)%35}h${6+(i*7)%29}`))+
-    trazo('#9b5436','M66 165H183L238 206H26ZM56 148H66V185H56ZM181 148H191V185H181Z')+
-    linea('#edb467',4,'M54 175H192M42 186H206M34 198H222M55 149H64M181 149H191'),
-  flor: () => en(296,176,1,trazo(nogal,'M-27 0-9-19-11-68-43-103-7-79 18-104 6-63 10-15 35 0Z')+
-    veces(27,i=>flor((i*7)%117-55,-80-((i*29)%46),1.85,['#ff9181','#d85864','#ffb29a'][i%3])))+petalos(66),
-  santa: () => en(288,138,1.4,motivo('santa'))+en(355,175,.86,palmas())+en(27,163,.78,palmas()),
-  feria: () => en(284,98,1.64,motivo('feria'))+luces(),
-  padre: () => en(293,88,.99,motivo('padre'))+trazo('#e6aa64','M256 137V94Q292 13 330 94V137H313V91Q293 57 273 91V137Z')+petalos(12),
-  amistad: () => oferta('amistad') + veces(6,i=>en(215+i*32,24+((i*37)%44),.7,corazon(i%2?'#ff8d96':rojo))),
-  madre: () => oferta('madre') + petalos(37),
-  patria: () => en(310,112,1.6,motivo('patria'))+veces(13,i=>trazo(i%2?'white':azul,`M${i*34} 0h31l-16 20Z`)),
-  nino: () => en(293,73,1.35,motivo('nino')) + luces()+petalos(23),
-  difuntos: () => en(294,134,1.53,motivo('difuntos'))+petalos(25),
-  cumple: () => luces()+oferta('cumple'),
-  libro: () => oferta('libro')+en(308,56,.83,corazon(rojo))+petalos(17),
-  mercado: () => en(39,152,1.9,pino(0,0,1)) + luces()+carpa('mercado'),
-  pizza: () => carpa('pizza'),
-  ajuste: () => en(285,94,1,relojDelAjuste()),
-  millon: () => en(212,45,.57,estallido())+en(368,63,.65,estallido())+en(289,74,1.14,globo()),
-  halving: () => en(287,98,1.39,lunaPartida()),
-};
-
-export function ilustracionDia(id,prefijo='ca') {
-  const noche = ['nuevo','difuntos','mercado','halving','millon'].includes(id);
-  const tarde = ['libro','nino','pizza','feria','amistad'].includes(id);
-  const suelo = noche ? '#4f485b' : tarde ? '#d4865b' : '#edbc78';
-  const duo = id === 'padre';
-  const uno = ({ libro: 'lee', amistad: 'sobre', cumple: 'celebra', santa: 'mochila', flor: 'mochila', nuevo: 'celebra', halving:'celebra',millon:'celebra',ajuste:'mochila' })[id];
-  const oso = duo ? en(131,179,1,aHombros()) : en(uno?69:44,uno?76:91,1,osito(uno||'saludan', { tam: uno?109:94 }));
-  return `<svg viewBox="0 0 400 206" aria-hidden="true" focusable="false">
-    <defs><linearGradient id="${prefijo}-cielo" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="${noche?'#13204a':tarde?'#77528a':'#67d6e1'}"/>
-      <stop offset=".7" stop-color="${noche?'#935c82':tarde?'#ffb364':'#fff5b5'}"/></linearGradient></defs>
-    ${trazo(`url(#${prefijo}-cielo)`,'M0 0H400V206H0Z')}
-    ${noche ? veces(38,i=>disco(crema,((i+9)*29)%389,(i*i+17)%91,i%3===1?1.7:1)) : ''}
-    ${disco('#ffeaa243',56,49,41)}${disco('#fff2bf',56,49,noche?16:26)}
-    ${trazo(noche?'#544d77':'#618d99','M0 99 71 70 99 81 188 39 251 91 293 69 400 90V160H0Z')}
-    ${trazo(noche?'#9487b4':'#ffe2bb','M134 65 188 39 229 74 193 57 181 64 168 54Z')}
-    ${trazo(noche?'#212948':'#275b5c','M0 98Q35 74 161 116L244 89 300 76 400 101V160H0Z')}
-    ${casas}
-    ${trazo(suelo,'M0 145Q171 126 400 150V206H0Z')}
-    ${escenario[id]()}
-    <ellipse fill="#371f394d" cx="122" cy="180" rx="76" ry="9"/>
-    <g class="ca-familia">${oso}</g>
-    ${trazo('#144539','M0 206V166L18 191 19 173 33 189 51 181 47 201 93 206ZM316 206 335 188 358 197 366 175 375 187 395 171 400 169V206Z')}
-    ${flor(43,194,.8,'#f9776b')}${flor(357,193,.9,'#ffcb62')}
-  </svg>`;
 }

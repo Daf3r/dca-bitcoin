@@ -30,19 +30,20 @@ try{
       if(width<720)await p.locator('#red-ciclos > summary').press('Enter');
       const lista=p.locator('#red-lista');
       assert.equal(await lista.locator('details').count(),3);
-      assert.equal(await lista.locator('.re-postal svg').count(),0);
+      assert.equal(await lista.locator('.re-postal .re-lamina').count(),0);
       assert.equal(await p.locator('#red-plaza').count(),0);
       for(const hito of ['ajuste','halving','millon']){
         const fila=lista.locator('[data-hito='+hito+']');
         const abrir=fila.locator('summary');
         await abrir.press('Enter');
         const obra=fila.locator('.re-postal');
-        await obra.locator('svg').first().waitFor();
+        await obra.locator('.re-lamina').waitFor();
         await obra.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
         assert.equal(await lista.locator('details[open]').count(),1);
         assert.ok(await abrir.evaluate(e=>e===document.activeElement));
         assert.ok(await obra.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&!/undefined|NaN|Luna|Ana|\$|sats/.test(e.innerHTML)));
-        assert.ok(await obra.evaluate(e=>[...e.querySelectorAll('svg [id]')].every(n=>document.querySelectorAll('[id="'+n.id+'"]').length===1)));
+        // 497 · Cada fecha enseña su foto de la plaza, y ningún dibujo.
+        assert.deepEqual(await obra.evaluate(e=>[e.querySelectorAll('svg').length,getComputedStyle(e.querySelector('.re-lamina > i')).backgroundImage.match(/foto-red-([a-z]+)\.webp/)?.[1]]),[0,hito]);
         if(efectos==='todos')await p.waitForFunction(()=>document.querySelector('#red-lista details[open] .re-postal').getAnimations({subtree:true}).length>0);
         else assert.ok(await obra.evaluate(e=>!e.getAnimations({subtree:true}).length));
         await foto(fila,hito);
@@ -61,7 +62,7 @@ try{
           const titulo=fila.locator('summary');
           await titulo.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
           await titulo.click();
-          await fila.locator('.re-postal svg').first().waitFor();
+          await fila.locator('.re-postal .re-lamina').waitFor();
           await p.waitForFunction(()=> {
             const r=document.querySelector('#red-lista details[open] summary').getBoundingClientRect();
             return r.top>=document.querySelector('#minicab').getBoundingClientRect().bottom-1 &&
@@ -179,7 +180,8 @@ try{
             assert.equal(await boton.getAttribute('aria-pressed'),'true');
             assert.equal(await guiado.getAttribute('data-luz'),luz);
             assert.equal(await p.innerText('#guia-fecha'),titulo);
-            assert.equal(await p.locator('#guia-postal > svg').count(),1);
+            assert.equal(await p.locator('#guia-postal > .re-lamina').count(),1);
+            assert.equal(await p.locator('#guia-postal svg').count(),0);
           }
           assert.ok(await guiado.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && e.offsetHeight<1050 &&
             e.querySelector('.re-conductor') && e.querySelector('#red-fondo .re-observatorio')));

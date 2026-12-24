@@ -1,7 +1,5 @@
 [
   {"nombre": "oso-carga", "osos": [{"quien": "farolero", "ry": 0.1, "t": 1}], "vista": {"an": 210, "al": 210, "x": 6, "y": 66, "d": 330, "k": 4, "linea": 0.0024}},
-  {"nombre": "oso-telescopio", "osos": [{"quien": "astronomo", "ry": 0.12, "t": 1, "manos": [null, {"en": [24, 58, 22], "dedos": [-0.2, 0.6, 0.75], "palma": [0.2, -0.6, 0.8], "polo": [38, 30, 0]}], "junto": [{"que": "telescopio", "x": 3, "y": 5, "z": 27, "ry": -0.62, "s": 0.92}]}], "vista": {"an": 300, "al": 230, "x": 18, "y": 62, "d": 400, "k": 4, "linea": 0.002}},
-  {"nombre": "oso-astronomo", "osos": [{"quien": "astronomo", "ry": 0.62, "t": 1, "manos": [null, {"en": [34, 58, 20], "dedos": [0.6, 0.35, 0.6], "palma": [0, -0.75, 0.6], "polo": [38, 30, 0]}]}], "vista": {"an": 200, "al": 210, "x": 12, "y": 52, "d": 340, "k": 4, "linea": 0.0024}},
   {"nombre": "oso-viajero", "osos": [{"quien": "maquinista", "ry": 0.45, "t": 1, "manos": [null, {"en": [31, 50, 26], "dedos": [0.9, 0.9, 0.9], "palma": [-0.5, 0.2, 0.8], "polo": [40, 24, 0]}]}], "vista": {"an": 200, "al": 240, "x": 6, "y": 54, "d": 330, "k": 3, "linea": 0.0024}},
   {"nombre": "oso-llega", "osos": [{"quien": "maquinista", "ry": 0.3, "t": 1, "manos": [{"en": [42, 80, 10], "dedos": [0.3, 0.9, 0.2], "palma": [0, 0, 1], "polo": [48, 46, 0]}, {"en": [33, 56, 24], "dedos": [0.9, 0.9, 0.9], "palma": [-0.5, 0.2, 0.8], "polo": [40, 24, 0]}]}], "vista": {"an": 220, "al": 240, "x": 0, "y": 54, "d": 330, "k": 3, "linea": 0.0024}}
 ]
