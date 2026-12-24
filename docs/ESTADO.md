@@ -86,8 +86,8 @@ razón: de las visitas del claro (`visitas.js: SITIO`) solo la venada con su cr�
 
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
-**de uno en uno, con tres o cuatro trabajando a la vez**. En marcha: 8, 12, 14 y 16; el 9 ya está en `main` y el 13 ya entregó (PR 252). El 14 parte de la rama del 13, por el motor de movimiento. El siguiente se
-abre cuando uno entrega, sin esperar a que entre a `main`: 15, 10 y 11, después del 8. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
+**con cuatro sesiones trabajando siempre** (lo pidió así ese día): en cuanto una entrega y solo espera su turno, se abre la siguiente. En marcha: 8, 14, 15 y 16; el 9 ya está en `main`, y el 13 (PR 252) y el
+12 (PR 253) ya entregaron. El 14 parte de la rama del 13, por el motor de movimiento, y el 15 de la del 8, por lo que mudó a Gráficos. Faltan por abrir el 10 y el 11. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
 
 | Lote | Rama | Campamentos | Con quién roza |
 |---|---|---|---|
