@@ -11624,8 +11624,10 @@ try {
         // no deja atrás ningún contexto GL, ni siquiera uno sin el marcador.
         // El de los osos de la calle se va en el cuadro siguiente al de la sierra: se espera a que se haya ido.
         const limpio = await p.waitForFunction(() => {
-          const lista = [...document.querySelectorAll('#montana canvas')];
-          return lista.length <= 1 && lista.every((l) => l.matches('#montana > canvas.v-paseantes[aria-hidden="true"]') && !!l.getContext('2d') &&
+          // El reparto a domicilio (sus dos lienzos 2D pequeños) sale según el reloj, con cualquier motor: no cuenta como resto.
+          const reparto = [...document.querySelectorAll('#montana > .m-reparto canvas')];
+          const lista = [...document.querySelectorAll('#montana canvas')].filter((l) => !reparto.includes(l));
+          return reparto.every((l) => !!l.getContext('2d')) && lista.length <= 1 && lista.every((l) => l.matches('#montana > canvas.v-paseantes[aria-hidden="true"]') && !!l.getContext('2d') &&
             getComputedStyle(l).pointerEvents === 'none' && l.width * l.height <= 440000);
         }, null, { timeout: 8000 }).then(() => true, () => false);
         ok(limpio, 'sierra SVG sin lienzos de motor y como máximo una calle 2D');
@@ -11662,6 +11664,7 @@ try {
         await p.evaluate(() => window.libroEfectos.fijar('todos'));
         await usarGL();
       }
+      await p.waitForSelector('#montana > canvas.v-osos', { state: 'attached' }); // con los osos ya en su lienzo: también tienen que volver
       await p.evaluate(() => document.querySelector('.sierra-gl').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
       await usarSVG();
       ok(/\d/.test(await p.innerText('#s-sats')), 'tras perder WebGL, el libro sigue funcionando');
