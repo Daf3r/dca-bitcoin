@@ -228,6 +228,7 @@ function saluda(e) {
   const c = lienzo.getBoundingClientRect(), nombre = valle?.toca(e.clientX - c.left, e.clientY - c.top);
   if (!nombre) { farol?.toca(e); return; }
   farol?.suelta();
+  if (nombre === 'La pesca') return; // (606) tocar el agua fue lanzar o jalar
   if (nombre === 'El gato') { maulla(); return; }
   if (nombre === 'La rockola') { document.dispatchEvent(new Event('libro:rockola')); return; } // (601) recorrido.js
   dice.textContent = nombre === 'Tú' && vozLibro() ? 'Vamos aquí' : nombre;

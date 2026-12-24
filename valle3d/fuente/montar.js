@@ -22,6 +22,7 @@ import { MIRADOR } from './fogata.js';
 import { fugaces, mirador } from './geminidas.js';
 import { LAMPARAS, mate, U } from './materiales.js';
 import { PISO, pueblo } from './pueblo.js';
+import { MIRA_PESCA, pesca } from './pesca.js';
 import { MIRA_ROCKOLA, ROCKOLA, rockola } from './rockola.js';
 import { rockolaCalla } from '../../app/static/rockola.js';
 import { materialSuelo } from './suelo.js';
@@ -93,7 +94,8 @@ export async function montar(lienzo, op) {
   sinEspejo(nev, vah, hue, compa.grupo);
   const roc = rockola(); // (601)
   sinEspejo(roc.grupo);
-  e.add(rel0, nev, vah, hue, compa.grupo, zzz, roc.grupo);
+  const pes = pesca({ osos }); // (606)
+  e.add(rel0, nev, vah, hue, compa.grupo, zzz, roc.grupo, pes.grupo);
   const vis = visitas(osos, lag.userData), tel = teleferico(), epo = temporada(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
   e.add(vis.grupo, tel, epo.grupo);
   op.alArmar?.({ e, osos, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
@@ -755,6 +757,7 @@ export async function montar(lienzo, op) {
     get plaza() { return momentoDe(dia) === 'fogata' ? MIRADOR : momentoDe(dia) === 'rockola' ? { ...MIRA_ROCKOLA, ...(as < 1 && { p: [-31.6, 9.8, 134.8] }) } : { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
     milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
+    pesca: MIRA_PESCA,
     tren: { p: [-70, 15, 70], o: [-60, 6.3, 30], fov: 40 },
     // (483) Una franja muy ancha y baja: la plaza a la izquierda y, hasta donde quepa, el sendero, el río y el muelle.
     get franja() { const d = Math.max(0, 7.4 - as) * 7; return { p: [-2 - d, 9, 190], o: [-d, 7.5, 0], fov: 11 }; },
@@ -1027,7 +1030,9 @@ export async function montar(lienzo, op) {
     const suena = mom?.campana ?? 0, da = !suena && !FOTO && pasa === null ? daLaHora(h % 1 > 0.9998 || h % 1 < 0.012 ? laHora() : h, dia.santo) : null;
     repica = FOTO ? suena : repica + (suena - repica) * Math.min(1, dt * 0.6);
     pue.userData.campana.rotation.x = mom?.golpe ?? da ?? repica * 0.62 * Math.sin(reloj * 3.1);
+    pes.mueve(reloj, dt);
     osos.anima(reloj, [suave.x, suave.y], reposo.matches, cam.position);
+    pes.remata(reloj, dt);
     compa.mueve(reloj, dt, { s: tu.s, h, carpa: campamento.carpa, dentro: campamento.dentro, saluda: yo.saluda ?? 0, deUna: deGolpe, acampa: Boolean(acampa) });
     mom?.remata(reloj);
   }
@@ -1224,7 +1229,7 @@ export async function montar(lienzo, op) {
      * Un cuadro suelto, para grabar un video: el segundo `t`, la cámara (`p` y `o`, o la portada si faltan), la hora como mezcla de dos
      * y hasta dónde va «Tú». Con los mismos datos sale siempre el mismo cuadro.
      */
-    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja, pasa: seguida, banderas, ligera = false }) {
+    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja, pasa: seguida, banderas, ligera = false, dt = 0, ver = true }) {
       horaFoto = aguja ?? { amanecer: 6.18, lluvia: 15.6, dia: 10.17, tarde: 17.6, noche: 20.1 }[k < 0.5 ? a : b] ?? 10.17;
       reloj = t;
       actual = seguida === undefined ? mezclaHoras(LISTAS[a], LISTAS[b], k) : luzDelPaso(seguida);
@@ -1241,7 +1246,8 @@ export async function montar(lienzo, op) {
         cam.updateProjectionMatrix();
         cam.lookAt(...o);
       } else encuadra(9);
-      mueve();
+      mueve(dt);
+      if (!ver) return; // un paso de algo que no se puede saltar (606), sin pintarlo
       r.shadowMap.needsUpdate = sombras;
       espejo = 0;
       if (ligera) fino?.mira(al * r.getPixelRatio(), true);
@@ -1252,6 +1258,7 @@ export async function montar(lienzo, op) {
     donde: (k) => (k === 'tu' ? tu.p.toArray() : k === 'portada' ? { p: pose.p.toArray(), o: pose.o.toArray(), fov: pose.fov } : rellanos[k].toArray()),
     /** El osito de (x, y) saluda; devuelve su nombre. */
     toca(x, y) {
+      if (pes.activa) { pes.toca(); pide(); return 'La pesca'; } // (606) en plena partida, tocar es lanzar o jalar
       const s = quien(x, y);
       // Quien sube con «Tú» es más chico: si el dedo cae en él, es para él.
       if (compa.cabeza && (!s || s === yo)) {
@@ -1287,6 +1294,10 @@ export async function montar(lienzo, op) {
     get gato() { const c = vis.oculto.cabeza; return c && { id: vis.oculto.cual, cabeza: c.toArray(), pantalla: enPantalla(v4.copy(c)) }; },
     /** (601) Suena `id` y la plaza baila al compás de `segundos()`, lo que lleva la canción; sin nada, cada quien vuelve a lo suyo. */
     rockola(id = '', segundos, mas = {}) { const antes = momentoDe(dia); roc.toca(id, segundos, reloj); ponDia(mas, antes); },
+    /** (606) Un minuto con el pescador: la cámara baja al muelle y él hace lo que diga la partida (app/static/pesca.js). Sin ella, la deja. */
+    pesca(j, queda = false) { pes.pon(j ?? null); if (!queda) ve(j ? 'pesca' : 'laguna', j ? 1.1 : 1.3); pide(); },
+    /** Si el pescador está en su muelle y en lo suyo: ni de fiesta, ni con paraguas, ni dormido. */
+    get muelle() { return pes.libre; },
     /** Lo que habría en la plaza sin la rockola: con eso se sabe si puede sonar (rockola.js: `rockolaCalla`). */
     get sinRockola() { return loSuyo(dia); },
     /** Todos quietos, como en una foto; la cámara y la luz siguen. */

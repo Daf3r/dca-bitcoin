@@ -188,6 +188,20 @@ if all(os.path.exists(os.path.join(sys.argv[1], f'gato-{n}.png')) for n in GATO)
     tira.save(os.path.join(APP, 'foto-gatos.webp'), quality=76, method=6)
     print('gatos', tira.size)
 
+# (606) Lo que sale de la laguna (pesca.json, con `retratos.mjs`), en el orden de `pesca.js`: arriba la foto y abajo su sombra bajo el agua.
+PECES = 'mojarra plateada tilapia guapote bagre camaron cangrejo dorada bota otrabota'.split()
+if all(os.path.exists(os.path.join(sys.argv[1], f'pez-{n}.png')) for n in PECES):
+    tira = Image.new('RGBA', (300 * len(PECES), 480))
+    for i, n in enumerate(PECES):
+        foto = Image.open(os.path.join(sys.argv[1], f'pez-{n}.png')).convert('RGBA')
+        foto = foto.crop(foto.getbbox())
+        foto.thumbnail((276, 212), Image.LANCZOS)
+        x, y = 300 * i + (300 - foto.width) // 2, (240 - foto.height) // 2
+        tira.paste(foto, (x, y))
+        tira.paste(Image.merge('RGBA', [Image.new('L', foto.size, c) for c in (12, 66, 84)] + [foto.getchannel('A')]), (x, y + 240))
+    tira.save(os.path.join(APP, 'foto-peces.webp'), quality=80, method=6)
+    print('peces', tira.size)
+
 # Los tres osos de «Pulso de la red», el de la cabecera del Observatorio y el guía de los refugios (red.json, con `retratos.mjs`), recortados a lo que se ve en cada dibujo.
 for k, caja, ancho in (('carga', (108, 112, 768, 840), 240), ('telescopio', (192, 156, 924, 790), 300),
                        ('astronomo', (59, 32, 696, 818), 180), ('viajero', (18, 0, 577, 720), 280), ('llega', (52, 0, 641, 720), 295)):

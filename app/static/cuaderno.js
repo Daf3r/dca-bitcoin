@@ -131,14 +131,15 @@ function abrir() {
   ofrecerPaseo();
   ventana.showModal();
   $('fa-hoja').scrollTop = 0;
-  elGato();
+  suelta('./cuaderno-gato.js', (m) => m.pintaGato($('fa-gato'), () => ventana.close()));
+  suelta('./cuaderno-pesca.js', (m) => m.pintaPesca($('fa-pesca'), () => ventana.close()));
 }
 
-/** (600) La hoja del gato de la plaza: se pide al abrir el cuaderno. */
-async function elGato() {
-  const url = new URL('./cuaderno-gato.js', import.meta.url);
+/** Las hojas sueltas, el gato (600) y la pesca (606): se piden al abrir el cuaderno. */
+async function suelta(ruta, pinta) {
+  const url = new URL(ruta, import.meta.url);
   url.search = new URL(import.meta.url).search;
-  try { (await import(url.href)).pintaGato($('fa-gato'), () => ventana.close()); } catch { /* el cuaderno sigue sin ella */ }
+  try { pinta(await import(url.href)); } catch { /* el cuaderno sigue sin ella */ }
 }
 lista.addEventListener('click', (e) => {
   const id = e.target.closest('[data-especie]')?.dataset.especie;

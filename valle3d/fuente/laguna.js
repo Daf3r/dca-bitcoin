@@ -6,6 +6,8 @@ import { AGUA } from './terreno.js';
 import { mezcla, Modelo, semilla } from './util.js';
 
 export const MUELLE = { x: 38.7, z: 95.6, y: 0.62 };
+/** La cubeta de lo pescado, en el muelle: [x, z]. */
+export const CUBETA = [MUELLE.x + 2.6, 95.95];
 /** A qué altura del muelle está la escalera. */
 export const ESCALERA = 44.85;
 /** La vuelta corta, cuando hay gente en el agua: la osezna va delante con su flotador (verano.js). */
