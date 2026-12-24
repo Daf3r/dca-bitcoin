@@ -21,6 +21,8 @@ FOTOS = {
     **{f'espera-{f}{k}': (68, 1, 1, None) for f in ('', 'alta-') for k in 'dia tarde noche alba'.split()},
     **{f'fiesta-{k}': (70, 1, 1, None) for k in 'flor amistad santa madre pizza padre feria patria nino libro millon cumple'.split()},
     **{f'fiesta-{k}': (70, 1.12, 1.02, None) for k in 'nuevo difuntos mercado halving'.split()},
+    # Las doce hojas del calendario (meses.json, 508), al tamaño de imprimir.
+    **{f'mes-{k}': (72, 1.12 if k in ('nuevo', 'mercado') else 1.06 if k == 'viento' else 1, 1.02, None) for k in 'nuevo flor santa alba madre padre lluvia feria patria nino viento mercado'.split()},
     **{f'cima-{k}': (72, 1.1 if 'noche' in k else 1, 1, None) for k in 'dia tarde noche lluvia navidad navidad-tarde navidad-noche'.split()},
     **{f'album-{k}': (72, 1.1 if k == 'noche' else 1, 1, None) for k in 'oro tarde lluvia noche'.split()},
     'arbol': (72, 1, 1, None),

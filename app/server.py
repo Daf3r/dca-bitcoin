@@ -1533,6 +1533,11 @@ def estilos_lente() -> Response:
     return _servir_versionado("lente.css", "text/css", _REF_CSS, _cache_recurso())
 
 
+@app.get("/calendario.css")
+def estilos_calendario() -> Response:
+    return _servir_versionado("calendario.css", "text/css", _REF_CSS, _cache_recurso())
+
+
 @app.get("/styles.css")
 def estilos() -> Response:
     return _servir_versionado("styles.css", "text/css", _REF_CSS, _cache_recurso())

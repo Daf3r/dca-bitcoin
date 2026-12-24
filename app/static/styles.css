@@ -9699,6 +9699,7 @@ html[data-escena-fuera] .huella-tiempo *, .escena[data-desliza] .huella-tiempo *
 #ca-texto { line-height: 1.46; text-wrap: pretty; color: var(--txt2); margin: 6px 0 0; font-size: .95rem; }
 #ca-meses { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap; margin: 8px 0; }
 #ca-cerca { font-size: .87rem; min-height: var(--toque); }
+#ca-papel { width: 100%; justify-content: center; margin-top: 12px; }
 #ca-lista { display: grid; gap: 7px; grid-template-columns: repeat(4,minmax(0,1fr)); }
 #ca-lista button {
   display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px;

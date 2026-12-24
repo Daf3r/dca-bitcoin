@@ -1,0 +1,74 @@
+/* 508 · El calendario para imprimir. La hoja se mide por su propio ancho (cqw): se ve igual en la pantalla, a cualquier tamaño, y en el papel. */
+#d-calendario { padding: 0; width: min(76rem, 94vw); max-width: none; height: min(94dvh, 62rem); max-height: none; overflow: hidden; border-radius: 30px; }
+#d-calendario[open] { display: flex; flex-direction: column; }
+#d-calendario::backdrop { backdrop-filter: none; background: radial-gradient(ellipse, #082128d9, #03161ef7); }
+#d-calendario .an-cab { flex: none; padding: 10px 14px 10px 26px; }
+#d-calendario .an-cab h2 { font: 625 1.5rem/1.1 var(--serif); font-variant-numeric: lining-nums; }
+#d-calendario .an-cab button { flex: none; display: grid; place-items: center; width: var(--toque); height: var(--toque); min-height: 0; padding: 0; background: transparent; }
+#d-calendario .an-cab button:disabled { opacity: .35; cursor: default; }
+#cl-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: auto minmax(20rem, 1fr); gap: 28px; padding: 22px 28px; }
+#cl-papel { height: 100%; aspect-ratio: 1 / 1.3; }
+#cl-lado { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+#cl-meses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+#cl-meses button { min-height: var(--toque); border: 0; border-radius: 14px; background: var(--s2); color: var(--txt); font: 640 1rem/1 var(--sans); cursor: pointer; }
+#cl-meses button:hover { background: var(--s3); }
+#cl-meses button[aria-pressed="true"] { background: var(--txt); color: var(--fondo); }
+#cl-meses button:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 2px; }
+#cl-fechas { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 4px 0; list-style: none; }
+#cl-fechas li { display: flex; gap: 12px; padding: 8px 4px; line-height: 1.35; border-bottom: 1px solid var(--s3); }
+#cl-fechas li:last-child { border: 0; }
+#cl-fechas b { flex: none; width: 1.8rem; font: 640 1.1rem/1.2 var(--serif); font-variant-numeric: lining-nums; color: var(--naranja-txt); text-align: end; }
+#cl-pie { display: grid; gap: 10px; }
+#cl-pie p { margin: 0; color: var(--txt2); font-size: .94rem; }
+#cl-aviso:empty { display: none; }
+#cl-pie .secundario { justify-content: center; width: 100%; }
+
+.cl-hoja { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 1 / 1.3; overflow: hidden; background: #fffdf6; color: #1d2f33; color-scheme: light; border-radius: 6px; box-shadow: 0 1px 2px #0006, 0 24px 50px -24px #000b; print-color-adjust: exact; -webkit-print-color-adjust: exact; font-family: var(--sans); }
+.cl-foto { height: 61cqw; background: #cfe3df 50% 60% / cover no-repeat; }
+.cl-hoja header { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 2.1cqw 3cqw 1.3cqw; }
+.cl-hoja h3 { margin: 0; font: 640 7cqw/1 var(--serif); letter-spacing: -.02em; color: #12474c; }
+.cl-hoja header b { font: 500 4.6cqw/1 var(--serif); font-variant-numeric: lining-nums; color: #a4511d; }
+.cl-hoja header p { grid-column: 1 / 3; margin: .9cqw 0 0; font-size: 1.95cqw; line-height: 1.2; color: #4a5d60; }
+.cl-hoja table { width: calc(100% - 6cqw); height: 49.5cqw; margin: 0 3cqw; border-collapse: collapse; table-layout: fixed; }
+.cl-hoja th { height: 3cqw; padding: 0 0 .6cqw .7cqw; font-size: 1.6cqw; font-weight: 650; line-height: 1; text-align: start; color: #4a5d60; }
+.cl-hoja th:first-child, .cl-hoja .cl-libre b { color: #b23a1e; }
+.cl-hoja td { height: calc(46.2cqw / var(--semanas, 6)); padding: .7cqw .7cqw .3cqw; vertical-align: top; border: .12cqw solid #d9cfb8; font-size: 1.42cqw; line-height: 1.12; overflow: hidden; }
+.cl-hoja td:empty { background: #f7f0df; }
+.cl-hoja td b { display: block; margin-bottom: .35cqw; font: 640 2.9cqw/1 var(--serif); font-variant-numeric: lining-nums; }
+.cl-hoja td span { display: block; font-weight: 640; overflow-wrap: anywhere; }
+.cl-hoja td i { display: flex; align-items: center; gap: .5cqw; margin-top: .3cqw; font-style: normal; color: #4a5d60; }
+.cl-hoja td i::before { content: ""; flex: none; width: 1.25cqw; height: 1.25cqw; border-radius: 50%; background: #f5cf73; box-shadow: inset 0 0 0 .14cqw #b98a2c; }
+.cl-hoja footer { position: absolute; right: 3cqw; bottom: 1cqw; font-size: 1.3cqw; line-height: 1.2; color: #4a5d60; }
+.cl-nuevo { background-image: url("foto-mes-nuevo.webp"); }
+.cl-flor { background-image: url("foto-mes-flor.webp"); }
+.cl-santa { background-image: url("foto-mes-santa.webp"); }
+.cl-alba { background-image: url("foto-mes-alba.webp"); }
+.cl-madre { background-image: url("foto-mes-madre.webp"); }
+.cl-padre { background-image: url("foto-mes-padre.webp"); }
+.cl-lluvia { background-image: url("foto-mes-lluvia.webp"); }
+.cl-feria { background-image: url("foto-mes-feria.webp"); }
+.cl-patria { background-image: url("foto-mes-patria.webp"); }
+.cl-nino { background-image: url("foto-mes-nino.webp"); }
+.cl-viento { background-image: url("foto-mes-viento.webp"); }
+.cl-mercado { background-image: url("foto-mes-mercado.webp"); }
+
+@media (max-width: 899px) {
+  #d-calendario { width: calc(100vw - 16px); height: auto; max-height: 94dvh; border-radius: 24px; }
+  #d-calendario .an-cab { padding: 6px 8px 6px 18px; }
+  #d-calendario .an-cab h2 { font-size: 1.25rem; }
+  /* Los meses arriba: al elegir uno, la hoja queda a la vista. */
+  #cl-cuerpo { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; overscroll-behavior: contain; padding: 12px; }
+  #cl-lado { display: contents; }
+  #cl-meses { order: -1; flex: none; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  #cl-meses button { padding: 0; font-size: .94rem; }
+  #cl-papel { flex: none; height: auto; width: 100%; max-width: 34rem; margin-inline: auto; }
+  #cl-fechas { order: 1; flex: none; overflow: visible; }
+}
+@media print {
+  @page calendario { size: letter portrait; margin: 7mm; }
+  html:has(#d-calendario[open]), body:has(#d-calendario[open]) { page: calendario; height: auto !important; min-height: 0 !important; overflow: visible !important; margin: 0; padding: 0; background: white !important; color-scheme: light; }
+  body:has(#d-calendario[open]) > :not(#d-calendario), body:has(#d-calendario[open])::before, body:has(#d-calendario[open])::after, #d-calendario[open]::backdrop, #d-calendario .an-cab, #cl-lado { display: none !important; }
+  #d-calendario[open], #cl-cuerpo, #cl-papel { display: block; position: static !important; width: 100%; max-width: none; height: auto; max-height: none; aspect-ratio: auto; margin: 0; padding: 0; border: 0; overflow: visible; background: white; box-shadow: none; transform: none !important; animation: none !important; }
+  .cl-hoja { border-radius: 0; box-shadow: none; background: white; break-inside: avoid; }
+  .cl-hoja + .cl-hoja { break-before: page; }
+}

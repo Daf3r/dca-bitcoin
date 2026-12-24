@@ -3,6 +3,7 @@ import { escribirCarta } from './capsulas.js';
 import { fechaCorta, fechaHablada } from './lib.js';
 import { diasDelValle, celebracionesDe } from './dias-del-valle.js';
 import { foto } from './foto.js';
+import { avisar } from './avisar.js';
 
 const cielo = window.libroCielo, ventana = $('d-almanaque'), hoja = $('ca-hoja'), lista = $('ca-lista');
 let dias, actual, cerca, hoy, anio, modo;
@@ -46,6 +47,7 @@ function preparar(conservar = false) {
   cerca = dias.indexOf(elegido);
   $('ca-cerca').textContent = coinciden.length ? 'Hoy' : elegido.desde < hoy ? 'Al inicio' : 'Próxima fecha';
   $('ca-anio').textContent = `Fiestas de ${anio}`;
+  $('ca-papel').textContent = `Calendario ${Number(hoy.slice(0, 4)) + (hoy.slice(5) >= '10-01' ? 1 : 0)} para imprimir`;
   lista.replaceChildren(...dias.map((e, i) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -81,6 +83,14 @@ $('ca-carta').addEventListener('click', () => escribirCarta());
 $('ca-ant').addEventListener('click', () => mostrar(actual - 1));
 $('ca-sig').addEventListener('click', () => mostrar(actual + 1));
 $('ca-cerca').addEventListener('click', () => mostrar(cerca, true));
+// (508) Las doce hojas para la cocina: se piden al abrirlas, con su hoja de estilos.
+let calendario;
+$('ca-papel').addEventListener('click', async () => {
+  const b = $('ca-papel'), suya = (n) => { const u = new URL(n, import.meta.url); u.search = new URL(import.meta.url).search; return u.href; };
+  b.setAttribute('aria-busy', 'true');
+  calendario ??= Promise.all([import(suya('./calendario.js')), new Promise((ok, mal) => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: suya('./calendario.css'), onload: ok, onerror: mal })))]);
+  try { await (await calendario)[0].abrir(); } catch { calendario = undefined; avisar('No se pudo abrir el calendario. Vuelve a intentarlo.', null, true); } finally { b.removeAttribute('aria-busy'); }
+});
 lista.addEventListener('click', (e) => {
   const b = e.target.closest('[data-acto]');
   if (b) mostrar(Number(b.dataset.acto), true);
