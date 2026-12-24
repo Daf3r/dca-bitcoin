@@ -289,7 +289,7 @@ Salen a la misma hora que en la escena dibujada (`cielo.js: turnoFiesta`).
 | Momento | Quién y qué hace | Se puede mejorar |
 |---|---|---|
 | `paletero` | El carrito con su sombrilla; todos con su paleta | que se le derrita a uno |
-| `cine` | La sábana entre dos varas; una película de sombras y todos de espaldas | palomitas |
+| `cine` | En la sábana, la película del libro: «Tú» sube y el sendero se enciende; sin libro, las sombras. El osezno gira la manivela del proyector, dos comen palomitas y los demás aplauden al final (`cine.js`) | que alguien llegue tarde y se siente adelante |
 | `telescopio` | Luna nueva: la maestra mira por el telescopio y los demás esperan su turno | que se turnen |
 | `globos` | Un globo para cada osezno | uno que se escapa |
 | `fotografo` | Todos posan y él mira por la cámara de cajón | que la foto quede en el tablón |

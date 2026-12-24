@@ -2,7 +2,8 @@
 // ahí. Se pide al tocar el pueblo (puertas.js) y solo existe con el valle en 3D encendido. Lo que ocurre lo decide el valle de siempre.
 import { R, reducido, rutaCercana, vozLibro } from './estado.js';
 import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from './lib.js';
-import { cartelDeLaguna, cartelDeMilpa, cartelDePlaza, GEMINIDAS } from './dia-3d.js';
+import { cartelDeLaguna, cartelDeMilpa, GEMINIDAS } from './dia-3d.js';
+import { cartelConCine } from './cine-del-valle.js';
 import { etapasPasadas, mudar } from './paisaje-3d.js';
 import { sonidoValle } from './sonidos-valle.js';
 import { abrirVentanita, hayVentanita } from './ventanita.js';
@@ -27,7 +28,7 @@ function cartelDelLetrero({ m, fecha }) {
 }
 /** Cada lugar: su botón, su cartel y lo que dice. @type {[string, string, () => [string, string]][]} */
 const LUGARES = [
-  ['plaza', 'Plaza', () => cartelDePlaza(valle.momento)],
+  ['plaza', 'Plaza', () => cartelConCine(valle.momento)],
   ['tu', '', () => {
     const q = pasadas()[aviso];
     if (q) return cartelDelLetrero(q);

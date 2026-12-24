@@ -14,11 +14,10 @@ export const CAMBIOS = [
   {
     id: '2026-12-wa-las-fiestas-que-faltaban',
     items: [
-      'La noche del 7 de septiembre no se prende ningún poste: el pueblo se alumbra con farolitos de papel, como en Ahuachapán.',
-      'El 14 la antorcha pasa de mano en mano. El 15 el desfile sale con trajes típicos, cachiporristas y banda de paz.',
-      'En octubre y noviembre hay concurso de piscuchas: diez en el aire, una que se enreda en la ceiba y un ganador distinto cada año.',
-      'El primer domingo de mayo, las palmas cargadas de flores salen de la iglesia al pie de la montaña, como en Panchimalco.',
-      'Los martes y las noches de luna llena hay cuento en la plaza, cada vez uno distinto, y se puede leer. Alguien de sombrerote lo oye detrás de la ceiba.',
+      'En septiembre hay noche de farolitos, como en Ahuachapán, y desfile con trajes típicos.',
+      'En octubre y noviembre, concurso de piscuchas. En mayo, las palmas de Panchimalco.',
+      'Los martes hay cuento en la plaza, cada vez uno distinto, y se puede leer.',
+      'El cine cuenta el libro: el sendero se enciende desde la primera compra.',
     ],
   },
   {

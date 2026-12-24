@@ -10,6 +10,7 @@ import { delCirco } from './circo.js';
 import { barquitos } from './barquitos.js';
 import { concurso } from './concurso.js';
 import { palmas } from './palmas.js';
+import { cine } from './cine.js';
 import { cuentos } from './cuentos.js';
 import { conVisitas, forasteros, VISITAS } from './forasteros.js';
 import { cuadrilla } from './cuadrilla.js';
@@ -229,7 +230,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
   GUION.retrato = fotoDeAno({ pieza });
   GUION.finde = finDeAno({ pieza, lleva, chispa, conChispa, abraza, brasas, reloj });
   Object.assign(GUION, delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, chispa, copas, mano, brinda, canta, pasa, barre, cosas, de, LARGO, RUTA, MESA, puertaDeLaIglesia: () => pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2), extra: (o) => G.add(o) }));
-  Object.assign(GUION, farolitos({ pieza, lleva, de }), patria({ pieza, lleva, de, cosas, reloj }), concurso({ pieza, lleva, de, reloj }), palmas({ pieza, lleva, de, reloj }), cuentos({ pieza, lleva, copas })); // (580 a 584)
+  Object.assign(GUION, farolitos({ pieza, lleva, de }), patria({ pieza, lleva, de, cosas, reloj }), concurso({ pieza, lleva, de, reloj }), palmas({ pieza, lleva, de, reloj }), cuentos({ pieza, lleva, copas }), cine({ pieza, lleva })); // (580 a 585)
   conVisitas(GUION, { invita, brinda, copas });
   GUION.barquitos = () => barquitos({ pieza, de, charcos: GUION.charcos() });
   /** Los de la pelota: la esperan con los brazos abiertos y la empujan. */

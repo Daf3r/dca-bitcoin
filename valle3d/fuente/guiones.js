@@ -3,7 +3,7 @@
 // Lo cuenta, con sus porqués, docs/valle-3d-guiones.md.
 import * as T from 'three';
 import { EN_MANO, escalera, mesa, olla, pelota } from './enseres.js';
-import { alfombra, arbolito, arco, banderines, bloques, brasero, cafe, camara, carrito, chapoteo, cine, comal, corazon, cruzDeMayo, dulces, EN_MANO_ANO as M, flores, hilo, monedon, papelillos, pastel, pinata, piscucha, pizzas, tambor, TIRAS, velitas, voladores } from './enseres-ano.js';
+import { alfombra, arbolito, arco, banderines, bloques, brasero, cafe, camara, carrito, chapoteo, comal, corazon, cruzDeMayo, dulces, EN_MANO_ANO as M, flores, hilo, monedon, papelillos, pastel, pinata, piscucha, pizzas, tambor, TIRAS, velitas, voladores } from './enseres-ano.js';
 import { canastos, chispitas, hamaca, pan, pizarra, trompos } from './enseres-dia.js';
 import { TOMA as V } from './gestos.js';
 import { MUELLE } from './laguna.js';
@@ -484,14 +484,6 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       },
       saca: () => [adorna('nino'), conTambor('pescador')],
     }),
-    // El cine del pueblo: la sábana al fondo y todos de espaldas, mirándola.
-    cine: () => ({
-      luz: [-33.6, 3.6, 101.4, 11],
-      estan: {
-        osezna: [-35.5, 105.4, 3.05, mira(0, -1)], osezno: [-33.4, 105.5, -3.05, mira(3, 1)], abuela: [-38.2, 104.2, 2.8, mira(5, -1)], cartero: [-30.6, 104.4, -2.85, mira(7, 1)], maestra: [-28.2, 103.6, -2.65, mira(1.4, 1)], panadera: [-40.6, 103.4, 2.6, mira(8.4, -1)], globero: [-26.0, 102.4, -2.4, mira(4, 1)],
-      },
-      saca: () => [pieza('cine', cine, -33.6, PISO, 98.9)],
-    }),
     // Luna nueva: el cielo más oscuro, y un telescopio en la plaza.
     telescopio: () => ({
       luz: [-34, 2, 104, 5],
@@ -662,8 +654,6 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
   }
   /** Ofrece lo que lleva y lo vuelve a guardar. */
   function ofrece(f, d = V.caja) { return (t) => { const k = entre(ciclo(t + f, 7)[0], 1, 1.8, 4.6, 5.4); return { manos: [k > 0.02 ? [V.junta, V.abre, k * 0.5] : V.junta, [d, V.vaso, k]], mece: 0.4 * sin(t * 1.4 + f), brinca: ciclo(t + f, 7)[0] > 5.6 && ciclo(t + f, 7)[0] < 6.2 ? (ciclo(t + f, 7)[0] - 5.6) / 0.6 : 0 }; }; }
-  /** De espaldas a quien mira: ve algo en el fondo y de vez en cuando se lo comenta a quien tiene al lado. */
-  function mira(f, lado = 1, alza = 0.12) { return (t) => ({ manos: [V.junta, V.junta], cielo: alza, gira: 0.75 * lado * entre(ciclo(t + f, 10)[0], 2, 2.6, 4.2, 5), mece: 0.25 * sin(t * 0.9 + f) }); }
   /** Van juntos, uno medio paso delante del otro para que se vean los dos, y se paran a mirar. */
   function enPareja(lado) {
     return (t, s) => {

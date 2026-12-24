@@ -658,24 +658,6 @@ export function cafe() {
   return enCapa(arma(m));
 }
 const max2 = Math.max;
-/** El cine del pueblo: la sábana entre dos varas, el proyector y su haz. */
-export function cine() {
-  const m = new Modelo(), G = new T.Group(), W = 6.4, H = 3.7, dib = new T.Mesh(new T.PlaneGeometry(W, H), new T.ShaderMaterial({
-    uniforms: { ...U }, vertexShader: 'varying vec2 vQ; void main(){ vQ = uv; vec3 p = position; p.z += .05*sin(uv.x*9.)*uv.y; gl_Position = projectionMatrix*modelViewMatrix*vec4(p, 1.); }',
-    // Una película de sombras: el sol sube detrás de una montaña y un pajarito cruza.
-    fragmentShader: `varying vec2 vQ; uniform float uTiempo; float cerro(float x, float c, float w, float h){ return h*max(0., 1. - abs(x - c)/w); }
-      void main(){ vec2 p = vQ*vec2(${(W / H).toFixed(3)}, 1.); float t = fract(uTiempo/16.); vec2 s = vec2(.55 + t*.5, .15 + .72*sin(t*3.1416));
-        vec3 c = mix(vec3(1.,.93,.74), vec3(.98,.70,.42), smoothstep(.9, .1, p.y)); c = mix(c, vec3(1.,.99,.90), smoothstep(.13, .12, distance(p, s))); c += vec3(.25,.18,.06)*smoothstep(.5, .1, distance(p, s));
-        float m1 = max(cerro(p.x, 1.05, .75, .62), cerro(p.x, .45, .5, .36)), m2 = .14 + .05*sin(p.x*5. + 1.); c = mix(c, vec3(.42,.27,.22), smoothstep(.006, -.006, p.y - m1)); c = mix(c, vec3(1.,.96,.88), smoothstep(.006, -.006, p.y - m1)*step(.50, p.y)*step(abs(p.x - 1.05), .3)); c = mix(c, vec3(.22,.14,.13), smoothstep(.006, -.006, p.y - m2));
-        for (int i = 0; i < 3; i++) { float f = float(i); vec2 b = vec2(mod(uTiempo*.11 + f*.13, 2.) - .15, .74 + .05*sin(uTiempo*.8 + f*2.) - f*.05), q = p - b; float ala = abs(q.x)*(.7 + .5*sin(uTiempo*6. + f*2.)); c = mix(c, vec3(.2,.13,.12), smoothstep(.009, .004, abs(q.y - ala))*step(abs(q.x), .05)); }
-        c *= .93 + .07*sin(uTiempo*23.)*sin(uTiempo*7.); c *= smoothstep(0., .03, min(min(vQ.x, 1. - vQ.x), min(vQ.y, 1. - vQ.y)))*.2 + .8; gl_FragColor = vec4(c*1.12, 1.); ${FIN} }`,
-  }));
-  dib.position.set(0, 1.5 + H / 2, 0);
-  for (const k of [-1, 1]) m.cil(0.09, 0.08, 5.6, '#8a5230', { x: (W / 2 + 0.2) * k, y: 2.8, n: 10 }).tubo([[(W / 2 + 0.2) * k, 5.2, 0], [(W / 2 + 0.05) * k, 5.2, 0]], 0.03, CREMA, { n: 4, tramos: 1 });
-  m.bloque(W + 0.4, 0.09, 0.09, '#8a5230', { y: 5.32, r: 0.03 }).bloque(W + 0.16, H + 0.16, 0.05, '#fffaf0', { y: 1.5 + H / 2, z: -0.06, r: 0.02 });
-  G.add(arma(m), dib, halos([[0, 3.4, 0.8, 8]], '#ffc88a', 0.3));
-  return enCapa(G);
-}
 /** El carrito de las paletas, con su sombrilla y su campanita. */
 export function carrito() {
   const m = new Modelo();
