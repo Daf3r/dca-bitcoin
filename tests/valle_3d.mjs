@@ -21,6 +21,9 @@ assert.deepEqual([17.7, 17.75, 21.9, 22].map((h) => momentoDelDia(h < 22 ? 'fres
 const sinApagon = { apagon: () => false }, papel = (f, h, otra) => { const l = luces(f, h, 'fresca', laLuz(sinApagon, f, h, otra)); return [l.sale, l.apagon ?? 0]; };
 assert.deepEqual([papel('2027-09-07', 17.6), papel('2027-09-07', 21), papel('2027-09-07', 22), papel('2027-09-07', 17.6, true), papel('2027-09-08', 17.6)], [[false, 0.01], [false, 0.01], [false, 0], [true, 0], [true, 0]]);
 assert.equal(luces('2027-09-07', 21.5, 'fresca', 'papel').ventanas, 1, 'esa noche nadie apaga su ventana');
+// (581) El 15 de septiembre, antes y después del desfile se van a casa a cambiarse.
+assert.deepEqual([['p15-banderitas', 6.6], ['p15-banderitas', 6 + 40 / 60], ['p15-banderitas', 6 + 50 / 60], ['desfile', 7], ['desfile', 11 + 50 / 60], ['desfile', 11 + 51 / 60], ['p15-plaza', 12], ['p15-plaza', 12 + 10 / 60]].map(([t, h]) => momentoDelDia(t, '2027-09-15', h)),
+  ['p15-banderitas', 'visten', 'vistiendose', 'desfile', 'desfile', 'vistiendose', 'visten', 'p15-plaza']);
 assert.equal(momentoDelDia('d-flores', '2027-11-01', 9), 'd-flores', 'la fiesta del calendario manda');
 assert.equal(momentoDelDia('pupusas', '2027-11-01', 18), 'calabiuza');
 assert.equal(momentoDelDia('siesta', '2027-03-02', 13), 'siesta');

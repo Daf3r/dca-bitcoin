@@ -15,6 +15,7 @@ export const CAMBIOS = [
     id: '2026-12-wa-las-fiestas-que-faltaban',
     items: [
       'La noche del 7 de septiembre no se prende ningún poste: el pueblo se alumbra con farolitos de papel, como en Ahuachapán.',
+      'El 14 la antorcha pasa de mano en mano. El 15 el desfile sale con trajes típicos, cachiporristas y banda de paz.',
     ],
   },
   {

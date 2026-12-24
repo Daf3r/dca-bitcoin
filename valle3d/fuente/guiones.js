@@ -23,7 +23,7 @@ export const MOMENTO_ANO = {
   'n1-cuelga': 'cuelga', 'n1-plaza': 'elotes', 'n1-pinata': 'pinata', 'n1-dulces': 'dulces', 'd-flores': 'difuntos', 'd-vuelven': 'difuntos', 'd-velitas': 'velitas', 'i12-iglesia': 'domingo',
   'tp-mangos': 'mangos', 'p17-hombros': 'padre', 'vi-telescopio': 'telescopio', 'vi-boda': 'boda', 'vi-globos': 'globos', 'vi-fotografo': 'fotografo', 'vi-cine': 'cine', 'vi-paletero': 'paletero',
   // Las fechas que solo tienen escena aquí llegan ya con el nombre de su momento (app/static/fechas-3d.js).
-  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'aniversario', 'cumple', 'luna', 'apagon', 'heroe'].map((k) => [k, k])),
+  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'aniversario', 'cumple', 'luna', 'apagon', 'heroe', 'visten', 'vistiendose'].map((k) => [k, k])),
 };
 /** Los turnos de un día cualquiera. Van después del ánimo del precio: si la semana se mueve, manda él. */
 export const DIARIO = { alba: 'amanece', amanece: 'amanece', manana: 'clases', mercado: 'mercado', tortillas: 'sombra', salida: 'sombra', siesta: 'siesta', tarde: 'trompo', vuelta: 'trompo', fresca: 'fresca' };
@@ -273,19 +273,6 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       estan: { osezna: [-34.9, 104.8, 0.2, ondea(0)], osezno: [-31.2, 104.9, -0.2, ondea(1.5)], maestra: [-28.4, 102.6, -0.3, ondea(3)], abuela: [-39.4, 101.4, 0.3, ondea(4)], panadera: [-36.6, 101.2, 0.15, aplaude(2)], cartero: [-33.0, 101.6, 0, aplaude(1)] },
       saca: () => [adorna('patria')],
       lleva: () => ['osezna', 'osezno', 'maestra', 'abuela'].map((q) => lleva(q, 'banderita', 1, M.banderita(), V.vara)),
-    }),
-    desfile: () => ({
-      estan: {
-        maestra: [0, 0, 0, conBandera(enFila(0))], cartero: [0, 0, 0, (t, s) => ({ ...enFila(1.35)(t, s), manos: redobla(t) })], osezna: [0, 0, 0, conBandera(enFila(2.55, 1.35, 2.3, 1.5))], osezno: [0, 0, 0, conBandera(enFila(3.45, 1.35, 2.3, 1.5))], panadera: [0, 0, 0, conBandera(enFila(4.6))],
-        musico: [0, 0, 0, (t, s) => ({ ...enFila(5.95)(t, s), toca: 1 })], abuela: [-33.4, 97.8, 0.02, aplaude(0)], globero: ORILLADO,
-      },
-      saca: () => [adorna('patria'), conTambor('cartero')],
-      lleva: () => ['maestra', 'osezna', 'osezno', 'panadera'].map((q) => lleva(q, 'banderita', 1, M.banderita(), V.vara)),
-    }),
-    antorcha: () => ({
-      estan: { cartero: [0, 0, 0, (t, s) => ({ ...enFila(0, 2.6, 2.3, 2.5)(t, s), manos: mano(V.vara) })], osezna: [0, 0, 0, conBandera(enFila(1.3, 2.6, 2.3, 1.9))], osezno: [0, 0, 0, conBandera(enFila(2.3, 2.6, 2.3, 1.9))], maestra: [-30.6, 98.8, -0.1, aplaude(0)], abuela: [-37.2, 98.6, 0.1, aplaude(1)], musico: [-39.6, 98.6, 0.35, musica[3]], globero: ORILLADO },
-      saca: () => [adorna('patria')],
-      lleva: () => [lleva('cartero', 'antorcha', 1, M.antorcha, V.vara), ...['osezna', 'osezno'].map((q) => lleva(q, 'banderita', 1, M.banderita(), V.vara))],
     }),
     farolitos: () => ({
       luz: [-34, 3.4, 104, 9],

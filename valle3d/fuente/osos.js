@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mate, NIEBLA, U } from './materiales.js';
 import { AGARRE, gestos } from './gestos.js';
 import { vistenForasteros } from './ropa-forasteros.js';
+import { vistenPatria } from './ropa-patria.js';
 import { mezcla, Modelo, paso, tabla, tope } from './util.js';
 
 const PELO = '#fffaf2', HOCICO = '#fff1e3', NARIZ = '#2a1512', RUBOR = '#f7a68e', OREJA = '#ee9f88', CEJA = '#b98a66', ALMOHADA = '#f0a58c', BLANCO = '#ffffff';
@@ -1068,6 +1069,7 @@ function molde(quien, prenda, ...tonos) {
   return moldes.get(clave);
 }
 Object.assign(VESTIR, vistenForasteros({ base, prenda, falda, tela, saco, sombrero, bigote, boton, enRopa, enTorso, anchoTorso, FONDO, CABEZA })); // (543)
+Object.assign(VESTIR, vistenPatria({ base, prenda, falda, sombrero, gorra, lentes, bigote, panuelo, correa, boton, flor, sabana, enRopa, enTorso, enCofia, anchoTorso, FONDO, CUERPO, CABEZA, PIE_I, PIE_D })); // (581)
 const SENTADOS = new Set(['guia', 'camisita', 'chiquitin']);
 for (const t of Object.keys(ATUENDO)) for (const [q, peana] of [['tu', true], ['caminante', false]]) VESTIR[`${q}-${t}`] = (m) => VESTIR.tu(m, peana, ATUENDO[t]);
 /** Lo suelto: de qué hueso cuelga y por dónde se mece. */

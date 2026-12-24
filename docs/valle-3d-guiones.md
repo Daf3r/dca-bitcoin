@@ -274,9 +274,10 @@ Salen a la misma hora que en la escena dibujada (`cielo.js: turnoFiesta`).
 | `elotes` | agosto y 1 de octubre | Elote asado para todos | el puesto con su humo |
 | `baile` | 5 de agosto, noche | Tres parejas, música y papel picado | trajes de fiesta |
 | `patria` | 14 y 15 de septiembre | Banderitas azul y blanco | trajes típicos |
-| `antorcha` | 14 de septiembre, 16:00 | El cartero corre con la antorcha y los demás lo siguen | relevo |
+| `antorcha` | 14 de septiembre, 16:00 | La antorcha pasa de mano en mano: cuatro puestos y cinco que corren, así que en cada vuelta a cada quien le toca otro tramo | hecho (581) |
 | `farolitos` | 14 de septiembre, noche | Vuelta a la plaza en fila, cada quien con su farolito | farolitos con formas |
-| `desfile` | 15 de septiembre | Tambor, banderas y paso marcado | cachiporristas |
+| `desfile` | 15 de septiembre, 7:00 a 11:50 | La bandera, dos cachiporristas con su bastón, el redoblante, el bombo y una pareja de campo; la abuela y el músico miran | hecho (581) |
+| `visten`, `vistiendose` | 15 de septiembre, de 6:40 a 7:00 y de 11:51 a 12:10 | Se van a casa a cambiarse, primero tres y luego los demás; el músico afina | |
 | `cuelga`, `pinata`, `dulces` | 1 de octubre | Se cuelga la piñata, le pegan por turnos y recogen dulces | vendar los ojos |
 | `difuntos` | 1 y 2 de noviembre | Flores y papel de colores, con calma | una foto en el tablón |
 | `velitas` | 2 de noviembre, noche | Velitas en el suelo; se quedan en silencio | que las encienda uno |
