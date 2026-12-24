@@ -42,7 +42,7 @@ function orillita() {
   m.pon(g, (x, y, z) => (y < -3.4 ? '#5d6b62' : mezclaColor('#3f8a4f', '#7fb857', 0.5 + 0.5 * sin(x * 0.07 + 2 * sin(z * 0.08)))));
   for (let i = 0; i < 90; i++) {
     const a = az() * 2 * PI, r = 0.92 * Math.sqrt(az()), x = cos(a) * r * 132, z = -6 + sin(a) * r * 58, y = alto(x, z);
-    if (Math.abs(x) < 58 && Math.abs(z) < 34) continue; // donde se sientan
+    if (x > -78 && x < 96 && Math.abs(z) < 34) continue; // donde se sientan
     if (i % 3) for (const k of [-1, 0, 1]) m.pon(new T.ConeGeometry(1, 8 + 5 * az(), 6), mezclaColor('#3f8a4f', '#8ec25f', az()), { x: x + k * 2, y: y + 3, z, rz: -k * 0.3 });
     else m.cil(0.4, 0.45, 7, '#4d9a58', { x, y: y + 3, z, n: 6 }).esfera(2.3, ['#fff3dc', '#ffc56b', '#e88a7c'][i % 9 / 3 | 0], { x, y: y + 7, z, sy: 0.7, n: 12 });
   }
@@ -50,7 +50,7 @@ function orillita() {
   const f = farolito(false);
   const G = junta(m, l);
   f.scale.setScalar(1.1);
-  f.position.set(62, alto(62, -4) + 15, -4);
+  f.position.set(82, alto(82, -4) + 15, -4);
   G.add(f);
   return G;
 }

@@ -13,3 +13,17 @@ export function seVe(caja, alLlegar) {
   if (alLlegar) pide.set(caja, alLlegar);
   ojo.observe(caja); cerca.observe(caja);
 }
+let sitio = { e: /** @type {Element | null | undefined} */ (null), y: 0 };
+/**
+ * Pinta sin mover lo que se está leyendo más abajo: las tarjetas llegan tarde (la luna espera al nodo) y Safari no compensa el salto. Se corrige
+ * solo lo que el navegador no haya corregido ya. Se recuerda dónde estaba: si no, el redondeo sumaría un píxel en cada reconexión del nodo.
+ * @param {Element} ultima la última de estas tarjetas @param {() => void} pinta
+ */
+export function sinSalto(ultima, pinta) {
+  const y = (/** @type {Element} */ e) => e.getBoundingClientRect().top, sigue = (/** @type {Element | null} */ e) => e && ultima.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING && y(e) > 0 && y(e) < innerHeight;
+  const e = scrollY > 0 ? [document.activeElement, document.elementFromPoint(innerWidth / 2, innerHeight / 2)].find(sigue) : null;
+  if (e && (e !== sitio.e || Math.abs(y(e) - sitio.y) >= 2)) sitio = { e, y: y(e) };
+  pinta();
+  const salto = e?.isConnected ? Math.round(y(e) - sitio.y) : 0;
+  if (salto) scrollBy({ top: salto, behavior: 'instant' });
+}

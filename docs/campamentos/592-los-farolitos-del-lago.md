@@ -21,6 +21,10 @@ Son dos preguntas distintas. Juntarlas en un lago obligaba a leer dos escalas a 
 - El más bajo queda siempre por encima del agua. El orden es el de las compras, a espacios iguales; debajo van el primer mes y el último.
 - El cambio es el mismo del comprobante («BTC +30.3%»). Un cambio que en pantalla sale 0.0 % no cuenta ni como más ni como menos: se dice aparte.
 
+## Lo que se lee abajo no salta
+Las tarjetas de este lote llegan un poco después que las demás (la luna espera al nodo). `vivas.js: sinSalto` conserva el sitio de lo que se está leyendo más abajo, que en «Todo junto» puede ser la lista.
+Lo encontró `tren_de_carga`. Y el reloj reserva desde el principio el sitio de sus dos cifras: al llegar las horas crecía 54 px en el teléfono.
+
 ## Al tocar uno
 Se rodea con un aro y debajo se lee su fecha, sus sats, su precio y cuánto ha cambiado BTC. Un enlace lleva a su **comprobante**; si junta varias, a **esas compras** en Movimientos, con «← Volver a Gráficos»
 (el mismo camino de «Año por año»: `reportes.js: abrirPeriodo`). Vale el ratón, el dedo o el teclado: es un `slider`, con flechas, AvPág, Inicio, Fin e Intro. Se elige el más cercano, así que no hay que atinarle.

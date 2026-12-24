@@ -153,9 +153,10 @@ async function reloj() {
       mira({ width: 390, height: 844, tema: 'oscuro', efectos: 'esenciales' }, '2026-12-24T01:10:00-06:00', [], '390', async (p) => {
         const c = await p.locator('.rp-dial').boundingBox();
         assert.ok(c.width >= 190, `la carátula se toca bien: ${c.width}`);
-        await p.touchscreen.tap(c.x + c.width * 0.12, c.y + c.height * 0.5);
+        const toca = (x, y) => p.locator('.rp-dial').tap({ position: { x: c.width * x, y: c.height * y } }); // espera a que la página esté quieta
+        await toca(0.12, 0.5);
         assert.match(await lee(p), /ayer a las 6 a\. m\./);
-        await p.touchscreen.tap(c.x + c.width * 0.5, c.y + c.height * 0.5);
+        await toca(0.5, 0.5);
         assert.match(await lee(p), /ahora/);
       }),
     ]);
@@ -219,7 +220,7 @@ async function lago() {
       assert.match(await dice(p), /Cada farolito junta las compras de un mes\./);
       assert.doesNotMatch(await dice(p), /\b(tu|tus|compraste|hiciste)\b/i);
       const c = await p.locator('.fl-mando').boundingBox();
-      await p.mouse.click(c.x + c.width * 0.7, c.y + c.height * 0.3);
+      await p.locator('.fl-mando').click({ position: { x: c.width * 0.7, y: c.height * 0.3 } });
       assert.match(await dice(p, '#fl-lee'), /\d+ compras, [\d,]+ sats a \$[\d,]+ de promedio/);
       const cuantas = Number((await dice(p, '#fl-lee')).match(/(\d+) compras/)[1]);
       await p.click('#fl-abre');

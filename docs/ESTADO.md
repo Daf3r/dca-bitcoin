@@ -16,6 +16,8 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   las Gemínidas desde el prado; la noche que se va la luz; el Sábado de Gloria y la canícula en la laguna, y las tarjetas con lo de cada época en el borde. Ideas 10, 11, 12, 13, 40 y 100.
 - **La orilla** (lote 8, campamentos 516 a 522, rama `claude/lote-8-la-orilla`): las paradas son un paseo al otro lado del lago, con seis lugares y los hitos de 4M y 4.5M. Al guardar una compra
   se ve caminar a «Tú» allá, y ahí se acampa la noche en que se llega. El mapa de metas se repartió: el ritmo en Resumen, la simulación en Gráficos, las postales en Historia y las cumbres en «Tus metas».
+- **Gráficos y Resumen** (lote 15, campamentos 590 a 592, rama `claude/lote-15-graficos-y-resumen`): tres tarjetas nuevas en Gráficos. Los farolitos del lago (cada compra, por encima o por debajo de su precio
+  de ese día), el reloj del precio (las últimas 24 horas) y la luna del halving. Ideas 78, 79 y 80. La 83, la mesa del guía, no se hace: el porqué, en [proxima-version.md](proxima-version.md).
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -55,7 +57,6 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 | 12 | Tu casa y la familia | 50 Tu casa por dentro · 51 La cápsula del tiempo · 52 Los oseznos crecen · 22 El osito de cada quien · 53 La pizarra del domingo · 75 El mural de la escuela |  |
 | 13 | Pasa algo en el pueblo | 6 Una obra que dura un mes · 34 El tren trae visitas · 37 Regateo en el mercado · 38 Barquitos de papel · 74 El huerto de la abuela · 41 Llega el circo |  |
 | 14 | Las fiestas que faltan | 27 El desfile con sus trajes · 28 Los farolitos de septiembre · 29 Noches de cuento · 30 Flores y palmas · 35 El cine proyecta tu película · 36 Concurso de piscuchas | La 30 es de mayo; la 27 y la 28, de septiembre |
-| 15 | Gráficos y Resumen | 78 Los farolitos del lago · 79 El reloj del precio · 80 La luna del halving · 83 La mesa del guía | Antes de la 83, mirar si aún hace falta con el Resumen nuevo |
 | 16 | Jugar y compartir | 42 ¿Dónde está el gato? · 46 Pesca en la laguna · 47 La rockola del pueblo · 23 Un clip para tus historias · 24 La foto del día · 25 Postales que respiran · 48 Stickers del pueblo |  |
 
 **La orilla, región por región.** El lote 8 hizo el lago y sus cuentas; faltan cinco regiones. Son 36 lugares en

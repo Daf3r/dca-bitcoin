@@ -43,6 +43,8 @@ html[data-efectos="todos"]:not([data-ligero], [data-oculta]) .lh[data-visible] .
    la foto, de la línea y de la manecilla. */
 .rp-cuerpo { display: grid; gap: 12px; height: 100%; align-content: space-between; }
 .rp-dos { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: .7rem 0 0; }
+/* Cada uno ocupa ya lo que medirá con su cifra: si no, al llegar las horas la tarjeta daba un salto en el teléfono. */
+.rp-dos > div { flex: 0 1 14.5rem; }
 .rp-dos dt { display: flex; align-items: center; gap: 7px; color: var(--txt2); font-size: .95rem; }
 .rp-dos dt i { width: 0; height: 0; border: 6px solid transparent; }
 .rp-dos .rp-alto { border-top: 0; border-bottom: 10px solid var(--txt); }

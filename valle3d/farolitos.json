@@ -1,5 +1,5 @@
 [
 {"nombre":"farolito","osos":[],"vista":{"alcance":2,"niebla":0,"noche":true,"linea":0.001,"an":40,"al":60,"x":0,"y":0,"d":900,"sube":0.06,"lente":3.818,"k":12,"lugar":[{"que":"farolito"}]}},
 {"nombre":"estaca","osos":[],"vista":{"alcance":2,"niebla":0,"noche":true,"linea":0.001,"an":8,"al":40,"x":0,"y":0,"d":900,"sube":0,"lente":2.546,"k":12,"lugar":[{"que":"estaca"}]}},
-{"nombre":"orillita","osos":[{"quien":"guia","x":-36,"z":0,"ry":3.0,"t":1.2,"fase":0.1,"pose":{"cielo":0.5}},{"quien":"chiquitin","x":27,"z":4,"ry":-2.85,"t":2.0,"fase":0.6,"pose":{"cielo":0.6}}],"vista":{"alcance":2,"niebla":0,"noche":true,"linea":0.001,"an":310,"al":130,"x":0,"y":48,"d":1200,"sube":0.13,"lente":6.2,"k":4,"lugar":[{"que":"orillita"}]}}
+{"nombre":"orillita","osos":[{"quien":"guia","x":-44,"z":0,"ry":3.0,"t":1.2,"fase":0.1,"pose":{"cielo":0.5}},{"quien":"chiquitin","x":34,"z":4,"ry":-2.85,"t":2.0,"fase":0.6,"pose":{"cielo":0.6}}],"vista":{"alcance":2,"niebla":0,"noche":true,"linea":0.001,"an":310,"al":130,"x":0,"y":48,"d":1200,"sube":0.13,"lente":6.2,"k":4,"lugar":[{"que":"orillita"}]}}
 ]
