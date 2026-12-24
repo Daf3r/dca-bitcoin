@@ -7,7 +7,7 @@ import { mezcla, paso, tope } from './util.js';
 import { sombras } from './vida.js';
 
 /** Otro pelo que los de la plaza, para que nadie los confunda. */
-const PELO = { perro: { '#b8703c': '#4a4d5e', '#7c4326': '#2d2f3d', '#d8432f': '#2b7f86' }, gato: { '#ec8f3f': '#a3a9b8', '#bf5f28': '#6d7488', '#1d8f92': '#d8432f' } };
+export const PELO = { perro: { '#b8703c': '#4a4d5e', '#7c4326': '#2d2f3d', '#d8432f': '#2b7f86' }, gato: { '#ec8f3f': '#a3a9b8', '#bf5f28': '#6d7488', '#1d8f92': '#d8432f' } };
 /** Lo que miden al lado de «Tú», a cuántos metros de camino lo sigue el perro, y lo que da en un paso. */
 const ALTO = 4.3, DETRAS = 4.5, ZANCADA = 2.7;
 export const NOMBRES = { perro: 'El perro', gato: 'El gato', buho: 'El búho' };

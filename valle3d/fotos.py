@@ -386,3 +386,28 @@ if os.path.exists(os.path.join(sys.argv[1], 'correo-0.png')):
         tira.paste(Image.open(os.path.join(sys.argv[1], f'correo-{n}.png')).convert('RGBA').resize((200, 240), Image.LANCZOS), (n * 200, 0))
     tira.save(os.path.join(APP, 'foto-correo.webp'), quality=82, alpha_quality=92, method=6)
     print('correo', tira.size)
+
+# (513) La panadera y su caja registradora (caja.json, con `retratos.mjs`): esperando y con la manivela abajo, en una tira.
+if os.path.exists(os.path.join(sys.argv[1], 'caja-0.png')):
+    tira = Image.new('RGBA', (2 * 720, 464))
+    for n in range(2):
+        tira.paste(Image.open(os.path.join(sys.argv[1], f'caja-{n}.png')).convert('RGBA').crop((0, 100, 819, 628)).resize((720, 464), Image.LANCZOS), (n * 720, 0))
+    tira.save(os.path.join(APP, 'foto-caja.webp'), quality=84, alpha_quality=92, method=6)
+    print('caja', tira.size)
+
+# (511) Quién sube contigo (companeros.json, con `retratos.mjs`): el perro, el gato y el búho, en una tira.
+if os.path.exists(os.path.join(sys.argv[1], 'compa-perro.png')):
+    tira = Image.new('RGBA', (3 * 220, 220))
+    for n, q in enumerate(('perro', 'gato', 'buho')):
+        tira.paste(Image.open(os.path.join(sys.argv[1], f'compa-{q}.png')).convert('RGBA').resize((220, 220), Image.LANCZOS), (n * 220, 0))
+    tira.save(os.path.join(APP, 'foto-companeros.webp'), quality=84, alpha_quality=92, method=6)
+    print('companeros', tira.size)
+
+# (514) El cartero trae un aviso y su buzón (cartero.json, con `retratos.mjs`): ocho cuadros de paso y, en el último, enseña el sobre.
+if os.path.exists(os.path.join(sys.argv[1], 'cartero-0.png')):
+    tira = Image.new('RGBA', (9 * 270, 324))
+    for n in range(9):
+        tira.paste(Image.open(os.path.join(sys.argv[1], f'cartero-{n}.png')).convert('RGBA').resize((270, 324), Image.LANCZOS), (n * 270, 0))
+    tira.save(os.path.join(APP, 'foto-cartero.webp'), quality=82, alpha_quality=92, method=6)
+    Image.open(os.path.join(sys.argv[1], 'buzon.png')).convert('RGBA').resize((240, 240), Image.LANCZOS).save(os.path.join(APP, 'foto-buzon.webp'), quality=86, alpha_quality=94, method=6)
+    print('cartero', tira.size)

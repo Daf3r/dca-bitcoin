@@ -6,7 +6,9 @@ import { BODEGA } from './bodega.js';
 import { CUARTOS } from './cuartos.js';
 import { pinoDelMes } from './bosque.js';
 import { GALERIA } from './galeria.js';
+import { PELO } from './companero.js';
 import { cabinaDeCable, locomotora, tolva, vagonDeBloque, vapor } from './graficos.js';
+import { MOSTRADOR } from './mostrador.js';
 import { calidad, grosor, oso, QUIENES } from './osos.js';
 import { TOMA } from './gestos.js';
 import { U } from './materiales.js';
@@ -66,7 +68,7 @@ const luces = (noche) => {
 const dame = (quien, fase, prendas = []) => {
   const k = quien + fase + prendas.join();
   if (!hechos.has(k)) {
-    const o = quien.startsWith('grafico:') ? pieza(quien.slice(8)) : quien.startsWith('bosque:') ? arbol(Number(quien.slice(7))) : quien.startsWith('animal:') ? animal(quien.slice(7), { alto: 100 * K, fase }) : oso(quien, { alto: 100 * K, fase });
+    const o = quien.startsWith('grafico:') ? pieza(quien.slice(8)) : quien.startsWith('bosque:') ? arbol(Number(quien.slice(7))) : quien.startsWith('animal:') ? animal(quien.split(':')[1], { alto: 100 * K, fase, pelo: quien.endsWith(':suyo') ? PELO[quien.split(':')[1]] : undefined }) : oso(quien, { alto: 100 * K, fase });
     for (const p of prendas) o.viste(...[p].flat());
     hechos.set(k, o);
   }
@@ -76,7 +78,7 @@ const dame = (quien, fase, prendas = []) => {
 const toma = (q) => (typeof q === 'string' ? TOMA[q] : q);
 const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 }) => {
   const g = new T.Group();
-  g.add((UTILERIA[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que])(...con));
+  g.add((UTILERIA[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que])(...con));
   g.position.set(x, y, z);
   g.rotation.set(rx, ry, rz);
   g.scale.setScalar(s);

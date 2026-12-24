@@ -474,6 +474,11 @@
   <div class="sk-cards" id="sk-cards" aria-hidden="true" data-p="resumen"><i></i><i></i><i></i></div>
 
 
+  <aside id="buzon" aria-labelledby="bz-t" data-p="resumen" hidden>
+    <i class="bz-foto" aria-hidden="true"></i>
+    <div><h2 id="bz-t">El cartero dejó una carta</h2><ul id="bz-lista"></ul></div>
+  </aside>
+
   <section class="tramo" id="tramo" aria-labelledby="t-tramo" hidden data-p="resumen">
     <!-- (502) La montaña de la foto, con el camino encendido hasta donde va el tramo: la misma del mapa de metas (arte-ruta.js). -->
     <div class="ruta-foto" id="t-montana" aria-hidden="true"></div>
@@ -2368,6 +2373,14 @@
     </div>
     <button type="button" class="eq-paseo" id="eq-prendas" aria-haspopup="dialog">Guardarropa de temporada</button>
     <div id="eq-perchas" role="group" aria-label="Probar trajes"></div>
+    <fieldset id="eq-companero" hidden>
+      <legend data-libro="¿Quién sube con el guía?">¿Quién sube contigo?</legend>
+      <label><input type="radio" name="eq-companero" value=""><i aria-hidden="true"></i><span>Nadie</span></label>
+      <label><input type="radio" name="eq-companero" value="perro"><i aria-hidden="true"></i><span>Perro</span></label>
+      <label><input type="radio" name="eq-companero" value="gato"><i aria-hidden="true"></i><span>Gato</span></label>
+      <label><input type="radio" name="eq-companero" value="buho"><i aria-hidden="true"></i><span>Búho</span></label>
+      <p id="eq-compa-nota" role="status"></p>
+    </fieldset>
     <div class="eq-opciones">
       <button type="button" id="eq-usar" hidden>Vestir al guía</button>
       <button type="button" id="eq-pista" hidden></button>

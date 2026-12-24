@@ -2,7 +2,7 @@ import { leerCuenta } from './apertura.js';
 import { abrirVisitas } from './privacidad.js';
 import { usdMovimiento, satsConUnidad, unidadSats, cumpleHoy, entero, fechaLarga, haceRato, nombreHito, nombreWallet, primeraCompra, saludoTalDia, talDiaComoHoy, textoCumple, textoMeta, usd0 } from './lib.js';
 import { montarAvisos } from './avisos.js';
-import { cambiosPendientes, mostrarCambios } from './cambios.js';
+import { cambiosPendientes, mostrarCambios, ultimoCambio } from './cambios.js';
 import { fijarSonido, sonar, sonidoActivo } from './sonido.js';
 import { enTV, entrarTV, fijarTeleDuerme, teleDuermeActiva } from './tv.js';
 import { pintarSesiones } from './sesiones.js';
@@ -485,11 +485,21 @@ async function pintarBandeja() {
   ul.hidden = !lista.length;
   $('av-b-vacia').hidden = Boolean(lista.length);
 }
+/** (514) Un aviso dentro de la app: con el valle en 3D lo trae el cartero; sin él, o si no se puede pedir, se abre como siempre. */
+export function traeCarta(carta) {
+  if (!tresD()) { carta.abre(); return; }
+  const url = new URL('./cartero.js', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  import(url.href).then((m) => m.llegaCarta(carta), () => { if (!document.querySelector('dialog[open]')) carta.abre(); });
+}
 // Tras entrar: una sola vez por dispositivo se ofrece activar los avisos. Los lectores primero ven su bienvenida.
 export async function ofrecerAvisos() {
   if (avisosOfrecidos || !S.rol || !S.cargado || document.querySelector('dialog[open]') || enTV() || enMedir()) return;
   if (S.rol === 'lector' && !novedadesMostradas) return;
-  if (cambiosPendientes()) { mostrarCambios(); return; } // «Qué hay de nuevo»: antes de la oferta de avisos
+  if (cambiosPendientes()) { // «Qué hay de nuevo»: antes de la oferta de avisos
+    traeCarta({ id: ultimoCambio, titulo: 'Qué hay de nuevo en la app', abre: mostrarCambios });
+    return;
+  }
   avisosOfrecidos = true;
   if (await avisosUI.ofrecer(S.rol)) avisar('Avisos activados en este dispositivo.', null, true);
 }

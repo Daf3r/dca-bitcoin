@@ -9,7 +9,7 @@ import { actualizarSuave, cargarCompras, cargarHistorico, desdeHistorico } from 
 import { irAPestana } from './pestanas.js';
 import { $, R, S, api, normalizar, precioVigente, reducido, rutaCercana } from './estado.js';
 import { MS_SUBIDA, ocuparEscena, pintar } from './pintar.js';
-import { saleElRecibo } from './recibo.js';
+import { preparaRecibo, saleElRecibo } from './recibo.js';
 import { paseo } from './tresd.js';
 import { resaltar } from './lista.js';
 import { avanceCercano, nombreMeta } from './reportes.js';
@@ -302,6 +302,7 @@ export function abrirHoja(id = null, tipoInicial = 'compra') {
   clearTimeout(cierre);
   cierre = null;
   pendientes.clear();
+  if (!id) preparaRecibo();
   $('h-fecha').removeAttribute('aria-invalid');
   const c = id ? S.compras.find((x) => x.id === id) : null;
   Object.assign(H, { editando: c?.id ?? null, guardando: false, origen: document.activeElement, confirmadoPara: '', estimado: false, otroDia: false });

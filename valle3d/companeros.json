@@ -1,0 +1,65 @@
+[
+ {
+  "nombre": "compa-perro",
+  "osos": [
+   {
+    "quien": "animal:perro:suyo",
+    "ry": 0.22,
+    "t": 1
+   }
+  ],
+  "vista": {
+   "an": 100,
+   "al": 100,
+   "x": 0,
+   "y": 52,
+   "d": 330,
+   "sube": 0.1,
+   "lente": 20,
+   "k": 4,
+   "linea": 0.0022
+  }
+ },
+ {
+  "nombre": "compa-gato",
+  "osos": [
+   {
+    "quien": "animal:gato:suyo",
+    "ry": 0.22,
+    "t": 1
+   }
+  ],
+  "vista": {
+   "an": 100,
+   "al": 100,
+   "x": 0,
+   "y": 52,
+   "d": 330,
+   "sube": 0.1,
+   "lente": 20,
+   "k": 4,
+   "linea": 0.0022
+  }
+ },
+ {
+  "nombre": "compa-buho",
+  "osos": [
+   {
+    "quien": "animal:buho",
+    "ry": 0.22,
+    "t": 1
+   }
+  ],
+  "vista": {
+   "an": 100,
+   "al": 100,
+   "x": 0,
+   "y": 52,
+   "d": 330,
+   "sube": 0.1,
+   "lente": 20,
+   "k": 4,
+   "linea": 0.0022
+  }
+ }
+]

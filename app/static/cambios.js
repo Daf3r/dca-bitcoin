@@ -768,6 +768,8 @@ export const CAMBIOS = [
 const ULTIMO = CAMBIOS[0];
 
 const dCam = $('d-cambios');
+/** De qué versión es lo último: así se sabe si el cartero ya trajo esa carta. */
+export const ultimoCambio = ULTIMO.id;
 /** ¿Falta mostrar el aviso de cambios a esta persona? (Con `null` —cuenta nueva— se marca en silencio y no hay nada que mostrar.) */
 export function cambiosPendientes() {
   if (!S.rol || S.cambios === undefined) return false;
