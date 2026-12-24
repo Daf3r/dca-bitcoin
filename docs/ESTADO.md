@@ -23,7 +23,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   Lo pidió el dueño el 24 dic 2026: «Documenta eso para cada lote deben subir todo a main antes de comenzar la nueva sesión con el nuevo lote». Sustituye a los PR apilados.
   **Excepción, solo por el 24 dic 2026**: el dueño pidió aprovechar el día y que cada lote empiece sin esperar al anterior. Él avisa cuándo se vuelve a la normalidad, un lote a la vez.
   Mientras dure: el lote nuevo parte de la rama del 7 (o de `main`, si el 7 ya entró); cada PR va contra `main` y se mezcla cuando su CI está en verde; antes de mezclar, la sesión trae `main`,
-  recompila `valle-3d.js` y repite sus pruebas; y se avisa a las otras sesiones. Los números de campamento van reservados para no chocar: **lote 8, del 516 al 529; lote 9, del 530 al 539**.
+  recompila `valle-3d.js` y repite sus pruebas; y se avisa a las otras sesiones. Los números de campamento van reservados para no chocar: **lote 8, del 516 al 529; lote 9, del 530 al 539; lote 13, del 540 al 549**.
 - **Las sesiones nuevas se abren con esfuerzo extra alto** (`effort: xhigh` al crearlas). Lo pidió el dueño el 24 dic 2026.
 - **Las sesiones se hablan antes de mezclar** si hay otra abierta en este repositorio, «para no hacer algo que arruine lo ya trabajado».
 - **Desplegar en el servidor** lo sigue haciendo el dueño: estar en `main` no cambia la app que usa la familia.
