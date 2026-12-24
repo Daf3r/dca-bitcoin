@@ -11603,10 +11603,13 @@ try {
         await p.waitForSelector(bosque);
         // La calle usa su propio lienzo 2D con los tres motores. La sierra en SVG
         // no deja atrás ningún contexto GL, ni siquiera uno sin el marcador.
-        const lienzos = await p.locator('#montana canvas').evaluateAll(lista=>lista.map(l=>
-          l.matches('#montana > canvas.v-paseantes[aria-hidden="true"]') && !!l.getContext('2d') &&
-          getComputedStyle(l).pointerEvents === 'none' && l.width*l.height <= 440000));
-        ok(lienzos.length<=1 && lienzos.every(Boolean), 'sierra SVG sin lienzos de motor y como máximo una calle 2D');
+        // El de los osos de la calle se va en el cuadro siguiente al de la sierra: se espera a que se haya ido.
+        const limpio = await p.waitForFunction(() => {
+          const lista = [...document.querySelectorAll('#montana canvas')];
+          return lista.length <= 1 && lista.every((l) => l.matches('#montana > canvas.v-paseantes[aria-hidden="true"]') && !!l.getContext('2d') &&
+            getComputedStyle(l).pointerEvents === 'none' && l.width * l.height <= 440000);
+        }, null, { timeout: 8000 }).then(() => true, () => false);
+        ok(limpio, 'sierra SVG sin lienzos de motor y como máximo una calle 2D');
       };
       await p.emulateMedia({ reducedMotion: 'reduce' });
       await ruta('pixi');

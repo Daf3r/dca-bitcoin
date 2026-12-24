@@ -58,6 +58,8 @@ try {
     ['con «Esenciales»', '/', { efectos: 'esenciales' }, true],
   ]) {
     const { p, abrir, cerrar } = await pagina(b, s.url, { width: 1280, height: 800, hora: 10, config });
+    // Vienen detrás de dos valles a toda pantalla pintados por software, y el equipo del CI sigue ocupado con ellos: más de los doce segundos de siempre.
+    p.setDefaultTimeout(65_000);
     if (tarjeta) await p.addInitScript(conTarjeta);
     await abrir(ruta);
     await p.waitForSelector('html:not([data-espera3d])', { state: 'attached' });
