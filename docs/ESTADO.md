@@ -21,8 +21,8 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **No se tocan los cálculos ni los datos** al cambiar cómo se ve algo.
 - **Cada lote se mezcla en `main` antes de abrir la sesión del siguiente.** Lo hace la sesión del lote, sin preguntar: un PR por lote, contra `main` y con su CI en verde.
   Lo pidió el dueño el 24 dic 2026: «Documenta eso para cada lote deben subir todo a main antes de comenzar la nueva sesión con el nuevo lote». Sustituye a los PR apilados.
-  **Excepción, solo por el 24 dic 2026: todos los lotes a la vez.** Lo pidió el dueño para aprovechar el día: «que se trabajen ya todas las ideas de una sola vez», por lote, y todo subido a GitHub.
-  Él avisa cuándo se vuelve a la normalidad, un lote a la vez. Cómo se trabaja mientras dure: [«Todos los lotes a la vez»](#todos-los-lotes-a-la-vez), más abajo.
+  **Excepción, solo por el 24 dic 2026: tres lotes a la vez**, para aprovechar el día. El dueño avisa cuándo se vuelve a uno a la vez, y va mirando el límite de uso, que se reinicia cada 5 horas.
+  Cómo se trabaja mientras dure: [«Varios lotes a la vez»](#varios-lotes-a-la-vez), más abajo.
 - **Las sesiones nuevas se abren con esfuerzo extra alto** (`effort: xhigh` al crearlas). Lo pidió el dueño el 24 dic 2026.
 - **Las pruebas largas las corre GitHub.** Aquí, antes de subir: `verificar_todo.mjs rapidas`, los bloques y expediciones de lo que se tocó, y `barrido pestanas`, que el CI no corre. La interfaz
   completa, las expediciones, accesibilidad, el banco y Lighthouse se ven en el PR, que tarda unos 13 minutos; con el CI en rojo no se mezcla. Lo pidió el dueño el 24 dic 2026, para avanzar más rápido.
@@ -72,8 +72,9 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
   encajan en el paseo.
 - **El peso**: hasta 320 llamadas de dibujo. En Navidad la página midió 319, sin gorro ni sombra en los osos de los lugares vecinos.
 
-### Todos los lotes a la vez
-Vale mientras dure la excepción del 24 dic 2026.
+### Varios lotes a la vez
+Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
+**de uno en uno y nunca más de tres a la vez**. En marcha: 8, 9 y 13. Después, en este orden: 12, que casi no choca con nadie; 14, cuando entre el 13; y 15, 10, 11 y 16, cuando entre el 8.
 
 | Lote | Rama | Campamentos | Con quién roza |
 |---|---|---|---|
@@ -87,7 +88,7 @@ Vale mientras dure la excepción del 24 dic 2026.
 | 15 | `claude/lote-15-graficos-y-resumen` | 590 a 599 | 8 (lo que muda a Gráficos y Resumen) y 9 (la luna) |
 | 16 | `claude/lote-16-jugar-y-compartir` | 600 a 609 | 8 (la pesca) y 11 (el gato) |
 
-- **Nadie abre otra sesión**: ya están todas. Cada lote parte de la rama del 7, o de `main` si el 7 ya entró, y no toca la rama de otro.
+- **Las demás sesiones no abren otra.** Cada lote parte de la rama del 7, o de `main` si el 7 ya entró, y no toca la rama de otro.
 - **Para chocar poco**: lo nuevo va en archivos propios y en los compartidos (`montar.js`, `paisaje-3d.js`, `terreno.js`, `agua.js`, `styles.css`, `index.html`, `app.js`) queda solo la línea que lo llama.
   En esta página cada lote cambia solo su renglón y añade el suyo en «Qué quedó listo». Si dos lotes necesitan lo mismo, se escriben y lo hace uno.
 - **A `main` se entra de uno en uno.** Con el lote listo y el CI de su PR en verde, la sesión le pide turno a la del lote 7, que lleva la fila por orden de llegada. Con el turno: trae `main`, recompila
