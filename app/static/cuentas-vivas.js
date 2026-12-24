@@ -29,12 +29,16 @@ export function vueltaDelPrecio(velas, ahora, precio) {
 }
 /** Los grados de una hora en el reloj de 24: el mediodía arriba y la medianoche abajo. @param {number} ts en segundos */
 export const giroDeHora = (ts) => { const { h, m, s } = horaSV(ts * 1000); return (h + m / 60 + s / H) * 15 - 180; };
+/** Los grados `g`, a no menos de 11 de la manecilla (`mano`), por el lado en que ya estaban. @param {number} g @param {number} mano */
+export const aparta = (g, mano) => { const d = ((g - mano + 540) % 360 + 360) % 360 - 180; return Math.abs(d) < 11 ? mano + (d > 0 ? 11 : -11) : g; };
 /** «a las 3 p. m.», «ayer al mediodía», «a la medianoche». Con `minutos`, la hora exacta. @param {number} ts @param {number} ahora */
 export function cuandoFue(ts, ahora, minutos = false) {
   const dia = (t) => Math.floor((t - 6 * H) / 86400), { h, m } = horaSV(ts * 1000), n = ((h + 11) % 12) + 1, s = h < 12 ? 'a.\u00a0m.' : 'p.\u00a0m.', exacta = minutos && m;
   const hora = !exacta && h === 12 ? 'al mediodía' : !exacta && !h ? 'a la medianoche' : `${n === 1 ? 'a la' : 'a las'} ${n}${exacta ? `:${String(m).padStart(2, '0')}` : ''}\u00a0${s}`;
   return `${dia(ts) < dia(ahora) && h ? 'ayer ' : ''}${hora}`; // la medianoche no es de ayer ni de hoy: es una sola en 24 horas
 }
+/** Lo mismo, sin tanta exactitud: «hacia las 3 p. m.», «ayer hacia el mediodía», «hacia la medianoche». @param {number} ts @param {number} ahora */
+export const haciaCuando = (ts, ahora) => cuandoFue(ts, ahora).replace(/\bal /, 'hacia el ').replace(/\ba (las?) /, 'hacia $1 ');
 
 // (592) De qué en qué se juntan las compras cuando no caben una a una. La semana empieza el lunes.
 const JUNTAS = [

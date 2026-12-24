@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import axe from 'axe-core';
-import { cuandoFue, farolitos, giroDeHora, vueltaDelPrecio } from '../app/static/cuentas-vivas.js';
+import { aparta, cuandoFue, farolitos, giroDeHora, haciaCuando, vueltaDelPrecio } from '../app/static/cuentas-vivas.js';
 import { pagina, servidor } from './segunda_base.mjs';
 
 const b = await chromium.launch();
@@ -91,6 +91,9 @@ function cuentasDelReloj() {
   assert.deepEqual([600, 3000].map((s) => Boolean(vueltaDelPrecio(velasHasta(t), Math.floor(t / 3600) * 3600 + 3600 + s, 77500).puntos.at(-1).corta)), [false, true]);
   assert.deepEqual(['T12:00', 'T00:00', 'T06:00', 'T18:00'].map((x) => giroDeHora(h(`2026-12-24${x}:00-06:00`))), [0, -180, -90, 90], 'el mediodía arriba, la medianoche abajo, el amanecer a la izquierda');
   assert.deepEqual([['T12:00', 0], ['T00:00', 0], ['T13:00', 0], ['T01:10', 1]].map(([x, m]) => cuandoFue(h(`2026-12-24${x}:00-06:00`), t, !!m)), ['al mediodía', 'a la medianoche', 'a la 1\u00a0p.\u00a0m.', 'a la 1:10\u00a0a.\u00a0m.']);
+  assert.deepEqual(['T12:00', 'T00:00', 'T13:00', 'T15:00'].map((x) => haciaCuando(h(`2026-12-24${x}:00-06:00`), t)).concat(haciaCuando(h('2026-12-23T21:00:00-06:00'), t)), ['hacia el mediodía', 'hacia la medianoche', 'hacia la 1\u00a0p.\u00a0m.', 'hacia las 3\u00a0p.\u00a0m.', 'ayer hacia las 9\u00a0p.\u00a0m.']);
+  // Las marcas de lo más alto y lo más bajo nunca quedan bajo la manecilla, tampoco a los dos lados de la medianoche.
+  assert.deepEqual([[40, 128], [128, 128], [131, 128], [-178, 176], [176, -178]].map(([g, m]) => aparta(g, m)), [40, 117, 139, 187, -189]);
 }
 /** El aparato, a esa hora de verdad, y lo que contesta el servidor. */
 const aLas = (iso, responde) => async (p) => {

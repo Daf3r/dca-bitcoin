@@ -1,7 +1,7 @@
 // 591 · El reloj del precio: las últimas 24 horas dadas la vuelta, con el mediodía arriba, la medianoche abajo y el cielo de cada hora detrás.
 // El reloj, el vallecito y el maquinista son una foto (valle3d/reloj.json); aquí van la línea, la manecilla y lo que se lee. Las velas se piden
 // al servidor cuando la tarjeta se acerca (`/api/precio/horas`), y el precio de ahora es el de toda la app.
-import { cuandoFue, giroDeHora, vueltaDelPrecio } from './cuentas-vivas.js';
+import { aparta, cuandoFue, giroDeHora, haciaCuando, vueltaDelPrecio } from './cuentas-vivas.js';
 import { $, S, api, precioVigente } from './estado.js';
 import { usd0 } from './lib.js';
 import { seVe } from './vivas.js';
@@ -102,10 +102,14 @@ function pinta() {
   cierra();
   caja.querySelector('.rp-banda').setAttribute('d', velas.length ? banda : '');
   for (const c of ['.rp-funda', '.rp-linea']) caja.querySelector(c).setAttribute('d', velas.length ? d : '');
-  const marca = (p, dentro) => { const g = p.ahora ? giroDeHora(p.ts) : giroDeHora(p.ts + 1800), l = r(p.precio); return `<path d="M${xy(g, l + (dentro ? -11 : 11))}L${xy(g - 4, l + (dentro ? -3.5 : 3.5))}L${xy(g + 4, l + (dentro ? -3.5 : 3.5))}Z"/>`; };
-  caja.querySelector('.rp-marcas').innerHTML = velas.length ? marca(alto, false) + marca(bajo, true) : '';
+  // ▲ y ▼, siempre derechos, como en el texto: uno por fuera de la línea y el otro por dentro. Si caen bajo la manecilla, se corren unos grados.
+  const marca = (p, s) => {
+    const [x, y] = en(aparta(giroDeHora(p.ts + (p.ahora ? 0 : 1800)), giroDeHora(ahora)), r(p.precio) + s * 9);
+    return `<path d="M${x.toFixed(1)} ${(y - s * 4.4).toFixed(1)}l4.4 ${s * 7.6}h-8.8Z"/>`;
+  };
+  caja.querySelector('.rp-marcas').innerHTML = velas.length ? marca(alto, 1) + marca(bajo, -1) : '';
   caja.toggleAttribute('data-listo', velas.length > 0);
-  const dice = (p) => (p ? `${usd0(p.precio)}, ${p.ahora ? 'ahora' : cuandoFue(p.ts, ahora).replace(/^(ayer )?a las? /, '$1hacia las ').replace('las 1 ', 'la 1 ')}` : '…');
+  const dice = (p) => (p ? `${usd0(p.precio)}, ${p.ahora ? 'ahora' : haciaCuando(p.ts, ahora)}` : '…');
   $('rp-alto').textContent = velas.length ? dice(alto) : '…';
   $('rp-bajo').textContent = velas.length ? dice(bajo) : '…';
   $('rp-h').textContent = vuelta.huecos ? ' Donde se corta, falta el dato de esa hora.' : '';

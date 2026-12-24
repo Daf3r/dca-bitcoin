@@ -139,16 +139,22 @@ function reloj() {
   return G;
 }
 
-/** La manecilla, de abajo (el centro) hacia arriba, con el sol o la luna que va sobre el aro. */
+/** La manecilla, de abajo (el centro) hacia arriba. El sol o la luna de la punta van por dentro del aro: no tapan ningún número. */
 function manecilla(astro) {
-  const m = new Modelo(), k = new Modelo(), G = new T.Group();
-  m.placa(new T.Shape([[-1.3, 46], [1.3, 46], [1, 101], [-1, 101]].map(([x, y]) => new T.Vector2(x, y))), 1.6, astro === 'sol' ? '#8a4a1c' : '#dfe6ff', { bisel: 0.35 });
-  if (astro === 'sol') {
-    for (let i = 0; i < 12; i++) m.en({ y: 113.4, rz: (i / 12) * 2 * PI }, () => m.pon(new T.ConeGeometry(2.3, 6.4, 4), '#ffb02e', { y: 13, sz: 0.6 }));
-    m.esfera(9.8, ['#ffb02e', '#ffe27a'], { y: 113.4, z: 2, sz: 0.55, n: 44 });
+  const m = new Modelo(), G = new T.Group(), Y = 93.6, sol = astro === 'sol';
+  m.placa(new T.Shape([[-1.3, 46], [1.3, 46], [1, sol ? 90 : 88.4], [-1, sol ? 90 : 88.4]].map(([x, y]) => new T.Vector2(x, y))), 1.6, sol ? '#8a4a1c' : '#c3d3ff', { bisel: 0.35 });
+  if (sol) {
+    for (let i = 0; i < 10; i++) m.en({ y: Y, rz: (i / 10) * 2 * PI }, () => m.pon(new T.ConeGeometry(1.5, 3.2, 4), '#ff9d1f', { y: 6, sz: 0.6 }));
+    m.esfera(4.7, ['#ffb02e', '#ffe27a'], { y: Y, z: 1.4, sz: 0.55, n: 40 });
   } else {
-    m.esfera(10.5, ['#c9d3f5', '#fffaf0'], { y: 113.4, z: 2, sz: 0.55, n: 44 });
-    for (const [x, y, r] of [[-3.6, 3, 2.3], [3, -2.4, 2.8], [2.6, 4.8, 1.4], [-3, -4.4, 1.5]]) m.esfera(r, '#b4bfe6', { x, y: 113.4 + y, z: 7.2 - Math.hypot(x, y) * 0.24, sz: 0.25, n: 20 });
+    // Media luna, un poco azulada, con dos cráteres.
+    const R = 6.4, r = 5.5, dx = 3.1, a = Math.acos((R * R - r * r + dx * dx) / (2 * dx * R)), b = Math.atan2(sin(a) * R, cos(a) * R - dx), f = new T.Shape();
+    f.absarc(0, 0, R, a, 2 * PI - a, false);
+    f.absarc(dx, 0, r, 2 * PI - b, b, true);
+    m.en({ y: Y, x: 0.6 }, () => {
+      m.placa(f, 1.6, '#a9c2ff', { bisel: 0.7 });
+      m.esfera(1.15, '#6f8bd6', { x: -4.4, y: 1.7, z: 2.2, sz: 0.3, n: 18 }).esfera(0.85, '#6f8bd6', { x: -3.7, y: -2.6, z: 2.2, sz: 0.3, n: 18 });
+    });
   }
   G.add(new T.Mesh(m.geometria(), mate()));
   G.children[0].castShadow = true;
