@@ -14,6 +14,8 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   El tablón de Doomsday se quitó de la plaza (tapaba al cartero); las estampas siguen en Historia. [501]
 - **El cielo y las estaciones** (lote 9, campamentos 530 a 535, rama `claude/lote-9-cielo-y-estaciones`): el suelo reverdece en mayo y se dora de noviembre a abril; la luna llena de plata, con serenata;
   las Gemínidas desde el prado; la noche que se va la luz; el Sábado de Gloria y la canícula en la laguna, y las tarjetas con lo de cada época en el borde. Ideas 10, 11, 12, 13, 40 y 100.
+- **Jugar y compartir** (lote 16, campamentos 600 a 606, rama `claude/lote-16-jugar-y-compartir`): el gato que cada día amanece en otro sitio, la rockola de la plaza, un clip de diez segundos,
+  la foto del día, láminas que se mueven, veinticuatro stickers y un minuto de pesca. Ideas 42, 47, 23, 24, 25, 48 y 46.
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -41,6 +43,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - Probar en la tele de la sala que el valle va fluido (idea 19): ahora baja la calidad solo si le cuesta, y «Medir este aparato» dice en qué nivel quedó. [506]
 - Imprimir una hoja del calendario en la impresora de casa, y ver el portón en el iPhone. [507, 508]
 - Guardar una compra en el iPhone y ver si el paseo de la cámara va fluido y dura lo justo. [510]
+- Mandar un sticker y un clip desde el iPhone, y ver si WhatsApp los toma bien. [602, 605]
 - Lo que solo puede hacer el dueño: [pendientes.md](pendientes.md). De las cien ideas, lo que queda está en [proxima-version.md](proxima-version.md).
 
 ## Los lotes que faltan
@@ -55,7 +58,6 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 | 13 | Pasa algo en el pueblo | 6 Una obra que dura un mes · 34 El tren trae visitas · 37 Regateo en el mercado · 38 Barquitos de papel · 74 El huerto de la abuela · 41 Llega el circo |  |
 | 14 | Las fiestas que faltan | 27 El desfile con sus trajes · 28 Los farolitos de septiembre · 29 Noches de cuento · 30 Flores y palmas · 35 El cine proyecta tu película · 36 Concurso de piscuchas | La 30 es de mayo; la 27 y la 28, de septiembre |
 | 15 | Gráficos y Resumen | 78 Los farolitos del lago · 79 El reloj del precio · 80 La luna del halving · 83 La mesa del guía | Antes de la 83, mirar si aún hace falta con el Resumen nuevo |
-| 16 | Jugar y compartir | 42 ¿Dónde está el gato? · 46 Pesca en la laguna · 47 La rockola del pueblo · 23 Un clip para tus historias · 24 La foto del día · 25 Postales que respiran · 48 Stickers del pueblo |  |
 
 **El lote 8, La orilla.** Lo decidió el dueño el 24 dic 2026: va antes de «El cielo y las estaciones» y en su propio lote. Las paradas pasan a ser un paseo junto al lago: 36 lugares en
 seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí sí se nota una compra pequeña.

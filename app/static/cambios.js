@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wa-jugar-y-compartir',
+    items: [
+      'En «Recorrer el valle» se puede pescar un minuto en la laguna y poner una canción en la rockola de la plaza.',
+      'El gato amanece cada día en otro sitio. Si lo encuentras, queda en el cuaderno de campo.',
+      'En Historia hay stickers del pueblo para el chat y una foto de la plaza de cada día.',
+      'En el Modo ambiental, la cámara también graba un clip de diez segundos.',
+    ],
+  },
+  {
     id: '2026-12-vz-el-cielo-y-las-estaciones',
     items: [
       'El suelo del valle cambia poco a poco: verde en invierno y dorado en verano.',
