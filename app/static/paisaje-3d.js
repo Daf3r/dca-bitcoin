@@ -177,7 +177,7 @@ async function encender() {
     puesto = esc.campos.join();
     const v = await montar(lienzo, {
       hilo: hiloDelDetalle,
-      caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: HORA[raiz.dataset.cielo], altitud: alt, parada, campos: esc.campos.length,
+      caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: hora(), altitud: alt, parada, campos: esc.campos.length,
       marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), dia: hoyDelValle(), doce: desdeLasDoce, laminas: ['/observatorio-polar-mini.webp', '/latveria-mini.webp'], alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
@@ -230,12 +230,16 @@ function alDiario() {
   t.tabIndex = -1;
   requestAnimationFrame(() => { $('diario').scrollIntoView({ block: 'start', behavior: reducido() ? 'instant' : 'smooth' }); t.focus({ preventScroll: true }); });
 }
+/** (501) La noche de la incursión, si alguien la activó en los retratos: el valle se queda en ella a cualquier hora. */
+const incursion = () => $('montana').hasAttribute('data-incursion');
+const hora = () => (incursion() ? 'incursion' : HORA[raiz.dataset.cielo]);
 function alDia() {
   if (!valle) { encender(); return; }
   if (!permitido()) { apagar(); return; }
   if (fuera?.quieto) { descansa(); return; }
   alaTele();
-  valle.cambiaHora(HORA[raiz.dataset.cielo]);
+  valle.ponIncursion(incursion());
+  valle.cambiaHora(hora());
   valle.ponDia(fuera?.dia?.() ?? hoyDelValle());
   descansa();
 }
@@ -284,7 +288,7 @@ export function mudar(suyo) {
 new MutationObserver(alDia).observe(raiz, { attributeFilter: [...CAMBIAN, 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-tv-duerme'] });
 new MutationObserver(descansa).observe($('tv-marco'), { attributeFilter: ['hidden'] });
 new MutationObserver(() => { if (valle?.ligero) descansa(); }).observe(escena, { attributeFilter: ['data-desliza'] });
-for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje']) window.addEventListener(e, alDia);
+for (const e of ['libro:dia', 'libro:turno', 'libro:tresd', 'libro:traje', 'libro:incursion']) window.addEventListener(e, alDia);
 $('m-fauna').addEventListener('visita', alDia);
 new ResizeObserver(() => { cuadro = 0; valle?.mide(); }).observe(host);
 document.addEventListener('pointermove', (e) => {

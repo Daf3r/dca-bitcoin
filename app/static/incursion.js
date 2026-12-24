@@ -108,6 +108,7 @@ export function prepararIncursion(host, boton, mostrar, plano) {
     boton.setAttribute('aria-pressed',String(enCurso));
     boton.querySelector('b').textContent=enCurso?'Volver al valle habitual':'Activar Doomsday';
     pintar(host,plano);
+    window.dispatchEvent(new Event('libro:incursion')); // el valle en 3D la lleva a su manera (paisaje-3d.js)
   };
   aplicar();
   host.addEventListener('libro:relieve',e=>{
