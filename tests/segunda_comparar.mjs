@@ -33,7 +33,7 @@ try{
     assert.equal(await p.locator('#'+id+' svg').count(),0);
   }
   await p.click('#pestanas [data-pestana="graficos"]');
-  await p.click('#ob-atajo');
+  await p.click('#ob-abrir');
   await p.click('#ob-rangos [data-plazo="30"]');
   await p.click('#ob-comparar summary');
   await p.waitForSelector('#ob-pares td');

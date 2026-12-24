@@ -1,5 +1,6 @@
 import { $, S, R } from './estado.js';
 import { agenda, cierre, limitesMes } from './cuentas.js';
+import { abrirPuerta } from './pestanas.js';
 import { pintarCambio } from './balance-mes.js';
 import { escenaDiciembre } from './diciembre.js';
 import { efemeride, entero, parteCustodia, usd, haceCuanto, haceRato, textoComision, sumarDias, sumarMeses, hoyISO, fechaCorta, fechaLarga, fechaHablada } from './lib.js';
@@ -448,9 +449,7 @@ $('ob-refrescar').addEventListener('click', () => {
 $('ob-red').addEventListener('click', () => {
   if ($('red').hidden) { fuentes(); return; }
   d.close();
-  $('t-red').tabIndex = -1;
-  $('t-red').focus({ preventScroll:true });
-  $('red').scrollIntoView({ block:'start' });
+  abrirPuerta('red', true, true);
 });
 function descargar(csv,nombre) {
   const archivo = new Blob([csv], { type:'text/csv;charset=utf-8' });

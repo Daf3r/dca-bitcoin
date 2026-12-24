@@ -15,6 +15,7 @@ try {
     const cierre=p.locator('#balance-mes');
     await p.evaluate(()=>document.getElementById('tramo').scrollIntoView());
     await cierre.waitFor();
+    await cierre.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'})); // 502 · va dentro de «Esta semana», más abajo
     await p.waitForFunction(()=>document.querySelector('#bm-valor')?.textContent.includes('$'));
     assert.match(await cierre.innerText(),/Diciembre 2026/);
     // La cifra del mes llega al acercar la tarjeta. El Diario no debe
@@ -100,7 +101,7 @@ try {
       assert.equal(await p.innerText('#ub-w'),'1 sat · <1%');
       assert.match(await p.getAttribute('#ub-dona','aria-label'),/menos del 1% .* más del 99%/);
       await p.click('#pestanas [data-pestana="graficos"]');
-      await p.click('#ob-atajo');
+      await p.click('#ob-abrir');
       assert.equal(await p.locator('#ob-reparto strong').first().innerText(),'1 sat');
       const partes=await p.locator('#ob-reparto progress').evaluateAll(barras=>
         barras.map(b=>[b.getAttribute('aria-valuetext'),b.parentElement.innerText.trim()]));

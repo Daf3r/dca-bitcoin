@@ -5,7 +5,7 @@ import { $, reducido } from './estado.js';
 const SECCIONES = {
   escena: () => document.querySelector('.escena'),
   grafico: () => ['mercado', 'valor', 'costo-prom', 'sats-acum'].map($).find((el) => el && !el.hidden && el.offsetParent !== null),
-  reportes: () => $('reportes'),
+  reportes: () => $('rep-ext'),
   compras: () => $('compras'),
 };
 const enlaces = () => [...document.querySelectorAll('#indice a[data-s]')];
@@ -37,7 +37,7 @@ if ('IntersectionObserver' in window) {
     for (const e of entradas) visibles.set(e.target.dataset.indice, e.isIntersecting);
     marcar();
   }, { rootMargin: '-45% 0px -50% 0px' }); // la sección que cruza la mitad de la pantalla
-  for (const [clave, ids] of [['escena', ['.escena']], ['grafico', ['#mercado', '#valor', '#costo-prom', '#sats-acum']], ['reportes', ['#reportes']], ['compras', ['#compras']]]) {
+  for (const [clave, ids] of [['escena', ['.escena']], ['grafico', ['#mercado', '#valor', '#costo-prom', '#sats-acum']], ['reportes', ['#rep-ext']], ['compras', ['#compras']]]) {
     for (const q of ids) { const el = document.querySelector(q); if (el) { el.dataset.indice = clave; obs.observe(el); } }
   }
 }

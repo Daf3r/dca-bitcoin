@@ -334,7 +334,10 @@ try {
   ]);
   assert.deepEqual(await detalles(),[0,0],'Resumen deja el detalle anual y las postales hasta abrir Gráficos');
   await p.click('#pestanas [data-pestana=graficos]');
-  assert.ok((await detalles()).every(n=>n>0),'el detalle aparece al entrar con los datos actuales');
+  const [cerrados,postales]=await detalles();
+  assert.ok(!cerrados && postales>0,'las postales aparecen al entrar; los años esperan detrás de su puerta (503)');
+  await p.click('#pu-anios');
+  assert.ok((await detalles()).every(n=>n>0),'el detalle aparece al abrirla con los datos actuales');
   await cerrar();
   console.log('305 · Odómetro sin forzar medidas y consulta sin rehacer la portada');
   // Entre 700 y 1099 px el recordatorio usa las dos columnas en

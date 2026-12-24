@@ -50,7 +50,7 @@ try {
     assert.equal(await p.isVisible('#d-pueblo'),false);
 
     await ir('graficos');
-    await p.tap('#ob-atajo');
+    await p.tap('#ob-abrir');
     await mostrar('Observatorio');
     await p.keyboard.press('Escape');
     await libre();
@@ -70,7 +70,7 @@ try {
     await p.waitForSelector('#m-interior:focus');
     await p.keyboard.press('Escape');
     await ir('graficos');
-    await p.tap('#ob-atajo');
+    await p.tap('#ob-abrir');
     await p.waitForSelector('#d-observatorio[open] #ob-curva svg');
     for(const nombre of visitas) {
       assert.deepEqual(puertas[nombre].peticiones,[s.url+'/'+nombre+'.js'+version]);

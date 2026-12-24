@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {
-  descripcionMontana, fechasDeMes, ultimoMovimiento, movimientosLista, ordenarMovimientos, filtrarMovimientos, agruparPorMes, serieCostoPromedio, masMovieron, serieSatsAcum, semanasDetalle, tramosCaida, variacionAyer, satsPorDolar, serieSatsPorDolar, perfilDolar, escalaCompras, usdSignoCorto, numCorto, etiquetasUsadas, partirEtiquetas,
+  descripcionMontana, fechasDeMes, ultimoMovimiento, movimientosLista, ordenarMovimientos, filtrarMovimientos, agruparPorMes, serieCostoPromedio, masMovieron, serieSatsAcum, semanasDetalle, tramosCaida, variacionAyer, satsPorDolar, serieSatsPorDolar, perfilDolar, usdSignoCorto, numCorto, etiquetasUsadas, partirEtiquetas,
   pasoDeTalla, escalaMontana, altitud, metaSiguiente, nombreHito, textoCampamento, historia, medallas, hayAurora, acentoDe, cruzo1Btc, iluminacionLunar, textoMeses, resumen, serieGrafico, ubicar, muestrear, hoyISO, ZONA, precioDelDia, estimarMonto, mempoolUrl, extraerTxid, etapaSiguiente, etapaAnterior, etapasHasta, etapasCruzadas, novedades, avisosAlAnotar, constanciaCruzada, proximosHitosConstancia, tocaComprar, costoTrasCompra, caidaGrande, reposicion, montoHabitual, equilibrio, haceCuanto, serieValor, ticksDolares, ticksPrecio, costoVsPromedio, ubicacionSats, walletNeto, walletNetoDe, nombreWallet,
   satsEn, haceUnAnio, eco, fraccionAnio, aniosTronco, estrellasConstelacion, piedrasTorre, textoTronco, textoConstelacion, textoTorre, textoAnio, semanasManta, textoManta, textoSemanaManta, enLetras, datosCertificado, textoCertificado, sellos, textoSello, textoSubida, estratosMes, textoEstratos, textoEstrato, nombreSemana, sellosSemana, selloNuevo, textoSelloSemana, textoPasaporte, partitura, PASOS_HZ, textoPartitura, textoAnioPartitura, textoNota, etapasFuturas, mananaISO, diario, textoDiario, piedritasPorCompra, textoPiedritas, ultimaPiedrita, cumpleHoy, textoCumple, textoCumpleFecha, muestrasSismo, medianocheSV, tarjetaFiesta, numeroBonito, efemeride, lluviaEstrellas, aniversario, enPupusas, arbolesDe,
 } from '../app/static/lib.js';
@@ -101,11 +101,6 @@ const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
   eq(serieSatsPorDolar(hist,-1,30,'2026-03-12'),null,'242 · una cotización negativa no se pinta');
   eq(serieSatsPorDolar(hist,Infinity,30,'2026-03-12'),null,'242 · una cotización no finita no se pinta');
   eq(serieSatsPorDolar(hist.concat([['2026-03-12',90000]]),50000,30,'2026-03-12').length,21,'242 · el día actual tiene una sola cabina');
-  eq(escalaCompras(20,80,50),[0,1,.5],'242 · la cotización cae entre compras');
-  eq(escalaCompras(20,80,100),[0,.75,1],'242 · caben las cotizaciones superiores');
-  eq(escalaCompras(20,80,5),[.2,1,0],'242 · caben las cotizaciones inferiores');
-  eq(escalaCompras(50,50,50),[.5,.5,.5],'242 · los precios idénticos se reúnen en una marca');
-  eq(escalaCompras(50,50,null),null,'242 · sin cotización solo se leen las compras');
 }
 
 // 243 · La misma regla para los dos componentes, conservando los

@@ -12,6 +12,7 @@ try {
     try{
       await abrir();
       await p.click('#pestanas [data-pestana=graficos]');
+      await p.click('#pu-red'); // 503 · la red se abre desde su puerta
       await p.waitForSelector('#red-v:visible');
       await p.waitForSelector('#lienzo .g-linea');
       assert.equal(await p.locator('#red-ciclos').count(),1);
@@ -29,7 +30,7 @@ try {
         return a.left>=c.left&&a.right<=c.right+1;
       })));
       await p.evaluate(axe.source);
-      const problemas=await p.evaluate(async()=> (await axe.run({include:['#red','#rep-anios']},{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes[0]?.target]));
+      const problemas=await p.evaluate(async()=> (await axe.run({include:['#red']},{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes[0]?.target]));
       assert.deepEqual(problemas,[]);
       await boton.click();
       assert.equal(await p.isVisible('#red-e-n'),false);
@@ -37,6 +38,7 @@ try {
         await p.click('#rangos [data-r="'+r+'"]');
         await p.waitForFunction(plazo=>document.querySelector('#g-lectura .g-resumen')?.textContent.includes(plazo),plazo);
       }
+      await p.click('#pu-anios');
       const fila=p.locator('#anios .anio').first();
       await fila.locator('summary').press('Enter');
       await fila.locator('dd').last().waitFor({state:'visible'});

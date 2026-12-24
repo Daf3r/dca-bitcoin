@@ -139,7 +139,7 @@ async function recorrido(srv, libro, width, height, vuelta) {
     await modal('Comprobante','#t-recibo','#d-comp');
     await medir('Gráficos',pestana('graficos'),'#lienzo .g-linea');
     await modal('Ampliar','#g-ampliar','#d-grafico');
-    await modal('Observatorio','#ob-atajo','#d-observatorio');
+    await modal('Observatorio','#ob-abrir','#d-observatorio');
     await medir('Historia',pestana('historia'),'#dh-postal svg');
     await modal('Cronista','#dh-cambiar-oso','#d-cronista');
     await modal('Almanaque','#dh-fiestas','#d-almanaque');

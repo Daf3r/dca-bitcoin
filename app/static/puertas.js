@@ -56,7 +56,6 @@ export const refrescarCotizacion = () => cotizacion.modulo?.refrescar();
 export function completarInforme() { informe.modulo?.completarInforme(); }
 function abrirInforme(mes) { entrar(informe, m => m.abrir(mes)); }
 $('bm-calendario').addEventListener('click', () => abrirInforme(mesAbierto()));
-$('ob-atajo').addEventListener('click', () => abrirInforme());
 const entrada = $('ob-abrir');
 entrada.addEventListener('click', () => abrirInforme());
 new IntersectionObserver((avisos) => {

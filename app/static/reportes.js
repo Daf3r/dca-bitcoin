@@ -1,4 +1,4 @@
-import { satsConUnidad, avanceEnTexto, usdMovimiento, aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, textoMeta, equilibrio, escalaCompras, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, parteCustodia, ubicacionSats, usd, usd0 } from './lib.js';
+import { satsConUnidad, avanceEnTexto, usdMovimiento, aFecha, fechasDeMes, caminoParaLeer, semanasDetalle, caidaGrande, trazosResultado, entero, satsCorto, textoMeta, equilibrio, fechaLarga, hoyISO, movimientosDeWallet, nombreHito, semana, nombreWallet, pct, reposicion, textoMeses, trasladosEfectivos, revisarUbicacion, parteCustodia, ubicacionSats, usd, usd0 } from './lib.js';
 import { diaCorto, domingo, rachaTxt } from './cadencia.js';
 export { rachaTxt, semanas } from './cadencia.js';
 import { cuadrar,enPausa } from './cuentas.js';
@@ -10,7 +10,8 @@ import { abrirComprobante } from './comprobante.js';
 import { abrirHoja } from './hoja.js';
 import { plazo } from './pintar.js';
 import { verComprasEntre } from './lista.js';
-import { irAPestana } from './pestanas.js';
+import { irAPestana, puertaAbierta } from './pestanas.js';
+import { pintarPromedio } from './promedio.js';
 import { abrirRuta } from './ruta.js';
 import { visitarEstrella } from './historia.js';
 
@@ -90,7 +91,10 @@ function mesesDelAnio(a) {
 function pintarAnios() {
   const anios = $('anios');
   const mostrar = R.anios.reduce((t, a) => t + a.nMes.filter(Boolean).length, 0) >= 2;
-  $('rep-anios').hidden = !mostrar;
+  $('rep-anios').hidden = $('pu-anios').hidden = !mostrar;
+  const u = R.anios.at(-1);
+  if (mostrar) $('pu-anios-t').textContent = `En ${u.anio}, ${satsConUnidad(u.sats)} en ${nCompras(u.n)}`;
+  if (mostrar && !puertaAbierta('rep-anios')) return; // con la puerta cerrada no se arma ningún pino
   const enCurso = hoyISO().slice(0, 7), primero = R.items[0]?.fecha.slice(0, 7);
   const serie = mostrar ? JSON.stringify([enSats, enCurso, R.anios]) : '';
   if (serie === ultimaSerie) return;
@@ -160,15 +164,21 @@ function pintarDetallePrecios() {
   graficosPendientes = false;
   pintarAnios();
   pintarExtremos();
+  pintarPromedio();
 }
 document.addEventListener('libro:mostrar-graficos', () => {
-  if (graficosPendientes && R.nCompras >= 3) pintarDetallePrecios();
+  if (graficosPendientes && R.nCompras) pintarDetallePrecios();
 });
+document.addEventListener('libro:puerta', () => pintarAnios());
 
 export function pintarReportes() {
   // Con menos de tres compras los reportes serían casi vacíos: su lugar lo ocupa «Siguiente paso».
   $('reportes').hidden = $('constancia').hidden = R.nCompras < 3;
-  if (R.nCompras < 3) { graficosPendientes = false; $('rep-anios').hidden = true; $('rep-ganancia').hidden = true; return; }
+  $('rep-ext').hidden = !R.nCompras;
+  const vista = $('principal').dataset.pestana;
+  graficosPendientes = Boolean(vista && vista !== 'graficos');
+  if (!graficosPendientes && R.nCompras) pintarDetallePrecios();
+  if (R.nCompras < 3) { $('rep-anios').hidden = $('pu-anios').hidden = $('rep-ganancia').hidden = true; return; }
   pintarGanancia();
   const lb = vozLibro(); // a quien solo mira se le habla del libro, no de «ti» (campamento 17; segunda pasada en el 20)
   // Campamentos y etapas principales, más las intermedias del tramo en curso (campamento 21: así la lista no crece sin fin).
@@ -181,9 +191,6 @@ export function pintarReportes() {
     return `<li data-estado="${estado}"><b>${nombreMeta(h.m)}</b><span>${pegarHtml(detalle)}</span>${ruta}</li>`;
   }).join('');
 
-  const vista = $('principal').dataset.pestana;
-  graficosPendientes = Boolean(vista && vista !== 'graficos');
-  if (!graficosPendientes) pintarDetallePrecios();
   pintarConstancia(R, lb);
 
   // Cifras curiosas: pocas y bien elegidas.
@@ -224,26 +231,13 @@ function pintarExtremos() {
     if (foco) (ext.querySelector(`[data-recibo="${foco}"]`) ?? ext.firstElementChild).focus({preventScroll:true});
   }
 
-  const posiciones = escalaCompras(min.precio, max.precio, S.precio);
-  const rango = $('ext-escala');
-  rango.hidden = !posiciones;
-  const viejo = S.viejo || S.errorPrecio;
   ext.querySelectorAll('.ext-cambio').forEach((el,i)=>{
-    el.hidden = !posiciones;
-    if (!posiciones) { el.textContent = ''; return; }
+    el.hidden = !S.precio;
+    if (!S.precio) { el.textContent = ''; return; }
     const cambio = (S.precio / lista[i].precio - 1) * 100;
     el.dataset.tono = cambio > 0 ? 'sube' : cambio < 0 ? 'baja' : '';
     el.textContent = `BTC ${pct(Math.abs(cambio) < .05 ? 0 : cambio)}`;
   });
-  if (!posiciones) return;
-  const [desde,hasta,hoy] = posiciones;
-  rango.style.setProperty('--bajo', `${100*desde}%`);
-  rango.style.setProperty('--alto', `${100*hasta}%`);
-  rango.style.setProperty('--precio', `${100*hoy}%`);
-  const frase = S.precio < min.precio ? 'Por debajo del mínimo' : S.precio > max.precio ? 'Por encima del máximo'
-    : S.precio === min.precio || S.precio === max.precio ? 'Coincide con una compra' : 'Entre ambos precios';
-  $('ext-lugar').textContent = frase;
-  $('ext-cotizacion').textContent = `${viejo ? 'Sin actualizar' : 'Hoy'} · ${usd(S.precio)}`;
 }
 
 $('extremos').addEventListener('click', e=>{
@@ -703,25 +697,10 @@ export function pintarEquilibrio() {
   const e = S.precio ? equilibrio(R, S.precio) : null;
   const el = $('g-equilibrio');
   el.hidden = !e;
-  pintarIndicador();
   if (!e) return;
   el.textContent = e.enGanancia
     ? `${vozLibro() ? 'El libro estaría' : 'Estarías'} en cero si BTC bajara ${Math.abs(e.cambio).toFixed(1)}% hasta ${usd0(e.precio)}.`
     : `Para estar en cero, BTC debe subir ${e.cambio.toFixed(1)}% hasta ${usd0(e.precio)}.`;
-}
-
-/** Una barra serena: la marca del centro es tu costo promedio y el punto, el precio de hoy (entre −30 % y +30 %). Sin colores de alarma. */
-function pintarIndicador() {
-  const ver = S.precio && R.sats > 0 && R.promedio > 0 && R.nCompras >= 2;
-  $('g-indicador').hidden = !ver;
-  if (!ver) return;
-  const dif = (S.precio / R.promedio - 1) * 100;
-  const x = 50 + (Math.max(-30, Math.min(30, dif)) / 30) * 46;
-  $('ind-hoy').style.left = `${x.toFixed(1)}%`;
-  const lb = vozLibro();
-  $('ind-costo-t').textContent = `${lb ? 'Costo promedio' : 'Tu costo promedio'} · ${usd0(R.promedio)}`;
-  $('ind-hoy-t').textContent = `Hoy · ${usd0(S.precio)} (${pct(dif)})`;
-  $('g-indicador').setAttribute('aria-label', `El precio de hoy, ${usd0(S.precio)}, está ${Math.abs(dif).toFixed(1)}% ${dif < 0 ? 'por debajo de' : 'por encima de'} ${lb ? 'el costo promedio del libro' : 'tu costo promedio'}, ${usd0(R.promedio)}`);
 }
 
 // ------------------------------------------------------------ gran caída (opcional)

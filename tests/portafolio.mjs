@@ -97,7 +97,7 @@ try {
       if (numero === 3) await p.click('#t-ruta');
       if (numero === 4) {
         await tab('graficos');
-        await p.click('#ob-atajo');
+        await p.click('#ob-abrir');
         await p.click('#ob-rangos [data-plazo="12"]');
         await p.click('#ob-series [data-curva="valor"]');
       }

@@ -26,6 +26,7 @@ try{
       await p.waitForFunction(()=>!document.getElementById('red').hidden);
       const antes=await eventos();
       await p.click('#pestanas [data-pestana=graficos]');
+      await p.click('#pu-red'); // 503
       await p.waitForSelector('#red-v:visible');
       if(width<720)await p.locator('#red-ciclos > summary').press('Enter');
       const lista=p.locator('#red-lista');

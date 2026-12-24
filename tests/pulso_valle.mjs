@@ -15,6 +15,7 @@ try{
       await abrir();
       assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.includes('arte-red.js'))),false);
       await p.click('#pestanas [data-pestana=graficos]');
+      await p.click('#pu-red'); // 503 · la red se abre desde su puerta
       await p.waitForSelector('#red-v:visible');
       assert.equal(await p.locator('#red-calculo').count(),1);
       const tarjeta=p.locator('#red');

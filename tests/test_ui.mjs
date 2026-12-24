@@ -95,6 +95,11 @@ const abrirFiltros = async (p) => { if (await p.locator('#l-filtros').isVisible(
 const abrirFechas = async (p) => { await abrirFiltros(p); if ((await p.getAttribute('#l-mas', 'aria-expanded')) !== 'true') await p.click('#l-mas'); };
 // (502) Sin una carta nueva, las cartas esperan tras el botón «Cartas» del Diario.
 const abrirCartas = async (p) => { if (await p.locator('#dia-cartas').isVisible() && !(await p.locator('#capsulas').isVisible())) { await p.click('#dia-cartas'); await p.waitForTimeout(200); } };
+/** (503) «Año por año» y la red se abren desde su puerta. Sin mover la página: quien prueba mira otra cosa. */
+const abrirPuerta = (p, id) => p.evaluate((d) => {
+  const y = scrollY, puerta = document.getElementById(d);
+  if (puerta.getAttribute('aria-expanded') !== 'true') { puerta.click(); scrollTo({ top: y, behavior: 'instant' }); }
+}, id);
 const verVista = async (p, v) => { await p.click(`#vistas button[data-vista="${v}"]`); await p.waitForTimeout(400); };
 // La respuesta y el cierre de la hoja son dos señales distintas. Este paso
 // exige un solo clic, incluso si la red tarda. No acepta confirmar por su cuenta.
@@ -463,9 +468,9 @@ try {
           const pcTramo = await p.evaluate(() => ({ txt: document.getElementById('t-pct').textContent, label: document.getElementById('t-anillo').getAttribute('aria-label'),
             barra: new DOMMatrix(getComputedStyle(document.getElementById('t-barra')).transform).a }));
           ok(/^\d+%$|^<1%$/.test(pcTramo.txt) && /^Vas en (?:menos del )?\d+% de la etapa de [\d,]+ sats a /.test(pcTramo.label) && Math.abs(pcTramo.barra * 100 - parseFloat(pcTramo.txt.replace('<', ''))) <= 1, `barra de la etapa (${pcTramo.barra}): ${pcTramo.txt} · «${pcTramo.label}»`);
-          const ind = await p.evaluate(() => ({ vis: !document.getElementById('g-indicador').hidden, left: document.getElementById('ind-hoy').style.left, label: document.getElementById('g-indicador').getAttribute('aria-label'),
-            t1: document.getElementById('ind-costo-t').textContent, t2: document.getElementById('ind-hoy-t').textContent }));
-          ok(ind.vis && /^\d+(\.\d)?%$/.test(ind.left) && /por (debajo de|encima de) tu costo promedio/.test(ind.label) && /^Tu costo promedio · \$/.test(ind.t1) && /^Hoy · \$/.test(ind.t2), `indicador del costo: ${ind.left} · ${ind.t2}`);
+          const ind = await p.evaluate(() => ({ vis: !document.getElementById('pm-hoy-t').hidden, t: document.getElementById('pm-hoy-t').textContent, lee: document.getElementById('pm-lectura').textContent,
+            linea: document.querySelectorAll('#pm-lamina .pm-linea').length, hoy: document.querySelectorAll('#pm-lamina .pm-hoy').length }));
+          ok(ind.vis && /^BTC hoy · \$[\d,]+ \([+−]\d+\.\d%\)$/.test(ind.t) && /^Tu promedio, con [\d,]+ compras, es \$[\d,]+/.test(ind.lee) && ind.linea >= 1 && ind.hoy === 1, `503·promedio: la línea y el precio de hoy (${ind.t} · ${ind.lee})`);
           ok(await p.locator('#s-valor svg.mini polyline').count() === 1 && (await p.getAttribute('#s-valor svg.mini', 'aria-label')).startsWith('Valor de tu saldo en los últimos'), 'mini línea del valor junto a la ganancia');
           const dias = Math.round((Date.parse(`${hoySV()}T00:00:00Z`) - Date.parse(`${compras[0].fecha}T00:00:00Z`)) / 864e5);
           const cur = (await p.innerText('#curiosas')).replace(/\s+/g, ' ');
@@ -661,7 +666,7 @@ try {
         ok(!(await p.locator('#anotar').isVisible()), 'el lector no ve «Anotar compra»');
         ok(!(await p.locator('#toca').isVisible()), 'el lector no ve «te toca comprar»');
         eq((await p.textContent('#prox')).trim(), 'Lo anota Daf3r', 'el lector no ve la línea de última y próxima compra: en su sitio se dice quién lleva el libro (campamento 17)');
-        ok(await p.locator('#t-anillo').isVisible() && await p.locator('#g-indicador').isVisible() && await p.locator('#rep-curiosas').isVisible(), 'el lector sí ve el anillo, el indicador del costo y las cifras curiosas');
+        ok(await p.locator('#t-anillo').isVisible() && await p.locator('#pm-hoy-t').isVisible() && await p.locator('#rep-curiosas').isVisible(), 'el lector sí ve el anillo, el indicador del costo y las cifras curiosas');
         await verVista(p, 'valor');
         ok(await p.locator('#valor').isVisible(), 'el lector sí ve el gráfico de valor');
         await verVista(p, 'precio');
@@ -2169,7 +2174,7 @@ try {
       ok(await r.p.evaluate(() => document.getElementById('ley-det').open), 'leyenda del gráfico: tocar «Leyenda y series» la abre');
       await r.ctx.close();
       const g = await entrar(navegador, srv, ADMIN, { hora: 12, viewport: { width: 1280, height: 900 } }, claro);
-      ok(await g.p.evaluate(() => document.getElementById('ley-det').open), 'leyenda del gráfico: en pantalla ancha va abierta');
+      ok(await g.p.evaluate(() => !document.getElementById('ley-det').open), 'leyenda del gráfico: en pantalla ancha también empieza plegada (503)');
       eq(await g.p.evaluate(() => getComputedStyle(document.body, '::after').content), 'none', 'sin suelo bajo el botón en escritorio (el botón no flota)');
       await g.ctx.close();
     } finally {
@@ -3602,7 +3607,7 @@ try {
       ok(!/te falta/i.test(await p.locator('#dia-medalla').innerText()), 'pestañas · Resumen: la noticia de una medalla no dice «te faltan» (reconocimiento, no presión)');
       eq(await p.locator('#tramo, #esta-semana, #diario').count(), 3, 'pestañas · Resumen: la parada, la semana y el Diario (502)');
       await p.click('#pestanas [data-pestana="graficos"]'); await p.waitForTimeout(500);
-      await solo('graficos', ['#mercado', '#vistas', '#rep-anios'], ['#tramo', '#compras', '#historia', '#esta-semana'], 'Gráficos');
+      await solo('graficos', ['#mercado', '#vistas', '#pu-anios'], ['#tramo', '#compras', '#historia', '#esta-semana'], 'Gráficos');
       eq(await p.evaluate(() => localStorage.getItem('libro.pestana')), 'graficos', 'pestañas: se recuerda la pestaña');
       await p.click('#pestanas [data-pestana="historia"]'); await p.waitForTimeout(600);
       await solo('historia', ['#historia', '#dh-hoy', '#dh-vistas', '#dh-vitrina'], ['#tramo', '#compras', '#mercado'], 'Historia'); // (campamento 20) con el dibujo de hoy y las secciones plegadas
@@ -5322,8 +5327,8 @@ try {
       for (const [w, h] of [[390, 844], [1440, 900]]) {
         const a = await ent(s20, ADMIN, { viewport: { width: w, height: h }, ...fijo });
         await a.p.click('#pestanas [data-pestana="graficos"]'); await a.p.waitForTimeout(700);
-        const y = await a.p.evaluate(() => Object.fromEntries(['vistas', 'mercado', 'lienzo', 'g-equilibrio', 'g-indicador', 'spd', 'rep-ext'].map((id) => [id, Math.round(document.getElementById(id).getBoundingClientRect().top + scrollY)])));
-        ok(y.vistas < y.mercado && y.lienzo < y['g-equilibrio'] && y['g-equilibrio'] < y['g-indicador'] && y['g-indicador'] < y.spd && y.spd < y['rep-ext'], `20·gráfico ${w}: selector, gráfico, sus frases y, abajo, «Sats por dólar» junto a «Mejor y peor precio» (${JSON.stringify(y)})`);
+        const y = await a.p.evaluate(() => Object.fromEntries(['vistas', 'lienzo', 'rep-ext', 'g-equilibrio', 'dolar', 'puertas'].map((id) => [id, Math.round(document.getElementById(id).getBoundingClientRect().top + scrollY)])));
+        ok(y.vistas < y.lienzo && y.lienzo < y['rep-ext'] && y['rep-ext'] < y['g-equilibrio'] && (w < 1000 ? y['g-equilibrio'] < y.dolar : Math.abs(y.dolar - y['rep-ext']) <= 1) && y.dolar < y.puertas && y['g-equilibrio'] < y.puertas, `20·gráfico ${w}: el gráfico, cómo se formó tu promedio, lo que compra un dólar y las tres puertas (${JSON.stringify(y)})`);
         await a.ctx.close();
       }
     } finally { s20.parar(); }
@@ -5459,7 +5464,7 @@ try {
       eq(await tuteo(l.p), [], '20·voz: quien solo mira no lee «tu/tus» en la página (gráficos recorridos, historia y sus seis dibujos)');
       await l.ctx.close();
       const a = await ent(sVoz, ADMIN, { pestanas: false });
-      ok(/^Tu costo promedio/.test((await a.p.textContent('#v-vs')) ?? 'Tu costo promedio') && /^Tu costo promedio · /.test(await a.p.textContent('#ind-costo-t')) && /compras tuyas aquí/.test(await a.p.textContent('#g-lectura')), '20·voz: el dueño lee lo de siempre');
+      ok(/^Tu costo promedio/.test((await a.p.textContent('#v-vs')) ?? 'Tu costo promedio') && /^Tu promedio, con /.test(await a.p.textContent('#pm-lectura')) && /compras tuyas aquí/.test(await a.p.textContent('#g-lectura')), '20·voz: el dueño lee lo de siempre');
       await a.ctx.close();
     } finally { sVoz.parar(); }
 
@@ -10005,7 +10010,7 @@ try {
       for (let k = 0; k < 3 && await r.p.locator('dialog[open]').count(); k++) { await r.p.keyboard.press('Escape'); await r.p.waitForTimeout(400); }
       return r;
     };
-    const tarjeta = (p) => p.waitForFunction(() => !document.getElementById('red').hidden || !document.getElementById('red-vacia').hidden, null, { timeout: 12_000 });
+    const tarjeta = (p) => p.waitForFunction(() => !document.getElementById('red').hidden || !document.getElementById('red-vacia').hidden, null, { timeout: 12_000 }).then(() => abrirPuerta(p, 'pu-red'));
     // Pide al servidor de pruebas que el nodo cambie y se refresque ya; la página pregunta en seguida (`libro:nodo-ya`, sin esperar el minuto).
     const nodo = (p, q) => p.evaluate(async (qs) => { await fetch(`/prueba/red?${qs}`); window.dispatchEvent(new Event('libro:nodo-ya')); await new Promise((r) => setTimeout(r, 900)); }, q);
     const capas = (p) => p.evaluate(() => [...document.querySelectorAll('#montana > svg.red-capa')].map((s) => s.getAttribute('class')));
@@ -10071,7 +10076,10 @@ try {
       await pe.p.waitForTimeout(4000);
       eq(await pe.p.textContent('#red-v'), '', '60: con «Resumen» a la vista, la tarjeta del nodo no se arma');
       await pe.p.click('#pestanas button[data-pestana="graficos"]'); await pe.p.waitForTimeout(400);
-      ok(/^978,4\d\d$/.test(await pe.p.textContent('#red-v')), '60: al abrir «Gráficos», la tarjeta, con lo último que llegó');
+      eq(await pe.p.textContent('#red-v'), '', '503: con su puerta cerrada tampoco');
+      ok(/^Bloque 978,4\d\d, hace/.test(await pe.p.textContent('#pu-red-t')), '503: la puerta dice el último bloque');
+      await abrirPuerta(pe.p, 'pu-red');
+      ok(/^978,4\d\d$/.test(await pe.p.textContent('#red-v')), '60: al abrir su puerta, la tarjeta, con lo último que llegó');
       await pe.ctx.close();
       // ---- Todos los tamaños, con letra grande y alto contraste: la tarjeta cabe sin desbordar
       for (const [w, hh, pares] of [[320, 640, [['libro.letra', 'grande']]], [390, 844, [['libro.contraste', 'alto']]], [768, 1024, []], [1440, 900, [['libro.tema', 'claro']]], [2560, 1300, []]]) {
@@ -10135,6 +10143,7 @@ try {
         for (let k = 0; k < 3 && await r.p.locator('dialog[open]').count(); k++) { await r.p.keyboard.press('Escape'); await r.p.waitForTimeout(400); }
         await r.p.waitForFunction(() => window.__mil.ondas > 0, null, { timeout: 8000 }).catch(() => {});
         eq(await r.p.evaluate(() => window.__mil), { ondas: 1, faroles: 1 }, `60: el mil al abrir lo ve ${quien}: dos toques y tres farolitos`);
+        await abrirPuerta(r.p, 'pu-red');
         ok(/Hoy la red pasó el bloque 979,000\./.test(await r.p.innerText('#red-hoy')), '60: la línea del día raro en la tarjeta');
         ok(/(^| )red#979000( |$)/.test(await r.p.evaluate(() => localStorage.getItem('libro.fiestas') ?? '')), '60: la marca del aparato, opaca (red#979000)');
         await r.p.reload(); await r.p.waitForTimeout(6500);
@@ -10250,7 +10259,9 @@ try {
       eq(await a.p.evaluate(() => document.getElementById('principal').dataset.entra), 'izq', '68·dock: hacia atrás, entra por la izquierda');
       // ---- (a) El nodo: el reloj del bloque (un tramo por minuto), el estado, las varas a escala, el arco de la emisión y los aros
       await a.p.click('#pestanas [data-pestana="graficos"]');
-      await a.p.waitForFunction(() => !document.getElementById('red').hidden && document.getElementById('red-v').textContent, null, { timeout: 15_000 });
+      await a.p.waitForFunction(() => !document.getElementById('red').hidden, null, { timeout: 15_000 });
+      await abrirPuerta(a.p, 'pu-red');
+      await a.p.waitForFunction(() => document.getElementById('red-v').textContent, null, { timeout: 15_000 });
       const n = await a.p.evaluate(() => ({ tramos: (document.getElementById('red-va').getAttribute('stroke-dasharray').match(/8\.6/g) ?? []).length, t: document.getElementById('red-t').textContent, estado: document.getElementById('red-estado').innerText, varas: ['red-c0', 'red-c1', 'red-c2'].map((id) => Number(document.getElementById(id).nextElementSibling.style.getPropertyValue('--f'))), cifras: ['red-c0', 'red-c1', 'red-c2'].map((id) => Number(document.getElementById(id).textContent)), arco: parseFloat(document.getElementById('red-e-i').getAttribute('stroke-dasharray')), pct: document.getElementById('red-e-p').textContent, aros: [...document.querySelectorAll('#red-lista .red-anillo')].map((x) => [x.querySelector('.red-pct').textContent, parseFloat(x.querySelector('.ran-va').getAttribute('stroke-dasharray'))]), estilo: document.getElementById('red').querySelectorAll('svg [style]:not(#red-orbita), svg[style]').length /* (el segundero lleva su retraso por CSSOM) */, bronce: getComputedStyle(document.getElementById('red-va')).stroke === getComputedStyle(document.querySelector('#red-lista .ran-va')).stroke }));
       const mins = Number(/hace (\d+) min/.exec(n.t)?.[1] ?? -1);
       const orb = await a.p.evaluate(() => { const g = document.getElementById('red-orbita'), c = getComputedStyle(g); return [c.display, c.animationName, c.animationDuration, parseFloat(g.style.animationDelay) <= 0 && parseFloat(g.style.animationDelay) > -60]; });
@@ -10460,7 +10471,7 @@ try {
       await at.p.waitForFunction(() => document.getElementById('principal').dataset.pestana === 'historia', null, { timeout: 10_000 });
       ok(await at.p.evaluate(() => location.search === '' && document.querySelector('#pestanas [aria-current="true"]').dataset.pestana === 'historia'), '69·atajos: «Historia» abre su pestaña');
       await at.p.goto(`${srv.url}/?ir=red`);
-      await at.p.waitForFunction(() => { const r = document.getElementById('red'); return document.getElementById('principal').dataset.pestana === 'graficos' && !r.hidden && r.getBoundingClientRect().top < innerHeight * 0.5; }, null, { timeout: 20_000 });
+      await at.p.waitForFunction(() => { const r = document.getElementById('red'); return document.getElementById('principal').dataset.pestana === 'graficos' && r.checkVisibility() && r.getBoundingClientRect().top < innerHeight * 0.5; }, null, { timeout: 20_000 });
       ok(true, '69·atajos: «La red» abre «Gráficos» y baja hasta «Pulso de la red»');
       await at.ctx.close();
       const al = await entrar(navegador, srv, LECTOR, { hora: 10, pestanas: true, viewport: { width: 390, height: 844 } });
@@ -10468,20 +10479,20 @@ try {
       await al.p.waitForTimeout(4500);
       ok(await al.p.evaluate(() => document.getElementById('hoja').hidden && location.search === ''), '69·atajos: a quien solo mira, «Anotar» le abre la app de siempre (sin hoja)');
       await al.ctx.close();
-      // ---- Pase de rareza: (R4) a 1440 px «Pulso de la red» vive en la columna derecha y vuelve a su sitio desde 1600; (R3) «Salir en todos» es una píldora entera
+      // ---- Pase de rareza: (R4, desde el 503) la red se abre a todo lo ancho; (R3) «Salir en todos» es una píldora entera
       const de = await entrar(navegador, srv, ADMIN, { hora: 10, pestanas: true, viewport: { width: 1440, height: 900 } });
       await cerrar(de.p);
       await de.p.click('#pestanas [data-pestana="graficos"]');
       await de.p.waitForSelector('#red:not([hidden])', { timeout: 20_000 });
-      // (Campamento 71) Ahí va solo: «Año por año», que iba encima, pasa al final de la columna de los gráficos.
-      const r4 = await de.p.evaluate(() => { const r = document.getElementById('red'), b = r.getBoundingClientRect(), an = document.getElementById('rep-anios'); return { lado: r.parentElement.classList.contains('col-lateral'), solo: an.parentElement.classList.contains('col-principal') && b.left >= an.getBoundingClientRect().right, ancho: Math.round(b.width), sinDesborde: document.documentElement.scrollWidth <= innerWidth && [...r.querySelectorAll(".red-v, .red-k, .red-lista li, .red-pie")].every((e) => e.getBoundingClientRect().right <= b.right + 1) }; });
-      ok(r4.lado && r4.solo && r4.ancho >= 360 && r4.sinDesborde, `69·rareza R4: a 1440 px el nodo va en la columna derecha (desde el 71, solo: «Año por año» a su izquierda), sin desbordes (${JSON.stringify(r4)})`);
+      await abrirPuerta(de.p, 'pu-red');
+      const r4 = await de.p.evaluate(() => { const r = document.getElementById('red'), b = r.getBoundingClientRect(), m = document.querySelector('.g-panel').getBoundingClientRect(); return { ancho: Math.abs(b.left - m.left) <= 1 && Math.abs(b.right - m.right) <= 1, sinDesborde: document.documentElement.scrollWidth <= innerWidth && [...r.querySelectorAll('.red-v, .red-k, .red-lista li, .red-pie')].every((e) => e.getBoundingClientRect().right <= b.right + 1) }; });
+      eq(r4, { ancho: true, sinDesborde: true }, '503·la red: al abrir su puerta va a todo lo ancho, sin desbordes');
       // ---- (55 y 59) Lo que espera: los próximos bloques son vagones seleccionables, cada uno con su comisión y su ocupación
       const cola = await de.p.evaluate(() => ({ visto: !document.getElementById('red-cola').hidden, cubos: [...document.querySelectorAll('#red-cubos li')].map((li) => [li.querySelector('i').style.getPropertyValue('--lleno'), li.innerText.trim()]), t: document.getElementById('red-cola-t').innerText, total: document.getElementById('red-cola-n').textContent, opciones: document.querySelectorAll('#red-cubos input[type=radio][aria-label]').length, elegido: document.querySelector('#red-cubos input:checked')?.getAttribute('aria-label'), cabe: document.getElementById('red-cubos').getBoundingClientRect().right <= document.getElementById('red').getBoundingClientRect().right }));
       ok(cola.visto && JSON.stringify(cola.cubos) === JSON.stringify([['1', '2.4'], ['1', '1.2'], ['0.41', '1']]) && cola.total === '3 bloques en espera' && /Próximo bloque\s*100 % lleno\s*3,120 transacciones/.test(cola.t) && cola.opciones === 3 && /3,120 transacciones.*2\.4 sat\/vB/.test(cola.elegido) && cola.cabe, `69·cola: tres vagones seleccionables con ocupación, transacciones y comisión mediana (${JSON.stringify(cola)})`);
       await de.p.setViewportSize({ width: 1700, height: 900 });
       await de.p.waitForTimeout(500);
-      ok(await de.p.evaluate(() => document.getElementById('red').parentElement.classList.contains('col-principal') && document.getElementById('red').nextElementSibling.id === 'red-vacia'), '69·rareza R4: desde 1600 px vuelve a su sitio de siempre, con su renglón detrás');
+      ok(await de.p.evaluate(() => document.getElementById('red').checkVisibility() && document.getElementById('red').nextElementSibling.id === 'red-vacia'), '503·la red: al ensanchar la ventana sigue abierta, con su renglón detrás');
       await de.p.setViewportSize({ width: 1440, height: 900 });
       await de.p.click('#cuenta-btn');
       await de.p.waitForTimeout(600);
@@ -11804,11 +11815,6 @@ try {
     const conLs = () => { try { localStorage.setItem('libro.avisos.preguntado', '1'); localStorage.setItem('libro.madrugada', '0'); } catch { /* sin almacenamiento */ } };
     const cerrarTodo = async (p) => { for (let k = 0; k < 4 && await p.locator('dialog[open]').count(); k++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
     const ir = async (p, cual) => { await p.click(`#pestanas [data-pestana="${cual}"]`); await p.waitForTimeout(500); };
-    // Las columnas del escritorio: dónde acaba lo último que se ve en cada una.
-    const columnas = (p) => p.evaluate(() => {
-      const fin = (sel) => Math.max(0, ...[...document.querySelector(sel).children].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().bottom + scrollY));
-      return { izq: Math.round(fin('.col-principal')), der: Math.round(fin('.col-lateral')) };
-    });
     try {
       // ---- El teléfono (390 px y, para lo estrecho, 320 px)
       for (const w of [390, 320]) {
@@ -11845,18 +11851,18 @@ try {
         });
         ok(gana.ganTarjeta && gana.totalPrimero && gana.totalLetra >= 28 && gana.cifrasEnUnRenglon && gana.tonos.length >= 1 && gana.tonos.every(Boolean), `71·ganancia ${w}: es una tarjeta como las demás, con el total primero y en grande, cada cifra en un renglón y los tonos de siempre (${JSON.stringify(gana)})`);
         await ir(r.p, 'resumen');
-        // Gráficos: nada entre el rango y el dibujo; la escala, al pie, en el renglón de la leyenda; lo tuyo antes que la red
+        // Gráficos: nada entre el rango y el dibujo; la escala, al pie, en el renglón de la leyenda
         await ir(r.p, 'graficos');
         await r.p.waitForSelector('#g-log:not([hidden])', { timeout: 20_000 });
         await r.p.waitForSelector('#red:not([hidden])', { timeout: 20_000 });
         const g = await r.p.evaluate(() => {
           const c = (s) => document.querySelector(s).getBoundingClientRect();
-          const rangos = c('#rangos'), lienzo = c('#lienzo'), log = c('#g-log'), sum = c('#ley-det > summary'), anios = c('#rep-anios'), red = c('#red');
+          const rangos = c('#rangos'), lienzo = c('#lienzo'), log = c('#g-log'), sum = c('#ley-det > summary'), p0 = document.querySelector('#puertas').getBoundingClientRect();
           return { pegado: Math.round(lienzo.top - rangos.bottom), alPie: log.top >= lienzo.bottom - 1, mismoRenglon: Math.abs((log.top + log.bottom) / 2 - (sum.top + sum.bottom) / 2) < 8, aLaDerecha: log.left >= sum.left + 120, alto: log.height,
-            aniosAntes: anios.bottom <= red.top + 1 && document.getElementById('rep-anios').compareDocumentPosition(document.getElementById('red')) === Node.DOCUMENT_POSITION_FOLLOWING, sinDesborde: document.documentElement.scrollWidth <= innerWidth };
+            puertas: p0.top >= log.bottom && [...document.querySelectorAll('.puerta')].map((e) => e.id).join(' ') === 'pu-anios pu-red ob-abrir' && !document.getElementById('red').checkVisibility(), sinDesborde: document.documentElement.scrollWidth <= innerWidth };
         });
         ok(g.pegado >= 0 && g.pegado <= 40 && g.alPie && g.mismoRenglon && g.aLaDerecha && g.alto >= 47.5 && g.sinDesborde, `71·escala ${w}: entre el rango y el dibujo no hay nada; la escala logarítmica va al pie, en el renglón de «Leyenda y series» (${JSON.stringify(g)})`);
-        ok(g.aniosAntes, `71·años ${w}: «Año por año» va antes de «Pulso de la red», en la página y en el documento`);
+        ok(g.puertas, `503·puertas ${w}: los años, la red y el Observatorio, detrás de tres puertas cerradas (${JSON.stringify(g)})`);
         // El teclado sigue lo que se ve: dibujo → leyenda → escala
         await r.p.focus('#lienzo');
         const orden = [];
@@ -11923,13 +11929,11 @@ try {
       await cerrarTodo(de.p);
       await ir(de.p, 'graficos');
       await de.p.waitForSelector('#red:not([hidden])', { timeout: 20_000 });
-      const cg = await columnas(de.p);
       const gr = await de.p.evaluate(() => {
-        const a = document.getElementById('rep-anios'), r = document.getElementById('red');
-        return { aniosIzq: a.parentElement.classList.contains('col-principal') && a.previousElementSibling?.id === 'reportes', redDer: r.parentElement.classList.contains('col-lateral'), arriba: Math.abs(r.getBoundingClientRect().top - document.getElementById('vistas').getBoundingClientRect().top) <= 2, redAlFinal: a.compareDocumentPosition(r) === Node.DOCUMENT_POSITION_FOLLOWING };
+        const c = (q) => document.querySelector(q).getBoundingClientRect(), g = c('.g-panel'), m = c('.prom'), d = c('.dolar'), q = [...document.querySelectorAll('.puerta')].map((e) => e.getBoundingClientRect());
+        return { ancho: Math.abs(m.left - g.left) <= 1 && Math.abs(d.right - g.right) <= 1, parejas: Math.abs(m.top - d.top) <= 1 && Math.abs(m.bottom - d.bottom) <= 1, puertas: q.length === 3 && q.every((r) => Math.abs(r.top - q[0].top) <= 1 && Math.abs(r.width - q[0].width) <= 1 && Math.abs(r.height - q[0].height) <= 1) };
       });
-      ok(gr.aniosIzq && gr.redDer && gr.arriba && gr.redAlFinal, `71·gráficos 1440: «Año por año» baja a la columna de los gráficos y el nodo, solo en la suya, empieza a la altura de las vistas (${JSON.stringify(gr)})`);
-      ok(Math.abs(cg.izq - cg.der) < Math.max(cg.izq, cg.der) * 0.35, `71·gráficos 1440: las dos columnas acaban parejas (antes, la derecha doblaba a la izquierda) (${JSON.stringify(cg)})`);
+      eq(gr, { ancho: true, parejas: true, puertas: true }, '503·gráficos 1440: el gráfico a lo ancho, dos tarjetas parejas y tres puertas iguales');
       await ir(de.p, 'movimientos');
       const mv = await de.p.evaluate(() => {
         const filas = [...document.querySelectorAll('#lista .fila')];
@@ -11941,13 +11945,13 @@ try {
       eq(mv.ver, `Ver 25 más · quedan ${(total - 20).toLocaleString('en-US')}`, '71·lista 1440: «Ver más» cuenta desde los 20 que ya se ven');
       await de.p.click('#ver-todas'); await de.p.waitForTimeout(300);
       eq(await de.p.locator('#lista .fila').count(), 45, '71·lista 1440: y trae 25 más');
-      // Al estrechar la ventana cada tarjeta vuelve a su sitio; desde 1600 px, «Año por año» y el nodo, donde siempre
+      // Al estrechar la ventana cada tarjeta vuelve a su sitio
       await de.p.setViewportSize({ width: 900, height: 900 }); await de.p.waitForTimeout(400);
       const est = await de.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.id, anios: document.getElementById('rep-anios').parentElement.className, filas: document.querySelectorAll('#lista .fila').length }));
-      eq(est, { constancia: 'esta-semana', anios: 'col-principal', filas: 45 }, '71: a 900 px «Constancia» sigue en la semana y «Año por año» sigue antes del nodo');
+      eq(est, { constancia: 'esta-semana', anios: 'graf-r', filas: 45 }, '71: a 900 px «Constancia» sigue en la semana y «Año por año», en su sitio');
       await de.p.setViewportSize({ width: 1700, height: 900 }); await de.p.waitForTimeout(400);
       const anc = await de.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.id, anios: document.getElementById('rep-anios').parentElement.className, red: document.getElementById('red').parentElement.className }));
-      eq(anc, { constancia: 'esta-semana', anios: 'col-lateral', red: 'col-principal' }, '71: desde 1600 px, «Año por año» a la derecha y el nodo en la columna ancha, como siempre');
+      eq(anc, { constancia: 'esta-semana', anios: 'graf-r', red: 'graf-r' }, '503: a 1700 px nada se muda de sitio');
       eq(de.consola, [], '71: sin errores en la consola');
       await de.ctx.close();
 
@@ -11963,20 +11967,20 @@ try {
       eq(tb, { orden: true, aLoAncho: true, cartaDespues: true, sinDesborde: true }, '71·tablet: la parada, la semana, el Diario y las cartas, a lo ancho y en ese orden');
       await ta.ctx.close();
 
-      // ---- Sin nodo no hay tarjeta de la red: «Año por año» se queda en la columna derecha (si no, quedaría vacía)
+      // ---- Sin nodo no hay puerta de la red: quedan dos, que llenan el renglón
       const sin = await servidor('anio', { RED: 'sin' });
       try {
         const sn = await entrar(navegador, sin, ADMIN, { pestanas: true, hora: 10, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLs);
         await cerrarTodo(sn.p);
         await ir(sn.p, 'graficos');
-        await sn.p.waitForSelector('#rep-anios:not([hidden])', { timeout: 20_000 });
+        await sn.p.waitForSelector('#pu-anios:not([hidden])', { timeout: 20_000 });
         await sn.p.waitForSelector('#vistas:not([hidden])', { timeout: 20_000 });
         // La tarjeta entra al cruzar el umbral de visibilidad. «pagina-llega»
         // desplaza 10 px incluso después de acabar la entrada de la pestaña.
         await sinTransiciones(sn.p);
-        await sn.p.waitForSelector('#principal:not(.entra):not([data-entra]) #rep-anios:not([data-aparece])');
-        const sr = await sn.p.evaluate(() => { const a = document.getElementById('rep-anios'), r = document.getElementById('red'); return { anios: a.parentElement.className, visto: a.checkVisibility(), red: r.checkVisibility(), arriba: Math.abs(a.getBoundingClientRect().top - document.getElementById('vistas').getBoundingClientRect().top) <= 2 }; });
-        eq(sr, { anios: 'col-lateral', visto: true, red: false, arriba: true }, '71·gráficos 1440 sin nodo: «Año por año» sigue en la columna derecha, a la altura de las vistas');
+        await sn.p.waitForSelector('#principal:not(.entra):not([data-entra]) #pu-anios');
+        const sr = await sn.p.evaluate(() => { const v = [...document.querySelectorAll('.puerta')].filter((e) => e.checkVisibility()), g = document.querySelector('.g-panel').getBoundingClientRect(); return { ids: v.map((e) => e.id), llenan: Math.abs(v[0].getBoundingClientRect().left - g.left) <= 1 && Math.abs(v.at(-1).getBoundingClientRect().right - g.right) <= 1, red: document.getElementById('red').checkVisibility() }; });
+        eq(sr, { ids: ['pu-anios', 'ob-abrir'], llenan: true, red: false }, '503·gráficos sin nodo: dos puertas a todo lo ancho');
         await sn.ctx.close();
       } finally {
         sin.parar();
@@ -11986,7 +11990,7 @@ try {
       const tj = await entrar(navegador, mil, ADMIN, { hora: 10, viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }, conLs);
       await cerrarTodo(tj.p);
       const todo = await tj.p.evaluate(() => ({ constancia: document.querySelector('.rep-const').parentElement.id, anios: document.getElementById('rep-anios').parentElement.className, filas: document.querySelectorAll('#lista .fila').length, dosPisos: (() => { const f = document.querySelector('#lista .fila'); return f.querySelector('.f-det').getBoundingClientRect().top >= f.querySelector('.f-sats').getBoundingClientRect().bottom - 2; })() }));
-      eq(todo, { constancia: 'esta-semana', anios: 'col-lateral', filas: 8, dosPisos: true }, '71: en «todo junto» cada tarjeta sigue en su sitio y la lista es la bitácora de siempre, con 8');
+      eq(todo, { constancia: 'esta-semana', anios: 'graf-r', filas: 8, dosPisos: true }, '71: en «todo junto» cada tarjeta sigue en su sitio y la lista es la bitácora de siempre, con 8');
       await tj.ctx.close();
 
       // ---- Quien solo mira: la misma composición, con la voz del libro
@@ -13235,7 +13239,7 @@ try {
       for (let i = 0; i < 4 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
       await p.click('#pestanas [data-pestana="graficos"]');
       await p.waitForSelector('#vistas [data-vista="valor"]:visible');
-      await p.click('#ob-atajo');
+      await p.click('#ob-abrir');
       const foco = () => p.evaluate(() => document.activeElement.id);
       const dato = () => p.textContent('#ob-dato');
       const cambiar = async (id, valor) => { await p.fill(id, valor); await p.dispatchEvent(id, 'change'); };
@@ -13330,7 +13334,7 @@ try {
       ok(await p.isVisible('#ob-fuente'),'85 · cotización avisada sin conexión');
       await ctx.setOffline(false);
       await p.keyboard.press('Escape');
-      eq(await foco(),'ob-atajo','85 · vuelve al telescopio');
+      eq(await foco(),'ob-abrir','85 · vuelve al Observatorio');
       await p.click('#ob-abrir');
       await p.click('[data-ob="dca"]');
       eq(await p.inputValue('#ob-monto'),'25','85 · descarta la simulación al salir');
@@ -13656,7 +13660,7 @@ try {
         await p.keyboard.press('Escape');
         await p.waitForFunction(() => document.activeElement?.classList.contains('ub-revisar'));
         await p.click('#pestanas [data-pestana="graficos"]');
-        await p.click('#ob-atajo');
+        await p.click('#ob-abrir');
         const nota = p.locator('#ob-reparto .ub-revision');
         ok(await nota.isVisible() && (await nota.innerText()).includes('en el reparto al'), '92 · el informe indica el día de corte');
         ok(await nota.evaluate(e => e.scrollWidth <= e.clientWidth + 1), '92 · la explicación del cierre cabe en el informe');

@@ -88,6 +88,8 @@ function comparar(anunciar=false) {
   id('leyenda').textContent=b
     ? 'Estimación según las compras de cada mes.'
     : 'Con un segundo mes registrado podrás comparar.';
+  // (503) Plegado, el renglón ya dice lo que compraba el mismo dinero en los dos meses.
+  id('resumen').textContent=`Con ${monto}: ${[a,b].map((m,i)=>m&&`${[primero,segundo][i]} en ${tituloMes(m.mes).toLowerCase()}`).filter(Boolean).reverse().join(', ')}`;
   pesar(v);
   if(anunciar)id('anuncio').textContent=`Por cada ${monto}, ${tituloMes(a.mes)}, ${primero}.`+
     (b?` ${tituloMes(b.mes)}, ${segundo}. ${texto}.`:'');
@@ -184,7 +186,7 @@ export function actualizarBalanza(anios,usuario,papel) {
   if(!meses.length) {
     anterior=[];
     for(const campo of campos)campo.replaceChildren();
-    for(const clave of ['usd','sats-a','sats-b','diferencia','leyenda'])id(clave).textContent='';
+    for(const clave of ['usd','resumen','sats-a','sats-b','diferencia','leyenda'])id(clave).textContent='';
     for(const barra of ['barra-a','barra-b'])id(barra).style.removeProperty('width');
     id('arte').style.removeProperty('--mv-giro');
     delete id('diferencia').dataset.signo;

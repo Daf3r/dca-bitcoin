@@ -127,6 +127,7 @@
 <link rel="modulepreload" href="/intervalos.js">
 <link rel="modulepreload" href="/valor.js">
 <link rel="modulepreload" href="/escalera.js">
+<link rel="modulepreload" href="/promedio.js">
 <link rel="modulepreload" href="/sonido.js">
 <link rel="modulepreload" href="/tresd.js">
 <link rel="modulepreload" href="/avisos.js">
@@ -469,7 +470,6 @@
   </div>
   <!-- Dos columnas en escritorio; en móvil y tablet los contenedores no cuentan (display: contents)
        y el orden visual es el del documento, igual que el de tabulación. -->
-  <div class="col-ancha" id="col-ancha"></div><!-- (443) desde 1600 px, los gráficos a todo el ancho (pestanas.js: colocarAncha) -->
   <div class="col-principal">
   <!-- Formas grises donde irá cada cosa mientras llegan los datos (pintar.js las quita). -->
   <div class="sk-cards" id="sk-cards" aria-hidden="true" data-p="resumen"><i></i><i></i><i></i></div>
@@ -752,18 +752,16 @@
   </section>
 
 
+  <!-- (503) «¿Cómo va lo que compré?»: el gráfico, tu promedio y lo que compra un dólar, y tres puertas. El orden es el del documento en todos
+       los tamaños; las columnas salen del ancho del contenedor (styles.css: `@container graf`), sin mudar nada con JS. -->
+  <div class="graf" data-p="graficos"><div class="graf-r">
+  <div class="g-panel">
   <!-- Qué gráfico ver: Precio, Valor, Costo promedio o Sats. Solo salen las vistas con datos; se recuerda la última por dispositivo. -->
-  <div class="rangos vistas" id="vistas" role="group" aria-label="Qué gráfico ver" hidden data-p="graficos">
+  <div class="rangos vistas" id="vistas" role="group" aria-label="Qué gráfico ver" hidden>
     <button type="button" data-vista="precio" aria-pressed="true">Precio</button><button type="button" data-vista="valor" aria-pressed="false">Valor</button><button type="button" data-vista="costo" aria-pressed="false">Costo</button><button type="button" data-vista="sats" aria-pressed="false">Sats</button>
-    <button type="button" id="ob-atajo" aria-haspopup="dialog" aria-label="Abrir observatorio" title="Observatorio">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 10 13-7 3 6-14 5zM6 11l-4 2 1 3 4-2m5-1-4 8m5-9 4 9M15 5l3 5"/></svg>
-    </button>
   </div>
 
-  <!-- (483) Los cuatro gráficos juntos. Solo en una pantalla ancha (styles.css) y cuando hay datos para los cuatro. -->
-  <button type="button" class="secundario" id="vz-abrir" aria-haspopup="dialog" hidden data-p="graficos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h7v6H4zM13.5 4.5h6.5v6h-6.5zM4 13.5h7v6H4zM13.5 13.5h6.5v6h-6.5z"/></svg>Todo de un vistazo</button>
-
-  <section class="mercado" id="mercado" aria-labelledby="t-mercado" data-p="graficos">
+  <section class="mercado" id="mercado" aria-labelledby="t-mercado">
     <div class="sec-cab">
       <h2 id="t-mercado" data-libro="El precio y las compras">El precio y tus compras</h2>
       <div class="rangos" id="rangos" role="group" aria-label="Rango del gráfico">
@@ -795,17 +793,10 @@
       </details>
       <button type="button" class="g-op" id="g-log" aria-pressed="false" hidden>Escala logarítmica</button>
     </div>
-    <!-- Las frases del gráfico van bajo el dibujo (campamento 20): primero se ve el gráfico. El equilibrio y dónde está el precio de hoy
-         frente a tu costo promedio (una barra serena, sin colores de alarma). -->
-    <p class="equilibrio" id="g-equilibrio" hidden></p>
-    <div class="indicador" id="g-indicador" role="img" aria-label="" hidden>
-      <div class="ind-pista"><i class="ind-costo"></i><i class="ind-hoy" id="ind-hoy"></i></div>
-      <p class="ind-eti"><span id="ind-costo-t"></span><span id="ind-hoy-t"></span></p>
-    </div>
   </section>
 
   <!-- Lo que pusiste (neto) frente a lo que vale tu saldo, día a día. Desde 3 compras y con histórico. -->
-  <section class="valor" id="valor" aria-labelledby="t-valor" hidden data-p="graficos">
+  <section class="valor" id="valor" aria-labelledby="t-valor" hidden>
     <div class="sec-cab"><h2 id="t-valor" data-libro="Lo que se puso y lo que vale">Lo que pusiste y lo que vale</h2></div>
     <p class="lectura" id="v-lectura"></p>
     <p class="sr" id="v-sr" aria-live="polite"></p>
@@ -815,7 +806,7 @@
   </section>
 
   <!-- Cómo ha ido cambiando tu costo promedio con cada compra (desde 3 compras). -->
-  <section class="valor" id="costo-prom" aria-labelledby="t-costo" hidden data-p="graficos">
+  <section class="valor" id="costo-prom" aria-labelledby="t-costo" hidden>
     <div class="sec-cab"><h2 id="t-costo" data-libro="Cómo cambia el costo promedio">Cómo cambia tu costo promedio</h2></div>
     <p class="lectura fija" id="c-lectura"></p>
     <p class="sr" id="c-sr" aria-live="polite"></p>
@@ -824,25 +815,42 @@
   </section>
 
   <!-- La escalera de tus sats: sube con cada compra y baja con cada venta (desde 2 movimientos). -->
-  <section class="valor" id="sats-acum" aria-labelledby="t-sats" hidden data-p="graficos">
+  <section class="valor" id="sats-acum" aria-labelledby="t-sats" hidden>
     <div class="sec-cab"><h2 id="t-sats" data-libro="Los sats, compra a compra">Tus sats, compra a compra</h2></div>
     <p class="lectura fija" id="s-lectura"></p>
     <p class="sr" id="s-sr" aria-live="polite"></p>
     <div class="lienzo" id="s-lienzo" tabindex="0" role="img" aria-label="Tus sats acumulados con cada compra. Usa las flechas para recorrerlo." data-libro-aria="Los sats del libro, acumulados con cada compra. Usa las flechas para recorrerlo."></div>
   </section>
 
-  <button id="ob-abrir" class="ob-abrir" type="button" data-p="graficos" aria-haspopup="dialog">
-    <span id="ob-portada" aria-hidden="true"></span>
-    <span><strong>Observatorio</strong><span>Informes, actividad y simulador DCA</span></span>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-  </button>
+  <!-- (483) Los cuatro gráficos juntos. Solo en una pantalla ancha (styles.css) y cuando hay datos para los cuatro. -->
+  <button type="button" class="secundario" id="vz-abrir" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h7v6H4zM13.5 4.5h6.5v6h-6.5zM4 13.5h7v6H4zM13.5 13.5h6.5v6h-6.5z"/></svg>Todo de un vistazo</button>
+  </div>
 
-  <!-- Sats por dólar: cuántos sats compra $1 hoy y cómo ha cambiado en el último mes. Solo informa. Va después de los gráficos, junto a
-       «Mejor y peor precio» (campamento 20: en la pestaña Gráficos lo primero es el selector y el gráfico). -->
-  <section class="spd" id="spd" aria-labelledby="t-spd" hidden data-p="graficos">
+  <!-- (503 · idea 77) Tu promedio, compra por compra, entre la más baja y la más alta. Lo dibuja promedio.js. -->
+  <section class="prom" id="rep-ext" aria-labelledby="ext-titulo" hidden>
+    <h2 id="ext-titulo" data-libro="Cómo se formó el promedio">Cómo se formó tu promedio</h2>
+    <p class="pm-lectura" id="pm-lectura"></p>
+    <div class="pm-cuerpo">
+      <div class="pm-dibujo" id="pm-dibujo">
+        <div class="pm-lamina" id="pm-lamina" aria-hidden="true"></div>
+        <input id="pm-paso" type="range" min="1" max="1" step="1" value="1" aria-label="El costo promedio, compra por compra">
+      </div>
+      <div class="pm-mando">
+        <button type="button" class="secundario" id="pm-ver"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg><span>Ver cómo se forma</span></button>
+        <p class="pm-clave" aria-hidden="true"><span class="pm-k-c">Cada compra</span><span class="pm-k-p">Costo promedio</span><span class="pm-k-h" id="pm-hoy-t"></span></p>
+      </div>
+      <div class="extremos" id="extremos"></div>
+    </div>
+    <p class="equilibrio" id="g-equilibrio" hidden></p>
+  </section>
+
+  <section class="dolar" id="dolar" aria-labelledby="t-dolar">
+    <h2 id="t-dolar">Lo que compra un dólar</h2>
+  <!-- Sats por dólar: cuántos sats compra $1 hoy y cómo ha cambiado en el último mes. Solo informa. Es la primera mitad de «Lo que compra un dólar» (503). -->
+  <section class="spd" id="spd" aria-labelledby="t-spd" hidden>
     <div class="spd-cab">
       <div>
-        <h2 class="spd-k" id="t-spd">Sats por dólar</h2>
+        <h3 class="spd-k" id="t-spd">Sats por dólar</h3>
         <p class="spd-v"><b id="spd-v">—</b> <span>sats</span></p>
       </div>
       <div class="spd-dato"><b id="spd-dato"></b><span id="spd-cuando"></span></div>
@@ -865,8 +873,9 @@
     </div>
   </section>
 
-  <section class="mv" id="mercado-valle" aria-labelledby="mv-titulo" hidden data-p="graficos">
-    <h2 id="mv-titulo">El mercado del valle</h2>
+  <details class="mv-pliega" id="mercado-valle" hidden>
+    <summary><span id="mv-titulo">Comparar dos meses</span><span id="mv-resumen"></span></summary>
+    <div class="mv">
     <div class="mv-arte" id="mv-arte" aria-hidden="true"></div>
     <div class="mv-cuenta">
       <div class="mv-monto" role="group" aria-label="Presupuesto de comparación">
@@ -890,32 +899,65 @@
       </div>
       <p class="sr" role="status" id="mv-anuncio"></p>
     </div>
+    </div>
+  </details>
   </section>
 
-  <section class="reportes" id="reportes" aria-labelledby="t-rep" hidden>
-    <h2 class="sr" id="t-rep">Reportes</h2>
-    <article class="rep rep-curiosas" id="rep-curiosas" data-p="ninguna">
-      <h3>Cifras curiosas</h3>
-      <ul class="curiosas" id="curiosas"></ul>
+    <article class="rep rep-ganancia" id="rep-ganancia" aria-labelledby="t-ganancia" hidden>
+      <h3 id="t-ganancia">Resultado</h3>
+      <dl class="gan-lista">
+        <div class="gan-total"><dt><span id="gan-tipo"></span>
+          <i class="gan-escriba" aria-hidden="true"></i>
+        </dt><dd id="gan-total"></dd></div>
+        <div class="gan-parte"><dt>Ventas y gastos <small data-libro="lo que ya se vendió">lo que ya vendiste</small></dt><dd id="gan-real"></dd></div>
+        <div class="gan-parte"><dt>Cambio de valor <small data-libro="lo que el libro aún tiene">lo que aún tienes</small></dt><dd id="gan-noreal"></dd></div>
+      </dl>
+      <dl class="gan-base">
+        <div><dt>Costo del saldo</dt><dd id="gan-inv"></dd></div>
+        <div><dt>Valor actual</dt><dd id="gan-valor"></dd></div>
+      </dl>
+      <p class="gan-aviso" id="gan-aviso" hidden></p>
+      <details class="gan-ayuda">
+        <summary>Cómo se calcula</summary>
+        <p>El resultado suma dos partes. La realizada resta el costo de los sats vendidos al importe recibido. Un gasto cuenta como venta.</p>
+        <p>La parte sin realizar compara el valor del saldo con su costo promedio ponderado. Las dos barras parten del centro y usan la misma escala.</p>
+        <p>Sin impuestos. El redondeo se hace al mostrar cada cifra.</p>
+      </details>
     </article>
-    <article class="rep rep-hitos" data-p="ninguna">
-      <h3>Etapas</h3>
-      <ol class="hitos" id="hitos"></ol>
-    </article>
-    <article class="rep rep-ext" id="rep-ext" aria-labelledby="ext-titulo" data-p="graficos">
-      <h3 id="ext-titulo">Precio de BTC al comprar</h3>
-      <div id="ext-escala" hidden>
-        <div class="ext-ley"><b id="ext-cotizacion"></b><span id="ext-lugar"></span></div>
-        <div class="ext-regla" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <!-- Tres puertas iguales. Las dos primeras abren su tarjeta aquí debajo (pestanas.js: abrirPuerta); la tercera, el Observatorio. -->
+  <div class="puertas" id="puertas">
+    <button type="button" class="puerta" id="pu-anios" aria-expanded="false" aria-controls="rep-anios" hidden>
+      <span class="pu-foto pu-anios" aria-hidden="true"></span>
+      <span><strong>Año por año</strong><span id="pu-anios-t"></span></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+    <button type="button" class="puerta" id="pu-red" aria-expanded="false" aria-controls="red" hidden>
+      <span class="pu-foto pu-red" aria-hidden="true"></span>
+      <span><strong>La red</strong><span id="pu-red-t"></span></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+  <button id="ob-abrir" class="puerta ob-abrir" type="button" aria-haspopup="dialog">
+    <span id="ob-portada" aria-hidden="true"></span>
+    <span><strong>Observatorio</strong><span>Informes, actividad y simulador</span></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+  </div>
+    <article class="rep rep-anios" id="rep-anios" tabindex="-1" data-cerrada aria-labelledby="t-anios" hidden>
+      <div class="an-unidad">
+        <h3 id="t-anios">Año por año</h3>
+        <div role="group" aria-label="Unidad de los importes">
+          <button type="button" id="an-usd" aria-pressed="true">USD</button>
+          <button type="button" id="an-sats" aria-pressed="false">Sats</button>
+        </div>
       </div>
-      <div class="extremos" id="extremos"></div>
+      <div id="anios"></div>
     </article>
-  </section>
 
   <!-- (Campamento 60) «Pulso de la red»: el nodo de la casa (red.js). Es la campana del pueblo y su color es el bronce. Solo existe si hay nodo
        (`MEMPOOL_URL`): sin él la sección sigue escondida. Informa y no opina: ni adjetivos ni colores sobre las comisiones o el ritmo, las
        fechas siempre «aprox.». El resumen de la emisión se despliega al pedirlo. Sin conexión, un renglón en voz baja (#red-vacia). -->
-  <section class="red" id="red" tabindex="-1" aria-labelledby="t-red" hidden data-p="graficos">
+  <section class="red" id="red" data-cerrada tabindex="-1" aria-labelledby="t-red" hidden>
     <div class="red-cab">
       <div><h2 id="t-red">Pulso de la red</h2><p class="red-fuente" data-libro="desde el nodo del libro">desde tu nodo</p></div>
       <p class="red-estado" id="red-estado" hidden></p>
@@ -1046,7 +1088,21 @@
     </details>
     <p class="red-hoy" id="red-hoy" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-campanario"/></svg><span id="red-hoy-t"></span></p>
   </section>
-  <p class="red vacia" id="red-vacia" tabindex="-1" hidden data-p="graficos"><b>Pulso de la red.</b> <span id="red-vacia-t"></span></p>
+  <p class="red vacia" id="red-vacia" tabindex="-1" hidden><b>Pulso de la red.</b> <span id="red-vacia-t"></span></p>
+  </div></div>
+
+  <section class="reportes" id="reportes" aria-labelledby="t-rep" data-p="ninguna" hidden>
+    <h2 class="sr" id="t-rep">Reportes</h2>
+    <article class="rep rep-curiosas" id="rep-curiosas" data-p="ninguna">
+      <h3>Cifras curiosas</h3>
+      <ul class="curiosas" id="curiosas"></ul>
+    </article>
+    <article class="rep rep-hitos" data-p="ninguna">
+      <h3>Etapas</h3>
+      <ol class="hitos" id="hitos"></ol>
+    </article>
+  </section>
+
   </div>
 
   <div class="col-lateral">
@@ -1139,38 +1195,6 @@
 
 
 
-    <article class="rep rep-ganancia" id="rep-ganancia" aria-labelledby="t-ganancia" hidden data-p="graficos">
-      <h3 id="t-ganancia">Resultado</h3>
-      <dl class="gan-lista">
-        <div class="gan-total"><dt><span id="gan-tipo"></span>
-          <i class="gan-escriba" aria-hidden="true"></i>
-        </dt><dd id="gan-total"></dd></div>
-        <div class="gan-parte"><dt>Ventas y gastos <small data-libro="lo que ya se vendió">lo que ya vendiste</small></dt><dd id="gan-real"></dd></div>
-        <div class="gan-parte"><dt>Cambio de valor <small data-libro="lo que el libro aún tiene">lo que aún tienes</small></dt><dd id="gan-noreal"></dd></div>
-      </dl>
-      <dl class="gan-base">
-        <div><dt>Costo del saldo</dt><dd id="gan-inv"></dd></div>
-        <div><dt>Valor actual</dt><dd id="gan-valor"></dd></div>
-      </dl>
-      <p class="gan-aviso" id="gan-aviso" hidden></p>
-      <details class="gan-ayuda">
-        <summary>Cómo se calcula</summary>
-        <p>El resultado suma dos partes. La realizada resta el costo de los sats vendidos al importe recibido. Un gasto cuenta como venta.</p>
-        <p>La parte sin realizar compara el valor del saldo con su costo promedio ponderado. Las dos barras parten del centro y usan la misma escala.</p>
-        <p>Sin impuestos. El redondeo se hace al mostrar cada cifra.</p>
-      </details>
-    </article>
-
-    <article class="rep rep-anios" id="rep-anios" aria-labelledby="t-anios" hidden data-p="graficos">
-      <div class="an-unidad">
-        <h3 id="t-anios">Año por año</h3>
-        <div role="group" aria-label="Unidad de los importes">
-          <button type="button" id="an-usd" aria-pressed="true">USD</button>
-          <button type="button" id="an-sats" aria-pressed="false">Sats</button>
-        </div>
-      </div>
-      <div id="anios"></div>
-    </article>
   </div>
 
   <!-- Tu historia (antes dentro de «Tu cuenta»): una pestaña de la página. historia.js la pinta. -->

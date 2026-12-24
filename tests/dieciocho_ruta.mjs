@@ -97,7 +97,7 @@ async function comprobarFechas(p) {
 // Un solo punto de tabulación y una sola fecha leída al cruzar de mes.
 async function comprobarCalendario(p) {
   await p.click('#pestanas [data-pestana=graficos]');
-  await p.click('#ob-atajo');
+  await p.click('#ob-abrir');
   const tamano=p.viewportSize();
   // La mira gira con el plazo. Incluso en apaisado, no atraviesa el cierre.
   for(const [width,height,plazo] of [[844,390,'30'],[320,640,'todo']]) {
@@ -515,6 +515,8 @@ async function comprobarCorreo(navegador,url) {
     await abrir();
     for(const [width,height] of [[320,640],[844,390]]){
       await p.setViewportSize({width,height});
+      // 502 · Leída, la carta se guarda tras el botón «Cartas» del Diario, y el foco va a ese botón.
+      if(width!==320)await p.click('#dia-cartas');
       await p.click('#cap-lista [data-leer="83"]');
       const situacion=await p.locator('#d-carta').evaluate(d=>{
         const b=document.getElementById('carta-ok').getBoundingClientRect();
@@ -526,7 +528,8 @@ async function comprobarCorreo(navegador,url) {
       await p.locator('#d-carta').evaluate(d=>{d.scrollTop=d.scrollHeight;});
       await p.click('#carta-ok');
       await p.waitForFunction(()=>!document.getElementById('carta-texto').textContent);
-      assert.equal(await p.evaluate(()=>document.activeElement.dataset.leer),'83');
+      if(width===320)assert.equal(await p.evaluate(()=>document.activeElement.id),'dia-cartas');
+      else assert.equal(await p.evaluate(()=>document.activeElement.dataset.leer),'83');
     }
     console.log('412 · Una carta larga desde la primera línea y con fecha local');
   } finally {await cerrar();}

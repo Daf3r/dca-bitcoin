@@ -23,8 +23,8 @@ try {
         const alto = grande ? 56 : 48;
         assert.ok(await p.locator('#minicab').evaluate(el => el.offsetHeight) >= alto);
         assert.ok(await p.locator('#vistas button').evaluateAll((botones, minimo) =>
-          botones.length === 5 && botones.every(b => Math.min(b.offsetWidth,b.offsetHeight) >= minimo), alto));
-        if (grande) assert.ok(await p.locator('#ob-atajo').evaluate(el => el.offsetHeight) >= alto * 2);
+          botones.length === 4 && botones.every(b => Math.min(b.offsetWidth,b.offsetHeight) >= minimo), alto));
+        if (grande) assert.ok(await p.locator('#ob-abrir').evaluate(el => el.offsetHeight) >= alto * 2);
       }
       for (const rango of [30, 182, 365, 0, 'log']) {
         if (rango === 'log') await p.click('#g-log');

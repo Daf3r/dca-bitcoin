@@ -36,6 +36,7 @@ try{
       if(width===768)await p.route(/\/arte-red\.js\?v=/,r=>r.abort());
       await abrir();
       await p.click('#pestanas [data-pestana=graficos]');
+      await p.click('#pu-red'); // 503 · la red se abre desde su puerta
       await puente.waitFor();
       if(width!==768)await p.waitForSelector('#red-hora .re-puente');
       assert.equal(await red.locator('button').count(),0,'el horario no se prepara hasta abrir el puente');
@@ -81,14 +82,14 @@ try{
       await comprobar(2);
       assert.match(await billete.innerText(),/1,000,001/);
       await foto('repetida');
-      // Otro bloque no roba ni desplaza la elección. Se conserva al mudar el nodo de columna.
+      // Otro bloque no roba ni desplaza la elección. Se conserva al cambiar el ancho.
       await cambiar({ahora,hora:[ahora-5,...horaNodo],alturas_hora:[1000004,...alturas],bloque:{altura:1000004,ts:ahora-5}});
       await comprobar(3);
       assert.match(await billete.innerText(),/1,000,001/);
       if(width===1440){
         for(const w of [980,1600,1440]){
           await p.setViewportSize({width:w,height:950});
-          await p.waitForFunction(w=>innerWidth===w && document.documentElement.hasAttribute('data-red-lado')===(w===1440),w);
+          await p.waitForFunction(w=>innerWidth===w,w);
           await comprobar(3);
         }
       }

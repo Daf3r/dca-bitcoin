@@ -67,6 +67,7 @@ try {
     for (const ancho of [1280,1024,700,390]) await separar(ancho);
     await separar(820,true);
     await separar(430);
+    await p.click('#pu-red'); // 503 · la red se abre desde su puerta
     await p.click('#red-ultima summary');
     assert.match(await p.innerText('#red-ventana'),/60 minutos.*vagón/);
     await p.click('#rangos [data-r="30"]');

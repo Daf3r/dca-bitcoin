@@ -1063,14 +1063,6 @@ export function perfilDolar(serie) {
   return {dias,puntos};
 }
 
-/** Posiciones de las compras y la cotización en la misma regla. Si esta
- * queda fuera de las compras, la regla se amplía por el lado adecuado. */
-export function escalaCompras(bajo, alto, precio) {
-  if (!Number.isFinite(precio) || precio <= 0) return null;
-  const inicio = Math.min(bajo, precio), fin = Math.max(alto, precio);
-  return [bajo,alto,precio].map(v => inicio === fin ? .5 : (v - inicio) / (fin - inicio));
-}
-
 /**
  * (474) Lo que pasó entre dos días del gráfico de precio: cuánto cambió BTC, cuántas compras hubo y cuántos sats se juntaron.
  * Los dos días cuentan enteros: una compra del primero o del último entra. El precio es el de cada extremo y nunca se toma el del día de al

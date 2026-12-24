@@ -45,6 +45,7 @@ try {
       await p.waitForFunction(()=>document.activeElement.id==='sem-abrir');
       await p.click('#pestanas [data-pestana=graficos]');
       await p.click('#rangos [data-r="182"]');
+      await p.click('#pu-anios');
       const anio=p.locator('#anios details').first();
       assert.equal(await p.locator('#anios details:not([open]) dd').count(),0);
       await anio.locator('summary').press('Enter');
@@ -58,9 +59,8 @@ try {
       const problemas=await p.evaluate(async()=> (await axe.run('#rep-anios',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes[0]?.target]));
       assert.deepEqual(problemas,[]);
       if(entregar){
-        assert.equal(await p.locator('.col-lateral > #rep-anios').count(),1);
         entregar();
-        await p.waitForSelector('.col-principal > #rep-anios');
+        await p.waitForSelector('#pu-red:not([hidden])');
         assert.ok(await mes.evaluate(e=>e===document.activeElement));
       }
       await p.keyboard.press('Enter');await volver.waitFor({state:'visible'});

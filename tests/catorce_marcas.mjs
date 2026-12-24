@@ -6,7 +6,7 @@ import {pagina,servidor} from './segunda_base.mjs';
 
 const s=await servidor('portafolio'),b=await chromium.launch();
 try{
-  for(const [width,height,lector] of [[390,844,false],[320,640,true],[1440,900,false]]){
+  for(const [width,height,lector] of [[390,844,false],[320,640,true],[1440,620,false]]){ // 502 · bajo, para que el Diario pueda subir hasta la cabecera
     const {p,abrir,cerrar}=await pagina(b,s.url,{width,height,muestra:true,lector,
       tema:lector?'claro':'oscuro',efectos:lector?'ninguno':'todos',dia:'2026-12-14',hora:8});
     p.setDefaultTimeout(25000);
