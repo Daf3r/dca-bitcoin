@@ -77,16 +77,16 @@ html[data-efectos="ninguno"] .rp-escena > svg { transition: none; }
 @container graf (min-width: 69rem) { .graf-r:has(> #luna-halving.viva:not([hidden])):has(> #reloj-precio.viva) > :is(#reloj-precio, #luna-halving) { grid-column: span 6; & .lh-escena { height: 420px; } } }
 /* 592 · Los farolitos del lago. Siempre de noche, para que se vean las luces. */
 .fl { grid-column: 1 / -1; }
-.fl-escena { position: relative; isolation: isolate; overflow: hidden; height: clamp(300px, 36cqi, 420px); margin-top: 14px; border-radius: 18px; background: #16264f; font-size: .85rem; }
+.fl-escena { position: relative; isolation: isolate; overflow: hidden; --alto: clamp(300px, 36cqi, 420px); height: var(--alto); margin-top: 14px; border-radius: 18px; background: #16264f; font-size: .85rem; }
 .fl-escena > * { position: absolute; }
 .fl-fondo { inset: 0; }
 .fl[data-cerca] .fl-fondo { background: url("foto-farolitos-lago.webp") 62% 45% / cover no-repeat; }
 .fl-escena canvas { inset: 0; width: 100%; height: 100%; }
 /* La cuerda: el precio del día en que se compró. */
 .fl-cuerda { left: 0; right: 0; top: calc(var(--cuerda, 50%) - 2px); height: 4px; border-radius: 2px; background: repeating-linear-gradient(115deg, #fff0cf 0 5px, #d3ac74 5px 8px); box-shadow: 0 1px 3px rgb(4 10 30 / .8); opacity: .85; }
-.fl-orilla { right: -34px; bottom: -3px; height: 31%; aspect-ratio: 900 / 377; }
-@container viva (max-width: 26rem) { .fl-orilla { right: -58px; height: 28%; } }
-.fl[data-cerca] .fl-orilla { background: url("foto-farolitos-orilla.webp") center bottom / contain no-repeat; }
+/* La orilla se corta por la derecha: nada sale de la escena. */
+.fl-orilla { --an: calc(var(--alto) * .31 * 900 / 377); right: 0; bottom: -3px; width: calc(var(--an) - var(--corte, 34px)); height: calc(var(--alto) * .31); }
+.fl[data-cerca] .fl-orilla { background: url("foto-farolitos-orilla.webp") left bottom / var(--an) auto no-repeat; }
 .fl-regla { left: 8px; padding: 0 5px; border-radius: 7px; background: rgb(10 20 48 / .72); color: #fff; font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums; translate: 0 -50%; }
 .fl-elegido { left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .fl-elegido::before { content: ""; position: absolute; width: var(--talla); aspect-ratio: 1; translate: -50% -50%; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px rgb(8 18 46 / .75), inset 0 0 0 2px rgb(8 18 46 / .5); }

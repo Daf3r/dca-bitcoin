@@ -198,6 +198,7 @@ async function lago() {
     // Hay farolitos encendidos en el lienzo, y ninguno se sale de la escena.
     assert.ok(await q.p.evaluate(() => { const c = document.querySelector('.fl-escena canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 230 && d[i + 1] > 170 && d[i + 3] > 200) n++; return n; }) > 300, `se ven los farolitos: ${nombre}`);
     await cabe(q.p, '#farolitos');
+    assert.deepEqual(await q.p.evaluate(() => [...document.querySelectorAll('.fl-escena > *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < 0 || r.right > innerWidth); }).map((e) => e.className)), [], 'nada sale de la pantalla');
     await prueba(q.p);
     await q.foto(`farolitos-${nombre}`);
     await q.cerrar();
