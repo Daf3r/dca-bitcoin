@@ -152,8 +152,9 @@ function letrero(W, H) {
   cifra.style.transform = `translate(${(x - a).toFixed(1)}px, ${(y - c).toFixed(1)}px)`;
 }
 const ALTA = matchMedia('(min-height: 560px)'); // lo mismo que pide el CSS para que la escena llegue abajo
-/** Con la barra flotando sobre el prado, lo que ella tapa no cuenta para encuadrar. */
-export const pie = () => (raiz.hasAttribute('data-tresd') && enDock() && ALTA.matches ? $('pestanas').offsetHeight + 22 : 0);
+/** Con la barra flotando sobre el prado, lo que ella tapa no cuenta para encuadrar. También mientras se espera (499): la escena ya mide lo mismo
+ * y nadie volvería a medir al llegar el valle. */
+export const pie = () => ((raiz.hasAttribute('data-tresd') || raiz.hasAttribute('data-espera3d')) && enDock() && ALTA.matches ? $('pestanas').offsetHeight + 22 : 0);
 function margen() {
   const suelo = host.getBoundingClientRect(), saldo = escena.querySelector(':scope > .saldo').getBoundingClientRect();
   return [saldo.bottom - suelo.top + 34, 26];

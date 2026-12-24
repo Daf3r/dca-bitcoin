@@ -31,10 +31,13 @@ try {
     await p.waitForSelector('.valle-3d', { state: 'attached' });
     const antes = await mira(p);
     assert.deepEqual({ ...antes, alto: 0 }, { espera: true, tresd: false, foto, dibujo: false, lienzo: true, alto: 0, motor: '' }, `${width}: la foto, y ni rastro del dibujo`);
+    const tapa = () => p.evaluate(async () => (await import(performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('/paisaje-3d.js')))).pie());
+    const barra = await tapa();
+    assert.ok(barra > 60, `el valle se encuadra por encima de la barra desde que se monta (${barra})`);
     await captura(`arranque-${width}-foto`);
     suelta();
     await p.waitForSelector('html[data-tresd]', { state: 'attached' });
-    assert.equal((await mira(p)).alto, antes.alto, 'la escena no cambia de alto al llegar el valle');
+    assert.deepEqual([(await mira(p)).alto, await tapa()], [antes.alto, barra], 'la escena no cambia de medidas al llegar el valle');
     await p.waitForSelector('html:not([data-espera3d])', { state: 'attached' });
     const luego = await mira(p);
     assert.deepEqual([luego.tresd, luego.foto, luego.dibujo], [true, '', false], 'el valle queda solo');
