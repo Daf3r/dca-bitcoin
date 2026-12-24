@@ -738,7 +738,7 @@
    * Ocho al año (el cayuco nuevo, 245, y el nido del torogoz, 246, esperan su arte: con ellos serían diez).
    */
   const HISTORIAS = [
-    { id: 'circo', linea: 'circo', caps: ['lona', 'carpa', 'funcion', 'funcion', 'aserrin'], inicios: (a) => [`${a}-01-08`], plaza: true, frase: 'Llegó el circo al pueblo: estos días hay una carpa en la plaza.' },
+    { id: 'circo', linea: 'circo', caps: ['lona', 'carpa', 'funcion', 'funcion', 'aserrin'], inicios: (a) => [`${a}-01-08`], plaza: true, frase: 'Llegó el circo al pueblo: estos días hay una carpa.' },
     { id: 'casa', linea: 'casaPintada', caps: ['escalera', 'media', 'entera'], inicios: (a) => [enesimo(a, 2, 1, 1)], frase: 'En el pueblo están pintando una casa de otro color.' },
     { id: 'osezno', linea: 'osezno', caps: ['panales', 'visita', 'brazos'], inicios: (a) => [enesimo(a, 3, 1, 2)], frase: 'Nació un osezno en el pueblo: delante de su casa hay pañales tendidos.' },
     { id: 'ramada', linea: 'ramada', caps: ['horcones', 'techo', 'atolada', 'solos'], inicios: (a) => [masDias(enesimo(a, 7, 6, 2), -2), masDias(enesimo(a, 8, 6, 3), -2)], plaza: true, frase: 'En la plaza levantan la ramada para la atolada del sábado.' },

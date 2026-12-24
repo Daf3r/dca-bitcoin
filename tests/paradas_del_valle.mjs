@@ -361,7 +361,8 @@ async function visitar(p) {
   await cerrarPuerta(p);
   assert.equal(await botones.count(),0);
   await p.locator('#pu-aportes').press('Enter');
-  await p.waitForFunction(()=>document.querySelector('#ap-llegada').textContent);
+  // El texto de la vez anterior sigue ahí: lo que dice que ya abrió es el destino.
+  await p.waitForFunction(()=>document.querySelector('#ap-destino').value);
   assert.equal(await destino.inputValue(),'3150000','Al volver se ofrece la parada más próxima');
   await cerrarPuerta(p);
   await mostrar(p,{compras:libro});

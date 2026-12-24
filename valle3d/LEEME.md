@@ -60,7 +60,17 @@ Lo pidió el dueño el 24 dic 2026, después de ver el gato de la mochila mal pu
 5. **Todas las caras se ven** en el encuadre final: ni otro oso, ni un farol, ni un objeto por delante. Un vaso junto a la oreja parece un teléfono: se separa.
 6. **La escala es la de su lugar**: en la cumbre los osos miden el doble que en la plaza.
 7. **En movimiento**, una tira de seis a ocho cuadros de cada cosa que cambia de manos, se abre o camina: los pies no resbalan y lo que pasa de uno a otro no queda en el aire.
-8. **En su escena**, de día y de noche, en 16:9 y en vertical, y que no salga dos veces quien ya está en la plaza (el perro, el gato).
+   Antes, `node movimiento.mjs --fino <momento>` lo mide cuadro por cuadro, sin navegador y en segundos: ni saltos, ni brazos estirados de más, ni muñecas que giran de golpe. Con `--llega`, cómo caminan hasta su puesto; sin nombres, todos los momentos. `--seguidos 24 nada <momento> nada` revisa que al ir y volver a pie nadie se encime.
+8. **En su escena**, de día y de noche, en 16:9 y en vertical, y que no salga dos veces quien ya está en la plaza (el perro, el gato). Se juzga desde la cámara de la app (los `MIRADOR_…` de `montar.js`), no desde una inventada.
+
+**Lo que se exige para entrar a `main`** (el dueño, 24 dic 2026): «todo el modelaje o cosas 3d debe quedar de buena forma no deben quedar como osos encima o raros, etc. el movimiento de las manos acorde». En cada escena, varios momentos de principio a fin, no uno:
+
+1. **Ningún oso encima de otro**, dentro de otro ni dentro de un objeto; tampoco al cruzarse o al llegar.
+2. **Nada raro**: proporciones, cuellos, brazos y patas en su sitio; nada flota ni se hunde.
+3. **Las manos hacen lo que hace el oso**: lo que sostiene está en la mano y la sigue, la mano llega a lo que toca, y no se mete en el cuerpo ni se dobla al revés. Quien lleva algo saluda con la otra (`brazo: -1` o `1`; con `0` saludan las dos).
+4. **El movimiento es parejo**, sin tirones ni deformaciones.
+
+`movimiento.mjs` ya mide casi todo: cabezas y torsos que se enciman, patitas dentro de un cuerpo, picos en la malla (un puño o una falda que se estira al mover el brazo) y tirones. `--seguidos` lo mide también de camino, y `cumbre`, `ronda`, `geminidas` y `orilla`, lo que no es un momento de la plaza. No ve lo que tapa una cara ni si un gesto se entiende: eso se mira en imagen.
 
 ## Lo que falta
 

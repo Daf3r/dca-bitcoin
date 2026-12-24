@@ -14,12 +14,14 @@ import { LAMPARAS, mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { oso } from './osos.js';
 import { GRUESO, P } from './plantas.js';
 import { aguaViva, hojasMate } from './pueblo.js';
-import { fbm, mezcla, Modelo, paso, ruido, semilla, tabla, tope } from './util.js';
+import { fbm, mezcla, Modelo, paso, rampa, ruido, semilla, tabla, tope } from './util.js';
 import { sombras } from './vida.js';
 
 const { abs, cos, hypot, max, min, PI, sin } = Math;
 /** Dónde queda la franja en el valle: lo que está en el centro del cuadro va en `X0`, y la orilla del agua, en `Z0`. */
 export const X0 = 18, Z0 = 217;
+/** Los lugares de una etapa miden el doble que los de una parada (app/static/orilla.js: HITO). */
+const hito = (q) => q?.ancho > 18;
 const AGUA = -0.3, ZA = -11, ZB = 34, K = 0.86; // el agua, hasta dónde va el suelo (hacia el lago y hacia la cámara) y lo ancho del sendero junto al de la montaña
 const tonos = (...l) => l.map((c) => new T.Color(c));
 
@@ -176,6 +178,8 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       /** Lo que se mueve: `f(t)` en cada cuadro. */
       vive: (f) => q.vive.push(f),
       oso(quien, x, z, o = {}) {
+        // Junto a un hito, los oseznos están en el hito: nadie sale dos veces.
+        if (!hito(q) && /^osezn/.test(quien) && (hito(lista[q.i - 1]) || hito(lista[q.i + 1]))) return null;
         // La ropa y el abrigo de Navidad van cosidos: cada oso sigue siendo dos mallas.
         const con = [...(o.prendas ?? []), ...(LLEVA[quien] && !o.guarda ? [LLEVA[quien]] : []), ...(nav ? [ABRIGO[quien] ?? 'bufanda'] : [])];
         const s = oso(quien, { alto: o.alto ?? 2.7, fase: o.fase ?? x * 0.7 + z, con }), t0 = o.t ?? 2.3 + abs(x), pose = o.pose ?? {};
@@ -407,7 +411,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
   }
 
   // ── Qué lugares hacen falta ──
-  let alcance = 30;
+  let alcance = 30, cuadro = (_z) => 40;
   const lejosDe = (q, x) => max(0, abs(q.x - x) - q.w / 2);
   /** Los que se ven desde donde se está o hacia donde se va, del más cercano al más lejano; de paso tira los que quedaron lejos. */
   function reparte() {
@@ -462,7 +466,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     yo.x = x;
     yo.anda = anda;
     if (!yo.oso || !lista.length) return;
-    const { obj, alto: a } = yo.oso, r = Math.atan2(lado, lado * (senda(x + 0.3) - senda(x - 0.3)) / 0.6), y = piso(x);
+    const { obj, alto: a } = yo.oso, r = Math.atan2(lado, lado * (senda(x + 0.3) - senda(x - 0.3)) / 0.6), y = rampa(piso, x, anda);
     obj.position.set(x, y + 0.08, senda(x));
     obj.rotation.y = mezcla(0.55, r, anda);
     pasos.anda = anda;
@@ -545,7 +549,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
         const l = d.lugares, a = l[0], b = l[l.length - 1], campo = (x, r, n) => ({ id: 'prado', region: r, ancho: 18, x, vuelta: n });
         const nueva = [...[3, 2, 1].map((n) => campo(a.x - a.ancho / 2 - 18 * n + 9, a.region, n)), ...l, ...[1, 2, 3].map((n) => campo(b.x + b.ancho / 2 + 18 * n - 9, b.region, n + 3))].map((q, i, todos) => {
           const p = LUGARES[q.id] ?? null, azar = [...`${q.id}${q.vuelta ?? ''}`].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
-          return { ...q, i, p, w: q.ancho, x0: q.x - q.ancho / 2, azar, igual: [q.id, q.x, q.ancho, azar, navidad, ...[-1, 0, 1].map((k) => region(todos[i + k]?.region ?? q.region).alto + (todos[i + k]?.region ?? q.region))].join() };
+          return { ...q, i, p, w: q.ancho, x0: q.x - q.ancho / 2, azar, igual: [q.id, q.x, q.ancho, azar, navidad, ...[-1, 0, 1].map((k) => region(todos[i + k]?.region ?? q.region).alto + (todos[i + k]?.region ?? q.region)), hito(todos[i - 1]) || hito(todos[i + 1])].join() };
         });
         // Lo que ya está armado y no cambió, se queda: al llegar a una parada solo hay que hacer la que asoma.
         const quedan = new Map([...vivos.keys(), ...(obraEn ? [obraEn.q] : [])].map((q) => [q.igual, q]));
@@ -593,8 +597,8 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     get tu() { return yo; },
     /** Lo que mira la cámara: con esto se ponen los letreros. `cabe`: cuánto cabe a cada lado del centro. */
     encuadra(x, cabe) { mira.x = x; mira.cabe = cabe; for (const q of vivos.keys()) if (q.nombre) ponCartel(q); },
-    /** Pide lo que se ve alrededor del metro `x`, `r` metros a cada lado. */
-    pide(x, r) { meta = x; if (r) alcance = r; reparte(); },
+    /** Pide lo que se ve alrededor del metro `x`, `r` metros a cada lado. `cabe(z)`: cuántos se ven a esa distancia de la cámara. */
+    pide(x, r, cabe) { meta = x; if (r) alcance = r; if (cabe) cuadro = cabe; reparte(); },
     /** Si ya está lo que se ve alrededor de `x`. */
     listo: (x = meta) => lista.length > 0 && lista.every((q) => vivos.has(q) || lejosDe(q, x) >= alcance),
     /** Los colores del agua, según la hora. */
@@ -612,6 +616,8 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       for (const q of vivos.keys()) {
         q.O.visible = lejosDe(q, foco) < alcance;
         if (!q.O.visible) continue;
+        // Quien queda fuera del cuadro no se dibuja, y su sombra tampoco.
+        for (const s of q.osos) s.obj.visible = abs(q.x + s.obj.position.x - foco) < cuadro(s.obj.position.z);
         for (const f of q.vive) f(t);
         q.cartel?.mueve(dt);
         if (q.planta?.t < 1) planta(q, dt);

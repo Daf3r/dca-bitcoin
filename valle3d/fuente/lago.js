@@ -158,7 +158,7 @@ const garzas = {
     for (const [x, z, s] of [[-6.6, 2.6, 1.15], [-5.8, 3.2, 0.9], [5.9, -0.6, 1.1], [6.4, 0.5, 0.95], [-7.1, -1.8, 1.1], [2.9, -5.2, 0.9]]) P.junco(h, x, max(-0.5, c.y(x, z)), z, s, az);
     // La cerca de caña desde donde se miran sin asustarlas.
     m.en({ x: 4.6, y: c.y(4.6, 2.9), z: 2.7, ry: -0.12 }, () => { for (let i = 0; i < 15; i++) m.cil(0.07, 0.07, 1.25 + az() * 0.22, i % 2 ? '#d9b46a' : '#c79f55', { x: -1.5 + i * 0.215, y: 0.55, n: 7 }); for (const b of [0.4, 0.95]) m.bloque(3.3, 0.08, 0.08, '#8a5a34', { y: b, z: 0.09, r: 0.02 }); });
-    c.oso('osezna', 3.9, 4.1, { alto: 1.9, ry: PI - 0.55, t: 1 }); c.oso('abuela', 5.5, 4.3, { alto: 2.35, ry: PI + 0.5, t: 2, pose: { manos: [TOMA.senala, null] } });
+    c.oso('osezno', 3.9, 4.1, { alto: 1.9, ry: PI - 0.55, t: 1, guarda: true }); c.oso('abuela', 5.5, 4.3, { alto: 2.35, ry: PI + 0.5, t: 2, pose: { manos: [TOMA.senala, null] } });
   },
 };
 
@@ -182,7 +182,7 @@ const vado = {
     c.hal(-1.6, 0.4, 8.6, 1.3); c.hal(1.6, 0.4, 8.6, 1.3); c.lamp(0, 1.4, 9.4, 4.6); c.lamp(0, 1.6, -1.4, 4.4);
     c.animal('rana', 3.0, 5.9, { alto: 0.95, ry: -0.5, y: c.y(3.0, 5.9) }); c.animal('rana', -3.1, 1.5, { alto: 0.8, ry: 0.6, y: 0.55 });
     // Quien cruza por el agua, y quien lo espera al otro lado.
-    c.oso('osezno', 1.7, 1.2, { y: -0.62, alto: 1.95, ry: -0.35, guarda: true, pose: { saluda: 1, brazo: 0 }, t: 1.6 }); c.oso('globero', 4.4, 5.2, { alto: 2.45, ry: -0.6, guarda: true, t: 2.4 });
+    c.oso('osezna', 1.7, 1.2, { y: -0.62, alto: 1.95, ry: -0.35, guarda: true, pose: { saluda: 1, brazo: 0 }, t: 1.6 }); c.oso('globero', 4.4, 5.2, { alto: 2.45, ry: -0.6, guarda: true, t: 2.4 });
   },
 };
 
@@ -212,7 +212,7 @@ const ninfas = {
     alta(-5.9, -3.4, 2.9, 1.15, 0); alta(-4.4, -5.6, 3.5, 1.2, 1); alta(4.2, -4.0, 3.2, 1.2, 0); alta(6.5, -4.6, 2.6, 1.05, 1); alta(1.0, -6.0, 3.0, 1.1, 0);
     sombrilla(-5.0, -4.4, 2.2, 1.0, 1); sombrilla(-6.9, -4.3, 1.8, 0.9, -1); sombrilla(5.4, -5.2, 2.2, 1.05, 1); sombrilla(3.0, -5.6, 1.8, 0.85, -1); sombrilla(-0.6, -6.4, 2.0, 0.9, 1); sombrilla(-2.6, -5.9, 2.5, 0.95, -1); sombrilla(7.2, -3.4, 1.7, 0.8, 1);
     c.lamp(-1.5, 0.9, 1.8, 4.6); c.lamp(4.6, 1.8, -2.6, 5); c.lamp(-4.9, 2.0, -3, 5);
-    c.oso('osezno', 3.9, 1.0, { y: 0.02, alto: 1.95, ry: -0.5, guarda: true, pose: { brinca: 0.5 }, t: 2 }); c.oso('osezna', -3.6, 1.6, { y: -0.24, alto: 1.95, ry: 0.55, pose: { saluda: 1, brazo: 0 }, t: 1.2 });
+    c.oso('osezno', 3.9, 1.0, { y: 0.02, alto: 1.95, ry: -0.5, guarda: true, pose: { brinca: 0.5 }, t: 2 }); c.oso('panadera', -6.2, 5.9, { alto: 2.45, ry: 1.9, guarda: true, pose: { manos: [null, TOMA.senala] }, t: 1.2 });
     c.animal('rana', 0.7, 2.9, { alto: 1.0, ry: -0.3, y: -0.24 }); c.animal('rana', 0.1, -0.8, { alto: 0.85, ry: 0.7, y: -0.24 });
   },
 };
@@ -247,7 +247,7 @@ const escalinata = {
     for (const s of [-1, 1]) { m.cil(0.09, 0.07, 4.4, '#8a5a34', { x: s * 3.75, y: top - 2 * A + 2.1, z: Z + 0.9, n: 9 }).esfera(0.15, ORO, { x: s * 3.75, y: top - 2 * A + 4.35, z: Z + 0.9, n: 10 }); lamina(m, 12, 6, (u, w) => [s * 3.75 + 0.06 + u * 1.9 - 0.3 * (1 - abs(w - 0.5) * 2) * paso(0.6, 1, u), top - 2 * A + 4.15 - w * 1.15 - u * 0.1, Z + 0.9 + sin(u * 6 + s) * 0.16 * u], '#ff8420', 0.03); pebetero(c, s * 7.6, c.y(s * 7.6, 4.2) - 0.04, 4.2, 1.2); }
     // La gente: unos suben, otra señala, y el guía explica.
     const esc = (t) => [mezcla(y, top, t) + 0.02, mezcla(zp, zt, t) + 0.1]; { const [a, b] = esc(0.34); c.oso('osezno', -0.8, b, { y: a, alto: 1.95, ry: PI - 0.35, t: 1.1, guarda: true }); const [a2, b2] = esc(0.62); c.oso('dama', 0.75, b2, { y: a2, alto: 2.3, ry: 0.15, t: 2, pose: { saluda: 1, brazo: 0 } }); }
-    c.oso('astronomo', -5.0, 4.1, { alto: 2.6, ry: 0.5, t: 1.3, pose: { manos: [null, TOMA.senala] } }); c.oso('osezna', -3.6, 4.7, { alto: 1.95, ry: PI + 0.5, t: 1.8 }); c.oso('pescador', 4.75, 4.0, { alto: 2.6, ry: -0.5, guarda: true, t: 1.2 }); c.oso('maestra', 6.35, 5.3, { alto: 2.5, ry: -1.1, t: 2.4 }); c.animal('venado', -11.4, 2.2, { alto: 2.1, ry: 0.5 }); c.animal('cria', -10.3, 3.1, { alto: 1.3, ry: 0.7 });
+    c.oso('astronomo', -5.0, 4.1, { alto: 2.6, ry: 0.5, t: 1.3, pose: { manos: [null, TOMA.senala] } }); c.oso('osezna', -3.6, 4.7, { alto: 1.95, ry: PI + 0.5, t: 1.8 }); c.oso('sombrerero', 4.75, 4.0, { alto: 2.6, ry: -0.5, guarda: true, t: 1.2 }); c.oso('forastera', 6.35, 5.3, { alto: 2.5, ry: -1.1, t: 2.4 }); c.animal('venado', -11.4, 2.2, { alto: 2.1, ry: 0.5 }); c.animal('cria', -10.3, 3.1, { alto: 1.3, ry: 0.7 });
     P.guineo(h, -12.6, c.y(-12.6, -1.6), -1.6, 1.5, az); P.guineo(h, 13.0, c.y(13, -2), -2, 1.5, az); P.arbol(h, 12.2, c.y(12.2, -4.8), -4.8, 1.7, az); P.arbol(h, -11.9, c.y(-11.9, -5.2), -5.2, 1.6, az); for (const [x, z] of [[-10.6, 3.9], [10.8, 3.2], [-9.4, 5.6], [10.0, 5.4], [-12.6, 4.4]]) P.maguey(h, x, c.y(x, z), z, 0.95, az, 0);
     for (const s of [-1, 1]) luces(c, [[s * 2.7, y + 1.6, zp + 0.4], [s * 2.4, mezcla(y, top, 0.5) + 1.2, (zp + zt) / 2 + 0.3], [s * 2.3, top + 0.7, zt + 0.3]], 0.35, 0.36); luces(c, [[-3.0, top + 2.2, Zt + 1.62], [0, top + 2.2, Zt + 1.62], [3.0, top + 2.2, Zt + 1.62]], 0.16, 0.3); for (const [i, w] of [[2, 14.4], [4, 9]]) luces(c, Array.from({ length: 7 }, (_, k) => [-w / 2 + k * w / 6, y + i * A + 0.02, Z + (D0 - i * IN * 1.45) / 2 + 0.16]).filter(([x]) => abs(x) > 2.6), 0.1, 0.4);
   },
@@ -281,7 +281,7 @@ const arco = {
     banderines(m, [-7.4, y + 7.9, Z + 0.3], [-13.6, c.y(-13.6, 1) + 3.6, 1.0], 0.7, 11); banderines(m, [7.4, y + 7.9, Z + 0.3], [13.6, c.y(13.6, 1) + 3.6, 1.0], 0.7, 11); for (const s of [-1, 1]) m.cil(0.1, 0.08, 3.8, '#fff4de', { x: s * 13.6, y: c.y(s * 13.6, 1) + 1.8, z: 1, n: 9 }).esfera(0.15, ORO, { x: s * 13.6, y: c.y(s * 13.6, 1) + 3.75, z: 1, n: 10 });
     for (const s of [-1, 1]) { m.cil(0.03, 0.03, 0.5, FIERRO, { x: s * 4.9, y: y + 3.9, z: Z + 1.1, n: 5 }).cil(0.24, 0.06, 0.2, FIERRO, { x: s * 4.9, y: y + 3.6, z: Z + 1.1, n: 6 }); v.cil(0.12, 0.2, 0.4, '#fff3d0', { x: s * 4.9, y: y + 3.3, z: Z + 1.1, n: 6 }); c.hal(s * 4.9, y + 3.3, Z + 1.1, 1.7); c.lamp(s * 4.9, y + 3.2, Z + 2.2, 6.5); } c.lamp(0, y + 3.0, Z + 3.0, 7.5); c.lamp(-1.6, y + 8.4, Z + 3.0, 7.0); c.lamp(2.2, y + 9.6, Z + 3.2, 7.5);
     // El campanero cuelga de la cuerda; otros se tapan las orejas.
-    c.oso('cartero', -1.9, Z + 2.75, { y: y + 0.1, alto: 2.5, ry: -0.35, t: 1.2, guarda: true, pose: { manos: [TOMA.pregon, null] } }); c.oso('osezno', 1.15, 2.7, { alto: 1.95, ry: -0.5, guarda: true, t: 1.6, pose: { manos: [TOMA.sube, TOMA.sube] } }); c.oso('osezna', 3.15, 3.5, { alto: 1.95, ry: -0.7, t: 1.2, pose: { saluda: 1, brazo: 0 } }); c.oso('musico', -6.4, 4.5, { alto: 2.55, ry: 0.4, t: 1.7 }); c.oso('abuela', 6.4, 4.4, { alto: 2.4, ry: -0.4, t: 1.3 });
+    c.oso('cartero', -1.9, Z + 2.75, { y: y + 0.1, alto: 2.5, ry: -0.35, t: 1.2, guarda: true, pose: { manos: [TOMA.pregon, null] } }); c.oso('osezno', 1.15, 2.7, { alto: 1.95, ry: -0.5, guarda: true, t: 1.6, pose: { manos: [TOMA.sube, TOMA.sube] } }); c.oso('osezna', 3.15, 3.5, { alto: 1.95, ry: -0.7, t: 1.2, pose: { saluda: 1, brazo: 0 } }); c.oso('musico', -6.4, 4.5, { alto: 2.55, ry: 0.4, t: 1.7 }); c.oso('tallador', 6.4, 4.4, { alto: 2.4, ry: -0.4, t: 1.3 });
     P.palma(h, -11.2, c.y(-11.2, -1.2), -1.2, 1.55, az); P.palma(h, 11.4, c.y(11.4, -1.4), -1.4, 1.5, az); P.arbol(h, 13.4, c.y(13.4, -4.4), -4.4, 1.5, az); P.arbol(h, -13.6, c.y(-13.6, -4.6), -4.6, 1.45, az);
     luces(c, Array.from({ length: 9 }, (_, i) => [-7.8 + i * 1.95, y + 6.2, Z + 1.35]), 0.22, 0.34); luces(c, [[-4.4, y + 10.2, Z + 1.25], [0, y + 10.2, Z + 1.25], [4.4, y + 10.2, Z + 1.25]], 0.16, 0.32);
   },

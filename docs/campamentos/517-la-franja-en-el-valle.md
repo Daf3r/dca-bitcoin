@@ -22,8 +22,10 @@ El tope son 320 llamadas de dibujo por cuadro, y la orilla suma dos paisajes. Pa
 - Nada de la orilla se refleja en el lago, y su suelo no da sombra.
 - Desde la orilla, el pueblo queda a más de cien metros: los ositos, las matas y lo que mide menos de tres metros no dan sombra ni se reflejan
   (`montar.js: deLejos`). Al volver, todo queda como estaba.
+- **Quien queda fuera del cuadro no se dibuja**, y su sombra tampoco (`orilla.js: cuadro`). Cuánto cabe depende de lo lejos que está cada uno, así que nadie desaparece a la vista.
+- **De lejos, los osos del pueblo van sin contorno.** Si estando en la orilla llega algo al pueblo (el tren, el circo), se le aplica lo mismo (`montar.js: revisa`).
 
-Con los ocho lugares y una etapa de vecina, lo peor son **317** llamadas en pantalla ancha y **253** en un teléfono, las dos de noche en Navidad.
+Lo peor que se midió, con el pueblo lleno, la acampada, Navidad y pantalla ancha: **314** llamadas, con el circo y la fogata. Antes de los dos últimos puntos eran 343, con las visitas del tren.
 
 ## Pruebas
 `PARTE=orilla node tests/valle_3d.mjs` recorre los ocho lugares, de pie y a lo ancho, con y sin Navidad: ninguno pasa de 320, nadie le tapa la cara a otro, el

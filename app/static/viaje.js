@@ -1,6 +1,6 @@
 // (472) Viajar por el año, en el Modo ambiental: se elige un día y el valle lo enseña, o se ve un día entero en medio minuto. El día y la hora
 // son prestados (`cielo.js: fijarDia` y `fijarHora`): no se guarda nada, y al cabo de un rato la pantalla vuelve sola a hoy.
-import { momentoDelDia } from './fechas-3d.js';
+import { momentoEn } from './fechas-3d.js';
 import { MOMENTOS } from './dia-3d.js';
 import { celebracionesDe, diasDelValle } from './dias-del-valle.js';
 import { sinMovimiento } from './movimiento.js';
@@ -22,7 +22,7 @@ export function agendaDe(f, plaza) {
   const navidad = cielo.navidad(f), r = [];
   for (let c = 60; c < 288; c++) {
     // Cada cinco minutos, y las horas como decimales limpios: 5.5 y no 5.499.
-    const h = Math.round((c / 12) * 1000) / 1000, m = plaza(momentoDelDia(cielo.turno(f, h), f, h, false, cielo.tiempo(f, h).estado), navidad);
+    const h = Math.round((c / 12) * 1000) / 1000, m = plaza(momentoEn(cielo, f, h), navidad);
     if (r.at(-1)?.[1] !== m) r.push([h, m]);
   }
   return r.filter(([, m]) => m && MOMENTOS[m]);
@@ -39,7 +39,7 @@ export function especialesDe(anio, plaza) {
   const dias = [], veces = {};
   for (let n = 1; n <= diasDelAnio(anio); n++) {
     const f = enFecha(anio, n), navidad = cielo.navidad(f), l = [];
-    for (let h = 5; h < 24; h += 0.5) { const m = plaza(momentoDelDia(cielo.turno(f, h), f, h, false, cielo.tiempo(f, h).estado), navidad); if (m && !l.some((x) => x[1] === m)) l.push([h, m]); }
+    for (let h = 5; h < 24; h += 0.5) { const m = plaza(momentoEn(cielo, f, h), navidad); if (m && !l.some((x) => x[1] === m)) l.push([h, m]); }
     for (const [, m] of l) veces[m] = (veces[m] ?? 0) + 1;
     dias.push([f, l]);
   }

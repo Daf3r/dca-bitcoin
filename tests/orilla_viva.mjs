@@ -147,8 +147,8 @@ async function laCompra() {
     await p.waitForFunction(() => document.querySelector('#aviso').hidden, null, { timeout: 30000 });
     // Si mientras sale el recibo se empieza a anotar otra, la orilla no se abre encima de la hoja.
     await anota(1300, false);
-    await p.waitForFunction(() => document.querySelector('#hoja').hidden, null, { polling: 30 });
-    await p.click('#anotar');
+    // En cuanto se cierra la hoja, sin esperar a que el botón se quede quieto: el recibo dura poco más de un segundo.
+    await p.waitForFunction(() => { const libre = document.querySelector('#hoja').hidden; if (libre) document.querySelector('#anotar').click(); return libre; }, null, { polling: 30 });
     await p.waitForTimeout(6000);
     assert.equal(await p.locator('#d-orilla').evaluate((d) => d.open), false, 'la orilla no tapa la hoja');
     assert.equal(await p.locator('#hoja').isVisible(), true);

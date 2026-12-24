@@ -1,6 +1,7 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
-import { acampada, frente, invierno, luces, momentoDelDia, sinLuz, tiempoDelValle } from './fechas-3d.js';
+import { circoDelDia, huertoDelDia, obraDelDia, visitaDelDia } from './en-el-pueblo.js';
+import { acampada, frente, invierno, luces, momentoEn, sinLuz, tardeLibre, tiempoDelValle } from './fechas-3d.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
 export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde' };
@@ -39,10 +40,14 @@ function arma(f, h, marcas, cumple = false) {
     animal: C.animalDelPueblo(f, h), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
-    turno: momentoDelDia(turno, f, h, cumple, tiempo, C.plenilunio(f), sinLuz(C.apagon(f) && !cumple, h)), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
+    turno: momentoEn(C, f, h, { turno, cumple, tiempo }), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(f), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(f, h).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
     tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, seca: C.sequia(f), plata: C.plata(f, h), geminidas: C.geminidas(f, h), luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
+    obra: obraDelDia(f, h), // (540) la biblioteca, tarde a tarde
+    huerto: huertoDelDia(f, h, tardeLibre(C)), // (541) lo que hay sembrado este mes y si ya se cortó
+    circo: circoDelDia(f, h), // (542) la carpa del prado, y cuánto lleva subida
+    visita: visitaDelDia(f, h), // (543) quienes llegaron en el tren, y si está en el andén
     santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(f)), // la campana calla
   };
 }
@@ -86,7 +91,7 @@ export const MOMENTOS = {
   '': ['La plaza', 'Cada quien anda en lo suyo: hay pan recién hecho, globos y una carta por entregar.'],
   amanece: ['Pan francés y café', 'La panadera sale con la primera canasta. Alguien todavía bosteza.'],
   clases: ['La clase en la plaza', 'La maestra señala la pizarra y los oseznos levantan la patita por turnos.'],
-  mercado: ['Día de mercado', 'Tomates, guineos, elotes y naranjas en su manta. Los oseznos escogen.'],
+  mercado: ['Día de mercado', 'Uno pregunta, la abuela lo piensa y cierran con un apretón de manos. La osezna solo trae una moneda.'],
   sombra: ['El sol de mediodía', 'La abuela se pasó a la sombra de la ceiba y se echa aire con su soplador.'],
   siesta: ['La hora de la siesta', 'El osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.'],
   trompo: ['Tarde de trompos', 'Dos trompos bailan en el suelo. Gana el que cae de último.'],
@@ -162,6 +167,19 @@ export const MOMENTOS = {
   moneda: ['La moneda en la plaza', 'Un 7 de septiembre, en 2021, bitcoin empezó a circular en El Salvador.'],
   cartas: ['Hoy hay carta', 'El cartero vació el bolso: una para cada quien.'],
   calabiuza: ['La Calabiuza', 'Ayotes con luz y ayote en miel junto al fuego.'],
+  obra: ['La obra del pueblo', 'Una cadena de patitas y la biblioteca sube un poco más cada tarde.'],
+  inaugura: ['La biblioteca abre sus puertas', 'La abuela corta el listón y el pueblo entero aplaude.'],
+  carpa: ['El circo en el prado', 'Dos tiran de las cuerdas, la panadera clava las estacas y la carpa se mueve poquito a poco.'],
+  ensayo: ['Ensayo general', 'Unos practican los malabares, otros la pelota y el aro. A veces algo se cae, y otra vez.'],
+  funcion: ['Función de circo', 'Con las luces encendidas, cada quien hace su número y el pueblo aplaude.'],
+  barquitos: ['Barquitos de papel', 'Bajan con la corriente hasta la laguna y el pescador los manda de vuelta.'],
+  anden: ['El tren se paró', 'Trae visitas: una maestra de otro pueblo y un abuelo que vende sombreros.'],
+  bienvenida: ['Llegó visita', 'Las dos maestras se dan la mano, y el osezno se prueba un sombrero que le queda enorme.'],
+  sombreros: ['Sombreros a la medida', 'Uno muy grande, otro muy chiquito… y el que le queda.'],
+  despedida: ['Hasta la próxima', 'Se van en el tren de las cuatro. El osezno se queda con su sombrero.'],
+  siembra: ['La abuela siembra', 'Ya cayeron las primeras lluvias: ella abre el hoyo, la osezna echa la semilla y el osezno riega.'],
+  cosecha: ['La cosecha de la abuela', 'Cada mes su huerto da algo distinto. Hoy toca cortar.'],
+  reparte: ['Alcanza para todos', 'La abuela pasa con el canasto y a cada vecino le deja algo de su huerto.'],
   musicos: ['Día del músico', 'Guitarra, tambor y dos parejas que no se sientan.'],
 };
 
