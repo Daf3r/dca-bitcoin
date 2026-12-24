@@ -5,6 +5,7 @@ import * as T from 'three';
 import { conGente, entre, gira, largoDe, mapa, paseo, ruta, SALIDAS, suelo } from './camina.js';
 import { cajones, chisporroteo, EN_MANO, escalera, mesa, olla, pelota, puertaAbierta, reyes, trencito } from './enseres.js';
 import { finDeAno } from './fin-de-ano.js';
+import { delCirco } from './circo.js';
 import { cuadrilla } from './cuadrilla.js';
 import { fogata } from './fogata.js';
 import { delHuerto } from './huerto.js';
@@ -23,7 +24,7 @@ const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#4a97ea', V 
 export const MOMENTO = {
   'tp-posada': 'posada', posada: 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde',
   'nb-tamales': 'tamales', 'nb-compras': 'compras', 'f31-limpia': 'limpia', 'f31-foto': 'retrato', 'n25-polvora': 'limpia', 'e1-barre': 'limpia', 'n25-estrena': 'estrena', 'n25-recalentado': 'recalentado', 'e6-guarda': 'guarda',
-  obra: 'obra', inaugura: 'inaugura', cosecha: 'cosecha', siembra: 'siembra', reparte: 'reparte', fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', ...MOMENTO_ANO,
+  obra: 'obra', inaugura: 'inaugura', cosecha: 'cosecha', siembra: 'siembra', reparte: 'reparte', carpa: 'carpa', ensayo: 'ensayo', funcion: 'funcion', fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', ...MOMENTO_ANO,
 };
 const curva = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 /** Hasta dónde llega lo que se repite: [cuánto lleva del ciclo, en qué vuelta va]. */
@@ -196,7 +197,7 @@ export function momentos(gente, foto = false, reloj = (t) => t) {
     }),
   };
   GUION.fogata = fogata({ pieza, lleva });
-  Object.assign(GUION, cuadrilla({ pieza, lleva, cosas, extra: (o) => G.add(o) }), delHuerto({ lleva }));
+  Object.assign(GUION, cuadrilla({ pieza, lleva, cosas, extra: (o) => G.add(o) }), delHuerto({ lleva }), delCirco({ pieza, lleva }));
   GUION.voceador = voceador({ pieza, lleva }, PISO);
   GUION.chubasco = chubasco({ pieza, lleva, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, cosas }, PISO);
   GUION.retrato = fotoDeAno({ pieza });

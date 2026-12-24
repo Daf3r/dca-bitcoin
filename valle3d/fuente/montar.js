@@ -32,6 +32,8 @@ import { tren, viaducto } from './tren.js';
 import { papelillos } from './enseres-ano.js';
 import { DIARIO } from './guiones.js';
 import { MOMENTO, momentos } from './momentos.js';
+import { hayCirco } from './camina.js';
+import { circo, MIRADOR_CIRCO } from './circo.js';
 import { huerto, MIRADOR_HUERTO } from './huerto.js';
 import { solar } from './obra.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
@@ -92,8 +94,8 @@ export async function montar(lienzo, op) {
   const yo = osos.todos.find((s) => s.quien === 'tu'), compa = companero(yo), zzz = zetas();
   sinEspejo(nev, vah, hue, compa.grupo);
   e.add(rel0, nev, vah, hue, compa.grupo, zzz);
-  const vis = visitas(osos), tel = teleferico(), epo = temporada(), bib = solar(), hue2 = huerto(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
-  e.add(vis.grupo, tel, epo.grupo, bib.grupo, hue2.grupo);
+  const vis = visitas(osos), tel = teleferico(), epo = temporada(), bib = solar(), hue2 = huerto(), cir = circo(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
+  e.add(vis.grupo, tel, epo.grupo, bib.grupo, hue2.grupo, cir.grupo);
   op.alArmar?.({ e, osos, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
   sinEspejo(pue, osos.grupo, tel, ref.vidrio, ...veg.userData.menudo);
   const lago = agua(16, 16);
@@ -410,7 +412,7 @@ export async function montar(lienzo, op) {
   /** Los momentos que ya llenan la plaza: esos días los faroles se encienden sin ronda. */
   const EN_GRANDE = new Set(['meta', 'posada', 'cena', 'misa', 'doce', 'finde', 'desfile', 'farolitos', 'antorcha', 'calabiuza', 'velitas', 'boda', 'aniversario', 'cine', 'baile', 'plaza', 'musicos', 'fotografo', 'retrato', 'fogata', 'inaugura']);
   /** Los momentos que se van de la plaza a otro sitio, y desde dónde se miran. */
-  const AFUERA = { fogata: MIRADOR, obra: MIRADOR_OBRA, inaugura: MIRADOR_OBRA, cosecha: MIRADOR_HUERTO, siembra: MIRADOR_HUERTO };
+  const AFUERA = { fogata: MIRADOR, obra: MIRADOR_OBRA, inaugura: MIRADOR_OBRA, cosecha: MIRADOR_HUERTO, siembra: MIRADOR_HUERTO, carpa: MIRADOR_CIRCO, ensayo: MIRADOR_CIRCO, funcion: MIRADOR_CIRCO };
   const momentoDe = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
   function ponDia(d) {
     const antes = momentoDe(dia);
@@ -463,6 +465,8 @@ export async function montar(lienzo, op) {
     if (epo.enFaena) delMuelle.visible = false;
     if (bib.pon(dia.obra)) sinEspejo(bib.grupo);
     if (hue2.pon(dia.huerto)) sinEspejo(hue2.grupo);
+    if (cir.pon(dia.circo)) sinEspejo(cir.grupo);
+    hayCirco(Boolean(dia.circo));
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
     if (FOTO && d.huellas !== undefined) pisadas(enCamino(d.huellas, campos).s, tu.s, false, -20);
     if (FOTO || !cuadro) alumbra();

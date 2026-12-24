@@ -25,8 +25,13 @@ export const SALIDAS = [
 const PRADO = { es: (x) => x > -15.5, x: -16.6, z: 105.2, sigue: [[-10, 106], [0, 105.4], [10, 104.9], [20, 105.4], [32, 104], [41, 103], [43.4, PUENTE.z], [45.5, PUENTE.z], [48.7, PUENTE.z], [50.8, PUENTE.z], [51.4, 98.8], [50.2, 95.4], [47.6, 95.2], [MUELLE.x, 95.4]] };
 /** (540) A la biblioteca se sube por el arranque del sendero y se dobla a la izquierda. */
 const OBRA = { es: (x, z) => x > -18.2 && x < 4 && z < 94.2, x: -17.1, z: 101.6, sigue: [[-14.9, 99.2], [-12, 95.6], [-10.2, 92.6], [-9.6, 89.8]] };
+/** (542) Mientras hay circo, la pista queda en medio del prado: hacia el muelle se pasa por delante. */
+const RODEO = [[-10, 106], [0, 107], [8, 111], [13, 114.8], [25, 114.8], [31, 110], [41, 103], ...PRADO.sigue.slice(6)], DERECHO = PRADO.sigue;
+/** Al circo se llega por el prado. */
+const CIRCO = { es: (x, z) => PRADO.sigue === RODEO && x > 9.5 && x < 28 && z > 102, x: -16.6, z: 105.2, sigue: [[-10, 106], [0, 106], [8, 107.6]] };
+export const hayCirco = (si) => { PRADO.sigue = si ? RODEO : DERECHO; };
 /** Los caminos que salen de la plaza: `es`, qué sitios quedan en cada uno. El primero que lo reconoce manda. */
-const RAMALES = [OBRA, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
+const RAMALES = [OBRA, CIRCO, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
 const casilla = (x, z) => tope(Math.round((x - X0) / C), 0, NX - 1) + NX * tope(Math.round((z - Z0) / C), 0, NZ - 1);
 const enPlaza = (x, z) => {
   let si = false;

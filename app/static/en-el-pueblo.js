@@ -47,3 +47,20 @@ export function turnoDelHuerto(f, h, libre) {
   if (!que || h < 16 || h >= 17.75 || f !== diaDelHuerto(f, libre)) return '';
   return que === 'siembra' ? 'siembra' : h < 17 ? 'cosecha' : 'reparte';
 }
+
+/** (542) El circo pasa por el pueblo del 8 al 14 de enero, como en el dibujo (cielo.js: `HISTORIAS`): el 8 por la tarde levantan la carpa, del
+ * 9 al 13 ensayan, del 10 al 13 hay función al anochecer y el 14 la recogen. */
+const CIRCO = { sube: '01-08', baja: '01-14', de: 14, a: 17.75 };
+/** Cuánto lleva subida la carpa, de 0 a 1, o nada si no hay circo. Sube y baja despacio, a la vista de todos. @param {string} f @param {number} h */
+export function circoDelDia(f, h) {
+  const md = f.slice(5), v = Math.min(1, Math.max(0.05, (h - CIRCO.de - 0.2) / 2.6));
+  if (md < CIRCO.sube || md > CIRCO.baja || (md === CIRCO.sube && h < CIRCO.de) || (md === CIRCO.baja && h >= CIRCO.a + 0.05)) return undefined;
+  return { alza: Math.round(1000 * (md === CIRCO.sube ? v : md === CIRCO.baja ? Math.min(1, 1.05 - v) : 1)) / 1000 };
+}
+/** Qué pasa en el circo a esta hora. @param {string} f @param {number} h @returns {'' | 'carpa' | 'ensayo' | 'funcion'} */
+export function turnoDelCirco(f, h) {
+  const md = f.slice(5);
+  if (md < CIRCO.sube || md > CIRCO.baja) return '';
+  if (md === CIRCO.sube || md === CIRCO.baja) return h >= CIRCO.de && h < CIRCO.a ? 'carpa' : '';
+  return h >= 15 && h < CIRCO.a ? 'ensayo' : h >= CIRCO.a && h < 20 && md >= '01-10' ? 'funcion' : '';
+}

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { diaDelHuerto, huertoDelDia, obraDelDia, turnoDelHuerto, turnoDeObra } from '../app/static/en-el-pueblo.js';
+import { circoDelDia, diaDelHuerto, huertoDelDia, obraDelDia, turnoDelCirco, turnoDelHuerto, turnoDeObra } from '../app/static/en-el-pueblo.js';
 import { escenaSonora } from '../app/static/escenas-sonoras.js';
 import { fechaEspecial, frente, invierno, luces, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
 import { pagina, servidor } from './segunda_base.mjs';
@@ -39,6 +39,9 @@ const libre = (f, h) => !f.endsWith('-08') || h > 17;
 assert.deepEqual(['2027-06-01', '2027-05-20'].map((f) => diaDelHuerto(f, libre)), ['2027-06-09', '2027-05-03']);
 assert.deepEqual([['2027-06-09', 15.9], ['2027-06-09', 16], ['2027-06-09', 17], ['2027-06-09', 17.75], ['2027-06-10', 16.5], ['2027-05-03', 17.2], ['2027-04-08', 16.5]].map(([f, h]) => turnoDelHuerto(f, h, libre)), ['', 'cosecha', 'reparte', '', '', 'siembra', '']);
 assert.deepEqual([['2027-06-07', 9], ['2027-06-08', 9], ['2027-06-09', 17], ['2027-05-02', 9], ['2027-05-04', 9], ['2027-04-20', 9]].map(([f, h]) => huertoDelDia(f, h, libre).fase), [0, 1, 2, 0, 2, 0]);
+// (542) El circo, del 8 al 14 de enero: la carpa sube y baja a la vista, y la función empieza al anochecer.
+assert.deepEqual([['01-08', 13.9], ['01-08', 14], ['01-08', 15.5], ['01-08', 17], ['01-11', 9], ['01-14', 14], ['01-14', 15.5], ['01-14', 17.7], ['01-14', 17.8], ['01-15', 9]].map(([d, h]) => circoDelDia(`2027-${d}`, h)?.alza), [undefined, 0.05, 0.5, 1, 1, 1, 0.55, 0.05, undefined, undefined]);
+assert.deepEqual([['01-08', 14], ['01-09', 14.9], ['01-09', 15], ['01-09', 18], ['01-10', 17.75], ['01-13', 19.9], ['01-13', 20], ['01-14', 17.7], ['01-15', 16]].map(([d, h]) => turnoDelCirco(`2027-${d}`, h)), ['carpa', '', 'ensayo', '', 'funcion', 'funcion', '', 'carpa', '']);
 // La tormenta se ve venir: crece de la una y cuarto a las dos y, desde y media, el viento ya se nota en la plaza.
 assert.deepEqual([13, 13.25, 13.625, 13.99, 14].map((h) => Math.round(frente('frente', h) * 100)), [0, 2, 50, 99, 0]);
 assert.equal(frente('nubes', 13.6), 0, 'si no va a llover, no viene nada');
@@ -89,7 +92,7 @@ async function losVecinos(b) {
     for (const [m, turno] of [...Object.entries(uno), ...['fresco', 'abrigo', 'aire', 'plaza'].map((a) => [a, '']), ...['intermedia', 'campamento', 'millon'].map((a) => [`meta ${a}`, ''])]) {
       try {
         const meta = m.startsWith('meta ') ? m.slice(5) : '';
-        v.ponDia({ navidad: /^(posada|nb-|n25-|f31-|e1-|e6-)/.test(turno), turno, animo: turno || meta ? '' : m, meta, obra: m === 'obra' ? 10 : 24, huerto: { mes: 10, fase: 1 }, tiempo: { lluvia: 0, gris: 0, viento: 0.1, charcos: 0, arco: 0, doble: 0, mar: 0, ...(m === 'lluvia' && { lluvia: 1, gris: 1 }), ...(m === 'charcos' && { charcos: 1, arco: 1 }) } });
+        v.ponDia({ navidad: /^(posada|nb-|n25-|f31-|e1-|e6-)/.test(turno), turno, animo: turno || meta ? '' : m, meta, obra: m === 'obra' ? 10 : 24, huerto: { mes: 10, fase: 1 }, circo: /^(carpa|ensayo|funcion)$/.test(m) ? { alza: 1 } : undefined, tiempo: { lluvia: 0, gris: 0, viento: 0.1, charcos: 0, arco: 0, doble: 0, mar: 0, ...(m === 'lluvia' && { lluvia: 1, gris: 1 }), ...(m === 'charcos' && { charcos: 1, arco: 1 }) } });
         const cerca = {};
         for (const t of [0.5, 6, 14]) {
           v.cuadro({ t, horas: ['dia'] });
@@ -120,7 +123,11 @@ async function losVecinos(b) {
       const turno = ['', mes === 5 ? 'siembra' : 'cosecha', 'reparte'][fase];
       try { v.ponDia({ turno, obra: 24, huerto: { mes, fase } }); for (const t of [1.2, 12]) v.cuadro({ t, horas: ['dia'] }); campo[`huerto ${mes} ${fase}`] = v.info.calls; } catch (e) { malos.push(`huerto ${mes} ${fase}: ${e.message}`); }
     }
-    v.ponDia({ turno: '', obra: 0, huerto: undefined });
+    // (542) El circo: la carpa a medio subir, el ensayo y la función entera.
+    for (const [turno, alza, ts] of [['carpa', 0.05, [2]], ['carpa', 0.6, [2, 4]], ['', 1, [1]], ['ensayo', 1, [1, 10, 13]], ['funcion', 1, [2, 14, 26, 43, 46]]]) {
+      try { v.ponDia({ turno, obra: 24, huerto: { mes: 1, fase: 0 }, circo: { alza } }); for (const t of ts) v.cuadro({ t, horas: ['noche'] }); campo[`circo ${turno} ${alza}`] = v.info.calls; } catch (e) { malos.push(`circo ${turno}: ${e.message}`); }
+    }
+    v.ponDia({ turno: '', obra: 0, huerto: undefined, circo: undefined });
     // (465) Por dónde va el tren, para quien lo oye y quien lo mira: una vuelta entera, segundo a segundo.
     const trenes = [];
     for (let t = 20; t < 84; t++) { v.cuadro({ t, horas: ['dia'] }); const { tren, falta } = v.suena; trenes.push([tren, falta]); }
@@ -156,8 +163,8 @@ async function losVecinos(b) {
     const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { navidad: true } });
     let t = 40, anduvo = 0;
     v.cuadro({ t, horas: ['dia'] });
-    for (const [turno, dura] of [['manana', 20], ['posada', 22], ['nb-cena', 22], ['nb-misa', 24], ['', 24], ['tp-lluvia', 20], ['tarde', 2], ['nb-cena', 24], ['obra', 26], ['', 24], ['inaugura', 24], ['fogata', 26], ['', 26], ['cosecha', 24], ['reparte', 40], ['', 24]]) {
-      v.ponDia({ navidad: true, turno, apie: true, obra: turno === 'inaugura' ? 24 : 15 });
+    for (const [turno, dura] of [['manana', 20], ['posada', 22], ['nb-cena', 22], ['nb-misa', 24], ['', 24], ['tp-lluvia', 20], ['tarde', 2], ['nb-cena', 24], ['obra', 26], ['', 24], ['inaugura', 24], ['fogata', 26], ['', 26], ['cosecha', 24], ['reparte', 40], ['', 24], ['carpa', 24], ['funcion', 26], ['fogata', 24]]) {
+      v.ponDia({ navidad: true, turno, apie: true, obra: turno === 'inaugura' ? 24 : 15, circo: /^(carpa|funcion|fogata)$/.test(turno) ? { alza: 1 } : undefined });
       let antes = null;
       for (let i = 0; i <= dura * 10; i++, t += 0.1) {
         v.cuadro({ t, horas: ['dia'] });

@@ -83,7 +83,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **38. Barquitos de papel**. Después de la lluvia los oseznos sueltan barquitos en la quebrada. Bajan con la corriente hasta la laguna y el pescador los va devolviendo.
 - **39. Un día en la playa**. Un lugar nuevo, detrás del puente: arena oscura, palmeras y olas. En Semana Santa y en agosto el pueblo se va para allá en tren y la plaza se queda tranquila.
 - **40. La noche que se va la luz**. Una o dos veces al año se apagan los postes. Salen las candelas, se ven más estrellas que nunca y el farolero es el héroe de la noche.
-- **41. Llega el circo**. Una semana al año levantan una carpa a rayas en el prado. El globero hace malabares, el músico toca y los oseznos ensayan su número.
+- **41. Llega el circo** (hecha en el [542](campamentos/542-llega-el-circo.md)). Una semana al año levantan una carpa a rayas en el prado. El globero hace malabares, el músico toca y los oseznos ensayan su número.
 
 ### Para jugar y para mirar
 

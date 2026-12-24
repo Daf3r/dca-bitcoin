@@ -1,6 +1,6 @@
 // Las fechas que solo tienen escena en el valle en 3D (valle3d/fuente/guiones.js): el dibujo de siempre no las cuenta y `cielo.js` no las
 // conoce. Una línea cada una: de qué día a qué día (MM-DD), de qué hora a qué hora, y el momento. Lo cuenta docs/valle-3d-guiones.md.
-import { turnoDelHuerto, turnoDeObra } from './en-el-pueblo.js';
+import { turnoDelCirco, turnoDelHuerto, turnoDeObra } from './en-el-pueblo.js';
 /** @type {[string, string, number, number, string][]} */
 const FECHAS = [
   ['01-03', '01-03', 8, 22, 'genesis'], // el primer bloque de Bitcoin (2009)
@@ -40,7 +40,7 @@ export const frente = (tiempo, h) => (tiempo === 'frente' && h >= 13.25 && h < 1
 const chubasco = (turno, h, tiempo) => turno === 'siesta' && h >= 13.5 && tiempo === 'frente';
 /** Lo que se cuenta en la plaza: el turno de la app o, si no es de fiesta, el pastel de quien cumple hoy (de 15:00 a 21:00) o el momento de la fecha.
  * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js` */
-export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '') => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || turnoDeObra(f, h) || (fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : turno));
+export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '') => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || turnoDeObra(f, h) || turnoDelCirco(f, h) || (fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : turno));
 
 /** Si a esa hora los vecinos andan en lo de cualquier tarde: ahí cabe la cosecha del huerto (541). @param {any} C `window.libroCielo` @returns {(f: string, h: number) => boolean} */
 export const tardeLibre = (C) => (f, h) => momentoDelDia(C.turno(f, h), f, h) === 'vuelta';

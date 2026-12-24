@@ -458,7 +458,7 @@ export function flores(donde) {
   return enCapa(arma(m));
 }
 /** Papelillos de colores que caen sobre la plaza. `fuerza`, de 0 a 1. */
-export function papelillos(fuerza, tonos = [NARANJA, ORO, CREMA, TEAL, '#e8573c', '#ffd98a'], petalo = false) {
+export function papelillos(fuerza, tonos = [NARANJA, ORO, CREMA, TEAL, '#e8573c', '#ffd98a'], petalo = false, [x0, x1, z0, z1] = [-59, -15, 96, 116]) {
   const n = 340, az = semilla(8), g = new T.InstancedBufferGeometry(), k = [], c = [], C = tonos.map((x) => new T.Color(x));
   g.setAttribute('position', new T.BufferAttribute(new Float32Array([-0.5, -0.28, 0, 0.5, -0.28, 0, 0.5, 0.28, 0, -0.5, 0.28, 0]), 3));
   g.setIndex([0, 1, 2, 0, 2, 3]);
@@ -471,7 +471,7 @@ export function papelillos(fuerza, tonos = [NARANJA, ORO, CREMA, TEAL, '#e8573c'
     vertexShader: `attribute vec4 k; attribute vec3 c; uniform float uTiempo, uFuerza; varying vec3 vC; varying float vS; varying vec2 vQ;
       mat3 gira(vec3 a){ vec3 s = sin(a), q = cos(a); return mat3(q.y*q.z, q.y*s.z, -s.y, s.x*s.y*q.z - q.x*s.z, s.x*s.y*s.z + q.x*q.z, s.x*q.y, q.x*s.y*q.z + s.x*s.z, q.x*s.y*s.z - s.x*q.z, q.x*q.y); }
       void main(){ float u = fract(uTiempo*(.11 + .06*k.x) + k.y), t = uTiempo*(2.4 + k.z*2.4) + k.x*40.;
-        vec3 p = vec3(mix(-59., -15., k.z) + sin(t*.5)*.9, mix(13., .5, u), mix(96., 116., k.x) + cos(t*.4)*.6); mat3 R = gira(vec3(t, t*.6, t*.8));
+        vec3 p = vec3(mix(${x0.toFixed(1)}, ${x1.toFixed(1)}, k.z) + sin(t*.5)*.9, mix(13., .5, u), mix(${z0.toFixed(1)}, ${z1.toFixed(1)}, k.x) + cos(t*.4)*.6); mat3 R = gira(vec3(t, t*.6, t*.8));
         vC = c; vQ = position.xy/vec2(.5, .28); vS = .7 + .3*abs((R*vec3(0., 0., 1.)).y); gl_Position = projectionMatrix*viewMatrix*vec4(p + R*(position*.30*step(k.w, uFuerza)*smoothstep(0., .08, u)*smoothstep(1., .96, u)), 1.); }`,
     fragmentShader: `varying vec3 vC; varying float vS; varying vec2 vQ; uniform float uNoche; void main(){ ${petalo ? 'if (length(vec2(vQ.x, vQ.y*(1.35 - .5*vQ.x))) > 1.) discard;' : ''} gl_FragColor = vec4(vC*vS*mix(1.08, .72, uNoche), 1.); ${FIN} }`,
   }));

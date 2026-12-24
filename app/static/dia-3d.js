@@ -1,6 +1,6 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
-import { huertoDelDia, obraDelDia } from './en-el-pueblo.js';
+import { circoDelDia, huertoDelDia, obraDelDia } from './en-el-pueblo.js';
 import { acampada, frente, invierno, luces, momentoEn, tardeLibre, tiempoDelValle } from './fechas-3d.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
@@ -46,6 +46,7 @@ function arma(f, h, marcas, cumple = false) {
     tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
     obra: obraDelDia(f, h), // (540) la biblioteca, tarde a tarde
     huerto: huertoDelDia(f, h, tardeLibre(C)), // (541) lo que hay sembrado este mes y si ya se cortó
+    circo: circoDelDia(f, h), // (542) la carpa del prado, y cuánto lleva subida
     santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(f)), // la campana calla
   };
 }
@@ -157,6 +158,9 @@ export const MOMENTOS = {
   calabiuza: ['La Calabiuza', 'Ayotes con luz y ayote en miel junto al fuego.'],
   obra: ['La obra del pueblo', 'Una cadena de patitas y la biblioteca sube un poco más cada tarde.'],
   inaugura: ['La biblioteca abre sus puertas', 'La abuela corta el listón y el pueblo entero aplaude.'],
+  carpa: ['El circo en el prado', 'Dos tiran de las cuerdas, la panadera clava las estacas y la carpa se mueve poquito a poco.'],
+  ensayo: ['Ensayo general', 'Unos practican los malabares, otros la pelota y el aro. A veces algo se cae, y otra vez.'],
+  funcion: ['Función de circo', 'Con las luces encendidas, cada quien hace su número y el pueblo aplaude.'],
   siembra: ['La abuela siembra', 'Ya cayeron las primeras lluvias: ella abre el hoyo, la osezna echa la semilla y el osezno riega.'],
   cosecha: ['La cosecha de la abuela', 'Cada mes su huerto da algo distinto. Hoy toca cortar.'],
   reparte: ['Alcanza para todos', 'La abuela pasa con el canasto y a cada vecino le deja algo de su huerto.'],
