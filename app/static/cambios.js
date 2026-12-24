@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-w-la-orilla',
+    items: [
+      'Las paradas están al otro lado del lago. Toca el letrero del prado y pasea por ellas con las flechas.',
+      'Al anotar, la cámara cruza a la orilla y ves cuánto caminas hacia la que sigue. Se puede saltar.',
+      'Cada letrero dice lo que falta. Si lo tocas, enseña el otro lado: los dólares y el tiempo.',
+      'Toca a «Tú» en la orilla para abrir «Equipo». «Simular aportes» está en Gráficos y las postales, en Historia.',
+    ],
+  },
+  {
     id: '2026-12-vz-el-cielo-y-las-estaciones',
     items: [
       'El suelo del valle cambia poco a poco: verde en invierno y dorado en verano.',

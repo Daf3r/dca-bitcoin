@@ -13,7 +13,8 @@ acuestan en una manta de cuadros y las cuentan. Todo está en `valle3d/fuente/ge
 - **Nadie pasa por dentro de nadie**: al bajar va primero quien se echa más lejos del sendero, y al subir, al revés, con dos segundos entre uno y otro. El brinco de la cumbre primero sube y
   luego cruza; las esquinas del sendero se toman en curva (`en3`), y a «Tú» se le pasa por encima (`salva`), ande por donde ande. Antes de salir, cada quien termina lo que hacía arriba.
 - **Dónde**: `visitas.js: CIELO`. A lo ancho, entre el pueblo y la milpa; en vertical, en el claro de los animales, que ese rato se quedan sin sitio (`vis.cede`) y su botón se esconde.
-- **Si esa noche se acampa** (512), los tres se quedan con «Tú» y en el prado no hay manta; las estrellas sí cruzan.
+- **Si esa noche se acampa** ([521](521-al-guardar-una-compra.md)), los tres están en la orilla con «Tú» y en el prado no hay manta; las estrellas sí cruzan, y desde allá no se reflejan en el lago
+  (con la acampada y la Navidad se pasaba de 320 llamadas).
 - **La cámara**: «Cumbre» se va con ellos al prado, y el Modo ambiental y la tele los miran más (`director-camara.js: estrellas`).
 
 En la demostración, `?hora=noche&geminidas&t=37`; con `geminidas=0.5`, a medio camino.

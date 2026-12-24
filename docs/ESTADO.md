@@ -14,6 +14,8 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   El tablón de Doomsday se quitó de la plaza (tapaba al cartero); las estampas siguen en Historia. [501]
 - **El cielo y las estaciones** (lote 9, campamentos 530 a 535, rama `claude/lote-9-cielo-y-estaciones`): el suelo reverdece en mayo y se dora de noviembre a abril; la luna llena de plata, con serenata;
   las Gemínidas desde el prado; la noche que se va la luz; el Sábado de Gloria y la canícula en la laguna, y las tarjetas con lo de cada época en el borde. Ideas 10, 11, 12, 13, 40 y 100.
+- **La orilla** (lote 8, campamentos 516 a 522, rama `claude/lote-8-la-orilla`): las paradas son un paseo al otro lado del lago, con seis lugares y los hitos de 4M y 4.5M. Al guardar una compra
+  se ve caminar a «Tú» allá, y ahí se acampa la noche en que se llega. El mapa de metas se repartió: el ritmo en Resumen, la simulación en Gráficos, las postales en Historia y las cumbres en «Tus metas».
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -40,7 +42,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - Oír el sonido del valle: nadie lo ha escuchado todavía.
 - Probar en la tele de la sala que el valle va fluido (idea 19): ahora baja la calidad solo si le cuesta, y «Medir este aparato» dice en qué nivel quedó. [506]
 - Imprimir una hoja del calendario en la impresora de casa, y ver el portón en el iPhone. [507, 508]
-- Guardar una compra en el iPhone y ver si el paseo de la cámara va fluido y dura lo justo. [510]
+- Guardar una compra en el iPhone y ver si el viaje a la orilla va fluido y dura lo justo; y si al tocar el letrero por primera vez hay que esperar. [519, 521]
 - Lo que solo puede hacer el dueño: [pendientes.md](pendientes.md). De las cien ideas, lo que queda está en [proxima-version.md](proxima-version.md).
 
 ## Los lotes que faltan
@@ -48,7 +50,6 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 
 | Lote | Qué es | Ideas | Ojo |
 |---|---|---|---|
-| 8 | La orilla: tus paradas, al otro lado del lago | No es de las cien ideas: la pensó el dueño aparte | Ver «El lote 8», debajo de la tabla |
 | 10 | Lugares nuevos | 64 La isla del faro · 82 El faro late con cada bloque · 65 La cueva detrás de la cascada · 39 Un día en la playa · 70 La vista desde arriba · 56 La montaña siguiente | La 82 necesita el faro de la 64 |
 | 11 | La cámara y los paseos | 43 La maqueta que giras · 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
 | 12 | Tu casa y la familia | 50 Tu casa por dentro · 51 La cápsula del tiempo · 52 Los oseznos crecen · 22 El osito de cada quien · 53 La pizarra del domingo · 75 El mural de la escuela |  |
@@ -57,16 +58,12 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 | 15 | Gráficos y Resumen | 78 Los farolitos del lago · 79 El reloj del precio · 80 La luna del halving · 83 La mesa del guía | Antes de la 83, mirar si aún hace falta con el Resumen nuevo |
 | 16 | Jugar y compartir | 42 ¿Dónde está el gato? · 46 Pesca en la laguna · 47 La rockola del pueblo · 23 Un clip para tus historias · 24 La foto del día · 25 Postales que respiran · 48 Stickers del pueblo |  |
 
-**El lote 8, La orilla.** Lo decidió el dueño el 24 dic 2026: va antes de «El cielo y las estaciones» y en su propio lote. Las paradas pasan a ser un paseo junto al lago: 36 lugares en
+**La orilla, región por región.** El lote 8 hizo el lago y sus cuentas; faltan cinco regiones. Son 36 lugares en
 seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí sí se nota una compra pequeña.
 - **La base es la página [Paradas en el paisaje](https://claude.ai/artifact/NHvpPZBEFTzvUoHuNieVsw)**: bocetos, la regla del orden, qué pasa con cada función del mapa de metas, el costo medido y el
-  plan de siete campamentos. Se lee otra vez justo antes de empezar, porque el dueño la sigue ampliando. En su carpeta `modelos/` van los 20 modelos nuevos; son bocetos y hay que pasarlos a
+  plan de siete campamentos. Se lee otra vez antes de empezar una región, porque el dueño la sigue ampliando. En su carpeta `modelos/` van los 20 modelos nuevos; son bocetos y hay que pasarlos a
   `valle3d/fuente`, con la revisión de [LEEME](../valle3d/LEEME.md).
-- **Ya aprobado; no se vuelve a preguntar**:
-  1. Al guardar una compra se va directo a la orilla, con un botón para saltarlo. La caminata de la montaña ([510](campamentos/510-la-camara-te-acompana.md)) se quita en este lote: no quedan dos.
-  2. La noche en la parada ([512](campamentos/512-la-noche-en-la-parada.md)) se acampa en la orilla, junto al lugar al que se llegó.
-  3. La carpa sale de la cumbre y solo aparece esa noche. En la portada la reemplaza un letrero en el prado.
-  4. Las seis regiones van en el orden de la página. **El lote 8 hace solo el lago**, con sus hitos de 4M y 4.5M.
+- **Cómo se añade una región**: sus lugares van en un archivo como `valle3d/fuente/lago.js`, con la ficha y las medidas de [517](campamentos/517-la-franja-en-el-valle.md) y [518](campamentos/518-el-lago.md). Las seis van en el orden de la página.
 - **Después, una región cada tres meses**, con las fechas que da la página: el bosque antes del 22 mar 2027, el cafetal antes del 5 jul, los talleres antes del 27 sep, el cañón antes del 27 dic y el
   cerro del viento antes de abril de 2028. Cada una se intercala entre los lotes de la tabla.
 - **Lo que choca**: la isla del faro (64) con el faro del lago, y la montaña siguiente (56), que también está al otro lado del agua. Se acomodan antes de hacer esas ideas. El globo (33) y la pesca (46)
@@ -97,7 +94,8 @@ Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la 
   espera el CI en verde, mezcla con commit de mezcla y avisa que terminó. Con el CI en rojo no entra nada.
 - **Lo que quede por afinar no detiene el lote**: se apunta aquí debajo, en «Por afinar», y el dueño lo verá en una sesión aparte. Un fallo de verdad (algo roto, un dato mal, una prueba en rojo) sí se arregla antes.
 
-**Por afinar**: nada todavía.
+**Por afinar**:
+- La orilla sale sola en la tele; en el Modo ambiental todavía no. [519]
 
 **Al cerrar un lote**, en este orden:
 1. Todo probado («Definición de terminado» de CLAUDE.md), subido a su rama, y cada idea hecha marcada en proxima-version.md con su campamento.
