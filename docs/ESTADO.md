@@ -52,14 +52,21 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 | 15 | Gráficos y Resumen | 78 Los farolitos del lago · 79 El reloj del precio · 80 La luna del halving · 83 La mesa del guía | Antes de la 83, mirar si aún hace falta con el Resumen nuevo |
 | 16 | Jugar y compartir | 42 ¿Dónde está el gato? · 46 Pesca en la laguna · 47 La rockola del pueblo · 23 Un clip para tus historias · 24 La foto del día · 25 Postales que respiran · 48 Stickers del pueblo |  |
 
-**El lote 8, La orilla.** Lo decidió el dueño el 24 dic 2026: va antes de «El cielo y las estaciones» y en su propio lote. La propuesta: que las paradas dejen la
-carpa con menú y sean un paseo junto al lago, donde sí se note una compra pequeña.
-- La base es la página [Paradas en el paisaje](https://claude.ai/artifact/NHvpPZBEFTzvUoHuNieVsw): bocetos, qué pasa con cada función del mapa de metas, costo medido y un plan de seis
-  campamentos. **Se sigue ampliando** (más tipos de paradas, no solo casas, y el paseo a largo plazo): se lee otra vez justo antes de empezar.
-- **Sin confirmar todavía; se le pregunta al dueño antes de programarlo**:
-  1. Al guardar una compra, si el paseo de cámara de la montaña ([510](campamentos/510-la-camara-te-acompana.md)) se muda a la orilla.
-  2. Si la acampada del día en que se llega ([512](campamentos/512-la-noche-en-la-parada.md)) también se muda.
-  3. Lo que la página deja al final: cuál de las tres propuestas, si al guardar te lleva a la orilla y si la carpa se va de la cumbre.
+**El lote 8, La orilla.** Lo decidió el dueño el 24 dic 2026: va antes de «El cielo y las estaciones» y en su propio lote. Las paradas pasan a ser un paseo junto al lago: 36 lugares en
+seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí sí se nota una compra pequeña.
+- **La base es la página [Paradas en el paisaje](https://claude.ai/artifact/NHvpPZBEFTzvUoHuNieVsw)**: bocetos, la regla del orden, qué pasa con cada función del mapa de metas, el costo medido y el
+  plan de siete campamentos. Se lee otra vez justo antes de empezar, porque el dueño la sigue ampliando. En su carpeta `modelos/` van los 20 modelos nuevos; son bocetos y hay que pasarlos a
+  `valle3d/fuente`, con la revisión de [LEEME](../valle3d/LEEME.md).
+- **Ya aprobado; no se vuelve a preguntar**:
+  1. Al guardar una compra se va directo a la orilla, con un botón para saltarlo. La caminata de la montaña ([510](campamentos/510-la-camara-te-acompana.md)) se quita en este lote: no quedan dos.
+  2. La noche en la parada ([512](campamentos/512-la-noche-en-la-parada.md)) se acampa en la orilla, junto al lugar al que se llegó.
+  3. La carpa sale de la cumbre y solo aparece esa noche. En la portada la reemplaza un letrero en el prado.
+  4. Las seis regiones van en el orden de la página. **El lote 8 hace solo el lago**, con sus hitos de 4M y 4.5M.
+- **Después, una región cada tres meses**, con las fechas que da la página: el bosque antes del 22 mar 2027, el cafetal antes del 5 jul, los talleres antes del 27 sep, el cañón antes del 27 dic y el
+  cerro del viento antes de abril de 2028. Cada una se intercala entre los lotes de la tabla.
+- **Lo que choca**: la isla del faro (64) con el faro del lago, y la montaña siguiente (56), que también está al otro lado del agua. Se acomodan antes de hacer esas ideas. El globo (33) y la pesca (46)
+  encajan en el paseo.
+- **El peso**: hasta 320 llamadas de dibujo. En Navidad la página midió 319, sin gorro ni sombra en los osos de los lugares vecinos.
 
 **Al cerrar un lote**, en este orden:
 1. Todo probado («Definición de terminado» de CLAUDE.md), subido a su rama, y cada idea hecha marcada en proxima-version.md con su campamento.
