@@ -27,7 +27,9 @@ Fuentes: [1] [Trajes típicos](https://www.elsalvador.com/entretenimiento/arte-y
 ## Cómo se mueven (`valle3d/fuente/patria.js`)
 - **La vuelta** es nueva: dos rectas y dos medias lunas, a la derecha de la fuente, con sitio para ir de dos en dos. En el teléfono el desfile entra y sale del cuadro, como pasa en la calle. Quien va por fuera en la curva da pasos más largos.
 - **La antorcha**: cuatro puestos y cinco que corren, de modo que a cada vuelta le toca a otro cada tramo. Quien espera está a un lado, fuera del camino. Los dos la sostienen un momento, uno más arriba que
-  el otro, y la llama queda por fuera de las dos caras. Después, quien la dio camina al puesto y se voltea a esperar la siguiente.
+  el otro, y siempre en lo recto de la vuelta, con los brazos estirados. La altura de la entrega depende de quiénes son (`ALTURAS`): el chiquito la alza y el grande la baja. El mango es largo, así que la llama
+  va por encima de las orejas de quien corre y lejos de las dos caras. Después, quien la dio camina al puesto y se voltea a esperar la siguiente.
+- **El asta** va a plomo, en una patita y por fuera del hombro. Cruzada por delante, desde algún lado siempre le tapaba los lentes a la maestra.
 - **Lo que llevan no está pegado a nadie**: la antorcha, la bandera, los bastones y el canasto van cada cuadro a donde están las patitas (`remata`). Por eso pueden cambiar de mano o volar.
 - **Las cachiporristas** hacen el molinete por fuera, lejos de su cara y de su compañera; lanzan el bastón, lo siguen con la mirada y lo atrapan.
 - **Se cambian en casa**: los que se van y los que llegan vestidos no caben a la vez por las dos salidas de la plaza (se probó, y se encimaban). Por eso desde las 6:40 se van yendo a vestir (`visten`,

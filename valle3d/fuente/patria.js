@@ -25,11 +25,14 @@ function calle(s, w = 0) {
 }
 
 // ── Las patitas ──
-/** La antorcha: al correr, en alto y a un lado; al darla, al frente, por fuera de la cara de los dos. */
-const ALTA = { en: [38, 53, 24], dedos: [0.2, 0.2, 1], palma: [-0.95, 0.1, 0.1], polo: [44, 34, -2] };
-const DA = { en: [32, 52, 33], dedos: [0.1, 0.2, 1], palma: [-0.95, 0.1, 0], polo: [44, 32, 2] }, PIDE = { en: [32, 40, 34], dedos: [0.1, 0.1, 1], palma: [-0.95, 0.15, 0], polo: [44, 24, 4] };
-/** El asta: abajo, la que cruza por delante; arriba, la de ese lado. */
-const ASTA_B = { en: [-6, 31, 31], dedos: [-0.9, 0.2, 0.4], palma: [-0.1, 0.1, -1], polo: [32, 18, 12] }, ASTA_A = { en: [28, 54, 35], dedos: [-0.4, 0.3, 0.9], palma: [-0.85, 0.1, -0.4], polo: [44, 34, 4] };
+/** La patita en alto, para saludar; y la de la antorcha al correr: más arriba y más afuera, con la llama por encima de las orejas. */
+const ALTA = { en: [38, 53, 24], dedos: [0.2, 0.2, 1], palma: [-0.95, 0.1, 0.1], polo: [44, 34, -2] }, CORRE = { en: [43, 60, 22], dedos: [0.25, 0.3, 0.95], palma: [-0.95, 0.15, 0.1], polo: [50, 38, -2] };
+/** Al darla, el brazo estirado y por fuera de la cara, a `m` metros del suelo; el chiquito la alza y el grande la baja. Los dedos van siempre igual: así se sabe dónde queda el mango. */
+const tiende = (alto, m) => { const y = m / alto - 1.5, k = tope((y - 45) / 23); return { en: [mezcla(37, 36, k), y, mezcla(38.5, 26, k)], dedos: [0.1, 0.3, 1], palma: [-0.95, 0.1, 0], polo: [50, mezcla(28, 44, k), 0] }; };
+/** A qué altura la da uno y la toma el otro, un poco más abajo: lo más arriba que alcanza el más chico. */
+const ALTURAS = (da, pide) => (da < 0.03 ? [1.8, 1.48] : pide < 0.03 ? [2, 1.68] : [2.2, 1.86]);
+/** El asta, a plomo y por fuera del hombro: por delante, desde algún lado siempre le cruzaba los lentes. */
+const ASTA = { en: [45, 46, 15], dedos: [0.15, 0.1, 1], palma: [-0.95, 0.05, 0.15], polo: [50, 28, -10] };
 /** El bastón de la cachiporrista: a un lado, y arriba para lanzarlo; la otra patita, en la cintura. */
 const MOLINETE = { en: [44, 50, 22], dedos: [0.35, 0.3, 0.9], palma: [-0.9, 0.2, 0.3], polo: [44, 30, -4] }, LANZA = { en: [42, 68, 20], dedos: [0.2, 0.85, 0.5], palma: [-0.7, 0.4, 0.5], polo: [48, 44, 0] }, FIRME = { en: [27, 42, 26], dedos: [-0.1, 0.15, 1], palma: [-1, 0.1, 0], polo: [42, 26, 0] };
 const CINTURA = { en: [28, 31, 12], dedos: [-0.6, -0.2, 0.75], palma: [-0.75, 0, -0.65], polo: [48, 36, -12] };
@@ -41,13 +44,13 @@ const MATATA = { en: [12, 41, 27], dedos: [-0.6, 0.5, 0.4], palma: [-0.4, 0, -0.
 const CANASTO = { en: [19, 31, 34], dedos: [-0.35, 0.1, 0.95], palma: [-0.95, 0.2, -0.1], polo: [38, 22, 4] };
 
 // ── Lo que llevan ──
-/** La antorcha: un mango largo, para dos patitas, y su fuego aparte, que se mueve. El cero es por donde se toma. */
+/** La antorcha: un mango largo, para dos patitas y para que el fuego quede arriba de quien la lleva. El cero es por donde se toma. */
 function antorcha() {
   const m = new Modelo(), v = new Modelo();
-  m.torno([[0, -21], [1.8, -21], [2.3, 12], [5.6, 17], [6.6, 21.6], [5.6, 22.6], [0, 21.8]], (_x, y) => (y > 13 ? '#e9ae3c' : PALO), { n: 18 }).torno([[2, -13], [2.9, -12.6], [2.9, -10], [2, -9.6]], AZUL, { n: 14 }).torno([[2, -9.6], [2.95, -9.2], [2.95, -6.8], [2.1, -6.4]], BLANCO, { n: 14 });
+  m.torno([[0, -19], [1.8, -19], [2.4, 27], [5.6, 32], [6.6, 36.6], [5.6, 37.6], [0, 36.8]], (_x, y) => (y > 28 ? '#e9ae3c' : PALO), { n: 18 }).torno([[2, -13], [2.9, -12.6], [2.9, -10], [2, -9.6]], AZUL, { n: 14 }).torno([[2, -9.6], [2.95, -9.2], [2.95, -6.8], [2.1, -6.4]], BLANCO, { n: 14 });
   v.torno([[0, 0], [4.8, 2], [5.8, 8], [3.5, 17], [1.2, 25], [0, 29]], '#ff9a34', { n: 14 }).torno([[0, 1], [2.7, 3], [3.1, 8], [1.4, 16], [0, 20]], '#ffe58a', { z: 3.4, n: 12 });
   const G = arma(m), f = arma(null, v);
-  f.position.y = 21;
+  f.position.y = 36;
   f.add(halos([[0, 12, 4, 1.7]], '#ff9a3a', 0.7));
   G.add(f);
   G.userData.fuego = f;
@@ -83,10 +86,10 @@ function canasto() {
   return enCapa(arma(m));
 }
 /** La bandera: azul, blanco y azul, sin letras ni escudo. Ondea desde el asta, hacia atrás. */
-const LARGO_ASTA = 134, ANCHO = 58, ALTO = 35;
+const LARGO_ASTA = 126, BAJO = 28, ANCHO = 58, ALTO = 35;
 function bandera() {
   const m = new Modelo(), t = new T.PlaneGeometry(ANCHO, ALTO, 26, 9).translate(-ANCHO / 2, 0, 0), c = new Modelo();
-  m.cil(1.25, 1.25, LARGO_ASTA, '#c99a5a', { y: LARGO_ASTA / 2 - 14, n: 9 }).esfera(2.7, ORO, { y: LARGO_ASTA - 12.4, n: 14 }).torno([[0, 0], [1.6, 0.4], [0.9, 4], [0, 7]], ORO, { y: LARGO_ASTA - 10.6, n: 12 });
+  m.cil(1.25, 1.25, LARGO_ASTA, '#c99a5a', { y: LARGO_ASTA / 2 - BAJO, n: 9 }).esfera(2.7, ORO, { y: LARGO_ASTA - BAJO + 1.6, n: 14 }).torno([[0, 0], [1.6, 0.4], [0.9, 4], [0, 7]], ORO, { y: LARGO_ASTA - BAJO + 3.4, n: 12 });
   c.pon(t.rotateY(-MEDIA), (_x, y) => (Math.abs(y) < ALTO / 6 + 0.01 ? '#ffffff' : '#1d52b4'));
   const g = c.geometria(), z = g.attributes.position, h = g.attributes.hueso;
   for (let i = 0; i < z.count; i++) h.setX(i, -z.getZ(i));
@@ -95,7 +98,7 @@ function bandera() {
     vertice: 'float on = sin(hueso*.125 - uTiempo*3.4 + position.y*.03), le = smoothstep(0., 26., hueso); transformed.x += on*3.6*le; transformed.y += sin(hueso*.07 - uTiempo*2.3)*1.3*le - hueso*hueso*.0022;',
     brillo: 'outgoingLight += diffuseColor.rgb*.16;', // el sol pasa por la tela
   }));
-  p.position.y = LARGO_ASTA - 14 - ALTO / 2 - 3;
+  p.position.y = LARGO_ASTA - BAJO - ALTO / 2 - 3;
   p.castShadow = true;
   p.userData.entera = true;
   const G = arma(m).add(p);
@@ -116,12 +119,11 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
   const anda = (s, d, w, zancada) => { const [x, z, g, pisa] = calle(d, w); s.obj.position.set(x, PISO, z); s.obj.rotation.y = g; return { anda: 1, zanco: pisa / zancada }; };
 
   // ── El relevo del 14 ──
-  /** Los cuatro puestos, en metros de la vuelta, y quiénes corren. Son cinco: así a cada vuelta le toca a otro cada tramo. */
-  const PUESTOS = [1.4, 7.8, RECTA + CURVA + 1.4, RECTA + CURVA + 7.8], CORREN = ['cartero', 'osezna', 'maestra', 'osezno', 'panadera'], PASA = 2.1, VEL = 2.7;
-  /** Lo que mide el encuentro de dos: cuánto queda cada quien del otro, a lo largo y a lo ancho. (La patita, en centésimas de oso.) */
-  const FRENTE = 38.3, LADO = 27.7, alto = (q) => de[q].alto / 100, junto = (a, b) => [FRENTE * (alto(a) + alto(b)), LADO * (alto(a) + alto(b))];
-  /** Quien la recibe la toma por debajo; si uno es alto y el otro no, los dos a la misma altura de su cuerpo: así las patitas no se juntan. */
-  const toma = (a, b) => (Math.abs(alto(a) - alto(b)) > 0.003 ? DA : PIDE);
+  /** Los cuatro puestos, en metros de la vuelta, los dos en lo recto (en la curva no se dan la cara), y quiénes corren. Son cinco: así a cada vuelta le toca a otro cada tramo. */
+  const PUESTOS = [3.3, 9.3, RECTA + CURVA + 3.3, RECTA + CURVA + 9.3], CORREN = ['cartero', 'osezna', 'maestra', 'osezno', 'panadera'], PASA = 2.1, VEL = 2.7;
+  const alto = (q) => de[q].alto / 100, POSES = new Map(), poses = (a, b) => { const k = `${a} ${b}`; if (!POSES.has(k)) POSES.set(k, ALTURAS(alto(a), alto(b)).map((m, i) => tiende(alto(i ? b : a), m))); return POSES.get(k); };
+  /** Lo que mide el encuentro de dos: cuánto queda cada quien del otro, a lo largo y a lo ancho, para que las dos patitas caigan en el mismo mango. */
+  const LADO = -6, FRENTE = 4, junto = (a, b) => { const [d, p] = poses(a, b); return [alto(a) * (d.en[2] + FRENTE) + alto(b) * (p.en[2] + FRENTE), alto(a) * (d.en[0] + LADO) + alto(b) * (p.en[0] + LADO)]; };
   const n = PUESTOS.length, dist = (j) => (j + 1 < n ? PUESTOS[j + 1] - PUESTOS[j] : VUELTA - PUESTOS[n - 1] + PUESTOS[0]);
   /** Un tramo: sale parado, corre y llega parado. Cuánto tarda y, a los `u` segundos, qué parte lleva. */
   const ARRANCA = 0.55, corre = (m) => m / VEL + 1, avanza = (u, dura) => { const k = 0.9, x = tope(u, 0, dura), f = (v) => (v < k ? (v * v) / (2 * k) : v - k / 2); return (f(x) - (x > dura - k ? (x - dura + k) ** 2 / (2 * k) : 0)) / (dura - k); };
@@ -136,9 +138,9 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
     const da = quien(L - 1), pide = quien(L + 1), [, w0] = junto(da, q), [l1] = junto(q, pide), de0 = meta(L - 1), a = meta(L) - l1, dura = DURAN[mod(L, n)] - PASA - ARRANCA, f = avanza(u - ARRANCA, dura), d = mezcla(de0, a, f), w = w0 * (1 - paso(0.2, 3.4, d - de0));
     const h = anda(s, d, w, s.alto * 0.62), v = (avanza(u - ARRANCA + 0.02, dura) - avanza(u - ARRANCA - 0.02, dura)) * (a - de0) / 0.04 / VEL, fin = u - ARRANCA - dura;
     // Se voltea hacia adelante por el lado de la antorcha, que así se aparta de quien se la dio.
-    s.obj.rotation.y += -PI * (1 - paso(0, 0.95, u));
-    const recibio = 1 - paso(0.1, 0.95, u), entrega = paso(-0.75, 0.25, fin), suelta = paso(1.3, 1.95, fin);
-    return { ...h, zanco: d / (s.alto * 0.62), anda: tope(v), propio: true, manos: [null, { capas: [[ALTA, 1], [toma(da, q), recibio], [DA, entrega], [V.reposa, suelta]] }], baja: 0.22 * entre(fin, 0.75, 1, 1.25, 1.6), cielo: 0.12 * tope(v), mece: 0.3 * sin(u * 2) * (1 - tope(v)) };
+    s.obj.rotation.y += -PI * (1 - paso(0, 1.15, u));
+    const recibio = 1 - paso(0.1, 1.1, u), entrega = paso(-0.75, 0.25, fin), suelta = paso(1.2, 2.1, fin);
+    return { ...h, zanco: d / (s.alto * 0.62), anda: tope(v), propio: true, manos: [null, { capas: [[CORRE, 1], [poses(da, q)[1], recibio], [poses(q, pide)[0], entrega], [V.reposa, suelta]] }], baja: 0.22 * entre(fin, 0.75, 1, 1.25, 1.6), cielo: 0.12 * tope(v), mece: 0.3 * sin(u * 2) * (1 - tope(v)) };
   }
   /** El que espera en su puesto: se acomoda, saluda, ve venir la antorcha y estira la patita. */
   function espera(L, t, s, q) {
@@ -149,13 +151,13 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
     const gira1 = g + (((rumbo - g + 3 * PI) % (2 * PI)) - PI) * paso(0.5, 1.2, u);
     s.obj.rotation.y = mezcla(gira1, g + PI, vuelve);
     const camina = entre(u, 0.9, 1.3, 2.8, 3.2), adios = entre(u, 0.1, 0.5, 0.8, 1.2), pide = paso(-0.15, 0.75, llega), alegre = entre(ciclo(t + p, 7), 4.6, 5.2, 6.2, 6.8) * paso(4.4, 5, u) * (1 - paso(-1.6, -0.9, llega)), ansia = paso(-2.2, -1.2, llega) * (1 - pide);
-    return { anda: camina, zanco: (p + ida * largo) / (s.alto * 0.56), propio: true, manos: [{ capas: [[V.reposa, 0.8 * (1 - camina)], [V.junta, ansia * 0.7]] }, { capas: [[V.reposa, 0.8 * (1 - camina)], [ALTA, Math.max(alegre * (0.75 + 0.25 * sin(t * 6)), 0.5 * adios)], [V.junta, ansia * 0.7], [toma(trae, q), pide]] }], baja: 0.3 * entre(llega, 0.95, 1.2, 1.4, 1.8), mece: 0.35 * sin(t * 1.7 + p) * (1 - camina), cielo: 0.1 };
+    return { anda: camina, zanco: (p + ida * largo) / (s.alto * 0.56), propio: true, manos: [{ capas: [[V.reposa, 0.8 * (1 - camina)], [V.junta, ansia * 0.7]] }, { capas: [[V.reposa, 0.8 * (1 - camina)], [ALTA, Math.max(alegre * (0.75 + 0.25 * sin(t * 6)), 0.5 * adios)], [V.junta, ansia * 0.7], [poses(trae, q)[1], pide]] }], baja: 0.3 * entre(llega, 0.95, 1.2, 1.4, 1.8), mece: 0.35 * sin(t * 1.7 + p) * (1 - camina), cielo: 0.1 };
   }
   const relevo = (q) => (t, s) => { const [L, u] = tramo(t), mio = L - mod(L - CORREN.indexOf(q), CORREN.length); return mio === L ? lleva1(L, u, s, q) : espera(mio, t, s, q); };
   /** La antorcha: en la patita de quien corre; en la entrega, entre las dos; y ya en la otra, sube hasta tomarla por el medio. */
   function lleveLaAntorcha(t) {
     const F = pieza('pasa antorcha', antorcha), [L, u] = tramo(t), q = quien(L), r = quien(L + 1), fin = u - (DURAN[mod(L, n)] - PASA), k = paso(1.0, 1.3, fin);
-    const baja = (da, pide) => 53.5 * alto(da) - (toma(da, pide) === DA ? 53.5 : 41.2) * alto(pide); // lo que va de una patita a la otra, a lo alto
+    const baja = (da, pide) => { const [x, y] = ALTURAS(alto(da), alto(pide)); return x - y; }; // lo que va de una patita a la otra, a lo alto
     palma(q, 1, A);
     if (u < 1.2) A.y += baja(quien(L - 1), q) * (1 - paso(0.15, 1.1, u));
     if (k > 0) { palma(r, 1, B); B.y += baja(q, r); A.lerp(B, k); }
@@ -186,7 +188,7 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
   const redobla = (t) => { const w = t * 5.4; return [[V.palillo, V.redoble, 0.35 + 0.35 * sin(w)], [V.palillo, V.redoble, 0.35 - 0.35 * sin(w)]]; };
   const bombea = (t) => { const g = (h) => { const w = ciclo(t * (PASO / 2.0) * 2 + h, 2) / 2; return paso(0, 0.42, w) * (1 - paso(0.5, 0.94, w)); }; return [0, 1].map((h) => [PEGA, MAZO, g(h)]); };
   const FILA = {
-    volcanena: fila(0, 0, 1.95, (t) => ({ manos: [ASTA_B, ASTA_A], mece: 0.15 * sin(t * 1.8), cielo: 0.06 })),
+    volcanena: fila(0, 0, 1.95, (t) => ({ manos: [{ capas: [[CINTURA, 1]] }, ASTA], mece: 0.15 * sin(t * 1.8), cielo: 0.06 })),
     cachiporrista: fila(3, 1.08, 1.4, cachiporrista(1, 0)), companera: fila(3, -1.08, 1.4, cachiporrista(0, 1.3)),
     redoblante: fila(5.4, 0, 1.45, (t) => ({ manos: redobla(t), gira: mira(t, 2), mece: 0.3 * sin(t * 2.7) })),
     bombo: fila(8.4, 0, 2.0, (t) => ({ manos: bombea(t), gira: mira(t, 4), mece: 0.3 * sin(t * 1.8) })),
@@ -205,12 +207,11 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
     o.quaternion.setFromAxisAngle(X.set(cos(g), 0, -sin(g)), v * 2 * PI);
     o.quaternion.multiply(GIRO.setFromAxisAngle(Y, g));
   }
-  /** El asta, por las dos patitas de la abanderada. */
-  function iza() {
+  /** El asta, en la patita de la abanderada, con un vaivén chiquito al paso. */
+  function iza(t) {
     const o = pieza('pasa bandera', bandera), s = de.volcanena, g = s.obj.rotation.y;
-    palma('volcanena', 0, A);
-    palma('volcanena', 1, B);
-    D.copy(B).sub(A).normalize();
+    palma('volcanena', 1, A);
+    D.set(cos(g), 0, -sin(g)).multiplyScalar(0.05 + 0.012 * sin(t * 1.8)).add(Y).normalize();
     Z.set(sin(g), 0, cos(g));
     X.crossVectors(D, Z).normalize();
     Z.crossVectors(X, D);
@@ -227,8 +228,8 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
     antorcha: () => ({
       estan: {
         ...Object.fromEntries(CORREN.map((q) => [q, [0, 0, 0, relevo(q)]])),
-        abuela: [-32.2, 97.7, 0, aplaude(0)], musico: [-39.4, 98.4, 0.35, (t) => ({ toca: 1, mece: sin(t * 2.6) })],
-        globero: [-23.6, 98.7, -0.2, (t) => ({ saluda: entre(ciclo(t, 7), 1, 1.6, 4, 4.6), brazo: -1 }), { suyo: true }],
+        abuela: [-36.2, 97.6, 0.1, aplaude(0)], musico: [-39.4, 98.4, 0.35, (t) => ({ toca: 1, mece: sin(t * 2.6) })],
+        globero: [-21.8, 99.5, -0.4, (t) => ({ saluda: entre(ciclo(t, 7), 1, 1.6, 4, 4.6), brazo: -1 }), { suyo: true }],
       },
       saca: () => [adorna(), pieza('pasa antorcha', antorcha)],
       lleva: () => CORREN.map((q) => agarre(q, 1)),
@@ -247,9 +248,9 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
           pancha: [-33.4, 97.7, 0.02, aplaude(0)], musico: [-38.8, 97.9, 0.3, (t) => ({ toca: 1, mece: sin(t * 2.6) })],
         },
         saca: () => [adorna(), pieza('pasa bandera', bandera), pieza('pasa bastón 0', baston), pieza('pasa bastón 1', baston), pieza('pasa canasto', canasto), cuelga('redoblante', 'tambor', tambor), cuelga('bombo', 'bombo', bombo)],
-        lleva: () => [agarre('volcanena', 0), agarre('volcanena', 1), agarre('cachiporrista', 1), agarre('companera', 0), ...[0, 1].flatMap((l) => [lleva('redoblante', 'baqueta', l, baqueta, V.palillo), lleva('bombo', 'mazo', l, mazo, MAZO)]), agarre('nahuizalca', 0), agarre('nahuizalca', 1)],
+        lleva: () => [agarre('volcanena', 1), agarre('cachiporrista', 1), agarre('companera', 0), ...[0, 1].flatMap((l) => [lleva('redoblante', 'baqueta', l, baqueta, V.palillo), lleva('bombo', 'mazo', l, mazo, MAZO)]), agarre('nahuizalca', 0), agarre('nahuizalca', 1)],
         remata(t) {
-          iza();
+          iza(t);
           baraja(t, 'cachiporrista', 1, 0);
           baraja(t, 'companera', 0, 1);
           // El canasto, entre las dos patitas de quien lo lleva.
