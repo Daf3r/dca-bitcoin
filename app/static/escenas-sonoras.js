@@ -27,7 +27,7 @@ const DE_TURNO = {
   'ag-almuerzo': 'almuerzo', 'ag-elotes': 'elotes', 'n1-plaza': 'elotes', 'ag-plaza': 'baile', 'p14-farolitos': 'farolitos', 'vi-boda': 'boda', 'd-velitas': 'velitas', 'tp-atolada': 'atolada', 'tp-cuentos': 'cuentos', duerme: 'noche', 'sg-lago': 'gloria', 'sg-solo': 'gloria',
 };
 /** Con qué aire toca la guitarra; lo demás, suave. */
-const ALEGRE = new Set(['posada', 'cena', 'doce', 'finde', 'retrato', 'recalentado', 'mananitas', 'almuerzo', 'elotes', 'baile', 'farolitos', 'boda', 'aniversario', 'plaza', 'meta', 'musicos', 'cumple', 'amistad', 'pizza', 'moneda', 'cruz', 'mercado', 'gloria', 'inaugura', 'carpa', 'ensayo', 'funcion', 'bienvenida', 'sombreros']);
+const ALEGRE = new Set(['posada', 'cena', 'doce', 'finde', 'retrato', 'recalentado', 'mananitas', 'almuerzo', 'elotes', 'baile', 'farolitos', 'boda', 'aniversario', 'plaza', 'meta', 'musicos', 'cumple', 'amistad', 'pizza', 'moneda', 'ahuachapan', 'cruz', 'mercado', 'gloria', 'inaugura', 'carpa', 'ensayo', 'funcion', 'bienvenida', 'sombreros']);
 /** Los ratos en que hay música aunque nadie diga si el músico está (en el valle dibujado no siempre se le ve). */
 const CON_MUSICA = new Set([...ALEGRE, 'misa', 'domingo', 'ramos', 'velitas', 'fresca', 'cuentos', 'fogata', 'luna', 'apagon', 'heroe']);
 const CON_FUEGO = { pupusas: 1, tamales: 0.8, elotes: 1, abrigo: 1, calabiuza: 1, atolada: 0.8, fresco: 0.4, fogata: 1 };

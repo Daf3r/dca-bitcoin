@@ -311,7 +311,8 @@ La escena dibujada no las cuenta. Una fiesta, una visita o la lluvia de ese día
 | `pizza` | 22 de mayo, 11:00 a 20:00 | Las dos pizzas de 2010, en mantel de cuadros | diez mil granos de maíz |
 | `arbol` | 21 de junio, 7:00 a 13:00 | Siembran un arbolito y la osezna lo riega | que quede sembrado y crezca |
 | `maestro` | 22 de junio, 7:00 a 13:00 | Flores y manzana para la maestra | dibujos |
-| `moneda` | 7 de septiembre, 9:00 a 20:00 | La moneda grande en su pedestal (2021) | la estatua que gira |
+| `moneda` | 7 de septiembre, 9:00 a 17:45 | La moneda grande en su pedestal (2021) | la estatua que gira |
+| `ahuachapan` | 7 de septiembre, 17:45 a 22:00 | Los farolitos de Ahuachapán: ningún poste prendido y 125 faroles de papel. Tres pasean con el suyo en una vara, el osezno levanta una casita y la deja, y el cartero endereza la estrella del arco ([580](campamentos/580-la-noche-de-los-farolitos.md)) | que se vean los faroles también en la barra |
 | `cartas` | 9 de octubre, 8:00 a 13:00 | El correo: hoy hay carta para todos | que el cartero reciba una |
 | `calabiuza` | 1 de noviembre, 17:45 a 21:00 | Ayotes con luz y ayote en miel junto al fuego. Sin sangre ni sustos | la carreta de papel |
 | `musicos` | 22 de noviembre, 16:00 a 20:00 | Guitarra, tambor y dos parejas | más instrumentos |

@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { circoDelDia, diaDelHuerto, huertoDelDia, obraDelDia, turnoDelCirco, turnoDelHuerto, turnoDeObra, turnoDeVisita, visitaDelDia } from '../app/static/en-el-pueblo.js';
 import { escenaSonora } from '../app/static/escenas-sonoras.js';
-import { fechaEspecial, frente, invierno, luces, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
+import { fechaEspecial, frente, invierno, laLuz, luces, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
 import { pagina, servidor } from './segunda_base.mjs';
 import { sinTarjeta } from './sin_tarjeta.mjs';
 
@@ -16,6 +16,11 @@ assert.equal(fechaEspecial('2027-02-15', 9), 'cafe');
 assert.equal(fechaEspecial('2027-02-16', 9), '', 'el café, cada tercer día');
 assert.equal(momentoDelDia('tarde', '2027-09-07', 15), 'moneda');
 assert.equal(momentoDelDia('tp-lluvia', '2027-09-07', 15), 'tp-lluvia', 'si llueve, llueve');
+// (580) La noche del 7, los farolitos: ningún poste se prende, el farolero no sale y a las diez vuelve la luz. Con cumpleaños, el pastel y con luz.
+assert.deepEqual([17.7, 17.75, 21.9, 22].map((h) => momentoDelDia(h < 22 ? 'fresca' : 'duerme', '2027-09-07', h)), ['moneda', 'ahuachapan', 'ahuachapan', 'duerme']);
+const sinApagon = { apagon: () => false }, papel = (f, h, otra) => { const l = luces(f, h, 'fresca', laLuz(sinApagon, f, h, otra)); return [l.sale, l.apagon ?? 0]; };
+assert.deepEqual([papel('2027-09-07', 17.6), papel('2027-09-07', 21), papel('2027-09-07', 22), papel('2027-09-07', 17.6, true), papel('2027-09-08', 17.6)], [[false, 0.01], [false, 0.01], [false, 0], [true, 0], [true, 0]]);
+assert.equal(luces('2027-09-07', 21.5, 'fresca', 'papel').ventanas, 1, 'esa noche nadie apaga su ventana');
 assert.equal(momentoDelDia('d-flores', '2027-11-01', 9), 'd-flores', 'la fiesta del calendario manda');
 assert.equal(momentoDelDia('pupusas', '2027-11-01', 18), 'calabiuza');
 assert.equal(momentoDelDia('siesta', '2027-03-02', 13), 'siesta');

@@ -12,6 +12,12 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wa-las-fiestas-que-faltaban',
+    items: [
+      'La noche del 7 de septiembre no se prende ningún poste: el pueblo se alumbra con farolitos de papel, como en Ahuachapán.',
+    ],
+  },
+  {
     id: '2026-12-vz-pasa-algo-en-el-pueblo',
     items: [
       'En el pueblo pasan cosas nuevas: una obra que dura un mes, el huerto de la abuela y el circo.',

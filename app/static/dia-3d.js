@@ -1,7 +1,7 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
 import { circoDelDia, huertoDelDia, obraDelDia, visitaDelDia } from './en-el-pueblo.js';
-import { acampada, frente, invierno, luces, momentoEn, sinLuz, tardeLibre, tiempoDelValle } from './fechas-3d.js';
+import { acampada, frente, invierno, laLuz, luces, momentoEn, tardeLibre, tiempoDelValle } from './fechas-3d.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
 export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde' };
@@ -13,7 +13,7 @@ export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor
  * @param {{ fauna?: string, traje?: string, cumple?: boolean, llegadas?: string[] }} suyo quién visita el claro (`arte-fauna.js`), el traje del guía, si alguien
  * cumple años y qué días se llegó a una meta */
 export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = [] } = {}) {
-  const raiz = document.documentElement, C = window.libroCielo, oscuras = () => sinLuz(C.apagon(C.dia()) && !cumple && !raiz.dataset.fiestaHito, C.hora());
+  const raiz = document.documentElement, C = window.libroCielo, oscuras = () => laLuz(C, C.dia(), C.hora(), cumple || Boolean(raiz.dataset.fiestaHito));
   return {
     ...arma(C.dia(), C.hora(), { ...raiz.dataset, navidad: raiz.hasAttribute('data-navidad'), cohetes: raiz.hasAttribute('data-cohetes') }, cumple), fauna, traje,
     // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
@@ -24,7 +24,7 @@ export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = [] }
 /** (484) Lo mismo para otro día y a otra hora, sin mover la fecha de la app: la película del ascenso y «El mismo lugar» miran el valle de entonces.
  * @param {string} f @param {number} h */
 export function otroDia(f, h) {
-  const C = window.libroCielo, aire = C.tiempo(f, h), turno = C.turno(f, h), hoy = { ...invierno(f, h), frente: frente(aire.estado, h), luces: luces(f, h, turno, sinLuz(C.apagon(f), h)) };
+  const C = window.libroCielo, aire = C.tiempo(f, h), turno = C.turno(f, h), hoy = { ...invierno(f, h), frente: frente(aire.estado, h), luces: luces(f, h, turno, laLuz(C, f, h)) };
   return {
     ...arma(f, h, { festivo: C.festivo(f), turno, mueve: C.mueve(f, h), mueve2: C.mueve2(f, h), flor: C.flor(f), navidad: C.navidad(f), cohetes: C.cohetes(f, h), tiempo: aire.estado, viento: aire.viento, arcos: String(aire.arcos), suelo: aire.suelo }),
     fauna: '', invierno: () => hoy, acampa: '',
@@ -165,6 +165,7 @@ export const MOMENTOS = {
   arbol: ['Un árbol nuevo', 'Lo siembran entre todos y la osezna lo riega.'],
   maestro: ['Día del maestro', 'Una manzana y muchas flores para la maestra.'],
   moneda: ['La moneda en la plaza', 'Un 7 de septiembre, en 2021, bitcoin empezó a circular en El Salvador.'],
+  ahuachapan: ['La noche de los farolitos', 'Como en Ahuachapán: esta noche no se prende ningún poste. Alumbra el papel de colores.'],
   cartas: ['Hoy hay carta', 'El cartero vació el bolso: una para cada quien.'],
   calabiuza: ['La Calabiuza', 'Ayotes con luz y ayote en miel junto al fuego.'],
   obra: ['La obra del pueblo', 'Una cadena de patitas y la biblioteca sube un poco más cada tarde.'],
