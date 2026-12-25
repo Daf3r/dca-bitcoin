@@ -25,4 +25,4 @@ Las cifras de la imagen son del libro de prueba.
 - **Si la pantalla de la app cambia de alto** (la barra con el teléfono acostado), `.pt-llega` cambia con ella. `tests/porton.mjs` compara las dos cajas y las dos fotos a 1920, 390 y 844×390.
 
 ## La medida en 3D, a 1920
-Se comparó todo el lote con `main`. Las llamadas de dibujo son las mismas (282, 276 y 260 en tres momentos) y mover la plaza cuesta 0.09 ms por cuadro en vez de 0.06. Falta repetirla con los vecinos del lote 18.
+Está en el [649](649-el-cierre-con-el-pueblo-nuevo.md), ya con los vecinos del lote 18: las mismas llamadas de dibujo que `main`.

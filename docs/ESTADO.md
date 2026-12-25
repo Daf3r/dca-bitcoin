@@ -37,6 +37,8 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **El pueblo crece** (lote 18, campamentos 630 a 637, PR 261, en `main`): la primera parte de la idea 56. Cada etapa de 1.25M a 10M trae un vecino con su casa o una obra; cada seis paradas, otra obra;
   y un árbol cumple años con el libro. Lo ya cruzado llega de uno en uno, por semana. No se guarda nada, y las visitas ven el pueblo de siempre. La montaña y el valle nuevos quedan para los lotes que siguen. [630]
   La gente empieza a llegar el 28 dic 2026 (`SALIDA`, en `app/static/pueblo-crece.js`), después del despliegue, para que el dueño vea la primera llegada. [635]
+- **Animaciones y flujo** (lote 19, campamentos 640 a 649): los osos miran antes de girar, pisan sin patinar y se asientan al parar; de una escena a otra nadie se encima, y en ninguna le tapan la cara a nadie.
+  En la app, las ventanas salen de donde se tocó y vuelven ahí, las pestañas se relevan sin hueco, el recibo sale antes y del portón se pasa a la app sin corte. Una prueba avisa si vuelve un salto. [645, 647, 649]
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -67,6 +69,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - Guardar una compra en el iPhone y ver si el viaje a la orilla va fluido y dura lo justo; y si al tocar el letrero por primera vez hay que esperar. [519, 521]
 - En el iPhone, abrir la maqueta («Recorrer el valle» → Maqueta), girarla con el dedo y acercarse con dos, y ver si va pareja. [622, 623]
 - En el iPhone, pasar de una pestaña a otra y ver si la cámara va pareja y no hace esperar; y subir al teleférico y al globo. [561, 562, 563]
+- Mirar en el iPhone y en el monitor que el valle sigue igual de fluido con el lote 19 («Medir este aparato»; antes, 59 y unos 200 cuadros por segundo), y que abrir ventanas y cambiar de pestaña va parejo. [649]
 - Mandar un sticker y un clip desde el iPhone, y ver si WhatsApp los toma bien. [602, 605]
 - Lo que solo puede hacer el dueño: [pendientes.md](pendientes.md). De las cien ideas, lo que queda está en [proxima-version.md](proxima-version.md).
 
@@ -76,7 +79,6 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 | Lote | Qué es | Ideas | Ojo |
 |---|---|---|---|
 | 18 | El pueblo crece | 56, su primer lote | Los pasos de 1.25M a 10M traen vecinos con su casa, las obras y el árbol de los años. No depende de la montaña nueva |
-| 19 | Animaciones y flujo | Lo pidió el dueño el 24 dic 2026: «mejores animaciones en todo y mejor flujo para todo como tal» | Lo que ya está en la app: cómo se mueven los osos y los animales, y el paso entre pantallas, ventanas y escenas. Es el único que toca el motor común (`gestos.js`, `vida.js`, `momentos.js`, `camina.js`) |
 
 **La orilla, región por región.** El lote 8 hizo el lago y sus cuentas; faltan cinco regiones. Son 36 lugares en
 seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí sí se nota una compra pequeña.
@@ -116,8 +118,8 @@ el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión 
 - La orilla sale sola en la tele; en el Modo ambiental todavía no. [519]
 - El 10 de mayo, hacia las 5:58, el gato pasa rozando los pies del tallador. [561]
 - En Historia, a quien va en una fila que da la vuelta a la plaza (el desfile, las palmas) la franja del teléfono lo ve cruzar el borde. [563]
-- Los tres del paseo brincan por el sendero de la orilla; al arrancar, una patita da un tironcito de un cuadro. [521]
-- Lote 13: al ir de una escena a otra, a veces una patita roza un instante a otro (de una a cuatro décimas de segundo), según la hora; por ejemplo camino de `cumple`, `clases`, `ensayo`, `arbol` y `desfile`. Dos cabezas se rozan una o dos décimas en `posada` (maestra y globero) y al volver de `cumple` (cartero y panadera). [546]
+- En la orilla, al irse de noche, la cabeza de los tres da un tirón de 11 a 19 cm. [645]
+- La osezna que sale de la laguna sube a veces 28 cm de golpe: ahí la orilla es empinada. [645]
 
 **Al cerrar un lote**, en este orden:
 1. Todo probado («Definición de terminado» de CLAUDE.md), subido a su rama, y cada idea hecha marcada en proxima-version.md con su campamento.

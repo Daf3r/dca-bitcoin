@@ -71,7 +71,7 @@ export const PASOS = [
   ['tapar los importes', ['#s-saldo-v', '#d-privado', '.escena'], 700, (p) => p.click('#s-ocultar')],
   ['enseñar los importes', ['#s-saldo-v', '#d-privado', '.escena'], 900, (p) => p.click('#pr-abrir')],
   ['a Gráficos', [TARJETAS, '#barra', '.escena'], 1100, (p) => p.click('#pestanas [data-pestana="graficos"]')],
-  ['cambiar el rango', ['#mercado', '#mercado svg', TARJETAS], 800, (p) => p.locator('.rangos button:not([aria-pressed="true"]):visible').first().click()],
+  ['cambiar el rango', ['#mercado', '#mercado svg', TARJETAS], 800, (p) => p.locator('#rangos button:not([aria-pressed="true"]):visible').first().click()],
   ['ampliar el gráfico', ['#d-grafico', '#mercado'], 900, (p) => p.click('#g-ampliar')],
   ['cerrar el gráfico', ['#d-grafico', '#mercado'], 900, (p) => p.keyboard.press('Escape')],
   ['a Movimientos', [TARJETAS, '#barra', '.escena'], 1100, (p) => p.click('#pestanas [data-pestana="movimientos"]')],

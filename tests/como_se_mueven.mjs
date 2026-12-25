@@ -3,6 +3,7 @@
 // mano con `node valle3d/movimiento.mjs --reales 1/4`. Necesita npm ci --prefix valle3d.
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +23,24 @@ try {
   // Una mano que asoma unos centímetros de más al cruzarse se perdona; un cuerpo en otro, o un salto, no.
   const avisos = pasos.split('\n').filter((l) => / a los .* s: /.test(l)), graves = avisos.filter((l) => / salta de /.test(l) || !/^\S+ \S+ a los \S+ s: \S+ patita/.test(l) || Number(/\((\d\.\d+) m\)/.exec(l)?.[1] ?? 1) > 0.35);
   cumple(pasos.length > 0 && !graves.length, `al pasar de una escena a otra nadie se encima ni salta${graves.length ? `:\n   ${graves.slice(0, 12).join('\n   ')}` : ` (${avisos.length} roces de una mano)`}`);
+  // (649) En la maqueta, los azacuanes cruzan por encima de la cumbre y no salen sobre la mesa.
+  const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
+  /** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
+  const { build } = createRequire(join(VALLE, 'x.js'))('esbuild'), { outputFiles } = await build({ stdin: { contents: "export { temporada } from './temporada.js'; export { BORDE } from './maqueta-corte.js'; export { PICO } from './terreno.js'; export * as T from 'three';", resolveDir: join(VALLE, 'fuente') }, write: false, bundle: true, format: 'esm', platform: 'browser' });
+  const { temporada, BORDE, PICO, T } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`), epo = temporada(), M = new T.Matrix4(), W = new T.Vector3();
+  epo.pon({ milpa: '', azacuanes: 'norte' });
+  const aves = epo.grupo.children.find((/** @type {any} */ o) => o.isInstancedMesh && o.count === 27);
+  let fuera = 0, vuelan = 0, bajo = Infinity;
+  for (let t = 0; t < 95; t += 0.5) {
+    epo.mueve(t, undefined, true);
+    for (let i = 0; i < aves.count; i++) {
+      aves.getMatrixAt(i, M); W.setFromMatrixPosition(M);
+      if (M.getMaxScaleOnAxis() < 1e-3) continue;
+      vuelan++; bajo = Math.min(bajo, W.y);
+      if (W.x < BORDE.x0 || W.x > BORDE.x1 || W.z < BORDE.z0 || W.z > BORDE.z1) fuera++;
+    }
+  }
+  cumple(vuelan > 1000 && !fuera && bajo > PICO.y, `en la maqueta la bandada no sale del valle (${fuera} de ${vuelan}) y pasa ${(bajo - PICO.y).toFixed(1)} m por encima de la cumbre`);
 } finally { await rm(casa, { recursive: true }); }
 if (mal) process.exit(1);
 console.log('OK');

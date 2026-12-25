@@ -238,7 +238,7 @@ export function temporada() {
         for (let i = 0; i < N; i++) {
           const f = Math.ceil(i / 2), l = i % 2 ? 1 : -1, x = cx - de * (f * 3.9 + 1.3 * Math.sin(i * 7.3)), y = 43 + sube + Math.sin(t * 0.21 + i * 0.7) * 1.6 + Math.cos(i * 3.1) * 2.4 - f * 0.25, z = -34 + l * f * 2.7 + Math.sin(i * 5.7) * 2;
           const bate = Math.max(0, Math.sin(t * 0.33 + i * 0.9) - 0.72) * 3.5, ala = 1 + bate * 1.3 * Math.sin(t * 7 + i);
-          // (648) En la maqueta pasan por encima de la cumbre y solo sobre el valle: cada una crece al entrar y se encoge al salir. Sobre la mesa parecían rayones.
+          // (649) En la maqueta pasan por encima de la cumbre y solo sobre el valle: cada una crece al entrar y se encoge al salir. Sobre la mesa parecían rayones.
           const k = 2.3 * (mesa ? paso(BORDE.x0, BORDE.x0 + 16, x) * (1 - paso(BORDE.x1 - 16, BORDE.x1, x)) : 1);
           M.compose(V.set(x, y, z), Q.setFromEuler(E.set(0, de * (Math.PI / 2 + 0.06 * Math.sin(t * 0.3 + i)), 0.1 * Math.sin(t * 0.4 + i * 1.7))), W.set(k, k * ala, k));
           bandada.setMatrixAt(i, M);
