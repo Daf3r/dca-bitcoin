@@ -31,6 +31,15 @@ export function otroDia(f, h) {
     fauna: '', invierno: () => hoy, acampa: '',
   };
 }
+/**
+ * (561) Quién va en la cabina amarilla, o false si el teleférico descansa. En 3D anda de 6:00 a 22:00: es lento, queda lejos de la plaza y de
+ * noche se ve el pueblo encendido desde arriba. Descansa con aguacero y mientras pasan los azacuanes, que cruzan detrás del cable.
+ * @param {number} h @param {string} mueve @param {string} tiempo
+ */
+function cabinaDelDia(h, mueve, tiempo) {
+  if (h < 6 || h >= 22 || mueve === 'azacuanes' || tiempo === 'aguacero') return false;
+  return h < 17 ? 'tallador' : 'astronomo';
+}
 /** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
 function arma(f, h, marcas, cumple = false) {
   const { festivo, turno, mueve, mueve2, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
@@ -38,7 +47,7 @@ function arma(f, h, marcas, cumple = false) {
   // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
   const fiestas = md >= '12-25' || md <= '01-06';
   return {
-    animal: C.animalDelPueblo(f, h), gato: dondeEstaElGato(f), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
+    animal: C.animalDelPueblo(f, h), gato: dondeEstaElGato(f), teleferico: cabinaDelDia(h, mueve, tiempo),
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
     turno: momentoEn(C, f, h, { turno, cumple, tiempo }), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),

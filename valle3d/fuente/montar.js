@@ -31,6 +31,7 @@ import { materialSuelo } from './suelo.js';
 import { carpa, sitioParada } from './parada.js';
 import { guardaSombras } from './sombras.js';
 import { enElCable, ESTACION, teleferico } from './teleferico.js';
+import { enCabina } from './en-cabina.js';
 import { temporada } from './temporada.js';
 import { AGUA, altura, camino, enCamino, enLargo, largos, mallaTerreno, PARADAS, rellanos } from './terreno.js';
 import { estacion, MIRADOR_ANDEN } from './forasteros.js';
@@ -109,6 +110,10 @@ export async function montar(lienzo, op) {
   const gat = aGatas({ osos, vis, estorbos: () => mom?.estorbos ?? [], seVe: (p) => { v3.set(...p).project(cam); return v3.z < 1 && Math.abs(v3.x) < 1.06 && Math.abs(v3.y) < 1.1; } }); // (560)
   e.add(gat.grupo);
   op.alArmar?.({ e, osos, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
+  const cabi = enCabina({ tel, arboles: veg.userData.troncos, alPoner: sinEspejo }); // (561)
+  /** Quién va en la cabina amarilla. Con alguien subido no se cambia de vecino. */
+  const vecino = (q) => { if (cabi.fase === 'no') sinEspejo(...(tel.userData.lleva(q) ?? [])); };
+  vecino('tallador');
   sinEspejo(pue, osos.grupo, gat.grupo, tel, ref.vidrio, ...veg.userData.menudo);
   const lago = agua(16, 16);
   e.add(lago);
@@ -119,7 +124,7 @@ export async function montar(lienzo, op) {
 
   const faroles = luces(osos, () => mom?.estorbos ?? []);
   e.add(faroles.grupo);
-  const LAMPARA6 = LAMPARAS[6].toArray(), LAMPARA7 = LAMPARAS[7].toArray();
+  const FAROL_DEL_TREN = LAMPARAS[11].clone(), LAMPARA6 = LAMPARAS[6].toArray(), LAMPARA7 = LAMPARAS[7].toArray();
 
   // ── «Tú»: hasta dónde llega lo recorrido ──
   const luzTu = LAMPARAS[15], campos = Math.min(3, Math.max(1, op.campos ?? 3));
@@ -790,7 +795,7 @@ export async function montar(lienzo, op) {
     return { p, o, fov, aire: 0.3 };
   };
   /** Las vistas que se mueven solas: la cámara va con alguien. `empieza` y `acaba` los llama `ve`. */
-  const VIVAS = { gato: gat };
+  const VIVAS = { gato: gat, teleferico: cabi };
   let nadan = 0;
   let cual = VISTAS[op.vista] && !VIVAS[op.vista] ? op.vista : 'portada', pose = vista(cual), deP = null, aP = null, tP = 1, dura = 1, libre = false;
   const raton = new T.Vector2(), suave = new T.Vector2(), ctl = new OrbitControls(cam, lienzo);
@@ -806,12 +811,13 @@ export async function montar(lienzo, op) {
       lienzo.style.touchAction = 'pan-y';
       pose = { p: cam.position.clone(), o: ctl.target.clone(), fov: cam.fov, aire: 0 };
     }
-    if (cual !== k) VIVAS[cual]?.acaba();
-    VIVAS[k]?.empieza(reloj);
+    // (561) De la cabina se sale mientras ella sigue andando; por qué ventana, lo escoge ella según a dónde se va y lo que se tarda.
+    const otra = cual !== k, sale = otra && tP === 1 && VIVAS[cual]?.pose.boca ? VIVAS[cual].pose : pose, tarda = (p) => (reposo.matches ? 0.01 : (1.1 + Math.min(1.1, sale.p.distanceTo(p) / 120)) * calma);
+    const alSalir = otra && VIVAS[cual]?.acaba(vista(k).p, tarda(vista(k).p)), alEntrar = VIVAS[k]?.empieza(reloj, sale.p, tarda(vista(k).p));
     cual = k;
-    deP = pose;
+    deP = sale;
     aP = vista(k);
-    dura = reposo.matches ? 0.01 : (1.1 + Math.min(1.1, deP.p.distanceTo(aP.p) / 120)) * calma;
+    dura = Math.max(tarda(aP.p), alSalir || 0, alEntrar || 0);
     tP = 0;
     alCambiar?.();
     pide();
@@ -849,6 +855,13 @@ export async function montar(lienzo, op) {
   /** Entre dos encuadres. */
   function entrePoses(a, b, k) {
     const p = a.p.clone().lerp(b.p, k);
+    // (561) En la cabina se entra y se sale por la ventana: la curva llega derecho a ella por `boca`.
+    if (a.boca || b.boca) {
+      const q = 1 - k, x = v5.copy(a.p), y = v6.copy(b.p);
+      if (a.boca) x.add(a.boca);
+      if (b.boca) y.add(b.boca);
+      p.copy(a.p).multiplyScalar(q ** 3).addScaledVector(x, 3 * q * q * k).addScaledVector(y, 3 * q * k * k).addScaledVector(b.p, k ** 3);
+    }
     // (560) Donde se aterriza entre la gente se baja al final, y de ahí se sale para arriba: así no se cruza por en medio de nadie.
     const n = Math.min(24, Math.max(6, Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z) * 0.4));
     if (b.posa) p.y = mezcla(a.p.y, b.p.y, k ** n);
@@ -888,7 +901,7 @@ export async function montar(lienzo, op) {
   }
 
   // ── Dónde cae cada cosa en la pantalla ──
-  const v3 = new T.Vector3(), v4 = new T.Vector3(), lado = new T.Vector3();
+  const v3 = new T.Vector3(), v4 = new T.Vector3(), v5 = new T.Vector3(), v6 = new T.Vector3(), lado = new T.Vector3();
   /** [punto del mundo, metros a la derecha de la pantalla, metros hacia arriba] */
   const ANCLAS = { c100k: [rellanos.cabana, -3.3, 2.6], c1M: [rellanos.torre, -2.9, 4.3], cima: [rellanos.cumbre, -4.4, 5.4], get tu() { return [campamento.dentro ? campamento.techo : null, 3.7, campamento.dentro ? 1.4 : 3.1]; }, b100k: [rellanos.cabana, 1.2, 2.4], b1M: [rellanos.torre, 0, 3], bcima: [rellanos.cumbre, 0, 3], get punto() { return [campamento.dentro ? campamento.techo : null, 0, 0]; } };
   const enPantalla = (p, dx = 0, dy = 0) => {
@@ -1025,7 +1038,9 @@ export async function montar(lienzo, op) {
     if (est.mueve(reloj, y, dia.visita?.anden === 'sale', tr.userData.vagon)) sinEspejo(est.grupo);
     nadan += (Number(Boolean(mom?.nada)) - nadan) * (FOTO || !cuadro ? 1 : Math.min(1, dt * 0.35));
     lag.userData.mueve(reloj, nadan);
-    tel.userData.mueve(reloj, FOTO ? 0 : dt, dia.teleferico !== false);
+    tel.userData.mueve(reloj, FOTO ? 0 : Math.max(dt, 1e-6), dia.teleferico !== false || cabi.dentro, FOTO ? reloj : segundo());
+    if (typeof dia.teleferico === 'string') vecino(dia.teleferico);
+    cabi.mueve(reloj, dt, { alto: as, raton: suave, deUna: reposo.matches });
     roc.mueve(reloj, dt);
     gat.mueve(reloj, dt, { alto: as, llueve: tiempo.hoy.lluvia, deUna: reposo.matches, vigila: cual !== 'portada' });
     vis.mueve(reloj, dt, tr.userData.va(reloj).falta, tiempo.hoy.lluvia);
@@ -1070,6 +1085,7 @@ export async function montar(lienzo, op) {
     pes.remata(reloj, dt);
     compa.mueve(reloj, dt, { s: tu.s, h, carpa: campamento.carpa, dentro: campamento.dentro, saluda: yo.saluda ?? 0, deUna: deGolpe, acampa: Boolean(acampa) });
     mom?.remata(reloj);
+    if (!cabi.luz(LAMPARAS[11])) LAMPARAS[11].copy(FAROL_DEL_TREN); // ese farol queda al otro lado de la montaña: desde la cabina no se ve
   }
   function pinta(ahora) {
     pedido = false;
@@ -1094,6 +1110,7 @@ export async function montar(lienzo, op) {
     chi.va(dt);
     encuadra(dt, seguido);
     mueve(vive);
+    if (VIVAS[cual]?.pose.boca || (tP < 1 && deP?.boca)) encuadra(0); // va dentro de algo que se acaba de mover
     // Rehacer las sombras y el espejo unas 45 veces por segundo basta: en un monitor de 240 Hz no hace falta en uno de cada dos cuadros.
     const cada = Math.max(CALIDAD[ritmo.nivel][1], conAhorro ? Math.round(fps / 45) : 0);
     cuadro++;
@@ -1284,6 +1301,7 @@ export async function montar(lienzo, op) {
         cam.lookAt(...o);
       } else encuadra(vuela ? dt : 9);
       mueve(dt);
+      if (!p && (VIVAS[cual]?.pose.boca || (tP < 1 && deP?.boca))) encuadra(0);
       if (!ver) return; // un paso de algo que no se puede saltar (606), sin pintarlo
       r.shadowMap.needsUpdate = sombras;
       espejo = 0;
@@ -1316,6 +1334,12 @@ export async function montar(lienzo, op) {
         const [a, b] = enPantalla(v4.set(ROCKOLA[0], PISO + 1.4, ROCKOLA[1])), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
         if (Math.hypot(a - x, (b - y) * 0.7) < Math.max(22, m * 1.15)) return 'La rockola';
       }
+      // (561) Una cabina del teleférico: se sube a la amarilla, que es donde hay sitio.
+      if (!s && !cabi.dentro && tel.userData.anda) for (const c of tel.userData.cabinas) {
+        const [a, b] = enPantalla(v4.copy(c.position), 0, -2.6), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
+        v3.copy(c.position).project(cam);
+        if (v3.z < 1 && Math.hypot(a - x, b - y) < Math.max(20, m * 2)) return 'El teleférico';
+      }
       if (!s) {
         // El agua de la laguna: salta un pez.
         v3.set(33.8, AGUA, 97.8).project(cam);
@@ -1333,6 +1357,8 @@ export async function montar(lienzo, op) {
     get izadas() { return [iza.x, iza.y]; },
     /** (600) Dónde está ahora el gato, con la cabeza en metros del valle; nulo si ahora no está: fue al claro, se mojaba o la plaza está de fiesta. */
     get gato() { const c = gat.cabeza && vis.oculto.quiere === 'banca' ? gat.cabeza : vis.oculto.cabeza; return c && { id: vis.oculto.cual, cabeza: c.toArray(), pantalla: enPantalla(v4.copy(c)) }; },
+    /** (561) La cabina amarilla: si anda, por dónde va y quién va en ella; y, si alguien se subió, la cámara y el vecino. */
+    get enCabina() { return { fase: cabi.fase, anda: tel.userData.anda, quien: cabi.quien, ...cabi.va }; },
     /** (560) El gato, mientras se le sigue: en qué va, dónde está y dónde está la cámara. Lo usan el cartel y las pruebas. */
     get aGatas() { return { fase: gat.fase, ...gat.va, camara: [...gat.pose.p.toArray(), ...gat.pose.o.toArray()], pantalla: gat.cabeza && enPantalla(v4.copy(gat.cabeza), 0, -0.5) }; },
     /** (601) Suena `id` y la plaza baila al compás de `segundos()`, lo que lleva la canción; sin nada, cada quien vuelve a lo suyo. */

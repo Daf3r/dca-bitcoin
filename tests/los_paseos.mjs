@@ -1,5 +1,6 @@
 // (560) Los paseos de «Recorrer el valle». A la altura del gato: la cámara no atraviesa nada ni marea, él no se le echa encima a nadie, y al
-// acabar todo queda como estaba. Y en la app, su botón en el cartel de la plaza.
+// acabar todo queda como estaba. (561) En el teleférico: el viaje entero desde la cabina, parejo y con quien va al lado en su sitio. Y en la app,
+// su botón en el cartel de la plaza y de la laguna.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
@@ -53,9 +54,50 @@ try {
       q.fase = v.aGatas.fase;
       q.vuelve = enCasa();
     }
+    // Una vuelta completa en la cabina, de día y de noche, empezando en momentos distintos.
+    const viajes = {};
+    for (const [quien, ini] of [['tallador', 11], ['astronomo', 47]]) {
+      t = Math.ceil(t / 80) * 80 + ini;
+      const da = (s, f, vuela = false) => { for (let k = 0; k < s / dt; k++) { t += dt; v.cuadro({ t, dt, ver: false, vuela }); f?.(); } };
+      v.ve('laguna');
+      v.ponDia({ teleferico: quien }, true);
+      da(2);
+      const q = { quien: v.enCabina.quien, en: new Set(), dentro: 0, cabeza: 9, manos: 0, giro: 0, tiron: 0, roja: 99 };
+      viajes[quien] = q;
+      let p0 = null, d0 = null, v0 = null;
+      v.ve('teleferico', 2.2);
+      da(6, null, true);
+      da(82, () => {
+        const c = cam.position, d = cam.getWorldDirection(c.clone()), g = v.enCabina;
+        q.en.add(g.en);
+        q.dentro = Math.max(q.dentro, Math.abs(g.camara[0]), Math.abs(g.camara[2]));
+        q.cabeza = Math.min(q.cabeza, Math.hypot(g.camara[0] - g.vecino[0], g.camara[2] - g.vecino[2]));
+        q.roja = Math.min(q.roja, g.roja);
+        for (const m of g.manos) if (m[1] < 1.1) q.manos = Math.max(q.manos, Math.abs(m[0]) - 1.12, Math.abs(m[2]) - 1.02);
+        if (p0) {
+          const u = c.clone().sub(p0).divideScalar(dt);
+          if (v0) q.tiron = Math.max(q.tiron, u.distanceTo(v0) / dt);
+          v0 = u;
+          q.giro = Math.max(q.giro, (d.angleTo(d0) / dt) * 57.3);
+        }
+        p0 = c.clone(); d0 = d;
+      });
+      q.en = [...q.en].sort().join();
+      v.ve('plaza');
+      da(12, null, true);
+      q.fase = v.enCabina.fase;
+    }
     v.destruye();
-    return r;
+    return { ...r, viajes };
   }, FIJOS);
+  const { viajes } = paseos;
+  delete paseos.viajes;
+  for (const [n, q] of Object.entries(viajes)) {
+    assert.deepEqual([q.quien, q.en, q.fase], [n, 'abajo,arriba,baja,sube', 'no'], `${n}: ${JSON.stringify(q)}`);
+    assert(q.dentro < 1.05 && q.cabeza > 0.55 && q.manos === 0, `${n}: en la cabina, ${JSON.stringify(q)}`);
+    assert(q.giro < 30 && q.tiron < 5, `${n}: la cámara gira a ${q.giro.toFixed(0)}° por segundo y tira a ${q.tiron.toFixed(1)}`);
+    assert(q.roja > 2.6 && q.roja < 6, `${n}: se cruza con la otra a ${q.roja.toFixed(1)} m`);
+  }
   for (const [n, q] of Object.entries(paseos)) {
     assert(q.fijo > 0.3 && q.gente > 0.3, `${n}: la cámara pasa a ${q.fijo.toFixed(2)} m de lo fijo y a ${q.gente.toFixed(2)} de la gente`);
     assert(q.gato > 0.1, `${n}: el gato pasa a ${q.gato.toFixed(2)} m de alguien`);
@@ -82,6 +124,17 @@ try {
   assert.doesNotMatch(await cartel.innerText(), /altura del gato/);
   await p.locator('[data-lugar="plaza"]').click();
   assert.equal(await p.locator('[data-paseo="gato"]').count(), 1);
+  // (561) El teleférico, desde el cartel de la laguna y tocando una cabina en la portada.
+  await p.locator('[data-lugar="laguna"]').click();
+  await p.locator('[data-paseo="teleferico"]').click();
+  assert.match(await cartel.innerText(), /En el teleférico\s+\S.*(tallador|estación)/);
+  await p.locator('[data-paseo="vuelve"]').click();
+  assert.equal(await p.locator('[data-paseo="teleferico"]').count(), 1);
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(() => !document.getElementById('d-recorrido')?.hasAttribute('open'));
+  await p.evaluate(() => document.dispatchEvent(new Event('libro:teleferico')));
+  await p.waitForFunction(() => /En el teleférico/.test(document.querySelector('.rv-cartel')?.textContent ?? ''));
+  assert.equal(await p.locator('button[data-lugar="laguna"]').getAttribute('aria-pressed'), 'true');
   await cerrar();
-  console.log('OK 560 · los paseos: a la altura del gato, sin atravesar nada ni marear');
+  console.log('OK 560 y 561 · los paseos: a la altura del gato y en el teleférico, sin atravesar nada ni marear');
 } finally { srv.parar(); await b.close(); }

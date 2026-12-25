@@ -89,7 +89,12 @@ function cuenta() {
     pie.append(...rocola.botones(), ...(rocola.suena ? [] : [...paseos.botones('plaza'), b]));
     texto.append(pie);
   }
-  if (pescar) { const pie = document.createElement('div'); pie.className = 'rv-pie'; pie.append(pescar); texto.append(pie); }
+  if (lugar[0] === 'laguna') {
+    const pie = document.createElement('div'), van = [...(pescar ? [pescar] : []), ...paseos.botones('laguna')];
+    pie.className = 'rv-pie';
+    pie.append(...van);
+    if (van.length) texto.append(pie);
+  }
   // De letrero en letrero, sendero abajo; pasado el último, se vuelve a donde va «Tú».
   const n = lugar[0] === 'tu' ? pasadas().length : 0, tenia = /** @type {HTMLElement | null} */ (document.activeElement)?.dataset.paso;
   if (n) {
@@ -116,9 +121,12 @@ function ir(k, letrero = -1) {
   aviso = letrero;
   if (aviso >= 0) valle.veLetrero(aviso, 1.3);
   else if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, 1.7);
+  marca(k);
+  cuenta();
+}
+function marca(k) {
   ventana.dataset.lugar = k;
   for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.lugar === k));
-  cuenta();
 }
 for (const b of botones) b.addEventListener('click', () => ir(b.dataset.lugar));
 barra.addEventListener('keydown', (e) => {
@@ -185,8 +193,16 @@ ventana.addEventListener('close', () => {
 let reloj = 0;
 new ResizeObserver(() => valle?.mide()).observe(ventana);
 
-export function recorrer(lugar = 'plaza') {
-  if (ventana.open) return;
+/** @param {string} [lugar] @param {string} [paseo] si además se empieza un paseo de ese lugar (paseos.js) */
+export function recorrer(lugar = 'plaza', paseo = '') {
+  if (ventana.open) {
+    if (!paseo || !valle || pesca.activa || paseos.va === paseo) return;
+    rocola.cierra();
+    aviso = -1;
+    marca(lugar);
+    paseos.empieza(paseo);
+    return;
+  }
   const raiz = document.documentElement;
   botones[1].lastElementChild.textContent = vozLibro() ? 'Sendero' : 'Tú';
   // Primero se retiran las cifras y los botones; después la escena pasa a ocuparlo todo.
@@ -198,6 +214,7 @@ export function recorrer(lugar = 'plaza') {
     if (!valle) { ventana.close(); return; }
     ir(lugar);
     botones.find((b) => b.dataset.lugar === lugar)?.focus({ preventScroll: true });
+    if (paseo) paseos.empieza(paseo);
     reloj = window.setInterval(cuenta, 2000);
   }, reducido() ? 0 : 260);
 }

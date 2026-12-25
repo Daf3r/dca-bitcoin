@@ -42,6 +42,8 @@ function entrar(visita, abrir) {
 export function abrirPueblo() { entrar(pueblo, m => m.abrirPueblo()); }
 // (446) Con el valle en 3D, el pueblo se visita con la cámara; desde ahí se entra a las casas.
 $('m-pueblo').addEventListener('click', () => { if (document.documentElement.hasAttribute('data-tresd')) entrar(recorrido, m => m.recorrer()); else abrirPueblo(); });
+// (561) Tocaron una cabina del teleférico, en la portada o ya recorriendo el valle: se sube.
+document.addEventListener('libro:teleferico', () => entrar(recorrido, m => m.recorrer('laguna', 'teleferico')));
 document.addEventListener('libro:refugio', e => {
   const boton = $('m-interior');
   entrar(refugio, m => {

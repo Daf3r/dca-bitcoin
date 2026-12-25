@@ -27,7 +27,7 @@ valle: `x` crece hacia el árbol de Navidad, `z` crece hacia quien mira; la plaz
 | Los animales (cómo son y cómo se mueven) | `animales.js`, un modelo por especie en `HACER` |
 | El paseo del perro, del gato y de la venada con su cría | `mascotas.js` |
 | Dónde se pone cada animal, el claro y la plaza | `visitas.js`: `SITIO`, `PLAZA`, `CLAROS`, `RAMA` |
-| El teleférico | `teleferico.js`: `ABAJO`, `ARRIBA`, `APOYOS`; el viaje, al final (`ESPERA`, `VIAJE`) |
+| El teleférico | `teleferico.js`: `ABAJO`, `ARRIBA`, `APOYOS`; el viaje, al final (`ESPERA`, `VIAJE`); por dentro, `en-cabina.js` |
 | Qué datos llegan de la app | `app/static/paisaje-3d.js: delDia` |
 
 **Añadir un momento**: 1) una función en `GUION` con `estan: { quien: [x, z, giro, (t) => gesto] }`, y si hace falta `saca`, `lleva`, `luz`, `fuera`,
@@ -123,9 +123,10 @@ suyo. Dura cuatro segundos. No insiste hasta que el ratón pase por otro. En el 
 
 ## El teleférico · `teleferico.js`
 - **Dónde**: por la ladera de la derecha, de la orilla de la laguna al hombro de la montaña. No cruza el sendero, el río ni una cifra. Debajo del cable y frente a las estaciones no crece ningún árbol (`estorba`).
-- **Cuándo**: cuando lo dice el director del valle (`data-mueve` o `data-mueve2` = `teleferico`: de 10:00 a 13:00 y, en pantallas anchas, casi todo el día). Fuera de esa hora termina el viaje y espera abajo.
-- **Qué pasa**: dos cabinas a la vez; mientras la roja sube con tres ositos, la amarilla baja con uno. Esperan 7 s y viajan 34 s. Se mecen un poco al andar.
-- *Se puede mejorar*: que un osito se baje y suba otro; que saluden al cruzarse; la polea que gire.
+- **Cuándo**: de 6:00 a 22:00 (`dia-3d.js: cabinaDelDia`). Con aguacero, cuando pasan los azacuanes y de noche termina el viaje y espera abajo.
+- **Qué pasa**: dos cabinas a la vez, por el reloj; mientras la roja sube con tres oseznos, la amarilla baja con el tallador (desde las 17:00, el astrónomo). Esperan 6 s y viajan 34 s. Se mecen un poco al andar.
+- **Por dentro** (`en-cabina.js`): se toca una cabina, o «Subir al teleférico» en el cartel de la laguna. Al cruzarse, todos saludan. [561](campamentos/561-subete-al-teleferico.md)
+- *Se puede mejorar*: que un osito se baje y suba otro; la polea que gire.
 
 ## La Navidad (1 de diciembre al 6 de enero)
 Toda la época: el árbol con su estrella, luces en casas, sendero y pinos, el portal con María, José, el Niño y el buey, coronas, flores de
