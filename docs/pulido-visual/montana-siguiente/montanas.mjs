@@ -458,6 +458,10 @@ export function enCamino(`));
   V['m-reino']['camino.js'].push([/malla\.castShadow = malla\.receiveShadow = true;\n  return \{ malla, vidrio, halos/, 'malla.castShadow = malla.receiveShadow = true; malla.layers.set(1);\n  return { malla, vidrio, halos']);
   V['m-reino']['camino.js'].push((t) => cambia(t, "import { SUYO } from './terreno.js';", "import { PARADAS, SUYO } from './terreno.js';\nimport { estatua, estatuaLigera, pielYLinea } from './osos.js';\nimport { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';"),
     ['b.push([t.x + 2.7, t.y, t.z - 0.9, 8.8,', 'b.push([...((q) => [q[0], 31.4, q[1]])([-17.6, 9.2]), 7.6,'], ['  m.en({ x: c.x + 0.2, y: c.y + 0.14, z: c.z - 0.4, s: 1.12 }, () => cabana(m, v));\n', ''], (t) => entre(t, '  m.en({ x: t.x, y: t.y + 0.14, z: t.z - 0.3, s: 1.08 }, () => {', '  b.push([...((q)', ''));
+  // Al subir a sentarse con los tres, le hacen sitio a brinquitos: sus puntos de caída iban en metros del valle de hoy; aquí, desde su balcón.
+  V['m-reino']['en-rueda.js'] = [["import { mezcla, paso } from './util.js';", "import { rellanos } from './terreno.js';\nimport { mezcla, paso } from './util.js';\n\nconst DX = rellanos.osos.x - 22.79, DZ = rellanos.osos.z - 11.23;"], ['x = mezcla(x, a, w); z = mezcla(z, b, w);', 'x = mezcla(x, a + DX, w); z = mezcla(z, b + DZ, w);']];
+  // De noche, cada bandera izada tiene su luz al pie: la de la cumbre, siempre, porque es la meta; las de los campamentos, cuando se llega.
+  V['m-reino']['camino.js'].push(["cabezaV: 'attribute float hueso; uniform vec3 uIza;',", "cabezaV: 'attribute float hueso; uniform vec3 uIza; varying float vIza;', cabeza: 'varying float vIza;', brillo: 'outgoingLight += diffuseColor.rgb*vec3(1.,.80,.58)*uNoche*vIza*.85;',"], ["transformed.x -= fb*(1. - smoothstep(0., .5, iza));", "vIza = iza; transformed.x -= fb*(1. - smoothstep(0., .5, iza));"]);
   // Un vecino que se ve a más de cien metros no necesita los puntos de uno que saluda en la plaza.
   V['m-reino']['osos.js'] = [...(V['m-reino']['osos.js'] ?? []), (t) => `${t}\nexport function estatuaLigera(quien, k = 0.26) { const d = calidad.detalle, de = moldes.get(quien); calidad.detalle = k; moldes.delete(quien); const r = estatua(quien); calidad.detalle = d; de ? moldes.set(quien, de) : moldes.delete(quien); return r; }`];
   // ── El pueblo de abajo. «a»: el de hoy, con detalles del reino. «b»: vestido entero. Nadie se muda y no falta ningún lugar. ──
@@ -466,7 +470,7 @@ export function enCamino(`));
   const KIOSCO = ["AZ = '#1c9c9c', AZO = '#157d80'", "AZ = '#35539f', AZO = '#27408a'"];
   const LUCES = ['  // El puesto de frutas, bancas y una bicicleta.', `  for (const [a, b, c, n] of [[[-36.9, Y + 3.9, 95.7], [-29.1, Y + 3.9, 95.6], 0.75, 14], [[-29.1, Y + 3.9, 95.6], [-22.4, Y + 3.9, 97.3], 0.65, 12]]) banderola(m, a, b, c, n);
   for (const [x, z] of [[-47.6, 95.6], [-36.9, 95.7], [-29.1, 95.6], [-22.4, 97.3], [-55.6, 107.5], [-19.2, 105.4]]) pendon(m, x + 0.62, PISO + 3.5, z + 0.05, 0.56, 1.35);
-  for (const [x, z] of [[-11.4, 105.6], [-10.2, 101.6]]) mojon(m, v, hal, x, z);
+  for (const [x, z] of [[-11.5, 93.9], [-7.6, 97.4]]) mojon(m, v, hal, x, z);
   // El puesto de frutas, bancas y una bicicleta.`];
   const ESTACION = (t) => todosLos([["TEJA = '#1d7f80'", "TEJA = '#2c4796'"], ["'#1a7274' : '#23908f'", "'#27408a' : '#3a59aa'"], ["'#125a5e'", "'#1f3672'"], ["const C = '#c9553a'", "const C = '#6d7688'"], ["'#a8432e'", "'#565f70'"], ["ROJO = '#dd4a34'", "ROJO = '#35539f'"], ["ROJA = [ROJO, '#9d2f24']", "ROJA = [ROJO, '#e2ad45']"], ["AMARILLO = ['#f0b04a', '#b8742a']", "AMARILLO = ['#8a2f45', '#e2ad45']"]])(t);
   // Las cifras: la del millón va en el muro, debajo de «Tú», que al costado no cabe a 390 ni a 320 («1,000 BTC»); la de la meta deja libre el asta.

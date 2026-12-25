@@ -41,7 +41,9 @@ const donde = process.env.DONDE ? mide.replace('window.toma = (', "window.sitios
 const queda = process.env.SILUETA === 'solo' ? donde.replace('window.toma = ({ junto, lugar, brasa, reparto = {}, ...q }) => {', (l) => `${l}\n  armado.e.traverse((o) => { if (o.material && o.material.color?.getHexString?.() !== 'ff00ff') o.layers.disableAll(); });`) : donde;
 // NEGRO=1: el contorno. Solo la montaña (de la cámara, lo que va de 172 a 275 metros), en negro sobre blanco.
 const negro = process.env.NEGRO ? queda.replace("  if (!q.capas) return lienzo.toDataURL('image/png');", (l) => `  { const { e, r, cam } = armado; e.traverse((o) => { if (o.isSkinnedMesh || o.isPoints || o.isSprite || o.isLine || (o.isMesh && o.material.transparent)) o.visible = false; }); e.fog = null; e.background = new T.Color('#ffffff'); e.overrideMaterial = new T.MeshBasicMaterial({ color: '#000000', side: T.DoubleSide }); cam.near = 172; cam.far = 275; cam.updateProjectionMatrix(); r.render(e, cam); }\n${l}`) : queda;
+// En una toma, `ve`: la vista o el paseo de la app desde donde se mira (cumbre, tu, letrero, teleferico, globo…) y `lleva`, cuántos segundos después de pedirla.
+const conVistas = negro.replace('  v.cuadro(q);\n', "  if (q.ve) { const dt = 1 / 15, n = Math.round((q.lleva ?? 6) / dt); v.cuadro({ ...q, dt: 0, ver: false }); v.ve(q.ve); for (let i = 1; i <= n; i++) v.cuadro({ ...q, t: q.t + i * dt, dt, ver: false, vuela: true }); v.cuadro({ ...q, t: q.t + n * dt, vuela: true }); } else v.cuadro(q);\n");
 const paso = join(valle, `.boceto-${process.pid}.mjs`);
-await writeFile(paso, negro);
+await writeFile(paso, conVistas);
 process.argv = [process.argv[0], paso, resolve(lista), resolve(carpeta)];
 try { await import(pathToFileURL(paso)); } finally { await rm(paso, { force: true }); }

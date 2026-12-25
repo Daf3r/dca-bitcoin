@@ -20,15 +20,17 @@ function sobrevesta(m, a, b, { bajo = 15 } = {}) {
   for (const g of [0, Math.PI]) for (const [d, h, c] of [[-0.72, 0, a], [0, 0.72, b]]) pano(m, g + d, g + h, () => 48.4, () => bajo, 1.3, g ? (c === a ? b : a) : c, 12, 9);
   for (const g of [0, Math.PI]) { for (const s of [-1, 1]) m.tubo(Array.from({ length: 9 }, (_, i) => enRopa(g + s * 0.72, mezcla(bajo, 48, i / 8), 1.4)), 0.7, ORO, { n: 6, tramos: 18 }); m.tubo(Array.from({ length: 17 }, (_, i) => enRopa(g + mezcla(-0.72, 0.72, i / 16), bajo, 1.4)), 0.7, ORO, { n: 6, tramos: 26 }); }
 }
+/** El cinturón: una banda pegada al cuerpo, con su hebilla. */
+function cintoR(m, color) { const l = [22.2, 22.6, 26.2, 26.6].map((y, i) => [anchoTorso(y) + (i % 3 ? 2.9 : 1.2), y]); m.torno(l, color, { sz: FONDO + 0.02, n: 36 }); const p = enRopa(0, 24.4, 1.3); m.bloque(5.4, 4.6, 1, ORO, { x: p[0], y: p[1], z: p[2], r: 0.5 }).bloque(2.8, 2.2, 1.2, color, { x: p[0], y: p[1], z: p[2] + 0.1, r: 0.3 }); }
 /** El cuello de puntas, con un cascabel en cada una. */
 function cuelloDePuntas(m, a, b, n = 10) { m.torno([[13, 45.6], [19.6, 45.2], [19.4, 48], [12, 52]], a, { sz: 0.95, n: 28 }); for (let i = 0; i < n; i++) { const g = ((i + 0.5) / n) * 2 * Math.PI, w = Math.PI / n; pano(m, g - w, g + w, () => 47.4, (q) => 47 - 9.5 * (1 - Math.abs(q - g) / w), 2.2, i % 2 ? b : a, 6, 3); const p = enRopa(g, 37.4, 3); m.esfera(1.7, ORO, { x: p[0], y: p[1], z: p[2], n: 9 }); } }
 Object.assign(VESTIR, {
   /** Quien cuida la puerta de abajo: sobrevesta, casco de ala y su vara con el farol. Vive solo en el reino. */
   guarda(m) {
     const B = { manga: ACERO, puno: '#7b8596' };
-    base(m, { orejas: 'ala', bigote: true, cejas: '#a9a2b4', pantalon: '#4a5168', bota: '#5a4030', brazos: [B, { ...B, codo: [28, 35, 7], agarra: { p: [33, 42, 18], eje: [0, 1, 0] }, dedos: [-1, 0, 0.2], palma: [0, 0, -1] }] }, () => { prenda(m, ACERO, 14); sobrevesta(m, RA, RV); correa(m, [[-3.05, 25], [-2, 24.6], [-1, 24.4], [0, 24.2], [1, 24.4], [2, 24.6], [3.05, 25]], 1.6, '#6b4028', 2); });
+    base(m, { orejas: 'ala', bigote: true, cejas: '#a9a2b4', pantalon: '#4a5168', bota: '#5a4030', brazos: [B, { ...B, codo: [28, 35, 7], agarra: { p: [33, 42, 18], eje: [0, 1, 0] }, dedos: [-1, 0, 0.2], palma: [0, 0, -1] }] }, () => { prenda(m, ACERO, 14); sobrevesta(m, RA, RV); cintoR(m, '#6b4028'); });
     bigote(m, '#cfc8d6', 1); m.hueso = CABEZA;
-    m.en({ y: 84.6, z: -1, rx: -0.07 }, () => { ala(m, ACERO, { r0: 24, r1: 41, sz: 0.94, grueso: 2, alza: (_a, v) => -v * 4.4 }); m.torno([[24.8, 0], [25.4, 2], [24.6, 9], [20, 15.6], [11, 19.4], [0, 20.4]], ACERO, { sz: 0.94, n: 34 }).torno([[25.4, 1], [26.4, 2], [26.2, 4.6], [25, 5.4]], ORO, { sz: 0.94, n: 34 }).esfera(2.4, ORO, { y: 21, n: 10 }); });
+    m.en({ y: 84.6, z: -1, rx: -0.07 }, () => { ala(m, ACERO, { r0: 24, r1: 33.5, sz: 0.94, grueso: 2, alza: (_a, v) => -v * 4.4 }); m.torno([[24.8, 0], [25.4, 2], [24.6, 9], [20, 15.6], [11, 19.4], [0, 20.4]], ACERO, { sz: 0.94, n: 34 }).torno([[25.4, 1], [26.4, 2], [26.2, 4.6], [25, 5.4]], ORO, { sz: 0.94, n: 34 }).esfera(2.4, ORO, { y: 21, n: 10 }); });
     m.hueso = SUELTO; m.cil(1.5, 1.5, 104, '#7a5236', { x: 33, y: 52, z: 18, n: 8 }).tubo([[33, 103, 18], [35, 109, 18], [41, 111, 18], [45, 107, 18], [45, 103, 18]], 1.1, '#3a2a2a', { n: 6, tramos: 14 });
     m.torno([[0, 12], [2, 11], [7.4, 6.4], [7.6, 5], [0, 5]], RAO, { x: 45, y: 91, z: 18, n: 8 }).cil(5, 5, 11, ['#ffb648', '#fff0b8'], { x: 45, y: 90.4, z: 18, n: 12 }).cil(6.6, 6, 2, '#3a2a2a', { x: 45, y: 84, z: 18, n: 8 });
   },

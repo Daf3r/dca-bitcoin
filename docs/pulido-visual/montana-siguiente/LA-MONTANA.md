@@ -514,12 +514,13 @@ Lo que se pierde en esos aparatos: el camino encendido hasta «Tú» y los adorn
 
 **Sin comprobar, y no se puede aquí**: los cuadros por segundo, el iPhone, la tele y verlo en movimiento más de unos segundos. El tiempo de armado está medido sin tarjeta gráfica: sirve para comparar, no para prometer.
 
-### Lo que queda por pulir
-Son siete detalles que señaló el lote 7. No frenan nada, y los hago en esta rama; lo que no alcance queda en esta lista.
-1. De noche las banderas se apagan a café: un brasero o un farol a su pie.
-2. Las puntas doradas detrás de la bandera: menos, más bajas o abiertas, para que quede sola contra el cielo.
-3. Al 75 %, la peña asomaba entre las hiladas del muro. **Hecho.**
-4. Quien guarda la puerta: el cinturón se separa del cuerpo y el ala del casco toca el palo del farol.
-5. El musgo de los muros, con borde, como lo demás tallado.
-6. Las matas junto a la muralla baja no parecen planta ni piedra.
-7. Al 30 %, el torreón bajo tapa medio cuerpo de «Tú».
+### Los siete detalles de pulido: hechos
+Los señaló el lote 7 y ya están en `montes/`, vistos en imagen: la luz de las banderas de noche (la de la cumbre, siempre, con su brasero; las de los campamentos, al llegar), las puntas doradas (cinco, bajas y abiertas a la derecha), la peña que asomaba en el muro, el cinturón y el casco de quien guarda la puerta, el musgo con borde, las piedras del pie sin pasto encima y el torreón bajo, 2.4 m más abajo.
+
+### Los paseos y las vistas: mirados uno por uno
+Con el reino puesto, la cumbre, «Tú», la cueva, el teleférico y el globo se ven bien sin tocar su código. **Tres arreglos** que el lote tiene que llevar:
+- **«Sentarse con los tres»** (`en-rueda.js`): los brincos con que le hacen sitio a quien sube van en metros del valle de hoy y los dejaban en el aire. Ahora salen de `rellanos.osos`.
+- **Los mojones** de la entrada del camino estaban a menos de un metro de donde despega el globo. Van a los lados del camino, en (−11.5, 93.9) y (−7.6, 97.4).
+- **Los vecinos de la montaña** faltaban un cuadro la primera vez que la cámara se acercaba: se arman a medio dibujo y hay que ponerlos en su sitio ahí mismo (`updateMatrixWorld`).
+
+Se repiten con `ve` y `lleva` en una toma de `bocetos.mjs`. Falta mirar la vista del letrero, que en el estudio no tiene letreros, y el paseo del gato, que no sale de la plaza.
