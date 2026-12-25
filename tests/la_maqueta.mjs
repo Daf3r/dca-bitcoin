@@ -88,7 +88,15 @@ async function enElAmbiente(b, url) {
   await p.keyboard.press('ArrowRight');
   assert.equal(await p.evaluate(() => document.documentElement.dataset.cielo), luz, 'la flecha no cambia la luz');
   if (CAPTURA) { await p.waitForTimeout(3500); await p.screenshot({ path: `${CAPTURA}/ambiente.png` }); }
+  assert.equal(await p.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.className), 'valle-3d', 'el ratón y el dedo llegan a la maqueta');
   await p.evaluate(() => document.getElementById('am-lugar').click());
+  await p.waitForFunction(() => !document.documentElement.hasAttribute('data-am-maqueta') && document.querySelector('.valle-3d:not([data-funde])'));
+  assert.equal(await p.getAttribute('#am-lugar', 'aria-label'), 'Ir a otro lugar');
+  // Desde el modo foto también se sale bien de ella.
+  await p.evaluate(() => { location.href = '/ambiente?lugar=maqueta'; });
+  await p.waitForFunction(() => document.documentElement.hasAttribute('data-am-maqueta') && document.querySelector('.valle-3d:not([data-funde])'));
+  await p.evaluate(() => document.getElementById('am-foto').click());
+  await p.click('#ac-lugares [data-k=laguna]');
   await p.waitForFunction(() => !document.documentElement.hasAttribute('data-am-maqueta') && document.querySelector('.valle-3d:not([data-funde])'));
   assert.equal(await p.getAttribute('#am-lugar', 'aria-label'), 'Ir a otro lugar');
   await cerrar();

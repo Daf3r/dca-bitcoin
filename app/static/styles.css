@@ -15056,10 +15056,10 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 }
 #d-recorrido button:focus-visible { outline: 3px solid #ffd58c; outline-offset: 2px; }
 @media (hover: hover) { .rv-barra button[aria-pressed="false"]:hover { background: #ffffff14; color: #fff; } }
-@media (max-width: 900px) { .rv-barra button { font-size: .8125rem; } } /* once lugares */
+@media (max-width: 900px) { .rv-barra button { font-size: min(.8125rem, 1.95vw); } } /* once lugares, también con la letra muy grande */
 /* En el teléfono, cada uno con su dibujo, y el nombre solo en el elegido, que se abre para que quepa con cualquier letra. (552) Como ya no caben todos con
    una zona de toque cómoda, la barra se desliza con el dedo y el elegido se trae solo a la vista. */
-@media (max-width: 680px), (max-height: 520px) and (max-width: 900px) {
+@media (max-width: 680px), (max-height: 520px) and (max-width: 1000px) {
   .rv-barra { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .rv-barra::-webkit-scrollbar { display: none; }
   .rv-barra button { flex: 1 0 var(--toque); }

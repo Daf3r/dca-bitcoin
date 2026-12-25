@@ -62,7 +62,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   /** Va a un lugar y se queda `segundos` en él, contados con el reloj del valle: en un aparato lento, la cámara también llega. `luego`: el letrero
    * espera a que esté llegando. */
   function ve(k, calma, segundos, luego = false) {
-    const mesa = [k, lugar].includes('maqueta') && k !== lugar;
+    const mesa = (k === 'maqueta') !== raiz.hasAttribute('data-am-maqueta');
     lugar = k;
     antes = [...antes.slice(-20), k];
     desde = valle.suena.t;
@@ -74,12 +74,15 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     if (luego) cartel.replaceChildren();
     else cuenta();
   }
+  function marcaMesa(/** @type {boolean} */ si) {
+    raiz.toggleAttribute('data-am-maqueta', si);
+    boton.title = si ? 'Volver al valle' : 'Ir a otro lugar';
+    boton.setAttribute('aria-label', boton.title);
+  }
   /** (622) A la maqueta no se vuela, y de ella tampoco: el lienzo se funde. Ahí da la vuelta sola, y si alguien la mueve, espera a que la suelte. */
   function alaMesa(k, calma) {
-    const si = k === 'maqueta', dicho = si ? 'Volver al valle' : 'Ir a otro lugar';
-    raiz.toggleAttribute('data-am-maqueta', si);
-    boton.title = dicho;
-    boton.setAttribute('aria-label', dicho);
+    const si = k === 'maqueta';
+    marcaMesa(si);
     fundido(lienzo, async () => {
       if (si) await valle.maqueta.prepara();
       if (!valle || lugar !== k) return;
@@ -196,7 +199,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
       empieza() { enFoto = true; clearTimeout(tSuelta); valle.pausa(pausado()); valle.congela(true); },
       acaba() { enFoto = false; valle.congela(false); valle.pasaElDia(null); valle.pausa(pausado()); ve(LUGARES[lugar] || ['plaza', 'escuela', 'arriba', 'playa'].includes(lugar) ? lugar : 'portada', 1.4, 60); alDia(true); if (quieto) dejaVer(); },
       luz: (h) => valle.pasaElDia(h),
-      ve: (k) => { lugar = k; valle.ve(k, 0.8); },
+      ve: (k) => { lugar = k; if (raiz.hasAttribute('data-am-maqueta')) { marcaMesa(false); fundido(lienzo, () => valle.ve(k, 0.01)); } else valle.ve(k, 0.8); },
       /** Se coge la cámara: desde aquí se mueve libre. */
       suelta: () => { if (!valle.libre) valle.suelta(); },
       gira: (...a) => valle.gira(...a),
