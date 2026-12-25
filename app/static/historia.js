@@ -491,9 +491,9 @@ export function visitarEstrella(dia) {
   // Al estrenar Historia ya se dibujó la selección en la primera pasada.
   if (datos === anterior) pintarObjeto(false, undefined, dia);
   centrarVista();
+  regresoMirador.focus({preventScroll:true});
   requestAnimationFrame(() => {
     if (visitaEstrella !== v) return;
-    regresoMirador.focus({preventScroll:true});
     let puesto = 0;
     const colocar = () => {
       const margen = $('minicab').offsetHeight + $('barra').offsetHeight + 14;
@@ -682,7 +682,9 @@ $('dh-ver').addEventListener('click', () => {
   origenMes.restaurar = verComprasEntre(s.desde, s.hasta);
   irAPestana('movimientos', {desplazar:false});
   const t = $('t-compras');
-  requestAnimationFrame(() => { t.scrollIntoView({ block: 'start', behavior: reducido() ? 'auto' : 'smooth' }); t.focus({ preventScroll: true }); });
+  // El foco va en el acto: un cuadro después, se lo quitaba a quien ya hubiera llegado a «Volver», y su tecla se perdía.
+  t.focus({ preventScroll: true });
+  requestAnimationFrame(() => t.scrollIntoView({ block: 'start', behavior: reducido() ? 'auto' : 'smooth' }));
 });
 $('dh-ant').addEventListener('click', () => moverSel(-1));
 $('dh-sig').addEventListener('click', () => moverSel(1));
@@ -1518,10 +1520,8 @@ $('db-filas').addEventListener('click', e => {
   origenMes.restaurar = verComprasEntre(desde, hasta);
   volverBosques.hidden = false;
   irAPestana('movimientos', {desplazar:false});
-  requestAnimationFrame(() => {
-    volverBosques.scrollIntoView({block:'center',behavior:'instant'});
-    volverBosques.focus({preventScroll:true});
-  });
+  volverBosques.focus({preventScroll:true});
+  requestAnimationFrame(() => volverBosques.scrollIntoView({block:'center',behavior:'instant'}));
 });
 volverBosques.addEventListener('click', () => {
   const o = origenMes;

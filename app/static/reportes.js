@@ -423,11 +423,8 @@ export function abrirPeriodo({desde,hasta}, mes, vuelve = null) {
   volverPeriodo.textContent = mes || vuelve ? '← Volver a Gráficos' : '← Volver a Constancia';
   volverPeriodo.hidden = false;
   irAPestana('movimientos',{desplazar:false});
-  requestAnimationFrame(()=>{
-    if (visitaPeriodo !== v) return;
-    volverPeriodo.scrollIntoView({block:'center',behavior:'instant'});
-    volverPeriodo.focus({preventScroll:true});
-  });
+  volverPeriodo.focus({preventScroll:true});
+  requestAnimationFrame(()=>{ if (visitaPeriodo === v) volverPeriodo.scrollIntoView({block:'center',behavior:'instant'}); });
 }
 document.addEventListener('libro:otro-periodo', terminarPeriodo);
 document.addEventListener('libro:pestana', e=>{
@@ -437,13 +434,17 @@ volverPeriodo.addEventListener('click',()=>{
   const v=terminarPeriodo();
   if (!v || v.usuario!==S.usuario || v.rol!==S.rol) return;
   irAPestana(v.mes||v.vuelve?'graficos':'resumen',{desplazar:false});
-  requestAnimationFrame(()=>{
+  const llega=()=>{
     const destino=v.vuelve ? $(v.vuelve) : v.mes ? $('anios').querySelector(`[data-periodo="${v.mes}"]`) ?? $('anios').querySelector('summary')
       : $('sem-abrir').hidden ? $('semanas') : $('sem-abrir');
     const anio=destino?.closest('details');
     if (anio) anio.open=true;
-    scrollTo({top:v.y,behavior:'instant'});
     destino?.focus({preventScroll:true});
+  };
+  llega();
+  requestAnimationFrame(()=>{
+    if (document.activeElement===document.body) llega(); // Gráficos puede terminar de pintarse en este cuadro
+    scrollTo({top:v.y,behavior:'instant'});
   });
 });
 $('const-estrella').addEventListener('click', () => {
