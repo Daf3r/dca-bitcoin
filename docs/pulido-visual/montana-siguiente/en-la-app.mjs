@@ -1,5 +1,5 @@
 // La app de verdad con otra montaña, sin tocarla: compila la escena con un vestido, la pone en lugar de valle-3d.js en un navegador y toma fotos.
-// `node en-la-app.mjs <vestido> <carpeta> [escenario]`. Dice cuánto pesa el código, cuánto tarda en salir y si el saldo toca la montaña.
+// `node en-la-app.mjs <vestido> <carpeta> [escenario]`; `HORAS=12,20` y `TAMANOS=1920x1080,390x844`, si no se quieren todas; `EFECTOS=esenciales`, para otro nivel. Dice cuánto pesa el código, cuánto tarda en salir y si el saldo toca la montaña.
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -24,15 +24,15 @@ await mkdir(sale, { recursive: true });
 const { servidor, pagina } = await import(pathToFileURL(join(raiz, 'tests/segunda_base.mjs'))), { chromium } = createRequire('/')('playwright');
 const s = await servidor(escenario, raiz), b = await chromium.launch({ executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium' });
 try {
-  for (const [an, al] of [[1920, 1080], [390, 844], [320, 640]]) {
-    const v = await pagina(b, s.url, { width: an, height: al, escala: an < 500 ? 2 : 1, hora: '12', dia: '2026-11-10', config: { tresd: '3d' } });
+  for (const hora of (process.env.HORAS ?? '12').split(',')) for (const [an, al] of (process.env.TAMANOS ?? '1920x1080,390x844,320x640').split(',').map((q) => q.split('x').map(Number))) {
+    const v = await pagina(b, s.url, { width: an, height: al, escala: an < 500 ? 2 : 1, hora, dia: '2026-11-10', config: { tresd: '3d', ...(process.env.EFECTOS ? { efectos: process.env.EFECTOS } : {}) } });
     await v.p.route('**/valle-3d.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: js }));
     await v.abrir('/?valle=3d');
     await v.p.waitForFunction(() => document.querySelector('canvas')?.isConnected && document.documentElement.innerHTML.includes('canvas'), null, { timeout: 60000 }).catch(() => console.log('sin lienzo'));
     await v.p.waitForTimeout(6000);
     // El nombre de la cuenta de prueba no hace falta en una foto.
     await v.p.evaluate(() => { const w = document.createTreeWalker(document.body, 4); for (let n = w.nextNode(); n; n = w.nextNode()) if (/Daf3r/.test(n.data)) n.data = n.data.replace(/Daf3r/g, 'Ejemplo'); });
-    await v.p.screenshot({ path: join(sale, `app-${an}.png`) });
+    await v.p.screenshot({ path: join(sale, `app-${an}${hora === '12' ? '' : `-${hora}`}${process.env.EFECTOS ? `-${process.env.EFECTOS}` : ''}.png`) });
     console.log(an, await v.p.evaluate(() => [...document.querySelectorAll('canvas')].map((c) => [c.id || c.className, c.width, c.height, getComputedStyle(c).opacity])));
     await v.cerrar().catch((e) => console.log('avisos', e.message.slice(0, 200)));
   }

@@ -7,7 +7,7 @@ function cocidoDe(k) {
   if (!COCIDO[k]) return null; const b = Uint8Array.from(atob(COCIDO[k]), (c) => c.charCodeAt(0)), [n, m, color, fino] = new Uint32Array(b.buffer.slice(0, 16)), P = [], N = [], C = [], I = []; let i = 16, a = 0;
   const lee = () => { let v = 0, s = 0, q; do { q = b[i++]; v += (q & 127) * 2 ** s; s += 7; } while (q & 128); return v % 2 ? -(v + 1) / 2 : v / 2; };
   for (let e = 0; e < 3; e++) { a = 0; for (let j = 0; j < n; j++) P[j * 3 + e] = (a += lee()) / fino; } for (let j = 0; j < n * 3; j++) N.push(((b[i++] << 24) >> 24) / 127);
-  if (color) for (let j = 0; j < n * 3; j++) C.push((b[i++] / 255) ** 2); a = 0; for (let j = 0; j < m; j++) I.push((a += lee())); return { P, N, C, I };
+  if (color) for (let j = 0; j < n * 3; j++) C.push((b[i++] / 255) ** 2); a = 0; for (let j = 0; j < m; j++) I.push((a += lee())); return { P, N, C, I, borde: color - 1 }; // los primeros `borde` llevan contorno
 }
 function cuaja(f, [x0, y0, z0, x1, y1, z1], h, flojo = 1.7) {
   const hecho = cocidoDe(0); if (hecho) return hecho;
@@ -47,7 +47,7 @@ function conRepisa(f, { medio = 1.75, alto = 5, grueso = 2.1, quieta = null } = 
       const ex = b.x - a.x, ez = b.z - a.z, t = tope(((x - a.x) * ex + (z - a.z) * ez) / (ex * ex + ez * ez || 1)), h = Math.hypot(x - a.x - ex * t, z - a.z - ez * t), v = y - (a.y + (b.y - a.y) * t) + 0.12;
       hueco = Math.min(hueco, Math.max(h - medio - 0.35, -v, v - alto)); repisa = Math.min(repisa, Math.max(h - medio + Math.max(0, -v) * 0.62, v, -v - grueso));
     }
-    for (const [o, r, a = 6] of quieta ?? []) { const h = Math.hypot((x - o.x) / 1.25, z - o.z), v = y - o.y; hueco = Math.min(hueco, Math.max(h - r, -v, v - a)); repisa = Math.min(repisa, Math.max(h - r + Math.max(0, -v) * 0.75, v, -v - r * 1.1)); }
+    for (const [o, r, a = 6, base = true] of quieta ?? []) { const h = Math.hypot((x - o.x) / 1.25, z - o.z), v = y - o.y; hueco = Math.min(hueco, Math.max(h - r, -v, v - a)); if (base) repisa = Math.min(repisa, Math.max(h - r + Math.max(0, -v) * 0.75, v, -v - r * 1.1)); }
     if (hueco < 8) d = -suma(-d, hueco, 0.5);
     return repisa < 8 ? suma(d, repisa, 0.7) : d;
   };
@@ -62,13 +62,17 @@ function mallaCon({ P, N, I }, dato, material, echa = []) {
 /** Cuántos metros de camino lleva «Tú» cuando va por esa altura: con eso se prende cada cosa de la montaña. */
 const alturasDe = (() => { let t = null; return (y) => { t ??= camino.map((c, i) => [c.p.y, largos[i]]).reduce((l, q) => (l.length && q[0] <= l.at(-1)[0] ? l : [...l, q]), []); let i = 0; while (i < t.length - 1 && t[i + 1][0] < y) i++; const a = t[i], b = t[Math.min(t.length - 1, i + 1)]; return mezcla(a[1], b[1], tope((y - a[0]) / (b[0] - a[0] || 1))); }; })();
 /** El camino cavado en la roca: losas que se encienden, su bordillo, y del lado de afuera una baranda de postes y cuerda. Desde `grada` de pendiente (unos 22°) son gradas de verdad: cada losa a nivel, con su contrahuella. */
-function andador(m, tr, { losa, borde, poste = '#6e4026', cuerda = '#ecd9a8', cada = 2.7, medio = 1.02, grada = 0.42, canto = 0.2, alza = 0.12 }) {
-  const az = semilla(29 + tr[0]), [a, b] = tr, L = largoDe(tr), n = Math.round(L / (m.detalle < 1 ? 1.08 : 0.72)), ej = (t) => camino[Math.min(b, Math.round(mezcla(a, b, t)))];
+function andador(m, tr, { losa, borde, poste = '#6e4026', cuerda = '#ecd9a8', cada = 2.7, medio = 1.02, grada = 0.42, canto = 0.2, alza = 0.12, juntas = null, salvo = null }) {
+  const az = semilla(29 + tr[0]), [a, b] = tr, L = largoDe(tr), n = Math.round(L / (juntas ? (m.detalle < 1 ? 1.5 : 1) : m.detalle < 1 ? 1.08 : 0.72)), ej = (t) => camino[Math.min(b, Math.round(mezcla(a, b, t)))];
   for (let i = 0; i <= n; i++) {
-    const t = i / n, q = ej(t), ry = Math.atan2(q.t.x, q.t.z), cu = sube(q, Math.round(mezcla(a, b, t))), [x, y, z] = enTramo(tr, t, 0, 0.14);
+    const t = i / n, q = ej(t), ry = Math.atan2(q.t.x, q.t.z), cu = sube(q, Math.round(mezcla(a, b, t))), [x, y, z] = enTramo(tr, t, 0, 0.14); if (salvo && Math.hypot(x - salvo[0], z - salvo[1]) < salvo[2]) continue;
     const es = Math.abs(cu) > grada, rx = es ? 0 : -Math.atan(cu), gira = (az() - 0.5) * 0.06, al = es ? 0.36 + Math.abs(cu) * 0.6 : 0.36;
-    m.hueso = LOSA(mezcla(largos[a], largos[b], t)); m.pon(piedra(medio * 2, Math.round(al * 10) / 10, es ? 0.78 : m.detalle < 1 ? 1 : 0.66, es ? 0.035 : 0.06, false, true), losa[Math.floor(az() * losa.length)], { x, y: y + alza - Math.round(al * 10) / 20, z, ry: ry + (es ? 0 : gira), rx });
-    m.hueso = 0; if (i % 2 === 0 || es) for (const l of [-1, 1]) { const [u, v, w] = enTramo(tr, t, (medio + 0.16) * l, canto); m.pon(piedra(0.34, 0.62, es ? 0.7 : m.detalle < 1 ? 2.1 : 1.4, 0.08, false, true), borde[(i + l + 6) % borde.length], { x: u, y: v, z: w, ry, rx }); }
+    m.hueso = LOSA(mezcla(largos[a], largos[b], t));
+    if (juntas && !es) { // Losas de verdad, trabadas: tres por hilera (dos en la versión ligera), pegadas, con la junta cambiada de una a otra, y debajo su cama.
+      const P = m.detalle < 1 ? (i % 2 ? [0, 0.42, 1] : [0, 0.6, 1]) : i % 2 ? [0, 0.3, 0.68, 1] : [0, 0.4, 0.72, 1], d = L / n; for (let k = 1; k < P.length; k++) { const u = medio * (P[k] + P[k - 1] - 1), w = 2 * medio * (P[k] - P[k - 1]); m.pon(piedra(Math.round((w - 0.05) * 100) / 100, 0.3, Math.round((d - 0.04) * 100) / 100, 0.04, false, true), losa[Math.floor(az() * losa.length)], { x: x + u * Math.cos(ry), y: y + alza - 0.15 + (az() - 0.5) * 0.03, z: z - u * Math.sin(ry), ry, rx }); }
+      m.hueso = 0; m.caja(medio * 2 + 0.1, 0.1, d * 1.3, juntas, { x, y: y + alza - 0.12, z, ry, rx });
+    } else m.pon(piedra(medio * 2, Math.round(al * 10) / 10, es ? 0.78 : m.detalle < 1 ? 1 : 0.66, es ? 0.035 : 0.06, false, true), losa[Math.floor(az() * losa.length)], { x, y: y + alza - Math.round(al * 10) / 20, z, ry: ry + (es ? 0 : gira), rx });
+    m.hueso = 0; if (juntas || i % 2 === 0 || es) for (const l of [-1, 1]) { const [u, v, w] = enTramo(tr, t, (medio + 0.16) * l, canto); m.pon(piedra(0.34, 0.62, juntas && !es ? Math.round(L / n * 97) / 100 : es ? 0.7 : m.detalle < 1 ? 2.1 : 1.4, 0.08, false, true), borde[(i + l + 6) % borde.length], { x: u, y: v, z: w, ry, rx }); }
   }
   if (!poste) return;
   // La baranda va por fuera: del lado que mira al valle.
@@ -82,15 +86,15 @@ function pinito(m, x, y, z, s, az, nieve = 0) {
   m.cil(0.12 * s, 0.17 * s, 1 * s, '#5b3b28', { x, y: y + 0.3 * s, z, n: 3, abierto: true });
   for (const [r, h, u] of [[1.05, 1.5, 1], [0.82, 1.35, 1.8], [0.55, 1.2, 2.6]]) m.pon(new T.ConeGeometry(r * s, h * s, 6, 1, true), T1, { x, y: y + u * s, z, ry: g + u });
 }
-/** La roca de caras grandes: `P`, el punto; `fn`, la cara de verdad. Da el color de la piedra. */
+/** La roca de caras grandes: `P`, el punto; `fn`, la cara de verdad. Da el color de la piedra. Los `+ .5` y `+ .37` sacan el corte de las caras verticales: justo ahí, el redondeo saltaba de un pixel a otro y las llenaba de puntitos. */
 const PENASCO = `/*LASCAS*/
 vec3 penasco(vec3 P, vec3 fn, vec3 hondo, vec3 medio, vec3 claro){
-  float an = floor(atan(fn.x, fn.z)*1.6 + .5)/1.6; vec2 tg = vec2(cos(an), -sin(an)); float uu = dot(P.xz, tg), ca = floor(an*3.2)*7.3 + floor(fn.y*1.4)*3.1, rota = smoothstep(.50, .64, ruido(P.xy*vec2(.10, .13) + 5.));
+  float an = floor(atan(fn.x, fn.z)*1.6 + .5)/1.6; vec2 tg = vec2(cos(an), -sin(an)); float uu = dot(P.xz, tg), ca = floor(an*3.2 + .5)*7.3 + floor(fn.y*1.4 + .37)*3.1, rota = smoothstep(.50, .64, ruido(P.xy*vec2(.10, .13) + 5.));
   vec3 g3 = lascas(vec2(uu*.19 + ca, P.y*.11 + ca)), g4 = lascas(vec2(uu*.66 - ca, P.y*.36 + 3.*ca));
   vec3 c = mix(hondo, medio, .35 + .65*g3.y); c = mix(c, mix(hondo, claro, g4.y), .18 + .40*rota);
   c *= .80 + .20*smoothstep(.0, .06, g3.z); c *= 1. - rota*.16*smoothstep(.09, .0, g4.z);
   return c*mix(vec3(.60,.66,.86), vec3(1.26,1.18,1.06), smoothstep(-.35, .8, fn.x*.62 + fn.z*.38 + fn.y*.2 + (azar1(vec2(ca, 3.)) - .5)*.25)); }`;
-const BULTO = `vec3 bulto(vec3 P, vec3 fn){ float an = floor(atan(fn.x, fn.z)*1.6 + .5)/1.6; vec2 tg = vec2(cos(an), -sin(an)); float uu = dot(P.xz, tg), ca = floor(an*3.2)*7.3 + floor(fn.y*1.4)*3.1; vec3 a = lascas(vec2(uu*.19 + ca, P.y*.11 + ca)), b = lascas(vec2(uu*.66 - ca, P.y*.36 + 3.*ca)); return vec3(tg.x, 0., tg.y)*((a.x - .5)*.9 + (b.x - .5)*.4) + vec3(0., (a.y - .5)*.6 + (b.y - .5)*.3, 0.); }`;
+const BULTO = `vec3 bulto(vec3 P, vec3 fn){ float an = floor(atan(fn.x, fn.z)*1.6 + .5)/1.6; vec2 tg = vec2(cos(an), -sin(an)); float uu = dot(P.xz, tg), ca = floor(an*3.2 + .5)*7.3 + floor(fn.y*1.4 + .37)*3.1; vec3 a = lascas(vec2(uu*.19 + ca, P.y*.11 + ca)), b = lascas(vec2(uu*.66 - ca, P.y*.36 + 3.*ca)); return vec3(tg.x, 0., tg.y)*((a.x - .5)*.9 + (b.x - .5)*.4) + vec3(0., (a.y - .5)*.6 + (b.y - .5)*.3, 0.); }`;
 /** El principio de todos los cuerpos: el punto, la cara de verdad y los ruidos. */
 const CARA_VIVA = `vec3 P = vMundo, fn = normalize(cross(dFdx(vMundo), dFdy(vMundo))); if (dot(fn, cameraPosition - vMundo) < 0.) fn = -fn; float hn = ruido(P.xz*.31 + P.y*.17), hf = ruido(P.xz*1.3 + P.y*.9);
   vec3 pasto = mix(vec3(.085,.250,.050), vec3(.270,.470,.090), ruido(P.xz*1.1)*.55 + ruido(P.zx*3.3)*.45);`;

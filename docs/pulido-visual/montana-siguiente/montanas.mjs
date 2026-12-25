@@ -449,6 +449,11 @@ export const rioBajo = cinta(`)],
   V['m-oso'] = PRIMERA('oso', { piedra: { losa: ['#cfd3d6', '#b9bfc5', '#e0e3e4'], grada: ['#c5cacf', '#b0b7be'], muro: ['#8f9aa3', '#a7b1b8', '#77838d', '#9aa5ad'], bordillo: ['#e6e9ea', '#cdd3d7'], canto: { tonos: ['#e6e9ea', '#cdd3d7', '#b4bcc3'], cubre: 0.6, alto: 0.24 }, fin: 3, mata: ['#4f9a48', '#77b356', '#3d8547'], hastaMata: 60 } });
   // El reino: en vez de la cabaña y la torre de troncos, su casa de guardia y su espadaña; y quienes viven ahí, de una pieza.
   V['m-reino'] = PRIMERA('reino', { observatorio: false, piedra: { losa: ['#d8cbb0', '#c7b897', '#e7dcc4'], grada: ['#d3c5a7', '#c2b290'], muro: ['#aba797', '#96968c', '#c2bba6', '#84867f'], bordillo: ['#f6edd8', '#e6d8b8'], canto: { tonos: ['#f6edd8', '#e2d3b2', '#cbbb98'], cubre: 0.6, alto: 0.24 }, fin: 3, mata: ['#4f9a48', '#77b356', '#3d8547'], hastaMata: 60 } });
+  // Lo que una puerta tapa no cuenta para el saldo: «Tú» lo cruza caminando y ningún saldo lo deja ahí.
+  V['m-reino']['terreno.js'].push((t) => cambia(t, 's = mezcla(p[k] + (k ? 4.5 : 1.5), p[k + 1], v - k);', 's = deVisto(mezcla(visto(p[k] + (k ? 4.5 : 1.5)), visto(p[k + 1]), v - k));').replace('export function enCamino(', `/** Los metros de camino a la vista hasta \`s\`, y al revés. */
+const visto = (s) => FORMA.ocultos.reduce((q, [a, b]) => q - Math.min(b - a, Math.max(0, s - a)), s), deVisto = (q) => FORMA.ocultos.reduce((s, [a, b]) => (s >= a ? s + b - a : s), q);
+export const OCULTOS = FORMA.ocultos;
+export function enCamino(`));
   // Las losas y los barandales no se repiten en el espejo del agua, como lo demás pequeño del valle; la peña y las murallas, sí.
   V['m-reino']['camino.js'].push([/malla\.castShadow = malla\.receiveShadow = true;\n  return \{ malla, vidrio, halos/, 'malla.castShadow = malla.receiveShadow = true; malla.layers.set(1);\n  return { malla, vidrio, halos']);
   V['m-reino']['camino.js'].push((t) => cambia(t, "import { SUYO } from './terreno.js';", "import { PARADAS, SUYO } from './terreno.js';\nimport { estatua, estatuaLigera, pielYLinea } from './osos.js';\nimport { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';"),
@@ -464,6 +469,8 @@ export const rioBajo = cinta(`)],
   for (const [x, z] of [[-11.4, 105.6], [-10.2, 101.6]]) mojon(m, v, hal, x, z);
   // El puesto de frutas, bancas y una bicicleta.`];
   const ESTACION = (t) => todosLos([["TEJA = '#1d7f80'", "TEJA = '#2c4796'"], ["'#1a7274' : '#23908f'", "'#27408a' : '#3a59aa'"], ["'#125a5e'", "'#1f3672'"], ["const C = '#c9553a'", "const C = '#6d7688'"], ["'#a8432e'", "'#565f70'"], ["ROJO = '#dd4a34'", "ROJO = '#35539f'"], ["ROJA = [ROJO, '#9d2f24']", "ROJA = [ROJO, '#e2ad45']"], ["AMARILLO = ['#f0b04a', '#b8742a']", "AMARILLO = ['#8a2f45', '#e2ad45']"]])(t);
+  // Las cifras: la del millón va en el muro, debajo de «Tú», que al costado no cabe a 390 ni a 320 («1,000 BTC»); la de la meta deja libre el asta.
+  V['m-reino']['montar.js'] = [...(V['m-reino']['montar.js'] ?? []), (t) => cambia(cambia(t, 'c1M: [rellanos.torre, -2.9, 4.3]', 'c1M: [rellanos.torre, 3.9, -2.5]'), 'cima: [rellanos.cumbre, -4.4, 5.4]', 'cima: [rellanos.cumbre, -5.8, 5]')];
   V['m-reino-a'] = { ...V['m-reino'], 'pueblo.js': [...(V['m-reino']['pueblo.js'] ?? []), (t) => `${todosLos([KIOSCO, LUCES])(t)}\n${DETALLES}`], 'teleferico.js': [...V['m-reino']['teleferico.js'], ESTACION] };
   const sinFuncion = (t, de, hasta) => entre(t, de, hasta, '');
   /** Dentro de lo que se pone un oso: cambia telas y piezas sin tocar sus manos ni sus gestos. */
