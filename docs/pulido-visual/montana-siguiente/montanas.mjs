@@ -18,7 +18,7 @@ const terreno = (forma, retoca = (q) => q) => (t) => {
   if (!c || camino[c.i].que) return h;
   const a = ANCHO * camino[c.i].a;
   return h > c.y ? mezcla(c.y - 0.12, h, paso(a * 1.05 + 0.5, a * 1.05 + 1.7, c.d)) : mezcla(c.y - 0.12, h, paso(a * 1.12, a * 1.12 + (FORMA.talud ?? 1.9), c.d));\n`);
-  t = entre(t, "rellano('cabana', 872", 'const conRellanos', `for (const [n, [x, z, r, orla, largo]] of Object.entries(FORMA.rellanos)) { const p = new T.Vector3(x, FORMA.piso?.[n] ?? conC(x, z), z); rellanos[n] = p; listaRellanos.push({ p, r, orla, largo }); }\n`);
+  t = entre(t, "rellano('cabana', 872", 'const conRellanos', `for (const [n, [x, z, r, orla, largo]] of Object.entries(FORMA.rellanos)) { const p = new T.Vector3(x, FORMA.piso?.[n] ?? conC(x, z), z); rellanos[n] = p; if (!FORMA.sueltos?.includes(n)) listaRellanos.push({ p, r, orla, largo }); }\n`);
   t = cambia(t, 'export const rioAlto = cinta(medio.slice(0, corte + 1), 0.9, 6, conC, 0.05);', 'void corte;\nexport const rioAlto = cintaPlanta(FORMA.rioAlto, 0.9, conC, { suave1: 5 });');
   t = cambia(t, 'export const rioBajo = cinta(medio.slice(sigue), 0.9, 7, conRellanos, 0.05);', 'void sigue;\nexport const rioBajo = cintaPlanta(FORMA.rioBajo, 0.9, conRellanos, { suave1: 5 });');
   t = cambia(t, '  for (const { p, r, orla, largo } of listaRellanos) for (const R of', `  // Los cantos de cada losa: el filo de arriba y el pie, con puntos seguidos para que la pared salga limpia.
@@ -216,23 +216,29 @@ const CONCHA = {
 `,
 };
 // El hielo de la ola: franjas que siguen su curva, una dentro de otra, con su línea blanca; grietas finas, nieve en lo plano y una luz que sube por dentro cada medio minuto.
-const FRANJAS = `float vuelta(float f){ float t = fract(uReloj/30.)*34. - 5.; return smoothstep(3.4, .0, abs(26. - t - f)); }
+const FRANJAS = `float vuelta(float f){ float t = fract(uReloj/30.)*40. - 7.; return smoothstep(4.2, .0, abs(26. - t - f)); }
 vec3 franjas(vec3 P, float f, float ny){
-  float w = f + (ruido(P.xz*.11 + P.y*.07) - .5)*.9 + (ruido(P.xy*.45) - .5)*.18, c = floor(w), q = fract(w), a = azar1(vec2(c, 5.));
-  vec3 h = a < .30 ? vec3(.10,.36,.62) : a < .56 ? vec3(.24,.56,.78) : a < .80 ? vec3(.46,.74,.88) : vec3(.05,.24,.48);
-  h = mix(h, h*1.35 + .03, smoothstep(.2, .95, q)*.6); h = mix(h, vec3(.86,.95,.99), smoothstep(.13, .07, q)); h = mix(h, vec3(.74,.89,.96), smoothstep(.05, .0, abs(q - .34))*step(.45, azar1(vec2(c, 9.)))*.8);
-  vec3 l = lascas(P.xy*vec2(.16,.13) + P.z*.09); h = mix(h, vec3(.90,.97,1.), smoothstep(.030, .008, l.z)*.62); h *= .93 + .14*l.x;
-  h = mix(h, vec3(.93,.96,.99), smoothstep(.70, .86, ny + (ruido(P.xz*.6) - .5)*.34));
+  float w = f + (ruido(P.xz*.11 + P.y*.07) - .5)*1.1 + (ruido(P.xy*.45) - .5)*.16, c = floor(w), q = fract(w), a = azar1(vec2(c, 5.)), an = ruido(vec2(c*3.1, (P.x + P.y)*.12));
+  vec3 h = a < .28 ? vec3(.10,.38,.62) : a < .54 ? vec3(.20,.56,.76) : a < .82 ? vec3(.42,.76,.87) : vec3(.05,.27,.50);
+  // Cada franja es una capa: honda de un lado, casi blanca del otro, con su línea de aire que se corta a ratos.
+  h = mix(h*.86, h*1.22 + vec3(.05,.08,.08), smoothstep(.0, .95, q)); h = mix(h, vec3(.84,.95,.985), smoothstep(.15*an + .02, .0, q)*.9);
+  h = mix(h, vec3(.70,.90,.96), smoothstep(.06, .0, abs(q - .30 - an*.3))*step(.5, azar1(vec2(c, 9.)))*smoothstep(.35, .6, an)*.7);
+  // Adentro: burbujas y velos de aire; por fuera, unas pocas grietas cortas.
+  float ve = ruido(vec2(w*2.2, (P.x + P.y)*.22)); h = mix(h, h*1.2 + .06, smoothstep(.56, .80, ve)*.7);
+  vec3 l = lascas(P.xy*vec2(.17,.14) + P.z*.09); h += vec3(.16,.17,.16)*smoothstep(.045, .010, l.z)*smoothstep(.56, .72, ruido(P.xy*.085 + P.z*.06)); h *= .95 + .10*l.x;
+  h = mix(h, vec3(.93,.96,.99), smoothstep(.86, 1.06, ny + (ruido(P.xz*.34) - .5)*.5)*.9);
   return h; }`;
 const LASCAS_DE = () => { const t = readFileSync(new URL('../../../valle3d/fuente/suelo.js', import.meta.url), 'utf8'), i = t.indexOf('vec3 lascas('); if (i < 0) throw new Error('no encuentro lascas'); return t.slice(i, t.indexOf('\n}', i) + 2); };
 const OLEAJE = {
   musgo: '0.',
   talla: '0.',
   cabeza: `uniform float uReloj;\n${FRANJAS}`,
-  donde: 'smoothstep(2.0, 2.6, P.y - 12. + (hn - .5)*1.6)*step(-46., P.z)*smoothstep(35., 32.5, P.z + (hn - .5)*3.)*smoothstep(-33., -24., P.x + (hn - .5)*8.)*step(P.x, 40.)',
-  color: `      float tz = P.z > -2. ? 1. - pow(clamp((P.z + 2.)/37., 0., 1.), 1.3) : 1.; float fr = (1. - tz)*25. + max(0., -2. - P.z)*.34 + ((P.x - 6.)/max(tz, .05))*-.028;
+  donde: 'smoothstep(3.4, 5., P.y - 12. + (hn - .5)*2.)*step(-46., P.z)*smoothstep(35., 32.5, P.z + (hn - .5)*3.)*smoothstep(-33., -24., P.x + (hn - .5)*8.)*step(P.x, 40.)',
+  color: `      float tz = P.z > -2. ? 1. - pow(clamp((P.z + 2.)/37., 0., 1.), 1.3) : 1.; float fr = (1. - tz)*25. + max(0., -2. - P.z)*.34 - ((P.x - 6.)/max(tz, .05))*.028;
       vec3 piedra = franjas(P, fr, 0.);
-      piedra = mix(piedra, vec3(.92,.955,.985), smoothstep(.60, .78, nm.y + (hn - .5)*.42 + (hf - .5)*.10));
+      // La nieve se acostó en vetas, a lo largo de la ola; abajo asoma más hielo que arriba.
+      float ve2 = ruido(vec2(fr*.62 + 3., (P.x + P.y)*.045)) + .30*(ruido(vec2(fr*1.9, (P.x + P.y)*.11)) - .5), ni = smoothstep(.40, .50, ve2 + clamp((P.y - 27.)*.0095, -.13, .26) + (hf - .5)*.09); ni = max(ni, smoothstep(4.6, 2.2, 4.7 + 26.6*tz - P.x + (hn - .5)*1.6));
+      piedra = mix(piedra, mix(vec3(.93,.96,.985), vec3(.77,.88,.955), smoothstep(.42, .0, fract(fr*.62 + .5*ruido(vec2(fr*.3, (P.x + P.y)*.06))))*(.35 + .65*hn)), ni); piedra = mix(piedra, vec3(.70,.85,.93), smoothstep(.0, .5, ni)*smoothstep(1., .5, ni)*.6);
 `,
 };
 // La de hoy, sin tocar su perfil: caras grandes con zonas rotas, y la nieve solo donde se puede posar.

@@ -156,11 +156,15 @@ Modeladas enteras y probadas en una copia de la app. **Dibujos**: los de la port
 | Los pinares | 267 | 4.60 M | 28 KB | 100 % · 100 % | Se lee |
 | El volcán de la laguna | 271 | 4.22 M | 30 KB | 88 % · 86 % (en el túnel no) | Se lee |
 | La tortuga dormida | 272 | 4.71 M | 30 KB | 100 % · 100 % | Se lee |
+| La ola congelada | 270 | 4.14 M | 28 KB | 100 % · 100 % | Se lee |
 
 **Cómo se mueve cada una.** Todo sale del reloj.
 
 - **Los pinares**: «Tú» pasa por los puentes colgantes a su paso de siempre, y las tablas se mecen un poco; las copas de los pinos van con el viento del día.
 - **El volcán**: la laguna rebosa por la mella y baja en hilos por cuatro terrazas de cal hasta el río; el reflejo del agua baila en la pared. «Tú» cruza por las lajas, entra al tubo de lava (se deja de ver 18 metros) y sale por el otro lado.
 - **La tortuga**: respira cada 9 segundos y abre un ojo cada 30, con un parpadeo; las dos cosas salen de la hora de verdad (`U.uReloj`, los segundos dentro de la hora), así que todos los aparatos la ven igual. De noche no lo abre: duerme. «Tú» sube por el caparazón, que no se mueve.
+- **La ola**: no se mueve, está helada; lo que se mueve es la luz que guarda, que cada 30 segundos la recorre del pie al labio (`vuelta` en `montanas.mjs`, con la hora de verdad). De noche se ve mucho; de día, apenas. «Tú» sube en zigzag por el lomo y, al final, está la plancha del barco.
+
+**Los tres no se tapan.** `medir-tu.mjs` avisa ahora si «Tú» se les cruza por delante: en la ola están en la frente de la cresta, a la derecha del barco, por donde el camino no pasa; en los pinares y la tortuga se corrieron un poco.
 
 **Qué hay que rehacer del mapa**, igual en todas: el camino (con sus paradas), las tres banderas, los 76 faroles, los letreros, el teleférico, el asiento de los tres y la maqueta. Está hecho en el boceto menos la maqueta, el globo y los paseos de la cámara. La del fondo es la que ya se subió: el mismo terreno de hoy a escala, con su camino prendido (`piezas/de-hoy.js`, 4 dibujos).
