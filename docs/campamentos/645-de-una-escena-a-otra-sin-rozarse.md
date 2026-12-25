@@ -39,6 +39,7 @@ La medida de los roces no veía esto: dos osos a dos metros no se tocan, pero de
 - **Se movió a la gente, no a la escena**: uno a tres pasos a un lado, en unas cuarenta. El cartero de la mejenga ya no está delante de la panadera; el que barre se fue al claro entre los dos puestos; el de la boda, al lado de la fuente.
 - **Los del desfile, al acabar,** se ponen uno al lado del otro y de cara a la plaza. Antes esperaban en fila india junto a la maceta.
 - **Las sombrillas de la lluvia** van un poco ladeadas, para que el palo no cruce la cara.
+- **Quien está en alto** (una escalera, un andamio) también cuenta: si le tapan lo que lo sostiene, parece subido en el hombro del de adelante. En los adornos de agosto pasaba con el cartero y el globero. La escalera es ahora una de tijera baja, con su tablita y los peldaños hacia la plaza; la de antes le atravesaba el cuerpo.
 - **El cartero de todos los días** se detiene donde no tapa al globero, y su vuelta pasa un poco más afuera.
 - **A propósito se tapan** las filas que pasan (el desfile, las palmas, los farolitos, la Calabiuza), la abuela que reparte de casa en casa, la que mece la hamaca y la panadera bajo el toldo de su puesto. Van apuntados en `APOSTA`, con su porqué. Quien baila da vueltas y no llega a los cinco segundos.
 - **No va en el CI**: necesita pintar cada escena y son unos 15 segundos por cada una. Se pasa a mano al mover a alguien, con el nombre de su escena.

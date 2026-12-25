@@ -2,7 +2,8 @@
 // desde donde la miran las hojas de contacto (`hojas.mjs`), que es como se revisa;
 // se pinta la profundidad de los osos, sus sombreros y sus cosas, y se cuenta cuánta cara de cada uno queda detrás de otro.
 //   node caras.mjs [--parte 1/3] [--desde 12] [--hasta 60] [--todo] [--datos salida.json] [--fotos carpeta] [escena …]     (sin nombres, todas)
-// Sale lo que pasa de un tercio durante más de cinco segundos seguidos. Los que dan la espalda no cuentan. Necesita Playwright (o PLAYWRIGHT).
+// Sale lo que pasa de un tercio durante más de cinco segundos seguidos. Los que dan la espalda no cuentan. De quien está en alto (una escalera, un andamio) mira también
+// lo que lo sostiene: si otro lo tapa, parece subido en su hombro. Con `--vistas`, una foto de cada cámara aunque no haya nada que decir. Necesita Playwright (o PLAYWRIGHT).
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -11,10 +12,10 @@ import { build } from 'esbuild';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
 const arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : arg.splice(i, 2)[1]; }, hay = (k) => { const i = arg.indexOf(k); return i >= 0 && Boolean(arg.splice(i, 1)); };
-const [parte, partes] = lee('--parte', '1/1').split('/').map(Number), DESDE = Number(lee('--desde', 12)), HASTA = Number(lee('--hasta', 60)), TODO = hay('--todo'), DATOS = lee('--datos', ''), FOTOS = lee('--fotos', ''), TERCIO = 1 / 3, SEGUIDO = 5;
+const [parte, partes] = lee('--parte', '1/1').split('/').map(Number), DESDE = Number(lee('--desde', 12)), HASTA = Number(lee('--hasta', 60)), TODO = hay('--todo'), VISTAS = hay('--vistas'), DATOS = lee('--datos', ''), FOTOS = lee('--fotos', ''), TERCIO = 1 / 3, SEGUIDO = 5;
 /** Los que se tapan a propósito: se abrazan, bailan pegados, van en fila o llevan a otro en brazos. */
 const TODOS = '*', APOSTA = { desfile: TODOS, palmas: TODOS, calabiuza: TODOS, farolitos: TODOS, /* pasan en fila por delante */ reparte: TODOS, /* la abuela rodea a cada vecino para darle lo suyo */ siesta: ['abuela'], /* mece la hamaca */ pupusas: ['panadera'] /* en el teléfono, desde arriba, la tapa el toldo de su puesto */ };
-const entrada = `import * as T from 'three'; import { montar } from './montar.js'; import { MOMENTO } from './momentos.js'; import { DIARIO } from './guiones.js';
+const entrada = `import * as T from 'three'; import { montar } from './montar.js'; import { MOMENTO } from './momentos.js'; import { DIARIO } from './guiones.js'; import { PISO } from './pueblo.js';
 globalThis.DE_CORRIDO = true;
 let v, a, t = 100;
 const DE = Object.fromEntries(Object.entries({ ...DIARIO, ...MOMENTO }).reverse().map(([turno, k]) => [k, turno]));
@@ -62,7 +63,9 @@ window.mira = (s) => {
   const sale = {}, G = [a.osos.grupo, globalThis.EL_MOM()?.grupo].filter(Boolean), quita = [];
   a.e.updateMatrixWorld(true);
   const cadena = new Set(G.flatMap((g) => { const l = []; for (let o = g; o; o = o.parent) l.push(o); return l; }));
-  const osos = a.osos.todos.filter((o) => o.obj.visible && !LEJOS.has(o.quien)).map((o) => { const m = o.huesos[2].matrixWorld; return { quien: o.quien, caras: CARA.map((c) => c.clone().applyMatrix4(m)), centro: new T.Vector3(0, 22, 1).applyMatrix4(m), frente: new T.Vector3(0, 0, 1).transformDirection(m), radio: 0.95 * new T.Vector3(30, 0, 0).applyMatrix4(m).distanceTo(new T.Vector3(0, 0, 0).applyMatrix4(m)) }; });
+  const osos = a.osos.todos.filter((o) => o.obj.visible && !LEJOS.has(o.quien)).map((o) => { const m = o.huesos[2].matrixWorld; return { quien: o.quien, caras: CARA.map((c) => c.clone().applyMatrix4(m)), centro: new T.Vector3(0, 22, 1).applyMatrix4(m), frente: new T.Vector3(0, 0, 1).transformDirection(m), pie: o.obj.position.clone(), radio: 0.95 * new T.Vector3(30, 0, 0).applyMatrix4(m).distanceTo(new T.Vector3(0, 0, 0).applyMatrix4(m)) }; });
+  // Lo que sostiene a quien está en alto: de sus pies al suelo, un paso de ancho. En la plaza el suelo es liso.
+  for (const x of [...osos]) if (LUGAR === 'plaza' && x.pie.z > 92 && x.pie.x < -14 && x.pie.y > PISO + 1.2) { const H = x.pie.y - PISO, l = []; for (let i = 1; i <= 6; i++) for (const k of [-0.45, 0, 0.45]) l.push(new T.Vector3(x.pie.x + k, PISO + (H * i) / 7, x.pie.z)); osos.push({ quien: 'debajo de ' + x.quien, de: x, caras: l, centro: l[9], radio: 0.4 }); }
   if (!osos.length) return { sale, donde: {}, sitios: [] };
   const oculta = (o) => { for (const h of o.children) if (h.visible && !G.includes(h)) { if (cadena.has(h)) oculta(h); else if (!h.isLight) { h.visible = false; quita.push(h); } } };
   oculta(a.e);
@@ -71,14 +74,14 @@ window.mira = (s) => {
   // Dos cámaras que caen en el mismo sitio tapan lo mismo: se miran una vez.
   const sitios = new Map();
   for (const an of [1920, 390]) for (const k of ['portada', LUGAR]) { globalThis.CON_AS(ASPECTO[an]); const { p } = globalThis.LA_VISTA(k), c = p.toArray().map((x) => x.toFixed(1)).join(' '); if (sitios.has(c)) sitios.get(c)[0] += ', ' + k + ' ' + an; else sitios.set(c, [k + ' ' + an, p.clone()]); }
-  if (LUGAR === 'plaza') sitios.set('cerca', ['cerca', deCerca(osos.map((o) => o.centro))]);
+  if (LUGAR === 'plaza') sitios.set('cerca', ['cerca', deCerca(osos.filter((o) => o.frente).map((o) => o.centro))]);
   for (const [k, p] of sitios.values()) {
-    encuadra(k, p, osos.map((o) => o.centro));
+    encuadra(k, p, osos.filter((o) => o.frente).map((o) => o.centro));
     r.setRenderTarget(RT); r.clear(); r.render(a.e, cam); r.readRenderTargetPixels(RT, 0, 0, AN, AL, pix);
     sale[k] = {};
     for (const x of osos) {
       const alla = w.copy(p).sub(x.centro).normalize();
-      if (x.frente.dot(alla) < 0.3) continue;
+      if (x.frente && x.frente.dot(alla) < 0.3) continue;
       let tapan = 0, n = 0; const quienes = {};
       for (const c of x.caras) {
         q.copy(c).project(cam);
@@ -90,7 +93,7 @@ window.mira = (s) => {
         tapan++;
         // ¿Quién? El oso más pegado a ese rayo de los que están delante.
         const rayo = new T.Ray(p.clone(), c.clone().sub(p).normalize());
-        let mejor = 1.9, quien = 'algo'; for (const y of osos) if (y !== x && y.centro.distanceTo(p) < x.centro.distanceTo(p)) { const e = rayo.distanceToPoint(y.centro) / (y.radio / 0.95); if (e < mejor) { mejor = e; quien = y.quien; } }
+        let mejor = 1.9, quien = 'algo'; for (const y of osos) if (y !== x && y.frente && y !== x.de && y.centro.distanceTo(p) < x.centro.distanceTo(p)) { const e = rayo.distanceToPoint(y.centro) / (y.radio / 0.95); if (e < mejor) { mejor = e; quien = y.quien; } }
         quienes[quien] = (quienes[quien] ?? 0) + 1;
       }
       if (n) sale[k][x.quien] = [tapan / n, Object.entries(quienes).sort((p, q) => q[1] - p[1])[0]?.[0] ?? ''];
@@ -98,7 +101,7 @@ window.mira = (s) => {
   }
   a.e.overrideMaterial = null; a.e.background = fondo; a.e.fog = niebla; r.setRenderTarget(antes); r.setClearColor(color, alfa); r.shadowMap.autoUpdate = sombra;
   for (const h of quita) h.visible = true;
-  return { sale, donde: Object.fromEntries(osos.map((o) => [o.quien, o.centro.toArray().map((x) => +x.toFixed(2))])), sitios: [...sitios.values()].map(([k, p]) => [k, p.toArray().map((x) => +x.toFixed(2))]) };
+  return { sale, donde: Object.fromEntries(osos.filter((o) => o.frente).map((o) => [o.quien, o.centro.toArray().map((x) => +x.toFixed(2))])), sitios: [...sitios.values()].map(([k, p]) => [k, p.toArray().map((x) => +x.toFixed(2))]) };
 };
 /** La plaza como se ve ahora desde una de las cámaras, acercada a los que están. */
 window.foto = (k) => {
@@ -148,6 +151,7 @@ try {
     if (junto.size) mal++;
     if (DATOS) datos[k] = { minuto, malos };
     if (FOTOS && malos.length) for (const v of new Set(malos.map((x) => x.vista.split(', ')[0]))) await writeFile(join(FOTOS, `${k}-${v.replace(' ', '-')}.jpg`), Buffer.from((await p.evaluate((x) => window.foto(x), v)).split(',')[1], 'base64'));
+    if (FOTOS && VISTAS) for (const { sitios } of [minuto.at(-1)]) for (const [v] of sitios) await writeFile(join(FOTOS, `${k}-${v.split(', ')[0].replace(' ', '-')}.jpg`), Buffer.from((await p.evaluate((x) => window.foto(x), v.split(', ')[0])).split(',')[1], 'base64'));
     console.log(`${junto.size ? '✗' : '✓'} ${k}`);
     for (const [c, xs] of junto) { const y = xs.sort((p, q) => q.largo - p.largo)[0]; console.log(`   ${c}: hasta ${Math.round(100 * Math.max(...xs.map((x) => x.peor)))} % de la cara, ${y.largo} s seguidos desde el ${y.cuando} · ${xs.map((x) => x.vista).join(', ')}`); }
   }

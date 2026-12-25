@@ -255,8 +255,8 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
       mueve: (t) => bota(t, [-37.4, 108.4], [-31.4, 108.6]),
     }),
     adorna: () => ({
-      estan: { cartero: [-28.0, 98.6, 2.6, (t) => ({ manos: [[V.brindis, V.senala, 0.5 + 0.5 * sin(t * 0.9)], V.senala], cielo: 0.7 }), { y: PISO + 1.6 }], panadera: [-34.4, 103.6, 0.2, barre], osezna: [-30.0, 101.6, 2.6, (t) => ({ manos: [V.caja, V.caja], cielo: 0.6, mece: 0.4 * sin(t * 1.3) })] },
-      saca: () => [adorna('agosto'), pieza('escalera', () => escalera(4.2), -28.0, PISO, 98.0, 3.1)],
+      estan: { cartero: [-30.8, 98.6, 2.6, (t) => ({ manos: [[V.brindis, V.senala, 0.5 + 0.5 * sin(t * 0.9)], V.senala], cielo: 0.7 }), { y: PISO + 1.6 }], panadera: [-34.6, 100.8, 0.2, barre], osezna: [-28.2, 102.4, 2.6, (t) => ({ manos: [V.caja, V.caja], cielo: 0.6, mece: 0.4 * sin(t * 1.3) })] },
+      saca: () => [adorna('agosto'), pieza('escalera', () => escalera(1.6), -30.8, PISO, 98.6, -0.1)],
       lleva: () => [lleva('panadera', 'escoba', 1, EN_MANO.escoba, V.escobaA), lleva('osezna', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja)],
     }),
     elotes: () => ({
