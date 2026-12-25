@@ -27,6 +27,9 @@ const DOCK = window.matchMedia('(max-width: 1099px)');
 /** (439) En el monitor también va abajo, salvo en una ventana muy baja. */
 const ISLA = window.matchMedia('(min-width: 1100px) and (min-height: 560px)');
 export const enDock = () => porPestanas && (DOCK.matches || ISLA.matches);
+/** (563) Con el valle en 3D, cuánto de la escena queda a la vista al llegar a una pestaña, y a quién avisar de que se va para allá. Lo pone
+ * `lugares-pestana.js`, que llega con el valle; sin él, nada. */
+export const asoma = { alto: () => 0, va: () => {} };
 
 /**
  * (Campamento 62 · 304) En escritorio, por pestañas, «Anotar compra» va al final de la barra (`#barra`, después de `<nav>`: el orden de
@@ -260,7 +263,8 @@ function subirAlInicio() {
   // mini-cabecera), también si se estaba arriba del todo (si no, tocar «Gráficos» no cambiaría nada a la vista).
   if (enDock()) {
     if (ISLA.matches && actual === 'resumen' && arriba > 0) return; // desde el valle, el Resumen ya es lo que se ve
-    const destino = Math.max(0, Math.round(window.scrollY + arriba - altoCabecera()));
+    const destino = Math.max(0, Math.round(window.scrollY + arriba - altoCabecera() - asoma.alto()));
+    asoma.va();
     if (Math.abs(destino - window.scrollY) > 2) window.scrollTo({ top: destino, behavior: reducido() ? 'auto' : 'smooth' });
     return;
   }
@@ -275,7 +279,7 @@ export function verHistoria() {
   if (porPestanas) {
     irAPestana('historia', { desplazar: false });
     const arriba = $('principal').getBoundingClientRect().top;
-    window.scrollTo({ top: Math.max(0, window.scrollY + arriba - (enDock() ? altoCabecera() : 0)), behavior: reducido() ? 'auto' : 'smooth' }); // en el dock, bajo la mini-cabecera
+    window.scrollTo({ top: Math.max(0, window.scrollY + arriba - (enDock() ? altoCabecera() + asoma.alto() : 0)), behavior: reducido() ? 'auto' : 'smooth' }); // en el dock, bajo la mini-cabecera
   } else {
     historiaPedida = true;
     $('historia').hidden = false;

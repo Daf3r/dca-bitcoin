@@ -33,7 +33,8 @@ async function laCueva(b, url) {
   await abrir('/?valle=3d');
   await p.waitForFunction(() => document.documentElement.hasAttribute('data-tresd'));
   const hechos = 2; // el libro de prueba «anio» tiene 1.2 millones de sats: van 100k y 1M
-  // La cascada está a la derecha de la montaña: se busca tocando, como lo haría una persona.
+  // La cascada está a la derecha de la montaña: se busca tocando, como lo haría una persona. Delante pasa el teleférico, que también abre el recorrido (561): aquí no.
+  await p.evaluate(() => document.addEventListener('libro:teleferico', (e) => e.stopImmediatePropagation(), { capture: true }));
   await p.waitForFunction(() => {
     const c = document.querySelector('.escena > canvas.valle-3d'), q = c?.getBoundingClientRect();
     for (let y = 0.4; q && y < 0.8 && !document.querySelector('#d-recorrido[open]'); y += 0.02) for (let x = 0.6; x < 0.85; x += 0.02) c.dispatchEvent(new MouseEvent('click', { clientX: q.left + x * q.width, clientY: q.top + y * q.height, bubbles: true }));

@@ -13,7 +13,7 @@ const { sin, cos, PI, floor, atan2, max } = Math, NADA = () => new T.Group();
 const ciclo = (t, c) => t - floor(t / c) * c, entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u));
 const [ROSA, ROJO, ORO, BLANCO, NARANJA, MORADO, CREMA] = ['#f2529c', '#e2382f', '#ffc632', '#ffffff', '#ff8a2a', '#9b5bd6', '#fff1c4'], HOJA = '#4f9a3f', TALLO = '#7aa246';
 /** Desde dónde se mira: un poco más a la derecha, para que se vea el arco al pie del sendero. */
-export const MIRADOR_PALMAS = { p: [-35, 8.4, 136], o: [-35.2, 5.6, 100], fov: 36 };
+export const MIRADOR_PALMAS = { p: [-35, 8.4, 136], o: [-35.2, 5.6, 100], fov: 36, ancho: 39 };
 
 // ── El camino: de la puerta de la iglesia, entre el quiosco y la fuente, al pie de la montaña; y la vuelta por delante ──
 const RUTA = new T.CatmullRomCurve3([[-46, 100], [-41.5, 100.3], [-36, 101.2], [-30, 101.5], [-24.8, 102], [-21.4, 103.6], [-21, 106.2], [-23.6, 108], [-29, 108.4], [-36, 108.5], [-43, 108.8], [-47.6, 108.2], [-50.3, 105.8], [-50.9, 102.8], [-49.3, 100.4]].map(([x, z]) => new T.Vector3(x, 0, z)), true, 'centripetal');
