@@ -2,6 +2,9 @@
 const { cuerpo, I, H, CUERDAS, CAIDAS, ARROYO, SUELTAS, RACIMOS, MASTIL, PROA, BAUPRES, MOLINO, CASA } = SUYO, NAVE = I[2], EJE = [MOLINO[0], MOLINO[2] + MOLINO[3], MOLINO[1] + 2.15], POPA = { x: -2.1, y: 40.3, z: -9.2 };
 const CREMA = ['#f3e3c3', '#e6d0a6', '#fbf0d8'], SOGA = '#e9c98b', SOGAS = '#c99a55', CORAL = '#e2735a', TURQ = '#3fa9a5', SOL = '#f7c65b', LILA = '#a88be0', ROBLE = '#7a4a32';
 const llega = (y) => alturasDe(y);
+U.uCalla ??= { value: 0 }; U.uGala ??= { value: 0 }; U.uPaseo ??= { value: 0 }; // las fiestas (cielo-a-fiestas.js): día callado, a toda gala y el bote de paseo
+/** Cada franja de vela lleva su seña, un azul que no se nota: así una fiesta le cambia la tela sin rehacerla. */
+const senas = (l) => l.map((c, i) => `#${(parseInt(c.slice(1), 16) + i + 1).toString(16).padStart(6, '0')}`);
 /** Un árbol de copa en nube: tronco y tres bolas. */
 function copa(m, x, y, z, s, c, az) { m.cil(0.2 * s, 0.13 * s, 1.9 * s, '#7b5140', { x, y: y + 0.8 * s, z, n: 5, abierto: true }); for (const [u, v, w, r, q] of [[0, 2.45, 0, 1.2, 1], [0.74, 1.9, 0.24, 0.86, 0]]) m.pon(new T.IcosahedronGeometry(r * s, q), c, { x: x + u * s, y: y + v * s, z: z + w * s, ry: az() * 6 }); }
 
@@ -59,10 +62,10 @@ function telas() {
   const partes = [], junto = (f, d) => { const m = new Modelo(); f(m); partes.push([m.geometria(), d]); }, [mx, mz, my, mt] = MASTIL;
   // Una vela: cuatro esquinas (abajo al mástil, abajo afuera, arriba afuera, arriba al mástil), con su panza hacia quien mira y las franjas a lo ancho.
   const vela = (E, panza, tonos, fase, nx = 10, ny = 14) => { const g = new T.PlaneGeometry(1, 1, nx, ny), p = g.attributes.position, v = E.map((a) => new T.Vector3(...a)), C = []; for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, w = p.getY(i) + 0.5, a = v[0].clone().lerp(v[1], u), b = v[3].clone().lerp(v[2], u), q = a.lerp(b, w); q.z += panza * Math.sin(Math.PI * Math.min(1, u * 0.92 + 0.04)) * Math.sin(Math.PI * (w * 0.86 + 0.08)); q.y -= Math.sin(Math.PI * u) * 0.5 * (1 - w); p.setXYZ(i, q.x, q.y, q.z); C.push(w); } g.computeVertexNormals(); const n = g.toNonIndexed(), W = []; for (const i of g.index.array) W.push(C[i]); const f = new Float32Array(W.length * 3); for (let i = 0; i < W.length; i += 3) { const c = new T.Color(tonos[Math.min(tonos.length - 1, Math.floor(((Math.min(W[i], W[i + 1], W[i + 2]) + Math.max(W[i], W[i + 1], W[i + 2])) / 2) * tonos.length))]); for (let k = 0; k < 3; k++) f.set([c.r, c.g, c.b], (i + k) * 3); } { const de = Math.min(...E.map((a) => a[1])), a = Math.max(...E.map((q) => q[1])); junto((m) => m.pon(n, f), (x, y) => [0, 0.16, fase, 1 - (y - de) / (a - de)]); } };
-  vela([[mx - 0.5, my + 4.2, mz + 0.1], [mx - 14.4, my + 5, mz + 1.6], [mx - 10.4, my + 14.6, mz + 1], [mx - 0.5, my + 13.6, mz + 0.1]], 1.7, [CORAL, '#fff1da', CORAL, '#fff1da', CORAL, '#fff1da', CORAL], 0.3);
+  vela([[mx - 0.5, my + 4.2, mz + 0.1], [mx - 14.4, my + 5, mz + 1.6], [mx - 10.4, my + 14.6, mz + 1], [mx - 0.5, my + 13.6, mz + 0.1]], 1.7, senas([CORAL, '#fff1da', CORAL, '#fff1da', CORAL, '#fff1da', CORAL]), 0.3);
   const enEstay = (t) => [mezcla(mx, BAUPRES[0], t), mezcla(mt - 1.4, BAUPRES[2], t), mezcla(mz, BAUPRES[1], t)];
-  { const a = enEstay(0.1), b = enEstay(0.84); vela([[mx + 12.6, my + 3, mz + 3.4], b, [b[0] - 0.3, b[1] + 0.3, b[2]], a], 2, [SOL, SOL, '#ffedbd', SOL, SOL, SOL, SOL], 1.4); }
-  { const a = [mx + 0.9, mt - 3.4, mz - 0.6]; vela([[mx + 2, my + 3.6, mz - 0.4], [mx + 15.6, my + 4.4, mz - 0.8], [mx + 15.3, my + 4.7, mz - 0.8], a], 1.4, [TURQ, TURQ, '#a6e0d8', TURQ, TURQ, TURQ, TURQ], 2.6, 9, 12); }
+  { const a = enEstay(0.1), b = enEstay(0.84); vela([[mx + 12.6, my + 3, mz + 3.4], b, [b[0] - 0.3, b[1] + 0.3, b[2]], a], 2, senas([SOL, SOL, '#ffedbd', SOL, SOL, SOL, SOL]), 1.4); }
+  { const a = [mx + 0.9, mt - 3.4, mz - 0.6]; vela([[mx + 2, my + 3.6, mz - 0.4], [mx + 15.6, my + 4.4, mz - 0.8], [mx + 15.3, my + 4.7, mz - 0.8], a], 1.4, senas([TURQ, TURQ, '#a6e0d8', TURQ, TURQ, TURQ, TURQ]), 2.6, 9, 12); }
   // Los banderines: del tope a la popa y por la borda.
   const tiraDe = (a, b, cae, n, tonos, s = 0.8) => junto((m) => { for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = mezcla(a[0], b[0], t), y = mezcla(a[1], b[1], t) - cae * 4 * t * (1 - t), z = mezcla(a[2], b[2], t), f = new T.Shape([new T.Vector2(-0.42 * s, 0), new T.Vector2(0.42 * s, 0), new T.Vector2(0, -1.15 * s)]); m.pon(new T.ShapeGeometry(f), tonos[i % tonos.length], { x, y, z, rz: Math.atan2(b[1] - a[1], Math.hypot(b[0] - a[0], b[2] - a[2])) * Math.sign(b[0] - a[0] || 1) * 0.6 }); } }, (x, y) => [0, 0.1, x, 0.3]);
   tiraDe([mx - 11, my + 14.9, mz + 1.1], [MOLINO[0] + 0.4, EJE[1] + 3.3, MOLINO[1]], 0.7, 9, [SOL, TURQ, '#f59a86', LILA], 0.9);
@@ -74,14 +77,16 @@ function telas() {
   for (const [p, q, c, d, f] of COMETAS) junto((m) => { const A = new T.Shape([[0, 1.5], [0.95, 0.3], [0, -1.5], [-0.95, 0.3]].map(([a, b]) => new T.Vector2(a, b))); m.en({ x: q[0], y: q[1], z: q[2], rz: 0.32, rx: -0.25, s: 1.15 }, () => { m.pon(new T.ShapeGeometry(A), c).caja(1.9, 0.07, 0.05, ROBLE, { y: 0.3, z: 0.03 }).caja(0.07, 3, 0.05, ROBLE, { z: 0.03 }); for (let i = 0; i < 4; i++) m.caja(0.42, 0.2, 0.03, i % 2 ? c : d, { x: 0.1 + i * 0.36, y: -1.95 - i * 0.42, rz: -0.6 + i * 0.4 }); });
       m.tubo(Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [mezcla(p[0], q[0], t), mezcla(p[1], q[1], t) - 4 * t * (1 - t) * 1.3, mezcla(p[2], q[2], t)]; }), 0.035, '#f3e3c3', { n: 4, tramos: 16, tapas: false }); }, (x, y) => [2, tope((y - p[1]) / (q[1] - p[1])), f, y]);
   const [hx, hy] = EJE, o = mallaCon({ P: [], N: [], I: [] }, () => [0, 0, 0, 0], mate({ side: T.DoubleSide }, {
-    cabezaV: 'attribute vec4 dato; varying float vTela, vPie; uniform float uReloj;', cabeza: 'varying float vTela, vPie;',
-    vertice: `vTela = 1.; vPie = dato.x < .5 ? clamp(dato.w, 0., 1.) : .2; if (dato.x < .5) { float w = sin(uReloj*1.7 + dato.z + position.x*.55 + position.y*.4)*.6 + sin(uReloj*2.9 + dato.z*2. + position.y*.9)*.4; transformed += normal*w*dato.y; }
-      else if (dato.x < 1.5) { float g = -uReloj*.42; vec2 e = position.xy - vec2(${hx.toFixed(2)}, ${hy.toFixed(2)}); transformed.xy = vec2(${hx.toFixed(2)}, ${hy.toFixed(2)}) + vec2(e.x*cos(g) - e.y*sin(g), e.x*sin(g) + e.y*cos(g)); }
-      else { transformed.x += dato.y*(sin(uReloj*.7 + dato.z)*1.1 + sin(uReloj*1.9 + dato.z)*.25); transformed.y += dato.y*sin(uReloj*.9 + dato.z*1.7)*.6; }`,
+    cabezaV: 'attribute vec4 dato; varying float vTela, vPie; uniform float uReloj, uCalla;', cabeza: 'varying float vTela, vPie; uniform float uGala, uCalla, uReloj;',
+    vertice: `vTela = 1.; vPie = dato.x < .5 ? clamp(dato.w, 0., 1.) : .2; if (dato.x < .5) { float w = sin(uReloj*1.7 + dato.z + position.x*.55 + position.y*.4)*.6 + sin(uReloj*2.9 + dato.z*2. + position.y*.9)*.4; transformed += normal*w*dato.y*(1. - .7*uCalla); }
+      else if (dato.x < 1.5) { float g = -uReloj*.42*(1. - uCalla); vec2 e = position.xy - vec2(${hx.toFixed(2)}, ${hy.toFixed(2)}); transformed.xy = vec2(${hx.toFixed(2)}, ${hy.toFixed(2)}) + vec2(e.x*cos(g) - e.y*sin(g), e.x*sin(g) + e.y*cos(g)); }
+      else { transformed.x += dato.y*(sin(uReloj*.7 + dato.z)*1.1 + sin(uReloj*1.9 + dato.z)*.25); transformed.y += dato.y*sin(uReloj*.9 + dato.z*1.7)*.6; transformed.y -= uCalla*300.; }`,
     // La luz pasa por la tela.
-    brillo: 'if (vTela > .5) outgoingLight = mix(outgoingLight, diffuseColor.rgb*mix(1.02, .30, uNoche), .62); outgoingLight += diffuseColor.rgb*vec3(1., .66, .36)*uFaroles*uNoche*mix(.20, 1.15, vPie*vPie);',
-  }), partes); o.castShadow = true; return o;
+    brillo: 'if (vTela > .5) outgoingLight = mix(outgoingLight, diffuseColor.rgb*mix(1.02, .30, uNoche), .62); outgoingLight += diffuseColor.rgb*vec3(1., .66, .36)*uFaroles*uNoche*mix(mix(.20, .62 + .08*sin(uReloj*.8), uGala), 1.15, vPie*vPie)*(1. - .35*uCalla);',
+  }), partes); o.castShadow = true; ANCLAS.telas = o; return o;
 }
+/** De dónde se cuelgan las fiestas. */
+export const ANCLAS = { tramosDe, enTramo, largoDe, telas: null, EJE, POPA, get frente() { return frente; }, get sobreNave() { return sobreNave; }, get CASERIO() { return CASERIO; } };
 const TENDEDEROS = [[[41.8, 43.6, 2.4], [47.2, 43, 1.8]]], COMETAS = [[[54.4, 42.6, -4.2], [57.4, 56.4, -9], '#f59a86', SOL, 0.4], [[-14.6, 27.3, 14.2], [-11.2, 34, 9.4], TURQ, '#fff1da', 2.1]];
 /** Una casita de aquí arriba: redonda de esquinas, techo de barco volcado y chimenea chata. */
 function casita(m, v, x, y, z, ry, s, pared, techo, puerta = '#2f8f97') {

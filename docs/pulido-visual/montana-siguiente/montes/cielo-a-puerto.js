@@ -94,7 +94,8 @@ function carga(m, x, z) {
 }
 const PORTALES = [];
 /** La torre de amarre, al lado del andén: se sube por dentro y arriba espera el barco. */
-const TORRE = { x: -57.2, z: 41.4, y: 12.5 }, BARCO = { x: -49.2, y: 12.8, z: 41.8, s: 0.9 }, BOTE = { x: -31.6, y: 12.6, z: 57.6, palo: [-34.6, 59.4, 8.4] };
+export const LONAS = { puerto: null };
+export const TORRE = { x: -57.2, z: 41.4, y: 12.5 }, BARCO = { x: -49.2, y: 12.8, z: 41.8, s: 0.9 }, BOTE = { x: -31.6, y: 12.6, z: 57.6, palo: [-34.6, 59.4, 8.4] };
 const FANALES = [[4.1, 1.45], [-3.9, 2.35]]; // a proa y a popa, en medidas del barco
 function torreDeAmarre(m, v, hal) {
   const { x, z, y: Y } = TORRE, y0 = altura(x, z) - 0.6, H = Y - y0; m.en({ x, y: y0, z }, () => v.en({ x, y: y0, z }, () => {
@@ -121,7 +122,7 @@ function aire() {
     // La camareta de popa, el timón y el farol de proa.
     m.bloque(2.1, 1.15, 1.9, LONA, { x: -2.6, y: 0.58, r: 0.06 }).bloque(2.2, 0.2, 2, TURQ, { x: -2.6, y: 0.12, r: 0.04 }).cil(1.12, 1.12, 2.3, TURQ, { x: -2.6, y: 1.05, rz: Math.PI / 2, sx: 0.42, n: 12 }); for (const k of [-0.5, 0.5]) m.pon(new T.TorusGeometry(0.22, 0.06, 5, 12), LATON, { x: -2.6 + k, y: 0.66, z: 0.97 }).cil(0.2, 0.2, 0.05, '#ffe2a0', { x: -2.6 + k, y: 0.66, z: 0.96, rx: Math.PI / 2, n: 10 });
     m.pon(new T.TorusGeometry(0.36, 0.05, 5, 14).rotateY(Math.PI / 2), ROBLE, { x: -1, y: 0.85 }).cil(0.08, 0.08, 0.8, ROBLE, { x: -1, y: 0.4, n: 6 }).cil(0.1, 0.05, 2, ROBLE, { x: 5.6, y: 0.36, rz: -1.3, n: 6 });
-    globoLargo(m, 2.55, 6.6, [TURQ, LONA, TURQ, LONA, TURQ, SOL], 5.7);
+    globoLargo(m, 2.55, 6.6, [TURQ, LONA, TURQ, LONA, TURQ, SOL].map((c, i) => `#${(parseInt(c.slice(1), 16) + 21 + i).toString(16).padStart(6, '0')}`), 5.7); // con su seña: en las fiestas cambian (cielo-a-fiestas.js)
     for (const t of [-0.52, -0.05, 0.46]) m.pon(new T.TorusGeometry(2.58 * [0.88, 1, 0.92][Math.round((t + 0.52) * 2)], 0.06, 4, 20).rotateY(Math.PI / 2), SOGA, { x: t * 6.6, y: 5.7 });
     for (const [a, b] of [[-3.6, -3.4], [-1.2, -0.35], [1.2, -0.35], [3.4, 3.05]]) for (const s of [-1, 1]) m.tubo([[a, 0.5, s * 1.45], [b, 4.4, s * 2.1]], 0.05, SOGA, { n: 4, tramos: 1, tapas: false });
     for (const g of [0, 1, -1]) m.en({ x: -5.2, y: 5.7, rx: g * 1.9 }, () => m.placa(new T.Shape([[0.9, 1.1], [-0.3, 2.7], [-1.7, 2.7], [-1.4, 0.4], [-0.6, 0.3]].map(([a, b]) => new T.Vector2(a, b))), 0.12, CORAL, { z: -0.06, bisel: 0.02 }));
@@ -143,9 +144,9 @@ function aire() {
   // La manga de viento de la torre y los gallardetes de los palos.
   junto((m) => m.en({ x: MANGA[0], y: MANGA[1], z: MANGA[2] }, () => { for (let i = 0; i < 5; i++) { const r = (k) => mezcla(0.46, 0.2, k / 5); m.pon(new T.CylinderGeometry(r(i), r(i + 1), 0.48, 10, 1, true).rotateZ(Math.PI / 2), i % 2 ? LONA : CORAL, { x: 0.42 + i * 0.46, y: -0.05 * i * i }); } }), (x) => [0, 0.09 * Math.max(0, x - MANGA[0] - 0.4), 0.4, 0.15]);
   for (const [x, y, z, c, l] of GALLARDETES) junto((m) => m.pon(new T.PlaneGeometry(l, 0.62, 8, 1).translate(l / 2, 0, 0), c, { x: x + 0.14, y: y - 0.35, z }), (q) => [2, (q - x) / l, x, 0.2]);
-  const p = new T.Mesh(mergeGeometries(partes), mate({ side: T.DoubleSide }, { cabezaV: 'attribute vec4 dato; varying float vLuz; uniform float uReloj;', cabeza: 'varying float vLuz;',
-    vertice: `vLuz = dato.w*(dato.x > .5 && dato.x < 1.5 && dato.w > .49 && dato.w < .51 ? mix(.12, 1.7, clamp(.42 - .8*normal.y, 0., 1.)) : 1.); if (dato.x < .5) transformed += normal*(sin(uReloj*1.5 + dato.z + position.x*.5 + position.y*.35)*.65 + sin(uReloj*2.6 + dato.z*2. + position.y*.8)*.35)*dato.y; else if (dato.x < 1.5) transformed.y += sin(uReloj*.62 + dato.z)*dato.y + step(1.1, dato.x)*(position.x - ${BARCO.x.toFixed(1)})*.014*sin(uReloj*.47 + 1.); else { transformed.y += sin(uReloj*2.4 - dato.y*5. + dato.z)*.22*dato.y; transformed.z += cos(uReloj*2.4 - dato.y*5. + dato.z)*.16*dato.y; }`,
-    brillo: 'outgoingLight += diffuseColor.rgb*vec3(1.1,.78,.5)*uNoche*vLuz;' })); p.receiveShadow = true; return p;
+  const p = new T.Mesh(mergeGeometries(partes), mate({ side: T.DoubleSide }, { cabezaV: 'attribute vec4 dato; varying float vLuz, vFarol; uniform float uReloj, uCalla, uPaseo;', cabeza: 'varying float vLuz, vFarol; uniform float uReloj, uGala;',
+    vertice: `vFarol = step(.49, dato.w)*step(dato.w, .51); vLuz = dato.w*(dato.x > .5 && dato.x < 1.5 && dato.w > .49 && dato.w < .51 ? mix(.12, 1.7, clamp(.42 - .8*normal.y, 0., 1.)) : 1.); if (dato.x < .5) transformed += normal*(sin(uReloj*1.5 + dato.z + position.x*.5 + position.y*.35)*.65 + sin(uReloj*2.6 + dato.z*2. + position.y*.8)*.35)*dato.y*(1. - .7*uCalla); else if (dato.x < 1.5) transformed.y += step(2., dato.z)*uPaseo*dato.y/.26 + sin(uReloj*.62 + dato.z)*dato.y*(1. - .75*uCalla) + step(1.1, dato.x)*(1. - .75*uCalla)*(position.x - ${BARCO.x.toFixed(1)})*.014*sin(uReloj*.47 + 1.); else { transformed.y += sin(uReloj*2.4 - dato.y*5. + dato.z)*.22*dato.y; transformed.z += cos(uReloj*2.4 - dato.y*5. + dato.z)*.16*dato.y; }`,
+    brillo: 'outgoingLight += diffuseColor.rgb*vec3(1.1,.78,.5)*uNoche*vLuz; outgoingLight += diffuseColor.rgb*vec3(1.05,.72,.42)*uNoche*vFarol*uGala*(.78 + .16*sin(uReloj*.8));' })); p.receiveShadow = true; LONAS.puerto = p; return p;
 }
 const TENDIDAS = [[[34.4, 13.3, 60.4], [38.4, 13.1, 61], 2.8, CORAL, 0], [[38.4, 13.1, 61], [42.2, 13.4, 61.4], 2.5, TURQ, 1.7]], GALLARDETES = [], MANGA = [0, 0, 0];
 /** Los palos y lo demás que va quieto. */

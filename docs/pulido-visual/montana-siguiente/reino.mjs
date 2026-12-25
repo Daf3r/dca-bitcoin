@@ -1,7 +1,7 @@
 // El reino en la página: escribe en pagina/index.html el reino, sus fiestas, las islas y los mapas que siguen. `node reino.mjs`. Las cifras salen de corre.mjs, bocetos.mjs (MIDE=1) y medir-tu.mjs, y están en reino.json.
 import { readFile, writeFile } from 'node:fs/promises';
 const P = new URL('pagina/index.html', import.meta.url), c = JSON.parse(await readFile(new URL('reino.json', import.meta.url), 'utf8'));
-const foto = (k, w, h, alt, pie = '', clase = '') => `<figure${clase ? ` class="${clase}"` : ''}><div class="foto"><img src="img/${/^[fi]-/.test(k) ? k : `r-b-${k}`}.webp" width="${w}" height="${h}" loading="lazy" alt="${alt}"></div>${pie ? `<figcaption>${pie}</figcaption>` : ''}</figure>`;
+const foto = (k, w, h, alt, pie = '', clase = '') => `<figure${clase ? ` class="${clase}"` : ''}><div class="foto"><img src="img/${/^([fi]-|puerto|islas-)/.test(k) ? k : `r-b-${k}`}.webp" width="${w}" height="${h}" loading="lazy" alt="${alt}"></div>${pie ? `<figcaption>${pie}</figcaption>` : ''}</figure>`;
 const PASOS = [[12, 'Por el prado'], [30, 'Adentro de la primera puerta'], [45, 'La primera vuelta'], [60, 'La subida al arco'], [75, 'Rumbo a la capital'], [90, 'Junto a la torre de los libros']];
 const mil = (n) => n.toLocaleString('es-SV', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fila = (n, q, f = (x) => x) => `<tr><th scope="row">${n}</th>${['1920', '390'].flatMap((t) => [`<td>${f(c.hoy[t][q])}</td>`, `<td>${f(c.reino[t][q])}</td>`]).join('')}</tr>`;
@@ -45,18 +45,30 @@ const reino = `<section id="reino" class="campo"><div class="ancha">
 </div></section>
 <section id="islas" class="campo"><div class="ancha">
   <div class="pre"><h2>La segunda: las islas del cielo</h2>
-  <p class="lead">Escogiste seguir con la primera de las dos versiones. Ahora la isla mayor es un barco: navega con su mástil y sus velas, y hay quien viva arriba. Sigue siendo un boceto y nadie la construye hasta que tú lo digas.</p></div>
-  <div class="reino-dia">${foto('i-a3-app', 1920, 1080, 'La portada de la app con las islas del cielo, de día, en un monitor de 1920', 'De día, en tu monitor')}${foto('i-a3-app-tel', 780, 1688, 'La portada de la app con las islas del cielo, de día, en un teléfono', 'En el teléfono', 'tel')}</div>
-  <div class="reino-dia">${foto('i-a3-noche', 1920, 1080, 'Las islas del cielo de noche: una guirnalda por toda la borda, faroles de barco, ventanas en el casco y las velas iluminadas', 'De noche')}${foto('i-a3-tel-noche', 780, 1688, 'Las islas del cielo de noche, en un teléfono', 'De noche, en el teléfono', 'tel')}</div>
+  <p class="lead">Escogiste seguir con la primera de las dos versiones. La isla mayor es un barco, con su mástil y sus velas, y abajo está el puerto de donde salen los demás. Es un boceto: nadie lo construye hasta que tú lo digas.</p></div>
+  <div class="reino-dia">${foto('puerto-app', 1600, 900, 'La portada de la app con las islas del cielo y su puerto, de día, en un monitor de 1920', 'De día, en tu monitor')}${foto('puerto-tel', 780, 1688, 'Las islas del cielo y su puerto, de día, en un teléfono', 'En el teléfono', 'tel')}</div>
+  <div class="reino-dia">${foto('puerto-noche', 1600, 900, 'Las islas y el puerto de noche: faroles de barco, ventanas en el casco y las velas iluminadas', 'De noche')}${foto('puerto-tel-noche', 780, 1688, 'Las islas y el puerto de noche, en un teléfono', 'De noche, en el teléfono', 'tel')}</div>
+  <div class="nueve"><h3>El puerto, abajo</h3><p class="mut">Las mismas casas y los mismos vecinos. Los techos son cascos volteados y velas; la plaza, una cubierta de barco. Junto a la estación hay un barco que cuelga de un globo.</p>${foto('puerto-cerca', 2010, 667, 'El pueblo de cerca: techos hechos de cascos y lonas, y el barco amarrado a su torre', 'De cerca', 'entera')}${foto('puerto-ropa', 1920, 1344, 'Los trece vecinos con su ropa de aire, por seis lados', 'La ropa de los vecinos', 'entera')}${foto('puerto-gato', 1608, 1208, 'El gato en cuatro sitios: dos techos, la casa de las amarras y el andén de los globos', 'Dónde se esconde el gato', 'entera')}${foto('puerto-canastas', 1808, 640, 'Los globos que suben al islote: quien viaja va asomado, con las patitas en el borde', 'Al islote de los tres amigos se sube en globo', 'entera')}</div>
+  <div class="nueve"><h3>En cada fiesta, el barco cambia de velas</h3><div class="reino-dia">${foto('islas-fiesta-app', 1600, 900, 'La portada de la app en Nochebuena con las islas del cielo: velas verdes, blancas y rojas, luces en los cabos y una estrella en la proa', 'Nochebuena, en tu monitor')}${foto('islas-fiesta-app-tel', 780, 1688, 'La portada de la app en Nochebuena con las islas del cielo, en un teléfono', 'En el teléfono', 'tel')}</div>
+  <div class="hoja tres-f">${[
+    ['santo', 'Semana Santa', 'Velas moradas y una alfombra de aserrín de la plaza al muelle. El molino se para'],
+    ['agosto', 'Fiestas de agosto', 'Velas de todos los colores, banderas de señales y rehiletes'],
+    ['farolitos', '14 de septiembre', 'Velas azules y blancas, y farolitos flotando en la laguna'],
+    ['difuntos', 'Los difuntos', 'Velas moradas y naranja, y ayotes en el camino'],
+    ['meta', 'Al cruzar una meta', 'Velas naranja y oro, y farolitos que suben'],
+    ['pascua', 'Domingo de Pascua', 'Todo blanco, con flores'],
+  ].map(([k, n, alt]) => foto(`islas-fiesta-${k}`, 1600, 900, `${n}: ${alt}`, `<b>${n}.</b> ${alt}.`)).join('')}</div>
+  ${foto('islas-fiesta-navidad-tira', 2002, 656, 'Ocho momentos de Navidad: el barco baja un regalo en su canasta y la sube vacía', 'Navidad: el barco baja un regalo en su canasta', 'entera')}
+  ${foto('islas-fiesta-agosto-tira', 2002, 656, 'Ocho momentos de agosto: el globo pequeño sube y baja junto al barco', 'Agosto: el globo pequeño da paseos', 'entera')}</div>
   <div class="nueve"><h3>La subida, en ocho alturas</h3>${foto('i-a3-alturas', 2578, 826, '«Tú» en ocho alturas: por el prado, en la amarra, en la primera isla, en el puente, en los escalones, en la popa, en la loma y en la cumbre', 'Por la amarra a la primera isla, por el puente y los escalones a la grande, y de la popa a la cumbre', 'entera')}</div>
   <div class="nueve"><h3>La primera vuelta y la de ahora</h3><div class="compara"><img src="img/i-a.webp" width="1920" height="1080" loading="lazy" alt="La primera versión de las islas"><img class="des" src="img/i-a3.webp" width="1920" height="1080" loading="lazy" alt="Las islas de ahora, con velas"><i></i><span>Antes</span><span>Ahora</span><input type="range" min="0" max="100" value="50" aria-label="Mueve para comparar la primera versión de las islas con la de ahora"></div>
-  <div class="critica"><article><h4>Lo que gana</h4><p>De lejos se entiende que se mueve con el viento, y en negro ya no parece un hongo.</p><p>La bandera del millón va sola en la popa, la cascada sale de un arroyo de la cubierta y dos globos suben al islote de los tres amigos.</p><p>Viven cinco vecinos arriba, y pesa un poco menos que el valle de hoy.</p></article><article><h4>Lo que todavía no me convence</h4><p>Los vecinos llevan ropa prestada, y el pueblo de abajo sigue siendo el de hoy.</p><p>Falta la fluidez, un iPhone, la tele y ver el camino entero en movimiento. Sus fiestas no están diseñadas.</p></article></div></div>
+  <div class="critica"><article><h4>Lo que gana</h4><p>De lejos se entiende que se mueve con el viento, y en negro ya no parece un hongo.</p><p>La bandera del millón va sola en la popa, la cascada sale de un arroyo de la cubierta y dos globos suben al islote de los tres amigos.</p><p>Viven cinco vecinos arriba. En un día corriente pesa un poco menos que el valle de hoy, y en Nochebuena casi lo mismo: 264 dibujos contra 261, de 320.</p></article><article><h4>Lo que todavía no me convence</h4><p>En ventanas bajas, la tarjeta del saldo tapa el globo del barco. En el teléfono el barco no sale.</p><p>Faltan la lluvia y los lugares de la orilla. Y por comprobar: la fluidez, un iPhone y la tele.</p></article></div></div>
 </div></section>
 <section id="siguen"><div class="ancha">
   <div class="pre"><h2>Los mapas que siguen</h2><p class="lead">Este es el orden aprobado. Hacen falta diez para llegar a un bitcoin. Del tercero en adelante todavía les falta lo que el reino ya tiene: pueblo, campamentos y vecinos propios.</p></div>
   <ol class="mapas">${[
     ['r-b-dia', 'El reino', 'En obra.'],
-    ['i-a3', 'Las islas del cielo', 'En boceto: es la de aquí arriba.'],
+    ['puerto', 'Las islas del cielo', 'En boceto: es la de aquí arriba.'],
     ['m-piedra', 'El volcán y el pueblo de teja', 'Vuelve el pueblo de hoy, en tierra de café, con baños en las pozas.'],
     ['m-ceiba', 'La ceiba', 'El pueblo vive en las ramas y el camino le da la vuelta al tronco.'],
     ['m-ola', 'La ola', 'Un puerto que se heló en plena tormenta, con casas hechas de barcos.'],
@@ -65,7 +77,7 @@ const reino = `<section id="reino" class="campo"><div class="ancha">
     ['p-luz', 'El corazón de luz', 'Una ciudad adentro de la montaña partida, que se llena de luz.'],
     ['m-arco', 'El acantilado', 'En reserva, si para entonces no hay una idea mejor.'],
     ['p-oso', 'El oso', 'El mapa del bitcoin entero: el gigante que siempre estuvo dormido.'],
-  ].map(([k, n, q]) => `<li><div class="foto"><img src="img/${/^[ri]-/.test(k) ? '' : 'mini/'}${k}.webp"${/^[ri]-/.test(k) ? '' : ` data-g="img/${k}.webp"`} width="960" height="540" loading="lazy" alt="${n}, en boceto"></div><h3>${n}</h3><p>${q}</p></li>`).join('')}</ol>
+  ].map(([k, n, q]) => `<li><div class="foto"><img src="img/${/^([ri]-|puerto)/.test(k) ? '' : 'mini/'}${k}.webp"${/^([ri]-|puerto)/.test(k) ? '' : ` data-g="img/${k}.webp"`} width="960" height="540" loading="lazy" alt="${n}, en boceto"></div><h3>${n}</h3><p>${q}</p></li>`).join('')}</ol>
   <p class="mut">Descartaría el río que sube, porque se ven piedras apiladas y su idea pasa a las islas, y el gran cuerno, que en negro es casi la montaña de hoy.</p>
 </div></section>`;
 let t = await readFile(P, 'utf8');

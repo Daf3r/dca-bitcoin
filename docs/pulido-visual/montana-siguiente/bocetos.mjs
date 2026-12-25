@@ -17,6 +17,8 @@ globalThis.vestido = {
       const n = path.split('/').at(-1), lista = [...(cambios[n] ?? [])];
       // SILUETA=1: el terreno, de un solo color plano, para comparar perfiles píxel a píxel.
       if (process.env.SILUETA && n === 'suelo.js') lista.push(['import { EPOCA }', "import * as T from 'three';\nimport { EPOCA }"], ['  return mate({ vertexColors: false }, {', "  if (cen === PICO) return new T.MeshBasicMaterial({ color: '#ff00ff', fog: false, toneMapped: false });\n  return mate({ vertexColors: false }, {"]);
+      // En una toma, `gatoVa: [a, b]`: el gato deja su escondite en el segundo `a` y puede volver desde el `b`, como cuando llueve; `lleva`, cuántos segundos se deja correr.
+      if (n === 'montar.js') lista.push(['tr.userData.va(reloj).falta, tiempo.hoy.lluvia);', 'tr.userData.va(reloj).falta, globalThis.gatoVa?.(reloj) ?? tiempo.hoy.lluvia);']);
       if (!lista.length) return;
       usados.add(n);
       let t = await readFile(path, 'utf8');
@@ -42,7 +44,7 @@ const queda = process.env.SILUETA === 'solo' ? donde.replace('window.toma = ({ j
 // NEGRO=1: el contorno. Solo la montaña (de la cámara, lo que va de 172 a 275 metros), en negro sobre blanco.
 const negro = process.env.NEGRO ? queda.replace("  if (!q.capas) return lienzo.toDataURL('image/png');", (l) => `  { const { e, r, cam } = armado; e.traverse((o) => { if (o.isSkinnedMesh || o.isPoints || o.isSprite || o.isLine || (o.isMesh && o.material.transparent)) o.visible = false; }); e.fog = null; e.background = new T.Color('#ffffff'); e.overrideMaterial = new T.MeshBasicMaterial({ color: '#000000', side: T.DoubleSide }); cam.near = 172; cam.far = 275; cam.updateProjectionMatrix(); r.render(e, cam); }\n${l}`) : queda;
 // En una toma, `ve`: la vista o el paseo de la app desde donde se mira (cumbre, tu, letrero, teleferico, globo…) y `lleva`, cuántos segundos después de pedirla.
-const conVistas = negro.replace('  v.cuadro(q);\n', "  if (q.ve) { const dt = 1 / 15, n = Math.round((q.lleva ?? 6) / dt); v.cuadro({ ...q, dt: 0, ver: false }); v.ve(q.ve); for (let i = 1; i <= n; i++) v.cuadro({ ...q, t: q.t + i * dt, dt, ver: false, vuela: true }); v.cuadro({ ...q, t: q.t + n * dt, vuela: true }); } else v.cuadro(q);\n");
+const conVistas = negro.replace('  v.cuadro(q);\n', "  window.gatoVa = q.gatoVa && ((r) => Number(r >= q.gatoVa[0] && r < q.gatoVa[1]));\n  if (q.gatoVa) { const dt = 1 / 15, n = Math.round((q.lleva ?? 0) / dt); v.ponDia({}); v.cuadro({ ...q, dt: 0, ver: false }); for (let i = 1; i <= n; i++) v.cuadro({ ...q, t: q.t + i * dt, dt, ver: false }); v.cuadro({ ...q, t: q.t + n * dt }); } else if (q.ve) { const dt = 1 / 15, n = Math.round((q.lleva ?? 6) / dt); v.cuadro({ ...q, dt: 0, ver: false }); v.ve(q.ve); for (let i = 1; i <= n; i++) v.cuadro({ ...q, t: q.t + i * dt, dt, ver: false, vuela: true }); v.cuadro({ ...q, t: q.t + n * dt, vuela: true }); } else v.cuadro(q);\n");
 const paso = join(valle, `.boceto-${process.pid}.mjs`);
 await writeFile(paso, conVistas);
 process.argv = [process.argv[0], paso, resolve(lista), resolve(carpeta)];

@@ -628,7 +628,9 @@ Los tres de la cumbre y «Tú» no se tocaron.
 | «En la puerta de la cabaña» | Junto a la puerta de la casa de las amarras, en la primera isla. **Cambia de nombre** | igual |
 | «En la estación del teleférico» | En el andén de los globos, en el islote. **Cambia de nombre** | igual |
 
-Los otros once escondites no se mueven. En la sala, el gato llega y se va por atrás de la casa y de los tres amigos; aquí se miró sentado, no caminando.
+Los otros once escondites no se mueven. **Caminando** (`puerto-gato-tira.webp`): se para en la quilla, da la vuelta, baja la espalda del casco en dos brincos y vuelve por el mismo lado. En la montaña se va por detrás de la casa y de los tres amigos. **El andén de los globos no tiene techo**: el de hoy sí, y por eso el gato se quedaba ahí aunque lloviera; aquí se va, como de los tejados (`ESCONDITES.estacion`, sin `techo`).
+
+**Quien viaja en las canastas** va de pie, asomado y con las dos patitas en el borde, a un lado del cabo para que no le cruce la cara. Los tres del globo rojo, dos adelante y uno atrás saludando (`cielo-a-barquilla.js: posado, pasajeros`). Los gallardetes del amarre apuntan con el viento.
 
 **El globo de los paseos** pasaba a un metro del globo del barco. Se le corrieron dos puntos de la vuelta larga hacia el pueblo (`globo.js: LARGA`) y ahora le quedan más de seis. La vuelta corta no se acerca.
 
@@ -636,7 +638,44 @@ Los otros once escondites no se mueven. En la sala, el gato llega y se va por at
 
 **Para el lote que lo construya**: el paseo en globo necesita **su propia canasta por dentro**. Hoy, quien se sube ve la cabina del teleférico (`en-cabina.js` y `ultimo-viaje.js`).
 
-**Lo que falta**: las casas de los vecinos que llegan con las etapas, las seis fiestas, la lluvia y las paradas de la orilla.
+**Lo que falta**: las casas de los vecinos que llegan con las etapas, la lluvia y las paradas de la orilla.
+
+**Sin comprobar**: la fluidez con tarjeta gráfica, un iPhone y la tele.
+
+### Las seis fiestas en las islas
+Se hacen con `montes/cielo-a-fiestas.js`, que cuelga sus cosas de lo que ya hay (velas, cabos, barandas, borda, casas, camino, barco y muelle). Tomas: `tomas/islas-fiestas.json`. Fotos: `pagina/img/islas-fiesta-<cuál>.webp`; con `-tel`, el teléfono; con `-tira`, ocho cuadros de principio a fin.
+
+**La idea**: la isla es un barco, y **en cada fiesta cambia de velas**. Es lo más grande del mapa y se ve igual en el teléfono. Los colores se pintan encima de las mismas mallas: no suma dibujos.
+
+| Fiesta | Velas | Islas y camino | Qué hace el barco del puerto | Qué se ve en el teléfono, donde el barco no sale |
+|---|---|---|---|---|
+| **Navidad y Fin de Año** (noche) | Verde y crema; foque rojo | Luces en los cabos y las barandas, una estrella en la punta del bauprés, faroles de estrella en el camino, coronas en las casas, paños rojos y verdes en la borda | Lleva una red de luces y la cubierta llena de regalos. **Cada 40 s baja uno en su canasta**, detrás de los techos, y la sube vacía | Velas, luces y la estrella |
+| **Semana Santa** (día) | Moradas y crema | Jueves y Viernes, alfombra de aserrín desde la plaza hasta el muelle, palmas y lazos. **El molino se para y las cometas bajan.** El Domingo de Pascua, todo blanco con flores | **Se queda casi quieto**, con un manto morado en la borda | Velas y la alfombra entera |
+| **Agosto** (día) | De todos los colores | Banderas de señales de proa a popa, papel picado y rehiletes que giran | Se engalana, con su cinta en lo alto. **El bote de al lado da paseos**: sube cuatro metros y baja, cada 44 s | Velas, y **el bote subiendo** |
+| **14 de septiembre** (noche) | Azul y blanco | Farolitos de papel en barandas y camino, y otros que flotan en la laguna | Su globo **se enciende por dentro**, como el farolito más grande | Velas, camino y los de la laguna |
+| **Difuntos** (noche) | Moradas y naranja | Guirnaldas y coronas de cempasúchil, ayotes en el camino, velas en el muelle | Va cargado de flores y **enciende sus velas una por una**, de popa a proa, cada 48 s | Velas, ayotes y candelas |
+| **La meta** (noche) | Naranja, oro y crema | Luces de oro y cintas en palos y faroles; los cohetes de siempre | Cinta larga y luces; **el bote sube** | Velas, el bote y los farolitos subiendo entre él y la primera isla |
+
+**Dentro de la app** se miraron Nochebuena, a 1920 y en el teléfono (`islas-fiesta-app*.webp`), y agosto a 1920: el saldo y las tarjetas quedan libres. Las otras cuatro, solo en foto.
+
+**Las banderas de los campamentos** quedan todas contra el cielo, nunca sobre una vela. La cuerda de adornos del molino a la popa pasa por detrás de quien vigila.
+
+**Lo que se corrigió al mirarlo**: la cinta del globo flotaba sin asta; la cuerda de popa cruzaba la bandera de 1M y el gorro de quien vigila; los farolitos de la meta pasaban sobre la bandera de la primera isla y sobre el bote.
+
+**El globo de los paseos no lo roza**: con el bote arriba, a la tela le quedan 4.1 m y a la canasta 6.1 (`node roza.mjs m-puerto`, que ya cuenta el bote a media subida y arriba). Los farolitos de la meta pasan a más de 16 metros de él.
+
+**El peso**, con las mismas tomas (llamadas, de 320, y miles de triángulos):
+
+| | Hoy | Islas |
+|---|---|---|
+| Cena de Navidad, a 1920 | 261 · 3876 | 264 · 3863 |
+| Las doce, con cohetes, a 1920 | 258 · 3832 | 261 · 3819 |
+| Cena, en el teléfono | 240 · 3583 | 242 · 3574 |
+| **Cena, teléfono acostado: la más cargada** | 267 · 3991 | **270 · 3937** |
+
+Las otras cinco, a 1920: de 220 a 246; en el teléfono, de 191 a 224. Baja 123 KB más que hoy, unos 11 por las fiestas; conviene pedirlas aparte, como en el reino.
+
+**Para el lote que lo construya**: abajo, el regalo desaparece de la canasta sin que nadie lo tome. Desde la portada y el teléfono lo tapan los techos; en la maqueta se vería. Falta un vecino que lo reciba.
 
 **Sin comprobar**: la fluidez con tarjeta gráfica, un iPhone y la tele.
 
