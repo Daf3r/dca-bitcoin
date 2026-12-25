@@ -148,8 +148,11 @@ try {
       }),'se ve el regreso completo');
       await foto(galeria,'galeria');
       if(width===1440||junto){
+        // El foco pasa a la lista en el mismo toque. Un cuadro después se lo quitaba a quien ya estaba en «Volver», y su tecla se perdía.
+        await p.evaluate(()=>document.getElementById('dh-ver').addEventListener('click',()=>{window.focoAlVer=document.activeElement.id},{once:true}));
         await p.locator('#dh-ver').press('Enter');
         await p.waitForSelector('#db-volver');
+        assert.equal(await p.evaluate(()=>window.focoAlVer),'t-compras','el foco va a la lista en el mismo toque');
         await p.locator('#db-volver').press('Enter');
         await foco('dh-ver');
         assert.equal(await p.textContent('#dh-detalle'),detalle);
