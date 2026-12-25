@@ -1,0 +1,21 @@
+import * as T from 'three';
+import { animal } from './animales.js';
+import { EN_MANO, chisporroteo, mesa } from './enseres.js';
+import { TOMA as V } from './gestos.js';
+import { LAMPARAS, U } from './materiales.js';
+import { montar } from './montar.js';
+import { ARBOL, cohetes, regalo } from './navidad.js';
+import { calidad, oso } from './osos.js';
+import { PISO } from './pueblo.js';
+import { altura, enLargo, largos, PARADAS, rellanos } from './terreno.js';
+import { mezcla, Modelo, paso, semilla, tope } from './util.js';
+window.K = { T, animal, EN_MANO, chisporroteo, mesa, V, LAMPARAS, U, ARBOL, cohetes, regalo, oso, PISO, altura, enLargo, largos, PARADAS, rellanos, mezcla, Modelo, paso, semilla, tope };
+window.abre = async (an, al) => {
+  calidad.detalle = 1.3;
+  const lienzo = document.createElement('canvas');
+  document.body.append(lienzo);
+  let armado;
+  const v = await montar(lienzo, { caja: () => [an, al], pie: () => 0, hora: 'noche', vista: 'portada', t: 0, foto: true, fijo: true, dia: { navidad: true, cohetes: 0 }, alArmar: (a) => { armado = a; } });
+  Object.assign(window.K, armado, { v, lienzo, an, al });
+  return armado.osos.todos.map((s) => [s.quien, s.alto, s.obj.position.toArray().map((n) => +n.toFixed(2)), +s.obj.rotation.y.toFixed(2)]);
+};
