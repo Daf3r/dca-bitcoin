@@ -115,6 +115,7 @@ el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión 
 - La orilla sale sola en la tele; en el Modo ambiental todavía no. [519]
 - El 10 de mayo, hacia las 5:58, el gato pasa rozando los pies del tallador. [561]
 - En Historia, a quien va en una fila que da la vuelta a la plaza (el desfile, las palmas) la franja del teléfono lo ve cruzar el borde. [563]
+- Al pasar de los barquitos a la pizza, según cómo caigan los tiempos, una patita del globero roza un cuadro la cabeza del cartero. Ya pasaba antes del lote 19. [649]
 
 **Al cerrar un lote**, en este orden:
 1. Todo probado («Definición de terminado» de CLAUDE.md), subido a su rama, y cada idea hecha marcada en proxima-version.md con su campamento.
