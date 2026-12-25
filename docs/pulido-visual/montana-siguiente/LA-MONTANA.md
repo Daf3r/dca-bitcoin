@@ -398,14 +398,14 @@ Los demás cambios son de unas líneas, y cada uno está en `montanas.mjs`, en `
 - Los osos de cerca no van horneados: usan los moldes de la plaza y se arman la primera vez que la cámara se acerca.
 
 ### Lo que cuesta, contra el valle de hoy
-Medido dentro de una copia de la app (`corre.mjs`), un día corriente. Son conteos: aquí no hay tarjeta gráfica.
+Medido dentro de una copia de la app (`corre.mjs`), un día corriente, el 25 de diciembre por la tarde: ya con las fiestas y las gárgolas dentro. Son conteos: aquí no hay tarjeta gráfica.
 
 | | 1920 × 1080 | 390 × 844 | 844 × 390 |
 |---|---|---|---|
-| Llamadas con sombras: hoy → reino | 238 → **228** | 228 → **217** | 267 → **253** |
-| Triángulos con sombras | 2.17 → 2.27 M | 1.83 → 1.89 M | 1.97 → 1.96 M |
-| Memoria de las formas | 43 → 53 MB | 40 → 47 MB | 40 → 47 MB |
-| Tiempo de armado, sin tarjeta gráfica | 2.1 → 2.4 s | 1.6 → 2.1 s | 1.6 → 2.0 s |
+| Llamadas con sombras: hoy → reino | 238 → **228** | 228 → **217** | 267 → **255** |
+| Triángulos con sombras | 2.17 → 2.30 M | 1.83 → 1.91 M | 1.97 → 2.01 M |
+| Memoria de las formas | 43 → 56 MB | 40 → 50 MB | 40 → 49 MB |
+| Tiempo de armado, sin tarjeta gráfica | 2.1 → 2.7 s | 1.6 → 2.3 s | 1.7 → 2.6 s |
 
 Con el pueblo lleno y lluvia: 252 llamadas, y hoy 262. Al cerrar el valle se suelta todo: 0 geometrías y 0 texturas.
 
@@ -585,7 +585,7 @@ Sigue siendo un borrador. Se construye con `m-cielo-a`: `montes/cielo-a.js` (la 
 | Lo que faltaba | Lo que cambió |
 |---|---|
 | **El protagonista** | La isla mayor es un barco: popa, proa con bauprés, y en la cumbre un mástil de 16 metros con tres velas de colores. En la punta, sola, la bandera de la meta. El molino es mucho más grande y se ve desde el pueblo. Hay cometas, banderines y un timón donde se llega. Velas, aspas, ropa y cometas se mueven con el mismo viento |
-| **Parecía un hongo** | La isla mayor mide 60 metros de punta a punta y acaba en cuatro puntas por debajo. Las otras quedan más separadas, y la cumbre sube: la bandera está a 150 puntos del borde de arriba a 1920 |
+| **Parecía un hongo** | La isla mayor mide 60 metros de punta a punta y acaba en cuatro puntas por debajo. Las otras quedan más separadas, y la cumbre sube: dentro de la app, a 1920, la bandera queda a unos 65 puntos del borde de arriba |
 | **Los cristales, pegados** | Seis racimos grandes que nacen de las puntas de la roca, en vez de una fila de adornos. De noche su luz cae en la laguna |
 | **Tablones flotando** | Cada escalón lleva su cristal debajo, que es lo que lo sostiene, y hay cuerda a los dos lados |
 | **No vivía nadie** | Cuatro casas en la proa, la de las amarras en la primera isla, huertos, ropa al viento y ojos de buey con luz en el casco. Cinco vecinos: quien cuida las amarras (100k), la del molino (1M), quien remienda las velas, el osezno de la cometa y quien cuida el huerto de paso |
