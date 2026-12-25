@@ -1,17 +1,30 @@
-// Las islas del cielo, A, «La flota»: la montaña grande flota al revés, como un trompo, encima de su hueco; dos islas más chicas van subiendo hasta ella. Todas, amarradas como barcos.
+// Las islas del cielo, A, «La flota», segunda vuelta: la isla mayor navega. Es larga, con popa y proa; en su cumbre, un gran mástil con sus velas. Del pueblo se va por los campos hasta la laguna, por un muelle hasta la amarra, y por la amarra al cielo.
+/** Una isla con forma de nave: `y`, su cubierta a media eslora, que sube hacia la proa y hacia la popa; `sube`, la loma; `picos`, las puntas que cuelgan: [x, z, medio ancho, medio hondo, cuánto cuelga, qué tan afilada]. */
+function nave({ c: [cx, cz], r: [rx, rz], y, sube, picos, s, llano = 0.13, forma = 0.86 }) {
+  const cubierta = (x) => { const u = (x - cx) / rx; return y + 3.4 * Math.max(0, u) ** 2.2 + 1.7 * Math.max(0, -u) ** 2.4; }, angosta = (x) => 1 - 0.46 * tope((x - cx) / rx) ** 2;
+  const q = (x, z) => { const u = (x - cx) / rx, v = (z - cz) / (rz * angosta(x)), a = Math.atan2(v, u); return Math.hypot(u, v) / (1 + 0.04 * Math.sin(2 * a + s) + 0.04 * Math.sin(3 * a + s * 2.1) + 0.03 * Math.sin(5 * a + s * 3.3)); };
+  const alto = (k, x = cx) => cubierta(x) + sube * tope((1 - k) / (1 - llano)) ** forma;
+  const bajo = (k, x = cx, z = cz) => { let h = 0; for (const [px, pz, a, b, H, p] of picos) { const d = Math.hypot((x - px) / a, (z - pz) / b); if (d < 1) h = Math.max(h, H * (1 - d) ** p); } return cubierta(x) - 1.5 - 3.4 * tope((1 - k) / 0.3) - h * paso(0, 0.22, 1 - k); };
+  const en = (g, h, sale = 0.5) => { const a = g * RAD, c = Math.cos(a), n = Math.sin(a); let k = 0.8, x = cx, z = cz; for (let i = 0; i < 9; i++) { k = 1 - (1 - llano) * tope((h - cubierta(x)) / sube) ** (1 / forma); x = cx + c * (rx * k + sale); z = cz + n * (rz * angosta(x) * k + sale); } return [x, z, h, 'rama']; };
+  const d = (x, h, z) => { const k = q(x, z); if (k > 2.2) return (k - 1) * rz * 0.6; const n = ruido3(x, h, z, 0.16) * 2.4 + ruido3(x, h, z, 0.42), m = Math.min(k, 1); return Math.max((h - alto(m, x)) * 0.62 + n * 0.4, (bajo(m, x, z) - h) * 0.55 + n * 0.9, (k - 1) * rz * 0.8 + n * 0.5); };
+  return { d, en, q, alto, bajo, cubierta, ladea: 0, c: [cx, cz], r: [rx, rz], y, sube, hondo: 20, s, llano };
+}
 const FORMA = (() => {
-  const H = hueco({ c: [27, 10], r: [33, 28] });
-  const I = [isla({ c: [-10, 14.6], r: [9.8, 7.8], y: 20.6, sube: 2.4, hondo: 8, s: 3, llano: 0.55 }), isla({ c: [11, 14], r: [7.6, 6.2], y: 25.2, sube: 1.8, hondo: 6.6, s: 8, llano: 0.55 }), isla({ c: [32, -8], r: [25, 18.6], y: 35, sube: 16.6, hondo: 17, s: 5, llano: 0.13, punta: 0.8, forma: 0.86 }), isla({ c: [56.4, 7.4], r: [8.2, 6], y: 26.8, sube: 1.4, hondo: 9, s: 12, llano: 0.6 })];
-  const cuerpo = (x, y, z) => { let d = 99; for (const i of I) d = Math.min(d, i.d(x, y, z)); return d; }, [A, B, C] = I;
-  const e = (x, z, y, q) => [x, z, y, q];
-  const ruta = [...SALIDA_CIELO, e(-19.6, 35.4, 10.4, 'amarra'), e(-19.4, 30, 13.8), e(-18.4, 24.4, 17.8), A.en(152, 21.6), A.en(130, 21.9), A.en(108, 22.2), A.en(86, 22.4), A.en(62, 22.6), A.en(38, 22.8), e(-1.4, 17.6, 23, 'puente'), e(4.6, 17.4, 25.8, 'rama'), B.en(130, 26), B.en(106, 26.2), B.en(82, 26.4), B.en(56, 26.7), B.en(32, 27),
-    e(19.6, 17.6, 27.6, 'salto'), e(25.6, 20, 29.2), e(32, 20.6, 31), e(38, 19.4, 32.9), e(43, 16, 34.8), e(45.6, 11.6, 36.2), C.en(52, 37), C.en(64, 37.6), C.en(78, 38.7), C.en(92, 39.8), C.en(106, 40.9), C.en(122, 42), C.en(138, 43), C.en(152, 43.8), C.en(168, 44.6), C.en(166, 45.4, 0.1), C.en(150, 46, 0.2), C.en(132, 46.7), C.en(112, 47.4), C.en(92, 48.2), C.en(70, 49.1), C.en(46, 50), C.en(18, 50.9, 0.6), e(32.4, -7.4, 51.6, 'rama')];
+  const H = hueco({ c: [20, 12], r: [36, 26], sale: 78 });
+  const N = nave({ c: [31, -9], r: [30, 16], y: 37, sube: 10, s: 5, picos: [[27.6, -10, 19, 14, 20, 1.15], [47, -8, 13, 10, 11, 1.2], [37.5, -7, 9, 9, 15, 1.05], [18, -11, 9, 9, 13, 1.05]] });
+  const I = [isla({ c: [-11.6, 14], r: [10.4, 8.6], y: 20.6, sube: 2.4, hondo: 9.6, s: 3, llano: 0.55, punta: 0.8 }), isla({ c: [9.4, 15.6], r: [6.4, 5.4], y: 25.4, sube: 1.5, hondo: 8.4, s: 8, llano: 0.55, punta: 0.8 }), N, isla({ c: [71, -16], r: [7.8, 6], y: 28.4, sube: 1.4, hondo: 9.6, s: 12, llano: 0.6, punta: 0.8 })];
+  const cuerpo = (x, y, z) => { let d = 99; for (const i of I) d = Math.min(d, i.d(x, y, z)); return d; }, e = (x, z, y, q) => [x, z, y, q];
+  const ruta = [[-17.8, 102.9], [-10.8, 97.6], [-7.2, 90.6], [-8.6, 82.8], [-11.4, 75.2], [-10.2, 67.6], [-4.4, 61.8], [2.4, 57], [5.2, 50.8], [2.8, 45.2], [-1, 41], e(-2, 37.4, 9.9, 'muelle'), e(1.6, 33, 9.9), e(6.8, 29.2, 9.9), e(11.6, 25.8, 10), e(12, 22.8, 10.7, 'amarra'), e(5.4, 20.6, 15.6), e(-2.2, 18, 21.3, 'rama'), e(-6.4, 19.2, 21.9), e(-10.4, 18.4, 22.3), e(-12, 15.2, 22.7), e(-9.6, 12.2, 23), e(-5.2, 11.2, 23.3), e(-2.2, 11.4, 23.5, 'puente'), e(4.4, 14.4, 25.8), e(6.4, 16.4, 26.1, 'rama'), e(9.8, 18, 26.5), e(13, 17.4, 26.9), e(15.4, 16.6, 27.5, 'salto'), e(23, 13.6, 32.6), e(30.4, 9.4, 37.8),
+    N.en(98, 38.4), N.en(112, 38.9), N.en(126, 39.4), N.en(140, 39.9), N.en(154, 40.4), N.en(166, 40.9), N.en(164, 41.5, 0), N.en(150, 42, 0.2), N.en(134, 42.5), N.en(116, 43), N.en(98, 43.4), N.en(80, 43.8), N.en(62, 44.2), N.en(46, 44.6), N.en(34, 45.2, 0.2), N.en(48, 45.8, 0), N.en(70, 46.3, 0.2), e(32.4, -9.2, 47.2, 'rama')];
   const pone = ruta.map((q, i) => { if (q[3] || q.length < 3) return q; let j = i; while (j && !ruta[j][3]) j--; return ruta[j][3] ? [q[0], q[1], q[2], ruta[j][3]] : q; });
+  const MASTIL = [29.6, -14.6, 46, 61.6], PROA = [59, -9.4, 41.4], BAUPRES = [66.4, -9.4, 45.6], MOLINO = [8.6, -10, 40.2, 1.62];
   return {
-    losas: [], alza: 0.12, talud: 1.5, suyo: { cuerpo, I, H, CAMPS: [[-11.4, 14.2, 22.8], [11.6, -5, 44.4]], SUELTAS: [[-24, 30, 2, 2], [68, 34, -12, 2.4], [4, 40, -14, 1.9], [48, 21, 20, 1.6], [62, 47, -16, 1.7], [-1, 31, 2, 1.4]],
-      CUERDAS: [[[-25, 27, 9.4], [-16.6, 14, 17.4]], [[-4.6, 34.8, 9.4], [8, 15, 20.6]], [[72, 26, 10.6], [51, -3, 30.6]], [[66, 38, 9.4], [58.2, 9, 21.8]], [[-14, -2, 9.4], [12, -6, 31]]], CAIDAS: [[[39, 7, 34.6], [39.6, 12.4, 8.3], 1.1, 2.1]], CORAZON: [32, 15.6, -7, 2, 6.4], },
-    claros: [[27, 16, 37, 1.15]], suelo: H.suelo, ruta: pone,
-    rellanos: { cabana: [...A.en(100, 22.2, -0.6).slice(0, 2), 3.4, 0.8, 1.3], torre: [12.4, -3.8, 2.6, 0.8, 1.3], cumbre: [32, -8.4, 3.2, 0.8, 1.3], osos: [56.2, 9, 3, 0.8, 1.4], poza: [26.2, 55.8, 3.2, 1.6, 1.2] },
-    piso: { cabana: 22.3, torre: 44.6, cumbre: 51.6, osos: 28.2 }, sueltos: ['cabana', 'torre', 'cumbre', 'osos'], ...RIOS,
+    losas: [], alza: 0.12, talud: 1.5, suyo: { cuerpo, I, H, MASTIL, PROA, BAUPRES, MOLINO, CASA: [-17.4, 12, 22.9], SUELTAS: [[-25, 34, -6, 1.7], [59, 27, -8, 1.7]],
+      // Racimos de cristal: [x, z, cuántos, qué tan gruesos, qué tan largos]. Nacen de la roca, por debajo.
+      RACIMOS: [[27.6, -9.6, 9, 1.35, 6.4], [47, -7.4, 6, 0.95, 5.2], [18.4, -10.6, 6, 0.9, 4.4], [-11.6, 14.4, 6, 0.85, 4.2], [9.4, 15.6, 5, 0.75, 3.8], [71, -15.6, 5, 0.85, 4.2]],
+      CUERDAS: [[[-20, -6, 9.6], [5.4, -8, 36.4]], [[51, 21, 9.4], [54, -4.6, 38.4]], [[80, 4, 9.6], [74, -13, 25.4]], [[-23.4, 24, 9.8], [-18.6, 16.4, 18.6]]], CAIDAS: [[[41, 4.6, 36.6], [41.6, 9.4, 8.3], 1, 2.1]] },
+    claros: [[20, 14, 40, 1.2]], suelo: H.suelo, ruta: pone,
+    rellanos: { cabana: [-10.4, 18, 3.4, 0.8, 1.3], torre: [8.6, -4.6, 2.6, 0.8, 1.3], cumbre: [32.4, -9.6, 3.2, 0.8, 1.3], osos: [70.8, -14.6, 3, 0.8, 1.4], poza: [26.2, 55.8, 3.2, 1.6, 1.2] },
+    piso: { cabana: 22.3, torre: 40.7, cumbre: 47.2, osos: 29.8 }, sueltos: ['cabana', 'torre', 'cumbre', 'osos'], ...RIOS,
   };
 })();
