@@ -122,3 +122,7 @@ export const VESTIDOS = {
     })), true),
   },
 };
+/** El valle nuevo mientras el pueblo se levanta: de las diez casas de atrás, las primeras `n`. */
+const vaConstruyendo = (v, n) => ({ ...v, 'pueblo.js': [...v['pueblo.js'], ['  fila.forEach(([x, z, ry, color, zoc, semi], i) => casa(', `  fila.splice(${n});\n  fila.forEach(([x, z, ry, color, zoc, semi], i) => casa(`]] });
+VESTIDOS['pinar-dia1'] = vaConstruyendo(VESTIDOS.pinar, 0);
+VESTIDOS['pinar-mitad'] = vaConstruyendo(VESTIDOS.pinar, 6);
