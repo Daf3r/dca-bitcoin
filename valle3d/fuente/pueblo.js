@@ -558,6 +558,7 @@ export function pueblo() {
   campana.castShadow = true;
   G.add(campana);
   G.userData.campana = campana;
+  G.userData.plaza = suelo; // en la maqueta acaba en un camino, no en un corte (622)
   G.userData.casas = { malla: quieto, puertas: VIVEN };
   return G;
 }

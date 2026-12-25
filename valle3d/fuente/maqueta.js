@@ -1,0 +1,306 @@
+// (622) La maqueta: el valle entero sobre una mesa, para girarlo la vuelta completa y acercarse. Son las mismas piezas de siempre, a la hora de siempre y
+// con todos en lo suyo; aquí se cambia lo que el borde corta (el suelo, el bosque, el puente), se guarda lo que no cabe en una mesa (el cielo, los
+// cerros, el lago con su espejo, el faro) y se pone lo de una maqueta: el canto de tierra, el agua de resina, la mesa y un cuarto en penumbra. Se arma la
+// primera vez que alguien la abre. Hasta entonces no pesa nada, y al salir todo vuelve a su sitio.
+import * as T from 'three';
+import { enEstacion } from './anden.js';
+import { enCirco } from './circo.js';
+import { UC } from './cielo.js';
+import { enEscuela, enLosas } from './escuela.js';
+import { bosqueDeAtras } from './espalda.js';
+import { fondos } from './fondos.js';
+import { enHuerto } from './huerto.js';
+import { alBorde, BORDE, cabe, canto, CENTRO, contorno, fondoDeAtras, HONDO, materialCanto, parte, resina, soloDonde } from './maqueta-corte.js';
+import { mate, RUIDO, U } from './materiales.js';
+import { enSolar } from './obra.js';
+import { PISO, PLAZA } from './pueblo.js';
+import { boca } from './otra-orilla.js';
+import { materialSuelo } from './suelo.js';
+import { enElCable, estorba as bajoElCable } from './teleferico.js';
+import { enMilpa } from './temporada.js';
+import { AGUA, altura, LIMITE, rellanos } from './terreno.js';
+import { enVia, VIA } from './tren.js';
+import { mezcla, Modelo, paso, ruido, tope } from './util.js';
+import { enClaro } from './visitas.js';
+
+const { abs, atan2, cos, exp, floor, hypot, max, min, PI, sin, tan } = Math;
+const [CX, CZ] = CENTRO;
+/** El túnel por donde el tren entra y sale de la mesa: su boca, y desde dónde ya no se ve. */
+const BOCA = -86.2, ADENTRO = BOCA - 5.6;
+/** Las sombras, del tamaño de la mesa: dónde se miran, desde qué lejos y hasta dónde llegan. */
+export const ALCANCE_MAQUETA = [[CX, 0, CZ], 330, { left: -170, right: 170, top: 150, bottom: -150, near: 20, far: 680 }];
+
+/** Lo que tapa una capa: la cámara no la mira, la prenda o la apague quien sea. */
+const GUARDADO = 31;
+
+/** La loma del túnel: ancha y con zacate, cortada por el borde. Hacia el valle cae casi a plomo, como tajada para la vía. */
+function alturaPeña(x, z) {
+  const u = max(0, x - (BOCA - 7.5)) / 11, w = (z - 31.2) / 19, r = hypot(u, w) + (ruido(x * 0.13, z * 0.13) - 0.5) * 0.24;
+  return -5.6 + (VIA + 13.6) * paso(1.06, 0.24, r) ** 0.85 + (ruido(x * 0.3 + 3, z * 0.3) - 0.5) * 1.6 * paso(1.1, 0.6, r);
+}
+/** Los pinos de la loma: [x, z, talla]. */
+const copa = [[-97.2, 27.4, 1.15], [-98.4, 33.8, 1.4], [-95.4, 38.2, 1.0], [-93.9, 30.8, 0.85], [-98.6, 42.4, 1.2], [-96.6, 22.6, 0.9], [-92.4, 35.2, 0.72]];
+function peña() {
+  const n = 40, m = 54, x0 = BORDE.x0 - 3, ancho = 28, z0 = 4, largo = 54, pos = [], zona = [], ix = [];
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) {
+    const x = x0 + (i / n) * ancho, z = z0 + (j / m) * largo, y = alturaPeña(x, z);
+    pos.push(x, abs(z - 31.2) < 2.9 && x > BOCA - 1.2 ? min(y, VIA - 2.5) : y, z);
+    zona.push(paso(AGUA + 0.9, AGUA + 0.3, y), 0, 0, 0);
+    if (i < n && j < m) { const q = i * (m + 1) + j; ix.push(q, q + 1, q + m + 1, q + 1, q + m + 2, q + m + 1); }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  g.setAttribute('zona', new T.Float32BufferAttribute(zona, 4));
+  g.setAttribute('sendero', new T.Float32BufferAttribute(new Float32Array(pos.length / 3), 1));
+  g.setIndex(ix);
+  g.computeVertexNormals();
+  return g;
+}
+
+const MADERA = `
+  // La veta corre a lo largo de cada tabla; la zona dice de cuál es y hacia dónde va.
+  vec2 q = vV.z > .5 ? vMundo.zx : vMundo.xz; if (abs(nm.y) < .5) q = vec2(abs(nm.x) > .5 ? vMundo.z : vMundo.x, vMundo.y*1.0);
+  float tabla = floor(q.y/vV.x), s = azar1(vec2(tabla, floor(vV.y + .5))), u = q.x*.030 + s*40., v = q.y*.55 + s*9.;
+  // De lejos, la veta fina se apaga: si no, hormiguea.
+  float veta = ruido(vec2(u*1.5, v + 1.7*ruido(vec2(u*2.2, v*.35)))), cerca = 1. - smoothstep(110., 330., distance(vMundo, cameraPosition)), fina = mix(.5, ruido(vec2(q.x*.12 + s*7., q.y*1.6)), cerca);
+  vec3 c = diffuseColor.rgb*(.86 + .22*s)*(.84 + .28*veta)*(.94 + .12*fina); c = mix(c, c*vec3(.66, .58, .52), smoothstep(.55, .95, abs(sin((v*.55 + veta*2.2)*1.7)))*.28);
+  c *= 1. - .62*smoothstep(.5 - .35/vV.x, .5, abs(fract(q.y/vV.x) - .5))*step(.5, nm.y);
+  diffuseColor.rgb = c;`;
+/** La mesa y el marco donde va encajada la maqueta. `veta`: el ancho de la tabla, cuál es y si corre de lado (1). */
+function madera() {
+  const partes = [], pone = (g, color, veta) => {
+    const n = g.attributes.position.count, C = new T.Color(color), c = new Float32Array(n * 3), v = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { C.toArray(c, i * 3); v.set(veta, i * 3); }
+    g.setAttribute('color', new T.BufferAttribute(c, 3));
+    g.setAttribute('veta', new T.BufferAttribute(v, 3));
+    g.deleteAttribute('uv');
+    partes.push(g.index ? g.toNonIndexed() : g);
+  };
+  const forma = (l) => new T.Shape(l.map(([x, z]) => new T.Vector2(x, -z)));
+  /** Una pieza con el contorno de la maqueta, `mas` metros más ancha, entre dos alturas y con el canto vivo quitado. */
+  const placa = (mas, y0, y1, color, veta, bisel = 0.7, hueco = null) => {
+    const s = forma(contorno(mas - bisel));
+    if (hueco !== null) s.holes.push(new T.Path(contorno(hueco).map(([x, z]) => new T.Vector2(x, -z)).reverse()));
+    pone(new T.ExtrudeGeometry(s, { depth: y1 - y0 - bisel * 2, bevelSize: bisel, bevelThickness: bisel, bevelSegments: 2, curveSegments: 1 }).rotateX(-PI / 2).translate(0, y0 + bisel, 0), color, veta);
+  };
+  placa(5.2, HONDO - 6.4, HONDO - 1.6, '#6d4128', [90, 1, 0], 0.9);
+  placa(3.0, HONDO - 1.8, HONDO + 1.5, '#8a5634', [90, 2, 0], 0.5, -0.2);
+  // La mesa: tablas anchas y las esquinas redondas.
+  const w = 212, d = 196, r = 46, l = [];
+  for (const [sx, sz, a0] of [[1, 1, 0], [-1, 1, PI / 2], [-1, -1, PI], [1, -1, PI * 1.5]]) for (let i = 0; i <= 10; i++) { const a = a0 + (i / 10) * (PI / 2); l.push([CX + sx * (w - r) + cos(a) * r, CZ + sz * (d - r) + sin(a) * r]); }
+  pone(new T.ExtrudeGeometry(forma(l), { depth: 7, bevelSize: 1.6, bevelThickness: 1.6, bevelSegments: 3, curveSegments: 1 }).rotateX(-PI / 2).translate(0, HONDO - 6.4 - 8.6, 0), '#a87a52', [27, 3, 0]);
+  const g = new T.BufferGeometry();
+  for (const k of ['position', 'normal', 'color', 'veta']) g.setAttribute(k, new T.BufferAttribute(Float32Array.from(partes.flatMap((p) => [...p.attributes[k].array])), 3));
+  const m = new T.Mesh(g, mate({}, { cabezaV: 'attribute vec3 veta; varying vec3 vV;', vertice: 'vV = veta;', cabeza: `varying vec3 vV;\n${RUIDO}`, color: MADERA, seco: true }));
+  m.receiveShadow = m.castShadow = true;
+  return m;
+}
+/** El cuarto: ni paredes ni muebles, solo la luz de la hora, más clara a la altura de la mesa. */
+function cuarto() {
+  const m = new T.Mesh(new T.SphereGeometry(1400, 24, 16), new T.ShaderMaterial({
+    side: T.BackSide, depthWrite: false, uniforms: { uNiebla: U.uNiebla, uNoche: U.uNoche, uLuz: U.uLuz, c1: UC.c1 },
+    vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
+    fragmentShader: `varying vec3 vD; uniform vec3 uNiebla, uLuz, c1; uniform float uNoche;
+      void main(){
+        float y = normalize(vD).y, l = dot(uNiebla, vec3(.33)); vec3 pared = mix(mix(uNiebla, vec3(l), .40), vec3(.80, .72, .60)*(l*.75 + .10), .42*(1. - uNoche));
+        vec3 c = mix(pared*.40, pared*.92, smoothstep(-.95, .06, y)); c = mix(c, mix(pared, c1, .35)*.66, smoothstep(.04, .75, y));
+        gl_FragColor = vec4(c, 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  }));
+  m.position.set(CX, 0, CZ);
+  m.renderOrder = -20;
+  m.frustumCulled = false;
+  return m;
+}
+/** La lluvia que cae dentro de la maqueta: hilitos que bajan hasta el suelo, y nada fuera del borde. */
+function aguacero() {
+  const n = 1500, p = new Float32Array(n * 6), k = new Float32Array(n * 6), g = new T.BufferGeometry();
+  let s = 7;
+  const az = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) {
+    let x, z;
+    do { x = mezcla(BORDE.x0, BORDE.x1, az()); z = mezcla(BORDE.z0, BORDE.z1, az()); } while (alBorde(x, z) < 1.5);
+    const y = max(AGUA, altura(x, z)), a = az(), b = az();
+    p.set([x, y, z, x, y, z], i * 6);
+    k.set([0, a, b, 1, a, b], i * 6);
+  }
+  g.setAttribute('position', new T.BufferAttribute(p, 3));
+  g.setAttribute('k', new T.BufferAttribute(k, 3));
+  const m = new T.LineSegments(g, new T.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { ...U },
+    vertexShader: `attribute vec3 k; uniform float uTiempo, uLluvia; varying float vA; void main(){
+      float alto = 74. - position.y, u = fract(uTiempo*(.62 + k.y*.22) + k.z), y = position.y + alto*(1. - u) + k.x*3.4; vA = step(k.y, uLluvia*.9 + .1)*uLluvia*smoothstep(0., .1, u)*(.35 + .65*k.x);
+      gl_Position = projectionMatrix*viewMatrix*vec4(position.x + (y - position.y)*.05, y, position.z, 1.); }`,
+    fragmentShader: `varying float vA; void main(){ gl_FragColor = vec4(.86, .93, 1., vA*.55);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+  }));
+  m.frustumCulled = false;
+  m.renderOrder = 40;
+  return m;
+}
+
+/** La plaza, que en el encuadre de siempre acaba en un corte: aquí se angosta hasta ser el camino que sale del pueblo, con su bordillo. */
+function plazaConCamino(malla) {
+  const norte = [[-104, 102.2], [-94, 102.3], [-84, 101.9], [-77, 100.4], [-71.5, 97.4], [-66, 94.9], [-60, 94], [-48, 93.8]], sur = [[-60, 115.8], [-66, 114.4], [-71.5, 111.4], [-77, 108.4], [-84, 107.0], [-94, 106.6], [-104, 106.7]];
+  const curva = (l, n) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal').getPoints(n), a = curva(norte, 40), b = curva(PLAZA.slice(2, -1), 60), c = curva(sur, 40);
+  const g = new T.ShapeGeometry(new T.Shape([...a, ...b.slice(1), ...c.slice(1)].filter((p) => p.x > BORDE.x0 + 0.02).map((p) => new T.Vector2(p.x, -p.z)))).rotateX(-PI / 2).translate(0, PISO, 0), u = g.attributes.uv, p = g.attributes.position;
+  for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) / 6.4, -p.getZ(i) / 5.6);
+  const m = new Modelo(), suelo = new T.Mesh(g, malla.material);
+  for (const l of [a, c]) {
+    const q = new T.CatmullRomCurve3(l).getSpacedPoints(46);
+    for (let i = 0; i < 46; i++) { const h = q[i], k = q[i + 1]; if (min(h.x, k.x) < BORDE.x0 + 0.3 || (l === a && max(h.x, k.x) > -65)) continue; m.bloque(h.distanceTo(k) + 0.02, 0.5, 0.5, i % 3 ? '#cdbb98' : '#b9a684', { x: (h.x + k.x) / 2, y: PISO - 0.12 + ruido(i * 3.1, 2) * 0.05, z: (h.z + k.z) / 2, ry: atan2(h.z - k.z, k.x - h.x), r: 0.1 }); }
+  }
+  const borde = new T.Mesh(m.geometria(), mate());
+  for (const o of [suelo, borde]) o.receiveShadow = true;
+  borde.castShadow = true;
+  return [suelo, borde];
+}
+
+// ── Hasta dónde se puede acercar la cámara ──
+const CELDA = 3, X0 = BORDE.x0 - 45, Z0 = BORDE.z0 - 45, NX = Math.ceil((BORDE.x1 - BORDE.x0 + 90) / CELDA), NZ = Math.ceil((BORDE.z1 - BORDE.z0 + 90) / CELDA);
+/** Lo más alto que hay en cada sitio (techos, copas, el tren, el cable), con holgura y sin escalones: la cámara nunca baja de ahí. */
+function techos(e, troncos) {
+  let h = new Float32Array(NX * NZ).fill(AGUA);
+  const alza = (x, y, z) => { const i = floor((x - X0) / CELDA), j = floor((z - Z0) / CELDA); if (i >= 0 && j >= 0 && i < NX && j < NZ && y > h[j * NX + i]) h[j * NX + i] = y; };
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = X0 + (i + 0.5) * CELDA, z = Z0 + (j + 0.5) * CELDA; if (alBorde(x, z) > -3) alza(x, altura(x, z) + 3.4, z); } // y la talla de un oso
+  for (const [x, y, z, s] of troncos) alza(x, y + 4.5 * s, z);
+  for (let i = 0; i <= 80; i++) { const p = enVia(i / 80), q = enElCable(i / 80); alza(p.x, VIA + 4.6, p.z); alza(q.x, q.y + 0.6, q.z); }
+  const v = new T.Vector3();
+  e.traverseVisible((o) => {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.material.isShaderMaterial || o.userData.mesa) return;
+    const P = o.geometry.attributes.position;
+    if (!P || P.count < 40) return;
+    for (let i = 0; i < P.count; i += 4) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (v.y < 62) alza(v.x, v.y, v.z); }
+  });
+  for (const suma of [true, true, false, false]) { // dos veces lo más alto de alrededor; después, el promedio
+    const s = new Float32Array(h.length);
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+      let a = suma ? -99 : 0, n = 0;
+      for (let b = max(0, j - 1); b <= min(NZ - 1, j + 1); b++) for (let c = max(0, i - 1); c <= min(NX - 1, i + 1); c++) { const y = h[b * NX + c]; if (suma) a = max(a, y); else a += y; n++; }
+      s[j * NX + i] = suma ? a : a / n;
+    }
+    h = s;
+  }
+  return (x, z) => {
+    const a = tope((x - X0) / CELDA - 0.5, 0, NX - 1.001), b = tope((z - Z0) / CELDA - 0.5, 0, NZ - 1.001), i = floor(a), j = floor(b), u = a - i, w = b - j, y = (p, q) => h[q * NX + p];
+    return mezcla(mezcla(y(i, j), y(i + 1, j), u), mezcla(y(i, j + 1), y(i + 1, j + 1), u), w) + 1.6;
+  };
+}
+
+/** Desde dónde se mira al llegar: por el lado de la portada, un poco de esquina y con aire alrededor. `as`: ancho entre alto. */
+export function mirada(as) {
+  const fov = mezcla(38, 27, paso(0.5, 1.5, as)), k = tan((fov * PI) / 360), lejos = max(174 / (k * min(as, 1.7)), 122 / k), g = 0.46, cae = mezcla(0.80, 0.60, paso(0.5, 1.5, as)), o = new T.Vector3(CX, -4, CZ + 6);
+  return { p: new T.Vector3(o.x + sin(g) * cos(cae) * lejos, o.y + sin(cae) * lejos, o.z + cos(g) * cos(cae) * lejos), o, fov, aire: 0 };
+}
+
+/**
+ * @param {{ e: T.Scene, cam: T.PerspectiveCamera, ctl: any, rel: T.Light, suelo: T.Mesh, veg: T.Object3D, pue: T.Object3D, via: T.Object3D, tren: T.Object3D, laguna: T.Object3D, lago: any,
+ *   fuera: T.Object3D[], quieto: () => boolean }} op `fuera`: lo que no cabe en una mesa
+ */
+export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, lago, fuera, quieto }) {
+  const G = new T.Group(), copias = [], apagadas = [], antes = new Map(), libre1 = {};
+  let armada = false, dentro = false, techo = null, llueve = null, gira = 0, hace = 99, llega = 1, desde = 0;
+  G.visible = false;
+  /** Todo lo que estorba un árbol: el claro de los animales, la milpa, la escuela, el circo, la vía… */
+  const ocupado = (x, z, r) => enClaro(x, z, r) || enMilpa(x, z, r) || enEscuela(x, z, r, true) || enLosas(x, z) || enSolar(x, z, r) || enHuerto(x, z, r) || enCirco(x, z, r) || enEstacion(x, z, r) || bajoElCable(x, altura(x, z), z, r, 5) || (z > 14 && z < 40 && x < -26);
+
+  function prepara() {
+    if (armada) return false;
+    armada = true;
+    e.updateMatrixWorld();
+    // El suelo, con el fondo del lago que le falta atrás, y la peña del túnel.
+    const a = parte(suelo.geometry.userData.entera ?? suelo.geometry), b = parte(fondoDeAtras(LIMITE.z0)), c = parte(peña()), mat = /** @type {T.Material} */ (suelo.material);
+    const tierra = [a, b].map(({ g }) => new T.Mesh(g, mat)), roca = new T.Mesh(c.g, materialSuelo({ cen: new T.Vector3(BOCA - 8, 22, 31), nieve: 99, roca: 99 }));
+    const tunel = new T.Mesh(boca(BOCA, 31.2, 8), mate()), corte = new T.Mesh(canto([...a.tramos, ...b.tramos], c.tramos), materialCanto({ uAgua: lago.material.uniforms.uAgua, uAguaBaja: lago.material.uniforms.uAguaBaja, uBrillo: lago.material.uniforms.uBrillo, uSeca: U.uSeca }));
+    for (const m of [...tierra, roca, tunel, corte]) m.castShadow = m.receiveShadow = true;
+    corte.material.shadowSide = T.DoubleSide; // sin él, el sol pasaría por debajo del suelo y daría en la mesa
+    const mesa = madera();
+    mesa.userData.mesa = true;
+    llueve = aguacero();
+    // Lo que el borde corta: del bosque, lo que cabe entero; del puente, hasta la peña.
+    veg.traverse((o) => { if (!o.isInstancedMesh) return; const n = cabe(o, 0.95, (x, y, z) => !(x < BOCA + 1 && z < 45 && z > 17)); if (n) { copias.push(n); apagadas.push(o); } });
+    via.traverse((o) => { if (!o.isMesh || o.geometry.attributes.position.count < 60) return; const n = soloDonde(o, (x) => x > BOCA - 3); copias.push(n); apagadas.push(o); });
+    apagadas.push(suelo, pue.userData.plaza);
+    const plantados = [...veg.userData.troncos, ...veg.userData.bajos].map(([x, , z, s]) => ({ x, z, r: s * 0.9 })), bosque = bosqueDeAtras(plantados, ocupado, copa.map(([x, z, s]) => [x, alturaPeña(x, z), z, s]));
+    G.add(...tierra, roca, tunel, corte, mesa, cuarto(), llueve, resina(lago), bosque, ...fondos(), ...plazaConCamino(pue.userData.plaza), ...copias);
+    e.add(G);
+    G.updateMatrixWorld(true);
+    techo = techos(e, [...veg.userData.troncos, ...bosque.userData.troncos].filter(([x, , z]) => alBorde(x, z) > 0));
+    return true;
+  }
+  /** Esconde una pieza y lo que cuelgue de ella, sin tocar su `visible`: de eso se ocupa quien la mueve. */
+  const guarda = (o) => o.traverse((h) => { if (!antes.has(h)) { antes.set(h, [h.layers.mask, h.castShadow]); h.layers.set(GUARDADO); h.castShadow = false; } });
+  function ve(si) {
+    if (si === dentro) return;
+    if (si) prepara();
+    dentro = G.visible = si;
+    for (const o of apagadas) o.visible = !si;
+    if (si) {
+      for (const c of copias) c.userData.copia?.();
+      for (const o of fuera) guarda(o);
+      Object.assign(libre1, { minAzimuthAngle: ctl.minAzimuthAngle, maxAzimuthAngle: ctl.maxAzimuthAngle, minPolarAngle: ctl.minPolarAngle, maxPolarAngle: ctl.maxPolarAngle, minDistance: ctl.minDistance, maxDistance: ctl.maxDistance, near: cam.near });
+      Object.assign(ctl, { minAzimuthAngle: -Infinity, maxAzimuthAngle: Infinity, minPolarAngle: 0.12, maxPolarAngle: 1.36, minDistance: 26, maxDistance: 640 });
+      cam.near = 2;
+    } else {
+      for (const [o, [capas, sombra]] of antes) { o.layers.mask = capas; o.castShadow = sombra; }
+      antes.clear();
+      const { near, ...topes } = libre1;
+      Object.assign(ctl, topes);
+      cam.near = near;
+      rel.position.set(-0.7, 0.35, 0.6);
+      gira = 0;
+    }
+    cam.updateProjectionMatrix();
+  }
+  // Al tocarla deja de girar sola; si nadie la toca un rato, sigue.
+  ctl.addEventListener('start', () => { hace = 0; llega = 1; });
+  const S = new T.Spherical(), D = new T.Vector3();
+  /** Da la vuelta a la cámara alrededor de lo que mira, `a` radianes, y se acerca `k` veces. */
+  function rueda(a, k = 1) { S.setFromVector3(D.copy(cam.position).sub(ctl.target)); S.theta += a; S.radius *= k; cam.position.setFromSpherical(S).add(ctl.target); }
+  return {
+    grupo: G, prepara, ve,
+    get dentro() { return dentro; },
+    /** (622) Para el Modo ambiental: `v`, grados por segundo; 0, quieta. */
+    gira(v) { gira = (v * PI) / 180; hace = 99; },
+    /** Se acaba de abrir: la cámara llega dando un cuarto de vuelta despacio. */
+    abre(as) { const v = mirada(as); cam.position.copy(v.p); cam.fov = v.fov; cam.updateProjectionMatrix(); ctl.target.copy(v.o); ctl.maxDistance = v.p.distanceTo(v.o) * 1.25; llega = quieto() ? 1 : 0; desde = 0; hace = 99; if (!llega) rueda(-0.55, 1.16); ctl.update(); return v; },
+    /** La cámara en cada cuadro: gira si toca, mira a ras del suelo que tiene delante y nunca se mete en una casa ni en un árbol. */
+    encuadra(dt) {
+      if (llega < 1) { llega = min(1, llega + dt / 2.6); const u = 1 - (1 - llega) ** 3, d = u - desde; desde = u; rueda(0.55 * d, 1.16 ** -d); }
+      hace += dt;
+      if (gira && !quieto()) rueda(gira * dt * paso(8, 12, hace));
+      const t = ctl.target, lejos = cam.position.distanceTo(t);
+      t.set(tope(t.x, BORDE.x0 + 12, BORDE.x1 - 12), t.y, tope(t.z, BORDE.z0 + 14, BORDE.z1 - 12));
+      // De cerca se mira a la altura de los osos; de lejos, al centro de la maqueta.
+      const sube = (mezcla(max(altura(t.x, t.z), 0) + 2, 6, paso(70, 210, lejos)) - t.y) * (1 - exp(-dt * 3));
+      t.y += sube; cam.position.y += sube;
+      ctl.update(dt);
+      const y = techo(cam.position.x, cam.position.z);
+      if (cam.position.y < y) { cam.position.y = y; cam.lookAt(t); }
+      this.luz(false);
+    },
+    /** La luz de relleno va con quien mira: por detrás de la montaña también se ve el tallado. */
+    luz(cambia = true) {
+      const a = atan2(cam.position.x - CX, cam.position.z - CZ) - 0.75;
+      rel.position.set(sin(a), 0.42, cos(a));
+      if (cambia) { U.uNieblaD.value = 0.00001; rel.intensity = max(rel.intensity, 0.55) * 1.35; } // a esta distancia, la bruma de siempre lo lavaría todo
+    },
+    /** Después de que cada quien se movió: el tren desaparece dentro de su túnel, y la lluvia solo cae sobre la mesa. */
+    mueve(t) {
+      const { piezas, humo } = tren.userData.taller, a = humo.instanceMatrix.array;
+      for (const [g] of piezas) if (g.position.x < ADENTRO) g.visible = false;
+      for (let i = 0; i < humo.count; i++) if (a[i * 16 + 12] < BOCA - 0.4) a[i * 16] = a[i * 16 + 5] = a[i * 16 + 10] = 0;
+      U.uFaro.value.w = 0;
+      // El velero da vueltas por el agua del naciente.
+      const u = t * 0.031, [rx, rz] = [6.5, 38], ve1 = laguna.userData.velero;
+      ve1.position.set(90 + cos(u) * rx, ve1.position.y, -34 + sin(u) * rz);
+      ve1.rotation.y = atan2(-cos(u) * rz, -sin(u) * rx);
+      ve1.scale.setScalar(1.3);
+      llueve.visible = U.uLluvia.value > 0.01;
+    },
+  };
+}

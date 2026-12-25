@@ -31,11 +31,11 @@ let v, r;
 window.abre = async (an, al, dia, op) => {
   const c = document.createElement('canvas'); document.body.append(c);
   v = await montar(c, { caja: () => [an, al], hora: 'dia', t: 0, foto: true, fijo: true, altitud: op.altitud, ligero: op.ligero, dia, alArmar: (a) => { r = a; } });
-  if (op.maqueta) v.maqueta?.prepara();
+  if (op.maqueta) 0;
 };
 window.toma = (q, titulo, maqueta, limpio) => {
   r.cam.near = 1;
-  if (maqueta) v.cuadro({ ...q, maqueta: true }); else v.cuadro(q);
+  if (maqueta) v.cuadro({ ...q, mesa: true }); else v.cuadro(q);
   const { calls, triangles } = v.info, c = document.querySelector('canvas'), d = document.createElement('canvas'), g = d.getContext('2d');
   d.width = c.width; d.height = c.height; g.drawImage(c, 0, 0);
   if (!limpio) {

@@ -171,6 +171,7 @@ export function clima() {
   G.add(llueve, ch, arco, hj, go, va);
   G.traverse((h) => h.layers.set(1));
   G.add(av, fr); // el frente también se refleja en el lago
+  G.userData.lejos = [llueve.children[0], arco, fr]; // lo que solo tiene sentido con el cielo detrás (622)
   arco.layers.set(0); // el arcoíris sí se refleja en el agua
   const deja = () => {
     U.uLluvia.value = hoy.lluvia; U.uMojado.value = Math.max(hoy.lluvia, hoy.charcos * 0.55); U.uViento.value = hoy.viento; U.uMar.value = hoy.mar; U.uNeblina.value = hoy.neblina; UC.uGris.value = hoy.gris;

@@ -67,14 +67,14 @@ function lomas() {
   g.computeVertexNormals();
   return new T.Mesh(g, materialSuelo({ cen: new T.Vector3(LOMA[0], 24, LOMA[1]), nieve: 99, roca: 99 }));
 }
-/** La boca del túnel del poniente, de los mismos sillares que la de la montaña. */
-function boca() {
+/** La boca del túnel del poniente, de los mismos sillares que la de la montaña. En la maqueta (622) va en otro sitio y es menos honda. */
+export function boca(enX = BOCA, enZ = 30.6, hondo = 11) {
   const m = new Modelo(), P = '#cdbb98', PC = '#e4d6b6', PO = '#b09c78', R = 1.6, H = 2.95, y0 = VIA - 0.25;
-  m.en({ x: BOCA, y: 0, z: 30.6, ry: PI / 2 }, () => {
+  m.en({ x: enX, y: 0, z: enZ, ry: PI / 2 }, () => {
     const f = new T.Shape();
     f.moveTo(-3.4, -5).lineTo(-3.4, y0 + H + 1.15).lineTo(3.4, y0 + H + 1.15).lineTo(3.4, -5).lineTo(R, -5).lineTo(R, y0 + H - R).absarc(0, y0 + H - R, R, 0, PI, false).lineTo(-R, -5).lineTo(-3.4, -5);
-    m.placa(f, 11, P, { z: -11, curva: 12 });
-    m.bloque(7.6, 0.45, 11.3, PC, { y: y0 + H + 1.3, z: -5.4, r: 0.08 });
+    m.placa(f, hondo, P, { z: -hondo, curva: 12 });
+    m.bloque(7.6, 0.45, hondo + 0.3, PC, { y: y0 + H + 1.3, z: 0.1 - hondo / 2, r: 0.08 });
     for (let k = 0; k < 11; k++) { const a = ((k + 0.5) / 11) * PI; m.bloque(0.56, k === 5 ? 0.95 : 0.7, 0.24, k % 2 ? PC : PO, { x: cos(a) * (R + 0.3), y: y0 + H - R + sin(a) * (R + 0.3), z: 0.05, rz: a - PI / 2, r: 0.05 }); }
     m.caja(R * 2, y0 + H + 4, 0.1, '#0d0a14', { y: (y0 + H - 4) / 2 - 0.4, z: -1.6 });
   });
