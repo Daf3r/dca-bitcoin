@@ -9,7 +9,7 @@ Idea 56 de las cien. Desde la cumbre se ve otra montaña, más alta, al otro lad
 - A sus pies hay un apeadero. Cada dos minutos y medio llega un tren por la orilla, espera y se devuelve; de noche es una fila de ventanitas.
 - Solo se ve desde arriba. Desde el paseo de la orilla, la portada y las demás vistas no se dibuja, así que no tapa nada ni pesa.
 
-`siguiente.js` hace la montaña, las nubes, la vía y el tren; `otra-orilla.js` la pone en su sitio. El volcán de dos picos quedó a su izquierda. En el teléfono la punta queda justo debajo del cartel. La vista queda en 267 llamadas en la computadora y 239 en el teléfono (tope, 320).
+`siguiente.js` hace la montaña, las nubes, la vía y el tren; `otra-orilla.js` la pone en su sitio. El volcán de dos picos quedó a su izquierda. En el teléfono la punta queda justo debajo del cartel. La vista queda en 269 llamadas en la computadora y 234 en el teléfono (tope, 320).
 
 De paso: con nueve lugares, la barra del recorrido se encimaba en el teléfono acostado. Ahora caben, y en los más angostos queda solo el nombre del elegido.
 

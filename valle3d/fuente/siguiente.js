@@ -8,7 +8,7 @@ import { fbm, mezcla, Modelo, paso, ruido, semilla, tinta } from './util.js';
 
 const { abs, atan2, cos, exp, hypot, max, min, PI, sin } = Math;
 /** Dónde está, visto desde la cumbre: el rumbo y los metros hasta su centro; y la altura de quien la mira. */
-const F = 0.88, LEJOS = 880, ALTO = 190, OJO = 55;
+const F = 0.83, LEJOS = 880, ALTO = 190, OJO = 55;
 /** Sus picos: [a la derecha, hacia acá, alto, ancho del pie, semilla]. El primero manda. */
 const PICOS = [[0, 0, ALTO, 250, 4], [84, 14, 146, 220, 19], [-74, 30, 112, 230, 33], [-158, 40, 82, 190, 61], [172, 40, 92, 190, 71], [-20, 128, 62, 170, 47]];
 
@@ -101,7 +101,7 @@ function banco(lista, material, base) {
 
 // ── El tren de la otra orilla ──
 /** La vía corre sobre arcos, por la orilla, a `VIA` metros de alto y `RIEL` de la cumbre: del cerro del poniente (`DE`) al apeadero (`HASTA`). */
-const VIA = 10, RIEL = 447, DE = 1.12, HASTA = 0.79, COCHES = 4;
+const VIA = 10, RIEL = 447, DE = 1.12, HASTA = 0.74, COCHES = 4;
 /** ¿Ese punto cae en la vía o en el apeadero? Ahí no se plantan pinos. */
 export const enLaVia = (f, R) => f > HASTA - 0.1 && R > RIEL - 9 && R < RIEL + 17;
 /** Cada cuánto viene, y sus tiempos: llega, espera y se devuelve. */

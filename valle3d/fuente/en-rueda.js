@@ -13,11 +13,20 @@ const BRINCOS = [
 /** Lo que dura un brinco y lo que tardan todos. */
 const DURA = 0.4, TOTAL = 2.18;
 
-/** @param {{ todos: any[] }} osos el pueblo (vida.js) */
-export function enRueda(osos) {
+/** @param {{ todos: any[] }} osos el pueblo (vida.js) @param {any} compa el grupo de quien sube con «Tú» (companero.js) */
+export function enRueda(osos, compa) {
+  const yo = osos.todos.find((o) => o.quien === 'tu');
   const tres = BRINCOS.map(([q, van]) => ({ s: osos.todos.find((o) => o.quien === q), van }));
-  let va = 0, puesto = false;
+  let va = 0, puesto = false, guardado = false;
   return {
+    /** Quien se sienta ahí es «Tú»: a medio vuelo deja de verse en el sendero, y al bajar está donde estaba. `u`: por dónde va la cámara, de 0 (el valle) a 1. */
+    guarda(u, lejos) {
+      const k = 1 - paso(0.5, 0.58, u);
+      if (k === 1 && !guardado) return;
+      guardado = k < 1;
+      yo.obj.scale.setScalar((yo.alto / 100) * max(k, 0.001));
+      yo.obj.visible = compa.visible = k > 0 && !lejos;
+    },
     /** Si alguno está fuera de su puesto de siempre: mientras tanto no se tiran bolas de nieve. */
     get hay() { return va > 0; },
     /** `si`: alguien está arriba o va de camino. `u`: en una foto, por dónde van, de 0 a 1. */

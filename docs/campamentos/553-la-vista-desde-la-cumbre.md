@@ -13,7 +13,8 @@ Idea 70 de las cien. Uno se sienta en la cumbre con los tres y mira lo que ellos
 - Hacia ese lado no había nada modelado. `otra-orilla.js` trae la orilla de enfrente con pinos y luces, dos filas de cerros, el volcán de dos picos, las lomas del poniente (que cierran el borde del terreno) y el túnel de donde sale el tren.
 - Las casas del pueblo tienen ventanas también por detrás; de noche se encienden.
 - El cartel cambia con la hora. La noche de las Gemínidas (532) los tres están en el prado: el sitio está libre y el cartel lo dice.
-- En el teléfono de pie la cámara es la misma, más abierta y girada hacia el poniente, para que quepan ellos y la montaña que sigue.
+- **Quien se sienta ahí es «Tú»**: a medio vuelo deja de verse en el sendero, con su compañero, y al bajar está donde estaba. Si no, salía partido por el guía o por el borde.
+- El observatorio y la bandera quedan fuera del cuadro: solo asoma la orilla del mirador. En el teléfono de pie la cámara es la misma, más abierta y girada hacia el poniente.
 
 ## Cómo está hecho
 - **Solo existe allá arriba.** Se arma la primera vez que se sube y se dibuja mientras se está o se va de camino. Las demás vistas no pagan nada. El espejo del lago se alarga hacia el sur por ese rato.
@@ -21,9 +22,9 @@ Idea 70 de las cien. Uno se sienta en la cumbre con los tres y mira lo que ellos
 - **El acomodo** (`en-rueda.js`) dura 2.2 s y va por puntos de caída medidos: el chiquitín se aparta, el guía pasa entre él y el farol, y él se sienta atrás. Nadie roza a otro. `vida.js` no se tocó: solo se mueve el cuerpo; los gestos siguen siendo los suyos. Mientras tanto no se tiran bolas de nieve.
 - El regalo verde de Navidad se corrió un paso: le queda entre los pies al guía en los dos acomodos.
 - Con «Girar», primero baja al valle y ahí queda libre.
-- Llamadas: 267 un día cualquiera y 291 en Navidad (tope, 320), ya con la montaña que sigue. En el teléfono, 239 y 268.
+- Llamadas: 269 un día cualquiera y 300 en Navidad (tope, 320), ya con la montaña que sigue. En el teléfono, 234 y 268.
 
 ## Se miró en imagen
-El vuelo de ida y de vuelta en tira de cuadros; el acomodo, de frente y desde arriba, también con los regalos; de día, al amanecer, de tarde y de noche; en Navidad y con las Gemínidas; con «Tú» en ocho alturas del camino; en 1920 × 1080, 1100 × 1000, tableta, teléfono de pie y acostado.
+El vuelo de ida y de vuelta en tira de cuadros; el acomodo, de frente y desde arriba, también con los regalos; de día, al amanecer, de tarde y de noche; en Navidad y con las Gemínidas; con «Tú» en ocho alturas del camino; en 1920 × 1080, 1100 × 1000, tableta, teléfono de pie y acostado, tableta, cuadrada y ultraancha (2560 × 1080).
 
 Pruebas: `tests/lugares_nuevos.mjs`, `tests/director_camara.mjs` y `tests/valle_3d.mjs` (las tres cabezas, en cuatro tamaños).

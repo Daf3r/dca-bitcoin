@@ -271,10 +271,10 @@ export async function montar(lienzo, op) {
   }
 
   /** (512) La noche en la parada: 'visita', 'duerme' o vacío. */
-  let enFoto = 0; // en una captura, por dónde van los tres al acomodarse
+  let enFoto = 0; // en una captura, por dónde va el vuelo a la cumbre
   let acampa = '', enCumbre = false; // `enCumbre`: hoy se llegó a la cumbre (555)
   // ── (532) Las Gemínidas ──
-  const ronda = enRueda(osos), cieloAbierto = mirador(osos), lluviaE = fugaces();
+  const ronda = enRueda(osos, compa.grupo), cieloAbierto = mirador(osos), lluviaE = fugaces();
   let gem = 0, desfase = 0, ultimo = null;
   /** Los segundos de la hora, para que todos vean la misma estrella: los del reloj de la app, sin los saltitos de preguntarlo cada poco. */
   const segundo = () => (((reloj + desfase) % 3600) + 3600) % 3600;
@@ -1074,7 +1074,8 @@ export async function montar(lienzo, op) {
     const estrellas = (inv.geminidas ?? dia.geminidas ?? 0) > 0;
     gem += ((estrellas ? 1 - tiempo.hoy.gris : 0) - gem) * (deGolpe ? 1 : Math.min(1, dt * 0.8));
     lluviaE.mueve(segundo(), gem * paso(0.75, 1, U.uNoche.value), cam);
-    ronda.mueve(dt, cual === 'arriba' && !estrellas && !acampa, { deUna: deGolpe, ...(FOTO && { u: enFoto }) }); // (553) le hacen sitio a quien sube
+    ronda.guarda(FOTO ? enFoto : cual === 'arriba' ? paso(0, 1, tP) : rodea ? 1 - paso(0, 1, tP) : 0, lejos);
+    ronda.mueve(dt, cual === 'arriba' && !estrellas && !acampa, { deUna: deGolpe, ...(FOTO && { u: Math.min(1, enFoto * 1.35) }) }); // (553) le hacen sitio a quien sube
     cieloAbierto.mueve(reloj, dt, estrellas && !acampa && !alla.abajo, { s: segundo(), yo: tu.s, alto: as < 1.07, deUna: deGolpe, va: FOTO ? dia.geminidas : 1 });
     vis.cede(as < 1.07 && cieloAbierto.abajo);
     linternas.mueve(reloj, dt);
@@ -1362,7 +1363,7 @@ export async function montar(lienzo, op) {
         [p, o, fov] = [p ?? q.p.toArray(), o ?? q.o.toArray(), fov ?? q.fov];
       }
       otra.ve(arriba !== undefined);
-      enFoto = Math.min(1, (arriba ?? 0) * 1.35);
+      enFoto = arriba ?? 0;
       otra.mueve(t, 1, { sube: alt ?? altitud, llega: enCumbre, deUna: true });
       if (alt !== undefined) {
         tu = enCamino(alt, campos);

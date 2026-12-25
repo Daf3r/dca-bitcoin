@@ -111,7 +111,7 @@ function arma() {
   const b = (base, amp, k, s) => (f) => base + (fbm(f * k + s, s, 3) - 0.5) * amp;
   // Los volcanes: uno de dos picos, como el Chichontepec, y otro solo, más allá.
   const cono = (f, en, alto, an) => alto * exp(-(abs((f - en) / an) ** 1.25) * 1.5), lejano = b(82, 60, 6, 5);
-  const volcanes = (f) => max(lejano(f), cono(f, 0.33, 226, 0.17), cono(f, 0.425, 196, 0.15), cono(f, -0.16, 170, 0.18));
+  const volcanes = (f) => max(lejano(f), cono(f, 0.25, 226, 0.17), cono(f, 0.345, 196, 0.15), cono(f, -0.16, 170, 0.18));
   G.add(new T.Mesh(cadena({ R: 1300, fondo: 280, cresta: volcanes, cols: 230, filas: 11, abajo: '#6f9c86', arriba: '#87a7a4', barranco: 0.7, s: 3 }), liso));
   G.add(new T.Mesh(cadena({ R: 960, fondo: 150, cresta: b(74, 70, 7, 9), cols: 185, abajo: '#4f8a72', arriba: '#6aa286', barranco: 0.5, s: 11 }), liso));
   G.add(new T.Mesh(cadena({ R: 720, fondo: 130, cresta: b(46, 46, 8, 21), cols: 185, abajo: '#3d7a5c', arriba: '#5b9a70', barranco: 0.4, s: 23 }), liso));
@@ -173,8 +173,8 @@ export function otraOrilla(lago) {
 /** Dónde se sienta uno: detrás de los tres, que ya están en rueda (en-rueda.js), con el pueblo, el cafetal y el lago abajo. De pie se mira más abierto y
  * hacia el poniente, para que quepan ellos y la montaña que sigue. */
 export function asiento(as) {
-  const v = paso(0.62, 1.5, as), rumbo = mezcla(1.0, 0.87, v), cae = mezcla(0.18, 0.265, v), d = 90, p = new T.Vector3(C.x + 13.9, C.y + 11.9, C.z - 6);
-  return { p, o: new T.Vector3(p.x - sin(rumbo) * cos(cae) * d, p.y - sin(cae) * d, p.z + cos(rumbo) * cos(cae) * d), fov: mezcla(70, 55, v), aire: 0.1 };
+  const v = paso(0.46, 1.4, as), w = paso(1.78, 2.4, as), rumbo = mezcla(1.0, 0.63, v) - 0.23 * w, cae = mezcla(0.18, 0.305, v) + 0.03 * w, d = 90, p = new T.Vector3(C.x + 13.9, C.y + 11.9, C.z - 6);
+  return { p, o: new T.Vector3(p.x - sin(rumbo) * cos(cae) * d, p.y - sin(cae) * d, p.z + cos(rumbo) * cos(cae) * d), fov: mezcla(70, 60, v) + 4 * w, aire: 0.1 };
 }
 
 const POLAR = (p) => { const a = Math.atan2(p.x - C.x, p.z - C.z); return [a < -PI * 0.55 ? a + 2 * PI : a, max(3, hypot(p.x - C.x, p.z - C.z))]; };
