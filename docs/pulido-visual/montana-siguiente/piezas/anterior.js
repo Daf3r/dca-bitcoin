@@ -25,12 +25,23 @@ function montanaLejos({ px, d, k, en, monte = MONTE_HOY, ruta = RUTA_HOY, suelo 
   g.setAttribute('zona', new T.BufferAttribute(new Float32Array(a.count * 4), 4));
   g.setAttribute('sendero', new T.BufferAttribute(new Float32Array(a.count), 1));
   G.add(new T.Mesh(g, SUELOS[suelo]({ cen: new T.Vector3(cen.x, alto, cen.z), k: 0.9 }, Q)));
+  const aUno = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), p0 = puntosDe(MONTE_HOY).slice(0, -2).map(vuelta), t0 = p0.reduce((a, b) => (b[1] < a[1] ? b : a));
+  /** Lo ancho de una silueta, del pico al filo, a la altura `y`. */
+  const falda = (P, T, y, izq) => { let w = 4; for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]]; if ((izq ? Math.min(a[0], b[0]) >= T[0] : Math.max(a[0], b[0]) <= T[0]) || (a[1] - y) * (b[1] - y) > 0) continue; w = Math.max(w, Math.abs(mezcla(a[0], b[0], aUno((y - a[1]) / (b[1] - a[1] || 1))) - T[0])); } return w; };
   // El camino: donde el rayo de la portada toca la ladera, igual que en el terreno.
-  const luz = new Pieza(), gris = new Pieza(), pts = puntosDe(ruta, 10).map(vuelta).map(([x, y]) => {
-    const u = (x - top[0]) * esc, h = (pie - y) * esc;
-    let z = W * 0.6;
+  const luz = new Pieza(), gris = new Pieza(), crudo = puntosDe(ruta, 10).map(vuelta).map(([x, y]) => {
+    // El camino está dibujado sobre la montaña de hoy: en otra silueta se acomoda a lo ancho de su falda, para no salirse del filo.
+    const q = (y - t0[1]) / (pie - t0[1]), y1 = mezcla(top[1], pie, q), a0 = falda(p0, t0, y, x < t0[0]), a1 = falda(p, top, y1, x < t0[0]), s = aUno(Math.abs(x - t0[0]) / a0, 0, 0.94), k = ruta === RUTA_HOY && monte !== MONTE_HOY;
+    if (k) { x = top[0] + Math.sign(x - t0[0]) * s * a1; y = y1; }
+    let u = (x - top[0]) * esc, z = W * 0.6;
+    const h = (pie - y) * esc;
+    for (let v = 0; v < 60 && alza(u, 0) < h + 2.4 * Q; v++) u *= 0.96; // siempre por dentro del filo
     while (z > 0 && alza(u, z) < h) z -= 0.4;
-    return [cen.x + u, h - 1.5 + 0.5 * Q, cen.z + z + 0.9 * Q];
+    return [u, h, z];
+  // Lo que se sale de la falda, no; y de ahí en adelante, siempre por delante de la roca, sin saltos: así no se corta a media ladera.
+  }).filter(([u, h]) => alza(u, 0) > h + 2 * Q && h > 2.5 * Q), V = 9, alFrente = crudo.map((_, i) => Math.max(...crudo.slice(Math.max(0, i - V), i + V + 1).map((q) => q[2]))), pts = crudo.map(([u, h], i) => {
+    const l = alFrente.slice(Math.max(0, i - V), i + V + 1);
+    return [cen.x + u, h - 1.5 + 0.5 * Q, cen.z + l.reduce((a, b) => a + b, 0) / l.length + 2.2 * Q];
   }), corte = Math.max(1, Math.round((pts.length - 1) * hasta));
   if (hasta > 0) { luz.tubo(pts.slice(0, corte + 1), 0.8 * Q, '#ffc66a', { n: 5, tramos: 260, tapas: false }); G.add(new T.Mesh(luz.geometria(), brillo({ vertexColors: true, noche: '#ffb648', fuerza: 1.7 }))); }
   if (hasta < 1) { gris.tubo(pts.slice(corte), 0.62 * Q, '#4a5966', { n: 5, tramos: 200, tapas: false }); G.add(new T.Mesh(gris.geometria(), mate())); }
