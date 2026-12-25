@@ -14,7 +14,7 @@ import { Modelo, paso, tope } from './util.js';
 
 const NOMBRE = { farolero: 'El farolero', forastera: 'La maestra de visita', sombrerero: 'El sombrerero', guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', maria: 'La osezna, de María', jose: 'El osezno, de José', cartero: 'El cartero', dama: 'La del aniversario', galan: 'El del aniversario' };
 const vuelta = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
-const RUTA_CARTERO = vuelta([[-22.2, 104.6], [-28, 104.4], [-34, 104.1], [-38.6, 105.4], [-38.4, 108.2], [-34, 108.2], [-28.4, 106.6], [-24.4, 105.4]]);
+const RUTA_CARTERO = vuelta([[-22.2, 104.8], [-28, 104.4], [-34, 104.1], [-38.6, 105.4], [-38.4, 108.2], [-34, 108.4], [-28.4, 108.0], [-24.0, 107.0]]);
 const RUTA_FUENTE = vuelta(Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * 6.2832; return [-45.7 + Math.cos(a) * 4.7, 104.2 + Math.sin(a) * 4.1]; }));
 
 /** Lo que dura una mirada, en segundos. */
@@ -86,10 +86,10 @@ export function vida() {
   /** Una vez sí y otra no, en lugar de saludar se sacude los zapatos: primero uno y después el otro. */
   const alSacudir = (w) => { const a = paso(0.7, 1.05, w) * (1 - paso(1.85, 2.15, w)), b = paso(2.15, 2.5, w) * (1 - paso(3.3, 3.6, w)); return { sacude: Math.max(a, b), pata: w < 2.15 ? 0 : 1, baja: 1.1 * paso(0.5, 0.9, w) * (1 - paso(3.4, 3.8, w)) }; };
   // Los que caminan: andan, se paran a saludar mirando a la cámara y siguen.
-  const paseo = (ruta, { vel, paradas, pausa, zancada, desde = 0, brinca, sacude, delante = 0 }) => {
+  const paseo = (ruta, { vel, paradas, pausa, zancada, desde = 0, brinca, sacude, delante = 0, para = 0.043 }) => { // `para`: en qué parte de cada tramo se queda; el del cartero cae donde no le tapa la cara a nadie (645)
     const L = ruta.getLength(), tramo = L / paradas, anda = tramo / vel, ciclo = anda + pausa;
     const hace = (t, s) => {
-      const v = t + desde, k = Math.floor(v / ciclo), u = v - k * ciclo, f = Math.min(1, u / anda), e = (f < 0.08 ? (f * f) / 0.16 : f > 0.92 ? 0.92 - ((1 - f) ** 2) / 0.16 : f - 0.04) / 0.92, dist = (k + e + 0.043) * tramo + delante; // arranca y frena sin saltos
+      const v = t + desde, k = Math.floor(v / ciclo), u = v - k * ciclo, f = Math.min(1, u / anda), e = (f < 0.08 ? (f * f) / 0.16 : f > 0.92 ? 0.92 - ((1 - f) ** 2) / 0.16 : f - 0.04) / 0.92, dist = (k + e + para) * tramo + delante; // arranca y frena sin saltos
       const q = (((dist / L) % 1) + 1) % 1, p = ruta.getPointAt(q), d = ruta.getTangentAt(q), parado = paso(anda - 0.2, anda + 0.6, u) * (1 - paso(ciclo - 0.8, ciclo, u)), w = u - anda;
       s.obj.position.set(p.x, PISO, p.z);
       // Al pararse gira hacia quien mira.
@@ -105,13 +105,13 @@ export function vida() {
     // Por dónde va, sin moverlo: para el perro que lo sigue (mascotas.js).
     hace.vuelta = ciclo * paradas;
     hace.donde = (t) => {
-      const v = t + desde, k = Math.floor(v / ciclo), u = v - k * ciclo, f = Math.min(1, u / anda), e = (f < 0.08 ? (f * f) / 0.16 : f > 0.92 ? 0.92 - ((1 - f) ** 2) / 0.16 : f - 0.04) / 0.92, q = ((((k + e + 0.043) * tramo + delante) / L % 1) + 1) % 1;
+      const v = t + desde, k = Math.floor(v / ciclo), u = v - k * ciclo, f = Math.min(1, u / anda), e = (f < 0.08 ? (f * f) / 0.16 : f > 0.92 ? 0.92 - ((1 - f) ** 2) / 0.16 : f - 0.04) / 0.92, q = ((((k + e + para) * tramo + delante) / L % 1) + 1) % 1;
       const p = ruta.getPointAt(q), d = ruta.getTangentAt(q);
       return { x: p.x, z: p.z, dx: d.x, dz: d.z, parado: paso(anda - 0.2, anda + 0.6, u) * (1 - paso(ciclo - 0.8, ciclo, u)) };
     };
     return hace;
   };
-  const reparto = pon('cartero', 0, 0, 0, { alto: A }, paseo(RUTA_CARTERO, { vel: 1.75, paradas: 3, pausa: 4.6, zancada: 2.0, desde: 4, sacude: true }));
+  const reparto = pon('cartero', 0, 0, 0, { alto: A }, paseo(RUTA_CARTERO, { vel: 1.75, paradas: 3, pausa: 4.6, zancada: 2.0, desde: 4, sacude: true, para: 0.59 }));
   pon('osezna', 0, 0, 0, { alto: N }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.9, desde: 8.6, brinca: true, delante: 5.2 }));
   pon('osezno', 0, 0, 0, { alto: N * 1.04 }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.95, desde: 7.9 }));
 

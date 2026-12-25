@@ -91,7 +91,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
 
   // ── La posada: dan la vuelta a la plaza en fila y se paran a cantar frente a la panadería ──
   const RUTA = curva([[-34, 102.4], [-28, 102.4], [-24, 103.4], [-25.6, 105.3], [-30, 107], [-36.5, 108.2], [-42, 109.6], [-47.4, 110.2], [-52, 107.6], [-52.2, 102.8], [-48.6, 99.9], [-42.6, 100.6], [-38.4, 101.9]]), LARGO = RUTA.getLength(), ANDA = LARGO / 1.75, CANTA = 24, VUELTA = ANDA + CANTA;
-  const CORO = { maestra: [-29.8, 100.0, -0.95], maria: [-35.3, 101.9, 0.22], jose: [-32.7, 102.1, -0.2], abuela: [-37.8, 99.7, 0.85], cartero: [-38.7, 103.0, 0.95], globero: [-29.6, 104.5, -1.0], musico: [-41.4, 101.0, 0.7] };
+  const CORO = { maestra: [-30.2, 99.8, -0.95], maria: [-35.3, 101.9, 0.22], jose: [-32.7, 102.1, -0.2], abuela: [-37.8, 99.7, 0.85], cartero: [-39.2, 104.6, 0.95], globero: [-28.4, 104.2, -1.0], musico: [-42.8, 101.0, 0.7] };
   const FILA = ['maestra', 'globero', 'jose', 'maria', 'abuela', 'cartero', 'musico']; // en el orden en que quedan del coro, para no cruzarse al salir ni al volver
   /** Cada quien entra a la vuelta por donde le queda más cerca del coro: así nadie corre para alcanzar la fila. */
   const ENTRA = Object.fromEntries(FILA.map((q) => { let l = 0, cerca = 99; for (let d = -10; d <= 6; d += 0.25) { const p = RUTA.getPointAt((d / LARGO + 1) % 1), m = Math.hypot(p.x - CORO[q][0], p.z - CORO[q][1]); if (m < cerca) { cerca = m; l = d; } } return [q, l]; }));
@@ -151,7 +151,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       luz: [MESA[0], 4.2, MESA[1] + 1.4, 11],
       estan: {
         abuela: [-37.6, 103.0, 0.12, f.con('abuela', brinda(0.5))], panadera: [-35.5, 102.8, 0.05, f.con('panadera', brinda(0.2))], cartero: [-33.4, 102.8, -0.05, f.con('cartero', brinda(0))], maestra: [-31.4, 103.0, -0.14, f.con('maestra', brinda(0.35))],
-        globero: [-39.5, 104.6, 0.85, brinda(0.7)], pescador: [-29.2, 104.7, -0.85, brinda(0.6)], musico: [-41.7, 101.6, 0.4, (t) => ({ toca: 1, mece: Math.sin(t * 2.6) })],
+        globero: [-39.8, 104.0, 0.85, brinda(0.7)], pescador: [-29.2, 104.7, -0.85, brinda(0.6)], musico: [-42.5, 102.4, 0.4, (t) => ({ toca: 1, mece: Math.sin(t * 2.6) })],
         osezna: [-39.4, 108.2, 0.25, conChispa(0)], osezno: [-26.4, 106.6, -0.35, conChispa(2.7)],
       },
       saca: () => [pieza('mesa', mesa, MESA[0], PISO, MESA[1]), f.fuente],
@@ -168,9 +168,9 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       luz: [-51.2, 3.6, 99.6, 11], campana: 1,
       estan: {
         // El portón queda a la vista: dos a cada lado y los demás mirando hacia él, del kiosco a la fuente.
-        abuela: [-55.0, 99.0, 0.8, canta([null, V.vela], 1)], osezna: [-53.7, 97.5, 0.45, canta([V.junta, V.junta], 0.4)], osezno: [-49.6, 97.6, -0.45, canta([V.junta, V.junta], 1.4)], maestra: [-47.4, 99.7, -0.8, canta([null, V.vela], 4)],
-        panadera: [-42.4, 101.2, -1.2, canta([null, V.vela], 2)], cartero: [-39.8, 102.9, -1.3, canta([null, V.vela], 5)], globero: [-47.0, 109.5, -2.5, canta([null, V.vela], 6)], pescador: [-41.4, 107.8, -1.9, canta([null, V.vela], 3)],
-        musico: [-37.2, 101.0, -0.9, (t) => ({ toca: 1, mece: Math.sin(t * 1.5) })],
+        abuela: [-56.2, 98.6, 0.8, canta([null, V.vela], 1)], osezna: [-53.7, 97.5, 0.45, canta([V.junta, V.junta], 0.4)], osezno: [-50.0, 97.6, -0.45, canta([V.junta, V.junta], 1.4)], maestra: [-47.4, 99.7, -0.8, canta([null, V.vela], 4)],
+        panadera: [-42.4, 100.8, -1.2, canta([null, V.vela], 2)], cartero: [-40.2, 102.9, -1.3, canta([null, V.vela], 5)], globero: [-47.0, 109.5, -2.5, canta([null, V.vela], 6)], pescador: [-43.2, 108.6, -1.9, canta([null, V.vela], 3)],
+        musico: [-36.5, 101.0, -0.9, (t) => ({ toca: 1, mece: Math.sin(t * 1.5) })],
       },
       saca: () => [pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2)],
       lleva: () => ['abuela', 'panadera', 'pescador', 'maestra', 'cartero', 'globero'].map((q) => lleva(q, 'vela', 1, EN_MANO.vela, V.vela)),
@@ -179,9 +179,9 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       luz: [-36, 4, 103, 13], campana: 1,
       estan: {
         abuela: [-38.8, 100.6, 0.42, abraza(0)], osezna: [-37.05, 100.9, -0.42, abraza(0)], panadera: [-34.1, 99.8, 0.42, abraza(1)], cartero: [-32.0, 100.0, -0.42, abraza(1)],
-        maestra: [-28.4, 101.3, 0.36, abraza(2)], globero: [-26.3, 101.6, -0.46, abraza(2)], osezno: [-32.8, 104.8, -0.1, conChispa(1)],
-        musico: [-41.4, 102.4, 0.4, (t) => ({ toca: 1, propio: true, mece: Math.sin(t * 2.6), cielo: 0.6 })],
-        pescador: [-29.4, 105.6, -0.25, (t) => ({ ...conChispa(4)(t), cielo: 0.6 })],
+        maestra: [-28.1, 101.0, 0.36, abraza(2)], globero: [-26.0, 101.3, -0.46, abraza(2)], osezno: [-32.8, 104.8, -0.1, conChispa(1)],
+        musico: [-42.6, 102.4, 0.4, (t) => ({ toca: 1, propio: true, mece: Math.sin(t * 2.6), cielo: 0.6 })],
+        pescador: [-23.4, 104.6, -0.55, (t) => ({ ...conChispa(4)(t), cielo: 0.6 })],
       },
       lleva: () => [chispa('osezno'), chispa('pescador')],
     }),
@@ -199,13 +199,13 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       lleva: () => [lleva('maestra', 'caja', 1, () => EN_MANO.caja(AZUL, '#fff1dc'), V.caja)],
     }),
     limpia: () => ({
-      estan: { panadera: [-35.4, 103.6, 0.35, barre], cartero: [-26.6, 105.3, -0.4, barre] },
+      estan: { panadera: [-35.4, 103.6, 0.35, barre], cartero: [-29.4, 106.4, -0.4, barre] },
       lleva: () => [lleva('panadera', 'escoba', 1, EN_MANO.escoba, V.escobaA), lleva('cartero', 'escoba', 1, EN_MANO.escoba, V.escobaA)],
     }),
     estrena: () => ({
       estan: {
         osezna: [-36.8, 103.8, 0.95, (t) => pasa(t, 0)], osezno: [-29.6, 104.2, -0.95, (t) => pasa(t, 1)],
-        abuela: [-39.4, 99.8, 0.35, (t) => ({ manos: [V.caja, V.caja], mece: 0.3 * Math.sin(t) })], cartero: [-23.6, 103.7, -0.75, brinda(0)],
+        abuela: [-39.4, 99.8, 0.35, (t) => ({ manos: [V.caja, V.caja], mece: 0.3 * Math.sin(t) })], cartero: [-29.4, 100.4, -0.3, brinda(0)],
       },
       saca: () => [pieza('pelota', pelota)],
       lleva: () => [lleva('abuela', 'caja', 1, () => EN_MANO.caja(VERDE, ORO), V.caja), ...copas('cartero')],

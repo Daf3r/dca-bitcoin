@@ -229,6 +229,8 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
   }
   const nombra = () => { for (const [q, n1] of Object.entries(NOMBRES)) if (de[q]) de[q].nombre = n1; };
   /** Los que esperan, al acabar, a que los de adelante despejen el paso; las baquetas, quietas. */
+  // (645) Uno al lado del otro y de cara a la plaza: en fila india se tapaban, y quedaban todos junto a la maceta.
+  const PARADOS = { redoblante: [-34.2, 104.4, 0.3], bombo: [-30.4, 103.6, 0.1], nahuizalca: [-26.6, 103.4, -0.1], campesino: [-22.8, 103.8, -0.3] };
   const QUEDAN = ['redoblante', 'bombo', 'nahuizalca', 'campesino'], REPOSO = { redoblante: { manos: [V.palillo, V.palillo] }, bombo: { manos: [MAZO, MAZO] } };
   const DE_CASA = ['osezna', 'cartero', 'panadera', 'osezno', 'maestra', 'globero', 'abuela'];
   const AFINA = [-38.8, 97.9, 0.3, (t) => { const k = entre(ciclo(t, 20), 9, 9.8, 15, 15.8); return { toca: k > 0.02 ? 0 : 1, afina: k, mece: 0.5 * sin(t * 1.6) * (1 - k) }; }];
@@ -255,7 +257,7 @@ export function patria({ pieza, lleva, de, cosas, reloj }) {
       nombra();
       return {
         fuera: DE_CASA,
-        estan: { ...Object.fromEntries(QUEDAN.map((q) => [q, [0, 0, 0, (t, s, T0) => ({ ...FILA[q](t, s, T0), ...REPOSO[q] })]])), musico: AFINA },
+        estan: { ...Object.fromEntries(QUEDAN.map((q) => [q, [0, 0, 0, (t, s, T0) => { const h = { ...FILA[q](t, s, T0), ...REPOSO[q] }, [x, z, g] = PARADOS[q]; s.obj.position.set(x, s.obj.position.y, z); s.obj.rotation.y = g; return h; }]])), musico: AFINA },
         saca: () => [adorna(), pieza('pasa canasto', canasto), cuelga('redoblante', 'tambor', tambor), cuelga('bombo', 'bombo', bombo)],
         lleva: () => [...[0, 1].flatMap((l) => [lleva('redoblante', 'baqueta', l, baqueta, V.palillo), lleva('bombo', 'mazo', l, mazo, MAZO)]), agarre('nahuizalca', 0), agarre('nahuizalca', 1)],
         remata: llevaElCanasto,

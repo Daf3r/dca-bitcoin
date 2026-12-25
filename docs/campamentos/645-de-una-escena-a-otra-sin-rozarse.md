@@ -5,8 +5,8 @@
 ## Medido
 | | Antes del lote | Ahora |
 |---|---|---|
-| Avisos en los 120 cambios de escena que de verdad da el calendario en dos años | 241, en 40 cambios | **Ninguno entre osos**. Queda uno, la osezna al subir la orilla: es la cuesta |
-| El peor de ellos | Un cuerpo 97 cm dentro de otro | Un escalón de 28 cm al salir del agua |
+| Avisos en los 120 cambios de escena que de verdad da el calendario en dos años | 241, en 40 cambios | **Ninguno** |
+| El peor de ellos | Un cuerpo 97 cm dentro de otro | Una osezna que sube 28 cm de golpe al salir del agua, según cómo caigan los tiempos |
 | El pie que apoya resbala: plaza, posada, desfile | 52, 52 y 46 % | **15, 15 y 9 %** |
 | Decidir por dónde va cada quien | De 10 a 325 ms de un tirón | Por ratitos de 5 ms |
 | Los tres de la orilla, la cabeza | Saltos de 32 cm al llegar | 11 a 19 cm, solo al irse de noche |
@@ -26,6 +26,22 @@
 **Al correr hay vuelo.** Los oseznos corrían con las dos patas a ras del suelo y parecía que patinaban. Ahora hay un momento con las dos en el aire.
 
 **En la orilla** los tres vienen un poco más despacio, con brincos más bajos. Si llegan a medio brinco, primero caen y después celebran. De noche, el que se sienta a la derecha ya no le roza la cabeza a «Tú» al irse.
+
+## Nadie le tapa la cara a otro
+La medida de los roces no veía esto: dos osos a dos metros no se tocan, pero desde la plaza uno queda detrás del otro. `node valle3d/caras.mjs` lo cuenta: pone cada escena, la mira un minuto desde la portada y la plaza (a 1920 y a 390) y desde cerca, y dice cuánta cara de cada quien queda detrás de otro. Avisa si pasa de un tercio más de cinco segundos seguidos.
+
+| | Antes | Ahora |
+|---|---|---|
+| Escenas con alguna cara tapada, de 98 | 46 | **0** |
+| Casos | 74 | **0** |
+| Tapados el minuto entero | 22 | **0** |
+
+- **Se movió a la gente, no a la escena**: uno a tres pasos a un lado, en unas cuarenta. El cartero de la mejenga ya no está delante de la panadera; el que barre se fue al claro entre los dos puestos; el de la boda, al lado de la fuente.
+- **Los del desfile, al acabar,** se ponen uno al lado del otro y de cara a la plaza. Antes esperaban en fila india junto a la maceta.
+- **Las sombrillas de la lluvia** van un poco ladeadas, para que el palo no cruce la cara.
+- **El cartero de todos los días** se detiene donde no tapa al globero, y su vuelta pasa un poco más afuera.
+- **A propósito se tapan** las filas que pasan (el desfile, las palmas, los farolitos, la Calabiuza), la abuela que reparte de casa en casa, la que mece la hamaca y la panadera bajo el toldo de su puesto. Van apuntados en `APOSTA`, con su porqué. Quien baila da vueltas y no llega a los cinco segundos.
+- **No va en el CI**: necesita pintar cada escena y son unos 15 segundos por cada una. Se pasa a mano al mover a alguien, con el nombre de su escena.
 
 ## Las 91 escenas, en imagen
 Cada fila es una escena en el valle de verdad: dos momentos de la llegada, andando desde un día cualquiera, y tres ya puesta. Las saca `node valle3d/hojas.mjs <carpeta>`.
@@ -71,7 +87,7 @@ Cada fila es una escena en el valle de verdad: dos momentos de la llegada, andan
 ![Hoja 10](../pulido-visual/645/plaza-10.webp)
 
 ## Lo que se dejó y por qué
-- **El que queda** es la osezna saliendo de la laguna: sube 28 cm en una décima porque la orilla ahí es empinada.
+- **El que sale a veces** es la osezna saliendo de la laguna: sube 28 cm en una décima porque la orilla ahí es empinada.
 - **Los clavados no cuentan como salto.** La medida no mira la subida y la bajada dentro de la laguna (de 36 a 46 en x y de 94 a 101 en z): los oseznos se echan al agua a propósito. Fuera de ahí, sí.
 - **La medida perdona** un roce de patita de menos de 25 cm y lo que pasa detrás de las casas, donde nadie lo ve. Se ha pasado dos veces, repartida en tres y en cuatro partes, porque el orden cambia los tiempos.
 - **Los que se tocan ya puestos** se abrazan (la medianoche), bailan (la boda, el aniversario) o comparten paraguas. Son así a propósito.
@@ -81,5 +97,6 @@ Cada fila es una escena en el valle de verdad: dos momentos de la llegada, andan
 ## Cómo se comprueba
 - `node valle3d/movimiento.mjs --reales 1/4` mide los cambios de escena del calendario, una parte de cuatro. Con nombres detrás, solo los de esas escenas. **Esta es la medida que manda**: `--seguidos` encadena escenas que nunca van juntas.
 - `node valle3d/movimiento.mjs --parte 1/4`, las 91 escenas repartidas.
+- `node valle3d/caras.mjs [escena …]`, quién le tapa la cara a quién. Con `--fotos carpeta`, la imagen de cada caso.
 - **`tests/como_se_mueven.mjs`** corre en el CI: falla si la plaza patina más de 20 %, si la cara deja de ir por delante o si alguien vuelve a encimarse en los cambios más difíciles.
 - Para quien añada vecinos: nada cambió de nombre. `globalThis.DE_CORRIDO = true` decide todo en el primer cuadro; lo usan las herramientas para medir siempre lo mismo.

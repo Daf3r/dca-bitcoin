@@ -72,7 +72,7 @@ function ondas() {
 // ── Quién está y a qué ritmo come ──
 const SITIO = {
   abuela: [-40.4, 101.0, 0.42], osezna: [-38.7, 101.3, -0.42], panadera: [-36.6, 100.1, 0.42], cartero: [-34.6, 100.3, -0.42], maestra: [-30.5, 101.0, 0.36], globero: [-28.5, 101.2, -0.46],
-  pescador: [-32.6, 98.9, -0.05], osezno: [-35.2, 105.5, -0.05], musico: [-42.9, 103.2, 0.4],
+  pescador: [-26.1, 100.9, -0.45], osezno: [-35.2, 105.5, -0.05], musico: [-43.4, 102.8, 0.4],
 };
 const COMEN = Object.keys(SITIO).filter((q) => q !== 'musico'), TORRE = -0.86;
 /** Cuándo toma cada uva, en segundos desde la primera campanada. Todos van al compás; el osezno se distrae y al final se las come corriendo. */
