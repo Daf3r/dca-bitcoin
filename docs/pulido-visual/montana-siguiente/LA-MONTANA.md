@@ -199,6 +199,7 @@ Escrito el 25 dic 2026 para que otra sesión los tome sin preguntar. **Ninguno s
 Las 317 las midió el lote 18; las otras de esa columna son una resta y hay que medirlas. **Ojo con el clima**: la lluvia suma 8 y la nieve 5. Sobre 317 se pasan del tope; sobre 305, no. Por eso la de hoy mejorada va primero, y ninguna montaña nueva entra sin medirse con lluvia, de noche y con el pueblo lleno.
 
 ### Lote A. La de hoy, mejorada
+**En pausa desde el 25 dic 2026**: el dueño pidió rediseñar entera la primera montaña (apartado 10). Su camino de piedra, su cascada, su nieve y sus faroles se aprovechan en la que escoja.
 **Qué es**: la misma montaña con otro camino, otra roca, otra nieve y otra agua.
 
 **No se toca**: la silueta, la cumbre, la bandera, los 76 faroles (uno por semana), los tres refugios y sus rótulos, el recorrido del sendero ni el dibujo de respaldo.
@@ -278,3 +279,33 @@ Al terminar, la app se ve **idéntica** para quien tenga menos de 10M, y con un 
 **Pruebas**: en `test_lib` y `test_api`, la regla con saldo que baja, compra anulada, compra vieja, subida rápida y saldos de 1, 100 y 1,000 bitcoins. Una de navegador con un libro de prueba que cruzó 10M ayer, otro hoy y otro que bajó. Que con menos de 10M la portada salga igual, punto por punto. Que la entrada y la visita no pidan ninguna `montana-*.js`. Lighthouse no baja.
 
 **Terminado cuando**: con los pinares se puede entrar, anotar, ver la película, girar la maqueta y subirse al teleférico y al globo. **Un lote**, el más delicado de los dos: junta «La cumbre espera» con la primera mitad de «El segundo valle» (apartado 6). Si no cabe en uno, se parte en la regla (1, 2, 3 y 7) y la ficha con su archivo (4, 5 y 6). Después, cada montaña es uno.
+
+## 10. La primera, rediseñada: cuatro borradores
+Pedido por el dueño el 25 dic 2026. Para esto levantó la regla de no tocar la silueta; la bandera sigue siendo la misma. **Son borradores para escoger una idea y no se pule ninguna hasta que escoja.**
+
+| | La idea | A favor | En contra | Lotes |
+|---|---|---|---|---|
+| **El corazón de luz** (`m-luz`) | Dos hojas de nieve y, en la grieta, un cristal enorme que se llena de luz hasta la altura de «Tú» | Enseña el saldo de día y de noche; de noche es una lámpara; nace encima de la cueva (552) | De día, lo encendido se acerca al color de la roca; los puentes cruzan por delante | 3 |
+| La montaña del pueblo (`m-pueblo`) | Seis terrazas con casas, café y flores; de noche se prenden las ventanas hasta donde va «Tú» | La más cálida | Parece una fortaleza y repite el pueblo que crece; es la que más triángulos tiene | 3 |
+| El gran cuerno (`m-cuerno`) | Un pico enorme inclinado, con un glaciar colgado y un hilo de agua | Impone, y es la más barata | Es solo forma; en negro es casi la de hoy vista al espejo; las nubes se ven pegadas | 2 |
+| El oso guardián (`m-oso`) | La montaña es un oso dormido de roca, pinos y nieve | Se entiende al instante y da cariño | Tiene la cara de «Tú» y de los tres, se acerca a la tortuga y el rótulo de los tres le cae en la cara | 3 |
+
+**La recomendación: el corazón de luz.** El oso, para una montaña de más adelante, lejos de la tortuga.
+
+**Si el saldo baja**, la luz del cristal (o las ventanas) baja con «Tú». No se guarda nada: sale de la misma altura que ya usa el camino (`uTu`).
+
+| | De día | De noche | Pueblo lleno, con lluvia | Teléfono | Triángulos | Baja de más | «Tú» se ve: 1920 · 390 |
+|---|---|---|---|---|---|---|---|
+| La de hoy | 238 | 242 | 262 | 211 | 3.8 M | | 100 % · 100 % |
+| El corazón de luz | 229 | 233 | 253 | 196 | 4.4 M | 13 KB | 100 % · 100 % |
+| La montaña del pueblo | 227 | 231 | 251 | 196 | 4.8 M | 11 KB | 100 % · 98 % |
+| El gran cuerno | 229 | 233 | 253 | 198 | 4.3 M | 12 KB | 100 % · 99 % |
+| El oso guardián | 227 | 231 | 251 | 196 | 4.4 M | 11 KB | 96 % · 98 % |
+
+**Son llamadas de la foto** (`MIDE=1`), todas con la misma toma, y no se comparan con las 272 de la app: ahí la de hoy hace 272 a diario, y estas harían unas 10 menos. Hay que medirlo al llevarla. «Tú» llega a tapar a los tres: 34 % en el teléfono con el cuerno, 17 % con la luz y 16 % con la de hoy.
+
+**Los lotes.** Uno es el monte con todo lo que se apoya en él (camino, faroles, banderas, teleférico, globo, paseos y maqueta). Otro, las fotos (unas 240 de 345) y el dibujo de respaldo, que hoy tiene la silueta de siempre. El de en medio es lo propio de cada una: el cristal con su cascada y la cueva; las casas y su acuerdo con el pueblo que crece; o que el oso respire y abra los ojos al llegar. El cuerno no lo necesita.
+
+**Lo que se miró**: la portada de día y de noche a 1920, el teléfono, el contorno en negro junto a las otras nueve, los doce lados y la app de verdad a 1920, 390 y 320 con la cifra más larga (el saldo queda libre en las cuatro).
+
+**Lo que falta**, para la que quede: el bosque de la espalda, tramos empinados del camino (0.85 la luz, 0.88 el cuerno, 1.17 el oso, por la mejilla), que «Tú» no tape a los tres en el teléfono con el cuerno, el rótulo de los tres con la luz y con el oso, y verla en movimiento. **Sin comprobar**: un teléfono de verdad, la fluidez, y el teleférico y el globo en marcha junto a las laderas nuevas.

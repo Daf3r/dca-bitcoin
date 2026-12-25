@@ -6,6 +6,8 @@ Idea 56 de [las cien](../../proxima-version.md). El 24 dic 2026 el dueño pidió
 
 Los números son de ejemplo. Ninguno sale del libro de la familia.
 
+**Lo último (25 dic 2026)**: cuatro borradores para rediseñar entera la primera montaña, arriba en la página y en [LA-MONTANA.md, apartado 10](LA-MONTANA.md). Falta que el dueño escoja.
+
 ## Lo que se propone
 1. **Primero crece el valle de hoy**, en los dieciséis pasos que la app ya celebra de 1.25M a 10M. Cada uno deja algo.
 2. **Después, otro valle con el mismo mapa y otra cara.** Otra montaña, otra roca, otros tejados, otro bosque, y **tres cosas propias**: lo que hay en la plaza, lo que se ve en la montaña y en qué se mueve la gente. La anterior queda encendida enfrente y se visita.
@@ -170,6 +172,8 @@ MIDE=1 node bocetos.mjs postales hoy tomas/crece.json /tmp/crece   # dice tambi�
 - `montanas.mjs` y `montes/`: las montañas nuevas (`m-hoy`, `m-pinar`, `m-piedra`, `m-tortuga`…). Cada una es su terreno (`montes/<nombre>.js`) y sus piezas (`montes/<nombre>-piezas.js`); lo de todas, en `terreno-comun.js` y `camino-comun.js`. Se fotografían como cualquier vestido: `node bocetos.mjs postales m-pinar tomas/montana.json /tmp/x`. Con `SILUETA=solo` sale nada más el terreno, para comparar perfiles.
 - **Las nueve juntas**: `nueve-dia.webp` y `nueve-noche.webp`, todas con la misma cámara. Son `m-hoy`, `m-pinar`, `m-piedra` (el volcán), `m-tortuga`, `m-ola`, `m-ceiba`, `m-islas`, `m-rio` y `m-arco`.
 - **Cómo se arma una montaña** (`montes/<nombre>.js`): `suelo` da el terreno; `ruta`, el camino; `rellanos`, la cabaña, la torre, la cumbre, los tres y la poza. Los rellanos que van en `sueltos` no aplanan el terreno, porque se apoyan en una pieza. Un tramo de `ruta` marcado `'rama'` lo dibuja la montaña con lo suyo (tablas, cantos, hielo). Lo que las piezas necesitan del terreno sale por `suyo` y se importa como `SUYO`.
+- **Los cuatro borradores de la primera montaña** (`m-luz`, `m-pueblo`, `m-cuerno`, `m-oso`) no salen del terreno: son cuerpos esculpidos. `montes/cuerpo-comun.js` tiene las formas que se unen y se restan, y `montes/cuaja.js` las convierte en malla y busca por dónde pisa el camino. Lo que se repite está en `PRIMERA`, en `montanas.mjs`.
+- `NEGRO=1 node bocetos.mjs postales m-luz tomas/primera.json /tmp/x` saca solo el contorno. `primera.mjs` escribe la sección de los borradores con las cifras de `primera.json`; `tomas/luz-sube.json` son las tres fotos de la luz subiendo.
 - `montes/caminos.js`: los materiales del camino (losa, canto, tablas, nieve, arena, rodajas de tronco). `HELADA`, en `montanas.mjs`, es la escarcha de las dos de nieve. `piezas/de-hoy.js` es la montaña de hoy, ya subida, al fondo.
 - `U.uReloj` son los segundos dentro de la hora: lo que se mueve en una montaña sale de ahí y su vuelta divide 3600, para que todos los aparatos vean lo mismo. En una foto lo mueve `foto.t`.
 - `a-fuente.mjs m-hoy`: escribe esa montaña en `valle3d/fuente` (o en la carpeta que se le diga), para que el lote que la lleve a la app no empiece de cero. **El encargo de los dos primeros lotes, en [LA-MONTANA.md](LA-MONTANA.md), apartado 9.**

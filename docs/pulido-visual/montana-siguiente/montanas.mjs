@@ -279,6 +279,12 @@ const CARAS = {
 };
 // Granito claro, con nieve en las orillas de lo alto y hierba en las de abajo.
 const DE_HOY = { cama: '#8d8a86', piedra: { nieve: 33, losa: ['#b9ad9c', '#a3998c', '#c9bda9'], grada: ['#bdb1a0', '#a99e90', '#cbbfac'], muro: ['#b9bdb8'], bordillo: ['#a9b3b5', '#c0c5c2', '#96a3a8', '#b6bdbc'], canto: { tonos: ['#8fa0a8', '#a9b6ba', '#77888f', '#c2cbcc'], cubre: 0.5, alto: 0.24 }, mata: ['#4f9a48', '#77b356', '#3d8547'], hastaMata: 19 } };
+/** Los borradores de la primera montaña: un cuerpo esculpido (montes/cuerpo-comun.js y montes/cuaja.js) sobre el pie de hoy, con el observatorio y la bandera de siempre. */
+const LASCAS_JS = (q) => q.replace('/*LASCAS*/', LASCAS_DE);
+const esculpida = (n, { cama = '#8d8a86', piedra, observatorio = true, retoca = (q) => q }) => [
+  (t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { SUYO } from './terreno.js';\nimport { ruido } from './util.js';"),
+  (t) => { const de = '  // La cumbre: el observatorio.', a = '  // El mirador del otro lado del río', i = t.indexOf(de), j = t.indexOf(a), obs = t.slice(i, j); t = piezas(`${n}-piezas`, { cama, piedra }, (q) => `${LASCAS_JS(lee('cuaja'))}\n${observatorio ? 'function llegada() {}\n' : ''}${retoca(q)}`)(t); return observatorio ? cambia(t, '  llegada(m, v, ha, b, rellanos.cumbre);\n', obs.replace('repisa(o, 4.3, 3.4, true)', 'repisa(o, 3.9, 3.1, true)')) : t; }];
+const cuerpoDe = (n, retoca = (q) => q) => terreno(n, (q) => `${lee('cuerpo-comun')}\n${retoca(q)}`);
 export const montanas = (V) => {
   const con = (base, mas) => { const r = { ...V[base] }; for (const [k, l] of Object.entries(mas)) r[k] = [...(r[k] ?? []), ...l]; return r; };
   V['m-hoy'] = {
@@ -411,7 +417,7 @@ export const rioBajo = cinta(`)],
       piezas('arco-piezas', { cama: '#c9b48e', piedra: { losa: ['#ead9b8', '#dcc79f', '#f3e6cb', '#cfb88e'], grada: ['#dcc79f', '#cfb88e'], muro: ['#f1e2c4', '#e0a26c', '#f8eed9', '#d98868'], muroPie: '#c66e57', bordillo: ['#fffaf0', '#f4ecdc', '#fffdf6'], canto: { tonos: ['#fffaf0', '#f4ecdc', '#fffdf6'], cubre: 0.96, alto: 0.3 }, fin: 3, mata: ['#57a84c', '#86c25a', '#3f8f45'], hastaMata: 60 }, bandera: [-3.4, 1.6, 8] })],
     ...COMUN,
     'suelo.js': [roca(CERRO), ...TIERRA],
-    'teleferico.js': [teleferico([14.2, 51.6]), ['[0.41, 0.73]', '[0.4, 0.8]']],
+    'teleferico.js': [teleferico([14.2, 51.6]), ['[[0.41, 7.7], [0.73, 9.2]]', '[[0.4, 7.7], [0.8, 9.2]]']],
     'faroles.js': FAROLES,
     'lejania.js': conNubes,
     'pueblo.js': [sinHito('molino')],
@@ -427,6 +433,16 @@ export const rioBajo = cinta(`)],
     'lejania.js': conNubes,
     'pueblo.js': [sinHito('pino')],
   });
+  // ── Los borradores de la primera montaña ──
+  const PRIMERA = (n, { piedra, tele = [62, 25], suelo = [], ...o }) => con('hoy', {
+    'terreno.js': [cuerpoDe(n)], 'camino.js': esculpida(n, { piedra, ...o }), ...COMUN, 'suelo.js': [roca(CERRO), ...TIERRA, ...suelo], 'teleferico.js': [teleferico(tele)], 'faroles.js': FAROLES,
+    // La sierra nevada de detrás la tapaba la montaña de hoy; con otra silueta asomaba por los huecos.
+    'lejania.js': [conNubes[0], [/G\.add\(im, segunda\(\)\);/, 'G.add(im); G.add(nubesPropias()); void segunda;']],
+  });
+  V['m-luz'] = PRIMERA('luz', { piedra: { losa: ['#cfd8dd', '#b9c5cc', '#dfe6e9'], grada: ['#c3cdd3', '#aebbc3'], muro: ['#8fa0a8', '#a9b6ba', '#77888f', '#9babb2'], bordillo: ['#dfe6e9', '#c9d3d8'], canto: { tonos: ['#e8eff3', '#c9d5dc', '#aebcc5'], cubre: 0.6, alto: 0.24 }, fin: 3, mata: ['#4f9a48', '#77b356', '#3d8547'], hastaMata: 40 } });
+  V['m-pueblo'] = PRIMERA('pueblo', { piedra: { losa: ['#d9c6a4', '#cbb58f', '#e6d6b8'], grada: ['#d3bf9b', '#c4ad86'], muro: ['#b9a98f', '#a3937a', '#cbbca2', '#8f8069'], bordillo: ['#fbf4e4', '#f1e6cf'], canto: { tonos: ['#fbf4e4', '#e9dcc0', '#d3c3a2'], cubre: 0.6, alto: 0.24 }, fin: 3, mata: ['#4f9a48', '#77b356', '#3d8547'], hastaMata: 60 } });
+  V['m-cuerno'] = PRIMERA('cuerno', { piedra: { losa: ['#d5d2d6', '#c0bdc6', '#e6e3e4'], grada: ['#c9c6cd', '#b5b2bd'], muro: ['#96929f', '#aeabb6', '#7f7b89', '#a29eab'], bordillo: ['#eceaec', '#d2cfd6'], canto: { tonos: ['#eceaec', '#d2cfd6', '#b9b5c0'], cubre: 0.6, alto: 0.24 }, fin: 3, mata: ['#4f9a48', '#77b356', '#3d8547'], hastaMata: 60 } });
+  V['m-oso'] = PRIMERA('oso', { piedra: { losa: ['#cfd3d6', '#b9bfc5', '#e0e3e4'], grada: ['#c5cacf', '#b0b7be'], muro: ['#8f9aa3', '#a7b1b8', '#77838d', '#9aa5ad'], bordillo: ['#e6e9ea', '#cdd3d7'], canto: { tonos: ['#e6e9ea', '#cdd3d7', '#b4bcc3'], cubre: 0.6, alto: 0.24 }, fin: 3, mata: ['#4f9a48', '#77b356', '#3d8547'], hastaMata: 60 } });
   // Los contornos: un recorte plano de cada idea, con el valle de fondo.
   const CLARA = { cama: '#f3e4cc', piedra: { losa: ['#e9d9c0', '#d9c6ab', '#f3e6d0', '#cdb99f'], grada: ['#f3e6d0', '#d9c6ab'], borde: ['#9b8c86', '#b3a398', '#857873'], muro: ['#efdfc6', '#dccbb0', '#f6ead4', '#cfbda2'] } };
   for (const [n, { valle, bahia, d }] of Object.entries(CONTORNOS)) V[`c-${n}`] = con(valle, {
