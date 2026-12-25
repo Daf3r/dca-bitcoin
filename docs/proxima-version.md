@@ -146,9 +146,9 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### Un Resumen que se siente en las manos
 
 - **83. La mesa del guía**. En el monitor, el Resumen puede ser la mesa de trabajo del guía. Cada objeto es una tarjeta de las de hoy y se abre al tocarlo. Las tarjetas de siempre siguen ahí para quien las prefiera.
-  **No se hace** (24 dic 2026, lote 15). Era para un Resumen de nueve tarjetas; desde el [502](campamentos/502-el-resumen-de-un-vistazo.md) son cuatro y a 1920 se ven casi sin deslizar. En la mesa,
+  **No se hace**: la descartó el dueño el 24 dic 2026. Era para un Resumen de nueve tarjetas; desde el [502](campamentos/502-el-resumen-de-un-vistazo.md) son cuatro y a 1920 se ven casi sin deslizar. En la mesa,
   «¿cómo voy hoy?» costaría un toque por objeto, y lo que hoy se lee de un vistazo quedaría tapado. Lo de tocar objetos del valle ya está: los letreros de [la orilla](campamentos/522-el-menu-repartido.md),
-  el buzón y el voceador. Y sería una segunda portada que mantener, detrás de un ajuste. Si el dueño la quiere igual, se retoma.
+  el buzón y el voceador. Y sería una segunda portada que mantener, detrás de un ajuste.
 - **84. Cada wallet tiene su casa** (hecha en el [505](campamentos/505-que-anote-y-donde-esta.md)). «Dónde están tus sats» se vuelve dos casas: la tuya, con el cofre, y la tienda del exchange. Al anotar un traslado, el cartero lleva el saquito de una a otra.
 - **85. El voceador del domingo** (hecha en el [480](campamentos/480-el-voceador.md)). El domingo el osezno sale a la plaza con el periódico en alto. Lo tocas y se abre el Diario.
 - **86. Cada farol, una semana** (hecha en el [509](campamentos/509-cada-farol-una-semana.md)). El sendero ya tiene faroles. Aquí cada uno es una semana tuya: al pasar por encima se aviva y te dice qué compraste. Una semana sin compra tiene su farol igual, solo que apagado.
