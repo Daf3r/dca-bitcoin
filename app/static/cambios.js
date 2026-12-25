@@ -21,7 +21,7 @@ export const CAMBIOS = [
     ],
   },
   {
-    id: '2026-12-wb-la-orilla',
+    id: '2026-12-wc-la-orilla',
     items: [
       'Las paradas están al otro lado del lago. Toca el letrero del prado y pasea por ellas con las flechas.',
       'Al anotar, la cámara cruza a la orilla y ves cuánto caminas hacia la que sigue. Se puede saltar.',
