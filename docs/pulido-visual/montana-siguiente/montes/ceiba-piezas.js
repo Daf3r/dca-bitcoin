@@ -1,5 +1,5 @@
 // Las piezas de la ceiba: el tronco con sus contrafuertes, las ramas, la copa, la pasarela que sube, la puerta y las ventanas del tronco, y el rancho de la llegada.
-const { LOBOS, encima, tronco, enTronco, RAICES, CX, CZ } = SUYO, CORTEZA = ['#dccdb4', '#bda88b', '#8f7862', '#5f4c40'], MADC1 = ['#d09a5e', '#b98246', '#c78f52', '#dcab70'];
+const { LOBOS, encima, frente, tronco, enTronco, RAICES, CX, CZ } = SUYO, CORTEZA = ['#dccdb4', '#bda88b', '#8f7862', '#5f4c40'], MADC1 = ['#d09a5e', '#b98246', '#c78f52', '#dcab70'];
 /** Una piel cerrada en redondo: `f(i, j)` → [x, y, z, color], con `i` alrededor y `j` a lo alto. */
 function redonda(filas, cols, f) {
   const p = [], ix = [], col = [], c = new T.Color();
@@ -32,6 +32,8 @@ const ceibaMate = () => mate({}, {
     }
     } else { outgoingLight += diffuseColor.rgb*vec3(.10,.16,.30)*uNoche*max(dot(normalize((vec4(normal, 0.)*viewMatrix).xyz), normalize(vec3(.8,.5,.3))), 0.); }`,
 });
+/** Claros en la copa: [x, y, radio]. Ahí las hojas se abren y se ve la rama. */
+const CLAROS_COPA = [[43.6, 43.4, 2.9], [58.4, 41.6, 2.4], [15.6, 39.8, 2.5], [30.6, 42.4, 2.8], [2.6, 41.6, 2.1]].map(([x, y, r]) => [x, y, frente(x, y), r]);
 /** La copa. Cada bulto lleva sus cojines de hojas; junto al camino y donde alguien se sienta, casi nada. */
 function copaCeiba() {
   const az = semilla(61), P = [], C = [], I = [], O = [new T.Color('#1d4d36'), new T.Color('#2f7a48'), new T.Color('#4f9f52'), new T.Color('#93c766')], k = new T.Color();
@@ -45,12 +47,31 @@ function copaCeiba() {
       const t = (j / M) * Math.PI, g = (i / N) * ARO, nx = Math.cos(g) * Math.sin(t), ny = Math.cos(t), nz = Math.sin(g) * Math.sin(t), p = en(nx, ny, nz); let h = 0;
       for (const [x, y, z, r] of B) { const d2 = (p[0] - x) ** 2 + (p[1] - y) ** 2 + (p[2] - z) ** 2; if (d2 < r * r) h = Math.max(h, 0.62 * r * Math.sqrt(1 - d2 / (r * r))); }
       const l = 1 / Math.hypot(nx / rx, ny / ry, nz / rz), n = [(nx / rx) * l, (ny / (ny > 0 ? ry : bajo * 1.6)) * l, (nz / rz) * l], s = 1 / Math.hypot(...n), cc = cerca(...p), sale = h * mezcla(0.12, 1, paso(0.9, 3.4, cc)) - 0.5;
-      P.push(p[0] + n[0] * s * sale, p[1] + n[1] * s * sale, p[2] + n[2] * s * sale);
-      const u = tope((h / 2.3) * 0.75 + ny * 0.34 + 0.06); k.copy(O[0]).lerp(O[1], paso(0, 0.35, u)).lerp(O[2], paso(0.3, 0.72, u)).lerp(O[3], paso(0.74, 1.05, u) * 0.8).toArray(C, C.length);
+      // En los claros la copa se hunde y se oscurece.
+      let hoyo = 0; for (const [x, y, z, r] of CLAROS_COPA) hoyo = Math.max(hoyo, 1 - ((p[0] - x) ** 2 + (p[1] - y) ** 2 + (p[2] - z) ** 2 * 0.5) / (r * r)); hoyo = paso(0, 0.6, hoyo); const se = sale - hoyo * 3.2;
+      P.push(p[0] + n[0] * s * se, p[1] + n[1] * s * se, p[2] + n[2] * s * se);
+      const u = tope((h / 2.3) * 0.75 + ny * 0.34 + 0.06); k.copy(O[0]).lerp(O[1], paso(0, 0.35, u)).lerp(O[2], paso(0.3, 0.72, u)).lerp(O[3], paso(0.74, 1.05, u) * 0.8).multiplyScalar(1 - 0.62 * hoyo).toArray(C, C.length);
       if (j < M) { const q = base + j * N, m = (i + 1) % N; I.push(q + i, q + m, q + N + i, q + N + i, q + m, q + N + m); }
     }
   });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
+  // Los racimos: hojas de verdad que salen de la copa y le hacen el borde. Tres verdes, más claras en la punta.
+  const NO = [...g.attributes.normal.array], n0 = P.length / 3, TO = ['#3a8a4c', '#5fae52', '#9fcf62'].map((c) => new T.Color(c)), u = new T.Vector3(), v = new T.Vector3(), w = new T.Vector3(), nn = new T.Vector3(), dir = new T.Vector3();
+  const metido = (x, y, z) => LOBOS.filter(([a, b, c, rx, ry, rz]) => ((x - a) / rx) ** 2 + ((y - b) / (y > b ? ry : ry * 0.5)) ** 2 + ((z - c) / rz) ** 2 < 0.9).length > 0;
+  for (let q = 0; q < 5600; q++) {
+    const i = Math.floor(az() * n0) * 3, x = P[i], y = P[i + 1], z = P[i + 2]; nn.set(NO[i], NO[i + 1], NO[i + 2]);
+    if (nn.z < -0.35 || metido(x, y, z) || cerca(x, y, z) < 2.1 || CLAROS_COPA.some(([a, b, , r]) => Math.hypot(x - a, y - b) < r * 0.62)) continue;
+    u.set(0, 1, 0).cross(nn); if (u.lengthSq() < 0.01) u.set(1, 0, 0); u.normalize(); v.crossVectors(nn, u);
+    const g0 = az() * ARO, s = 0.75 + az() * 0.55, tono = TO[Math.min(2, Math.floor(az() * 1.55 + tope(nn.y + 0.35) * 1.15))];
+    for (let h = 0; h < 5; h++) {
+      const a = g0 + (h / 5) * ARO, L = s * (1.1 + az() * 0.5), W = s * 0.34; dir.copy(nn).multiplyScalar(0.62).addScaledVector(u, Math.cos(a) * 0.8).addScaledVector(v, Math.sin(a) * 0.8); dir.y -= 0.12; dir.normalize(); w.crossVectors(dir, nn).normalize();
+      for (const cara of [1, -1]) {
+        const b = P.length / 3; for (const [f, l, c] of [[-0.1, 0, 0.72], [0.5, 1, 1], [0.5, -1, 0.92], [1, 0, 1.18]]) { P.push(x + dir.x * L * f + w.x * W * l - (f > 0.9 ? 0 : 0), y + dir.y * L * f + w.y * W * l - f * f * 0.22, z + dir.z * L * f + w.z * W * l); C.push(tono.r * c, tono.g * c, tono.b * c); NO.push(nn.x * 0.8 + dir.x * 0.3, nn.y * 0.8 + dir.y * 0.3, nn.z * 0.8 + dir.z * 0.3); }
+        I.push(...(cara > 0 ? [b, b + 1, b + 2, b + 1, b + 3, b + 2] : [b, b + 2, b + 1, b + 1, b + 2, b + 3]));
+      }
+    }
+  }
+  g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(NO, 3)); g.setIndex(I);
   return g;
 }
 /** Hasta dónde llega una rama, y qué tan gorda va. */
@@ -60,6 +81,8 @@ function troncoCeiba() {
   const Y = [8, 10, 11.6, 13, 14, 15, 16, 17, 18, 19, 20, 21.2, 22.6, 24, 26, 28, 30, 32, 34, 36, 38, 40, 43];
   m.pon(...redonda(Y.length, 168, (i, j) => { const a = (i / 168) * ARO, y = Y[j], r = tronco(y, a), lado = Math.max(tronco(y, a + 0.12), tronco(y, a - 0.12)), h = paso(-0.6, 1.2, lado - r - 0.2); c.copy(A).lerp(B, 0.35 + 0.4 * h).lerp(D, h * 0.85); return [CX + Math.sin(a) * r + (ruido(a * 3, y * 0.2) - 0.5) * 0.8, y, CZ + Math.cos(a) * r, c.clone()]; }));
   for (const [p, r0, r1] of RAMAS) m.tubo(p, (t) => mezcla(r0, r1, t ** 0.8) * (1 + 0.06 * Math.sin(t * 23)), CORTEZA[1], { n: 14, tramos: 26 });
+  // En cada claro asoma su rama, que cruza y se vuelve a meter.
+  for (const [i, [x, y, z, r]] of CLAROS_COPA.entries()) { const l = x < CX ? -1 : 1; m.tubo([[x - l * r * 1.5, y - r * 0.75, z - 2.3], [x - l * 0.3, y - 0.15, z - 1.05], [x + l * r * 1.5, y + r * 0.6, z - 2]], (t) => mezcla(0.62, 0.4, t), CORTEZA[1], { n: 10, tramos: 12 }).tubo([[x - l * 0.2, y - 0.1, z - 1.1], [x + l * 0.5, y + r * 0.5, z - 1.3], [x + l * (0.5 - (i % 2)), y + r * 1.3, z - 2.4]], (t) => mezcla(0.32, 0.2, t), CORTEZA[1], { n: 8, tramos: 8 }); }
   // Las raíces, que siguen por el cerro y se van metiendo en la tierra.
   for (const [a, s] of [...RAICES, [-0.95, 0.6], [0.7, 0.6], [-0.2, 0.5], [2.65, 0.5], [-1.55, 0.6]]) {
     const L = 17 + az() * 12 * s, p = []; let g = a, x = CX + Math.sin(a) * 15, z = CZ + Math.cos(a) * 15;

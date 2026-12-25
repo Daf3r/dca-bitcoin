@@ -138,9 +138,51 @@ function propio(m, v, ha) {
   for (let i = 0; i < 13; i++) { const a = (i / 12 - 0.5) * 4.4 + (az() - 0.5) * 0.3, u = Math.abs(a) / 2.2, L = 0.35 + az() * 0.8 + u ** 2 * (1.6 + az() * 1.6), g = 0.1 + L * 0.07; m.cil(0.012, g, L, ['#e9fbff', '#7fc4e4'], { x: x + a, y: y + 1.55 - u * 0.35 - L / 2, z: z + 0.3 - u * 0.35, n: 7 }); }
   void v; void ha;
 }
+/** La cascada: hilos que se abren al caer, con el borde deshecho y transparente; abajo, ondas en la poza y una nubecita de rocío. De noche toma el azul de las islas. Una sola malla. `cual`: hilos (0), ondas (1) o rocío (2). */
+function cascadaIsla([ax, ay, az0], [bx, by, bz]) {
+  const pos = [], uv = [], cual = [], ix = [], alto = ay - by, n = 40, C = 10;
+  const tela = (w0, w1, atras, fase) => {
+    const b0 = pos.length / 3;
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= C; j++) {
+      const t = i / n, s = (j / C) * 2 - 1, h = Math.min(1, 1 - (1 - t) ** 2.6), w = mezcla(w0, w1, t ** 0.8);
+      pos.push(mezcla(ax, bx, h) + s * w, ay - alto * t ** 1.5 - s * s * 0.3 * (1 - t), mezcla(az0, bz, h) + (1 - s * s) * 0.5 * (0.4 + t) - atras); uv.push(s, t); cual.push(fase);
+      if (i < n && j < C) { const k = b0 + i * (C + 1) + j; ix.push(k, k + C + 1, k + 1, k + 1, k + C + 1, k + C + 2); }
+    }
+  };
+  tela(1.05, 2.9, 0.55, 0.3); tela(0.9, 2.1, 0, 0);
+  const plano = (x, y, z, w, h, tipo, tumba) => { const k = pos.length / 3; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(x + u * w, y + (tumba ? 0 : v * h), z - (tumba ? v * h : 0)); uv.push(u, v); cual.push(tipo); } ix.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+  plano(bx, by + 0.1, bz + 1, 3.4, 2.3, 1, true);
+  for (const [dx, dy, dz, r, f] of [[-1.9, 1.1, 0.5, 2.5, 0], [2, 1.2, 0.7, 2.6, 0.13], [0.1, 1.5, 1.3, 3.1, 0.26], [-3.5, 0.7, 0.9, 1.8, 0.39], [3.6, 0.7, 1, 1.9, 0.52], [0.4, 3.2, 0.4, 2.3, 0.65]]) plano(bx + dx, by + dy, bz + dz, r, r * 0.72, 2.05 + f, false);
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('cual', new T.Float32BufferAttribute(cual, 1)); g.setIndex(ix);
+  const o = new T.Mesh(g, new T.ShaderMaterial({
+    uniforms: { ...U, ...UA }, transparent: true, depthWrite: false,
+    vertexShader: 'attribute float cual; varying vec2 vS; varying vec3 vMundo; varying float vC; void main(){ vS = uv; vC = cual; vMundo = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
+    fragmentShader: `varying vec2 vS; varying vec3 vMundo; varying float vC; uniform vec3 uRio, uRioBajo, uEspuma; ${NIEBLA} ${RUIDO}
+      void main(){
+        vec3 claro = mix(uEspuma, vec3(.20,.47,.74), uNoche), hondo = mix(mix(uRio, uEspuma, .10), vec3(.045,.17,.36), uNoche), c; float a;
+        if (vC < .9) {
+          // Los hilos: se tuercen un poco, unos anchos y otros finos, y corren más deprisa cuanto más caen.
+          float fa = vC*31., t = vS.y, y = pow(t, .72)*9., tu = (ruido(vec2(vS.x*1.4 + fa, y*.7 - uTiempo*.9)) - .5)*.62, x = vS.x + tu*t;
+          float h = ruido(vec2(x*2.6 + fa, y*.75 - uTiempo*1.25))*.5 + ruido(vec2(x*6.5 + fa, y*1.1 - uTiempo*2.1))*.32 + ruido(vec2(x*15. + fa, y*2.2 - uTiempo*3.4))*.18;
+          float orilla = smoothstep(1., mix(.72, .30, t), abs(x) + (ruido(vec2(x*6. + fa, y*.9 - uTiempo*2.6)) - .5)*.5*t);
+          c = mix(hondo, claro, smoothstep(.42, .60, h)); a = orilla*mix(.97, .58 + .42*smoothstep(.36, .54, h), smoothstep(.10, .75, t))*(vC > .1 ? .55 : 1.);
+          a *= smoothstep(0., .03, t)*mix(1., .55, smoothstep(.90, 1., t));
+        } else if (vC < 1.5) {
+          float r = length(vS), on = sin(r*17. - uTiempo*3.1 + ruido(vMundo.xz*1.7)*2.4); c = claro; a = smoothstep(.45, .95, on)*smoothstep(1., .55, r)*.55 + smoothstep(.55, .1, r)*.6;
+        } else {
+          float f = fract(vC)*40., r = length(vS + (vec2(ruido(vMundo.xy*.8 + f + uTiempo*.22), ruido(vMundo.yx*.8 - f - uTiempo*.19)) - .5)*.75); c = mix(mix(vec3(.80,.93,1.), vec3(.24,.52,.80), uNoche), uEspuma, .12); a = smoothstep(.95, .10, r)*(.66 + .06*sin(uTiempo*.7 + f));
+        }
+        if (a < .01) discard;
+        gl_FragColor = vec4(conNiebla(c, vMundo), min(a, 1.));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  }));
+  o.renderOrder = 2; return o;
+}
 function agüita(G, m) {
   G.add(lasIslas());
-  const [x, y, z] = BOCA, y0 = altura(44, 9.4), f = (g) => G.add(new T.Mesh(g, m));
-  f(cortina([x, y, z], [44, y0 + 0.35, 8.6], 0.8, 1.5, 0.7)); f(remanso(44, y0 + 0.3, 10, 3.6, 2.4));
+  const y0 = altura(44, 9.4), f = (g) => G.add(new T.Mesh(g, m));
+  f(remanso(44, y0 + 0.3, 10, 3.6, 2.4)); G.add(cascadaIsla(BOCA, [44, y0 + 0.35, 8.9]));
 }
 const nubesPropias = () => algodon([[88, 27, -36, 5], [95, 25.6, -38, 6], [-32, 24, -36, 4]]);

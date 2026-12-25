@@ -383,7 +383,10 @@ export const rioBajo = cinta(`)],
     'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { SUYO } from './terreno.js';\nimport { ruido } from './util.js';"), // Losas de hielo azul en los picos; en el aire, un témpano por escalón.
       piezas('islas-piezas', { cama: '#b9c9d3', piedra: { losa: ['#9ccde4', '#84bfdb', '#b5dced', '#74b2d2'], grada: ['#b5dced', '#8fc8e2'], muro: ['#5f9fc6', '#79b3d3', '#4a89b4', '#8cc0dc'], muroPie: '#3f7dab', bordillo: ['#f4f8fa', '#e0eef5', '#fdfefe'], canto: { tonos: ['#ffffff', '#d3ecf8', '#a9d8ec'], cubre: 0.6, alto: 0.24 }, nieve: 14, fin: 3, mata: ['#cfe0e4', '#e6f1f4'], hastaMata: 14 }, bandera: [2.8, -1, 8] })],
     ...COMUN,
-    'suelo.js': [roca(PICOS), ...TIERRA, ...HELADA.suelo],
+    // La sombra de cada isla, suave, en la nieve de abajo: es lo que las hace flotar.
+    'suelo.js': [roca(PICOS), ...TIERRA, ...HELADA.suelo, (t) => cambia(t, 'diffuseColor.rgb = c*mix(', `float som = 0.; ${[[25, 14, 12, 10], [9, 6, 13, 10], [37, 2, 18, 13], [61, 4, 11, 9]].map(([x, z, a, b]) => `som = max(som, smoothstep(1.2, .35, length((P.xz - vec2(${x}., ${z}.))/vec2(${a}., ${b}.))));`).join(' ')}
+      c *= mix(vec3(1.), vec3(.34,.47,.72), som*.85);
+      diffuseColor.rgb = c*mix(`)],
     'teleferico.js': [teleferico([66, 26])],
     'faroles.js': FAROLES,
     'lejania.js': [...HELADA.lejos, ...conNubes],
