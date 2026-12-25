@@ -190,11 +190,11 @@ function letreroAlPie(b, W) {
   const alto = W >= 700 ? 78 : W < 360 ? 48 : 60, medio = alto * 0.385, pie = Math.min(y + 3, techo);
   Object.assign(b.style, { left: '0', right: '', width: '', height: '' });
   // El nombre, en un renglón a la derecha de «Anotar». Si se pasa por poco, ese renglón le va por encima al círculo; si no, en dos.
-  const desde = mas.top - arriba < techo && mas.width ? mas.right + 4 : 6, cabe = Math.floor(W - 5 - desde);
+  const orilla = W - 12, desde = mas.top - arriba < techo && mas.width ? mas.right + 4 : 12, cabe = Math.floor(orilla - desde);
   texto.style.maxWidth = '';
   const largo = texto.offsetWidth, encima = largo > cabe && largo < cabe + 46 && Math.min(pie + texto.offsetHeight, techo) - texto.lastElementChild.offsetHeight <= mas.top - arriba + 1;
   if (largo > cabe && !encima) texto.style.maxWidth = `${cabe}px`;
-  const w = Math.min(cabe, Math.max(48, texto.offsetWidth)), h = Math.max(48, texto.offsetHeight), izq = Math.round(Math.max(desde, Math.min(x - w / 2, W - 5 - w))), sube = Math.round(Math.min(pie + texto.offsetHeight, techo) - h);
+  const w = Math.min(cabe, Math.max(48, texto.offsetWidth)), h = Math.max(48, texto.offsetHeight), izq = Math.round(Math.max(desde, Math.min(x - w / 2, orilla - w))), sube = Math.round(Math.min(pie + texto.offsetHeight, techo) - h);
   b.style.width = `${w}px`;
   Object.assign(b.style, { left: `${izq}px`, top: `${sube}px` });
   Object.assign(poste.style, { left: `${Math.round(x - medio - izq)}px`, top: `${Math.round(pie - alto - sube)}px`, width: `${Math.round(2 * medio)}px`, height: `${alto}px` });

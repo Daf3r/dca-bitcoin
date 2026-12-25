@@ -25,6 +25,7 @@ try {
     for (const [k, q] of Object.entries(m.otros)) assert.ok(!cruza(m.zona, q), `${caso}: el letrero se cruza con ${k}: ${m.zona.map(Math.round)} y ${q.map(Math.round)}`);
     assert.ok(!cruza(m.poste, m.otros['m-pueblo']), `${caso}: el poste se cruza con la plaza`);
     assert.ok(dentro(m.letras) && dentro(m.poste), `${caso}: se sale de la pantalla: ${m.letras.map(Math.round)} · ${m.poste.map(Math.round)}`);
+    assert.ok(width - m.letras[2] >= 11.5, `${caso}: el nombre queda a ${Math.round(width - m.letras[2])} px del borde`);
     // Las flechas del poste, por encima de las letras; con la letra más grande, al menos la de arriba.
     assert.ok(m.letras[1] >= m.poste[1] + (m.poste[3] - m.poste[1]) * (letra === 'muy-grande' ? 0.35 : 0.65), `${caso}: las letras tapan el poste`);
     await foto(`letrero-${width}${letra && `-${letra}`}`);
