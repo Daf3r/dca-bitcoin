@@ -1,5 +1,6 @@
 // La maqueta (620 a 623): el valle entero sobre una mesa. Libro de prueba, sin tarjeta gráfica y sin red.
 //   node tests/la_maqueta.mjs [recorrido] [ambiente] [telefono] [grandes]    CAPTURA=<carpeta> deja una imagen de cada tamaño.
+// En el CI va por partes (PARTE=recorrido, PARTE=ambiente y PARTE=telefono,grandes): dos valles en 3D a la vez, sin tarjeta, se quitan el tiempo uno al otro.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
@@ -77,27 +78,46 @@ async function losTamanos(b, url, /** @type {[number, number, string?][]} */ tam
   await cerrar();
 }
 
-/** En el Modo ambiental se llega con el botón de los lugares, da la vuelta sola y las flechas la mueven a ella y no a la luz. */
+/** Dos cambios seguidos: el primero no destapa el lienzo mientras el segundo no ha puesto lo suyo, y al final no queda tapado. */
+async function dosFundidos(p) {
+  assert.deepEqual(await p.evaluate(async () => {
+    const { fundido } = await import(performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('/maqueta-3d.js'))), e = document.createElement('div'), ve = [];
+    const tapado = () => 'funde' in e.dataset, espera = (ms) => new Promise((f) => { setTimeout(f, ms); });
+    const uno = fundido(e, () => {}), dos = fundido(e, async () => { await uno; ve.push(tapado()); await espera(50); ve.push(tapado()); });
+    await dos;
+    return [...ve, tapado()];
+  }), [true, true, false], 'lo enciende el último cambio');
+}
+
+/** En el Modo ambiental se llega con el botón de los lugares, da la vuelta sola y las flechas la mueven a ella y no a la luz. Lienzo pequeño: aquí sí hay
+ * fundido y la cámara no para, y sin tarjeta gráfica cada cuadro cuesta. */
 async function enElAmbiente(b, url) {
-  const { p, cerrar } = await pagina(b, url, { width: 700, height: 460, hora: '10', config: { tresd: '3d' } });
+  const { p, cerrar } = await pagina(b, url, { width: 520, height: 340, hora: '10', config: { tresd: '3d' } });
   p.setDefaultTimeout(60000);
   await p.goto(`${url}/ambiente?lugar=maqueta`, { waitUntil: 'domcontentloaded' });
-  await p.waitForFunction(() => document.documentElement.hasAttribute('data-am-maqueta') && document.querySelector('.valle-3d:not([data-funde])'));
+  const enLaMesa = () => p.waitForFunction(() => document.documentElement.hasAttribute('data-am-maqueta') && document.querySelector('.valle-3d:not([data-funde])'));
+  await enLaMesa();
   assert.equal(await p.getAttribute('#am-lugar', 'aria-label'), 'Volver al valle');
+  await dosFundidos(p);
   const luz = await p.evaluate(() => document.documentElement.dataset.cielo);
   await p.keyboard.press('ArrowRight');
   assert.equal(await p.evaluate(() => document.documentElement.dataset.cielo), luz, 'la flecha no cambia la luz');
   if (CAPTURA) { await p.waitForTimeout(3500); await p.screenshot({ path: `${CAPTURA}/ambiente.png` }); }
   assert.equal(await p.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.className), 'valle-3d', 'el ratón y el dedo llegan a la maqueta');
-  await p.evaluate(() => document.getElementById('am-lugar').click());
-  await p.waitForFunction(() => !document.documentElement.hasAttribute('data-am-maqueta') && document.querySelector('.valle-3d:not([data-funde])'));
-  assert.equal(await p.getAttribute('#am-lugar', 'aria-label'), 'Ir a otro lugar');
   // Desde el modo foto también se sale bien de ella.
-  await p.evaluate(() => { location.href = '/ambiente?lugar=maqueta'; });
-  await p.waitForFunction(() => document.documentElement.hasAttribute('data-am-maqueta') && document.querySelector('.valle-3d:not([data-funde])'));
+  const fuera = () => p.waitForFunction(() => !document.documentElement.hasAttribute('data-am-maqueta') && document.querySelector('.valle-3d:not([data-funde])'));
   await p.evaluate(() => document.getElementById('am-foto').click());
   await p.click('#ac-lugares [data-k=laguna]');
-  await p.waitForFunction(() => !document.documentElement.hasAttribute('data-am-maqueta') && document.querySelector('.valle-3d:not([data-funde])'));
+  await fuera();
+  assert.equal(await p.getAttribute('#am-lugar', 'aria-label'), 'Ir a otro lugar');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(() => !document.documentElement.hasAttribute('data-am-foto'));
+  // Y se vuelve a entrar con el botón de los lugares: el mismo, dentro, regresa al valle.
+  await p.evaluate(() => { const b = document.getElementById('am-lugar'); for (let i = 0; i < 12 && !document.documentElement.hasAttribute('data-am-maqueta'); i++) b.click(); });
+  await enLaMesa();
+  assert.equal(await p.getAttribute('#am-lugar', 'aria-label'), 'Volver al valle');
+  await p.evaluate(() => document.getElementById('am-lugar').click());
+  await fuera();
   assert.equal(await p.getAttribute('#am-lugar', 'aria-label'), 'Ir a otro lugar');
   await cerrar();
 }
@@ -107,10 +127,10 @@ const PARTES = {
   telefono: (b, url) => losTamanos(b, url, [[390, 844], [390, 844, 'muy-grande'], [320, 568, 'grande'], [320, 568], [844, 390, 'grande'], [844, 390]]),
   grandes: (b, url) => losTamanos(b, url, [[768, 1024, 'muy-grande'], [1440, 900], [1920, 1080], [2560, 1440]]),
 };
-const pedidas = process.argv.slice(2).filter((k) => PARTES[k]), partes = pedidas.length ? pedidas : Object.keys(PARTES);
+const pedidas = (process.env.PARTE?.split(',') ?? process.argv.slice(2)).filter((k) => PARTES[k]), partes = pedidas.length ? pedidas : Object.keys(PARTES);
 const s = await servidor('anio'), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
-  // De dos en dos: más valles en 3D a la vez son demasiados sin tarjeta.
-  for (let i = 0; i < partes.length; i += 2) await Promise.all(partes.slice(i, i + 2).map(async (k) => { const t = Date.now(); await PARTES[k](b, s.url); console.log(`620 a 623 · ${k}: ${Math.round((Date.now() - t) / 1000)} s`); }));
+  // De una en una: cada parte trae su valle en 3D.
+  for (const k of partes) { const t = Date.now(); await PARTES[k](b, s.url); console.log(`620 a 623 · ${k}: ${Math.round((Date.now() - t) / 1000)} s`); }
   console.log('622 · La maqueta: se entra, se gira y se sale, en todos los tamaños.');
 } finally { await b.close(); s.parar(); }

@@ -110,8 +110,8 @@ async function laPlaya(b, url) {
   assert.match(await p.innerText('.rv-cartel'), /^Se fueron a la playa/);
   await p.click('[data-lugar=playa]');
   assert.match(await p.innerText('.rv-cartel'), /^Un día en la playa\s+Medio pueblo llegó en el tren/);
-  // Con once lugares, ningún nombre se sale de su botón ni el cartel pisa los mandos, en ningún ancho.
-  for (const [width, height, letra = ''] of [[1920, 1080], [1024, 768, 'muy-grande'], [768, 1024, 'muy-grande'], [700, 900], [640, 900], [500, 900, 'grande'], [320, 568], [932, 430], [844, 390, 'grande'], [667, 375]]) {
+  // Con once lugares, ningún nombre se sale de su botón (con 4 px de aire) ni el cartel pisa los mandos, en ningún ancho ni con otra letra.
+  for (const [width, height, letra = ''] of [[1920, 1080], [1920, 1080, 'muy-grande'], [1024, 768], [1024, 768, 'muy-grande'], [901, 900, 'muy-grande'], [768, 1024], [768, 1024, 'muy-grande'], [700, 900], [700, 900, 'grande'], [640, 900], [500, 900, 'grande'], [390, 844], [390, 844, 'muy-grande'], [320, 568], [320, 568, 'muy-grande'], [932, 430], [844, 390, 'grande'], [667, 375]]) {
     await p.setViewportSize({ width, height });
     await p.evaluate((l) => { document.documentElement.dataset.letra = l; }, letra);
     await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -122,7 +122,7 @@ async function laPlaya(b, url) {
       for (const e of document.querySelectorAll('.rv-barra button')) {
         const r = caja(e), l = caja(e.querySelector('span'));
         if (r.width < 48 || r.height < 48) mal.push(`${e.dataset.lugar}: zona de toque`);
-        if (l.width > 2 && (l.left < r.left || l.right > r.right)) mal.push(`${e.dataset.lugar}: el nombre se sale`);
+        if (l.width > 2 && (l.left < r.left + 4 || l.right > r.right - 4)) mal.push(`${e.dataset.lugar}: el nombre se sale`);
       }
       return mal;
     }), [], `${width} × ${height} ${letra}`);
