@@ -173,7 +173,7 @@ BLOQUE='campamento 72:' node tests/test_ui.mjs   # un solo bloque
 - En el mismo servidor, **no tocar**: RemesaFam, Vaultwarden (127.0.0.1:18081), AdGuard, wg-easy.
 - `data/vapid_private.pem` **no se borra**: si no, todos tendrían que reactivar los avisos.
 - Emergencia: `SOLO_LECTURA=1` en el entorno de `app` deja todo en solo mirar.
-- Desplegar, en este orden:
+- Desplegar lo hace el dueño, con su propio comando: **no se le pasan los pasos** (lo pidió el 25 dic 2026); se le dice qué entró a `main` y si su CI está en verde. De referencia, el orden es:
 
 ```bash
 docker compose exec backup python backup.py

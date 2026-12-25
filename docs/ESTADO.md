@@ -52,7 +52,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **Las pruebas largas las corre GitHub.** Aquí, antes de subir: `verificar_todo.mjs rapidas`, los bloques y expediciones de lo que se tocó, y `barrido pestanas`, que el CI no corre. La interfaz
   completa, las expediciones, accesibilidad, el banco y Lighthouse se ven en el PR, que tarda unos 13 minutos; con el CI en rojo no se mezcla. Lo pidió el dueño el 24 dic 2026, para avanzar más rápido.
 - **Las sesiones se hablan antes de mezclar** si hay otra abierta en este repositorio, «para no hacer algo que arruine lo ya trabajado».
-- **Desplegar en el servidor** lo sigue haciendo el dueño: estar en `main` no cambia la app que usa la familia. Lo último que desplegó, la noche del 24 dic 2026, llega hasta el lote 15 (`6d83cdc5`).
+- **Desplegar en el servidor** lo sigue haciendo el dueño, con su propio comando: no hace falta pasárselo cada vez. Estar en `main` no cambia la app que usa la familia. Lo último que desplegó, la noche del 24 dic 2026, llega hasta el lote 15 (`6d83cdc5`).
 - **El orden de las pestañas**: cada una responde una pregunta, y lo principal va arriba y en grande. La propuesta que aprobó:
   [El orden nuevo de las pestañas](https://claude.ai/artifact/CX4k35mTyBws6HwFLosstq). Se puede quitar una tarjeta si se rehace mejor y no se pierde ningún dato.
 - **Los avisos llegan con el cartero solo donde hay 3D**; con el dibujo se abren como siempre. Y el compañero empieza en «Nadie»: lo elige cada quien. [511, 514]
@@ -126,7 +126,7 @@ el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión 
 4. Si otra sesión trabaja en el repositorio, se le avisa y se le pregunta si algo suyo choca. Después se mezcla en `main` **con commit de mezcla** (ni squash ni rebase:
    así no se rompe una rama que parta de esta) y se comprueba que `main` quedó igual que lo probado. Con el CI en rojo o un conflicto sin resolver no se mezcla.
 5. Solo entonces se abre una sesión nueva para el lote que sigue, que parte de `main`, con el encargo de leer esta página y CLAUDE.md y de hacer lo mismo al terminar,
-   y se le da el enlace al dueño, con lo que le toca desplegar y mirar. Así hasta que no queden lotes.
+   y se le da el enlace al dueño, con lo que entró a `main` y lo que le toca mirar. Así hasta que no queden lotes.
 
 ## Páginas aprobadas
 [El valle en 3D](https://claude.ai/artifact/W4is3bmY2wXen8ew9jMbry) · [Las ideas](https://claude.ai/artifact/6fZdaqmxhe7ZVmjr9GK6GL) · [Los menús](https://claude.ai/artifact/Kfs9WgLw76WRm2CAU4oCoo) · [Los osos del valle](https://claude.ai/artifact/EfeqiWtq6ZV32hTKcF65GF) · [Avance](https://claude.ai/artifact/LehnZETRr6KnDre6dc55WJ). Son privadas: solo las abre la cuenta del dueño.
