@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, halos, prisma, roca, ventana } from './camino.js';
-import { escuela } from './escuela.js';
+import { escuela, PISO_E } from './escuela.js';
 import { EPOCA } from './epoca.js';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { UA } from './agua.js';
@@ -134,7 +134,7 @@ function casa(m, v, o) {
     PUERTAS.push([...punto(puertaEn, 1.42, d / 2 + 0.2), ry]);
     const de = m.partes.length;
     puerta(m, puertaEn, d / 2, 0.95, 1.85, pc, { enArco: arcoP });
-    if (vive) VIVEN[vive] = { partes: [0, 1, 2, 3, 4].map((i) => [de + i, 0]), en: punto(puertaEn, 1.1, d / 2 + 0.1) };
+    if (vive) VIVEN[vive] = { partes: [0, 1, 2, 3, 4, 5].map((i) => [de + i, 0]), en: punto(puertaEn, 1.1, d / 2 + 0.1) };
     for (const s of vidrios) {
       const vx = puertaEn * 0.2 + s * (w / 2 - 1.05);
       ventana(m, v, vx, 1.58, d / 2 + 0.01, 0.92, 0.95, MARCO);
@@ -535,7 +535,7 @@ export function pueblo() {
     for (const s of [-1, 1]) m.bloque(0.12, 0.62, 0.62, '#22323f', { x: s * 0.9, y: 0.31, z: -0.02, r: 0.03 }).bloque(0.1, 1.0, 0.1, '#22323f', { x: s * 0.9, y: 0.92, z: -0.42, rx: -0.16, r: 0.03 });
   });
   bici(m, -24.1, 97.0, 0.12);
-  escuela(m, v, hal, { tejado, maceta });
+  const deEscuela = escuela(m, v, hal, { tejado, maceta });
   // Macetas y matas a la orilla de la plaza.
   for (const [x, z, s] of [[-20.4, 108.8, 1.15], [-19.6, 94.9, 0.9], [-54.6, 99, 1], [-41.8, 94.6, 0.8]]) maceta(m, x, PISO, z, s, az);
   const suelo = plaza(m);
@@ -558,6 +558,9 @@ export function pueblo() {
   G.add(campana);
   G.userData.campana = campana;
   G.userData.plaza = suelo; // la maqueta la corta en su borde (622)
+  // (561) Las hojas que se abren cuando los tres vuelven del teleférico: de qué vértice a cuál y su bisagra.
+  const c = Math.cos(-0.18), s = Math.sin(-0.18), LIBRERIA = [-19.2 - 2.12 * c + 2.35 * s, PISO, 90.8 + 2.12 * s + 2.35 * c];
+  G.userData.hojas = { malla: quieto, hojas: { casa: [{ partes: [VIVEN.libreria.partes[1][0], VIVEN.libreria.partes[5][1]], en: LIBRERIA }], escuela: deEscuela.map(([i, n, x, z]) => ({ partes: [van[i], van[i + n]], en: [x, PISO_E, z] })) } };
   G.userData.casas = { malla: quieto, puertas: VIVEN };
   return G;
 }

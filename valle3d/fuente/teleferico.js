@@ -41,6 +41,8 @@ function carro(u, l, p) {
   for (let i = -3; i <= 3; i++) { cable(Math.min(1, Math.max(0, u + (i * 0.45) / LARGO)), l, p); x += p.x / 7; y += p.y / 7; z += p.z / 7; }
   return p.set(x, y, z);
 }
+/** (561) La estación de abajo, para quien anda por ella: de sus medidas (x a lo ancho, z hacia el valle) al valle; la altura de las tablas y cuánto está girada. */
+export const ANDEN = { y: PISO_A + 0.06, ry: RUMBO, x: -LADO, en: (a, b) => [ABAJO[0] + a * Math.cos(RUMBO) + b * Math.sin(RUMBO), ABAJO[1] - a * Math.sin(RUMBO) + b * Math.cos(RUMBO)] };
 export const ESTACION = new T.Vector3(ARRIBA[0], PISO_B, ARRIBA[1]);
 /** Un punto del cable: 0 abajo, 1 arriba. */
 export const enElCable = (u) => cable(u, 0);
@@ -142,14 +144,33 @@ function portico(m, y, pies) {
 /** Lo que mide una cabina, desde el cable: ancho, fondo y las alturas del piso, del borde y del techo. */
 export const CABINA = { W: 2.5, D: 2.3, y0: -CAE + 0.12, y1: -CAE + 1.14, y2: -CAE + 2.12 };
 /** Un marco de tablas: por fuera `w` × `d`, de `g` de grueso y `h` de alto, con las esquinas redondeadas. */
-function marco(m, w, d, g, h, y, r, color) {
+function marco(m, w, d, g, h, y, r, color, puerta = 0) {
+  if (puerta) {
+    // Abierto por delante (la z de la cabina es la -y de la placa): por fuera de un canto al otro, y de vuelta por dentro.
+    const a = w / 2, b = d / 2, i = a - g, j = b - g, q = Math.max(0.02, r - g), P = Math.PI;
+    const f = new T.Shape().moveTo(puerta, -b).lineTo(a - r, -b).absarc(a - r, -b + r, r, -P / 2, 0).lineTo(a, b - r).absarc(a - r, b - r, r, 0, P / 2).lineTo(-a + r, b).absarc(-a + r, b - r, r, P / 2, P).lineTo(-a, -b + r).absarc(-a + r, -b + r, r, P, P * 1.5).lineTo(-puerta, -b)
+      .lineTo(-puerta, -j).lineTo(-i + q, -j).absarc(-i + q, -j + q, q, P * 1.5, P, true).lineTo(-i, j - q).absarc(-i + q, j - q, q, P, P / 2, true).lineTo(i - q, j).absarc(i - q, j - q, q, P / 2, 0, true).lineTo(i, -j + q).absarc(i - q, -j + q, q, 0, -P / 2, true).lineTo(puerta, -j);
+    m.placa(f, h, color, { y, rx: -P / 2, curva: 5 });
+    return;
+  }
   const ruta = (f, a, b, q) => f.moveTo(-a + q, -b).lineTo(a - q, -b).absarc(a - q, -b + q, q, -Math.PI / 2, 0).lineTo(a, b - q).absarc(a - q, b - q, q, 0, Math.PI / 2).lineTo(-a + q, b).absarc(-a + q, b - q, q, Math.PI / 2, Math.PI).lineTo(-a, -b + q).absarc(-a + q, -b + q, q, Math.PI, Math.PI * 1.5);
   const f = ruta(new T.Shape(), w / 2, d / 2, r);
   f.holes.push(ruta(new T.Path(), w / 2 - g, d / 2 - g, Math.max(0.02, r - g)));
   m.placa(f, h, color, { y, rx: -Math.PI / 2, curva: 5 });
 }
-/** La cabina cuelga del origen, que es el cable. `hueca`: por dentro se puede estar (en-cabina.js); si no, abajo es un solo bloque. */
-export function cabina(color, oscuro, quienes, hueca = false, alza = 0.12) {
+/** Medio ancho de la puerta. */
+export const PUERTA = 0.5;
+/** La hoja de la puerta, con su bisagra en el origen: hacia `x`, del ancho del hueco. */
+function hoja(color, oscuro) {
+  const m = new Modelo(), { y0, y1 } = CABINA, w = 2 * PUERTA - 0.03, x = w / 2 + 0.015;
+  m.bloque(w, 0.98, 0.08, color, { x, y: y0 + 0.52, z: -0.045, r: 0.02 }).bloque(w, 0.17, 0.05, CREMA, { x, y: y0 + 0.56, z: 0.005, r: 0.015 }).bloque(w, 0.1, 0.2, oscuro, { x, y: y1 - 0.01, z: -0.04, r: 0.03 });
+  for (let i = 0; i < 5; i++) m.bloque(w / 5 - 0.015, 0.82, 0.03, i % 2 ? '#f3dfb8' : '#ecd3a4', { x: 0.015 + ((i + 0.5) * w) / 5, y: y0 + 0.53, z: -0.095, r: 0.01 });
+  for (const s of [-1, 1]) m.bloque(0.05, 0.84, 0.05, oscuro, { x: x + s * (w / 2 - 0.05), y: y0 + 0.5, z: 0.01, r: 0.01 });
+  return m.bloque(0.05, 0.18, 0.06, '#f0b94e', { x: w - 0.14, y: y0 + 0.76, z: 0.03, r: 0.02 });
+}
+/** La cabina cuelga del origen, que es el cable. `hueca`: por dentro se puede estar (en-cabina.js); si no, abajo es un solo bloque. `puerta`: además se abre
+ * (ultimo-viaje.js), y su hoja queda en `userData.hoja`. */
+export function cabina(color, oscuro, quienes, hueca = false, alza = 0.12, puerta = 0) {
   const m = new Modelo(), v = new Modelo(), { W, D, y0, y1, y2 } = CABINA;
   // El carro con sus dos ruedas y el brazo, que baja por fuera y entra al centro del techo.
   m.bloque(0.2, 0.26, 1.0, FIERRO, { y: 0.12, r: 0.06 });
@@ -157,17 +178,17 @@ export function cabina(color, oscuro, quienes, hueca = false, alza = 0.12) {
   m.tubo([[0, 0.06, 0], [0, -0.5, 0], [0, y2 + 0.36, 0]], 0.085, FIERRO, { n: 9, tramos: 4 }).cil(0.26, 0.16, 0.2, FIERRO, { y: y2 + 0.44, n: 16 });
   // El cuerpo: abajo cerrado y redondeado, arriba abierto entre postes.
   if (hueca) {
-    marco(m, W, D, 0.09, 1, y0 + 0.02, 0.24, color);
-    marco(m, W + 0.04, D + 0.04, 0.05, 0.17, y0 + 0.475, 0.25, CREMA);
-    marco(m, W + 0.12, D + 0.12, 0.2, 0.1, y1 - 0.06, 0.26, oscuro);
-    porDentro(m);
+    marco(m, W, D, 0.09, 1, y0 + 0.02, 0.24, color, puerta);
+    marco(m, W + 0.04, D + 0.04, 0.05, 0.17, y0 + 0.475, 0.25, CREMA, puerta);
+    marco(m, W + 0.12, D + 0.12, 0.2, 0.1, y1 - 0.06, 0.26, oscuro, puerta);
+    porDentro(m, puerta);
   } else m.bloque(W, 1.02, D, color, { y: (y0 + y1) / 2, r: 0.26 }).bloque(W + 0.04, 0.17, D + 0.04, CREMA, { y: y0 + 0.56, r: 0.07 }).bloque(W + 0.12, 0.12, D + 0.12, oscuro, { y: y1 - 0.02, r: 0.05 });
   for (const s of [-1, 1]) for (const z of [-1, 1]) m.bloque(0.16, 1.06, 0.16, color, { x: s * (W / 2 - 0.12), y: (y1 + y2) / 2, z: z * (D / 2 - 0.12), r: 0.04 });
   m.bloque(W + 0.04, 0.16, D + 0.04, color, { y: y2 - 0.02, r: 0.06 });
   // El techo azul, abombado, con su filo.
   m.pon(new T.SphereGeometry(1, 28, 8, 0, 6.2832, 0, Math.PI / 2), '#2a6fb4', { y: y2 + 0.06, sx: W * 0.64, sy: 0.42, sz: D * 0.65 }).torno([[0, 0], [1, 0], [1.02, 0.05], [1, 0.1], [0, 0.1]], '#1f558e', { y: y2 + 0.01, sx: W * 0.645, sz: D * 0.655, n: 30 });
   // La puerta, con su manija.
-  m.bloque(0.05, 0.84, 0.05, oscuro, { x: 0.42, y: y0 + 0.5, z: D / 2 + 0.01, r: 0.01 }).bloque(0.05, 0.84, 0.05, oscuro, { x: -0.42, y: y0 + 0.5, z: D / 2 + 0.01, r: 0.01 }).bloque(0.05, 0.18, 0.06, '#f0b94e', { x: 0.28, y: y0 + 0.76, z: D / 2 + 0.03, r: 0.02 });
+  if (!puerta) m.bloque(0.05, 0.84, 0.05, oscuro, { x: 0.42, y: y0 + 0.5, z: D / 2 + 0.01, r: 0.01 }).bloque(0.05, 0.84, 0.05, oscuro, { x: -0.42, y: y0 + 0.5, z: D / 2 + 0.01, r: 0.01 }).bloque(0.05, 0.18, 0.06, '#f0b94e', { x: 0.28, y: y0 + 0.76, z: D / 2 + 0.03, r: 0.02 });
   v.esfera(hueca ? 0.07 : 0.13, '#fff3d0', { y: y2 - (hueca ? 0.22 : 0.16), z: hueca ? FOCO : 0, n: hueca ? 24 : 10 });
   const G = new T.Group(), a = new T.Mesh(m.geometria(), mate()), l = new T.Mesh(v.geometria(), brillo({ vertexColors: true })), [PIEL, LINEA] = pielYLinea(), pieles = [], lineas = [];
   // Las medidas de los osos son de 100 de alto: así el contorno sale del mismo grueso que en los demás.
@@ -180,6 +201,12 @@ export function cabina(color, oscuro, quienes, hueca = false, alza = 0.12) {
   a.castShadow = a.receiveShadow = true;
   G.add(a, l);
   if (pieles.length) for (const o of [new T.Mesh(mergeGeometries(pieles), PIEL), new T.Mesh(mergeGeometries(lineas), LINEA)]) { o.scale.setScalar(K); G.add(o); }
+  if (puerta) {
+    const h = G.userData.hoja = new T.Mesh(hoja(color, oscuro).geometria(), a.material);
+    h.position.set(-puerta, 0, D / 2);
+    h.castShadow = h.receiveShadow = true;
+    G.add(h);
+  }
   G.rotation.order = 'YXZ';
   return G;
 }
@@ -197,7 +224,7 @@ export const LLENA = [[-0.66, 0.36, 1.5, 0.1, ['#d9382f', CREMA]], [0.66, 0.42, 
 export const SITIO = [-0.5, -0.5], TALLA = 1.66;
 
 /** Por dentro: piso de duelas, tablas en las paredes, el pasamanos de latón y el techo con sus vigas. */
-function porDentro(m) {
+function porDentro(m, puerta = 0) {
   const { W, D, y0, y1, y2 } = CABINA, a = W / 2 - 0.1, b = D / 2 - 0.1, n = 9;
   m.bloque(W - 0.12, 0.1, D - 0.12, MADO, { y: y0 + 0.05, r: 0.03 });
   for (let i = 0; i < n; i++) m.bloque(((W - 0.2) / n) - 0.02, 0.05, D - 0.2, i % 2 ? '#c98f56' : '#d5a068', { x: -a + ((i + 0.5) * (W - 0.2)) / n, y: y0 + 0.105, r: 0.01 });
@@ -205,10 +232,13 @@ function porDentro(m) {
     for (let i = 0; i < 8; i++) {
       const c = i % 2 ? '#f3dfb8' : '#ecd3a4';
       m.bloque(0.04, 0.82, (D - 0.34) / 8 - 0.015, c, { x: s * (a - 0.01), y: y0 + 0.53, z: -b + 0.07 + ((i + 0.5) * (D - 0.34)) / 8, r: 0.01 });
-      m.bloque((W - 0.34) / 8 - 0.015, 0.82, 0.04, c, { x: -a + 0.07 + ((i + 0.5) * (W - 0.34)) / 8, y: y0 + 0.53, z: s * (b - 0.01), r: 0.01 });
+      const x = -a + 0.07 + ((i + 0.5) * (W - 0.34)) / 8;
+      if (!puerta || s < 0 || Math.abs(x) > puerta + 0.1) m.bloque((W - 0.34) / 8 - 0.015, 0.82, 0.04, c, { x, y: y0 + 0.53, z: s * (b - 0.01), r: 0.01 });
     }
     // El zócalo, y el pasamanos a la altura de las patitas.
-    m.bloque(0.06, 0.12, D - 0.3, MADO, { x: s * (a - 0.04), y: y0 + 0.19, r: 0.015 }).bloque(W - 0.3, 0.12, 0.06, MADO, { y: y0 + 0.19, z: s * (b - 0.04), r: 0.015 });
+    m.bloque(0.06, 0.12, D - 0.3, MADO, { x: s * (a - 0.04), y: y0 + 0.19, r: 0.015 });
+    if (!puerta || s < 0) m.bloque(W - 0.3, 0.12, 0.06, MADO, { y: y0 + 0.19, z: s * (b - 0.04), r: 0.015 });
+    else for (const k of [-1, 1]) m.bloque(0.5, 0.12, 0.06, MADO, { x: k * (puerta + 0.27), y: y0 + 0.19, z: b - 0.04, r: 0.015 });
     m.cil(0.028, 0.028, D - 0.44, '#e8b14a', { x: s * (a - 0.12), y: y0 + PASAMANOS, rx: Math.PI / 2, n: 12 });
     for (const z of [-0.7, 0, 0.7]) m.bloque(0.12, 0.05, 0.05, '#c08a30', { x: s * (a - 0.06), y: y0 + PASAMANOS - 0.02, z, r: 0.015 });
   }
@@ -248,13 +278,13 @@ export function teleferico() {
   for (const l of [-LADO, LADO]) m.tubo(Array.from({ length: 61 }, (_, i) => cable(i / 60, l).toArray()), 0.05, '#3a4650', { n: 5, tramos: 90, tapas: false });
   const quieto = new T.Mesh(m.geometria(), mate()), luz = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
   quieto.castShadow = quieto.receiveShadow = true;
-  const AMARILLO = ['#f0b04a', '#b8742a'];
+  const AMARILLO = ['#f0b04a', '#b8742a'], ROJA = [ROJO, '#9d2f24'];
   // La roja va llena; en la amarilla va un vecino, y ahí es donde uno se sube (561).
-  const cab = [cabina(ROJO, '#9d2f24', LLENA, false, ASIENTO), cabina(...AMARILLO, [])];
+  const cab = [cabina(...ROJA, LLENA, false, ASIENTO), cabina(...AMARILLO, [])], tres = cab[0].children.slice(2);
   G.add(quieto, luz, ...cab, halos(focos.map((f) => [...f, 3]), '#ffb04a', 0.6));
   const INI = 2 / LARGO, FIN = 1 - 2 / LARGO, P = new T.Vector3(), Q = new T.Vector3();
   const tramo = (x) => (x < ESPERA + VIAJE ? camino(x - ESPERA) : 1 - camino(x - 2 * ESPERA - VIAJE));
-  let s = 0, anda = false, sola = null, conQuien = '', va = 0;
+  let s = 0, anda = false, sola = null, conQuien = '', va = 0, llena = true;
   const pon = (u, t) => cab.forEach((c, i) => {
     // Una sube por un cable mientras la otra baja por el suyo.
     const q = mezcla(INI, FIN, i ? 1 - u : u), mueve = Math.min(1, Math.min(u, 1 - u) * 12);
@@ -265,6 +295,15 @@ export function teleferico() {
     focos, cabinas: cab,
     /** La misma cabina amarilla, hueca, para ir dentro. */
     hueca: () => cabina(...AMARILLO, [], true),
+    /** La roja (0) o la amarilla (1), hueca y con puerta que se abre, para subir y bajar a pie (ultimo-viaje.js). */
+    conPuerta: (i) => cabina(...(i ? AMARILLO : ROJA), [], true, 0.12, PUERTA),
+    /** Quién se ve sentado en cada una, y si llevan la luz encendida. Cuando el teleférico para van vacías y a oscuras. */
+    ocupa(roja, amarilla, luz = true) {
+      for (const o of tres) o.visible = roja;
+      for (const o of sola ?? []) o.visible = amarilla;
+      llena = amarilla;
+      for (const c of cab) c.children[1].visible = luz;
+    },
     /** En qué va la amarilla: `sube`, `baja`, `abajo` o `arriba`; cuánto lleva de ese tramo (0 a 1) y cuántos segundos le faltan. */
     get viaje() {
       const m = CICLO / 2, k = s % m, arriba = s < m;
@@ -296,6 +335,7 @@ export function teleferico() {
       const c = cabina(...AMARILLO, [[...SITIO, TALLA, -Math.PI / 2, quien]]);
       sola?.forEach((o) => { cab[1].remove(o); o.geometry.dispose(); });
       sola = c.children.slice(2);
+      for (const o of sola) o.visible = llena;
       cab[1].add(...sola);
       return sola;
     },

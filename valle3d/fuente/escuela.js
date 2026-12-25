@@ -26,6 +26,7 @@ export const deEscuela = (x, z) => { const [a, b, g] = ESCUELA; return [a + x * 
 
 /** @param {any} m lo quieto del pueblo @param {any} v los vidrios @param {number[][]} hal los halos @param {{ tejado: any, maceta: any }} de lo que ya sabe hacer el pueblo */
 export function escuela(m, v, hal, { tejado, maceta }) {
+  const hojas = []; // (561) dónde empieza cada hoja de la puerta en lo quieto, cuántas piezas tiene y su bisagra
   const az = semilla(570), W = 7.4, D = 4.4, H = 3.7, [X, Z, ry] = ESCUELA, donde = { x: X, y: PISO_E, z: Z, ry };
   m.en(donde, () => v.en(donde, () => {
     // El cuerpo: cal arriba, azul abajo y su teja.
@@ -54,6 +55,7 @@ export function escuela(m, v, hal, { tejado, maceta }) {
     // La puerta: dos hojas azules y un marco ancho de madera clara, que es donde se miden.
     m.caja(1.6, 3.32, 0.08, '#2a1a12', { y: 1.66, z: FRENTE - 0.02 });
     for (const s of [-1, 1]) {
+      hojas.push([m.partes.length, 4, ...deEscuela(s * 0.77, FRENTE + 0.05)]);
       m.bloque(0.76, 3.2, 0.09, AZULO, { x: s * 0.39, y: 1.62, z: FRENTE + 0.05, r: 0.02 });
       for (const [y, h] of [[0.72, 1.05], [2.2, 1.5]]) m.bloque(0.52, h, 0.05, AZUL, { x: s * 0.39, y, z: FRENTE + 0.1, r: 0.02 });
       m.esfera(0.06, '#ffd05e', { x: s * 0.1, y: 1.5, z: FRENTE + 0.16, n: 10 });
@@ -86,6 +88,7 @@ export function escuela(m, v, hal, { tejado, maceta }) {
     // Los botes de pintura, al pie.
     ['#e8573c', '#4f8fd4', '#ffce5a'].forEach((c, i) => m.en({ x: -an / 2 + 0.7 + i * 0.42, y: altura(px - an / 2 + 0.7 + i * 0.42, pz + 0.7) - BASE - 0.02, z: 0.62 + (i % 2) * 0.16 }, () => m.cil(0.16, 0.15, 0.3, '#d9dfe2', { y: 0.15, n: 12 }).cil(0.135, 0.135, 0.02, c, { y: 0.3, n: 12 })));
   });
+  return hojas;
 }
 
 /** El lienzo de todo lo escrito y lo pintado, y el sitio de cada cosa en él, de 0 a 1: [x, y, ancho, alto]. */

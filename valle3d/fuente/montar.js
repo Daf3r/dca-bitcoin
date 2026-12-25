@@ -45,6 +45,7 @@ import { poste } from './poste.js';
 import { guardaSombras } from './sombras.js';
 import { enElCable, ESTACION, teleferico } from './teleferico.js';
 import { enCabina } from './en-cabina.js';
+import { ultimoViaje } from './ultimo-viaje.js';
 import { enGlobo } from './en-globo.js';
 import { globo } from './globo.js';
 import { temporada } from './temporada.js';
@@ -141,9 +142,9 @@ export async function montar(lienzo, op) {
   const gru = gruta({ r, cam, alListo: () => pide() }); // (552) la cueva: una escena aparte, que se arma al entrar
   gru.pon(op.cristales ?? { hechos: 0, sigue: true });
   op.alArmar?.({ e, osos, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
-  const cabi = enCabina({ tel, arboles: veg.userData.troncos, alPoner: sinEspejo }); // (561)
+  const cabi = enCabina({ tel, arboles: veg.userData.troncos, alPoner: sinEspejo }), ult = ultimoViaje({ tel, osos, pueblo: pue.userData.hojas, estorbos: () => mom?.estorbos ?? [], alPoner: sinEspejo }); // (561)
   const glo = globo({ alPoner: sinEspejo }), eng = enGlobo({ glo, arboles: veg.userData.troncos, cumbre: rellanos.cumbre }); // (562)
-  e.add(glo.grupo);
+  e.add(glo.grupo, ult.grupo);
   /** Quién va en la cabina amarilla. Con alguien subido no se cambia de vecino. */
   const vecino = (q) => { if (cabi.fase === 'no') sinEspejo(...(tel.userData.lleva(q) ?? [])); };
   vecino('tallador');
@@ -1279,9 +1280,11 @@ export async function montar(lienzo, op) {
     if (est.mueve(reloj, y, dia.visita?.anden === 'sale', tr.userData.vagon)) { sinEspejo(est.grupo); revisa = true; }
     nadan += (Number(Boolean(mom?.nada)) - nadan) * (FOTO || !cuadro ? 1 : Math.min(1, dt * 0.35));
     lag.userData.mueve(reloj, nadan, !/^(charcos|barquitos)$/.test(momentoDe(dia)));
-    tel.userData.mueve(reloj, FOTO ? 0 : Math.max(dt, 1e-6), dia.teleferico !== false || cabi.dentro, FOTO ? reloj : segundo());
+    const seg = ult.mira(reloj, !FOTO && op.doce ? ((op.doce() % 86400) + 86400) % 86400 : null, { hoy: dia.cabinas, anda: dia.teleferico !== false, alguien: cabi.fase !== 'no' });
+    tel.userData.mueve(reloj, FOTO || seg !== null ? 0 : Math.max(dt, 1e-6), ult.corre || cabi.dentro, seg ?? (FOTO ? reloj : segundo()));
     if (typeof dia.teleferico === 'string') vecino(dia.teleferico);
     cabi.mueve(reloj, dt, { alto: as, raton: suave, deUna: reposo.matches });
+    ult.mueve(reloj, { foto: FOTO, calma: reposo.matches, sola: FOTO && U.uNoche.value > 0.5 && !dia.teleferico }); // en una foto de noche, vacías
     eng.mueve(reloj, dt, { hoy: dia.globo, doce: op.doce ? op.doce() : dia.globo?.s === undefined ? laHora() * 3600 : (dia.globo.sale ?? 0) + dia.globo.s, seg: segundo(), alto: as, raton: suave, deUna: reposo.matches, ojo: tP === 1 && cual !== 'portada' && !libre ? cam.position : null }); // (562)
     roc.mueve(reloj, dt);
     gat.mueve(reloj, dt, { alto: as, llueve: tiempo.hoy.lluvia, deUna: reposo.matches, vigila: cual !== 'portada' });
@@ -1336,7 +1339,7 @@ export async function montar(lienzo, op) {
     pes.remata(reloj, dt);
     if (!estaAlla) compa.mueve(reloj, dt, { s: tu.s, h, saluda: yo.saluda ?? 0, deUna: deGolpe });
     mom?.remata(reloj);
-    if (!cabi.luz(LAMPARAS[11])) LAMPARAS[11].copy(FAROL_DEL_TREN); // ese farol queda al otro lado de la montaña: desde la cabina no se ve
+    if (!cabi.luz(LAMPARAS[11])) { if (ult.luz) LAMPARAS[11].set(...ult.luz); else LAMPARAS[11].copy(FAROL_DEL_TREN); } // ese farol queda al otro lado de la montaña: desde la cabina, o con el último viaje, no se ve
     if (maq.dentro) maq.mueve(reloj);
   }
   function pinta(ahora) {
@@ -1668,7 +1671,7 @@ export async function montar(lienzo, op) {
         if (Math.hypot(a - x, (b - y) * 0.7) < Math.max(22, m * 1.15)) return 'La rockola';
       }
       // (561) Una cabina del teleférico: se sube a la amarilla, que es donde hay sitio.
-      if (!s && !cabi.dentro && tel.userData.anda) for (const c of tel.userData.cabinas) {
+      if (!s && !cabi.dentro && ult.puede) for (const c of tel.userData.cabinas) {
         const [a, b] = enPantalla(v4.copy(c.position), 0, -2.6), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
         v3.copy(c.position).project(cam);
         if (v3.z < 1 && Math.hypot(a - x, b - y) < Math.max(20, m * 2)) return 'El teleférico';
@@ -1708,7 +1711,9 @@ export async function montar(lienzo, op) {
     /** (600) Dónde está ahora el gato, con la cabeza en metros del valle; nulo si ahora no está: fue al claro, se mojaba o la plaza está de fiesta. */
     get gato() { const c = gat.cabeza && vis.oculto.quiere === 'banca' ? gat.cabeza : vis.oculto.cabeza; return c && { id: vis.oculto.cual, cabeza: c.toArray(), pantalla: enPantalla(v4.copy(c)) }; },
     /** (561) La cabina amarilla: si anda, por dónde va y quién va en ella; y, si alguien se subió, la cámara y el vecino. */
-    get enCabina() { return { fase: cabi.fase, anda: tel.userData.anda, quien: cabi.quien, ...cabi.va }; },
+    /** El último viaje del teleférico (561), para las pruebas. */
+    get ultimo() { return ult.va; },
+    get enCabina() { return { fase: cabi.fase, anda: ult.puede, quien: cabi.quien, ...cabi.va }; },
     /** (562) El globo: si ahora se puede subir, por dónde va y dónde está. */
     get enGlobo() { return { ella: glo.ella?.huesos[7].getWorldPosition(v3).toArray(), fase: eng.fase, hay: eng.hay, tramo: eng.tramo, s: eng.s, roces: eng.roces, corto: glo.corto, lleno: glo.lleno, sitio: glo.grupo.position.toArray(), camara: [...eng.pose.p.toArray(), ...eng.pose.o.toArray()] }; },
     /** (560) El gato, mientras se le sigue: en qué va, dónde está y dónde está la cámara. Lo usan el cartel y las pruebas. */

@@ -44,6 +44,21 @@ function cabinaDelDia(h, mueve, tiempo) {
   if (h < 6 || h >= 22 || mueve === 'azacuanes' || tiempo === 'aguacero') return false;
   return h < 17 ? 'tallador' : 'astronomo';
 }
+/** (561) A qué segundos del día para y arranca el teleférico, y si lo para el aguacero: con eso los tres oseznos se bajan y se van a pie, y por la mañana
+ * vuelven (valle3d/fuente/ultimo-viaje.js). Se mira cada cuarto de hora, que es como cambian el tiempo y los azacuanes. @type {[string, any[]]} */
+let suDia = ['', []];
+function cambiosDeCabina(f, C) {
+  const clave = `${f} ${C.climaElegido(f)}`;
+  if (suDia[0] === clave) return suDia[1];
+  const l = [];
+  for (let q = 1, antes = false; q < 96; q++) {
+    const h = q / 4, si = Boolean(cabinaDelDia(h, C.mueve(f, h), C.tiempo(f, h).estado));
+    if (si !== antes) l.push({ s: q * 900, ...(si ? { sale: true } : {}), ...((si ? C.tiempo(f, h - 0.25) : C.tiempo(f, h)).estado === 'aguacero' ? { moja: !si } : {}) });
+    antes = si;
+  }
+  suDia = [clave, l];
+  return l;
+}
 /** (554) A qué hora se vuelven de la playa los que hoy fueron: a las cinco, o antes si a la plaza le toca otra cosa. */
 const finDePlaya = (f, h, cumple, carta) => {
   let x = Math.floor(h * 4) / 4 + 0.25;
@@ -58,7 +73,7 @@ function arma(f, h, marcas, cumple = false, carta = 0) {
   const fiestas = md >= '12-25' || md <= '01-06', momento = momentoEn(C, f, h, { turno, cumple, tiempo, carta });
   return {
     hoy: f, hora: h, vinieron: C.visitaDelDia, // la escuela: la talla de los oseznos, sus rayitas y el mural (escuela-3d.js)
-    animal: C.animalDelPueblo(f, h), gato: dondeEstaElGato(f), teleferico: cabinaDelDia(h, mueve, tiempo), globo: globoDelDia(f),
+    animal: C.animalDelPueblo(f, h), gato: dondeEstaElGato(f), teleferico: cabinaDelDia(h, mueve, tiempo), cabinas: cambiosDeCabina(f, C), globo: globoDelDia(f),
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
     turno: momento, trasCuento: momento === 'apagon' && momentoEn(C, f, 20.4) === 'cuentos', animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4), cuento: cuentoDe(f), playaHasta: momento === 'playa' ? finDePlaya(f, h, cumple, carta) : 0,
