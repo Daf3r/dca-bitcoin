@@ -51,13 +51,14 @@ function mallaCon({ P, N, I }, dato, material, echa = []) {
 }
 /** Cuántos metros de camino lleva «Tú» cuando va por esa altura: con eso se prende cada cosa de la montaña. */
 const alturasDe = (() => { let t = null; return (y) => { t ??= camino.map((c, i) => [c.p.y, largos[i]]).reduce((l, q) => (l.length && q[0] <= l.at(-1)[0] ? l : [...l, q]), []); let i = 0; while (i < t.length - 1 && t[i + 1][0] < y) i++; const a = t[i], b = t[Math.min(t.length - 1, i + 1)]; return mezcla(a[1], b[1], tope((y - a[0]) / (b[0] - a[0] || 1))); }; })();
-/** El camino cavado en la roca: losas que se encienden, su bordillo, y del lado de afuera una baranda de postes y cuerda. */
-function andador(m, tr, { losa, borde, poste = '#6e4026', cuerda = '#ecd9a8', cada = 2.7, medio = 1.02 }) {
+/** El camino cavado en la roca: losas que se encienden, su bordillo, y del lado de afuera una baranda de postes y cuerda. Desde `grada` de pendiente (unos 22°) son gradas de verdad: cada losa a nivel, con su contrahuella. */
+function andador(m, tr, { losa, borde, poste = '#6e4026', cuerda = '#ecd9a8', cada = 2.7, medio = 1.02, grada = 0.42 }) {
   const az = semilla(29 + tr[0]), [a, b] = tr, L = largoDe(tr), n = Math.round(L / 0.72), ej = (t) => camino[Math.min(b, Math.round(mezcla(a, b, t)))];
   for (let i = 0; i <= n; i++) {
     const t = i / n, q = ej(t), ry = Math.atan2(q.t.x, q.t.z), cu = sube(q, Math.round(mezcla(a, b, t))), [x, y, z] = enTramo(tr, t, 0, 0.14);
-    m.hueso = LOSA(mezcla(largos[a], largos[b], t)); m.bloque(medio * 2, 0.36, 0.66, losa[Math.floor(az() * losa.length)], { x, y: y - 0.06, z, ry: ry + (az() - 0.5) * 0.06, rx: -Math.atan(Math.min(0.9, cu)), r: 0.06 });
-    m.hueso = 0; for (const l of [-1, 1]) { const [u, v, w] = enTramo(tr, t, (medio + 0.16) * l, 0.2); m.bloque(0.34, 0.62, 0.7, borde[(i + l + 6) % borde.length], { x: u, y: v, z: w, ry, rx: -Math.atan(Math.min(0.9, cu)), r: 0.1 }); }
+    const es = Math.abs(cu) > grada, rx = es ? 0 : -Math.atan(cu), gira = (az() - 0.5) * 0.06, al = es ? 0.36 + Math.abs(cu) * 0.6 : 0.36;
+    m.hueso = LOSA(mezcla(largos[a], largos[b], t)); m.bloque(medio * 2, al, es ? 0.78 : 0.66, losa[Math.floor(az() * losa.length)], { x, y: y + 0.12 - al / 2, z, ry: ry + (es ? 0 : gira), rx, r: es ? 0.035 : 0.06 });
+    m.hueso = 0; for (const l of [-1, 1]) { const [u, v, w] = enTramo(tr, t, (medio + 0.16) * l, 0.2); m.bloque(0.34, 0.62, 0.7, borde[(i + l + 6) % borde.length], { x: u, y: v, z: w, ry, rx, r: 0.1 }); }
   }
   if (!poste) return;
   // La baranda va por fuera: del lado que mira al valle.
