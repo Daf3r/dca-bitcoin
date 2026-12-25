@@ -1581,8 +1581,13 @@ try {
       await editarFila(p, p.locator('#lista .fila').first());
       await p.waitForTimeout(400);
       await p.click('#h-borrar');
+      // La fila dura 0.3 s: se mira desde antes del toque, porque en un equipo lento ya se fue cuando el toque regresa.
+      await p.evaluate(() => {
+        const mira = new MutationObserver(() => { if (document.querySelector('#lista li.sale')) { /** @type {any} */ (window).seFue = true; mira.disconnect(); } });
+        mira.observe(document.getElementById('lista'), { childList: true, subtree: true, attributes: true });
+      });
       await p.click('#d-borrar button[value="si"]');
-      await p.waitForSelector('#lista li.sale', { state: 'attached', timeout: 2000 });
+      await p.waitForFunction(() => /** @type {any} */ (window).seFue, null, { timeout: 8000 });
       await p.waitForFunction(() => !document.querySelector('#lista li.sale'), null, { timeout: 3000 });
       ok(true, 'filas: al anular, la fila se va con animación y se retira sola');
       await p.waitForTimeout(500);
