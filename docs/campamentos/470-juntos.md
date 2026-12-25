@@ -10,6 +10,9 @@ Idea 2 de [la próxima versión](../proxima-version.md): gestos entre dos, que c
   kiosco.
 - **En hombros** (`enHombros`), el 17 de junio: el abrazo de siempre y, a los 14 segundos, el osezno sube de un brinco. Cada 15 segundos dan una vuelta y
   él abre los brazos como un avión. Los dos salen de las mismas cuentas (`rumbo`, `meneo`), así que no se despegan.
+  **Corregido el 25 dic 2026:** el osezno iba metido hasta la cintura en la cabeza del cartero (1.06 m dentro de la gorra). Con cabezas tan grandes no hay
+  hombros donde quepa: ahora se sienta arriba, en la gorra, con las patitas apoyadas en ella (`APOYA`), y el cartero se la sujeta con las dos manos. El
+  asiento queda a no más de 7 cm de la tela, hoy y con la talla de 2035. Sube por fuera, sin pasar por la cabeza del otro, y en el abrazo cada uno tiene su sitio.
 
 ## Para el siguiente gesto entre dos
 - Dilo una vez para los dos: una sola función del tiempo y cada quien toma su parte. Con dos guiones sueltos, las manos no se encuentran.

@@ -424,9 +424,9 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       if (quien !== 'osezna') estan.osezna = deja;
       return { luz: [-34.4, 3.4, 105, 9], estan, saca: () => [adorna('nino'), p] };
     },
-    padre: (_d, h = enHombros([-35.6, 103.2], [abrazados(1), abrazados(-1)], [1.55, 0.4])) => ({
+    padre: (_d, h = enHombros([-35.6, 103.2], [abrazados(1), abrazados(-1)], [1.75, 0.55])) => ({
       estan: {
-        cartero: [-35.6, 103.2, 0.16, h.lleva], osezno: [-34.05, 103.6, -0.2, h.monta], osezna: [-29.6, 104.6, -0.35, ofrece(0)], globero: [-27.4, 102.6, -0.55, aplaude(0)], abuela: [-39.4, 101.0, 0.3, brinda(0.5)], maestra: [-24.8, 103.8, -0.7, aplaude(1)], panadera: [-31.4, 101.0, -0.05, aplaude(2)],
+        cartero: [-35.6, 103.2, 0.16, h.lleva], osezno: [-33.85, 103.75, -0.2, h.monta], osezna: [-29.6, 104.6, -0.35, ofrece(0)], globero: [-27.4, 102.6, -0.55, aplaude(0)], abuela: [-39.4, 101.0, 0.3, brinda(0.5)], maestra: [-24.8, 103.8, -0.7, aplaude(1)], panadera: [-31.4, 101.0, -0.05, aplaude(2)],
       },
       lleva: () => [lleva('osezna', 'tarjeta', 1, M.tarjeta(AZUL), V.caja), ...copas('abuela')],
     }),
