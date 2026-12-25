@@ -387,6 +387,30 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 |---|---|---|---|
 | 13 y 14 de diciembre, de 19:00 a 5:00 | El guía, el chiquitín y el de la camisita | Bajan al prado, se echan en una manta de cuadros y cuentan estrellas fugaces; con cada grande, uno la señala | que uno se quede dormido; que Constancia lleve la cuenta en su cuaderno |
 
+## La rockola (cuando alguien pone una canción) · [601](campamentos/601-la-rockola-del-pueblo.md)
+| Cuándo | Quién | Qué hace | Lleva |
+|---|---|---|---|
+| Al elegirla | Todos | Dejan lo suyo y llegan andando; los bailes arrancan a los seis u ocho segundos | |
+| Un minuto | El músico, a la derecha de la rockola | La sigue con su guitarra | La guitarra |
+| Un minuto | Maestra y cartero, panadera y globero, los dos oseznos | Bailan en parejas; en el tren, en fila | |
+| Un minuto | La abuela, junto al kiosco | Palmea al compás | |
+| Al acabar | Todos menos el músico | Se sueltan, miran al frente y aplauden; después vuelve cada uno a lo suyo | |
+
+- El pescador sigue en su muelle. No interrumpe una misa, una boda ni una fiesta (`rockola.js: DE_DIARIO`).
+
+## La pesca (cuando alguien juega) · [606](campamentos/606-pesca-en-la-laguna.md)
+
+| Cuándo | Quién y dónde | Qué hace | Qué lleva |
+|---|---|---|---|
+| Lanzar | El pescador, en su muelle | Echa la caña atrás y lanza con una mano | Su caña de jugar |
+| Esperar | El mismo | Las dos manos en el mango, mirando la boya | |
+| Picó | El mismo | Aprieta la caña, que se dobla y tiembla | |
+| Sale | El mismo | La levanta, saluda (o abre la mano, si es una bota), se voltea y la deja en la cubeta o en las tablas | Lo que salió, en el anzuelo |
+| Se acabó | El mismo | Saluda mientras lo que nada brinca de vuelta al agua | |
+
+- La cámara lo mira de medio lado (`MIRA_PESCA`): de frente, la caña le tapa la cara.
+- El gato, si amanece en el muelle, está junto a la cubeta y no estorba.
+
 ## Lo que falta pasar al 3D
 | Qué | Su guion de hoy |
 |---|---|

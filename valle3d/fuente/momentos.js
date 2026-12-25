@@ -26,6 +26,7 @@ import { patria, TRAJES } from './patria.js';
 import { ARBOL, NACE } from './navidad.js';
 import { patio } from './patio.js';
 import { PISO } from './pueblo.js';
+import { bailes } from './rockola.js';
 import { chubasco } from './tormenta.js';
 import { mezcla, paso, tope } from './util.js';
 import { pizarraDelDomingo } from './pizarra-domingo.js';
@@ -230,6 +231,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   Object.assign(GUION, forasteros({ pieza, lleva, enCabeza, de }));
   Object.assign(GUION, verano({ pieza, lleva, cinne }));
   GUION.voceador = voceador({ pieza, lleva }, PISO);
+  GUION.rockola = bailes();
   GUION.pizarra = pizarraDelDomingo({ pieza, lleva, hoy }, PISO);
   GUION.capsula = capsula({ pieza, lleva, hoy }, PISO);
   GUION.chubasco = chubasco({ pieza, lleva, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, cosas }, PISO);

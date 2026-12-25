@@ -18,8 +18,10 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   cada quien sella su carta y el día que se abre la desentierran bajo la ceiba; cada persona escoge su osito, su ropa y su casa; y se entra a la cabaña, con un recuerdo por meta. Ideas 22, 50, 51, 52, 53 y 75.
 - **Pasa algo en el pueblo** (lote 13, campamentos 540 a 546, PR 252, en `main`): una obra que dura un mes (la biblioteca), el huerto de la abuela, el circo, las visitas
   del tren, el regateo del sábado y los barquitos de papel. Ideas 6, 34, 37, 38, 41 y 74. Y una regla nueva del dueño: todo lo que se mueve en 3D se mide y se mira en movimiento, y nadie queda encima de nadie. [546]
-- **Las fiestas que faltan** (lote 14, campamentos 580 a 585, rama `claude/lote-14-fiestas-que-faltan`): los farolitos de Ahuachapán, el desfile del 15 con trajes típicos y banda de paz, el concurso
+- **Las fiestas que faltan** (lote 14, campamentos 580 a 585, PR 255, en `main`): los farolitos de Ahuachapán, el desfile del 15 con trajes típicos y banda de paz, el concurso
   de piscuchas, las flores y palmas de Panchimalco, las noches de cuento (26, y se leen en la app) y el cine, que proyecta el libro sin una cifra. Ideas 27, 28, 29, 30, 35 y 36.
+- **Jugar y compartir** (lote 16, campamentos 600 a 614, rama `claude/lote-16-jugar-y-compartir`): el gato que cada día amanece en otro sitio, la rockola de la plaza, un clip de diez segundos, la foto del día,
+  láminas que se mueven, veinticuatro stickers y un minuto de pesca. Ideas 42, 47, 23, 24, 25, 48 y 46. Y los animales, sueltos, como pidió el dueño: cruzan el valle, pasean y se vuelven al monte. [610]
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -48,6 +50,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - Probar en la tele de la sala que el valle va fluido (idea 19): ahora baja la calidad solo si le cuesta, y «Medir este aparato» dice en qué nivel quedó. [506]
 - Imprimir una hoja del calendario en la impresora de casa, y ver el portón en el iPhone. [507, 508]
 - Guardar una compra en el iPhone y ver si el paseo de la cámara va fluido y dura lo justo. [510]
+- Mandar un sticker y un clip desde el iPhone, y ver si WhatsApp los toma bien. [602, 605]
 - Lo que solo puede hacer el dueño: [pendientes.md](pendientes.md). De las cien ideas, lo que queda está en [proxima-version.md](proxima-version.md).
 
 ## Los lotes que faltan
@@ -59,7 +62,6 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 | 10 | Lugares nuevos | 64 La isla del faro · 82 El faro late con cada bloque · 65 La cueva detrás de la cascada · 39 Un día en la playa · 70 La vista desde arriba · 56 La montaña siguiente | La 82 necesita el faro de la 64 |
 | 11 | La cámara y los paseos | 43 La maqueta que giras · 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
 | 15 | Gráficos y Resumen | 78 Los farolitos del lago · 79 El reloj del precio · 80 La luna del halving · 83 La mesa del guía | Antes de la 83, mirar si aún hace falta con el Resumen nuevo |
-| 16 | Jugar y compartir | 42 ¿Dónde está el gato? · 46 Pesca en la laguna · 47 La rockola del pueblo · 23 Un clip para tus historias · 24 La foto del día · 25 Postales que respiran · 48 Stickers del pueblo · y los animales, sueltos | Los animales los pidió el dueño aparte: ver «Los animales, sueltos», debajo de la tabla |
 
 **El lote 8, La orilla.** Lo decidió el dueño el 24 dic 2026: va antes de «El cielo y las estaciones» y en su propio lote. Las paradas pasan a ser un paseo junto al lago: 36 lugares en
 seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí sí se nota una compra pequeña.
@@ -77,30 +79,17 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
   encajan en el paseo.
 - **El peso**: hasta 320 llamadas de dibujo. En Navidad la página midió 319, sin gorro ni sombra en los osos de los lugares vecinos.
 
-**Los animales, sueltos (lote 16, campamentos 610 a 614).** Lo pidió el dueño el 24 dic 2026: «veo los animales como estáticos […] los pájaros giran en el mismo lugar, sería bueno darle más libertad en la app». Tiene
-razón: de las visitas del claro (`visitas.js: SITIO`) solo la venada con su cría llega andando, y en la plaza solo pasean el perro y el gato. Los pericos dan vueltas en una elipse sobre el claro
-(`animales.js: bandada`), los demás hacen su gesto en un punto fijo, y al cambiar de visita uno se encoge y el otro crece.
-- **Primero se piensa** (también lo pidió él): una tabla con cada animal, de dónde llega, por dónde anda, dónde se para, cómo se va y con quién podría cruzarse. Después se hace.
-- **Las aves cruzan el valle**: los pericos llegan volando, van de la milpa a la ceiba y a la laguna, se posan un rato y se van; el torogoz y los zanates cambian de rama.
-- **Los de tierra caminan**: el conejo, la ardilla, la gallina, el cusuco y la rana salen del monte, andan, se paran a comer y se vuelven a meter. En la plaza, el gallo y el garrobo también se mueven.
-- **De flor en flor**: el colibrí, la mariposa y la abeja recorren el prado, no una sola mata.
-- **Nadie aparece ni desaparece encogiéndose**: se entra y se sale por el monte o por el cielo.
-- **Lo que se respeta**: todo sale del reloj; una visita a la vez; nadie atraviesa osos, casas ni otro animal; el botón del cuaderno sigue al animal; con «esenciales» y «ninguno», lo de siempre; y se revisa
-  en tiras y con `movimiento.mjs`, igual que los osos. Va en un archivo propio, con lo mínimo en `visitas.js`, `mascotas.js` y `animales.js`.
-
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
-**con cuatro sesiones trabajando siempre** (lo pidió así ese día): en cuanto una entrega y solo espera su turno, se abre la siguiente. En marcha: 8, 10, 15 y 16; el 9, el 12 y el 13 ya están en `main`, y el
-14 (PR 255) ya entregó. El 10 y el 15 partieron de la rama del 8: uno por su faro y el paseo del lago, el otro por lo que mudó a Gráficos. Una sesión que solo espera su turno o un detalle del CI no cuenta entre las cuatro. Falta por abrir el 11. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
+**con cuatro sesiones trabajando siempre** (lo pidió así ese día): en cuanto una entrega y solo espera su turno, se abre la siguiente. En marcha: 8, 10 y 11; el 9, el 12, el 13 y el 14 ya están en
+`main`, el 16 ya entregó y es el siguiente en entrar, y el 15 espera al 8. El 10 y el 15 partieron de la rama del 8: uno por su faro y el paseo del lago, el otro por lo que mudó a Gráficos. El 11 partió de la del 16, por el gato. **Entran en este orden: 16, 8, 15, 10 y 11.** Una sesión que solo espera su turno o un detalle del CI no cuenta entre las cuatro. Ya no queda ninguno por abrir. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
 
 | Lote | Rama | Campamentos | Con quién roza |
 |---|---|---|---|
 | 8 | `claude/lote-8-la-orilla` | 516 a 529 | Con todos los del lago: es suya la otra orilla |
 | 10 | `claude/lote-10-lugares-nuevos` | 550 a 559 | 8: el faro (64 y 82) y la otra orilla (56) |
 | 11 | `claude/lote-11-camara-y-paseos` | 560 a 569 | 8 (el viaje de la cámara y el globo) y 16 (el gato) |
-| 14 | `claude/lote-14-fiestas-que-faltan` | 580 a 589 | 13 (la plaza) y 9 (la noche sin postes) |
 | 15 | `claude/lote-15-graficos-y-resumen` | 590 a 599 | 8 (lo que muda a Gráficos y Resumen) y 9 (la luna) |
-| 16 | `claude/lote-16-jugar-y-compartir` | 600 a 614 | 8 (la pesca) y 11 (el gato) |
 
 - **Las demás sesiones no abren otra.** Cada lote parte de la rama del 7, o de `main` si el 7 ya entró, y no toca la rama de otro.
 - **Para chocar poco**: lo nuevo va en archivos propios y en los compartidos (`montar.js`, `paisaje-3d.js`, `terreno.js`, `agua.js`, `styles.css`, `index.html`, `app.js`) queda solo la línea que lo llama.

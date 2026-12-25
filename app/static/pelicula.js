@@ -231,15 +231,24 @@ document.addEventListener('libro:tv', () => { if (abierta) dlg.close(); });
 
 // (486) «El mismo lugar, el primer día y hoy»: su tarjeta va junto a la de la película y sale solo con el valle en 3D, que es quien hace las dos
 // fotos. Su ventana está en antes-y-hoy.js, que se pide la primera vez que se abre.
-const lugar = () => { $('dh-lugar').hidden = !(document.documentElement.hasAttribute('data-tresd') && hayPelicula()); };
+const lugar = () => {
+  const tres = document.documentElement.hasAttribute('data-tresd');
+  $('dh-lugar').hidden = !(tres && hayPelicula());
+  $('dh-foto-dia').hidden = !(tres && R.items?.length); // (603) la foto del día
+};
 document.addEventListener('libro:montana', lugar);
 new MutationObserver(lugar).observe(document.documentElement, { attributeFilter: ['data-tresd'] }); // el 3D se enciende, se apaga o se va a su ventanita
-let dosDias = null;
-$('dh-lugar-ver').addEventListener('click', async () => {
-  try {
-    const url = new URL('./antes-y-hoy.js', import.meta.url);
-    url.search = new URL(import.meta.url).search;
-    dosDias ??= await import(url.href);
-  } catch { avisar('No se pudieron abrir los dos días. Vuelve a tocar el botón.', null, true); return; }
-  if (!dosDias.abrir()) lugar();
-});
+/** Pide el módulo de una ventana y la abre; si el valle en 3D ya no está, su marco se retira. */
+const conVentana = (id, modulo, queja) => {
+  let hecho = null;
+  $(id).addEventListener('click', async () => {
+    try {
+      const url = new URL(modulo, import.meta.url);
+      url.search = new URL(import.meta.url).search;
+      hecho ??= await import(url.href);
+    } catch { avisar(queja, null, true); return; }
+    if (!hecho.abrir()) lugar();
+  });
+};
+conVentana('dh-lugar-ver', './antes-y-hoy.js', 'No se pudieron abrir los dos días. Vuelve a tocar el botón.');
+conVentana('dh-foto-dia-ver', './foto-del-dia.js', 'No se pudo abrir el álbum. Vuelve a tocar el botón.');

@@ -1,8 +1,9 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
-import { circoDelDia, huertoDelDia, obraDelDia, visitaDelDia } from './en-el-pueblo.js';
+import { circoDelDia, huertoDelDia, obraDelDia, semanaDelCirco, visitaDelDia } from './en-el-pueblo.js';
 import { diaDePintar, mural, seMide, sePinta } from './escuela-3d.js';
 import { acampada, frente, invierno, laLuz, luces, momentoEn, tardeLibre, tiempoDelValle } from './fechas-3d.js';
+import { dondeEstaElGato } from './gato.js';
 import { cuentoDe, TITULOS } from './noches-de-cuento.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
@@ -41,7 +42,7 @@ function arma(f, h, marcas, cumple = false, carta = 0) {
   const fiestas = md >= '12-25' || md <= '01-06', momento = momentoEn(C, f, h, { turno, cumple, tiempo, carta });
   return {
     hoy: f, hora: h, vinieron: C.visitaDelDia, // la escuela: la talla de los oseznos, sus rayitas y el mural (escuela-3d.js)
-    animal: C.animalDelPueblo(f, h), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
+    animal: C.animalDelPueblo(f, h), gato: dondeEstaElGato(f), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
     turno: momento, trasCuento: momento === 'apagon' && momentoEn(C, f, 20.4) === 'cuentos', animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4), cuento: cuentoDe(f),
@@ -50,7 +51,7 @@ function arma(f, h, marcas, cumple = false, carta = 0) {
     tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, seca: C.sequia(f), plata: C.plata(f, h), geminidas: C.geminidas(f, h), luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
     obra: obraDelDia(f, h), // (540) la biblioteca, tarde a tarde
     huerto: huertoDelDia(f, h, tardeLibre(C)), // (541) lo que hay sembrado este mes y si ya se cortó
-    circo: circoDelDia(f, h), // (542) la carpa del prado, y cuánto lleva subida
+    circo: circoDelDia(f, h), circense: semanaDelCirco(f), // (542) la carpa del prado, y cuánto lleva subida; esa semana entera, los animales se corren hacia el pueblo
     visita: visitaDelDia(f, h), // (543) quienes llegaron en el tren, y si está en el andén
     santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(f)), // la campana calla
   };
@@ -129,6 +130,7 @@ export const MOMENTOS = {
   sombra: ['El sol de mediodía', 'La abuela se pasó a la sombra de la ceiba y se echa aire con su soplador.'],
   siesta: ['La hora de la siesta', 'El osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.'],
   trompo: ['Tarde de trompos', 'Dos trompos bailan en el suelo. Gana el que cae de último.'],
+  rockola: ['Suena la rockola', 'El músico la sigue con su guitarra y los que andan cerca bailan.'],
   voceador: ['El periódico del domingo', 'El osezno anuncia la primera plana. Los mayores ya van por la segunda página.'],
   fogata: ['La fogata del viernes', 'La abuela cuenta algo que da un poquito de miedo. Los oseznos asan bombones.'],
   fresca: ['Chocolate y plática', 'Los mayores conversan y los oseznos persiguen luciérnagas. No alcanzan ninguna.'],
