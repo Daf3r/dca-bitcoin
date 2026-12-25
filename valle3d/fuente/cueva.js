@@ -15,15 +15,18 @@ import { fbm, mezcla, Modelo, paso, ruido, semilla, tabla, tope } from './util.j
 const { sin, cos, PI, hypot, abs, min, max, floor } = Math;
 /** La cueva se arma lejos del valle, donde no llega ningún farol del pueblo. */
 const X = 400, CUANTOS = 12;
-/** Dónde nace cada uno: [x, piso, z, tamaño, cuelga del techo]. Los dos primeros se ven enteros en cualquier pantalla. */
-const NACEN = [[-4.5, 0.25, 7.4, 1.06], [4.7, 0.3, 4.3, 1.16], [-6.6, 0.8, 11.2, 0.92], [-3.5, 0.35, 3.1, 0.86], [6.9, 0.75, 10.4, 1], [0.6, 0, 5.2, 0.92, 1], [-6.4, 3.1, 6.2, 0.72],
-  [7.0, 3.3, 7.4, 0.76], [-3.4, 0, 8.8, 0.86, 1], [4.4, 0, 9.0, 0.86, 1], [2.6, 0.2, 2.2, 0.66]];
+/** Dónde nace cada uno: [x, piso, z, tamaño, cuelga del techo]. Con más de 2 de piso, en una repisa de la pared. Los seis primeros caben enteros en su
+ *  pantalla: de lado, a los dos costados; de pie, uno sobre otro. */
+const ANCHO = [[-4.5, 0.25, 7.4, 1.06], [4.7, 0.3, 4.3, 1.16], [-6.2, 3.0, 5.7, 0.86], [6.7, 3.4, 5.3, 0.86], [7.3, 0.55, 6.6, 1], [0.6, 0, 5.2, 0.92, 1], [-6.7, 0.6, 8.2, 0.8],
+  [-3.3, 0, 6.0, 0.86, 1], [4.0, 0, 6.2, 0.86, 1], [2.6, 0.2, 2.2, 0.66], [-3.5, 0.35, 3.1, 0.8]];
+const DE_PIE = [[-2.9, 0.25, 7.4, 1.02], [3.1, 0.3, 4.3, 1.1], [-3.1, 3.5, 3.9, 0.84], [3.2, 3.9, 4.4, 0.84], [1.7, 0, 5.2, 0.92, 1], [-1.4, 0, 5.4, 0.84, 1], [-1.9, 0, 8.4, 0.84, 1],
+  [2.2, 0, 8.6, 0.84, 1], [0.15, 0, 9.6, 0.84, 1], [1.5, 0.2, 2.2, 0.56], [-2.2, 0.35, 3.1, 0.7]];
 const RUTA = [[-3.15, 1.5], [-2.3, 2.7], [-1.35, 5.2], [-1.5, 7.6], [-1.05, 9.6]], VEL = 1.75, SALE = 0.9, ALTO = 3.2;
 const LLEVA = { ...TOMA.vara, en: [31, 45, 23], dedos: [0.1, 0.12, 1] };
 const ANCHURA = tabla([[-1.2, 2.1], [0, 2.35], [1.4, 4.6], [4, 7.2], [9, 8.8], [15, 9.2], [27, 8.4]]), ALTA = tabla([[-1.2, 4.1], [0, 4.5], [1.4, 5.9], [4, 7.7], [9, 9.2], [15, 9], [27, 8.4]]);
 const AGUA = -0.14, POZA = [4.05, 8.9, 3.15, 3.7];
-/** En una pantalla de pie la cueva es más angosta: así caben los cristales de los dos lados. Vale para la que se está armando. */
-let angosta = 1, ANDA = RUTA;
+/** En una pantalla de pie, o casi cuadrada, la cueva es más angosta: así caben los cristales de los dos lados. Vale para la que se está armando. */
+let angosta = 1, ANDA = RUTA, NACEN = ANCHO;
 const ANCHA = (z) => max(2.35, ANCHURA(z) * angosta);
 
 /** Lo que se pasa por delante del agua: la cámara mira solo cascada. */
@@ -80,7 +83,7 @@ function arma() {
   const cono = (r, h) => plana(new T.ConeGeometry(r, h, 6, 3).translate(0, h / 2, 0));
   for (let i = 0; i < 34; i++) {
     const z = 2 + az() * 15, x = (az() * 2 - 1) * ANCHA(z) * 0.86, h = 0.7 + az() * (0.7 + 1.5 * abs(x / ANCHA(z))), r = 0.16 + h * 0.13;
-    if (NACEN.some(([a, , b, , c]) => c && hypot(a * angosta - x, b - z) < 1.7)) continue;
+    if (NACEN.some(([a, y, b, , c]) => (c || y > 2) && hypot(a - x, (b - z) * (c ? 1 : 0.6)) < 1.7)) continue; // que ninguna quede delante de un cristal
     m.pon(cono(r, h), TONOS[(az() * 5) | 0], { x, y: techo(x, z) + 0.4, z, rx: PI, ry: az() * 6 });
   }
   for (const [x, z, h] of [[-7.4, 9.0, 1.7], [-7.0, 9.8, 1.1], [7.6, 6.2, 1.6], [7.9, 8.4, 2.1], [-5.6, 5.3, 1.0], [6.0, 2.9, 1.0], [-7.6, 13.4, 1.9], [7.9, 13.2, 1.7], [3.3, 1.6, 0.7]]) m.pon(cono(0.2 + h * 0.17, h), TONOS[(az() * 5) | 0], { x: x * angosta, y: suelo(x * angosta, z) - 0.12, z, ry: x });
@@ -92,15 +95,14 @@ function arma() {
     m.pon(plana(new T.CylinderGeometry(0.52 + az() * 0.1, 0.6, 0.12, 7)), ['#a9a5bb', '#9b98b2', '#b3adc0'][(az() * 3) | 0], { x: x + (az() - 0.5) * 0.16, y: 0.0, z, ry: g + az() * 6, sx: 1.25, sy: 1, sz: 0.82 });
   }
   m.pon(plana(new T.CylinderGeometry(1.15, 1.3, 0.14, 9)), '#aba6bd', { x: ANDA.at(-1)[0], y: 0.0, z: ANDA.at(-1)[1] + 0.1, ry: 0.3 });
-  // La baranda de soga, del lado de la poza.
-  const postes = [[0.8, 3.9], [0.62, 5.7], [0.72, 6.9]];
-  postes.forEach(([x, z], i) => {
-    m.cil(0.075, 0.095, 1.5, '#9a6a42', { x, y: 0.62, z, n: 8 }).esfera(0.1, '#b98355', { x, y: 1.38, z, n: 8 }).cil(0.105, 0.105, 0.1, '#e2c79a', { x, y: 1.16, z, n: 8 });
-    if (i) { const [a, b] = postes[i - 1]; m.tubo(Array.from({ length: 9 }, (_, k) => { const t = k / 8; return [mezcla(a, x, t), 1.16 - 0.3 * sin(t * PI), mezcla(b, z, t)]; }), 0.034, '#e2c79a', { n: 5, tramos: 12 }); }
-  });
   // Donde nace cada cristal, un pedestal de roca: así ninguno flota.
-  const bases = NACEN.map(([x0, y, z, s, cuelga]) => { const x = x0 * angosta, h = cuelga ? techo(x, z) + 0.12 : y > 2 ? y : suelo(x, z) - 0.05; return [x, h, z, s, cuelga]; });
-  const cimiento = (q, s) => { const [x, y, z, , cuelga] = q; m.pon(roca(3), TONOS[1], { x, y: y + (cuelga ? 0.3 : -0.32) * s, z, sx: (cuelga ? 1.5 : 1.25) * s, sy: 0.75 * s, sz: (cuelga ? 1.4 : 1.15) * s, ry: x }); };
+  const bases = NACEN.map(([x, y, z, s, cuelga]) => { const h = cuelga ? techo(x, z) + 0.12 : y > 2 ? y : suelo(x, z) - 0.05; return [x, h, z, s, cuelga]; });
+  const cimiento = (q, s) => {
+    const [x, y, z, , cuelga] = q, l = Math.sign(x);
+    m.pon(roca(3), TONOS[1], { x, y: y + (cuelga ? 0.3 : -0.32) * s, z, sx: (cuelga ? 1.5 : 1.25) * s, sy: 0.75 * s, sz: (cuelga ? 1.4 : 1.15) * s, ry: x });
+    // La repisa sale de la pared: una ménsula que se angosta hacia abajo y hacia la roca.
+    if (!cuelga && y > 2) m.pon(cono(1.25 * s, 1.9 * s), TONOS[0], { x: x + 0.12 * l, y: y - 0.2 * s, z: z - 0.1, rx: PI - 0.12, rz: 0.42 * l }).pon(roca(7), TONOS[4], { x: x + 1.05 * l * s, y: y - 0.75 * s, z: z - 0.5, sx: 1.1 * s, sy: 0.95 * s, sz: 1.2 * s });
+  };
 
   // ── Los cristales ──
   const cr = { p: [], c: [] }, k = new T.Matrix4(), q = new T.Quaternion(), eu = new T.Euler(), w = new T.Vector3();
@@ -128,6 +130,7 @@ function arma() {
 function escena({ hechos, sigue }, estrecha) {
   angosta = estrecha ? 0.66 : 1;
   ANDA = estrecha ? RUTA.map(([x, z]) => [x * 0.8, z]) : RUTA;
+  NACEN = estrecha ? DE_PIE : ANCHO;
   const { e, G, u, m, va, bases, cimiento, racimo, cr, az } = arma(), n = min(hechos, NACEN.length), hay = n + (sigue && n < NACEN.length ? 1 : 0);
   for (let i = 0; i < hay; i++) {
     const [x, y, z, s, cuelga] = bases[i], q = i < n ? 1 : 0.55;
@@ -319,7 +322,7 @@ export function gruta({ r, cam, alListo }) {
     pon(q) { cuantos = q; },
     /** Se arma y se preparan sus sombreadores mientras la cámara llega a la cascada. */
     prepara(as) {
-      const estrecha = as < 0.95, clave = JSON.stringify([cuantos, estrecha]);
+      const estrecha = as < 1.6, clave = JSON.stringify([cuantos, estrecha]);
       if (c && de === clave) return;
       suelta();
       de = clave; lista = false;

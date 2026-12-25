@@ -19,14 +19,14 @@ Idea 65 de las cien. Detrás de la cascada hay una cueva con un cristal de color
 - Se arma la primera vez que se entra, mientras la cámara vuela. Si no está lista al llegar, se espera mirando el agua.
 - La luz que entra tiene el color de la hora: azul de luna, dorada de tarde.
 - La poza refleja cristales, boca y farol calculando el rayo, sin dibujar la cueva dos veces.
-- **De pie la cueva es más angosta** (0.66), para que en el teléfono quepan los dos lados. Hay sitio para once campamentos.
+- **Dos acomodos.** De lado, los cristales van a los dos costados, unos en el suelo y otros en repisas de la pared. De pie, o casi cuadrada (hasta 1.6 de ancho por alto), la cueva es más angosta y van uno sobre otro (`ANCHO` y `DE_PIE`). En los dos se ven enteros los primeros cinco y el que duerme; hay sitio para once. Ninguna estalactita queda delante de un cristal.
 - Por fuera, las peñas van en el mismo modelo que las piedras de la poza: ninguna llamada más.
 
 ## El recorrido
 Con ocho lugares ya no cabían en el teléfono con una zona de toque de 48 px. La barra se desliza, el último queda a medias para que se note y el elegido se trae al centro.
 
 ## Se miró en imagen
-El cristal por seis lados; el farolero de frente, de lado y de espaldas; la entrada, el paso junto a cada cristal, el farol en alto y el saludo en tira de cuadros; de día, de tarde y de noche; con 0, 2 y 11 campamentos; en
-1920 × 1080, en el teléfono de pie y acostado.
+El cristal por seis lados; el farolero de frente, de lado y de espaldas; la entrada, el paso junto a cada cristal, el farol en alto y el saludo en tira de cuadros; de día, de tarde y de noche; con 0, 2, 3, 4, 5, 8 y 11 campamentos; en
+1920 × 1080, en el teléfono de pie y acostado, en tableta y casi cuadrada.
 
 Prueba: `tests/lugares_nuevos.mjs`.
