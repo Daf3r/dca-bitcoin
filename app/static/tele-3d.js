@@ -5,6 +5,7 @@ import { cartelDeLaguna, cartelDeMilpa, GEMINIDAS } from './dia-3d.js';
 import { cartelConCine } from './cine-del-valle.js';
 import { planoSiguiente } from './director-camara.js';
 import { entero, escalaMontana, nombreHito } from './lib.js';
+import { datosOrilla } from './orilla-datos.js';
 import { hoyDelValle } from './paisaje-3d.js';
 import { tele } from './tresd.js';
 
@@ -16,8 +17,14 @@ const CARTELES = {
   tu: () => [vozLibro() ? 'Aquí vamos' : 'Aquí vas', `${entero(R.sats)} sats en el camino.`],
   cumbre: () => [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, 'El guía, el de la camisita y el chiquitín guardan el lugar desde el primer día.'],
   milpa: cartelDeMilpa,
+  orilla: cartelDeOrilla,
   tren: () => ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.'],
 };
+/** (519) La orilla del lago: la próxima parada, que ya se lee en su letrero, y lo que falta. */
+function cartelDeOrilla() {
+  const p = datosOrilla()?.lugares.find((l) => !l.hecho);
+  return p ? [`Próxima parada: ${p.nombre}`, `${p.abajo} para ${p.cifra}.`] : ['La orilla del lago', ''];
+}
 /** @type {any} */
 let valle = null;
 /** Segundos de verdad, no los del valle: si un aparato va lento, el cartel no espera a los cuadros. */
@@ -70,7 +77,7 @@ function paso() {
     donde = aqui;
   }
   if (lugar === 'portada' && lleva < EN_CASA / 2) return; // ni el tren la saca antes: es la pantalla del libro
-  const p = planoSiguiente({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa: temporada.milpa, faena: temporada.faena, azacuanes: temporada.azacuanes, lluvia: tiempo.lluvia, arco: tiempo.arco, estrellas: valle.suena.estrellas }, { antes, lleva, toca });
+  const p = planoSiguiente({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa: temporada.milpa, faena: temporada.faena, azacuanes: temporada.azacuanes, lluvia: tiempo.lluvia, arco: tiempo.arco, orilla: valle.hayOrilla, estrellas: valle.suena.estrellas }, { antes, lleva, toca });
   if (p) ve(p.lugar, p.calma, p.lugar === 'portada' ? EN_CASA : p.segundos);
 }
 
@@ -86,8 +93,6 @@ function estorbos(base) {
   for (const c of ['b100k', 'b1M', 'bcima']) { const [x, y] = valle.proyecta(c); pon([x - k * 0.9, y - k * 1.3, x + k * 0.9, y + k]); }
   for (const c of ['osos', 'estacion']) pon(valle.caja(c));
   for (let u = 0; u <= 1; u += 0.06) { const [x, y] = valle.enCable(u); pon(u ? [x - 10, y - 10, x + 10, y + k * 0.9] : [x - k * 1.5, y - k, x + k * 1.5, y + k * 2.2]); }
-  const carpa = valle.cajaParada();
-  if (carpa) pon(carpa);
   for (const b of document.querySelectorAll('.v3-rotulos > b')) { const r = b.getBoundingClientRect(); if (r.width) duros.push({ x: r.x - base.x, y: r.y - base.y, w: r.width, h: r.height }); }
   const plaza = valle.caja('plaza'), lago = pon(valle.caja('laguna')), pueblo = pon([Math.max(0, plaza[0]), plaza[1], plaza[2], aqui.height]);
   // El perfil de la montaña: de la cumbre al pie del camino por un lado, y a la estación por el otro.

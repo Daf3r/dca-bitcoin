@@ -1,5 +1,7 @@
 # 510 · La cámara te acompaña
 
+> **Ya no está.** El lote 8 llevó la caminata a la orilla del lago ([521](521-al-guardar-una-compra.md)), como decidió el dueño. Lo de abajo cuenta cómo era en la montaña.
+
 Lote 7, idea 7. Al guardar una compra, la cámara baja junto a «Tú», sube a su paso y vuelve a la portada.
 
 ## Qué se ve

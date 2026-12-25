@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {textoMeta, textoApertura, resumen,etapaSiguiente,semana} from '../app/static/lib.js';
 import {paradaEstrenada, plazoCercano, rumboDelLibro, tramoDeCompra} from '../app/static/rumbo.js';
+import {REGIONES, album, estaHecho, lugarDeParada, metros, paseo, visitado} from '../app/static/orilla.js';
 
 const dia = i=>new Date(Date.UTC(2026,0,5+i)).toISOString().slice(0,10);
 const mov = (d,sats,opts={})=>({id:d+100,fecha:dia(d),tipo:'compra',sats,monto:sats/2000,precio:50000,...opts});
@@ -286,16 +287,82 @@ console.log('OK · el recorrido se acerca si baja el presupuesto y las extras no
 {
   const x=[mov(0,1350),mov(1,8650),mov(2,15000)];
   const a=plan(x);
-  assert.deepEqual(a.visitas.map(p=>[p.m,p.fecha]),[[10000,dia(1)],[25000,dia(2)]]);
+  assert.deepEqual(a.pasadas.map(p=>[p.m,p.fecha]),[[10000,dia(1)],[25000,dia(2)]]);
   const y=[...x,mov(3,16000,{tipo:'venta'}),mov(4,16000)];
-  assert.deepEqual(plan(y).visitas,a.visitas);
-  assert.equal(plan([]).visitas.length,0);
-  assert.equal(plan(habitual(7),dia(2)).visitas.length,0);
-  const repetidas=plan(habitual(100,3200)).visitas;
-  assert.equal(repetidas.length,6);
-  assert.equal(new Set(repetidas.map(p=>p.orden%6)).size,6);
-  assert.equal(repetidas.at(-1).m,plan(habitual(100,3200)).ultima.m);
+  assert.deepEqual(plan(y).pasadas,a.pasadas);
+  assert.equal(plan([]).pasadas.length,0);
+  assert.equal(plan(habitual(7),dia(2)).pasadas.length,0);
+  const larga=plan(habitual(100,3200)), repetidas=album(larga);
+  assert.ok(repetidas.length>6&&repetidas.length<=larga.pasadas.length);
+  assert.equal(new Set(repetidas.map(p=>lugarDeParada(p).id)).size,repetidas.length,'Un recuerdo por lugar');
+  assert.equal(repetidas.at(-1).m,larga.ultima.m);
   assert.equal(repetidas.every((p,i)=>i===0||p.m>repetidas[i-1].m),true);
-  assert.deepEqual(plan(habitual(100,3200),dia(850),13000).visitas,repetidas);
+  assert.deepEqual(plan(habitual(100,3200),dia(850),13000).pasadas,larga.pasadas);
 }
-console.log('OK · seis recuerdos independientes de las etapas históricas y de la cotización');
+console.log('OK · un recuerdo por lugar, independiente de las etapas históricas y de la cotización');
+
+// 516 · La orilla: del libro a los metros y al lugar.
+{
+  const todos=REGIONES.flatMap(r=>r.lugares);
+  assert.equal(todos.length,36);
+  assert.equal(new Set(todos.map(l=>l[0])).size,36);
+  for(const r of REGIONES)assert.equal(new Set(r.lugares.map(l=>l[2])).size,6,'Uno de cada clase en '+r.nombre);
+  todos.forEach((l,i)=>assert.notEqual(l[2],todos[(i+1)%36][2],'Dos seguidos de la misma clase: '+l[1]));
+  // El libro de la página del dueño: 3,891,623 sats a 47,000 por semana, con la parada anterior en 3,845,000.
+  const orden=n=>({orden:80+n});
+  const ruta={pasadas:[{desde:3750000,m:3845000,...orden(0),turno:0,fecha:'2026-12-08'}],paradas:[
+    {desde:3845000,m:3940000,...orden(1),turno:1,permanente:false},{desde:3940000,m:4000000,...orden(2),turno:2,permanente:true},
+    {desde:4000000,m:4095000,...orden(3),turno:2,permanente:false}]};
+  const l=paseo(ruta), en=s=>metros(l,s);
+  assert.deepEqual(l.map(p=>[p.id,p.x]),[['faro',0],['molino',18],['arco',45],['embarcadero',72]],'Una etapa mide el doble y no gasta turno');
+  assert.deepEqual(l.map(p=>p.region),['lago','lago','lago','lago']);
+  assert.equal(en(3845000),0);
+  assert.equal(en(3940000),18);
+  assert.equal((en(3911623)-en(3891623)).toFixed(1),'3.8','20,000 sats son 3.8 metros');
+  assert.equal((en(3891623)/18).toFixed(2),'0.49');
+  assert.deepEqual(l.filter(p=>p.m>3891623&&p.m<=4291623).map(p=>p.id),['molino','arco','embarcadero'],'400,000 pasan tres lugares');
+  assert.equal(en(9e6),72,'Más allá de lo que se conoce, en el último');
+  assert.equal(metros([],1),0);
+
+  // El mismo libro, de verdad: el número de una parada no cambia con lo que venga después.
+  const mas=[compra(-1,3400000,{extra:true}),...habitual(120,47000)], ids=new Map();
+  for(let n=52;n<=mas.length;n++){
+    const r=plan(mas.slice(0,n)), v=paseo(r);
+    for(const p of v){
+      if(ids.has(p.m)&&p.fecha)assert.equal(ids.get(p.m),p.id,'La parada de '+p.m+' cambió de lugar');
+      if(p.fecha)ids.set(p.m,p.id);
+    }
+    for(const [i,p] of v.entries())if(i){
+      assert.ok(p.x>v[i-1].x&&p.m>v[i-1].m);
+      if(!p.permanente&&!v[i-1].permanente)assert.equal((p.turno-v[i-1].turno),1);
+    }
+    const x=metros(v,r.paradas[0].m-1), sig=v.find(p=>p.m===r.paradas[0].m);
+    assert.ok(x<sig.x&&sig.x-x<18.01);
+  }
+  // Una venta que baja de una etapa recién cruzada: la etapa vuelve a ser la que sigue, una sola vez y sin fecha.
+  const hasta=mas.findIndex((_,i)=>i>2&&plan(mas.slice(0,i+1)).pasadas.at(-1)?.m===4e6)+1, saldo=mas.slice(0,hasta).reduce((s,c)=>s+c.sats,0);
+  const vende=sats=>[...mas.slice(0,hasta),{...compra(120,sats,{tipo:'venta'}),fecha:mas[hasta-1].fecha}];
+  assert.ok(hasta>2&&saldo>=4e6);
+  const baja=plan(vende(saldo-3999500)), vb=paseo(baja);
+  assert.deepEqual(vb.filter(p=>p.m>=4e6).map(p=>[p.m,p.fecha]),[[4e6,undefined]]);
+  assert.ok(baja.pasadas.some(p=>p.m===4e6),'La llegada se conserva en Historia');
+  // Si baja de una parada corriente, se queda junto a ella.
+  const ultima=vb.filter(p=>p.fecha).at(-1), menos=ultima.m-9000, vm=paseo(plan(vende(saldo-menos)));
+  assert.equal(metros(vm,menos,true),vm.filter(p=>p.fecha).at(-1).x);
+  assert.ok(metros(vm,menos)<metros(vm,menos,true));
+  const fin=plan(mas), v=paseo(fin);
+  assert.equal(v[0].id,'faro');
+  assert.equal(v[0].turno,0);
+  assert.ok(fin.pasadas.filter(p=>p.turno==null).length>10,'Lo de antes del paseo se conserva, con su lugar de siempre');
+  assert.deepEqual(v.filter(p=>!p.permanente).slice(0,8).map(p=>p.id),['faro','molino','embarcadero','garzas','vado','ninfas','tren','ceiba']);
+  assert.deepEqual(v.filter(p=>[6e6,7e6].includes(p.m)).map(p=>p.id),['acueducto','anfiteatro']);
+  assert.ok(estaHecho('ninfas')&&!estaHecho('ceiba'));
+  // El lugar que tenía la parada donde arranca no se pierde: su traje sigue disponible.
+  const origen=fin.pasadas.find(p=>p.turno===0);
+  assert.ok(visitado(fin,lugarDeParada({orden:origen.orden}).id));
+  // Un libro que empieza ahora arranca en el faro.
+  const nuevo=rumboDelLibro(resumen([{id:1,fecha:'2027-02-01',tipo:'compra',sats:3000,monto:2,precio:50000}],50000,'2027-02-01'),'2027-02-01');
+  assert.deepEqual(paseo(nuevo).map(p=>p.id),['faro','molino','embarcadero']);
+  assert.ok(metros(paseo(nuevo),3000)<0&&metros(paseo(nuevo),3000)>-18);
+}
+console.log('OK · la orilla: 20,000 sats son 3.8 metros, 400,000 pasan tres lugares y cada número tiene el suyo');

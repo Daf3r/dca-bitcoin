@@ -6,7 +6,7 @@ Segundo paso del lote 5 (el primero, el [Resumen](502-el-resumen-de-un-vistazo.m
 1. **El gráfico**, a todo lo ancho. En un solo renglón: el título, qué se mira (Precio, Valor, Costo, Sats) y cuánto tiempo. Debajo, la leyenda (cerrada de entrada en todos los tamaños), la escala logarítmica y «Todo de un vistazo».
 2. **Cómo se formó tu promedio** (`#rep-ext`): las compras caen una por una y la línea del costo promedio sube o baja con cada una. Se toca «Ver cómo se forma» o se arrastra el dedo; arriba se lee qué hizo esa compra. A los lados, tu compra más baja y la más alta, con su comprobante; al pie, «Para estar en cero…».
 3. **Lo que compra un dólar** (`#dolar`): los sats de hoy y de hace 30 días, y «Comparar dos meses», que ya dice el resultado antes de abrirse.
-4. **Tres puertas iguales** (`#puertas`): Año por año, La red y Observatorio, cada una con su foto y un dato. Las dos primeras se abren debajo, a todo lo ancho y una a la vez.
+4. **Puertas iguales** (`#puertas`): Año por año, Simular aportes (desde el [522](522-el-menu-repartido.md)), La red y Observatorio, cada una con su foto y un dato. Todas menos la última se abren debajo, a todo lo ancho y una a la vez.
 
 «Resultado» sale entre los dos y las puertas, y solo si hay ventas; desde el [515](515-resultado-es-un-lago.md) es un lago. En el teléfono es el mismo orden, en una columna, y el gráfico va sin tarjeta para usar todo el ancho.
 

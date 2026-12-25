@@ -10,6 +10,7 @@ cualquier aparato. No cambia ningún cálculo, ningún dato ni ninguna función.
 - `cumbres.mjs` hace las tomas y `fotos.py` las pasa a la app.
 
 ## Ruta y Llegadas
+Desde el [522](522-el-menu-repartido.md), la ruta son las «Etapas de la montaña» de «Tus metas», y las llegadas están en Historia.
 - El panorama ya era una foto. Lo que quedaba dibujado (la brújula del título, la marca de «aquí vas» y el letrero de la parada) también lo es ya.
 - La marca se coloca con `left` y `top` en porcentaje (`ruta.js`), sobre las medidas de la foto.
 

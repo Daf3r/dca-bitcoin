@@ -81,6 +81,7 @@
 <link rel="modulepreload" href="/arte-altura.js">
 <link rel="modulepreload" href="/arte-fiesta.js">
 <link rel="modulepreload" href="/arte-fauna.js">
+<link rel="modulepreload" href="/orilla.js">
 <link rel="modulepreload" href="/arte-paradas.js">
 <link rel="modulepreload" href="/casa.js">
 <link rel="modulepreload" href="/valle-inicial.js">
@@ -346,12 +347,12 @@
     </div>
   </div>
   <!-- Banderas tocables de la montaña y su tarjeta (montana.js): van aquí, después del saldo, para que el orden de tabulación siga el visual. -->
-  <button id="m-parada" type="button" aria-haspopup="dialog" aria-controls="d-ruta" hidden></button>
   <div class="m-banderas" id="m-banderas"></div>
   <button id="m-agua" type="button" aria-label="Hacer saltar un pez en el lago" title="Tocar el agua" hidden></button>
   <span class="sr" id="m-salto" role="status"></span>
   <button id="m-pueblo" type="button" aria-label="Pasear por el pueblo" title="Pasear por el pueblo" aria-haspopup="dialog" hidden></button>
   <button id="m-fauna" type="button" aria-label="Abrir el cuaderno de campo" aria-haspopup="dialog" hidden></button>
+  <button id="m-parada" type="button" aria-haspopup="dialog" hidden></button>
   <!-- Modo pantalla grande (tv.js): solo se ve con html[data-tv]. Cada tarjeta se coloca donde no tapa el sendero, «Tú», los rótulos ni el
        saldo (campamento 21B: se mide lo dibujado y se elige el primer sitio libre; si no cabe en ninguno, no sale). -->
   <div class="tv-fiesta tv-tarjeta" id="tv-fiesta" hidden aria-live="polite" aria-atomic="true">
@@ -464,7 +465,7 @@
   </aside>
 
   <section class="tramo" id="tramo" aria-labelledby="t-tramo" hidden data-p="resumen">
-    <!-- (502) La montaña de la foto, con el camino encendido hasta donde va el tramo: la misma del mapa de metas (arte-ruta.js). -->
+    <!-- (502) La montaña de la foto, con el camino encendido hasta donde va el tramo: la misma de «Tus metas» (arte-ruta.js). -->
     <div class="ruta-foto" id="t-montana" aria-hidden="true"></div>
     <h2 class="tr-k" id="t-tramo" tabindex="-1">Próxima etapa</h2>
     <p class="tr-v"><b id="t-meta"></b><span id="t-falta"></span></p>
@@ -482,6 +483,7 @@
         </div>
         <p id="t-altura"></p>
         <p id="t-media"></p>
+        <p class="tr-calculo"><b>Cómo se calcula.</b> <span id="t-calculo"></span></p>
       </div>
     </details>
     <!-- El tramo en curso (campamento 21): las etapas entre la última con sello y la siguiente, como una escalerita. pintar.js la pinta. -->
@@ -921,11 +923,16 @@
       </div>
     </article>
 
-  <!-- Tres puertas iguales. Las dos primeras abren su tarjeta aquí debajo (pestanas.js: abrirPuerta); la tercera, el Observatorio. -->
+  <!-- Cuatro puertas iguales. Las tres primeras abren su tarjeta aquí debajo (pestanas.js: abrirPuerta); la cuarta, el Observatorio. -->
   <div class="puertas" id="puertas">
     <button type="button" class="puerta" id="pu-anios" aria-expanded="false" aria-controls="rep-anios" hidden>
       <span class="pu-foto pu-anios" aria-hidden="true"></span>
       <span><strong>Año por año</strong><span id="pu-anios-t"></span></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+    <button type="button" class="puerta" id="pu-aportes" aria-expanded="false" aria-controls="aportes" hidden>
+      <span id="pu-aportes-f" class="pu-foto" aria-hidden="true"></span>
+      <span><strong>Simular aportes</strong><span>Cuántos faltan y qué cambia con una extra</span></span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
     </button>
     <button type="button" class="puerta" id="pu-red" aria-expanded="false" aria-controls="red" hidden>
@@ -948,6 +955,44 @@
         </div>
       </div>
       <div id="anios"></div>
+    </article>
+
+    <!-- (522) Antes vivía en el mapa de metas. Lo escribe aportes.js, que se pide al abrir la puerta. -->
+    <article class="rep rep-anios" id="aportes" tabindex="-1" data-cerrada aria-labelledby="t-aportes" hidden>
+      <div class="ap-cab"><h3 id="t-aportes">Simular aportes</h3><p>No se guarda</p></div>
+      <div class="ap-cuerpo">
+        <div>
+          <div id="ap-ajustes">
+            <label for="ap-aporte">Aporte habitual
+              <input type="number" inputmode="numeric" min="1" step="1" id="ap-aporte" autocomplete="off">
+            </label>
+            <label for="ap-unidad">Unidad
+              <select id="ap-unidad"><option value="sats">Sats</option><option value="usd">USD</option></select>
+            </label>
+            <label for="ap-cada">Frecuencia
+              <select id="ap-cada"><option value="mes">Mensual</option><option value="semana">Semanal</option><option value="dos-semanas">Cada 14 días</option></select>
+            </label>
+            <label for="ap-extra">Extra de hoy
+              <input type="number" inputmode="numeric" min="0" step="1" id="ap-extra" autocomplete="off" placeholder="0" aria-describedby="ap-extra-nota">
+            </label>
+            <div id="ap-atajos" role="group" aria-labelledby="ap-extra-nota">
+              <span id="ap-extra-nota">Una sola vez</span>
+              <button type="button" id="ap-sin-extra" aria-pressed="true">Sin extra</button>
+              <button type="button" id="ap-igual" aria-pressed="false">Igual</button>
+              <button type="button" id="ap-doble" aria-pressed="false">Doble</button>
+            </div>
+          </div>
+          <div id="ap-estimacion" role="status" aria-atomic="true"><span id="ap-meta"></span><strong id="ap-llegada"></strong><p id="ap-razon"></p></div>
+        </div>
+        <div>
+          <label class="ap-hacia" for="ap-destino">Para llegar a <select id="ap-destino"></select></label>
+          <section id="ap-proximas" aria-labelledby="ap-paradas-t" hidden>
+            <div class="ap-cabecera"><h4 id="ap-paradas-t">Próximas paradas</h4><span id="ap-tiempos"></span></div>
+            <div id="ap-comparar" role="group" aria-labelledby="ap-paradas-t ap-tiempos"></div>
+          </section>
+          <details id="ap-detalle"><summary>Cómo se calcula</summary><p id="ap-supuesto"></p></details>
+        </div>
+      </div>
     </article>
 
   <!-- (Campamento 60) «Pulso de la red»: el nodo de la casa (red.js). Es la campana del pueblo y su color es el bronce. Solo existe si hay nodo
@@ -1282,6 +1327,12 @@
             </div>
             <ul class="pasaporte" id="dh-pasaporte"></ul>
             <button type="button" class="enlace" id="dh-pas-mas" hidden>Ver más</button>
+          </details>
+          <!-- (522) Los lugares de la orilla por los que ya se pasó. Cada uno abre su postal (llegada.js). -->
+          <details class="dh-sec" id="dh-llegadas" data-sec="llegadas" hidden>
+            <summary><h3 class="dh-sec-t"><i class="pz pz-postales" aria-hidden="true"></i><span>Llegadas</span></h3> <span class="dh-n" id="dh-n-llegadas"></span></summary>
+            <p id="dh-llegadas-d">Los lugares de la orilla. Toca uno para ver su postal.</p>
+            <ul id="dh-lugares"></ul>
           </details>
           <details class="dh-sec" id="dh-sec-linea" data-sec="linea">
             <summary><h3 class="dh-sec-t" data-emblema="linea"><span data-libro="Cómo llegó el libro hasta aquí">Cómo llegaste hasta aquí</span></h3> <span class="dh-n" id="dh-n-linea"></span></summary>
@@ -2411,24 +2462,19 @@
   </div>
   <p id="eq-aviso" role="status"></p>
 </dialog>
+<!-- (522) «Tus metas»: las cumbres que se escriben y las etapas de la montaña. Las paradas están en la orilla; simular aportes, en Gráficos; las
+     llegadas y sus postales, en Historia; el equipo se abre tocando a «Tú» en la orilla. -->
 <dialog id="d-ruta" aria-labelledby="ru-t">
   <div class="an-cab">
     <h2 id="ru-t">
       <span class="ru-brujula" aria-hidden="true"><i class="ru-aguja"></i></span>
-      Mapa de metas
+      <span data-libro="Metas">Tus metas</span>
     </h2>
-    <button type="button" id="ru-cerrar" aria-label="Cerrar mapa" autofocus>
+    <button type="button" id="ru-cerrar" aria-label="Cerrar metas" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
     </button>
   </div>
   <div id="ru-contenido">
-    <div class="cm-menu" role="group" aria-label="Vistas del mapa">
-      <button id="ru-ruta" type="button" aria-controls="ru-plan" aria-pressed="true">Ruta</button>
-      <button id="ru-cumbres" type="button" aria-controls="cm-cumbres" aria-pressed="false">Cumbres</button>
-      <button id="t-equipo" type="button" aria-haspopup="dialog" aria-controls="d-equipo">Equipo</button>
-      <button id="ru-casa" type="button" aria-haspopup="dialog" aria-label="Tu casa" data-libro-aria="La casa del libro">Casa</button>
-      <button id="ru-memoria" type="button" aria-controls="ru-recuerdos" aria-pressed="false" hidden>Llegadas</button>
-    </div>
     <section id="cm-cumbres" aria-label="Cumbres del libro" hidden>
       <div id="cm-aviso" role="status" aria-atomic="true"></div>
       <button type="button" id="cm-reintentar" class="secundario" hidden>Volver a cargar</button>
@@ -2470,86 +2516,33 @@
         </div>
       </form>
     </section>
-    <div id="ru-plan">
-    <div class="ru-col">
-    <div class="ru-controles">
-      <button type="button" id="ru-prev" aria-label="Meta anterior"></button>
-      <label for="ru-destino"><span id="ru-rango">Destino</span><select id="ru-destino" aria-label="Destino"></select></label>
-      <button type="button" id="ru-sig" aria-label="Meta siguiente"></button>
-    </div>
-    <div id="ru-paisaje" aria-hidden="true"></div>
-    <div class="ru-avance">
-      <span class="ru-fraccion"><b id="ru-pct"></b><small id="ru-inicio" hidden></small></span>
-      <span id="ru-saldo"></span>
-    </div>
-    <section class="ru-distancia" aria-labelledby="ru-cantidad">
-      <h3 id="ru-cantidad"></h3>
-      <div class="ru-unidades"><span id="ru-btc"></span><span id="ru-usd"></span></div>
-      <p id="ru-precio"></p>
-    </section>
-    </div>
-    <div class="ru-col">
-    <div id="ru-modos" role="group" aria-label="Ritmo de ahorro">
-      <button type="button" id="ru-real" aria-pressed="true">Ritmo actual</button>
-      <button type="button" id="ru-probar" aria-pressed="false">Simular aportes</button>
-    </div>
-    <div id="ru-ajustes" hidden>
-      <label for="ru-aporte">Aporte habitual
-        <input type="number" inputmode="numeric" min="1" step="1" id="ru-aporte" autocomplete="off">
-      </label>
-      <label for="ru-unidad">Unidad
-        <select id="ru-unidad"><option value="sats">Sats</option><option value="usd">USD</option></select>
-      </label>
-      <label for="ru-cada">Frecuencia
-        <select id="ru-cada"><option value="mes">Mensual</option><option value="semana">Semanal</option><option value="dos-semanas">Cada 14 días</option></select>
-      </label>
-      <label for="ru-extra">Extra de hoy
-        <input type="number" inputmode="numeric" min="0" step="1" id="ru-extra" autocomplete="off" placeholder="0" aria-describedby="ru-extra-nota">
-      </label>
-      <div id="ru-atajos" role="group" aria-labelledby="ru-extra-nota">
-        <span id="ru-extra-nota">Una sola vez</span>
-        <button type="button" id="ru-sin-extra" aria-pressed="true">Sin extra</button>
-        <button type="button" id="ru-igual" aria-pressed="false">Igual</button>
-        <button type="button" id="ru-doble" aria-pressed="false">Doble</button>
+    <section id="ru-plan" aria-labelledby="ru-etapas">
+      <h3 id="ru-etapas">Etapas de la montaña</h3>
+      <div class="ru-vista">
+        <div id="ru-paisaje" aria-hidden="true"></div>
+        <div class="ru-avance"><b id="ru-pct"></b><span id="ru-saldo"></span></div>
       </div>
-    </div>
-    <div id="ru-estimacion" role="status" aria-atomic="true">
-      <strong id="ru-llegada"></strong><p id="ru-razon"></p>
-    </div>
-    <section id="ru-proximas" aria-labelledby="ru-paradas-t" hidden>
-      <div class="ru-cabecera"><h3 id="ru-paradas-t">Paradas</h3><span id="ru-tiempos"></span></div>
-      <div id="ru-comparar" role="group" aria-labelledby="ru-paradas-t ru-tiempos"></div>
-    </section>
-    <details id="ru-detalle"><summary>Cómo se calcula</summary><p id="ru-supuesto"></p></details>
-    <button id="ru-carta" type="button" class="secundario" aria-haspopup="dialog" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
-      Escribir para esta meta
-    </button>
-    </div>
-    </div>
-    <section id="ru-recuerdos" aria-labelledby="ru-t" hidden>
-      <div id="ru-series" role="group" aria-label="Álbum de llegadas" hidden>
-        <button id="ru-cotas" aria-pressed="true" type="button">Etapas</button>
-        <button id="ru-lugares" aria-pressed="false" type="button">Lugares</button>
-      </div>
-      <div class="ru-controles">
-        <button type="button" id="ru-ant-dia" aria-label="Llegada anterior"></button>
-        <div id="ru-jornada" tabindex="-1" aria-live="polite" aria-atomic="true">
-          <strong id="ru-dia"></strong><span id="ru-fecha"></span>
+      <div class="ru-datos">
+        <div class="ru-controles">
+          <button type="button" id="ru-prev" aria-label="Meta anterior"></button>
+          <label for="ru-destino"><span id="ru-rango">Meta</span><select id="ru-destino" aria-label="Meta"></select></label>
+          <button type="button" id="ru-sig" aria-label="Meta siguiente"></button>
         </div>
-        <button type="button" id="ru-sig-dia" aria-label="Siguiente llegada"></button>
+        <div class="ru-distancia">
+          <h4 id="ru-cantidad"></h4>
+          <div class="ru-unidades"><span id="ru-btc"></span><span id="ru-usd"></span></div>
+          <p id="ru-precio"></p>
+        </div>
+        <div id="ru-estimacion" role="status" aria-atomic="true"><strong id="ru-llegada"></strong><p id="ru-razon"></p></div>
+        <div class="ru-pie">
+          <button id="ru-simular" type="button" class="secundario">Simular aportes</button>
+          <button id="ru-carta" type="button" class="secundario" aria-haspopup="dialog" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+            Escribir una carta
+          </button>
+          <button id="ru-casa" type="button" class="secundario" aria-haspopup="dialog" data-libro="La casa del libro">Tu casa</button>
+        </div>
       </div>
-      <div id="ru-lamina"></div>
-      <div class="ru-compartir">
-        <label><input id="ru-incluir" type="checkbox"> Añadir meta y fecha a la postal</label>
-        <button type="button" id="ru-guardar" class="secundario">Guardar PNG</button>
-      </div>
-      <p id="ru-error" role="alert" hidden></p>
-      <p id="ru-cruces"></p>
-      <button type="button" id="ru-ver" class="enlace" hidden>Ver ese día en la película</button>
-      <button type="button" id="ru-volver" class="secundario"></button>
-      <h3 id="ru-coleccion">Primeras llegadas</h3>
-      <ol id="ru-huellas"></ol>
     </section>
   </div>
 </dialog>

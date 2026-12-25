@@ -5,6 +5,9 @@ import { sinMovimiento } from './movimiento.js';
 export const $ = (id) => document.getElementById(id);
 export const reducido = sinMovimiento; // sin animación (nivel «ninguno» de efectos.js, que también atiende el ajuste del sistema)
 
+/** (522) Pide un módulo de los que se bajan solo al usarse, con la versión de la página. */
+export const traer = (nombre) => { const url = new URL(`./${nombre}.js`, import.meta.url); url.search = new URL(import.meta.url).search; return import(url.href); };
+
 export const S = {
   compras: [], cargado: false, errorCarga: false, plan: null,
   redRecibida: 0, // cuándo llegó la respuesta vigente del nodo

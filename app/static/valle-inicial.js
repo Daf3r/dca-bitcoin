@@ -3,7 +3,7 @@
 import { $, R, S, esAdmin, reducido, rutaCercana, vozLibro } from './estado.js';
 import './casa.js';
 import { abrirMontana, subir } from './montana.js';
-import { ponerPoste, trajeDeRuta } from './arte-paradas.js';
+import { ponerLetrero, sitioLetrero, trajeDeRuta } from './arte-paradas.js';
 import {
   aniosDelLibro, aniversario, bosqueFamiliar, chocolateDelHito, cumpleHoy, eco, farolDeLaRed,
   farolDelHito, fiestaPorVer, hayAurora, hoyISO, llevaTu, lluviaEstrellas, mesesDelLibro, primeraCompra,
@@ -37,7 +37,14 @@ export function opcionesValle({ techo, pie }, inicio, plantar, traje, datos = S)
   const cercana = ruta.paradas[0];
   return {
     techo, pie, inicio, plantar, libro, tocable: true,
-    parada: cercana ? { datos: cercana, medir: ponerPoste } : null,
+    letrero: (b, W, H, fauna) => {
+      ponerLetrero(b, cercana, R.sats);
+      if (!b || !cercana) return fauna;
+      const { corto, x, y, alto, fauna: suya } = sitioLetrero(W, H, fauna);
+      b.toggleAttribute('data-corto', corto);
+      Object.assign(b.style, { left: '', right: `${Math.round(W - x)}px`, top: `${Math.round(y)}px`, height: `${alto}px`, width: '' });
+      return suya;
+    },
     sats: R.sats, meta: R.meta, etapa: R.etapa, compras: R.nCompras, ventas: R.nVentas,
     fechas: Object.fromEntries(R.camino.map(h => [h.m, h.fecha])),
     plantas: bosqueFamiliar(R.items, R.nCompras), mensajes, firmas, puedeEscribir: esAdmin(),

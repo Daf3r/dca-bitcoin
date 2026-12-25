@@ -1029,6 +1029,8 @@ const PRENDAS = {
       m.esfera(4.6, '#e8573c', { y: 33.4, n: 16 });
     });
   },
+  /** La misma, en verde: para quien ya viste de rojo o de rosa. */
+  bufandaVerde: (m, dy) => PRENDAS.bufanda(m, dy, ['#2f8f5b', '#fff1dc']),
   bufanda(m, dy, [a, b] = ['#d9382f', '#fff1dc']) {
     m.hueso = CUERPO;
     const raya = (x, _y, z) => (Math.floor((Math.atan2(x, z) / 6.2832 + 0.5) * 14) % 2 ? a : b);
@@ -1059,18 +1061,21 @@ function tinte(quien, ropa) {
   return (color) => (typeof color === 'string' ? de(color) : Array.isArray(color) ? color.map(de) : typeof color === 'function' ? (...q) => de(color(...q)) : color);
 }
 const moldes = new Map();
-/** `quien` puede llevar otra ropa: `maestra~lila`. */
+/** `quien` puede llevar otra ropa: `maestra~lila`. `prenda`: una sola, aparte; o una lista `con`, cosida al oso en la misma malla. */
 function molde(quien, prenda, ...tonos) {
-  const clave = [quien, prenda, ...tonos].join();
+  const con = Array.isArray(prenda) ? prenda : null, clave = [quien, con ? `+${con.join('+')}` : prenda, ...tonos].join();
   if (moldes.has(clave)) return moldes.get(clave);
   const m = new Modelo();
   m.detalle = calidad.detalle;
-  if (prenda) PRENDAS[prenda](m, SENTADOS.has(quien) ? -9 : 0, tonos.length ? tonos : undefined);
+  const baja = SENTADOS.has(quien.split('~')[0]) ? -9 : 0;
+  if (prenda && !con) PRENDAS[prenda](m, baja, tonos.length ? tonos : undefined);
   else {
     const [q, ropa] = quien.split('~');
     if (ropa) m.tinte = tinte(q, ropa);
     VESTIR[q](m);
+    m.tinte = null;
   }
+  for (const k of con ?? []) PRENDAS[k](m, baja);
   const g = m.geometria(), h = g.attributes.hueso, n = h.count, si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
     const v = h.getX(i) % 100, a = Math.floor(v + 1e-4), r = Math.max(0, v - a);
@@ -1090,6 +1095,8 @@ function molde(quien, prenda, ...tonos) {
   moldes.set(clave, [g, c, { brazos: m.brazos, orejas: m.orejas, sentado: m.sentado }]);
   return moldes.get(clave);
 }
+/** (517) Lo que ocupa un oso haga lo que haga, en sus medidas: con esto, a quien queda fuera del cuadro no se lo dibuja. */
+const CABE = new T.Sphere(new T.Vector3(0, 55, 0), 125);
 Object.assign(VESTIR, vistenForasteros({ base, prenda, falda, tela, saco, sombrero, bigote, boton, enRopa, enTorso, anchoTorso, FONDO, CABEZA })); // (543)
 const COSE = { base, prenda, falda, sombrero, gorra, lentes, bigote, panuelo, correa, boton, flor, sabana, enRopa, enTorso, enCofia, anchoTorso, FONDO, CUERPO, CABEZA, PIE_I, PIE_D };
 Object.assign(VESTIR, vistenPatria(COSE), vistenCuento({ ...COSE, PELO })); // (581, 584)
@@ -1098,11 +1105,14 @@ for (const t of Object.keys(ATUENDO)) for (const [q, peana] of [['tu', true], ['
 /** Lo suelto: de qué hueso cuelga y por dónde se mece. */
 const SUELTOS = { globero: [MANO_D, [33, 52, 14]], osezno: [MANO_D, [31, 74, 21]], pescador: [MANO_D, [38, 80, 74]], panadera: [CUERPO, [0, 20, 22]], cartero: [MANO_D, [22.5, 37.4, 27.4]], farolero: [MANO_D, [40, 60, 19]] };
 
-/** Un oso listo para vivir: `obj` va a la escena y `anima(t, …)` lo mueve (gestos.js). `fase` evita que todos hagan lo mismo a la vez. */
-export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
+/**
+ * Un oso listo para vivir: `obj` va a la escena y `anima(t, …)` lo mueve (gestos.js). `fase` evita que todos hagan lo mismo a la vez. `con`: las prendas
+ * que no se va a quitar (517): cosidas a él, no cuestan un dibujo más. Si se da, lo que lleva siempre en la mano va también cosido, o no va.
+ */
+export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0, con = null } = {}) {
   PIEL ??= materialOso();
   LINEA ??= materialContorno();
-  const [quien] = cual.split('~'), [g, c, art] = molde(cual), dy = art.sentado ? -9 : 0, baja = (p) => [p[0], p[1] + dy, p[2]], [ai, ad] = art.brazos, [deQuien, porDonde] = SUELTOS[quien] ?? [CUERPO, [0, 12, 0]];
+  const [quien] = cual.split('~'), [g, c, art] = con?.length ? molde(cual, con) : molde(cual), dy = art.sentado ? -9 : 0, baja = (p) => [p[0], p[1] + dy, p[2]], [ai, ad] = art.brazos, [deQuien, porDonde] = SUELTOS[quien] ?? [CUERPO, [0, 12, 0]];
   const pata = (l) => (art.sentado ? [11 * l, 13, 4] : [9.6 * l, 19, 0]), pie = (l) => (art.sentado ? [19 * l, 9, 17] : [9.6 * l, 6, 0]);
   const puntos = [
     [0, 0, 0], [0, 12 + dy, 0], [0, 49 + dy, 0], baja(ai.h.toArray()), baja(ad.h.toArray()), pata(-1), pata(1), [0, 73.2 + dy, OJO_Z], baja(porDonde),
@@ -1121,7 +1131,7 @@ export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
   cuerpo.bind(esq, new T.Matrix4());
   linea.bind(esq, new T.Matrix4());
   cuerpo.castShadow = cuerpo.receiveShadow = true;
-  cuerpo.frustumCulled = linea.frustumCulled = false;
+  cuerpo.boundingSphere = linea.boundingSphere = CABE;
   linea.layers.set(1);
   obj.scale.setScalar(alto / 100);
   const anima = gestos(quien, b, puntos, art, { fase, giro, dy });
@@ -1133,12 +1143,13 @@ export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0 } = {}) {
     a.bind(esq, new T.Matrix4());
     l.bind(esq, new T.Matrix4());
     a.castShadow = a.receiveShadow = true;
-    a.frustumCulled = l.frustumCulled = false;
+    a.boundingSphere = l.boundingSphere = CABE;
     P.traverse((h) => h.layers.set(1));
+    l.userData.fina = true;
     obj.add(P);
     return P;
   };
-  const suya = { pescador: 'cana', osezno: 'palo', abuela: 'baston' }[quien], cana = suya ? viste(suya) : null;
+  const suya = { pescador: 'cana', osezno: 'palo', abuela: 'baston' }[quien], cana = suya && !con ? viste(suya) : null;
   /** Guarda (o saca) lo que lleva siempre: el libro, la carta, los globos, la canasta, la caña. `suelta` lo hace poco a poco: 1, en la mano; 0, guardado. */
   const suelta = (k) => {
     b[SUELTO].scale.setScalar(Math.max(1e-4, k));

@@ -104,8 +104,6 @@ try {
         lecturas.push(this.id);
       return op.get.call(this);
     }});
-    // Tras medir la campana y el cayuco queda resuelta la calle. Leer el
-    // lugar de la parada en el mismo lote evita recalcular la escena.
     const bbox=SVGGraphicsElement.prototype.getBBox, rect=Element.prototype.getBoundingClientRect;
     // El primer farol aprovecha las medidas de la propia entrega de tamaños.
     const Observador=window.ResizeObserver;
@@ -120,13 +118,12 @@ try {
       }
     };
     window.primerFarol=null;
-    const escrituras=new MutationObserver(()=>{});
     const cima=new MutationObserver(()=>{});
     const calle=new MutationObserver(()=>{});
     window.entreCimaYCalle=null;
     let placaPendiente=false,ventanaInicial;
     window.placaInicial=()=>ventanaInicial===document.querySelector('#m-etiquetas .yo-txt');
-    let esperando=false, entre=null;
+    window.letreroMide=false;
     window.antesDeOsos=null;
     SVGGraphicsElement.prototype.getBBox=function(...args){
       const bb=bbox.apply(this,args);
@@ -143,9 +140,6 @@ try {
           window.entreCimaYCalle=calle.takeRecords().length;
           calle.disconnect();
         }
-        esperando=true;
-        escrituras.observe(document.querySelector('.escena'),{childList:true,subtree:true,attributes:true});
-        escrituras.takeRecords();
       }
       return bb;
     };
@@ -159,19 +153,14 @@ try {
         cima.disconnect();
         placaPendiente=false;
       }
-      if(esperando&&this.id==='montana'&&new Error().stack.includes('ponerPoste')){
-        entre=escrituras.takeRecords().length;
-        escrituras.disconnect();
-        esperando=false;
-      }
+      if(new Error().stack.includes('ponerLetrero'))window.letreroMide=true;
       // El valle y el farol de las pestañas pueden llegar en cualquier orden.
-      if(entre!=null&&window.antesDeOsos!=null&&window.primerFarol!=null){
+      if(window.antesDeOsos!=null&&window.primerFarol!=null){
         SVGGraphicsElement.prototype.getBBox=bbox;
         Element.prototype.getBoundingClientRect=rect;
       }
       return rect.call(this);
     };
-    window.entreMedidas=()=>entre;
     window.cabeceraTemprana=['#precio','#s-unidad','#s-valor .sd-gan [data-tono]','#s-valor .sd-v b','#toca-txt']
       .map(s=>[s,document.querySelector(s)?.firstChild]);
   });
@@ -210,7 +199,7 @@ try {
   assert.equal(await p.locator('#montana > svg.frente #m-luzhecha').count(),1);
   assert.equal(await p.evaluate(()=>window.reubicadas()),0,'el frente y el paralaje se montan una vez en su capa');
   assert.equal(await p.evaluate(()=>window.entreCimaYCalle),0,'333 · la placa y el pueblo comparten la primera medición sin escrituras entre ellas');
-  assert.equal(await p.evaluate(()=>window.entreMedidas()),0,'la plaza y la parada comparten el cálculo de estilo');
+  assert.equal(await p.evaluate(()=>window.letreroMide),false,'el letrero del prado se escribe sin medir la escena (520)');
   assert.equal(await p.evaluate(()=>window.primerFarol),true,'el primer farol utiliza la maquetación de la propia barra');
   assert.equal(await p.evaluate(()=>window.antesDeOsos),0,'el rótulo y los osos no fuerzan dos maquetaciones');
   await p.waitForSelector('#m-etiquetas .eti-yo',{state:'attached'});

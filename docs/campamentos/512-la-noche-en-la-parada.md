@@ -1,5 +1,7 @@
 # 512 · La noche en la parada
 
+> **Desde el lote 8 se acampa en la orilla**, junto al lugar al que se llegó ([521](521-al-guardar-una-compra.md)). Las horas y la regla son las mismas; cambian el sitio, cómo llegan los tres y el código (`acampada.js` ya no existe).
+
 Lote 7, idea 8. El día que se llega a una meta (una parada o una etapa), esa noche se acampa ahí.
 
 | Hora | Qué pasa |

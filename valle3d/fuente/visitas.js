@@ -23,7 +23,7 @@ export const CIELO = { ancho: [0.6, 110.8, 1, 0], alto: [-33.4, 119.4, 1, -0.5] 
 const ARENA = [[43.5, 88.7, 1], [37.3, 87.9, 0.45], [28.4, 89.8, 0.7]];
 export const enClaro = (x, z, r = 0) => [...Object.values(CLAROS), ...[-3.6, 0, 3.6].map((d) => [CIELO.ancho[0] + d, CIELO.ancho[1] + 0.2, 1.6]), ...ARENA].some(([a, b, k]) => Math.hypot(x - a, z - b) < 2.5 * k + r);
 
-function claro() {
+function claro(cual) {
   const m = new Modelo(), az = semilla(31), [tx, tz] = TOCON, [fx, fz] = FLOR;
   // El tocón: corteza con raíces y la tapa, con sus anillos.
   const g = new T.CylinderGeometry(1, 1, 1, 30, 6).translate(0, 0.5, 0), p = g.attributes.position;
@@ -54,9 +54,9 @@ function claro() {
   for (let i = 0; i < q.count; i++) { const a = Math.atan2(q.getZ(i), q.getX(i)); q.setXYZ(i, q.getX(i) * (0.95 + 0.07 * Math.sin(a * 3 + 1)), Math.min(q.getY(i), 0.62), q.getZ(i) * (0.95 + 0.06 * Math.sin(a * 5))); }
   pg.computeVertexNormals();
   m.pon(pg, ['#8d9aa0', '#b9c2c0'], { x: PIEDRA[0], y: -0.02, z: PIEDRA[1], sx: 0.86, sy: 0.36, sz: 0.56 });
-  paloSeco(m);
+  paloSeco(m, cual);
   const malla = new T.Mesh(m.geometria(), mate());
-  malla.castShadow = malla.receiveShadow = true;
+  malla.castShadow = malla.receiveShadow = malla.userData.raso = true;
   return malla;
 }
 /** Las luciérnagas: puntos que se encienden y se apagan, cada uno a su ritmo. `cuantas`, de 0 a 1: las que ya salieron; `pasea`: si la nube recorre el prado. */
@@ -80,7 +80,7 @@ export function luciernagas(N = 11) {
 
 /** @param {any} osos el pueblo (vida.js) @param {{ barca: any }} lleva lo que se mueve y puede llevar al gato encima */
 export function visitas(osos, lleva) {
-  const G = new T.Group(), sitio = claro(), S = sombras(14), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), luces = luciernagas(), hechos = new Map(), prados = new Map();
+  const G = new T.Group(), claros = new Map(), S = sombras(14), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), luces = luciernagas(), hechos = new Map(), prados = new Map();
   let encuadre = '', lugar = CLAROS.ancho, toca = '', cede = false, brillan = 0, solo = true, ahora = 0, deGolpe = true, conCirco = false;
   const dame = (k, alto, fase) => {
     const c = `${k},${alto.toFixed(3)},${fase}`;
@@ -92,8 +92,7 @@ export function visitas(osos, lleva) {
   // El gato de la plaza acompaña a la abuela desde la banca de la ceiba, y el perro cuida la entrada.
   const deCasa = mascotas(osos), oculto = escondite({ ...lleva, gente: deCasa.gente }); // (600) o el gato amanece en otro sitio
   luces.visible = false;
-  G.add(sitio, S, luces, deCasa.grupo, oculto.grupo);
-  sitio.layers.set(1);
+  G.add(S, luces, deCasa.grupo, oculto.grupo);
   return {
     grupo: G,
     /** En vertical, el claro queda junto a la plaza; con el circo en el prado, se corre hacia el pueblo. */
@@ -103,8 +102,12 @@ export function visitas(osos, lleva) {
       if (e === encuadre) return;
       encuadre = e; lugar = CLAROS[e];
       const [x, z, k] = lugar;
-      sitio.position.set(x, altura(x, z), z);
-      sitio.scale.setScalar(k);
+      // El palo seco no está en el mismo lado en los dos encuadres.
+      const de = alto ? 'alto' : 'ancho';
+      if (!claros.has(de)) { const c = claro(de); c.layers.set(1); G.add(c); claros.set(de, c); }
+      for (const [c, s] of claros) s.visible = c === de;
+      claros.get(de).position.set(x, altura(x, z), z);
+      claros.get(de).scale.setScalar(k);
       if (!prados.has(e)) { const p = prado(e); p.layers.set(1); G.add(p); prados.set(e, p); }
       for (const [c, p] of prados) p.visible = c === e;
       visita.ponLugar(e, lugar, ahora);

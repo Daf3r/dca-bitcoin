@@ -1348,7 +1348,7 @@ export function dibujarMontana(host, opciones) {
   while (!planos.next().done) { /* completar en este turno */ }
 }
 
-function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantas = [], plantar = false, tocable = false, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false }) {
+function* componerMontana(host, { sats, meta, letrero = null, etapa = meta, inicio = sats, techo = 0, fechas = {}, compras = 0, plantas = [], plantar = false, tocable = false, aurora = false, eco = null, aniv = false, lluvia = 0, memoria = 0, ventas = 0, mensajes = [], puedeEscribir = false, firmas = [], cumples = [], pie = 104, libro = false, personas = 0, iniciales = '', primera = null, meses = 0, anios = 0, pelicula = false, rotulo = null, farolHito = false, tazas = false, lleva = {}, ambiente = false }) {
   const W = Math.round(host.clientWidth), H = Math.round(host.clientHeight);
   if (!W || !H) return;
   const estilos = getComputedStyle(host);
@@ -1855,7 +1855,7 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
     if (lagoG) lagoG.style.setProperty('--gz-x', lagoG.dataset.gz);
     if ((tocable || ambiente) && !pelicula) {
       const bordePlaza = Math.max(pb.xFin, pb.x0 + 48);
-      const sitio = sitioFauna(W, H, lg, bordePlaza);
+      const cartel = tocable ? letrero?.(host.parentElement?.querySelector('#m-parada'), W, H, sitioFauna(W, H, lg, bordePlaza)) : null, sitio = cartel ?? sitioFauna(W, H, lg, bordePlaza);
       dibujarLaguna(host, lg, W, sitio.alLado ? H : sitio.y - 1, estado.papel);
       visitaFauna(host, sitio);
       if (tocable) {
@@ -1876,39 +1876,13 @@ function* componerMontana(host, { sats, meta, parada = null, etapa = meta, inici
       aurora, arriba: Boolean(hoyC && (Cc.geminidas?.(hoyC, 23) || Cc.geminidas?.(hoyC, 1))),
       cumple: cumples.length > 0, hola: tocable && !pelicula && ultimoTramo(sats), tazas: tocable && !pelicula && tazas,
     };
-    // El poste lee los obstáculos con la placa aún en memoria.
-    // Los asientos finales de la familia se suman al dibujarlo.
-    const boton = tocable && !pelicula && !ambiente ? host.parentElement?.querySelector('#m-parada') : null;
-    boton?.removeAttribute('data-subiendo');
-    if (boton && parada) estado.metaPoste = parada.datos.m;
-    let colocarPoste;
-    const medirFrente = (placa, yo) => {
-      if ((tocable || ambiente) && !pelicula) colocarPueblo = medirPueblo(host, animales);
-      if (boton && parada) {
-        const l = enAltura(altitud(parada.datos.m, esc));
-        colocarPoste = parada.medir(boton, parada.datos, {
-          host, W, H, by, camino, L, l, k: ec, p: camino.getPointAtLength(l), yo, placa, tren: estado.franjaTren, papel: estado.papel,
-        });
-      }
-    };
+    const medirFrente = () => { if ((tocable || ambiente) && !pelicula) colocarPueblo = medirPueblo(host, animales); };
     colocar(sats, false, { conHuellas: inicio === sats, familia, medirFrente });
     // En la app subir() borra los rótulos y las huellas al empezar.
     // Conservar las repisas finales y evitar otra medición de texto y
     // colisiones. La película sí necesita el fotograma inicial completo.
     if (inicio !== sats) colocar(inicio, false, { rotulos: !tocable });
     podar(host); // (30, idea 19) lo que se puso después (los campamentos, la ladera y los osos) también va podado
-    // En TV no se muestra el poste. Allí se conserva la cifra de la
-    // muesca, igual que cuando solo hay sitio para el nombre del lugar.
-    const conCifra = colocarPoste?.(estado.osos?.cajas ?? []);
-    host.toggleAttribute('data-poste-cifra', Boolean(conCifra));
-    if (!colocarPoste && boton) {
-      boton.hidden=true;
-      boton.replaceChildren();
-      boton.value='';
-      boton.removeAttribute('aria-label');
-      boton.removeAttribute('title');
-      delete boton.dataset.lugar;
-    }
   } finally { delete host.dataset.colocando; }
   if ((tocable || ambiente) && !pelicula) telefericoValle(host, W, pb, camino, L); // (32)
   colocarPueblo?.(); // (34), (51, F3) y (49, 25)
@@ -3159,7 +3133,7 @@ function etiquetar(yo, sats = estado.sats) {
     const chocaEt = (b) => b.x < 4 || b.x + b.w > W - 4 || b.y < Math.max(4, techoEt) || sinFinas.some((o) => o.m !== eSig.m && b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
     const b = opciones.find((o) => !chocaEt(o));
     if (b) {
-      s += `<text class="campo-txt etapa-txt${estado.metaPoste === eSig.m ? ' en-poste' : ''}" x="${f1(b.tx)}" y="${f1(b.y + 15 * kr)}" text-anchor="${b.anclaje}">${txt}</text>`;
+      s += `<text class="campo-txt etapa-txt" x="${f1(b.tx)}" y="${f1(b.y + 15 * kr)}" text-anchor="${b.anclaje}">${txt}</text>`;
       for (const o of cajas) if (o.fina && o.m !== eSig.m && b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y) host.querySelector(`#m-etapas .etapa[data-m="${o.m}"]`)?.setAttribute('visibility', 'hidden');
       break;
     }
@@ -3358,8 +3332,6 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
   const l0 = estela ? enAltura(a0) : 0;
   if (estela) estela.classList.add('viva');
   const yo = host.querySelector('#m-yo');
-  const poste=host.parentElement?.querySelector('#m-parada');
-  poste?.setAttribute('data-subiendo','');
   yo.classList.add('anda'); // (31) el osito anda mientras sube; al llegar, quieto
   yo.classList.toggle('sola', sola);
   // (Campamento 48, idea 41) Andando por su cuenta (al abrir), se para un instante en cada campamento que cruza, como para mirar el
@@ -3401,7 +3373,6 @@ export function subir(desde, hasta, ms = 2000, festejo = null, sola = false) {
     if (k < 1) requestAnimationFrame(paso);
     else {
       yo.classList.remove('anda', 'sola', 'para');
-      poste?.removeAttribute('data-subiendo');
       escena.subida = null;
       if (duerme) { estela?.classList.remove('viva'); return; }
       if (festejo) llegar(festejo, p, hasta);
@@ -3514,7 +3485,7 @@ function situarCompra(t,p) {
     limites.push({izq:x-w-margen,der:x+ancho+margen,arriba:y-h-margen,abajo:y+alto+margen,peso});
   };
   const escena=host.closest('.escena')??host;
-  for(const e of escena.querySelectorAll('.saldo,.cima,#aviso-titular,#m-parada,#m-etiquetas > text,#m-etiquetas > rect,#m-yo .yo-anillo,#m-eco .eco-anillo')) {
+  for(const e of escena.querySelectorAll('.saldo,.saldo-d,.cima,#aviso-titular,#m-parada,#m-etiquetas > text,#m-etiquetas > rect,#m-yo .yo-anillo,#m-eco .eco-anillo')) {
     const b=e.getBoundingClientRect();
     if(b.width&&b.height)reservar(b.left-origen.left,b.top-origen.top,b.width,b.height,10);
   }

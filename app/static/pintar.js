@@ -5,10 +5,12 @@ export { tituloConSaldo, fijarTituloConSaldo, pintarTitulo } from './privacidad.
 import { pintarSaldo, pintarMinicab, pintarPrecio, pintarTextos } from './saldo.js';
 export { pintarLinea, pintarMinicab, pintarPrecio, anchoCifra } from './saldo.js';
 import { avanceEnTexto, escalaFiesta, MS_FIESTA, acentoDe, aniversario, cumpleHoy, efemeride, lluviaEstrellas, cruzo1Btc, entero, etapaCelebrada, nombreHito, rangoEtapa, numCorto, tramoEtapas, satsCorto, textoMeta } from './lib.js';
-import { actualizarRuta, abrirRuta } from './ruta.js';
+import { actualizarRuta } from './ruta.js';
 import { fotoParada, lugarDeParada } from './arte-paradas.js';
 import { alumbrarSendero, panoramaRuta } from './arte-ruta.js';
-import { plazoCercano } from './rumbo.js';
+import { explicarRitmo, plazoCercano, TOPE_SATS } from './rumbo.js';
+import { conFoto } from './orilla.js';
+import { irALaOrilla } from './tresd.js';
 import { avisar } from './avisar.js';
 import { pintarFavicon } from './favicon.js';
 import { pintarInsignia } from './insignia.js';
@@ -339,10 +341,10 @@ $('t-intercambiar').addEventListener('click',()=>{
 $('t-paradas').addEventListener('click',e=>{
   const b=e.target.closest('button');
   if (!b || b.closest('[hidden]')) return;
-  abrirRuta(Number(b.value),b);
+  irALaOrilla(b,{ m:Number(b.value) }).catch(()=>avisar('No se pudo ir a la orilla. Revisa tu conexión.'));
 });
 
-// (502) Las que siguen, detrás de la que está en la foto. Cada una abre el mapa de metas en su sitio.
+// (502) Las que siguen, detrás de la que está en la foto. (522) Cada una lleva a su lugar en la orilla.
 function prepararPueblos(lista,lectura) {
   const zona=$('t-paradas');
   zona.hidden=!lista.length;
@@ -376,7 +378,7 @@ function prepararPueblos(lista,lectura) {
   }
 }
 
-// (502) La montaña de la parada: la foto del mapa de metas con el sendero encendido hasta donde va el tramo. Su hora la pone el cielo, en
+// (502) La montaña de la parada: la foto del valle con el sendero encendido hasta donde va el tramo. Su hora la pone el cielo, en
 // el CSS (`foto-ruta-cielo`): al anochecer no se redibuja nada.
 const panorama=$('t-montana');
 let panoramaDe='';
@@ -466,9 +468,14 @@ function pintarTramo() {
     `Siguiente etapa de la montaña · ${textoMeta(R.etapa)}` : R.sats<10000 ?
     'El sendero empieza en 10,000 sats. La barra cuenta desde el primer sat.' :
     `Cumbre de ${textoMeta(R.meta)}. Al alcanzarla, la montaña se amplía hasta la siguiente bandera.`;
-  const ritmo=lectura.ritmo;
-  $('t-media').hidden=!ritmo;
-  $('t-media').textContent=ritmo ?
-    `${ritmo.porSemana<1?'<1':entero(ritmo.porSemana)} sats netos por semana, sin contar extras.` : '';
+  // (522) El ritmo y cómo se calcula, junto a la parada que se mide con él.
+  const {titulo,detalle,base}=explicarRitmo(lectura);
+  $('t-media').textContent=titulo ? `${titulo}. ${detalle}` : detalle;
+  $('t-calculo').textContent=base;
+  // La puerta de «Simular aportes», en Gráficos, enseña el lugar que sigue.
+  $('pu-aportes').hidden=$('aportes').hidden=$('tramo').hidden || R.sats>=TOPE_SATS;
+  const sigue=paradas[0] && lugarDeParada(paradas[0]).id;
+  $('pu-aportes-f').className=`pu-foto foto foto-lugar-${conFoto(sigue) ? sigue : 'prado'}`;
+  document.dispatchEvent(new Event('libro:tramo'));
 }
 export const plazo = (m) => (m < 1 ? 'menos de un mes' : `${Math.round(m)} ${Math.round(m) === 1 ? 'mes' : 'meses'}`);

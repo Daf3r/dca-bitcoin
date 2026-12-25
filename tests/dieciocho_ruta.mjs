@@ -160,12 +160,13 @@ async function comprobarCalendario(p) {
   await p.waitForSelector('#d-observatorio',{state:'hidden'});
 }
 
-async function comprobarMapa(p) {
-  await p.click('#pestanas [data-pestana=resumen]');
+async function comprobarAportes(p) {
+  await p.click('#pestanas [data-pestana=graficos]');
   const original=p.viewportSize();
   await p.setViewportSize({width:320,height:640});
-  await p.click('#t-ruta');
-  const paradas=p.locator('#ru-comparar button b');
+  const abrir=async()=>{await p.click('#pu-aportes');await p.waitForFunction(()=>document.querySelector('#ap-llegada').textContent);};
+  await abrir();
+  const paradas=p.locator('#ap-comparar button b');
   assert.equal(await paradas.count(),3);
   const rotas=()=>paradas.evaluateAll(es=>es.filter(el=>{
     const rango=document.createRange();
@@ -173,35 +174,33 @@ async function comprobarMapa(p) {
     return rango.getClientRects().length>1 || el.scrollWidth>el.clientWidth+1;
   }).map(e=>e.textContent));
   assert.deepEqual(await rotas(),[],'Las cantidades de las paradas deben leerse enteras');
-  await p.click('#ru-probar');
+  // Con la letra más grande no cabe todo a la vez, pero sí lo que se está cambiando junto a su resultado.
   assert.ok(await p.evaluate(()=>{
     const borde=id=>document.getElementById(id).getBoundingClientRect();
-    return borde('ru-modos').top>=borde('ru-contenido').top-1 &&
-      borde('ru-estimacion').bottom<=borde('ru-contenido').bottom+1;
-  }),'El plazo queda a la vista con los controles');
-  const unidad=p.locator('#ru-unidad');
+    return borde('ap-llegada').bottom-borde('ap-extra').top < borde('pestanas').top-borde('minicab').bottom;
+  }),'El plazo queda a la vista con el aporte de hoy');
+  const unidad=p.locator('#ap-unidad');
   const cambio=async(moneda,importe,extra)=>{
     await unidad.selectOption(moneda);
-    assert.equal(await p.inputValue('#ru-aporte'),importe);
-    assert.equal(await p.inputValue('#ru-extra'),extra);
+    assert.equal(await p.inputValue('#ap-aporte'),importe);
+    assert.equal(await p.inputValue('#ap-extra'),extra);
   };
   await unidad.selectOption('usd');
-  await p.fill('#ru-aporte','37.50');
-  await p.fill('#ru-extra','9.25');
+  await p.fill('#ap-aporte','37.50');
+  await p.fill('#ap-extra','9.25');
   await cambio('sats','','');
-  await p.fill('#ru-aporte','50505');
-  await p.fill('#ru-extra','1234');
+  await p.fill('#ap-aporte','50505');
+  await p.fill('#ap-extra','1234');
   await cambio('usd','37.50','9.25');
   await cambio('sats','50505','1234');
   assert.deepEqual(await rotas(),[]);
-  await p.keyboard.press('Escape');
-  await p.waitForFunction(()=>!document.getElementById('ru-aporte').value);
-  await p.click('#t-ruta');
-  await p.click('#ru-probar');
-  assert.equal(await p.inputValue('#ru-extra'),'');
-  assert.notEqual(await p.inputValue('#ru-aporte'),'37.50');
+  await p.click('#pu-aportes');
+  assert.equal(await p.inputValue('#ap-aporte'),'');
+  await abrir();
+  assert.equal(await p.inputValue('#ap-extra'),'');
+  assert.notEqual(await p.inputValue('#ap-aporte'),'37.50');
   await cambio('sats','','');
-  await p.click('#ru-cerrar');
+  await p.click('#pu-aportes');
   await p.setViewportSize(original);
 }
 
@@ -848,7 +847,7 @@ try {
         console.log('392 ·',tema,width,'altitud, lectura, farol y vuelta a la cima');
       }
       await comprobarCalendario(p);
-      await comprobarMapa(p);
+      await comprobarAportes(p);
       if(lector)await comprobarFechas(p);
       else {
         await comprobarAnotar(p);

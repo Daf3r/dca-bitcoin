@@ -176,6 +176,13 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [513-el-recibo-sale-de-la-caja.md](campamentos/513-el-recibo-sale-de-la-caja.md): **el comprobante al guardar** (idea 94).
 - [514-el-cartero-trae-los-avisos.md](campamentos/514-el-cartero-trae-los-avisos.md): **el cartero y el buzón** (idea 54): qué cartas trae y qué pasa sin 3D.
 - [515-resultado-es-un-lago.md](campamentos/515-resultado-es-un-lago.md): **la tarjeta «Resultado»**: el poste, el agua que llega hasta el valor de hoy, la regla en porcentaje y cómo se mide todo.
+- [516-la-escala-y-el-orden.md](campamentos/516-la-escala-y-el-orden.md): **la orilla, sus cuentas**: qué lugar toca a cada parada, dónde empieza el paseo y cuántos metros son unos sats.
+- [517-la-franja-en-el-valle.md](campamentos/517-la-franja-en-el-valle.md): **la orilla en 3D**: cómo se arma la franja, por qué la cámara no se mueve y qué se ahorra para no pasar de 320 llamadas.
+- [518-el-lago.md](campamentos/518-el-lago.md) (los seis lugares del lago y los hitos de 4M y 4.5M, sus fotos y el abrigo de Navidad)
+- [519-la-ida-y-la-vuelta.md](campamentos/519-la-ida-y-la-vuelta.md): **ir a la orilla y volver**: qué se toca allí, el teclado, sin 3D y en la tele.
+- [520-el-letrero-del-prado.md](campamentos/520-el-letrero-del-prado.md): **el poste que reemplaza a la carpa de la montaña**: dónde va y cómo se junta con su botón.
+- [521-al-guardar-una-compra.md](campamentos/521-al-guardar-una-compra.md): **la caminata y la acampada, ya en la orilla**: qué sale y cuándo, cómo se salta y cuánto puede pesar.
+- [522-el-menu-repartido.md](campamentos/522-el-menu-repartido.md): **dónde quedó cada función del mapa de metas**: la orilla, Resumen, Gráficos («Simular aportes»), Historia («Llegadas» y la postal) y «Tus metas».
 - [530-verde-en-invierno-dorado-en-verano.md](campamentos/530-verde-en-invierno-dorado-en-verano.md): **el suelo cambia con la época** (idea 10): `sequia`, el color en `epoca.js`, qué se seca y cuánto, y la foto de espera dorada.
 - [531-luna-llena.md](campamentos/531-luna-llena.md): **el lago de plata** (idea 13): `plata`, `plenilunio`, la hora `luna` y la serenata del músico.
 - [532-las-geminidas.md](campamentos/532-las-geminidas.md): **las Gemínidas en el 3D** (idea 11): las estrellas fugaces, la manta del prado y cómo bajan los tres.

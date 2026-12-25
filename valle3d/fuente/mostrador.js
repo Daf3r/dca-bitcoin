@@ -1,6 +1,7 @@
 // El mostrador de la panadería (513): la caja registradora que marca cada compra. No entra en la app: es la foto `foto-caja.webp`, que saca
 // `retratos.mjs` con `caja.json`. Se mide como un oso de 100: el cero, en el piso; la ranura del papel queda en medio, para que el comprobante salga de ahí.
 import * as T from 'three';
+import { formaBuzon } from './buzon.js';
 import { brillo } from './camino.js';
 import { mate } from './materiales.js';
 import { bolsillo } from './osos.js';
@@ -61,20 +62,9 @@ function caja(v = 0) {
   g.add(o, new T.Mesh(l.geometria(), brillo({ vertexColors: true })));
   return g;
 }
-/** (514) El buzón del cartero: `v`: 1, con carta: la banderita arriba y el sobre asomado. */
+/** (514) El buzón del cartero, para su retrato. */
 function buzon(v = 1) {
-  const m = new Modelo(), l = new T.Shape(), ROJO = '#d8432f', ROJO2 = '#a92f22';
-  m.bloque(9, 62, 9, MAD, { y: 31, r: 1.6 }).bloque(30, 5, 26, MAD3, { y: 62, r: 1.6 }).tubo([[0, 38, 0], [7, 50, 0], [13, 60, 0]], 2, MAD2, { n: 8, tramos: 6 });
-  // La caja: un túnel con su tapa abierta hacia el frente.
-  l.moveTo(-17, 0); l.lineTo(17, 0); l.lineTo(17, 17); l.absarc(0, 17, 17, 0, PI, false); l.lineTo(-17, 0);
-  m.placa(l, 46, ROJO, { y: 65, z: -26, bisel: 1.4 }).placa(l, 1.2, '#3a1512', { y: 65, z: 21.4, bisel: 0.2, sx: 0.88, sy: 0.9 });
-  m.en({ y: 65, z: 23, rx: 1.32 }, () => m.placa(l, 1.6, ROJO2, { bisel: 0.8 }).cil(2, 2, 3, ORO, { y: 27, z: 3, rx: PI / 2, n: 16 }));
-  m.en({ x: 19.4, y: 78, z: 2, rx: v ? 0 : 1.57 }, () => m.cil(1.3, 1.3, 26, ORO2, { y: 11, n: 10 }).bloque(1.8, 9, 13, ORO, { y: 20, z: 6, r: 0.8 }).esfera(2.6, ORO2, { n: 14 }));
-  if (v) m.en({ x: -1, y: 76, z: 22, rx: -0.24, rz: 0.12, ry: 0.1 }, () => {
-    m.bloque(26, 17, 1.6, '#fff6e2', { r: 0.6 });
-    m.tubo([[-12.4, 8, 1.1], [0, -1.6, 1.4], [12.4, 8, 1.1]], 0.55, '#d3bd95', { n: 6, tramos: 12 }).cil(3, 3, 1.4, '#c9452f', { y: -1, z: 1.5, rx: PI / 2, n: 22 });
-  });
-  const o = new T.Mesh(m.geometria(), mate());
+  const o = new T.Mesh(formaBuzon(v), mate());
   o.castShadow = o.receiveShadow = true;
   return o;
 }

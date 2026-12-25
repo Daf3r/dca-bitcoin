@@ -36,5 +36,6 @@
 {"nombre":"pieza-cartera","osos":[],"vista":{"an":76,"al":76,"x":0,"y":0,"d":700,"sube":0.16,"lente":5.4,"k":5,"linea":0.001,"lugar":[{"que":"cartera"}]}},
 {"nombre":"pieza-escribe","osos":[],"vista":{"an":76,"al":76,"x":0,"y":0,"d":700,"sube":0.16,"lente":5.4,"k":5,"linea":0.001,"lugar":[{"que":"escribe"}]}},
 {"nombre": "pieza-farolillo", "osos": [], "vista": {"an": 66, "al": 66, "x": 0, "y": 1, "d": 700, "sube": 0.16, "lente": 5.4, "k": 5, "linea": 0.001, "lugar": [{"que": "farolillo"}]}},
-{"nombre":"pieza-mapa","osos":[],"vista":{"an":66,"al":66,"x":0,"y":0,"d":700,"sube":0.16,"lente":5.4,"k":5,"linea":0.001,"lugar":[{"que":"mapa"}]}}
+{"nombre":"pieza-mapa","osos":[],"vista":{"an":66,"al":66,"x":0,"y":0,"d":700,"sube":0.16,"lente":5.4,"k":5,"linea":0.001,"lugar":[{"que":"mapa"}]}},
+{"nombre":"pieza-poste","osos":[],"vista":{"an":66,"al":66,"x":0,"y":0,"d":700,"sube":0.12,"lente":5.4,"k":5,"linea":0.001,"lugar":[{"que":"flechas"}]}}
 ]

@@ -1,6 +1,7 @@
 // Las postales que se guardan como imagen: la llegada a cada lugar, las cuatro estaciones y los dos bosques. Con borde de papel y, de texto,
 // solo la etapa y la fecha, si se piden. Sin leer la página ni pedir nada fuera de la app.
 import { pinosDelAnio } from './arte-postal.js';
+import { conFoto } from './orilla.js';
 
 /** Una foto del valle en 3D (`foto-*.webp`), con la versión de este módulo, lista para el lienzo. */
 async function traer(cual) {
@@ -17,7 +18,7 @@ let pedida = 0;
 /** Devuelve si la dibujó: si mientras llegaba la foto se pidió otra, no toca el lienzo.
  * @param {HTMLCanvasElement} lienzo @param {number} edicion @param {string} [meta] @param {string} [fecha] @param {{ id: string, nombre: string } | null} [lugar] */
 export async function dibujarPostal(lienzo, edicion, meta = '', fecha = '', lugar = null) {
-  const turno = ++pedida, foto = await traer(lugar ? `visita-${lugar.id}` : `fondo-${['dia', 'ocaso', 'noche'][edicion % 3]}`);
+  const turno = ++pedida, foto = await traer(lugar && conFoto(lugar.id) ? `visita-${lugar.id}` : `fondo-${['dia', 'ocaso', 'noche'][edicion % 3]}`);
   if (turno !== pedida) return false;
   lienzo.width = 1600;
   lienzo.height = 1000;

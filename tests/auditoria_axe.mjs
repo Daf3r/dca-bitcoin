@@ -953,7 +953,7 @@ try {
       await auditar(p, `${nombre} ${esquema}`);
       await ctx.close();
     }
-    if (toca()) { // (574, 575) «Mi osito» y la casa por dentro, con el mapa de metas debajo
+    if (toca()) { // (574, 575) «Mi osito» y la casa por dentro, con «Tus metas» debajo
       const { ctx, p } = await nuevo(anio, LECTOR, conPush);
       await cerrarOferta(p);
       await p.click('#nov-ok', { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(400);

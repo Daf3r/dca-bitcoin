@@ -1,41 +1,12 @@
-// La próxima parada: una carpa con su farol sobre una tarima de madera, junto al sendero y un poco más arriba que «Tú». Cambia de sitio con cada
-// parada nueva, así que busca sola dónde cabe: ni el camino, ni el río, ni un refugio, ni un árbol, ni tapando a nadie desde la portada.
+// La carpa: la de la cumbre, sobre su tarima, y la naranja de la noche en que se llega a una parada (gente-orilla.js), a ras del prado.
 import * as T from 'three';
 import { brillo, halos } from './camino.js';
 import { mate } from './materiales.js';
-import { altura, camino, largos, lejosDelCamino, lejosDelRio, lejosDeRellanos } from './terreno.js';
+import { altura } from './terreno.js';
 import { Modelo } from './util.js';
 
 const R = 2.75, GAJOS = 12, GIRO = (Math.PI * 2) / GAJOS;
 const VERDE = '#1c8c7c', CREMA = '#fff0cd', NAR = '#ff9a3a', ORO = '#ffce5a', MAD = '#a8683a', MADO = '#7a4526', MADC = '#d39a5b';
-
-/**
- * El mejor hueco a los lados del camino, desde los metros `desde`, para una carpa de tamaño `s`. `estorba(x, y, z)` dice cuánto molesta ahí,
- * visto en la pantalla.
- * @returns {{ c: number, x: number, y: number, z: number } | null}
- */
-export function sitioParada(desde, s, troncos, estorba) {
-  const radio = R * s;
-  let mejor = null;
-  for (let i = 1; i < camino.length - 1; i++) {
-    const ds = largos[i] - desde;
-    if (ds < 0 || ds > 52) continue;
-    const { p, w } = camino[i], n = Math.hypot(w.x, w.z) || 1;
-    for (const l of [-1, 1]) for (const lejos of [radio + 1.35, radio + 2.1, radio + 3]) {
-      const x = p.x + (w.x / n) * lejos * l, z = p.z + (w.z / n) * lejos * l;
-      if (lejosDelCamino(x, z) < radio + 1.15 || lejosDelRio(x, z) < radio + 0.6 || lejosDeRellanos(x, z) < radio * 0.8) continue;
-      const alto = [altura(x, z)];
-      for (let k = 0; k < 8; k++) alto.push(altura(x + Math.cos(k * 0.785) * radio * 0.9, z + Math.sin(k * 0.785) * radio * 0.9));
-      const arriba = Math.max(...alto), bajo = Math.min(...alto);
-      let c = ds * 0.3 + (arriba - bajo) * 1.5 + Math.max(0, arriba - bajo - 3) * 3 + (lejos - radio - 1.35) * 0.8 + Math.abs(arriba - p.y) * 0.5;
-      for (const [a, , b, t] of troncos) if ((a - x) ** 2 + (b - z) ** 2 < (radio + t * 0.9) ** 2) c += 7;
-      if (mejor && c > mejor.c) continue;
-      c += estorba(x, arriba, z);
-      if (!mejor || c < mejor.c) mejor = { c, x, y: arriba + 0.12, z };
-    }
-  }
-  return mejor;
-}
 
 /** La carpa, armada en su sitio. `s`: más grande en vertical, que se mira desde más lejos. La `tuya`, donde acampas esa noche, es naranja y sin estrella: la
  * estrella es de la meta que viene. */

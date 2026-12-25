@@ -10,7 +10,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(AQUI, '../app/static')
 # nombre: calidad, luz, color y recorte (x0, y0, x1, y1). El recorte de Constancia corre al oso para que la cámara y el lucero no lo tapen.
 FOTOS = {
-    **{f'visita-{l}': (80, 1.1 if l in ('faro', 'nido') else 1, 1, None) for l in ('faro', 'molino', 'tren', 'cristal', 'nido', 'cabina')},
+    **{f'visita-{l}': (80, 1.1 if l in ('faro', 'nido') else 1, 1, None) for l in 'faro molino embarcadero garzas vado ninfas arco escalinata tren cristal nido cabina'.split()},
     'constancia-dia': (72, 1, 1, (50, 12, 1000, 487)), 'constancia-noche': (72, 1.12, 1.02, (50, 12, 1000, 487)),
     'diario': (74, 1, 1.02, (0, 0, 920, 572)), 'observatorio': (72, 1.16, 1.05, None), 'mercado': (72, 1, 1, None), 'pelicula': (72, 1, 1, None),
     'anotar-dia': (74, 1, 1.02, (40, 0, 1000, 460)), 'anotar-noche': (74, 1.12, 1.02, (40, 0, 1000, 460)),
@@ -125,37 +125,14 @@ for hora in ('dia', 'tarde', 'noche'):
     prendido.save(os.path.join(APP, f'foto-ruta-{hora}-luz.webp'), quality=72, method=6)
     print('sendero', hora)
 
-# Los seis lugares de «Próxima parada» (`lugares.mjs`): su tramo de la franja y, aparte, lo que se mueve en cada uno. En `vivo-*.webp` van, de
-# arriba abajo, el fondo sin el actor, el actor y lo que pasa por delante, recortados a la banda por donde anda; la rueda, en 16 vueltas.
-LUGARES, HORAS, TRAMO = 'faro molino tren cristal nido cabina'.split(), 'amanecer dia atardecer noche'.split(), (480, 453)
-BANDA = {'faro': (.31, .79), 'tren': (.38, .66), 'nido': (.37, .71), 'cabina': (.36, .74)}
-RUEDA = (.47, .655, .67, .905)
-for lugar in LUGARES:
-    for hora in (h + x for h in HORAS for x in ('', '-navidad')):
-        def capa(nombre, modo='RGBA'):
-            ruta = os.path.join(sys.argv[1], f'{nombre}.png')
-            return Image.open(ruta).convert(modo).resize(TRAMO, Image.LANCZOS) if os.path.exists(ruta) else None
-
-        entera = capa(f'foto-lugar-{lugar}-{hora}', 'RGB')
-        if entera:
-            entera.save(os.path.join(APP, f'foto-lugar-{lugar}-{hora}.webp'), quality=78, method=6)
-        capas = [capa(f'vivo-{lugar}-{hora}-{k}') for k in ('fondo', 'actor', 'frente')]
-        vueltas = [capa(f'vivo-{lugar}-{hora}-{i}', 'RGB') for i in range(16)]
-        if capas[0]:
-            capas = [c for c in capas if c]
-            y0, y1 = (round(v * TRAMO[1]) for v in BANDA[lugar])
-            hoja = Image.new('RGBA', (TRAMO[0], (y1 - y0) * len(capas)))
-            for i, c in enumerate(capas):
-                hoja.paste(c.crop((0, y0, TRAMO[0], y1)), (0, (y1 - y0) * i))
-        elif vueltas[0]:
-            x0, y0, x1, y1 = (round(v * TRAMO[k % 2]) for k, v in enumerate(RUEDA))
-            hoja = Image.new('RGB', ((x1 - x0) * 16, y1 - y0))
-            for i, c in enumerate(vueltas):
-                hoja.paste(c.crop((x0, y0, x1, y1)), ((x1 - x0) * i, 0))
-        else:
-            continue
-        hoja.save(os.path.join(APP, f'vivo-{lugar}-{hora}.webp'), quality=74, alpha_quality=88, method=6)
-        print('lugar', lugar, hora)
+# Los lugares del paseo: los del lago salen del valle (`postales.mjs orilla.json`, 518) y los de antes, de su franja (`lugares.mjs`).
+for lugar in 'faro molino embarcadero garzas vado ninfas prado arco escalinata tren cristal nido cabina'.split():
+    for hora in (h + x for h in 'amanecer dia atardecer noche'.split() for x in ('', '-navidad')):
+        ruta = os.path.join(sys.argv[1], f'foto-lugar-{lugar}-{hora}.png')
+        if os.path.exists(ruta):
+            foto = Image.open(ruta).convert('RGB').resize((600, 567), Image.LANCZOS)
+            foto.save(os.path.join(APP, f'foto-lugar-{lugar}-{hora}.webp'), quality=68, method=6)
+            print('lugar', lugar, hora)
 
 # Las miniaturas de «Cartas de luz» y de la postal, en una sola tira: catorce vistas de 288 × 162.
 TIRA = [f'fondo-{k}{x}' for x in ('', '-navidad') for k in 'alba dia ocaso azul noche'.split()] + [f'mirador-{k}' for k in 'dia ocaso noche'.split()] + ['fondo-portal']

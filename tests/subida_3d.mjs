@@ -1,4 +1,5 @@
-// «Anotar y subir» (campamentos 509 a 514): los faroles por semana, la cámara que acompaña, el compañero, la acampada, el recibo y el cartero.
+// Lo que pasa al anotar (campamentos 509 a 514 y 521): los faroles por semana, la caminata por la orilla, quién saluda, el compañero, la acampada, el recibo
+// y el cartero.
 // El valle va con una tarjeta de mentira y su propio reloj: se mira quién está dónde, no cómo se pinta. `PARTE=valle` o `PARTE=app`, una sola.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -20,52 +21,73 @@ async function elValle(b) {
   await abrir('/?motor=svg');
   await p.evaluate(sinTarjeta);
   const r = await p.evaluate(async () => {
-    const V = await import('/valle-3d.js'), R = {}, espera = (ms) => new Promise((s) => setTimeout(s, ms));
+    const V = await import('/valle-3d.js'), O = await import('/orilla.js'), R = {}, espera = (ms) => new Promise((s) => setTimeout(s, ms));
     const cuadroDeVerdad = window.requestAnimationFrame; let ahora = performance.now();
     window.requestAnimationFrame = (f) => setTimeout(() => { ahora += 50; f(ahora); }, 0);
     let W = 900, H = 560, acampa = '';
+    // El paseo de un libro de mentira: todos los lugares del lago, cien mil sats entre uno y otro. `en`: el saldo, en lugares pasados.
+    const NOMBRES = { arco: 'El arco de las campanas', escalinata: 'La gran escalinata' };
+    const ids = ['faro', 'molino', 'arco', 'embarcadero', 'garzas', 'vado', 'ninfas', 'escalinata'], cual = (id) => O.REGIONES.flatMap((q) => q.lugares).find(([l]) => l === id)?.[1] ?? NOMBRES[id];
+    const anchos = ids.map((id) => (NOMBRES[id] ? 36 : 18)), xs = anchos.map((w, i) => anchos.slice(0, i).reduce((a, b) => a + b, 0) + w / 2 - 9);
+    const paseo = (en, mas = {}) => ({ lugares: ids.map((id, i) => ({ m: (i + 1) * 1e5, id, nombre: cual(id), region: 'lago', ancho: anchos[i], x: xs[i], hecho: i + 1 <= en, cifra: String((i + 1) * 1e5), abajo: i + 1 <= en ? 'Llegaste hoy' : 'Faltan', reverso: null })), traje: 'faro', banderines: [2], tu: (i => (i < 0 ? 0 : xs[i]) + (en % 1) * (anchos[i + 1] ?? 0))(Math.floor(en) - 1), ...mas });
     const semanas = Array.from({ length: 12 }, (_, i) => (i === 4 ? 0 : 1)), lienzo = document.createElement('canvas');
     Object.assign(lienzo.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', zIndex: 99 });
     document.body.append(lienzo);
-    const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [W, H], hora: 'dia', vista: 'portada', t: 20, fijo: true, altitud: 0.4, semanas, dia: { turno: '', tiempo: {}, acampa: () => acampa } });
+    const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [W, H], hora: 'dia', vista: 'portada', t: 20, fijo: true, altitud: 0.4, semanas, orilla: paseo(2.2), dia: { turno: '', tiempo: {}, acampa: () => acampa } });
     const corre = async (s) => { const t0 = v.suena.t, e = Date.now(); while (v.suena.t - t0 < s) { if (Date.now() - e > 60000) throw new Error(`el valle no avanza: ${(v.suena.t - t0).toFixed(1)} de ${s} s en un minuto`); await espera(4); } };
     await corre(0.5);
     // Los faroles: uno por semana, y al pasar por encima dice cuál es.
     R.faroles = semanas.map((_, i) => { const q = v.puntaFarol(i); return q ? v.farolEn(q[0], q[1] + 5) : null; });
     R.lejos = v.farolEn(4, 4);
-    // La cámara acompaña: baja, sube, avisa al llegar y vuelve.
-    const tu = () => v.cajaTu().map(Math.round);
-    R.antes = tu();
-    const t0 = v.suena.t, va = v.viaja(0.5), cuando = {};
-    va.llega.then(() => { cuando.llega = v.suena.t - t0; });
-    va.acaba.then(() => { cuando.acaba = v.suena.t - t0; });
-    await corre(1); R.enMedio = v.enPortada; v.sube(0.5, 0); await corre(0.3); R.sigue = !v.enPortada;
-    await corre(14); R.cuando = cuando; R.despues = tu(); R.vuelta = v.enPortada; R.huellas = v.huellas;
-    // Se puede saltar, y si alguien pide otra vista nadie se queda esperando.
-    const s1 = v.suena.t, salta = v.viaja(0.56); let fin = 0; salta.acaba.then(() => { fin = v.suena.t - s1; });
-    await corre(0.6); salta.salta(); await corre(1.6); R.saltado = fin; R.alSaltar = tu();
-    v.sube(0.56, 0); await corre(0.2); R.igual = tu();
-    const otra = v.viaja(0.6); await corre(0.5); v.ve('plaza'); R.cortado = await Promise.race([otra.acaba.then(() => true), espera(900).then(() => false)]);
-    v.ve('portada'); await corre(4);
-    R.quieto = await (async () => { v.ve('plaza'); await corre(3); const n = v.viaja(0.7); v.ve('portada'); await corre(4); return n; })();
+    // (521) La caminata: espera a que la cámara llegue, «Tú» anda su tramo y avisa al llegar. Con poco, la cámara no se mueve.
+    const compra = async (de, a, mas = {}) => {
+      const antes = paseo(de).tu, d = paseo(a, mas), va = v.camina(d, antes); let t = 0, fin = null; const t0 = v.suena.t;
+      va?.then(() => { fin = v.suena.t - t0; });
+      return { va, d, antes, get fin() { return fin; }, async llega(tope = 30) { for (; fin === null && t < tope; t += 0.25) await corre(0.25); return fin; } };
+    };
+    const donde = () => ({ tu: v.orilla.tu.x, en: v.orilla.tu.en, foco: v.orilla.foco, letrero: v.orilla.letrero(4e5)?.x, tres: v.acampada.tres.map((q) => q.quien), hace: v.acampada.hace });
+    const c1 = await compra(2.2, 2.28); await corre(2); R.espera = [c1.fin, v.orilla.tu.x - c1.antes];
+    v.ve('orilla'); await corre(3.2); const f1 = v.orilla.foco; await c1.llega(); await corre(1); R.poco = { ...donde(), meta: c1.d.tu, movio: v.orilla.foco - f1 };
+    // Con mucho: pasa tres lugares, saludan una vez y el letrero del último queda a su derecha.
+    const c2 = await compra(2.28, 5.3, { llegada: 5e5 }), t2 = v.suena.t; await corre(1.5); R.va = { ...donde(), camina: v.acampada.camina }; await c2.llega(); R.tarda = v.suena.t - t2;
+    await corre(2.5); R.mucho = { ...donde(), meta: c2.d.tu, junto: v.juntoA, suyo: v.orilla.letrero(5e5).x - c2.d.tu };
+    v.miraA(6e5); await corre(3); R.otro = [v.orilla.foco, xs[5]];
+    v.ve('portada'); await corre(4); R.vuelta = { portada: v.enPortada, ...donde() };
+    // Saltarla deja todo donde iba a quedar.
+    const c3 = await compra(5.3, 7.1, { llegada: 7e5 }); v.ve('orilla'); await corre(4); R.seSalta = c3.fin; v.ve('portada'); await corre(0.4); R.saltado = { fin: c3.fin !== null, ...donde(), meta: c3.d.tu };
+    R.nada = v.camina(paseo(7.1), paseo(7.1).tu);
+    await corre(4);
     // El compañero: se le encuentra con el dedo y dice quién es.
     R.companeros = {};
     for (const [q, nombre] of [['perro', 'El perro'], ['gato', 'El gato']]) { v.ponCompanero(q); await corre(1.5); const c = v.cabezaDe(nombre); R.companeros[q] = c ? v.toca(c[0], c[1] + 14) : null; }
     v.ponCompanero(''); await corre(0.3); R.solo = v.cabezaDe('El gato') ?? null;
-    // La acampada: bajan los tres, a las diez vuelven, «Tú» duerme, y al amanecer se recoge.
-    v.sube(0.6, 0); acampa = 'visita'; await corre(14); R.visita = { ...v.acampada, cajas: v.cajasOsos().length };
-    acampa = 'duerme'; await corre(20); R.duerme = v.acampada;
-    acampa = ''; await corre(4); R.amanece = v.acampada;
+    // (512, 521) La acampada: en la portada no hay carpa. Allá están los tres junto al fuego; a las diez vuelven, «Tú» duerme, y al amanecer se recoge.
+    const noche = () => ({ ...donde(), carpa: Boolean(v.acampada.carpa), dentro: v.acampada.dentro, m: v.acampada.m, junto: v.juntoA });
+    acampa = 'visita'; v.ponOrilla(paseo(7.1)); await corre(2); R.portada = { ...noche(), cajas: v.cajasOsos().length };
+    v.ve('orilla'); await corre(6); R.visita = noche();
+    acampa = 'duerme'; await corre(9); R.duerme = noche();
+    acampa = ''; await corre(8); R.amanece = noche();
+    // Y si se llega de noche, primero saludan y después se arma.
+    acampa = 'visita'; v.ponOrilla(paseo(3.2)); acampa = ''; await corre(3); const c4 = await compra(3.2, 4.1, { llegada: 4e5 }); acampa = 'visita'; await c4.llega(); await corre(3); R.saludo = noche(); await corre(14); R.despues = noche();
     v.destruye(); lienzo.remove();
-    // Con cualquier saldo y en cualquier pantalla: la visita cabe, no se tapa y no se sale.
-    R.mal = []; R.abajo = [];
-    for (const [w, h] of [[1920, 1000], [1100, 700], [390, 780], [844, 390]]) for (const a of [0.02, 0.2, 0.35, 0.5, 0.62, 0.78, 0.9]) {
+    // En cualquier lugar y en cualquier pantalla: caben, nadie tapa a nadie y el letrero los deja ver, al llegar y de noche.
+    R.mal = []; R.sin = [];
+    for (const [w, h] of [[1920, 1000], [1100, 700], [390, 780], [320, 600], [844, 390]]) for (const noche of [false, true]) {
       [W, H] = [w, h];
       const c = document.createElement('canvas'); document.body.append(c);
-      const f = await V.montar(c, { gl: window.sinTarjeta(c), caja: () => [W, H], hora: 'noche', aguja: 20, vista: 'portada', t: 3, foto: true, fijo: true, altitud: a, companero: 'perro', dia: { turno: '', tiempo: {}, acampa: 'visita' } });
-      const l = [...f.cajasOsos(), f.cajaTu()], S = `${w}x${h} a ${a}`;
-      l.forEach((q, i) => { if (q[0] < -2 || q[2] > W + 2) R.mal.push(`${S}: ${i} se sale`); for (const o of l.slice(i + 1)) { const x = Math.min(q[2], o[2]) - Math.max(q[0], o[0]), y = Math.min(q[3], o[3]) - Math.max(q[1], o[1]); if (x > 0 && y > 0 && x * y > 0.35 * Math.min((q[2] - q[0]) * (q[3] - q[1]), (o[2] - o[0]) * (o[3] - o[1]))) R.mal.push(`${S}: ${i} tapado ${(x * y).toFixed(0)}`); } });
-      R.abajo.push([S, f.acampada.abajo, Boolean(f.acampada.carpa)]);
+      const f = await V.montar(c, { gl: window.sinTarjeta(c), caja: () => [W, H], hora: 'noche', aguja: 20, vista: 'orilla', t: 3, foto: true, fijo: true, altitud: 0.6, companero: 'perro', orilla: paseo(1.02), dia: { turno: '', tiempo: {}, acampa: noche ? 'visita' : '' } });
+      for (let i = 1; i <= 8; i++) {
+        f.ponOrilla(paseo(i + (i < 8 ? 0.15 : 0), noche ? {} : { llegada: i * 1e5 })); f.cuadro({ t: 3, horas: ['noche'] }); f.cuadro({ t: 3.1, horas: ['noche'] });
+        const quien = ['tu', 'guia', 'camisita', 'chiquitin', ...(noche ? ['carpa'] : [])], l = quien.map((q) => f.cajaOrilla(q)), letra = f.cajaOrilla('letrero', i * 1e5), S = `${w}x${h} ${ids[i - 1]}${noche ? ' de noche' : ''}`;
+        if (l.some((q) => !q) || !letra) { R.sin.push(S); continue; }
+        // Del letrero solo cuenta su lado izquierdo; de cada uno, la cara: la mitad de arriba.
+        const pisa = (q, o) => Math.max(0, Math.min(q[2], o[2]) - Math.max(q[0], o[0])) * Math.max(0, Math.min((q[1] + q[3]) / 2, o[3]) - Math.max(q[1], o[1])) / ((q[2] - q[0]) * (q[3] - q[1]) / 2);
+        l.forEach((q, k) => {
+          if (q[0] < -2 || q[2] > W + 2) R.mal.push(`${S}: ${quien[k]} se sale`);
+          for (const [n, o] of [...quien.map((x, m) => [x, l[m]]).slice(k + 1), ['letrero', letra]]) if (pisa(q, o) > 0.3) R.mal.push(`${S}: ${n} tapa a ${quien[k]} ${pisa(q, o).toFixed(2)}`);
+        });
+        if (letra[2] > W + 12) R.mal.push(`${S}: el letrero se sale`);
+      }
       f.destruye(); c.remove();
     }
     window.requestAnimationFrame = cuadroDeVerdad;
@@ -74,18 +96,23 @@ async function elValle(b) {
   if (process.env.DICE) console.log(JSON.stringify(r, null, 1));
   assert.deepEqual(r.faroles, Array.from({ length: 12 }, (_, i) => i), 'cada semana tiene su farol');
   assert.equal(r.lejos, -1);
-  assert.equal(r.enMedio, false); assert.ok(r.sigue && r.vuelta, 'la cámara vuelve a la portada');
-  assert.ok(r.cuando.llega > 3.5 && r.cuando.llega < 7 && r.cuando.acaba > r.cuando.llega + 2 && r.cuando.acaba < 11, `dura unos segundos: ${JSON.stringify(r.cuando)}`);
-  assert.ok(r.despues[1] < r.antes[1] - 5, '«Tú» quedó más arriba'); assert.ok(r.huellas > 0);
-  assert.ok(r.saltado > 0 && r.saltado < 2.2, `se salta: ${r.saltado}`); assert.deepEqual(r.alSaltar, r.igual, 'saltado o no, llega al mismo sitio');
-  assert.equal(r.cortado, true); assert.equal(r.quieto, null, 'fuera de la portada no hay paseo');
+  const cerca = (a, b, d = 0.05) => Math.abs(a - b) < d;
+  assert.deepEqual(r.espera, [null, 0], 'no anda hasta que la cámara llega');
+  assert.ok(cerca(r.poco.tu, r.poco.meta) && cerca(r.poco.en, r.poco.meta) && cerca(r.poco.movio, 0) && !r.poco.tres.length, `con poco solo se mueve «Tú»: ${JSON.stringify(r.poco)}`);
+  assert.ok(r.va.camina && r.va.tu < r.mucho.meta - 5 && r.tarda > 4 && r.tarda < 8, JSON.stringify([r.va, r.tarda]));
+  assert.ok(cerca(r.mucho.tu, r.mucho.meta) && r.mucho.junto === 5e5 && r.mucho.suyo > 3 && r.mucho.suyo < 6.5, JSON.stringify(r.mucho));
+  assert.deepEqual(r.mucho.tres, ['guia', 'camisita', 'chiquitin']); assert.equal(r.mucho.hace, 'saluda');
+  assert.ok(cerca(...r.otro), 'después se puede ir a otro lugar');
+  assert.ok(r.vuelta.portada && !r.vuelta.tres.length, 'al volver, cada uno a su sitio');
+  assert.equal(r.seSalta, null); assert.ok(r.saltado.fin && cerca(r.saltado.tu, r.saltado.meta) && cerca(r.saltado.en, r.saltado.meta), JSON.stringify(r.saltado));
+  assert.equal(r.nada, null, 'si no avanzó, no hay caminata');
   assert.deepEqual(r.companeros, { perro: 'El perro', gato: 'El gato' }); assert.equal(r.solo, null);
-  assert.ok(r.visita.abajo && r.visita.carpa && !r.visita.dentro && r.visita.cajas === 3, JSON.stringify(r.visita));
-  assert.ok(!r.duerme.abajo && r.duerme.carpa && r.duerme.dentro, JSON.stringify(r.duerme));
-  assert.ok(!r.amanece.dentro && !r.amanece.carpa && r.amanece.fase === '', JSON.stringify(r.amanece));
-  assert.deepEqual(r.mal, []);
-  assert.ok(r.abajo.every(([, , c]) => c), `sin carpa: ${r.abajo.filter(([, , c]) => !c)}`);
-  assert.ok(r.abajo.filter(([, a]) => a).length >= 24, `casi siempre bajan: ${JSON.stringify(r.abajo)}`);
+  assert.ok(!r.portada.carpa && !r.portada.tres.length && r.portada.cajas === 1 && r.portada.m === 7e5, `en la portada no se acampa: ${JSON.stringify(r.portada)}`);
+  assert.ok(r.visita.tres.length === 3 && r.visita.carpa && !r.visita.dentro && r.visita.junto === 7e5, JSON.stringify(r.visita));
+  assert.ok(!r.duerme.tres.length && r.duerme.carpa && r.duerme.dentro, JSON.stringify(r.duerme));
+  assert.ok(!r.amanece.dentro && !r.amanece.carpa && r.amanece.hace === '' && cerca(r.amanece.tu, r.amanece.en) && r.amanece.junto === null, JSON.stringify(r.amanece));
+  assert.ok(r.saludo.hace === 'saluda' && !r.saludo.carpa, JSON.stringify(r.saludo)); assert.ok(r.despues.hace === 'visita' && r.despues.carpa && r.despues.tres.length === 3, JSON.stringify(r.despues));
+  assert.deepEqual(r.sin, [], 'falta alguien'); assert.deepEqual(r.mal, []);
   await cerrar();
 }
 
@@ -146,5 +173,5 @@ async function laApp(b) {
 const b = await chromium.launch();
 try {
   await Promise.all([parte !== 'app' && elValle(b), parte !== 'valle' && laApp(b)]);
-  console.log('Anotar y subir: faroles, paseo, compañero, acampada, recibo y cartero.');
+  console.log('Al anotar: faroles, caminata, saludo, compañero, acampada, recibo y cartero.');
 } finally { await b.close(); srv.parar(); }

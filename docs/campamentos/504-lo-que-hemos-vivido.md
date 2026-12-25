@@ -3,7 +3,7 @@
 Tercer paso del lote 5 (antes, el [Resumen](502-el-resumen-de-un-vistazo.md) y [Gráficos](503-como-va-lo-que-compre.md)). Los cálculos y los datos no cambian.
 
 ## La pregunta: «¿Qué hemos vivido?»
-1. **Tu libro, año por año** (`#dh-portada`). A la izquierda, el libro que se abre con el recuerdo elegido; a la derecha, «Tu libro de 2026» con sus cifras (Desde, Compras, Semanas), los recuerdos del año en una lista que se toca, el Anuario y el Almanaque. Debajo, la cordillera: cada año es un cerro tan alto como lo que se juntó, y ahora se toca para abrir ese año. Al pie, tres pliegues: el bosque del año, el pasaporte de semanas y cómo llegaste hasta aquí.
+1. **Tu libro, año por año** (`#dh-portada`). A la izquierda, el libro que se abre con el recuerdo elegido; a la derecha, «Tu libro de 2026» con sus cifras (Desde, Compras, Semanas), los recuerdos del año en una lista que se toca, el Anuario y el Almanaque. Debajo, la cordillera: cada año es un cerro tan alto como lo que se juntó, y ahora se toca para abrir ese año. Al pie, los pliegues: el bosque del año, el pasaporte de semanas, las llegadas (desde el [522](522-el-menu-repartido.md)) y cómo llegaste hasta aquí.
 2. **La vitrina** (`#dh-vitrina`): medallas y sellos en un solo mueble, con el taller al lado. Con cinco medallas o más en una puerta, el taller se acuesta debajo.
 3. **La sala de cuadros** (`#dh-galeria`): el cuadro de hoy, la película, «El mismo lugar» (con el valle en 3D) y la foto de fin de año, en marcos iguales. Después, «Todos los cuadros» y «Para llevar» (fondos, estampas y certificado).
 

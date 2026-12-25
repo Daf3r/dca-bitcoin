@@ -14,7 +14,7 @@ Idea 50. Tocas la puerta de la cabaña y entras. Cada meta deja algo en el estan
 ## Por dónde se entra
 - **La puerta de la cabaña**, en la portada y en «Recorrer». Dice «Tu casa» y se abre.
 - **«Recorrer» → «Tú»**: «Entrar a tu casa».
-- **Mapa de metas → «Casa»**: con teclado, con lector de pantalla o sin el valle en 3D.
+- **«Tus metas» → «Tu casa»**, junto a las etapas ([522](522-el-menu-repartido.md)): con teclado, con lector de pantalla o sin el valle en 3D.
 
 ## Cómo está hecho
 - **`casa-planos.js`**: las cuentas. Dónde caen la ventana y cada tabla en la foto, y qué recuerdo deja cada meta. Lo importan la app y el modelo (`valle3d/fuente/casa.js`): así la foto y los botones no se separan.

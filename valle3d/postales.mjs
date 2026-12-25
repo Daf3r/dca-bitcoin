@@ -3,6 +3,8 @@
 // más `junto` (contar desde un sitio) y `reparto` ({ osos, cosas, sin }: quién sale y quién no). Sale en PNG.
 // Con `capas` salen láminas sueltas con el fondo transparente, para el libro que se abre (laminas.py): cada una es { de, a } (de qué
 // distancia a qué distancia de la cámara), con `cielo` si es la del fondo, o { solo: [actores] } para recortar a los osos sin suelo.
+// Con `lugar`, la cámara y los osos se cuentan desde un sitio de la orilla (518); `cada: { horas, navidad }` saca una foto por cada hora y, si se pide,
+// otra con sus luces, con el nombre `<nombre>-<hora>[-navidad]`.
 // Con `tren: 'solo'` sale nada más el tren, y con `tren: 'sin'`, todo lo demás: en el libro va en su propia lámina, detrás del puente (604).
 // `pie` es lo que tapa la barra de abajo en la app: el encuadre se hace con lo de encima y el prado sigue por detrás.
 // O { todo, con: [actores], luces }: el cuadro entero con solo esos actores y las luces a la fuerza; de la diferencia sale cada capa con su
@@ -28,6 +30,7 @@ import { GALERIA } from './galeria.js';
 import { TOMA } from './gestos.js';
 import { LAMPARAS, U } from './materiales.js';
 import { montar } from './montar.js';
+import { X0, Z0 } from './orilla.js';
 import { calidad, oso } from './osos.js';
 import { carpa } from './parada.js';
 import { RED } from './piezas-red.js';
@@ -37,6 +40,9 @@ import { altura, camino, enCamino } from './terreno.js';
 import { UTILERIA } from './utileria.js';
 import { luciernagas } from './visitas.js';
 let v, lienzo, armado, puestos = [], puestosDe = [];
+/** La orilla de las fotos: los lugares con prado en medio, para que no asome nadie del de al lado, y sin letreros. */
+let ancho = -9;
+const LUGARES = [['prado'], ['faro'], ['molino'], ['embarcadero'], ['garzas'], ['vado'], ['ninfas'], ['arco', 36], ['escalinata', 36]].flatMap((l) => [l, ['prado']]).map(([id, w = 18]) => { ancho += w; return { id, region: 'lago', ancho: w, x: ancho - w / 2 }; });
 const hechos = new Map();
 /** Lo que se lleva en la mano: algunas piezas se eligen primero y se arman después. */
 const enMano = (que, con) => { const o = { ...EN_MANO, ...EN_MANO_ANO, ...UTILERIA, ...RED, ...SELLOS, ...GALERIA }[que](...con); return typeof o === 'function' ? o() : o; };
@@ -103,7 +109,7 @@ function reparte({ osos = [], cosas = [], sin = [], vacio, tala = [], lamparas =
   });
   for (const c of cosas) { const g = cosa({ ...c, p: [0, 0, 0] }); pon(g, c.p); }
 }
-window.abre = async (an, al, dia, capas, pie = 0) => {
+window.abre = async (an, al, dia, capas, pie = 0, orilla = false) => {
   v?.destruye();
   hechos.clear();
   puestos = [];
@@ -112,7 +118,7 @@ window.abre = async (an, al, dia, capas, pie = 0) => {
   lienzo = document.createElement('canvas');
   document.body.append(lienzo);
   const gl = capas ? lienzo.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: true }) : undefined;
-  v = await montar(lienzo, { caja: () => [an, al], pie: () => pie, hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia, gl, alArmar: (a) => {
+  v = await montar(lienzo, { caja: () => [an, al], pie: () => pie, hora: 'dia', vista: orilla ? 'orilla' : 'portada', orilla: orilla ? { lugares: LUGARES, tu: -99 } : undefined, t: 0, foto: true, fijo: true, dia, gl, alArmar: (a) => {
     armado = a;
     // Con «vuelta», las banderas repiten justo cada 2.03 s (sus dos ondas llevan ritmos distintos): así una tira de cuadros cierra sin salto (604).
     a.e.traverse((o) => {
@@ -139,7 +145,16 @@ window.traza = ([a, b], [an, al], { p, o, fov }) => {
     return [0, -1, 1].flatMap((l) => { const v = q.p.clone().add(new T.Vector3(w.x * n * l, 0.3, w.z * n * l)).project(c); return [v.x * 500 + 500, 500 - v.y * 500].map(Math.round); });
   });
 };
-window.toma = ({ junto, reparto = {}, ...q }) => {
+window.toma = ({ junto, lugar, brasa, reparto = {}, ...q }) => {
+  if (lugar) {
+    const { x } = LUGARES.find((l) => l.id === lugar), mueve = ([a, y, z]) => [a + X0, y, z + Z0];
+    v.orilla.ponTu(brasa ? x + brasa : -99);
+    v.paseaA(x);
+    v.orilla.prepara();
+    q.p = mueve(q.p);
+    q.o = mueve(q.o);
+    for (const c of reparto.osos ?? []) c.p = mueve([c.p[0], c.p[1] ?? v.orilla.suelo(x + c.p[0], c.p[2]) - 0.02, c.p[2]]);
+  }
   if (junto) {
     if (q.altitud !== undefined || junto === 'cabina') v.cuadro({ ...q, p: undefined });
     const d = junto === 'cabina' ? cabina() : v.donde(junto);
@@ -192,7 +207,8 @@ window.toma = ({ junto, reparto = {}, ...q }) => {
 window.donde = (k) => v.donde(k);
 window.listo = true;`;
 const { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: join(aqui, 'fuente') }, write: false, bundle: true, format: 'iife', target: 'es2022', minify: true, logLevel: 'warning' });
-const tomas = JSON.parse(await readFile(lista, 'utf8'));
+const HORAS = { amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde', noche: 'noche' }, { SOLO = '' } = process.env;
+const tomas = JSON.parse(await readFile(lista, 'utf8')).flatMap((t) => (t.cada ? [{}, ...(t.cada.navidad ? [{ navidad: true }] : [])].flatMap((d) => (t.cada.horas ?? Object.keys(HORAS)).map((h) => ({ ...t, nombre: `${t.nombre}-${h}${d.navidad ? '-navidad' : ''}`, dia: { ...t.dia, ...d }, foto: { ...t.foto, horas: [HORAS[h]] } }))) : [t])).filter((t) => t.nombre.match(SOLO));
 await mkdir(carpeta, { recursive: true });
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
@@ -205,8 +221,8 @@ try {
   await p.waitForFunction(() => window.listo);
   let antes = '';
   for (const { nombre, an, al, dia = {}, foto, traza } of tomas) {
-    const clave = JSON.stringify([an, al, dia, Boolean(foto.capas), foto.pie]);
-    if (clave !== antes) await p.evaluate(([w, h, d, c, pie]) => window.abre(w, h, d, c, pie), [an, al, dia, Boolean(foto.capas), foto.pie]);
+    const clave = JSON.stringify([an, al, dia, Boolean(foto.capas), foto.pie, Boolean(foto.lugar)]);
+    if (clave !== antes) await p.evaluate((q) => window.abre(...q), [an, al, dia, Boolean(foto.capas), foto.pie, Boolean(foto.lugar)]);
     antes = clave;
     const url = await p.evaluate((q) => window.toma(q), foto), guarda = (n, u) => writeFile(resolve(carpeta, `${n}.png`), Buffer.from(u.split(',')[1], 'base64'));
     if (Array.isArray(url)) for (const [i, u] of url.entries()) await guarda(`${nombre}-${i}`, u);

@@ -4,9 +4,9 @@ import { $, rutaCercana } from './estado.js';
 import { patronDeTraje } from './arte-osos.js';
 import { lugarDeParada, trajeDeRuta } from './arte-paradas.js';
 import { lugares } from './rumbo.js';
-import { abrirRuta } from './ruta.js';
+import { visitado as yaVisitado } from './orilla.js';
 import { abrirLente } from './movimiento.js';
-import { companero, fijarCompanero, tresD } from './tresd.js';
+import { companero, fijarCompanero, irALaOrilla, tresD } from './tresd.js';
 
 const prendas={
   senda:'Sombrero de camino', faro:'Impermeable de farero', molino:'Delantal del molino',
@@ -14,7 +14,7 @@ const prendas={
 };
 const catalogo=[['senda','El sendero'],...lugares];
 const lugar=id=>catalogo.find(([t])=>t===id)[1];
-const disponible=(ruta,id)=>id==='senda' || ruta.visitas.some(p=>lugarDeParada(p).id===id);
+const disponible=(ruta,id)=>id==='senda' || yaVisitado(ruta,id);
 const ventana=$('d-equipo'), perchas=$('eq-perchas'), retrato=$('eq-retrato');
 let eleccion=null, prueba='';
 
@@ -63,7 +63,7 @@ function aplicar(traje) {
   ventana.close();
   cambiar(trajeActual(ruta));
   vestirViajero(ruta);
-  $('t-equipo').focus({preventScroll:true});
+  deDonde.focus({preventScroll:true});
 }
 
 function probar(traje) {
@@ -91,7 +91,7 @@ function probar(traje) {
       : proximo?'En tu ruta. Se consigue al llegar.':'Se consigue al visitar este lugar.';
   $('eq-usar').hidden=puesto || !visitado;
   $('eq-pista').hidden=!puesto && visitado;
-  $('eq-pista').textContent=puesto?'Listo':proximo?'Ver parada en Metas':'Volver al guía';
+  $('eq-pista').textContent=puesto?'Listo':proximo?'Ver ese lugar':'Volver al guía';
   $('eq-auto').hidden=!eleccion;
 }
 
@@ -112,8 +112,12 @@ function conCompanero() {
 }
 suben.addEventListener('change',e=>{ fijarCompanero(e.target.value); conCompanero(); });
 
-$('t-equipo').addEventListener('click',()=>{
+/** Quién lo abrió: ahí vuelve el foco. */
+let deDonde=null;
+/** (522) Se abre tocando a «Tú» en la orilla. */
+export function abrirEquipo(origen) {
   if (ventana.open) return;
+  deDonde=origen;
   conCompanero();
   perchas.replaceChildren();
   for (const [traje] of catalogo) {
@@ -124,7 +128,7 @@ $('t-equipo').addEventListener('click',()=>{
   probar(trajeActual(rutaCercana()));
   ventana.showModal();
   $('eq-taller').scrollTop=0;
-});
+}
 perchas.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if (b) probar(b.value);
@@ -144,7 +148,7 @@ $('eq-pista').addEventListener('click',()=>{
   const ruta=rutaCercana();
   if (prueba===trajeActual(ruta)) { ventana.close(); return; }
   const parada=ruta.paradas.find(p=>lugarDeParada(p).id===prueba);
-  if (parada) { ventana.close(); abrirRuta(parada.m,$('t-ruta')); return; } // el mapa sigue abierto debajo: solo cambia de destino
+  if (parada) { ventana.close(); irALaOrilla(null,{ m:parada.m }); return; } // la orilla sigue abierta debajo: solo cambia de lugar
   const actual=trajeActual(ruta);
   probar(actual);
   perchas.querySelector('[aria-pressed="true"]').focus();

@@ -357,7 +357,7 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 | `pelicula` | Tres osos en la cabina | |
 | `recuerdo-*` | Primera compra, campamento, mirador, racha, lluvia, bosque y carta | que salga quien firmó la carta |
 | `fondo-*`, `mirador-*`, `luces` | El valle entero a cinco luces, para guardar como fondo, y lo que pasa la tele | uno por fiesta |
-| `lugar-*`, `vivo-*`, `visita-*` | Los seis lugares de «Próxima parada», a cuatro horas y en Navidad; lo que se mueve en cada uno y los tres osos de visita | que cambien con la lluvia |
+| `lugar-*`, `visita-*` | Los lugares del paseo, a cuatro horas y en Navidad, y los tres osos de visita | que cambien con la lluvia |
 | `ano-0` a `ano-3` | La foto de fin de año en sus cuatro repartos, con el letrero en blanco | una por estación del año |
 | `fauna-*`, `especies` | Los quince animales del cuaderno, cada uno en su rincón | cada uno con su cría |
 | `paseo-1` a `-4` | El paseo nocturno: luces en el prado, el tejado entre pinos, la cabaña y el tecolote | un segundo paseo por la laguna |
@@ -373,14 +373,15 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 - Quien sale con los pies a la vista es `caminante`: «Tú» sin la peana de ficha. La cara de Constancia está marcada en `reportes.js` (`.cs-cara`): si se
   cambia la toma, se cambia la marca, y las pruebas comprueban que la cámara y el lucero no la tapan.
 
-## La noche en la parada (512)
+## La llegada y la noche en la parada (512 y 521)
 | Cuándo | Quién | Qué hace | Qué podría crecer |
 |---|---|---|---|
-| El día que se llega a una parada o a una etapa, de 18:30 a 22:00 | «Tú», el guía, el chiquitín, el de la camisita y el compañero, si hay | La carpa naranja encendida y un fueguito con la olla del chocolate. Los tres bajan sentados desde la cumbre, uno tras otro, y se quedan de visita | que canten; que «Tú» les sirva chocolate |
-| Esa noche, de 22:00 a 5:15 | «Tú» y el perro | Los tres vuelven a brincos; «Tú» duerme en la carpa y el perro, delante | |
+| Al guardar una compra que pasa una parada | «Tú», el guía, el chiquitín, el de la camisita y el compañero, si hay | «Tú» camina por la orilla, brota un banderín en cada lugar y los tres salen a saludar una vez, al final | que cada lugar salude a su manera |
+| El día que se llega a una parada o a una etapa, de 18:30 a 22:00 | Los mismos | La carpa naranja encendida y un fueguito con la olla del chocolate, junto al lugar al que se llegó. Los tres se sientan alrededor | que canten; que «Tú» les sirva chocolate |
+| Esa noche, de 22:00 a 5:15 | «Tú» y el perro | Los tres se van; «Tú» duerme en la carpa y el perro, delante | |
 
-- Los sitios se buscan en el momento (`acampada.js`): nadie tapa a nadie y nadie se sale de la pantalla. Muy cerca de la cumbre los tres no bajan.
-- No quita ninguna fiesta de la plaza: pasa en la montaña.
+- Los sitios son fijos respecto a «Tú» (`gente-orilla.js`) y cada lugar puede correr el suyo: nadie tapa a nadie, ni a quienes viven ahí, y nadie se sale de la pantalla.
+- No quita ninguna fiesta de la plaza: pasa al otro lado del lago.
 
 ## La noche de las Gemínidas (532)
 | Cuándo | Quién | Qué hace | Qué podría crecer |

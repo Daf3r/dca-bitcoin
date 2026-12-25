@@ -18,7 +18,10 @@ import { pintarTaller } from './vitrina.js';
 import { osito } from './ositos.js';
 import { foto } from './foto.js';
 import { cumpleDeHoy, pintarTitulo } from './pintar.js';
-import { $, R, S, esAdmin, reducido, vozLibro } from './estado.js';
+import { $, R, S, esAdmin, reducido, rutaCercana, traer, vozLibro } from './estado.js';
+import { album as lugaresVisitados } from './orilla.js';
+import { fotoParada, lugarDeParada } from './arte-paradas.js';
+import { avisar } from './avisar.js';
 import { abrirPelicula, hayPelicula } from './pelicula.js';
 import { abrirComprobante } from './comprobante.js';
 import { verComprasEntre } from './lista.js';
@@ -1136,6 +1139,38 @@ function verEseDia(fecha, que) {
   b.addEventListener('click', () => abrirPelicula({ fecha, desde: b }));
   return b;
 }
+// (522) Lo de una llegada, junto a ella: su postal (llegada.js) y ese día en la película.
+function abrirPostal(b, lugares) {
+  traer('llegada').then((m) => m.abrirLlegada(b, lugares), () => avisar('No se pudo abrir la postal. Revisa tu conexión.'));
+}
+function deLaLlegada(m, fecha, que, peli) {
+  const caja = nodo('div', 'h-llegada'), b = nodo('button', 'enlace h-ver');
+  b.type = 'button';
+  b.dataset.postal = String(m);
+  b.setAttribute('aria-haspopup', 'dialog');
+  b.append('Postal', nodo('span', 'sr', ` de la llegada a ${que}, ${fechaLarga(fecha)}`));
+  b.addEventListener('click', () => abrirPostal(b, false));
+  if (peli) caja.append(verEseDia(fecha, que));
+  caja.append(b);
+  return caja;
+}
+/** Los lugares de la orilla por los que ya se pasó, el último primero. */
+function pintarLugares() {
+  const pasados = lugaresVisitados(rutaCercana()).reverse();
+  $('dh-llegadas').hidden = !pasados.length;
+  if (pasados.length) cuenta('llegadas', `${pasados.length} ${pasados.length === 1 ? 'lugar' : 'lugares'}`);
+  $('dh-lugares').replaceChildren(...pasados.map((p) => {
+    const li = nodo('li'), b = nodo('button');
+    b.type = 'button';
+    b.dataset.postal = String(p.m);
+    b.setAttribute('aria-haspopup', 'dialog');
+    b.innerHTML = fotoParada(p);
+    b.append(nodo('b', null, lugarDeParada(p).nombre), nodo('span', null, fechaLarga(p.fecha)));
+    b.addEventListener('click', () => abrirPostal(b, true));
+    li.append(b);
+    return li;
+  }));
+}
 
 // (Campamentos 68 y 488) La sierra de los años: un cerro por año (los doce últimos como mucho), tan alto como los sats que se sumaron ese
 // año; en el de este año está «Tú» con su bandera. Loma, cerro o pico nevado, según su altura; los bajos van delante, para que ninguno tape a
@@ -1885,6 +1920,7 @@ export function pintarHistoria() {
     caja.append(li);
   }
   pintarPasaporte(tejido);
+  pintarLugares();
   const { eventos, extrasOcultas } = historia(R, undefined, { libro: vozLibro(), cartas: S.capsulas });
   libroVivo = null; // el de los datos anteriores ya no manda
   pintarCifras(eventos.find((e) => e.clase === 'primera')?.fecha);
@@ -1907,7 +1943,7 @@ export function pintarHistoria() {
         tm.dateTime = x.fecha;
         const nombre = x.m >= 1e8 ? nombreHito(x.m) : `${nombreHito(x.m)} sats`;
         li2.append(nodo('b', null, nombre), tm);
-        if (peli) li2.append(verEseDia(x.fecha, nombre));
+        li2.append(deLaLlegada(x.m, x.fecha, nombre, peli));
         ul.append(li2);
       }
       det.append(sum, ul);
@@ -1939,7 +1975,7 @@ export function pintarHistoria() {
       b.addEventListener('click', () => document.dispatchEvent(new CustomEvent('libro:firmas', { detail: { hito: e.m, alcanzado: R.sats >= e.m } })));
       cuerpo.append(b);
     }
-    if (peli && ['hito', 'etapa', 'paso'].includes(e.clase) && e.fecha) cuerpo.append(verEseDia(e.fecha, e.m >= 1e8 ? nombreHito(e.m) : `${nombreHito(e.m)} sats`));
+    if (['hito', 'etapa', 'paso'].includes(e.clase) && e.fecha) cuerpo.append(deLaLlegada(e.m, e.fecha, e.m >= 1e8 ? nombreHito(e.m) : `${nombreHito(e.m)} sats`, peli));
     li.append(t, cuerpo);
     lista.append(li);
   }

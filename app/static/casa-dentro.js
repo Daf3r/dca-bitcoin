@@ -1,4 +1,4 @@
-// (575) Tu casa por dentro. Se entra por la puerta de la cabaña (el valle en 3D), desde «Recorrer» o desde el Mapa de metas. La sala es una foto con la ventana transparente, y detrás está
+// (575) Tu casa por dentro. Se entra por la puerta de la cabaña (el valle en 3D), desde «Recorrer» o desde «Tus metas». La sala es una foto con la ventana transparente, y detrás está
 // el valle de verdad, a la hora que es: el mismo lienzo de la portada, mudado ahí mientras se mira. Sin el valle en 3D, una foto de la montaña a esa hora.
 import { R, S, vozLibro } from './estado.js';
 import { aFecha, entero, fechaLarga, rotuloHito, textoMeta } from './lib.js';

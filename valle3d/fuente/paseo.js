@@ -14,10 +14,12 @@ const ZONA = {
   circo: { dentro: (x, z) => x > -11 && x < 6 && z > 109.6 + max(0, x) * 0.42 && z < 117.4, mira: [0, 1] },
   alto: { dentro: (x, z) => x > -41 && x < -26.2 && z > 116.9 && z < 122.4, mira: [-0.53, 0.85] },
 };
+/** (520) En vertical, el sitio del letrero de la próxima parada (montar.js: plantaPoste): siempre el mismo, para que todos le den la vuelta. */
+export const POSTE = [-36.4, 116.5];
 /** Lo plantado que no se puede pisar (el pasto sí): [x, z, radio]. Medido con el valle ya sembrado. */
 const PLANTADO = {
   ancho: [[12.3, 109.4, 0.8], [21.2, 115.3, 1], [22.5, 116, 1], [23.8, 114.1, 1.25], [13.4, 115.4, 0.5], [8.5, 118.7, 0.85], [1, 119.6, 0.95], [-1.5, 118.6, 1], [13.9, 118.5, 0.95], [16.5, 118.5, 0.5], [-13.3, 113.7, 1.7], [-14.5, 117.4, 1.3]],
-  alto: [[-20.1, 118.7, 0.75], [-43.8, 118.9, 0.6], [-40.1, 119.3, 0.4], [-33.7, 117.9, 0.35], [-36.4, 122.5, 0.3]],
+  alto: [[...POSTE, 1], [-20.1, 118.7, 0.75], [-43.8, 118.9, 0.6], [-40.1, 119.3, 0.4], [-33.7, 117.9, 0.35], [-36.4, 122.5, 0.3]],
 };
 PLANTADO.circo = PLANTADO.ancho;
 /** Lo que queda libre entre el camino recto de `a` a `b` y el estorbo que más se le acerca. */
@@ -52,7 +54,7 @@ const rodeo = (E, r) => (a, b) => {
 };
 /** Todo lo que estorba en el prado de un encuadre, con su claro [x, z, tamaño]. */
 export function estorbos(cual, [cx, cz, e]) {
-  return [[TOCON, 0.85], [FLOR, 0.5], [PIEDRA, 0.7], [PALO, 0.5]].map(([[x, z], r]) => [cx + x * e, cz + z * e, r * e]).concat(PRADO[cual].matas.map(([x, z, k]) => [x, z, 0.6 * k]), PLANTADO[cual]);
+  return [[TOCON, 0.85], [FLOR, 0.5], [PIEDRA, 0.7], [PALO[cual], 0.5]].map(([[x, z], r]) => [cx + x * e, cz + z * e, r * e]).concat(PRADO[cual].matas.map(([x, z, k]) => [x, z, 0.6 * k]), PLANTADO[cual]);
 }
 /** Si alguien parado en `p` queda detrás de algo visto desde la cámara. */
 const tapado = ([x, z], E, [mx, mz]) => E.some(([a, b, r]) => { const dx = a - x, dz = b - z, u = dx * mx + dz * mz; return u > 0 && u < 2.6 && abs(dx * mz - dz * mx) < r + 0.3; });
@@ -67,8 +69,8 @@ export function pasea(cual, L, va, { radio = [2, 7.5], cuerpo = 0.45, cada = 8, 
 }
 /** Para quien se va deprisa: por dónde pasa sin pisar nada de lo que hay en el prado. */
 export const esquiva = (cual, L, cuerpo = 0.45) => rodeo(estorbos(cual, L), cuerpo * L[2]);
-/** Lo que hay en la orilla de la plaza: la banca del frente y el sitio del perro, que se guarda a más de un metro. */
-const EN_LA_ORILLA = [[-37.5, 111.7, 1.4], [-29.6, 111.4, 2.2]];
+/** Lo que hay en la orilla de la plaza: la banca del frente, el sitio del perro, que se guarda a más de un metro, y el letrero. */
+const EN_LA_ORILLA = [[-37.5, 111.7, 1.4], [-29.6, 111.4, 2.2], [...POSTE, 1]];
 /** En la plaza, cada quien en su pedazo: [x de, x a, z de, z a]. */
 export const enPlaza = ([a, b, c, d], va, { radio = [1.2, 4], cada = 8, quieto = 0.38, semi = 5, luego } = {}) => ({ va, radio, cada, quieto, semi, luego, libre: (de, p, sig) => p[0] > a && p[0] < b && p[1] > c && p[1] < d && pasa(EN_LA_ORILLA, 0.5, radio[0])(de, p, sig) });
 /** Las cartas de una baraja en otro orden, según `az`. */
