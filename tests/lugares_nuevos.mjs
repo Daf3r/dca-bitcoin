@@ -110,6 +110,22 @@ async function laPlaya(b, url) {
   assert.match(await p.innerText('.rv-cartel'), /^Se fueron a la playa/);
   await p.click('[data-lugar=playa]');
   assert.match(await p.innerText('.rv-cartel'), /^Un día en la playa\s+Medio pueblo llegó en el tren/);
+  // Con nueve lugares, ningún nombre se sale de su botón ni el cartel pisa los mandos, en ningún ancho.
+  for (const [width, height] of [[1920, 1080], [1024, 768], [700, 900], [640, 900], [500, 900], [320, 568], [844, 390], [667, 375]]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    assert.deepEqual(await p.evaluate(() => {
+      const caja = (e) => e.getBoundingClientRect(), choca = (a, c) => a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom;
+      const cartel = caja(document.querySelector('.rv-cartel > div')), mal = [];
+      for (const e of document.querySelectorAll('.rv-mandos button:not([hidden])')) if (caja(e).width && choca(cartel, caja(e))) mal.push(`el cartel pisa ${e.className}`);
+      for (const e of document.querySelectorAll('.rv-barra button')) {
+        const r = caja(e), l = caja(e.querySelector('span'));
+        if (r.width < 48 || r.height < 48) mal.push(`${e.dataset.lugar}: zona de toque`);
+        if (l.width > 2 && (l.left < r.left || l.right > r.right)) mal.push(`${e.dataset.lugar}: el nombre se sale`);
+      }
+      return mal;
+    }), [], `${width} × ${height}`);
+  }
   await p.click('[data-lugar=gira]');
   await p.waitForSelector('#d-recorrido[data-lugar=gira]');
   await p.keyboard.press('Escape');

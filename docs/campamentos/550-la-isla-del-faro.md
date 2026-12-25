@@ -1,7 +1,7 @@
 # 550 · La isla del faro
 
 Idea 64 de las cien. Una islita en el lago, detrás del puente, con el faro, la casa del farero, su muellecito y el bote. De noche la luz da una vuelta cada
-dieciséis segundos y pasa por el agua, el puente y la falda de la montaña.
+dieciséis segundos y pasa por el agua, el puente y la falda de la montaña. Arriba del todo casi no llega: a los tres de la cumbre los dejaba en blanco.
 
 ## Un solo faro en el valle
 El paseo de la orilla (518) ya tenía un «Faro del lago», y dos faros a la vista no tenían sentido. **El faro es el de la isla**; el lugar del paseo es ahora el

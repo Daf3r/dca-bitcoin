@@ -23,7 +23,7 @@ Idea 65 de las cien. Detrás de la cascada hay una cueva con un cristal de color
 - Por fuera, las peñas van en el mismo modelo que las piedras de la poza: ninguna llamada más.
 
 ## El recorrido
-Con ocho lugares ya no cabían en el teléfono con una zona de toque de 48 px. La barra se desliza, el último queda a medias para que se note y el elegido se trae al centro.
+Con nueve lugares ya no cabían en el teléfono con una zona de toque de 48 px. La barra se desliza, el último queda a medias para que se note y el elegido se trae al centro. Hasta 680 px de ancho, solo el elegido lleva su nombre.
 
 ## Se miró en imagen
 El cristal por seis lados; el farolero de frente, de lado y de espaldas; la entrada, el paso junto a cada cristal, el farol en alto y el saludo en tira de cuadros; de día, de tarde y de noche; con 0, 2, 3, 4, 5, 8 y 11 campamentos; en

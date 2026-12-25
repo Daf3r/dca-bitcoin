@@ -61,7 +61,7 @@ export const NIEBLA = /* glsl */ `
 uniform vec3 uNiebla, uNieblaSol, uSolVista, uTinte; uniform float uNieblaD, uTiempo, uNoche, uFaroles, uMar, uMojado, uNeblina; uniform vec4 uFaro; uniform vec2 uHaz;
 vec3 conNiebla(vec3 c, vec3 p){
   // (550) La luz del faro, que pasa por encima de todo lo que toca.
-  if (uFaro.w > .004) { vec2 q = p.xz - uFaro.xz; float l = length(q), a = dot(q, uHaz)/max(l, .1); c += (c*6.5 + .035)*vec3(1., .88, .62)*(smoothstep(.988, .9992, a) + .45*smoothstep(.988, .9992, -a))*exp(-l*.0042)*smoothstep(9., 22., l)*uFaro.w; }
+  if (uFaro.w > .004) { vec2 q = p.xz - uFaro.xz; float l = length(q), a = dot(q, uHaz)/max(l, .1); c += (c*6.5 + .035)*vec3(1., .88, .62)*(smoothstep(.988, .9992, a) + .45*smoothstep(.988, .9992, -a))*exp(-l*.0042)*smoothstep(9., 22., l)*(1. - .9*smoothstep(18., 42., p.y))*uFaro.w; }
   vec3 v = p - cameraPosition; float d = length(v); v /= d;
   float f = 1. - exp(-pow(max(d - 70., 0.)*uNieblaD, 1.2));
   float baja = exp(-max(p.y, 0.)*.05);
