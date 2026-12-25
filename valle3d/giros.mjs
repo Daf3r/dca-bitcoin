@@ -6,6 +6,7 @@
 //   --dia '{...}'    lo que recibe `ponDia`              --t 6         el segundo del valle
 //   --an 960 --al 600  tamaño de cada foto               --col 4       fotos por fila
 //   --maqueta        con la maqueta puesta (622)         --de 0 --a 360  desde qué ángulo y hasta cuál
+//   --limpio         sin el rótulo de cada foto            --ligero       como en un teléfono
 //   --tomas '[{ "p":[..], "o":[..], "fov":30, "nombre":".." }]'  en vez de la vuelta, estas cámaras
 import { build } from 'esbuild';
 import { writeFile } from 'node:fs/promises';
@@ -18,7 +19,7 @@ const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequi
 const s = { type: /** @type {const} */ ('string') };
 const { values: o, positionals: [hoja = 'giros.png'] } = parseArgs({ allowPositionals: true, options: {
   cada: { ...s, default: '30' }, alto: { ...s, default: '28' }, lejos: { ...s, default: '250' }, fov: { ...s, default: '34' }, en: { ...s, default: '4,8,52' }, hora: { ...s, default: 'dia' }, dia: { ...s, default: '{}' }, t: { ...s, default: '6' },
-  an: { ...s, default: '960' }, al: { ...s, default: '600' }, col: { ...s, default: '4' }, maqueta: { type: 'boolean', default: false }, de: { ...s, default: '0' }, a: { ...s, default: '360' }, tomas: s, altitud: { ...s, default: '0.7' }, ligero: { type: 'boolean', default: false },
+  an: { ...s, default: '960' }, al: { ...s, default: '600' }, col: { ...s, default: '4' }, maqueta: { type: 'boolean', default: false }, de: { ...s, default: '0' }, a: { ...s, default: '360' }, tomas: s, altitud: { ...s, default: '0.7' }, ligero: { type: 'boolean', default: false }, limpio: { type: 'boolean', default: false },
 } });
 const n = (k) => Number(o[k]), an = n('an'), al = n('al'), en = o.en.split(',').map(Number);
 const tomas = o.tomas ? JSON.parse(o.tomas) : Array.from({ length: Math.ceil((n('a') - n('de')) / n('cada')) }, (_, i) => {
@@ -32,13 +33,14 @@ window.abre = async (an, al, dia, op) => {
   v = await montar(c, { caja: () => [an, al], hora: 'dia', t: 0, foto: true, fijo: true, altitud: op.altitud, ligero: op.ligero, dia, alArmar: (a) => { r = a; } });
   if (op.maqueta) v.maqueta?.prepara();
 };
-window.toma = (q, titulo, maqueta) => {
+window.toma = (q, titulo, maqueta, limpio) => {
   r.cam.near = 1;
   if (maqueta) v.cuadro({ ...q, maqueta: true }); else v.cuadro(q);
   const { calls, triangles } = v.info, c = document.querySelector('canvas'), d = document.createElement('canvas'), g = d.getContext('2d');
   d.width = c.width; d.height = c.height; g.drawImage(c, 0, 0);
+  if (!limpio) {
   g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, 330, 30); g.fillStyle = '#fff'; g.font = '600 17px sans-serif';
-  g.fillText(titulo + ' · ' + calls + ' llamadas · ' + (triangles / 1e6).toFixed(2) + ' M', 9, 21);
+  g.fillText(titulo + ' · ' + calls + ' llamadas · ' + (triangles / 1e6).toFixed(2) + ' M', 9, 21); }
   (window.fotos ??= []).push(d);
   return { titulo, calls, triangles };
 };
@@ -61,7 +63,7 @@ try {
   await p.waitForFunction(() => window.listo);
   await p.evaluate((q) => window.abre(...q), [an, al, JSON.parse(o.dia), { maqueta: o.maqueta, altitud: n('altitud'), ligero: o.ligero }]);
   for (const { nombre = '', ...q } of tomas) {
-    const { titulo, calls, triangles } = await p.evaluate((x) => window.toma(...x), [{ t: n('t'), horas: [o.hora], ...q }, nombre, o.maqueta]);
+    const { titulo, calls, triangles } = await p.evaluate((x) => window.toma(...x), [{ t: n('t'), horas: [o.hora], ...q }, nombre, o.maqueta, o.limpio]);
     console.log(`${titulo.padEnd(14)} ${String(calls).padStart(4)} llamadas  ${(triangles / 1e6).toFixed(2)} M`);
   }
   await writeFile(resolve(hoja), Buffer.from((await p.evaluate((c) => window.hoja(c), n('col'))).split(',')[1], 'base64'));
