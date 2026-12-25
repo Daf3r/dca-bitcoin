@@ -9,15 +9,15 @@ export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardece
 export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor', 'data-cohetes', 'data-turno', 'data-mueve', 'data-mueve2', 'data-hora-valle', 'data-media-hora', 'data-tiempo', 'data-viento', 'data-arcos', 'data-suelo', 'data-animo', 'data-fiesta-hito', 'data-mar-niebla'];
 
 /** Lo que toca según el calendario (`cielo.js` lo deja en `<html>`). Los regalos de la cumbre llegan con los cohetes del 24 y se quedan el 25.
- * @param {{ fauna?: string, traje?: string, cumple?: boolean, llegadas?: () => string[] }} suyo quién visita el claro (`arte-fauna.js`), el traje del guía, si alguien
- * cumple años y qué días se llegó a una meta */
-export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = () => [] } = {}) {
+ * @param {{ fauna?: string, traje?: string, cumple?: boolean, llegadas?: () => string[], cumbres?: () => string[] }} suyo quién visita el claro (`arte-fauna.js`), el traje del guía, si alguien
+ * cumple años, qué días se llegó a una meta y cuáles de ellos fue a una cumbre (555) */
+export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = () => [], cumbres = () => [] } = {}) {
   const raiz = document.documentElement, C = window.libroCielo, oscuras = () => sinLuz(C.apagon(C.dia()) && !cumple && !raiz.dataset.fiestaHito, C.hora());
   return {
     ...arma(C.dia(), C.hora(), { ...raiz.dataset, navidad: raiz.hasAttribute('data-navidad'), cohetes: raiz.hasAttribute('data-cohetes') }, cumple), fauna, traje,
     // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
     invierno: () => ({ ...invierno(C.dia(), C.hora()), geminidas: C.geminidas(C.dia(), C.hora()), frente: frente(raiz.dataset.tiempo, C.hora()), luces: luces(C.dia(), C.hora(), raiz.dataset.turno, oscuras()) }),
-    acampa: () => acampada(llegadas(), C.dia(), C.hora()),
+    acampa: () => acampada(llegadas(), C.dia(), C.hora()), cumbre: () => cumbres().includes(C.dia()),
   };
 }
 /** (484) Lo mismo para otro día y a otra hora, sin mover la fecha de la app: la película del ascenso y «El mismo lugar» miran el valle de entonces.

@@ -19,7 +19,7 @@ const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveD
 let llegadas = /** @type {string[]} */ ([]);
 const miraLlegadas = () => { llegadas = [rutaCercana().ultima?.fecha, ...(R.camino ?? []).map((q) => q.fecha)].filter(Boolean); };
 /** Lo que toca hoy en el valle, con el traje de quien sube, los cumpleaños y si hoy se llegó a una meta. */
-export const hoyDelValle = () => { miraLlegadas(); return diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy(), llegadas: () => llegadas }); };
+export const hoyDelValle = () => { miraLlegadas(); return diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy(), llegadas: () => llegadas, cumbres: () => (R.camino ?? []).filter((q) => q.fecha && rangoEtapa(q.m) === 'campamento').map((q) => q.fecha) }); };
 /** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js), cuenta la película (pelicula-3d.js) o posa (antes-y-hoy.js), quien tiene
  * el lienzo. `margen`: lo que dejan libre sus textos, arriba y abajo; `dia`: lo que se ve, si no es hoy; `quieto`: no se pinta solo, se retrata.
  * @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void, ventana?: Window, margen?: () => [number, number], dia?: () => object, quieto?: boolean } | null} */

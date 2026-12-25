@@ -270,7 +270,7 @@ export async function montar(lienzo, op) {
   }
 
   /** (512) La noche en la parada: 'visita', 'duerme' o vacío. */
-  let acampa = '';
+  let acampa = '', enCumbre = false; // `enCumbre`: hoy se llegó a la cumbre (555)
   // ── (532) Las Gemínidas ──
   const cieloAbierto = mirador(osos), lluviaE = fugaces();
   let gem = 0, desfase = 0, ultimo = null;
@@ -974,6 +974,7 @@ export async function montar(lienzo, op) {
       pregunta = 0.5; hAhora = laHora();
       inv = (typeof dia.invierno === 'function' ? dia.invierno() : dia.invierno) ?? {};
       acampa = guia ? '' : (typeof dia.acampa === 'function' ? dia.acampa() : dia.acampa) ?? '';
+      enCumbre = !guia && Boolean(typeof dia.cumbre === 'function' ? dia.cumbre() : dia.cumbre);
       if (!FOTO && op.doce) { const s = op.doce(); if (s !== ultimo && Math.abs(s - reloj - desfase) > 0.4) desfase = s - reloj; ultimo = s; }
       tiempo.amanece(inv.neblina ?? dia.tiempo?.neblina ?? 0);
       tiempo.acerca(inv.frente ?? dia.tiempo?.frente);
@@ -1131,6 +1132,7 @@ export async function montar(lienzo, op) {
     chi.va(dt);
     encuadra(dt, seguido);
     if (!FOTO) otra.ve(cual === 'arriba' || (rodea && tP < 1));
+    otra.mueve(reloj, dt, { sube: altitud, llega: enCumbre, deUna: reposo.matches });
     mueve(vive);
     // Rehacer las sombras y el espejo unas 45 veces por segundo basta: en un monitor de 240 Hz no hace falta en uno de cada dos cuadros.
     const cada = Math.max(CALIDAD[ritmo.nivel][1], conAhorro ? Math.round(fps / 45) : 0);
@@ -1320,7 +1322,7 @@ export async function montar(lienzo, op) {
      * el tren (y cuánto le falta para asomar) y si alguien pesca en el muelle. `t` es el reloj del valle: se para en pausa y no corre más que los cuadros. */
     get suena() {
       const ve = (q) => osos.todos.find((s) => s.quien === q && s.obj.visible), pesca = ve('pescador');
-      return { t: reloj, ...(FOTO ? {} : { h: laHora() }), musica: Boolean(ve('musico')?.toca), cohetes: Math.max(nav?.fuerza.value ?? 0, fiesta.value), ...tr.userData.va(reloj), estrellas: cieloAbierto.abajo, clavados: mom?.clavados ?? -1, pesca: Boolean(pesca && (!pesca.fiesta || pesca.fiesta[4]?.casa)) };
+      return { t: reloj, ...(FOTO ? {} : { h: laHora() }), musica: Boolean(ve('musico')?.toca), cohetes: Math.max(nav?.fuerza.value ?? 0, fiesta.value), ...tr.userData.va(reloj), estrellas: cieloAbierto.abajo, cumbre: enCumbre, clavados: mom?.clavados ?? -1, pesca: Boolean(pesca && (!pesca.fiesta || pesca.fiesta[4]?.casa)) };
     },
     get hora() { return hora; }, get vista() { return cual; }, get libre() { return libre; }, get enPortada() { return cual === 'portada' && !libre && tP >= 0.5; },
     get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel: ritmo.nivel }; },
@@ -1357,6 +1359,7 @@ export async function montar(lienzo, op) {
         [p, o, fov] = [p ?? q.p.toArray(), o ?? q.o.toArray(), fov ?? q.fov];
       }
       otra.ve(arriba !== undefined);
+      otra.mueve(t, 1, { sube: alt ?? altitud, llega: enCumbre, deUna: true });
       if (alt !== undefined) {
         tu = enCamino(alt, campos);
         ponTu(anda);

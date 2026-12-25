@@ -7,6 +7,7 @@ import { OJO } from './encuadre.js';
 import { EPOCA } from './epoca.js';
 import { mate, RUIDO } from './materiales.js';
 import { PUERTAS } from './pueblo.js';
+import { enLaVia, siguiente } from './siguiente.js';
 import { materialSuelo } from './suelo.js';
 import { AGUA, altura, LIMITE, rellanos } from './terreno.js';
 import { VIA } from './tren.js';
@@ -110,7 +111,7 @@ function arma() {
   const b = (base, amp, k, s) => (f) => base + (fbm(f * k + s, s, 3) - 0.5) * amp;
   // Los volcanes: uno de dos picos, como el Chichontepec, y otro solo, más allá.
   const cono = (f, en, alto, an) => alto * exp(-(abs((f - en) / an) ** 1.25) * 1.5), lejano = b(82, 60, 6, 5);
-  const volcanes = (f) => max(lejano(f), cono(f, 1.02, 226, 0.17), cono(f, 1.115, 196, 0.15), cono(f, -0.16, 170, 0.18));
+  const volcanes = (f) => max(lejano(f), cono(f, 1.3, 226, 0.17), cono(f, 1.395, 196, 0.15), cono(f, -0.16, 170, 0.18));
   G.add(new T.Mesh(cadena({ R: 1300, fondo: 280, cresta: volcanes, cols: 230, filas: 11, abajo: '#6f9c86', arriba: '#87a7a4', barranco: 0.7, s: 3 }), liso));
   G.add(new T.Mesh(cadena({ R: 960, fondo: 150, cresta: b(74, 70, 7, 9), cols: 185, abajo: '#4f8a72', arriba: '#6aa286', barranco: 0.5, s: 11 }), liso));
   G.add(new T.Mesh(cadena({ R: 720, fondo: 130, cresta: b(46, 46, 8, 21), cols: 185, abajo: '#3d7a5c', arriba: '#5b9a70', barranco: 0.4, s: 23 }), liso));
@@ -120,7 +121,7 @@ function arma() {
   const az = semilla(53), pinos = [], copas = [];
   for (let i = 0; i < 1100; i++) {
     const f = mezcla(-0.6, 2.2, az()), u = 0.2 + 0.8 * az() ** 0.7, [x, z] = alli(f, R - fondo * (1 - u)), y = mezcla(-3, ORILLA(f), u ** 1.35);
-    if (y > 0.2 && fbm(f * 17, 6) > 0.36) pinos.push([x, y - 0.6, z, 1.7 + az() * 1.4]);
+    if (y > 0.2 && fbm(f * 17, 6) > 0.36 && !enLaVia(f, R - fondo * (1 - u))) pinos.push([x, y - 0.6, z, 1.7 + az() * 1.4]);
   }
   for (let i = 0; i < 560; i++) {
     const x = mezcla(-156, -400, az()), z = mezcla(16, 170, az()), y = poniente(x, z), junto = abs(z - 30.6) < 7 && x > -166;
@@ -139,8 +140,9 @@ function arma() {
   const n = nubes();
   n.rotation.y = PI - RUMBO;
   n.position.set(C.x, 26, C.z).sub(OJO.clone().setY(0).applyEuler(n.rotation));
-  G.add(n);
-  return G;
+  const otra = siguiente(alli, /** @type {T.Mesh} */ (n.children[0]), TINTE);
+  G.add(n, otra.grupo);
+  return { G, otra };
 }
 
 /**
@@ -149,11 +151,15 @@ function arma() {
  */
 export function otraOrilla(lago) {
   const G = new T.Group(), z = lago.position.z;
+  let otra = /** @type {ReturnType<typeof siguiente> | null} */ (null);
   G.visible = false;
   return {
     grupo: G,
     /** La primera vez, la arma. `true`: hay algo nuevo que compilar. */
-    prepara() { if (G.children.length) return false; G.add(arma()); return true; },
+    prepara() { if (otra) return false; const q = arma(); otra = q.otra; G.add(q.G); return true; },
+    /** (555) Las nubes que destapan la montaña que sigue, y el tren de enfrente. */
+    mueve(t, dt, como) { if (G.visible) otra?.mueve(t, dt, como); },
+    get abre() { return otra?.abre ?? 0; },
     ve(si) {
       if (G.visible === si) return;
       G.visible = si;
@@ -167,8 +173,8 @@ export function otraOrilla(lago) {
 /** Dónde se sienta uno: junto a los tres, un poco más arriba, con el pueblo, el cafetal y el lago abajo. De pie no caben a los lados: se mira desde más
  * atrás y más alto, y ellos quedan debajo del pueblo. */
 export function asiento(as) {
-  const v = paso(0.62, 1.5, as), rumbo = mezcla(0.75, 0.87, v), cae = mezcla(0.4, 0.297, v), d = 90, p = new T.Vector3(C.x + mezcla(13.2, 11.2, v), C.y + mezcla(17.5, 10.4, v), C.z - mezcla(10, 3.1, v));
-  return { p, o: new T.Vector3(p.x - sin(rumbo) * cos(cae) * d, p.y - sin(cae) * d, p.z + cos(rumbo) * cos(cae) * d), fov: mezcla(60, 50, v), aire: 0.1 };
+  const v = paso(0.62, 1.5, as), rumbo = mezcla(0.865, 0.87, v), cae = mezcla(0.18, 0.262, v), d = 90, p = new T.Vector3(C.x + mezcla(12.7, 11.2, v), C.y + mezcla(13.7, 10.4, v), C.z - mezcla(7.9, 3.1, v));
+  return { p, o: new T.Vector3(p.x - sin(rumbo) * cos(cae) * d, p.y - sin(cae) * d, p.z + cos(rumbo) * cos(cae) * d), fov: mezcla(66, 54, v), aire: 0.1 };
 }
 
 const POLAR = (p) => { const a = Math.atan2(p.x - C.x, p.z - C.z); return [a < -PI * 0.55 ? a + 2 * PI : a, max(3, hypot(p.x - C.x, p.z - C.z))]; };

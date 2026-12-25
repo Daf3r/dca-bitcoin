@@ -56,6 +56,9 @@ async function laCueva(b, url) {
   await p.waitForFunction(() => !document.querySelector('#d-recorrido[open]') && document.querySelector('.escena canvas'));
   await laCumbre(p);
   await cerrar();
+  // «Campamento 1M · 3 nov 2026»: ese día se llegó.
+  const [, d, m, a] = campos.find((t) => /1M/.test(t)).match(/(\d+) ([a-z]{3}) (\d{4})/);
+  return `${a}-${String('ene feb mar abr may jun jul ago sep oct nov dic'.split(' ').indexOf(m) + 1).padStart(2, '0')}-${d.padStart(2, '0')}`;
 }
 
 /** (553) Tocando la cumbre uno se sienta con los tres; desde el cartel se va y se viene, y al girar la cámara baja sola. */
@@ -81,6 +84,21 @@ async function laCumbre(p) {
   await p.waitForFunction(() => !document.querySelector('#d-recorrido[open]') && document.querySelector('.escena canvas'));
 }
 
+/** (555) El día que se llega a la cumbre, las nubes se abren y se ve la montaña que sigue. */
+async function laQueSigue(b, url, dia) {
+  const { p, abrir, cerrar } = await pagina(b, url, { width: 800, height: 500, hora: '10', dia, config: { tresd: '3d' } });
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir('/?valle=3d');
+  await p.waitForFunction(() => document.documentElement.hasAttribute('data-tresd'));
+  await p.evaluate(() => document.getElementById('m-pueblo').click());
+  await p.click('#d-recorrido [data-lugar=cumbre]');
+  assert.equal(await p.innerText('[data-paso=cima]'), 'Ver la que sigue');
+  await p.click('[data-paso=cima]');
+  assert.match(await p.innerText('.rv-cartel'), /^La montaña que sigue\s+Hoy se llegó a la cumbre y se abrieron las nubes/);
+  if (process.env.CAPTURA) { await p.waitForTimeout(1500); await p.screenshot({ path: process.env.CAPTURA }); }
+  await cerrar();
+}
+
 /** (554) El Lunes Santo medio pueblo está en la playa: lo dice su cartel, y el de la plaza. Al girar desde ahí, la cámara vuelve primero a la portada. */
 async function laPlaya(b, url) {
   const { p, abrir, cerrar } = await pagina(b, url, { width: 800, height: 500, hora: '11', dia: '2027-03-22', config: { tresd: '3d' } });
@@ -101,10 +119,12 @@ async function laPlaya(b, url) {
 
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), [s, anio] = await Promise.all([servidor('hoy'), servidor('anio')]);
 try {
-  await Promise.all([elFaroYLosBloques(b, s.url), laCueva(b, anio.url)]);
+  const [, cumbre] = await Promise.all([elFaroYLosBloques(b, s.url), laCueva(b, anio.url)]);
   await laPlaya(b, s.url); // aparte: tres valles en 3D a la vez son demasiados sin tarjeta
+  await laQueSigue(b, anio.url, cumbre);
   console.log('550 a 555 · El faro da un destello con cada bloque que llega, y solo entonces.');
   console.log('552 · A la cueva se entra por la cascada; un cristal por campamento, y el que sigue duerme.');
   console.log('553 · En la cumbre uno se sienta con los tres; se llega tocándola o desde su cartel.');
   console.log('554 · El Lunes Santo, medio pueblo está en la playa.');
+  console.log(`555 · El día que se llegó a la cumbre (${cumbre}), se ve la montaña que sigue.`);
 } finally { await b.close(); s.parar(); anio.parar(); }

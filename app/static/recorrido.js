@@ -84,7 +84,7 @@ function cuenta() {
     texto.append(b);
   }
   if (lugar[0] === 'cumbre' || lugar === ARRIBA) {
-    const a = lugar === ARRIBA, b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: a ? 'Verla de frente' : valle.suena.estrellas ? 'Subir a mirar' : 'Sentarse con ellos' });
+    const a = lugar === ARRIBA, b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: a ? 'Verla de frente' : valle.suena.estrellas ? 'Subir a mirar' : valle.suena.cumbre ? 'Ver la que sigue' : 'Sentarse con ellos' });
     b.dataset.paso = 'cima';
     b.addEventListener('click', () => ir(a ? 'cumbre' : 'arriba'));
     texto.append(b);

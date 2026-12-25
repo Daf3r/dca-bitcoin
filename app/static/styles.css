@@ -15022,7 +15022,7 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 @media (hover: hover) { .rv-barra button[aria-pressed="false"]:hover { background: #ffffff14; color: #fff; } }
 /* En el teléfono, cada uno con su dibujo, y el nombre solo en el elegido, que se abre para que quepa con cualquier letra. (552) Como ya no caben todos con
    una zona de toque cómoda, la barra se desliza con el dedo y el elegido se trae solo a la vista. */
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-height: 520px) and (max-width: 780px) {
   .rv-barra { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .rv-barra::-webkit-scrollbar { display: none; }
   .rv-barra button { flex: 1 0 max(var(--toque), 15.6%); } /* el último que se ve queda a medias: así se nota que hay más */
@@ -15031,6 +15031,7 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 }
 @media (max-width: 480px) { .rv-barra button { font-size: .8125rem; min-height: 56px; } .rv-cartel > div { padding: 13px 16px 14px; border-radius: 20px; } .rv-cartel h2 { font-size: 1.1875rem; } .rv-cartel p { font-size: .9375rem; } }
 @media (max-height: 520px) { .rv-barra button { grid-auto-flow: column; place-content: center; align-items: center; gap: 8px; min-height: var(--toque); } .rv-cartel { width: min(18rem, 42vw); } .rv-cartel p { font-size: .875rem; } }
+@media (max-height: 520px) and (max-width: 1000px) { .rv-barra { grid-auto-columns: auto; } .rv-barra button { flex-basis: max(var(--toque), 8.5%); padding-inline: 8px; font-size: .8125rem; gap: 5px; } .rv-barra svg { width: 20px; height: 20px; } } /* nueve lugares, en un teléfono acostado */
 @media (prefers-reduced-motion: no-preference) {
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) .rv-cartel > div { animation: rv-llega .5s cubic-bezier(.2, .9, .3, 1) .25s backwards; }
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-recorrido[open] :is(.rv-barra, .cierre-libro) { animation: rv-sube .45s cubic-bezier(.2, .9, .3, 1) backwards; }

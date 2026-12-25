@@ -104,7 +104,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **53. La pizarra del domingo**. Los domingos por la tarde la maestra saca la pizarra y cuenta la semana del libro y la del pueblo, en tres renglones escritos con tiza.
 - **54. El cartero trae los avisos** (hecha en el [514](campamentos/514-el-cartero-trae-los-avisos.md)). Los avisos dentro de la app llegan con él: camina hasta el frente, te enseña el sobre y lo abres. Si no lo abres, lo deja en el buzón.
 - **55. Un compañero para la subida** (hecha en el [511](campamentos/511-un-companero-para-la-subida.md)). Eliges quién sube contigo: el perro, el gato en la mochila o un búho que solo sale de noche. Te sigue por el sendero y duerme en la carpa.
-- **56. La montaña siguiente**. Cuando llegues a la cima, desde arriba se ve otra más grande al otro lado del lago. El tren te lleva y empieza un valle nuevo. El anterior se queda como está, para visitarlo.
+- **56. La montaña siguiente** (se ve desde la cumbre desde el [555](campamentos/555-la-montana-que-sigue.md); el valle nuevo está diseñado ahí y espera al dueño). Cuando llegues a la cima, desde arriba se ve otra más grande al otro lado del lago. El tren te lleva y empieza un valle nuevo. El anterior se queda como está, para visitarlo.
 
 ### Detalles chiquitos
 
