@@ -88,7 +88,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### Para jugar y para mirar
 
 - **42. ¿Dónde está el gato?** (hecha en el [600](campamentos/600-donde-esta-el-gato.md)). Cada día amanece en otro lado: en el tejado, en el kiosko, detrás de un puesto. Si lo encuentras, maúlla y queda en el cuaderno.
-- **43. La maqueta que giras**. El valle entero visto como una maqueta de mesa: lo giras con el ratón, te acercas y sigues viendo a todos moverse. Por detrás de la montaña todavía no hay nada, así que también habría que construir ese lado.
+- **43. La maqueta que giras** (hecha en el [622](campamentos/622-la-maqueta.md)). El valle entero visto como una maqueta de mesa: lo giras con el ratón, te acercas y sigues viendo a todos moverse. Por detrás de la montaña todavía no hay nada, así que también habría que construir ese lado.
 - **44. Viaja a cualquier día** (hecha en el [472](campamentos/472-viajar-por-el-ano.md)). El pueblo tiene fiestas todo el año, pero solo las ves si abres la app ese día. Con esto eliges una fecha y el valle te la enseña.
 - **45. Modo foto** (hecha en el [476](campamentos/476-el-modo-foto.md)). Se congela el valle, mueves la cámara y la luz, eliges el formato y la guardas. Sirve para tu fondo de 1920 × 1080 o para mandarla a la familia, siempre sin cifras.
 - **46. Pesca en la laguna** (hecha en el [606](campamentos/606-pesca-en-la-laguna.md)). Un juego de un minuto con el pescador. A veces sale una mojarra y a veces una bota. Cada pez nuevo queda en el cuaderno de avistamientos.

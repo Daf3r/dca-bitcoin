@@ -27,6 +27,8 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **Lugares nuevos** (lote 10, campamentos 550 a 555, rama `claude/lote-10-lugares-nuevos`): en el lago hay una isla con su faro, que da un destello con cada bloque; detrás de la cascada, una cueva con un cristal por
   campamento; tocando la cumbre uno se sienta con los tres y ve la montaña que sigue; y detrás del puente hay una playa a donde el pueblo se va en tren en Semana Santa y en agosto. Ideas 64, 82, 65, 70, 39 y 56.
   De la 56 está hecho lo que se ve; el viaje en tren y el valle nuevo quedan diseñados y esperan tres decisiones del dueño. [555]
+- **La maqueta que giras** (lote 17, campamentos 620 a 623, rama `claude/lote-17-la-maqueta`): el valle entero sobre una mesa, desde «Recorrer el valle» y el Modo ambiental. La montaña tiene espalda, con su bosque,
+  y las casas, patio. Idea 43. Cabe en el tope de dibujo también en Nochebuena; falta probarla en el iPhone. [622, 623]
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 

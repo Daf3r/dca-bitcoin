@@ -110,7 +110,7 @@ async function laPlaya(b, url) {
   assert.match(await p.innerText('.rv-cartel'), /^Se fueron a la playa/);
   await p.click('[data-lugar=playa]');
   assert.match(await p.innerText('.rv-cartel'), /^Un día en la playa\s+Medio pueblo llegó en el tren/);
-  // Con diez lugares, ningún nombre se sale de su botón ni el cartel pisa los mandos, en ningún ancho.
+  // Con once lugares, ningún nombre se sale de su botón ni el cartel pisa los mandos, en ningún ancho.
   for (const [width, height, letra = ''] of [[1920, 1080], [1024, 768, 'muy-grande'], [768, 1024, 'muy-grande'], [700, 900], [640, 900], [500, 900, 'grande'], [320, 568], [932, 430], [844, 390, 'grande'], [667, 375]]) {
     await p.setViewportSize({ width, height });
     await p.evaluate((l) => { document.documentElement.dataset.letra = l; }, letra);

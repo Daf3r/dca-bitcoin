@@ -241,14 +241,17 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
     S.theta += a; S.phi = tope(S.phi + b, ctl.minPolarAngle, ctl.maxPolarAngle); S.radius = tope(S.radius * k, ctl.minDistance, ctl.maxDistance);
     cam.position.setFromSpherical(S).add(ctl.target);
   }
-  /** Lo que falta por mover de lo que se pidió con las teclas o los botones, y hacia qué lugar se va. */
-  const falta = { a: 0, b: 0, k: 0, x: CX, z: CZ };
+  /** Lo que falta por mover de lo que se pidió con las teclas o los botones, hacia qué lugar se va, y a qué velocidad: arranca y frena suave, como un resorte. */
+  const falta = { a: 0, b: 0, k: 0, x: CX, z: CZ }, va = { a: 0, b: 0, k: 0 }, RESORTE = 7;
+  const para = () => { for (const q of ['a', 'b', 'k']) falta[q] = va[q] = 0; };
   function sigue(dt) {
-    const u = quieto() ? 1 : 1 - exp(-dt * 6.5), { a, b, k } = falta, t = ctl.target;
-    if (abs(a) + abs(b) + abs(k) < 0.0015) { falta.a = falta.b = falta.k = 0; return; }
-    if (k) { const v = 1 - exp(-abs(k * u) * 1.5), x = (falta.x - t.x) * v, z = (falta.z - t.z) * v; t.x += x; t.z += z; cam.position.x += x; cam.position.z += z; }
-    rueda(a * u, exp(k * u), b * u);
-    falta.a -= a * u; falta.b -= b * u; falta.k -= k * u;
+    const paso1 = { a: falta.a, b: falta.b, k: falta.k }, t = ctl.target;
+    if (abs(falta.a) + abs(falta.b) + abs(falta.k) + abs(va.a) + abs(va.b) + abs(va.k) < 0.002) { para(); return; }
+    if (!quieto()) for (const q of ['a', 'b', 'k']) { const f = falta[q], c = va[q] - RESORTE * f, x = exp(-RESORTE * dt); paso1[q] = f - (f - c * dt) * x; va[q] = (va[q] - c * RESORTE * dt) * x; }
+    const { a, b, k } = paso1;
+    if (falta.k) { const v = 1 - exp(-abs(k) * 1.5), x = (falta.x - t.x) * v, z = (falta.z - t.z) * v; t.x += x; t.z += z; cam.position.x += x; cam.position.z += z; }
+    rueda(a, exp(k), b);
+    for (const q of ['a', 'b', 'k']) falta[q] -= paso1[q];
   }
   return {
     grupo: G, prepara, ve,
@@ -268,7 +271,7 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
       if (k < 1) [falta.x, falta.z] = SITIOS.reduce((m, q) => (hypot(q[0] - cam.position.x, q[1] - cam.position.z) < hypot(m[0] - cam.position.x, m[1] - cam.position.z) ? q : m));
     },
     /** Se acaba de abrir: la cámara llega dando un cuarto de vuelta despacio. */
-    abre(as) { const v = mirada(as); cam.position.copy(v.p); cam.fov = v.fov; cam.updateProjectionMatrix(); ctl.target.copy(v.o); cabe0 = v.p.distanceTo(v.o); ctl.maxDistance = cabe0 * 1.25; falta.a = falta.b = falta.k = 0; llega = quieto() ? 1 : 0; desde = 0; hace = 99; if (!llega) rueda(-0.55, 1.16); ctl.update(); return v; },
+    abre(as) { const v = mirada(as); cam.position.copy(v.p); cam.fov = v.fov; cam.updateProjectionMatrix(); ctl.target.copy(v.o); cabe0 = v.p.distanceTo(v.o); ctl.maxDistance = cabe0 * 1.25; para(); llega = quieto() ? 1 : 0; desde = 0; hace = 99; if (!llega) rueda(-0.55, 1.16); ctl.update(); return v; },
     /** La cámara en cada cuadro: gira si toca, mira a ras del suelo que tiene delante y nunca se mete en una casa ni en un árbol. */
     encuadra(dt) {
       if (llega < 1) { llega = min(1, llega + dt / 2.6); const u = 1 - (1 - llega) ** 3, d = u - desde; desde = u; rueda(0.55 * d, 1.16 ** -d); }

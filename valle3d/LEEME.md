@@ -38,7 +38,11 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 - `orilla.js`: la franja de las paradas, al otro lado del lago ([517](../docs/campamentos/517-la-franja-en-el-valle.md)): el suelo, el agua, el sendero y qué lugares están armados. Cada lugar está en `lago.js`; `plantas.js` y `carteles.js` tienen lo que crece y los letreros. El faro y el molino salen de `lugares.js`, que además hace las fotos de los seis lugares de antes.
 - `letreros.js`: un letrero de madera por cada etapa pasada, junto al sendero ([489](../docs/campamentos/489-los-letreros-del-camino.md)).
 - `detalle.js` y `sombras.js`: qué pieza va entera y cuál con lo justo según lo lejos que esté, y las sombras de lo quieto, guardadas ([490](../docs/campamentos/490-el-valle-mas-ligero.md)). El cálculo está en `app/static/detalle-3d.js`, porque va en un hilo aparte.
+- `maqueta.js`: el valle sobre una mesa, para darle la vuelta ([622](../docs/campamentos/622-la-maqueta.md)). `maqueta-corte.js` lo recorta por el borde y hace el canto; `maqueta-cielo.js`, las nubes de algodón y la lluvia. Se arma la primera vez que se abre.
+- `talla.js`, `espalda.js` y `fondos.js`: la ladera de atrás de la montaña, su bosque y los patios de las casas ([621](../docs/campamentos/621-la-espalda-del-valle.md)).
 - `grafica.html` y `grafica.js`: la página que mide una gráfica: el valle como estaba, como está y con cada vez más carga.
+
+**Mirar el valle por todos los lados** (620 a 623): `giros.mjs` saca una hoja con la vuelta completa o con las cámaras que se le den (`--tomas`), y con `--maqueta`, sobre su mesa; debajo de cada foto van las llamadas y los triángulos. `camara-maqueta.mjs` comprueba que su cámara va pareja y no se mete en nada, y `peso-maqueta.mjs`, lo que pesa en vivo.
 
 **Rendimiento.** Todo lo que se mueve es función del reloj. El espejo del agua y las sombras se turnan, nunca en el mismo cuadro. La calidad se ajusta sola en cuatro niveles (`ajuste.js`, [506](../docs/campamentos/506-abrir-mas-rapido.md)): baja si el equipo no da y vuelve a subir. Se detiene con la pestaña oculta, y con «reducir movimiento» solo pinta cuando algo cambia.
 
