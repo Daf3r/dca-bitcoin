@@ -9,6 +9,7 @@ import { mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { UA } from './agua.js';
 import { altura } from './terreno.js';
 import { Modelo, mezcla, mezclaColor, paso, ruido, semilla } from './util.js';
+import { bordilloDeCalle, losaDePlaza, orillaDePlaza } from './calle-del-prado.js';
 
 export const PISO = 0.4; // altura de la plaza
 /** Dónde quedaron el alero de cada casa ([punta, punta]) y su puerta ([x, y, z, giro]), para adornarlos. */
@@ -439,11 +440,8 @@ function plaza(m) {
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 8;
-  const curva = new T.CatmullRomCurve3(PLAZA.slice(2, -1).map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal').getPoints(60);
-  const s = new T.Shape([new T.Vector2(-90, -94), ...curva.map((p) => new T.Vector2(p.x, -p.z)), new T.Vector2(-90, -116)]);
-  const g = new T.ShapeGeometry(s).rotateX(-Math.PI / 2).translate(0, PISO, 0), u = g.attributes.uv, p = g.attributes.position;
-  for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) / 6.4, -p.getZ(i) / 5.6);
-  const malla = new T.Mesh(g, mate({ vertexColors: false, map: t }, { cabeza: RUIDO, color: 'float mp = ruido(vMundo.xz*.35) + .5*ruido(vMundo.xz*1.1); diffuseColor.rgb *= .90 + .14*mp;' }));
+  const curva = orillaDePlaza();
+  const malla = new T.Mesh(losaDePlaza(), mate({ vertexColors: false, map: t }, { cabeza: RUIDO, color: 'float mp = ruido(vMundo.xz*.35) + .5*ruido(vMundo.xz*1.1); diffuseColor.rgb *= .90 + .14*mp;' }));
   malla.receiveShadow = true;
   // El bordillo, piedra a piedra.
   const b = new T.CatmullRomCurve3(curva.map((q) => q.clone())), n = Math.round(b.getLength() / 0.95), q = b.getSpacedPoints(n);
@@ -452,6 +450,7 @@ function plaza(m) {
     if (a.z < 96 && a.x < -21) continue;
     m.bloque(a.distanceTo(e) + 0.02, 0.5, 0.5, az() < 0.5 ? '#cdbb98' : '#b9a684', { x: (a.x + e.x) / 2, y: PISO - 0.12 + az() * 0.05, z: (a.z + e.z) / 2, ry: Math.atan2(a.z - e.z, e.x - a.x), r: 0.1 });
   }
+  bordilloDeCalle(m);
   return malla;
 }
 
@@ -558,7 +557,7 @@ export function pueblo() {
   campana.castShadow = true;
   G.add(campana);
   G.userData.campana = campana;
-  G.userData.plaza = suelo; // en la maqueta acaba en un camino, no en un corte (622)
+  G.userData.plaza = suelo; // la maqueta la corta en su borde (622)
   G.userData.casas = { malla: quieto, puertas: VIVEN };
   return G;
 }

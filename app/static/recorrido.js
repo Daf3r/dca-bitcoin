@@ -235,7 +235,7 @@ export function recorrer(lugar = 'plaza') {
   setTimeout(() => {
     dicho = '';
     ventana.showModal();
-    valle = mudar({ marco: ventana, pie: () => (pesca.activa ? pesca.alto : mesa.alto || barra.offsetHeight) + 26, alApagar: () => ventana.close() });
+    valle = mudar({ marco: ventana, pie: () => (pesca.activa ? pesca.alto : mesa.alto || barra.offsetHeight) + 26, margen: () => mesa.margen(), alApagar: () => ventana.close() });
     if (!valle) { ventana.close(); return; }
     ir(lugar);
     botones.find((b) => b.getAttribute('aria-pressed') === 'true')?.focus({ preventScroll: true });

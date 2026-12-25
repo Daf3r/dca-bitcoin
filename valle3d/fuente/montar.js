@@ -438,7 +438,7 @@ export async function montar(lienzo, op) {
     sol.color.copy(h.luz); sol.intensity = h.luzF; sol.position.copy(sol.target.position).addScaledVector(h.luzDe, ALCANCE[alcance][1]);
     cen.color.copy(h.cenit); cen.groundColor.copy(h.suelo); cen.intensity = h.cenitF; rel.color.copy(h.relleno); rel.intensity = h.rellenoF;
     U.uNiebla.value.copy(h.niebla); U.uNieblaSol.value.copy(h.nieblaSol); U.uNieblaD.value = h.nieblaD; U.uSolVista.value.copy(h.astroEn); U.uNoche.value = h.noche; U.uFaroles.value = h.faroles; U.uLuz.value.copy(h.luz); U.uLuzDe.value.copy(h.luzDe); U.uTinte.value.copy(h.tinte);
-    if (maq?.dentro) maq.luz();
+    if (maq?.dentro) maq.luz(true, h);
   }
   let pasa = null; // la hora de «Un día en medio minuto», o null
   let hora = LISTAS[op.hora] ? op.hora : 'tarde', deHora = null, aHora = null, tHora = 1, actual = LISTAS[hora];
@@ -907,7 +907,7 @@ export async function montar(lienzo, op) {
   lienzo.style.touchAction = 'pan-y';
   Object.assign(ctl, { enabled: false, enableDamping: true, dampingFactor: 0.07, minPolarAngle: 0.72, maxPolarAngle: 1.53, minAzimuthAngle: -0.95, maxAzimuthAngle: 0.95, minDistance: 14, maxDistance: 175, zoomSpeed: 0.7, rotateSpeed: 0.55, panSpeed: 0.7, screenSpacePanning: false, zoomToCursor: true });
   ctl.addEventListener('change', () => pide());
-  maq = maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren: tr, laguna: lag, lago, fuera: [...lejanias, ...tiempo.userData.lejos, far.grupo, lluviaE, lago], quieto: () => reposo.matches }); // (622)
+  maq = maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren: tr, laguna: lag, lago, faro: far.grupo, fuera: [...lejanias, ...tiempo.userData.lejos, lluviaE, lago], quieto: () => reposo.matches, aire: () => (op.margen?.() ?? [24, 16]).map((v) => v / (al - pie)) }); // (622)
   /** (622) Pone el valle sobre la mesa (maqueta.js), o lo devuelve a su sitio. Es de una vez: el fundido lo hace la página. */
   function enLaMesa(si) {
     if (si === maq.dentro) return;

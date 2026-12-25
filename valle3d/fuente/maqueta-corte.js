@@ -18,12 +18,12 @@ export function alBorde(x, z) {
   const a = abs(x - CX) - MX + BORDE.r, b = abs(z - CZ) - MZ + BORDE.r;
   return BORDE.r - hypot(max(a, 0), max(b, 0)) - min(max(a, b), 0);
 }
-/** El contorno, `mas` metros más afuera: puntos [x, z] en orden, sin repetir el primero. */
-export function contorno(mas = 0, n = 9) {
-  const l = [], r = BORDE.r + mas;
+/** El contorno, `mas` metros más afuera: puntos [x, z] en orden, sin repetir el primero. `B`: el de otra pieza, como la del faro. */
+export function contorno(mas = 0, n = 9, B = BORDE) {
+  const l = [], r = B.r + mas, CX = (B.x0 + B.x1) / 2, CZ = (B.z0 + B.z1) / 2, MX = (B.x1 - B.x0) / 2, MZ = (B.z1 - B.z0) / 2;
   for (const [sx, sz, a0] of [[1, 1, 0], [-1, 1, PI / 2], [-1, -1, PI], [1, -1, PI * 1.5]]) for (let i = 0; i <= n; i++) {
     const a = a0 + (i / n) * (PI / 2);
-    l.push([CX + sx * (MX - BORDE.r) + cos(a) * r, CZ + sz * (MZ - BORDE.r) + sin(a) * r]);
+    l.push([CX + sx * (MX - B.r) + cos(a) * r, CZ + sz * (MZ - B.r) + sin(a) * r]);
   }
   return l;
 }
@@ -108,12 +108,12 @@ export function soloDonde(o, si) {
 
 /**
  * El canto: por cada tramo del borde, la tierra desde el suelo hasta la madera y, donde el suelo queda bajo el agua, el agua cortada encima.
- * `corte`: a qué altura empieza ahí, y si es tierra (0), agua (1) o la loma del túnel (2).
+ * `corte`: a qué altura empieza ahí, y si es tierra (0), agua (1) o la loma del túnel (2). `B`: el borde de la pieza.
  */
-export function canto(tramos, loma = []) {
+export function canto(tramos, loma = [], B = BORDE) {
   const pos = [], nor = [], corte = [], ix = [];
   const pared = (a, b, ya, yb, za, zb, clase, fuera = 0) => {
-    const [nx, nz] = afuera((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), q = pos.length / 3, sx = nx * fuera, sz = nz * fuera;
+    const [nx, nz] = afuera((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, B), q = pos.length / 3, sx = nx * fuera, sz = nz * fuera;
     pos.push(a[0] + sx, ya, a[1] + sz, b[0] + sx, yb, b[1] + sz, a[0] + sx, za, a[1] + sz, b[0] + sx, zb, b[1] + sz);
     for (let i = 0; i < 4; i++) nor.push(nx, 0, nz);
     corte.push(ya, clase, yb, clase, ya, clase, yb, clase);
@@ -139,8 +139,8 @@ export function canto(tramos, loma = []) {
   return g;
 }
 /** Hacia dónde mira el borde en ese punto. */
-function afuera(x, z) {
-  const a = abs(x - CX) - MX + BORDE.r, b = abs(z - CZ) - MZ + BORDE.r, l = a > 0 && b > 0 ? hypot(a, b) : 1;
+function afuera(x, z, B) {
+  const CX = (B.x0 + B.x1) / 2, CZ = (B.z0 + B.z1) / 2, a = abs(x - CX) - (B.x1 - B.x0) / 2 + B.r, b = abs(z - CZ) - (B.z1 - B.z0) / 2 + B.r, l = a > 0 && b > 0 ? hypot(a, b) : 1;
   if (a > 0 && b > 0) return [(sign(x - CX) * a) / l, (sign(z - CZ) * b) / l];
   return a > b ? [sign(x - CX), 0] : [0, sign(z - CZ)];
 }
@@ -178,13 +178,13 @@ export const materialCanto = (UA) => mate({ vertexColors: false, uniforms: UA },
 });
 
 /** El agua de la maqueta: la misma del lago, sin espejo. Un segundo valle dibujado del revés costaba más de sesenta llamadas y desde arriba no se nota. */
-export function resina(lago) {
-  const g = new T.ShapeGeometry(new T.Shape(contorno(0.01).map(([x, z]) => new T.Vector2(x, -z)))).rotateX(-PI / 2), { uAlturas, uLim, uAgua, uAguaBaja, uBrillo } = lago.material.uniforms;
+export function resina(lago, piezas = [BORDE]) {
+  const g = new T.ShapeGeometry(piezas.map((B) => new T.Shape(contorno(0.01, 9, B).map(([x, z]) => new T.Vector2(x, -z))))).rotateX(-PI / 2), { uAlturas, uLim, uAgua, uAguaBaja, uBrillo } = lago.material.uniforms;
   const m = new T.Mesh(g, new T.ShaderMaterial({
     uniforms: { ...U, uAlturas, uLim, uAgua, uAguaBaja, uBrillo },
     vertexShader: 'varying vec3 vMundo; void main(){ vMundo = (modelMatrix*vec4(position, 1.)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vMundo, 1.); }',
     fragmentShader: /* glsl */ `
-      uniform sampler2D uAlturas; uniform vec4 uLim; uniform vec3 uAgua, uAguaBaja, uBrillo, uLuzDe; varying vec3 vMundo;
+      uniform sampler2D uAlturas; uniform vec4 uLim; uniform vec3 uAgua, uAguaBaja, uBrillo, uLuzDe; uniform float uLluvia; varying vec3 vMundo;
       ${NIEBLA}
       ${RUIDO}
       void main(){
@@ -196,7 +196,8 @@ export function resina(lago) {
         c = mix(c, uAgua*1.18, smoothstep(.46, .62, a*.6 + b*.4)*.35*smoothstep(1.2, 3., hondo));
         // A ras refleja el cuarto; y la luz de la hora le saca un brillo.
         c = mix(c, uNiebla, .46*pow(1. - max(-v.y, 0.), 3.));
-        float s = max(dot(reflect(v, n), normalize(uLuzDe)), 0.); c += uBrillo*(smoothstep(.965, .995, s)*.30 + pow(s, 24.)*.10);
+        // El sol y la luna solo dejan destellos finos: con el agua cortada, un brillo entero era una mancha blanca (y de noche parecía nieve).
+        float s = max(dot(reflect(v, n), normalize(uLuzDe)), 0.); c += uBrillo*smoothstep(.84, 1., s)*smoothstep(.72, .92, ruido(vec2(P.x*.34 - t*.08, P.z*1.1 + t*.12)))*mix(.13, .07, uNoche)*(1. - .7*max(uMojado, uLluvia));
         float r = ruido(vec2(P.x*.24 + t*.07, P.z*1.5 - t*.05)); c += uBrillo*smoothstep(.82, .90, r)*mix(.11, .05, uNoche)*smoothstep(.5, 1.6, hondo);
         float e = hondo + (ruido(P.xz*1.7 + t*.15) - .5)*.22 + sin(t*.7 + P.x*.25)*.05;
         c = mix(c, uBrillo*.55 + c*.5, smoothstep(.30, .12, e)*.72*step(0., hondo)); c = mix(c, uBrillo*.4 + c*.65, smoothstep(.07, .0, abs(e - .62))*.35);
