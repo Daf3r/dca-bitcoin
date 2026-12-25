@@ -286,7 +286,8 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
    * Se escoge para el segundo que viene, según a dónde van la cámara, el gato y la gente, y sin que el gato se salga del cuadro.
    */
   function ladea(x, z, d, delante) {
-    const cerca1 = gente.filter((q) => q.oso && hypot(q.x - cam.x, q.z - cam.z) < 5.5);
+    // Con el gato sentado la imagen se queda quieta un buen rato: ahí se cuida también a los de más lejos.
+    const quieto = a.sienta > 0.5 && a.v < 0.2, cerca1 = gente.filter((q) => q.oso && hypot(q.x - cam.x, q.z - cam.z) < (quieto ? 8.5 : 5.5));
     let mejor = [0, 0], c0 = 1e9;
     if (cerca1.length) {
       const base1 = alto1 < 1 ? 60 : 52, va = hypot(cam.vx, cam.vz), ve = [];
@@ -304,7 +305,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
         gira1 += tope((tope(cerca(atan2(ax - px, az - pz), m) * 3.4, -0.8, 0.8) - gira1) * 5, -2.6, 2.6) * 0.15;
         m += gira1 * 0.15;
         const sube = atan2(PISO + 1.75 + min(D, 5) * 0.09 - y, D);
-        ve.push({ px, pz, y, m, sube, w, peso: 1.12 - w * 0.5, caras: cerca1.map((q) => { const s = q.oso, alto = s.alto * (s.crece ?? 1), [qx, qz] = q.en(w), sale = 0.2 * alto; return [qx + sin(s.obj.rotation.y) * sale, q.cy, qz + cos(s.obj.rotation.y) * sale, 0.2 * alto, s.obj.rotation.y, qx, qz]; }) });
+        ve.push({ px, pz, y, m, sube, w, quieto, peso: 1.12 - w * 0.5, caras: cerca1.map((q) => { const s = q.oso, alto = s.alto * (s.crece ?? 1), [qx, qz] = q.en(w), sale = 0.2 * alto; return [qx + sin(s.obj.rotation.y) * sale, q.cy, qz + cos(s.obj.rotation.y) * sale, 0.2 * alto, s.obj.rotation.y, qx, qz]; }) });
       }
       const cabe1 = (w, abre) => abs(w) + atan2(0.42, d) < Math.atan(Math.tan(((base1 + abre) * PI) / 360) * alto1) * (alto1 < 1 ? 0.95 : 0.74);
       for (const abre of ABRE) for (let i = -8; i <= 8; i++) {
@@ -325,17 +326,17 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
     }
   }
   /** A cuántos se les corta la cara desde `v`, con la mirada corrida `w`. */
-  function enOrilla({ px, pz, y, m, sube: s0, caras: lista }, w, alto, alza = 0) {
+  function enOrilla({ px, pz, y, m, sube: s0, caras: lista, quieto }, w, alto, alza = 0) {
     let n = 0;
     const sube = s0 + alza;
     for (const [cx, cy, cz, r, ry, ox, oz] of lista) {
       const dx = cx - px, dz = cz - pz, e = hypot(dx, dz);
       const atras = cos(atan2(px - ox, pz - oz) - ry) < -0.25;
-      if (e > (atras ? 2.8 : 4.4) || e < 0.3) continue;
+      if (e > (quieto ? 8 : atras ? 2.8 : 4.4) || e < 0.3) continue;
       const g = cerca(atan2(dx, dz), m + w), fondo = e * cos(g), z1 = fondo * cos(sube) + (cy - y) * sin(sube);
       if (z1 < 0.15) continue;
       const u = abs(e * sin(g)) / z1 / alto / alto1, h = abs((cy - y) * cos(sube) - fondo * sin(sube)) / z1 / alto, ru = (r * 1.7) / z1 / alto / alto1, rh = (r * 1.7) / z1 / alto;
-      if (u - ru < 1 && h - rh < 1 && (u + ru > 1 || h + rh > 1)) n += atras ? 0.5 : e < 3.5 ? 1 + max(0, 3 - e) * 0.4 : 4.4 - e;
+      if (u - ru < 1 && h - rh < 1 && (u + ru > 1 || h + rh > 1)) n += atras ? 0.5 : e < 3.5 ? 1 + max(0, 3 - e) * 0.4 : quieto ? 0.85 : 4.4 - e;
     }
     return n;
   }

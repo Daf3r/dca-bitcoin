@@ -37,6 +37,7 @@ import { fugaces, mirador } from './geminidas.js';
 import { LAMPARAS, mate, U } from './materiales.js';
 import { PISO, pueblo } from './pueblo.js';
 import { MIRA_PESCA, pesca } from './pesca.js';
+import { resorte } from './resorte.js';
 import { miraRockola, ROCKOLA, rockola } from './rockola.js';
 import { rockolaCalla } from '../../app/static/rockola.js';
 import { materialSuelo } from './suelo.js';
@@ -965,6 +966,8 @@ export async function montar(lienzo, op) {
     if (k !== 'orilla') sueltaLetrero(); // se sale desde donde esté la cámara
     letra.k = 0;
     aP = vista(k);
+    // (563) Entre las pestañas y la portada la lleva un resorte: se puede cambiar de idea a medio camino.
+    if (calma > 0.1 && !reposo.matches && [k, saleDe].every((q) => q === 'portada' || esFranja(q))) tira.empieza(pose, calma); else tira.deja();
     if (gru.dentro) gru.sale();
     dura = Math.max(tarda(aP.p), alSalir || 0, alEntrar || 0);
     tP = 0;
@@ -1006,6 +1009,9 @@ export async function montar(lienzo, op) {
   const LIM = new T.Box3(new T.Vector3(-85, 0, 10), new T.Vector3(75, 52, 118));
   /** Cuánto se gira, siempre por el lado por el que se empezó: aunque la mirada de llegada se siga moviendo, no cambia de lado a medio vuelo. */
   let vira = null;
+  const tira = resorte(); // (563)
+  /** Desde la canasta o la cabina se ve hasta donde acaba el agua. */
+  const enAire = () => [cual, tP < 1 && saleDe].some((k) => k === 'globo' || k === 'teleferico');
   const porAqui = (d) => { vira = vira === null ? Math.atan2(Math.sin(d), Math.cos(d)) : d + 2 * Math.PI * Math.round((vira - d) / (2 * Math.PI)); return vira; };
   /** Entre dos encuadres. */
   function entrePoses(a, b, k) {
@@ -1064,7 +1070,10 @@ export async function montar(lienzo, op) {
       pose = deOrilla();
     }
     if (guia) pose = entrePoses(pose, tomaDe(guia), cerca1(real, guia.deprisa ? 4.5 : 2.6));
-    else if (tP < 1 || VIVAS[cual]) {
+    else if (tira.va) {
+      pose = tira.da(dt > 1 ? dt : Math.min(real, 0.12), vista(cual));
+      tP = tira.va ? 0.5 : 1;
+    } else if (tP < 1 || VIVAS[cual]) {
       if (VIVAS[cual]) aP = vista(cual);
       tP = Math.min(1, tP + dt / dura);
       const k = tP < 0.5 ? 4 * tP ** 3 : 1 - (-2 * tP + 2) ** 3 / 2;
@@ -1359,7 +1368,8 @@ export async function montar(lienzo, op) {
     if (guia) subePelicula(seguido);
     chi.va(dt);
     encuadra(dt, seguido);
-    if (!FOTO) otra.ve(cual === 'arriba' || (rodea && tP < 1));
+    const arriba = cual === 'arriba' || Boolean(rodea && tP < 1);
+    if (!FOTO) otra.ve(arriba, arriba || enAire());
     otra.mueve(reloj, dt, { sube: altitud, llega: enCumbre, deUna: reposo.matches });
     mueve(vive);
     if (VIVAS[cual]?.pose.boca || (tP < 1 && deP?.boca)) encuadra(0); // va dentro de algo que se acaba de mover
@@ -1602,7 +1612,7 @@ export async function montar(lienzo, op) {
         const q = vuelo(vista(desde), vista('arriba'), arriba, true);
         [p, o, fov] = [p ?? q.p.toArray(), o ?? q.o.toArray(), fov ?? q.fov];
       }
-      otra.ve(arriba !== undefined);
+      otra.ve(arriba !== undefined, arriba !== undefined || enAire());
       enFoto = arriba ?? 0;
       otra.mueve(t, 1, { sube: alt ?? altitud, llega: enCumbre, deUna: true });
       if (alt !== undefined) {

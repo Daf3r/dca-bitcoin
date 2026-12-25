@@ -379,7 +379,7 @@ function alaTele() {
 /** El valle se para si no se ve. En un teléfono, también mientras la página se desliza, como el dibujo (efectos.js: `data-desliza`): retoma
  * donde iba al soltar. En el PC sigue vivo, que va sobrado. */
 function descansa() {
-  valle?.pausa(fuera?.quieto || tapada() || (!fuera && (raiz.hasAttribute('data-escena-fuera') || (valle.ligero && (escena.hasAttribute('data-desliza') || lugares.conElDedo())))) || (!fuera?.ventana && raiz.hasAttribute('data-reposo')));
+  valle?.pausa(fuera?.quieto || tapada() || (!fuera && (raiz.hasAttribute('data-escena-fuera') || (valle.ligero && ((escena.hasAttribute('data-desliza') && !lugares.yendo()) || lugares.conElDedo())))) || (!fuera?.ventana && raiz.hasAttribute('data-reposo')));
 }
 /** Muda el lienzo a la ventana del recorrido, o de vuelta a la portada con `null`. Devuelve el valle, si está. Con una `ventana` aparte, la página
  * se queda con el dibujo de siempre hasta que vuelva. @param {typeof fuera} suyo */

@@ -160,11 +160,12 @@ export function otraOrilla(lago) {
     /** (555) Las nubes que destapan la montaña que sigue, y el tren de enfrente. */
     mueve(t, dt, como) { if (G.visible) otra?.mueve(t, dt, como); },
     get abre() { return otra?.abre ?? 0; },
-    ve(si) {
-      if (G.visible === si) return;
+    /** `lejos`: que el agua se alargue también sin la otra orilla: desde el aire se veía dónde acababa. (562) */
+    ve(si, lejos = si) {
+      if (G.visible === si && lago.scale.y > 1 === lejos) return;
       G.visible = si;
-      lago.scale.y = si ? 2.5 : 1;
-      lago.position.z = si ? 500 : z;
+      lago.scale.set(lejos && !si ? 2.4 : 1, lejos ? 2.5 : 1, 1);
+      lago.position.z = lejos ? 500 : z;
       lago.updateMatrixWorld();
     },
   };

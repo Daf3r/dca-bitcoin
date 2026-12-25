@@ -26,18 +26,17 @@ function pon(deUna = false) {
   const va = cabe() && abajo() ? pestana : '';
   if (va === puesta) return;
   const seVe = !raiz.hasAttribute('data-escena-fuera') && scrollY < tope + altoFranja();
-  // Desde la portada, en el teléfono, el vuelo espera a que la página pare: va algo más deprisa.
-  const calma = deUna || !seVe ? 0.01 : !puesta && valle.ligero ? 0.75 : 1;
   puesta = va;
   if (va) raiz.dataset.franja = va; else delete raiz.dataset.franja;
-  valle.ve(va || 'portada', calma);
+  // De pie, desde la portada la cámara gira bastante más: va un poco más despacio.
+  valle.ve(va || 'portada', deUna || !seVe ? 0.01 : !puesta && valle.ligero ? 1.35 : 1);
 }
 asoma.alto = () => (cabe() ? altoFranja() : 0);
 asoma.va = () => {
   if (!cabe()) return;
   mide();
   clearTimeout(viene);
-  viene = setTimeout(() => { viene = 0; pon(); }, 900); // lo que tarda la página en llegar
+  viene = setTimeout(() => { viene = 0; pon(); avisa(); }, 900); // lo que tarda la página en llegar
   pon();
 };
 
@@ -60,6 +59,8 @@ export function regresa() {
   delete raiz.dataset.franja;
   requestAnimationFrame(() => { mide(); pon(); });
 }
+/** Si la página va camino de una pestaña: entonces el valle no se para al deslizar, y los dos llegan juntos. */
+export const yendo = () => viene > 0;
 /** En el teléfono, con el dedo sobre el contenido (un gráfico, una fila), el valle espera: todo el aparato es para lo que se toca. */
 export const conElDedo = () => toca && Boolean(puesta);
 

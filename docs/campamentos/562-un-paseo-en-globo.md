@@ -22,6 +22,8 @@ Lote 11, idea 33. Algunas mañanas sale un globo desde el claro del prado, donde
 - **La mirada gira pareja** durante todo el vuelo (`montar.js: entrePoses`). Antes el punto de mira iba en línea recta y, al pasarle cerca, daba un latigazo de más de 400° por segundo. También mejora la entrada al teleférico.
 - `recorrido.js`: el cartel de cualquier lugar puede llevar el botón de un paseo; antes solo la plaza y la laguna.
 
+- **El lago se alarga mientras se va por el aire** (`otra-orilla.js: ve`, con `lejos`), también en el teleférico. Hacia el sur y el poniente se veía dónde acababa el agua, con una cuña pálida antes del horizonte. El borde recto del terreno en x = −150, el que apuntó el lote 17, asoma a más de 140 m y con el agua detrás se lee como una punta de tierra.
+
 ## Medido
 - 110 vuelos de subida y bajada, en horizontal y en vertical: ninguno toca nada. Al juntar los otros lotes, el aterrizaje se corrió de junto a la milpa al claro de la fogata: la vista de la Escuela (570) quedaba justo encima del globo inflado, y el camino a la escuela pasaba al lado.
 - Una vuelta entera por dentro: giro de menos de 32° por segundo y tirón de menos de 2 m/s².

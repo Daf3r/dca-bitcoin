@@ -60,6 +60,32 @@ try {
     await p.waitForFunction(() => scrollY === 0 && !document.documentElement.dataset.franja);
     await cerrar();
   }
+  // La cámara, cuadro a cuadro: llega en un segundo, y al cambiar de pestaña a medio camino, o al arrepentirse, ni se para ni da un salto.
+  const { p, cerrar } = await abre({ width: 390, height: 844 });
+  const vuelos = await p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), dt = 1 / 60;
+    let cam = null, t = 0;
+    const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [1440, 900], franja: () => 153, hora: 'dia', vista: 'portada', t: 0, fijo: true, dia: {}, alArmar: (e) => { cam = e.cam; } });
+    const da = (s, f) => { for (let k = 0; k < s / dt; k++) { t += dt; v.cuadro({ t, dt, ver: false, vuela: true }); f?.(); } };
+    return [['portada', 'graficos'], ['graficos', 'historia'], ['graficos', 'historia', 'movimientos'], ['graficos', 'historia', 'graficos'], ['movimientos', 'resumen', 'historia', 'portada']].map(([de, ...van]) => {
+      v.ve(de, 0.01);
+      da(0.5);
+      let p0 = cam.position.clone(), u0 = p0.clone().set(0, 0, 0), salto = 0, corre = 0;
+      const mira = () => { const u = cam.position.clone().sub(p0).divideScalar(dt); salto = Math.max(salto, u.distanceTo(u0)); corre = Math.max(corre, u.length()); u0 = u; p0 = cam.position.clone(); };
+      for (const k of van.slice(0, -1)) { v.ve(k); da(0.3, mira); }
+      const a = cam.position.clone();
+      v.ve(van.at(-1));
+      da(1.05, mira);
+      const b = cam.position.clone();
+      da(1);
+      return { van: [de, ...van].join(' > '), falta: b.distanceTo(cam.position) / a.distanceTo(cam.position), salto: salto / corre };
+    });
+  });
+  await cerrar();
+  for (const { van, falta, salto } of vuelos) {
+    assert(falta < 0.06, `${van}: al segundo aún falta el ${Math.round(falta * 100)} % del camino`);
+    assert(salto < 0.2, `${van}: de un cuadro a otro la velocidad cambia un ${Math.round(salto * 100)} % de lo que corre`);
+  }
   // Quien no quiere el viaje no lo ve, y en una pantalla muy baja hace falta todo el alto para leer.
   for (const [porque, op] of Object.entries({
     'con «Esenciales»': { efectos: 'esenciales', sin3d: true }, 'sin efectos': { efectos: 'ninguno', sin3d: true }, 'sin 3D': { config: { tresd: '2d' }, sin3d: true },
