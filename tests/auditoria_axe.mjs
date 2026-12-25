@@ -767,7 +767,7 @@ try {
       ({ ctx, p } = await abrir(mil, LECTOR, { 'libro.pestana': 'historia', 'libro.historia.abiertas': 'linea' }));
       await p.evaluate(() => { for (const d of document.querySelectorAll('#dh-linea .h-pasos details')) d.open = true; });
       await auditar(p, `23 lectora: «Ver ese día» en la línea ${esquema}`);
-      await p.locator('#dh-linea .h-ver').nth(2).click(); await p.waitForTimeout(900);
+      await p.locator('#dh-linea .h-ver:not([data-postal])').nth(2).click(); await p.waitForTimeout(900);
       await auditar(p, `23 lectora: la película detenida en un día ${esquema}`);
       await ctx.close();
       ({ ctx, p } = await abrir(anio, ADMIN, { 'libro.pestana': 'historia', 'libro.efectos': 'ninguno', 'libro.letra': 'muy-grande', 'libro.contraste': 'alto' }, { width: 320, height: 568 }));

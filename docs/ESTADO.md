@@ -22,8 +22,10 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   del tren, el regateo del sábado y los barquitos de papel. Ideas 6, 34, 37, 38, 41 y 74. Y una regla nueva del dueño: todo lo que se mueve en 3D se mide y se mira en movimiento, y nadie queda encima de nadie. [546]
 - **Las fiestas que faltan** (lote 14, campamentos 580 a 585, PR 255, en `main`): los farolitos de Ahuachapán, el desfile del 15 con trajes típicos y banda de paz, el concurso
   de piscuchas, las flores y palmas de Panchimalco, las noches de cuento (26, y se leen en la app) y el cine, que proyecta el libro sin una cifra. Ideas 27, 28, 29, 30, 35 y 36.
-- **Jugar y compartir** (lote 16, campamentos 600 a 614, rama `claude/lote-16-jugar-y-compartir`): el gato que cada día amanece en otro sitio, la rockola de la plaza, un clip de diez segundos, la foto del día,
+- **Jugar y compartir** (lote 16, campamentos 600 a 614, PR 256, en `main`): el gato que cada día amanece en otro sitio, la rockola de la plaza, un clip de diez segundos, la foto del día,
   láminas que se mueven, veinticuatro stickers y un minuto de pesca. Ideas 42, 47, 23, 24, 25, 48 y 46. Y los animales, sueltos, como pidió el dueño: cruzan el valle, pasean y se vuelven al monte. [610]
+- **Gráficos y Resumen** (lote 15, campamentos 590 a 592, rama `claude/lote-15-graficos-y-resumen`): tres tarjetas nuevas en Gráficos. Los farolitos del lago (cada compra, por encima o por debajo de su precio
+  de ese día), el reloj del precio (las últimas 24 horas) y la luna del halving. Ideas 78, 79 y 80. La 83, la mesa del guía, la descartó el dueño el 24 dic 2026: el porqué, en [proxima-version.md](proxima-version.md).
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -61,8 +63,8 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 | Lote | Qué es | Ideas | Ojo |
 |---|---|---|---|
 | 10 | Lugares nuevos | 64 La isla del faro · 82 El faro late con cada bloque · 65 La cueva detrás de la cascada · 39 Un día en la playa · 70 La vista desde arriba · 56 La montaña siguiente | La 82 necesita el faro de la 64 |
-| 11 | La cámara y los paseos | 43 La maqueta que giras · 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
-| 15 | Gráficos y Resumen | 78 Los farolitos del lago · 79 El reloj del precio · 80 La luna del halving · 83 La mesa del guía | Antes de la 83, mirar si aún hace falta con el Resumen nuevo |
+| 11 | La cámara y los paseos | 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
+| 17 | La maqueta que giras | 43 La maqueta que giras | Era del 11; se apartó para avanzar en paralelo. Hay que construir la espalda de la montaña, sin cambiar su silueta desde la portada |
 
 **La orilla, región por región.** El lote 8 hizo el lago y sus cuentas; faltan cinco regiones. Son 36 lugares en
 seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí sí se nota una compra pequeña.
@@ -78,8 +80,9 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
 
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
-**con cuatro sesiones trabajando siempre** (lo pidió así ese día): en cuanto una entrega y solo espera su turno, se abre la siguiente. En marcha: 8, 10 y 11; el 9, el 12, el 13 y el 14 ya están en
-`main`, el 16 ya entregó y es el siguiente en entrar, y el 15 espera al 8. El 10 y el 15 partieron de la rama del 8: uno por su faro y el paseo del lago, el otro por lo que mudó a Gráficos. El 11 partió de la del 16, por el gato. **Entran en este orden: 16, 8, 15, 10 y 11.** Una sesión que solo espera su turno o un detalle del CI no cuenta entre las cuatro. Ya no queda ninguno por abrir. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
+**con cuatro sesiones trabajando siempre** (lo pidió así ese día). En marcha: 8, 10, 11 y 17; el 15 ya entregó y espera al 8, y el 9, el 12, el 13, el 14 y el 16 ya están en `main`. El 10 y el 15 partieron de la rama del 8: uno por su
+faro y el paseo del lago, el otro por lo que mudó a Gráficos. El 11 partió de la del 16, por el gato, y el 17 de la del 10, por los lugares que se ven desde atrás. **Entran en este orden: 8, 15, 10, 11 y 17.** Aparte, una sesión hace solo los bocetos de la 56, La montaña siguiente (rama `claude/bocetos-montana-siguiente`): cuando el dueño elija, se construye en un lote nuevo. Ya no queda ninguno por abrir. Lo que falle en el CI lo arregla la
+que organiza; lo que sea del código de un lote, la sesión de ese lote.
 
 | Lote | Rama | Campamentos | Con quién roza |
 |---|---|---|---|
@@ -87,6 +90,7 @@ Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la 
 | 10 | `claude/lote-10-lugares-nuevos` | 550 a 559 | 8: el faro (64 y 82) y la otra orilla (56) |
 | 11 | `claude/lote-11-camara-y-paseos` | 560 a 569 | 8 (el viaje de la cámara y el globo) y 16 (el gato) |
 | 15 | `claude/lote-15-graficos-y-resumen` | 590 a 599 | 8 (lo que muda a Gráficos y Resumen) y 9 (la luna) |
+| 17 | `claude/lote-17-la-maqueta` | 620 a 629 | 11 (la cámara, en `montar.js`) y 10 (lo que se ve desde atrás) |
 
 - **Las demás sesiones no abren otra.** Cada lote parte de la rama del 7, o de `main` si el 7 ya entró, y no toca la rama de otro.
 - **Para chocar poco**: lo nuevo va en archivos propios y en los compartidos (`montar.js`, `paisaje-3d.js`, `terreno.js`, `agua.js`, `styles.css`, `index.html`, `app.js`) queda solo la línea que lo llama.

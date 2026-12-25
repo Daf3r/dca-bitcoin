@@ -75,6 +75,7 @@
   {"nombre":"foto-lago-dia","an":1500,"al":768,"dia":{},"foto":{"t":6,"p":[-210,10,10],"o":[-10,16,-50],"fov":36,"horas":["dia"],"altitud":0.62,"reparto":{"sin":["tu"]}}},
   {"nombre":"foto-lago-tarde","an":1500,"al":768,"dia":{},"foto":{"t":6,"p":[-210,10,10],"o":[-10,16,-50],"fov":36,"horas":["tarde"],"altitud":0.62,"reparto":{"sin":["tu"]}}},
   {"nombre":"foto-lago-noche","an":1500,"al":768,"dia":{},"foto":{"t":6,"p":[-210,10,10],"o":[-10,16,-50],"fov":36,"horas":["noche"],"altitud":0.62,"reparto":{"sin":["tu"]}}},
+  {"nombre":"foto-farolitos-lago","an":1700,"al":720,"dia":{},"foto":{"t":6,"p":[-180,6,120],"o":[-358,24,-108],"fov":40,"horas":["noche"],"altitud":0.62,"reparto":{"sin":["tu"]}}},
   {"nombre": "foto-mas-bajo-dia", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "p": [31, 4.6, 112], "o": [36.5, 3.4, 95], "fov": 33, "horas": ["dia"], "altitud": 0.62, "reparto": {"sin": ["tu"]}}},
   {"nombre": "foto-mas-bajo-tarde", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "p": [31, 4.6, 112], "o": [36.5, 3.4, 95], "fov": 33, "horas": ["tarde"], "altitud": 0.62, "reparto": {"sin": ["tu"]}}},
   {"nombre": "foto-mas-bajo-noche", "an": 720, "al": 480, "dia": {}, "foto": {"t": 6, "p": [31, 4.6, 112], "o": [36.5, 3.4, 95], "fov": 33, "horas": ["noche"], "altitud": 0.62, "reparto": {"sin": ["tu"]}}},
