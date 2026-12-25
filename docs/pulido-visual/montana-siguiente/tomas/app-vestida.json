@@ -8,7 +8,7 @@
  },
  "relevo": {
   "osezna": "gemela",
-  "abuela": "costurera",
+  "abuela": "talladora",
   "panadera": "doctora",
   "globero": "carpintero",
   "maestra": "relojero",
@@ -19,7 +19,10 @@
   "/foto-ruta-dia-luz\\.webp": "foto-ruta-dia-luz.webp",
   "/foto-constancia-dia\\.webp": "foto-constancia-dia.webp",
   "/borde-(hojas|gotas|picado|luces)\\.webp": "borde-pinos.webp",
-  "/foto-minicab\\.webp": "minicab.webp"
+  "/foto-minicab\\.webp": "minicab.webp",
+  "/foto-ruta-noche\\.webp": "foto-ruta-noche.webp",
+  "/foto-ruta-noche-luz\\.webp": "foto-ruta-noche-luz.webp",
+  "/foto-constancia-noche\\.webp": "foto-constancia-noche.webp"
  },
- "css": "html[data-pestanas]:not([data-tv]) .pestanas{--isla:linear-gradient(#2a6350,#144538 46%,#0e382e)!important;border-color:#0e382e}html[data-adorno]{--borde:url(\"/borde-hojas.webp\");--borde-ancho:200px}body{background-color:#f3f3e6}"
+ "css": "html[data-pestanas]:not([data-tv]) .pestanas{--isla:linear-gradient(#2a6350,#144538 46%,#0e382e)!important;border-color:#0e382e}html[data-adorno]{--borde:url(\"/borde-hojas.webp\");--borde-ancho:200px}html[data-tema=claro] body{background-color:#f3f3e6}html[data-tema=oscuro] body{background-color:#0b231d}"
 }

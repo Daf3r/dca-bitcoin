@@ -1,5 +1,5 @@
 // Fotos del valle con otro vestido, para decidir: `node bocetos.mjs <estudio> <vestido> <lista.json> <carpeta>`.
-// `estudio`: postales (el valle), o retratos (un oso con fondo transparente). Con MIDE=1 dice también las llamadas de dibujo de cada foto. `vestido`: una entrada de vestidos.mjs.
+// `estudio`: postales (el valle), o retratos (un oso con fondo transparente). Con MIDE=1 dice también las llamadas de dibujo de cada foto; con DONDE=1, dónde está cada oso. `vestido`: una entrada de vestidos.mjs.
 // No toca la app ni valle3d/fuente: cambia el texto de los archivos al vuelo, mientras esbuild los empaqueta. Un cambio que no encuentra lo suyo falla.
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -34,7 +34,8 @@ const guion = (await readFile(join(valle, `${estudio}.mjs`), 'utf8'))
   .replace(/await build\(\{/, 'await build({ plugins: [globalThis.vestido],')
   .replace(/chromium\.launch\(\{/, "chromium.launch({ executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium',");
 const mide = process.env.MIDE ? guion.replace('window.toma = (', 'window.llamadas = () => v.info;\nwindow.toma = (').replace('else await guarda(nombre, url);', "else await guarda(nombre, url);\n    { const { calls, triangles } = await p.evaluate(() => window.llamadas()); console.log(nombre, calls, 'llamadas', Math.round(triangles / 1000), 'mil triángulos'); }") : guion;
+const donde = process.env.DONDE ? mide.replace('window.toma = (', "window.sitios = () => { const l = []; armado.e.traverse((o) => { if (o.isSkinnedMesh && o.visible && o.parent?.visible && !l.some((x) => x[0] === o.parent.id)) { const g = o.parent, p = new T.Vector3(); g.getWorldPosition(p); l.push([g.id, ...p.toArray(), g.rotation.y, g.scale.x * 100].map((v) => Math.round(v * 100) / 100)); } }); return l; }\nwindow.toma = (").replace('else await guarda(nombre, url);', "else await guarda(nombre, url);\n    console.log(nombre, JSON.stringify(await p.evaluate(() => window.sitios())));") : mide;
 const paso = join(valle, `.boceto-${process.pid}.mjs`);
-await writeFile(paso, mide);
+await writeFile(paso, donde);
 process.argv = [process.argv[0], paso, resolve(lista), resolve(carpeta)];
 try { await import(pathToFileURL(paso)); } finally { await rm(paso, { force: true }); }

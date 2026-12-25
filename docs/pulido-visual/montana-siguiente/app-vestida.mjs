@@ -45,6 +45,8 @@ try {
   await x.p.waitForFunction(() => document.documentElement.hasAttribute('data-tresd'), null, { timeout: +(process.env.ESPERA ?? 45000) });
   await x.p.evaluate(() => { for (const n of document.querySelectorAll('body *')) for (const h of n.childNodes) if (h.nodeType === 3 && /Daf3r/.test(h.data)) h.data = h.data.replace(/,? ?Daf3r/, n.closest('header, button, a') && !/Buen/.test(h.data) ? 'Ejemplo' : ''); });
   await x.p.waitForTimeout(2500);
+  // «TIRA=8»: la portada cada cinco segundos, para escoger un momento en que nadie le tape la cara a otro.
+  for (let i = 0; i < +(process.env.TIRA ?? 0); i++) { await x.p.waitForTimeout(5000); await x.p.screenshot({ path: join(carpeta, `tira-${i}.png`), timeout: 45000 }); }
   await x.p.screenshot({ path: join(carpeta, `app-${vestido}-${ancho}.png`), timeout: +(process.env.ESPERA ?? 45000) });
   for (const [i, y] of (process.env.BAJA ?? '').split(',').filter(Boolean).entries()) { await x.p.evaluate((n) => scrollTo(0, n), +y); await x.p.waitForTimeout(1200); await x.p.screenshot({ path: join(carpeta, `app-${vestido}-${ancho}-${i + 1}.png`), timeout: +(process.env.ESPERA ?? 45000) }); }
   console.log([...fotos].join(' '));

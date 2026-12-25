@@ -15,6 +15,7 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Bricolage,"Segoe UI",Arial,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:560;line-height:1.08;margin:0;text-wrap:balance}
 h1{font-size:clamp(34px,4.4vw,58px)}h2{font-size:clamp(29px,3.2vw,44px)}h3{font-size:clamp(20px,1.7vw,25px);line-height:1.2}
+a{color:var(--acc)}
 p{margin:0;max-width:68ch}b{font-weight:650}
 .w{width:min(1240px,100% - 32px);margin-inline:auto}
 section{padding:clamp(48px,6vw,92px) 0}
@@ -26,7 +27,10 @@ section>.w{display:grid;gap:28px}
 img{display:block;width:100%;height:auto}
 figure{margin:0;display:grid;gap:10px;align-content:start}figcaption{color:var(--mut);font-size:15px;max-width:75ch}
 .campo .rec{color:var(--acc)}.foto{position:relative;border-radius:22px;overflow:hidden;background:var(--line)}
-.dn{position:absolute;right:14px;bottom:14px}
+.dn{justify-self:start;order:3}
+.foto .ver{position:absolute;inset:0;width:100%;min-height:0;padding:0;border:0;border-radius:inherit;background:none;cursor:zoom-in}.foto .ver:focus-visible{outline-offset:-5px}
+h4{font-family:Fraunces,Georgia,serif;font-weight:560;font-size:19px;line-height:1.25;margin:0}
+video{display:block;width:100%;height:auto;background:var(--line)}
 button,.bt{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--ink)}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -70,7 +74,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:t
 .car>*{flex:0 0 min(100%,1000px);scroll-snap-align:start}
 .car.chico>*{flex-basis:min(82%,400px)}
 /* ositos */
-.osos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 16px}
+.osos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 16px}
 .oso{background:var(--card);border-radius:20px;padding:10px 16px 18px;display:grid;gap:4px;align-content:start;font-size:15px}
 .oso img{width:86%;margin-inline:auto}.oso h3{font-size:20px}.oso .et{color:var(--acc);font-weight:650}
 /* el recorrido */
@@ -101,7 +105,25 @@ pre.codigo{margin:0;overflow-x:auto;background:light-dark(#0b3a45,#0a2a33);color
 .peso b{font-variant-numeric:tabular-nums}
 .pasos{display:grid;gap:0;counter-reset:p;margin:0;padding:0;list-style:none}
 .pasos li{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:8px 28px;padding:18px 0;border-top:1px solid var(--line)}
+/* los valles, lado a lado */
+.lado{display:grid;gap:12px}.lado h3{margin-top:10px}.esde .foto{outline:3px solid var(--acc);outline-offset:3px}.esde figcaption b{color:var(--acc)}
+.bloques{display:grid;gap:40px;margin-top:14px}.bloque{display:grid;grid-template-columns:minmax(0,17fr) minmax(0,7fr);gap:20px 24px;border-top:1px solid var(--line);padding-top:26px}
+.pareja{display:grid;gap:14px;align-content:start}
+.cal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}.cal h4{padding-bottom:10px;border-bottom:2px solid var(--acc)}.cal ol{list-style:none;margin:0;padding:0}
+.cal li{padding:11px 0;border-bottom:1px solid var(--line);line-height:1.4;display:grid;gap:2px}.cal li span{color:var(--mut);font-size:14.5px}.cal .bandera{font-weight:650}
+.dosm{grid-template-columns:repeat(2,minmax(0,1fr))}.nota .meta{background:var(--bg)}
+/* los lotes en el tiempo */
+.linea{list-style:none;margin:0;padding:0;display:grid}
+.linea li{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:6px 28px;padding:16px 0 22px 30px;align-items:baseline}
+.linea li::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:3px;background:var(--line)}.linea li:first-child::before{top:24px}.linea li:last-child::before{bottom:calc(100% - 24px)}
+.linea li::after{content:"";position:absolute;left:-2px;top:19px;width:17px;height:17px;border-radius:50%;background:var(--campo2);border:3px solid var(--mut)}
+.linea .ya::after{background:#ff9228;border-color:var(--ink)}.linea .antes::after{background:var(--mut)}
+.linea .q{font-weight:650}.linea p{color:var(--mut)}.linea>li>b{white-space:nowrap;font:560 21px/1.2 Fraunces,Georgia,serif}
+/* foto en grande */
+#zoom{border:0;padding:0;margin:auto;width:min(1720px,96vw);max-width:none;max-height:none;background:none;color:#fff4dc;--ink:#fff4dc;--card:#0f5a63;--line:#2c7780}#zoom::backdrop{background:rgb(3 18 24 / .95)}
+#zoom[open]{display:grid;gap:12px}#zoom-caja{overflow:auto;display:grid;justify-items:center}#zoom-img{width:auto;max-width:100%;max-height:80vh;border-radius:16px}#zoom-pie{flex:1 1 240px;max-width:none}
 /* decisiones */
+#form{display:grid;gap:26px}.grupo>h3{margin-bottom:12px}.grupo>.mut{margin-bottom:14px}.ahora{border:2px solid var(--acc);border-radius:26px;padding:24px 28px 8px}
 fieldset{border:0;margin:0;padding:22px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:12px 32px}
 .ops{grid-template-columns:repeat(3,minmax(0,1fr))}.ops .op{height:100%}legend{float:left;padding:0}fieldset>div{display:grid;gap:10px}
 .op{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;min-height:48px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:400}
@@ -111,8 +133,8 @@ fieldset{border:0;margin:0;padding:22px 0;border-top:1px solid var(--line);displ
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips .op{padding:9px 16px;align-items:center}.chips input{margin:0}
 #texto{white-space:pre-wrap;font-size:15.5px;background:var(--card);border-radius:18px;padding:18px 20px;margin:0;font-family:inherit}
 footer{padding:26px 0 60px;color:var(--mut);font-size:15px}
-@media(max-width:1020px){.hero{grid-template-columns:minmax(0,1fr)}.hero>div:first-child{justify-items:start}.hero>div:first-child>*{width:100%}.hero .cielo{order:-1}.hero .cielo img{height:auto;aspect-ratio:5/3}.panel{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.res{grid-area:auto}.osos{grid-template-columns:repeat(3,minmax(0,1fr))}.metas,.relojes,.cuatro{grid-template-columns:repeat(2,minmax(0,1fr))}.cinco{grid-template-columns:repeat(3,minmax(0,1fr))}.numero{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.dos,.tres,.pantallas{grid-template-columns:minmax(0,1fr)}.pantallas .tel{width:min(100%,300px);margin-inline:auto}.cuatro,.cinco{gap:16px 12px}.cinco{grid-template-columns:repeat(2,minmax(0,1fr))}.mando{grid-template-columns:auto auto;justify-content:space-between}.mando input{grid-column:1/-1;grid-row:1}.osos{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.oso{padding:8px 12px 14px;font-size:14.5px}fieldset,.pasos li,.ops{grid-template-columns:minmax(0,1fr)}.osos .mut{display:none}.anos li{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.anos .l{grid-column:1/-1}.peso div{grid-template-columns:minmax(0,1fr) 40px}.peso div span:first-child{grid-column:1/-1;margin-bottom:-8px}.meta{padding:14px}.foto{border-radius:16px}.crece img{aspect-ratio:4/3;object-fit:cover;object-position:38% 50%}.ancha{overflow-x:auto}.ancha img{width:760px;max-width:none}.ban{height:12px}.ban::after{border-left-width:6px;border-block-width:3.5px}.seg{font-size:12.5px}
+@media(max-width:1020px){.hero{grid-template-columns:minmax(0,1fr)}.hero>div:first-child{justify-items:start}.hero>div:first-child>*{width:100%}.hero .cielo{order:-1}.hero .cielo img{height:auto;aspect-ratio:5/3}.panel{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.res{grid-area:auto}.osos{grid-template-columns:repeat(3,minmax(0,1fr))}.metas,.relojes,.cuatro{grid-template-columns:repeat(2,minmax(0,1fr))}.cinco{grid-template-columns:repeat(3,minmax(0,1fr))}.cal{grid-template-columns:repeat(2,minmax(0,1fr))}.bloque{grid-template-columns:minmax(0,1fr)}.pareja{grid-template-columns:repeat(2,minmax(0,1fr))}.numero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.cal{grid-template-columns:minmax(0,1fr)}.lado .cinco{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:8px 16px 10px;scrollbar-width:none}.lado .cinco>*{flex:0 0 44%;scroll-snap-align:center}.linea li{grid-template-columns:minmax(0,1fr) auto}.linea li>div{grid-column:1/-1;grid-row:2}.ahora{padding:18px 16px 2px}#zoom-img{max-width:none;height:62vh;max-height:none}#zoom-pie{flex-basis:100%}.dos,.tres,.pantallas{grid-template-columns:minmax(0,1fr)}.pantallas .tel{width:min(100%,300px);margin-inline:auto}.cuatro,.cinco{gap:16px 12px}.cinco{grid-template-columns:repeat(2,minmax(0,1fr))}.mando{grid-template-columns:auto auto;justify-content:space-between}.mando input{grid-column:1/-1;grid-row:1}.osos{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.oso{padding:8px 12px 14px;font-size:14.5px}fieldset,.pasos li,.ops{grid-template-columns:minmax(0,1fr)}.osos .mut{display:none}.anos li{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.anos .l{grid-column:1/-1}.peso div{grid-template-columns:minmax(0,1fr) 40px}.peso div span:first-child{grid-column:1/-1;margin-bottom:-8px}.meta{padding:14px}.foto{border-radius:16px}.crece img{aspect-ratio:4/3;object-fit:cover;object-position:38% 50%}.ancha{overflow-x:auto}.ancha img{width:760px;max-width:none}.ban{height:12px}.ban::after{border-left-width:6px;border-block-width:3.5px}.seg{font-size:12.5px}
 table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{font-size:15px}th,td{padding-right:8px}
 .stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-top:1px solid var(--line)}.stack th{display:block;border:0;padding:0 0 4px}.stack td{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;border:0;padding:3px 0;line-height:1.4}.stack td::before{content:attr(data-l);color:var(--mut);font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -127,13 +149,13 @@ table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{fo
     </div>
     <ol>
       <li><b>Primero crece el de hoy</b>Una montaña dura años. En dieciséis pasos, de aquí a la cumbre, siempre llega algo.</li>
-      <li><b>Después, otro valle con el mismo mapa</b>Otra montaña, otros tejados, vecinos nuevos y la anterior encendida enfrente.</li>
-      <li><b>Y alcanza para siempre</b>Diez montañas son un bitcoin; con 75 caben todos los que existirán. Ninguna se repite.</li>
+      <li><b>Después, otro valle con el mismo mapa</b>Otra montaña, otra plaza, otro transporte y vecinos nuevos. La anterior queda encendida enfrente.</li>
+      <li><b>Y la regla no cambia nunca</b>Diez montañas son un bitcoin; cien, diez. Cada una se tarda lo mismo que la anterior.</li>
     </ol>
   </div>
   <div class="cielo"><img class="dia" src="img/hero-dia.webp" width="2000" height="1200" alt="El valle nuevo de día: vecinos nuevos en la plaza, una montaña de dos picos detrás y, al otro lado del lago, la montaña de hoy con su camino encendido"><img class="noche" src="img/hero-noche.webp" width="2000" height="1200" alt="El valle nuevo de noche, con la montaña de hoy encendida al otro lado del lago"></div>
 </header>
-<nav aria-label="Secciones"><div class="w scroll"><a href="#recorrido">El recorrido</a><a href="#ritmo">El ritmo</a><a href="#crece">El pueblo crece</a><a href="#ositos">Los ositos</a><a href="#valle">El valle nuevo</a><a href="#montanas">A largo plazo</a><a href="#bitcoin">El bitcoin</a><a href="#app">La app</a><a href="#tiempo">Los años</a><a href="#hacerlo">Cómo se haría</a><a href="#decide">Lo que decides</a></div></nav>
+<nav aria-label="Secciones"><div class="w scroll"><a href="#recorrido">El recorrido</a><a href="#ritmo">El ritmo</a><a href="#crece">El pueblo crece</a><a href="#ositos">Los ositos</a><a href="#valle">El valle nuevo</a><a href="#valles">Cuatro valles</a><a href="#montanas">A largo plazo</a><a href="#bitcoin">El bitcoin</a><a href="#app">La app</a><a href="#tiempo">Los años</a><a href="#hacerlo">Los lotes</a><a href="#decide">Lo que decides</a></div></nav>
 <main>
 
 <section id="recorrido" class="claro"><div class="w">
@@ -168,7 +190,7 @@ table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{fo
       <div class="metas" id="metas" aria-live="polite"></div>
       <p id="resumen" class="lead"></p>
       <div><h3 style="margin-bottom:10px">Lo que verías cada año</h3>
-        <p class="mut" style="margin-bottom:12px">Además, cada año, con compras semanales grandes o pequeñas: 52 faroles, unas 26 paradas de la orilla y unas 4 obras en el pueblo.</p>
+        <p class="mut" style="margin-bottom:12px">Además, cada año, con compras semanales grandes o pequeñas: 52 faroles, unas 26 paradas de la orilla y unas 4 obras en el pueblo. Los nombres del segundo valle salen de <a href="#calendario">su calendario</a>.</p>
         <ul class="anos" id="anos"></ul></div>
     </div>
     <div><h3 style="margin-bottom:8px">Cuánto tarda cada tramo, en millones</h3><table class="num" id="tabla"></table></div>
@@ -185,12 +207,15 @@ table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{fo
   <h2>Dieciséis pasos hasta la cumbre, y cada uno deja algo</h2>
   <p class="lead">Son las etapas que la app ya celebra. Primero se levanta la casa; al cruzar la etapa, el vecino baja del tren con su maleta. No se quita ni se mueve nada de lo que ya hay.</p>
   <div class="dos">
+    <figure><div class="foto"><video src="img/clip-vecina.mp4" poster="img/clip-vecina.webp" width="960" height="540" controls muted playsinline loop preload="none" aria-label="Clip de ocho segundos: la heladera cruza la plaza con su maleta, se hace de noche, se enciende su puesto y saluda"></video></div><figcaption><b>Así llega cada quien.</b> Baja del tren con su maleta, cruza la plaza y su casa ya está encendida. Clip de 8 segundos, sin sonido.</figcaption></figure>
     <figure><div class="foto" data-foto="portada"><img src="img/portada-dia.webp" width="1600" height="900" loading="lazy" alt="La portada con el pueblo lleno, de día"></div><figcaption>La portada con todo construido: dos filas más de casas detrás de la plaza, la costura morada y la antena de la radio.</figcaption></figure>
     <div class="nota">
       <h3>Si el saldo baja</h3>
       <p>Lo que llegó <b>se queda</b>. Cuenta la primera vez que se cruzó cada etapa, y esa fecha ya la sabe la app. Un gasto o una venta no le tira la casa a nadie: solo «Tú» queda más abajo en el camino.</p>
       <p>Si se <b>anula</b> una compra mal anotada, es como si nunca hubiera pasado, y lo que llegó con ella se va.</p>
-      <h3 style="margin-top:8px">Lo que ya pasaste</h3>
+    </div>
+    <div class="nota">
+      <h3>Lo que ya pasaste</h3>
       <p>El día que esto salga, los vecinos de las etapas ya cruzadas no aparecen todos de golpe: llega <b>uno por semana</b>. Todo sale de las compras y del calendario; no se guarda nada nuevo.</p>
     </div>
   </div>
@@ -200,8 +225,8 @@ table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{fo
 </div></section>
 
 <section id="ositos"><div class="w">
-  <h2>Catorce ositos nuevos, cada uno con su oficio</h2>
-  <p class="lead">Todos blancos, con un solo sombrero y la ropa de lo que hacen. Cambian la edad, el tamaño y el cuerpo, para que se distingan de lejos.</p>
+  <h2>Once ositos nuevos para el pueblo de hoy</h2>
+  <p class="lead">Todos blancos, con un solo sombrero y la ropa de lo que hacen. Cambian la edad, el tamaño y el cuerpo, para que se distingan de lejos. Los ocho de los valles que siguen están <a href="#valles">más abajo</a>, cada uno haciendo lo suyo.</p>
   <div class="osos" id="osos"></div>
   <div style="display:grid;gap:14px"><h3>El mismo oficio, otra persona</h3>
     <p>Todo pueblo necesita quien cure. Estos cuatro médicos salen de la misma receta: el oficio pone la ropa; el cuerpo, la edad, los colores y un detalle hacen que cada uno sea alguien. Cada uno es un renglón, y por eso el valle 30 también tendrá gente propia.</p>
@@ -211,7 +236,7 @@ table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{fo
   <div class="tres">
     <div class="nota"><h3>Los que viajan</h3><p>«Tú», los tres de la cumbre y tu compañero. También el cartero, que lleva cartas entre un valle y el otro.</p></div>
     <div class="nota"><h3>Los que se quedan</h3><p>La panadera, la abuela, el pescador, la maestra, el músico y los oseznos. Es su pueblo, y ahí los encuentras cuando vas de visita.</p></div>
-    <div class="nota"><h3>Los que son nuevos</h3><p>En el valle nuevo cada vecino toma el papel de uno de los de antes: mismo sitio y mismos gestos, otra persona. Así las fiestas y escenas que ya existen siguen sirviendo. En estos bocetos varios se repiten de un valle a otro; al hacerlo, cada valle lleva los suyos.</p></div>
+    <div class="nota"><h3>Los que son nuevos</h3><p>En el valle nuevo cada vecino toma el papel de uno de los de antes: mismo sitio y mismos gestos, otra persona. Así las fiestas y escenas que ya existen siguen sirviendo. En estos bocetos varios se repiten de un valle a otro para llenar la foto; al hacerlo, cada valle lleva los suyos.</p></div>
   </div>
 </div></section>
 
@@ -222,7 +247,7 @@ table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{fo
   <div style="display:grid;gap:14px"><h3>Camino 1. El mismo mapa con otra cara <span class="rec">· el que propongo</span></h3>
   <p>Cambian la forma de la montaña, la roca, los tejados, el bosque y los vecinos. La montaña que ya subiste queda enfrente, con todas sus luces.</p>
   <figure><div class="foto" data-foto="pinar"><img src="img/pinar-dia.webp" width="1600" height="900" loading="lazy" alt="Camino 1: el valle de los pinares, de día"></div></figure></div>
-  <p><b>El primer día</b> casi no hay pueblo: la plaza, la iglesia, tres tiendas y una casa a medio levantar. Las demás se levantan con tus paradas. Se ve en la barra del principio, de 10 a 15 millones.</p>
+  <p><b>El primer día</b> casi no hay pueblo: la plaza, el salón de troncos, tres tiendas y una casa a medio levantar. Lo demás llega en veinte pasos. Se ve en la barra del principio, de 10 a 15 millones.</p>
   <div style="display:grid;gap:14px"><h3>Se ve venir años antes</h3>
   <p>Desde la cumbre ya se ve la otra orilla. Con cada etapa se le suma algo: una luz, el muelle, el primer techo verde. El día que sale el tren, ese pueblo ya lo conoces.</p>
   <div class="dos"><figure><div class="foto"><img src="img/enfrente-3.webp" width="1400" height="612" loading="lazy" alt="La otra orilla con tres faroles y tres casas"></div><figcaption>Con 5 millones: faroles y tres casas.</figcaption></figure><figure><div class="foto"><img src="img/enfrente-6.webp" width="1400" height="612" loading="lazy" alt="La otra orilla con más faroles y seis casas junto al apeadero"></div><figcaption>Cerca de los 10: seis casas junto al apeadero. La montaña de enfrente es la que ya está en la app; tomaría la forma de los pinares.</figcaption></figure></div></div>
@@ -238,26 +263,35 @@ table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{fo
     <tbody>
     <tr><th>El tren</th><td>Te lleva al llegar a la cumbre, y vuelves cuando quieras</td><td>Cruza todos los días; no hay despedida</td><td>Igual que en el 1</td></tr>
     <tr><th>Se conserva</th><td>Caminos, fiestas, cámaras, animales y la orilla</td><td>Todo, sin tocar nada</td><td>Los ositos y las piezas sueltas</td></tr>
-    <tr><th>Cuesta</th><td>Tres lotes la primera vez; después, medio lote por valle</td><td>Dos lotes</td><td>Dos lotes o más por cada valle</td></tr>
+    <tr><th>Cuesta</th><td>Cuatro lotes el primero; después, medio por cada valle hecho a mano y ninguno por los de receta</td><td>Dos lotes</td><td>Dos lotes o más por cada valle</td></tr>
     <tr><th>Se rompe</th><td>Lo que supone una sola montaña: la película, la tele, el Anuario y el dibujo de respaldo</td><td>«Tú» se ve diminuto allá lejos, y una tercera montaña ya no cabe</td><td>Las ochenta escenas del pueblo hay que rehacerlas en cada mapa</td></tr>
     </tbody>
   </table>
 
-  <div><div class="fila" style="justify-content:space-between;margin-bottom:12px"><h3>El viaje, en doce segundos</h3><div class="fila"><button type="button" data-car="viaje" data-d="-1">Anterior</button><button type="button" data-car="viaje" data-d="1">Siguiente</button></div></div>
-  <div class="car" id="viaje" tabindex="0" aria-label="El viaje en tren"></div>
-  <p class="mut" style="margin-top:12px">Se ve una sola vez, a la mañana siguiente de llegar, y se salta con un toque. Para volver al valle anterior, el «Tren» del recorrido.</p></div>
+  <div style="display:grid;gap:14px"><h3>El viaje, en doce segundos</h3>
+  <figure class="cine"><div class="foto"><video src="img/clip-viaje.mp4" poster="img/clip-viaje.webp" width="960" height="540" controls muted playsinline loop preload="none" aria-label="Clip de doce segundos: el guía señala la montaña que sigue, llega el tren, cruza el puente y los recibe el pueblo nuevo"></video></div></figure>
+  <div class="cuatro" id="viaje"></div>
+  <p class="mut">Se ve una sola vez, a la mañana siguiente de llegar, y se salta con un toque. Para volver al valle anterior, el «Tren» del recorrido.</p></div>
+</div></section>
 
-  <div><h3 style="margin-bottom:12px">Otras caras, con el mismo mapa</h3>
-  <p style="margin-bottom:16px">Cada una sale de una lista de colores y un trazo nuevo para la montaña. La nevada la guardaría para la última: la de un bitcoin.</p>
-  <div class="tres" id="caras"></div></div>
-  <div><h3 style="margin-bottom:6px">Lo que trae cada valle</h3>
-  <p style="margin-bottom:12px">Nada de esta tabla existe hoy en la app. Lo del valle donde vives se ve cada día; lo de los anteriores sigue allí, para cuando vuelvas de visita.</p>
+<section id="valles"><div class="w">
+  <h2>Cada valle se reconoce de un vistazo</h2>
+  <p class="lead">Cambiar los colores no alcanza. Cada uno lleva tres cosas que no tiene nadie más: lo que hay en la plaza, lo que se ve en la montaña y en qué se mueve la gente. Aquí, al lado de las de hoy.</p>
+  <div class="lado" id="lado"></div>
+  <p class="mut">El tren sigue en todos: es el que lleva de un valle al otro. Toca cualquier foto para verla en grande.</p>
+  <div class="bloques" id="caras"></div>
+  <div id="calendario" style="display:grid;gap:14px;scroll-margin-top:76px"><h3>El segundo valle entero: veinte pasos, de 10 a 20 millones</h3>
+  <p>Uno cada medio millón. <span id="cada"></span> Se alternan para que nunca lleguen dos casas seguidas sin nada vivo en medio.</p>
+  <div class="cal" id="cal"></div>
+  <p class="mut">Los veinte espacios se escriben una sola vez y sirven para todos los valles: cada uno pone sus nombres. Los vecinos sin foto salen de la receta de ositos y hacen los gestos que ya existen.</p></div>
+  <div><h3 style="margin-bottom:6px">Lo demás que trae cada uno</h3>
+  <p style="margin-bottom:12px">Nada de esta tabla existe hoy en la app, y nada es obligatorio: es lo primero que se quita si un valle sale caro.</p>
   <table class="stack" id="catalogo"></table></div>
 </div></section>
 
 <section id="montanas" class="campo"><div class="w">
-  <h2>Diez montañas hasta un bitcoin, y 75 para siempre</h2>
-  <p class="lead">Una sola montaña de 10 a 100 millones puede durar décadas. En vez de montañas cada vez más largas, diez iguales: cada una son 10 millones, con una bandera cada 2.5. La misma regla sigue después: nunca habrá más de 21 millones de bitcoins, y todos caben en 75 montañas.</p>
+  <h2>Siempre 10 millones: después del bitcoin, también</h2>
+  <p class="lead">Una sola montaña de 10 a 100 millones puede durar décadas. En vez de montañas cada vez más largas, diez iguales: cada una son 10 millones, con una bandera cada 2.5. Y ahí no se acaba: la 11 empieza en un bitcoin y vale lo mismo.</p>
   <figure><div class="foto ancha" data-foto="cordillera"><img src="img/cordillera-amanecer.webp" width="2000" height="760" loading="lazy" alt="Diez montañas distintas en fila sobre el lago; la primera con todo su camino encendido, la segunda a medias y las demás apagadas"></div><figcaption>La cordillera vista desde el lago. La primera ya está encendida, la segunda va a medias y ocho esperan. La última, nevada, es la de un bitcoin. En el teléfono, desliza la imagen.</figcaption></figure>
   <div><h3 style="margin-bottom:6px">Las tres formas, con los números que pusiste arriba</h3><p class="mut" id="graf-nota" style="margin-bottom:20px"></p><div class="graf" id="graf"></div></div>
   <div class="tres">
@@ -265,21 +299,24 @@ table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{fo
     <div class="nota"><h3>¿Y refugios en vez de banderas?</h3><p>Se podría dejar una sola montaña de 10 a 100 y poner refugios en medio, sin tocar la regla. Lo descarto: el camino seguiría igual de largo y la cumbre, a la misma distancia.</p></div>
     <div class="nota"><h3>Lo que esto reabre</h3><p>La regla «un campamento es una potencia de 10». La montaña de hoy no cambia: conserva sus banderas de 100 mil, 1 millón y 10 millones.</p></div>
   </div>
+  <div class="nota" style="gap:18px"><h3>La montaña 11 se tarda lo mismo que la 10</h3>
+    <p>La versión anterior de esta página proponía que, al pasar el bitcoin, cada montaña valiera un bitcoin entero. Era un error: la 11 se tardaría diez veces más. <b>La regla queda en una sola: cada montaña son 10 millones, siempre.</b> Diez montañas forman una cordillera, y cada cordillera es un bitcoin.</p>
+    <div class="metas dosm" id="once"></div></div>
   <div class="dos" style="align-items:start">
-    <div><h3 style="margin-bottom:10px">El mapa completo</h3>
-    <table><thead><tr><th>Saldo</th><th>Cada montaña</th><th>Son las</th></tr></thead><tbody>
-    <tr><th>Hasta 10 millones</th><td>La de hoy</td><td>1</td></tr>
-    <tr><th>Hasta 1 bitcoin</th><td>10 millones</td><td>2 a 10</td></tr>
-    <tr><th>Hasta 10 bitcoins</th><td>1 bitcoin</td><td>11 a 19</td></tr>
-    <tr><th>Hasta 100 bitcoins</th><td>10 bitcoins</td><td>20 a 28</td></tr>
-    <tr><th>Hasta 1,000 bitcoins</th><td>100 bitcoins</td><td>29 a 37</td></tr>
-    <tr><th>Todos los que existirán</th><td>Diez veces más, cada nueve</td><td>38 a 75</td></tr>
-    </tbody></table></div>
-    <div class="nota"><h3>Cinco a mano; las demás, de una receta</h3><p>La de hoy, los pinares, la piedra negra, la costa y la nevada se hacen a mano, con calma: cada una se termina cuando falte más o menos un año para llegar.</p><p>De las demás solo hace falta su <b>número</b>. De ahí salen la forma, la roca, el prado, el bosque y los tejados. La misma combinación tardaría 2,520 montañas en volver, así que en 75 no se repite ninguna.</p></div>
+    <div><h3 style="margin-bottom:10px">Con uno, diez, cien y mil bitcoins</h3>
+    <table class="num"><thead><tr><th>Saldo</th><th>Montañas</th><th>Cordilleras</th><th>A mano</th><th>De receta</th></tr></thead><tbody>
+    <tr><th>1 bitcoin</th><td>10</td><td>1</td><td>5</td><td>5</td></tr>
+    <tr><th>10 bitcoins</th><td>100</td><td>10</td><td>5</td><td>95</td></tr>
+    <tr><th>100 bitcoins</th><td>1,000</td><td>100</td><td>5</td><td>995</td></tr>
+    <tr><th>1,000 bitcoins</th><td>10,000</td><td>1,000</td><td>5</td><td>9,995</td></tr>
+    </tbody></table>
+    <p class="mut" style="margin-top:12px">A mano: la de hoy, los pinares, la piedra negra, la costa y la nevada. Después del bitcoin ninguna obliga a trabajar.</p></div>
+    <div style="display:grid;gap:22px"><div class="nota"><h3>¿Y no se repiten?</h3><p>De cada una solo hace falta su <b>número</b>. De ahí salen la forma, la roca, el prado, el bosque, los tejados y cuáles de las piezas ya hechas lleva: la plaza, lo de la montaña y el transporte. La misma combinación tarda <b>2,520 montañas</b> en volver: 252 bitcoins.</p></div>
+    <div class="nota"><h3>¿Y si alguien va rapidísimo?</h3><p>Si una montaña se subió en menos de seis meses, la siguiente llega hasta el próximo múltiplo diez veces mayor. Sale de las fechas de las compras; no se guarda nada. Con un ritmo normal no pasa nunca.</p></div></div>
   </div>
-  <div style="display:grid;gap:14px"><h3>Ocho que nadie dibujó</h3><p>Salieron de su número, con todo el valle puesto. Antes de llegar a una se mira en imagen, como todo lo demás.</p><div class="cuatro" id="recetas"></div></div>
-  <div class="numero"><div style="display:grid;gap:14px"><h3>Prueba un número, del 2 al 75</h3><div class="fila"><button type="button" id="num-a" aria-label="Montaña anterior">−</button><input id="num" inputmode="numeric" autocomplete="off" value="12" aria-label="Número de montaña, de 2 a 75"><button type="button" id="num-d" aria-label="Montaña siguiente">+</button></div><p id="num-t" aria-live="polite"></p></div><svg id="num-svg" viewBox="250 20 1750 860" role="img" aria-label="Silueta de la montaña"></svg></div>
-  <div style="display:grid;gap:14px"><h3>Cada montaña terminada, en el estante de tu casa</h3><p>El valle que se termina no desaparece: queda en una bola de vidrio. Se gira con el dedo y, desde ahí, el tren te lleva de visita.</p><div class="cinco" id="bolas"></div></div>
+  <div style="display:grid;gap:14px"><h3>Ocho que nadie dibujó</h3><p>Salieron de su número, con todo el valle puesto y sus tres cosas mezcladas. Antes de llegar a una se mira en imagen, como todo lo demás.</p><div class="cuatro" id="recetas"></div></div>
+  <div class="numero"><div style="display:grid;gap:14px"><h3>Prueba un número, del 2 al 2,520</h3><div class="fila"><button type="button" id="num-a" aria-label="Montaña anterior">−</button><input id="num" inputmode="numeric" autocomplete="off" value="12" aria-label="Número de montaña, de 2 a 2,520"><button type="button" id="num-d" aria-label="Montaña siguiente">+</button></div><p id="num-t" aria-live="polite"></p></div><svg id="num-svg" viewBox="250 20 1750 860" role="img" aria-label="Silueta de la montaña"></svg></div>
+  <div style="display:grid;gap:14px"><h3>Cada montaña terminada, en el estante de tu casa</h3><p>El valle que se termina no desaparece: queda en una bola de vidrio. Con diez se cierra una cordillera, que se guarda como una sola lámina, para que el estante no se llene. Se gira con el dedo y, desde ahí, el tren te lleva de visita.</p><div class="cinco" id="bolas"></div></div>
 </div></section>
 
 <section id="bitcoin"><div class="w">
@@ -292,8 +329,11 @@ table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{fo
 <section id="app" class="claro"><div class="w">
   <h2>La app se viste del valle donde vives</h2>
   <p class="lead">Es la app de verdad con un libro de prueba en 14 millones. Nada cambió de sitio: cambian la escena, las fotos de las tarjetas, la tira que las adorna y el tono del menú.</p>
-  <div class="pantallas"><div style="display:grid;gap:22px"><figure><div class="marco"><img src="img/app-1.webp" width="1920" height="1080" loading="lazy" alt="El Resumen a 1920 con el valle de los pinares: saldo de prueba, banderas de 12.5, 15 y 20 millones y vecinos nuevos en la plaza"></div></figure><figure><div class="marco"><img src="img/app-2.webp" width="1920" height="1080" loading="lazy" alt="Las tarjetas del Resumen con ramas de pino en el borde y fotos del valle nuevo"></div><figcaption>En el monitor. Los números son de prueba.</figcaption></figure></div>
-  <div style="display:grid;gap:22px" class="tel"><figure><div class="marco"><img src="img/app-3.webp" width="780" height="1688" loading="lazy" alt="El mismo Resumen en el teléfono"></div></figure><figure><div class="marco"><img src="img/app-4.webp" width="780" height="1688" loading="lazy" alt="La tarjeta de la próxima parada en el teléfono, con la foto del valle nuevo"></div><figcaption>En el teléfono.</figcaption></figure></div></div>
+  <div class="dos"><figure><div class="foto marco"><img src="img/app-1.webp" width="1920" height="1080" loading="lazy" alt="El Resumen a 1920, en claro, con el valle de los pinares y un saldo de prueba"></div><figcaption>En el monitor, en claro.</figcaption></figure>
+  <figure><div class="foto marco"><img src="img/app-1o.webp" width="1920" height="1080" loading="lazy" alt="El mismo Resumen en oscuro, de noche"></div><figcaption>Y en oscuro, de noche.</figcaption></figure>
+  <figure><div class="foto marco"><img src="img/app-2.webp" width="1920" height="1080" loading="lazy" alt="Las tarjetas del Resumen en claro, con ramas de pino en el borde"></div><figcaption>Las tarjetas, con su rama de pino y las fotos del valle.</figcaption></figure>
+  <figure><div class="foto marco"><img src="img/app-2o.webp" width="1920" height="1080" loading="lazy" alt="Las mismas tarjetas en oscuro"></div><figcaption>Las mismas, en oscuro.</figcaption></figure></div>
+  <div class="cuatro"><figure><div class="foto marco"><img src="img/app-3.webp" width="780" height="1688" loading="lazy" alt="La portada en el teléfono, en claro"></div><figcaption>En el teléfono.</figcaption></figure><figure><div class="foto marco"><img src="img/app-4.webp" width="780" height="1688" loading="lazy" alt="Las tarjetas en el teléfono, en claro"></div><figcaption>Sus tarjetas.</figcaption></figure><figure><div class="foto marco"><img src="img/app-3o.webp" width="780" height="1688" loading="lazy" alt="La portada en el teléfono, en oscuro"></div><figcaption>En oscuro.</figcaption></figure><figure><div class="foto marco"><img src="img/app-4o.webp" width="780" height="1688" loading="lazy" alt="Las tarjetas en el teléfono, en oscuro"></div><figcaption>Y sus tarjetas.</figcaption></figure></div>
   <table class="stack"><thead><tr><th></th><th>Cambia con el valle</th><th>No cambia nunca</th></tr></thead><tbody>
   <tr><th>Resumen y menú</th><td>La escena, las fotos de las tarjetas y el tono oscuro del menú</td><td>Dónde está cada cosa, el tamaño de las cifras y el contraste</td></tr>
   <tr><th>Adornos</th><td>La tira de las tarjetas: pino, café, conchas o hielo. En Navidad y otras fechas manda la de la fecha</td><td>El naranja, solo para anotar y para lo tuyo</td></tr>
@@ -313,45 +353,60 @@ table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{fo
 </div></section>
 
 <section id="hacerlo" class="claro"><div class="w">
-  <h2>Se hace en cuatro lotes, y solo el primero corre prisa</h2>
-  <ol class="pasos">
-    <li><h3>1. El pueblo crece</h3><p>Los dieciséis pasos, las obras cada seis paradas, once vecinos con sus casas y el árbol de los años. Se disfruta desde el primer mes, y todo sirve para los valles que vengan.</p></li>
-    <li><h3>2. La cumbre espera</h3><p>Al llegar, la montaña ya no se rehace de golpe; y entra la regla de una montaña cada 10 millones. Toca los doce archivos que hoy preguntan cuál es la cima, y la cuenta de las etapas, que también está en el servidor. La otra orilla empieza a poblarse. Tiene que estar antes de cruzar los 10 millones.</p></li>
-    <li><h3>3. El segundo valle</h3><p>El archivo de datos de los valles, la receta, la montaña anterior enfrente, el pueblo que empieza casi vacío, la visita al valle de antes y el estante.</p></li>
-    <li><h3>4. El viaje</h3><p>El tren y la llegada, la app vestida de cada valle, y poner al día la película, la tele, el Anuario y el dibujo de respaldo. La noche del primer bitcoin se hace después, cuando falten un par de montañas.</p></li>
-  </ol>
+  <h2>Un lote ahora. Lo demás, cuando se acerque su montaña</h2>
+  <p class="lead">Es verdad que serían muchos: los nueve valles completos y a mano son unos trece lotes. Así quedan en seis y medio hasta un bitcoin, repartidos en todos los años que falten, y solo el primero corre prisa. Las fechas salen del ritmo que pusiste <a href="#ritmo">arriba</a>.</p>
+  <ol class="linea" id="linea"></ol>
+  <details><summary>Qué lleva cada lote</summary><ol class="pasos">
+    <li><h3>1. El pueblo crece</h3><p>Los dieciséis pasos, las obras cada seis paradas, once vecinos con sus casas y el árbol de los años. Todo sirve para los valles que vengan.</p></li>
+    <li><h3>2. La cumbre espera</h3><p>Al llegar, la montaña ya no se rehace de golpe, y entra la regla de 10 millones. Toca los doce archivos que hoy preguntan cuál es la cima, y la cuenta de las etapas, que también está en el servidor.</p></li>
+    <li><h3>3. El segundo valle</h3><p>El archivo de datos, la receta, los veinte espacios del calendario, la montaña anterior enfrente, la visita al valle de antes y el estante.</p></li>
+    <li><h3>4. El viaje</h3><p>El tren y la llegada, la app vestida de cada valle, y poner al día la película, la tele, el Anuario y el dibujo de respaldo.</p></li>
+    <li><h3>5. El calendario de los pinares</h3><p>Sus dos vecinos con gesto, los demás de receta, el quetzal, la zorra, la vagoneta que baja y la búsqueda de la piña dorada.</p></li>
+    <li><h3>La nevada</h3><p>Lleva además la noche del primer bitcoin.</p></li></ol></details>
+  <div class="nota" style="gap:16px"><h3>Un valle completo ya no es medio lote: es uno entero</h3>
+    <p>Con sus tres cosas, dos vecinos que hacen algo propio, animal y fiesta, no cabe en medio. Lo caro es el movimiento, no los colores. Por eso propongo hacer completos solo los pinares y, para los otros tres, la versión económica: de lejos se ve igual de distinta.</p>
+    <table class="stack"><thead><tr><th></th><th>Completo</th><th>Económico</th><th>De receta</th></tr></thead><tbody>
+    <tr><th>Cuánto cuesta</th><td><b>1 lote</b></td><td><b>Medio lote</b></td><td><b>Ningún lote</b></td></tr>
+    <tr><th>Sus tres cosas</th><td>Propias, y se mueven</td><td>Propias, quietas</td><td>Mezcladas de las ya hechas, con sus colores</td></tr>
+    <tr><th>Vecinos con gesto</th><td>Dos, con gesto nuevo</td><td>Dos; uno usa un gesto que ya existe</td><td>Los de la receta, con gestos de hoy</td></tr>
+    <tr><th>Animal y fiesta</th><td>Nuevos</td><td>De hoy, vestidos de ese valle</td><td>De hoy</td></tr>
+    <tr><th>Cuáles</th><td>Los pinares</td><td>La piedra negra, la costa y la nevada</td><td>De la quinta a la novena y todas las siguientes</td></tr></tbody></table></div>
   <div class="dos">
-    <div style="display:grid;gap:14px;align-content:start"><h3>Sumar un valle es sumar unos renglones</h3><pre class="codigo" tabindex="0"><i>// valles.js</i>
+    <div style="display:grid;gap:14px;align-content:start"><h3>Lo que se escribe para un valle nuevo</h3><pre class="codigo" tabindex="0"><i>// valles.js</i>
 { nombre: 'Los pinares', forma: 'dos picos',
   roca: 'granito', prado: 'fresco',
   bosque: 'pinos y otoño', tejas: '#2f7f78',
   menu: '#144538', tira: 'pino',
-  vecinos: { panadera: 'medicoPinar',
-             musico: 'guardabosques' },
-  animal: 'quetzal', comida: 'marquesote' }
+  plaza: 'salonTroncos', montana: 'pinoAbuelo',
+  camino: 'vagoneta',
+  vecinos: ['guardabosques', 'talladora',
+            'medicoPinar'],
+  animal: 'quetzal', fiesta: 'pinaDorada' }
 
 <i>// vecinos.js</i>
 medicoPinar: { oficio: 'medico', cuerpo: 'grande',
   uniforme: '#b5482f', maletin: '#3f6b4c',
-  detalle: ['bigote', 'bufanda'] }</pre></div>
+  detalle: ['bigote', 'bufanda'] }</pre><p class="mut">Los veinte pasos, el viaje, las tarjetas y el estante leen estos renglones: no se vuelven a escribir. Si falta una pieza, la pone la receta.</p></div>
     <div style="display:grid;gap:14px;align-content:start"><h3>Lo que cuesta cada pieza</h3><p class="mut">Contado en estos bocetos.</p><table><tbody>
-    <tr><th>Montaña de receta</th><td>Nada que escribir: su número y una mirada</td></tr>
-    <tr><th>Montaña a mano</th><td>De 6 a 10 renglones, más su tira y tres fotos para las tarjetas</td></tr>
-    <tr><th>Vecino de receta</th><td>Un renglón</td></tr>
-    <tr><th>Vecino con oficio nuevo</th><td>Unos 20 renglones, y revisarlo por seis lados</td></tr>
-    <tr><th>Casa o negocio</th><td>Unos 20 renglones</td></tr>
-    <tr><th>Animal, fiesta o juego</th><td>Lo más caro: lleva movimiento. Uno o dos por valle</td></tr></tbody></table></div>
+    <tr><th>Montaña de receta</th><td>Nada: su número y una mirada</td></tr>
+    <tr><th>Colores y forma a mano</th><td>De 10 a 12 renglones</td></tr>
+    <tr><th>Edificio de la plaza</th><td>Unos 47</td></tr>
+    <tr><th>Lo de la montaña</th><td>Unos 20</td></tr>
+    <tr><th>Transporte</th><td>Unos 21, quieto</td></tr>
+    <tr><th>Vecino de receta</th><td>De 1 a 3</td></tr>
+    <tr><th>Vecino con gesto y su objeto</th><td>Unos 31, y revisarlo por seis lados</td></tr>
+    <tr><th>Animal, fiesta o juego</th><td>Lo más caro: lleva movimiento</td></tr></tbody></table></div>
   </div>
   <div class="dos">
     <div style="display:grid;gap:16px;align-content:start"><h3>Lo que pesa, medido</h3>
       <p class="mut">Llamadas de dibujo en estas fotos de prueba. La raya es el tope de la app: 320.</p>
       <div class="peso" id="peso"></div>
-      <p class="mut" style="font-size:15px">Medido aquí, sin tarjeta gráfica. En tu PC y en el teléfono hay que volver a medirlo en el lote 1.</p></div>
+      <p class="mut" style="font-size:15px">Medido aquí, sin tarjeta gráfica. En la PC y en el teléfono hay que volver a medirlo en el lote 1.</p></div>
     <div class="nota"><h3>Cómo sigue ligero</h3>
       <ul>
         <li>Todas las casas nuevas van en <b>una sola pieza</b>. Sueltas se pasaban del tope; juntas pesan lo mismo que una.</li>
         <li>Cada osito son unas 4 llamadas. Con los once a la vez cabe en el tope; en la app saldrían por turnos, para dejar sitio a las fiestas.</li>
-        <li>Nunca hay dos valles vivos. El anterior, visto enfrente, es una montaña sencilla: suma 7 llamadas.</li>
+        <li>Nunca hay dos valles vivos. El anterior, visto enfrente, es una montaña sencilla: suma 7 llamadas. Las tres cosas propias suman 10.</li>
         <li>Las 731 fotos del valle de hoy no se rehacen. Quedan como recuerdo del primero; de cada valle nuevo se toman solo las de la portada y las tarjetas.</li>
         <li>Lo que enseñó la prueba: en el monitor, la montaña anterior queda detrás del saldo. Al hacerlo se corre a un lado o se aclara, y en la tele no se pone ahí.</li>
       </ul></div>
@@ -360,7 +415,7 @@ medicoPinar: { oficio: 'medico', cuerpo: 'grande',
 
 <section id="decide"><div class="w">
   <h2>Lo que decides</h2>
-  <div class="fila"><p class="lead">Marca lo que te guste, copia el texto y pégalo en la conversación. Dos propuestas cambian respecto al diseño del campamento 555: allí se mudaba todo el pueblo y la montaña llevaba banderas en 25 y 50 millones.</p><button type="button" id="todo" style="margin-left:auto">Marcar todo lo que propongo</button></div>
+  <div class="fila"><p class="lead">Para empezar hacen falta tres respuestas. Lo demás puede quedar en blanco. Al terminar, copia el texto y pégalo en la conversación.</p><button type="button" id="todo" style="margin-left:auto">Marcar todo lo que propongo</button></div>
   <form id="form"></form>
   <label for="nota">Algo más<textarea id="nota" rows="3" style="font-size:16px"></textarea></label>
   <pre id="texto"></pre>
@@ -368,6 +423,7 @@ medicoPinar: { oficio: 'medico', cuerpo: 'grande',
 </div></section>
 </main>
 <footer><div class="w">Bocetos del 24 de diciembre de 2026, hechos con los modelos del valle en una copia de prueba. Son imágenes para decidir, no el modelo final.</div></footer>
+<dialog id="zoom" aria-label="Foto en grande"><div id="zoom-caja"><img id="zoom-img" src="img/crece-hoy.webp" alt=""></div><div class="fila"><p id="zoom-pie"></p><button type="button" id="zoom-antes" aria-label="Foto anterior">←</button><button type="button" id="zoom-sigue" aria-label="Foto siguiente">→</button><button type="button" id="zoom-cierra">Cerrar</button></div></dialog>
 <div id="globo" role="presentation"></div>
 <script>
 {
@@ -384,9 +440,26 @@ const VEC=[
  ['gemelo','El gemelo',6e6,'Ocho años','Trae la pelota','La casa turquesa',''],
  ['gemela','La gemela',6e6,'Ocho años, la que manda','Juega con el número 11','La casa turquesa',''],
  ['bombera','La bombera',7e6,'Fuerte y ancha','Toca la campana','El cuartel, con su torre','bomberos'],
- ['guardabosques','El guardabosques',0,'Mayor y corpulento','Cuida los pinos','Valle de los pinares',''],
- ['cafetalera','La cafetalera',0,'Joven, de paliacate','Corta el café maduro','Valle de piedra negra',''],
- ['salinera','La salinera',0,'De sombrero ancho','Recoge la sal','Valle de la costa','']];
+ ['guardabosques','El guardabosques',0,'Mayor y corpulento','Busca pájaros con sus binoculares','pinar','vigia'],
+ ['talladora','La talladora',0,'Joven, de pañuelo verde','Saca osos de un tronco','pinar','talladora'],
+ ['cafetalera','La cafetalera',0,'Joven, de paliacate','Corta el café maduro, grano por grano','piedra','cortadora'],
+ ['tostador','El tostador',0,'De boina y corbatín','Le da vueltas al tambor','piedra','tostador'],
+ ['salinera','La salinera',0,'De sombrero ancho','Junta la sal con su rastrillo','costa','rastrilla'],
+ ['surfista','El surfista',0,'Despeinado, de camisa floreada','Mira si ya vienen las olas','costa','surfista'],
+ ['rescatista','La rescatista',0,'Fuerte, de lentes de nieve','Sale con su farol cuando oscurece','nieve','rescatista'],
+ ['escultor','El escultor',0,'Mayor, de gorro tejido','Talla osos de hielo','nieve','escultor']];
+// El segundo valle, paso a paso; y las palabras cortas que usa la lista por años.
+const CAL=[['casa','Las dos primeras casas de tejas verdes, con sus familias','las dos primeras casas'],['vecino','La talladora, con su tocón frente al salón','la talladora'],['camino','La vagoneta baja los primeros troncos','la vagoneta'],['vecino','El médico de bufanda, con su clínica','el médico y su clínica'],['bandera','Primera bandera. Desde ese día, el quetzal pasa al amanecer','la primera bandera y el quetzal'],
+ ['casa','La escuela del bosque, con su maestra','la escuela del bosque'],['vecino','El panadero de la quesadilla y el marquesote','el panadero'],['montana','El pino abuelo, con su casita en lo alto','el pino abuelo'],['vecino','La relojera, que le da cuerda al reloj del salón','la relojera'],['bandera','Segunda bandera, y la primera búsqueda de la piña dorada; después, cada año','la segunda bandera y la búsqueda de la piña dorada'],
+ ['casa','La calle de arriba: cuatro casas y sus faroles','la calle de arriba'],['animal','La zorra gris y sus dos cachorros, al anochecer','la zorra gris y sus cachorros'],['vecino','El apicultor y sus colmenas','el apicultor'],['casa','El horno de piedra de la plaza, encendido los domingos','el horno de la plaza'],['bandera','Tercera bandera, y dos abuelos que juegan damas en la puerta del salón','la tercera bandera y los abuelos de las damas'],
+ ['casa','La última calle, con faroles hasta la estación','la última calle'],['animal','El pájaro carpintero hace su nido en el pino abuelo','el pájaro carpintero'],['vecino','La cartógrafa, que dibuja lo que falta por subir','la cartógrafa'],['montana','Enfrente, al otro lado del lago, se encienden las primeras luces de la piedra negra','las primeras luces de la piedra negra'],['bandera','La cumbre y su fiesta. El valle queda en su bola de vidrio y al día siguiente sale el tren','la cumbre de 20 M y su fiesta']];
+const OBRAS=[[1.25e6,'Se marcan los solares y empieza la costura'],[1.75e6,'Se levanta la heladería, con su cono'],[2.25e6,'Se levanta la floristería'],[8e6,'La fila de arriba: cuatro casas más','la fila de arriba, con cuatro casas,'],[9e6,'La última casa y los faroles del barrio','la última, con los faroles del barrio']];
+const TIPO={casa:'Casa',vecino:'Vecino',camino:'Transporte',animal:'Animal',montana:'En la montaña',bandera:'Bandera'};
+const PROPIO={2:['los pinares'],3:['la piedra negra','la cafetalera','el camioncito del café','el tacuacín','el arco de lava','el tostador','el último costal'],4:['la costa','la salinera','el busito de playa','la tortuga marina','el molino de viento','el surfista','la suelta de tortuguitas'],10:['la nevada','la rescatista','el quitanieves','el zorro blanco','los cristales de hielo','el escultor de hielo','la noche de los faroles de hielo']};
+/** Lo que llega en el paso `i` (1 a 20) de la montaña `n`. */
+const llega=(n,i)=>{if(n===2)return CAL[i-1][2];const [,a,tr,an,hi,b,fi]=PROPIO[n]??[`la montaña ${n}`,'su primer vecino','su transporte','su animal','lo de su montaña','el segundo vecino','su fiesta'],sig=PROPIO[n+1]?.[0]??`la montaña ${n+1}`;
+ return ['las dos primeras casas',a,tr,'quien cura y su clínica','la primera bandera y '+an,'la escuela','quien hornea',hi,b,'la segunda bandera y '+fi,'la calle de arriba','otro animal','un vecino de receta','el horno de la plaza','la tercera bandera y dos abuelos','la última calle','un pájaro nuevo','otro vecino de receta',`las primeras luces de ${sig}`,`la cumbre de ${n===10?'un bitcoin':(n*10)+' M'} y su fiesta`][i-1]};
+const lista=(l)=>l.length>1?`${l.slice(0,-1).join(', ')} y ${l.at(-1)}`:l[0]??'';
 const mill=(n)=>n>=1e6?(n/1e6).toLocaleString('es-SV',{maximumFractionDigits:2,useGrouping:false})+' M':Math.round(n/1e3)+' mil';
 const miles=(n)=>Math.round(n).toLocaleString('en-US');
 // Acepta 2,000,000 · 2.5M · 50k
@@ -402,20 +475,26 @@ function pinta(){
  const s=lee($('saldo').value),w=lee($('ritmo-sem').value),a=(m)=>Math.max(0,m-s)/w/SEM;
  for(const b of $('pre').children)b.setAttribute('aria-pressed',+b.dataset.v===w);
  $('metas').innerHTML=[1e7,2.5e7,5e7,1e8].map((m)=>`<div class="meta"><span class="mut">${m===1e8?'100 M, un bitcoin':mill(m)}</span><b>${s>=m?'Ya está':w?dura(a(m)):'Sin fecha'}</b><span class="mut">${s>=m||!w?'':fecha(a(m))}</span></div>`).join('');
- if(!w||s>=1e8){$('resumen').textContent=w?'Con ese saldo ya pasaste un bitcoin: seguirían montañas de 100 millones.':'Sin compras no hay fechas, y no pasa nada: el valle sigue vivo y espera.';$('anos').innerHTML='';$('graf').innerHTML='';$('graf-nota').textContent='';return}
+ lotes(s,w);calen(s,w);
+ if(!w||s>=1e8){$('resumen').textContent=w?'Con ese saldo ya pasaste un bitcoin: la montaña que sigue también es de 10 millones.':'Sin compras no hay fechas, y no pasa nada: el valle sigue vivo y espera.';$('anos').innerHTML='';$('graf').innerHTML='';$('graf-nota').textContent='';return}
  $('resumen').innerHTML=(s<1e7?`La montaña de hoy termina en <b>${dura(a(1e7))}</b>. `:'')+`Una montaña de 10 millones son <b>${dura(1e7/w/SEM)}</b>, y ${Math.round(1e7/w)>1?miles(1e7/w)+' faroles':'un farol'}: uno por semana.`;
  const fin=a(1e8),n=Math.min(Math.ceil(fin),8);let h='';
  for(let y=1;y<=n;y++){
   const d=s+(y-1)*w*SEM,f=Math.min(1e8,s+y*w*SEM),q=[];
   const v=VEC.filter((x)=>x[2]>d&&x[2]<=f&&x[0]!=='gemela').map((x)=>x[0]==='gemelo'?'los gemelos':x[1].replace(/^(El|La)/,(t)=>t.toLowerCase()));
-  if(v.length)q.push((v.length>1||v[0]==='los gemelos'?'Llegan ':'Llega ')+(v.length>1?v.slice(0,-1).join(', ')+' y '+v.at(-1):v[0]));
-  const c=[];for(let m=1e7;m<=1e8;m+=1e7)if(m>d&&m<=f)c.push(m);
-  if(c.includes(1e7))q.push('se llega a la cumbre de hoy y sale el tren');
-  const o=c.filter((m)=>m>1e7);if(o.length)q.push(o.length>1?`${o.length} cumbres nuevas, hasta la de ${mill(o.at(-1))}`:`la cumbre de ${mill(o[0])}`);
-  const b=banderasC(1e7,1e8).filter((m)=>m%1e7&&m>d&&m<=f);if(b.length)q.push(b.length>1?`${b.length} banderas del valle nuevo`:`la bandera de ${mill(b[0])}`);
-  const t=q.join('; ')||'Sin etapa nueva: son las obras y las paradas las que se notan';
+  const ob=OBRAS.filter(([m])=>m>d&&m<=f);
+  if(v.length)q.push((v.length>1||v[0]==='los gemelos'?'llegan ':'llega ')+lista(v));
+  if(ob.length)q.push(v.length?ob.length>1?`${ob.length} obras más en el pueblo`:'una obra más en el pueblo':ob[0][2]?`se levanta${ob.length>1?'n':''} ${lista(ob.map((x)=>x[2])).replace(/,$/,'')}`:lista(ob.map(([,x])=>x.replace(/^Se/,'se'))));
+  if(d<8.5e6&&f>8.5e6&&f<1e7)q.push('en la otra orilla ya se ven los techos de los pinares');
+  if(d<1e7&&f>=1e7)q.push('la cumbre de hoy, su fiesta y, a la mañana siguiente, el tren a los pinares');
+  // Del segundo valle en adelante, un paso cada medio millón
+  const por={};for(let m=Math.max(1e7,Math.floor(d/5e5)*5e5)+5e5;m<=f+1;m+=5e5){if(m<=d)continue;const mo=Math.ceil(m/1e7);(por[mo]??=[]).push(Math.round((m-(mo-1)*1e7)/5e5))}
+  const ms=Object.keys(por).map(Number);
+  if(ms.length>2)q.push(`${ms.length} montañas, con todo lo que trae cada una: ${lista(ms.map((k)=>PROPIO[k]?.[0]??`la ${k}`))}`);
+  else for(const k of ms){const l=por[k].map((i)=>llega(k,i)),c=l.length>6?[...l.filter((x)=>!/casa|calle|horno|receta|pájaro nuevo/.test(x)).slice(0,6)]:l;q.push(`en ${PROPIO[k]?.[0]??`la montaña ${k}`}, ${lista(c.length<l.length?[...c,`${l.length-c.length} cosas más`]:c)}`)}
+  const t=q.join('; ')||'Las obras y las paradas; la siguiente llegada ya se ve en construcción';
   h+=`<li><span class="q">Año ${y}</span><span class="s">${mill(Math.round(f/1e5)*1e5)}</span><span class="l">${t[0].toUpperCase()+t.slice(1)}.</span></li>`}
- if(fin>n)h+=`<li><span class="q">Después</span><span class="s">hasta 100 M</span><span class="l">Una cumbre cada ${dura(1e7/w/SEM)} y una bandera cada ${dura(2.5e6/w/SEM)}.</span></li>`;
+ if(fin>n)h+=`<li><span class="q">Después</span><span class="s">hasta 100 M</span><span class="l">Una cumbre cada ${dura(1e7/w/SEM)}, una bandera cada ${dura(2.5e6/w/SEM)} y algo nuevo cada ${dura(5e5/w/SEM)}.</span></li>`;
  $('anos').innerHTML=h;
  // Las tres formas
  $('graf-nota').textContent=`Saldo ${mill(s)}, ${miles(w)} sats por semana. Cada bloque es una montaña y su ancho, lo que tarda.`;
@@ -424,6 +503,18 @@ function pinta(){
   const todas=[...(s<1e7?[[s,1e7,[1e7]]]:[]),...ms].filter((m)=>m[1]>s),pts=[Math.max(s,1e7),...ms.flatMap((m)=>m[2]).filter((b)=>b>s)],lejos=Math.max(...pts.slice(1).map((b,i)=>b-pts[i]))/w/SEM,larga=Math.max(...ms.map((m)=>m[1]-m[0]))/w/SEM;
   return `<div class="plan"><div class="t"><h3>${t}</h3><span class="mut">${sub}</span></div><div class="tira">${todas.map(([d,f,b])=>{const e=Math.max(d,s),k=(f-e)/(1e8-s)*100,x=`${d===s&&s<1e7?'La montaña de hoy':`De ${mill(d)} a ${mill(f)}`}: ${dura((f-e)/w/SEM)}, hasta ${fecha(a(f))}`;return `<div class="seg${f===1e7?' ya':''}" tabindex="0" role="img" aria-label="${x}" data-x="${x}" style="flex:${k} 1 0"><span>${k>(innerWidth<700?14:5)?(f===1e7?'Hoy':'a '+mill(f)):''}</span>${b.filter((z)=>z>e).map((z)=>`<i class="ban" style="left:${(z-e)/(f-e)*100}%"></i>`).join('')}</div>`}).join('')}</div><div class="eje">${Array.from({length:Math.floor(fin/paso)+1},(_,i)=>`<i style="left:${i*paso/fin*100}%">${i?`${+(i*paso).toFixed(2)}${i===1?(paso===1?' año':' años'):''}`:'hoy'}</i>`).filter((_,i,l)=>i*paso/fin<.97).join('')}</div><p>La montaña más larga dura <b>${dura(larga)}</b>; lo más que se espera entre dos banderas, <b>${dura(lejos)}</b>.</p></div>`}).join('');
 }
+function calen(s,w){
+ $('cada').textContent=w?`Con ${miles(w)} sats por semana son unas ${Math.max(1,Math.round(w*SEM/5e5))} llegadas al año.`:'';
+ $('cal').innerHTML=[0,1,2,3].map((q)=>`<div><h4>De ${mill(1e7+q*25e5)} a ${mill(1e7+(q+1)*25e5)}</h4><ol>${CAL.slice(q*5,q*5+5).map(([k,x],i)=>{const m=1e7+(q*5+i+1)*5e5;return `<li class="${k}"><span><b>${mill(m)}</b> · ${TIPO[k]}</span>${x}.${w&&s<m?`<span class="mut">${fecha((m-s)/w/SEM)}</span>`:''}</li>`}).join('')}</ol></div>`).join('')}
+function lotes(s,w){
+ const a=(m)=>w?(m-s)/w/SEM:null,cu=(m,ant=1)=>{const x=a(m);return x===null?'Sin compras no hay fecha':x<=0?'Ya pasaste ese saldo':x<=ant?'Ya toca':`Hacia ${fecha(x-ant)}`};
+ const L=[['Ahora','ya','1. El pueblo crece','1 lote','Es el único que se nota desde el primer mes.'],
+  ['Antes de cruzar los 10 millones','antes','2. La cumbre espera, 3. El segundo valle y 4. El viaje','3 lotes',`${cu(1e7,1.5)}${a(1e7)>1.5?', año y medio antes de llegar':''}. Si no están listos, al cruzar pasa lo de hoy: la montaña se rehace de golpe.`],
+  ['Mientras se suben los pinares','luego','5. Su calendario','1 lote',`Por partes: al llegar hacen falta los primeros pasos; los demás, después.`],
+  ['Un año antes de cada una','luego','La piedra negra, la costa y la nevada','½ lote cada una',w?`${cu(2e7)}, ${cu(3e7).toLowerCase()} y ${cu(9e7).toLowerCase()}.`:'Sin compras no hay fecha.'],
+  ['Cuando toque','nada','De la quinta a la novena, y todas las de después del bitcoin','Ninguno','Salen de su número. Se miran en imagen un rato antes de llegar.']];
+ $('linea').innerHTML=L.map(([c,k,t,n,p])=>`<li class="${k}"><span class="q">${c}</span><div><h3>${t}</h3><p>${p}</p></div><b>${n}</b></li>`).join('');
+ $('once').innerHTML=w?`<div class="meta"><span class="mut">La montaña 11, antes</span><b>${dura(1e8/w/SEM)}</b><span class="mut">1 bitcoin entero</span></div><div class="meta"><span class="mut">La montaña 11, ahora</span><b>${dura(1e7/w/SEM)}</b><span class="mut">10 millones, igual que las demás</span></div>`:''}
 $('pre').innerHTML=[25e3,5e4,1e5,2e5].map((v)=>`<button type="button" data-v="${v}">${v/1e3} mil</button>`).join('');
 $('pre').addEventListener('click',(e)=>{const v=e.target.dataset?.v;if(v){$('ritmo-sem').value=miles(v);$('ritmo-sem').dispatchEvent(new Event('input',{bubbles:true}))}});
 for(const i of['saldo','ritmo-sem']){$(i).addEventListener('input',pinta);$(i).addEventListener('change',()=>{const v=lee($(i).value);$(i).value=v?miles(v):'';pinta()})}
@@ -438,27 +529,28 @@ const REC=[
  [3e6,'crece-uno','La montaña de hoy','Dos negocios nuevos al lado de la iglesia y la primera casa del tendedero.',['costurera','heladera','florista','mama']],
  [5e6,'crece-tres','La montaña de hoy','La relojería, la clínica, el taller y la radio. Detrás empieza el barrio de arriba.',['costurera','heladera','florista','mama','relojero','doctora','carpintero','locutor']],
  [1e7,'crece-cumbre','La cumbre de hoy','El pueblo está lleno: el cuartel, los gemelos y el barrio completo.',['costurera','heladera','florista','mama','relojero','doctora','carpintero','locutor','gemelo','gemela','bombera']],
- [1e7,'pinar-dia1','Al día siguiente, los pinares','Una plaza, la iglesia, tres tiendas y una casa a medio levantar. Dos vecinos reciben a los recién llegados.',['guardabosques','carpintero']],
- [1.5e7,'pinar-mitad','Los pinares, a media montaña','Seis casas más, la clínica y la relojería.',['guardabosques','doctora','relojero','carpintero','costurera','gemelo','gemela']],
- [2.5e7,'pue-piedra','La piedra negra','La tercera montaña. El cafetal está maduro y los tejados son de barro oscuro.',['cafetalera','locutor','relojero','carpintero','florista','gemelo','gemela']],
- [3.5e7,'pue-costa','La costa','La cuarta: palmeras, arena y techos de paja.',['salinera','doctora','relojero','heladera','bombera','gemelo','gemela']],
- [5.5e7,'pue-receta','La sexta, de receta','Esta no la diseñó nadie: salió de su número.',['mama','cafetalera','locutor','costurera','guardabosques','gemelo','gemela']],
- [9.5e7,'pue-nieve','La nevada','La décima y la más alta. Faltan 5 millones para el primer bitcoin.',['guardabosques','doctora','relojero','carpintero','costurera','bombera','florista','mama','gemelo','gemela']]];
+ [1e7,'pinar-dia1','Al día siguiente, los pinares','Una plaza, el salón de troncos, tres tiendas y una casa a medio levantar. Dos vecinos reciben a los recién llegados.',['guardabosques','carpintero']],
+ [1.5e7,'pinar-mitad','Los pinares, a media montaña','Diez pasos después: seis casas, la clínica, la relojería y el pino abuelo en la ladera.',['guardabosques','talladora','doctora','relojero','carpintero','gemelo','gemela']],
+ [2.5e7,'pue-piedra','La piedra negra','La tercera montaña: el beneficio de café en la plaza y el arco de lava en la ladera.',['cafetalera','locutor','relojero','florista','heladera','gemelo','gemela']],
+ [3.5e7,'pue-costa','La costa','La cuarta: la ramada, el molino de viento, palmeras y arena.',['salinera','surfista','doctora','heladera','bombera','gemelo','gemela']],
+ [5.5e7,'pue-receta','La sexta, de receta','Esta no la diseñó nadie: salió de su número, con piezas que ya estaban hechas.',['mama','cafetalera','locutor','costurera','guardabosques','gemelo','gemela']],
+ [9.5e7,'pue-nieve','La nevada','La décima y la más alta. Faltan 5 millones para el primer bitcoin.',['rescatista','doctora','relojero','carpintero','costurera','bombera','florista','mama','gemelo','gemela']]];
 const paso=(i)=>{const [s,im,t,p,q]=REC[i];$('rec').value=i;$('rec').setAttribute('aria-valuetext',`${mill(s)}. ${t}`);$('rec-s').textContent=mill(s);$('rec-t').textContent=t;$('rec-img').src=`img/${im}.webp`;$('rec-img').alt=`${t}. ${p}`;$('rec-pie').textContent=p;
  $('rec-q').innerHTML=q.map((k)=>`<li><img src="img/oso-${k}.webp" alt="">${VEC.find((v)=>v[0]===k)[1]}</li>`).join('')||'<li class="mut">Todavía no llega nadie nuevo.</li>';$('rec-a').disabled=!i;$('rec-d').disabled=i===REC.length-1};
 $('rec').addEventListener('input',()=>paso(+$('rec').value));$('rec-a').addEventListener('click',()=>paso(Math.max(0,+$('rec').value-1)));$('rec-d').addEventListener('click',()=>paso(Math.min(9,+$('rec').value+1)));paso(0);
 addEventListener('load',()=>setTimeout(()=>{for(const r of REC)new Image().src=`img/${r[1]}.webp`},600));
-const OBRAS=[[1.25e6,'Se marcan los solares y empieza la costura'],[1.75e6,'Se levanta la heladería, con su cono'],[2.25e6,'Se levanta la floristería'],[8e6,'La fila de arriba: cuatro casas más'],[9e6,'La última casa y los faroles del barrio']];
 $('etapas').innerHTML=`<thead><tr><th>Etapa</th><th>Quién llega</th><th>Dónde vive</th><th>Qué hace</th></tr></thead><tbody>${[...VEC.filter((v)=>v[2]&&v[0]!=='gemela').map((v)=>[v[2],`<tr><th>${mill(v[2])}</th><td>${v[0]==='gemelo'?'Los gemelos':v[1]}</td><td>${v[5]}</td><td>${v[0]==='gemelo'?'Juegan a la pelota en la plaza':v[4]}</td></tr>`]),...OBRAS.map(([m,t])=>[m,`<tr class="obra"><th>${mill(m)}</th><td colspan="3">En obra. ${t}</td></tr>`])].sort((a,b)=>a[0]-b[0]).map((x)=>x[1]).join('')}<tr><th>10 M</th><td>El pueblo entero</td><td>El barrio de arriba, completo</td><td>La fiesta de la cumbre, y a la mañana siguiente, el tren</td></tr></tbody>`;
 // Los ositos
-$('osos').innerHTML=VEC.map((v)=>`<article class="oso"><img src="img/oso-${v[0]}.webp" width="520" height="600" loading="lazy" alt="${v[1]}"><h3>${v[1]}</h3><span class="et">${v[2]?'Con '+mill(v[2]):v[5]}</span><span>${v[3]}</span><span class="mut">${v[4]}</span></article>`).join('');
+$('osos').innerHTML=VEC.filter((v)=>v[2]).map((v)=>`<article class="oso"><img src="img/oso-${v[0]}.webp" width="520" height="600" loading="lazy" alt="${v[1]}"><h3>${v[1]}</h3><span class="et">Con ${mill(v[2])}</span><span>${v[3]}</span><span class="mut">${v[4]}</span></article>`).join('');
 $('medicos').innerHTML=[['1','Los pinares','Grandote, de bigote y bufanda'],['2','La piedra negra','Mayor, bajita, de moño y lentes'],['3','La costa','Joven y flaco, con su cinta'],['4','La nevada','Alegre, de gorro de lana']].map(([n,t,p])=>`<article class="oso"><img src="img/medico-${n}.webp" width="520" height="600" loading="lazy" alt="${p}"><h3>${t}</h3><span class="mut">${p}</span></article>`).join('');
-$('casas').innerHTML=VEC.filter((v)=>v[6]).map((v)=>`<figure><div class="foto"><img src="img/casa-${v[6]}.webp" width="960" height="720" loading="lazy" alt="${v[1]} frente a su casa"></div><figcaption><b>${v[5]}</b>${v[6]==='familia'?', donde también viven los gemelos':''}</figcaption></figure>`).join('');
-$('viaje').innerHTML=[['1','<b>Arriba.</b> El día que se llega, las nubes se abren y se ve la montaña que sigue.'],['2','<b>El andén.</b> A la mañana siguiente, el tren espera a los cuatro.'],['3','<b>El puente.</b> Cruza el lago.'],['4','<b>La llegada.</b> Dos vecinos nuevos los reciben, y la montaña de antes queda encendida al fondo.']].map(([n,t])=>`<figure><div class="foto"><img src="img/viaje-${n}.webp" width="1600" height="900" loading="lazy" alt="${t.replace(/<.?b>/g,'')}"></div><figcaption>${t}</figcaption></figure>`).join('');
+$('casas').innerHTML=VEC.filter((v)=>v[2]&&v[6]).map((v)=>`<figure><div class="foto"><img src="img/casa-${v[6]}.webp" width="960" height="720" loading="lazy" alt="${v[1]} frente a su casa"></div><figcaption><b>${v[5]}</b>${v[6]==='familia'?', donde también viven los gemelos':''}</figcaption></figure>`).join('');
+$('viaje').innerHTML=[['1','Arriba','El día que se llega se abren las nubes.'],['2','El andén','A la mañana siguiente, el tren espera a los cuatro.'],['3','El puente','Cruza el lago.'],['4','La llegada','Los reciben dos vecinos, y la montaña de antes queda encendida al fondo.']].map(([n,t,p])=>`<figure><div class="foto"><img src="img/viaje-${n}.webp" width="1600" height="900" loading="lazy" alt="${t}. ${p}"></div><figcaption><b>${t}.</b> ${p}</figcaption></figure>`).join('');
 for(const b of document.querySelectorAll('[data-car]')){const c=$(b.dataset.car);b.addEventListener('click',()=>c.scrollBy({left:b.dataset.d*(c.firstElementChild.offsetWidth+18),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))}
-// Las otras caras, de día y de noche
-$('caras').innerHTML=[['piedra','La piedra negra','Un volcán dormido, muy verde, con café maduro y tejas de barro oscuro.'],['costa','La costa','Un peñón dorado con palmeras, techos de paja y arena.'],['nieve','La nevada','Agujas de hielo, techos blancos y suelo de nieve. La última de las diez: un bitcoin.']].map(([k,t,p])=>`<div style="display:grid;gap:12px;align-content:start"><figure><div class="foto" data-foto="${k}"><img src="img/${k}-dia.webp" width="1600" height="900" loading="lazy" alt="${t}, de día"></div></figure><h3>${t}</h3><p>${p}</p></div>`).join('');
-for(const f of document.querySelectorAll('[data-foto]')){const b=document.createElement('button'),im=f.querySelector('img'),k=f.dataset.foto,d=k==='cordillera'?'amanecer':'dia';b.type='button';b.className='dn';b.textContent='Ver de noche';let n=false;b.addEventListener('click',()=>{n=!n;im.src=`img/${k}-${n?'noche':d}.webp`;im.alt=im.alt.replace(/, de (día|noche)$/,'')+(n?', de noche':', de día');b.textContent=n?'Ver de día':'Ver de noche'});(f.classList.contains('ancha')?f.parentElement:f).append(b);if(f.classList.contains('ancha')){b.className='';b.style.justifySelf='start'}}
+// Los cuatro valles: lo suyo, al lado de lo de hoy
+const VAL=[['hoy','Hoy','La iglesia','El teleférico','El tren'],['pinar','Los pinares','El salón de troncos','El pino abuelo','La vagoneta'],['piedra','La piedra negra','El beneficio de café','El arco de lava','El camioncito del café'],['costa','La costa','La ramada','El molino de viento','El busito de playa'],['nieve','La nevada','El refugio','Los cristales de hielo','El quitanieves']];
+$('lado').innerHTML=[['edificio','En la plaza'],['hito','En la montaña'],['transporte','En el camino']].map(([k,h],i)=>`<h3>${h}</h3><div class="cinco">${VAL.map((v)=>`<figure class="${v[0]==='hoy'?'esde':''}"><div class="foto"><img src="img/${k}-${v[0]}.webp" width="720" height="${k==='transporte'?512:720}" loading="lazy" alt="${v[i+2]}, en ${v[1].toLowerCase()==='hoy'?'el valle de hoy':v[1].toLowerCase()}"></div><figcaption><b>${v[i+2]}</b><br>${v[1]}</figcaption></figure>`).join('')}</div>`).join('');
+$('caras').innerHTML=[['pinar','Los pinares','Montaña de dos picos, pinos con otoño y tejas verdes. Es la segunda: la que más contrasta con la de hoy sin perder el aire del valle.'],['piedra','La piedra negra','Un volcán dormido, muy verde, con café maduro y tejas de barro oscuro.'],['costa','La costa','Un peñón dorado con palmeras, techos de paja y arena.'],['nieve','La nevada','Agujas de hielo y techos blancos. La guardaría para la última: la de un bitcoin.']].map(([k,t,p])=>`<article class="bloque"><div style="display:grid;gap:12px;align-content:start"><h3>${t}</h3><p>${p}</p><figure><div class="foto" data-foto="${k}"><img src="img/${k}-dia.webp" width="1920" height="1080" loading="lazy" alt="${t}, de día"></div></figure></div><div class="pareja">${VEC.filter((v)=>v[5]===k).map((v)=>`<figure><div class="foto"><img src="img/gesto-${v[6]}.webp" width="1000" height="800" loading="lazy" alt="${v[1]}: ${v[4].toLowerCase()}"></div><figcaption><b>${v[1]}.</b> ${v[4]}.</figcaption></figure>`).join('')}</div></article>`).join('');
+for(const f of document.querySelectorAll('[data-foto]')){const b=document.createElement('button'),im=f.querySelector('img'),k=f.dataset.foto,d=k==='cordillera'?'amanecer':'dia';b.type='button';b.className='dn';b.textContent='Ver de noche';let n=false;b.addEventListener('click',()=>{n=!n;im.src=`img/${k}-${n?'noche':d}.webp`;im.alt=im.alt.replace(/, de (día|noche)$/,'')+(n?', de noche':', de día');b.textContent=n?'Ver de día':'Ver de noche'});f.parentElement.append(b)}
 const azar = (n) => { let s = (n * 2654435761) >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const FORMAS = [
  ['El cono', (r) => ({ iz: 1330, de: 1080, e: 0.72, pica: 5, otros: [[1760 + r() * 60, 690, 420, 0.9, 0]] })],
@@ -500,42 +592,56 @@ function receta(n) {
  return { n, forma, roca, prado, tejas, bosque, monte, suelo: { prado: verdes, piedra, nieve, roca: 15 + (n % 3) * 2 }, tonos: [1, 0.86, 1.14, 0.76, 1.24].map((k) => hex(teja, k)), orilla };
 }
 // Lo que trae cada valle
-$('catalogo').innerHTML=`<thead><tr><th></th><th>Los pinares</th><th>La piedra negra</th><th>La costa</th><th>La nevada</th><th>De receta</th></tr></thead><tbody>${[['Vecino propio','El guardabosques','La cafetalera','La salinera','La rescatista','Oficio, cuerpo, edad y colores de su número'],['Animal','El quetzal','El tacuacín','La tortuga marina','El zorro blanco','Uno de los anteriores, con otro pelaje'],['Transporte','La vagoneta de madera','El camioncito del café','La balsa','La locomotora quitanieves','El del valle que más se le parece'],['Comida','Quesadilla y marquesote','Semita con café','Pescado y agua de coco','Sopa caliente','Una de la lista, según su número'],['Fiesta','La búsqueda de la piña dorada','El último costal','La suelta de tortuguitas','La noche de los faroles de hielo','El aniversario de su primera casa'],['Juego','Yoyo','Capirucho','Boliche con cocos','Muñeco de nieve','Uno de los que ya se saben'],['Sonido','Pájaro carpintero','Grillos y viento en el cafetal','La caracola','Viento y campanitas','Mezcla de los que hay']].map((f)=>`<tr>${f.map((x,i)=>i?`<td>${x}</td>`:`<th>${x}</th>`).join('')}</tr>`).join('')}</tbody>`;
+$('catalogo').innerHTML=`<thead><tr><th></th><th>Los pinares</th><th>La piedra negra</th><th>La costa</th><th>La nevada</th><th>De receta</th></tr></thead><tbody>${[['Animal','El quetzal','El tacuacín','La tortuga marina','El zorro blanco','Uno de los anteriores, con otro pelaje'],['Comida','Quesadilla y marquesote','Semita con café','Pescado y agua de coco','Sopa caliente','Una de la lista, según su número'],['Fiesta','La búsqueda de la piña dorada','El último costal','La suelta de tortuguitas','La noche de los faroles de hielo','El aniversario de su primera casa'],['Juego','Yoyo','Capirucho','Boliche con cocos','Muñeco de nieve','Uno de los que ya se saben'],['Sonido','Pájaro carpintero','Grillos y viento en el cafetal','La caracola','Viento y campanitas','Mezcla de los que hay']].map((f)=>`<tr>${f.map((x,i)=>i?`<td>${x}</td>`:`<th>${x}</th>`).join('')}</tr>`).join('')}</tbody>`;
 // Las montañas de receta
 $('recetas').innerHTML=[5,6,7,8,9,11,14,37].map((n)=>{const m=receta(n);return `<figure><div class="foto"><img src="img/receta-${n}.webp" width="960" height="540" loading="lazy" alt="La montaña ${n}: ${m.forma.toLowerCase()}, de ${m.roca}"></div><figcaption><b>Montaña ${n}.</b> ${m.forma}, ${m.roca}, ${m.bosque}</figcaption></figure>`}).join('');
-const grande=(n)=>n>=1e8?(n/1e8).toLocaleString('en-US',{maximumFractionDigits:2})+(n===1e8?' bitcoin':' bitcoins'):mill(n),
- rango=(n)=>{if(n<2)return [0,1e7];const k=Math.floor((n-2)/9),i=(n-2)%9+1,b=10**(7+k);return [i*b,(i+1)*b]},
+const grande=(n)=>n>=1e8?(n/1e8).toLocaleString('en-US',{maximumFractionDigits:1})+(n===1e8?' bitcoin':' bitcoins'):mill(n),
+ rango=(n)=>[(n-1)*1e7,n*1e7],
  rgb=(c,k=1)=>`rgb(${c.map((v)=>Math.round(255*Math.min(1,k*(v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)))).join(' ')})`;
 const monta=(n)=>{const m=receta(n),[d,f]=rango(n),P=m.suelo.piedra,V=m.suelo.prado,nv=m.suelo.nieve,yn=nv<70?880-nv/57*802:0,az=azar(n+7);
  const arbol=(x,y,k)=>m.bosque==='palmeras'?`<path d="M${x} ${y}q${4*k} ${-26*k} 0 ${-52*k}" stroke="#7a5438" stroke-width="${5*k}" fill="none"/><path d="M${x} ${y-52*k}q${-22*k} ${-14*k} ${-34*k} ${8*k}q${16*k} ${-10*k} ${34*k} ${-8*k}q${22*k} ${-14*k} ${34*k} ${8*k}q${-16*k} ${-10*k} ${-34*k} ${-8*k}q${-4*k} ${-20*k} ${-20*k} ${-20*k}q${18*k} ${4*k} ${20*k} ${20*k}q${6*k} ${-18*k} ${22*k} ${-18*k}q${-20*k} ${4*k} ${-22*k} ${18*k}" fill="#4a9a4e"/>`:m.bosque==='árboles en flor'?`<path d="M${x} ${y}v${-26*k}" stroke="#7a5438" stroke-width="${6*k}"/><circle cx="${x}" cy="${y-42*k}" r="${24*k}" fill="${az()<.5?'#f7a8c8':'#6fb060'}"/>`:`<path d="M${x-20*k} ${y}h${40*k}L${x} ${y-66*k}Z" fill="${m.bosque==='pinos y otoño'&&az()<.4?'#e8602e':'#2f7f58'}"/>`;
  $('num-svg').innerHTML=`<defs><linearGradient id="ci" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8dc"/><stop offset="1" stop-color="#fbeec4"/></linearGradient><linearGradient id="ro" x1="0" y1="0" x2="1" y2="0"><stop offset=".3" stop-color="${rgb(P[1])}"/><stop offset=".62" stop-color="${rgb(P[0],1.15)}"/></linearGradient><clipPath id="mo"><path d="${m.monte}"/></clipPath></defs><rect x="250" y="20" width="1750" height="860" fill="url(#ci)"/><path d="${m.monte}" fill="url(#ro)"/>${yn?`<g clip-path="url(#mo)"><path d="M250 20H2000V${yn}${Array.from({length:22},(_,i)=>`L${1960-i*80} ${yn+(i%2?46:-14)*(0.6+az()*.8)}`).join('')}L250 ${yn}Z" fill="#fdfaf4"/></g>`:''}<path d="M250 700Q700 560 1130 640T2000 610V880H250Z" fill="${rgb(V[1])}"/><path d="M250 800Q800 700 1300 770T2000 740V880H250Z" fill="${rgb(V[0],1.08)}"/><path d="M640 812C900 770 1240 772 1250 716S960 662 990 596S1240 560 1236 492S1090 420 1120 340S1176 240 1172 130" fill="none" stroke="#ffc24a" stroke-width="15" stroke-linecap="round"/>${Array.from({length:17},(_,i)=>{const x=1330+i*39+az()*20;return arbol(x,690+az()*60,.85+az()*.5)}).join('')}${[0,1,2,3,4].map((i)=>{const x=340+i*78,y=800-(i%2)*34;return `<path d="M${x} ${y}h62v-34h-62z" fill="${['#fbeedb','#f2bd4c','#7fcdb4','#f4d9c0','#fbeedb'][i]}"/><path d="M${x-10} ${y-32}h82l-41 -34z" fill="${m.tonos[i]}"/><path d="M${x+25} ${y}v-20h13v20z" fill="#6b4630"/>`}).join('')}`;
  $('num-svg').setAttribute('aria-label',`Montaña ${n}: ${m.forma}, de ${m.roca}`);
- $('num-t').innerHTML=`<b>${m.forma}</b>, de ${m.roca}, con ${m.prado}, ${m.bosque} y tejas color ${m.tejas}. Va ${n<2?'hasta los 10 millones: es la de hoy':`de ${grande(d)} a ${grande(f)}`}.`};
-const elige=(v)=>{const n=Math.max(2,Math.min(75,Math.round(v)||2));$('num').value=n;monta(n)};
-$('num').addEventListener('input',()=>{const v=lee($('num').value);if(v>=2&&v<=75)monta(Math.round(v))});$('num').addEventListener('change',()=>elige(lee($('num').value)));$('num-a').addEventListener('click',()=>elige(lee($('num').value)-1));$('num-d').addEventListener('click',()=>elige(lee($('num').value)+1));elige(12);
+ $('num-t').innerHTML=`<b>${m.forma}</b>, de ${m.roca}, con ${m.prado}, ${m.bosque} y tejas color ${m.tejas}. Lleva ${['el salón de troncos','el beneficio de café','la ramada','el refugio'][(n+1)%4]}, ${['el molino de viento','el pino abuelo','el arco de lava','los cristales de hielo'][n%4?(n+2)%4:1]} y ${['la vagoneta','el camioncito','el busito','el quitanieves'][(n*3)%4]}. Va ${n<2?'hasta los 10 millones: es la de hoy':`de ${grande(d)} a ${grande(f)}`}.`};
+const elige=(v)=>{const n=Math.max(2,Math.min(2520,Math.round(v)||2));$('num').value=n>999?miles(n):n;monta(n)};
+$('num').addEventListener('input',()=>{const v=lee($('num').value);if(v>=2&&v<=2520)monta(Math.round(v))});$('num').addEventListener('change',()=>elige(lee($('num').value)));$('num-a').addEventListener('click',()=>elige(lee($('num').value)-1));$('num-d').addEventListener('click',()=>elige(lee($('num').value)+1));elige(12);
 $('bolas').innerHTML=[['hoy','El valle de hoy'],['pinar','Los pinares'],['piedra','La piedra negra'],['costa','La costa'],['nieve','La nevada']].map(([k,t])=>`<figure><img src="img/bola-${k}.webp" width="880" height="1000" loading="lazy" alt="Bola de vidrio con ${t.toLowerCase()}"><figcaption style="text-align:center"><b>${t}</b></figcaption></figure>`).join('');
 $('arbol').innerHTML=[[1,'Primer aniversario','Un arbolito con su placa. Los oseznos todavía son pequeños.'],[5,'Cinco años','Ya da flor, y la abuela tiene su banca.'],[10,'Diez años','Es más alto que las casas, y los oseznos también crecieron.']].map(([n,t,p])=>`<figure><div class="foto"><img src="img/arbol-${n}.webp" width="960" height="720" loading="lazy" alt="${t}: ${p}"></div><figcaption><b>${t}.</b> ${p}</figcaption></figure>`).join('');
 // Lo que pesa
-$('peso').innerHTML=[['La portada, hoy',272],['La portada del valle nuevo',279],['El pueblo lleno, casa por casa',382],['El pueblo lleno, en una sola pieza',275]].map(([t,v])=>`<div><span>${t}</span><span class="p" style="--v:${v/4}%"></span><b>${v}</b></div>`).join('');
+$('peso').innerHTML=[['La portada, hoy',272],['La portada del valle nuevo',289],['El pueblo lleno, casa por casa',382],['El pueblo lleno, en una sola pieza',275]].map(([t,v])=>`<div><span>${t}</span><span class="p" style="--v:${v/4}%"></span><b>${v}</b></div>`).join('');
 // El globo de las barras
 const G=$('globo'),pon=(e)=>{const s=e.target.closest?.('.seg');if(!s){G.style.opacity=0;return}G.textContent=s.dataset.x;const r=s.getBoundingClientRect(),x=e.clientX||r.left+r.width/2;G.style.left=Math.max(8,Math.min(innerWidth-G.offsetWidth-8,x-G.offsetWidth/2))+'px';G.style.top=r.bottom+8+'px';G.style.opacity=1};
 for(const t of['pointermove','pointerdown','focusin'])$('graf').addEventListener(t,pon);for(const t of['pointerleave','focusout'])$('graf').addEventListener(t,()=>{G.style.opacity=0});addEventListener('scroll',()=>{G.style.opacity=0},{passive:true});
 // Las decisiones
 const DEC=[
- ['orden','¿Por dónde empezar?',[['Que crezca el valle de hoy','Se nota desde el primer mes.'],['Directo a la montaña nueva','No se vería hasta llegar a la cumbre.'],['Dejarlo para después','']]],
+ ['orden','¿Por dónde empezar?',[['Que crezca el valle de hoy','Se nota desde el primer mes y sirve para todo lo que venga.'],['Directo a la montaña nueva','No se vería hasta llegar a la cumbre.'],['Dejarlo para después','']]],
+ ['montanas','¿Cuántas montañas?',[['Una cada 10 millones, siempre','Diez hasta un bitcoin. Cada una se tarda lo mismo. Cambia la regla de las potencias de 10.'],['Tres hasta un bitcoin','En 25, 50 y 100 millones. Cada una se tarda más que la anterior.'],['Una sola, de 10 a 100 millones','Como dice la regla de hoy.']]],
  ['camino','¿Qué camino para el valle nuevo?',[['El mismo mapa con otra cara','La montaña de hoy queda enfrente.'],['El valle crece hacia la otra orilla','Nadie se muda.'],['Cada valle con su propio mapa','El más caro.']]],
- ['montanas','¿Cuántas montañas hasta un bitcoin?',[['Diez, una cada 10 millones, y la misma regla después','Reabre la de las potencias de 10.'],['Tres, en 25, 50 y 100 millones',''],['Una sola, de 10 a 100 millones','Como dice la regla de hoy.']]],
- ['mudanza','¿Quién se muda?',[['«Tú», los tres de la cumbre, tu compañero y el cartero','Los demás se quedan y se visitan.'],['Todo el pueblo','Los mismos vecinos en los dos valles; no se conoce a nadie nuevo.'],['Solo «Tú»','']]],
- ['cara','¿Qué cara lleva el segundo valle?',[['Los pinares','La que más contrasta con la de hoy sin perder el aire del valle.'],['La piedra negra',''],['La costa','']]],
+ ['cara','¿Qué cara lleva el segundo valle?',[['Los pinares','La que más contrasta con la de hoy.'],['La piedra negra',''],['La costa','']]],
+ ['costo','¿Cuánto trabajo por valle?',[['Los pinares completos, tres económicos y el resto de receta','Seis lotes y medio hasta un bitcoin.'],['Solo los pinares; todo lo demás de receta','Cinco lotes. Se parecerán más entre sí.'],['Todos completos y a mano','Unos trece lotes.']]],
+ ['mudanza','¿Quién se muda?',[['«Tú», los tres de la cumbre, tu compañero y el cartero','Los demás se quedan y se visitan.'],['Todo el pueblo','No se conoce a nadie nuevo.'],['Solo «Tú»','']]],
  ['app','¿La app se viste de cada valle?',[['Sí: fotos, tira de las tarjetas y tono del menú','Todo sigue en su sitio.'],['Solo la escena',''],['No, la app siempre igual','']]]];
+const YA=2; // las primeras son «Para empezar»
 const EXTRAS=[['anos','El árbol de los años'],['orilla','La orilla de enfrente que se puebla'],['estante','Las bolas de vidrio en el estante'],['noche','La noche de los diez caminos'],['todos','La foto de todos']];
-$('form').innerHTML=DEC.map(([k,q,o])=>`<fieldset><legend><h3>${q}</h3></legend><div class="ops">${o.map(([t,p],i)=>`<label class="op" for="${k}-${i}"><input type="radio" name="${k}" id="${k}-${i}" value="${i}"><span>${i?'':'<span class="rec">Propuesta. </span>'}<b>${t}</b>${p?`<br><span class="mut">${p}</span>`:''}</span></label>`).join('')}</div></fieldset>`).join('')+`<fieldset><legend><h3>¿Qué más entra?</h3></legend><div><p class="mut">Va todo marcado. Quítale la marca a lo que no quieras.</p><div class="chips">${EXTRAS.map(([k,t])=>`<label class="op" for="x-${k}"><input type="checkbox" id="x-${k}" checked><span>${t}</span></label>`).join('')}</div></div></fieldset><fieldset><legend><h3>¿Qué ositos te gustan?</h3></legend><div><p class="mut">Quítale la marca al que no te convenza.</p><div class="chips">${VEC.map((v)=>`<label class="op" for="v-${v[0]}"><input type="checkbox" id="v-${v[0]}" checked><span>${v[1]}</span></label>`).join('')}</div></div></fieldset>`;
-const texto=()=>{const f=$('form'),no=VEC.filter((v)=>!$('v-'+v[0]).checked).map((v)=>v[1].toLowerCase());return ['La montaña siguiente: lo que decidí',...DEC.map(([k,q,o],i)=>{const e=f.querySelector(`[name=${k}]:checked`);return `${i+1}. ${q} ${e?o[+e.value][0]:'(sin decidir)'}`}),`${DEC.length+1}. Además: ${EXTRAS.filter(([k])=>$('x-'+k).checked).map(([,t])=>t[0].toLowerCase()+t.slice(1)).join(', ')||'nada'}`,`${DEC.length+2}. Ositos: ${no.length?'todos menos '+no.join(', '):'todos'}`,...($('nota').value.trim()?['Algo más: '+$('nota').value.trim()]:[])].join('\n')};
+const campo=([k,q,o])=>`<fieldset><legend><h4>${q}</h4></legend><div class="ops">${o.map(([t,p],i)=>`<label class="op" for="${k}-${i}"><input type="radio" name="${k}" id="${k}-${i}" value="${i}"><span>${i?'':'<span class="rec">Propuesta. </span>'}<b>${t}</b>${p?`<br><span class="mut">${p}</span>`:''}</span></label>`).join('')}</div></fieldset>`,
+ fichas=(q,p,l)=>`<fieldset><legend><h4>${q}</h4></legend><div><p class="mut">${p}</p><div class="chips">${l.map(([k,t])=>`<label class="op" for="${k}"><input type="checkbox" id="${k}" checked><span>${t}</span></label>`).join('')}</div></div></fieldset>`,oso=(v)=>['v-'+v[0],v[1]];
+$('form').innerHTML=`<div class="grupo ahora"><h3>Para empezar</h3>${DEC.slice(0,YA).map(campo).join('')}${fichas('¿Qué ositos llegan al pueblo?','Quítale la marca al que no te convenza.',VEC.filter((v)=>v[2]).map(oso))}</div><div class="grupo"><h3>Puede esperar</h3><p class="mut">Nada de esto detiene el primer lote. Lo que dejes sin marcar se te pregunta cuando toque.</p>${DEC.slice(YA).map(campo).join('')}${fichas('¿Qué vecinos en los otros valles?','Quítale la marca al que no te convenza.',VEC.filter((v)=>!v[2]).map(oso))}${fichas('¿Qué más entra?','Va todo marcado.',EXTRAS.map(([k,t])=>['x-'+k,t]))}</div>`;
+const texto=()=>{const f=$('form'),no=(p)=>{const l=VEC.filter((v)=>!v[2]===p&&!$('v-'+v[0]).checked).map((v)=>v[1].toLowerCase());return l.length?'todos menos '+l.join(', '):'todos'},
+ una=([k,q,o])=>{const e=f.querySelector(`[name=${k}]:checked`);return `- ${q} ${e?o[+e.value][0]:'(sin marcar)'}`};
+ return ['La montaña siguiente: lo que decidí','','Para empezar',...DEC.slice(0,YA).map(una),`- Ositos del pueblo: ${no(false)}`,'','Puede esperar',...DEC.slice(YA).map(una),`- Vecinos de los otros valles: ${no(true)}`,`- Además: ${EXTRAS.filter(([k])=>$('x-'+k).checked).map(([,t])=>t[0].toLowerCase()+t.slice(1)).join(', ')||'nada'}`,...($('nota').value.trim()?['','Algo más: '+$('nota').value.trim()]:[])].join('\n')};
 const muestra=()=>{$('texto').textContent=texto();$('copiado').textContent=''};
 $('form').addEventListener('change',muestra);$('form').addEventListener('submit',(e)=>e.preventDefault());$('nota').addEventListener('input',muestra);
 $('todo').addEventListener('click',()=>{for(const [k] of DEC)if(!$(k+'-0').checked)$(k+'-0').click()});
 $('copiar').addEventListener('click',async()=>{const t=texto();try{await navigator.clipboard.writeText(t);$('copiado').textContent='Copiado. Pégalo en la conversación.'}catch{const r=document.createRange();r.selectNodeContents($('texto'));getSelection().removeAllRanges();getSelection().addRange(r);$('copiado').textContent='No se pudo copiar solo: el texto quedó seleccionado para copiarlo a mano.'}});
 for(const t of document.querySelectorAll('table.stack')){const h=[...t.rows[0].cells].map((c)=>c.textContent);for(const r of t.tBodies[0].rows)[...r.cells].forEach((c,i)=>{if(i)c.dataset.l=h[i]})}
+// Cualquier foto en grande: se abre sobre la página y se pasa a la de al lado
+const Z=$('zoom'),FOT=[...document.querySelectorAll('main .foto img, .foto img')].filter((x,i,l)=>l.indexOf(x)===i);let za=0;
+const enGrande=(i)=>{za=(i+FOT.length)%FOT.length;const o=FOT[za],m=$('zoom-img');m.src=o.currentSrc||o.src;m.width=o.width;m.alt=o.alt;m.width=o.getAttribute('width');m.height=o.getAttribute('height');$('zoom-pie').textContent=o.alt;if(!Z.open)Z.showModal();$('zoom-caja').scrollTo({left:($('zoom-caja').scrollWidth-$('zoom-caja').clientWidth)/2})};
+FOT.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='ver';b.setAttribute('aria-label','Ver en grande: '+o.alt);b.addEventListener('click',()=>enGrande(FOT.indexOf(o)));o.after(b)});
+$('zoom-antes').addEventListener('click',()=>enGrande(za-1));$('zoom-sigue').addEventListener('click',()=>enGrande(za+1));$('zoom-cierra').addEventListener('click',()=>Z.close());
+Z.addEventListener('click',(e)=>{if(e.target===Z||e.target.id==='zoom-caja')Z.close()});Z.addEventListener('keydown',(e)=>{if(e.key==='ArrowRight')enGrande(za+1);if(e.key==='ArrowLeft')enGrande(za-1)});
+// Un solo clip a la vez
+for(const v of document.querySelectorAll('video'))v.addEventListener('play',()=>{for(const o of document.querySelectorAll('video'))if(o!==v)o.pause()});
 pinta();muestra();
 }
 </script>

@@ -197,3 +197,12 @@ export function arbolLibro(k = 1, banca = false) {
   G.add(a, arma(m, new Modelo()));
   return G;
 }
+/** Matas y arbolitos que cierran la punta de la plaza: cada uno, [x, z, tamaño]. */
+export function setos(...l) {
+  const m = new Modelo(), G = new T.Group(), V = [['#3f6d45', '#74a355'], ['#4a7a42', '#86b05c'], ['#2f6a44', '#5f9a55']];
+  l.forEach(([x, z, k], i) => { const y = altura(x, z); [[0, 0.9, 0, 1.2], [-1.1, 0.6, 0.3, 0.9], [1.1, 0.65, 0.1, 0.95], [0.3, 0.5, 0.9, 0.8]].forEach(([a, b, c, r], j) => follaje(m, x + a * k, y + b * k, z + c * k, r * k, V[(i + j) % 3], i + j)); });
+  const g = new T.Mesh(m.geometria(), hojasMate({ seco: 0.4 }));
+  g.castShadow = g.receiveShadow = true;
+  G.add(g);
+  return G;
+}

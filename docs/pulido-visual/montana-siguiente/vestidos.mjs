@@ -62,12 +62,21 @@ const vecinos = {
   'osos.js': [
     ["import { mezcla, Modelo, paso, tabla, tope } from './util.js';", "import { mezcla, Modelo, paso, semilla, tabla, tope } from './util.js';"],
     ['obj.scale.setScalar(alto / 100);', 'obj.scale.setScalar(alto / 100);\n  if (PORTE[quien]) b[0].scale.set(...PORTE[quien]);'],
-    ["const SENTADOS = new Set(", `${extra('vecinos')}\nconst SENTADOS = new Set(`],
+    ["const SENTADOS = new Set(", `${extra('vecinos')}\n${extra('vecinos-propios')}\nconst SENTADOS = new Set(`],
   ],
 };
 /** Los negocios y casas nuevos, entre las piezas de la calle. */
-const negocios = { 'calles.js': [['export const CALLES = { pinoDePlaza', `${extra('negocios')}\nexport const CALLES = { negocio, barrio, gradas, tarima, arbolLibro, valija: () => maleta(), pinoDePlaza`], (t) => `import { maleta } from './forasteros.js';\nimport { florido } from './vegetacion.js';\n${t}`], 'vegetacion.js': [['function florido() {', 'export function florido() {']] };
+const negocios = { 'calles.js': [['export const CALLES = { pinoDePlaza', `${extra('negocios')}\n${extra('hitos')}\n${extra('puestos')}\nexport const CALLES = { hito, transporte, puesto, negocio, barrio, setos, gradas, tarima, arbolLibro, valija: () => maleta(), pinoDePlaza`], (t) => `import { maleta } from './forasteros.js';\nimport { sobre } from './terreno.js';\nimport { florido } from './vegetacion.js';\n${t}`], 'vegetacion.js': [['function florido() {', 'export function florido() {']] };
+/** El edificio de la plaza, en el sitio de la iglesia, y los colores del kiosco. */
+const plaza = (cual, k1, k2, propios) => [
+  ['iglesia(m, v, -51.2, 95.2, camp);', `EDIFICIO.${cual}(m, v, -51.2, 95.2, camp);`],
+  ["AZ = '#1c9c9c', AZO = '#157d80'", `AZ = '${k1}', AZO = '${k2}'`],
+  ['  G.userData.campana = campana;', `  G.userData.campana = campana;\n  G.add(propiosEn(...${JSON.stringify(propios)}));`],
+  (t) => `import { propiosEn } from './calles.js';\n${t}\n${extra('edificios')}`,
+];
 const nuevos = { ...vecinos, ...negocios };
+/** Los negocios que se mudan llevan el tejado del valle, menos los de los pinares y los de hoy, que ya van bien. */
+const techos = (tonos, orilla) => ({ 'calles.js': [...negocios['calles.js'], ['\nfunction local(', `\nfor (const k of ['lila', 'cafe', 'pino', 'azul', 'barro']) TEJAS_DE[k] = ${JSON.stringify([tonos, orilla])};\nfunction local(`]] });
 export const VESTIDOS = {
   hoy: {},
   vecinos: nuevos,
@@ -75,7 +84,7 @@ export const VESTIDOS = {
     ...nuevos,
     'geometria.js': [silueta(SILUETA.pinar)],
     'suelo.js': suelo('pinar'),
-    'pueblo.js': tejas(['#2f7f78', '#256c69', '#3b9087', '#1f5f60', '#4a9d90'], '#1c5152'),
+    'pueblo.js': [...tejas(['#2f7f78', '#256c69', '#3b9087', '#1f5f60', '#4a9d90'], '#1c5152'), ...plaza('pinar', '#d5602f', '#b84c24', ['pino', 700, 480, 0.8, 'vagoneta'])],
     'vegetacion.js': [["OTONO = ['#ffb53d', '#f5a02e', '#ffc85c']", "OTONO = ['#ff6a3c', '#f04c32', '#ff9a3d']"], ['az() < 0.3 ? OTONO[i % 3] : VERDES[i % 5]]);\n    else pinos', 'az() < 0.62 ? OTONO[i % 3] : VERDES[i % 5]]);\n    else pinos']],
     'lejania.js': lejos(ANTERIOR),
   },
@@ -89,18 +98,20 @@ export const VESTIDOS = {
   // El volcán dormido: cono de roca negra, prado muy verde y tejados de barro oscuro.
   piedra: {
     ...nuevos,
+    ...techos(['#7b4638', '#6a3a31', '#8d5342', '#5f342d', '#99604a'], '#4c2822'),
     'geometria.js': [silueta(SILUETA.piedra)],
     'suelo.js': suelo('piedra'),
-    'pueblo.js': [...tejas(['#7b4638', '#6a3a31', '#8d5342', '#5f342d', '#99604a'], '#4c2822'), ...fachadas(['#f2c14e', '#e8793f', '#59a9a0', '#f4e3c3', '#d9566b', '#6b8fc9'])],
+    'pueblo.js': [...tejas(['#7b4638', '#6a3a31', '#8d5342', '#5f342d', '#99604a'], '#4c2822'), ...fachadas(['#f2c14e', '#e8793f', '#59a9a0', '#f4e3c3', '#d9566b', '#6b8fc9']), ...plaza('piedra', '#e0a033', '#c4832a', ['arco', 640, 640, 0.9, 'camioncito'])],
     'vegetacion.js': [["['#4f9a50', '#62ab55', '#458c55']", "['#c9402f', '#4f9a50', '#3f8a48']"], ["OTONO = ['#ffb53d', '#f5a02e', '#ffc85c']", "OTONO = ['#ffd23d', '#ffc02e', '#ffe06a']"]],
     'lejania.js': lejos([{ ...ANTERIOR[0], monte: SILUETA.pinar, suelo: 'pinar' }]),
   },
   // La costa: peñón dorado, palmeras en vez de pinos, ranchos de palma y arena.
   costa: {
     ...nuevos,
+    ...techos(['#cfa866', '#bf9656', '#dcb877', '#b28a4c', '#e3c487'], '#96703a'),
     'geometria.js': [silueta(SILUETA.costa)],
     'suelo.js': suelo('costa', ['float are = vZona.x*(1. - roca);', 'float are = max(vZona.x, smoothstep(86., 97., P.z + (hn - .5)*16.)*smoothstep(3.4, 1.6, P.y))*(1. - roca);']),
-    'pueblo.js': [...tejas(['#cfa866', '#bf9656', '#dcb877', '#b28a4c', '#e3c487'], '#96703a'), ...fachadas(['#7fd0cf', '#fff3dc', '#ff9f80', '#8cc7ee', '#ffd676', '#f7b6c6'])],
+    'pueblo.js': [...tejas(['#cfa866', '#bf9656', '#dcb877', '#b28a4c', '#e3c487'], '#96703a'), ...fachadas(['#7fd0cf', '#fff3dc', '#ff9f80', '#8cc7ee', '#ffd676', '#f7b6c6']), ...plaza('costa', '#ff7f5c', '#e5644a', ['molino', 690, 440, 1, 'busito'])],
     'vegetacion.js': [['export function pino(n = 9) {', `${extra('palma')}\nfunction pinoDeSiempre(n = 9) {`], ['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 0.12, 0.60 + az() * 0.22)', "C.set('#ffffff').multiplyScalar(0.86 + az() * 0.2)"], ['C.setHSL(0.41 + az() * 0.05, 0.24, 0.50 + az() * 0.22)', "C.set('#ffffff').multiplyScalar(0.8 + az() * 0.2)"], ["OTONO = ['#ffb53d', '#f5a02e', '#ffc85c']", "OTONO = ['#ff8fb8', '#ff7aa8', '#ffa6c8']"]],
     'horas.js': [["agua: '#159aa6', aguaBaja: '#6fd3c4'", "agua: '#0fa3bf', aguaBaja: '#7fe6d2'"]],
     'lejania.js': lejos([{ ...ANTERIOR[0], monte: SILUETA.piedra, suelo: 'piedra' }]),
@@ -108,14 +119,18 @@ export const VESTIDOS = {
   // La más alta: agujas de hielo, nieve casi hasta el pueblo y tejados blancos.
   nieve: {
     ...nuevos,
+    ...techos(['#eef4f8', '#dfeaf2', '#f8fbfd', '#d3e2ec', '#ffffff'], '#b7cbd9'),
     'geometria.js': [silueta(SILUETA.nieve)],
     'suelo.js': suelo('nieve'),
-    'pueblo.js': [...tejas(['#eef4f8', '#dfeaf2', '#f8fbfd', '#d3e2ec', '#ffffff'], '#b7cbd9'), ...fachadas(['#d9566b', '#e7a13d', '#3f8f96', '#7a6ab8', '#c8503c', '#4f86b8'])],
-    'vegetacion.js': [["['#3a7a55', '#7fb98a'], { y, ry: i * 0.7 }", "['#eaf3f7', '#4f8f7c'], { y, ry: i * 0.7 }"], ["VERDES = ['#5f9f52', '#6fae58', '#4f9160', '#83b85c', '#569a6c']", "VERDES = ['#dfeaf0', '#cfe0ea', '#e8f1f5', '#d6e6ee', '#f2f7fa']"], ["OTONO = ['#ffb53d', '#f5a02e', '#ffc85c']", "OTONO = ['#dfeaf0', '#e8f1f5', '#ffffff']"], ["['#6fa64c', '#7fb354', '#639a48', '#93bf5e']", "['#b9cfd6', '#cbdde2', '#a9c3cc', '#dbe8ec']"], ["['#4f9a50', '#62ab55', '#458c55']", "['#cfe0e4', '#dfeaee', '#bcd2d8']"]],
+    'pueblo.js': [...tejas(['#eef4f8', '#dfeaf2', '#f8fbfd', '#d3e2ec', '#ffffff'], '#b7cbd9'), ...fachadas(['#d9566b', '#e7a13d', '#3f8f96', '#7a6ab8', '#c8503c', '#4f86b8']), ...plaza('nieve', '#c43d35', '#a5302b', ['cristales', 690, 560, 1.1, 'quitanieves']), ["['#3d7f3f', '#7fb552']", "['#9fbecb', '#f6fbfd']", true], ['diffuseColor.rgb *= .90 + .14*mp;', 'diffuseColor.rgb *= .90 + .14*mp; diffuseColor.rgb = mix(diffuseColor.rgb*vec3(.86,.94,1.04), vec3(.80,.88,.95), smoothstep(.62, .84, ruido(vMundo.xz*.21 + 4.) + .28*ruido(vMundo.xz*.9)));']],
+    'vegetacion.js': [["['#3a7a55', '#7fb98a'], { y, ry: i * 0.7 }", "['#eaf3f7', '#4f8f7c'], { y, ry: i * 0.7 }"], ["VERDES = ['#5f9f52', '#6fae58', '#4f9160', '#83b85c', '#569a6c']", "VERDES = ['#dfeaf0', '#cfe0ea', '#e8f1f5', '#d6e6ee', '#f2f7fa']"], ["OTONO = ['#ffb53d', '#f5a02e', '#ffc85c']", "OTONO = ['#dfeaf0', '#e8f1f5', '#ffffff']"], ["['#6fa64c', '#7fb354', '#639a48', '#93bf5e']", "['#b9cfd6', '#cbdde2', '#a9c3cc', '#dbe8ec']"], ["['#4f9a50', '#62ab55', '#458c55']", "['#cfe0e4', '#dfeaee', '#bcd2d8']"], ["['#7fae50', i % 2 ? '#a9d06c' : '#c4e58a']", "['#bcd3da', i % 2 ? '#e2eff3' : '#f4fafc']"], ["i % 3 ? (i % 2 ? '#2f8f63' : '#46a873') : '#69bd80'", "i % 3 ? (i % 2 ? '#8fb9b4' : '#b4d3d2') : '#e6f3f4'"], ["['#ffffff', '#ff8f7a', '#ffd86b', '#f7a6c8', '#ffb35c', '#ff6f61']", "['#ffffff', '#cfe6f5', '#a9cdea', '#ffffff', '#dcd3f2', '#eef6fb']"], ["'#5aa04f'", "'#a9c6c6'"], ["'#4f9447'", "'#a9c6c6'"], ["'#4f8f45'", "'#9dbcbc'"]],
+    'prado.js': [["V = [['#4a7a42', '#86b05c'], ['#3f6d45', '#74a355'], ['#5b8547', '#9cbf66']]", "V = [['#a9c4cc', '#f4fafc'], ['#b7cdd6', '#ffffff'], ['#9fbbc6', '#eaf4f8']]"]],
     'lejania.js': lejos([{ ...ANTERIOR[0], monte: receta(9).monte, suelo: 'anil' }]),
   },
   // La cordillera de un bitcoin: diez montañas, vistas desde el lago. La primera es la de hoy.
   cordillera: {
+    // Sin la bruma de lejos, para que cada montaña tenga su color.
+    'horas.js': [['nieblaD: 0.00115', 'nieblaD: 0.00022'], ['nieblaD: 0.00098', 'nieblaD: 0.00034']],
     'geometria.js': [silueta(null)],
     'suelo.js': suelo(null),
     'lejania.js': lejos([['hoy', null], ['pinar', 'pinar'], ['piedra', 'piedra'], ['anil', 'costa', 1], ['costa', 'costa'], ['barro', 'pinar', 1], ['pinar', 'piedra', 1], ['anil', null, 1], ['piedra', 'nieve', 1], ['nieve', 'nieve']].map(([s, m, espejo], i) => ({
@@ -128,6 +143,11 @@ const vaConstruyendo = (v, n) => ({ ...v, 'pueblo.js': [...v['pueblo.js'], ['  f
 VESTIDOS['pinar-dia1'] = vaConstruyendo(VESTIDOS.pinar, 0);
 VESTIDOS['pinar-mitad'] = vaConstruyendo(VESTIDOS.pinar, 6);
 
+/** Las tres cosas de una montaña de receta, elegidas por su número entre las cuatro hechas a mano. El hito se para en su ladera. */
+const tres = (n, m) => {
+  const q = [...m.monte.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((v) => [+v[1], +v[2]]), i = q.findIndex(([x]) => x > 700), k = (700 - q[i - 1][0]) / (q[i][0] - q[i - 1][0]), y = q[i - 1][1] + (q[i][1] - q[i - 1][1]) * k;
+  return plaza(['pinar', 'piedra', 'costa', 'nieve'][(n + 1) % 4], m.tonos[0], m.orilla, [['molino', 'pino', 'arco', 'cristales'][n % 4 ? (n + 2) % 4 : 1], 700, Math.min(690, Math.round(y + 46)), 0.85, ['vagoneta', 'camioncito', 'busito', 'quitanieves'][(n * 3) % 4]]);
+};
 /** Cualquier montaña de la receta: `receta-12`, con la 11 encendida enfrente. */
 const PALMERAS = VESTIDOS.costa['vegetacion.js'].slice(0, 3), FLOR = VESTIDOS.costa['vegetacion.js'][3], ROJO = VESTIDOS.pinar['vegetacion.js'];
 for (let n = 2; n <= 400; n++) Object.defineProperty(VESTIDOS, `receta-${n}`, { get() {
@@ -137,7 +157,8 @@ for (let n = 2; n <= 400; n++) Object.defineProperty(VESTIDOS, `receta-${n}`, { 
     ...nuevos,
     'geometria.js': [silueta(m.monte)],
     'suelo.js': suelo('esta'),
-    'pueblo.js': tejas(m.tonos, m.orilla),
+    ...techos(m.tonos, m.orilla),
+    'pueblo.js': [...tejas(m.tonos, m.orilla), ...tres(n, m)],
     'vegetacion.js': { pinos: [], 'pinos y otoño': ROJO, palmeras: [...PALMERAS, FLOR], 'árboles en flor': [FLOR, ROJO[1]] }[m.bosque].concat(negocios['vegetacion.js'].filter((c) => !PALMERAS.concat(ROJO, [FLOR]).includes(c))),
     'lejania.js': lejos([{ ...ANTERIOR[0], ...(n > 2 && { monte: a.monte, suelo: 'antes' }) }]),
   };
@@ -160,3 +181,9 @@ VESTIDOS.estante = {
 VESTIDOS['borde-pinos'] = { 'guirnaldas.js': [['export const BORDES = {', `${extra('borde')}\nexport const BORDES = { pinos,`]] };
 // El mismo oficio, otra persona: cuatro médicos que salen de la receta de ositos.
 VESTIDOS['receta-osos'] = { ...negocios, 'osos.js': [...vecinos['osos.js'], ['const SENTADOS = new Set(', `${extra('receta-osos')}\nconst SENTADOS = new Set(`]] };
+/** Para el clip: la heladera llega con su maleta y todavía sin el sorbete, así puede saludar. */
+VESTIDOS['vecina-llega'] = { ...nuevos, 'osos.js': [...vecinos['osos.js'], (t) => {
+  const i = t.indexOf('\n  heladera(m) {'), f = t.indexOf('\n  florista(m) {'), h = t.slice(i, f), sin = h.replace('ALZA(1, R)', '{ ...R, codo: [28, 33, 4], mano: [22, 24, 14], cierra: 0.42 }').replace(/\n      m\.hueso = MANO_D;[\s\S]*?m\.hueso = CUERPO;/, '');
+  if (i < 0 || sin.length > h.length - 300) throw new Error('la heladera cambió');
+  return t.slice(0, i) + sin + t.slice(f);
+}] };

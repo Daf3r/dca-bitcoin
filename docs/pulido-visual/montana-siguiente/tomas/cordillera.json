@@ -1,1 +1,1 @@
-[{"nombre":"amanecer","an":2000,"al":760,"dia":{},"foto":{"t":5,"p":[0,46,-90],"o":[-8,50,-790],"fov":27,"horas":["amanecer"],"altitud":1}},{"nombre":"noche","an":2000,"al":760,"dia":{},"foto":{"t":5,"p":[0,46,-90],"o":[-8,50,-790],"fov":27,"horas":["noche"],"altitud":1}}]
+[{"nombre":"amanecer","an":2000,"al":760,"dia":{},"foto":{"t":5,"p":[-6,46,-90],"o":[-10,50,-790],"fov":29,"horas":["amanecer"],"altitud":1}},{"nombre":"noche","an":2000,"al":760,"dia":{},"foto":{"t":5,"p":[-6,46,-90],"o":[-10,50,-790],"fov":29,"horas":["noche"],"altitud":1}}]
