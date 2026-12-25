@@ -573,6 +573,7 @@ function pintarTarjeta(hitos = fiestasConfirmadas(S.red)) {
   const r = S.red, sec = $('red'), vac = $('red-vacia');
   if (!sec || !vac) return;
   pintarPuerta(r);
+  document.dispatchEvent(new Event('libro:bloques')); // (590) la luna del halving
   const libro = vozLibro(), nodo = libro ? 'el nodo del libro' : 'tu nodo';
   // Sin nodo o durante la primera consulta, dejar libre el sitio del andén.
   const enRed = sec.contains(document.activeElement);

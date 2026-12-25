@@ -150,6 +150,10 @@ def falso(url: str, timeout: int = 8):
     if esc == "sinhist":
         raise OSError("histórico caído")
     q = parse_qs(urlparse(url).query)
+    if "granularity=3600" in url:  # (591) las últimas 24 horas: una ola alrededor del precio de hoy
+        hora = int(time.time() // 3600) * 3600
+        cierre = [round(PRECIO * (1 + 0.018 * math.sin(k * 0.42) + 0.006 * math.sin(k * 1.7)), 2) for k in range(25)]
+        return [[hora - k * 3600, min(cierre[k], cierre[k + 1]) * (1 - 0.002 - 0.002 * (k % 3)), max(cierre[k], cierre[k + 1]) * (1.002 + 0.0015 * (k % 4)), cierre[k + 1], cierre[k], 5] for k in range(24)]
     if "coinbase" in url:
         a = date.fromisoformat(q["start"][0][:10])
         b = date.fromisoformat(q["end"][0][:10])

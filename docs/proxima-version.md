@@ -137,15 +137,18 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 - **76. Mide entre dos días** (hecha en el [474](campamentos/474-medir-entre-dos-dias.md)). Arrastras dos marcas sobre el gráfico y te dice qué pasó en ese tramo: cuánto cambió el precio, cuántas compras hubo y cuánto juntaste.
 - **77. Mira cómo se forma tu promedio** (hecha en el [503](campamentos/503-como-va-lo-que-compre.md)). Las compras caen una por una y la línea del costo promedio sube o baja con cada una. Al principio salta mucho. Después de cincuenta, casi no se mueve.
-- **78. Los farolitos del lago**. Cada compra es un farolito sobre el agua. Vuela más alto si hoy vale más que el día que la hiciste, y flota más bajo si vale menos. Todos tienen el mismo color.
-- **79. El reloj del precio**. Las últimas veinticuatro horas dadas la vuelta como un reloj. El color de fondo es el cielo de esa hora.
-- **80. La luna del halving**. Una luna que tarda cuatro años en llenarse. El día del halving sale llena sobre el lago y empieza otra vez.
+- **78. Los farolitos del lago** (hecha en el [592](campamentos/592-los-farolitos-del-lago.md)). Cada compra es un farolito sobre el agua. Vuela más alto si hoy vale más que el día que la hiciste, y flota más bajo si vale menos. Todos tienen el mismo color.
+- **79. El reloj del precio** (hecha en el [591](campamentos/591-el-reloj-del-precio.md)). Las últimas veinticuatro horas dadas la vuelta como un reloj. El color de fondo es el cielo de esa hora.
+- **80. La luna del halving** (hecha en el [590](campamentos/590-la-luna-del-halving.md)). Una luna que tarda cuatro años en llenarse. El día del halving sale llena sobre el lago y empieza otra vez.
 - **81. Todo de un vistazo en el monitor** (hecha en el [483](campamentos/483-todo-de-un-vistazo.md)). En una pantalla de 1920 hay espacio de sobra. Una vista para la PC con los cuatro gráficos juntos, sin deslizar, y el valle arriba como una franja. Al pasar por uno, los otros marcan el mismo día.
 - **82. El faro late con cada bloque** (hecha en el [551](campamentos/551-el-faro-late-con-cada-bloque.md)). Cuando la red mina un bloque nuevo, el faro del lago da un destello más fuerte. Es una forma tranquila de ver que Bitcoin sigue andando, sin números.
 
 ### Un Resumen que se siente en las manos
 
 - **83. La mesa del guía**. En el monitor, el Resumen puede ser la mesa de trabajo del guía. Cada objeto es una tarjeta de las de hoy y se abre al tocarlo. Las tarjetas de siempre siguen ahí para quien las prefiera.
+  **No se hace**: la descartó el dueño el 24 dic 2026. Era para un Resumen de nueve tarjetas; desde el [502](campamentos/502-el-resumen-de-un-vistazo.md) son cuatro y a 1920 se ven casi sin deslizar. En la mesa,
+  «¿cómo voy hoy?» costaría un toque por objeto, y lo que hoy se lee de un vistazo quedaría tapado. Lo de tocar objetos del valle ya está: los letreros de [la orilla](campamentos/522-el-menu-repartido.md),
+  el buzón y el voceador. Y sería una segunda portada que mantener, detrás de un ajuste.
 - **84. Cada wallet tiene su casa** (hecha en el [505](campamentos/505-que-anote-y-donde-esta.md)). «Dónde están tus sats» se vuelve dos casas: la tuya, con el cofre, y la tienda del exchange. Al anotar un traslado, el cartero lleva el saquito de una a otra.
 - **85. El voceador del domingo** (hecha en el [480](campamentos/480-el-voceador.md)). El domingo el osezno sale a la plaza con el periódico en alto. Lo tocas y se abre el Diario.
 - **86. Cada farol, una semana** (hecha en el [509](campamentos/509-cada-farol-una-semana.md)). El sendero ya tiene faroles. Aquí cada uno es una semana tuya: al pasar por encima se aviva y te dice qué compraste. Una semana sin compra tiene su farol igual, solo que apagado.

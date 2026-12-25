@@ -21,6 +21,14 @@ export const CAMBIOS = [
     ],
   },
   {
+    id: '2026-12-wc-los-farolitos-del-lago',
+    items: [
+      'En Gráficos, cada compra es un farolito en el lago: más alto si hoy vale más. Toca uno y míralo.',
+      'El reloj del precio da la vuelta a las últimas 24 horas. Pasa el dedo y lee cada hora.',
+      'La luna del halving se llena poco a poco y tarda unos cuatro años.',
+    ],
+  },
+  {
     id: '2026-12-wc-la-orilla',
     items: [
       'Las paradas están al otro lado del lago. Toca el letrero del prado y pasea por ellas con las flechas.',

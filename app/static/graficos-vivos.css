@@ -1,0 +1,105 @@
+/* 590 a 592 · Las tarjetas vivas de Gráficos: la luna del halving, el reloj del precio y los farolitos del lago. La pide graficos-vivos.js al
+   llegar a la pestaña. Todo son fotos del valle; solo se mueven `transform` y `opacity`, con «todos» los efectos y la tarjeta a la vista. */
+.viva { container: viva / inline-size; padding: var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); background: var(--s1) var(--velo-tarjeta); box-shadow: inset 0 1px 0 var(--filo), var(--sombra); }
+.viva[hidden], .viva-renglon[hidden] { display: none; }
+.viva h2 { margin: 0; font: 600 1.25rem/1.2 var(--serif); letter-spacing: -.02em; }
+.viva i { display: block; }
+.viva-v { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .4em; margin: .35rem 0 0; color: var(--txt2); }
+.viva-v b { color: var(--txt); font: 400 clamp(1.9rem, 9cqi, 2.5rem)/1.1 var(--serif); letter-spacing: -.02em; }
+.viva-f { margin: .2rem 0 0; font-weight: 600; }
+.viva-t { margin: .5rem 0 0; color: var(--txt2); font-size: .95rem; line-height: 1.45; text-wrap: pretty; }
+.viva-renglon { padding: 12px var(--tarjeta-relleno); border-radius: var(--tarjeta-radio); box-shadow: inset 0 0 0 1.5px var(--s3); color: var(--txt2); }
+.viva-renglon p { margin: 0; }
+.viva-renglon b { color: var(--txt); font-weight: 600; }
+
+/* 590 · La luna del halving. Es de noche siempre, a la hora que sea y con cualquier tema: así se ve la luna. */
+.lh-cuerpo { display: grid; gap: 16px; height: 100%; grid-template-rows: auto 1fr; }
+/* La luna va siempre detrás de la tierra: todo se mide con el alto de la escena, igual que la foto, y ahí arriba no hay cerros ni nubes. La escena
+   nunca es más ancha que la foto (1.63 veces su alto). */
+.lh-escena { container: noche / size; position: relative; isolation: isolate; overflow: hidden; height: max(280px, 63cqi); --x: 32.7cqh; border-radius: 18px; background: #1b2a55; }
+.lh[data-cerca] .lh-escena { background-image: url("foto-luna-lago.webp"); background-size: auto 100%; }
+.lh-escena i { position: absolute; }
+.lh-astro { left: var(--x); top: 24.5cqh; width: 41cqh; height: 41cqh; margin: -20.5cqh; }
+.lh-astro::before { content: ""; position: absolute; inset: -46%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 206 105 / .62) 40%, rgb(255 190 90 / .2) 66%, transparent); opacity: calc(.12 + .88 * var(--luz)); }
+.lh-astro > i { inset: 0; background: center / contain no-repeat; }
+.lh-camino { left: var(--x); top: 64cqh; width: 38cqh; height: 35.5cqh; margin-left: -19cqh; opacity: calc(.12 + .78 * var(--luz)); -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
+.lh-camino > i { inset: 0; }
+.lh-camino > i + i { opacity: .35; }
+.lh-muelle { right: -9cqh; bottom: -9cqh; width: 66cqh; aspect-ratio: 640 / 517; }
+.lh[data-cerca] .lh-camino > i { background: url("foto-luna-estela.webp") 0 0 / 200% 100% no-repeat; }
+.lh[data-cerca] .lh-camino > i + i { background-position: 100% 0; }
+.lh[data-cerca] .lh-muelle { background: url("foto-luna-muelle.webp") center / contain no-repeat; }
+html[data-efectos="todos"] .lh-astro > i, html[data-efectos="todos"] .lh-astro::before { transition: transform 2.8s cubic-bezier(.2, .7, .25, 1), opacity 2.2s ease; }
+html[data-efectos="todos"] .lh:not([data-llego]) .lh-astro > i { transform: translateY(34%); opacity: 0; }
+html[data-efectos="todos"] .lh:not([data-llego]) .lh-astro::before { transform: scale(.7); opacity: 0; }
+html[data-efectos="todos"]:not([data-ligero], [data-oculta]) .lh[data-visible] .lh-camino > i { animation: lh-riela 5.2s ease-in-out infinite; }
+html[data-efectos="todos"]:not([data-ligero], [data-oculta]) .lh[data-visible] .lh-camino > i + i { animation-delay: -2.6s; }
+@keyframes lh-riela { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@container viva (min-width: 46rem) {
+  .lh-cuerpo { grid-template: auto / minmax(17rem, 1fr) 1.4fr; gap: 32px; align-items: center; }
+  .lh-escena { height: max(400px, 35cqi); }
+}
+/* 591 · El reloj del precio. La escena mide 330 × 300, con el centro del reloj en (199, 156) y la carátula de 100 de radio: las mismas medidas de
+   la foto, de la línea y de la manecilla. */
+.rp-cuerpo { display: grid; gap: 12px; height: 100%; align-content: space-between; }
+.rp-dos { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: .7rem 0 0; }
+/* Cada uno ocupa ya lo que medirá con su cifra: si no, al llegar las horas la tarjeta daba un salto en el teléfono. */
+.rp-dos > div { flex: 0 1 14.5rem; }
+.rp-dos dt { display: flex; align-items: center; gap: 7px; color: var(--txt2); font-size: .95rem; }
+.rp-dos dt i { width: 0; height: 0; border: 6px solid transparent; }
+.rp-dos .rp-alto { border-top: 0; border-bottom: 10px solid var(--txt); }
+.rp-dos .rp-bajo { border-bottom: 0; border-top: 10px solid var(--txt); }
+.rp-dos dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rp-escena { container: reloj / inline-size; position: relative; width: min(100% + 20px, 470px); margin-inline: -10px; aspect-ratio: 330 / 300; justify-self: center; align-self: end; }
+.rp-escena > * { position: absolute; }
+.rp-foto, .rp-escena > svg { inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rp[data-cerca] .rp-foto { background: url("foto-reloj.webp") center / contain no-repeat; }
+.rp-escena > svg { transition: opacity .3s; }
+.rp:not([data-listo]) .rp-escena > svg { opacity: 0; }
+.rp-escena path, .rp-escena circle { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.rp-escena .rp-guia { stroke: rgb(255 255 255 / .34); stroke-width: 1; stroke-dasharray: 1 4; }
+.rp-escena .rp-banda { fill: rgb(255 255 255 / .36); }
+.rp-funda { stroke: rgb(12 25 54 / .62); stroke-width: 6; }
+.rp-linea { stroke: #fff; stroke-width: 2.8; }
+.rp-escena .rp-marcas path { fill: #fff; stroke: #0c1936; stroke-width: 1.6; }
+.rp-escena .rp-punto circle { fill: #fff; stroke: #0c1936; stroke-width: 2.6; }
+.rp-punto path { stroke: #fff; stroke-width: 1.6; }
+/* La manecilla mide 40 × 90 y gira sobre el centro del reloj, que le queda 40 por debajo. */
+.rp-mano { left: calc(179 / 330 * 100%); top: calc(26 / 300 * 100%); width: calc(40 / 330 * 100%); height: calc(90 / 300 * 100%); transform: rotate(var(--g, 0deg)); transform-origin: 50% calc(130 / 90 * 100%); pointer-events: none; }
+.rp[data-cerca][data-astro="sol"] .rp-mano { background: url("foto-reloj-sol.webp") center / contain no-repeat; }
+.rp[data-cerca][data-astro="luna"] .rp-mano { background: url("foto-reloj-luna.webp") center / contain no-repeat; }
+.rp-dial { left: calc(99 / 330 * 100%); top: calc(56 / 300 * 100%); width: calc(200 / 330 * 100%); aspect-ratio: 1; border-radius: 50%; cursor: pointer; touch-action: pan-y; }
+.rp-dial:focus-visible { outline: 3px solid var(--foco, var(--txt)); outline-offset: 3px; }
+html[data-efectos="todos"] .rp-mano { transition: transform 2.4s cubic-bezier(.3, .1, .2, 1); }
+html[data-efectos="todos"] .rp:not([data-llego]) .rp-mano { transform: rotate(calc(var(--g, 0deg) - 360deg)); }
+html[data-efectos="ninguno"] .rp-escena > svg { transition: none; }
+@container viva (min-width: 46rem) { .rp-cuerpo { grid-template-columns: minmax(17rem, 1fr) 1.2fr; gap: 32px; align-items: center; } }
+@container graf (min-width: 69rem) { .graf-r:has(> #luna-halving.viva:not([hidden])):has(> #reloj-precio.viva) > :is(#reloj-precio, #luna-halving) { grid-column: span 6; & .lh-escena { height: 420px; } } }
+/* 592 · Los farolitos del lago. Siempre de noche, para que se vean las luces. */
+.fl { grid-column: 1 / -1; }
+.fl-escena { position: relative; isolation: isolate; overflow: hidden; --alto: clamp(300px, 36cqi, 420px); height: var(--alto); margin-top: 14px; border-radius: 18px; background: #16264f; font-size: .85rem; }
+.fl-escena > * { position: absolute; }
+.fl-fondo { inset: 0; }
+.fl[data-cerca] .fl-fondo { background: url("foto-farolitos-lago.webp") 62% 45% / cover no-repeat; }
+.fl-escena canvas { inset: 0; width: 100%; height: 100%; }
+/* La cuerda: el precio del día en que se compró. */
+.fl-cuerda { left: 0; right: 0; top: calc(var(--cuerda, 50%) - 2px); height: 4px; border-radius: 2px; background: repeating-linear-gradient(115deg, #fff0cf 0 5px, #d3ac74 5px 8px); box-shadow: 0 1px 3px rgb(4 10 30 / .8); opacity: .85; }
+/* La orilla se corta por la derecha: nada sale de la escena. */
+.fl-orilla { --an: calc(var(--alto) * .31 * 900 / 377); right: 0; bottom: -3px; width: calc(var(--an) - var(--corte, 34px)); height: calc(var(--alto) * .31); }
+.fl[data-cerca] .fl-orilla { background: url("foto-farolitos-orilla.webp") left bottom / var(--an) auto no-repeat; }
+.fl-regla { left: 8px; padding: 0 5px; border-radius: 7px; background: rgb(10 20 48 / .72); color: #fff; font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums; translate: 0 -50%; }
+.fl-elegido { left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.fl-elegido::before { content: ""; position: absolute; width: var(--talla); aspect-ratio: 1; translate: -50% -50%; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px rgb(8 18 46 / .75), inset 0 0 0 2px rgb(8 18 46 / .5); }
+.fl-mando { inset: 0; border-radius: inherit; cursor: pointer; touch-action: pan-y; }
+.fl-mando:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+.fl-fechas { display: flex; justify-content: space-between; margin: 6px 2px 0; color: var(--txt2); font-size: .9rem; }
+.fl-lee { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; min-height: var(--toque); }
+.fl-lee p { margin: 0; font-variant-numeric: tabular-nums; }
+.fl [hidden] { display: none; }
+html[data-efectos="todos"] .fl-escena canvas { transition: opacity 1.6s ease, transform 1.6s cubic-bezier(.2, .7, .25, 1); }
+html[data-efectos="todos"] .fl:not([data-llego][data-listo]) .fl-escena canvas { opacity: 0; transform: translateY(18px); }
+html[data-efectos="todos"]:not([data-ligero], [data-oculta]) .fl[data-visible][data-listo] .fl-luz { animation: fl-titila 4.6s 1.6s ease-in-out infinite; }
+html[data-efectos="todos"]:not([data-ligero], [data-oculta]) .fl[data-visible][data-listo] .fl-luz + .fl-luz { animation-delay: 3.9s; }
+@keyframes fl-titila { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+@media (forced-colors: active) { .viva, .viva-renglon { border: 1px solid CanvasText; } .viva :is(i, .lh-escena, .rp-escena, .fl-escena) { forced-color-adjust: none; } }
+@media print { .viva { break-inside: avoid; box-shadow: none; border: 1px solid #999; } }
