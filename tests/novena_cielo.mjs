@@ -51,11 +51,11 @@ try {
       const v=await p.evaluate(async()=>(await axe.run(document.querySelector('#proyeccion'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']},resultTypes:['violations']})).violations.map(v=>[v.id,v.nodes[0]?.target]));
       assert.deepEqual(v,[]);
       await tecla('Escape');
-      assert.equal(await d.count(),0);
+      await d.waitFor({state:'detached'}); // la ventana se quita cuando termina de irse (642)
       assert.equal(await estrellas(),'running');
       assert.equal(await p.evaluate(()=>document.activeElement.id),'dv-tv');
       await tecla('Escape');
-      assert.equal(await p.locator('.dv-hebra').count(),0);
+      await p.waitForFunction(()=>!document.querySelector('.dv-hebra'));
       assert.deepEqual(await almacen(),antes);
       console.log('OK · cielo y mando',width);
     }finally{await cerrar();}

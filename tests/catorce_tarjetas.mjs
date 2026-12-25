@@ -56,7 +56,8 @@ try {
     assert.equal(await p.locator('#rt-compacto').getAttribute('aria-pressed'),'false');
     assert.equal(await clave(),'ubicacion,capsulas');
     await p.keyboard.press('Escape');
-    assert.ok(!await panel.isVisible()&&await foco('#rt-abrir'));
+    await panel.waitFor({state:'hidden'});
+    assert.ok(await foco('#rt-abrir'));
     await abrir();
     assert.ok(await diario.isVisible());
     // (502) Las billeteras viven en Movimientos y lo escondido sigue escondido allí.
@@ -82,7 +83,7 @@ try {
     assert.equal(await panel.locator('input:checked').count(),4);
     assert.ok(await diario.isVisible()&&await p.locator('#ubicacion:not([data-omitida])').count()===1);
     await p.locator('#rt-volver').click();
-    assert.ok(!await panel.isVisible());
+    await panel.waitFor({state:'hidden'});
     await p.waitForFunction(()=>document.activeElement===document.getElementById('t-tramo')&&document.activeElement.getBoundingClientRect().top>=0);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     if(lector){
