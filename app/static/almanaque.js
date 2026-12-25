@@ -1,4 +1,4 @@
-import { $, S, esAdmin } from './estado.js';
+import { $, S } from './estado.js';
 import { escribirCarta } from './capsulas.js';
 import { fechaCorta, fechaHablada } from './lib.js';
 import { diasDelValle, celebracionesDe } from './dias-del-valle.js';
@@ -28,7 +28,7 @@ function mostrar(i, enfocar = false) {
   $('ca-texto').textContent = e.relato;
   // (472) En el Modo ambiental el valle se muda a ese día, sin guardar nada.
   $('ca-ver').setAttribute('href', `/ambiente?dia=${e.desde}`);
-  $('ca-carta').hidden = e.id !== 'amistad' || !esAdmin();
+  $('ca-carta').hidden = e.id !== 'amistad';
   for (const b of lista.children) b.setAttribute('aria-pressed', String(Number(b.dataset.acto) === actual));
   if (enfocar) $('ca-titulo').focus({ preventScroll: true });
   hoja.scrollTop = 0;

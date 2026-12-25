@@ -33,16 +33,17 @@ try {
       }
     }
     // Lo tocan: es él, y dice dónde está.
-    v.ponDia({ gato: 'fuente' });
-    v.cuadro({ t: 80 });
-    const g = v.gato, toca = v.toca(...g.pantalla);
+    v.ponDia({ turno: '', gato: 'fuente' });
+    // Con los oseznos corriendo por la plaza, a veces pasa uno por delante: se espera a que siga.
+    let g, toca, t0 = 80;
+    do { t0 += 2; v.cuadro({ t: t0 }); g = v.gato; toca = v.toca(...g.pantalla); } while (/^(El osezno|La osezna|El cartero)$/.test(toca) && t0 < 140);
     // Con un gato de compañero hay dos: tocar al que sube con «Tú» no es encontrar al escondido.
     v.ponCompanero('gato');
-    v.cuadro({ t: 80.5, dt: 0.5 });
+    v.cuadro({ t: t0 + 0.5, dt: 0.5 });
     const c = v.cabezaDe('El gato'), con = v.toca(c[0], c[1] + 3);
     v.ponCompanero('');
     v.ponDia({ gato: 'fuente', fauna: 'gato' });
-    v.cuadro({ t: 81 });
+    v.cuadro({ t: t0 + 1 });
     const enElClaro = v.gato;
     v.destruye();
     return { mal: [...mal], id: g.id, toca, con, enElClaro };

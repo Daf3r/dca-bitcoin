@@ -1,5 +1,7 @@
 # Campamento 15A · El Diario, cartas selladas y mensajes
 
+> **Cambió en el [573](573-la-capsula-del-tiempo.md)**: ahora cada quien, también un lector, escribe y anula su carta, y el texto de una sellada no le llega ni a quien la escribió.
+
 Movido tal cual de `CLAUDE.md` el 18 nov 2026 (solo se añadieron enlaces y alguna nota con fecha). Reglas vigentes e índice: [CLAUDE.md](../../CLAUDE.md).
 
 ## Campamento 15A · El Diario, cartas selladas y mensajes en la bandera

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { momentoEn } from '../app/static/fechas-3d.js';
+import { enPared } from '../valle3d/fuente/escuela.js';
 import { cabeAnimal, DIARIO } from '../valle3d/fuente/guiones.js';
 import { VUELTA } from '../valle3d/fuente/laguna.js';
 import { MOMENTO } from '../valle3d/fuente/momentos.js';
@@ -40,6 +41,7 @@ for (const [cual, lugar] of Object.entries(CLAROS)) for (const k of Object.keys(
   const V = R.map((rec) => Array.from({ length: rec.cuantos }, (_, g) => vuelta(rec, g, !DE_TIERRA.includes(k) ? undefined : (o, t) => {
     // A pie no se atraviesa nada: al tocón y a la piedra se sube uno, y a la flor solo se arrima.
     E.forEach(([x, z, r], i) => { const d = Math.hypot(o.x - x, o.z - z) - r; if (d < -0.15 && !(i === 0 || i === 2)) males.push(`${cual}, ${k}, vuelta ${g}: a los ${t.toFixed(1)} s está dentro de lo que hay en ${x.toFixed(1)}, ${z.toFixed(1)}`); });
+    if (enPared(o.x, o.z, 0.5)) males.push(`${cual}, ${k}, vuelta ${g}: a los ${t.toFixed(1)} s atraviesa la escuela en ${o.x.toFixed(1)}, ${o.z.toFixed(1)}`);
   })));
   V.forEach((W, q) => W.forEach((v, g) => {
     const quien = `${cual}, ${nombre(k, q, R.length)}, vuelta ${g}`, larga = v.paradas.reduce((a, p) => (p.dura > a.dura ? p : a), { dura: 0, t: 0 });
@@ -70,6 +72,7 @@ for (const [cual, lugar] of Object.entries(CLAROS)) for (const k of Object.keys(
         if (p.fuera) return;
         if (antes[i] && Math.hypot(p.x - antes[i].x, p.y - antes[i].y, p.z - antes[i].z) > 0.65) males.push(`${quien}, da un tirón a los ${u.toFixed(1)} s`);
         if (u > 1 && DE_TIERRA.includes(k)) E.forEach(([x, z, r], j) => { if (!(j === 0 || j === 2) && Math.hypot(p.x - x, p.z - z) - r < -0.15) males.push(`${quien}, atraviesa lo que hay en ${x.toFixed(1)}, ${z.toFixed(1)}`); });
+        if (DE_TIERRA.includes(k) && enPared(p.x, p.z, 0.5)) males.push(`${quien}, atraviesa la escuela en ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`);
         antes[i] = p;
       });
       if (k === 'venado' && P.every((p) => !p.fuera) && Math.hypot(P[0].x - P[1].x, P[0].z - P[1].z) < 1.6 * lugar[2]) males.push(`${quien}, la venada y su cría se enciman a los ${u.toFixed(1)} s (${Math.hypot(P[0].x - P[1].x, P[0].z - P[1].z).toFixed(1)} m)`);
@@ -82,6 +85,8 @@ assert.deepEqual([...new Set(males)].slice(0, 20), []);
 for (const k of ['gallo', 'garrobo', 'zanates']) for (const { rec } of TROPA[k]('ancho', [0, 0, 1])) for (let t = 0, o = {}; t < rec.ciclo * rec.cuantos; t += PASO) {
   rec.en(t, o);
   if (!o.fuera && o.y < 3) assert.ok(Math.hypot(o.x + 29.6, o.z - 111.4) > 2.1, `${k} se arrima al perro a los ${t.toFixed(1)} s`);
+  // Y si se va a media vuelta, tampoco le pasa por encima.
+  if (!o.fuera && Math.round(t / PASO) % 73 === 0) for (let u = 0, h = rec.huye({ ...o }, rec.u(t), rec.cual(t)), p = {}; u < 20 && !p.fuera; u += PASO) assert.ok(h.en(u, p).fuera || p.y > 2.6 || Math.hypot(p.x + 29.6, p.z - 111.4) > 1.2, `${k} le pasa por encima al perro al irse en el segundo ${t.toFixed(0)}`);
 }
 
 // (613) Los patos: por toda la laguna, sin subirse a la orilla, al muelle, a la barca ni unos a otros, y sin tirones. El pez salta lejos de ellos.

@@ -203,13 +203,13 @@ function gato(cual, L) {
   return [{ ...deVisita('gato', 1.95), rec: recorrido(vueltas(3, 7, uno), 180, alMonte(cual, L, (via) => ({ anda: via, v: 2.4 * e }), op)) }];
 }
 // ── La venada y su cría ──
-/** Por dónde bajan hasta delante del claro, desde su centro y en sus medidas: en el ancho, por el bosque de la ladera; en el alto, por el prado. Se vuelven por lo mismo. */
+/** Por dónde bajan hasta delante del claro, desde su centro y en sus medidas: en el ancho salen de detrás de la escuela, entre ella y el mural, a unas horas en que no hay nadie; en el alto, por el prado. Se vuelven por lo mismo. */
 const BAJADA = {
-  ancho: [[9, -46.1], [6, -43.5], [4.55, -40], [2, -36.7], [2.3, -33.3], [2.6, -30], [1.6, -26.6], [-2.4, -21.6], [-4.7, -17.5], [-5, -11.6], [-3.7, -7.1], [-2.9, -4.6], [-2.75, -2.6], [-2.95, -0.9], [-3.3, 1], [-2.6, 2.6]],
+  ancho: [[3.2, -42], [5.6, -41.4], [8.1, -40.8], [9.6, -39.2], [9.9, -36.6], [9.7, -33.4], [9.6, -30.2], [7.9, -27.6], [4.6, -24.8], [1.6, -21.6], [-1.6, -17.6], [-2.3, -14.3], [-5, -11.6], [-3.7, -7.1], [-2.9, -4.6], [-2.75, -2.6], [-2.95, -0.9], [-3.3, 1], [-2.6, 2.6]],
   alto: [[24, -8], [17, -7], [12, -6.2], [7, -5], [4.6, -3.6], [3.5, -1.4], [3, 1], [0.9, 2.3]],
 };
 // Con el claro corrido por el circo, la misma ladera y otro final.
-BAJADA.circo = [...BAJADA.ancho.slice(0, 10).map(([x, z]) => [x + 10.6, z + 0.2]), [4.2, -7.4], [3.4, -5.2], [3.6, -2.4], [3.5, 0], [2.8, 2.2]];
+BAJADA.circo = [...BAJADA.ancho.slice(0, 13).map(([x, z]) => [x + 10.6, z + 0.2]), [4.2, -7.4], [3.4, -5.2], [3.6, -2.4], [3.5, 0], [2.8, 2.2]];
 /** Lo más cerca que quedan los dos si echan a andar a la vez, ella de `a` a `b` y la cría de `c` a `d`: tarde quien tarde en volverse, y vaya la cría andando o a brincos. */
 const juntos = ([a, b], [c, d]) => {
   const l = hypot(b[0] - a[0], b[1] - a[1]) || 1, n = hypot(d[0] - c[0], d[1] - c[1]) || 1, en = (t, tarda, v, largo) => Math.min(1, Math.max(0, ((t - tarda) * v) / largo));
@@ -387,7 +387,7 @@ function zanates() {
       sube(b), { fijo: 1.4, rama: 1 }, { vuela: atras[i] },
     ], { zancada: 0.48, giro: 3, ciclo: 200, falta: 5, vaga: enPlaza([[-42.5, -34.4, 112.4, 115.6], [-33.9, -29.9, 112.4, 116.3], [-29.1, -23, 113.2, 116.2]][i], (p) => ({ anda: [p], v: 0.95 }), { radio: [1.6, 5], quieto: i === 1 ? 0.3 : 0.35, semi: 23 + i + 5 * g }) });
   };
-  const huye = (i) => (o) => guion([{ nace: [o.x, o.y, o.z], ry: o.ry }, { vuela: techo[i], por: o.y > 4 ? undefined : [[o.x, 5, o.z - 6]] }, { fijo: 0.5, rama: 1 }, { vuela: atras[i] }], { ciclo: 0 });
+  const huye = (i) => (o) => guion([{ nace: [o.x, o.y, o.z], ry: o.ry }, { vuela: techo[i], por: o.y > 4 ? undefined : Math.abs(o.x + 29.6) < 2.8 && o.z > 111 ? [[o.x > -29.6 ? -26.8 : -32.6, 2.8, 111.4], [o.x > -29.6 ? -27.4 : -31.8, 5, o.z - 7]] : [[o.x, 5, o.z - 6]] }, { fijo: 0.5, rama: 1 }, { vuela: atras[i] }], { ciclo: 0 });
   return [0, 1, 2].map((i) => ({ crece: false, modelos: [['zanate', 1.45, i * 1.3 + 0.2]], rec: recorrido([0, 1, 2].map((g) => () => uno(i, g)), 200, huye(i)), sombra: 1.05, pose: (o) => ({ ...o, zancada: 33, pica: o.hace === 'pica' ? o.k : 0 }) }));
 }
 /** El de la ceiba: toda la noche en su rama; cada cinco minutos va al tejado de la panadería y vuelve. */

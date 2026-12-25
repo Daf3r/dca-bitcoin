@@ -12,12 +12,30 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
-    id: '2026-12-wa-jugar-y-compartir',
+    id: '2026-12-wb-jugar-y-compartir',
     items: [
       'En «Recorrer el valle» se puede pescar un minuto en la laguna y poner una canción en la rockola de la plaza.',
       'El gato amanece cada día en otro sitio. Si lo encuentras, queda en el cuaderno de campo.',
       'Los animales ya no se quedan en su sitio: cruzan el valle, pasean por el prado y se vuelven al monte.',
       'En Historia hay stickers y la foto de cada día. En el Modo ambiental, un clip de diez segundos.',
+    ],
+  },
+  {
+    id: '2026-12-wa-las-fiestas-que-faltaban',
+    items: [
+      'En septiembre hay noche de farolitos, como en Ahuachapán, y desfile con trajes típicos.',
+      'En octubre y noviembre, concurso de piscuchas. En mayo, las palmas de Panchimalco.',
+      'Los martes hay cuento en la plaza, cada vez uno distinto, y se puede leer.',
+      'El cine cuenta el libro: el sendero se enciende desde la primera compra.',
+    ],
+  },
+  {
+    id: '2026-12-vza-tu-casa-y-la-familia',
+    items: [
+      'Toca la puerta de la cabaña y entra: cada meta deja un recuerdo en el estante.',
+      'En «Tu cuenta» escoges tu osito, su ropa y su casa. En tu cumpleaños sopla las velas.',
+      'Cada quien puede sellar una carta. El día que toca, la desentierran bajo la ceiba.',
+      'Los oseznos crecen y pintan el mural de la escuela. Los domingos hay pizarra.',
     ],
   },
   {

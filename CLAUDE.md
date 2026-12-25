@@ -19,8 +19,11 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 | «Tú», los osos de la cumbre o los vecinos | [31](docs/campamentos/31-tu-sube-como-oso.md), [47](docs/campamentos/47-los-osos-de-la-cumbre.md), [48](docs/campamentos/48-tu-con-mas-gestos.md), [35](docs/campamentos/35-pueblo-de-los-osos.md), [52](docs/campamentos/52-vecinos-con-oficio.md) |
 | El dibujo, la ropa, los gestos o el motor de los osos | [435, el pueblo](docs/campamentos/435-osos-del-valle.md), [436, la montaña](docs/campamentos/436-los-cuatro-de-la-montana.md) |
 | Qué se mueve en el valle y cuándo | [51, el director](docs/campamentos/51-el-director-del-valle.md), [39b, el tempo](docs/campamentos/39b-el-tempo.md) |
-| Fiestas, temporadas, historias o visitas del pueblo | [40](docs/campamentos/40-el-dia-entero-del-pueblo.md) a [44](docs/campamentos/44-lluvia-y-verano.md), [53c](docs/campamentos/53c-historias-de-varios-dias.md), [54](docs/campamentos/54-la-memoria-del-dia.md), [55](docs/campamentos/55-encuentros-raros.md) |
+| Fiestas, temporadas, historias o visitas del pueblo | [40](docs/campamentos/40-el-dia-entero-del-pueblo.md) a [44](docs/campamentos/44-lluvia-y-verano.md), [53c](docs/campamentos/53c-historias-de-varios-dias.md), [54](docs/campamentos/54-la-memoria-del-dia.md), [55](docs/campamentos/55-encuentros-raros.md); en 3D, del 580 al [585](docs/campamentos/585-el-cine-proyecta-tu-pelicula.md) |
+| La escuela, la talla de los oseznos, la pizarra, las cartas, el osito de cada quien o la casa por dentro | [570](docs/campamentos/570-los-oseznos-crecen.md) a [575](docs/campamentos/575-tu-casa-por-dentro.md) |
 | Una meta: paradas, etapas o cumbres | [258, paradas](docs/campamentos/258-paradas-a-tu-ritmo.md), [21-etapas](docs/campamentos/21-etapas-mas-cercanas.md), [83](docs/campamentos/83-mapa-de-metas.md), [494, sus fotos](docs/campamentos/494-metas-y-pueblo-en-3d.md) |
+| Los animales del valle o el gato escondido | [610](docs/campamentos/610-los-animales-sueltos.md), [600](docs/campamentos/600-donde-esta-el-gato.md) |
+| La rockola, la pesca, un clip, la foto del día o los stickers | [601](docs/campamentos/601-la-rockola-del-pueblo.md) a [606](docs/campamentos/606-pesca-en-la-laguna.md) |
 | La entrada y su portón | [507](docs/campamentos/507-el-porton-se-abre.md) |
 | Lo que pasa al guardar una compra (el recibo, la cámara, los faroles), el compañero, la acampada o el cartero | [509](docs/campamentos/509-cada-farol-una-semana.md) a [514](docs/campamentos/514-el-cartero-trae-los-avisos.md) |
 | El calendario para imprimir | [508](docs/campamentos/508-el-calendario-para-imprimir.md) |
@@ -119,7 +122,7 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 - Una foto se hace con `valle3d/postales.mjs`, `retratos.mjs` o `lugares.mjs` y `fotos.py`, y su toma se guarda en su lista `.json`. Un `background:` con id pisa la foto: usa `background-color`.
 
 **Datos y servidor**
-- **Migraciones** (hoy 27): una nueva AL FINAL con el número siguiente, **idempotente** y con su prueba. Nunca se editan ni reordenan las anteriores. [08]
+- **Migraciones** (hoy 28): una nueva AL FINAL con el número siguiente, **idempotente** y con su prueba. Nunca se editan ni reordenan las anteriores. [08]
 - **Paridad Python ↔ JS**: `ritmo.py` repite reglas de `lib.js`, y la ubicación de los sats está en los dos lados. Si cambias una, cambia la otra (`test_api` las compara).
 - Borrar una compra o un traslado es **anular** (`anulada_ts`; no se desanula, se vuelve a anotar). Una wallet se archiva. Ninguna wallet queda en negativo. [70]
 - La auditoría es de solo añadir, va en la misma transacción que el cambio y **nunca guarda secretos** ni el texto de una carta. Los textos sellados no viajan.
@@ -186,7 +189,7 @@ Lo marcado «Decidido … no se vuelve a preguntar» en un documento **no se vue
 
 ## Estado (24 dic 2026)
 - **En qué va todo, y lo que sigue: [docs/ESTADO.md](docs/ESTADO.md)**, una página. Se pone al día al cerrar cada lote.
-- El dueño aprobó [cien ideas](docs/proxima-version.md) y pidió los PR por lotes: uno por lote y una sesión por lote. **Cada lote se mezcla en `main`, con su CI en verde, antes de abrir la sesión del siguiente**; cómo, en ESTADO.md. En la lista, cada idea hecha lleva su campamento. Los cuatro primeros lotes van del 464 al 501; el quinto, las cuatro pestañas, del 502 al 505, el sexto, del 506 al 508, el séptimo, del 509 al 515, y el noveno, del 530 al 535.
+- El dueño aprobó [cien ideas](docs/proxima-version.md) y pidió los PR por lotes: uno por lote y una sesión por lote. **Cada lote se mezcla en `main`, con su CI en verde, antes de abrir la sesión del siguiente**; cómo, en ESTADO.md. En la lista, cada idea hecha lleva su campamento. Los cuatro primeros lotes van del 464 al 501; el quinto, las cuatro pestañas, del 502 al 505, el sexto, del 506 al 508, el séptimo, del 509 al 515, el noveno, del 530 al 535, el doce, del 570 al 575, el trece, del 540 al 546, el catorce, del 580 al 585, y el dieciséis, del 600 al 614.
 - El paisaje redibujado (`docs/pulido-visual/valle-nuevo/`) está en pausa: el dueño prefiere la escena de hoy, mejorada.
 - El dueño usa la app sobre todo en un monitor de 1920 × 1080: lo nuevo se mira primero ahí y después en el teléfono.
 - PR de Dependabot abiertos: #20 y #21 (acciones de GitHub) y #22 (Playwright 1.65), ya superado porque el repositorio usa una versión más nueva.

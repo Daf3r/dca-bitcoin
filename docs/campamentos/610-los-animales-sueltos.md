@@ -20,7 +20,7 @@ seco** es un tronco sin hojas junto al claro, para que se posen las aves. **Las 
 | **Ardilla** (7 h) | Quieta sobre el tocón | Corriendo a saltitos desde el monte | Trepa al tocón, come su bellota, baja, busca otra junto a la piedra y vuelve a subir | Al monte, con la bellota | Los hongos del tocón |
 | **Rana** (18 h, o cuando llueve) | Quieta en la piedra | A saltos desde la laguna | Salta a la piedra y canta; se pasa al borde de la mata | De vuelta hacia el agua | Los juncos y las piedras de la orilla |
 | **Cusuco** (1 y 2 h) | Quieto, escarba en el sitio | Trotando, del monte | Va olfateando, escarba, da la vuelta al tocón y vuelve a escarbar | Al otro monte | El tocón y las flores |
-| **Venada y su cría** (3 y 4 h) | Bajan una vez y ya no se van | Del bosque, andando (como hoy) | Pasta; la cría brinca alrededor (como hoy) | **Nuevo**: vuelven a subir al bosque y al rato bajan otra vez | El tocón: la cría ya lo rodea |
+| **Venada y su cría** (3 y 4 h) | Bajan una vez y ya no se van | Del bosque, andando (como hoy); desde el 570, de detrás de la escuela | Pasta; la cría brinca alrededor (como hoy) | **Nuevo**: vuelven a subir al bosque y al rato bajan otra vez | El tocón: la cría ya lo rodea |
 | **Colibrí** (6 y 14 h) | Quieto frente a una flor | Volando desde el jardín de la plaza | De flor en flor por las cuatro matas: llega, se queda en el aire, bebe, se echa atrás y se va a otra | Hacia los pinos, muy rápido | Nadie: las matas están fuera del paso |
 | **Abeja** (9 h) | Ochos sobre una mata | Desde la ladera | Zigzaguea por el prado y se mete en cada flor un rato | Hacia la ladera | Lo mismo que el colibrí |
 | **Mariposa** (10 y 15 h) | Vueltas cortas y se posa en una mata | Desde el prado de atrás | Vuela a tumbos de una mata a otra; se posa a abrir las alas en la piedra caliente | Hacia la laguna | Las piedras y el tocón |
@@ -57,8 +57,12 @@ seco** es un tronco sin hojas junto al claro, para que se posen las aves. **Las 
   Las semillas de `SEMILLAS` están probadas; si se toca `venado`, se vuelven a buscar (la prueba dice si una ya no vale).
 - **Los de la plaza casi nunca bajaban**: solo salían si los vecinos no estaban en nada, y a su hora casi siempre están en algo. El gallo se veía dos días al año. Ahora comparten la plaza con lo de todos los días
   (`guiones.js: cabeAnimal`): el gallo con «amanece», el garrobo con la siesta, los zanates con las pupusas y los trompos, y el tecolote con la noche, que tampoco salía nunca. En una fiesta, con lluvia o en Semana Santa siguen
-  sin bajar. La misma prueba cuenta los días de 2027: gallo 362, garrobo 172, zanates 228 y tecolote 129.
+  sin bajar. La misma prueba cuenta los días de 2027: gallo 362, garrobo 172, zanates 225 y tecolote 129.
 - Su sitio es la orilla sur de la plaza, a más de un metro del perro.
+- **Con las noches de cuento y con la pizarra del domingo no baja nadie**: el Cipitío se asoma por detrás de la ceiba, donde se posa el tecolote, y la rueda de la pizarra ocupa la orilla de los zanates. Es lo que hace
+  `cabeAnimal` con todo lo que no está en su lista: un momento nuevo no tiene que hacer nada para que lo dejen en paz.
+- **La venada sale de detrás de la escuela** (570), entre la casa y el mural, y vuelve por ahí. Antes bajaba por donde ahora está el aula. A esas horas (de 2 a 4) no hay nadie. La prueba mira que ningún animal de tierra
+  atraviese la escuela, el mural ni las cercas de lápices (`escuela.js: enPared`).
 
 ## 613 · Patos por toda la laguna, luciérnagas de paseo y nadie que desaparezca
 

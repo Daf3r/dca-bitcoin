@@ -55,7 +55,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### La familia y los recuerdos
 
-- **22. El osito de cada quien**. Cada persona de la casa escoge su osito, su ropa y dónde vive en el pueblo. En su cumpleaños es quien sopla las velas. Está siempre en la plaza: no dice quién abrió la app ni cuándo.
+- **22. El osito de cada quien** (hecha en el [574](campamentos/574-el-osito-de-cada-quien.md)). Cada persona de la casa escoge su osito, su ropa y dónde vive en el pueblo. En su cumpleaños es quien sopla las velas. Está siempre en la plaza: no dice quién abrió la app ni cuándo.
 - **23. Un clip para tus historias** (hecha en el [602](campamentos/602-un-clip-para-tus-historias.md)). Un botón que graba diez segundos del valle en vertical, a la hora que quieras. Solo sale el paisaje: ni saldo, ni nombres, ni metas.
 - **24. La foto del día** (hecha en el [603](campamentos/603-la-foto-del-dia.md); sin tablón, en la sala de cuadros). El fotógrafo del pueblo toma una foto de la plaza cada día y la pega en el tablón. Al año tienes 365, y puedes pasar las hojas para ver cómo cambió el valle.
 - **25. Postales que respiran** (hecha en el [604](campamentos/604-postales-que-respiran.md): el libro de Historia y la foto del día). Al pasar el ratón por una foto del álbum, se mueve un poco: el humo sube, el agua corre, alguien parpadea.
@@ -63,10 +63,10 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### Fiestas que faltan
 
 - **26. Doce uvas y doce campanadas** (hecha en el [466](campamentos/466-las-doce-uvas-y-las-manos.md)). La del 31 de diciembre, y es la única con prisa. La mesa ya existe. Faltan las uvas, la campana que da las doce y que todos coman una con cada golpe.
-- **27. El desfile con sus trajes**. El 15 de septiembre con trajes típicos completos, cachiporristas y la antorcha pasando de mano en mano. Hoy desfilan con su ropa de siempre.
-- **28. Los farolitos de septiembre**. La noche del 7, como en Ahuachapán: el pueblo entero con farolitos de papel en puertas, ventanas y suelo, con la luz de los postes apagada.
-- **29. Noches de cuento**. La maestra ya cuenta cuentos con velas. Que cada noche sea uno distinto y se pueda leer. Y que el Cipitío, con su sombrerote, se asome detrás de la ceiba.
-- **30. Flores y palmas**. En mayo, como en Panchimalco: palmas cargadas de flores de colores, en procesión desde la iglesia hasta el pie de la montaña.
+- **27. El desfile con sus trajes** (hecha en el [581](campamentos/581-el-desfile-con-sus-trajes.md)). El 15 de septiembre con trajes típicos completos, cachiporristas y la antorcha pasando de mano en mano. Hoy desfilan con su ropa de siempre.
+- **28. Los farolitos de septiembre** (hecha en el [580](campamentos/580-la-noche-de-los-farolitos.md)). La noche del 7, como en Ahuachapán: el pueblo entero con farolitos de papel en puertas, ventanas y suelo, con la luz de los postes apagada.
+- **29. Noches de cuento** (hecha en el [584](campamentos/584-noches-de-cuento.md)). La maestra ya cuenta cuentos con velas. Que cada noche sea uno distinto y se pueda leer. Y que el Cipitío, con su sombrerote, se asome detrás de la ceiba.
+- **30. Flores y palmas** (hecha en el [583](campamentos/583-flores-y-palmas.md)). En mayo, como en Panchimalco: palmas cargadas de flores de colores, en procesión desde la iglesia hasta el pie de la montaña.
 
 ### Por dentro
 
@@ -77,8 +77,8 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 - **33. Un paseo en globo**. Algunas mañanas sale un globo desde el prado. Va despacio sobre el pueblo, pasa junto a la montaña y desde la canasta te saludan. En el monitor se vería cruzar la pantalla entera.
 - **34. El tren trae visitas** (hecha en el [543](campamentos/543-el-tren-trae-visitas.md)). Hoy el tren solo pasa. Aquí se detiene y baja gente nueva con sus maletas: una maestra de otro pueblo, un abuelo que vende sombreros. Se quedan unos días, conocen a los vecinos y se van en el mismo tren.
-- **35. El cine proyecta tu película**. La noche de cine ya existe, con sombras en la sábana. La idea es que ahí pasen tu historia: el sendero que se enciende desde la primera compra, con todo el pueblo mirando.
-- **36. Concurso de piscuchas**. En octubre y noviembre, cuando sopla. Diez piscuchas en el aire, una que se enreda en la ceiba y un ganador distinto cada año.
+- **35. El cine proyecta tu película** (hecha en el [585](campamentos/585-el-cine-proyecta-tu-pelicula.md)). La noche de cine ya existe, con sombras en la sábana. La idea es que ahí pasen tu historia: el sendero que se enciende desde la primera compra, con todo el pueblo mirando.
+- **36. Concurso de piscuchas** (hecha en el [582](campamentos/582-el-concurso-de-piscuchas.md)). En octubre y noviembre, cuando sopla. Diez piscuchas en el aire, una que se enreda en la ceiba y un ganador distinto cada año.
 - **37. Regateo en el mercado** (hecha en el [544](campamentos/544-regateo-en-el-mercado.md)). El mercado del sábado ya se pone. Falta que compren de verdad: uno pregunta, la otra lo piensa, cierran el trato con un apretón de manos y se llevan la canasta.
 - **38. Barquitos de papel** (hecha en el [545](campamentos/545-barquitos-de-papel.md)). Después de la lluvia los oseznos sueltan barquitos en la quebrada. Bajan con la corriente hasta la laguna y el pescador los va devolviendo.
 - **39. Un día en la playa**. Un lugar nuevo, detrás del puente: arena oscura, palmeras y olas. En Semana Santa y en agosto el pueblo se va para allá en tren y la plaza se queda tranquila.
@@ -98,10 +98,10 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### Tu historia, dentro del valle
 
-- **50. Tu casa por dentro**. Tocas la puerta de la cabaña y entras. Cada meta deja algo en el estante, así que la sala se va llenando contigo. Por la ventana se ve la montaña a la hora que es.
-- **51. La cápsula del tiempo**. Las cartas selladas ya existen. Aquí las entierran en un cofre bajo la ceiba, cada quien con la suya. El día que toca abrirlas, el pueblo se junta con el farol y la desentierran.
-- **52. Los oseznos crecen**. Cada año crecen un poquito. En el marco de la puerta de la escuela quedan las rayitas con la fecha, como en las casas de verdad. En unos años los vas a ver grandes.
-- **53. La pizarra del domingo**. Los domingos por la tarde la maestra saca la pizarra y cuenta la semana del libro y la del pueblo, en tres renglones escritos con tiza.
+- **50. Tu casa por dentro** (hecha en el [575](campamentos/575-tu-casa-por-dentro.md)). Tocas la puerta de la cabaña y entras. Cada meta deja algo en el estante, así que la sala se va llenando contigo. Por la ventana se ve la montaña a la hora que es.
+- **51. La cápsula del tiempo** (hecha en el [573](campamentos/573-la-capsula-del-tiempo.md)). Las cartas selladas ya existen. Aquí las entierran en un cofre bajo la ceiba, cada quien con la suya. El día que toca abrirlas, el pueblo se junta con el farol y la desentierran.
+- **52. Los oseznos crecen** (hecha en el [570](campamentos/570-los-oseznos-crecen.md)). Cada año crecen un poquito. En el marco de la puerta de la escuela quedan las rayitas con la fecha, como en las casas de verdad. En unos años los vas a ver grandes.
+- **53. La pizarra del domingo** (hecha en el [572](campamentos/572-la-pizarra-del-domingo.md)). Los domingos por la tarde la maestra saca la pizarra y cuenta la semana del libro y la del pueblo, en tres renglones escritos con tiza.
 - **54. El cartero trae los avisos** (hecha en el [514](campamentos/514-el-cartero-trae-los-avisos.md)). Los avisos dentro de la app llegan con él: camina hasta el frente, te enseña el sobre y lo abres. Si no lo abres, lo deja en el buzón.
 - **55. Un compañero para la subida** (hecha en el [511](campamentos/511-un-companero-para-la-subida.md)). Eliges quién sube contigo: el perro, el gato en la mochila o un búho que solo sale de noche. Te sigue por el sendero y duerme en la carpa.
 - **56. La montaña siguiente**. Cuando llegues a la cima, desde arriba se ve otra más grande al otro lado del lago. El tren te lleva y empieza un valle nuevo. El anterior se queda como está, para visitarlo.
@@ -131,7 +131,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **72. Un día en medio minuto** (hecha en el [472](campamentos/472-viajar-por-el-ano.md)). Un botón que pasa el día entero en treinta segundos: el sol cruza, las sombras giran, la gente va y viene, se encienden los faroles y salen las estrellas.
 - **73. La tormenta se ve venir** (hecha en el [482](campamentos/482-la-tormenta-se-ve-venir.md)). Antes de llover, una cortina gris cruza el lago y se levanta viento. La gente recoge la ropa, tapa los puestos y corre a los portales. Hoy la lluvia empieza de golpe.
 - **74. El huerto de la abuela** (hecha en el [541](campamentos/541-el-huerto-de-la-abuela.md)). Detrás de su casa siembra en mayo, y cada mes hay algo distinto: tomates, güisquiles, flor de izote. Cuando cosecha, reparte por la plaza.
-- **75. El mural de la escuela**. Los pequeños pintan una pared. Cada mes agregan un dibujo de lo que pasó en el pueblo y al final del año está llena.
+- **75. El mural de la escuela** (hecha en el [571](campamentos/571-el-mural-de-la-escuela.md)). Los pequeños pintan una pared. Cada mes agregan un dibujo de lo que pasó en el pueblo y al final del año está llena.
 
 ### Gráficos que se tocan
 
