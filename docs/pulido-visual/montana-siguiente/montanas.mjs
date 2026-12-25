@@ -33,9 +33,8 @@ const terreno = (forma, retoca = (q) => q) => (t) => {
   t = cambia(t, 'if (h > 42) return 1.05;\n    if (h > 16) return 1.75;', 'if (h > 15) return 1.12;');
   return t;
 };
-const piezas = (cuales, { cama, piedra }, retoca = (q) => q) => (t) => {
-  t = cambia(t, "import { Modelo, mezcla, paso, semilla } from './util.js';", "import { Modelo, mezcla, paso, semilla, tope } from './util.js';");
-  t = cambia(t, "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : 1;", "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : (q.a ?? 1);");
+/** El camino de losas en vez de asfalto, con lo recorrido encendido por encima. */
+const empiedra = ({ cama, piedra }) => (t) => {
   // El camino: su cama de piedra por tramos, sin raya. Lo encendido pasa por encima, también en los puentes.
   t = entre(t, '  const G = new T.Group(), cama = barrido(camino,', '  // Lo recorrido: luz', `  const G = new T.Group();
   for (const [de, a] of tramosDe(undefined)) {
@@ -50,6 +49,12 @@ const piezas = (cuales, { cama, piedra }, retoca = (q) => q) => (t) => {
 `);
   t = cambia(t, '[[-0.68, 0.13], [0, 0.17], [0.68, 0.13]], 0)', '[[-0.68, 0.2], [0, 0.25], [0.68, 0.2]], 0, camino.length - 1, false)');
   t = entre(t, '  const falta = barrido(', '  return G;\n}\n\n/** Vidrios', '');
+  return t;
+};
+const piezas = (cuales, { cama, piedra }, retoca = (q) => q) => (t) => {
+  t = cambia(t, "import { Modelo, mezcla, paso, semilla } from './util.js';", "import { Modelo, mezcla, paso, semilla, tope } from './util.js';");
+  t = cambia(t, "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : 1;", "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : (q.a ?? 1);");
+  t = empiedra({ cama, piedra })(t);
   t = entre(t, '  // La cumbre: el observatorio.', '  // El mirador del otro lado del río', '  llegada(m, v, ha, b, rellanos.cumbre);\n  propio(m, v, ha, b);\n');
   t = entre(t, '  // El mirador del otro lado del río', '  const malla = new T.Mesh(m.geometria(), mate()), vidrio', '');
   // Las terrazas de los refugios, de la piedra del valle y más ceñidas.
@@ -108,8 +113,42 @@ const BASALTO = {
 `,
   bulto: '      nm = normalize(nm + roca*muro*(vec3(tg.x, 0., tg.y)*(mix(g3.x, g4.x, dentro) - .5)*.7));',
 };
+// La de hoy, sin tocar su perfil: caras grandes con zonas rotas, y la nieve solo donde se puede posar.
+const CARAS = {
+  donde: 'max(smoothstep(lin - .5, lin + .5, P.y), smoothstep(.40, .46, inc + (g2.x - .5)*.12)*smoothstep(1.2, 3., P.y))',
+  color: `      fn = normalize(mix(nm, fn, .5));
+      float ca = floor(fn.x*2.6)*7.3 + floor(fn.z*2.1)*3.1, rota = smoothstep(.52, .66, ruido(P.xy*vec2(.10, .13) + 5.));
+      vec3 g3 = lascas(vec2(uu*.17 + ca, P.y*.10 + ca)), g4 = lascas(vec2(uu*.62 - ca, P.y*.34 + 3.*ca));
+      float punta = smoothstep(51.5, 53., P.y), nieve0 = nieve;
+      vec3 p0 = mix(vec3(.130,.235,.330), vec3(.300,.440,.520), g1.y); p0 = mix(p0, mix(vec3(.085,.170,.275), vec3(.42,.53,.58), g2.y), .42); p0 *= .88 + .12*smoothstep(.0, .09, g1.z);
+      vec3 piedra = mix(vec3(.150,.255,.345), vec3(.335,.470,.545), g3.y);
+      piedra = mix(piedra, mix(vec3(.085,.165,.27), vec3(.44,.55,.60), g4.y), .16 + .42*rota);
+      piedra *= mix(1., .80 + .20*smoothstep(.0, .05, g3.z), muro)*mix(1., .86 + .14*smoothstep(.0, .08, g4.z), rota);
+      piedra *= mix(vec3(.62,.68,.86), vec3(1.26,1.18,1.06), smoothstep(-.35, .8, fn.x*.7 + fn.z*.35 + (azar1(vec2(ca, 3.)) - .5)*.25));
+      piedra = mix(piedra, piedra*vec3(.82,1.02,.86), (1. - smoothstep(18., 32., P.y))*.55);
+      // La nieve: arriba, la de siempre; más abajo, posada en las repisas.
+      nieve = max(nieve*smoothstep(\${n(nieve)} + 2., \${n(nieve)} + 9., P.y + (hn - .5)*5.), smoothstep(.60, .69, fn.y + (g2.x - .5)*.08)*smoothstep(\${n(nieve)} - 8., \${n(nieve)} + 1., P.y + (hn - .5)*9.));
+      nieve *= 1. - .92*smoothstep(.56, .42, fn.y)*smoothstep(\${n(nieve)} + 17., \${n(nieve)} + 11., P.y);
+      nieve = mix(nieve, nieve0, punta); piedra = mix(piedra, p0, punta);
+`,
+  bulto: '      nm = normalize(nm + roca*(1. - nieve)*(1. - punta)*(vec3((g3.x - .5)*.8, (g3.y - .5)*.35, (g3.y - .5)*.45) + rota*vec3((g4.y - .5)*.5, (g4.x - .5)*.3, (g4.x - .5)*.35)));',
+};
 export const montanas = (V) => {
   const con = (base, mas) => { const r = { ...V[base] }; for (const [k, l] of Object.entries(mas)) r[k] = [...(r[k] ?? []), ...l]; return r; };
+  V['m-hoy'] = {
+    'terreno.js': [(t) => cambia(t, '  return z > -40 ? -suave(-h, -techo(x, z), 0.7) : h;', `  // Repisas: escalones anchos y desiguales, que en el filo no se notan para que el perfil sea el de siempre.
+  const rep = paso(19, 29, h) * paso(52, 46, h) * paso(0.06, 0.42, s);
+  if (rep > 0) { const u = h / 6.6 + (ruido(x * 0.055 + 3, z * 0.055) - 0.5) * 1.9 + abanico * 0.34, f = u - Math.floor(u); h += rep * 6.6 * (paso(0.34, 0.8, f) - f) * 0.92; }
+  return z > -40 ? -suave(-h, -techo(x, z), 0.7) : h;`),
+      (t) => cambia(t, 'export const camino = cinta(puntosDe(RUTA), 0.8, 9, base, 0.1, 1.75);', 'export const camino = cinta(puntosDe(RUTA), 0.8, 9, base, 0.1, 1.75);\nfor (const c of camino) c.a = mezcla(1, 0.7, tope(c.p.y / 56));'),
+      (t) => cambia(t, 'if (h > 42) return 1.05;\n    if (h > 16) return 1.75;', 'if (h > 17) return 1.15;')],
+    'camino.js': [(t) => cambia(t, "import { Modelo, mezcla, paso, semilla } from './util.js';", "import { Modelo, mezcla, paso, semilla, tope } from './util.js';"), (t) => cambia(t, "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : 1;", "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : (q.a ?? 1);"),
+      empiedra({ cama: '#e9ddc8', piedra: { losa: ['#e2d6c2', '#cfc3b2', '#efe5d3', '#c2b8ab'], grada: ['#efe5d3', '#cfc3b2'], borde: ['#7f929c', '#9aa9ae', '#6d818d'], muro: ['#b9bdb8', '#a3abab', '#c9c9c0', '#929ea2'] } }), (t) => `${t}\n${lee('camino-comun')}`],
+    'suelo.js': [roca(CARAS), (t) => cambia(t, '      float claro = max(', `      // El aire: hacia arriba, lo de siempre se ve un poco más lejos y más claro.
+      c = mix(c, mix(vec3(.62,.80,.90), vec3(.16,.24,.42), uNoche), smoothstep(16., 40., P.y)*smoothstep(54., 46., P.y)*(1. - nieve)*.15);
+      float claro = max(`)],
+    'faroles.js': faroles.map(([a]) => [a, 'if (altura(x, z) < q.p.y + 0.2 && altura(x, z) > q.p.y - 0.95 &&']),
+  };
   V['m-piedra'] = con('piedra', {
     'terreno.js': [terreno('piedra')],
     'camino.js': [piezas('piedra-piezas', { cama: '#e6d2b2', piedra: { losa: ['#dcc8a8', '#cdb795', '#e8d8bb', '#bfa888'], grada: ['#e8d8bb', '#cdb795'], borde: ['#5a525c', '#665a60', '#4a4550'], muro: ['#a4928c', '#8f7f7d', '#b7a496', '#7d7071'] } })],

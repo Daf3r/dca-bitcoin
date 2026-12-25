@@ -33,7 +33,7 @@ function bocaDeLava(m, de, paso1) {
   const c = camino[i], l = -0.5 * paso1, ry = Math.atan2(c.t.x, c.t.z), az = semilla(i);
   m.en({ x: c.p.x + c.t.x * l, y: c.p.y, z: c.p.z + c.t.z * l, ry }, () => {
     m.pon(new T.CylinderGeometry(1.9, 1.9, 2.6, 22).rotateX(Math.PI / 2), '#17141c', { y: 1.15, sy: 1.12 });
-    for (let j = 0; j < 13; j++) { const a = -0.42 + (j / 12) * (Math.PI + 0.84), s = 0.78 + az() * 0.4; m.pon(roca(j), j % 4 === 2 ? '#8a4632' : NEGRO[j % 5], { x: Math.cos(a) * 2.35, y: 1.1 + Math.sin(a) * 2.6, z: (az() - 0.5) * 0.5, s, sz: 1.9, ry: az() * 6 }); }
+    for (let j = 0; j < 13; j++) { const a = -0.42 + (j / 12) * (Math.PI + 0.84), s = 0.78 + az() * 0.4; m.pon(roca(j), j % 4 === 2 ? '#8a4632' : NEGRO[j % 5], { x: Math.cos(a) * 2.35, y: 1.1 + Math.sin(a) * 2.6, z: (az() - 0.5) * 0.5, s: s * 0.86, sz: 1.7, rz: a, ry: (az() - 0.5) * 0.5 }); }
   });
 }
 /** La llegada: una media rueda de columnas, como un respaldo, con su banca y su farol, mirando a la laguna. */

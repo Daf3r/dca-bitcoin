@@ -1,0 +1,39 @@
+// La app de verdad con otra montaña, sin tocarla: compila la escena con un vestido, la pone en lugar de valle-3d.js en un navegador y toma fotos.
+// `node en-la-app.mjs <vestido> <carpeta> [escenario]`. Dice cuánto pesa el código, cuánto tarda en salir y si el saldo toca la montaña.
+import { spawn } from 'node:child_process';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
+import { VESTIDOS } from './vestidos.mjs';
+
+const aqui = dirname(fileURLToPath(import.meta.url)), raiz = join(aqui, '../../..'), valle = join(raiz, 'valle3d');
+const [, , vestido, carpeta, escenario = 'milbtc'] = process.argv, sale = resolve(carpeta);
+const { build } = createRequire(join(valle, 'package.json'))('esbuild');
+const plugin = (cambios) => ({ name: 'vestido', setup(b) { b.onLoad({ filter: /valle3d\/fuente\/[^/]+\.js$/ }, async ({ path }) => {
+  const l = cambios[path.split('/').at(-1)]; if (!l) return; let t = await readFile(path, 'utf8');
+  for (const c of l) { if (typeof c === 'function') { t = c(t); continue; } const [de, a, todos] = c; t = todos ? t.replaceAll(de, a) : t.replace(de, typeof a === 'string' && typeof de === 'string' ? () => a : a); }
+  return { contents: t, loader: 'js' };
+}); } });
+const compila = async (cambios) => (await build({ entryPoints: [join(valle, 'fuente/montar.js')], write: false, bundle: true, format: 'esm', target: 'es2022', minify: true, legalComments: 'none', supported: { 'template-literal': false }, plugins: [plugin(cambios)] })).outputFiles[0].text;
+const js = await compila(VESTIDOS[vestido]), base = vestido.startsWith('m-') && vestido !== 'm-hoy' ? await compila({}) : js, kb = (t) => gzipSync(t, { level: 6 }).length / 1024;
+console.log(`${vestido}: la escena baja ${kb(js).toFixed(0)} KB; ${(kb(js) - kb(base)).toFixed(1)} KB más que la de hoy sola`);
+if (process.env.SOLO_PESO) process.exit();
+await mkdir(sale, { recursive: true });
+const { servidor, pagina } = await import(pathToFileURL(join(raiz, 'tests/segunda_base.mjs'))), { chromium } = createRequire('/')('playwright');
+const s = await servidor(escenario, raiz), b = await chromium.launch({ executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium' });
+try {
+  for (const [an, al] of [[1920, 1080], [390, 844], [320, 640]]) {
+    const v = await pagina(b, s.url, { width: an, height: al, escala: an < 500 ? 2 : 1, hora: '12', dia: '2026-11-10', config: { tresd: '3d' } });
+    await v.p.route('**/valle-3d.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: js }));
+    await v.abrir('/?valle=3d');
+    await v.p.waitForFunction(() => document.querySelector('canvas')?.isConnected && document.documentElement.innerHTML.includes('canvas'), null, { timeout: 60000 }).catch(() => console.log('sin lienzo'));
+    await v.p.waitForTimeout(6000);
+    // El nombre de la cuenta de prueba no hace falta en una foto.
+    await v.p.evaluate(() => { const w = document.createTreeWalker(document.body, 4); for (let n = w.nextNode(); n; n = w.nextNode()) if (/Daf3r/.test(n.data)) n.data = n.data.replace(/Daf3r/g, 'Ejemplo'); });
+    await v.p.screenshot({ path: join(sale, `app-${an}.png`) });
+    console.log(an, await v.p.evaluate(() => [...document.querySelectorAll('canvas')].map((c) => [c.id || c.className, c.width, c.height, getComputedStyle(c).opacity])));
+    await v.cerrar().catch((e) => console.log('avisos', e.message.slice(0, 200)));
+  }
+} finally { await b.close(); s.parar(); }
