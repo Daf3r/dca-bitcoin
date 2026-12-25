@@ -3,6 +3,7 @@
 // globo: subir y bajar en cualquier momento de la vuelta. Y en la app, su botón en el cartel de la plaza, de la laguna y de la milpa.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { ESCONDITES } from '../app/static/gato.js';
 import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
@@ -16,7 +17,7 @@ try {
   await p.addInitScript(appSinTarjeta);
   await abrir();
 
-  const paseos = await p.evaluate(async (FIJOS) => {
+  const paseos = await p.evaluate(async ([FIJOS, escondites]) => {
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), dt = 1 / 30, r = {};
     let cam = null, t = 0;
     const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [900, 600], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: {}, alArmar: (a) => { cam = a.cam; } });
@@ -27,7 +28,8 @@ try {
       v.ve('plaza');
       v.ponDia(dia, true);
       da(2);
-      r[nombre] = { fijo: 9, gente: 9, gato: 9, giro: 0, tiron: 0, anda: 0, corta: 0 };
+      r[nombre] = { fijo: 9, gente: 9, gato: 9, giro: 0, tiron: 0, anda: 0, corta: 0, seguido: 0 };
+      let racha = 0;
       const q = r[nombre], casa = v.gato?.cabeza;
       let p0 = null, d0 = null, v0 = null, g0 = null;
       v.ve('gato', 2.2);
@@ -42,7 +44,9 @@ try {
           v0 = u;
           q.giro = Math.max(q.giro, (d.angleTo(d0) / dt) * 57.3);
           q.anda += Math.hypot(g.x - g0.x, g.z - g0.z);
-          if (g.corta()) q.corta += dt;
+          // Media cara en la orilla de la pantalla, también andando: que dure un suspiro.
+          racha = g.corta() ? racha + dt : 0;
+          q.corta += racha ? dt : 0; q.seguido = Math.max(q.seguido, racha);
         }
         p0 = c.clone(); d0 = d; g0 = { x: g.x, z: g.z };
       });
@@ -92,7 +96,8 @@ try {
     let seg = 0;
     v.destruye();
     const w = await V.montar(lienzo, { caja: () => [640, 360], hora: 'dia', vista: 'portada', t: 0, fijo: true, doce: () => 28800 + seg, dia: { globo: { infla: 23040, sale: 23400, vuelve: 34200, guarda: 34560 } }, alArmar: (e) => { cam = e.cam; } });
-    const vuelta = { roces: 0, corto: w.enGlobo.corto, tramos: new Set(), giro: 0, tiron: 0, alto: 0 }, aire = (s, f, salto = dt) => { for (let k = 0; k < s / salto; k++) { seg += salto; w.cuadro({ t: seg, dt: salto, ver: false, vuela: true }); f?.(); } };
+    let media = 0;
+    const vuelta = { gato: 99, ella: 0, saluda: 0, roces: 0, corto: w.enGlobo.corto, tramos: new Set(), giro: 0, tiron: 0, alto: 0 }, aire = (s, f, salto = dt) => { for (let k = 0; k < s / salto; k++) { seg += salto; w.cuadro({ t: seg, dt: salto, ver: false, vuela: true }); f?.(); } };
     for (let s = 4; s < 360; s += 45) {
       seg = Math.ceil(seg / 360) * 360 + s;
       aire(0.2);
@@ -110,6 +115,14 @@ try {
     aire(360, () => {
       const c = cam.position.clone(), d = cam.getWorldDirection(c.clone()), g = w.enGlobo;
       vuelta.tramos.add(g.tramo);
+      // Quien pilota, entera o fuera del cuadro: media nuca en la orilla, solo mientras entra a saludar o se va.
+      let dentro = 0;
+      for (let k = 0; k < 24; k++) { const q = c.clone().set(g.ella[0] + Math.sin(k * 0.8) * 0.42, g.ella[1] + Math.cos(k * 1.9) * 0.3, g.ella[2] + Math.cos(k * 0.8) * 0.42), z = q.clone().applyMatrix4(cam.matrixWorldInverse).z; q.project(cam); if (z < 0 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1) dentro++; }
+      media = dentro > 1 && dentro < 20 ? media + 0.1 : 0;
+      vuelta.ella = Math.max(vuelta.ella, media);
+      vuelta.saluda += dentro > 22 ? 0.1 : 0;
+      // En tierra, lejos de donde amanezca el gato escondido, sea cual sea.
+      if (g.tramo === 'tierra') for (const e of escondites) vuelta.gato = Math.min(vuelta.gato, Math.hypot(g.sitio[0] - e[0], g.sitio[2] - e[2]));
       vuelta.alto = Math.max(vuelta.alto, g.sitio[1]);
       if (c0) {
         const u = c.clone().sub(c0).divideScalar(0.1);
@@ -131,11 +144,13 @@ try {
     aire(350, () => { const [x, , z] = w.enGlobo.sitio; vuelta.lejos = Math.min(vuelta.lejos, Math.hypot(x - cam.position.x, z - cam.position.z)); }, 0.19);
     w.destruye();
     return { ...r, viajes, vuelta };
-  }, FIJOS);
+  }, [FIJOS, Object.values(ESCONDITES).flatMap((e) => (e.en && !e.sobre ? [e.en] : []))]);
   const { viajes, vuelta } = paseos;
   delete paseos.viajes;
   delete paseos.vuelta;
   assert.deepEqual([vuelta.roces, vuelta.fase, vuelta.tramos], [0, 'no', 'baja,montana,pueblo,tierra,vuelta'], `el globo: ${JSON.stringify(vuelta)}`);
+  assert(vuelta.gato > 6, `el globo aterriza a ${vuelta.gato.toFixed(1)} m de un escondite del gato`);
+  assert(vuelta.ella < 3 && vuelta.saluda > 4, `quien pilota: ${vuelta.ella.toFixed(1)} s cortada y ${vuelta.saluda.toFixed(1)} entera`);
   assert(vuelta.giro < 32 && vuelta.tiron < 2 && vuelta.alto > 15 && vuelta.lejos > 11, `el globo: ${JSON.stringify(vuelta)}`);
   for (const [n, q] of Object.entries(viajes)) {
     assert.deepEqual([q.quien, q.en, q.fase], [n, 'abajo,arriba,baja,sube', 'no'], `${n}: ${JSON.stringify(q)}`);
@@ -147,7 +162,7 @@ try {
     assert(q.fijo > 0.3 && q.gente > 0.3, `${n}: la cámara pasa a ${q.fijo.toFixed(2)} m de lo fijo y a ${q.gente.toFixed(2)} de la gente`);
     assert(q.gato > 0.1, `${n}: el gato pasa a ${q.gato.toFixed(2)} m de alguien`);
     assert(q.giro < 60 && q.tiron < 15, `${n}: la cámara gira a ${q.giro.toFixed(0)}° por segundo y tira a ${q.tiron.toFixed(1)}`);
-    assert(q.corta < 2.5, `${n}: ${q.corta.toFixed(1)} s con la cámara quieta y a alguien cortado o tapando`);
+    assert(q.seguido <= 1.3, `${n}: ${q.seguido.toFixed(1)} s seguidos con una cara cortada en la orilla`);
     assert(q.anda > 10, `${n}: solo anduvo ${q.anda.toFixed(1)} m`);
     assert.deepEqual([q.fase, q.vuelve], ['no', true], `${n}: ${JSON.stringify(q)}`);
   }

@@ -18,6 +18,8 @@ La barra de lugares ya tiene siete; con ocho, en 320 px cada botón quedaba de 3
 - Antes probé una cámara con un brazo que giraba a su alrededor y se encogía. Se metía en la fuente y daba tirones: no volver a eso.
 - Lo que no se mueve no se atraviesa nunca: al arrimarse, resbala por el borde. De quien camina se aparta a un lado de su paso, mirando por dónde va a ir en el próximo segundo y medio (también si corre en redondo). Mientras corretean alrededor de la fuente, ese redondel es suyo y ni el gato ni la cámara entran.
 - **Con el gato sentado, la cámara se acomoda** (`acomoda`). A esta altura, a quien queda a menos de tres metros se le corta la cara con la orilla. Cuando la cámara se para, busca un sitio desde donde a nadie se le corte y nadie tape al gato, y camina hasta ahí. Él solo escoge caminos por los que quepan los dos (`cabeCam`): si no, la cámara se quedaba atorada contra alguien.
+- **Andando, una fila de gente se rodea** (`traza`): de los caminos que guardan 2.8, 2.3 o 1.8 m con quien está parado, el más ancho que no dé un rodeo enorme.
+- **Y la mirada esquiva las orillas** (`ladea`). Seis veces por segundo calcula, para los próximos dos segundos, a quién se le va a cortar la cara, y corre un poco la vista a un lado o la abre hacia arriba: esa cara sale entera o no sale. Cuenta también con lo que tarda en girar, para no cambiar de idea a medio camino. En vertical, donde casi no hay para dónde correrla, además se aparta (`huye`).
 - **No marea**: la vista nunca gira a más de 46° por segundo ni la cámara cambia de paso de golpe. Baja a la plaza por encima de todos y desciende al final (`posa`, en `montar.js: entrePoses`).
 - `montar.js: VIVAS` son las vistas que se mueven solas: `ve('gato')` llama a `empieza` y al irse a `acaba`. Ahí van también los otros paseos.
 - `valle.aGatas` da la fase, dónde va y la cámara: lo usan el cartel y las pruebas.
@@ -27,4 +29,14 @@ La barra de lugares ya tiene siete; con ocho, en 320 px cada botón quedaba de 3
 - **La maceta de la panadería** estaba en la boca del callejón, y todo el que salía por ahí la atravesaba. Se corrió bajo la otra ventana (`pueblo.js`).
 
 ## Medido
-En los ochenta momentos de la plaza, un minuto cada uno, a 1280 × 720 y a 390 × 844: la cámara nunca a menos de 0.4 m de algo o de alguien, el gato nunca encima de nadie, y alguien tapándolo cinco segundos como mucho. Con la cámara quieta y una cara cortada: de 121 segundos en total, en 101 momentos de 80 segundos cada uno, a menos de 6, y nunca más de 1.3 seguidos. Dibuja de 165 a 232 llamadas, menos que la portada. `tests/los_paseos.mjs` repite seis de esos días en el CI.
+En los ochenta momentos de la plaza, un minuto cada uno, a 1280 × 720 y a 390 × 844: la cámara nunca a menos de 0.4 m de algo o de alguien, el gato nunca encima de nadie, y alguien tapándolo cinco segundos como mucho. Dibuja de 165 a 232 llamadas, menos que la portada. `tests/los_paseos.mjs` repite seis de esos días en el CI, con el tope de 1.3 s.
+
+**Caras cortadas en la orilla**, quieta o andando, a menos de 3.4 m, en 98 momentos de la plaza de 80 segundos cada uno:
+
+| | Ventanas con más de 1.3 s seguidos | La peor |
+|---|---|---|
+| Con los minutos con los que se ajustó, a 1240 × 700 | 0 de 98 (antes, 30) | 1.1 s (antes, 4.2) |
+| Con los mismos minutos, a 390 × 844 | 0 de 98 | 1.3 s |
+| Con otros minutos, que no se miraron al ajustar, en los dos tamaños | **15 de 392** (antes, 102) | 2.9 s (antes, 4.4) |
+
+La que cuenta es la última: en los demás minutos del día queda cerca de un 4 % de ventanas por encima del tope. Las que miré eran gente que camina en grupo (la procesión de palmas, un desfile) y alguien que se cruza con la cámara. Probé otras cinco variantes de los pesos y ninguna bajaba de ahí: seguir afinando era ajustar a la medida.

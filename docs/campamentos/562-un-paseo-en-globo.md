@@ -15,7 +15,9 @@ Lote 11, idea 33. Algunas mañanas sale un globo desde el claro del prado, donde
 
 ## Cómo está hecho
 - `valle3d/fuente/globo.js`: la tela (16 gajos, con la franja de montañitas), la canasta de mimbre, la ruta y quienes van. Se arma la primera mañana que hace falta. `ropa-aeronauta.js`: gorro de cuero con gafas, chaqueta y bufanda.
-- `valle3d/fuente/en-globo.js`: la vista desde dentro. La canasta **gira despacio con la mirada**, como un globo de verdad: así siempre se mira por el claro entre dos postes, con ella a la orilla y nunca de espaldas por delante.
+- `valle3d/fuente/en-globo.js`: la vista desde dentro. La canasta **gira despacio con la mirada**, como un globo de verdad: así siempre se mira por el claro entre dos postes.
+- **Quien pilota sale entera o no sale.** Al principio, media cabeza suya se quedaba en la orilla de la pantalla casi toda la vuelta. Ahora uno va parado junto al borde de adelante (`SITIO`), con ella fuera del cuadro, y del mimbre se ve solo una franja abajo. Entra dos veces, entera y de frente: al recibir a quien sube y ya bajando, cuando se voltea a saludar otra vez (`VOLTEA`, `ATRAS`, `MIRALA`, `VUELVE`).
+- La hora del globo en una foto sale de la hora de la foto (`montar.js: laHora`): antes, sin un reloj aparte, volaba también de noche.
 - **La cámara, al subir y al bajar**, prueba 84 caminos y toma el primero que no roza la tela, los postes, el borde, a quienes van, los árboles, las casas ni la torre.
 - **La mirada gira pareja** durante todo el vuelo (`montar.js: entrePoses`). Antes el punto de mira iba en línea recta y, al pasarle cerca, daba un latigazo de más de 400° por segundo. También mejora la entrada al teleférico.
 - `recorrido.js`: el cartel de cualquier lugar puede llevar el botón de un paseo; antes solo la plaza y la laguna.
@@ -23,6 +25,8 @@ Lote 11, idea 33. Algunas mañanas sale un globo desde el claro del prado, donde
 ## Medido
 - 110 vuelos de subida y bajada, en horizontal y en vertical: ninguno toca nada. Al juntar los otros lotes, el aterrizaje se corrió de junto a la milpa al claro de la fogata: la vista de la Escuela (570) quedaba justo encima del globo inflado, y el camino a la escuela pasaba al lado.
 - Una vuelta entera por dentro: giro de menos de 32° por segundo y tirón de menos de 2 m/s².
+- Quien pilota, a medias en la orilla: 1.3 s seguidos como mucho, mientras entra o sale del cuadro; entera, unos 7 s por vuelta.
+- En tierra queda a 19 m o más de cualquier escondite del gato (600): con el aterrizaje de antes, junto a la milpa, el gato amanecía pegado a la canasta.
 - La canasta pasa a 1 m o más de lo que tiene debajo en toda la vuelta (lo más justo, una copa junto a la plaza en la vuelta corta), también con el árbol de Navidad y las fiestas de la plaza.
 - Suma 14 llamadas de dibujo. La mañana que más dibuja queda en 275 de 320.
 - `tests/los_paseos.mjs` repite en el CI ocho subidas y bajadas, una vuelta entera, el rodeo a la cámara de «Tú» y el botón de la milpa.

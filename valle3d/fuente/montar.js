@@ -1078,7 +1078,7 @@ export async function montar(lienzo, op) {
     tel.userData.mueve(reloj, FOTO ? 0 : Math.max(dt, 1e-6), dia.teleferico !== false || cabi.dentro, FOTO ? reloj : segundo());
     if (typeof dia.teleferico === 'string') vecino(dia.teleferico);
     cabi.mueve(reloj, dt, { alto: as, raton: suave, deUna: reposo.matches });
-    eng.mueve(reloj, dt, { hoy: dia.globo, doce: op.doce ? op.doce() : (dia.doce ?? dia.globo?.sale ?? 0) + (dia.globo?.s ?? reloj), seg: segundo(), alto: as, raton: suave, deUna: reposo.matches, ojo: tP === 1 && cual !== 'portada' && !libre ? cam.position : null }); // (562)
+    eng.mueve(reloj, dt, { hoy: dia.globo, doce: op.doce ? op.doce() : dia.globo?.s === undefined ? laHora() * 3600 : (dia.globo.sale ?? 0) + dia.globo.s, seg: segundo(), alto: as, raton: suave, deUna: reposo.matches, ojo: tP === 1 && cual !== 'portada' && !libre ? cam.position : null }); // (562)
     roc.mueve(reloj, dt);
     gat.mueve(reloj, dt, { alto: as, llueve: tiempo.hoy.lluvia, deUna: reposo.matches, vigila: cual !== 'portada' });
     vis.mueve(reloj, dt, tr.userData.va(reloj).falta, tiempo.hoy.lluvia);
@@ -1420,7 +1420,7 @@ export async function montar(lienzo, op) {
     /** (561) La cabina amarilla: si anda, por dónde va y quién va en ella; y, si alguien se subió, la cámara y el vecino. */
     get enCabina() { return { fase: cabi.fase, anda: tel.userData.anda, quien: cabi.quien, ...cabi.va }; },
     /** (562) El globo: si ahora se puede subir, por dónde va y dónde está. */
-    get enGlobo() { return { fase: eng.fase, hay: eng.hay, tramo: eng.tramo, s: eng.s, roces: eng.roces, corto: glo.corto, lleno: glo.lleno, sitio: glo.grupo.position.toArray(), camara: [...eng.pose.p.toArray(), ...eng.pose.o.toArray()] }; },
+    get enGlobo() { return { ella: glo.ella?.huesos[7].getWorldPosition(v3).toArray(), fase: eng.fase, hay: eng.hay, tramo: eng.tramo, s: eng.s, roces: eng.roces, corto: glo.corto, lleno: glo.lleno, sitio: glo.grupo.position.toArray(), camara: [...eng.pose.p.toArray(), ...eng.pose.o.toArray()] }; },
     /** (560) El gato, mientras se le sigue: en qué va, dónde está y dónde está la cámara. Lo usan el cartel y las pruebas. */
     get aGatas() { return { fase: gat.fase, ...gat.va, camara: [...gat.pose.p.toArray(), ...gat.pose.o.toArray()], pantalla: gat.cabeza && enPantalla(v4.copy(gat.cabeza), 0, -0.5) }; },
     /** (601) Suena `id` y la plaza baila al compás de `segundos()`, lo que lleva la canción; sin nada, cada quien vuelve a lo suyo. */

@@ -140,11 +140,10 @@ const enRato = (R, s, sube, baja) => { for (const [a, b] of R) if (s > a - sube 
 /** Cuándo saluda cada uno: ella, entre fuego y fuego; el chiquitín, más. */
 const HOLA = [[11, 15], [23, 27], [59, 63.5], [73, 78], [88, 94], [97, 101], [110, 116], [120, 125], [134, 140], [144, 149], [158, 164], [178, 184], [198, 204], [220, 226], [254, 259], [270, 276], [292, 298], [304, 310], [324, 330]];
 
-/** Las patitas en el borde de la canasta, la que tira del cordón y la que señala. */
+/** Las patitas en el borde de la canasta, y la que tira del cordón. */
 const enOso = (y, piso, alto) => ((y - piso) / alto) * 100;
 const BORDE_P = { en: [15, enOso(1.18, 0.16, 1.7) + 3.8, 39], dedos: [-0.1, -0.2, 1], palma: [0, -1, -0.2], polo: [40, 30, 4] };
 const BORDE_N = { en: [15, enOso(1.19, 0.5, 1.32) + 4, 37], dedos: [-0.1, -0.2, 1], palma: [0, -1, -0.2], polo: [40, 28, 4] };
-const ALLA = { en: [24, 60, 40], dedos: [0.1, 0.1, 1], palma: [-0.15, -1, 0], polo: [44, 42, 8] };
 const TIRA = { en: [33, 80, 21], dedos: [-0.2, 0.9, 0.25], palma: [-0.9, 0, 0.35], polo: [47, 50, 0] };
 
 /**
@@ -181,12 +180,12 @@ export function globo({ alPoner } = {}) {
     quien.obj.rotation.y = p.ry;
   }
   /** La aeronauta: se voltea con pasitos, saluda, tira del cordón para dar fuego y, si no, se apoya en el borde. */
-  function mueveElla(t, dt, { mira, hola, senala, brazo }) {
+  function mueveElla(t, dt, { mira, hola, brazo }) {
     const p = piloto;
     voltea(p, ella, mira, dt);
     const alBorde = 1 - paso(0.12, 0.5, abs(p.ry - LADO)), tira = enRato(FUEGOS, s, 1.1, 0.9) * alBorde, saluda = hola * (1 - tira);
-    // Con la de afuera saluda o señala; con la de adentro, el cordón: así no le pasa la patita por la cara al chiquitín.
-    const afuera = [[BORDE_P, alBorde * (1 - max(saluda, senala))], [ALLA, senala * (1 - saluda)]], adentro = [[BORDE_P, alBorde * (1 - tira)], [TIRA, tira]];
+    // Con la de afuera saluda; con la de adentro, el cordón: así no le pasa la patita por la cara al chiquitín.
+    const afuera = [[BORDE_P, alBorde * (1 - saluda)]], adentro = [[BORDE_P, alBorde * (1 - tira)], [TIRA, tira]];
     ella.anima(t, { anda: 0.4 * min(1, abs(p.vel) / 0.9), zanco: p.vuelta, saluda, brazo, manos: brazo > 0 && saluda > 0.001 ? undefined : [{ capas: afuera }, { capas: adentro }], cielo: 0.25 * tira });
   }
   /** Lo que se aparta de su camino, y lo que quisiera. Con la cámara quieta en su ruta (la de «Tú», según el saldo) le pasa al lado, no por encima. */
@@ -232,9 +231,9 @@ export function globo({ alPoner } = {}) {
     estara: (tau, p) => enLaRuta(s + tau, corta, p).add(lado), cara: () => cara(G.position),
     /**
      * @param {number} t el reloj @param {number} dt @param {number} seg los segundos de la hora
-     * @param {{ va: boolean, lleno: number, ry?: number, ojo?: T.Vector3 | null | false, mira?: number, hola?: number, senala?: number, brazo?: number }} de `lleno`: cuánto se infló la tela; si no está llena, no sale. `ry`: hacia dónde va vuelta, si alguien va dentro; `ojo`: la cámara, si está quieta en algún lugar; con `false` no cambia lo que ya se apartó
+     * @param {{ va: boolean, lleno: number, ry?: number, ojo?: T.Vector3 | null | false, mira?: number, hola?: number, brazo?: number }} de `lleno`: cuánto se infló la tela; si no está llena, no sale. `ry`: hacia dónde va vuelta, si alguien va dentro; `ojo`: la cámara, si está quieta en algún lugar; con `false` no cambia lo que ya se apartó
      */
-    mueve(t, dt, seg, { va, lleno: k, ry, ojo = null, mira = LADO, hola, senala = 0, brazo = -1 }) {
+    mueve(t, dt, seg, { va, lleno: k, ry, ojo = null, mira = LADO, hola, brazo = -1 }) {
       G.visible = va;
       if (!va) return;
       if (!tel) arma();
@@ -251,7 +250,7 @@ export function globo({ alPoner } = {}) {
       const f = k < 1 ? paso(0.02, 0.06, k) * (1 - paso(0.95, 0.99, k)) * (0.55 + 0.45 * paso(-0.2, 0.3, sin(t * 0.7))) : enRato(FUEGOS, s, 0.35, 0.45);
       llama.material.uniforms.uAlto.value = f * (0.94 + 0.06 * sin(t * 9));
       llama.visible = f > 0.01;
-      mueveElla(t, dt, { mira, hola: hola ?? (k < 1 ? 0 : enRato(HOLA, s, 0.6, 0.6)), senala, brazo });
+      mueveElla(t, dt, { mira, hola: hola ?? (k < 1 ? 0 : enRato(HOLA, s, 0.6, 0.6)), brazo });
       const hn = brazo > 0 ? hola ?? 0 : enRato(HOLA, s + 1.6, 0.6, 1.1) * Number(k >= 1);
       voltea(chico, nino, brazo > 0 ? PI + 0.36 : 0.24, dt);
       const agarra = 1 - paso(0.12, 0.5, abs(chico.ry - 0.24));

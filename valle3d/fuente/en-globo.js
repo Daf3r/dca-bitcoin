@@ -6,15 +6,20 @@ import { altura } from './terreno.js';
 import { mezcla, paso, tope } from './util.js';
 
 const { PI, abs, atan2, cos, hypot, sin } = Math;
-/** Dónde se está de pie, en la canasta: al llegar, en el borde de atrás, para ver a quien saluda; después, más al centro. */
-const LLEGA = [0.24, 1.78, -0.86], SITIO = [-0.1, 1.78, -0.42];
+/**
+ * Dónde se está de pie, en la canasta: al llegar, en el borde de atrás, para ver entera a quien saluda; después, junto al borde de adelante: así
+ * la aeronauta queda fuera de la vista, y no media nuca en la orilla, y del mimbre se ve solo un poco abajo.
+ */
+const LLEGA = [0.24, 1.78, -0.86], SITIO = [-0.52, 1.78, -0.36];
+/** Ya bajando, ella se voltea y saluda otra vez: en esos segundos de la vuelta uno da unos pasos atrás, la mira entera y vuelve al borde. */
+const VOLTEA = [303, 315], ATRAS = [303.5, 307.5], MIRALA = [305.5, 313], VUELVE = [313.5, 318];
 /** Por qué lados se entra o se sale: entre poste y poste, con más o menos vuelo por si la cámara viene del otro lado. */
 const BOCAS = [15, 24, 34].flatMap((l) => [PI, -PI / 2, PI / 2, PI - 0.3, PI + 0.3, -PI / 2 - 0.2, PI / 2 + 0.2].flatMap((a) => [0.2, 0.08, 0.34, 0.02].map((y) => [l * sin(a), l * y, l * cos(a)])));
 /**
- * Con alguien dentro la canasta gira con la mirada, como giran los globos de verdad: así siempre se mira por el claro que hay entre dos postes, con
- * la aeronauta en la orilla de la vista y nunca su espalda por delante. `CLARO`: ese lado, visto desde la canasta.
+ * Con alguien dentro la canasta gira con la mirada, como giran los globos de verdad: así siempre se mira por el claro que hay entre dos postes, y
+ * la mirada no se aparta de él más de `SUELTA`, para que nadie se cruce por delante. `CLARO`: ese lado, visto desde la canasta.
  */
-const CLARO = -1.3;
+const CLARO = -1.43, SUELTA = 0.22;
 /** Lo que se mira en cada tramo de la vuelta, en metros del valle: [segundo, x, y, z]. La cumbre se pone al armar. */
 const C = 'cumbre', MIRA = [
   [[0, -26, 5, 96], [58, -26, 5, 96], [80, -14, 9, 66], [112, -8, 13, 52], [140, -14, 9, 62], [166, -32, 5, 90], [205, -34, 4, 92], [234, -14, 14, 50], [254, C], [276, C], [292, -25, 5, 95], [VUELTA, -26, 5, 96]],
@@ -32,15 +37,20 @@ export function enGlobo({ glo, arboles, cumbre }) {
   const hacia = (q) => { v.copy(q).sub(pose.p); return [atan2(v.x, v.z), atan2(v.y, hypot(v.x, v.z))]; };
   /** Recién llegado, la aeronauta se voltea y saluda: se la mira un momento, sin perder de vista el valle. */
   const saluda = () => ahora > llega - 0.3 && ahora < llega + 5.6;
-  function toca() {
-    if (saluda()) {
+  const otraVez = () => fase === 'va' && ahora > llega + 9, laMira = () => saluda() || (otraVez() && glo.s > MIRALA[0] && glo.s < MIRALA[1]);
+  /** Hacia dónde queda lo que toca mirar del valle. */
+  let rumbo = 0;
+  const aElla = () => {
       const [y, p] = hacia(w.set(-0.52, 1.34, 0.9).multiplyScalar(TALLA).applyAxisAngle(EJE, glo.grupo.rotation.y).add(glo.grupo.position));
       return [y - (pose.fov > 60 ? 0 : 0.3), p + 0.04];
-    }
+  };
+  function toca() {
     const R = RUTAS[Number(glo.corto)], s = glo.s;
     let i = 1;
     while (i < R.length - 1 && R[i][0] < s) i++;
     const [y, p] = hacia(w.copy(R[i - 1][1]).lerp(R[i][1], paso(R[i - 1][0], R[i][0], s)));
+    rumbo = y;
+    if (laMira()) return aElla();
     return [y, tope(p, -0.17, 0.3)]; // más abajo solo se vería el mimbre
   }
   /** Si a la cámara, en `q`, le estorba algo del globo (que está en `g`, girado `ry`), un árbol o el suelo. */
@@ -133,7 +143,7 @@ export function enGlobo({ glo, arboles, cumbre }) {
       // Se infla y se guarda parejo, en lo que dura una vuelta.
       const lleno = con || hay || !hoy ? 1 : doce < hoy.sale ? paso(hoy.infla + 20, hoy.sale - 12, doce) : 1 - paso(hoy.vuelve + 12, hoy.guarda - 20, doce);
       const s = ((hoy?.s ?? seg) % VUELTA + VUELTA) % VUELTA;
-      const quiere = !con ? glo.cara() : fase === 'va' && t > llega + 5.6 ? mira.y - CLARO : giro;
+      const quiere = !con ? glo.cara() : fase === 'va' && t > llega + 5.6 ? (laMira() ? rumbo : mira.y) - CLARO : giro;
       if (fase === 'va' && t < llega && !quieto) giro = giroEn((t - t0) / (llega - t0));
       else if (giro !== null) {
         const falta = atan2(sin(quiere - giro), cos(quiere - giro));
@@ -149,15 +159,18 @@ export function enGlobo({ glo, arboles, cumbre }) {
         coloca(); // para saber desde ya cuánto dura el vuelo, si alguien sube
         return;
       }
-      const hace = t - llega, recien = fase === 'va' && (saluda() || s < TIERRA - 8), enseña = s > 296 && s < 316 ? paso(296, 297.5, s) * (1 - paso(314, 316, s)) : 0;
-      glo.mueve(t, dt, s, { va, lleno: 1, ry: giro, ojo: fase === 'va' && t < llega ? false : null, mira: recien ? PI - 0.31 : enseña ? -0.95 : undefined, brazo: recien ? 1 : -1, hola: hace > 0 && hace < 6 ? paso(1.2, 1.8, hace) * (1 - paso(4.4, 5, hace)) : s < TIERRA || s > 290 ? 0 : undefined, senala: enseña });
-      if (fase === 'va') centro = quieto ? 1 : paso(llega + 5, llega + 9, t);
+      const hace = t - llega, bis = otraVez() && s > VOLTEA[0] && s < VOLTEA[1], recien = fase === 'va' && (saluda() || s < TIERRA - 8 || bis);
+      const hola = hace > 0 && hace < 6 ? paso(1.2, 1.8, hace) * (1 - paso(4.4, 5, hace)) : bis ? paso(307, 307.8, s) * (1 - paso(311.8, 312.6, s)) : s < TIERRA || s > 290 ? 0 : undefined;
+      glo.mueve(t, dt, s, { va, lleno: 1, ry: giro, ojo: fase === 'va' && t < llega ? false : null, mira: recien ? PI - 0.31 : undefined, brazo: recien ? 1 : -1, hola });
+      if (fase === 'va') centro = Math.min(quieto ? 1 : paso(llega + 5, llega + 9, t), 1 - paso(...ATRAS, s) * (1 - paso(...VUELVE, s)));
       pose.fov = alto < 1 ? 68 : alto < 1.5 ? 58 : 54;
       coloca(quieto ? undefined : raton);
       const [y, p] = toca(), corre = !quieto;
       for (const [k, vk, meta] of [['y', 'vy', y], ['p', 'vp', p]]) {
         // Por el lado más corto, y como si la cabeza pesara: nunca a más de medio giro lento por segundo.
-        const falta = k === 'y' ? atan2(sin(meta - mira.y), cos(meta - mira.y)) : meta - mira.p;
+        // Fuera de los saludos, la mirada va con la canasta: siempre por el claro.
+        const lado = (q) => atan2(sin(q - mira.y), cos(q - mira.y)), libre = laMira() || fase !== 'va' || quieto, claro = giro + CLARO;
+        const falta = k === 'p' ? meta - mira.p : libre ? lado(meta) : lado(claro + tope(atan2(sin(meta - claro), cos(meta - claro)), -SUELTA, SUELTA));
         if (!corre) { mira[k] += falta; mira[vk] = 0; continue; }
         mira[vk] += tope(tope(falta * 0.9, -0.42, 0.42) - mira[vk], -dt * 0.5, dt * 0.5);
         mira[k] += mira[vk] * dt;
