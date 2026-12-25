@@ -62,6 +62,12 @@ function empedrado(P, M) {
         for (let j = 0; j < 2; j++) { const t = j / 2; m.hueso = LOSA(s + t * dl); m.bloque(medio * 2 + 0.12 + az() * 0.16, 0.16, dl * 0.46 * abre, ['#c08a54', '#a8733f', '#cf9d66'][Math.floor(az() * 3)], { x: mezcla(c.p.x, n.p.x, t) + c.w.x * cen, y: mezcla(c.p.y, n.p.y, t) + c.k * cen + 0.08, z: mezcla(c.p.z, n.p.z, t) + c.w.z * cen, ry: ry + (az() - 0.5) * 0.05, rx: -Math.atan(cu), rz, r: 0.03 }); }
         continue;
       }
+      if (P.rodaja) { // rodajas de tronco: una grande y una chica por fila, que se turnan de lado
+        const g = medio * (0.60 + az() * 0.05), h = medio * 2 - g * 2 - 0.02, l = i % 2 ? 1 : -1;
+        for (const [r, u] of [[g, -l * (medio - g)], [h / 2 * 0.98, l * (medio - h / 2)]]) { const e = { x: c.p.x + c.w.x * (u + cen), y: c.p.y + c.k * (u + cen) - (llana ? 0.03 : 0.1), z: c.p.z + c.w.z * (u + cen), ry: az() * 6, sz: Math.min(1, (dl * abre * 1.02) / (r * 2)) || 1 };
+          m.hueso = LOSA(s + (az() - 0.5) * 0.7); m.cil(r, r * 1.04, 0.26, P.rodaja[Math.floor(az() * P.rodaja.length)], { ...e, n: 14 }).cil(r * 0.87, r * 0.87, 0.05, tonoDe(P.losa, 0), { ...e, y: e.y + 0.14, n: 14 }).cil(r * 0.42, r * 0.42, 0.03, P.rodaja[2], { ...e, y: e.y + 0.165, n: 12 }).cil(r * 0.32, r * 0.32, 0.03, P.losa[0], { ...e, y: e.y + 0.18, n: 12 }); }
+        continue;
+      }
       // Dos o tres losas por fila, de anchos distintos y corridas de una fila a otra.
       const tres = az() < 0.34, cortes = tres ? [-1, -0.36 + (az() - 0.5) * 0.2, 0.34 + (az() - 0.5) * 0.2, 1] : [-1, (i % 2 ? 0.2 : -0.2) + (az() - 0.5) * 0.3, 1];
       for (let j = 0; j < cortes.length - 1; j++) {

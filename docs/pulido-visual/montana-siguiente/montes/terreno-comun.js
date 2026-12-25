@@ -31,7 +31,7 @@ const altoDe = (l, x, z) => {
 /** Donde no crece nada: [x, z, radio, cuánto más ancho que hondo]. */
 export const sinMatas = (x, z) => (FORMA.claros ?? []).some(([a, b, r, L = 1]) => Math.hypot((x - a) / L, z - b) < r);
 /** Las plantas de las losas, para poner piezas en sus filos. */
-export const junta = FORMA.junta;
+export const junta = FORMA.junta, SUYO = FORMA.suyo ?? {};
 export const filos = FORMA.losas.map((l) => ({ p: l.p, c: l.c ?? l.p[0], y: l.arriba(...(l.c ?? l.p[0])) }));
 function monteEn(x, z) {
   let h = FORMA.suelo(x, z, monteDeHoy(x, z));

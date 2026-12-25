@@ -13,6 +13,8 @@ const terreno = (forma, retoca = (q) => q) => (t) => {
   t += `\n/** (bocetos) La montaña de hoy, para verla a lo lejos: su camino, a qué distancia queda un punto y su ladera. */\nexport function deHoy() { const h = (x, z) => Math.max(monteDeHoy(x, z), 0.3), c = cinta(puntosDe(RUTA), 0.8, 9, h, 0.1, 1.75); return { camino: c, cerca: cerca(c, 5), alto: monteDeHoy }; }\n`;
   t = cambia(t, '/**\n * (517) La orilla de acá', `${lee('terreno-comun').replace('/*FORMA*/', () => retoca(lee(forma)))}\n/**\n * (517) La orilla de acá`);
   t = cambia(t, 'export const camino = cinta(puntosDe(RUTA), 0.8, 9, base, 0.1, 1.75);', 'export const camino = cintaPlanta(FORMA.ruta, 0.7, base, { suave1: 7, ancho: FORMA.ancho ?? ((y) => mezcla(1, 0.8, tope(y / 58))), ladea: (y) => mezcla(0.1, 0.4, tope((y - 12) / 24)) });');
+  // Un puente o una rama pasan por encima: abajo no dejan tierra pisada ni luz.
+  t = cambia(t, 'const c = caminoCerca(x, z), senda =', 'const c1 = caminoCerca(x, z), c = c1 && camino[c1.i].que && c1.y - o > 2.2 ? null : c1, senda =');
   // Al camino se le corta la peña por arriba y se le hace su repisa por abajo. Un puente o un túnel no tocan el suelo.
   t = entre(t, '  const c = caminoCerca(x, z);\n  return c ?', '};\nconst trozos', `  const c = caminoCerca(x, z);
   if (!c || camino[c.i].que) return h;
@@ -115,7 +117,7 @@ const FAROLES = [(t) => entre(t, '/** Dónde cabe un poste:', '/** El resplandor
 function sitios() {
   const CUANTOS = 76, L = largos.at(-1), en = [], T0 = (i) => camino[Math.max(0, Math.min(camino.length - 1, i))];
   const curva = camino.map((_, i) => { const a = T0(i - 2), b = T0(i + 2); return Math.hypot(b.t.x - a.t.x, b.t.z - a.t.z) / (b.p.distanceTo(a.p) || 1); });
-  const vale = camino.map((c, i) => i > 2 && i < camino.length - 3 && !c.que && !T0(i - 1).que && !T0(i + 1).que && curva[i] < 0.2);
+  const vale = camino.map((c, i) => i > 2 && i < camino.length - 3 && [c, T0(i - 1), T0(i + 1)].every((q) => !q.que || q.que === 'rama') && curva[i] < 0.2); // sobre una rama también caben
   // Metros de camino donde sí cabe un poste: se reparten parejos sobre eso.
   const rectos = []; let R = 0; camino.forEach((c, i) => { if (vale[i]) { R += i ? largos[i] - largos[i - 1] : 0; rectos.push([R, i]); } });
   for (let k = 0; k < CUANTOS; k++) {
@@ -218,6 +220,8 @@ const CONCHA = {
       roca *= 1. - lomo;
 `,
 };
+// El cerro de la ceiba: tierra y pasto; de roca, nada.
+const CERRO = { musgo: '0.', talla: '0.', donde: '0.', color: '      vec3 piedra = vec3(.16,.22,.09);\n' };
 // El hielo de la ola: franjas que siguen su curva, una dentro de otra, con su línea blanca; grietas finas, nieve en lo plano y una luz que sube por dentro cada medio minuto.
 const FRANJAS = `float vuelta(float f){ float t = fract(uReloj/30.)*40. - 7.; return smoothstep(4.2, .0, abs(26. - t - f)); }
 vec3 franjas(vec3 P, float f, float ny){
@@ -358,6 +362,17 @@ export const rioBajo = cinta(`)],
     'faroles.js': FAROLES,
     'lejania.js': conNubes,
     'pueblo.js': [sinHito('cristales')],
+  });
+  V['m-ceiba'] = con('pinar', {
+    'terreno.js': [terreno('ceiba')],
+    'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { SUYO } from './terreno.js';\nimport { ruido } from './util.js';"), // Rodajas de tronco sobre la tierra; de la raíz para arriba, tablas.
+      piezas('ceiba-piezas', { cama: '#6b4f38', piedra: { rodaja: ['#a56b41', '#8a5a36', '#b57a4a'], losa: ['#e8c691', '#d9b27a', '#f1d6a8', '#c99f68'], grada: ['#d9b27a', '#c99f68'], muro: ['#a98560', '#8f6d4c', '#bb966e', '#7b5b3f'], muroPie: '#5a4a34', bordillo: ['#7a5a3e', '#8f6d4c'], canto: { tonos: ['#a99a86', '#8f806c', '#c0b19a'], cubre: 0.3, alto: 0.2 }, musgo: ['#6fa04a', '#88b457', '#5a8b40'], mata: ['#5c8f45', '#7dab55', '#4a7c3c'], hastaMata: 60 }, bandera: [2.8, -1, 8.4] })],
+    ...COMUN,
+    'suelo.js': [roca(CERRO), ...TIERRA, (t) => cambia(t, 'nieve = 47', 'nieve = 99')],
+    'teleferico.js': [teleferico([62, 25])],
+    'faroles.js': FAROLES,
+    'lejania.js': conNubes,
+    'pueblo.js': [sinHito('pino')],
   });
   // Los contornos: un recorte plano de cada idea, con el valle de fondo.
   const CLARA = { cama: '#f3e4cc', piedra: { losa: ['#e9d9c0', '#d9c6ab', '#f3e6d0', '#cdb99f'], grada: ['#f3e6d0', '#d9c6ab'], borde: ['#9b8c86', '#b3a398', '#857873'], muro: ['#efdfc6', '#dccbb0', '#f6ead4', '#cfbda2'] } };
