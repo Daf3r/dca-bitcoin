@@ -121,6 +121,7 @@ document.addEventListener('libro:puerta', () => {
   pedida = 0;
   borradores.clear();
   aporte.value = extra.value = '';
+  dice('', '', ''); // al reabrir no se lee el resultado de la vez anterior
   $('ap-detalle').open = false;
   for (const n of [destino, comparar]) n.replaceChildren();
 });
