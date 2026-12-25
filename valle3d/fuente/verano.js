@@ -71,7 +71,7 @@ function fase(t, s, w, n, q) {
 }
 
 /** Lo que hace el agua: la corona, las gotas que saltan y los aros que se abren. Una llamada cada cosa, y solo mientras se ve. */
-function chapuzon() {
+export function chapuzon() {
   const G = new T.Group(), az = semilla(77), N = 34, M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), E = new T.Vector3();
   // La corona: una falda abierta con el borde en picos.
   const c = new T.LatheGeometry([[0.6, 0], [0.64, 0.2], [0.71, 0.4], [0.82, 0.6], [0.98, 0.8], [1.2, 1]].map(([x, y]) => new T.Vector2(x, y)), 96), p = c.attributes.position;
@@ -101,7 +101,7 @@ function chapuzon() {
   return G;
 }
 /** Las ondas alrededor de quien está en el agua. */
-function ondas(n) {
+export function ondas(n) {
   const o = new T.InstancedMesh(new T.RingGeometry(0.9, 1, 40).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: '#eafcff', transparent: true, opacity: 0.36, depthWrite: false }), n), M = new T.Matrix4();
   o.frustumCulled = false;
   o.renderOrder = 8;

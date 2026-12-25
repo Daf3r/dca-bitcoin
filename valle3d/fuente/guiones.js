@@ -28,6 +28,9 @@ export const MOMENTO_ANO = {
 };
 /** Los turnos de un día cualquiera. Van después del ánimo del precio: si la semana se mueve, manda él. */
 export const DIARIO = { alba: 'amanece', amanece: 'amanece', manana: 'clases', mercado: 'mercado', tortillas: 'sombra', salida: 'sombra', siesta: 'siesta', tarde: 'trompo', vuelta: 'trompo', fresca: 'fresca' };
+/** (612) Con quién comparte la plaza el animal que marca la hora: su orilla queda libre mientras los vecinos hacen lo de todos los días. En una fiesta, con lluvia o en Semana Santa no baja. */
+const COMPARTE = { amanece: 'gallo', siesta: 'garrobo', pupusas: 'zanates', trompo: 'zanates', noche: 'tecolote' };
+export const cabeAnimal = (momento, cual) => !momento || momento === 'sombra' || COMPARTE[momento] === cual;
 /** La época también se ve en lo que cuelga de los faroles. */
 const COLOR = { amor: [ROJO, ROSA, '#ffd9e4'], boda: [BLANCO, '#ffd9e4'], aniversario: ['#d8345a', '#fff0e4', ORO], agosto: [NARANJA, TEAL, ORO, ROSA, VERDE, MORADO], patria: [AZUL, BLANCO], nino: [ROJO, ORO, TEAL, ROSA], meta: [NARANJA, ORO, CREMA] };
 const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };

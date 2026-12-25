@@ -56,9 +56,9 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### La familia y los recuerdos
 
 - **22. El osito de cada quien** (hecha en el [574](campamentos/574-el-osito-de-cada-quien.md)). Cada persona de la casa escoge su osito, su ropa y dónde vive en el pueblo. En su cumpleaños es quien sopla las velas. Está siempre en la plaza: no dice quién abrió la app ni cuándo.
-- **23. Un clip para tus historias**. Un botón que graba diez segundos del valle en vertical, a la hora que quieras. Solo sale el paisaje: ni saldo, ni nombres, ni metas.
-- **24. La foto del día**. El fotógrafo del pueblo toma una foto de la plaza cada día y la pega en el tablón. Al año tienes 365, y puedes pasar las hojas para ver cómo cambió el valle.
-- **25. Postales que respiran**. Al pasar el ratón por una foto del álbum, se mueve un poco: el humo sube, el agua corre, alguien parpadea.
+- **23. Un clip para tus historias** (hecha en el [602](campamentos/602-un-clip-para-tus-historias.md)). Un botón que graba diez segundos del valle en vertical, a la hora que quieras. Solo sale el paisaje: ni saldo, ni nombres, ni metas.
+- **24. La foto del día** (hecha en el [603](campamentos/603-la-foto-del-dia.md); sin tablón, en la sala de cuadros). El fotógrafo del pueblo toma una foto de la plaza cada día y la pega en el tablón. Al año tienes 365, y puedes pasar las hojas para ver cómo cambió el valle.
+- **25. Postales que respiran** (hecha en el [604](campamentos/604-postales-que-respiran.md): el libro de Historia y la foto del día). Al pasar el ratón por una foto del álbum, se mueve un poco: el humo sube, el agua corre, alguien parpadea.
 
 ### Fiestas que faltan
 
@@ -87,13 +87,13 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### Para jugar y para mirar
 
-- **42. ¿Dónde está el gato?** Cada día amanece en otro lado: en el tejado, en el kiosko, detrás de un puesto. Si lo encuentras, maúlla y queda en el cuaderno.
+- **42. ¿Dónde está el gato?** (hecha en el [600](campamentos/600-donde-esta-el-gato.md)). Cada día amanece en otro lado: en el tejado, en el kiosko, detrás de un puesto. Si lo encuentras, maúlla y queda en el cuaderno.
 - **43. La maqueta que giras**. El valle entero visto como una maqueta de mesa: lo giras con el ratón, te acercas y sigues viendo a todos moverse. Por detrás de la montaña todavía no hay nada, así que también habría que construir ese lado.
 - **44. Viaja a cualquier día** (hecha en el [472](campamentos/472-viajar-por-el-ano.md)). El pueblo tiene fiestas todo el año, pero solo las ves si abres la app ese día. Con esto eliges una fecha y el valle te la enseña.
 - **45. Modo foto** (hecha en el [476](campamentos/476-el-modo-foto.md)). Se congela el valle, mueves la cámara y la luz, eliges el formato y la guardas. Sirve para tu fondo de 1920 × 1080 o para mandarla a la familia, siempre sin cifras.
-- **46. Pesca en la laguna**. Un juego de un minuto con el pescador. A veces sale una mojarra y a veces una bota. Cada pez nuevo queda en el cuaderno de avistamientos.
-- **47. La rockola del pueblo**. Una rockola en la plaza con música propia. Eliges una canción, el músico la toca y los que estén cerca bailan.
-- **48. Stickers del pueblo**. Los vecinos como stickers para mandarlos por mensaje, con sus frases y sin nada del libro. Los guardas desde la app y los usas en el chat de la familia.
+- **46. Pesca en la laguna** (hecha en el [606](campamentos/606-pesca-en-la-laguna.md)). Un juego de un minuto con el pescador. A veces sale una mojarra y a veces una bota. Cada pez nuevo queda en el cuaderno de avistamientos.
+- **47. La rockola del pueblo** (hecha en el [601](campamentos/601-la-rockola-del-pueblo.md)). Una rockola en la plaza con música propia. Eliges una canción, el músico la toca y los que estén cerca bailan.
+- **48. Stickers del pueblo** (hecha en el [605](campamentos/605-stickers-del-pueblo.md)). Los vecinos como stickers para mandarlos por mensaje, con sus frases y sin nada del libro. Los guardas desde la app y los usas en el chat de la familia.
 - **49. El calendario 2027** (hecha en el [508](campamentos/508-el-calendario-para-imprimir.md)). Doce hojas para imprimir y pegar en la cocina, cada mes con su escena del pueblo y las fiestas marcadas.
 
 ### Tu historia, dentro del valle

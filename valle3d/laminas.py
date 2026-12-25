@@ -17,7 +17,7 @@ CORTES = {
     'cumbre': [(60, 620, 150), (0, 760, 0), None, None, None],
     'sendero': [(60, 600, 150), (120, 760, 0, 110), None],
     'muelle': [(0, 470, 150), (0, 745, 0), (0, 636, -1)],
-    'tren': [(0, 560, 150), (0, 745, 0), None],
+    'tren': [(0, 560, 150), (0, 745, 0), None, (0, 745, 0)],  # el tren llega hasta el pie de su lámina, para que quede a la altura del puente
     'racha': [(40, 640, 150), (0, 760, 0)],
     'nocturno': [None],
     'lluvia': [(0, 520, 150), (0, 740, 0), None],
@@ -70,27 +70,30 @@ def arco(im, r):
     return im
 
 
-for nombre, cortes in CORTES.items():
-    medidas = []
-    for i, corte in enumerate(cortes):
-        ruta = os.path.join(sys.argv[1], f'lamina-{nombre}-{i}.png')
-        if not os.path.exists(ruta):
-            continue
-        im = Image.open(ruta).convert('RGBA')
-        if corte:
-            im = im.crop((0, corte[0], corte[4] if len(corte) > 4 else im.width, corte[1]))
-        if corte and corte[2] > 0:
-            im = arco(im, corte[2])
-        else:
-            im = sin_sueltos(im)
-            if corte and len(corte) > 3 and corte[3]:
-                im = arco(im, corte[3])
-            x0, y0, x1, y1 = im.getbbox()
-            # Las del medio conservan el ancho entero: así encajan unas con otras.
-            im = im.crop((0, y0, im.width, y1) if corte and i and not corte[2] else (x0, y0, x1, y1))
-        pieza = papel(im)
-        if pieza.width > 1240:
-            pieza = pieza.resize((1240, round(pieza.height * 1240 / pieza.width)), Image.LANCZOS)
-        pieza.save(os.path.join(APP, f'lamina-{nombre}-{i}.webp'), quality=78 if i < 2 else 86, method=6, alpha_quality=90)
-        medidas.append(list(pieza.size))
-    print(nombre, medidas)
+if __name__ == '__main__':
+    for nombre, cortes in CORTES.items():
+        medidas = []
+        for i, corte in enumerate(cortes):
+            ruta = os.path.join(sys.argv[1], f'lamina-{nombre}-{i}.png')
+            if not os.path.exists(ruta):
+                continue
+            im = Image.open(ruta).convert('RGBA')
+            if corte:
+                im = im.crop((0, corte[0], corte[4] if len(corte) > 4 else im.width, corte[1]))
+            if corte and corte[2] > 0:
+                im = arco(im, corte[2])
+            else:
+                im = sin_sueltos(im)
+                if corte and len(corte) > 3 and corte[3]:
+                    im = arco(im, corte[3])
+                x0, y0, x1, y1 = im.getbbox()
+                if nombre == 'tren' and i == 3:
+                    y1 = im.height
+                # Las del medio conservan el ancho entero: así encajan unas con otras.
+                im = im.crop((0, y0, im.width, y1) if corte and i and not corte[2] else (x0, y0, x1, y1))
+            pieza = papel(im)
+            if pieza.width > 1240:
+                pieza = pieza.resize((1240, round(pieza.height * 1240 / pieza.width)), Image.LANCZOS)
+            pieza.save(os.path.join(APP, f'lamina-{nombre}-{i}.webp'), quality=78 if i < 2 else 86, method=6, alpha_quality=90)
+            medidas.append(list(pieza.size))
+        print(nombre, medidas)

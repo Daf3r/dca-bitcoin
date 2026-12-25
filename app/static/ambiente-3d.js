@@ -173,6 +173,9 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
       suelta: () => { if (!valle.libre) valle.suelta(); },
       gira: (...a) => valle.gira(...a),
       retrata: (...a) => valle.retrata(...a),
+      /** (602) En el clip la gente se mueve: el valle vive mientras se encuadra, y al grabar lo mueve la grabación. */
+      vive: (si) => valle.congela(!si),
+      rodaje: (...a) => valle.rodaje(...a),
       caja: () => [host.clientWidth, host.clientHeight],
       lienzo,
     },

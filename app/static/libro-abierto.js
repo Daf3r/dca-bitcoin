@@ -13,13 +13,15 @@ const ESCENAS = {
   cumbre: {suelo: '#d5e4ec', dice: 'Los tres amigos se sientan en la nieve, bajo la bandera de la cumbre.', laminas: [[0, .5, .04, .92], [1, .52, .34, .97], [3, .5, .6, .2, 1], [2, .29, .72, .17, 1], [4, .7, .74, .15, 1]]},
   sendero: {suelo: '#7cc3c8', dice: 'El caminante mira la laguna desde el mirador.', laminas: [[0, .5, .04, .92], [1, .5, .4, .97], [2, .47, .66, .2, 1]]},
   muelle: {suelo: '#a3cb76', dice: 'El pescador espera junto al muelle, con la caña lista.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .62, .7, .23, 1]]},
-  tren: {suelo: '#58b2b1', dice: 'El tren cruza el viaducto y el caminante lo saluda.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .66, .7, .2, 1]]},
+  tren: {suelo: '#58b2b1', dice: 'El tren cruza el viaducto y el caminante lo saluda.', laminas: [[0, .5, .04, .92], [3, .5, .35, .97], [1, .5, .36, .97], [2, .66, .7, .2, 1]]},
   racha: {suelo: '#3a5480', dice: 'El guía lleva su farolito, y el sendero brilla de noche hasta la cumbre.', laminas: [[0, .5, .04, .92], [1, .5, .4, .97], ['nocturno-0', .6, .7, .21, 1]]},
   lluvia: {suelo: '#c7ab8d', dice: 'La abuela y la osezna comparten el paraguas en la plaza.', lluvia: true, laminas: [[0, .5, .04, .92], [1, .5, .38, .97], [2, .5, .7, .27, 1]]},
   bosque: {suelo: '#83b467', dice: 'Los oseznos juegan con un rehilete entre los pinos.', laminas: [[0, .5, .04, .92], [1, .5, .36, .97], [2, .36, .7, .28, 1]]},
   carta: {suelo: '#e2bd8c', dice: 'El cartero trae una carta a la plaza.', laminas: [[0, .5, .04, .92], [1, .5, .38, .97], [2, .6, .7, .2, 1]]},
 };
 export const escenasDelLibro = Object.keys(ESCENAS);
+/** (604) Las láminas que se mueven con el ratón encima, por su número: cada una tiene su tira de cuadros (`viva-…webp`, hecha con valle3d/vivas.mjs). */
+const VIVAS = {primera: [3], campamento: [1, 2, 3], torre: [1, 2, 3], cumbre: [1, 2, 3, 4], sendero: [2], muelle: [1, 2], tren: [2], racha: ['nocturno-0'], lluvia: [2], bosque: [2], carta: [2]};
 
 const mes = new Intl.DateTimeFormat('es', {month: 'short', timeZone: 'UTC'});
 const partesDe = (iso) => { const [a, , d] = iso.split('-'); return [`${Number(d)} ${mes.format(new Date(`${iso}T12:00:00Z`)).replace('.', '')}`, a]; };
@@ -44,15 +46,17 @@ function colocar(caja, cual) {
   return pies;
 }
 
+/** La imagen de fondo de cada uno, ya lista para pintar. @param {Element[]} l */
+const cargadas = (l) => Promise.all(l.map((e) => {
+  const url = getComputedStyle(e).backgroundImage.match(/url\("(.+)"\)/)?.[1];
+  if (!url) return null;
+  const im = new Image();
+  im.src = url;
+  return im.decode().catch(() => null);
+}));
 /** Que las láminas estén listas antes de levantarse, o no más de un segundo. @param {HTMLElement[]} pies */
 const listas = (pies) => Promise.race([
-  Promise.all(pies.map((p) => {
-    const url = getComputedStyle(/** @type {Element} */ (p.firstChild)).backgroundImage.match(/url\("(.+)"\)/)?.[1];
-    if (!url) return null;
-    const im = new Image();
-    im.src = url;
-    return im.decode().catch(() => null);
-  })),
+  cargadas(pies.map((p) => /** @type {Element} */ (p.firstChild))),
   new Promise((f) => setTimeout(f, 1000)),
 ]);
 
@@ -84,12 +88,58 @@ export function abrirLibro(raiz) {
     lb.setAttribute('aria-label', dice);
     pies = colocar(pop, cual);
     puesta = cual;
+    vivas = [];
+    delete lb.dataset.vive;
   };
   const parar = () => { for (const a of lb.getAnimations({subtree: true})) if (!('animationName' in a)) a.cancel(); };
   const mover = (e, de, a, dura, espera, curva) => e.animate([{transform: giro(de)}, {transform: giro(a)}], {duration: dura, delay: espera, easing: curva, fill: 'both'}).finished;
 
+  // (604) Con el ratón encima, o al tocarla, la página cobra vida: los osos saludan y parpadean, la bandera ondea y el agua corre. Las tiras se piden
+  // entonces, y solo las de la página abierta.
+  let vivas = /** @type {HTMLElement[]} */ ([]), quiere = false, quieta = true, apaga = 0;
+  const moviendo = () => lb.getAnimations({subtree: true}).filter((a) => 'animationName' in a && /^lb-(saluda|corre|tren)$/.test(String(a.animationName)));
+  async function revive() {
+    if (!quiere || !quieta || !puesta || !conAmbiente()) return;
+    if (vivas.length) { for (const a of moviendo()) a.effect.updateTiming({iterations: Infinity}); return; }
+    vivas = VIVAS[puesta].map((n) => {
+      const i = ESCENAS[puesta].laminas.findIndex(([k]) => k === n), actor = ESCENAS[puesta].laminas[i][4], v = document.createElement('i');
+      v.className = `lb-viva viva-${typeof n === 'string' ? n : `${puesta}-${n}`}${actor ? '' : ' lb-sin-pausa'}`;
+      v.append(document.createElement('i'));
+      // La de un oso va dentro de su lámina y se mece con ella; la del fondo, al lado, en el hueco que le deja.
+      if (actor) pies[i].firstElementChild.append(v); else pies[i].append(v);
+      return v;
+    });
+    const estas = vivas;
+    await cargadas(estas.map((v) => v.firstElementChild));
+    if (vivas !== estas) return;
+    if (quiere) lb.dataset.vive = ''; else descansa();
+  }
+  /** Cada uno termina su saludo y vuelve a quedarse como estaba. */
+  async function descansa() {
+    const estas = vivas;
+    await Promise.all(moviendo().map((a) => {
+      a.effect.updateTiming({iterations: (a.effect.getComputedTiming().currentIteration ?? 0) + 1});
+      return a.finished.catch(() => null);
+    }));
+    if (quiere || vivas !== estas) return;
+    delete lb.dataset.vive;
+    for (const v of estas) v.remove();
+    vivas = [];
+  }
+  const encima = (si) => { clearTimeout(apaga); if (quiere === si) return; quiere = si; if (si) revive(); else descansa(); };
+  lb.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') encima(true); });
+  lb.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') encima(false); });
+  lb.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; encima(true); apaga = window.setTimeout(encima, 6000, false); });
+
   async function pon(ficha, sentido) {
     const mio = ++turno;
+    quieta = false;
+    await cambia(ficha, sentido, mio);
+    if (mio !== turno) return;
+    quieta = true;
+    revive();
+  }
+  async function cambia(ficha, sentido, mio) {
     parar();
     if (sinMovimiento() || !raiz.checkVisibility?.() || document.hidden) {
       if (puesta !== ficha.arte) dibujar(ficha.arte);
