@@ -534,7 +534,7 @@ Se repiten con `ve` y `lleva` en una toma de `bocetos.mjs`. Falta mirar la vista
 - **La loma de abajo es la misma**: el mismo prado y la misma vuelta del camino hasta los 100k. Es casi la mitad del cuadro.
 - **Arriba no vive nadie** y, de noche, casi todas se apagan.
 
-| | ¿Se lee sin texto? | Subida y cara de «Tú» | Peso, contra 3.9 M del reino | ¿Se distingue? | |
+| | ¿Se lee sin texto? | Subida y cara de «Tú» | Triángulos (hoy, 3.8 M; el reino, 3.9) | ¿Se distingue? | |
 |---|---|---|---|---|---|
 | **Las islas** | Sí, al instante | Bien: 98 % | 4.4 M | Silueta, la más distinta; el color es el de la ola | **Se rehace, y va primero** |
 | **El volcán** | A medias: las pozas sí, las dos torres negras no | 88 %, por el túnel; la regla de las puertas ya lo resuelve | 4.2 M | Sí | **Se rehace** |
@@ -542,11 +542,11 @@ Se repiten con `ve` y `lleva` en una toma de `bocetos.mjs`. Falta mirar la vista
 | **La ola** | Sí: el mejor contorno | Bien; el lomo está vacío | 4.2 M | Sí; el color se cruza con las islas | **Se rehace** |
 | **Los pinares** | Sí | Bien, y con puentes | 4.6 M | De día sí; de noche se apaga | **Se queda la montaña**; falta quien la habite |
 | **La tortuga** | Sí | Bien, pero la cara de ella le gana | 4.8 M | Por la cabeza; el caparazón parece un cerro | **Se rehace** |
-| **El corazón de luz** | A medias: de día parece una vitrina | Los puentes cruzan por delante | 3 lotes | De noche sí; de día es una montaña nevada más | **Se rehace** como geoda |
+| **El corazón de luz** | A medias: de día parece una vitrina | Los puentes cruzan por delante | 4.4 M | De noche sí; de día es una montaña nevada más | **Se rehace** como geoda |
 | **El acantilado** | Sí | Bien | 5.0 M, la más pesada | El contorno sí; es el tercer mapa de mar | **En reserva** |
-| **El oso** | Sí | Compite con otra cara de oso | 3 lotes | Se parece a la tortuga: otro gigante dormido | **Se guarda para el final** |
+| **El oso** | Sí | Compite con otra cara de oso | 4.4 M | Se parece a la tortuga: otro gigante dormido | **Se guarda para el final** |
 | **El río que sube** | No: se ven piedras apiladas | Bien | 4.7 M | No: colores del volcán | **Se descarta**; su río pasa a las islas |
-| **El cuerno** | No dice nada | Bien | la más barata | No: es la de hoy vista al espejo | **Se descarta** |
+| **El cuerno** | No dice nada | Bien | 4.3 M | No: es la de hoy vista al espejo | **Se descarta** |
 
 También se descartan **la montaña del pueblo** (ya es el reino), y **la costa y la nevada** de la primera ronda (las superan el acantilado y la ola). **Las de receta** no llegan a esta vara: sirven de cerros del fondo, no de mapa.
 
