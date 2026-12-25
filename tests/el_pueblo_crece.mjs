@@ -54,6 +54,8 @@ const casos = {
         for (const [width, height] of [[320, 568], [360, 640], [390, 844]]) {
           await p.setViewportSize({ width, height });
           const { peor, chicos, nombres } = await p.evaluate(async () => {
+            // Se mide ya asentado: mientras entra, un botón de 48 px puede leerse como 47,99999.
+            await Promise.allSettled(document.querySelector('.rv-cartel > div').getAnimations().map((x) => x.finished));
             const { MOMENTOS } = await import('/dia-3d.js'), c = document.querySelector('.rv-cartel > div'), [h, l] = c.querySelectorAll('h2, p'), era = [h.textContent, l.textContent], ellos = c.querySelector('.rv-ellos');
             let peor = [0, ''];
             for (const [k, [t, q]] of Object.entries(MOMENTOS)) { h.textContent = t; l.textContent = q; ellos?.classList.toggle('rv-largo', q.length + (ellos.textContent ?? '').length > 100); const a = c.getBoundingClientRect().height / innerHeight; if (a > peor[0]) peor = [a, k]; }
