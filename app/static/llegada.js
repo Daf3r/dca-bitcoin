@@ -6,6 +6,7 @@ import { entero, fechaHablada, primerasLlegadas, textoMeta } from './lib.js';
 import { album } from './orilla.js';
 import { abrirPelicula, hayPelicula } from './pelicula.js';
 import { dibujarPostal } from './postal-llegada.js';
+import { alIrse } from './ventanas.js';
 
 const ventana = document.createElement('dialog');
 ventana.id = 'd-llegada';
@@ -87,8 +88,10 @@ export function abrirLlegada(desde, lugares = false) {
   ver(k);
 }
 ventana.addEventListener('close', () => {
-  lamina.replaceChildren();
-  incluir.checked = false; // los datos se añaden cada vez, a propósito
+  alIrse(ventana, () => {
+    lamina.replaceChildren();
+    incluir.checked = false; // los datos se añaden cada vez, a propósito
+  });
   // Si Historia se volvió a escribir mientras tanto, el botón es otro.
   (origen?.isConnected ? origen : /** @type {HTMLElement | null} */ (document.querySelector(`#historia [data-postal="${suya}"]`)))?.focus({ preventScroll: true });
   origen = null;

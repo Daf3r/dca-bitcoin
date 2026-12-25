@@ -3,6 +3,7 @@
 import { $ } from './estado.js';
 import { fechaLarga, hoyISO, nombreHito, nombreRefugio, refugioDeHito } from './lib.js';
 import { pintarLago } from './vista-lago.js';
+import { alIrse } from './ventanas.js';
 
 const refugios = {
   cabana: {hora: 7, detalle:'Un oso lee junto a la chimenea.'},
@@ -90,6 +91,8 @@ casa.addEventListener('close', () => {
   cancelAnimationFrame(pendiente);
   pendiente = 0;
   entrada = null;
-  $('rf-lamina').replaceChildren();
-  $('rf-cota').textContent = $('rf-fecha').textContent = '';
+  alIrse(casa, () => {
+    $('rf-lamina').replaceChildren();
+    $('rf-cota').textContent = $('rf-fecha').textContent = '';
+  });
 });

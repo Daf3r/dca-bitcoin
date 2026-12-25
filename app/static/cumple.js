@@ -4,6 +4,7 @@ import { textoCumpleFecha } from './lib.js';
 import { $, S, api } from './estado.js';
 import { pintar } from './pintar.js';
 import { pintarSaludo } from './cuenta.js';
+import { alIrse } from './ventanas.js';
 
 // Mi cumpleaños (campamento 15B, idea 49): cada persona pone el suyo (mes y día). Ese día el libro la saluda y la montaña enciende un farol
 // con su inicial. Es opcional y se puede quitar. Lo ve toda la familia (solo nombre, mes y día).
@@ -29,7 +30,7 @@ function ajustarDias() {
 $('cu-mes').addEventListener('change', ajustarDias);
 $('cu-dia').addEventListener('change', ajustarDias);
 dlg.addEventListener('close', () => {
-  if (!dlg.open) $('cu-farol').textContent = '';
+  if (!dlg.open) alIrse(dlg, () => { $('cu-farol').textContent = ''; });
 });
 
 export const etiquetaCumple = () => (S.cumple ? `Mi cumpleaños: ${textoCumpleFecha(S.cumple)}` : 'Mi cumpleaños: sin poner');

@@ -9037,10 +9037,10 @@ try {
       ['.eq-guia[data-listo] > b', 'eq-parpadea, eq-saluda', '5.4s, 2.1s'], ['.vg-oso > b', 'vg-parpadea', '5.7s'], ['.vg-chiquitin > b', 'vg-saluda', '1.9s'],
       ['.tv-sismo.arranca .sm-tira', 'sm-arranca', '1.2s'],
       ['.mes-cab details[open] .mes-sierra i','mes-asoma','1.9s'],
-      ['dialog[open]', 'dlg-entra', '0.24s'], ['.m-tarjeta:not([hidden])', 'dlg-entra', '0.22s'], ['.lista li.entra', 'fila-entra', '0.35s'], ['.lista li.sale', 'fila-sale', '0.3s'], ['.lista li.resalte', 'fila-resalte', '2.4s'],
-      ['.g-entra', 'g-entra', '0.35s'], ['.g-sale', 'g-sale', '0.35s'], ['::view-transition-group(grafico)', '', '0.28s'], ['.cuerpo.entra >', 'tarjeta-entra', '0.5s'], ['.semanas.entra i', 'sem-entra', '0.45s'],
+      ['.m-tarjeta:not([hidden])', 'dlg-entra', '0.22s'], ['.lista li.entra', 'fila-entra', '0.35s'], ['.lista li.sale', 'fila-sale', '0.3s'], ['.lista li.resalte', 'fila-resalte', '2.4s'],
+      ['.g-entra', 'g-entra', '0.34s'], ['.g-sale', 'g-sale', '0.26s'], ['::view-transition-group(grafico)', '', '0.28s'], ['.cuerpo.entra >', 'tarjeta-entra', '0.5s'], ['.semanas.entra i', 'sem-entra', '0.45s'],
       ['.campo.agita .banderin', 'agita', '0.42s'], ['.hp-toque.sonando', 'hp-suena', '0.42s'], ['.recarga[data-estado="cargando"] i', 'recarga-late', '0.9s'], ['.lienzo.esqueleto::after', 'esq', '1.4s'],
-      ['.d-comp[open] .cp-papel', 'cp-sale', '0.42s'], ['.d-pelicula[open]', 'pe-entra', '0.3s'], ['.tr-anillo.destello', 'anillo-destello', '0.9s'], ['#m-yo.anda .oso-tu', 'tu-anda', '0.32s'],
+      ['.d-comp:is([open], [data-se-va]) .cp-papel', 'cp-sale', '0.42s'], ['.tr-anillo.destello', 'anillo-destello', '0.9s'], ['#m-yo.anda .oso-tu', 'tu-anda', '0.32s'],
     ];
     const anio = await servidor('anio', { FECHA_PRUEBA: '2026-11-20' });
     try {

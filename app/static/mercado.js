@@ -6,6 +6,7 @@ import { dibujarEscalera, instalarEscalera } from './escalera.js';
 import { caidaVisible } from './reportes.js';
 import { actualizarBalanza, anclarPuesto } from './balanza.js';
 import { conTransicion, sinMovimiento } from './movimiento.js';
+import { acomodando } from './acomodar.js';
 import { abrirHoja } from './hoja.js';
 import { avisar } from './avisar.js';
 import { $, R, S, esAdmin, precioVigente, vozLibro } from './estado.js';
@@ -337,7 +338,7 @@ new ResizeObserver(alCuadro(ajustarValor)).observe($('v-lienzo'));
 for (const id of ['rangos', 'dg-rangos']) {
   $(id).addEventListener('click', (e) => {
     const b = e.target.closest('button');
-    if (b) { recorte = null; S.rango = Number(b.dataset.r); pintarMercado(); }
+    if (b) { recorte = null; S.rango = Number(b.dataset.r); acomodando($('lienzo'), pintarMercado); }
   });
 }
 const ajustarMercado = () => { const w = $('lienzo').clientWidth; if (w && w !== anchoGrafico) pintarMercado(); };

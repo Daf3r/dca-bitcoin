@@ -8,6 +8,7 @@ import { dibujarMirador, detallesDelValle } from './mirador.js';
 import { sonidoValle } from './sonidos-valle.js';
 import { pasoDelTren } from './motor.js';
 import { sigueLaTarjeta, tresD, yaNoEspera } from './tresd.js';
+import './ventanas.js';
 
 const $ = (id) => document.getElementById(id);
 const raiz = document.documentElement, cielo = window.libroCielo, host = $('montana');

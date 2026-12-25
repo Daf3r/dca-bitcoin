@@ -88,7 +88,8 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   const viejo = host.querySelector('svg');
   const cambioRango = Boolean(viejo && previo && previo.rango !== rango && !sinMovimiento());
   const fantasma = cambioRango ? viejo.cloneNode(true) : null;
-  let s = `<svg${cambioRango ? ' class="g-entra"' : ''} viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
+  const acerca = cambioRango && (rango || 1e9) < (previo.rango || 1e9); // (644) menos días es acercarse; «Todo» vale 0
+  let s = `<svg${cambioRango ? ` class="g-entra${acerca ? ' g-cerca' : ''}"` : ''} viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
   // El brillo de la línea sigue la tendencia (más apagada donde baja, plena donde sube): no depende del color.
   const ult = pts.length - 1, ven = Math.max(2, Math.round(pts.length / 16));
   let paradas = '';
@@ -199,8 +200,7 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   // debajo. Sus degradados y recortes pertenecen a este SVG.
   host.innerHTML = host.id === 'dg-lienzo' ? s.replaceAll('id="g-', 'id="dg-').replaceAll('url(#g-', 'url(#dg-') : s;
   if (fantasma) {
-    fantasma.classList.add('g-sale');
-    fantasma.classList.remove('g-entra');
+    fantasma.setAttribute('class', acerca ? 'g-sale g-cerca' : 'g-sale');
     host.append(fantasma);
     setTimeout(() => fantasma.remove(), 450);
   }

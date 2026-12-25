@@ -3,6 +3,7 @@ import { cabeceraDiario, portada } from './arte-editorial.js';
 import { pegado } from './cifras.js';
 import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js';
 import { $, R, S, vozLibro, rutaCercana } from './estado.js';
+import { alIrse } from './ventanas.js';
 
 // El Diario del Libro (campamento 15A, idea 46): una portada con lo que pasó, para todos (también los lectores). Es una tarjeta del
 // Resumen. Se arma con datos que ya existen (`lib.diario`); sin sección de «quién abrió y cuándo»: eso se sentiría como vigilancia.
@@ -147,8 +148,10 @@ $('ar-cerrar').addEventListener('click', () => archivo.close());
 archivo.addEventListener('close', () => {
   if (archivo.open) return;
   ejemplares.clear();
-  for (const id of ['ar-mes','ar-dias','ar-fecha','ar-titular','ar-grabado','ar-datos']) $(id).replaceChildren();
-  $('ar-fecha').removeAttribute('datetime');
+  alIrse(archivo, () => {
+    for (const id of ['ar-mes','ar-dias','ar-fecha','ar-titular','ar-grabado','ar-datos']) $(id).replaceChildren();
+    $('ar-fecha').removeAttribute('datetime');
+  });
 });
 
 export function pintarDiario() {

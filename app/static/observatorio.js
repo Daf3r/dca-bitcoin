@@ -6,6 +6,7 @@ import { escenaDiciembre } from './diciembre.js';
 import { efemeride, entero, parteCustodia, usd, haceCuanto, haceRato, textoComision, sumarDias, sumarMeses, hoyISO, fechaCorta, fechaLarga, fechaHablada } from './lib.js';
 import { informePeriodo, simularDca, csvInforme, csvComparacion } from './analisis.js';
 import { portadaObservatorio, curvaObservatorio } from './arte-observatorio.js';
+import { alIrse } from './ventanas.js';
 
 const d = $('d-observatorio'), hoja = $('ob-hoja'), inicio = $('ob-inicio'), fin = $('ob-fin');
 const cursor = $('ob-cursor'), lienzo = $('ob-curva'), plan = $('ob-plan');
@@ -490,6 +491,9 @@ export function abrir(seleccion) {
 $('ob-cerrar').addEventListener('click',() => d.close());
 d.addEventListener('close', () => {
   clearInterval(muestra);
+  alIrse(d, vaciar);
+});
+function vaciar() {
   plan.reset();
   borrarErrorPlan();
   comparador.open = manualB = false;
@@ -497,7 +501,7 @@ d.addEventListener('close', () => {
   corte = lectura = graf = corteB = baseInforme = fechaActiva = null;
   comparar();
   for (const id of ['ob-prueba','ob-curva','ob-dias','ob-reparto','ob-dato','ob-dia','ob-totales','ob-cuentas']) $(id).replaceChildren();
-});
+}
 $('ob-menu').addEventListener('click', (e) => {
   if (!e.target.dataset.ob) return;
   seccion = e.target.dataset.ob;

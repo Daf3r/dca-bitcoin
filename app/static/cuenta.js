@@ -354,6 +354,15 @@ const ELIGE = {
   letra: (v) => { window.libroAcc?.fijarLetra(v); etiquetasAccesibilidad(); },
   contraste: (v) => { window.libroAcc?.fijarContraste(v); etiquetasAccesibilidad(); },
 };
+// (642) Su foto se pide al acercarse al botón, no al abrir: así la ventana llega ya con ella.
+const pideFoto = () => {
+  for (const e of ['pointerenter', 'pointerdown', 'focus']) $('cuenta-btn').removeEventListener(e, pideFoto);
+  for (const el of [$('dc-quien'), $('dc-quien').querySelector('.dc-tu > i')]) {
+    const url = el && /url\("([^"]+)"\)/.exec(getComputedStyle(el).backgroundImage)?.[1];
+    if (url) new Image().src = url;
+  }
+};
+for (const e of ['pointerenter', 'pointerdown', 'focus']) $('cuenta-btn').addEventListener(e, pideFoto, { passive: true });
 $('cuenta-btn').addEventListener('click', () => {
   grupo = filaGrupo = filaQueAbrio = null;
   $('dc-busca').value = '';

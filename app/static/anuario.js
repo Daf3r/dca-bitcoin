@@ -10,6 +10,7 @@ import { cartaAbierta, insigniaPiedra, insigniaCumbre } from './arte-sellos.js';
 import { primeraVisita } from './cuaderno.js';
 import { miniLinea } from './cifras.js';
 import { pintarTitulo } from './pintar.js';
+import { alIrse } from './ventanas.js';
 
 const nodo = (tag, texto) => {
   const el = document.createElement(tag);
@@ -71,7 +72,7 @@ export function elegirCronista(alGuardar, mes) {
   muestra();
   dialogo.returnValue = '';
   dialogo.addEventListener('close', () => {
-    $('cr-vista').replaceChildren();
+    alIrse(dialogo, () => $('cr-vista').replaceChildren());
     if (dialogo.returnValue !== 'guardar') return;
     preferencia = { quien: formulario.elements.quien.value, color: formulario.elements.color.value };
     try { localStorage.setItem(CLAVE, JSON.stringify(preferencia)); } catch { /* dura esta visita */ }
@@ -342,10 +343,12 @@ postales.addEventListener('close',()=>{
   if(postales.open)return;
   intentoPostal++;
   nivelPostal.disconnect();
-  soltarPostal();
-  diaPostal.value='';
-  diaPostal.removeAttribute('aria-invalid');
-  $('po-escena').textContent='';
+  alIrse(postales,()=>{
+    soltarPostal();
+    diaPostal.value='';
+    diaPostal.removeAttribute('aria-invalid');
+    $('po-escena').textContent='';
+  });
   pintarTitulo();
 });
 
@@ -627,7 +630,9 @@ anuario.addEventListener('close', () => {
   for (const el of [$('an-arbol'), $('an-relieve')]) el.removeAttribute('data-visible');
   antes.onclick = despues.onclick = null;
   $('an-diario').ontoggle = null;
-  $('an-diario').open = false;
-  $('an-diario').replaceChildren();
-  for (const id of ['an-museo', 'an-arbol', 'an-meses', 'an-otras', 'an-anio', 'an-cifras', 'an-personas', 'an-participacion', 'an-huellas', 'an-hasta', 'an-bajada', 'an-lectura', 'an-inicio', 'an-relieve', 'an-cumbres']) $(id).replaceChildren();
+  alIrse(anuario, () => {
+    $('an-diario').open = false;
+    $('an-diario').replaceChildren();
+    for (const id of ['an-museo', 'an-arbol', 'an-meses', 'an-otras', 'an-anio', 'an-cifras', 'an-personas', 'an-participacion', 'an-huellas', 'an-hasta', 'an-bajada', 'an-lectura', 'an-inicio', 'an-relieve', 'an-cumbres']) $(id).replaceChildren();
+  });
 });

@@ -7,6 +7,7 @@ import { cartaAbierta, cartaSellada } from './arte-sellos.js';
 import { osito } from './ositos.js';
 import { cumpleDeHoy } from './pintar.js';
 import { $, R, S, api, reducido, rutaCercana, vozLibro } from './estado.js';
+import { alIrse } from './ventanas.js';
 
 // Cartas para el futuro (campamentos 15A y 573): cada quien escribe la suya, con lacre, y se abre sola en una fecha o al llegar a una etapa. Toda la
 // familia la ve abrirse. El texto de una carta sellada **nunca llega a la página**, tampoco a la de quien la escribió (lo guarda el servidor hasta su
@@ -139,10 +140,9 @@ export function abrirCarta(id) {
 }
 dCarta.addEventListener('close', () => {
   if (dCarta.open) return;
-  $('carta-de').textContent = '';
+  alIrse(dCarta, () => { $('carta-de').textContent = $('carta-texto').textContent = ''; });
   // Leída la última nueva, su tarjeta se guarda tras «Cartas»: el foco va a ese botón.
   if (!$('capsulas').checkVisibility() && !$('dia-cartas').hidden) $('dia-cartas').focus({ preventScroll: true });
-  $('carta-texto').textContent = '';
 });
 $('carta-ok').addEventListener('click', () => dCarta.close());
 
@@ -152,9 +152,7 @@ const editor = edicion(dCap, 'Sellando…');
 // El servidor acepta 40 × 366 días desde hoy en El Salvador.
 const fechaLimite = () => sumarDias(hoyISO(), 40 * 366);
 dCap.addEventListener('close', () => {
-  if (dCap.open) return;
-  $('cap-texto').value = '';
-  $('cap-cuenta').textContent = '';
+  if (!dCap.open) alIrse(dCap, () => { $('cap-texto').value = ''; $('cap-cuenta').textContent = ''; });
 });
 // Un aviso local pertenece a su campo. Corregirlo no anticipa errores de
 // los demás ni oculta una respuesta del servidor (límite de cartas, red…).

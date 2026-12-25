@@ -7,6 +7,7 @@ import { lugares } from './rumbo.js';
 import { visitado as yaVisitado } from './orilla.js';
 import { abrirLente } from './movimiento.js';
 import { companero, fijarCompanero, irALaOrilla, tresD } from './tresd.js';
+import { alIrse } from './ventanas.js';
 
 const prendas={
   senda:'Sombrero de camino', faro:'Impermeable de farero', molino:'Delantal del molino',
@@ -117,6 +118,8 @@ let deDonde=null;
 /** (522) Se abre tocando a «Tú» en la orilla. */
 export function abrirEquipo(origen) {
   if (ventana.open) return;
+  // Si se vuelve a abrir enseguida, el turno anterior queda recogido antes.
+  recogerEquipo();
   deDonde=origen;
   conCompanero();
   perchas.replaceChildren();
@@ -165,13 +168,8 @@ function recogerEquipo(){
   dejarCima();
   prueba='';
 }
-// El evento close puede llegar un cuadro después de devolver el foco.
-// Si se vuelve a abrir enseguida, el turno anterior ya quedó recogido.
-ventana.addEventListener('beforetoggle',e=>{
-  if (e.newState==='closed') recogerEquipo();
-});
 ventana.addEventListener('close',()=>{
-  if (!ventana.open) recogerEquipo();
+  if (!ventana.open) alIrse(ventana,recogerEquipo);
 });
 
 // 256 · La visita empieza desde el vestuario. El dibujo no pesa en

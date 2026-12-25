@@ -2,6 +2,7 @@ import { avisar } from './avisar.js';
 import { edicion } from './edicion.js';
 import { $, S, api } from './estado.js';
 import { pintar } from './pintar.js';
+import { alIrse } from './ventanas.js';
 
 // Bautizar la montaña (campamento 19, idea 21): quien anota le pone nombre a la montaña del libro (hasta 32 caracteres). El nombre sale en
 // el Diario, en el certificado de altitud y en la tele; nunca en la pantalla de entrada (ahí no se enseña nada antes de iniciar sesión).
@@ -17,9 +18,7 @@ function contar() {
   $('mo-rotulo').textContent = nombre || 'Tu montaña';
 }
 dlg.addEventListener('close', () => {
-  if (dlg.open) return;
-  $('mo-nombre').value = '';
-  $('mo-rotulo').textContent = '';
+  if (!dlg.open) alIrse(dlg, () => { $('mo-nombre').value = ''; $('mo-rotulo').textContent = ''; });
 });
 $('mo-nombre').addEventListener('input', () => { contar(); $('mo-error').textContent = ''; });
 

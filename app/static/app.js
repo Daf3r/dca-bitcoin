@@ -2,6 +2,8 @@
 import { $, S, esAdmin, api } from './estado.js';
 import { actualizarSuave, cargarCompras, cargarHistorico, consultarPrecio } from './datos.js';
 import { hoyISO } from './lib.js';
+import './ventanas.js';
+import './acomodar.js';
 import './cuaderno.js';
 import { prepararVisitas } from './puertas.js';
 import './privacidad.js';

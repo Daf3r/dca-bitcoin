@@ -91,7 +91,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       await p.addStyleTag({ content: '#montana { visibility: hidden !important; } #montana * { animation: none !important; }' }).catch(() => p.evaluate(() => { document.getElementById('montana').style.visibility = 'hidden'; }));
       await p.waitForTimeout(300);
       for (const [que, mira, ms, hace] of PASOS) {
-        if (SOLO && !que.includes(SOLO)) continue;
+        if (SOLO && !que.includes(SOLO)) {
+          if (/^a [A-Z]/.test(que)) { await hace(p); await p.waitForTimeout(500); } // lo suelto se mira en su pestaña
+          continue;
+        }
         const cinta = p.evaluate(([q, m]) => window.graba(q, m), [mira, ms]);
         await p.waitForTimeout(60);
         await hace(p).catch((e) => malos.push(`${width} · ${que}: ${e.message.split('\n')[0]}`));

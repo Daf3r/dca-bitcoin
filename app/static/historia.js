@@ -29,6 +29,7 @@ import './almanaque.js';
 import { prepararIncursion } from './incursion.js';
 import { planoDeOrillas } from './montana.js';
 import { irAPestana } from './pestanas.js';
+import { alIrse } from './ventanas.js';
 
 // «Tu historia» (ideas 37 y 38): en «Tu cuenta», las medallas de constancia y la línea de tiempo de cómo llegaste hasta aquí.
 // Todo sale de datos que ya existen (ver `lib.historia` y `lib.medallas`). El texto de las compras (notas) entra con `textContent`.
@@ -755,7 +756,7 @@ retratos.addEventListener('cancel', e => {
   volverAlPar();
 });
 retratos.addEventListener('close', () => {
-  if (!retratos.open) for (const img of retratos.querySelectorAll('img')) img.removeAttribute('src');
+  if (!retratos.open) alIrse(retratos, () => { for (const img of retratos.querySelectorAll('img')) img.removeAttribute('src'); });
 });
 $('retratos-cerrar').addEventListener('click', () => retratos.close());
 $('dh-retrato').addEventListener('click', abrirRetratos);
@@ -867,8 +868,10 @@ window.addEventListener('afterprint', () => {
 });
 dialogoCert.addEventListener('close', () => {
   if (dialogoCert.open) return;
-  $('cert-lienzo').replaceChildren();
-  $('cert-desc').textContent = $('cert-valores').textContent = '';
+  alIrse(dialogoCert, () => {
+    $('cert-lienzo').replaceChildren();
+    $('cert-desc').textContent = $('cert-valores').textContent = '';
+  });
   pintarTitulo();
 });
 function textoVisible(si) {
@@ -975,9 +978,7 @@ function abrirSemana(s) {
 }
 $('pas-cerrar').addEventListener('click', () => $('d-semana').close());
 $('d-semana').addEventListener('close', () => {
-  if ($('d-semana').open) return;
-  $('pas-compras').replaceChildren();
-  $('pas-postal').replaceChildren();
+  if (!$('d-semana').open) alIrse($('d-semana'), () => { $('pas-compras').replaceChildren(); $('pas-postal').replaceChildren(); });
 });
 $('dh-pas-mas').addEventListener('click', () => { pasVisibles += PAS_PASO; dibujarPasaporte(true); });
 
@@ -1059,8 +1060,7 @@ function abrirInsignia(m, boton) {
 }
 $('med-ok').addEventListener('click', () => dialogoMedalla.close());
 dialogoMedalla.addEventListener('close', () => {
-  $('med-cielo').classList.remove('med-vuelta');
-  $('med-cielo').replaceChildren();
+  alIrse(dialogoMedalla, () => { $('med-cielo').classList.remove('med-vuelta'); $('med-cielo').replaceChildren(); });
   $('med-omitir').onclick = $('med-girar').onclick = null;
   $('med-ver').onclick = null;
 });
@@ -1419,10 +1419,11 @@ $('dh-estaciones').addEventListener('click', () => abrirGrabado(true));
 $('db-postal').addEventListener('click', () => abrirGrabado(false));
 $('gb-cerrar').addEventListener('click', () => grabado.close());
 grabado.addEventListener('close', () => {
-  if (grabado.open) return;
-  const c = papel.firstElementChild;
-  if (c) c.width = c.height = 0;
-  papel.replaceChildren();
+  if (!grabado.open) alIrse(grabado, () => {
+    const c = papel.firstElementChild;
+    if (c) c.width = c.height = 0;
+    papel.replaceChildren();
+  });
 });
 guardarGrabado.addEventListener('click', async () => {
   const dibujo = papel.firstElementChild;
@@ -1552,8 +1553,10 @@ $('db-cerrar').addEventListener('click', () => bosques.close());
 bosques.addEventListener('close', () => {
   if (bosques.open) return;
   pareja = null;
-  for (const id of ['db-dibujos','db-calendario','db-filas','db-antes','db-despues','db-izq','db-der','db-fases','db-total-antes','db-total-despues']) $(id).replaceChildren();
-  regla.removeAttribute('aria-valuetext');
+  alIrse(bosques, () => {
+    for (const id of ['db-dibujos','db-calendario','db-filas','db-antes','db-despues','db-izq','db-der','db-fases','db-total-antes','db-total-despues']) $(id).replaceChildren();
+    regla.removeAttribute('aria-valuetext');
+  });
 });
 
 function vaciarBosque() {
@@ -1715,9 +1718,7 @@ diaRecuerdo.addEventListener('change',()=>pintarRecuerdo(luces.querySelector('[a
 for (const b of luces.children) b.addEventListener('click',()=>pintarRecuerdo(b));
 $('dr-cerrar').addEventListener('click',()=>recuerdo.close());
 recuerdo.addEventListener('close',()=>{
-  if (recuerdo.open) return;
-  diaRecuerdo.replaceChildren();
-  $('dr-arte').replaceChildren();
+  if (!recuerdo.open) alIrse(recuerdo,()=>{ diaRecuerdo.replaceChildren(); $('dr-arte').replaceChildren(); });
 });
 const filtroMomentos = $('dh-momentos');
 function filtrarMomentos() {

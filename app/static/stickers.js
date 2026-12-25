@@ -1,6 +1,7 @@
 // (605) Los stickers del pueblo: los vecinos con su frase, para mandarlos por mensaje. No llevan nada del libro. Se hacen con
 // valle3d/stickers.json y stickers.py; esta lista va en el mismo orden. Se pide al abrir la ventana desde «Para llevar», en Historia.
 import { sinMovimiento } from './movimiento.js';
+import { alIrse } from './ventanas.js';
 
 /** El nombre del archivo, la frase y quién la dice. @type {[string, string, string][]} */
 export const STICKERS = [
@@ -95,7 +96,7 @@ export function abrir(origen) {
   }, manda.hidden ? 'Guardado en tus descargas.' : `Guardado. ${pista}`, 'No se pudo guardar. Vuelve a intentarlo.'));
   de('.cerrar').addEventListener('click', () => d.close());
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
-  d.addEventListener('close', () => { d.remove(); origen.focus({ preventScroll: true }); }, { once: true });
+  d.addEventListener('close', () => { alIrse(d, () => d.remove()); origen.focus({ preventScroll: true }); }, { once: true });
   document.body.append(d);
   d.showModal();
   ve(elDeAhora());

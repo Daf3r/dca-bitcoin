@@ -64,8 +64,8 @@ cubierta.addEventListener('cancel', (e) => {
 $('pr-abrir').addEventListener('click', () => {
   if ($('pr-paisaje')) return;
   if (location.hash === marca) direccion(vuelta);
+  delete raiz.dataset.discreto; // antes de cerrar: así la cubierta se aclara sobre el libro ya a la vista (ventanas.js) [644]
   cubierta.close();
-  delete raiz.dataset.discreto;
   pintarTitulo();
   pintarFavicon(R.sats);
   (foco?.isConnected && foco !== document.body && foco.getClientRects().length ? foco : boton).focus({ preventScroll:true });
