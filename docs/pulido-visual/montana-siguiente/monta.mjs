@@ -13,7 +13,7 @@ export async function monta(k) {
   try {
     const outfile = join(dir, `${k}.mjs`), cambios = VESTIDOS[k];
     await build({
-      stdin: { contents: "export * from './terreno.js'; export { refugios, rio } from './camino.js'; export * as T from 'three';", resolveDir: join(valle, 'fuente') }, bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], outfile,
+      stdin: { contents: "export * from './terreno.js'; export { refugios, rio } from './camino.js'; export { CANASTA, enLaRuta, radioDeLaTela, TALLA, VUELTA } from './globo.js'; export { CABINA, enElCable } from './teleferico.js'; export * as T from 'three';", resolveDir: join(valle, 'fuente') }, bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], outfile,
       plugins: [{ name: 'vestido', setup(b) { b.onLoad({ filter: /valle3d\/fuente\/[^/]+\.js$/ }, async ({ path }) => {
         const l = cambios[path.split('/').at(-1)]; if (!l) return; let t = await readFile(path, 'utf8');
         for (const c of l) { if (typeof c === 'function') { t = c(t); continue; } const [de, a, todos] = c; t = todos ? t.replaceAll(de, a) : t.replace(de, typeof a === 'string' && typeof de === 'string' ? () => a : a); }

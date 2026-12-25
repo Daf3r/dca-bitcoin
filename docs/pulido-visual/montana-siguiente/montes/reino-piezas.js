@@ -34,7 +34,7 @@ function muralla(k, g0, g1, { baja = 3.6, sube = 1.25, entra = 0.5 } = {}) {
   const l = []; let ant = null; for (let g = g0; g >= g1; g -= 0.5) { const [x, z] = en(k, g, entra); if (ant && Math.hypot(x - ant[0], z - ant[1]) < 1.7 && g > g1) continue; ant = [x, z]; const [u, w] = en(k, g, entra - 1), L = Math.hypot(u - x, w - z); l.push([x, PENAS[k].piso(x), z, (u - x) / L, (w - z) / L]); }
   // Cuánto baja en cada sitio: hasta pisar la peña, y parejo con los de al lado.
   const pisa = l.map(([x, y, z, a, b]) => { let h = baja; while (h < 13 && (cuerpo(x + a * 0.55, y - h, z + b * 0.55) > 0 || cuerpo(x - a * 0.4, y - h, z - b * 0.4) > 0)) h += 0.4; return h + 0.5; }), hondo = pisa.map((_, i) => Math.max(...pisa.slice(Math.max(0, i - 2), i + 3)));
-  const PER = [[-0.6, -1], [0.62, -1], [0.5, -0.45], [0.1, -0.25], [0.34, -0.12], [0.34, 0.2], [0.1, 0.32], [0.1, sube], [-0.8, sube], [-0.8, -0.6]], p = [];
+  const PER = [[-0.6, -1], [0.62, -1], [0.52, -0.45], [0.46, -0.2], [0.44, -0.06], [0.44, 0.2], [0.1, 0.32], [0.1, sube], [-0.8, sube], [-0.8, -0.6]], p = [];
   const v = (i, j) => { const [x, y, z, a, b] = l[i], [o, h] = PER[j]; return [x + a * o, y + (j < 3 ? h * hondo[i] : h), z + b * o]; };
   const paso = l.map(([x, y, z]) => !lejosDe(x, y + sube, z, 2.1, 4)); // donde cruza «Tú», el muro se abre entre dos pilares
   for (let i = 0; i + 1 < l.length; i++) if (!paso[i] && !paso[i + 1]) for (let j = 0; j + 1 < PER.length; j++) { const a = v(i, j), b = v(i + 1, j), c = v(i + 1, j + 1), d = v(i, j + 1); p.push(...a, ...b, ...c, ...a, ...c, ...d); }
@@ -42,7 +42,9 @@ function muralla(k, g0, g1, { baja = 3.6, sube = 1.25, entra = 0.5 } = {}) {
   l.forEach(([x, y, z, a, b], i) => { const ry = Math.atan2(a, b); if (!paso[i] && (paso[i + 1] || paso[i - 1])) { S.bloque(1, baja + sube + 1.1, 1.15, PIEDRAS[1], { x: x - a * 0.35, y: y + (sube + 1.1 - baja) / 2, z: z - b * 0.35, ry, r: 0.08 }).bloque(1.24, 0.28, 1.4, '#f6edd8', { x: x - a * 0.35, y: y + sube + 1.2, z: z - b * 0.35, ry, r: 0.06 }); farolon(x - a * 0.35, y + sube + 1.6, z - b * 0.35, 0.22); return; } if (i === l.length - 1 || paso[i]) return; const n = l[i + 1]; if (!lejosDe((x + n[0]) / 2 - a * 0.35, y + sube, (z + n[2]) / 2 - b * 0.35, 2.3, 4)) return; S.bloque(0.95, 0.8, 0.86, PIEDRAS[i % 3], { x: (x + n[0]) / 2 - a * 0.35, y: (y + n[1]) / 2 + sube + 0.36, z: (z + n[2]) / 2 - b * 0.35, ry, r: 0.07 }); if (i % 4 === 2) farolon(x - a * 0.35, y + sube + 0.98, z - b * 0.35, 0.2); });
 }
 /** Un contrafuerte que baja por la peña, y una saetera con luz a cada lado. */
-function contrafuerte(k, g, baja = 5, luz = true) { const [x, z] = en(k, g, 0.1), [a, b] = en(k, g, -1), y = PENAS[k].piso(x), ry = Math.atan2(a - x, b - z), u = (a - x) / Math.hypot(a - x, b - z), w = (b - z) / Math.hypot(a - x, b - z); while (baja < 16 && cuerpo(x + u * 1.8, y - baja, z + w * 1.8) > 0) baja += 0.5; baja += 0.8; /* baja hasta pisar la roca */ todos({ x, y, z, ry }, () => { S.pon(caraPlana(0.75, 1.75, baja + 0.6, 4), PIEDRAS[(g | 0) % 3], { y: -baja / 2 - 0.1, z: 0.35, ry: Math.PI / 4, sx: 1.05 }).bloque(1.5, 0.3, 1.5, '#f6edd8', { y: 0.24, z: 0.3, r: 0.06 }); if (luz) for (const l of [-1, 1]) { S.bloque(0.74, 1.5, 0.2, '#f6edd8', { x: l * 2.2, y: -1.5, z: 0.42, r: 0.05 }); ventanita(l * 2.2, -1.5, 0.54, 0.34, 1.1); } }); }
+function contrafuerte(k, g, baja = 5, luz = true) { const [x, z] = en(k, g, 0.1), [a, b] = en(k, g, -1), y = PENAS[k].piso(x), ry = Math.atan2(a - x, b - z), u = (a - x) / Math.hypot(a - x, b - z), w = (b - z) / Math.hypot(a - x, b - z); while (baja < 16 && cuerpo(x + u * 1.8, y - baja, z + w * 1.8) > 0) baja += 0.5; baja += 0.8; /* baja hasta pisar la roca */ todos({ x, y, z, ry }, () => { S.pon(caraPlana(0.75, 1.75, baja + 0.6, 4), PIEDRAS[(g | 0) % 3], { y: -baja / 2 - 0.1, z: 0.35, ry: Math.PI / 4, sx: 1.05 }).bloque(1.5, 0.3, 1.5, '#f6edd8', { y: 0.24, z: 0.3, r: 0.06 }); });
+  // Las saeteras, pegadas al muro donde de verdad pasa, que va en curva.
+  if (luz) for (const l of [-1, 1]) { const q = g + (l * 2.2 * 57.3) / Math.hypot(x - PENAS[k].cx, z - PENAS[k].cz), [c, d] = en(k, q, 0.5), [e, f] = en(k, q, -0.6); todos({ x: c, y: PENAS[k].piso(c), z: d, ry: Math.atan2(e - c, f - d) }, () => { S.bloque(0.74, 1.5, 0.24, '#f6edd8', { y: -1.5, z: 0.5, r: 0.05 }); ventanita(0, -1.5, 0.64, 0.34, 1.1); }); } }
 /** El muro con su arco, de `w` por `h`, y el hueco de `a` por `b`. */
 const arco = (w, h, a, b, d) => { const s = new T.Shape([[-w / 2, -3], [w / 2, -3], [w / 2, h], [-w / 2, h]].map((q) => new T.Vector2(...q))), q = new T.Path(); q.moveTo(-a / 2, -2.9); q.lineTo(-a / 2, b - a / 2); q.absarc(0, b - a / 2, a / 2, Math.PI, 0, true); q.lineTo(a / 2, -2.9); q.lineTo(-a / 2, -2.9); s.holes.push(q); return tallada(new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 9 }).translate(0, 0, -d / 2)); };
 /** Las dovelas del arco. */
@@ -113,9 +115,9 @@ function caserio() {
 }
 /** La primera cuadra, lo que se ve por la puerta grande: dos casas del pueblo, unas gradas que suben entre ellas y una puerta con luz al fondo. */
 function cuadraUno() {
-  const az = semilla(41), y = PENAS[0].piso(2) + 0.08; casa(-0.4, y, 17, 0.14, 4.4, 1, az, 0, 0); casa(9.2, y + 0.4, 17.4, -0.24, 5, 1, az, 2, 0);
+  const az = semilla(41), y = PENAS[0].piso(2) + 0.08; casa(-1.7, y, 16.6, 0.1, 3.7, 1, az, 0, 0); casa(9.2, y + 0.4, 17.4, -0.24, 5, 1, az, 2, 0);
   todos({ x: 4, y, z: 17.6, ry: -0.04 }, () => {
-    for (let i = 0; i < 7; i++) S.bloque(2.6, 0.5, 0.9, PIEDRAS[2], { y: 0.2 + i * 0.42, z: -i * 0.72, r: 0.05 });
+    for (let i = 0; i < 7; i++) P.bloque(3.4, 0.5, 0.9, i % 2 ? '#e3cd9d' : '#ecdab0', { y: 0.2 + i * 0.42, z: -i * 0.72, r: 0.06 }); for (const l of [-1, 1]) for (let i = 1; i < 7; i += 2) P.pon(new T.IcosahedronGeometry(0.46, 1), ['#3f9a4a', '#58ad46', '#2f8a4c'][(i + l + 1) % 3], { x: l * 2.1, y: 0.75 + i * 0.42, z: -i * 0.72 });
     S.bloque(4.4, 8, 0.8, PIEDRAS[2], { y: 4, z: -5.5, r: 0.06 }).pon(new T.CylinderGeometry(1.42, 1.42, 0.5, 14), '#fbf4e2', { y: 5.4, z: -5.2, rx: Math.PI / 2 }).bloque(2.84, 2.6, 0.5, '#fbf4e2', { y: 4.1, z: -5.2, r: 0.05 }); ventanita(0, 4.6, -4.92, 2.1, 3.4);
     for (const l of [-1, 1]) farolon(l * 1.7, 5.4, -4.7, 0.26);
     // La fila de banderines que cruza la calle.

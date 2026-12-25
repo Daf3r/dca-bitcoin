@@ -145,6 +145,8 @@ Aprobada por el dueño: se mejora por dentro. **Su silueta, su cumbre y su bande
 3. **Valen los nueve lotes**, con las cuatro hechas a mano.
 4. **Las montañas son siempre de 10 millones**, también después del bitcoin.
 5. **Los pinares son la vara para todas**: «exacto eso es lo que buscamos para nuevas montanas creatividad y mejores cosas». Cada montaña lleva una idea que solo existe ahí y que se lee en la portada sin texto.
+6. **La primera montaña es el reino** (25 dic 2026): «está perfecto el reino». Se construye como se ve en las fotos de `e181abb5`, con el pueblo vestido entero. El encargo está en el [apartado 11](#11-el-encargo-del-lote-20-el-reino). El corazón de luz, el pueblo, el cuerno y el oso ya no compiten por ser la primera.
+7. **Los demás mapas se hacen de uno en uno**, cada uno un mundo completo, y ninguno se empieza hasta que se diga cuál.
 
 ## 8. Las montañas, en cifras y en movimiento
 
@@ -336,3 +338,188 @@ Pedido por el dueño el 25 dic 2026. Para esto levantó la regla de no tocar la 
 **3. Las paradas del reino.** En la montaña: cada campamento y cada sitio donde «Tú» se detiene es un lugar suyo, distinto a simple vista, con espacio y con su bandera limpia. En la orilla (`orilla.js`, el 516): los lugares ya caminados no cambian de nombre ni de sitio; se dice cuáles necesitan otra piel frente al reino y cuáles no.
 
 **4. Cada mapa, con sus propias paradas** (después del reino). Para las ocho que siguen: seis propias, una por clase (descanso, oficio, viaje, animales, cruce y naturaleza), que solo puedan existir ahí; por dónde se llega; dos hitos de etapa; el gesto del oso; cuántos lugares hacen falta para que no canse y en qué lote va cada cosa; y cómo queda en el código sin mover lo ya caminado. Por ahora: una tabla por mapa y un borrador en 3D de una sola parada de cada uno, en una lámina de ocho.
+
+## 11. El encargo del lote 20: el reino
+**Aprobado por el dueño el 25 dic 2026**: «está perfecto el reino». Lo que se construye es lo que se ve en las fotos de `e181abb5` (`pagina/img/r-b-*.webp`), sin cambiar la composición, con el pueblo vestido entero (versión b, `m-reino-b`). Sustituye al lote A del apartado 9. Los nombres de archivo de abajo son propuesta.
+
+**Los bocetos no son la app.** Son parches de texto sobre `valle3d/fuente` y se probaron dentro de una copia de la app, sin tocarla. Todo está en esta carpeta; se toma de la punta de la rama `claude/bocetos-montana-siguiente`.
+
+### Qué se construye, en corto
+La montaña de 0 a 10 millones pasa a ser una peña con tres anillos de muralla. El camino entra por cada puerta y arriba está la capital, con la bandera de siempre. El pueblo de abajo se viste con la misma piedra, los mismos techos y las mismas telas. **No se guarda nada, no cambia ninguna cuenta y ningún lugar se muda.**
+
+### En qué pasos, y qué se ve en `main` en cada uno
+Van tres PR. La regla: **en `main` nunca hay media montaña vieja y media nueva.** Hasta el tercero, la familia ve el valle de hoy entero, idéntico; el reino solo sale con `/?mundo=reino`.
+
+| PR | Qué lleva | Qué se ve en `main` |
+|---|---|---|
+| **1. El interruptor y la montaña** | El mecanismo de mundos, la peña, el camino, los campamentos, los faroles, el teleférico, la cueva, los paseos y la maqueta | Nada nuevo. Con `?mundo=reino`, la montaña del reino sobre el pueblo de hoy |
+| **2. El pueblo vestido** | Las casas, la iglesia, la escuela, el tren, el faro, la laguna, la ropa y los que faltan (abajo) | Nada nuevo. Con `?mundo=reino`, el reino completo |
+| **3. El día del cambio** | Todas las fotos otra vez, el respaldo sin 3D, los textos, «Qué hay de nuevo», y se borra lo de antes | **Todo cambia el mismo día** |
+
+El 1 y el 2 no necesitan al dueño. Antes del 3 se le enseña en su monitor y en su iPhone con `?mundo=reino`: ahí se mide la fluidez y dice si entra.
+
+**El interruptor** (`tresd.js` y `compilar.mjs`): mientras dure, `--app` genera dos archivos, `valle-3d.js` (el de hoy) y `valle-3d-reino.js`. El segundo solo se pide con `?mundo=reino`, así que nadie más baja un byte. En el PR 3 el reino pasa a ser `valle-3d.js` y el otro se borra. Es el mismo mecanismo que hará falta para los mapas que siguen (apartado 9, lote B, punto 4).
+
+### De qué archivo a cuál
+`node a-fuente.mjs m-reino-b <carpeta>` escribe los 20 archivos de `valle3d/fuente` ya cambiados. **No se copian tal cual**: `camino.js` sale con todo pegado al final (451 KB, por las mallas horneadas). Se reparten así:
+
+| Del boceto | A `valle3d/fuente/` | Qué es |
+|---|---|---|
+| `montes/reino.js` | `reino/forma.js` | La peña, la ruta, los rellanos, el río y `ocultos` |
+| `montes/cuaja.js` | `reino/cuaja.js` | Convierte la forma en malla, y su material (peñasco, sillares, nieve, musgo) |
+| `montes/caminos.js`, `camino-comun.js` | `reino/sendero.js` | El camino de losas que se enciende |
+| `montes/reino-piezas.js` (59 KB) | `reino/murallas.js`, `reino/puertas.js`, `reino/capital.js`, `reino/libros.js`, `reino/gente.js`, `reino/agua.js` | Una función por pieza: ya vienen separadas por dentro |
+| `montes/reino-valle.js` | `reino/pueblo.js` | Casas, tejados, torreones, pendones |
+| `montes/reino-ropa.js` | dentro de `osos.js` | Los tres osos nuevos y los gorros |
+| `cuece.mjs` | `valle3d/cuece.mjs` | Hornea las mallas. `compilar.mjs --app` avisa si no corresponden a su fuente, y el CI lo comprueba |
+
+Los demás cambios son de unas líneas, y cada uno está en `montanas.mjs`, en `V['m-reino']` y `V['m-reino-b']`: `terreno`, `faroles`, `suelo`, `vegetacion`, `teleferico`, `lejania`, `vida`, `gestos`, `letreros`, `materiales`, `montar`, `escuela`, `tren`, `anden`, `lugares`, `laguna` y `playa`.
+
+**Se borra en el PR 3**: `talla.js` y `espalda.js` (el reino trae su propia espalda), la cabaña y la torre de `camino.js`, y las casas de teja de `pueblo.js`. Antes, mirar quién las usa: la cabaña sale también en `piezas-sellos.js`, `cuartos.js`, `bosque.js` y `cumbres.js`.
+
+### Qué se pide al abrir y qué aparte
+| | Hoy | El reino |
+|---|---|---|
+| `valle-3d.js`, comprimido | 671 KB | **701 KB** (+30) |
+| `reino.bin`, las mallas horneadas | – | **151 KB**; el teléfono solo necesita 122 |
+| Total en el boceto, con todo en un archivo | 671 KB | 866 KB |
+
+- `reino.bin` se pide **a la vez** que `valle-3d.js`, no después: sin la peña no hay montaña. Un `preload` junto al de siempre y un `fetch` dentro de `montar`, con su `?v=`. La CSP ya lo deja (`connect-src 'self'`). Tres cosas en `server.py`: que pase por la misma compresión que los módulos (`_GZ_CACHE`; sin ella baja 243 KB en vez de 151), que lo pueda pedir una visita (263), y que **no** entre en `RECURSO_PUBLICO`, porque la portada de entrada no lo usa.
+- Lleva tres mallas: la peña (74 KB), los cinco vecinos que solo viven ahí (48) y los demás (29, solo en pantalla grande).
+- **Si `reino.bin` no llega**, se queda la foto de espera. Nunca un valle sin montaña.
+- Los osos de cerca no van horneados: usan los moldes de la plaza y se arman la primera vez que la cámara se acerca.
+
+### Lo que cuesta, contra el valle de hoy
+Medido dentro de una copia de la app (`corre.mjs`), un día corriente. Son conteos: aquí no hay tarjeta gráfica.
+
+| | 1920 × 1080 | 390 × 844 | 844 × 390 |
+|---|---|---|---|
+| Llamadas con sombras: hoy → reino | 238 → **228** | 228 → **217** | 267 → **253** |
+| Triángulos con sombras | 2.17 → 2.27 M | 1.83 → 1.89 M | 1.97 → 1.96 M |
+| Memoria de las formas | 43 → 53 MB | 40 → 47 MB | 40 → 47 MB |
+| Tiempo de armado, sin tarjeta gráfica | 2.1 → 2.4 s | 1.6 → 2.1 s | 1.6 → 2.0 s |
+
+Con el pueblo lleno y lluvia: 252 llamadas, y hoy 262. Al cerrar el valle se suelta todo: 0 geometrías y 0 texturas.
+
+**La versión ligera** (la que ya elige la app en teléfonos): a 390, dibuja 1.89 M triángulos en vez de los 2.05 de la completa, y sus formas ocupan 47 MB en vez de 53. Las llamadas no bajan (218 y 199). Quita tres vecinos lejanos, uno de cada cuatro pinos, uno de cada tres libros y las matas del borde. Lado a lado casi no se distingue (`r-b-ligera.webp`). **No quita** los campamentos, los cinco vecinos propios, el camino ni la bandera.
+
+### La regla de las puertas (aprobada, con tres condiciones)
+En dos tramos, de 22 y 10 metros, una puerta tapa a «Tú». Esos metros no cuentan para el saldo (`reino/forma.js: ocultos`, `terreno.js: enCamino`): los cruza andando y ningún saldo lo deja ahí.
+1. La altura crece siempre con el saldo, sin escalones ni marcha atrás.
+2. «Tú» cruza la puerta andando; no aparece del otro lado. Hoy ya es así, porque camina por metros (`montar.js`, el paso hacia `meta`). No se cambia por altitud.
+3. Es solo dónde se dibuja. Ninguna cifra, parada ni etapa cambia: `lib.js` y `ritmo.py` no se tocan.
+
+**Su prueba**: con mil altitudes de 0 a 1, los metros nunca bajan, ninguna cae en `ocultos`, los campamentos dan 1/3, 2/3 y 1, y una caminata de punta a punta pasa por dentro de los dos tramos.
+
+### La ficha de los campamentos
+La cifra, la altura y la bandera son las de siempre. **Cambia lo que hay ahí, y nada se enciende por comprar: sale de la altura de «Tú»** (`uTu`).
+
+| | 100k · La puerta | 1M · El arco del árbol | 10M · La corona |
+|---|---|---|---|
+| Dónde | Al pie, frente a la puerta grande | Sobre el baluarte redondo de la izquierda | En lo más alto, junto a la capital |
+| Qué es | La casa de guardia, amarilla, con su bandera y dos braseros | Un arco abierto de más de dos osos de ancho, con un árbol encima que lo abraza | Una terraza con sus puntas doradas y la bandera, 3 m por encima de todo |
+| Quién lo cuida | Quien guarda la puerta, con su farol | Nadie fijo; la pareja vive al lado. **Falta decidir quién** | Quien ordena los libros, con el telescopio |
+| Antes de llegar | Rastrillo abajo, braseros apagados | El árbol, verde | Ventanas y vitral apagados |
+| Al llegar | El rastrillo sube y se encienden los braseros | El árbol florece | Se enciende la capital, y el vitral es lo más luminoso de la noche |
+| El gesto de «Tú» | Saluda a quien guarda | Mira hacia arriba, al árbol | El de siempre en la cumbre |
+
+Los gestos de «Tú» están propuestos, no modelados. Los tres amigos van en el balcón de la torre de los libros.
+
+**Las cifras** (`montar.js: ANCLAS`): la del millón va en el muro, debajo de «Tú», y la de la cima deja libre el asta. Miradas a 390 y a 320 con «1,000 BTC» y «10,000 BTC».
+
+### La ficha de las paradas
+La orilla (516) **no cambia de nombres, de orden ni de sitio**: lo ya caminado es de la familia. Solo cambia la piel de lo que es obra de alguien.
+
+| Lugar ya hecho | Qué necesita |
+|---|---|
+| Mirador del faro | La baranda y los techos, en piedra y añil. El faro ya está vestido |
+| Molino del río | Piedra abajo, vigas a la vista y techo de pizarra |
+| El embarcadero | El toldo y la vela, añil y crema |
+| El arco de las campanas (4M) | Es el que más cambia: sillares, pendones y la misma campana |
+| La gran escalinata (4.5M) | Los braseros del reino y el canto claro |
+| La isla de las garzas, El vado, Las ninfas | **Nada**: son naturaleza |
+
+Los prados con letrero toman el mojón del reino. Las regiones que faltan se hacen ya vestidas, en sus lotes.
+
+### Quién es quién, y de qué viste
+Todos siguen blancos, con los mismos gestos, los mismos sitios y las mismas escenas. **Un solo gorro cada quien, sin capas ni emblemas.** El único símbolo es la bandera.
+
+| Quién | Oficio | Ropa |
+|---|---|---|
+| Panadera | Pan | Mandil añil, gorro blanco con cinta añil y cuello dorado |
+| Abuela | Junto a la ceiba | Lila y añil, con su chal |
+| Maestra | Escuela | Vino y dorado, con cinta crema |
+| Globero | Globos | Casaca añil con filo dorado y bonete vino, en vez del sombrero de paja |
+| Músico | Música de la plaza | Sobrevesta vino y añil, cuello de puntas con cascabeles y bonete con pluma |
+| Cartero | Mensajes | Sobrevesta añil y crema, y gorro de pico con pluma |
+| Pescador | Muelle | Añil, con sombrero café de cinta vino |
+| Osezna y osezno | Escuela y plaza | Lila con moño dorado; añil y vino |
+| **Quien guarda la puerta** (nuevo) | La puerta del reino | Sobrevesta, casco de ala y una vara con farol |
+| **Quien hierra** (nueva) | La fragua y el rastrillo | Mandil de cuero, pañuelo vino y martillo |
+| **Quien ordena los libros** (nueva) | La torre de los libros y el telescopio | Vestido lila, lentes, bonete y una pila de libros |
+| La pareja, la maestra de visita y el sombrerero | Viven o pasean arriba | Los de siempre; su traje va con el del pueblo en el PR 2 |
+| «Tú», el guía, el de la camisita y el chiquitín | – | **No cambian** |
+
+### Lo que falta vestir (PR 2)
+Los bocetos cubren el pueblo de siempre. Esto sigue con la piel de hoy:
+1. **El pueblo que crece** (lote 18, `barrio.js`). Las casas ya toman el techo de pizarra, pero no las paredes. Faltan la heladería, la floristería, la relojería, la clínica, el cuartel, la carpintería, la radio, las casas de color, las seis obras (palomar, horno, pozo, juegos, pérgola y caballitos) y el árbol de los años.
+2. **Sus vecinos**: costurera, heladera, florista, mamá y bebé, relojero, doctora, carpintero, locutor, gemelos y bombera. Cada uno, con su oficio dicho al modo del reino.
+3. **Las cosas de las fiestas** (`enseres*.js`, `navidad.js`, circo, cine, desfile, farolitos). Las tradiciones se celebran igual; cambian toldos, mesas y banderines. **Los trajes típicos y los de cada fiesta se quedan como están.**
+4. Los lugares de la orilla de la tabla de arriba.
+
+**Antes de seguir, una decisión del dueño**: si el pueblo de teja salvadoreña que hoy ve la familia se guarda para otro mapa. Yo lo guardaría, porque es suyo: basta con dejarlo en su carpeta en vez de borrarlo.
+
+### Lo que hoy enseña la montaña o el pueblo de antes, y hay que rehacer (PR 3)
+| Qué | Cuánto | Con qué |
+|---|---|---|
+| **Fotos del valle** (`foto-*.webp` y otras) | **345 tomas**, todas: con el pueblo vestido ya no basta con las que enseñan la montaña. Solo la orilla son 17 que salen en varias horas | `postales.mjs` y `fotos.py`, con sus listas. Es tiempo de máquina, pero **se miran una por una** |
+| **Retratos con un vecino** | 122: `ropas` (81), `cartero` y `correo` (18), `stickers` (9), `cuartos` (5), `galeria-objetos` (4), `caja` (2), y uno en `bodega`, `ositos` y `sellos` | `retratos.mjs` |
+| Sellos y medallas | Los que enseñan la cabaña, la torre o la cumbre (`piezas-sellos.js`) | `medallas.mjs`, `fotos-sellos.py` |
+| Láminas que se mueven | Las 11 de `vivas.json` | `vivas.mjs`, después de sus fotos |
+| Postales y «Tu historia» | Las láminas de campamento, torre y cumbre (`lugares.mjs`, `libro.json`) y **su texto** en `libro-abierto.js` | A mano |
+| Calendario para imprimir y Galería | `meses`, `galeria`, `firmas` | `postales.mjs` |
+| Pantalla de arranque e iconos | 12 imágenes del iPhone (`arranque.json`) y la montaña del icono, si se quiere | Decide el dueño: el icono puede quedarse |
+| La casa por dentro | Lo que se ve por la ventana es el valle vivo: cambia solo. Falta la foto de respaldo | `sala.json` |
+| La montaña que se ve desde la cumbre (554) | Es otra montaña y se queda, pero la mirada sale de la corona | `siguiente.js`, mirarla |
+| Tele, película, Modo ambiental, visitas | Usan el valle vivo: cambian solos. Se revisan el saldo en la tele (8 px de aire), `pelicula.js: GIRO` y los rótulos | `tele_3d`, `pelicula_3d` |
+| La maqueta | La espalda es otra: los doce lados ya se miraron en el boceto. Falta con la caja y la mesa | `giros.mjs --maqueta` |
+| Los escondites del gato | «En la puerta de la cabaña» y «En la estación del teleférico»: cambian de sitio y el primero, de nombre | `gato.js`, `escondite.js` |
+
+**Los textos** que nombran la cabaña o la torre del vigía: `gato.js`, `libro-abierto.js`, `recuerdos.js`, `casa-dentro.js` y el banco de textos del pueblo. Se buscan con `grep -riE "cabaña|vig[ií]a|torre"`.
+
+### El respaldo sin 3D: la decisión que falta
+**Lo comprobé: con «Esenciales» y con «Ninguno» la app no enseña el valle en 3D, sino el dibujo de siempre.** Lo mismo pasa sin tarjeta gráfica, con ahorro de datos y en las pruebas del CI. Si no se hace nada, esas personas seguirían viendo la montaña vieja mientras las tarjetas enseñan el reino.
+
+**Propongo una foto fija del reino**, y no volver a dibujarlo:
+- Las 16 fotos de espera ya existen por hora, por forma de pantalla y por estación (`foto-espera-*.webp`, de 90 a 165 KB; se baja una). Hoy se quitan cuando llega el valle; aquí se quedan.
+- Encima, en HTML: «Tú», que ya es un retrato, y las cifras de los campamentos, con una tabla de unos 40 puntos del camino por forma de pantalla. La escribe la misma herramienta que saca la foto.
+- El dibujo SVG se queda en el código, sin cambios, solo para las pruebas y `?motor=svg`. Rehacerlo con la forma del reino sería casi otro lote, para algo que la regla del proyecto ya no quiere («nada nuevo se dibuja en SVG»).
+
+Lo que se pierde en esos aparatos: el camino encendido hasta «Tú» y los adornos de cada fiesta. Con dos fotos (camino apagado y encendido) y un recorte se recupera lo primero.
+
+### Las reglas de `CLAUDE.md`
+**Cambian, por pedido del dueño (25 dic 2026):**
+- «La forma de la montaña no cambia» y «la cumbre no se reabre»: valen para el dibujo SVG. En 3D, la forma es la de `reino/forma.js`, y es la que no se toca desde ahora.
+- «Nada sobresale contra el cielo»: en el reino sobresalen la bandera, las torres y los libros. Nada más.
+- «Un solo símbolo por campamento»: sigue. La cabaña y la torre verde dejan de ser los campamentos.
+- «El paisaje no se convierte en imágenes»: con la excepción del respaldo sin 3D, si se aprueba.
+
+**Siguen igual**: la bandera de la meta, los campamentos en potencias de 10 y su altura, los 76 faroles (uno por semana), todos los osos blancos y con un solo gorro, nada en SVG, nada de `Math.random` ni datos guardados, el tope de 320 llamadas, el movimiento que respeta los tres niveles, el saldo libre en la tele, el sonido apagado y las tradiciones.
+
+### Cómo se sabe que quedó
+- Las pruebas de hoy en verde con `?mundo=reino` y sin él hasta el PR 3: `valle_3d`, `subida_3d`, `la_maqueta`, `lugares_nuevos`, `los_paseos`, `pelicula_3d`, `tele_3d`, `el_gato`, `arranque_3d`, `un_dibujo`, `el_pueblo_crece` y el banco. Las que más saben de la montaña vieja son `lugares_nuevos` y `valle_3d`.
+- **Tres nuevas**: la regla de las puertas (arriba); «Tú», con la cara entera desde las dos cámaras en todos los metros que cuentan, y el cuerpo entero en los tres campamentos (`medir-tu.mjs` ya lo hace); y el aire a los lados del camino, el globo y las cabinas (`roza.mjs`).
+- Las 92 escenas de la plaza, vistas con la ropa nueva: es donde un gorro o una sobrevesta puede chocar con lo que se lleva en la mano.
+- Lighthouse del teléfono no baja, y la foto de espera es la del reino desde el primer pintado.
+
+**Sin comprobar, y no se puede aquí**: los cuadros por segundo, el iPhone, la tele y verlo en movimiento más de unos segundos. El tiempo de armado está medido sin tarjeta gráfica: sirve para comparar, no para prometer.
+
+### Lo que queda por pulir
+Son siete detalles que señaló el lote 7. No frenan nada, y los hago en esta rama; lo que no alcance queda en esta lista.
+1. De noche las banderas se apagan a café: un brasero o un farol a su pie.
+2. Las puntas doradas detrás de la bandera: menos, más bajas o abiertas, para que quede sola contra el cielo.
+3. Al 75 %, la peña asomaba entre las hiladas del muro. **Hecho.**
+4. Quien guarda la puerta: el cinturón se separa del cuerpo y el ala del casco toca el palo del farol.
+5. El musgo de los muros, con borde, como lo demás tallado.
+6. Las matas junto a la muralla baja no parecen planta ni piedra.
+7. Al 30 %, el torreón bajo tapa medio cuerpo de «Tú».
