@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { agua, UA } from './agua.js';
 import { ajuste, NIVELES } from './ajuste.js';
 import { barrio } from './barrio.js';
+import { miraLaCalle } from './barrio-plano.js';
 import { caminoEncendido, halos, refugios, rio } from './camino.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
@@ -398,8 +399,8 @@ export async function montar(lienzo, op) {
     if (bib.pon(dia.obra)) sinEspejo(bib.grupo);
     if (hue2.pon(dia.huerto)) sinEspejo(hue2.grupo);
     if (cir.pon(dia.circo)) sinEspejo(cir.grupo);
-    if (bar.pon(dia.pueblo)) { sinEspejo(bar.grupo); veg.userData.despeja(bar.estorba); }
-    if (vec.pon(dia.pueblo)) sinEspejo(vec.grupo);
+    if (bar.pon(dia.pueblo, { deUna: FOTO || reposo.matches || !!dia.deUna })) { sinEspejo(bar.grupo); veg.userData.despeja(bar.estorba); }
+    if (vec.pon(dia.pueblo, { deUna: FOTO || reposo.matches || !!dia.deUna })) sinEspejo(vec.grupo);
     hayCirco(Boolean(dia.circo));
     revisa = true; // si se está en la orilla, lo que acaba de llegar al pueblo también se ve de lejos
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
@@ -697,6 +698,7 @@ export async function montar(lienzo, op) {
     // Los viernes por la noche el pueblo está en el prado, y otros días en la obra o en la escuela: la vista de la plaza se va con ellos.
     get plaza() { return afuera(momentoDe(dia)) ?? { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
     milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
+    get calle() { return miraLaCalle(as); }, // (636)
     // (570) La escuela y su mural, a la altura de los ojos de quien llega.
     escuela: { p: [20, 12.3, 100], o: [19.2, 9.1, 77], fov: 24 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
@@ -900,6 +902,7 @@ export async function montar(lienzo, op) {
     if (k === 'orilla') return deOrilla();
     if (k === 'cueva') return frente(as);
     if (k === 'arriba') return asiento(as);
+    if (k === 'calle') return { p: new T.Vector3(...v.p), o: new T.Vector3(...v.o), fov: v.fov, aire: 0.3 };
     const ancho = Math.max(1, (k === 'plaza' || k === 'tren' || k === 'escuela' ? 1.5 : 1.05) / as);
     const p = new T.Vector3(...v.p), o = new T.Vector3(...v.o), fov = Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho));
     // En vertical sobra alto: se sube la mirada para que haya más cielo (ahí va el cartel) y menos prado.
@@ -1212,7 +1215,7 @@ export async function montar(lienzo, op) {
     vis.mueve(reloj, dt, tr.userData.va(reloj).falta, tiempo.hoy.lluvia);
     const h = elFrio(dt, !cuadro || reposo.matches);
     rel0.pon(h);
-    bar.mueve(reloj, h);
+    bar.mueve(reloj, h, cam);
     tiempo.aves(reloj, dt, U.uNoche.value < 0.6 && !reposo.matches, { deUna: FOTO || !cuadro, lleva: FOTO ? dia.escampo : undefined });
     miran(dt);
     const deGolpe = FOTO || !cuadro || reposo.matches;
@@ -1485,6 +1488,8 @@ export async function montar(lienzo, op) {
     get momento() { return momentoDe(dia); },
     /** (572) Lo que hoy dice la pizarra, para quien lo lea fuera del lienzo. */
     get renglones() { return dia.pizarra; },
+    /** (636) Si ya hay algo en la calle nueva, y quién de allá anda en la plaza. */
+    get hayCalle() { return bar.hay; }, get asoma() { return vec.asomado; },
     /** (573) Las cintas del cofre de la ceiba, si se ve. */
     get cofre() { return dia.capsula; },
     /** Lo que se oye y se ve pasar ahora mismo, para el altavoz y para quien mueve la cámara: si el músico toca, cuántos cohetes hay, por dónde va

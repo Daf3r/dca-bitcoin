@@ -18,6 +18,7 @@ import { calidad, companero, irALaOrilla, orilla3d, paseo, sigueLaTarjeta, tresD
 import { peliculaDeHoy } from './cine-del-valle.js';
 import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
 import { encontrados, encuentra, SITIOS } from './gato.js';
+import { elPueblo } from './el-pueblo.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
 const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-sin');
@@ -29,7 +30,7 @@ const miraLlegadas = () => { llegadas = [rutaCercana().ultima?.fecha, ...(R.cami
 export const hoyDelValle = () => {
   miraLlegadas();
   return { ...diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy(), llegadas: () => llegadas, cumbres: () => (R.camino ?? []).filter((q) => q.fecha && rangoEtapa(q.m) === 'campamento').map((q) => q.fecha), familia: S.ositos, sopla: quienSopla(S.ositos, cumpleHoy(S.cumples, window.libroCielo.dia())) },
-    fuera?.ventana ? undefined : cofre(S.capsulas, window.libroCielo.dia(), window.libroCielo.hora(), (ms) => dfHoy.format(ms), cumpleDeHoy())), peli: peliculaDeHoy(raiz.dataset.turno) };
+    fuera?.ventana ? undefined : cofre(S.capsulas, window.libroCielo.dia(), window.libroCielo.hora(), (ms) => dfHoy.format(ms), cumpleDeHoy())), peli: peliculaDeHoy(raiz.dataset.turno), pueblo: fuera?.ventana ? undefined : elPueblo() };
 };
 /** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js), cuenta la película (pelicula-3d.js) o posa (antes-y-hoy.js), quien tiene
  * el lienzo. `margen`: lo que dejan libre sus textos, arriba y abajo; `dia`: lo que se ve, si no es hoy; `quieto`: no se pinta solo, se retrata.

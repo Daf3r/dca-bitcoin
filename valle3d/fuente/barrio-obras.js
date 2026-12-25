@@ -109,7 +109,7 @@ export const OBRA = {
     } else material(m, 2.4, 0.2, baja(2.5, 0.2));
   },
   /** Los caballitos: la rueda de los oseznos. Terminada, da vueltas despacio; ya hecha, lo que gira va en su propia malla. */
-  caballitos({ m, v, k, G, baja }) {
+  caballitos({ m, v, k, G, baja, hal, charco }) {
     const R = 2.3, C = ['#f4f0e6', '#d99a6c', '#8fb7d9', '#f2a7b8', '#f4f0e6', '#c98a5c'], S = [ROJO, '#3f8fd0', '#ffc94d', '#2f8f5b', '#8a5fd0', '#e8573c'];
     m.cil(R + 0.25, R + 0.35, 0.3, '#d6c6a2', { y: 0.1, n: 34 }).cil(R + 0.3, R + 0.3, 1.2, '#a89f8d', { y: -0.6, n: 34 });
     const gira = (g, q) => {
@@ -131,6 +131,10 @@ export const OBRA = {
     const g = new Modelo();
     gira(g, 6);
     for (let i = 0; i < 12; i++) v.esfera(0.08, ['#ffd27a', '#fff0c0'][i % 2], { x: sin(i * 0.5236) * (R + 0.2), y: 0.42, z: cos(i * 0.5236) * (R + 0.2), n: 8 });
+    // De noche, una vuelta de foquitos arriba y otra en el borde del piso, con su resplandor.
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283, x = sin(a), z = cos(a); v.esfera(0.1, ['#ffd27a', '#fff0c0'][i % 2], { x: x * (R + 0.12), y: 3.68, z: z * (R + 0.12), n: 8 }); hal(x * (R + 0.14), 3.68, z * (R + 0.14), 1.1); if (i % 2) hal(x * (R + 0.22), 0.44, z * (R + 0.22), 0.8); }
+    hal(0, 2.4, 0, 6);
+    charco?.(3.9);
     const o = new T.Mesh(g.geometria(), mate()), q = new T.Vector3().applyMatrix4(m.m);
     o.position.copy(q);
     o.castShadow = o.receiveShadow = true;

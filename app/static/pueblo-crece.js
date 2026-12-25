@@ -69,9 +69,9 @@ export function edad(desde, f) {
 }
 const esBisiesto = (a) => a % 4 === 0 && (a % 100 !== 0 || a % 400 === 0);
 
-/** @typedef {{ n: number, parte: number | null, nuevo: string, obras: number, lleva: number, arbol: number }} Pueblo */
+/** @typedef {{ n: number, parte: number | null, nuevo: string, recien: string, antes?: Pueblo, obras: number, lleva: number, arbol: number }} Pueblo */
 /**
- * Cómo está el pueblo un día. `n`: cuántos pasos ya llegaron; `parte`: por dónde va el siguiente (0 a 4) o `null`; `nuevo`: quién llega ese día; `obras`: cuántas
+ * Cómo está el pueblo un día. `n`: cuántos pasos ya llegaron; `parte`: por dónde va el siguiente (0 a 4) o `null`; `nuevo`: quién llega ese día; `recien`: quién llegó en los últimos siete, que anda presentándose; `obras`: cuántas
  * hay terminadas, y `lleva`, cuántas paradas de seis tiene la que va; `arbol`: los años del árbol, o 0. Antes de la salida, nada: el pueblo es el de siempre.
  * @param {{ items: { fecha: string, satsAcum: number }[], pasadas?: { fecha: string, turno?: number | null, permanente?: boolean }[] }} libro
  * @param {string} f
@@ -91,7 +91,16 @@ export function puebloDelDia({ items, pasadas = [] }, f, { salida = SALIDA, hoy 
     va = Math.max(antes, Math.min(PARTES - 1, Math.floor((dias(desde, f) * PARTES) / CADA)));
   }
   const paradas = pasadas.filter((p) => p.fecha <= f && p.turno != null && !p.permanente).length, listas = Math.min(OBRAS.length, Math.floor(paradas / POR_OBRA)), anios = items[0].fecha <= f ? edad(items[0].fecha, f) : 0;
-  return { n, parte: va, nuevo: !hoy && n && vienen[n - 1] === f ? PASOS[n - 1].id : '', obras: listas, lleva: listas < OBRAS.length ? paradas % POR_OBRA : 0, arbol: anios >= 1 ? anios : 0 };
+  return { n, parte: va, nuevo: !hoy && n && vienen[n - 1] === f ? PASOS[n - 1].id : '', recien: !hoy && n && dias(vienen[n - 1], f) < CADA ? PASOS[n - 1].id : '', obras: listas, lleva: listas < OBRAS.length ? paradas % POR_OBRA : 0, arbol: anios >= 1 ? anios : 0 };
+}
+/** El pueblo de hoy y, si desde ayer cambió algo que se vea, también el de ayer en `antes`: así al abrir se ve subir la obra o llegar a quien llegó, sin guardar nada.
+ * @param {Parameters<typeof puebloDelDia>[0]} libro @param {string} f @param {Parameters<typeof puebloDelDia>[2]} [op] @returns {Pueblo | undefined} */
+export function puebloDeHoy(libro, f, op) {
+  const p = puebloDelDia(libro, f, op);
+  if (!p) return p;
+  const a = puebloDelDia(libro, mas(f, -1), op) ?? { n: 0, parte: null, nuevo: '', recien: '', obras: 0, lleva: 0, arbol: 0 };
+  const ve = (/** @type {Pueblo} */ q) => [q.n, q.parte, q.obras, q.lleva, Math.floor(q.arbol * 4)].join();
+  return ve(a) === ve(p) ? p : { ...p, antes: a };
 }
 /** Lo que se cuenta en el cartel de la calle: quién llegó por último y quién sigue, sin una sola cifra. @param {Pueblo | undefined} p */
 export function cuentaDelPueblo(p) {

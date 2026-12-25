@@ -2,7 +2,7 @@
 // sembrado (vegetacion.js) y los vecinos (vecindad.js). Cada sitio está medido contra las escenas de la plaza: ninguna pasa de x = −61 (docs/campamentos/630).
 import { altura } from './terreno.js';
 
-const { sin, cos } = Math;
+const { sin, cos, min, max } = Math;
 /**
  * Cada casa: `paso`, el de app/static/pueblo-crece.js con el que llega; `w`, `d`, `h`, `alto`, ancho, fondo, pared y techo; `atras`, lo que hay en su patio. `fila`: el lugar que le toca entre
  * las cinco de la fila de arriba, que se levantan una por una. Van giradas cada una a su modo: en fila recta, desde la maqueta parecían una cuadrícula.
@@ -41,6 +41,9 @@ export const CALLE = [
 /** El camino de la fila de arriba y el de la última casa: llegan con ellas. */
 export const CALLE_ARRIBA = [[-60.2, 59.4], [-60.6, 53], [-61.6, 50.2]], CALLE_ULTIMA = [[-84.8, 80.4], [-90, 81.4], [-95.2, 81.2]];
 export const FAROLES = [[-65.4, 64.2], [-65.7, 78.4], [-76.4, 60.6], [-44, 61.2], [-28, 62], [-75.9, 94.7], [-84.6, 99.2], [-84.2, 113.2]], FAROLES_ULTIMA = [[-93.4, 82.6], [-88.6, 82.2]];
+
+/** Desde dónde se mira la calle: por delante, con el pueblo viejo asomando a la derecha; de pie, un poco más lejos. @param {number} as ancho entre alto */
+export const miraLaCalle = (as) => (as < 1 ? { p: [-66, 14, 150], o: [-78, 5, 92], fov: 40 } : { p: [-62, 13, 147], o: [-77, 4.6, 92], fov: min(60, 33.5 * max(1, 1.6 / as)) });
 
 /** Las obras de cada seis paradas, en el orden de `OBRAS`: dónde y hacia dónde miran, y cuánto despejan. */
 export const SITIOS = { palomar: [-33, 77.5, 0, 1.6], horno: [-78, 96.5, 0.3, 1.9], pozo: [-88.5, 111.5, 0, 1.8], juegos: [-82, 119, 0.45, 3.4], pergola: [-97, 110.5, 0.9, 2.4], caballitos: [-81.5, 105.5, 0, 0] };

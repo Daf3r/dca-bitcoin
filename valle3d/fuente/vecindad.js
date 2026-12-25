@@ -59,13 +59,13 @@ export const VIDA = {
   costurera: { casa: tras('costura', -1, '05'), suyo: ante('costura', -0.8, 1.1, '05'), rato: en(-66.2, 65.8, 0.5, '04'), tarde: en(-71.6, 109.2, 0.35, 'd'), vuelta: en(-70.9, 116.4, 0.2, 'd') },
   heladera: { casa: en(-68.4, 82.4, 0, '02'), suyo: en(-75.2, 99, 0.3, 'b'), rato: en(-71.2, 106.6, 0.2, 'a'), vuelta: en(-71.2, 106.6, 0.2, 'a') },
   florista: { casa: tras('floristeria', 1, 'k'), suyo: ante('floristeria', 0.9, 2.6, 'k', 0.1), rato: en(-78.2, 109.2, 0.5, 'c'), vuelta: en(-90, 104.4, 0.6, 'f') },
-  mama: { casa: tras('familia', 1, '24'), suyo: ante('familia', 0, 1.15, '24'), rato: en(-43.6, 57.2, 0.1, '23'), tarde: en(-95.4, 113.6, 0.7, 'h'), vuelta: en(-96.4, 105.4, 0.5, 'g') },
-  relojero: { casa: tras('relojeria', 1, 'f'), suyo: ante('relojeria', 0.2, 2, 'f'), rato: en(-84, 102.9, 0.4, 'f'), vuelta: en(-84, 102.9, 0.4, 'f') },
+  mama: { casa: tras('familia', 1, '24'), suyo: ante('familia', -1.6, 1.15, '24'), rato: en(-43.6, 57.2, 0.1, '23'), tarde: en(-95.4, 113.6, 0.7, 'h'), vuelta: en(-96.4, 105.4, 0.5, 'g') },
+  relojero: { casa: tras('relojeria', 1, 'f'), suyo: ante('relojeria', -0.6, 2, 'f'), rato: en(-84, 102.9, 0.4, 'f'), vuelta: en(-84, 102.9, 0.4, 'f') },
   doctora: { casa: tras('clinica', -1, 'g'), suyo: ante('clinica', 0.4, 1.9, 'g', 0.25), rato: en(-89.8, 104.6, 0.5, 'f'), vuelta: en(-75.4, 115.6, 0.4, 'j') },
   carpintero: { casa: tras('carpinteria', -1, '21'), suyo: ante('carpinteria', 0.8, 1, '21'), rato: en(-51.8, 59, 0.1, '21'), tarde: en(-79.6, 114.6, 0.5, 'j'), vuelta: en(-77.2, 105.2, 0.4, 'c') },
   locutor: { casa: tras('radio', -1, '26'), suyo: ante('radio', 0, 1, '26'), rato: en(-26.4, 58.6, 0.1, '25'), tarde: en(-72.8, 115.2, 0.4, 'd'), vuelta: en(-66.4, 116.4, 0.3, 'p') },
-  gemelo: { casa: tras('familia', 1, '24'), suyo: en(-28.6, 58.6, 0.15, '24'), rato: null, tarde: en(-86.4, 121.8, 0.8, 'v'), vuelta: en(-86.3, 117, 0.8, 'v') },
-  gemela: { casa: tras('familia', 1, '24'), suyo: en(-36.2, 57.7, 0.15, '24'), rato: null, tarde: en(-89.4, 122.9, 0.5, 'v'), vuelta: en(-92.6, 119.4, 0.8, 'w') },
+  gemelo: { casa: tras('familia', 1, '24'), suyo: en(-38.7, 57.4, 0.15, '24'), rato: null, tarde: en(-86.4, 121.8, 0.8, 'v'), vuelta: en(-86.3, 117, 0.8, 'v') },
+  gemela: { casa: tras('familia', 1, '24'), suyo: en(-36.2, 57.4, 0.05, '24'), rato: null, tarde: en(-89.4, 122.9, 0.5, 'v'), vuelta: en(-92.6, 119.4, 0.8, 'w') },
   bombera: { casa: tras('bomberos', 1, '14'), suyo: en(-87.2, 84.2, 0.3, '16'), rato: en(-80.9, 85.2, 0.3, '16'), tarde: en(-86.3, 111.4, 0.6, 'i'), vuelta: en(-82.6, 113.6, 0.6, 'j') },
 };
 for (const v of Object.values(VIDA)) v.tarde ??= v.suyo; // quien trabaja abajo se queda en lo suyo todo el día
@@ -94,6 +94,10 @@ const enFila = (q, t) => { const { vel: v, arranca: a } = RONDA, u = t - q.t0, r
 
 /** Un número fijo entre 0 y 1 para esas señas. */
 const azar = (...l) => { let h = 2166136261; for (const c of l.join(' ')) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+/** Una campanita entre `a` y `b`: sube y baja sin esquinas. */
+const seno = (a, b, x) => (x <= a || x >= b ? 0 : sin((3.1416 * (x - a)) / (b - a)) ** 2);
+/** Un gesto completo, de `w` segundos: `k`, cuánto va (se pasa un poquito y se asienta), y `antes`, la preparación: lo que se encoge para tomar impulso. */
+const gesto = (w, dura) => { const k = paso(0.28, 0.95, w) * (1 - paso(dura, dura + 0.75, w)); return { k: k * (1 + 0.07 * seno(0.75, 1.35, w)) - 0.05 * seno(dura + 0.65, dura + 1.2, w), antes: seno(0, 0.55, w), fin: seno(dura + 0.55, dura + 1.25, w) }; };
 const GIRA = 0.7;
 const VEL = (q) => (q === 'gemelo' || q === 'gemela' ? 2.3 : q === 'relojero' ? 1.35 : 1.7);
 const pasos = new Map();
@@ -101,18 +105,34 @@ const pasos = new Map();
 function camino(de, a, vel) {
   const clave = `${de.x},${de.z},${a.x},${a.z},${vel}`;
   if (!pasos.has(clave)) {
-    const l = de.cruce === a.cruce && !de.por && !a.por ? [] : porCruces(de.cruce, a.cruce).map((k) => CRUCES[k]), P = [[de.x, de.z], ...[...(de.por ?? [])].reverse(), ...l, ...(a.por ?? []), [a.x, a.z]];
+    const l = de.cruce === a.cruce && !de.por && !a.por ? [] : porCruces(de.cruce, a.cruce).map((k) => [...CRUCES[k], k]), P = [[de.x, de.z], ...[...(de.por ?? [])].reverse(), ...l, ...(a.por ?? []), [a.x, a.z]];
     // Un cruce que obliga a volver sobre los pasos sobra: se corta por derecho.
     for (let i = 1; i < P.length - 1; i++) { const u = [P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]], v = [P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]], lu = hypot(...u), lv = hypot(...v); if (lu < 0.6 || (u[0] * v[0] + u[1] * v[1]) / (lu * lv || 1) < -0.8) P.splice(i--, 1); }
-    pasos.set(clave, paseo(P, vel));
+    pasos.set(clave, Object.assign(paseo(P.map(([x, z]) => [x, z]), vel), { P }));
   }
   return pasos.get(clave);
 }
 const quieto = (t0, t1, s, modo) => ({ t0, t1, s, modo });
 /** A pie de un sitio a otro: se voltea, camina y se vuelve a voltear. */
 const anda = (t0, de, a, vel) => { const P = camino(de, a, vel); return { t0, t1: t0 + GIRA * 2 + P.dura, de, s: a, P }; };
+/** Lo que tarda en pararse quien va a media caminata. */
+const FRENA = 0.9;
+/** Pararse a media caminata y saber cómo seguir: el cruce que tiene delante, o el que acaba de dejar, y por dónde se llega a él. */
+function para(q, t) {
+  const w = { ...q, frena: t, t1: t + FRENA }, [x, z, ry] = donde(w, w.t1);
+  if (q.fila) return [w, { x, z, ry, cruce: Object.keys(RONDA.pasa).reduce((m, k) => (hypot(CRUCES[k][0] - x, CRUCES[k][1] - z) < hypot(CRUCES[m][0] - x, CRUCES[m][1] - z) ? k : m)), por: null }];
+  const { P } = q.P;
+  let i = 1, m = 1e9;
+  for (let j = 1; j < P.length; j++) { const [a, b] = [P[j - 1], P[j]], l = hypot(b[0] - a[0], b[1] - a[1]) || 1, u = max(0, min(1, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / (l * l))), d = hypot(a[0] + (b[0] - a[0]) * u - x, a[1] + (b[1] - a[1]) * u - z); if (d < m) [m, i] = [d, j]; }
+  const delante = P.findIndex((p, j) => j >= i && p[2]), detras = P.findLastIndex((p, j) => j < i && p[2]);
+  // `por` se lee desde el cruce hasta el sitio.
+  if (delante >= 0) return [w, { x, z, ry, cruce: P[delante][2], por: P.slice(i, delante).reverse() }];
+  if (detras >= 0) return [w, { x, z, ry, cruce: P[detras][2], por: P.slice(detras + 1, i) }];
+  return [w, { x, z, ry, cruce: q.s.cruce, por: null }];
+}
 /** Dónde está en ese segundo: [x, z, hacia dónde mira, paso, cuánto lleva andado, segundos que lleva quieto]. */
 export function donde(q, t) {
+  if (q.frena !== undefined && t > q.frena) { const x = min(1, (t - q.frena) / FRENA), d = donde({ ...q, frena: undefined }, q.frena + FRENA * (x - (x * x) / 2)); d[3] *= 1 - x; return d; }
   if (q.fila) {
     const d = enFila(q, t), [x, z] = RONDA.punto(q.de0 + d), a = RONDA.punto(q.de0 + d - 0.6), b = RONDA.punto(q.de0 + d + 0.6), u = t - q.t0, r = q.t1 - t;
     return [x, z, atan2(b[0] - a[0], b[1] - a[1]), min(1, u / RONDA.arranca, r / RONDA.arranca), d, 0];
@@ -125,118 +145,145 @@ export function donde(q, t) {
 }
 export const lugar = (l, t) => { let i = l.findIndex((q) => t < q.t1); if (i < 0) i = l.length - 1; return l[i]; };
 
+/** @typedef {{ dia: string, asoma?: string, fiesta?: boolean, llueve?: boolean, adentro?: string[], desde?: Record<string, { l: any[], t: number, s: any }> }} Op */
 /**
  * La agenda de una hora: para cada quien, sus ratos y sus caminatas, uno detrás de otro. Quien va después espera a que el camino esté libre.
- * La arma de uno en uno, para poder repartirla entre varios cuadros.
- * @param {number} h @param {string[]} estan @param {{ dia: string, asoma?: string, fiesta?: boolean }} op
+ * Se arma por pasitos, para repartirla entre varios cuadros. `desde`: dónde y a qué segundo empieza cada quien; sin eso, donde estaba al terminar la hora anterior. `adentro`: quién no sale todavía.
+ * @param {number} h @param {string[]} estan @param {Op} op
  */
-function* reparte(h, estan, { dia, asoma = '', fiesta = false }) {
-  const R = {}, ini = h * HORA, fin = ini + HORA;
+function* reparte(h, estan, { dia, asoma = '', fiesta = false, llueve = false, adentro = [], desde }) {
+  let R = {}, orden = estan;
+  const cedido = new Set(), ini = h * HORA, fin = ini + HORA, desfile = DESFILE(h, fiesta) && !llueve;
   /** Dónde se pasa cada hora: en su trabajo por la mañana, y por la tarde donde más se ve; a mediodía ya van bajando los de atrás. */
-  const base = (q, x) => { const v = VIDA[q]; return x < 6 || x >= 21 ? v.casa : x < 10 ? v.suyo : v.tarde; };
-  const desfile = fiesta && [10, 11, 16, 17, 18].includes(h);
-  for (const [n, q] of estan.entries()) {
-    const l = [], v = VIDA[q], aqui = base(q, h), antes = base(q, h - 1), alli = aqui === v.casa ? null : h < 10 ? v.rato : v.vuelta;
-    let t = ini;
-    const otros = Object.entries(R);
+  const base = (q, x) => { const v = VIDA[q]; return llueve || adentro.includes(q) || x < 6 || x >= 21 ? v.casa : x < 10 ? v.suyo : v.tarde; };
+  const empieza = Object.fromEntries(estan.map((q) => [q, desde?.[q] ?? { l: [], t: ini, s: base(q, h - 1) }]));
+  for (let i = 0; i < orden.length; i++) {
+    const q = orden[i], n = estan.indexOf(q), l = [...empieza[q].l], v = VIDA[q], aqui = base(q, h), alli = aqui === v.casa ? null : h < 10 ? v.rato : v.vuelta, otros = Object.entries(R);
+    let t = empieza[q].t, estorbado = false;
+    // Los que aún no tienen agenda siguen un ratito donde están.
+    if (desde) orden.slice(i + 1).forEach((k, i) => { const e = empieza[k]; otros.push([k, [...e.l, quieto(e.t, e.t + 3 + i, e.s)]]); });
     /** Si ese rato se cruza con el de alguien que ya tiene su agenda. Dos que van en la fila no se alcanzan: de ellos se miran solo las entradas y las salidas. */
-    const topa = (w) => {
+    const topa = (w, hasta = 1) => {
+      let veces = 0;
       for (const [k, o] of otros) for (const g of o) {
         if (g.t1 <= w.t0 || g.t0 >= w.t1 || (g.s === VIDA[k].casa && !g.P) || (w.fila && !g.P)) continue;
-        for (let s = max(w.t0, g.t0); s < min(w.t1, g.t1); s += 0.4) { const [x, z] = donde(w, s), [a1, b1] = donde(g, s); if (hypot(a1 - x, b1 - z) < 1.75) return true; }
+        const queda = !w.P && !g.P && !w.fila && !g.fila;
+        for (let s = max(w.t0, g.t0); s < min(w.t1, g.t1); ) {
+          const [x, z] = donde(w, s), [a1, b1] = donde(g, s), d = hypot(a1 - x, b1 - z);
+          if (d < 1.75 && hypot(x - v.casa.x, z - v.casa.z) > 0.15 && hypot(a1 - VIDA[k].casa.x, b1 - VIDA[k].casa.z) > 0.15 && ++veces >= hasta) return veces;
+          if (queda) break;
+          s += max(0.4, (d - 1.75) / 4.6); // estando lejos no hace falta mirar a cada paso: a lo que caminan, no les da tiempo de juntarse
+        }
       }
-      return false;
+      return veces;
     };
-    /** Desde cuándo se puede ir sin toparse con nadie. */
-    const libre = (t0, de, a, vel) => { for (let k = 0; k < 26; k++) { const w = anda(t0 + k * 2.4, de, a, vel); if (!topa(w)) return w; } return null; };
-    const va = (de, a, desde) => { const w = libre(desde, de, a, VEL(q)); if (!w) return false; if (w.t0 > t) l.push(quieto(t, w.t0, de)); l.push(w); t = w.t1; return true; };
-    if (aqui !== antes && !va(antes, aqui, t + 3 + n * 4)) { l.push(anda(t, antes, aqui, VEL(q))); t = l.at(-1).t1; }
-    if (desfile) {
+    /** Va de un sitio a otro en cuanto el camino queda libre, sin estorbar tampoco mientras espera. Con `si`, se va de todas formas, cuando menos estorbe. */
+    const va = function* (de, a, desde, si = false) {
+      let w = null, menos = si ? 1e9 : 1;
+      for (let k = 0; k < 30 && menos; k++) { const x = anda(desde + k * 2.4, de, a, VEL(q)), v = topa(x, menos), m = v < menos ? v + topa(quieto(t, x.t0, de), menos - v) : menos; if (m < menos) [w, menos] = [x, m]; yield; }
+      if (!w) return false;
+      estorbado ||= menos > 0;
+      if (w.t0 > t) l.push(quieto(t, w.t0, de));
+      l.push(w);
+      t = w.t1;
+      return true;
+    };
+    const de0 = empieza[q].s;
+    if (aqui !== de0) yield* va(de0, aqui, t + (desde ? 0.4 : 3 + n * 4), true);
+    if (desfile && aqui !== v.casa) {
       // Entra por el cruce de la fila que le quede más cerca, cuando pasa su puesto; se va cuando vuelve a pasar por ahí.
-      const cruce = Object.keys(RONDA.pasa).reduce((m, k) => { const d = camino(aqui, { ...aqui, x: CRUCES[k][0] + 0.01, z: CRUCES[k][1], cruce: k, por: null }, 1.7).largo; return d < m[1] ? [k, d] : m; }, ['', 1e9])[0], de0 = RONDA.pasa[cruce], [x, z] = RONDA.punto(de0), [bx, bz] = RONDA.punto(de0 + 0.6);
+      const cruce = Object.keys(RONDA.pasa).reduce((m, k) => { const d = camino(aqui, { ...aqui, x: CRUCES[k][0] + 0.01, z: CRUCES[k][1], cruce: k, por: null }, 1.7).largo; return d < m[1] ? [k, d] : m; }, ['', 1e9])[0], en0 = RONDA.pasa[cruce], [x, z] = RONDA.punto(en0), [bx, bz] = RONDA.punto(en0 + 0.6);
       const ahi = { x, z, ry: atan2(bx - x, bz - z), cruce, por: null }, vuelta = RONDA.largo / RONDA.vel, dura = GIRA * 2 + camino(aqui, ahi, VEL(q)).dura;
-      let toca = (de0 + (n * RONDA.largo) / 11) / RONDA.vel, hecho = null;
+      let toca = (en0 + (n * RONDA.largo) / 11) / RONDA.vel, hecho = null;
       while (toca < t + dura + 2) toca += vuelta;
       // La primera vuelta en la que entrar y salir se puede hacer sin estorbarle a nadie.
       for (let k = 0; k < 10 && !hecho; k++) {
-        const w = anda(toca - dura + k * vuelta, aqui, ahi, VEL(q));
-        if (topa(w)) continue;
-        const caben = floor((fin - 240 - w.t1) / vuelta);
-        for (let m = caben; m > caben - 9 && !hecho; m--) {
-          const r = { t0: w.t1, t1: w.t1 + m * vuelta + RONDA.arranca, fila: true, de0, s: ahi }, z = anda(r.t1, ahi, aqui, VEL(q));
+        const w = anda(toca - dura + k * vuelta, aqui, ahi, VEL(q)), caben = floor((fin - 240 - w.t1) / vuelta);
+        yield;
+        if (caben < 2 || topa(w)) continue;
+        for (let m = caben; m > max(1, caben - 9) && !hecho; m--) {
+          const r = { t0: w.t1, t1: w.t1 + m * vuelta + RONDA.arranca, fila: true, de0: en0, s: ahi }, z = anda(r.t1, ahi, aqui, VEL(q));
           if (!topa(z) && !topa(r)) hecho = [w, r, z];
+          yield;
         }
       }
       if (hecho) { l.push(quieto(t, hecho[0].t0, aqui), ...hecho); t = hecho[2].t1; }
     }
-    const asomado = asoma === q && aqui !== v.casa && !desfile;
-    if (asomado && va(aqui, EN_PLAZA, max(t + 5, ini + 150))) { const hasta = ini + (dia === 'llega' ? 2700 : 1500); l.push({ ...quieto(t, hasta, EN_PLAZA), plaza: true }); t = hasta; if (!va(EN_PLAZA, aqui, t)) { const w = anda(t, EN_PLAZA, aqui, VEL(q)); l.push(w); t = w.t1; } }
+    const hasta = ini + (dia === 'llega' ? 2700 : 1500);
+    if (asoma === q && aqui !== v.casa && max(t + 5, ini + 150) + 180 < hasta && (yield* va(aqui, EN_PLAZA, max(t + 5, ini + 150)))) { l.push({ ...quieto(t, hasta, EN_PLAZA), plaza: true }); t = hasta; yield* va(EN_PLAZA, aqui, t, true); }
     if (alli) {
       const ida = camino(aqui, alli, VEL(q)).dura + 4;
       for (let k = 0; ; k++) {
         const espera = 26 + 34 * azar(dia, q, h, k), alla = 18 + 20 * azar(dia, q, h, k, 'x');
-        if (t + espera + alla + ida * 2 + 130 > fin || !va(aqui, alli, t + espera)) break;
-        if (!va(alli, aqui, t + alla)) { const w = anda(t + alla, alli, aqui, VEL(q)); l.push(quieto(t, w.t0, alli), w); t = w.t1; }
+        if (t + espera + alla + ida * 2 + 130 > fin || !(yield* va(aqui, alli, t + espera))) break;
+        yield* va(alli, aqui, t + alla, true);
       }
     }
-    l.push(quieto(t, fin + 1, aqui));
+    l.push(quieto(t, max(fin, t) + 1, aqui));
+    // Si por ningún lado pudo pasar sin toparse, se vuelve a empezar y sale antes que los demás.
+    if (estorbado && i && cedido.size < 4 && !cedido.has(q)) { cedido.add(q); orden = [q, ...orden.filter((k) => k !== q)]; R = {}; i = -1; continue; }
     R[q] = l;
-    yield R;
+    yield;
   }
   return R;
 }
+const DESFILE = (/** @type {number} */ h, /** @type {boolean} */ fiesta) => fiesta && [10, 11, 16, 17, 18].includes(h);
 const entera = (g) => { let r = g.next(); while (!r.done) r = g.next(); return r.value; };
-export const agenda = (h, estan, op) => entera(reparte(h, estan, op));
+export const agenda = (/** @type {number} */ h, /** @type {string[]} */ estan, /** @type {Op} */ op) => entera(reparte(h, estan, op));
+const SUAVES = ['saluda', 'baja', 'gira', 'ladea', 'mece', 'cielo'];
 
 /** @param {{ alCambiar?: (o: T.Object3D) => void }} [op] */
 export function vecindad({ alCambiar } = {}) {
   const G = new T.Group(), todos = [], S = sombras(11), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0);
   for (let i = 0; i < 11; i++) S.setMatrixAt(i, NADA);
-  let estan = [], nuevo = '', plan = null, clave = '', antes = -99, fiesta = false, sigue = null;
+  let estan = [], nuevo = '', plan = null, clave = '', antes = -99, fiesta = false, sigue = null, deHora = -1;
   const nace = (quien) => {
     const e = PORTE[quien], s = oso(quien, { alto: 3.55, fase: todos.length * 1.61 + 0.7 });
     s.obj.scale.set(0.0355 * e[0], 0.0355 * e[1], 0.0355 * e[2]);
-    Object.assign(s, { alto: 3.55 * e[1], nombre: NOMBRE[quien], toque: -9, mirado: -9, viene: null, ancho: e[0], pose: REPOSO[quien].map((p) => (p ? { ...p, en: [...p.en] } : null)), suelto0: s.suelto.position.clone() });
+    Object.assign(s, { sale: 0, suave: {}, alto: 3.55 * e[1], nombre: NOMBRE[quien], toque: -9, mirado: -9, ancho: e[0], pose: REPOSO[quien].map((p) => (p ? { ...p, en: [...p.en] } : null)), suelto0: s.suelto.position.clone() });
     s.obj.visible = false;
     G.add(s.obj);
     todos.push(s);
     return s;
   };
-  /** Lo que hace cuando está quieto. `u`, los segundos que lleva ahí; `c`, con quién conversa. */
-  function rato(s, t, u, junto) {
-    const q = s.quien, f = todos.indexOf(s), h = {}, cada = 15 + (f % 4) * 2.2, w = (((t + f * 4.7) % cada) + cada) % cada, k = paso(0, 0.6, w) * (1 - paso(2.8, 3.5, w)), entra = paso(0.2, 1.4, u);
-    if (junto) { h.gira = 0.62 * junto.lado * entra; h.baja = 0.5 * max(0, sin(t * 1.5 + f)) * entra; h.mece = 0.35 * sin(t * 0.9 + f) * entra; }
-    if (q === 'mama') { h.mece = 0.8 * sin(t * 1.15) * entra; h.baja = 0.75 * paso(0, 1, sin(t * 0.33) * 2) * entra; return h; }
-    if (CON_DOS.has(q)) { h.alza = k * entra; h.ladea = 0.1 * k * entra; return h; }
-    if (q === 'gemela') { const b = (((t + 3) % 11) + 11) % 11; h.brinca = b < 1.3 ? (b % 0.65) / 0.65 : 0; }
-    if (q === 'relojero' && floor((t + f * 4.7) / cada) % 2) { h.alza = k * entra; h.gira = 0.42 * k * entra; h.baja = 0.25 * k * entra; return h; } // mira la hora
-    if (q === 'locutor' && floor((t + f * 4.7) / cada) % 2) { h.mece = 0.7 * sin(t * 2.1) * entra; return h; } // va al aire
-    h.saluda = k * entra;
-    h.brazo = -1;
+  /**
+   * Lo que hace cuando está quieto. `u`, los segundos que lleva ahí; `queda`, los que faltan para irse; `va`, hacia dónde se irá (cuánto hay que voltear); `junto`, con quién conversa.
+   * Todo entra y sale despacio, y ningún gesto empieza si no le da tiempo de terminar.
+   */
+  function rato(s, t, u, queda, va, junto) {
+    const q = s.quien, f = todos.indexOf(s), cada = 15 + (f % 4) * 2.2, w = (((t + f * 4.7) % cada) + cada) % cada, vez = floor((t + f * 4.7) / cada), cabe = queda + w > 5.2 && u > w - 0.2, g = cabe ? gesto(w, 2.7) : { k: 0, antes: 0, fin: 0 };
+    const calma = paso(0.2, 1.4, u) * paso(0.15, 1.1, queda), h = { mece: 0.22 * sin(t * 0.62 + f * 1.3) * calma };
+    // Al llegar se asienta; antes de irse mira por dónde va.
+    h.baja = 0.2 * seno(0.05, 0.75, u);
+    h.gira = max(-0.6, min(0.6, va)) * (1 - paso(0.1, 1, queda));
+    if (junto) { h.gira += 0.62 * junto.lado * calma; h.baja += 0.5 * max(0, sin(t * 1.5 + f)) * calma; } else h.gira += (vez % 2 ? 0.34 : -0.3) * paso(5.2, 6.1, w) * (1 - paso(8.6, 9.6, w)) * calma; // echa un vistazo a un lado
+    if (q === 'mama') { h.mece = 0.8 * sin(t * 1.15) * calma; h.baja += 0.75 * paso(0, 1, sin(t * 0.33) * 2) * calma; return h; }
+    h.baja += 0.22 * g.antes + 0.12 * g.fin;
+    if (CON_DOS.has(q)) { h.alza = g.k - 0.16 * g.antes; h.ladea = 0.1 * g.k; return h; }
+    if (q === 'gemela') { const c = 11, b = (((t + 3) % c) + c) % c, si = u > b + 0.4 && queda + b > 2.2; h.brinca = si && b > 0.45 && b < 1.75 ? ((b - 0.45) % 0.65) / 0.65 : 0; h.baja += si ? 0.3 * seno(0, 0.5, b) + 0.24 * seno(1.7, 2.2, b) : 0; }
+    if (q === 'relojero' && vez % 2) { h.alza = g.k - 0.14 * g.antes; h.gira += 0.42 * g.k; h.baja += 0.25 * g.k; return h; } // mira la hora
+    if (q === 'locutor' && vez % 2) { h.mece = 0.7 * sin(t * 2.1) * paso(0, 1.2, w) * (1 - paso(4, 5.2, w)) * calma + h.mece * 0.4; return h; } // va al aire
+    h.saluda = max(0, g.k);
     return h;
   }
-  /** La primera salida, de aquí a unos segundos, que no pasa por encima de nadie: ni de quien también va de camino ni de quien está en su sitio. */
-  function sale(o, t, s, de, a, llueve) {
-    const otros = todos.filter((b) => b !== o && b.ahi && estan.includes(b.quien)), vel = VEL(o.quien) * 1.12;
-    for (let k = 0; k < 14; k++) {
-      const w = anda(t + k * 1.6, de, a, vel);
-      let bien = true;
-      for (let u = w.t0; u < w.t1 && bien; u += 0.5) {
-        const [x, z] = donde(w, u);
-        for (const b of otros) {
-          const casa = VIDA[b.quien].casa, [p, q] = b.viene ? donde(b.viene, min(u, b.viene.t1)) : llueve ? b.ahi : donde(lugar(plan[b.quien], s + u - t), s + u - t);
-          if (hypot(p - casa.x, q - casa.z) > 0.2 && hypot(p - x, q - z) < 1.75 && hypot(b.ahi[0] - o.ahi[0], b.ahi[1] - o.ahi[1]) > 0.3) { bien = false; break; }
-        }
-      }
-      if (bien) return w;
+  /** Arma lo que sigue de a poquitos: `ms`, lo que puede tardar en este cuadro. */
+  function adelanta(ms) { const t0 = performance.now(); while (!sigue.hecha && performance.now() - t0 < ms) { const r = sigue.g.next(); if (r.done) sigue.hecha = r.value; } }
+  /** Dónde queda cada quien en el segundo `T` para seguir desde ahí. Quien camina termina su paseo, menos si hay `prisa`: se para y se da la vuelta. */
+  function siguen(T, prisa) {
+    const R = {};
+    for (const q of estan) {
+      if (!plan?.[q]) { R[q] = { l: [], t: T, s: VIDA[q].casa }; continue; }
+      const g = lugar(plan[q], T);
+      if (!g.P && !g.fila) R[q] = { l: [quieto(g.t0, T, g.s)], t: T, s: g.s };
+      else if (prisa && g.frena === undefined) { const [w, s] = para(g, T); R[q] = { l: [w], t: w.t1, s }; } else R[q] = { l: [g], t: g.t1, s: g.frena === undefined ? g.s : para({ ...g, frena: undefined }, g.frena)[1] };
     }
-    return anda(t + 22.4, de, a, vel);
+    return R;
   }
   return {
     grupo: G, todos,
     /** Quiénes viven aquí ese día (pueblo-crece.js). Devuelve si hay alguien nuevo que vestir. */
-    pon(p) {
-      const n = p?.n ?? 0, l = PASOS.slice(0, n).flatMap((x) => x.quien ?? []), llega = PASOS.find((x) => x.id === p?.nuevo);
+    pon(p, { deUna = true } = {}) {
+      const n = p?.n ?? 0, primera = !todos.length && !estan.length, l = PASOS.slice(0, n).flatMap((x) => x.quien ?? []), llega = PASOS.find((x) => x.id === (p?.recien || p?.nuevo));
       nuevo = llega?.quien?.[0] ?? '';
       fiesta = p?.nuevo === 'todos';
       if (l.join() === estan.join()) return false;
@@ -244,7 +291,8 @@ export function vecindad({ alCambiar } = {}) {
       plan = null;
       clave = '';
       let mas = false;
-      for (const q of l) if (!todos.some((s) => s.quien === q)) { nace(q); mas = true; }
+      // Quien llega hoy sale de su casa cuando ya está terminada; los demás ya están en lo suyo.
+      for (const q of l) if (!todos.some((s) => s.quien === q)) { nace(q).estrena = !deUna && (primera ? !!p.antes && !PASOS.slice(0, p.antes.n).some((x) => x.quien?.includes(q)) : true) ? (primera ? 7 : 5) : 0; mas = true; }
       if (mas && !S.parent) G.add(S);
       alCambiar?.(G);
       return mas;
@@ -255,44 +303,36 @@ export function vecindad({ alCambiar } = {}) {
     mueve(t, { s, fecha, cabe, llueve, deUna, mira, quieto: calma, ojo }) {
       if (!estan.length) { if (G.visible) G.visible = false; return; }
       G.visible = true;
-      const pide = (/** @type {number} */ h) => { const asoma = cabe && !llueve ? this.asoma(fecha, h) : ''; return [`${h} ${asoma} ${estan.length} ${fiesta} ${fecha}`, () => reparte(h, estan, { dia: nuevo ? 'llega' : fecha, asoma, fiesta })]; };
-      const [c, arma] = pide(floor(s / HORA) % 24);
-      if (c !== clave) { clave = c; plan = entera(sigue?.c === c ? sigue.g : arma()); if (sigue?.c === c && sigue.hecha) plan = sigue.hecha; sigue = null; } else if (s % HORA > 3540) {
-        // La hora que sigue se va armando en el último minuto, una persona por cuadro: así el cambio de hora no se nota.
-        const [c2, otra] = pide((floor(s / HORA) + 1) % 24);
-        if (sigue?.c !== c2) sigue = { c: c2, g: otra(), hecha: null };
-        else if (!sigue.hecha) { const r = sigue.g.next(); if (r.done) sigue.hecha = r.value; }
-      }
-      const dt = t - antes, salta = deUna || dt < 0 || dt > 1;
+      for (const o of todos) if (o.estrena) { o.sale = calma ? 0 : t + o.estrena; o.estrena = 0; }
+      const dt = t - antes, salta = deUna || dt < 0 || dt > 1, adentro = todos.filter((o) => t < o.sale).map((o) => o.quien);
       antes = t;
+      const pide = (/** @type {number} */ h) => { const asoma = cabe && !llueve && !DESFILE(h, fiesta) ? this.asoma(fecha, h) : ''; return { c: [h, asoma, llueve, estan.length, fiesta, fecha, adentro].join(), op: { dia: nuevo ? 'llega' : fecha, asoma, fiesta, llueve, adentro } }; };
+      const h = floor(s / HORA) % 24, { c, op } = pide(h);
+      if (!plan || salta || (h !== deHora && sigue?.c !== c)) {
+        if (c !== clave || !plan) { plan = agenda(h, estan, !salta && plan ? { ...op, desde: siguen(s, false) } : op); clave = c; deHora = h; }
+        sigue = null;
+      } else if (c !== clave) {
+        // Algo cambió: se arma lo que sigue desde donde va a estar cada quien dentro de un momento, y mientras tanto cada uno sigue en lo suyo.
+        if (sigue?.c !== c) { const T = s + 2; sigue = { c, T, g: reparte(h, estan, { ...op, desde: siguen(T, llueve) }), hecha: null }; }
+        if (h !== deHora || s >= sigue.T) { plan = sigue.hecha ?? entera(sigue.g) ?? plan; clave = c; deHora = h; sigue = null; } else adelanta(8);
+      } else if (s % HORA > 3540) {
+        const otra = pide((h + 1) % 24), T = (h + 1) * HORA;
+        if (sigue?.c !== otra.c) sigue = { c: otra.c, T, g: reparte((h + 1) % 24, estan, { ...otra.op, ...(h < 23 && { desde: siguen(T, false) }) }), hecha: null };
+        adelanta(3);
+      } else sigue = null;
       const listos = [];
-      let turno = false;
       for (const o of todos) {
         const vive = estan.includes(o.quien);
-        if (!vive) { o.obj.visible = false; o.viene = null; o.ahi = null; continue; }
-        const q = lugar(plan[o.quien], s), casa = VIDA[o.quien].casa, meta = llueve ? { s: casa, t0: s - 9, t1: 1e9 } : q;
-        let d = donde(meta, s);
-        const cerca = (a, b) => hypot(a[0] - b[0], a[1] - b[1]) < 0.5;
-        if (salta || !o.ahi) o.viene = null;
-        else if (!o.viene && !cerca(o.ahi, d)) {
-          // Ya no le toca estar ahí: va a pie desde donde está. Si adonde va se está moviendo, lo alcanza donde se pare.
-          const cruce = Object.entries(CRUCES).reduce((m, [k, [x, z]]) => { const l = hypot(x - o.ahi[0], z - o.ahi[1]); return l < m[1] ? [k, l] : m; }, ['a', 1e9])[0];
-          // Se decide una persona por cuadro, y cada quien espera a que el camino le quede libre.
-          if (!turno) { turno = true; o.viene = sale(o, t, s, { x: o.ahi[0], z: o.ahi[1], ry: o.ahi[2], cruce }, meta.s, llueve); o.viene.a = meta.s; }
-        }
-        if (o.viene) {
-          if (o.viene.a !== meta.s && t >= o.viene.t1) o.viene = null; // cambió de idea por el camino: al llegar, vuelve a salir
-          else if (t >= o.viene.t1 && cerca(donde(o.viene, t), d)) o.viene = null;
-          if (o.viene) d = donde(o.viene, min(t, o.viene.t1));
-          else if (!cerca(o.ahi, d)) d = [o.ahi[0], o.ahi[1], o.ahi[2], 0, 0, 0];
-        }
+        if (!vive) { o.obj.visible = false; continue; }
+        const q = lugar(plan[o.quien], s), casa = VIDA[o.quien].casa, d = donde(q, s);
         o.ahi = d;
+        o.enPlaza = Boolean(q.plaza);
         // Quien está detrás de su casa ya entró.
         o.obj.visible = hypot(d[0] - casa.x, d[1] - casa.z) > 0.12;
-        if (o.obj.visible) listos.push([o, d]);
+        if (o.obj.visible) listos.push([o, d, q]);
       }
       let n = 0;
-      for (const [o, d] of listos) {
+      for (const [o, d, q] of listos) {
         const [x, z, ry, andar, dist, u] = d, p = o.obj.position, H = {};
         p.set(x, suelo(x, z) + (z < 97 ? 0.07 : 0.02), z);
         o.obj.rotation.y = ry;
@@ -301,11 +341,15 @@ export function vecindad({ alCambiar } = {}) {
           // Con alguien al lado, conversa: se miran y asienten.
           let junto = null;
           for (const [b, e] of listos) if (b !== o && e[3] < 0.001 && hypot(e[0] - x, e[1] - z) < 3.1) { const a = gira(0, atan2(e[0] - x, e[1] - z) - ry, 1); if (abs(a) < 2.1) junto = { lado: a < 0 ? -1 : 1 }; }
-          Object.assign(H, rato(o, t, u, junto));
+          const l = plan[o.quien], sig = q.P ? null : l[l.indexOf(q) + 1], va = sig?.P ? gira(0, sig.P.en(0.3)[2] - ry, 1) : 0;
+          Object.assign(H, rato(o, t, u, sig ? q.t1 - s : 99, va, junto));
         }
         const w = t - o.toque, v = t - o.mirado;
-        if (w >= 0 && w < 2.6 && !calma && !(andar > 0.3)) { const k = paso(0, 0.3, w) * (1 - paso(2.1, 2.6, w)); if (CON_DOS.has(o.quien)) H.alza = max(H.alza ?? 0, k); else { H.saluda = max(H.saluda ?? 0, k); H.brazo = -1; } }
+        if (w >= 0 && w < 2.6 && !calma && !(andar > 0.3)) { const k = paso(0, 0.3, w) * (1 - paso(2.1, 2.6, w)); if (CON_DOS.has(o.quien)) H.alza = max(H.alza ?? 0, k); else { H.saluda = max(H.saluda ?? 0, k); } }
         if (ojo && v >= 0 && v < 4 && !calma) { const k = paso(0, 0.55, v) * (1 - paso(3.3, 4, v)), a = gira(0, atan2(ojo.x - x, ojo.z - z) - ry, 1); H.gira = (H.gira ?? 0) * (1 - k) + max(-1.05, min(1.05, a)) * k; H.cielo = 0.3 * k; }
+        // Nada salta: si a medio gesto le toca caminar, o deja de llover, lo de antes se va y lo nuevo entra.
+        for (const k of SUAVES) H[k] = o.suave[k] = (o.suave[k] ?? 0) + ((H[k] ?? 0) - (o.suave[k] ?? 0)) * (salta ? 1 : 1 - Math.exp(-dt * 9));
+        H.brazo = -1;
         // Lo que lleva entre las patitas sube con ellas: las dos cosas se mueven lo mismo.
         const sube = o.alzaba = (o.alzaba ?? 0) + ((H.alza ?? 0) - (o.alzaba ?? 0)) * (salta ? 1 : min(1, dt * 7)), dos = CON_DOS.has(o.quien), base = REPOSO[o.quien], y = dos ? 4.6 * sube : 6 * sube, f = dos ? 5 * sube : 3 * sube;
         o.pose.forEach((g, i) => { if (g) { g.en[1] = base[i].en[1] + y; g.en[2] = base[i].en[2] + f; } });
@@ -320,6 +364,9 @@ export function vecindad({ alCambiar } = {}) {
     /** La cabeza de alguien, para tocarla o rotularla. */
     cabeza: (s, k = 0.72) => new T.Vector3().copy(s.obj.position).setY(s.obj.position.y + s.alto * k),
     /** Para las pruebas: dónde está cada quien. */
+    get plan() { return plan; },
+    /** Quién anda ahora en la plaza, ya parado en su sitio. */
+    get asomado() { return todos.find((o) => o.obj.visible && o.enPlaza)?.nombre ?? ''; },
     get sitios() { return Object.fromEntries(todos.filter((o) => o.obj.visible).map((o) => [o.quien, o.ahi])); },
   };
 }

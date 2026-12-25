@@ -9,7 +9,7 @@ import { brillo, halos, prisma, ventana } from './camino.js';
 import { LUZ, mate, U } from './materiales.js';
 import { farol, follaje, hojasMate, maceta, mata, PISO, puerta, tejado } from './pueblo.js';
 import { altura } from './terreno.js';
-import { mezcla, mezclaColor, Modelo, ruido, semilla } from './util.js';
+import { mezcla, mezclaColor, Modelo, ruido, semilla, tope } from './util.js';
 
 const { PI, sin, cos, min, max, floor, round, abs } = Math;
 const MAD = '#a9683a', MADO = '#6e4026', MADC = '#d39a5b', CREMA = '#fff4de', TEAL = '#1f8f8c', ORO = '#ffc94d', ROJO = '#d93a32', HIERRO = '#26364a', TIERRA = '#9a7048', ADOBE = ['#c9774f', '#bf6b45', '#d1845c', '#c4704a'];
@@ -438,13 +438,72 @@ function charcos(l) {
   return o;
 }
 
+/** Un material que se puede cortar a una altura: con `lado` 1 no se ve lo de más arriba; con −1, lo de más abajo; con 0, se ve todo. */
+function corta(mat, corte, lado = 0) {
+  if (mat.userData.lado) { mat.userData.lado.value = lado; return mat; }
+  const antes = mat.onBeforeCompile, clave = mat.customProgramCacheKey(), uLado = { value: lado };
+  mat.userData.lado = uLado;
+  mat.onBeforeCompile = (s, r) => {
+    antes(s, r);
+    Object.assign(s.uniforms, { uCorte: corte, uLado });
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float uCorte, uLado;\nvoid main() {\nif ((vMundo.y - uCorte)*uLado > 0.) discard;');
+  };
+  mat.customProgramCacheKey = () => `${clave} corte`;
+  mat.needsUpdate = true;
+  return mat;
+}
+/** El polvito de la obra: sale del pie de lo que cambia, crece, se abre y se va. Todo en una llamada. */
+function polvo() {
+  const N = 26, o = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mate({ vertexColors: false, color: '#f6ecd8', transparent: true, opacity: 0.5, depthWrite: false }, { color: 'diffuseColor.a *= pow(max(dot(normalize(normal), normalize(vViewPosition)), 0.), 2.);' }), N), M = new T.Matrix4(), az = semilla(17), P = [];
+  o.frustumCulled = false;
+  o.layers.set(1);
+  o.visible = false;
+  return {
+    o,
+    /** @param {number[][]} l los lotes: x, z y radio */
+    en(l) { P.length = 0; for (let i = 0; i < N; i++) { const [x, z, r] = l[i % l.length], a = az() * 6.283; P.push([x + sin(a) * r, z + cos(a) * r, sin(a), cos(a), az()]); } },
+    pon(u) {
+      o.visible = u > 0 && u < 1.12;
+      if (!o.visible) return;
+      P.forEach(([x, z, a, b, f], i) => { const w = (u * 4 + f) % 1, k = 0.7 * sin(3.1416 * w ** 0.7) * tope(u * 6) * tope((1.12 - u) * 5) * (0.6 + 0.5 * f); o.setMatrixAt(i, M.makeScale(k, k * 0.8, k).setPosition(x + a * w * 1.1, altura(x, z) + 0.2 + w * 0.8, z + b * w * 1.1)); });
+      o.instanceMatrix.needsUpdate = true;
+    },
+  };
+}
+
 /**
  * El barrio. `pon(pueblo)` lo deja como está ese día y devuelve si cambió; `undefined`, el pueblo de siempre. `estorba`: lo sembrado que hay que quitar.
  * @param {{ alCambiar?: (viejo: T.Object3D | null) => void }} [op]
  */
 export function barrio({ alCambiar } = {}) {
   const grupo = new T.Group(), opaco = mate(), hojas = hojasMate(), luces = brillo({ vertexColors: true });
-  let dentro = null, clave = '', estorba = null;
+  const V = new T.Vector3(), ESPERA = 1.4;
+  let dentro = null, clave = '', estorba = null, era = null, sube = null;
+  const corte = { value: 0 }, cortado = [opaco, hojas].map((q) => [q, null, null]), pol = polvo();
+  grupo.add(pol.o);
+  /** Le pone a un grupo el material que se corta (`lado` 1 o −1) o el suyo de siempre (0). */
+  const alCorte = (G, lado) => G.traverse((o) => {
+    if (!o.isMesh || !o.material.isMeshLambertMaterial) return;
+    const c = cortado.find((q) => q.includes(o.material));
+    if (!c) corta(o.material, corte, lado);
+    else if (!lado) o.material = c[0];
+    else { const i = lado > 0 ? 1 : 2; c[i] ??= corta(c[0] === opaco ? mate() : hojasMate(), corte, lado); o.material = c[i]; }
+  });
+  /** Lo que da luz y la sombra no se pueden cortar: cambian a media subida, cuando menos se nota. */
+  const alumbra = (G, si) => { for (const o of G.children) { if (o.material.isMeshLambertMaterial) o.castShadow = si; else o.visible = si; } };
+  const tira = (G) => { grupo.remove(G); alCambiar?.(G); G.traverse((o) => o.geometry?.dispose()); };
+  function acaba() { if (!sube) return; alCorte(dentro, 0); alumbra(dentro, true); alCambiar?.(dentro); tira(sube.viejo); pol.o.visible = false; sube = null; }
+  /** Los lotes que cambian de un pueblo a otro: dónde está cada uno, su radio y entre qué alturas crece. */
+  function cambian(a, b) {
+    const l = [], va = de(a), vb = de(b), ca = deCasa(a, va), cb = deCasa(b, vb), pon = (x, z, r, alto) => l.push([x, z, r, altura(x, z) - 0.5, altura(x, z) + alto]);
+    for (const c of CASAS) if (ca(c) !== cb(c)) pon(c.x, c.z, (c.w ?? 5.2) * 0.62, (cb(c) ?? 5) < 3 ? 3.2 : c.k === 'bomberos' ? 11.6 : c.quiosco ? 7 : (c.h ?? 3) + (c.alto ?? 1.6) + 1.6);
+    for (const c of CASAS) if (c.k === 'familia' && va('gemelos') !== vb('gemelos')) pon(c.x, c.z, 3.4, 8.6);
+    if (va('calle') !== vb('calle')) for (const [x, z] of FAROLES) pon(x, z, 0.8, 4.8);
+    OBRAS.forEach((o, i) => { const k = (p) => (i < p.obras ? 6 : i === p.obras ? p.lleva : 0), [x, z] = SITIOS[o.id]; if (k(a) !== k(b)) pon(x, z, 1.8, 6); });
+    if (floor(a.arbol * 4) !== floor(b.arbol * 4)) pon(ARBOL[0], ARBOL[1], 1.5, 9.5);
+    return l;
+  }
+  const cuanto = (p) => p.n * 9 + (p.parte ?? -1) + p.obras * 9 + p.lleva + p.arbol;
   /** Por dónde va un paso: 5 si ya llegó, de 0 a 4 si es el que sigue, `null` si aún no se empieza. */
   const de = (p) => (id) => { const i = PASOS.findIndex((q) => q.id === id); return i < p.n ? 5 : i === p.n ? p.parte : null; };
   /** Lo mismo para una casa: las de la fila de arriba suben una por una, y la que sigue ya tiene sus paredes. */
@@ -463,7 +522,7 @@ export function barrio({ alCambiar } = {}) {
     if (ult !== null) { piedras(m, CALLE_ULTIMA, ult > 1 ? 1 : 0.5, az); for (const q of FAROLES_ULTIMA) if (ult > 2) poste(m, v, q, hal, suelo, ult > 4 ? 1 : 0); }
     // Las obras de cada seis paradas, y el árbol.
     const obras = OBRAS.map((o, i) => [o.id, i < p.obras ? 6 : i === p.obras ? p.lleva : 0]).filter(([, k]) => k);
-    for (const [id, k] of obras) { const [x, z, ry] = SITIOS[id], q = { x, y: altura(x, z), z, ry }; h.en(q, () => los2(m, v, q, () => OBRA[id]({ m, v, h, k, G, follaje, baja: (a, b) => altura(x + a * cos(ry) + b * sin(ry), z - a * sin(ry) + b * cos(ry)) - q.y, hal: (a, b, c, r) => hal.push([x + a * cos(ry) + c * sin(ry), q.y + b, z - a * sin(ry) + c * cos(ry), r]) }))); }
+    for (const [id, k] of obras) { const [x, z, ry] = SITIOS[id], q = { x, y: altura(x, z), z, ry }; h.en(q, () => los2(m, v, q, () => OBRA[id]({ m, v, h, k, G, follaje, charco: (r) => suelo.push([x, z, r]), baja: (a, b) => altura(x + a * cos(ry) + b * sin(ry), z - a * sin(ry) + b * cos(ry)) - q.y, hal: (a, b, c, r) => hal.push([x + a * cos(ry) + c * sin(ry), q.y + b, z - a * sin(ry) + c * cos(ry), r]) }))); }
     if (p.arbol) { const [x, z] = ARBOL, q = { x, y: altura(x, z), z }; h.en(q, () => los2(m, v, q, () => arbolDeLosAnios({ m, v, h, G, anios: p.arbol, follaje, hal: (a, b, c, r) => hal.push([x + a, q.y + b, z + c, r]) }))); }
     for (const [q, mat] of [[m, opaco], [h, hojas]]) if (q.partes.length) {
       const a = new T.Mesh(q.geometria(), mat);
@@ -479,15 +538,45 @@ export function barrio({ alCambiar } = {}) {
   return {
     grupo,
     get estorba() { return estorba; },
-    /** Lo que se mueve: los caballitos, el columpio y las agujas de la relojería. */
-    mueve(t, h) { if (dentro) for (const o of dentro.children) { o.userData.mueve?.(t); if (h !== undefined) o.userData.hora?.(h); } },
-    pon(p) {
+    get hay() { return Boolean(dentro); },
+    /** Lo que se mueve: los caballitos, el columpio, las agujas de la relojería y, si hoy cambió algo, la obra que sube. Desde la portada la calle no se ve: la obra espera a que `cam` la tenga delante. */
+    mueve(t, h, cam) {
+      for (const G of sube ? [dentro, sube.viejo] : dentro ? [dentro] : []) for (const o of G.children) { o.userData.mueve?.(t); if (h !== undefined) o.userData.hora?.(h); }
+      if (!sube) return;
+      if (sube.desde === undefined) {
+        const [x, z, , y] = sube.en, q = V.set(x, y + 2, z), lejos = cam ? q.distanceTo(cam.position) : 0;
+        if (cam && (lejos > 130 || abs(q.project(cam).x) > 0.85 || abs(q.y) > 0.9 || q.z > 1)) { sube.visto = undefined; return; }
+        sube.visto ??= t;
+        if (t - sube.visto < ESPERA) return;
+        sube.desde = t;
+      }
+      // Sube hilada por hilada: cada tanto toma aire y sigue.
+      const u = (t - sube.desde) / sube.dura, k = tope(u), y = k + (0.8 * sin(k * 31.416)) / -31.416;
+      corte.value = sube.y0 + (sube.y1 - sube.y0) * y;
+      pol.pon(u);
+      if (u > 0.5 && !sube.medio) { sube.medio = true; alumbra(dentro, true); alumbra(sube.viejo, false); alCambiar?.(sube.viejo); alCambiar?.(dentro); }
+      if (u > 1.12) acaba();
+    },
+    /** @param {any} p cómo está el pueblo; con `antes`, cómo estaba ayer: la primera vez que se mira la calle se ve pasar de uno a otro @param {{ deUna?: boolean }} [op] `deUna`: sin verlo subir */
+    pon(p, { deUna = true } = {}) {
       const c = p ? [p.n, p.parte, p.obras, p.lleva, floor(p.arbol * 4)].join() : '';
       if (c === clave) return false;
+      acaba();
+      const primera = clave === '', viejo = dentro ?? (!deUna && p?.antes && primera ? arma(p.antes) : null), antes = dentro ? era : p?.antes;
       clave = c;
-      if (dentro) { grupo.remove(dentro); dentro.traverse((o) => o.geometry?.dispose()); alCambiar?.(dentro); dentro = null; }
-      estorba = null;
+      era = p;
+      dentro = estorba = null;
       if (p && (p.n || p.parte !== null || p.obras || p.lleva || p.arbol)) grupo.add((dentro = arma(p)));
+      const l = !deUna && viejo && dentro && antes && cuanto(p) > cuanto(antes) ? cambian(antes, p) : [];
+      if (l.length) {
+        grupo.add(viejo);
+        alCorte(viejo, -1);
+        alCorte(dentro, 1);
+        alumbra(dentro, false);
+        corte.value = -99;
+        pol.en(l);
+        sube = { viejo, en: l[0], visto: undefined, y0: min(...l.map((q) => q[3])), y1: max(...l.map((q) => q[4])), dura: l.length > 2 ? 4.6 : 3.6, desde: undefined, medio: false };
+      } else if (viejo) tira(viejo);
       return true;
     },
   };
