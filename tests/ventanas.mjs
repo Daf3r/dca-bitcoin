@@ -1,17 +1,24 @@
 // (642) Todas las ventanas se abren y se cierran igual: salen de donde se tocó y vuelven ahí, sin saltos, y nunca hacen esperar a quien va con prisa.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 
+const SUELTAS = 10;
 // Los tiempos con nombre dicen lo mismo en la hoja de estilos y en el módulo.
 {
   const css = await readFile(new URL('../app/static/styles.css', import.meta.url), 'utf8'), js = await readFile(new URL('../app/static/movimiento.js', import.meta.url), 'utf8');
   const junto = (t) => t.replace(/\s|(?<![\d])0(?=\.)/g, '');
-  for (const [nombre, variable] of [['CORTO', 'corto'], ['MEDIO', 'medio'], ['LARGO', 'largo'], ['LLEGA', 'llega'], ['VA', 'va']]) {
+  for (const [nombre, variable] of [['CORTO', 'corto'], ['MEDIO', 'medio'], ['LARGO', 'largo'], ['LLEGA', 'llega'], ['VA', 'va'], ['CAMBIA', 'cambia'], ['ASOMA', 'asoma']]) {
     const enCss = new RegExp(`--m-${variable}:\\s*([^;]+);`).exec(css)?.[1], enJs = new RegExp(`\\b${nombre} = ('[^']+'|\\d+)`).exec(js)?.[1].replaceAll("'", '');
     assert.equal(junto(String(enCss)).replace(/ms$/, ''), junto(String(enJs)), `--m-${variable} y ${nombre} no dicen lo mismo`);
   }
+  // (646) Una animación nueva de la interfaz usa esos nombres. A mano quedan las de la escena (`--t-…`), los trenes, dos adornos largos y el paso entre pestañas.
+  let sueltas = 0;
+  for (const f of await readdir(new URL('../app/static/', import.meta.url))) if (f.endsWith('.css')) {
+    for (const l of (await readFile(new URL(`../app/static/${f}`, import.meta.url), 'utf8')).split('\n')) if (!/var\(--t-(gesto|accion|ambiente)\)/.test(l)) sueltas += l.replace(/--[\w-]+:\s*cubic-bezier/g, '').split('cubic-bezier(').length - 1;
+  }
+  assert.ok(sueltas <= SUELTAS, `hay ${sueltas} curvas escritas a mano en los estilos (eran ${SUELTAS}): usa --m-llega, --m-va, --m-cambia o --m-asoma`);
 }
 
 /** Cada cuadro: dónde está la ventana y cuánto se ve, mientras `hace` y `ms` más. */

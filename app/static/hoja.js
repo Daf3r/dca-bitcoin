@@ -14,7 +14,7 @@ import { paseo } from './tresd.js';
 import { resaltar } from './lista.js';
 import { avanceCercano, nombreMeta } from './reportes.js';
 import { sonarGuardado } from './sonido.js';
-import { CORTO, MEDIO } from './movimiento.js';
+import { ASOMA, CORTO, LLEGA, MEDIO } from './movimiento.js';
 import { alIrse, desdeElToque } from './ventanas.js';
 
 // ------------------------------------------------------------- hoja de anotar
@@ -1540,11 +1540,11 @@ const ARRASTRE_VELOCIDAD = 0.7; // px/ms
     arrastre = null;
     if (e.type === 'pointercancel' || (dy < ARRASTRE_CIERRA && v < ARRASTRE_VELOCIDAD)) {
       for (const k of ['transform', 'transition', 'opacity']) { panel.style.removeProperty(k); fondo.style.removeProperty(k); }
-      if (dy > 2 && !reducido()) panel.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: 380, easing: 'cubic-bezier(0.2, 1.5, 0.4, 1)' });
+      if (dy > 2 && !reducido()) panel.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: 380, easing: ASOMA });
       return;
     }
     // Sigue bajando desde donde la dejó el dedo, y sin volver a arrancar de cero: por eso frena en vez de acelerar.
-    panel.style.transition = `transform ${MEDIO}ms cubic-bezier(0.2, 0.6, 0.4, 1)`;
+    panel.style.transition = `transform ${MEDIO}ms ${LLEGA}`;
     fondo.style.transition = `opacity ${MEDIO}ms ease-out`;
     panel.style.transform = 'translateY(100%)';
     fondo.style.opacity = '0';

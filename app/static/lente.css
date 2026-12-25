@@ -105,7 +105,7 @@ html[data-ligero] #lv-foto::after { content:none; background:none; }
 /* La pintura se mueve por planos. Los grupos de pose cuelgan siempre
    del grupo que sitúa a cada personaje en el suelo. */
 html[data-efectos=todos] #lv-foto:not([data-pan]) #lv-planos {
-  transition:transform .66s cubic-bezier(.21,.69,.22,1);
+  transition:transform .66s var(--t-sale);
 }
 html[data-efectos=todos] #lv-papel {
   .lv-celaje { animation:lv-nubes 37s ease-in-out infinite alternate; }

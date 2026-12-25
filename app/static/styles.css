@@ -32,9 +32,10 @@
      (`calc(var(--t-…) * k)`), y una curva suave de entrada y salida; los ciclos llevan su pausa dentro en vez de repetirse pegados.
      La interfaz (diálogos, filas, gráfico, pestañas, foco, pulsado, «cargando») no los usa: conserva su tempo rápido. */
   --t-gesto: 1.6s; --t-accion: 6s; --t-ambiente: 16s;
-  /* (642) La interfaz, con sus tres tiempos y sus dos curvas: lo que llega frena suave y lo que se va arranca suave. Los mismos de movimiento.js. */
+  /* (642) La interfaz, con sus tres tiempos y sus cuatro curvas: lo que llega frena suave, lo que se va arranca suave, lo que
+     cambia de sitio hace las dos cosas y lo que asoma se pasa un poquito y vuelve. Las mismas de movimiento.js. (646) Una llegada larga, de más de 0.7 s, usa `--t-sale`. */
   --m-corto: 160ms; --m-medio: 260ms; --m-largo: 340ms;
-  --m-llega: cubic-bezier(0.2, 0.9, 0.2, 1); --m-va: cubic-bezier(0.3, 0, 0.7, 1);
+  --m-llega: cubic-bezier(0.2, 0.9, 0.2, 1); --m-va: cubic-bezier(0.3, 0, 0.7, 1); --m-cambia: cubic-bezier(0.4, 0, 0.2, 1); --m-asoma: cubic-bezier(0.3, 1.4, 0.5, 1);
   --t-suave: cubic-bezier(0.45, 0, 0.55, 1); --t-sale: cubic-bezier(0.22, 0.61, 0.36, 1);
   --serif: "Fraunces", "Fraunces reserva", Georgia, serif;
   --sans: "Bricolage", "Bricolage reserva", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -1123,7 +1124,7 @@ html[data-cielo="noche"] .an-bosque i.an-luces::before { background-image:url("f
 html[data-cielo="noche"] .an-bosque i.an-tierno::before { background-image:url("foto-pino-5-noche.webp"), radial-gradient(closest-side,rgb(4 14 30 / .5),transparent); }
 html[data-cielo="noche"] .an-bosque i.an-vacio::before { background-image:url("foto-pino-6-noche.webp"); }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos]:not([data-discreto]) #anios[data-crece] .an-bosque i:not(.an-vacio)::before { animation:an-crece 1.4s cubic-bezier(.22,.61,.36,1); }
+  html[data-efectos=todos]:not([data-discreto]) #anios[data-crece] .an-bosque i:not(.an-vacio)::before { animation:an-crece 1.4s var(--t-sale); }
   html[data-efectos=todos]:not([data-discreto]) #anios[data-crece] .an-bosque i.an-ahora:not(.an-vacio)::before { animation-duration:4.6s; }
 }
 @keyframes an-crece { from { transform:scale(.12); } }
@@ -1532,7 +1533,7 @@ dialog p { margin: 8px 0 18px; color: var(--txt2); font-variant-numeric: tabular
     bottom:max(12px,env(safe-area-inset-bottom));
   }
 }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] .aviso-sello svg { transform-origin: 50% 100%; animation: osito-asoma .62s cubic-bezier(.3, 1.35, .5, 1) .1s backwards; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] .aviso-sello svg { transform-origin: 50% 100%; animation: osito-asoma .62s var(--m-asoma) .1s backwards; }
 @keyframes osito-asoma { 0% { opacity: 0; transform: translateY(26px) scale(.86); } 60% { opacity: 1; } 100% { transform: none; } }
 
 /* @fin-apertura */
@@ -1907,7 +1908,7 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
 /* Arrastra para actualizar (refrescar.js): un sol naranja baja desde arriba según el tirón. */
 /* @apertura */
 .recarga { position: fixed; z-index: 12; top: 0; left: 50%; width: 44px; height: 44px; margin-left: -22px; pointer-events: none; opacity: 0;
-  transform: translateY(calc(var(--tira, 0px) - 52px + env(safe-area-inset-top))); transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.2s; }
+  transform: translateY(calc(var(--tira, 0px) - 52px + env(safe-area-inset-top))); transition: transform 0.28s var(--m-llega), opacity 0.2s; }
 .recarga i { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, #ffd98a 0 38%, var(--naranja) 40% 62%, transparent 64%); box-shadow: 0 0 0 3px color-mix(in srgb, var(--naranja) 35%, transparent), 0 6px 18px -4px rgb(0 0 0 / 0.5); }
 .recarga:is([data-estado="tirando"], [data-estado="lista"], [data-estado="cargando"]) { opacity: 1; }
 .recarga[data-estado="tirando"], .recarga[data-estado="lista"] { transition: opacity 0.2s; }
@@ -1960,13 +1961,13 @@ dialog[data-se-va]:not([open]), dialog[data-se-va]:not([open])::backdrop { point
 html[data-amplia] :is(#mercado, #valor, #costo-prom, #sats-acum) { view-transition-name: none; }
 html[data-amplia] .d-grafico { view-transition-name: grafico; }
  /* (62) la cabecera no se funde: es la misma en todas las vistas */
-::view-transition-group(grafico) { animation-duration: 0.28s; animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1); }
+::view-transition-group(grafico) { animation-duration: 0.28s; animation-timing-function: var(--m-llega); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-group(indice), ::view-transition-old(indice), ::view-transition-new(indice) { animation: none; }
 html[data-efectos="ninguno"] ::view-transition-group(*), html[data-efectos="ninguno"] ::view-transition-old(*), html[data-efectos="ninguno"] ::view-transition-new(*) { animation: none !important; }
 
 /* Al entrar cada tarjeta, el texto conserva el contraste durante todo el recorrido. */
-html[data-efectos="todos"] .cuerpo.entra > [style*="--entra"], html[data-efectos="todos"] .cuerpo.entra > :is(.col-principal, .col-lateral) > [style*="--entra"] { animation: tarjeta-entra 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) backwards; animation-delay: calc(var(--entra, 0) * 55ms); }
+html[data-efectos="todos"] .cuerpo.entra > [style*="--entra"], html[data-efectos="todos"] .cuerpo.entra > :is(.col-principal, .col-lateral) > [style*="--entra"] { animation: tarjeta-entra 0.5s var(--m-llega) backwards; animation-delay: calc(var(--entra, 0) * 55ms); }
 @keyframes tarjeta-entra { from { translate: 0 12px; } }
 
 /* Cambio de tema a mano: los colores se funden (la clase la pone y la quita cuenta.js; nunca en la carga). */
@@ -2043,7 +2044,7 @@ html.tema-fundido:not([data-efectos="ninguno"]), html.tema-fundido:not([data-efe
 /* Lo recién guardado brilla un momento; las filas que entran o salen se acomodan en vez de saltar. */
 .lista li.resalte { animation: fila-resalte 2.4s ease-out; border-radius: 10px; }
 @keyframes fila-resalte { 0%, 35% { background-color: color-mix(in srgb, var(--naranja) 22%, transparent); } 100% { background-color: transparent; } }
-.lista li.entra { animation: fila-entra 0.35s cubic-bezier(0.2, 0.9, 0.2, 1) both; overflow: hidden; }
+.lista li.entra { animation: fila-entra 0.35s var(--m-llega) both; overflow: hidden; }
 @keyframes fila-entra { from { max-height: 0; opacity: 0; } to { max-height: 240px; opacity: 1; } }
 .lista li.sale { animation: fila-sale 0.3s ease-in forwards; overflow: hidden; pointer-events: none; }
 @keyframes fila-sale { from { max-height: 240px; opacity: 1; } to { max-height: 0; opacity: 0; } }
@@ -2088,7 +2089,7 @@ html[data-ganancia="color"] .dt [data-tono="baja"] { color: var(--baja); }
 #h-incierto[data-estado="confirmado"] .h-correo strong { color: var(--sube); }
 #h-incierto[data-estado="anulado"] .h-sello circle { fill: #963f2d; }
 html[data-efectos="todos"] #h-incierto[data-estado="confirmado"] .h-sello {
-  transform-origin: 69px 50px; animation: sello-entregado .46s cubic-bezier(.2,.8,.35,1.35);
+  transform-origin: 69px 50px; animation: sello-entregado .46s var(--m-asoma);
 }
 @keyframes sello-entregado { from { transform: rotate(22deg) scale(1.35); opacity: .1; } }
 .h-acciones-envio { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; }
@@ -2122,7 +2123,7 @@ html[data-efectos="todos"] #h-incierto[data-estado="confirmado"] .h-sello {
 .minicab { position: fixed; z-index: 8; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   min-height: calc(var(--toque) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
   border: 0; border-bottom: 1px solid var(--s3); background: var(--fondo); color: var(--txt); font: inherit; text-align: left; cursor: pointer;
-  transform: translateY(-100%); visibility: hidden; transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s 0.25s; }
+  transform: translateY(-100%); visibility: hidden; transition: transform 0.25s var(--m-llega), visibility 0s 0.25s; }
 .minicab b { font: 650 min(1.0625rem, 5.2vw) var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; } /* en un renglón, también con 1,000 BTC a 320 px (campamento 20) */
 .mc-alt {
   position: relative; flex: 0 1 clamp(68px, 24vw, 128px); min-width: 16px; height: 42px;
@@ -2957,7 +2958,7 @@ html:not([data-efectos="ninguno"]) .hito-cel.va .hc-lacre .lc-destello { animati
 .hp-toque { fill: transparent; transform-box: fill-box; transform-origin: center; }
 .hp-toque.sel { fill: color-mix(in oklab, var(--naranja) 18%, transparent); stroke: var(--hp-naranja); stroke-width: 1.4; }
 .hp-toque.sonando { fill: color-mix(in oklab, var(--naranja) 50%, transparent); stroke: var(--hp-naranja); stroke-width: 2.2; }
-html:not([data-efectos="ninguno"]) .hp-toque.sonando { animation: hp-suena 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+html:not([data-efectos="ninguno"]) .hp-toque.sonando { animation: hp-suena 0.42s var(--m-asoma) both; }
 @keyframes hp-suena { 0% { transform: scale(0.4); opacity: 0.2; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 /* (Campamentos 57 y 58) Las figuras por semana y por mes: la barra del rango, la cantidad debajo, el nombre del mes o del año, las rayitas
    de silencio y la semana elegida abierta abajo (con su lazo). Nada de esto recibe el toque: lo recibe la columna (`.hp-col`). */
@@ -3114,7 +3115,7 @@ html[data-tema="claro"] .pestanas button::after { background: var(--naranja-txt)
   /* De Resumen a Movimientos el indicador recorre hasta tres columnas.
      El resorte de los iconos lo sacaba de la barra en pantallas anchas. */
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas::before {
-    transition: transform .42s cubic-bezier(.22,.72,.32,1.052);
+    transition: transform .42s var(--m-llega);
   }
   /* 2 × 2: dos filas; historia y movimientos van abajo. */
   @media (max-width: 359px) {
@@ -3499,7 +3500,7 @@ html[data-contraste="alto"] .d-carta .carta-de { color: #3d2412; }
 /* Al dejarla (el botón recibe el foco tras el toque; con el teclado no se repite al tabular): la piedra cae, rebota y se asienta, y la
    palomita aparece. Acompaña a una acción: también con «esenciales». */
 .f-pie-b .piedras { transform-origin: 50% 100%; }
-html:not([data-efectos="ninguno"]) .f-pie-b[aria-pressed="true"]:is(:focus:not(:focus-visible), .recien) .piedras { animation: pie-cae 0.62s cubic-bezier(0.3, 0, 0.25, 1) both; }
+html:not([data-efectos="ninguno"]) .f-pie-b[aria-pressed="true"]:is(:focus:not(:focus-visible), .recien) .piedras { animation: pie-cae 0.62s var(--m-cambia) both; }
 html:not([data-efectos="ninguno"]) .f-pie-b[aria-pressed="true"]:is(:focus:not(:focus-visible), .recien) .f-pie-ico::after,
 html:not([data-efectos="ninguno"]) .f-pie-b[aria-pressed="true"]:is(:focus:not(:focus-visible), .recien) .f-pie-ico::before { animation: pie-marca 0.32s var(--resorte) 0.45s both; }
 @keyframes pie-cae {
@@ -3755,7 +3756,7 @@ html[data-tv] .tv-sismo { display: block; padding: .42rem var(--tv-pad) .33rem; 
 .sm-datos b { color: var(--tv-oro); }
 .sm-svg { display: block; width: 100%; height: auto; margin-top: .15rem; }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-tv]:not([data-efectos="ninguno"]) .tv-sismo.arranca .sm-tira { animation: sm-arranca 1.2s cubic-bezier(.22,.61,.36,1) both; }
+  html[data-tv]:not([data-efectos="ninguno"]) .tv-sismo.arranca .sm-tira { animation: sm-arranca 1.2s var(--t-sale) both; }
 }
 @keyframes sm-arranca { from { opacity: 0; transform: translateY(12px); } }
 
@@ -5255,7 +5256,7 @@ html:not([data-ligero]) dialog.d-pelicula::backdrop { backdrop-filter: none; }
 /* El bosque crece con las compras de cada día (montana.js: fotograma): lo que aún no había no se ve y, al aparecer, brota (como el pino de
    una compra nueva). Con efectos «ninguno», aparece sin más. */
 .pe-montana .pe-fuera { display: none; }
-html:not([data-efectos="ninguno"]) .pe-montana :is(#m-bosque path, .arbol-honor) { transform-box: fill-box; transform-origin: 50% 100%; animation: planta 0.7s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+html:not([data-efectos="ninguno"]) .pe-montana :is(#m-bosque path, .arbol-honor) { transform-box: fill-box; transform-origin: 50% 100%; animation: planta 0.7s var(--m-asoma) both; }
 .pe-cab, .pe-cap { position: relative; z-index: 1; color: var(--cielo-txt); text-shadow: 0 0 10px var(--cielo-sombra, transparent); }
 .pe-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
 .d-pelicula .pe-cab h2 { margin: 0; font: 400 1.125rem/1.2 var(--serif); }
@@ -6889,7 +6890,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
 }
 /* Al cambiar de pestaña, lo que llega entra desde su lado (un paso corto y un fundido: solo `transform` y `opacity`, 0.3 s, sin relleno:
    al acabar no queda ninguna transformación). `pestanas.js` pone `data-entra` en el cuerpo y lo quita al terminar. */
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-entra] [data-p] { animation: pe-entra 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-entra] [data-p] { animation: pe-entra 0.3s var(--m-llega) backwards; }
 html[data-efectos="todos"] .cuerpo[data-entra="izq"] [data-p] { --pe-dx: -16px; }
 html[data-efectos="esenciales"] .cuerpo[data-entra] [data-p] { --pe-dx: 0px; }
 
@@ -6908,7 +6909,7 @@ html[data-efectos="esenciales"] .cuerpo[data-entra] [data-p] { --pe-dx: 0px; }
 /* (Campamento 69 · 29) Deslizar entre pestañas con el dedo: lo que hay a la vista acompaña al dedo con resistencia (`--arr`, que pone
    pestanas.js mientras dura el gesto) y, si no llega a cambiar, vuelve a su sitio. Solo `transform`; al acabar no queda nada. */
 .cuerpo[data-arrastra] [data-p] { transform: translate3d(var(--arr, 0), 0, 0); }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-suelta] [data-p] { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-suelta] [data-p] { transition: transform 0.2s var(--m-llega); }
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas button:not([aria-current="true"]):hover .pe-ico { transform: translateY(-1px); }
 }
@@ -7185,7 +7186,7 @@ html[data-cielo="noche"] .gan-atras { background-image:url("foto-marea-atras-noc
 .gan-ayuda summary { min-height:var(--toque); padding-block:.73rem; color:var(--naranja-txt); font-weight:650; cursor:pointer; }
 .gan-ayuda p { color:var(--txt2); margin:0 0 .6em; }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"] :is(.gan-marea,.gan-nivel,.gan-franja) { transition:transform 2.6s cubic-bezier(.3,.05,.25,1); }
+  html[data-efectos="todos"] :is(.gan-marea,.gan-nivel,.gan-franja) { transition:transform 2.6s var(--m-cambia); }
   html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-agua { animation:gan-corre 46s linear infinite; }
   html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-atras { animation:gan-vuelve 62s linear infinite; }
   html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-barca i { animation:gan-mece 6.4s ease-in-out infinite; }
@@ -10282,7 +10283,7 @@ html:is([data-cielo=atardecer],[data-cielo=amanecer]) .pv-paisaje { background-i
 #vv-accion:active { filter:brightness(.94); }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-ligero],[data-oculta]) {
-    #vv-arte .oso-foto { animation:pv-asoma .6s cubic-bezier(.3,1.4,.5,1); }
+    #vv-arte .oso-foto { animation:pv-asoma .6s var(--m-asoma); }
   }
 }
 @media (orientation:landscape) and (min-width:650px) and (max-height:490px) {
@@ -10421,7 +10422,7 @@ body[data-mant="1"] :is(#l-iniciar,#l-importar) { display: none; }
   #dd-archivo, #dd-wallets-lista .vacio { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"] #ob-lente .ob-mira { transition: transform .55s cubic-bezier(.3,.8,.4,1); }
+  html[data-efectos="todos"] #ob-lente .ob-mira { transition: transform .55s var(--m-llega); }
   html[data-efectos="todos"] :is(#dd-archivo,#lista) .ar-oso > .pz { animation: ar-abajo .65s ease-out 2; }
 }
 @keyframes ar-abajo { 50% { transform: translateY(5px); } }
@@ -10881,7 +10882,7 @@ button#m-fauna[data-noche]::after {
 
 @media (prefers-reduced-motion:no-preference) {
   html:not([data-efectos="ninguno"]) .curva-entrada {
-    animation:curva-entrada 1.3s cubic-bezier(.6,0,.2,1);
+    animation:curva-entrada 1.3s var(--m-cambia);
   }
 }
 @keyframes curva-entrada {
@@ -13164,7 +13165,7 @@ html[data-contraste=alto] .mv :is(select,button) { border-color:currentColor; }
 .mv-vertical { transform:rotate(calc(-1 * var(--mv-giro,0deg))); }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-discreto],[data-oculta],[data-ligero],[data-reposo],[data-tv-duerme]) .mv-arte[data-visible] {
-    & :is(.mv-inclinar,.mv-vertical) { transition:transform .68s cubic-bezier(.32,1.32,.54,1); }
+    & :is(.mv-inclinar,.mv-vertical) { transition:transform .68s var(--m-asoma); }
     & .mv-oscilar { animation:mv-mecer 4s ease-in-out alternate infinite; }
     & .mv-plato { animation:mv-nivelar 4s ease-in-out alternate infinite; }
     & .rv-ojos { transform-origin:0 -2px; animation:rv-parpadeo 6.3s infinite; }
@@ -13331,7 +13332,7 @@ html:not([data-tv]) .prox button::before { box-shadow:0 0 0 2px #ffffff29,0 1px 
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-tv],[data-ligero],[data-discreto]) .cotizacion[data-estado=vivo] .cot-moneda {
-    animation: cot-acunar .8s cubic-bezier(.25,.72,.28,1) both;
+    animation: cot-acunar .8s var(--t-sale) both;
   }
   html[data-efectos=todos]:not([data-tv]) .saldo-v em { transition: transform .18s ease, background-color .25s ease; }
   html[data-efectos=todos]:not([data-tv]) .saldo-v:active em { transform: scale(.93); }
@@ -13468,7 +13469,7 @@ html[data-cielo=noche] .dia-sierra i { background-image:url("foto-cerro-pico-a-n
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-ligero],[data-discreto]) #t-recibo svg {
-    transition:transform .28s cubic-bezier(.2,.8,.2,1.3);
+    transition:transform .28s var(--m-asoma);
   }
   html[data-efectos=todos]:not([data-ligero],[data-discreto]) #t-recibo:is(:focus-visible,:hover) svg { transform:rotate(4deg); }
   html[data-efectos=todos]:not([data-ligero],[data-discreto]) #diario[data-abierto] .dia-sierra { animation: dia-revela .42s ease both; }
@@ -14423,7 +14424,7 @@ html[data-cielo=noche] #bp-pueblo { background-image:url("foto-prado-noche.webp"
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-oculta],[data-ligero],[data-discreto]) #d-cambios:is([open], [data-se-va]) #cam-cabina .oso-ilu {
-    animation:cam-llegada .95s cubic-bezier(.2,.65,.21,1) both;
+    animation:cam-llegada .95s var(--t-sale) both;
   }
 }
 @keyframes cam-llegada {
@@ -14510,13 +14511,13 @@ html[data-tresd] #m-parada .pz { width: 46px; background: none; }
 .pi-b1, .pi-b2, .pi-b3 { transform-origin: 50% 100%; }
 /* Cada dibujo hace lo suyo al llegar (o al pasar el puntero): sale el sol, suben las barras, pasa la hoja, van y vienen las flechas. */
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas[data-ind="vivo"] button:is([aria-current="true"], :hover) {
-  & .pi-sol { animation: pi-sale 0.62s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards; }
-  & .pi-b1 { animation: pi-sube 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards; }
-  & .pi-b2 { animation: pi-sube 0.46s 0.07s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards; }
-  & .pi-b3 { animation: pi-sube 0.5s 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards; }
+  & .pi-sol { animation: pi-sale 0.62s var(--m-asoma) backwards; }
+  & .pi-b1 { animation: pi-sube 0.42s var(--m-asoma) backwards; }
+  & .pi-b2 { animation: pi-sube 0.46s 0.07s var(--m-asoma) backwards; }
+  & .pi-b3 { animation: pi-sube 0.5s 0.14s var(--m-asoma) backwards; }
   & .pi-hoja { animation: pi-pasa 0.62s ease-in-out; }
-  & .pi-va { animation: pi-va 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
-  & .pi-viene { animation: pi-viene 0.5s 0.06s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
+  & .pi-va { animation: pi-va 0.5s var(--m-asoma) backwards; }
+  & .pi-viene { animation: pi-viene 0.5s 0.06s var(--m-asoma) backwards; }
 }
 @keyframes pi-sale { from { transform: translateY(9px); opacity: 0; } }
 @keyframes pi-sube { from { transform: scaleY(0.25); } }
@@ -14607,7 +14608,7 @@ html[data-pestanas]:not([data-tv]) .pestanas button { font-weight: 640; letter-s
   }
   html[data-pestanas][data-boton]:not([data-tv]) .barra > .anotar .an-mas { width: 28px; height: 28px; padding: 4px; border-radius: 50%; background: #2a1503; color: #ffc46a; stroke-width: 2.6; box-shadow: none; }
   html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .barra > .anotar { transition: transform 0.16s ease-out; }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .barra > .anotar .an-mas { transition: transform 0.42s cubic-bezier(0.34, 1.4, 0.5, 1); }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .barra > .anotar .an-mas { transition: transform 0.42s var(--m-asoma); }
   html[data-pestanas][data-boton]:not([data-tv]) .barra > .anotar:active { transform: scale(0.96); }
   html[data-pestanas][data-boton]:not([data-tv]) .barra > .anotar:focus-visible { outline: 3px solid #ffd58c; outline-offset: 3px; }
   /* Lo que pasa por debajo se apaga antes de llegar a la barra. */
@@ -14805,7 +14806,7 @@ html[data-efectos="todos"] #dc-quien[data-visible] .dc-tu > i { animation: dc-tu
 .dc-sec > [data-llave]::before { content: ""; position: absolute; z-index: 1; right: 42px; top: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%; background: var(--txt2); }
 .dc-sec > [data-llave="si"]::after { border-color: var(--txt); background: var(--txt); }
 .dc-sec > [data-llave="si"]::before { background: var(--fondo); transform: translateX(20px) scale(1.15); }
-html:not([data-efectos="ninguno"]) .dc-sec > [data-llave]::before { transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.5, 1); }
+html:not([data-efectos="ninguno"]) .dc-sec > [data-llave]::before { transition: transform 0.2s var(--m-asoma); }
 
 /* Elegir una de varias: la elegida, en tinta. */
 .dc-op { display: grid; gap: 8px; padding: 14px 16px 16px; }
@@ -14857,7 +14858,7 @@ html[data-letra="muy-grande"] .d-cuenta .dc-pie > button { padding-inline: 12px;
 html[data-letra] #dc-quien { height: auto; min-height: 208px; padding-top: 72px; }
 
 /* Al abrir un grupo, lo nuevo llega por la derecha y, al volver, por la izquierda. */
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-cuenta[data-va] > :not(.dc-cab, [hidden]) { animation: dc-de-lado 0.26s cubic-bezier(0.2, 0.9, 0.2, 1); }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-cuenta[data-va] > :not(.dc-cab, [hidden]) { animation: dc-de-lado 0.26s var(--m-llega); }
 #d-cuenta[data-va="entra"] { --dc-x: 26px; }
 #d-cuenta[data-va="sale"] { --dc-x: -26px; }
 @keyframes dc-de-lado { from { opacity: 0.4; transform: translateX(var(--dc-x)); } }
@@ -14938,7 +14939,7 @@ html[data-ganancia="color"] #dpr-cambio[data-tono="baja"] { color: var(--baja); 
   #d-precio::backdrop { background: #02101a80; }
 }
 /* Al elegir un periodo, el cerro crece desde abajo y tus compras se encienden encima. */
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .dpr-graf[data-entra] .dpr-sube { transform-origin: 0 176px; animation: dpr-crece 0.5s cubic-bezier(0.2, 0.9, 0.2, 1); }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .dpr-graf[data-entra] .dpr-sube { transform-origin: 0 176px; animation: dpr-crece 0.5s var(--m-llega); }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .dpr-graf[data-entra] :is(.dpr-compras, .dpr-txt, .dpr-costo, .dpr-hoy, .dpr-halo) { animation: dpr-luz 0.5s 0.18s backwards; }
 @keyframes dpr-crece { from { transform: scaleY(0.25); opacity: 0.2; } }
 @keyframes dpr-luz { from { opacity: 0; } }
@@ -15076,8 +15077,8 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 @media (max-width: 480px) { .rv-barra button { flex-basis: max(var(--toque), 15.6%); font-size: .8125rem; min-height: 56px; } /* el último que se ve queda a medias: así se nota que hay más */ .rv-cartel > div { padding: 13px 16px 14px; border-radius: 20px; } .rv-cartel h2 { font-size: 1.1875rem; } .rv-cartel p { font-size: .9375rem; } }
 @media (max-height: 520px) { .rv-barra button { grid-auto-flow: column; place-content: center; align-items: center; gap: 5px; min-height: var(--toque); font-size: .8125rem; } .rv-barra svg { width: 20px; height: 20px; } .rv-cartel { width: min(18rem, 42vw); } .rv-cartel > div { padding: 10px 16px 11px; border-radius: 20px; } .rv-cartel h2 { font-size: 1.1875rem; } .rv-cartel p { margin-top: 3px; font-size: .875rem; line-height: 1.36; } }
 @media (prefers-reduced-motion: no-preference) {
-  html:is([data-efectos="todos"], [data-efectos="esenciales"]) .rv-cartel > div { animation: rv-llega .5s cubic-bezier(.2, .9, .3, 1) .25s backwards; }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-recorrido:is([open], [data-se-va]) :is(.rv-barra, .cierre-libro) { animation: rv-sube .45s cubic-bezier(.2, .9, .3, 1) backwards; }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) .rv-cartel > div { animation: rv-llega .5s var(--m-llega) .25s backwards; }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-recorrido:is([open], [data-se-va]) :is(.rv-barra, .cierre-libro) { animation: rv-sube .45s var(--m-llega) backwards; }
 }
 /* 453 · El Modo ambiental con el valle en 3D: lo del dibujo se retira, el reloj va en claro sobre cualquier lugar y el cartel, abajo. */
 html[data-tresd] .pag-ambiente :is(#am-prado, #am-juegos, .am-vuelo, .am-luces, #m-fauna) { display: none; }
@@ -15275,7 +15276,7 @@ html[data-cielo="noche"] .eq-guia { filter: brightness(.8) saturate(.92) hue-rot
 
 @media (prefers-reduced-motion: no-preference) {
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) .eq-guia[data-listo] {
-    animation: eq-estrena .55s cubic-bezier(.3, 1.5, .5, 1);
+    animation: eq-estrena .55s var(--m-asoma);
     & > b { animation: eq-saluda 2.1s .35s steps(1); }
   }
   html[data-efectos="todos"]:not([data-ligero], [data-reposo]) .eq-guia[data-listo] > b { animation: eq-parpadea 5.4s 2.6s steps(1) infinite, eq-saluda 2.1s .35s steps(1); }
@@ -15456,7 +15457,7 @@ html[data-cielo="noche"] .eq-sube { filter: brightness(.8) saturate(.92) hue-rot
     & .po-lamina[data-epoca="oro"] .po-llama { animation: none; }
     & .po-vapor { animation: po-vapor 4.4s ease-out infinite; }
   }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #cr-vista .po-escribe { animation: cr-asoma .62s cubic-bezier(.3, 1.4, .5, 1); }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #cr-vista .po-escribe { animation: cr-asoma .62s var(--m-asoma); }
 }
 /* Escribe un renglón, parpadea, levanta la vista a la montaña y sigue. */
 @keyframes po-escribe {
@@ -15546,8 +15547,8 @@ html[data-cielo="noche"] .med-rayos { opacity: .72; }
 .med-bot { display: flex; justify-content: center; gap: 8px 20px; flex-wrap: wrap; }
 #med-ver .ico { flex: none; width: 18px; height: 18px; }
 @media (prefers-reduced-motion: no-preference) {
-  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-medalla:is([open], [data-se-va]) .med-moneda { transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
-  html[data-efectos="todos"] #d-medalla:is([open], [data-se-va]) .med-moneda { animation: med-subir 1.5s cubic-bezier(.2, .8, .3, 1) backwards; }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-medalla:is([open], [data-se-va]) .med-moneda { transition: transform .9s var(--m-cambia); }
+  html[data-efectos="todos"] #d-medalla:is([open], [data-se-va]) .med-moneda { animation: med-subir 1.5s var(--t-sale) backwards; }
   html[data-efectos="todos"] #d-medalla:is([open], [data-se-va]) .med-rayos { animation: med-luz 1.2s .7s ease-out backwards, med-giro 80s linear infinite; }
 }
 /* Baja girando sobre su eje, se asienta y queda de frente. */
@@ -16042,7 +16043,7 @@ html[data-cielo="noche"] .vz-valle { background-image: url("/foto-franja-noche.w
 html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c2b18c; }
 .lb i, .lb b { display: block; }
 .lb-mesa, .lb-pop { position: absolute; transform-style: preserve-3d; }
-.lb-mesa { left: 5%; right: 5%; top: 28cqw; height: 43cqw; transform: rotateX(56deg); transition: transform .35s cubic-bezier(.2, .7, .3, 1); }
+.lb-mesa { left: 5%; right: 5%; top: 28cqw; height: 43cqw; transform: rotateX(56deg); transition: transform .35s var(--m-llega); }
 .lb-pop { inset: 0; }
 .lb-tapa { position: absolute; inset: -1.6cqw -2cqw -2cqw; border-radius: 2.2cqw; background: #0e4a52; box-shadow: 0 2.4cqw 4cqw #00141a59; transform: translateZ(-1.6cqw); }
 .lb-pag { position: absolute; top: 0; bottom: 0; width: 50%; color: #0e4a52; }
@@ -16332,7 +16333,7 @@ html[data-cielo="noche"] #d-antes { background: #14213f; }
 #d-antes .ay-primero[hidden] { display: none; }
 #d-antes :is(button, .ay-fecha):focus-visible { outline: 3px solid #ffd58c; outline-offset: 2px; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) :is(.ay-fotos, .ay-lado) { transition: opacity .35s ease-out; }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-antes[data-llega] :is(.ay-corte, .ay-antes, .ay-raya) { transition: transform 1.4s cubic-bezier(.45, .05, .2, 1); }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-antes[data-llega] :is(.ay-corte, .ay-antes, .ay-raya) { transition: transform 1.4s var(--m-cambia); }
 @media (min-width: 1100px) and (min-height: 521px) {
   .ay-cab { padding: 26px 32px 0 44px; }
   #d-antes .ay-cab h2 { font-size: 1.25rem; }
@@ -16467,7 +16468,7 @@ html[data-cielo="noche"] .bo-via { filter: brightness(.94); }
 }
 html[data-contraste="alto"] :is(.bo-placa, .bo-faltan) { outline: 2px solid #2a1206; }
 /* El saquito que se señala (o el de la fila que se señala en la lista) da un saltito, y el recién anotado cae en su sitio. */
-.bo-saco::before { transition: transform .22s cubic-bezier(.34, 1.56, .64, 1); }
+.bo-saco::before { transition: transform .22s var(--m-asoma); }
 :is(.bo-saco:focus-visible, .bo-saco[data-asoma])::before { transform: translateX(-50%) translateY(-7%) rotate(-3deg); }
 @media (hover: hover) { .bo-saco:hover::before { transform: translateX(-50%) translateY(-7%) rotate(-3deg); } }
 @keyframes bo-llega { from { opacity: 0; transform: translateY(-10px); } }
@@ -17079,8 +17080,8 @@ html[data-acento="oro"] .lacre, .lacre.con-oso, .c-sello.oro { --lc-cara: #fff7d
 .carta-ico.abriendo .ca-mitad-i { background-position-x: 75%; } .carta-ico.abriendo .ca-mitad-d { background-position-x: 100%; }
 .carta-ico.abriendo .ca-mitad { transform-origin: 50% 64%; }
 .carta-ico.abriendo .ca-destello { inset: 49% 36% auto; aspect-ratio: 1; border: 2px solid #ffd9a8; border-radius: 50%; background: none; opacity: 0; }
-html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-mitad-i { animation: ca-parte-i 0.75s cubic-bezier(0.3, 0, 0.2, 1) 0.2s both; }
-html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-mitad-d { animation: ca-parte-d 0.75s cubic-bezier(0.3, 0, 0.2, 1) 0.2s both; }
+html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-mitad-i { animation: ca-parte-i 0.75s var(--m-cambia) 0.2s both; }
+html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-mitad-d { animation: ca-parte-d 0.75s var(--m-cambia) 0.2s both; }
 html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-destello { animation: ca-destello 0.6s ease-out 0.5s both; }
 html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-carta { animation: ca-asoma 0.8s var(--resorte) 0.75s both; }
 @keyframes ca-parte-i { 0%, 22% { transform: translateX(3.5%) rotate(9deg); } 36% { transform: translateX(3.5%) rotate(12deg); } 100% { transform: none; } }
@@ -17220,7 +17221,7 @@ html[data-cielo="noche"] .foto-ruta-cielo-luz { background-image: url("foto-ruta
 .tr-anillo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 12px; }
 .tr-anillo #t-pct { font: 680 1rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--txt); }
 .tr-barra { display: block; height: 12px; border-radius: 6px; overflow: hidden; background: var(--s3); }
-.tr-barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--naranja), var(--lumbre)); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.2s cubic-bezier(0.5, 0, 0.1, 1); }
+.tr-barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--naranja), var(--lumbre)); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.2s var(--m-cambia); }
 #tramo .tr-ritmo { margin-top: 4px; }
 #tramo[data-paradas] .tr-pasos { margin-top: 0; }
 #tramo[data-paradas] #t-pasos-t { font: 620 1.02rem/1.23 var(--serif); color: var(--txt); }
@@ -17650,7 +17651,7 @@ html[data-cielo="noche"] .ub-casitas { background-color: #2c5449; background-ima
 html[data-cielo="noche"] .ub-correo i { filter: brightness(.74) saturate(.9); }
 html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) .ub-correo i { filter: brightness(.9) sepia(.14); }
 /* Va de la puerta de una casita a la otra: el sitio lo mueve la caja y los pasos, su tira. */
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .ub-correo[data-viaja] { animation: ub-lleva 3.6s cubic-bezier(.3, .1, .5, 1) backwards; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .ub-correo[data-viaja] { animation: ub-lleva 3.6s var(--m-cambia) backwards; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .ub-correo[data-viaja] i { animation: ub-pasos .72s steps(8) 5; }
 .ub-correo[data-viaja][data-en="casa"] { --espejo: -1; }
 @keyframes ub-lleva { from { transform: translateX(var(--de)) scaleX(var(--espejo, 1)); } 99.9% { transform: translateX(var(--a)) scaleX(var(--espejo, 1)); } to { transform: translateX(var(--a)); } }
@@ -17674,7 +17675,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-orilla[open] { a
 html[data-en-orilla] :is(.barra, .anotar, #minicab, .escena > .cima, .escena > :not(.valle-3d, #montana, .saldo), .saldo > :not(.saldo-cab, .saldo-v, .prox), #s-ocultar) { visibility: hidden; }
 html[data-en-orilla] .escena > .saldo { transform: translateY(calc(-1 * var(--or-sube, 0px))); }
 html[data-en-orilla] #prox { transform: translateY(calc(-1 * var(--or-prox, 0px))); }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) :is(.escena > .saldo, #prox) { transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1); }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) :is(.escena > .saldo, #prox) { transition: transform 0.6s var(--m-llega); }
 html[data-en-orilla="3d"]:is([data-pestanas], *) .escena { height: 100vh; height: 100svh; max-height: none; }
 html[data-en-orilla] body::after { opacity: 0 !important; }
 html[data-en-orilla] .aviso[data-efemeride] { visibility: hidden; }
@@ -17697,7 +17698,7 @@ html[data-en-orilla] .aviso[data-efemeride] { visibility: hidden; }
 .or-aviso[hidden], .or-aviso > :empty { display: none; }
 .or-aviso b { color: #ffe3ab; font: 690 1.375rem/1.2 var(--serif); }
 .or-aviso strong { font-weight: 730; }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .or-aviso { animation: or-sube 0.34s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .or-aviso { animation: or-sube 0.34s var(--m-llega) backwards; }
 @keyframes or-sube { from { opacity: 0; transform: translate(-50%, 14px); } }
 @media (max-width: 1099px) { html #d-orilla > .aviso { bottom: calc(max(26px, env(safe-area-inset-bottom) + 14px) + 52px + 18px); } }
 @media (min-width: 1100px) and (min-height: 560px) { .or-aviso { --or-piso: 88px; } }
@@ -17990,8 +17991,8 @@ html[data-cielo="noche"] .sa-cosa > i { filter: brightness(.86); }
 }
 /* Al entrar se cruza la puerta: la sala se acerca un poco mientras aclara. */
 @media not print {
-  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-sala[data-lista] .sa-sala { animation: sa-entra .7s cubic-bezier(.2, .8, .3, 1) backwards; }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"]) .sa-cosa > i { transition: transform .22s cubic-bezier(.3, 1.4, .5, 1); }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-sala[data-lista] .sa-sala { animation: sa-entra .7s var(--t-sale) backwards; }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) .sa-cosa > i { transition: transform .22s var(--m-asoma); }
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) .sa-cosa::after { transition: opacity .22s; }
 }
 @keyframes sa-entra { from { opacity: 0; transform: scale(.9); } }

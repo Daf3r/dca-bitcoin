@@ -6,10 +6,10 @@ export const sinMovimiento = () => nivelEfectos() === 'ninguno';
 /** Adornos de ambiente (estrellas, niebla, parallax…): solo con «todos». */
 export const conAmbiente = () => nivelEfectos() === 'todos';
 /**
- * (642) Los tiempos y las dos curvas de la interfaz, en milisegundos: lo corto (irse, un botón), lo medio (llegar) y lo largo (una hoja entera).
- * Son los mismos que `--m-corto`, `--m-medio`, `--m-largo`, `--m-llega` y `--m-va` de styles.css. La escena tiene los suyos (`--t-…`).
+ * (642) Los tiempos y las curvas de la interfaz, en milisegundos: lo corto (irse, un botón), lo medio (llegar) y lo largo (una hoja entera).
+ * Son los mismos que `--m-corto`, `--m-medio`, `--m-largo`, `--m-llega`, `--m-va`, `--m-cambia` y `--m-asoma` de styles.css. La escena tiene los suyos (`--t-…`).
  */
-export const CORTO = 160, MEDIO = 260, LARGO = 340, LLEGA = 'cubic-bezier(0.2, 0.9, 0.2, 1)', VA = 'cubic-bezier(0.3, 0, 0.7, 1)';
+export const CORTO = 160, MEDIO = 260, LARGO = 340, LLEGA = 'cubic-bezier(0.2, 0.9, 0.2, 1)', VA = 'cubic-bezier(0.3, 0, 0.7, 1)', CAMBIA = 'cubic-bezier(0.4, 0, 0.2, 1)', ASOMA = 'cubic-bezier(0.3, 1.4, 0.5, 1)';
 /**
  * Cambia la pantalla con la transición nativa del navegador (`document.startViewTransition`) donde existe y hay movimiento;
  * donde no, simplemente la aplica. `fn` es lo que cambia la pantalla (puede correr un instante después de la llamada).
