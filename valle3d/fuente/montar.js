@@ -63,6 +63,7 @@ import { arranca, mezcla, Modelo, obra, olvida, paso, tope } from './util.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
 import { POSTES } from './paseo.js';
+import { cabeEnLaPlaza, vecindad } from './vecindad.js';
 import { visitas } from './visitas.js';
 import { letreros } from './letreros.js';
 import { orilla, X0, Z0 } from './orilla.js';
@@ -126,7 +127,8 @@ export async function montar(lienzo, op) {
   const ori = orilla({ ligero: LIGERO, foto: FOTO, alQuitar: (o) => { fino?.olvida(o); sombras?.olvida(o); } });
   e.add(ori.grupo);
   const bar = barrio({ alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } }); // (631) el pueblo que crece
-  e.add(bar.grupo);
+  const vec = vecindad({ alCambiar: (o) => sombras?.olvida(o) }); // (634) y su gente
+  e.add(bar.grupo, vec.grupo);
   // (521) Quién más hay allá: los tres que bajan a saludar, la carpa de la noche en que se llega y quien sube con «Tú».
   const alla = enLaOrilla(ori, osos, (o) => sombras?.olvida(o));
   const far = isla(); // (550) el faro, en su isla
@@ -302,6 +304,8 @@ export async function montar(lienzo, op) {
   let gem = 0, desfase = 0, ultimo = null;
   /** Los segundos de la hora, para que todos vean la misma estrella: los del reloj de la app, sin los saltitos de preguntarlo cada poco. */
   const segundo = () => (((reloj + desfase) % 3600) + 3600) % 3600;
+  /** Los segundos del día a la hora `h`: la hora la da la app y el segundero, el reloj de la escena. */
+  const delDia = (/** @type {number} */ h) => { const s = Math.floor(h) * 3600 + segundo(), d = s - h * 3600; return d > 1800 ? s - 3600 : d < -1800 ? s + 3600 : s; };
   e.add(cieloAbierto.grupo, lluviaE);
 
   // ── La época: se arma la primera vez que hace falta; el resto del año no pesa ──
@@ -395,6 +399,7 @@ export async function montar(lienzo, op) {
     if (hue2.pon(dia.huerto)) sinEspejo(hue2.grupo);
     if (cir.pon(dia.circo)) sinEspejo(cir.grupo);
     if (bar.pon(dia.pueblo)) { sinEspejo(bar.grupo); veg.userData.despeja(bar.estorba); }
+    if (vec.pon(dia.pueblo)) sinEspejo(vec.grupo);
     hayCirco(Boolean(dia.circo));
     revisa = true; // si se está en la orilla, lo que acaba de llegar al pueblo también se ve de lejos
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
@@ -1254,6 +1259,7 @@ export async function montar(lienzo, op) {
     pes.mueve(reloj, dt);
     osos.anima(reloj, [suave.x, suave.y], reposo.matches, cam.position);
     pes.remata(reloj, dt);
+    vec.mueve(reloj, { s: delDia(h), fecha: dia.hoy ?? '2026-12-24', cabe: !mom?.deCamino && cabeEnLaPlaza(momentoDe(dia), dia), llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
     if (!estaAlla) compa.mueve(reloj, dt, { s: tu.s, h, saluda: yo.saluda ?? 0, deUna: deGolpe });
     mom?.remata(reloj);
   }
@@ -1318,7 +1324,7 @@ export async function montar(lienzo, op) {
   // Tocar un osito: saluda y dice quién es.
   const quien = (x, y, holgura = 0) => {
     let mejor = null, d0 = 1e9;
-    for (const s of osos.todos) {
+    for (const s of [...osos.todos, ...vec.todos]) {
       if (!s.obj.visible) continue; // quien ya se fue a casa no se toca donde estuvo
       const c = osos.cabeza(s, 0.5), lejos = c.distanceTo(cam.position), rad = ((s.alto * 0.62) / lejos / Math.tan((cam.fov * Math.PI) / 360)) * ((al - pie) / 2) + 6 + holgura;
       v3.copy(c).project(cam);
@@ -1415,7 +1421,7 @@ export async function montar(lienzo, op) {
     /** (520) Lleva el letrero del prado a donde diga `op.poste`, si cambió. */
     plantaPoste,
     /** Dónde está la cabeza del osito que acaba de saludar. */
-    cabezaDe: (nombre) => { if (gru.dentro) return gru.tocado && enPantalla(v4.copy(gru.tocado)); if (nombre === 'El gato escondido') return vis.oculto.cabeza ? enPantalla(v4.copy(vis.oculto.cabeza), 0, 1.1) : undefined; if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; if (nombre.startsWith('casa:')) { const q = gente.donde(nombre); return q && enPantalla(v4.set(q[0], q[1] + 1.3, q[2])); } const s = osos.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
+    cabezaDe: (nombre) => { if (gru.dentro) return gru.tocado && enPantalla(v4.copy(gru.tocado)); if (nombre === 'El gato escondido') return vis.oculto.cabeza ? enPantalla(v4.copy(vis.oculto.cabeza), 0, 1.1) : undefined; if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; if (nombre.startsWith('casa:')) { const q = gente.donde(nombre); return q && enPantalla(v4.set(q[0], q[1] + 1.3, q[2])); } const s = osos.todos.find((o) => o.nombre === nombre) ?? vec.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
     /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */
     sube(a, ms = 0) {
       if (ms > 0 && !reposo.matches) sube = { de: altitud, a, t: 0, dura: ms / 1000 };

@@ -35,7 +35,7 @@ export const pisoDe = (c) => altura(c.x, c.z) + 0.05;
 /** La calle nueva, de piedras: de la plaza a las filas de atrás, por delante de todas las puertas, y del cuartel a la calle. */
 export const CALLE = [
   [[-62.4, 97.6], [-62.3, 90], [-63.4, 80], [-63.9, 71], [-63.7, 64.6], [-64.4, 60.6]],
-  [[-64.4, 60.6], [-72, 61.8], [-79, 63.2], [-82.8, 66.8], [-83.6, 73], [-83.6, 80.6], [-85.6, 87.6], [-86.2, 97.2]],
+  [[-64.4, 60.6], [-72, 61.8], [-79, 63.2], [-82.8, 66.8], [-83.6, 73], [-83.6, 80.6], [-86.1, 87.4], [-86.2, 97.2]],
   [[-64.4, 60.6], [-57, 59.4], [-49, 59.9], [-41, 58.9], [-33, 60], [-25.4, 61.4], [-20.4, 61.6]],
 ];
 /** El camino de la fila de arriba y el de la última casa: llegan con ellas. */
