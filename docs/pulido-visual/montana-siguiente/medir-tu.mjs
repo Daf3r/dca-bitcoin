@@ -5,6 +5,7 @@ import { monta, pendientes } from './monta.mjs';
 /** A pie hasta 30 grados; de ahí a 45, gradas; más, escalera o cuerda. */
 const cuesta = (v) => { const l = pendientes(v), p = (f) => ((100 * l.filter(([, g]) => f(g)).length) / l.length).toFixed(0), m = l.reduce((a, q) => (q[1] > a[1] ? q : a)); return `pendiente: ${p((g) => g <= 30)} % a pie, ${p((g) => g > 30 && g <= 45)} % gradas, ${p((g) => g > 45)} % más de 45°; lo más empinado, ${m[1].toFixed(0)}° en el ${((100 * m[0]) / v.largos.at(-1)).toFixed(0)} %`; };
 
+globalThis.MIDIENDO = true; // el rastrillo sube cuando llega «Tú»: aquí no cuenta
 for (const k of process.argv.slice(2)) {
   const v = await monta(k), { T } = v, mallas = [new T.Mesh(v.mallaTerreno(), new T.MeshBasicMaterial({ side: T.DoubleSide }))];
   const mete = (o) => o?.traverse?.((q) => { if (q.isMesh && !q.isInstancedMesh && !q.material.transparent) { q.updateWorldMatrix(true, false); const m = new T.Mesh(q.geometry, mallas[0].material); m.applyMatrix4(q.matrixWorld); m.updateMatrixWorld(); mallas.push(m); } });

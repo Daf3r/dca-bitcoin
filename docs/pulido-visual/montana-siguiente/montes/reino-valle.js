@@ -8,20 +8,20 @@ export function sillar(m, w, h, d, c, o = {}) {
     g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); SILLARES.set(k, g); }
   return m.pon(g, c, o);
 }
-/** El pendón del reino: una tela añil con su filo y su rombo dorado, la insignia que ya lleva «Tú» en la gorra. */
+/** El pendón del reino: una tela añil lisa, con su filo y una franja dorada. El único símbolo del lugar es la bandera. */
 export function pendon(m, x, y, z, w = 0.6, h = 1.5, ry = 0) {
   const f = (a, b, p) => new T.Shape([[-a / 2, 0], [a / 2, 0], [a / 2, -b], [0, -b + p], [-a / 2, -b]].map((q) => new T.Vector2(...q)));
   m.en({ x, y, z, ry }, () => {
     m.cil(0.035, 0.035, w + 0.24, '#8a5a34', { rz: Math.PI / 2, n: 6 }).esfera(0.07, ORO_R, { x: w / 2 + 0.14, n: 7 }).esfera(0.07, ORO_R, { x: -w / 2 - 0.14, n: 7 });
     m.placa(f(w, h, w * 0.32), 0.03, ORO_R, { z: -0.015, bisel: 0.001 }).placa(f(w * 0.84, h - w * 0.12, w * 0.3), 0.03, '#2c4796', { z: 0.012, bisel: 0.001 });
-    m.pon(new T.CircleGeometry(w * 0.24, 4), ORO_R, { y: -h * 0.42, z: 0.05, sy: 1.25 });
+    m.caja(w * 0.13, h * 0.62, 0.02, ORO_R, { y: -h * 0.36, z: 0.05 });
   });
 }
 /** Una fila de banderines entre dos puntos: triángulos añil, crema y vino. */
 export function banderola(m, a, b, cae, n) { for (let i = 1; i < n; i++) { const t = i / n, q = [0, 1, 2].map((k) => mezcla(a[k], b[k], t)); m.pon(new T.CircleGeometry(0.2, 3).rotateZ(-Math.PI / 2), ['#2c4796', '#f3e6c8', '#8a2f45', ORO_R][i % 4], { x: q[0], y: q[1] - cae * 4 * t * (1 - t) - 0.14, z: q[2] + 0.02, sy: 1.5, ry: -Math.atan2(b[2] - a[2], b[0] - a[0]) }); } }
 /** Un mojón de piedra con su punta añil y su luz: marcan dónde empieza el camino del reino. */
 export function mojon(m, v, hal, x, z, alto = 2.5) {
-  const y = altura(x, z) - 0.1; m.en({ x, y, z }, () => { m.bloque(0.95, 0.4, 0.95, RP[1], { y: 0.2, r: 0.06 }).bloque(0.72, alto, 0.72, RP[0], { y: alto / 2 + 0.3, r: 0.06 }).bloque(0.95, 0.2, 0.95, RP[2], { y: alto + 0.36, r: 0.05 }).pon(new T.ConeGeometry(0.62, 0.95, 4, 1).rotateY(Math.PI / 4), ANILES[1], { y: alto + 0.94 }).esfera(0.1, ORO_R, { y: alto + 1.46, n: 8 }).pon(new T.CircleGeometry(0.17, 4), ORO_R, { y: 1.1, z: 0.37, sy: 1.25 }); });
+  const y = altura(x, z) - 0.1; m.en({ x, y, z }, () => { m.bloque(0.95, 0.4, 0.95, RP[1], { y: 0.2, r: 0.06 }).bloque(0.72, alto, 0.72, RP[0], { y: alto / 2 + 0.3, r: 0.06 }).bloque(0.95, 0.2, 0.95, RP[2], { y: alto + 0.36, r: 0.05 }).pon(new T.ConeGeometry(0.62, 0.95, 4, 1).rotateY(Math.PI / 4), ANILES[1], { y: alto + 0.94 }).esfera(0.1, ORO_R, { y: alto + 1.46, n: 8 }); });
   v.caja(0.34, 0.5, 0.06, '#fff0c4', { x, y: y + alto - 0.2, z: z + 0.36 }); hal.push([x, y + alto - 0.2, z + 0.5, 2]);
 }
 /*VESTIDO*/

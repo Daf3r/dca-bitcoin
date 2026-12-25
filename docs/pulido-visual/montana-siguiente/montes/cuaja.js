@@ -55,7 +55,7 @@ function conRepisa(f, { medio = 1.75, alto = 5, grueso = 2.1, quieta = null } = 
 /** Una malla con sus datos por punto. `dato(x, y, z, i)` da cuatro números; `echa`, piezas de `Modelo` que van en la misma malla: [geometría, dato]. */
 function mallaCon({ P, N, I }, dato, material, echa = []) {
   const D = [], C = new Array(P.length).fill(1); for (let i = 0; i < P.length; i += 3) D.push(...dato(P[i], P[i + 1], P[i + 2], N[i], N[i + 1], N[i + 2]));
-  for (const [g, d] of echa) { const b = P.length / 3, A = g.attributes; for (let i = 0; i < A.position.count; i++) { const x = A.position.getX(i), y = A.position.getY(i), z = A.position.getZ(i); P.push(x, y, z); N.push(A.normal.getX(i), A.normal.getY(i), A.normal.getZ(i)); C.push(A.color.getX(i), A.color.getY(i), A.color.getZ(i)); D.push(...(typeof d === 'function' ? d(x, y, z) : d)); } for (const i of g.index.array) I.push(b + i); }
+  for (const [g, d] of echa) { const b = P.length / 3, A = g.attributes; for (let i = 0; i < A.position.count; i++) { const x = A.position.getX(i), y = A.position.getY(i), z = A.position.getZ(i); P.push(x, y, z); N.push(A.normal.getX(i), A.normal.getY(i), A.normal.getZ(i)); C.push(A.color.getX(i), A.color.getY(i), A.color.getZ(i)); D.push(...(typeof d === 'function' ? d(x, y, z, A.hueso?.getX(i) ?? 0) : d)); } for (const i of g.index.array) I.push(b + i); }
   const g = new T.BufferGeometry(); for (const [k, q, n] of [['position', P, 3], ['normal', N, 3], ['color', C, 3], ['dato', D, 4]]) g.setAttribute(k, new T.Float32BufferAttribute(q, n)); g.setIndex(I);
   const o = new T.Mesh(g, material); o.castShadow = o.receiveShadow = true; return o;
 }
@@ -85,12 +85,12 @@ function pinito(m, x, y, z, s, az, nieve = 0) {
 /** La roca de caras grandes: `P`, el punto; `fn`, la cara de verdad. Da el color de la piedra. */
 const PENASCO = `/*LASCAS*/
 vec3 penasco(vec3 P, vec3 fn, vec3 hondo, vec3 medio, vec3 claro){
-  vec2 tg = normalize(vec2(-fn.z, fn.x) + 1e-4); float uu = dot(P.xz, tg), ca = floor(fn.x*2.6)*7.3 + floor(fn.z*2.1)*3.1, rota = smoothstep(.50, .64, ruido(P.xy*vec2(.10, .13) + 5.));
+  float an = floor(atan(fn.x, fn.z)*1.6 + .5)/1.6; vec2 tg = vec2(cos(an), -sin(an)); float uu = dot(P.xz, tg), ca = floor(an*3.2)*7.3 + floor(fn.y*1.4)*3.1, rota = smoothstep(.50, .64, ruido(P.xy*vec2(.10, .13) + 5.));
   vec3 g3 = lascas(vec2(uu*.19 + ca, P.y*.11 + ca)), g4 = lascas(vec2(uu*.66 - ca, P.y*.36 + 3.*ca));
   vec3 c = mix(hondo, medio, .35 + .65*g3.y); c = mix(c, mix(hondo, claro, g4.y), .18 + .40*rota);
   c *= .80 + .20*smoothstep(.0, .06, g3.z); c *= 1. - rota*.16*smoothstep(.09, .0, g4.z);
   return c*mix(vec3(.60,.66,.86), vec3(1.26,1.18,1.06), smoothstep(-.35, .8, fn.x*.62 + fn.z*.38 + fn.y*.2 + (azar1(vec2(ca, 3.)) - .5)*.25)); }`;
-const BULTO = `vec3 bulto(vec3 P, vec3 fn){ vec2 tg = normalize(vec2(-fn.z, fn.x) + 1e-4); float uu = dot(P.xz, tg), ca = floor(fn.x*2.6)*7.3 + floor(fn.z*2.1)*3.1; vec3 a = lascas(vec2(uu*.19 + ca, P.y*.11 + ca)), b = lascas(vec2(uu*.66 - ca, P.y*.36 + 3.*ca)); return vec3(tg.x, 0., tg.y)*((a.x - .5)*.9 + (b.x - .5)*.4) + vec3(0., (a.y - .5)*.6 + (b.y - .5)*.3, 0.); }`;
+const BULTO = `vec3 bulto(vec3 P, vec3 fn){ float an = floor(atan(fn.x, fn.z)*1.6 + .5)/1.6; vec2 tg = vec2(cos(an), -sin(an)); float uu = dot(P.xz, tg), ca = floor(an*3.2)*7.3 + floor(fn.y*1.4)*3.1; vec3 a = lascas(vec2(uu*.19 + ca, P.y*.11 + ca)), b = lascas(vec2(uu*.66 - ca, P.y*.36 + 3.*ca)); return vec3(tg.x, 0., tg.y)*((a.x - .5)*.9 + (b.x - .5)*.4) + vec3(0., (a.y - .5)*.6 + (b.y - .5)*.3, 0.); }`;
 /** El principio de todos los cuerpos: el punto, la cara de verdad y los ruidos. */
 const CARA_VIVA = `vec3 P = vMundo, fn = normalize(cross(dFdx(vMundo), dFdy(vMundo))); if (dot(fn, cameraPosition - vMundo) < 0.) fn = -fn; float hn = ruido(P.xz*.31 + P.y*.17), hf = ruido(P.xz*1.3 + P.y*.9);
   vec3 pasto = mix(vec3(.085,.250,.050), vec3(.270,.470,.090), ruido(P.xz*1.1)*.55 + ruido(P.zx*3.3)*.45);`;

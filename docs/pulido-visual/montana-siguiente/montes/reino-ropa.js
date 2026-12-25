@@ -15,11 +15,10 @@ function gorroDePico(m, copa, ala_, pluma) {
     g.computeVertexNormals(); m.pon(g, ala_, { sz: 0.93 }); plumaR(m, 25, 7, 3, pluma, -0.42);
   });
 }
-/** La sobrevesta: dos mitades de tela, delante y detrás, con su filo y el rombo dorado. */
-function sobrevesta(m, a, b, { bajo = 15, rombo = true } = {}) {
+/** La sobrevesta: dos mitades de tela, delante y detrás, con su filo dorado. */
+function sobrevesta(m, a, b, { bajo = 15 } = {}) {
   for (const g of [0, Math.PI]) for (const [d, h, c] of [[-0.72, 0, a], [0, 0.72, b]]) pano(m, g + d, g + h, () => 48.4, () => bajo, 1.3, g ? (c === a ? b : a) : c, 12, 9);
   for (const g of [0, Math.PI]) { for (const s of [-1, 1]) m.tubo(Array.from({ length: 9 }, (_, i) => enRopa(g + s * 0.72, mezcla(bajo, 48, i / 8), 1.4)), 0.7, ORO, { n: 6, tramos: 18 }); m.tubo(Array.from({ length: 17 }, (_, i) => enRopa(g + mezcla(-0.72, 0.72, i / 16), bajo, 1.4)), 0.7, ORO, { n: 6, tramos: 26 }); }
-  if (rombo) m.sin(() => m.pon(new T.CircleGeometry(4.6, 4), ORO, { y: 35, z: enTorso(2)(0, 35) + 1.2, sy: 1.25 }));
 }
 /** El cuello de puntas, con un cascabel en cada una. */
 function cuelloDePuntas(m, a, b, n = 10) { m.torno([[13, 45.6], [19.6, 45.2], [19.4, 48], [12, 52]], a, { sz: 0.95, n: 28 }); for (let i = 0; i < n; i++) { const g = ((i + 0.5) / n) * 2 * Math.PI, w = Math.PI / n; pano(m, g - w, g + w, () => 47.4, (q) => 47 - 9.5 * (1 - Math.abs(q - g) / w), 2.2, i % 2 ? b : a, 6, 3); const p = enRopa(g, 37.4, 3); m.esfera(1.7, ORO, { x: p[0], y: p[1], z: p[2], n: 9 }); } }
