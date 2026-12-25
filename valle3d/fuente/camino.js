@@ -39,18 +39,31 @@ export function barrido(c, perfil, de = 0, a = c.length - 1, puntas = true) {
   return g;
 }
 
+/** (622) Bajo la torre de la cumbre el camino sube casi de canto: visto de cerca en la maqueta parecía una cinta doblada. Ahí, y solo sobre la mesa (`uMesa`),
+ * se ensancha un poco; desde la portada queda como siempre. Guarda en cada punto lo que se corre. */
+function ensancha(g) {
+  const p = g.attributes.position, s = g.attributes.uv, n = p.count / camino.length, a = new Float32Array(p.count * 3), u = new T.Vector3();
+  camino.forEach((q, i) => {
+    const mas = 0.5 * paso(40.5, 45, q.p.y) * paso(50, 46.8, q.p.y);
+    if (mas) for (let j = 0; j < n; j++) u.set(q.w.x, q.k, q.w.z).normalize().multiplyScalar(s.getX(i * n + j) * mas).toArray(a, (i * n + j) * 3);
+  });
+  g.setAttribute('mesa', new T.BufferAttribute(a, 3));
+  return g;
+}
+const EN_MESA = { cabezaV: 'attribute vec3 mesa; uniform float uMesa;', vertice: 'transformed += mesa*uMesa;' };
+
 // La cama lleva una fila en el centro, como la brasa: con las mismas aristas, en las curvas torcidas ninguna asoma por encima de la otra.
 export function caminoEncendido() {
   const G = new T.Group(), cama = barrido(camino, [[-1.2, -0.7], [-1.16, 0.06], [-1.02, 0.17], [-0.74, 0.17], [-0.7, 0.1], [0, 0.1], [0.7, 0.1], [0.74, 0.17], [1.02, 0.17], [1.16, 0.06], [1.2, -0.7]]);
   const col = new Float32Array(cama.attributes.position.count * 3), a = new T.Color('#33485b'), b = new T.Color('#5d7284'), s = cama.attributes.uv;
   for (let i = 0; i < s.count; i++) (Math.abs(s.getX(i)) > 0.72 && Math.abs(s.getX(i)) < 1.1 ? b : a).toArray(col, i * 3);
   cama.setAttribute('color', new T.BufferAttribute(col, 3));
-  const m = new T.Mesh(cama, mate({ side: T.DoubleSide }));
+  const m = new T.Mesh(ensancha(cama), mate({ side: T.DoubleSide }, EN_MESA));
   m.receiveShadow = true;
   G.add(m);
   // Lo recorrido: luz de brasa con el centro claro y un pulso que sube despacio. Lo que falta: piedra con su raya.
   const luz = new T.ShaderMaterial({
-    uniforms: { ...U }, vertexShader: 'varying vec2 vS; varying vec3 vMundo; void main(){ vS = uv; vMundo = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    uniforms: { ...U }, vertexShader: 'attribute vec3 mesa; uniform float uMesa; varying vec2 vS; varying vec3 vMundo; void main(){ vS = uv; vMundo = position + mesa*uMesa; gl_Position = projectionMatrix*modelViewMatrix*vec4(vMundo,1.); }',
     fragmentShader: `varying vec2 vS; varying vec3 vMundo; uniform float uTu; ${NIEBLA} void main(){ if (vS.y > uTu + .35 - vS.x*vS.x*.7) discard; float s = abs(vS.x)/.68; vec3 c = mix(vec3(1.,.66,.20), vec3(1.,.30,.035), smoothstep(.12, 1., s)); c = mix(c, vec3(1.,.86,.52), smoothstep(.34, .02, s)*.8);
       float p = fract(vS.y*.011 - uTiempo*.045); c += vec3(.55,.34,.12)*exp(-pow((p - .5)*13., 2.))*(1. - s*.7);
       c *= mix(.98, 1.12, uFaroles); gl_FragColor = vec4(conNiebla(c, vMundo), 1.);
@@ -58,12 +71,12 @@ export function caminoEncendido() {
       #include <colorspace_fragment>
       }`,
   });
-  G.add(new T.Mesh(barrido(camino, [[-0.68, 0.13], [0, 0.17], [0.68, 0.13]], 0), luz));
-  const falta = barrido(camino, [[-0.09, 0.14], [0.09, 0.14]]), p = falta.attributes.uv, ix = [], viejo = falta.index.array;
+  G.add(new T.Mesh(ensancha(barrido(camino, [[-0.68, 0.13], [0, 0.17], [0.68, 0.13]], 0)), luz));
+  const falta = ensancha(barrido(camino, [[-0.09, 0.14], [0.09, 0.14]])), p = falta.attributes.uv, ix = [], viejo = falta.index.array;
   for (let i = 0; i < viejo.length; i += 6) if (p.getY(viejo[i]) % 2.4 < 1.5) ix.push(...viejo.slice(i, i + 6));
   falta.setIndex(ix);
   falta.setAttribute('color', new T.BufferAttribute(new Float32Array(p.count * 3).fill(0.82), 3));
-  G.add(new T.Mesh(falta, mate({}, { cabezaV: 'varying float vPaso;', vertice: 'vPaso = uv.y;', cabeza: 'varying float vPaso; uniform float uTu;', color: 'if (vPaso < uTu + 2.6) discard;' })));
+  G.add(new T.Mesh(falta, mate({}, { cabezaV: `${EN_MESA.cabezaV} varying float vPaso;`, vertice: `${EN_MESA.vertice} vPaso = uv.y;`, cabeza: 'varying float vPaso; uniform float uTu;', color: 'if (vPaso < uTu + 2.6) discard;' })));
   return G;
 }
 

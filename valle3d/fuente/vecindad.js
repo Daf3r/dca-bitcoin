@@ -253,7 +253,7 @@ export function vecindad({ alCambiar } = {}) {
   const G = new T.Group(), todos = [], S = sombras(11), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0);
   for (let i = 0; i < 11; i++) S.setMatrixAt(i, NADA);
   const J = juntos(G, 0.0355);
-  let estan = [], nuevo = '', plan = null, clave = '', antes = -99, fiesta = false, sigue = null, deHora = -1;
+  let estan = [], nuevo = '', plan = null, clave = '', antes = -99, fiesta = false, sigue = null, deHora = -1, seg = 0;
   const nace = (quien) => {
     const e = PORTE[quien], s = oso(quien, { alto: 3.55, fase: todos.length * 1.61 + 0.7 });
     s.obj.scale.set(0.0355 * e[0], 0.0355 * e[1], 0.0355 * e[2]);
@@ -318,6 +318,7 @@ export function vecindad({ alCambiar } = {}) {
     asoma: (fecha, h) => (nuevo ? (h >= 8 && h < 20 ? nuevo : '') : estan.length && [9, 11, 14, 16].includes(h) ? estan[floor(azar(fecha, 'asoma') * estan.length)] : ''),
     /** @param {number} t el reloj de la escena @param {{ s: number, fecha: string, cabe: boolean, llueve: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3, obra?: '' | 'espera' | 'sube' }} op `s`, los segundos del día; `cabe`, si en la plaza hay sitio; `obra`, cómo va la casa que sube (barrio.js) */
     mueve(t, { s, fecha, cabe, llueve, deUna, mira, quieto: calma, ojo, obra = '' }) {
+      seg = s;
       if (!estan.length) { if (G.visible) G.visible = false; return; }
       G.visible = true;
       for (const o of todos) if (o.estrena) {
@@ -390,6 +391,9 @@ export function vecindad({ alCambiar } = {}) {
     },
     /** La cabeza de alguien, para tocarla o rotularla. */
     cabeza: (s, k = 0.72) => new T.Vector3().copy(s.obj.position).setY(s.obj.position.y + s.alto * k),
+    /** Dónde va a estar parado cada quien en el próximo minuto, para que la franja de una pestaña lo saque entero (encaja.js): [x, y, z, alto, cuánto importa, quién]. */
+    paradas: () => (plan ? todos.filter((o) => o.obj.visible && plan[o.quien]) : []).flatMap((o) => plan[o.quien].filter((q) => !q.P && !q.fila && q.s !== VIDA[o.quien].casa && q.t0 < seg + 60 && q.t1 > seg)
+      .map((q) => [q.s.x, suelo(q.s.x, q.s.z) + 0.02, q.s.z, o.alto, q.plaza ? 3 : 0.6, `${o.quien} ${q.s.x}`])),
     /** Quién anda ahora en la plaza, ya parado en su sitio. */
     get asomado() { return todos.find((o) => o.obj.visible && o.enPlaza)?.nombre ?? ''; },
     /** Para las pruebas: dónde está cada quien. */

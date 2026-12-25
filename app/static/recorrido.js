@@ -2,12 +2,14 @@
 // ahí. Se pide al tocar el pueblo (puertas.js) y solo existe con el valle en 3D encendido. Lo que ocurre lo decide el valle de siempre.
 import { R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from './lib.js';
+import { paseosDelRecorrido } from './paseos.js';
 import { quienEsQuien } from './ositos-familia.js';
 import { cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, GEMINIDAS } from './dia-3d.js';
 import { cartelConCine } from './cine-del-valle.js';
 import { aLaCasa, alCofre, etapasPasadas, mudar } from './paisaje-3d.js';
 import { cartelDeArriba } from './arriba-3d.js';
 import { cartelDeLaCueva } from './cueva-3d.js';
+import { maquetaDelRecorrido } from './maqueta-3d.js';
 import { cartelDePlaya } from './playa-3d.js';
 import { pescaDelRecorrido } from './pesca-juego.js';
 import { rockolaDelRecorrido } from './rockola-hoja.js';
@@ -24,6 +26,7 @@ const I = {
   milpa: '<path d="M12 21V5m0 4.5C8.6 9.5 7 7.4 7 4.5c3 0 5 1.6 5 5Zm0 5c3.4 0 5-2.1 5-5-3 0-5 1.6-5 5Zm0 5c-3.4 0-5-2.1-5-5 3 0 5 1.6 5 5ZM12 5c-1-.8-1-2.2 0-3 1 .8 1 2.2 0 3Z"/>',
   escuela: '<path d="M4 20V11l8-5 8 5v9ZM12 6V2.5l4 1.3-4 1.4M10 20v-5h4v5M7.2 13.5h.01M16.8 13.5h.01M12 10.4h.01"/>',
   tren: '<rect x="5" y="4" width="14" height="12.5" rx="3"/><path d="M5 10.5h14M8.6 13.6h.01M15.4 13.6h.01M8 20l1.6-3.5M16 20l-1.6-3.5"/>',
+  maqueta: '<path d="m3 13.5 9-4 9 4-9 4zM3 13.5V17l9 4 9-4v-3.5M12 17.5V21M8.4 11.1 12 4l3.4 7"/>',
   gira: '<path d="M20 11a8 8 0 0 0-14.3-3.6L3.5 9.6M3.5 4.6v5h5M4 13a8 8 0 0 0 14.3 3.6l2.2-2.2m0 5v-5h-5"/>',
 };
 const dibujo = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${I[k]}</svg>`;
@@ -52,6 +55,7 @@ const LUGARES = [
   ['playa', 'Playa', () => cartelDePlaya(valle.momento)],
   ['tren', 'Tren', () => ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.']],
   ['gira', 'Girar', () => ['Mira por donde quieras', matchMedia('(pointer: coarse)').matches ? 'Arrastra para girar y pellizca para acercarte.' : 'Arrastra para girar y usa la rueda para acercarte.']],
+  ['maqueta', 'Maqueta', () => mesa.cartel()],
 ];
 
 /** (553) Sentado en la cumbre: no tiene botón en la barra, se llega desde el cartel de la cumbre o tocándola. @type {typeof LUGARES[number]} */
@@ -83,15 +87,22 @@ function cuenta() {
   if (!valle || !lugar) return;
   // (606) Mientras se pesca, el cartel es suyo y no se rehace.
   if (pesca.activa) { if (dicho !== 'pesca') { dicho = 'pesca'; cartel.replaceChildren(pesca.hoja); } return; }
-  const plaza = lugar[0] === 'plaza', [titulo, linea] = lugar[2](), pescar = lugar[0] === 'laguna' ? pesca.boton() : null;
-  const cartas = plaza ? cofreDeLaPlaza() : '', ellos = plaza && !rocola.suena ? quienEsQuien(S.ositos) : '', clave = lugar[0] + titulo + linea + cartas + ellos + rocola.clave + Boolean(pescar);
+  const plaza = lugar[0] === 'plaza', [titulo, linea] = paseos.va ? paseos.cartel() : lugar[2](), pescar = lugar[0] === 'laguna' ? pesca.boton() : null;
+  const cartas = plaza ? cofreDeLaPlaza() : '', ellos = plaza && !paseos.va && !rocola.suena ? quienEsQuien(S.ositos) : '', clave = lugar[0] + titulo + linea + cartas + ellos + rocola.clave + Boolean(pescar) + paseos.va + paseos.clave(lugar[0]);
   if (dicho === clave) return; // el mismo texto puede salir en la plaza y en la escuela
   dicho = clave;
   if (rocola.abierta) { cartel.replaceChildren(rocola.hoja()); return; }
   const texto = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
+  const conFoco = /** @type {HTMLElement | null} */ (document.activeElement)?.dataset.paseo;
   h.textContent = titulo;
   p.textContent = linea;
   texto.append(h, p, ...(ellos ? [Object.assign(document.createElement('p'), { className: 'rv-ellos', textContent: ellos })] : []));
+  if (paseos.va) {
+    texto.append(paseos.regreso());
+    cartel.replaceChildren(texto);
+    if (conFoco) /** @type {HTMLElement} */ (texto.lastElementChild).focus({ preventScroll: true });
+    return;
+  }
   if (lugar[0] === 'plaza') {
     const abre = (/** @type {string} */ que, /** @type {() => void} */ fn) => {
       const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: que });
@@ -103,7 +114,7 @@ function cuenta() {
     if (valle.momento === 'cuentos') puertas.append(abre('Leer el cuento', () => { import('./cuentos-del-valle.js').then((m) => m.abrirCuento()).catch(() => {}); }));
     puertas.append(...rocola.botones());
     // Mientras suena una canción, el pie es de la rockola.
-    if (!rocola.suena) puertas.append(abre('Entrar a las casas', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); }));
+    if (!rocola.suena) puertas.append(...paseos.botones('plaza'), abre('Entrar a las casas', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); }));
     if (cartas && !rocola.suena) {
       const q = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: cartas });
       q.addEventListener('click', () => { calla(); alCofre(); });
@@ -123,7 +134,12 @@ function cuenta() {
     b.addEventListener('click', () => ir(a ? 'cumbre' : 'arriba'));
     texto.append(b);
   }
-  if (pescar) { const pie = document.createElement('div'); pie.className = 'rv-pie'; pie.append(pescar); texto.append(pie); }
+  if (lugar[0] !== 'plaza') {
+    const pie = document.createElement('div'), van = [...(pescar ? [pescar] : []), ...paseos.botones(lugar[0])];
+    pie.className = 'rv-pie';
+    pie.append(...van);
+    if (van.length) texto.append(pie);
+  }
   // De letrero en letrero, sendero abajo; pasado el último, se vuelve a donde va «Tú».
   const n = lugar[0] === 'tu' ? pasadas().length : 0, tenia = /** @type {HTMLElement | null} */ (document.activeElement)?.dataset.paso;
   if (n) {
@@ -146,16 +162,21 @@ function ir(k, letrero = -1) {
   if (!valle) return;
   rocola.cierra();
   pesca.para(true);
+  paseos.para();
+  if (k !== 'maqueta') mesa.para();
   aviso = letrero;
   if (aviso >= 0) valle.veLetrero(aviso, 1.3);
-  else if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, 1.7);
+  else if (k === 'maqueta') mesa.entra(ventana.dataset.lugar); else if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, 1.7);
+  marca(k);
+  cuenta();
+}
+function marca(k) {
   ventana.dataset.lugar = k;
   const suyo = k === 'arriba' ? 'cumbre' : k;
   for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.lugar === suyo));
   // En el teléfono la barra se desliza: el elegido, al centro.
   const b = botones.find((q) => q.dataset.lugar === suyo);
   barra.scrollTo({ left: b.offsetLeft - (barra.clientWidth - b.offsetWidth) / 2, behavior: reducido() ? 'instant' : 'smooth' });
-  cuenta();
 }
 for (const b of botones) b.addEventListener('click', () => ir(b.dataset.lugar));
 barra.addEventListener('keydown', (e) => {
@@ -185,7 +206,7 @@ const mini = /** @type {HTMLButtonElement} */ (ventana.querySelector('.rv-mini')
 mini.hidden = !hayVentanita();
 mini.addEventListener('click', async () => {
   const lugar = ventana.dataset.lugar; // desde un letrero, la ventanita se queda con «Tú»
-  try { if (await abrirVentanita(lugar === 'gira' ? 'plaza' : lugar, cerrado)) return; } catch { /* el navegador no la abrió */ }
+  try { if (await abrirVentanita(lugar === 'gira' || lugar === 'maqueta' ? 'plaza' : lugar, cerrado)) return; } catch { /* el navegador no la abrió */ }
   mini.hidden = true;
 });
 // (465) El mismo altavoz del Modo ambiental: apagado hasta que se toca, y otra vez al salir o al dejar la página.
@@ -193,7 +214,9 @@ const altavoz = /** @type {HTMLButtonElement} */ (ventana.querySelector('.rv-son
 // (601) La rockola: suena por el mismo altavoz, y calla con él.
 const rocola = rockolaDelRecorrido({ valle: () => valle, sonido, altavoz: (si) => altavoz.setAttribute('aria-pressed', String(si)), pinta: () => { dicho = ''; cuenta(); } });
 const pesca = pescaDelRecorrido({ ventana, valle: () => valle, sonido, pinta: () => { dicho = ''; cuenta(); } }); // (606)
-document.addEventListener('libro:rockola', () => { if (ventana.open) rocola.abre(); });
+const paseos = paseosDelRecorrido({ valle: () => valle, pinta: () => { dicho = ''; cuenta(); }, vuelve: (k) => ir(k) }); // (560)
+const mesa = maquetaDelRecorrido({ ventana, valle: () => valle, vuelve: (k) => ir(k) }); // (622)
+document.addEventListener('libro:rockola', () => { if (ventana.open && !paseos.va) rocola.abre(); });
 function calla() {
   rocola.para();
   sonido.parar();
@@ -211,6 +234,8 @@ ventana.querySelector('.rv-cerrar').addEventListener('click', () => ventana.clos
 ventana.addEventListener('close', () => {
   clearInterval(reloj);
   pesca.para(true);
+  paseos.para();
+  mesa.para();
   calla();
   document.documentElement.removeAttribute('data-recorre');
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -220,19 +245,31 @@ ventana.addEventListener('close', () => {
 let reloj = 0;
 new ResizeObserver(() => valle?.mide()).observe(ventana);
 
-export function recorrer(lugar = 'plaza') {
-  if (ventana.open) { ir(lugar); return; }
+/** @param {string} [lugar] @param {string} [paseo] si además se empieza un paseo de ese lugar (paseos.js) */
+export function recorrer(lugar = 'plaza', paseo = '') {
+  if (ventana.open) {
+    if (!paseo) { if (!paseos.va) ir(lugar); return; }
+    if (!valle || pesca.activa || paseos.va === paseo) return;
+    rocola.cierra();
+    mesa.para(); // desde la maqueta también se sube
+    aviso = -1;
+    marca(lugar);
+    paseos.empieza(paseo);
+    return;
+  }
   const raiz = document.documentElement;
+  if (raiz.hasAttribute('data-recorre')) return; // ya se está abriendo: cuenta el primer toque
   botones.find((b) => b.dataset.lugar === 'tu').lastElementChild.textContent = vozLibro() ? 'Sendero' : 'Tú';
   // Primero se retiran las cifras y los botones; después la escena pasa a ocuparlo todo.
   raiz.setAttribute('data-recorre', '');
   setTimeout(() => {
     dicho = '';
     ventana.showModal();
-    valle = mudar({ marco: ventana, pie: () => (pesca.activa ? pesca.alto : barra.offsetHeight) + 26, alApagar: () => ventana.close() });
+    valle = mudar({ marco: ventana, pie: () => (pesca.activa ? pesca.alto : mesa.alto || barra.offsetHeight) + 26, margen: () => mesa.margen(), alApagar: () => ventana.close() });
     if (!valle) { ventana.close(); return; }
     ir(lugar);
     botones.find((b) => b.getAttribute('aria-pressed') === 'true')?.focus({ preventScroll: true });
+    if (paseo) paseos.empieza(paseo);
     reloj = window.setInterval(cuenta, 2000);
   }, reducido() ? 0 : 260);
 }

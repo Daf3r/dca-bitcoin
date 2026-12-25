@@ -25,7 +25,7 @@ export function pino(n = 9) {
   for (let i = 0; i < 4; i++) {
     const t = i / 3, r = mezcla(1.0, 0.42, t), h = mezcla(1.25, 1.0, t), y = 0.55 + i * 0.72, g = new T.ConeGeometry(r, h, n, 1, true).translate(0, h / 2, 0), p = g.attributes.position;
     for (let k = 0; k < p.count; k++) if (p.getY(k) < 0.01) {
-      const j = k % (n + 1), s = j % 2 ? 0.86 : 1.08;
+      const j = (k % (n + 1)) % n, s = j % 2 ? 0.86 : 1.08; // el último es el primero: si no, quedaba una rendija de arriba abajo (621)
       p.setXYZ(k, p.getX(k) * s, j % 2 ? 0.12 : -0.05, p.getZ(k) * s);
     }
     g.computeVertexNormals();
@@ -83,7 +83,7 @@ function petalos(n, radio) {
 export const FLOR = [-15.4, 95.6];
 /** Los colores de cada floración. */
 const FLORES = { maquilishuat: ['#ff93c4', '#ffb0d6', '#ff7fb6'], fuego: ['#ff5a30', '#ff7a35', '#f0452a'] };
-function mata(sola) {
+export function mata(sola) {
   const m = new Modelo();
   follaje(m, 0, 0.3, 0, 0.62, ['#93a493', '#ffffff'], 1, true);
   follaje(m, 0.5, 0.2, 0.12, 0.44, ['#93a493', '#f4f4f0'], 2, true);
@@ -134,7 +134,7 @@ function junco() {
 
 const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S = new T.Vector3(), C = new T.Color();
 /** `lista`: [x, y, z, escala, color, alto]. */
-function siembra(geo, mat, lista, { sombra = true, capa = 0, ladeo = 0.05 } = {}) {
+export function siembra(geo, mat, lista, { sombra = true, capa = 0, ladeo = 0.05 } = {}) {
   // Con los vértices iguales juntos, la gráfica calcula cada uno una vez: una mata de pasto, 80 en vez de 144. (490)
   const az = semilla(lista.length + 3), im = new T.InstancedMesh(mergeVertices(geo), mat, lista.length);
   lista.forEach(([x, y, z, s, c, alto = 1], i) => {

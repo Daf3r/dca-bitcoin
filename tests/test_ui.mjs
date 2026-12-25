@@ -1581,8 +1581,13 @@ try {
       await editarFila(p, p.locator('#lista .fila').first());
       await p.waitForTimeout(400);
       await p.click('#h-borrar');
+      // La fila dura 0.3 s: se mira desde antes del toque, porque en un equipo lento ya se fue cuando el toque regresa.
+      await p.evaluate(() => {
+        const mira = new MutationObserver(() => { if (document.querySelector('#lista li.sale')) { /** @type {any} */ (window).seFue = true; mira.disconnect(); } });
+        mira.observe(document.getElementById('lista'), { childList: true, subtree: true, attributes: true });
+      });
       await p.click('#d-borrar button[value="si"]');
-      await p.waitForSelector('#lista li.sale', { state: 'attached', timeout: 2000 });
+      await p.waitForFunction(() => /** @type {any} */ (window).seFue, null, { timeout: 8000 });
       await p.waitForFunction(() => !document.querySelector('#lista li.sale'), null, { timeout: 3000 });
       ok(true, 'filas: al anular, la fila se va con animación y se retira sola');
       await p.waitForTimeout(500);
@@ -2361,7 +2366,8 @@ try {
         primera: document.querySelector('#dh-linea .h-primera strong')?.textContent,
         hoy: document.querySelector('#dh-linea li:last-child strong')?.textContent,
         desborda: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
-        svgsDecor: [...document.querySelectorAll('#historia svg')].every((s) => s.getAttribute('aria-hidden') === 'true'),
+        // Un dibujo dentro de otro ya va oculto con él: el 25 de diciembre, «Tal día como hoy» lleva una canoa.
+        svgsDecor: [...document.querySelectorAll('#historia svg')].every((s) => s.closest('svg[aria-hidden="true"]')),
         hueco: document.querySelector('#dh-medallas .medalla.bloq small')?.textContent, textoMedalla: document.getElementById('vi-taller').innerText.replace(/\s+/g, ' '),
       }));
       ok(h.ganadas >= 3 && h.bloq === 0 && h.medallas === h.ganadas, `medallas: en la vitrina, las ganadas (${h.ganadas}); la que viene solo sale en el taller (504)`);
@@ -5484,7 +5490,7 @@ try {
     try {
       const a = await ent(sHis, ADMIN);
       await a.p.click('#pestanas [data-pestana="historia"]'); await a.p.waitForTimeout(800);
-      const hoy = await a.p.evaluate(() => ({ visible: !document.getElementById('dh-hoy').hidden, nombre: document.getElementById('dh-hoy-t').textContent, vh: document.getElementById('dh-hoy').dataset.vh, svg: document.querySelectorAll('#dh-hoy-lienzo svg').length, desc: document.getElementById('dh-hoy-desc').textContent, y: document.getElementById('dh-hoy').getBoundingClientRect().top, ySel: document.getElementById('dh-vistas').getBoundingClientRect().top }));
+      const hoy = await a.p.evaluate(() => ({ visible: !document.getElementById('dh-hoy').hidden, nombre: document.getElementById('dh-hoy-t').textContent, vh: document.getElementById('dh-hoy').dataset.vh, svg: document.querySelectorAll('#dh-hoy-lienzo > svg').length, desc: document.getElementById('dh-hoy-desc').textContent, y: document.getElementById('dh-hoy').getBoundingClientRect().top, ySel: document.getElementById('dh-vistas').getBoundingClientRect().top }));
       const compras = await datos(a.p, '/api/compras');
       const esperado = L.objetoDeHoy(compras.map((c) => ({ ...c, sats: Number(c.sats) })), hoySV());
       ok(hoy.visible && hoy.svg === 1 && hoy.vh === esperado.vh && hoy.nombre === esperado.nombre && hoy.desc.length > 30 && hoy.y < hoy.ySel, `20·historia: arriba, el dibujo de hoy (${hoy.nombre}), el mismo que dice la cuenta del día`);

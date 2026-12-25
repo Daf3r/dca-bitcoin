@@ -45,11 +45,14 @@ export const CALLE_ARRIBA = [[-60.2, 59.4], [-60.6, 53], [-61.6, 50.2]], CALLE_U
 export const FAROLES = [[-65.4, 64.2], [-65.7, 78.4], [-76.4, 60.6], [-44, 61.2], [-28, 62], [-75.9, 94.7], [-84.6, 99.2], [-84.2, 113.2]], FAROLES_ULTIMA = [[-93.4, 82.6], [-88.6, 82.2]];
 
 /** Desde dónde se mira la calle: por delante, con el pueblo viejo asomando a la derecha; de pie, un poco más lejos. @param {number} as ancho entre alto */
-export const miraLaCalle = (as) => (as < 1 ? { p: [-66, 14, 150], o: [-78, 5, 92], fov: 40 } : { p: [-62, 13, 147], o: [-77, 4.6, 92], fov: min(60, 33.5 * max(1, 1.6 / as)) });
+export const miraLaCalle = (as) => (as < 1 ? { p: [-66, 14, 150], o: [-80, 5, 92], fov: 40 } : { p: [-62, 13, 147], o: [-77, 4.6, 92], fov: min(60, 37 * max(1, 1.7 / as)) });
 
 /** Las obras de cada seis paradas, en el orden de `OBRAS`: dónde y hacia dónde miran, y cuánto despejan. */
 export const SITIOS = { palomar: [-33, 77.5, 0, 1.6], horno: [-78, 96.5, 0.3, 1.9], pozo: [-88.5, 111.5, 0, 1.8], juegos: [-82, 119, 0.45, 3.4], pergola: [-97, 110.5, 0.9, 2.4], caballitos: [-81.5, 105.5, 0, 0] };
 export const ARBOL = [-64, 108.6];
+
+/** (622) Por donde andan los gemelos, en el prado de los juegos. En la maqueta ahí hay piedras y matas que la portada no tiene. */
+export const dondeJuegan = (x, z, r) => Math.hypot(x + 89, z - 119.5) < 5.6 + r;
 
 /** Qué hay que despejar con este pueblo: `(x, z, r) → ¿estorba?`. Una mata se quita cuando su sitio ya tiene estacas, y no antes. `va(c)`: por dónde va una casa, o `null`. */
 export function despeja(va, { calle = false, arriba = false, ultima = false, obras = [], arbol = 0 }) {

@@ -112,6 +112,7 @@ export function vidaDelAgua() {
   G.add(quieto, luz, b, ve, pa, halos([[...foco, 3]], '#ffb04a', 0.6));
   G.userData.farol = [...foco, 9];
   G.userData.barca = b;
+  G.userData.velero = ve; // en la maqueta navega por otro lado (622)
   const tropa = patos(VUELTA);
   let llama = 0, antes = -9;
   G.userData.patos = tropa;

@@ -12,12 +12,30 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
-    id: '2026-12-wf-el-pueblo-crece',
+    id: '2026-12-wg-el-pueblo-crece',
     items: [
       'El pueblo crece: con cada etapa llega un vecino a su casa, o una obra nueva.',
       'Lo que ya se alcanzó llega poco a poco: un vecino por semana.',
       'Cada seis paradas se estrena una obra, y un árbol crece con los años del libro.',
       'En la plaza, toca «Ir a la calle nueva» y mira quién llegó y quién sigue.',
+    ],
+  },
+  {
+    id: '2026-12-wf-paseos-por-el-valle',
+    items: [
+      'Cada pestaña tiene su lugar arriba: la laguna, la plaza o el viaducto.',
+      'Súbete al teleférico: toca una cabina. A las diez, los osos van a casa.',
+      'Algunas mañanas sale un globo del prado. Tócalo y das la vuelta en él.',
+      'En «Recorrer el valle», Plaza, puedes seguir al gato a su altura.',
+    ],
+  },
+  {
+    id: '2026-12-we-la-maqueta',
+    items: [
+      'El valle entero, sobre una mesa: en «Recorrer el valle», toca Maqueta.',
+      'Gírala con el dedo o el ratón y acércate: todos siguen en lo suyo.',
+      'La montaña ya tiene espalda, con su bosque, y cada casa, su patio.',
+      'En el Modo ambiental, la maqueta gira sola, despacio.',
     ],
   },
   {

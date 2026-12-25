@@ -21,23 +21,23 @@ const seVe = (o) => { for (let p = o; p; p = p.parent) { if (!p.visible) return 
 
 /**
  * @param {T.Scene} e @param {() => T.Object3D[]} raices de dónde cuelgan las piezas
- * @param {{ alCambiar?: (o: T.Object3D) => void, compila?: (l: T.Object3D[]) => Promise<any>, deUna?: boolean }} [op] `alCambiar`: esta pieza ya no se dibuja como antes;
+ * @param {{ alCambiar?: (o: T.Object3D) => void, bichos?: () => T.Object3D[], compila?: (l: T.Object3D[]) => Promise<any>, deUna?: boolean }} [op] `alCambiar`: esta pieza ya no se dibuja como antes; `bichos`, donde andan los pájaros, que sí se juntan enteros, aunque lleven huesos;
  * `compila` deja listo lo nuevo antes de usarlo, para que nada se trabe; `deUna`, en una foto: siempre al día y sin esperar
  */
-export function enUna(e, raices, { alCambiar, compila, deUna = false } = {}) {
+export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna = false } = {}) {
   const M = new T.Matrix4(), C = new T.Vector3(), caja = new T.Box3(), NADA = new T.Matrix4().makeScale(0, 0, 0), pieles = new Map(), cambia = new WeakMap(), juntas = new Map();
   let turno = 0, parada = false;
 
-  const sirve = (o) => {
+  const sirve = (o, bicho) => {
     const { material: m, geometry: g } = o;
     return o.isMesh && !o.isInstancedMesh && (!o.isSkinnedMesh || (o.bindMode === T.AttachedBindMode && m.side !== T.BackSide)) && m?.isMaterial && !m.isShaderMaterial && !m.transparent && g?.attributes?.position && o.layers.mask & CAPAS && !o.renderOrder && !o.customDepthMaterial
-      && o.onBeforeRender === T.Object3D.prototype.onBeforeRender && (cambia.get(o) ?? 0) < 4 && !g.groups.length && !g.drawRange.start && caras(forma(o)) <= (o.isSkinnedMesh ? PRENDA : GRANDE);
+      && o.onBeforeRender === T.Object3D.prototype.onBeforeRender && (cambia.get(o) ?? 0) < 4 && !g.groups.length && !g.drawRange.start && caras(forma(o)) <= (o.isSkinnedMesh && !bicho ? PRENDA : GRANDE) && (!bicho || o.isSkinnedMesh);
   };
-  const clave = (o) => `${o.material.id} ${Boolean(o.isSkinnedMesh)} ${o.layers.mask & CAPAS} ${o.castShadow} ${o.receiveShadow} ${firma(forma(o))}`;
+  const clave = (o, bicho) => `${bicho ? 'bicho ' : ''}${o.material.id} ${Boolean(o.isSkinnedMesh)} ${o.layers.mask & CAPAS} ${o.castShadow} ${o.receiveShadow} ${firma(forma(o))}`;
   /** Las que podrían ir juntas, por montones. */
   const montones = () => {
     const l = new Map();
-    for (const r of raices()) r.traverseVisible((o) => { if (!sirve(o)) return; const k = clave(o); if (!l.has(k)) l.set(k, []); l.get(k).push(o); });
+    for (const [de, bicho] of /** @type {[T.Object3D[], boolean][]} */ ([[raices(), false], [bichos(), true]])) for (const r of de) r.traverseVisible((o) => { if (!sirve(o, bicho)) return; const k = clave(o, bicho); if (!l.has(k)) l.set(k, []); l.get(k).push(o); });
     return l;
   };
   /** El mismo material para una forma con huesos. Es otro objeto porque la gráfica guarda un programa para cada caso; las luces y la hora las comparten. */
@@ -145,7 +145,7 @@ export function enUna(e, raices, { alCambiar, compila, deUna = false } = {}) {
   }
   function arma(k) {
     suelta(k);
-    for (const r of raices()) r.updateWorldMatrix(true, true);
+    for (const r of [...raices(), ...bichos()]) r.updateWorldMatrix(true, true);
     const l = montones().get(k), m = l?.length > 1 ? piel(l[0]) : null;
     if (!m) return;
     for (const o of l) alCambiar?.(o); // que recupere su forma entera

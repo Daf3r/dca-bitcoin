@@ -22,8 +22,10 @@ export function cielo() {
       void main(){
         vec3 d = normalize(vD); float e = d.y/length(d.xz);
         // Un poco de ondulación en los cortes del degradado: parece pintado y no un filtro.
-        float az = atan(d.x, -d.z); if (az > 2.2) az -= 6.28319; // la costura del giro, donde nunca se mira (553)
-        float o = (ruido(vec2(az*5., e*9.)) - .5)*.02;
+        // (560) Al sur, donde el ángulo da la vuelta, un lado del cielo se funde con el otro: si no, se vería la costura.
+        float az = atan(d.x, -d.z), sur = smoothstep(2.3, 3.1416, az), otro = az - 6.28319, o = ruido(vec2(az*5., e*9.));
+        if (sur > 0.) o = mix(o, ruido(vec2(otro*5., e*9.)), sur);
+        o = (o - .5)*.02;
         float h = e + o;
         vec3 c = mix(c4, c3, smoothstep(.0, .085, h));
         c = mix(c, c2, smoothstep(.07, .165, h));
@@ -31,13 +33,16 @@ export function cielo() {
         c = mix(c, c0, smoothstep(.25, .46, h));
         c = mix(uNiebla, c, smoothstep(-.03, .02, h));
         // Vetas altas y finas.
-        float v = smoothstep(.62, .8, fbm(vec2(az*3.2 + uTiempo*.0012, e*34.)))*smoothstep(.05, .2, e)*smoothstep(.75, .35, e);
+        float v = fbm(vec2(az*3.2 + uTiempo*.0012, e*34.));
+        if (sur > 0.) v = mix(v, fbm(vec2(otro*3.2 + uTiempo*.0012, e*34.)), sur);
+        v = smoothstep(.62, .8, v)*smoothstep(.05, .2, e)*smoothstep(.75, .35, e);
         c = mix(c, mix(c3, vec3(1.), .35), v*.2*(1. - .75*uLuna));
         float a = acos(clamp(dot(d, uSolVista), -1., 1.));
         c += uHalo*uHaloF*(1. - uGris*.8)*mix(1., .25 + .75*(.5 - .5*cos(6.2832*uFase)), uLuna)*(.5*exp(-a*9.) + .38*exp(-a*a*140.));
         // El nubarrón: capas que pasan despacio y dejan claro el horizonte.
         if (uGris > .01) {
           float n = fbm(vec2(az*2.4 + uTiempo*.012, e*6.5 - uTiempo*.004)), g = fbm(vec2(az*5.1 - uTiempo*.008, e*15. + 4.));
+          if (sur > 0.) { n = mix(n, fbm(vec2(otro*2.4 + uTiempo*.012, e*6.5 - uTiempo*.004)), sur); g = mix(g, fbm(vec2(otro*5.1 - uTiempo*.008, e*15. + 4.)), sur); }
           c = mix(c, mix(uNubeS, uNube, smoothstep(.34, .68, n*.7 + g*.35)), uGris*smoothstep(.015, .17, e)*.90);
         }
         vec3 liso = c;

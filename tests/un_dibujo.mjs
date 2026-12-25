@@ -3,6 +3,8 @@
 //    la nieve, las luces, los gorros, once vecinos) puede juntarse el mismo día: por eso no se mide cada cosa por su lado. Es la cuenta de una foto,
 //    con todas las sombras rehechas; en vivo, las quietas se guardan y sale bastante menos.
 // 2. En vivo y pasando de un momento a otro, se ve lo mismo junto que por separado.
+// 3. En los paseos del 560 al 563, segundo a segundo: el globo en el aire, a la altura del gato, desde la cabina, la franja de Historia, el último viaje de
+//    las 22:00, la calle nueva y la maqueta. La orilla al anotar se midió en la app: 284 lo más (campamento 631).
 // ANO=1 recorre el año entero, cada media hora (unos cuatro minutos), y enseña lo que más pesa.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -87,8 +89,42 @@ async function enVivo() {
   return r;
 }
 
+/** Lo más que dibuja cada paseo mientras dura, con todas las sombras rehechas en cada mirada. */
+async function deLosPaseos([an, al, franja], ligero) {
+  const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 1000, height: 700, hora: '10' });
+  p.setDefaultTimeout(240_000);
+  await abrir('/?motor=svg');
+  await p.evaluate(sinTarjeta);
+  const l = await p.evaluate(async ({ an, al, franja, ligero, pueblo }) => {
+    const { montar } = await import('/valle-3d.js'), { otroDia, HORA } = await import('/dia-3d.js'), l = [];
+    for (const [que, vista, f, h, dura, paso] of /** @type {[string, string, string, number, number, number][]} */ ([
+      ['el globo en el aire', 'portada', '2027-01-20', 6.55, 180, 6], ['el último viaje', 'portada', '2026-12-31', 21.985, 160, 4], ['a la altura del gato', 'gato', '2027-07-08', 17.75, 24, 2],
+      ['desde la cabina', 'teleferico', '2027-07-08', 17.75, 80, 4], ['la franja de Historia', 'historia', '2027-07-08', 17.75, 12, 3], ['la calle nueva', 'calle', '2027-07-08', 17.75, 12, 3], ['la maqueta', 'maqueta', '2027-07-08', 17.75, 8, 2],
+    ])) {
+      const lienzo = document.createElement('canvas');
+      let t = 0, n = 0;
+      const v = await montar(lienzo, { gl: /** @type {any} */ (window).sinTarjeta(lienzo), caja: () => [an, al], franja: () => franja, pie: () => 60, hora: HORA[h >= 19 ? 'noche' : h < 7 ? 'amanecer' : 'atardecer'], vista: 'portada', t, fijo: true, ligero, altitud: 0.6, doce: () => h * 3600 + t, dia: { ...otroDia(f, h), pueblo } });
+      v.pausa(true);
+      const da = async (s, mira) => { for (let k = Math.round(s * 10); k; k--) { t += 0.1; v.cuadro({ t, dt: 0.1, vuela: true, ver: mira && k === 1, mesa: vista === 'maqueta' && mira }); if (k % 10 === 0) await new Promise((q) => { setTimeout(q, 1); }); } };
+      // Lo que comparte material se junta en los primeros cuadros, cuando su sombreador está listo.
+      for (let k = 0, antes = -1; k < 60 && (k < 4 || antes !== v.ahorro.juntas.piezas); k++) { antes = v.ahorro.juntas.piezas; await da(4, false); await new Promise((q) => { setTimeout(q, 25); }); }
+      if (vista !== 'portada' && vista !== 'maqueta') { v.ve(vista, 0.5); await da(3, false); }
+      for (let s = 0; s < dura; s += paso) { await da(paso, true); n = Math.max(n, v.info.calls); }
+      l.push({ que, n, hay: que.includes('globo') ? v.enGlobo.hay : que.includes('último') ? v.ultimo !== undefined : v.vista === vista });
+      v.destruye();
+    }
+    return l;
+  }, { an, al, franja, ligero, pueblo: LLENO });
+  await cerrar();
+  return l;
+}
+
 try {
-  const [ancho, telefono, vivo] = await Promise.all([pesa([1920, 1080], false), pesa([390, 844], true), enVivo()]);
+  const [ancho, telefono, vivo, deLejos, dePie] = await Promise.all([pesa([1920, 1080], false), pesa([390, 844], true), enVivo(), deLosPaseos([1920, 1080, 184], false), deLosPaseos([390, 844, 143], true)]);
+  for (const [donde, l] of [['1920 × 1080', deLejos], ['390 × 844', dePie]]) {
+    if (process.env.PESA) console.log(`${donde}, paseos: ${l.map((x) => `${x.que} ${x.n}`).join(' · ')}`);
+    for (const x of l) { assert.ok(x.hay, `${donde}: no hay ${x.que}`); assert.ok(x.n > 80 && x.n <= TOPE, `${donde}, ${x.que}: ${x.n} dibujos por cuadro`); }
+  }
   for (const [donde, l] of [['1920 × 1080', ancho], ['390 × 844', telefono]]) {
     if (ANO || process.env.PESA) {
       console.log(`${donde}: ${l.length} horas, la de en medio con ${l[l.length >> 1].n} dibujos`);
