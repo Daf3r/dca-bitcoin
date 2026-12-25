@@ -1,6 +1,6 @@
 # La montaña · análisis antes de prototipar
 
-24 dic 2026. El dueño, por la sesión del lote 7: «Si apruebo todo pero siento que la montaña se podría hacer mejor primero dile que analice bien antes de prototipar». Esto es **solo análisis**: ni modelos ni fotos nuevas. Las cifras salen de `node medir-montana.mjs`, de otras mediciones sueltas de hoy y de leer el código. Lo que es estimación mía lo dice. La página todavía no recoge nada de esto.
+24 dic 2026. El dueño, por la sesión del lote 7: «Si apruebo todo pero siento que la montaña se podría hacer mejor primero dile que analice bien antes de prototipar». Empezó como **solo análisis**; desde el 25 dic la de hoy, los pinares, el volcán y la tortuga ya están modeladas (apartado 5 y la página). Las cifras salen de `node medir-montana.mjs`, de otras mediciones sueltas de hoy y de leer el código. Lo que es estimación mía lo dice.
 
 ## En corto
 - Las cuatro parecen la misma porque **lo son**: cambié la silueta y los colores, y dejé el mismo trazo de camino, el mismo río y los mismos rellanos. El camino de cada valle se aparta del de hoy **entre 1.4 y 2.5 metros**, de unos 175.
@@ -85,18 +85,35 @@ Las cuatro primeras dan 625 montañas antes de tocar un color. **Dos seguidas nu
 
 Las piezas salen de las cuatro hechas a mano; por eso las de receta siguen sin costar un lote.
 
-## 5. La montaña de hoy
-Su silueta, su cumbre y su bandera no se tocan. **El relieve de adentro sí puede cambiar sin moverlas**: el terreno ya recorta todo lo que se pase de la silueta, y el lote 17 lo comprobó por detrás con 0 puntos de diferencia.
+## 5. La montaña de hoy: hecha, y cómo llevarla a la app
+Aprobada por el dueño: se mejora por dentro. **Su silueta, su cumbre y su bandera no se tocan.** El modelo está en `montanas.mjs` (`m-hoy`), `montes/hoy-piezas.js` y `montes/camino-comun.js`; se probó también sobre `main` del 25 dic (62a4443f).
 
-| Qué | Cómo está | Qué ganaría |
+| | La de la app | La mejorada |
 |---|---|---|
-| **El camino por subir** | Asfalto negro con raya blanca, de carretera | Piedra clara, con el corte arriba y un muro abajo. Es lo que más se nota. No encontré ninguna decisión sobre el asfalto |
-| **La escala** | El camino mide 2.3 m abajo y arriba | Que se angoste hasta 1.5 y que pinos y piedras se achiquen más |
-| **La roca** | Facetas de un solo tamaño | Tres o cuatro caras grandes y lo quebrado entre ellas |
-| **La nieve** | Corta por altura, con un borde al azar | Que se quede en las repisas y deje limpias las paredes |
-| **El aire** | 7 % en la cumbre | Más aire en lo alto y una franja de nubes detrás |
+| Dibujos en la portada: de día · de noche · lluvia · nieve · teléfono de noche | 272 · 274 · 280 · 277 · 232 | **262 · 264 · 270 · 267 · 222** |
+| Triángulos | 3.72 millones | 3.87 millones |
+| Lo que baja la escena | 581 KB | 586 KB |
+| Faroles del sendero (uno por semana) | 76 | 76 |
+| Terreno en la portada de 1920, píxel a píxel | 139,952 puntos | 191 distintos, casi todos en la pared derecha: 2 o 3 puntos de lado |
+| Terreno en el teléfono | 316,808 puntos | 1,658 distintos: 0.5 %, por las repisas del lado izquierdo |
+| El quiosco | | Entero dentro de la ladera: 10 puntos de aire la baranda y 22 el techo |
 
-Sería **medio lote**, y lo heredan todas las demás.
+**En qué orden se toca** (`valle3d/fuente`, y al final `node compilar.mjs --app`):
+
+| Paso | Archivo | Qué |
+|---|---|---|
+| 1 | `terreno.js` | Repisas entre 19 y 52 m, que se apagan en el filo; el tajo por donde cae la cascada (`fondoTajo`, `tajo`); el camino se angosta hasta el 70 % arriba (`c.a`); más puntos de malla de 17 m para arriba |
+| 2 | `suelo.js` | La roca en caras grandes con zonas rotas, la nieve en las repisas y un poco más de aire arriba (`CARAS`). Cambia también el cerro nevado de atrás, porque comparten material |
+| 3 | `camino.js`, el agua | El material del río (`agua`), la cascada con su labio, sus hebras y su espuma (`cortina`, `remanso`), y todo el río en una sola malla (`unSoloRio`) |
+| 4 | `camino.js`, el camino | Las losas y las gradas (`empedrado`), el muro entero con las hiladas pintadas (`MECE`). **Van en la misma malla que los refugios**: de ahí salen los dibujos que se ahorran. Se quita la raya blanca |
+| 5 | `camino.js`, las piezas | El puente que cuelga, el mirador con su quiosco y su campana, el asiento de los tres y la boca de donde sale el río |
+| 6 | `faroles.js` | El farol del lado de la peña se para sobre el suelo y no queda enterrado. La cuenta de semanas no cambia |
+| 7 | `vegetacion.js` | Los pinos, hasta los 27 m |
+| 8 | `gestos.js`, `vida.js` | Las patitas de los dos de los lados cuelgan del borde; el farolito, más adentro |
+
+**Lo que ese lote tiene que revisar**, y aquí no se probó: el teleférico y el globo junto a la ladera nueva (`los_paseos.mjs`), la maqueta por los doce lados, la nevada, la acampada, el gato en la cabaña y en la estación, la película, la tele, y las fotos de la app que enseñan la parte alta. El dibujo de respaldo se queda como está. Falta verla en un teléfono de verdad.
+
+**Para repetir la comparación del perfil**: `SILUETA=solo node bocetos.mjs postales hoy tomas/montana.json /tmp/a`, y lo mismo con `m-hoy`. Pinta solo el terreno, de un color.
 
 ## 6. Cuánto cuesta
 - **Llamadas**: la portada de los pinares está en 289, de 320. Lo nuevo se funde en las mallas que ya hay; columnas, laguna y nubes suman de 3 a 6 (estimado). Quedaría cerca de 295.
@@ -122,7 +139,9 @@ Sería **medio lote**, y lo heredan todas las demás.
 
 **Cómo sabríamos que quedó**: las cinco en negro y del tamaño de una estampilla se distinguen; los cinco caminos solos, sin montaña, también; «Tú» se ve en el 85 % del camino o más desde las dos cámaras; el saldo queda libre; ninguna pasa de 320 llamadas; y cada una se mira por los doce lados de la maqueta.
 
-### Lo que hace falta que conteste el dueño
-1. **¿Cuál montaña se podría hacer mejor?** Las nuevas, la de hoy o las dos.
-2. **¿El camino por subir deja de ser asfalto y pasa a ser piedra?** Cambia la app que ya usa.
-3. **¿Vale 9 lotes en vez de 6.5?** Si es mucho, la piedra negra y los pinares a mano, y la costa y la nevada por receta: 7. La receta tendría entonces menos piezas de dónde escoger.
+### Decidido por el dueño (24 y 25 dic 2026, por la sesión del lote 7). No se vuelve a preguntar
+1. **Se mejoran las nuevas y también la de hoy**, la de hoy por dentro.
+2. **El camino por subir es de piedra clara**, ya no asfalto.
+3. **Valen los nueve lotes**, con las cuatro hechas a mano.
+4. **Las montañas son siempre de 10 millones**, también después del bitcoin.
+5. **Los pinares son la vara para todas**: «exacto eso es lo que buscamos para nuevas montanas creatividad y mejores cosas». Cada montaña lleva una idea que solo existe ahí y que se lee en la portada sin texto.

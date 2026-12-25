@@ -14,8 +14,10 @@ globalThis.vestido = {
   setup(b) {
     const usados = new Set();
     b.onLoad({ filter: /valle3d\/fuente\/[^/]+\.js$/ }, async ({ path }) => {
-      const n = path.split('/').at(-1), lista = cambios[n];
-      if (!lista) return;
+      const n = path.split('/').at(-1), lista = [...(cambios[n] ?? [])];
+      // SILUETA=1: el terreno, de un solo color plano, para comparar perfiles píxel a píxel.
+      if (process.env.SILUETA && n === 'suelo.js') lista.push(['import { EPOCA }', "import * as T from 'three';\nimport { EPOCA }"], ['  return mate({ vertexColors: false }, {', "  if (cen === PICO) return new T.MeshBasicMaterial({ color: '#ff00ff', fog: false, toneMapped: false });\n  return mate({ vertexColors: false }, {"]);
+      if (!lista.length) return;
       usados.add(n);
       let t = await readFile(path, 'utf8');
       for (const c of lista) {
@@ -35,7 +37,9 @@ const guion = (await readFile(join(valle, `${estudio}.mjs`), 'utf8'))
   .replace(/chromium\.launch\(\{/, "chromium.launch({ executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium',");
 const mide = process.env.MIDE ? guion.replace('window.toma = (', 'window.llamadas = () => v.info;\nwindow.toma = (').replace('else await guarda(nombre, url);', "else await guarda(nombre, url);\n    { const { calls, triangles } = await p.evaluate(() => window.llamadas()); console.log(nombre, calls, 'llamadas', Math.round(triangles / 1000), 'mil triángulos'); }") : guion;
 const donde = process.env.DONDE ? mide.replace('window.toma = (', "window.sitios = () => { const l = []; armado.e.traverse((o) => { if (o.isSkinnedMesh && o.visible && o.parent?.visible && !l.some((x) => x[0] === o.parent.id)) { const g = o.parent, p = new T.Vector3(); g.getWorldPosition(p); l.push([g.id, ...p.toArray(), g.rotation.y, g.scale.x * 100].map((v) => Math.round(v * 100) / 100)); } }); return l; }\nwindow.toma = (").replace('else await guarda(nombre, url);', "else await guarda(nombre, url);\n    console.log(nombre, JSON.stringify(await p.evaluate(() => window.sitios())));") : mide;
+// SILUETA=solo: además, nada más que el terreno, para que no lo tapen los pinos ni las casas.
+const queda = process.env.SILUETA === 'solo' ? donde.replace('window.toma = ({ junto, lugar, brasa, reparto = {}, ...q }) => {', (l) => `${l}\n  armado.e.traverse((o) => { if (o.material && o.material.color?.getHexString?.() !== 'ff00ff') o.layers.disableAll(); });`) : donde;
 const paso = join(valle, `.boceto-${process.pid}.mjs`);
-await writeFile(paso, donde);
+await writeFile(paso, queda);
 process.argv = [process.argv[0], paso, resolve(lista), resolve(carpeta)];
 try { await import(pathToFileURL(paso)); } finally { await rm(paso, { force: true }); }

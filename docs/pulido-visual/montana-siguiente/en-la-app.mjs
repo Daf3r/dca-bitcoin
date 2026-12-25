@@ -17,7 +17,7 @@ const plugin = (cambios) => ({ name: 'vestido', setup(b) { b.onLoad({ filter: /v
   return { contents: t, loader: 'js' };
 }); } });
 const compila = async (cambios) => (await build({ entryPoints: [join(valle, 'fuente/montar.js')], write: false, bundle: true, format: 'esm', target: 'es2022', minify: true, legalComments: 'none', supported: { 'template-literal': false }, plugins: [plugin(cambios)] })).outputFiles[0].text;
-const js = await compila(VESTIDOS[vestido]), base = vestido.startsWith('m-') && vestido !== 'm-hoy' ? await compila({}) : js, kb = (t) => gzipSync(t, { level: 6 }).length / 1024;
+const js = await compila(VESTIDOS[vestido]), base = await compila({}), kb = (t) => gzipSync(t, { level: 6 }).length / 1024;
 console.log(`${vestido}: la escena baja ${kb(js).toFixed(0)} KB; ${(kb(js) - kb(base)).toFixed(1)} KB más que la de hoy sola`);
 if (process.env.SOLO_PESO) process.exit();
 await mkdir(sale, { recursive: true });

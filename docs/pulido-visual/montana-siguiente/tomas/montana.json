@@ -1,0 +1,102 @@
+[
+ {
+  "nombre": "dia",
+  "an": 1920,
+  "al": 1080,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.5,
+   "reparto": {}
+  }
+ },
+ {
+  "nombre": "tel",
+  "an": 780,
+  "al": 1688,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.5,
+   "reparto": {}
+  }
+ },
+ {
+  "nombre": "noche",
+  "an": 1920,
+  "al": 1080,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.5,
+   "reparto": {}
+  }
+ },
+ {
+  "nombre": "lluvia",
+  "an": 1920,
+  "al": 1080,
+  "dia": {
+   "tiempo": {
+    "lluvia": 0.8,
+    "gris": 1,
+    "viento": 0.3,
+    "charcos": 1,
+    "arco": 0,
+    "doble": 0,
+    "mar": 0
+   }
+  },
+  "foto": {
+   "t": 5,
+   "horas": [
+    "lluvia"
+   ],
+   "altitud": 0.5,
+   "reparto": {}
+  }
+ },
+ {
+  "nombre": "nieve",
+  "an": 1920,
+  "al": 1080,
+  "dia": {
+   "invierno": {
+    "nevada": 1,
+    "nieva": 1,
+    "frio": 1
+   }
+  },
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.5,
+   "reparto": {}
+  }
+ },
+ {
+  "nombre": "tel-noche",
+  "an": 780,
+  "al": 1688,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.5,
+   "reparto": {}
+  }
+ }
+]

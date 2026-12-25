@@ -148,6 +148,7 @@ table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{fo
 .ancha{width:min(1720px,100% - 32px);margin-inline:auto;display:grid;gap:clamp(40px,4vw,68px)}.pre{display:grid;gap:12px}.monte{display:grid;gap:14px 20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.monte>:first-child{grid-column:1/-1}.ideas{display:grid;gap:18px}.ideas h4{font-size:clamp(20px,1.7vw,26px);border-top:1px solid var(--line);padding-top:20px;margin-top:10px}.par{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}.par figcaption{font-size:clamp(16px,1.15vw,18px)}.par figcaption b{font:560 clamp(21px,1.6vw,26px)/1.2 Fraunces,Georgia,serif;color:var(--ink);display:block}.monte figcaption{font-size:clamp(16px,1.25vw,20px)}.monte figcaption b{font:560 clamp(24px,2.2vw,34px)/1.15 Fraunces,Georgia,serif;color:var(--ink);display:block;margin-bottom:3px}
 @media(max-width:700px){.ancha{width:100%;gap:44px}.monte{gap:14px;grid-template-columns:minmax(0,1fr)}.monte .foto{border-radius:0}.monte .foto img{width:100%;max-width:100%;height:auto;aspect-ratio:auto;margin:0;transform:none;object-fit:cover}.monte>:first-child .foto img{aspect-ratio:1/1.06;object-position:80% 50%}.tres{grid-template-columns:minmax(0,1fr)}.tres .tel{padding-inline:16px;width:min(78%,300px)}.tres .tel .foto,.tres .tel .foto img{border-radius:18px;aspect-ratio:auto!important}.tres .tel figcaption{padding-inline:0}.vere,.rueda{padding-inline:16px}.fichas{min-width:760px}.monte .compara,.monte>:not(:first-child) .compara{border-radius:0;aspect-ratio:1/1.06}.monte>:first-child .compara img{object-position:80% 50%}.par{grid-template-columns:minmax(0,1fr);gap:26px}.ideas h4,.par figcaption,.monte figcaption,.ancha .pre{padding-inline:16px}.par .foto{border-radius:0}.par .foto img{width:100%;max-width:100%;height:auto;aspect-ratio:1.25;object-fit:cover;object-position:100% 50%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.hecho{display:grid;gap:14px;margin:22px 0 0;padding-left:1.3em;max-width:62ch;font-size:1.06rem}
 </style>
 </head>
 <body>
@@ -165,7 +166,7 @@ table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{fo
   </div>
   <div class="cielo"><img class="dia" src="img/hero-dia.webp" width="2000" height="1200" alt="El valle nuevo de día: vecinos nuevos en la plaza, una montaña de dos picos detrás y, al otro lado del lago, la montaña de hoy con su camino encendido"><img class="noche" src="img/hero-noche.webp" width="2000" height="1200" alt="El valle nuevo de noche, con la montaña de hoy encendida al otro lado del lago"></div>
 </header>
-<nav aria-label="Secciones"><div class="w scroll"><a href="#otravez">Las montañas</a><a href="#recorrido">El recorrido</a><a href="#ritmo">El ritmo</a><a href="#crece">El pueblo crece</a><a href="#ositos">Los ositos</a><a href="#valle">El valle nuevo</a><a href="#valles">Cuatro valles</a><a href="#montanas">A largo plazo</a><a href="#bitcoin">El bitcoin</a><a href="#app">La app</a><a href="#tiempo">Los años</a><a href="#hacerlo">Los lotes</a><a href="#decide">Lo que decides</a></div></nav>
+<nav aria-label="Secciones"><div class="w scroll"><a href="#otravez">Las montañas</a><a href="#recorrido">El recorrido</a><a href="#ritmo">El ritmo</a><a href="#crece">El pueblo crece</a><a href="#ositos">Los ositos</a><a href="#valle">El valle nuevo</a><a href="#valles">Cuatro valles</a><a href="#montanas">A largo plazo</a><a href="#bitcoin">El bitcoin</a><a href="#app">La app</a><a href="#tiempo">Los años</a><a href="#hacerlo">Los lotes</a><a href="#decide">Lo decidido</a></div></nav>
 <main>
 
 <!--otravez-->
@@ -174,7 +175,7 @@ table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{fo
   <p class="lead">De la ladera para arriba, cada una es otra: su camino, su agua, su roca y su llegada. Son bocetos, nada de esto está en la app. Toca una foto para verla en grande.</p></div>
 <!--dehoy-->
   <article class="monte" id="dehoy">
-    <figure><div class="compara"><img src="img/hoy-dia-antes.webp" width="1920" height="1080" loading="lazy" alt="La montaña de hoy, como está hoy"><img class="des" src="img/hoy-dia-despues.webp" width="1920" height="1080" loading="lazy" alt="La montaña de hoy, mejorada"><span>Antes</span><span>Después</span><i></i><input type="range" min="0" max="100" value="50" aria-label="La montaña de hoy: mover entre antes y después"></div><figcaption><b>La de hoy, mejorada</b>El mismo perfil, la misma cumbre y la misma bandera. Cambian el camino, que ahora es de piedra, la roca, la nieve y el agua, que nace de un manantial. El puente colgante ahora cuelga y lleva a un mirador. Mueve la barra para comparar.</figcaption></figure>
+    <figure><div class="compara"><img src="img/hoy-dia-antes.webp" width="1920" height="1080" loading="lazy" alt="La montaña de hoy, como está hoy"><img class="des" src="img/hoy-dia-despues.webp" width="1920" height="1080" loading="lazy" alt="La montaña de hoy, mejorada"><span>Antes</span><span>Después</span><i></i><input type="range" min="0" max="100" value="50" aria-label="La montaña de hoy: mover entre antes y después"></div><figcaption><b>La de hoy, mejorada</b>El mismo perfil, la misma cumbre y la misma bandera. Cambian el camino, que ahora es de piedra, la roca, la nieve y el agua, que sale de una boca de piedra y cae en cascada. El puente ahora cuelga y lleva a un quiosco con su campana. Mueve la barra para comparar.</figcaption></figure>
     <figure><div class="compara"><img src="img/hoy-cerca-antes.webp" width="1280" height="900" loading="lazy" alt="La montaña de hoy, de cerca, como está hoy"><img class="des" src="img/hoy-cerca-despues.webp" width="1280" height="900" loading="lazy" alt="La montaña de hoy, de cerca, mejorada"><span>Antes</span><span>Después</span><i></i><input type="range" min="0" max="100" value="50" aria-label="La montaña de hoy, de cerca: mover entre antes y después"></div></figure>
     <figure><div class="compara"><img src="img/hoy-noche-antes.webp" width="1920" height="1080" loading="lazy" alt="La montaña de hoy, de noche, como está hoy"><img class="des" src="img/hoy-noche-despues.webp" width="1920" height="1080" loading="lazy" alt="La montaña de hoy, de noche, mejorada"><span>Antes</span><span>Después</span><i></i><input type="range" min="0" max="100" value="50" aria-label="La montaña de hoy, de noche: mover entre antes y después"></div></figure>
   </article>
@@ -475,12 +476,15 @@ medicoPinar: { oficio: 'medico', cuerpo: 'grande',
 </div></section>
 
 <section id="decide"><div class="w">
-  <h2>Lo que decides</h2>
-  <div class="fila"><p class="lead">Para empezar hacen falta tres respuestas. Lo demás puede quedar en blanco. Al terminar, copia el texto y pégalo en la conversación.</p><button type="button" id="todo" style="margin-left:auto">Marcar todo lo que propongo</button></div>
-  <form id="form"></form>
-  <label for="nota">Algo más<textarea id="nota" rows="3" style="font-size:16px"></textarea></label>
-  <pre id="texto"></pre>
-  <div class="fila"><button type="button" class="accion" id="copiar">Copiar mis decisiones</button><span id="copiado" role="status" class="mut"></span></div>
+  <h2>Lo que quedó decidido</h2>
+  <p class="lead">Aprobaste todo el 24 de diciembre. No falta ninguna respuesta.</p>
+  <ol class="hecho">
+    <li><b>Se mejoran todas, también la de hoy.</b> A la de hoy no se le mueve el perfil, ni la cumbre, ni la bandera.</li>
+    <li><b>El camino que falta por subir es de piedra clara.</b></li>
+    <li><b>Unos nueve lotes, con cuatro montañas hechas a mano.</b></li>
+    <li><b>Cada montaña es de 10 millones, siempre,</b> también después del bitcoin.</li>
+    <li><b>Primero crece el pueblo de hoy;</b> después, los pinares.</li>
+  </ol>
 </div></section>
 </main>
 <footer><div class="w">Bocetos del 24 de diciembre de 2026, hechos con los modelos del valle en una copia de prueba. Son imágenes para decidir, no el modelo final.</div></footer>
@@ -675,27 +679,6 @@ $('peso').innerHTML=[['La portada, hoy',272],['La portada del valle nuevo',289],
 // El globo de las barras
 const G=$('globo'),pon=(e)=>{const s=e.target.closest?.('.seg');if(!s){G.style.opacity=0;return}G.textContent=s.dataset.x;const r=s.getBoundingClientRect(),x=e.clientX||r.left+r.width/2;G.style.left=Math.max(8,Math.min(innerWidth-G.offsetWidth-8,x-G.offsetWidth/2))+'px';G.style.top=r.bottom+8+'px';G.style.opacity=1};
 for(const t of['pointermove','pointerdown','focusin'])$('graf').addEventListener(t,pon);for(const t of['pointerleave','focusout'])$('graf').addEventListener(t,()=>{G.style.opacity=0});addEventListener('scroll',()=>{G.style.opacity=0},{passive:true});
-// Las decisiones
-const DEC=[
- ['orden','¿Por dónde empezar?',[['Que crezca el valle de hoy','Se nota desde el primer mes y sirve para todo lo que venga.'],['Directo a la montaña nueva','No se vería hasta llegar a la cumbre.'],['Dejarlo para después','']]],
- ['montanas','¿Cuántas montañas?',[['Una cada 10 millones, siempre','Diez hasta un bitcoin. Cada una se tarda lo mismo. Cambia la regla de las potencias de 10.'],['Tres hasta un bitcoin','En 25, 50 y 100 millones. Cada una se tarda más que la anterior.'],['Una sola, de 10 a 100 millones','Como dice la regla de hoy.']]],
- ['camino','¿Qué camino para el valle nuevo?',[['El mismo mapa con otra cara','La montaña de hoy queda enfrente.'],['El valle crece hacia la otra orilla','Nadie se muda.'],['Cada valle con su propio mapa','El más caro.']]],
- ['cara','¿Qué cara lleva el segundo valle?',[['Los pinares','La que más contrasta con la de hoy.'],['La piedra negra',''],['La costa','']]],
- ['costo','¿Cuánto trabajo por valle?',[['Los pinares completos, tres económicos y el resto de receta','Seis lotes y medio hasta un bitcoin.'],['Solo los pinares; todo lo demás de receta','Cinco lotes. Se parecerán más entre sí.'],['Todos completos y a mano','Unos trece lotes.']]],
- ['mudanza','¿Quién se muda?',[['«Tú», los tres de la cumbre, tu compañero y el cartero','Los demás se quedan y se visitan.'],['Todo el pueblo','No se conoce a nadie nuevo.'],['Solo «Tú»','']]],
- ['app','¿La app se viste de cada valle?',[['Sí: fotos, tira de las tarjetas y tono del menú','Todo sigue en su sitio.'],['Solo la escena',''],['No, la app siempre igual','']]]];
-const YA=2; // las primeras son «Para empezar»
-const EXTRAS=[['anos','El árbol de los años'],['orilla','La orilla de enfrente que se puebla'],['estante','Las bolas de vidrio en el estante'],['noche','La noche de los diez caminos'],['todos','La foto de todos']];
-const campo=([k,q,o])=>`<fieldset><legend><h4>${q}</h4></legend><div class="ops">${o.map(([t,p],i)=>`<label class="op" for="${k}-${i}"><input type="radio" name="${k}" id="${k}-${i}" value="${i}"><span>${i?'':'<span class="rec">Propuesta. </span>'}<b>${t}</b>${p?`<br><span class="mut">${p}</span>`:''}</span></label>`).join('')}</div></fieldset>`,
- fichas=(q,p,l)=>`<fieldset><legend><h4>${q}</h4></legend><div><p class="mut">${p}</p><div class="chips">${l.map(([k,t])=>`<label class="op" for="${k}"><input type="checkbox" id="${k}" checked><span>${t}</span></label>`).join('')}</div></div></fieldset>`,oso=(v)=>['v-'+v[0],v[1]];
-$('form').innerHTML=`<div class="grupo ahora"><h3>Para empezar</h3>${DEC.slice(0,YA).map(campo).join('')}${fichas('¿Qué ositos llegan al pueblo?','Quítale la marca al que no te convenza.',VEC.filter((v)=>v[2]).map(oso))}</div><div class="grupo"><h3>Puede esperar</h3><p class="mut">Nada de esto detiene el primer lote. Lo que dejes sin marcar se te pregunta cuando toque.</p>${DEC.slice(YA).map(campo).join('')}${fichas('¿Qué vecinos en los otros valles?','Quítale la marca al que no te convenza.',VEC.filter((v)=>!v[2]).map(oso))}${fichas('¿Qué más entra?','Va todo marcado.',EXTRAS.map(([k,t])=>['x-'+k,t]))}</div>`;
-const texto=()=>{const f=$('form'),no=(p)=>{const l=VEC.filter((v)=>!v[2]===p&&!$('v-'+v[0]).checked).map((v)=>v[1].toLowerCase());return l.length?'todos menos '+l.join(', '):'todos'},
- una=([k,q,o])=>{const e=f.querySelector(`[name=${k}]:checked`);return `- ${q} ${e?o[+e.value][0]:'(sin marcar)'}`};
- return ['La montaña siguiente: lo que decidí','','Para empezar',...DEC.slice(0,YA).map(una),`- Ositos del pueblo: ${no(false)}`,'','Puede esperar',...DEC.slice(YA).map(una),`- Vecinos de los otros valles: ${no(true)}`,`- Además: ${EXTRAS.filter(([k])=>$('x-'+k).checked).map(([,t])=>t[0].toLowerCase()+t.slice(1)).join(', ')||'nada'}`,...($('nota').value.trim()?['','Algo más: '+$('nota').value.trim()]:[])].join('\n')};
-const muestra=()=>{$('texto').textContent=texto();$('copiado').textContent=''};
-$('form').addEventListener('change',muestra);$('form').addEventListener('submit',(e)=>e.preventDefault());$('nota').addEventListener('input',muestra);
-$('todo').addEventListener('click',()=>{for(const [k] of DEC)if(!$(k+'-0').checked)$(k+'-0').click()});
-$('copiar').addEventListener('click',async()=>{const t=texto();try{await navigator.clipboard.writeText(t);$('copiado').textContent='Copiado. Pégalo en la conversación.'}catch{const r=document.createRange();r.selectNodeContents($('texto'));getSelection().removeAllRanges();getSelection().addRange(r);$('copiado').textContent='No se pudo copiar solo: el texto quedó seleccionado para copiarlo a mano.'}});
 for(const t of document.querySelectorAll('table.stack')){const h=[...t.rows[0].cells].map((c)=>c.textContent);for(const r of t.tBodies[0].rows)[...r.cells].forEach((c,i)=>{if(i)c.dataset.l=h[i]})}
 // Cualquier foto en grande: se abre sobre la página y se pasa a la de al lado
 const Z=$('zoom'),FOT=[...document.querySelectorAll('main .foto img, .foto img')].filter((x,i,l)=>l.indexOf(x)===i);let za=0;
@@ -705,7 +688,7 @@ $('zoom-antes').addEventListener('click',()=>enGrande(za-1));$('zoom-sigue').add
 Z.addEventListener('click',(e)=>{if(e.target===Z||e.target.id==='zoom-caja')Z.close()});Z.addEventListener('keydown',(e)=>{if(e.key==='ArrowRight')enGrande(za+1);if(e.key==='ArrowLeft')enGrande(za-1)});
 // Un solo clip a la vez
 for(const v of document.querySelectorAll('video'))v.addEventListener('play',()=>{for(const o of document.querySelectorAll('video'))if(o!==v)o.pause()});
-pinta();muestra();
+pinta();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

@@ -5,9 +5,12 @@ const tallada = (g) => { const q = g.index ? g.toNonIndexed() : g; q.computeVert
 /** Los tramos del camino de una clase ('puente', 'tunel' o nada): [desde, hasta]. */
 const tramosDe = (que) => { const r = []; camino.forEach((c, i) => { if (c.que !== que) return; const u = r.at(-1); if (u && u[1] === i - 1) u[1] = i; else r.push([i, i]); }); return r.filter(([a, b]) => b > a); };
 /** El camino de piedra: losas a lo ancho, un poco desparejas, y gradas donde la cuesta es fuerte. `P`: { losa: [tonos], grada: [tonos], borde }. */
-function empedrado(P) {
+function empedrado(P, M) {
   const m = new Modelo(), az = semilla(77);
   m.detalle = 0.5;
+  m.hueso = -1; // así sabe el material que es camino (MECE)
+  // La cama, debajo de las losas.
+  for (const [de, a] of tramosDe(undefined)) { const g = barrido(camino, [[-1.2, -0.7], [-1.16, 0.0], [-1.02, 0.08], [0, 0.08], [1.02, 0.08], [1.16, 0.0], [1.2, -0.7]], de, a); m.pon(g, P.cama); }
   for (const [de, a] of tramosDe(undefined)) for (let i = de; i <= a; i++) {
     const c = camino[i], n = camino[Math.min(a, i + 1)], b = camino[Math.max(de, i - 1)], d = Math.hypot(n.p.x - b.p.x, n.p.z - b.p.z) || 1, cuesta = (n.p.y - b.p.y) / d, ry = Math.atan2(c.t.x, c.t.z), an = 1.02 * c.a;
     if (cuesta > 0.52) {
@@ -24,35 +27,25 @@ function empedrado(P) {
       const w = (u1 - u0) * an - 0.07, u = ((u0 + u1) / 2) * an; // `rz`: la calzada va ladeada
       m.bloque(w, 0.3, 0.64 + az() * 0.04, P.losa[Math.floor(az() * P.losa.length)], { x: c.p.x + c.w.x * u, y: c.p.y + c.k * u - 0.03 + az() * 0.035, z: c.p.z + c.w.z * u, ry: ry + (az() - 0.5) * 0.05, rx, rz: -Math.atan(c.k), r: 0.06 });
     }
-    // El borde: piedras de canto a los dos lados.
-    if (i % 2 === 0) for (const l of [-1, 1]) if (az() < 0.86) m.pon(roca(i + l + 2), c.p.y > (P.nieve ?? 99) ? ['#9fb2bf', '#ffffff'] : P.borde[Math.floor(az() * P.borde.length)], { x: c.p.x + c.w.x * (an + 0.16) * l, y: c.p.y + c.k * (an + 0.16) * l + 0.04, z: c.p.z + c.w.z * (an + 0.16) * l, s: 0.2 + az() * 0.13, ry: az() * 6 });
   }
-  // El muro que sostiene la calzada donde la ladera se cae: un faldón de argamasa que baja hasta el suelo y, delante, hiladas a nivel, trabadas.
-  // Las hiladas van a alturas fijas, como en un muro de verdad: bajo las gradas suben a saltos y ninguna piedra queda en el aire.
-  const H = 0.46, caro = new T.Color(P.muro[3]).multiplyScalar(0.72);
+  // El muro que sostiene la calzada donde la ladera se cae: una pared entera que baja hasta meterse en el suelo. Las hiladas las pinta el material (MECE):
+  // ninguna piedra puede quedar suelta ni en el aire.
   for (const [de, a] of tramosDe(undefined)) for (const l of [-1, 1]) {
-    const pos = [], ix = [], pie = [];
+    const pos = [], ix = [], hu = [];
+    let L = 0;
     for (let i = de; i <= a; i++) {
       const c = camino[i], q = 1.08 * c.a, x = c.p.x + c.w.x * q * l, z = c.p.z + c.w.z * q * l, y = c.p.y + c.k * q * l + 0.06;
       let s = Math.min(altura(x + c.w.x * 0.3 * l, z + c.w.z * 0.3 * l), altura(x + c.w.x * 0.75 * l, z + c.w.z * 0.75 * l));
       s = Math.max(y - 6.5, Math.min(s, y - 0.05));
-      pie.push({ x, y, z, s, alto: y - s, c });
-      pos.push(x, y, z, x + c.w.x * 0.14 * l, s - 0.4, z + c.w.z * 0.14 * l);
+      if (i > de) L += Math.hypot(x - pos.at(-6), z - pos.at(-4));
+      pos.push(x, y, z, x + c.w.x * 0.14 * l, s - 0.5, z + c.w.z * 0.14 * l); hu.push(-1.01 - L, -1.01 - L);
       if (i < a) { const k = (i - de) * 2; ix.push(...(l > 0 ? [k, k + 2, k + 1, k + 1, k + 2, k + 3] : [k, k + 1, k + 2, k + 1, k + 3, k + 2])); }
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals();
-    m.pon(g, `#${caro.getHexString()}`);
-    for (let f = Math.floor(Math.min(...pie.map((p) => p.s)) / H); f <= Math.max(...pie.map((p) => p.y)) / H; f++) for (let i = f & 1; i < pie.length - 1; i += 2) {
-      const p = pie[i], n = pie[Math.min(pie.length - 1, i + 1)], b = pie[Math.max(0, i - 1)], y0 = f * H, tapa = Math.min(p.y, n.y, b.y);
-      if (y0 + H > tapa + 0.1 || y0 + H * 0.6 < Math.min(p.s, n.s, b.s) || p.alto < 0.7 || p.y > (P.muroHasta ?? 99)) continue;
-      const w = Math.hypot(n.x - b.x, n.z - b.z) || 1.4;
-      m.bloque(w * (0.93 + az() * 0.04), H * 0.94, 0.34 + az() * 0.1, P.muro[Math.floor(az() * P.muro.length)], { x: p.x + p.c.w.x * 0.1 * l, y: y0 + H / 2, z: p.z + p.c.w.z * 0.1 * l, ry: Math.atan2(-(n.z - b.z), n.x - b.x), r: 0.05 });
-    }
+    m.pon(g, P.muro[0]);
+    m.partes.at(-1).attributes.hueso.array.set(hu);
   }
-  // De noche la piedra guarda la luz de la luna: lo que falta por subir se sigue viendo.
-  const o = new T.Mesh(m.geometria(), mate({}, { brillo: 'outgoingLight = mix(outgoingLight, outgoingLight*1.35 + vec3(.050,.066,.105), uNoche);' }));
-  o.castShadow = o.receiveShadow = true;
-  return o;
+  M.partes.push(...m.partes);
 }
 /** Cuánto sube el camino en ese punto. */
 const sube = (c, i) => { const n = camino[Math.min(camino.length - 1, i + 1)], b = camino[Math.max(0, i - 1)]; return (n.p.y - b.p.y) / (Math.hypot(n.p.x - b.p.x, n.p.z - b.p.z) || 1); };
@@ -83,17 +76,41 @@ function puenteColgante(m, tr, C = { tabla: ['#c08a54', '#a8733f'], poste: '#6e4
     for (let i = 1; i < k; i++) m.tubo([enTramo(tr, i / k, l, 0), enTramo(tr, i / k, l, cae(i / k))], 0.032, C.cuerda, { n: 4, tramos: 1, tapas: false });
   }
 }
-/** Una cortina de agua de `a` a `b`; se añade al río. */
-function cortina(a, b, w0, w1, sale = 1.1) {
-  const pos = [], uv = [], ix = [], tipo = [], n = 14, alto = a[1] - b[1], d = new T.Vector3(b[0] - a[0], 0, b[2] - a[2]).normalize(), l = new T.Vector3(-d.z, 0, d.x);
-  for (let i = 0; i <= n; i++) {
-    const t = i / n, h = Math.min(1, 1 - (1 - t) ** 2.2), x = mezcla(a[0], b[0], h), z = mezcla(a[2], b[2], h), y = a[1] - alto * t ** 1.5;
-    for (let j = 0; j <= 4; j++) { const s = j / 2 - 1, w = mezcla(w0, w1, t); pos.push(x + l.x * s * w + d.x * (1 - s * s) * 0.3 * sale, y, z + l.z * s * w + d.z * (1 - s * s) * 0.3 * sale); uv.push(s, t * alto * 0.8); tipo.push(1); if (i < n && j < 4) { const k = i * 5 + j; ix.push(k, k + 5, k + 1, k + 1, k + 5, k + 6); } }
+/** Una caída de agua de `a` a `b`: el labio redondo, la lámina del medio y unas hebras a los lados, cada una de su ancho, y al pie la espuma. */
+function cortina(a, b, w0, w1, sale = 1.1, { hebras = true, espuma = true } = {}) {
+  const pos = [], uv = [], ix = [], tipo = [], alto = a[1] - b[1], d = new T.Vector3(b[0] - a[0], 0, b[2] - a[2]).normalize(), l = new T.Vector3(-d.z, 0, d.x);
+  for (const [dx, an, t0, t1, zi] of [[0, 1, 0, 1, 0], ...(hebras && alto > 3 ? [[-1.22, 0.2, 0.16, 1, -0.1], [1.16, 0.3, 0.3, 1, -0.06], [1.62, 0.12, 0.42, 0.96, -0.12]] : [])]) {
+    const n = Math.max(6, Math.round(alto * (t1 - t0) * 1.6)), base = pos.length / 3, C = an > 0.5 ? 6 : 2;
+    for (let i = 0; i <= n; i++) {
+      // Sale horizontal y se curva: el labio no hace esquina. Las orillas empiezan más abajo que el centro.
+      const t = mezcla(t0, t1, i / n), h = Math.min(1, 1 - (1 - t) ** 2.6), x = mezcla(a[0], b[0], h) - d.x * 0.5 * (1 - tope(t * 9)), z = mezcla(a[2], b[2], h) - d.z * 0.5 * (1 - tope(t * 9)), y = a[1] - alto * t ** 1.55, W = mezcla(w0, w1, tope(t * 1.6) ** 0.7), w = W * an * (an < 0.5 ? tope((i / n) * 3.2) * mezcla(1, 1.5, t) : 1);
+      for (let j = 0; j <= C; j++) { const s = (j / C) * 2 - 1, q = s * w + dx * W, sa = (1 - s * s) * 0.3 * sale + zi; pos.push(x + l.x * q + d.x * sa, y - s * s * 0.5 * W * (1 - tope(t * 2.4)), z + l.z * q + d.z * sa); uv.push(s * (an > 0.5 ? 1 : 0.55) + dx * 3, t * alto * 0.8 + dx); tipo.push(an > 0.5 ? 1 : 1.2); if (i < n && j < C) { const k = base + i * (C + 1) + j; ix.push(k, k + C + 1, k + 1, k + 1, k + C + 1, k + C + 2); } }
+    }
   }
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('tipo', new T.Float32BufferAttribute(tipo, 1));
-  g.setIndex(ix);
-  return g;
+  const g = deAgua(pos, uv, tipo, ix);
+  if (!espuma) return g;
+  // La espuma: bolas chatas de varios tamaños, amontonadas donde pega.
+  const az = semilla(Math.round(a[0] * 7 + alto)), L = [g];
+  for (let i = 0; i < 13; i++) { const u = (i / 12) * 2.5 - 1.25, r = (0.3 + az() * 0.34) * (1.15 - Math.abs(u) * 0.45) * Math.min(1.25, w1), e = new T.IcosahedronGeometry(1, 2).scale(r * 1.25, r * 0.8, r).translate(b[0] + l.x * u * w1 * 1.15 + d.x * (0.25 + az() * 0.45), b[1] + r * 0.2, b[2] + l.z * u * w1 * 1.15 + d.z * (0.25 + az() * 0.45)); L.push(deAgua([...e.attributes.position.array], [...e.attributes.uv.array], Array(e.attributes.position.count).fill(2), Array.from({ length: e.attributes.position.count }, (_, k) => k))); }
+  return juntas(L);
+}
+const deAgua = (pos, uv, tipo, ix) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('tipo', new T.Float32BufferAttribute(tipo, 1)); g.setIndex(ix); return g; };
+/** Varias formas de agua en una sola: una llamada para todo el río. */
+function juntas(l) {
+  const pos = [], uv = [], tipo = [], ix = [];
+  for (const g of l) { const k = pos.length / 3, A = g.attributes; for (const v of A.position.array) pos.push(v); for (const v of A.uv.array) uv.push(v); for (const v of A.tipo.array) tipo.push(v); for (const v of g.index.array) ix.push(v + k); }
+  return deAgua(pos, uv, tipo, ix);
+}
+function unSoloRio(G, m) { const l = G.children.filter((o) => o.material === m); G.remove(...l); G.add(new T.Mesh(juntas(l.map((o) => o.geometry)), m)); }
+/** De dónde sale el agua: una boca oscura entre piedras, con su techo de nieve o de hierba. Mira hacia +z. */
+function ojoDeAgua(m, p, { r = 1.35, piedra = ['#7f97a8', '#9db1be', '#6a8394'], tapa = ['#dfeaf3', '#ffffff'], hielo = false } = {}) {
+  const az = semilla(31);
+  m.pon(new T.CircleGeometry(1, 24), '#0b2331', { x: p.x, y: p.y + 0.1, z: p.z, sx: r, sy: r });
+  // Las piedras del arco, más grandes al pie, y metidas en la peña: parece una grieta con su marco y no un objeto puesto.
+  for (let i = 0; i <= 10; i++) { const a = mezcla(-0.75, Math.PI + 0.75, i / 10), pie = Math.abs(i / 5 - 1), s = r * mezcla(0.3, 0.56, pie ** 2) * (0.9 + az() * 0.25); m.pon(roca(i), piedra[i % 3], { x: p.x + Math.cos(a) * r * 1.14, y: p.y + 0.1 + Math.sin(a) * r * 1.08, z: p.z + 0.05 + pie * 0.22, s, ry: az() * 6 }); }
+  // La nieve, tendida sobre el arco y corrida hacia los lados.
+  for (let i = 0; i < 7; i++) { const u = (i / 6) * 2 - 1, s = r * (0.46 + az() * 0.1); m.esfera(s, tapa, { x: p.x + u * r * 1.55, y: p.y + 0.02 + r * (1.36 - Math.abs(u) ** 1.6 * 0.95), z: p.z - 0.05, sx: 1.25, sy: 0.42, rz: -u * 0.75, n: 12 }); }
+  if (hielo) for (let i = 0; i < 6; i++) { const u = (i / 5) * 1.5 - 0.75, L = r * (0.3 + az() * 0.35); m.cil(0.01, 0.1 * r, L, ['#a9dcf2', '#f6fcff'], { x: p.x + u * r, y: p.y + 0.12 + r * 0.92 * Math.sqrt(1 - u * u) - L / 2, z: p.z + 0.12, n: 6 }); }
 }
 /** Un remanso redondo, con su espuma en el borde. */
 function remanso(x, y, z, rx, rz = rx, n = 34) {
@@ -112,7 +129,16 @@ function algodon(l, tonos = ['#c9dfe6', '#ffffff']) {
 
 // ── Lo que se mueve: cada vértice lleva en `hueso` cuánto lo mece el viento (0, nada). Todo sale del reloj. ──
 /** Cuando nieva arriba, también se blanquea lo de encima de las piezas: copas, peñas, tejados y barandas. */
-const MECE = { cabeza: 'uniform float uNevada;', color: 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.84,.90,1.), uNevada*smoothstep(.35,.7,nm.y)*smoothstep(25.,32.,vMundo.y));', cabezaV: 'attribute float hueso;', vertice: 'transformed.x += hueso*.42*sin(uTiempo*1.05 + position.z*.22 + position.x*.05); transformed.z += hueso*.24*sin(uTiempo*.83 + position.x*.31); transformed.y += hueso*.10*sin(uTiempo*1.6 + position.x*.55 + position.z*.5);' };
+const MECE = {
+  cabeza: 'uniform float uNevada; varying float vHueso;',
+  color: `if (vHueso < -1.005 && nm.y < .6) { // el muro del camino: hiladas a nivel, trabadas
+      float fi = floor(vMundo.y/.46), u = (-vHueso - 1.)/1.2 + .5*mod(fi, 2.), az1 = fract(sin(dot(vec2(floor(u), fi), vec2(12.9, 78.2)))*43758.5), fx = fract(u), fy = fract(vMundo.y/.46);
+      diffuseColor.rgb *= mix(.60, .80 + .30*az1, smoothstep(.0, .05, fx)*smoothstep(1., .95, fx)*smoothstep(.0, .12, fy)*smoothstep(1., .90, fy)); }
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.84,.90,1.), uNevada*smoothstep(.35,.7,nm.y)*smoothstep(25.,32.,vMundo.y)*(vHueso < -.5 ? .55 : 1.));`,
+  // De noche la piedra del camino guarda la luz de la luna: lo que falta por subir se sigue viendo.
+  brillo: 'if (vHueso < -.5) outgoingLight = mix(outgoingLight, outgoingLight*1.35 + vec3(.050,.066,.105), uNoche);',
+  cabezaV: 'attribute float hueso; varying float vHueso;', vertice: 'vHueso = hueso; float hu = max(hueso, 0.); transformed.x += hu*.42*sin(uTiempo*1.05 + position.z*.22 + position.x*.05); transformed.z += hu*.24*sin(uTiempo*.83 + position.x*.31); transformed.y += hu*.10*sin(uTiempo*1.6 + position.x*.55 + position.z*.5);',
+};
 /** Piezas que se mecen: `peso(x, y, z)` dice cuánto en cada punto. */
 function mecido(m, peso, haz) {
   const w = new Modelo(); w.m = m.m.clone(); w.detalle = m.detalle; haz(w);
