@@ -3,6 +3,7 @@
 // cerros, el lago con su espejo, el faro) y se pone lo de una maqueta: el canto de tierra, el agua de resina, la mesa y un cuarto en penumbra. Se arma la
 // primera vez que alguien la abre. Hasta entonces no pesa nada, y al salir todo vuelve a su sitio.
 import * as T from 'three';
+import { despejador } from './despeje.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { enEstacion } from './anden.js';
 import { losaDePlaza } from './calle-del-prado.js';
@@ -184,10 +185,12 @@ function llegada(as, [arriba, abajo, izq = 0]) {
 
 /**
  * @param {{ e: T.Scene, cam: T.PerspectiveCamera, ctl: any, rel: T.Light, suelo: T.Mesh, veg: T.Object3D, pue: T.Object3D, via: T.Object3D, tren: T.Object3D, laguna: T.Object3D, lago: any, faro: T.Group,
- *   fuera: T.Object3D[], quieto: () => boolean, aire: () => number[] }} op `fuera`: lo que no cabe en una mesa; `aire`: lo que tapan arriba, abajo y a la izquierda el cartel y la barra
+ *   fuera: T.Object3D[], quieto: () => boolean, aire: () => number[], estorba?: () => ((x: number, z: number, r: number) => boolean) | null }} op `estorba`: lo sembrado que quitan las casas nuevas (631); `fuera`: lo que no cabe en una mesa; `aire`: lo que tapan arriba, abajo y a la izquierda el cartel y la barra
  */
-export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, lago, faro, fuera, quieto, aire }) {
+export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, lago, faro, fuera, quieto, aire, estorba }) {
   const G = new T.Group(), copias = [], apagadas = [], antes = new Map(), libre1 = {};
+  /** @type {ReturnType<typeof despejador> | null} */
+  let clarea = null;
   let armada = false, dentro = false, techo = null, llueve = null, nubes = null, gira = 0, hace = 99, llega = 1, desde = 0, cabe0 = 1, centro = 0, suya = false;
   G.visible = false;
   /** Todo lo que estorba un árbol: el claro de los animales, la milpa, la escuela, el circo, la vía… */
@@ -222,6 +225,7 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
     yield;
     const patios = fondos();
     yield;
+    clarea = despejador(bosque);
     G.add(...tierra, roca, tunel, corte, mesa, cuarto(), llueve, nubes, resina(lago, [BORDE, BORDE_FARO]), bosque, ...patios, plaza, ...copias);
     e.add(G);
     G.updateMatrixWorld(true);
@@ -255,6 +259,7 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
     for (const o of apagadas) o.visible = !si;
     if (si) {
       for (const c of copias) c.userData.copia?.();
+      clarea?.(estorba?.() ?? null);
       for (const o of fuera) guarda(o);
       Object.assign(libre1, { minAzimuthAngle: ctl.minAzimuthAngle, maxAzimuthAngle: ctl.maxAzimuthAngle, minPolarAngle: ctl.minPolarAngle, maxPolarAngle: ctl.maxPolarAngle, minDistance: ctl.minDistance, maxDistance: ctl.maxDistance, near: cam.near });
       Object.assign(ctl, { minAzimuthAngle: -Infinity, maxAzimuthAngle: Infinity, minPolarAngle: 0.12, maxPolarAngle: 1.36, minDistance: 26, maxDistance: 640 });

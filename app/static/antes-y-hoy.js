@@ -3,6 +3,7 @@
 import { R, reducido, vozLibro } from './estado.js';
 import { altitud, diaDeFecha, diaPelicula, entero, escalaMontana, fechaLarga, hoyISO, peliculaAscenso } from './lib.js';
 import { otroDia } from './dia-3d.js';
+import { puebloDe } from './el-pueblo.js';
 import { hoyDelValle, mudar } from './paisaje-3d.js';
 
 const ventana = document.createElement('dialog');
@@ -57,7 +58,7 @@ function retrata(otraVez = false) {
     foto(ahora, { dia: hoyDelValle(), alto: momento(P.hoy).alto, hoy: true });
     hecho = talla;
   }
-  foto(antes, { dia: m.hoy ? hoyDelValle() : otroDia(cual, h), alto: m.alto, hoy: m.hoy });
+  foto(antes, { dia: m.hoy ? hoyDelValle() : { ...otroDia(cual, h), pueblo: puebloDe(cual) }, alto: m.alto, hoy: m.hoy });
   ventana.dataset.lista = '';
 }
 function elige(f) {

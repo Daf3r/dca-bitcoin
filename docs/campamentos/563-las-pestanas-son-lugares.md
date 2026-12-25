@@ -29,6 +29,7 @@ Lote 11, idea 63. Con el valle en 3D, cada pestaña tiene su sitio del pueblo ar
 - `html[data-franja]` lleva el nombre de la pestaña mientras se está en ella.
 - Si se va a la orilla (517) o se anota una compra desde una pestaña (521), la cámara queda libre; al volver se mira otra vez dónde quedó la página.
 - Al guardar desde una pestaña la página sube, y a medio camino la franja se suelta y pide la portada. Eso no quita el paseo que ya está armado: `ve()` corta la caminata solo si se sale de la orilla. Antes, en un aparato lento, se llegaba a la orilla y «Tú» no caminaba.
+- **Los botones de la portada se colocan cuando la cámara ya llegó** (`valle.llego`), no a medio vuelo (25 dic 2026). Con el resorte, el motor da por «portada» todo el camino de vuelta: si justo entonces se medían, «Pasear por el pueblo» quedaba escondido, y al irse enseguida a otra pestaña ya no se alcanzaba con el teclado. Al volver a la portada se arreglaba solo. Lo vigila `pestanas_lugares.mjs`, que mide a medio vuelo a propósito.
 - Con la hoja de anotar o una ventana encima, el valle espera (`lugares.tapada`), como cuando la pestaña lo dejaba fuera de la vista. Se para a los 320 ms, con lo de atrás ya oscuro, y retoma donde iba al cerrarse.
 
 ## Medido

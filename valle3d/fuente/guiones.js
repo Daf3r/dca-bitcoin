@@ -550,8 +550,8 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
     amanece: () => ({
       luz: [-32.9, 3, 101, 7],
       estan: {
-        panadera: [-32.8, 101.4, -0.02, (t) => ({ mece: 0.3 * sin(t * 1.2) }), { suyo: true }], cartero: [-29.2, 102.8, -0.45, come(0.4)], abuela: [-36.0, 102.0, 0.3, brinda(0)], maestra: [-38.9, 103.0, 0.5, brinda(0.8)],
-        osezna: [-34.6, 105.0, 0.2, come(2)], osezno: [-31.2, 105.6, -0.3, (t) => { const k = entre(ciclo(t, 10)[0], 5, 5.8, 7.6, 8.4); return { ...come(1)(t), duerme: k, manos: [k > 0.02 ? [V.junta, V.boca, k] : V.junta, V.caja], cielo: 0.4 * k }; }],
+        panadera: [-32.8, 101.4, -0.02, (t) => ({ mece: 0.3 * sin(t * 1.2) }), { suyo: true }], cartero: [-29.2, 102.8, -0.45, come(0.4)], abuela: [-36.5, 102.1, 0.3, brinda(0)], maestra: [-38.9, 103.0, 0.5, brinda(0.8)],
+        osezna: [-34.2, 105.0, 0.15, come(2)], osezno: [-31.2, 105.6, -0.3, (t) => { const k = entre(ciclo(t, 10)[0], 5, 5.8, 7.6, 8.4); return { ...come(1)(t), duerme: k, manos: [k > 0.02 ? [V.junta, V.boca, k] : V.junta, V.caja], cielo: 0.4 * k }; }],
       },
       lleva: () => [...['cartero', 'osezna', 'osezno'].map((q) => lleva(q, 'pan', 1, pan, V.vaso)), ...copas('abuela', 'maestra')],
     }),

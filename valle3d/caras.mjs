@@ -4,6 +4,7 @@
 //   node caras.mjs [--parte 1/3] [--desde 12] [--hasta 60] [--todo] [--datos salida.json] [--fotos carpeta] [escena …]     (sin nombres, todas)
 // Sale lo que pasa de un tercio durante más de cinco segundos seguidos. Los que dan la espalda no cuentan. De quien está en alto (una escalera, un andamio) mira también
 // lo que lo sostiene: si otro lo tapa, parece subido en su hombro. Con `--vistas`, una foto de cada cámara aunque no haya nada que decir. Necesita Playwright (o PLAYWRIGHT).
+//   node caras.mjs --visita costura clases mercado …     (648: con el pueblo lleno y el vecino de ese paso asomado a la plaza; solo se asoma con las escenas de todos los días)
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -12,22 +13,23 @@ import { build } from 'esbuild';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
 const arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : arg.splice(i, 2)[1]; }, hay = (k) => { const i = arg.indexOf(k); return i >= 0 && Boolean(arg.splice(i, 1)); };
-const [parte, partes] = lee('--parte', '1/1').split('/').map(Number), DESDE = Number(lee('--desde', 12)), HASTA = Number(lee('--hasta', 60)), TODO = hay('--todo'), VISTAS = hay('--vistas'), DATOS = lee('--datos', ''), FOTOS = lee('--fotos', ''), TERCIO = 1 / 3, SEGUIDO = 5;
+const [parte, partes] = lee('--parte', '1/1').split('/').map(Number), DESDE = Number(lee('--desde', 12)), HASTA = Number(lee('--hasta', 60)), TODO = hay('--todo'), VISTAS = hay('--vistas'), VISITA = lee('--visita', ''), DATOS = lee('--datos', ''), FOTOS = lee('--fotos', ''), TERCIO = 1 / 3, SEGUIDO = 5;
 /** Los que se tapan a propósito: se abrazan, bailan pegados, van en fila o llevan a otro en brazos. */
 const TODOS = '*', APOSTA = { desfile: TODOS, palmas: TODOS, calabiuza: TODOS, farolitos: TODOS, /* pasan en fila por delante */ reparte: TODOS, /* la abuela rodea a cada vecino para darle lo suyo */ siesta: ['abuela'], /* mece la hamaca */ pupusas: ['panadera'] /* en el teléfono, desde arriba, la tapa el toldo de su puesto */ };
 const entrada = `import * as T from 'three'; import { montar } from './montar.js'; import { MOMENTO } from './momentos.js'; import { DIARIO } from './guiones.js'; import { PISO } from './pueblo.js';
 globalThis.DE_CORRIDO = true;
+const VISITA = globalThis.VISITA = '${VISITA}', aqui = () => [...a.osos.todos, ...(VISITA ? a.vec.todos.filter((o) => o.obj.position.x > -62 && o.obj.position.z > 90) : [])].filter((o) => o.obj.visible && !LEJOS.has(o.quien));
 let v, a, t = 100;
 const DE = Object.fromEntries(Object.entries({ ...DIARIO, ...MOMENTO }).reverse().map(([turno, k]) => [k, turno]));
 window.escenas = () => Object.keys(DE);
 window.arma = async (an, al) => {
   const c = document.createElement('canvas'); document.body.append(c);
-  v = await montar(c, { caja: () => [an, al], hora: 'dia', altitud: 0.6, fijo: true, foto: false, doce: undefined, dia: { hoy: '2026-12-24' }, alArmar: (x) => { a = x; } });
+  v = await montar(c, { caja: () => [an, al], hora: 'dia', altitud: 0.6, fijo: true, foto: false, doce: VISITA ? () => 40000 + t : undefined, dia: { hoy: '2026-12-24' }, alArmar: (x) => { a = x; } });
 };
 const pasa = window.pasa = (s, dt = 1 / 20) => { for (let n = Math.round(s / dt); n-- > 0; ) { t += dt; v.cuadro({ t, dt, ver: false, horas: ['dia'], altitud: 0.6 }); } };
 window.escena = (k) => {
   LUGAR = k === 'playa' ? 'playa' : 'plaza';
-  const dia = { hoy: '2026-12-24', hora: 12, turno: DE[k] ?? '', navidad: k === 'posada', obra: /^(obra|inaugura)$/.test(k) ? 10 : 0 }, que = { siembra: [5, 'siembra', 0], cosecha: [10, 'guisquil', 1], reparte: [10, 'guisquil', 2] }[k];
+  const dia = { hoy: VISITA ? '2027-02-03' : '2026-12-24', ...(VISITA && { pueblo: { n: 16, parte: null, nuevo: '', recien: VISITA, obras: 6, lleva: 0, arbol: 12 } }), hora: VISITA ? 11 : 12, turno: DE[k] ?? '', navidad: k === 'posada', obra: /^(obra|inaugura)$/.test(k) ? 10 : 0 }, que = { siembra: [5, 'siembra', 0], cosecha: [10, 'guisquil', 1], reparte: [10, 'guisquil', 2] }[k];
   if (que) dia.huerto = { mes: que[0], que: que[1], fase: que[2] };
   if (/^(finde|doce)$/.test(k)) dia.doce = -100;
   v.ponDia({ ...dia, deUna: true }); pasa(1);
@@ -60,10 +62,10 @@ function encuadra(k, p, l) {
 /** Cuánta cara se le tapa a cada quien desde donde mira cada vista: { vista: { quien: [cuánto, quién lo tapa] } }. */
 window.mira = (s) => {
   pasa(s);
-  const sale = {}, G = [a.osos.grupo, globalThis.EL_MOM()?.grupo].filter(Boolean), quita = [];
+  const sale = {}, G = [a.osos.grupo, globalThis.EL_MOM()?.grupo, VISITA && a.vec.grupo].filter(Boolean), quita = [];
   a.e.updateMatrixWorld(true);
   const cadena = new Set(G.flatMap((g) => { const l = []; for (let o = g; o; o = o.parent) l.push(o); return l; }));
-  const osos = a.osos.todos.filter((o) => o.obj.visible && !LEJOS.has(o.quien)).map((o) => { const m = o.huesos[2].matrixWorld; return { quien: o.quien, caras: CARA.map((c) => c.clone().applyMatrix4(m)), centro: new T.Vector3(0, 22, 1).applyMatrix4(m), frente: new T.Vector3(0, 0, 1).transformDirection(m), pie: o.obj.position.clone(), radio: 0.95 * new T.Vector3(30, 0, 0).applyMatrix4(m).distanceTo(new T.Vector3(0, 0, 0).applyMatrix4(m)) }; });
+  const osos = aqui().map((o) => { const m = o.huesos[2].matrixWorld; return { quien: o.quien, caras: CARA.map((c) => c.clone().applyMatrix4(m)), centro: new T.Vector3(0, 22, 1).applyMatrix4(m), frente: new T.Vector3(0, 0, 1).transformDirection(m), pie: o.obj.position.clone(), radio: 0.95 * new T.Vector3(30, 0, 0).applyMatrix4(m).distanceTo(new T.Vector3(0, 0, 0).applyMatrix4(m)) }; });
   // Lo que sostiene a quien está en alto: de sus pies al suelo, un paso de ancho. En la plaza el suelo es liso.
   for (const x of [...osos]) if (LUGAR === 'plaza' && x.pie.z > 92 && x.pie.x < -14 && x.pie.y > PISO + 1.2) { const H = x.pie.y - PISO, l = []; for (let i = 1; i <= 6; i++) for (const k of [-0.45, 0, 0.45]) l.push(new T.Vector3(x.pie.x + k, PISO + (H * i) / 7, x.pie.z)); osos.push({ quien: 'debajo de ' + x.quien, de: x, caras: l, centro: l[9], radio: 0.4 }); }
   if (!osos.length) return { sale, donde: {}, sitios: [] };
@@ -105,7 +107,7 @@ window.mira = (s) => {
 };
 /** La plaza como se ve ahora desde una de las cámaras, acercada a los que están. */
 window.foto = (k) => {
-  const [vista, an] = k.split(/[ ,]+/), l = a.osos.todos.filter((o) => o.obj.visible && !LEJOS.has(o.quien)).map((o) => new T.Vector3(0, 22, 1).applyMatrix4(o.huesos[2].matrixWorld)); if (an) globalThis.CON_AS(ASPECTO[an]);
+  const [vista, an] = k.split(/[ ,]+/), l = aqui().map((o) => new T.Vector3(0, 22, 1).applyMatrix4(o.huesos[2].matrixWorld)); if (an) globalThis.CON_AS(ASPECTO[an]);
   encuadra(k, vista === 'cerca' ? deCerca(l) : globalThis.LA_VISTA(vista).p, l);
   cam.near = 1; cam.far = 4200; cam.updateProjectionMatrix();
   const r = a.r; r.setSize(960, 540, false); r.render(a.e, cam); return r.domElement.toDataURL('image/jpeg', 0.8);

@@ -134,7 +134,7 @@ export function conPizarra(dia, llega, items) {
   return dia;
 }
 /** El cartel de la plaza: el momento que se ve; si hay pizarra, lo que dice, y en las noches de cuento, cuál toca (584). @param {{ momento: string, renglones?: string[] }} valle @returns {[string, string]} */
-export const cartelDePlaza = ({ momento, renglones }) => (momento === 'pizarra' && renglones ? [MOMENTOS.pizarra[0], `${renglones.join('. ')}.`]
+export const cartelDePlaza = ({ momento, renglones, asoma }) => (asoma ? [(MOMENTOS[momento] ?? MOMENTOS[''])[0], `${asoma} anda de visita: vive en la calle nueva.`] : momento === 'pizarra' && renglones ? [MOMENTOS.pizarra[0], `${renglones.join('. ')}.`]
   : momento === 'cuentos' ? [MOMENTOS.cuentos[0], `Hoy toca «${TITULOS[cuentoDe(window.libroCielo.dia())]}». Alguien con un sombrerote lo oye desde la ceiba.`] : MOMENTOS[momento] ?? MOMENTOS['']);
 
 const NUMERO = ['', 'un dibujo', 'dos dibujos', 'tres dibujos', 'cuatro dibujos', 'cinco dibujos', 'seis dibujos', 'siete dibujos', 'ocho dibujos', 'nueve dibujos', 'diez dibujos', 'once dibujos', 'doce dibujos'];

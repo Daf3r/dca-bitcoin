@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wg-el-pueblo-crece',
+    items: [
+      'El pueblo crece: con cada etapa llega un vecino a su casa, o una obra nueva.',
+      'Lo que ya se alcanzó llega poco a poco: un vecino por semana.',
+      'Cada seis paradas se estrena una obra, y un árbol crece con los años del libro.',
+      'En la plaza, toca «Ir a la calle nueva» y mira quién llegó y quién sigue.',
+    ],
+  },
+  {
     id: '2026-12-wf-paseos-por-el-valle',
     items: [
       'Cada pestaña tiene su lugar arriba: la laguna, la plaza o el viaducto.',

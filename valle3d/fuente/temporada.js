@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { hoja } from './animales.js';
 import { TOMA as POSE } from './gestos.js';
+import { BORDE } from './maqueta-corte.js';
 import { U, mate } from './materiales.js';
 import { oso } from './osos.js';
 import { AGUA, altura } from './terreno.js';
@@ -223,8 +224,8 @@ export function temporada() {
     /** Lo que ocupa quien trabaja la milpa: el muelle queda solo mientras tanto. */
     get enFaena() { return Boolean(faena); },
     salta(t) { toque = t; },
-    /** @param {(sitios: number[][]) => number} [lejos] en cuál de esos sitios del agua no hay patos (patos.js) */
-    mueve(t, lejos) {
+    /** @param {(sitios: number[][]) => number} [lejos] en cuál de esos sitios del agua no hay patos (patos.js) @param {boolean} [mesa] con la maqueta puesta */
+    mueve(t, lejos, mesa = false) {
       if (peon?.obj.visible) {
         // Sembrando, clava el chuzo y espera a que caiga el grano; en la dobla y la tapisca, mira lo que falta y se da un respiro.
         const c = t % 3.4, hinca = paso(0.2, 0.9, c) * (1 - paso(1.2, 1.9, c)), r = t % 9, frente = paso(5, 5.8, r) * (1 - paso(7.4, 8.2, r));
@@ -233,11 +234,13 @@ export function temporada() {
       }
       if (bandada?.visible) {
         // Van despacio, casi sin aletear, en una fila larga que se abre y se cierra. En octubre, hacia el sur; en abril, de vuelta.
-        const de = pasan === 'norte' ? -1 : 1, u = (t / 95) % 1, cx = de * (-150 + u * 300);
+        const de = pasan === 'norte' ? -1 : 1, u = (t / 95) % 1, cx = de * (-150 + u * 300), sube = mesa ? 30 : 0;
         for (let i = 0; i < N; i++) {
-          const f = Math.ceil(i / 2), l = i % 2 ? 1 : -1, x = cx - de * (f * 3.9 + 1.3 * Math.sin(i * 7.3)), y = 43 + Math.sin(t * 0.21 + i * 0.7) * 1.6 + Math.cos(i * 3.1) * 2.4 - f * 0.25, z = -34 + l * f * 2.7 + Math.sin(i * 5.7) * 2;
+          const f = Math.ceil(i / 2), l = i % 2 ? 1 : -1, x = cx - de * (f * 3.9 + 1.3 * Math.sin(i * 7.3)), y = 43 + sube + Math.sin(t * 0.21 + i * 0.7) * 1.6 + Math.cos(i * 3.1) * 2.4 - f * 0.25, z = -34 + l * f * 2.7 + Math.sin(i * 5.7) * 2;
           const bate = Math.max(0, Math.sin(t * 0.33 + i * 0.9) - 0.72) * 3.5, ala = 1 + bate * 1.3 * Math.sin(t * 7 + i);
-          M.compose(V.set(x, y, z), Q.setFromEuler(E.set(0, de * (Math.PI / 2 + 0.06 * Math.sin(t * 0.3 + i)), 0.1 * Math.sin(t * 0.4 + i * 1.7))), W.set(2.3, 2.3 * ala, 2.3));
+          // (648) En la maqueta pasan por encima de la cumbre y solo sobre el valle: cada una crece al entrar y se encoge al salir. Sobre la mesa parecían rayones.
+          const k = 2.3 * (mesa ? paso(BORDE.x0, BORDE.x0 + 16, x) * (1 - paso(BORDE.x1 - 16, BORDE.x1, x)) : 1);
+          M.compose(V.set(x, y, z), Q.setFromEuler(E.set(0, de * (Math.PI / 2 + 0.06 * Math.sin(t * 0.3 + i)), 0.1 * Math.sin(t * 0.4 + i * 1.7))), W.set(k, k * ala, k));
           bandada.setMatrixAt(i, M);
         }
         bandada.instanceMatrix.needsUpdate = true;

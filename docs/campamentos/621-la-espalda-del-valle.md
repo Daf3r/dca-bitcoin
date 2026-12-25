@@ -11,7 +11,7 @@ Lo que la portada no enseña y la maqueta ([622](622-la-maqueta.md)) sí. Lo que
 
 ## Las casas y los lugares (`fondos.js`)
 Ya tenían techo y pared por los cuatro lados, pero la pared de atrás era lisa. Ahora:
-- **Cada casa tiene su patio**: puerta y ventana de atrás, y una cosa de la vida diaria, ropa tendida, leña, la pila de lavar o un huertito. No hay dos vecinas iguales.
+- **Cada casa tiene su patio**: puerta y ventana de atrás, y una cosa de la vida diaria, ropa tendida, leña, la pila de lavar o un huertito. No hay dos vecinas iguales. Los que dan a la calle de los vecinos nuevos tienen lo suyo arrimado a la pared ([631](631-las-casas-y-la-calle-nueva.md)).
 - **La iglesia**, un vitral y la puerta de la sacristía; la torre, ventanas; **la escuela**, ventanas con flores.
 - **El mural**, por detrás, las patitas pintadas de los oseznos.
 - **La cabaña**, su ventana, y sin el árbol que la tapaba.
