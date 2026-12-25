@@ -92,10 +92,11 @@ export function gente(ori, osos, alCambiar) {
   }
   /** Manda a uno a un sitio: en `dura` segundos, después de esperar `espera`; sin `dura`, ya está ahí. */
   function manda(b, [x, zz, ry, cola], dura = 0, espera = 0, seVa = false) {
-    if (!dura) { Object.assign(b, { x, z: zz, ry, cola, esta: !seVa, anda: 0, sube: 0, v: null, desde: -99 }); return; }
+    if (!dura) { Object.assign(b, { x, z: zz, ry, cola, eje: junto, esta: !seVa, anda: 0, sube: 0, v: null, desde: -99 }); return; }
     // Quien va a un sitio del otro lado de «Tú», o vuelve de ahí, pasa por el carril.
-    b.v = { x0: b.x, z0: b.z, r0: b.ry, x, z: zz, ry, t: 0, dura, espera, seVa, sale: b.cola ? 2.5 : 0, cola: cola ?? 0 };
+    b.v = { x0: b.x, z0: b.z, r0: b.ry, x, z: zz, ry, t: 0, dura, espera, seVa, sale: b.cola ? 2.5 : 0, cola: cola ?? 0, eje0: b.eje, eje: junto };
     b.cola = cola;
+    b.eje = junto;
     if (b.anda < 0.01) b.zanco = 0; // el primer brinquito, desde el suelo
   }
   const sitiosDe = (l, base) => l.map(([dx, dz, ry, cola]) => [base + dx, ori.senda(base + dx) + dz, ry, cola]);
@@ -107,6 +108,13 @@ export function gente(ori, osos, alCambiar) {
       manda(b, l[i], dura + FILA[i] * 0.28, luego);
     });
   }
+  /** Cuánto se aparta del sendero quien pasa entre «Tú» y el fuego: sale de su sitio al carril y, en cuanto los deja atrás, vuelve al sendero; al venir, al revés.
+   * (649) El carril es solo ese tramo: si no, cruzaban el arroyo del molino por el agua y no por el puente. Y todo sale de lo que ha andado, sin quiebres. */
+  const junta = (eje, x) => (eje === undefined ? 0 : 1 - paso(1.8, 5.4, eje - x));
+  const porElCarril = (v, x, u, f0, f1, va, queda) => {
+    const todo = abs(v.x - v.x0) / 2, l = CARRIL * (1 - (1 - junta(v.sale ? v.eje0 : undefined, x)) * (1 - junta(v.cola ? v.eje : undefined, x)));
+    return mezcla(f1, mezcla(f0, l, 1 - (1 - paso(0, min(todo, v.sale || 2), va)) * (1 - paso(0, 0.3, u))), paso(0, min(0.8 * todo, v.cola || 4), queda));
+  };
   function mueveA(b, t, dt) {
     const o = b.s.obj;
     if (b.v && (b.v.espera -= dt) <= 0) {
@@ -116,12 +124,12 @@ export function gente(ori, osos, alCambiar) {
       b.x = mezcla(v.x0, v.x, e);
       // Por el sendero, y al final a su sitio. Quien sale de delante o llega ahí rodea a los demás: deja el sendero antes y vuelve a él después de pasarlos.
       const f0 = v.z0 - ori.senda(v.x0), f1 = v.z - ori.senda(v.x), va = abs(b.x - v.x0), queda = abs(v.x - b.x), rodea = (f, m) => (f > 1 ? paso(1.8, 8.5, m) : paso(0, 2.4, m));
-      b.z = ori.senda(b.x) + (v.sale || v.cola ? mezcla(mezcla(f0, CARRIL, max(paso(0, v.sale || 2, va), paso(0, 0.3, u))), f1, (1 - paso(0, v.cola || 4, queda)) * paso(0.45, 1, u)) : (f0 > 1 && f1 > 1) || abs(v.x - v.x0) < 6 ? mezcla(f0, f1, paso(0, 0.8, u)) : f0 * (1 - rodea(f0, va)) + f1 * (1 - rodea(f1, queda)));
+      b.z = ori.senda(b.x) + (v.sale || v.cola ? porElCarril(v, b.x, u, f0, f1, va, queda) : (f0 > 1 && f1 > 1) || abs(v.x - v.x0) < 6 ? mezcla(f0, f1, paso(0, 0.8, u)) : f0 * (1 - rodea(f0, va)) + f1 * (1 - rodea(f1, queda)));
       const dx = b.x - x0, d = abs(dx) + abs(b.z - z0);
       b.zanco += min(d / (1.25 * b.alto), dt * 2.3);
       b.anda = brio(u, v.dura);
       // Con las patitas tan cortas, el sendero se hace a brinquitos: uno por zancada, más altos cuanto más corren y casi sin alzarse al pasar junto a «Tú».
-      b.sube = 0.09 * b.alto * b.anda * paso(1.2, 2.8, hypot(b.x - ori.tu.x, b.z - ori.senda(ori.tu.x))) * sin(PI * min(1, (b.zanco % 1) / 0.76)) ** 2;
+      b.sube = 0.075 * b.alto * b.anda * paso(1.2, 2.8, hypot(b.x - ori.tu.x, b.z - ori.senda(ori.tu.x))) * sin(PI * min(1, (b.zanco % 1) / 0.76)) ** 2;
       // Sale volteándose en los primeros pasos y llega volteándose hacia quien lo mira.
       b.ry = mezcla(mezcla(v.r0, atan2(sign(v.x - v.x0), 0.25), paso(0, min(0.3, 0.6 / v.dura), u)), v.ry, paso(0.8, 1, u));
       // (645) Si llega a medio brinco, primero cae: el motor lo termina (gestos.js) y después celebra.
@@ -212,7 +220,7 @@ export function gente(ori, osos, alCambiar) {
       if (ve) vienen(l, borde, max(1.8, luego, abs(a - borde) / 6), a < de - 1); else tres.forEach((b, i) => manda(b, l[i]));
     } else if (ve && tres.some((b) => b.esta)) [...tres].sort((b, c) => b.x - c.x).forEach((b, i) => { // se van en fila, primero el que está más cerca de la salida
       const x = borde - 2 - (2 - i) * 1.9;
-      if (b.esta) manda(b, [x, ori.senda(x), -PI / 2], max(2, abs(b.x - x) / 6), i * 0.4, true);
+      if (b.esta) manda(b, [x, ori.senda(x), -PI / 2], max(2, abs(b.x - x) / 5), i * 0.45, true);
     });
     else for (const b of tres) manda(b, [0, 0, 0], 0, 0, true);
     if (que === 'saluda' && !ve) toque = t - 1.1;

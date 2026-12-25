@@ -9,8 +9,10 @@ export const mezcla = (a, b, t) => a + (b - a) * t;
 export const tope = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** De 0 a 1 arrancando y frenando parejo: acelera hasta `a`, va a la misma velocidad y frena en el último `d`. */
 export const arranca = (u, a, d) => { const v = 1 / (1 - (a + d) / 2); return u < a ? (v * u * u) / (2 * a) : u > 1 - d ? 1 - (v * (1 - u) ** 2) / (2 * d) : v * (u - a / 2); };
+/** Cuánto cuenta el suelo de más adelante y de más atrás para quien camina: mucho lo que pisa y cada vez menos hasta dos metros, así la cuesta empieza y acaba sin quiebre. (649) */
+const CUESTA = Array.from({ length: 21 }, (_, i) => { const d = (i - 10) * 0.2; return [d, Math.cos((d / 2.2) * (Math.PI / 2)) ** 2 / 11]; });
 /** A qué altura va quien camina: el filo de un puente o de un entablado se sube como una rampa corta, y no de un salto. `anda`, de 0 (quieto, el suelo exacto) a 1. */
-export const rampa = (suelo, x, anda) => { const y = suelo(x); return anda > 0.01 ? mezcla(y, [-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9].reduce((s, d) => s + suelo(x + d) / 7, 0), anda) : y; };
+export const rampa = (suelo, x, anda) => { const y = suelo(x); return anda > 0.01 ? mezcla(y, CUESTA.reduce((s, [d, k]) => s + suelo(x + d) * k, 0), anda) : y; };
 export const paso = (a, b, v) => {
   const t = tope((v - a) / (b - a));
   return t * t * (3 - 2 * t);

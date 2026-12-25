@@ -14,7 +14,7 @@ const corre = (f, ...args) => new Promise((listo) => execFile(process.execPath, 
 let mal = 0;
 const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { console.log(`${si ? '✓' : '✗'} ${que}`); if (!si) mal++; };
 try {
-  const [, pasos] = await Promise.all([corre('peso.mjs', '--json', join(casa, 'peso.json'), 'nada', 'posada', 'desfile'), corre('movimiento.mjs', '--reales', '1/1', 'trompo', 'vistiendose', 'reparte', 'cuentos')]);
+  const [, pasos, cabezas] = await Promise.all([corre('peso.mjs', '--json', join(casa, 'peso.json'), 'nada', 'posada', 'desfile'), corre('movimiento.mjs', '--reales', '1/1', 'trompo', 'vistiendose', 'reparte', 'cuentos'), corre('movimiento.mjs', '--fino', '--solo', 'cabeza', 'orilla=faro')]);
   for (const [k, r] of Object.entries(JSON.parse(await readFile(join(casa, 'peso.json'), 'utf8')))) {
     cumple(r.patina <= 0.2, `${k}: el pie que apoya resbala ${Math.round(r.patina * 100)} % (hasta 20)`);
     cumple(r.orejas > 5, `${k}: las orejas llegan después (${r.orejas.toFixed(0)}°)`);
@@ -26,8 +26,8 @@ try {
   // (649) En la maqueta, los azacuanes cruzan por encima de la cumbre y no salen sobre la mesa.
   const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
   /** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
-  const { build } = createRequire(join(VALLE, 'x.js'))('esbuild'), { outputFiles } = await build({ stdin: { contents: "export { temporada } from './temporada.js'; export { BORDE } from './maqueta-corte.js'; export { PICO } from './terreno.js'; export * as T from 'three';", resolveDir: join(VALLE, 'fuente') }, write: false, bundle: true, format: 'esm', platform: 'browser' });
-  const { temporada, BORDE, PICO, T } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`), epo = temporada(), M = new T.Matrix4(), W = new T.Vector3();
+  const { build } = createRequire(join(VALLE, 'x.js'))('esbuild'), { outputFiles } = await build({ stdin: { contents: "export { temporada } from './temporada.js'; export { BORDE } from './maqueta-corte.js'; export { altura, PICO } from './terreno.js'; export { paseo } from './camina.js'; export * as T from 'three';", resolveDir: join(VALLE, 'fuente') }, write: false, bundle: true, format: 'esm', platform: 'browser' });
+  const { temporada, BORDE, PICO, T, altura, paseo } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`), epo = temporada(), M = new T.Matrix4(), W = new T.Vector3();
   epo.pon({ milpa: '', azacuanes: 'norte' });
   const aves = epo.grupo.children.find((/** @type {any} */ o) => o.isInstancedMesh && o.count === 27);
   let fuera = 0, vuelan = 0, bajo = Infinity;
@@ -41,6 +41,14 @@ try {
     }
   }
   cumple(vuelan > 1000 && !fuera && bajo > PICO.y, `en la maqueta la bandada no sale del valle (${fuera} de ${vuelan}) y pasa ${(bajo - PICO.y).toFixed(1)} m por encima de la cumbre`);
+  // (649) De la laguna se sale andando cuesta arriba, sin salir disparado al pisar el prado: subía 25 cm en una décima.
+  const sale = paseo([[34.4, 97], [35.9, 101.4], [33, 103], [24, 104]], 3.8);
+  let sube = 0;
+  for (let u = 0; u < sale.dura; u += 1 / 60) { const [a, b] = [u, u + 0.1].map((v) => { const [x, z] = sale.en(v); return altura(x, z); }); sube = Math.max(sube, b - a); }
+  cumple(sube < 0.15, `al salir de la laguna se sube ${Math.round(sube * 100)} cm por décima (hasta 15)`);
+  // (649) Los tres de la orilla se van de noche sin pegar un tirón.
+  const peor = Math.max(0, ...[...cabezas.matchAll(/cabeza da un salto \(m\): (\d\.\d+)/g)].map((x) => Number(x[1])));
+  cumple(cabezas.includes('orilla=faro') && peor <= 0.14 && !/dentro de|en la cabeza/.test(cabezas), `en la orilla, la cabeza no pasa de ${peor.toFixed(2)} m de tirón (hasta 0.14) y nadie se roza`);
 } finally { await rm(casa, { recursive: true }); }
 if (mal) process.exit(1);
 console.log('OK');

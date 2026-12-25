@@ -177,19 +177,22 @@ export function rodea(P, quienes) {
 }
 export const largoDe = (P) => P.reduce((l, p, i) => l + (i ? hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), 0);
 
-/** (645) En el agua se anda más despacio cuanto más hondo y más empinado: cada metro cuenta por más. Si no, salían de la laguna corriendo cuesta arriba. */
-const pesa = ([a, b], [c, d]) => { const x = (a + c) / 2, z = (b + d) / 2, l = hypot(c - a, d - b); return enAgua(x, z) || enAgua(a, b) || enAgua(c, d) ? l * (1 + 1.4 * tope((AGUA - campo(x, z)) / 0.8, 0, 1)) + 2.2 * Math.abs(campo(c, d) - campo(a, b)) : l; };
+/** El agua y la cuesta del prado que baja a ella, sin el muelle. */
+const mojada = (x, z) => (Math.abs(z - 95.4) > 1.2 || x < 37) && aLaguna(x, z) < 2;
+/** (645) En el agua se anda más despacio cuanto más hondo y más empinado: cada metro cuenta por más. Si no, salían de la laguna corriendo cuesta arriba.
+ * (649) Y en el borde también, hasta donde la cuesta acaba: al pisar el prado pasaban de uno a cuatro metros por segundo de golpe. */
+const pesa = ([a, b], [c, d]) => { const x = (a + c) / 2, z = (b + d) / 2, l = hypot(c - a, d - b); return mojada(x, z) || mojada(a, b) || mojada(c, d) ? l * (1 + 1.4 * tope((AGUA - campo(x, z)) / 0.8, 0, 1)) + 2.2 * Math.abs(campo(c, d) - campo(a, b)) : l; };
 /** En trocitos de medio metro donde hay agua, para sentir la cuesta. */
-const trocitos = (P) => P.flatMap((p, i) => { const q = P[i - 1], n = q ? Math.ceil(hypot(p[0] - q[0], p[1] - q[1]) / 0.5) : 1; return n < 2 || n > 60 || !Array.from({ length: n + 1 }, (_, k) => enAgua(mezcla(q[0], p[0], k / n), mezcla(q[1], p[1], k / n))).some(Boolean) ? [p] : Array.from({ length: n }, (_, k) => [mezcla(q[0], p[0], (k + 1) / n), mezcla(q[1], p[1], (k + 1) / n)]); });
+const trocitos = (P) => P.flatMap((p, i) => { const q = P[i - 1], n = q ? Math.ceil(hypot(p[0] - q[0], p[1] - q[1]) / 0.5) : 1; return n < 2 || n > 60 || !Array.from({ length: n + 1 }, (_, k) => mojada(mezcla(q[0], p[0], k / n), mezcla(q[1], p[1], k / n))).some(Boolean) ? [p] : Array.from({ length: n }, (_, k) => [mezcla(q[0], p[0], (k + 1) / n), mezcla(q[1], p[1], (k + 1) / n)]); });
 /**
  * Un paseo por esos puntos, a `vel`: `dura` lo que dura y `en(u)` da, a los `u` segundos, [x, z, hacia dónde mira, cuánto lleva andado, a qué
  * paso va de 0 a 1]. Arranca y se para despacio, y dobla las esquinas en curva.
  */
 export function paseo(P, vel) {
   for (let v = 0; v < 3; v++) P = P.flatMap((p, i) => { if (!i) return [p]; const q = P[i - 1], fin = i === P.length - 1, n = [mezcla(q[0], p[0], i === 1 ? 0.5 : 0.25), mezcla(q[1], p[1], i === 1 ? 0.5 : 0.25)], m = [mezcla(q[0], p[0], 0.75), mezcla(q[1], p[1], 0.75)]; return fin ? [n, p] : [n, m]; });
-  if (P.some(([x, z]) => enAgua(x, z))) P = trocitos(P);
-  const L = [0];
-  for (let i = 1; i < P.length; i++) L.push(L[i - 1] + pesa(P[i - 1], P[i]));
+  const moja = P.some(([x, z]) => enAgua(x, z)), L = [0];
+  if (moja) P = trocitos(P);
+  for (let i = 1; i < P.length; i++) L.push(L[i - 1] + (moja ? pesa(P[i - 1], P[i]) : hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])));
   const largo = L[L.length - 1], AC = 0.7, corto = largo < vel * AC, v = corto ? sqrt((largo * vel) / AC) : vel, ta = corto ? largo / v : AC, dura = largo / v + ta;
   const lleva = (w) => (w < ta ? (v * w * w) / (2 * ta) : w > dura - ta ? largo - (v * (dura - w) ** 2) / (2 * ta) : v * (w - ta / 2));
   const punto = (d) => { let i = 1; const e = tope(d, 0, largo); while (i < L.length - 1 && L[i] < e) i++; const k = (e - L[i - 1]) / (L[i] - L[i - 1] || 1); return [mezcla(P[i - 1][0], P[i][0], k), mezcla(P[i - 1][1], P[i][1], k)]; };

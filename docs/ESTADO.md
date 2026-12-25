@@ -37,7 +37,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **El pueblo crece** (lote 18, campamentos 630 a 637, PR 261, en `main`): la primera parte de la idea 56. Cada etapa de 1.25M a 10M trae un vecino con su casa o una obra; cada seis paradas, otra obra;
   y un árbol cumple años con el libro. Lo ya cruzado llega de uno en uno, por semana. No se guarda nada, y las visitas ven el pueblo de siempre. La montaña y el valle nuevos quedan para los lotes que siguen. [630]
   La gente empieza a llegar el 28 dic 2026 (`SALIDA`, en `app/static/pueblo-crece.js`), después del despliegue, para que el dueño vea la primera llegada. [635]
-- **Animaciones y flujo** (lote 19, campamentos 640 a 649): los osos miran antes de girar, pisan sin patinar y se asientan al parar; de una escena a otra nadie se encima, y en ninguna le tapan la cara a nadie.
+- **Animaciones y flujo** (lote 19, campamentos 640 a 649): los osos miran antes de girar, pisan sin patinar y se asientan al parar; de una escena a otra nadie se encima, y en ninguna le tapan la cara a nadie. (PR 263, en `main`)
   En la app, las ventanas salen de donde se tocó y vuelven ahí, las pestañas se relevan sin hueco, el recibo sale antes y del portón se pasa a la app sin corte. Una prueba avisa si vuelve un salto. [645, 647, 649]
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
@@ -79,9 +79,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 ## Los lotes que faltan
 Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por lotes, **una sesión por lote**. El reparto es una propuesta: él puede cambiar el orden cuando quiera. Qué es cada idea está en [proxima-version.md](proxima-version.md).
 
-| Lote | Qué es | Ideas | Ojo |
-|---|---|---|---|
-| 18 | El pueblo crece | 56, su primer lote | Los pasos de 1.25M a 10M traen vecinos con su casa, las obras y el árbol de los años. No depende de la montaña nueva |
+Los de ese reparto ya están todos hechos. Faltan la orilla, que va por regiones, y las montañas nuevas de la idea 56, que se cuentan más abajo.
 
 **La orilla, región por región.** El lote 8 hizo el lago y sus cuentas; faltan cinco regiones. Son 36 lugares en
 seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí sí se nota una compra pequeña.
@@ -90,22 +88,16 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
   `valle3d/fuente`, con la revisión de [LEEME](../valle3d/LEEME.md).
 - **Cómo se añade una región**: sus lugares van en un archivo como `valle3d/fuente/lago.js`, con la ficha y las medidas de [517](campamentos/517-la-franja-en-el-valle.md) y [518](campamentos/518-el-lago.md). Las seis van en el orden de la página.
 - **Después, una región cada tres meses**, con las fechas que da la página: el bosque antes del 22 mar 2027, el cafetal antes del 5 jul, los talleres antes del 27 sep, el cañón antes del 27 dic y el
-  cerro del viento antes de abril de 2028. Cada una se intercala entre los lotes de la tabla.
+  cerro del viento antes de abril de 2028. Cada una se intercala entre los demás lotes.
 - **Lo que choca**: la isla del faro (64) con el faro del lago, y la montaña siguiente (56), que también está al otro lado del agua. Se acomodan antes de hacer esas ideas. El globo (33) y la pesca (46)
   encajan en el paseo.
 - **El peso**: hasta 320 llamadas de dibujo. En Navidad la página midió 319, sin gorro ni sombra en los osos de los lugares vecinos.
 
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
-**con cuatro sesiones trabajando siempre** (lo pidió así ese día). En marcha: 18 y 19; los demás ya están en `main`. El 18 partió de la rama del 10, por los lugares nuevos.
-**Entran en este orden: 18 y 19** (el 17 y el 11 entraron el 25 de diciembre). Aparte, una sesión hace solo el análisis y los bocetos de la 56, La montaña siguiente
+**con cuatro sesiones trabajando siempre** (lo pidió así ese día). Aparte, una sesión hace solo el análisis y los bocetos de la 56, La montaña siguiente
 (rama `claude/bocetos-montana-siguiente`). El dueño los aprobó el 24 dic 2026 y pidió pensar mejor la montaña: el análisis está en su `LA-MONTANA.md`. **Decidido ese día**: se mejoran las cuatro nuevas y también la de hoy por dentro (silueta, cumbre y bandera, intactas); el camino por subir pasa de asfalto a piedra clara; las cuatro se hacen a mano, unos 9 lotes y medio hasta un bitcoin, y las montañas son siempre de 10 millones. Antes de construir ninguna quiere verlas dibujadas en la página. Los pinares ya los vio y los aprobó: «exacto eso es lo que buscamos para nuevas montanas creatividad y mejores cosas». Son la vara para las demás. Quien las dibuja tiene libertad: aventura, diseño propio y sin un tema obligado. Vio siete en contorno, y el volcán y la de hoy ya modelados: **aprobó todas**, con una condición: antes de llevar cada una a la app, el orquestador la critica a fondo y se pule. La de hoy, mejorada, entra primero, en su propio lote. **Ese lote no se abre todavía**: el dueño pidió seguir hoy en bocetos (pulido general y buenos caminos) y probablemente empezar mañana; lo dice él. Al irse a dormir (25 dic, de madrugada): seguir con las sesiones que hay y **no abrir ninguna nueva hasta que despierte y hable con el orquestador**. Con el pueblo lleno, la portada va en 317 de 320 dibujos: la montaña mejorada no puede costar más que la de ahora. Lo que falle en
 el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
-
-| Lote | Rama | Campamentos | Con quién roza |
-|---|---|---|---|
-| 18 | `claude/lote-18-el-pueblo-crece` | 630 a 639 | 11 (los paseos cruzan el pueblo) y 17 (las casas se ven por detrás), ya en `main` |
-| 19 | `claude/lote-19-animaciones-y-flujo` | 640 a 649 | 11 (el paso entre pestañas) y 18 (los vecinos nuevos usan el mismo motor) |
 
 - **Las demás sesiones no abren otra.** Cada lote parte de la rama del 7, o de `main` si el 7 ya entró, y no toca la rama de otro.
 - **Para chocar poco**: lo nuevo va en archivos propios y en los compartidos (`montar.js`, `paisaje-3d.js`, `terreno.js`, `agua.js`, `styles.css`, `index.html`, `app.js`) queda solo la línea que lo llama.
@@ -121,8 +113,6 @@ el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión 
 - La orilla sale sola en la tele; en el Modo ambiental todavía no. [519]
 - El 10 de mayo, hacia las 5:58, el gato pasa rozando los pies del tallador. [561]
 - En Historia, a quien va en una fila que da la vuelta a la plaza (el desfile, las palmas) la franja del teléfono lo ve cruzar el borde. [563]
-- En la orilla, al irse de noche, la cabeza de los tres da un tirón de 11 a 19 cm. [645]
-- La osezna que sale de la laguna sube a veces 28 cm de golpe: ahí la orilla es empinada. [645]
 
 **Al cerrar un lote**, en este orden:
 1. Todo probado («Definición de terminado» de CLAUDE.md), subido a su rama, y cada idea hecha marcada en proxima-version.md con su campamento.

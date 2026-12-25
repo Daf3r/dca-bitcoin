@@ -6,10 +6,10 @@
 | | Antes del lote | Ahora |
 |---|---|---|
 | Avisos en los 120 cambios de escena que de verdad da el calendario en dos años | 241, en 40 cambios | **Ninguno** |
-| El peor de ellos | Un cuerpo 97 cm dentro de otro | Una osezna que sube 28 cm de golpe al salir del agua, según cómo caigan los tiempos |
+| El peor de ellos | Un cuerpo 97 cm dentro de otro | Una osezna que sube 28 cm de golpe al salir del agua, según cómo caigan los tiempos. Arreglado en el [649](649-el-cierre-con-el-pueblo-nuevo.md) |
 | El pie que apoya resbala: plaza, posada, desfile | 52, 52 y 46 % | **15, 15 y 9 %** |
 | Decidir por dónde va cada quien | De 10 a 325 ms de un tirón | Por ratitos de 5 ms |
-| Los tres de la orilla, la cabeza | Saltos de 32 cm al llegar | 11 a 19 cm, solo al irse de noche |
+| Los tres de la orilla, la cabeza | Saltos de 32 cm al llegar | 11 a 19 cm, solo al irse de noche. En el [649](649-el-cierre-con-el-pueblo-nuevo.md), 11 a 13 |
 | El farolero al echarse en su llanta | La cabeza saltaba 1.6 m | Se va recostando |
 
 ## Qué hace ahora quien cambia de escena
@@ -89,7 +89,7 @@ Cada fila es una escena en el valle de verdad: dos momentos de la llegada, andan
 ![Hoja 10](../pulido-visual/645/plaza-10.webp)
 
 ## Lo que se dejó y por qué
-- **El que sale a veces** es la osezna saliendo de la laguna: sube 28 cm en una décima porque la orilla ahí es empinada.
+- **El que sale a veces** es la osezna saliendo de la laguna: subía 28 cm en una décima porque la orilla ahí es empinada. Desde el [649](649-el-cierre-con-el-pueblo-nuevo.md) sube 11.
 - **Los clavados no cuentan como salto.** La medida no mira la subida y la bajada dentro de la laguna (de 36 a 46 en x y de 94 a 101 en z): los oseznos se echan al agua a propósito. Fuera de ahí, sí.
 - **La medida perdona** un roce de patita de menos de 25 cm y lo que pasa detrás de las casas, donde nadie lo ve. Se ha pasado dos veces, repartida en tres y en cuatro partes, porque el orden cambia los tiempos.
 - **Los que se tocan ya puestos** se abrazan (la medianoche), bailan (la boda, el aniversario) o comparten paraguas. Son así a propósito.

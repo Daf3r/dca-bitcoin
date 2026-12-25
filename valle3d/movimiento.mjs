@@ -6,6 +6,7 @@
 //      node movimiento.mjs --reales 1/4   (los pasos que de verdad se dan en dos años de calendario, cada uno desde su escena; una parte de cuatro) [645]
 //      node movimiento.mjs cumbre ronda ronda=obra geminidas rueda playa   (lo que no es un momento de la plaza: `SUELTOS`)
 //      node movimiento.mjs orilla orilla=garzas   (llegar a un lugar de la orilla, que saluden, acampar y recoger; sin lugar, uno tras otro)
+//      --solo cabeza   solo lo que diga eso (en la orilla, las patitas que saludan llenan la lista)
 //      --talla 2035-09-15 lo mide con los oseznos de ese día, que crecen (570): una escena nueva se mira con la de hoy y con esa.
 //      `=dato` es lo que ese momento necesita saber (el mes del huerto, las tardes de obra); `--llega`, cómo caminan hasta su puesto.
 import { build } from 'esbuild';
@@ -17,6 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : Number(arg.splice(i, 2)[1]); };
 const MIRA = lee('--mira', 0), DURA = lee('--segundos', 60), SEGUIDOS = lee('--seguidos', 0), REALES = arg.includes('--reales') ? arg.splice(arg.indexOf('--reales'), 2)[1].split('/').map(Number) : null, llega = arg.includes('--llega') && Boolean(arg.splice(arg.indexOf('--llega'), 1)), PASO = 1 / 30;
+const SOLO = arg.includes('--solo') ? arg.splice(arg.indexOf('--solo'), 2)[1] : '';
 const TALLA = arg.includes('--talla') ? arg.splice(arg.indexOf('--talla'), 2)[1] : '2026-12-24';
 /** Lo que se perdona: metros de salto en un cuadro (en un adulto), cuánto se estira un brazo (el motor llega a 1.3) y grados que gira de golpe una patita.
  * Con `--fino`, lo que se le pide a algo nuevo; sin él, lo que no se le perdona a nada. */
@@ -304,7 +306,7 @@ async function reales() {
 if (REALES) { const pasos = (await reales()).filter((x) => !lista.length || !arg.length || arg.some((k) => x.startsWith(`${k} `) || x.endsWith(` ${k}`))); seguidos(pasos.filter((_, i) => i % REALES[1] === REALES[0] - 1).flatMap((x) => x.split(' ')), true); }
 if (SEGUIDOS) seguidos(lista);
 for (const x of lista) {
-  const [k, dato = ''] = x.split('='), l = mide(k, dato);
+  const [k, dato = ''] = x.split('='), l = mide(k, dato).filter(([que]) => que.includes(SOLO));
   if (l.length) mal++;
   console.log(`${l.length ? '✗' : '✓'} ${x}`);
   for (const [que, { n, peor, t }] of l.slice(0, 14)) console.log(`   ${que}: ${peor.toFixed(2)} en el segundo ${t.toFixed(1)}${n > 1 ? ` · ${n} cuadros` : ''}`);
