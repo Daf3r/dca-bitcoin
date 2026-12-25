@@ -26,10 +26,11 @@ function pon(deUna = false) {
   const va = cabe() && abajo() ? pestana : '';
   if (va === puesta) return;
   const seVe = !raiz.hasAttribute('data-escena-fuera') && scrollY < tope + altoFranja();
+  const de = puesta;
   puesta = va;
   if (va) raiz.dataset.franja = va; else delete raiz.dataset.franja;
-  // De pie, desde la portada la cámara gira bastante más: va un poco más despacio.
-  valle.ve(va || 'portada', deUna || !seVe ? 0.01 : !puesta && valle.ligero ? 1.35 : 1);
+  // De pie, entre la portada y un lugar la cámara gira bastante más: va un poco más despacio.
+  valle.ve(va || 'portada', deUna || !seVe ? 0.01 : valle.ligero && !(va && de) ? 1.35 : 1);
 }
 asoma.alto = () => (cabe() ? altoFranja() : 0);
 asoma.va = () => {
