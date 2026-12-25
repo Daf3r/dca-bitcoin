@@ -297,11 +297,17 @@ export function vecindad({ alCambiar } = {}) {
     },
     /** A quién le toca asomarse a la plaza: toda la semana al que acaba de llegar y, en un día corriente, a uno distinto cada día, un rato en cuatro de las horas. */
     asoma: (fecha, h) => (nuevo ? (h >= 8 && h < 20 ? nuevo : '') : estan.length && [9, 11, 14, 16].includes(h) ? estan[floor(azar(fecha, 'asoma') * estan.length)] : ''),
-    /** @param {number} t el reloj de la escena @param {{ s: number, fecha: string, cabe: boolean, llueve: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3 }} op `s`, los segundos del día; `cabe`, si en la plaza hay sitio */
-    mueve(t, { s, fecha, cabe, llueve, deUna, mira, quieto: calma, ojo }) {
+    /** @param {number} t el reloj de la escena @param {{ s: number, fecha: string, cabe: boolean, llueve: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3, obra?: '' | 'espera' | 'sube' }} op `s`, los segundos del día; `cabe`, si en la plaza hay sitio; `obra`, cómo va la casa que sube (barrio.js) */
+    mueve(t, { s, fecha, cabe, llueve, deUna, mira, quieto: calma, ojo, obra = '' }) {
       if (!estan.length) { if (G.visible) G.visible = false; return; }
       G.visible = true;
-      for (const o of todos) if (o.estrena) { o.sale = calma ? 0 : t + o.estrena; o.estrena = 0; }
+      for (const o of todos) if (o.estrena) {
+        o.nace ??= t;
+        // Primero se termina su casa y después sale. Si nadie mira la calle, sale igual: también lo esperan en la plaza.
+        if (!calma && (obra === 'sube' || (obra === 'espera' && t - o.nace < 45))) { o.sale = Infinity; continue; }
+        o.sale = calma ? 0 : t + (o.sale ? 1.6 : o.estrena);
+        o.estrena = 0;
+      }
       const dt = t - antes, salta = deUna || dt < 0 || dt > 1, adentro = todos.filter((o) => t < o.sale).map((o) => o.quien);
       antes = t;
       const pide = (/** @type {number} */ h) => { const asoma = cabe && !llueve && !DESFILE(h, fiesta) ? this.asoma(fecha, h) : ''; return { c: [h, asoma, llueve, estan.length, fiesta, fecha, adentro].join(), op: { dia: nuevo ? 'llega' : fecha, asoma, fiesta, llueve, adentro } }; };
@@ -364,10 +370,9 @@ export function vecindad({ alCambiar } = {}) {
     },
     /** La cabeza de alguien, para tocarla o rotularla. */
     cabeza: (s, k = 0.72) => new T.Vector3().copy(s.obj.position).setY(s.obj.position.y + s.alto * k),
-    /** Para las pruebas: dónde está cada quien. */
-    get plan() { return plan; },
     /** Quién anda ahora en la plaza, ya parado en su sitio. */
     get asomado() { return todos.find((o) => o.obj.visible && o.enPlaza)?.nombre ?? ''; },
+    /** Para las pruebas: dónde está cada quien. */
     get sitios() { return Object.fromEntries(todos.filter((o) => o.obj.visible).map((o) => [o.quien, o.ahi])); },
   };
 }

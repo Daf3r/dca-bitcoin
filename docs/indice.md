@@ -226,5 +226,12 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [606-pesca-en-la-laguna.md](campamentos/606-pesca-en-la-laguna.md): **un minuto de pesca con el pescador** (idea 46): las reglas, cuándo se ofrece, los diez que pueden salir y cómo se guardan en el cuaderno.
 - [610-los-animales-sueltos.md](campamentos/610-los-animales-sueltos.md) (610 a 614): **los animales andan por el valle**: la tabla de quién hace qué, los guiones (`andanzas.js`, `rutas.js`), la regla de no quedarse quietos, los patos, cómo se van a media vuelta y el botón que sigue a la visita.
 - [630-el-plano-del-pueblo.md](campamentos/630-el-plano-del-pueblo.md): **el pueblo crece** (idea 56, primera parte): dónde va cada casa y cada obra, el mapa de lo que pisan las 92 escenas de la plaza, y cómo se decide qué hay cada día.
+- [631-las-casas-y-la-calle-nueva.md](campamentos/631-las-casas-y-la-calle-nueva.md): **los dieciséis pasos**, de 1.25M a 10M: qué trae cada uno, las reglas de cuándo llega, las casas, la calle de noche y en Navidad, y cuánto pesa.
+- [632-las-obras-y-el-arbol-de-los-anos.md](campamentos/632-las-obras-y-el-arbol-de-los-anos.md): **una obra cada seis paradas** y el árbol que cumple años con el libro.
+- [633-los-once-ositos.md](campamentos/633-los-once-ositos.md): **los once vecinos nuevos**: su ropa, su talla y qué hacen con las manos.
+- [634-el-dia-de-los-vecinos-nuevos.md](campamentos/634-el-dia-de-los-vecinos-nuevos.md): **su día**: la agenda por horas para que nadie tope con nadie, la visita a la plaza y el desfile de los once.
+- [635-la-casa-que-sube.md](campamentos/635-la-casa-que-sube.md): **la obra que sube y el vecino que sale**, y por qué espera a que se mire la calle.
+- [636-el-pueblo-de-cada-dia.md](campamentos/636-el-pueblo-de-cada-dia.md): **qué pueblo enseña cada pantalla** y con qué fecha: la película, «El mismo lugar», las visitas.
+- [637-quien-llego-y-quien-sigue.md](campamentos/637-quien-llego-y-quien-sigue.md): **la noticia del Diario** y el paseo a la calle nueva.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

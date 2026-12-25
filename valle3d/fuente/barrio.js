@@ -562,6 +562,8 @@ export function barrio({ alCambiar } = {}) {
     grupo,
     get estorba() { return estorba; },
     get hay() { return Boolean(dentro); },
+    /** La obra de hoy: si espera a que la miren, si está subiendo o si ya no hay nada que ver subir. @returns {'' | 'espera' | 'sube'} */
+    get obra() { return !sube ? '' : sube.desde === undefined ? 'espera' : 'sube'; },
     /** Lo que se mueve: los caballitos, el columpio, las agujas de la relojería y, si hoy cambió algo, la obra que sube. Desde la portada la calle no se ve: la obra espera a que `cam` la tenga delante. */
     mueve(t, h, cam) {
       for (const G of sube ? [dentro, sube.viejo] : dentro ? [dentro] : []) for (const o of G.children) { o.userData.mueve?.(t); if (h !== undefined) o.userData.hora?.(h); }

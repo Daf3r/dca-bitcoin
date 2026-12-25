@@ -17260,7 +17260,7 @@ html .esta-semana > .rep-const { flex: 1 0 auto; --tarjeta-relleno: 0px; }
 /* --- El Diario, en portada: la foto a un lado y, al otro, el titular y las noticias cortas del día. Abierto, la edición entera. */
 .dia-noticias { display: grid; gap: 8px; margin-top: 12px; font-size: 0.97rem; line-height: 1.45; color: var(--dia-tinta2); }
 .dia-noticias > p { margin: 0; }
-.dia-noticias > [hidden] { display: none; }
+.dia-noticias > [hidden], html:not([data-tresd]) #dia-pueblo { display: none; }
 .dia-noticias b { color: var(--dia-tinta); }
 .dia-noticias .enlace { position: relative; display: inline; min-height: 0; font-size: inherit; text-align: left; }
 .dia-noticias .enlace::after { content: ""; position: absolute; inset: -14px -8px; }

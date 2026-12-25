@@ -106,5 +106,5 @@ export function puebloDeHoy(libro, f, op) {
 export function cuentaDelPueblo(p) {
   if (!p) return { ultimo: '', sigue: '' };
   const s = PASOS[p.n], VA = s?.va ?? ['ya tiene sus estacas', 'ya tiene cimientos', 'ya tiene paredes', 'ya le ponen el techo', 'ya casi está'];
-  return { ultimo: p.n ? PASOS[p.n - 1].cuenta : '', sigue: !s || p.parte === null ? '' : `${s.quien ? 'Después llega' : 'Después viene'}${/^los /.test(s.sigue) ? 'n' : ''} ${s.sigue}${s.obra ? `: ${s.quien ? `${s.obra[0].toLowerCase()}${s.obra.slice(1)} ` : ''}${VA[p.parte]}` : ''}.` };
+  return { ultimo: p.n ? PASOS[p.n - 1].cuenta : '', sigue: !s || p.parte === null ? '' : `${s.quien ? 'Después llega' : p.n ? 'Después viene' : 'Viene'}${/^los /.test(s.sigue) ? 'n' : ''} ${s.sigue}${s.obra ? `: ${s.quien ? `${s.obra[0].toLowerCase()}${s.obra.slice(1)} ` : ''}${VA[p.parte]}` : ''}.` };
 }

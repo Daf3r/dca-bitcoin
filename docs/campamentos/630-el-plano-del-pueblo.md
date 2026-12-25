@@ -36,4 +36,4 @@ Una sola función (`app/static/pueblo-crece.js`) recibe las compras y una fecha,
 - **Lo que sigue se ve levantar**: el siguiente lote tiene sus estacas y un letrero con el dibujo del oficio, y la obra sube por partes conforme se avanza hacia esa etapa. Se sabe quién viene
   sin una sola cifra.
 - **Un día viejo enseña el pueblo de ese día**: la película, «Antes y hoy», el diario y la foto pasan su fecha a la misma función.
-- **Las visitas, la entrada y la cubierta de privacidad** no la llaman: ahí el pueblo es siempre el de hoy, con sus árboles y su cafetal.
+- **Las visitas, la entrada y la cubierta de privacidad** no la llaman: ahí el pueblo es el de antes de crecer, con sus árboles y su cafetal.

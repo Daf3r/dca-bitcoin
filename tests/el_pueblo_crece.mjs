@@ -33,6 +33,9 @@ const casos = {
       const q = await ultimo(p);
       assert.equal(q?.n ?? null, n, `${dia}: ${JSON.stringify(q)}`);
       assert.equal(await hay(p), n !== null);
+      // (637) El Diario lo dice en un renglón, sin una cifra.
+      const linea = p.locator('#dia-pueblo'), noticia = (await linea.isVisible()) ? await linea.innerText() : '';
+      if (n) assert.match(noticia, /^Pueblo\. Llegó la heladera y abrió la heladería\. Después viene la floristería: [^\d]+\.$/); else assert.equal(noticia, '');
       if (n) {
         assert.ok(q.arbol > 5, 'el árbol se plantó en el primer aniversario de la primera compra');
         assert.equal(await p.evaluate(() => window.valles.at(-1).cabezaDe('La costurera') !== undefined), true, 'quien ya llegó anda por ahí y se puede tocar');

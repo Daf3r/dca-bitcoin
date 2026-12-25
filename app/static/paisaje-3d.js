@@ -18,7 +18,7 @@ import { calidad, companero, irALaOrilla, orilla3d, paseo, sigueLaTarjeta, tresD
 import { peliculaDeHoy } from './cine-del-valle.js';
 import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
 import { encontrados, encuentra, SITIOS } from './gato.js';
-import { elPueblo } from './el-pueblo.js';
+import { elPueblo, noticiaDelPueblo } from './el-pueblo.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
 const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-sin');
@@ -353,6 +353,7 @@ function alDia() {
   const otro = fuera?.dia?.();
   valle.ponDia(conPizarra(otro ?? hoyDelValle(), alDia, otro || fuera?.ventana ? undefined : R.items));
   valle.ponOrilla(datosOrilla());
+  noticiaDelPueblo();
   descansa();
 }
 /** Entra o sale de la tele. */
