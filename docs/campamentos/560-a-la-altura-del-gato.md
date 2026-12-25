@@ -17,6 +17,7 @@ La barra de lugares ya tiene siete; con ocho, en 320 px cada botón quedaba de 3
 - **La cámara va por donde él ya pisó.** Es lo que resolvió todo: por ahí seguro se cabe. Sigue su rastro a unos cuatro metros (cinco en vertical); si él se le viene de frente, lo espera y lo mira pasar; si algo lo tapa, se arrima o rodea.
 - Antes probé una cámara con un brazo que giraba a su alrededor y se encogía. Se metía en la fuente y daba tirones: no volver a eso.
 - Lo que no se mueve no se atraviesa nunca: al arrimarse, resbala por el borde. De quien camina se aparta a un lado de su paso, mirando por dónde va a ir en el próximo segundo y medio (también si corre en redondo). Mientras corretean alrededor de la fuente, ese redondel es suyo y ni el gato ni la cámara entran.
+- **Con el gato sentado, la cámara se acomoda** (`acomoda`). A esta altura, a quien queda a menos de tres metros se le corta la cara con la orilla. Cuando la cámara se para, busca un sitio desde donde a nadie se le corte y nadie tape al gato, y camina hasta ahí. Él solo escoge caminos por los que quepan los dos (`cabeCam`): si no, la cámara se quedaba atorada contra alguien.
 - **No marea**: la vista nunca gira a más de 46° por segundo ni la cámara cambia de paso de golpe. Baja a la plaza por encima de todos y desciende al final (`posa`, en `montar.js: entrePoses`).
 - `montar.js: VIVAS` son las vistas que se mueven solas: `ve('gato')` llama a `empieza` y al irse a `acaba`. Ahí van también los otros paseos.
 - `valle.aGatas` da la fase, dónde va y la cámara: lo usan el cartel y las pruebas.
@@ -26,4 +27,4 @@ La barra de lugares ya tiene siete; con ocho, en 320 px cada botón quedaba de 3
 - **La maceta de la panadería** estaba en la boca del callejón, y todo el que salía por ahí la atravesaba. Se corrió bajo la otra ventana (`pueblo.js`).
 
 ## Medido
-En los ochenta momentos de la plaza, un minuto cada uno, a 1280 × 720 y a 390 × 844: la cámara nunca a menos de 0.4 m de algo o de alguien, el gato nunca encima de nadie, y alguien tapándolo cinco segundos como mucho. Dibuja de 165 a 232 llamadas, menos que la portada. `tests/los_paseos.mjs` repite seis de esos días en el CI.
+En los ochenta momentos de la plaza, un minuto cada uno, a 1280 × 720 y a 390 × 844: la cámara nunca a menos de 0.4 m de algo o de alguien, el gato nunca encima de nadie, y alguien tapándolo cinco segundos como mucho. Con la cámara quieta y una cara cortada: de 121 segundos en total, en 101 momentos de 80 segundos cada uno, a menos de 6, y nunca más de 1.3 seguidos. Dibuja de 165 a 232 llamadas, menos que la portada. `tests/los_paseos.mjs` repite seis de esos días en el CI.

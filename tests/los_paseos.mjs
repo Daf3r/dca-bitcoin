@@ -27,7 +27,7 @@ try {
       v.ve('plaza');
       v.ponDia(dia, true);
       da(2);
-      r[nombre] = { fijo: 9, gente: 9, gato: 9, giro: 0, tiron: 0, anda: 0 };
+      r[nombre] = { fijo: 9, gente: 9, gato: 9, giro: 0, tiron: 0, anda: 0, corta: 0 };
       const q = r[nombre], casa = v.gato?.cabeza;
       let p0 = null, d0 = null, v0 = null, g0 = null;
       v.ve('gato', 2.2);
@@ -42,6 +42,7 @@ try {
           v0 = u;
           q.giro = Math.max(q.giro, (d.angleTo(d0) / dt) * 57.3);
           q.anda += Math.hypot(g.x - g0.x, g.z - g0.z);
+          if (g.corta()) q.corta += dt;
         }
         p0 = c.clone(); d0 = d; g0 = { x: g.x, z: g.z };
       });
@@ -146,6 +147,7 @@ try {
     assert(q.fijo > 0.3 && q.gente > 0.3, `${n}: la cámara pasa a ${q.fijo.toFixed(2)} m de lo fijo y a ${q.gente.toFixed(2)} de la gente`);
     assert(q.gato > 0.1, `${n}: el gato pasa a ${q.gato.toFixed(2)} m de alguien`);
     assert(q.giro < 60 && q.tiron < 15, `${n}: la cámara gira a ${q.giro.toFixed(0)}° por segundo y tira a ${q.tiron.toFixed(1)}`);
+    assert(q.corta < 2.5, `${n}: ${q.corta.toFixed(1)} s con la cámara quieta y a alguien cortado o tapando`);
     assert(q.anda > 10, `${n}: solo anduvo ${q.anda.toFixed(1)} m`);
     assert.deepEqual([q.fase, q.vuelve], ['no', true], `${n}: ${JSON.stringify(q)}`);
   }

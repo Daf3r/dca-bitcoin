@@ -63,7 +63,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
   /** 'no' · 'llama' (deja lo que hacía) · 'pasea' · 'seVa' (al callejón, y de ahí a su sitio) */
   let fase = 'no', meta = null, via = [], por = 0, desde = 0, sentado = 0, replan = 0, ultimos = [], toque = -99, semilla = 1, lluvia = 0, alto1 = 1;
   const a = { x: 0, y: PISO, z: 0, ry: 0, v: 0, anda: 0, zanco: 0, sienta: 0, salto: 0 }, brinco = { de: null, a: null, u: 0 };
-  const cabeza = new T.Vector3(), azar = () => { semilla = (Math.imul(semilla ^ (semilla >>> 15), 2246822519) + 3266489917) >>> 0; return semilla / 4294967296; };
+  const cabeza = new T.Vector3(), v3 = new T.Vector3(), azar = () => { semilla = (Math.imul(semilla ^ (semilla >>> 15), 2246822519) + 3266489917) >>> 0; return semilla / 4294967296; };
 
   // ── Quién anda por la plaza ──
   const antes = new Map();
@@ -71,7 +71,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
   let gente = [], corren = -99, hoy = [];
   function mira(dt, t) {
     gente = [];
-    const uno = (id, x, y, z, r) => {
+    const uno = (id, x, y, z, r, oso) => {
       if (y > PISO + 2 || z < 84 || z > 122 || x < -72 || x > -8) { antes.delete(id); return; }
       const p = antes.get(id) ?? { x, z, vx: 0, vz: 0 }, k = 1 - exp(-dt * 8);
       if (dt > 0) {
@@ -82,9 +82,9 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
       p.x = x; p.z = z;
       antes.set(id, p);
       const v = hypot(p.vx, p.vz), h = atan2(p.vx, p.vz), w = p.w ?? 0;
-      gente.push({ x, z, r, vx: p.vx, vz: p.vz, v, en: v < 0.25 ? () => [x, z] : (s) => [x + sin(h + (w * s) / 2) * v * s, z + cos(h + (w * s) / 2) * v * s] });
+      gente.push({ x, z, r, oso, vx: p.vx, vz: p.vz, v, en: v < 0.25 ? () => [x, z] : (s) => [x + sin(h + (w * s) / 2) * v * s, z + cos(h + (w * s) / 2) * v * s] });
     };
-    for (const s of osos.todos) if (s.obj.visible) uno(s.quien, s.obj.position.x, s.obj.position.y, s.obj.position.z, 0.3 * s.alto * (s.crece ?? 1)); else antes.delete(s.quien);
+    for (const s of osos.todos) if (s.obj.visible) uno(s.quien, s.obj.position.x, s.obj.position.y, s.obj.position.z, 0.3 * s.alto * (s.crece ?? 1), s); else antes.delete(s.quien);
     const p = vis.mascotas(t).perro;
     if (vis.perro) uno('perro', p.x, p.y, p.z, 0.75);
     for (const [i, o] of vis.sueltos.plaza.aqui.entries()) uno(`suelto${i}`, o.x, o.y, o.z, 0.3 * o.alto);
@@ -95,15 +95,17 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
   /** ¿Cabe ahí, sin nadie encima ni nada en medio? */
   const cabe = (x, z, aire = 0.75) => ![...GRUESOS, ...FINOS, ...hoy].some((e) => (e.length === 4 ? x > e[0] - aire && x < e[1] + aire && z > e[2] - aire && z < e[3] + aire : hypot(x - e[0], z - e[1]) < e[2] + aire)) && !gente.some((q) => hypot(x - q.x, z - q.z) < q.r + 1);
 
+  /** ¿Pasa por ahí la cámara? */
+  const cabeCam = (x, z) => !parados().some(([u, v, q]) => hypot(x - u, z - v) < q - 0.05) && ![...GRUESOS, ...FINOS, ...hoy].some((e) => (e.length === 4 ? hypot(x - tope(x, e[0], e[1]), z - tope(z, e[2], e[3])) : hypot(x - e[0], z - e[1]) - e[2]) < 0.45);
+
   // ── El paseo ──
   function escoge(t) {
     const libres = SITIOS.map((s, i) => ({ s, i, d: hypot(s[0] - a.x, s[1] - a.z) })).filter(({ s, i, d }) => d > 3.5 && !ultimos.includes(i) && cabe(s[0], s[1]));
     // De frente antes que de vuelta: así la cámara no tiene que dar media vuelta.
-    let mejor = null, c0 = 1e9;
-    for (const q of libres) {
-      const c = abs(cerca(atan2(q.s[0] - a.x, q.s[1] - a.z), a.ry)) * 2.2 + abs(q.d - 9) * 0.22 + azar() * 1.6;
-      if (c < c0) [mejor, c0] = [q, c];
-    }
+    for (const q of libres) q.c = abs(cerca(atan2(q.s[0] - a.x, q.s[1] - a.z), a.ry)) * 2.2 + abs(q.d - 9) * 0.22 + azar() * 1.6;
+    libres.sort((p, q) => p.c - q.c);
+    // Y por donde quepa también la cámara, que va detrás: si no, se queda atorada contra alguien.
+    const pasa = ({ s: [x, z] }) => { meta = { x, z }; traza(); const l = largoDe(via); for (let d = 1; d < l; d += 0.4) if (!cabeCam(...enVia(d))) return false; return true; }, mejor = libres.slice(0, 5).find(pasa) ?? libres[0];
     if (!mejor) { ultimos = ultimos.slice(-1); meta = null; sentado = t + 4; return; }
     ultimos = [...ultimos, mejor.i].slice(-5);
     meta = { x: mejor.s[0], z: mejor.s[1], mira: mejor.s[2] };
@@ -200,7 +202,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
   function termina() { fase = 'no'; G.visible = false; via = []; meta = null; vis.gatoFuera(false); }
 
   // ── La cámara ──
-  const cam = { hay: false, x: 0, z: 0, vx: 0, vz: 0, y: PISO + 1.15, mira: null, gira: 0, d: 4, lejos: 4.2, via: null, rehace: 0, espera: 0, junto: 99 }, pose = { p: new T.Vector3(), o: new T.Vector3(), fov: 52, aire: 0, cerca: 0.35, pisa: 0.7, posa: true };
+  const cam = { hay: false, x: 0, z: 0, vx: 0, vz: 0, y: PISO + 1.15, mira: null, gira: 0, d: 4, lejos: 4.2, via: null, rehace: 0, espera: 0, junto: 99, sitio: null, juzga: 0, atora: 0 }, pose = { p: new T.Vector3(), o: new T.Vector3(), fov: 52, aire: 0, cerca: 0.35, pisa: 0.7, posa: true };
   /** Por dónde ha pisado el gato, cada palmo. */
   let huellas = [];
   const AIRE = 0.55, tapa = () => [...GRUESOS, ...hoy, ...gente.filter((q) => q.v < 0.6).map((q) => Object.assign([q.x, q.z, q.r], { vivo: true }))];
@@ -225,8 +227,54 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
       if (c < c0) [mejor, c0] = [[px, pz], c];
     }
     const [px, pz] = mejor ?? [sale0[0], sale0[1] + 5];
-    Object.assign(cam, { hay: true, x: px, z: pz, vx: 0, vz: 0, y: PISO + 1.15, mira: null, gira: 0, d: 4, lejos: 4.2, via: null, espera: t + 16, junto: 99 });
+    Object.assign(cam, { hay: true, x: px, z: pz, vx: 0, vz: 0, y: PISO + 1.15, mira: null, gira: 0, d: 4, lejos: 4.2, via: null, espera: t + 16, junto: 99, sitio: null, juzga: 0, atora: 0 });
     if (cz >= 94) traza(); // ahora que se sabe dónde está, que la rodee
+  }
+  /** Las caras de quienes están cerca: [x, y, z, medio ancho, hacia dónde mira]. */
+  const caras = () => gente.filter((q) => q.oso && q.v < 0.5 && hypot(q.x - a.x, q.z - a.z) < 9).map(({ oso: s, x, z }) => {
+    const alto = s.alto * (s.crece ?? 1);
+    s.obj.updateWorldMatrix(true, false);
+    s.huesos[7].getWorldPosition(v3);
+    return [v3.x, max(s.obj.position.y + 0.3 * alto, v3.y) + 0.13 * alto, v3.z, 0.2 * alto, s.obj.rotation.y, x, z];
+  });
+  /** Desde ahí, mirando al gato, ¿a cuántos se les cortaría la cara con la orilla de la pantalla? Entera o fuera, bien; a medias, de cerca, parece un error. */
+  function cortadas(px, pz, x, z, lista, holgura = 0) {
+    const d = hypot(x - px, z - pz), m = atan2(x - px, z - pz), y = PISO + 1.15 + max(0, 2.8 - d) * 0.5, D = max(2.5, d), sube = atan2(PISO + 1.75 + min(D, 5) * 0.09 - y, D), alto = Math.tan(((alto1 < 1 ? 60 : 52) * PI) / 360);
+    let n = 0;
+    for (const [cx, cy, cz, r, ry, ox, oz] of lista) {
+      const dx = cx - px, dz = cz - pz, e = hypot(dx, dz);
+      if (e > 4.2 || cos(atan2(px - ox, pz - oz) - ry) < -0.2) continue;
+      const g = cerca(atan2(dx, dz), m), fondo = e * cos(g), va = (cy - y) * cos(sube) - fondo * sin(sube), z1 = fondo * cos(sube) + (cy - y) * sin(sube);
+      if (z1 < 0.1) continue;
+      const u = (e * sin(g)) / z1 / alto / alto1, w = va / z1 / alto, ru = (r * 1.1) / z1 / alto / alto1 + holgura * 0.2, rw = (r * 1.15) / z1 / alto + holgura * 0.1;
+      const dentro = abs(u) + ru < 1 && abs(w) + rw < 1, fuera = abs(u) - ru > 1 || abs(w) - rw > 1;
+      if (!dentro && !fuera) n += 1 + max(0, 3 - e) * 0.5;
+    }
+    // Y que nadie se ponga en medio, ni quede tan cerca que sea una pared.
+    for (const q of gente) {
+      if (q.v >= 0.5) continue;
+      const dx = q.x - px, dz = q.z - pz, e = hypot(dx, dz), g = cerca(atan2(dx, dz), m), l = abs(e * sin(g)), f = e * cos(g);
+      if (f > 0.2 && f < d - 0.5 && l < q.r * 0.75 + holgura) n += 2.5;
+      else if (f > 0 && f < 2.3 && l - q.r < f * alto * alto1) n += 0.6 + (2.3 - f) * 0.8;
+    }
+    return n;
+  }
+  /** Un sitio cerca desde donde se vea al gato, a nadie se le corte la cara y nadie tape. Si no hay, el que mejor. */
+  function acomoda(x, z, todo, atorada) {
+    const lista = caras(), ya = cortadas(cam.x, cam.z, x, z, lista);
+    if (ya < 0.5) return null;
+    let mejor = null, c0 = ya * 10 - 1;
+    for (let i = 0; i < 36; i++) for (const r of [2.6, 3.4, 4.2, 5, 5.8]) {
+      const w = (i / 36) * 2 * PI, px = x + sin(w) * r, pz = z + cos(w) * r, va = hypot(px - cam.x, pz - cam.z);
+      if (va > 12 || pz < 94.6) continue;
+      const c = min(va, 6) * 1.1 + abs(r - 4) * 0.5;
+      if (c >= c0 || !cabe(px, pz, 0.6)) continue;
+      const k = c + cortadas(px, pz, x, z, lista, 0.3) * 10;
+      if (k >= c0 || !libre(px, pz, x, z, [...GRUESOS, ...hoy], 0.05)) continue;
+      const k1 = k + (libre(cam.x, cam.z, px, pz, todo, AIRE * (atorada ? 0.2 : 0.8)) ? 0 : atorada ? 99 : 4);
+      if (k1 < c0) [mejor, c0] = [[px, pz], k1];
+    }
+    return mejor;
   }
   /** Va a salir del callejón. */
   const asoma = (t) => { Object.assign(a, { x: FONDO[0], y: PISO, z: FONDO[2], ry: PI * 0.02 }); planta(t); };
@@ -242,8 +290,16 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
     if (d > cam.junto + 0.5 || t > cam.espera) cam.espera = 0;
     let quiere = [cam.x, cam.z], i = huellas.length - 1, queda = 0;
     for (let l = 0; i > 0 && l < lejos; i--) l += hypot(huellas[i][0] - huellas[i - 1][0], huellas[i][1] - huellas[i - 1][1]);
-    if (i >= 0) {
-      quiere = huellas[i];
+    // Con el gato quieto, la cámara también se para: si ahí a alguien se le corta la cara, o queda en medio, se corre a donde no.
+    if (fase !== 'pasea' || a.v > 0.2 || z < 94) cam.sitio = null;
+    else if (t > cam.juzga) {
+      // Si entre dos no cabe y se quedó atorada, busca otro al que se llegue derecho.
+      cam.atora = cam.sitio && hypot(cam.vx, cam.vz) < 0.15 && hypot(cam.sitio[0] - cam.x, cam.sitio[1] - cam.z) > 0.5 ? cam.atora + 1 : 0;
+      cam.juzga = t + 0.5;
+      cam.sitio = acomoda(x, z, todo, cam.atora > 0) ?? (cam.sitio && !cam.atora && cortadas(...cam.sitio, x, z, caras()) < 0.5 ? cam.sitio : null);
+    }
+    if (i >= 0 || cam.sitio) {
+      quiere = cam.sitio ?? huellas[i];
       if (libre(cam.x, cam.z, ...quiere, todo, AIRE)) cam.via = null;
       else {
         if (!cam.via || t > cam.rehace) { cam.via = ruta(conGente(mapa(hoy), parados()), [cam.x, cam.z], quiere); cam.rehace = t + 0.6; }
@@ -253,7 +309,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
         for (let l = min(largo, 3); l > 0.3; l -= 0.3) { const p = enVia(l, cam.via); if (l <= 0.9 || libre(cam.x, cam.z, ...p, todo, AIRE * 0.8)) { quiere = p; break; } }
       }
     }
-    const dx = quiere[0] - cam.x, dz = quiere[1] - cam.z, l = hypot(dx, dz) || 1, v = min(2.4, max(l, queda) * 1.3) * (cam.espera ? 0 : seLeVe ? paso(lejos - 1.1, lejos + 0.3, d) : 1);
+    const dx = quiere[0] - cam.x, dz = quiere[1] - cam.z, l = hypot(dx, dz) || 1, v = min(2.4, max(l, queda) * 1.3) * (cam.sitio ? 1 : cam.espera ? 0 : seLeVe ? paso(lejos - 1.1, lejos + 0.3, d) : 1);
     let [wx, wz] = [(dx / l) * v, (dz / l) * v];
     // Quien camina no se topa con ella: se hace a un lado.
     for (const q of gente) for (const w of [0, 0.4, 0.8, 1.2, 1.6]) {
@@ -327,7 +383,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
     get pose() { return pose; },
     get fase() { return fase; },
     get cabeza() { return G.visible ? cabeza : null; },
-    /** Para las pruebas: dónde va, a qué distancia está la cámara y quién anda cerca. */
-    get va() { return { ...a, meta, r: hypot(cam.x - a.x, cam.z - a.z), gente }; },
+    /** Para las pruebas: dónde va, a qué distancia está la cámara, quién anda cerca y si, con ella quieta, se corta una cara. */
+    get va() { return { ...a, meta, r: hypot(cam.x - a.x, cam.z - a.z), gente, corta: () => hypot(cam.vx, cam.vz) < 0.15 && abs(cam.gira) < 0.1 && cortadas(cam.x, cam.z, a.x, a.z, caras()) > 0.9 }; },
   };
 }

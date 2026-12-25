@@ -168,7 +168,7 @@ export function cabina(color, oscuro, quienes, hueca = false, alza = 0.12) {
   m.pon(new T.SphereGeometry(1, 28, 8, 0, 6.2832, 0, Math.PI / 2), '#2a6fb4', { y: y2 + 0.06, sx: W * 0.64, sy: 0.42, sz: D * 0.65 }).torno([[0, 0], [1, 0], [1.02, 0.05], [1, 0.1], [0, 0.1]], '#1f558e', { y: y2 + 0.01, sx: W * 0.645, sz: D * 0.655, n: 30 });
   // La puerta, con su manija.
   m.bloque(0.05, 0.84, 0.05, oscuro, { x: 0.42, y: y0 + 0.5, z: D / 2 + 0.01, r: 0.01 }).bloque(0.05, 0.84, 0.05, oscuro, { x: -0.42, y: y0 + 0.5, z: D / 2 + 0.01, r: 0.01 }).bloque(0.05, 0.18, 0.06, '#f0b94e', { x: 0.28, y: y0 + 0.76, z: D / 2 + 0.03, r: 0.02 });
-  v.esfera(hueca ? 0.07 : 0.13, '#fff3d0', { y: y2 - (hueca ? 0.22 : 0.16), n: hueca ? 24 : 10 });
+  v.esfera(hueca ? 0.07 : 0.13, '#fff3d0', { y: y2 - (hueca ? 0.22 : 0.16), z: hueca ? FOCO : 0, n: hueca ? 24 : 10 });
   const G = new T.Group(), a = new T.Mesh(m.geometria(), mate()), l = new T.Mesh(v.geometria(), brillo({ vertexColors: true })), [PIEL, LINEA] = pielYLinea(), pieles = [], lineas = [];
   // Las medidas de los osos son de 100 de alto: así el contorno sale del mismo grueso que en los demás.
   const K = 0.018;
@@ -213,10 +213,10 @@ function porDentro(m) {
     for (const z of [-0.7, 0, 0.7]) m.bloque(0.12, 0.05, 0.05, '#c08a30', { x: s * (a - 0.06), y: y0 + PASAMANOS - 0.02, z, r: 0.015 });
   }
   for (let i = 0; i < 7; i++) m.bloque(W - 0.3, 0.03, (D - 0.3) / 7 - 0.02, i % 2 ? '#f6e6c6' : '#efdab0', { y: y2 - 0.115, z: -b + 0.05 + ((i + 0.5) * (D - 0.3)) / 7, r: 0.01 });
-  m.bloque(0.12, 0.07, D - 0.28, MAD, { y: y2 - 0.14, r: 0.02 }).cil(0.05, 0.12, 0.06, FIERRO, { y: y2 - 0.19, n: 14 });
+  m.bloque(0.12, 0.07, D - 0.28, MAD, { y: y2 - 0.14, r: 0.02 }).cil(0.05, 0.12, 0.06, FIERRO, { y: y2 - 0.19, z: FOCO, n: 14 });
 }
-/** A qué altura del piso va el pasamanos. */
-export const PASAMANOS = 0.86;
+/** A qué altura del piso va el pasamanos, y en qué punto de la viga cuelga el foco: en medio, desde la esquina, le quedaba de pompón a quien va al lado. */
+export const PASAMANOS = 0.86, FOCO = 0.74;
 
 export function teleferico() {
   const G = new T.Group(), m = new Modelo(), v = new Modelo(), focos = [];

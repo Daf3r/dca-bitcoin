@@ -7,6 +7,7 @@ Lote 11, idea 68. En «Recorrer el valle», cartel de la **Laguna**, botón **Su
 - **Quién va al lado**: de día el tallador, que va por madera; desde las 17:00 el astrónomo. Ninguno de los dos sale en otra parte del valle a esa hora. Saluda al subir uno, se agarra del pasamanos, señala lo que se ve, y en las estaciones cuenta algo.
 - **A mitad del camino pasa la roja**, con tres oseznos que se vuelven y saludan. El de al lado también.
 - El cartel dice por dónde se va y con quién, y tiene «Volver a la laguna». No habla del libro.
+- **En las estaciones se le ve entero**: desde un poco antes de llegar se está de vuelta en la esquina, y solo entonces la mirada se voltea hacia él. En el cruce queda a la derecha: se ven la patita que saluda y la gorra, no media cara. En vertical, la esquina es más al fondo y la vista más abierta. El foco cuelga hacia la otra ventana: en medio, le quedaba de pompón.
 - Con el mouse se mira alrededor. Con el movimiento reducido no hay vuelo: se está dentro de una vez.
 - **Anda de 6:00 a 22:00** en el 3D. Antes solo de 7:00 a 16:30, más o menos, y no se podía subir de noche, que es cuando el pueblo se ve más bonito desde arriba. Con aguacero y mientras pasan los azacuanes espera abajo; si alguien va dentro, termina con él.
 

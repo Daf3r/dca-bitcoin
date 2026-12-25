@@ -4,12 +4,14 @@
 import * as T from 'three';
 import { TOMA } from './gestos.js';
 import { oso } from './osos.js';
-import { ASIENTO, CABINA, LLENA, PASAMANOS, SITIO, TALLA } from './teleferico.js';
+import { ASIENTO, CABINA, FOCO, LLENA, PASAMANOS, SITIO, TALLA } from './teleferico.js';
 import { mezcla, paso, tope } from './util.js';
 
 const { PI, abs, atan2, cos, exp, hypot, max, min, sin, tan } = Math;
 /** Donde se está de pie, en la cabina: al subir, en la esquina; en el cruce, en medio; para ver el valle, arrimado a su ventana (-x). */
-const SITIOS = [[0.74, 1.46, 0.66], [0.18, 1.48, 0.45], [-0.26, 1.5, 0.34]], PISO_C = CABINA.y0 + 0.13;
+const SITIOS = [[0.74, 1.46, 0.66], [0.02, 1.49, 0.46], [-0.26, 1.5, 0.34]], PISO_C = CABINA.y0 + 0.13;
+/** En vertical cabe menos a los lados: la esquina, más al fondo, y la vista más abierta mientras se le ve a él. */
+const ESQUINA = [0.93, 1.44, 0.85];
 /** Por dónde se puede entrar o salir: hacia el valle, por la puerta (cuesta abajo) y por el lado de afuera. */
 const BOCAS = [[-17, 2.6, 2], [-15, 2.4, 8], [-17, 2.6, -4], [-0.4, -0.6, 17], [-0.8, -3.5, 17], [-4, 0.6, 17], [5.4, 1.6, 17], [6.5, -1.5, 16], [16, 3, 5], [16, 3, -3], [-16, 4.4, 3], [-9, 1, 15]];
 /** Lo que se mira, en el valle. */
@@ -26,14 +28,14 @@ export function enCabina({ tel, arboles, alPoner }) {
   const cerca = arboles.filter(([x, , z]) => x > 14 && x < 66 && z > 20 && z < 112);
   const D = tel.userData, [roja, mia] = D.cabinas, pose = { p: new T.Vector3(), o: new T.Vector3(), fov: 56, aire: 0, cerca: 0.08, pisa: 0.3, boca: new T.Vector3() };
   const v = new T.Vector3(), w = new T.Vector3(), gira = new T.Vector3(0, 1, 0);
-  let fase = 'no', t0 = 0, fin = 0, hueca = null, con = null, suyos = [], antes = [], ahora = 0;
+  let fase = 'no', t0 = 0, fin = 0, hueca = null, con = null, suyos = [], antes = [], ahora = 0, alta = false;
   /** Hacia dónde se mira, desde la ventana del valle: `y` hacia la montaña y `p` hacia arriba, con lo que lleva de velocidad. `cerca`: cuánto se arrimó a la ventana. */
   const mira = { y: 0.62, p: -0.06, vy: 0, vp: 0 }, a = { cerca: 0, vc: 0, ry: 0.72, vuelta: 0 };
 
   const claro = (o) => o.traverse((h) => { h.receiveShadow = false; });
   const boca = new T.Vector3(-17, 3, 2);
   /** Dónde se está ahora, en la cabina. */
-  const en = (i) => { const [A, B, C] = SITIOS; return mezcla(mezcla(A[i], B[i], tope(a.cerca)), C[i], tope(a.cerca - 1)); };
+  const en = (i) => { const [A1, B, C] = SITIOS, A = alta ? ESQUINA : A1; return mezcla(mezcla(A[i], B[i], tope(a.cerca)), C[i], tope(a.cerca - 1)); };
   /** La cabina hueca y los osos que se mueven: se hacen la primera vez que alguien se sube. */
   function arma() {
     if (!hueca) {
@@ -81,7 +83,7 @@ export function enCabina({ tel, arboles, alPoner }) {
    * Si ninguna está libre (recién salida de una estación), el vuelo dura un poco más y la cabina ya pasó. Devuelve lo que durará.
    */
   function escoge(fuera, dura, entra) {
-    const sitio = entra ? SITIOS[0] : [en(0), en(1), en(2)], g = mia.rotation.y;
+    const sitio = entra ? (alta ? ESQUINA : SITIOS[0]) : [en(0), en(1), en(2)], g = mia.rotation.y;
     let mejor = BOCAS[0], menos = Infinity, tarda = dura;
     prueba: for (const mas of dura < 0.5 ? [1] : [1, 1.25, 1.5, 1.8, 2.1]) for (const c of BOCAS) {
       let n = 0;
@@ -114,14 +116,18 @@ export function enCabina({ tel, arboles, alPoner }) {
   function toca(t) {
     const { en, u: k } = D.viaje, va = t - t0;
     // Recién subido se saluda a quien va al lado, aunque la cabina ya vaya andando.
-    if (va < 6.2) return [0.77, -0.08, 0];
-    if (en === 'arriba' || en === 'abajo') return [0.78, -0.09, 0.3];
+    if (va < 6.2) return [alta ? 0.73 : 0.77, -0.08, 0];
+    if (en === 'arriba' || en === 'abajo') return [0.78, -0.09, 0];
     const sube = en === 'sube', [ya, pa] = hacia(sube === k < 0.5 ? LAGO : PUEBLO), cruce = paso(0.33, 0.42, k) * (1 - paso(0.56, 0.66, k));
-    return [mezcla(tope(ya, -0.34, 0.5), sube ? 0.12 : -0.05, cruce), mezcla(tope(pa, -0.24, 0.1), -0.08, cruce), 2 - cruce];
+    // Antes de llegar se vuelve a la esquina, y hasta estar ahí no se voltea a verlo: así en la estación se le ve entero, y no pasa cortado por la orilla.
+    const vuelve = conEl(D.viaje), voltea = vuelve ? paso(1.15, 0.35, a.cerca) : 0;
+    return [mezcla(mezcla(tope(ya, -0.34, 0.5), sube ? 0.12 : -0.05, cruce), 0.78, voltea), mezcla(mezcla(tope(pa, -0.24, 0.1), -0.08, cruce), -0.09, voltea), vuelve ? 0 : 2 - cruce];
   }
 
+  /** En las estaciones, y desde un poco antes de llegar, se está con él. */
+  const conEl = ({ en, u: k }) => en === 'arriba' || en === 'abajo' || k > 0.81;
   function mueveOsos(t, dt) {
-    const { en, u: k } = D.viaje, va = t - t0, parada = en === 'arriba' || en === 'abajo', recien = va < 6.2;
+    const { en, u: k } = D.viaje, va = t - t0, parada = conEl(D.viaje), quieta = en === 'arriba' || en === 'abajo', recien = va < 6.2;
     // De cara a quien subió, o a la ventana: se voltea con pasitos.
     const quiere = recien || parada ? 0.72 : -PI / 2 + 0.1, falta = quiere - a.ry, paso0 = tope(falta * 2.2, -1.5, 1.5);
     a.vel = dt > 0 && dt < 0.2 ? mezcla(a.vel ?? 0, paso0, 1 - exp(-dt * 6)) : 0;
@@ -132,10 +138,10 @@ export function enCabina({ tel, arboles, alPoner }) {
     const asido = (1 - paso(0.1, 0.5, abs(a.ry + PI / 2 - 0.1))) * (recien || parada ? 0 : 1);
     a.asido = dt > 0 && dt < 0.2 ? mezcla(a.asido ?? 0, asido, 1 - exp(-dt * 3.2)) : asido;
     // Señala el pueblo un rato, y saluda a los de la otra cabina al cruzarse.
-    const enseña = en === 'sube' || en === 'baja' ? paso(0.16, 0.19, k) * (1 - paso(0.29, 0.32, k)) + paso(0.74, 0.77, k) * (1 - paso(0.86, 0.89, k)) : 0;
+    const enseña = quieta ? 0 : paso(0.16, 0.19, k) * (1 - paso(0.29, 0.32, k)) + paso(0.67, 0.7, k) * (1 - paso(0.77, 0.8, k));
     const d = roja.position.distanceTo(mia.position), cerca = parada ? 0 : 1 - paso(7, 9.5, d), hola = cerca * a.asido;
     // En la estación cuenta algo, con la palma abierta.
-    const dice = parada && !recien ? paso(0.18, 0.32, k) * (1 - paso(0.72, 0.86, k)) * (1 - a.asido) : 0;
+    const dice = quieta && !recien ? paso(0.18, 0.32, k) * (1 - paso(0.72, 0.86, k)) * (1 - a.asido) : 0;
     const manos = saluda > 0.001 ? undefined : dice > 0.001 ? [null, { capas: [[CUENTA, dice * (0.94 + 0.06 * sin(t * 5.2))]] }] : [{ capas: [[BARRA, a.asido]] }, { capas: [[BARRA, a.asido * (1 - hola)], [D.quien === 'astronomo' ? CIELO : ALLA, enseña * a.asido * (1 - hola)]] }];
     con.anima(t, { anda, zanco: a.vuelta, saluda: max(saluda, hola), brazo: saluda > 0.001 ? -1 : 1, manos: hola > 0.001 ? undefined : manos, gira: !recien && !parada ? 0.5 * paso(0.3, 0.33, k % 0.5) * (1 - paso(0.4, 0.43, k % 0.5)) * (1 - cerca) : 0 });
     cruza(d < 15 && !parada);
@@ -157,7 +163,7 @@ export function enCabina({ tel, arboles, alPoner }) {
     luz(l) {
       const va = ahora - t0;
       if (fase !== 'va' || va < 1.2) return false;
-      v.set(0, CABINA.y2 - 0.3, 0).applyEuler(mia.rotation).add(mia.position);
+      v.set(0, CABINA.y2 - 0.3, FOCO).applyEuler(mia.rotation).add(mia.position);
       l.set(v.x, v.y, v.z, 0.01 + 3.6 * paso(1.2, 2.6, va));
       return true;
     },
@@ -186,12 +192,11 @@ export function enCabina({ tel, arboles, alPoner }) {
     /** @param {{ alto: number, raton: T.Vector2, deUna: boolean }} de `alto`, ancho entre alto de la pantalla */
     mueve(t, dt, { alto, raton, deUna }) {
       ahora = t;
+      alta = alto < 1;
       if (fase === 'no') return;
       if (fase === 'seVa' && t > fin) { fase = 'no'; cambia(false); return; }
       if (deUna && t - t0 < 7) t0 = t - 20; // sin movimiento no hay saludo: se llega y ya se está mirando
       const [y, p, cerca] = toca(t), corre = dt > 0 && dt < 0.2 && !deUna;
-      // En vertical cabe menos a los lados: se mira un poco más hacia él y se abre la vista.
-      pose.fov = alto < 1 ? 62 : alto < 1.5 ? 56 : 50;
       if (corre) {
         const paso1 = tope((cerca - a.cerca) * 1.2, -0.42, 0.42);
       a.vc += tope(paso1 - a.vc, -dt * 0.5, dt * 0.5);
@@ -203,6 +208,7 @@ export function enCabina({ tel, arboles, alPoner }) {
           mira[k] += mira[vk] * dt;
         }
       } else { a.cerca = cerca; a.vc = 0; mira.y = y; mira.p = p; mira.vy = mira.vp = 0; }
+      pose.fov = alto < 1 ? mezcla(82, 62, paso(0, 1, a.cerca)) : alto < 1.5 ? 56 : 50;
       mueveOsos(t, dt);
       coloca(deUna ? 0 : 1, raton);
     },
