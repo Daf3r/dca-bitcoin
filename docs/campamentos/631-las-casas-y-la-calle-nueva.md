@@ -75,7 +75,7 @@ día corriente y comprueba, en vivo y pasando de la cena del 31 a las uvas, al p
 ## Con los paseos y con la maqueta
 - **El gato** los rodea: en ocho minutos de paseo, en cinco días distintos, no pasa a menos de 1.4 m de los de siempre ni de 2.7 m de los nuevos.
 - **El globo** pasa a más de seis metros de los techos nuevos.
-- **La franja de Historia** cuenta también con ellos (`vecindad.js: paradas`): salen enteros o no salen, a 1920 y a 390. A 1920, con el pueblo ya lleno, en 2 de 24 momentos la bombera queda cortada por arriba.
+- **La franja de Historia** cuenta también con ellos (`vecindad.js: paradas`): salen enteros o no salen, a 1920 y a 390. Se miraron 32 momentos a 1920 con el pueblo ya lleno: en uno asoma, al fondo, la punta de las botas de la costurera (3 puntos de pantalla).
 - **Los patios de atrás** ([621](621-la-espalda-del-valle.md)), que solo se ven en la maqueta: cuatro casas dan al camino de los vecinos nuevos. Lo que tenían en medio del paso (dos huertas y un tendedero) es ahora una banca con macetas pegada a la pared; la cuerda que queda es más corta.
 - **El bosque de atrás** de la maqueta deja libre la calle y los juegos.
 
