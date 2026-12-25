@@ -1,15 +1,16 @@
 // Las montañas propias (bocetos): cada una cambia el camino, el agua, la roca y la llegada. `VESTIDOS['m-pinar']`, etc.; las lee bocetos.mjs.
 // Se cosen al vuelo en la copia, encima del vestido de cada valle. Nada de esto entra en la app.
 import { readFileSync } from 'node:fs';
+import { CONTORNOS } from './contornos.mjs';
 
 const lee = (n) => readFileSync(new URL(`./montes/${n}.js`, import.meta.url), 'utf8');
 /** Cambia un texto por otro y falla si no está. */
 const cambia = (t, de, a) => { if (!t.includes(de)) throw new Error(`no encuentro «${de.slice(0, 90)}»`); return t.replace(de, () => a); };
 const entre = (t, de, a, por) => { const i = t.indexOf(de), j = t.indexOf(a, i); if (i < 0 || j < 0) throw new Error(`no encuentro «${de.slice(0, 60)}» … «${a.slice(0, 60)}»`); return t.slice(0, i) + por + t.slice(j); };
 
-const terreno = (forma) => (t) => {
+const terreno = (forma, retoca = (q) => q) => (t) => {
   t = cambia(t, 'function monteEn(x, z) {', 'function monteDeHoy(x, z) {');
-  t = cambia(t, '/**\n * (517) La orilla de acá', `${lee('terreno-comun').replace('/*FORMA*/', () => lee(forma))}\n/**\n * (517) La orilla de acá`);
+  t = cambia(t, '/**\n * (517) La orilla de acá', `${lee('terreno-comun').replace('/*FORMA*/', () => retoca(lee(forma)))}\n/**\n * (517) La orilla de acá`);
   t = cambia(t, 'export const camino = cinta(puntosDe(RUTA), 0.8, 9, base, 0.1, 1.75);', 'export const camino = cintaPlanta(FORMA.ruta, 0.7, base, { suave1: 7, ancho: FORMA.ancho ?? ((y) => mezcla(1, 0.8, tope(y / 58))), ladea: (y) => mezcla(0.1, 0.4, tope((y - 12) / 24)) });');
   // Al camino se le corta la peña por arriba y se le hace su repisa por abajo. Un puente o un túnel no tocan el suelo.
   t = entre(t, '  const c = caminoCerca(x, z);\n  return c ?', '};\nconst trozos', `  const c = caminoCerca(x, z);
@@ -32,7 +33,7 @@ const terreno = (forma) => (t) => {
   t = cambia(t, 'if (h > 42) return 1.05;\n    if (h > 16) return 1.75;', 'if (h > 15) return 1.12;');
   return t;
 };
-const piezas = (cuales, { cama, piedra }) => (t) => {
+const piezas = (cuales, { cama, piedra }, retoca = (q) => q) => (t) => {
   t = cambia(t, "import { Modelo, mezcla, paso, semilla } from './util.js';", "import { Modelo, mezcla, paso, semilla, tope } from './util.js';");
   t = cambia(t, "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : 1;", "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : (q.a ?? 1);");
   // El camino: su cama de piedra por tramos, sin raya. Lo encendido pasa por encima, también en los puentes.
@@ -56,7 +57,7 @@ const piezas = (cuales, { cama, piedra }) => (t) => {
   t = cambia(t, 'repisa(t, 5, 3.3);', 'repisa(t, 3.7, 2.7);');
   t = cambia(t, "function puente(m, a, b) {", "export function puente(m, a, b) {");
   t = cambia(t, '  void arroyo;\n  return G;', '  void arroyo;\n  agüita(G, m);\n  return G;');
-  return `${t}\n${lee('camino-comun')}\n${lee(cuales)}\nexport { nubesPropias };`;
+  return `${t}\n${lee('camino-comun')}\n${retoca(lee(cuales))}\nexport { nubesPropias };`;
 };
 /** La roca que se rompe a su manera: `color` calcula \`piedra\`; `donde`, cuánta roca hay; `bulto`, cómo se levanta. */
 const roca = ({ color, donde, bulto = '', cabeza = '' }) => (t) => {
@@ -89,8 +90,35 @@ const GRANITO = {
 `,
   bulto: '      nm = normalize(nm + roca*muro*(vec3(tg.x, 0., tg.y)*(g3.x - .5)*.75 + vec3(0., (g4.x - .5)*.5, 0.)));',
 };
+const BASALTO = {
+  donde: 'max(smoothstep(.34, .44, inc + (hn - .5)*.12), smoothstep(19., 25., P.y + (hn - .5)*15. + (hf - .5)*5.))*smoothstep(10., 14., P.y)',
+  color: `      // Basalto: por fuera, coladas negras y ceniza; el borde, escoria roja; por dentro, capas de colores y abajo columnas.
+      vec2 qv = (P.xz - vec2(27., -6.))/vec2(21., 15.); float dentro = smoothstep(1.03, .96, length(qv))*smoothstep(24., 28., P.y);
+      float ca = floor(fn.x*3.1)*7.3 + floor(fn.z*2.3)*3.1;
+      vec3 g3 = lascas(vec2(uu*.42 + ca, P.y*.17 + ca)), g4 = lascas(vec2(uu*1.05 + 2.*ca, P.y*.05 - ca));
+      vec3 piedra = mix(vec3(.085,.080,.115), vec3(.225,.195,.215), g3.y);
+      piedra = mix(piedra, vec3(.33,.27,.255), smoothstep(.55, .8, ruido(P.xz*.16 + P.y*.05))*(1. - muro)*.75);
+      float rojo = smoothstep(37., 50., P.y + (hn - .5)*13.)*(1. - dentro); piedra = mix(piedra, mix(vec3(.30,.10,.075), vec3(.50,.20,.12), g3.y), rojo*.82);
+      float capa = P.y*.42 + (hn - .5)*1.3 + sin(uu*.12)*.3, n1 = azar1(vec2(floor(capa), 4.)), bo = smoothstep(.0, .12, fract(capa))*smoothstep(1., .9, fract(capa));
+      vec3 capas = n1 < .28 ? vec3(.62,.30,.16) : n1 < .52 ? vec3(.40,.15,.11) : n1 < .76 ? vec3(.74,.46,.25) : vec3(.27,.15,.17); capas *= mix(.72, 1., bo)*mix(.86, 1.08, g3.y);
+      vec3 colu = mix(vec3(.13,.115,.15), vec3(.29,.245,.265), g4.y)*mix(.45, 1., smoothstep(.02, .14, g4.z));
+      piedra = mix(piedra, mix(colu, capas, smoothstep(33., 37., P.y + (hn - .5)*3.)), dentro);
+      piedra *= mix(1., mix(.66, 1., smoothstep(.02, .10, g3.z)), muro*(1. - dentro));
+      piedra *= mix(vec3(.66,.66,.82), vec3(1.22,1.14,1.04), smoothstep(-.35, .75, fn.x*.75 + fn.z*.35 + (azar1(vec2(ca, 3.)) - .5)*.3));
+`,
+  bulto: '      nm = normalize(nm + roca*muro*(vec3(tg.x, 0., tg.y)*(mix(g3.x, g4.x, dentro) - .5)*.7));',
+};
 export const montanas = (V) => {
   const con = (base, mas) => { const r = { ...V[base] }; for (const [k, l] of Object.entries(mas)) r[k] = [...(r[k] ?? []), ...l]; return r; };
+  V['m-piedra'] = con('piedra', {
+    'terreno.js': [terreno('piedra')],
+    'camino.js': [piezas('piedra-piezas', { cama: '#e6d2b2', piedra: { losa: ['#dcc8a8', '#cdb795', '#e8d8bb', '#bfa888'], grada: ['#e8d8bb', '#cdb795'], borde: ['#5a525c', '#665a60', '#4a4550'], muro: ['#a4928c', '#8f7f7d', '#b7a496', '#7d7071'] } })],
+    'suelo.js': [roca(BASALTO)],
+    'teleferico.js': [teleferico([70, 26])],
+    'faroles.js': faroles,
+    'lejania.js': conNubes,
+    'pueblo.js': [sinHito('arco')],
+  });
   V['m-pinar'] = con('pinar', {
     'terreno.js': [terreno('pinar')],
     'camino.js': [piezas('pinar-piezas', { cama: '#f3e4cc', piedra: { losa: ['#e9d9c0', '#d9c6ab', '#f3e6d0', '#cdb99f'], grada: ['#f3e6d0', '#d9c6ab'], borde: ['#9b8c86', '#b3a398', '#857873'], muro: ['#efdfc6', '#dccbb0', '#f6ead4', '#cfbda2'] } })],
@@ -99,5 +127,14 @@ export const montanas = (V) => {
     'faroles.js': faroles,
     'lejania.js': conNubes,
     'pueblo.js': [sinHito('pino')],
+  });
+  // Los contornos: un recorte plano de cada idea, con el valle de fondo.
+  const CLARA = { cama: '#f3e4cc', piedra: { losa: ['#e9d9c0', '#d9c6ab', '#f3e6d0', '#cdb99f'], grada: ['#f3e6d0', '#d9c6ab'], borde: ['#9b8c86', '#b3a398', '#857873'], muro: ['#efdfc6', '#dccbb0', '#f6ead4', '#cfbda2'] } };
+  for (const [n, { valle, bahia, d }] of Object.entries(CONTORNOS)) V[`c-${n}`] = con(valle, {
+    'terreno.js': [terreno('contorno', (q) => q.replace('/*BAHIA*/false', String(!!bahia)))],
+    'camino.js': [(t) => `import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';\n${piezas('contorno-piezas', CLARA, (q) => q.replace('/*DIBUJO*/', () => d.replace(/\n\s*/g, '')))(t)}`],
+    'teleferico.js': [(t) => cambia(t, 'export function teleferico() {\n  const G = new T.Group()', 'export function teleferico() {\n  const G = new T.Group(); G.visible = false; const nada = 0')],
+    'faroles.js': faroles,
+    'pueblo.js': [sinHito({ pinar: 'pino', piedra: 'arco', costa: 'molino', nieve: 'cristales' }[valle])],
   });
 };
