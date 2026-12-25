@@ -26,6 +26,24 @@ Para cada hora se arma una agenda: quién está dónde y cuándo camina. Antes d
 
 Lo que no se sabe de antemano (que llueva, que en la plaza empiece otra cosa) se resuelve andando: cada uno sigue desde donde está. La agenda nueva se arma en pedacitos, para no frenar la escena.
 
+## A nadie se le tapa la cara
+Se revisó también contra las cosas, no solo contra los otros osos, desde las dos cámaras de «la calle» (1920 y 390) y con todas las obras puestas. Se movieron catorce sitios de ocho vecinos. Los que más se notaban:
+
+| Quién | Qué lo tapaba | Dónde va ahora |
+|---|---|---|
+| El gemelo, en su vuelta | La torre del tobogán | A un lado, entre el tobogán y la mamá |
+| El relojero, en su vuelta | El techo de los caballitos | Al lado del pozo, a la vista (sirve con y sin caballitos) |
+| La bombera, por la tarde | El poste del farol y el hombro del carpintero | Más atrás, entre la clínica y la relojería |
+| La bombera, por la mañana | Las casas de delante | En los claros entre las casas |
+| La heladera, en su vuelta | Quedaba pegada a la costurera | Junto a su puesto |
+| La florista | Los caballitos y la heladera | Un paso a la izquierda, y su vuelta junto al horno |
+| La doctora, por la mañana | El techo del pozo | A la orilla de la pérgola |
+
+- **Solo cuenta quien está parado.** Al caminar se vale un momento: por detrás del pozo se pasa en seis segundos o menos, y nadie espera ahí.
+- De 6 a 10 hay quien está en la calle de atrás, entero detrás de una casa. No se le ve, así que no se ve cortado. El carpintero, el gemelo y la costurera asomaban a medias: se corrieron un paso.
+- **Lo mide `node valle3d/caras-calle.mjs`**: pinta la calle por profundidad, saca la silueta de cada vecino y recorre el día segundo a segundo. Falla si alguien pasa más de cinco segundos parado con más de un quinto de la cara
+  tapada, o con más de la mitad del cuerpo. Limpio en dos días enteros con 16, 14, 12 y 8 pasos y las seis obras.
+
 ## La visita a la plaza
 - **La semana en que llega**, el vecino baja a la plaza a presentarse, de 8 a 20. Después, en un día corriente, baja uno distinto cada día, un rato a las 9, a las 11, a las 14 y a las 16.
 - **Nunca** en una fiesta, una historia de varios días, un encuentro, el circo, una meta, Navidad o con lluvia (`cabeEnLaPlaza`).
@@ -46,6 +64,6 @@ Cada oso son tres dibujos: la piel, el contorno y la sombra. Once vecinos eran t
 huesos de todos: tres dibujos en total, y cada quien se mueve igual que antes (la imagen cambia en unos doscientos puntos de los bordes). Quien ya entró a su casa se encoge hasta no verse. Sirve porque ninguno se cambia de ropa.
 
 ## Se miró en imagen
-[La calle por la tarde](../pulido-visual/pueblo-crece/634-la-calle-de-tarde.webp), desde sus dos cámaras (nadie le tapa la cara a otro por la tarde), la visita en cuatro momentos, el desfile entero, y [una caminata con su paso y su giro](../pulido-visual/pueblo-crece/634-una-caminata.webp).
+[La calle por la tarde](../pulido-visual/pueblo-crece/634-la-calle-de-tarde.webp), en cuatro momentos, la visita en cuatro momentos, el desfile entero, y [una caminata con su paso y su giro](../pulido-visual/pueblo-crece/634-una-caminata.webp).
 
 También en el teléfono (390, 320 y acostado), de día, de noche, con lluvia y con la tormenta llegando. Acostado, al telón de la tormenta se le veía el borde por la izquierda: se ensanchó (`tormenta.js`).

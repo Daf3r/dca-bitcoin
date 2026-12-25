@@ -62,7 +62,7 @@ Lo pidió el dueño el 24 dic 2026, después de ver el gato de la mochila mal pu
 2. **Sombreros: uno por cabeza.** La panadera, el cartero, el músico, el globero, el pescador y «Tú» ya llevan el suyo; la abuela lleva moño, la maestra una flor y la osezna un lazo. El gorro de Navidad y el bonete son para el guía, el osezno, el farolero y los dos pequeños de la cumbre. Lo que tape la cabeza asienta en ella, deja fuera las orejas y no deja que el copete lo atraviese.
 3. **Nada atraviesa nada**: ropa, mochilas, bufandas, manos, muebles y postes. Lo que se lleva se agarra: ni flota ni entra en la palma.
 4. **Todo pisa el suelo** y tiene su sombra. Nadie dentro de la fuente, de una banca o de una mesa, tampoco de camino.
-5. **Todas las caras se ven** en el encuadre final: ni otro oso, ni un farol, ni un objeto por delante. Un vaso junto a la oreja parece un teléfono: se separa.
+5. **Todas las caras se ven** en el encuadre final: ni otro oso, ni un farol, ni un objeto por delante. Un vaso junto a la oreja parece un teléfono: se separa. En la calle nueva lo mide `caras-calle.mjs`.
 6. **La escala es la de su lugar**: en la cumbre los osos miden el doble que en la plaza.
 7. **En movimiento**, una tira de seis a ocho cuadros de cada cosa que cambia de manos, se abre o camina: los pies no resbalan y lo que pasa de uno a otro no queda en el aire.
    Antes, `node movimiento.mjs --fino <momento>` lo mide cuadro por cuadro, sin navegador y en segundos: ni saltos, ni brazos estirados de más, ni muñecas que giran de golpe. Con `--llega`, cómo caminan hasta su puesto; sin nombres, todos los momentos. Con `--talla 2035-09-15`, los oseznos de ese día, que crecen. `--seguidos 24 nada <momento> nada` revisa que al ir y volver a pie nadie se encime.
