@@ -11,7 +11,7 @@ const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { conso
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 /** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 const { build } = await import('../valle3d/mundos.mjs'), { outputFiles } = await build({
-  stdin: { contents: `${process.env.MUNDO ? `export { caras, deVerdad } from './${process.env.MUNDO}/gente.js'; export { contesta } from './gestos-mundo.js';` : ''} export { GATO, LETREROS } from './mundo.js';` + "export * from './terreno.js'; export { OCULTOS } from './monte.js'; export { refugios, caminoEncendido, rio } from './ladera.js'; export { sitios } from './postes.js'; export * as G from './globo.js'; export { CABINA, enElCable, ESTACION } from './teleferico.js'; export * as T from 'three';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
+  stdin: { contents: `${process.env.MUNDO ? `export { caras, deVerdad } from './${process.env.MUNDO}/gente.js'; export { contesta } from './gestos-mundo.js'; export { colgaderos, engalana, sitiosDePano } from './engalana.js'; export { ANCLAS } from './${process.env.MUNDO}/taller.js'; export { PUESTA } from './${process.env.MUNDO}/decorado.js'; export { momentos } from './momentos.js'; export { vida } from './vida.js'; export { FIJOS } from './camina.js'; export { HUERTO } from './mundo.js';` : ''} export { GATO, LETREROS } from './mundo.js';` + "export * from './terreno.js'; export { OCULTOS } from './monte.js'; export { refugios, caminoEncendido, rio } from './ladera.js'; export { sitios } from './postes.js'; export * as G from './globo.js'; export { CABINA, enElCable, ESTACION } from './teleferico.js'; export * as T from 'three';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
   write: false, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'subida-')), archivo = join(casa, 'm.mjs');
@@ -95,17 +95,18 @@ for (const [desde, o] of /** @type {[string, any][]} */ ([['el monitor', new T.V
   cumple(enteros.every((/** @type {number} */ n) => n === CUERPO.length), `desde ${desde}, de cuerpo entero en los tres campamentos (${enteros.join(', ')} de ${CUERPO.length})`);
 }
 
+/** A cuánto está lo primero que toca un rayo corto, o `lejos`. */
+const toca = (/** @type {number[]} */ o, /** @type {number[]} */ hacia, /** @type {number} */ lejos) => {
+  ray.set(new T.Vector3(...o), new T.Vector3(...hacia));
+  let m = lejos;
+  const vistas = new Set(Array.from({ length: Math.ceil(lejos * 2) + 1 }, (_, i) => `${en(o[0] + (hacia[0] * i) / 2)},${en(o[2] + (hacia[2] * i) / 2)}`));
+  for (const k of vistas) for (const t of casillas.get(k) ?? []) if (ray.intersectTriangle(A.fromArray(t), B.fromArray(t, 3), C.fromArray(t, 6), false, O)) m = Math.min(m, O.distanceTo(ray.origin));
+  return m;
+};
+
 // ── Los letreros de las etapas, donde el camino va sobre un muro: cada sitio de la lista ──
 if (v.LETREROS.sobre.length) {
   const cams = [new T.Vector3(0, 23.82, 220), new T.Vector3(-102, 45, 200)], W = new T.Vector3();
-  /** A cuánto está lo primero que toca un rayo corto, o `lejos`. */
-  const toca = (/** @type {number[]} */ o, /** @type {number[]} */ hacia, /** @type {number} */ lejos) => {
-    ray.set(new T.Vector3(...o), new T.Vector3(...hacia));
-    let m = lejos;
-    const vistas = new Set(Array.from({ length: Math.ceil(lejos * 2) + 1 }, (_, i) => `${en(o[0] + (hacia[0] * i) / 2)},${en(o[2] + (hacia[2] * i) / 2)}`));
-    for (const k of vistas) for (const t of casillas.get(k) ?? []) if (ray.intersectTriangle(A.fromArray(t), B.fromArray(t, 3), C.fromArray(t, 6), false, O)) m = Math.min(m, O.distanceTo(ray.origin));
-    return m;
-  };
   // (600) Los escondites del gato que en este mundo quedan en otra parte.
   for (const [id, { en: [x, y, z] }] of Object.entries(v.GATO)) {
     const piso = id === 'estacion' ? y - v.ESTACION.y - 0.06 /* las tablas del andén */ : toca([x, y + 1, z], [0, -1, 0], 3) - 1, ve = cams.map((o) => [0.5, 0.9, 1.3].flatMap((h) => [-0.35, 0, 0.35].map((a) => libre(o, W.set(x + a, y + h, z).clone()))).filter(Boolean).length);
@@ -126,6 +127,43 @@ if (v.LETREROS.sobre.length) {
     });
   }
   cumple(!malos.length, `los ${v.LETREROS.sobre.length} sitios para un letrero sobre el muro pisan firme, se ven y no tapan a nadie${malos.length ? `, menos ${malos.join('; ')}` : ''}`);
+}
+
+// ── (654) Lo que se cuelga en las fiestas grandes: ni metido en la piedra ni en el aire. Si la obra cambia de sitio, aquí salen los números nuevos (engalana.js: `SEPARA` y `PANZAS`) ──
+if (v.sitiosDePano) {
+  /** Cuánto aire hay detrás de un punto, hacia adentro del muro; negativo, metido. */
+  const aire = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {number} */ nx, /** @type {number} */ nz) => toca([x + nx * 3, y, z + nz * 3], [-nx, 0, -nz], 12) - 3;
+  const metidos = /** @type {string[]} */ ([]), sueltos = /** @type {string[]} */ ([]), roces = /** @type {string[]} */ ([]);
+  v.sitiosDePano(true).forEach((/** @type {number[]} */ [x, y, z, ry, w, h], /** @type {number} */ i) => {
+    const nx = Math.sin(ry), nz = Math.cos(ry);
+    let menos = 9, mas = -9;
+    for (let t = 0; t <= 1; t += 0.05) for (const u of [-0.5, -0.25, 0, 0.25, 0.5]) {
+      const q = aire(x + nz * u * w, y - 0.1 - t * (h + (1 - abs(u) * 2) * w * 0.42), z - nx * u * w, nx, nz);
+      if (q > -0.9) menos = Math.min(menos, q); // lo que está más de 0.9 por delante no es el muro: una antorcha, un pino
+      if (t < 0.1) mas = max(mas, q);
+    }
+    if (menos < 0.05) metidos.push(`${i}: le faltan ${(0.12 - menos).toFixed(2)}`);
+    if (mas > 1.5) sueltos.push(`${i}: a ${mas.toFixed(1)} m`);
+  });
+  cumple(!metidos.length && !sueltos.length, `los ${v.sitiosDePano(true).length} paños cuelgan pegados a su muro sin rozarlo${[...metidos, ...sueltos].length ? `, menos ${[...metidos, ...sueltos].join('; ')}` : ''}`);
+  const G2 = v.colgaderos();
+  G2.forEach((/** @type {any[]} */ [a, b], /** @type {number} */ i) => {
+    let p = 9;
+    for (const t of [0.2, 0.35, 0.5, 0.65, 0.8]) {
+      const k = 4 * t * (1 - t), s = (a.panza ?? 0) * k, n = hypot(a[3] + b[3], a[4] + b[4]) || 1, nx = (a[3] + b[3]) / n, nz = (a[4] + b[4]) / n, m = (/** @type {number} */ e) => a[e] + (b[e] - a[e]) * t;
+      const q = aire(m(0) + s * nx, m(1) - 0.42 * k, m(2) + s * nz, nx, nz);
+      if (q > -1.4) p = Math.min(p, q / k);
+    }
+    if (p < 0.12) roces.push(`${i}: ${(0.14 - p).toFixed(2)}`);
+  });
+  cumple(!roces.length, `las ${G2.length} guirnaldas libran el muro${roces.length ? `, menos ${roces.join('; ')}` : ''}`);
+  // Cada fiesta se arma entera, y al terminar no queda nada suyo.
+  const g = v.engalana(), cuenta = () => { let n = 0; g.grupo.traverse((/** @type {any} */ q) => { if (!q.geometry) return; n += (q.geometry.index?.count ?? q.geometry.attributes.position.count) / 3; if (q.geometry.attributes.position.array.some(Number.isNaN)) n = Number.NaN; }); return Math.round(n); };
+  const pesan = ['navidad', 'santa', 'calla', 'pascua', 'agosto', 'patria', 'difuntos', ''].map((de) => { g.pon({ de, meta: !de }, true); return [de || 'meta', cuenta()]; });
+  cumple(pesan.every(([, n]) => Number(n) > 1000 && Number(n) < 160_000), `cada fiesta, con lo suyo: ${pesan.map(([de, n]) => `${de}, ${n} triángulos`).join('; ')}`);
+  g.pon({}, false);
+  for (let i = 0; i < 400; i++) g.mueve(1 / 60);
+  cumple(cuenta() === 0, 'y al terminar se descuelga y no queda nada');
 }
 
 // ── El aire: el globo y las cabinas del teleférico ──
@@ -183,6 +221,48 @@ if (v.deVerdad) {
   }
   cumple(peor[0] < 0.6, `los ${v.deVerdad().length} vecinos, de cerca, se mueven sin tirones (${peor[0].toFixed(2)} m/s de un cuadro a otro: ${peor[1]})`);
   cumple(suelta[0] < 0.001, `lo que llevan no se despega de la mano (${(suelta[0] * 1000).toFixed(1)} mm)`);
+}
+// ── (653) El huerto de la abuela, en su prado: ni el camino ni nada de la montaña le pasa por encima ──
+if (v.HUERTO) {
+  const H = v.HUERTO, co = Math.cos(H.ry), se = Math.sin(H.ry), aire = (/** @type {number} */ x, /** @type {number} */ z) => { const a = x - H.x, b = z - H.z; return hypot(max(abs(a * co - b * se) - H.an / 2, 0), max(abs(a * se + b * co) - H.al / 2, 0)); };
+  const [losas, d] = v.camino.map((/** @type {any} */ n) => [n, aire(n.p.x, n.p.z)]).sort((/** @type {any} */ a, /** @type {any} */ b) => a[1] - b[1])[0], obra = [9, ''], q = new T.Vector3();
+  const pie = new T.Group(); pie.add(v.refugios().malla, v.caminoEncendido()); pie.updateMatrixWorld(true);
+  pie.traverse((/** @type {any} */ o) => { const g = o.geometry?.attributes.position; for (let i = 0; g && i < g.count; i++) { q.fromBufferAttribute(g, i).applyMatrix4(o.matrixWorld); const k = q.y < 6 ? aire(q.x, q.z) : 9; if (k < Number(obra[0])) { obra[0] = k; obra[1] = `${q.x.toFixed(1)}, ${q.z.toFixed(1)}`; } } });
+  cumple(d > 2.2 && Number(obra[0]) > 0.4, `el huerto queda a ${d.toFixed(2)} m del medio del camino (en ${losas.p.x.toFixed(1)}, ${losas.p.z.toFixed(1)}) y a ${Number(obra[0]).toFixed(2)} m de lo que hay levantado${obra[1] ? ` (en ${obra[1]})` : ''}`);
+}
+// ── (654) Lo que el reino saca a la plaza en cada escena: un minuto entero sin que nadie lo toque, y lejos de lo demás ──
+if (v.PUESTA) {
+  /** Cuánto queda libre entre un punto y un rectángulo de la planta [x0, x1, z0, z1]. */
+  const afuera = (/** @type {number} */ x, /** @type {number} */ z, /** @type {number[]} */ [a, b, c, d]) => hypot(max(a - x, 0, x - b), max(c - z, 0, z - d)), escenas = Object.keys(v.PUESTA);
+  /** @type {[number, string][]} */
+  const oso = [], cosa = [];
+  let hay = 0;
+  for (const k of escenas) {
+    const gente = v.vida(), raiz = new T.Group();
+    gente.crecen('2026-12-24');
+    const m = v.momentos(gente, false, (/** @type {number} */ t) => 36000 + t, () => ({ hoy: '2026-12-24', hora: 12 })), caja = (/** @type {any} */ o) => { const c = new T.Box3().setFromObject(o); return [c.min.x, c.max.x, c.min.z, c.max.z, c.min.y, c.max.y]; };
+    raiz.add(gente.grupo, m.grupo);
+    m.pon(k, true, k === 'cine' ? '' : 'x');
+    m.mueve(100);
+    raiz.updateMatrixWorld(true);
+    const son = m.grupo.children.filter((/** @type {any} */ o) => o.visible && o.userData.nombre), mias = son.filter((/** @type {any} */ o) => new RegExp(`^\\w+ ${k} \\d$`).test(o.userData.nombre)), otras = son.filter((/** @type {any} */ o) => !mias.includes(o));
+    hay += mias.length;
+    for (const o of mias) {
+      const r = caja(o), junto = (/** @type {number[]} */ q) => hypot(max(q[0] - r[1], 0, r[0] - q[1]), max(q[2] - r[3], 0, r[2] - q[3]));
+      for (const e of v.FIJOS) cosa.push([e.length === 3 ? afuera(e[0], e[1], r) - e[2] : junto(e), `${o.userData.nombre} y lo de siempre en ${e}`]);
+      // Lo que cuelga por encima y lo que se tiende en el suelo no estorban; los pedestales son el pie del arco.
+      for (const q of otras) { const c = caja(q); if (c[4] < r[5] && c[5] - r[4] > 0.12 && c[4] - r[4] < 1.9 && !(k === 'palmas' && /^arco/.test(q.userData.nombre))) cosa.push([junto(c), `${o.userData.nombre} y ${q.userData.nombre}`]); }
+    }
+    const cajas = mias.map((/** @type {any} */ o) => [o.userData.nombre, caja(o)]);
+    for (let t = 100; t < 160; t += 0.25) {
+      m.mueve(t);
+      gente.anima(t, [0, 0], false, null);
+      for (const s of gente.todos) if (s.obj.visible) for (const [n, r] of cajas) oso.push([afuera(s.obj.position.x, s.obj.position.z, r) - 0.24 * s.alto, `${n} y ${s.quien}, segundo ${t - 100}`]);
+    }
+  }
+  const [a, b] = [oso, cosa].map((l) => l.sort((p, q) => p[0] - q[0])[0]);
+  cumple(hay === Object.values(v.PUESTA).flat().length && a[0] > 0.2, `las ${hay} piezas de ${escenas.length} escenas dejan libre a cada oso (lo más cerca, ${a[0].toFixed(2)} m: ${a[1]})`);
+  cumple(b[0] > -0.02, `y no se meten en nada de la plaza (${b[0].toFixed(2)} m: ${b[1]})`);
 }
 console.log(mal ? `${mal} mal` : 'OK');
 process.exit(mal ? 1 : 0);

@@ -163,7 +163,7 @@ function marco(m, w, d, g, h, y, r, color, puerta = 0) {
 export const PUERTA = 0.5;
 /** La hoja de la puerta, con su bisagra en el origen: hacia `x`, del ancho del hueco. */
 function hoja(color, oscuro) {
-  const m = new Modelo(), { y0, y1 } = CABINA, w = 2 * PUERTA - 0.03, x = w / 2 + 0.015;
+  const m = new Modelo('teleferico'), { y0, y1 } = CABINA, w = 2 * PUERTA - 0.03, x = w / 2 + 0.015;
   m.bloque(w, 0.98, 0.08, color, { x, y: y0 + 0.52, z: -0.045, r: 0.02 }).bloque(w, 0.17, 0.05, CREMA, { x, y: y0 + 0.56, z: 0.005, r: 0.015 }).bloque(w, 0.1, 0.2, oscuro, { x, y: y1 - 0.01, z: -0.04, r: 0.03 });
   for (let i = 0; i < 5; i++) m.bloque(w / 5 - 0.015, 0.82, 0.03, i % 2 ? '#f3dfb8' : '#ecd3a4', { x: 0.015 + ((i + 0.5) * w) / 5, y: y0 + 0.53, z: -0.095, r: 0.01 });
   for (const s of [-1, 1]) m.bloque(0.05, 0.84, 0.05, oscuro, { x: x + s * (w / 2 - 0.05), y: y0 + 0.5, z: 0.01, r: 0.01 });
@@ -172,7 +172,7 @@ function hoja(color, oscuro) {
 /** La cabina cuelga del origen, que es el cable. `hueca`: por dentro se puede estar (en-cabina.js); si no, abajo es un solo bloque. `puerta`: además se abre
  * (ultimo-viaje.js), y su hoja queda en `userData.hoja`. */
 export function cabina(color, oscuro, quienes, hueca = false, alza = 0.12, puerta = 0) {
-  const m = new Modelo(), v = new Modelo(), { W, D, y0, y1, y2 } = CABINA;
+  const m = new Modelo('teleferico'), v = new Modelo(), { W, D, y0, y1, y2 } = CABINA;
   // El carro con sus dos ruedas y el brazo, que baja por fuera y entra al centro del techo.
   m.bloque(0.2, 0.26, 1.0, FIERRO, { y: 0.12, r: 0.06 });
   for (const z of [-0.36, 0.36]) m.cil(0.18, 0.18, 0.14, '#4b6472', { y: 0.1, z, rz: Math.PI / 2, n: 16 });
@@ -250,7 +250,7 @@ function porDentro(m, puerta = 0) {
 export const PASAMANOS = 0.86, FOCO = 0.74;
 
 export function teleferico() {
-  const G = new T.Group(), m = new Modelo(), v = new Modelo(), focos = [];
+  const G = new T.Group(), m = new Modelo('teleferico'), v = new Modelo(), focos = [];
   for (const [u, y, giro, piedra] of [[0, PISO_A, RUMBO, true], [1, PISO_B, RUMBO + Math.PI, false]]) {
     const [x, z] = enLinea(u), c = Math.cos(giro), s = Math.sin(giro), alMundo = (a, b) => [x + a * c + b * s, z - a * s + b * c];
     let f;

@@ -2,18 +2,22 @@
 // (app/static/pueblo-crece.js) y lo arma en una sola malla: por muchas casas que lleve, son tres llamadas de dibujo. Dónde va cada una está en barrio-plano.js;
 // las obras de cada seis paradas y el árbol, en barrio-obras.js. Solo se vuelve a armar cuando algo cambia, que es de un día para otro.
 import * as T from 'three';
+import { chimeneaDe, cocheDeBomberos, cuerpo, EMPINA, ojo, portal, puntaDeVigia, tejado, torreDeVigia } from './aldea.js';
 import { OBRAS, PASOS } from '../../app/static/pueblo-crece.js';
 import { calleDeNavidad } from './barrio-navidad.js';
 import { arbolDeLosAnios, OBRA } from './barrio-obras.js';
 import { ARBOL, CALLE, CALLE_ARRIBA, CALLE_ULTIMA, CASAS, despeja, enCasa, FAROLES, FAROLES_ULTIMA, pisoDe, SITIOS } from './barrio-plano.js';
 import { brillo, halos, prisma, ventana } from './camino.js';
 import { LUZ, mate, U } from './materiales.js';
-import { farol, follaje, hojasMate, maceta, mata, PISO, puerta, tejado } from './pueblo.js';
+import { farol, follaje, hojasMate, maceta, mata, PISO, puerta } from './pueblo.js';
 import { altura } from './terreno.js';
+import { tela, viste } from './tinta.js';
 import { mezcla, mezclaColor, Modelo, ruido, semilla, tope } from './util.js';
 
 const { PI, sin, cos, min, max, floor, round, abs } = Math;
 const MAD = '#a9683a', MADO = '#6e4026', MADC = '#d39a5b', CREMA = '#fff4de', TEAL = '#1f8f8c', ORO = '#ffc94d', ROJO = '#d93a32', HIERRO = '#26364a', TIERRA = '#9a7048', ADOBE = ['#c9774f', '#bf6b45', '#d1845c', '#c4704a'];
+/** El marco de las ventanas; y cuánto más abajo que el de teja queda un alero empinado: toldos y marquesinas bajan eso. */
+const MARCO = tela('marco', CREMA), BAJA = (EMPINA - 1) * 0.4;
 /** Las tejas, con su orilla. Las de más atrás son claras o de otro color: todas de barro, desde la portada se juntaban en una franja roja. */
 const TEJAS = {
   barro: [undefined, '#a83c2a'], cafe: [['#8a4a3c', '#7a3d33', '#9a594a', '#6d352c', '#a4685a'], '#5a2b24'], pino: [['#1c8074', '#14695f', '#2b9385', '#0f5a53', '#3ba394'], '#0d4d47'], lila: [['#7a5aa0', '#6c4e92', '#8a6ab0', '#614585', '#9a7ac0'], '#4e3770'],
@@ -54,26 +58,19 @@ function tablero(m, x, z, y, k, ry = 0) {
 }
 
 // ── La casa terminada ──
-function cuerpo(m, { w, h, d, alto, color, zoc }) {
-  const lado = mezclaColor(color, '#6b4a6e', 0.16);
-  m.pon(new T.BoxGeometry(w, h, d), (x) => (abs(x) > w / 2 - 0.02 ? lado : color), { y: h / 2 }).caja(w + 0.09, 0.7, d + 0.09, zoc, { y: 0.35 });
-  for (const s of [-1, 1]) m.pon(prisma(d, alto, 0.02), lado, { x: (s * (w - 0.02)) / 2, y: h - 0.001, ry: PI / 2 });
-  for (const s of [-1, 1]) for (let i = 0; i < 7; i++) m.caja(0.13, 0.14, 0.46, MADO, { x: -w / 2 + 0.35 + (i * (w - 0.7)) / 6, y: h - 0.2, z: s * (d / 2 + 0.16) });
-}
 const techo = (m, { w, d, h, alto, tejas = 'barro', semi }) => m.en({ y: h - 0.02 }, () => tejado(m, w, d, alto, { semi, tonos: TEJAS[tejas][0], orilla: TEJAS[tejas][1] }));
 const cimiento = (m, { w, d }) => m.caja(w + 0.12, 3, d + 0.12, '#a89f8d', { y: -1.5 });
 /** Por los costados, una ventana y un ojo de buey en el hastial; atrás, la puerta del patio y su ventanita. Se le da la vuelta y es una casa por los cuatro lados. */
 function costados(m, v, { w, d, h, alto, madera }, pc = MAD) {
   for (const s of [-1, 1]) {
-    ventana(m, v, s * (w / 2 + 0.01), min(1.6, h * 0.55), -0.1, 0.85, 0.9, CREMA, { ry: (s * PI) / 2 });
-    if (h > 4.5) ventana(m, v, s * (w / 2 + 0.01), 4.1, -0.1, 0.8, 0.85, CREMA, { ry: (s * PI) / 2 });
-    m.cil(0.4, 0.4, 0.14, madera ? MADC : CREMA, { x: (s * w) / 2, y: h + alto * 0.32, rz: PI / 2, n: 18 });
-    v.cil(0.28, 0.28, 0.08, '#3f7480', { x: s * (w / 2 + 0.05), y: h + alto * 0.32, rz: PI / 2, n: 16 });
+    ventana(m, v, s * (w / 2 + 0.01), min(1.6, h * 0.55), -0.1, 0.85, 0.9, MARCO, { ry: (s * PI) / 2 });
+    if (h > 4.5) ventana(m, v, s * (w / 2 + 0.01), 4.1, -0.1, 0.8, 0.85, MARCO, { ry: (s * PI) / 2 });
+    ojo(m, v, s, { w, h, alto, madera });
   }
-  m.en({ ry: PI }, () => v.en({ ry: PI }, () => { puerta(m, w * 0.2, d / 2, 0.95, 1.85, pc, { lisa: true }); ventana(m, v, -w * 0.22, 1.6, d / 2 + 0.01, 0.9, 0.85, CREMA); }));
+  m.en({ ry: PI }, () => v.en({ ry: PI }, () => { puerta(m, w * 0.2, d / 2, 0.95, 1.85, pc, { lisa: true }); ventana(m, v, -w * 0.22, 1.6, d / 2 + 0.01, 0.9, 0.85, MARCO); }));
 }
 function balcon(m, v, x, y, z, w, h, az, flores) {
-  ventana(m, v, x, y, z, w, h, CREMA);
+  ventana(m, v, x, y, z, w, h, MARCO);
   m.bloque(w + 0.45, 0.32, 0.42, '#a8512f', { x, y: y - h / 2 - 0.26, z: z + 0.27, r: 0.06 });
   mata(m, x, y - h / 2 - 0.16, z + 0.29, 0.68, az, flores, 7);
 }
@@ -94,9 +91,9 @@ function postigos(m, x, y, z, w, h, color) {
 /** Lo propio de cada fachada. `F`, por dónde va; `abierto`, si ya llegó quien la atiende. Sin nadie, no hay nada en la acera. */
 const FACHADA = {
   costura(m, v, { F, hal }) {
-    puerta(m, -1.5, F, 1.05, 2, '#8a5230', { enArco: true });
-    ventana(m, v, 1.1, 1.75, F + 0.01, 2.1, 1.5, CREMA);
-    toldo(m, 1.1, 2.76, F, 2.7, 0.95, ['#ef7f9c', CREMA]);
+    portal(m, -1.5, F, 1.05, 2, '#8a5230', { enArco: true });
+    ventana(m, v, 1.1, 1.75, F + 0.01, 2.1, 1.5, MARCO);
+    toldo(m, 1.1, 2.76 - BAJA, F, 2.7, 0.95, ['#ef7f9c', CREMA]);
     // El maniquí con su vestido, afuera, y dos rollos de tela contra la pared.
     m.en({ x: 3.1, z: F + 0.5 }, () => m.cil(0.06, 0.06, 0.8, MADO, { y: 0.4, n: 8 }).cil(0.34, 0.4, 0.08, MADO, { y: 0.04, n: 16 }).torno([[0, 0.7], [0.62, 0.72], [0.4, 1.3], [0.27, 1.55], [0.38, 1.95], [0.3, 2.2], [0.1, 2.3], [0, 2.3]], '#f58aa2', { n: 24 }).torno([[0.62, 0.72], [0.66, 0.78], [0.6, 0.86]], CREMA, { n: 24 }).torno([[0.3, 1.48], [0.31, 1.56], [0.28, 1.62]], ORO, { n: 20 }).esfera(0.1, MADO, { y: 2.38, n: 10 }));
     for (const [x, c, r] of [[-2.32, '#ffcf4d', 0.05], [-2.36, '#5fa8dc', -0.05]]) m.cil(0.17, 0.17, 1.7, c, { x, y: 0.86, z: F + (r > 0 ? 0.2 : 0.55), rz: r, n: 16 }).cil(0.06, 0.06, 1.86, MADC, { x, y: 0.88, z: F + (r > 0 ? 0.2 : 0.55), rz: r, n: 8 });
@@ -104,8 +101,8 @@ const FACHADA = {
     hal.push([1.1, 1.8, F + 1, 2.6]);
   },
   relojeria(m, v, { F, hal, az, G }) {
-    puerta(m, 0, F, 1.1, 2.05, '#5b2a22', { enArco: true });
-    for (const s of [-1, 1]) ventana(m, v, s * 1.35, 1.6, F + 0.01, 0.75, 1.05, CREMA);
+    portal(m, 0, F, 1.1, 2.05, '#5b2a22', { enArco: true });
+    for (const s of [-1, 1]) ventana(m, v, s * 1.35, 1.6, F + 0.01, 0.75, 1.05, MARCO);
     m.bloque(4.2, 0.22, 0.5, '#6b4a34', { y: 2.75, z: F + 0.1, r: 0.05 }).cil(1.16, 1.16, 0.2, '#6b4a34', { y: 4.1, z: F + 0.06, rx: PI / 2, n: 40 }).cil(1.02, 1.02, 0.1, ORO, { y: 4.1, z: F + 0.15, rx: PI / 2, n: 40 });
     v.cil(0.93, 0.93, 0.06, '#fff6df', { y: 4.1, z: F + 0.2, rx: PI / 2, n: 40 });
     for (let i = 0; i < 12; i++) m.bloque(0.06, i % 3 ? 0.12 : 0.22, 0.05, '#3a2430', { x: sin(i * 0.5236) * 0.76, y: 4.1 + cos(i * 0.5236) * 0.76, z: F + 0.25, rz: -i * 0.5236, r: 0.01 });
@@ -145,11 +142,11 @@ const FACHADA = {
     hal.push([0, 2.6, F + 0.8, 3.2]);
   },
   floristeria(m, v, { F, abierto, hal, az }) {
-    puerta(m, 1.6, F, 1.05, 2, '#3f8f5a', { enArco: true });
-    ventana(m, v, -0.9, 1.75, F + 0.01, 2.6, 1.5, CREMA);
+    portal(m, 1.6, F, 1.05, 2, '#3f8f5a', { enArco: true });
+    ventana(m, v, -0.9, 1.75, F + 0.01, 2.6, 1.5, MARCO);
     redondel(m, 1.6, 3.25, F + 0.72, 0.6, 'floristeria');
     if (!abierto) { postigos(m, -0.9, 1.75, F, 2.6, 1.5, '#6fae83'); return; }
-    toldo(m, -0.9, 2.76, F, 3.2, 1, ['#f2a03c', CREMA]);
+    toldo(m, -0.9, 2.76 - BAJA, F, 3.2, 1, ['#f2a03c', CREMA]);
     m.bloque(3.4, 0.16, 0.7, MADC, { x: -0.9, y: 0.72, z: F + 0.75, r: 0.04 }).bloque(3.4, 0.16, 0.7, MADC, { x: -0.9, y: 0.24, z: F + 1.35, r: 0.04 });
     for (const x of [-2.4, 0.6]) m.bloque(0.12, 0.7, 0.5, MADO, { x, y: 0.35, z: F + 0.75, r: 0.02 }).bloque(0.12, 0.26, 0.5, MADO, { x, y: 0.1, z: F + 1.35, r: 0.02 });
     const P = [['#ff93c4', '#ffd86b', '#ffffff'], ['#f0574a', '#ffb35c', '#ffd86b'], ['#b98ae0', '#f7a6c8', '#ffffff'], ['#ffd86b', '#ffffff', '#ff8f7a']];
@@ -158,50 +155,48 @@ const FACHADA = {
     hal.push([-0.9, 1.9, F + 1, 2.8]);
   },
   clinica(m, v, { F, hal, az }) {
-    puerta(m, 0, F, 1.5, 2.1, TEAL, {});
-    for (const s of [-1, 1]) { ventana(m, v, s * 2, 1.7, F + 0.01, 1.1, 1.1, CREMA); maceta(m, s * 2, 0, F + 0.5, 0.75, az); }
-    m.bloque(2.4, 0.16, 1.2, '#dfe9e6', { y: 2.5, z: F + 0.55, r: 0.05 });
-    for (const s of [-1, 1]) m.cil(0.07, 0.07, 3, '#dfe9e6', { x: s * 1.05, y: 1, z: F + 1.05, n: 10 });
+    portal(m, 0, F, 1.5, 2.1, TEAL, {});
+    for (const s of [-1, 1]) { ventana(m, v, s * 2, 1.7, F + 0.01, 1.1, 1.1, MARCO); maceta(m, s * 2, 0, F + 0.5, 0.75, az); }
+    m.bloque(2.4, 0.16, 1.2, '#dfe9e6', { y: 2.5 - BAJA, z: F + 0.55, r: 0.05 });
+    for (const s of [-1, 1]) m.cil(0.07, 0.07, 3, '#dfe9e6', { x: s * 1.05, y: 1 - BAJA, z: F + 1.05, n: 10 });
     redondel(m, 0, 3.4, F + 0.72, 0.7, 'clinica');
     hal.push([0, 2, F + 1, 2.8]);
   },
   bomberos(m, v, { F, hal }) {
     // El portón, con el camioncito asomado.
     m.bloque(3.5, 2.7, 0.18, CREMA, { x: 0.5, y: 1.4, z: F, r: 0.05 }).caja(3.1, 2.5, 0.14, '#2a1c1e', { x: 0.5, y: 1.26, z: F + 0.06 });
-    los2(m, v, { x: 0.5, z: F + 0.5 }, () => {
-      m.bloque(2.3, 1.05, 2.2, '#e8452f', { y: 0.95, r: 0.16 }).bloque(2.1, 0.8, 1.2, '#e8452f', { y: 1.75, z: 0.2, r: 0.14 }).bloque(1.8, 0.56, 0.1, '#bfe3ee', { y: 1.8, z: 0.82, r: 0.05 }).bloque(2.4, 0.24, 0.16, CREMA, { y: 0.62, z: 1.1, r: 0.05 });
-      for (const s of [-1, 1]) { m.cil(0.42, 0.42, 0.34, '#23262e', { x: s * 0.95, y: 0.42, z: 0.6, rz: PI / 2, n: 22 }).cil(0.2, 0.2, 0.38, CREMA, { x: s * 0.95, y: 0.42, z: 0.6, rz: PI / 2, n: 16 }); v.esfera(0.16, '#fff0b8', { x: s * 0.78, y: 1.02, z: 1.1, n: 14 }); }
-      v.bloque(0.5, 0.2, 0.3, '#ffb03a', { y: 2.26, z: 0.2, r: 0.06 });
-    });
+    los2(m, v, { x: 0.5, z: F + 0.5 }, () => cocheDeBomberos(m, v));
     los2(m, v, { x: -3.4, z: 0.6 }, () => torre(m, v, 5));
     redondel(m, 0.5, 3.15, F + 0.72, 0.6, 'bomberos');
     hal.push([0.5, 1.6, F + 1.6, 3], [-3.4, 9, 1.4, 2.6]);
   },
   radio(m, v, { F, abierto, hal }) {
-    puerta(m, -1.1, F, 1, 1.95, '#ff8f5a', { enArco: true });
-    ventana(m, v, 0.95, 1.65, F + 0.01, 1.5, 1.15, CREMA);
+    portal(m, -1.1, F, 1, 1.95, '#ff8f5a', { enArco: true });
+    ventana(m, v, 0.95, 1.65, F + 0.01, 1.5, 1.15, MARCO);
     redondel(m, 0.95, 3.15, F + 0.72, 0.58, 'radio');
     antena(m, v, 1);
     if (abierto) hal.push([2.9, 8.2, -0.4, 3.2]);
     hal.push([0.95, 1.7, F + 0.9, 2.2]);
   },
   familia(m, v, { F, hal, az }) {
-    puerta(m, 0, F, 1.05, 2, '#e85d75', { enArco: true });
+    portal(m, 0, F, 1.05, 2, '#e85d75', { enArco: true });
     for (const s of [-1, 1]) balcon(m, v, s * 1.65, 1.75, F + 0.01, 0.95, 0.95, az);
     tendedero(m, 3.2, 6.2, F - 0.2, [['#ffd86b', 3.75], ['#e85d75', 4.5], ['#5fa8dc', 5.2]]);
     for (const s of [-1, 1]) maceta(m, s * 1, 0, F + 0.5, 0.8, az);
     hal.push([0, 1.9, F + 0.9, 2.6]);
   },
   /** Una casa cualquiera, de su color. */
-  casa(m, v, { F, semi, hal, az }) {
+  casa(m, v, { F, semi, h, alto, hal, az }) {
     const medio = semi % 2, xs = medio ? [-1.65, 1.65] : [0.2, 1.7], pc = semi % 3 ? '#8a5230' : TEAL;
-    puerta(m, medio ? 0 : -1.4, F, 1, 1.9, pc, { enArco: !medio });
-    for (const x of xs) if (semi % 3 === 1) ventana(m, v, x, 1.7, F + 0.01, 0.95, 0.95, CREMA); else balcon(m, v, x, 1.75, F + 0.01, 0.9, 0.9, az, semi % 2 ? ['#ffd05e', '#fff4de', '#f58db0'] : undefined);
+    portal(m, medio ? 0 : -1.4, F, 1, 1.9, pc, { enArco: !medio });
+    for (const x of xs) if (semi % 3 === 1) ventana(m, v, x, 1.7, F + 0.01, 0.95, 0.95, MARCO); else balcon(m, v, x, 1.75, F + 0.01, 0.9, 0.9, az, semi % 2 ? ['#ffd05e', '#fff4de', '#f58db0'] : undefined);
     if (semi % 4 === 1) maceta(m, medio ? 1 : -2.2, 0, F + 0.45, 0.75, az);
-    if (semi % 3 === 2) m.bloque(0.7, 1.6, 0.7, '#c9714c', { x: 1.4, y: 4.6, z: -0.7, r: 0.06 }).bloque(0.9, 0.2, 0.9, '#8f4530', { x: 1.4, y: 5.4, z: -0.7, r: 0.05 });
+    if (semi % 3 === 2) chimeneaDe(m, 1.4, h + alto * EMPINA, -0.7);
     hal.push([0, 1.8, F + 0.9, 2.4]);
   },
 };
+/** Dónde está la puerta de cada fachada, a lo ancho, y cuánto se abre a cada lado: ahí no van piedras ni vigas (aldea.js). */
+const HUECO = { costura: [-1.5, 0.78], relojeria: [0, 0.8], floristeria: [1.6, 0.78], clinica: [0, 0.92], bomberos: [0.5, 1.82], radio: [-1.1, 0.74], familia: [0, 0.78] };
 /** Las agujas de la relojería, que dan la hora: las dos en una malla, que se rehace cada minuto. */
 function manecillas(donde) {
   const o = new T.Mesh(new T.BufferGeometry(), mate());
@@ -224,11 +219,11 @@ function manecillas(donde) {
 function torre(m, v, k) {
   const y = [0, 0, 2.7, 6.3, 8.1, 8.1][k];
   if (k < 4) { m.caja(2.2, 1.5, 2.2, '#a89f8d', { y: -0.75 }); if (k > 1) hiladas(m, { w: 2.1, d: 2.1 }, y); if (k > 2) andamio(m, 0, 1.15, 1.9, 4.2, () => 0); return; }
-  m.caja(2.1, y + 1.5, 2.1, '#c94a34', { y: (y - 1.5) / 2 });
-  m.bloque(2.4, 0.3, 2.4, CREMA, { y: 8.1, r: 0.06 }).bloque(2.3, 0.26, 2.3, CREMA, { y: 5.7, r: 0.06 }); for (const ry of [0, PI / 2, PI, -PI / 2]) m.en({ ry }, () => v.en({ ry }, () => { ventana(m, v, 0, 6.9, 1.06, 0.8, 1.05, CREMA); if (!ry) ventana(m, v, 0, 3.9, 1.06, 0.8, 1.05, CREMA); }));
+  torreDeVigia(m, y); for (const ry of [0, PI / 2, PI, -PI / 2]) m.en({ ry }, () => v.en({ ry }, () => { ventana(m, v, 0, 6.9, 1.06, 0.8, 1.05, MARCO); if (!ry) ventana(m, v, 0, 3.9, 1.06, 0.8, 1.05, MARCO); }));
   if (k < 5) return;
   for (const a of [-1, 1]) for (const b of [-1, 1]) m.bloque(0.24, 1.6, 0.24, CREMA, { x: a * 0.9, y: 9, z: b * 0.9, r: 0.04 });
-  m.pon(new T.ConeGeometry(1.9, 1.5, 4, 1), '#7a3d33', { y: 10.5, ry: PI / 4 }).torno([[0, 0.72], [0.14, 0.7], [0.3, 0.4], [0.36, 0.12], [0.5, 0], [0.42, 0], [0, 0.1]], ORO, { y: 8.7, n: 22 }).cil(0.04, 0.04, 0.4, HIERRO, { y: 9.55, n: 6 });
+  puntaDeVigia(m);
+  m.torno([[0, 0.72], [0.14, 0.7], [0.3, 0.4], [0.36, 0.12], [0.5, 0], [0.42, 0], [0, 0.1]], ORO, { y: 8.7, n: 22 }).cil(0.04, 0.04, 0.4, HIERRO, { y: 9.55, n: 6 });
 }
 /** La antena de la radio, hasta `k` de 0 a 1 de su altura: mide 8.2 m, porque el globo del valle pasa por encima. */
 function antena(m, v, k) {
@@ -268,25 +263,25 @@ function cuarto(m, v, c, k) {
   const { h, d } = c, z = 0.15, W = 2.7, D = d - 0.5, y = h - 0.4;
   if (k === 0) { escalera(m, 1.5, d / 2 + 1.5, h + 0.9, 1.5); return; }
   if (k < 3) { m.en({ x: 1.15, y, z }, () => hiladas(m, { w: W, d: D }, 1.35)); escalera(m, -0.6, d / 2 + 1.4, h + 0.6, 1.3); return; }
-  const alto = 2.5, color = k === 3 ? '#e6d9c1' : '#f7c9a4';
+  const alto = 2.5, HT = 0.95 * EMPINA, color = k === 3 ? '#e6d9c1' : '#f7c9a4';
   m.pon(new T.BoxGeometry(W, alto, D), (x) => (abs(x) > W / 2 - 0.02 ? mezclaColor(color, '#6b4a6e', 0.16) : color), { x: 1.15, y: y + alto / 2, z });
   if (k < 4) {
     // El hueco de la ventana, con su marco, y la armazón del techo.
     m.en({ x: 1.15, y, z }, () => {
       for (const s of [1, -1]) { m.bloque(1.5, 1.1, 0.1, MADC, { y: 1.55, z: s * (D / 2 + 0.01), r: 0.02 }).bloque(1.22, 0.82, 0.12, '#5d4a44', { y: 1.55, z: s * (D / 2 + 0.02), r: 0.02 }); }
-      const L = Math.hypot(W / 2 + 0.2, 0.95), a = Math.atan2(0.95, W / 2);
-      for (let i = 0; i < 5; i++) for (const s of [-1, 1]) m.bloque(L, 0.12, 0.11, MADC, { x: s * (W / 4 + 0.06), y: alto + 0.42, z: -D / 2 + 0.1 + (i * (D - 0.2)) / 4, rz: -s * a, r: 0.02 });
-      m.bloque(0.13, 0.15, D + 0.3, MADC, { y: alto + 0.95, r: 0.03 });
+      const L = Math.hypot(W / 2 + 0.2, HT), a = Math.atan2(HT, W / 2);
+      for (let i = 0; i < 5; i++) for (const s of [-1, 1]) m.bloque(L, 0.12, 0.11, MADC, { x: s * (W / 4 + 0.06), y: alto + HT * 0.44, z: -D / 2 + 0.1 + (i * (D - 0.2)) / 4, rz: -s * a, r: 0.02 });
+      m.bloque(0.13, 0.15, D + 0.3, MADC, { y: alto + HT, r: 0.03 });
     });
     escalera(m, -0.6, d / 2 + 1.4, h + 0.6, 1.3);
     return;
   }
   if (k < 5) escalera(m, -0.6, d / 2 + 1.4, h + 0.6, 1.3);
   los2(m, v, { x: 1.15, y, z }, () => {
-    for (const s of [1, -1]) m.pon(prisma(W, 0.95, 0.02), color, { y: alto - 0.001, z: s * (D / 2 - 0.01) });
+    for (const s of [1, -1]) m.pon(prisma(W, HT, 0.02), color, { y: alto - 0.001, z: s * (D / 2 - 0.01) });
     m.en({ y: alto - 0.02, ry: PI / 2 }, () => tejado(m, D, W, 0.95, { a: 0.28, semi: 3, tonos: TEJAS.miel[0], orilla: TEJAS.miel[1] }));
-    ventana(m, v, 0, 1.55, D / 2 + 0.01, 1.35, 0.95, CREMA);
-    ventana(m, v, 0, 1.55, -D / 2 - 0.01, 0.9, 0.85, CREMA, { ry: PI });
+    ventana(m, v, 0, 1.55, D / 2 + 0.01, 1.35, 0.95, MARCO);
+    ventana(m, v, 0, 1.55, -D / 2 - 0.01, 0.9, 0.85, MARCO, { ry: PI });
     if (k > 4) for (const [s, q] of [[-1, '#5fa8dc'], [1, '#ffd05e']]) m.pon(prisma(0.34, 0.42, 0.04), q, { x: s * 0.34, y: 2.42, z: D / 2 + 0.1, rz: PI });
   });
 }
@@ -361,7 +356,7 @@ function enObra(m, v, c, k, y0, simbolo) {
     if (k > 2 && c.madera) paredDeTablas(m, c, k === 3 ? 0.5 : 1);
     if (k > 2 && c.quiosco) m.bloque(4.5, 0.34, 3.7, '#e9738c', { y: 3.5, r: 0.12 });
   } else if (k === 2) hiladas(m, c, h * 0.55);
-  else cuerpo(m, { ...c, color: k === 3 ? '#e6d9c1' : c.color, zoc: k === 3 ? '#c9b894' : c.zoc });
+  else cuerpo(m, { ...c, color: k === 3 ? '#e6d9c1' : c.color, zoc: k === 3 ? '#c9b894' : c.zoc, hueco: [0, 0.75] });
   if (k === 2) {
     pila(m, -lado * w * 0.36, baja(-lado * w * 0.36, F + 1) + 0.04, F + 0.7);
     escalera(m, -lado * w * 0.05, F + 1.3, c.quiosco || c.madera ? h : h * 0.55 + 0.4, c.quiosco || c.madera ? 1.4 : 1.1, baja(0, F + 1.3) - 0.05);
@@ -369,10 +364,10 @@ function enObra(m, v, c, k, y0, simbolo) {
   if (k >= 3) andamio(m, -lado * w * 0.16, F + 0.35, w * 0.5, h * 0.62, baja);
   if (k === 3 && !c.quiosco) {
     // La armazón del techo y las primeras tejas, de abajo arriba.
-    const L = Math.hypot(F + 0.4, alto), a = Math.atan2(alto, F);
-    for (let i = 0; i < 6; i++) { const x = -w / 2 + 0.14 + (i * (w - 0.28)) / 5; for (const s of [-1, 1]) m.bloque(0.12, 0.14, L, MADC, { x, y: h + alto / 2 - 0.04, z: s * (F / 2 + 0.14), rx: s * a, r: 0.02 }); }
-    m.bloque(w + 0.4, 0.17, 0.15, MADC, { y: h + alto + 0.06, r: 0.03 });
-    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const u = (i + 1) / 4.4; m.bloque(w + 0.4, 0.06, 0.12, MAD, { y: h + alto * (1 - u) + 0.12, z: s * F * u, rx: s * a, r: 0.02 }); }
+    const HT = alto * EMPINA, L = Math.hypot(F + 0.4, HT), a = Math.atan2(HT, F);
+    for (let i = 0; i < 6; i++) { const x = -w / 2 + 0.14 + (i * (w - 0.28)) / 5; for (const s of [-1, 1]) m.bloque(0.12, 0.14, L, MADC, { x, y: h + HT / 2 - 0.04, z: s * (F / 2 + 0.14), rx: s * a, r: 0.02 }); }
+    m.bloque(w + 0.4, 0.17, 0.15, MADC, { y: h + HT + 0.06, r: 0.03 });
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const u = (i + 1) / 4.4; m.bloque(w + 0.4, 0.06, 0.12, MAD, { y: h + HT * (1 - u) + 0.12, z: s * F * u, rx: s * a, r: 0.02 }); }
   }
   if (k === 4) {
     if (!c.quiosco) { techo(m, c); m.en({}, () => { if (!c.madera) for (const s of [-1, 1]) postigos(m, s * w * 0.27, 1.7, F, 0.9, 1, MADC); }); if (!c.madera) puerta(m, 0, F, 1, 1.95, MADC, {}); }
@@ -398,12 +393,12 @@ function casa(m, v, c, k, hal, n, va, G) {
     if (c.madera) {
       m.bloque(c.w, 0.16, c.d, '#b98a54', { y: 0.06, r: 0.03 });
       paredDeTablas(m, c, 1);
-      for (const s of [-1, 1]) { m.bloque(0.34, 3.1, 0.34, MADO, { x: (s * c.w) / 2, y: 1.55, z: F, r: 0.05 }).pon(prisma(c.d, c.alto, 0.1), '#c98a4a', { x: s * (c.w / 2 - 0.05), y: c.h, ry: PI / 2 }); }
+      for (const s of [-1, 1]) { m.bloque(0.34, 3.1, 0.34, MADO, { x: (s * c.w) / 2, y: 1.55, z: F, r: 0.05 }).pon(prisma(c.d, c.alto * EMPINA, 0.1), '#c98a4a', { x: s * (c.w / 2 - 0.05), y: c.h, ry: PI / 2 }); }
       m.bloque(c.w + 0.5, 0.36, 0.36, MADO, { y: 3.05, z: F, r: 0.05 });
       m.en({ ry: PI }, () => v.en({ ry: PI }, () => { puerta(m, 1.4, F, 0.95, 1.85, MADO, { lisa: true }); ventana(m, v, -1.4, 1.65, F + 0.03, 0.9, 0.85, MADC); }));
       for (const s of [-1, 1]) ventana(m, v, s * (c.w / 2 + 0.08), 1.7, -0.6, 0.9, 0.9, MADC, { ry: (s * PI) / 2 });
       techo(m, c);
-    } else if (!c.quiosco) { cuerpo(m, c); techo(m, c); costados(m, v, c, c.semi % 2 ? MAD : '#7d3a4c'); }
+    } else if (!c.quiosco) { cuerpo(m, { ...c, hueco: HUECO[c.k] ?? [c.semi % 2 ? 0 : -1.4, 0.72] }); techo(m, c); costados(m, v, c, c.semi % 2 ? MAD : '#7d3a4c'); }
     PATIO[c.atras]?.(m, c, az);
     const abierto = !c.abre || PASOS.findIndex((p) => p.id === c.abre) < n;
     FACHADA[c.k](m, v, { ...c, F, abierto, hal: mios, az, G });
@@ -522,7 +517,7 @@ export function barrio({ alCambiar } = {}) {
   /** Los lotes que cambian de un pueblo a otro: dónde está cada uno, su radio y entre qué alturas crece. */
   function cambian(a, b) {
     const l = [], va = de(a), vb = de(b), ca = deCasa(a, va), cb = deCasa(b, vb), pon = (x, z, r, alto) => l.push([x, z, r, altura(x, z) - 0.5, altura(x, z) + alto]);
-    for (const c of CASAS) if (ca(c) !== cb(c)) pon(c.x, c.z, (c.w ?? 5.2) * 0.62, (cb(c) ?? 5) < 3 ? 3.2 : c.k === 'bomberos' ? 11.6 : c.quiosco ? 7 : (c.h ?? 3) + (c.alto ?? 1.6) + 1.6);
+    for (const c of CASAS) if (ca(c) !== cb(c)) pon(c.x, c.z, (c.w ?? 5.2) * 0.62, (cb(c) ?? 5) < 3 ? 3.2 : c.k === 'bomberos' ? 11.6 : c.quiosco ? 7 : (c.h ?? 3) + (c.alto ?? 1.6) * EMPINA + 1.6);
     for (const c of CASAS) if (c.k === 'familia' && va('gemelos') !== vb('gemelos')) pon(c.x, c.z, 3.4, 8.6);
     if (va('calle') !== vb('calle')) for (const [x, z] of FAROLES) pon(x, z, 0.8, 4.8);
     OBRAS.forEach((o, i) => { const k = (p) => (i < p.obras ? 6 : i === p.obras ? p.lleva : 0), [x, z] = SITIOS[o.id]; if (k(a) !== k(b)) pon(x, z, 1.8, 6); });
@@ -535,7 +530,7 @@ export function barrio({ alCambiar } = {}) {
   /** Lo mismo para una casa: las de la fila de arriba suben una por una, y la que sigue ya tiene sus paredes. */
   const deCasa = (p, va) => (c) => { const k = va(c.paso); return k === null || k === 5 || c.fila === undefined ? k : c.fila < k ? 5 : c.fila === k ? 2 : 0; };
   function arma(p) {
-    const m = new Modelo(), v = new Modelo(), h = new Modelo(), hal = [], suelo = [], va = de(p), vaCasa = deCasa(p, va), az = semilla(631), calle = va('calle'), G = new T.Group();
+    const m = new Modelo('barrio'), v = new Modelo('barrio'), h = new Modelo(), hal = [], suelo = [], va = de(p), vaCasa = deCasa(p, va), az = semilla(631), calle = va('calle'), G = new T.Group();
     for (const c of CASAS) { const k = vaCasa(c); if (k !== null) casa(m, v, c, k, hal, p.n, va, G); }
     if (calle !== null) {
       CALLE.forEach((l) => piedras(m, l, [0, 0.5, 1, 1, 1, 1][calle], az));
@@ -548,8 +543,8 @@ export function barrio({ alCambiar } = {}) {
     if (ult !== null) { piedras(m, CALLE_ULTIMA, ult > 1 ? 1 : 0.5, az); for (const q of FAROLES_ULTIMA) if (ult > 2) poste(m, v, q, hal, suelo, ult > 4 ? 1 : 0); }
     // Las obras de cada seis paradas, y el árbol.
     const obras = OBRAS.map((o, i) => [o.id, i < p.obras ? 6 : i === p.obras ? p.lleva : 0]).filter(([, k]) => k);
-    for (const [id, k] of obras) { const [x, z, ry] = SITIOS[id], q = { x, y: altura(x, z), z, ry }; h.en(q, () => los2(m, v, q, () => OBRA[id]({ m, v, h, k, G, follaje, charco: (r) => suelo.push([x, z, r]), baja: (a, b) => altura(x + a * cos(ry) + b * sin(ry), z - a * sin(ry) + b * cos(ry)) - q.y, hal: (a, b, c, r) => hal.push([x + a * cos(ry) + c * sin(ry), q.y + b, z - a * sin(ry) + c * cos(ry), r]) }))); }
-    if (p.arbol) { const [x, z] = ARBOL, q = { x, y: altura(x, z), z }; h.en(q, () => los2(m, v, q, () => arbolDeLosAnios({ m, v, h, G, anios: p.arbol, follaje, hal: (a, b, c, r) => hal.push([x + a, q.y + b, z + c, r]) }))); }
+    for (const [id, k] of obras) { const [x, z, ry] = SITIOS[id], q = { x, y: altura(x, z), z, ry }; h.en(q, () => los2(m, v, q, () => viste('obras', [m, v, h], () => OBRA[id]({ m, v, h, k, G, follaje, charco: (r) => suelo.push([x, z, r]), baja: (a, b) => altura(x + a * cos(ry) + b * sin(ry), z - a * sin(ry) + b * cos(ry)) - q.y, hal: (a, b, c, r) => hal.push([x + a * cos(ry) + c * sin(ry), q.y + b, z - a * sin(ry) + c * cos(ry), r]) })))); }
+    if (p.arbol) { const [x, z] = ARBOL, q = { x, y: altura(x, z), z }; h.en(q, () => los2(m, v, q, () => viste('obras', [m, v], () => arbolDeLosAnios({ m, v, h, G, anios: p.arbol, follaje, hal: (a, b, c, r) => hal.push([x + a, q.y + b, z + c, r]) })))); }
     for (const [q, mat] of [[m, opaco], [h, hojas]]) if (q.partes.length) {
       const a = new T.Mesh(q.geometria(), mat);
       a.castShadow = a.receiveShadow = true;

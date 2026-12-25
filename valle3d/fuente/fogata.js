@@ -30,7 +30,7 @@ function pavesas(n = 26) {
 }
 /** La hoguera: tierra quemada, su rueda de piedras, la leña en pirámide y las brasas. */
 function hoguera() {
-  const m = new Modelo(), v = new Modelo(), az = semilla(12);
+  const m = new Modelo('fogata'), v = new Modelo(), az = semilla(12);
   m.torno([[0, 0.05], [1.05, 0.05], [1.5, 0.01]], '#4a3a30', { n: 30 });
   for (let i = 0; i < 13; i++) { const a = (i / 13) * 2 * PI, r = 0.2 + az() * 0.07; m.pon(new T.DodecahedronGeometry(1, 1), ['#8b8f98', '#a3a6ad', '#777c87'][i % 3], { x: sin(a) * 1.16, y: r * 0.62, z: cos(a) * 1.16, sx: r * 1.15, sy: r * 0.85, sz: r, ry: a + az() }); }
   for (let i = 0; i < 7; i++) {

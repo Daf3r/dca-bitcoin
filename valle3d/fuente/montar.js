@@ -9,7 +9,7 @@ import { barrio } from './barrio.js';
 import { dondeJuegan, miraLaCalle } from './barrio-plano.js';
 import { halos } from './camino.js';
 import { caminoEncendido, refugios, rio } from './ladera.js';
-import { acomodaRotulo, CUMBRE, LUCE, prepara, PRISA, ROTULOS, SUELO } from './mundo.js';
+import { acomodaRotulo, COPOS, CUMBRE, LUCE, prepara, PRISA, ROTULOS, SUELO } from './mundo.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
 import { detalles } from './detalle.js';
@@ -29,6 +29,7 @@ import { enRueda } from './en-rueda.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
 import { cofreEnterrado, FUERA } from './cofre.js';
 import { aLaVista, encaja } from './encaja.js';
+import { engalana } from './engalana.js';
 import { esFranja, franja, marco } from './franjas.js';
 import { letrasDeEscuela } from './escuela.js';
 import { familia } from './familia.js';
@@ -333,6 +334,8 @@ export async function montar(lienzo, op) {
   // ── La época: se arma la primera vez que hace falta; el resto del año no pesa ──
   let dia = {}, nav = null, mom = null, cielos = null, petalos = null;
   const fiesta = { value: 0 }, ancho = { value: new T.Vector2(-165, 130) };
+  const gal = engalana(); // (654) lo que se cuelga de la montaña en una fiesta grande, si este mundo lo tiene
+  if (gal) e.add(gal.grupo);
   /**
    * Lo que toca hoy: `cohetes`, de 0 a 1, entra poco a poco; `turno`, el momento del pueblo (cielo.js); `tren` y `reyes`, lo que dura días;
    * `tiempo`, la lluvia, el viento y lo demás de clima.js; `luna`, su fase (0 nueva, 0.5 llena);
@@ -412,6 +415,7 @@ export async function montar(lienzo, op) {
     if (!dia.meta && !dia.navidad) osos.festeja(false);
     osos.abriga(Boolean(dia.navidad));
     far.pon(Boolean(dia.navidad));
+    gal?.pon({ de: dia.gala ?? (dia.navidad ? 'navidad' : ''), meta: Boolean(dia.meta) }, FOTO || !cuadro || reposo.matches);
     tiempo.pon(dia.tiempo, FOTO || !cuadro);
     // Las mañanas de faena, quien pesca está en la milpa.
     if (epo.enFaena) delMuelle.visible = true;
@@ -1315,6 +1319,8 @@ export async function montar(lienzo, op) {
     ult.mueve(reloj, { foto: FOTO, calma: reposo.matches, sola: FOTO && U.uNoche.value > 0.5 && !dia.teleferico }); // en una foto de noche, vacías
     eng.mueve(reloj, dt, { hoy: dia.globo, doce: op.doce ? op.doce() : dia.globo?.s === undefined ? laHora() * 3600 : (dia.globo.sale ?? 0) + dia.globo.s, seg: segundo(), alto: as, raton: suave, deUna: reposo.matches, ojo: tP === 1 && cual !== 'portada' && !libre ? cam.position : null }); // (562)
     roc.mueve(reloj, dt);
+    gal?.mueve(dt);
+    ri.userData.llueve?.(tiempo.hoy.lluvia);
     gat.mueve(reloj, dt, { alto: as, llueve: tiempo.hoy.lluvia, deUna: reposo.matches, vigila: cual !== 'portada' });
     vis.mueve(reloj, dt, tr.userData.va(reloj).falta, tiempo.hoy.lluvia);
     const h = elFrio(dt, !cuadro || reposo.matches);
@@ -1338,7 +1344,7 @@ export async function montar(lienzo, op) {
     cieloAbierto.mueve(reloj, dt, estrellas && !acampa && !alla.abajo, { s: segundo(), yo: tu.s, alto: as < 1.07, deUna: deGolpe, va: FOTO ? dia.geminidas : 1 });
     vis.cede(as < 1.07 && cieloAbierto.abajo);
     linternas.mueve(reloj, dt);
-    nev.mueve(reloj, frio.nevada, frio.nieva, Boolean(alla.abajo || cieloAbierto.abajo || ronda.hay || dia.meta || (dia.navidad && dia.cohetes)));
+    nev.mueve(reloj, frio.nevada, COPOS ? frio.nieva : 0, Boolean(alla.abajo || cieloAbierto.abajo || ronda.hay || dia.meta || (dia.navidad && dia.cohetes)));
     vah.mueve(reloj, frio.frio, frio.nevada > 0.6 ? 1 : 0);
     faroles.mueve(dt, reloj, inv.luces, { deUna: FOTO || !cuadro || reposo.matches, puede: !mom?.deCamino && !EN_GRANDE.has(momentoDe(dia)) && !tiempo.hoy.lluvia, avisa: op.alFarolero, animales: Object.values(vis.mascotas(reloj)) });
     // (533) Con el pueblo a oscuras sale la Vía Láctea; al volver la luz se va despacio.

@@ -14,6 +14,8 @@ import { LAMPARAS, mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { oso } from './osos.js';
 import { GRUESO, P } from './plantas.js';
 import { aguaViva, hojasMate } from './pueblo.js';
+import { SENDA } from './ribera.js';
+import { viste as conTintes } from './tinta.js';
 import { fbm, mezcla, Modelo, paso, rampa, ruido, semilla, tabla, tope } from './util.js';
 import { sombras } from './vida.js';
 
@@ -79,7 +81,7 @@ const materiales = () => (MAT ??= {
   }),
 });
 const PASO = 0.4, CAMA = [[-1.2, -0.7], [-1.16, 0.06], [-1.02, 0.17], [-0.74, 0.17], [-0.7, 0.1], [0, 0.1], [0.7, 0.1], [0.74, 0.17], [1.02, 0.17], [1.16, 0.06], [1.2, -0.7]], E = (l) => l.map(([s, y]) => [s * K, y * K]);
-const PIEDRA = tonos('#3d5468', '#7d8f9c'), RAYA = 0.82;
+const PIEDRA = tonos(SENDA.piso, SENDA.canto), RAYA = 0.82;
 const LLEVA = { pescador: 'cana', osezno: 'palo', abuela: 'baston' };
 /** En Navidad, gorro solo para quien va con la cabeza libre; con sombrero, gorra, flor o moño, bufanda. */
 const ABRIGO = { osezno: 'gorro', astronomo: 'gorro', osezna: 'bufandaVerde', dama: 'bufandaVerde' };
@@ -275,6 +277,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       const cama = barrido(pts, E(CAMA), a, b, false), s = cama.attributes.uv, col = new Float32Array(s.count * 3);
       for (let i = 0; i < s.count; i++) PIEDRA[abs(s.getX(i)) > 0.72 * K && abs(s.getX(i)) < 1.1 * K ? 1 : 0].toArray(col, i * 3);
       c.m.pon(cama, col);
+      if (SENDA.losas) { SENDA.losas(c.m, pts, a, b, q.x0, PASO, K); continue; }
       const raya = barrido(pts, E([[-0.09, 0.14], [0.09, 0.14]]), a, b, false), ix = raya.index.array, si = [];
       for (let i = 0; i < ix.length; i += 6) if ((((q.x0 + (a + i / 6) * PASO) % 1.6) + 1.6) % 1.6 < 0.95) si.push(...ix.slice(i, i + 6));
       raya.setIndex(si);
@@ -339,7 +342,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     O.position.x = q.x;
     ponNavidad(nav);
     const c = contexto(q, O);
-    q.p?.haz?.(c);
+    conTintes(q.id, [c.m, c.v, c.h], () => q.p?.haz?.(c));
     yield;
     siembra(q, c);
     yield;

@@ -3,6 +3,7 @@
 // escrito o pintado sale de un solo lienzo: una llamada de dibujo.
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { adornaEscuela } from './aldea.js';
 import { ventana } from './camino.js';
 import { LLEVA, mural as muralDe, rayas } from '../../app/static/escuela-3d.js';
 import { mate } from './materiales.js';
@@ -64,6 +65,7 @@ export function escuela(m, v, hal, { tejado, maceta }) {
     }
     m.bloque(2.68, 0.32, 0.24, TABLA, { y: 3.42, z: FRENTE + 0.07, r: 0.03 });
     m.bloque(3.3, 0.5, 1.5, '#dcc49a', { y: -0.25, z: FRENTE + 0.62, r: 0.05 }).bloque(4.1, 0.5, 2.2, '#cdb288', { y: -0.42, z: FRENTE + 0.86, r: 0.05 });
+    adornaEscuela(m, W, D);
     // El farol de la entrada.
     m.tubo([[1.66, 2.9, FRENTE + 0.02], [1.66, 3.05, FRENTE + 0.3], [1.66, 2.9, FRENTE + 0.44]], 0.03, HIERRO, { n: 5 }).cil(0.2, 0.06, 0.16, HIERRO, { x: 1.66, y: 2.83, z: FRENTE + 0.44, n: 6 }).cil(0.1, 0.14, 0.05, HIERRO, { x: 1.66, y: 2.35, z: FRENTE + 0.44, n: 6 });
     v.cil(0.12, 0.17, 0.4, '#fff3d0', { x: 1.66, y: 2.56, z: FRENTE + 0.44, n: 6 });

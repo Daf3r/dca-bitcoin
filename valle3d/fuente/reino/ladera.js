@@ -3,14 +3,14 @@ import * as T from 'three';
 import { banderas, NARANJA, repisa } from './camino.js';
 import { capital, corona, libreria } from './capital.js';
 import { arbol, caserio, cuadraUno, cuentaDeNuevo, mercado, patio, piedemuro, pinito } from './casas.js';
-import { vecinos } from './gente.js';
+import { caras, vecinos } from './gente.js';
 import { mate } from './materiales.js';
-import { apoyos, balcon, contrafuerte, muralla, plazoleta } from './murallas.js';
+import { apoyos, balcon, contrafuerte, gargolas, muralla, plazoleta } from './murallas.js';
 import { pena } from './pena.js';
 import { guardia, puertaDos, puertaTres, puertaUno } from './puertas.js';
 import { andador, empedrado, MECE, tramosDe } from './sendero.js';
 import { cerro, cuerpo, en, obra, PENAS, PUERTAS, TERRAPLEN } from './forma.js';
-import { altoDe, arco, dovelas, lejosDe, LIGERA, PIEDRAS, S, todos, torre, vacia } from './taller.js';
+import { altoDe, ANCLAS, arco, dovelas, lejosDe, LIGERA, PIEDRAS, S, todos, torre, vacia } from './taller.js';
 import { PARADAS, rellanos } from './terreno.js';
 import { mezcla, Modelo, semilla, tope } from './util.js';
 
@@ -19,6 +19,7 @@ export { rio } from './cascada.js';
 /** Todo lo que se levanta: lo del camino va a `m`; lo demás, al taller. */
 function levanta(m) {
   cuentaDeNuevo();
+  ANCLAS.caras.push(...caras());
   const az = semilla(17); for (const t of tramosDe('rama')) andador(m, t, { losa: ['#d8cbb0', '#c7b897', '#e7dcc4'], borde: ['#f6edd8', '#e2d3b2', '#fbf4e4'], poste: null, medio: 1.78, canto: 0.12, alza: 0.24, juntas: '#9c8d70', salvo: [TERRAPLEN[0], TERRAPLEN[1], 4] });
   plazoleta(m, { x: TERRAPLEN[0], y: rellanos.torre.y + 0.14, z: TERRAPLEN[1], r: 4.05 }, PARADAS[2], ['#d8cbb0', '#c7b897', '#e7dcc4']);
   balcon(rellanos.osos);
@@ -28,13 +29,14 @@ function levanta(m) {
   { const [x, z] = en(0, 77.5, 0.2), y = PENAS[0].piso(x), [a, b] = en(0, 77.5, -1), ry = Math.atan2(a - x, b - z); todos({ x, y, z, ry }, () => { S.pon(arco(6.2, 1.5, 3, -0.7, 1.9), PIEDRAS[1]).bloque(6.6, 0.36, 2.2, '#f6edd8', { y: 1.5, r: 0.06 }).caja(3.2, 4.4, 0.1, '#232b38', { y: -2.6, z: -0.5 }); for (const l of [-1, 1]) S.bloque(1, 6.6, 2.4, PIEDRAS[0], { x: l * 2.9, y: -1.8, z: 0.2, r: 0.1 }); dovelas(3, -0.7, 0.98); }); } muralla(2, 178, 146, { baja: 3 });
   for (const [k, g, h, r, e = -0.5] of [[0, 148, 5.4, 2], [0, 92, -0.7, 2.1, -1.5], [0, 50, 1.7, 2.1, -1.5], [0, 3, 5.4, 2.1], [1, 58, 1, 1, -0.5]]) { const [x, z] = en(k, g, e), y = PENAS[k].piso(x), u = x - PENAS[k].cx, w = z - PENAS[k].cz, L = Math.hypot(u, w) / (r * 1.3); let q = y - 5.4; while (q > y - 15 && cuerpo(x + u / L, q, z + w / L) > 0) q -= 0.5; torre(x, z, q - 0.6, y + h, r, { ancha: k ? 1.05 : 1.3, luces: h > 3 ? 1 : 0, tono: k + g, techo: g === 148 || g === 3 ? 3.8 : 0, mira: Math.atan2(x - PENAS[k].cx, z - PENAS[k].cz) }); }
   for (const [k, g, b] of [[0, 104, 4.6], [0, 98, 4.6], [0, 67.5, 4.6], [0, 41, 5], [0, 33, 5], [1, 100, 4.4], [1, 88, 5], [1, 76, 4.6], [1, 34, 4.4]]) contrafuerte(k, g, b);
-  apoyos();
+  apoyos(); gargolas();
+  ANCLAS.puntas.push([PUERTAS[0][0] - 4.75, 24.9, PUERTAS[0][1]], [PUERTAS[0][0] + 4.75, 24.9, PUERTAS[0][1]], [1.2, 50.4, -8.6], ...[148, 3].map((g) => { const [x, z] = en(0, g, -0.5); return [x, PENAS[0].piso(en(0, g)[0]) + 11.2, z]; }));
   torre(-17.6, 9.2, 14, 30.2, 1.5, { luces: 1, tono: 2 }); // aquí va la bandera del millón, pegada a su puerta
   caserio(); cuadraUno(); capital(); libreria(); patio(); mercado(); piedemuro();
   arbol(-8.8, 27.3, 3.4, 1.3, ['#2f6f3a', '#7dbb55'], az); { const [x, z] = en(0, 115.5, 8); arbol(x, PENAS[0].piso(x), z, 1, ['#2f6f3a', '#7dbb55'], az); } { const [x, z] = en(1, 48, 7); arbol(x, PENAS[1].piso(x), z, 0.9, ['#2f6f3a', '#8cc45c'], az); }
   for (const [k, g, e, s] of [[0, 70, 8, 1.35], [0, 66, 9.4, 1.1], [0, 74, 9.8, 1.2], [0, 48, 9.6, 1.2], [1, 52, 7.4, 1.2], [1, 47.5, 8.6, 1.4], [1, 108, 7.6, 1.2], [1, 26, 7.4, 1], [2, 150, 2.6, 1]]) { const [x, z] = en(k, g, e); if (lejosDe(x, PENAS[k].piso(x), z, 2.6)) pinito(m, x, PENAS[k].piso(x) - 0.2, z, s, az, k === 2); }
   // El bosque de los riscos: ralo, y donde no estorba.
-  for (let i = 0, N = LIGERA() ? 1000 : 1350; i < N; i++) { const x = mezcla(-30, 82, az()), z = mezcla(-46, 26, az()), y = cerro(x, z); if (y < 12.4 || az() < (y - 18) / 24 || obra(x, y, z) < 1.5 || !lejosDe(x, y, z, 3.2, 8) || PENAS.some((t) => { const p = t.piso(x); return Math.hypot((x - t.cx) / t.rx, (z - t.cz) / t.rz) < 1.02 && y < p + 2; }) || Object.values(rellanos).some((c) => Math.hypot(c.x - x, c.z - z) < 7 && Math.abs(c.y - y) < 9)) continue; const h = altoDe(x, z, y); if (h != null) pinito(m, x, h - 0.2, z, mezcla(1.25, 0.8, tope((h - 12) / 24)) * mezcla(0.8, 1.2, az()), az, h > 32); }
+  for (let i = 0, puestos = 0, N = LIGERA() ? 1000 : 1350; i < N; i++) { const x = mezcla(-30, 82, az()), z = mezcla(-46, 26, az()), y = cerro(x, z); if (y < 12.4 || az() < (y - 18) / 24 || obra(x, y, z) < 1.5 || !lejosDe(x, y, z, 3.2, 8) || PENAS.some((t) => { const p = t.piso(x); return Math.hypot((x - t.cx) / t.rx, (z - t.cz) / t.rz) < 1.02 && y < p + 2; }) || Object.values(rellanos).some((c) => Math.hypot(c.x - x, c.z - z) < 7 && Math.abs(c.y - y) < 9)) continue; const h = altoDe(x, z, y); if (h == null) continue; const s = mezcla(1.25, 0.8, tope((h - 12) / 24)) * mezcla(0.8, 1.2, az()); pinito(m, x, h - 0.2, z, s, az, h > 32); if (z > -6 && h < 34 && puestos++ % 6 === 0 && ANCLAS.pinos.length < 14) ANCLAS.pinos.push([x, h - 0.2, z, s]); }
 }
 
 const LOSAS = {

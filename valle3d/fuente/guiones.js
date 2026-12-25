@@ -9,6 +9,7 @@ import { canastos, chispitas, hamaca, pan, pizarra, trompos } from './enseres-di
 import { TOMA as V } from './gestos.js';
 import { MUELLE } from './laguna.js';
 import { RECIEN } from './luces.js';
+import { SUBEN } from './mundo.js';
 import { PISO } from './pueblo.js';
 import { regateo } from './regateo.js';
 import { mezcla, paso, tabla, tope } from './util.js';
@@ -204,7 +205,7 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
           fuerza.value = max(arriba, sale * 0.25) * (grande ? 1 : 0.4);
           for (let i = 0; i < 7; i++) {
             const k = i < n ? (t - desde - i * 0.9) / dura : -1, w = tope(k);
-            v.userData.sube(i, mezcla(-37 + i * 2.2, 2 + i * 3.4, w ** 1.25) + 1.3 * sin(t * 0.8 + i * 2), mezcla(4.5, 47 + (i % 3) * 4, w), mezcla(101, 30, w), k > 0 ? paso(0, 0.06, w) * (1 - paso(0.86, 1, w)) : 0);
+            v.userData.sube(i, ...SUBEN(i, w, t), k > 0 ? paso(0, 0.06, w) * (1 - paso(0.86, 1, w)) : 0);
           }
           // Las tazas aparecen con el chocolate.
           for (const q of ['abuela', 'panadera', 'cartero', 'maestra', 'globero']) lleva(q, 'copa', 1, EN_MANO.copa, V.vaso).visible = tibio > 0.3;

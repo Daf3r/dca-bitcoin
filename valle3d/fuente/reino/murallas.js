@@ -4,7 +4,8 @@ import { ARO, caraPlana } from './canteria.js';
 import { PORTON } from './casas.js';
 import { LOSA } from './sendero.js';
 import { cuerpo, en, PENAS, rampa, sube3, TERRAPLEN } from './forma.js';
-import { ANIL, farolon, lejosDe, MUROS, P, PIEDRAS, S, TE, TECHOS_DE, todos, ventanita } from './taller.js';
+import { ANCLAS, ANIL, farolon, lejosDe, MUROS, P, PIEDRAS, S, TE, TECHOS_DE, todos, ventanita } from './taller.js';
+import { altura } from './terreno.js';
 import { mezcla, semilla } from './util.js';
 /** La muralla del anillo `k`, de `g0` a `g1` grados: talud de piedra que sale de la peña, cordón, antepecho y almenas. */
 export function muralla(k, g0, g1, { baja = 3.6, sube = 1.25, entra = 0.5 } = {}) {
@@ -13,7 +14,7 @@ export function muralla(k, g0, g1, { baja = 3.6, sube = 1.25, entra = 0.5 } = {}
   const pisa = l.map(([x, y, z, a, b]) => { let h = baja; while (h < 13 && (cuerpo(x + a * 0.55, y - h, z + b * 0.55) > 0 || cuerpo(x - a * 0.4, y - h, z - b * 0.4) > 0)) h += 0.4; return h + 0.5; }), hondo = pisa.map((_, i) => Math.max(...pisa.slice(Math.max(0, i - 2), i + 3)));
   const PER = [[-0.6, -1], [0.62, -1], [0.52, -0.45], [0.46, -0.2], [0.44, -0.06], [0.44, 0.2], [0.1, 0.32], [0.1, sube], [-0.8, sube], [-0.8, -0.6]], p = [];
   const v = (i, j) => { const [x, y, z, a, b] = l[i], [o, h] = PER[j]; return [x + a * o, y + (j < 3 ? h * hondo[i] : h), z + b * o]; };
-  const paso = l.map(([x, y, z]) => !lejosDe(x, y + sube, z, 2.1, 4)); // donde cruza «Tú», el muro se abre entre dos pilares
+  const paso = l.map(([x, y, z]) => !lejosDe(x, y + sube, z, 2.1, 4)); ANCLAS.muros.push({ k, sube, l: l.map((q, i) => (paso[i] ? null : q)) }); // donde cruza «Tú», el muro se abre entre dos pilares
   for (let i = 0; i + 1 < l.length; i++) if (!paso[i] && !paso[i + 1]) for (let j = 0; j + 1 < PER.length; j++) { const a = v(i, j), b = v(i + 1, j), c = v(i + 1, j + 1), d = v(i, j + 1); p.push(...a, ...b, ...c, ...a, ...c, ...d); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); MUROS[k].pon(g, PIEDRAS[0]);
   l.forEach(([x, y, z, a, b], i) => { const ry = Math.atan2(a, b); if (!paso[i] && (paso[i + 1] || paso[i - 1])) { S.bloque(1, baja + sube + 1.1, 1.15, PIEDRAS[1], { x: x - a * 0.35, y: y + (sube + 1.1 - baja) / 2, z: z - b * 0.35, ry, r: 0.08 }).bloque(1.24, 0.28, 1.4, '#f6edd8', { x: x - a * 0.35, y: y + sube + 1.2, z: z - b * 0.35, ry, r: 0.06 }); farolon(x - a * 0.35, y + sube + 1.6, z - b * 0.35, 0.22); return; } if (i === l.length - 1 || paso[i]) return; const n = l[i + 1]; if (!lejosDe((x + n[0]) / 2 - a * 0.35, y + sube, (z + n[2]) / 2 - b * 0.35, 2.3, 4)) return; S.bloque(0.95, 0.8, 0.86, PIEDRAS[i % 3], { x: (x + n[0]) / 2 - a * 0.35, y: (y + n[1]) / 2 + sube + 0.36, z: (z + n[2]) / 2 - b * 0.35, ry, r: 0.07 }); if (i % 4 === 2) farolon(x - a * 0.35, y + sube + 0.98, z - b * 0.35, 0.2); });
@@ -30,7 +31,7 @@ export function apoyos() {
   const pilar = (p, x, baja, w = 1.3) => { const [a, y, b, nx, nz] = enX(p, x); todos({ x: a, y, z: b, ry: Math.atan2(nx, nz) }, () => { S.pon(caraPlana(w * 0.52, w * 1.05, baja, 4), PIEDRAS[(x | 0) % 3], { y: -baja / 2 - 0.3, z: 0.1, ry: Math.PI / 4 }).bloque(w, 0.28, 0.9, '#f6edd8', { y: -0.34, z: 0.16, r: 0.05 }); }); };
   const luz = (p, x, baja, w = 0.9, h = 1.7, sale = -1.1) => { const [a, y, b, nx, nz] = enX(p, x); todos({ x: a, y: y - baja, z: b, ry: Math.atan2(nx, nz) }, () => { S.bloque(w + 0.4, h + 0.4, 0.16, '#fbf4e2', { z: sale + 0.02, r: 0.05 }); ventanita(0, 0, sale + 0.13, w, h); }); };
   const abajo = filo([...rampa, [-3.6, 17.5, 27.3]], 2.5, 0.42), arriba = filo([[33.6, -3.2, 39.05], ...sube3.slice(0, 4)], 2.5, 0.42);
-  cordon(abajo); cordon(arriba);
+  cordon(abajo); cordon(arriba); ANCLAS.filos = { abajo, arriba };
   for (const [x, b] of [[13, 10.5], [17.5, 9.4], [29.3, 5.4], [33.4, 4.4]]) pilar(abajo, x, b, x === 13 ? 0.9 : 1.3);
   for (const [x, b] of [[27.8, 3.6], [23.8, 4.4], [19.2, 5.4], [11.6, 7]]) pilar(arriba, x, b, 1.1);
   for (const [x, b] of [[25.8, 2.3], [21.6, 2.7], [17.2, 3]]) luz(arriba, x, b);
@@ -55,3 +56,15 @@ export function balcon(o) {
 }
 /** Una plazoleta redonda en el camino: ruedas de losas alrededor de una piedra, en vez de las hileras. */
 export function plazoleta(m, { x, y, z, r }, s, tonos) { const az = semilla(71); m.hueso = LOSA(s); m.pon(caraPlana(0.8, 0.8, 0.2, 10), tonos[2], { x, y, z }); for (const [r0, r1, n] of [[0.86, r * 0.52, 9], [r * 0.52 + 0.05, r - 0.62, 16], [r - 0.57, r, 24]]) for (let i = 0; i < n; i++) { const t0 = (i / n) * ARO + 0.02 / r0, t1 = ((i + 1) / n) * ARO - 0.02 / r0, q = new T.Shape([[r0, t0], [r1, t0], [r1, (t0 + t1) / 2], [r1, t1], [r0, t1]].map(([k, t]) => new T.Vector2(Math.cos(t) * k, Math.sin(t) * k))); m.hueso = LOSA(s - 0.5 + r0 * 0.3); m.pon(new T.ShapeGeometry(q).rotateX(-Math.PI / 2), r1 === r ? '#f6edd8' : tonos[Math.floor(az() * 3)], { x, y: y + 0.1 + (r1 === r ? 0.05 : az() * 0.03), z }); } m.hueso = 0; }
+/** (654) Las gárgolas: un caño de piedra en cada contrafuerte de abajo, uno grande en el tambor de la puerta y otro en el muro de la atalaya. Cuando llueve fuerte, por ahí escupe la muralla; y por el risco de los tres baja un hilo de agua, uno solo, que la cascada es otra. Ninguno cae en el camino ni en una puerta. */
+export function gargolas() {
+  for (const g of [156, 141, 104, 98, 67.5, 41, 33]) { const [x, z] = en(0, g, 0.5), [a, b] = en(0, g, -0.5), L = Math.hypot(a - x, b - z), u = (a - x) / L, w = (b - z) / L, y = PENAS[0].piso(x) - 0.55, X = x + u * 3.2, Z = z + w * 3.2;
+    todos({ x, y, z, ry: Math.atan2(u, w) }, () => S.bloque(0.62, 0.5, 2, '#f6edd8', { z: 1.2, r: 0.08 }).bloque(0.8, 0.7, 0.5, PIEDRAS[1], { y: 0.02, z: 2.1, r: 0.1 })); ANCLAS.gargolas.push([[x + u * 2.3, y + 0.1, z + w * 2.3], [X, altura(X, Z) + 0.1, Z]]); }
+  for (const [x, y, z, u, w, abajo] of [[-6.5, 25.7, 21.6, 0.06, 1, 13.1], [5.2, 43.3, -2.3, -0.67, 0.74, 28.1]]) {
+    // Una cabeza de oso de piedra oscura, con sus orejas y la boca abierta: que se vea de dónde sale el agua.
+    todos({ x, y, z, ry: Math.atan2(u, w) }, () => { S.bloque(0.95, 0.85, 2.7, '#a39c8c', { z: 1, r: 0.12 }).esfera(0.98, '#7f8088', { y: 0.36, z: 2.2, sy: 0.92, n: 12 }).bloque(0.86, 0.36, 0.85, '#8f9098', { y: 0.36, z: 3.05, r: 0.14 }).bloque(0.74, 0.22, 0.7, '#6d6e77', { y: -0.26, z: 2.95, r: 0.09 }); for (const l of [-1, 1]) S.esfera(0.36, '#6d6e77', { x: l * 0.72, y: 1.12, z: 2.05, sz: 0.6, n: 9 }).esfera(0.12, '#2a2b33', { x: l * 0.36, y: 0.66, z: 3.02, n: 7 }); });
+    // Y abajo, una pila redonda donde cae.
+    const X = x + u * 4, Z = z + w * 4; todos({ x: X, y: abajo - 0.1, z: Z }, () => S.pon(new T.TorusGeometry(1.35, 0.34, 7, 18), ['#c9bfa6', '#efe5cb'], { y: 0.36, rx: Math.PI / 2 }).cil(1.4, 1.3, 0.5, '#b9b09a', { y: 0.1, n: 18 }).cil(1.18, 1.18, 0.08, '#5fb3d6', { y: 0.42, n: 18 }));
+    ANCLAS.gargolas.push([[x + u * 3.2, y, z + w * 3.2], [X, abajo + 0.36, Z]]);
+  }
+}

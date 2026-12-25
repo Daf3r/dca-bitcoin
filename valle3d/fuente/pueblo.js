@@ -2,10 +2,12 @@
 // los vidrios, en otra que se enciende de noche.
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { brillo, halos, prisma, roca, ventana } from './camino.js';
+import { adornaPlaza, casa, KIOSCO, remate, tejado } from './aldea.js';
+import { brillo, halos, prisma, roca } from './camino.js';
 import { escuela, PISO_E } from './escuela.js';
 import { EPOCA } from './epoca.js';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
+import { tela, viste } from './tinta.js';
 import { UA } from './agua.js';
 import { altura } from './terreno.js';
 import { Modelo, mezcla, mezclaColor, paso, ruido, semilla } from './util.js';
@@ -16,47 +18,10 @@ export const PISO = 0.4; // altura de la plaza
 export const ALEROS = [], PUERTAS = [];
 /** (574) Las casas donde puede vivir alguien de la familia (`app/static/ositos-familia.js`): las partes de su puerta y dónde está. */
 let VIVEN = {};
-const CREMA = '#fdf0d6', TEJA = ['#d4573a', '#c84a32', '#dd6a48', '#b9422e', '#e07b56'], MAD = '#8a5230', MADO = '#5d331d', MARCO = '#fff4de', NAR = '#e5793c', TEAL = '#1f8f8c';
+/** En esta casa puede vivir alguien: las seis partes de su puerta, desde la `de`, y dónde está. */
+export const viveEn = (quien, de, en) => { VIVEN[quien] = { partes: [0, 1, 2, 3, 4, 5].map((i) => [de + i, 0]), en }; };
+const CREMA = '#fdf0d6', MAD = '#8a5230', MADO = '#5d331d', NAR = '#e5793c', TEAL = '#1f8f8c';
 
-/** Un faldón de teja: canales curvos y filas que se montan unas sobre otras. El alero queda en y = 0, z = largo. */
-export function faldon(w, largo, alto, tonos, az) {
-  const cols = Math.round(w / 0.4), L = Math.hypot(largo, alto), filas = Math.max(3, Math.round(L / 0.55)), pos = [], col = [], ix = [], c = new T.Color(), n = 5;
-  const ny = largo / L, nz = alto / L; // normal del faldón
-  for (let f = 0; f < filas; f++) for (let k = 0; k < cols; k++) {
-    c.set(tonos[Math.floor(az() * tonos.length)]).multiplyScalar(0.94 + az() * 0.12);
-    const o = pos.length / 3, u0 = f / filas, u1 = (f + 1.12) / filas;
-    for (const [u, lev] of [[u0, 0.0], [Math.min(u1, 1 + 0.12 / filas), 0.085], [Math.min(u1, 1 + 0.12 / filas), 0.0]]) for (let i = 0; i < n; i++) {
-      const t = i / (n - 1), x = -w / 2 + ((k + t) * w) / cols, b = Math.sin(Math.PI * t) * 0.105 + lev;
-      pos.push(x, alto * (1 - u) + ny * b, largo * u + nz * b);
-      (lev === 0 && u !== u0 ? c.clone().multiplyScalar(0.5) : c).toArray(col, col.length);
-    }
-    for (let r = 0; r < 2; r++) for (let i = 0; i < n - 1; i++) {
-      const a = o + r * n + i;
-      ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
-    }
-  }
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-  g.setIndex(ix);
-  g.computeVertexNormals();
-  return { g, col };
-}
-/** Tejado a dos aguas con cumbrera a lo largo de x. Se apoya en y = 0; `d` es el fondo de la casa y `a` el alero. */
-export function tejado(m, w, d, alto, { a = 0.42, tonos = TEJA, orilla = '#a83c2a', semi = 1 } = {}) {
-  const az = semilla(semi * 97 + 5), largo = d / 2 + a, H = alto * (largo / (d / 2)), baja = -(H - alto), W = w + a * 1.5;
-  for (const s of [1, -1]) {
-    const { g, col } = faldon(W, largo, H, tonos, az);
-    m.en({ y: baja + 0.06, ry: s > 0 ? 0 : Math.PI }, () => m.pon(g, new Float32Array(col)));
-    // La losa de debajo cierra el tejado y le da canto.
-    const an = Math.atan2(H, largo), L = Math.hypot(largo, H);
-    m.en({ y: baja, ry: s > 0 ? 0 : Math.PI }, () => {
-      m.caja(W, 0.12, L + 0.02, '#8c4a33', { y: H / 2 - 0.02, z: largo / 2, rx: an });
-      for (const x of [-1, 1]) m.bloque(0.17, 0.24, L + 0.16, orilla, { x: (x * (W + 0.1)) / 2, y: H / 2 + 0.04, z: largo / 2, rx: an, r: 0.05 });
-    });
-  }
-  const n = Math.round(W / 0.55);
-  for (let i = 0; i < n; i++) m.cil(0.17, 0.185, W / n + 0.05, tonos[i % 3], { x: -W / 2 + ((i + 0.5) * W) / n, y: baja + H + 0.1, rz: Math.PI / 2, n: 8 });
-}
 export const arco = (w, h) => {
   const s = new T.Shape(), r = w / 2;
   s.moveTo(-r, 0).lineTo(-r, h - r).absarc(0, h - r, r, Math.PI, 0, true).lineTo(r, 0).lineTo(-r, 0);
@@ -112,55 +77,7 @@ export function hoja() {
   return hojaG;
 }
 
-function casa(m, v, o) {
-  const { x, z, ry = 0, w = 5.4, d = 4.6, h = 2.75, alto = 1.95, color, zoc, semi = 1, puertaEn = 0, pc = MAD, arcoP = false, postigos, flores = true, chimenea, vidrios = [-1, 1], extra, vive } = o;
-  const az = semilla(semi * 31 + 7), y = o.y ?? altura(x, z + (d / 2) * Math.cos(ry)) + 0.02, lado = mezclaColor(color, '#6b4a6e', 0.16);
-  m.en({ x, y, z, ry }, () => v.en({ x, y, z, ry }, () => {
-    m.caja(w + 0.12, 1.6, d + 0.12, '#a89f8d', { y: -0.72 }); // cimiento: en la ladera, la casa se apoya entera
-    m.pon(bloqueCasa(w, h, d), (px, py) => (Math.abs(px) > w / 2 - 0.02 ? lado : py < 0 ? color : color), { y: h / 2 });
-    m.caja(w + 0.09, 0.62, d + 0.09, zoc, { y: 0.31 });
-    for (const s of [-1, 1]) {
-      m.pon(prisma(d, alto, 0.02), lado, { x: (s * (w - 0.02)) / 2, y: h - 0.001, ry: Math.PI / 2 });
-      // Ojo de buey en el hastial.
-      m.cil(0.42, 0.42, 0.14, MARCO, { x: (s * w) / 2, y: h + 0.62, rz: Math.PI / 2, n: 18 });
-      v.cil(0.29, 0.29, 0.06, '#3f7480', { x: s * (w / 2 + 0.06), y: h + 0.62, rz: Math.PI / 2, n: 16 });
-      m.caja(0.03, 0.56, 0.05, MARCO, { x: s * (w / 2 + 0.1), y: h + 0.62 }).caja(0.03, 0.05, 0.56, MARCO, { x: s * (w / 2 + 0.1), y: h + 0.62 });
-      ventana(m, v, s * (w / 2 + 0.01), 1.55, 0, 0.8, 0.9, MARCO, { ry: (s * Math.PI) / 2 });
-      if (postigos) for (const k of [-1, 1]) postigo(m, s * (w / 2 + 0.05), 1.55, k * 0.68, postigos, (s * Math.PI) / 2);
-    }
-    m.en({ y: h - 0.02 }, () => tejado(m, w, d, alto, { semi }));
-    const punto = (px, py, pz) => new T.Vector3(px, py, pz).applyMatrix4(m.m).toArray(), za = d / 2 + 0.62;
-    ALEROS.push([punto(-w / 2 - 0.4, h - 0.46, za), punto(w / 2 + 0.4, h - 0.46, za)]);
-    PUERTAS.push([...punto(puertaEn, 1.42, d / 2 + 0.2), ry]);
-    const de = m.partes.length;
-    puerta(m, puertaEn, d / 2, 0.95, 1.85, pc, { enArco: arcoP });
-    if (vive) VIVEN[vive] = { partes: [0, 1, 2, 3, 4, 5].map((i) => [de + i, 0]), en: punto(puertaEn, 1.1, d / 2 + 0.1) };
-    for (const s of vidrios) {
-      const vx = puertaEn * 0.2 + s * (w / 2 - 1.05);
-      ventana(m, v, vx, 1.58, d / 2 + 0.01, 0.92, 0.95, MARCO);
-      if (postigos) for (const k of [-1, 1]) postigo(m, vx + k * 0.78, 1.58, d / 2 + 0.05, postigos, 0);
-      if (flores) {
-        m.bloque(1.25, 0.28, 0.36, '#a8512f', { x: vx, y: 0.92, z: d / 2 + 0.24, r: 0.05 });
-        mata(m, vx, 1.0, d / 2 + 0.26, 0.62, az, undefined, 7);
-      }
-    }
-    // Las puntas de las vigas asoman bajo el alero.
-    for (let i = 0; i < 6; i++) m.caja(0.13, 0.14, 0.5, MADO, { x: -w / 2 + 0.35 + (i * (w - 0.7)) / 5, y: h - 0.2, z: d / 2 + 0.2 });
-    if (chimenea) {
-      m.bloque(0.72, 1.9, 0.72, '#c9714c', { x: chimenea, y: h + alto + 0.05, z: -0.7, r: 0.06 }).bloque(0.92, 0.2, 0.92, '#8f4530', { x: chimenea, y: h + alto + 0.98, z: -0.7, r: 0.05 }).cil(0.2, 0.17, 0.3, '#5d2f22', { x: chimenea, y: h + alto + 1.2, z: -0.7, n: 10 });
-    }
-    extra?.({ w, d, h, az });
-  }));
-}
-const bloqueCasa = (() => {
-  const g = new Map();
-  return (w, h, d) => {
-    const k = [w, h, d].join();
-    if (!g.has(k)) g.set(k, new T.BoxGeometry(w, h, d));
-    return g.get(k);
-  };
-})();
-function postigo(m, x, y, z, color, ry) {
+export function postigo(m, x, y, z, color, ry) {
   m.en({ x, y, z, ry }, () => {
     m.bloque(0.42, 1.06, 0.07, color, { r: 0.025 });
     for (let i = 0; i < 4; i++) m.caja(0.31, 0.05, 0.03, mezclaColor(color, '#3a2a30', 0.22), { y: -0.36 + i * 0.24, z: 0.045 });
@@ -170,7 +87,7 @@ function postigo(m, x, y, z, color, ry) {
 function toldo(m, x, y, z, w, sal, colores) {
   const n = Math.round(w / 0.36), pw = w / n;
   for (let i = 0; i < n; i++) {
-    const cx = x - w / 2 + (i + 0.5) * pw, c = colores[i % 2];
+    const cx = x - w / 2 + (i + 0.5) * pw, c = tela('toldo', colores[i % 2]);
     m.caja(pw, 0.06, sal * 1.08, c, { x: cx, y: y - sal * 0.2, z: z + sal / 2, rx: 0.4 });
     m.cil(pw / 2, pw / 2, 0.06, c, { x: cx, y: y - sal * 0.41, z: z + sal * 0.995, rx: Math.PI / 2, n: 12 });
   }
@@ -227,10 +144,9 @@ function iglesia(m, v, X, Z, camp) {
     m.caja(c - 0.7, 0.14, 0.14, MADO, { y: 8.85 });
     m.bloque(tw + 0.4, 0.34, tw + 0.4, F, { y: 9.9, r: 0.07 });
     const R = tw / 2 - 0.02;
-    m.torno([[R, 0], [R, 0.3], [R * 0.95, 0.75], [R * 0.8, 1.25], [R * 0.52, 1.68], [0.2, 1.9], [0, 1.92]], '#e8894c', { y: 10.05, n: 28 });
-    for (let i = 0; i < 8; i++) m.en({ y: 10.05, ry: (i / 8) * 6.283 }, () => m.tubo([[R + 0.02, 0.05, 0], [R * 0.97, 0.75, 0], [R * 0.82, 1.27, 0], [R * 0.53, 1.71, 0], [0.12, 1.94, 0]], 0.06, '#c4602f', { n: 5, tramos: 12 }));
-    m.cil(0.26, 0.2, 0.3, F, { y: 12.05, n: 12 }).esfera(0.27, '#ffce5a', { y: 12.4, n: 14 });
-    m.bloque(0.13, 1.25, 0.13, '#8a4e25', { y: 13.1, r: 0.03 }).bloque(0.72, 0.13, 0.13, '#8a4e25', { y: 13.3, r: 0.03 });
+    const sube = remate(m, R, F);
+    m.cil(0.26, 0.2, 0.3, F, { y: 12.05 + sube, n: 12 }).esfera(0.27, '#ffce5a', { y: 12.4 + sube, n: 14 });
+    m.bloque(0.13, 1.25, 0.13, '#8a4e25', { y: 13.1 + sube, r: 0.03 }).bloque(0.72, 0.13, 0.13, '#8a4e25', { y: 13.3 + sube, r: 0.03 });
     ventanaArco(m, v, 0, 3.6, tw / 2 + 0.01, 0.85, 1.65, F, 0);
     ventanaArco(m, v, tw / 2 + 0.01, 3.6, 0, 0.85, 1.65, F, Math.PI / 2);
     m.cil(0.56, 0.56, 0.16, F, { y: 1.95, z: tw / 2 + 0.03, rx: Math.PI / 2, n: 24 });
@@ -246,7 +162,7 @@ function iglesia(m, v, X, Z, camp) {
     m.esfera(0.17, i % 2 ? '#e2408f' : '#f277b4', { x: px + (az() - 0.5) * 0.6, y: y + yy + (az() - 0.5) * 0.4, z: pz + 0.32, s: 0.8 + az() * 0.6, n: 6, m: 5 });
   }
 }
-function ventanaArco(m, v, x, y, z, w, h, marco, ry) {
+export function ventanaArco(m, v, x, y, z, w, h, marco, ry) {
   m.en({ x, y, z, ry }, () => v.en({ x, y, z, ry }, () => {
     m.placa(arco(w + 0.3, h + 0.2), 0.1, marco, { y: -h / 2 - 0.05, z: -0.02, bisel: 0.02 });
     v.placa(arco(w, h), 0.03, '#35707c', { y: -h / 2, z: 0.1 });
@@ -275,14 +191,14 @@ function kiosco(m, v, X, Z) {
     }
     m.cil(R + 0.12, R + 0.12, 0.16, '#fffaf0', { y: 3.7, n });
     // El techo, de gajos.
-    const g = 16, perfil = [[R + 0.75, 0], [R + 0.05, 0.62], [R * 0.6, 1.35], [R * 0.24, 2.05], [0.18, 2.5]];
+    const g = 16, perfil = KIOSCO.perfil(R);
     for (let i = 0; i < g; i++) {
       const c = i % 2 ? '#fff3dc' : i % 4 ? AZO : AZ, geo = new T.LatheGeometry(perfil.map(([a, b]) => new T.Vector2(a, b)), 2, (i / g) * 6.283 + 0.196, 6.283 / g);
       m.pon(geo, c, { y: 3.72 });
       m.pon(new T.CircleGeometry(0.29, 10, Math.PI, Math.PI), c, { x: Math.sin(((i + 0.5) / g) * 6.283 + 0.196) * (R + 0.735), y: 3.74, z: Math.cos(((i + 0.5) / g) * 6.283 + 0.196) * (R + 0.735), ry: ((i + 0.5) / g) * 6.283 + 0.196, sx: 1.9, sy: 1.1 });
     }
     m.pon(new T.CylinderGeometry(0.1, R + 0.66, 0.4, 16, 1, false), '#8a6b4a', { y: 3.88 });
-    m.cil(0.32, 0.26, 0.32, NAR, { y: 6.3, n: 12 }).cil(0.24, 0.02, 0.8, '#ffce5a', { y: 6.82, n: 12 });
+    m.cil(0.32, 0.26, 0.32, NAR, { y: 6.3 + KIOSCO.punta, n: 12 }).cil(0.24, 0.02, 0.8, '#ffce5a', { y: 6.82 + KIOSCO.punta, n: 12 });
     m.cil(0.02, 0.02, 0.6, MADO, { y: 3.35, n: 5 }).cil(0.3, 0.14, 0.3, AZO, { y: 3.12, n: 10 });
   });
   v.esfera(0.2, '#ffe7b0', { x: X, y: y + 2.9, z: Z, n: 10 });
@@ -417,13 +333,13 @@ function plaza(m) {
   const c = document.createElement('canvas');
   c.width = c.height = 512;
   const k = c.getContext('2d'), az = semilla(8);
-  k.fillStyle = '#c79560';
+  k.fillStyle = tela('plaza', '#c79560');
   k.fillRect(0, 0, 512, 512);
   const filas = 12, alto = 512 / filas;
   for (let f = 0; f < filas; f++) {
     const n = 7, w = 512 / n, d = f % 2 ? w / 2 : 0;
     for (let i = -1; i < n + 1; i++) {
-      const tono = ['#e4b57f', '#dcab74', '#e9bf8b', '#d8a56c', '#e6ba84', '#cf9d68'][Math.floor(az() * 6)];
+      const tono = tela('plaza', ['#e4b57f', '#dcab74', '#e9bf8b', '#d8a56c', '#e6ba84', '#cf9d68'][Math.floor(az() * 6)]);
       for (const x of [i * w + d, i * w + d + (i === n ? -512 - w : 0)]) {
         k.fillStyle = tono;
         k.beginPath();
@@ -475,8 +391,8 @@ export function pueblo() {
   ALEROS.length = PUERTAS.length = 0; // al montar el valle otra vez en la misma página, las bombillas y las coronas salían repetidas
   const m = new Modelo(), v = new Modelo(), h = new Modelo(), hal = [], az = semilla(17), G = new T.Group();
   const camp = new Modelo();
-  iglesia(m, v, -51.2, 95.2, camp);
-  kiosco(m, v, -44.2, 96.6);
+  viste('iglesia', [m, v], () => iglesia(m, v, -51.2, 95.2, camp));
+  viste('kiosco', [m], () => kiosco(m, v, -44.2, 96.6));
   ceiba(m, h, -39.2, 91.2);
   const pan = () => {
     // La hogaza de la panadería.
@@ -516,7 +432,7 @@ export function pueblo() {
     if (zz > 87 || (Math.abs(xx + 39.2) < 2.6 && zz > 86)) continue;
     m.bloque(1.5, 0.22, 0.85, i % 2 ? '#e3d3ad' : '#d3c19a', { x: xx, y: altura(xx, zz) + 0.05, z: zz, ry: (az() - 0.5) * 0.2, r: 0.07 });
   }
-  const fu = fuente(m, -45.6, 104.2);
+  const fu = viste('fuente', [m], () => fuente(m, -45.6, 104.2));
   for (const [x, z] of [[-47.6, 95.6], [-36.9, 95.7], [-29.1, 95.6], [-22.4, 97.3], [-55.6, 107.5], [-19.2, 105.4]]) farol(m, v, x, z, hal);
   // Guirnaldas de luces entre el kiosco, la ceiba y los faroles.
   const Y = PISO, focos = [
@@ -535,7 +451,8 @@ export function pueblo() {
     for (const s of [-1, 1]) m.bloque(0.12, 0.62, 0.62, '#22323f', { x: s * 0.9, y: 0.31, z: -0.02, r: 0.03 }).bloque(0.1, 1.0, 0.1, '#22323f', { x: s * 0.9, y: 0.92, z: -0.42, rx: -0.16, r: 0.03 });
   });
   bici(m, -24.1, 97.0, 0.12);
-  const deEscuela = escuela(m, v, hal, { tejado, maceta });
+  adornaPlaza(m, v, hal);
+  const deEscuela = viste('escuela', [m], () => escuela(m, v, hal, { tejado, maceta }));
   // Macetas y matas a la orilla de la plaza.
   for (const [x, z, s] of [[-20.4, 108.8, 1.15], [-19.6, 94.9, 0.9], [-54.6, 99, 1], [-41.8, 94.6, 0.8]]) maceta(m, x, PISO, z, s, az);
   const suelo = plaza(m);

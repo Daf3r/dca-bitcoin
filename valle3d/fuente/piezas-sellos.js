@@ -1,9 +1,10 @@
 // Los sellos, las medallas y los dibujos del Anuario y del calendario (498). No entran en la app: `retratos.mjs` les saca la foto. Las medidas son las de un oso de 100.
 import * as T from 'three';
+import { tejado } from './aldea.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, cabana, halos, prisma, roca } from './camino.js';
 import { mate } from './materiales.js';
-import { follaje, puerta, tejado } from './pueblo.js';
+import { follaje, puerta } from './pueblo.js';
 import { pino } from './vegetacion.js';
 import { mezcla, mezclaColor, Modelo, paso, ruido, semilla, tope } from './util.js';
 

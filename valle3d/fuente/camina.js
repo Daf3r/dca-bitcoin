@@ -2,6 +2,7 @@
 // hoy, quien está parado) cuesta caro, y el camino más barato la rodea solo. Cada paseo es una función del tiempo: se puede preguntar dónde
 // irá alguien dentro de seis segundos, y con eso nadie se topa con nadie y los que se cruzan se saludan.
 import { MUELLE, PUENTE } from './laguna.js';
+import { A_HUERTO } from './mundo.js';
 import { PISO, PLAZA } from './pueblo.js';
 import { AGUA, aLaguna, altura } from './terreno.js';
 import { mezcla, paso, tope } from './util.js';
@@ -43,7 +44,7 @@ const LAGUNA = { es: enAgua, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 5),
 const ARENA = { es: (x, z) => x > 33 && x < 50 && z < 90.6, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 11), [50.8, 92.4], [48.6, 87], [44, 85.4], [37, 85.6]] };
 export const hayCirco = (si) => { PRADO.sigue = si ? RODEO : DERECHO; };
 /** Los caminos que salen de la plaza: `es`, qué sitios quedan en cada uno. El primero que lo reconoce manda. */
-const RAMALES = [PINTURA, LOMA, OBRA, CIRCO, CIRCO_ALLA, QUEBRADA, LAGUNA, PONIENTE, ARENA, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
+const RAMALES = [...(A_HUERTO ? [A_HUERTO] : []), PINTURA, LOMA, OBRA, CIRCO, CIRCO_ALLA, QUEBRADA, LAGUNA, PONIENTE, ARENA, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
 const casilla = (x, z) => tope(Math.round((x - X0) / C), 0, NX - 1) + NX * tope(Math.round((z - Z0) / C), 0, NZ - 1);
 const enPlaza = (x, z) => {
   let si = false;

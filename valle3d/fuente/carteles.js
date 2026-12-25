@@ -2,9 +2,10 @@
 // dan la vuelta y dicen lo mismo de otra forma, en dólares y en tiempo.
 import * as T from 'three';
 import { mate } from './materiales.js';
+import { postes } from './ribera.js';
 import { Modelo } from './util.js';
 
-const POSTE = '#7a4526', TABLA = '#a8683a', TABLA2 = '#96592f', PASADA = '#8d5a34', CREMA = '#fff3dc', ORO = '#ffd27a';
+const TABLA = '#a8683a', TABLA2 = '#96592f', PASADA = '#8d5a34', CREMA = '#fff3dc', ORO = '#ffd27a';
 const AN = 5.1, H1 = 1.62, H2 = 0.92, Y1 = 2.75, Y2 = 1.42; // la tabla grande y la chica, y a qué altura van
 /** Lo que mide el letrero de lado a lado, con su techito. */
 export const ANCHO = AN + 0.5;
@@ -20,12 +21,10 @@ const obras = {};
 function obra(hecho) {
   if (obras[hecho]) return obras[hecho];
   const m = new Modelo();
-  for (const a of [-1.75, 1.75]) m.cil(0.15, 0.13, 4.1, POSTE, { x: a, y: 1.55, z: -0.2, n: 9 }).cil(0.18, 0.05, 0.16, POSTE, { x: a, y: 3.66, z: -0.2, n: 9 });
+  postes(m, AN);
   tabla(m, AN, H1, hecho ? PASADA : TABLA, { y: Y1 });
   tabla(m, AN - 0.3, H2, TABLA2, { x: 0.05, y: Y2 });
   for (const a of [-2.2, 2.2]) for (const y of [Y1 + 0.45, Y1 - 0.45]) m.esfera(0.055, '#3b2a24', { x: a, y, z: 0.12, sz: 0.5, n: 7 });
-  for (const k of [-1, 1]) m.bloque(AN + 0.5, 0.12, 0.62, k > 0 ? '#2f8a72' : '#246b5a', { y: 3.86, z: k * 0.24 - 0.1, rx: k * 0.62, r: 0.04 });
-  for (const [a, b, r] of [[-1.95, 0.1, 0.26], [-1.5, 0.2, 0.2], [1.95, 0.12, 0.24], [1.55, -0.3, 0.22]]) m.pon(new T.IcosahedronGeometry(r, 0), '#9aa5a4', { x: a, y: 0.06, z: b, sy: 0.75, ry: a * 5 });
   return (obras[hecho] = m.geometria());
 }
 /** Escribe en una tabla, tan grande como quepa. */

@@ -3,13 +3,16 @@ import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { roca } from './camino.js';
 import { aLienzo, enPlano, F, OJO } from './encuadre.js';
+import { maguey } from './flora.js';
 import { mate } from './materiales.js';
 import { sinMatas } from './monte.js';
+import { ALMENDRO } from './mundo.js';
 import { follaje, hoja, hojasMate } from './pueblo.js';
 import { enEscuela, enLosas } from './escuela.js';
 import { estorba } from './teleferico.js';
 import { AGUA, aLaguna, altura, camino, enPueblo, lejosDelCamino, lejosDelRio, lejosDeRellanos, pendiente, playa, rellanos, rioAlto, rioBajo } from './terreno.js';
 import { enEstacion } from './anden.js';
+import { tela } from './tinta.js';
 import { enVia, VIA } from './tren.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla } from './util.js';
 import { enCirco } from './circo.js';
@@ -81,7 +84,7 @@ function petalos(n, radio) {
   return im;
 }
 /** Dónde crece el maquilishuat: detrás de la última casa, entre la plaza y el sendero. */
-export const FLOR = [-15.4, 95.6];
+export const FLOR = ALMENDRO.en;
 /** Los colores de cada floración. */
 const FLORES = { maquilishuat: ['#ff93c4', '#ffb0d6', '#ff7fb6'], fuego: ['#ff5a30', '#ff7a35', '#f0452a'] };
 export function mata(sola) {
@@ -115,11 +118,6 @@ function flor() {
   m.pon(brizna(0.05, 0.3, 0.14), '#5aa04f', { ry: 1 }).pon(brizna(0.05, 0.26, 0.14), '#4f9447', { ry: 4 });
   for (let i = 0; i < 5; i++) m.pon(new T.OctahedronGeometry(0.095, 0), '#ffffff', { x: Math.cos(i * 1.257) * 0.09, y: 0.44, z: Math.sin(i * 1.257) * 0.09, sy: 0.45 });
   m.esfera(0.062, '#ffd86b', { y: 0.47, n: 6, m: 4 });
-  return m.geometria();
-}
-function maguey() {
-  const m = new Modelo(), az = semilla(14);
-  for (let i = 0; i < 17; i++) m.pon(hoja(), i % 3 ? (i % 2 ? '#2f8f63' : '#46a873') : '#69bd80', { ry: i * 2.4, rx: 0.12 + (i / 17) * 0.95, sx: 1.05, sy: 1.25 - (i / 17) * 0.25 + az() * 0.15, sz: 0.8 });
   return m.geometria();
 }
 function junco() {
@@ -187,7 +185,7 @@ export function vegetacion(franjas = 1) {
     return true;
   };
   const VERDES = ['#5f9f52', '#6fae58', '#4f9160', '#83b85c', '#569a6c'], OTONO = ['#ffb53d', '#f5a02e', '#ffc85c'];
-  ocupado.push([FLOR[0], FLOR[1], 3.4]);
+  ocupado.push(...ALMENDRO.libre);
   // Nada tapa el camino, el río ni los refugios vistos desde la portada.
   const vistos = [...camino.filter((_, i) => i % 2 === 0).map((n) => [n.p, 17]), ...rioAlto.filter((_, i) => i % 3 === 0).map((n) => [n.p, 6]), ...rioBajo.filter((_, i) => i % 3 === 0).map((n) => [n.p, 6]), ...Array.from({ length: 60 }, (_, i) => { const p = enVia(i / 59); return [new T.Vector3(p.x, p.y - 1.5, p.z), 14]; }), ...[-1, 2, 4].map((k) => [new T.Vector3(-39.5, VIA + k, 22.6), 26]), ...Object.values(rellanos).flatMap((p) => [[p, 26], [new T.Vector3(p.x, p.y + 3, p.z), 26]])].map(([p, m]) => [...aLienzo(p), OJO.z - p.z, m]);
   const tapa = (x, y, z, ancho, alto) => {
@@ -234,7 +232,7 @@ export function vegetacion(franjas = 1) {
     matas.push([x, y - 0.1, z, 0.55 + az() * 0.6, az() < 0.12 ? '#e9b24a' : VERDES[i % 5]]);
   }
   // Pasto y flores donde se ven: junto a la laguna, el arranque del camino y el primer plano.
-  const FL = ['#ffffff', '#ff8f7a', '#ffd86b', '#f7a6c8', '#ffb35c', '#ff6f61'];
+  const FL = ['#ffffff', '#ff8f7a', '#ffd86b', '#f7a6c8', '#ffb35c', '#ff6f61'].map((c) => tela('flores', c));
   for (let i = 0; i < 5200; i++) {
     const x = mezcla(-90, 92, az()), z = 74 + 49 * az() ** 0.72, y = altura(x, z);
     if (y < 0.05 || y > 9 || lejosDelCamino(x, z) < 1.4 || lejosDelRio(x, z) < 1.2 || aLaguna(x, z) < 1.5) continue;

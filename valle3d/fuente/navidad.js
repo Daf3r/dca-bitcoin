@@ -14,15 +14,17 @@ export const ARBOL = [-13.7, 0.42, 91.7];
 /** El nacimiento va a la derecha de la plaza: así no tapa la mesa ni el coro. */
 export const NACE = [-23.6, 107.6];
 
-/** Bombillas de colores: de día, vidrio pintado; de noche, encendidas y cada una con su parpadeo. [x, y, z, radio, color, halo] */
-export function luces(lista) {
+/** Bombillas de colores: de día, vidrio pintado; de noche, encendidas y cada una con su parpadeo. [x, y, z, radio, color, halo]
+ * `fuego`: son velas y no bombillas, y siguen cuando se va la luz. `entra`: un uniforme de 0 a 1 con que crecen al ponerlas. */
+export function luces(lista, { fuego = false, entra = { value: 1 } } = {}) {
+  const viva = fuego ? 'uNoche' : 'uFaroles';
   const G = new T.Group(), n = lista.length, C = new T.Color(), M = new T.Matrix4(), g = mergeVertices(new T.IcosahedronGeometry(1, 1).deleteAttribute('uv'));
   const cuerpo = new T.InstancedMesh(g, new T.ShaderMaterial({
-    uniforms: { ...U },
-    vertexShader: `varying vec3 vC, vN, vMundo; varying float vT; uniform float uTiempo; void main(){ vec4 p = instanceMatrix*vec4(position, 1.); vMundo = (modelMatrix*p).xyz; vN = normal; vC = instanceColor;
+    uniforms: { ...U, uEntra: entra },
+    vertexShader: `varying vec3 vC, vN, vMundo; varying float vT; uniform float uTiempo, uEntra; void main(){ vec4 p = instanceMatrix*vec4(position*uEntra, 1.); vMundo = (modelMatrix*p).xyz; vN = normal; vC = instanceColor;
       vec3 o = instanceMatrix[3].xyz; float f = o.x*3.7 + o.y*5.1 + o.z*2.3; vT = .62 + .38*sin(uTiempo*2.1 + f); gl_Position = projectionMatrix*viewMatrix*vec4(vMundo, 1.); }`,
     fragmentShader: `varying vec3 vC, vN, vMundo; varying float vT; uniform vec3 uLuz; ${NIEBLA} void main(){ float l = .62 + .38*max(dot(normalize(vN), normalize(vec3(.4,.8,.45))), 0.);
-      vec3 dia = vC*l*mix(vec3(1.), uLuz, .3), noche = mix(vC*1.25, vec3(1.,.96,.86), .28)*(.55 + .75*vT); gl_FragColor = vec4(conNiebla(mix(dia, noche, uFaroles), vMundo), 1.);
+      vec3 dia = vC*l*mix(vec3(1.), uLuz, .3), noche = mix(vC*1.25, vec3(1.,.96,.86), .28)*(.55 + .75*vT); gl_FragColor = vec4(conNiebla(mix(dia, noche, ${viva}), vMundo), 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }`,
@@ -42,9 +44,9 @@ export function luces(lista) {
   hg.setAttribute('co', new T.InstancedBufferAttribute(co, 3));
   hg.instanceCount = n;
   const halo = new T.Mesh(hg, new T.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { ...U },
-    vertexShader: 'attribute vec4 en; attribute vec3 co; varying vec2 vP; varying vec3 vC; uniform float uTiempo; void main(){ vP = position.xy*2.; vec4 p = modelViewMatrix*vec4(en.xyz,1.); p.xy += position.xy*en.w*2.; p.z += .3; vC = co*(.3 + .5*(.62 + .38*sin(uTiempo*2.1 + en.x*3.7 + en.y*5.1 + en.z*2.3))); gl_Position = projectionMatrix*p; }',
-    fragmentShader: 'varying vec2 vP; varying vec3 vC; uniform float uFaroles; void main(){ float a = pow(max(1. - length(vP), 0.), 2.4); gl_FragColor = vec4(vC*a*uFaroles*.5, 1.); }',
+    transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { ...U, uEntra: entra },
+    vertexShader: 'attribute vec4 en; attribute vec3 co; varying vec2 vP; varying vec3 vC; uniform float uTiempo, uEntra; void main(){ vP = position.xy*2.; vec4 p = modelViewMatrix*vec4(en.xyz,1.); p.xy += position.xy*en.w*2.*uEntra; p.z += .3; vC = co*(.3 + .5*(.62 + .38*sin(uTiempo*2.1 + en.x*3.7 + en.y*5.1 + en.z*2.3))); gl_Position = projectionMatrix*p; }',
+    fragmentShader: `varying vec2 vP; varying vec3 vC; uniform float ${viva}; void main(){ float a = pow(max(1. - length(vP), 0.), 2.4); gl_FragColor = vec4(vC*a*${viva}*.5, 1.); }`,
   }));
   halo.frustumCulled = false;
   halo.renderOrder = 21;
@@ -82,7 +84,7 @@ export const oroVivo = () => new T.ShaderMaterial({
     }`,
 });
 /** El destello de una estrella: un halo con cuatro rayos finos que respiran. [x, y, z, tamaño] */
-function destellos(lista) {
+export function destellos(lista) {
   const g = new T.InstancedBufferGeometry(), b = new T.PlaneGeometry(1, 1);
   g.index = b.index;
   g.setAttribute('position', b.attributes.position);

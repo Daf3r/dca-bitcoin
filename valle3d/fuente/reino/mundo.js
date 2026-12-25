@@ -1,4 +1,6 @@
 // (651) La ficha del reino. Qué es cada cosa, en ../mundo.js.
+import { mezcla } from './util.js';
+
 export { prepara } from './cocido.js';
 export const CABLE_ARRIBA = [50, 32];
 /** La estación de arriba queda más baja: con las torres de siempre, el cable la pasaba de largo y bajaba en picada. */
@@ -29,8 +31,19 @@ export const GATO = {
 };
 /** El castillo con su vitral y la torre de los libros. */
 export const LUCE = [[29.5, 47, 42, 56, -10], [48.5, 58.5, 36, 52, -8]];
+/** El huerto, delante del camino: donde estaba, ahora van las losas. Se llega por el prado. */
+export const HUERTO = { x: -2.2, z: 97.2, ry: 0.04, an: 6, al: 4.8, claro: 4 }, MIRADOR_HUERTO = { p: [-7.6, 9.2, 120.5], o: [-2.2, 1.9, 98], fov: 27 };
+export const A_HUERTO = { es: (x, z) => x > -6.6 && x < 3 && z > 93 && z < 102, x: -16, z: 105.9, sigue: [[-10, 106], [-4.4, 104.8], [-0.1, 103.2]] };
+/** Ahí está la casa de guardia, que es de la obra (murallas.js). */
+export const CABANA = false;
 /** La sierra nevada de detrás asomaría por los huecos de esta silueta. */
 export const OTRA_DETRAS = false;
+/** El árbol redondo, al otro lado de la curva: donde está el del valle de siempre taparía el de Navidad. Ahí, y delante del de Navidad, no crece nada. */
+export const ALMENDRO = { en: [2.8, 97.6], pericos: [[3, 8.25, 98.9], [1.5, 8.2, 98.6], [4.4, 8.25, 98.6]], libre: [[2.8, 97.6, 3.8], [-15.4, 95.6, 3.4], [-13.7, 92.6, 4.2]] };
+/** A esa distancia serían puntos sueltos junto a la bandera. La nieve del suelo y el muñeco siguen. */
+export const COPOS = false;
+/** Los farolitos de una meta suben por el cielo libre de la izquierda: ni sobre una bandera ni por encima de lo que dice la tarjeta del saldo. */
+export const SUBEN = (i, w, t) => [mezcla(-37 + i * 2.2, -39 + i * 3.1, w ** 1.25) + 0.9 * Math.sin(t * 0.8 + i * 2), mezcla(4.5, 30 + (i % 3) * 2.6, w), mezcla(101, 30, w)];
 /** Al pie de la peña la hierba se vuelve tierra pisada, y la roca del suelo no se ve: la de verdad es la peña. */
 export const SUELO = {
   roca: '0.',

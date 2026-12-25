@@ -1,5 +1,6 @@
 // Herramientas comunes: azar con semilla, ruido suave y un «modelador» que junta muchas piezas en una sola geometría.
 import * as T from 'three';
+import { tintura } from './tinta.js';
 
 export const semilla = (n) => () => {
   n = (Math.imul(n, 1664525) + 1013904223) >>> 0;
@@ -80,10 +81,12 @@ const puesta = (m, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, sx = s,
 export const obra = { detalle: 1 };
 /**
  * Junta piezas de colores en una sola geometría: una llamada de dibujo para todo el pueblo.
- * El color puede ser un texto, un par [abajo, arriba] o una función (x, y, z) → texto.
+ * El color puede ser un texto, un par [abajo, arriba] o una función (x, y, z) → texto. `de`: de qué es, si en otro mundo cambia de color (tintes.js).
  */
 export class Modelo {
-  constructor() {
+  /** @param {string} [de] */
+  constructor(de) {
+    this.tinte = de ? tintura(de) : null;
     this.partes = [];
     this.m = new T.Matrix4();
     this.hueso = 0;

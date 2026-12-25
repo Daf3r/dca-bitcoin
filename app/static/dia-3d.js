@@ -65,6 +65,19 @@ const finDePlaya = (f, h, cumple, carta) => {
   while (x < 17 && momentoEn(window.libroCielo, f, x, { cumple, carta }) === 'playa') x += 0.25;
   return x;
 };
+/**
+ * (654) De qué fiesta grande se viste la montaña ese día, de la mañana a la noche; '' si de ninguna. Es del día entero: los turnos son de la plaza.
+ * `calla`, el jueves y el viernes santo. En el valle de siempre no cambia nada; en el reino, lo que se cuelga de las murallas.
+ * @param {string} f
+ */
+export function galaDelDia(f) {
+  const C = window.libroCielo, md = f.slice(5), p = C.pascua(Number(f.slice(0, 4))), santa = Math.round((Date.parse(`${p}T12:00:00Z`) - Date.parse(`${f}T12:00:00Z`)) / 864e5);
+  if (C.navidad(f)) return 'navidad';
+  if (santa >= 0 && santa <= 7) return santa === 0 ? 'pascua' : santa === 2 || santa === 3 ? 'calla' : 'santa';
+  if (C.fiesta(f) === 'agostinas') return 'agosto';
+  if (md >= '09-07' && md <= '09-15') return 'patria';
+  return md === '11-01' || md === '11-02' ? 'difuntos' : '';
+}
 /** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
 function arma(f, h, marcas, cumple = false, carta = 0) {
   const { festivo, turno, mueve, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
@@ -74,6 +87,7 @@ function arma(f, h, marcas, cumple = false, carta = 0) {
   return {
     hoy: f, hora: h, vinieron: C.visitaDelDia, // la escuela: la talla de los oseznos, sus rayitas y el mural (escuela-3d.js)
     animal: C.animalDelPueblo(f, h), gato: dondeEstaElGato(f), teleferico: cabinaDelDia(h, mueve, tiempo), cabinas: cambiosDeCabina(f, C), globo: globoDelDia(f),
+    gala: galaDelDia(f),
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
     turno: momento, trasCuento: momento === 'apagon' && momentoEn(C, f, 20.4) === 'cuentos', animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4), cuento: cuentoDe(f), playaHasta: momento === 'playa' ? finDePlaya(f, h, cumple, carta) : 0,
