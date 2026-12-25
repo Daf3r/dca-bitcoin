@@ -61,6 +61,7 @@ import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
 import { calidad } from './osos.js';
 import { acompana, chispas, PIE, salida } from './pelicula.js';
 import { arranca, mezcla, Modelo, obra, olvida, paso, tope } from './util.js';
+import { enUna } from './una-pieza.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
 import { POSTES } from './paseo.js';
@@ -436,6 +437,8 @@ export async function montar(lienzo, op) {
   e.add(sol, sol.target, cen, rel);
   // (490) Lo que no cambia no se vuelve a dibujar en las sombras, y lo que no cabe en un punto de la pantalla no se dibuja.
   const sombras = FOTO || op.entero ? null : guardaSombras(r, sol), fino = FOTO || op.entero ? null : detalles(e, cam, op.hilo);
+  // (631) El tren, lo que cada quien lleva en la mano y lo que se saca a la plaza: lo que comparte material se dibuja de una vez.
+  const juntas = op.entero ? null : enUna(e, () => [tr, osos.grupo, bar.grupo, ...(mom ? [mom.grupo] : [])], { deUna: FOTO, compila: FOTO ? undefined : (l) => compila(l), alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } });
 
   // ── La hora ──
   function ilumina(h) {
@@ -1038,6 +1041,7 @@ export async function montar(lienzo, op) {
   let lejos = false, revisa = false, ibaAlgo = false, sinSombra = [], sinReflejo = [], sinLinea = [];
   function deLejos(si) {
     lejos = si;
+    juntas?.para(si);
     revisa = false;
     pla.grupo.visible = enPlaya.grupo.visible = yo.obj.visible = compa.grupo.visible = vah.visible = hue.visible = !si;
     for (const o of sinSombra) o.castShadow = true;
@@ -1266,6 +1270,7 @@ export async function montar(lienzo, op) {
     vec.mueve(reloj, { s: delDia(h), fecha: dia.hoy ?? '2026-12-24', cabe: !mom?.deCamino && cabeEnLaPlaza(momentoDe(dia), dia), llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position, obra: bar.obra });
     if (!estaAlla) compa.mueve(reloj, dt, { s: tu.s, h, saluda: yo.saluda ?? 0, deUna: deGolpe });
     mom?.remata(reloj);
+    juntas?.mueve(cam.position);
   }
   function pinta(ahora) {
     pedido = false;
@@ -1630,9 +1635,9 @@ export async function montar(lienzo, op) {
     /** Si va con el dibujo ligero del teléfono. */
     ligero: LIGERO,
     /** Con `false`, el valle dibuja todo cada vez, como antes del 490: para comparar. */
-    ahorra(si) { conAhorro = si; sombras?.usa(si); fino?.usa(si); },
+    ahorra(si) { conAhorro = si; juntas?.para(!si || lejos); sombras?.usa(si); fino?.usa(si); },
     /** Lo que se ahorra: triángulos que no se dibujan, piezas por calcular, y las sombras guardadas. */
-    get ahorro() { return { ...fino?.cuenta, ...sombras?.cuenta }; },
+    get ahorro() { return { ...fino?.cuenta, ...sombras?.cuenta, juntas: juntas?.cuenta }; },
     destruye() {
       cortaCaminata();
       gru.destruye();
@@ -1641,6 +1646,7 @@ export async function montar(lienzo, op) {
       ori.destruye();
       viva = false;
       destruido = true;
+      juntas?.cierra();
       fino?.cierra();
       sombras?.vacia();
       pausado = true;

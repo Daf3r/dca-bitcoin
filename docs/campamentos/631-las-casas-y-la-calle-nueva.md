@@ -30,17 +30,31 @@ Lote 18, idea 56. Cada etapa de 1.25M a 10M, las que la app ya celebra, trae un 
 - **Con el dibujo (sin 3D) no hay calle nueva**: nada nuevo se dibuja en SVG.
 
 ## Cuánto pesa
-El tope es 320 llamadas de dibujo por cuadro. Con el valle andando, como en el teléfono, y el pueblo lleno con sus once vecinos en la calle, el cuadro que más dibuja:
+El tope es 320 llamadas de dibujo por cuadro. Se mide la portada con el pueblo ya lleno, **con los días de verdad del calendario**: el año entero cada media hora, 17,856 cuadros en cada pantalla. Medir cada cosa por su lado
+engañaba: la lluvia, la nieve, los faroles, los gorros y once vecinos suman poco solos, pero pueden caer el mismo día.
 
-| Portada en el teléfono | Sin el pueblo nuevo | Con él |
-|---|---|---|
-| De pie (390 × 844), de día y con lluvia | 164 y 182 | 169 y 189 |
-| Acostado (844 × 390), de día y con lluvia | 225 y 243 | 230 y 250 |
+| Lo que más dibuja | 1920 × 1080, antes | ahora | 390 × 844, antes | ahora |
+|---|---|---|---|---|
+| Un día corriente, de día | 316 | **275** | 301 | **269** |
+| Lluvia | 300 | **272** | 284 | **267** |
+| Nieve en la cumbre | 376 | **301** | 365 | **300** |
+| De noche, con los faroles | 376 | **300** | 365 | **296** |
+| 24 de diciembre | 345 | **292** | 334 | **292** |
+| 31 de diciembre | 376 | **298** | 365 | **296** |
+| Fin de semana | 355 | **301** | 343 | **300** |
+| Con la carpa del circo | 309 | **283** | 291 | **274** |
+| **El peor cuadro del año** | 376 | **308** | 365 | **304** |
 
-La prueba (`tests/valle_3d.mjs`) cuenta como en una foto, con todas las sombras rehechas, y así sube más. Hasta aquí medía los momentos sin el pueblo nuevo; con él lleno, un fin de semana llegaba a 329. Ahora mide siempre con el
-pueblo lleno, y el que más dibuja se queda en 317, por dos cambios:
-- **Los once vecinos se dibujan de una vez** (`vecindad-junta.js`, en el [634](634-el-dia-de-los-vecinos-nuevos.md)): tres dibujos en vez de treinta y tres.
-- **Los resplandores apagados no se dibujan** (`camino.js: halos`): de día valían cero y se dibujaban igual, los de todo el valle. Son nueve menos, también sin el pueblo nuevo. De noche se ve idéntico.
+La Navidad ya pasaba del tope sin el pueblo nuevo (359 en la espera del 31): el pueblo sumaba doce. Es la cuenta de una foto, con todas las sombras rehechas. Con el valle andando se guardan las quietas y sale menos: en el teléfono, el
+cuadro que más dibuja la noche del 31 baja de 242 a 208. Lo que se hizo, sin cambiar lo que se ve:
+- **Lo que comparte material se dibuja de una vez** (`una-pieza.js`): los vagones del tren, lo que cada quien lleva en la mano, lo que se saca a la plaza, y los gorros y las bufandas. Cada pieza sigue en su sitio de la escena y ahí se lee dónde
+  está en cada cuadro, así que quien la mueve no se entera. Cuando cambia el momento se rehace solo el montón que cambió, y uno por cuadro: de 1 a 5 milisegundos. Desde la orilla, donde a lo pequeño se le quita la sombra, cada una va por su lado.
+- **Los dos sembrados de pinos, en uno**: eran la misma forma y el mismo material.
+- **Los once vecinos, también** (`vecindad-junta.js`, en el [634](634-el-dia-de-los-vecinos-nuevos.md)): tres dibujos en vez de treinta y tres.
+- **Los resplandores apagados no se dibujan** (`camino.js: halos`): de día valían cero y se dibujaban igual, los de todo el valle.
+
+Se comparó punto por punto en veintiún momentos, de lejos y de cerca: cambian como mucho siete puntos de medio millón, en un borde. `tests/un_dibujo.mjs` lo cuida: mide los días que más pesan (`ANO=1`, el año entero), exige 312 o menos en un
+día corriente y comprueba, en vivo y pasando de la cena del 31 a las uvas, al paseo y a los Reyes, que junto se vea igual que por separado.
 
 ## Se miró en imagen
 Cada casa por seis lados, de cerca y en la calle; las cinco partes de cada obra; de día, al atardecer y de noche; [en Navidad](../pulido-visual/pueblo-crece/631-navidad.webp) con una casa, con ocho y con todas.

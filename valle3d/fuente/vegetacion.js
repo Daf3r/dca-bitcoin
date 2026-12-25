@@ -57,6 +57,17 @@ function florido() {
   follaje(m, 0, 2.95, 0, 0.66, ['#d8c8d2', '#ffffff'], 1);
   return m.geometria();
 }
+/** (631) Dos sembrados de la misma forma y el mismo material, en uno: cada quien sigue en su sitio, y son la mitad de dibujos. */
+function junta(a, b) {
+  const im = new T.InstancedMesh(a.geometry, a.material, a.count + b.count);
+  [a, b].forEach((q, k) => { for (let i = 0; i < q.count; i++) { q.getMatrixAt(i, M); im.setMatrixAt(i + k * a.count, M); q.getColorAt(i, C); im.setColorAt(i + k * a.count, C); } });
+  im.castShadow = a.castShadow;
+  im.receiveShadow = true;
+  im.frustumCulled = false;
+  im.layers.mask = a.layers.mask;
+  b.geometry.dispose();
+  return im;
+}
 /** Los pétalos caídos al pie: hojitas planas, más juntas cerca del tronco. */
 function petalos(n, radio) {
   const g = new T.CircleGeometry(0.13, 5).rotateX(-Math.PI / 2).scale(1, 1, 0.62), im = new T.InstancedMesh(g, mate({ vertexColors: false }), n), az = semilla(77);
@@ -276,7 +287,7 @@ export function vegetacion(franjas = 1) {
   // (530) En la época seca el pasto se dora entero, las matas a medias y los árboles redondos un poco; los pinos y el cafetal siguen verdes.
   const pi = mate(), ho = hojasMate(), nor = hojasMate(), pasto = hojasMate({ seco: 1 }), monte = hojasMate({ seco: 0.62 }), copa = hojasMate({ seco: 0.34 }), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), copa, l), franjas)), arbol = siembra(florido(), ho, [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
   const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(mata(true), ho, cafe, { ladeo: 0.4 }), franjas), siembra(maguey(), nor, mag)];
-  G.add(...menudo, enFranjas(siembra(pino(9), ho, pinos), franjas), enFranjas(siembra(pino(9), ho, cerca), franjas), ...copas, siembra(junco(), nor, juncos, { capa: 0 }), ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
+  G.add(...menudo, enFranjas(junta(siembra(pino(9), ho, pinos), siembra(pino(9), ho, cerca)), franjas), ...copas, siembra(junco(), nor, juncos, { capa: 0 }), ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
   const h = enFranjas(siembra(hierba(), pasto, hierbas, { sombra: false, capa: 1 }), franjas), f = siembra(flor(), nor, flores, { sombra: false, capa: 1 });
   G.add(h, f, arbol, suelo);
   let florea = '';
