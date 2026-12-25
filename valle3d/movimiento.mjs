@@ -4,6 +4,7 @@
 // Uso: node movimiento.mjs [--segundos 60] [--fino] [--llega] ensayo funcion obra=10 cosecha=5   (sin nombres, todos)
 //      node movimiento.mjs --seguidos 24 nada obra=15 nada reparte=5 nada   (uno tras otro, a pie: nadie se encima ni salta; `nada` es la plaza de siempre)
 //      node movimiento.mjs cumbre ronda ronda=obra geminidas   (lo que no es un momento de la plaza: `SUELTOS`)
+//      node movimiento.mjs orilla orilla=garzas   (llegar a un lugar de la orilla, que saluden, acampar y recoger; sin lugar, uno tras otro)
 //      --talla 2035-09-15 lo mide con los oseznos de ese día, que crecen (570): una escena nueva se mira con la de hoy y con esa.
 //      `=dato` es lo que ese momento necesita saber (el mes del huerto, las tardes de obra); `--llega`, cómo caminan hasta su puesto.
 import { build } from 'esbuild';
@@ -21,14 +22,14 @@ const TOPE = arg.includes('--fino') && arg.splice(arg.indexOf('--fino'), 1) ? { 
 
 // Las texturas que se dibujan en un lienzo no hacen falta aquí.
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
-globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false };
+globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 const { outputFiles } = await build({
-  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { hayCirco } from './camina.js'; export { estacion } from './forasteros.js'; export { tren, ALTO } from './tren.js'; export { luces } from './luces.js'; export { mirador } from './geminidas.js'; export { U } from './materiales.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'movimiento.js' },
+  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { hayCirco } from './camina.js'; export { estacion } from './forasteros.js'; export { tren, ALTO } from './tren.js'; export { luces } from './luces.js'; export { mirador } from './geminidas.js'; export { orilla } from './orilla.js'; export { gente as genteOrilla } from './gente-orilla.js'; export { LUGARES } from './lago.js'; export { arranca } from './util.js'; export { U } from './materiales.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'movimiento.js' },
   write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'movimiento-')), archivo = join(casa, 'm.mjs');
 await writeFile(archivo, outputFiles[0].text);
-const { vida, momentos, MOMENTO, hayCirco, estacion, tren, ALTO, luces, mirador, U, T } = await import(pathToFileURL(archivo).href);
+const { vida, momentos, MOMENTO, hayCirco, estacion, tren, ALTO, luces, mirador, orilla, genteOrilla, LUGARES, arranca, U, T } = await import(pathToFileURL(archivo).href);
 await rm(casa, { recursive: true });
 
 const PARTES = { cabeza: 2, 'patita izq.': 11, 'patita der.': 12, 'pie izq.': 13, 'pie der.': 14 }, V = () => new T.Vector3(), Q = () => new T.Quaternion(), q1 = Q(), pos = V(), esc = V();
@@ -39,6 +40,7 @@ const deTalla = (g) => { g.crecen(TALLA); return g; };
 function mide(k, dato) {
   if (k === 'anden') return mide2(dato);
   if (SUELTOS[k]) return mide3(SUELTOS[k], dato);
+  if (k === 'orilla') return mideOrilla(dato);
   const gente = deTalla(vida()), m = momentos(gente, false, (t) => (DE_DOCE[k] ?? 36000) + t, () => ({ hoy: TALLA, hora: 12 })), raiz = new T.Group(), antes = new Map(), malo = new Map(), t0 = 100;
   hayCirco(DE_CIRCO.test(k));
   raiz.add(gente.grupo, m.grupo);
@@ -141,6 +143,59 @@ function mide3({ dura, quienes, solo, foco, arma }, dato) {
   }
   U.uFaroles.value = 0;
   return [...malo].filter(([, x]) => x.n).sort((p, q) => q[1].peor - p[1].peor);
+}
+/**
+ * (521) La orilla: «Tú» anda con una compra hasta un lugar, los tres bajan a saludar, a los 30 s se acampa, a los 55 se van a dormir y a los 80 se recoge.
+ * Se miran ellos, los vecinos de cada lugar que está a la vista y quien se cruce con quien. `dato`, el lugar; sin él, todos los del lago, uno tras otro.
+ */
+function mideOrilla(dato) {
+  const malo = new Map(), ids = Object.keys(LUGARES), anchos = { arco: 36, escalinata: 36 };
+  let x = 0;
+  const lugares = ids.map((id, i) => { const ancho = anchos[id] ?? 18; if (i) x += (ancho + (anchos[ids[i - 1]] ?? 18)) / 2; return { m: i + 1, id, region: 'lago', ancho, x, permanente: ancho > 18, nombre: id, cifra: '1', abajo: 'a', reverso: null, hecho: false }; });
+  for (const nav of [false, true]) for (const [i, q] of lugares.entries()) {
+    if (dato && q.id !== dato) continue;
+    const g = vida(), ori = orilla({}), alla = genteOrilla(ori, g, () => {}), antes = new Map(), de = i ? lugares[i - 1].x : -7, pon = (tu, llegada) => {
+      ori.pon({ lugares: lugares.map((l) => ({ ...l, hecho: l.x <= tu + 0.01 })), tu, traje: 'faro', banderines: [] }, nav);
+      ori.llego(llegada);
+    };
+    pon(de, null);
+    ori.grupo.visible = true;
+    ori.coloca(q.x);
+    ori.pide(q.x, 30);
+    ori.prepara();
+    alla.abriga(nav);
+    alla.ponCompanero(['perro', 'gato', 'buho'][i % 3]);
+    const apunta = (c, d, u, tope) => { const w = malo.get(c) ?? { n: 0, peor: 0, t: 0 }; if (d > tope) w.n++; if (d > w.peor) { w.peor = d; w.t = u; } w.tope = tope; malo.set(c, w); };
+    const largo = q.x - de, tarda = 1 + largo / 4.4, tranco = (largo / tarda) * 0.42;
+    let pasos = de, va = -1;
+    for (let n = 0; n < 100 / PASO; n++) {
+      const u = n * PASO, t = 100 + u, k = Math.min(1, Math.max(0, (u - 2) / tarda)), e = arranca(k, 0.12, 0.14);
+      if (u > 2 && va < 1) {
+        pasos = de + largo * e;
+        ori.ponTu(pasos, Math.min(1, k * 20, (1 - k) * 16), 1, tranco);
+        if ((1 - k) * tarda < 2.4 && va < 0) { va = 0; alla.saludan(); }
+        if (k === 1) { va = 1; pon(q.x, q.m); alla.llego(t); }
+      }
+      if (Math.abs(u - 20) < PASO / 2) ori.llego(null);
+      alla.mueve(t, PASO, { acampa: u < 30 || u > 80 ? '' : u < 55 ? 'visita' : 'duerme', x: ori.alcanzado?.x ?? 0, ve: true, lejos: true, borde: q.x - 24, h: 19, camina: u > 2 && va < 1 ? q.x : null, deUna: !n });
+      ori.mueve(t, PASO);
+      ori.grupo.updateMatrixWorld(true);
+      const ellos = [ori.tu.oso, ...alla.osos, ...ori.lista.flatMap((l) => (l.O?.visible ? l.osos.map((s) => Object.assign(s, { quien: `${s.quien.split(' ')[0]} de ${l.id}` })) : []))]
+        .filter((s) => s.obj.visible && Math.abs(s.obj.getWorldPosition(pos).x - 18) < 25); // lo que cabe en el cuadro: por el borde se entra y se sale
+      for (const c of [...antes.keys()]) if (!ellos.some((s) => c.startsWith(`${s.quien}|`))) antes.delete(c);
+      for (const s of ellos) for (const [que, h] of Object.entries(PARTES)) {
+        s.huesos[h].getWorldPosition(pos);
+        const c = `${s.quien}|${que}`, l = antes.get(c) ?? [], p = pos.toArray();
+        if (l.length === 2) apunta(`${q.id}${nav ? ' en Navidad' : ''}: ${s.quien} · ${que} da un salto (m)`, Math.hypot(...[0, 1, 2].map((j) => p[j] - 2 * l[1][j] + l[0][j])) / (s.alto / 3.55), u, TOPE.salto);
+        if (MIRA && Math.abs(u - MIRA) < 0.2 && c === globalThis.process.env.QUIEN) console.log('     ', u.toFixed(3), p.map((y) => y.toFixed(3)).join(' '), 'anda', (alla.tres.find((b) => b.quien === s.quien)?.anda ?? ori.tu.anda).toFixed(2));
+        antes.set(c, [...l, p].slice(-2));
+      }
+      if (!(n % 3)) for (const [a, que, h] of encima(ellos)) apunta(`${q.id}${nav ? ' en Navidad' : ''}: ${a} · ${que} (m)`, h, u, /^patita/.test(que) ? TOPE.mano : TOPE.roce);
+      if (n % 45 === 20) for (const s of ellos) { const [h, donde] = pico(s); apunta(`${q.id}${nav ? ' en Navidad' : ''}: ${s.quien} · un pico en la malla: ${donde} (centésimas)`, h, u, TOPE.pico); }
+    }
+    ori.destruye();
+  }
+  return [...malo].filter(([, w]) => w.n).sort((a, b) => b[1].peor / b[1].tope - a[1].peor / a[1].tope);
 }
 /**
  * Quién se mete en quién, en metros: cada oso es su cabeza y su torso (dos elipsoides, con las medidas de osos.js), y cada patita, su centro.

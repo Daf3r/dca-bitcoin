@@ -7,6 +7,10 @@ export const semilla = (n) => () => {
 };
 export const mezcla = (a, b, t) => a + (b - a) * t;
 export const tope = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+/** De 0 a 1 arrancando y frenando parejo: acelera hasta `a`, va a la misma velocidad y frena en el último `d`. */
+export const arranca = (u, a, d) => { const v = 1 / (1 - (a + d) / 2); return u < a ? (v * u * u) / (2 * a) : u > 1 - d ? 1 - (v * (1 - u) ** 2) / (2 * d) : v * (u - a / 2); };
+/** A qué altura va quien camina: el filo de un puente o de un entablado se sube como una rampa corta, y no de un salto. `anda`, de 0 (quieto, el suelo exacto) a 1. */
+export const rampa = (suelo, x, anda) => { const y = suelo(x); return anda > 0.01 ? mezcla(y, [-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9].reduce((s, d) => s + suelo(x + d) / 7, 0), anda) : y; };
 export const paso = (a, b, v) => {
   const t = tope((v - a) / (b - a));
   return t * t * (3 - 2 * t);

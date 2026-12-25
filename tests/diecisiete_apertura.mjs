@@ -41,6 +41,25 @@ async function historialAlAbrir(b,s) {
   } finally {soltar();await cerrar();}
 }
 
+// 522 · El dibujo adelantado empieza en un rato libre, pero va en su propio turno: lo que cede desde ese callback queda con prioridad
+// de fondo, y con el valle en 3D ocupando la página no terminaba nunca.
+async function dibujoEnSuTurno(b,s) {
+  const {p,abrir,cerrar}=await pagina(b,s.url,{muestra:true});
+  await p.addInitScript(()=>{
+    let libre=false;
+    const {requestIdleCallback:ocio}=window, ceder=window.scheduler.yield.bind(window.scheduler);
+    window.cede=[0,0];
+    window.requestIdleCallback=(f,o)=>ocio.call(window,plazo=>{libre=true;try{f(plazo);}finally{libre=false;}},o);
+    window.scheduler.yield=()=>{window.cede[+libre]++;return ceder();};
+  });
+  try {
+    await abrir();
+    const [aparte,enRatoLibre]=await p.evaluate(()=>window.cede);
+    assert.ok(aparte>3&&enRatoLibre===0,`cede ${enRatoLibre} veces dentro de un rato libre`);
+    console.log('522 · El dibujo adelantado no queda con prioridad de fondo');
+  } finally {await cerrar();}
+}
+
 // 431 · Incluso con la montaña pendiente, la portada ya conoce la fecha
 // de la primera compra. Si los cierres llegan antes que el dibujo, el aviso
 // debe ocupar su sitio desde el primer cuadro del tramo.
@@ -82,6 +101,7 @@ async function serieAntesDelPaisaje(b,s) {
 
 const b=await chromium.launch(), s=await servidor('portafolio');
 try {
+  await dibujoEnSuTurno(b,s);
   await historialAlAbrir(b,s);
   await serieAntesDelPaisaje(b,s);
   for (const [width,height,unidad,letra=''] of [

@@ -12,7 +12,7 @@ assert.ok(destino, 'Indica la carpeta de salida en CAPTURAS');
 const vistas = [
   ['01-dashboard-escritorio', 1440, 940, 2, 12, 'claro', null, '#m-yo'],
   ['02-resumen-movil', 390, 844, 3, 20.5, 'oscuro', null, '#m-yo'],
-  ['03-mapa-de-metas', 430, 1040, 3, 8, 'claro', 'd-ruta', '#ru-paisaje svg'],
+  ['03-tus-metas', 430, 1540, 3, 8, 'claro', 'd-ruta', '#ru-paisaje .ru-pos'],
   ['04-observatorio', 1400, 1320, 2, 15, 'claro', 'd-observatorio', '#ob-curva svg'],
   ['05-anuario-del-valle', 1280, 1320, 2, 19, 'oscuro', 'd-anuario', '#an-relieve svg'],
 ];

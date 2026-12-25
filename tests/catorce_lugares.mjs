@@ -98,8 +98,8 @@ async function compararCumbres(b,s,p,foto){
     // Una versión retirada a la vez en las dos sesiones no debe reaparecer.
     const vacia=await ver();
     const otro=await poner(vacia.revision,miMeta);
-    await p.click('#ru-ruta');
-    await p.click('#ru-cumbres');
+    await p.click('#ru-cerrar');
+    await p.click('#t-ruta');
     await p.click(editar);
     await p.click('#cm-quitar');
     const yaBorrada=await poner(otro.revision,null);
@@ -116,7 +116,6 @@ try{
   const {p,abrir,cerrar,foto}=await pagina(b,s.url,{width:390,muestra:true,dia:'2026-12-14',tema:'oscuro'});
   await abrir();
   await p.click('#t-ruta');
-  await p.click('#ru-cumbres');
   await p.locator('[data-editar="personal"]').waitFor();
   for(const [tipo,refugio] of [['personal','observatorio'],['familia','cabana']]){
     const portada=p.locator(`[data-cumbre="${tipo}"] .cm-portada`);

@@ -330,6 +330,69 @@ async function losVecinos(b) {
 }
 
 /** En la app: se enciende, sigue al reloj con la página abierta, se recorre y no deja errores. Y la entrada. */
+/** (517) La orilla: todos sus lugares, de día y en Navidad, de pie y a lo ancho. Nada pasa de 320 llamadas, nadie le tapa la cara a otro, el letrero deja
+ * ver a «Tú» y, al irse de un lugar, no queda nada suyo en la memoria de la gráfica. */
+async function laOrilla(b) {
+  const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 900, height: 700, hora: '10', config: { 'valle.precio': '0' } });
+  await abrir('/?motor=svg');
+  await p.evaluate(sinTarjeta);
+  const { pesa, tapados, sobra, sueltos, lejos } = await p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), O = await import('/orilla.js'), pesa = {}, tapados = [], sueltos = [], lejos = [], sobra = {};
+    // Los lugares ya hechos, seguidos: los de parada y las dos etapas.
+    const ids = ['faro', 'molino', 'embarcadero', 'arco', 'garzas', 'vado', 'escalinata', 'ninfas'];
+    let x = -9;
+    const lugares = ids.map((id) => { const ancho = id === 'arco' || id === 'escalinata' ? O.HITO : O.PARADA, q = { id, nombre: id, cifra: '1', abajo: '2', region: 'lago', ancho, x: x + ancho / 2, hecho: false }; x += ancho; return q; });
+    for (const [forma, caja, ligero] of [['de pie', [195, 422], true], ['a lo ancho', [320, 180], false]]) {
+      let r = null;
+      const lienzo = document.createElement('canvas');
+      const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => caja, hora: 'noche', vista: 'orilla', t: 3, foto: true, fijo: true, ligero, altitud: 0.6, orilla: { lugares, tu: 9, traje: 'faro', banderines: [2] }, alArmar: (a) => { r = a.r; } });
+      const pasea = (navidad) => {
+        for (const [i, q] of lugares.entries()) {
+          const tu = q.x - q.ancho / 2 - 0.5;
+          v.ponOrilla({ lugares: lugares.map((l, k) => ({ ...l, hecho: k < i })), tu, traje: 'faro', banderines: [tu - 2.6] });
+          v.orilla.prepara();
+          v.cuadro({ t: 3 + i, horas: ['noche'] });
+          const n = `${q.id}, ${forma}${navidad ? ', en Navidad' : ''}`;
+          pesa[n] = v.info.calls;
+          if (!v.orilla.listo()) lejos.push(n);
+          // Quién tapa a quién, vistos desde la cámara (quien queda fuera del cuadro no se dibuja): la cara de uno contra la cabeza y el cuerpo de los que están más cerca.
+          const cam = v.ojo(), en = (o, a, k) => cam.en(o.obj.getWorldPosition(cam.v()).setY(o.obj.getWorldPosition(cam.v()).y + a * o.alto), k * o.alto);
+          for (const l of v.orilla.lista) {
+            const g = (l.O ? l.osos : []).filter((o) => o.obj.visible).map((o) => ({ o, cara: en(o, 0.62, 0.2), cabeza: en(o, 0.66, 0.33), cuerpo: en(o, 0.25, 0.24), mira: Math.cos(o.obj.rotation.y) > 0 }));
+            for (const u of g) for (const w of g) if (u !== w && w.mira && u.cabeza[2] < w.cara[2]) {
+              let tapa = 0;
+              for (let a = 0; a < 40; a++) { const d = w.cara[3] * Math.sqrt((a + 0.5) / 40), X = w.cara[0] + Math.cos(a * 2.4) * d, Y = w.cara[1] + Math.sin(a * 2.4) * d; if ([u.cabeza, u.cuerpo].some((c) => Math.hypot(X - c[0], Y - c[1]) < c[3])) tapa++; }
+              if (tapa > 12) tapados.push(`${n}: ${u.o.quien} le tapa la cara a ${w.o.quien}`);
+            }
+            for (const o of l.O ? l.osos : []) if (o.obj.children.filter((c) => c.isGroup).length) sueltos.push(`${l.id}: ${o.quien} lleva algo aparte`);
+          }
+          // El letrero de la que sigue, entero en el cuadro y a la derecha de «Tú».
+          const s = v.orilla.lista.find((l) => l.x === q.x), c = cam.en(s.cartel.G.getWorldPosition(cam.v()).setY(2.3), 2.66), yo = cam.en(v.orilla.tu.oso.obj.getWorldPosition(cam.v()).setY(2), 1.2);
+          if (c[0] - c[3] < yo[0] + yo[3] * 0.4 || c[0] + c[3] > caja[0] + 1 || yo[0] - yo[3] < 0) tapados.push(`${n}: el letrero (${c.map(Math.round)}) y «Tú» (${yo.map(Math.round)}) no caben`);
+        }
+      };
+      pasea(false);
+      const una = r.info.memory.geometries;
+      pasea(false);
+      sobra[forma] = [una, r.info.memory.geometries];
+      v.ponDia({ navidad: true });
+      pasea(true);
+      v.destruye();
+    }
+    return { pesa, tapados, sobra, sueltos: [...new Set(sueltos)], lejos };
+  });
+  if (process.env.PESA) console.log(pesa, sobra);
+  const [mas, cuantas] = Object.entries(pesa).sort((x, y) => y[1] - x[1])[0];
+  assert.ok(cuantas <= 320, `lo que más dibuja en la orilla (${mas}) pasa de 320 llamadas por cuadro: ${cuantas}`);
+  assert.deepEqual(tapados, [], 'alguien queda tapado en la orilla');
+  assert.deepEqual(sueltos, [], 'la ropa va cosida: cada oso, dos mallas');
+  assert.deepEqual(lejos, [], 'falta armar algo que se ve');
+  for (const [k, [a, z]] of Object.entries(sobra)) assert.ok(z <= a + 2, `${k}: al volver a pasar quedan piezas de más, de ${a} a ${z}`);
+  await cerrar();
+  tramo('la orilla');
+  console.log(`Valle en 3D: la orilla, en orden. Lo que más pesa: ${mas}, ${cuantas} llamadas.`);
+}
+
 async function laApp(b) {
   const app = await pagina(b, srv.url, { width: 1100, height: 700, hora: '10' }), q = app.p;
   q.setDefaultTimeout(60000);
@@ -419,9 +482,9 @@ async function laApp(b) {
   console.log('Valle en 3D: la app, el recorrido y la entrada, en orden.');
 }
 
-// En el CI va por mitades (PARTE=vecinos y PARTE=app); sin PARTE, las dos. Cada una en un navegador limpio: sin tarjeta gráfica, una escena suelta tarda en irse.
+// En el CI va por partes (PARTE=vecinos, PARTE=orilla y PARTE=app); sin PARTE, las tres. Cada una en un navegador limpio: sin tarjeta gráfica, una escena suelta tarda en irse.
 try {
-  for (const [parte, corre] of [['vecinos', losVecinos], ['app', laApp]]) {
+  for (const [parte, corre] of [['vecinos', losVecinos], ['orilla', laOrilla], ['app', laApp]]) {
     if ((process.env.PARTE ?? parte) !== parte) continue;
     const b = await lanza();
     try { await corre(b); } finally { await b.close(); }

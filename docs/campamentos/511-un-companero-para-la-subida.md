@@ -1,11 +1,13 @@
 # 511 · Un compañero para la subida
 
-Lote 7, idea 55. En Mapa de metas → «Equipo» se elige quién sube con «Tú»: nadie, el perro, el gato o el búho.
+Lote 7, idea 55. En «Equipo», que se abre tocando a «Tú» en [la orilla](522-el-menu-repartido.md), se elige quién sube con «Tú»: nadie, el perro, el gato o el búho.
 
 - **El perro** lo sigue por el sendero y se sienta a su lado.
 - **El gato** va metido en un bolsillo cosido a la mochila, con las patitas en el borde. Se agacha cuando «Tú» saluda.
 - **El búho** solo sale de noche, de 18:00 a 5:30, y se posa en la vara. De día no está.
 - De diez a cinco, el perro y el gato duermen. Si esa noche [se acampa](512-la-noche-en-la-parada.md), el perro se echa delante de la carpa.
+
+- En [la orilla](521-al-guardar-una-compra.md) va con «Tú» igual que en la montaña.
 
 ## Cómo está hecho
 - `valle3d/fuente/companero.js`, con los animales de `animales.js`. Llevan otro pelo que los de la plaza, para que nadie los confunda.

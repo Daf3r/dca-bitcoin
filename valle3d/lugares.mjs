@@ -1,4 +1,4 @@
-// Las fotos de los seis lugares de «Próxima parada»: `node lugares.mjs <carpeta> [horas] [lugares]` (con `NAVIDAD=1`, sus luces). Cada una mide un tramo de la franja
+// Las fotos de los seis lugares de antes del paseo (el faro y el molino de hoy salen del valle, `postales.mjs orilla.json`): `node lugares.mjs <carpeta> [horas] [lugares]` (con `NAVIDAD=1`, sus luces). Cada una mide un tramo de la franja
 // (fuente/lugares.js) y encaja con la siguiente. Salen en PNG con nombre `foto-lugar-<lugar>-<hora>.png`; `fotos.py` las pasa a WebP.
 import { build } from 'esbuild';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -12,7 +12,7 @@ const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../test
 const K = Number(process.env.ESCALA ?? 2), AN = 440, AL = 415;
 const entrada = `import * as T from 'three';
 import { UC } from './cielo.js';
-import { AG, CI, franja, NU, RECORRIDO, suelo, W } from './lugares.js';
+import { AG, CI, franja, NU, suelo, W } from './lugares.js';
 import { LISTAS } from './horas.js';
 import { LAMPARAS, U } from './materiales.js';
 import { calidad, grosor, oso } from './osos.js';
@@ -58,25 +58,6 @@ window.saca = (k, hora, an, al, x0 = 0, x1 = 1) => {
   r.render(E, cam);
   return r.domElement.toDataURL('image/png');
 };
-// «Vivo»: lo que se mueve en cada lugar, aparte. Tres capas con la misma cámara: el fondo sin el actor, el actor solo y lo que pasa por delante
-// de él (lo que está más cerca que \`corte\`). \`quien\` = { actor, corte }; con \`giro\`, la rueda en esa vuelta.
-const partes = [];
-E.traverse((o) => partes.push(o));
-window.capa = (que, { actor, corte }, args) => {
-  const antes = partes.map((o) => o.visible), esActor = (o) => { for (let q = o; q; q = q.parent) if (q.userData.actor === actor) return true; return false; };
-  const cielo = E.children[0];
-  for (const o of partes) if (o.isMesh || o.isInstancedMesh) {
-    if (que === 'fondo' && (esActor(o) || o.userData.actor === 'haz')) o.visible = false;
-    if (que === 'actor' && !esActor(o)) o.visible = false;
-    if (que === 'frente' && (o === cielo || o.material.isShaderMaterial || esActor(o))) o.visible = false;
-  }
-  r.clippingPlanes = que === 'frente' ? [new T.Plane(new T.Vector3(0, 0, 1), -corte)] : [];
-  const url = window.saca(...args);
-  r.clippingPlanes = [];
-  partes.forEach((o, i) => { o.visible = antes[i]; });
-  return url;
-};
-window.gira = (a, args) => { for (const o of partes) if (o.userData.actor === 'rueda') o.rotation.z = a; return window.saca(...args); };
 // «Visita»: el grupo que acaba de llegar, saludando desde el sendero, para la postal. \`quienes\` = [quien, x, z, alto, giro, t, pose].
 window.visita = (k, quienes, args) => {
   grosor.value = 0.0008;
@@ -91,7 +72,6 @@ window.visita = (k, quienes, args) => {
   E.remove(...osos);
   return url;
 };
-window.recorrido = () => { const s = Math.sin(PASO), c = Math.cos(PASO); return RECORRIDO.map(([x, y, z]) => [x / W, -(y * c - z * s) / W]); };
 void UC;
 window.listo = true;`;
 const { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: join(aqui, 'fuente') }, write: false, bundle: true, format: 'iife', target: 'es2022', minify: true, logLevel: 'warning' });
@@ -105,7 +85,6 @@ try {
   await p.setContent('<!doctype html><body></body>');
   await p.addScriptTag({ content: outputFiles[0].text });
   await p.waitForFunction(() => window.listo);
-  const VIVO = { faro: { actor: 'velero', corte: -8 }, tren: { actor: 'tren', corte: -1.9 }, nido: { actor: 'nubes', corte: -4.2 }, cabina: { actor: 'cabina', corte: 0 } }, FRAMES = 16;
   const grupo = (x, alto = 3.2, gira = 0, z = 10, t = 2.2) => (l) => { const s = alto / 3; return [[`caminante-${l}`, x, z, alto, gira - 0.12, t, { saluda: 1 }], ['camisita', x - 2.05 * s, z + 0.35, 2.7 * s, gira + 0.2, t, {}], ['chiquitin', x + 1.9 * s, z + 0.45, 2.2 * s, gira - 0.32, 3.1, { saluda: 1 }]]; };
   // Dónde empieza y cuánto abarca la vista (1 = un tramo de la franja), a qué hora y dónde se paran los tres.
   const VISITA = {
@@ -121,17 +100,6 @@ try {
   } else for (const h of horas.split(',')) {
     // «franja»: las seis seguidas en una sola imagen, para revisarlas.
     if (cuales === 'franja') { for (const k of [0, 3]) await guarda(`franja-${h}-${k}${process.env.NAVIDAD ? '-navidad' : ''}`, await p.evaluate(([k, q, an, al]) => window.saca(k, q, an, al, 0, 3), [k, HORAS[h], AN * 3, AL])); continue; }
-    // «vivo»: las capas de lo que se mueve; `fotos.py` las junta en `vivo-<lugar>-<hora>.webp`.
-    if (process.env.VIVO) {
-      const x = process.env.NAVIDAD ? '-navidad' : '';
-      for (const l of cuales.split(',')) {
-        const args = [LUGARES.indexOf(l), HORAS[h], AN * K, AL * K];
-        if (VIVO[l]) for (const que of l === 'cabina' ? ['fondo', 'actor'] : ['fondo', 'actor', 'frente']) await guarda(`vivo-${l}-${h}${x}-${que}`, await p.evaluate(([q, v, a]) => window.capa(q, v, a), [que, VIVO[l], args]));
-        if (l === 'molino') for (let i = 0; i < FRAMES; i++) await guarda(`vivo-${l}-${h}${x}-${i}`, await p.evaluate(([g, a]) => window.gira(g, a), [(-Math.PI / 4) * (i / FRAMES), args]));
-        if (l === 'cabina') console.log('recorrido', JSON.stringify(await p.evaluate(() => window.recorrido())));
-      }
-      continue;
-    }
     for (const l of cuales.split(',')) await guarda(`foto-lugar-${l}-${h}${process.env.NAVIDAD ? '-navidad' : ''}`, await p.evaluate(([k, q, an, al]) => window.saca(k, q, an, al), [LUGARES.indexOf(l), HORAS[h], AN * K, AL * K]));
   }
 } finally { await b.close(); }

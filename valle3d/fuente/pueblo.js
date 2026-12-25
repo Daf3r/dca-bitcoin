@@ -582,10 +582,11 @@ function bici(m, x, z, ry) {
     mata(m, 0.78, 1.22, 0, 0.42, az, undefined, 6);
   });
 }
-/** Hojas: se mecen con el viento y llevan pinceladas claras y oscuras. `seco`, de 0 a 1: cuánto se dora esta planta en la época seca (epoca.js). */
+/** Hojas: se mecen con el viento y llevan pinceladas claras y oscuras. `seco`, de 0 a 1: cuánto se dora esta planta en la época seca (epoca.js); en negativo, cada hoja
+ * según su color, para lo que va junto en una sola malla: el pasto claro se seca y los pinos no. */
 export function hojasMate({ seco = 0, ...op } = {}) {
   return mate({ ...op, uniforms: { uSeco: { value: seco } } }, {
-    cabezaV: '', cabeza: `${RUIDO}\n${EPOCA}\nuniform float uSeco;`, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
+    cabezaV: '', cabeza: `uniform float uPaseo;${RUIDO}\n${EPOCA}\nuniform float uSeco;`, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
     vertice: `
       #ifdef USE_INSTANCING
       float fz = instanceMatrix[3].x*.31 + instanceMatrix[3].z*.23;
@@ -593,7 +594,9 @@ export function hojasMate({ seco = 0, ...op } = {}) {
       float fz = position.x*.22 + position.z*.17;
       #endif
       float me = max(position.y, 0.)*.011; transformed.x += sin(uTiempo*1.15 + fz)*me + sin(uTiempo*2.3 + fz*2.1)*me*.35; transformed.z += cos(uTiempo*.9 + fz)*me*.6;`,
-    color: 'float ho = ruido(vMundo.xz*2.6 + vMundo.y*2.1)*.6 + ruido(vMundo.xy*4.7 + vMundo.z*1.7)*.4; diffuseColor.rgb *= .80 + .5*smoothstep(.34, .70, ho); if (uSeco*uSeca > .004) diffuseColor.rgb = secado(diffuseColor.rgb, clamp(ruido(vMundo.xz*.085 + 3.)*.7 + ho*.3, 0., 1.), uSeco)*(1. + .3*uSeca*uSeco*uSeco);',
+    color: `vec3 vh = vMundo - vec3(uPaseo*step(200., vMundo.z), 0., 0.); float ho = ruido(vh.xz*2.6 + vh.y*2.1)*.6 + ruido(vh.xy*4.7 + vh.z*1.7)*.4; vec3 co = diffuseColor.rgb; diffuseColor.rgb *= .80 + .5*smoothstep(.34, .70, ho);
+      float se = uSeco < 0. ? -uSeco*smoothstep(.04, .34, (co.r - co.b)/co.g)*step(co.r, co.g) : uSeco;
+      if (se*uSeca > .004) diffuseColor.rgb = secado(diffuseColor.rgb, clamp(ruido(vh.xz*.085 + 3.)*.7 + ho*.3, 0., 1.), se)*(1. + .3*uSeca*se*se);`,
   });
 }
 /** Une geometrías que solo llevan posición y uv. */

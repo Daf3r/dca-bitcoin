@@ -40,7 +40,7 @@ function entrar(visita, abrir, sobre) {
   esperarVista(visita.titulo, visita.cargar, abrir, sobre);
 }
 
-/** (575) Tu casa por dentro: desde el Mapa de metas, la puerta de la cabaña o el sendero de «Recorrer». */
+/** (575) Tu casa por dentro: desde «Tus metas», la puerta de la cabaña o el sendero de «Recorrer». */
 export function abrirSala(sobre) { entrar(sala, m => m.abrir(), sobre); }
 $('ru-casa').addEventListener('click', () => abrirSala($('d-ruta')));
 export function abrirPueblo() { entrar(pueblo, m => m.abrirPueblo()); }

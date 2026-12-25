@@ -1,5 +1,5 @@
 // Los seis lugares de «Próxima parada» (rumbo.js: lugares), en una franja que se repite: cada uno mide W metros de ancho y encaja con
-// el siguiente, así que tres seguidos hacen un paisaje. No entra en la app: `node lugares.mjs` saca sus fotos.
+// el siguiente, así que tres seguidos hacen un paisaje. `node lugares.mjs` saca sus fotos; a la app entran solo los que ya están en la orilla (lago.js).
 import * as T from 'three';
 import { roca, brillo, halos, ventana } from './camino.js';
 import { LISTAS } from './horas.js';
@@ -16,7 +16,7 @@ const { PI, cos, sin, hypot, abs, max, min } = Math;
 const MAD = '#a9683a', MADO = '#6e4026', MADC = '#d39a5b', CREMA = '#fff1d6', ROJO = '#dd4a34', FIERRO = '#2b3f4c', ORO = '#ffce5a', PIEDRA = '#b9b7a8';
 const FARO = 0, MOLINO = 1, TREN = 2, CRISTAL = 3, NIDO = 4, CABINA = 5;
 const TORRE = 6.6; // lo alto de la torre del teleférico, antes de reducirla
-const cx = (k) => (k + 0.5) * W;
+export const cx = (k) => (k + 0.5) * W;
 /** Distancia en x al centro del lugar `k`, por el lado más corto de la vuelta. */
 const dx = (x, k) => { const d = (((x - cx(k)) % L) + L * 1.5) % L; return d - L / 2; };
 /** Ruido que se repite cada L metros. */
@@ -27,10 +27,10 @@ const rp = (x, z, f, s = 0, n = 3) => {
 };
 const PI2 = PI * 2;
 /** Por dónde va el sendero de delante. */
-const senda = (x) => 8.6 + sin((x / L) * PI2 * 5 + 0.6) * 0.55 + sin((x / L) * PI2 * 2) * 0.35;
+export const senda = (x) => 8.6 + sin((x / L) * PI2 * 5 + 0.6) * 0.55 + sin((x / L) * PI2 * 2) * 0.35;
 /** El arroyo del molino: sale del lago, pasa por la rueda y cruza el sendero. */
-const arroyo = tabla([[-12, 5], [-6, 4.8], [-2.5, 4.15], [-0.5, 3.4], [1.6, 1.95], [3.4, 1.75], [6, 2.5], [8.6, 3.7], [16, 6.4]]);
-const ANCHO = 1.12;
+export const arroyo = tabla([[-12, 5], [-6, 4.8], [-2.5, 4.15], [-0.5, 3.4], [1.6, 1.95], [3.4, 1.75], [6, 2.5], [8.6, 3.7], [16, 6.4]]);
+export const ANCHO = 1.12;
 const alArroyo = (x, z) => abs(dx(x, MOLINO) - arroyo(z));
 const PERFIL = tabla([[-14, -2.6], [-10, -1.5], [-7.4, -0.32], [-6.2, 0.18], [-3.5, 0.55], [0, 0.66], [4, 0.46], [7, 0.12], [8.6, 0.02], [10.5, 0.1], [16, 0.5]]);
 const bulto = (x, z, k, a, b, r, h, m = 1) => { const d = hypot(dx(x, k) - a, (z - b) * m); return h * (1 - paso(r * 0.35, r, d)); };
@@ -176,9 +176,10 @@ const letrero = (m, x, z, tono = ORO, ry = 0) => {
 
 // En Navidad, cada lugar lleva sus luces. Van en las medidas de la pieza que adornan.
 let NAVIDAD = false;
-const FOCOS = ['#ff5a4a', '#ffd86a', '#53d6c0', '#fff4d6', '#ff9a3a'];
+export const ponNavidad = (si) => { NAVIDAD = si; };
+export const FOCOS = ['#ff5a4a', '#ffd86a', '#53d6c0', '#fff4d6', '#ff9a3a'];
 /** Una guirnalda por `puntos`: el cable cuelga `cae` entre uno y otro. */
-const luces = (m, v, puntos, cae = 0.12, cada = 0.36, k = 1) => {
+export const luces = (m, v, puntos, cae = 0.12, cada = 0.36, k = 1) => {
   if (!NAVIDAD) return;
   let q = 0;
   for (let i = 1; i < puntos.length; i++) {
@@ -195,8 +196,8 @@ const corona = (m, x, y, z, s = 1) => {
   m.esfera(0.06 * s, '#e2402f', { x, y: y - 0.18 * s, z: z + 0.07 * s, n: 8 });
 };
 
-const HAL = []; // los halos de los faroles: [x, y, z, radio]
-const LAMP = Array.from({ length: N }, () => []);
+export const HAL = []; // los halos de los faroles: [x, y, z, radio]
+export const LAMP = Array.from({ length: N }, () => []);
 const farolito = (m, v, k, x, z, alto = 2.1) => {
   const X = cx(k) + x, y = suelo(X, z);
   m.cil(0.13, 0.1, 0.18, FIERRO, { x: X, y: y + 0.06, z, n: 10 }).cil(0.055, 0.045, alto, FIERRO, { x: X, y: y + alto / 2, z, n: 8 });
@@ -206,7 +207,7 @@ const farolito = (m, v, k, x, z, alto = 2.1) => {
   LAMP[k].push([X, y + alto + 0.1, z + 0.3, 5.2]);
 };
 
-function faro(m, v) {
+export function faro(m, v) {
   const X = cx(FARO) - 0.9, Z = -1.3, y = suelo(X, Z) - 0.1, az = semilla(5);
   // El peñón: rocas grandes al pie, con el prado entre ellas.
   for (const [a, b, s, i, c] of [[-3.3, 1.3, 1.25, 0, '#8f919a'], [-2.2, 2.6, 0.85, 1, '#a8a69c'], [5.3, 0.9, 0.7, 2, '#9b9ba0'], [-4.1, -1, 1.4, 3, '#83868f'], [3.3, -1.8, 1.2, 4, '#94959b'], [5.0, 2.3, 0.4, 5, '#b2afa2'], [-3.1, 3.2, 0.45, 2, '#b2afa2']]) m.pon(roca(i), c, { x: X + a, y: suelo(X + a, Z + b) + s * 0.12, z: Z + b, s, ry: i * 1.3 });
@@ -252,7 +253,7 @@ function faro(m, v) {
   LAMP[FARO].push([X, y + 1.9, Z + 2.8, 4.4], [hx, hy + 1.5, hz + 2.2, 4.4]);
 }
 
-function molino(m, v, G) {
+export function molino(m, v, G) {
   const X = cx(MOLINO) - 0.8, Z = -0.6, y = suelo(X, Z + 1.2) - 0.05, az = semilla(8), RY = -0.72, R = 1.72, RW = 2.98;
   ambos(m, v, { x: X, y, z: Z, ry: RY }, () => {
     const w = 4.3, d = 3.5;

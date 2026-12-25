@@ -17,14 +17,13 @@ try {
   });
   await p.route('**/api/compras',r=>r.fulfill({json:filas}));
   await abrir();
-  let repeticiones=0;
   for (const [width,height,hora] of [[1440,940,15],[1280,720,17.5],[1920,1080,21],[1100,785,6.5],[960,730,9],[390,844,15],[430,873,21],[320,620,15],[844,390,12]]) {
     await p.setViewportSize({width,height});
     await p.waitForFunction(ancho=>document.querySelector('#montana > svg[role=img]')?.viewBox.baseVal.width===ancho,width);
     await p.evaluate(h=>window.libroCielo.fijarHora(h),hora);
     await p.waitForSelector('#m-yo.anda',{state:'detached'});
     await p.waitForSelector('#montana .yo-txt');
-    await p.waitForSelector('#m-parada:not([data-subiendo])');
+    await p.waitForSelector('#m-parada:not([hidden])');
     const datos=await p.evaluate(()=>{
       const q=sel=>document.querySelector(sel);
       const r=sel=>q(sel).getBoundingClientRect();
@@ -46,25 +45,18 @@ try {
       const cartel=q('#m-parada b');
       return {
         separacion:Math.min(distancia(placa,oso),distancia(placa,poste),distancia(placa,cima),distancia(oso,poste),distancia(oso,cima),distancia(poste,cima)),
-        toque:Math.min(poste.width,poste.height),desborde:cartel.scrollWidth-cartel.clientWidth,
+        toque:Math.min(poste.width,poste.height),desborde:cartel.scrollWidth-cartel.clientWidth,dentro:poste.left>=0&&poste.right<=innerWidth,
         cartel:cartel.textContent,ayuda:q('#m-parada').getAttribute('aria-label'),cumbre:q('.campo-cumbre').textContent,
-        repetida:q('.etapa-txt.en-poste')?.textContent ?? '', doble:Boolean(q('.etapa-txt.en-poste')?.getBoundingClientRect().width),
         contraste:Math.min(...halos,nombre)
       };
     });
     const detalle=width+' · '+JSON.stringify(datos);
     assert.ok(datos.separacion>=3 && datos.contraste>=4.5,detalle);
-    assert.ok(datos.toque>=48 && datos.desborde<=0,detalle);
-    assert.equal(datos.cartel,'4M sats',detalle);
+    assert.ok(datos.toque>=48 && datos.desborde<=0 && datos.dentro,detalle);
+    assert.equal(datos.cartel,'El arco de las campanas',detalle);
     assert.ok(datos.ayuda.includes('4,000,000 sats'),detalle);
     assert.equal(datos.cumbre,'10M sats',detalle);
-    assert.ok(!datos.doble,detalle);
-    if (datos.repetida) {
-      assert.equal(datos.repetida,'4M');
-      repeticiones++;
-    }
   }
-  assert.ok(repeticiones>0,'el caso debe incluir al menos una marca que repetía la parada');
   await p.setViewportSize({width:1440,height:940});
   await p.goto(s.url+'/?motor=svg#tv');
   await p.waitForSelector('html[data-tv] .campo-cumbre');
@@ -73,5 +65,5 @@ try {
   assert.equal(await p.textContent('.campo-cumbre'),'10M sats');
   assert.equal(await p.locator('.etapa-txt:visible').textContent(),'4M');
   await cerrar();
-  console.log('377 · Nueve tamaños, cuatro luces, meta compartida y rótulo independiente en TV.');
+  console.log('377 · Nueve tamaños, cuatro luces, el letrero del prado lejos de la cumbre y rótulo propio en TV.');
 } finally {s.parar();await b.close();}

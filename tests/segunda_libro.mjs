@@ -20,7 +20,6 @@ try{
   await p.clock.install({time:new Date('2026-12-12T18:00:00Z')});
   await abrir();
   await p.click('#t-ruta');
-  await p.click('#ru-cumbres');
   await p.click('[data-editar="familia"]');
   await p.fill('#cm-nombre','Vistas del lago');
   for (const valor of ['-1','1.5','0']) {

@@ -47,10 +47,10 @@ function colocarAnotar() {
 }
 
 /**
- * (503) Las puertas de Gráficos: «Año por año» y «La red» abren su tarjeta debajo, de una en una. Lo que está cerrado no se pinta: cada módulo
+ * (503, 522) Las puertas de Gráficos: «Año por año», «Simular aportes» y «La red» abren su tarjeta debajo, de una en una. Lo que está cerrado no se pinta: cada módulo
  * espera a `libro:puerta`. `ir`: baja hasta la tarjeta y le da el foco (al llegar desde otro sitio); al tocar la puerta, el foco se queda en ella.
  */
-const PUERTAS = { 'rep-anios': 'pu-anios', red: 'pu-red' };
+const PUERTAS = { 'rep-anios': 'pu-anios', aportes: 'pu-aportes', red: 'pu-red' };
 export const puertaAbierta = (/** @type {string} */ id) => !$(id).hasAttribute('data-cerrada');
 export function abrirPuerta(/** @type {string} */ id, abrir = true, ir = false) {
   for (const [tarjeta, puerta] of Object.entries(PUERTAS)) {

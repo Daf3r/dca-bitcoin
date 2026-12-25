@@ -13,7 +13,7 @@ let pestana = $('principal').dataset.pestana || 'resumen', puesta = '', viene = 
 
 /** Cuánto asoma, en píxeles. En una pantalla muy baja, nada: ahí hace falta todo el alto para leer. */
 export const altoFranja = () => (innerHeight < 560 ? 0 : Math.round(Math.min(200, Math.max(96, innerHeight * (innerHeight < 800 ? 0.145 : 0.17)))));
-const cabe = () => Boolean(valle) && !presta() && enDock() && !raiz.hasAttribute('data-tv') && altoFranja() > 0;
+const cabe = () => Boolean(valle) && !presta() && enDock() && !raiz.hasAttribute('data-tv') && !raiz.hasAttribute('data-en-orilla') && altoFranja() > 0;
 /** Hasta dónde se baja al llegar a una pestaña: ahí se ve la franja entera. */
 const mide = () => { tope = $('principal').getBoundingClientRect().top + scrollY - $('minicab').offsetHeight - altoFranja(); };
 /** Se mira el lugar desde la mitad del camino hacia abajo, y la portada, más arriba; entre las dos, lo que ya estaba. */
@@ -69,6 +69,14 @@ document.addEventListener('libro:pestana', (e) => {
 addEventListener('scroll', () => pon(), { passive: true });
 new ResizeObserver(() => { if (valle) { mide(); pon(); } }).observe($('montana'));
 new MutationObserver(() => { if (raiz.hasAttribute('data-tv')) pon(true); else regresa(); }).observe(raiz, { attributeFilter: ['data-tv'] });
+// (517) A la orilla de las paradas la cámara va por su cuenta: aquí solo se suelta, y al volver se mira otra vez dónde quedó la página.
+new MutationObserver(() => {
+  if (!raiz.hasAttribute('data-en-orilla')) { if (valle) regresa(); return; }
+  clearTimeout(viene);
+  viene = 0;
+  puesta = '';
+  delete raiz.dataset.franja;
+}).observe(raiz, { attributeFilter: ['data-en-orilla'] });
 const dedo = (/** @type {boolean} */ si) => () => { if (toca === si || !valle?.ligero) return; toca = si; avisa(); };
 $('principal').addEventListener('pointerdown', dedo(true), { passive: true });
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, dedo(false), { passive: true });

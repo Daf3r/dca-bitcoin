@@ -49,6 +49,10 @@ assert.ok(parte(P['el alba'], 'cumbre') > 1.4 * parte(dia, 'cumbre'), 'al salir 
 assert.ok(!P['las doce'].some((p) => p.lugar === 'tren') && parte(P['las doce'], 'portada') + parte(P['las doce'], 'plaza') > 0.8, 'los cohetes, de lejos y en la plaza');
 for (const k of ['el arcoíris', 'los azacuanes']) assert.ok(Math.max(...P[k].filter((p) => p.lugar === 'portada').map((p) => p.dura)) >= 75, `${k}, de lejos y sin prisa`);
 assert.ok(dia.filter((p) => p.lugar === 'tren').length >= 3, 'el tren sale varias veces por hora');
+// (519) En la tele, además, se cruza a la orilla del lago; de madrugada, no. Sin decirlo (el Modo ambiental), nunca.
+const tele = paseo({ ...DIAS['un día cualquiera'], orilla: true });
+assert.ok(parte(tele, 'orilla') > 0.06 && parte(tele, 'orilla') < 0.2 && tele.every((p, i) => p.lugar !== 'orilla' || tele[i + 1]?.lugar === 'portada' || i === tele.length - 1), 'la orilla, una escena más, y se vuelve de lejos');
+assert.ok(tele.some((p) => p.lugar === 'milpa') && tele.some((p) => p.lugar === 'tu') && !paseo({ ...DIAS['la madrugada'], orilla: true }).some((p) => p.lugar === 'orilla'));
 // Elegir un lugar a mano: se queda lo que le tocó y el paseo sigue desde ahí.
 assert.equal(planoSiguiente({ h: 10, tren: null, falta: 8 }, { antes: ['portada', 'cumbre'], lleva: 119, toca: 120 }), null);
 assert.equal(planoSiguiente({ h: 10, tren: null, falta: 30 }, { antes: ['portada', 'gira'], lleva: 120, toca: 120 }).lugar, 'portada');

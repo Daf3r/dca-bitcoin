@@ -72,6 +72,8 @@ export function guardaSombras(r, sol) {
   return {
     /** `false`: todo se dibuja cada vez, como antes. Lo usa la prueba de la gráfica. */
     usa(si) { usa = si; vale = false; },
+    /** (517) Lo que cuelga de `o` se acaba de mover de una vez (o se va a tirar): se vuelve a mirar desde cero, sin hacerlo esperar. */
+    olvida(o) { o.traverse((q) => { const s = sabe.get(q); if (s) { if (s.fija) vale = false; sabe.delete(q); } }); },
     vacia() { vale = false; copia?.dispose(); copia?.depthTexture?.dispose(); copia = null; },
     /** Cuántas veces hubo que rehacer lo guardado, y cuántas piezas hay en ello. Lo usan las pruebas. */
     get cuenta() { return { rehechas, quietas }; },

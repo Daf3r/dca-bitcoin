@@ -176,6 +176,13 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [513-el-recibo-sale-de-la-caja.md](campamentos/513-el-recibo-sale-de-la-caja.md): **el comprobante al guardar** (idea 94).
 - [514-el-cartero-trae-los-avisos.md](campamentos/514-el-cartero-trae-los-avisos.md): **el cartero y el buzón** (idea 54): qué cartas trae y qué pasa sin 3D.
 - [515-resultado-es-un-lago.md](campamentos/515-resultado-es-un-lago.md): **la tarjeta «Resultado»**: el poste, el agua que llega hasta el valor de hoy, la regla en porcentaje y cómo se mide todo.
+- [516-la-escala-y-el-orden.md](campamentos/516-la-escala-y-el-orden.md): **la orilla, sus cuentas**: qué lugar toca a cada parada, dónde empieza el paseo y cuántos metros son unos sats.
+- [517-la-franja-en-el-valle.md](campamentos/517-la-franja-en-el-valle.md): **la orilla en 3D**: cómo se arma la franja, por qué la cámara no se mueve y qué se ahorra para no pasar de 320 llamadas.
+- [518-el-lago.md](campamentos/518-el-lago.md) (los seis lugares del lago y los hitos de 4M y 4.5M, sus fotos y el abrigo de Navidad)
+- [519-la-ida-y-la-vuelta.md](campamentos/519-la-ida-y-la-vuelta.md): **ir a la orilla y volver**: qué se toca allí, el teclado, sin 3D y en la tele.
+- [520-el-letrero-del-prado.md](campamentos/520-el-letrero-del-prado.md): **el poste que reemplaza a la carpa de la montaña**: dónde va y cómo se junta con su botón.
+- [521-al-guardar-una-compra.md](campamentos/521-al-guardar-una-compra.md): **la caminata y la acampada, ya en la orilla**: qué sale y cuándo, cómo se salta y cuánto puede pesar.
+- [522-el-menu-repartido.md](campamentos/522-el-menu-repartido.md): **dónde quedó cada función del mapa de metas**: la orilla, Resumen, Gráficos («Simular aportes»), Historia («Llegadas» y la postal) y «Tus metas».
 - [530-verde-en-invierno-dorado-en-verano.md](campamentos/530-verde-en-invierno-dorado-en-verano.md): **el suelo cambia con la época** (idea 10): `sequia`, el color en `epoca.js`, qué se seca y cuánto, y la foto de espera dorada.
 - [531-luna-llena.md](campamentos/531-luna-llena.md): **el lago de plata** (idea 13): `plata`, `plenilunio`, la hora `luna` y la serenata del músico.
 - [532-las-geminidas.md](campamentos/532-las-geminidas.md): **las Gemínidas en el 3D** (idea 11): las estrellas fugaces, la manta del prado y cómo bajan los tres.
@@ -201,6 +208,9 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [583-flores-y-palmas.md](campamentos/583-flores-y-palmas.md): **Flores y Palmas**, como en Panchimalco (idea 30): la fecha y de dónde sale, las palmas ensartadas de flores, el arco y la vuelta de la procesión (`palmas.js`).
 - [584-noches-de-cuento.md](campamentos/584-noches-de-cuento.md): **las noches de cuento** (idea 29): qué noches son, los 26 cuentos y dónde se leen, las luciérnagas que dibujan al personaje y el Cipitío detrás de la ceiba (`cuentos.js`, `cuentos-del-valle.js`).
 - [585-el-cine-proyecta-tu-pelicula.md](campamentos/585-el-cine-proyecta-tu-pelicula.md): **el cine proyecta tu película** (idea 35): la sábana cuenta el libro sin una cifra, qué se ve donde no hay libro, el proyector y las palomitas (`cine.js`, `cine-del-valle.js`)
+- [590-la-luna-del-halving.md](campamentos/590-la-luna-del-halving.md): **la luna del halving** (idea 80): en qué se distingue de la del cielo, de qué cuentas sale, sus 25 caras y qué se ve sin nodo.
+- [591-el-reloj-del-precio.md](campamentos/591-el-reloj-del-precio.md): **el reloj del precio** (idea 79): las últimas 24 horas dadas la vuelta, cómo se lee, de dónde salen las velas por hora (`/api/precio/horas`) y qué pasa si faltan.
+- [592-los-farolitos-del-lago.md](campamentos/592-los-farolitos-del-lago.md): **los farolitos del lago** (idea 78): cada compra por encima o por debajo de su precio de ese día, por qué no va dentro de «Resultado», cómo se juntan cuando son muchas y qué pasa al tocar uno.
 - [600-donde-esta-el-gato.md](campamentos/600-donde-esta-el-gato.md): **el gato amanece cada día en otro sitio** (idea 42): dónde se dice, cómo se añade un escondite y la prueba sin tarjeta gráfica.
 - [601-la-rockola-del-pueblo.md](campamentos/601-la-rockola-del-pueblo.md): **la rockola de la plaza** (idea 47): las cuatro canciones propias, los bailes, cuándo calla y cómo se añade otra.
 - [602-un-clip-para-tus-historias.md](campamentos/602-un-clip-para-tus-historias.md): **el clip de diez segundos** del modo foto (idea 23): cómo se graba cuadro a cuadro y cómo se arma el MP4.

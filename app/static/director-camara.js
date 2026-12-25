@@ -2,7 +2,7 @@
 // plano siguiente, o que siga donde está. La mueve ambiente-3d.js; la prueba, tests/director_camara.mjs. Con los mismos datos, el mismo plano.
 
 /** Lo que se queda en cada lugar un día cualquiera, en segundos (con el vuelo incluido). @type {Record<string, number>} */
-const RATO = { portada: 45, plaza: 45, tu: 26, cumbre: 30, laguna: 32, milpa: 26, escuela: 28, tren: 23 };
+const RATO = { portada: 45, plaza: 45, tu: 26, cumbre: 30, laguna: 32, milpa: 26, escuela: 28, tren: 23, orilla: 40 };
 /** De un lugar se va de lejos, o a su vecino: en línea recta, los demás vuelos atravesarían la iglesia, la ceiba o la ladera. @type {Record<string, string[]>} */
 const VECINO = { tu: ['cumbre'], cumbre: ['tu'], laguna: ['milpa'], milpa: ['laguna'] };
 /** Los momentos en que la plaza es lo que hay que ver. */
@@ -16,15 +16,16 @@ const EN_EL_AGUA = { gloria: 4, canicula: 2.4 };
 const SALE = [6, 9];
 
 /**
- * @typedef {{ h: number, momento?: string, tren?: number | null, falta?: number, milpa?: string, faena?: string, lluvia?: number, arco?: number, cohetes?: number, azacuanes?: string, estrellas?: boolean }} Pasa
- *   la hora, el momento de la plaza, por dónde va el tren y cuánto le falta para asomar, la milpa del mes y quien la trabaja, y lo que hay en el cielo
+ * @typedef {{ h: number, momento?: string, tren?: number | null, falta?: number, milpa?: string, faena?: string, lluvia?: number, arco?: number, cohetes?: number, azacuanes?: string, orilla?: boolean, estrellas?: boolean }} Pasa
+ *   la hora, el momento de la plaza, por dónde va el tren y cuánto le falta para asomar, la milpa del mes y quien la trabaja, lo que hay en el cielo y si
+ *   se puede cruzar a la orilla (519, solo en la tele)
  * @typedef {{ lugar: string, segundos: number, calma: number }} Plano `calma`: cuántas veces más despacio que un vuelo a mano
  */
 
 /** Cuánto merece verse cada lugar ahora, sin contar lo que ya se vio. @param {Pasa} d @returns {Record<string, number>} */
-export function interes({ h, momento = '', milpa = '', faena = '', lluvia = 0, cohetes = 0, estrellas = false }) {
+export function interes({ h, momento = '', milpa = '', faena = '', lluvia = 0, cohetes = 0, orilla = false, estrellas = false }) {
   const noche = h >= 19 || h < 5, tarde = h >= 22 || h < 4.5, fiesta = FIESTA.has(momento);
-  const w = { plaza: 1, tu: 0.7, cumbre: 0.8, laguna: 0.8, escuela: 0.6, milpa: { siembra: 1, jilote: 1.1, doblada: 1.1, tapisca: 1.1, rastrojo: 0.4 }[milpa] ?? 0 };
+  const w = { plaza: 1, tu: 0.7, cumbre: 0.8, laguna: 0.8, escuela: 0.6, orilla: 0, milpa: { siembra: 1, jilote: 1.1, doblada: 1.1, tapisca: 1.1, rastrojo: 0.4 }[milpa] ?? 0 };
   // Al salir y al ponerse el sol, arriba: el caminante se pone en marcha y la cumbre se enciende.
   if ((h >= 5 && h < 7) || (h >= 17 && h < 18.6)) { w.tu *= 1.5; w.cumbre *= 1.6; }
   // De noche se mira el lago, y las luces del pueblo desde lejos.
@@ -33,12 +34,14 @@ export function interes({ h, momento = '', milpa = '', faena = '', lluvia = 0, c
   // Con lluvia, donde hay techo y paraguas.
   if (lluvia > 0.2) Object.assign(w, { plaza: 1.5, tu: 0.3, cumbre: 0.2, laguna: 0.4, escuela: 0.3, milpa: w.milpa * 0.4 });
   if (faena) w.milpa = 2.6;
+  // (519) La orilla cuenta lo mismo que «Tú»: por dónde va el libro. A toda hora, que tiene sus faroles; de madrugada duerme.
+  if (orilla) w.orilla = tarde ? 0 : lluvia > 0.2 ? 0.4 : 1;
   // Cuando se miden o pintan el mural, a la escuela (570, 571).
   if (PATIO.has(momento)) w.escuela = 3.2;
   // (532) La noche de las Gemínidas, con los que las cuentan.
   if (estrellas) w.cumbre = 3;
   if (EN_EL_AGUA[momento]) { w.laguna = EN_EL_AGUA[momento]; if (momento === 'gloria') w.plaza = 0.5; }
-  if (fiesta || cohetes) { w.plaza = 4; for (const k of ['tu', 'cumbre', 'laguna', 'milpa', 'escuela']) w[k] *= (k === 'milpa' && faena) || (k === 'cumbre' && estrellas) ? 1 : 0.6; }
+  if (fiesta || cohetes) { w.plaza = 4; for (const k of ['tu', 'cumbre', 'laguna', 'milpa', 'escuela', 'orilla']) w[k] *= (k === 'milpa' && faena) || (k === 'cumbre' && estrellas) ? 1 : 0.6; }
   return w;
 }
 
@@ -71,12 +74,12 @@ export function planoSiguiente(d, { antes, lleva, toca }) {
   if (aqui === 'portada' && lleva > 12 && d.tren === null && d.falta >= SALE[0] && d.falta <= SALE[1] && !antes.slice(-7).includes('tren') && !d.cohetes) return queda('tren', d);
   if (lleva < toca) return null;
   const peso = interes(d);
-  /** Lo recién visto interesa poco, y vuelve a apetecer con los planos. */
-  const fresco = (k) => { const i = antes.lastIndexOf(k); return i < 0 ? 1 : Math.min(1, (antes.length - 1 - i) / 7); };
+  /** Lo recién visto interesa poco, y vuelve a apetecer con los planos; con un lugar más, la vuelta es más larga. */
+  const fresco = (k) => { const i = antes.lastIndexOf(k); return i < 0 ? 1 : Math.min(1, (antes.length - 1 - i) / (d.orilla ? 10 : 7)); };
   const mejor = (l) => l.map((k) => [k, (peso[k] ?? 0) * fresco(k)]).sort((a, b) => Number(b[1]) - Number(a[1]))[0];
   if (aqui !== 'portada') {
     const [k, v] = mejor(VECINO[aqui] ?? []) ?? ['', 0];
     return queda(Number(v) >= 0.55 ? String(k) : 'portada', d);
   }
-  return queda(String(mejor(['plaza', 'cumbre', 'tu', 'laguna', 'milpa', 'escuela'])[0]), d);
+  return queda(String(mejor(['plaza', 'cumbre', 'tu', 'laguna', 'milpa', 'escuela', 'orilla'])[0]), d);
 }

@@ -1,4 +1,4 @@
-// Las cumbres pertenecen al mapa. No sustituyen las etapas del libro.
+// Las cumbres que se escriben, en «Tus metas». No sustituyen las etapas del libro.
 import { $, R, api, esAdmin, rutaCercana } from './estado.js';
 import { campamentoMeta, entero, fechaHablada, refugiosPorAnio } from './lib.js';
 import { BANDERAS, LUGARES, bandera, cumbreIlustrada, etapasDeObra, postalLugar } from './arte-cumbres.js';
@@ -145,7 +145,7 @@ function tarjeta(tipo) {
       const btn = accion('Celebrar', () => celebrar(btn, caja));
       botones.append(btn);
     }
-    if (falta > 0) botones.append(accion('Ver ruta', () => ir(meta), Boolean(llegada)));
+    if (falta > 0) botones.append(accion('Ver cuánto falta', () => ir(meta), Boolean(llegada)));
   } else {
     progreso.hidden = true;
     escala.remove();
@@ -192,10 +192,11 @@ async function cargar() {
   }
 }
 
+/** Cuando ya se ven, se cumple lo que devuelve. */
 export function abrirCumbres(verRuta) {
   ir = verRuta;
   panel.hidden = false;
-  cargar();
+  return cargar();
 }
 
 export function cerrarCumbres() {
@@ -318,7 +319,7 @@ function editar(tipo) {
   error.hidden = true;
   ocupado(false);
   $('cm-titulo').textContent = `Cumbre ${tipos[tipo].toLowerCase()}`;
-  $('cm-alcance').textContent = tipo === 'personal' ? 'Solo esta cuenta verá la meta en el mapa.' : 'Toda la familia verá el nombre, los sats, el lugar y la bandera.';
+  $('cm-alcance').textContent = tipo === 'personal' ? 'Solo esta cuenta verá la meta.' : 'Toda la familia verá el nombre, los sats, el lugar y la bandera.';
   nombre.value = meta?.nombre ?? '';
   sats.value = entero(meta?.sats ?? rutaCercana().paradas[0]?.m ?? R.etapa);
   for(const input of lugares.querySelectorAll('input'))input.checked=input.value===(meta?.lugar??'mirador');
@@ -341,7 +342,7 @@ function volver(mensaje = '') {
   const btn = pareja.querySelector(`[data-editar="${tipo}"]`);
   if (!btn) {
     aviso.textContent = mensaje;
-    enfocar($('ru-cumbres'));
+    $('ru-cerrar').focus();
     return;
   }
   if (mensaje) {

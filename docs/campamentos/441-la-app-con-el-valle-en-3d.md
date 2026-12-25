@@ -42,7 +42,8 @@ Son WebP hechos con el mismo valle. No hay modelos ni imágenes de fuera.
 | `pinos.json` | `retratos.mjs` | Los pinos de los meses, con fondo transparente |
 | `graficos.json` | `retratos.mjs` | La cabina y el tren de los gráficos ([464](464-graficos-dentro-del-valle.md)), con fondo transparente |
 | `red.json` | `retratos.mjs` | Dos osos de «Pulso de la red», el astrónomo del Observatorio y el guía de los refugios, con fondo transparente |
-| (sin lista) | `lugares.mjs` | Los seis lugares y lo que se mueve en ellos |
+| `orilla.json` | `postales.mjs` | Los lugares del paseo y las postales de llegada (518) |
+| (sin lista) | `lugares.mjs` | Los cuatro lugares de antes del paseo |
 
 ```bash
 cd valle3d
