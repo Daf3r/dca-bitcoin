@@ -31,12 +31,12 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   De la 56 está hecho lo que se ve; el viaje en tren y el valle nuevo quedan diseñados y esperan tres decisiones del dueño. [555]
 - **La maqueta que giras** (lote 17, campamentos 620 a 623, PR 259, en `main`): el valle entero sobre una mesa, desde «Recorrer el valle» y el Modo ambiental. La montaña tiene espalda, con su bosque,
   y las casas, patio. Idea 43. Cabe en el tope de dibujo también en Nochebuena; falta probarla en el iPhone. [622, 623]
-- **La cámara y los paseos** (lote 11, campamentos 560 a 563): cada pestaña tiene arriba su lugar del valle y la cámara vuela de uno a otro; en Historia, cada quien sale entero o no sale.
+- **La cámara y los paseos** (lote 11, campamentos 560 a 563, PR 260, en `main`): cada pestaña tiene arriba su lugar del valle y la cámara vuela de uno a otro; en Historia, cada quien sale entero o no sale.
   Se puede seguir al gato a su altura, subir al teleférico tocando una cabina y dar la vuelta en globo las mañanas que sale. Y a las 22:00 los del teleférico hacen su último viaje: se bajan y
   vuelven andando a casa, así que de noche las cabinas quedan vacías (lo pidió el dueño). Ideas 71, 68, 33 y 63.
 - **El pueblo crece** (lote 18, campamentos 630 a 637, rama `claude/lote-18-el-pueblo-crece`): la primera parte de la idea 56. Cada etapa de 1.25M a 10M trae un vecino con su casa o una obra; cada seis paradas, otra obra;
   y un árbol cumple años con el libro. Lo ya cruzado llega de uno en uno, por semana. No se guarda nada, y las visitas ven el pueblo de siempre. La montaña y el valle nuevos quedan para los lotes que siguen. [630]
-  **Antes de mezclar** se revisa el día en que empieza a llegar la gente (`SALIDA`, en `app/static/pueblo-crece.js`): que caiga cuando el dueño ya haya desplegado, para que vea la primera llegada.
+  La gente empieza a llegar el 28 dic 2026 (`SALIDA`, en `app/static/pueblo-crece.js`), después del despliegue, para que el dueño vea la primera llegada. [635]
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -92,15 +92,14 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
 
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
-**con cuatro sesiones trabajando siempre** (lo pidió así ese día). En marcha: 11, 18 y 19; los demás ya están en `main`. El 11 partió de la rama del 16, por el gato,
-y el 17 y el 18 de la del 10, por los lugares nuevos. **Entran en este orden: 11, 18 y 19** (el 17 entró el 25 de diciembre). Aparte, una sesión hace solo el análisis y los bocetos de la 56, La montaña siguiente
+**con cuatro sesiones trabajando siempre** (lo pidió así ese día). En marcha: 18 y 19; los demás ya están en `main`. El 18 partió de la rama del 10, por los lugares nuevos.
+**Entran en este orden: 18 y 19** (el 17 y el 11 entraron el 25 de diciembre). Aparte, una sesión hace solo el análisis y los bocetos de la 56, La montaña siguiente
 (rama `claude/bocetos-montana-siguiente`). El dueño los aprobó el 24 dic 2026 y pidió pensar mejor la montaña: el análisis está en su `LA-MONTANA.md`. **Decidido ese día**: se mejoran las cuatro nuevas y también la de hoy por dentro (silueta, cumbre y bandera, intactas); el camino por subir pasa de asfalto a piedra clara; las cuatro se hacen a mano, unos 9 lotes y medio hasta un bitcoin, y las montañas son siempre de 10 millones. Antes de construir ninguna quiere verlas dibujadas en la página. Los pinares ya los vio y los aprobó: «exacto eso es lo que buscamos para nuevas montanas creatividad y mejores cosas». Son la vara para las demás. Quien las dibuja tiene libertad: aventura, diseño propio y sin un tema obligado. Vio siete en contorno, y el volcán y la de hoy ya modelados: **aprobó todas**, con una condición: antes de llevar cada una a la app, el orquestador la critica a fondo y se pule. La de hoy, mejorada, entra primero, en su propio lote. **Ese lote no se abre todavía**: el dueño pidió seguir hoy en bocetos (pulido general y buenos caminos) y probablemente empezar mañana; lo dice él. Al irse a dormir (25 dic, de madrugada): seguir con las sesiones que hay y **no abrir ninguna nueva hasta que despierte y hable con el orquestador**. Con el pueblo lleno, la portada va en 317 de 320 dibujos: la montaña mejorada no puede costar más que la de ahora. Lo que falle en
 el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
 
 | Lote | Rama | Campamentos | Con quién roza |
 |---|---|---|---|
-| 11 | `claude/lote-11-camara-y-paseos` | 560 a 569 | 8 (el viaje de la cámara y el globo) y 16 (el gato) |
-| 18 | `claude/lote-18-el-pueblo-crece` | 630 a 639 | 11 (los paseos cruzan el pueblo) y 17 (las casas se ven por detrás) |
+| 18 | `claude/lote-18-el-pueblo-crece` | 630 a 639 | 11 (los paseos cruzan el pueblo) y 17 (las casas se ven por detrás), ya en `main` |
 | 19 | `claude/lote-19-animaciones-y-flujo` | 640 a 649 | 11 (el paso entre pestañas) y 18 (los vecinos nuevos usan el mismo motor) |
 
 - **Las demás sesiones no abren otra.** Cada lote parte de la rama del 7, o de `main` si el 7 ya entró, y no toca la rama de otro.
