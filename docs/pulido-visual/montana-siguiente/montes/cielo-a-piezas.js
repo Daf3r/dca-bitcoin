@@ -39,12 +39,13 @@ function islas() {
 }
 /** El reflejo de cada racimo en la laguna: de noche, una estela que tiembla hacia quien mira. */
 function reflejos() {
-  const P = [], Q = [], X = []; for (const [x, z, , r, L] of RACIMOS) { if (H.q(x, z) > 0.8) continue; const w = r * 3.2 + 1.4, l = L * 1.5 + 5, y = H.agua + 0.09, z0 = z + 3, b = P.length / 3; for (const [u, v] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { P.push(x + u * w * (1 - v * 0.25), y, z0 + v * l); Q.push(u, v); } X.push(b, b + 2, b + 1, b, b + 3, b + 2); }
+  // La luz de cada racimo cae debajo de él; si queda sobre la orilla, se arrima al agua.
+  const P = [], Q = [], X = []; for (const [x0, z0, , r] of RACIMOS) { const q = H.q(x0, z0); if (q > 1.2) continue; const k = Math.min(1, 0.66 / q), x = mezcla(H.c[0], x0, k), z = mezcla(H.c[1], z0, k), w = r * 5 + 3.6, y = H.agua + 0.12, b = P.length / 3; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(x + u * w, y, z + v * w * 0.8); Q.push(u, v); } X.push(b, b + 2, b + 1, b, b + 3, b + 2); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(Q, 2)); g.setIndex(X);
   const o = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uNoche: U.uNoche, uReloj: U.uReloj }, vertexShader: 'varying vec2 vQ; varying vec3 vP; void main(){ vQ = uv; vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
     fragmentShader: `varying vec2 vQ; varying vec3 vP; uniform float uNoche, uReloj; ${RUIDO}
-      void main(){ float t = ruido(vec2(vP.x*.5, vP.z*2.1 - uReloj*.9)), s = abs(vQ.x + (t - .5)*.7), a = smoothstep(1., .1, s)*smoothstep(0., .12, vQ.y)*smoothstep(1., .35, vQ.y); a *= mix(.10, .78, uNoche)*(.45 + .75*smoothstep(.35, .62, t));
-        gl_FragColor = vec4(mix(vec3(.30,.86,.95), vec3(.66,.50,1.), smoothstep(.2, .8, ruido(vP.xz*.3))), a); }` })); return o;
+      void main(){ float t = ruido(vec2(vP.x*.42, vP.z*1.7 - uReloj*.7)), r = length(vQ + vec2((t - .5)*.5, 0.)), a = smoothstep(1., .05, r)*mix(.06, .95, uNoche)*(.30 + .95*smoothstep(.40, .60, t));
+        gl_FragColor = vec4(mix(vec3(.30,.86,.95), vec3(.66,.50,1.), smoothstep(.2, .8, ruido(vP.xz*.3))), a); }` })); o.renderOrder = 6; return o;
 }
 // ── Lo de tela: las velas, los banderines, la ropa tendida, las cometas y las aspas. Una sola malla, que se mueve en el sombreador. ──
 /** `dato`: [clase, cuánto, desfase, alto]. Clase 0, se infla y tiembla; 1, un aspa del molino; 2, una cometa con su hilo. */
@@ -62,7 +63,7 @@ function telas() {
   // La ropa tendida, en la popa y en la proa.
   for (const [a, b] of TENDEDEROS) junto((m) => { ['#ffffff', '#f59a86', '#bfe3e8', SOL, '#ffffff', LILA].forEach((c, i) => { const t = (i + 0.7) / 6.4, w = [0.8, 0.5, 0.9, 0.55, 0.7, 0.5][i], h = [1.1, 0.9, 1.2, 0.8, 1, 0.95][i]; m.pon(new T.PlaneGeometry(w, h, 2, 3).translate(0, -h / 2, 0), c, { x: mezcla(a[0], b[0], t), y: mezcla(a[1], b[1], t) - 0.3 * 4 * t * (1 - t) - 0.04, z: mezcla(a[2], b[2], t), ry: -Math.atan2(b[2] - a[2], b[0] - a[0]) }); }); }, (x) => [0, 0.14, x * 2, 0.3]);
   // Las aspas del molino: cuatro velas de tela sobre su palo.
-  { const [x, z, y, s] = MOLINO; junto((m) => { for (let i = 0; i < 4; i++) m.en({ x, y: y + 5.35 * s, z: z + 2.3 * s, s, rz: 0.42 + (i * Math.PI) / 2 }, () => { m.caja(0.15, 4.7, 0.13, ROBLE, { y: 2.35 }).caja(1.36, 3.5, 0.06, [CORAL, '#fff1da', TURQ, SOL][i], { x: 0.72, y: 2.85 }); for (const h of [1.6, 2.5, 3.4, 4.3]) m.caja(1.42, 0.09, 0.1, ROBLE, { x: 0.72, y: h, z: 0.02 }); }); }, () => [1, 0, 0, 0]); }
+  { const [x, z, y, s] = MOLINO; junto((m) => { for (let i = 0; i < 4; i++) m.en({ x, y: y + 5.35 * s, z: z + 2.3 * s, s, rz: 0.42 + (i * Math.PI) / 2 }, () => { m.caja(0.15, 4.7, 0.13, ROBLE, { y: 2.35 }).caja(1.36, 3.5, 0.06, [CORAL, '#fff1da', TURQ, LILA][i], { x: 0.72, y: 2.85 }); for (const h of [1.6, 2.5, 3.4, 4.3]) m.caja(1.42, 0.09, 0.1, ROBLE, { x: 0.72, y: h, z: 0.02 }); }); }, () => [1, 0, 0, 0]); }
   // Las cometas, siempre más bajas que la bandera.
   for (const [p, q, c, d, f] of COMETAS) junto((m) => { const A = new T.Shape([[0, 1.5], [0.95, 0.3], [0, -1.5], [-0.95, 0.3]].map(([a, b]) => new T.Vector2(a, b))); m.en({ x: q[0], y: q[1], z: q[2], rz: -0.5, rx: -0.25, s: 1.15 }, () => { m.pon(new T.ShapeGeometry(A), c).caja(1.9, 0.07, 0.05, ROBLE, { y: 0.3, z: 0.03 }).caja(0.07, 3, 0.05, ROBLE, { z: 0.03 }); for (let i = 0; i < 4; i++) m.caja(0.42, 0.2, 0.03, i % 2 ? c : d, { x: -0.22 - i * 0.24, y: -2 - i * 0.55, rz: 0.6 - i * 0.4 }); });
       m.tubo(Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [mezcla(p[0], q[0], t), mezcla(p[1], q[1], t) - 4 * t * (1 - t) * 1.3, mezcla(p[2], q[2], t)]; }), 0.035, '#f3e3c3', { n: 4, tramos: 16, tapas: false }); }, (x, y) => [2, tope((y - p[1]) / (q[1] - p[1])), f, y]);
@@ -72,7 +73,7 @@ function telas() {
       else if (dato.x < 1.5) { float g = -uReloj*.42; vec2 e = position.xy - vec2(${hx.toFixed(2)}, ${(hy + 5.35 * s).toFixed(2)}); transformed.xy = vec2(${hx.toFixed(2)}, ${(hy + 5.35 * s).toFixed(2)}) + vec2(e.x*cos(g) - e.y*sin(g), e.x*sin(g) + e.y*cos(g)); }
       else { transformed.x += dato.y*(sin(uReloj*.7 + dato.z)*1.1 + sin(uReloj*1.9 + dato.z)*.25); transformed.y += dato.y*sin(uReloj*.9 + dato.z*1.7)*.6; }`,
     // La luz pasa por la tela.
-    brillo: 'if (vTela > .5) outgoingLight = mix(outgoingLight, diffuseColor.rgb*mix(1.02, .30, uNoche), .62); outgoingLight += diffuseColor.rgb*vec3(1., .66, .36)*uFaroles*uNoche*mix(.10, .74, vPie*vPie);',
+    brillo: 'if (vTela > .5) outgoingLight = mix(outgoingLight, diffuseColor.rgb*mix(1.02, .30, uNoche), .62); outgoingLight += diffuseColor.rgb*vec3(1., .66, .36)*uFaroles*uNoche*mix(.20, 1.15, vPie*vPie);',
   }), partes); o.castShadow = true; return o;
 }
 const TENDEDEROS = [[[41.8, 43.6, 2.4], [47.2, 43, 1.8]]], COMETAS = [[[54.4, 42.6, -4.2], [57.4, 56.4, -9], '#f59a86', SOL, 0.4], [[-6.4, 25, 15], [-15.4, 35.4, 9], TURQ, '#fff1da', 2.1]];
@@ -129,7 +130,7 @@ function propio(m, v, ha, b) {
   // El caserío de la proa, los huertos y los tendederos.
   for (const [x, z, ry, s, p, t] of CASERIO) casita(m, v, x, sobreNave(x, z) - 0.1, z, ry, s, p, t); for (const [x, z, ry, w, n] of HUERTOS) huerto(m, x, sobreNave(x, z) - 0.1, z, ry, w, n, az); huerto(m, 9.8, 26.5, 12.4, 0.1, 4.4, 2, az);
   for (const l of TENDEDEROS) { for (const [x, y, z] of l) m.cil(0.09, 0.11, 2.9, ROBLE, { x, y: y - 1.3, z, n: 5 }); m.tubo([l[0], [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2 - 0.3, (l[0][2] + l[1][2]) / 2], l[1]], 0.04, SOGA, { n: 4, tramos: 6, tapas: false }); }
-  b.push([CASA[0] - 3.4, CASA[2] - 1.2, CASA[1] + 0.8, 8.2, 1.25, '#ff9a2e'], [3.6, MOLINO[2] - 0.9, -4.4, 6.6, 1.25, '#ff9a2e'], [MASTIL[0], MASTIL[3] - 0.5, MASTIL[1], 4, 1.5, '#ffb43c']); ha.push([CASA[0] + 1, CASA[2] + 1.8, CASA[1] + 2.2, 4], [MOLINO[0], MOLINO[2] + 5, MOLINO[1] + 4, 5], [52, 44, 0, 5]);
+  b.push([CASA[0] - 1.1, CASA[2] - 1, CASA[1] - 2.2, 9.1, 1.25, '#ff9a2e'], [3.6, MOLINO[2] - 0.9, -4.4, 6.6, 1.25, '#ff9a2e'], [MASTIL[0], MASTIL[3] - 0.5, MASTIL[1], 4, 1.5, '#ffb43c']); ha.push([CASA[0] + 1, CASA[2] + 1.8, CASA[1] + 2.2, 4], [MOLINO[0], MOLINO[2] + 5, MOLINO[1] + 4, 5], [52, 44, 0, 5]);
   // Los árboles: pocos, y ninguno delante del camino.
   const YA = [...CASERIO, ...HUERTOS, ...VECINOS().map(([, x, , z]) => [x, z + 0.6])].map(([x, z]) => [x, z]); for (let i = 0; i < 700; i++) { const n = i % 4, k = I[n], g = az() * 360, u = 0.35 + az() * 0.55, [cx, cz] = k.c, x = cx + Math.cos(g) * k.r[0] * u, z = cz + Math.sin(g) * k.r[1] * u, q = k.q(x, z), y = k.alto(q, x); if (q > 0.88 || !libre(x, z, y, 2.9) || Math.hypot(x - CASA[0], z - CASA[1]) < 4.8 || (n === 0 && x < -12 && z > 11) || Math.hypot(x - MOLINO[0], z - MOLINO[1]) < 6 || Math.hypot(x - 9.8, z - 13) < 4 || Object.values(rellanos).some((o) => Math.hypot(o.x - x, o.z - z) < 5 && Math.abs(o.y - y) < 9) || (n === 2 && Math.abs(x - 24) < 9 && z < -8) || YA.some(([a, c]) => Math.hypot(a - x, c - z) < 3)) continue; YA.push([x, z]); copa(m, x, y - 0.2, z, 0.6 + az() * 0.42, FLORES[Math.floor(az() * 5)], az); }
 }
@@ -148,7 +149,8 @@ function vecinos() {
 }
 function agüita(G, m) {
   G.add(islas(), telas(), reflejos(), vecinos());
-  const L = [remanso(H.c[0], H.agua, H.c[1], H.r[0] * 0.99, H.r[1] * 0.99, 48)]; for (const [a, b, w0, w1] of CAIDAS) L.push(cortina([a[0], a[2], a[1]], [b[0], b[2], b[1]], w0, w1, 0.9, { hebras: false }));
+  const la = remanso(H.c[0], H.agua, H.c[1], H.r[0] * 0.99, H.r[1] * 0.99, 48), uv = la.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, Math.abs(uv.getY(i))); // sin la raya donde el círculo se cierra
+  const L = [la]; for (const [a, b, w0, w1] of CAIDAS) L.push(cortina([a[0], a[2], a[1]], [b[0], b[2], b[1]], w0, w1, 0.9, { hebras: false }));
   G.add(new T.Mesh(juntas(L), m));
 }
 /** Una amarra: tres cabos torcidos que cuelgan un poco, con su nudo en cada punta. */

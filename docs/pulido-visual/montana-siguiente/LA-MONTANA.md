@@ -472,7 +472,7 @@ Todos siguen blancos, con los mismos gestos, los mismos sitios y las mismas esce
 Los bocetos cubren el pueblo de siempre. Esto sigue con la piel de hoy:
 1. **El pueblo que crece** (lote 18, `barrio.js`). Las casas ya toman el techo de pizarra, pero no las paredes. Faltan la heladería, la floristería, la relojería, la clínica, el cuartel, la carpintería, la radio, las casas de color, las seis obras (palomar, horno, pozo, juegos, pérgola y caballitos) y el árbol de los años.
 2. **Sus vecinos**: costurera, heladera, florista, mamá y bebé, relojero, doctora, carpintero, locutor, gemelos y bombera. Cada uno, con su oficio dicho al modo del reino.
-3. **Las cosas de las fiestas** (`enseres*.js`, `navidad.js`, circo, cine, desfile, farolitos). Las tradiciones se celebran igual; cambian toldos, mesas y banderines. **Los trajes típicos y los de cada fiesta se quedan como están.**
+3. **Las cosas de las fiestas** (`enseres*.js`, `navidad.js`, circo, cine, desfile, farolitos). Las seis fiestas grandes, la lluvia y el juego de piezas ya están diseñados y medidos en el punto 14. Las tradiciones se celebran igual; cambian toldos, mesas y banderines. **Los trajes típicos y los de cada fiesta se quedan como están.**
 4. Los lugares de la orilla de la tabla de arriba.
 
 **Antes de seguir, una decisión del dueño**: si el pueblo de teja salvadoreña que hoy ve la familia se guarda para otro mapa. Yo lo guardaría, porque es suyo: basta con dejarlo en su carpeta en vez de borrarlo.
@@ -576,7 +576,45 @@ Hacen falta diez mapas de diez millones para llegar a un bitcoin. El orden alter
 
 **Lo que ya no hay que volver a resolver**, porque salió con el reino: el interruptor de mundos, las mallas horneadas, la regla de las puertas, los vecinos de la montaña, los campamentos propios y las medidas. Cada mapa sigue siendo un trabajo grande por su pueblo, su ropa y sus fotos: calculo dos PR en vez de tres.
 
-## 13. Las islas del cielo: dos composiciones
+## 13. Las islas del cielo
+**Decidido por el dueño el 25 de diciembre de 2026: «Seguir con la A».** La B se guarda sin borrarla (`m-cielo-b`, `montes/cielo-b.js` y `montes/cielo-piezas.js`).
+
+### La A, segunda vuelta: la isla que navega
+Sigue siendo un borrador. Se construye con `m-cielo-a`: `montes/cielo-a.js` (la forma y el camino), `montes/cielo-a-piezas.js` (todo lo demás) y `montes/cielo-a.cocido` (la roca y los vecinos ya simplificados; `node cuece.mjs cielo-a 0.14 1.3`). Fotos: `pagina/img/i-a2*.webp`. Las `i-a*.webp` sin el 2 son la primera vuelta, para comparar.
+
+| Lo que faltaba | Lo que cambió |
+|---|---|
+| **El protagonista** | La isla mayor es un barco: popa, proa con bauprés, y en la cumbre un mástil de 16 metros con tres velas de colores. En la punta, sola, la bandera de la meta. El molino es mucho más grande y se ve desde el pueblo. Hay cometas, banderines y un timón donde se llega. Velas, aspas, ropa y cometas se mueven con el mismo viento |
+| **Parecía un hongo** | La isla mayor mide 60 metros de punta a punta y acaba en cuatro puntas por debajo. Las otras quedan más separadas, y la cumbre sube: la bandera está a 150 puntos del borde de arriba a 1920 |
+| **Los cristales, pegados** | Seis racimos grandes que nacen de las puntas de la roca, en vez de una fila de adornos. De noche su luz cae en la laguna |
+| **Tablones flotando** | Cada escalón lleva su cristal debajo, que es lo que lo sostiene, y hay cuerda a los dos lados |
+| **No vivía nadie** | Cuatro casas en la proa, la de las amarras en la primera isla, huertos, ropa al viento y ojos de buey con luz en el casco. Cinco vecinos: quien cuida las amarras (100k), la del molino (1M), quien remienda las velas, el osezno de la cometa y quien cuida el huerto de paso |
+| **La mitad de abajo** | Los campos van en franjas que siguen la loma. El camino es otro: una ese por los campos, un muelle sobre la laguna y la amarra hacia la izquierda; arriba, a la popa, a la proa y a la cumbre |
+| **A 390** | Los tres amigos tienen su islote a la derecha, lejos de «Tú». Ya no hay nube detrás de la cumbre |
+| **El peso** | Por debajo del valle de hoy en triángulos, en los dos tamaños |
+
+| | Hoy | A, primera vuelta | **A, segunda vuelta** |
+|---|---|---|---|
+| Camino | 178 m, la de hoy pulida | 252 m | **260 m**; lo más empinado, 37° |
+| Cara de «Tú» entera, monitor / teléfono | 100 / 100 %, la pulida | 100 / 100 % | **99.6 / 99.2 %** (la tapa un momento un adorno, en el metro 215) |
+| Llamadas a 1920, día / noche | 238 / 242 | 231 / 235 | **235 / 242** |
+| Triángulos a 1920, día (miles) | 3768 | 4158 | **3714** |
+| Llamadas en el teléfono, día / noche | 211 / 218 | 196 / 206 | **203 / 213** |
+| Triángulos en el teléfono, día (miles) | 3316 | 3510 | **3222** |
+| Lo que baja la escena | — | sin medir | **+99 KB** |
+
+Lo que bajó el peso: árboles con menos bolas, la roca y los vecinos horneados (98 mil triángulos → 16 mil) y cabos con menos vueltas. El teleférico pasa a 0.9 m del suelo; hoy pasa a 0.4.
+
+**Cosas del mapa que cambian fuera de la montaña**: los rótulos (la 10M junto a su bandera, la 100k sobre la roca de su isla), el encuadre del teléfono, que mide desde la punta del mástil y no desde la cumbre, y los copos, que aquí no caen.
+
+**Lo que todavía no convence**
+- Los cinco vecinos llevan ropa prestada del pueblo. Hay que hacerles la suya, como en el reino.
+- El pueblo de abajo sigue siendo el de hoy. Falta vestirlo.
+- Los campos de la derecha, junto a la estación, quedan tapados por los árboles.
+
+**Sin comprobar**: la fluidez con tarjeta gráfica, un iPhone, la tele, «Esenciales» y «Ninguno», y el camino entero en movimiento. Del movimiento se vieron seis cuadros seguidos de velas, aspas y cometa: parejos. Las fiestas de este mapa no están diseñadas; solo se miró una tarde de lluvia.
+
+### La primera vuelta: dos composiciones
 Son bloques, sin pulir. Las dos responden lo mismo de dos maneras: **por qué flotan** (la montaña se soltó del suelo; abajo quedó el hueco, que hoy es una laguna, y la cascada vuelve a él) y **de qué se agarran** (de amarras tan gruesas que por una se sube). Fotos en `pagina/img/i-*.webp`; se construyen con `m-cielo-a` y `m-cielo-b`, y las tomas están en `tomas/islas.json`.
 
 - **A, la flota.** Una isla grande, dos pequeñas de paso y el islote de los tres amigos. Se sube por la amarra con gradas, un puente de cuerda, piedras que hacen de escalón y un zigzag. Debajo de la grande cuelga el cristal que la sostiene.
@@ -591,7 +629,7 @@ Son bloques, sin pulir. Las dos responden lo mismo de dos maneras: **por qué fl
 | Llamadas en el teléfono, día / noche | 211 / 218 | 198 / 206 | 196 / 206 | 198 / 208 |
 | Triángulos en el teléfono, día (miles) | 3316 | 3379 | 3510 | 3623 |
 
-**Escojo la A.** Flota de verdad: el cielo pasa por debajo, y en negro no se parece ni al reino ni a la de hoy. La B, de lejos, es un pastel de pisos, que es justo lo que se le criticó al pueblo, y sus cuerdas cruzan por delante del camino. De la B me quedo con una idea: coser con cuerda la grieta de la isla grande.
+**Escogí la A.** Flota de verdad: el cielo pasa por debajo, y en negro no se parece ni al reino ni a la de hoy. La B, de lejos, es un pastel de pisos, que es justo lo que se le criticó al pueblo, y sus cuerdas cruzan por delante del camino. De la B me quedo con una idea: coser con cuerda la grieta de la isla grande.
 
 **Lo que no convence de la A**: pasa el peso de hoy en triángulos (10 % en el monitor, 6 % en el teléfono), y hay que bajarlo con los árboles y los cristales; el camino es un tercio más corto que el del reino, aunque más largo que el de hoy; el cristal de abajo todavía parece una lámpara; los campos de flores se cortan en ángulo, y el pueblo sigue siendo el de hoy. **Sin comprobar**: el movimiento, la fluidez y un iPhone.
 
