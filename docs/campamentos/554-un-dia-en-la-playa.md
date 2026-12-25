@@ -12,6 +12,7 @@ Idea 39 de las cien. Detrás del puente hay una playa de arena oscura, con palme
 | 5 y 6 de agosto | La fiesta es en la plaza |
 
 - Mandan la lluvia, las fiestas, las visitas y el cumpleaños de alguien: si a media tarde le toca otra cosa a la plaza, se vuelven antes (`dia-3d.js: finDePlaya`).
+- Si ese día toca pintar el mural de la escuela ([571](571-el-mural-de-la-escuela.md)), primero lo pintan y se van a las 12:00. Le tocó al martes Santo de 2026; hasta 2029 no se repite.
 - La regla está en `fechas-3d.js: diaDePlaya`, y la fecha sale de la Pascua de cada año.
 
 ## Quiénes van
