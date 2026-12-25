@@ -14,9 +14,9 @@ export const CAMBIOS = [
   {
     id: '2026-12-wb-jugar-y-compartir',
     items: [
-      'En «Recorrer el valle» se puede pescar un minuto en la laguna y poner una canción en la rockola de la plaza.',
+      'En «Recorrer el valle» puedes pescar en la laguna y poner una canción en la rockola.',
       'El gato amanece cada día en otro sitio. Si lo encuentras, queda en el cuaderno de campo.',
-      'Los animales ya no se quedan en su sitio: cruzan el valle, pasean por el prado y se vuelven al monte.',
+      'Los animales ya no se quedan en su sitio: cruzan el valle, pasean y se vuelven al monte.',
       'En Historia hay stickers y la foto de cada día. En el Modo ambiental, un clip de diez segundos.',
     ],
   },
