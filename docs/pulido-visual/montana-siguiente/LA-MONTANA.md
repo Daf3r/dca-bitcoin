@@ -111,7 +111,7 @@ Aprobada por el dueño: se mejora por dentro. **Su silueta, su cumbre y su bande
 | 7 | `vegetacion.js` | Los pinos, hasta los 27 m |
 | 8 | `gestos.js`, `vida.js` | Las patitas de los dos de los lados cuelgan del borde; el farolito, más adentro |
 
-**Lo que ese lote tiene que revisar**, y aquí no se probó: el teleférico y el globo junto a la ladera nueva (`los_paseos.mjs`), la maqueta por los doce lados, la nevada, la acampada, el gato en la cabaña y en la estación, la película, la tele, y las fotos de la app que enseñan la parte alta. El dibujo de respaldo se queda como está. Falta verla en un teléfono de verdad.
+**Probado el 25 dic**: se ve bien en la maqueta de `main` por seis lados, y pasa las pruebas del teleférico y del globo (`los_paseos.mjs`) sobre la rama del lote 11. **Lo que ese lote tiene que revisar**, y aquí no se probó: la nevada, la acampada, el gato en la cabaña y en la estación, la película, la tele, y las fotos de la app que enseñan la parte alta. El dibujo de respaldo se queda como está. Falta verla en un teléfono de verdad.
 
 **Para repetir la comparación del perfil**: `SILUETA=solo node bocetos.mjs postales hoy tomas/montana.json /tmp/a`, y lo mismo con `m-hoy`. Pinta solo el terreno, de un color.
 
@@ -160,7 +160,7 @@ Modeladas enteras y probadas en una copia de la app. **Dibujos**: los de la port
 | La ceiba | 270 | 4.80 M | 30 KB | 100 % · 100 % | Se lee |
 | Las islas de hielo | 272 | 4.40 M | 29 KB | 98 % · 98 % | Se lee |
 | El río que sube | 270 | 4.70 M | 31 KB | 100 % · 100 % | Se lee |
-| El acantilado y su arco | 272 | 4.97 M | 31 KB | 100 % · 100 % | Se lee |
+| El acantilado y su arco | 272 | 4.98 M | 31 KB | 100 % · 100 % | Se lee |
 
 **Cómo se mueve cada una.** Todo sale del reloj.
 
@@ -171,7 +171,7 @@ Modeladas enteras y probadas en una copia de la app. **Dibujos**: los de la port
 - **La ceiba**: cada 40 segundos un soplo cruza la copa de izquierda a derecha y, de noche, cada 20, las luciérnagas se encienden de abajo hacia arriba; las dos con la hora de verdad y dentro del mismo material (`ceibaMate`), sin partículas. «Tú» sube por la raíz grande, que es una pared de corteza hasta el suelo, y de ahí todo es pasarela de tablas (`que: 'rama'`): no corta el terreno, sí lleva faroles, y debajo no deja tierra pisada ni luz. El borde de hojas de la copa (racimos de cinco hojas que salen de la superficie, en `copaCeiba`) va en la misma malla y no suma dibujos: sirve también para los árboles del valle de hoy.
 - **Las islas**: las cuatro grandes no se mueven, porque llevan el camino, a los tres y los refugios; suben y bajan los ocho islotes sueltos, cada 12 segundos. La cascada sale de la isla mayor y de su poza nace el río del valle; son hilos con el borde transparente, ondas y rocío en una sola malla (`cascadaIsla`), y de noche toma el azul de las islas. De noche, cada 40 segundos, se encienden una tras otra. «Tú» pasa de una a otra por escalones sueltos con cuerda (`escalera` en `montes/islas-piezas.js`); el terreno solo llega hasta el primer pico.
 - **El río que sube**: las piedras son una malla y el agua, los peces y las gotas, otra (`aguaQueSube` en `montes/rio-piezas.js`). Una vuelta dura 80 segundos con la hora de verdad: hay diez peces, cada uno sube por el río 46 segundos y sale al cielo dentro de su gota; nace una cada 8, y en el aire van cuatro. La poza de la que arranca está ladeada hacia quien mira (`POZA`, `enPoza` en `montes/rio.js`): plana, desde la portada solo se le veía el canto. Todo se calcula en la tarjeta gráfica, sin mover nada desde el código. El río del valle también corre al revés, de la laguna a la montaña. El camino va cavado en la cara de cada piedra (`talla`).
-- **El acantilado**: la pared, el arco, la aguja y los caracoles son una malla (`acantilado` en `montes/arco-piezas.js`); las olas, el velero y las siete gaviotas, otra (`marVivo`). El velero da su vuelta cada 120 segundos y pasa bajo el arco; la ola pega cada 12; de noche los caracoles se encienden de abajo hacia arriba cada 24. Todo con la hora de verdad y en la tarjeta gráfica. Las gaviotas vuelan donde no tapan a los tres ni a «Tú».
+- **El acantilado**: la pared, el arco, la aguja y los caracoles son una malla (`acantilado` en `montes/arco-piezas.js`). Ninguna capa mide lo mismo que otra: ondulan, cuatro se adelgazan hasta perderse (`PIERDE`), tres quiebres las cortan (`QUIEBRE`) y los cantos están mordidos (`capa`, en `montes/arco.js`). La estación del teleférico va delante, para que en el teléfono se vea pasar el velero; las olas, el velero y las siete gaviotas, otra (`marVivo`). El velero da su vuelta cada 120 segundos y pasa bajo el arco; la ola pega cada 12; de noche los caracoles se encienden de abajo hacia arriba cada 24. Todo con la hora de verdad y en la tarjeta gráfica. Las gaviotas vuelan donde no tapan a los tres ni a «Tú».
 
 **Los tres no se tapan.** `medir-tu.mjs` avisa ahora si «Tú» se les cruza por delante: en la ola están en la frente de la cresta, a la derecha del barco, por donde el camino no pasa; en los pinares y la tortuga se corrieron un poco.
 
@@ -180,8 +180,101 @@ Modeladas enteras y probadas en una copia de la app. **Dibujos**: los de la port
 - **El volcán**: decidir si «Tú» puede esconderse en el túnel unos 18 metros.
 - **La ceiba**: el rótulo de 1,000 BTC, al otro lado de su torre.
 - **El río que sube**: el rótulo de 2,500 BTC cae sobre el puentecito de los tres.
-- **El acantilado**: el rótulo de 2,500 BTC cae sobre el camino de la aguja. Es la de más triángulos (4.97 M): la primera que hay que medir en un teléfono real.
+- **El acantilado**: el rótulo de 2,500 BTC cae sobre el camino de la aguja. Es la de más triángulos (4.98 M): la primera que hay que medir en un teléfono real.
 
 **Sin comprobar en ninguna**: un teléfono de verdad, la fluidez con tarjeta gráfica, los dibujos con el pueblo lleno del fin de semana, y el teleférico y el globo en movimiento junto a las laderas nuevas.
 
 **Qué hay que rehacer del mapa**, igual en todas: el camino (con sus paradas), las tres banderas, los 76 faroles, los letreros, el teleférico, el asiento de los tres y la maqueta. Está hecho en el boceto menos la maqueta, el globo y los paseos de la cámara. La del fondo es la que ya se subió: el mismo terreno de hoy a escala, con su camino prendido (`piezas/de-hoy.js`, 4 dibujos).
+
+## 9. El encargo de los dos primeros lotes
+Escrito el 25 dic 2026 para que otra sesión los tome sin preguntar. **Ninguno se abre hasta que el dueño lo diga.** Se parte de `main` con los lotes 11, 18 y 19 ya dentro. Las nueve montañas encuentran su texto en `main` y en las ramas del 18 y del 19; si después de mezclarlos alguna falla, dice en qué archivo y qué buscaba.
+
+### Las llamadas: lo que sobra es poco
+| La portada, de 320 | Hoy | Con el pueblo lleno del lote 18 |
+|---|---|---|
+| La montaña de hoy | 272 | 317 |
+| **La de hoy, mejorada** | **260** | **unas 305** |
+| Las ocho nuevas | 267 a 272 | 312 a 317 |
+
+Las 317 las midió el lote 18; las otras de esa columna son una resta y hay que medirlas. **Ojo con el clima**: la lluvia suma 8 y la nieve 5. Sobre 317 se pasan del tope; sobre 305, no. Por eso la de hoy mejorada va primero, y ninguna montaña nueva entra sin medirse con lluvia, de noche y con el pueblo lleno.
+
+### Lote A. La de hoy, mejorada
+**Qué es**: la misma montaña con otro camino, otra roca, otra nieve y otra agua.
+
+**No se toca**: la silueta, la cumbre, la bandera, los 76 faroles (uno por semana), los tres refugios y sus rótulos, el recorrido del sendero ni el dibujo de respaldo.
+
+**Cómo se empieza**: `node docs/pulido-visual/montana-siguiente/a-fuente.mjs m-hoy` escribe los siete archivos ya cambiados en `valle3d/fuente`: `terreno`, `suelo`, `camino`, `faroles`, `vegetacion`, `gestos` y `vida`. Qué cambia en cada uno está en el apartado 5. Después:
+1. Repartir lo que queda pegado al final de `camino.js` (pasa de 27 a 64 KB): el camino a `sendero.js`, el agua a `agua-del-monte.js` y las piezas a `mirador.js`.
+2. `node compilar.mjs --app` y comparar el perfil con `SILUETA=solo`.
+3. Sacar las fotos y correr las pruebas de abajo.
+
+| | Antes | Después |
+|---|---|---|
+| Llamadas en la portada: 1920 · teléfono | 272 · 230 | 260 · 220 |
+| Triángulos | 3.74 M | 3.99 M |
+| Lo que baja la escena | 581 KB | 586 KB |
+
+**Las pruebas que la cuidan**: `valle_3d` (los tres, los letreros, tocar cada cosa), `subida_3d` (un farol por semana, la caminata, la acampada), `la_maqueta`, `lugares_nuevos` (la cueva y la cumbre), `los_paseos` (teleférico y globo), `pelicula_3d`, `tele_3d`, `el_gato`, `arranque_3d` y el banco. **Una nueva**: el perfil de la montaña contra el de antes, con el margen del apartado 5, y 76 postes de pie sobre el borde.
+
+**Las fotos**. De las 345 tomas del valle, unas 195 enseñan la montaña y 42 más, solo el camino (contado por el encuadre; algunas la tendrán tapada). Todas salen de sus listas: es tiempo de máquina, no de dibujo.
+
+| Orden | Listas | Por qué |
+|---|---|---|
+| 1. Sin falta | `espera`, `arranque`, `vistas`, `fondos`, `porton` | Se ven justo antes o al lado del valle vivo: si no son iguales, se nota el salto |
+| 2. También | `tomas`, `firmas`, `bosques`, `galeria`, `meses` | Tarjetas, almanaque y Galería |
+| 3. Al final | `fechas`, `libro`, `fauna`, `casas`, `casitas`, `red-tomas`, `gato` | Se miran una por una; muchas solo enseñan un pedazo de camino |
+
+Los retratos de osos y las piezas sueltas no cambian. La montaña que se ve desde la cumbre (`siguiente.js`) es otra y se queda como está.
+
+**Terminado cuando**: 260 llamadas o menos en la portada, el camino se sigue con el dedo de la plaza a la cumbre (la salida, una curva y la llegada, de día, de noche y a 390), y nadie flota ni se hunde. **Un lote.**
+
+### Lote B. Que la app aprenda a cambiar de montaña
+Al terminar, la app se ve **idéntica** para quien tenga menos de 10M, y con un libro de prueba de más de 10M aparece otra montaña. Se prueba con los pinares, que es la más ligera. Lo que sigue es diseño: no está programado.
+
+**1. La regla** (`lib.js`, y la misma en `ritmo.py`; `test_api` las compara). Una función, `montanaDe(compras, dia)`, que dice `{ numero, pie, cima, desde }`:
+- La primera va de 0 a 10M y se queda **exactamente** como hoy, con sus campamentos de 100k, 1M y 10M.
+- Las demás miden 10M, con banderas a 2.5, 5, 7.5 y 10 millones de su pie. La altura ahí es pareja, no logarítmica.
+- Se cambia **a la mañana siguiente** del primer día en que el saldo tocó la cima. Ese día la montaña no se rehace: «Tú» se queda arriba, con la fiesta.
+- Si una montaña se subió en menos de seis meses, la siguiente llega al próximo múltiplo diez veces mayor.
+- Si en un día se pasan varias, se empieza en la última. Con saldos enormes se calcula con una división, no contando de una en una.
+- `escalaMontana` pasa a leer de ahí. Hoy la llaman doce archivos: `viajes`, `cine-del-valle`, `montana`, `diario`, `foto-del-dia`, `comprobante`, `paisaje-3d`, `pelicula-3d`, `orilla-viva`, `recorrido`, `antes-y-hoy` y `tele-3d`, además de tres sitios en `lib.js`.
+
+**2. Qué se guarda: nada.** Todo sale de las compras y del reloj.
+
+| Si… | Pasa que… |
+|---|---|
+| El saldo baja | Se sigue en la misma montaña: cuenta la primera vez que se llegó. «Tú» queda más abajo; por debajo del pie, al pie |
+| Se anula la compra con la que se llegó | Es como si no hubiera pasado, y se vuelve a la anterior |
+| Se anota una compra vieja | La fecha del cambio se corre sola |
+| El viaje del primer día | Lo recuerda el aparato, como las fiestas ya vistas; si se pierde, se ve otra vez |
+
+**3. El camino ya subido.** Se queda en la montaña anterior, que se ve enfrente con todo su camino prendido (`piezas/de-hoy.js`, 4 llamadas). En la nueva, los faroles empiezan de cero: el primero es el de la semana en que se llegó. Los letreros son solo los de esta montaña. La orilla, las paradas, la Historia y los recuerdos no cambian.
+
+**4. Cómo se pide el archivo.** Las ocho juntas pesarían unos 240 KB más, así que cada una va en el suyo:
+- `montana-<nombre>.js`, unos 30 KB, generado por el mismo `compilar.mjs --app`. El CI comprueba que corresponde a su fuente, como hoy con `valle-3d.js`.
+- La de hoy sigue dentro de `valle-3d.js`. **Quien no ha pasado de 10M no baja ni un byte más.**
+- El terreno se calcula al cargar el módulo y de él dependen unos 50 archivos. Por eso la montaña se pide **antes** que el valle, y es una función que recibe lo que usa (`T`, `Modelo`, `ruido`…). La piden igual `paisaje-3d.js` y `ambiente-3d.js`.
+- **La foto de espera tiene que ser de la misma montaña.** El servidor escribe `data-monte` en el `<html>` de quien ya entró; de ahí salen la foto y el archivo, sin esperar a los datos. Nunca en la entrada ni en una visita: diría que el saldo pasó de 10M. Ellas siguen con la primera montaña.
+- Volver a ver la anterior es cargar el valle otra vez con la otra montaña, nunca dos a la vez.
+
+**5. La ficha de cada montaña.** Lo que hoy son números sueltos pasa a `montes/<nombre>.js`. En los bocetos ya están ahí el suelo, la ruta, los rellanos, el río y los claros. Se suman:
+
+| Qué | Dónde está hoy | Cómo queda |
+|---|---|---|
+| La estación de arriba y las torres del teleférico | `teleferico.js: ARRIBA`, `APOYOS` | En la ficha. La cabina por dentro (561) lee de ahí |
+| El globo | `globo.js`, ruta fija | Una sola ruta que libre a las nueve. Si alguna no cabe, su ficha lleva los puntos que cambian |
+| La cámara de la película | `pelicula.js: GIRO` | Una tabla por ficha. Va por metros de camino, y cada camino mide distinto |
+| Los paseos | `montar.js: VISTAS` (cumbre, «Tú», letrero, arriba, cueva) | Salen de los rellanos. Se miran uno por uno. Donde no haya cascada, la cueva necesita su boca |
+| La espalda, para la maqueta | `talla.js`, hecha para la forma de hoy | Cada ficha dice qué se talla. Se revisa con `giros.mjs --maqueta` por los doce lados |
+| La tercera bandera | No existe: hay cabaña, torre y cumbre | Un mástil entre la torre y la cumbre (`terreno.js: PARADAS`, `enCamino`; `paisaje-3d.js: rotulos`) |
+| Escondites del gato | Cabaña y estación, `escondite.js` | Salen de los rellanos |
+
+**6. El dibujo de respaldo** se queda con la forma de hoy; solo cambian las cifras de sus banderas, que ahora pueden ser cuatro. Lo ven los aparatos sin tarjeta gráfica.
+
+**7. Lo que mira hacia atrás** (la película, «El mismo lugar», la foto del día, el Anuario): en este lote cuentan la montaña donde se vive, desde el día en que se llegó. Lo anterior, con el botón de volver a la otra.
+
+**No entra aquí**: el viaje en tren, los vecinos del valle nuevo ni vestir la app. Es el lote del viaje (apartado 6).
+
+**Pruebas**: en `test_lib` y `test_api`, la regla con saldo que baja, compra anulada, compra vieja, subida rápida y saldos de 1, 100 y 1,000 bitcoins. Una de navegador con un libro de prueba que cruzó 10M ayer, otro hoy y otro que bajó. Que con menos de 10M la portada salga igual, punto por punto. Que la entrada y la visita no pidan ninguna `montana-*.js`. Lighthouse no baja.
+
+**Terminado cuando**: con los pinares se puede entrar, anotar, ver la película, girar la maqueta y subirse al teleférico y al globo. **Un lote**, el más delicado de los dos: junta «La cumbre espera» con la primera mitad de «El segundo valle» (apartado 6). Si no cabe en uno, se parte en la regla (1, 2, 3 y 7) y la ficha con su archivo (4, 5 y 6). Después, cada montaña es uno.

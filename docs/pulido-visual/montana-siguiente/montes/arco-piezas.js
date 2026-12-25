@@ -1,26 +1,27 @@
 // Las piezas del acantilado: la pared de capas con sus caracoles de piedra, el arco, la aguja con el camino cavado, el balcón de los tres, la casita blanca, y el mar: las olas, el velero que pasa por debajo y las gaviotas.
-const { X0, CLAVE, abre, lomo, AX, AZ, ancho, CAPAS, capa, ladeo, talla, surco, cara, labio, prado, techo, deAguja } = SUYO, CAL = ['#fffaf0', '#f4ecdc', '#fffdf6', '#e9dfca'], LAJA = ['#ead9b8', '#dcc79f', '#f3e6cb', '#cfb88e'], MADR = ['#b98246', '#a56b41', '#c78f52', '#94603a'];
+const { X0, CLAVE, abre, lomo, AX, AZ, ancho, CAPAS, capa, filo, talla, surco, cara, labio, prado, techo, deAguja } = SUYO, CAL = ['#fffaf0', '#f4ecdc', '#fffdf6', '#e9dfca'], LAJA = ['#ead9b8', '#dcc79f', '#f3e6cb', '#cfb88e'], MADR = ['#b98246', '#a56b41', '#c78f52', '#94603a'];
 const DURAS = ['#f3e4c6', '#ead5ae', '#f8eed9', '#efdcb8'], BLANDAS = ['#d98868', '#c66e57', '#e0a26c', '#cf7c62'], PASTO = ['#3f9145', '#74b84c', '#56a548'];
 const enCapa = (x, y) => { const [i] = capa(x, y); return i % 2 ? BLANDAS[(i >> 1) % 4] : DURAS[(i >> 1) % 4]; };
-/** La pared, el arco y la aguja: una sola malla. `dato`: roca (0) o prado (1); cuánto falta para el filo de arriba; la altura dentro de las capas; sin uso. */
+/** La pared, el arco y la aguja: una sola malla. `dato`: roca (0) o prado (1); cuánto falta para el filo de arriba; la altura dentro de las capas; en qué capa va y por dónde (3.5: a media capa 3). */
 function acantilado() {
   const P = [], C = [], D = [], I = [], co = new T.Color(), k2 = new T.Color();
-  const v = (x, y, z, c, tipo, falta) => { P.push(x, y, z); (c.isColor ? co.copy(c) : co.set(c)).toArray(C, C.length); D.push(tipo, falta, y - ladeo(x), 0); return P.length / 3 - 1; };
+  const v = (x, y, z, c, tipo, falta) => { P.push(x, y, z); (c.isColor ? co.copy(c) : co.set(c)).toArray(C, C.length); const q = tipo ? null : capa(x, y); D.push(tipo, falta, q ? mezcla(CAPAS[q[0]], CAPAS[q[0] + 1], q[2]) : 0, q ? q[0] + q[2] : 0); return P.length / 3 - 1; };
   const red = (filas, cols, f, vuelta = false) => { const b = P.length / 3, w = vuelta ? cols : cols + 1; for (let j = 0; j < filas; j++) for (let i = 0; i < w; i++) f(i, j); for (let j = 0; j < filas - 1; j++) for (let i = 0; i < cols; i++) { const q = b + j * w + i, n = b + j * w + ((i + 1) % w); I.push(q, n, q + w, q + w, n, n + w); } };
   // Las filas siguen las capas: cada una con su filo, su panza y su filo.
-  const H = []; for (let i = 0; i < CAPAS.length - 1; i++) for (const t of [0.03, 0.17, 0.5, 0.83, 0.97]) H.push(mezcla(CAPAS[i], CAPAS[i + 1], t));
+  const H = []; for (let i = 0; i < CAPAS.length - 1; i++) for (const t of i > 8 && i < 13 ? [0.03, 0.12, 0.24, 0.36, 0.5, 0.64, 0.76, 0.88, 0.97] : i % 2 ? [0.04, 0.5, 0.96] : CAPAS[i + 1] - CAPAS[i] > 4 ? [0.02, 0.09, 0.2, 0.5, 0.8, 0.91, 0.98] : [0.03, 0.17, 0.5, 0.83, 0.97]) H.push([i, t]);
+  const nivel = (j, x) => mezcla(filo(H[j][0], x), filo(H[j][0] + 1, x), H[j][1]), tono = (j) => (H[j][0] % 2 ? BLANDAS : DURAS)[(H[j][0] >> 1) % 4];
   const alto = (x) => techo(x, labio(x)) + 0.05;
-  for (const [xa, xb, n] of [[2, null, 66], [null, 57, 26]]) red(H.length, n, (i, j) => {
-    const s = i / n, orilla = (l) => X0 + l * abre(Math.max(0, H[j] + ladeo(X0 + l * abre(Math.max(0, H[j]))))), a = xa ?? orilla(1), b = xb ?? orilla(-1), x = mezcla(a, b, s), y0 = H[j] + ladeo(x), t = alto(x), y = Math.min(y0, t); v(x, y, cara(x, y) - (y0 > t ? 0.3 : 0), enCapa(x, y), 0, t - y);
+  for (const [xa, xb, n] of [[2, null, 84], [null, 57, 22]]) red(H.length, n, (i, j) => {
+    const s = i / n, orilla = (l) => { const va = (d) => d - abre(Math.max(0, nivel(j, X0 + l * d) + 0.6)); if (va(0) >= 0) return X0; let p = 0, q = 13; for (let k = 0; k < 16; k++) { const c = (p + q) / 2; if (va(c) < 0) p = c; else q = c; } return X0 + l * q; }, a = xa ?? orilla(1), b = xb ?? orilla(-1), x = mezcla(a, b, s), y0 = nivel(j, x), t = alto(x), y = Math.min(y0, t); v(x, y, cara(x, y) - (y0 > t ? 0.3 : 0), tono(j), 0, t - y);
   });
   // Por dentro del arco.
   red(9, 72, (i, j) => { const u = i / 72, lado = u < 0.5 ? -1 : 1, t = u < 0.5 ? u * 2 : (1 - u) * 2, y = -4 + (CLAVE + 4) * Math.sin((t * Math.PI) / 2), x = X0 + lado * abre(y), s = j / 8, q = capa(x, y)[1] * tope((CLAVE - y) / 5) * 0.8 * paso(0, 0.3, s); k2.set(enCapa(x, y)).multiplyScalar(mezcla(0.94, 0.66, s)); v(x - lado * q, y, mezcla(cara(x, y), -7, s), k2, 0, 20); });
   // El lomo del arco: prado, con el filo redondo por delante y por detrás.
-  red(9, 34, (i, j) => { const x = mezcla(24, 57, i / 34), zf = cara(x, alto(x)) + 0.35, s = j / 8, z = mezcla(zf, -7.2, s), o = Math.abs(2 * s - 1); v(x, techo(x, z) + mezcla(-0.5, 0.35, paso(24, 28, x)) - 1.1 * o ** 7 + (ruido(x * 0.4, z * 0.4) - 0.5) * 0.3, z, PASTO[1], 1, 0); });
+  red(9, 34, (i, j) => { const x = mezcla(21.6, 57, i / 34), zf = cara(x, alto(x)) + 0.35, s = j / 8, z = mezcla(zf, -7.2, s), o = Math.abs(2 * s - 1); v(x, techo(x, z) + mezcla(-0.5, 0.35, paso(21.6, 25.4, x)) - 1.1 * o ** 7 + (ruido(x * 0.4, z * 0.4) - 0.5) * 0.3, z, PASTO[1], 1, 0); });
   // El filo del prado, que cuelga un poco sobre la pared.
   red(6, 44, (i, j) => { const x = mezcla(3, 34, i / 44), t = alto(x), zl = cara(x, t), [dz, dy] = [[0.42, -0.75 - ruido(x * 1.3, 3) * 0.9], [0.62, -0.2], [0.3, 0.16], [-0.8, 0.24], [-4, 0.16], [-7.4, -0.5]][j]; v(x, (j > 2 ? prado(x, zl + dz) : t) + dy, zl + dz, PASTO[j > 0 ? 1 : 0], 1, 0); });
   // La aguja.
-  const TOPE = 57.35; red(H.length, 96, (i, j) => { const a = (i / 96) * ARO, u = Math.cos(a), w = Math.sign(Math.sin(a) || 1) * Math.sqrt(Math.max(0, 1 - Math.abs(u) ** 2.3)), L = Math.hypot(u, w), y = Math.min(TOPE, H[j] + ladeo(AX + u * 7)), r = ancho(y), x0 = AX + u * r, s = capa(x0, y)[1] + surco(x0 + w * 3, y) * 0.55 + (Math.sin(a) > -0.1 ? talla(x0, y) : 0) - 0.9 * paso(3.4, 1.8, y); v(x0 + (u / L) * s, y, AZ + w * r * 1.02 + (w / L) * s, enCapa(x0, y), 0, TOPE - y); }, true);
+  const TOPE = 57.35; red(H.length, 96, (i, j) => { const a = (i / 96) * ARO, u = Math.cos(a), w = Math.sign(Math.sin(a) || 1) * Math.sqrt(Math.max(0, 1 - Math.abs(u) ** 2.3)), L = Math.hypot(u, w), y = Math.min(TOPE, nivel(j, AX + u * 7)), r = ancho(y), x0 = AX + u * r, s = capa(x0, y)[1] + surco(x0 + w * 3, y) * 0.55 + (Math.sin(a) > -0.1 ? talla(x0, y) : 0) - 0.9 * paso(3.4, 1.8, y); v(x0 + (u / L) * s, y, AZ + w * r * 1.02 + (w / L) * s, tono(j), 0, TOPE - y); }, true);
   red(5, 96, (i, j) => { const a = (i / 96) * ARO, u = Math.cos(a), w = Math.sign(Math.sin(a) || 1) * Math.sqrt(Math.max(0, 1 - Math.abs(u) ** 2.3)), [q, y] = [[1.1, 56.5 - ruido(i * 0.7, 2) * 0.8], [1.13, 57.15], [1.02, 57.42], [0.6, 57.45], [0, 57.45]][j], r = ancho(57.4) * q; v(AX + u * r, y, AZ + w * r * 1.02, PASTO[j ? 1 : 0], 1, 0); }, true);
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setAttribute('dato', new T.Float32BufferAttribute(D, 4)); g.setIndex(I); g.computeVertexNormals();
   // Los caracoles y las conchas, en la misma malla: de noche se encienden de abajo arriba.
@@ -37,6 +38,10 @@ function acantilado() {
       b *= .84 + .30*r1; b *= .92 + .14*r2;
       // Hojitas dentro de cada capa, y grietas de arriba abajo.
       b *= 1. - .16*smoothstep(.10, .0, abs(fract(h*.92 + r1*.35) - .5)); float g1 = ruido(vec2(l*.27 + r2*.10, h*.05 + 7.)); b *= 1. - .34*smoothstep(.022, .004, abs(g1 - .5));
+      // Cada capa dura se parte en bloques, los suyos; el canto de arriba, gastado y más claro; la blanda, en sombra bajo la dura.
+      { float n = floor(vDato.w), t = fract(vDato.w), dura = 1. - mod(n, 2.), k = l*(.13 + .10*ruido(vec2(n*3.7, 1.))) + n*.39 + .25*r2*ruido(vec2(h*.8, n)); float j = abs(fract(k) - .5);
+        b *= 1. - dura*.42*smoothstep(.030, .006, j)*smoothstep(.35, .55, ruido(vec2(floor(k)*5.1, n*2.3)) + .15); b *= 1. + dura*.16*(ruido(vec2(floor(k + .5)*3.3, n*7.1)) - .5);
+        b *= 1. + dura*(.13*smoothstep(.72, .96, t) - .16*smoothstep(.22, .02, t)); b *= 1. - (1. - dura)*.26*smoothstep(.35, 1., t); }
       // El pasto chorrea desde el filo; abajo, la marca de la marea.
       b = mix(b, pasto, smoothstep(.0, .5, .5 + 1.5*ruido(vec2(l*1.3, 2.)) + .8*(r2 - .5) - vDato.y)); b = mix(b, mix(vec3(.10,.16,.07), vec3(.20,.27,.10), r2), smoothstep(3.4, 1.9, P.y + (r1 - .5)*1.6)*.85);
     } else if (vDato.x < 1.5) b = pasto; else b *= .88 + .2*r2;
@@ -123,7 +128,7 @@ function losasA(m, tr) {
     m.hueso = 0;
   }
   const k = Math.round(L / 2.8);
-  for (const l of [-1.18, 1.18]) { let P = []; const echa = () => { if (P.length > 2) m.tubo(P, 0.06, '#ecd9a8', { n: 5, tramos: P.length * 4 }); P = []; }; for (let i = 0; i <= k; i++) { const p = enTramo(tr, i / k, l, 0); if (p[0] > 50.4 || p[0] < 32) { echa(); continue; } m.cil(0.13, 0.16, 1.3, CAL[0], { x: p[0], y: p[1] + 0.7, z: p[2], n: 8 }); P.push([p[0], p[1] + 1.2, p[2]]); if (i < k) { const h = enTramo(tr, (i + 0.5) / k, l, 0.92); P.push(h); } } echa(); }
+  for (const l of [-1.18, 1.18]) { let P = []; const echa = () => { if (P.length > 2) m.tubo(P, 0.06, '#ecd9a8', { n: 5, tramos: P.length * 4 }); P = []; }; for (let i = 0; i <= k; i++) { const p = enTramo(tr, i / k, l, 0); if (p[0] > 50.4 || p[0] < 30) { echa(); continue; } m.cil(0.13, 0.16, 1.3, CAL[0], { x: p[0], y: p[1] + 0.7, z: p[2], n: 8 }); P.push([p[0], p[1] + 1.2, p[2]]); if (i < k) { const h = enTramo(tr, (i + 0.5) / k, l, 0.92); P.push(h); } } echa(); }
 }
 /** Un caracol de piedra, de los que quedaron en las capas. */
 function caracol(m, x, y, z, R, ry, giro, tono = ['#b97348', '#f0cd9c']) {
@@ -139,7 +144,7 @@ function abanico(m, x, y, z, s, ry, giro) { m.en({ x, y, z, ry, rz: giro }, () =
 const caraDe = (x, y) => (x > 50 ? deAguja(x, y) + capa(x, y)[1] + surco(x, y) * 0.55 : cara(x, y));
 const vuelto = (x, y = 20) => { const f = x > 50 ? deAguja : labio; return -Math.atan((f(x + 1.4, y) - f(x - 1.4, y)) / 2.8); };
 const pega = (x, y, q = 0.1, R = 0) => { const p = Math.tan(vuelto(x, y)); let z = caraDe(x, y); if (R) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]) z = Math.max(z, caraDe(x + a * R * 0.7, y + b * R * 0.7) + p * a * R * 0.7); return [x, y, z + q]; };
-const CARACOLES = [[29.6, 20.6, 3.7, 0.4], [15.4, 21.4, 2.6, 2.2], [31.6, 35.6, 2, 3.6], [20.4, 14.2, 1.9, 1.2], [59.4, 34.6, 2.9, 5], [56.6, 21.6, 2, 0.6], [61.6, 10.6, 2.3, 2.8], [33.6, 9.4, 1.7, 4]], ABANICOS = [[24.6, 16.6, 1.7, 0.4], [34.4, 27.6, 1.4, -0.5], [12.4, 17.4, 1.3, 0.2], [62, 27.4, 1.5, -0.3], [55.4, 40.6, 1.3, 0.5], [46.2, 38.4, 1.5, 0.1]];
+const CARACOLES = [[27.2, 17.6, 3.3, 0.4], [14.6, 21.4, 2.4, 2.2], [31.4, 36, 2, 3.6], [19.4, 14.2, 1.8, 1.2], [59.4, 34.6, 2.9, 5], [58.4, 23.2, 1.9, 0.6], [61.2, 10.6, 2.2, 2.8], [28.6, 7, 1.6, 4]], ABANICOS = [[23.4, 12.4, 1.6, 0.4], [32, 28.4, 1.4, -0.5], [12.4, 17.4, 1.3, 0.2], [62, 27.4, 1.5, -0.3], [55.4, 40.6, 1.3, 0.5], [46.2, 38.4, 1.5, 0.1]];
 function mataF(m, x, y, z, s, az, flor) { for (let i = 0; i < 3; i++) { const a = az() * ARO, r = s * 0.5 * az(); m.esfera(s * (0.42 + az() * 0.25), ['#2f7a3c', '#6fb54a'], { x: x + Math.cos(a) * r, y: y + s * 0.18, z: z + Math.sin(a) * r, sy: 0.7, n: 8 }); } if (flor) for (let i = 0; i < 7; i++) { const a = az() * ARO, r = s * 0.75 * az(); m.esfera(s * 0.17, flor[i % 2], { x: x + Math.cos(a) * r, y: y + s * (0.5 + az() * 0.2), z: z + Math.sin(a) * r, n: 6 }); } }
 const BUGAN = ['#f0568f', '#ff8fb8'], AMARI = ['#ffd35a', '#fff1b0'];
 /** La llegada: la casita blanca, de cúpula azul, con su buganvilia. */
@@ -163,7 +168,7 @@ function propio(m, v, ha) {
   // El balcón de los tres: una laja grande que sale de la pared, con la escala que baja del prado.
   const o = rellanos.osos; for (const [y, r0, r1, h, c] of [[-0.75, 5.9, 5.6, 1.3, DURAS[0]], [-2, 4.9, 4.2, 1.2, BLANDAS[0]], [-3.4, 4.2, 2.6, 1.7, DURAS[3]], [-5, 2.5, 1.1, 1.7, BLANDAS[2]]]) m.pon(tallada(new T.CylinderGeometry(r0, r1, h, 17, 1)), c, { x: o.x, y: o.y + y, z: o.z - 0.6, sz: 0.84, ry: y });
   m.pon(new T.CylinderGeometry(5.5, 5.8, 0.34, 30), [PASTO[0], '#7fc053'], { x: o.x, y: o.y - 0.06, z: o.z - 0.6, sz: 0.84 });
-  { const x = 30, y1 = prado(x, labio(x)) + 0.6, z1 = cara(x, y1) + 0.9, A = [x - 0.6, o.y + 0.1, o.z - 3.4], B = [x, y1, z1]; for (const d of [-0.5, 0.5]) m.tubo([[A[0] + d - 1, A[1], A[2]], [mezcla(A[0], B[0], 0.5) + d - 0.4, mezcla(A[1], B[1], 0.5), mezcla(A[2], B[2], 0.5) + 0.3], [B[0] + d, B[1], B[2]]], 0.08, '#ecd9a8', { n: 6, tramos: 10 }); const n = 17; for (let i = 1; i < n; i++) { const t = i / n; m.cil(0.08, 0.08, 1.1, MADR[i % 4], { x: mezcla(A[0] - 1, B[0], t) + 0.1 * Math.sin(t * Math.PI), y: mezcla(A[1], B[1], t), z: mezcla(A[2], B[2], t) + 0.3 * Math.sin(t * Math.PI), rz: Math.PI / 2, n: 6 }); } }
+  { const x = 28.2, y1 = prado(x, labio(x)) + 0.6, z1 = cara(x, y1) + 0.9, A = [x - 0.6, o.y + 0.1, o.z - 3.4], B = [x, y1, z1]; for (const d of [-0.5, 0.5]) m.tubo([[A[0] + d - 1, A[1], A[2]], [mezcla(A[0], B[0], 0.5) + d - 0.4, mezcla(A[1], B[1], 0.5), mezcla(A[2], B[2], 0.5) + 0.3], [B[0] + d, B[1], B[2]]], 0.08, '#ecd9a8', { n: 6, tramos: 10 }); const n = 17; for (let i = 1; i < n; i++) { const t = i / n; m.cil(0.08, 0.08, 1.1, MADR[i % 4], { x: mezcla(A[0] - 1, B[0], t) + 0.1 * Math.sin(t * Math.PI), y: mezcla(A[1], B[1], t), z: mezcla(A[2], B[2], t) + 0.3 * Math.sin(t * Math.PI), rz: Math.PI / 2, n: 6 }); } }
   // Matas y flores en los filos.
   for (const [i, x] of [6, 9.4, 13, 16.6, 19, 27.4, 32.4, 35, 39.4, 47.4].entries()) { const y = techo(x, labio(x) - 0.8) + 0.2; mataF(m, x, y, cara(x, y) - 0.3, 1.1 + az() * 0.5, az, i % 2 ? BUGAN : AMARI); }
   for (const [x, z, f] of [[62.6, 2.6, BUGAN], [56, 3.4, AMARI], [63, -1.4, AMARI]]) mataF(m, x, 57.4, z, 1, az, f);
