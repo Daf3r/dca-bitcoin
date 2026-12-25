@@ -5,7 +5,7 @@ const PASCUA = (a) => { const b = a % 19, c = Math.floor(a / 100), d = a % 100, 
 export const fiestaDeIslas = (dia) => {
   const f = dia.hoy ?? '', md = f.slice(5), dias = f ? Math.round((Date.UTC(+f.slice(0, 4), +f.slice(5, 7) - 1, +f.slice(8)) - PASCUA(+f.slice(0, 4))) / 864e5) : 99;
   const de = dia.navidad ? 'navidad' : dias === 0 ? 'pascua' : dias >= -7 && dias < 0 ? 'santa' : md >= '08-01' && md <= '08-06' ? 'agosto' : md >= '09-07' && md <= '09-15' ? 'patria' : md === '11-01' || md === '11-02' ? 'difuntos' : '';
-  return { de, meta: Boolean(dia.meta), calla: dias === -3 || dias === -2 };
+  return { de, meta: Boolean(dia.meta), calla: dias === -3 || dias === -2, nuevo: md === '01-01' || (md === '12-31' && `${dia.turno}`.startsWith('f31')) ? md : '' };
 };
 // ── El juego de velas de cada fiesta ──
 // Cada franja lleva su seña en las piezas (cielo-a-piezas.js y cielo-a-puerto.js: `sena`); aquí se dice de qué color queda. De abajo arriba.
@@ -23,6 +23,13 @@ const JUEGOS = {
   meta: [[NAR, NAR, X, X, X, NAR, NAR], [OROV, OROV, X, NAR, NAR, X, OROV], [X, X, NAR, X, X, X, X], [NAR, X, OROV, X, NAR, OROV], [NAR, OROV, '#fff0cf', OROV]],
 };
 const tablaDe = (de) => { const j = JUEGOS[de]; if (!j) return {}; const M = {}; for (const [k, l] of [MAYOR, FOQUE, TRINQUETE].entries()) l.forEach((c, i) => { M[sena(c, i + 1)] = j[k][i]; }); GLOBO.forEach((c, i) => { M[sena(c, 21 + i)] = j[3][i]; }); [['#e2735a', '#f59a86'], ['#f7c65b'], ['#3fa9a5'], ['#a88be0']].forEach((l, i) => l.forEach((c) => { M[c] = j[4][i]; })); return M; };
+/** La noche del 31, las velas pasan a dorado y blanco con las doce campanadas: cada franja, con la suya, de abajo arriba y de popa a proa. [color, en qué campanada] */
+const NUEVO = (() => { const M = {}, J = [[MAYOR, [OROV, X, OROV, X, OROV, X, OROV], 1], [TRINQUETE, [X, X, OROV, X, X, X, X], 3], [FOQUE, [OROV, OROV, X, OROV, OROV, OROV, X], 6]]; for (const [l, j, c0] of J) l.forEach((c, i) => { M[sena(c, i + 1)] = [j[i], c0 + i]; }); GLOBO.forEach((c, i) => { M[sena(c, 21 + i)] = [i % 2 ? X : OROV, 2 + i * 2]; }); [['#e2735a', '#f59a86'], ['#f7c65b'], ['#3fa9a5'], ['#a88be0']].forEach((l, i) => l.forEach((c) => { M[c] = [i % 2 ? X : OROV, 12]; })); return M; })();
+/** Lo que será cada franja y cuándo: `tras`, que el material mezcla según `uDoce`, las campanadas que van. */
+function apunta(o) {
+  if (!o || o.geometry.attributes.tras) return; const g = o.geometry, de = (o.userData.deSiempre ??= g.attributes.color.array.slice()), c = new T.Color(), k = (r, q, b) => `${r.toFixed(4)} ${q.toFixed(4)} ${b.toFixed(4)}`, n = de.length / 3, a = new Float32Array(n * 4), L = new Map(Object.entries(NUEVO).map(([h, [q, cuando]]) => { c.set(h); const s = k(c.r, c.g, c.b); c.set(q); return [s, [c.r, c.g, c.b, cuando]]; }));
+  for (let i = 0; i < n; i++) { const q = L.get(k(de[i * 3], de[i * 3 + 1], de[i * 3 + 2])); if (q) a.set(q, i * 4); } g.setAttribute('tras', new T.BufferAttribute(a, 4));
+}
 /** Cambia de tela sin rehacer la pieza: cada color, por el suyo. */
 function tine(o, M) {
   if (!o) return; const a = o.geometry.attributes.color, de = (o.userData.deSiempre ??= a.array.slice()), c = new T.Color(), k = (r, g, b) => `${r.toFixed(4)} ${g.toFixed(4)} ${b.toFixed(4)}`, L = new Map(Object.entries(M).map(([h, q]) => { c.set(h); const n = k(c.r, c.g, c.b); c.set(q); return [n, [c.r, c.g, c.b]]; }));
@@ -109,7 +116,7 @@ const ARMA = {
   navidad(m, lu, x) {
     const C = COLORES, G = ['#ffe2a0', '#fff4d6', '#ffd06a']; CABOS.forEach((c, i) => hilera(m, c, 0.98, luz(lu, i ? C : G, 0.19, 7))); TIERRA.forEach((c) => hilera(m, c, 1.5, luz(lu, G, 0.17), false)); barandas(0.95).forEach(([a, b, c], i) => lu.push([a, b - 0.12, c, 0.15, C[i % 5], 6.5]));
     panos(m, [[ROJOV, OROV, X], [PINO_, X, OROV]]); enCasas(m, () => { coronon(m, 0, 3.3, 2.06, 0, 0.62, [ROJOV, OROV], ROJOV); });
-    porElCamino(8.6, true, (a, b, c, i) => { m.cil(0.08, 0.11, 3.1, '#8a5634', { x: a, y: b + 1.5, z: c, n: 6 }); con(m, 3, () => estrella(m, 0.92, 0.42, 0.3, { x: a, y: b + 3.7, z: c, rz: (i % 2 ? 1 : -1) * 0.12 })); lu.push([a, b + 3.7, c, 0.05, i % 2 ? '#ffb040' : '#ff7a5a', 46]); });
+    porElCamino(8.6, true, (a, b, c, i) => { if (c > 92 && a < -8) return; /* delante del árbol, no */ m.cil(0.08, 0.11, 3.1, '#8a5634', { x: a, y: b + 1.5, z: c, n: 6 }); con(m, 3, () => estrella(m, 0.92, 0.42, 0.3, { x: a, y: b + 3.7, z: c, rz: (i % 2 ? 1 : -1) * 0.12 })); lu.push([a, b + 3.7, c, 0.05, i % 2 ? '#ffb040' : '#ff7a5a', 46]); });
     estrella(x.oro, 1.7, 0.72, 0.46, { x: PUNTA[0], y: PUNTA[1] + 1.2, z: PUNTA[2] + 0.2 }); x.halos.push([PUNTA[0], PUNTA[1] + 1.2, PUNTA[2] + 0.6, 6.5]); x.rayos.push([PUNTA[0], PUNTA[1] + 1.2, PUNTA[2] + 0.9, 6]);
     // El barco: su red de luces, la corona en la proa y los regalos sobre cubierta.
     const b = x.lb; for (let i = 0; i < 9; i++) for (let j = 0; j < 7; j++) { const t = -0.84 + (i + (j % 2) * 0.5) * 0.2, g = -0.75 + j * 0.42; if (Math.abs(t) > 0.92) continue; const [a, c, d] = PIEL(t, g, 0.1); b.push([a * BARCO.s, c * BARCO.s, d * BARCO.s, 0.17, C[(i + j) % 5], 6.5]); }
@@ -155,7 +162,7 @@ const ARMA = {
   },
   // La fiesta de una meta: a toda gala. Velas naranja y oro, cintas en cada palo, luces doradas; el barco pone su cinta larga y el bote sube a verlo todo.
   meta(m, lu, x, { de }) {
-    const G = ['#ffcf6a', '#fff0b8', '#ff8f3a']; if (!de) { CABOS.forEach((c) => hilera(m, c, 0.92, luz(lu, G, 0.2, 7))); TIERRA.forEach((c) => hilera(m, c, 1.4, luz(lu, G), false)); barandas(0.9).forEach(([a, b, c], i) => lu.push([a, b - 0.12, c, 0.16, G[i % 3], 6.5])); porElCamino(6.4, true, (a, b, c, i) => { m.cil(0.07, 0.1, 3.4, '#8a5634', { x: a, y: b + 1.6, z: c, n: 6 }).esfera(0.17, '#ffd873', { x: a, y: b + 3.35, z: c, n: 6 }); con(m, 0, () => cinta(m, a + 0.08, b + 3, c, i % 2 ? [NAR, OROV] : [OROV, X], 2.1, 0.34)); }); }
+    const G = ['#ffcf6a', '#fff0b8', '#ff8f3a']; if (!de) { CABOS.forEach((c) => hilera(m, c, 0.92, luz(lu, G, 0.2, 7))); TIERRA.forEach((c) => hilera(m, c, 1.4, luz(lu, G), false)); barandas(0.9).forEach(([a, b, c], i) => lu.push([a, b - 0.12, c, 0.16, G[i % 3], 6.5])); porElCamino(6.4, true, (a, b, c, i) => { const h = i % 2 ? 2.9 : 2.3; m.cil(0.08, 0.11, h, '#a8703f', { x: a, y: b + h / 2 - 0.1, z: c, n: 6 }); farolito(m, lu, a, b + h + 0.42, c, i % 2 ? '#ffd257' : '#fff0c0', 1, 1.12); for (const l of [-1, 1]) { const p = m.partes.length; con(m, 0, () => m.pon(new T.PlaneGeometry(0.17, 1.25, 1, 4).translate(0, -0.62, 0), l > 0 ? OROV : '#fff0cf', { x: a + l * 0.13, y: b + h - 0.12, z: c + 0.13, rz: l * 0.1 })); const q = m.partes[p].attributes; for (let k = 0; k < q.hueso.count; k++) q.hueso.setX(k, Math.max(0, (b + h - 0.12 - q.position.getY(k)) / 1.25) * 0.6); } }); } // nada naranja ni con forma de bandera: se confundía con las de los campamentos
     panos(m, [[X, NAR, OROV], [OROV, X, NAR]]); cinta(m, MASTIL[0] + 0.4, MASTIL[3] - 1.4, MASTIL[1] + 0.9, [NAR, OROV], 9, 0.5); cinta(m, MOLI[0] - 0.4, MOLI[1] + 0.9, MOLI[2], [OROV, X], 5, 0.42);
     for (const c of [PROAB, POPAB]) hilera(new Modelo(), c, 0.55, (p, q, r, i) => x.lb.push([p * BARCO.s, q * BARCO.s, r * BARCO.s, 0.17, G[i % 3], 6.5]), false); BORDA((p, q) => hilera(new Modelo(), [p, q, 0.34], 0.46, (u, v, w, i) => x.lb.push([u * BARCO.s, v * BARCO.s, w * BARCO.s + 0.05, 0.15, G[i % 3], 6]), false)); enBarco(m, 10, () => { asta(m); cinta(m, -6, 9.6, 0, [NAR, OROV], 5.4, 0.42); cinta(m, 6.45, 0.62, 0.1, [OROV, X], 2.6, 0.3); }); cola(m, [NAR, OROV, X]);
   },
@@ -168,7 +175,7 @@ const manto = (m, fondo, franja) => enBarco(m, 10, () => { const p = [], q = [],
 function canasta(m) { const marca = (f, k) => { const de = m.partes.length; f(); for (let i = de; i < m.partes.length; i++) m.partes[i].userData.k = k; }; enBarco(m, 15, () => { marca(() => { m.torno([[0, -0.9], [0.52, -0.9], [0.66, -0.3], [0.58, -0.3], [0.46, -0.8], [0, -0.8]], (_a, b) => (Math.floor(b * 9) % 2 ? '#c98a5a' : '#e0b07a'), { x: 1.9, y: 1.9, z: 2.9, n: 12 }); for (const l of [-1, 1]) m.tubo([[1.9 + l * 0.6, 1.6, 2.9], [1.9, 2.3, 2.9]], 0.035, '#e9c98b', { n: 4, tramos: 1 }); }, [0, 0, 1]); marca(() => regalo(m, 1.9, 1.12, 2.9, 0.78, 0.82, 0.74, ROJOV, OROV, 0.3), [0, 1, 1]); const p = [], g = new T.CylinderGeometry(0.035, 0.035, 0.5, 4, 1); m.pon(g, '#e9c98b', { x: 1.9, y: 2.53, z: 2.9 }); for (let i = 0; i < g.attributes.position.count; i++) p.push(0, 0, g.attributes.position.getY(i) < 0 ? 1 : 0); m.partes.at(-1).userData.ks = p; }); }
 
 export function fiestasDeLasIslas() {
-  const G = new T.Group(); let puesta = null, conBarco = null, pasea = false, antes = -9;
+  const G = new T.Group(); let puesta = null, conBarco = null, pasea = false, antes = -9, nuevo = '';
   const tela = mate({ side: T.DoubleSide }, {
     cabezaV: 'attribute float hueso; attribute vec3 ks; varying float vH, vEn; uniform float uReloj, uCalla, uPaseo;',
     // hueso: las decenas dicen con quién se mueve (10, el barco del puerto; 20, el bote); lo demás, qué es (hasta 1.5, tela; 3, con luz; 4, rehilete; 5, la canasta; 6, las velas que se encienden por turno).
@@ -194,11 +201,13 @@ export function fiestasDeLasIslas() {
   };
   return Object.assign(G, {
     pon(dia) {
-      const q = fiestaDeIslas(dia), clave = `${q.de}|${q.meta}|${q.calla}`; if (clave === puesta) return; puesta = clave; suelta(); const de = q.de || (q.meta ? 'meta' : '');
+      const q = fiestaDeIslas(dia), clave = `${q.de}|${q.meta}|${q.calla}`; nuevo = q.nuevo; if (nuevo) { apunta(ANCLAS.telas); apunta(LONAS.puerto); } if (clave === puesta) return; puesta = clave; suelta(); const de = q.de || (q.meta ? 'meta' : '');
       U.uCalla.value = q.calla ? 1 : 0; pasea = q.de === 'agosto' || q.meta; U.uGala.value = { patria: 1, navidad: 0.45, meta: 0.6, difuntos: 0.35 }[de] ?? 0;
       const M = tablaDe(de); tine(ANCLAS.telas, M); tine(LONAS.puerto, M); if (q.de) G.add(arma(q.de, q)); if (q.meta) G.add(arma('meta', q));
     },
-    mueve(reloj) {
+    /** `doce`, los segundos desde las doce de la noche del 31, negativos antes. */
+    mueve(reloj, doce) {
+      U.uDoce.value = !nuevo ? 0 : nuevo === '01-01' && !(doce >= 0 && doce < 60) ? 13 : Math.max(0, Math.min(13, doce / 3 + 1)); // una campanada cada tres segundos (fin-de-ano.js: GOLPE)
       // La lluvia: las lonas tardan cinco segundos en tenderse, y otros tantos en guardarse. El agua del casco sale cuando pasa de llovizna.
       const dt = reloj - antes, falta = Math.min(1, U.uLluvia.value / 0.3) - U.uLona.value; antes = reloj; U.uLona.value += dt > 0 && dt < 1 ? Math.max(-dt / 5, Math.min(dt / 5, falta)) : falta; ANCLAS.chorros.visible = U.uLluvia.value > 0.42;
       // El paseo del bote: sube, se queda arriba mirando y baja.

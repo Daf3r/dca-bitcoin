@@ -281,5 +281,311 @@
    "altitud": 0.55,
    "reparto": {}
   }
+ },
+ {
+  "nombre": "9-nuevo",
+  "an": 1920,
+  "al": 1080,
+  "dia": {
+   "navidad": true,
+   "turno": "f31-doce",
+   "regalos": false,
+   "hoy": "2026-12-31",
+   "cohetes": 1,
+   "doce": 45
+  },
+  "foto": {
+   "t": 16,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {}
+  }
+ },
+ {
+  "nombre": "9-nuevo-390",
+  "an": 780,
+  "al": 1688,
+  "dia": {
+   "navidad": true,
+   "turno": "f31-doce",
+   "regalos": false,
+   "hoy": "2026-12-31",
+   "cohetes": 1,
+   "doce": 45
+  },
+  "foto": {
+   "t": 16,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {}
+  }
+ },
+ {
+  "nombre": "9-nuevo-tira-0",
+  "an": 912,
+  "al": 600,
+  "dia": {
+   "navidad": true,
+   "turno": "f31-doce",
+   "regalos": false,
+   "hoy": "2026-12-31",
+   "cohetes": 0,
+   "doce": -8
+  },
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "cerca": true,
+   "p": [
+    0,
+    23.82,
+    220
+   ],
+   "o": [
+    17,
+    29.5,
+    0
+   ],
+   "fov": 15.5
+  }
+ },
+ {
+  "nombre": "9-nuevo-tira-1",
+  "an": 912,
+  "al": 600,
+  "dia": {
+   "navidad": true,
+   "turno": "f31-doce",
+   "regalos": false,
+   "hoy": "2026-12-31",
+   "cohetes": 0,
+   "doce": -3
+  },
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "cerca": true,
+   "p": [
+    0,
+    23.82,
+    220
+   ],
+   "o": [
+    17,
+    29.5,
+    0
+   ],
+   "fov": 15.5
+  }
+ },
+ {
+  "nombre": "9-nuevo-tira-2",
+  "an": 912,
+  "al": 600,
+  "dia": {
+   "navidad": true,
+   "turno": "f31-doce",
+   "regalos": false,
+   "hoy": "2026-12-31",
+   "cohetes": 0,
+   "doce": 3
+  },
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "cerca": true,
+   "p": [
+    0,
+    23.82,
+    220
+   ],
+   "o": [
+    17,
+    29.5,
+    0
+   ],
+   "fov": 15.5
+  }
+ },
+ {
+  "nombre": "9-nuevo-tira-3",
+  "an": 912,
+  "al": 600,
+  "dia": {
+   "navidad": true,
+   "turno": "f31-doce",
+   "regalos": false,
+   "hoy": "2026-12-31",
+   "cohetes": 0,
+   "doce": 9
+  },
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "cerca": true,
+   "p": [
+    0,
+    23.82,
+    220
+   ],
+   "o": [
+    17,
+    29.5,
+    0
+   ],
+   "fov": 15.5
+  }
+ },
+ {
+  "nombre": "9-nuevo-tira-4",
+  "an": 912,
+  "al": 600,
+  "dia": {
+   "navidad": true,
+   "turno": "f31-doce",
+   "regalos": false,
+   "hoy": "2026-12-31",
+   "cohetes": 0,
+   "doce": 15
+  },
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "cerca": true,
+   "p": [
+    0,
+    23.82,
+    220
+   ],
+   "o": [
+    17,
+    29.5,
+    0
+   ],
+   "fov": 15.5
+  }
+ },
+ {
+  "nombre": "9-nuevo-tira-5",
+  "an": 912,
+  "al": 600,
+  "dia": {
+   "navidad": true,
+   "turno": "f31-doce",
+   "regalos": false,
+   "hoy": "2026-12-31",
+   "cohetes": 0,
+   "doce": 21
+  },
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "cerca": true,
+   "p": [
+    0,
+    23.82,
+    220
+   ],
+   "o": [
+    17,
+    29.5,
+    0
+   ],
+   "fov": 15.5
+  }
+ },
+ {
+  "nombre": "9-nuevo-tira-6",
+  "an": 912,
+  "al": 600,
+  "dia": {
+   "navidad": true,
+   "turno": "f31-doce",
+   "regalos": false,
+   "hoy": "2026-12-31",
+   "cohetes": 0,
+   "doce": 28
+  },
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "cerca": true,
+   "p": [
+    0,
+    23.82,
+    220
+   ],
+   "o": [
+    17,
+    29.5,
+    0
+   ],
+   "fov": 15.5
+  }
+ },
+ {
+  "nombre": "9-nuevo-tira-7",
+  "an": 912,
+  "al": 600,
+  "dia": {
+   "navidad": true,
+   "turno": "f31-doce",
+   "regalos": false,
+   "hoy": "2026-12-31",
+   "cohetes": 1,
+   "doce": 37
+  },
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {},
+   "cerca": true,
+   "p": [
+    0,
+    23.82,
+    220
+   ],
+   "o": [
+    17,
+    29.5,
+    0
+   ],
+   "fov": 15.5
+  }
  }
 ]

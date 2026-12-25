@@ -630,7 +630,7 @@ Los tres de la cumbre y «Tú» no se tocaron.
 
 Los otros once escondites no se mueven. **Caminando** (`puerto-gato-tira.webp`): se para en la quilla, da la vuelta, baja la espalda del casco en dos brincos y vuelve por el mismo lado. En la montaña se va por detrás de la casa y de los tres amigos. **El andén de los globos no tiene techo**: el de hoy sí, y por eso el gato se quedaba ahí aunque lloviera; aquí se va, como de los tejados (`ESCONDITES.estacion`, sin `techo`).
 
-**Quien viaja en las canastas** va de pie, asomado y con las dos patitas en el borde, a un lado del cabo para que no le cruce la cara. Los tres del globo rojo, dos adelante y uno atrás saludando (`cielo-a-barquilla.js: posado, pasajeros`). Los gallardetes del amarre apuntan con el viento.
+**Quien viaja en las canastas** va de pie, asomado y con las dos patitas en el borde, a un lado. El cabo guía corre **por debajo** de la canasta, con su roldana, y termina en una argolla en la orilla de cada andén: por arriba le cruzaba la cara a quien viaja. En lo más bajo queda a 2.4 m del suelo. Los tres del globo rojo, dos adelante y uno atrás saludando (`cielo-a-barquilla.js: posado, pasajeros`). Los gallardetes del amarre apuntan con el viento.
 
 **El globo de los paseos** pasaba a un metro del globo del barco. Se le corrieron dos puntos de la vuelta larga hacia el pueblo (`globo.js: LARGA`) y ahora le quedan más de seis. La vuelta corta no se acerca.
 
@@ -649,12 +649,12 @@ Se hacen con `montes/cielo-a-fiestas.js`, que cuelga sus cosas de lo que ya hay 
 
 | Fiesta | Velas | Islas y camino | Qué hace el barco del puerto | Qué se ve en el teléfono, donde el barco no sale |
 |---|---|---|---|---|
-| **Navidad y Fin de Año** (noche) | Verde y crema; foque rojo | Luces en los cabos y las barandas, una estrella en la punta del bauprés, faroles de estrella en el camino, coronas en las casas, paños rojos y verdes en la borda | Lleva una red de luces y la cubierta llena de regalos. **Cada 40 s baja uno en su canasta**, detrás de los techos, y la sube vacía | Velas, luces y la estrella |
+| **Navidad y Fin de Año** (noche) | Verde y crema; foque rojo. **El 31, con cada campanada una franja pasa a dorado y blanco**: a la última, el barco entero estrena velas, y así amanece el 1 de enero | Luces en los cabos y las barandas, una estrella en la punta del bauprés, faroles de estrella en el camino, coronas en las casas, paños rojos y verdes en la borda | Lleva una red de luces y la cubierta llena de regalos. **Cada 40 s baja uno en su canasta**, detrás de los techos, y la sube vacía | Velas, luces y la estrella |
 | **Semana Santa** (día) | Moradas y crema | Jueves y Viernes, alfombra de aserrín desde la plaza hasta el muelle, palmas y lazos. **El molino se para y las cometas bajan.** El Domingo de Pascua, todo blanco con flores | **Se queda casi quieto**, con un manto morado en la borda | Velas y la alfombra entera |
 | **Agosto** (día) | De todos los colores | Banderas de señales de proa a popa, papel picado y rehiletes que giran | Se engalana, con su cinta en lo alto. **El bote de al lado da paseos**: sube cuatro metros y baja, cada 44 s | Velas, y **el bote subiendo** |
 | **14 de septiembre** (noche) | Azul y blanco | Farolitos de papel en barandas y camino, y otros que flotan en la laguna | Su globo **se enciende por dentro**, como el farolito más grande | Velas, camino y los de la laguna |
 | **Difuntos** (noche) | Moradas y naranja | Guirnaldas y coronas de cempasúchil, ayotes en el camino, velas en el muelle | Va cargado de flores y **enciende sus velas una por una**, de popa a proa, cada 48 s | Velas, ayotes y candelas |
-| **La meta** (noche) | Naranja, oro y crema | Luces de oro y cintas en palos y faroles; los cohetes de siempre | Cinta larga y luces; **el bote sube** | Velas, el bote y los farolitos subiendo entre él y la primera isla |
+| **La meta** (noche) | Naranja, oro y crema | Luces de oro, faroles dorados con cintas por el camino y los cohetes de siempre. Nada naranja en palos: se confundía con las banderas de los campamentos | Cinta larga y luces; **el bote sube** | Velas, el bote y los farolitos subiendo entre él y la primera isla |
 
 **Dentro de la app** se miraron Nochebuena, a 1920 y en el teléfono (`islas-fiesta-app*.webp`), y agosto a 1920: el saldo y las tarjetas quedan libres. Las otras cuatro, solo en foto.
 
@@ -668,14 +668,25 @@ Se hacen con `montes/cielo-a-fiestas.js`, que cuelga sus cosas de lo que ya hay 
 
 | | Hoy | Islas |
 |---|---|---|
-| Cena de Navidad, a 1920 | 261 · 3876 | 264 · 3863 |
-| Las doce, con cohetes, a 1920 | 258 · 3832 | 261 · 3819 |
-| Cena, en el teléfono | 240 · 3583 | 242 · 3574 |
-| **Cena, teléfono acostado: la más cargada** | 267 · 3991 | **270 · 3937** |
+| Cena de Navidad, a 1920 | 261 · 3876 | 264 · 3868 |
+| Las doce, con cohetes, a 1920 | 258 · 3832 | 261 · 3824 |
+| Fin de Año, después de las doce, a 1920 | | 266 · 3838 |
+| Cena, en el teléfono | 240 · 3583 | 241 · 3562 |
+| **Cena, teléfono acostado: la más cargada** | 267 · 3991 | **268 · 3912** |
 
-Las otras cinco, a 1920: de 220 a 246; en el teléfono, de 191 a 224. Baja 123 KB más que hoy, unos 11 por las fiestas; conviene pedirlas aparte, como en el reino.
+Las otras cinco, a 1920: de 220 a 246; en el teléfono, de 190 a 223. De lo que baja de más, unos 11 KB son de las fiestas; conviene pedirlas aparte, como en el reino.
 
-**Para el lote que lo construya**: abajo, el regalo desaparece de la canasta sin que nadie lo tome. Desde la portada y el teléfono lo tapan los techos; en la maqueta se vería. Falta un vecino que lo reciba.
+**El árbol de Navidad se ve entero**, con sus regalos, en las dos cámaras. Lo tapaba el árbol redondo de la plaza, que se movió al otro lado de la curva, como en el reino; los pericos van con él.
+
+**Quién tapa a quién**: `node caras.mjs m-puerto --todo cena doce silencio baile farolitos calabiuza meta`, un minuto de cada escena desde las dos cámaras. Los vecinos son los de la app con sus sitios del 645, que ya arreglan la cena. Los gorros nuevos no tapan a nadie. Quedan tres casos, los mismos de la app de hoy:
+
+| Fiesta | Cámara | Quién tapa a quién | Cuánto |
+|---|---|---|---|
+| Farolitos, en fila | 1920 | Uno que pasa por delante a quien vende globos (en las islas, quien hornea; en la app, el cartero) | La cara entera, unos 9 s |
+| La meta | 1920 | Quien toca la guitarra al cartero | 64 %, 6 s |
+| La meta | Teléfono | Quien toca la guitarra a quien enseña | 69 %, 11 s (en la app, 98 %, 49 s) |
+
+**Pendiente de construcción: el regalo.** Abajo desaparece de la canasta sin que nadie lo tome. Va con **un vecino que lo recibe en la mano**. Desde la portada y el teléfono lo tapan los techos; en la maqueta se vería.
 
 **Sin comprobar**: la fluidez con tarjeta gráfica, un iPhone y la tele.
 

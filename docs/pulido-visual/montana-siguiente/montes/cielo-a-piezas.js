@@ -2,7 +2,7 @@
 const { cuerpo, I, H, CUERDAS, CAIDAS, ARROYO, SUELTAS, RACIMOS, MASTIL, PROA, BAUPRES, MOLINO, CASA } = SUYO, NAVE = I[2], EJE = [MOLINO[0], MOLINO[2] + MOLINO[3], MOLINO[1] + 2.15], POPA = { x: -2.1, y: 40.3, z: -9.2 };
 const CREMA = ['#f3e3c3', '#e6d0a6', '#fbf0d8'], SOGA = '#e9c98b', SOGAS = '#c99a55', CORAL = '#e2735a', TURQ = '#3fa9a5', SOL = '#f7c65b', LILA = '#a88be0', ROBLE = '#7a4a32';
 const llega = (y) => alturasDe(y);
-U.uCalla ??= { value: 0 }; U.uGala ??= { value: 0 }; U.uPaseo ??= { value: 0 }; U.uLona ??= { value: 0 }; // las fiestas (cielo-a-fiestas.js): día callado, a toda gala y el bote de paseo; y lo tendidas que están las lonas de la lluvia
+U.uCalla ??= { value: 0 }; U.uGala ??= { value: 0 }; U.uPaseo ??= { value: 0 }; U.uLona ??= { value: 0 }; U.uDoce ??= { value: 0 }; // las fiestas (cielo-a-fiestas.js): día callado, a toda gala y el bote de paseo; y lo tendidas que están las lonas de la lluvia
 /** Cada franja de vela lleva su seña, un azul que no se nota: así una fiesta le cambia la tela sin rehacerla. */
 const senas = (l) => l.map((c, i) => `#${(parseInt(c.slice(1), 16) + i + 1).toString(16).padStart(6, '0')}`);
 /** Un árbol de copa en nube: tronco y tres bolas. */
@@ -79,8 +79,8 @@ function telas() {
   // Las lonas de la lluvia: una sobre cada quien. De seco no están; con la primera lluvia suben los palos y se corre la tela.
   for (const [x, y, z, w, d, h, cae, c] of LONITAS()) { junto((m) => lonita(m, x, y, z, w, d, h, cae, c), (_x, a, b) => [3, a - y - h, b - z + d / 2, 0]); junto((m) => palosDeLona(m, x, y, z, w, d, h, cae), (_x, a) => [4, a - y + 0.5, 0, 0]); }
   const [hx, hy] = EJE, o = mallaCon({ P: [], N: [], I: [] }, () => [0, 0, 0, 0], mate({ side: T.DoubleSide }, {
-    cabezaV: 'attribute vec4 dato; varying float vTela, vPie; uniform float uReloj, uCalla, uLona;', cabeza: 'varying float vTela, vPie; uniform float uGala, uCalla, uReloj;',
-    vertice: `vTela = 1.; vPie = dato.x < .5 ? clamp(dato.w, 0., 1.) : .2; if (dato.x < -.5) { float g = smoothstep(0., .5, uLona); transformed += normal*sin(uReloj*1.7 + dato.z + position.x*.55)*.14*(1. - g)*(1. - .7*uCalla); transformed.y += dato.y*g; }
+    cabezaV: `attribute vec4 dato; varying float vTela, vPie; uniform float uReloj, uCalla, uLona;${TRAS.v}`, color: TRAS.c, cabeza: 'varying vec4 vTras; varying float vTela, vPie; uniform float uGala, uCalla, uReloj;',
+    vertice: `${TRAS.p} vTela = 1.; vPie = dato.x < .5 ? clamp(dato.w, 0., 1.) : .2; if (dato.x < -.5) { float g = smoothstep(0., .5, uLona); transformed += normal*sin(uReloj*1.7 + dato.z + position.x*.55)*.14*(1. - g)*(1. - .7*uCalla); transformed.y += dato.y*g; }
       else if (dato.x < .5) { float w = sin(uReloj*1.7 + dato.z + position.x*.55 + position.y*.4)*.6 + sin(uReloj*2.9 + dato.z*2. + position.y*.9)*.4; transformed += normal*w*dato.y*(1. - .7*uCalla); }
       else if (dato.x < 1.5) { float g = -uReloj*.42*(1. - uCalla); vec2 e = position.xy - vec2(${hx.toFixed(2)}, ${hy.toFixed(2)}); transformed.xy = vec2(${hx.toFixed(2)}, ${hy.toFixed(2)}) + vec2(e.x*cos(g) - e.y*sin(g), e.x*sin(g) + e.y*cos(g)); }
       else if (dato.x > 2.5) ${DE_LLUVIA}
@@ -95,6 +95,8 @@ function telas() {
 /** De dónde se cuelgan las fiestas. */
 export const ANCLAS = { tramosDe, enTramo, largoDe, telas: null, chorros: null, EJE, POPA, get frente() { return frente; }, get sobreNave() { return sobreNave; }, get CASERIO() { return CASERIO; } };
 /** Con lluvia: primero suben los palos y después se corre la lona, desde su verga de atrás. */
+/** Año Nuevo (cielo-a-fiestas.js: NUEVO): el color que toma cada franja y en qué campanada. Los demás días `uDoce` es 0. */
+export const TRAS = { v: ' attribute vec4 tras; varying vec4 vTras; uniform float uDoce;', p: 'vTras = vec4(tras.rgb, tras.a > .5 ? smoothstep(tras.a, tras.a + .32, uDoce) : 0.);', c: 'diffuseColor.rgb = mix(diffuseColor.rgb, vTras.rgb, vTras.a);' };
 export const DE_LLUVIA = '{ float r = dato.x < 3.5 ? smoothstep(.42, 1., uLona) : smoothstep(0., .46, uLona); transformed.y -= dato.y*(1. - r); transformed.z -= dato.z*(1. - r); if (dato.x < 3.5) transformed.y += .05*r*sin(uReloj*2.1 + position.x*1.4 + position.z); transformed.y -= step(r, .002)*300.; }';
 /** Una lona de franjas que baja hacia quien mira, con su orilla en ondas. (x, y, z), el piso debajo; `h`, la verga de atrás; `cae`, cuánto más baja va la de delante. */
 export function lonita(m, x, y, z, w, d, h, cae, c, b = '#fff1da') {
