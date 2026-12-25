@@ -50,7 +50,7 @@ function casa(m, v, o) {
     for (let i = 0; i < 5; i++) m.caja(w + 0.03, 0.035, d + 0.03, junta, { y: 0.78 + i * 0.42 }); for (const a of [-1, 1]) for (const b of [-1, 1]) m.caja(0.28, h - 0.3, 0.28, LONA, { x: a * (w / 2 - 0.08), y: h / 2 - 0.15, z: b * (Z - 0.08) });
     const B = Z + 0.48, H = que === 'casco' ? alto * 1.32 + 0.4 : alto * 1.24 + 0.4, e = (-alto * 0.42) / Z, L = w / 2 + 0.8;
     for (const s of [-1, 1]) {
-      const t = (s * proa * (w / 2)) / L, pared = que === 'casco' ? Array.from({ length: 11 }, (_, i) => { const q = -Z + (i / 10) * d; return [q, Math.max(0, e + perfilDe(Math.min(1, Math.abs(q) / manga(t, B + 0.06, LLENO(w, L)))) * puntal(t, H) - 0.12)]; }) : [[0, alto * 1.24 - 0.2]];
+      const t = (s * proa * (w / 2)) / L, pared = que === 'casco' ? Array.from({ length: 11 }, (_, i) => { const q = -Z + (i / 10) * d; return [q, Math.max(0, e + perfilDe(Math.min(1, (Math.abs(q) * 1.09) / manga(t, B + 0.06, LLENO(w, L)))) * puntal(t, H) - 0.24)]; }) : [[0, alto * 1.24 - 0.2]];
       m.placa(new T.Shape([[-Z, 0], ...pared, [Z, 0]].map((q) => new T.Vector2(...q))), 0.03, lado, { x: s * (w / 2 - 0.02) - 0.015, y: h - 0.02, ry: Math.PI / 2, bisel: 0 });
       ojoDeBuey(m, v, s * (w / 2 + 0.02), 1.62, 0, 0.46, (s * Math.PI) / 2); ojoDeBuey(m, v, s * (w / 2 + 0.02), h + 0.72, 0, 0.32, (s * Math.PI) / 2);
     }
@@ -85,12 +85,12 @@ function palo(m, x, z, alto, { cofa = 0.72, verga = 0, tono = LONA, ry = 0, oben
   return [x, y + alto, z];
 }
 const noray = (m, x, z, s = 1) => { m.torno([[0.4, -0.1], [0.3, 0.06], [0.21, 0.2], [0.19, 0.46], [0.36, 0.54], [0.37, 0.64], [0.24, 0.76], [0, 0.79]], TURQO, { x, y: PISO, z, s, n: 12 }); for (const k of [0.24, 0.37]) m.pon(new T.TorusGeometry(0.25 * s, 0.075 * s, 5, 12).rotateX(Math.PI / 2 + (k > 0.3 ? 0.12 : -0.1)), SOGA, { x, y: PISO + k * s, z }); };
-/** Lo que está por subir a bordo: dos cajas de tablas, un barril y un rollo de cabo. */
+/** Lo que está por subir a bordo: dos cajas de tablas y un barril al otro lado de la maceta, donde nadie se para (una caja de metro y medio le tapa los pies a quien esté hasta siete metros detrás), y un rollo de cabo. */
 function carga(m, x, z) {
   const caja = (s, o, c) => m.en(o, () => { m.bloque(s, s * 0.86, s, c, { y: s * 0.43, r: 0.03 }); for (const k of [0.09, 0.77]) m.bloque(s + 0.05, s * 0.12, s + 0.05, TABLAO, { y: s * k, r: 0.02 }); for (const a of [-1, 1]) for (const b of [-1, 1]) m.caja(s * 0.12, s * 0.8, s * 0.12, TABLAO, { x: a * s * 0.47, y: s * 0.43, z: b * s * 0.47 }); });
   caja(1.15, { x, y: PISO, z, ry: 0.2 }, TABLA); caja(0.78, { x: x + 0.06, y: PISO + 0.99, z: z - 0.05, ry: -0.25 }, '#d8a878');
   m.en({ x: x + 1.12, y: PISO, z: z - 0.34 }, () => { m.torno([[0, 0], [0.4, 0], [0.5, 0.36], [0.53, 0.62], [0.5, 0.88], [0.4, 1.22], [0.34, 1.22], [0.34, 1.17], [0, 1.17]], (px, py, pz) => (Math.floor(Math.atan2(pz, px) * 2.6 + 20) % 2 ? TABLA : '#b9774a'), { n: 16 }); for (const [y, r] of [[0.24, 0.475], [0.98, 0.475]]) m.torno([[r - 0.03, -0.05], [r + 0.035, -0.05], [r + 0.035, 0.05], [r - 0.03, 0.05]], TURQO, { y, n: 16 }); });
-  for (let i = 0; i < 4; i++) m.pon(new T.TorusGeometry(0.44 - (i % 2) * 0.05, 0.085, 6, 20).rotateX(Math.PI / 2), i % 2 ? '#d9b27a' : SOGA, { x: x - 2.5, y: PISO + 0.08 + i * 0.13, z: z + 0.5 });
+  for (let i = 0; i < 4; i++) m.pon(new T.TorusGeometry(0.44 - (i % 2) * 0.05, 0.085, 6, 20).rotateX(Math.PI / 2), i % 2 ? '#d9b27a' : SOGA, { x: -25.4, y: PISO + 0.08 + i * 0.13, z: 108.4 });
 }
 const PORTALES = [];
 /** La torre de amarre, al lado del andén: se sube por dentro y arriba espera el barco. */
@@ -158,7 +158,7 @@ function puertoQuieto(m, v, hal) {
   // El borde de la cubierta: los norays, con un cabo que cuelga de uno a otro. Donde se echa el perro queda el paso abierto.
   const N = [[-24, 109.9], [-27.8, 111.3], [-31.7, 112.7], [-36, 113.35], [-40.3, 113.9], [-44.7, 114.4], [-49.2, 114.65]]; for (const [x, z] of N) noray(m, x, z, 1.55);
   for (let i = 1; i < N.length; i++) { if (i === 2) continue; const [a, b] = [N[i - 1], N[i]]; m.tubo(Array.from({ length: 11 }, (_, k) => { const t = k / 10; return [mezcla(a[0], b[0], t), PISO + 0.62 - 0.42 * 4 * t * (1 - t), mezcla(a[1], b[1], t) + 0.05]; }), 0.085, SOGA, { n: 6, tramos: 18 }); }
-  carga(m, -22.9, 107.9);
+  carga(m, -18.9, 108.3);
   // La luz de cada puerta de atrás, debajo del alero.
   for (const [x, y, z, ry] of PORTALES) { hal.push([x, y, z + 0.35, 3.4]); for (const s of [-1.6, 1.6]) hal.push([x + s * Math.cos(ry), y - 0.45, z + 0.3 - s * Math.sin(ry), 1.7]); }
 }

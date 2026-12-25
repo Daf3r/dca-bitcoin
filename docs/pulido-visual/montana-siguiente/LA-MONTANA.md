@@ -589,7 +589,7 @@ Se construye con `m-puerto`, que es `m-cielo-a` más `montes/cielo-a-puerto.js` 
 | Techos de teja | Siete cascos de tablas, con proa, timón y su franja clara, y seis lonas a rayas. Dos casas vecinas nunca llevan lo mismo |
 | Ventanas y chimeneas | Ojos de buey de latón y mangas de aire. De noche se encienden también los de la fila de atrás, y cada puerta de esa fila lleva su farol |
 | Iglesia y kiosco | La cúpula es de gajos, como un globo; la nave, un casco. El kiosco lleva medio globo inflado encima |
-| Plaza de adoquín y faroles de hierro | Cubierta de tablas y faroles de barco. En el borde, siete norays unidos por un cabo que cuelga; donde se echa el perro queda el paso abierto. En la esquina de la derecha, dos cajas, un barril y un rollo de cuerda |
+| Plaza de adoquín y faroles de hierro | Cubierta de tablas y faroles de barco. En el borde, siete norays unidos por un cabo que cuelga; donde se echa el perro queda el paso abierto. Al otro lado de la maceta, dos cajas y un barril; junto al último noray, un rollo de cuerda. **Una caja de metro y medio tapa los pies de quien esté hasta siete metros detrás**: por eso van donde nadie se para |
 | Estación | Toldo a rayas. Junto a la grada, una torre de amarre y **el barco del puerto**, que cuelga de un globo largo. Quien llega en tren sube ahí |
 | Detrás de las casas | Dos palos con cofa y gallardete, uno con la manga de viento, y un bote que flota amarrado a uno de ellos |
 | La loma del río | Dos velas puestas a secar |
@@ -599,7 +599,7 @@ Se construye con `m-puerto`, que es `m-cielo-a` más `montes/cielo-a-puerto.js` 
 
 **El viento va hacia la derecha** en todo el mapa: banderas, gallardetes, manga, bufandas y las dos cometas con su cola.
 
-**La ropa** (`puerto-ropa.webp`, los trece por seis lados). Son los mismos vecinos, vestidos para el aire: lona, lana, cuero y borrega, en coral, turquesa, amarillo y azul. Un solo sombrero por oso, y nadie lleva capa.
+**La ropa** (`puerto-ropa.webp`, los trece por seis lados). Son los mismos vecinos, vestidos para el aire: lona, lana, cuero y borrega, en coral, turquesa, amarillo y azul. Un solo sombrero por oso, nadie lleva capa, y **ninguna borla es blanca**: entre las orejas parecía una tercera.
 
 | Quién | Qué lleva |
 |---|---|
@@ -619,13 +619,26 @@ Los tres de la cumbre y «Tú» no se tocaron.
 
 **La tarjeta del saldo**, medida dentro de la app a las 10: el globo del barco le deja 102 px a 1920 × 1080, 36 a 1920 × 940 y 38 a 1440 × 900. **En ventanas más bajas lo tapa** (visto a 1440 × 780, 1536 × 730 y 1366 × 768): la tarjeta llega entonces hasta el viaducto, y hoy ya tapa ahí el faro.
 
-**Ya pasa hoy en la app, no es del boceto**: en el teléfono, junto a la fuente, la abuela y los dos oseznos quedan en columna y se tapan, y el músico tiene un farol delante. Los sitios son los de la app. Se apunta para un lote.
+**El gato y los pájaros** (`puerto-gato.webp`; se mide con `node posa.mjs hoy m-puerto`). Los techos son de 0,3 a 1,4 m más altos que los de teja, y todo lo que se posaba en ellos quedaba hundido.
+
+| Quién | Dónde, aquí | Archivo |
+|---|---|---|
+| Zanates, pericos y tecolote | En la quilla de la panadería y en el palo de la lona de al lado, a la derecha de la manga de aire. Suben y bajan por encima del casco, no a través | `rutas.js`: `CUMBRERA`, los `techo` y sus vuelos |
+| El gato, en los dos tejados | Sentado en la quilla | `app/static/gato.js` y los brincos de `escondite.js` |
+| «En la puerta de la cabaña» | Junto a la puerta de la casa de las amarras, en la primera isla. **Cambia de nombre** | igual |
+| «En la estación del teleférico» | En el andén de los globos, en el islote. **Cambia de nombre** | igual |
+
+Los otros once escondites no se mueven. En la sala, el gato llega y se va por atrás de la casa y de los tres amigos; aquí se miró sentado, no caminando.
+
+**El globo de los paseos** pasaba a un metro del globo del barco. Se le corrieron dos puntos de la vuelta larga hacia el pueblo (`globo.js: LARGA`) y ahora le quedan más de seis. La vuelta corta no se acerca.
+
+**Ya pasa hoy en la app, no es del boceto**: en el teléfono, junto a la fuente, la abuela y los dos oseznos quedan en columna y se tapan, y el músico tiene un farol delante. Los sitios son los de la app. Lo corrige el lote 20 para los dos valles; al construir el puerto se traen esos sitios.
 
 **Para el lote que lo construya**: el paseo en globo necesita **su propia canasta por dentro**. Hoy, quien se sube ve la cabina del teleférico (`en-cabina.js` y `ultimo-viaje.js`).
 
-**Lo que falta**: dónde se posan el gato y los pájaros (sus sitios se midieron con la teja), las casas de los vecinos que llegan con las etapas, las seis fiestas, la lluvia y las paradas de la orilla.
+**Lo que falta**: las casas de los vecinos que llegan con las etapas, las seis fiestas, la lluvia y las paradas de la orilla.
 
-**Sin comprobar**: la fluidez con tarjeta gráfica, un iPhone y la tele, y si el globo de los paseos cruza cerca del barco.
+**Sin comprobar**: la fluidez con tarjeta gráfica, un iPhone y la tele.
 
 ### La A, tercera vuelta: seis correcciones
 La forma quedó cerrada. Fotos: `pagina/img/i-a3*.webp`. Lo que cuenta la segunda vuelta sigue valiendo, salvo esto:

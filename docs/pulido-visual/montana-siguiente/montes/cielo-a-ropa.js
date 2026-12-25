@@ -22,12 +22,12 @@ function gorroDeAire(m, tela_, borra, aro = KS, correa_ = KUO) {
   });
 }
 /** El gorro de lana con orejeras, trenzas y borla: el de quien todavía no vuela. */
-function gorroDeLana(m, a, b) {
+function gorroDeLana(m, a, b, borla = KS) {
   m.hueso = CABEZA;
-  m.en({ y: 81.5, z: -1.2, rx: -0.12 }, () => m.torno([[26, -2.4], [29.8, -1.4], [30.4, 1.6], [30, 6.4], [28.6, 11.4], [25.6, 16.2], [20.6, 20.4], [13.6, 23.4], [6.6, 24.8], [0, 25.2]], a, { sz: 0.93, n: 38 }).torno([[30.2, 7], [30.9, 8], [30, 11], [28.6, 11.6]], b, { sz: 0.93, n: 38 }).torno([[25.8, 16.4], [25.4, 17.6], [21.6, 20.8], [20, 20.8]], b, { sz: 0.93, n: 34 }).torno([[28.8, -3], [31.6, -2], [31.9, 2.4], [30, 3.6]], b, { sz: 0.93, n: 38 }).esfera(5.4, b, { y: 28.4, n: 14 }).esfera(1, a, { x: 2.4, y: 31, z: 2.2, sx: 2.2, sy: 1.8, sz: 2.2, n: 9 }));
+  m.en({ y: 81.5, z: -1.2, rx: -0.12 }, () => m.torno([[26, -2.4], [29.8, -1.4], [30.4, 1.6], [30, 6.4], [28.6, 11.4], [25.6, 16.2], [20.6, 20.4], [13.6, 23.4], [6.6, 24.8], [0, 25.2]], a, { sz: 0.93, n: 38 }).torno([[30.2, 7], [30.9, 8], [30, 11], [28.6, 11.6]], b, { sz: 0.93, n: 38 }).torno([[25.8, 16.4], [25.4, 17.6], [21.6, 20.8], [20, 20.8]], b, { sz: 0.93, n: 34 }).torno([[28.8, -3], [31.6, -2], [31.9, 2.4], [30, 3.6]], b, { sz: 0.93, n: 38 }).esfera(5.4, borla, { y: 28.4, n: 14 }).esfera(1, a, { x: 2.4, y: 31, z: 2.2, sx: 2.2, sy: 1.8, sz: 2.2, n: 9 }));
   for (const l of [-1, 1]) m.en({ x: 31 * l, y: 80, z: -3, rz: 0.12 * l }, () => { m.esfera(1, a, { y: -5, sx: 2.6, sy: 11.6, sz: 9.4, n: 16 }); m.tubo([[0, -15, 0], [1.4 * l, -22, 1.4], [0.8 * l, -30, 2.4]], (t) => 1.5 - 0.3 * t, b, { n: 7, tramos: 10 }).esfera(2.5, a, { x: 0.8 * l, y: -31.6, z: 2.5, n: 10 }); });
 }
-/** El gorro de mar: la banda, la copa blanda y su borla, echado a un lado. */
+/** El gorro de mar: la banda, la copa blanda y su borla, echado a un lado. La borla nunca es blanca: entre las orejas parecía otra. */
 function gorroDeMar(m, copa, banda, borla, l = 1) {
   m.hueso = CABEZA;
   m.en({ y: 85, z: -1, rx: -0.08, rz: -0.07 * l }, () => m.torno([[25.4, -1.6], [28.2, -0.8], [28.4, 5], [26.6, 6.2]], banda, { sz: 0.92, n: 36 }).torno([[28.2, 1.2], [29, 1.6], [29, 3], [28.2, 3.4]], KL, { sz: 0.92, n: 36 }).torno([[26, 4], [31.6, 6.6], [33, 10], [29.6, 13.4], [18.6, 16], [0, 16.8]], copa, { sz: 0.93, n: 38 }).esfera(4.4, borla, { y: 18.6, sy: 0.86, n: 14 }));
