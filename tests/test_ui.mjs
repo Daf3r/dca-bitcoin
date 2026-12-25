@@ -5489,7 +5489,7 @@ try {
       const esperado = L.objetoDeHoy(compras.map((c) => ({ ...c, sats: Number(c.sats) })), hoySV());
       ok(hoy.visible && hoy.svg === 1 && hoy.vh === esperado.vh && hoy.nombre === esperado.nombre && hoy.desc.length > 30 && hoy.y < hoy.ySel, `20·historia: arriba, el dibujo de hoy (${hoy.nombre}), el mismo que dice la cuenta del día`);
       const secs = await a.p.evaluate(() => [...document.querySelectorAll('#dh-v-linea details.dh-sec')].filter((d) => !d.hidden).map((d) => ({ s: d.dataset.sec, open: d.open, n: d.querySelector('.dh-n').textContent })));
-      ok(secs.length === 3 && secs.every((s) => !s.open && /^\d+ \w+|aún ninguna/.test(s.n)), `20·historia: las secciones van plegadas con su cuenta (${secs.map((s) => `${s.s}: ${s.n}`).join(' · ')})`);
+      ok(secs.length === 4 && secs.every((s) => !s.open && /^\d+ \w+|aún ninguna/.test(s.n)), `20·historia: las secciones van plegadas con su cuenta (${secs.map((s) => `${s.s}: ${s.n}`).join(' · ')})`);
       const alto = await a.p.evaluate(() => [...document.querySelectorAll('#dh-v-linea summary, #dh-hoy-ver')].every((e) => e.getBoundingClientRect().height >= 47.5));
       ok(alto, '20·historia: los títulos plegables y «Verlo de cerca» miden 48 px');
       await a.p.click('#dh-sec-linea > summary'); await a.p.waitForTimeout(200);
@@ -7098,8 +7098,8 @@ try {
     try {
       const l = await ent(sLargo, LECTOR, { pestanas: true, viewport: { width: 390, height: 844 } }, { 'libro.pestana': 'historia', 'libro.historia.abiertas': 'linea', 'libro.efectos': 'todos' });
       eq(await l.p.textContent('#dh-peli-d'), 'Cómo subió el libro, de la primera compra a hoy, sobre la montaña de hoy.', '23·29 lectora: la entrada habla del libro');
-      const cuenta = await l.p.evaluate(() => ({ etapas: document.querySelectorAll('#dh-linea .h-ev:is(.h-hito, .h-etapa, .h-paso)').length, ver: document.querySelectorAll('#dh-linea .h-ev:is(.h-hito, .h-etapa, .h-paso) .h-ver').length, grupos: document.querySelectorAll('#dh-linea .h-pasos li .h-ver').length, nombre: document.querySelector('#dh-linea .h-ver')?.textContent }));
-      ok(cuenta.etapas > 3 && cuenta.ver === cuenta.etapas && cuenta.grupos > 0 && /^Ver ese día en la película del ascenso \(.+, \d+ \w+ \d{4}\)$/.test(cuenta.nombre), `23·29 «Ver ese día» en cada etapa con fecha (${cuenta.ver} de ${cuenta.etapas}, ${cuenta.grupos} en los tramos plegados; «${cuenta.nombre}»)`);
+      const cuenta = await l.p.evaluate(() => ({ etapas: document.querySelectorAll('#dh-linea .h-ev:is(.h-hito, .h-etapa, .h-paso)').length, ver: document.querySelectorAll('#dh-linea .h-ev:is(.h-hito, .h-etapa, .h-paso) .h-ver:not([data-postal])').length, postal: document.querySelectorAll('#dh-linea .h-ev:is(.h-hito, .h-etapa, .h-paso) .h-ver[data-postal]').length, grupos: document.querySelectorAll('#dh-linea .h-pasos li .h-ver:not([data-postal])').length, nombre: document.querySelector('#dh-linea .h-ver')?.textContent }));
+      ok(cuenta.etapas > 3 && cuenta.ver === cuenta.etapas && cuenta.postal === cuenta.etapas && cuenta.grupos > 0 && /^Ver ese día en la película del ascenso \(.+, \d+ \w+ \d{4}\)$/.test(cuenta.nombre), `23·29 «Ver ese día» y su postal (522) en cada etapa con fecha (${cuenta.ver} y ${cuenta.postal} de ${cuenta.etapas}, ${cuenta.grupos} en los tramos plegados; «${cuenta.nombre}»)`);
       const primera = l.p.locator('#dh-linea .h-ev.h-hito .h-ver').first();
       const fecha = await l.p.locator('#dh-linea .h-ev.h-hito').first().locator('time').getAttribute('datetime');
       await primera.click(); await l.p.waitForTimeout(400);
@@ -8851,6 +8851,13 @@ try {
       // cambie la fecha entre la compra de hoy y la de ayer.
       const t2 = await entrar(navegador, anio, ADMIN, { hora: 21, viewport: { width: 390, height: 844 } }, conLs({ 'libro.efectos': 'todos', 'libro.dia': hoy }));
       await cerrar(t2.p);
+      // La ropa de «Tú» es la del último lugar al que llegó (516), y al mover las compras de fecha cambia a cuál llegó. Se le deja la misma en los dos lados.
+      let vestido = 0;
+      await t2.p.route('**/arte-paradas.js*', async (route) => {
+        const r = await route.fetch(), js = await r.text(), otro = js.replace('export function trajeDeRuta(ruta) {', "export function trajeDeRuta() { return 'senda'; }\nfunction laDeSiempre(ruta) {");
+        vestido += Number(otro !== js);
+        await route.fulfill({ response: r, body: otro });
+      });
       const sinEtag = (route) => { const hs = { ...route.request().headers() }; delete hs['if-none-match']; return hs; };
       await t2.p.route('**/api/compras*', async (route) => { const r = await route.fetch({ headers: sinEtag(route) }); await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mutar(await r.json())) }); });
       await t2.p.route('**/api/traslados*', async (route) => { const r = await route.fetch({ headers: sinEtag(route) }); const l = await r.json(); if (variante === 'traslado') l.push({ id: 99_002, fecha: hoy, sats: 100_000, sentido: 'a_wallet', txid: null, nota: null, creado: 1, wallet_id: null }); await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(l) }); });
@@ -8874,6 +8881,7 @@ try {
       };
       const dif = (a, b) => { const sa = new Set(a.lista), sb = new Set(b.lista); return [...a.lista.filter((x) => !sb.has(x)), ...b.lista.filter((x) => !sa.has(x))]; };
       const ayer = await escena('A'), ayer2 = await escena('A');
+      ok(vestido > 0, '56 (270): «Tú» lleva la misma ropa en las dos escenas que se comparan');
       eq(dif(ayer, ayer2), [], '56 (270): la escena es la misma al volver a abrir (la comparación es estable)');
       const ayerQ = await escena('A', AUSENCIA), sesenta = await escena('B', AUSENCIA), sesentaTodo = await escena('B');
       const d60 = dif(ayerQ, sesenta);

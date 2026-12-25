@@ -886,9 +886,9 @@ export async function montar(lienzo, op) {
   /** Desde la orilla, el pueblo queda a ciento cincuenta metros: los ositos y lo pequeño no dan sombra ni se reflejan, y ni ellos ni
    * sus prendas llevan contorno. A esa distancia no llega a verse. */
   const radio = (o) => { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return g.boundingSphere.radius; };
-  /** Una mecha o una llamita: menos de medio metro, unos cinco puntos de pantalla. Su resplandor sí se queda. Lo que empieza a crecer no cuenta: aún no se sabe cuánto medirá. */
-  const chispa = (o) => { const k = o.matrixWorld.getMaxScaleOnAxis(); return k > 0.02 && o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o.material.isShaderMaterial && Boolean(o.geometry.attributes.position) && radio(o) * k < 0.25; };
-  let lejos = false, revisa = false, sinSombra = [], sinReflejo = [], sinLinea = [];
+  /** Una mecha, una llamita, una copa: hasta setenta centímetros, unos seis puntos de pantalla. Su resplandor sí se queda. Lo que empieza a crecer no cuenta: aún no se sabe cuánto medirá. */
+  const chispa = (o) => { const k = o.matrixWorld.getMaxScaleOnAxis(); return k > 0.02 && o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o.material.isShaderMaterial && Boolean(o.geometry.attributes.position) && radio(o) * k < 0.36; };
+  let lejos = false, revisa = false, ibaAlgo = false, sinSombra = [], sinReflejo = [], sinLinea = [];
   function deLejos(si) {
     lejos = si;
     revisa = false;
@@ -901,6 +901,7 @@ export async function montar(lienzo, op) {
     sinLinea = [];
     if (!si) return;
     ori.grupo.removeFromParent();
+    e.updateMatrixWorld(); // lo recién salido a la plaza aún no sabe cuánto mide
     e.traverse((o) => {
       if (o.userData.fina || (o.isSkinnedMesh && o.material.side === T.BackSide) || chispa(o)) { sinLinea.push([o, o.layers.mask]); o.layers.set(31); return; }
       if (!o.isMesh || !(o.castShadow || o.layers.mask === 1)) return;
@@ -1086,6 +1087,8 @@ export async function montar(lienzo, op) {
     epo.mueve(reloj);
     if (mom) {
       mom.mueve(reloj);
+      if (ibaAlgo && !mom.deCamino) revisa = true; // ya llegaron todos y sus cosas miden lo que miden
+      ibaAlgo = mom.deCamino;
       LAMPARAS[16].copy(mom.luz);
       if (cielos) {
         // En lo mejor de la fiesta, cohetes detrás de la montaña y la cumbre con los brazos arriba.

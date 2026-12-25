@@ -28,12 +28,13 @@ export function ponerLetrero(b,parada,sats) {
   b.hidden=!parada;
   if (!parada) { b.replaceChildren(); b.value=''; b.removeAttribute('aria-label'); return; }
   const {id,nombre}=lugarDeParada(parada), falta=entero(Math.max(0,parada.m-sats));
-  if (!b.firstChild) b.innerHTML='<span><b></b><small></small></span><i class="pz pz-poste" aria-hidden="true"></i>';
+  if (!b.firstChild) b.innerHTML='<span><b></b> <small></small></span><i class="pz pz-poste" aria-hidden="true"></i>';
   b.querySelector('b').textContent=nombre;
   b.querySelector('small').textContent=`faltan ${falta}`;
   b.value=String(parada.m);
   b.dataset.lugar=id;
-  b.setAttribute('aria-label',`Próxima parada: ${nombre}, ${entero(parada.m)} sats. Faltan ${falta} sats. Ir a la orilla`);
+  // Lo que se oye empieza por lo que se lee, igual: quien le habla al teléfono dice lo que ve.
+  b.setAttribute('aria-label',`${nombre}, faltan ${falta} sats para llegar a ${entero(parada.m)}. Próxima parada: ir a la orilla`);
 }
 /** Su sitio en la portada dibujada: en el prado, a la izquierda del animal que visita. En el teléfono no cabe el nombre entre la plaza y el animal:
  * queda el poste, en la orilla derecha, y el animal le hace lugar. */
