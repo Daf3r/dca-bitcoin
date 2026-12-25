@@ -16,6 +16,7 @@ import { datosOrilla, fijarLlegada } from './orilla-datos.js';
 import { calidad, companero, irALaOrilla, orilla3d, paseo, sigueLaTarjeta, tresD } from './tresd.js';
 import { peliculaDeHoy } from './cine-del-valle.js';
 import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
+import { encontrados, encuentra, SITIOS } from './gato.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
 const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-sin');
@@ -37,7 +38,7 @@ let fuera = null;
 let suelta = null, tapada = () => false, llega = false;
 /** (509) El globito de los faroles y quien lo mueve. @type {any} */
 let farol, globo;
-let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, tAbre = 0, fallos = 0;
+let valle, capa, dice, lienzo, puesto, cuadro = 0, tDice = 0, tVisita = 0, tAbre = 0, fallos = 0;
 /** «Tu cuenta» dice si ya se ve, si espera o si aquí no se puede. */
 const avisa = (si) => window.dispatchEvent(new CustomEvent('libro:tresd-listo', { detail: si }));
 /** Los campamentos que se ven, de abajo arriba: el valor y su refugio en el 3D. */
@@ -86,6 +87,7 @@ function coloca() {
     else lleva(b, valle.proyecta(b.dataset.k), '-100%');
   }
   if (toca) botones();
+  if (toca || performance.now() - tVisita > 160) sigueLaVisita();
   const etapa = capa.querySelector('.v3-etapa');
   if (etapa?.lado) lleva(etapa, valle.enAltitud(etapa.value, etapa.lado * 2.1, 0.6), etapa.lado > 0 ? '0%' : '-100%');
 }
@@ -135,22 +137,48 @@ function botones() {
   const plaza = $('m-pueblo'), [x0, y0, x1, y1] = valle.caja('plaza');
   plaza.hidden = x1 < 60;
   caja(plaza, [Math.max(0, x0), y0, Math.min(W, x1), Math.min(H, y1)]);
-  // La visita del claro se ve modelada: su botón es solo la zona de toque.
-  const visita = valle.caja('visita');
-  $('m-fauna').style.visibility = visita ? '' : 'hidden';
-  if (visita) caja($('m-fauna'), visita);
   letrero(W, H);
   valle.plantaPoste();
   ladoEtapa();
 }
-/** (520) El letrero del prado: abajo a la derecha, encima de la barra. El poste está plantado en el valle (`plantaPoste`), en el hueco que le deja el
- * botón; el nombre y lo que falta van a su izquierda. En vertical queda junto al claro, donde está el animal que visita. */
+const conPuntero = matchMedia('(hover: hover)');
+/** (614) La visita del claro se ve modelada: su botón es solo la zona de toque, y va donde ella, unas pocas veces por segundo. Se queda quieto
+ * mientras alguien tiene encima el puntero o el dedo; y si la visita va por fuera de la pantalla o por detrás del saldo o de otro botón, la espera en el claro. */
+function sigueLaVisita() {
+  tVisita = performance.now();
+  if (!valle.enPortada) return;
+  const b = $('m-fauna'), ella = valle.caja('visita');
+  b.style.visibility = ella ? '' : 'hidden';
+  if (!ella || !b.offsetWidth || b.matches(':active') || (conPuntero.matches && b.matches(':hover'))) return;
+  const W = host.clientWidth, H = host.clientHeight, aqui = host.getBoundingClientRect();
+  const sitio = ([a, c, d, e]) => { const w = Math.min(160, Math.max(48, d - a)), h = Math.min(160, Math.max(48, e - c)); return [(a + d - w) / 2, (c + e - h) / 2, w, h]; };
+  const tapa = ([x, y, w, h]) => [...escena.querySelectorAll('.saldo, .m-bandera, #m-parada')].map((n) => n.getBoundingClientRect()).some((r) => r.width && x < r.right - aqui.left && x + w > r.left - aqui.left && y < r.bottom - aqui.top && y + h > r.top - aqui.top);
+  let q = sitio(ella);
+  if (q[0] + q[2] / 2 < 0 || q[0] + q[2] / 2 > W || q[1] < 0 || q[1] + q[3] / 2 > H || tapa(q)) q = sitio(valle.caja('claro'));
+  const [x, y, w, h] = q;
+  // De tamaño cambia solo si se nota; de sitio, con `transform`, que no obliga a recolocar la página.
+  if (Math.abs(b.offsetWidth - w) > 7 || Math.abs(b.offsetHeight - h) > 7) Object.assign(b.style, { width: `${w.toFixed(0)}px`, height: `${h.toFixed(0)}px` });
+  b.style.left = b.style.top = '0';
+  b.style.transform = `translate(${Math.min(Math.max(x, 0), W - w).toFixed(0)}px, ${Math.min(Math.max(y, 0), H - h).toFixed(0)}px)`;
+}
+/** (520) El letrero del prado: abajo a la derecha. El poste está plantado en el valle (`plantaPoste`), en el hueco que le deja el botón; el nombre y
+ * lo que falta van a su izquierda. Al lado de la barra si cabe, que ahí no tapa el claro donde está el animal que visita; si no, encima de ella. En
+ * vertical va siempre en el mismo punto del prado (`paseo.js: POSTE`), que los animales rodean. */
 function letrero(W, H) {
   const b = $('m-parada'), parada = rutaCercana().paradas[0];
   ponerLetrero(b, parada, R.sats);
   b.removeAttribute('data-corto');
-  const ancho = W >= 1100 && ALTA.matches, alto = ancho ? Math.round(Math.min(112, H * 0.105)) : W >= 700 ? 78 : 60, barra = $('barra').getBoundingClientRect(), base = pie() ? $('pestanas').getBoundingClientRect().top - host.getBoundingClientRect().top - (ancho ? 10 : 15) : H - 10;
-  Object.assign(b.style, { left: '', width: '', right: `${Math.round(ancho && pie() ? W - barra.right + 6 : W < H * 1.07 ? Math.max(10, W - valle.caja('visita')[0] + 2) : 18)}px`, top: `${Math.round(base - alto)}px`, height: `${alto}px` });
+  const ancho = W >= 1100 && ALTA.matches, alto = ancho ? Math.round(Math.min(112, H * 0.105)) : W >= 700 ? 78 : 60, barra = $('barra').getBoundingClientRect(), dock = $('pestanas').getBoundingClientRect(), arriba = host.getBoundingClientRect().top;
+  Object.assign(b.style, { left: '', width: '', right: '18px', top: '', height: `${alto}px` });
+  const libre = W - barra.right - 22, alLado = ancho && pie() && libre >= b.offsetWidth;
+  if (W < H * 1.07) {
+    const [x, y] = valle.caja('letrero'), i = b.lastElementChild;
+    Object.assign(b.style, { right: `${Math.round(W - x - b.offsetWidth + i.offsetLeft + i.offsetWidth / 2)}px`, top: `${Math.round(Math.min(y + 3, dock.top - arriba) - alto)}px` });
+    return;
+  }
+  if (alLado) b.style.right = `${Math.round(libre - b.offsetWidth + 6)}px`;
+  else if (ancho && pie()) b.style.right = `${Math.round(W - barra.right + 6)}px`;
+  b.style.top = `${Math.round((alLado ? dock.bottom - arriba : pie() ? dock.top - arriba - (ancho ? 10 : 15) : H - 10) - alto)}px`;
 }
 /** Dónde se planta el poste, en píxeles de la escena: el centro del pie y lo que mide de alto. */
 const sitioPoste = () => {
@@ -229,6 +257,9 @@ function saluda(e) {
   const c = lienzo.getBoundingClientRect(), nombre = valle?.toca(e.clientX - c.left, e.clientY - c.top);
   if (!nombre) { farol?.toca(e); return; }
   farol?.suelta();
+  if (nombre === 'La pesca') return; // (606) tocar el agua fue lanzar o jalar
+  if (nombre === 'El gato escondido') { maulla(); return; }
+  if (nombre === 'La rockola') { document.dispatchEvent(new Event('libro:rockola')); return; } // (601) recorrido.js
   dice.textContent = nombre === 'Tú' && vozLibro() ? 'Vamos aquí' : deLaFamilia(nombre, S.ositos);
   dice.dataset.ver = nombre;
   clearTimeout(tDice);
@@ -250,6 +281,15 @@ export function alCofre() {
 export function aLaCasa() {
   cierra();
   requestAnimationFrame(() => import('./puertas.js').then((m) => m.abrirSala()));
+}
+/** (600) Encontraron al gato: maúlla (si el altavoz está encendido) y, la primera vez en cada sitio, queda en el cuaderno. */
+function maulla() {
+  const id = valle.gato?.id, nuevo = id && encuentra(id, window.libroCielo.dia()), n = Object.keys(encontrados()).length;
+  dice.textContent = !nuevo ? '¡Miau!' : n === SITIOS.length ? '¡Lo encontraste en todos sus escondites!' : `¡Miau! Lo encontraste · ${n} de ${SITIOS.length}`;
+  dice.dataset.ver = 'El gato escondido';
+  clearTimeout(tDice);
+  tDice = setTimeout(() => delete dice.dataset.ver, nuevo ? 4200 : 2000);
+  document.dispatchEvent(new Event('libro:gato'));
 }
 function alDiario() {
   cierra();

@@ -12,12 +12,21 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
-    id: '2026-12-wb-la-orilla',
+    id: '2026-12-wc-la-orilla',
     items: [
       'Las paradas están al otro lado del lago. Toca el letrero del prado y pasea por ellas con las flechas.',
       'Al anotar, la cámara cruza a la orilla y ves cuánto caminas hacia la que sigue. Se puede saltar.',
       'Cada letrero dice lo que falta. Si lo tocas, enseña el otro lado: los dólares y el tiempo.',
       'Toca a «Tú» en la orilla para abrir «Equipo». «Simular aportes» está en Gráficos y las postales, en Historia.',
+    ],
+  },
+  {
+    id: '2026-12-wb-jugar-y-compartir',
+    items: [
+      'En «Recorrer el valle» puedes pescar en la laguna y poner una canción en la rockola.',
+      'El gato amanece cada día en otro sitio. Si lo encuentras, queda en el cuaderno de campo.',
+      'Los animales ya no se quedan en su sitio: cruzan el valle, pasean y se vuelven al monte.',
+      'En Historia hay stickers y la foto de cada día. En el Modo ambiental, un clip de diez segundos.',
     ],
   },
   {

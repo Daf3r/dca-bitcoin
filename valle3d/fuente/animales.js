@@ -4,6 +4,7 @@ import * as T from 'three';
 import { calidad, pielYLinea } from './osos.js';
 import { mezcla, mezclaColor, Modelo, paso, tabla } from './util.js';
 
+const GIRO = new T.Euler(), BAJA = new T.Quaternion(), EJE_X = new T.Vector3(1, 0, 0);
 const TINTA = '#24110f', CREMA = '#fff3dc', RUBOR = '#f7a68e', ORO = '#ffce5a';
 /** Una bola estirada: dónde, sus tres radios y, si hace falta, su giro. */
 const bola = (m, c, x, y, z, a, b, d, o = {}) => m.pon(new T.SphereGeometry(1, m.redondo(o.n ?? 22), m.redondo(o.k ?? 15)), c, { ...o, x, y, z, sx: a, sy: b, sz: d });
@@ -189,7 +190,7 @@ function cabezaDeGato(pieza, padre) {
     collar(m, 53.4, 18.4, 17.6, -5, '#1d8f92', ORO);
   });
   const ojos = pieza(cabeza, [0, 73.6, 20], (m) => { for (const l of [-1, 1]) ojo(m, 10.8 * l, 73.6, enBola(0, 72, 3, 26, 21.5, 22)(10.8, 73.6) - 0.4, 4.3, 0.42 * l); });
-  return { cabeza, ojos };
+  return { cabeza, ojos, mira: [10.8, 73.6, enBola(0, 72, 3, 26, 21.5, 22)] };
 }
 function cabezaDePerro(pieza, padre) {
   const C = '#b8703c', O = '#7c4326';
@@ -214,7 +215,7 @@ function cabezaDePerro(pieza, padre) {
   });
   const orejas = [-1, 1].map((l) => pieza(cabeza, [18 * l, 90, 1], (m) => m.en({ x: 17.4 * l, y: 88, z: 0, rz: (Math.PI - 0.24) * -l }, () => hoja(m, 33, [[0, 0], [0.08, 6.4], [0.28, 9], [0.6, 10.6], [0.84, 9], [0.95, 5.4], [1, 0]], 5.4, O, { ry: 1.12 * l, n: 20 }))));
   const ojos = pieza(cabeza, [0, 77, 20], (m) => { for (const l of [-1, 1]) ojo(m, 10.6 * l, 77, enBola(0, 75, 2, 24.5, 22, 22)(10.6, 77) - 0.4, 4.3, 0.42 * l); });
-  return { cabeza, orejas, ojos };
+  return { cabeza, orejas, ojos, mira: [10.6, 77, enBola(0, 75, 2, 24.5, 22, 22)] };
 }
 /**
  * Un animalito de cuatro patas que anda y se sienta. El tronco gira por la cadera, las patas por su hombro y la cabeza va aparte, para que no
@@ -237,12 +238,14 @@ function cuatroPatas({ obj, pieza }, { color, pie, gordo, cabeza: haz, sube, tro
   // La planta de las de atrás va aparte: al sentarse se queda en el suelo.
   for (const q of P) if (!q.del) q.planta = pieza(q.g, [8.6 * q.l, 6, -26], (m) => planta(m, 8.6 * q.l, -25));
   return (t, f, extra = {}) => {
-    const { anda = 0, zanco = 0, sienta: k = 0, mira = 0 } = extra, w = zanco * 2 * Math.PI, bota = Math.abs(Math.cos(w)) * anda * 1.5;
+    const { anda = 0, zanco = 0, sienta: k = 0, mira = 0, huele = 0 } = extra, w = zanco * 2 * Math.PI, bota = Math.abs(Math.cos(w)) * anda * 1.5;
     tronco.position.set(0, mezcla(30, 14, k) + bota, mezcla(-24, -16, k));
     tronco.scale.set(1 + 0.62 * k, 1, 1 + 0.12 * k);
     tronco.rotation.x = -1.12 * k + 0.02 * Math.sin(t * 2.4 + f) * (1 - anda);
     cabeza.position.set(C0.x + sube[0] * (1 - k), C0.y + sube[1] * (1 - k) + bota * 0.7, C0.z + sube[2] * (1 - k));
     cabeza.rotation.set(0.05 * Math.sin(w * 2) * anda + 0.04 * Math.sin(t * 1.1) * (1 - anda), mira + 0.42 * otea(t, f) * (1 - anda * 0.8), mezcla(0.16 * otea(t, f + 2, 6), 0.05 * Math.sin(w), anda));
+    // Con la nariz en el suelo.
+    if (huele) { cabeza.position.y -= 16 * huele; cabeza.position.z += 6 * huele; cabeza.rotation.x += huele * (0.46 + 0.05 * Math.sin(t * 12)); cabeza.rotation.y += huele * 0.25 * Math.sin(t * 1.7); }
     for (const { l, del, w: d, g, planta: pl } of P) {
       const v = Math.sin(w + d * 2 * Math.PI) * anda;
       if (del) { g.position.set(mezcla(8.4, 9, k) * l, mezcla(30, 35, k) + bota, mezcla(8, 6, k)); g.rotation.x = 0.55 * v - 0.3 * k; g.scale.y = 1 + 0.12 * k; }
@@ -261,24 +264,63 @@ function ovillo({ obj, pieza }, color, haz, listas) {
     m.tubo([[-29, 9, -14], [-37, 7, 2], [-29, 6, 17], [-13, 5.6, 24]], (t) => mezcla(5.8, 4.8, t), color, { n: 12, tramos: 24 });
     m.tubo([[-19, 5.7, 22.4], [-13, 5.6, 24], [-8, 5.6, 24.4]], (t) => mezcla(5.1, 4, t), CREMA, { n: 12, tramos: 6 });
   });
-  const { cabeza, ojos } = haz(pieza, cuerpo);
-  return (t, f) => {
+  const { cabeza, ojos, mira: [mx, my, cara] } = haz(pieza, cuerpo);
+  // Los párpados: una curva hacia abajo, de quien duerme a gusto.
+  const parpados = pieza(cabeza, [0, my, 20], (m) => {
+    for (const l of [-1, 1]) m.sin(() => linea(m, [-1, -0.55, 0, 0.55, 1].map((u) => { const x = mx + 5 * u, y = my + 1.6 - 3.4 * (1 - u * u); return [x * l, y, cara(x, y) + 0.35]; }), 0.85));
+  });
+  // (600) `despierta`: levanta la cabeza y abre los ojos, sin pararse.
+  return (t, f, { despierta: d = 0 } = {}) => {
     const a = Math.sin(t * 1.5 + f);
     cuerpo.scale.set(1 + 0.006 * a, 1 + 0.03 * a, 1);
-    cabeza.position.set(17, 13, 15); // aquí y no al armarlo: la barbilla, sobre las patitas
-    cabeza.rotation.set(0.1, 0.16, -0.2 + 0.015 * a);
-    ojos.scale.y = 0.13;
+    cabeza.position.set(17, 13 + 5 * d, 15); // aquí y no al armarlo: la barbilla, sobre las patitas
+    cabeza.rotation.set(0.1 - 0.16 * d, 0.16 - 0.1 * d, (-0.2 + 0.015 * a) * (1 - d));
+    // Una pieza se guarda encogida, dentro de la cabeza.
+    const abre = d > 0.3;
+    ojos.scale.set(abre ? 1 : 0.001, abre ? 0.13 + 0.87 * d : 0.001, abre ? 1 : 0.001);
+    parpados.scale.setScalar(abre ? 0.001 : 1);
   };
 }
+/** Un par de alas abiertas, de dos tramos y con las plumas en la punta. `k`: su tamaño (1, las del zanate); `c`: el ala y sus dos plumas. */
+const alasAbiertas = (pieza, padre, [x, y, z], k, [ala, K1, K0]) => [-1, 1].map((l) => {
+  const A = pieza(padre, [x * l, y, z], (m) => m.en({ x: (x - 2) * l, y, z: z + 1, rz: -1.5708 * l }, () => hoja(m, 34 * k, [[0, 9 * k], [0.3, 11.5 * k], [0.8, 10.4 * k], [1, 8.4 * k]], 2.6 * k, ala, { ry: 1.5708, n: 16 })));
+  const B = pieza(A, [(x + 30 * k) * l, y, z], (m) => {
+    m.en({ x: (x + 29 * k) * l, y, z: z + 1.4 * k, rz: -1.5708 * l }, () => hoja(m, 27 * k, [[0, 9 * k], [0.3, 8.6 * k], [0.75, 5.6 * k], [1, 0]], 2.2 * k, ala, { ry: 1.5708, n: 16 }));
+    for (const [w, n, c] of [[-3, 25, K1], [-8, 19, K0]]) m.en({ x: (x + 31 * k) * l, y: y - 0.4, z: z + w * k, rz: -1.5708 * l }, () => hoja(m, n * k, [[0, 3 * k], [0.4, 4.2 * k], [0.8, 3 * k], [1, 0]], 1.4 * k, c, { ry: 1.5708, n: 12 }));
+  });
+  return [A, B, l];
+});
+/**
+ * Aletea o planea. `vuela`, de 0 a 1: abiertas del todo; `frena`: de frente, al posarse; `bate`: con cuántas ganas (sin él, a ratos). `ritmo`, en
+ * radianes por segundo, no cambia nunca: con el reloj del día, cambiarlo haría saltar el ala. Devuelve cuánto empuja hacia abajo.
+ */
+function aletea(alas, t, f, { vuela, frena = 0, bana = 0, bate, ritmo = 13 }) {
+  const plana = bate === undefined ? (1 - frena) * paso(0.2, 0.8, Math.sin(t * 1.7 + f)) : 1 - bate, v = t * ritmo + f, w = mezcla(Math.sin(v), Math.sin(t * 20 + f), bana), w2 = mezcla(Math.sin(v - 0.9), Math.sin(t * 20 + f - 0.9), bana);
+  const golpe = w * (0.75 - 0.66 * plana), abre = Math.max(paso(0, 0.25, vuela), bana * 0.62);
+  for (const [A, B, l] of alas) {
+    A.scale.setScalar(Math.max(0.001, abre));
+    A.rotation.set(-0.35 * frena, -0.2 * l * vuela, l * (0.12 + golpe + 0.25 * bana));
+    B.rotation.set(0, 0, l * (0.55 * w2 * (0.8 - 0.74 * plana) - 0.1));
+  }
+  return -golpe;
+}
+/** Lo que se recoge al abrir las alas: las de siempre. */
+const recoge = (l, vuela) => l.forEach((h) => { h.scale.setScalar(Math.max(0.001, 1 - paso(0.1, 0.5, vuela))); });
+/**
+ * Dónde va un pie que pisa: se planta delante, se queda clavado mientras el cuerpo pasa por encima y vuelve por el aire. `v`: la vuelta de patas;
+ * `largo`: de la cadera al suelo; `zancada`: lo que avanza el cuerpo en una vuelta. Da el giro de la pata y cuánto se alza el pie, de 0 a 1.
+ */
+const pisada = (v, largo, zancada) => {
+  const p = v - Math.floor(v), s = p < 0.5 ? 1 - 4 * p : -Math.cos((p - 0.5) * 2 * Math.PI);
+  return [-Math.asin(Math.max(-0.95, Math.min(0.95, (s * zancada) / 4 / largo))), p < 0.5 ? 0 : Math.sin((p - 0.5) * 2 * Math.PI)];
+};
 /** La gallina, el gallo y el zanate: el mismo cuerpo con otras plumas. */
 function corral({ obj, pieza }, { cuerpo: B, ala, cola: [K0, K1], cuello, arco, sin }) {
   const patas = sin ? '#3a3f55' : '#f0a23a';
-  const pies = pieza(obj, [0, 24, 0], (m) => {
-    for (const l of [-1, 1]) {
-      m.tubo([[7.4 * l, 22, 0], [7.4 * l, 10, 1], [7.4 * l, 2.4, 1]], 1.7, patas, { n: 8, tramos: 6 });
-      for (const [a, k] of [[-0.5, 9], [0, 10], [0.5, 9], [Math.PI, 5]]) m.tubo([[7.4 * l, 2.2, 1], [7.4 * l + Math.sin(a) * k, 1.4, 1 + Math.cos(a) * k]], (t) => mezcla(1.7, 1, t), patas, { n: 7, tramos: 3 });
-    }
-  });
+  const pies = [-1, 1].map((l) => pieza(obj, [7.4 * l, 24, 0], (m) => {
+    m.tubo([[7.4 * l, 25, -1], [7.4 * l, 10, 1], [7.4 * l, 2.4, 1]], 1.7, patas, { n: 8, tramos: 6 });
+    for (const [a, k] of [[-0.5, 9], [0, 10], [0.5, 9], [Math.PI, 5]]) m.tubo([[7.4 * l, 2.2, 1], [7.4 * l + Math.sin(a) * k, 1.4, 1 + Math.cos(a) * k]], (t) => mezcla(1.7, 1, t), patas, { n: 7, tramos: 3 });
+  }));
   const cuerpo = pieza(obj, [0, 24, 0], (m) => {
     m.tubo([[0, 45, -29], [0, 39.6, -17], [0, 37, -3], [0, 39, 9], [0, 43, 16]], tabla([[0, 6], [0.24, 14.4], [0.52, 19.6], [0.8, 16.6], [1, 11]]), B, { n: 24, tramos: 24 });
     if (!sin) for (const l of [-1, 1]) m.en({ x: 17 * l, y: 39.6, z: 9, rx: -1.72 }, () => hoja(m, 33, [[0, 3], [0.12, 8], [0.42, 10.6], [0.8, 6], [1, 0]], 4.4, ala, { ry: 1.44 * l, n: 18 }));
@@ -288,14 +330,7 @@ function corral({ obj, pieza }, { cuerpo: B, ala, cola: [K0, K1], cuello, arco, 
   });
   // El que vuela lleva dos juegos de alas: recogidas y abiertas (de dos tramos, con las plumas en la punta).
   const recogidas = sin && [-1, 1].map((l) => pieza(cuerpo, [15 * l, 42, 8], (m) => m.en({ x: 17 * l, y: 39.6, z: 9, rx: -1.72 }, () => hoja(m, 33, [[0, 3], [0.12, 8], [0.42, 10.6], [0.8, 6], [1, 0]], 4.4, ala, { ry: 1.44 * l, n: 18 }))));
-  const abiertas = sin && [-1, 1].map((l) => {
-    const A = pieza(cuerpo, [11 * l, 44, 2], (m) => m.en({ x: 9 * l, y: 44, z: 3, rz: -1.5708 * l }, () => hoja(m, 34, [[0, 9], [0.3, 11.5], [0.8, 10.4], [1, 8.4]], 2.6, ala, { ry: 1.5708, n: 16 })));
-    const B2 = pieza(A, [41 * l, 44, 2], (m) => {
-      m.en({ x: 40 * l, y: 44, z: 3.4, rz: -1.5708 * l }, () => hoja(m, 27, [[0, 9], [0.3, 8.6], [0.75, 5.6], [1, 0]], 2.2, ala, { ry: 1.5708, n: 16 }));
-      for (const [z, k, c] of [[-1, 25, K1], [-6, 19, K0]]) m.en({ x: 42 * l, y: 43.6, z, rz: -1.5708 * l, ry: 0 }, () => hoja(m, k, [[0, 3], [0.4, 4.2], [0.8, 3], [1, 0]], 1.4, c, { ry: 1.5708, n: 12 }));
-    });
-    return [A, B2, l];
-  });
+  const abiertas = sin && alasAbiertas(pieza, cuerpo, [11, 44, 2], 1, [ala, K1, K0]);
   const cabeza = pieza(cuerpo, [0, 45, 12], (m) => {
     m.tubo([[0, 40, 11], [0, 54, 17], [0, 66, 18]], tabla([[0, 13.6], [0.5, 10.4], [1, 9.6]]), cuello, { n: 20, tramos: 12 });
     bola(m, cuello, 0, 70, 18, 13, 12.4, 12.8, { n: 26, k: 18 });
@@ -308,23 +343,31 @@ function corral({ obj, pieza }, { cuerpo: B, ala, cola: [K0, K1], cuello, arco, 
     for (const l of [-1, 1]) if (!sin) rubor(m, 10.4 * l, 65.6, 25.4, 0.9 * l, 2.6);
   });
   const ojos = pieza(cabeza, [0, 72, 26], (m) => { for (const l of [-1, 1]) { if (sin) m.sin(() => bola(m, '#ffd45e', 8.4 * l, 72, enBola(0, 70, 18, 13, 12.4, 12.8)(8.4, 72) - 0.2, 3.8, 4.2, 1.6, { ry: 0.7 * l, n: 14, k: 10 })); ojo(m, 8.5 * l, 72, enBola(0, 70, 18, 13, 12.4, 12.8)(8.4, 72) + (sin ? 0.7 : -0.3), sin ? 2.4 : 3.1, 0.7 * l); } });
-  return (t, f, { vuela = 0, frena = 0, bana = 0 } = {}) => {
+  /**
+   * `pica`, de 0 a 1: come del suelo (sin él, a ratos, como en una foto). `escarba`: rasca con las patas; `canta`: el gallo saca el pecho y levanta
+   * la cabeza. `zanco`: la vuelta de patas; `zancada`, en sus medidas, lo que avanza en cada una. `salto`: el brinquito de los zanates, de 0 a 1.
+   */
+  return (t, f, { vuela = 0, frena = 0, bana = 0, bate, anda = 0, zanco = 0, zancada = 34, pica: come, escarba = 0, canta = 0, salto = 0 } = {}) => {
     // Pica el suelo tres veces y vuelve a mirar.
-    const u = rato(t, f, 7, 2.6), k = (u ? paso(0, 0.16, u) * (1 - paso(0.84, 1, u)) : 0) * (1 - vuela) * (1 - bana), pica = k * (0.72 + 0.28 * Math.cos(t * 13));
-    cabeza.rotation.set(1.5 * pica + 0.08 * vuela - 0.1 * frena + bana * (0.9 + 0.25 * Math.sin(t * 9)), 0.6 * otea(t, f, 3.2) * (1 - k) * (1 - vuela), 0);
-    cuerpo.rotation.x = 0.5 * pica + 0.42 * vuela - 0.95 * frena + 0.3 * bana;
+    const u = rato(t, f, come === undefined ? 7 : 3.4, 2.6), k = (u ? paso(0, 0.16, u) * (1 - paso(0.84, 1, u)) : 0) * (1 - vuela) * (1 - bana) * (come ?? 1) * (1 - anda), pica = k * (0.72 + 0.28 * Math.cos(t * 13));
+    const w = zanco * 2 * Math.PI, rasca = escarba * (0.5 + 0.5 * Math.sin(t * 11)), aire = salto ? Math.sin(Math.PI * salto) : 0;
+    // Al andar, la cabeza se queda un momento en su sitio y luego alcanza al cuerpo, dos veces por vuelta.
+    cabeza.position.z = 12 + anda * 4.6 * Math.sin(w * 2 + 0.6) + 3 * canta;
+    cabeza.rotation.set(1.5 * pica + 0.08 * vuela - 0.1 * frena + bana * (0.9 + 0.25 * Math.sin(t * 9)) - 0.62 * canta + 0.35 * escarba, 0.6 * otea(t, f, 3.2) * (1 - k) * (1 - vuela) * (1 - 0.8 * anda) * (1 - canta) * (1 - escarba), 0);
+    cuerpo.rotation.set(0.5 * pica + 0.42 * vuela - 0.95 * frena + 0.3 * bana - 0.34 * canta + 0.2 * escarba - 0.12 * aire, 0, 0.05 * anda * Math.sin(w));
+    let baja = 0;
+    pies.forEach((h, i) => {
+      const [g, alza] = pisada(zanco + i * 0.5, 22, zancada), r = rasca * (Math.floor(t / 1.2) % 2 === i ? 1 : 0);
+      h.rotation.x = g * anda - 0.75 * r;
+      h.scale.y = 1 - 0.3 * alza * anda - 0.12 * r;
+      baja = Math.max(baja, (1 - Math.cos(g * anda)) * 22 * (1 - alza));
+    });
+    cuerpo.position.y = 24 - baja * 0.5 + 0.7 * anda * Math.abs(Math.sin(w));
     if (sin) {
-      // Aletea a ratos y a ratos planea; al posarse, frena con las alas de frente.
-      const plana = (1 - frena) * paso(0.2, 0.8, Math.sin(t * 1.7 + f)), v = t * (11 + 5 * frena + 9 * bana) + f, bate = Math.sin(v) * (0.75 - 0.62 * plana), abre = Math.max(paso(0, 0.25, vuela), bana * 0.62);
-      recogidas.forEach((h) => { h.scale.setScalar(Math.max(0.001, 1 - paso(0.1, 0.5, abre))); });
-      for (const [A, B2, l] of abiertas) {
-        A.scale.setScalar(Math.max(0.001, abre));
-        A.rotation.set(-0.35 * frena, -0.2 * l * vuela, l * (0.12 + bate + 0.25 * bana));
-        B2.rotation.set(0, 0, l * (0.55 * Math.sin(v - 0.9) * (0.8 - 0.7 * plana) - 0.1));
-      }
-      cuerpo.position.y = 24 - 9 * bana + 1.6 * vuela * -bate;
-      pies.scale.y = 1 - 0.6 * vuela * (1 - frena) - 0.4 * bana;
-      pies.rotation.x = 1.1 * vuela * (1 - frena);
+      recoge(recogidas, Math.max(vuela, bana * 0.62));
+      const golpe = aletea(abiertas, t, f, { vuela, frena, bana, bate });
+      cuerpo.position.y = 24 - 9 * bana + 1.6 * vuela * golpe;
+      for (const h of pies) { h.scale.y *= 1 - 0.6 * vuela * (1 - frena) - 0.4 * bana - 0.25 * aire; h.rotation.x += 1.1 * vuela * (1 - frena); }
     }
     parpadea(ojos, t, f);
   };
@@ -476,7 +519,17 @@ const HACER = {
       m.sin(() => hoja(m, 28, [[0, 2.4], [0.3, 4.2], [0.7, 4.4], [1, 0]], 1.4, '#f4a68c', { y: 2.5, z: 2.6 }));
     })));
     const ojos = pieza(cabeza, [0, 56, 18], (m) => { for (const l of [-1, 1]) ojo(m, 9.6 * l, 56, enBola(0, 54, 6, 20, 17.5, 18.5)(9.6, 56) - 0.4, 3.9, 0.5 * l); });
-    return (t, f) => {
+    /** `salto`: el brinco, de 0 a 1 (la altura la pone su recorrido); `come`; `alerta`, con las orejas tiesas; `agacha`, orejas atrás. */
+    return (t, f, { salto, come = 0, alerta = 0, agacha = 0 } = {}) => {
+      if (salto !== undefined) {
+        const s = salto ? Math.sin(Math.PI * salto) : 0, i = salto ? Math.sin(2 * Math.PI * salto) : 0, calla = 1 - Math.max(come, alerta);
+        cuerpo.rotation.x = -0.34 * i + 0.13 * come - 0.16 * alerta;
+        cuerpo.scale.set(1 - 0.05 * s, 1 + 0.03 * s + 0.05 * alerta + 0.012 * Math.sin(t * 3 + f), 1 + 0.13 * s);
+        cabeza.rotation.set(0.22 * i + come * (0.5 + 0.06 * Math.sin(t * 15)) - 0.08 * alerta, 0.45 * otea(t, f, 3) * calla * (salto ? 0 : 1) + 0.3 * alerta * Math.sin(t * 0.9), 0);
+        orejas.forEach((o, j) => { const l = j ? 1 : -1, g = rato(t, f + j * 1.7, 2.6, 0.4) * (salto ? 0 : 1); o.rotation.set(-0.75 * Math.max(s, agacha) - 0.25 * come * (1 - alerta), 0, l * (0.05 * Math.sin(t * 0.9 + j) * (1 - alerta) - 0.35 * Math.sin(Math.PI * g) * calla - 0.1 * alerta)); });
+        parpadea(ojos, t, f);
+        return;
+      }
       const u = rato(t, f, 7, 0.9), s = Math.sin(Math.PI * Math.min(1, (u % 0.5) * 2));
       obj.position.y = u ? s * 11 : 0;
       cuerpo.scale.set(1, 1 + (u ? 0.07 * s : 0.012 * Math.sin(t * 3 + f)), 1);
@@ -488,7 +541,7 @@ const HACER = {
   ardilla({ obj, pieza }) {
     const R = '#c9552c', P = '#e8793a', L = '#ffdca8';
     const cola = pieza(obj, [0, 8, -14], (m) => {
-      const eje = [[0, 6, -12], [0, 12, -30], [0, 34, -40], [0, 60, -33], [0, 80, -30], [0, 91, -40], [0, 86, -50]], gordo = tabla([[0, 6], [0.16, 11], [0.4, 15], [0.66, 15.5], [0.85, 12], [1, 6]]);
+      const eje = [[0, 6, -12], [0, 12, -30], [0, 34, -40], [0, 60, -33], [0, 80, -30], [0, 91, -40], [0, 86, -50]], gordo = tabla([[0, 6], [0.16, 11], [0.4, 15], [0.66, 15.5], [0.85, 12], [0.94, 9.4], [0.985, 5], [1, 0.6]]);
       // Más clara por el lomo y en la punta.
       m.tubo(eje, gordo, (x, y, z) => mezclaColor(R, L, Math.max(0.62 * paso(8.4, 1, Math.abs(x)), 0.8 * paso(-46, -55, z))), { n: 26, tramos: 34, sx: 1.12 });
     });
@@ -505,6 +558,8 @@ const HACER = {
         m.tubo([[12.6 * l, 38, 5], [15.4 * l, 30, 13], [8.4 * l, 31, 20.5]], (t) => mezcla(5.2, 3.8, t), P, { n: 10, tramos: 12 });
         bola(m, L, 6.6 * l, 31.6, 21.6, 3.9, 3.6, 3.7);
       }
+    });
+    const bellota = pieza(manos, [0, 34, 23], (m) => {
       // La bellota, con su sombrerito.
       m.torno(suave([[0, 25.4], [1.4, 26.4], [5.6, 29.6], [6.8, 33.4], [6.4, 36.4], [0, 37]], 16), '#a9682f', { z: 23.6, n: 20 });
       m.torno(suave([[7.4, 35], [8, 36.6], [6.6, 39.8], [3, 41.6], [0, 42]], 14), '#6f402a', { z: 23.6, n: 20 }).cil(0.9, 0.8, 4, '#6f402a', { y: 43.4, z: 23.6, n: 7 });
@@ -523,12 +578,22 @@ const HACER = {
       for (const x of [-4.4, 0, 4.4]) m.sin(() => m.tubo([[x, 70, cara(x, 70)], [x * 1.1, 76.4, cara(x * 1.1, 76.4)]], (t) => 0.4 + 0.9 * Math.sin(Math.PI * t), R, { n: 6, tramos: 6 }));
     });
     const ojos = pieza(cabeza, [0, 64.6, 16], (m) => { for (const l of [-1, 1]) ojo(m, 9.6 * l, 64.6, enBola(0, 62, 4, 20, 17, 17.6)(9.6, 64.6) - 0.4, 3.9, 0.5 * l); });
-    return (t, f) => {
-      const roe = paso(0, 0.12, rato(t, f, 6, 3.4)) * (1 - paso(0.88, 1, rato(t, f, 6, 3.4)));
-      manos.rotation.x = -0.36 * roe - 0.05 * roe * Math.sin(t * 17);
-      cabeza.rotation.set(0.16 * roe + 0.03 * roe * Math.sin(t * 17), (1 - roe) * 0.5 * otea(t, f), 0);
-      cola.rotation.set(0.06 * Math.sin(t * 1.6 + f), 0, 0.07 * Math.sin(t * 1.1 + f));
-      cuerpo.scale.y = 1 + 0.012 * Math.sin(t * 3 + f);
+    // Cuando corre, la bellota va en la boca.
+    const enBoca = pieza(cabeza, [0, 53, 26], (m) => { bola(m, '#a9682f', 0, 52, 28.6, 4.6, 5.4, 4.6, { n: 14, k: 10 }); m.sin(() => bola(m, '#6f402a', 0, 55.4, 28.6, 5.2, 2.6, 5.2, { n: 14, k: 8 })); });
+    /** `corre`, de 0 a 1: en cuatro patas y con la cola atrás; `salto`: cada brinco; `come`: roe; `busca`: agachada, revuelve el suelo; `lleva`: la bellota. */
+    return (t, f, { corre: c = 0, salto = 0, come, busca = 0, lleva = 1 } = {}) => {
+      const r = rato(t, f, 6, 3.4), roe = come ?? paso(0, 0.12, r) * (1 - paso(0.88, 1, r)), i = salto ? Math.sin(2 * Math.PI * salto) : 0, s = salto ? Math.sin(Math.PI * salto) : 0, g = Math.max(c, busca);
+      manos.rotation.x = -0.36 * roe - 0.05 * roe * Math.sin(t * 17) + 0.5 * g - 0.6 * s * c + 0.22 * busca * Math.sin(t * 15);
+      bellota.scale.setScalar(Math.max(0.001, lleva * (1 - c)));
+      enBoca.scale.setScalar(Math.max(0.001, lleva * c));
+      cabeza.rotation.set(0.16 * roe + 0.03 * roe * Math.sin(t * 17) - 0.7 * c + 0.1 * busca, (1 - roe) * (1 - g) * 0.5 * otea(t, f), 0);
+      cola.rotation.set(0.06 * Math.sin(t * 1.6 + f) - 0.85 * c - 0.3 * busca - 0.3 * i * c, 0, 0.07 * Math.sin(t * 1.1 + f) + 0.12 * busca * Math.sin(t * 6));
+      cuerpo.position.y = 2 + 13 * g;
+      const echa = 0.92 * g - 0.3 * i * c;
+      cuerpo.rotation.x = echa;
+      // La cola sigue a la grupa, que al echarse adelante sube.
+      if (g) cola.position.set(0, cuerpo.position.y + 6 * Math.cos(echa) + 14 * Math.sin(echa), 6 * Math.sin(echa) - 14 * Math.cos(echa)); else cola.position.set(0, 8, -14);
+      cuerpo.scale.set(1, 1 + 0.012 * Math.sin(t * 3 + f) + 0.1 * s * c, 1);
       parpadea(ojos, t, f);
     };
   },
@@ -593,10 +658,16 @@ const HACER = {
         bola(m, '#ffffff', -1.8, 2.4, 1.6, 2.1, 2.4, 0.9, { n: 10, k: 8 });
       }));
     });
-    return (t, f) => {
-      cabeza.rotation.set(0, 1.05 * otea(t, f, 6), 0.16 * otea(t, f + 5, 9));
+    const abiertas = alasAbiertas(pieza, cuerpo, [15, 47, -2], 1.15, [P, O, '#c98a5c']);
+    return (t, f, { vuela = 0, frena = 0, bate } = {}) => {
+      cabeza.rotation.set(-0.8 * vuela * (1 - frena), 1.05 * otea(t, f, 6) * (1 - vuela), 0.16 * otea(t, f + 5, 9) * (1 - vuela));
       const s = rato(t, f, 11, 1.2), k = Math.sin(Math.PI * s);
       alas.forEach((a, i) => { a.rotation.z = (i ? 1 : -1) * 0.34 * k; });
+      recoge(alas, vuela);
+      // Vuela sin prisa y casi sin batir: así no hace ruido.
+      const golpe = aletea(abiertas, t, f, { vuela, frena, bate, ritmo: 7 });
+      cuerpo.position.y = 2 + 2.4 * vuela * golpe;
+      cuerpo.rotation.x = vuela * (0.95 - 1.15 * frena);
       cuerpo.scale.y = 1 + 0.012 * Math.sin(t * 1.4 + f);
       parpadea(ojos, t, f);
     };
@@ -622,18 +693,20 @@ const HACER = {
       m.en({ x: 8 * l, y: 55, z: -3, rz: -1.35 * l }, () => { hoja(m, 40, [[0, 3], [0.25, 7.6], [0.6, 8.4], [0.88, 4.6], [1, 0]], 1.8, A, { ry: 0.5 * l, n: 16 }); hoja(m, 22, [[0, 3], [0.4, 6.6], [0.8, 5], [1, 0]], 2.6, V, { ry: 0.5 * l, z: 1 }); });
     }));
     const ojos = pieza(cabeza, [0, 69, 16], (m) => { for (const l of [-1, 1]) ojo(m, 8.6 * l, 69, enBola(0, 68, 9, 13, 12, 12.6)(8.6, 69) - 0.3, 3, 0.72 * l); });
-    return (t, f) => {
-      obj.position.set(2.4 * Math.sin(t * 0.9 + f), 3 * Math.sin(t * 1.7 + f), 5 * Math.sin(t * 0.6 + f));
+    /** `avanza`, de 0 a 1: tendido hacia delante; `bebe`: con el pico en la flor, casi clavado en el aire. */
+    return (t, f, { avanza = 0, bebe = 0 } = {}) => {
+      const q = (1 - 0.8 * bebe) * (1 - avanza);
+      obj.position.set(2.4 * q * Math.sin(t * 0.9 + f), 3 * q * Math.sin(t * 1.7 + f), 5 * q * Math.sin(t * 0.6 + f));
       alas.forEach((a, i) => { a.rotation.set(0, (i ? 1 : -1) * 0.2 * Math.cos(t * 41), (i ? 1 : -1) * 0.85 * Math.sin(t * 41)); });
-      cuerpo.rotation.x = 0.06 * Math.sin(t * 1.7 + f);
-      cabeza.rotation.set(0.05 * Math.sin(t * 2.4), 0.16 * otea(t, f, 4), 0);
+      cuerpo.rotation.x = 0.06 * Math.sin(t * 1.7 + f) * q + 0.8 * avanza + 0.12 * bebe;
+      cabeza.rotation.set(0.05 * Math.sin(t * 2.4) * (1 - bebe) - 0.6 * avanza + 0.12 * bebe, 0.16 * otea(t, f, 4) * q, 0);
       parpadea(ojos, t, f);
     };
   },
   torogoz({ obj, pieza }) {
     const V = '#1fae8b', T0 = '#25d3c8', C = '#e8873c', A = '#0f6f9c', N = '#1d2440';
     // Su percha: una rama seca, para que le cuelguen las raquetas.
-    pieza(obj, [0, 0, 0], (m) => {
+    const percha = pieza(obj, [0, 0, 0], (m) => {
       m.tubo([[17, -2, -10], [16, 14, -9], [13, 27, -5], [3, 33.6, 0], [-14, 36, 3], [-26, 41, 4]], tabla([[0, 5.6], [0.4, 4.2], [0.8, 3.2], [1, 2.2]]), '#8a5b3c', { n: 10, tramos: 30 });
       m.tubo([[14.6, 22, -7], [21, 31, -6], [24, 38, -8]], (t) => mezcla(3, 1.4, t), '#8a5b3c', { n: 8, tramos: 8 });
       for (const [x, y, z, g] of [[-25, 42, 4, 0.9], [24, 39, -8, -0.7]]) hoja(m, 9, [[0, 0.8], [0.4, 3.4], [0.8, 2.2], [1, 0]], 1, '#6fae58', { x, y, z, rz: g });
@@ -644,9 +717,9 @@ const HACER = {
       m.sin(() => bola(m, N, 0, 60, 18.4, 2.2, 3, 1.6, { n: 12, k: 8 }));
       for (const l of [-1, 1]) {
         for (const k of [-1, 0, 1]) m.tubo([[5 * l + k * 1.6, 39.6, 3], [5 * l + k * 1.9, 38.8, 7], [5 * l + k * 2, 35.6, 8]], 1.2, '#5b5568', { n: 7, tramos: 6 });
-        m.en({ x: 12.2 * l, y: 64, z: -1.6, rx: 0.36, rz: (Math.PI + 0.1) * -l }, () => hoja(m, 31, [[0, 3], [0.12, 6.4], [0.45, 9.4], [0.8, 6], [1, 0]], 3.6, A, { ry: 1.24 * l, n: 18 }));
       }
     });
+    const recogidas = [-1, 1].map((l) => pieza(cuerpo, [11 * l, 62, 0], (m) => m.en({ x: 12.2 * l, y: 64, z: -1.6, rx: 0.36, rz: (Math.PI + 0.1) * -l }, () => hoja(m, 31, [[0, 3], [0.12, 6.4], [0.45, 9.4], [0.8, 6], [1, 0]], 3.6, A, { ry: 1.24 * l, n: 18 })))), abiertas = alasAbiertas(pieza, cuerpo, [10, 61, 0], 0.95, [A, V, T0]);
     const cola = pieza(cuerpo, [0, 43, -10], (m) => {
       hoja(m, 26, [[0, 5], [0.6, 5.4], [1, 3]], 2.4, A, { y: 44, z: -9, rx: -(Math.PI - 0.34) });
       for (const l of [-1, 1]) {
@@ -665,9 +738,15 @@ const HACER = {
       m.tubo([[0, 75, 18], [0, 74.4, 26], [0, 71.4, 33.4]], (t) => mezcla(3.6, 0.8, t ** 0.8), N, { n: 12, tramos: 10 });
     });
     const ojos = pieza(cabeza, [0, 77, 14], (m) => { for (const l of [-1, 1]) { m.sin(() => bola(m, '#f0a04a', 8.6 * l, 77.4, enBola(0, 77, 6, 14.6, 13.4, 14.4)(8.6, 77.4) + 1.6, 4.4, 4.9, 1.7, { ry: 0.66 * l, n: 16, k: 10 })); ojo(m, 9 * l, 77.4, enBola(0, 77, 6, 14.6, 13.4, 14.4)(8.6, 77.4) + 2.7, 3.3, 0.66 * l); } });
-    return (t, f) => {
-      cola.rotation.set(0.05 * Math.sin(t * 1.1), 0, 0.42 * Math.sin(t * 2.3 + f) * (0.35 + 0.65 * paso(0, 0.2, rato(t, f, 8, 5)) * (1 - paso(0.8, 1, rato(t, f, 8, 5)))));
-      cabeza.rotation.set(0, 0.7 * otea(t, f, 4), 0.1 * otea(t, f + 2, 6));
+    /** `suelta`: sin su rama, que ya se posa en las del valle. */
+    return (t, f, { vuela = 0, frena = 0, bate, suelta = 0, pica = 0 } = {}) => {
+      percha.scale.setScalar(suelta ? 0.001 : 1);
+      recoge(recogidas, vuela);
+      const golpe = aletea(abiertas, t, f, { vuela, frena, bate }), baja = pica * (0.5 + 0.5 * Math.cos(t * 9));
+      cuerpo.position.y = 38 - (suelta ? 35.4 : 0) + 2 * vuela * golpe;
+      cuerpo.rotation.x = vuela * (1.05 - 1.2 * frena) + 0.75 * baja;
+      cola.rotation.set(0.05 * Math.sin(t * 1.1) + 0.12 * vuela - 0.3 * baja, 0, (1 - vuela) * 0.42 * Math.sin(t * 2.3 + f) * (0.35 + 0.65 * paso(0, 0.2, rato(t, f, 8, 5)) * (1 - paso(0.8, 1, rato(t, f, 8, 5)))));
+      cabeza.rotation.set(-0.85 * vuela * (1 - frena) + 0.2 * baja, 0.7 * otea(t, f, 4) * (1 - vuela) * (1 - pica), 0.1 * otea(t, f + 2, 6) * (1 - vuela));
       cuerpo.scale.y = 1 + 0.01 * Math.sin(t * 2.4 + f);
       parpadea(ojos, t, f);
     };
@@ -697,10 +776,11 @@ const HACER = {
       }
     });
     const ojos = pieza(cabeza, [0, 68.6, 20], (m) => { for (const l of [-1, 1]) { m.sin(() => bola(m, '#fffbe8', 16.4 * l, 68.6, 18.4, 7.8, 8.2, 5, { ry: 0.26 * l, n: 20, k: 14 })); ojo(m, 16.8 * l, 68.8, 22.2, 5.4, 0.26 * l); } });
-    return (t, f) => {
-      const u = rato(t, f, 6, 3), k = u ? 0.5 - 0.5 * Math.cos(u * 6.2832 * 3) : 0;
+    return (t, f, { salto = 0, calla = 0 } = {}) => {
+      const u = rato(t, f, 6, 3) * (1 - calla), k = u ? 0.5 - 0.5 * Math.cos(u * 6.2832 * 3) : 0, s = salto ? Math.sin(Math.PI * salto) : 0, i = salto ? Math.sin(2 * Math.PI * salto) : 0;
       papada.scale.set(1 + 0.14 * k, 1 + 0.75 * k, 1 + 0.6 * k);
-      cuerpo.scale.y = 1 + 0.015 * Math.sin(t * 3.2 + f);
+      cuerpo.rotation.x = -0.5 * i;
+      cuerpo.scale.set(1 - 0.06 * s, 1 + 0.015 * Math.sin(t * 3.2 + f) - 0.05 * s, 1 + 0.24 * s);
       cabeza.rotation.set(-0.06 * k, 0.24 * otea(t, f, 7), 0);
       parpadea(ojos, t, f);
     };
@@ -712,11 +792,11 @@ const HACER = {
       const eje = [[0, 24, -48], [0, 32, -40], [0, 38, -22], [0, 38, -2], [0, 35, 12], [0, 31, 20]], r = tabla([[0, 7], [0.14, 18], [0.4, 26], [0.66, 26], [0.86, 21], [1, 13]]);
       m.tubo(eje, (t) => r(t) + (t > 0.32 && t < 0.72 ? 1.5 * Math.abs(Math.sin(t * 62)) : 0), (_x, _y, z) => (z < 0 && z > -27 && Math.sin((z + 27) * 0.93) < -0.1 ? O : G), { n: 26, tramos: 64 });
       m.sin(() => bola(m, P, 0, 19, -12, 19, 12, 33));
-      for (const l of [-1, 1]) for (const z of [8, -32]) {
-        m.tubo([[14 * l, 22, z], [15.4 * l, 12, z + 2], [15.4 * l, 4, z + 4]], (t) => mezcla(7.4, 5, t), P, { n: 12, tramos: 8 });
-        for (const k of [-1, 0, 1]) m.tubo([[15.4 * l + k * 2.8, 4, z + 6], [15.4 * l + k * 3.2, 1.6, z + 12]], (t) => mezcla(2.2, 0.9, t), '#fff1de', { n: 7, tramos: 4 });
-      }
     });
+    const PATAS = [[-1, 8, 0], [1, 8, 0.5], [-1, -32, 0.5], [1, -32, 0]].map(([l, z, w]) => ({ l, del: z > 0, w, g: pieza(obj, [14 * l, 22, z + 1], (m) => {
+      m.tubo([[14 * l, 22, z], [15.4 * l, 12, z + 2], [15.4 * l, 4, z + 4]], (t) => mezcla(7.4, 5, t), P, { n: 12, tramos: 8 });
+      for (const k of [-1, 0, 1]) m.tubo([[15.4 * l + k * 2.8, 4, z + 6], [15.4 * l + k * 3.2, 1.6, z + 12]], (t) => mezcla(2.2, 0.9, t), '#fff1de', { n: 7, tramos: 4 });
+    }) }));
     const cola = pieza(cuerpo, [0, 22, -46], (m) => m.tubo([[0, 24, -44], [0, 15, -62], [4, 9, -80], [12, 7, -94]], (t) => mezcla(7.4, 1.6, t) + 0.5 * Math.abs(Math.sin(t * 34)), (_x, _y, z) => (Math.sin(z * 0.86) > 0.3 ? O : G), { n: 14, tramos: 44 }));
     const cabeza = pieza(cuerpo, [0, 32, 18], (m) => {
       m.tubo([[0, 34, 18], [0, 34, 29], [0, 29, 42], [0, 25, 53]], tabla([[0, 11], [0.3, 14], [0.68, 8], [1, 4.6]]), P, { n: 22, tramos: 20 });
@@ -728,12 +808,19 @@ const HACER = {
         linea(m, [[1.4 * l, 21.6, 54.6], [4 * l, 22.4, 48], [6.4 * l, 25, 41]], 0.5);
       }
     });
-    const ojos = pieza(cabeza, [0, 35, 36], (m) => { for (const l of [-1, 1]) ojo(m, 10 * l, 35.4, 34, 3.2, 0.95 * l); });
-    return (t, f) => {
-      const u = rato(t, f, 8, 4), k = paso(0, 0.2, u) * (1 - paso(0.8, 1, u));
-      cabeza.rotation.set(0.34 * k + 0.12 * k * Math.sin(t * 11), 0.4 * otea(t, f) * (1 - k), 0);
-      cuerpo.rotation.x = 0.05 * k + 0.02 * k * Math.sin(t * 11);
-      cola.rotation.y = 0.24 * Math.sin(t * 1.3 + f);
+    const ojos = pieza(cabeza, [0, 35, 36], (m) => { for (const l of [-1, 1]) ojo(m, 11.6 * l, 36.2, 35.4, 3.6, 0.92 * l); });
+    /** `anda` y `zanco`, el paso; `zancada`, en sus medidas; `escarba`: con las manos; `huele`: con la nariz a ras, de lado a lado. */
+    return (t, f, { anda = 0, zanco = 0, zancada = 30, escarba, huele = 0 } = {}) => {
+      const u = rato(t, f, 8, 4), k = escarba ?? paso(0, 0.2, u) * (1 - paso(0.8, 1, u)), w = zanco * 2 * Math.PI;
+      cabeza.rotation.set(0.34 * k + 0.12 * k * Math.sin(t * 11) + 0.3 * huele + 0.05 * huele * Math.sin(t * 13), 0.4 * otea(t, f) * (1 - k) * (1 - anda) * (1 - huele) + 0.32 * huele * Math.sin(t * 2.1), 0);
+      cuerpo.position.y = 14 + 0.8 * anda * Math.abs(Math.sin(w));
+      cuerpo.rotation.set(0.05 * k + 0.02 * k * Math.sin(t * 11), 0, 0.045 * anda * Math.sin(w));
+      for (const { del, w: d, g } of PATAS) {
+        const [a, alza] = pisada(zanco + d, 18, zancada), r = del && escarba ? k * Math.max(0, Math.sin(t * 11 + d * 2 * Math.PI)) : 0;
+        g.rotation.x = a * anda - 0.6 * r + (del && escarba ? 0.25 * k : 0);
+        g.scale.y = 1 - 0.26 * alza * anda - 0.1 * r;
+      }
+      cola.rotation.y = 0.24 * Math.sin(t * 1.3 + f) * (1 - 0.5 * anda) + 0.12 * anda * Math.sin(w);
       parpadea(ojos, t, f);
     };
   },
@@ -758,11 +845,18 @@ const HACER = {
       for (const [z, g, k] of [[-1, 0.5, 34], [-9, 0.15, 25]]) m.en({ x: 7 * l, y: 71, z, rz: -0.62 * l, rx: -g }, () => hoja(m, k, [[0, 2.4], [0.35, 8.6], [0.7, 10], [0.92, 6], [1, 0]], 1.3, '#e6f6fb', { ry: 0.9 * l, n: 14 }));
     }));
     const ojos = pieza(cabeza, [0, 58, 38], (m) => { for (const l of [-1, 1]) ojo(m, 9 * l, 58, enBola(0, 56, 24, 21, 19, 18)(9, 58) - 0.4, 4.4, 0.46 * l); });
-    return (t, f) => {
+    /** `suelta`: por dónde va lo dice su recorrido, y aquí solo zumba en el aire; `liba`: metida en la flor. */
+    return (t, f, { suelta = 0, liba = 0 } = {}) => {
       // Va y viene de una flor a otra, en ochos.
       const a = t * 0.55 + f;
-      obj.position.set(58 * Math.sin(a), 9 * Math.sin(t * 1.3) + 16 * Math.cos(2 * a), 26 * Math.sin(2 * a));
-      obj.rotation.set(0, Math.atan2(58 * Math.cos(a), 52 * Math.cos(2 * a) + 46), -0.1 * Math.cos(a));
+      if (suelta) {
+        const q = 1 - liba;
+        obj.position.set(9 * q * Math.sin(t * 3.1 + f), 8 * q * Math.sin(t * 4.3) + 2 * liba * Math.sin(t * 6), 0);
+        obj.rotation.set(0.5 * liba, 0.25 * liba * Math.sin(t * 1.7), 0.16 * q * Math.sin(t * 3.1 + f + 1.5));
+      } else {
+        obj.position.set(58 * Math.sin(a), 9 * Math.sin(t * 1.3) + 16 * Math.cos(2 * a), 26 * Math.sin(2 * a));
+        obj.rotation.set(0, Math.atan2(58 * Math.cos(a), 52 * Math.cos(2 * a) + 46), -0.1 * Math.cos(a));
+      }
       alas.forEach((o, i) => { o.rotation.z = (i ? 1 : -1) * (0.2 + 0.55 * Math.sin(t * 46)); });
       cabeza.rotation.y = 0.18 * otea(t, f, 3);
       parpadea(ojos, t, f);
@@ -791,21 +885,24 @@ const HACER = {
       ala(m, l, 48, 0.98, 46, [[0, 2], [0.25, 9], [0.6, 17], [0.86, 17], [0.97, 9], [1, 0]], C);
       ala(m, l, 42, 2.12, 33, [[0, 2], [0.3, 9], [0.65, 14.6], [0.88, 12.6], [0.98, 6], [1, 0]], D);
     }));
-    return (t, f) => {
-      const a = t * 0.38 + f, posa = paso(0, 0.1, rato(t, f, 12, 5)) * (1 - paso(0.9, 1, rato(t, f, 12, 5))), v = 1 - posa;
-      obj.position.set(46 * Math.sin(a) * v, (18 + 10 * Math.sin(t * 2.1) + 8 * Math.sin(t * 3.7)) * v, 24 * Math.sin(2 * a) * v);
-      obj.rotation.set(-0.3 * posa, 0.5 * Math.cos(a) * v, 0.12 * Math.sin(t * 1.4) * v);
+    /** `suelta`: por dónde va lo dice su recorrido, y aquí solo da tumbos; `posada`, de 0 a 1. */
+    return (t, f, { suelta = 0, posada = 0 } = {}) => {
+      const a = t * 0.38 + f, r = rato(t, f, 12, 5), posa = suelta ? posada : paso(0, 0.1, r) * (1 - paso(0.9, 1, r)), v = 1 - posa, ancho = suelta ? 0 : v;
+      obj.position.set(46 * Math.sin(a) * ancho + suelta * 14 * v * Math.sin(t * 2.6 + f), (18 * (1 - suelta) + 10 * Math.sin(t * 2.1) + 8 * Math.sin(t * 3.7) + 14 * suelta * Math.sin(t * 5.3)) * v, 24 * Math.sin(2 * a) * ancho);
+      obj.rotation.set(-0.3 * posa, 0.5 * Math.cos(a) * ancho, 0.12 * Math.sin(t * 1.4) * v + suelta * 0.2 * v * Math.sin(t * 2.6 + f + 1.5));
       const w = posa > 0.5 ? 0.62 + 0.5 * Math.sin(t * 1.8) : 0.45 + 0.75 * Math.sin(t * 11);
       alas.forEach((o, i) => { o.rotation.y = (i ? -1 : 1) * w; });
     };
   },
   bandada({ obj, pieza }) {
-    const V = '#6fbf3f', O = '#2f8f4c', L = '#c6e25a';
+    const V = '#6fbf3f', O = '#2f8f4c', L = '#e4f08c', AZUL = '#2f7fe0', CLARO = '#7cc0ff'; // las plumas largas, azules: sobre la copa de un árbol, es lo que se les ve
     const uno = (g, x, y, z, k) => {
       const cuerpo = pieza(g, [0, 0, 0], (m) => {
         m.tubo([[0, -1, -20], [0, 1, -9], [0, 2, 3], [0, 5, 11]], tabla([[0, 3], [0.35, 8.4], [0.7, 9.6], [1, 7]]), V, { n: 18, tramos: 16 });
         m.sin(() => m.tubo([[0, -2, -8], [0, -1.4, 2], [0, 2, 10]], tabla([[0, 4], [0.5, 8.2], [1, 6.4]]), L, { n: 14, tramos: 10 }));
-        for (const [a, l] of [[0, 25], [-0.16, 20], [0.16, 20]]) hoja(m, l, [[0, 2.4], [0.5, 3], [1, 0]], 1.2, a ? V : O, { y: 0, z: -17, rx: -1.62, rz: a });
+        for (const [a, l] of [[0, 25], [-0.16, 20], [0.16, 20]]) hoja(m, l, [[0, 2.4], [0.5, 3], [1, 0]], 1.2, (_x, y) => (y > l * 0.45 ? AZUL : a ? V : O), { y: 0, z: -17, rx: -1.62, rz: a, n: 16 });
+      });
+      const cabeza = pieza(cuerpo, [0, 7, 10], (m) => {
         const cara = enBola(0, 11, 14, 9, 8.4, 9);
         bola(m, V, 0, 11, 14, 9, 8.4, 9, { n: 24, k: 16 });
         m.sin(() => bola(m, '#f2792f', 0, 15.6, 18.6, 5, 3, 3.4, { rx: 0.7, n: 14, k: 10 }));
@@ -813,16 +910,38 @@ const HACER = {
         for (const l of [-1, 1]) { m.sin(() => bola(m, '#fffdf4', 6 * l, 12.4, cara(6, 12.4) - 0.1, 2.5, 2.8, 1.1, { ry: 0.7 * l, n: 14, k: 10 })); ojo(m, 6.2 * l, 12.4, cara(6, 12.4) + 0.5, 1.6, 0.7 * l); }
       });
       const alas = [-1, 1].map((l) => pieza(cuerpo, [6 * l, 5, 2], (m) => m.en({ x: 5 * l, y: 5, z: 1, rz: -1.5 * l }, () => {
-        hoja(m, 31, [[0, 5], [0.3, 7.6], [0.65, 6.4], [0.9, 3], [1, 0]], 1.6, O, { ry: Math.PI / 2 * l, n: 16 });
+        hoja(m, 31, [[0, 5], [0.3, 7.6], [0.65, 6.4], [0.9, 3], [1, 0]], 1.6, (x, y) => (y > 17 + 0.5 * Math.abs(x) ? AZUL : y > 14 ? CLARO : O), { ry: Math.PI / 2 * l, n: 16 });
         m.sin(() => hoja(m, 17, [[0, 4], [0.4, 5.4], [0.8, 3.6], [1, 0]], 2, V, { ry: Math.PI / 2 * l, y: 1, z: 0.6 }));
       })));
-      return { cuerpo, alas, x, y, z, k };
+      alas.forEach((o) => { o.rotation.order = 'ZYX'; });
+      // Las patitas, para cuando se posan.
+      const pies = pieza(cuerpo, [0, -5, 1], (m) => { for (const l of [-1, 1]) for (const a of [-0.45, 0.45]) m.tubo([[3.6 * l, -4, 1], [3.6 * l, -8.6, 2], [3.6 * l + Math.sin(a) * 4, -9.6, 2 + Math.cos(a) * 4]], 0.9, '#8a7468', { n: 6, tramos: 5 }); });
+      return { cuerpo, cabeza, alas, pies, x, y, z, k };
     };
     const tres = [[0, 78, 0, 1.25], [-52, 62, -34, 1.05], [40, 52, -44, 1.05]].map(([x, y, z, k]) => uno(obj, x, y, z, k));
-    return (t, f) => {
+    /** Uno de los tres, donde diga su recorrido (rutas.js), en metros del valle; `talla`: metros por unidad. */
+    const suelto = ({ cuerpo, cabeza, alas, pies, k }, q, t, i, talla) => {
+      cuerpo.scale.setScalar(q.fuera ? 0.001 : k);
+      if (q.fuera) return;
+      const v = q.vuela, quieto = 1 - v, plana = 1 - q.bate, golpe = Math.sin(t * 11 + i * 1.7), come = q.hace === 'come' ? q.k * quieto : 0, u = rato(t, i * 1.3, 3.1, 1.9), pica = come * (u ? paso(0, 0.2, u) * (1 - paso(0.8, 1, u)) * (0.7 + 0.3 * Math.cos(t * 12)) : 0);
+      const aire = q.salto ? Math.sin(Math.PI * q.salto) : 0, para = mezcla(-0.62, -0.16, come) * quieto + 0.75 * pica - 0.7 * q.frena * v;
+      // Posado se endereza y apoya la panza en las patitas; al comer se agacha.
+      cuerpo.position.set(q.x / talla, (q.y + 0.3 * k * (quieto + 1.4 * q.frena * v) + 0.05 * v * -golpe * q.bate) / talla, q.z / talla);
+      cuerpo.rotation.set(q.rx + para, q.ry, q.rz, 'YXZ');
+      cabeza.rotation.set(-para * 0.8 + 1.1 * pica - 0.2 * q.rx, 0.75 * otea(t, i * 2.1, 2.6) * quieto * (1 - come), 0.3 * otea(t, i * 3.3 + 1, 3.7) * quieto);
+      pies.scale.setScalar(Math.max(0.001, quieto));
+      alas.forEach((o, j) => {
+        const l = j ? 1 : -1, abre = Math.max(v, 0.3 * aire);
+        // Recogida va hacia atrás, de canto y pegada al lomo.
+        o.quaternion.setFromEuler(GIRO.set(-1.2 * (1 - abre), 1.42 * l * (1 - abre), l * abre * (mezcla(0.95 * golpe, 0.2, plana) + 0.1), 'ZYX')).premultiply(BAJA.setFromAxisAngle(EJE_X, -0.2 * (1 - abre)));
+      });
+    };
+    return (t, f, { aves, talla = 1 } = {}) => {
+      if (aves) { tres.forEach((q, i) => suelto(q, aves[i], t, i, talla)); return; }
       // En círculo sobre el claro, inclinados hacia adentro.
       const a = -t * 0.42 - f;
-      tres.forEach(({ cuerpo, alas, x, y, z, k }, i) => {
+      tres.forEach(({ cuerpo, alas, pies, x, y, z, k }, i) => {
+        pies.scale.setScalar(0.001);
         const b = a + i * 0.42, R = 96 + (i - 1) * 16;
         cuerpo.position.set(Math.cos(b) * R + x * 0.1, y + 7 * Math.sin(t * 1.1 + i * 2), Math.sin(b) * R * 0.62 + z * 0.1);
         cuerpo.scale.setScalar(k);
@@ -839,12 +958,13 @@ const HACER = {
       m.sin(() => m.tubo([[0, 13, -10], [0, 20, 9], [0, 31, 22]], tabla([[0, 9], [0.5, 12.4], [1, 9]]), L, { n: 16, tramos: 12 }));
       // La cresta de espinas, de la nuca a la cola.
       for (let i = 0; i < 12; i++) { const q = i / 11, z = mezcla(20, -36, q), y = mezcla(50, 20, q ** 0.72), h = 8 * (1 - q * 0.6); m.en({ y: y - 3 + (z > 0 ? 0 : 3.4 * (1 - q)), z: z - 7 * (1 - q), rx: -0.7 }, () => m.torno([[2, -3], [1.6, h * 0.4], [0, h]], O, { sx: 0.7, n: 8 })); }
-      for (const l of [-1, 1]) {
-        m.tubo([[11 * l, 22, 8], [23 * l, 18, 10], [24 * l, 4, 15]], (t) => mezcla(5.4, 3.4, t), V, { n: 12, tramos: 12 });
-        m.tubo([[12 * l, 15, -26], [26 * l, 16, -22], [27 * l, 4, -28]], (t) => mezcla(6.6, 3.6, t), V, { n: 12, tramos: 12 });
-        for (const [cx, cz] of [[24, 15], [27, -28]]) for (const k of [-1, 0, 1]) { const a = (0.35 + k * 0.5) * l; m.tubo([[cx * l, 2.6, cz], [cx * l + Math.sin(a) * 8.6, 1.4, cz + Math.cos(a) * 8.6]], (t) => mezcla(2.4, 1, t), O, { n: 7, tramos: 4 }); }
-      }
     });
+    const PATAS = [[-1, 1, 0], [1, 1, 0.5], [-1, 0, 0.5], [1, 0, 0]].map(([l, del, w]) => ({ l, w, g: pieza(cuerpo, del ? [11 * l, 21, 9] : [12 * l, 15, -25], (m) => {
+      if (del) m.tubo([[11 * l, 22, 8], [23 * l, 18, 10], [24 * l, 4, 15]], (t) => mezcla(5.4, 3.4, t), V, { n: 12, tramos: 12 });
+      else m.tubo([[12 * l, 15, -26], [26 * l, 16, -22], [27 * l, 4, -28]], (t) => mezcla(6.6, 3.6, t), V, { n: 12, tramos: 12 });
+      const [cx, cz] = del ? [24, 15] : [27, -28];
+      for (const k of [-1, 0, 1]) { const a = (0.35 + k * 0.5) * l; m.tubo([[cx * l, 2.6, cz], [cx * l + Math.sin(a) * 8.6, 1.4, cz + Math.cos(a) * 8.6]], (t) => mezcla(2.4, 1, t), O, { n: 7, tramos: 4 }); }
+    }) }));
     const cola = pieza(cuerpo, [0, 14, -34], (m) => m.tubo([[0, 13.4, -30], [2, 9, -52], [14, 6, -72], [34, 4, -82], [54, 3.6, -78]], (t) => mezcla(9.4, 1.4, t ** 0.8), (_x, _y, _z, i) => (Math.floor(i / 75) % 2 ? O : V), { n: 14, tramos: 60 }));
     const cabeza = pieza(cuerpo, [0, 40, 22], (m) => {
       const cara = enBola(0, 47, 31, 13.4, 11.6, 17);
@@ -858,11 +978,17 @@ const HACER = {
       }
     });
     const ojos = pieza(cabeza, [0, 52, 38], (m) => { for (const l of [-1, 1]) { m.sin(() => bola(m, '#ffd45e', 8.8 * l, 52, 39.6, 3.9, 4.3, 2, { ry: 0.74 * l, n: 14, k: 10 })); ojo(m, 9.3 * l, 52, 40.6, 2.8, 0.74 * l); } });
-    return (t, f) => {
+    return (t, f, { anda = 0, zanco = 0, zancada = 34 } = {}) => {
       // Toma el sol: a ratos sube y baja la cabeza, como hacen ellos.
-      const u = rato(t, f, 9, 2.4);
-      cabeza.rotation.set(u ? 0.26 * Math.sin(u * 6.2832 * 3) : 0, 0.35 * otea(t, f, 7) * (u ? 0.2 : 1), 0);
-      cola.rotation.y = 0.12 * Math.sin(t * 0.8 + f);
+      const u = rato(t, f, 9, 2.4) * (anda > 0.02 ? 0 : 1), w = zanco * 2 * Math.PI;
+      cabeza.rotation.set(u ? 0.26 * Math.sin(u * 6.2832 * 3) : 0, 0.35 * otea(t, f, 7) * (u ? 0.2 : 1) * (1 - anda) - 0.16 * anda * Math.sin(w), 0);
+      // Corre culebreando: el cuerpo va para un lado y la cola para el otro.
+      cuerpo.rotation.y = 0.13 * anda * Math.sin(w);
+      cola.rotation.y = 0.12 * Math.sin(t * 0.8 + f) * (1 - anda) - 0.4 * anda * Math.sin(w - 0.8);
+      for (const { l, w: d, g } of PATAS) {
+        const p = zanco + d - Math.floor(zanco + d), s = p < 0.5 ? 1 - 4 * p : -Math.cos((p - 0.5) * 2 * Math.PI);
+        g.rotation.set(0, -l * anda * Math.asin(Math.min(0.9, zancada / 4 / 13.5) * s), l * 0.42 * anda * (p < 0.5 ? 0 : Math.sin((p - 0.5) * 2 * Math.PI)));
+      }
       cuerpo.scale.y = 1 + 0.01 * Math.sin(t * 1.6 + f);
       parpadea(ojos, t, f);
     };

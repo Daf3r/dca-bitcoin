@@ -282,7 +282,7 @@ export function sitioFauna(W, H, lago, fin) {
 export function visitaFauna(host, { lado, alto, x, y }) {
   const b = host.parentElement?.querySelector('#m-fauna');
   if (!b) return;
-  Object.assign(b.style, { width: `${lado}px`, height: `${alto}px`, left: `${x}px`, top: `${y}px` });
+  Object.assign(b.style, { width: `${lado}px`, height: `${alto}px`, left: `${x}px`, top: `${y}px`, transform: '' });
   actualizarVisita(b);
   if (b.dataset.instalado) return;
   b.dataset.instalado = '1';

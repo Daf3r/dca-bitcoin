@@ -1,0 +1,12 @@
+[
+  {"nombre": "pez-mojarra", "osos": [{"quien": "pesca:mojarra", "t": 1, "rz": 1.5708, "x": 50, "y": 0, "ry": 0}], "vista": {"an": 300, "al": 240, "x": 0, "y": 0, "d": 330, "sube": 0.06, "gira": 0, "k": 3, "linea": 0.0022}},
+  {"nombre": "pez-dorada", "osos": [{"quien": "pesca:dorada", "t": 1, "rz": 1.5708, "x": 50, "y": 0, "ry": 0}], "vista": {"an": 300, "al": 240, "x": 0, "y": 0, "d": 330, "sube": 0.06, "gira": 0, "k": 3, "linea": 0.0022}},
+  {"nombre": "pez-plateada", "osos": [{"quien": "pesca:plateada", "t": 1, "rz": 1.5708, "x": 50, "y": 0, "ry": 0}], "vista": {"an": 300, "al": 240, "x": 0, "y": 0, "d": 330, "sube": 0.06, "gira": 0, "k": 3, "linea": 0.0022}},
+  {"nombre": "pez-tilapia", "osos": [{"quien": "pesca:tilapia", "t": 1, "rz": 1.5708, "x": 50, "y": 0, "ry": 0}], "vista": {"an": 300, "al": 240, "x": 0, "y": 0, "d": 330, "sube": 0.06, "gira": 0, "k": 3, "linea": 0.0022}},
+  {"nombre": "pez-guapote", "osos": [{"quien": "pesca:guapote", "t": 1, "rz": 1.5708, "x": 50, "y": 0, "ry": 0}], "vista": {"an": 300, "al": 240, "x": 0, "y": 0, "d": 330, "sube": 0.06, "gira": 0, "k": 3, "linea": 0.0022}},
+  {"nombre": "pez-bagre", "osos": [{"quien": "pesca:bagre", "t": 1, "rz": 1.5708, "x": 50, "y": 0, "ry": 0}], "vista": {"an": 300, "al": 240, "x": 0, "y": 0, "d": 330, "sube": 0.06, "gira": 0, "k": 3, "linea": 0.0022}},
+  {"nombre": "pez-camaron", "osos": [{"quien": "pesca:camaron", "t": 1}], "vista": {"an": 300, "al": 240, "x": 0, "y": 52, "d": 470, "sube": 0.06, "gira": -0.35, "k": 3, "linea": 0.0022}},
+  {"nombre": "pez-cangrejo", "osos": [{"quien": "pesca:cangrejo", "t": 1}], "vista": {"an": 300, "al": 240, "x": 0, "y": 52, "d": 470, "sube": 0.06, "gira": -0.35, "k": 3, "linea": 0.0022}},
+  {"nombre": "pez-bota", "osos": [{"quien": "pesca:bota", "t": 1}], "vista": {"an": 300, "al": 240, "x": 0, "y": 52, "d": 330, "sube": 0.06, "gira": -0.35, "k": 3, "linea": 0.0022}},
+  {"nombre": "pez-otrabota", "osos": [{"quien": "pesca:otrabota", "t": 1}], "vista": {"an": 300, "al": 240, "x": 0, "y": 52, "d": 330, "sube": 0.06, "gira": -0.35, "k": 3, "linea": 0.0022}}
+]
