@@ -206,7 +206,7 @@ async function lago() {
   const con = async (esc, ...casos) => { const s = await servidor(esc); try { await Promise.all(casos.map((c) => mira(s, ...c))); } finally { s.parar(); } };
   await Promise.all([
     con('anio', ['52-1920', { width: 1920, height: 1080 }, async (p) => {
-      assert.match(await dice(p), /\d+ de 52 compras valen hoy más que el día en que se hicieron Cada farolito es una compra\./);
+      assert.match(await dice(p), /\d+ de 52 compras valen hoy más que el día en que se hicieron Cada farolito es una compra\..*Toca un farolito para ver su compra\./);
       // Con el teclado, del último hacia atrás; Intro abre su comprobante, que dice lo mismo.
       await p.focus('.fl-mando');
       await p.keyboard.press('ArrowLeft');
@@ -218,7 +218,7 @@ async function lago() {
       assert.ok((await dice(p, '#d-comp')).includes(texto.match(/[\d,]+ sats/)[0]), 'el comprobante es el de ese farolito');
       await p.keyboard.press('Escape');
     }], ['juntas-320', { width: 320, height: 640, config: { letra: 'muy-grande' }, efectos: 'ninguno', lector: true }, async (p) => {
-      assert.match(await dice(p), /Cada farolito junta las compras de un mes\./);
+      assert.match(await dice(p), /Cada farolito junta las compras de un mes\..*Toca un farolito para ver sus compras\./);
       assert.doesNotMatch(await dice(p), /\b(tu|tus|compraste|hiciste)\b/i);
       const c = await p.locator('.fl-mando').boundingBox();
       await p.locator('.fl-mando').click({ position: { x: c.width * 0.7, y: c.height * 0.3 } });

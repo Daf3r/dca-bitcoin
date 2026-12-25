@@ -88,7 +88,7 @@ function pinta() {
   const orilla = 14 + Math.max(...[...reglas].map((e) => e.offsetWidth)), w = ancho - orilla - 14;
   const talla = Math.max(13, Math.min(46, alto * 0.13, (w / n) * 1.5));
   sitios = v.luces.map((l, i) => ({ ...l, x: orilla + (w * (i + 0.5)) / n, y: en(l.alto), fila: (i * 7) % 3 }));
-  lago = { alto, talla };
+  lago = { alto, talla, junta: v.junta };
   if (elegido >= n) elegido = -1;
   const [de, a] = caja.querySelectorAll('.fl-fechas span');
   de.textContent = n > 1 ? mes(v.luces[0].desde) : '';
@@ -129,7 +129,7 @@ function elige(i, otraVez = false) {
   const texto = n > 1 ? `${s.desde === s.hasta ? '' : `${s.desde.slice(0, 4) === s.hasta.slice(0, 4) ? fechaCorta(s.desde) : fechaLarga(s.desde)} a `}${fechaLarga(s.hasta)} · ${entero(n)} compras, ${entero(s.sats)} sats a ${usd0(s.precio)} de promedio · ${hoy}` : `${fechaLarga(s.desde)} · ${entero(s.sats)} sats a ${usd0(s.precio)} · ${hoy}`;
   mando.setAttribute('aria-valuenow', String((i < 0 ? sitios.length - 1 : i) + 1));
   mando.setAttribute('aria-valuetext', texto);
-  $('fl-lee').textContent = i < 0 ? 'Toca un farolito para ver su compra.' : texto;
+  $('fl-lee').textContent = i < 0 ? `Toca un farolito para ver ${lago.junta ? 'sus compras' : 'su compra'}.` : texto;
   boton.hidden = i < 0;
   boton.textContent = n > 1 ? 'Ver esas compras' : 'Comprobante';
   marca.hidden = i < 0;
