@@ -1,6 +1,6 @@
 /* 508 · El calendario para imprimir. La hoja se mide por su propio ancho (cqw): se ve igual en la pantalla, a cualquier tamaño, y en el papel. */
 #d-calendario { padding: 0; width: min(76rem, 94vw); max-width: none; height: min(94dvh, 62rem); max-height: none; overflow: hidden; border-radius: 30px; }
-#d-calendario[open] { display: flex; flex-direction: column; }
+#d-calendario:is([open], [data-se-va]) { display: flex; flex-direction: column; }
 #d-calendario::backdrop { backdrop-filter: none; background: radial-gradient(ellipse, #082128d9, #03161ef7); }
 #d-calendario .an-cab { flex: none; padding: 10px 14px 10px 26px; }
 #d-calendario .an-cab h2 { font: 625 1.5rem/1.1 var(--serif); font-variant-numeric: lining-nums; }

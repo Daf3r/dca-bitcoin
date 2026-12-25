@@ -8,6 +8,7 @@ import { destelloRio } from './arte-piedras.js';
 import { R } from './estado.js';
 import { proyectar } from './proyeccion.js';
 import { tocarPasos } from './sonido.js';
+import { alIrse } from './ventanas.js';
 
 const suma = (lista, campo) => lista.reduce((t,x)=>t+x[campo],0);
 const fecha = f => fechaCorta(f)+' '+f.slice(0,4);
@@ -143,7 +144,7 @@ export function explorar(vista, obra, elegido, ancla, volver) {
     document.removeEventListener('visibilitychange',suspender);
     pausa();
     d.close();
-    d.remove();
+    alIrse(d,()=>d.remove());
     volver(i,otra,dia);
   }
   const cerrar = ()=>salir(null);

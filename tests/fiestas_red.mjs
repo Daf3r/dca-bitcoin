@@ -46,7 +46,9 @@ try{
         // 497 · Cada fecha enseña su foto de la plaza, y ningún dibujo.
         assert.deepEqual(await obra.evaluate(e=>[e.querySelectorAll('svg').length,getComputedStyle(e.querySelector('.re-lamina > i')).backgroundImage.match(/foto-red-([a-z]+)\.webp/)?.[1]]),[0,hito]);
         if(efectos==='todos')await p.waitForFunction(()=>document.querySelector('#red-lista details[open] .re-postal').getAnimations({subtree:true}).length>0);
-        else assert.ok(await obra.evaluate(e=>!e.getAnimations({subtree:true}).length));
+        else if(efectos==='ninguno')assert.ok(await obra.evaluate(e=>!e.getAnimations({subtree:true}).length));
+        // Con «Esenciales» se despliega una vez (260 ms) y se queda quieta: un movimiento de ambiente no terminaría nunca.
+        else await p.waitForFunction(()=>!document.querySelector('#red-lista details[open] .re-postal').getAnimations({subtree:true}).length,null,{timeout:2000});
         await foto(fila,hito);
       }
       assert.equal(await eventos(),antes);

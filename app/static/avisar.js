@@ -1,4 +1,5 @@
 import { $ } from './estado.js';
+import { CORTO, VA, interfazQuieta } from './movimiento.js';
 import { osito } from './ositos.js';
 
 // --------------------------------------------------------------- avisos
@@ -12,7 +13,7 @@ const vistaValle = typeof IntersectionObserver === 'function' ? new Intersection
 
 // En «Todo junto» el botón vive en su propia columna y la barra está
 // oculta. Al desplazar la página puede pasar por debajo de un aviso.
-const avisoAncho = matchMedia('(min-width: 1100px)');
+export const avisoAncho = matchMedia('(min-width: 1100px)');
 function situarAviso() {
   const caja = $('aviso');
   if (!caja || caja.hidden || !avisoAncho.matches) return;
@@ -37,6 +38,23 @@ function situarAviso() {
   const margen = Math.max(0, Math.min(abajo, innerHeight - height - 12));
   caja.style.setProperty('--aviso-abajo', `${Math.ceil(margen)}px`);
 }
+/** (644) El aviso que se va: para la app ya no está (`hidden`), pero se ve bajar un instante, con lo que decía y sin recibir toques. @type {Animation | null} */
+let yendose = null, yendoseBreve = null;
+function irse(caja) {
+  if (caja.hidden || interfazQuieta() || document.hidden || !caja.getClientRects().length) return false;
+  clearTimeout(avisoTimer);
+  caja.style.setProperty('display', getComputedStyle(caja).display, 'important');
+  caja.style.pointerEvents = 'none';
+  caja.hidden = true;
+  const baja = (/** @type {HTMLElement} */ e) => e.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 12px' }], { duration: CORTO, easing: VA, fill: 'forwards' });
+  const mia = baja(caja), breve = $('aviso-titular');
+  yendose = mia;
+  if (breve.textContent) yendoseBreve = baja(breve);
+  const fin = () => { if (yendose === mia) avisar(''); };
+  mia.onfinish = fin;
+  setTimeout(fin, CORTO + 100); // sin cuadros no termina
+  return true;
+}
 /**
  * La barra de aviso de abajo. `accion` + `etiqueta` dan un botón propio (p. ej. «Deshacer»); sin `etiqueta`, la acción es «Reintentar».
  * `temporal` la retira sola a los `ms` (con su barra de tiempo); un aviso temporal sin botón propio no lleva botón.
@@ -46,9 +64,16 @@ function situarAviso() {
 export function avisar(texto, accion = null, temporal = false, { etiqueta = null, ms = TIEMPO_AVISO, sello = false, efemeride = false, titular = null } = {}) {
   // El saludo del calendario cede el sitio a los avisos del libro y de red.
   if (efemeride && !$('aviso').hidden) return;
-  clearTimeout(avisoTimer);
-  reconectando = false;
   const caja = $('aviso');
+  reconectando = false;
+  if (!texto && !yendose && irse(caja)) return;
+  clearTimeout(avisoTimer);
+  const llega = Boolean(texto) && (caja.hidden || caja.hasAttribute('data-efemeride'));
+  if (yendose) {
+    for (const a of [yendose, yendoseBreve]) a?.cancel();
+    yendose = yendoseBreve = null;
+    for (const k of ['display', 'pointer-events']) caja.style.removeProperty(k);
+  }
   $('aviso-txt').textContent = texto;
   const breve = $('aviso-titular');
   breve.textContent = efemeride && texto ? titular || texto : '';
@@ -90,6 +115,8 @@ export function avisar(texto, accion = null, temporal = false, { etiqueta = null
   // Un solo guía a la vez: mientras espera arropado en el aviso, el del dock no está (es el mismo osito).
   document.documentElement.toggleAttribute('data-guia-fuera', !se.hidden && cual === 'cobija');
   caja.style.setProperty('--aviso-ms', `${ms}ms`);
+  // Uno que reemplaza a otro también se nota: el cartel no cambia de letra en seco.
+  if (texto && !llega && !interfazQuieta()) caja.animate([{ opacity: 0.35, translate: '0 5px', offset: 0 }], { duration: CORTO, easing: 'ease-out' });
   if (texto) {
     situarAviso();
     window.addEventListener('resize', situarAviso);

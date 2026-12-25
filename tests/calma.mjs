@@ -4,6 +4,9 @@
 // Una página donde la prueba intercepta la red (`route`) manda sobre sus tiempos: ahí no se añade nada.
 const TOPE = 8000, RESPIRO = 120, CUENTAN = new Set(['fetch', 'xhr', 'script', 'stylesheet']), hechas = new WeakSet();
 
+/** Termina de llegar cada ventana abierta, y el aviso. @param {import('playwright').Page} p */
+const enSuSitio = (p) => p.evaluate(() => { for (const d of document.querySelectorAll('dialog[open], #aviso')) for (const a of d.getAnimations()) if (a.effect?.getTiming().iterations === 1 && !a.effect.pseudoElement && a.playState === 'running') a.finish(); }).catch(() => { /* la página se fue */ });
+
 /** @param {import('playwright').Page} p */
 function serena(p) {
   if (hechas.has(p)) return;
@@ -19,7 +22,18 @@ function serena(p) {
       await espera(40);
       if (!vivas.size) await espera(RESPIRO);
     }
+    if (ms >= 400) await enSuSitio(p);
   };
+  // (642) Una ventana que se espera abierta se mide ya en su sitio: mientras llega está un poco más chica (ventanas.js), y con la máquina
+  // cargada pueden pasar cientos de milisegundos sin un cuadro.
+  const busca = p.waitForSelector.bind(p);
+  p.waitForSelector = /** @type {any} */ (async (/** @type {string} */ s, /** @type {any} */ o) => {
+    const e = await busca(s, o);
+    if (/\[open\]|#d-|#aviso/.test(s) && !/hidden|detached|attached/.test(o?.state ?? '')) {
+      await enSuSitio(p);
+    }
+    return e;
+  });
 }
 
 /** Las páginas de un contexto ya abierto. */

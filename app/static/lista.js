@@ -12,6 +12,7 @@ import { $, R, S, api, esAdmin, normalizar, precioVigente, reducido, vozLibro } 
 import { abrirComprobante } from './comprobante.js';
 import { abrirHoja, esc } from './hoja.js';
 import { cumpleDeHoy, pintar } from './pintar.js';
+import { alIrse } from './ventanas.js';
 
 // ----------------------------------------------------------------- lista
 // Compras, ventas y traslados en una sola lista, agrupada por mes, con búsqueda, filtros y orden (solo cambian lo que se ve aquí:
@@ -698,10 +699,12 @@ document.addEventListener('visibilitychange', () => {
 });
 dTabla.addEventListener('close', () => {
   if (document.hidden) { soltarTablaCerrada(); return; }
-  if (dTabla.open || !fuenteTabla || !$('dt').tBodies.length) return;
-  const guardadas = document.createDocumentFragment();
-  guardadas.append(...$('dt').children);
-  fuenteTabla.guardadas = guardadas;
+  alIrse(dTabla, () => {
+    if (dTabla.open || !fuenteTabla || !$('dt').tBodies.length) return;
+    const guardadas = document.createDocumentFragment();
+    guardadas.append(...$('dt').children);
+    fuenteTabla.guardadas = guardadas;
+  });
 });
 // El precio no altera las fechas, el orden o las acciones. Conservar los
 // botones de edición y el desplazamiento aunque la tabla tenga 600 filas.

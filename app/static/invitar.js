@@ -3,6 +3,7 @@
 import { $, api } from './estado.js';
 import { copiarTexto } from './copiar.js';
 import { postalDelValle } from './postal-valle.js';
+import { alIrse } from './ventanas.js';
 
 const panel=$('dc-invitar'), cuenta=$('d-cuenta'), ruta='/api/valle/invitacion';
 const fecha=new Intl.DateTimeFormat('es-SV',{timeZone:'America/El_Salvador',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
@@ -131,7 +132,7 @@ export function guardarInvitacion() {
   aviso('');
   $('pv-postal').replaceChildren();
 }
-cuenta.addEventListener('close',()=>{if (!cuenta.open) guardarInvitacion()});
+cuenta.addEventListener('close',()=>{if (!cuenta.open) alIrse(cuenta,guardarInvitacion)});
 window.addEventListener('pagehide',guardarInvitacion);
 window.addEventListener('pageshow',e=>{ if (e.persisted && abierta()) abrirInvitacion(); });
 

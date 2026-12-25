@@ -1,6 +1,7 @@
 // 196 y 454 · El valle en 3D para guardarlo como fondo de pantalla. No se captura la
 // pantalla ni se lee el contenido de los paneles, la sesión o las compras.
 import {fondo,LAMINAS} from './fondos.js';
+import { alIrse } from './ventanas.js';
 
 const luces=[['Alba','alba'],['Día','dia'],['Ocaso','ocaso'],['Azul','azul'],['Noche','noche'],['Portal','portal']];
 const discreto=()=>document.documentElement.hasAttribute('data-discreto');
@@ -117,8 +118,7 @@ export function cartas(indice,dia,origen) {
   buscar('.cerrar').addEventListener('click',()=>d.close());
   d.addEventListener('close',()=>{
     obs.disconnect();
-    liberar();
-    d.remove();
+    alIrse(d,()=>{ liberar(); d.remove(); });
     if(!discreto())origen.focus({preventScroll:true});
   },{once:true});
   dibujar();

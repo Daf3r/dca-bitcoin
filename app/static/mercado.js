@@ -1,11 +1,12 @@
 import { aFecha, costoVsPromedio, etapaSiguiente, etapasHasta, entero, rangoEtapa, fechaCorta, fechaLarga, hoyISO, masMovieron, numCorto, pct, perfilDolar, serieCostoPromedio, serieGrafico, serieSatsAcum, serieSatsPorDolar, serieValor, usd0, usdSigno } from './lib.js';
 import { encuadrar, periodoAnterior, rangoInicial, tramosDePrecio } from './intervalos.js';
-import { cuadroDe, dibujarGrafico, instalarLectura, soltarGrafico } from './grafico.js';
+import { altoPara, cuadroDe, dibujarGrafico, instalarLectura, soltarGrafico } from './grafico.js';
 import { dibujarValor, instalarLecturaValor } from './valor.js';
 import { dibujarEscalera, instalarEscalera } from './escalera.js';
 import { caidaVisible } from './reportes.js';
 import { actualizarBalanza, anclarPuesto } from './balanza.js';
 import { conTransicion, sinMovimiento } from './movimiento.js';
+import { acomodando } from './acomodar.js';
 import { abrirHoja } from './hoja.js';
 import { avisar } from './avisar.js';
 import { $, R, S, esAdmin, precioVigente, vozLibro } from './estado.js';
@@ -81,8 +82,11 @@ export function pintarMercado() {
   if (S.rango === null && S.cargado) S.rango = rangoPorDefecto();
   document.querySelectorAll('#rangos button, #dg-rangos button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.r) === S.rango)));
   const listo = S.histEstado === 'ok' && S.cargado;
-  host.classList.toggle('esqueleto', S.histEstado === 'cargando' || !S.cargado);
+  const espera = S.histEstado === 'cargando' || !S.cargado;
+  host.classList.toggle('esqueleto', espera);
+  $('mercado').toggleAttribute('data-espera', espera);
   if (!listo) {
+    host.style.setProperty('--g-espera', `${altoPara(host.clientWidth) + 12}px`);
     host.innerHTML = S.histEstado === 'error' ? `<p class="g-vacio">${ilustracion('grafico')}El histórico de precios no está disponible ahora. Lo demás funciona igual.</p>` : '';
     $('g-lectura').textContent = S.histEstado === 'error' ? '' : 'Cargando el histórico de precios…';
     ajustarTramo(false);
@@ -337,7 +341,7 @@ new ResizeObserver(alCuadro(ajustarValor)).observe($('v-lienzo'));
 for (const id of ['rangos', 'dg-rangos']) {
   $(id).addEventListener('click', (e) => {
     const b = e.target.closest('button');
-    if (b) { recorte = null; S.rango = Number(b.dataset.r); pintarMercado(); }
+    if (b) { recorte = null; S.rango = Number(b.dataset.r); acomodando($('lienzo'), pintarMercado); }
   });
 }
 const ajustarMercado = () => { const w = $('lienzo').clientWidth; if (w && w !== anchoGrafico) pintarMercado(); };
@@ -583,7 +587,9 @@ export function pintarVistas() {
   $('vistas').hidden = !(S.cargado && hay);
   if (!d[vista]) vista = 'precio';
   document.querySelector('.cuerpo').dataset.vista = vista;
-  document.querySelectorAll('#vistas button[data-vista]').forEach((b) => { b.hidden = !d[b.dataset.vista]; b.setAttribute('aria-pressed', String(b.dataset.vista === vista)); });
+  // (647) «Valor» espera el histórico: su sitio está desde el principio, y al llegar no corre a los demás de debajo del dedo.
+  const espera = !d.valor && S.histEstado === 'cargando' && R.nCompras >= 3;
+  document.querySelectorAll('#vistas button[data-vista]').forEach((b) => { b.disabled = espera && b.dataset.vista === 'valor'; b.hidden = !d[b.dataset.vista] && !b.disabled; b.setAttribute('aria-pressed', String(b.dataset.vista === vista)); });
   $('vz-abrir').hidden = !d.valor || $('vistas').hidden;
   $('costo-prom').hidden = !d.costo;
   $('sats-acum').hidden = !d.sats;

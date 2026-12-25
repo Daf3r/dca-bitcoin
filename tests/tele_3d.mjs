@@ -26,10 +26,20 @@ const TAPAN = () => {
   for (const e of document.querySelectorAll('#s-sats, #s-unidad, #s-valor > *')) { const c = caja(e); if (c.w && sobre({ x: c.x - 8, y: c.y - 8, w: c.w + 16, h: c.h + 16 })) malas.push('el saldo toca la montaña'); }
   return malas;
 };
+/** (649) Cuántas veces pinta el valle en cada cuadro de la pantalla: `window.__veces`, una cuenta por cuadro. */
+const CUENTA = () => {
+  const pide = window.requestAnimationFrame.bind(window); let cuadro = -1;
+  /** @type {any} */ (window).__veces = [];
+  window.requestAnimationFrame = (f) => {
+    const suyo = /valle-3d\.js/.test(new Error().stack ?? '');
+    return pide((t) => { if (suyo) { const l = /** @type {any} */ (window).__veces; if (t !== cuadro) { cuadro = t; l.push(0); } l[l.length - 1]++; } f(t); });
+  };
+};
 try {
   for (const [libro, width, height, hora] of [['anio', 1920, 1080, 10], ['milbtc', 1920, 1080, 20], ['anio', 1366, 768, 17]]) {
     const s = await servidor(libro), { p, abrir, foto, cerrar } = await pagina(b, s.url, { width, height, hora, config: { tresd: '3d' } });
     p.setDefaultTimeout(120000);
+    await p.addInitScript(CUENTA);
     await abrir('/#tv');
     await p.waitForSelector('html[data-tv][data-tresd]', { state: 'attached' });
     await prestado(p);
@@ -56,6 +66,9 @@ try {
       await p.waitForFunction(() => !document.querySelector('#tv-cartel'));
       assert.equal(await p.evaluate(() => window.__tele.estorbos), null);
     }
+    // (649) Una sola vez por cuadro: quedaban dos bucles y la tele, que pasa horas encendida, trabajaba el doble.
+    const veces = await p.evaluate(() => /** @type {any} */ (window).__veces.slice(-6));
+    assert.ok(veces.length === 6 && veces.every((n) => n === 1), `cada cuadro se pinta una vez, y no ${veces}`);
     await cerrar();
     s.parar();
   }

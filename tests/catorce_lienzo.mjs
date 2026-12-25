@@ -28,7 +28,7 @@ try {
     assert.equal(await p.locator('#montana[data-en-pueblo]').count(),1);
     await p.evaluate(()=>document.querySelector('#pu-cerrar').click());
     await p.waitForFunction(()=>!document.querySelector('#montana[data-en-pueblo]'));
-    assert.equal(await p.locator('#pu-paisaje > *').count(),0);
+    await p.waitForFunction(()=>!document.querySelector('#pu-paisaje > *')); // se vacía cuando la ventana termina de irse (642)
   }
   assert.deepEqual(await p.evaluate(()=>[document.querySelector('.sierra-gl')===primero,laminas.size]),[true,inicial]);
   for(let i=0;i<3;i++){

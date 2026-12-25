@@ -53,7 +53,7 @@ try{
     assert.equal(await p.evaluate(()=>document.activeElement.id),'dc-cerrar');
     await foto('295-'+width+'-cuenta');
     await p.keyboard.press('Enter');
-    assert.ok(!await p.locator('#d-cuenta').isVisible());
+    await p.locator('#d-cuenta').waitFor({state:'hidden'}); // la ventana se despide antes de quitarse (642)
     assert.equal(await p.evaluate(()=>document.activeElement.id),'cuenta-btn');
     if(!lector){
       await p.locator('.anotar').first().click();
@@ -67,9 +67,12 @@ try{
     for (const [vista,id] of [['resumen','t-tramo'],['graficos','t-mercado'],['historia','t-historia'],['movimientos','t-compras']]){
       if(vista!=='resumen')await p.locator('#pestanas [data-pestana="'+vista+'"]').click();
       await p.waitForSelector('#'+id);
-      const ajenos=await p.evaluate(nombre=>[...document.querySelectorAll('#principal [data-p]')]
+      const lasAjenas=()=>p.evaluate(nombre=>[...document.querySelectorAll('#principal [data-p]')]
         .filter(el=>el.dataset.p!==nombre&&el.getClientRects().length)
         .map(el=>el.id||el.className),vista);
+      // Las de la pestaña anterior se despiden un instante (643): se les da un segundo, no más.
+      let ajenos=await lasAjenas();
+      for(let i=0;i<20&&ajenos.length;i++){ await p.waitForTimeout(50); ajenos=await lasAjenas(); }
       assert.deepEqual(ajenos,[],'cada vista contiene solo sus propias tarjetas en '+vista);
       const dibujo=await p.locator('#'+id).evaluate(el=>{
         const estilo=getComputedStyle(el,'::before');

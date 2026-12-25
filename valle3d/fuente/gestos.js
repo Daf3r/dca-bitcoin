@@ -1,6 +1,7 @@
 // Cómo se mueven los ositos. Cada brazo tiene hombro, codo y muñeca: aquí se dice dónde va la patita y hacia dónde mira la palma, y el
 // brazo se dobla solo para llegar. Al caminar, el brazo de un lado va con la pata del otro; el pie se apoya plano y empuja con la punta.
 import * as T from 'three';
+import { peso } from './peso.js';
 import { paso, tope } from './util.js';
 
 const { PI, abs, cos, max, min, sin } = Math;
@@ -122,7 +123,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
   };
   /**
    * Un gesto que cambia de golpe no se ve cortado: lo que falte para llegar se reparte en un momento. Lo que ya se mueve parejo pasa igual, sin
-   * retraso. Con el reloj parado o de un salto (una foto), manda el gesto tal cual. `trote`: cuánto avanzó el paso en este cuadro, en radianes. Corriendo, el
+   * retraso. De un salto a otra hora (una foto), manda el gesto tal cual; el mismo instante otra vez (`dt` 0, el modo foto) se queda como iba. `trote`: cuánto avanzó el paso en este cuadro, en radianes. Corriendo, el
    * brazo va y viene deprisa (`a.vaiven`): sin apartarlo, a 30 cuadros por segundo cada paso parecía un tirón y la patita se iba subiendo sola. (521)
    */
   function enlaza(a, t, dt, trote) {
@@ -139,7 +140,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
         s.ini = t;
         s.dura = min(0.55, 0.24 + max(s.dm.length() / 210, s.dq.angleTo(UNO) * 0.09)); // una muñeca que da media vuelta necesita su tiempo
       }
-    } else { s.ini = -99; s.v.set(0, 0, 0); s.v0.set(0, 0, 0); }
+    } else if (dt) { s.ini = -99; s.v.set(0, 0, 0); s.v0.set(0, 0, 0); }
     s.va.copy(a.meta).sub(a.vaiven);
     s.p0.copy(a.vaiven);
     s.giro.copy(a.pone);
@@ -156,7 +157,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       s.vm.copy(a.meta).sub(s.meta).divideScalar(dt);
       s.vp.copy(a.polo).sub(s.polo).divideScalar(dt);
       s.vq.copy(a.pone).multiply(s.pone.invert());
-    } else { s.vm.set(0, 0, 0); s.vp.set(0, 0, 0); s.vq.identity(); }
+    } else if (dt) { s.vm.set(0, 0, 0); s.vp.set(0, 0, 0); s.vq.identity(); }
     s.meta.copy(a.meta);
     s.polo.copy(a.polo);
     s.pone.copy(a.pone);
@@ -165,11 +166,11 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
   const cuello = { va: [0, 0, 0], v: [0, 0, 0], sale: [0, 0, 0], vs: [0, 0, 0], d: [0, 0, 0], ini: -99 };
   function enlazaCuello(r, t, dt) {
     const s = cuello, va = [r.x, r.y, r.z], sigue = dt > 0 && dt < 0.2;
-    if (sigue && va.some((x, i) => abs(x - s.va[i] - s.v[i] * dt) > 0.07 + 8 * dt * dt)) { s.d = s.sale.map((x, i) => x + s.vs[i] * dt - va[i]); s.ini = t; s.v = [0, 0, 0]; } else s.v = sigue ? va.map((x, i) => (x - s.va[i]) / dt) : [0, 0, 0];
-    if (!sigue) s.ini = -99;
+    if (sigue && va.some((x, i) => abs(x - s.va[i] - s.v[i] * dt) > 0.07 + 8 * dt * dt)) { s.d = s.sale.map((x, i) => x + s.vs[i] * dt - va[i]); s.ini = t; s.v = [0, 0, 0]; } else if (dt) s.v = sigue ? va.map((x, i) => (x - s.va[i]) / dt) : [0, 0, 0];
+    if (!sigue && dt) s.ini = -99;
     s.va = va;
     const k = 1 - suave((t - s.ini) / 0.42), sale = va.map((x, i) => x + s.d[i] * k);
-    s.vs = sigue ? sale.map((x, i) => (x - s.sale[i]) / dt) : [0, 0, 0];
+    if (dt) s.vs = sigue ? sale.map((x, i) => (x - s.sale[i]) / dt) : [0, 0, 0];
     s.sale = sale;
     r.set(...sale);
   }
@@ -304,7 +305,8 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     },
   }[quien] ?? (() => [0, 0, 0]);
   const ORO = new T.Quaternion();
-  let afina = 0, tAntes = -99, salto0 = 0, zanco0 = 0, trote0 = 0;
+  const pesa = peso(b, base);
+  let afina = 0, tAntes = -99, salto0 = 0, zanco0 = 0, trote0 = 0, trote = 0;
 
   /**
    * `anda` (0 a 1) y `zanco` (vueltas de paso) para caminar; `saluda` y `brinca` de 0 a 1; `brazo`: cuál saluda (-1, 1 o 0 para los
@@ -312,33 +314,41 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
    * postura de `TOMA`, o [postura, otra, cuánto de la otra], o `{ capas: [[postura, peso]…] }` para ir de una a otra (camina.js); `barre` mueve la escoba; `ladea` recuesta la cabeza; `duerme` cierra los ojos;
    * `monta`, cuánto lleva las patas abiertas, a hombros de otro (juntos.js); `afina`, cuánto deja de tocar para afinar; `sacude`, cuánto levanta la `pata` (0 o 1) para sacudirle el polvo.
    */
-  const anima = (t, { anda = 0, zanco = 0, saluda = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0 } = {}) => {
+  const anima = (t, { anda = 0, zanco = 0, saluda = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, prepara = 0 } = {}) => {
     afina = af;
     const dt = t - tAntes;
     tAntes = t;
     // Un brinco que se empieza se acaba, y a medias no se empieza.
-    if (dt > 0 && dt < 0.2) brinca = brinca < 0.02 && salto0 > 0.03 && salto0 < 0.97 ? min(1, salto0 + dt / 0.55) : brinca > 0.12 + 2 * dt && salto0 <= 0.01 ? 0 : brinca;
+    // (649) El mismo instante otra vez (el modo foto) se queda como iba; a otra hora de un salto, sin nada de lo de antes.
+    const sigue = dt > 0 && dt < 0.2;
+    if (dt === 0) brinca = salto0;
+    else if (sigue) brinca = brinca < 0.02 && salto0 > 0.03 && salto0 < 0.97 ? min(1, salto0 + dt / 0.55) : brinca > 0.12 + 2 * dt && salto0 <= 0.01 ? 0 : brinca;
     salto0 = brinca;
-    const va = Math.sqrt(anda) * min(1.6, abs(zanco - zanco0) * PI * 2), trote = min(max(va, trote0), trote0 * 1.2 + 0.03);
+    if (sigue) {
+      const va = Math.sqrt(anda) * min(1.6, abs(zanco - zanco0) * PI * 2);
+      trote = min(max(va, trote0), trote0 * 1.2 + 0.03);
+      trote0 = va;
+    } else if (dt) trote = trote0 = 0;
     zanco0 = zanco;
-    trote0 = va;
-    const f = t + fase * 7.3, res = sin(f * 1.9), w = zanco * PI * 2, s = sin(w) * anda, co = cos(w) * anda, quieto = 1 - anda;
+    // (641) Lo que de verdad avanza dice cómo pisa y cuánto pesa (peso.js).
+    const pisada = pesa.mide(dt, anda, zanco), { w } = pisada;
+    anda = pisada.anda;
+    const f = t + fase * 7.3, res = sin(f * 1.9), s = sin(w) * anda, co = cos(w) * anda, quieto = 1 - anda;
     // El brinco: sube, cae y dobla las rodillas con la misma velocidad que traía; de ahí mismo sale el siguiente, sin enderezarse de golpe en medio.
-    const encoge = brinca > 0.76 ? 0.5 * sin((PI * (1 - brinca)) / 0.24) : 0, sal = sin(PI * tope(brinca / 0.76)), vuela = sal * sal, pesa = sin(f * 0.43) * quieto;
+    const encoge = (brinca > 0.76 ? 0.5 * sin((PI * (1 - brinca)) / 0.24) : 0) + 0.5 * prepara, sal = sin(PI * tope(brinca / 0.76)), vuela = sal * sal, mueve1 = sin(f * 0.43) * quieto;
     // El cuerpo: respira, pasa el peso de una pata a la otra y, al andar, se balancea sobre la que apoya.
-    cu.position.set(base[1].x + (sentado ? 0 : pesa * 0.55) - co * 1.5, base[1].y + abs(cos(w)) * anda * 2.2 - anda * 0.8 + sal * 9 - encoge * 2.4, base[1].z);
+    const { corre } = sentado ? { corre: 0 } : pesa.pisa(w, anda), sube1 = (cos(w) ** 2 * (1 - corre) * 2.3 + sin(w) ** 2 * corre * 3) * anda - anda * 0.8;
+    cu.position.set(base[1].x + (sentado ? 0 : mueve1 * 0.55) - co * 1.5, base[1].y + sube1 + sal * 9 - encoge * 2.4 - pesa.hunde, base[1].z);
     cu.scale.set(1 + res * 0.007 + encoge * 0.035 - sal * 0.012, 1 + res * 0.013 - encoge * 0.07 + sal * 0.03, 1 + res * 0.012 + encoge * 0.03);
     const ba = barre * sin(t * 2.7 + fase);
-    cu.rotation.set(anda * 0.06 + (sentado ? res * 0.006 : 0) + barre * 0.07, -s * 0.13 + ba * 0.3, co * 0.075 + pesa * 0.014 + mece * 0.05);
+    cu.rotation.set(anda * 0.06 + (sentado ? res * 0.006 : 0) + barre * 0.07 + pesa.carga - prepara * 0.045, -s * 0.13 + ba * 0.3, co * 0.075 + mueve1 * 0.014 + mece * 0.05 + pesa.ladea);
     // La cabeza va por su cuenta: mira a un lado, se queda y vuelve. Al andar compensa el balanceo.
     const lado = paso(0.25, 0.75, sin(f * 0.37 + fase) * 0.5 + 0.5) * 2 - 1;
-    // Las patas, con el tobillo: plano al apoyar, la punta arriba al dar el paso.
+    // Las patas ya pisaron (peso.js): aquí, el brinco y el polvo de los zapatos.
     if (!sentado) {
-      const sube = [max(0, -cos(w)) * anda, max(0, cos(w)) * anda];
-      [[pi, fi, s, 5], [pd, fd, -s, 6]].forEach(([p, pie, v, i], j) => {
-        p.rotation.set(v * 0.62, 0, 0);
-        p.position.y = base[i].y + sube[j] * 2.6 + sal * 9 - encoge * 0.8;
-        pie.rotation.set(-v * 0.5 - sube[j] * 0.34 + max(0, v) * (1 - sube[j]) * 0.42 + sal * 0.5, 0, 0);
+      [[pi, fi], [pd, fd]].forEach(([p, pie], j) => {
+        p.position.y += sal * 9 - encoge * 0.8;
+        pie.rotation.x += sal * 0.5;
         if (sacude && j === pata) {
           p.rotation.x -= sacude * (0.62 + 0.05 * sin(t * 19));
           p.position.y += sacude * 3.6;
@@ -363,6 +373,10 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
         a.meta.y = a.h.y + (y * C - z * S) + dobla;
         a.meta.z = a.h.z + (y * S + z * C) + dobla * 0.5;
         inclina(a, g * 0.85);
+        // Con manto o con la falda abierta, el brazo que va hacia atrás pasa por fuera de la tela.
+        const fuera = (['jose', 'maria'].includes(quien) ? 9.5 : b[17].userData.tela ? 3 : 0) * anda * (0.35 + 0.65 * paso(-0.25, 0.3, g));
+        a.meta.x += a.l * fuera;
+        a.polo.x += a.l * fuera * 0.8;
       }
       (a.vaiven ??= new T.Vector3()).copy(a.meta).sub(a.f);
       if (sacude) mueve(a, a.l * 3.4 * sacude, 3 * sacude + 0.6 * sin(t * 19) * sacude, 0);
@@ -400,11 +414,16 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     }
     ca.rotation.set(-0.02 + sin(f * 0.53) * 0.03 - mira[1] * 0.12 - alza * 0.04 - cielo * 0.26 + baja * 0.26 + cx + anda * (0.02 * cos(2 * w) - 0.05) + encoge * 0.05, giro + lado * 0.2 * (1 - anda * 0.6) * (1 - min(1, abs(cy) * 3)) + mira[0] * 0.28 + s * 0.1 + cy + gira - ba * 0.2, sin(f * 0.44 + 1.3) * 0.045 - alza * 0.1 * cual + cz - co * 0.06 + mece * 0.07 + ladea);
     enlazaCuello(ca.rotation, t, dt);
+    ca.rotation.x -= pesa.carga * 0.55;
+    ca.rotation.y += pesa.mira; // la cara ya está donde va; el cuerpo la sigue
+    ca.rotation.z -= pesa.ladea * 0.6;
     ca.position.y = base[2].y + res * 0.35 - encoge * 1.2;
     // Las orejas: un respingo de vez en cuando, y se quedan atrás al brincar.
     const [r1, u1] = cada(f, 6.1 + (fase % 1.9), 1.2, 0.55, 0.12), salto = r1 * sin(u1 * 26) * 0.16, cual2 = Math.floor(f / 6.1) % 2;
-    oi.rotation.set(-sal * 0.2, 0, (cual2 ? salto : 0) + sal * 0.16 - abs(co) * 0.03);
-    od.rotation.set(-sal * 0.2, 0, (cual2 ? 0 : -salto) - sal * 0.16 + abs(co) * 0.03);
+    pesa.despues(dt, ca.rotation, cu.rotation, cu.position.y);
+    const [oa, ol, oz] = pesa.orejas;
+    oi.rotation.set(oa, 0, (cual2 ? salto : 0) + ol + oz);
+    od.rotation.set(oa, 0, (cual2 ? 0 : -salto) + ol - oz);
     // Parpadeo: cada 3 a 5 segundos; a veces, doble.
     const c0 = 3.4 + (fase * 1.7) % 1.8, u = f % c0, doble = Math.floor(f / c0) % 3 === 0, cierra = max(1 - abs(u - 0.09) / 0.09, doble ? 1 - abs(u - 0.33) / 0.09 : 0, 0);
     const sueno = duerme > 0.9; // con los párpados puestos (osos.js: OJO_Z)
@@ -414,8 +433,9 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     if (['globero', 'pescador', 'farolero'].includes(quien)) {
       ORO.copy(cu.quaternion).multiply(diestro.hombro.quaternion).multiply(diestro.codo.quaternion).multiply(diestro.mano.quaternion);
       su.quaternion.copy(ORO.invert());
-      if (quien === 'globero') su.quaternion.multiply(Q2.setFromAxisAngle(EJE.z, sin(f * 0.7) * 0.07)).multiply(Q2.setFromAxisAngle(EJE.x, sin(f * 0.9) * 0.05));
-      else su.quaternion.multiply(Q2.setFromAxisAngle(EJE.z, quien === 'farolero' ? -s * 0.16 : sin(f * 1.1) * 0.012));
+      const [atras, aUnLado] = pesa.cuelga; // los globos se quedan atrás por arriba; el farol y el hilo, por abajo
+      if (quien === 'globero') su.quaternion.multiply(Q2.setFromAxisAngle(EJE.z, sin(f * 0.7) * 0.07 + aUnLado)).multiply(Q2.setFromAxisAngle(EJE.x, sin(f * 0.9) * 0.05 - atras));
+      else su.quaternion.multiply(Q2.setFromAxisAngle(EJE.z, (quien === 'farolero' ? -s * 0.1 : sin(f * 1.1) * 0.012) - aUnLado * 0.7)).multiply(Q2.setFromAxisAngle(EJE.x, atras * 0.7));
     }
     if (quien === 'osezno') su.rotation.z = -t * 3.2 - zanco * 2;
   };

@@ -12,6 +12,7 @@ import { fiestaDePlaza } from './almanaque.js';
 import { fiestasConfirmadas } from './dias-del-valle.js';
 
 import { temas, mostrar, guardada, guardarCasa, validar } from './casa.js';
+import { alIrse } from './ventanas.js';
 
 const paradas = [
   ['La plaza de la ceiba', 'Los osos te saludan junto a la fuente.'],
@@ -282,9 +283,11 @@ ventana.addEventListener('close', () => {
   document.querySelector('#d-lente[open]')?.close();
   trenEnPlaza(false);
   puebloEnPrimerPlano(false);
-  delete paisaje.dataset.luces;
-  delete paisaje.dataset.alumbrado;
-  paisaje.replaceChildren();
+  alIrse(ventana, () => {
+    delete paisaje.dataset.luces;
+    delete paisaje.dataset.alumbrado;
+    paisaje.replaceChildren();
+  });
 });
 
 casa.addEventListener('change', () => {

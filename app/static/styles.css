@@ -32,6 +32,10 @@
      (`calc(var(--t-…) * k)`), y una curva suave de entrada y salida; los ciclos llevan su pausa dentro en vez de repetirse pegados.
      La interfaz (diálogos, filas, gráfico, pestañas, foco, pulsado, «cargando») no los usa: conserva su tempo rápido. */
   --t-gesto: 1.6s; --t-accion: 6s; --t-ambiente: 16s;
+  /* (642) La interfaz, con sus tres tiempos y sus cuatro curvas: lo que llega frena suave, lo que se va arranca suave, lo que
+     cambia de sitio hace las dos cosas y lo que asoma se pasa un poquito y vuelve. Las mismas de movimiento.js. (646) Una llegada larga, de más de 0.7 s, usa `--t-sale`. */
+  --m-corto: 160ms; --m-medio: 260ms; --m-largo: 340ms;
+  --m-llega: cubic-bezier(0.2, 0.9, 0.2, 1); --m-va: cubic-bezier(0.3, 0, 0.7, 1); --m-cambia: cubic-bezier(0.4, 0, 0.2, 1); --m-asoma: cubic-bezier(0.3, 1.4, 0.5, 1);
   --t-suave: cubic-bezier(0.45, 0, 0.55, 1); --t-sale: cubic-bezier(0.22, 0.61, 0.36, 1);
   --serif: "Fraunces", "Fraunces reserva", Georgia, serif;
   --sans: "Bricolage", "Bricolage reserva", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -535,7 +539,8 @@ html[data-contraste="alto"] .secundario { border-color: var(--naranja-txt); } /*
    descargar todavía gráficos o Historia. Los controles siguen inertes. */
 @media (max-width:1099px) {
   #principal[inert]:has(#toca:not([hidden])) { visibility:visible; content-visibility:visible; min-height:100vh; align-content:start; }
-  #principal[inert] > :not(.col-principal), #principal[inert] .col-principal > :not(.res-lado), #principal[inert] .res-lado > :not(.esta-semana), #principal[inert] .esta-semana > :not(#toca) { display:none; }
+  /* (643) Lo que va encima de la semana guarda su sitio desde el principio: si no, llegaba después y la empujaba. */
+  #principal[inert] > :not(.col-principal), #principal[inert] .col-principal > :not(.res-lado, #sk-cards), #principal[inert] .res-lado > :not(.esta-semana), #principal[inert] .esta-semana > :not(#toca) { display:none; }
 }
 .toca {
   display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center; padding:13px 16px; margin:0;
@@ -704,7 +709,7 @@ html[data-cielo="noche"] #spd-cabina i { background-image:url("foto-cabina-noche
 .lectura .lec-tuya { color: var(--naranja-txt); font-weight: 650; }
 .lienzo { margin: 0 -20px; touch-action: pan-y; min-height: 220px; border-radius: 4px; }
 .lienzo svg { display: block; width: 100%; height: auto; overflow: visible; }
-.lienzo.esqueleto { position: relative; height: 240px; margin-inline: 0; border-radius: 18px; background: var(--s1); overflow: hidden; }
+.lienzo.esqueleto { position: relative; height: var(--g-espera, 240px); margin-inline: 0; border-radius: 18px; background: var(--s1); overflow: hidden; }
 .lienzo.esqueleto::after { content: ""; position: absolute; inset: 0; background: var(--s2); animation: esq 1.4s ease-in-out infinite alternate; opacity: 0.4; }
 @keyframes esq { to { opacity: 1; } }
 .lienzo .g-vacio { display: grid; place-content: center; min-height: 200px; padding: 20px; text-align: center; color: var(--txt2); font: italic 400 1.125rem var(--serif); }
@@ -723,11 +728,14 @@ html[data-cielo="noche"] #spd-cabina i { background-image:url("foto-cabina-noche
 .g-max { stroke: var(--txt3); stroke-width: 1.2; stroke-dasharray: 2 5; stroke-linecap: round; }
 .g-max-t { fill: var(--txt3); font: 12px var(--sans); paint-order: stroke; stroke: var(--fondo); stroke-width: 4px; stroke-linejoin: round; }
 .g-extras { fill: none; stroke: var(--naranja); stroke-width: 1.6; }
-/* Cambio de rango: el dibujo anterior se desvanece mientras entra el nuevo. */
-.g-entra { animation: g-entra 0.35s ease-out; }
-.g-sale { position: absolute; left: 0; top: 0; pointer-events: none; animation: g-sale 0.35s ease-out forwards; }
-@keyframes g-entra { from { opacity: 0; } }
-@keyframes g-sale { to { opacity: 0; } }
+/* Cambio de rango: el dibujo anterior se desvanece mientras entra el nuevo. (644) Hoy es siempre el borde derecho: con menos días la curva se abre
+   desde ahí y con más se recoge, así se entiende que es la misma. */
+.g-entra, .g-sale { --g-z: .92; transform-origin: 100% 60%; }
+.g-entra { animation: g-entra var(--m-largo) var(--m-llega); }
+.g-sale { position: absolute; left: 0; top: 0; pointer-events: none; animation: g-sale var(--m-medio) var(--m-llega) forwards; }
+.g-entra:not(.g-cerca), .g-sale.g-cerca { --g-z: 1.08; }
+@keyframes g-entra { from { opacity: 0; transform: scaleX(var(--g-z, 1)); } }
+@keyframes g-sale { to { opacity: 0; transform: scaleX(var(--g-z, 1)); } }
 .g-t { fill: var(--txt3); font: 12px var(--sans); }
 .g-division { stroke:var(--vidrio-medio); stroke-opacity:.48; stroke-width:1; stroke-dasharray:2 6; pointer-events:none; }
 .g-fecha { fill:var(--txt2); font-weight:560; }
@@ -1116,7 +1124,7 @@ html[data-cielo="noche"] .an-bosque i.an-luces::before { background-image:url("f
 html[data-cielo="noche"] .an-bosque i.an-tierno::before { background-image:url("foto-pino-5-noche.webp"), radial-gradient(closest-side,rgb(4 14 30 / .5),transparent); }
 html[data-cielo="noche"] .an-bosque i.an-vacio::before { background-image:url("foto-pino-6-noche.webp"); }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos]:not([data-discreto]) #anios[data-crece] .an-bosque i:not(.an-vacio)::before { animation:an-crece 1.4s cubic-bezier(.22,.61,.36,1); }
+  html[data-efectos=todos]:not([data-discreto]) #anios[data-crece] .an-bosque i:not(.an-vacio)::before { animation:an-crece 1.4s var(--t-sale); }
   html[data-efectos=todos]:not([data-discreto]) #anios[data-crece] .an-bosque i.an-ahora:not(.an-vacio)::before { animation-duration:4.6s; }
 }
 @keyframes an-crece { from { transform:scale(.12); } }
@@ -1275,15 +1283,18 @@ html[data-cielo="noche"] .foto-mas-alto { background-color:#2a3f72; background-i
   }
 }
 .hoja { position: fixed; inset: 0 0 var(--kb, 0px) 0; z-index: 10; display: grid; align-items: end; }
-.hoja-fondo { position: absolute; inset: 0; background: rgb(0 0 0 / 0.55); opacity: 0; transition: opacity 0.26s; }
+/* (642) Llega como las ventanas: en el teléfono, del borde de abajo; en pantalla ancha, de lo que se tocó (`--h-de`, hoja.js). Al irse, más corto, y
+   desde ese instante deja pasar los toques. Va por transición: si se cierra a medio abrir, vuelve desde donde iba. */
+.hoja:not(.abierta) { pointer-events: none; }
+.hoja-fondo { position: absolute; inset: 0; background: rgb(0 0 0 / 0.55); opacity: 0; transition: opacity var(--m-medio) ease-out; }
 .hoja-panel {
   position: relative; display: grid; gap: 10px; max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
   padding: 18px max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   border-radius: 28px 28px 0 0; background: var(--s1);
-  transform: translateY(100%); transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.2, 1);
+  transform: translateY(100%); transition: transform var(--m-medio) var(--m-va);
 }
 .hoja.abierta .hoja-fondo { opacity: 1; }
-.hoja.abierta .hoja-panel { transform: none; }
+.hoja.abierta .hoja-panel { transform: none; transition: transform var(--m-largo) var(--m-llega); }
 .hoja-cab { display: flex; justify-content: space-between; align-items: center; }
 .hoja-cab h2 { font-size: 1.5rem; }
 .cerrar { min-height: var(--toque); padding: 0 16px; border: 0; border-radius: 999px; background: var(--s2); font-weight: 600; cursor: pointer; }
@@ -1401,7 +1412,7 @@ html[data-cielo="noche"] .foto-mas-alto { background-color:#2a3f72; background-i
 
 /* (70) El detalle de una wallet (`reportes.js: abrirDetalleWallet`): un diálogo con la lista que se desplaza y «Cerrar» siempre a mano. */
 .d-wallet { width: min(calc(100vw - 24px), 28rem); max-height: calc(100dvh - 32px); padding: 18px 16px 14px; flex-direction: column; }
-.d-wallet[open] { display: flex; } /* solo abierto: un `display` en la regla base taparía el `display: none` de un diálogo cerrado */
+.d-wallet:is([open], [data-se-va]) { display: flex; } /* solo abierto: un `display` en la regla base taparía el `display: none` de un diálogo cerrado */
 .d-wallet h2 { overflow-wrap: anywhere; }
 .d-wallet .dw-res { margin: 6px 0 10px; font-size: 0.9375rem; }
 .dw-lista { flex: 1 1 auto; min-height: 6rem; overflow-y: auto; margin: 0 -8px; padding: 0; list-style: none; border-top: 1px solid var(--linea); overscroll-behavior: contain; }
@@ -1479,9 +1490,9 @@ dialog p { margin: 8px 0 18px; color: var(--txt2); font-variant-numeric: tabular
 }
 #aviso[data-temporal]:not([data-efemeride])::after { opacity:.67; background:var(--tinta-aviso); }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"] #aviso:not([hidden],[data-efemeride]) { animation:aviso-entrada .24s ease-out; }
+  html:not([data-efectos="ninguno"]) :is(#aviso:not([hidden]), #aviso-titular:not(:empty)) { animation:aviso-entrada var(--m-medio) var(--m-llega); } /* (644) cómo se va, en avisar.js */
 }
-@keyframes aviso-entrada { from { opacity:.45; } }
+@keyframes aviso-entrada { from { opacity:0; translate:0 14px; } }
 .aviso[data-efemeride] {
   pointer-events: none; width: fit-content; gap: 10px; flex-wrap: nowrap;
   color: #fff4d9; background: #112e39f5; border: 1px solid #dcb26d85;
@@ -1522,7 +1533,7 @@ dialog p { margin: 8px 0 18px; color: var(--txt2); font-variant-numeric: tabular
     bottom:max(12px,env(safe-area-inset-bottom));
   }
 }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] .aviso-sello svg { transform-origin: 50% 100%; animation: osito-asoma .62s cubic-bezier(.3, 1.35, .5, 1) .1s backwards; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] .aviso-sello svg { transform-origin: 50% 100%; animation: osito-asoma .62s var(--m-asoma) .1s backwards; }
 @keyframes osito-asoma { 0% { opacity: 0; transform: translateY(26px) scale(.86); } 60% { opacity: 1; } 100% { transform: none; } }
 
 /* @fin-apertura */
@@ -1559,8 +1570,9 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] 
   .reportes { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lienzo { margin-inline: 0; }
   .hoja { align-items: center; justify-items: center; }
-  .hoja-panel { width: min(440px, calc(100vw - 40px)); border-radius: 28px; opacity: 0; transform: translateY(24px); transition: transform 0.5s var(--resorte), opacity 0.26s; }
-  .hoja.abierta .hoja-panel { opacity: 1; }
+  .hoja-panel { width: min(440px, calc(100vw - 40px)); border-radius: 28px; opacity: 0; transform: var(--h-de, scale(0.94)); transition: transform var(--m-corto) var(--m-va), opacity var(--m-corto) var(--m-va); }
+  .hoja.abierta .hoja-panel { opacity: 1; transition: transform var(--m-medio) var(--m-llega), opacity var(--m-medio) var(--m-llega); }
+  .hoja:not(.abierta) .hoja-fondo { transition-duration: var(--m-corto); }
 }
 /* Teléfono acostado (idea 64): poca altura y mucho ancho. La escena mide lo que la pantalla, el saldo se queda a la izquierda más chico,
    la montaña ocupa la derecha (montana.js: composicion) y «Anotar compra» baja a la esquina izquierda. La lista queda debajo, como siempre. */
@@ -1896,7 +1908,7 @@ body[data-mant="1"] .anotar, body[data-mant="1"] #com-anotar, body[data-mant="1"
 /* Arrastra para actualizar (refrescar.js): un sol naranja baja desde arriba según el tirón. */
 /* @apertura */
 .recarga { position: fixed; z-index: 12; top: 0; left: 50%; width: 44px; height: 44px; margin-left: -22px; pointer-events: none; opacity: 0;
-  transform: translateY(calc(var(--tira, 0px) - 52px + env(safe-area-inset-top))); transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.2s; }
+  transform: translateY(calc(var(--tira, 0px) - 52px + env(safe-area-inset-top))); transition: transform 0.28s var(--m-llega), opacity 0.2s; }
 .recarga i { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, #ffd98a 0 38%, var(--naranja) 40% 62%, transparent 64%); box-shadow: 0 0 0 3px color-mix(in srgb, var(--naranja) 35%, transparent), 0 6px 18px -4px rgb(0 0 0 / 0.5); }
 .recarga:is([data-estado="tirando"], [data-estado="lista"], [data-estado="cargando"]) { opacity: 1; }
 .recarga[data-estado="tirando"], .recarga[data-estado="lista"] { transition: opacity 0.2s; }
@@ -1936,16 +1948,12 @@ html[data-efectos="ninguno"] .aviso::after { display: none; }
   /* El panel translúcido ya recibe el valle difuminado por .hoja-fondo. */
   html:not([data-ligero]) .hoja-panel { background: color-mix(in srgb, var(--s1) 94%, transparent); }
 }
-/* Los diálogos entran con un breve ascenso y fundido. */
-html[data-efectos="todos"] dialog[open], html[data-efectos="esenciales"] dialog[open] { animation: dlg-entra 0.24s cubic-bezier(0.2, 0.9, 0.2, 1); }
-html[data-efectos="todos"] dialog[open]::backdrop, html[data-efectos="esenciales"] dialog[open]::backdrop { animation: dlg-fondo 0.24s ease-out; }
-/* Se mantiene el tamaño de los controles desde el primer fotograma. */
-/* La cuenta admite atajos de teclado desde su primer cuadro. Mantener
-   el contraste de los mandos también sobre un cielo claro. El fondo
-   sigue oscureciéndose y la hoja conserva su recorrido completo. */
-#d-cuenta { --opacidad-inicial: .96; }
-@keyframes dlg-entra { from { opacity: var(--opacidad-inicial, 0); transform: translateY(14px); } }
-@keyframes dlg-fondo { from { opacity: 0; } }
+/* (642) Las ventanas las mueve ventanas.js. Una que se va sigue a la vista un instante (`data-se-va`), con la forma que tenía abierta, y ya no
+   recibe toques. `overlay` la deja en la capa de arriba donde el navegador sabe; en Safari se queda encima por su `z-index`, con su sombra. */
+:where(dialog[data-se-va]) { display: block; position: fixed; inset-block: 0; max-width: calc(100% - 6px - 2em); max-height: calc(100% - 6px - 2em); overflow: auto; }
+dialog[data-se-va]:not([open]), dialog[data-se-va]:not([open])::backdrop { pointer-events: none; transition: overlay 0.6s allow-discrete; z-index: 201; }
+.ventana-sombra { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+@keyframes dlg-entra { from { opacity: 0; transform: translateY(14px); } } /* la tarjeta de un campamento */
 
 /* Transiciones nativas (View Transitions): el gráfico que cambia de vista se funde y se acomoda. */
 #mercado, #valor, #costo-prom, #sats-acum { view-transition-name: grafico; }
@@ -1953,13 +1961,13 @@ html[data-efectos="todos"] dialog[open]::backdrop, html[data-efectos="esenciales
 html[data-amplia] :is(#mercado, #valor, #costo-prom, #sats-acum) { view-transition-name: none; }
 html[data-amplia] .d-grafico { view-transition-name: grafico; }
  /* (62) la cabecera no se funde: es la misma en todas las vistas */
-::view-transition-group(grafico) { animation-duration: 0.28s; animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1); }
+::view-transition-group(grafico) { animation-duration: 0.28s; animation-timing-function: var(--m-llega); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-group(indice), ::view-transition-old(indice), ::view-transition-new(indice) { animation: none; }
 html[data-efectos="ninguno"] ::view-transition-group(*), html[data-efectos="ninguno"] ::view-transition-old(*), html[data-efectos="ninguno"] ::view-transition-new(*) { animation: none !important; }
 
 /* Al entrar cada tarjeta, el texto conserva el contraste durante todo el recorrido. */
-html[data-efectos="todos"] .cuerpo.entra > [style*="--entra"], html[data-efectos="todos"] .cuerpo.entra > :is(.col-principal, .col-lateral) > [style*="--entra"] { animation: tarjeta-entra 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) backwards; animation-delay: calc(var(--entra, 0) * 55ms); }
+html[data-efectos="todos"] .cuerpo.entra > [style*="--entra"], html[data-efectos="todos"] .cuerpo.entra > :is(.col-principal, .col-lateral) > [style*="--entra"] { animation: tarjeta-entra 0.5s var(--m-llega) calc(var(--entra, 0) * 55ms) backwards; }
 @keyframes tarjeta-entra { from { translate: 0 12px; } }
 
 /* Cambio de tema a mano: los colores se funden (la clase la pone y la quita cuenta.js; nunca en la carga). */
@@ -2036,7 +2044,7 @@ html.tema-fundido:not([data-efectos="ninguno"]), html.tema-fundido:not([data-efe
 /* Lo recién guardado brilla un momento; las filas que entran o salen se acomodan en vez de saltar. */
 .lista li.resalte { animation: fila-resalte 2.4s ease-out; border-radius: 10px; }
 @keyframes fila-resalte { 0%, 35% { background-color: color-mix(in srgb, var(--naranja) 22%, transparent); } 100% { background-color: transparent; } }
-.lista li.entra { animation: fila-entra 0.35s cubic-bezier(0.2, 0.9, 0.2, 1) both; overflow: hidden; }
+.lista li.entra { animation: fila-entra 0.35s var(--m-llega) both; overflow: hidden; }
 @keyframes fila-entra { from { max-height: 0; opacity: 0; } to { max-height: 240px; opacity: 1; } }
 .lista li.sale { animation: fila-sale 0.3s ease-in forwards; overflow: hidden; pointer-events: none; }
 @keyframes fila-sale { from { max-height: 240px; opacity: 1; } to { max-height: 0; opacity: 0; } }
@@ -2046,7 +2054,7 @@ html[data-efectos="ninguno"] .lista li.sale { display: none; }
 #l-tabla { display: none; }
 @media (min-width: 1100px) { #l-tabla:not([hidden]) { display: inline; } }
 .d-tabla { width: min(1100px, calc(100vw - 48px)); max-height: calc(100vh - 48px); flex-direction: column; padding: 22px 24px; }
-.d-tabla[open] { display: flex; } /* solo abierto: un `display` en la regla base taparía el `display: none` de un diálogo cerrado */
+.d-tabla:is([open], [data-se-va]) { display: flex; } /* solo abierto: un `display` en la regla base taparía el `display: none` de un diálogo cerrado */
 .dt-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dt-nota { margin: 4px 0 12px; font-size: 0.875rem; }
 .dt-caja { overflow: auto; min-height: 0; border-radius: 12px; border: 1px solid var(--s3); }
@@ -2081,7 +2089,7 @@ html[data-ganancia="color"] .dt [data-tono="baja"] { color: var(--baja); }
 #h-incierto[data-estado="confirmado"] .h-correo strong { color: var(--sube); }
 #h-incierto[data-estado="anulado"] .h-sello circle { fill: #963f2d; }
 html[data-efectos="todos"] #h-incierto[data-estado="confirmado"] .h-sello {
-  transform-origin: 69px 50px; animation: sello-entregado .46s cubic-bezier(.2,.8,.35,1.35);
+  transform-origin: 69px 50px; animation: sello-entregado .46s var(--m-asoma);
 }
 @keyframes sello-entregado { from { transform: rotate(22deg) scale(1.35); opacity: .1; } }
 .h-acciones-envio { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; }
@@ -2115,7 +2123,7 @@ html[data-efectos="todos"] #h-incierto[data-estado="confirmado"] .h-sello {
 .minicab { position: fixed; z-index: 8; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   min-height: calc(var(--toque) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
   border: 0; border-bottom: 1px solid var(--s3); background: var(--fondo); color: var(--txt); font: inherit; text-align: left; cursor: pointer;
-  transform: translateY(-100%); visibility: hidden; transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s 0.25s; }
+  transform: translateY(-100%); visibility: hidden; transition: transform 0.25s var(--m-llega), visibility 0s 0.25s; }
 .minicab b { font: 650 min(1.0625rem, 5.2vw) var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; } /* en un renglón, también con 1,000 BTC a 320 px (campamento 20) */
 .mc-alt {
   position: relative; flex: 0 1 clamp(68px, 24vw, 128px); min-width: 16px; height: 42px;
@@ -2950,7 +2958,7 @@ html:not([data-efectos="ninguno"]) .hito-cel.va .hc-lacre .lc-destello { animati
 .hp-toque { fill: transparent; transform-box: fill-box; transform-origin: center; }
 .hp-toque.sel { fill: color-mix(in oklab, var(--naranja) 18%, transparent); stroke: var(--hp-naranja); stroke-width: 1.4; }
 .hp-toque.sonando { fill: color-mix(in oklab, var(--naranja) 50%, transparent); stroke: var(--hp-naranja); stroke-width: 2.2; }
-html:not([data-efectos="ninguno"]) .hp-toque.sonando { animation: hp-suena 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+html:not([data-efectos="ninguno"]) .hp-toque.sonando { animation: hp-suena 0.42s var(--m-asoma) both; }
 @keyframes hp-suena { 0% { transform: scale(0.4); opacity: 0.2; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 /* (Campamentos 57 y 58) Las figuras por semana y por mes: la barra del rango, la cantidad debajo, el nombre del mes o del año, las rayitas
    de silencio y la semana elegida abierta abajo (con su lazo). Nada de esto recibe el toque: lo recibe la columna (`.hp-col`). */
@@ -3107,7 +3115,7 @@ html[data-tema="claro"] .pestanas button::after { background: var(--naranja-txt)
   /* De Resumen a Movimientos el indicador recorre hasta tres columnas.
      El resorte de los iconos lo sacaba de la barra en pantallas anchas. */
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas::before {
-    transition: transform .42s cubic-bezier(.22,.72,.32,1.052);
+    transition: transform .42s var(--m-llega);
   }
   /* 2 × 2: dos filas; historia y movimientos van abajo. */
   @media (max-width: 359px) {
@@ -3145,10 +3153,10 @@ html[data-pestanas][data-minicab] .pestanas { box-shadow: 0 -12px 0 0 var(--fond
 html[data-pestanas] .indice { display: none; }
 
 /* --- Qué se ve en cada pestaña. */
-.cuerpo[data-pestana="resumen"] [data-p]:not([data-p="resumen"]),
-.cuerpo[data-pestana="graficos"] [data-p]:not([data-p="graficos"]),
-.cuerpo[data-pestana="historia"] [data-p]:not([data-p="historia"]),
-.cuerpo[data-pestana="movimientos"] [data-p]:not([data-p="movimientos"]) { display: none; }
+.cuerpo[data-pestana="resumen"] [data-p]:not([data-p="resumen"], :where([data-sale], [data-va-con])),
+.cuerpo[data-pestana="graficos"] [data-p]:not([data-p="graficos"], :where([data-sale], [data-va-con])),
+.cuerpo[data-pestana="historia"] [data-p]:not([data-p="historia"], :where([data-sale], [data-va-con])),
+.cuerpo[data-pestana="movimientos"] [data-p]:not([data-p="movimientos"], :where([data-sale], [data-va-con])) { display: none; }
 @media (min-width: 700px) { .pestanas, .historia-pg { grid-column: 1 / -1; } }
 /* La fecha ya se ve con la primera cifra. «Todo junto» conserva una sola columna para la semana. */
 @media (min-width: 700px) and (max-width: 1099px) {
@@ -3205,7 +3213,7 @@ html[data-pestanas] .indice { display: none; }
 /* En una ventana baja la barra no se pega (como antes, campamento 14): ocuparía demasiado. «Anotar» va con ella. */
 @media (min-width: 1100px) and (max-height: 559px) { html[data-pestanas] .barra { position: relative; top: auto; } }
 /* @fin-apertura */
-@media (max-width: 479px) { .cuerpo[data-pestana="resumen"] .caida { flex-wrap: wrap; row-gap: 0; } .cuerpo[data-pestana="resumen"] .caida .enlace { margin-bottom: -8px; } } /* «Ocultar hoy» pegado al texto (su zona de toque de 48 px sigue entera) */
+@media (max-width: 479px) { .cuerpo:is([data-pestana="resumen"], [data-deja="resumen"]) .caida { flex-wrap: wrap; row-gap: 0; } .cuerpo:is([data-pestana="resumen"], [data-deja="resumen"]) .caida .enlace { margin-bottom: -8px; } } /* «Ocultar hoy» pegado al texto (su zona de toque de 48 px sigue entera) */
 
 .historia-pg[hidden] { display: none; }
 
@@ -3389,7 +3397,7 @@ html[data-contraste="alto"] .d-carta .carta-de { color: #3d2412; }
   .msg-bandera,#cap-lacre { width:55px; margin-right:8px; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos]:not([data-ligero]) #d-mensaje[open] .msg-lona {
+  html[data-efectos=todos]:not([data-ligero]) #d-mensaje:is([open], [data-se-va]) .msg-lona {
     transform-origin:27px 15px; animation:msg-brisa 1.25s ease-in-out 2;
   }
   @keyframes msg-brisa { 50% { transform:skewY(-7deg) scaleX(.92); } }
@@ -3492,7 +3500,7 @@ html[data-contraste="alto"] .d-carta .carta-de { color: #3d2412; }
 /* Al dejarla (el botón recibe el foco tras el toque; con el teclado no se repite al tabular): la piedra cae, rebota y se asienta, y la
    palomita aparece. Acompaña a una acción: también con «esenciales». */
 .f-pie-b .piedras { transform-origin: 50% 100%; }
-html:not([data-efectos="ninguno"]) .f-pie-b[aria-pressed="true"]:is(:focus:not(:focus-visible), .recien) .piedras { animation: pie-cae 0.62s cubic-bezier(0.3, 0, 0.25, 1) both; }
+html:not([data-efectos="ninguno"]) .f-pie-b[aria-pressed="true"]:is(:focus:not(:focus-visible), .recien) .piedras { animation: pie-cae 0.62s var(--m-cambia) both; }
 html:not([data-efectos="ninguno"]) .f-pie-b[aria-pressed="true"]:is(:focus:not(:focus-visible), .recien) .f-pie-ico::after,
 html:not([data-efectos="ninguno"]) .f-pie-b[aria-pressed="true"]:is(:focus:not(:focus-visible), .recien) .f-pie-ico::before { animation: pie-marca 0.32s var(--resorte) 0.45s both; }
 @keyframes pie-cae {
@@ -3514,7 +3522,7 @@ html[data-contraste="alto"] .f-pie-b[aria-pressed="true"] { border-color: var(--
 .pie-ultima[hidden] { display: none; }
 .pie-ultima .pie-ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--s2); box-shadow: inset 0 1px 0 var(--filo); }
 .pie-ultima .piedras { width: 34px; height: 34px; }
-.cuerpo[data-pestana="resumen"] .pie-ultima { padding: 14px 18px; border-radius: 20px; font-size: 1.0625rem; }
+.cuerpo:is([data-pestana="resumen"], [data-deja="resumen"]) .pie-ultima { padding: 14px 18px; border-radius: 20px; font-size: 1.0625rem; }
 @media (min-width: 1100px) { .pie-ultima { align-self: start; } }
 
 /* --- El farol de cumpleaños (arte.js: farolCumple). Papel encendido con la inicial recortada en tinta; su luz es la de los faroles de
@@ -3748,7 +3756,7 @@ html[data-tv] .tv-sismo { display: block; padding: .42rem var(--tv-pad) .33rem; 
 .sm-datos b { color: var(--tv-oro); }
 .sm-svg { display: block; width: 100%; height: auto; margin-top: .15rem; }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-tv]:not([data-efectos="ninguno"]) .tv-sismo.arranca .sm-tira { animation: sm-arranca 1.2s cubic-bezier(.22,.61,.36,1) both; }
+  html[data-tv]:not([data-efectos="ninguno"]) .tv-sismo.arranca .sm-tira { animation: sm-arranca 1.2s var(--t-sale) both; }
 }
 @keyframes sm-arranca { from { opacity: 0; transform: translateY(12px); } }
 
@@ -4006,7 +4014,7 @@ html[data-contraste="alto"] .cp-papel { --cp-tinta: #17100a; --cp-tinta2: #3d322
 .cp-aviso:empty { display: none; }
 .d-comp .d-bot #cp-editar { margin-right: auto; }
 /* 345 · El papel corre en su propia fila sin pasar por debajo de Editar o Cerrar. */
-.d-comp[open] {
+.d-comp:is([open], [data-se-va]) {
   display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) auto;
   max-height: calc(100dvh - 24px); overflow: hidden; row-gap: 8px;
 }
@@ -4014,7 +4022,7 @@ html[data-contraste="alto"] .cp-papel { --cp-tinta: #17100a; --cp-tinta2: #3d322
 #cp-rollo:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
 #cp-rollo .cp-papel { margin-bottom: 9px; }
 .d-comp .d-bot { flex-wrap: wrap; }
-html[data-efectos="todos"] .d-comp[open] .cp-papel, html[data-efectos="esenciales"] .d-comp[open] .cp-papel { transform-origin: 50% 0; animation: cp-sale 0.42s var(--resorte, ease-out) 0.06s both; }
+html[data-efectos="todos"] .d-comp:is([open], [data-se-va]) .cp-papel, html[data-efectos="esenciales"] .d-comp:is([open], [data-se-va]) .cp-papel { transform-origin: 50% 0; animation: cp-sale 0.42s var(--resorte, ease-out) 0.06s both; }
 @keyframes cp-sale { from { opacity: 0; transform: translateY(-12px) scaleY(0.94); } }
 @media (max-width: 359px) { .d-comp { padding: 10px 10px 12px; } .cp-papel { padding: 16px 12px 10px; } .cp-datos { font-size: 0.875rem; } }
 
@@ -4061,7 +4069,7 @@ html:not([data-efectos="ninguno"]) .dia-oir[aria-pressed="true"] .ico { animatio
   max-height:calc(100dvh - max(32px,env(safe-area-inset-top)) - env(safe-area-inset-bottom));
   padding:var(--orla); background:var(--plano); box-shadow:var(--canto-fino),0 22px 80px -24px #000a;
 }
-.d-firmas[open] { display:grid; grid-template-rows:minmax(0,1fr) auto; gap:10px; }
+.d-firmas:is([open], [data-se-va]) { display:grid; grid-template-rows:minmax(0,1fr) auto; gap:10px; }
 .fi-hojas { min-width:0; overflow:auto; overscroll-behavior:contain; border-radius:12px; scrollbar-width:thin; }
 #fi-vista {
   position:relative; border-radius:11px 11px 0 0; margin:calc(-1 * var(--orla)) calc(-1 * var(--orla)) 9px; background-color:#35553f; overflow:hidden;
@@ -4125,7 +4133,7 @@ html[data-contraste="alto"] .fi-papel { --fi-tinta: #17100a; --fi-tinta2: #3d322
   .d-firmas #fi-borrar { order:3; flex-basis:100%; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  html:not([data-efectos="ninguno"]) .d-firmas[open] .fi-papel { transform-origin:50% 0; animation:cp-sale .42s var(--resorte,ease-out) .06s both; }
+  html:not([data-efectos="ninguno"]) .d-firmas:is([open], [data-se-va]) .fi-papel { transform-origin:50% 0; animation:cp-sale .42s var(--resorte,ease-out) .06s both; }
 }
 /* «Tu historia»: el libro de cumbre bajo su campamento (también los de abajo, que la montaña deja de dibujar al subir). */
 .h-ev .h-firmas { margin-top: 2px; text-align: left; line-height: 1.35; }
@@ -5237,19 +5245,17 @@ html[data-fiesta="patrias"] .v-patrias { display: inline; }
    ocupa el resto; abajo, el botón y el deslizador. En escritorio y acostado, botón y deslizador van a la izquierda, bajo el saldo del
    día, donde la montaña deja sitio (una rejilla: `.pe-escena` se disuelve en ella). */
 .d-pelicula { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--fondo); color: var(--txt); overflow: hidden; }
-.d-pelicula[open] { display: flex; flex-direction: column; }
+.d-pelicula:is([open], [data-se-va]) { display: flex; flex-direction: column; }
 .d-pelicula::backdrop { background: var(--fondo); }
 /* (Rendimiento iPhone) El fondo de la película es opaco, así que el desenfoque de lo de detrás («Cristal», `dialog::backdrop`) no se ve
    nunca, ni durante su fundido (el fondo opaco lo tapa por dentro); pero Safari lo recalculaba mientras corre la película. */
 html:not([data-ligero]) dialog.d-pelicula::backdrop { backdrop-filter: none; }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .d-pelicula[open] { animation: pe-entra 0.3s ease-out; }
-@keyframes pe-entra { from { opacity: 0; } }
 .pe-escena { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--c0); }
 .pe-montana { --pie: 48; z-index: 0; }
 /* El bosque crece con las compras de cada día (montana.js: fotograma): lo que aún no había no se ve y, al aparecer, brota (como el pino de
    una compra nueva). Con efectos «ninguno», aparece sin más. */
 .pe-montana .pe-fuera { display: none; }
-html:not([data-efectos="ninguno"]) .pe-montana :is(#m-bosque path, .arbol-honor) { transform-box: fill-box; transform-origin: 50% 100%; animation: planta 0.7s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+html:not([data-efectos="ninguno"]) .pe-montana :is(#m-bosque path, .arbol-honor) { transform-box: fill-box; transform-origin: 50% 100%; animation: planta 0.7s var(--m-asoma) both; }
 .pe-cab, .pe-cap { position: relative; z-index: 1; color: var(--cielo-txt); text-shadow: 0 0 10px var(--cielo-sombra, transparent); }
 .pe-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
 .d-pelicula .pe-cab h2 { margin: 0; font: 400 1.125rem/1.2 var(--serif); }
@@ -5288,7 +5294,7 @@ html:not([data-efectos="ninguno"]) .pe-montana :is(#m-bosque path, .arbol-honor)
 /* Escritorio y teléfono acostado: la montaña ocupa todo y, encima, una rejilla con el título a lo ancho y, a la izquierda, el saldo
    del día y los controles (la montaña está a la derecha). La escena se disuelve en la rejilla: sus hijos son celdas. */
 @media (min-width: 1100px), (max-height: 520px) and (max-width: 1099px) and (min-aspect-ratio: 3/2) {
-  .d-pelicula[open] { display: grid; grid-template-columns: minmax(0, min(26rem, 40vw)) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); align-content: start; }
+  .d-pelicula:is([open], [data-se-va]) { display: grid; grid-template-columns: minmax(0, min(26rem, 40vw)) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); align-content: start; }
   .pe-escena { display: contents; }
   .pe-montana { position: absolute; inset: 0; }
   .pe-cab { grid-column: 1 / -1; grid-row: 1; }
@@ -5297,14 +5303,14 @@ html:not([data-efectos="ninguno"]) .pe-montana :is(#m-bosque path, .arbol-honor)
     border-radius: 20px; background: color-mix(in srgb, var(--s1) 92%, transparent); box-shadow: inset 0 1px 0 var(--filo), var(--sombra); }
 }
 @media (min-width: 1100px) {
-  .d-pelicula[open] { grid-template-columns: max(32px, calc(50vw - var(--medio-ancho))) minmax(0, min(26rem, 40vw)) minmax(0, 1fr); }
+  .d-pelicula:is([open], [data-se-va]) { grid-template-columns: max(32px, calc(50vw - var(--medio-ancho))) minmax(0, min(26rem, 40vw)) minmax(0, 1fr); }
   .pe-cab { grid-column: 2 / -1; padding: max(16px, env(safe-area-inset-top)) max(24px, calc(50vw - var(--medio-ancho))) 0 0; }
   .pe-cap { grid-column: 2; margin: 40px 0 0; }
   .pe-ctl { grid-column: 2; margin-left: -10px; }
 }
 /* Acostado: todo más justo (390 px de alto o menos) y los controles abajo, donde la montaña deja sitio a la izquierda. */
 @media (max-height: 520px) and (max-width: 1099px) and (min-aspect-ratio: 3/2) {
-  .d-pelicula[open] { grid-template-columns: minmax(0, min(22rem, 44vw)) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .d-pelicula:is([open], [data-se-va]) { grid-template-columns: minmax(0, min(22rem, 44vw)) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
   .pe-cap { margin-top: 4px; }
   .pe-ctl { grid-row: 4; margin: 0 0 max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
   .pe-cifra { font-size: clamp(1.4rem, min(11cqi, 80cqi / (var(--n, 7) * 0.575)), 2.4rem); }
@@ -6855,7 +6861,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
     opacity: 0; transform: translate3d(calc(var(--ind-x, 0px) + var(--ind-arr, 0px)), 0, 0);
   }
   html[data-pestanas]:not([data-tv]) .pestanas[data-ind]::before { opacity: 1; }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"]::before { transition: transform 0.52s cubic-bezier(0.5, 0.05, 0.25, 1); }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"]::before { transition: transform var(--pe-ms, 0.5s) var(--m-cambia); }
   html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"] button[aria-current="true"] .pe-ico { animation: pe-salta 0.42s var(--resorte, ease-out); }
   html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .an-mas { transition: transform 0.3s var(--resorte, ease-out); }
   html[data-pestanas][data-boton]:not([data-tv]) .anotar:active { transform: none; }
@@ -6883,7 +6889,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas .pe-ico {
 }
 /* Al cambiar de pestaña, lo que llega entra desde su lado (un paso corto y un fundido: solo `transform` y `opacity`, 0.3 s, sin relleno:
    al acabar no queda ninguna transformación). `pestanas.js` pone `data-entra` en el cuerpo y lo quita al terminar. */
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-entra] [data-p] { animation: pe-entra 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-entra] [data-p] { animation: pe-entra 0.3s var(--m-llega) backwards; }
 html[data-efectos="todos"] .cuerpo[data-entra="izq"] [data-p] { --pe-dx: -16px; }
 html[data-efectos="esenciales"] .cuerpo[data-entra] [data-p] { --pe-dx: 0px; }
 
@@ -6898,11 +6904,11 @@ html[data-efectos="esenciales"] .cuerpo[data-entra] [data-p] { --pe-dx: 0px; }
   58% { transform: rotate(6deg); }
 }
 
-@keyframes pe-entra { from { opacity: 0; transform: translate3d(var(--pe-dx, 16px), 0, 0); } }
+@keyframes pe-entra { from { opacity: var(--pe-op, 0); transform: translate3d(var(--pe-dx, 16px), 0, 0); } }
 /* (Campamento 69 · 29) Deslizar entre pestañas con el dedo: lo que hay a la vista acompaña al dedo con resistencia (`--arr`, que pone
    pestanas.js mientras dura el gesto) y, si no llega a cambiar, vuelve a su sitio. Solo `transform`; al acabar no queda nada. */
 .cuerpo[data-arrastra] [data-p] { transform: translate3d(var(--arr, 0), 0, 0); }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-suelta] [data-p] { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .cuerpo[data-suelta] [data-p] { transition: transform 0.2s var(--m-llega); }
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas button:not([aria-current="true"]):hover .pe-ico { transform: translateY(-1px); }
 }
@@ -7013,7 +7019,7 @@ html[data-efectos="todos"] .red-reloj:not(.sin-hora) .rr-orbita { display: block
   max-height:calc(100dvh - 24px); padding:13px;
   background:var(--plano); box-shadow:var(--canto-fino),var(--sombra-alta);
 }
-.d-paleta[open] { display:flex; flex-direction:column; }
+.d-paleta:is([open], [data-se-va]) { display:flex; flex-direction:column; }
 .pl-busca { position:relative; flex:none; }
 .pl-busca::before {
   content:""; width:36px; aspect-ratio:1; position:absolute; left:9px; top:50%; transform:translateY(-50%);
@@ -7179,7 +7185,7 @@ html[data-cielo="noche"] .gan-atras { background-image:url("foto-marea-atras-noc
 .gan-ayuda summary { min-height:var(--toque); padding-block:.73rem; color:var(--naranja-txt); font-weight:650; cursor:pointer; }
 .gan-ayuda p { color:var(--txt2); margin:0 0 .6em; }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"] :is(.gan-marea,.gan-nivel,.gan-franja) { transition:transform 2.6s cubic-bezier(.3,.05,.25,1); }
+  html[data-efectos="todos"] :is(.gan-marea,.gan-nivel,.gan-franja) { transition:transform 2.6s var(--m-cambia); }
   html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-agua { animation:gan-corre 46s linear infinite; }
   html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-atras { animation:gan-vuelve 62s linear infinite; }
   html[data-efectos="todos"]:not([data-ligero],[data-oculta]) .rep-ganancia[data-visible] .gan-barca i { animation:gan-mece 6.4s ease-in-out infinite; }
@@ -8098,7 +8104,7 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
   animation-play-state: var(--bajo-dialogo, running) !important;
 }
 @media screen {
-  #d-anuario[open] { display: flex; flex-direction: column; height: min(93dvh, 76rem); overflow: hidden; }
+  #d-anuario:is([open], [data-se-va]) { display: flex; flex-direction: column; height: min(93dvh, 76rem); overflow: hidden; }
   #an-papel { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scroll-padding-top: 5.5rem; }
 }
 .an-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 24px; border-bottom: 1px solid var(--s3); }
@@ -8235,7 +8241,7 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
   #an-cartas button:hover { border-color: var(--naranja-txt); }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"] #d-anuario[open] [role="tabpanel"]:not([hidden]) { animation: an-pagina .24s ease-out both; }
+  html[data-efectos="todos"] #d-anuario:is([open], [data-se-va]) [role="tabpanel"]:not([hidden]) { animation: an-pagina .24s ease-out both; }
 }
 @keyframes an-pagina { from { transform: translateY(5px); opacity: .5; } to { transform: none; opacity: 1; } }
 .an-resumen { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; margin-bottom: 10px; }
@@ -8330,7 +8336,7 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
   #an-cifras .mini circle { fill: var(--sube); }
 }
 @media screen and (max-width: 360px), screen and (max-height: 480px) {
-  #d-anuario[open] { max-width: 100%; width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+  #d-anuario:is([open], [data-se-va]) { max-width: 100%; width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
   .an-cab h2 { font-size: 1.05rem; }
   #an-cifras dd .mini, #an-imprimir svg { display: none; }
   #an-cifras dd:has(.mini) { padding-right: 0; }
@@ -8368,7 +8374,7 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
   body:has(#d-anuario[open]) > :not(#d-anuario),
   body:has(#d-anuario[open])::before, body:has(#d-anuario[open])::after,
   #d-anuario .an-cab, #an-menu, #an-discrecion, #an-familia, #an-arbol .an-iniciales { display: none !important; }
-  #d-anuario[open] {
+  #d-anuario:is([open], [data-se-va]) {
     --s1: white; --s2: #f2f2e9; --s3: #d4dfdd; --txt: #0d353b; --txt2: #385456;
     position: static !important; inset: auto !important; width: 100%; max-width: none;
     height: auto; max-height: none; overflow: visible; background: white; border: 0; box-shadow: none;
@@ -8419,7 +8425,7 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
 }
 #t-ruta::after { margin-left: auto; color: var(--txt2); }
 #d-ruta { width: min(43rem, calc(100vw - 24px)); padding: 0; max-height: 93dvh; overflow: hidden; }
-#d-ruta[open] { display: flex; flex-direction: column; }
+#d-ruta:is([open], [data-se-va]) { display: flex; flex-direction: column; }
 :is(#d-ruta, #d-capsula, #d-llegada)::backdrop { backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2); }
 #ru-contenido { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 0 clamp(14px, 3vw, 24px) 24px; }
 :is(#ru-cerrar, #ll-cerrar) { border-radius: 50%; }
@@ -8499,7 +8505,7 @@ html:not([data-tu~="carpa"]) .montana[data-osos="motor"] #m-yo .oso-tu,
 /* 254 · El vestuario se dibuja solo al abrir. Siete muestras quietas
    y un único guía en el muelle, con el cielo y las fiestas del valle. */
 #d-equipo { width:min(34rem,calc(100vw - 20px)); max-height:92dvh; padding:0; overflow:hidden; }
-#d-equipo[open] { display:flex; flex-direction:column; }
+#d-equipo:is([open], [data-se-va]) { display:flex; flex-direction:column; }
 #d-equipo .an-cab { flex:none; padding:8px 14px 8px 18px; }
 #eq-cerrar { width:var(--toque); background:none; border-radius:50%; }
 
@@ -9352,7 +9358,7 @@ html[data-tv] #m-pueblo { display: none; }
   animation-play-state: paused !important;
 }
 #d-pueblo { padding: 0; width: min(38rem, calc(100vw - 22px)); max-height: 94dvh; overflow: hidden; }
-#d-pueblo[open] { display: flex; flex-direction: column; }
+#d-pueblo:is([open], [data-se-va]) { display: flex; flex-direction: column; }
 #d-pueblo::backdrop { backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2); }
 #d-pueblo .an-cab { padding: 7px 12px 7px 18px; }
 #pu-cerrar { background: transparent; border-radius: 50%; }
@@ -9430,7 +9436,7 @@ html[data-tv] #m-pueblo { display: none; }
 .pag-ambiente #m-fauna { pointer-events: none; }
 html:is([data-tv],[data-reposo],[data-tv-duerme]) #m-fauna { display: none; }
 #d-fauna { padding: 0; width: min(32rem, calc(100vw - 18px)); max-height: 94dvh; overflow: hidden; }
-#d-fauna[open] { display: flex; flex-direction: column; }
+#d-fauna:is([open], [data-se-va]) { display: flex; flex-direction: column; }
 #d-fauna::backdrop { backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2); }
 #d-fauna .an-cab { padding: 7px 12px 7px 18px; }
 #fa-cerrar { background: transparent; }
@@ -9643,7 +9649,7 @@ html[data-escena-fuera] .huella-tiempo *, .escena[data-desliza] .huella-tiempo *
 #pu-estado { margin-left: auto; color: var(--txt2); font-size: .8rem; font-weight: 540; }
 @media (min-width: 560px) and (max-height: 520px) { #pu-clima { grid-area: 4/2; } }
 #d-tiempo { width: min(31rem, calc(100vw - 18px)); padding: 0; max-height: 94dvh; overflow: hidden; }
-#d-tiempo[open] { display: flex; flex-direction: column; }
+#d-tiempo:is([open], [data-se-va]) { display: flex; flex-direction: column; }
 #d-tiempo::backdrop { backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2); }
 #d-tiempo .an-cab { padding: 7px 12px 7px 18px; }
 #mt-cerrar { background: transparent; }
@@ -9678,7 +9684,7 @@ html[data-escena-fuera] .huella-tiempo *, .escena[data-desliza] .huella-tiempo *
   #pu-clima { gap: 4px; padding: 8px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"]:not([data-ligero]) #d-tiempo[open] #mt-dibujo[data-agua]:not([data-agua=""])::after { animation: mt-caen .5s linear infinite; }
+  html[data-efectos="todos"]:not([data-ligero]) #d-tiempo:is([open], [data-se-va]) #mt-dibujo[data-agua]:not([data-agua=""])::after { animation: mt-caen .5s linear infinite; }
 }
 @keyframes mt-caen { to { transform: translate(-8px,40px); } }
 @media (prefers-reduced-motion: reduce) {
@@ -9690,7 +9696,7 @@ html[data-escena-fuera] .huella-tiempo *, .escena[data-desliza] .huella-tiempo *
 #pu-fiestas, #pu-retrato { text-align: start; min-height: var(--toque); margin: 2px 0 -10px; }
 #pu-fiestas { margin-inline-end: 18px; }
 #d-almanaque { padding: 0; width: min(54rem, calc(100vw - 16px)); max-height: 94dvh; overflow: hidden; }
-#d-almanaque[open] { display: flex; flex-direction: column; }
+#d-almanaque:is([open], [data-se-va]) { display: flex; flex-direction: column; }
 #d-almanaque::backdrop { backdrop-filter: none; background: radial-gradient(ellipse, #082128ba, #03161ef2); }
 #d-almanaque .an-cab { padding: 7px 12px 7px 18px; }
 #ca-cerrar { background: transparent; }
@@ -9737,7 +9743,7 @@ html[data-cohetes] .agua-cohetes { display: inline; }
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos="todos"]:not([data-ligero],[data-discreto]) :is(
-    #d-pueblo[open] .pu-hito
+    #d-pueblo:is([open], [data-se-va]) .pu-hito
   ) {
     --ca-aire:ca-aire 5.4s ease-in-out infinite;
     --ca-sol:ca-ocaso 6s ease-in-out infinite;
@@ -9769,7 +9775,7 @@ html[data-cohetes] .agua-cohetes { display: inline; }
 #ob-portada > svg { display: block; width: 100%; height: 100%; }
 #ob-abrir > svg { stroke: #ffc066; }
 #d-observatorio { padding: 0; width: min(57rem, calc(100vw - 14px)); overflow: hidden; max-height: 94dvh; }
-#d-observatorio[open] { display: flex; flex-direction: column; }
+#d-observatorio:is([open], [data-se-va]) { display: flex; flex-direction: column; }
 #d-observatorio::backdrop { backdrop-filter: none; background: radial-gradient(ellipse,#09232dde,#051c24f0); }
 #d-observatorio .an-cab { padding: 7px 12px 7px 18px; }
 #ob-menu, #ob-rangos, #ob-series { display: flex; gap: 3px; flex-wrap: wrap; align-items: stretch; }
@@ -9976,6 +9982,8 @@ html:not([data-tv]) .cima-izq { min-width:0; }
 html:not([data-tv]) .cima-izq .marca { white-space:nowrap; }
 html:not([data-tv]) .cima-izq .marca:has(+ .cuenta-btn:not([hidden])) { margin-block:max(-.52em,-12px); }
 html:not([data-tv]) .cima-izq .cuenta-btn { flex:1 1 5em; max-width:max-content; }
+/* (643) Mientras no se sabe de quién es la cuenta, la marca ya ocupa el alto de su botón: al llegar no empuja el saludo. */
+html:not([data-tv]) .cima-izq .marca:has(+ .cuenta-btn[hidden]) { min-height:var(--toque); line-height:var(--toque); }
 html:not([data-tv]) .cuenta-btn > span:not(.avatar,.sr) {
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   padding-block:.3em; margin-block:-.3em;
@@ -10274,7 +10282,7 @@ html:is([data-cielo=atardecer],[data-cielo=amanecer]) .pv-paisaje { background-i
 #vv-accion:active { filter:brightness(.94); }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-ligero],[data-oculta]) {
-    #vv-arte .oso-foto { animation:pv-asoma .6s cubic-bezier(.3,1.4,.5,1); }
+    #vv-arte .oso-foto { animation:pv-asoma .6s var(--m-asoma); }
   }
 }
 @media (orientation:landscape) and (min-width:650px) and (max-height:490px) {
@@ -10413,7 +10421,7 @@ body[data-mant="1"] :is(#l-iniciar,#l-importar) { display: none; }
   #dd-archivo, #dd-wallets-lista .vacio { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"] #ob-lente .ob-mira { transition: transform .55s cubic-bezier(.3,.8,.4,1); }
+  html[data-efectos="todos"] #ob-lente .ob-mira { transition: transform .55s var(--m-llega); }
   html[data-efectos="todos"] :is(#dd-archivo,#lista) .ar-oso > .pz { animation: ar-abajo .65s ease-out 2; }
 }
 @keyframes ar-abajo { 50% { transform: translateY(5px); } }
@@ -10873,7 +10881,7 @@ button#m-fauna[data-noche]::after {
 
 @media (prefers-reduced-motion:no-preference) {
   html:not([data-efectos="ninguno"]) .curva-entrada {
-    animation:curva-entrada 1.3s cubic-bezier(.6,0,.2,1);
+    animation:curva-entrada 1.3s var(--m-cambia);
   }
 }
 @keyframes curva-entrada {
@@ -11227,7 +11235,7 @@ html body #d-bosques:has(#db-sin[aria-pressed="true"])::backdrop { background: #
 
 /* 110 y 127 · Mismo papel en la vista y en el archivo. */
 #d-grabado { width: min(calc(100% - 24px), 520px); padding: 0; background: var(--s1); overflow: hidden; }
-#d-grabado[open] { display: flex; flex-direction: column; max-height: 90dvh; }
+#d-grabado:is([open], [data-se-va]) { display: flex; flex-direction: column; max-height: 90dvh; }
 html body #d-grabado::backdrop { background: #081e27; backdrop-filter: none; }
 #d-grabado .gb-cab, #d-grabado .gb-acciones { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
   gap: 6px 14px; padding: 8px 16px; }
@@ -11750,8 +11758,8 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
   }
   body:has(#d-cert[open]) > :not(#d-cert), body:has(#d-cert[open])::before,
   body:has(#d-cert[open])::after, #d-cert[open]::backdrop,
-  #d-cert[open] > :not(#cert-lienzo), #d-cert:not([data-papel]) #cert-lienzo { display:none !important; }
-  #d-cert[open] {
+  #d-cert:is([open], [data-se-va]) > :not(#cert-lienzo), #d-cert:not([data-papel]) #cert-lienzo { display:none !important; }
+  #d-cert:is([open], [data-se-va]) {
     position:static !important; inset:auto !important; width:100%; max-width:none; height:auto;
     max-height:none; overflow:visible; background:white; box-shadow:none; border:0;
     margin:0; padding:0; transform:none !important; animation:none !important;
@@ -11858,12 +11866,12 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 #d-postales footer { color:var(--txt2); font-size:.92rem; flex-wrap:wrap; margin-top:16px; }
 #po-guardar { display:grid; place-items:center; min-height:48px; padding:0 22px; color:var(--naranja-osc); background:var(--naranja); border-radius:24px; font-weight:680; text-decoration:none; }
 @media(prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"]:not([data-ligero]) #d-postales[open] .po-foto { animation:po-acerca 24s ease-in-out alternate infinite; transform-origin:46% 70%; }
+  html[data-efectos="todos"]:not([data-ligero]) #d-postales:is([open], [data-se-va]) .po-foto { animation:po-acerca 24s ease-in-out alternate infinite; transform-origin:46% 70%; }
 }
 @keyframes po-acerca { to { transform:scale(1.06); } }
 @media print {
   body:has(#d-postales[open]) > :not(#d-postales),#d-postales > :not(#po-arte) { display:none !important; }
-  body:has(#d-anuario[open]) > #d-postales[open] { display:block !important; position:static; width:100%; max-width:none; margin:0; padding:0; box-shadow:none; border:none; }
+  body:has(#d-anuario[open]) > #d-postales:is([open], [data-se-va]) { display:block !important; position:static; width:100%; max-width:none; margin:0; padding:0; box-shadow:none; border:none; }
   #d-postales[open]::backdrop { display:none; }
 }
 
@@ -11934,8 +11942,8 @@ html[data-sala-pieza] #tvm-cuenta { font-weight:720; color:var(--naranja-txt); }
 }
 #rf-restablecer:hover { border-color:var(--naranja-txt); }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos="todos"]:not([data-ligero]) #d-refugio[open] .rf-vapor { animation:rf-subir 3.2s ease-out infinite; }
-  html[data-efectos="todos"]:not([data-ligero]) #d-refugio[open] .rf-llama { animation:rf-brasa 1.1s ease-in-out alternate infinite; }
+  html[data-efectos="todos"]:not([data-ligero]) #d-refugio:is([open], [data-se-va]) .rf-vapor { animation:rf-subir 3.2s ease-out infinite; }
+  html[data-efectos="todos"]:not([data-ligero]) #d-refugio:is([open], [data-se-va]) .rf-llama { animation:rf-brasa 1.1s ease-in-out alternate infinite; }
 }
 @keyframes rf-subir { 0% { opacity:0; transform:translateY(10px) } 34% {opacity:.55} 100% {opacity:0; transform:translate(9px,-32px)} }
 @keyframes rf-brasa { from {transform:scale(.92); opacity:.26} to {transform:scale(1.05); opacity:.46} }
@@ -11980,7 +11988,7 @@ html[data-lluvia] #montana .lago-espectro { opacity:.48; }
 }
 
 /* 163 · Proyección opaca, sin transparencias sobre los datos del libro. */
-#proyeccion[open] {
+#proyeccion:is([open], [data-se-va]) {
   color:#fff7e6; width:100%; height:100%; max-width:none; max-height:none; margin:0;
   padding:clamp(10px,3svh,48px) max(12px,3vw);
   padding-block:max(2svh,env(safe-area-inset-top)) max(2svh,env(safe-area-inset-bottom));
@@ -12020,7 +12028,7 @@ html[data-tv] :is(#tv-mando,#proyeccion) button:focus-visible {
   box-shadow:0 0 0 7px #081624;
 }
 html[data-tv][data-sala-contraste] #tv-marco:not([hidden]),
-html[data-tv][data-sala-contraste] #proyeccion[open] { background:#000; color:#fff; }
+html[data-tv][data-sala-contraste] #proyeccion:is([open], [data-se-va]) { background:#000; color:#fff; }
 html[data-tv][data-sala-contraste] #tv-marco .tvm-txt {
   --txt:#fff; --txt2:#fff; --tvm-oro:#ffe18d; --fondo:#000; --s2:#000; --naranja-txt:#ffe18d; --naranja:#ffe18d;
   isolation:isolate; background:#000; border-radius:1rem; box-shadow:0 0 0 .6rem #000;
@@ -12035,7 +12043,7 @@ html[data-tv][data-sala-contraste] #proyeccion h2 { color:#fff; }
 }
 #proyeccion[data-pausa] figure * { animation-play-state:paused !important; }
 @media (max-width:530px) {
-  #proyeccion[open] { grid-template-rows:minmax(auto,1fr) auto minmax(auto,1fr); align-content:center; }
+  #proyeccion:is([open], [data-se-va]) { grid-template-rows:minmax(auto,1fr) auto minmax(auto,1fr); align-content:center; }
   #proyeccion h2 { align-self:end; }
   #proyeccion [role="group"] { align-self:start; }
   #proyeccion figure > svg { height:auto; width:100%; }
@@ -12637,7 +12645,7 @@ html[data-ganancia=color] .bm-cuentas [data-signo=negativo] { --bm-tono:var(--ba
   .dw-cotejo:not([hidden]) { grid-template-columns:1fr; }
 }
 @media(max-height:600px) {
-  .d-wallet[open] { display:block; overflow-y:auto; }
+  .d-wallet:is([open], [data-se-va]) { display:block; overflow-y:auto; }
   .dw-lista { max-height:44dvh; }
 }
 
@@ -12849,7 +12857,7 @@ html[data-tv] :is(#rt-abrir,#rt-panel),
 
 /* Sala del valle. El mando y el título ocupan filas propias. Sin prisa
    se convierte en pantalla completa una vez que se suelta el mando. */
-#proyeccion[open][data-programa] {
+#proyeccion:is([open], [data-se-va])[data-programa] {
   grid-template-columns:minmax(0,1fr);
   grid-template-rows:auto auto minmax(0,1fr) auto auto;
   gap:clamp(6px,1.25svh,22px); align-content:center;
@@ -12893,11 +12901,11 @@ html[data-tv][data-sala-contraste] #proyeccion #proy-programas button[aria-press
   #proyeccion #proy-programas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:min(100%,400px); }
   #proyeccion #proy-programas button { padding:6px; font-size:clamp(13px,3.9vw,1rem); }
   #proyeccion #proy-mando { padding:4px; gap:7px; }
-  #proyeccion[open][data-programa] { grid-template-rows:auto auto minmax(0,auto) auto auto; gap:clamp(7px,2svh,20px); }
+  #proyeccion:is([open], [data-se-va])[data-programa] { grid-template-rows:auto auto minmax(0,auto) auto auto; gap:clamp(7px,2svh,20px); }
   #proyeccion[data-programa] figure > svg { height:auto; width:100%; }
 }
 @media (orientation:landscape) and (max-height:510px) {
-  #proyeccion[open][data-programa] {
+  #proyeccion:is([open], [data-se-va])[data-programa] {
     grid-template-columns:minmax(104px,19vw) minmax(0,1fr) minmax(88px,16vw);
     grid-template-rows:auto minmax(0,1fr) auto;
     gap:6px; padding:8px;
@@ -13156,7 +13164,7 @@ html[data-contraste=alto] .mv :is(select,button) { border-color:currentColor; }
 .mv-vertical { transform:rotate(calc(-1 * var(--mv-giro,0deg))); }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-discreto],[data-oculta],[data-ligero],[data-reposo],[data-tv-duerme]) .mv-arte[data-visible] {
-    & :is(.mv-inclinar,.mv-vertical) { transition:transform .68s cubic-bezier(.32,1.32,.54,1); }
+    & :is(.mv-inclinar,.mv-vertical) { transition:transform .68s var(--m-asoma); }
     & .mv-oscilar { animation:mv-mecer 4s ease-in-out alternate infinite; }
     & .mv-plato { animation:mv-nivelar 4s ease-in-out alternate infinite; }
     & .rv-ojos { transform-origin:0 -2px; animation:rv-parpadeo 6.3s infinite; }
@@ -13323,7 +13331,7 @@ html:not([data-tv]) .prox button::before { box-shadow:0 0 0 2px #ffffff29,0 1px 
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-tv],[data-ligero],[data-discreto]) .cotizacion[data-estado=vivo] .cot-moneda {
-    animation: cot-acunar .8s cubic-bezier(.25,.72,.28,1) both;
+    animation: cot-acunar .8s var(--t-sale) both;
   }
   html[data-efectos=todos]:not([data-tv]) .saldo-v em { transition: transform .18s ease, background-color .25s ease; }
   html[data-efectos=todos]:not([data-tv]) .saldo-v:active em { transform: scale(.93); }
@@ -13460,7 +13468,7 @@ html[data-cielo=noche] .dia-sierra i { background-image:url("foto-cerro-pico-a-n
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-ligero],[data-discreto]) #t-recibo svg {
-    transition:transform .28s cubic-bezier(.2,.8,.2,1.3);
+    transition:transform .28s var(--m-asoma);
   }
   html[data-efectos=todos]:not([data-ligero],[data-discreto]) #t-recibo:is(:focus-visible,:hover) svg { transform:rotate(4deg); }
   html[data-efectos=todos]:not([data-ligero],[data-discreto]) #diario[data-abierto] .dia-sierra { animation: dia-revela .42s ease both; }
@@ -13733,11 +13741,9 @@ html:not([data-contraste=alto]) :is(.dolar,.prom,#rep-anios,#aportes,#red) {
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-efectos=todos]:not([data-discreto],[data-ligero],[data-oculta],[data-reposo]) {
-    & #lista details[open] dl { animation:mes-despliegue .28s ease-out; }
     & #l-ctl .l-chips button, & #l-mas, & #lista summary { transition:box-shadow .18s ease-out; }
   }
 }
-@keyframes mes-despliegue { from { transform:translateY(-4px); opacity:.4; } }
 html[data-contraste=alto] :is(#l-buscar,#l-mas,#l-ctl .l-chips button,#l-mas-c input,#l-mas-c select) { border:1px solid currentColor; }
 @media (forced-colors:active) {
   #lista .fila::before, #lista .mes-cab summary, #l-ctl .l-chips button[aria-pressed=true] { border:2px solid ButtonText; }
@@ -14345,7 +14351,7 @@ html[data-cielo=noche] #bp-pueblo { background-image:url("foto-prado-noche.webp"
 }
 
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos]:not([data-oculta],[data-ligero],[data-discreto]) #d-bosques[open] {
+  html[data-efectos=todos]:not([data-oculta],[data-ligero],[data-discreto]) #d-bosques:is([open], [data-se-va]) {
     & .db-luces { animation:db-luces 4s ease-in-out 6; }
   }
   @keyframes db-luces { 50% { opacity:.68; } }
@@ -14360,7 +14366,7 @@ html[data-cielo=noche] #bp-pueblo { background-image:url("foto-prado-noche.webp"
   background:var(--plano);
   max-height:calc(100dvh - 32px);
 }
-#d-cambios[open] { display:flex; flex-direction:column; }
+#d-cambios:is([open], [data-se-va]) { display:flex; flex-direction:column; }
 #cam-cuerpo {
   min-height:0; overflow-y:auto; overscroll-behavior:contain;
   padding-inline:var(--cam-margen); scroll-padding:8px;
@@ -14416,8 +14422,8 @@ html[data-cielo=noche] #bp-pueblo { background-image:url("foto-prado-noche.webp"
   #cam-lista li:nth-child(2) { border-top:none; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  html[data-efectos=todos]:not([data-oculta],[data-ligero],[data-discreto]) #d-cambios[open] #cam-cabina .oso-ilu {
-    animation:cam-llegada .95s cubic-bezier(.2,.65,.21,1) both;
+  html[data-efectos=todos]:not([data-oculta],[data-ligero],[data-discreto]) #d-cambios:is([open], [data-se-va]) #cam-cabina .oso-ilu {
+    animation:cam-llegada .95s var(--t-sale) both;
   }
 }
 @keyframes cam-llegada {
@@ -14457,6 +14463,9 @@ html[data-tresd] :is(#montana, #m-laguna) * { animation-play-state: paused !impo
 /* El tablón y la visita del claro están modelados: aquí solo queda su botón, transparente. */
 html[data-tresd] #m-agua, html[data-tresd] #m-fauna > *, html[data-tresd] #m-fauna::after { display: none; }
 .v3-rotulos { pointer-events: none; overflow: hidden; }
+/* (648) Llegan fundiéndose con el valle, y también al volver de un viaje: antes aparecían de golpe sobre la foto. */
+html:not([data-efectos="ninguno"]) .v3-rotulos, html[data-tresd]:not([data-efectos="ninguno"]) #m-parada { animation: v3-asoma 0.9s ease-out backwards; }
+@keyframes v3-asoma { from { opacity: 0; } }
 .v3-rotulos > * { position: absolute; left: 0; top: 0; white-space: nowrap; }
 .v3-rotulos b { font: 700 1.125rem/1 var(--serif); color: #fff8e8; text-shadow: var(--v3-filo); }
 .v3-rotulos .v3-cima { font-size: 1.375rem; }
@@ -14504,13 +14513,13 @@ html[data-tresd] #m-parada .pz { width: 46px; background: none; }
 .pi-b1, .pi-b2, .pi-b3 { transform-origin: 50% 100%; }
 /* Cada dibujo hace lo suyo al llegar (o al pasar el puntero): sale el sol, suben las barras, pasa la hoja, van y vienen las flechas. */
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas[data-ind="vivo"] button:is([aria-current="true"], :hover) {
-  & .pi-sol { animation: pi-sale 0.62s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards; }
-  & .pi-b1 { animation: pi-sube 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards; }
-  & .pi-b2 { animation: pi-sube 0.46s 0.07s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards; }
-  & .pi-b3 { animation: pi-sube 0.5s 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards; }
+  & .pi-sol { animation: pi-sale 0.62s var(--m-asoma) backwards; }
+  & .pi-b1 { animation: pi-sube 0.42s var(--m-asoma) backwards; }
+  & .pi-b2 { animation: pi-sube 0.46s 0.07s var(--m-asoma) backwards; }
+  & .pi-b3 { animation: pi-sube 0.5s 0.14s var(--m-asoma) backwards; }
   & .pi-hoja { animation: pi-pasa 0.62s ease-in-out; }
-  & .pi-va { animation: pi-va 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
-  & .pi-viene { animation: pi-viene 0.5s 0.06s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
+  & .pi-va { animation: pi-va 0.5s var(--m-asoma) backwards; }
+  & .pi-viene { animation: pi-viene 0.5s 0.06s var(--m-asoma) backwards; }
 }
 @keyframes pi-sale { from { transform: translateY(9px); opacity: 0; } }
 @keyframes pi-sube { from { transform: scaleY(0.25); } }
@@ -14541,13 +14550,13 @@ html[data-farolero-fuera]:has(#principal[data-pestana="resumen"]) .pe-oso-g { op
   html[data-pestanas]:not([data-tv]) .pestanas[data-invita] .pe-oso { transform: translate3d(var(--inv-x, 0), 0, 0); }
   html[data-pestanas][data-guia-fuera]:not([data-tv]) .pestanas .pe-oso { opacity: 0; }
   html[data-pestanas]:not([data-tv]) .carga-oso { display: none; }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"] .pe-oso { transition: transform 0.56s cubic-bezier(0.45, 0.05, 0.3, 1); }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"] .pe-oso { transition: transform var(--pe-ms, 0.5s) var(--m-cambia); }
 }
 /* De vez en cuando parpadea y mira a los lados; tres veces y se queda quieto hasta que vuelves a tocar. */
 html[data-efectos="todos"] .pestanas[data-ind="vivo"] .pe-oso-tira { animation: pe-vive 8s step-end 0.8s 3; }
 html[data-efectos="todos"] .pestanas[data-ind] .oso-llama { animation: pe-brilla 2.6s ease-in-out 10; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .pestanas[data-invita] .pe-oso-tira { animation: pe-saluda 0.75s steps(8) 0.6s 6; }
-html[data-efectos="todos"] .pestanas[data-anda] .pe-oso-tira, html[data-efectos="todos"][data-carga] .pe-oso-tira { animation: pe-anda 0.56s steps(8) infinite; }
+html[data-efectos="todos"] .pestanas[data-anda] .pe-oso-tira, html[data-efectos="todos"][data-carga] .pe-oso-tira { animation: pe-anda var(--pe-paso, 0.56s) steps(8) infinite; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-fiesta-hito] .pestanas .pe-oso-tira { animation: pe-saluda 0.75s steps(8) 5; }
 @keyframes pe-vive { 0% { transform: none; } 22% { transform: translateX(calc(var(--w) * -1)); } 23.6% { transform: none; } 47% { transform: translateX(calc(var(--w) * -3)); } 59% { transform: translateX(calc(var(--w) * -1)); } 60.6% { transform: none; } 80% { transform: translateX(calc(var(--w) * -2)); } 91% { transform: none; } }
 @keyframes pe-anda { from { transform: translateX(calc(var(--w) * -4)); } to { transform: translateX(calc(var(--w) * -12)); } }
@@ -14592,7 +14601,7 @@ html[data-pestanas]:not([data-tv]) .pestanas button { font-weight: 640; letter-s
     opacity: 0; transform: translate3d(calc(var(--ind-x, 0px) + var(--ind-arr, 0px)), 0, 0); transition: none;
   }
   html[data-pestanas]:not([data-tv]) .pestanas[data-ind]::before { opacity: 1; }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"]::before { transition: transform 0.5s cubic-bezier(0.34, 1.16, 0.44, 1); }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas]:not([data-tv]) .pestanas[data-ind="vivo"]::before { transition: transform var(--pe-ms, 0.5s) var(--m-cambia); }
   html[data-pestanas][data-boton]:not([data-tv]) .barra > .anotar {
     position: absolute; z-index: 8; left: 50%; top: 50%; right: auto; bottom: auto; translate: -50% -50%; justify-self: auto; display: flex; align-items: center;
     width: calc(var(--dock-hueco) - 22px); height: 58px; min-height: 0; padding: 0 12px 0 0; justify-content: center; gap: 12px; border-radius: 22px; color: #2a1503; font: 740 1.0625rem/1 var(--sans); letter-spacing: -0.02em;
@@ -14601,7 +14610,7 @@ html[data-pestanas]:not([data-tv]) .pestanas button { font-weight: 640; letter-s
   }
   html[data-pestanas][data-boton]:not([data-tv]) .barra > .anotar .an-mas { width: 28px; height: 28px; padding: 4px; border-radius: 50%; background: #2a1503; color: #ffc46a; stroke-width: 2.6; box-shadow: none; }
   html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .barra > .anotar { transition: transform 0.16s ease-out; }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .barra > .anotar .an-mas { transition: transform 0.42s cubic-bezier(0.34, 1.4, 0.5, 1); }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-pestanas][data-boton]:not([data-tv]) .barra > .anotar .an-mas { transition: transform 0.42s var(--m-asoma); }
   html[data-pestanas][data-boton]:not([data-tv]) .barra > .anotar:active { transform: scale(0.96); }
   html[data-pestanas][data-boton]:not([data-tv]) .barra > .anotar:focus-visible { outline: 3px solid #ffd58c; outline-offset: 3px; }
   /* Lo que pasa por debajo se apaga antes de llegar a la barra. */
@@ -14630,26 +14639,26 @@ html[data-pestanas]:not([data-tv]) .pestanas button { font-weight: 640; letter-s
   }
 }
 /* 499 · Mientras el valle en 3D llega, su foto a la hora que es y con el mismo encuadre (valle3d/espera.json). El dibujo no se enseña. */
-html[data-espera3d] #montana, html[data-espera3d] #montana:empty { background: #63b9c4 url("foto-espera-alta-dia.webp") 50% 50% / cover no-repeat; }
-html[data-espera3d][data-cielo="amanecer"] #montana { background-image: url("foto-espera-alta-alba.webp"); background-color: #e7b483; }
-html[data-espera3d][data-cielo="atardecer"] #montana { background-image: url("foto-espera-alta-tarde.webp"); background-color: #8d4b77; }
-html[data-espera3d][data-cielo="noche"] #montana { background-image: url("foto-espera-alta-noche.webp"); background-color: #1b2a58; }
+html[data-espera3d] :is(#montana, .pt-llega), html[data-espera3d] #montana:empty { background: #63b9c4 url("foto-espera-alta-dia.webp") 50% 50% / cover no-repeat; }
+html[data-espera3d][data-cielo="amanecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-alta-alba.webp"); background-color: #e7b483; }
+html[data-espera3d][data-cielo="atardecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-alta-tarde.webp"); background-color: #8d4b77; }
+html[data-espera3d][data-cielo="noche"] :is(#montana, .pt-llega) { background-image: url("foto-espera-alta-noche.webp"); background-color: #1b2a58; }
 @media (min-aspect-ratio: 1/1) {
-  html[data-espera3d] #montana, html[data-espera3d] #montana:empty { background-image: url("foto-espera-dia.webp"); }
-  html[data-espera3d][data-cielo="amanecer"] #montana { background-image: url("foto-espera-alba.webp"); }
-  html[data-espera3d][data-cielo="atardecer"] #montana { background-image: url("foto-espera-tarde.webp"); }
-  html[data-espera3d][data-cielo="noche"] #montana { background-image: url("foto-espera-noche.webp"); }
+  html[data-espera3d] :is(#montana, .pt-llega), html[data-espera3d] #montana:empty { background-image: url("foto-espera-dia.webp"); }
+  html[data-espera3d][data-cielo="amanecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-alba.webp"); }
+  html[data-espera3d][data-cielo="atardecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-tarde.webp"); }
+  html[data-espera3d][data-cielo="noche"] :is(#montana, .pt-llega) { background-image: url("foto-espera-noche.webp"); }
 }
 /* 530 · De mediados de diciembre a mediados de mayo el zacate está dorado (cielo.js: `data-seca`), y su foto también (la misma lista). */
-html[data-espera3d][data-seca] #montana, html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-alta-dia.webp"); }
-html[data-espera3d][data-seca][data-cielo="amanecer"] #montana { background-image: url("foto-espera-seca-alta-alba.webp"); }
-html[data-espera3d][data-seca][data-cielo="atardecer"] #montana { background-image: url("foto-espera-seca-alta-tarde.webp"); }
-html[data-espera3d][data-seca][data-cielo="noche"] #montana { background-image: url("foto-espera-seca-alta-noche.webp"); }
+html[data-espera3d][data-seca] :is(#montana, .pt-llega), html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-alta-dia.webp"); }
+html[data-espera3d][data-seca][data-cielo="amanecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-alta-alba.webp"); }
+html[data-espera3d][data-seca][data-cielo="atardecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-alta-tarde.webp"); }
+html[data-espera3d][data-seca][data-cielo="noche"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-alta-noche.webp"); }
 @media (min-aspect-ratio: 1/1) {
-  html[data-espera3d][data-seca] #montana, html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-dia.webp"); }
-  html[data-espera3d][data-seca][data-cielo="amanecer"] #montana { background-image: url("foto-espera-seca-alba.webp"); }
-  html[data-espera3d][data-seca][data-cielo="atardecer"] #montana { background-image: url("foto-espera-seca-tarde.webp"); }
-  html[data-espera3d][data-seca][data-cielo="noche"] #montana { background-image: url("foto-espera-seca-noche.webp"); }
+  html[data-espera3d][data-seca] :is(#montana, .pt-llega), html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-dia.webp"); }
+  html[data-espera3d][data-seca][data-cielo="amanecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-alba.webp"); }
+  html[data-espera3d][data-seca][data-cielo="atardecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-tarde.webp"); }
+  html[data-espera3d][data-seca][data-cielo="noche"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-noche.webp"); }
 }
 html[data-espera3d] #montana:empty::before, html[data-espera3d] #montana:empty::after { content: none; }
 html[data-espera3d]:not([data-tresd]) :is(#montana > *, .m-bandera, #m-parada, #m-pueblo, #m-fauna, #m-laguna, #m-agua, #am-prado) { visibility: hidden; }
@@ -14671,7 +14680,7 @@ html[data-espera3d]:not([data-tresd]) #montana * { animation: none !important; }
   margin: 16px auto auto 16px; padding: 0; border-radius: 28px; background: var(--fondo); overscroll-behavior: contain;
   box-shadow: inset 0 0 0 1px var(--dc-filo), 0 30px 80px -20px #000a; scrollbar-width: thin; scroll-padding-block: 76px 20px;
 }
-#d-cuenta[open] { display: flex; flex-direction: column; }
+#d-cuenta:is([open], [data-se-va]) { display: flex; flex-direction: column; }
 #d-cuenta > * { flex: none; }
 #d-cuenta > :not(.dc-cab, #dc-menu) { padding: 4px var(--dc-lado) 24px; }
 #d-cuenta::backdrop { background: linear-gradient(90deg, #02101ac4, #02101a3d 62%); backdrop-filter: none; }
@@ -14799,7 +14808,7 @@ html[data-efectos="todos"] #dc-quien[data-visible] .dc-tu > i { animation: dc-tu
 .dc-sec > [data-llave]::before { content: ""; position: absolute; z-index: 1; right: 42px; top: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%; background: var(--txt2); }
 .dc-sec > [data-llave="si"]::after { border-color: var(--txt); background: var(--txt); }
 .dc-sec > [data-llave="si"]::before { background: var(--fondo); transform: translateX(20px) scale(1.15); }
-html:not([data-efectos="ninguno"]) .dc-sec > [data-llave]::before { transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.5, 1); }
+html:not([data-efectos="ninguno"]) .dc-sec > [data-llave]::before { transition: transform 0.2s var(--m-asoma); }
 
 /* Elegir una de varias: la elegida, en tinta. */
 .dc-op { display: grid; gap: 8px; padding: 14px 16px 16px; }
@@ -14850,11 +14859,8 @@ html[data-letra="muy-grande"] .d-cuenta .dc-pie > button { padding-inline: 12px;
 @media (min-width: 1100px) and (min-height: 560px) { #d-cuenta { margin: 20px auto auto 20px; height: min(54rem, calc(100dvh - 40px)); } }
 html[data-letra] #dc-quien { height: auto; min-height: 208px; padding-top: 72px; }
 
-/* Entra desde su borde; al abrir un grupo, lo nuevo llega por la derecha y, al volver, por la izquierda. */
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-cuenta[open] { animation: dc-llega 0.34s cubic-bezier(0.2, 0.9, 0.2, 1); }
-@keyframes dc-llega { from { opacity: var(--opacidad-inicial, 0); transform: translateX(-36px); } }
-@media (max-width: 599px) { @keyframes dc-llega { from { opacity: var(--opacidad-inicial, 0); transform: translateY(48px); } } }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-cuenta[data-va] > :not(.dc-cab, [hidden]) { animation: dc-de-lado 0.26s cubic-bezier(0.2, 0.9, 0.2, 1); }
+/* Al abrir un grupo, lo nuevo llega por la derecha y, al volver, por la izquierda. */
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-cuenta[data-va] > :not(.dc-cab, [hidden]) { animation: dc-de-lado 0.26s var(--m-llega); }
 #d-cuenta[data-va="entra"] { --dc-x: 26px; }
 #d-cuenta[data-va="sale"] { --dc-x: -26px; }
 @keyframes dc-de-lado { from { opacity: 0.4; transform: translateX(var(--dc-x)); } }
@@ -14934,11 +14940,8 @@ html[data-ganancia="color"] #dpr-cambio[data-tono="baja"] { color: var(--baja); 
   #d-precio { width: 100%; margin: auto 0 0; padding: 16px 16px max(18px, env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; }
   #d-precio::backdrop { background: #02101a80; }
 }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-precio[open] { transform-origin: 90px 24px; animation: dpr-nace 0.32s cubic-bezier(0.2, 0.9, 0.2, 1); }
-@keyframes dpr-nace { from { opacity: var(--opacidad-inicial, 0); transform: scale(0.72); } }
-@media (max-width: 599px) { @keyframes dpr-nace { from { opacity: var(--opacidad-inicial, 0); transform: translateY(56px); } } }
 /* Al elegir un periodo, el cerro crece desde abajo y tus compras se encienden encima. */
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .dpr-graf[data-entra] .dpr-sube { transform-origin: 0 176px; animation: dpr-crece 0.5s cubic-bezier(0.2, 0.9, 0.2, 1); }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .dpr-graf[data-entra] .dpr-sube { transform-origin: 0 176px; animation: dpr-crece 0.5s var(--m-llega); }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .dpr-graf[data-entra] :is(.dpr-compras, .dpr-txt, .dpr-costo, .dpr-hoy, .dpr-halo) { animation: dpr-luz 0.5s 0.18s backwards; }
 @keyframes dpr-crece { from { transform: scaleY(0.25); opacity: 0.2; } }
 @keyframes dpr-luz { from { opacity: 0; } }
@@ -15095,8 +15098,8 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 }
 @media (max-width: 480px) and (max-height: 700px), (max-height: 520px) { .rv-ellos.rv-largo { display: none; } } /* quién es quién se lee en los ratos de línea corta */
 @media (prefers-reduced-motion: no-preference) {
-  html:is([data-efectos="todos"], [data-efectos="esenciales"]) .rv-cartel > div { animation: rv-llega .5s cubic-bezier(.2, .9, .3, 1) .25s backwards; }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-recorrido[open] :is(.rv-barra, .cierre-libro) { animation: rv-sube .45s cubic-bezier(.2, .9, .3, 1) backwards; }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) .rv-cartel > div { animation: rv-llega .5s var(--m-llega) .25s backwards; }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-recorrido:is([open], [data-se-va]) :is(.rv-barra, .cierre-libro) { animation: rv-sube .45s var(--m-llega) backwards; }
 }
 /* 453 · El Modo ambiental con el valle en 3D: lo del dibujo se retira, el reloj va en claro sobre cualquier lugar y el cartel, abajo. */
 html[data-tresd] .pag-ambiente :is(#am-prado, #am-juegos, .am-vuelo, .am-luces, #m-fauna) { display: none; }
@@ -15192,6 +15195,9 @@ html:is([data-cielo="atardecer"], [data-cielo="amanecer"]) .pt { --pt-valle: url
 .pt .pt-marco { background-image: var(--pt-marco); }
 .pt .pt-hoja { inset: auto; left: calc(var(--pt-x) * 1%); top: calc(var(--pt-y) * 1%); width: calc(var(--pt-w) * .5%); height: calc(var(--pt-h) * 1%); background: var(--pt-hojas) 0 0 / 200% 100% no-repeat; transform-origin: 0 50%; }
 .pt .pt-hoja + .pt-hoja { left: calc((var(--pt-x) + var(--pt-w) / 2) * 1%); background-position: 100% 0; transform-origin: 100% 50%; }
+/* (648) La foto con la que abre la app, en el mismo sitio que allí: con el teléfono acostado acaba donde empieza la barra. */
+.pt-llega { position: fixed; inset: 0; opacity: 0; pointer-events: none; box-shadow: 0 0 0 100vmax var(--fondo); }
+@media (max-width: 1099px) and (max-height: 520px) and (min-aspect-ratio: 3/2) { .pt-llega { bottom: calc(66px + max(6px, env(safe-area-inset-bottom))); } }
 html[data-abre] {
   overflow: hidden;
   & .pt { opacity: 1; }
@@ -15294,7 +15300,7 @@ html[data-cielo="noche"] .eq-guia { filter: brightness(.8) saturate(.92) hue-rot
 
 @media (prefers-reduced-motion: no-preference) {
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) .eq-guia[data-listo] {
-    animation: eq-estrena .55s cubic-bezier(.3, 1.5, .5, 1);
+    animation: eq-estrena .55s var(--m-asoma);
     & > b { animation: eq-saluda 2.1s .35s steps(1); }
   }
   html[data-efectos="todos"]:not([data-ligero], [data-reposo]) .eq-guia[data-listo] > b { animation: eq-parpadea 5.4s 2.6s steps(1) infinite, eq-saluda 2.1s .35s steps(1); }
@@ -15475,7 +15481,7 @@ html[data-cielo="noche"] .eq-sube { filter: brightness(.8) saturate(.92) hue-rot
     & .po-lamina[data-epoca="oro"] .po-llama { animation: none; }
     & .po-vapor { animation: po-vapor 4.4s ease-out infinite; }
   }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #cr-vista .po-escribe { animation: cr-asoma .62s cubic-bezier(.3, 1.4, .5, 1); }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #cr-vista .po-escribe { animation: cr-asoma .62s var(--m-asoma); }
 }
 /* Escribe un renglón, parpadea, levanta la vista a la montaña y sigue. */
 @keyframes po-escribe {
@@ -15565,9 +15571,9 @@ html[data-cielo="noche"] .med-rayos { opacity: .72; }
 .med-bot { display: flex; justify-content: center; gap: 8px 20px; flex-wrap: wrap; }
 #med-ver .ico { flex: none; width: 18px; height: 18px; }
 @media (prefers-reduced-motion: no-preference) {
-  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-medalla[open] .med-moneda { transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
-  html[data-efectos="todos"] #d-medalla[open] .med-moneda { animation: med-subir 1.5s cubic-bezier(.2, .8, .3, 1) backwards; }
-  html[data-efectos="todos"] #d-medalla[open] .med-rayos { animation: med-luz 1.2s .7s ease-out backwards, med-giro 80s linear infinite; }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-medalla:is([open], [data-se-va]) .med-moneda { transition: transform .9s var(--m-cambia); }
+  html[data-efectos="todos"] #d-medalla:is([open], [data-se-va]) .med-moneda { animation: med-subir 1.5s var(--t-sale) backwards; }
+  html[data-efectos="todos"] #d-medalla:is([open], [data-se-va]) .med-rayos { animation: med-luz 1.2s .7s ease-out backwards, med-giro 80s linear infinite; }
 }
 /* Baja girando sobre su eje, se asienta y queda de frente. */
 @keyframes med-subir {
@@ -15581,7 +15587,7 @@ html[data-cielo="noche"] .med-rayos { opacity: .72; }
 .d-cert .d-bot { justify-content: center; gap: 8px 14px; }
 @media (min-width: 1000px) and (min-height: 620px) {
   #d-medalla { width: min(60rem, 92vw); border-radius: 30px; }
-  #d-medalla[open] { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  #d-medalla:is([open], [data-se-va]) { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
   .med-cielo { height: 100%; }
   .med-detalle { display: flex; flex-direction: column; justify-content: center; padding: 36px 32px; text-align: left; }
   #med-t { font-size: 2.5rem; }
@@ -15594,12 +15600,12 @@ html[data-cielo="noche"] .med-rayos { opacity: .72; }
 }
 @media (min-width: 610px) and (max-height: 520px) {
   #d-medalla { width: min(46rem, 94vw); }
-  #d-medalla[open] { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  #d-medalla:is([open], [data-se-va]) { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
   .med-cielo { height: 100%; }
   .med-detalle { align-self: center; padding: 12px 18px; }
   #med-t { font-size: 1.5rem; }
   .d-cert { width: min(94vw, (100dvh - 40px) * 1.41 + 12.5rem); padding: 10px; }
-  .d-cert[open] { display: grid; grid-template-columns: minmax(0, 1fr) 11rem; gap: 0 12px; align-content: start; }
+  .d-cert:is([open], [data-se-va]) { display: grid; grid-template-columns: minmax(0, 1fr) 11rem; gap: 0 12px; align-content: start; }
   .d-cert > .cert-lienzo { grid-area: 1 / 1 / 5 / 2; }
   .d-cert > :not(.cert-lienzo) { grid-column: 2; }
   .d-cert .d-bot { flex-direction: column; align-items: stretch; margin-top: 0; }
@@ -15765,7 +15771,7 @@ html[data-cielo="noche"] [class*="foto-lugar-"] { background-color: #1c3558; }
   #fa-ficha #fa-marca { margin-bottom: 16px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"]:not([data-ligero]) #d-fauna[open] #fa-animal .foto { animation: fa-llega .7s ease-out, foto-respira 20s .7s ease-in-out infinite alternate; }
+  html[data-efectos="todos"]:not([data-ligero]) #d-fauna:is([open], [data-se-va]) #fa-animal .foto { animation: fa-llega .7s ease-out, foto-respira 20s .7s ease-in-out infinite alternate; }
 }
 @keyframes fa-llega { from { opacity: 0; transform: scale(1.05); } }
 
@@ -15775,7 +15781,7 @@ html[data-cielo="noche"] [class*="foto-lugar-"] { background-color: #1c3558; }
 /* 462 · Con el teléfono acostado: la postal a un lado y lo que se elige al otro; en los fondos, la foto acompaña desde arriba. */
 @media screen and (min-width:610px) and (max-height:520px) {
   #d-postales { width:min(60rem,95vw); padding-block:12px; }
-  #d-postales[open] { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); grid-template-rows:auto auto auto 1fr; column-gap:18px; }
+  #d-postales:is([open], [data-se-va]) { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); grid-template-rows:auto auto auto 1fr; column-gap:18px; }
   #d-postales > * { grid-column:2; }
   #d-postales > header { grid-column:1/-1; }
   #d-postales #po-arte { grid-column:1; grid-row:2/span 3; margin:8px 0 0; align-self:start; width:100%; }
@@ -15783,14 +15789,14 @@ html[data-cielo="noche"] [class*="foto-lugar-"] { background-color: #1c3558; }
   #d-postales footer { margin-top:12px; align-content:start; }
   #d-cartas .cl-mesa { align-items:start; }
   #d-recuerdo { width:min(58rem,94vw); padding-block:12px; }
-  #d-recuerdo[open] { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); grid-template-rows:auto auto auto auto 1fr; column-gap:18px; }
+  #d-recuerdo:is([open], [data-se-va]) { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); grid-template-rows:auto auto auto auto 1fr; column-gap:18px; }
   #d-recuerdo > * { grid-column:2; }
   #d-recuerdo > .dt-cab { grid-column:1/-1; }
   #d-recuerdo #dr-dia { margin-top:8px; }
   #d-recuerdo #dr-arte { grid-column:1; grid-row:2/span 4; margin-top:8px; align-self:start; }
   #d-recuerdo #dr-luces { grid-template-columns:1fr 1fr; width:100%; margin:0; }
   #d-recuerdo #dr-nota { margin-block:10px; }
-  #d-grabado[open] { display:grid; width:min(60rem,94vw); height:min(24rem,92dvh); max-height:none; grid-template-columns:minmax(0,1fr) 15rem; grid-template-rows:auto 1fr; }
+  #d-grabado:is([open], [data-se-va]) { display:grid; width:min(60rem,94vw); height:min(24rem,92dvh); max-height:none; grid-template-columns:minmax(0,1fr) 15rem; grid-template-rows:auto 1fr; }
   #d-grabado > .gb-cab { grid-area:1/2; align-items:flex-start; flex-wrap:nowrap; }
   #d-grabado > #gb-vista { grid-area:1/1/3/2; height:100%; max-height:none; margin:0; }
   #d-grabado > .gb-acciones { grid-area:2/2; flex-direction:column; align-items:stretch; justify-content:flex-end; }
@@ -15824,7 +15830,7 @@ button.fda-marco:hover { background: #fffdf6; }
 
 @media (max-height: 520px) and (min-width: 560px) {
   #d-foto-ano { width: min(54rem, 94vw); padding: 12px 14px; }
-  #d-foto-ano[open] { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(11rem, 1fr); grid-template-rows: auto 1fr; column-gap: 16px; }
+  #d-foto-ano:is([open], [data-se-va]) { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(11rem, 1fr); grid-template-rows: auto 1fr; column-gap: 16px; }
   #d-foto-ano .dt-cab { grid-area: 1 / 2; margin: 0; flex-wrap: wrap; }
   .fda-grande { grid-area: 1 / 1 / 3 / 2; align-self: center; }
   .fda-pie { grid-area: 2 / 2; flex-wrap: wrap; align-content: flex-end; margin: 0; }
@@ -15974,7 +15980,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .fr-llega summary {
 .l-baul { display: flex; align-items: center; min-height: var(--toque); margin: 0; }
 .l-baul[hidden] { display: none; }
 .d-baul { width: min(calc(100vw - 24px), 30rem); max-height: calc(100dvh - 32px); padding: 0 0 14px; overflow: hidden; flex-direction: column; }
-.d-baul[open] { display: flex; }
+.d-baul:is([open], [data-se-va]) { display: flex; }
 .ba-foto { flex: none; aspect-ratio: 1080 / 312; background: url("foto-baul.webp") center / cover; }
 .d-baul > :is(h2, .ba-res, .d-bot) { margin-inline: 18px; }
 .d-baul h2 { margin-block: 14px 4px; outline: 0; }
@@ -15992,7 +15998,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .fr-llega summary {
 /* 483 · Todo de un vistazo: en la computadora, los cuatro gráficos juntos y el valle arriba como una franja. */
 #vz-abrir svg, .vz-paso svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 #d-vistazo { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: auto; background: var(--fondo); color: var(--txt); --linea: var(--curva); }
-#d-vistazo[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+#d-vistazo:is([open], [data-se-va]) { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
 #d-vistazo::backdrop { background: none; backdrop-filter: none; }
 .vz-valle { position: relative; height: clamp(116px, 24dvh, 290px); overflow: hidden; background: #8fc3c0 url("/foto-franja-dia.webp") left bottom / cover; }
 html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) .vz-valle { background-image: url("/foto-franja-tarde.webp"); }
@@ -16037,7 +16043,7 @@ html[data-cielo="noche"] .vz-valle { background-image: url("/foto-franja-noche.w
 .vz-punto.vz-puesto { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--txt3); box-shadow: 0 0 0 2px var(--papel); }
 /* Se abre desde 1200 px, pero la ventana se puede estrechar (o ampliar la letra) con él abierto: uno debajo de otro. */
 @media (max-width: 1199px) {
-  #d-vistazo[open] { grid-template-rows: auto auto max-content; }
+  #d-vistazo:is([open], [data-se-va]) { grid-template-rows: auto auto max-content; }
   .vz-barra { grid-template-columns: minmax(0, 1fr) auto auto; }
   .vz-dia { grid-area: 2 / 1 / auto / -1; justify-self: center; }
   .vz-rejilla { grid-template: none / minmax(0, 1fr); grid-auto-rows: max-content; }
@@ -16061,7 +16067,7 @@ html[data-cielo="noche"] .vz-valle { background-image: url("/foto-franja-noche.w
 html[data-tema="oscuro"] .lb { --papel: #f3e9d2; --papel2: #d9cbab; --papel3: #c2b18c; }
 .lb i, .lb b { display: block; }
 .lb-mesa, .lb-pop { position: absolute; transform-style: preserve-3d; }
-.lb-mesa { left: 5%; right: 5%; top: 28cqw; height: 43cqw; transform: rotateX(56deg); transition: transform .35s cubic-bezier(.2, .7, .3, 1); }
+.lb-mesa { left: 5%; right: 5%; top: 28cqw; height: 43cqw; transform: rotateX(56deg); transition: transform .35s var(--m-llega); }
 .lb-pop { inset: 0; }
 .lb-tapa { position: absolute; inset: -1.6cqw -2cqw -2cqw; border-radius: 2.2cqw; background: #0e4a52; box-shadow: 0 2.4cqw 4cqw #00141a59; transform: translateZ(-1.6cqw); }
 .lb-pag { position: absolute; top: 0; bottom: 0; width: 50%; color: #0e4a52; }
@@ -16267,7 +16273,7 @@ html[data-cielo="noche"] .d-pelicula[data-tres] { background: #14213f; }
 .d-pelicula[data-tres] .valle-3d { opacity: 1; transition: none; }
 .d-pelicula[data-tres] .v3-dice { position: absolute; left: 0; top: 0; pointer-events: none; }
 .d-pelicula[data-tres] .pe-montana { display: none; }
-.d-pelicula[data-tres][open] { display: flex; flex-direction: column; }
+.d-pelicula[data-tres]:is([open], [data-se-va]) { display: flex; flex-direction: column; }
 .d-pelicula[data-tres] .pe-escena { display: flex; background: none; overflow: visible; pointer-events: none; }
 .d-pelicula[data-tres] .pe-escena::before { content: ""; position: absolute; z-index: 0; left: 0; top: 0; width: min(100%, 68rem); height: min(100%, 30rem); background: radial-gradient(ellipse 100% 100% at 0 0, rgb(8 22 40 / .46), rgb(8 22 40 / .27) 34%, rgb(8 22 40 / .1) 64%, transparent 92%); }
 .d-pelicula[data-tres] :is(.pe-cab, .pe-cap) { color: #fffaf0; text-shadow: var(--v3-filo); }
@@ -16311,7 +16317,7 @@ html[data-cielo="noche"] .d-pelicula[data-tres] { background: #14213f; }
    que se corre con la raya mientras la foto se corre al revés: así solo se mueven con `transform` y la foto no se desplaza. */
 #d-antes { --x: 50%; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: #7fb9bd; color: #fffaf0; }
 html[data-cielo="noche"] #d-antes { background: #14213f; }
-#d-antes[open] { display: flex; flex-direction: column; }
+#d-antes:is([open], [data-se-va]) { display: flex; flex-direction: column; }
 #d-antes::backdrop { background: none; backdrop-filter: none; }
 #d-antes .ay-valle { position: absolute; inset: 0; visibility: hidden; }
 .ay-fotos, .ay-corte, .ay-raya, .ay-fotos canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -16350,9 +16356,8 @@ html[data-cielo="noche"] #d-antes { background: #14213f; }
 #d-antes .ay-primero { min-height: var(--toque); margin: 0; padding: 0 4px; color: #ffd58c; }
 #d-antes .ay-primero[hidden] { display: none; }
 #d-antes :is(button, .ay-fecha):focus-visible { outline: 3px solid #ffd58c; outline-offset: 2px; }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-antes[open] { animation: pe-entra .3s ease-out; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) :is(.ay-fotos, .ay-lado) { transition: opacity .35s ease-out; }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-antes[data-llega] :is(.ay-corte, .ay-antes, .ay-raya) { transition: transform 1.4s cubic-bezier(.45, .05, .2, 1); }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-antes[data-llega] :is(.ay-corte, .ay-antes, .ay-raya) { transition: transform 1.4s var(--m-cambia); }
 @media (min-width: 1100px) and (min-height: 521px) {
   .ay-cab { padding: 26px 32px 0 44px; }
   #d-antes .ay-cab h2 { font-size: 1.25rem; }
@@ -16457,10 +16462,10 @@ html[data-cielo="noche"] [data-cerro="pico-a"] i::before { background-image: url
 @media (min-width: 1400px) {
   html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) { max-width: 1384px; padding-inline: 20px; }
   html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] .col-lateral:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) { max-width: none; display: grid; grid-template-columns: 26.25rem minmax(0, 1fr); column-gap: 28px; align-items: start; }
-  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) > .pie { width: 100%; max-width: calc(100% - 26.25rem - 28px); margin-inline: auto 0; }
-  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] .col-lateral:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) .compras { grid-area: 1 / 2 / span 2; }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] > .col-lateral:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) ~ .pie { width: 100%; max-width: calc(100% - 26.25rem - 28px); margin-inline: auto 0; }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] .col-lateral > .compras:has(~ :is(#bodega, #ubicacion:not(.vacia)):not([hidden])) { grid-area: 1 / 2 / span 2; }
   html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] .col-lateral:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) { grid-template-rows: auto 1fr; }
-  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(#compras) #ubicacion { grid-area: 1 / 1; margin: 0; }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] #ubicacion#ubicacion { grid-area: 1 / 1; margin: 0; }
   html[data-pestanas]:not([data-tv]) .bodega { --bo-filas: 2; grid-area: 2 / 1; margin: 0; aspect-ratio: 960 / 1400; border-radius: 18px; overflow: hidden; background: #6b3f29 url("foto-bodega.webp") center / 100% 100% no-repeat; box-shadow: 0 2px 4px #2a150833, 0 18px 34px -18px #2a1508a0; }
   html[data-pestanas]:not([data-tv]) :is(.bo-via, .bo-repisa) { position: absolute; margin: 0; padding: 0; border-radius: 0; }
   html[data-pestanas]:not([data-tv]) .bo-via { inset: 0; display: block; overflow: visible; }
@@ -16476,7 +16481,7 @@ html[data-cielo="noche"] [data-cerro="pico-a"] i::before { background-image: url
 @media (min-width: 1600px) and (min-height: 860px) {
   html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) { max-width: max(1450px, 90.625rem); }
   html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] .col-lateral:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) { grid-template-columns: 30.25rem minmax(0, 1fr); }
-  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"]:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) > .pie { max-width: calc(100% - 30.25rem - 28px); }
+  html[data-pestanas]:not([data-tv]) .cuerpo[data-pestana="movimientos"] > .col-lateral:has(:is(#bodega, #ubicacion:not(.vacia)):not([hidden])) ~ .pie { max-width: calc(100% - 30.25rem - 28px); }
 }
 /* De noche, el cuarto queda a la luz de sus dos faroles. */
 html[data-cielo="noche"] .bo-repisa { background-image: linear-gradient(#1a090466, #1a090433), url("foto-bodega-repisa.webp"); }
@@ -16487,7 +16492,7 @@ html[data-cielo="noche"] .bo-via { filter: brightness(.94); }
 }
 html[data-contraste="alto"] :is(.bo-placa, .bo-faltan) { outline: 2px solid #2a1206; }
 /* El saquito que se señala (o el de la fila que se señala en la lista) da un saltito, y el recién anotado cae en su sitio. */
-.bo-saco::before { transition: transform .22s cubic-bezier(.34, 1.56, .64, 1); }
+.bo-saco::before { transition: transform .22s var(--m-asoma); }
 :is(.bo-saco:focus-visible, .bo-saco[data-asoma])::before { transform: translateX(-50%) translateY(-7%) rotate(-3deg); }
 @media (hover: hover) { .bo-saco:hover::before { transform: translateX(-50%) translateY(-7%) rotate(-3deg); } }
 @keyframes bo-llega { from { opacity: 0; transform: translateY(-10px); } }
@@ -16805,7 +16810,7 @@ html[data-cerco] .pu-luna .pu-cerco { display: block; }
 .pu-chubasco::after { content: ""; position: absolute; inset: 62% 0 0; opacity: .7; background: radial-gradient(2.6px 1px at 20% 30%, #f2fbffc4 60%, #f2fbff00) 0 0 / 83px 37px, radial-gradient(2.2px .9px at 70% 62%, #f2fbffa0 60%, #f2fbff00) 11px 7px / 61px 53px, radial-gradient(2px .8px at 44% 80%, #f2fbff96 60%, #f2fbff00) 5px 0 / 107px 29px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  html[data-efectos="todos"]:not([data-ligero], [data-discreto]) #d-pueblo[open] {
+  html[data-efectos="todos"]:not([data-ligero], [data-discreto]) #d-pueblo:is([open], [data-se-va]) {
     /* Respiran: cada uno crece apenas desde sus pies, a su tiempo. */
     & :is(.pu-oficio, .pu-guia, .pu-saluda, .pu-cola) { transform-origin: 50% 96%; animation: pu-respira 3.8s var(--respira, 0s) ease-in-out infinite alternate; }
     & .pu-rasgueo { animation: pu-rasgueo 1.9s ease-in-out infinite alternate; }
@@ -16827,7 +16832,7 @@ html[data-cerco] .pu-luna .pu-cerco { display: block; }
     & .pu-tardia { animation-delay: 5.9s; }
   }
   /* El tren entra por la derecha y frena; sus pasajeros se asoman, uno saluda y la familia contesta por turnos. El pan llega a la plaza. */
-  html[data-efectos="todos"] #d-pueblo[open] {
+  html[data-efectos="todos"] #d-pueblo:is([open], [data-se-va]) {
     & .pu-vagon { animation: pu-estacion 4.8s cubic-bezier(.16, .35, .28, 1) var(--pu-espera, 0s) both; }
     & .pu-viajero { transform-origin: 50% 100%; animation: pu-asoma 1.2s calc(var(--asoma, 3s) + var(--pu-espera, 0s)) ease-in-out; }
     & .pu-ventana { animation: pu-asoma 1.2s calc(3s + var(--pu-espera, 0s)) ease-in-out, pu-saludo 1.35s calc(3.15s + var(--pu-espera, 0s)) ease-in-out; }
@@ -16838,7 +16843,7 @@ html[data-cerco] .pu-luna .pu-cerco { display: block; }
     & .pu-canasta { animation: pu-dejar 2.9s ease-out both; }
     & .pu-sale { animation: pu-camino 2.2s ease-out both; }
   }
-  html[data-efectos="todos"]:not([data-ligero], [data-discreto]) #d-pueblo[open] .pu-linea ~ .caminata .pu-saluda {
+  html[data-efectos="todos"]:not([data-ligero], [data-discreto]) #d-pueblo:is([open], [data-se-va]) .pu-linea ~ .caminata .pu-saluda {
     animation: pu-respira 3.8s var(--respira, 0s) ease-in-out infinite alternate, pu-responde .86s ease-in-out calc(var(--respuesta, 4.05s) + var(--pu-espera, 0s));
   }
   #d-pueblo .pu-primero { --respuesta: 3.6s; }
@@ -17099,8 +17104,8 @@ html[data-acento="oro"] .lacre, .lacre.con-oso, .c-sello.oro { --lc-cara: #fff7d
 .carta-ico.abriendo .ca-mitad-i { background-position-x: 75%; } .carta-ico.abriendo .ca-mitad-d { background-position-x: 100%; }
 .carta-ico.abriendo .ca-mitad { transform-origin: 50% 64%; }
 .carta-ico.abriendo .ca-destello { inset: 49% 36% auto; aspect-ratio: 1; border: 2px solid #ffd9a8; border-radius: 50%; background: none; opacity: 0; }
-html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-mitad-i { animation: ca-parte-i 0.75s cubic-bezier(0.3, 0, 0.2, 1) 0.2s both; }
-html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-mitad-d { animation: ca-parte-d 0.75s cubic-bezier(0.3, 0, 0.2, 1) 0.2s both; }
+html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-mitad-i { animation: ca-parte-i 0.75s var(--m-cambia) 0.2s both; }
+html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-mitad-d { animation: ca-parte-d 0.75s var(--m-cambia) 0.2s both; }
 html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-destello { animation: ca-destello 0.6s ease-out 0.5s both; }
 html:not([data-efectos="ninguno"]) .carta-ico.abriendo .ca-carta { animation: ca-asoma 0.8s var(--resorte) 0.75s both; }
 @keyframes ca-parte-i { 0%, 22% { transform: translateX(3.5%) rotate(9deg); } 36% { transform: translateX(3.5%) rotate(12deg); } 100% { transform: none; } }
@@ -17202,9 +17207,9 @@ html .esta-semana > :is(#toca, .rep-const, .bm) { padding: 0; border: 0; border-
   .cuerpo[data-pestana="resumen"] .col-principal { grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 28px; }
   .cuerpo[data-pestana="resumen"] .col-principal > :not(#tramo, .res-lado) { grid-column: 1 / -1; }
   .cuerpo[data-pestana="resumen"] #tramo { grid-column: 1; }
-  .cuerpo[data-pestana="resumen"] .ruta-foto { aspect-ratio: 1000 / 550; }
+  .cuerpo:is([data-pestana="resumen"], [data-deja="resumen"]) .ruta-foto { aspect-ratio: 1000 / 550; }
   /* Con el mes desplegado (o en «Ver etapa», sin foto que crezca) la columna de la semana es mucho más alta: la parada guarda su medida. */
-  .cuerpo[data-pestana="resumen"]:has(#bm-abrir[aria-expanded="true"]) #tramo, .cuerpo[data-pestana="resumen"] #tramo:not([data-paradas]) { align-self: start; }
+  .cuerpo[data-pestana="resumen"] #tramo:has(~ .res-lado #bm-abrir[aria-expanded="true"]), .cuerpo[data-pestana="resumen"] #tramo:not([data-paradas]) { align-self: start; }
   .cuerpo[data-pestana="resumen"] .res-lado { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
   .cuerpo[data-pestana="resumen"] .res-lado > * { flex: none; }
   .cuerpo[data-pestana="resumen"] .res-lado > .esta-semana { flex: 1 0 auto; }
@@ -17240,7 +17245,7 @@ html[data-cielo="noche"] .foto-ruta-cielo-luz { background-image: url("foto-ruta
 .tr-anillo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 12px; }
 .tr-anillo #t-pct { font: 680 1rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--txt); }
 .tr-barra { display: block; height: 12px; border-radius: 6px; overflow: hidden; background: var(--s3); }
-.tr-barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--naranja), var(--lumbre)); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.2s cubic-bezier(0.5, 0, 0.1, 1); }
+.tr-barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--naranja), var(--lumbre)); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.2s var(--m-cambia); }
 #tramo .tr-ritmo { margin-top: 4px; }
 #tramo[data-paradas] .tr-pasos { margin-top: 0; }
 #tramo[data-paradas] #t-pasos-t { font: 620 1.02rem/1.23 var(--serif); color: var(--txt); }
@@ -17270,10 +17275,10 @@ html .esta-semana > .rep-const { flex: 1 0 auto; --tarjeta-relleno: 0px; }
 
 /* La carta sin leer, en un renglón a lo ancho. */
 @media (min-width: 1100px) {
-  .cuerpo[data-pestana="resumen"] #capsulas .cap-item { padding-block: 10px; }
-  .cuerpo[data-pestana="resumen"] #capsulas .cap-cuerpo b { flex: 0 1 auto; }
-  .cuerpo[data-pestana="resumen"] #capsulas .cap-cuerpo > button { margin: 0 0 0 auto; }
-  .cuerpo[data-pestana="resumen"] #capsulas .cap-lista { grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); }
+  .cuerpo:is([data-pestana="resumen"], [data-deja="resumen"]) #capsulas .cap-item { padding-block: 10px; }
+  .cuerpo:is([data-pestana="resumen"], [data-deja="resumen"]) #capsulas .cap-cuerpo b { flex: 0 1 auto; }
+  .cuerpo:is([data-pestana="resumen"], [data-deja="resumen"]) #capsulas .cap-cuerpo > button { margin: 0 0 0 auto; }
+  .cuerpo:is([data-pestana="resumen"], [data-deja="resumen"]) #capsulas .cap-lista { grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); }
 }
 
 /* --- El Diario, en portada: la foto a un lado y, al otro, el titular y las noticias cortas del día. Abierto, la edición entera. */
@@ -17297,7 +17302,7 @@ html .dia-noticias #caida-txt::before { content: "Mercado. "; display: inline; w
 .dia-mandos > button { margin: 0; }
 #dia-cartas .pz { --pz: 1.5rem; margin-block: -2px; }
 @media screen { /* Las cartas ya leídas viven tras el botón «Cartas» del Diario. Si el Diario está escondido, siguen a la vista. */
-  .cuerpo:has(#diario:not([hidden], [data-omitida])) #capsulas:not([data-abiertas], :has(.cap-nueva)) { display: none; }
+  .cuerpo #capsulas:has(~ #diario:not([hidden], [data-omitida])):not([data-abiertas], :has(.cap-nueva)) { display: none; }
 }
 @media (min-width: 700px) {
   .diario { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
@@ -17459,7 +17464,7 @@ html[data-cielo="noche"] .pu-red { background-color: #1d2f5c; background-image: 
   #vz-abrir:not([hidden]) { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 10px; justify-self: end; margin-top: 10px; }
   @container graf (min-width: 58rem) {
     #vz-abrir:not([hidden]) { grid-area: 2 / 1 / 3 / -1; }
-    .cuerpo[data-vista="precio"] .g-panel:not(:has(#ley-det[open])) > #vz-abrir { margin-top: -48px; }
+    .cuerpo[data-vista="precio"] .mercado:not(:has(#ley-det[open])) ~ #vz-abrir { margin-top: -48px; }
   }
   .g-panel .g-pie { grid-template-columns: auto minmax(0, 1fr); }
   .g-panel .g-pie > #g-log { justify-self: start; margin-left: 150px; }
@@ -17670,7 +17675,7 @@ html[data-cielo="noche"] .ub-casitas { background-color: #2c5449; background-ima
 html[data-cielo="noche"] .ub-correo i { filter: brightness(.74) saturate(.9); }
 html:is([data-cielo="amanecer"], [data-cielo="atardecer"]) .ub-correo i { filter: brightness(.9) sepia(.14); }
 /* Va de la puerta de una casita a la otra: el sitio lo mueve la caja y los pasos, su tira. */
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .ub-correo[data-viaja] { animation: ub-lleva 3.6s cubic-bezier(.3, .1, .5, 1) backwards; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .ub-correo[data-viaja] { animation: ub-lleva 3.6s var(--m-cambia) backwards; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) .ub-correo[data-viaja] i { animation: ub-pasos .72s steps(8) 5; }
 .ub-correo[data-viaja][data-en="casa"] { --espejo: -1; }
 @keyframes ub-lleva { from { transform: translateX(var(--de)) scaleX(var(--espejo, 1)); } 99.9% { transform: translateX(var(--a)) scaleX(var(--espejo, 1)); } to { transform: translateX(var(--a)); } }
@@ -17694,7 +17699,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-orilla[open] { a
 html[data-en-orilla] :is(.barra, .anotar, #minicab, .escena > .cima, .escena > :not(.valle-3d, #montana, .saldo), .saldo > :not(.saldo-cab, .saldo-v, .prox), #s-ocultar) { visibility: hidden; }
 html[data-en-orilla] .escena > .saldo { transform: translateY(calc(-1 * var(--or-sube, 0px))); }
 html[data-en-orilla] #prox { transform: translateY(calc(-1 * var(--or-prox, 0px))); }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) :is(.escena > .saldo, #prox) { transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1); }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) :is(.escena > .saldo, #prox) { transition: transform 0.6s var(--m-llega); }
 html[data-en-orilla="3d"]:is([data-pestanas], *) .escena { height: 100vh; height: 100svh; max-height: none; }
 html[data-en-orilla] body::after { opacity: 0 !important; }
 html[data-en-orilla] .aviso[data-efemeride] { visibility: hidden; }
@@ -17717,7 +17722,7 @@ html[data-en-orilla] .aviso[data-efemeride] { visibility: hidden; }
 .or-aviso[hidden], .or-aviso > :empty { display: none; }
 .or-aviso b { color: #ffe3ab; font: 690 1.375rem/1.2 var(--serif); }
 .or-aviso strong { font-weight: 730; }
-html:is([data-efectos="todos"], [data-efectos="esenciales"]) .or-aviso { animation: or-sube 0.34s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) .or-aviso { animation: or-sube 0.34s var(--m-llega) backwards; }
 @keyframes or-sube { from { opacity: 0; transform: translate(-50%, 14px); } }
 @media (max-width: 1099px) { html #d-orilla > .aviso { bottom: calc(max(26px, env(safe-area-inset-bottom) + 14px) + 52px + 18px); } }
 @media (min-width: 1100px) and (min-height: 560px) { .or-aviso { --or-piso: 88px; } }
@@ -17822,7 +17827,7 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .or-cima { transiti
 .h-llegada { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .h-llegada .enlace { min-width: var(--toque); }
 #d-llegada { width: min(40rem, calc(100vw - 24px)); max-height: 94dvh; padding: 0; overflow: hidden; }
-#d-llegada[open] { display: flex; flex-direction: column; }
+#d-llegada:is([open], [data-se-va]) { display: flex; flex-direction: column; }
 #ll-hoja { min-height: 0; padding: 0 clamp(14px, 3vw, 24px) 18px; overflow-y: auto; overscroll-behavior: contain; }
 @media (max-height: 480px) { #d-llegada { width: 100%; max-width: 100%; max-height: 100dvh; border-radius: 0; } #ll-lamina { width: min(100%, 24rem); margin-inline: auto; } }
 
@@ -18010,8 +18015,8 @@ html[data-cielo="noche"] .sa-cosa > i { filter: brightness(.86); }
 }
 /* Al entrar se cruza la puerta: la sala se acerca un poco mientras aclara. */
 @media not print {
-  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-sala[data-lista] .sa-sala { animation: sa-entra .7s cubic-bezier(.2, .8, .3, 1) backwards; }
-  html:is([data-efectos="todos"], [data-efectos="esenciales"]) .sa-cosa > i { transition: transform .22s cubic-bezier(.3, 1.4, .5, 1); }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-sala[data-lista] .sa-sala { animation: sa-entra .7s var(--t-sale) backwards; }
+  html:is([data-efectos="todos"], [data-efectos="esenciales"]) .sa-cosa > i { transition: transform .22s var(--m-asoma); }
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) .sa-cosa::after { transition: opacity .22s; }
 }
 @keyframes sa-entra { from { opacity: 0; transform: scale(.9); } }
@@ -18110,7 +18115,7 @@ html[data-adorno="picado"] { --borde: url("borde-picado.webp"); --borde-ancho: 1
 @media (max-width: 480px) { .fd-meses span:nth-child(even) { visibility: hidden; } .fd-fecha { flex: 1; min-width: 0; } .fd-pasa label { display: flex; flex: 1; min-width: 0; } }
 @media (max-height: 520px) and (min-width: 560px) {
   #d-foto-dia { width: min(56rem, 96vw); padding: 10px 14px; }
-  #d-foto-dia[open] { display: grid; grid-template-columns: minmax(0, min(1.6fr, calc((100dvh - 7rem) * 1.5))) minmax(13rem, 1fr); grid-template-rows: repeat(5, auto) 1fr; column-gap: 16px; align-items: start; }
+  #d-foto-dia:is([open], [data-se-va]) { display: grid; grid-template-columns: minmax(0, min(1.6fr, calc((100dvh - 7rem) * 1.5))) minmax(13rem, 1fr); grid-template-rows: repeat(5, auto) 1fr; column-gap: 16px; align-items: start; }
   #d-foto-dia .dt-cab { grid-area: 1 / 2; margin: 0; }
   .fd-hoja { grid-area: 1 / 1 / 7 / 2; }
   .fd-pasa, .fd-anio, .fd-pie, .fd-dice { grid-column: 2; margin-top: 6px; }
@@ -18122,7 +18127,7 @@ html[data-adorno="picado"] { --borde: url("borde-picado.webp"); --borde-ancho: 1
 /* 605 · Los stickers del pueblo: el elegido, en grande, con lo que se puede hacer; y los veinticuatro, que se recorren por su cuenta. */
 .foto-mini-stickers { background: url("foto-mini-stickers.webp") center / contain no-repeat; }
 #d-stickers { width: min(66rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: clamp(12px, 1.6vw, 22px); overflow: hidden; }
-#d-stickers[open] { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); gap: 12px clamp(14px, 2vw, 26px); }
+#d-stickers:is([open], [data-se-va]) { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); gap: 12px clamp(14px, 2vw, 26px); }
 #d-stickers .dt-cab { margin: 0; }
 #st-t { margin: 0; font: 600 1.4rem/1.1 var(--serif); }
 .st-uno { min-width: 0; text-align: center; }
@@ -18139,7 +18144,7 @@ html[data-adorno="picado"] { --borde: url("borde-picado.webp"); --borde-ancho: 1
 .st-todos button:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 1px; }
 @media (hover: hover) { html[data-efectos="todos"] .st-todos i { transition: transform .16s ease-out; } html[data-efectos="todos"] .st-todos button:hover i { transform: scale(1.07) rotate(-2deg); } }
 @media (min-width: 700px) {
-  #d-stickers[open] { grid-template: auto minmax(0, 1fr) / minmax(15rem, 22rem) minmax(0, 1fr); }
+  #d-stickers:is([open], [data-se-va]) { grid-template: auto minmax(0, 1fr) / minmax(15rem, 22rem) minmax(0, 1fr); }
   #d-stickers .dt-cab { grid-column: 1 / -1; }
   .st-uno img { width: min(100%, calc(100dvh - 15rem)); }
 }
@@ -18149,7 +18154,7 @@ html[data-adorno="picado"] { --borde: url("borde-picado.webp"); --borde-ancho: 1
 
 /* 584 · El cuento de la noche: la foto de la plaza arriba y la hoja debajo, con letra de libro. */
 #d-cuento { width: min(38rem, calc(100vw - 24px)); max-height: min(92dvh, 54rem); padding: 0; overflow: hidden; }
-#d-cuento[open] { display: flex; flex-direction: column; }
+#d-cuento:is([open], [data-se-va]) { display: flex; flex-direction: column; }
 #d-cuento .cn-foto { flex: none; aspect-ratio: 2 / 1; max-height: 34dvh; background: #1d2b52 url("/foto-cuento.webp") 50% / cover no-repeat; }
 html #d-cuento button.cn-cerrar { position: absolute; right: 12px; top: 12px; z-index: 1; margin: 0; background: var(--fondo); }
 #d-cuento .cn-hoja { overflow-y: auto; overscroll-behavior: contain; padding: 22px clamp(20px, 6vw, 44px) 14px; outline: none; }
@@ -18185,4 +18190,21 @@ html[data-tinta][data-am-maqueta] body.pag-ambiente .escena::before { content: n
 :is(#d-recorrido, .pag-ambiente) .valle-3d[data-funde] { opacity: 0; }
 html:is([data-efectos="todos"], [data-efectos="esenciales"]) :is(#d-recorrido, .pag-ambiente) .valle-3d:is([data-funde], [data-llega]) { transition: opacity .28s ease-in-out; }
 
+/* (647) De una pestaña a otra. Lo que se va se queda un instante donde estaba y se desvanece (relevo.js), con lo suyo puesto como en su pestaña. */
+.cuerpo [data-sale] { position: absolute !important; margin: 0 !important; pointer-events: none; transition: none !important; }
+.cuerpo [data-sale], .cuerpo [data-sale] :is(.mes-sierra, .g-resumen b), .cuerpo [data-sale] h2::before { animation: none !important; }
+.cuerpo[data-pestana] > :is(.col-principal, .col-lateral)[data-queda] { display: contents; }
+@media (max-width: 600px) { .cuerpo[data-pestana="resumen"] [data-sale] { --tarjeta-relleno: 20px; } .cuerpo[data-deja="resumen"] [data-sale] { --tarjeta-relleno: 16px; } }
+@media (max-width: 379px) { .cuerpo [data-sale][data-p] { --tarjeta-relleno: 16px; } }
+/* Una tarjeta dentro de otra llega con ella: con su propio paso llegaba el doble de lejos y el doble de tenue. */
+.cuerpo[data-entra] [data-p] [data-p] { animation: none !important; }
+/* Lo que entra de lado no ensancha la página: en el teléfono, con cuatro píxeles de más, la barra de abajo daba un brinco. */
+.cuerpo[data-deja] { position: relative; }
+@media (max-width: 1099px) { .cuerpo:is([data-entra], [data-deja], [data-arrastra], [data-suelta]) { overflow-x: clip; } }
+/* Lo que tarda un momento en llegar ya tiene su sitio: el libro de «Historia» y las tres cifras del gráfico. */
+.rv-paisaje:empty { aspect-ratio: 100 / 70; }
+.rv-hueco { min-height: var(--toque); }
+.mercado[data-espera] #g-medir[hidden] { display: inline-flex !important; visibility: hidden; }
+@media (min-width: 700px) { #g-lectura { min-height: 3.8rem; } }
+#dh-memoria[aria-busy="true"] :is(time, .rv-titulo, .rv-pie):empty::before { content: "\a0"; }
 :root { --fin-estilos: 1; }

@@ -29,7 +29,7 @@
 .lh[data-cerca] .lh-camino > i { background: url("foto-luna-estela.webp") 0 0 / 200% 100% no-repeat; }
 .lh[data-cerca] .lh-camino > i + i { background-position: 100% 0; }
 .lh[data-cerca] .lh-muelle { background: url("foto-luna-muelle.webp") center / contain no-repeat; }
-html[data-efectos="todos"] .lh-astro > i, html[data-efectos="todos"] .lh-astro::before { transition: transform 2.8s cubic-bezier(.2, .7, .25, 1), opacity 2.2s ease; }
+html[data-efectos="todos"] .lh-astro > i, html[data-efectos="todos"] .lh-astro::before { transition: transform 2.8s var(--t-sale), opacity 2.2s ease; }
 html[data-efectos="todos"] .lh:not([data-llego]) .lh-astro > i { transform: translateY(34%); opacity: 0; }
 html[data-efectos="todos"] .lh:not([data-llego]) .lh-astro::before { transform: scale(.7); opacity: 0; }
 html[data-efectos="todos"]:not([data-ligero], [data-oculta]) .lh[data-visible] .lh-camino > i { animation: lh-riela 5.2s ease-in-out infinite; }
@@ -70,7 +70,7 @@ html[data-efectos="todos"]:not([data-ligero], [data-oculta]) .lh[data-visible] .
 .rp[data-cerca][data-astro="luna"] .rp-mano { background: url("foto-reloj-luna.webp") center / contain no-repeat; }
 .rp-dial { left: calc(99 / 330 * 100%); top: calc(56 / 300 * 100%); width: calc(200 / 330 * 100%); aspect-ratio: 1; border-radius: 50%; cursor: pointer; touch-action: pan-y; }
 .rp-dial:focus-visible { outline: 3px solid var(--foco, var(--txt)); outline-offset: 3px; }
-html[data-efectos="todos"] .rp-mano { transition: transform 2.4s cubic-bezier(.3, .1, .2, 1); }
+html[data-efectos="todos"] .rp-mano { transition: transform 2.4s var(--m-cambia); }
 html[data-efectos="todos"] .rp:not([data-llego]) .rp-mano { transform: rotate(calc(var(--g, 0deg) - 360deg)); }
 html[data-efectos="ninguno"] .rp-escena > svg { transition: none; }
 @container viva (min-width: 46rem) { .rp-cuerpo { grid-template-columns: minmax(17rem, 1fr) 1.2fr; gap: 32px; align-items: center; } }
@@ -96,7 +96,7 @@ html[data-efectos="ninguno"] .rp-escena > svg { transition: none; }
 .fl-lee { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; min-height: var(--toque); }
 .fl-lee p { margin: 0; font-variant-numeric: tabular-nums; }
 .fl [hidden] { display: none; }
-html[data-efectos="todos"] .fl-escena canvas { transition: opacity 1.6s ease, transform 1.6s cubic-bezier(.2, .7, .25, 1); }
+html[data-efectos="todos"] .fl-escena canvas { transition: opacity 1.6s ease, transform 1.6s var(--t-sale); }
 html[data-efectos="todos"] .fl:not([data-llego][data-listo]) .fl-escena canvas { opacity: 0; transform: translateY(18px); }
 html[data-efectos="todos"]:not([data-ligero], [data-oculta]) .fl[data-visible][data-listo] .fl-luz { animation: fl-titila 4.6s 1.6s ease-in-out infinite; }
 html[data-efectos="todos"]:not([data-ligero], [data-oculta]) .fl[data-visible][data-listo] .fl-luz + .fl-luz { animation-delay: 3.9s; }

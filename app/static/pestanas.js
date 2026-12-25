@@ -1,5 +1,6 @@
 import { $, reducido } from './estado.js';
 import { refrescarHistoria } from './historia.js';
+import { agacha, releva } from './relevo.js';
 
 // Pestañas (campamento 14): Resumen · Gráficos · Historia · Movimientos. Una sola vista a la vez, sin el scroll largo.
 // No se mueve nada de sitio: cada bloque de la página lleva `data-p` con la pestaña a la que pertenece y el CSS esconde los demás
@@ -81,10 +82,16 @@ function colocarIndicador() {
   ponerFarolero(nav);
   // El farolero mira hacia donde va y anda mientras llega (el CSS le da el paso; aquí solo se dice hacia dónde y cuánto dura).
   if (cambio && indX != null && Math.abs(x - indX) > 4 && nav.dataset.ind === 'vivo') {
-    nav.dataset.mira = x < indX ? 'izq' : 'der';
+    const hacia = x < indX ? 'izq' : 'der', antes = nav.dataset.mira;
+    if (hacia !== (antes ?? 'der')) agacha(nav.querySelector('.pe-oso'), antes);
+    nav.dataset.mira = hacia;
     nav.dataset.anda = '';
+    // (647) A la de al lado llega antes que a la última, y da los pasos que pide el camino: con uno solo, de punta a punta, patinaba.
+    const lejos = Math.abs(x - indX), alto = nav.querySelector('.pe-oso-g')?.offsetHeight || 42, ms = Math.round(Math.min(560, 340 + lejos * 0.45));
+    nav.style.setProperty('--pe-ms', `${ms}ms`);
+    nav.style.setProperty('--pe-paso', `${Math.round(ms / Math.max(1, Math.min(3, Math.round(lejos / alto / 1.6))))}ms`);
     clearTimeout(andaT);
-    andaT = setTimeout(() => delete nav.dataset.anda, MS_ANDA);
+    andaT = setTimeout(() => delete nav.dataset.anda, ms);
   }
   cambio = false;
   indX = x;
@@ -98,7 +105,6 @@ function colocarIndicador() {
  * farol es la píldora del 68, que ahora llega con él. Decorativo (la pestaña activa la dice `aria-current`): va al final de la barra,
  * fuera del flujo, y no se toca. Se dibuja una sola vez; el ancla del dibujo (su farol) queda sobre el centro del dibujo de la pestaña.
  */
-const MS_ANDA = 560;
 let indX = null, andaT = 0, cambio = false; // `cambio`: solo anda cuando cambias de pestaña (no si la barra se reacomoda)
 function ponerFarolero(nav) {
   if (nav.querySelector('.pe-oso')) return;
@@ -161,11 +167,13 @@ function aplicar() {
 /** Cambia de pestaña. Con `desplazar` trae la sección elegida hasta la barra. */
 export function irAPestana(cual, { desplazar = true } = {}) {
   if (!PESTANAS.includes(cual)) return;
-  if (porPestanas && cual !== actual) { entrar(actual, cual); cambio = true; }
+  let seVa = () => {};
+  if (porPestanas && cual !== actual) { seVa = releva($('principal'), actual, cual, PESTANAS.indexOf(cual) < PESTANAS.indexOf(actual) ? 1 : -1); entrar(actual, cual); cambio = true; }
   if (!porPestanas && cual === 'historia') historiaPedida = true;
   actual = cual;
   guardar(CLAVE_PESTANA, cual === 'resumen' ? null : cual);
   aplicar();
+  queueMicrotask(seVa); // (647) cuando la página ya quedó en su sitio, y antes de pintarse
   document.dispatchEvent(new CustomEvent('libro:pestana', { detail: { pestana: cual } })); // quien lee en voz alta (el Diario) se calla
   if (desplazar && porPestanas) subirAlInicio();
 }

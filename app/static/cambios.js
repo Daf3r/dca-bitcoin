@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wh-todo-se-mueve-mejor',
+    items: [
+      'Cada ventana sale de donde tocas y vuelve ahí, sin hacerte esperar.',
+      'De una pestaña a otra, y de la entrada a la app, ya no hay saltos.',
+      'Al guardar una compra se sabe enseguida: el recibo sale antes.',
+      'Los osos miran antes de girar, pisan firme y no se enciman.',
+    ],
+  },
+  {
     id: '2026-12-wg-el-pueblo-crece',
     items: [
       'El pueblo crece: con cada etapa llega un vecino a su casa, o una obra nueva.',

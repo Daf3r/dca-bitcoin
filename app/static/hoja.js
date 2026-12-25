@@ -3,7 +3,7 @@ import { ico } from './iconos.js';
 import { archivo, escribano } from './arte-archivo.js';
 import { hundirMoneda } from './montana.js';
 import { satsConUnidad, revisionDeUbicacion, primerFaltante, leerMonto, leerSats, usdMovimiento, avanceEnTexto, comprasEnExchange, etapaDestacada, diaDe, fechaEscrita, sumarDias, textoMeta, etapaAnterior, etapaSiguiente, nombreWallet, walletNetoDe, etiquetasUsadas, partirEtiquetas, avisosAlAnotar, constanciaCruzada, selloNuevo, costoTrasCompra, entero, estimarMonto, extraerTxid, fechaCorta, fechaLarga, hoyISO, leerPrecio, montoCampo, montoDePrecio, montoHabitual, pct, precioCampo, precioDeMonto, precioDelDia, TOPE_DINERO, trasladosEfectivos, txidCruzado, ubicacionSats, usd, usd0, walletNeto } from './lib.js';
-import { avisar } from './avisar.js';
+import { avisar, avisoAncho } from './avisar.js';
 import { celebrar, destello, fiestaVista } from './celebracion.js';
 import { actualizarSuave, cargarCompras, cargarHistorico, desdeHistorico } from './datos.js';
 import { irAPestana } from './pestanas.js';
@@ -14,6 +14,8 @@ import { paseo } from './tresd.js';
 import { resaltar } from './lista.js';
 import { avanceCercano, nombreMeta } from './reportes.js';
 import { sonarGuardado } from './sonido.js';
+import { ASOMA, CORTO, LLEGA, MEDIO } from './movimiento.js';
+import { alIrse, desdeElToque } from './ventanas.js';
 
 // ------------------------------------------------------------- hoja de anotar
 export const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -311,7 +313,10 @@ export function abrirHoja(id = null, tipoInicial = 'compra') {
   hoja.toggleAttribute('data-anticipo', faltaDestino());
   prepararFicha(c, tipo);
   abrirCambia();
-  hoja.hidden = false;
+  if (hoja.hidden) { // si todavía se estaba yendo, vuelve desde donde va
+    hoja.hidden = false;
+    if (!desdeAbajo.matches) hoja.style.setProperty('--h-de', desdeElToque(hoja.querySelector('.hoja-panel')));
+  }
   hoja.querySelector('.hoja-panel').scrollTop = 0;
   requestAnimationFrame(() => { if (!cierre) hoja.classList.add('abierta'); });
   // El foco sigue dentro del gesto que abre el teclado del teléfono.
@@ -424,6 +429,8 @@ export function anotarOtraVez(m) {
 function sugerirEtiquetas() {
   $('h-etq-lista').replaceChildren(...etiquetasUsadas(S.compras).map(({ nombre }) => Object.assign(document.createElement('option'), { value: nombre })));
 }
+const desdeAbajo = matchMedia('(max-width: 699px)');
+const panel = /** @type {HTMLElement} */ (hoja.querySelector('.hoja-panel')), fondo = /** @type {HTMLElement} */ (hoja.querySelector('.hoja-fondo'));
 function cerrarHoja() {
   dejarConsulta();
   reintento = null;
@@ -431,7 +438,13 @@ function cerrarHoja() {
   pendientes.clear();
   hoja.classList.remove('abierta');
   document.activeElement?.blur?.();
-  cierre = setTimeout(() => { hoja.hidden = true; hoja.style.removeProperty('--kb'); H.origen?.focus?.({ preventScroll: true }); }, reducido() ? 0 : 260);
+  // Dura lo que su transición (styles.css): antes se borraba a medio camino.
+  cierre = setTimeout(() => {
+    hoja.hidden = true;
+    hoja.style.removeProperty('--kb');
+    for (const e of [panel, fondo]) for (const k of ['transform', 'transition', 'opacity']) e.style.removeProperty(k);
+    H.origen?.focus?.({ preventScroll: true });
+  }, reducido() ? 0 : desdeAbajo.matches ? MEDIO : CORTO);
 }
 // En iPhone el teclado tapa lo de abajo sin cambiar el viewport de maquetación: se sube la hoja la altura del teclado.
 function ajustarTeclado() {
@@ -1504,35 +1517,37 @@ document.querySelectorAll('[data-cerrar]').forEach((b) => b.addEventListener('cl
 // y si no, rebota a su sitio con un resorte. Solo cuando la hoja sube desde abajo (móvil y tablet pequeña).
 const ARRASTRE_CIERRA = 110; // px
 const ARRASTRE_VELOCIDAD = 0.7; // px/ms
-const desdeAbajo = matchMedia('(max-width: 699px)');
 {
-  const panel = hoja.querySelector('.hoja-panel');
   let arrastre = null;
   const zona = (t) => t.closest('.hoja-asa, .hoja-cab') && !t.closest('button, a, input');
   panel.addEventListener('pointerdown', (e) => {
     if (!desdeAbajo.matches || !zona(e.target) || (e.pointerType === 'mouse' && e.button !== 0)) return;
     arrastre = { id: e.pointerId, y0: e.clientY, dy: 0, t0: e.timeStamp, y1: e.clientY, t1: e.timeStamp };
     panel.setPointerCapture(e.pointerId);
-    panel.style.transition = 'none';
+    panel.style.transition = fondo.style.transition = 'none';
   });
   panel.addEventListener('pointermove', (e) => {
     if (!arrastre || e.pointerId !== arrastre.id) return;
     arrastre.dy = Math.max(0, e.clientY - arrastre.y0);
     arrastre.y1 = e.clientY; arrastre.t1 = e.timeStamp;
     panel.style.transform = `translateY(${arrastre.dy}px)`;
+    fondo.style.opacity = String(1 - arrastre.dy / panel.offsetHeight);
   });
   const soltar = (e) => {
     if (!arrastre || e.pointerId !== arrastre.id) return;
     const { dy, t0 } = arrastre;
     const v = dy / Math.max(1, e.timeStamp - t0);
     arrastre = null;
-    panel.style.removeProperty('transition');
     if (e.type === 'pointercancel' || (dy < ARRASTRE_CIERRA && v < ARRASTRE_VELOCIDAD)) {
-      panel.style.removeProperty('transform');
-      if (dy > 2 && !reducido()) panel.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: 380, easing: 'cubic-bezier(0.2, 1.5, 0.4, 1)' });
+      for (const k of ['transform', 'transition', 'opacity']) { panel.style.removeProperty(k); fondo.style.removeProperty(k); }
+      if (dy > 2 && !reducido()) panel.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: 380, easing: ASOMA });
       return;
     }
-    panel.style.removeProperty('transform');
+    // Sigue bajando desde donde la dejó el dedo, y sin volver a arrancar de cero: por eso frena en vez de acelerar.
+    panel.style.transition = `transform ${MEDIO}ms ${LLEGA}`;
+    fondo.style.transition = `opacity ${MEDIO}ms ease-out`;
+    panel.style.transform = 'translateY(100%)';
+    fondo.style.opacity = '0';
     cerrarHoja();
   };
   panel.addEventListener('pointerup', soltar);
@@ -1697,14 +1712,15 @@ $('guardar').addEventListener('click', async () => {
     const constancia = !editando && g.tipo === 'compra' ? constanciaCruzada(comprasAntes, S.compras) : [];
     guardando(false);
     cerrarHoja();
-    // Una compra nueva se celebra en la montaña: si estás más abajo, se sube con suavidad a verla.
     const festejo = !editando && g.tipo === 'compra' ? { antes: antes.sats, delta: g.sats, fiesta } : null;
+    // (643) Lo primero es saber que se guardó: el comprobante (94, 513) sale en cuanto la hoja se va, aunque la página todavía esté subiendo.
+    const recibo = festejo ? saleElRecibo(g) : null;
+    // Una compra nueva se celebra en la montaña: si estás más abajo, se sube con suavidad a verla.
     if (festejo && !reducido() && window.scrollY > 40) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       await new Promise((ok) => setTimeout(ok, 480));
     }
-    // (94) El comprobante sale de la caja y, después, (521) se va a la orilla a ver a «Tú» andar lo que se anotó. Todo está ya guardado y pintado: solo se mira.
-    const recibo = festejo ? saleElRecibo(g) : null;
+    // (521) Después del comprobante se va a la orilla a ver a «Tú» andar lo que se anotó. Todo está ya guardado y pintado: solo se mira.
     const va = festejo && !reducido() ? paseo.pide?.(recibo) ?? null : null;
     pintar({ montana: true, desde: antes.sats, festejo });
     if (va) ocuparEscena(14_000);
@@ -1721,7 +1737,7 @@ $('guardar').addEventListener('click', async () => {
     if (S.histDesde && desdeHistorico() < S.histDesde) cargarHistorico();
     const texto = (editando ? 'Movimiento corregido.' : g.tipo === 'venta' ? `Venta anotada: −${satsConUnidad(g.sats)}` : `Anotado: +${satsConUnidad(g.sats)} · ${avanceCercano()}`) + (editando || g.destino !== 'billetera' ? '' : g.tipo === 'venta' ? ` Desde ${comillas(g.wallet_id ?? 0)}.` : walletsActivas().length || g.wallet_id ? ` En ${comillas(g.wallet_id ?? 0)}.` : ' En tu billetera.')
       + (g.txid_repetido?.length ? ' Ojo: ese TXID ya está en otra compra.' : '') + (g.txid_en_traslado?.length ? ' Ojo: ese TXID es de un traslado.' : '');
-    // Con celebración, el aviso de abajo espera a que acabe para no tapar el sendero.
+    // (643) El aviso, con su «Deshacer», sale enseguida donde no tapa nada; en el teléfono, cuando el comprobante deja su sitio.
     const previa = editando ? comprasAntes.find((x) => x.id === editando) : null;
     const deshacer = editando
       ? async () => {
@@ -1735,7 +1751,7 @@ $('guardar').addEventListener('click', async () => {
         soltarFiesta(g.id);
         repintarTrasDeshacer('Deshecho: lo que anotaste quedó anulado. Queda en el historial.');
       };
-    conDeshacer(texto, deshacer, va ? va.avisa : festejo && !reducido() ? MS_SUBIDA + 1300 : 0, !editando); // (69) lo nuevo llega sellado
+    conDeshacer(texto, deshacer, va ? va.avisa : festejo && !avisoAncho.matches ? recibo : 0, !editando); // (69) lo nuevo llega sellado
     // Si es la primera compra de su semana, nace el sello de esa semana (campamento 13C).
     const llegada = festejo ? paradaEstrenada(antes,R,g.id,paradasAntes) : null;
     celebrar(antes, constancia, festejo ? selloNuevo(R.items, g.fecha) : null, fiesta, llegada, va);
@@ -1788,7 +1804,7 @@ export function abrirAnularTraslado(id) {
   mostrarAnulacion('¿Anular este traslado?');
 }
 dialogo.addEventListener('close', async () => {
-  quitarDetalle($('d-texto'));
+  alIrse(dialogo, () => quitarDetalle($('d-texto')));
   const tid = Number(dialogo.dataset.tras || 0);
   delete dialogo.dataset.tras;
   if (tid) {

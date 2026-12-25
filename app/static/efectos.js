@@ -123,8 +123,12 @@
     try { return localStorage.getItem('libro.tresd'); } catch { return null; }
   }
   // Mientras el valle en 3D llega se ve su foto, desde el primer pintado, y no el dibujo: `data-espera3d` (la quita tresd.js).
-  const elegido = valleElegido();
-  if (location.pathname !== '/login' && raiz.dataset.efectos === 'todos' && !ahorraDatos && !raiz.dataset.sin && elegido !== '2d' && (elegido === '3d' || tarjeta())) {
+  /** ¿Se va a ver el valle en 3D en este aparato? En la entrada lo pregunta el portón, y solo cuando ya se está escribiendo (648). */
+  function enTresD() {
+    const elegido = valleElegido();
+    return raiz.dataset.efectos === 'todos' && !ahorraDatos && !raiz.dataset.sin && elegido !== '2d' && (elegido === '3d' || tarjeta());
+  }
+  if (location.pathname !== '/login' && enTresD()) {
     raiz.dataset.espera3d = '';
     // (506) El valle se va bajando desde ya, detrás de lo demás: antes no se pedía hasta tener la portada entera, y pesa.
     const v = new URL(document.currentScript.src).search;
@@ -142,7 +146,7 @@
       Promise.allSettled(entradas.map(a => a.finished)).then(fin);
     });
   }
-  window.libroEfectos = { preferencia, efectivo, ligero, fijar, alTerminar, tarjeta, sinTarjeta: () => hay === false, valleElegido };
+  window.libroEfectos = { preferencia, efectivo, ligero, fijar, alTerminar, tarjeta, sinTarjeta: () => hay === false, valleElegido, enTresD };
 
   // Pausar lo que no se ve.
   const alVisibilidad = () => {

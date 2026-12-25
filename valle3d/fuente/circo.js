@@ -241,7 +241,7 @@ export function delCirco({ pieza, lleva }) {
     ensayo: () => ({ estan: { ...artistas(false), musico: en(12.5, 105.6, 0.42, toca), abuela: en(24.6, 107, -0.62, quieto(0)) }, saca, mueve: mueve(false) }),
     funcion: () => ({
       luz: [px, YP + 3.4, pz + 3.4, 15],
-      estan: { ...artistas(true), musico: en(12.5, 105.6, 0.42, toca), abuela: en(10.9, 108.2, 0.72, publico(1, 0.15)), panadera: en(9.5, 110.7, 0.95, publico(2, 0.1)), maestra: en(24.2, 106.4, -0.5, publico(3, -0.15)), cartero: en(26.0, 109.0, -0.8, publico(4, -0.12)) },
+      estan: { ...artistas(true), musico: en(12.7, 104.0, 0.42, toca), abuela: en(10.9, 108.2, 0.72, publico(1, 0.15)), panadera: en(8.7, 110.7, 0.95, publico(2, 0.1)), maestra: en(24.2, 106.4, -0.5, publico(3, -0.15)), cartero: en(26.0, 109.0, -0.8, publico(4, -0.12)) },
       saca: () => [...saca(), pieza('papelillos del circo', () => papelillos(CONFETI, undefined, false, [px - 8, px + 8, pz - 6, pz + 5]), 0, 0, 0)],
       mueve(t) { mueve(true)(t); CONFETI.value = 0.55 * entre(ciclo(t, VUELTA), VUELTA - 6, VUELTA - 4.6, VUELTA - 1.4, VUELTA); },
     }),

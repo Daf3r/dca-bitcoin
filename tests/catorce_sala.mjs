@@ -123,7 +123,7 @@ try{
       assert.equal(await programa(),'paseo');
       assert.equal(await control('postal').isVisible(),false);
       await tecla('Escape');
-      assert.equal(await mando.count(),0);
+      await mando.waitFor({state:'detached'}); // la ventana se quita cuando termina de irse (642)
       assert.equal(await p.evaluate(()=>document.activeElement.id),'tvm-paseo');
       assert.equal(new Set(red).size,3);
       assert.equal(red.length,3);

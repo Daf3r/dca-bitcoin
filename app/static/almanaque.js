@@ -4,6 +4,7 @@ import { fechaCorta, fechaHablada } from './lib.js';
 import { diasDelValle, celebracionesDe } from './dias-del-valle.js';
 import { foto } from './foto.js';
 import { avisar } from './avisar.js';
+import { alIrse } from './ventanas.js';
 
 const cielo = window.libroCielo, ventana = $('d-almanaque'), hoja = $('ca-hoja'), lista = $('ca-lista');
 let dias, actual, cerca, hoy, anio, modo;
@@ -99,6 +100,5 @@ document.addEventListener('libro:fiesta-red', () => { if (ventana.open) preparar
 window.addEventListener('libro:dia', () => { if (ventana.open) preparar(); });
 ventana.addEventListener('close', () => {
   dias = null;
-  lista.replaceChildren();
-  $('ca-arte').replaceChildren();
+  alIrse(ventana, () => { lista.replaceChildren(); $('ca-arte').replaceChildren(); });
 });

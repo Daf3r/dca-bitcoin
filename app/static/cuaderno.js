@@ -4,6 +4,7 @@ import { especies } from './arte-fauna.js';
 import { $ } from './estado.js';
 import { foto } from './foto.js';
 import { fechaLarga } from './lib.js';
+import { alIrse } from './ventanas.js';
 
 const CLAVE = 'libro.fauna.vistas', LUZ = 'libro.fauna.luz';
 const luz = {};
@@ -176,13 +177,13 @@ accion.addEventListener('click', () => {
 });
 $('fa-nombre').tabIndex = -1;
 $('fa-cerrar').addEventListener('click', () => ventana.close());
-ventana.addEventListener('close', () => {
+ventana.addEventListener('close', () => alIrse(ventana, () => {
   lista.replaceChildren();
   $('fa-animal').replaceChildren();
   delete $('fa-animal').dataset.cual;
   paseo.open = false;
   $('fa-senda').replaceChildren();
-});
+}));
 visita.addEventListener('click', abrir);
 $('pu-fauna').addEventListener('click', abrir);
 visita.addEventListener('visita', () => { if (ventana.open) { dibujar(); ofrecerPaseo(); } });

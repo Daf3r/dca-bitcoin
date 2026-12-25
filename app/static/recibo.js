@@ -1,7 +1,8 @@
 // (513) El recibo sale de la caja: al guardar una compra, la panadera da vuelta a la manivela, sube la moneda y el comprobante sale por la ranura. Dura
-// menos de dos segundos, no tapa nada que se pueda tocar y se salta con cualquier toque o tecla. La compra ya está guardada cuando empieza.
+// segundo y medio, el monto se lee al medio segundo [643], no tapa nada que se pueda tocar y se salta con cualquier toque o tecla. La compra ya está guardada cuando empieza.
 import { hoyISO, diaDe, satsConUnidad, usd } from './lib.js';
 import { reducido } from './estado.js';
+import { CAMBIA, CORTO, LLEGA, VA } from './movimiento.js';
 
 const nuevo = (etiqueta, clase, texto = '') => Object.assign(document.createElement(etiqueta), { className: clase, textContent: texto });
 /** La escena, armada al abrir la hoja: así la foto ya llegó cuando se guarda. */
@@ -23,7 +24,7 @@ function papel({ sats, monto, fecha }) {
   p.append(nuevo('small', 're-dia', fecha === hoyISO() ? 'Hoy' : diaDe(fecha)));
   return p;
 }
-const FIN = 1950, SUAVE = 'cubic-bezier(0.22, 0.8, 0.3, 1)';
+const FIN = 1600;
 /**
  * @param {{ sats: number, monto: number, fecha: string }} compra
  * @returns {Promise<void>} cuando ya se vio, o en cuanto alguien toca la pantalla
@@ -37,14 +38,14 @@ export function saleElRecibo(compra) {
   crece.classList.add('re-suelto');
   esta.append(crece);
   esta.dataset.ver = '';
-  const mueve = (el, cuadros, op) => el.animate(cuadros, { fill: 'both', easing: SUAVE, ...op });
-  mueve(esta, [{ opacity: 0, transform: 'translate(-50%, 26px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: 220 });
-  mueve(esta.querySelector('i'), [{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }], { duration: 1, delay: 330 });
-  mueve(sale, [{ transform: 'translateY(-50.5%) scale(0.5)' }, { transform: 'translateY(0) scale(0.5)' }], { duration: 420, delay: 380, easing: 'steps(9, end)' });
+  const mueve = (el, cuadros, op) => el.animate(cuadros, { fill: 'both', easing: LLEGA, ...op });
+  mueve(esta, [{ opacity: 0, transform: 'translate(-50%, 26px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: 200 });
+  mueve(esta.querySelector('i'), [{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }], { duration: 1, delay: 150 });
+  mueve(sale, [{ transform: 'translateY(-50.5%) scale(0.5)' }, { transform: 'translateY(0) scale(0.5)' }], { duration: 330, delay: 170, easing: CAMBIA });
   // Ya fuera, se acerca para leerse.
-  mueve(sale, [{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: 830 });
-  mueve(crece, [{ opacity: 0 }, { opacity: 1 }], { duration: 1, delay: 830 });
-  mueve(crece, [{ transform: 'translate(-50%, 0) scale(0.5)' }, { transform: 'translate(-50%, -58%) scale(1) rotate(-2deg)' }], { duration: 300, delay: 830 });
+  mueve(sale, [{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: 500 });
+  mueve(crece, [{ opacity: 0 }, { opacity: 1 }], { duration: 1, delay: 500 });
+  mueve(crece, [{ transform: 'translate(-50%, 0) scale(0.5)' }, { transform: 'translate(-50%, -58%) scale(1) rotate(-2deg)' }], { duration: 280, delay: 500 });
   return new Promise((listo) => {
     let ya = false;
     const acaba = () => {
@@ -52,7 +53,7 @@ export function saleElRecibo(compra) {
       ya = true;
       clearTimeout(reloj);
       for (const e of ['pointerdown', 'keydown', 'wheel']) removeEventListener(e, acaba, true);
-      const va = mueve(esta, [{ opacity: 1, transform: 'translate(-50%, 0)' }, { opacity: 0, transform: 'translate(-50%, 18px)' }], { duration: 200, easing: 'ease-in' });
+      const va = mueve(esta, [{ opacity: 1, transform: 'translate(-50%, 0)' }, { opacity: 0, transform: 'translate(-50%, 18px)' }], { duration: CORTO, easing: VA });
       va.onfinish = () => esta.remove();
       setTimeout(() => esta.remove(), 600); // con la pestaña al fondo no hay cuadros
       listo();

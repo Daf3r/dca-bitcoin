@@ -71,7 +71,7 @@ addEventListener('load', () => setTimeout(prepararPorton, 2500), { once: true })
 /** Entrar: se abre el portón y se pasa a la app. Si las láminas no han llegado, se entra sin más. */
 async function entra(adonde) {
   const m = await Promise.race([porton, null]);
-  if (m) { m.adelanta(); await m.abre().catch(() => {}); }
+  if (m) { m.adelanta(); await m.abre(adonde === '/').catch(() => {}); }
   location.replace(adonde);
 }
 

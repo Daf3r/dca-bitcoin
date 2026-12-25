@@ -2,6 +2,7 @@
 import { $ } from './estado.js';
 import { osito } from './ositos.js';
 import { pintarLago } from './vista-lago.js';
+import { alIrse } from './ventanas.js';
 
 const C = window.libroCielo;
 const d = $('d-tiempo'), hoja = $('mt-hoja'), dibujo = $('mt-dibujo'), reloj = $('mt-hora');
@@ -64,4 +65,4 @@ hoja.addEventListener('submit', (e) => {
   d.close();
 });
 $('mt-cerrar').addEventListener('click', () => d.close());
-d.addEventListener('close', () => dibujo.replaceChildren());
+d.addEventListener('close', () => alIrse(d, () => dibujo.replaceChildren()));

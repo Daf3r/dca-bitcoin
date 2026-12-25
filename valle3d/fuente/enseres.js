@@ -84,8 +84,9 @@ export const EN_MANO = {
     const m = new Modelo();
     // De la mano de arriba al suelo, inclinada hacia delante.
     m.en({ rx: -0.2, rz: -0.34 }, () => {
-      m.cil(1.4, 1.4, 48, '#c98d4b', { y: -10, n: 8 }).cil(4, 2.1, 5, ROJO, { y: -34, n: 12 });
-      for (let i = 0; i < 15; i++) { const a = i * 2.4, k = Math.sqrt(i / 15) * 4.6; m.tubo([[Math.cos(a) * k * 0.55, -35, Math.sin(a) * k * 0.4], [Math.cos(a) * k * 1.9, -47, Math.sin(a) * k * 0.85]], 1.7, i % 3 ? '#e3b95e' : '#cf9c42', { n: 5, tramos: 1 }); }
+      // La cabeza, baja y ancha: entre ella y las patitas se ve el palo, y de lejos no parece un pincel.
+      m.cil(1.5, 1.5, 49, '#c98d4b', { y: -13.5, n: 8 }).cil(5.2, 2.2, 4, ROJO, { y: -38, n: 12 });
+      for (let i = 0; i < 18; i++) { const a = i * 2.4, k = Math.sqrt(i / 18) * 5.8; m.tubo([[Math.cos(a) * k * 0.7, -39, Math.sin(a) * k * 0.4], [Math.cos(a) * k * 1.9, -47.2, Math.sin(a) * k * 0.8]], 1.7, i % 3 ? '#e3b95e' : '#cf9c42', { n: 5, tramos: 1 }); }
     });
     return enCapa(arma(m));
   },
@@ -239,13 +240,15 @@ export function puertaAbierta(x, z) {
   return enCapa(G);
 }
 
-/** La escalera de tijera. */
-export function escalera(h = 4.2) {
-  const m = new Modelo();
-  for (const z of [1, -1]) m.en({ y: h, rx: -0.24 * z }, () => {
-    for (const x of [-0.42, 0.42]) m.bloque(0.12, h * 1.03, 0.1, '#c98d4b', { x: x * 1.1, y: -h / 2, r: 0.02 });
-    if (z > 0) for (let i = 1; i < 8; i++) m.bloque(0.94, 0.09, 0.2, '#e0a860', { y: -i * (h / 8), r: 0.02 });
+/** La escalera de tijera, con su tablita arriba, a `h` del suelo: quien sube se para en ella. Los peldaños miran hacia +z. */
+export function escalera(h = 1.6) {
+  const m = new Modelo(), peldanos = Math.round(h / 0.42);
+  for (const z of [1, -1]) m.en({ y: h - 0.1, z: 0.26 * z, rx: -0.24 * z }, () => {
+    for (const x of [-0.6, 0.6]) m.bloque(0.13, h * 1.02, 0.12, '#c98d4b', { x, y: -h / 2 + 0.04, r: 0.02 });
+    if (z > 0) for (let i = 1; i < peldanos; i++) m.bloque(1.24, 0.1, 0.24, '#e8b36c', { y: -i * (h / peldanos), z: 0.05, r: 0.02 });
+    else m.bloque(1.24, 0.09, 0.07, '#b97f42', { y: -h * 0.55, r: 0.02 });
   });
+  m.bloque(1.5, 0.1, 1.0, '#e8b36c', { y: h - 0.05, r: 0.03 });
   return enCapa(arma(m));
 }
 /** Las cajas de los adornos, a medio llenar. */

@@ -15,6 +15,8 @@ export function soltarGrafico(host) {
 }
 let primeraVez = true;
 
+/** El alto del dibujo, sin sus rótulos. Lo usa también el hueco de la espera (647): así, al llegar el histórico, nada empuja lo de abajo. */
+export const altoPara = (W) => (W < 560 ? 250 : W < 900 ? 300 : 340);
 /**
  * serie: [{fecha, p}] con el precio en vivo al final; compras: items de resumen();
  * rango: días visibles (0 = todo). `log`: escala logarítmica. `alto`: alto fijo (pantalla completa). `tarjeta` y `sr`: la tarjeta
@@ -71,7 +73,7 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   const dosFilas = costo && maximo && W < 72 + (costo.length + maximo.length) * 6.5;
   const cabecera = (costo || maximo ? 34 : 14) + (dosFilas ? 21 : 0);
   const m = { t: cabecera + (etiqueta ? 18 : 0), r: 12, b: 28, l: 12 };
-  const H = alto ? Math.max(200, Math.round(alto)) : (W < 560 ? 250 : W < 900 ? 300 : 340) + m.t - 22;
+  const H = alto ? Math.max(200, Math.round(alto)) : altoPara(W) + m.t - 22;
   const t0 = Date.parse(pts[0].fecha), t1 = Date.parse(pts.at(-1).fecha);
   const x = (f) => m.l + ((Date.parse(f) - t0) / Math.max(1, t1 - t0)) * (W - m.l - m.r);
   const y = (p) => m.t + (1 - (f(p) - lo) / (hi - lo)) * (H - m.t - m.b);
@@ -88,7 +90,8 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   const viejo = host.querySelector('svg');
   const cambioRango = Boolean(viejo && previo && previo.rango !== rango && !sinMovimiento());
   const fantasma = cambioRango ? viejo.cloneNode(true) : null;
-  let s = `<svg${cambioRango ? ' class="g-entra"' : ''} viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
+  const acerca = cambioRango && (rango || 1e9) < (previo.rango || 1e9); // (644) menos días es acercarse; «Todo» vale 0
+  let s = `<svg${cambioRango ? ` class="g-entra${acerca ? ' g-cerca' : ''}"` : ''} viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
   // El brillo de la línea sigue la tendencia (más apagada donde baja, plena donde sube): no depende del color.
   const ult = pts.length - 1, ven = Math.max(2, Math.round(pts.length / 16));
   let paradas = '';
@@ -199,8 +202,7 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   // debajo. Sus degradados y recortes pertenecen a este SVG.
   host.innerHTML = host.id === 'dg-lienzo' ? s.replaceAll('id="g-', 'id="dg-').replaceAll('url(#g-', 'url(#dg-') : s;
   if (fantasma) {
-    fantasma.classList.add('g-sale');
-    fantasma.classList.remove('g-entra');
+    fantasma.setAttribute('class', acerca ? 'g-sale g-cerca' : 'g-sale');
     host.append(fantasma);
     setTimeout(() => fantasma.remove(), 450);
   }

@@ -1,6 +1,7 @@
 // Una sola lámina en el DOM. La proyección vive en esta pestaña, sin
 // sincronización, cuenta, escrituras ni audio. El diálogo conserva el foco.
 import { sinMovimiento } from './movimiento.js';
+import { alIrse } from './ventanas.js';
 
 const iconos = {
   anterior:'M15 5l-7 7 7 7', siguiente:'M9 5l7 7-7 7',
@@ -163,7 +164,7 @@ export function proyectar({ n, dibujar, aumento=false, demora=6000, alSalir, sal
     document.removeEventListener('visibilitychange',estado);
     window.removeEventListener('resize',ajustar);
     d.close();
-    d.remove();
+    alIrse(d,()=>d.remove());
     alSalir?.();
   }
   const obs=new MutationObserver(registros=>{

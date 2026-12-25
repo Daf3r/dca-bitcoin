@@ -232,7 +232,7 @@ export function forasteros({ pieza, lleva, enCabeza, de }) {
       osezna: [-34.9, 105.2, 0.55, (t) => { const u = ciclo(t, GRANDE), k = seVan ? 0 : entre(u, 5.7, 6.1, 7.8, 8.4), s = seVan ? entre(ciclo(t, 9), 1, 1.6, 6, 7) : 0; return { manos: k ? [{ capas: [[V.junta, k]] }, { capas: [[V.junta, k]] }] : undefined, saluda: s, brazo: 0, brinca: !seVan && u > 6 && u < 7.2 ? ((u - 6) % 0.6) / 0.6 : 0, mece: 0.35 * sin(t * 1.5) }; }],
       globero: [-19.8, 104.7, -0.75, (t) => ({ mece: 0.4 * sin(t * 1.4) }), { suyo: true }],
       cartero: [-22.8, 104.2, -0.65, (t) => { const s = entre(ciclo(t, 15), 4, 4.8, 8, 9); return { saluda: s, brazo: 0, mece: 0.3 * sin(t * 0.9), cielo: 0.15 * s }; }, { suyo: true }],
-      abuela: [-43.2, 100.8, 0.62, (t) => { const s = entre(ciclo(t, 13), 2, 2.8, 6, 7); return { saluda: s, brazo: 0, mece: 0.3 * sin(t) }; }, { suyo: true }],
+      abuela: [-43.6, 100.8, 0.62, (t) => { const s = entre(ciclo(t, 13), 2, 2.8, 6, 7); return { saluda: s, brazo: 0, mece: 0.3 * sin(t) }; }, { suyo: true }],
     };
     let gorro = null;
     return {

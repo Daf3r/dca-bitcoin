@@ -188,7 +188,7 @@ async function recorrido(b,libro,width) {
         await p.waitForSelector('#dh-recorrer:focus');
         assert.ok(Number(await posicion())>0);
       }
-      assert.equal(await modal.count(),0);
+      await modal.waitFor({state:'detached'}); // la ventana se quita cuando termina de irse (642)
       console.log('OK',libro,vista,width);
     }
     if(!unica) {

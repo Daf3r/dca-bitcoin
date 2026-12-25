@@ -3,7 +3,7 @@
 // igual en el teléfono. Al pasar de recuerdo se acuestan, gira la hoja y se levantan las del siguiente.
 import {serie} from './arte-relieve.js';
 import {entero} from './lib.js';
-import {conAmbiente, sinMovimiento} from './movimiento.js';
+import {ASOMA, CAMBIA, VA, conAmbiente, sinMovimiento} from './movimiento.js';
 
 // `suelo` es el color impreso en la página, bajo las láminas. Cada lámina: su número, dónde va a lo ancho y a lo hondo de la página (de 0 a 1) y qué parte del ancho ocupa. De atrás adelante.
 const ESCENAS = {
@@ -149,11 +149,11 @@ export function abrirLibro(raiz) {
     try {
       if (puesta) {
         // Se acuestan de adelante atrás, y la hoja gira sobre el lomo.
-        await Promise.all(pies.map((p, i) => mover(p, DE_PIE, ACOSTADA, 230, (pies.length - 1 - i) * 35, 'cubic-bezier(.5,0,.8,.5)')));
+        await Promise.all(pies.map((p, i) => mover(p, DE_PIE, ACOSTADA, 230, (pies.length - 1 - i) * 35, VA)));
         if (mio !== turno) return;
         const vuelta = hoja.animate(
           [{transform: `rotateY(${sentido < 0 ? -180 : 0}deg)`, opacity: 1}, {transform: `rotateY(${sentido < 0 ? 0 : -180}deg)`, opacity: 1}],
-          {duration: 420, easing: 'cubic-bezier(.4,.1,.4,1)'});
+          {duration: 420, easing: CAMBIA});
         await new Promise((f) => setTimeout(f, 190));
         if (mio !== turno) return;
         dibujar(ficha.arte);
@@ -168,7 +168,7 @@ export function abrirLibro(raiz) {
       }
       if (mio !== turno) return;
       for (const p of pies) p.style.removeProperty('visibility');
-      await Promise.all(pies.map((p, i) => mover(p, ACOSTADA, DE_PIE, 460, i * 85, 'cubic-bezier(.2,1.25,.4,1)')));
+      await Promise.all(pies.map((p, i) => mover(p, ACOSTADA, DE_PIE, 460, i * 85, ASOMA)));
       if (mio === turno) parar();
     } catch (error) {
       // Otra página pedida a mitad de esta cancela sus animaciones; la que manda es la última.

@@ -7,6 +7,7 @@ import { huella } from './arte-osos-poses.js';
 import { $, S, api, esAdmin } from './estado.js';
 import { actualizarFirmas } from './montana.js';
 import { refrescarHistoria } from './historia.js';
+import { alIrse } from './ventanas.js';
 
 // El libro de cumbre (campamento 19, idea 18): en cada campamento al que el libro ya llegó, cada persona de la familia deja una firma
 // (hasta 80 caracteres, una línea) y la puede reescribir o borrar; quien anota puede quitar cualquiera. Lo leen todos. La tarjeta de la
@@ -170,10 +171,12 @@ $('fi-cerrar').addEventListener('click', () => dlg.close());
 dlg.addEventListener('close', () => {
   if (dlg.open) return;
   soltarConfirmacion();
-  $('fi-lista').replaceChildren();
-  $('fi-vista').replaceChildren();
-  $('fi-texto').value = '';
-  $('fi-estado').textContent = '';
+  alIrse(dlg, () => {
+    $('fi-lista').replaceChildren();
+    $('fi-vista').replaceChildren();
+    $('fi-texto').value = '';
+    $('fi-estado').textContent = '';
+  });
 });
 // La tarjeta del campamento (montana.js) y «Tu historia» avisan con este evento.
 document.addEventListener('libro:firmas', (e) => abrirFirmas(e.detail.hito, { alcanzado: e.detail.alcanzado }));

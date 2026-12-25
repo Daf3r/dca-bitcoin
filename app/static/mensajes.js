@@ -3,6 +3,7 @@ import { edicion } from './edicion.js';
 import { nombreHito } from './lib.js';
 import { $, S, api } from './estado.js';
 import { pintar } from './pintar.js';
+import { alIrse } from './ventanas.js';
 
 // Mensaje en la bandera (campamento 15A, idea 16): el dueño deja una frase en cada campamento y sale al tocar esa bandera. Los demás
 // la ven cuando el campamento ya se alcanzó; antes, el servidor ni siquiera la manda (es una sorpresa). Aquí solo se escribe y se borra.
@@ -17,9 +18,7 @@ $('msg-texto').addEventListener('input', () => {
   $('msg-error').textContent = '';
 });
 dlg.addEventListener('close', () => {
-  if (dlg.open) return;
-  $('msg-texto').value = '';
-  $('msg-cuenta').textContent = '';
+  if (!dlg.open) alIrse(dlg, () => { $('msg-texto').value = ''; $('msg-cuenta').textContent = ''; });
 });
 
 /** Abre el cuadro para escribir (o cambiar) el mensaje del campamento `m`. */

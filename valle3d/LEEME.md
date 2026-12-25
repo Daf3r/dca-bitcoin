@@ -29,7 +29,7 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 ## Cómo está hecho
 
 - `encuadre.js` y `terreno.js`: el lienzo de la app (1920 × 880) puesto en el espacio. Los puntos de la silueta, del sendero y del río son los del dibujo de hoy, lanzados sobre la ladera; por eso desde la portada la montaña tiene su forma de siempre.
-- `osos.js`: cada osito es una sola malla con ocho huesos (respira, parpadea, saluda, camina), más su contorno. `vida.js` los coloca y les pone horario.
+- `osos.js`: cada osito es una sola malla con dieciocho huesos (respira, parpadea, saluda, camina; el último, la falda [641]), más su contorno. `vida.js` los coloca y les pone horario.
 - `pueblo.js`, `tren.js`, `laguna.js`, `camino.js`, `vegetacion.js`: todo se modela con código, sin archivos de modelos ni imágenes. Lo repetido va en instancias.
 - `agua.js`, `suelo.js`, `cielo.js`, `materiales.js`, `horas.js`: sombreadores y las paletas de cada hora. Cambiar de hora mezcla números; no se vuelve a construir nada.
 - `navidad.js`: la época. `ponDia({ navidad, regalos, cohetes })` la pone y la quita; en la app lo decide el calendario de `cielo.js` (`data-navidad`, `data-festivo`, `data-cohetes`). Cada fiesta nueva entra por ahí.
@@ -65,7 +65,7 @@ Lo pidió el dueño el 24 dic 2026, después de ver el gato de la mochila mal pu
 5. **Todas las caras se ven** en el encuadre final: ni otro oso, ni un farol, ni un objeto por delante. Un vaso junto a la oreja parece un teléfono: se separa. En la calle nueva lo mide `caras-calle.mjs`.
 6. **La escala es la de su lugar**: en la cumbre los osos miden el doble que en la plaza.
 7. **En movimiento**, una tira de seis a ocho cuadros de cada cosa que cambia de manos, se abre o camina: los pies no resbalan y lo que pasa de uno a otro no queda en el aire.
-   Antes, `node movimiento.mjs --fino <momento>` lo mide cuadro por cuadro, sin navegador y en segundos: ni saltos, ni brazos estirados de más, ni muñecas que giran de golpe. Con `--llega`, cómo caminan hasta su puesto; sin nombres, todos los momentos. Con `--talla 2035-09-15`, los oseznos de ese día, que crecen. `--seguidos 24 nada <momento> nada` revisa que al ir y volver a pie nadie se encime.
+   Antes, `node movimiento.mjs --fino <momento>` lo mide cuadro por cuadro, sin navegador y en segundos: ni saltos, ni brazos estirados de más, ni muñecas que giran de golpe. Con `--llega`, cómo caminan hasta su puesto; sin nombres, todos los momentos. Con `--talla 2035-09-15`, los oseznos de ese día, que crecen. `--seguidos 24 nada <momento> nada` revisa que al ir y volver a pie nadie se encime. `--reales 1/4 [escena …]` lo revisa en los cambios que de verdad da el calendario, y es la medida que manda [645]. `node hojas.mjs <carpeta> [escena …]` saca la hoja de contacto en el valle: la llegada y la escena ya puesta.
 8. **En su escena**, de día y de noche, en 16:9 y en vertical, y que no salga dos veces quien ya está en la plaza (el perro, el gato). Se juzga desde la cámara de la app (los `MIRADOR_…` de `montar.js`), no desde una inventada.
 
 **Lo que se exige para entrar a `main`** (el dueño, 24 dic 2026): «todo el modelaje o cosas 3d debe quedar de buena forma no deben quedar como osos encima o raros, etc. el movimiento de las manos acorde». En cada escena, varios momentos de principio a fin, no uno:
@@ -75,7 +75,9 @@ Lo pidió el dueño el 24 dic 2026, después de ver el gato de la mochila mal pu
 3. **Las manos hacen lo que hace el oso**: lo que sostiene está en la mano y la sigue, la mano llega a lo que toca, y no se mete en el cuerpo ni se dobla al revés. Quien lleva algo saluda con la otra (`brazo: -1` o `1`; con `0` saludan las dos).
 4. **El movimiento es parejo**, sin tirones ni deformaciones.
 
-`movimiento.mjs` ya mide casi todo: cabezas y torsos que se enciman, patitas dentro de un cuerpo, picos en la malla (un puño o una falda que se estira al mover el brazo) y tirones. `--seguidos` lo mide también de camino, y `cumbre`, `rueda`, `playa`, `ronda`, `geminidas` y `orilla`, lo que no es un momento de la plaza. No ve lo que tapa una cara ni si un gesto se entiende: eso se mira en imagen.
+`movimiento.mjs` ya mide casi todo: cabezas y torsos que se enciman, patitas dentro de un cuerpo, picos en la malla (un puño o una falda que se estira al mover el brazo) y tirones. `--seguidos` lo mide también de camino, y `cumbre`, `rueda`, `playa`, `ronda`, `geminidas` y `orilla`, lo que no es un momento de la plaza. No ve si un gesto se entiende: eso se mira en imagen.
+
+`node caras.mjs <escena>` dice **quién le tapa la cara a quién**, un minuto entero y desde las cámaras de la app. Se pasa siempre que se mueve a alguien, junto con `node movimiento.mjs --reales 1/1 <escena>`, que dice si el sitio nuevo hace que se rocen al llegar o al irse. [645]
 
 ## Lo que falta
 

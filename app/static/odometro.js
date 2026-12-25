@@ -2,7 +2,7 @@
 // la columna de dígitos. Las cifras que no cambian no necesitan columna.
 // Cada dígito reserva su ancho con la cifra final invisible (en una celda en flujo normal), así el ancho es siempre el
 // correcto y el saldo no puede quedar invisible. Los separadores (coma, punto, $) son texto normal.
-import { sinMovimiento } from './movimiento.js';
+import { LLEGA, sinMovimiento } from './movimiento.js';
 
 /** Dígitos de un texto, de derecha a izquierda. */
 const digitos = (txt) => [...txt].filter((c) => c >= '0' && c <= '9').map(Number).reverse();
@@ -66,7 +66,7 @@ export function pintarOdometro(el, desde, hasta, fmt, { ms = 1200 } = {}) {
     // forzar un layout de la página y sobrevive al relevo de inicio.css.
     const paso = n => ({ transform: `translateY(${-100 * n / col.childElementCount}%)` });
     col.animate([paso(inicio), paso(destino)], {
-      duration: ms, delay: k * 45, fill: 'backwards', easing: 'cubic-bezier(.16,.84,.3,1)',
+      duration: ms, delay: k * 45, fill: 'backwards', easing: LLEGA,
     });
     od.append(reserva, col);
     num.append(od);

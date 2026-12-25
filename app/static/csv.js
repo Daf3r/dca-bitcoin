@@ -2,6 +2,7 @@ import { avisar } from './avisar.js';
 import { $, R, S, api, normalizar } from './estado.js';
 import { pintar } from './pintar.js';
 import { archivo } from './arte-archivo.js';
+import { alIrse } from './ventanas.js';
 
 // Se muestra el libro cerrado al tener todos los bytes en el navegador.
 // El navegador decide dónde guardarlos y puede pedir otra confirmación.
@@ -28,7 +29,7 @@ zip.addEventListener('click', async (e) => {
     informe.textContent = 'No se pudo preparar el ZIP. Revisa la conexión y vuelve a intentarlo.';
   } finally { zip.removeAttribute('aria-busy'); }
 });
-$('d-cuenta').addEventListener('close', () => { informe.hidden = true; });
+$('d-cuenta').addEventListener('close', () => alIrse(/** @type {HTMLDialogElement} */ ($('d-cuenta')), () => { informe.hidden = true; }));
 
 // -------------------------------------------------------------------- CSV
 // Exportar e importar viven en «Tu cuenta → Tus datos» (campamento 17). Al elegir un archivo se cierra «Tu cuenta» para que se vean

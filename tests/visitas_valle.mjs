@@ -39,18 +39,15 @@ async function compartir(p,url,width) {
   // El enlace ya se puede enfocar mientras entra la hoja. Comprobar
   // también su contraste en ese instante, sin depender de la carga del CI.
   const hoja=p.locator('#d-cuenta');
-  if(width===390)await hoja.evaluate(d=>{d.style.animationPlayState='paused';});
+  if(width===390)await hoja.evaluate(d=>{
+    const mueve=d.animate;
+    d.animate=(...x)=>{const a=mueve.apply(d,x);a.pause();a.currentTime=120;return a;}; // a medio subir (ventanas.js)
+  });
   await abrir();
   if(width===390){
-    await hoja.evaluate(d=>{
-      const entrada=d.getAnimations().find(a=>a.animationName==='dlg-entra');
-      if(entrada)entrada.currentTime=18;
-    });
+    assert.ok(await hoja.evaluate(d=>d.getAnimations().some(a=>a.playState==='paused')));
     await auditoria(p,'#d-cuenta');
-    await hoja.evaluate(async d=>{
-      d.style.removeProperty('animation-play-state');
-      await Promise.allSettled(d.getAnimations().map(a=>a.finished));
-    });
+    await hoja.evaluate(d=>{delete d.animate;for(const a of d.getAnimations())a.finish();});
   }
   await auditoria(p,'#d-cuenta');
   assert.ok(await p.isVisible('#pv-crear'));

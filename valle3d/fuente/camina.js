@@ -3,7 +3,7 @@
 // irá alguien dentro de seis segundos, y con eso nadie se topa con nadie y los que se cruzan se saludan.
 import { MUELLE, PUENTE } from './laguna.js';
 import { PISO, PLAZA } from './pueblo.js';
-import { aLaguna, altura } from './terreno.js';
+import { AGUA, aLaguna, altura } from './terreno.js';
 import { mezcla, paso, tope } from './util.js';
 
 const C = 0.5, X0 = -64, Z0 = 84, NX = 98, NZ = 66, CUERPO = 0.8, { hypot, max, min, sqrt, PI } = Math;
@@ -39,9 +39,11 @@ const QUEBRADA = { es: (x, z) => x > 22 && x < 31.5 && z > 82 && z < 96.5, x: -1
 /** (534) Quien se mete a la laguna entra por la orilla del prado, donde no hay barca ni patos; la arena del poniente se alcanza rodeándola, sin pasar por el muelle. */
 const enAgua = (x, z) => (Math.abs(z - 95.4) > 1.2 || x < 37) && aLaguna(x, z) < -0.3;
 const LAGUNA = { es: enAgua, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 5), [35.9, 101.4], [34.4, 97]] }, PONIENTE = { es: (x, z) => x > 22 && x < 33 && z < 98, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 4), [23.4, 99], [24.4, 96]] };
+/** (645) A la arena del otro lado del muelle se va por la orilla de atrás: derecho, cruzaban la laguna y el muelle de través. */
+const ARENA = { es: (x, z) => x > 33 && x < 50 && z < 90.6, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 11), [50.8, 92.4], [48.6, 87], [44, 85.4], [37, 85.6]] };
 export const hayCirco = (si) => { PRADO.sigue = si ? RODEO : DERECHO; };
 /** Los caminos que salen de la plaza: `es`, qué sitios quedan en cada uno. El primero que lo reconoce manda. */
-const RAMALES = [PINTURA, LOMA, OBRA, CIRCO, CIRCO_ALLA, QUEBRADA, LAGUNA, PONIENTE, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
+const RAMALES = [PINTURA, LOMA, OBRA, CIRCO, CIRCO_ALLA, QUEBRADA, LAGUNA, PONIENTE, ARENA, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
 const casilla = (x, z) => tope(Math.round((x - X0) / C), 0, NX - 1) + NX * tope(Math.round((z - Z0) / C), 0, NZ - 1);
 const enPlaza = (x, z) => {
   let si = false;
@@ -64,6 +66,8 @@ const campo = (x, z) => {
   const y = altura(x, z), puente = Math.abs(z - PUENTE.z) < 1 ? min(paso(PUENTE.x0 - 0.5, PUENTE.x0 + 0.1, x), 1 - paso(PUENTE.x1 - 0.1, PUENTE.x1 + 0.5, x)) : 0, muelle = Math.abs(z - 95.4) < 1.2 ? min(paso(36.9, 37, x), 1 - paso(47.4, 48.3, x)) : 0;
   return puente ? mezcla(y, PUENTE.y(tope(x, PUENTE.x0, PUENTE.x1)), puente) : mezcla(y, MUELLE.y, muelle);
 };
+/** (645) En el puente y en el muelle no cabe hacerse a un lado: ahí se va por el medio. Cambia el sitio que se le da. */
+export const porElMedio = (l) => { const [x, z] = l, d = z - PUENTE.z; if (Math.abs(d) < 1.8) l[1] = mezcla(z, PUENTE.z + tope(d, -0.3, 0.3), min(paso(PUENTE.x0 - 0.6, PUENTE.x0, x), 1 - paso(PUENTE.x1, PUENTE.x1 + 0.6, x)) * (1 - paso(1.1, 1.8, Math.abs(d)))); return l; };
 /** A qué altura se pisa. El bordillo de la plaza se sube con un paso, no de un cuadro a otro. (546) */
 export const suelo = (x, z) => { const d = x < -14 ? adentro(x, z) : -9; return d >= 0.2 ? PISO : d <= -0.5 ? campo(x, z) : mezcla(campo(x, z), PISO, paso(-0.5, 0.2, d)); };
 
@@ -89,7 +93,7 @@ export function mapa(estorbos = []) {
   return M;
 }
 /** (546) Cuánto se deja entre dos, de centro a centro, para que las cabezas no se toquen: entre adultos, dos metros. */
-export const aire = (a, b) => (a.alto > 3 && b.alto > 3 ? 2.2 : a.alto > 3 || b.alto > 3 ? 1.8 : 1.65);
+export const aire = (a, b) => (a.alto > 3 && b.alto > 3 ? 2.35 : a.alto > 3 || b.alto > 3 ? 1.95 : 1.75);
 /** Lo mismo, con gente parada en `quienes` ([x, z]): por ahí se pasa solo si no hay de otra. */
 export function conGente(M, quienes) {
   const N = M.slice();
@@ -98,33 +102,37 @@ export function conGente(M, quienes) {
 }
 
 const ido = new Float32Array(NX * NZ), viene = new Int32Array(NX * NZ), VECINOS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
+/** (645) El montículo de lo que falta por mirar, en dos listas de números: lo que costaría pasar por ahí y qué casilla es. */
+const CUESTA = new Float64Array(NX * NZ * 8), CUAL = new Int32Array(NX * NZ * 8);
 /** El camino más barato entre dos casillas (A*), ya estirado: solo los puntos donde se dobla. */
 function busca(M, [ax, az], [bx, bz]) {
-  const a = casilla(ax, az), b = casilla(bx, bz), bi = b % NX, bj = (b / NX) | 0, monton = [[0, a]];
+  const a = casilla(ax, az), b = casilla(bx, bz), bi = b % NX, bj = (b / NX) | 0;
+  const falta = (m) => { const x = Math.abs((m % NX) - bi), y = Math.abs(((m / NX) | 0) - bj); return max(x, y) + 0.414 * min(x, y); };
+  let hay = 1;
+  CUESTA[0] = 0;
+  CUAL[0] = a;
   ido.fill(Infinity);
   ido[a] = 0;
   viene[a] = -1;
-  while (monton.length) {
-    // Un montículo: el de menor coste sale primero.
-    const [, n] = monton[0], u = monton.pop();
-    if (monton.length) {
-      let i = 0;
-      for (;;) { let h = 2 * i + 1; if (h >= monton.length) break; if (h + 1 < monton.length && monton[h + 1][0] < monton[h][0]) h++; if (monton[h][0] >= u[0]) break; monton[i] = monton[h]; i = h; }
-      monton[i] = u;
-    }
+  while (hay) {
+    // El de menor coste sale primero.
+    const n = CUAL[0], f = CUESTA[0], uf = CUESTA[--hay], un = CUAL[hay];
+    for (let i = 0; ; ) { let h = 2 * i + 1; if (h >= hay) { CUESTA[i] = uf; CUAL[i] = un; break; } if (h + 1 < hay && CUESTA[h + 1] < CUESTA[h]) h++; if (CUESTA[h] >= uf) { CUESTA[i] = uf; CUAL[i] = un; break; } CUESTA[i] = CUESTA[h]; CUAL[i] = CUAL[h]; i = h; }
     if (n === b) break;
+    if (n !== a && f > ido[n] + falta(n) + 1e-3) continue; // ya se pasó por ahí más barato
     const i = n % NX, j = (n / NX) | 0;
     for (const [di, dj, l] of VECINOS) {
       const p = i + di, q = j + dj, m = p + q * NX;
       if (p < 0 || q < 0 || p >= NX || q >= NZ) continue;
       const g = ido[n] + l * 0.5 * (M[n] + M[m]);
-      if (g >= ido[m] - 1e-4) continue;
+      if (g >= ido[m] - 1e-4 || hay >= CUESTA.length) continue;
       ido[m] = g;
       viene[m] = n;
-      const x = Math.abs(p - bi), y = Math.abs(q - bj), e = [g + max(x, y) + 0.414 * min(x, y), m];
-      let k = monton.length;
-      while (k) { const w = (k - 1) >> 1; if (monton[w][0] <= e[0]) break; monton[k] = monton[w]; k = w; }
-      monton[k] = e;
+      const c = g + falta(m);
+      let k = hay++;
+      while (k) { const w = (k - 1) >> 1; if (CUESTA[w] <= c) break; CUESTA[k] = CUESTA[w]; CUAL[k] = CUAL[w]; k = w; }
+      CUESTA[k] = c;
+      CUAL[k] = m;
     }
   }
   const P = [[bx, bz]];
@@ -169,14 +177,22 @@ export function rodea(P, quienes) {
 }
 export const largoDe = (P) => P.reduce((l, p, i) => l + (i ? hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), 0);
 
+/** El agua y la cuesta del prado que baja a ella, sin el muelle. */
+const mojada = (x, z) => (Math.abs(z - 95.4) > 1.2 || x < 37) && aLaguna(x, z) < 2;
+/** (645) En el agua se anda más despacio cuanto más hondo y más empinado: cada metro cuenta por más. Si no, salían de la laguna corriendo cuesta arriba.
+ * (649) Y en el borde también, hasta donde la cuesta acaba: al pisar el prado pasaban de uno a cuatro metros por segundo de golpe. */
+const pesa = ([a, b], [c, d]) => { const x = (a + c) / 2, z = (b + d) / 2, l = hypot(c - a, d - b); return mojada(x, z) || mojada(a, b) || mojada(c, d) ? l * (1 + 1.4 * tope((AGUA - campo(x, z)) / 0.8, 0, 1)) + 2.2 * Math.abs(campo(c, d) - campo(a, b)) : l; };
+/** En trocitos de medio metro donde hay agua, para sentir la cuesta. */
+const trocitos = (P) => P.flatMap((p, i) => { const q = P[i - 1], n = q ? Math.ceil(hypot(p[0] - q[0], p[1] - q[1]) / 0.5) : 1; return n < 2 || n > 60 || !Array.from({ length: n + 1 }, (_, k) => mojada(mezcla(q[0], p[0], k / n), mezcla(q[1], p[1], k / n))).some(Boolean) ? [p] : Array.from({ length: n }, (_, k) => [mezcla(q[0], p[0], (k + 1) / n), mezcla(q[1], p[1], (k + 1) / n)]); });
 /**
  * Un paseo por esos puntos, a `vel`: `dura` lo que dura y `en(u)` da, a los `u` segundos, [x, z, hacia dónde mira, cuánto lleva andado, a qué
  * paso va de 0 a 1]. Arranca y se para despacio, y dobla las esquinas en curva.
  */
 export function paseo(P, vel) {
   for (let v = 0; v < 3; v++) P = P.flatMap((p, i) => { if (!i) return [p]; const q = P[i - 1], fin = i === P.length - 1, n = [mezcla(q[0], p[0], i === 1 ? 0.5 : 0.25), mezcla(q[1], p[1], i === 1 ? 0.5 : 0.25)], m = [mezcla(q[0], p[0], 0.75), mezcla(q[1], p[1], 0.75)]; return fin ? [n, p] : [n, m]; });
-  const L = [0];
-  for (let i = 1; i < P.length; i++) L.push(L[i - 1] + hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const moja = P.some(([x, z]) => enAgua(x, z)), L = [0];
+  if (moja) P = trocitos(P);
+  for (let i = 1; i < P.length; i++) L.push(L[i - 1] + (moja ? pesa(P[i - 1], P[i]) : hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])));
   const largo = L[L.length - 1], AC = 0.7, corto = largo < vel * AC, v = corto ? sqrt((largo * vel) / AC) : vel, ta = corto ? largo / v : AC, dura = largo / v + ta;
   const lleva = (w) => (w < ta ? (v * w * w) / (2 * ta) : w > dura - ta ? largo - (v * (dura - w) ** 2) / (2 * ta) : v * (w - ta / 2));
   const punto = (d) => { let i = 1; const e = tope(d, 0, largo); while (i < L.length - 1 && L[i] < e) i++; const k = (e - L[i - 1]) / (L[i] - L[i - 1] || 1); return [mezcla(P[i - 1][0], P[i][0], k), mezcla(P[i - 1][1], P[i][1], k)]; };
@@ -191,9 +207,11 @@ export function paseo(P, vel) {
   };
 }
 
+/** (641) Antes de voltear, la cara: cuánto mira ya hacia donde va a ir, y cuánto se encoge para tomar impulso. `falta`, lo que le queda por voltear; `n`, los segundos hasta que sale. */
+export const antesDeIr = (falta, n) => ({ gira: tope(falta - 2 * PI * Math.round(falta / (2 * PI)), -0.7, 0.7) * paso(0.75, 0.35, n) * paso(-0.35, 0.05, n), prepara: paso(0.6, 0.2, n) * paso(-0.22, 0.08, n) });
 /** Gira de un ángulo a otro por el lado corto. Con `lado` (1 o -1), si es media vuelta sigue por donde empezó y no cambia de idea a medio giro. */
 export const gira = (a, b, k, lado = 0) => { let d = (b - a) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; if (lado && d * lado < -2) d += lado * 2 * PI; return a + d * k; };
-const NUMEROS = ['mece', 'baja', 'gira', 'ladea', 'cielo', 'saluda', 'duerme', 'barre', 'anda'];
+const NUMEROS = ['mece', 'baja', 'gira', 'ladea', 'cielo', 'saluda', 'duerme', 'barre', 'anda', 'prepara'];
 /** De lo que hacía a lo que va a hacer, sin saltos: las posturas de las manos se funden una con otra (gestos.js: `capas`). */
 export function entre(a, b, k) {
   if (k <= 0) return a;

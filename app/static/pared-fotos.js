@@ -3,6 +3,7 @@
 // letrero en blanco: el año se escribe aquí. No sale ningún dato del libro.
 import { FOTO } from './fechas-3d.js';
 import { foto } from './foto.js';
+import { alIrse } from './ventanas.js';
 
 const PARPADEA = ['el osezno', 'la panadera', 'el pescador', 'la abuela'];
 /** Dónde está el letrero en la foto y el tamaño del año, sobre 640 de ancho. */
@@ -77,7 +78,7 @@ function abrir(anios, anio, vuelve) {
   const obs = new MutationObserver(() => { if (raiz.hasAttribute('data-discreto')) d.close(); });
   q('.cerrar').addEventListener('click', () => d.close());
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
-  d.addEventListener('close', () => { obs.disconnect(); d.remove(); if (!raiz.hasAttribute('data-discreto')) vuelve.focus({ preventScroll: true }); }, { once: true });
+  d.addEventListener('close', () => { obs.disconnect(); alIrse(d, () => d.remove()); if (!raiz.hasAttribute('data-discreto')) vuelve.focus({ preventScroll: true }); }, { once: true });
   pinta();
   document.body.append(d);
   d.showModal();
