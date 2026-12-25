@@ -62,7 +62,7 @@ function mallaCon({ P, N, I }, dato, material, echa = []) {
 /** Cuántos metros de camino lleva «Tú» cuando va por esa altura: con eso se prende cada cosa de la montaña. */
 const alturasDe = (() => { let t = null; return (y) => { t ??= camino.map((c, i) => [c.p.y, largos[i]]).reduce((l, q) => (l.length && q[0] <= l.at(-1)[0] ? l : [...l, q]), []); let i = 0; while (i < t.length - 1 && t[i + 1][0] < y) i++; const a = t[i], b = t[Math.min(t.length - 1, i + 1)]; return mezcla(a[1], b[1], tope((y - a[0]) / (b[0] - a[0] || 1))); }; })();
 /** El camino cavado en la roca: losas que se encienden, su bordillo, y del lado de afuera una baranda de postes y cuerda. Desde `grada` de pendiente (unos 22°) son gradas de verdad: cada losa a nivel, con su contrahuella. */
-function andador(m, tr, { losa, borde, poste = '#6e4026', cuerda = '#ecd9a8', cada = 2.7, medio = 1.02, grada = 0.42, canto = 0.2, alza = 0.12, juntas = null, salvo = null }) {
+function andador(m, tr, { losa, borde, poste = '#6e4026', cuerda = '#ecd9a8', cada = 2.7, medio = 1.02, grada = 0.42, canto = 0.2, alza = 0.12, juntas = null, salvo = null, prende = false }) {
   const az = semilla(29 + tr[0]), [a, b] = tr, L = largoDe(tr), n = Math.round(L / (juntas ? (m.detalle < 1 ? 1.5 : 1) : m.detalle < 1 ? 1.08 : 0.72)), ej = (t) => camino[Math.min(b, Math.round(mezcla(a, b, t)))];
   for (let i = 0; i <= n; i++) {
     const t = i / n, q = ej(t), ry = Math.atan2(q.t.x, q.t.z), cu = sube(q, Math.round(mezcla(a, b, t))), [x, y, z] = enTramo(tr, t, 0, 0.14); if (salvo && Math.hypot(x - salvo[0], z - salvo[1]) < salvo[2]) continue;
@@ -72,7 +72,8 @@ function andador(m, tr, { losa, borde, poste = '#6e4026', cuerda = '#ecd9a8', ca
       const P = m.detalle < 1 ? (i % 2 ? [0, 0.42, 1] : [0, 0.6, 1]) : i % 2 ? [0, 0.3, 0.68, 1] : [0, 0.4, 0.72, 1], d = L / n; for (let k = 1; k < P.length; k++) { const u = medio * (P[k] + P[k - 1] - 1), w = 2 * medio * (P[k] - P[k - 1]); m.pon(piedra(Math.round((w - 0.05) * 100) / 100, 0.3, Math.round((d - 0.04) * 100) / 100, 0.04, false, true), losa[Math.floor(az() * losa.length)], { x: x + u * Math.cos(ry), y: y + alza - 0.15 + (az() - 0.5) * 0.03, z: z - u * Math.sin(ry), ry, rx }); }
       m.hueso = 0; m.caja(medio * 2 + 0.1, 0.1, d * 1.3, juntas, { x, y: y + alza - 0.12, z, ry, rx });
     } else m.pon(piedra(medio * 2, Math.round(al * 10) / 10, es ? 0.78 : m.detalle < 1 ? 1 : 0.66, es ? 0.035 : 0.06, false, true), losa[Math.floor(az() * losa.length)], { x, y: y + alza - Math.round(al * 10) / 20, z, ry: ry + (es ? 0 : gira), rx });
-    m.hueso = 0; if (juntas || i % 2 === 0 || es) for (const l of [-1, 1]) { const [u, v, w] = enTramo(tr, t, (medio + 0.16) * l, canto); m.pon(piedra(0.34, 0.62, juntas && !es ? Math.round(L / n * 97) / 100 : es ? 0.7 : m.detalle < 1 ? 2.1 : 1.4, 0.08, false, true), borde[(i + l + 6) % borde.length], { x: u, y: v, z: w, ry, rx }); }
+    m.hueso = prende ? LOSA(mezcla(largos[a], largos[b], t)) : 0; if (juntas || i % 2 === 0 || es) for (const l of [-1, 1]) { const [u, v, w] = enTramo(tr, t, (medio + 0.16) * l, canto); m.pon(piedra(0.34, 0.62, juntas && !es ? Math.round(L / n * 97) / 100 : es ? 0.7 : m.detalle < 1 ? 2.1 : 1.4, 0.08, false, true), borde[(i + l + 6) % borde.length], { x: u, y: v, z: w, ry, rx }); }
+    m.hueso = 0;
   }
   if (!poste) return;
   // La baranda va por fuera: del lado que mira al valle.

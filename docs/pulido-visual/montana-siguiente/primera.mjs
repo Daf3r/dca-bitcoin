@@ -29,7 +29,7 @@ const OTRAS = [['hoy', 'La de hoy'], ['pinar', 'Los pinares'], ['piedra', 'El vo
 const grande = (m, s, alt) => `<figure><div class="foto"><img src="img/mini/p-${m.k}${s}.webp" data-g="img/p-${m.k}${s}.webp" width="960" height="540" loading="lazy" alt="${m.n}, ${alt}"></div><figcaption>${m.n}</figcaption></figure>`;
 const negro = (k, n, mia) => `<figure${mia ? ' class="mia"' : ''}><img src="img/contorno/${k}.webp" width="640" height="360" loading="lazy" alt="Contorno de: ${n}"><figcaption>${n}</figcaption></figure>`;
 const html = `<section id="primera" class="campo"><div class="ancha">
-  <div class="pre"><h2>¿Y si la primera se rediseña entera?</h2>
+  <div class="pre"><h2>Los cuatro borradores de antes del reino</h2>
   <p class="lead">Son cuatro borradores para escoger una idea, no para juzgar el acabado. El pie, la plaza, la escuela, la laguna y la bandera se quedan donde están. Toca una foto para verla en grande.</p></div>
   <div class="nueve"><h3>De día</h3><div class="hoja dos">${D.map((m) => grande(m, '', 'de día')).join('')}</div></div>
   <div class="nueve"><h3>De noche</h3><div class="hoja dos">${D.map((m) => grande(m, '-noche', 'de noche')).join('')}</div></div>

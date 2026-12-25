@@ -319,6 +319,14 @@ Pedido por el dueño el 25 dic 2026. Para esto levantó la regla de no tocar la 
 
 **0d. Pro, y que corra bien en PC y en teléfono** (el dueño, 25 dic 2026: «sigue criticando todos los bocetos, que sean los más pro posibles, pero también compatibles para abrirlos y ejecutarlos en PC y mobile»). Es condición, igual que la belleza. Por cada mapa: mínimo dos vueltas de crítica, con antes y después, y lo que todavía no convence. Y una tabla contra el valle de hoy, en la misma toma: lo que baja, las llamadas (tope, 320 en el día más cargado) y los triángulos a 1920, 390 y 844×390, el tiempo de armado, geometrías, texturas y memoria, y que al cambiar de mapa se suelta lo anterior. Lleva una versión ligera, enseñada junto a la completa a 390; se lee en el teléfono y también quieta («Esenciales» y «Ninguno»); se dice qué foto queda sin tarjeta gráfica, y no usa nada que Safari de iPhone pague caro. **Un mapa completo no cuesta más que el valle de hoy**: lo nuevo sustituye a lo de antes. Siempre se dice qué está medido y qué es estimación.
 
+**0e. Cada mapa, en sus fiestas** (el dueño, 25 dic 2026: «habrá que ver también la ambientación para los diferentes eventos que ocurren en el valle»). Vale para todos, el reino incluido.
+- **No cambian** las tradiciones, sus fechas, sus trajes, sus guiones ni sus sitios en la plaza. **Cambia con qué y dónde se celebran.**
+- **Las seis grandes se diseñan para cada mapa** y se notan desde la portada, también en la montaña, los campamentos y el camino: Navidad y Año Nuevo; Semana Santa, con el silencio del jueves y el viernes; las fiestas de agosto; el 14 y 15 de septiembre; los difuntos y la calabiuza, y la fiesta de una meta. En cada una, un detalle que solo pueda pasar ahí.
+- **Las medianas** (circo, cine, boda, cumpleaños, piscuchas, Cruz de Mayo, Flores y Palmas, mercado, fogata…) llevan el mismo guion con las mesas, los toldos, las telas y los faroles de ese mapa: una tabla y una lámina de piezas.
+- **El tiempo**: la lluvia, la niebla, la seca y la lluviosa, la luna llena y la noche del apagón.
+- **El peso se mide en Nochebuena**, el día más cargado: 320 llamadas como tope en cualquier tamaño.
+- Los adornos no tapan la cara de «Tú», las cifras ni la bandera.
+
 **0c. La crítica del lote 7 a los cuatro borradores**, para no repetirla: *el pueblo* era un pastel de pisos parejos, sin espalda, de una sola piedra y con una sola fila encendida; *el corazón de luz* corta lo ámbar en una raya recta y deja ver el cielo por la grieta: la luz debe subir por dentro de cada punta, difuminada, y la grieta lleva fondo de roca; *el cuerno* tiene la mejor silueta de lejos, pero el glaciar parece una bandera pegada y las nubes, piedritas; *el oso* parece un peluche sobre un cerro: tendría que ser roca con forma de oso, y sin camino por el cuello.
 
 **1. El reino de la montaña** (idea del dueño; va primero y sustituye a la montaña del pueblo, de la que se quedan las terrazas y las ventanas). Tres anillos de muralla; la puerta de cada uno es un campamento y, en lo alto, la capital con la bandera de siempre. El camino entra por cada puerta. Las ventanas y las almenas se encienden anillo por anillo hasta donde va «Tú». Lo que solo hay ahí: la torre de los libros, con libros abiertos flotando alrededor, que alumbran de noche y giran con el reloj. Opcional: un oso guardián de piedra con musgo, si no compite. **Cuidados**: diseño propio, sin nada reconocible de otra obra; que siga siendo una montaña, con la roca a la vista entre anillos; otra piedra, otros techos y otro tamaño que el pueblo de abajo; casas y murallas en una sola malla; que se lea en el teléfono. **Crítica, mínimo dos vueltas**, con el antes y el después: que se lea en dos segundos, que los muros nazcan de la roca, puertas donde quepa un oso, que se vea quién vive ahí y que el camino pase por puertas, rampas, escaleras y adarves.
@@ -567,3 +575,22 @@ Hacen falta diez mapas de diez millones para llegar a un bitcoin. El orden alter
 **Empezaría por las islas.** Primero, solo la composición: portada de día, de noche y en teléfono. Lo que hay que vigilar es que el camino entre isla e isla se crea, que «Tú» no se vea volando, y que tres o cuatro cuerpos sueltos no pesen más que uno: van horneados, como la peña del reino.
 
 **Lo que ya no hay que volver a resolver**, porque salió con el reino: el interruptor de mundos, las mallas horneadas, la regla de las puertas, los vecinos de la montaña, los campamentos propios y las medidas. Cada mapa sigue siendo un trabajo grande por su pueblo, su ropa y sus fotos: calculo dos PR en vez de tres.
+
+## 13. Las islas del cielo: dos composiciones
+Son bloques, sin pulir. Las dos responden lo mismo de dos maneras: **por qué flotan** (la montaña se soltó del suelo; abajo quedó el hueco, que hoy es una laguna, y la cascada vuelve a él) y **de qué se agarran** (de amarras tan gruesas que por una se sube). Fotos en `pagina/img/i-*.webp`; se construyen con `m-cielo-a` y `m-cielo-b`, y las tomas están en `tomas/islas.json`.
+
+- **A, la flota.** Una isla grande, dos pequeñas de paso y el islote de los tres amigos. Se sube por la amarra con gradas, un puente de cuerda, piedras que hacen de escalón y un zigzag. Debajo de la grande cuelga el cristal que la sostiene.
+- **B, la montaña cosida.** La montaña se partió en tres rodajas y la cosieron con cuerdas. El camino cruza cada rodaja y pasa a la siguiente por piedras y por un puente.
+
+| | Hoy | Reino | A, la flota | B, la cosida |
+|---|---|---|---|---|
+| Camino | 178 m, la de hoy pulida | 372 m | 252 m | 310 m |
+| Cara de «Tú» entera, monitor / teléfono | 100 / 100 %, la pulida | 100 / 100 % | 100 / 100 % | 94 / 95 % |
+| Llamadas a 1920, día / noche | 238 / 242 | 228 / 232 | 231 / 235 | 229 / 233 |
+| Triángulos a 1920, día (miles) | 3768 | 3800 | 4158 | 4181 |
+| Llamadas en el teléfono, día / noche | 211 / 218 | 198 / 206 | 196 / 206 | 198 / 208 |
+| Triángulos en el teléfono, día (miles) | 3316 | 3379 | 3510 | 3623 |
+
+**Escojo la A.** Flota de verdad: el cielo pasa por debajo, y en negro no se parece ni al reino ni a la de hoy. La B, de lejos, es un pastel de pisos, que es justo lo que se le criticó al pueblo, y sus cuerdas cruzan por delante del camino. De la B me quedo con una idea: coser con cuerda la grieta de la isla grande.
+
+**Lo que no convence de la A**: pasa el peso de hoy en triángulos (10 % en el monitor, 6 % en el teléfono), y hay que bajarlo con los árboles y los cristales; el camino es un tercio más corto que el del reino, aunque más largo que el de hoy; el cristal de abajo todavía parece una lámpara; los campos de flores se cortan en ángulo, y el pueblo sigue siendo el de hoy. **Sin comprobar**: el movimiento, la fluidez y un iPhone.

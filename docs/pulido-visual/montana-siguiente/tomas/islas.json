@@ -1,0 +1,58 @@
+[
+ {
+  "nombre": "dia",
+  "an": 1920,
+  "al": 1080,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.55,
+   "reparto": {}
+  }
+ },
+ {
+  "nombre": "noche",
+  "an": 1920,
+  "al": 1080,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {}
+  }
+ },
+ {
+  "nombre": "tel",
+  "an": 780,
+  "al": 1688,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "dia"
+   ],
+   "altitud": 0.55,
+   "reparto": {}
+  }
+ },
+ {
+  "nombre": "tel-noche",
+  "an": 780,
+  "al": 1688,
+  "dia": {},
+  "foto": {
+   "t": 5,
+   "horas": [
+    "noche"
+   ],
+   "altitud": 0.55,
+   "reparto": {}
+  }
+ }
+]
