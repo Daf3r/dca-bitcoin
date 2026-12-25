@@ -46,7 +46,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **Las pruebas largas las corre GitHub.** Aquí, antes de subir: `verificar_todo.mjs rapidas`, los bloques y expediciones de lo que se tocó, y `barrido pestanas`, que el CI no corre. La interfaz
   completa, las expediciones, accesibilidad, el banco y Lighthouse se ven en el PR, que tarda unos 13 minutos; con el CI en rojo no se mezcla. Lo pidió el dueño el 24 dic 2026, para avanzar más rápido.
 - **Las sesiones se hablan antes de mezclar** si hay otra abierta en este repositorio, «para no hacer algo que arruine lo ya trabajado».
-- **Desplegar en el servidor** lo sigue haciendo el dueño: estar en `main` no cambia la app que usa la familia.
+- **Desplegar en el servidor** lo sigue haciendo el dueño: estar en `main` no cambia la app que usa la familia. Lo último que desplegó, la noche del 24 dic 2026, llega hasta el lote 15 (`6d83cdc5`).
 - **El orden de las pestañas**: cada una responde una pregunta, y lo principal va arriba y en grande. La propuesta que aprobó:
   [El orden nuevo de las pestañas](https://claude.ai/artifact/CX4k35mTyBws6HwFLosstq). Se puede quitar una tarjeta si se rehace mejor y no se pierde ningún dato.
 - **Los avisos llegan con el cartero solo donde hay 3D**; con el dibujo se abren como siempre. Y el compañero empieza en «Nadie»: lo elige cada quien. [511, 514]
@@ -87,7 +87,7 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
 **con cuatro sesiones trabajando siempre** (lo pidió así ese día). En marcha: 11, 17 y 18; los demás ya están en `main`. El 11 partió de la rama del 16, por el gato,
 y el 17 y el 18 de la del 10, por los lugares nuevos. **Entran en este orden: 17, 11 y 18** (el 17 terminó antes). Aparte, una sesión hace solo el análisis y los bocetos de la 56, La montaña siguiente
-(rama `claude/bocetos-montana-siguiente`). El dueño los aprobó el 24 dic 2026 y pidió pensar mejor la montaña antes de dibujarla: el análisis está en su `LA-MONTANA.md` y espera su respuesta. Lo que falle en
+(rama `claude/bocetos-montana-siguiente`). El dueño los aprobó el 24 dic 2026 y pidió pensar mejor la montaña: el análisis está en su `LA-MONTANA.md`. **Decidido ese día**: se mejoran las cuatro nuevas y también la de hoy por dentro (silueta, cumbre y bandera, intactas); el camino por subir pasa de asfalto a piedra clara; las cuatro se hacen a mano, unos 9 lotes y medio hasta un bitcoin, y las montañas son siempre de 10 millones. Antes de construir ninguna quiere verlas dibujadas en la página. Lo que falle en
 el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
 
 | Lote | Rama | Campamentos | Con quién roza |
