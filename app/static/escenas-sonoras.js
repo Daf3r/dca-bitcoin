@@ -8,7 +8,12 @@ const DESDE = {
   escuela: { brisa: 0.5, fuente: 0.4, lago: 0.12, hojas: 0.2, aves: 1, grillos: 0.9, ranas: 0.15, lluvia: 1, tejas: 0.8, brasas: 0.1, guitarra: 0.45, tambor: 0.5, campana: 0.85, cohetes: 0.95, tren: 0.45 },
   tu: { brisa: 0.9, fuente: 0.12, lago: 0.25, hojas: 0.2, aves: 0.9, grillos: 0.8, ranas: 0.2, lluvia: 1, tejas: 0.12, guitarra: 0.3, tambor: 0.35, campana: 0.6, cohetes: 1, tren: 0.5 },
   cumbre: { brisa: 1.35, lago: 0.12, aves: 0.4, grillos: 0.35, lluvia: 0.9, guitarra: 0.14, tambor: 0.2, campana: 0.42, cohetes: 1.1, tren: 0.38 },
+  arriba: { brisa: 1.15, lago: 0.2, aves: 0.5, grillos: 0.42, lluvia: 0.9, guitarra: 0.18, tambor: 0.24, campana: 0.5, cohetes: 1.1, tren: 0.5 }, // (553) sentado allá arriba
+  // (552) Dentro de la cueva solo llega el agua, y de lejos la campana.
+  cueva: { brisa: 0.05, fuente: 1.2, lago: 0.35, lluvia: 0.15, campana: 0.14, cohetes: 0.18 },
   laguna: { brisa: 0.55, fuente: 0.08, lago: 1, hojas: 0.2, aves: 0.8, grillos: 0.9, ranas: 1, lluvia: 1, tejas: 0.12, brasas: 0.06, guitarra: 0.3, tambor: 0.3, campana: 0.55, cohetes: 0.9, tren: 0.5 },
+  // (554) En la playa mandan las olas; el pueblo queda del otro lado del puente.
+  playa: { brisa: 0.8, lago: 1.6, hojas: 0.14, aves: 0.45, grillos: 0.35, lluvia: 1, guitarra: 0.06, tambor: 0.12, campana: 0.3, cohetes: 0.8, tren: 0.8 },
   milpa: { brisa: 0.65, fuente: 0.12, lago: 0.4, hojas: 1, aves: 1, grillos: 1, ranas: 0.45, lluvia: 1, tejas: 0.15, brasas: 0.06, guitarra: 0.34, tambor: 0.35, campana: 0.6, cohetes: 0.9, tren: 0.42 },
   tren: { brisa: 0.8, fuente: 0.14, lago: 0.6, aves: 0.55, grillos: 0.8, ranas: 0.5, lluvia: 1, tejas: 0.15, guitarra: 0.28, tambor: 0.35, campana: 0.65, cohetes: 1, tren: 1 },
 };
@@ -18,6 +23,8 @@ const LADO = {
   plaza: { fuente: -0.25, guitarra: -0.3, campana: -0.4, tejas: 0.2, tren: -0.5 },
   laguna: { guitarra: -0.55, fuente: -0.6, campana: -0.6, tambor: -0.6, hojas: -0.45, tren: -0.6 },
   milpa: { guitarra: -0.6, fuente: -0.6, campana: -0.65, tambor: -0.6, lago: 0.4, ranas: 0.4, tren: -0.55 },
+  arriba: { lago: -0.4, tren: 0.6 },
+  playa: { campana: 0.3, tambor: 0.3, guitarra: 0.3, tren: 0.4 },
   tren: { guitarra: 0.35, fuente: 0.4, campana: 0.35, tambor: 0.35, tren: -0.2 },
 };
 /** El momento de la plaza de los turnos del calendario que se oyen. Es el mismo reparto de `valle3d/fuente` (`valle_3d.mjs` los compara);
@@ -75,7 +82,7 @@ export function escenaSonora(d) {
     lado[k] = LADO[lugar]?.[k] ?? 0;
   }
   if (tren !== null) lado.tren = Math.round((lado.tren + (tren - 0.6) * 0.7) * 100) / 100;
-  return { momento: m, capas, lado, aire: ALEGRE.has(m) ? 'alegre' : 'suave', campana: santo ? '' : m === 'finde' ? (h * 3600 > UVAS && h < 0.5 ? 'fiesta' : '') : CON_CAMPANA[m] ?? '', lejos: lugar === 'plaza' ? 0 : lugar === 'cumbre' ? 1 : 0.5 };
+  return { momento: m, capas, lado, aire: ALEGRE.has(m) ? 'alegre' : 'suave', campana: santo ? '' : m === 'finde' ? (h * 3600 > UVAS && h < 0.5 ? 'fiesta' : '') : CON_CAMPANA[m] ?? '', lejos: lugar === 'plaza' ? 0 : lugar === 'cumbre' || lugar === 'arriba' ? 1 : 0.5 };
 }
 
 /** Los toques de la campana entre dos lecturas del reloj: los de la hora si se acaba de pasar por ella. De 22:00 a 5:00 el pueblo duerme, y en

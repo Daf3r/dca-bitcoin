@@ -3,6 +3,7 @@
 import { $, R, vozLibro } from './estado.js';
 import { cartelDeLaguna, cartelDeMilpa, GEMINIDAS } from './dia-3d.js';
 import { cartelConCine } from './cine-del-valle.js';
+import { cartelDePlaya } from './playa-3d.js';
 import { planoSiguiente } from './director-camara.js';
 import { entero, escalaMontana, nombreHito } from './lib.js';
 import { datosOrilla } from './orilla-datos.js';
@@ -18,6 +19,7 @@ const CARTELES = {
   cumbre: () => [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, 'El guía, el de la camisita y el chiquitín guardan el lugar desde el primer día.'],
   milpa: cartelDeMilpa,
   orilla: cartelDeOrilla,
+  playa: () => cartelDePlaya(valle.momento),
   tren: () => ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.'],
 };
 /** (519) La orilla del lago: la próxima parada, que ya se lee en su letrero, y lo que falta. */

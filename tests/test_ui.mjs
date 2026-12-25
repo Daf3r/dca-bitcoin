@@ -12118,7 +12118,12 @@ try {
       const a = await entrar(navegador, srv, quien, { pestanas: true, reducedMotion: reducido ? 'reduce' : 'no-preference' }, sinAviso);
       for (let k = 0; k < 3 && await a.p.locator('dialog[open]').count(); k++) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(350); }
       await a.p.click('#t-ruta');
-      await a.p.waitForSelector('#ru-paisaje[data-visible] .ru-pos');
+      // Las cumbres llegan un momento después y, en el teléfono, dejan el paisaje debajo: se baja hasta él, como haría una persona.
+      await a.p.waitForFunction(() => {
+        const e = document.getElementById('ru-paisaje'), listo = !!e.querySelector('.ru-pos');
+        if (listo && !e.hasAttribute('data-visible')) e.scrollIntoView({ block: 'center', behavior: 'instant' });
+        return listo && e.hasAttribute('data-visible');
+      });
       return a;
     };
     const srv = await servidor('medio');

@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wc-lugares-nuevos',
+    items: [
+      'En el lago hay una isla con su faro: un destello con cada bloque de Bitcoin.',
+      'Detrás de la cascada hay una cueva, con un cristal por campamento alcanzado.',
+      'Toca la cumbre y siéntate con los tres. Enfrente asoma la montaña que sigue.',
+      'Detrás del puente hay una playa. En Semana Santa y en agosto se va en tren.',
+    ],
+  },
+  {
     id: '2026-12-wc-los-farolitos-del-lago',
     items: [
       'En Gráficos, cada compra es un farolito en el lago: más alto si hoy vale más. Toca uno y míralo.',

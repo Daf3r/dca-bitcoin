@@ -22,7 +22,8 @@ export function cielo() {
       void main(){
         vec3 d = normalize(vD); float e = d.y/length(d.xz);
         // Un poco de ondulación en los cortes del degradado: parece pintado y no un filtro.
-        float az = atan(d.x, -d.z), o = (ruido(vec2(az*5., e*9.)) - .5)*.02;
+        float az = atan(d.x, -d.z); if (az > 2.2) az -= 6.28319; // la costura del giro, donde nunca se mira (553)
+        float o = (ruido(vec2(az*5., e*9.)) - .5)*.02;
         float h = e + o;
         vec3 c = mix(c4, c3, smoothstep(.0, .085, h));
         c = mix(c, c2, smoothstep(.07, .165, h));
@@ -114,7 +115,7 @@ export function nubes() {
         p.y = p.y < base ? base - (base - p.y)*.12 : p.y;
         p.x += sin(uTiempo*.007 + dato.y*2.)*34.;
         vN = normalize(mix(n, normalize(vec3(dato.z*.5, 1., .7)), .25)); vAlza = (p.y - base)/(en.w*1.9);
-        gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.);
+        gl_Position = projectionMatrix*modelViewMatrix*vec4(p, 1.);
       }`,
     fragmentShader: `varying vec3 vN; varying float vAlza; uniform vec3 uNube, uNubeS, uNiebla, uNieblaSol, uLuzDe;
       void main(){
@@ -139,7 +140,7 @@ export function nubes() {
   gv.instanceCount = L.length;
   const velos = new T.Mesh(gv, new T.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { ...U, ...UN },
-    vertexShader: 'attribute vec3 en; attribute vec4 dato; varying vec2 vQ; flat varying vec4 vDato; uniform float uTiempo; void main(){ vQ = position.xy; vDato = dato; vec3 c = en; c.x += sin(uTiempo*.008 + dato.z*2.)*30.; vec4 p = viewMatrix*vec4(c, 1.); p.xy += position.xy*dato.xy*vec2(1.15, 1.35); gl_Position = projectionMatrix*p; }',
+    vertexShader: 'attribute vec3 en; attribute vec4 dato; varying vec2 vQ; flat varying vec4 vDato; uniform float uTiempo; void main(){ vQ = position.xy; vDato = dato; vec3 c = en; c.x += sin(uTiempo*.008 + dato.z*2.)*30.; vec4 p = modelViewMatrix*vec4(c, 1.); p.xy += position.xy*dato.xy*vec2(1.15, 1.35); gl_Position = projectionMatrix*p; }',
     fragmentShader: `varying vec2 vQ; flat varying vec4 vDato; uniform vec3 uNube, uNubeS; uniform float uTiempo;
       ${RUIDO}
       void main(){

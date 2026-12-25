@@ -29,7 +29,7 @@ export function diasDelValle(anio, pascua, compras = [], cumples = [], red = nul
   poner('santa', diasAntes(pascua, 7), 'Semana Santa', 'El domingo llegan las palmas. El jueves y el viernes la plaza guarda silencio junto a las alfombras de aserrín.', pascua);
   poner('madre', f('05-10'), 'Día de la Madre', 'Con las primeras luces suenan las mañanitas. Al salir el sol llegan los ramos a la plaza.');
   poner('pizza', f('05-22'), 'Bitcoin Pizza Day', 'El 22 de mayo de 2010, Laszlo Hanyecz pagó 10,000 BTC por dos pizzas. Hoy los osos las comparten junto al horno.');
-  poner('padre', f('06-17'), 'Día del Padre', 'Desde los hombros de papá, hasta la campana parece estar al alcance de una patita.');
+  poner('padre', f('06-17'), 'Día del Padre', 'De la mano de papá, la plaza entera da vueltas.');
   poner('feria', f('08-01'), 'Fiestas agostinas', 'La rueda asoma detrás de los tejados. El 5 y el 6 la familia se reúne en la plaza para compartir elotes.', f('08-06'));
   poner('patria', f('09-14'), 'Independencia', 'La tarde del 14 llega la antorcha. El 15, los tambores y las banderas azul y blanco acompañan el desfile.', f('09-15'));
   poner('nino', f('10-01'), 'Día del Niño', 'Por la mañana preparan la piñata. A las tres de la tarde empieza el juego en la plaza.');

@@ -26,6 +26,9 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   láminas que se mueven, veinticuatro stickers y un minuto de pesca. Ideas 42, 47, 23, 24, 25, 48 y 46. Y los animales, sueltos, como pidió el dueño: cruzan el valle, pasean y se vuelven al monte. [610]
 - **Gráficos y Resumen** (lote 15, campamentos 590 a 592, rama `claude/lote-15-graficos-y-resumen`): tres tarjetas nuevas en Gráficos. Los farolitos del lago (cada compra, por encima o por debajo de su precio
   de ese día), el reloj del precio (las últimas 24 horas) y la luna del halving. Ideas 78, 79 y 80. La 83, la mesa del guía, la descartó el dueño el 24 dic 2026: el porqué, en [proxima-version.md](proxima-version.md).
+- **Lugares nuevos** (lote 10, campamentos 550 a 555, rama `claude/lote-10-lugares-nuevos`): en el lago hay una isla con su faro, que da un destello con cada bloque; detrás de la cascada, una cueva con un cristal por
+  campamento; tocando la cumbre uno se sienta con los tres y ve la montaña que sigue; y detrás del puente hay una playa a donde el pueblo se va en tren en Semana Santa y en agosto. Ideas 64, 82, 65, 70, 39 y 56.
+  De la 56 está hecho lo que se ve; el viaje en tren y el valle nuevo quedan diseñados y esperan tres decisiones del dueño. [555]
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -62,7 +65,6 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 
 | Lote | Qué es | Ideas | Ojo |
 |---|---|---|---|
-| 10 | Lugares nuevos | 64 La isla del faro · 82 El faro late con cada bloque · 65 La cueva detrás de la cascada · 39 Un día en la playa · 70 La vista desde arriba · 56 La montaña siguiente | La 82 necesita el faro de la 64 |
 | 11 | La cámara y los paseos | 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
 | 17 | La maqueta que giras | 43 La maqueta que giras | Era del 11; se apartó para avanzar en paralelo. Hay que construir la espalda de la montaña, sin cambiar su silueta desde la portada |
 

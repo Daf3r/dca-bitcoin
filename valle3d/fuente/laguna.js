@@ -123,9 +123,9 @@ export function vidaDelAgua() {
     b.position.set(mezcla(31.6, 27.6, nada) + Math.sin(t * 0.17) * mezcla(0.25, 0.08, nada), AGUA + 0.36 + Math.sin(t * 1.1) * 0.035, mezcla(97.2, 95.9, nada));
     b.rotation.set(Math.sin(t * 0.9) * 0.035, mezcla(0.32, 1.35, nada) + Math.sin(t * 0.21) * 0.08, Math.sin(t * 1.3) * 0.025);
     const u = (t * 0.0042 + 0.42) % 1;
-    ve.position.set(-150 + u * 105, AGUA + 0.62 + Math.sin(t * 0.8) * 0.06, -40 - Math.sin(u * 3.14) * 12);
+    ve.position.set(-235 + u * 185, AGUA + 0.74 + Math.sin(t * 0.8) * 0.06, -148 - Math.sin(u * 3.14) * 10); // (550) por detrás de la isla: no le tapa el faro a nadie
     ve.rotation.set(Math.sin(t * 0.7) * 0.03, 0, 0.03 + Math.sin(t * 0.5) * 0.02);
-    ve.scale.setScalar(Math.min(1, u * 12, (1 - u) * 12) * 1.25);
+    ve.scale.setScalar(Math.min(1, u * 12, (1 - u) * 12) * 1.5);
     // La mamá y sus patitos van a lo suyo (patos.js), sin rozar la barca. Con bañistas, cuando ya andan por la vuelta, pasan poco a poco a la corta. (546)
     if (t < antes || t - antes > 2) llama = nada;
     antes = t;

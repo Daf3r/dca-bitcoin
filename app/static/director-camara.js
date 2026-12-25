@@ -2,46 +2,48 @@
 // plano siguiente, o que siga donde está. La mueve ambiente-3d.js; la prueba, tests/director_camara.mjs. Con los mismos datos, el mismo plano.
 
 /** Lo que se queda en cada lugar un día cualquiera, en segundos (con el vuelo incluido). @type {Record<string, number>} */
-const RATO = { portada: 45, plaza: 45, tu: 26, cumbre: 30, laguna: 32, milpa: 26, escuela: 28, tren: 23, orilla: 40 };
-/** De un lugar se va de lejos, o a su vecino: en línea recta, los demás vuelos atravesarían la iglesia, la ceiba o la ladera. @type {Record<string, string[]>} */
-const VECINO = { tu: ['cumbre'], cumbre: ['tu'], laguna: ['milpa'], milpa: ['laguna'] };
+const RATO = { portada: 45, plaza: 45, tu: 26, cumbre: 30, arriba: 52, laguna: 32, playa: 38, milpa: 26, escuela: 28, tren: 23, orilla: 40 };
+/** De un lugar se va de lejos, o a su vecino (del viaducto a la playa se sigue al tren, que entra en un túnel y sale por el otro, 554): en línea recta, los demás vuelos atravesarían la iglesia, la ceiba o la ladera. @type {Record<string, string[]>} */
+const VECINO = { tu: ['cumbre'], cumbre: ['tu'], laguna: ['milpa'], milpa: ['laguna'], tren: ['playa'] };
 /** Los momentos en que la plaza es lo que hay que ver. */
 export const FIESTA = new Set(['posada', 'cena', 'misa', 'finde', 'retrato', 'aniversario', 'doce', 'recalentado', 'ramos', 'mananitas', 'almuerzo', 'elotes', 'baile', 'plaza', 'antorcha', 'farolitos', 'desfile', 'pinata', 'dulces', 'velitas', 'boda', 'cine', 'telescopio', 'musicos',
   'cumple', 'calabiuza', 'pizza', 'moneda', 'ahuachapan', 'genesis', 'amistad', 'fogata', 'inaugura', 'funcion', 'anden', 'sombreros', 'pupusas', 'mejenga', 'meta', 'luna', 'apagon', 'heroe', 'concurso', 'palmas']);
+/** (534, 554) Los momentos en que la gente no está en la plaza: adónde se fue y cuánto merece verse. @type {Record<string, [string, number]>} */
+const SE_FUERON = { gloria: ['laguna', 4], canicula: ['laguna', 2.4], playa: ['playa', 4] };
 /** Los momentos que pasan en el patio de la escuela. */
 const PATIO = new Set(['mide', 'pinta']);
-/** (534) Los momentos en que la gente está en la laguna, y cuánto merece verse. @type {Record<string, number>} */
-const EN_EL_AGUA = { gloria: 4, canicula: 2.4 };
 /** Los segundos de vuelo desde la portada al viaducto: hay que salir antes de que el tren asome. */
-const SALE = [6, 9];
+const SALE = [7, 9];
 
 /**
- * @typedef {{ h: number, momento?: string, tren?: number | null, falta?: number, milpa?: string, faena?: string, lluvia?: number, arco?: number, cohetes?: number, azacuanes?: string, orilla?: boolean, estrellas?: boolean }} Pasa
+ * @typedef {{ h: number, momento?: string, tren?: number | null, falta?: number, milpa?: string, faena?: string, lluvia?: number, arco?: number, cohetes?: number, azacuanes?: string, orilla?: boolean, estrellas?: boolean, cima?: boolean }} Pasa
  *   la hora, el momento de la plaza, por dónde va el tren y cuánto le falta para asomar, la milpa del mes y quien la trabaja, lo que hay en el cielo y si
- *   se puede cruzar a la orilla (519, solo en la tele)
+ *   se puede cruzar a la orilla (519, solo en la tele); `cima`: si se puede uno sentar en la cumbre a mirar el valle (553, solo en el Modo ambiental)
  * @typedef {{ lugar: string, segundos: number, calma: number }} Plano `calma`: cuántas veces más despacio que un vuelo a mano
  */
 
 /** Cuánto merece verse cada lugar ahora, sin contar lo que ya se vio. @param {Pasa} d @returns {Record<string, number>} */
-export function interes({ h, momento = '', milpa = '', faena = '', lluvia = 0, cohetes = 0, orilla = false, estrellas = false }) {
+export function interes({ h, momento = '', milpa = '', faena = '', lluvia = 0, cohetes = 0, orilla = false, estrellas = false, cima = false }) {
   const noche = h >= 19 || h < 5, tarde = h >= 22 || h < 4.5, fiesta = FIESTA.has(momento);
-  const w = { plaza: 1, tu: 0.7, cumbre: 0.8, laguna: 0.8, escuela: 0.6, orilla: 0, milpa: { siembra: 1, jilote: 1.1, doblada: 1.1, tapisca: 1.1, rastrojo: 0.4 }[milpa] ?? 0 };
+  const w = { plaza: 1, tu: 0.7, cumbre: 0.8, arriba: 0, laguna: 0.8, playa: 0.6, escuela: 0.6, orilla: 0, milpa: { siembra: 1, jilote: 1.1, doblada: 1.1, tapisca: 1.1, rastrojo: 0.4 }[milpa] ?? 0 };
   // Al salir y al ponerse el sol, arriba: el caminante se pone en marcha y la cumbre se enciende.
-  if ((h >= 5 && h < 7) || (h >= 17 && h < 18.6)) { w.tu *= 1.5; w.cumbre *= 1.6; }
+  if ((h >= 5 && h < 7) || (h >= 17 && h < 18.6)) { w.tu *= 1.5; w.cumbre *= 1.6; w.playa = 0.4; }
   // De noche se mira el lago, y las luces del pueblo desde lejos.
-  if (noche) Object.assign(w, { plaza: 0.6, tu: 0.2, cumbre: 0.35, laguna: 1.6, milpa: 0.1, escuela: 0.15 });
-  if (tarde) Object.assign(w, { plaza: 0.3, tu: 0, cumbre: 0.2, milpa: 0, escuela: 0 });
+  if (noche) Object.assign(w, { plaza: 0.6, tu: 0.2, cumbre: 0.35, laguna: 1.6, playa: 0.5, milpa: 0.1, escuela: 0.15 });
+  if (tarde) Object.assign(w, { plaza: 0.3, tu: 0, cumbre: 0.2, playa: 0.1, milpa: 0, escuela: 0 });
   // Con lluvia, donde hay techo y paraguas.
-  if (lluvia > 0.2) Object.assign(w, { plaza: 1.5, tu: 0.3, cumbre: 0.2, laguna: 0.4, escuela: 0.3, milpa: w.milpa * 0.4 });
+  if (lluvia > 0.2) Object.assign(w, { plaza: 1.5, tu: 0.3, cumbre: 0.2, laguna: 0.4, playa: 0.1, escuela: 0.3, milpa: w.milpa * 0.4 });
   if (faena) w.milpa = 2.6;
   // (519) La orilla cuenta lo mismo que «Tú»: por dónde va el libro. A toda hora, que tiene sus faroles; de madrugada duerme.
   if (orilla) w.orilla = tarde ? 0 : lluvia > 0.2 ? 0.4 : 1;
+  // (553) Desde la cumbre: de día, una escena más; al irse el sol y de noche es cuando mejor se ve el pueblo.
+  if (cima) w.arriba = lluvia > 0.2 ? 0.1 : tarde ? 0.5 : noche || (h >= 17 && h < 19) ? 1.8 : 0.9;
   // Cuando se miden o pintan el mural, a la escuela (570, 571).
   if (PATIO.has(momento)) w.escuela = 3.2;
   // (532) La noche de las Gemínidas, con los que las cuentan.
   if (estrellas) w.cumbre = 3;
-  if (EN_EL_AGUA[momento]) { w.laguna = EN_EL_AGUA[momento]; if (momento === 'gloria') w.plaza = 0.5; }
-  if (fiesta || cohetes) { w.plaza = 4; for (const k of ['tu', 'cumbre', 'laguna', 'milpa', 'escuela', 'orilla']) w[k] *= (k === 'milpa' && faena) || (k === 'cumbre' && estrellas) ? 1 : 0.6; }
+  if (SE_FUERON[momento]) { const [k, v] = SE_FUERON[momento]; w[k] = v; if (v === 4) w.plaza = 0.5; }
+  if (fiesta || cohetes) { w.plaza = 4; for (const k of ['tu', 'cumbre', 'arriba', 'laguna', 'playa', 'milpa', 'escuela', 'orilla']) w[k] *= (k === 'milpa' && faena) || (k === 'cumbre' && estrellas) ? 1 : 0.6; }
   return w;
 }
 
@@ -55,7 +57,7 @@ function queda(lugar, { h, momento = '', faena = '', arco = 0, cohetes = 0, azac
   if (faena && lugar === 'milpa') s = 46;
   if (lugar === 'escuela' && PATIO.has(momento)) s = 60;
   if (estrellas && lugar === 'cumbre') s = 75;
-  if (EN_EL_AGUA[momento] && lugar === 'laguna') s = 70;
+  if (SE_FUERON[momento]?.[0] === lugar) s = lugar === 'playa' ? 85 : 70;
   // Lo que se ve en el cielo se mira de lejos: los cohetes, el arcoíris, los azacuanes.
   if (lugar === 'portada' && (cohetes || arco > 0.3 || azacuanes || estrellas)) s = Math.max(s, 75);
   if (momento === 'silencio') calma = 6;
@@ -81,5 +83,5 @@ export function planoSiguiente(d, { antes, lleva, toca }) {
     const [k, v] = mejor(VECINO[aqui] ?? []) ?? ['', 0];
     return queda(Number(v) >= 0.55 ? String(k) : 'portada', d);
   }
-  return queda(String(mejor(['plaza', 'cumbre', 'tu', 'laguna', 'milpa', 'escuela', 'orilla'])[0]), d);
+  return queda(String(mejor(['plaza', 'cumbre', 'tu', 'laguna', 'milpa', 'escuela', 'orilla', 'arriba', 'playa'])[0]), d);
 }

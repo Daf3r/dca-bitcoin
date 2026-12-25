@@ -8,7 +8,7 @@ import { pagina, servidor } from './segunda_base.mjs';
 // ---------------------------------------------------------------- la regla
 const de = (d) => escenaSonora({ h: 10, ...d }), capas = (d) => de(d).capas;
 assert.ok(capas({ lugar: 'plaza' }).fuente > capas({ lugar: 'portada' }).fuente && !capas({ lugar: 'cumbre' }).fuente, 'la fuente se oye en la plaza, no en la cumbre');
-assert.ok(capas({ lugar: 'laguna' }).lago > 2 * capas({ lugar: 'plaza' }).lago);
+assert.ok(capas({ lugar: 'laguna' }).lago > 2 * capas({ lugar: 'plaza' }).lago && capas({ lugar: 'playa' }).lago > 1.4 * capas({ lugar: 'laguna' }).lago, 'en la playa mandan las olas (554)');
 assert.deepEqual(['aves', 'grillos'].map((k) => capas({ h: 10 })[k] > 0), [true, false], 'de día, pájaros');
 assert.deepEqual(['aves', 'grillos'].map((k) => capas({ h: 22 })[k] > 0), [false, true], 'de noche, grillos');
 assert.ok(capas({ h: 5.9 }).aves > capas({ h: 13 }).aves, 'al alba cantan más que a mediodía');
@@ -33,7 +33,7 @@ assert.deepEqual([23.5, 0.005, 0.02, 0.7].map((h) => de({ h, turno: 'f31-doce' }
 assert.equal(momentoSonoro({ turno: 'manana', animo: 'plaza' }), 'plaza');
 assert.equal(momentoSonoro({ turno: 'ag-plaza', animo: 'fresco' }), 'baile');
 assert.equal(momentoSonoro({ momento: '', turno: 'nb-misa' }), '', 'si el 3D dice que no pasa nada, no pasa nada');
-for (const lugar of ['portada', 'plaza', 'tu', 'cumbre', 'laguna', 'milpa', 'tren', 'gira']) for (let h = 0; h < 24; h += 0.5) {
+for (const lugar of ['portada', 'plaza', 'tu', 'cumbre', 'laguna', 'playa', 'milpa', 'tren', 'gira']) for (let h = 0; h < 24; h += 0.5) {
   for (const [k, v] of Object.entries(capas({ lugar, h, musica: true, lluviosa: true, cohetes: 1, tren: 0.5, tiempo: { lluvia: h % 3 ? 0 : 1, viento: 1 } }))) assert.ok(v >= 0 && v <= 1.6, `${k} en ${lugar}: ${v}`);
 }
 
@@ -50,7 +50,7 @@ try {
   const ESCENAS = {
     'la plaza, de día': { h: 10, lugar: 'plaza', musica: true }, 'el baile': { h: 20, lugar: 'plaza', turno: 'ag-plaza' }, 'de lejos, de día': { h: 10, musica: true }, 'el alba': { h: 5.8 }, 'de lejos, de noche': { h: 21, musica: true }, 'la madrugada': { h: 2 },
     'un aguacero en la plaza': { h: 15.5, lugar: 'plaza', turno: 'tp-lluvia', tiempo: { lluvia: 1, viento: 1, charcos: 0.55 } }, 'una llovizna': { h: 15.5, tiempo: { lluvia: 0.4, viento: 0.35 } }, 'la laguna': { h: 11, lugar: 'laguna' },
-    'la laguna, de noche': { h: 22, lugar: 'laguna', lluviosa: true }, 'la milpa': { h: 8, lugar: 'milpa', milpa: 'doblada', tiempo: { viento: 0.35 } }, 'la cumbre': { h: 12, lugar: 'cumbre' }, 'el caminante': { h: 9, lugar: 'tu' }, 'el tren': { h: 11, lugar: 'tren', tren: 0.7 },
+    'la playa': { h: 11, lugar: 'playa', tren: 0.4 }, 'la laguna, de noche': { h: 22, lugar: 'laguna', lluviosa: true }, 'la milpa': { h: 8, lugar: 'milpa', milpa: 'doblada', tiempo: { viento: 0.35 } }, 'la cumbre': { h: 12, lugar: 'cumbre' }, 'el caminante': { h: 9, lugar: 'tu' }, 'el tren': { h: 11, lugar: 'tren', tren: 0.7 },
     'la misa de gallo': { h: 22, lugar: 'plaza', turno: 'nb-misa' }, 'las doce': { h: 23.9, turno: 'nb-doce', cohetes: 1 }, 'el desfile': { h: 9, lugar: 'plaza', turno: 'desfile' }, 'el Viernes Santo': { h: 10, lugar: 'plaza', turno: 'ss-silencio', santo: true, musica: true },
   };
   const { medidas, cambio, cierre, toques, golpes } = await p.evaluate(async (ESCENAS) => {

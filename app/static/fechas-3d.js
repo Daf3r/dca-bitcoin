@@ -52,6 +52,13 @@ const chubasco = (turno, h, tiempo) => turno === 'siesta' && h >= 13.5 && tiempo
 const serenata = (turno, h, plena) => plena && turno === 'duerme' && h >= 22 && h < 23.5;
 /** (534) En la canícula, del 15 de julio al 15 de agosto, las tardes no traen lluvia: de dos a cinco los oseznos se van a la laguna (valle3d/fuente/verano.js). */
 const canicula = (turno, f, h, tiempo) => (turno === 'tarde' || turno === 'vuelta') && h < 17 && f.slice(5) >= '07-15' && f.slice(5) <= '08-15' && !(tiempo in LLUEVE);
+/** (554) Un día en la playa: de lunes a miércoles Santo y del 1 al 4 de agosto, de ocho a cinco (el domingo, después de misa; si toca pintar el mural, después de pintarlo), medio pueblo se va en el tren
+ * (valle3d/fuente/playa-gente.js). El jueves y el viernes hay silencio, el Sábado de Gloria van a la laguna y el 5 y el 6 la fiesta es en la plaza.
+ * @param {string} f @param {number} h @param {string} pascua el Domingo de Pascua de ese año (AAAA-MM-DD) */
+export function diaDePlaya(f, h, pascua) {
+  const md = f.slice(5), faltan = (Date.parse(`${pascua}T12:00:00Z`) - Date.parse(`${f}T12:00:00Z`)) / 864e5;
+  return ((md >= '08-01' && md <= '08-04') || (faltan >= 4 && faltan <= 6)) && h >= (!new Date(`${f}T12:00:00Z`).getUTCDay() ? 10 : sePinta(f, 10) ? 12 : 8) && h < 17;
+}
 /** (583) Flores y Palmas, como en Panchimalco: el primer domingo de mayo, con la procesión a las tres (valle3d/fuente/palmas.js). Va antes que la visita o el partido de ese domingo. */
 const palmas = (f, h, tiempo) => h >= 15 && h < 17.75 && /-05-0[1-7]$/.test(f) && new Date(`${f}T12:00:00Z`).getUTCDay() === 0 && !(tiempo in LLUEVE);
 /** (582) El concurso de piscuchas, cuatro tardes al año mientras sopla: los dos últimos domingos de octubre y, en noviembre, el segundo y el cuarto sábado (valle3d/fuente/concurso.js). */
@@ -69,15 +76,17 @@ export const sinLuz = (es, h) => (!es || h < 20.5 || h >= 22 ? '' : h < 21.5 ? '
 export const laLuz = (C, f, h, otra = false) => (otra ? '' : f.slice(5) === '09-07' && h >= 17.5 && h < 22 ? 'papel' : sinLuz(C.apagon(f), h));
 /** Lo que se cuenta en la plaza: el turno de la app o, si no es de fiesta, el pastel de quien cumple hoy (de 15:00 a 21:00) o el momento de la fecha.
  * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js` @param {boolean} [plena] la noche más llena del mes
- * @param {string} [oscuras] lo de `sinLuz` @param {number} [carta] desde qué hora desentierran el cofre, si hoy se abre una carta (`cofre`) */
-export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '', plena = false, oscuras = '', carta = 0) => seVisten(turno, h) || (palmas(f, h, tiempo) && 'palmas') || (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : turno === 'tp-charcos' && h >= BARQUITOS ? 'barquitos' : MANDA.test(turno ?? '') ? turno : carta && h >= carta && h < 21 ? 'capsula' : cumple && h >= 15 && h < 21 ? 'cumple' : patio(f, h) || fechaEspecial(f, h) || (concurso(turno, f, h, tiempo) && 'concurso') || turnoDeObra(f, h) || turnoDelCirco(f, h) || (turno === 'fresca' && oscuras ? oscuras : fogata(turno, f) ? 'fogata' : hayCuento(turno, f, h, plena) ? 'cuentos' : voceador(turno, f, h) ? 'voceador' : pizarra(turno, f, h) ? 'pizarra' : chubasco(turno, h, tiempo) ? 'chubasco' : serenata(turno, h, plena) ? 'luna' : canicula(turno, f, h, tiempo) ? 'canicula' : turno));
+ * @param {string} [oscuras] lo de `sinLuz` @param {number} [carta] desde qué hora desentierran el cofre, si hoy se abre una carta (`cofre`) @param {string} [pascua] el Domingo de Pascua de ese año, por si toca playa */
+export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '', plena = false, oscuras = '', carta = 0, pascua = '') => seVisten(turno, h) || (palmas(f, h, tiempo) && 'palmas') || (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : turno === 'tp-charcos' && h >= BARQUITOS ? 'barquitos' : MANDA.test(turno ?? '') ? turno : carta && h >= carta && h < 21 ? 'capsula' : cumple && h >= 15 && h < 21 ? 'cumple' : patio(f, h) || fechaEspecial(f, h) || (pascua && diaDePlaya(f, h, pascua) && !(tiempo in LLUEVE) && 'playa') || (concurso(turno, f, h, tiempo) && 'concurso') || turnoDeObra(f, h) || turnoDelCirco(f, h) || (turno === 'fresca' && oscuras ? oscuras : fogata(turno, f) ? 'fogata' : hayCuento(turno, f, h, plena) ? 'cuentos' : voceador(turno, f, h) ? 'voceador' : pizarra(turno, f, h) ? 'pizarra' : chubasco(turno, h, tiempo) ? 'chubasco' : serenata(turno, h, plena) ? 'luna' : canicula(turno, f, h, tiempo) ? 'canicula' : turno));
 
+/** El Domingo de Pascua del año de ese día. @param {any} C `window.libroCielo` @param {string} f */
+const pascuaDe = (C, f) => C.pascua(Number(f.slice(0, 4)));
 /** Si a esa hora los vecinos andan en lo de cualquier tarde: ahí cabe la cosecha del huerto (541). @param {any} C `window.libroCielo` @returns {(f: string, h: number) => boolean} */
-export const tardeLibre = (C) => (f, h) => momentoDelDia(C.turno(f, h), f, h) === 'vuelta';
+export const tardeLibre = (C) => (f, h) => momentoDelDia(C.turno(f, h), f, h, false, '', false, '', 0, pascuaDe(C, f)) === 'vuelta';
 /** Lo mismo que `momentoDelDia`, con lo que necesita mirar otros días. Es lo que usan el valle y el viaje por el año. @param {any} C @param {string} f @param {number} h
  * @param {{ turno?: string, cumple?: boolean, tiempo?: string, carta?: number }} [hoy] si ya se saben, los de ahora */
 export function momentoEn(C, f, h, { turno = C.turno(f, h), cumple = false, tiempo = C.tiempo(f, h).estado, carta = 0 } = {}) {
-  const m = momentoDelDia(turno, f, h, cumple, tiempo, C.plenilunio(f), sinLuz(C.apagon(f) && !cumple && !carta, h), carta);
+  const m = momentoDelDia(turno, f, h, cumple, tiempo, C.plenilunio(f), sinLuz(C.apagon(f) && !cumple && !carta, h), carta, pascuaDe(C, f));
   return (m === 'vuelta' && turnoDelHuerto(f, h, tardeLibre(C))) || m;
 }
 

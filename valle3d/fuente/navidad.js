@@ -331,7 +331,7 @@ export function navidad(pinos) {
   // Los regalos de los osos de la cumbre: de las 23:40 del 24 y todo el 25.
   const mr = new Modelo();
   regalo(mr, o.x - 3.1, o.y, o.z + 2.5, 1.15, 0.95, 1.0, ROJO, ORO, 0.25);
-  regalo(mr, o.x + 1.9, o.y, o.z + 2.6, 1.0, 1.1, 0.95, '#2f9a62', '#fff1dc', -0.3);
+  regalo(mr, o.x + 0.36, o.y, o.z + 3.35, 0.9, 0.95, 0.85, '#2f9a62', '#fff1dc', -0.4); // le queda entre los pies al guía cuando se sientan en rueda (en-rueda.js)
   const regalos = new T.Mesh(mr.geometria(), mate()), fuerza = { value: 0 }, ancho = { value: new T.Vector2(-165, 130) }, co = cohetes(fuerza, ancho), CONOS = [[-49.6, PISO, 110.6], [-41.2, PISO, 111.6], [-32.4, PISO, 111.6]], mv = new Modelo();
   CONOS.forEach(([x, yy, z], i) => mv.torno([[0, 0], [0.24, 0], [0.24, 0.05], [0.07, 0.52], [0, 0.52]], (_x, py) => (Math.floor(py * 12) % 2 ? '#fff1dc' : ['#d9382f', '#2f8f5b', '#3f7fd0'][i]), { x, y: yy, z, n: 14 }));
   const conos = new T.Mesh(mv.geometria(), mate()), chispas = volcancitos(fuerza, CONOS.map(([x, yy, z]) => [x, yy + 0.52, z]));
