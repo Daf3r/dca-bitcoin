@@ -2,7 +2,7 @@
 const { cuerpo, I, H, CUERDAS, CAIDAS, ARROYO, SUELTAS, RACIMOS, MASTIL, PROA, BAUPRES, MOLINO, CASA } = SUYO, NAVE = I[2], EJE = [MOLINO[0], MOLINO[2] + MOLINO[3], MOLINO[1] + 2.15], POPA = { x: -2.1, y: 40.3, z: -9.2 };
 const CREMA = ['#f3e3c3', '#e6d0a6', '#fbf0d8'], SOGA = '#e9c98b', SOGAS = '#c99a55', CORAL = '#e2735a', TURQ = '#3fa9a5', SOL = '#f7c65b', LILA = '#a88be0', ROBLE = '#7a4a32';
 const llega = (y) => alturasDe(y);
-U.uCalla ??= { value: 0 }; U.uGala ??= { value: 0 }; U.uPaseo ??= { value: 0 }; // las fiestas (cielo-a-fiestas.js): día callado, a toda gala y el bote de paseo
+U.uCalla ??= { value: 0 }; U.uGala ??= { value: 0 }; U.uPaseo ??= { value: 0 }; U.uLona ??= { value: 0 }; // las fiestas (cielo-a-fiestas.js): día callado, a toda gala y el bote de paseo; y lo tendidas que están las lonas de la lluvia
 /** Cada franja de vela lleva su seña, un azul que no se nota: así una fiesta le cambia la tela sin rehacerla. */
 const senas = (l) => l.map((c, i) => `#${(parseInt(c.slice(1), 16) + i + 1).toString(16).padStart(6, '0')}`);
 /** Un árbol de copa en nube: tronco y tres bolas. */
@@ -70,23 +70,42 @@ function telas() {
   const tiraDe = (a, b, cae, n, tonos, s = 0.8) => junto((m) => { for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = mezcla(a[0], b[0], t), y = mezcla(a[1], b[1], t) - cae * 4 * t * (1 - t), z = mezcla(a[2], b[2], t), f = new T.Shape([new T.Vector2(-0.42 * s, 0), new T.Vector2(0.42 * s, 0), new T.Vector2(0, -1.15 * s)]); m.pon(new T.ShapeGeometry(f), tonos[i % tonos.length], { x, y, z, rz: Math.atan2(b[1] - a[1], Math.hypot(b[0] - a[0], b[2] - a[2])) * Math.sign(b[0] - a[0] || 1) * 0.6 }); } }, (x, y) => [0, 0.1, x, 0.3]);
   tiraDe([mx - 11, my + 14.9, mz + 1.1], [MOLINO[0] + 0.4, EJE[1] + 3.3, MOLINO[1]], 0.7, 9, [SOL, TURQ, '#f59a86', LILA], 0.9);
   // La ropa tendida, en la popa y en la proa.
-  for (const [a, b] of TENDEDEROS) junto((m) => { ['#ffffff', '#f59a86', '#bfe3e8', SOL, '#ffffff', LILA].forEach((c, i) => { const t = (i + 0.7) / 6.4, w = [0.8, 0.5, 0.9, 0.55, 0.7, 0.5][i], h = [1.1, 0.9, 1.2, 0.8, 1, 0.95][i]; m.pon(new T.PlaneGeometry(w, h, 2, 3).translate(0, -h / 2, 0), c, { x: mezcla(a[0], b[0], t), y: mezcla(a[1], b[1], t) - 0.3 * 4 * t * (1 - t) - 0.04, z: mezcla(a[2], b[2], t), ry: -Math.atan2(b[2] - a[2], b[0] - a[0]) }); }); }, (x) => [0, 0.14, x * 2, 0.3]);
+  for (const [a, b] of TENDEDEROS) junto((m) => { ['#ffffff', '#f59a86', '#bfe3e8', SOL, '#ffffff', LILA].forEach((c, i) => { const t = (i + 0.7) / 6.4, w = [0.8, 0.5, 0.9, 0.55, 0.7, 0.5][i], h = [1.1, 0.9, 1.2, 0.8, 1, 0.95][i]; m.pon(new T.PlaneGeometry(w, h, 2, 3).translate(0, -h / 2, 0), c, { x: mezcla(a[0], b[0], t), y: mezcla(a[1], b[1], t) - 0.3 * 4 * t * (1 - t) - 0.04, z: mezcla(a[2], b[2], t), ry: -Math.atan2(b[2] - a[2], b[0] - a[0]) }); }); }, (x, y) => { const t = (x - a[0]) / (b[0] - a[0]); return [-1, mezcla(a[1], b[1], t) - 0.3 * 4 * t * (1 - t) - y, x * 2, 0.3]; });
   // Las aspas del molino: cuatro velas de tela sobre su palo.
   { const r = MOLINO[4]; junto((m) => { for (let i = 0; i < 4; i++) m.en({ x: EJE[0], y: EJE[1], z: EJE[2], rz: 0.42 + (i * Math.PI) / 2 }, () => { m.caja(0.14, r, 0.12, ROBLE, { y: r / 2 }).caja(1.16, r * 0.74, 0.06, [CORAL, '#fff1da', TURQ, LILA][i], { x: 0.6, y: r * 0.6 }); for (const h of [0.25, 0.5, 0.75, 0.95]) m.caja(1.2, 0.08, 0.1, ROBLE, { x: 0.6, y: h * r, z: 0.02 }); }); }, () => [1, 0, 0, 0]); }
   // Las cometas, siempre más bajas que la bandera.
   for (const [p, q, c, d, f] of COMETAS) junto((m) => { const A = new T.Shape([[0, 1.5], [0.95, 0.3], [0, -1.5], [-0.95, 0.3]].map(([a, b]) => new T.Vector2(a, b))); m.en({ x: q[0], y: q[1], z: q[2], rz: 0.32, rx: -0.25, s: 1.15 }, () => { m.pon(new T.ShapeGeometry(A), c).caja(1.9, 0.07, 0.05, ROBLE, { y: 0.3, z: 0.03 }).caja(0.07, 3, 0.05, ROBLE, { z: 0.03 }); for (let i = 0; i < 4; i++) m.caja(0.42, 0.2, 0.03, i % 2 ? c : d, { x: 0.1 + i * 0.36, y: -1.95 - i * 0.42, rz: -0.6 + i * 0.4 }); });
       m.tubo(Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [mezcla(p[0], q[0], t), mezcla(p[1], q[1], t) - 4 * t * (1 - t) * 1.3, mezcla(p[2], q[2], t)]; }), 0.035, '#f3e3c3', { n: 4, tramos: 16, tapas: false }); }, (x, y) => [2, tope((y - p[1]) / (q[1] - p[1])), f, y]);
+  // Las lonas de la lluvia: una sobre cada quien. De seco no están; con la primera lluvia suben los palos y se corre la tela.
+  for (const [x, y, z, w, d, h, cae, c] of LONITAS()) { junto((m) => lonita(m, x, y, z, w, d, h, cae, c), (_x, a, b) => [3, a - y - h, b - z + d / 2, 0]); junto((m) => palosDeLona(m, x, y, z, w, d, h, cae), (_x, a) => [4, a - y + 0.5, 0, 0]); }
   const [hx, hy] = EJE, o = mallaCon({ P: [], N: [], I: [] }, () => [0, 0, 0, 0], mate({ side: T.DoubleSide }, {
-    cabezaV: 'attribute vec4 dato; varying float vTela, vPie; uniform float uReloj, uCalla;', cabeza: 'varying float vTela, vPie; uniform float uGala, uCalla, uReloj;',
-    vertice: `vTela = 1.; vPie = dato.x < .5 ? clamp(dato.w, 0., 1.) : .2; if (dato.x < .5) { float w = sin(uReloj*1.7 + dato.z + position.x*.55 + position.y*.4)*.6 + sin(uReloj*2.9 + dato.z*2. + position.y*.9)*.4; transformed += normal*w*dato.y*(1. - .7*uCalla); }
+    cabezaV: 'attribute vec4 dato; varying float vTela, vPie; uniform float uReloj, uCalla, uLona;', cabeza: 'varying float vTela, vPie; uniform float uGala, uCalla, uReloj;',
+    vertice: `vTela = 1.; vPie = dato.x < .5 ? clamp(dato.w, 0., 1.) : .2; if (dato.x < -.5) { float g = smoothstep(0., .5, uLona); transformed += normal*sin(uReloj*1.7 + dato.z + position.x*.55)*.14*(1. - g)*(1. - .7*uCalla); transformed.y += dato.y*g; }
+      else if (dato.x < .5) { float w = sin(uReloj*1.7 + dato.z + position.x*.55 + position.y*.4)*.6 + sin(uReloj*2.9 + dato.z*2. + position.y*.9)*.4; transformed += normal*w*dato.y*(1. - .7*uCalla); }
       else if (dato.x < 1.5) { float g = -uReloj*.42*(1. - uCalla); vec2 e = position.xy - vec2(${hx.toFixed(2)}, ${hy.toFixed(2)}); transformed.xy = vec2(${hx.toFixed(2)}, ${hy.toFixed(2)}) + vec2(e.x*cos(g) - e.y*sin(g), e.x*sin(g) + e.y*cos(g)); }
-      else { transformed.x += dato.y*(sin(uReloj*.7 + dato.z)*1.1 + sin(uReloj*1.9 + dato.z)*.25); transformed.y += dato.y*sin(uReloj*.9 + dato.z*1.7)*.6; transformed.y -= uCalla*300.; }`,
+      else if (dato.x > 2.5) ${DE_LLUVIA}
+      else { transformed.x += dato.y*(sin(uReloj*.7 + dato.z)*1.1 + sin(uReloj*1.9 + dato.z)*.25); transformed.y += dato.y*sin(uReloj*.9 + dato.z*1.7)*.6; transformed.y -= uCalla*300.; transformed = mix(transformed, dato.z < 1. ? vec3(${COMETAS[0][0].map((q) => q.toFixed(2)).join(', ')}) : vec3(${COMETAS[1][0].map((q) => q.toFixed(2)).join(', ')}), smoothstep(0., .7, uLona)); }`,
     // La luz pasa por la tela.
     brillo: 'if (vTela > .5) outgoingLight = mix(outgoingLight, diffuseColor.rgb*mix(1.02, .30, uNoche), .62); outgoingLight += diffuseColor.rgb*vec3(1., .66, .36)*uFaroles*uNoche*mix(mix(.20, .62 + .08*sin(uReloj*.8), uGala), 1.15, vPie*vPie)*(1. - .35*uCalla);',
-  }), partes); o.castShadow = true; ANCLAS.telas = o; return o;
+  }), partes); o.castShadow = true;
+  // Las lonas de la lluvia no hacen sombra: guardadas no se ven, y tendidas agrisaban las caras.
+  o.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); o.customDepthMaterial.onBeforeCompile = (s) => { s.vertexShader = 'attribute vec4 dato;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nif (dato.x > 2.5) transformed.y -= 300.;'); };
+  ANCLAS.telas = o; return o;
 }
 /** De dónde se cuelgan las fiestas. */
-export const ANCLAS = { tramosDe, enTramo, largoDe, telas: null, EJE, POPA, get frente() { return frente; }, get sobreNave() { return sobreNave; }, get CASERIO() { return CASERIO; } };
+export const ANCLAS = { tramosDe, enTramo, largoDe, telas: null, chorros: null, EJE, POPA, get frente() { return frente; }, get sobreNave() { return sobreNave; }, get CASERIO() { return CASERIO; } };
+/** Con lluvia: primero suben los palos y después se corre la lona, desde su verga de atrás. */
+export const DE_LLUVIA = '{ float r = dato.x < 3.5 ? smoothstep(.42, 1., uLona) : smoothstep(0., .46, uLona); transformed.y -= dato.y*(1. - r); transformed.z -= dato.z*(1. - r); if (dato.x < 3.5) transformed.y += .05*r*sin(uReloj*2.1 + position.x*1.4 + position.z); transformed.y -= step(r, .002)*300.; }';
+/** Una lona de franjas que baja hacia quien mira, con su orilla en ondas. (x, y, z), el piso debajo; `h`, la verga de atrás; `cae`, cuánto más baja va la de delante. */
+export function lonita(m, x, y, z, w, d, h, cae, c, b = '#fff1da') {
+  const n = Math.max(5, Math.round(w / 0.62) | 1), F = 4, pos = [], col = [], k = new T.Color(), en = (i, f, a) => { const u = f / F; return [x - w / 2 + (i * w) / n, y + h - cae * u - 0.22 * Math.sin(Math.PI * u) + a, z - d / 2 + d * u]; };
+  for (let i = 0; i < n; i++) { for (const a of [0.03, -0.03]) for (let f = 0; f < F; f++) { k.set(i % 2 ? b : c); if (a < 0) k.multiplyScalar(0.66); const A = en(i, f, a), B = en(i, f + 1, a), C = en(i + 1, f + 1, a), D = en(i + 1, f, a); for (const q of a > 0 ? [A, B, C, A, C, D] : [A, C, B, A, D, C]) { pos.push(...q); col.push(k.r, k.g, k.b); } }
+    const [p, q, r] = en(i + 0.5, F, 0); m.pon(new T.CircleGeometry(w / n / 2, 8, Math.PI, Math.PI), i % 2 ? b : c, { x: p, y: q, z: r + 0.04, sy: 1.15 }); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); m.pon(g, new Float32Array(col));
+}
+export function palosDeLona(m, x, y, z, w, d, h, cae) { for (const s of [-1, 1]) for (const l of [-1, 1]) { const H = h - (l > 0 ? cae : 0); m.cil(0.1, 0.08, H + 0.3, ROBLE, { x: x + s * (w / 2 - 0.12), y: y + H / 2 - 0.05, z: z + (l * d) / 2, n: 6 }).esfera(0.13, '#ffce5a', { x: x + s * (w / 2 - 0.12), y: y + H + 0.14, z: z + (l * d) / 2, n: 6 }); } for (const l of [-1, 1]) m.cil(0.075, 0.075, w + 0.3, ROBLE, { x, y: y + h - (l > 0 ? cae : 0) + 0.02, z: z + (l * d) / 2, rz: Math.PI / 2, n: 6 }); }
+/** Dónde se tienden: [x, piso, z, ancho, fondo, alto de atrás, cuánto cae, color]. */
+const LONITAS = () => { const o = rellanos.osos, a = (x, z) => sobreNave(x, z) - 0.1; return [[1.3, 40.32, -9, 4.2, 3.2, 5.2, 0.85, CORAL], [-14.1, 22.95, 15.6, 3.9, 3, 5, 0.75, TURQ], [12.4, 26.5, 13.2, 4.2, 3.2, 5.2, 0.9, SOL], [49.4, a(49.4, 0), 0, 4.2, 3.2, 5.2, 0.9, CORAL], [54, a(54, -4), -4, 3.4, 2.6, 4.4, 0.9, TURQ], [o.x, o.y, o.z, 10.5, 5, 8.3, 1.4, SOL]]; };
 const TENDEDEROS = [[[41.8, 43.6, 2.4], [47.2, 43, 1.8]]], COMETAS = [[[54.4, 42.6, -4.2], [57.4, 56.4, -9], '#f59a86', SOL, 0.4], [[-14.6, 27.3, 14.2], [-11.2, 34, 9.4], TURQ, '#fff1da', 2.1]];
 /** Una casita de aquí arriba: redonda de esquinas, techo de barco volcado y chimenea chata. */
 function casita(m, v, x, y, z, ry, s, pared, techo, puerta = '#2f8f97') {
@@ -151,6 +170,7 @@ function propio(m, v, ha, b) {
   { const p = camino[tramosDe('amarra')[0][0]].p; for (const s of [-2, 2]) noray(m, [p.x + 1.4, p.z + s * 0.9, p.y - 0.8], 0.85); }
   // La guirnalda de la borda: focos pequeños que de noche dibujan la nave de popa a proa. Deja libres la subida y la cascada.
   { let antes = null; for (let x = 3.4; x < 58; x += 1.9) { const y = NAVE.cubierta(x) - 0.9, z = frente(x, y); if (z == null || Math.abs(x - 40.8) < 1.7 || Math.abs(x - 29.6) < 3.6) { antes = null; continue; } const p = [x, y - 0.1, z + 0.34]; v.esfera(0.19, '#fff1da', { x, y: y - 0.34, z: z + 0.36, n: 6 }); if (antes) m.tubo([antes, [(antes[0] + p[0]) / 2, (antes[1] + p[1]) / 2 - 0.22, (antes[2] + p[2]) / 2 + 0.1], p], 0.05, SOGA, { n: 4, tramos: 2, tapas: false }); antes = p; } }
+  for (const [x, y, z] of IMBORNALES()) m.cil(0.3, 0.24, 1.3, '#e8b64a', { x, y: y + 0.12, z: z + 0.35, rx: Math.PI / 2 - 0.12, n: 8 }).cil(0.36, 0.36, 0.14, '#ffdf8e', { x, y: y + 0.05, z: z + 0.95, rx: Math.PI / 2 - 0.12, n: 8 });
   // Los ojos de buey: en el casco también vive gente.
   for (const [x, y, r] of [[17.6, 33.4, 0.72], [22.4, 33, 0.72], [36.4, 33.2, 0.72], [44.6, 33.6, 0.72], [49.4, 34.4, 0.62], [28, 29.4, 0.6], [34, 28.6, 0.6]]) { const z = frente(x, y); if (z == null) continue; const e = 1.2, nx = cuerpo(x + e, y, z) - cuerpo(x - e, y, z), ny = cuerpo(x, y + e, z) - cuerpo(x, y - e, z), nz = cuerpo(x, y, z + e) - cuerpo(x, y, z - e), en = { x, y, z: z + 0.12, ry: Math.atan2(nx, nz), rx: 0 }, cae = Math.atan2(-ny, Math.hypot(nx, nz)); m.en(en, () => m.en({ rx: cae }, () => m.pon(new T.TorusGeometry(r, 0.2, 6, 14), ['#e8b64a', '#ffdf8e']).cil(r * 1.1, r * 1.1, 0.5, '#2b4a63', { z: -0.2, rx: Math.PI / 2, n: 12 }))); v.en(en, () => v.en({ rx: cae }, () => v.cil(r * 0.88, r * 0.88, 0.06, '#4c7f8a', { z: 0.08, rx: Math.PI / 2, n: 12 }))); ha.push([x, y, z + 1, 2.4]); }
   mastil(m, v, ha); molino(m, v); balcon(m, v, ha); canal(m); casaNudo(m, v, CASA[0], CASA[2], CASA[1]);
@@ -184,9 +204,15 @@ function agüita(G, m) {
   for (const [, [x, z, y]] of CAIDAS) { const az = semilla(37); for (let i = 0; i < 16; i++) { const g = (i / 16) * ARO, r = 2.5 + az() * 0.9, s = 0.34 + az() * 0.42, e = new T.IcosahedronGeometry(1, 1).scale(s * 1.4, s * 0.62, s).translate(x + Math.cos(g) * r, y + 0.04, z + Math.sin(g) * r * 0.62); L.push(deAgua([...e.attributes.position.array], [...e.attributes.uv.array], Array(e.attributes.position.count).fill(2), Array.from({ length: e.attributes.position.count }, (_, k) => k))); } }
   L.push(regato());
   G.add(new T.Mesh(juntas(L), m));
+  // Cuando llueve, el casco escupe por sus imbornales y la cascada crece. El agua baja desde arriba conforme arrecia y se corta igual.
+  const c = Object.assign(m.clone(), { uniforms: m.uniforms }); c.fragmentShader = `uniform float uLluvia; ${c.fragmentShader.replace('void main(){', 'void main(){ if (vT > 1.5 ? uLluvia < .64 : vS.y > smoothstep(.42, .66, uLluvia)*34.) discard;')}`;
+  const [q0, q1] = CAIDAS[0]; ANCLAS.chorros = new T.Mesh(juntas([...IMBORNALES().map(([x, y, z]) => cortina([x, y - 0.05, z + 0.9], [x + 0.25, altura(x, z + 2.3) + 0.1, z + 2.3], 0.1, 0.24, 0.3, { hebras: false })), cortina([q0[0], q0[2] - 0.1, q0[1] + 0.12], [q1[0], q1[2], q1[1] + 0.3], 0.75, 3.3, 1, { hebras: false, espuma: false })]), c);
+  ANCLAS.chorros.layers.set(1); ANCLAS.chorros.visible = false; G.add(ANCLAS.chorros);
 }
 /** La altura de la cubierta de verdad en (x, z): se baja hasta tocarla. */
 const suelaDe = (x, z) => { let y = sobreNave(x, z) + 3; for (let i = 0; i < 200 && cuerpo(x, y, z) > 0.02; i++) y -= Math.max(0.03, cuerpo(x, y, z) * 0.6); return y; };
+/** Los imbornales: por donde el casco echa el agua de la cubierta. Ninguno cae en el camino ni encima de nadie. */
+const IMBORNALES = () => [8.4, 33.6, 48.4, 53.6].map((x) => { const y = NAVE.cubierta(x) - 2.2; return [x, y, frente(x, y)]; }).filter((q) => q[2] != null);
 /** El arroyo de la cubierta, de la poza a la canal. Cada punto: [x, y, z, medio ancho]. */
 const PASO = () => { const c = new T.CatmullRomCurve3(ARROYO.map(([x, z]) => new T.Vector3(x, 0, z))), n = 22, L = []; let y = 99; for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n); y = Math.min(y - 0.02, suelaDe(p.x, p.z) + 0.16); L.push([p.x, y, p.z, mezcla(0.62, 0.46, i / n)]); } const u = L.at(-1), a = CAIDAS[0][0]; for (const t of [0.5, 1]) L.push([mezcla(u[0], a[0], t), mezcla(u[1], a[2], t), mezcla(u[2], a[1], t), 0.46]); return L; };
 function regato() { const P = [], uv = [], tipo = [], X = [], l = PASO(); let s = 0; l.forEach(([x, y, z, w], i) => { const q = l[Math.min(l.length - 1, i + 1)], p = l[Math.max(0, i - 1)], dx = q[0] - p[0], dz = q[2] - p[2], d = Math.hypot(dx, dz) || 1; if (i) s += Math.hypot(x - l[i - 1][0], y - l[i - 1][1], z - l[i - 1][2]); for (const k of [-1, 0, 1]) { P.push(x - (dz / d) * w * k, y, z + (dx / d) * w * k); uv.push(k, s); tipo.push(0.35); } if (i) { const b = i * 3; for (const j of [0, 1]) X.push(b + j - 3, b + j, b + j - 2, b + j - 2, b + j, b + j + 1); } }); const [x, y, z] = l[0]; return juntas([deAgua(P, uv, tipo, X), remanso(x, y + 0.02, z, 1.5, 1.05, 18)]); }

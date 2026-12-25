@@ -638,7 +638,7 @@ Los otros once escondites no se mueven. **Caminando** (`puerto-gato-tira.webp`):
 
 **Para el lote que lo construya**: el paseo en globo necesita **su propia canasta por dentro**. Hoy, quien se sube ve la cabina del teleférico (`en-cabina.js` y `ultimo-viaje.js`).
 
-**Lo que falta**: las casas de los vecinos que llegan con las etapas, la lluvia y las paradas de la orilla.
+**Lo que falta**: las casas de los vecinos que llegan con las etapas y las paradas de la orilla.
 
 **Sin comprobar**: la fluidez con tarjeta gráfica, un iPhone y la tele.
 
@@ -678,6 +678,36 @@ Las otras cinco, a 1920: de 220 a 246; en el teléfono, de 191 a 224. Baja 123 K
 **Para el lote que lo construya**: abajo, el regalo desaparece de la canasta sin que nadie lo tome. Desde la portada y el teléfono lo tapan los techos; en la maqueta se vería. Falta un vecino que lo reciba.
 
 **Sin comprobar**: la fluidez con tarjeta gráfica, un iPhone y la tele.
+
+### La lluvia en las islas
+En la app solo llueve de tarde, así que no hay versión de noche. Las piezas viven en `cielo-a-piezas.js` (lonas, imbornales, cometas y ropa) y en `cielo-a-puerto.js` (la lona del andén y las velas a secar). Tomas: `tomas/islas-lluvia.json`. Fotos: `pagina/img/islas-lluvia*.webp`.
+
+**La idea**: en el barco se preparan para el agua como en cualquier barco. Todo lo que cambia se ve también en el teléfono, menos el andén del puerto.
+
+| Dónde | Qué pasa |
+|---|---|
+| **Las islas** | Bajan las cometas y se recoge la ropa. Sobre cada vecino, y sobre los tres amigos, suben cuatro palos y se corre una **lona de franjas**. En seco no queda nada, ni su sombra: del mapa aprobado solo cambian los cuatro caños de latón |
+| **El casco** | Con lluvia de verdad, no con llovizna, **escupe el agua por cuatro imbornales** de latón, y la cascada crece. Los hilos caen en la laguna y en el prado, lejos del camino y de la gente |
+| **El puerto** | El barco se queda amarrado, con sus dos fanales encendidos, y se tiende la lona de su andén. Las velas puestas a secar se enrollan |
+| **La plaza** | Los paraguas de siempre. Las gotas cuelgan del borde de los techos nuevos, medido: la panadería, la casa amarilla, la librería, el puesto de frutas, el campanario y todo el ruedo del kiosco |
+
+**Cuánto dura**: las lonas tardan cinco segundos en tenderse y otros cinco en guardarse; primero los palos, después la tela. Se vio en ocho cuadros (`islas-lluvia-tira.webp`). Con llovizna (0.4), solo las lonas; con lluvia (0.7) y aguacero (1), también el agua del casco.
+
+**El peso** en una tarde de lluvia (llamadas y miles de triángulos):
+
+| | Hoy | Islas |
+|---|---|---|
+| A 1920 | 245 · 3558 | 241 · 3548 |
+| Teléfono | 217 · 3105 | 212 · 3098 |
+| Teléfono acostado | 251 · 3673 | 247 · 3622 |
+
+Baja 124 KB más que hoy, 2 por la lluvia. Dentro de la app se miró a 1920 y a 390 (`islas-lluvia-app*.webp`): «Tú» lleva su impermeable amarillo y las tarjetas quedan libres.
+
+**Lo que se corrigió al mirarlo**: la lona del andén chocaba con el timón del barco; las de la popa y la primera isla quedaban pegadas a sus banderas; la de los tres amigos estaba un metro alta; los hilos de agua eran columnas blancas, y son la mitad de anchos; y las lonas, aun guardadas, hacían sombra y agrisaban las caras de los tres amigos.
+
+**Un detalle de la app de hoy**, visto al medir los aleros: la quinta hilera de gotas (`detalles.js: ALEROS`, `[-20.4, -14.6, 3.2, 98.8]`) cuelga del aire, a la derecha de la librería. El alero de verdad está en z = 93.2 a 94.
+
+**Sin comprobar**: el rato entero dentro de la app, del primer goteo al arcoíris; la fluidez con tarjeta gráfica, un iPhone y la tele.
 
 ### La A, tercera vuelta: seis correcciones
 La forma quedó cerrada. Fotos: `pagina/img/i-a3*.webp`. Lo que cuenta la segunda vuelta sigue valiendo, salvo esto:

@@ -168,7 +168,7 @@ const manto = (m, fondo, franja) => enBarco(m, 10, () => { const p = [], q = [],
 function canasta(m) { const marca = (f, k) => { const de = m.partes.length; f(); for (let i = de; i < m.partes.length; i++) m.partes[i].userData.k = k; }; enBarco(m, 15, () => { marca(() => { m.torno([[0, -0.9], [0.52, -0.9], [0.66, -0.3], [0.58, -0.3], [0.46, -0.8], [0, -0.8]], (_a, b) => (Math.floor(b * 9) % 2 ? '#c98a5a' : '#e0b07a'), { x: 1.9, y: 1.9, z: 2.9, n: 12 }); for (const l of [-1, 1]) m.tubo([[1.9 + l * 0.6, 1.6, 2.9], [1.9, 2.3, 2.9]], 0.035, '#e9c98b', { n: 4, tramos: 1 }); }, [0, 0, 1]); marca(() => regalo(m, 1.9, 1.12, 2.9, 0.78, 0.82, 0.74, ROJOV, OROV, 0.3), [0, 1, 1]); const p = [], g = new T.CylinderGeometry(0.035, 0.035, 0.5, 4, 1); m.pon(g, '#e9c98b', { x: 1.9, y: 2.53, z: 2.9 }); for (let i = 0; i < g.attributes.position.count; i++) p.push(0, 0, g.attributes.position.getY(i) < 0 ? 1 : 0); m.partes.at(-1).userData.ks = p; }); }
 
 export function fiestasDeLasIslas() {
-  const G = new T.Group(); let puesta = null, conBarco = null, pasea = false;
+  const G = new T.Group(); let puesta = null, conBarco = null, pasea = false, antes = -9;
   const tela = mate({ side: T.DoubleSide }, {
     cabezaV: 'attribute float hueso; attribute vec3 ks; varying float vH, vEn; uniform float uReloj, uCalla, uPaseo;',
     // hueso: las decenas dicen con quién se mueve (10, el barco del puerto; 20, el bote); lo demás, qué es (hasta 1.5, tela; 3, con luz; 4, rehilete; 5, la canasta; 6, las velas que se encienden por turno).
@@ -199,6 +199,8 @@ export function fiestasDeLasIslas() {
       const M = tablaDe(de); tine(ANCLAS.telas, M); tine(LONAS.puerto, M); if (q.de) G.add(arma(q.de, q)); if (q.meta) G.add(arma('meta', q));
     },
     mueve(reloj) {
+      // La lluvia: las lonas tardan cinco segundos en tenderse, y otros tantos en guardarse. El agua del casco sale cuando pasa de llovizna.
+      const dt = reloj - antes, falta = Math.min(1, U.uLluvia.value / 0.3) - U.uLona.value; antes = reloj; U.uLona.value += dt > 0 && dt < 1 ? Math.max(-dt / 5, Math.min(dt / 5, falta)) : falta; ANCLAS.chorros.visible = U.uLluvia.value > 0.42;
       // El paseo del bote: sube, se queda arriba mirando y baja.
       const t = reloj % 44, s = (a, b) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * (3 - 2 * k); }; U.uPaseo.value = pasea ? 4 * (s(3, 13) - s(25, 36)) : 0;
       if (!conBarco) return; const c = 1 - 0.75 * U.uCalla.value; conBarco.position.y = BARCO.y + Math.sin(reloj * 0.62) * 0.34 * c; conBarco.rotation.z = 0.014 * Math.sin(reloj * 0.47 + 1) * c;
