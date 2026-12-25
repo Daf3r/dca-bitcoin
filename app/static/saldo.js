@@ -524,7 +524,9 @@ function abrirLibro(plantilla) {
       Promise.all([import(valle.href), adelantarDetalles(), relevo]).then(([modulo, detalles, conEstilos]) => {
         if (!detalles || !conEstilos) return;
         const dibujar = () => modulo.adelantarValle(portada.yo, portada.compras, detalles);
-        if (globalThis.requestIdleCallback) requestIdleCallback(dibujar, { timeout: 280 });
+        // El rato libre dice cuándo empezar; el dibujo va en su propio turno. Dentro del callback, cada `scheduler.yield()` quedaría con prioridad
+        // de fondo y, con el valle en 3D sin dejar ratos libres, la montaña no terminaba nunca de dibujarse.
+        if (globalThis.requestIdleCallback) requestIdleCallback(() => setTimeout(dibujar), { timeout: 280 });
         else dibujar();
       }).catch(error => console.warn('Apertura sin anticipo del paisaje.', error.name));
       // Dejar avanzar los interiores en paralelo sin quitar la prioridad a la calle.

@@ -56,6 +56,7 @@ try {
     assert.equal(await p.evaluate(() => document.getElementById('dh-peli').nextElementSibling.id), 'dh-lugar', 'su tarjeta va junto a la de la película');
     await p.click('#dh-lugar-ver');
     await espera(p, () => document.querySelector('#d-antes[data-lista]:not([data-llega])') && document.querySelector('#d-antes').style.getPropertyValue('--x') === '50%');
+    await espera(p, () => document.querySelector('#d-antes').getAnimations({ subtree: true }).every((a) => a.transitionProperty !== 'transform')); // la raya ya llegó
     const x0 = await mira(p);
     assert.deepEqual([x0.izq, x0.der], ['El primer día, 17 dic 2025 23,293 sats', 'Hoy, 12 dic 2026 1,211,769 sats'], 'cada lado dice su fecha y su saldo');
     assert.deepEqual([x0.fotos, x0.valles, x0.primero, x0.raya, x0.corte, x0.quieta], [[[1000, 600], [1000, 600]], 1, false, 50, 50, 0], 'dos fotos del tamaño de la ventana, un solo valle y la raya a la mitad');

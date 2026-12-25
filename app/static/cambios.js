@@ -12,20 +12,47 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
-    id: '2026-12-wb-graficos-en-el-lago',
+    id: '2026-12-wb-los-farolitos-del-lago',
     items: [
-      'En Gráficos, cada compra es un farolito en el lago: más alto si hoy vale más que ese día. Toca uno para ver cuál es.',
+      'En Gráficos, cada compra es un farolito en el lago: más alto si hoy vale más. Toca uno y míralo.',
       'El reloj del precio da la vuelta a las últimas 24 horas. Pasa el dedo y lee cada hora.',
       'La luna del halving se llena poco a poco y tarda unos cuatro años.',
     ],
   },
   {
-    id: '2026-12-w-la-orilla',
+    id: '2026-12-wb-la-orilla',
     items: [
       'Las paradas están al otro lado del lago. Toca el letrero del prado y pasea por ellas con las flechas.',
       'Al anotar, la cámara cruza a la orilla y ves cuánto caminas hacia la que sigue. Se puede saltar.',
       'Cada letrero dice lo que falta. Si lo tocas, enseña el otro lado: los dólares y el tiempo.',
       'Toca a «Tú» en la orilla para abrir «Equipo». «Simular aportes» está en Gráficos y las postales, en Historia.',
+    ],
+  },
+  {
+    id: '2026-12-wa-las-fiestas-que-faltaban',
+    items: [
+      'En septiembre hay noche de farolitos, como en Ahuachapán, y desfile con trajes típicos.',
+      'En octubre y noviembre, concurso de piscuchas. En mayo, las palmas de Panchimalco.',
+      'Los martes hay cuento en la plaza, cada vez uno distinto, y se puede leer.',
+      'El cine cuenta el libro: el sendero se enciende desde la primera compra.',
+    ],
+  },
+  {
+    id: '2026-12-vza-tu-casa-y-la-familia',
+    items: [
+      'Toca la puerta de la cabaña y entra: cada meta deja un recuerdo en el estante.',
+      'En «Tu cuenta» escoges tu osito, su ropa y su casa. En tu cumpleaños sopla las velas.',
+      'Cada quien puede sellar una carta. El día que toca, la desentierran bajo la ceiba.',
+      'Los oseznos crecen y pintan el mural de la escuela. Los domingos hay pizarra.',
+    ],
+  },
+  {
+    id: '2026-12-vz-pasa-algo-en-el-pueblo',
+    items: [
+      'En el pueblo pasan cosas nuevas: una obra que dura un mes, el huerto de la abuela y el circo.',
+      'Algunos jueves el tren trae visitas: se bajan en la estación, saludan y venden sombreros.',
+      'El sábado, en el mercado, se regatea. Y al escampar, los oseznos sueltan barquitos de papel.',
+      'Todo lo que se mueve en el valle va más parejo.',
     ],
   },
   {

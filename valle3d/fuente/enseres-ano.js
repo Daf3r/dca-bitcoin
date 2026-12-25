@@ -439,7 +439,7 @@ export function velitas(donde) {
     v.torno([[0, 0], [0.055, 0.05], [0.06, 0.1], [0.03, 0.2], [0, 0.28]], '#ffe7a8', { x, y: h + 0.05, z, n: 8 });
     l.push([x, h + 0.2, z + 0.05, 1.3]);
   });
-  const G = arma(m, v);
+  const G = arma(m, v, undefined, true, true);
   G.add(halos(l, '#ffb04a', 0.6));
   return enCapa(G);
 }
@@ -458,7 +458,7 @@ export function flores(donde) {
   return enCapa(arma(m));
 }
 /** Papelillos de colores que caen sobre la plaza. `fuerza`, de 0 a 1. */
-export function papelillos(fuerza, tonos = [NARANJA, ORO, CREMA, TEAL, '#e8573c', '#ffd98a'], petalo = false) {
+export function papelillos(fuerza, tonos = [NARANJA, ORO, CREMA, TEAL, '#e8573c', '#ffd98a'], petalo = false, [x0, x1, z0, z1] = [-59, -15, 96, 116]) {
   const n = 340, az = semilla(8), g = new T.InstancedBufferGeometry(), k = [], c = [], C = tonos.map((x) => new T.Color(x));
   g.setAttribute('position', new T.BufferAttribute(new Float32Array([-0.5, -0.28, 0, 0.5, -0.28, 0, 0.5, 0.28, 0, -0.5, 0.28, 0]), 3));
   g.setIndex([0, 1, 2, 0, 2, 3]);
@@ -471,7 +471,7 @@ export function papelillos(fuerza, tonos = [NARANJA, ORO, CREMA, TEAL, '#e8573c'
     vertexShader: `attribute vec4 k; attribute vec3 c; uniform float uTiempo, uFuerza; varying vec3 vC; varying float vS; varying vec2 vQ;
       mat3 gira(vec3 a){ vec3 s = sin(a), q = cos(a); return mat3(q.y*q.z, q.y*s.z, -s.y, s.x*s.y*q.z - q.x*s.z, s.x*s.y*s.z + q.x*q.z, s.x*q.y, q.x*s.y*q.z + s.x*s.z, q.x*s.y*s.z - s.x*q.z, q.x*q.y); }
       void main(){ float u = fract(uTiempo*(.11 + .06*k.x) + k.y), t = uTiempo*(2.4 + k.z*2.4) + k.x*40.;
-        vec3 p = vec3(mix(-59., -15., k.z) + sin(t*.5)*.9, mix(13., .5, u), mix(96., 116., k.x) + cos(t*.4)*.6); mat3 R = gira(vec3(t, t*.6, t*.8));
+        vec3 p = vec3(mix(${x0.toFixed(1)}, ${x1.toFixed(1)}, k.z) + sin(t*.5)*.9, mix(13., .5, u), mix(${z0.toFixed(1)}, ${z1.toFixed(1)}, k.x) + cos(t*.4)*.6); mat3 R = gira(vec3(t, t*.6, t*.8));
         vC = c; vQ = position.xy/vec2(.5, .28); vS = .7 + .3*abs((R*vec3(0., 0., 1.)).y); gl_Position = projectionMatrix*viewMatrix*vec4(p + R*(position*.30*step(k.w, uFuerza)*smoothstep(0., .08, u)*smoothstep(1., .96, u)), 1.); }`,
     fragmentShader: `varying vec3 vC; varying float vS; varying vec2 vQ; uniform float uNoche; void main(){ ${petalo ? 'if (length(vec2(vQ.x, vQ.y*(1.35 - .5*vQ.x))) > 1.) discard;' : ''} gl_FragColor = vec4(vC*vS*mix(1.08, .72, uNoche), 1.); ${FIN} }`,
   }));
@@ -496,22 +496,23 @@ export function voladores(n = 7) {
   G.userData.sube = (i, x, y, z, k) => { const g = G.children[i]; g.visible = k > 0.01; g.position.set(x, y, z); g.scale.setScalar(1.35 * k + 0.001); };
   return enCapa(G);
 }
+export const ALTO_AGUA = { value: 540 }; // media altura del lienzo, en puntos: la pone montar.js por `momentos.alto` (antes no le llegaba y las gotas salían del doble)
 /** Agua que salta de un charco. `salta(i, x, z, hace)`: hace cuánto cayó ahí un osito. */
-export function chapoteo(n = 2, cuantas = 40) {
-  const az = semilla(19), N = n * cuantas, k = new Float32Array(N * 4), en = Array.from({ length: n }, () => new T.Vector4(0, -99, 0, 9)), alto = { value: 900 };
+export function chapoteo(n = 2, cuantas = 70) {
+  const az = semilla(19), N = n * cuantas, k = new Float32Array(N * 4), en = Array.from({ length: n }, () => new T.Vector4(0, -99, 0, 9));
   for (let i = 0; i < N; i++) k.set([Math.floor(i / cuantas), az(), az(), az()], i * 4);
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 3), 3));
   g.setAttribute('k', new T.BufferAttribute(k, 4));
   const p = new T.Points(g, new T.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { ...U, uEn: { value: en }, uAlto: alto },
-    vertexShader: `attribute vec4 k; uniform vec4 uEn[${n}]; uniform float uAlto; varying float vA; void main(){ vec4 o = uEn[int(k.x)]; float t = o.w/.62, a = k.y*6.2832, v = .55 + k.z*.75;
-      vec3 q = o.xyz + vec3(cos(a)*(.55 + v*t*1.7), .05 + t*(1. - t)*(1.3 + k.w*k.w*3.8), sin(a)*(.35 + v*t*1.1)); vA = step(t, 1.)*smoothstep(1., .7, t); vec4 e = viewMatrix*vec4(q, 1.); gl_Position = projectionMatrix*e; gl_PointSize = clamp(uAlto*projectionMatrix[1][1]*(.07 + .10*k.z)/-e.z, 1.5, 40.)*vA; }`,
-    fragmentShader: `varying float vA; void main(){ vec2 q = gl_PointCoord*2. - 1.; float r = length(q); gl_FragColor = vec4(mix(vec3(.72,.90,.98), vec3(1.), smoothstep(.1, -.5, q.y + q.x*.3)), smoothstep(1., .75, r)*.92*vA); ${FIN} }`,
+    transparent: true, depthWrite: false, uniforms: { ...U, uEn: { value: en }, uAlto: ALTO_AGUA },
+    vertexShader: `attribute vec4 k; uniform vec4 uEn[${n}]; uniform float uAlto; varying float vA; void main(){ vec4 o = uEn[int(k.x)]; float t = o.w/.62, a = k.y*6.2832, v = .45 + k.w*.85;
+      vec3 q = o.xyz + vec3(cos(a)*(.55 + v*t*1.7), .05 + t*(1. - t)*(1.3 + k.w*k.w*3.8), sin(a)*(.35 + v*t*1.1)); vA = step(t, 1.)*smoothstep(1., .7, t); vec4 e = viewMatrix*vec4(q, 1.); gl_Position = projectionMatrix*e; gl_PointSize = clamp(uAlto*projectionMatrix[1][1]*(.055 + .085*k.z*k.z)/-e.z, 1.5, 40.)*vA; }`,
+    fragmentShader: `varying float vA; void main(){ vec2 q = gl_PointCoord*2. - 1.; float r = length(q); gl_FragColor = vec4(mix(vec3(.30,.66,.86), vec3(.93,.98,1.), smoothstep(.35, -.55, q.y + q.x*.4)), smoothstep(1., .8, r)*.9*vA); ${FIN} }`,
   }));
   p.frustumCulled = false;
   p.renderOrder = 22;
-  p.userData = { alto, salta(i, x, z, hace) { en[i].set(x, PISO + 0.05, z, hace); } };
+  p.userData = { salta(i, x, z, hace) { en[i].set(x, PISO + 0.05, z, hace); } };
   return enCapa(p);
 }
 
@@ -657,24 +658,6 @@ export function cafe() {
   return enCapa(arma(m));
 }
 const max2 = Math.max;
-/** El cine del pueblo: la sábana entre dos varas, el proyector y su haz. */
-export function cine() {
-  const m = new Modelo(), G = new T.Group(), W = 6.4, H = 3.7, dib = new T.Mesh(new T.PlaneGeometry(W, H), new T.ShaderMaterial({
-    uniforms: { ...U }, vertexShader: 'varying vec2 vQ; void main(){ vQ = uv; vec3 p = position; p.z += .05*sin(uv.x*9.)*uv.y; gl_Position = projectionMatrix*modelViewMatrix*vec4(p, 1.); }',
-    // Una película de sombras: el sol sube detrás de una montaña y un pajarito cruza.
-    fragmentShader: `varying vec2 vQ; uniform float uTiempo; float cerro(float x, float c, float w, float h){ return h*max(0., 1. - abs(x - c)/w); }
-      void main(){ vec2 p = vQ*vec2(${(W / H).toFixed(3)}, 1.); float t = fract(uTiempo/16.); vec2 s = vec2(.55 + t*.5, .15 + .72*sin(t*3.1416));
-        vec3 c = mix(vec3(1.,.93,.74), vec3(.98,.70,.42), smoothstep(.9, .1, p.y)); c = mix(c, vec3(1.,.99,.90), smoothstep(.13, .12, distance(p, s))); c += vec3(.25,.18,.06)*smoothstep(.5, .1, distance(p, s));
-        float m1 = max(cerro(p.x, 1.05, .75, .62), cerro(p.x, .45, .5, .36)), m2 = .14 + .05*sin(p.x*5. + 1.); c = mix(c, vec3(.42,.27,.22), smoothstep(.006, -.006, p.y - m1)); c = mix(c, vec3(1.,.96,.88), smoothstep(.006, -.006, p.y - m1)*step(.50, p.y)*step(abs(p.x - 1.05), .3)); c = mix(c, vec3(.22,.14,.13), smoothstep(.006, -.006, p.y - m2));
-        for (int i = 0; i < 3; i++) { float f = float(i); vec2 b = vec2(mod(uTiempo*.11 + f*.13, 2.) - .15, .74 + .05*sin(uTiempo*.8 + f*2.) - f*.05), q = p - b; float ala = abs(q.x)*(.7 + .5*sin(uTiempo*6. + f*2.)); c = mix(c, vec3(.2,.13,.12), smoothstep(.009, .004, abs(q.y - ala))*step(abs(q.x), .05)); }
-        c *= .93 + .07*sin(uTiempo*23.)*sin(uTiempo*7.); c *= smoothstep(0., .03, min(min(vQ.x, 1. - vQ.x), min(vQ.y, 1. - vQ.y)))*.2 + .8; gl_FragColor = vec4(c*1.12, 1.); ${FIN} }`,
-  }));
-  dib.position.set(0, 1.5 + H / 2, 0);
-  for (const k of [-1, 1]) m.cil(0.09, 0.08, 5.6, '#8a5230', { x: (W / 2 + 0.2) * k, y: 2.8, n: 10 }).tubo([[(W / 2 + 0.2) * k, 5.2, 0], [(W / 2 + 0.05) * k, 5.2, 0]], 0.03, CREMA, { n: 4, tramos: 1 });
-  m.bloque(W + 0.4, 0.09, 0.09, '#8a5230', { y: 5.32, r: 0.03 }).bloque(W + 0.16, H + 0.16, 0.05, '#fffaf0', { y: 1.5 + H / 2, z: -0.06, r: 0.02 });
-  G.add(arma(m), dib, halos([[0, 3.4, 0.8, 8]], '#ffc88a', 0.3));
-  return enCapa(G);
-}
 /** El carrito de las paletas, con su sombrilla y su campanita. */
 export function carrito() {
   const m = new Modelo();

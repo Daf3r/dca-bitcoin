@@ -437,6 +437,7 @@ async function comprobarEspera(p) {
     await ruta.fulfill({response});
   };
   await p.route('**/api/capsulas',demorar);
+  await p.route('**/api/capsulas/*/sellar',demorar); // (573) Deshacer la vuelve a sellar en el servidor, sin mandar el texto
   try {
     await p.click('#cap-nueva');
     await p.fill('#cap-texto','El primer farol');
@@ -466,6 +467,7 @@ async function comprobarEspera(p) {
   } finally {
     liberar();
     await p.unroute('**/api/capsulas',demorar);
+    await p.unroute('**/api/capsulas/*/sellar',demorar);
   }
   // Si falla el servidor, un error anterior tampoco pertenece al nombre
   // que se está corrigiendo. La edición vigente sí debe avisar y permitir reintentos.

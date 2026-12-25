@@ -5,7 +5,7 @@ Cómo se llega a la orilla, qué se puede tocar allí y cómo se vuelve. Se abre
 ## Qué se ve
 - **La cámara cruza el lago** en unos dos segundos. Arriba quedan el saldo y lo que falta; detrás, la montaña; en el sendero, «Tú», con la brasa hasta los pies.
 - **El letrero de madera** dice el lugar, los sats y cuánto falta. Al tocarlo se acerca la cámara y se voltea: BTC, dólares al precio de hoy y el tiempo a tu ritmo.
-  A su lado, el buzón rojo con la carta de esa meta (solo el dueño del libro puede escribirla).
+  A su lado, el buzón rojo con la carta de esa meta, que escribe cada quien.
 - **Las flechas** van al lugar anterior y al siguiente, también a los que faltan por hacer. En un lugar ya pasado, el letrero dice el día en que se llegó.
 - **«Tú»** abre el equipo. **La bandera de la cumbre** abre las cumbres.
 

@@ -78,7 +78,7 @@ function escribe(habla = false) {
     boton.setAttribute('aria-disabled', String(!v));
     boton.setAttribute('aria-label', v ? `${dice}: ${v.con === 'tu' ? (libro ? 'donde vamos' : 'donde vas') : v.lugar.nombre}` : `${dice}: no hay más lugares`);
   }
-  buzon.hidden = !(cara && d.buzon && !p.hecho);
+  buzon.hidden = !(cara && !p.hecho);
   buzon.setAttribute('aria-label', `${conCarta(p.m) ? 'Escribir otra carta' : 'Escribir una carta'} para cuando ${libro ? 'el libro llegue' : 'llegues'} a ${p.nombre}`);
   tu.setAttribute('aria-label', libro ? 'El guía: ver el equipo' : 'Tú: ver el equipo');
   tu.title = 'Equipo';
@@ -208,9 +208,10 @@ export function abrirOrilla(desde = null, { m, compra: nueva = null } = {}) {
   if (ventana.open) { ir(puntos.find((p) => p.lugar.m === m)?.con); return false; } // (522) desde el equipo se pide ver otro lugar
   valle = orilla3d.valle();
   if (!leer()) return false;
-  if (nueva && document.querySelector('dialog[open]')) return false; // mientras salía el recibo se abrió otra cosa
+  if (nueva && (document.querySelector('dialog[open]') || !$('hoja').hidden)) return false; // mientras salía el recibo se abrió otra cosa
   compra = nueva;
   origen = desde;
+  if (!nueva) valle?.ponOrilla(d); // antes de leer el letrero: el valle dice junto a qué lugar está «Tú»
   con = puntos.find((p) => p.lugar.m === m)?.con ?? 'tu';
   cara = false;
   dicho = '';
@@ -236,7 +237,6 @@ export function abrirOrilla(desde = null, { m, compra: nueva = null } = {}) {
     valle.ve('orilla');
     nueva.anda.then(() => llego(nueva));
   } else if (valle) {
-    valle.ponOrilla(d);
     valle.miraA(con, 0);
     valle.ve('orilla');
   }
@@ -253,7 +253,7 @@ ventana.addEventListener('close', () => {
   fijarLlegada();
   tarjeta.hidden = true;
   casa.padre?.insertBefore(aviso, casa.antes);
-  if (suya) { suya.llego(); suya.aviso(); suya.volvio(visto); }
+  if (suya) { suya.llego(); if (!suya.paso.length) suya.aviso(); suya.volvio(visto); }
   valle = null;
   delete raiz.dataset.enOrilla;
   ventana.removeAttribute('data-llego');
@@ -261,6 +261,8 @@ ventana.addEventListener('close', () => {
   if (subido) scrollTo({ top: subido, behavior: 'instant' });
   if (origen?.isConnected) origen.focus({ preventScroll: true });
 });
+// Desde «Tus metas», «Simular aportes» lleva a Gráficos: aquí se sale sin volver a donde se estaba.
+document.addEventListener('libro:puerta', () => { if (ventana.open) { origen = null; subido = 0; ventana.close(); } });
 letrero.addEventListener('click', () => voltea(!cara));
 antes.addEventListener('click', () => paso(-1));
 despues.addEventListener('click', () => paso(1));

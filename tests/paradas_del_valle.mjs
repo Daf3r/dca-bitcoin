@@ -219,6 +219,7 @@ async function sendero(p,lector) {
   await p.waitForFunction(()=>document.activeElement===document.querySelector('#t-paradas button:last-child'));
   // El ritmo y cómo se calcula, junto a la parada que se mide con él.
   await p.locator('#t-ritmo').press('Enter');
+  await p.waitForFunction(()=>document.querySelector('#t-media').innerText);
   assert.match(await p.innerText('#t-media'),/76,923 sats netos por semana · 9 de 9 semanas/);
   assert.match(await p.innerText('#t-calculo'),/182 días/);
   await revisar(p,'#tramo');
@@ -271,7 +272,8 @@ const metas=async p=>{await p.locator('#t-ruta').press('Enter');await p.waitForS
 const puerta=async p=>{
   await irA(p,'graficos');
   await p.locator('#pu-aportes').press('Enter');
-  await p.waitForFunction(()=>document.querySelector('#ap-llegada').textContent);
+  // El texto de la vez anterior sigue ahí: lo que dice que ya abrió es el destino, que se vacía al cerrar.
+  await p.waitForFunction(()=>document.querySelector('#ap-destino').value);
 };
 const cerrarPuerta=async p=>{
   await p.locator('#pu-aportes').press('Enter');
@@ -291,7 +293,7 @@ async function lejos(p,lector) {
   await p.selectOption('#ru-destino','5000000');
   assert.match(await p.innerText('#ru-llegada'),/Unos 7 meses/);
   assert.match(await p.innerText('#ru-rango'),/Etapa futura/);
-  assert.equal(await p.isVisible('#ru-carta'),!lector);
+  assert.ok(await p.isVisible('#ru-carta')); // (573) cada quien escribe la suya
   if(!lector){
     await p.click('#ru-carta');
     assert.equal(await p.inputValue('#cap-etapa'),'5000000');
@@ -361,7 +363,7 @@ async function visitar(p) {
   await cerrarPuerta(p);
   assert.equal(await botones.count(),0);
   await p.locator('#pu-aportes').press('Enter');
-  await p.waitForFunction(()=>document.querySelector('#ap-llegada').textContent);
+  await p.waitForFunction(()=>document.querySelector('#ap-destino').value);
   assert.equal(await destino.inputValue(),'3150000','Al volver se ofrece la parada más próxima');
   await cerrarPuerta(p);
   await mostrar(p,{compras:libro});

@@ -1,5 +1,6 @@
 // Quién vive dónde y qué hace. Todo sale del tiempo: no hay estado que guardar ni que se desordene.
 import * as T from 'three';
+import { LLEVA, talla } from '../../app/static/escuela-3d.js';
 import { brillo, halos } from './camino.js';
 import { juego } from './detalles.js';
 import { TOMA } from './gestos.js';
@@ -10,7 +11,7 @@ import { PISO } from './pueblo.js';
 import { rellanos } from './terreno.js';
 import { Modelo, paso, tope } from './util.js';
 
-const NOMBRE = { farolero: 'El farolero', guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', maria: 'La osezna, de María', jose: 'El osezno, de José', cartero: 'El cartero', dama: 'La del aniversario', galan: 'El del aniversario' };
+const NOMBRE = { farolero: 'El farolero', forastera: 'La maestra de visita', sombrerero: 'El sombrerero', guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', maria: 'La osezna, de María', jose: 'El osezno, de José', cartero: 'El cartero', dama: 'La del aniversario', galan: 'El del aniversario' };
 const vuelta = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 const RUTA_CARTERO = vuelta([[-22.2, 104.6], [-28, 104.4], [-34, 104.1], [-38.6, 105.4], [-38.4, 108.2], [-34, 108.2], [-28.4, 106.6], [-24.4, 105.4]]);
 const RUTA_FUENTE = vuelta(Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * 6.2832; return [-45.7 + Math.cos(a) * 4.7, 104.2 + Math.sin(a) * 4.1]; }));
@@ -33,7 +34,7 @@ export function sombras(n) {
 export function vida() {
   const G = new T.Group(), todos = [], o = rellanos.osos;
   /** Cuántos caben a la vez: los de siempre y los invitados (María y José en la posada, y los novios). */
-  const CABEN = 18;
+  const CABEN = 22;
   const pon = (quien, x, y, z, op, hace) => {
     const s = oso(quien, { fase: todos.length * 1.37 + 0.4, ...op });
     s.obj.position.set(x, y, z);
@@ -43,6 +44,7 @@ export function vida() {
     s.toque = -9;
     s.mirado = -9;
     s.casa = { p: s.obj.position.clone(), ry: s.obj.rotation.y, hace };
+    s.crecio = 1;
     G.add(s.obj);
     todos.push(s);
     return s;
@@ -72,10 +74,10 @@ export function vida() {
   const quieto = saludo(13, 4), sube = { anda: 0, zanco: 0 };
   const yo = pon('tu', 0, 0, 0, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, (t) => (sube.anda > 0.01 ? sube : quieto(t)));
   // El pueblo.
-  const A = 3.55, N = 2.55;
+  const A = 3.55, N = talla('2026-12-24');
   pon('panadera', -33.4, PISO, 97.6, { alto: A, ry: 0.06 }, brinco(15, 6));
   pon('abuela', -38.6, PISO, 98.6, { alto: A * 0.9, ry: -0.1 }, saludo(19, 9));
-  pon('globero', -26.4, PISO, 101.2, { alto: A, ry: -0.1 }, saludo(16, 2));
+  pon('globero', -25.9, PISO, 101.2, { alto: A, ry: -0.1 }, saludo(16, 2));
   pon('maestra', -21.7, PISO, 100.2, { alto: A * 0.96, ry: -0.28 }, () => ({}));
   // Cada canción dura un minuto; antes de la siguiente, afina.
   pon('musico', -52.4, PISO, 101.2, { alto: A, ry: 0.3 }, (t) => { const u = (t + 40) % 66, k = paso(0, 0.7, u) * (1 - paso(5.4, 6.1, u)); return { toca: k > 0.02 ? 0 : 1, afina: k, mece: (1 - k) * Math.sin(t * 2.6) }; });
@@ -95,7 +97,7 @@ export function vida() {
       s.obj.rotation.y = r * (1 - parado) + -0.12 * parado;
       // Se voltea dando pasitos, no como en una peana.
       const pasitos = 4 * parado * (1 - parado) * Math.min(1, Math.abs(r + 0.12) / 1.4), andando = Math.max(u < anda ? Math.min(1, f * 14, (1 - f) * 14) : 0, 0.45 * pasitos), sal = paso(0.4, 0.8, w) * (1 - paso(pausa - 1.1, pausa - 0.6, w));
-      return { anda: andando, zanco: dist / zancada + (r * parado * 0.5) / Math.PI, ...(brinca ? { brinca: w > 0.6 && w < pausa - 0.95 ? ((w - 0.6) % 0.62) / 0.62 : 0 } : sacude && k % 2 ? alSacudir(w) : { saluda: sal, brazo: -1 }) };
+      return { anda: andando, zanco: dist / (zancada * s.crecio) + (r * parado * 0.5) / Math.PI, ...(brinca ? { brinca: w > 0.6 && w < pausa - 0.95 ? ((w - 0.6) % 0.62) / 0.62 : 0 } : sacude && k % 2 ? alSacudir(w) : { saluda: sal, brazo: -1 }) };
     };
     // Por dónde va, sin moverlo: para el perro que lo sigue (mascotas.js).
     hace.vuelta = ciclo * paradas;
@@ -121,8 +123,8 @@ export function vida() {
   for (let i = 0; i < CABEN; i++) S.setMatrixAt(i, NADA);
   G.add(S);
 
-  // Las doce: miran al cielo y levantan los brazos por turnos. Quien lleva algo en la mano levanta la otra, o solo brinca.
-  const BRAZOS = { guia: 0, camisita: 0, chiquitin: 0, tu: -1, abuela: -1, globero: -1, cartero: -1, pescador: -1, osezna: 0, osezno: -1 };
+  // Las doce: miran al cielo y levantan los brazos por turnos. Quien lleva algo en la mano levanta la otra, o solo brinca; en la cumbre, los dos de los lados, el de afuera: el otro le tapaba la cara al guía.
+  const BRAZOS = { guia: 0, camisita: -1, chiquitin: 1, tu: -1, abuela: -1, globero: -1, cartero: -1, pescador: -1, osezna: 0, osezno: -1 };
   let doce = false;
   const enFiesta = (t, s, i, h) => {
     const u = (t * 0.31 + i * 0.37) % 1, arriba = paso(0.08, 0.2, u) * (1 - paso(0.66, 0.8, u)), q = (t * 1.55 + i * 0.29) % 1;
@@ -132,7 +134,22 @@ export function vida() {
     if (!h.anda && !h.toca && !['guia', 'camisita', 'chiquitin', 'tu', 'pescador'].includes(s.quien)) h.brinca = u > 0.2 && u < 0.66 ? q : 0;
   };
   const centro = new T.Vector3();
-  let abrigo = null, puesto = 'tren';
+  /** Nadie se voltea de un tirón: si de un cuadro a otro el giro cambia de golpe (una esquina cerrada, otro papel), lo que falte se reparte (gestos.js: `enlaza`). */
+  const vuelta = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+  function voltea(s, t) {
+    const y = s.obj.rotation.y, g = s.giro ??= { t: -99, va: y, v: 0, sale: y, vs: 0, d: 0, ini: -99, dura: 1 }, dt = t - g.t;
+    if (dt > 0 && dt < 0.2 && s.alla) {
+      const paso1 = vuelta(y - g.va);
+      if (Math.abs(paso1 - g.v * dt) > 0.13 + 9 * dt * dt) { g.d = vuelta(g.sale + g.vs * dt - y); g.ini = t; g.dura = 0.3 + 0.12 * Math.abs(g.d); g.v = 0; } else g.v = paso1 / dt;
+    } else { g.ini = -99; g.v = 0; g.sale = y; }
+    g.t = t;
+    g.va = y;
+    const sale = y + g.d * (1 - paso(0, 1, (t - g.ini) / g.dura));
+    g.vs = dt > 0 && dt < 0.2 ? vuelta(sale - g.sale) / dt : 0;
+    g.sale = s.obj.rotation.y = sale;
+    s.alla = true;
+  }
+  let abrigo = null, puesto = 'tren', deHoy = '2026-12-24';
   return {
     festeja(si) { doce = si; },
     /** La ropa de Navidad: gorro para dos y bufanda para casi todos. */
@@ -143,10 +160,15 @@ export function vida() {
       abrigo.forEach((p) => { p.visible = true; });
     },
     grupo: G, todos,
+    /** (570) Los oseznos, de la talla que tienen ese día; María y José, también. */
+    crecen(f) {
+      deHoy = f;
+      for (const s of todos) if (LLEVA[s.quien]) { s.alto = talla(f) * LLEVA[s.quien]; s.crecio = s.alto / (N * LLEVA[s.quien]); s.obj.scale.setScalar(s.alto / 100); }
+    },
     /** Por dónde va el cartero en su paseo, y cada cuánto da la vuelta. */
     cartero: { cartero: reparto.casa.hace.donde, vuelta: reparto.casa.hace.vuelta },
     /** Un invitado: solo está en su momento (momentos.js). El que ya vino es el mismo. */
-    suma: (quien, op) => { const ya = todos.find((s) => s.quien === quien); if (ya) return ya; const s = pon(quien, 0, -99, 0, op, () => ({})); s.casa = null; s.obj.visible = false; return s; },
+    suma: (quien, op) => { const ya = todos.find((s) => s.quien === quien); if (ya) return ya; const s = pon(quien, 0, -99, 0, LLEVA[quien] ? { ...op, alto: talla(deHoy) * LLEVA[quien] } : op, () => ({})); s.casa = null; s.obj.visible = false; return s; },
     faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],
     /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o subiendo de lado. */
     ponTu({ p, s, t: d }, anda = 0) {
@@ -162,8 +184,9 @@ export function vida() {
     cabeza: (s, alza = 0.72) => centro.copy(s.obj.position).setY(s.obj.position.y + s.alto * alza),
     anima(t, mira, quieto, ojo) {
       todos.forEach((s, i) => {
-        if (!s.obj.visible) { S.setMatrixAt(i, NADA); return; }
+        if (!s.obj.visible) { S.setMatrixAt(i, NADA); s.alla = false; return; }
         const h = s.hace(t, s), w = t - s.toque;
+        voltea(s, t);
         // Si alguien lo toca, deja lo que hace y saluda.
         if (w >= 0 && w < 2.6 && !quieto) {
           const k = paso(0, 0.3, w) * (1 - paso(2.1, 2.6, w));

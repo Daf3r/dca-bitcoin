@@ -339,6 +339,17 @@ console.log('OK · un recuerdo por lugar, independiente de las etapas histórica
     const x=metros(v,r.paradas[0].m-1), sig=v.find(p=>p.m===r.paradas[0].m);
     assert.ok(x<sig.x&&sig.x-x<18.01);
   }
+  // Una venta que baja de una etapa recién cruzada: la etapa vuelve a ser la que sigue, una sola vez y sin fecha.
+  const hasta=mas.findIndex((_,i)=>i>2&&plan(mas.slice(0,i+1)).pasadas.at(-1)?.m===4e6)+1, saldo=mas.slice(0,hasta).reduce((s,c)=>s+c.sats,0);
+  const vende=sats=>[...mas.slice(0,hasta),{...compra(120,sats,{tipo:'venta'}),fecha:mas[hasta-1].fecha}];
+  assert.ok(hasta>2&&saldo>=4e6);
+  const baja=plan(vende(saldo-3999500)), vb=paseo(baja);
+  assert.deepEqual(vb.filter(p=>p.m>=4e6).map(p=>[p.m,p.fecha]),[[4e6,undefined]]);
+  assert.ok(baja.pasadas.some(p=>p.m===4e6),'La llegada se conserva en Historia');
+  // Si baja de una parada corriente, se queda junto a ella.
+  const ultima=vb.filter(p=>p.fecha).at(-1), menos=ultima.m-9000, vm=paseo(plan(vende(saldo-menos)));
+  assert.equal(metros(vm,menos,true),vm.filter(p=>p.fecha).at(-1).x);
+  assert.ok(metros(vm,menos)<metros(vm,menos,true));
   const fin=plan(mas), v=paseo(fin);
   assert.equal(v[0].id,'faro');
   assert.equal(v[0].turno,0);

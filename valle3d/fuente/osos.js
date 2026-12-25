@@ -1,9 +1,13 @@
 // Los ositos. Cada uno es una sola pieza con huesos: se modela en las medidas del dibujo de la app (100 de alto, los pies en 0)
 // y se lleva a escala al ponerlo en su sitio. Todos son blancos; lo que cambia es la ropa.
 import * as T from 'three';
+import { ROPAS } from '../../app/static/ositos-familia.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mate, NIEBLA, U } from './materiales.js';
 import { AGARRE, gestos } from './gestos.js';
+import { vistenForasteros } from './ropa-forasteros.js';
+import { vistenCuento } from './ropa-cuento.js';
+import { vistenPatria } from './ropa-patria.js';
 import { mezcla, Modelo, paso, tabla, tope } from './util.js';
 
 const PELO = '#fffaf2', HOCICO = '#fff1e3', NARIZ = '#2a1512', RUBOR = '#f7a68e', OREJA = '#ee9f88', CEJA = '#b98a66', ALMOHADA = '#f0a58c', BLANCO = '#ffffff';
@@ -165,32 +169,39 @@ function brazo(m, l, o = {}) {
     Y = (o.dedos ? v3(o.dedos) : F.clone().sub(c)).normalize();
     Z.addScaledVector(Y, -Z.dot(Y)).normalize();
   }
-  const cur = new T.CatmullRomCurve3([h, c, F]), en = (u) => cur.getPointAt(u).toArray(), n0 = m.partes.length;
+  const cur = new T.CatmullRomCurve3([h, c, F]), en = (u) => cur.getPointAt(u).toArray(), n0 = m.partes.length, anillos = new Map(); // de cuántos vértices es cada vuelta de un tubo
   m.hueso = l < 0 ? BRAZO_I : BRAZO_D;
   const t0 = o.manga ? largo - 0.12 : 0, piel = (u) => (7.5 - 1.9 * u) * gr;
   m.tubo([en(t0), en(mezcla(t0, 1, 0.33)), en(mezcla(t0, 1, 0.66)), en(1)], (u) => piel(mezcla(t0, 1, u)) - (o.manga ? 0.4 : 0), PELO, { n: 12, tramos: o.manga ? 5 : 12 });
+  anillos.set(m.partes.at(-1), 13);
   // Una manga corta va entera con el brazo: si siguiera al codo, se arrugaría al doblarlo.
   const n1 = m.partes.length;
   if (o.manga) {
     const ray = o.rayas, K = ray ? 22 : 16, N = 14, boca = (u) => (u > 0.999 ? -2.2 : u > 1 - 1.5 / K ? 0.9 : 1.1); // la boca de la manga se cierra sobre el pelo
-    m.tubo([h.toArray(), en(largo * 0.33), en(largo * 0.66), en(largo)], (u) => (piel(u * largo) + boca(u)) * gr, ray ? (_x, _y, _z, i) => ray[Math.floor((Math.floor(i / (N + 1)) / (K + 1)) * ray.length * (o.vueltas ?? 3)) % ray.length] : o.manga, { n: N, tramos: K, tapas: false }).esfera((piel(0) + 1.1) * gr, ray ? ray[0] : o.manga, { x: h.x, y: h.y, z: h.z, n: 14 });
+    m.tubo([h.toArray(), en(largo * 0.33), en(largo * 0.66), en(largo)], (u) => (piel(u * largo) + boca(u)) * gr, ray ? (_x, _y, _z, i) => ray[Math.floor((Math.floor(i / (N + 1)) / (K + 1)) * ray.length * (o.vueltas ?? 3)) % ray.length] : o.manga, { n: N, tramos: K, tapas: false });
+    anillos.set(m.partes.at(-1), N + 1);
+    m.esfera((piel(0) + 1.1) * gr, ray ? ray[0] : o.manga, { x: h.x, y: h.y, z: h.z, n: 14 });
     if (o.puno) {
       const a = en(largo - 0.13), b = en(Math.min(1, largo + 0.04)), R = piel(largo - 0.05) + 2.3;
       m.tubo([a, en(largo - 0.045), b], (u) => R - 3.6 * Math.abs(u * 2 - 1) ** 7, o.puno, { n: 16, tramos: 8, tapas: false });
+      anillos.set(m.partes.at(-1), 17);
     }
   }
   const corta = o.manga && largo < 0.5 ? m.partes.slice(n1) : [];
-  // Reparto entre brazo y antebrazo, según a qué altura del brazo queda cada vértice.
-  const inv = m.m.clone().invert(), q = new T.Vector3(), mues = Array.from({ length: 33 }, (_, i) => cur.getPointAt(i / 32)), te = h.distanceTo(c) / (h.distanceTo(c) + c.distanceTo(F)), B = m.hueso;
+  // Reparto entre brazo y antebrazo, según a qué altura del brazo queda. Va anillo por anillo: vértice por vértice, lo de adentro del codo
+  // cae más cerca del hombro que de su muñeca, y al levantar la patita la manga se estiraba en un pico. (546)
+  const inv = m.m.clone().invert(), q = new T.Vector3(), eje = new T.Vector3(), mues = Array.from({ length: 65 }, (_, i) => cur.getPointAt(i / 64)), te = h.distanceTo(c) / (h.distanceTo(c) + c.distanceTo(F)), B = m.hueso;
   for (const g of m.partes.slice(n0)) {
     if (corta.includes(g)) continue;
-    const w = g.attributes.hueso, pos = g.attributes.position;
-    for (let i = 0; i < w.count; i++) {
-      q.fromBufferAttribute(pos, i).applyMatrix4(inv);
+    const w = g.attributes.hueso, pos = g.attributes.position, n = anillos.get(g) ?? w.count;
+    for (let a = 0; a < w.count; a += n) {
+      eje.set(0, 0, 0);
+      for (let i = a; i < a + n; i++) eje.add(q.fromBufferAttribute(pos, i));
+      eje.divideScalar(n).applyMatrix4(inv);
       let mejor = 1e9, u = 0;
-      mues.forEach((s, j) => { const d = s.distanceToSquared(q); if (d < mejor) { mejor = d; u = j / 32; } });
+      mues.forEach((s, j) => { const d = s.distanceToSquared(eje); if (d < mejor) { mejor = d; u = j / 64; } });
       const e = paso(te - 0.21, te + 0.21, u);
-      w.setX(i, e >= 0.995 ? HIJO[B] : B + e);
+      for (let i = a; i < a + n; i++) w.setX(i, e >= 0.995 ? HIJO[B] : B + e);
     }
   }
   mano(m, l, F, Y, Z, cierra, gr);
@@ -1034,16 +1045,36 @@ const PRENDAS = {
 const i2 = (f, a, b) => (f % 4 === 1 || f % 4 === -3 ? a : b);
 /** Cuántos cortes lleva lo redondo: los justos en el valle; el estudio de retratos pide más. */
 export const calidad = { detalle: 0.74 };
+/** (574) La tela de cada vecino: el primer tono es el principal y los demás, sus sombras y sus filos. Con otra ropa cambian todos juntos. */
+const TELA = {
+  panadera: ['#178489'], abuela: ['#b04263', '#8f2f4b', '#c74f6e', '#9e3655', '#e06a86'], maestra: ['#f2a32c'], osezna: ['#f389ab', '#f0608c', '#d8436f', '#b03a5a'], osezno: ['#178489', '#12696e'],
+  cartero: ['#3f78c4', '#4a8ad4', '#2d5fa6', '#27406f', '#26406f', '#26355a', '#1f3058'], musico: ['#2a3263', '#232b52'], globero: ['#e0503a', '#b93a28'], pescador: ['#efb63c', '#e9ad33', '#d99a26'],
+};
+/** De un tono al otro guardando la luz de cada sombra. @param {string} quien @param {string} ropa */
+function tinte(quien, ropa) {
+  const hsl = (c) => new T.Color(c).getHSL({ h: 0, s: 0, l: 0 }, T.SRGBColorSpace), a = hsl(TELA[quien][0]), b = hsl(ROPAS[ropa][1]), M = new Map();
+  for (const c of TELA[quien]) {
+    const q = hsl(c);
+    M.set(c, `#${new T.Color().setHSL(b.h, tope((b.s * q.s) / a.s), tope(b.l + (q.l - a.l) * 0.8, 0.1, 0.9), T.SRGBColorSpace).getHexString(T.SRGBColorSpace)}`);
+  }
+  const de = (c) => M.get(c) ?? c;
+  return (color) => (typeof color === 'string' ? de(color) : Array.isArray(color) ? color.map(de) : typeof color === 'function' ? (...q) => de(color(...q)) : color);
+}
 const moldes = new Map();
-/** `prenda`: una sola, aparte; o una lista `con`, cosida al oso en la misma malla. */
+/** `quien` puede llevar otra ropa: `maestra~lila`. `prenda`: una sola, aparte; o una lista `con`, cosida al oso en la misma malla. */
 function molde(quien, prenda, ...tonos) {
   const con = Array.isArray(prenda) ? prenda : null, clave = [quien, con ? `+${con.join('+')}` : prenda, ...tonos].join();
   if (moldes.has(clave)) return moldes.get(clave);
   const m = new Modelo();
   m.detalle = calidad.detalle;
-  const baja = SENTADOS.has(quien) ? -9 : 0;
+  const baja = SENTADOS.has(quien.split('~')[0]) ? -9 : 0;
   if (prenda && !con) PRENDAS[prenda](m, baja, tonos.length ? tonos : undefined);
-  else VESTIR[quien](m);
+  else {
+    const [q, ropa] = quien.split('~');
+    if (ropa) m.tinte = tinte(q, ropa);
+    VESTIR[q](m);
+    m.tinte = null;
+  }
   for (const k of con ?? []) PRENDAS[k](m, baja);
   const g = m.geometria(), h = g.attributes.hueso, n = h.count, si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
@@ -1066,6 +1097,9 @@ function molde(quien, prenda, ...tonos) {
 }
 /** (517) Lo que ocupa un oso haga lo que haga, en sus medidas: con esto, a quien queda fuera del cuadro no se lo dibuja. */
 const CABE = new T.Sphere(new T.Vector3(0, 55, 0), 125);
+Object.assign(VESTIR, vistenForasteros({ base, prenda, falda, tela, saco, sombrero, bigote, boton, enRopa, enTorso, anchoTorso, FONDO, CABEZA })); // (543)
+const COSE = { base, prenda, falda, sombrero, gorra, lentes, bigote, panuelo, correa, boton, flor, sabana, enRopa, enTorso, enCofia, anchoTorso, FONDO, CUERPO, CABEZA, PIE_I, PIE_D };
+Object.assign(VESTIR, vistenPatria(COSE), vistenCuento({ ...COSE, PELO })); // (581, 584)
 const SENTADOS = new Set(['guia', 'camisita', 'chiquitin']);
 for (const t of Object.keys(ATUENDO)) for (const [q, peana] of [['tu', true], ['caminante', false]]) VESTIR[`${q}-${t}`] = (m) => VESTIR.tu(m, peana, ATUENDO[t]);
 /** Lo suelto: de qué hueso cuelga y por dónde se mece. */
@@ -1075,10 +1109,10 @@ const SUELTOS = { globero: [MANO_D, [33, 52, 14]], osezno: [MANO_D, [31, 74, 21]
  * Un oso listo para vivir: `obj` va a la escena y `anima(t, …)` lo mueve (gestos.js). `fase` evita que todos hagan lo mismo a la vez. `con`: las prendas
  * que no se va a quitar (517): cosidas a él, no cuestan un dibujo más. Si se da, lo que lleva siempre en la mano va también cosido, o no va.
  */
-export function oso(quien, { alto = 3.3, fase = 0, cabeza: giro = 0, con = null } = {}) {
+export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0, con = null } = {}) {
   PIEL ??= materialOso();
   LINEA ??= materialContorno();
-  const [g, c, art] = con?.length ? molde(quien, con) : molde(quien), dy = art.sentado ? -9 : 0, baja = (p) => [p[0], p[1] + dy, p[2]], [ai, ad] = art.brazos, [deQuien, porDonde] = SUELTOS[quien] ?? [CUERPO, [0, 12, 0]];
+  const [quien] = cual.split('~'), [g, c, art] = con?.length ? molde(cual, con) : molde(cual), dy = art.sentado ? -9 : 0, baja = (p) => [p[0], p[1] + dy, p[2]], [ai, ad] = art.brazos, [deQuien, porDonde] = SUELTOS[quien] ?? [CUERPO, [0, 12, 0]];
   const pata = (l) => (art.sentado ? [11 * l, 13, 4] : [9.6 * l, 19, 0]), pie = (l) => (art.sentado ? [19 * l, 9, 17] : [9.6 * l, 6, 0]);
   const puntos = [
     [0, 0, 0], [0, 12 + dy, 0], [0, 49 + dy, 0], baja(ai.h.toArray()), baja(ad.h.toArray()), pata(-1), pata(1), [0, 73.2 + dy, OJO_Z], baja(porDonde),

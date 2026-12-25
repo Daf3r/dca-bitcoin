@@ -4,13 +4,13 @@
 import { MUELLE, PUENTE } from './laguna.js';
 import { PISO, PLAZA } from './pueblo.js';
 import { aLaguna, altura } from './terreno.js';
-import { mezcla, tope } from './util.js';
+import { mezcla, paso, tope } from './util.js';
 
 const C = 0.5, X0 = -64, Z0 = 84, NX = 98, NZ = 66, CUERPO = 0.8, { hypot, max, min, sqrt, PI } = Math;
 /** Lo de siempre: redondo [x, z, radio] o recto [x0, x1, z0, z1]. */
 export const FIJOS = [
   [-45.6, 104.2, 2.75], [-44.2, 96.6, 2.45], [-39.2, 91.2, 2], [-51.6, 110.2, 0.9], [-37.5, 111.7, 0.9], [-29.6, 111.4, 0.9], [-17.4, 97.1, 1.5], [-24.1, 97, 0.7], [-52.2, 112.6, 1.4], [-57.5, 114.2, 1.6],
-  [-47.6, 95.6, 0.15], [-36.9, 95.7, 0.15], [-29.1, 95.6, 0.15], [-22.4, 97.3, 0.15], [-55.6, 107.5, 0.15], [-19.2, 105.4, 0.15], [-20.4, 108.8, 0.35], [-54.6, 99, 0.45], [-65.6, 91, 1.2],
+  [-47.6, 95.6, 0.15], [-36.9, 95.7, 0.15], [-29.1, 95.6, 0.15], [-22.4, 97.3, 0.15], [-55.6, 107.5, 0.15], [-19.2, 105.4, 0.15], [-20.4, 108.8, 0.35], [-54.6, 99, 0.45], [-65.6, 91, 1.2], [-39.5, 94.9, 0.4],
   [-58.4, -47.8, 70, 97.2], [-35.9, -16.4, 70, 94.1], [-31, -27.9, 96.7, 98.1], [-42.8, -40.4, 97.9, 98.9],
 ];
 /**
@@ -22,7 +22,26 @@ export const SALIDAS = [
   { x: -36.7, z: 94.6, sigue: [[-36.65, 91.4], [-36, 88.4], [-33.6, 87]] },
 ];
 /** De la plaza al muelle se va por el prado, se cruza el puentecito y se da la vuelta por la orilla. */
-const PRADO = { x: -16.6, z: 105.2, sigue: [[-10, 106], [0, 105.4], [10, 104.9], [20, 105.4], [32, 104], [41, 103], [43.4, PUENTE.z], [45.5, PUENTE.z], [48.7, PUENTE.z], [50.8, PUENTE.z], [51.4, 98.8], [50.2, 95.4], [47.6, 95.2], [MUELLE.x, 95.4]] };
+const PRADO = { es: (x) => x > -15.5, x: -16.6, z: 105.2, sigue: [[-10, 106], [0, 105.4], [10, 104.9], [20, 105.4], [32, 104], [41, 103], [43.4, PUENTE.z], [45.5, PUENTE.z], [48.7, PUENTE.z], [50.8, PUENTE.z], [51.4, 98.8], [50.2, 95.4], [47.6, 95.2], [MUELLE.x, 95.4]] };
+/** (570) A la escuela se va por el prado, por delante de la milpa, y se sube a la loma. */
+const LOMA = { es: (x, z) => x > 4.5 && x < 28.5 && z > 66 && z < (x > 20 ? 82 : 95.4), x: -16, z: 105.9, sigue: [[-10, 106], [0, 104.4], [5.4, 99], [7.6, 94], [11.4, 90], [14.2, 86], [14.9, 81]] };
+/** (571) Al mural, sin cortar por la esquina de la escuela. */
+const PINTURA = { es: (x, z) => x > 18.9 && x < 28.5 && z > 66 && z < 76, x: LOMA.x, z: LOMA.z, sigue: [...LOMA.sigue.slice(0, 5), [15.4, 87], [20, 84], [21, 79.8], [21.4, 75.4]] };
+/** (540) A la biblioteca se sube por el arranque del sendero y se dobla a la izquierda. */
+const OBRA = { es: (x, z) => x > -18.2 && x < 4 && z < 94.2, x: -17.1, z: 101.6, sigue: [[-14.9, 99.2], [-12, 95.6], [-10.2, 92.6], [-9.6, 89.8]] };
+/** (542) Mientras hay circo, la pista queda en medio del prado: hacia el muelle se pasa por delante. */
+const RODEO = [[-10, 106], [0, 107], [8, 111], [13, 114.8], [25, 114.8], [31, 110], [41, 103], ...PRADO.sigue.slice(6)], DERECHO = PRADO.sigue;
+/** Al circo se llega por el prado; a los de este lado, derecho, y a los del otro se les llega dando la vuelta por delante de la pista. */
+const CARPA = [[-10, 106], [0, 106.4], [6, 109.6]], conCirco = (x, z) => PRADO.sigue === RODEO && z > 102 && x > 9 && x < 28;
+const CIRCO = { es: (x, z) => conCirco(x, z) && x <= 21.6, x: -16.6, z: 105.2, sigue: CARPA }, CIRCO_ALLA = { es: conCirco, x: -16.6, z: 105.2, sigue: [...CARPA, [9.4, 113.6], [14, 115.2], [23, 114.6], [26.4, 112]] };
+/** (545) A la quebrada se llega por el prado y se sube por la orilla de la laguna. */
+const QUEBRADA = { es: (x, z) => x > 22 && x < 31.5 && z > 82 && z < 96.5, x: -16.6, z: 105.2, sigue: [[-10, 106], [0, 105.4], [10, 104.9], [18.5, 104.4], [21.8, 101], [22.6, 97], [23.7, 92.8], [24.3, 90.4], [26.7, 87.9], [28.1, 86.6], [28.45, 85.5]] };
+/** (534) Quien se mete a la laguna entra por la orilla del prado, donde no hay barca ni patos; la arena del poniente se alcanza rodeándola, sin pasar por el muelle. */
+const enAgua = (x, z) => (Math.abs(z - 95.4) > 1.2 || x < 37) && aLaguna(x, z) < -0.3;
+const LAGUNA = { es: enAgua, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 5), [35.9, 101.4], [34.4, 97]] }, PONIENTE = { es: (x, z) => x > 22 && x < 33 && z < 98, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 4), [23.4, 99], [24.4, 96]] };
+export const hayCirco = (si) => { PRADO.sigue = si ? RODEO : DERECHO; };
+/** Los caminos que salen de la plaza: `es`, qué sitios quedan en cada uno. El primero que lo reconoce manda. */
+const RAMALES = [PINTURA, LOMA, OBRA, CIRCO, CIRCO_ALLA, QUEBRADA, LAGUNA, PONIENTE, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
 const casilla = (x, z) => tope(Math.round((x - X0) / C), 0, NX - 1) + NX * tope(Math.round((z - Z0) / C), 0, NZ - 1);
 const enPlaza = (x, z) => {
   let si = false;
@@ -32,15 +51,28 @@ const enPlaza = (x, z) => {
   }
   return si;
 };
-/** A qué altura se pisa. */
-export const suelo = (x, z) => (enPlaza(x, z) ? PISO : x > PUENTE.x0 && x < PUENTE.x1 && Math.abs(z - PUENTE.z) < 1 ? PUENTE.y(x) : x > 37 && x < 47.7 && Math.abs(z - 95.4) < 1.2 ? MUELLE.y : altura(x, z));
+/** Cuántos metros adentro de la plaza queda un punto; fuera, en negativo. */
+const adentro = (x, z) => {
+  let d = 9;
+  for (let i = 0, j = PLAZA.length - 1; i < PLAZA.length; j = i++) {
+    const [a, b] = PLAZA[i], u = PLAZA[j][0] - a, v = PLAZA[j][1] - b, k = tope(((x - a) * u + (z - b) * v) / (u * u + v * v), 0, 1);
+    d = min(d, hypot(x - a - k * u, z - b - k * v));
+  }
+  return enPlaza(x, z) ? d : -d;
+};
+const campo = (x, z) => {
+  const y = altura(x, z), puente = Math.abs(z - PUENTE.z) < 1 ? min(paso(PUENTE.x0 - 0.5, PUENTE.x0 + 0.1, x), 1 - paso(PUENTE.x1 - 0.1, PUENTE.x1 + 0.5, x)) : 0, muelle = Math.abs(z - 95.4) < 1.2 ? min(paso(36.9, 37, x), 1 - paso(47.4, 48.3, x)) : 0;
+  return puente ? mezcla(y, PUENTE.y(tope(x, PUENTE.x0, PUENTE.x1)), puente) : mezcla(y, MUELLE.y, muelle);
+};
+/** A qué altura se pisa. El bordillo de la plaza se sube con un paso, no de un cuadro a otro. (546) */
+export const suelo = (x, z) => { const d = x < -14 ? adentro(x, z) : -9; return d >= 0.2 ? PISO : d <= -0.5 ? campo(x, z) : mezcla(campo(x, z), PISO, paso(-0.5, 0.2, d)); };
 
-/** Encarece lo que ocupa `e`; con un ribete alrededor, para no ir rozando. */
-function cierra(M, e, precio) {
+/** Encarece lo que ocupa `e`; con un ribete alrededor, para no ir rozando. Con `hondo`, más cuanto más adentro: si no hay más remedio que pasar pegado a alguien, que sea por la orilla. */
+function cierra(M, e, precio, hondo = 0) {
   const recto = e.length === 4, [x0, x1, z0, z1] = recto ? e : [e[0] - e[2], e[0] + e[2], e[1] - e[2], e[1] + e[2]], R = CUERPO + 0.7;
   for (let j = max(0, Math.floor((z0 - R - Z0) / C)); j <= min(NZ - 1, Math.ceil((z1 + R - Z0) / C)); j++) for (let i = max(0, Math.floor((x0 - R - X0) / C)); i <= min(NX - 1, Math.ceil((x1 + R - X0) / C)); i++) {
     const x = X0 + i * C, z = Z0 + j * C, d = recto ? hypot(max(x0 - x, 0, x - x1), max(z0 - z, 0, z - z1)) : hypot(x - e[0], z - e[1]) - e[2];
-    if (d < CUERPO) M[i + j * NX] = max(M[i + j * NX], precio);
+    if (d < CUERPO) M[i + j * NX] = max(M[i + j * NX], precio + hondo * (CUERPO - d));
     else if (d < R) M[i + j * NX] = max(M[i + j * NX], min(precio, 1 + 1.6 * (1 - (d - CUERPO) / 0.7)));
   }
 }
@@ -56,10 +88,12 @@ export function mapa(estorbos = []) {
   for (const e of estorbos) cierra(M, e, 24);
   return M;
 }
+/** (546) Cuánto se deja entre dos, de centro a centro, para que las cabezas no se toquen: entre adultos, dos metros. */
+export const aire = (a, b) => (a.alto > 3 && b.alto > 3 ? 2.2 : a.alto > 3 || b.alto > 3 ? 1.8 : 1.65);
 /** Lo mismo, con gente parada en `quienes` ([x, z]): por ahí se pasa solo si no hay de otra. */
 export function conGente(M, quienes) {
   const N = M.slice();
-  for (const [x, z] of quienes) cierra(N, [x, z, 0.75], 9);
+  for (const [x, z, sitio = 1.55] of quienes) cierra(N, [x, z, sitio - CUERPO], 9, 16);
   return N;
 }
 
@@ -104,22 +138,34 @@ function busca(M, [ax, az], [bx, bz]) {
   return S;
 }
 /** De un sitio a otro, estén donde estén: dentro de la plaza, en el muelle o detrás de las casas (`salida`). */
-/** Entre qué recodos del camino del prado está ese punto: cuántos deja del lado de la plaza. */
-const recodo = (p) => {
-  const L = [[PRADO.x, PRADO.z], ...PRADO.sigue];
+/** Entre qué recodos de su camino está ese punto: cuántos deja del lado de la plaza. */
+const recodo = (p, R) => {
+  const L = [[R.x, R.z], ...R.sigue];
   let mejor = 1e9, n = 0;
   for (let i = 1; i < L.length; i++) { const [a, b] = L[i - 1], [c, d] = L[i], k = tope(((p[0] - a) * (c - a) + (p[1] - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)), l = hypot(p[0] - mezcla(a, c, k), p[1] - mezcla(b, d, k)); if (l < mejor - 0.01) { mejor = l; n = Math.min(k > 0.98 ? i : i - 1, L.length - 2); } }
   return n;
 };
-/** Quien se mete a la laguna entra por la orilla del prado, donde no hay barca ni patos. */
-const enAgua = ([x, z]) => Math.abs(z - 95.4) > 1.2 || x < 37 ? aLaguna(x, z) < -0.3 : false, VADO = [[35.9, 101.4]];
-/** La arena del poniente se alcanza rodeando la laguna, sin pasar por el muelle. */
-const alPoniente = ([x, z]) => x > 22 && x < 33 && z < 98 && !enAgua([x, z]);
 export function ruta(M, de, a, { entra = null, sale = null } = {}) {
-  // Quien ya va por el prado sigue desde donde está: solo le quedan los recodos que tiene delante.
-  const cabo = (p, s) => (s ? [[s.x, s.z], ...s.sigue] : alPoniente(p) ? [[PRADO.x, PRADO.z], ...PRADO.sigue.slice(0, 4), [23.4, 99], p] : enAgua(p) ? [[PRADO.x, PRADO.z], ...PRADO.sigue.slice(0, 5), ...VADO, p] : p[0] > -15.5 ? [[PRADO.x, PRADO.z], ...PRADO.sigue.slice(0, recodo(p)), p] : [p]), A = cabo(de, entra), B = cabo(a, sale);
-  if (de[0] > -15.5 && a[0] > -15.5 && !entra && !sale) { const i = recodo(de), j = recodo(a); return [de, ...(i > j ? PRADO.sigue.slice(j, i).reverse() : PRADO.sigue.slice(i, j)), a]; }
+  // Quien ya va por uno de esos caminos sigue desde donde está: solo le quedan los recodos que tiene delante.
+  const Rd = entra ? null : ramal(de), Ra = sale ? null : ramal(a), cabo = (p, s, R) => (s ? [[s.x, s.z], ...s.sigue] : R ? [[R.x, R.z], ...R.sigue.slice(0, recodo(p, R)), p] : [p]), A = cabo(de, entra, Rd), B = cabo(a, sale, Ra);
+  if (Rd && Rd === Ra) { const i = recodo(de, Rd), j = recodo(a, Rd); return [de, ...(i > j ? Rd.sigue.slice(j, i).reverse() : Rd.sigue.slice(i, j)), a]; }
+  // De un ramal a otro: se vuelve solo hasta donde se separan.
+  if (Rd && Ra) { let i = 1; while (i < A.length - 1 && i < B.length - 1 && A[i][0] === B[i][0] && A[i][1] === B[i][1]) i++; if (i > 1) return [...A.slice(i - 1).reverse(), ...B.slice(i)]; }
   return [...A.slice(1).reverse(), ...busca(M, A[0], B[0]), ...B.slice(1)];
+}
+/** Fuera de la plaza no hay cuadrícula: si alguien está parado junto al camino, se le da la vuelta por el lado que ya le quedaba. (546) */
+export function rodea(P, quienes) {
+  for (const [x, z, r = 1.55] of quienes) {
+    if (x < -14 || P.some(([a, b], i) => (!i || i === P.length - 1) && hypot(a - x, b - z) < r)) continue;
+    for (let i = 1; i < P.length; i++) {
+      const [a, b] = P[i - 1], u = P[i][0] - a, v = P[i][1] - b, l = hypot(u, v) || 1, k = ((x - a) * u + (z - b) * v) / (l * l), d = ((a + k * u - x) * v - (b + k * v - z) * u) / l;
+      if (k <= 0 || k >= 1 || Math.abs(d) > r) continue;
+      const s = d < 0 ? -1 : 1, n = [(s * v) / l, (-s * u) / l], h = r / l, en = (q, m) => [a + q * u + n[0] * (m - s * d), b + q * v + n[1] * (m - s * d)];
+      P.splice(i, 0, ...[[k - h, r * 0.75], [k, r * 1.12], [k + h, r * 0.75]].filter(([q]) => q > 0.02 && q < 0.98).map(([q, m]) => en(q, m)));
+      break;
+    }
+  }
+  return P;
 }
 export const largoDe = (P) => P.reduce((l, p, i) => l + (i ? hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), 0);
 
