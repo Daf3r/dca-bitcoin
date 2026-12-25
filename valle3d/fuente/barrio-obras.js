@@ -173,8 +173,7 @@ export function arbolDeLosAnios({ m, v, h, G, anios, follaje, hal }) {
     const o = new T.Mesh(g.geometria(), mate());
     o.position.set(x, y, z).applyMatrix4(m.m);
     o.rotation.order = 'YXZ';
-    o.rotation.y = Math.atan2(x, z);
-    o.castShadow = true;
+    o.rotation.y = Math.atan2(x, z); // sin sombra propia: ya está bajo la de la copa
     o.userData.mueve = (t) => { o.rotation.x = 0.055 * sin(t * 1.25) + 0.02 * sin(t * 0.47); };
     o.userData.columpio = true;
     G.add(o);

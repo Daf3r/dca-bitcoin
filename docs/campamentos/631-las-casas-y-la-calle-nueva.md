@@ -30,7 +30,17 @@ Lote 18, idea 56. Cada etapa de 1.25M a 10M, las que la app ya celebra, trae un 
 - **Con el dibujo (sin 3D) no hay calle nueva**: nada nuevo se dibuja en SVG.
 
 ## Cuánto pesa
-Con el pueblo lleno, medido sobre la plaza del lote 17: portada a 1920, de 286 a 292 llamadas; en el teléfono, de 250 a 258; la calle, de 233 a 264. El tope es 320.
+El tope es 320 llamadas de dibujo por cuadro. Con el valle andando, como en el teléfono, y el pueblo lleno con sus once vecinos en la calle, el cuadro que más dibuja:
+
+| Portada en el teléfono | Sin el pueblo nuevo | Con él |
+|---|---|---|
+| De pie (390 × 844), de día y con lluvia | 164 y 182 | 169 y 189 |
+| Acostado (844 × 390), de día y con lluvia | 225 y 243 | 230 y 250 |
+
+La prueba (`tests/valle_3d.mjs`) cuenta como en una foto, con todas las sombras rehechas, y así sube más. Hasta aquí medía los momentos sin el pueblo nuevo; con él lleno, un fin de semana llegaba a 329. Ahora mide siempre con el
+pueblo lleno, y el que más dibuja se queda en 317, por dos cambios:
+- **Los once vecinos se dibujan de una vez** (`vecindad-junta.js`, en el [634](634-el-dia-de-los-vecinos-nuevos.md)): tres dibujos en vez de treinta y tres.
+- **Los resplandores apagados no se dibujan** (`camino.js: halos`): de día valían cero y se dibujaban igual, los de todo el valle. Son nueve menos, también sin el pueblo nuevo. De noche se ve idéntico.
 
 ## Se miró en imagen
 Cada casa por seis lados, de cerca y en la calle; las cinco partes de cada obra; de día, al atardecer y de noche; [en Navidad](../pulido-visual/pueblo-crece/631-navidad.webp) con una casa, con ocho y con todas.

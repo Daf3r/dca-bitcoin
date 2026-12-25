@@ -41,5 +41,11 @@ El día en que se llega a 10M, a las 10, a las 16 y a las 18, desde el minuto 5:
 - Siguen las mismas medidas de aire, también al llegar a su puesto y al irse. [La tira](../pulido-visual/pueblo-crece/634-el-desfile.webp).
 - Con lluvia no hay desfile a esa hora.
 
+## Los once se dibujan de una vez
+Cada oso son tres dibujos: la piel, el contorno y la sombra. Once vecinos eran treinta y tres, y con el teléfono acostado el valle se acercaba demasiado a su tope. `vecindad-junta.js` junta sus formas en una sola pieza con los
+huesos de todos: tres dibujos en total, y cada quien se mueve igual que antes (la imagen cambia en unos doscientos puntos de los bordes). Quien ya entró a su casa se encoge hasta no verse. Sirve porque ninguno se cambia de ropa.
+
 ## Se miró en imagen
 [La calle por la tarde](../pulido-visual/pueblo-crece/634-la-calle-de-tarde.webp), desde sus dos cámaras (nadie le tapa la cara a otro por la tarde), la visita en cuatro momentos, el desfile entero, y [una caminata con su paso y su giro](../pulido-visual/pueblo-crece/634-una-caminata.webp).
+
+También en el teléfono (390, 320 y acostado), de día, de noche, con lluvia y con la tormenta llegando. Acostado, al telón de la tormenta se le veía el borde por la izquierda: se ensanchó (`tormenta.js`).

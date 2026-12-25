@@ -128,7 +128,7 @@ export async function montar(lienzo, op) {
   const ori = orilla({ ligero: LIGERO, foto: FOTO, alQuitar: (o) => { fino?.olvida(o); sombras?.olvida(o); } });
   e.add(ori.grupo);
   const bar = barrio({ alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } }); // (631) el pueblo que crece
-  const vec = vecindad({ alCambiar: (o) => sombras?.olvida(o) }); // (634) y su gente
+  const vec = vecindad({ alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } }); // (634) y su gente
   e.add(bar.grupo, vec.grupo);
   // (521) Quién más hay allá: los tres que bajan a saludar, la carpa de la noche en que se llega y quien sube con «Tú».
   const alla = enLaOrilla(ori, osos, (o) => sombras?.olvida(o));

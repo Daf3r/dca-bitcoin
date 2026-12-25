@@ -9,6 +9,7 @@ import { oso } from './osos.js';
 import { PORTE, REPOSO } from './ropa-vecinos.js';
 import { sombras } from './vida.js';
 import { paso } from './util.js';
+import { juntos } from './vecindad-junta.js';
 
 const { sin, cos, hypot, floor, max, min, abs, atan2 } = Math, HORA = 3600;
 const NOMBRE = { costurera: 'La costurera', heladera: 'La heladera', florista: 'La florista', mama: 'La mamá del rebozo', relojero: 'El relojero', doctora: 'La doctora', carpintero: 'El carpintero', locutor: 'El locutor', gemelo: 'El gemelo', gemela: 'La gemela', bombera: 'La bombera' };
@@ -251,6 +252,7 @@ const SUAVES = ['saluda', 'baja', 'gira', 'ladea', 'mece', 'cielo'];
 export function vecindad({ alCambiar } = {}) {
   const G = new T.Group(), todos = [], S = sombras(11), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0);
   for (let i = 0; i < 11; i++) S.setMatrixAt(i, NADA);
+  const J = juntos(G, 0.0355);
   let estan = [], nuevo = '', plan = null, clave = '', antes = -99, fiesta = false, sigue = null, deHora = -1;
   const nace = (quien) => {
     const e = PORTE[quien], s = oso(quien, { alto: 3.55, fase: todos.length * 1.61 + 0.7 });
@@ -308,8 +310,8 @@ export function vecindad({ alCambiar } = {}) {
       let mas = false;
       // Quien llega hoy sale de su casa cuando ya está terminada; los demás ya están en lo suyo.
       for (const q of l) if (!todos.some((s) => s.quien === q)) { nace(q).estrena = !deUna && (primera ? !!p.antes && !PASOS.slice(0, p.antes.n).some((x) => x.quien?.includes(q)) : true) ? (primera ? 7 : 5) : 0; mas = true; }
-      if (mas && !S.parent) G.add(S);
       alCambiar?.(G);
+      if (mas) { G.add(S); J.arma(todos); }
       return mas;
     },
     /** A quién le toca asomarse a la plaza: toda la semana al que acaba de llegar y, en un día corriente, a uno distinto cada día, un rato en cuatro de las horas. */
@@ -382,6 +384,7 @@ export function vecindad({ alCambiar } = {}) {
         const r = o.alto * 0.78 * o.ancho;
         S.setMatrixAt(n++, M.makeScale(r, 1, r * 0.92).setPosition(x, p.y + 0.03, z + 0.14));
       }
+      J.pon(todos, ojo);
       while (n < 11) S.setMatrixAt(n++, NADA);
       S.instanceMatrix.needsUpdate = true;
     },

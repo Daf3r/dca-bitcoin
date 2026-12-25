@@ -435,7 +435,7 @@ function charcos(l) {
     for (let a = 0; a <= A; a++) for (let i = 0; i <= N; i++) { const t = (i / N) * 6.283, q = (a / A) * r, X = x + sin(t) * q, Z = z + cos(t) * q; p.push(X, max(altura(X, Z), PISO * (Z > 94 && X < -60 ? 1 : -9)) + 0.09, Z); u.push(a / A, 0); }
     for (let a = 0; a < A; a++) for (let i = 0; i < N; i++) { const q = de + a * (N + 1) + i; ix.push(q, q + N + 1, q + 1, q + 1, q + N + 1, q + N + 2); }
   }
-  const g = new T.BufferGeometry();
+  const g = new T.InstancedBufferGeometry(); // una copia o ninguna: con los faroles apagados no se dibuja
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
   g.setAttribute('uv', new T.Float32BufferAttribute(u, 2));
   g.setIndex(ix);
@@ -444,6 +444,9 @@ function charcos(l) {
     vertexShader: 'varying float vR; varying vec3 vM; void main(){ vR = uv.x; vM = (modelMatrix*vec4(position, 1.)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vM, 1.); }',
     fragmentShader: `varying float vR; varying vec3 vM; uniform float uFaroles, uTiempo; ${LUZ} void main(){ float a = pow(1. - vR, 1.7); gl_FragColor = vec4(vec3(1., .56, .22)*a*.5*uFaroles*prendido(vM, 1., .5), 1.); }`,
   }));
+  g.instanceCount = 1;
+  o.userData.entera = true;
+  o.onBeforeRender = () => { g.instanceCount = U.uFaroles.value > 0.004 ? 1 : 0; };
   o.renderOrder = 3;
   o.layers.set(1);
   o.userData.charcos = true;
