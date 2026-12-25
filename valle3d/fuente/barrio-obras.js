@@ -146,6 +146,9 @@ export const OBRA = {
 
 /** Cuánto mide el árbol a los `n` años: una ramita al año, y a los diez ya da sombra. De ahí en adelante crece despacio. */
 export const talla = (n) => (n <= 10 ? mezcla(0.62, 2.2, ((n - 1) / 9) ** 0.85) : 2.2 + 0.75 * (1 - Math.exp(-(n - 10) / 12)));
+/** Los ramos de la copa, a tamaño 1: x, y, z y radio. */
+const COPA = [[0, 2.8, 0, 0.9], [1.15, 2.42, 0.1, 0.68], [-1.1, 2.52, 0.05, 0.7], [0.15, 2.62, -0.88, 0.68], [-0.1, 2.42, 0.9, 0.64], [0.75, 2.98, 0.45, 0.52], [-0.62, 3.04, -0.4, 0.54], [0.62, 2.95, -0.55, 0.5], [-0.7, 2.86, 0.62, 0.5], [0.05, 3.3, 0.15, 0.52], [1.55, 2.62, 0.5, 0.36], [-1.5, 2.8, 0.4, 0.36], [0.75, 2.4, 0.95, 0.4], [-0.95, 2.4, 0.75, 0.38], [1.1, 2.75, -0.55, 0.42], [-0.95, 2.75, -0.75, 0.42], [0.35, 3.25, 0.6, 0.36]];
+export const ramos = (/** @type {number} */ anios) => COPA.slice(0, anios < 2 ? 5 : anios < 4 ? 9 : 17);
 /** El árbol de los años: un maquilishuat que se planta en el primer aniversario de la primera compra. A los tres tiene banca; a los siete, columpio; a los diez da sombra, y cada cinco, los vecinos le suman algo. */
 export function arbolDeLosAnios({ m, v, h, G, anios, follaje, hal }) {
   const k = talla(anios), az = semilla(77), T1 = '#8f7760', ROSA = [['#f07fb8', '#ffb4d8'], ['#f58ec2', '#ffc4e2'], ['#e870ac', '#ffa6d0']], r = 0.75 + k * 0.3;
@@ -155,8 +158,7 @@ export function arbolDeLosAnios({ m, v, h, G, anios, follaje, hal }) {
   const ramas = [[1.15, 2.05, 0.15], [-1.05, 2.25, 0.1], [0.15, 2.5, -0.75], [-0.1, 2.35, 0.8]];
   for (const [x, y, z] of ramas) m.tubo([[0, 1.25 * k, 0], [x * 0.55 * k, y * 0.8 * k, z * 0.55 * k], [x * k, y * k, z * k]], (t) => (0.11 - 0.06 * t) * k, T1, { n: 7, tramos: 7 });
   // La copa: muchos ramos chicos sobre los grandes, para que se lea florida y no de una pieza.
-  const copa = [[0, 2.8, 0, 0.9], [1.15, 2.42, 0.1, 0.68], [-1.1, 2.52, 0.05, 0.7], [0.15, 2.62, -0.88, 0.68], [-0.1, 2.42, 0.9, 0.64], [0.75, 2.98, 0.45, 0.52], [-0.62, 3.04, -0.4, 0.54], [0.62, 2.95, -0.55, 0.5], [-0.7, 2.86, 0.62, 0.5], [0.05, 3.3, 0.15, 0.52], [1.55, 2.62, 0.5, 0.36], [-1.5, 2.8, 0.4, 0.36], [0.75, 2.4, 0.95, 0.4], [-0.95, 2.4, 0.75, 0.38], [1.1, 2.75, -0.55, 0.42], [-0.95, 2.75, -0.75, 0.42], [0.35, 3.25, 0.6, 0.36]];
-  for (const [i, [x, y, z, s]] of copa.slice(0, anios < 2 ? 5 : anios < 4 ? 9 : 17).entries()) follaje(h, x * k, y * k, z * k, s * k, ROSA[i % 3], i, s < 0.45);
+  for (const [i, [x, y, z, s]] of ramos(anios).entries()) follaje(h, x * k, y * k, z * k, s * k, ROSA[i % 3], i, s < 0.45);
   // Unos pétalos en el suelo y la placa, que no dice cuántos años tiene.
   for (let i = 0; i < 14; i++) { const a = az() * 6.283, q = r + 0.3 + az() * k * 0.9; m.esfera(0.07, ROSA[i % 3][1], { x: sin(a) * q, y: 0.035, z: cos(a) * q, sy: 0.25, n: 6, m: 4 }); }
   m.en({ x: -r - 0.25, z: r + 0.15, ry: -0.3 }, () => { m.cil(0.05, 0.05, 0.8, MADO, { y: 0.35, n: 8 }).bloque(0.86, 0.5, 0.09, MADC, { y: 0.86, rx: -0.3, r: 0.05 }); for (let i = 0; i < 5; i++) m.esfera(0.075, ROSA[0][0], { x: sin(i * 1.257) * 0.1, y: 0.88 + cos(i * 1.257) * 0.1, z: 0.07 - cos(i * 1.257) * 0.03, sz: 0.5, n: 8 }); m.esfera(0.05, ORO, { y: 0.88, z: 0.1, n: 8 }); });

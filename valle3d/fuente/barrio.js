@@ -3,6 +3,7 @@
 // las obras de cada seis paradas y el árbol, en barrio-obras.js. Solo se vuelve a armar cuando algo cambia, que es de un día para otro.
 import * as T from 'three';
 import { OBRAS, PASOS } from '../../app/static/pueblo-crece.js';
+import { calleDeNavidad } from './barrio-navidad.js';
 import { arbolDeLosAnios, OBRA } from './barrio-obras.js';
 import { ARBOL, CALLE, CALLE_ARRIBA, CALLE_ULTIMA, CASAS, despeja, enCasa, FAROLES, FAROLES_ULTIMA, pisoDe, SITIOS } from './barrio-plano.js';
 import { brillo, halos, prisma, ventana } from './camino.js';
@@ -266,9 +267,20 @@ const PATIO = {
 function cuarto(m, v, c, k) {
   const { h, d } = c, z = 0.15, W = 2.7, D = d - 0.5, y = h - 0.4;
   if (k === 0) { escalera(m, 1.5, d / 2 + 1.5, h + 0.9, 1.5); return; }
-  const alto = k < 3 ? 1.35 : 2.5, color = k < 3 ? ADOBE[2] : k === 3 ? '#e6d9c1' : '#f7c9a4';
+  if (k < 3) { m.en({ x: 1.15, y, z }, () => hiladas(m, { w: W, d: D }, 1.35)); escalera(m, -0.6, d / 2 + 1.4, h + 0.6, 1.3); return; }
+  const alto = 2.5, color = k === 3 ? '#e6d9c1' : '#f7c9a4';
   m.pon(new T.BoxGeometry(W, alto, D), (x) => (abs(x) > W / 2 - 0.02 ? mezclaColor(color, '#6b4a6e', 0.16) : color), { x: 1.15, y: y + alto / 2, z });
-  if (k < 4) { escalera(m, -0.6, d / 2 + 1.4, h + 0.6, 1.3); return; }
+  if (k < 4) {
+    // El hueco de la ventana, con su marco, y la armazón del techo.
+    m.en({ x: 1.15, y, z }, () => {
+      for (const s of [1, -1]) { m.bloque(1.5, 1.1, 0.1, MADC, { y: 1.55, z: s * (D / 2 + 0.01), r: 0.02 }).bloque(1.22, 0.82, 0.12, '#5d4a44', { y: 1.55, z: s * (D / 2 + 0.02), r: 0.02 }); }
+      const L = Math.hypot(W / 2 + 0.2, 0.95), a = Math.atan2(0.95, W / 2);
+      for (let i = 0; i < 5; i++) for (const s of [-1, 1]) m.bloque(L, 0.12, 0.11, MADC, { x: s * (W / 4 + 0.06), y: alto + 0.42, z: -D / 2 + 0.1 + (i * (D - 0.2)) / 4, rz: -s * a, r: 0.02 });
+      m.bloque(0.13, 0.15, D + 0.3, MADC, { y: alto + 0.95, r: 0.03 });
+    });
+    escalera(m, -0.6, d / 2 + 1.4, h + 0.6, 1.3);
+    return;
+  }
   if (k < 5) escalera(m, -0.6, d / 2 + 1.4, h + 0.6, 1.3);
   los2(m, v, { x: 1.15, y, z }, () => {
     for (const s of [1, -1]) m.pon(prisma(W, 0.95, 0.02), color, { y: alto - 0.001, z: s * (D / 2 - 0.01) });
@@ -492,7 +504,18 @@ export function barrio({ alCambiar } = {}) {
   /** Lo que da luz y la sombra no se pueden cortar: cambian a media subida, cuando menos se nota. */
   const alumbra = (G, si) => { for (const o of G.children) { if (o.material.isMeshLambertMaterial) o.castShadow = si; else o.visible = si; } };
   const tira = (G) => { grupo.remove(G); alCambiar?.(G); G.traverse((o) => o.geometry?.dispose()); };
-  function acaba() { if (!sube) return; alCorte(dentro, 0); alumbra(dentro, true); alCambiar?.(dentro); tira(sube.viejo); pol.o.visible = false; sube = null; }
+  function acaba() { if (!sube) return; alCorte(dentro, 0); alumbra(dentro, true); alCambiar?.(dentro); tira(sube.viejo); pol.o.visible = false; sube = null; adorna(); }
+  let fiesta = false, nav = null, navDe = '';
+  /** (631) Lo de Navidad va solo en lo que ya se ve terminado: mientras una casa sube, lo del pueblo de antes. */
+  function adorna() {
+    const p = sube ? sube.de : era, c = fiesta && p ? [p.n, floor(p.arbol)].join() : '';
+    if (c === navDe) return;
+    if (nav) tira(nav);
+    navDe = c;
+    const va = c && de(p), k = c && deCasa(p, va);
+    nav = c ? calleDeNavidad({ hecha: (q) => k(q) === 5, calle: va('calle') === 5, anios: floor(p.arbol) }) : null;
+    if (nav) grupo.add(nav);
+  }
   /** Los lotes que cambian de un pueblo a otro: dónde está cada uno, su radio y entre qué alturas crece. */
   function cambian(a, b) {
     const l = [], va = de(a), vb = de(b), ca = deCasa(a, va), cb = deCasa(b, vb), pon = (x, z, r, alto) => l.push([x, z, r, altura(x, z) - 0.5, altura(x, z) + alto]);
@@ -575,9 +598,12 @@ export function barrio({ alCambiar } = {}) {
         alumbra(dentro, false);
         corte.value = -99;
         pol.en(l);
-        sube = { viejo, en: l[0], visto: undefined, y0: min(...l.map((q) => q[3])), y1: max(...l.map((q) => q[4])), dura: l.length > 2 ? 4.6 : 3.6, desde: undefined, medio: false };
+        sube = { viejo, de: antes, en: l[0], visto: undefined, y0: min(...l.map((q) => q[3])), y1: max(...l.map((q) => q[4])), dura: l.length > 2 ? 4.6 : 3.6, desde: undefined, medio: false };
       } else if (viejo) tira(viejo);
+      adorna();
       return true;
     },
+    /** Si hoy es de Navidad. */
+    festeja(si) { fiesta = si; adorna(); },
   };
 }

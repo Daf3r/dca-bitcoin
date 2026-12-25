@@ -8,14 +8,14 @@ import { ALEROS, PISO, PUERTAS } from './pueblo.js';
 import { altura, camino, rellanos } from './terreno.js';
 import { mezcla, Modelo, semilla } from './util.js';
 
-const COLORES = ['#ff4d3d', '#ffc53a', '#3fc46a', '#48a8ff', '#ff7ac2'], ROJO = '#d93a32', ORO = '#ffc94d', VERDE = '#2c7d50', VERDEO = '#1c5a3c';
+export const COLORES = ['#ff4d3d', '#ffc53a', '#3fc46a', '#48a8ff', '#ff7ac2'], ROJO = '#d93a32', ORO = '#ffc94d', VERDE = '#2c7d50', VERDEO = '#1c5a3c';
 /** El árbol va detrás del arranque del sendero, a la derecha de la librería: desde la portada se ve entero y no tapa el camino. */
 export const ARBOL = [-13.7, 0.42, 91.7];
 /** El nacimiento va a la derecha de la plaza: así no tapa la mesa ni el coro. */
 export const NACE = [-23.6, 107.6];
 
 /** Bombillas de colores: de día, vidrio pintado; de noche, encendidas y cada una con su parpadeo. [x, y, z, radio, color, halo] */
-function luces(lista) {
+export function luces(lista) {
   const G = new T.Group(), n = lista.length, C = new T.Color(), M = new T.Matrix4(), g = mergeVertices(new T.IcosahedronGeometry(1, 1).deleteAttribute('uv'));
   const cuerpo = new T.InstancedMesh(g, new T.ShaderMaterial({
     uniforms: { ...U },
@@ -53,7 +53,7 @@ function luces(lista) {
 }
 
 /** Un cable que cuelga entre dos puntos con bombillas cada `cada` metros. */
-function tira(m, lu, a, b, cae, cada, r, desde = 0) {
+export function tira(m, lu, a, b, cae, cada, r, desde = 0) {
   const L = Math.hypot(...a.map((v, i) => v - b[i])), n = Math.max(2, Math.round(L / cada)), en = (t) => [mezcla(a[0], b[0], t), mezcla(a[1], b[1], t) - cae * 4 * t * (1 - t), mezcla(a[2], b[2], t)];
   m.tubo(Array.from({ length: 7 }, (_, i) => en(i / 6)), 0.02, '#3b2a26', { n: 4, tramos: 10, tapas: false });
   for (let i = 0; i < n; i++) {
@@ -208,7 +208,7 @@ function pascua(m, x, y, z, s, semi) {
   });
 }
 /** Una corona de pino con su moño. */
-function corona(m, x, y, z, ry, r = 0.36) {
+export function corona(m, x, y, z, ry, r = 0.36) {
   m.en({ x, y, z, ry }, () => {
     m.pon(new T.TorusGeometry(r, r * 0.3, 8, 20), VERDE);
     for (let i = 0; i < 9; i++) m.esfera(r * 0.13, i % 3 ? ROJO : ORO, { x: Math.cos(i * 0.698) * r, y: Math.sin(i * 0.698) * r, z: r * 0.27, n: 6 });
