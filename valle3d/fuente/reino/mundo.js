@@ -27,6 +27,8 @@ export const GATO = {
   estacion: { en: [47.65, 12.75, 32, 0.35], baja: [[50.2, 12.75, 30.4], [52.8, 11.7, 27.3]], via: [] },
   cabana: { en: [-8.3, 12.46, 39.6, 0.1], via: [[-10.4, 39.8], [-14.2, 39], [-15.2, 36.4], [-15.2, 33]], llano: 12.42 },
 };
+/** El castillo con su vitral y la torre de los libros. */
+export const LUCE = [[29.5, 47, 42, 56, -10], [48.5, 58.5, 36, 52, -8]];
 /** La sierra nevada de detrás asomaría por los huecos de esta silueta. */
 export const OTRA_DETRAS = false;
 /** Al pie de la peña la hierba se vuelve tierra pisada, y la roca del suelo no se ve: la de verdad es la peña. */

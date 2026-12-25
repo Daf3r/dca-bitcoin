@@ -24,6 +24,8 @@ export const CUMBRE = null;
 export const GIRO = (L) => [[0, -0.12], [24, 0.06], [48, 0.32], [59, 0.33], [81, -0.1], [92, 0], [110, 0.24], [133, -0.1], [152, -0.06], [L, -0.12]], PRISA = 1;
 /** (600) Los escondites del gato que aquí quedan en otra parte: `en`, dónde se pone, y cómo se va (escondite.js: `SALE`). */
 export const GATO = {};
+/** (652) Lo que en la tele ninguna tarjeta debe tapar, además del camino, los osos y los letreros: [desde x, hasta x, desde y, hasta y, z]. */
+export const LUCE = [];
 /** La montaña nevada de detrás, a la derecha. */
 export const OTRA_DETRAS = true;
 /** Lo que cambia en el color del suelo del valle (suelo.js: `PIEL`): aquí, nada. */

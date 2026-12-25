@@ -273,7 +273,7 @@ export function colocarTarjetas() {
   const [arriba, derecha, abajo, izquierda] = (margenes || '0 0 0 0').split(/\s+/).map(Number.parseFloat);
   const area = { x1: izquierda, y1: arriba, x2: W - derecha, y2: H - abajo };
   const g = { W, H, borde, area, gap: Math.max(MARGEN + 2, Math.round(borde * 1.1)), cot, L: saldo[0]?.x ?? borde, saldoB: saldo.length ? Math.max(...saldo.map((b) => b.y + b.h)) : H / 3 };
-  const { duros, suaves, pueblo, lago, sobre } = obstaculosTV(base);
+  const { duros, suaves, pueblo, lago, sobre, ancha } = obstaculosTV(base);
   const opts = { W, H, margen: MARGEN, borde: 6 }; // del borde de la pantalla basta con no salirse; los rieles ya dejan su margen
   const puestas = new Map();
   const vertical = W < 900 && H >= W;
@@ -311,7 +311,11 @@ export function colocarTarjetas() {
   const bajo = W < 1100 && (H < 540 || (H <= 700 && !$('tv-sismo').hidden));
   const estacionPrimero = (vertical || bajo) && !fiesta && !turnoApunte;
   if (estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago, sobre);
-  for (const id of fiesta ? ['tv-fiesta', 'tv-reloj', 'tv-sismo'] : ['tv-ultimo', 'tv-reloj', 'tv-sismo']) {
+  // (652) Con una montaña ancha arriba, bajo el precio no cabe nada: su traza y el último bloque se turnan el sitio que queda, cuarenta segundos cada uno.
+  const turnos = Boolean(ancha) && !vertical && !bajo && !fiesta && !$('tv-red').hidden && !$('tv-sismo').hidden;
+  for (const id of ['tv-red', 'tv-sismo']) $(id).classList.toggle('por-turnos', turnos);
+  const tocaRed = turnos && (vueltaRed - inicioRed) % 4 > 1;
+  for (const id of fiesta ? ['tv-fiesta', 'tv-reloj', 'tv-sismo'] : ['tv-ultimo', 'tv-reloj', ...(tocaRed ? [] : ['tv-sismo'])]) {
     if (colocar(id) || id !== 'tv-fiesta') continue;
     // En un hueco muy estrecho el texto exacto se conserva sin el dibujo.
     const caja = $(id);
@@ -325,6 +329,9 @@ export function colocarTarjetas() {
     }
   }
   if (!estacionPrimero) colocarRed(g, base, duros, puestas, suaves, vertical, pueblo, lago, sobre);
+  if (tocaRed) {
+    if (puestas.has('tv-red')) $('tv-sismo').dataset.sitio = '0'; else colocar('tv-sismo');
+  }
   moverTarjetas(puestas, base, duros);
 }
 

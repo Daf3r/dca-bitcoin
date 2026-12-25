@@ -9,7 +9,7 @@ import { barrio } from './barrio.js';
 import { dondeJuegan, miraLaCalle } from './barrio-plano.js';
 import { halos } from './camino.js';
 import { caminoEncendido, refugios, rio } from './ladera.js';
-import { acomodaRotulo, CUMBRE, prepara, PRISA, ROTULOS, SUELO } from './mundo.js';
+import { acomodaRotulo, CUMBRE, LUCE, prepara, PRISA, ROTULOS, SUELO } from './mundo.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
 import { detalles } from './detalle.js';
@@ -1593,6 +1593,8 @@ export async function montar(lienzo, op) {
     /** Sube la escena de la orilla estos píxeles. */
     alza(px) { if (px === undefined) return alza.k * al; alza.a = px / al; pide(); return px; },
     cajasOsos: () => [caja('osos')],
+    /** (652) Lo que luce en este mapa y no se tapa, en la pantalla: [x, y, x, y] de cada cosa. */
+    luce: () => LUCE.map(([a, b, c, d, z]) => [...enPantalla(new T.Vector3(a, d, z)), ...enPantalla(new T.Vector3(b, c, z))]),
     cajaTu: () => cajaDe(yo),
     /** Dónde está cada vecino del pueblo que se ve: { quien: [x, y, z, hacia dónde mira] }. Lo usan las pruebas. */
     get sitios() { return Object.fromEntries(osos.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)).map((s) => [s.quien, [s.obj.position.x, s.obj.position.y, s.obj.position.z, s.obj.rotation.y]])); },

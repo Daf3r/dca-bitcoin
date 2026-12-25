@@ -28,8 +28,10 @@ Los vecinos de cerca eran estatuas; ahora son los osos de verdad, y cuestan los 
 - **El teleférico**: la segunda torre mide 6.3 m y no 9.2. Con la altura de la foto, el cable pasaba de largo la estación de arriba, bajaba en picada y la cámara daba un tirón. Es lo único que se aparta de la foto aprobada.
 - **El último viaje de las 22:00** sale un segundo antes, en los dos mapas: así quien se baja primero no se alcanza con quien viene detrás.
 - **Los faroles** se encienden con los metros andados, no con la altura: en el reino el camino a veces baja.
+- **La tele**: ninguna tarjeta tapa la capital ni la torre de los libros. Como la peña es ancha arriba, bajo el precio ya no cabe nada: la traza del precio y el último bloque se turnan el sitio de la izquierda, cuarenta segundos cada uno y con un fundido. (`mundo.js: LUCE`, `tv.js: colocarTarjetas`)
 - **El gato** tiene otros dos escondites. En los de siempre quedaba en el aire o dentro de una casa. «En la puerta de la cabaña» cambia de nombre en el PR 3.
 
+![La tele, a 1920](../pulido-visual/652/la-tele.webp)
 ![Los letreros, de cerca](../pulido-visual/652/letreros.webp)
 ![El gato, en la estación y junto a la casa de guardia](../pulido-visual/652/el-gato.webp)
 
