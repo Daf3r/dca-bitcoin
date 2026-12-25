@@ -23,10 +23,10 @@ export const CAMBIOS = [
   {
     id: '2026-12-wc-lugares-nuevos',
     items: [
-      'En el lago hay una isla con su faro, que da un destello con cada bloque de Bitcoin.',
-      'Detrás de la cascada hay una cueva: un cristal por cada campamento alcanzado.',
-      'Toca la cumbre y te sientas con los tres. Enfrente, entre las nubes, asoma la montaña que sigue.',
-      'Detrás del puente hay una playa. En Semana Santa y en agosto, medio pueblo se va para allá en tren.',
+      'En el lago hay una isla con su faro: un destello con cada bloque de Bitcoin.',
+      'Detrás de la cascada hay una cueva, con un cristal por campamento alcanzado.',
+      'Toca la cumbre y siéntate con los tres. Enfrente asoma la montaña que sigue.',
+      'Detrás del puente hay una playa. En Semana Santa y en agosto se va en tren.',
     ],
   },
   {
