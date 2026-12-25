@@ -2366,7 +2366,8 @@ try {
         primera: document.querySelector('#dh-linea .h-primera strong')?.textContent,
         hoy: document.querySelector('#dh-linea li:last-child strong')?.textContent,
         desborda: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
-        svgsDecor: [...document.querySelectorAll('#historia svg')].every((s) => s.getAttribute('aria-hidden') === 'true'),
+        // Un dibujo dentro de otro ya va oculto con él: el 25 de diciembre, «Tal día como hoy» lleva una canoa.
+        svgsDecor: [...document.querySelectorAll('#historia svg')].every((s) => s.closest('svg[aria-hidden="true"]')),
         hueco: document.querySelector('#dh-medallas .medalla.bloq small')?.textContent, textoMedalla: document.getElementById('vi-taller').innerText.replace(/\s+/g, ' '),
       }));
       ok(h.ganadas >= 3 && h.bloq === 0 && h.medallas === h.ganadas, `medallas: en la vitrina, las ganadas (${h.ganadas}); la que viene solo sale en el taller (504)`);
