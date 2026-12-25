@@ -7,9 +7,11 @@ Idea 56 de [las cien](../../proxima-version.md). El 24 dic 2026 el dueño pidió
 Los números son de ejemplo. Ninguno sale del libro de la familia.
 
 ## Lo que se propone
-1. **Primero crece el valle de hoy.** Una montaña dura años; el pueblo es lo que puede cambiar cada pocas semanas.
+1. **Primero crece el valle de hoy**, en los dieciséis pasos que la app ya celebra de 1.25M a 10M. Cada uno deja algo.
 2. **Después, otro valle con el mismo mapa y otra cara.** Otra montaña, otra roca, otros tejados, otro bosque y vecinos nuevos. La anterior queda encendida enfrente y se visita.
-3. **Una montaña cada 10 millones.** Diez montañas son un bitcoin, y todas cuestan lo mismo de subir.
+3. **Una montaña cada 10 millones**, y la misma regla después. Diez montañas son un bitcoin; con 75 caben los 21 millones que existirán.
+4. **La app se viste del valle donde se vive**: la escena, las fotos de las tarjetas, su tira y el tono del menú. Nada cambia de sitio.
+5. **Los años también traen cosas**, compre mucho o poco: el árbol del libro crece con el calendario.
 
 | | El 555 proponía | Ahora se propone | Por qué |
 |---|---|---|---|
@@ -30,19 +32,21 @@ Ejemplo: saldo de 2M y 50,000 sats por semana.
 Con una sola montaña de 10M a 100M, la espera más larga entre dos banderas es de 19 años; con diez montañas, de 11 meses. Por eso hay cuatro relojes: cada semana un farol y cada dos semanas una parada (ya existen); **cada seis paradas una obra en el pueblo y con cada etapa un vecino con su casa (nuevos)**. Las paradas se ajustan al ritmo de cada quien, así que las obras llegan cada tres meses, se compre mucho o poco.
 
 ## Quién llega y cuándo
-| Etapa | Quién | Dónde |
+| Etapa | Qué llega | Dónde |
 |---|---|---|
-| 2.5M | La costurera | La casa morada |
-| 3M | La heladera | La heladería del cono gigante |
-| 3.5M | La florista | Floristería |
-| 4M | La mamá y su bebé | La casa turquesa del tendedero |
-| 4.5M | El relojero | Relojería de dos pisos |
-| 5M | La doctora | Clínica |
-| 6M | El carpintero | Taller abierto |
-| 7M | El locutor | La radio, con su antena |
-| 8M | Los gemelos | La casa turquesa |
-| 9M | La bombera | El cuartel, con su torre |
-| 10M | El barrio de arriba, completo | Fiesta y, a la mañana siguiente, el tren |
+| 1.25M · 1.75M · 2.25M | Obra: los solares, la heladería y la floristería | |
+| 1.5M | La costurera | La casa morada |
+| 2M | La heladera | La heladería del cono gigante |
+| 2.5M | La florista | Floristería |
+| 3M | La mamá y su bebé | La casa turquesa del tendedero |
+| 3.5M | El relojero | Relojería de dos pisos |
+| 4M | La doctora | Clínica |
+| 4.5M | El carpintero | Taller abierto |
+| 5M | El locutor | La radio, con su antena |
+| 6M | Los gemelos | La casa turquesa |
+| 7M | La bombera | El cuartel, con su torre |
+| 8M · 9M | Obra: la fila de arriba, la última casa y sus faroles | |
+| 10M | El pueblo entero | Fiesta y, a la mañana siguiente, el tren |
 
 En los valles nuevos: el guardabosques (pinares), la cafetalera (piedra negra) y la salinera (costa).
 
@@ -60,11 +64,39 @@ En los valles nuevos: el guardabosques (pinares), la cafetalera (piedra negra) y
 
 Caras con el mismo mapa: pinares, piedra negra, costa y nevada (esta, para la última).
 
+## A largo plazo
+| Saldo | Cada montaña vale | Son las |
+|---|---|---|
+| Hasta 10M | la de hoy | 1 |
+| Hasta 1 BTC | 10M | 2 a 10 |
+| Hasta 10 BTC | 1 BTC | 11 a 19 |
+| Hasta 100 BTC | 10 BTC | 20 a 28 |
+| Hasta 1,000 BTC | 100 BTC | 29 a 37 |
+| Todos los que existirán | diez veces más, cada nueve | 38 a 75 |
+
+- **Cinco a mano** (hoy, pinares, piedra negra, costa y nevada), cada una cuando falte más o menos un año. **Las demás salen de su número** (`recetas.mjs`): siete formas, ocho rocas, cinco prados, nueve tejas y cuatro bosques. La misma combinación tardaría 2,520 montañas en volver.
+- **El mismo oficio, otra persona** (`piezas/receta-osos.js`): cuatro médicos de una sola receta. Un vecino así es un renglón; uno con oficio nuevo, unos veinte.
+- **La otra orilla se puebla** antes de llegar (`piezas/enfrente.js`), sobre el [555](../../campamentos/555-la-montana-que-sigue.md).
+- **Los valles terminados** quedan en bolas de vidrio en el estante (`piezas/estante.js`), para la [casa por dentro](../../campamentos/575-tu-casa-por-dentro.md).
+- **El primer bitcoin**: la noche de los diez caminos y, al día siguiente, la foto de todos. Queda una estrella sobre la primera cumbre.
+- **Refugios en vez de banderas**, descartado: no toca la regla, pero la cumbre sigue igual de lejos.
+
+## La app vestida
+`app-vestida.mjs` abre la app de verdad con el libro de prueba y le entrega el valle compilado aparte, sin escribir en `app/static`. Lo que enseñó:
+- El tono del menú sale de una sola variable (`--isla`), y la tira de las tarjetas, de `--borde` ([535](../../campamentos/535-los-menus-cambian-con-la-estacion.md)).
+- **En el monitor, la montaña anterior queda detrás del saldo.** Hay que correrla o aclararla, y en la tele no ponerla ahí.
+- Los refugios de la foto están donde hoy (a un tercio y a dos tercios); con banderas cada 2.5M se mueven a cada cuarto.
+- **La entrada y las visitas siguen en el primer valle**: si cambiaran, cualquiera sabría que el saldo pasó de 10M. Tampoco enseñan la estrella.
+- La mini cabecera sale sin sus cerros, porque su tira es del valle de hoy.
+
+## Lo que llega con los años
+El árbol del libro se planta en el primer aniversario de la primera compra; a los 3 años tiene banca, a los 7 un columpio, a los 10 da sombra a la plaza, y cada 5 más, una pieza hecha por los vecinos. No depende de cuánto se compra.
+
 ## Los lotes
-1. **El pueblo crece**: el calendario de llegadas, las obras, once vecinos y sus casas.
-2. **La cumbre espera**: la montaña no se rehace el día que se llega, y entra la regla de los 10M. Son los doce archivos que llaman a `escalaMontana`, `lib.js` y `ritmo.py`. Antes de cruzar los 10M.
-3. **El segundo valle**: su cara en un archivo de datos, el pueblo casi vacío del primer día y la visita al anterior.
-4. **El viaje**, y poner al día la película, la tele, el Anuario y el respaldo.
+1. **El pueblo crece**: los dieciséis pasos, las obras, once vecinos con sus casas y el árbol de los años.
+2. **La cumbre espera**: la montaña no se rehace el día que se llega, y entra la regla de los 10M. Son los doce archivos que llaman a `escalaMontana`, `lib.js` y `ritmo.py`. La otra orilla empieza a poblarse. Antes de cruzar los 10M.
+3. **El segundo valle**: el archivo de datos de los valles, la receta, el pueblo casi vacío del primer día, la visita al anterior y el estante.
+4. **El viaje**, la app vestida, y poner al día la película, la tele, el Anuario y el respaldo. La noche del primer bitcoin, cuando falten un par de montañas.
 
 ## Lo que pesa
 Llamadas de dibujo, medidas con `MIDE=1` y **sin tarjeta gráfica** (tope: 320). Hay que repetirlas en un aparato real en el lote 1.
@@ -80,7 +112,7 @@ Llamadas de dibujo, medidas con `MIDE=1` y **sin tarjeta gráfica** (tope: 320).
 **Las casas nuevas van en una sola malla** (`piezas/negocios.js: barrio`): sueltas se pasan del tope. Cada osito son unas 4 llamadas.
 
 ## Lo que decide el dueño
-Por dónde empezar, qué camino, cuántas montañas (reabre «campamento = potencia de 10»), quién se muda, qué cara lleva el segundo valle y qué ositos se quedan.
+Por dónde empezar, qué camino, cuántas montañas (reabre «campamento = potencia de 10»), quién se muda, qué cara lleva el segundo valle, si la app se viste de cada valle, qué extras entran y qué ositos se quedan.
 
 ## Cómo se hacen las imágenes
 ```bash
@@ -89,8 +121,10 @@ cd docs/pulido-visual/montana-siguiente
 node bocetos.mjs postales pinar tomas/valle-pinar.json /tmp/pinar
 MIDE=1 node bocetos.mjs postales hoy tomas/crece.json /tmp/crece   # dice también las llamadas de dibujo
 ```
+- `app-vestida.mjs`: la app con otro valle. Necesita Python con Flask (`PYTHON=…`) y las fotos de `tomas/app-fotos.json` y `tomas/borde.json` en webp (`FOTOS=carpeta`).
+- `recetas.mjs`: `node recetas.mjs 5 6 7` dice cómo es cada montaña; el vestido `receta-12` la fotografía.
 - `vestidos.mjs`: qué cambia en cada valle. Reemplaza texto de `valle3d/fuente` al vuelo, **sin tocar esos archivos**; si la fuente cambia y no encuentra su texto, falla y lo dice.
-- `piezas/`: la montaña de enfrente, las palmas, los vecinos y los negocios. Sirven de punto de partida, no son el modelo final.
+- `piezas/`: la montaña de enfrente, las palmas, los vecinos, los negocios, el árbol, el estante y la tira de pino. Sirven de punto de partida, no son el modelo final.
 - `tomas/`: la cámara, la hora y el reparto de cada foto.
 
 Cada imagen se miró antes de ponerla. Son fotos quietas: **el movimiento no se revisó** y le toca al lote que lo construya, con la lista de [LEEME](../../../valle3d/LEEME.md).

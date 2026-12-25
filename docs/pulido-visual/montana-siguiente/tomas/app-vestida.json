@@ -1,0 +1,25 @@
+{
+ "nota": "Datos de prueba. `relevo`: quién toma el sitio de quién en la plaza. `fotos`: lo que se cambia por la foto del valle nuevo.",
+ "dia": "2026-11-18",
+ "compra": {
+  "fecha": "2025-12-08",
+  "sats": 13000000,
+  "monto": 9800
+ },
+ "relevo": {
+  "osezna": "gemela",
+  "abuela": "costurera",
+  "panadera": "doctora",
+  "globero": "carpintero",
+  "maestra": "relojero",
+  "musico": "guardabosques"
+ },
+ "fotos": {
+  "/foto-ruta-dia\\.webp": "foto-ruta-dia.webp",
+  "/foto-ruta-dia-luz\\.webp": "foto-ruta-dia-luz.webp",
+  "/foto-constancia-dia\\.webp": "foto-constancia-dia.webp",
+  "/borde-(hojas|gotas|picado|luces)\\.webp": "borde-pinos.webp",
+  "/foto-minicab\\.webp": "minicab.webp"
+ },
+ "css": "html[data-pestanas]:not([data-tv]) .pestanas{--isla:linear-gradient(#2a6350,#144538 46%,#0e382e)!important;border-color:#0e382e}html[data-adorno]{--borde:url(\"/borde-hojas.webp\");--borde-ancho:200px}body{background-color:#f3f3e6}"
+}

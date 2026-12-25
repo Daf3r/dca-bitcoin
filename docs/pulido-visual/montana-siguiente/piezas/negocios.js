@@ -176,3 +176,24 @@ export function gradas(puntos) {
   G.add(arma(m, new Modelo()));
   return G;
 }
+/** La tarima de la foto de todos: tres escalones de madera de `w` metros. */
+export function tarima(w = 30) {
+  const m = new Modelo(), y = altura(-30, 116);
+  [[0, 1.45], [1, 3]].forEach(([i, h]) => {
+    m.bloque(w, h + 3, 3.4, i ? '#b98a56' : '#c79a64', { y: h / 2 - 1.5, z: -3.4 - i * 3.4, r: 0.08 });
+    for (let k = 0; k < 4; k++) m.bloque(w + 0.1, 0.12, 0.72, k % 2 ? '#d3aa74' : '#c99c64', { y: h + 0.02, z: -2.1 - i * 3.4 - k * 0.84, r: 0.05 });
+  });
+  return arma(m, new Modelo());
+}
+/** El árbol del libro: se siembra en el primer aniversario y crece con los años. `k`: su talla. */
+export function arbolLibro(k = 1, banca = false) {
+  const G = new T.Group(), a = new T.Mesh(florido(), mate({ color: '#ffa8d2' })), m = new Modelo();
+  a.scale.setScalar(k); a.castShadow = true;
+  // Su corralito de piedras y la placa.
+  for (let i = 0; i < 16; i++) { const g = (i / 16) * PI * 2, r = 0.9 + k * 0.35; m.esfera(0.24, i % 2 ? '#cfc4ae' : '#b9ad96', { x: Math.cos(g) * r, y: 0.08, z: Math.sin(g) * r, sy: 0.7, n: 8 }); }
+  m.en({ x: 0, z: 1.5 + k * 0.35 }, () => { m.cil(0.06, 0.06, 0.7, MADO, { y: 0.35, n: 8 }); m.bloque(1.1, 0.62, 0.1, '#e7b04a', { y: 0.95, rx: -0.25, r: 0.05 }); });
+  if (k < 1.2) m.cil(0.05, 0.05, 2.2, MADC, { x: 0.42, y: 1.1, n: 8 });
+  if (banca) m.en({ x: 4.4, z: 0.7 }, () => { m.bloque(3, 0.16, 0.95, '#b7793f', { y: 0.8, r: 0.05 }).bloque(3, 0.7, 0.14, '#b7793f', { y: 1.4, z: -0.45, rx: -0.12, r: 0.05 }); for (const x of [-1.2, 1.2]) m.bloque(0.16, 0.8, 0.8, '#26364a', { x, y: 0.4, r: 0.04 }); });
+  G.add(a, arma(m, new Modelo()));
+  return G;
+}

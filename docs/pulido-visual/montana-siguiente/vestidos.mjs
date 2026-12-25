@@ -1,6 +1,7 @@
 // Los valles de prueba. Cada vestido dice, por archivo de valle3d/fuente, qué texto se cambia por cuál (o una función que recibe el archivo entero).
 // «hoy» es el valle de siempre. Nada de esto entra en la app: son bocetos para decidir.
 import { readFileSync } from 'node:fs';
+import { receta } from './recetas.mjs';
 
 const extra = (n) => readFileSync(new URL(`./piezas/${n}.js`, import.meta.url), 'utf8');
 const glsl = ([r, g, b]) => `vec3(${[r, g, b].map((v) => v.toFixed(3)).join(',')})`;
@@ -65,7 +66,7 @@ const vecinos = {
   ],
 };
 /** Los negocios y casas nuevos, entre las piezas de la calle. */
-const negocios = { 'calles.js': [['export const CALLES = { pinoDePlaza', `${extra('negocios')}\nexport const CALLES = { negocio, barrio, gradas, valija: () => maleta(), pinoDePlaza`], (t) => `import { maleta } from './forasteros.js';\n${t}`] };
+const negocios = { 'calles.js': [['export const CALLES = { pinoDePlaza', `${extra('negocios')}\nexport const CALLES = { negocio, barrio, gradas, tarima, arbolLibro, valija: () => maleta(), pinoDePlaza`], (t) => `import { maleta } from './forasteros.js';\nimport { florido } from './vegetacion.js';\n${t}`], 'vegetacion.js': [['function florido() {', 'export function florido() {']] };
 const nuevos = { ...vecinos, ...negocios };
 export const VESTIDOS = {
   hoy: {},
@@ -92,7 +93,7 @@ export const VESTIDOS = {
     'suelo.js': suelo('piedra'),
     'pueblo.js': [...tejas(['#7b4638', '#6a3a31', '#8d5342', '#5f342d', '#99604a'], '#4c2822'), ...fachadas(['#f2c14e', '#e8793f', '#59a9a0', '#f4e3c3', '#d9566b', '#6b8fc9'])],
     'vegetacion.js': [["['#4f9a50', '#62ab55', '#458c55']", "['#c9402f', '#4f9a50', '#3f8a48']"], ["OTONO = ['#ffb53d', '#f5a02e', '#ffc85c']", "OTONO = ['#ffd23d', '#ffc02e', '#ffe06a']"]],
-    'lejania.js': lejos(ANTERIOR),
+    'lejania.js': lejos([{ ...ANTERIOR[0], monte: SILUETA.pinar, suelo: 'pinar' }]),
   },
   // La costa: peñón dorado, palmeras en vez de pinos, ranchos de palma y arena.
   costa: {
@@ -102,7 +103,7 @@ export const VESTIDOS = {
     'pueblo.js': [...tejas(['#cfa866', '#bf9656', '#dcb877', '#b28a4c', '#e3c487'], '#96703a'), ...fachadas(['#7fd0cf', '#fff3dc', '#ff9f80', '#8cc7ee', '#ffd676', '#f7b6c6'])],
     'vegetacion.js': [['export function pino(n = 9) {', `${extra('palma')}\nfunction pinoDeSiempre(n = 9) {`], ['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 0.12, 0.60 + az() * 0.22)', "C.set('#ffffff').multiplyScalar(0.86 + az() * 0.2)"], ['C.setHSL(0.41 + az() * 0.05, 0.24, 0.50 + az() * 0.22)', "C.set('#ffffff').multiplyScalar(0.8 + az() * 0.2)"], ["OTONO = ['#ffb53d', '#f5a02e', '#ffc85c']", "OTONO = ['#ff8fb8', '#ff7aa8', '#ffa6c8']"]],
     'horas.js': [["agua: '#159aa6', aguaBaja: '#6fd3c4'", "agua: '#0fa3bf', aguaBaja: '#7fe6d2'"]],
-    'lejania.js': lejos(ANTERIOR),
+    'lejania.js': lejos([{ ...ANTERIOR[0], monte: SILUETA.piedra, suelo: 'piedra' }]),
   },
   // La más alta: agujas de hielo, nieve casi hasta el pueblo y tejados blancos.
   nieve: {
@@ -111,7 +112,7 @@ export const VESTIDOS = {
     'suelo.js': suelo('nieve'),
     'pueblo.js': [...tejas(['#eef4f8', '#dfeaf2', '#f8fbfd', '#d3e2ec', '#ffffff'], '#b7cbd9'), ...fachadas(['#d9566b', '#e7a13d', '#3f8f96', '#7a6ab8', '#c8503c', '#4f86b8'])],
     'vegetacion.js': [["['#3a7a55', '#7fb98a'], { y, ry: i * 0.7 }", "['#eaf3f7', '#4f8f7c'], { y, ry: i * 0.7 }"], ["VERDES = ['#5f9f52', '#6fae58', '#4f9160', '#83b85c', '#569a6c']", "VERDES = ['#dfeaf0', '#cfe0ea', '#e8f1f5', '#d6e6ee', '#f2f7fa']"], ["OTONO = ['#ffb53d', '#f5a02e', '#ffc85c']", "OTONO = ['#dfeaf0', '#e8f1f5', '#ffffff']"], ["['#6fa64c', '#7fb354', '#639a48', '#93bf5e']", "['#b9cfd6', '#cbdde2', '#a9c3cc', '#dbe8ec']"], ["['#4f9a50', '#62ab55', '#458c55']", "['#cfe0e4', '#dfeaee', '#bcd2d8']"]],
-    'lejania.js': lejos(ANTERIOR),
+    'lejania.js': lejos([{ ...ANTERIOR[0], monte: receta(9).monte, suelo: 'anil' }]),
   },
   // La cordillera de un bitcoin: diez montañas, vistas desde el lago. La primera es la de hoy.
   cordillera: {
@@ -126,3 +127,36 @@ export const VESTIDOS = {
 const vaConstruyendo = (v, n) => ({ ...v, 'pueblo.js': [...v['pueblo.js'], ['  fila.forEach(([x, z, ry, color, zoc, semi], i) => casa(', `  fila.splice(${n});\n  fila.forEach(([x, z, ry, color, zoc, semi], i) => casa(`]] });
 VESTIDOS['pinar-dia1'] = vaConstruyendo(VESTIDOS.pinar, 0);
 VESTIDOS['pinar-mitad'] = vaConstruyendo(VESTIDOS.pinar, 6);
+
+/** Cualquier montaña de la receta: `receta-12`, con la 11 encendida enfrente. */
+const PALMERAS = VESTIDOS.costa['vegetacion.js'].slice(0, 3), FLOR = VESTIDOS.costa['vegetacion.js'][3], ROJO = VESTIDOS.pinar['vegetacion.js'];
+for (let n = 2; n <= 400; n++) Object.defineProperty(VESTIDOS, `receta-${n}`, { get() {
+  const m = receta(n), a = receta(n - 1);
+  SUELO.esta = m.suelo; SUELO.antes = a.suelo;
+  return {
+    ...nuevos,
+    'geometria.js': [silueta(m.monte)],
+    'suelo.js': suelo('esta'),
+    'pueblo.js': tejas(m.tonos, m.orilla),
+    'vegetacion.js': { pinos: [], 'pinos y otoño': ROJO, palmeras: [...PALMERAS, FLOR], 'árboles en flor': [FLOR, ROJO[1]] }[m.bosque].concat(negocios['vegetacion.js'].filter((c) => !PALMERAS.concat(ROJO, [FLOR]).includes(c))),
+    'lejania.js': lejos([{ ...ANTERIOR[0], ...(n > 2 && { monte: a.monte, suelo: 'antes' }) }]),
+  };
+} });
+// La noche del primer bitcoin: los diez caminos encendidos a la vez.
+VESTIDOS['cordillera-llena'] = { ...VESTIDOS.cordillera, 'lejania.js': VESTIDOS.cordillera['lejania.js'].map((c) => Array.isArray(c) && c[0] === 'G.add(im, segunda());' ? [c[0], c[1].replace(/"hasta":[\d.]+/g, '"hasta":1').replace(/"n":0/g, '"n":34')] : c) };
+VESTIDOS['piedra-mitad'] = vaConstruyendo(VESTIDOS.piedra, 6);
+VESTIDOS['costa-mitad'] = vaConstruyendo(VESTIDOS.costa, 6);
+// (cada vestido con su propio bosque también deja usar el árbol del libro)
+for (const k of Object.keys(VESTIDOS)) if (VESTIDOS[k]['calles.js'] && VESTIDOS[k]['vegetacion.js'] !== negocios['vegetacion.js']) VESTIDOS[k]['vegetacion.js'] = [...VESTIDOS[k]['vegetacion.js'], ...negocios['vegetacion.js']];
+/** La otra orilla, con `n` casas ya levantadas. */
+for (const n of [3, 6, 9, 14]) VESTIDOS[`enfrente-${n}`] = { 'siguiente.js': [["'#ffb45a', 0.8), tren);", `'#ffb45a', 0.8), tren, ...poblada(alli, ${n}));`], (t) => `${t.replace("import { fbm, mezcla, Modelo, paso, ruido, semilla, tinta }", "import { fbm, mezcla, Modelo, paso, ruido, semilla, tinta }")}\n${extra('enfrente')}`] };
+/** Las bolas de vidrio del estante, una por valle terminado. */
+VESTIDOS.estante = {
+  'geometria.js': [silueta(null)],
+  'recuerdos.js': [["import { mate } from './materiales.js';", "import { mate } from './materiales.js';\nimport { MONTE_HOY, RUTA_HOY } from './geometria.js';\nimport { puntosDe } from './encuadre.js';"], (t) => `${t}\n${extra('estante').replace(/__([A-Z]+)__/g, (_, k) => `'${SILUETA[k.toLowerCase()]}'`)}`],
+};
+
+// El borde de las tarjetas en el valle de los pinares: una rama con sus piñas (se fotografía con `retratos`).
+VESTIDOS['borde-pinos'] = { 'guirnaldas.js': [['export const BORDES = {', `${extra('borde')}\nexport const BORDES = { pinos,`]] };
+// El mismo oficio, otra persona: cuatro médicos que salen de la receta de ositos.
+VESTIDOS['receta-osos'] = { ...negocios, 'osos.js': [...vecinos['osos.js'], ['const SENTADOS = new Set(', `${extra('receta-osos')}\nconst SENTADOS = new Set(`]] };
