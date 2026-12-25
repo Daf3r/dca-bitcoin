@@ -20,7 +20,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### El pueblo vive
 
 - **1. Caminan de una escena a otra** (hecha en el [467](campamentos/467-de-una-escena-a-otra-a-pie.md)). Al cambiar la hora, cada quien deja lo que hacía, camina a su nuevo sitio y saluda a quien se encuentra. Es el cambio que más se nota y casi todo lo demás se apoya en él.
-- **2. Juntos, no solo al lado** (hecha en el [470](campamentos/470-juntos.md)). La abuela tapa a la osezna con su paraguas. En la cena se pasan los platos. El 17 de junio, el osezno va en hombros. Son gestos entre dos, que hoy casi no hay.
+- **2. Juntos, no solo al lado** (hecha en el [470](campamentos/470-juntos.md)). La abuela tapa a la osezna con su paraguas. En la cena se pasan los platos. El 17 de junio, el osezno y el cartero dan una ronda. Son gestos entre dos, que hoy casi no hay.
 - **3. El farolero sale a trabajar** (hecha en el [468](campamentos/468-detalles-vivos.md)). El osito que vive en la barra de abajo baja a la plaza cuando oscurece y prende los faroles uno por uno. Al terminar vuelve a su lugar en la barra.
 - **4. El perro sigue al cartero** (hecha en el [468](campamentos/468-detalles-vivos.md)). Los animales también caminan: el perro va detrás del cartero, el gato se baja de la banca y la venada entra del bosque con su cría.
 - **5. El pueblo despierta y se duerme** (hecha en el [468](campamentos/468-detalles-vivos.md)). La panadera prende el horno a las cuatro y sale humo. De noche las ventanas se apagan una por una, y la última es la de la maestra.
@@ -81,14 +81,14 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **36. Concurso de piscuchas** (hecha en el [582](campamentos/582-el-concurso-de-piscuchas.md)). En octubre y noviembre, cuando sopla. Diez piscuchas en el aire, una que se enreda en la ceiba y un ganador distinto cada año.
 - **37. Regateo en el mercado** (hecha en el [544](campamentos/544-regateo-en-el-mercado.md)). El mercado del sábado ya se pone. Falta que compren de verdad: uno pregunta, la otra lo piensa, cierran el trato con un apretón de manos y se llevan la canasta.
 - **38. Barquitos de papel** (hecha en el [545](campamentos/545-barquitos-de-papel.md)). Después de la lluvia los oseznos sueltan barquitos en la quebrada. Bajan con la corriente hasta la laguna y el pescador los va devolviendo.
-- **39. Un día en la playa**. Un lugar nuevo, detrás del puente: arena oscura, palmeras y olas. En Semana Santa y en agosto el pueblo se va para allá en tren y la plaza se queda tranquila.
+- **39. Un día en la playa** (hecha en el [554](campamentos/554-un-dia-en-la-playa.md)). Un lugar nuevo, detrás del puente: arena oscura, palmeras y olas. En Semana Santa y en agosto el pueblo se va para allá en tren y la plaza se queda tranquila.
 - **40. La noche que se va la luz** (hecha en el [533](campamentos/533-la-noche-que-se-va-la-luz.md)). Una o dos veces al año se apagan los postes. Salen las candelas, se ven más estrellas que nunca y el farolero es el héroe de la noche.
 - **41. Llega el circo** (hecha en el [542](campamentos/542-llega-el-circo.md)). Una semana al año levantan una carpa a rayas en el prado. El globero hace malabares, el músico toca y los oseznos ensayan su número.
 
 ### Para jugar y para mirar
 
 - **42. ¿Dónde está el gato?** (hecha en el [600](campamentos/600-donde-esta-el-gato.md)). Cada día amanece en otro lado: en el tejado, en el kiosko, detrás de un puesto. Si lo encuentras, maúlla y queda en el cuaderno.
-- **43. La maqueta que giras**. El valle entero visto como una maqueta de mesa: lo giras con el ratón, te acercas y sigues viendo a todos moverse. Por detrás de la montaña todavía no hay nada, así que también habría que construir ese lado.
+- **43. La maqueta que giras** (hecha en el [622](campamentos/622-la-maqueta.md)). El valle entero visto como una maqueta de mesa: lo giras con el ratón, te acercas y sigues viendo a todos moverse. Por detrás de la montaña todavía no hay nada, así que también habría que construir ese lado.
 - **44. Viaja a cualquier día** (hecha en el [472](campamentos/472-viajar-por-el-ano.md)). El pueblo tiene fiestas todo el año, pero solo las ves si abres la app ese día. Con esto eliges una fecha y el valle te la enseña.
 - **45. Modo foto** (hecha en el [476](campamentos/476-el-modo-foto.md)). Se congela el valle, mueves la cámara y la luz, eliges el formato y la guardas. Sirve para tu fondo de 1920 × 1080 o para mandarla a la familia, siempre sin cifras.
 - **46. Pesca en la laguna** (hecha en el [606](campamentos/606-pesca-en-la-laguna.md)). Un juego de un minuto con el pescador. A veces sale una mojarra y a veces una bota. Cada pez nuevo queda en el cuaderno de avistamientos.
@@ -104,7 +104,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **53. La pizarra del domingo** (hecha en el [572](campamentos/572-la-pizarra-del-domingo.md)). Los domingos por la tarde la maestra saca la pizarra y cuenta la semana del libro y la del pueblo, en tres renglones escritos con tiza.
 - **54. El cartero trae los avisos** (hecha en el [514](campamentos/514-el-cartero-trae-los-avisos.md)). Los avisos dentro de la app llegan con él: camina hasta el frente, te enseña el sobre y lo abres. Si no lo abres, lo deja en el buzón.
 - **55. Un compañero para la subida** (hecha en el [511](campamentos/511-un-companero-para-la-subida.md)). Eliges quién sube contigo: el perro, el gato en la mochila o un búho que solo sale de noche. Te sigue por el sendero y duerme en la carpa.
-- **56. La montaña siguiente**. Cuando llegues a la cima, desde arriba se ve otra más grande al otro lado del lago. El tren te lleva y empieza un valle nuevo. El anterior se queda como está, para visitarlo.
+- **56. La montaña siguiente** (se ve desde la cumbre desde el [555](campamentos/555-la-montana-que-sigue.md); el valle nuevo está diseñado ahí y espera al dueño). Cuando llegues a la cima, desde arriba se ve otra más grande al otro lado del lago. El tren te lleva y empieza un valle nuevo. El anterior se queda como está, para visitarlo.
 
 ### Detalles chiquitos
 
@@ -120,13 +120,13 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### La escena, con más rincones
 
 - **63. Las pestañas son lugares** (hecha en el [563](campamentos/563-las-pestanas-son-lugares.md)). Al cambiar de pestaña, la cámara viaja a otro sitio del pueblo y ese sitio queda arriba. Así cada parte de la app tiene su propio lugar y no siempre la misma portada.
-- **64. La isla del faro**. Una islita en el lago con su faro y la casa del farero. De noche la luz da vueltas despacio y pasa por el agua, el puente y la falda de la montaña.
-- **65. La cueva detrás de la cascada**. La cascada esconde una entrada. Adentro hay cristales de colores, uno por cada campamento que alcanzaste, y el farolero te alumbra el camino.
+- **64. La isla del faro** (hecha en el [550](campamentos/550-la-isla-del-faro.md)). Una islita en el lago con su faro y la casa del farero. De noche la luz da vueltas despacio y pasa por el agua, el puente y la falda de la montaña.
+- **65. La cueva detrás de la cascada** (hecha en el [552](campamentos/552-la-cueva-de-los-cristales.md)). La cascada esconde una entrada. Adentro hay cristales de colores, uno por cada campamento que alcanzaste, y el farolero te alumbra el camino.
 - **66. Nieve en la cumbre** (hecha en el [468](campamentos/468-detalles-vivos.md)). De diciembre a enero nieva allá arriba, solo arriba. Los tres hacen un muñeco, le prestan un gorro y se tiran bolas de nieve.
 - **67. Amanece con neblina** (hecha en el [468](campamentos/468-detalles-vivos.md)). Algunas mañanas de noviembre a enero el pueblo amanece entre neblina y asoman los tejados. Se va levantando sola mientras sube el sol.
 - **68. Súbete al teleférico** (hecha en el [561](campamentos/561-subete-al-teleferico.md)). Tocas la cabina y haces el viaje completo por dentro, con alguien del pueblo al lado. Sirve también como paseo tranquilo cuando dejas la app abierta.
 - **69. La fogata del viernes** (hecha en el [471](campamentos/471-la-fogata-del-viernes.md)). Los viernes por la noche encienden una fogata en el prado. El músico toca, los pequeños queman bombones y la abuela cuenta algo.
-- **70. La vista desde arriba**. Tocas la cumbre y te sientas con los tres a mirar lo que quedó abajo: el pueblo encendido, el cafetal y el lago.
+- **70. La vista desde arriba** (hecha en el [553](campamentos/553-la-vista-desde-la-cumbre.md)). Tocas la cumbre y te sientas con los tres a mirar lo que quedó abajo: el pueblo encendido, el cafetal y el lago.
 - **71. A la altura del gato** (hecha en el [560](campamentos/560-a-la-altura-del-gato.md)). La cámara baja al suelo y sigue al gato por la plaza. Todo se ve enorme. Sería una vista más en «Recorrer el valle».
 - **72. Un día en medio minuto** (hecha en el [472](campamentos/472-viajar-por-el-ano.md)). Un botón que pasa el día entero en treinta segundos: el sol cruza, las sombras giran, la gente va y viene, se encienden los faroles y salen las estrellas.
 - **73. La tormenta se ve venir** (hecha en el [482](campamentos/482-la-tormenta-se-ve-venir.md)). Antes de llover, una cortina gris cruza el lago y se levanta viento. La gente recoge la ropa, tapa los puestos y corre a los portales. Hoy la lluvia empieza de golpe.
@@ -141,7 +141,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 - **79. El reloj del precio** (hecha en el [591](campamentos/591-el-reloj-del-precio.md)). Las últimas veinticuatro horas dadas la vuelta como un reloj. El color de fondo es el cielo de esa hora.
 - **80. La luna del halving** (hecha en el [590](campamentos/590-la-luna-del-halving.md)). Una luna que tarda cuatro años en llenarse. El día del halving sale llena sobre el lago y empieza otra vez.
 - **81. Todo de un vistazo en el monitor** (hecha en el [483](campamentos/483-todo-de-un-vistazo.md)). En una pantalla de 1920 hay espacio de sobra. Una vista para la PC con los cuatro gráficos juntos, sin deslizar, y el valle arriba como una franja. Al pasar por uno, los otros marcan el mismo día.
-- **82. El faro late con cada bloque**. Cuando la red mina un bloque nuevo, el faro del lago da un destello más fuerte. Es una forma tranquila de ver que Bitcoin sigue andando, sin números.
+- **82. El faro late con cada bloque** (hecha en el [551](campamentos/551-el-faro-late-con-cada-bloque.md)). Cuando la red mina un bloque nuevo, el faro del lago da un destello más fuerte. Es una forma tranquila de ver que Bitcoin sigue andando, sin números.
 
 ### Un Resumen que se siente en las manos
 

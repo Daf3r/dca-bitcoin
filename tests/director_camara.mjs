@@ -25,10 +25,10 @@ const media = (l, k) => { const x = l.filter((p) => p.lugar === k).map((p) => p.
 const DIAS = {
   'un día cualquiera': { h: 10, milpa: 'jilote' }, 'sin milpa': { h: 10 }, 'el rastrojo': { h: 10, milpa: 'rastrojo' }, 'una fiesta': { h: 10, momento: 'desfile', milpa: 'jilote' }, 'la noche': { h: 20.5 }, 'la madrugada': { h: 2, momento: 'noche' },
   'la lluvia': { h: 15, momento: 'lluvia', lluvia: 0.7, milpa: 'jilote' }, 'la tapisca': { h: 8, milpa: 'tapisca', faena: 'tapisca' }, 'el alba': { h: 5.8, milpa: 'jilote' }, 'las doce': { h: 23.9, momento: 'doce', cohetes: 1 },
-  'el arcoíris': { h: 16, momento: 'charcos', arco: 1, milpa: 'jilote' }, 'los azacuanes': { h: 9, milpa: 'doblada', azacuanes: 'sur' }, 'el Viernes Santo': { h: 10, momento: 'silencio' },
+  'el arcoíris': { h: 16, momento: 'charcos', arco: 1, milpa: 'jilote' }, 'los azacuanes': { h: 9, milpa: 'doblada', azacuanes: 'sur' }, 'un día de playa': { h: 11, momento: 'playa', milpa: 'rastrojo' }, 'el Viernes Santo': { h: 10, momento: 'silencio' },
 };
 const P = Object.fromEntries(Object.entries(DIAS).map(([k, d]) => [k, paseo(d)]));
-const PERMITE = { portada: ['plaza', 'tu', 'cumbre', 'laguna', 'milpa', 'tren'], plaza: ['portada'], tren: ['portada'], tu: ['cumbre', 'portada'], cumbre: ['tu', 'portada'], laguna: ['milpa', 'portada'], milpa: ['laguna', 'portada'] };
+const PERMITE = { portada: ['plaza', 'tu', 'cumbre', 'laguna', 'playa', 'milpa', 'tren'], playa: ['portada'], plaza: ['portada'], tren: ['portada', 'playa'], tu: ['cumbre', 'portada'], cumbre: ['tu', 'portada'], laguna: ['milpa', 'portada'], milpa: ['laguna', 'portada'] };
 for (const [k, l] of Object.entries(P)) {
   assert.ok(l.length > 25, `${k}: ${l.length} planos en una hora`);
   for (let i = 1; i < l.length; i++) assert.ok(PERMITE[l[i - 1].lugar].includes(l[i].lugar), `${k}: de ${l[i - 1].lugar} a ${l[i].lugar}`);
@@ -39,7 +39,8 @@ for (const [k, l] of Object.entries(P)) {
   assert.deepEqual(paseo(DIAS[k]), l, 'con lo mismo, el mismo paseo');
 }
 const dia = P['un día cualquiera'];
-assert.deepEqual([...new Set(dia.map((p) => p.lugar))].sort(), ['cumbre', 'laguna', 'milpa', 'plaza', 'portada', 'tren', 'tu'], 'un día cualquiera se ve todo');
+assert.deepEqual([...new Set(dia.map((p) => p.lugar))].sort(), ['cumbre', 'laguna', 'milpa', 'playa', 'plaza', 'portada', 'tren', 'tu'], 'un día cualquiera se ve todo');
+assert.ok(parte(P['un día de playa'], 'playa') > 0.35 && parte(P['un día de playa'], 'playa') > 4 * parte(dia, 'playa') && parte(P['un día de playa'], 'plaza') < 0.15, 'si el pueblo está en la playa, a la playa (554)');
 assert.ok(parte(P['una fiesta'], 'plaza') > 0.45 && parte(dia, 'plaza') < 0.2 && media(P['una fiesta'], 'plaza') > 1.7 * media(dia, 'plaza'), 'con fiesta, a la plaza, y se queda más');
 assert.ok(parte(P['la noche'], 'portada') > parte(dia, 'portada') + 0.1 && parte(P['la noche'], 'laguna') > 1.7 * parte(dia, 'laguna') && !P['la noche'].some((p) => p.lugar === 'milpa'), 'de noche, de lejos y al lago');
 assert.ok(parte(P['la madrugada'], 'portada') + parte(P['la madrugada'], 'laguna') > 0.8);
@@ -53,6 +54,13 @@ assert.ok(dia.filter((p) => p.lugar === 'tren').length >= 3, 'el tren sale varia
 const tele = paseo({ ...DIAS['un día cualquiera'], orilla: true });
 assert.ok(parte(tele, 'orilla') > 0.06 && parte(tele, 'orilla') < 0.2 && tele.every((p, i) => p.lugar !== 'orilla' || tele[i + 1]?.lugar === 'portada' || i === tele.length - 1), 'la orilla, una escena más, y se vuelve de lejos');
 assert.ok(tele.some((p) => p.lugar === 'milpa') && tele.some((p) => p.lugar === 'tu') && !paseo({ ...DIAS['la madrugada'], orilla: true }).some((p) => p.lugar === 'orilla'));
+// (553) En el Modo ambiental, además, uno se sienta en la cumbre: más al irse el sol y de noche. Sin decirlo (la tele), nunca.
+const cima = (k) => paseo({ ...DIAS[k], cima: true });
+for (const k of ['un día cualquiera', 'la noche']) {
+  const l = cima(k), n = parte(l, 'arriba');
+  assert.ok(n > 0.04 && n < 0.3 && l.every((p, i) => p.lugar !== 'arriba' || l[i - 1].lugar === 'portada' && [undefined, 'portada'].includes(l[i + 1]?.lugar)), `${k}: ${n}`);
+}
+assert.ok(parte(cima('la noche'), 'arriba') > parte(cima('un día cualquiera'), 'arriba') && !dia.some((p) => p.lugar === 'arriba'));
 // Elegir un lugar a mano: se queda lo que le tocó y el paseo sigue desde ahí.
 assert.equal(planoSiguiente({ h: 10, tren: null, falta: 8 }, { antes: ['portada', 'cumbre'], lleva: 119, toca: 120 }), null);
 assert.equal(planoSiguiente({ h: 10, tren: null, falta: 30 }, { antes: ['portada', 'gira'], lleva: 120, toca: 120 }).lugar, 'portada');

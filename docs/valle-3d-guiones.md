@@ -262,6 +262,7 @@ Van después del ánimo del precio (`DIARIO` en `guiones.js`). Los domingos por 
 | `apagon` | una o dos noches al año, 20:30 a 21:30 | Se va la luz: candelas en el suelo y en la mano, y la cara al cielo. La maestra señala la Vía Láctea y el farolero va de poste en poste; con cada uno que prende, los oseznos brincan ([533](campamentos/533-la-noche-que-se-va-la-luz.md)). Si es martes, viene del cuento: siguen en la misma rueda y con las mismas velitas ([584](campamentos/584-noches-de-cuento.md)). | sombras de manos en la pared; el gato que se asusta |
 | `heroe` | esa misma noche, 21:30 a 22:00 | Volvió la luz: el farolero, en medio, saluda y hace su reverencia, y los demás le aplauden | que lo suban en hombros |
 | `gloria` | el Sábado de Gloria, 7:00 a 16:00, y el Domingo de Pascua, 10:00 a 16:00 | El pueblo se va a la laguna: el osezno se tira del muelle, de bomba y de cabeza; la osezna flota en un pato de hule y los patitos la siguen; el farolero, en su llanta; sandía bajo las sombrillas, la maestra lee y el músico toca. El pescador reclama por el ruido y la abuela cuida la plaza ([534](campamentos/534-verano-en-la-laguna.md)) | una guerra de agua; que el pescador acabe tirándose también |
+| `playa` | de lunes a miércoles Santo y del 1 al 4 de agosto, 8:00 a 17:00 (el domingo, desde las 10:00) | Medio pueblo se va en el tren a la playa, detrás del puente. El osezno les corre a las olas y sale huyendo cuando vuelven; la osezna le da palmaditas a un castillo que es la montaña; la panadera, con su coco bajo la sombrilla; la abuela, dormida en la hamaca; la maestra y el cartero, con la pelota; el globero saluda al tren desde el andén. En la plaza se quedan el músico y el pescador ([554](campamentos/554-un-dia-en-la-playa.md)) | que alguien entierre al cartero en la arena; una carrera de cangrejos |
 | `canicula` | del 15 de julio al 15 de agosto, 14:00 a 17:00 | Lo mismo en chico: los oseznos, el farolero y la panadera con su sandía. En la plaza, cada quien en lo suyo | que un día vaya el cartero con todo y bolsa |
 | `noche` | 22:00 a 4:30 | Todos en casa. La abuela y la maestra conversan, el músico toca bajito y el cartero hace la ronda con su farolito | alguien que vuelva tarde a casa |
 | `mejenga` | algunos domingos, 15:00 | Partido con la pelota nueva; los mayores animan | porterías con mochilas |
@@ -290,7 +291,7 @@ Salen a la misma hora que en la escena dibujada (`cielo.js: turnoFiesta`).
 | `difuntos` | 1 y 2 de noviembre | Flores y papel de colores, con calma | una foto en el tablón |
 | `velitas` | 2 de noviembre, noche | Velitas en el suelo; se quedan en silencio | que las encienda uno |
 | `mangos` | marzo y abril | Mangos en la plaza y un canasto lleno | cortarlos con vara |
-| `padre` | 17 de junio | El osezno abraza al cartero, se le sube a los hombros y dan la vuelta del avión; tarjetas y aplausos | que otros pequeños pidan turno |
+| `padre` | 17 de junio | El osezno abraza al cartero, se toman de las manos y dan dos vueltas en ronda, con dos brinquitos; tarjetas y aplausos | que otros se sumen a la ronda |
 
 ### Las visitas · `cielo.js: visitaDelDia`
 | Momento | Quién y qué hace | Se puede mejorar |
@@ -394,6 +395,13 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 | Cuándo | Quién | Qué hace | Qué podría crecer |
 |---|---|---|---|
 | 13 y 14 de diciembre, de 19:00 a 5:00 | El guía, el chiquitín y el de la camisita | Bajan al prado, se echan en una manta de cuadros y cuentan estrellas fugaces; con cada grande, uno la señala | que uno se quede dormido; que Constancia lleve la cuenta en su cuaderno |
+
+## La cueva de los cristales (552)
+| Cuándo | Quién | Qué hace | Qué podría crecer |
+|---|---|---|---|
+| Al entrar por la cascada, a cualquier hora | El farolero | Entra delante con su farol, mira cada cristal al encenderse, sube el farol para que se vean todos, saluda y cada tanto lo vuelve a subir | que un día lo acompañe el osezno |
+
+- Es otra escena (`cueva.js`): mientras se está dentro no se ve la plaza, así que el farolero no está en dos sitios.
 
 ## La rockola (cuando alguien pone una canción) · [601](campamentos/601-la-rockola-del-pueblo.md)
 | Cuándo | Quién | Qué hace | Lleva |

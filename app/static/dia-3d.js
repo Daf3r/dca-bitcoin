@@ -14,16 +14,16 @@ export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardece
 export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor', 'data-cohetes', 'data-turno', 'data-mueve', 'data-mueve2', 'data-hora-valle', 'data-media-hora', 'data-tiempo', 'data-viento', 'data-arcos', 'data-suelo', 'data-animo', 'data-fiesta-hito', 'data-mar-niebla'];
 
 /** Lo que toca según el calendario (`cielo.js` lo deja en `<html>`). Los regalos de la cumbre llegan con los cohetes del 24 y se quedan el 25.
- * @param {{ fauna?: string, traje?: string, cumple?: boolean, llegadas?: () => string[], familia?: any[], sopla?: string }} suyo quién visita el claro (`arte-fauna.js`), el traje del guía, si alguien
- * cumple años y qué días se llegó a una meta. `capsula`: el cofre de las cartas (fechas-3d.js: cofre), que solo manda la portada
+ * @param {{ fauna?: string, traje?: string, cumple?: boolean, llegadas?: () => string[], cumbres?: () => string[], familia?: any[], sopla?: string }} suyo quién visita el claro (`arte-fauna.js`), el traje del guía, si alguien
+ * cumple años, qué días se llegó a una meta y cuáles de ellos fue a una cumbre (555). `capsula`: el cofre de las cartas (fechas-3d.js: cofre), que solo manda la portada
  * @param {{ cintas: number[], abre: number, abierto: boolean }} [capsula] */
-export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = () => [], familia = [], sopla } = {}, capsula) {
+export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = () => [], cumbres = () => [], familia = [], sopla } = {}, capsula) {
   const raiz = document.documentElement, C = window.libroCielo, oscuras = () => laLuz(C, C.dia(), C.hora(), cumple || Boolean(capsula?.abre) || Boolean(raiz.dataset.fiestaHito));
   return {
     ...arma(C.dia(), C.hora(), { ...raiz.dataset, navidad: raiz.hasAttribute('data-navidad'), cohetes: raiz.hasAttribute('data-cohetes') }, cumple, capsula?.abre), fauna, traje, familia, sopla, capsula: capsula && { ...capsula, hora: () => C.hora() },
     // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
     invierno: () => ({ ...invierno(C.dia(), C.hora()), geminidas: C.geminidas(C.dia(), C.hora()), frente: frente(raiz.dataset.tiempo, C.hora()), luces: luces(C.dia(), C.hora(), raiz.dataset.turno, oscuras()) }),
-    acampa: () => acampada(llegadas(), C.dia(), C.hora()),
+    acampa: () => acampada(llegadas(), C.dia(), C.hora()), cumbre: () => cumbres().includes(C.dia()),
   };
 }
 /** (484) Lo mismo para otro día y a otra hora, sin mover la fecha de la app: la película del ascenso y «El mismo lugar» miran el valle de entonces.
@@ -44,6 +44,12 @@ function cabinaDelDia(h, mueve, tiempo) {
   if (h < 6 || h >= 22 || mueve === 'azacuanes' || tiempo === 'aguacero') return false;
   return h < 17 ? 'tallador' : 'astronomo';
 }
+/** (554) A qué hora se vuelven de la playa los que hoy fueron: a las cinco, o antes si a la plaza le toca otra cosa. */
+const finDePlaya = (f, h, cumple, carta) => {
+  let x = Math.floor(h * 4) / 4 + 0.25;
+  while (x < 17 && momentoEn(window.libroCielo, f, x, { cumple, carta }) === 'playa') x += 0.25;
+  return x;
+};
 /** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
 function arma(f, h, marcas, cumple = false, carta = 0) {
   const { festivo, turno, mueve, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
@@ -55,7 +61,7 @@ function arma(f, h, marcas, cumple = false, carta = 0) {
     animal: C.animalDelPueblo(f, h), gato: dondeEstaElGato(f), teleferico: cabinaDelDia(h, mueve, tiempo), globo: globoDelDia(f),
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
-    turno: momento, trasCuento: momento === 'apagon' && momentoEn(C, f, 20.4) === 'cuentos', animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4), cuento: cuentoDe(f),
+    turno: momento, trasCuento: momento === 'apagon' && momentoEn(C, f, 20.4) === 'cuentos', animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4), cuento: cuentoDe(f), playaHasta: momento === 'playa' ? finDePlaya(f, h, cumple, carta) : 0,
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(f), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(f, h).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
     tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, seca: C.sequia(f), plata: C.plata(f, h), geminidas: C.geminidas(f, h), luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
@@ -145,6 +151,7 @@ export const MOMENTOS = {
   fogata: ['La fogata del viernes', 'La abuela cuenta algo que da un poquito de miedo. Los oseznos asan bombones.'],
   fresca: ['Chocolate y plática', 'Los mayores conversan y los oseznos persiguen luciérnagas. No alcanzan ninguna.'],
   gloria: ['Todos en la laguna', 'La plaza se quedó sola. La abuela dice que alguien tiene que cuidar las bancas.'],
+  playa: ['Se fueron a la playa', 'Medio pueblo tomó el tren tempranito. El músico se quedó cuidando la plaza.'],
   canicula: ['Tarde de canícula', 'Los oseznos se fueron a la laguna. Los demás aprovechan el silencio.'],
   luna: ['La noche de luna llena', 'Se ve sin farol. El músico dijo que solo una más, y de eso hace rato.'],
   apagon: ['Se fue la luz', 'Salieron las candelas y se ven más estrellas que nunca. El farolero ya va de poste en poste.'],
@@ -196,7 +203,7 @@ export const MOMENTOS = {
   difuntos: ['Flores para los que no están', 'Papel de colores, flores frescas y mucha calma.'],
   velitas: ['Las velitas', 'Una luz por cada recuerdo.'],
   mangos: ['Temporada de mangos', 'El canasto ya está lleno y siguen cayendo.'],
-  padre: ['Día del padre', 'Un abrazo bien apretado para el cartero y, después, una vuelta en hombros.'],
+  padre: ['Día del padre', 'Un abrazo bien apretado para el cartero y, después, una ronda tomados de las manos.'],
   paletero: ['Llegó el paletero', 'Suena la campanita y todos escogen sabor.'],
   cine: ['Cine en la plaza', 'Una sábana entre dos varas y una película de sombras.'],
   telescopio: ['Noche de telescopio', 'Sin luna se ven más estrellas. Se mira por turnos.'],

@@ -5,7 +5,7 @@ import { entero, etapasHasta, hoyISO, semana, simularAportes } from './calculos-
 
 // Los seis de siempre. Las paradas de antes del paseo (orilla.js) los toman por turnos; los trajes del guía salen de ellos.
 export const lugares = [
-  ['faro','Faro del lago'], ['molino','Molino del río'],
+  ['faro','Mirador del faro'], ['molino','Molino del río'],
   ['tren','Paso del pinar'], ['cristal','Jardín de cristal'],
   ['nido','Nido de nubes'], ['cabina','Teleférico'],
 ];

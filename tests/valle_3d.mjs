@@ -187,6 +187,26 @@ async function losVecinos(b) {
   if (process.env.PESA) console.log(Object.entries(pesa).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${n}`).join(" · "));
   assert.ok(cuantas <= 320, `el momento que más dibuja (${mas}) pasa de 320 llamadas por cuadro: ${cuantas}`);
   assert.ok(campo.siembra > campo[''] && Object.values(campo).every((n) => n <= 320), JSON.stringify(campo));
+  // (553) Desde la cumbre se ven las tres cabezas enteras y separadas, y al acomodarse ninguno se le encima a otro.
+  const tres = await p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), T = ['El guía', 'El de la camisita', 'El chiquitín'], sale = {};
+    for (const [an, al] of [[1920, 1080], [1240, 700], [844, 390], [390, 844]]) {
+      const lienzo = document.createElement('canvas');
+      document.body.append(lienzo);
+      const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [an, al], hora: 'dia', vista: 'arriba', t: 0, foto: true, fijo: true, dia: {} });
+      let junto = 9;
+      for (let t = 40; t < 60; t += 2.5) {
+        v.cuadro({ t, horas: ['dia'], arriba: 1 });
+        const P = T.map((q) => v.cabezaDe(q));
+        for (const [i, j] of [[0, 1], [0, 2], [1, 2]]) junto = Math.min(junto, Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]) / al);
+        if (P.some(([x, y]) => x < 0.05 * an || x > 0.95 * an || y < 0.4 * al || y > 0.9 * al)) junto = -1;
+      }
+      sale[`${an}x${al}`] = Number(junto.toFixed(3));
+      lienzo.remove();
+    }
+    return sale;
+  });
+  assert.ok(Object.values(tres).every((d) => d > 0.12), `las cabezas de los tres, vistas desde la cumbre: ${JSON.stringify(tres)}`);
   // (467) De un momento a otro se va a pie: nadie aparece de golpe en otro sitio, nadie sube o baja de un salto y dos vecinos no se enciman.
   const aPie = await p.evaluate(async () => {
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), mal = [];

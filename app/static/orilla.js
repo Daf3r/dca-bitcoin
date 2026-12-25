@@ -9,7 +9,7 @@ export const PARADA = 18, HITO = 36;
 /** Las seis regiones, en su orden, con sus seis lugares: uno de cada clase y nunca dos de la misma seguidos. Los identificadores de los seis
  * de siempre no cambian (`tren` es el pinar; `cabina`, el teleférico): de ellos salen sus fotos y sus trajes. */
 export const REGIONES = [
-  { id: 'lago', nombre: 'El lago', lugares: [['faro', 'Faro del lago', 'descanso'], ['molino', 'Molino del río', 'oficio'], ['embarcadero', 'El embarcadero', 'viaje'], ['garzas', 'La isla de las garzas', 'animales'], ['vado', 'El vado', 'cruce'], ['ninfas', 'Las ninfas', 'naturaleza']] },
+  { id: 'lago', nombre: 'El lago', lugares: [['faro', 'Mirador del faro', 'descanso'], ['molino', 'Molino del río', 'oficio'], ['embarcadero', 'El embarcadero', 'viaje'], ['garzas', 'La isla de las garzas', 'animales'], ['vado', 'El vado', 'cruce'], ['ninfas', 'Las ninfas', 'naturaleza']] },
   { id: 'bosque', nombre: 'El bosque', lugares: [['tren', 'Paso del pinar', 'viaje'], ['ceiba', 'La ceiba vieja', 'naturaleza'], ['apiario', 'El apiario', 'animales'], ['aserradero', 'El aserradero', 'oficio'], ['tronco', 'El tronco caído', 'cruce'], ['casa', 'La casa del árbol', 'descanso']] },
   { id: 'cafetal', nombre: 'El cafetal', lugares: [['beneficio', 'El beneficio de café', 'oficio'], ['cabina', 'Teleférico', 'viaje'], ['maquilishuat', 'El maquilishuat', 'naturaleza'], ['hamacas', 'Las hamacas', 'descanso'], ['torogoces', 'El paredón de los torogoces', 'animales'], ['bugambilias', 'El túnel de bugambilias', 'cruce']] },
   { id: 'talleres', nombre: 'Los talleres', lugares: [['horno', 'El horno de barro', 'oficio'], ['anil', 'El paso de añil', 'cruce'], ['cristal', 'Jardín de cristal', 'naturaleza'], ['palomar', 'El palomar', 'animales'], ['bus', 'La parada del bus', 'viaje'], ['pupuseria', 'La pupusería', 'descanso']] },
@@ -58,7 +58,7 @@ export const conArticulo = (nombre) => (/^(el|la|los|las) /i.test(nombre) ? nomb
 export const alLugar = (nombre) => `a ${conArticulo(nombre)}`.replace(/^a el /, 'al ');
 /** Varios lugares en un renglón: «Molino, arco y embarcadero». Con más de tres, cuántos faltan. @param {string[]} nombres */
 export function enFila(nombres) {
-  const cortos = nombres.map((n) => conArticulo(n).replace(/^\S+ /, '').replace(/^(faro|molino|arco|horno|beneficio|barco) .+/, '$1'));
+  const cortos = nombres.map((n) => conArticulo(n).replace(/^\S+ /, '').replace(/^(mirador|molino|arco|horno|beneficio|barco) .+/, '$1'));
   const l = cortos.length > 3 ? [...cortos.slice(0, 3), `${cortos.length - 3} más`] : cortos, junta = l.length > 1 ? `${l.slice(0, -1).join(', ')} ${/^h?i/.test(l.at(-1)) ? 'e' : 'y'} ${l.at(-1)}` : l[0];
   return junta[0].toUpperCase() + junta.slice(1);
 }

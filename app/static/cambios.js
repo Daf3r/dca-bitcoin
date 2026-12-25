@@ -12,12 +12,30 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
-    id: '2026-12-wd-paseos-por-el-valle',
+    id: '2026-12-wf-paseos-por-el-valle',
     items: [
       'Cada pestaña tiene su lugar arriba: la laguna, la plaza o el viaducto.',
       'Súbete al teleférico: toca una cabina y ve el valle por la ventana.',
       'Algunas mañanas sale un globo del prado. Tócalo y das la vuelta en él.',
       'En «Recorrer el valle», Plaza, puedes seguir al gato a su altura.',
+    ],
+  },
+  {
+    id: '2026-12-we-la-maqueta',
+    items: [
+      'El valle entero, sobre una mesa: en «Recorrer el valle», toca Maqueta.',
+      'Gírala con el dedo o el ratón y acércate: todos siguen en lo suyo.',
+      'La montaña ya tiene espalda, con su bosque, y cada casa, su patio.',
+      'En el Modo ambiental, la maqueta gira sola, despacio.',
+    ],
+  },
+  {
+    id: '2026-12-wc-lugares-nuevos',
+    items: [
+      'En el lago hay una isla con su faro: un destello con cada bloque de Bitcoin.',
+      'Detrás de la cascada hay una cueva, con un cristal por campamento alcanzado.',
+      'Toca la cumbre y siéntate con los tres. Enfrente asoma la montaña que sigue.',
+      'Detrás del puente hay una playa. En Semana Santa y en agosto se va en tren.',
     ],
   },
   {

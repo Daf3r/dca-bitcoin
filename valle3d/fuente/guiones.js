@@ -24,7 +24,7 @@ export const MOMENTO_ANO = {
   'n1-cuelga': 'cuelga', 'n1-plaza': 'elotes', 'n1-pinata': 'pinata', 'n1-dulces': 'dulces', 'd-flores': 'difuntos', 'd-vuelven': 'difuntos', 'd-velitas': 'velitas', 'i12-iglesia': 'domingo',
   'tp-mangos': 'mangos', 'p17-hombros': 'padre', 'vi-telescopio': 'telescopio', 'vi-boda': 'boda', 'vi-globos': 'globos', 'vi-fotografo': 'fotografo', 'vi-cine': 'cine', 'vi-paletero': 'paletero',
   // Las fechas que solo tienen escena aquí llegan ya con el nombre de su momento (app/static/fechas-3d.js).
-  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'aniversario', 'cumple', 'luna', 'apagon', 'heroe', 'visten', 'vistiendose', 'guardan', 'concurso', 'palmas', 'cuentos'].map((k) => [k, k])),
+  ...Object.fromEntries(['genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'cruz', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'calabiuza', 'musicos', 'aniversario', 'cumple', 'luna', 'apagon', 'heroe', 'visten', 'vistiendose', 'guardan', 'concurso', 'palmas', 'cuentos', 'playa'].map((k) => [k, k])),
 };
 /** Los turnos de un día cualquiera. Van después del ánimo del precio: si la semana se mueve, manda él. */
 export const DIARIO = { alba: 'amanece', amanece: 'amanece', manana: 'clases', mercado: 'mercado', tortillas: 'sombra', salida: 'sombra', siesta: 'siesta', tarde: 'trompo', vuelta: 'trompo', fresca: 'fresca' };
@@ -37,7 +37,7 @@ const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
 const entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u)), { sin, cos, max, min, floor } = Math;
 
 /** @param {any} c las manos del motor (momentos.js): `pieza`, `lleva`, `brinda`… */
-export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, copas, mano, brinda, canta, pasa, barre, cosas, de, RUTA, LARGO, MESA, puertaDeLaIglesia, extra }) {
+export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas, mano, brinda, canta, pasa, barre, cosas, de, RUTA, LARGO, MESA, puertaDeLaIglesia, extra }) {
   const paraguas = (q, a, b, lado = 1) => lleva(q, 'paraguas', lado, M.paraguas(a, b), V.parasol);
   const adorna = (k) => pieza(`banderines ${k}`, () => banderines(COLOR[k], TIRAS, { picado: k === 'agosto', corazon: k === 'amor' }), 0, 0, 0);
   /** Por donde pasa un desfile, el globero se hace a un lado y saluda desde ahí. */
@@ -424,9 +424,9 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       if (quien !== 'osezna') estan.osezna = deja;
       return { luz: [-34.4, 3.4, 105, 9], estan, saca: () => [adorna('nino'), p] };
     },
-    padre: (_d, h = enHombros([-35.6, 103.2], [abrazados(1), abrazados(-1)], [1.55, 0.4])) => ({
+    padre: (_d, h = enRonda([-35.6, 103.2], [1.75, 0.55], () => [de.cartero, de.osezno])) => ({
       estan: {
-        cartero: [-35.6, 103.2, 0.16, h.lleva], osezno: [-34.05, 103.6, -0.2, h.monta], osezna: [-29.6, 104.6, -0.35, ofrece(0)], globero: [-27.4, 102.6, -0.55, aplaude(0)], abuela: [-39.4, 101.0, 0.3, brinda(0.5)], maestra: [-24.8, 103.8, -0.7, aplaude(1)], panadera: [-31.4, 101.0, -0.05, aplaude(2)],
+        cartero: [-35.6, 103.2, 0.16, h.grande], osezno: [-33.85, 103.75, -0.2, h.chico], osezna: [-29.6, 104.6, -0.35, ofrece(0)], globero: [-27.4, 102.6, -0.55, aplaude(0)], abuela: [-39.4, 101.0, 0.3, brinda(0.5)], maestra: [-24.8, 103.8, -0.7, aplaude(1)], panadera: [-31.4, 101.0, -0.05, aplaude(2)],
       },
       lleva: () => [lleva('osezna', 'tarjeta', 1, M.tarjeta(AZUL), V.caja), ...copas('abuela')],
     }),
@@ -572,6 +572,8 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       estan: { abuela: [-38.7, 95.6, 0.12, (t) => { const [u] = ciclo(t, 17), k = 1 - entre(u, 11, 11.8, 14.6, 15.4); return { manos: [V.junta, { capas: [[V.reposa, 1], [[V.sopla, V.soplaB, 0.5 + 0.5 * sin(t * 5.4)], k]] }], mece: 0.25 * sin(t * 0.8), cielo: 0.14 * k, gira: 0.3 * sin(t * 0.31) }; }] },
       lleva: () => [lleva('abuela', 'soplador', 1, M.soplador, V.sopla)],
     }),
+    // (554) Los días de playa: medio pueblo se va en el tren (playa-gente.js) y la plaza se queda con el músico y el pescador.
+    playa: () => ({ fuera: ['panadera', 'abuela', 'globero', 'maestra', 'cartero', 'osezna', 'osezno'], estan: {} }),
     // De 12:30 a 14:00: el osezno duerme en la hamaca y la abuela lo mece. El cartero cabecea de pie.
     siesta: () => ({
       fuera: ['maestra'],

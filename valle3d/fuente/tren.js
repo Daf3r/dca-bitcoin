@@ -178,6 +178,7 @@ export function tren() {
     // Mientras hay uno en el andén, el siguiente espera a que la vía quede libre.
     return alto && t >= alto.R && t - tt < alto.R + ALTO.libre ? { s: -99, antes: () => -99, desde: 0, y } : { s: INI + tt * VEL, antes: (e) => INI + (tt - e) * VEL, desde: tt, y };
   };
+  G.userData.taller = { piezas, humo: hg, tt: (t) => (t + 14) % CICLO }; // (554) para el ramal de la playa
   G.userData.va = (t) => {
     const tt = (t + 14) % CICLO, asoma = (ASOMA - INI) / VEL, { s, y } = va(t), k = (s - ASOMA) / (BOCA - ASOMA);
     return { tren: k >= 0 && k <= 1 && !(y > ALTO.llega && y < ALTO.sale) ? k : null, falta: s < 0 ? CICLO : y >= 0 && y < ALTO.libre ? (y < asoma ? asoma - y : CICLO) : (asoma - tt + CICLO) % CICLO };

@@ -4,7 +4,7 @@ La primera de las seis regiones del paseo, completa: seis lugares y dos etapas c
 
 | Lugar | Clase | Qué pasa ahí |
 |---|---|---|
-| Faro del lago | descanso | Es el de siempre, con su casita |
+| Mirador del faro | descanso | Desde el [550](550-la-isla-del-faro.md): el osezno mira la isla por el catalejo y el farolero recibe |
 | Molino del río | oficio | La rueda gira y el sendero cruza por el puente |
 | El embarcadero | viaje | El pescador lleva a la osezna en la barca con toldo; la maestra les dice adiós desde la orilla |
 | La isla de las garzas | animales | Tres pescan, dos anidan en el amate y una planea; el osezno y la abuela miran desde la cerca |
@@ -16,8 +16,8 @@ La primera de las seis regiones del paseo, completa: seis lugares y dos etapas c
 Alcanzan hasta finales de marzo al ritmo de hoy (dos semanas por parada). Las regiones que faltan enseñan su prado con el letrero hasta que lleguen sus lotes.
 
 ## Cómo está hecho
-- `valle3d/fuente/lago.js`: cada lugar es un objeto con su suelo, su agua, su sendero, lo que estorba y `haz(c)`, que lo arma. El faro y el molino reutilizan las
-  piezas de `lugares.js`. Los hitos miden 36 metros; los demás, 18.
+- `valle3d/fuente/lago.js`: cada lugar es un objeto con su suelo, su agua, su sendero, lo que estorba y `haz(c)`, que lo arma. El molino reutiliza las
+  piezas de `lugares.js`; el mirador del faro está en `mirador-faro.js`. Los hitos miden 36 metros; los demás, 18.
 - **Un solo abrigo en Navidad** (`orilla.js: ABRIGO`): gorro para quien va con la cabeza libre; con sombrero, gorra, flor o moño, bufanda.
 - **Las fotos salen del mismo valle** (`valle3d/orilla.json`, con `postales.mjs`), con la montaña detrás. `lugar` cuenta la cámara desde el centro de un lugar y
   `cada` saca las cuatro horas, con y sin Navidad:

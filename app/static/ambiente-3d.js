@@ -1,6 +1,9 @@
 // (453) El Modo ambiental con el valle en 3D: la misma pantalla de visitas, a toda la ventana y sin una sola cifra. La cámara pasea despacio por
 // el valle, según lo que pasa en él (465, director-camara.js), y un cartel cuenta qué se ve. No importa el libro: el caminante sube con las horas del día, no con el saldo.
 import { CAMBIAN, cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, cartelDePlaza, conPizarra, desdeLasDoce, diaDelValle, GEMINIDAS, hiloDelDetalle, HORA } from './dia-3d.js';
+import { cartelDeArriba } from './arriba-3d.js';
+import { cartelDeMaqueta, fundido, TECLAS } from './maqueta-3d.js';
+import { cartelDePlaya } from './playa-3d.js';
 import { planoSiguiente } from './director-camara.js';
 import { calidad } from './tresd.js';
 
@@ -12,13 +15,14 @@ const LUGARES = {
   tren: ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.'],
   tu: ['El caminante', 'Sale con el alba y sube con las horas, hasta que se esconde el sol.'],
   gira: ['Mira por donde quieras', 'Arrastra para girar y acércate.'],
+  maqueta: cartelDeMaqueta(),
 };
 /** (479) Desde un comprobante se llega a ese día con «Tú» donde iba: un punto del camino, de 0 a 1. Es una altura y no una cifra: aquí no hay
  * nada del libro. Si luego se viaja a otro día, vuelve a subir con las horas. */
 const PEDIDO = new URLSearchParams(location.search), ALTO = Number(PEDIDO.get('alto'));
 const alli = () => (ALTO > 0 && ALTO <= 1 && cielo.dia() === PEDIDO.get('dia') ? ALTO : 0);
 const alturaDeHoy = () => alli() || alturaDelDia(cielo.hora());
-const A_MANO = ['plaza', 'escuela', 'tu', 'cumbre', 'milpa', 'laguna', 'tren', 'gira', 'portada'];
+const A_MANO = ['plaza', 'escuela', 'tu', 'cumbre', 'arriba', 'milpa', 'laguna', 'playa', 'tren', 'gira', 'maqueta', 'portada'];
 
 /** Hasta dónde ha subido el caminante: sale a las 5 y a las 18 llega a la torre, donde no tapa a los osos de la cumbre. Ahí se queda hasta
  * que el valle se duerme. */
@@ -43,7 +47,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   boton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 
   /** El título y la línea de un lugar que no es la plaza. */
-  const letrero = () => (lugar === 'milpa' ? cartelDeMilpa() : lugar === 'escuela' ? cartelDeEscuela() : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca, valle.momento) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : lugar === 'tu' && alli() ? ['Hasta aquí', 'A esta altura del camino se llegó ese día.'] : LUGARES[lugar]);
+  const letrero = () => (lugar === 'milpa' ? cartelDeMilpa() : lugar === 'escuela' ? cartelDeEscuela() : lugar === 'laguna' ? cartelDeLaguna(valle.suena.pesca, valle.momento) : lugar === 'playa' ? cartelDePlaya(valle.momento, cielo.hora()) : lugar === 'arriba' ? cartelDeArriba({ h: cielo.hora(), estrellas: valle.suena.estrellas }) : lugar === 'cumbre' && valle.suena.estrellas ? GEMINIDAS : lugar === 'tu' && alli() ? ['Hasta aquí', 'A esta altura del camino se llegó ese día.'] : LUGARES[lugar]);
   /** Lo que se ve: el momento de la plaza o el nombre del lugar. Se retira solo. */
   function cuenta() {
     const [titulo, linea] = lugar === 'plaza' ? cartelDePlaza(valle) : letrero(), caja = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
@@ -58,16 +62,41 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   /** Va a un lugar y se queda `segundos` en él, contados con el reloj del valle: en un aparato lento, la cámara también llega. `luego`: el letrero
    * espera a que esté llegando. */
   function ve(k, calma, segundos, luego = false) {
+    const mesa = (k === 'maqueta') !== raiz.hasAttribute('data-am-maqueta');
     lugar = k;
     antes = [...antes.slice(-20), k];
     desde = valle.suena.t;
     toca = segundos;
     porContar = luego;
-    if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, calma);
+    if (mesa) alaMesa(k, calma);
+    else if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, calma);
     raiz.toggleAttribute('data-am-gira', k === 'gira');
     if (luego) cartel.replaceChildren();
     else cuenta();
   }
+  function marcaMesa(/** @type {boolean} */ si) {
+    raiz.toggleAttribute('data-am-maqueta', si);
+    boton.title = si ? 'Volver al valle' : 'Ir a otro lugar';
+    boton.setAttribute('aria-label', boton.title);
+  }
+  /** (622) A la maqueta no se vuela, y de ella tampoco: el lienzo se funde. Ahí da la vuelta sola, y si alguien la mueve, espera a que la suelte. */
+  function alaMesa(k, calma) {
+    const si = k === 'maqueta';
+    marcaMesa(si);
+    fundido(lienzo, async () => {
+      if (si) await valle.maqueta.prepara();
+      if (!valle || lugar !== k) return;
+      if (k === 'gira') { valle.ve('portada', 0.01); valle.suelta(); } else valle.ve(k, calma);
+      if (si) valle.maqueta.sola(3);
+    });
+  }
+  const teclea = (/** @type {KeyboardEvent} */ e) => {
+    if (lugar !== 'maqueta' || enFoto || !TECLAS[e.key] || e.key === 'ArrowDown' || e.altKey || e.ctrlKey || e.metaKey || $('am-mando')?.contains(document.activeElement)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation(); // aquí las flechas giran la maqueta; la luz se cambia con su botón
+    valle.maqueta.mueve(...TECLAS[e.key]);
+  };
+  document.addEventListener('keydown', teclea, true);
   let enFoto = false;
   const pausado = () => (!enFoto && quieto) || raiz.hasAttribute('data-reposo') || document.hidden;
   /** En pausa, la luz que se elige sí se ve: se mueve lo que tarda en cambiar y se vuelve a parar. Se cuenta con el reloj del valle: en un
@@ -95,7 +124,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     if (!valle || enFoto || pausado()) return;
     const { t, tren, falta, cohetes, estrellas } = valle.suena, lleva = t - desde, { milpa, faena, azacuanes } = dia.temporada, { lluvia, arco } = dia.tiempo;
     if (porContar && lleva > 4.5) { porContar = false; cuenta(); }
-    const p = planoSiguiente({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa, faena, azacuanes, lluvia, arco, estrellas }, { antes, lleva, toca });
+    const p = planoSiguiente({ h: cielo.hora(), momento: valle.momento, tren, falta, cohetes: cohetes > 0.05 ? cohetes : 0, milpa, faena, azacuanes, lluvia, arco, estrellas, cima: !estrellas }, { antes, lleva, toca });
     if (p) ve(p.lugar, p.calma, p.segundos, true);
   }
   boton.addEventListener('click', () => {
@@ -122,9 +151,11 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     mide.disconnect();
     mira.disconnect();
     document.removeEventListener('pointermove', raton);
+    document.removeEventListener('keydown', teclea, true);
     valle?.destruye();
     valle = null;
     raiz.removeAttribute('data-am-gira');
+    raiz.removeAttribute('data-am-maqueta');
     fuera();
   }
   try {
@@ -166,9 +197,9 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     /** (476) El modo foto: todos quietos; se mueven la cámara y la luz. */
     foto: {
       empieza() { enFoto = true; clearTimeout(tSuelta); valle.pausa(pausado()); valle.congela(true); },
-      acaba() { enFoto = false; valle.congela(false); valle.pasaElDia(null); valle.pausa(pausado()); ve(LUGARES[lugar] || ['plaza', 'escuela'].includes(lugar) ? lugar : 'portada', 1.4, 60); alDia(true); if (quieto) dejaVer(); },
+      acaba() { enFoto = false; valle.congela(false); valle.pasaElDia(null); valle.pausa(pausado()); ve(LUGARES[lugar] || ['plaza', 'escuela', 'arriba', 'playa'].includes(lugar) ? lugar : 'portada', 1.4, 60); alDia(true); if (quieto) dejaVer(); },
       luz: (h) => valle.pasaElDia(h),
-      ve: (k) => { lugar = k; valle.ve(k, 0.8); },
+      ve: (k) => { lugar = k; if (raiz.hasAttribute('data-am-maqueta')) { marcaMesa(false); fundido(lienzo, () => valle.ve(k, 0.01)); } else valle.ve(k, 0.8); },
       /** Se coge la cámara: desde aquí se mueve libre. */
       suelta: () => { if (!valle.libre) valle.suelta(); },
       gira: (...a) => valle.gira(...a),
