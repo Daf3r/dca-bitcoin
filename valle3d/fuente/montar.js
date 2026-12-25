@@ -20,6 +20,7 @@ import { MIRADOR_PALMAS } from './palmas.js';
 import { daLaHora, huellas, nevada, relojDeTorre, vaho } from './detalles.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
 import { cofreEnterrado, FUERA } from './cofre.js';
+import { franja } from './franjas.js';
 import { BASE, ESCUELA, letrasDeEscuela, PARED, PISO_E } from './escuela.js';
 import { familia } from './familia.js';
 import { LISTAS, mezclaHoras, luzDelPaso } from './horas.js';
@@ -488,7 +489,7 @@ export async function montar(lienzo, op) {
     // Si se está mirando la plaza y el pueblo se va a otro lado (al prado, a la obra, a la escuela) o vuelve, la cámara lo sigue.
     const va = mirador1(momento), venia = miraba;
     miraba = va;
-    if (va !== venia && cual === 'plaza' && !libre && cuadro && !FOTO) ve('plaza', 2.2);
+    if (va !== venia && (cual === 'plaza' || cual === 'historia') && !libre && cuadro && !FOTO) ve(cual, 2.2);
     if (nav) {
       nav.visible = Boolean(dia.navidad);
       nav.regalos.visible = Boolean(dia.regalos);
@@ -812,7 +813,7 @@ export async function montar(lienzo, op) {
   const vista = (k) => {
     if (VIVAS[k]) return VIVAS[k].pose;
     const v = VISTAS[k];
-    if (!v) return portada();
+    if (!v) return franja(k, { an, al, pie, franja: op.franja?.() || al }, tu.p, afuera(momentoDe(dia))) ?? portada(); // (563)
     const ancho = Math.max(1, (k === 'plaza' || k === 'tren' || k === 'escuela' ? 1.5 : 1.05) / as);
     const p = new T.Vector3(...v.p), o = new T.Vector3(...v.o), fov = Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho));
     // En vertical sobra alto: se sube la mirada para que haya más cielo (ahí va el cartel) y menos prado.

@@ -18121,4 +18121,11 @@ html #d-cuento button.cn-cerrar { position: absolute; right: 12px; top: 12px; z-
 #d-cuento .cn-pie .enlace { min-height: var(--toque); }
 @media (max-height: 520px) { #d-cuento .cn-foto { display: none; } }
 
+/* 563 · Las pestañas son lugares: bajo la mini-cabecera asoma una franja de la escena con el sitio de cada pestaña. Ahí no va el velo que la
+   funde al bajar, ni las cifras y los botones de la portada, que son de otra vista (vuelven al subir). */
+html[data-franja] .escena-velo, html[data-franja] .v3-rotulos > b { display: none; }
+html[data-franja] .escena > :is(button, .m-bandera, #m-pueblo, #m-parada, #m-fauna) { visibility: hidden; }
+/* La página termina arriba como una hoja, con las esquinas redondas, y no con un corte recto sobre el paisaje. */
+html[data-franja] .escena::after { content: ""; position: absolute; inset: auto 0 -1px; z-index: 3; height: 18px; border-radius: 18px 18px 0 0; background: var(--fondo); pointer-events: none; }
+
 :root { --fin-estilos: 1; }

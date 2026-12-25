@@ -15,6 +15,7 @@ import { calidad, companero, paseo, sigueLaTarjeta, tresD } from './tresd.js';
 import { peliculaDeHoy } from './cine-del-valle.js';
 import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
 import { encontrados, encuentra, SITIOS } from './gato.js';
+import * as lugares from './lugares-pestana.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
 const permitido = () => tresD() && conAmbiente() && !navigator.connection?.saveData && !raiz.hasAttribute('data-sin');
@@ -71,7 +72,8 @@ function coloca() {
   if (dice.dataset.ver) { const p = valle.cabezaDe(dice.dataset.ver); if (p) lleva(dice, p, '-50%'); }
   farol?.coloca();
   if (fuera) return;
-  capa.hidden = !valle.enPortada;
+  capa.hidden = !valle.enPortada && !raiz.dataset.franja;
+  if (raiz.dataset.franja) return; // (563) en la franja de una pestaña no hay cifras ni botones que seguir
   const toca = cuadro++ % 45 === 0;
   if (toca) ladoTu();
   for (const b of capa.children) {
@@ -211,7 +213,7 @@ async function encender() {
     const v = await montar(lienzo, {
       hilo: hiloDelDetalle, nivel: calidad.nivel, alAjustar: calidad.alAjustar,
       caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: hora(), altitud: alt, parada, campos: esc.campos.length,
-      marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), semanas: listaDeFaroles(), companero: companero(), dia: hoyDelValle(), doce: desdeLasDoce, alPintar: coloca, alPerder: apagar,
+      franja: lugares.altoFranja, marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), semanas: listaDeFaroles(), companero: companero(), dia: hoyDelValle(), doce: desdeLasDoce, alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
     });
@@ -222,6 +224,7 @@ async function encender() {
     raiz.toggleAttribute('data-tresd', true);
     coloca();
     alDia();
+    lugares.enciende(v, () => Boolean(fuera), descansa);
     avisa(true);
   } catch (e) {
     console.warn('Se conserva el valle dibujado.', e);
@@ -234,6 +237,7 @@ async function encender() {
 function apagar() {
   const estaba = valle, de = fuera;
   fuera = null;
+  lugares.apaga();
   suelta?.();
   suelta = null;
   de?.alApagar();
@@ -329,7 +333,7 @@ function alaTele() {
 /** El valle se para si no se ve. En un teléfono, también mientras la página se desliza, como el dibujo (efectos.js: `data-desliza`): retoma
  * donde iba al soltar. En el PC sigue vivo, que va sobrado. */
 function descansa() {
-  valle?.pausa(fuera?.quieto || tapada() || (!fuera && (raiz.hasAttribute('data-escena-fuera') || (valle.ligero && escena.hasAttribute('data-desliza')))) || (!fuera?.ventana && raiz.hasAttribute('data-reposo')));
+  valle?.pausa(fuera?.quieto || tapada() || (!fuera && (raiz.hasAttribute('data-escena-fuera') || (valle.ligero && (escena.hasAttribute('data-desliza') || lugares.conElDedo())))) || (!fuera?.ventana && raiz.hasAttribute('data-reposo')));
 }
 /** Muda el lienzo a la ventana del recorrido, o de vuelta a la portada con `null`. Devuelve el valle, si está. Con una `ventana` aparte, la página
  * se queda con el dibujo de siempre hasta que vuelva. @param {typeof fuera} suyo */
@@ -352,6 +356,7 @@ export function mudar(suyo) {
   cuadro = 0;
   valle.mide();
   alDia();
+  if (!suyo) lugares.regresa();
   return valle;
 }
 new MutationObserver(alDia).observe(raiz, { attributeFilter: [...CAMBIAN, 'data-efectos', 'data-escena-fuera', 'data-reposo', 'data-tv', 'data-tv-duerme'] });
@@ -369,7 +374,7 @@ document.addEventListener('pointermove', (e) => {
 /** El paseo que pidió la hoja y aún no sale: `sale`, cuándo; `llego` y `acabo`, a quién avisar. @type {any} */
 let pedido = null;
 paseo.pide = (antes = Promise.resolve()) => {
-  if (!valle?.enPortada || fuera || reducido() || raiz.hasAttribute('data-tv') || document.hidden) return null;
+  if (!valle || valle.vista !== 'portada' || valle.libre || fuera || reducido() || raiz.hasAttribute('data-tv') || document.hidden) return null;
   /** @type {any} */
   const p = { antes };
   pedido = p;

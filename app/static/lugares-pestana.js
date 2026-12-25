@@ -1,0 +1,74 @@
+// (563) Las pestañas son lugares. Con el valle en 3D, al ir a una pestaña queda arriba, bajo la mini-cabecera, una franja de la escena, y la
+// cámara vuela al sitio de esa pestaña: por donde vas (Resumen), la laguna (Gráficos), la plaza (Historia) o el viaducto (Movimientos).
+// Arriba del todo sigue la portada, con el saldo. No se crea ni se mide nada nuevo: es el mismo lienzo, que asoma un poco. Desde dónde se
+// mira cada lugar está en `valle3d/fuente/franjas.js`. Sin 3D, con «Esenciales», en «Todo junto» o en la tele, las pestañas van como siempre.
+import { $ } from './estado.js';
+import { asoma, enDock } from './pestanas.js';
+
+const raiz = document.documentElement;
+/** @type {any} el valle, mientras está en la portada */
+let valle = null;
+let presta = () => false, avisa = () => {};
+let pestana = $('principal').dataset.pestana || 'resumen', puesta = '', viene = 0, tope = 0, toca = false;
+
+/** Cuánto asoma, en píxeles. En una pantalla muy baja, nada: ahí hace falta todo el alto para leer. */
+export const altoFranja = () => (innerHeight < 560 ? 0 : Math.round(Math.min(200, Math.max(96, innerHeight * (innerHeight < 800 ? 0.145 : 0.17)))));
+const cabe = () => Boolean(valle) && !presta() && enDock() && !raiz.hasAttribute('data-tv') && altoFranja() > 0;
+/** Hasta dónde se baja al llegar a una pestaña: ahí se ve la franja entera. */
+const mide = () => { tope = $('principal').getBoundingClientRect().top + scrollY - $('minicab').offsetHeight - altoFranja(); };
+/** Se mira el lugar desde la mitad del camino hacia abajo, y la portada, más arriba; entre las dos, lo que ya estaba. */
+const abajo = () => viene > 0 || (tope > 0 && scrollY > tope * (puesta ? 0.42 : 0.6));
+
+/** Lleva la cámara a donde toca, si no está ya. `deUna`: sin vuelo, cuando la escena no se ve. */
+function pon(deUna = false) {
+  if (!valle) return;
+  const va = cabe() && abajo() ? pestana : '';
+  if (va === puesta) return;
+  const seVe = !raiz.hasAttribute('data-escena-fuera') && scrollY < tope + altoFranja();
+  // Desde la portada, en el teléfono, el vuelo espera a que la página pare: va algo más deprisa.
+  const calma = deUna || !seVe ? 0.01 : !puesta && valle.ligero ? 0.75 : 1;
+  puesta = va;
+  if (va) raiz.dataset.franja = va; else delete raiz.dataset.franja;
+  valle.ve(va || 'portada', calma);
+}
+asoma.alto = () => (cabe() ? altoFranja() : 0);
+asoma.va = () => {
+  if (!cabe()) return;
+  mide();
+  clearTimeout(viene);
+  viene = setTimeout(() => { viene = 0; pon(); }, 900); // lo que tarda la página en llegar
+  pon();
+};
+
+/** El valle ya está en la portada. `ocupado`: si ahora lo tiene otra ventana. `descansa`: a quién avisar cuando el dedo va por el contenido. */
+export function enciende(/** @type {any} */ v, /** @type {() => boolean} */ ocupado, /** @type {() => void} */ descansa) {
+  valle = v;
+  presta = ocupado;
+  avisa = descansa;
+  mide();
+  pon(true);
+}
+export function apaga() {
+  valle = null;
+  puesta = '';
+  delete raiz.dataset.franja;
+}
+/** Volvió de otra ventana, que deja la cámara en la portada: se la lleva a su lugar. */
+export function regresa() {
+  puesta = '';
+  delete raiz.dataset.franja;
+  requestAnimationFrame(() => { mide(); pon(); });
+}
+/** En el teléfono, con el dedo sobre el contenido (un gráfico, una fila), el valle espera: todo el aparato es para lo que se toca. */
+export const conElDedo = () => toca && Boolean(puesta);
+
+document.addEventListener('libro:pestana', (e) => {
+  pestana = /** @type {CustomEvent} */ (e).detail.pestana || 'resumen';
+  if (puesta) pon();
+});
+addEventListener('scroll', () => pon(), { passive: true });
+new ResizeObserver(() => { if (valle) { mide(); pon(); } }).observe($('montana'));
+new MutationObserver(() => { if (raiz.hasAttribute('data-tv')) pon(true); else regresa(); }).observe(raiz, { attributeFilter: ['data-tv'] });
+const dedo = (/** @type {boolean} */ si) => () => { if (toca === si || !valle?.ligero) return; toca = si; avisa(); };
+$('principal').addEventListener('pointerdown', dedo(true), { passive: true });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, dedo(false), { passive: true });
