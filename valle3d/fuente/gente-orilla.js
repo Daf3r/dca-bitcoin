@@ -13,13 +13,13 @@ import { carpa } from './parada.js';
 import { arranca, mezcla, Modelo, paso, rampa } from './util.js';
 import { sombras } from './vida.js';
 
-const { abs, atan2, cos, max, min, PI, sign, sin } = Math;
+const { abs, atan2, cos, hypot, max, min, PI, sign, sin } = Math;
 /** Los tres, lo que miden junto a «Tú» y su abrigo de Navidad. */
 const TRES = [['guia', 2.9, 'gorro'], ['camisita', 2.35, 'bufanda'], ['chiquitin', 1.95, 'bufanda']];
 /** Dónde se para cada uno para saludar y dónde se queda de noche: metros a un lado de «Tú» y delante del sendero, y hacia dónde mira. Nadie tapa a nadie, y van
  * en el orden en que llegan (`FILA`): así nadie tiene que pasar por encima de otro. De noche, los que se quedan a la derecha de «Tú»
  * pasan entre él y el fuego (`CARRIL`, a cuánto del sendero) y ya después van a su sitio: `cola`, en cuántos metros. */
-const SALUDAN = [[-5.05, 0.1, 0.42], [-1.75, 1.4, 0.2], [-3.05, 0.2, 0.34]], FILA = [2, 0, 1];
+const SALUDAN = [[-5.45, 0.1, 0.42], [-1.75, 1.4, 0.2], [-3.45, 0.2, 0.34]], FILA = [2, 0, 1];
 const SE_SIENTAN = [[-2.4, 0.1, 0.42], [2.45, 0.1, -0.5, 2.2], [1.1, 3.6, -0.85, 1.05]], CARRIL = 1.8;
 /** Por dónde va «Tú» a la carpa: metros a un lado de donde estaba y delante del sendero. Rodea el fuego, llega a la puerta y entra. Y cuánto espera a que salgan los demás, y cuánto anda. */
 const A_LA_CARPA = [[0, 0], [-1.45, 0.3], [-2.4, 1.7], [-2.6, 3.7], [-3.3, 5.5], [-4.35, 5.95], [-4.9, 5.0], [-4.9, 3.5]], AGUARDA = 2.3, ANDA = 3.6;
@@ -87,15 +87,16 @@ export function gente(ori, osos, alCambiar) {
       s.obj.traverse((o) => { o.layers.set(1); o.castShadow = false; });
       s.obj.visible = false;
       G.add(s.obj);
-      return { q, s, alto, x: 0, z: 0, ry: 0, esta: false, zanco: 0, anda: 0, calor: 0, desde: -99, v: null };
+      return { q, s, alto, x: 0, z: 0, ry: 0, esta: false, zanco: 0, anda: 0, sube: 0, calor: 0, desde: -99, v: null };
     });
   }
   /** Manda a uno a un sitio: en `dura` segundos, después de esperar `espera`; sin `dura`, ya está ahí. */
   function manda(b, [x, zz, ry, cola], dura = 0, espera = 0, seVa = false) {
-    if (!dura) { Object.assign(b, { x, z: zz, ry, cola, esta: !seVa, anda: 0, v: null, desde: -99 }); return; }
+    if (!dura) { Object.assign(b, { x, z: zz, ry, cola, esta: !seVa, anda: 0, sube: 0, v: null, desde: -99 }); return; }
     // Quien va a un sitio del otro lado de «Tú», o vuelve de ahí, pasa por el carril.
     b.v = { x0: b.x, z0: b.z, r0: b.ry, x, z: zz, ry, t: 0, dura, espera, seVa, sale: (b.cola ?? 0) * 1.7, cola: cola ?? 0 };
     b.cola = cola;
+    if (b.anda < 0.01) b.zanco = 0; // el primer brinquito, desde el suelo
   }
   const sitiosDe = (l, base) => l.map(([dx, dz, ry, cola]) => [base + dx, ori.senda(base + dx) + dz, ry, cola]);
   /** Vienen corriendo desde `x0`, por el sendero, y llegan uno tras otro en `dura` segundos. */
@@ -117,22 +118,24 @@ export function gente(ori, osos, alCambiar) {
       const f0 = v.z0 - ori.senda(v.x0), f1 = v.z - ori.senda(v.x), va = abs(b.x - v.x0), queda = abs(v.x - b.x), rodea = (f, m) => (f > 1 ? paso(1.8, 8.5, m) : paso(0, 2.4, m));
       b.z = ori.senda(b.x) + (v.sale || v.cola ? mezcla(mezcla(f0, CARRIL, max(paso(0, v.sale || 2, va), paso(0, 0.3, u))), f1, (1 - paso(0, v.cola || 4, queda)) * paso(0.45, 1, u)) : (f0 > 1 && f1 > 1) || abs(v.x - v.x0) < 6 ? mezcla(f0, f1, paso(0, 0.8, u)) : f0 * (1 - rodea(f0, va)) + f1 * (1 - rodea(f1, queda)));
       const dx = b.x - x0, d = abs(dx) + abs(b.z - z0);
-      b.zanco += min(d / (1.2 * b.alto), dt * 2.2);
+      b.zanco += min(d / (1.2 * b.alto), dt * 1.7);
       b.anda = brio(u, v.dura);
+      // Con las patitas tan cortas, el sendero se hace a brinquitos: uno por zancada, más altos cuanto más corren y casi sin alzarse al pasar junto a «Tú».
+      b.sube = 0.17 * b.alto * b.anda * paso(1.2, 2.8, hypot(b.x - ori.tu.x, b.z - ori.senda(ori.tu.x))) * sin(PI * min(1, (b.zanco % 1) / 0.76)) ** 2;
       // Sale volteándose en los primeros pasos y llega volteándose hacia quien lo mira.
       b.ry = mezcla(mezcla(v.r0, atan2(sign(v.x - v.x0), 0.25), paso(0, min(0.3, 0.6 / v.dura), u)), v.ry, paso(0.8, 1, u));
-      if (u === 1) { b.v = null; b.anda = 0; b.desde = t; if (v.seVa) b.esta = false; }
+      if (u === 1) { b.v = null; b.anda = b.sube = 0; b.desde = t; if (v.seVa) b.esta = false; }
     }
     o.visible = b.esta;
     if (!b.esta) return;
-    o.position.set(b.x, rampa((x) => suela(x, b.z), b.x, b.anda), b.z);
+    o.position.set(b.x, rampa((x) => suela(x, b.z), b.x, b.anda) + b.sube, b.z);
     o.rotation.y = b.ry;
   }
   function pose(b, i, t, dt) {
     // Las patitas al fuego: se acercan y se quitan en un momento, también al echar a andar.
     b.calor = acerca(b.calor, Number(hace === 'visita' && b.anda < 0.5), dt, 0.5);
     const manos = b.calor > 0 ? [0, 1].map(() => ({ capas: [[TOMA.calienta, paso(0, 1, b.calor)]] })) : undefined;
-    if (b.anda > 0.01) return { anda: b.anda, zanco: b.zanco, manos };
+    if (b.anda > 0.01) return { anda: 0.45 * b.anda, zanco: b.zanco, manos, brinca: b.zanco % 1 };
     const w = t - b.desde;
     if (hace === 'visita') {
       const c = (((t + i * 4.7) % 14) + 14) % 14, hola = paso(0, 0.4, c) * (1 - paso(2.4, 3, c));
@@ -286,7 +289,7 @@ export function gente(ori, osos, alCambiar) {
       if (tres) tres.forEach((b, i) => {
         mueveA(b, t, dt);
         if (b.esta) b.s.anima(t, pose(b, i, t, recien ? 9 : dt));
-        S.setMatrixAt(i, b.esta ? M.makeScale(b.alto * 0.8, 1, b.alto * 0.62).setPosition(b.x, b.s.obj.position.y + 0.05, b.z) : NADA);
+        S.setMatrixAt(i, b.esta ? M.makeScale(b.alto * 0.8, 1, b.alto * 0.62).setPosition(b.x, b.s.obj.position.y - b.sube + 0.05, b.z) : NADA);
       });
       S.visible = Boolean(tres?.some((b) => b.esta));
       S.instanceMatrix.needsUpdate = true;

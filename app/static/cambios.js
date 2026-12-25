@@ -12,7 +12,7 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
-    id: '2026-12-wb-los-farolitos-del-lago',
+    id: '2026-12-wc-los-farolitos-del-lago',
     items: [
       'En Gráficos, cada compra es un farolito en el lago: más alto si hoy vale más. Toca uno y míralo.',
       'El reloj del precio da la vuelta a las últimas 24 horas. Pasa el dedo y lee cada hora.',
@@ -20,7 +20,7 @@ export const CAMBIOS = [
     ],
   },
   {
-    id: '2026-12-wb-la-orilla',
+    id: '2026-12-wc-la-orilla',
     items: [
       'Las paradas están al otro lado del lago. Toca el letrero del prado y pasea por ellas con las flechas.',
       'Al anotar, la cámara cruza a la orilla y ves cuánto caminas hacia la que sigue. Se puede saltar.',

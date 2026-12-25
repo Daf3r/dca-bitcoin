@@ -2321,7 +2321,7 @@ html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transf
 #m-parada[data-corto] span { display:none; }
 #m-parada:focus-visible { outline:3px solid #fff1c5; outline-offset:2px; box-shadow:0 0 0 6px #102932; }
 @media(hover:hover) { #m-parada:hover b { text-decoration:underline 2px #ffb95d; text-underline-offset:4px; } }
-@media(min-width:1100px) { #m-parada span { max-width:9rem; } #m-parada b { font-size:1.25rem; } #m-parada small { font-size:1.0625rem; } }
+@media(min-width:1345px) { #m-parada span { max-width:9rem; } #m-parada b { font-size:1.25rem; } #m-parada small { font-size:1.0625rem; } }
 html[data-tv] #m-parada { display:none; }
 .m-banderas { position: absolute; inset: 0; pointer-events: none; }
 .m-bandera { position: absolute; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: inherit; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }

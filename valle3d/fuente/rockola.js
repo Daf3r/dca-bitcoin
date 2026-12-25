@@ -86,6 +86,7 @@ const luces = () => new T.ShaderMaterial({
 export function rockola() {
   const G = new T.Group(), [m, v] = mueble(), cuerpo = new T.Mesh(m.geometria(), mate()), luz = new T.Mesh(v.geometria(), luces()), halo = halos([[0, 1.9, 0.9, 3.2]], '#ffa24a', 0.5);
   cuerpo.castShadow = cuerpo.receiveShadow = true;
+  luz.userData.fina = true; // desde la orilla del lago (517) solo se le ve el resplandor
   G.add(cuerpo, luz, halo);
   G.position.set(ROCKOLA[0], PISO, ROCKOLA[1]);
   G.rotation.y = ROCKOLA[2];

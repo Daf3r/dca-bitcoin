@@ -101,6 +101,7 @@ Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la 
 
 **Por afinar**:
 - La orilla sale sola en la tele; en el Modo ambiental todavía no. [519]
+- Los tres del paseo brincan por el sendero de la orilla; al arrancar, una patita da un tironcito de un cuadro. [521]
 - Lote 13: al ir de una escena a otra, a veces una patita roza un instante a otro (de una a cuatro décimas de segundo), según la hora; por ejemplo camino de `cumple`, `clases`, `ensayo`, `arbol` y `desfile`. Dos cabezas se rozan una o dos décimas en `posada` (maestra y globero) y al volver de `cumple` (cartero y panadera). [546]
 
 **Al cerrar un lote**, en este orden:
