@@ -3,6 +3,8 @@ const { cuerpo, obra, monte, cerro, PENAS, en, PUERTAS } = SUYO, PIEDRAS = ['#ef
 /** Lo que se va juntando: `s`, de sillares; `p`, pintado; `t`, los techos. Las ventanas, las lámparas y los libros llevan lo suyo. */
 const REJA = new Modelo(), FLOR = new Modelo(), FUEGOS = [];
 const S = new Modelo(), MUROS = [0, 1, 2].map(() => new Modelo()), P = new Modelo(), TE = new Modelo(), VENTANAS = [], LAMPARAS = [], LIBROS = [];
+// Todo esto se ve de lejos: los bloques llevan bisel solo arriba (20 triángulos en vez de 108) y lo redondo, menos lados.
+for (const q of [S, P, TE, ...MUROS]) { q.detalle = 0.8; q.bloque = function (w, h, d, c, o = {}) { return this.pon(piedra(w, h, d, Math.min(o.r ?? 0.05, w * 0.3, h * 0.3, d * 0.3), true), c, o); }; }
 const LIBRERIA = [53, -7.4], caraPlana = (r0, r1, h, n) => tallada(new T.CylinderGeometry(r0, r1, h, n, 1));
 const todos = (donde, f) => { S.en(donde, () => P.en(donde, () => TE.en(donde, f))); };
 /** Una ventana con su arco: [dónde, ancho, alto]. Se prende cuando «Tú» pasó por esa altura. */
@@ -128,9 +130,9 @@ function puesto(x, y, z, ry, c, d) {
 /** El mercado del primer anillo: tres toldos. */
 function mercado() { for (const [g, c, d] of [[44, '#d9382f', 0], [38, '#f0a216', 1], [32, '#2f8a7c', 2]]) { const [x, z] = en(0, g, 7.4); puesto(x, PENAS[0].piso(x) + 0.05, z, Math.atan2(PENAS[0].cx - x, PENAS[0].cz - z) + Math.PI, c, d); } }
 /** Quienes viven aquí, quietos por ahora: [quién, anillo o sitio, grados, adentro, hacia dónde mira, alto]. */
-const VECINOS = () => { const a = (k, g, e, r) => { const [x, z] = en(k, g, e); return [x, PENAS[k].piso(x) + 0.05, z, r]; }; return [['forastera', 9.4, null, 33.6, -0.5], ['farolero', ...a(0, 108.5, 6.4, 0.2)], ['sombrerero', ...a(0, 47.5, 8.6, 0.5)], ['tallador', ...a(0, 69, 7.4, 0.3)], ['dama', ...a(1, 74, 5.8, 0.3)], ['galan', ...a(1, 70.5, 5.8, -0.15)], ['astronomo', 27, 50.45, -8.7, -0.25], ['osezna', ...a(0, 72.4, 6.6, 0.9)]]; };
+const VECINOS = () => { const a = (k, g, e, r) => { const [x, z] = en(k, g, e); return [x, PENAS[k].piso(x) + 0.05, z, r]; }; return [['forastera', 9.4, null, 33.6, -0.5], ['guarda', ...a(0, 108.5, 6.4, 0.2)], ['sombrerero', ...a(0, 47.5, 8.6, 0.5)], ['herrera', ...a(0, 69, 7.4, 0.3)], ['dama', ...a(1, 74, 5.8, 0.3)], ['galan', ...a(1, 70.5, 5.8, -0.15)], ['bibliotecaria', 27, 50.45, -8.7, -0.25], ['osezna', ...a(0, 72.4, 6.6, 0.9)]]; };
 function vecinos() {
-  const [PIEL, LINEA] = pielYLinea(), K = 0.034, A = [], B = []; for (const [q, x, y, z, ry] of VECINOS()) { const [p, c] = estatua(q), k = q === 'osezna' ? 0.72 : 1, M = new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(k, k, k)).setPosition(x / K, (y ?? altura(x, z)) / K, z / K); A.push(p.applyMatrix4(M)); B.push(c.applyMatrix4(M)); }
+  const [PIEL, LINEA] = pielYLinea(), K = 0.034, A = [], B = []; for (const [q, x, y, z, ry] of VECINOS()) { const [p, c] = estatuaLigera(q), k = q === 'osezna' ? 0.72 : 1, M = new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(k, k, k)).setPosition(x / K, (y ?? altura(x, z)) / K, z / K); A.push(p.applyMatrix4(M)); B.push(c.applyMatrix4(M)); }
   const G = new T.Group(); for (const [g, m] of [[A, PIEL], [B, LINEA]]) { const o = new T.Mesh(mergeGeometries(g), m); o.scale.setScalar(K); o.castShadow = m === PIEL; G.add(o); } return G;
 }
 /** La casa de la guardia, en vez de la cabaña de troncos, y su banca. */
@@ -166,7 +168,7 @@ function propio(m, v, ha) {
 /** La altura de la roca en (x, z), buscándola desde un poco más arriba de `y`. */
 function altoDe(x, z, y) { for (let q = y + 5; q > y - 7; q -= 0.14) if (monte(x, q, z) < 0) return q; return null; }
 /** Un libro abierto: dos tapas y sus hojas, que se levantan hacia el lomo. */
-function libro(m, hojas, c) { for (const l of [-1, 1]) { if (hojas) for (let i = 0; i < 3; i++) m.bloque(0.94 - i * 0.05, 0.09, 1.3, '#fff8e6', { x: l * 0.5, y: 0.1 + i * 0.075, rz: l * (0.2 + i * 0.05), r: 0.02 }); else m.bloque(1.06, 0.09, 1.5, c, { x: l * 0.53, y: 0.02, rz: l * 0.2, r: 0.03 }); } if (!hojas) m.bloque(0.22, 0.1, 1.5, c, { y: -0.08, r: 0.03 }); }
+function libro(m, hojas, c) { for (const l of [-1, 1]) { if (hojas) for (let i = 0; i < 3; i++) m.caja(0.94 - i * 0.05, 0.09, 1.3, '#fff8e6', { x: l * 0.5, y: 0.1 + i * 0.075, rz: l * (0.2 + i * 0.05) }); else m.caja(1.06, 0.09, 1.5, c, { x: l * 0.53, y: 0.02, rz: l * 0.2 }); } if (!hojas) m.caja(0.22, 0.1, 1.5, c, { y: -0.08 }); }
 function agüita(G, m) {
   const quieta = [[rellanos.torre, 3.4, 9], [rellanos.cumbre, 4, 9], [rellanos.osos, 4.8, 9]], q = cuaja(conRepisa(cuerpo, { medio: 1.7, alto: 9, grueso: 1.6, quieta }), [-40, 8, -52, 88, 57, 34], 0.8), echa = [];
   const deY = (x, y) => alturasDe(y);
@@ -174,7 +176,7 @@ function agüita(G, m) {
   echa.push([S.geometria(), (x, y, z) => [0, deY(x, y), monte(x, y, z), 1]], [P.geometria(), (x, y) => [3, deY(x, y), 0, 0]], [TE.geometria(), (x, y) => [3, deY(x, y), 0, 1]], [REJA.geometria(), [7, PARADAS[1], 0, 0]], [FLOR.geometria(), [9, PARADAS[2], 0, 0]]);
   for (const p of FUEGOS) { const w = new Modelo(); w.m = new T.Matrix4().setPosition(p); for (const [r, h, u, z] of [[0.62, 1.9, 0, 0], [0.4, 1.3, 0.36, 0.16], [0.38, 1.2, -0.34, 0.1]]) w.pon(new T.ConeGeometry(r, h, 7, 4).translate(0, h / 2, 0), ['#ff7a1e', '#ffe07a'], { x: u, z }); echa.push([w.geometria(), (x, y) => [8, PARADAS[1], y - p.y, p.x]]); }
   { const w = new Modelo(); let i = 0; for (const [k, a, b] of VENTANAS) { if (!a) continue; w.m = k; if (b > 1) w.caja(a, b - a / 2, 0.08, '#6f9fb4', { y: -a / 4 }).pon(new T.CircleGeometry(a / 2, 12, 0, Math.PI), '#6f9fb4', { y: b / 2 - a / 2, z: 0.04 }); else w.caja(a, b, 0.08, '#6f9fb4'); const s = alturasDe(new T.Vector3().setFromMatrixPosition(k).y), r = (++i * 0.618) % 1; echa.push([w.geometria(), [2, s, r, 0]]); } }
-  { const w = new Modelo(); for (const [k, r] of LAMPARAS) { w.m = k; w.esfera(r, '#ffe2a0', { n: 8 }).cil(r * 0.3, r * 0.9, r * 0.6, '#5a4632', { y: r * 1.2, n: 6 }); echa.push([w.geometria(), [6, alturasDe(new T.Vector3().setFromMatrixPosition(k).y), 0, 0]]); } }
+  { const w = new Modelo(); for (const [k, r] of LAMPARAS) { w.m = k; w.esfera(r, '#ffe2a0', { n: 7 }).cil(r * 0.3, r * 0.9, r * 0.6, '#5a4632', { y: r * 1.2, n: 6 }); echa.push([w.geometria(), [6, alturasDe(new T.Vector3().setFromMatrixPosition(k).y), 0, 0]]); } }
   for (const [k, c, f] of LIBROS) for (const h of [0, 1]) { const w = new Modelo(); w.m = k; libro(w, h, c); echa.push([w.geometria(), [5, alturasDe(38), f, h]]); }
   G.add(mallaCon(q, (x, y, z) => { const o = obra(x, y, z), r = monte(x, y, z); return [0, alturasDe(y), r, o < 0.5 && o < r - 0.15 ? 1 : 0]; }, mate({}, {
     cabezaV: 'attribute vec4 dato; varying vec4 vDato; uniform float uReloj, uTu;',

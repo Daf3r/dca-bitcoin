@@ -57,8 +57,8 @@ function andador(m, tr, { losa, borde, poste = '#6e4026', cuerda = '#ecd9a8', ca
   for (let i = 0; i <= n; i++) {
     const t = i / n, q = ej(t), ry = Math.atan2(q.t.x, q.t.z), cu = sube(q, Math.round(mezcla(a, b, t))), [x, y, z] = enTramo(tr, t, 0, 0.14);
     const es = Math.abs(cu) > grada, rx = es ? 0 : -Math.atan(cu), gira = (az() - 0.5) * 0.06, al = es ? 0.36 + Math.abs(cu) * 0.6 : 0.36;
-    m.hueso = LOSA(mezcla(largos[a], largos[b], t)); m.bloque(medio * 2, al, es ? 0.78 : 0.66, losa[Math.floor(az() * losa.length)], { x, y: y + 0.12 - al / 2, z, ry: ry + (es ? 0 : gira), rx, r: es ? 0.035 : 0.06 });
-    m.hueso = 0; for (const l of [-1, 1]) { const [u, v, w] = enTramo(tr, t, (medio + 0.16) * l, 0.2); m.bloque(0.34, 0.62, 0.7, borde[(i + l + 6) % borde.length], { x: u, y: v, z: w, ry, rx, r: 0.1 }); }
+    m.hueso = LOSA(mezcla(largos[a], largos[b], t)); m.pon(piedra(medio * 2, Math.round(al * 10) / 10, es ? 0.78 : 0.66, es ? 0.035 : 0.06), losa[Math.floor(az() * losa.length)], { x, y: y + 0.12 - Math.round(al * 10) / 20, z, ry: ry + (es ? 0 : gira), rx });
+    m.hueso = 0; for (const l of [-1, 1]) { const [u, v, w] = enTramo(tr, t, (medio + 0.16) * l, 0.2); m.pon(piedra(0.34, 0.62, 0.7, 0.08), borde[(i + l + 6) % borde.length], { x: u, y: v, z: w, ry, rx }); }
   }
   if (!poste) return;
   // La baranda va por fuera: del lado que mira al valle.
@@ -69,8 +69,8 @@ function andador(m, tr, { losa, borde, poste = '#6e4026', cuerda = '#ecd9a8', ca
 /** Un pino sencillo, con o sin nieve. */
 function pinito(m, x, y, z, s, az, nieve = 0) {
   const T1 = nieve ? ['#3f7d72', '#dceaf0'] : ['#1f5c46', '#4a9a5a'], g = az() * 6;
-  m.cil(0.12 * s, 0.17 * s, 1 * s, '#5b3b28', { x, y: y + 0.3 * s, z, n: 6 });
-  for (const [r, h, u] of [[1.05, 1.5, 1], [0.82, 1.35, 1.8], [0.55, 1.2, 2.6]]) m.pon(new T.ConeGeometry(r * s, h * s, 9), T1, { x, y: y + u * s, z, ry: g + u });
+  m.cil(0.12 * s, 0.17 * s, 1 * s, '#5b3b28', { x, y: y + 0.3 * s, z, n: 5, abierto: true });
+  for (const [r, h, u] of [[1.05, 1.5, 1], [0.82, 1.35, 1.8], [0.55, 1.2, 2.6]]) m.pon(new T.ConeGeometry(r * s, h * s, 7, 1, true), T1, { x, y: y + u * s, z, ry: g + u });
 }
 /** La roca de caras grandes: `P`, el punto; `fn`, la cara de verdad. Da el color de la piedra. */
 const PENASCO = `/*LASCAS*/

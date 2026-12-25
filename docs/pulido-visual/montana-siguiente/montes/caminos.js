@@ -13,6 +13,16 @@ const ORILLAS = (() => {
 const orilla = (i, l) => ORILLAS[i][l];
 /** Cuánto sube en ese sitio, promediado con sus vecinos: así las losas pasan a escalones poco a poco. */
 const cuestaDe = (i, de, a) => { const n = camino[Math.min(a, i + 2)], b = camino[Math.max(de, i - 2)]; return (n.p.y - b.p.y) / (Math.hypot(n.p.x - b.p.x, n.p.z - b.p.z) || 1); };
+/** Una piedra de camino: la cara de arriba, su bisel y los cuatro costados; la de abajo no se ve nunca. 18 triángulos, contra 108 de un bloque. Con `fondo`, también la de abajo. */
+const PIEDRAS_DE = new Map();
+function piedra(w, h, d, r, fondo = false) {
+  const k = [w, h, d, r].map((q) => q.toFixed(2)).join() + fondo; if (PIEDRAS_DE.has(k)) return PIEDRAS_DE.get(k);
+  const a = w / 2, b = d / 2, y = h / 2, p = [], cara = (...q) => { for (const i of [0, 1, 2, 0, 2, 3]) p.push(...q[i]); };
+  const E = [[-a, b], [a, b], [a, -b], [-a, -b]], I = [[-a + r, b - r], [a - r, b - r], [a - r, -b + r], [-a + r, -b + r]];
+  cara(...I.map(([x, z]) => [x, y, z])); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; cara([E[i][0], y - r, E[i][1]], [E[j][0], y - r, E[j][1]], [I[j][0], y, I[j][1]], [I[i][0], y, I[i][1]]); cara([E[i][0], -y, E[i][1]], [E[j][0], -y, E[j][1]], [E[j][0], y - r, E[j][1]], [E[i][0], y - r, E[i][1]]); }
+  if (fondo) cara(...[3, 2, 1, 0].map((i) => [E[i][0], -y, E[i][1]]));
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); PIEDRAS_DE.set(k, g); return g;
+}
 /**
  * El camino. `P`: { cama, losa: [tonos], grada: [tonos], muro: [tonos], canto: { tonos, cubre (de 0 a 1, cuánto borde lleva piedra), alto }, nieve (de qué altura para arriba hay
  * nieve en las orillas), mata: [tonos] (hierba entre las piedras del borde), musgo: [tonos], tablas: [cada, largo] (tramos de tablones), arena: true }.
@@ -51,7 +61,7 @@ function empedrado(P, M) {
         // Escalones enteros, cada uno de 40 cm.
         const k = Math.max(1, Math.round((n.p.y - c.p.y) / 0.4));
         for (let j = 0; j < k; j++) { const t = j / k, en = { x: mezcla(c.p.x, n.p.x, t) + c.w.x * cen, y: mezcla(c.p.y, n.p.y, t) + c.k * cen, z: mezcla(c.p.z, n.p.z, t) + c.w.z * cen };
-          m.hueso = LOSA(s + t * dl + (az() - 0.5) * 0.2); m.bloque(medio * 2 - 0.04 - az() * 0.1, 0.62, Math.max(0.8, (dl / k) * abre + 0.12), tonoDe(P.grada, en.y), { ...en, y: en.y - 0.26, ry: ry + (az() - 0.5) * 0.04, rz, r: 0.07 });
+          m.hueso = LOSA(s + t * dl + (az() - 0.5) * 0.2); m.pon(piedra(medio * 2 - 0.04 - az() * 0.1, 0.62, Math.max(0.8, (dl / k) * abre + 0.12), 0.06), tonoDe(P.grada, en.y), { ...en, y: en.y - 0.26, ry: ry + (az() - 0.5) * 0.04, rz });
           // La zanca: un canto claro a cada lado de la escalera, para que se siga con la vista hasta arriba.
           if (P.zanca) for (const l of [-1, 1]) { m.hueso = 0; m.bloque(0.3, 0.72, Math.max(0.62, (dl / k) * abre + 0.04), P.zanca[Math.floor(az() * P.zanca.length)], { x: en.x + c.w.x * (medio - 0.02) * l, y: en.y + c.k * medio * l - 0.02 + az() * 0.05, z: en.z + c.w.z * (medio - 0.02) * l, ry: ry + (az() - 0.5) * 0.08, r: 0.08 }); }
           m.hueso = 0; if (nieva) for (const l of [-1, 1]) if (az() < 0.7) m.bloque(medio * (0.22 + az() * 0.26), 0.12, 0.78, '#f7fbff', { x: en.x + c.w.x * medio * 0.84 * l, y: en.y + c.k * medio * 0.84 * l + 0.15, z: en.z + c.w.z * medio * 0.84 * l, ry, rz, r: 0.06 }); }
@@ -73,7 +83,7 @@ function empedrado(P, M) {
       for (let j = 0; j < cortes.length - 1; j++) {
         const w = (cortes[j + 1] - cortes[j]) * medio - 0.1, u = cen + ((cortes[j] + cortes[j + 1]) / 2) * medio;
         m.hueso = LOSA(s + (az() - 0.5) * 0.9);
-        m.bloque(w, llana ? 0.24 : 0.5, dl * abre * (llana ? 0.86 + az() * 0.06 : 1.06), tonoDe(P.losa, c.p.y), { x: c.p.x + c.w.x * u, y: c.p.y + c.k * u + (llana ? -0.04 : -0.18) + az() * 0.03, z: c.p.z + c.w.z * u, ry: ry + (az() - 0.5) * 0.09, rx: llana ? -Math.atan(cu) : 0, rz, r: 0.06 });
+        m.pon(piedra(w, llana ? 0.24 : 0.5, dl * abre * (llana ? 0.86 + az() * 0.06 : 1.06), 0.05), tonoDe(P.losa, c.p.y), { x: c.p.x + c.w.x * u, y: c.p.y + c.k * u + (llana ? -0.04 : -0.18) + az() * 0.03, z: c.p.z + c.w.z * u, ry: ry + (az() - 0.5) * 0.09, rx: llana ? -Math.atan(cu) : 0, rz });
       }
     }
     m.hueso = 0;
