@@ -3,7 +3,7 @@
 // antemano (que llueva, que en la plaza empiece otra cosa) se resuelve a pie: de donde esté cada quien, camina hasta donde le toca.
 import * as T from 'three';
 import { PASOS } from '../../app/static/pueblo-crece.js';
-import { CALLE, CASAS, enCasa } from './barrio-plano.js';
+import { A_PIE, CALLE, CASAS, enCasa } from './barrio-plano.js';
 import { gira, paseo, suelo } from './camina.js';
 import { oso } from './osos.js';
 import { PORTE, REPOSO } from './ropa-vecinos.js';
@@ -16,11 +16,12 @@ const NOMBRE = { costurera: 'La costurera', heladera: 'La heladera', florista: '
 const CON_DOS = new Set(['costurera', 'florista', 'mama', 'gemelo']);
 
 /** Por dónde se camina: cruces [x, z] y qué cruce se une con cuál. Los de la calle salen de su plano; aquí van los de delante, medidos para rodear lo que hay. */
-const CRUCES = { a: [-67.4, 102.4], b: [-74.4, 101.9], c: [-75, 109.4], d: [-69.4, 113.4], k: [-80.6, 100.8], f: [-86.4, 100.6], g: [-92.6, 102], h: [-93.2, 107.6], i: [-86, 107.8], j: [-78.8, 112], p: [-63.4, 113.6], q: [-60.2, 110.9], r: [-52, 111.8], e: [-62.2, 101.4], w: [-91.4, 115], v: [-88.6, 120.4] };
-const UNIDOS = 'a-b a-d a-e b-c b-k c-d c-j k-f f-g g-h f-i h-i i-j d-p d-j p-q q-r h-w w-v'.split(' ').map((s) => s.split('-'));
+const CRUCES = { a: [-67.4, 102.4], b: [-74.4, 101.9], c: [-75, 109.4], d: [-69.4, 112.6], m: [-72.4, 112], k: [-80.6, 100.4], f: [-86.4, 100.2], g: [-92.6, 102], h: [-93.2, 107.6], i: [-86, 107.8], j: [-78, 111.4], p: [-63.4, 112.6], q: [-60.2, 110.9], r: [-52, 111.8], e: [-62.2, 101.4], w: [-91.4, 115], v: [-88.6, 120.4] };
+const UNIDOS = 'a-b a-d a-e b-c b-k c-m c-j k-f f-g g-h f-i h-i i-j d-p d-m m-j p-q q-r h-w w-v'.split(' ').map((s) => s.split('-'));
 CALLE.forEach((l, n) => { l.forEach((p, i) => { CRUCES[`${n}${i}`] = p; if (i) UNIDOS.push([`${n}${i - 1}`, `${n}${i}`]); }); });
-// A pie se pasa más por el medio que lo empedrado: así nadie roza la esquina de una casa.
-CRUCES['01'] = [-61.9, 88.6]; CRUCES['02'] = [-62.1, 80]; CRUCES['16'] = [-86.4, 87.2]; CRUCES['17'] = [-86.4, 97.2];
+// A pie se pasa más por el medio que lo empedrado: así nadie roza la esquina de una casa ni a quien está delante de su puerta.
+CRUCES['01'] = [-61.9, 88.6]; CRUCES['02'] = [-62.1, 80];
+A_PIE[0].forEach((p, i) => { CRUCES[`2${i}`] = p; }); CRUCES['05'] = CRUCES['10'] = A_PIE[0][0]; [CRUCES['16'], CRUCES['17']] = A_PIE[1];
 UNIDOS.push(['e', '00'], ['05', '10'], ['05', '20'], ['17', 'f']);
 /** El camino más corto de un cruce a otro. */
 const rutas = new Map();
@@ -50,23 +51,23 @@ const casa = (k) => CASAS.find((c) => c.k === k);
 /** Frente a la puerta de su casa: `u` a lo ancho y `v` desde la pared. */
 const ante = (k, u, v, cruce, ry = 0.1) => { const c = casa(k), [x, z] = enCasa(c, u, c.d / 2 + v); return { x, z, ry: c.ry * 0.5 + ry, cruce }; };
 /** Detrás de su casa: ahí se entra y se sale sin que se vea. Se pasa por la esquina, por el lado `l`. */
-const tras = (k, l, cruce) => { const c = casa(k), e = (u, v) => enCasa(c, u, v); return { x: e(l * 0.6, -c.d / 2 - 1.1)[0], z: e(l * 0.6, -c.d / 2 - 1.1)[1], ry: 0.2, cruce, por: [e(l * (c.w / 2 + 1.5), c.d / 2 + 1), e(l * (c.w / 2 + 1.5), -c.d / 2 - 1.1)] }; };
+const tras = (k, l, cruce, aire = 1.7) => { const c = casa(k), e = (u, v) => enCasa(c, u, v); return { x: e(l * 0.6, -c.d / 2 - 1.1)[0], z: e(l * 0.6, -c.d / 2 - 1.1)[1], ry: 0.2, cruce, por: [e(l * (c.w / 2 + aire), c.d / 2 + 1.3), e(l * (c.w / 2 + aire), -c.d / 2 - 1.3)] }; };
 const en = (x, z, ry, cruce) => ({ x, z, ry, cruce });
 /**
  * El día de cada quien: `casa`, por dónde entra y sale; `suyo`, lo que hace en su trabajo; `rato`, a dónde se da la vuelta; y `tarde`, dónde pasa la tarde, donde más se ve. `ritmo`, su paso y lo largo de su zancada.
  */
 export const VIDA = {
-  costurera: { casa: tras('costura', -1, '05'), suyo: ante('costura', -0.8, 1.1, '05'), rato: en(-66.2, 65.8, 0.5, '04'), tarde: en(-71.6, 109.2, 0.35, 'd'), vuelta: en(-69.6, 115.4, 0.2, 'd') },
-  heladera: { casa: en(-68.4, 82.4, 0, '02'), suyo: en(-75.2, 99, 0.3, 'b'), rato: en(-69, 106, 0.1, 'a'), vuelta: en(-69, 106, 0.1, 'a') },
-  florista: { casa: tras('floristeria', 1, 'k'), suyo: ante('floristeria', 0.9, 2.6, 'k', 0.1), rato: en(-78.2, 109.2, 0.5, 'c'), vuelta: en(-90, 104.4, 0.6, 'f') },
+  costurera: { casa: tras('costura', -1, '05'), suyo: ante('costura', -0.8, 1.1, '05'), rato: en(-66.6, 66.3, 0.5, '04'), tarde: en(-71.6, 109.2, 0.35, 'd'), vuelta: en(-69.6, 115.4, 0.2, 'd') },
+  heladera: { casa: en(-68.4, 82.4, 0, '02'), suyo: en(-75.2, 99, 0.3, 'b'), rato: en(-70.9, 105.6, 0.1, 'a'), vuelta: en(-70.8, 105, 0.1, 'a') },
+  florista: { casa: tras('floristeria', 1, 'k', 1.35), suyo: ante('floristeria', 0.9, 2.6, 'k', 0.1), rato: en(-78.2, 108, 0.5, 'c'), vuelta: en(-68.4, 99.4, 0.2, 'a') },
   mama: { casa: tras('familia', 1, '24'), suyo: ante('familia', -1.6, 1.15, '24'), rato: en(-43.6, 57.2, 0.1, '23'), tarde: en(-95.4, 113.6, 0.7, 'h'), vuelta: en(-96.4, 105.4, 0.5, 'g') },
-  relojero: { casa: tras('relojeria', 1, 'f'), suyo: ante('relojeria', -0.6, 2, 'f'), rato: en(-84, 102.9, 0.4, 'f'), vuelta: en(-84, 102.9, 0.4, 'f') },
+  relojero: { casa: tras('relojeria', 1, 'f'), suyo: ante('relojeria', -1.1, 2, 'f'), rato: en(-83.7, 102.7, 0.4, 'f'), vuelta: en(-83.7, 102.7, 0.4, 'f') },
   doctora: { casa: tras('clinica', -1, 'g'), suyo: ante('clinica', 0.4, 1.9, 'g', 0.25), rato: en(-89.8, 104.6, 0.5, 'f'), vuelta: en(-76.6, 114.9, 0.4, 'j') },
-  carpintero: { casa: tras('carpinteria', -1, '21'), suyo: ante('carpinteria', 0.8, 1, '21'), rato: en(-51.8, 59, 0.1, '21'), tarde: en(-79.4, 114.1, 0.5, 'j'), vuelta: en(-75.6, 104.8, 0.4, 'c') },
+  carpintero: { casa: tras('carpinteria', -1, '21'), suyo: ante('carpinteria', 0.8, 1, '21'), rato: en(-51.6, 57.8, 0.1, '21'), tarde: en(-80.25, 113.95, 0.5, 'j'), vuelta: en(-78.4, 107.4, -0.5, 'c') },
   locutor: { casa: tras('radio', -1, '26'), suyo: ante('radio', 0, 1, '26'), rato: en(-26.4, 58.6, 0.1, '25'), tarde: en(-73.6, 115, 0.4, 'd'), vuelta: en(-66.2, 115.4, 0.3, 'p') },
-  gemelo: { casa: tras('familia', 1, '24'), suyo: en(-38.7, 57.4, 0.15, '24'), rato: null, tarde: en(-86.4, 121.8, 0.8, 'v'), vuelta: en(-86.3, 117, 0.8, 'v') },
-  gemela: { casa: tras('familia', 1, '24'), suyo: en(-36.2, 57.4, 0.05, '24'), rato: null, tarde: en(-89.4, 122.9, 0.5, 'v'), vuelta: en(-92.6, 119.4, 0.8, 'w') },
-  bombera: { casa: tras('bomberos', 1, '14'), suyo: en(-87.2, 84.2, 0.3, '16'), rato: en(-80.9, 85.2, 0.3, '16'), tarde: en(-86.3, 111.4, 0.6, 'i'), vuelta: en(-82.4, 112.4, 0.6, 'j') },
+  gemelo: { casa: tras('familia', 1, '24'), suyo: { ...en(-38.7, 57.4, 0.15, '24'), por: [[-38.7, 60.2]] }, rato: null, tarde: en(-86.4, 121.8, 0.8, 'v'), vuelta: en(-86.3, 117, 0.8, 'v') },
+  gemela: { casa: tras('familia', 1, '24'), suyo: { ...en(-36.2, 57.4, 0.05, '24'), por: [[-36.2, 60.4]] }, rato: null, tarde: en(-89.4, 122.9, 0.5, 'v'), vuelta: en(-92.6, 119.4, 0.8, 'w') },
+  bombera: { casa: tras('bomberos', 1, '14'), suyo: en(-88, 84.1, 0.3, '16'), rato: en(-80.9, 85.2, 0.3, '16'), tarde: en(-86.3, 111.4, 0.6, 'i'), vuelta: en(-83.4, 112.4, 0.6, 'i') },
 };
 for (const v of Object.values(VIDA)) v.tarde ??= v.suyo; // quien trabaja abajo se queda en lo suyo todo el día
 /** El sitio de la plaza que ninguna escena de un día corriente ocupa ni de cerca (medidos en docs/campamentos/634), y cómo se llega: por delante, donde el camino no cruza a nadie. */
@@ -80,7 +81,7 @@ export const cabeEnLaPlaza = (/** @type {string} */ momento, /** @type {any} */ 
  */
 export const RONDA = (() => {
   const nudos = ['b', 'c', 'j', 'i', 'f', 'k'];
-  let P = nudos.map((k) => [...CRUCES[k], k]);
+  let P = [[-74.4, 101.9], [-75, 109.4], [-78.8, 112], [-86, 107.8], [-86.4, 100.6], [-80.6, 100.8]];
   for (let v = 0; v < 3; v++) P = P.flatMap((p, i) => { const q = P[(i + 1) % P.length], m = v ? 0.25 : 0.18; return [[p[0] + (q[0] - p[0]) * m, p[1] + (q[1] - p[1]) * m], [p[0] + (q[0] - p[0]) * (1 - m), p[1] + (q[1] - p[1]) * (1 - m)]]; });
   const L = [0];
   for (let i = 0; i < P.length; i++) { const q = P[(i + 1) % P.length]; L.push(L[i] + hypot(q[0] - P[i][0], q[1] - P[i][1])); }
@@ -92,11 +93,15 @@ const DESFILE = (/** @type {number} */ h, /** @type {boolean} */ fiesta) => fies
 /** El puesto de cada quien en la fila, por dónde pasa para rodear un farol o el pozo, cuántos segundos antes de arrancar ya está ahí y cuántos después de parar se va: así nadie cruza un puesto ocupado. */
 const FILA = Object.fromEntries([
   ['heladera', 3], ['florista', 3], ['relojero', 7, 5, [[-86.6, 100.4], [-84.8, 101.4]]], ['doctora', 2, 1], ['mama', 3], ['bombera', 6, 4.5], ['gemela', 2, 0.6, [[-88, 120], [-86.8, 116.6], [-86.4, 113.4], [-84.4, 111]]],
-  ['gemelo', 4.6, 3.2, [[-86.6, 117], [-86.4, 113.4], [-84.2, 110.9]]], ['carpintero', 3], ['locutor', 3], ['costurera', 3],
+  ['gemelo', 4.6, 3.2, [[-86.6, 117], [-86.4, 113.4], [-84.2, 110.9]]], ['carpintero', 3, 2, [[-77.4, 113.9]]], ['locutor', 3], ['costurera', 3],
 ].map(([q, llega, sale = 2, via = []], i) => { const d = 2.55 + ((9 - i + 11) % 11) * (RONDA.largo / 11), [x, z] = RONDA.punto(d), a = RONDA.punto(d - 0.6), b = RONDA.punto(d + 0.6); return [q, { d, llega, sale, s: { x, z, ry: atan2(b[0] - a[0], b[1] - a[1]), via } }]; }));
 /** Alguien en la fila de `t0` a `t1`: arranca y se para despacio. Devuelve cuánto lleva recorrido. */
 const enFila = (q, t) => { const { vel: v, arranca: a } = RONDA, u = t - q.t0, r = q.t1 - t; return u < a ? (v * u * u) / (2 * a) : r < a ? v * (q.t1 - q.t0 - a) - (v * r * r) / (2 * a) : v * (u - a / 2); };
 
+/** Lo que sobresale de cada quien, a un lado: el mazo, el cono, el micrófono, el balde o el maletín. */
+const SALE = { carpintero: 0.35, heladera: 0.2, locutor: 0.15, bombera: 0.2, doctora: 0.15, relojero: 0.1 }, FAMILIA = new Set(['mama', 'gemelo', 'gemela']);
+/** Cuánto aire va entre dos, de centro a centro: un oso mide unos dos metros de mano a mano. `cruzan`, si los dos van caminando. La mamá y los gemelos pueden ir más juntos: ellos son chiquitos. */
+export const aire = (/** @type {string} */ a, /** @type {string} */ b, cruzan = false) => (FAMILIA.has(a) && FAMILIA.has(b) ? 1.8 : 2.3 + (SALE[a] ?? 0) + (SALE[b] ?? 0)) - (cruzan ? 0.3 : 0);
 /** Un número fijo entre 0 y 1 para esas señas. */
 const azar = (...l) => { let h = 2166136261; for (const c of l.join(' ')) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /** Una campanita entre `a` y `b`: sube y baja sin esquinas. */
@@ -107,7 +112,7 @@ const GIRA = 0.7;
 const VEL = (q) => (q === 'gemelo' || q === 'gemela' ? 2.3 : q === 'relojero' ? 1.35 : 1.7);
 const pasos = new Map();
 /** El paseo de un sitio a otro, por los cruces. */
-function camino(de, a, vel) {
+export function camino(de, a, vel) {
   const clave = `${de.x},${de.z},${a.x},${a.z},${vel}`;
   if (!pasos.has(clave)) {
     const via = a.via ?? (de.via && [...de.via].reverse()), l = de.cruce === a.cruce && !de.por && !a.por ? [] : porCruces(de.cruce, a.cruce).map((k) => [...CRUCES[k], k]), P = [[de.x, de.z], ...(via ?? [...[...(de.por ?? [])].reverse(), ...l, ...(a.por ?? [])]), [a.x, a.z]];
@@ -120,6 +125,13 @@ function camino(de, a, vel) {
 const quieto = (t0, t1, s, modo) => ({ t0, t1, s, modo });
 /** A pie de un sitio a otro: se voltea, camina y se vuelve a voltear. */
 const anda = (t0, de, a, vel) => { const P = camino(de, a, vel); return { t0, t1: t0 + GIRA * 2 + P.dura, de, s: a, P }; };
+/** Lo más cerca que un paseo pasa de un sitio. Se mide una vez: casi todos los caminos van lejos de casi todos los sitios, y así no hay que mirarlos paso a paso. */
+function roza(P, s) {
+  P.roces ??= new WeakMap();
+  let m = P.roces.get(s);
+  if (m === undefined) { m = 99; for (let u = 0; u <= P.dura + 0.25; u += 0.25) { const [x, z] = P.donde(u); m = min(m, hypot(x - s.x, z - s.z)); } P.roces.set(s, m); }
+  return m;
+}
 /** Lo que tarda en pararse quien va a media caminata. */
 const FRENA = 0.9;
 /** Pararse a media caminata y saber cómo seguir: el cruce que tiene delante, o el que acaba de dejar, y por dónde se llega a él. */
@@ -148,6 +160,10 @@ export function donde(q, t) {
   // Se voltea dando pasitos, no como en una peana.
   return [x, z, giro, max(v, cuanto > 0.3 ? 0.42 * 4 * k * (1 - k) : 0), d + (cuanto * k * 0.55), 0];
 }
+/** Solo el sitio, sin el rumbo: basta para ver si se topan. */
+const ahi = (g, t) => (g.fila || g.frena !== undefined ? donde(g, t) : g.P ? g.P.donde(t - g.t0 - GIRA) : [g.s.x, g.s.z]);
+/** Si ya va en camino, y no volteándose. */
+const camina = (g, t) => Boolean(g.fila || (g.P && t > g.t0 + GIRA + 0.5 && t < g.t1 - GIRA - 0.5));
 export const lugar = (l, t) => { let i = l.findIndex((q) => t < q.t1); if (i < 0) i = l.length - 1; return l[i]; };
 
 /** @typedef {{ dia: string, asoma?: string, fiesta?: boolean, llueve?: boolean, adentro?: string[], desde?: Record<string, { l: any[], t: number, s: any }> }} Op */
@@ -174,12 +190,13 @@ function* reparte(h, estan, { dia, asoma = '', fiesta = false, llueve = false, a
       let veces = 0;
       for (const [k, o] of otros) for (const g of o) {
         if (g.t1 <= w.t0 || g.t0 >= w.t1 || (g.s === VIDA[k].casa && !g.P) || (w.fila && g.fila)) continue;
-        const queda = !w.P && !g.P && !w.fila && !g.fila;
+        const queda = !w.P && !g.P && !w.fila && !g.fila, pasea = queda || w.fila || g.fila || (w.P && g.P) ? null : w.P ? roza(w.P, g.s) : roza(g.P, w.s);
+        if (pasea !== null && pasea > aire(q, k) + 0.3) continue;
         for (let s = max(w.t0, g.t0); s < min(w.t1, g.t1); ) {
-          const [x, z] = donde(w, s), [a1, b1] = donde(g, s), d = hypot(a1 - x, b1 - z);
-          if (d < 1.75 && hypot(x - v.casa.x, z - v.casa.z) > 0.15 && hypot(a1 - VIDA[k].casa.x, b1 - VIDA[k].casa.z) > 0.15 && ++veces >= hasta) return veces;
+          const [x, z] = ahi(w, s), [a1, b1] = ahi(g, s), d = hypot(a1 - x, b1 - z), pide = aire(q, k, camina(w, s) && camina(g, s));
+          if (d < pide && hypot(x - v.casa.x, z - v.casa.z) > 0.15 && hypot(a1 - VIDA[k].casa.x, b1 - VIDA[k].casa.z) > 0.15 && ++veces >= hasta) return veces;
           if (queda) break;
-          s += max(0.4, (d - 1.75) / 4.6); // estando lejos no hace falta mirar a cada paso: a lo que caminan, no les da tiempo de juntarse
+          s += max(0.3, (d - pide) / 4.6); // estando lejos no hace falta mirar a cada paso: a lo que caminan, no les da tiempo de juntarse
         }
       }
       return veces;

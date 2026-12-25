@@ -10,8 +10,19 @@ Lote 18, idea 56. Qué hacen los once, y cómo se logra que ninguno tope con otr
 - **Se pueden tocar**, como los demás: saludan y miran a la cámara.
 
 ## Que nadie tope con nadie
-Para cada hora se arma una agenda: quién está dónde y cuándo camina. Antes de salir, cada quien mira por delante todo su camino; si va a pasar a menos de 1.75 m de alguien, espera. Quien no encuentra hueco se organiza antes que los
-demás. Todo sale del reloj, así que se comprueba sin pintar: `tests/los_vecinos.mjs` recorre el día y falla si dos se acercan a menos de 1.6 m o si alguien salta.
+Para cada hora se arma una agenda: quién está dónde y cuándo camina. Antes de salir, cada quien mira por delante todo su camino; si no le queda aire con alguien, espera. Quien no encuentra hueco se organiza antes que los demás.
+
+| Entre dos, de centro a centro (`aire`) | |
+|---|---|
+| Los dos parados, o uno parado y otro pasando | 2.3 m |
+| Los dos caminando | 2 m |
+| Más lo que sobresale: el mazo, 0.35; el cono y el balde, 0.2; el micrófono y el maletín, 0.15; el reloj, 0.1 | |
+| La mamá y los gemelos entre sí, que son chiquitos y van juntos | 1.8 m parados, 1.5 caminando |
+| De una pared | 0.95 m |
+
+- Al principio era 1.6 m para todos, y un oso mide unos dos metros de mano a mano: el mazo del carpintero le llegaba a la oreja a la doctora. Se movieron los sitios y los caminos para que quepan estas medidas: por la calle de atrás se
+  camina más cerca de las casas de enfrente (`A_PIE`, que también despeja las matas), y en la plaza hay un cruce entre el locutor y la costurera.
+- Todo sale del reloj, así que se comprueba sin pintar: `tests/los_vecinos.mjs` recorre tres días enteros y el del desfile, segundo a segundo, y falla si a alguien le falta aire, si roza una pared o si salta.
 
 Lo que no se sabe de antemano (que llueva, que en la plaza empiece otra cosa) se resuelve andando: cada uno sigue desde donde está. La agenda nueva se arma en pedacitos, para no frenar la escena.
 
@@ -27,8 +38,8 @@ El día en que se llega a 10M, a las 10, a las 16 y a las 18, desde el minuto 5:
 - **Van los once, siempre juntos.** Cada quien tiene su puesto, el más cercano a donde pasa la tarde. Llegan, arrancan a la vez, dan ocho vueltas a los caballitos al mismo paso saludando por turnos, se paran a la vez y
   se van por turnos. Dura unos cuatro minutos.
 - La primera versión metía a cada uno donde hallaba hueco, y marchaban cuatro. Ahora la hora se organiza alrededor del desfile: nadie sale a dar una vuelta en ese rato.
-- Lo más cerca que pasan dos son 1.9 m. [La tira](../pulido-visual/pueblo-crece/634-el-desfile.webp).
+- Siguen las mismas medidas de aire, también al llegar a su puesto y al irse. [La tira](../pulido-visual/pueblo-crece/634-el-desfile.webp).
 - Con lluvia no hay desfile a esa hora.
 
 ## Se miró en imagen
-La calle desde sus dos cámaras (nadie le tapa la cara a otro por la tarde), la visita en cuatro momentos, el desfile entero, y [una caminata con su paso y su giro](../pulido-visual/pueblo-crece/634-una-caminata.webp).
+[La calle por la tarde](../pulido-visual/pueblo-crece/634-la-calle-de-tarde.webp), desde sus dos cámaras (nadie le tapa la cara a otro por la tarde), la visita en cuatro momentos, el desfile entero, y [una caminata con su paso y su giro](../pulido-visual/pueblo-crece/634-una-caminata.webp).

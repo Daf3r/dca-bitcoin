@@ -38,6 +38,8 @@ export const CALLE = [
   [[-64.4, 60.6], [-72, 61.8], [-79, 63.2], [-82.8, 66.8], [-83.6, 73], [-83.6, 80.6], [-86.1, 87.4], [-86.2, 97.2]],
   [[-64.4, 60.6], [-57, 59.4], [-49, 59.9], [-41, 58.9], [-33, 60], [-25.4, 61.4], [-20.4, 61.6]],
 ];
+/** Por dónde se camina de verdad en dos tramos: por la calle de atrás, más cerca de las casas de enfrente, para pasar lejos de quien trabaja delante de su puerta; y entre la floristería y la relojería, por el medio. */
+export const A_PIE = [[[-63.8, 61.3], [-57, 60.6], [-49, 60.7], [-43.5, 59.9], [-33.5, 60.75], [-27, 60.6]], [[-86.9, 88.5], [-85.6, 95.4]]];
 /** El camino de la fila de arriba y el de la última casa: llegan con ellas. */
 export const CALLE_ARRIBA = [[-60.2, 59.4], [-60.6, 53], [-61.6, 50.2]], CALLE_ULTIMA = [[-84.8, 80.4], [-90, 81.4], [-95.2, 81.2]];
 export const FAROLES = [[-65.4, 64.2], [-65.7, 78.4], [-76.4, 60.6], [-44, 61.2], [-28, 62], [-75.9, 94.7], [-84.6, 99.2], [-84.2, 113.2]], FAROLES_ULTIMA = [[-93.4, 82.6], [-88.6, 82.2]];
@@ -51,7 +53,7 @@ export const ARBOL = [-64, 108.6];
 
 /** Qué hay que despejar con este pueblo: `(x, z, r) → ¿estorba?`. Una mata se quita cuando su sitio ya tiene estacas, y no antes. `va(c)`: por dónde va una casa, o `null`. */
 export function despeja(va, { calle = false, arriba = false, ultima = false, obras = [], arbol = 0 }) {
-  const l = CASAS.filter((c) => va(c) !== null), tramos = [...(calle ? CALLE : []), ...(arriba ? [CALLE_ARRIBA] : []), ...(ultima ? [CALLE_ULTIMA] : [])].flatMap((p) => p.slice(1).map((b, i) => [p[i], b]));
+  const l = CASAS.filter((c) => va(c) !== null), tramos = [...(calle ? [...CALLE, ...A_PIE] : []), ...(arriba ? [CALLE_ARRIBA] : []), ...(ultima ? [CALLE_ULTIMA] : [])].flatMap((p) => p.slice(1).map((b, i) => [p[i], b]));
   const claros = [...obras.map((k) => SITIOS[k]), ...(calle ? FAROLES : []).map(([x, z]) => [x, z, 0, 0.6]), ...(ultima ? FAROLES_ULTIMA : []).map(([x, z]) => [x, z, 0, 0.6]), ...(arbol ? [[...ARBOL, 0, 1.6 + arbol * 0.12]] : [])];
   return (x, z, r) => {
     for (const c of l) {
