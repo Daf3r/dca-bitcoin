@@ -4,49 +4,6 @@ const ARO = Math.PI * 2;
 const tallada = (g) => { const q = g.index ? g.toNonIndexed() : g; q.computeVertexNormals(); return q; };
 /** Los tramos del camino de una clase ('puente', 'tunel' o nada): [desde, hasta]. */
 const tramosDe = (que) => { const r = []; camino.forEach((c, i) => { if (c.que !== que) return; const u = r.at(-1); if (u && u[1] === i - 1) u[1] = i; else r.push([i, i]); }); return r.filter(([a, b]) => b > a); };
-/** El camino de piedra: losas a lo ancho, un poco desparejas, y gradas donde la cuesta es fuerte. `P`: { losa: [tonos], grada: [tonos], borde }. */
-function empedrado(P, M) {
-  const m = new Modelo(), az = semilla(77);
-  m.detalle = 0.5;
-  m.hueso = -1; // así sabe el material que es camino (MECE)
-  // La cama, debajo de las losas.
-  for (const [de, a] of tramosDe(undefined)) { const g = barrido(camino, [[-1.2, -0.7], [-1.16, 0.0], [-1.02, 0.08], [0, 0.08], [1.02, 0.08], [1.16, 0.0], [1.2, -0.7]], de, a); m.pon(g, P.cama); }
-  for (const [de, a] of tramosDe(undefined)) for (let i = de; i <= a; i++) {
-    const c = camino[i], n = camino[Math.min(a, i + 1)], b = camino[Math.max(de, i - 1)], d = Math.hypot(n.p.x - b.p.x, n.p.z - b.p.z) || 1, cuesta = (n.p.y - b.p.y) / d, ry = Math.atan2(c.t.x, c.t.z), an = 1.02 * c.a;
-    if (cuesta > 0.52) {
-      // Gradas: una por cada medio metro.
-      const k = Math.max(1, Math.round((n.p.y - c.p.y) / 0.46));
-      for (let j = 0; j < k; j++) { const t = j / k; m.bloque(an * 2.1, 0.62, 0.86, P.grada[(i + j) % P.grada.length], { x: mezcla(c.p.x, n.p.x, t), y: mezcla(c.p.y, n.p.y, t) - 0.3, z: mezcla(c.p.z, n.p.z, t), ry, r: 0.07 });
-        // Arriba, la nieve que nadie pisa: a los lados de cada escalón.
-        if (c.p.y > (P.nieve ?? 99)) for (const l of [-1, 1]) m.bloque(an * (0.42 + az() * 0.2), 0.13, 0.8, '#f7fbff', { x: mezcla(c.p.x, n.p.x, t) + c.w.x * an * 0.84 * l, y: mezcla(c.p.y, n.p.y, t) + 0.05, z: mezcla(c.p.z, n.p.z, t) + c.w.z * an * 0.84 * l, ry, r: 0.06 }); }
-      continue;
-    }
-    // Dos o tres losas por fila, corridas de una fila a la otra.
-    const corte = (i % 2 ? 0.16 : -0.16) + (az() - 0.5) * 0.22, rx = -Math.atan(cuesta);
-    for (const [u0, u1] of [[-1, corte], [corte, 1]]) {
-      const w = (u1 - u0) * an - 0.07, u = ((u0 + u1) / 2) * an; // `rz`: la calzada va ladeada
-      m.bloque(w, 0.3, 0.64 + az() * 0.04, P.losa[Math.floor(az() * P.losa.length)], { x: c.p.x + c.w.x * u, y: c.p.y + c.k * u - 0.03 + az() * 0.035, z: c.p.z + c.w.z * u, ry: ry + (az() - 0.5) * 0.05, rx, rz: -Math.atan(c.k), r: 0.06 });
-    }
-  }
-  // El muro que sostiene la calzada donde la ladera se cae: una pared entera que baja hasta meterse en el suelo. Las hiladas las pinta el material (MECE):
-  // ninguna piedra puede quedar suelta ni en el aire.
-  for (const [de, a] of tramosDe(undefined)) for (const l of [-1, 1]) {
-    const pos = [], ix = [], hu = [];
-    let L = 0;
-    for (let i = de; i <= a; i++) {
-      const c = camino[i], q = 1.08 * c.a, x = c.p.x + c.w.x * q * l, z = c.p.z + c.w.z * q * l, y = c.p.y + c.k * q * l + 0.06;
-      let s = Math.min(altura(x + c.w.x * 0.3 * l, z + c.w.z * 0.3 * l), altura(x + c.w.x * 0.75 * l, z + c.w.z * 0.75 * l));
-      s = Math.max(y - 6.5, Math.min(s, y - 0.05));
-      if (i > de) L += Math.hypot(x - pos.at(-6), z - pos.at(-4));
-      pos.push(x, y, z, x + c.w.x * 0.14 * l, s - 0.5, z + c.w.z * 0.14 * l); hu.push(-1.01 - L, -1.01 - L);
-      if (i < a) { const k = (i - de) * 2; ix.push(...(l > 0 ? [k, k + 2, k + 1, k + 1, k + 2, k + 3] : [k, k + 1, k + 2, k + 1, k + 3, k + 2])); }
-    }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals();
-    m.pon(g, P.muro[0]);
-    m.partes.at(-1).attributes.hueso.array.set(hu);
-  }
-  M.partes.push(...m.partes);
-}
 /** Cuánto sube el camino en ese punto. */
 const sube = (c, i) => { const n = camino[Math.min(camino.length - 1, i + 1)], b = camino[Math.max(0, i - 1)]; return (n.p.y - b.p.y) / (Math.hypot(n.p.x - b.p.x, n.p.z - b.p.z) || 1); };
 /** Un punto de un tramo, de 0 a 1, con `l` metros a un lado y `y` hacia arriba. */
@@ -56,7 +13,7 @@ const largoDe = ([a, b]) => { let s = 0; for (let i = a; i < b; i++) s += camino
 function puenteTroncos(m, tr, C = ['#8a5634', '#a56b41', '#c08a54']) {
   const L = largoDe(tr), n = Math.round(L / 0.36), W = 1.5;
   for (const l of [-0.95, 0.95]) m.tubo([0, 0.5, 1].map((t) => enTramo(tr, t, l, -0.42)), 0.3, C[0], { n: 9, tramos: 8 });
-  for (let i = 0; i <= n; i++) { const a = enTramo(tr, i / n, -W, -0.1), b = enTramo(tr, i / n, W, -0.1); m.tubo([a, b], 0.17, C[1 + (i % 2)], { n: 7, tramos: 1 }); }
+  for (let i = 0; i <= n; i++) { const a = enTramo(tr, i / n, -W, -0.1), b = enTramo(tr, i / n, W, -0.1); m.hueso = TABLA(mezcla(largos[tr[0]], largos[tr[1]], i / n)); m.tubo([a, b], 0.17, C[1 + (i % 2)], { n: 7, tramos: 1 }); m.hueso = 0; }
   const k = Math.max(2, Math.round(L / 2.2));
   for (const l of [-W + 0.08, W - 0.08]) {
     for (let i = 0; i <= k; i++) m.tubo([enTramo(tr, i / k, l, -0.35), enTramo(tr, i / k, l, 1.25)], 0.13, C[0], { n: 7, tramos: 1 });
@@ -67,7 +24,7 @@ function puenteTroncos(m, tr, C = ['#8a5634', '#a56b41', '#c08a54']) {
 /** Puente colgante: tablas, dos cuerdas gordas que cuelgan de sus postes y las cuerditas que bajan. */
 function puenteColgante(m, tr, C = { tabla: ['#c08a54', '#a8733f'], poste: '#6e4026', cuerda: '#ecd9a8' }) {
   const L = largoDe(tr), n = Math.round(L / 0.42), W = 1.3, alto = 2.5, cae = (t) => alto - 1.55 * Math.sin(Math.PI * t);
-  for (let i = 0; i <= n; i++) { const [x, y, z] = enTramo(tr, i / n, 0, 0), q = camino[Math.round(tr[0] + ((tr[1] - tr[0]) * i) / n)]; m.bloque(W * 2, 0.14, 0.34, C.tabla[i % 3 ? 0 : 1], { x, y, z, ry: Math.atan2(q.t.x, q.t.z), r: 0.03 }); }
+  for (let i = 0; i <= n; i++) { const [x, y, z] = enTramo(tr, i / n, 0, 0), q = camino[Math.round(tr[0] + ((tr[1] - tr[0]) * i) / n)]; m.hueso = TABLA(mezcla(largos[tr[0]], largos[tr[1]], i / n)); m.bloque(W * 2, 0.14, 0.34, C.tabla[i % 3 ? 0 : 1], { x, y, z, ry: Math.atan2(q.t.x, q.t.z), r: 0.03 }); m.hueso = 0; }
   for (const l of [-W, W]) {
     for (const t of [0, 1]) { m.tubo([enTramo(tr, t, l * 1.06, -1.1), enTramo(tr, t, l * 1.06, alto + 0.25)], 0.2, C.poste, { n: 8, tramos: 1 }); const [x, y, z] = enTramo(tr, t, l * 1.06, alto + 0.42); m.esfera(0.24, '#ffce5a', { x, y, z, n: 10 }); }
     m.tubo(Array.from({ length: 15 }, (_, i) => enTramo(tr, i / 14, l, cae(i / 14))), 0.075, C.cuerda, { n: 6, tramos: 34 });
@@ -104,13 +61,17 @@ function juntas(l) {
 function unSoloRio(G, m) { const l = G.children.filter((o) => o.material === m); G.remove(...l); G.add(new T.Mesh(juntas(l.map((o) => o.geometry)), m)); }
 /** De dónde sale el agua: una boca oscura entre piedras, con su techo de nieve o de hierba. Mira hacia +z. */
 function ojoDeAgua(m, p, { r = 1.35, piedra = ['#7f97a8', '#9db1be', '#6a8394'], tapa = ['#dfeaf3', '#ffffff'], hielo = false } = {}) {
-  const az = semilla(31);
-  m.pon(new T.CircleGeometry(1, 24), '#0b2331', { x: p.x, y: p.y + 0.1, z: p.z, sx: r, sy: r });
-  // Las piedras del arco, más grandes al pie, y metidas en la peña: parece una grieta con su marco y no un objeto puesto.
-  for (let i = 0; i <= 10; i++) { const a = mezcla(-0.75, Math.PI + 0.75, i / 10), pie = Math.abs(i / 5 - 1), s = r * mezcla(0.3, 0.56, pie ** 2) * (0.9 + az() * 0.25); m.pon(roca(i), piedra[i % 3], { x: p.x + Math.cos(a) * r * 1.14, y: p.y + 0.1 + Math.sin(a) * r * 1.08, z: p.z + 0.05 + pie * 0.22, s, ry: az() * 6 }); }
-  // La nieve, tendida sobre el arco y corrida hacia los lados.
-  for (let i = 0; i < 7; i++) { const u = (i / 6) * 2 - 1, s = r * (0.46 + az() * 0.1); m.esfera(s, tapa, { x: p.x + u * r * 1.55, y: p.y + 0.02 + r * (1.36 - Math.abs(u) ** 1.6 * 0.95), z: p.z - 0.05, sx: 1.25, sy: 0.42, rz: -u * 0.75, n: 12 }); }
-  if (hielo) for (let i = 0; i < 6; i++) { const u = (i / 5) * 1.5 - 0.75, L = r * (0.3 + az() * 0.35); m.cil(0.01, 0.1 * r, L, ['#a9dcf2', '#f6fcff'], { x: p.x + u * r, y: p.y + 0.12 + r * 0.92 * Math.sqrt(1 - u * u) - L / 2, z: p.z + 0.12, n: 6 }); }
+  const az = semilla(31), en = (u, v, w = 0) => ({ x: p.x + u * r, y: p.y + v * r, z: p.z + w });
+  // La grieta: más ancha que alta y ladeada, con el techo quebrado.
+  const s = new T.Shape(); [[-1.5, -0.5], [-1.62, 0.02], [-1.2, 0.5], [-0.62, 0.78], [-0.1, 0.72], [0.42, 1.02], [0.98, 0.74], [1.4, 0.3], [1.5, -0.5]].forEach(([x, y], k) => (k ? s.lineTo(x, y) : s.moveTo(x, y)));
+  m.pon(new T.ShapeGeometry(s), ['#123446', '#081a26'], { ...en(0, 0.1), s: r });
+  // Dos peñas grandes la enmarcan; arriba, lajas trabadas de distinto tamaño, metidas en la ladera.
+  for (const [u, v, w, sx, sy, sz, rz, k] of [[-1.72, 0.1, 0.1, 0.62, 0.95, 0.6, 0.22, 0], [1.66, -0.02, 0.16, 0.74, 0.78, 0.7, -0.2, 3], [-1.18, 0.86, -0.1, 0.72, 0.34, 0.6, 0.42, 1], [-0.28, 1.08, -0.02, 0.78, 0.36, 0.66, 0.02, 2], [0.72, 1.2, -0.08, 0.66, 0.44, 0.6, -0.16, 4], [1.42, 0.8, -0.1, 0.5, 0.4, 0.5, -0.5, 5], [-1.2, -0.44, 0.35, 0.36, 0.3, 0.36, 0, 2], [1.08, -0.5, 0.4, 0.3, 0.26, 0.32, 0, 1], [-0.86, -0.56, 0.5, 0.22, 0.2, 0.24, 0, 4]])
+    m.pon(roca(k), piedra[k % 3], { ...en(u, v, w), sx: sx * r, sy: sy * r, sz: sz * r, rz, ry: az() * 0.6 });
+  // La nieve se queda en lo plano de las lajas, a pedazos.
+  for (const [u, v, sx, rz] of [[-1.72, 0.88, 0.42, 0.25], [-1.02, 1.12, 0.46, 0.36], [-0.2, 1.36, 0.6, 0], [0.82, 1.54, 0.5, -0.14], [1.6, 0.98, 0.42, -0.4]]) m.esfera(1, tapa, { ...en(u, v, 0.02), sx: sx * r * 1.1, sy: 0.16 * r, sz: 0.46 * r, rz, n: 10 });
+  // Los carámbanos: delgados, de largos distintos, a los lados del chorro y nunca en fila.
+  if (hielo) for (const [u, v, L, g] of [[-1.24, 0.62, 0.34, 0.07], [-1.02, 0.7, 0.72, 0.1], [-0.86, 0.74, 0.3, 0.06], [-0.62, 0.86, 0.46, 0.08], [0.66, 1.0, 0.36, 0.07], [0.86, 0.92, 0.82, 0.11], [1.08, 0.78, 0.42, 0.08]]) m.cil(0.008, g * r, L * r, ['#bfe6f6', '#f4fbff'], { ...en(u, v - L / 2, 0.3), n: 6 });
 }
 /** Un remanso redondo, con su espuma en el borde. */
 function remanso(x, y, z, rx, rz = rx, n = 34) {
@@ -127,23 +88,11 @@ function algodon(l, tonos = ['#c9dfe6', '#ffffff']) {
   return o;
 }
 
-// ── Lo que se mueve: cada vértice lleva en `hueso` cuánto lo mece el viento (0, nada). Todo sale del reloj. ──
-/** Cuando nieva arriba, también se blanquea lo de encima de las piezas: copas, peñas, tejados y barandas. */
-const MECE = {
-  cabeza: 'uniform float uNevada; varying float vHueso;',
-  color: `if (vHueso < -1.005 && nm.y < .6) { // el muro del camino: hiladas a nivel, trabadas
-      float fi = floor(vMundo.y/.46), u = (-vHueso - 1.)/1.2 + .5*mod(fi, 2.), az1 = fract(sin(dot(vec2(floor(u), fi), vec2(12.9, 78.2)))*43758.5), fx = fract(u), fy = fract(vMundo.y/.46);
-      diffuseColor.rgb *= mix(.60, .80 + .30*az1, smoothstep(.0, .05, fx)*smoothstep(1., .95, fx)*smoothstep(.0, .12, fy)*smoothstep(1., .90, fy)); }
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.84,.90,1.), uNevada*smoothstep(.35,.7,nm.y)*smoothstep(25.,32.,vMundo.y)*(vHueso < -.5 ? .55 : 1.));`,
-  // De noche la piedra del camino guarda la luz de la luna: lo que falta por subir se sigue viendo.
-  brillo: 'if (vHueso < -.5) outgoingLight = mix(outgoingLight, outgoingLight*1.35 + vec3(.050,.066,.105), uNoche);',
-  cabezaV: 'attribute float hueso; varying float vHueso;', vertice: 'vHueso = hueso; float hu = max(hueso, 0.); transformed.x += hu*.42*sin(uTiempo*1.05 + position.z*.22 + position.x*.05); transformed.z += hu*.24*sin(uTiempo*.83 + position.x*.31); transformed.y += hu*.10*sin(uTiempo*1.6 + position.x*.55 + position.z*.5);',
-};
 /** Piezas que se mecen: `peso(x, y, z)` dice cuánto en cada punto. */
 function mecido(m, peso, haz) {
   const w = new Modelo(); w.m = m.m.clone(); w.detalle = m.detalle; haz(w);
   const g = w.geometria(), p = g.attributes.position, h = g.attributes.hueso, ix = g.index.array;
-  for (let i = 0; i < h.count; i++) h.setX(i, peso(p.getX(i), p.getY(i), p.getZ(i)));
+  for (let i = 0; i < h.count; i++) { const w = peso(p.getX(i), p.getY(i), p.getZ(i)), b = h.getX(i); h.setX(i, b > 9 ? b + 5 * Math.min(0.98, Math.max(0, w)) : w); } // una tabla guarda además a qué altura del camino está
   if (!(ix instanceof Uint32Array)) g.setIndex(new T.BufferAttribute(Uint32Array.from(ix), 1));
   m.partes.push(g);
 }

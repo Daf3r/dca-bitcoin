@@ -35,11 +35,9 @@ const terreno = (forma, retoca = (q) => q) => (t) => {
 };
 /** El camino de losas en vez de asfalto, con lo recorrido encendido por encima. */
 const empiedra = ({ cama, piedra }) => (t) => {
-  // El camino: su cama de piedra por tramos, sin raya. Lo encendido pasa por encima, también en los puentes.
-  t = entre(t, '  const G = new T.Group(), cama = barrido(camino,', '  // Lo recorrido: luz', `  const G = new T.Group();
-`);
-  t = cambia(t, '[[-0.68, 0.13], [0, 0.17], [0.68, 0.13]], 0)', '[[-0.68, 0.2], [0, 0.25], [0.68, 0.2]], 0, camino.length - 1, false)');
-  t = entre(t, '  const falta = barrido(', '  return G;\n}\n\n/** Vidrios', '');
+  // Ni asfalto, ni raya, ni tira de luz: se encienden las propias losas (montes/caminos.js), que van en la malla de los refugios.
+  t = entre(t, '  const G = new T.Group(), cama = barrido(camino,', '  return G;\n}\n\n/** Vidrios', '  const G = new T.Group();\n');
+  t = cambia(t, "import { altura, camino, rellanos,", "import { largos, lejosDelCamino, altura, camino, rellanos,");
   return agua(t);
 };
 /** Las losas y el muro van en la misma malla que los refugios. Se cose al final: hasta ahí, otros buscan esa línea. */
@@ -95,10 +93,11 @@ const piezas = (cuales, { cama, piedra, bandera }, retoca = (q) => q) => (t) => 
   if (bandera) t = cambia(t, 'b.push([t.x + 2.7, t.y, t.z - 0.9, 8.8,', `b.push([t.x + ${bandera[0]}, t.y, t.z + ${bandera[1]}, ${bandera[2]},`);
   t = cambia(t, "function puente(m, a, b) {", "export function puente(m, a, b) {");
   t = cambia(t, '  void arroyo;\n  return G;', '  void arroyo;\n  agüita(G, m);\n  unSoloRio(G, m);\n  return G;');
-  return `${t}\n${lee('camino-comun')}\n${retoca(lee(cuales))}\nexport { nubesPropias };`;
+  return `${t}\n${lee('camino-comun')}\n${lee('caminos')}\n${retoca(lee(cuales))}\nexport { nubesPropias };`;
 };
 /** La roca que se rompe a su manera: `color` calcula \`piedra\`; `donde`, cuánta roca hay; `bulto`, cómo se levanta. */
-const roca = ({ color, donde, bulto = '', cabeza = '', talla = 'max(roca*.92, nieve*.6)' }) => (t) => {
+const roca = ({ color, donde, bulto = '', cabeza = '', talla = 'max(roca*.92, nieve*.6)', musgo }) => (t) => {
+  if (musgo != null) t = cambia(t, '*.55*step(inc, .55)', `*${musgo}`); // el musgo del pie, en manchas con su orilla: a medias se veía como vidrio verde
   t = cambia(t, 'float tono(float v, float a, float b){', `${cabeza}\nfloat tono(float v, float a, float b){`);
   t = cambia(t, 'vec3 P = vMundo; float inc = 1. - nm.y;', `vec3 P = vMundo; vec3 fn = normalize(cross(dFdx(vMundo), dFdy(vMundo))); if (dot(fn, cameraPosition - vMundo) < 0.) fn = -fn;
       float inc = 1. - fn.y, muro = smoothstep(.62, .34, fn.y); vec2 tg = normalize(vec2(-fn.z, fn.x) + 1e-4); float uu = dot(P.xz, tg);`);
@@ -108,17 +107,35 @@ const roca = ({ color, donde, bulto = '', cabeza = '', talla = 'max(roca*.92, ni
   return entre(t, '      float dur = max(roca, nieve*.8);', '  });', `      float dur = max(roca, nieve*.8);\n      nm = normalize(mix(nm, fn, ${talla}));\n${bulto}\`,\n`);
 };
 const teleferico = (arriba) => [`ARRIBA = [39.2, 31.6]`, `ARRIBA = [${arriba}]`];
-/** Un farol solo donde hay suelo: ni en el aire ni metido en la peña. */
-// Cada farol es una semana (509): no puede haber menos que hoy. El del lado de la peña se para sobre el suelo en vez de quedar enterrado.
-const enPie = ['y: q.p.y + q.k * 1.38 * l * 0.9, z,', 'y: Math.max(q.p.y + q.k * 1.38 * l * 0.9, altura(x, z) - 0.3), z,'];
-const faroles = [['if (altura(x, z) > q.p.y - 0.75 &&', 'if (!q.que && altura(x, z) < q.p.y + 1.7 && altura(x, z) > q.p.y - 0.95 &&'], enPie];
+// Cada farol es una semana (509): los mismos 76 que hoy, en todas las montañas. De pie sobre el borde, uno de cada lado, a distancia pareja y fuera de las vueltas.
+const FAROLES = [(t) => entre(t, '/** Dónde cabe un poste:', '/** El resplandor de los que se avivan', `/** Dónde va cada poste: sobre el borde del camino, uno a cada lado por turno, a distancia pareja. Los que caerían en una vuelta, un puente o un túnel se corren al recto más cercano. */
+function sitios() {
+  const CUANTOS = 76, L = largos.at(-1), en = [], T0 = (i) => camino[Math.max(0, Math.min(camino.length - 1, i))];
+  const curva = camino.map((_, i) => { const a = T0(i - 2), b = T0(i + 2); return Math.hypot(b.t.x - a.t.x, b.t.z - a.t.z) / (b.p.distanceTo(a.p) || 1); });
+  const vale = camino.map((c, i) => i > 2 && i < camino.length - 3 && !c.que && !T0(i - 1).que && !T0(i + 1).que && curva[i] < 0.2);
+  // Metros de camino donde sí cabe un poste: se reparten parejos sobre eso.
+  const rectos = []; let R = 0; camino.forEach((c, i) => { if (vale[i]) { R += i ? largos[i] - largos[i - 1] : 0; rectos.push([R, i]); } });
+  for (let k = 0; k < CUANTOS; k++) {
+    const i = rectos.find(([q]) => q >= ((k + 0.5) / CUANTOS) * R)?.[1] ?? rectos.at(-1)[1], q = camino[i], l = k % 2 ? 1 : -1, d = 1.04 * (q.a ?? 1) + 0.2;
+    en.push({ x: q.p.x + q.w.x * d * l, y: q.p.y + q.k * d * l + 0.06, z: q.p.z + q.w.z * d * l, s: largos[i] });
+  }
+  void L; void altura; void lejosDelCamino;
+  return en;
+}
+`), (t) => cambia(t, "const poste = new Modelo().cil(0.12, 0.075, 1.75, '#2c3d4d', { y: -0.1, n: 6 }).cil(0.17, 0.17, 0.07, '#22303d', { y: 0.8, n: 6 }).geometria();", `// Un farolito de verdad: su pie, el poste, el platito, el vidrio apagado y su techito. Apagado también se ve que es un farol.
+  const poste = new Modelo().cil(0.15, 0.12, 0.16, '#33424e', { y: 0.06, n: 7 }).cil(0.055, 0.07, 0.72, '#3c4d5a', { y: 0.44, n: 6 }).cil(0.08, 0.17, 0.09, '#33424e', { y: 0.79, n: 7 }).cil(0.12, 0.12, 0.27, '#c3ced1', { y: 0.96, n: 7 }).cil(0.24, 0.04, 0.17, '#33424e', { y: 1.17, n: 7 }).geometria();`)];
+/** La tierra pisada a los lados del camino: se deshace en la hierba, sin filo, y no es de color cartón. */
+const TIERRA = [(t) => cambia(t, 'c = mix(c, mix(c, vec3(.50,.36,.21), mix(.8, .04, roca)), smoothstep(.5, .75, sen + (hf - .5)*.35));', `float pis = smoothstep(.30, 1.25, sen + (hf - .5)*.55 + (fbm(P.xz*.55 + 4.) - .5)*.9);
+      c = mix(c, mix(c, mix(vec3(.44,.36,.20), prado, .30), mix(.72, .04, roca)), pis);`),
+  (t) => cambia(t, 'smoothstep(.5, .75, sen))));', '.7*pis)));')];
 const conNubes = [["import { materialSuelo", "import { nubesPropias } from './camino.js';\nimport { materialSuelo"], [/G\.add\(im\);|G\.add\(im, segunda\(\)\);/, (q) => `${q} G.add(nubesPropias());`]];
 const sinHito = (cual) => (t) => cambia(t, `propiosEn(...["${cual}",`, `soloCarro(...["${cual}",`).replace("import { propiosEn } from './calles.js';", "import { propiosEn } from './calles.js';\nconst soloCarro = (...a) => { const g = propiosEn(...a); g.children[0].visible = false; return g; };");
 
 const GRANITO = {
-  donde: 'smoothstep(.30, .38, inc + (hn - .5)*.10 + (hf - .5)*.10)*smoothstep(8., 13., P.y)',
+  musgo: 'smoothstep(.55, .60, ruido(P.xz*.42 + P.y*.21))*smoothstep(.60, .52, inc)',
+  donde: 'smoothstep(.33, .35, inc + (hn - .5)*.10 + (hf - .5)*.10)*smoothstep(8., 13., P.y)',
   color: `      // Granito: bloques altos partidos por grietas a plomo, con pocas fracturas de través y lloraderas oscuras.
-      float ca = floor(fn.x*3.1)*7.3 + floor(fn.z*2.3)*3.1;
+      float ca = floor(fn.x*3.1 + .37)*7.3 + floor(fn.z*2.3 + .41)*3.1;
       vec3 g3 = lascas(vec2(uu*.36 + ca, P.y*.062 + ca)), g4 = lascas(vec2(uu*.95 - ca, P.y*.19 + 3.*ca));
       vec3 piedra = mix(vec3(.46,.36,.34), vec3(.72,.60,.52), g3.y);
       piedra = mix(piedra, mix(vec3(.34,.27,.29), vec3(.80,.70,.60), g4.y), .34);
@@ -132,10 +149,11 @@ const GRANITO = {
   bulto: '      nm = normalize(nm + roca*muro*(vec3(tg.x, 0., tg.y)*(g3.x - .5)*.75 + vec3(0., (g4.x - .5)*.5, 0.)));',
 };
 const BASALTO = {
-  donde: 'max(max(smoothstep(.34, .44, inc + (hn - .5)*.12), smoothstep(19., 25., P.y + (hn - .5)*15. + (hf - .5)*5.)), smoothstep(11.5, 9.5, abs(P.x - 28.4))*smoothstep(4., 8., P.z)*smoothstep(35., 32., P.z + hn*3.))*smoothstep(10., 14., P.y)',
+  musgo: 'smoothstep(.55, .60, ruido(P.xz*.42 + P.y*.21))*smoothstep(.60, .52, inc)',
+  donde: 'max(max(smoothstep(.385, .405, inc + (hn - .5)*.12), smoothstep(19., 25., P.y + (hn - .5)*15. + (hf - .5)*5.)), smoothstep(11.5, 9.5, abs(P.x - 28.4))*smoothstep(4., 8., P.z)*smoothstep(35., 32., P.z + hn*3.))*smoothstep(10., 14., P.y)',
   color: `      // Basalto: por fuera, coladas negras; el color es solo de adentro: capas de fuego viejo y, abajo, el reflejo del agua.
       vec2 qv = (P.xz - vec2(27., -6.))/vec2(21., 15.); float dentro = smoothstep(1.02, .97, length(qv))*smoothstep(24., 28., P.y);
-      float ca = floor(fn.x*3.1)*7.3 + floor(fn.z*2.3)*3.1;
+      float ca = floor(fn.x*3.1 + .37)*7.3 + floor(fn.z*2.3 + .41)*3.1;
       vec3 g3 = lascas(vec2(uu*.42 + ca, P.y*.17 + ca)), g4 = lascas(vec2(uu*1.05 + 2.*ca, P.y*.05 - ca));
       vec3 piedra = mix(vec3(.030,.030,.046), vec3(.105,.098,.125), g3.y);
       piedra = mix(piedra, vec3(.150,.140,.165), smoothstep(.55, .8, ruido(P.xz*.16 + P.y*.05))*(1. - muro)*.8);
@@ -155,6 +173,7 @@ const BASALTO = {
 };
 // La concha: las mismas placas que levanta el terreno (montes/tortuga.js), con sus anillos, sus rayas de miel y musgo en lo plano.
 const CONCHA = {
+  musgo: '0.',
   talla: '0.',
   donde: 'step(length((P.xz - vec2(14., -4.))/vec2(P.x < 14. ? 56. : 36., 40.)), 1.085)*smoothstep(7., 9.5, P.y)',
   color: `      vec2 qv = (P.xz - vec2(14., -4.))/vec2(P.x < 14. ? 56. : 36., 40.); float q0 = clamp(length(qv), .0001, .9999), ee = mix(.72, .95, smoothstep(0., 1., clamp(-qv.x/q0, 0., 1.)));
@@ -196,7 +215,8 @@ const CARAS = {
 `,
   bulto: '      nm = normalize(nm + roca*(1. - nieve)*(1. - punta)*(vec3((g3.x - .5)*.8, (g3.y - .5)*.35, (g3.y - .5)*.45) + rota*vec3((g4.y - .5)*.5, (g4.x - .5)*.3, (g4.x - .5)*.35)));',
 };
-const DE_HOY = { cama: '#e9ddc8', piedra: { nieve: 33, losa: ['#e2d6c2', '#cfc3b2', '#efe5d3', '#c2b8ab'], grada: ['#efe5d3', '#cfc3b2'], borde: ['#7f929c', '#9aa9ae', '#6d818d'], muro: ['#b9bdb8', '#a3abab', '#c9c9c0', '#929ea2'] } };
+// Granito claro, con nieve en las orillas de lo alto y hierba en las de abajo.
+const DE_HOY = { cama: '#8d8a86', piedra: { nieve: 33, losa: ['#b9ad9c', '#a3998c', '#c9bda9'], grada: ['#bdb1a0', '#a99e90', '#cbbfac'], muro: ['#b9bdb8'], bordillo: ['#a9b3b5', '#c0c5c2', '#96a3a8', '#b6bdbc'], canto: { tonos: ['#8fa0a8', '#a9b6ba', '#77888f', '#c2cbcc'], cubre: 0.5, alto: 0.24 }, mata: ['#4f9a48', '#77b356', '#3d8547'], hastaMata: 19 } };
 export const montanas = (V) => {
   const con = (base, mas) => { const r = { ...V[base] }; for (const [k, l] of Object.entries(mas)) r[k] = [...(r[k] ?? []), ...l]; return r; };
   V['m-hoy'] = {
@@ -222,7 +242,7 @@ const conRellanos = (x, z) => {
       (t) => cambia(t, 'export const rioBajo = cinta(', `for (const q of rioAlto) if (q.p.z > 20.9 && q.p.z < 33) { const y = fondoTajo(q.p.z) + 0.12; if (y < q.p.y) { q.p.y = y; q.k = 0; } }
 export const rioBajo = cinta(`)],
     'camino.js': [(t) => cambia(t, "import { Modelo, mezcla, paso, semilla } from './util.js';", "import { Modelo, mezcla, paso, semilla, tope } from './util.js';"), (t) => cambia(t, "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : 1;", "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : (q.a ?? 1);"),
-      empiedra(DE_HOY), (t) => `${t}\n${lee('camino-comun')}\n${lee('hoy-piezas')}`,
+      empiedra(DE_HOY), (t) => `${t}\n${lee('camino-comun')}\n${lee('caminos')}\n${lee('hoy-piezas')}`,
       (t) => entre(t, '  puente(m, sale.p', '  const malla = ', `  puenteCuelga(m, new T.Vector3(sale.p.x, sale.p.y + 0.12, sale.p.z).addScaledVector(hacia, 1.2), new T.Vector3(mi.x, mi.y + 0.16, mi.z).addScaledVector(hacia, -2.95));
   mirador(m, v, ha, mi);
   asiento(m, rellanos.osos, { arriba: '#eef5fb', tapa: ['#f7fbff', '#e6eff7'], hielo: true, ancho: [5.3, 4.7] });
@@ -236,40 +256,43 @@ export const rioBajo = cinta(`)],
       (t) => cambia(t, "cinta(rioAlto, 0.42, 0.8, -0.3, 'inicio', 0.42)", 'cinta(rioAlto.slice(NACE()), 0.8, 0.8, -0.3, false, 0.42)')],
     'gestos.js': CUELGAN, 'vida.js': FAROLITO,
     'vegetacion.js': [(t) => cambia(t, "if (y < 0.1 || y > 44 ||", "if (y < 0.1 || y > 27 ||"), (t) => cambia(t, 'if (n.p.y > 41 ||', 'if (n.p.y > 23 ||')],
-    'suelo.js': [roca(CARAS), (t) => cambia(t, '      float claro = max(', `      // El aire: hacia arriba, lo de siempre se ve un poco más lejos y más claro.
+    'suelo.js': [roca(CARAS), ...TIERRA, (t) => cambia(t, '      float claro = max(', `      // El aire: hacia arriba, lo de siempre se ve un poco más lejos y más claro.
       c = mix(c, mix(vec3(.62,.80,.90), vec3(.16,.24,.42), uNoche), smoothstep(16., 40., P.y)*smoothstep(54., 46., P.y)*(1. - nieve)*.15);
       float claro = max(`),
       (t) => cambia(t, 'float sen = max(vZona.y, 0.)*(1. - nieve);', 'float sen = max(vZona.y, 0.)*(1. - nieve)*smoothstep(27., 19., P.y);'),
       (t) => cambia(t, 'mix(vec3(.24,.23,.17), vec3(.42,.39,.29), g2.y)*(.8 + .4*hf)', 'mix(mix(vec3(.24,.23,.17), vec3(.42,.39,.29), g2.y), mix(vec3(.10,.17,.23), vec3(.20,.29,.35), g2.y), smoothstep(20., 27., P.y))*(.8 + .4*hf)')],
-    'faroles.js': [enPie],
+    'faroles.js': FAROLES,
   };
   V['m-piedra'] = con('piedra', {
     'terreno.js': [terreno('piedra')],
-    'camino.js': [(t) => cambia(t, "from './util.js';\nimport { UA }", "from './util.js';\nimport { ruido } from './util.js';\nimport { UA }"), piezas('piedra-piezas', { cama: '#e6d2b2', piedra: { losa: ['#dcc8a8', '#cdb795', '#e8d8bb', '#bfa888'], grada: ['#e8d8bb', '#cdb795'], borde: ['#5a525c', '#665a60', '#4a4550'], muro: ['#8d7f80', '#7a6e73', '#9c8d8b', '#6b6068'], muroHasta: 38 } }, (q) => q.replace('/*POZAS*/', () => lee('piedra').match(/const POZAS = (\[\[.*?\]\]);/)[1]))],
+    'camino.js': [(t) => cambia(t, "from './util.js';\nimport { UA }", "from './util.js';\nimport { ruido } from './util.js';\nimport { UA }"), // Losa negra de lava y el canto claro, casi entero: así se lee sobre la roca oscura.
+      piezas('piedra-piezas', { cama: '#3a343c', piedra: { losa: ['#6a626c', '#5a535d', '#79707a', '#4f4953'], grada: ['#79707a', '#635b66'], muro: ['#8d7f80', '#7a6e73', '#9c8d8b', '#6b6068'], canto: { tonos: ['#f0dfbb', '#dcc69c', '#f8ecd2', '#cdb58a'], cubre: 0.94, alto: 0.34 }, zanca: ['#e6d3ab', '#d6c096', '#f0e0bd'], bordillo: ['#d9c49c', '#e6d3ab', '#cdb78d'], fin: 3, mata: ['#5f9a3f', '#8abf50', '#4a8436'], hastaMata: 15 } }, (q) => q.replace('/*POZAS*/', () => lee('piedra').match(/const POZAS = (\[\[.*?\]\]);/)[1]))],
     ...COMUN,
-    'suelo.js': [roca(BASALTO)],
+    'suelo.js': [roca(BASALTO), ...TIERRA],
     'teleferico.js': [teleferico([70, 26])],
-    'faroles.js': faroles,
+    'faroles.js': FAROLES,
     'lejania.js': conNubes,
     'pueblo.js': [sinHito('arco')],
   });
   V['m-tortuga'] = con('costa', {
     'terreno.js': [terreno('tortuga')],
-    'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { pendiente } from './terreno.js';\nimport { pielYLinea } from './osos.js';"), piezas('tortuga-piezas', { cama: '#f3e2c2', piedra: { losa: ['#ecdcbd', '#dcc8a4', '#f5e8cf', '#cfba96'], grada: ['#f5e8cf', '#dcc8a4'], borde: ['#a99b80', '#bfb193', '#8f866f'], muro: ['#e4d3b0', '#d2bf9a', '#f0e2c6', '#c2ae8a'] } })],
+    'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { pendiente } from './terreno.js';\nimport { pielYLinea } from './osos.js';"), // Arena apisonada con conchas, y piedritas de playa en el canto.
+      piezas('tortuga-piezas', { cama: '#e9d3a2', piedra: { arena: true, losa: ['#ecdcbd', '#dcc8a4', '#f5e8cf', '#cfba96'], grada: ['#f0dfbb', '#e0ca9c'], muro: ['#d3c089', '#c9b384', '#e6d4a8', '#b8a273'], muroPie: '#2f6b4a', fin: 3, canto: { tonos: ['#fbf0dc', '#e9c9a8', '#cdb48c', '#f4d9cc', '#b9a27c'], cubre: 0.42, alto: 0.2 }, concha: ['#fff4e4', '#f6b9a2', '#ffd9b8', '#f3e0f0'], mata: ['#57a84c', '#86c25a', '#3f8f45'], hastaMata: 60 } })],
     ...COMUN,
-    'suelo.js': [roca(CONCHA)],
+    'suelo.js': [roca(CONCHA), ...TIERRA],
     'teleferico.js': [teleferico([31, 37])],
-    'faroles.js': faroles,
+    'faroles.js': FAROLES,
     'lejania.js': conNubes,
     'pueblo.js': [sinHito('molino')],
   });
   V['m-pinar'] = con('pinar', {
     'terreno.js': [terreno('pinar')],
-    'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { filos } from './terreno.js';"), piezas('pinar-piezas', { cama: '#f3e4cc', piedra: { losa: ['#e9d9c0', '#d9c6ab', '#f3e6d0', '#cdb99f'], grada: ['#f3e6d0', '#d9c6ab'], borde: ['#9b8c86', '#b3a398', '#857873'], muro: ['#b9a698', '#a59286', '#c8b6a5', '#94827a'] }, bandera: [-2.5, -1.6, 9.6] })],
+    'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { filos } from './terreno.js';"), // Piedra con musgo y, a ratos, tablones de pino.
+      piezas('pinar-piezas', { cama: '#6b5a4c', piedra: { losa: ['#ddccb4', '#c9b79f', '#ebdcc6', '#b7a792'], grada: ['#e6d6bd', '#cbb99f'], muro: ['#b9a698', '#a59286', '#c8b6a5', '#94827a'], canto: { tonos: ['#a3948b', '#bcada0', '#8b7d76', '#cfc2b2'], cubre: 0.45, alto: 0.24 }, tablas: [27, 9.5], fin: 3, musgo: ['#6fa04a', '#88b457', '#5a8b40'], mata: ['#5c8f45', '#7dab55', '#4a7c3c'], hastaMata: 60 }, bandera: [-2.5, -1.6, 9.6] })],
     ...COMUN,
-    'suelo.js': [roca(GRANITO), (t) => cambia(t, 'nieve = 47', 'nieve = 99')],
+    'suelo.js': [roca(GRANITO), ...TIERRA, (t) => cambia(t, 'nieve = 47', 'nieve = 99')],
     'teleferico.js': [teleferico([62, 25])],
-    'faroles.js': faroles,
+    'faroles.js': FAROLES,
     'lejania.js': conNubes,
     'pueblo.js': [sinHito('pino')],
   });
@@ -279,7 +302,7 @@ export const rioBajo = cinta(`)],
     'terreno.js': [terreno('contorno', (q) => q.replace('/*BAHIA*/false', String(!!bahia)))],
     'camino.js': [(t) => `import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';\n${piezas('contorno-piezas', CLARA, (q) => q.replace('/*DIBUJO*/', () => d.replace(/\n\s*/g, '')))(t)}`],
     'teleferico.js': [(t) => cambia(t, 'export function teleferico() {\n  const G = new T.Group()', 'export function teleferico() {\n  const G = new T.Group(); G.visible = false; const nada = 0')],
-    'faroles.js': faroles,
+    'faroles.js': FAROLES,
     'pueblo.js': [sinHito({ pinar: 'pino', piedra: 'arco', costa: 'molino', nieve: 'cristales' }[valle])],
   });
 };

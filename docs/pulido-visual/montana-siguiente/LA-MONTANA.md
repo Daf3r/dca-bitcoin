@@ -86,12 +86,12 @@ Las cuatro primeras dan 625 montañas antes de tocar un color. **Dos seguidas nu
 Las piezas salen de las cuatro hechas a mano; por eso las de receta siguen sin costar un lote.
 
 ## 5. La montaña de hoy: hecha, y cómo llevarla a la app
-Aprobada por el dueño: se mejora por dentro. **Su silueta, su cumbre y su bandera no se tocan.** El modelo está en `montanas.mjs` (`m-hoy`), `montes/hoy-piezas.js` y `montes/camino-comun.js`; se probó también sobre `main` del 25 dic (62a4443f).
+Aprobada por el dueño: se mejora por dentro. **Su silueta, su cumbre y su bandera no se tocan.** El modelo está en `montanas.mjs` (`m-hoy`), `montes/hoy-piezas.js`, `montes/caminos.js` (el camino) y `montes/camino-comun.js`; se probó también sobre `main` del 25 dic (62a4443f).
 
 | | La de la app | La mejorada |
 |---|---|---|
-| Dibujos en la portada: de día · de noche · lluvia · nieve · teléfono de noche | 272 · 274 · 280 · 277 · 232 | **262 · 264 · 270 · 267 · 222** |
-| Triángulos | 3.72 millones | 3.87 millones |
+| Dibujos en la portada: de día · de noche · lluvia · nieve · teléfono de noche | 272 · 274 · 280 · 277 · 232 | **260 · 262 · 268 · 265 · 222** |
+| Triángulos | 3.72 millones | 3.98 millones |
 | Lo que baja la escena | 581 KB | 586 KB |
 | Faroles del sendero (uno por semana) | 76 | 76 |
 | Terreno en la portada de 1920, píxel a píxel | 139,952 puntos | 191 distintos, casi todos en la pared derecha: 2 o 3 puntos de lado |
@@ -105,9 +105,9 @@ Aprobada por el dueño: se mejora por dentro. **Su silueta, su cumbre y su bande
 | 1 | `terreno.js` | Repisas entre 19 y 52 m, que se apagan en el filo; el tajo por donde cae la cascada (`fondoTajo`, `tajo`); el camino se angosta hasta el 70 % arriba (`c.a`); más puntos de malla de 17 m para arriba |
 | 2 | `suelo.js` | La roca en caras grandes con zonas rotas, la nieve en las repisas y un poco más de aire arriba (`CARAS`). Cambia también el cerro nevado de atrás, porque comparten material |
 | 3 | `camino.js`, el agua | El material del río (`agua`), la cascada con su labio, sus hebras y su espuma (`cortina`, `remanso`), y todo el río en una sola malla (`unSoloRio`) |
-| 4 | `camino.js`, el camino | Las losas y las gradas (`empedrado`), el muro entero con las hiladas pintadas (`MECE`). **Van en la misma malla que los refugios**: de ahí salen los dibujos que se ahorran. Se quita la raya blanca |
+| 4 | `camino.js`, el camino | Las losas y las gradas (`montes/caminos.js`: `empedrado`), más anchas por fuera en las vueltas, con tres o cuatro piezas de transición antes de cada escalera, el bordillo y el muro entero con las hiladas pintadas (`MECE`). **Se quita la tira de luz: se encienden las propias losas**, cada una lleva a cuántos metros está y el material la prende al pasar «Tú»; las últimas quedan a medio encender. **Van en la misma malla que los refugios**: de ahí salen los dibujos que se ahorran. Se quita la raya blanca |
 | 5 | `camino.js`, las piezas | El puente que cuelga, el mirador con su quiosco y su campana, el asiento de los tres y la boca de donde sale el río |
-| 6 | `faroles.js` | El farol del lado de la peña se para sobre el suelo y no queda enterrado. La cuenta de semanas no cambia |
+| 6 | `faroles.js` | Siguen siendo 76, uno por semana. De pie sobre el borde, uno a cada lado por turno, a distancia pareja y ninguno en medio de una vuelta. El apagado tiene su cabeza de vidrio y su techito |
 | 7 | `vegetacion.js` | Los pinos, hasta los 27 m |
 | 8 | `gestos.js`, `vida.js` | Las patitas de los dos de los lados cuelgan del borde; el farolito, más adentro |
 

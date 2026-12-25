@@ -1,8 +1,10 @@
 // Lo que cambia en la montaña de hoy, además de su roca: el asiento de los tres, el nacimiento del río, el puente y el mirador de la campana.
 /** El ojo de agua: donde el río nace hoy, una boca entre piedras con la nieve encima, que gotea. */
 function nacimiento(m) {
-  const a = rioAlto[NACE()].p;
-  ojoDeAgua(m, { x: a.x, y: a.y + 0.2, z: a.z + 0.3 }, { r: 1.25 });
+  const n = NACE(), a = rioAlto[n].p, az = semilla(8);
+  // Más arriba la zanja va llena de peñas caídas: el agua sale de debajo.
+  for (let i = 1; i < n; i++) { const q = rioAlto[i].p; if (q.y > rellanos.osos.y - 1.7) continue; m.pon(roca(i), ['#8ea4b1', '#7b929f', '#a3b4bd'][i % 3], { x: q.x + (az() - 0.5) * 0.4, y: q.y + 0.35, z: q.z, sx: 1.35, sy: 1.15, sz: 0.95, ry: az() * 6 }); }
+  ojoDeAgua(m, { x: a.x + 0.05, y: a.y + 0.05, z: a.z + 0.35 }, { r: 1.12, hielo: true });
 }
 /** El mirador de la campana: al otro lado del puente, un techito de teja, la campana que mueve el viento, la baranda con banderines y su banca. */
 function mirador(m, v, ha, mi) {
@@ -30,4 +32,4 @@ function mirador(m, v, ha, mi) {
   ha.push([mi.x + KX, y + 1.9, mi.z + 0.9, 2.4]);
 }
 /** Dónde sale el agua: debajo del asiento de los tres, en el mismo cauce de siempre. */
-function NACE() { return rioAlto.findIndex((q) => q.p.y < rellanos.osos.y - 3); }
+function NACE() { return rioAlto.findIndex((q) => q.p.y < rellanos.osos.y - 4.6); }
