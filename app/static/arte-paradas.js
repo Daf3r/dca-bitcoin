@@ -34,7 +34,7 @@ export function ponerLetrero(b,parada,sats) {
   b.value=String(parada.m);
   b.dataset.lugar=id;
   // Lo que se oye empieza por lo que se lee, igual: quien le habla al teléfono dice lo que ve.
-  b.setAttribute('aria-label',`${nombre}, faltan ${falta} sats para llegar a ${entero(parada.m)}. Próxima parada: ir a la orilla`);
+  b.setAttribute('aria-label',`${nombre}, faltan ${falta} sats para llegar a ${entero(parada.m)} sats. Próxima parada: ir a la orilla`);
 }
 /** Su sitio en la portada dibujada: en el prado, a la izquierda del animal que visita. En el teléfono no cabe el nombre entre la plaza y el animal:
  * queda el poste, en la orilla derecha, y el animal le hace lugar. */
