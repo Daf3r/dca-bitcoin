@@ -1304,7 +1304,8 @@ export async function montar(lienzo, op) {
         ventana = n60 = 0;
       }
     }
-    if (!quieto || tHora < 1 || tP < 1 || sube) pide();
+    // En reposo no hay más cuadros que los pedidos: al llegar a la cascada con la cueva ya lista hace falta uno más para entrar.
+    if (!quieto || tHora < 1 || tP < 1 || sube || (cual === 'cueva' && gru.lista && !gru.dentro)) pide();
   }
   // Tocar un osito: saluda y dice quién es.
   const quien = (x, y, holgura = 0) => {

@@ -21,6 +21,7 @@ Idea 65 de las cien. Detrás de la cascada hay una cueva con un cristal de color
 - La poza refleja cristales, boca y farol calculando el rayo, sin dibujar la cueva dos veces.
 - **Dos acomodos.** De lado, los cristales van a los dos costados, unos en el suelo y otros en repisas de la pared. De pie, o casi cuadrada (hasta 1.6 de ancho por alto), la cueva es más angosta y van uno sobre otro (`ANCHO` y `DE_PIE`). En los dos se ven enteros los primeros cinco y el que duerme; hay sitio para once. Ninguna estalactita queda delante de un cristal.
 - Por fuera, las peñas van en el mismo modelo que las piedras de la poza: ninguna llamada más.
+- **Con «reducir movimiento»** el valle solo dibuja los cuadros que se piden. Si los cristales estaban listos antes de que la cámara llegara, nadie pedía el cuadro que abre la cueva y se quedaba uno mirando el agua (la mitad de las veces, con el aparato cargado). Ahora ese cuadro se pide siempre.
 
 ## El recorrido
 Con diez lugares ya no cabían en el teléfono con una zona de toque de 48 px. La barra se desliza, el último queda a medias para que se note y el elegido se trae al centro. Hasta 680 px de ancho, solo el elegido lleva su nombre.
