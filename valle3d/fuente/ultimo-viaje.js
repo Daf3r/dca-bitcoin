@@ -41,6 +41,8 @@ const ESCALON = { z: 2.77, hondo: 0.36, baja: 0.24, x: -1.5 };
 const enAnden = (x, z) => { const [ox, oz] = ANDEN.en(0, 0), c = cos(ANDEN.ry), s = sin(ANDEN.ry), u = x - ox, v = z - oz; return [u * c - v * s, u * s + v * c]; };
 /** Al andar se baja un escalón por paso: plano casi todo y, al final, al siguiente. */
 const escalera = (b) => { if (b <= ESCALON.z) return ANDEN.y; const n = (b - ESCALON.z) / ESCALON.hondo, i = floor(n); return ANDEN.y - 0.18 - ESCALON.baja * (i + paso(0.3, 1, n - i)) + (i ? 0 : 0.18 * (1 - paso(0, 0.45, n))); };
+/** El prado, del puentecito a la plaza, entre la laguna y las matas: así nadie pisa ninguna. Cuando hay circo se le da la vuelta por delante (camina.js). */
+const PRADO = [[37, 104.2], [31.4, 103.5], [27.2, 103.05], [22.6, 103.1], [17, 104.8], [12.6, 106.8], [8.4, 108], [4, 108], [0, 107.2]];
 /** Dónde acaba la escalera. */
 const PIE = (() => { let b = 3; while (b < 11 && escalera(b) > altura(...ANDEN.en(ESCALON.x, b)) + 0.02) b += 0.05; return b; })();
 export function pisa(x, z) {
@@ -147,7 +149,7 @@ function hojaDe(malla, [de, a], bisagra) {
 /**
  * @param {{ tel: T.Group, osos: any, pueblo: { malla: T.Mesh, hojas: Record<string, { partes: number[], en: number[] }[]> }, estorbos?: () => number[][], alPoner?: (o: T.Object3D) => void }} de
  */
-export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], alPoner }) {
+export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], mascotas = () => [], alPoner }) {
   const G = new T.Group(), D = tel.userData, [roja, amarilla] = D.cabinas, S4 = sombras(4), M4 = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), v3 = new T.Vector3();
   let S0 = null, tS = 0, dentro = false, eventos = [], clave = '', tarde = {}, gente = null, plan = null, cual = '', viva = false, corre = true, luzEn = null, sabe = false, cuadros = 0;
   G.visible = false;
@@ -217,16 +219,17 @@ export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], alPoner })
     const deVuelta = Boolean(e.sale), h = e.t / 3600, agua = Boolean(e.moja), prisa = deVuelta || agua;
     const L = (x, z) => ANDEN.en(ANDEN.x + x, -2 + z), A = (a, b) => ANDEN.en(a, b);
     /** La orilla de la laguna y el puentecito. `s`: de qué lado del camino va cada quien, para no ir en fila india. */
-    const orilla = (s = 0) => [A(ESCALON.x, PIE - 1.4), A(ESCALON.x, PIE + 0.3), [53 + 0.5 * s, 76.5], [53.2 - 0.4 * s, 84], [52.8 + 0.5 * s, 91], [52.2, 98.4], [50.9, PUENTE.z], [47, PUENTE.z], [43.2, PUENTE.z], [40.4, 103.2 + 0.3 * s]];
+    const orilla = (s = 0) => [A(ESCALON.x, PIE - 1.4), A(ESCALON.x, PIE + 0.3), [53.7 + 0.4 * s, 76.6], [55.8 + 0.3 * s, 79], [57.2 + 0.3 * s, 82.8], [55.4 + 0.3 * s, 87], [52.4 + 0.3 * s, 91.4], [51.3, 95], [51.2, 98.4], [50.9, PUENTE.z], [47, PUENTE.z], [43.2, PUENTE.z], [40.4, 103.4 + 0.3 * s]];
     let final;
     if (aCasa) {
       // Quien esté en la plaza a esa hora se queda en su sitio: se le da la vuelta.
-      const quietos = osos.todos.filter((s) => s.obj.visible && s.obj.position.y < 3 && s.obj.position.x < -12 && s.obj.position.z > 88).map((s) => [s.obj.position.x, s.obj.position.z, 1.9]);
-      const M = conGente(mapa(estorbos()), quietos), al = CASA.en(0, 1.9), hasta = (fin) => ruta(M, [40.4, 103.2], fin).slice(1).filter(([x, z]) => hypot(x - fin[0], z - fin[1]) > 1.7);
+      const quietos = osos.todos.filter((s) => s.obj.visible && s.obj.position.y < 3 && s.obj.position.x < -12 && s.obj.position.z > 88).map((s) => [s.obj.position.x, s.obj.position.z, 1.9]).concat(mascotas().filter(({ x, z }) => x < -12 && z > 88).map(({ x, z }) => [x, z, 1.5]));
+      const M = conGente(mapa(estorbos()), quietos), al = CASA.en(0, 1.9), conCirco = (P) => P.some(([x, z]) => x > 5 && z > 112);
+      const hasta = (fin) => { const P = ruta(M, [40.4, 103.2], fin).slice(1), Q = conCirco(P) ? P : [...PRADO, ...P.filter(([x]) => x < -8)]; return Q.filter(([x, z]) => hypot(x - fin[0], z - fin[1]) > 1.7); };
       // Los que van de la mano se paran a un lado, frente a los libros, y así no tapan la puerta.
       const aUnLado = CASA.en(1.75, 2.9), cabe = [...estorbos(), ...quietos.map(([x, z]) => [x, z, 0.7])].every(([x, z, r = 0.6]) => hypot(x - aUnLado[0], z - aUnLado[1]) > r + 1.5);
       final = { par: cabe && [...hasta(CASA.en(3.6, 4.2)), CASA.en(3.6, 4.2), aUnLado], P: [...hasta(al), al, CASA.en(0, -1.3)], umbral: CASA.en(0, 0.9), seVa: (de) => [...ruta(M, de, [SALIDAS[1].x, SALIDAS[1].z], { sale: SALIDAS[1] })] };
-    } else final = { P: [[33, 104.2], [23.5, 104], [15, 101], [9, 96.4], [10.2, 91.4], [13.6, 87], deEscuela(0.1, 9.4), deEscuela(0, FRENTE + 2.4), deEscuela(0, FRENTE - 1.6)], umbral: deEscuela(0, FRENTE + 0.9) };
+    } else final = { P: [...PRADO.slice(0, 3), [21.6, 102.8], [15, 102.2], [9, 96.4], [10.2, 91.4], [13.6, 87], deEscuela(0.1, 9.4), deEscuela(0, FRENTE + 2.4), deEscuela(0, FRENTE - 1.6)], umbral: deEscuela(0, FRENTE + 0.9) };
     // Los dos que van de la mano: el centro de su camino.
     const centro = senda([A(-1.6, 0.72), A(ESCALON.x, 1.6), A(ESCALON.x, 2.6), ...orilla(), ...(final.par || final.P)]);
     /** Cuánto han crecido por ese metro del camino. */
@@ -255,9 +258,9 @@ export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], alPoner })
       if (prisa) return marcha(s.largo, vel(s), [...primera, [frente(s, puerta), abre]], sale);
       // Arranca antes de que lleguen: a los ocho metros ya les lleva justo eso.
       const alla = marcha(s.largo, vel(s), [...primera, [pie, 1]], sale).cuando(pie + 8), sigue = max(0.2, 1 + dos.cuando(pie + 8 - resta - antes) - alla);
-      return marcha(s.largo, vel(s), [...primera, [pie, sigue], ...(saluda ? [[en(prado), saluda]] : []), [frente(s, puerta), abre]], sale);
+      return marcha(s.largo, vel(s), [...primera, [pie, sigue], ...(saluda ? [[en(prado), saluda]] : []), [frente(s, puerta), abre + (s === C ? 0.35 : 0)]], sale);
     };
-    const mB = delante(B, 0.15, 3.9, 2.7, 1.35, [[0.45, 0.55]]), mC = delante(C, prisa ? 1.55 : 1.6, 2.1, 1.1, 2.75), mA = marcha(Asola.largo, () => 1.05, [], prisa ? 2.95 : 3.25);
+    const mB = delante(B, 0.15, 3.9, 2.7, 1.35, [[0.45, 0.55]]), mC = delante(C, prisa ? 1.55 : 1.6, 2.1, 1.1, 2.95), mA = marcha(Asola.largo, () => 1.05, [], prisa ? 2.95 : 3.25);
     // En la puerta: se sueltan, ella se despide y entra; él espera, y se va o entra detrás.
     const llegan = dos.fin, suelta = llegan + (prisa ? 0.3 : 0.9), fin2 = deLaMano(dosAntes), ella1 = alLado(fin2, ladoDeElla(1)), el1 = alLado(fin2, ladoDeEl(1));
     const alDoor = final.P.at(-1), delUmbral = final.umbral, Aentra = senda([ella1, [ella1[0] + 1.2 * sin(fin2[2]), ella1[1] + 1.2 * cos(fin2[2])], delUmbral, alDoor]), vaElla = prisa ? 1.5 : 1.05, entraA = marcha(Aentra.largo, () => vaElla, [], max(suelta + (prisa ? 0.1 : 2.1), mC.fin + 0.3 - (Aentra.largo - 1.3) / vaElla)); // nunca antes de que pase el de adelante
@@ -493,7 +496,7 @@ export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], alPoner })
     /** Para las pruebas: quiénes se ven y dónde, el vecino al final. */
     get va() {
       const gente1 = () => (viva ? [...gente.tres, gente.v].filter((s) => s.obj.visible).map((s, i) => ({ n: s.quien + (s === gente.v ? '' : gente.tres.indexOf(s)), i, p: s.obj.position.clone(), r: s.obj.rotation.y, alto: s.va ?? s.alto })) : []), l = gente1().map((q) => q.p.toArray().map((n) => Number(n.toFixed(2))));
-      return { viva, corre, gente: gente1, quien: l.at(-1) ?? [ANDEN.en(0, 0)[0], ANDEN.y, ANDEN.en(0, 0)[1]], todos: l, plan: plan && { fin: plan.fin, llegan: plan.llegan, abre: plan.abrePuerta, cierra: plan.cierraPuerta, P: plan.P } };
+      return { viva, corre, sentados: D.sentados, gente: gente1, quien: l.at(-1) ?? [ANDEN.en(0, 0)[0], ANDEN.y, ANDEN.en(0, 0)[1]], todos: l, plan: plan && { fin: plan.fin, llegan: plan.llegan, abre: plan.abrePuerta, cierra: plan.cierraPuerta, P: plan.P } };
     },
     /**
      * Se llama antes de mover las cabinas. `s`, los segundos del día; `hoy`, los cambios del día (dia-3d.js: `cabinas`); `anda`, lo que dice el día si no hay

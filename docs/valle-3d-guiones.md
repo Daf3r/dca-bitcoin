@@ -123,9 +123,25 @@ suyo. Dura cuatro segundos. No insiste hasta que el ratón pase por otro. En el 
 
 ## El teleférico · `teleferico.js`
 - **Dónde**: por la ladera de la derecha, de la orilla de la laguna al hombro de la montaña. No cruza el sendero, el río ni una cifra. Debajo del cable y frente a las estaciones no crece ningún árbol (`estorba`).
-- **Cuándo**: de 6:00 a 22:00 (`dia-3d.js: cabinaDelDia`). Con aguacero, cuando pasan los azacuanes y de noche termina el viaje y espera abajo.
+- **Cuándo**: de 6:00 a 22:00 (`dia-3d.js: cabinaDelDia`). Con aguacero, cuando pasan los azacuanes y de noche termina el viaje y espera abajo, **vacío y a oscuras**.
 - **Qué pasa**: dos cabinas a la vez, por el reloj; mientras la roja sube con tres oseznos, la amarilla baja con el tallador (desde las 17:00, el astrónomo). Esperan 6 s y viajan 34 s. Se mecen un poco al andar.
 - **Por dentro** (`en-cabina.js`): se toca una cabina, o «Subir al teleférico» en el cartel de la laguna. Al cruzarse, todos saludan. [561](campamentos/561-subete-al-teleferico.md)
+
+### El último viaje (`ultimo-viaje.js`) [561](campamentos/561-subete-al-teleferico.md)
+| Cuándo | Quién | Qué hace | Qué podría crecer |
+|---|---|---|---|
+| 21:59:20 | El vecino de la amarilla: el astrónomo; antes de las 17:00, el tallador | Se baja con un farol, espera a la izquierda del andén y les hace señas a los de la roja | Que cierre la baranda |
+| 22:00:00 | Los tres oseznos de la roja, con sus bufandas | El rojo empuja la puerta y salta; el naranja lo sigue; el chiquitín, medio dormido, sale de último y toma la mano del vecino | |
+| Hasta 22:00:47 | Los cuatro | Escalera, orilla de la laguna y puentecito. En el prado se paran y saludan | Que el pescador les conteste |
+| Hasta 22:01:31 | Los cuatro | El prado y la plaza, dándole la vuelta a quien siga ahí | |
+| 22:01:32 | Los cuatro, en la puerta de la librería | Se abre con luz de adentro. Entran, el chiquitín se despide y el vecino le contesta | Que se asomen por la ventana |
+| 22:01:43 | El vecino | Se va por el callejón. A las 22:02:07 ya no hay nadie | |
+| 5:58:40 | Los tres y el tallador | El mismo camino, al revés y corriendo, y se suben al primer viaje | |
+| Al empezar un aguacero | Los cuatro, con paraguas | La misma bajada, de prisa y a la escuela; al escampar, vuelven corriendo | Que chapoteen en un charco |
+| Cuando pasan los azacuanes | Los cuatro | A la escuela, con calma | Que se paren a verlos |
+
+- **Luz**: el farol del vecino, la puerta de la librería y su vitrina, que es la última en apagarse.
+- **Cuidado**: la plaza descansa desde las 22:00; ellos son los últimos en acostarse. Nadie se sube a la amarilla en la última vuelta ni en la primera.
 
 ### El globo (`globo.js`) [562](campamentos/562-un-paseo-en-globo.md)
 - **Cuándo**: unas tres mañanas por semana, de 6:24 a 9:36 (`app/static/globo.js`). Una vuelta cada seis minutos.

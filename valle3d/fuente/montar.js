@@ -142,7 +142,7 @@ export async function montar(lienzo, op) {
   const gru = gruta({ r, cam, alListo: () => pide() }); // (552) la cueva: una escena aparte, que se arma al entrar
   gru.pon(op.cristales ?? { hechos: 0, sigue: true });
   op.alArmar?.({ e, osos, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
-  const cabi = enCabina({ tel, arboles: veg.userData.troncos, alPoner: sinEspejo }), ult = ultimoViaje({ tel, osos, pueblo: pue.userData.hojas, estorbos: () => mom?.estorbos ?? [], alPoner: sinEspejo }); // (561)
+  const cabi = enCabina({ tel, arboles: veg.userData.troncos, alPoner: sinEspejo }), ult = ultimoViaje({ tel, osos, pueblo: pue.userData.hojas, estorbos: () => mom?.estorbos ?? [], mascotas: () => Object.values(vis.mascotas(reloj)), alPoner: sinEspejo }); // (561)
   const glo = globo({ alPoner: sinEspejo }), eng = enGlobo({ glo, arboles: veg.userData.troncos, cumbre: rellanos.cumbre }); // (562)
   e.add(glo.grupo, ult.grupo);
   /** Quién va en la cabina amarilla. Con alguien subido no se cambia de vecino. */

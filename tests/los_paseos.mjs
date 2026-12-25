@@ -1,6 +1,6 @@
 // (560) Los paseos de «Recorrer el valle». A la altura del gato: la cámara no atraviesa nada ni marea, él no se le echa encima a nadie, y al
 // acabar todo queda como estaba. (561) En el teleférico: el viaje entero desde la cabina, parejo y con quien va al lado en su sitio. (562) En
-// globo: subir y bajar en cualquier momento de la vuelta. Y en la app, su botón en el cartel de la plaza, de la laguna y de la milpa.
+// globo: subir y bajar en cualquier momento de la vuelta. Y el último viaje de la noche: los oseznos se bajan y vuelven a pie, sin saltos ni choques. Y en la app, su botón en el cartel de la plaza, de la laguna y de la milpa.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { ESCONDITES } from '../app/static/gato.js';
@@ -143,11 +143,43 @@ try {
     aire(3);
     aire(350, () => { const [x, , z] = w.enGlobo.sitio; vuelta.lejos = Math.min(vuelta.lejos, Math.hypot(x - cam.position.x, z - cam.position.z)); }, 0.19);
     w.destruye();
-    return { ...r, viajes, vuelta };
+    // (561) El último viaje: a las 22:00 se bajan los tres, van a pie a la librería y las cabinas quedan vacías; por la mañana, al revés.
+    const DIA = { teleferico: 'astronomo', turno: 'duerme', cabinas: [{ s: 21600, sale: true }, { s: 79200 }] }, cierre = { choca: 9, salto: 0, eran: 0 };
+    let u = 79150;
+    const abre = (/** @type {string} */ hora, dia) => V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [900, 600], hora, vista: 'portada', t: 0, fijo: true, doce: () => u, dia });
+    const n = await abre('noche', DIA), ve = () => ({ ...n.ultimo, gente: n.ultimo.gente() }), pasos = new Map();
+    for (const fin = 79340; u < fin; u += 0.1) {
+      n.cuadro({ t: u, dt: 0.1, ver: false });
+      const { gente } = ve();
+      cierre.eran = Math.max(cierre.eran, gente.length);
+      gente.forEach((a, i) => {
+        for (const o of gente.slice(i + 1)) if (Math.abs(a.p.y - o.p.y) < 1) cierre.choca = Math.min(cierre.choca, a.p.distanceTo(o.p) - (a.alto + o.alto) * 0.24);
+        const antes = pasos.get(a.n);
+        if (antes && u - antes.u < 0.15) cierre.salto = Math.max(cierre.salto, a.p.distanceTo(antes.p));
+        pasos.set(a.n, { p: a.p, u });
+      });
+      if (Math.abs(u - 79245) < 0.05) cierre.prado = gente.map((a) => a.p.x);
+    }
+    cierre.donde = pasos.get('andariego1').p.toArray();
+    cierre.queda = [ve().viva, ...ve().sentados];
+    n.destruye();
+    // Abrir a media noche: vacías desde el primer cuadro. Y a las seis menos un minuto ya vienen en camino.
+    u = 81000;
+    const m = await abre('noche', DIA);
+    m.cuadro({ t: 0, dt: 0.1, ver: false });
+    cierre.tarde = [m.ultimo.viva, ...m.ultimo.sentados];
+    for (u = 21540; u < 21580; u += 0.1) m.cuadro({ t: u, dt: 0.1, ver: false });
+    cierre.alba = m.ultimo.gente().length;
+    m.destruye();
+    return { ...r, viajes, vuelta, cierre };
   }, [FIJOS, Object.values(ESCONDITES).flatMap((e) => (e.en && !e.sobre ? [e.en] : []))]);
-  const { viajes, vuelta } = paseos;
+  const { viajes, vuelta, cierre } = paseos;
   delete paseos.viajes;
+  delete paseos.cierre;
   delete paseos.vuelta;
+  assert.deepEqual([cierre.eran, cierre.queda, cierre.tarde, cierre.alba], [4, [false, false, false], [false, false, false], 4], `el último viaje: ${JSON.stringify(cierre)}`);
+  assert(cierre.choca > 0 && cierre.salto < 0.45, `el último viaje: ${JSON.stringify(cierre)}`);
+  assert(cierre.prado.length === 4 && cierre.prado.every((x) => x > 20 && x < 45) && cierre.donde[0] < -19, `el camino a casa: ${JSON.stringify(cierre)}`);
   assert.deepEqual([vuelta.roces, vuelta.fase, vuelta.tramos], [0, 'no', 'baja,montana,pueblo,tierra,vuelta'], `el globo: ${JSON.stringify(vuelta)}`);
   assert(vuelta.gato > 6, `el globo aterriza a ${vuelta.gato.toFixed(1)} m de un escondite del gato`);
   assert(vuelta.ella < 3 && vuelta.saluda > 4, `quien pilota: ${vuelta.ella.toFixed(1)} s cortada y ${vuelta.saluda.toFixed(1)} entera`);

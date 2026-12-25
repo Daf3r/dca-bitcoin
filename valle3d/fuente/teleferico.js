@@ -304,6 +304,8 @@ export function teleferico() {
       llena = amarilla;
       for (const c of cab) c.children[1].visible = luz;
     },
+    /** Si se ve a alguien sentado en la roja y en la amarilla. */
+    get sentados() { return [tres.some((o) => o.visible), Boolean(sola?.some((o) => o.visible))]; },
     /** En qué va la amarilla: `sube`, `baja`, `abajo` o `arriba`; cuánto lleva de ese tramo (0 a 1) y cuántos segundos le faltan. */
     get viaje() {
       const m = CICLO / 2, k = s % m, arriba = s < m;
