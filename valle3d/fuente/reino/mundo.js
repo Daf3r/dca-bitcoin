@@ -32,7 +32,7 @@ export const GATO = {
 /** El castillo con su vitral y la torre de los libros. */
 export const LUCE = [[29.5, 47, 42, 56, -10], [48.5, 58.5, 36, 52, -8]];
 /** El huerto, delante del camino: donde estaba, ahora van las losas. Se llega por el prado. */
-export const HUERTO = { x: -2.2, z: 97.2, ry: 0.04, an: 6, al: 4.8, claro: 4 }, MIRADOR_HUERTO = { p: [-7.6, 9.2, 120.5], o: [-2.2, 1.9, 98], fov: 27 };
+export const HUERTO = { x: -2.2, z: 97.2, ry: 0.04, an: 6, al: 4.8, claro: 4 }, MIRADOR_HUERTO = { p: [3, 9, 120], o: [-2.4, 2, 98], fov: 27 };
 export const A_HUERTO = { es: (x, z) => x > -6.6 && x < 3 && z > 93 && z < 102, x: -16, z: 105.9, sigue: [[-10, 106], [-4.4, 104.8], [-0.1, 103.2]] };
 /** Ahí está la casa de guardia, que es de la obra (murallas.js). */
 export const CABANA = false;

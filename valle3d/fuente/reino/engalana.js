@@ -1,6 +1,6 @@
 // (654) El reino en fiestas: lo que se cuelga de las murallas, las puertas, las torres y el camino en las seis fiestas grandes. Sale de la fecha, no del turno: dura el día entero y no
 // aparece ni se quita a media tarde. Va en una malla más las luces; se arma al llegar la fiesta y se suelta al terminar. De dónde se cuelga lo apunta la obra (taller.js: `ANCLAS`).
-// Qué fiesta toca lo dice la app (dia-3d.js: `galaDelDia`), que lo saca de cielo.js. Que nada roce la piedra lo mide `node valle3d/colgado.mjs`.
+// Qué fiesta toca lo dice la app (dia-3d.js: `galaDelDia`), que lo saca de cielo.js. Que nada roce la piedra lo mide tests/la_subida.mjs.
 import * as T from 'three';
 import { ARO } from './canteria.js';
 import { halos } from './camino.js';
@@ -19,7 +19,7 @@ const TELAS = {
 };
 // En la puerta grande está la bandera del campamento, que es naranja: ahí nunca va un paño naranja.
 /** Dónde va un paño: [x, y de arriba, z, hacia dónde mira, ancho, largo]. En las puertas, las torres y los muros; ninguno por delante del camino. */
-// Lo que hay que separar cada uno de su muro, que no es liso ni recto. Lo mide `node colgado.mjs`: si la obra cambia, se vuelve a medir.
+// Lo que hay que separar cada uno de su muro, que no es liso ni recto. Lo mide tests/la_subida.mjs: si la obra cambia, se vuelve a medir.
 const SEPARA = [0, 0, 0.2, 0.25, 0.47, 0.48, 0.89, 0, 0, 0.44, 0.38, 0.39, 0.25, 0.24, 0.24, 0.28, 0.93, 1.02, 0.25, 0.33];
 const SOBRAN = [6, 10, 16, 17]; // en el 6, el 16 y el 17 hay algo delante; en el 10 cae la cifra del campamento y se leería mal
 /** Cuánto más sale la panza de una guirnalda para librar un contrafuerte: [tramo, metros]. En los de `NO`, no cabe. */
