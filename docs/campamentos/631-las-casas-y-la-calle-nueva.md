@@ -51,10 +51,31 @@ cuadro que más dibuja la noche del 31 baja de 242 a 208. Lo que se hizo, sin ca
   está en cada cuadro, así que quien la mueve no se entera. Cuando cambia el momento se rehace solo el montón que cambió, y uno por cuadro: de 1 a 5 milisegundos. Desde la orilla, donde a lo pequeño se le quita la sombra, cada una va por su lado.
 - **Los dos sembrados de pinos, en uno**: eran la misma forma y el mismo material.
 - **Los once vecinos, también** (`vecindad-junta.js`, en el [634](634-el-dia-de-los-vecinos-nuevos.md)): tres dibujos en vez de treinta y tres.
+- **Los ocho pájaros, en uno**: cada uno costaba tres dibujos (cuerpo, sombra y trazo). Ahora el cuerpo y la sombra de todos van juntos (`una-pieza.js: bichos`).
 - **Los resplandores apagados no se dibujan** (`camino.js: halos`): de día valían cero y se dibujaban igual, los de todo el valle.
 
 Se comparó punto por punto en veintiún momentos, de lejos y de cerca: cambian como mucho siete puntos de medio millón, en un borde. `tests/un_dibujo.mjs` lo cuida: mide los días que más pesan (`ANO=1`, el año entero), exige 312 o menos en un
 día corriente y comprueba, en vivo y pasando de la cena del 31 a las uvas, al paseo y a los Reyes, que junto se vea igual que por separado.
+
+**En los paseos** (560 a 563), segundo a segundo y con el pueblo lleno. La misma prueba lo cuida:
+
+| Lo que más dibuja | 1920 × 1080 | 390 × 844 |
+|---|---|---|
+| El globo en el aire, desde la portada | 283 | 271 |
+| El último viaje, la noche del 31 | 314 | 308 |
+| A la altura del gato | 271 | 264 |
+| Desde la cabina | 294 | 309 |
+| La franja de Historia | 312 | 265 |
+| La calle nueva | 229 | 207 |
+| La maqueta | 278 | 294 |
+| La orilla al anotar (medida en la app) | 266 | 284 |
+
+## Con los paseos y con la maqueta
+- **El gato** los rodea: en ocho minutos de paseo, en cinco días distintos, no pasa a menos de 1.4 m de los de siempre ni de 2.7 m de los nuevos.
+- **El globo** pasa a más de seis metros de los techos nuevos.
+- **La franja de Historia** cuenta también con ellos (`vecindad.js: paradas`): salen enteros o no salen, a 1920 y a 390. A 1920, con el pueblo ya lleno, en 2 de 24 momentos la bombera queda cortada por arriba.
+- **Los patios de atrás** ([621](621-la-espalda-del-valle.md)), que solo se ven en la maqueta: cuatro casas dan al camino de los vecinos nuevos. Lo que tenían en medio del paso (dos huertas y un tendedero) es ahora una banca con macetas pegada a la pared; la cuerda que queda es más corta.
+- **El bosque de atrás** de la maqueta deja libre la calle y los juegos.
 
 ## Se miró en imagen
 Cada casa por seis lados, de cerca y en la calle; las cinco partes de cada obra; de día, al atardecer y de noche; [en Navidad](../pulido-visual/pueblo-crece/631-navidad.webp) con una casa, con ocho y con todas.

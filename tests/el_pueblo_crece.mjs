@@ -41,6 +41,16 @@ const casos = {
         assert.equal(await p.evaluate(() => window.valles.at(-1).cabezaDe('La costurera') !== undefined), true, 'quien ya llegó anda por ahí y se puede tocar');
         assert.equal(await p.evaluate(() => window.valles.at(-1).cabezaDe('La bombera') === undefined), true, 'quien no ha llegado, no');
       }
+      // (637) «Ir a la calle nueva» es un paseo del cartel de la plaza, solo cuando hay calle.
+      await p.evaluate(() => /** @type {any} */ (document.querySelector('#m-pueblo')).click());
+      const boton = p.locator('.rv-cartel button', { hasText: 'Ir a la calle nueva' });
+      await p.locator('.rv-cartel button', { hasText: 'Seguir al gato' }).waitFor();
+      assert.equal(await boton.count(), n ? 1 : 0);
+      if (n) {
+        await boton.click();
+        await p.locator('.rv-cartel button', { hasText: 'Volver a la plaza' }).click();
+        await boton.waitFor();
+      }
       await cerrar();
     }
   },
