@@ -14,10 +14,10 @@ export const CAMBIOS = [
   {
     id: '2026-12-we-la-maqueta',
     items: [
-      'El valle entero, sobre una mesa: en «Recorrer el valle», toca Maqueta y dale la vuelta.',
-      'Gira con el dedo o el ratón y acércate: todos siguen en lo suyo, a la hora de siempre.',
-      'La montaña ya tiene espalda, con su bosque, y las casas, su patio con la ropa tendida.',
-      'En el Modo ambiental la maqueta gira sola, despacio.',
+      'El valle entero, sobre una mesa: en «Recorrer el valle», toca Maqueta.',
+      'Gírala con el dedo o el ratón y acércate: todos siguen en lo suyo.',
+      'La montaña ya tiene espalda, con su bosque, y cada casa, su patio.',
+      'En el Modo ambiental, la maqueta gira sola, despacio.',
     ],
   },
   {
