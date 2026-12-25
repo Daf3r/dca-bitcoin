@@ -24,7 +24,7 @@ window.abre = (k, dato, op, an, al) => {
   U.uNieblaD.value = 0; U.uLuz.value.set('#fff'); hayCirco(/^(carpa|ensayo|funcion)$/.test(k));
   e = new T.Scene(); e.background = new T.Color('#dfe9e4'); e.add(new T.HemisphereLight('#ffffff', '#b9a98f', 2.1)); const sol = new T.DirectionalLight('#fff3dd', 2.2); sol.position.set(20, 40, 30); e.add(sol);
   c = new T.PerspectiveCamera(24, an / al, 0.5, 400); c.layers.enable(1);
-  g = vida(); m = momentos(g, false, (x) => ({ finde: -400, doce: -100 }[k] ?? 36000) + x, () => ({ hoy: '2026-12-24', hora: 12 })); e.add(g.grupo); if (m.grupo) e.add(m.grupo);
+  globalThis.DE_CORRIDO = true; g = vida(); m = momentos(g, false, (x) => ({ finde: -400, doce: -100 }[k] ?? 36000) + x, () => ({ hoy: '2026-12-24', hora: 12 })); e.add(g.grupo); if (m.grupo) e.add(m.grupo);
   const piso = new T.Mesh(new T.PlaneGeometry(120, 80), new T.MeshLambertMaterial({ color: '#e9dcc4' })); piso.rotation.x = -Math.PI / 2; piso.position.set(-34, op.piso ?? 0.4, 104); piso.receiveShadow = true; e.add(piso);
   const raya = new T.GridHelper(80, 80, '#b59f7c', '#cdb996'); raya.position.set(-34, (op.piso ?? 0.4) + 0.004, 104); e.add(raya);
   t = 100; if (op.de) { m.pon(op.de === 'nada' ? '' : op.de, true, ''); avanza(0.5); m.pon(k, false, dato); } else m.pon(k === 'nada' ? '' : k, true, dato); avanza(op.desde);

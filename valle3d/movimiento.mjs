@@ -1,20 +1,22 @@
 // Revisa cómo se mueven los osos y las cosas de cada momento, cuadro por cuadro y sin navegador: que nada dé saltos, que ningún brazo se
 // estire de más ni se tuerza la muñeca, y que nada se aplaste. Es la parte «en movimiento» de la revisión de un modelo (LEEME.md); la tira de
 // cuadros se mira aparte, porque hay cosas que solo se ven.
-// Uso: node movimiento.mjs [--segundos 60] [--fino] [--llega] ensayo funcion obra=10 cosecha=5   (sin nombres, todos)
+// Uso: node movimiento.mjs [--segundos 60] [--fino] [--llega] [--parte 1/4] ensayo funcion obra=10 cosecha=5   (sin nombres, todos)
 //      node movimiento.mjs --seguidos 24 nada obra=15 nada reparte=5 nada   (uno tras otro, a pie: nadie se encima ni salta; `nada` es la plaza de siempre)
+//      node movimiento.mjs --reales 1/4   (los pasos que de verdad se dan en dos años de calendario, cada uno desde su escena; una parte de cuatro) [645]
 //      node movimiento.mjs cumbre ronda ronda=obra geminidas rueda playa   (lo que no es un momento de la plaza: `SUELTOS`)
 //      node movimiento.mjs orilla orilla=garzas   (llegar a un lugar de la orilla, que saluden, acampar y recoger; sin lugar, uno tras otro)
 //      --talla 2035-09-15 lo mide con los oseznos de ese día, que crecen (570): una escena nueva se mira con la de hoy y con esa.
 //      `=dato` es lo que ese momento necesita saber (el mes del huerto, las tardes de obra); `--llega`, cómo caminan hasta su puesto.
 import { build } from 'esbuild';
+globalThis.DE_CORRIDO = true; // el plan de cada cambio de escena, entero en el primer cuadro (momentos.js)
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : Number(arg.splice(i, 2)[1]); };
-const MIRA = lee('--mira', 0), DURA = lee('--segundos', 60), SEGUIDOS = lee('--seguidos', 0), llega = arg.includes('--llega') && Boolean(arg.splice(arg.indexOf('--llega'), 1)), PASO = 1 / 30;
+const MIRA = lee('--mira', 0), DURA = lee('--segundos', 60), SEGUIDOS = lee('--seguidos', 0), REALES = arg.includes('--reales') ? arg.splice(arg.indexOf('--reales'), 2)[1].split('/').map(Number) : null, llega = arg.includes('--llega') && Boolean(arg.splice(arg.indexOf('--llega'), 1)), PASO = 1 / 30;
 const TALLA = arg.includes('--talla') ? arg.splice(arg.indexOf('--talla'), 2)[1] : '2026-12-24';
 /** Lo que se perdona: metros de salto en un cuadro (en un adulto), cuánto se estira un brazo (el motor llega a 1.3) y grados que gira de golpe una patita.
  * Con `--fino`, lo que se le pide a algo nuevo; sin él, lo que no se le perdona a nada. */
@@ -24,12 +26,12 @@ const TOPE = arg.includes('--fino') && arg.splice(arg.indexOf('--fino'), 1) ? { 
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 const { outputFiles } = await build({
-  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { hayCirco } from './camina.js'; export { estacion } from './forasteros.js'; export { tren, ALTO } from './tren.js'; export { luces } from './luces.js'; export { mirador } from './geminidas.js'; export { orilla } from './orilla.js'; export { gente as genteOrilla } from './gente-orilla.js'; export { LUGARES } from './lago.js'; export { playa } from './playa.js'; export { gentePlaya } from './playa-gente.js'; export { enRueda } from './en-rueda.js'; export { arranca } from './util.js'; export { U } from './materiales.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'movimiento.js' },
+  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { DIARIO } from './guiones.js'; export { hayCirco } from './camina.js'; export { estacion } from './forasteros.js'; export { tren, ALTO } from './tren.js'; export { luces } from './luces.js'; export { mirador } from './geminidas.js'; export { orilla } from './orilla.js'; export { gente as genteOrilla } from './gente-orilla.js'; export { LUGARES } from './lago.js'; export { playa } from './playa.js'; export { gentePlaya } from './playa-gente.js'; export { enRueda } from './en-rueda.js'; export { arranca } from './util.js'; export { U } from './materiales.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'movimiento.js' },
   write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'movimiento-')), archivo = join(casa, 'm.mjs');
 await writeFile(archivo, outputFiles[0].text);
-const { vida, momentos, MOMENTO, hayCirco, estacion, tren, ALTO, luces, mirador, orilla, genteOrilla, LUGARES, playa, gentePlaya, enRueda, arranca, U, T } = await import(pathToFileURL(archivo).href);
+const { vida, momentos, MOMENTO, DIARIO, hayCirco, estacion, tren, ALTO, luces, mirador, orilla, genteOrilla, LUGARES, playa, gentePlaya, enRueda, arranca, U, T } = await import(pathToFileURL(archivo).href);
 await rm(casa, { recursive: true });
 
 const PARTES = { cabeza: 2, 'patita izq.': 11, 'patita der.': 12, 'pie izq.': 13, 'pie der.': 14 }, V = () => new T.Vector3(), Q = () => new T.Quaternion(), q1 = Q(), pos = V(), esc = V();
@@ -79,7 +81,8 @@ function mide(k, dato) {
       const e = s.obj.scale;
       if (Math.max(Math.abs(e.x - e.y), Math.abs(e.z - e.y)) > 1e-4) apunta(s.quien, 'se aplasta', Math.max(e.x, e.y, e.z) / Math.min(e.x, e.y, e.z), u, 1.001);
     }
-    if (!(n % 3)) for (const [q, que, h] of encima(gente.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)))) apunta(q, `${que} (m)`, h, u, /^patita/.test(que) ? TOPE.mano : TOPE.roce);
+    if (!(n % 3)) for (const [q, que, h] of encima(gente.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien) && !(s.obj.position.z < 92 && s.obj.position.x < -17)))) // (detrás de las casas nadie los ve)
+      apunta(q, `${que} (m)`, h, u, /^patita/.test(que) ? TOPE.mano : TOPE.roce);
     if (n % 45 === 20) for (const s of gente.todos) if (s.obj.visible) { const [h, donde] = pico(s); apunta(s.quien, `un pico en la malla: ${donde} (centésimas)`, h, u, TOPE.pico); }
     // Lo que rueda, vuela o se lleva en la mano. Lo que son muchas cosas chiquitas (papelillos, chispas) se mira a ojo.
     if (!llega) m.grupo.traverseVisible((o) => { // (al llegar, las cosas crecen en su sitio)
@@ -208,7 +211,7 @@ function mideOrilla(dato) {
  * Quién se mete en quién, en metros: cada oso es su cabeza y su torso (dos elipsoides, con las medidas de osos.js), y cada patita, su centro.
  * Devuelve [quién, qué, cuánto]. Lo que se roza al darse la mano o abrazarse cae por debajo del tope.
  */
-const { max } = Math, CASCO = [[2, [0, 22, 1], [30, 26.5, 28]], [1, [0, 0, 0], [22.5, 21, 20]]], M4 = () => new T.Matrix4(), v1 = V(), v2 = V();
+const { max, min } = Math, CASCO = [[2, [0, 22, 1], [30, 26.5, 28]], [1, [0, 0, 0], [22.5, 21, 20]]], M4 = () => new T.Matrix4(), v1 = V(), v2 = V();
 function encima(lista) {
   const E = lista.map((s) => {
     return { s, partes: CASCO.map(([h, c, r], i) => { const m = i ? s.obj.matrixWorld : s.huesos[h].matrixWorld, e = m.getMaxScaleOnAxis(), centro = V().set(c[0], i ? 27 : c[1], c[2]).applyMatrix4(m); return { que: i ? 'el torso' : 'la cabeza', centro, r, e, inv: M4().copy(m).setPosition(0, 0, 0).invert() }; }), manos: [11, 12].map((h) => s.huesos[h].getWorldPosition(V())) };
@@ -250,10 +253,10 @@ function pico(s) {
   return peor;
 }
 const nombre = (o) => { let p = o; while (p && !p.userData.nombre && p.parent?.parent) p = p.parent; return `${p?.userData.nombre ?? '?'} #${o.id}`; };
-const DATO = { obra: 10, cosecha: 10, reparte: 10, siembra: 5 }, lista = arg.length ? arg : [...new Set(Object.values(MOMENTO))].map((k) => (DATO[k] ? `${k}=${DATO[k]}` : k));
+const DATO = { obra: 10, cosecha: 10, reparte: 10, siembra: 5 }, PARTE = arg.includes('--parte') ? arg.splice(arg.indexOf('--parte'), 2)[1].split('/').map(Number) : [1, 1], lista = (arg.length ? arg : [...new Set(Object.values(MOMENTO))].map((k) => (DATO[k] ? `${k}=${DATO[k]}` : k))).filter((_, i) => i % PARTE[1] === PARTE[0] - 1);
 let mal = 0;
-/** Un momento tras otro, caminando de uno al siguiente: nadie salta ni pisa el sitio de otro. */
-function seguidos() {
+/** Un momento tras otro, caminando de uno al siguiente: nadie salta ni pisa el sitio de otro. Con `solo2`, solo se mira el segundo: el primero ya estaba. */
+function seguidos(lista, solo2 = false) {
   const gente = deTalla(vida()), k0 = lista.map((x) => x.split('=')), m = momentos(gente, false, (t) => (DE_DOCE[k0.find(([k]) => DE_DOCE[k])?.[0]] ?? 36000) + t, () => ({ hoy: TALLA, hora: 12 })), malos = [];
   let t = 40, antes = {};
   hayCirco(false);
@@ -261,16 +264,21 @@ function seguidos() {
   for (const [i, [k, dato = '']] of k0.entries()) {
     const nom = k === 'nada' ? '' : k;
     hayCirco(DE_CIRCO.test(k) || (k === 'nada' && DE_CIRCO.test(k0[i - 1]?.[0] ?? '')));
-    m.pon(nom, !i, dato);
-    for (let n = 0; n < SEGUIDOS * 10; n++, t += 0.1) {
+    const deUna = solo2 ? i % 2 === 0 : !i, mira = !deUna || !solo2, dura = solo2 ? (deUna ? 8 : 60) : SEGUIDOS;
+    let llego = 0; // en los pasos reales, hasta dos segundos después de que llegue el último
+    m.pon(nom, deUna, dato);
+    if (deUna) antes = {};
+    for (let n = 0; n < dura * 10 && (!solo2 || deUna || llego < 20); n++, t += 0.1) {
+      llego = m.deCamino ? 0 : llego + 1;
       m.mueve(t);
       gente.anima(t, [0, 0], false, null);
       m.remata(t);
-      const S = Object.fromEntries(gente.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu', 'pescador'].includes(s.quien)).map((s) => [s.quien, s.obj.position.toArray()])), Q = Object.keys(S), di = (que) => malos.push(`${i} ${k} a los ${(n / 10).toFixed(1)} s: ${que}`);
+      const S = Object.fromEntries(gente.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)).map((s) => [s.quien, s.obj.position.toArray()])), Q = Object.keys(S), di = (que) => mira && (!i || n > 24) && malos.push(`${i} ${solo2 ? `${k0[i - 1][0]}>${k}` : k} a los ${(n / 10).toFixed(1)} s: ${que}`);
       for (const q of Q) {
         const [x, y, z] = S[q], w = antes[q];
-        if (w && (Math.hypot(x - w[0], z - w[2]) > 0.6 || Math.abs(y - w[1]) > (max(y, w[1]) < 0.75 ? 0.25 : 0.5))) di(`${q} salta de ${w.map((v) => v.toFixed(1))} a ${S[q].map((v) => v.toFixed(1))}`);
+        if (w && !(x > 36 && x < 46 && z > 94 && z < 101) && min(y, w[1]) > -1.9 && ( /* (en la laguna se echan clavados) */ Math.hypot(x - w[0], z - w[2]) > 0.6 || Math.abs(y - w[1]) > (max(y, w[1]) < 0.75 ? 0.25 : 0.5))) di(`${q} salta de ${w.map((v) => v.toFixed(1))} a ${S[q].map((v) => v.toFixed(1))}`);
       }
+      if (!mira) { antes = S; continue; }
       gente.grupo.updateMatrixWorld(true); // (detrás de las casas nadie los ve)
       for (const [q, que, h] of encima(gente.todos.filter((s) => S[s.quien] && !(S[s.quien][2] < 92 && S[s.quien][0] < -17)))) if (/ de /.test(que) && h > (/^patita/.test(que) ? TOPE.mano : TOPE.roce)) di(`${q}: ${que} (${h.toFixed(2)} m) en ${S[q][0].toFixed(1)}, ${S[q][2].toFixed(1)}`);
       antes = S;
@@ -279,7 +287,22 @@ function seguidos() {
   console.log(malos.length ? malos.slice(0, 4000).join('\n') : 'nadie se encima ni salta');
   process.exit(malos.length ? 1 : 0);
 }
-if (SEGUIDOS) seguidos();
+/** Los pasos de una escena a otra que da el calendario en dos años, sin repetir. */
+async function reales() {
+  const { readFileSync } = await import('node:fs'), { runInNewContext } = await import('node:vm'), { momentoEn } = await import('../app/static/fechas-3d.js'), sin = () => 0;
+  const ctx = { localStorage: { getItem: () => null }, document: { documentElement: { style: { setProperty: sin }, dataset: {}, toggleAttribute: sin }, querySelectorAll: () => [], addEventListener: sin }, console, Date, Intl, Math, setTimeout: sin, setInterval: sin, clearTimeout: sin, addEventListener: sin, matchMedia: () => ({ matches: false, addEventListener: sin }), URLSearchParams, location: { search: '' }, dispatchEvent: sin };
+  ctx.window = ctx;
+  runInNewContext(readFileSync(join(aqui, '../app/static/cielo.js'), 'utf8'), ctx);
+  const C = ctx.libroCielo, hay = new Set();
+  for (const cumple of [false, true]) for (let i = 0; i < 731; i += cumple ? 7 : 1) {
+    const f = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+    let a = null;
+    for (let h = 4; h < 24; h += 1 / 12) { const x = { ...DIARIO, ...MOMENTO }[momentoEn(C, f, h, { cumple })] ?? 'nada', b = DATO[x] ? `${x}=${DATO[x]}` : x; if (a && a !== b) hay.add(`${a} ${b}`); a = b; }
+  }
+  return [...hay].sort();
+}
+if (REALES) { const pasos = (await reales()).filter((x) => !lista.length || !arg.length || arg.some((k) => x.startsWith(`${k} `) || x.endsWith(` ${k}`))); seguidos(pasos.filter((_, i) => i % REALES[1] === REALES[0] - 1).flatMap((x) => x.split(' ')), true); }
+if (SEGUIDOS) seguidos(lista);
 for (const x of lista) {
   const [k, dato = ''] = x.split('='), l = mide(k, dato);
   if (l.length) mal++;

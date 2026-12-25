@@ -67,7 +67,7 @@ export function peso(b, base) {
 
   /** Pone las dos patas: plantada la que apoya, por el aire la otra. `w`, la vuelta de paso; `anda`, cuánto. */
   function pisa(w, anda) {
-    const Z = hypot(Zx, Zz), tela = fa?.userData.tela, nx = Z > 0.5 ? Zx / Z : 0, nz = Z > 0.5 ? Zz / Z : 1, q = tope((2 * (tela ? CON_FALDA : ABRE)) / max(Z, 1), tela ? 0.32 : 0.34, 0.6), A = (q * Z) / 2, frente = max(0, nz) * min(1, Z / 40), k = paso(0, 0.55, anda), alza = min(1, anda * 2.2);
+    const Z = hypot(Zx, Zz), tela = fa?.userData.tela, nx = Z > 0.5 ? Zx / Z : 0, nz = Z > 0.5 ? Zz / Z : 1, q = tope((2 * (tela ? CON_FALDA : ABRE)) / max(Z, 1), tela ? 0.32 : 0.34, 0.6), A = (q * Z) / 2, frente = max(0, nz) * min(1, Z / 40), k = paso(0, 0.55, anda), alza = min(1, anda * 2.2), corre = 1 - paso(0.36, 0.43, q), medio = w / PI - 0.5, vuela = corre * max(0, 1 - ((medio - round(medio)) / max(0.02, 0.5 - q)) ** 2) * 1.7;
     esquinas = [];
     [[pi, fi, 0, 5], [pd, fd, 0.5, 6]].forEach(([p, pie, mitad, i]) => {
       const f = w / (2 * PI) + mitad, u = f - round(f);
@@ -80,13 +80,14 @@ export function peso(b, base) {
         // Por el aire sale y llega con la velocidad del suelo, para no arrastrarse.
         const s = ((u > 0 ? u : u + 1) - q / 2) / (1 - q), m = (tela ? -0.3 : -0.8) * Z * (1 - q), s2 = s * s, s3 = s2 * s;
         a = A * (6 * s2 - 4 * s3 - 1) + m * (2 * s3 - 3 * s2 + s);
-        sube = sin(PI * s ** 0.85) ** 2;
+        // (645) Al correr hay un momento con las dos patas en el aire: se despegan de una vez, para que no parezca que patina.
+        sube = sin(PI * s ** (1 - 0.15 * (1 - corre))) ** (2 - 0.95 * corre);
         rueda = 0.55 * (1 - paso(0, 0.45, s)) - 0.3 * paso(0.4, 0.95, s);
       }
       rueda *= frente * k * (tela ? 0.6 : 1);
       // El pie gira sobre la punta al irse y sobre el talón al llegar.
       const apoya = rueda > 0 ? PUNTA : TALON, C = cos(rueda), S = sin(rueda), az2 = apoya - apoya * C + TOBILLO * S, ay2 = apoya * S + TOBILLO * C;
-      const cierra = 4 * k * (1 - k) * min(1, abs(a) / 8) * 2.4, x = a * nx * k, z = a * nz * k + az2, y = ay2 + sube * (3.2 + 2.2 * min(1, Z / VUELTA)) * alza * (tela ? 0.75 : 1) + cierra;
+      const cierra = 4 * k * (1 - k) * min(1, abs(a) / 8) * 2.4, x = a * nx * k, z = a * nz * k + az2, y = ay2 + sube * (3.2 + 2.2 * min(1, Z / VUELTA)) * alza * (tela ? 0.75 : 1) + cierra + vuela * alza;
       if (tela) { const l = i === 5 ? -1 : 1, u0 = 9.6 * l + x, v0 = max(0, y - TOBILLO); esquinas.push([u0 + 6.8 * l, z + 12.4, v0], [u0 + 1.5 * l, z + 15.4, v0], [u0 + 5.8 * l, z - 5.8, v0]); }
       const cae = CADERA - y, gx = tope(atan2(-z, cae), -0.86, 0.86), gz = tope(atan2(x, cae), -0.3, 0.3);
       p.rotation.set(gx, 0, gz);
@@ -94,7 +95,7 @@ export function peso(b, base) {
       p.position.set(base[i].x + tope(x - PIERNA * sin(gz), -3, 3), base[i].y + tope(PIERNA * cos(gx) * cos(gz) - cae, -5, 4), base[i].z + tope(z + PIERNA * sin(gx), -5, 5));
       pie.rotation.set(rueda - gx, 0, -gz);
     });
-    return { corre: 1 - paso(0.36, 0.43, q), firme: q };
+    return { corre, firme: q };
   }
 
   /** Las orejas y la falda, después de que la cabeza y el cuerpo ya se movieron. `alto`: lo que sube el cuerpo. */

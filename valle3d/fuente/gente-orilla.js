@@ -94,7 +94,7 @@ export function gente(ori, osos, alCambiar) {
   function manda(b, [x, zz, ry, cola], dura = 0, espera = 0, seVa = false) {
     if (!dura) { Object.assign(b, { x, z: zz, ry, cola, esta: !seVa, anda: 0, sube: 0, v: null, desde: -99 }); return; }
     // Quien va a un sitio del otro lado de «Tú», o vuelve de ahí, pasa por el carril.
-    b.v = { x0: b.x, z0: b.z, r0: b.ry, x, z: zz, ry, t: 0, dura, espera, seVa, sale: (b.cola ?? 0) * 1.7, cola: cola ?? 0 };
+    b.v = { x0: b.x, z0: b.z, r0: b.ry, x, z: zz, ry, t: 0, dura, espera, seVa, sale: b.cola ? 2.5 : 0, cola: cola ?? 0 };
     b.cola = cola;
     if (b.anda < 0.01) b.zanco = 0; // el primer brinquito, desde el suelo
   }
@@ -118,13 +118,14 @@ export function gente(ori, osos, alCambiar) {
       const f0 = v.z0 - ori.senda(v.x0), f1 = v.z - ori.senda(v.x), va = abs(b.x - v.x0), queda = abs(v.x - b.x), rodea = (f, m) => (f > 1 ? paso(1.8, 8.5, m) : paso(0, 2.4, m));
       b.z = ori.senda(b.x) + (v.sale || v.cola ? mezcla(mezcla(f0, CARRIL, max(paso(0, v.sale || 2, va), paso(0, 0.3, u))), f1, (1 - paso(0, v.cola || 4, queda)) * paso(0.45, 1, u)) : (f0 > 1 && f1 > 1) || abs(v.x - v.x0) < 6 ? mezcla(f0, f1, paso(0, 0.8, u)) : f0 * (1 - rodea(f0, va)) + f1 * (1 - rodea(f1, queda)));
       const dx = b.x - x0, d = abs(dx) + abs(b.z - z0);
-      b.zanco += min(d / (1.2 * b.alto), dt * 1.7);
+      b.zanco += min(d / (1.25 * b.alto), dt * 2.3);
       b.anda = brio(u, v.dura);
       // Con las patitas tan cortas, el sendero se hace a brinquitos: uno por zancada, más altos cuanto más corren y casi sin alzarse al pasar junto a «Tú».
-      b.sube = 0.17 * b.alto * b.anda * paso(1.2, 2.8, hypot(b.x - ori.tu.x, b.z - ori.senda(ori.tu.x))) * sin(PI * min(1, (b.zanco % 1) / 0.76)) ** 2;
+      b.sube = 0.09 * b.alto * b.anda * paso(1.2, 2.8, hypot(b.x - ori.tu.x, b.z - ori.senda(ori.tu.x))) * sin(PI * min(1, (b.zanco % 1) / 0.76)) ** 2;
       // Sale volteándose en los primeros pasos y llega volteándose hacia quien lo mira.
       b.ry = mezcla(mezcla(v.r0, atan2(sign(v.x - v.x0), 0.25), paso(0, min(0.3, 0.6 / v.dura), u)), v.ry, paso(0.8, 1, u));
-      if (u === 1) { b.v = null; b.anda = b.sube = 0; b.desde = t; if (v.seVa) b.esta = false; }
+      // (645) Si llega a medio brinco, primero cae: el motor lo termina (gestos.js) y después celebra.
+      if (u === 1) { b.v = null; b.anda = b.sube = 0; b.desde = t + 0.6 * (1 - (b.zanco % 1)); if (v.seVa) b.esta = false; }
     }
     o.visible = b.esta;
     if (!b.esta) return;
@@ -137,6 +138,7 @@ export function gente(ori, osos, alCambiar) {
     const manos = b.calor > 0 ? [0, 1].map(() => ({ capas: [[TOMA.calienta, paso(0, 1, b.calor)]] })) : undefined;
     if (b.anda > 0.01) return { anda: 0.45 * b.anda, zanco: b.zanco, manos, brinca: b.zanco % 1 };
     const w = t - b.desde;
+    if (w < 0 && w > -1) return { manos };
     if (hace === 'visita') {
       const c = (((t + i * 4.7) % 14) + 14) % 14, hola = paso(0, 0.4, c) * (1 - paso(2.4, 3, c));
       return i === 2 && hola > 0.01 ? { manos, saluda: hola, brazo: 1 } : { manos, gira: 0.12 * sin(t * 0.4 + i), mece: 0.22 * sin(t * 1.1 + i), baja: 0.15 };
@@ -207,10 +209,10 @@ export function gente(ori, osos, alCambiar) {
     const luego = va?.dura ?? 0;
     if (que === 'visita' || que === 'saluda') {
       const l = sitiosDe(que === 'visita' ? SE_SIENTAN : SALUDAN, a);
-      if (ve) vienen(l, borde, max(1.8, luego, abs(a - borde) / 8), a < de - 1); else tres.forEach((b, i) => manda(b, l[i]));
+      if (ve) vienen(l, borde, max(1.8, luego, abs(a - borde) / 6), a < de - 1); else tres.forEach((b, i) => manda(b, l[i]));
     } else if (ve && tres.some((b) => b.esta)) [...tres].sort((b, c) => b.x - c.x).forEach((b, i) => { // se van en fila, primero el que está más cerca de la salida
       const x = borde - 2 - (2 - i) * 1.9;
-      if (b.esta) manda(b, [x, ori.senda(x), -PI / 2], max(2, abs(b.x - x) / 7), i * 0.45, true);
+      if (b.esta) manda(b, [x, ori.senda(x), -PI / 2], max(2, abs(b.x - x) / 6), i * 0.4, true);
     });
     else for (const b of tres) manda(b, [0, 0, 0], 0, 0, true);
     if (que === 'saluda' && !ve) toque = t - 1.1;

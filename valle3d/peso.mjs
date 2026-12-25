@@ -10,6 +10,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+globalThis.DE_CORRIDO = true; // el plan de cada cambio de escena, entero en el primer cuadro (momentos.js)
 
 const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : arg.splice(i, 2)[1]; };
 const DURA = Number(lee('--segundos', 60)), JSON_EN = lee('--json', ''), PARTE = lee('--parte', ''), FUENTE = lee('--fuente', ''), LLEGA = arg.includes('--llega') && Boolean(arg.splice(arg.indexOf('--llega'), 1)), PASO = 1 / 30;
@@ -56,7 +57,7 @@ function mide(H) {
     for (let i = 1; i < N; i++) {
       const u = L[i], a = L[i - 1], alto = u.e * 100;
       // El pie que apoya: el de más abajo de los dos; y de él, la parte que pisa (el talón, la planta o la punta), que es la que no debe correrse.
-      if (va[i] > 0.35) { const bajo = u.pies.map((p) => min(...p.map((x) => x[1]))), j = bajo[0] < bajo[1] ? 0 : 1; mio.patina.push(min(2, min(...[0, 1, 2].filter((n) => u.pies[j][n][1] < bajo[j] + 0.03 * alto).map((n) => vel(i, (x) => x.pies[j][n]))) / va[i])); }
+      if (va[i] > 0.35) { const bajo = u.pies.map((p) => min(...p.map((x) => x[1]))), j = bajo[0] < bajo[1] ? 0 : 1, vuela = min(...bajo) - u.p[1] > 0.012 * alto; mio.patina.push(vuela ? 0 : min(2, min(...[0, 1, 2].filter((n) => u.pies[j][n][1] < bajo[j] + 0.03 * alto).map((n) => vel(i, (x) => x.pies[j][n]))) / va[i])); }
       const d = max(...[(x) => x.cabeza, ...[0, 1].map((j) => (x) => x.manos[j])].map((f) => hypot(...[0, 1, 2].map((j) => f(u)[j] - f(a)[j])))) / PASO / alto;
       quieto = d < 0.0016 && abs(corto(u.ca - a.ca)) / PASO < 0.02 ? quieto + PASO : 0;
       mio.tieso = max(mio.tieso, quieto);
