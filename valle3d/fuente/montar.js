@@ -1113,7 +1113,7 @@ export async function montar(lienzo, op) {
     lago.getRenderTarget().setSize(Math.round(Math.min(1280, an * 0.55)), Math.round(Math.min(1280, al * 0.55)));
     cam.setViewOffset(an, al - pie, 0, 0, an, al);
     if (guia) pose = tomaDe(guia);
-    else if (maq.dentro) { cam.fov = mirada(as).fov; cam.updateProjectionMatrix(); }
+    else if (maq.dentro) maq.mide(as);
     else if (!libre) {
       if (tP < 1) aP = vista(cual);
       else pose = vista(cual);
@@ -1422,7 +1422,7 @@ export async function montar(lienzo, op) {
     },
     mide, ve, suelta, gira, retrata,
     /** (622) La maqueta: `prepara` la arma y deja listos sus sombreadores, sin enseñarla; `sola`, a cuántos grados por segundo gira si nadie la toca. */
-    maqueta: { prepara: async () => { if (maq.prepara()) { const l = []; maq.grupo.traverse((o) => { if (/** @type {any} */ (o).material) l.push(o); }); await compila(l); } }, sola: (v) => { maq.gira(v); pide(); } },
+    maqueta: { prepara: async () => { if (maq.prepara()) { const l = []; maq.grupo.traverse((o) => { if (/** @type {any} */ (o).material) l.push(o); }); await compila(l); } }, sola: (v) => { maq.gira(v); pide(); }, mueve: (...a) => { maq.empuja(...a); pide(); } },
     rodaje, postal, fotoDelDia, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
@@ -1551,7 +1551,7 @@ export async function montar(lienzo, op) {
       banderas?.forEach((v, i) => ponBandera(i, v)); // 0, plegada: así están antes de llegar (484)
       if (p) {
         cam.position.set(...p);
-        cam.position.y = Math.max(cam.position.y, altura(p[0], p[2]) + 1.5);
+        cam.position.y = Math.max(cam.position.y, mesa ? maq.alto(p[0], p[2]) : altura(p[0], p[2]) + 1.5);
         cam.fov = fov;
         cam.updateProjectionMatrix();
         cam.lookAt(...o);

@@ -163,6 +163,8 @@ function techos(e, troncos) {
   };
 }
 
+/** Los lugares a los que se acerca uno con el teclado: la plaza, la escuela, la laguna, la cumbre, el andén, la playa, el bosque de atrás y el del naciente. */
+const SITIOS = [[-42, 101], [16, 76], [44, 100], [20, 6], [-62, 34], [-60, -44], [34, -62], [82, 70]];
 /** Desde dónde se mira al llegar: por el lado de la portada, un poco de esquina y con aire alrededor. `as`: ancho entre alto. */
 export function mirada(as) {
   const fov = mezcla(38, 27, paso(0.5, 1.5, as)), k = tan((fov * PI) / 360), lejos = max(174 / (k * min(as, 1.7)), 122 / k), g = 0.46, cae = mezcla(0.80, 0.60, paso(0.5, 1.5, as)), o = new T.Vector3(CX, -4, CZ + 6);
@@ -175,7 +177,7 @@ export function mirada(as) {
  */
 export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, lago, fuera, quieto }) {
   const G = new T.Group(), copias = [], apagadas = [], antes = new Map(), libre1 = {};
-  let armada = false, dentro = false, techo = null, llueve = null, nubes = null, gira = 0, hace = 99, llega = 1, desde = 0;
+  let armada = false, dentro = false, techo = null, llueve = null, nubes = null, gira = 0, hace = 99, llega = 1, desde = 0, cabe0 = 1;
   G.visible = false;
   /** Todo lo que estorba un árbol: el claro de los animales, la milpa, la escuela, el circo, la vía… */
   const ocupado = (x, z, r) => enClaro(x, z, r) || enMilpa(x, z, r) || enEscuela(x, z, r, true) || enLosas(x, z) || enSolar(x, z, r) || enHuerto(x, z, r) || enCirco(x, z, r) || enEstacion(x, z, r) || bajoElCable(x, altura(x, z), z, r, 5) || (z > 14 && z < 40 && x < -26);
@@ -233,21 +235,49 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
   // Al tocarla deja de girar sola; si nadie la toca un rato, sigue.
   ctl.addEventListener('start', () => { hace = 0; llega = 1; });
   const S = new T.Spherical(), D = new T.Vector3();
-  /** Da la vuelta a la cámara alrededor de lo que mira, `a` radianes, y se acerca `k` veces. */
-  function rueda(a, k = 1) { S.setFromVector3(D.copy(cam.position).sub(ctl.target)); S.theta += a; S.radius *= k; cam.position.setFromSpherical(S).add(ctl.target); }
+  /** Da la vuelta a la cámara alrededor de lo que mira, `a` radianes, se acerca `k` veces y sube o baja `b` radianes. */
+  function rueda(a, k = 1, b = 0) {
+    S.setFromVector3(D.copy(cam.position).sub(ctl.target));
+    S.theta += a; S.phi = tope(S.phi + b, ctl.minPolarAngle, ctl.maxPolarAngle); S.radius = tope(S.radius * k, ctl.minDistance, ctl.maxDistance);
+    cam.position.setFromSpherical(S).add(ctl.target);
+  }
+  /** Lo que falta por mover de lo que se pidió con las teclas o los botones, y hacia qué lugar se va. */
+  const falta = { a: 0, b: 0, k: 0, x: CX, z: CZ };
+  function sigue(dt) {
+    const u = quieto() ? 1 : 1 - exp(-dt * 6.5), { a, b, k } = falta, t = ctl.target;
+    if (abs(a) + abs(b) + abs(k) < 0.0015) { falta.a = falta.b = falta.k = 0; return; }
+    if (k) { const v = 1 - exp(-abs(k * u) * 1.5), x = (falta.x - t.x) * v, z = (falta.z - t.z) * v; t.x += x; t.z += z; cam.position.x += x; cam.position.z += z; }
+    rueda(a * u, exp(k * u), b * u);
+    falta.a -= a * u; falta.b -= b * u; falta.k -= k * u;
+  }
   return {
     grupo: G, prepara, ve,
+    /** Lo más abajo que puede estar la cámara en ese sitio. */
+    alto: (x, z) => techo(x, z),
+    /** Cambió la forma de la ventana (el teléfono se acostó): se ve lo mismo, más cerca o más lejos. */
+    mide(as) { const v = mirada(as), d = v.p.distanceTo(v.o); ctl.maxDistance = d * 1.25; rueda(0, d / cabe0); cabe0 = d; cam.fov = v.fov; cam.updateProjectionMatrix(); },
     get dentro() { return dentro; },
     /** (622) Para el Modo ambiental: `v`, grados por segundo; 0, quieta. */
     gira(v) { gira = (v * PI) / 180; hace = 99; },
+    /** Con las teclas o los botones: radianes hacia un lado y hacia arriba, y cuántas veces más lejos. Al acercarse va hacia el lugar que queda delante; al
+     * alejarse, vuelve al centro. */
+    empuja(a, b = 0, k = 1) {
+      llega = 1; hace = 0;
+      falta.a = tope(falta.a + a, -2.2, 2.2); falta.b = tope(falta.b + b, -0.8, 0.8); falta.k = tope(falta.k + Math.log(k), -1.4, 1.4);
+      if (k > 1) [falta.x, falta.z] = [CX, CZ];
+      if (k < 1) [falta.x, falta.z] = SITIOS.reduce((m, q) => (hypot(q[0] - cam.position.x, q[1] - cam.position.z) < hypot(m[0] - cam.position.x, m[1] - cam.position.z) ? q : m));
+    },
     /** Se acaba de abrir: la cámara llega dando un cuarto de vuelta despacio. */
-    abre(as) { const v = mirada(as); cam.position.copy(v.p); cam.fov = v.fov; cam.updateProjectionMatrix(); ctl.target.copy(v.o); ctl.maxDistance = v.p.distanceTo(v.o) * 1.25; llega = quieto() ? 1 : 0; desde = 0; hace = 99; if (!llega) rueda(-0.55, 1.16); ctl.update(); return v; },
+    abre(as) { const v = mirada(as); cam.position.copy(v.p); cam.fov = v.fov; cam.updateProjectionMatrix(); ctl.target.copy(v.o); cabe0 = v.p.distanceTo(v.o); ctl.maxDistance = cabe0 * 1.25; falta.a = falta.b = falta.k = 0; llega = quieto() ? 1 : 0; desde = 0; hace = 99; if (!llega) rueda(-0.55, 1.16); ctl.update(); return v; },
     /** La cámara en cada cuadro: gira si toca, mira a ras del suelo que tiene delante y nunca se mete en una casa ni en un árbol. */
     encuadra(dt) {
       if (llega < 1) { llega = min(1, llega + dt / 2.6); const u = 1 - (1 - llega) ** 3, d = u - desde; desde = u; rueda(0.55 * d, 1.16 ** -d); }
+      sigue(dt);
       hace += dt;
       if (gira && !quieto()) rueda(gira * dt * paso(8, 12, hace));
-      const t = ctl.target, lejos = cam.position.distanceTo(t);
+      const t = ctl.target, lejos = cam.position.distanceTo(t), centra = paso(230, 420, lejos) * (1 - exp(-dt * 1.6));
+      // De lejos, la maqueta vuelve sola al centro.
+      for (const [e, c] of /** @type {['x' | 'z', number][]} */ ([['x', CX], ['z', CZ + 6]])) { const v = (c - t[e]) * centra; t[e] += v; cam.position[e] += v; }
       t.set(tope(t.x, BORDE.x0 + 12, BORDE.x1 - 12), t.y, tope(t.z, BORDE.z0 + 14, BORDE.z1 - 12));
       // De cerca se mira a la altura de los osos; de lejos, al centro de la maqueta.
       const sube = (mezcla(max(altura(t.x, t.z), 0) + 2, 6, paso(70, 210, lejos)) - t.y) * (1 - exp(-dt * 3));

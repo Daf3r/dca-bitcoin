@@ -2,6 +2,7 @@
 // el valle, según lo que pasa en él (465, director-camara.js), y un cartel cuenta qué se ve. No importa el libro: el caminante sube con las horas del día, no con el saldo.
 import { CAMBIAN, cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, cartelDePlaza, conPizarra, desdeLasDoce, diaDelValle, GEMINIDAS, hiloDelDetalle, HORA } from './dia-3d.js';
 import { cartelDeArriba } from './arriba-3d.js';
+import { cartelDeMaqueta, fundido, TECLAS } from './maqueta-3d.js';
 import { cartelDePlaya } from './playa-3d.js';
 import { planoSiguiente } from './director-camara.js';
 import { calidad } from './tresd.js';
@@ -14,13 +15,14 @@ const LUGARES = {
   tren: ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.'],
   tu: ['El caminante', 'Sale con el alba y sube con las horas, hasta que se esconde el sol.'],
   gira: ['Mira por donde quieras', 'Arrastra para girar y acércate.'],
+  maqueta: cartelDeMaqueta(),
 };
 /** (479) Desde un comprobante se llega a ese día con «Tú» donde iba: un punto del camino, de 0 a 1. Es una altura y no una cifra: aquí no hay
  * nada del libro. Si luego se viaja a otro día, vuelve a subir con las horas. */
 const PEDIDO = new URLSearchParams(location.search), ALTO = Number(PEDIDO.get('alto'));
 const alli = () => (ALTO > 0 && ALTO <= 1 && cielo.dia() === PEDIDO.get('dia') ? ALTO : 0);
 const alturaDeHoy = () => alli() || alturaDelDia(cielo.hora());
-const A_MANO = ['plaza', 'escuela', 'tu', 'cumbre', 'arriba', 'milpa', 'laguna', 'playa', 'tren', 'gira', 'portada'];
+const A_MANO = ['plaza', 'escuela', 'tu', 'cumbre', 'arriba', 'milpa', 'laguna', 'playa', 'tren', 'gira', 'maqueta', 'portada'];
 
 /** Hasta dónde ha subido el caminante: sale a las 5 y a las 18 llega a la torre, donde no tapa a los osos de la cumbre. Ahí se queda hasta
  * que el valle se duerme. */
@@ -60,16 +62,38 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   /** Va a un lugar y se queda `segundos` en él, contados con el reloj del valle: en un aparato lento, la cámara también llega. `luego`: el letrero
    * espera a que esté llegando. */
   function ve(k, calma, segundos, luego = false) {
+    const mesa = [k, lugar].includes('maqueta') && k !== lugar;
     lugar = k;
     antes = [...antes.slice(-20), k];
     desde = valle.suena.t;
     toca = segundos;
     porContar = luego;
-    if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, calma);
+    if (mesa) alaMesa(k, calma);
+    else if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, calma);
     raiz.toggleAttribute('data-am-gira', k === 'gira');
     if (luego) cartel.replaceChildren();
     else cuenta();
   }
+  /** (622) A la maqueta no se vuela, y de ella tampoco: el lienzo se funde. Ahí da la vuelta sola, y si alguien la mueve, espera a que la suelte. */
+  function alaMesa(k, calma) {
+    const si = k === 'maqueta', dicho = si ? 'Volver al valle' : 'Ir a otro lugar';
+    raiz.toggleAttribute('data-am-maqueta', si);
+    boton.title = dicho;
+    boton.setAttribute('aria-label', dicho);
+    fundido(lienzo, async () => {
+      if (si) await valle.maqueta.prepara();
+      if (!valle || lugar !== k) return;
+      if (k === 'gira') { valle.ve('portada', 0.01); valle.suelta(); } else valle.ve(k, calma);
+      if (si) valle.maqueta.sola(3);
+    });
+  }
+  const teclea = (/** @type {KeyboardEvent} */ e) => {
+    if (lugar !== 'maqueta' || enFoto || !TECLAS[e.key] || e.key === 'ArrowDown' || e.altKey || e.ctrlKey || e.metaKey || $('am-mando')?.contains(document.activeElement)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation(); // aquí las flechas giran la maqueta; la luz se cambia con su botón
+    valle.maqueta.mueve(...TECLAS[e.key]);
+  };
+  document.addEventListener('keydown', teclea, true);
   let enFoto = false;
   const pausado = () => (!enFoto && quieto) || raiz.hasAttribute('data-reposo') || document.hidden;
   /** En pausa, la luz que se elige sí se ve: se mueve lo que tarda en cambiar y se vuelve a parar. Se cuenta con el reloj del valle: en un
@@ -124,9 +148,11 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     mide.disconnect();
     mira.disconnect();
     document.removeEventListener('pointermove', raton);
+    document.removeEventListener('keydown', teclea, true);
     valle?.destruye();
     valle = null;
     raiz.removeAttribute('data-am-gira');
+    raiz.removeAttribute('data-am-maqueta');
     fuera();
   }
   try {
