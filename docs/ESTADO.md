@@ -34,7 +34,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **La cámara y los paseos** (lote 11, campamentos 560 a 563, PR 260, en `main`): cada pestaña tiene arriba su lugar del valle y la cámara vuela de uno a otro; en Historia, cada quien sale entero o no sale.
   Se puede seguir al gato a su altura, subir al teleférico tocando una cabina y dar la vuelta en globo las mañanas que sale. Y a las 22:00 los del teleférico hacen su último viaje: se bajan y
   vuelven andando a casa, así que de noche las cabinas quedan vacías (lo pidió el dueño). Ideas 71, 68, 33 y 63.
-- **El pueblo crece** (lote 18, campamentos 630 a 637, rama `claude/lote-18-el-pueblo-crece`): la primera parte de la idea 56. Cada etapa de 1.25M a 10M trae un vecino con su casa o una obra; cada seis paradas, otra obra;
+- **El pueblo crece** (lote 18, campamentos 630 a 637, PR 261, en `main`): la primera parte de la idea 56. Cada etapa de 1.25M a 10M trae un vecino con su casa o una obra; cada seis paradas, otra obra;
   y un árbol cumple años con el libro. Lo ya cruzado llega de uno en uno, por semana. No se guarda nada, y las visitas ven el pueblo de siempre. La montaña y el valle nuevos quedan para los lotes que siguen. [630]
   La gente empieza a llegar el 28 dic 2026 (`SALIDA`, en `app/static/pueblo-crece.js`), después del despliegue, para que el dueño vea la primera llegada. [635]
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).

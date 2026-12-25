@@ -54,7 +54,11 @@ try {
     await ve(p, 'graficos');
     await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     await p.waitForFunction(() => !document.documentElement.dataset.franja);
+    // Con la cámara subiendo se vuelve a medir (como al irse la barra del navegador) y se cambia de pestaña: los botones de la portada siguen en su sitio.
+    const plaza = () => p.evaluate(() => { const b = /** @type {HTMLElement} */ (document.querySelector('#m-pueblo')); return b.hidden ? 'escondido' : ['left', 'top', 'width', 'height'].map((k) => b.style[k]).join(' '); }), estaba = await plaza();
+    await p.evaluate(async () => { const h = /** @type {HTMLElement} */ (document.querySelector('#montana')); h.style.height = `${h.offsetHeight + 1}px`; await new Promise((f) => { setTimeout(f, 160); }); h.style.height = ''; });
     await ve(p, 'historia');
+    assert.equal(await plaza(), estaba, `${width}: a medio vuelo se movió el botón de la plaza`);
     assert.equal((await mira(p)).franja, 'historia');
     await p.evaluate(() => document.querySelector('#m-pueblo').focus({ preventScroll: true }));
     await p.waitForFunction(() => scrollY === 0 && !document.documentElement.dataset.franja);

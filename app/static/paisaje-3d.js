@@ -83,7 +83,10 @@ function coloca() {
   capa.hidden = !valle.enPortada && !raiz.dataset.franja;
   if (alVolver && valle.enPortada) { alVolver(); alVolver = null; cuadro = 0; }
   if (raiz.dataset.franja) return; // (563) en la franja de una pestaña no hay cifras ni botones que seguir
-  const toca = cuadro++ % 45 === 0;
+  // Con la cámara en camino se quedan donde estaban, y se colocan al llegar: medidos a medio vuelo, el de la plaza se escondía, y si justo
+  // entonces se iba a otra pestaña, ahí no había manera de llegar a él con el teclado.
+  if (!valle.llego) cuadro = 0;
+  const toca = valle.llego && cuadro++ % 45 === 0;
   if (toca) ladoTu();
   for (const b of capa.children) {
     if (b === dice || b === globo || b.dataset.k === 'etapa') continue;
@@ -91,7 +94,7 @@ function coloca() {
     else lleva(b, valle.proyecta(b.dataset.k), '-100%');
   }
   if (toca) botones();
-  if (toca || performance.now() - tVisita > 160) sigueLaVisita();
+  if (toca || (valle.llego && performance.now() - tVisita > 160)) sigueLaVisita();
   const etapa = capa.querySelector('.v3-etapa');
   if (etapa?.lado) lleva(etapa, valle.enAltitud(etapa.value, etapa.lado * 2.1, 0.6), etapa.lado > 0 ? '0%' : '-100%');
 }
