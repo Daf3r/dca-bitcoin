@@ -83,8 +83,9 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   function alaMesa(k, calma) {
     const si = k === 'maqueta';
     marcaMesa(si);
+    const lista = si && valle.maqueta.prepara();
     fundido(lienzo, async () => {
-      if (si) await valle.maqueta.prepara();
+      await lista;
       if (!valle || lugar !== k) return;
       if (k === 'gira') { valle.ve('portada', 0.01); valle.suelta(); } else valle.ve(k, calma);
       if (si) valle.maqueta.sola(3);

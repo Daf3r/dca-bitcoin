@@ -98,8 +98,9 @@ export function maquetaDelRecorrido({ ventana, valle, vuelve }) {
       de = desde === 'maqueta' ? 'plaza' : desde;
       pon(true);
       salir.focus({ preventScroll: true });
+      const lista = v.maqueta.prepara(); // se arma por pasos mientras el lienzo se apaga
       await fundido(lienzo(), async () => {
-        await v.maqueta.prepara();
+        await lista;
         if (mia !== vez || !dentro || valle() !== v) return;
         v.mide();
         v.ve('maqueta');

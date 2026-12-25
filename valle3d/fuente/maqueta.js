@@ -193,18 +193,22 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
   /** Todo lo que estorba un árbol: el claro de los animales, la milpa, la escuela, el circo, la vía… */
   const ocupado = (x, z, r) => enClaro(x, z, r) || enMilpa(x, z, r) || enEscuela(x, z, r, true) || enLosas(x, z) || enSolar(x, z, r) || enHuerto(x, z, r) || enCirco(x, z, r) || enEstacion(x, z, r) || bajoElCable(x, altura(x, z), z, r, 5) || (z > 14 && z < 40 && x < -26);
 
-  function prepara() {
-    if (armada) return false;
-    armada = true;
+  /** Arma la maqueta por pasos, de menos de lo que dura un tirón cada uno: se reparten en cuadros (`alista`) o van todos seguidos (`prepara`). */
+  function* arma() {
     e.updateMatrixWorld();
     // El suelo, con el fondo del lago que le falta atrás, y la peña del túnel.
-    const a = parte(suelo.geometry.userData.entera ?? suelo.geometry), b = parte(fondoDeAtras(LIMITE.z0)), c = parte(peña()), mat = /** @type {T.Material} */ (suelo.material);
+    const a = parte(suelo.geometry.userData.entera ?? suelo.geometry);
+    yield;
+    const b = parte(fondoDeAtras(LIMITE.z0)), c = parte(peña()), mat = /** @type {T.Material} */ (suelo.material);
+    yield;
     const tierra = [a, b].map(({ g }) => new T.Mesh(g, mat)), roca = new T.Mesh(c.g, materialSuelo({ cen: new T.Vector3(BOCA - 8, 22, 31), nieve: 99, roca: 99 }));
     const tunel = new T.Mesh(boca(BOCA, 31.2, 8), mate()), corte = new T.Mesh(mergeGeometries([canto([...a.tramos, ...b.tramos], c.tramos), cantoDelFaro()]), materialCanto({ uAgua: lago.material.uniforms.uAgua, uAguaBaja: lago.material.uniforms.uAguaBaja, uBrillo: lago.material.uniforms.uBrillo, uSeca: U.uSeca }));
     for (const m of [...tierra, roca, tunel, corte]) m.castShadow = m.receiveShadow = true;
     corte.material.shadowSide = T.DoubleSide; // sin él, el sol pasaría por debajo del suelo y daría en la mesa
+    yield;
     const mesa = madera();
     mesa.userData.mesa = true;
+    yield;
     const plaza = new T.Mesh(losaDePlaza(BORDE.x0 + 0.02), pue.userData.plaza.material);
     plaza.receiveShadow = true;
     llueve = aguacero();
@@ -213,20 +217,38 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
     veg.traverse((o) => { if (!o.isInstancedMesh) return; const n = cabe(o, 0.95, (x, y, z) => !(x < BOCA + 1 && z < 45 && z > 17)); if (n) { copias.push(n); apagadas.push(o); } });
     via.traverse((o) => { if (!o.isMesh || o.geometry.attributes.position.count < 60) return; const n = soloDonde(o, (x) => x > BOCA - 3); copias.push(n); apagadas.push(o); });
     apagadas.push(suelo, pue.userData.plaza);
+    yield;
     const plantados = [...veg.userData.troncos, ...veg.userData.bajos].map(([x, , z, s]) => ({ x, z, r: s * 0.9 })), bosque = bosqueDeAtras(plantados, ocupado, copa.map(([x, z, s]) => [x, alturaPeña(x, z), z, s]));
-    G.add(...tierra, roca, tunel, corte, mesa, cuarto(), llueve, nubes, resina(lago, [BORDE, BORDE_FARO]), bosque, ...fondos(), plaza, ...copias);
+    yield;
+    const patios = fondos();
+    yield;
+    G.add(...tierra, roca, tunel, corte, mesa, cuarto(), llueve, nubes, resina(lago, [BORDE, BORDE_FARO]), bosque, ...patios, plaza, ...copias);
     e.add(G);
     G.updateMatrixWorld(true);
     mudaElFaro(faro, true);
     techo = techos(e, [...veg.userData.troncos, ...bosque.userData.troncos].filter(([x, , z]) => alBorde(x, z) > 0));
     mudaElFaro(faro, dentro);
-    return true;
+    armada = true;
   }
+  const pasos = arma();
+  /** Lo que falte, de una vez. */
+  function prepara() { while (!pasos.next().done); }
+  /** @type {Promise<void> | null} */
+  let lista = null;
+  /** Lo mismo sin detener la pantalla: un paso y un respiro, y al final los sombreadores, de pocos en pocos. Pedirla otra vez da la misma promesa.
+   * @param {(l: T.Object3D[]) => Promise<unknown>} compila */
+  const alista = (compila) => (lista ??= (async () => {
+    const respira = () => new Promise((f) => { setTimeout(f, 6); }), l = [], van = [];
+    for (; !pasos.next().done; ) await respira();
+    G.traverse((o) => { if (/** @type {any} */ (o).material) l.push(o); });
+    for (; l.length; await respira()) van.push(compila(l.splice(0, 4)));
+    await Promise.all(van);
+  })());
   /** Esconde una pieza y lo que cuelgue de ella, sin tocar su `visible`: de eso se ocupa quien la mueve. */
   const guarda = (o) => o.traverse((h) => { if (!antes.has(h)) { antes.set(h, [h.layers.mask, h.castShadow]); h.layers.set(GUARDADO); h.castShadow = false; } });
   function ve(si) {
     if (si === dentro) return;
-    if (si) prepara();
+    if (si && !armada) prepara();
     dentro = G.visible = si;
     U.uMesa.value = si ? 1 : 0;
     mudaElFaro(faro, si);
@@ -272,7 +294,7 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
   /** La cámara, donde se llega. */
   function pon(as) { const v = llegada(as, aire()); centro = v.o.y; cam.position.copy(v.p); cam.fov = v.fov; cam.updateProjectionMatrix(); ctl.target.copy(v.o); cabe0 = v.p.distanceTo(v.o); ctl.maxDistance = cabe0 * 1.25; para(); ctl.update(); return v; }
   return {
-    grupo: G, prepara, ve,
+    grupo: G, alista, ve,
     /** Lo más abajo que puede estar la cámara en ese sitio. */
     alto: (x, z) => techo(x, z),
     /** Cambió la forma de la ventana (el teléfono se acostó): se ve lo mismo, más cerca o más lejos. Si nadie la ha movido, se acomoda como al llegar. */
