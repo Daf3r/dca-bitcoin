@@ -60,6 +60,8 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **Los avisos llegan con el cartero solo donde hay 3D**; con el dibujo se abren como siempre. Y el compañero empieza en «Nadie»: lo elige cada quien. [511, 514]
 - **Cada montaña nueva tiene sus propias paradas, ambientadas en su mapa** (el dueño, 25 dic 2026: «en los demás mapas las paradas no deben ser las mismas»). Si un lugar cabría igual en otro mapa, no sirve.
   Los lugares a los que ya se llegó no cambian, y las cinco regiones de la orilla que faltan (bosque, cafetal, talleres, cañón y cerro) son de este valle. Hoy `orilla.js: lugarDeParada` da los mismos 36 para siempre.
+- **Cada mapa es un mundo completo** (el dueño, 25 dic 2026: «cada parte debe ser digna representación de su paisaje, osos, casas y todo lo que lleva dicho valle»). Campamentos, paradas, casas, plaza, ropa y oficio de los osos,
+  plantas, animales, escuela, transportes y luz de noche se diseñan para él; no se acomodan ni se repintan. Los osos siguen siendo blancos, la plaza conserva su tamaño y sus sitios, y las tradiciones se celebran en todos. Se hacen de uno en uno.
 - **La montaña de hoy se rediseña, y el dueño escoge el boceto antes de abrir su lote** (25 dic 2026). En todas, «Tú» sube de forma creíble: camina, usa gradas o trepa con las manos según la pendiente.
 - **El dueño usa la app en su portátil, a 1920 × 1080**: lo nuevo se mira primero ahí. En el teléfono casi solo anota.
 

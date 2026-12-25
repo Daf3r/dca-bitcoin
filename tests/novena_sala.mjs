@@ -97,7 +97,7 @@ try {
       assert.ok(await proy.isVisible());
       assert.ok(await p.isHidden('#tv-fiesta'));
       await tecla('Escape');
-      assert.ok(!await proy.count());
+      await proy.waitFor({state:'detached'}); // la ventana se quita cuando termina de irse (642)
       assert.equal(await foco(),'tvm-paseo');
       assert.equal(await p.innerText('#tvm-cuenta'),lugar);
       assert.deepEqual(await hora(),real);

@@ -58,7 +58,8 @@ try {
     await p.click('#g-medir');
     await p.waitForSelector('#g-medidor:visible');
     assert.equal(await p.locator('#g-lectura').isVisible(), false, 'la lectura del tramo ocupa el sitio de la de siempre');
-    assert.equal(await p.locator('#lienzo').evaluate((e) => e.getBoundingClientRect().top + scrollY), altoAntes, 'en el monitor el dibujo no se mueve al empezar');
+    const altoAhora = await p.locator('#lienzo').evaluate((e) => e.getBoundingClientRect().top + scrollY);
+    assert.ok(Math.abs(altoAhora - altoAntes) < 0.5, `en el monitor el dibujo no se mueve al empezar (de ${altoAntes} a ${altoAhora})`); // las dos lecturas difieren en décimas de píxel por la letra
     assert.equal(await p.innerText('#g-medir'), 'Dejar de medir');
     await alVer();
     const t0 = await revisar('al empezar');

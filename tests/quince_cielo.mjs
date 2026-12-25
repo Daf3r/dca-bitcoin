@@ -68,7 +68,7 @@ try{
     assert.equal(await p.locator('#aviso-titular').isVisible(),false);
     assert.equal(await p.locator('#aviso').evaluate(e=>getComputedStyle(e).position),'fixed');
     await p.click('#aviso-btn');
-    assert.equal(await p.locator('#aviso').isVisible(),false);
+    await p.locator('#aviso').waitFor({state:'hidden'}); // se despide antes de quitarse (642)
     await cerrar();
   }
   console.log('335 · Los avisos del calendario respetan el saldo, el sendero y la plaza');

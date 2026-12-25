@@ -169,15 +169,15 @@ async function vestir(p,lector) {
   assert.equal(await p.locator('#d-equipo').evaluate(d=>d.open),false);
   await salir();
   await abrirEquipo();
-  // El evento close puede despacharse en el siguiente cuadro. Al volver
-  // el foco ya no debe quedar ningún retrato, incluso si se reabre enseguida.
-  await abrir.evaluate(b=>b.addEventListener('focus',()=>{
-    window.fotosAlSalir=document.querySelectorAll('#eq-retrato .eq-guia').length;
-  },{once:true}));
+  // El retrato se va con su ventana (642). Reabrir a medio camino no deja dos, y al terminar de irse no queda ninguno.
   await p.keyboard.press('Escape');
   await p.waitForFunction(()=>document.activeElement.matches('.or-tu'));
-  assert.equal(await p.evaluate(()=>window.fotosAlSalir),0,'el retrato se guarda antes de devolver el foco');
-  assert.equal(await p.locator('#eq-retrato .eq-guia').count(),0,'al cerrar no se siguen animando los dibujos');
+  await abrir.click();
+  await p.waitForSelector('#d-equipo[open]');
+  assert.equal(await p.locator('#eq-retrato .eq-guia').count(),1,'reabrir enseguida no deja dos retratos');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>document.activeElement.matches('.or-tu'));
+  await p.waitForFunction(()=>!document.querySelector('#eq-retrato .eq-guia')); // al cerrar no se siguen animando los dibujos
   await salir();
   await cargar(p,24);
   await verificar('faro');
