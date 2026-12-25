@@ -1,5 +1,5 @@
 // Las piezas del río que sube: las piedras apiladas, con el camino cavado en su cara; el agua que trepa y se sale al cielo; las gotas, cada una con su pez; los puentes, y la casita de la llegada.
-const { PIEDRAS, borde, panza, cara, encima, xRio, FAJAS, altoDe } = SUYO, MADR = ['#b98246', '#a56b41', '#c78f52', '#94603a'], CANTO = ['#f0e2c6', '#e2cfab', '#f8efdc', '#d3bd95'], GUIJA = ['#e9d8b8', '#d8c39c', '#cfc6b8', '#f4e8d0', '#c2b59c'];
+const { PIEDRAS, borde, panza, cara, encima, xRio, FAJAS, altoDe, POZA, enPoza } = SUYO, MADR = ['#b98246', '#a56b41', '#c78f52', '#94603a'], CANTO = ['#f0e2c6', '#e2cfab', '#f8efdc', '#d3bd95'], GUIJA = ['#e9d8b8', '#d8c39c', '#cfc6b8', '#f4e8d0', '#c2b59c'];
 /** Las cuñas que calzan las vueltas del camino, y las piedras sueltas del pie. */
 const CUÑAS = [[50, 19.4, 4.4, 4.4, 2.5, 4], [47, 39.6, -2.2, 3.7, 2.3, 3.4], [12.4, 31.4, -1.4, 4.2, 2, 3.4],
   [52, 13.4, 13.4, 4.4, 2.8, 3.4], [9.6, 13, 17.4, 3.6, 2, 2.8], [66, 12.6, 9.6, 3.6, 2.4, 3], [-7.4, 12.6, 2.4, 3.2, 2.2, 2.8], [28.4, 12.2, 21.4, 2.6, 1.7, 2.2], [46.4, 12, 19.8, 2, 1.3, 1.7]]
@@ -27,7 +27,7 @@ function piedras() {
       if (h > 0) for (const [u, v, q, yy] of PLANOS) if (Math.abs(yy - y) < 4) y = mezcla(yy - 0.05, y, paso(q, q + 2.6, Math.hypot(x - u, z - v)));
       P.push(x, y, z); const ve = ((x - c[0]) / r[0]) * nv[0] + ((y - c[1]) / r[1]) * nv[1] + ((z - c[2]) / r[2]) * nv[2];
       co.set(tono).lerp(claro.set('#ffffff'), 0.1 * (h + 1) * 0.5).toArray(C, C.length); D.push(chica ? 20 + k : k, moja, ve, h);
-      if (j < M) { const q = b0 + j * N, n = (i + 1) % N; I.push(q + i, q + n, q + N + i, q + N + i, q + n, q + N + n); }
+      if (j < M && !(Math.sin(a) < -0.5 && h < 0.7) && h > -0.985) { const q = b0 + j * N, n = (i + 1) % N; I.push(q + i, q + n, q + N + i, q + N + i, q + n, q + N + n); }
     }
   });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setAttribute('dato', new T.Float32BufferAttribute(D, 4)); g.setIndex(I); g.computeVertexNormals();
@@ -52,18 +52,18 @@ function piedras() {
   o.castShadow = o.receiveShadow = true; return o;
 }
 // ---- El agua ----
-const PASO_RIO = 80, PECES = 10, EN_RIO = 0.45; // una vuelta de 80 segundos; una gota nueva cada 8; menos de la mitad del tiempo, en el río
+const PASO_RIO = 80, PECES = 10, EN_RIO = 0.58; // una vuelta de 80 segundos; una gota nueva cada 8; en el aire van cuatro, y caben enteras en el teléfono
 /** La línea del agua: del remanso a la cuarta piedra, pegada a la cara, y de ahí al cielo, cayendo hacia arriba. */
 function lineaDelAgua(y0) {
   const zs = [], paso1 = 0.4; for (let y = y0; y <= 48.6; y += paso1) { let z = -99; for (let k = 0; k < 4; k++) { const q = cara(k, xRio(y), y); if (q !== null) z = Math.max(z, q); } zs.push([y, z]); }
   // En la junta de dos piedras no se mete: la salta.
   const salta = zs.map(([y, z]) => [y, zs.reduce((m, [u, v]) => Math.max(m, v - Math.abs(u - y) * 1.25), z)]), n = 4;
   const p = salta.map(([y], i) => { let q = 0, c = 0; for (let j = Math.max(0, i - n); j <= Math.min(salta.length - 1, i + n); j++) { q += salta[j][1]; c++; } return new T.Vector3(xRio(y), y, q / c - 0.25); }).filter((_, i) => i % 3 === 0);
-  p.splice(0, 2, new T.Vector3(38.2, y0 - 0.9, 22.4), new T.Vector3(38.1, y0 + 0.5, 21.2));
-  for (const q of [[37.6, 50.2, 2.6], [42.4, 51.1, 2.8], [46.8, 52.9, 2.8], [50.2, 55.8, 2.6], [52.2, 59.4, 2.4]]) p.push(new T.Vector3(...q));
+  p.splice(0, 2, new T.Vector3(38.6, enPoza(26) - 0.75, 26), new T.Vector3(38.4, enPoza(23.4) + 0.2, 23.4));
+  for (const q of [[37.4, 50.2, 2.6], [41.4, 51.2, 2.8], [44.8, 53.4, 2.8], [47, 56.4, 2.6], [48.4, 59.8, 2.4]]) p.push(new T.Vector3(...q));
   return p;
 }
-const AIRE = [[53.6, 62, 2.4], [57.2, 63.2, 2.4], [62.4, 62.6, 2.2], [67.8, 61.4, 2], [73.4, 60.8, 1.6], [79.6, 61.6, 1.2]].map((q) => new T.Vector3(...q));
+const AIRE = [[50, 62, 2.4], [53.4, 63, 2.4], [57.4, 62.8, 2.2], [61.4, 62.2, 2], [65, 62.4, 1.6]].map((q) => new T.Vector3(...q));
 /** Un pez: gordito, de cola abierta. Mira hacia +x y mide dos y medio. */
 function pez(i) {
   const [a, b, c] = [['#ff8a2b', '#ffd9a0', '#ff6a1c'], ['#fff2dc', '#ff7a30', '#ff8f3d'], ['#ffc23d', '#fff0b8', '#ff9d1f'], ['#ff6b3a', '#ffe9d2', '#e24a26']][i % 4], m = new Modelo();
@@ -88,18 +88,20 @@ function aguaQueSube(y0) {
   for (let i = 0; i < PECES; i++) suma(new T.SphereGeometry(1, 30, 22), 2, [i / PECES, TAM[i], i, 0], true);
   // Las gotitas sin pez, entre una grande y otra.
   for (let i = 0; i < 20; i++) suma(new T.SphereGeometry(1, 12, 9), 2, [(i + 0.5) / 20 + 0.012 * Math.sin(i * 7), 0.10 + 0.08 * ((i * 5) % 4) / 2, i + 0.5, 1], true);
+  // La poza, ladeada como su suelo. `uv`: metros hasta el pie del agua; `fase.x`: qué tan cerca del borde.
+  { const b = P.length / 3, A = 44, R = 9; for (let j = 0; j <= R; j++) for (let i = 0; i <= A; i++) { const a = (i / A) * ARO, q = j / R, x = POZA[0] + Math.cos(a) * POZA[2] * q, z = POZA[1] + Math.sin(a) * POZA[3] * q; pone([x, enPoza(z), z], [0, 0.98, 0.196], [x - 38.4, z - 22.6], 3, [1, 1, 1], [q, 0, 0, 0]); if (j < R && i < A) { const k = b + j * (A + 1) + i; I.push(k, k + 1, k + A + 1, k + A + 1, k + 1, k + A + 2); } } }
   const g = new T.BufferGeometry(); for (const [k, q, z] of [['position', P, 3], ['normal', N, 3], ['uv', S, 2], ['cual', Q, 1], ['color', C, 3], ['fase', F, 4]]) g.setAttribute(k, new T.Float32BufferAttribute(q, z)); g.setIndex(I);
   const o = new T.Mesh(g, new T.ShaderMaterial({
     uniforms: { ...U, ...UA, uC: { value: todo.getSpacedPoints(NC - 1) } }, side: T.DoubleSide, transparent: true, vertexColors: true,
-    vertexShader: `attribute float cual; attribute vec4 fase; uniform vec3 uC[${NC}]; uniform float uReloj, uTiempo; varying vec2 vS; varying vec3 vMundo, vN, vV, vCol; varying float vC, vCielo;
+    vertexShader: `attribute float cual; attribute vec4 fase; uniform vec3 uC[${NC}]; uniform float uReloj, uTiempo; varying vec2 vS; varying vec3 vMundo, vN, vV, vCol; varying float vC, vCielo, vQ;
       vec3 en(float u){ float q = clamp(u, 0., 1.)*${NC - 1}., f = fract(q); int i = int(min(floor(q), ${NC - 2}.)); vec3 a = uC[max(i - 1, 0)], b = uC[i], c = uC[i + 1], d = uC[min(i + 2, ${NC - 1})]; return .5*(2.*b + (c - a)*f + (2.*a - 5.*b + 4.*c - d)*f*f + (3.*b - a - 3.*c + d)*f*f*f); }
       // Dónde va quien pasó por la fase f: primero el río, luego el cielo.
       float por(float f){ return f < ${EN_RIO} ? f/${EN_RIO}*${U0.toFixed(5)} : mix(${U0.toFixed(5)}, 1., (f - ${EN_RIO})/${(1 - EN_RIO).toFixed(3)}); }
       void main(){
-        vS = uv; vC = cual; vCol = color; vCielo = fase.w; vec3 p = position, n = normal;
+        vS = uv; vC = cual; vCol = color; vCielo = fase.w; vQ = fase.x; vec3 p = position, n = normal;
         if (cual < .5) { float an = 1. + .10*sin(uv.y*.9 - uTiempo*2.1)*(1. - fase.w*.4); p += normal*(an - 1.)*fase.z; }
-        else {
-          float f = fract(uReloj/${PASO_RIO}. + fase.x), u = por(f), ai = max(0., (f - ${EN_RIO})/${(1 - EN_RIO).toFixed(3)}), nace = smoothstep(.0, .10, ai), se = smoothstep(1., .86, ai), R = 3.5*fase.y;
+        else if (cual < 2.5) {
+          float f = fract(uReloj/${PASO_RIO}. + fase.x), u = por(f), ai = max(0., (f - ${EN_RIO})/${(1 - EN_RIO).toFixed(3)}), nace = smoothstep(.0, .10, ai), se = smoothstep(1., .86, ai), R = 3.1*fase.y;
           // Cada gota toma su rumbo y se bambolea.
           vec3 c = en(u) + vec3(sin(fase.z*2.4)*1.4, (fract(fase.z*.5) < .4 ? 1.3 : -2.7) + sin(fase.z*4.1)*.8 + .45*sin(uReloj*.7854 + fase.z*2.), sin(fase.z*1.7)*2.)*smoothstep(0., .45, ai);
           if (cual > 1.5) {
@@ -115,7 +117,7 @@ function aguaQueSube(y0) {
           }
         }
         vMundo = p; vec4 mv = modelViewMatrix*vec4(p, 1.); vN = normalize(normalMatrix*n); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
-    fragmentShader: `varying vec2 vS; varying vec3 vMundo, vN, vV, vCol; varying float vC, vCielo; uniform vec3 uRio, uRioBajo, uEspuma; uniform float uReloj; ${NIEBLA} ${RUIDO}
+    fragmentShader: `varying vec2 vS; varying vec3 vMundo, vN, vV, vCol; varying float vC, vCielo, vQ; uniform vec3 uRio, uRioBajo, uEspuma; uniform float uReloj; ${NIEBLA} ${RUIDO}
       void main(){
         vec3 n = normalize(vN); if (dot(n, vV) < 0.) n = -n; float r = 1. - max(dot(n, vV), 0.), a = 1.; vec3 c, L = normalize(vec3(-.42, .62, .66));
         if (vC < .5) {
@@ -125,9 +127,17 @@ function aguaQueSube(y0) {
           float tu = (ruido(vec2(x*1.6, y*.30)) - .5)*2.4, h = ruido(vec2(x*4.4 + tu, y*.24))*.5 + ruido(vec2(x*10. + tu*2., y*.36))*.32 + ruido(vec2(x*22. + tu*3., y*.8))*.18;
           c = mix(c, mix(uRio, uEspuma, .62), smoothstep(.46, .66, h)*.75); c = mix(c, uEspuma, smoothstep(.60, .70, h)*.6); c = mix(c, uEspuma, es*smoothstep(.20, .62, h + .34*es)*.95); c = mix(c, uEspuma, smoothstep(.74, .97, abs(x) + (ruido(vec2(s*1.4 - uTiempo*2.6, x*3.)) - .5)*.42)*.9);
           c *= .84 + .24*max(dot(n, L), 0.); c += pow(max(dot(reflect(-L, n), vV), 0.), 26.)*.35*(1. - uNoche);
+          c = mix(c, uEspuma, smoothstep(5.2, 1.6, s + (h - .5)*5.)*.85); // donde empieza a trepar, espuma
           // De noche, cada pez sube con su luz.
           float g = abs(fract((s/${LR.toFixed(2)}*${EN_RIO} - uReloj/${PASO_RIO}.)*${PECES}. + .5) - .5)/${PECES}./${EN_RIO}*${LR.toFixed(2)}; c = mix(c, c*vec3(.16,.34,.66), uNoche*.92); c += (vec3(1.,.50,.12)*exp(-g*g*.20)*.8 + vec3(.02,.10,.16)*exp(-g*g*.02))*uNoche;
         } else if (vC < 1.5) { c = vCol*(.62 + .52*max(dot(n, L), 0.) + .22*r); c = mix(c, vCol*vec3(1.25,.92,.62)*1.35, uNoche*.85); }
+        else if (vC > 2.5) {
+          // La poza: las ondas van hacia el agua que sube, y ahí se juntan en espuma.
+          float d = length(vS*vec2(1., 1.25)), n1 = ruido(vMundo.xz*.55 + uTiempo*.10), n2 = ruido(vMundo.xz*1.9 - uTiempo*.16), n3 = ruido(vMundo.xz*4.3 + uTiempo*.22);
+          c = mix(uRio, uRioBajo, .15 + .6*n1); c = mix(c, uEspuma, smoothstep(.80, .97, sin(d*2.3 + uTiempo*2.4 + (n1 - .5)*3.2))*smoothstep(8.5, 3.5, d)*.62);
+          c = mix(c, uEspuma, smoothstep(4.6, 2.5, d + (n2 - .5)*2.6 + (n3 - .5)*1.3)*.95); c = mix(c, uEspuma, smoothstep(.86, .97, vQ + (n2 - .5)*.20)*.8);
+          c = mix(c, c*vec3(.16,.34,.66), uNoche*.92); c += (vec3(1.,.50,.12)*.34 + vec3(.02,.10,.16))*uNoche*smoothstep(7., 1., d);
+        }
         else {
           if (!gl_FrontFacing) discard;
           vec3 h = n; float br = smoothstep(.945, .972, dot(h, normalize(vec3(-.46, .60, .66)))), b2 = smoothstep(.975, .99, dot(h, normalize(vec3(-.20, .74, .64)))), media = smoothstep(.55, .95, dot(h, normalize(vec3(.55, -.62, .35))))*smoothstep(.10, .55, r);
@@ -191,12 +201,11 @@ function propio(m, v, ha) {
   { const A = [49.2, 41.4, -1.2], B = [58.6, 41, -0.6]; for (let i = 0; i <= 15; i++) { const t = i / 15, y = mezcla(A[1], B[1], t) - 0.7 * Math.sin(t * Math.PI); m.bloque(0.42, 0.15, 1.7, MADR[i % 4], { x: mezcla(A[0], B[0], t), y, z: mezcla(A[2], B[2], t), r: 0.04 }); } for (const d of [-0.86, 0.86]) { const P = []; for (let i = 0; i <= 8; i++) { const t = i / 8; P.push([mezcla(A[0], B[0], t), mezcla(A[1], B[1], t) + 0.95 - 0.95 * Math.sin(t * Math.PI), mezcla(A[2], B[2], t) + d]); } m.tubo(P, 0.06, '#ecd9a8', { n: 5, tramos: 20 }); for (const q of [A, B]) m.tubo([[q[0], q[1] - 0.6, q[2] + d], [q[0], q[1] + 1.15, q[2] + d]], 0.11, '#7a4f2e', { n: 6, tramos: 1 }); } }
   for (const [i, [k, x, z, s]] of [[0, 50.4, -1, 1.4], [1, 44.8, -2, 1.1], [2, 44.6, -4.6, 1.1], [3, 19.4, -8.4, 1], [5, 70.6, 2.6, 1.3], [6, 56.2, 0.6, 1], [7, 68.2, -3.6, 1.1], [8, -4.6, -2, 1.5], [9, 7.6, -5.6, 1]].entries()) arbolR(m, x, encima(k, x, z) - 0.15, z, s, i);
   for (const [k, x, z, s] of [[0, 21, 14, 1.1], [0, 43, 12, 1], [1, 14, 5, 0.9], [1, 33.6, 9.4, 1], [2, 25, 4.4, 0.9], [2, 41.4, 4.6, 0.9], [3, 25, 1, 0.8], [5, 58.6, 4.6, 1], [6, 65.6, 3, 0.8], [8, 5.4, 0.4, 0.9]]) helecho(m, x, encima(k, x, z) - 0.1, z, s, az);
-  // La poza de abajo, de donde arranca: piedras alrededor, abiertas por donde entra el río.
-  { const y = 13.2; for (let i = 0; i < 17; i++) { const a = (i / 17) * ARO + az() * 0.16, d = Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2))); if (d < 0.36) continue; const g = 0.62 + az() * 0.6, x = 38 + Math.cos(a) * 4.9, z = 23.2 + Math.sin(a) * 3.3; m.esfera(g, ['#8f9aa3', '#cfa78c', '#e3d3b4', '#6f7c8b'][Math.floor(az() * 4)], { x, y: Math.max(altura(x, z), y) + 0.05, z, sx: 1.25, sy: 0.72, sz: 0.95, ry: az() * 3, n: 10 }); } }
+  // La poza de la que arranca: piedras alrededor, grandes a los lados y bajas adelante, y abierta por donde entra el río.
+  for (let i = 0; i < 26; i++) { const a = (i / 26) * ARO + az() * 0.12, fr = Math.sin(a), d = Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2))); if (d < 0.26 || fr < -0.75) continue; const g = mezcla(1.35, 0.62, paso(0.1, 0.8, fr)) * (0.75 + az() * 0.5), x = POZA[0] + Math.cos(a) * (POZA[2] + 0.25), z = POZA[1] + fr * (POZA[3] + 0.2); m.esfera(g, ['#8f9aa3', '#cfa78c', '#e3d3b4', '#6f7c8b'][Math.floor(az() * 4)], { x, y: enPoza(z) + 0.05, z, sx: 1.3, sy: 0.72, sz: 1, ry: az() * 3, n: 10 }); }
   void v; void ha; void altoDe;
 }
 function agüita(G, m) {
-  const y0 = 13.25; G.add(piedras());
-  G.add(new T.Mesh(remanso(38, y0 + 0.12, 23.2, 4.8, 3.2), m)); G.add(aguaQueSube(y0 + 0.3));
+  void m; G.add(piedras()); G.add(aguaQueSube(16.3));
 }
 const nubesPropias = () => algodon([[92, 24, -40, 5], [99, 22.6, -42, 6], [-34, 25, -40, 4.4]]);

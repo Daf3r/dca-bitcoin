@@ -159,7 +159,8 @@ Modeladas enteras y probadas en una copia de la app. **Dibujos**: los de la port
 | La ola congelada | 272 | 4.21 M | 29 KB | 100 % · 100 % | Se lee |
 | La ceiba | 270 | 4.80 M | 30 KB | 100 % · 100 % | Se lee |
 | Las islas de hielo | 272 | 4.40 M | 29 KB | 98 % · 98 % | Se lee |
-| El río que sube | 270 | 4.84 M | 30 KB | 100 % · 100 % | Se lee |
+| El río que sube | 270 | 4.70 M | 31 KB | 100 % · 100 % | Se lee |
+| El acantilado y su arco | 272 | 4.97 M | 31 KB | 100 % · 100 % | Se lee |
 
 **Cómo se mueve cada una.** Todo sale del reloj.
 
@@ -169,8 +170,18 @@ Modeladas enteras y probadas en una copia de la app. **Dibujos**: los de la port
 - **La ola**: no se mueve, está helada; lo que se mueve es la luz que guarda, que cada 30 segundos la recorre del pie al labio (`vuelta` en `montanas.mjs`, con la hora de verdad). De noche se ve mucho; de día, apenas. «Tú» sube en zigzag por el lomo y, al final, está la plancha del barco.
 - **La ceiba**: cada 40 segundos un soplo cruza la copa de izquierda a derecha y, de noche, cada 20, las luciérnagas se encienden de abajo hacia arriba; las dos con la hora de verdad y dentro del mismo material (`ceibaMate`), sin partículas. «Tú» sube por la raíz grande, que es una pared de corteza hasta el suelo, y de ahí todo es pasarela de tablas (`que: 'rama'`): no corta el terreno, sí lleva faroles, y debajo no deja tierra pisada ni luz. El borde de hojas de la copa (racimos de cinco hojas que salen de la superficie, en `copaCeiba`) va en la misma malla y no suma dibujos: sirve también para los árboles del valle de hoy.
 - **Las islas**: las cuatro grandes no se mueven, porque llevan el camino, a los tres y los refugios; suben y bajan los ocho islotes sueltos, cada 12 segundos. La cascada sale de la isla mayor y de su poza nace el río del valle; son hilos con el borde transparente, ondas y rocío en una sola malla (`cascadaIsla`), y de noche toma el azul de las islas. De noche, cada 40 segundos, se encienden una tras otra. «Tú» pasa de una a otra por escalones sueltos con cuerda (`escalera` en `montes/islas-piezas.js`); el terreno solo llega hasta el primer pico.
-- **El río que sube**: las piedras son una malla y el agua, los peces y las gotas, otra (`aguaQueSube` en `montes/rio-piezas.js`). Una vuelta dura 80 segundos con la hora de verdad: hay diez peces, cada uno sube por el río 36 segundos y sale al cielo dentro de su gota; nace una cada 8. Todo se calcula en la tarjeta gráfica, sin mover nada desde el código. El río del valle también corre al revés, de la laguna a la montaña. El camino va cavado en la cara de cada piedra (`talla`).
+- **El río que sube**: las piedras son una malla y el agua, los peces y las gotas, otra (`aguaQueSube` en `montes/rio-piezas.js`). Una vuelta dura 80 segundos con la hora de verdad: hay diez peces, cada uno sube por el río 46 segundos y sale al cielo dentro de su gota; nace una cada 8, y en el aire van cuatro. La poza de la que arranca está ladeada hacia quien mira (`POZA`, `enPoza` en `montes/rio.js`): plana, desde la portada solo se le veía el canto. Todo se calcula en la tarjeta gráfica, sin mover nada desde el código. El río del valle también corre al revés, de la laguna a la montaña. El camino va cavado en la cara de cada piedra (`talla`).
+- **El acantilado**: la pared, el arco, la aguja y los caracoles son una malla (`acantilado` en `montes/arco-piezas.js`); las olas, el velero y las siete gaviotas, otra (`marVivo`). El velero da su vuelta cada 120 segundos y pasa bajo el arco; la ola pega cada 12; de noche los caracoles se encienden de abajo hacia arriba cada 24. Todo con la hora de verdad y en la tarjeta gráfica. Las gaviotas vuelan donde no tapan a los tres ni a «Tú».
 
 **Los tres no se tapan.** `medir-tu.mjs` avisa ahora si «Tú» se les cruza por delante: en la ola están en la frente de la cresta, a la derecha del barco, por donde el camino no pasa; en los pinares y la tortuga se corrieron un poco.
+
+**Lo que le falta a cada una**, además de lo de todas:
+- **La de hoy**: el mapa no se mueve; queda la lista del apartado 5.
+- **El volcán**: decidir si «Tú» puede esconderse en el túnel unos 18 metros.
+- **La ceiba**: el rótulo de 1,000 BTC, al otro lado de su torre.
+- **El río que sube**: el rótulo de 2,500 BTC cae sobre el puentecito de los tres.
+- **El acantilado**: el rótulo de 2,500 BTC cae sobre el camino de la aguja. Es la de más triángulos (4.97 M): la primera que hay que medir en un teléfono real.
+
+**Sin comprobar en ninguna**: un teléfono de verdad, la fluidez con tarjeta gráfica, los dibujos con el pueblo lleno del fin de semana, y el teleférico y el globo en movimiento junto a las laderas nuevas.
 
 **Qué hay que rehacer del mapa**, igual en todas: el camino (con sus paradas), las tres banderas, los 76 faroles, los letreros, el teleférico, el asiento de los tres y la maqueta. Está hecho en el boceto menos la maqueta, el globo y los paseos de la cámara. La del fondo es la que ya se subió: el mismo terreno de hoy a escala, con su camino prendido (`piezas/de-hoy.js`, 4 dibujos).

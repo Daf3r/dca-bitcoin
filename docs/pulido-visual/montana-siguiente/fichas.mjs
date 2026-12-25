@@ -9,8 +9,23 @@ export const M = [
   { k: 'ola', n: 'La ola congelada', sube: 'Se sube por el lomo nevado, sobre tablones, hasta el barco que se quedó en la cresta.', vivo: 'Cada medio minuto, una luz recorre el hielo por dentro, del pie al labio.', ve: [100, 100], llamadas: 272, kb: 29, lotes: '1', v: 1, por: 'Es la que más impresiona de lejos y de noche. Se enrosca hacia el lago, no hacia el pueblo.', saldo: 'Se lee', tira: ['La luz que la recorre, de noche', 2432, 336] },
   { k: 'ceiba', n: 'La ceiba', sube: 'La montaña es un árbol. Se sube por una raíz, se rodea el tronco, se cruza un puente y se anda sobre la copa.', vivo: 'De día, un soplo cruza las hojas. De noche se encienden las luciérnagas, de abajo hacia arriba.', ve: [100, 100], llamadas: 270, kb: 30, lotes: '1', v: 1, por: 'Es el árbol de aquí, se entiende a la primera y su camino es el que mejor se ve de noche. El rótulo de 1,000 BTC tendría que ir al otro lado de su torre.', saldo: 'Se lee', tira: ['Las luciérnagas, cada 20 segundos', 2432, 336] },
   { k: 'islas', n: 'Las islas de hielo', sube: 'Se sube el primer pico y, desde su punta, de isla en isla por escalones de hielo que flotan. Arriba, un iglú.', vivo: 'Los islotes suben y bajan. De la isla grande cae el río del valle. De noche se encienden una tras otra, de abajo hacia arriba.', ve: [98, 98], llamadas: 272, kb: 29, lotes: '1', v: 1, por: 'Es la más distinta de todas y el camino se sigue entero, en zigzag por el cielo.', saldo: 'Se lee', tira: ['Las islas se encienden, cada 40 segundos', 2432, 336] },
-  { k: 'rio', n: 'El río que sube', sube: 'Piedras de río, una sobre otra. Se sube en zigzag por la cara de cada una y se cruza el agua por cuatro puentes.', vivo: 'El agua trepa y se sale al cielo. Cada 8 segundos nace una gota con su pez. De noche, cada pez lleva su luz.', ve: [100, 100], llamadas: 270, kb: 30, lotes: '1', v: 1, por: 'Se entiende en un segundo, el camino se ve entero y es la que más se mueve.', saldo: 'Se lee', tira: ['Una gota nueva cada 8 segundos', 2432, 336] },
+  { k: 'rio', n: 'El río que sube', sube: 'Piedras de río, una sobre otra. Se sube en zigzag por la cara de cada una y se cruza el agua por cuatro puentes.', vivo: 'El agua trepa y se sale al cielo. Cada 8 segundos nace una gota con su pez. De noche, cada pez lleva su luz.', ve: [100, 100], llamadas: 270, kb: 31, lotes: '1', v: 1, por: 'Se entiende en un segundo, el camino se ve entero y es la que más se mueve.', saldo: 'Se lee', tira: ['Una gota nueva cada 8 segundos', 2432, 336] },
+  { k: 'arco', n: 'El acantilado y su arco', sube: 'Se sube por el prado, se cruza por encima del arco y se rodea la aguja hasta una casita blanca.', vivo: 'Un velero pasa por debajo cada dos minutos y las olas le pegan al pie. De noche, los caracoles de piedra se encienden de abajo hacia arriba.', ve: [100, 100], llamadas: 272, kb: 31, lotes: '1', v: 1, por: 'El arco se reconoce desde lejos y es la única con el mar pasando por debajo.', saldo: 'Se lee', tira: ['Los caracoles se encienden, cada 24 segundos', 2432, 336] },
 ];
+/** La tabla de nueve: qué cambia, millones de triángulos y qué le falta a cada una, aparte de lo de todas. */
+const HOY = { k: 'dehoy', n: 'La de hoy, mejorada', ve: [100, 100], llamadas: 260, kb: 5, v: 1, foto: 'hoy-dia-despues', noche: 'hoy-noche-despues' };
+const MAS = {
+  dehoy: ['La misma forma y la misma cumbre. Cambian el camino, la roca, la nieve y el agua.', 4.0, 'El mapa no se mueve, así que puede ser la primera. Falta revisar la maqueta, el globo y la nevada.'],
+  pinar: ['Torres de roca con pinos, unidas por puentes que cuelgan.', 4.6, 'Solo lo de todas.'],
+  piedra: ['Un cráter abierto, con su laguna y cuatro terrazas de agua.', 4.2, 'Decidir si «Tú» puede esconderse en el túnel unos 18 metros.'],
+  tortuga: ['El cerro es una tortuga dormida en la bahía.', 4.8, 'Solo lo de todas.'],
+  ola: ['Una ola de hielo, con un barco en la cresta.', 4.2, 'Solo lo de todas.'],
+  ceiba: ['La montaña es un árbol.', 4.8, 'Pasar el rótulo de 1,000 BTC al otro lado de su torre.'],
+  islas: ['De la mitad para arriba, todo flota.', 4.4, 'Solo lo de todas.'],
+  rio: ['Piedras de río apiladas y un río que corre hacia arriba.', 4.7, 'Correr el rótulo de 2,500 BTC: cae sobre el puentecito de los tres.'],
+  arco: ['Prado por un lado y pared al mar por el otro, con un arco en medio.', 5.0, 'Correr el rótulo de 2,500 BTC: cae sobre el camino de la aguja. Es la más pesada de dibujar.'],
+};
+const NUEVE = [HOY, ...M];
 const V = { 1: 'Entra', 2: 'Entra con cambios', 3: 'No conviene' };
 const foto = (f, w, h, alt) => `<div class="foto"><img src="img/${f}.webp" width="${w}" height="${h}" loading="lazy" alt="${alt}"></div>`;
 const articulo = (m) => `  <article class="monte" id="m-${m.k}">
@@ -19,15 +34,17 @@ const articulo = (m) => `  <article class="monte" id="m-${m.k}">
     <figure class="noc">${foto(`m-${m.k}-noche`, 1920, 1080, `${m.n}, de noche`)}<figcaption>De noche</figcaption></figure>
 ${m.tira ? `    <figure class="tirita">${foto(`m-${m.k}-${m.k === 'tortuga' ? 'ojo' : 'tira'}`, m.tira[1], m.tira[2], m.tira[0])}<figcaption>${m.tira[0]}</figcaption></figure>\n` : ''}    <p class="vere"><b class="v${m.v}">${V[m.v]}.</b> ${m.por}</p>
   </article>`;
-const tabla = `  <div class="pre" id="comparadas"><h3>¿Se pueden llevar a la app?</h3><p class="lead">Las probé dentro de la app de verdad, en una copia. La exigencia son los dibujos por cuadro: la app de hoy hace 272 y el tope es 320. «Tú» tiene que verse en el 85 % del camino o más.</p></div>
-  <div class="rueda"><table class="fichas"><thead><tr><th>Montaña</th><th>Respuesta</th><th>«Tú» se ve en el monitor</th><th>En el teléfono</th><th>Exigencia</th><th>Baja de más</th><th>El saldo</th><th>Trabajo</th></tr></thead><tbody>
-${M.map((m) => `    <tr><th scope="row">${m.n}</th><td><b class="v${m.v}">${V[m.v]}</b></td><td>${m.ve[0]} %</td><td>${m.ve[1]} %</td><td>${m.llamadas}</td><td>${m.kb} KB</td><td>${m.saldo}</td><td>${m.lotes} ${m.lotes === '1' ? 'lote' : 'lotes'}</td></tr>`).join('\n')}
+const mini = (m, s) => { const f = m.foto ? (s ? m.noche : m.foto) : `m-${m.k}${s}`; return `<figure><div class="foto"><img src="img/mini/${f}.webp" data-g="img/${f}.webp" width="960" height="540" loading="lazy" alt="${m.n}${s ? ', de noche' : ', de día'}"></div><figcaption><a href="#${m.foto ? m.k : `m-${m.k}`}">${m.n}</a></figcaption></figure>`; };
+const hojas = [['Las nueve, de día', ''], ['Las nueve, de noche', '-noche']].map(([h, s]) => `  <div class="nueve" id="nueve${s || '-dia'}"><h3>${h}</h3><div class="hoja">${NUEVE.map((m) => mini(m, s)).join('')}</div></div>`).join('\n');
+const tabla = `  <div class="pre" id="comparadas"><h3>Las nueve, comparadas</h3><p class="lead">Las probé dentro de la app, en una copia: en todas el saldo se lee con la cifra más larga, en el monitor y en el teléfono. Los dibujos son lo que la tarjeta gráfica hace en cada cuadro: la app de hoy hace 272 y el tope es 320.</p></div>
+  <div class="rueda"><table class="fichas"><thead><tr><th>Montaña</th><th>Qué cambia</th><th>Dibujos</th><th>Baja de más</th><th>Triángulos</th><th>«Tú» se ve</th><th>Qué le falta para la app</th></tr></thead><tbody>
+${NUEVE.map((m) => `    <tr><th scope="row"><a href="#${m.foto ? m.k : `m-${m.k}`}">${m.n}</a></th><td>${MAS[m.k][0]}</td><td>${m.llamadas}</td><td>${m.kb} KB</td><td>${MAS[m.k][1].toFixed(1)} M</td><td>${m.ve[0] === m.ve[1] ? `${m.ve[0]} %` : `${m.ve[0]} %, y ${m.ve[1]} % en el teléfono`}</td><td>${MAS[m.k][2]}</td></tr>`).join('\n')}
   </tbody></table></div>
-  <p class="mut pre">Además hay un lote que sirve para todas: que la app aprenda a cambiar de montaña.</p>`;
+  <div class="pre"><p><b>Mi respuesta: las nueve entran.</b> Cada una de las ocho nuevas es un lote, y antes va uno que sirve para todas: que la app aprenda a cambiar de montaña.</p><p class="mut">A las ocho les falta lo mismo: su maqueta, el globo, los paseos de la cámara y el dibujo de respaldo. Y a las nueve, verlas en un teléfono de verdad y con el pueblo lleno del fin de semana.</p></div>`;
 if (process.argv[1]?.endsWith('fichas.mjs')) {
   let t = await readFile(P, 'utf8');
   const pon = (marca, x) => { const a = `<!--${marca}-->`, b = `<!--/${marca}-->`, i = t.indexOf(a), j = t.indexOf(b); if (i < 0 || j < 0) throw new Error(`Falta ${marca}`); t = `${t.slice(0, i + a.length)}\n${x}\n${t.slice(j)}`; };
-  pon('montes', M.map(articulo).join('\n')); pon('tabla', tabla);
+  pon('nueve', hojas); pon('montes', M.map(articulo).join('\n')); pon('tabla', tabla);
   // Los contornos de las que ya están modeladas se van: su sitio es el artículo.
   await writeFile(P, t);
 }

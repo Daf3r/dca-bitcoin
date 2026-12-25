@@ -405,6 +405,17 @@ export const rioBajo = cinta(`)],
     'lejania.js': conNubes,
     'pueblo.js': [sinHito('arco')],
   });
+  V['m-arco'] = con('costa', {
+    'terreno.js': [terreno('arco')],
+    'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { SUYO } from './terreno.js';\nimport { ruido } from './util.js';"), // Lajas claras con el borde encalado: blanco sobre el prado, se ve de lejos.
+      piezas('arco-piezas', { cama: '#c9b48e', piedra: { losa: ['#ead9b8', '#dcc79f', '#f3e6cb', '#cfb88e'], grada: ['#dcc79f', '#cfb88e'], muro: ['#f1e2c4', '#e0a26c', '#f8eed9', '#d98868'], muroPie: '#c66e57', bordillo: ['#fffaf0', '#f4ecdc', '#fffdf6'], canto: { tonos: ['#fffaf0', '#f4ecdc', '#fffdf6'], cubre: 0.96, alto: 0.3 }, fin: 3, mata: ['#57a84c', '#86c25a', '#3f8f45'], hastaMata: 60 }, bandera: [-3.4, 1.6, 8] })],
+    ...COMUN,
+    'suelo.js': [roca(CERRO), ...TIERRA],
+    'teleferico.js': [teleferico([15.6, 38])],
+    'faroles.js': FAROLES,
+    'lejania.js': conNubes,
+    'pueblo.js': [sinHito('molino')],
+  });
   V['m-ceiba'] = con('pinar', {
     'terreno.js': [terreno('ceiba')],
     'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { SUYO } from './terreno.js';\nimport { ruido } from './util.js';"), // Rodajas de tronco sobre la tierra; de la raíz para arriba, tablas.

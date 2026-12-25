@@ -26,15 +26,16 @@ const FORMA = (() => {
   /** El camino por la cara de una piedra: sube parejo de un lado al otro. Donde cruza el agua, se separa y hace puente. */
   const FAJAS = [[0, 8.4, 46.6, 14, 21], [1, 43, 11.6, 23.9, 31.6], [2, 20, 45.4, 34.9, 40.9], [3, 38.6, 19, 43.5, 49], [4, 24, 35.6, 51.9, 55.4]];
   const faja = ([k, x0, x1, y0, y1], n) => Array.from({ length: n + 1 }, (_, i) => { const x = mezcla(x0, x1, i / n), y = mezcla(y0, y1, i / n), z = cara(k, x, y); return e(x, (z ?? PIEDRAS[k].c[2]) + 0.2 + (k < 4 ? 1.25 * paso(6, 2.4, abs(x - xRio(y))) : 0), y); });
+  const POZA = [39, 26.4, 8.6, 7.8], enPoza = (z) => 13.3 + (33.4 - z) * 0.2; // centro y medios anchos; lo alto del agua, que se ladea hacia quien mira
   const TORRE = [3.2, -3.4], CUMBRE = [30.4, -6.8], OSOS = [63.6, 0.4];
   void cos; void sign;
   return {
-    losas: [], alza: 0.12, talud: 1.3, suyo: { PIEDRAS, borde, panza, cara, encima, xRio, FAJAS, altoDe },
-    claros: [[37, 24, 7, 1.3], [2, 22, 12, 1.1]],
+    losas: [], alza: 0.12, talud: 1.3, suyo: { PIEDRAS, borde, panza, cara, encima, xRio, FAJAS, altoDe, POZA, enPoza },
+    claros: [[39, 28, 11, 1.25], [36, 42, 9, 1.1], [2, 22, 12, 1.1]],
     suelo(x, z, hoy) {
       const tapa = 13.4 + (fbm(x * 0.05 + 2, z * 0.05, 2) - 0.5) * 4;
-      // Donde está la poza de la que arranca el agua, plano.
-      return mezcla(-suave(-hoy, -tapa, 2.4), 13.2, paso(9, 6, hypot(x - 38, (z - 23.2) * 1.3)));
+      // La poza de la que arranca el agua: el suelo sube hacia la piedra, y ella con él. Así se ve desde la portada; plana, quedaba de canto.
+      const [px, pz, rx, rz] = POZA, q = hypot((x - px) / rx, (z - pz) / rz); return mezcla(-suave(-hoy, -tapa, 2.4), enPoza(z) - 0.75 * paso(1, 0.86, q), paso(1.5, 1.08, q));
     },
     ruta: [[-17.8, 102.9], [-9.6, 95.6], [-3.4, 87], [-3.4, 78.4], [-8.4, 70.6], [-12.4, 62.6], [-10.4, 54.6], [-3, 50.2], [5, 47.4], [12.6, 42.6], [15.6, 36.4], [12, 30.6], [4.6, 27.4], [-2, 23.2], [-3, 17.8], [1.6, 14.2, undefined, 'rama'],
       ...faja(FAJAS[0], 9), e(50.6, 6.6, 21.9), e(49.4, 2.6, 22.9),
@@ -44,7 +45,7 @@ const FORMA = (() => {
       ...faja(FAJAS[4], 3), e(37.4, -3.4, 56.2), [35.4, -5.6, 56.9]],
     rellanos: { cabana: [-3.4, 42.6, 4, 2.2, 1.4], torre: [...TORRE, 2.6, 0.8, 1.3], cumbre: [...CUMBRE, 3.2, 0.8, 1.3], osos: [...OSOS, 3, 0.8, 1.4], poza: [26.2, 55.8, 3.2, 1.6, 1.2] },
     piso: { torre: 32.7, cumbre: 56.9, osos: 41 }, sueltos: ['torre', 'cumbre', 'osos'],
-    rioAlto: [[38.2, 26.7], [37.8, 31.6], [34, 37.6], [29, 43.6], [26.2, 47.6], [26.4, 50.4]],
+    rioAlto: [[38.6, 33.6], [37.4, 36.4], [33.6, 40], [29, 43.6], [26.2, 47.6], [26.4, 50.4]],
     rioBajo: [[26.5, 58.4], [27.4, 60.6], [29.2, 62.6], [29.9, 67], [30.7, 71.1], [31.8, 75.4], [32.8, 80.4], [32.2, 85.8], [31.9, 91.1], [32.4, 93.7]],
   };
 })();
