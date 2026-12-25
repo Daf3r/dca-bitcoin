@@ -26,23 +26,24 @@ Para cada hora se arma una agenda: quién está dónde y cuándo camina. Antes d
 
 Lo que no se sabe de antemano (que llueva, que en la plaza empiece otra cosa) se resuelve andando: cada uno sigue desde donde está. La agenda nueva se arma en pedacitos, para no frenar la escena.
 
-## A nadie se le tapa la cara
-Se revisó también contra las cosas, no solo contra los otros osos, desde las dos cámaras de «la calle» (1920 y 390) y con todas las obras puestas. Se movieron catorce sitios de ocho vecinos. Los que más se notaban:
+## A nadie se le tapa la cara, ni parece parado sobre otro
+Se revisó también contra las cosas, no solo contra los otros osos, desde las dos cámaras de «la calle» (1920 y 390) y con todas las obras puestas. Se movieron dieciocho sitios de nueve vecinos. Los que más se notaban:
 
 | Quién | Qué lo tapaba | Dónde va ahora |
 |---|---|---|
 | El gemelo, en su vuelta | La torre del tobogán | A un lado, entre el tobogán y la mamá |
 | El relojero, en su vuelta | El techo de los caballitos | Al lado del pozo, a la vista (sirve con y sin caballitos) |
 | La bombera, por la tarde | El poste del farol y el hombro del carpintero | Más atrás, entre la clínica y la relojería |
-| La bombera, por la mañana | Las casas de delante | En los claros entre las casas |
+| La bombera, por la mañana | Las casas de delante | En un claro entre las casas, o entera detrás de la suya |
 | La heladera, en su vuelta | Quedaba pegada a la costurera | Junto a su puesto |
-| La florista | Los caballitos y la heladera | Un paso a la izquierda, y su vuelta junto al horno |
+| La florista | Los caballitos y la heladera | Un paso a la izquierda, y su vuelta junto al árbol de los años |
+| El carpintero, por la tarde | Las botas del relojero caían justo sobre su gorro | Al centro, entre la costurera y la doctora. Su puesto es ahora del locutor, que es más bajito |
 | La doctora, por la mañana | El techo del pozo | A la orilla de la pérgola |
 
 - **Solo cuenta quien está parado.** Al caminar se vale un momento: por detrás del pozo se pasa en seis segundos o menos, y nadie espera ahí.
 - De 6 a 10 hay quien está en la calle de atrás, entero detrás de una casa. No se le ve, así que no se ve cortado. El carpintero, el gemelo y la costurera asomaban a medias: se corrieron un paso.
 - **Lo mide `node valle3d/caras-calle.mjs`**: pinta la calle por profundidad, saca la silueta de cada vecino y recorre el día segundo a segundo. Falla si alguien pasa más de cinco segundos parado con más de un quinto de la cara
-  tapada, o con más de la mitad del cuerpo. Limpio en dos días enteros con 16, 14, 12 y 8 pasos y las seis obras.
+  tapada, o con más de la mitad del cuerpo. También si dos están parados y las patas del de atrás caen a menos de un décimo del alto del de delante, contado desde su coronilla: así se vio lo del carpintero. Limpio en dos días enteros con 16, 14, 12 y 8 pasos y las seis obras.
 
 ## La visita a la plaza
 - **La semana en que llega**, el vecino baja a la plaza a presentarse, de 8 a 20. Después, en un día corriente, baja uno distinto cada día, un rato a las 9, a las 11, a las 14 y a las 16.
