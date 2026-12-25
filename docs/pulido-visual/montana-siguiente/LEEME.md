@@ -8,7 +8,7 @@ Los números son de ejemplo. Ninguno sale del libro de la familia.
 
 **Lo último (25 dic 2026)**, y con el dueño ya de acuerdo:
 - **La primera montaña es el reino** (`m-reino-b`). Lo construye el lote 20; su encargo, en [LA-MONTANA.md, apartado 11](LA-MONTANA.md), y sus fiestas, en el 14.
-- **La segunda son las islas del cielo**, en la versión A, «la isla que navega» (`m-cielo-a`), apartado 13. Va por la segunda vuelta y sigue siendo un boceto. La B (`m-cielo-b`) se guarda.
+- **La segunda son las islas del cielo**, en la versión A, «la isla que navega» (`m-cielo-a`), apartado 13. La montaña está cerrada y el pueblo de abajo, el puerto del cielo (`m-puerto`), pulido y con su ropa; faltan sus fiestas, la lluvia y las paradas. La B (`m-cielo-b`) se guarda.
 - **El orden de los demás mapas**, en el apartado 12. Ninguno se abre hasta que el dueño lo diga.
 
 ## Lo que se propone
@@ -183,7 +183,7 @@ MIDE=1 node bocetos.mjs postales hoy tomas/crece.json /tmp/crece   # dice tambi�
 - `medir-tu.mjs m-pinar`: en qué parte del camino se ve «Tú». `en-la-app.mjs m-pinar /tmp/x`: la app de verdad con esa montaña a 1920, 390 y 320, y cuánto pesa (con `SOLO_PESO=1`, solo el peso). `fichas.mjs`: escribe las fichas y la tabla de la página.
 - `medir-montana.mjs`: solo números, para [LA-MONTANA.md](LA-MONTANA.md): cuánto se aparta un camino del de hoy y cuánto se ve desde el monitor y el teléfono.
 - **El reino**: `montes/reino.js` es la forma y el camino; `reino-piezas.js`, lo que lleva encima; `reino-valle.js`, el pueblo y la orilla vestidos; `reino-ropa.js`, la ropa; `reino-fiestas.js`, las seis fiestas y la lluvia; `reino-enseres.js`, los doce muebles. Tomas: `tomas/reino-fiestas.json` y `tomas/reino-enseres.json`.
-- **Las islas**: `montes/cielo-a.js` es la forma y el camino; `cielo-a-piezas.js`, lo que lleva encima; `cielo-comun.js`, lo que comparten las dos versiones; `cielo-b.js` y `cielo-piezas.js`, la B. Tomas: `tomas/islas.json`.
+- **Las islas**: `montes/cielo-a.js` es la forma y el camino; `cielo-a-piezas.js`, lo que lleva encima; `cielo-comun.js`, lo que comparten las dos versiones; `cielo-b.js` y `cielo-piezas.js`, la B. Tomas: `tomas/islas.json`. El pueblo es `cielo-a-puerto.js` y la ropa, `cielo-a-ropa.js`; **si cambia la ropa de los vecinos de la montaña, hay que volver a hornear** con `node cuece.mjs cielo-a 0.14 1.3`.
 - `cuece.mjs cielo-a 0.14 1.3`: simplifica la roca y los vecinos lejanos y los guarda en `montes/<nombre>.cocido`. Solo se usa si la huella coincide con la fuente; si se cambia la forma, se vuelve a cocer.
 - `corre.mjs hoy m-reino-b`: lo que cuesta dentro de la app, con la versión ligera del teléfono. `en-la-app.mjs` acepta `HORAS=10,20`, `TAMANOS=390x844` y `DIA=2026-12-24`, para una fiesta.
 - `seis.mjs m-reino-b`: escribe las tomas de «Tú» de cerca en seis alturas. `roza.mjs`: por dónde pasan el globo y el teleférico. `colgado.mjs`: si algún paño o guirnalda toca el muro.

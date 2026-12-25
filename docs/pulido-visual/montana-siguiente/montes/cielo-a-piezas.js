@@ -71,7 +71,7 @@ function telas() {
   // Las aspas del molino: cuatro velas de tela sobre su palo.
   { const r = MOLINO[4]; junto((m) => { for (let i = 0; i < 4; i++) m.en({ x: EJE[0], y: EJE[1], z: EJE[2], rz: 0.42 + (i * Math.PI) / 2 }, () => { m.caja(0.14, r, 0.12, ROBLE, { y: r / 2 }).caja(1.16, r * 0.74, 0.06, [CORAL, '#fff1da', TURQ, LILA][i], { x: 0.6, y: r * 0.6 }); for (const h of [0.25, 0.5, 0.75, 0.95]) m.caja(1.2, 0.08, 0.1, ROBLE, { x: 0.6, y: h * r, z: 0.02 }); }); }, () => [1, 0, 0, 0]); }
   // Las cometas, siempre más bajas que la bandera.
-  for (const [p, q, c, d, f] of COMETAS) junto((m) => { const A = new T.Shape([[0, 1.5], [0.95, 0.3], [0, -1.5], [-0.95, 0.3]].map(([a, b]) => new T.Vector2(a, b))); m.en({ x: q[0], y: q[1], z: q[2], rz: -0.5, rx: -0.25, s: 1.15 }, () => { m.pon(new T.ShapeGeometry(A), c).caja(1.9, 0.07, 0.05, ROBLE, { y: 0.3, z: 0.03 }).caja(0.07, 3, 0.05, ROBLE, { z: 0.03 }); for (let i = 0; i < 4; i++) m.caja(0.42, 0.2, 0.03, i % 2 ? c : d, { x: -0.22 - i * 0.24, y: -2 - i * 0.55, rz: 0.6 - i * 0.4 }); });
+  for (const [p, q, c, d, f] of COMETAS) junto((m) => { const A = new T.Shape([[0, 1.5], [0.95, 0.3], [0, -1.5], [-0.95, 0.3]].map(([a, b]) => new T.Vector2(a, b))); m.en({ x: q[0], y: q[1], z: q[2], rz: 0.32, rx: -0.25, s: 1.15 }, () => { m.pon(new T.ShapeGeometry(A), c).caja(1.9, 0.07, 0.05, ROBLE, { y: 0.3, z: 0.03 }).caja(0.07, 3, 0.05, ROBLE, { z: 0.03 }); for (let i = 0; i < 4; i++) m.caja(0.42, 0.2, 0.03, i % 2 ? c : d, { x: 0.1 + i * 0.36, y: -1.95 - i * 0.42, rz: -0.6 + i * 0.4 }); });
       m.tubo(Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [mezcla(p[0], q[0], t), mezcla(p[1], q[1], t) - 4 * t * (1 - t) * 1.3, mezcla(p[2], q[2], t)]; }), 0.035, '#f3e3c3', { n: 4, tramos: 16, tapas: false }); }, (x, y) => [2, tope((y - p[1]) / (q[1] - p[1])), f, y]);
   const [hx, hy] = EJE, o = mallaCon({ P: [], N: [], I: [] }, () => [0, 0, 0, 0], mate({ side: T.DoubleSide }, {
     cabezaV: 'attribute vec4 dato; varying float vTela, vPie; uniform float uReloj;', cabeza: 'varying float vTela, vPie;',
@@ -82,7 +82,7 @@ function telas() {
     brillo: 'if (vTela > .5) outgoingLight = mix(outgoingLight, diffuseColor.rgb*mix(1.02, .30, uNoche), .62); outgoingLight += diffuseColor.rgb*vec3(1., .66, .36)*uFaroles*uNoche*mix(.20, 1.15, vPie*vPie);',
   }), partes); o.castShadow = true; return o;
 }
-const TENDEDEROS = [[[41.8, 43.6, 2.4], [47.2, 43, 1.8]]], COMETAS = [[[54.4, 42.6, -4.2], [57.4, 56.4, -9], '#f59a86', SOL, 0.4], [[-6.4, 25, 15], [-15.4, 35.4, 9], TURQ, '#fff1da', 2.1]];
+const TENDEDEROS = [[[41.8, 43.6, 2.4], [47.2, 43, 1.8]]], COMETAS = [[[54.4, 42.6, -4.2], [57.4, 56.4, -9], '#f59a86', SOL, 0.4], [[-14.6, 27.3, 14.2], [-11.2, 34, 9.4], TURQ, '#fff1da', 2.1]];
 /** Una casita de aquí arriba: redonda de esquinas, techo de barco volcado y chimenea chata. */
 function casita(m, v, x, y, z, ry, s, pared, techo, puerta = '#2f8f97') {
   m.en({ x, y, z, ry, s }, () => { m.bloque(3.5, 2.7, 3, pared, { y: 1.35, r: 0.18 }).bloque(3.62, 0.42, 3.1, '#a7564a', { y: 0.21, r: 0.06 }).bloque(0.86, 1.55, 0.16, puerta, { x: -0.72, y: 0.98, z: 1.5, r: 0.08 }).bloque(0.98, 0.98, 0.12, '#fff6e2', { x: 0.82, y: 1.5, z: 1.5, r: 0.06 });
@@ -161,8 +161,8 @@ const frente = (x, y, z = 20) => { for (let i = 0; i < 300; i++) { const d = cue
 const sobreNave = (x, z) => NAVE.alto(Math.min(1, NAVE.q(x, z)), x);
 /** [x, z, giro, escala, pared, techo] */
 const CASERIO = [[49.8, -4.4, 0.16, 0.95, '#fff1d6', TURQ], [54.2, -8.8, -0.3, 0.85, '#fbd9c4', LILA], [44.8, -3, 0.3, 0.86, '#eaf3ea', CORAL], [48, -10.6, 0.1, 1, '#fff6e2', SOL]], HUERTOS = [[36.4, 3.6, 0.05, 4.4, 2]];
-/** Quienes viven aquí, por ahora con ropa prestada del pueblo: [quién, x, alto, z, hacia dónde mira, talla]. */
-const VECINOS = () => [['carpintero', -14.4, 22.95, 15.4, 0.3], ['campesino', 1.3, 40.32, -9, 0.15], ['costurera', 49.4, null, 0, 0.1], ['osezno', 54, null, -4, 0.3, 0.74], ['florista', 12.4, 26.5, 13.2, 0]];
+/** Quienes viven aquí, con su propia ropa (cielo-a-ropa.js): [quién, x, alto, z, hacia dónde mira, talla]. */
+const VECINOS = () => [['calafate', -14.4, 22.95, 15.4, 0.3], ['vigia', 1.3, 40.32, -9, 0.15], ['velera', 49.4, null, 0, 0.1], ['osezno', 54, null, -4, 0.3, 0.74], ['contramaestra', 12.4, 26.5, 13.2, 0]];
 function vecinos() {
   // La misma piel de los osos, con un poco de la luz de los faroles: arriba, de noche, se perdían.
   const [pielO, linea] = pielYLinea(), piel = pielO.clone(); piel.onBeforeCompile = (s, r) => { pielO.onBeforeCompile(s, r); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb*vec3(.86,.62,.42)*uNoche*.42;\n#include <opaque_fragment>'); }; piel.customProgramCacheKey = () => 'vecinos-de-arriba';

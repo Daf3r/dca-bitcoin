@@ -579,25 +579,53 @@ Hacen falta diez mapas de diez millones para llegar a un bitcoin. El orden alter
 ## 13. Las islas del cielo
 **Decidido por el dueño el 25 de diciembre de 2026: «Seguir con la A».** La B se guarda sin borrarla (`m-cielo-b`, `montes/cielo-b.js` y `montes/cielo-piezas.js`).
 
-### La mitad de abajo: el puerto del cielo (composición, sin pulir)
-Se construye con `m-puerto`, que es `m-cielo-a` más `montes/cielo-a-puerto.js`. Fotos: `pagina/img/puerto*.webp`. La planta es la de hoy: las mismas casas, puertas, colores y vecinos.
+### La mitad de abajo: el puerto del cielo
+Se construye con `m-puerto`, que es `m-cielo-a` más `montes/cielo-a-puerto.js` (el pueblo) y `montes/cielo-a-ropa.js` (la ropa). Fotos: `pagina/img/puerto*.webp`. La planta es la de hoy: las mismas casas, puertas, colores y vecinos.
 
 **La idea**: el pueblo se hizo con lo que sobró de los barcos. Los techos son cascos volteados o lonas de vela; la plaza, una cubierta de tablas; la piedra del viaducto, la misma roca de las islas. Arriba navega la montaña; abajo está el puerto de donde salen los barcos.
 
 | Lo de hoy | En el puerto |
 |---|---|
 | Techos de teja | Siete cascos de tablas, con proa, timón y su franja clara, y seis lonas a rayas. Dos casas vecinas nunca llevan lo mismo |
-| Ventanas y chimeneas | Ojos de buey de latón y mangas de aire |
+| Ventanas y chimeneas | Ojos de buey de latón y mangas de aire. De noche se encienden también los de la fila de atrás, y cada puerta de esa fila lleva su farol |
 | Iglesia y kiosco | La cúpula es de gajos, como un globo; la nave, un casco. El kiosco lleva medio globo inflado encima |
-| Plaza de adoquín y faroles de hierro | Cubierta de tablas con norays; faroles de barco |
-| Estación | Toldo a rayas. Junto a la grada, una torre de amarre con su pasarela y **el barco del puerto**, que cuelga de un globo largo. Quien llega en tren sube ahí |
-| Detrás de las casas | Tres palos con cofa y gallardete, y un bote que flota amarrado a uno de ellos |
+| Plaza de adoquín y faroles de hierro | Cubierta de tablas y faroles de barco. En el borde, siete norays unidos por un cabo que cuelga; donde se echa el perro queda el paso abierto. En la esquina de la derecha, dos cajas, un barril y un rollo de cuerda |
+| Estación | Toldo a rayas. Junto a la grada, una torre de amarre y **el barco del puerto**, que cuelga de un globo largo. Quien llega en tren sube ahí |
+| Detrás de las casas | Dos palos con cofa y gallardete, uno con la manga de viento, y un bote que flota amarrado a uno de ellos |
 | La loma del río | Dos velas puestas a secar |
 | Escuela, casa del faro y vagones | Casco volteado en las dos casas; los vagones, en coral, turquesa y amarillo, los colores de las velas |
 
-**El peso**: 233 y 237 llamadas a 1920 y 205 y 212 en el teléfono, por debajo de hoy en las cuatro vistas. Triángulos, 3642 mil a 1920 (hoy 3768) y 3193 mil en el teléfono (3316). Baja 106 KB más que hoy.
+**El barco** queda por encima de la baranda y **el tren pasa por debajo**. Se mece despacio, y la pasarela sube y baja con él: un extremo está quieto en la torre y el otro va suelto sobre la cubierta. De noche lleva un farol a popa y otro a proa, y el globo se alumbra apenas desde abajo. `puerto-tira.webp` son ocho cuadros, uno cada 0,25 s.
 
-**Lo que falta**: la ropa de los vecinos, el gato y los pájaros que se posan en los tejados (sus sitios se midieron con la teja), las casas de los vecinos que llegan con las etapas, las fiestas y la lluvia.
+**El viento va hacia la derecha** en todo el mapa: banderas, gallardetes, manga, bufandas y las dos cometas con su cola.
+
+**La ropa** (`puerto-ropa.webp`, los trece por seis lados). Son los mismos vecinos, vestidos para el aire: lona, lana, cuero y borrega, en coral, turquesa, amarillo y azul. Un solo sombrero por oso, y nadie lleva capa.
+
+| Quién | Qué lleva |
+|---|---|
+| Panadera | Su gorro de cocina con cinta turquesa, camisa coral y pañuelo |
+| Abuela | Chaleco acolchado coral, falda turquesa y bufanda amarilla; el moño, como siempre |
+| Maestra | Vestido turquesa, bufanda al aire y su flor |
+| El de los globos | Gorra de capitán, chaleco con borrega y bufanda |
+| Músico | Camiseta a rayas y gorra de mar |
+| Cartero | Gorro de aviador con antiparras y chaqueta con borrega |
+| Osezna y osezno | Gorro de lana con orejeras; overol, antiparras en la frente y bufanda |
+| Pescador | Su sombrero de paja, con cinta coral, y rayas turquesa |
+| Los de la montaña | Cuatro nuevos: quien calafatea (100k), quien vigía con su catalejo (1M), quien cose las velas y quien recibe en el puente. El quinto es el osezno de la plaza |
+
+Los tres de la cumbre y «Tú» no se tocaron.
+
+**El peso**: 233 y 237 llamadas a 1920 (hoy, 238 y 242); 205 y 212 en el teléfono (211 y 218). Triángulos, 3722 mil a 1920 (3768) y 3274 mil en el teléfono (3316). Baja 112 KB más que hoy.
+
+**La tarjeta del saldo**, medida dentro de la app a las 10: el globo del barco le deja 102 px a 1920 × 1080, 36 a 1920 × 940 y 38 a 1440 × 900. **En ventanas más bajas lo tapa** (visto a 1440 × 780, 1536 × 730 y 1366 × 768): la tarjeta llega entonces hasta el viaducto, y hoy ya tapa ahí el faro.
+
+**Ya pasa hoy en la app, no es del boceto**: en el teléfono, junto a la fuente, la abuela y los dos oseznos quedan en columna y se tapan, y el músico tiene un farol delante. Los sitios son los de la app. Se apunta para un lote.
+
+**Para el lote que lo construya**: el paseo en globo necesita **su propia canasta por dentro**. Hoy, quien se sube ve la cabina del teleférico (`en-cabina.js` y `ultimo-viaje.js`).
+
+**Lo que falta**: dónde se posan el gato y los pájaros (sus sitios se midieron con la teja), las casas de los vecinos que llegan con las etapas, las seis fiestas, la lluvia y las paradas de la orilla.
+
+**Sin comprobar**: la fluidez con tarjeta gráfica, un iPhone y la tele, y si el globo de los paseos cruza cerca del barco.
 
 ### La A, tercera vuelta: seis correcciones
 La forma quedó cerrada. Fotos: `pagina/img/i-a3*.webp`. Lo que cuenta la segunda vuelta sigue valiendo, salvo esto:

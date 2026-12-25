@@ -61,6 +61,7 @@ function casa(m, v, o) {
     for (const s of vidrios) { const vx = puertaEn * 0.2 + s * (w / 2 - 1.05); ojoDeBuey(m, v, vx, 1.66, Z + 0.03, 0.5); if (flores) { m.bloque(1.25, 0.28, 0.36, TABLAO, { x: vx, y: 0.92, z: Z + 0.24, r: 0.05 }); mata(m, vx, 1.0, Z + 0.26, 0.62, az, undefined, 7); } }
     // En el casco, un ojo de buey sobre la puerta: el cuarto de arriba. Donde hay letrero, no.
     if (que === 'casco' && !extra) { const u = 0.8; ojoDeBuey(m, v, puertaEn, h + e + perfilDe(u) * H + 0.06, u * (B + 0.06) + 0.12, 0.4, 0, -Math.atan2(B * 1, H * (0.22 + 2.34 * u * u))); }
+    if (!extra) { const [lx, ly, lz] = [puertaEn, 2.12, Z + 0.3]; m.cil(0.05, 0.05, 0.3, ROBLE, { x: lx, y: ly + 0.22, z: lz, n: 5 }).cil(0.17, 0.05, 0.14, LATON, { x: lx, y: ly + 0.17, z: lz, n: 8 }); v.cil(0.12, 0.12, 0.22, '#fff3d0', { x: lx, y: ly, z: lz, n: 8 }); PORTALES.push([...punto(lx, ly, lz), ry]); }
     if (chimenea) manguerote(m, chimenea, h + H * 0.8 + e, -0.5, 0.86);
     extra?.({ w, d, h, az });
   }));
@@ -84,8 +85,17 @@ function palo(m, x, z, alto, { cofa = 0.72, verga = 0, tono = LONA, ry = 0, oben
   return [x, y + alto, z];
 }
 const noray = (m, x, z, s = 1) => { m.torno([[0.4, -0.1], [0.3, 0.06], [0.21, 0.2], [0.19, 0.46], [0.36, 0.54], [0.37, 0.64], [0.24, 0.76], [0, 0.79]], TURQO, { x, y: PISO, z, s, n: 12 }); for (const k of [0.24, 0.37]) m.pon(new T.TorusGeometry(0.25 * s, 0.075 * s, 5, 12).rotateX(Math.PI / 2 + (k > 0.3 ? 0.12 : -0.1)), SOGA, { x, y: PISO + k * s, z }); };
+/** Lo que está por subir a bordo: dos cajas de tablas, un barril y un rollo de cabo. */
+function carga(m, x, z) {
+  const caja = (s, o, c) => m.en(o, () => { m.bloque(s, s * 0.86, s, c, { y: s * 0.43, r: 0.03 }); for (const k of [0.09, 0.77]) m.bloque(s + 0.05, s * 0.12, s + 0.05, TABLAO, { y: s * k, r: 0.02 }); for (const a of [-1, 1]) for (const b of [-1, 1]) m.caja(s * 0.12, s * 0.8, s * 0.12, TABLAO, { x: a * s * 0.47, y: s * 0.43, z: b * s * 0.47 }); });
+  caja(1.15, { x, y: PISO, z, ry: 0.2 }, TABLA); caja(0.78, { x: x + 0.06, y: PISO + 0.99, z: z - 0.05, ry: -0.25 }, '#d8a878');
+  m.en({ x: x + 1.12, y: PISO, z: z - 0.34 }, () => { m.torno([[0, 0], [0.4, 0], [0.5, 0.36], [0.53, 0.62], [0.5, 0.88], [0.4, 1.22], [0.34, 1.22], [0.34, 1.17], [0, 1.17]], (px, py, pz) => (Math.floor(Math.atan2(pz, px) * 2.6 + 20) % 2 ? TABLA : '#b9774a'), { n: 16 }); for (const [y, r] of [[0.24, 0.475], [0.98, 0.475]]) m.torno([[r - 0.03, -0.05], [r + 0.035, -0.05], [r + 0.035, 0.05], [r - 0.03, 0.05]], TURQO, { y, n: 16 }); });
+  for (let i = 0; i < 4; i++) m.pon(new T.TorusGeometry(0.44 - (i % 2) * 0.05, 0.085, 6, 20).rotateX(Math.PI / 2), i % 2 ? '#d9b27a' : SOGA, { x: x - 2.5, y: PISO + 0.08 + i * 0.13, z: z + 0.5 });
+}
+const PORTALES = [];
 /** La torre de amarre, al lado del andén: se sube por dentro y arriba espera el barco. */
-const TORRE = { x: -57.2, z: 41.4, y: 9.4 }, BARCO = { x: -49.4, y: 9.7, z: 41.8, s: 0.9 }, BOTE = { x: -31.6, y: 12.6, z: 57.6, palo: [-34.6, 59.4, 8.4] };
+const TORRE = { x: -57.2, z: 41.4, y: 12.5 }, BARCO = { x: -49.2, y: 12.8, z: 41.8, s: 0.9 }, BOTE = { x: -31.6, y: 12.6, z: 57.6, palo: [-34.6, 59.4, 8.4] };
+const FANALES = [[4.1, 1.45], [-3.9, 2.35]]; // a proa y a popa, en medidas del barco
 function torreDeAmarre(m, v, hal) {
   const { x, z, y: Y } = TORRE, y0 = altura(x, z) - 0.6, H = Y - y0; m.en({ x, y: y0, z }, () => v.en({ x, y: y0, z }, () => {
     const a = (y) => mezcla(1.75, 1.1, y / H); for (const i of [-1, 1]) for (const k of [-1, 1]) m.tubo([[i * a(0), 0, k * a(0)], [i * a(H), H, k * a(H)]], 0.17, ROBLE, { n: 6, tramos: 1 });
@@ -94,11 +104,11 @@ function torreDeAmarre(m, v, hal) {
     for (let i = 0; i < 16; i++) { const p = Math.floor((i / 16) * 2), t = ((i / 16) * 2) % 1, q = p % 2 ? 1 - t : t; m.caja(0.42, 0.08, 1, LONA, { x: mezcla(-1.05, 1.05, q), y: ((i + 0.5) / 16) * H, z: p % 2 ? 0.4 : -0.4 }); }
     m.bloque(3.9, 0.26, 3.4, TABLAO, { y: H, r: 0.05 }); for (let i = 0; i < 8; i++) m.bloque(0.45, 0.08, 3.4, i % 2 ? '#d8b083' : '#c79a6a', { x: -1.72 + i * 0.49, y: H + 0.15, r: 0.02 });
     for (const [p, q] of [[[-1.85, 1.6], [1.85, 1.6]], [[-1.85, -1.6], [1.85, -1.6]], [[-1.85, -1.6], [-1.85, 1.6]]]) { for (let i = 0; i <= 4; i++) m.cil(0.07, 0.07, 0.95, LONA, { x: mezcla(p[0], q[0], i / 4), y: H + 0.6, z: mezcla(p[1], q[1], i / 4), n: 6 }); for (const k of [0.62, 1.02]) m.tubo([[p[0], H + k, p[1]], [(p[0] + q[0]) / 2, H + k - 0.07, (p[1] + q[1]) / 2], [q[0], H + k, q[1]]], 0.045, SOGA, { n: 4, tramos: 4 }); }
-    m.cil(0.16, 0.09, 5.2, [ROBLE, TABLA], { x: -1.5, y: H + 2.6, z: -1.3, n: 7 }).esfera(0.18, LATON, { x: -1.5, y: H + 5.25, z: -1.3, n: 8 });
+    m.cil(0.16, 0.1, 2.6, [ROBLE, TABLA], { x: -1.5, y: H + 1.3, z: -1.3, n: 7 }).esfera(0.18, LATON, { x: -1.5, y: H + 2.65, z: -1.3, n: 8 });
     m.cil(0.26, 0.3, 0.1, CORAL, { x: 1.7, y: H + 1.35, z: 1.45, n: 9 }).cil(0.32, 0.07, 0.26, CORAL, { x: 1.7, y: H + 1.98, z: 1.45, n: 9 }).cil(0.07, 0.07, 1.2, ROBLE, { x: 1.7, y: H + 0.7, z: 1.45, n: 6 }); v.cil(0.2, 0.2, 0.46, '#fff3d0', { x: 1.7, y: H + 1.62, z: 1.45, n: 9 });
-  })); hal.push([x + 1.7, Y + 1.62, z + 1.45, 2.6]);
-  // La pasarela a la cubierta del barco, y el poste de la amarra de proa.
-  m.bloque(2.4, 0.1, 1, '#d8b083', { x: x + 2.9, y: Y + 0.16, z: z + 0.2, r: 0.03 }); m.cil(0.3, 0.24, 1.3, ROBLE, { x: -41.4, y: altura(-41.4, 44) + 0.4, z: 44, n: 8 }).cil(0.32, 0.32, 0.14, LATON, { x: -41.4, y: altura(-41.4, 44) + 1.05, z: 44, n: 8 });
+  })); hal.push([x + 1.7, Y + 1.62, z + 1.45, 2.6], ...FANALES.map(([a, b]) => [BARCO.x + a * BARCO.s, BARCO.y + b * BARCO.s, BARCO.z + 0.3, 2.8]));
+  // El poste de la amarra de proa.
+  m.cil(0.3, 0.24, 1.3, ROBLE, { x: -41.4, y: altura(-41.4, 44) + 0.4, z: 44, n: 8 }).cil(0.32, 0.32, 0.14, LATON, { x: -41.4, y: altura(-41.4, 44) + 1.05, z: 44, n: 8 });
 }
 /** Lo que se mueve con el aire, en una sola malla: el barco y el bote amarrados, las velas puestas a secar, la manga de viento y los gallardetes. dato: qué hace, cuánto, a qué compás y cuánto se enciende de noche. */
 function aire() {
@@ -106,38 +116,49 @@ function aire() {
   const globoLargo = (m, R, L, tonos, y) => { const P = [[0, -1], [0.34, -0.95], [0.66, -0.78], [0.9, -0.46], [1, -0.05], [0.95, 0.38], [0.76, 0.72], [0.42, 0.93], [0, 1]], n = 12; for (let i = 0; i < n; i++) m.pon(new T.LatheGeometry(P.map(([a, b]) => new T.Vector2(a * R, b * L)), 1, (i / n) * 6.2832, 6.2832 / n).rotateZ(-Math.PI / 2), tonos[i % tonos.length], { y }); };
   // El barco del puerto.
   junto((m) => m.en({ x: BARCO.x, y: BARCO.y, z: BARCO.z, s: BARCO.s }, () => {
-    m.en({ rx: Math.PI }, () => casco(m, 4.6, 1.75, 2.1, CORAL, CORALO, 1, { cubierta: '#d8b083', banda: LONA }));
+    m.en({ rx: Math.PI }, () => casco(m, 4.6, 1.75, 2.1, CORAL, CORALO, 1, { cubierta: '#d8b083', banda: LONA, timon: false }));
     for (const s of [-1, 1]) for (let i = 0; i < 8; i++) { const t = -0.9 + i * 0.23; m.cil(0.05, 0.05, 0.62, LONA, { x: t * 4.6, y: 0.3, z: s * manga(t, 1.75) * 0.96, n: 5 }); } for (const s of [-1, 1]) m.tubo(Array.from({ length: 9 }, (_, i) => { const t = -0.92 + i * 0.232; return [t * 4.6, 0.6, s * manga(t, 1.75) * 0.96]; }), 0.05, SOGA, { n: 4, tramos: 14 });
     // La camareta de popa, el timón y el farol de proa.
     m.bloque(2.1, 1.15, 1.9, LONA, { x: -2.6, y: 0.58, r: 0.06 }).bloque(2.2, 0.2, 2, TURQ, { x: -2.6, y: 0.12, r: 0.04 }).cil(1.12, 1.12, 2.3, TURQ, { x: -2.6, y: 1.05, rz: Math.PI / 2, sx: 0.42, n: 12 }); for (const k of [-0.5, 0.5]) m.pon(new T.TorusGeometry(0.22, 0.06, 5, 12), LATON, { x: -2.6 + k, y: 0.66, z: 0.97 }).cil(0.2, 0.2, 0.05, '#ffe2a0', { x: -2.6 + k, y: 0.66, z: 0.96, rx: Math.PI / 2, n: 10 });
-    m.pon(new T.TorusGeometry(0.36, 0.05, 5, 14).rotateY(Math.PI / 2), ROBLE, { x: -1, y: 0.85 }).cil(0.08, 0.08, 0.8, ROBLE, { x: -1, y: 0.4, n: 6 }).cil(0.1, 0.05, 2, ROBLE, { x: 5.6, y: 0.36, rz: -1.3, n: 6 }).esfera(0.22, '#ffe2a0', { x: 4.4, y: 0.5, n: 8 });
+    m.pon(new T.TorusGeometry(0.36, 0.05, 5, 14).rotateY(Math.PI / 2), ROBLE, { x: -1, y: 0.85 }).cil(0.08, 0.08, 0.8, ROBLE, { x: -1, y: 0.4, n: 6 }).cil(0.1, 0.05, 2, ROBLE, { x: 5.6, y: 0.36, rz: -1.3, n: 6 });
     globoLargo(m, 2.55, 6.6, [TURQ, LONA, TURQ, LONA, TURQ, SOL], 5.7);
     for (const t of [-0.52, -0.05, 0.46]) m.pon(new T.TorusGeometry(2.58 * [0.88, 1, 0.92][Math.round((t + 0.52) * 2)], 0.06, 4, 20).rotateY(Math.PI / 2), SOGA, { x: t * 6.6, y: 5.7 });
     for (const [a, b] of [[-3.6, -3.4], [-1.2, -0.35], [1.2, -0.35], [3.4, 3.05]]) for (const s of [-1, 1]) m.tubo([[a, 0.5, s * 1.45], [b, 4.4, s * 2.1]], 0.05, SOGA, { n: 4, tramos: 1, tapas: false });
     for (const g of [0, 1, -1]) m.en({ x: -5.2, y: 5.7, rx: g * 1.9 }, () => m.placa(new T.Shape([[0.9, 1.1], [-0.3, 2.7], [-1.7, 2.7], [-1.4, 0.4], [-0.6, 0.3]].map(([a, b]) => new T.Vector2(a, b))), 0.12, CORAL, { z: -0.06, bisel: 0.02 }));
-  }), (x, y) => [1, 0.34, 0, y > BARCO.y + 2.9 * BARCO.s ? 0.75 : 0.25]);
+  }), (x, y) => { const X = (x - BARCO.x) / BARCO.s, Y = (y - BARCO.y) / BARCO.s; return [1.2, 0.34, 0, Y > 2.9 ? 0.5 : 0.1 + 0.8 * Math.max(...FANALES.map(([a, b]) => Math.exp(-((X - a) ** 2 + (Y - b) ** 2) / 1.6)))]; });
+  // Sus dos fanales, a proa y a popa. La luz se mece con él.
+  junto((m) => { for (const [a, b] of FANALES) m.en({ x: BARCO.x + a * BARCO.s, y: BARCO.y + b * BARCO.s, z: BARCO.z }, () => m.cil(0.2, 0.2, 0.42, '#ffe2a0', { n: 8 })); }, () => [1.2, 0.34, 0, 1.6]);
+  junto((m) => { for (const [a, b] of FANALES) m.en({ x: BARCO.x + a * BARCO.s, y: BARCO.y + b * BARCO.s, z: BARCO.z }, () => m.cil(0.27, 0.27, 0.09, LATON, { y: -0.24, n: 8 }).cil(0.3, 0.06, 0.24, LATON, { y: 0.32, n: 8 }).cil(0.06, 0.06, b, ROBLE, { y: -0.25 - b * 0.45, n: 5 })); }, () => [1.2, 0.34, 0, 0.5]);
+  // La pasarela: quieta en la torre y suelta sobre la cubierta, así que sube y baja con el barco.
+  { const a = [TORRE.x + 1.6, TORRE.y + 0.22], b = [BARCO.x - 3.6, BARCO.y + 0.16], L = b[0] - a[0], g = Math.atan2(b[1] - a[1], L); junto((m) => m.en({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: BARCO.z, rz: g }, () => { m.caja(L, 0.09, 0.95, '#d8b083'); for (let i = 0; i < 6; i++) m.caja(0.1, 0.06, 0.95, TABLAO, { x: (i / 5 - 0.5) * L * 0.86, y: 0.07 }); }), (x) => [1, 0.34 * Math.max(0, Math.min(1, (x - a[0]) / L)), 0, 0.2]); }
   // El bote, amarrado al palo de las casas de atrás.
   junto((m) => m.en({ x: BOTE.x, y: BOTE.y, z: BOTE.z, ry: 0.3 }, () => {
     m.en({ rx: Math.PI }, () => casco(m, 1.9, 0.85, 1, TURQ, TURQO, 1, { filas: 4, cubierta: '#d8b083', timon: false })); m.en({ y: 3.5 }, () => gajos(m, [[0.3, -1.75], [0.95, -1.1], [1.5, -0.1], [1.5, 0.7], [1.05, 1.4], [0.4, 1.72], [0, 1.76]], 12, [CORAL, LONA, SOL, LONA], 0)); m.pon(new T.TorusGeometry(0.32, 0.07, 5, 12).rotateX(Math.PI / 2), CORALO, { y: 1.74 });
     for (const [a, b] of [[-1.3, -0.5], [-1.3, 0.5], [1.2, -0.45], [1.2, 0.45]]) m.tubo([[a, 0.05, b], [a * 0.22, 1.76, b * 0.5]], 0.035, SOGA, { n: 4, tramos: 1, tapas: false });
   }), (x, y) => [1, 0.26, 2.1, y > BOTE.y + 1.6 ? 0.75 : 0]);
   // Sus amarras: sueltas en el palo y firmes en la borda.
-  const [px, pz, ph] = BOTE.palo, py = altura(px, pz) - 0.4 + ph * 0.94; for (const [a, b, cae, fase, q] of [[[px, py, pz], [BOTE.x - 1.5, BOTE.y, BOTE.z + 0.4], 0.35, 2.1, 0.26], [[TORRE.x - 1.5, TORRE.y + 4.6, TORRE.z - 1.3], [BARCO.x - 3.9, BARCO.y + 0.4, BARCO.z], 0.3, 0, 0.34], [[-41.4, altura(-41.4, 44) + 0.7, 44], [BARCO.x + 4.1, BARCO.y - 0.1, BARCO.z], 0.3, 0, 0.34]]) junto((m) => m.tubo(Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [mezcla(a[0], b[0], t), mezcla(a[1], b[1], t) - cae * 4 * t * (1 - t), mezcla(a[2], b[2], t)]; }), 0.06, SOGA, { n: 4, tramos: 12 }), (x) => [1, q * Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))), fase, 0]);
+  const [px, pz, ph] = BOTE.palo, py = altura(px, pz) - 0.4 + ph * 0.94; for (const [a, b, cae, fase, q] of [[[px, py, pz], [BOTE.x - 1.5, BOTE.y, BOTE.z + 0.4], 0.35, 2.1, 0.26], [[TORRE.x - 1.5, TORRE.y + 2.4, TORRE.z - 1.3], [BARCO.x - 3.9, BARCO.y + 0.4, BARCO.z], 0.3, 0, 0.34], [[-41.4, altura(-41.4, 44) + 0.7, 44], [BARCO.x + 4.1, BARCO.y - 0.1, BARCO.z], 0.3, 0, 0.34]]) junto((m) => m.tubo(Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [mezcla(a[0], b[0], t), mezcla(a[1], b[1], t) - cae * 4 * t * (1 - t), mezcla(a[2], b[2], t)]; }), 0.06, SOGA, { n: 4, tramos: 12 }), (x) => [1, q * Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))), fase, 0]);
   // Las velas puestas a secar, entre sus palos.
   for (const [a, b, h, c, fase] of TENDIDAS) junto((m) => { const n = 9, W = Math.hypot(b[0] - a[0], b[2] - a[2]), g = -Math.atan2(b[2] - a[2], b[0] - a[0]); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, y = mezcla(a[1], b[1], t) - 0.5 * 4 * t * (1 - t); m.pon(new T.PlaneGeometry(W / n + 0.01, h * (0.72 + 0.28 * t), 1, 4).translate(0, (-h * (0.72 + 0.28 * t)) / 2, 0), i % 2 ? LONA : c, { x: mezcla(a[0], b[0], t), y, z: mezcla(a[2], b[2], t), ry: g }); } m.tubo(Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [mezcla(a[0], b[0], t), mezcla(a[1], b[1], t) - 0.5 * 4 * t * (1 - t) + 0.04, mezcla(a[2], b[2], t)]; }), 0.05, SOGA, { n: 4, tramos: 10 }); }, (x, y) => [0, 0.05 * Math.max(0, a[1] - 0.4 - y), fase, 0.12]);
   // La manga de viento de la torre y los gallardetes de los palos.
-  junto((m) => m.en({ x: TORRE.x - 1.5, y: TORRE.y + 4.7, z: TORRE.z - 1.3 }, () => { for (let i = 0; i < 5; i++) { const r = (k) => mezcla(0.46, 0.2, k / 5); m.pon(new T.CylinderGeometry(r(i), r(i + 1), 0.48, 10, 1, true).rotateZ(Math.PI / 2), i % 2 ? LONA : CORAL, { x: 0.42 + i * 0.46, y: -0.05 * i * i }); } }), (x) => [0, 0.09 * Math.max(0, x - TORRE.x + 1.1), 0.4, 0.15]);
+  junto((m) => m.en({ x: MANGA[0], y: MANGA[1], z: MANGA[2] }, () => { for (let i = 0; i < 5; i++) { const r = (k) => mezcla(0.46, 0.2, k / 5); m.pon(new T.CylinderGeometry(r(i), r(i + 1), 0.48, 10, 1, true).rotateZ(Math.PI / 2), i % 2 ? LONA : CORAL, { x: 0.42 + i * 0.46, y: -0.05 * i * i }); } }), (x) => [0, 0.09 * Math.max(0, x - MANGA[0] - 0.4), 0.4, 0.15]);
   for (const [x, y, z, c, l] of GALLARDETES) junto((m) => m.pon(new T.PlaneGeometry(l, 0.62, 8, 1).translate(l / 2, 0, 0), c, { x: x + 0.14, y: y - 0.35, z }), (q) => [2, (q - x) / l, x, 0.2]);
   const p = new T.Mesh(mergeGeometries(partes), mate({ side: T.DoubleSide }, { cabezaV: 'attribute vec4 dato; varying float vLuz; uniform float uReloj;', cabeza: 'varying float vLuz;',
-    vertice: `vLuz = dato.w; if (dato.x < .5) transformed += normal*(sin(uReloj*1.5 + dato.z + position.x*.5 + position.y*.35)*.65 + sin(uReloj*2.6 + dato.z*2. + position.y*.8)*.35)*dato.y; else if (dato.x < 1.5) transformed.y += sin(uReloj*.62 + dato.z)*dato.y; else { transformed.y += (position.y - ${'0.'}) * 0. + sin(uReloj*2.4 - dato.y*5. + dato.z)*.22*dato.y; transformed.z += cos(uReloj*2.4 - dato.y*5. + dato.z)*.16*dato.y; }`,
+    vertice: `vLuz = dato.w*(dato.x > .5 && dato.x < 1.5 && dato.w > .49 && dato.w < .51 ? mix(.12, 1.7, clamp(.42 - .8*normal.y, 0., 1.)) : 1.); if (dato.x < .5) transformed += normal*(sin(uReloj*1.5 + dato.z + position.x*.5 + position.y*.35)*.65 + sin(uReloj*2.6 + dato.z*2. + position.y*.8)*.35)*dato.y; else if (dato.x < 1.5) transformed.y += sin(uReloj*.62 + dato.z)*dato.y + step(1.1, dato.x)*(position.x - ${BARCO.x.toFixed(1)})*.014*sin(uReloj*.47 + 1.); else { transformed.y += sin(uReloj*2.4 - dato.y*5. + dato.z)*.22*dato.y; transformed.z += cos(uReloj*2.4 - dato.y*5. + dato.z)*.16*dato.y; }`,
     brillo: 'outgoingLight += diffuseColor.rgb*vec3(1.1,.78,.5)*uNoche*vLuz;' })); p.receiveShadow = true; return p;
 }
-const TENDIDAS = [[[34.4, 13.3, 60.4], [38.4, 13.1, 61], 2.8, CORAL, 0], [[38.4, 13.1, 61], [42.2, 13.4, 61.4], 2.5, TURQ, 1.7]], GALLARDETES = [];
+const TENDIDAS = [[[34.4, 13.3, 60.4], [38.4, 13.1, 61], 2.8, CORAL, 0], [[38.4, 13.1, 61], [42.2, 13.4, 61.4], 2.5, TURQ, 1.7]], GALLARDETES = [], MANGA = [0, 0, 0];
 /** Los palos y lo demás que va quieto. */
 function puertoQuieto(m, v, hal) {
-  GALLARDETES.length = 0; const alza = (q, c, l = 2.6) => GALLARDETES.push([...q, c, l]);
-  alza(palo(m, -56.6, 60.6, 9.6, { verga: 4.4, tono: LONA }), CORAL); alza(palo(m, ...BOTE.palo, { verga: 0 }), SOL, 2.2); alza(palo(m, -26.2, 61.2, 8.6, { verga: 4, tono: '#f2a18d' }), TURQ);
+  GALLARDETES.length = 0; PORTALES.splice(0, Math.max(0, PORTALES.length - 10)); // si el pueblo se arma otra vez, solo las de esta vez
+  const alza = (q, c, l = 2.6) => GALLARDETES.push([...q, c, l]);
+  { const [x, y, z] = palo(m, ...BOTE.palo, { verga: 0 }); MANGA.splice(0, 3, x + 0.1, y - 0.5, z); } alza(palo(m, -26.2, 61.2, 8.6, { verga: 4, tono: '#f2a18d' }), TURQ);
   for (const [i, [a, b]] of TENDIDAS.entries()) for (const q of i ? [b] : [a, b]) { const y = altura(q[0], q[2]) - 0.4; m.cil(0.2, 0.12, q[1] - y + 0.5, [ROBLE, TABLA], { x: q[0], y: (q[1] + y + 0.5) / 2, z: q[2], n: 7 }).esfera(0.17, LATON, { x: q[0], y: q[1] + 0.55, z: q[2], n: 7 }); }
   torreDeAmarre(m, v, hal);
-  for (const [x, z] of [[-27.6, 112], [-33.6, 113.9], [-40.6, 114.9], [-47.2, 115.4]]) noray(m, x, z, 1.15);
+  // El borde de la cubierta: los norays, con un cabo que cuelga de uno a otro. Donde se echa el perro queda el paso abierto.
+  const N = [[-24, 109.9], [-27.8, 111.3], [-31.7, 112.7], [-36, 113.35], [-40.3, 113.9], [-44.7, 114.4], [-49.2, 114.65]]; for (const [x, z] of N) noray(m, x, z, 1.55);
+  for (let i = 1; i < N.length; i++) { if (i === 2) continue; const [a, b] = [N[i - 1], N[i]]; m.tubo(Array.from({ length: 11 }, (_, k) => { const t = k / 10; return [mezcla(a[0], b[0], t), PISO + 0.62 - 0.42 * 4 * t * (1 - t), mezcla(a[1], b[1], t) + 0.05]; }), 0.085, SOGA, { n: 6, tramos: 18 }); }
+  carga(m, -22.9, 107.9);
+  // La luz de cada puerta de atrás, debajo del alero.
+  for (const [x, y, z, ry] of PORTALES) { hal.push([x, y, z + 0.35, 3.4]); for (const s of [-1.6, 1.6]) hal.push([x + s * Math.cos(ry), y - 0.45, z + 0.3 - s * Math.sin(ry), 1.7]); }
 }
