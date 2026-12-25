@@ -586,7 +586,7 @@ Se construye con `m-puerto`, que es `m-cielo-a` más `montes/cielo-a-puerto.js`.
 
 | Lo de hoy | En el puerto |
 |---|---|
-| Techos de teja | Seis cascos de tablas, con proa, timón y su franja clara, y siete lonas a rayas. Dos casas vecinas nunca llevan lo mismo |
+| Techos de teja | Siete cascos de tablas, con proa, timón y su franja clara, y seis lonas a rayas. Dos casas vecinas nunca llevan lo mismo |
 | Ventanas y chimeneas | Ojos de buey de latón y mangas de aire |
 | Iglesia y kiosco | La cúpula es de gajos, como un globo; la nave, un casco. El kiosco lleva medio globo inflado encima |
 | Plaza de adoquín y faroles de hierro | Cubierta de tablas con norays; faroles de barco |
