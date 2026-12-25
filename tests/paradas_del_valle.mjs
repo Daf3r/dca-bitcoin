@@ -31,6 +31,17 @@ async function mostrar(p,datos) {
   },datos);
 }
 
+/** Al salir de la orilla, el foco regresa a quien la abrió. Falló una vez en GitHub (25 dic 2026) sin que se pudiera repetir: si vuelve a pasar, dice quién lo tenía. */
+async function vuelveElFoco(p,selector) {
+  await p.waitForFunction(s=>document.activeElement===document.querySelector(s),selector).catch(async e=>{
+    const estaba=await p.evaluate(s=>{
+      const b=document.querySelector(s);
+      return {foco:document.activeElement?.outerHTML.slice(0,140),abiertas:[...document.querySelectorAll('dialog[open]')].map(d=>d.id),boton:b?.outerHTML.slice(0,140),seVe:b?.checkVisibility({visibilityProperty:true}),orilla:document.documentElement.dataset.enOrilla,hoja:!document.getElementById('hoja').hidden};
+    },selector);
+    throw new Error(`El foco no volvió a ${selector}: ${JSON.stringify(estaba)}`,{cause:e});
+  });
+}
+
 async function revisar(p,selector='#d-ruta') {
   const errores=await p.locator(selector).evaluate(async e=>{
     const {violations}=await axe.run(e,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});
@@ -183,13 +194,13 @@ async function senal(p) {
   assert.match(await b.getAttribute('aria-label'),/Molino del río/);
   // (520) El letrero del prado dice adónde y cuánto falta, y no abre ningún menú: lleva a la orilla.
   if (await b.locator('b').isVisible()) assert.match(await b.innerText(),/^Molino\s+del río\s+faltan 94,393$/);
-  assert.match(await b.getAttribute('aria-label'),/3,150,000 sats\. Faltan 94,393 sats\. Ir a la orilla$/);
+  assert.match(await b.getAttribute('aria-label'),/faltan 94,393 sats para llegar a 3,150,000 sats\. Próxima parada: ir a la orilla$/);
   await b.click();
   await p.waitForSelector('#d-orilla[open]');
   assert.equal(await p.locator('#d-ruta').evaluate(d=>d.open),false);
   assert.match(await p.getAttribute('.or-letrero','aria-label'),/Molino del río, 3,150,000 sats/);
   await p.keyboard.press('Escape');
-  await p.waitForFunction(()=>document.activeElement.id==='m-parada');
+  await vuelveElFoco(p,'#m-parada');
 }
 
 async function sendero(p,lector) {
@@ -216,7 +227,7 @@ async function sendero(p,lector) {
   await p.waitForSelector('#d-orilla[open]');
   assert.match(await p.getAttribute('.or-letrero','aria-label'),/3,500,000 sats/);
   await p.keyboard.press('Escape');
-  await p.waitForFunction(()=>document.activeElement===document.querySelector('#t-paradas button:last-child'));
+  await vuelveElFoco(p,'#t-paradas button:last-child');
   // El ritmo y cómo se calcula, junto a la parada que se mide con él.
   await p.locator('#t-ritmo').press('Enter');
   await p.waitForFunction(()=>document.querySelector('#t-media').innerText);
@@ -254,7 +265,7 @@ async function sendero(p,lector) {
   await p.waitForSelector('#d-orilla[open]');
   assert.ok((await p.getAttribute('.or-letrero','aria-label')).includes(Number(m).toLocaleString('en-US')));
   await p.keyboard.press('Escape');
-  await p.waitForFunction(()=>document.activeElement.id==='m-parada');
+  await vuelveElFoco(p,'#m-parada');
   await metas(p);
   await revisar(p);
   // Quien cierra y pasa enseguida a otro botón se queda en él: el aviso de cierre llega después y no le quita el foco.

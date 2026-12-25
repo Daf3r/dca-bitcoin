@@ -37,7 +37,7 @@ const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
 const entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u)), { sin, cos, max, min, floor } = Math;
 
 /** @param {any} c las manos del motor (momentos.js): `pieza`, `lleva`, `brinda`… */
-export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, copas, mano, brinda, canta, pasa, barre, cosas, de, RUTA, LARGO, MESA, puertaDeLaIglesia, extra }) {
+export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas, mano, brinda, canta, pasa, barre, cosas, de, RUTA, LARGO, MESA, puertaDeLaIglesia, extra }) {
   const paraguas = (q, a, b, lado = 1) => lleva(q, 'paraguas', lado, M.paraguas(a, b), V.parasol);
   const adorna = (k) => pieza(`banderines ${k}`, () => banderines(COLOR[k], TIRAS, { picado: k === 'agosto', corazon: k === 'amor' }), 0, 0, 0);
   /** Por donde pasa un desfile, el globero se hace a un lado y saluda desde ahí. */
@@ -424,9 +424,9 @@ export function delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, cop
       if (quien !== 'osezna') estan.osezna = deja;
       return { luz: [-34.4, 3.4, 105, 9], estan, saca: () => [adorna('nino'), p] };
     },
-    padre: (_d, h = enHombros([-35.6, 103.2], [abrazados(1), abrazados(-1)], [1.55, 0.4])) => ({
+    padre: (_d, h = enRonda([-35.6, 103.2], [1.75, 0.55], () => [de.cartero, de.osezno])) => ({
       estan: {
-        cartero: [-35.6, 103.2, 0.16, h.lleva], osezno: [-34.05, 103.6, -0.2, h.monta], osezna: [-29.6, 104.6, -0.35, ofrece(0)], globero: [-27.4, 102.6, -0.55, aplaude(0)], abuela: [-39.4, 101.0, 0.3, brinda(0.5)], maestra: [-24.8, 103.8, -0.7, aplaude(1)], panadera: [-31.4, 101.0, -0.05, aplaude(2)],
+        cartero: [-35.6, 103.2, 0.16, h.grande], osezno: [-33.85, 103.75, -0.2, h.chico], osezna: [-29.6, 104.6, -0.35, ofrece(0)], globero: [-27.4, 102.6, -0.55, aplaude(0)], abuela: [-39.4, 101.0, 0.3, brinda(0.5)], maestra: [-24.8, 103.8, -0.7, aplaude(1)], panadera: [-31.4, 101.0, -0.05, aplaude(2)],
       },
       lleva: () => [lleva('osezna', 'tarjeta', 1, M.tarjeta(AZUL), V.caja), ...copas('abuela')],
     }),

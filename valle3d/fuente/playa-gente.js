@@ -84,11 +84,11 @@ function equipaje() {
 const PX = -77.2;
 function conLaOla(t, s) {
   const [u, n] = turno(t, PX), alto = SUBE - BAJA, e = moja(u), sitio = e + 1.25, z = orillaEn(PX) - sitio, v = abs(moja(min(u + 0.01, 1)) - moja(max(u - 0.01, 0))) / (0.02 * OLA);
-  const huye = paso(0, 0.075, u) * (1 - paso(0.36, 0.47, u)), giro = entre(u, 0, 0.03, 0.05, 0.08) + entre(u, 0.36, 0.4, 0.43, 0.47), lleva = n * 2 * alto + (u < ROMPE ? e - BAJA : alto + SUBE - e);
+  const huye = paso(0, 0.13, u) * (1 - paso(0.36, 0.47, u)), giro = entre(u, 0, 0.04, 0.09, 0.13) + entre(u, 0.36, 0.4, 0.43, 0.47), lleva = n * 2 * alto + (u < ROMPE ? e - BAJA : alto + SUBE - e);
   s.obj.position.set(PX, arena(PX, z), z);
   s.obj.rotation.set(0, PI * huye, 0);
   const espia = entre(u, 0.66, 0.78, 0.94, 0.99);
-  return { propio: true, anda: max(paso(0.05, 0.7, v), 0.4 * giro), zanco: lleva / 1.15 + 0.5 * huye, saluda: entre(u, 0.02, 0.09, 0.3, 0.42), brazo: 0, mece: 0.5 * sin(t * 9) * huye, baja: 0.45 * espia, manos: espia > 0.01 ? [{ capas: [[V.junta, espia]] }, { capas: [[V.junta, espia]] }] : undefined };
+  return { propio: true, anda: max(paso(0.05, 0.7, v), 0.4 * giro), zanco: lleva / 1.15 + 0.5 * huye, saluda: entre(u, 0.05, 0.17, 0.3, 0.42), brazo: 0, mece: 0.5 * sin(t * 9) * huye, baja: 0.45 * espia, manos: espia > 0.01 ? [{ capas: [[V.junta, espia]] }, { capas: [[V.junta, espia]] }] : undefined };
 }
 /** Le da palmaditas a las dos torres, una mano y luego la otra; de cuando en cuando se echa atrás a mirar cómo va. */
 function albanila(t) {
@@ -104,11 +104,13 @@ function conCoco(t) {
 const PASE = 2.7, SUELTA = 0.6, CACHA = 2.05;
 /** Si la pelota está en juego (1) o descansa en la arena (0): mientras no han llegado los dos, y desde que toca irse. */
 let juega = 0;
-const pelotea = (cual) => (t) => {
+const pelotea = (cual) => { let salta = false; return (t) => {
   const u = ciclo(t, PASE), mia = floor(t / PASE) % 2 === cual, toma = mia ? entre(u, 0.2, 0.55, 0.62, 0.8) : 0, sigue = mia ? entre(u, SUELTA - 0.06, SUELTA + 0.16, 1.05, 1.6) : 0, espera = mia ? 0 : entre(u, 0.8, 1.35, 1.75, CACHA), tiene = mia ? 1 - paso(1.1, 1.9, u) : paso(0.7, 1.3, u);
-  const j = juega, m = { capas: [[V.junta, 1], [V.caja, tiene * j], [V.abre, 0.5 * espera * j], [V.brindis, 0.5 * sigue * j]] };
-  return { propio: true, manos: [m, m], baja: 0.25 * toma * j, cielo: 0.3 * max(sigue, espera) * j, brinca: j === 1 && !mia && u > 1.25 && u < 1.75 ? (u - 1.25) / 0.5 : 0, mece: 0.25 * sin(t * 2.3) };
-};
+  const j = juega;
+  if (u < 1.25 || mia) salta = j === 1; // el brinco que empezó, se acaba
+  const m = { capas: [[V.junta, 1], [V.caja, tiene * j], [V.abre, 0.5 * espera * j], [V.brindis, 0.5 * sigue * j]] };
+  return { propio: true, manos: [m, m], baja: 0.25 * toma * j, cielo: 0.3 * max(sigue, espera) * j, brinca: salta && !mia && u > 1.25 && u < 1.75 ? (u - 1.25) / 0.5 : 0, mece: 0.25 * sin(t * 2.3) };
+}; };
 /** Dónde va la pelota. Los que juegan están en `a` y en `b` ([x, z, hacia dónde mira]). */
 function vaLaPelota(o, t, juegan, alto) {
   const u = ciclo(t, PASE), n = floor(t / PASE) % 2, en = juegan.map(([x, z, ry]) => [x + sin(ry) * alto * 0.35, arena(x, z) + alto * 0.36, z + cos(ry) * alto * 0.35]), [de, a] = n ? [en[1], en[0]] : en;
@@ -129,7 +131,7 @@ export function gentePlaya(osos, pla) {
   function enHamaca(t, s, k) {
     const a = 0.11 * sin(t * 1.05) * k, o = s.obj;
     if (armado) armado.cama.rotation.x = a;
-    if (k <= 0) return { manos: [V.junta, V.junta], propio: true };
+    if (k <= 0) return { propio: true };
     A.set(cos(INC), sin(INC), 0); B.set(-sin(INC) * 0.86, cos(INC) * 0.86, 0.5).normalize(); C.crossVectors(A, B);
     EJES.makeBasis(C, A, B);
     Q.setFromRotationMatrix(EJES);
@@ -139,7 +141,8 @@ export function gentePlaya(osos, pla) {
     o.quaternion.copy(q0.slerp(Q, k));
     o.position.set(HAMACA.x + C.x, HY + C.y, HAMACA.z + C.z).lerp(p0, 1 - k);
     o.position.y += 0.9 * sin(PI * k);
-    return { manos: [V.junta, V.junta], duerme: paso(0.8, 1, k), baja: 0.5 * k + 0.1 * sin(t * 1.1), propio: true, aire: k };
+    const m = { capas: [[V.junta, paso(0, 0.6, k)]] };
+    return { manos: [m, m], duerme: paso(0.8, 1, k), baja: 0.5 * k + 0.1 * sin(t * 1.1), propio: true, aire: k };
   }
   const [a, b] = JUEGO, haciaB = atan2(b[0] - a[0], b[1] - a[1]), juegan = [[...a, haciaB], [...b, haciaB - PI]];
   const anden = (x, z) => [ANDEN.x + x * cos(ANDEN.ry) + z * sin(ANDEN.ry), ANDEN.z - x * sin(ANDEN.ry) + z * cos(ANDEN.ry)];
@@ -180,16 +183,20 @@ export function gentePlaya(osos, pla) {
   /** Lo que hace cada uno: llega andando, se queda en lo suyo y, cuando falta poco, se va. */
   const papel = (q, i) => {
     const r = RUTA[i], suyo = enSuSitio(q), n = QUIENES.length;
+    let vueltas = null; // lo suyo lleva su propia cuenta de pasos (la ola): al fundirla con el camino se le quitan las vueltas enteras, o las piernas darían molinetes
     return (t, s) => {
       const h = suyo(t, s), u = t - nace - i * CADA, sale = (n - 1 - i) * CADA + 1.4, w = r.dura - (ultimo + 8 - falta - sale), va = min(u, falta < ultimo + 8 ? w : 1e9);
-      if (q === 'abuela') Object.assign(h, enHamaca(t, s, paso(r.dura + 0.5, r.dura + 2, min(u, falta < ultimo + 8 ? w + 1.9 : 1e9))));
+      if (q === 'abuela') Object.assign(h, enHamaca(t, s, paso(r.dura + 0.5, r.dura + 2.4, min(u, falta < ultimo + 8 ? w + 0.5 : 1e9))));
       const seVa = falta < ultimo + 8 && w < u, k = paso(r.dura - 0.5, r.dura + 0.45, va + (seVa ? 0.45 : 0));
       if (va <= 0) s.obj.visible = false;
-      if (k >= 1) return h;
+      if (k >= 1) { vueltas = null; return h; }
       const [x, z, rumbo, d, brio] = r.en(va), o = s.obj, ry = seVa ? rumbo + PI : rumbo, m = paso(r.dura - 1.3, r.dura, va), y = arena(x, z);
       o.rotation.set(0, gira(ry, o.rotation.y, k), 0);
       o.position.set(mezcla(x, o.position.x, m), mezcla(y, o.position.y, m), mezcla(z, o.position.z, m));
-      return funde({ anda: max(brio, 0.4 * sin(PI * k)), zanco: (seVa ? -d : d) / (2 * (s.alto / 3.55) * 1.16) + 0.5 * k, propio: true }, h, k);
+      let zanco = (seVa ? -d : d) / (2 * (s.alto / 3.55) * 1.16) + 0.5 * k;
+      if (k <= 0) vueltas = null;
+      else if (h.zanco !== undefined) zanco = mezcla(zanco, h.zanco - (vueltas ??= Math.round(h.zanco - zanco)), k);
+      return Object.assign(funde({ anda: max(brio, 0.4 * sin(PI * k)), propio: true }, h, k), { zanco });
     };
   };
   return {

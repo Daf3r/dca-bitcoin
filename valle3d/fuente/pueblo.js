@@ -3,12 +3,13 @@
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, halos, prisma, roca, ventana } from './camino.js';
-import { escuela } from './escuela.js';
+import { escuela, PISO_E } from './escuela.js';
 import { EPOCA } from './epoca.js';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { UA } from './agua.js';
 import { altura } from './terreno.js';
 import { Modelo, mezcla, mezclaColor, paso, ruido, semilla } from './util.js';
+import { bordilloDeCalle, losaDePlaza, orillaDePlaza } from './calle-del-prado.js';
 
 export const PISO = 0.4; // altura de la plaza
 /** Dónde quedaron el alero de cada casa ([punta, punta]) y su puerta ([x, y, z, giro]), para adornarlos. */
@@ -133,7 +134,7 @@ function casa(m, v, o) {
     PUERTAS.push([...punto(puertaEn, 1.42, d / 2 + 0.2), ry]);
     const de = m.partes.length;
     puerta(m, puertaEn, d / 2, 0.95, 1.85, pc, { enArco: arcoP });
-    if (vive) VIVEN[vive] = { partes: [0, 1, 2, 3, 4].map((i) => [de + i, 0]), en: punto(puertaEn, 1.1, d / 2 + 0.1) };
+    if (vive) VIVEN[vive] = { partes: [0, 1, 2, 3, 4, 5].map((i) => [de + i, 0]), en: punto(puertaEn, 1.1, d / 2 + 0.1) };
     for (const s of vidrios) {
       const vx = puertaEn * 0.2 + s * (w / 2 - 1.05);
       ventana(m, v, vx, 1.58, d / 2 + 0.01, 0.92, 0.95, MARCO);
@@ -387,7 +388,7 @@ export function follaje(m, x, y, z, r, colores, semi = 0, chica = false) {
   m.pon(copas[semi], colores, { x, y, z, s: r, ry: semi * 1.3 });
 }
 
-function farol(m, v, x, z, hal) {
+export function farol(m, v, x, z, hal) {
   const y = PISO, H = '#22323f';
   m.torno([[0.34, 0], [0.34, 0.16], [0.2, 0.3], [0.15, 0.7], [0.085, 0.85], [0.075, 3.55], [0.16, 3.65], [0.16, 3.75], [0, 3.75]], H, { x, y, z, n: 12 }).cil(0.05, 0.05, 0.85, H, { x, y: y + 3.25, z, rz: Math.PI / 2, n: 6 });
   m.cil(0.2, 0.32, 0.08, H, { x, y: y + 3.78, z, n: 6 }).cil(0.44, 0.1, 0.34, H, { x, y: y + 4.66, z, n: 6 }).esfera(0.09, '#ffce5a', { x, y: y + 4.9, z, n: 8 });
@@ -439,11 +440,8 @@ function plaza(m) {
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 8;
-  const curva = new T.CatmullRomCurve3(PLAZA.slice(2, -1).map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal').getPoints(60);
-  const s = new T.Shape([new T.Vector2(-90, -94), ...curva.map((p) => new T.Vector2(p.x, -p.z)), new T.Vector2(-90, -116)]);
-  const g = new T.ShapeGeometry(s).rotateX(-Math.PI / 2).translate(0, PISO, 0), u = g.attributes.uv, p = g.attributes.position;
-  for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) / 6.4, -p.getZ(i) / 5.6);
-  const malla = new T.Mesh(g, mate({ vertexColors: false, map: t }, { cabeza: RUIDO, color: 'float mp = ruido(vMundo.xz*.35) + .5*ruido(vMundo.xz*1.1); diffuseColor.rgb *= .90 + .14*mp;' }));
+  const curva = orillaDePlaza();
+  const malla = new T.Mesh(losaDePlaza(), mate({ vertexColors: false, map: t }, { cabeza: RUIDO, color: 'float mp = ruido(vMundo.xz*.35) + .5*ruido(vMundo.xz*1.1); diffuseColor.rgb *= .90 + .14*mp;' }));
   malla.receiveShadow = true;
   // El bordillo, piedra a piedra.
   const b = new T.CatmullRomCurve3(curva.map((q) => q.clone())), n = Math.round(b.getLength() / 0.95), q = b.getSpacedPoints(n);
@@ -452,6 +450,7 @@ function plaza(m) {
     if (a.z < 96 && a.x < -21) continue;
     m.bloque(a.distanceTo(e) + 0.02, 0.5, 0.5, az() < 0.5 ? '#cdbb98' : '#b9a684', { x: (a.x + e.x) / 2, y: PISO - 0.12 + az() * 0.05, z: (a.z + e.z) / 2, ry: Math.atan2(a.z - e.z, e.x - a.x), r: 0.1 });
   }
+  bordilloDeCalle(m);
   return malla;
 }
 
@@ -487,7 +486,7 @@ export function pueblo() {
   casa(m, v, { vive: 'panaderia', x: -32.9, y: PISO, z: 91.6, w: 6.0, d: 4.9, h: 2.9, alto: 2.1, color: '#4f9fd6', zoc: '#2f6cab', semi: 2, postigos: '#fff4de', pc: '#8a5230', chimenea: 1.5, flores: false, extra: ({ w, d, h: H }) => {
     letrero(m, H + 1.35, d / 2 - 0.35, pan, '#c13f2c', '#f0b94e', true);
     for (const s of [-1, 1]) for (const k of [-0.22, 0.22]) m.esfera(0.2, '#e7a653', { x: s * (w / 2 - 1.05) + k, y: 1.3, z: d / 2 + 0.12, sx: 1.05, sy: 0.6, sz: 0.5, n: 10 });
-    m.en({ x: -w / 2 - 0.9, z: d / 2 + 0.6 }, () => { maceta(m, 0.2, 0, -0.2, 1, az); });
+    maceta(m, w / 2 - 0.35, 0, d / 2 + 0.55, 1, az); // (560) estaba en la boca del callejón, y quien salía por ahí la atravesaba
   } });
   casa(m, v, { vive: 'plaza', x: -25.8, y: PISO, z: 91.4, w: 5.3, d: 4.6, h: 2.75, color: '#f2bd4c', zoc: '#c97434', semi: 3, arcoP: true, pc: TEAL, extra: ({ d }) => {
     maceta(m, 2.45, 0, d / 2 + 0.55, 0.95, az);
@@ -536,7 +535,7 @@ export function pueblo() {
     for (const s of [-1, 1]) m.bloque(0.12, 0.62, 0.62, '#22323f', { x: s * 0.9, y: 0.31, z: -0.02, r: 0.03 }).bloque(0.1, 1.0, 0.1, '#22323f', { x: s * 0.9, y: 0.92, z: -0.42, rx: -0.16, r: 0.03 });
   });
   bici(m, -24.1, 97.0, 0.12);
-  escuela(m, v, hal, { tejado, maceta });
+  const deEscuela = escuela(m, v, hal, { tejado, maceta });
   // Macetas y matas a la orilla de la plaza.
   for (const [x, z, s] of [[-20.4, 108.8, 1.15], [-19.6, 94.9, 0.9], [-54.6, 99, 1], [-41.8, 94.6, 0.8]]) maceta(m, x, PISO, z, s, az);
   const suelo = plaza(m);
@@ -558,6 +557,10 @@ export function pueblo() {
   campana.castShadow = true;
   G.add(campana);
   G.userData.campana = campana;
+  G.userData.plaza = suelo; // la maqueta la corta en su borde (622)
+  // (561) Las hojas que se abren cuando los tres vuelven del teleférico: de qué vértice a cuál y su bisagra.
+  const c = Math.cos(-0.18), s = Math.sin(-0.18), LIBRERIA = [-19.2 - 2.12 * c + 2.35 * s, PISO, 90.8 + 2.12 * s + 2.35 * c];
+  G.userData.hojas = { malla: quieto, hojas: { casa: [{ partes: [VIVEN.libreria.partes[1][0], VIVEN.libreria.partes[5][1]], en: LIBRERIA }], escuela: deEscuela.map(([i, n, x, z]) => ({ partes: [van[i], van[i + n]], en: [x, PISO_E, z] })) } };
   G.userData.casas = { malla: quieto, puertas: VIVEN };
   return G;
 }

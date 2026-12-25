@@ -12,6 +12,7 @@ Idea 39 de las cien. Detrás del puente hay una playa de arena oscura, con palme
 | 5 y 6 de agosto | La fiesta es en la plaza |
 
 - Mandan la lluvia, las fiestas, las visitas y el cumpleaños de alguien: si a media tarde le toca otra cosa a la plaza, se vuelven antes (`dia-3d.js: finDePlaya`).
+- Si ese día toca pintar el mural de la escuela ([571](571-el-mural-de-la-escuela.md)), primero lo pintan y se van a las 12:00. Le tocó al martes Santo de 2026; hasta 2029 no se repite.
 - La regla está en `fechas-3d.js: diaDePlaya`, y la fecha sale de la Pascua de cada año.
 
 ## Quiénes van
@@ -38,5 +39,7 @@ Llamadas: 173 en la playa llena, 267 en la portada ese día y 275 en la portada 
 
 ## Se miró en imagen
 La llegada, la estancia y la vuelta en tira de cuadros; cada modelo por seis lados; el osezno y la ola durante una ola entera; la pelota durante dos pases; de día, de tarde y de noche; en 1920 × 1080, 1440 × 900 y el teléfono. Los caminos se midieron además con una cuenta: nadie pisa a nadie, ni la sombrilla, ni la hielera.
+
+El día entero se mide con `node valle3d/movimiento.mjs playa` ([546](546-moverse-parejo.md)). Encontró tres tirones que en las tiras no se veían: la abuela pasaba de acostada a caminando en un cuadro (ahora se baja, se pone de pie y se va), al osezno le daban vueltas las piernas al dejar la ola, y el brinco de la pelota se cortaba en el aire al llegar la hora de irse.
 
 Pruebas: `tests/cielo_y_estaciones.mjs` (los días), `tests/director_camara.mjs`, `tests/sonidos_valle.mjs` y `tests/lugares_nuevos.mjs`.

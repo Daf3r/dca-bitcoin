@@ -4,6 +4,7 @@ import Delaunator from 'delaunator';
 import * as T from 'three';
 import { LAGO, MONTE, PLAYA, RIO, RUTA, SALIDA } from './geometria.js';
 import { aLienzo, enPlano, F, HORIZONTE, OJO, parejo, puntosDe, rayo } from './encuadre.js';
+import { espalda as talla, tallado } from './talla.js';
 import { fbm, mezcla, paso, ruido, semilla, tabla, tope } from './util.js';
 
 const monte = puntosDe(MONTE).slice(0, -2);
@@ -56,6 +57,7 @@ function monteEn(x, z) {
   // Lomas redondas en el pie.
   const prado = paso(24, 14, h) * paso(-0.5, 4, h);
   h += prado * mezcla(0.35, 1, filo) * ((fbm(x * 0.062 + 4, z * 0.062, 2) - 0.5) * 7.4 + (ruido(x * 0.16, z * 0.16) - 0.5) * 1.3);
+  if (z < -7) h = Math.min(talla(dx, z, h), Math.max(h, techo(x, z) - 0.4)); // (621) nunca asoma por encima de la silueta
   return z > -40 ? -suave(-h, -techo(x, z), 0.7) : h;
 }
 
@@ -309,7 +311,7 @@ export function mallaTerreno() {
   let alli = 0; // la altura que ya calculó `paso1`
   const paso1 = (x, z) => {
     alli = NaN;
-    if (x < -112 || x > 132 || z > 134 || z < -30) return 6.5;
+    if (x < -112 || x > 132 || z > 134 || (z < -30 && !tallado(x - PICO.x, z))) return 6.5;
     const l = Math.abs(aLaguna(x, z));
     if (l < 2.4 || (arroyoCerca(x, z)?.d ?? 9) < 3.4) return 0.9;
     const h = (alli = altura(x, z));

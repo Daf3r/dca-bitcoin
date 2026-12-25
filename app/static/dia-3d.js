@@ -4,6 +4,7 @@ import { circoDelDia, huertoDelDia, obraDelDia, semanaDelCirco, visitaDelDia } f
 import { diaDePintar, mural, seMide, sePinta } from './escuela-3d.js';
 import { acampada, frente, invierno, laLuz, luces, momentoEn, tardeLibre, tiempoDelValle } from './fechas-3d.js';
 import { dondeEstaElGato } from './gato.js';
+import { globoDelDia } from './globo.js';
 import { cuentoDe, TITULOS } from './noches-de-cuento.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
@@ -34,6 +35,30 @@ export function otroDia(f, h) {
     fauna: '', invierno: () => hoy, acampa: '',
   };
 }
+/**
+ * (561) Quién va en la cabina amarilla, o false si el teleférico descansa. En 3D anda de 6:00 a 22:00: es lento, queda lejos de la plaza y de
+ * noche se ve el pueblo encendido desde arriba. Descansa con aguacero y mientras pasan los azacuanes, que cruzan detrás del cable.
+ * @param {number} h @param {string} mueve @param {string} tiempo
+ */
+function cabinaDelDia(h, mueve, tiempo) {
+  if (h < 6 || h >= 22 || mueve === 'azacuanes' || tiempo === 'aguacero') return false;
+  return h < 17 ? 'tallador' : 'astronomo';
+}
+/** (561) A qué segundos del día para y arranca el teleférico, y si lo para el aguacero: con eso los tres oseznos se bajan y se van a pie, y por la mañana
+ * vuelven (valle3d/fuente/ultimo-viaje.js). Se mira cada cuarto de hora, que es como cambian el tiempo y los azacuanes. @type {[string, any[]]} */
+let suDia = ['', []];
+function cambiosDeCabina(f, C) {
+  const clave = `${f} ${C.climaElegido(f)}`;
+  if (suDia[0] === clave) return suDia[1];
+  const l = [];
+  for (let q = 1, antes = false; q < 96; q++) {
+    const h = q / 4, si = Boolean(cabinaDelDia(h, C.mueve(f, h), C.tiempo(f, h).estado));
+    if (si !== antes) l.push({ s: q * 900, ...(si ? { sale: true } : {}), ...((si ? C.tiempo(f, h - 0.25) : C.tiempo(f, h)).estado === 'aguacero' ? { moja: !si } : {}) });
+    antes = si;
+  }
+  suDia = [clave, l];
+  return l;
+}
 /** (554) A qué hora se vuelven de la playa los que hoy fueron: a las cinco, o antes si a la plaza le toca otra cosa. */
 const finDePlaya = (f, h, cumple, carta) => {
   let x = Math.floor(h * 4) / 4 + 0.25;
@@ -42,13 +67,13 @@ const finDePlaya = (f, h, cumple, carta) => {
 };
 /** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
 function arma(f, h, marcas, cumple = false, carta = 0) {
-  const { festivo, turno, mueve, mueve2, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
+  const { festivo, turno, mueve, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
   const md = f.slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
   // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
   const fiestas = md >= '12-25' || md <= '01-06', momento = momentoEn(C, f, h, { turno, cumple, tiempo, carta });
   return {
     hoy: f, hora: h, vinieron: C.visitaDelDia, // la escuela: la talla de los oseznos, sus rayitas y el mural (escuela-3d.js)
-    animal: C.animalDelPueblo(f, h), gato: dondeEstaElGato(f), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
+    animal: C.animalDelPueblo(f, h), gato: dondeEstaElGato(f), teleferico: cabinaDelDia(h, mueve, tiempo), cabinas: cambiosDeCabina(f, C), globo: globoDelDia(f),
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
     turno: momento, trasCuento: momento === 'apagon' && momentoEn(C, f, 20.4) === 'cuentos', animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4), cuento: cuentoDe(f), playaHasta: momento === 'playa' ? finDePlaya(f, h, cumple, carta) : 0,
@@ -109,7 +134,7 @@ export function conPizarra(dia, llega, items) {
   return dia;
 }
 /** El cartel de la plaza: el momento que se ve; si hay pizarra, lo que dice, y en las noches de cuento, cuál toca (584). @param {{ momento: string, renglones?: string[] }} valle @returns {[string, string]} */
-export const cartelDePlaza = ({ momento, renglones }) => (momento === 'pizarra' && renglones ? [MOMENTOS.pizarra[0], `${renglones.join('. ')}.`]
+export const cartelDePlaza = ({ momento, renglones, asoma }) => (asoma ? [(MOMENTOS[momento] ?? MOMENTOS[''])[0], `${asoma} anda de visita: vive en la calle nueva.`] : momento === 'pizarra' && renglones ? [MOMENTOS.pizarra[0], `${renglones.join('. ')}.`]
   : momento === 'cuentos' ? [MOMENTOS.cuentos[0], `Hoy toca «${TITULOS[cuentoDe(window.libroCielo.dia())]}». Alguien con un sombrerote lo oye desde la ceiba.`] : MOMENTOS[momento] ?? MOMENTOS['']);
 
 const NUMERO = ['', 'un dibujo', 'dos dibujos', 'tres dibujos', 'cuatro dibujos', 'cinco dibujos', 'seis dibujos', 'siete dibujos', 'ocho dibujos', 'nueve dibujos', 'diez dibujos', 'once dibujos', 'doce dibujos'];
@@ -193,7 +218,7 @@ export const MOMENTOS = {
   difuntos: ['Flores para los que no están', 'Papel de colores, flores frescas y mucha calma.'],
   velitas: ['Las velitas', 'Una luz por cada recuerdo.'],
   mangos: ['Temporada de mangos', 'El canasto ya está lleno y siguen cayendo.'],
-  padre: ['Día del padre', 'Un abrazo bien apretado para el cartero y, después, una vuelta en hombros.'],
+  padre: ['Día del padre', 'Un abrazo bien apretado para el cartero y, después, una ronda tomados de las manos.'],
   paletero: ['Llegó el paletero', 'Suena la campanita y todos escogen sabor.'],
   cine: ['Cine en la plaza', 'Una sábana entre dos varas y una película de sombras.'],
   telescopio: ['Noche de telescopio', 'Sin luna se ven más estrellas. Se mira por turnos.'],

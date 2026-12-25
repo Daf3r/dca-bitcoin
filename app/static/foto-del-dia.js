@@ -2,6 +2,7 @@
 // guarda ninguna: la fecha dice a qué hora la tomó, y el valle en 3D la vuelve a sacar, igual en todos los aparatos. El módulo se pide al abrir.
 import { avisar } from './avisar.js';
 import { MOMENTOS, otroDia } from './dia-3d.js';
+import { puebloDe } from './el-pueblo.js';
 import { R } from './estado.js';
 import { altitud, diaDeFecha, diaPelicula, escalaMontana, fechaLarga, hoyISO, peliculaAscenso, sumarDias } from './lib.js';
 import { conAmbiente } from './movimiento.js';
@@ -32,7 +33,7 @@ let P = null, valle = null, cual = '', ultima = '', arriba = 0, corriendo = 0, p
 function toma(f) {
   const { h, m, t } = fotoDe(f, valle.momentoDe), alto = altitud(diaPelicula(P, diaDeFecha(P, f)).sats, escalaMontana(R.sats, 3)), papel = papeles[1 - arriba], an = Math.round(Math.min(1500, Math.max(720, de('.fd-papel').clientWidth * Math.min(2, devicePixelRatio || 1))));
   if (papel.width !== an) { papel.width = an; papel.height = Math.round((an * 2) / 3); }
-  puesta = { dia: otroDia(f, h), alto, h, t };
+  puesta = { dia: { ...otroDia(f, h), pueblo: puebloDe(f) }, alto, h, t };
   valle.fotoDelDia(papel.getContext('2d', { alpha: false }), puesta);
   papeles[arriba].removeAttribute('data-ver');
   papel.setAttribute('data-ver', '');

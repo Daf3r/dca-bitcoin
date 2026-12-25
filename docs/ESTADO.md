@@ -14,7 +14,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   El tablón de Doomsday se quitó de la plaza (tapaba al cartero); las estampas siguen en Historia. [501]
 - **El cielo y las estaciones** (lote 9, campamentos 530 a 535, PR 251, en `main`): el suelo reverdece en mayo y se dora de noviembre a abril; la luna llena de plata, con serenata;
   las Gemínidas desde el prado; la noche que se va la luz; el Sábado de Gloria y la canícula en la laguna, y las tarjetas con lo de cada época en el borde. Ideas 10, 11, 12, 13, 40 y 100.
-- **La orilla** (lote 8, campamentos 516 a 522, rama `claude/lote-8-la-orilla`): las paradas son un paseo al otro lado del lago, con seis lugares y los hitos de 4M y 4.5M. Al guardar una compra
+- **La orilla** (lote 8, campamentos 516 a 522, PR 254, en `main`): las paradas son un paseo al otro lado del lago, con seis lugares y los hitos de 4M y 4.5M. Al guardar una compra
   se ve caminar a «Tú» allá, y ahí se acampa la noche en que se llega. El mapa de metas se repartió: el ritmo en Resumen, la simulación en Gráficos, las postales en Historia y las cumbres en «Tus metas».
 - **Tu casa y la familia** (lote 12, campamentos 570 a 575, PR 253, en `main`): la escuela, donde los oseznos se miden y pintan un mural cada mes; la pizarra del domingo;
   cada quien sella su carta y el día que se abre la desentierran bajo la ceiba; cada persona escoge su osito, su ropa y su casa; y se entra a la cabaña, con un recuerdo por meta. Ideas 22, 50, 51, 52, 53 y 75.
@@ -22,11 +22,21 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   del tren, el regateo del sábado y los barquitos de papel. Ideas 6, 34, 37, 38, 41 y 74. Y una regla nueva del dueño: todo lo que se mueve en 3D se mide y se mira en movimiento, y nadie queda encima de nadie. [546]
 - **Las fiestas que faltan** (lote 14, campamentos 580 a 585, PR 255, en `main`): los farolitos de Ahuachapán, el desfile del 15 con trajes típicos y banda de paz, el concurso
   de piscuchas, las flores y palmas de Panchimalco, las noches de cuento (26, y se leen en la app) y el cine, que proyecta el libro sin una cifra. Ideas 27, 28, 29, 30, 35 y 36.
-- **Jugar y compartir** (lote 16, campamentos 600 a 614, rama `claude/lote-16-jugar-y-compartir`): el gato que cada día amanece en otro sitio, la rockola de la plaza, un clip de diez segundos, la foto del día,
+- **Jugar y compartir** (lote 16, campamentos 600 a 614, PR 256, en `main`): el gato que cada día amanece en otro sitio, la rockola de la plaza, un clip de diez segundos, la foto del día,
   láminas que se mueven, veinticuatro stickers y un minuto de pesca. Ideas 42, 47, 23, 24, 25, 48 y 46. Y los animales, sueltos, como pidió el dueño: cruzan el valle, pasean y se vuelven al monte. [610]
-- **Lugares nuevos** (lote 10, campamentos 550 a 555, rama `claude/lote-10-lugares-nuevos`): en el lago hay una isla con su faro, que da un destello con cada bloque; detrás de la cascada, una cueva con un cristal por
+- **Gráficos y Resumen** (lote 15, campamentos 590 a 592, PR 257, en `main`): tres tarjetas nuevas en Gráficos. Los farolitos del lago (cada compra, por encima o por debajo de su precio
+  de ese día), el reloj del precio (las últimas 24 horas) y la luna del halving. Ideas 78, 79 y 80. La 83, la mesa del guía, la descartó el dueño el 24 dic 2026: el porqué, en [proxima-version.md](proxima-version.md).
+- **Lugares nuevos** (lote 10, campamentos 550 a 555, PR 258, en `main`): en el lago hay una isla con su faro, que da un destello con cada bloque; detrás de la cascada, una cueva con un cristal por
   campamento; tocando la cumbre uno se sienta con los tres y ve la montaña que sigue; y detrás del puente hay una playa a donde el pueblo se va en tren en Semana Santa y en agosto. Ideas 64, 82, 65, 70, 39 y 56.
   De la 56 está hecho lo que se ve; el viaje en tren y el valle nuevo quedan diseñados y esperan tres decisiones del dueño. [555]
+- **La maqueta que giras** (lote 17, campamentos 620 a 623, PR 259, en `main`): el valle entero sobre una mesa, desde «Recorrer el valle» y el Modo ambiental. La montaña tiene espalda, con su bosque,
+  y las casas, patio. Idea 43. Cabe en el tope de dibujo también en Nochebuena; falta probarla en el iPhone. [622, 623]
+- **La cámara y los paseos** (lote 11, campamentos 560 a 563, PR 260, en `main`): cada pestaña tiene arriba su lugar del valle y la cámara vuela de uno a otro; en Historia, cada quien sale entero o no sale.
+  Se puede seguir al gato a su altura, subir al teleférico tocando una cabina y dar la vuelta en globo las mañanas que sale. Y a las 22:00 los del teleférico hacen su último viaje: se bajan y
+  vuelven andando a casa, así que de noche las cabinas quedan vacías (lo pidió el dueño). Ideas 71, 68, 33 y 63.
+- **El pueblo crece** (lote 18, campamentos 630 a 637, PR 261, en `main`): la primera parte de la idea 56. Cada etapa de 1.25M a 10M trae un vecino con su casa o una obra; cada seis paradas, otra obra;
+  y un árbol cumple años con el libro. Lo ya cruzado llega de uno en uno, por semana. No se guarda nada, y las visitas ven el pueblo de siempre. La montaña y el valle nuevos quedan para los lotes que siguen. [630]
+  La gente empieza a llegar el 28 dic 2026 (`SALIDA`, en `app/static/pueblo-crece.js`), después del despliegue, para que el dueño vea la primera llegada. [635]
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -42,7 +52,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - **Las pruebas largas las corre GitHub.** Aquí, antes de subir: `verificar_todo.mjs rapidas`, los bloques y expediciones de lo que se tocó, y `barrido pestanas`, que el CI no corre. La interfaz
   completa, las expediciones, accesibilidad, el banco y Lighthouse se ven en el PR, que tarda unos 13 minutos; con el CI en rojo no se mezcla. Lo pidió el dueño el 24 dic 2026, para avanzar más rápido.
 - **Las sesiones se hablan antes de mezclar** si hay otra abierta en este repositorio, «para no hacer algo que arruine lo ya trabajado».
-- **Desplegar en el servidor** lo sigue haciendo el dueño: estar en `main` no cambia la app que usa la familia.
+- **Desplegar en el servidor** lo sigue haciendo el dueño: estar en `main` no cambia la app que usa la familia. Lo último que desplegó, la noche del 24 dic 2026, llega hasta el lote 15 (`6d83cdc5`).
 - **El orden de las pestañas**: cada una responde una pregunta, y lo principal va arriba y en grande. La propuesta que aprobó:
   [El orden nuevo de las pestañas](https://claude.ai/artifact/CX4k35mTyBws6HwFLosstq). Se puede quitar una tarjeta si se rehace mejor y no se pierde ningún dato.
 - **Los avisos llegan con el cartero solo donde hay 3D**; con el dibujo se abren como siempre. Y el compañero empieza en «Nadie»: lo elige cada quien. [511, 514]
@@ -55,6 +65,8 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - Probar en la tele de la sala que el valle va fluido (idea 19): ahora baja la calidad solo si le cuesta, y «Medir este aparato» dice en qué nivel quedó. [506]
 - Imprimir una hoja del calendario en la impresora de casa, y ver el portón en el iPhone. [507, 508]
 - Guardar una compra en el iPhone y ver si el viaje a la orilla va fluido y dura lo justo; y si al tocar el letrero por primera vez hay que esperar. [519, 521]
+- En el iPhone, abrir la maqueta («Recorrer el valle» → Maqueta), girarla con el dedo y acercarse con dos, y ver si va pareja. [622, 623]
+- En el iPhone, pasar de una pestaña a otra y ver si la cámara va pareja y no hace esperar; y subir al teleférico y al globo. [561, 562, 563]
 - Mandar un sticker y un clip desde el iPhone, y ver si WhatsApp los toma bien. [602, 605]
 - Lo que solo puede hacer el dueño: [pendientes.md](pendientes.md). De las cien ideas, lo que queda está en [proxima-version.md](proxima-version.md).
 
@@ -63,8 +75,8 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 
 | Lote | Qué es | Ideas | Ojo |
 |---|---|---|---|
-| 11 | La cámara y los paseos | 43 La maqueta que giras · 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
-| 15 | Gráficos y Resumen | 78 Los farolitos del lago · 79 El reloj del precio · 80 La luna del halving · 83 La mesa del guía | Antes de la 83, mirar si aún hace falta con el Resumen nuevo |
+| 18 | El pueblo crece | 56, su primer lote | Los pasos de 1.25M a 10M traen vecinos con su casa, las obras y el árbol de los años. No depende de la montaña nueva |
+| 19 | Animaciones y flujo | Lo pidió el dueño el 24 dic 2026: «mejores animaciones en todo y mejor flujo para todo como tal» | Lo que ya está en la app: cómo se mueven los osos y los animales, y el paso entre pantallas, ventanas y escenas. Es el único que toca el motor común (`gestos.js`, `vida.js`, `momentos.js`, `camina.js`) |
 
 **La orilla, región por región.** El lote 8 hizo el lago y sus cuentas; faltan cinco regiones. Son 36 lugares en
 seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí sí se nota una compra pequeña.
@@ -80,15 +92,15 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
 
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
-**con cuatro sesiones trabajando siempre** (lo pidió así ese día): en cuanto una entrega y solo espera su turno, se abre la siguiente. En marcha: 8, 10 y 11; el 9, el 12, el 13 y el 14 ya están en
-`main`, el 16 ya entregó y es el siguiente en entrar, y el 15 espera al 8. El 10 y el 15 partieron de la rama del 8: uno por su faro y el paseo del lago, el otro por lo que mudó a Gráficos. El 11 partió de la del 16, por el gato. **Entran en este orden: 16, 8, 15, 10 y 11.** Una sesión que solo espera su turno o un detalle del CI no cuenta entre las cuatro. Ya no queda ninguno por abrir. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
+**con cuatro sesiones trabajando siempre** (lo pidió así ese día). En marcha: 18 y 19; los demás ya están en `main`. El 18 partió de la rama del 10, por los lugares nuevos.
+**Entran en este orden: 18 y 19** (el 17 y el 11 entraron el 25 de diciembre). Aparte, una sesión hace solo el análisis y los bocetos de la 56, La montaña siguiente
+(rama `claude/bocetos-montana-siguiente`). El dueño los aprobó el 24 dic 2026 y pidió pensar mejor la montaña: el análisis está en su `LA-MONTANA.md`. **Decidido ese día**: se mejoran las cuatro nuevas y también la de hoy por dentro (silueta, cumbre y bandera, intactas); el camino por subir pasa de asfalto a piedra clara; las cuatro se hacen a mano, unos 9 lotes y medio hasta un bitcoin, y las montañas son siempre de 10 millones. Antes de construir ninguna quiere verlas dibujadas en la página. Los pinares ya los vio y los aprobó: «exacto eso es lo que buscamos para nuevas montanas creatividad y mejores cosas». Son la vara para las demás. Quien las dibuja tiene libertad: aventura, diseño propio y sin un tema obligado. Vio siete en contorno, y el volcán y la de hoy ya modelados: **aprobó todas**, con una condición: antes de llevar cada una a la app, el orquestador la critica a fondo y se pule. La de hoy, mejorada, entra primero, en su propio lote. **Ese lote no se abre todavía**: el dueño pidió seguir hoy en bocetos (pulido general y buenos caminos) y probablemente empezar mañana; lo dice él. Al irse a dormir (25 dic, de madrugada): seguir con las sesiones que hay y **no abrir ninguna nueva hasta que despierte y hable con el orquestador**. Con el pueblo lleno, la portada va en 317 de 320 dibujos: la montaña mejorada no puede costar más que la de ahora. Lo que falle en
+el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
 
 | Lote | Rama | Campamentos | Con quién roza |
 |---|---|---|---|
-| 8 | `claude/lote-8-la-orilla` | 516 a 529 | Con todos los del lago: es suya la otra orilla |
-| 10 | `claude/lote-10-lugares-nuevos` | 550 a 559 | 8: el faro (64 y 82) y la otra orilla (56) |
-| 11 | `claude/lote-11-camara-y-paseos` | 560 a 569 | 8 (el viaje de la cámara y el globo) y 16 (el gato) |
-| 15 | `claude/lote-15-graficos-y-resumen` | 590 a 599 | 8 (lo que muda a Gráficos y Resumen) y 9 (la luna) |
+| 18 | `claude/lote-18-el-pueblo-crece` | 630 a 639 | 11 (los paseos cruzan el pueblo) y 17 (las casas se ven por detrás), ya en `main` |
+| 19 | `claude/lote-19-animaciones-y-flujo` | 640 a 649 | 11 (el paso entre pestañas) y 18 (los vecinos nuevos usan el mismo motor) |
 
 - **Las demás sesiones no abren otra.** Cada lote parte de la rama del 7, o de `main` si el 7 ya entró, y no toca la rama de otro.
 - **Para chocar poco**: lo nuevo va en archivos propios y en los compartidos (`montar.js`, `paisaje-3d.js`, `terreno.js`, `agua.js`, `styles.css`, `index.html`, `app.js`) queda solo la línea que lo llama.
@@ -102,6 +114,9 @@ Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la 
 
 **Por afinar**:
 - La orilla sale sola en la tele; en el Modo ambiental todavía no. [519]
+- El 10 de mayo, hacia las 5:58, el gato pasa rozando los pies del tallador. [561]
+- En Historia, a quien va en una fila que da la vuelta a la plaza (el desfile, las palmas) la franja del teléfono lo ve cruzar el borde. [563]
+- Los tres del paseo brincan por el sendero de la orilla; al arrancar, una patita da un tironcito de un cuadro. [521]
 - Lote 13: al ir de una escena a otra, a veces una patita roza un instante a otro (de una a cuatro décimas de segundo), según la hora; por ejemplo camino de `cumple`, `clases`, `ensayo`, `arbol` y `desfile`. Dos cabezas se rozan una o dos décimas en `posada` (maestra y globero) y al volver de `cumple` (cartero y panadera). [546]
 
 **Al cerrar un lote**, en este orden:

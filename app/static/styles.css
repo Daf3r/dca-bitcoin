@@ -2319,9 +2319,16 @@ html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transf
 #m-parada small { font:680 .9375rem/1.1 var(--sans); font-variant-numeric:tabular-nums; color:#ffe2ab; white-space:nowrap; }
 #m-parada .pz { --pz:auto; width:auto; height:100%; }
 #m-parada[data-corto] span { display:none; }
+/* En vertical, con el valle en 3D: las letras al pie del poste, sobre el zacate. Si el nombre no cabe junto a «Anotar», sobresale por la izquierda. */
+#m-parada[data-al-pie] { align-items:flex-end; justify-content:flex-end; min-height:48px; text-align:center; }
+#m-parada[data-al-pie] span { flex:none; gap:1px; width:max-content; max-width:none; pointer-events:none; }
+#m-parada[data-al-pie] b { font-size:min(.9375rem, 17px); line-height:1.05; }
+#m-parada[data-al-pie] small { font-size:min(.8125rem, 15px); line-height:1.05; }
+html[data-tresd] #m-parada[data-al-pie] .pz { position:absolute; }
+@media(min-width:700px) { #m-parada[data-al-pie] b { font-size:1.125rem; } #m-parada[data-al-pie] small { font-size:.9375rem; } }
 #m-parada:focus-visible { outline:3px solid #fff1c5; outline-offset:2px; box-shadow:0 0 0 6px #102932; }
 @media(hover:hover) { #m-parada:hover b { text-decoration:underline 2px #ffb95d; text-underline-offset:4px; } }
-@media(min-width:1100px) { #m-parada span { max-width:9rem; } #m-parada b { font-size:1.25rem; } #m-parada small { font-size:1.0625rem; } }
+@media(min-width:1345px) { #m-parada span { max-width:9rem; } #m-parada b { font-size:1.25rem; } #m-parada small { font-size:1.0625rem; } }
 html[data-tv] #m-parada { display:none; }
 .m-banderas { position: absolute; inset: 0; pointer-events: none; }
 .m-bandera { position: absolute; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: inherit; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
@@ -15013,7 +15020,7 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 #d-recorrido::backdrop { background: none; backdrop-filter: none; }
 #d-recorrido .valle-3d { opacity: 1; transition: none; }
 #d-recorrido .v3-dice { position: absolute; left: 0; top: 0; pointer-events: none; }
-#d-recorrido .cierre-libro, .rv-cartel > div, .rv-barra {
+#d-recorrido .cierre-libro, .rv-cartel > div, .rv-barra, .rv-mesa {
   background: linear-gradient(180deg, #17525bf2, #0a3640f2 46%, #082c36f2);
   box-shadow: inset 0 1px 0 #d8fff852, inset 0 0 0 1px #8fe6d62e, 0 2px 5px #0010187a, 0 18px 38px -14px #000f18c2;
 }
@@ -15024,6 +15031,7 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 .rv-cartel .enlace { min-height: var(--toque); margin: 4px 0 -12px; padding: 0; color: #ffd58c; }
 /* (601) La rockola en el cartel: sus canciones, y el pie con lo que se puede hacer. */
 :is(.rv-pie, .rv-puertas) { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.rv-tira .rv-breve { display: none; }
 .rv-canciones { display: grid; gap: 6px; margin: 12px 0 0; }
 .rv-canciones button {
   display: grid; gap: 1px; min-height: var(--toque); padding: 8px 14px; border: 0; border-radius: 16px; background: #ffffff14; color: #f4fffb; text-align: left;
@@ -15045,29 +15053,47 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 #d-recorrido :is(.rv-toda, .rv-sonido)[aria-pressed="true"] { color: #ffd58c; }
 .rv-sonido[aria-pressed="true"] .rv-no, .rv-sonido[aria-pressed="false"] .rv-si { display: none; }
 @media (max-width: 480px), (max-width: 680px) and (min-height: 521px) { .rv-mandos { flex-direction: column-reverse; } .rv-cartel { width: min(23rem, calc(100vw - 100px)); } }
+/* Once lugares: columnas iguales mientras quepan; si no, cada una mide al menos su nombre con su aire, y las cortas ceden sitio. Con otra letra, desliza. */
 .rv-barra {
-  position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px;
-  width: min(50rem, calc(100vw - 20px)); padding: 7px; border-radius: 30px;
+  position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 2px;
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  width: min(55rem, calc(100vw - 20px)); padding: 7px; border-radius: 30px;
 }
-.rv-barra button { display: grid; justify-items: center; align-content: center; gap: 5px; min-width: 0; min-height: 62px; padding: 6px 2px; border: 0; border-radius: 23px; background: none; color: #d9efea; font: 640 .9375rem/1 var(--sans); letter-spacing: -.012em; cursor: pointer; }
+.rv-barra button { display: grid; justify-items: center; align-content: center; gap: 5px; min-width: 0; min-height: 62px; padding: 6px 5px; border: 0; border-radius: 23px; background: none; color: #d9efea; font: 640 .9375rem/1 var(--sans); letter-spacing: -.012em; cursor: pointer; }
 .rv-barra svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .rv-barra button[aria-pressed="true"] {
   color: #fff3d6; font-weight: 720; background: radial-gradient(74% 96% at 50% 0, #ffcf7a70, #ffb9531c 62%, transparent), #ffffff0f; box-shadow: inset 0 1.5px 0 #ffe3a6c9, inset 0 0 0 1px #ffd48a42;
 }
 #d-recorrido button:focus-visible { outline: 3px solid #ffd58c; outline-offset: 2px; }
 @media (hover: hover) { .rv-barra button[aria-pressed="false"]:hover { background: #ffffff14; color: #fff; } }
-@media (max-width: 900px) { .rv-barra button { font-size: .8125rem; } } /* diez lugares */
+@media (max-width: 900px) { .rv-barra button { font-size: .8125rem; } }
+@media (min-width: 681px) and (max-width: 900px) { .rv-barra button { font-size: min(.8125rem, 1.85vw); } }
+.rv-barra::-webkit-scrollbar { display: none; }
 /* En el teléfono, cada uno con su dibujo, y el nombre solo en el elegido, que se abre para que quepa con cualquier letra. (552) Como ya no caben todos con
    una zona de toque cómoda, la barra se desliza con el dedo y el elegido se trae solo a la vista. */
-@media (max-width: 680px), (max-height: 520px) and (max-width: 900px) {
-  .rv-barra { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-  .rv-barra::-webkit-scrollbar { display: none; }
+@media (max-width: 680px), (max-height: 520px) and (max-width: 1000px) {
+  .rv-barra { display: flex; }
   .rv-barra button { flex: 1 0 var(--toque); }
   .rv-barra button[aria-pressed="true"] { flex: 1.9 0 auto; padding-inline: 12px; }
   .rv-barra button[aria-pressed="false"] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 480px) { .rv-barra button { flex-basis: max(var(--toque), 15.6%); font-size: .8125rem; min-height: 56px; } /* el último que se ve queda a medias: así se nota que hay más */ .rv-cartel > div { padding: 13px 16px 14px; border-radius: 20px; } .rv-cartel h2 { font-size: 1.1875rem; } .rv-cartel p { font-size: .9375rem; } }
 @media (max-height: 520px) { .rv-barra button { grid-auto-flow: column; place-content: center; align-items: center; gap: 5px; min-height: var(--toque); font-size: .8125rem; } .rv-barra svg { width: 20px; height: 20px; } .rv-cartel { width: min(18rem, 42vw); } .rv-cartel > div { padding: 10px 16px 11px; border-radius: 20px; } .rv-cartel h2 { font-size: 1.1875rem; } .rv-cartel p { margin-top: 3px; font-size: .875rem; line-height: 1.36; } }
+/* (637) En el teléfono, los botones del cartel en una fila que se desliza, con su nombre corto: el cartel no pasa de un tercio del alto. */
+@media (max-width: 480px), (max-height: 520px) {
+  .rv-tira { flex-wrap: nowrap; gap: 8px; margin: 8px -16px 0; padding: 0 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); /* se nota que hay más */ }
+  .rv-tira::-webkit-scrollbar { display: none; }
+  .rv-tira .enlace { flex: none; min-width: var(--toque); margin: 0; padding: 0 15px; border-radius: 28px; background: #ffffff1a; text-decoration: none; }
+  .rv-tira .enlace:focus-visible { outline-offset: -3px; }
+  .rv-tira .rv-todo { display: none; }
+  .rv-tira .rv-breve { display: inline; }
+}
+@media (max-width: 480px) and (max-height: 700px) {
+  .rv-mandos { right: 12px; top: 12px; }
+  .rv-cartel { left: 12px; top: 12px; width: calc(100vw - 88px); }
+  .rv-cartel > div:has(> .rv-tira) { padding: 10px 14px 11px; & p { margin-top: 3px; font-size: .875rem; line-height: 1.36; } & .rv-tira { margin-inline: -14px; padding-inline: 14px; } }
+}
+@media (max-width: 480px) and (max-height: 700px), (max-height: 520px) { .rv-ellos.rv-largo { display: none; } } /* quién es quién se lee en los ratos de línea corta */
 @media (prefers-reduced-motion: no-preference) {
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) .rv-cartel > div { animation: rv-llega .5s cubic-bezier(.2, .9, .3, 1) .25s backwards; }
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-recorrido[open] :is(.rv-barra, .cierre-libro) { animation: rv-sube .45s cubic-bezier(.2, .9, .3, 1) backwards; }
@@ -17253,7 +17279,7 @@ html .esta-semana > .rep-const { flex: 1 0 auto; --tarjeta-relleno: 0px; }
 /* --- El Diario, en portada: la foto a un lado y, al otro, el titular y las noticias cortas del día. Abierto, la edición entera. */
 .dia-noticias { display: grid; gap: 8px; margin-top: 12px; font-size: 0.97rem; line-height: 1.45; color: var(--dia-tinta2); }
 .dia-noticias > p { margin: 0; }
-.dia-noticias > [hidden] { display: none; }
+.dia-noticias > [hidden], html:not([data-tresd]) #dia-pueblo { display: none; }
 .dia-noticias b { color: var(--dia-tinta); }
 .dia-noticias .enlace { position: relative; display: inline; min-height: 0; font-size: inherit; text-align: left; }
 .dia-noticias .enlace::after { content: ""; position: absolute; inset: -14px -8px; }
@@ -18133,5 +18159,30 @@ html #d-cuento button.cn-cerrar { position: absolute; right: 12px; top: 12px; z-
 #d-cuento .cn-pie { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 4px; }
 #d-cuento .cn-pie .enlace { min-height: var(--toque); }
 @media (max-height: 520px) { #d-cuento .cn-foto { display: none; } }
+
+/* 563 · Las pestañas son lugares: bajo la mini-cabecera asoma una franja de la escena con el sitio de cada pestaña. Ahí no va el velo que la
+   funde al bajar, ni las cifras y los botones de la portada, que son de otra vista (vuelven al subir). */
+html[data-franja] .escena-velo, html[data-franja] .v3-rotulos > b { display: none; }
+html[data-franja] .escena > :is(button, .m-bandera, #m-pueblo, #m-parada, #m-fauna) { opacity: 0; pointer-events: none; }
+/* La página termina arriba como una hoja, con las esquinas redondas, y no con un corte recto sobre el paisaje. */
+html[data-franja] .escena::after { content: ""; position: absolute; inset: auto 0 -1px; z-index: 3; height: 18px; border-radius: 18px 18px 0 0; background: var(--fondo); pointer-events: none; }
+
+/* 622 · La maqueta: sus mandos ocupan el sitio de la barra de los lugares, y el lienzo se funde al entrar y al salir. */
+.rv-mesa { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; gap: 4px; padding: 7px; border-radius: 30px; }
+.rv-mesa[hidden], #d-recorrido[data-maqueta] .rv-barra { display: none; }
+.rv-mesa button { display: grid; place-items: center; min-width: 56px; min-height: 56px; padding: 0; border: 0; border-radius: 23px; background: none; color: #d9efea; font: 680 1rem/1.1 var(--sans); cursor: pointer; touch-action: manipulation; }
+.rv-mesa svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rv-mesa .rv-vuelve { display: flex; align-items: center; justify-content: center; margin-left: 4px; white-space: nowrap; padding: 0 20px; background: #ffffff1f; color: #fff3d6; box-shadow: inset 0 1px 0 #ffffff3d; }
+@media (hover: hover) { .rv-mesa button:hover { background: #ffffff14; } .rv-mesa .rv-vuelve:hover { background: #ffffff33; } }
+@media (max-width: 480px) { .rv-mesa { gap: 0; width: max-content; max-width: calc(100vw - 16px); } .rv-mesa button { min-width: var(--toque); } .rv-mesa .rv-vuelve { padding: 0 13px; font-size: .9375rem; } }
+@media (max-width: 359px) { .rv-mesa .rv-vuelve span { display: none; } }
+@media (max-height: 520px) { .rv-mesa button { min-height: var(--toque); } }
+/* De día la pared es clara: la hora va en tinta. */
+html[data-tresd][data-am-maqueta]:not([data-cielo="noche"], [data-reposo]) #am-reloj { color: #2b2019; &, & button { text-shadow: 0 0 2px #fff6e4, 0 0 3px #fff6e4, 0 0 10px #fff6e4cc; } }
+html[data-tinta][data-am-maqueta] body.pag-ambiente .escena::before { content: none; }
+#d-recorrido[data-maqueta] .valle-3d, html[data-am-maqueta] .pag-ambiente .valle-3d { cursor: grab; }
+#d-recorrido[data-maqueta] .valle-3d:active, html[data-am-maqueta] .pag-ambiente .valle-3d:active { cursor: grabbing; }
+:is(#d-recorrido, .pag-ambiente) .valle-3d[data-funde] { opacity: 0; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) :is(#d-recorrido, .pag-ambiente) .valle-3d:is([data-funde], [data-llega]) { transition: opacity .28s ease-in-out; }
 
 :root { --fin-estilos: 1; }

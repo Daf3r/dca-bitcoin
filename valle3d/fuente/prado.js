@@ -6,8 +6,8 @@ import { follaje, hojasMate } from './pueblo.js';
 import { altura } from './terreno.js';
 import { Modelo, semilla } from './util.js';
 
-/** El palo seco, desde el centro del claro y en sus medidas, y dónde se posa cada quien: [x, y, z] desde su pie. */
-export const PALO = [-4.3, -2.2], RAMAS = [[-0.98, 2.52, 0.2], [0.02, 3.3, 0.02], [1.12, 2.86, 0.16]];
+/** El palo seco, desde el centro del claro y en sus medidas (en vertical, del otro lado del tocón: de este va el letrero del 520), y dónde se posa cada quien: [x, y, z] desde su pie. */
+export const PALO = { ancho: [-4.3, -2.2], circo: [-4.3, -2.2], alto: [2.65, -2.35] }, RAMAS = [[-0.98, 2.52, 0.2], [0.02, 3.3, 0.02], [1.12, 2.86, 0.16]];
 /** `monte`: [x, z, lo que mide]. `matas`: [x, z, tamaño, giro]. Uno para cada encuadre: en vertical, el claro queda junto a la plaza. */
 export const PRADO = {
   ancho: { monte: [[-18.2, 118, 1], [25.6, 111.2, 1]], matas: [[5.7, 116.3, 0.95, 0.6], [17.8, 115.7, 1.05, 2.1], [17.2, 108.9, 0.9, 3.8]] },
@@ -18,8 +18,8 @@ export const PRADO = {
 const LADO = { x: 2.35, y: 2.35, z: 1.75 }; // hasta dónde tapa un matorral
 
 /** El tronco sin hojas, con tres ramas. Se pinta con el claro. */
-export function paloSeco(m) {
-  const [x, z] = PALO, C = ['#6f5140', '#a08468'];
+export function paloSeco(m, cual) {
+  const [x, z] = PALO[cual], C = ['#6f5140', '#a08468'];
   m.en({ x, y: -0.06, z }, () => {
     m.tubo([[0, 0, 0], [0.05, 0.9, 0.03], [-0.07, 1.9, 0], [0.03, 2.7, 0.03], [0.02, 3.27, 0.02]], (t) => 0.23 - 0.14 * t, C[0], { n: 12, tramos: 22 });
     for (const a of [0.3, 2.3, 4.4]) m.tubo([[0, 0.42, 0], [Math.cos(a) * 0.22, 0.14, Math.sin(a) * 0.22], [Math.cos(a) * 0.5, -0.02, Math.sin(a) * 0.5]], (t) => 0.15 - 0.1 * t, C[0], { n: 8, tramos: 8 });
@@ -64,7 +64,7 @@ export function prado(cual) {
   monte.forEach((q, i) => matorral(m, q, 3 + i));
   matas.forEach((q, i) => mata(m, q, TONOS[i]));
   const g = new T.Mesh(m.geometria(), hojasMate({ seco: 0.4 }));
-  g.castShadow = g.receiveShadow = true;
+  g.castShadow = g.receiveShadow = g.userData.raso = true;
   return g;
 }
 export { LADO };

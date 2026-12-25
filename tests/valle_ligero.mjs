@@ -54,7 +54,7 @@ try {
       const lienzo = document.createElement('canvas'); document.body.append(lienzo); let X = null; nada = true;
       const v = await montar(lienzo, { caja: () => [360, 240], hora: 'dia', vista: 'portada', t: 40, fijo: true, entero, altitud: 0.55, dia: { navidad: true, turno: '' }, alArmar: (x) => { X = x; }, hilo: hiloDelDetalle });
       v.pausa(true);
-      const cuadro = (o) => { v.cuadro({ t: 40, horas: ['dia'], altitud: 0.55, ligera: !entero, ...o }); return v.info.triangles; }, mallas = () => { let n = 0; X.e.traverseVisible((o) => { n += o.isMesh ? o.count ?? 1 : 0; }); return n; };
+      const cuadro = (o) => { v.cuadro({ t: 40, horas: ['dia'], altitud: 0.55, ligera: !entero, ...o }); return v.info.triangles; }, mallas = () => { let n = 0; X.e.traverseVisible((o) => { n += o.isMesh && !o.userData.juntas ? o.count ?? 1 : 0; }); return n; };
       const de = cuadro({ sombras: true });
       for (let i = 0; i < 6000 && (v.ahorro.faltan > 0 || i < 400); i++) { cuadro({ sombras: false }); await new Promise((s) => setTimeout(s, 1)); }
       const lejos = { de, todo: cuadro({ sombras: true }), sin: cuadro({ sombras: false }), mallas: mallas(), ahorro: v.ahorro };

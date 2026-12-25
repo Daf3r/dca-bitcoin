@@ -34,6 +34,8 @@ try {
     await p.waitForSelector('html[data-tv][data-tresd]', { state: 'attached' });
     await prestado(p);
     await p.waitForSelector('#tv-reloj[data-sitio]', { state: 'attached' });
+    // La tele cuenta segundos de verdad: en una máquina lenta la cámara ya salió sola de paseo, y volver cuadro a cuadro toma minutos. Se le pide que vuelva.
+    await p.evaluate(() => window.__tele.ir('portada', 0.01));
     await p.waitForFunction(() => !document.documentElement.hasAttribute('data-tv-pasea'));
     assert.deepEqual(await p.evaluate(TAPAN), [], `${libro} a ${width}`);
     assert.equal(await p.locator('svg.tv-camino').count(), 0, 'el tren ya cruza el valle: no se dibuja otro encima');

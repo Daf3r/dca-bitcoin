@@ -12,6 +12,7 @@ import { enEstacion } from './anden.js';
 import { enVia, VIA } from './tren.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla } from './util.js';
 import { enCirco } from './circo.js';
+import { despejador } from './despeje.js';
 import { enHuerto } from './huerto.js';
 import { enSolar } from './obra.js';
 import { enMilpa } from './temporada.js';
@@ -24,7 +25,7 @@ export function pino(n = 9) {
   for (let i = 0; i < 4; i++) {
     const t = i / 3, r = mezcla(1.0, 0.42, t), h = mezcla(1.25, 1.0, t), y = 0.55 + i * 0.72, g = new T.ConeGeometry(r, h, n, 1, true).translate(0, h / 2, 0), p = g.attributes.position;
     for (let k = 0; k < p.count; k++) if (p.getY(k) < 0.01) {
-      const j = k % (n + 1), s = j % 2 ? 0.86 : 1.08;
+      const j = (k % (n + 1)) % n, s = j % 2 ? 0.86 : 1.08; // el último es el primero: si no, quedaba una rendija de arriba abajo (621)
       p.setXYZ(k, p.getX(k) * s, j % 2 ? 0.12 : -0.05, p.getZ(k) * s);
     }
     g.computeVertexNormals();
@@ -56,6 +57,17 @@ function florido() {
   follaje(m, 0, 2.95, 0, 0.66, ['#d8c8d2', '#ffffff'], 1);
   return m.geometria();
 }
+/** (631) Dos sembrados de la misma forma y el mismo material, en uno: cada quien sigue en su sitio, y son la mitad de dibujos. */
+function junta(a, b) {
+  const im = new T.InstancedMesh(a.geometry, a.material, a.count + b.count);
+  [a, b].forEach((q, k) => { for (let i = 0; i < q.count; i++) { q.getMatrixAt(i, M); im.setMatrixAt(i + k * a.count, M); q.getColorAt(i, C); im.setColorAt(i + k * a.count, C); } });
+  im.castShadow = a.castShadow;
+  im.receiveShadow = true;
+  im.frustumCulled = false;
+  im.layers.mask = a.layers.mask;
+  b.geometry.dispose();
+  return im;
+}
 /** Los pétalos caídos al pie: hojitas planas, más juntas cerca del tronco. */
 function petalos(n, radio) {
   const g = new T.CircleGeometry(0.13, 5).rotateX(-Math.PI / 2).scale(1, 1, 0.62), im = new T.InstancedMesh(g, mate({ vertexColors: false }), n), az = semilla(77);
@@ -71,7 +83,7 @@ function petalos(n, radio) {
 export const FLOR = [-15.4, 95.6];
 /** Los colores de cada floración. */
 const FLORES = { maquilishuat: ['#ff93c4', '#ffb0d6', '#ff7fb6'], fuego: ['#ff5a30', '#ff7a35', '#f0452a'] };
-function mata(sola) {
+export function mata(sola) {
   const m = new Modelo();
   follaje(m, 0, 0.3, 0, 0.62, ['#93a493', '#ffffff'], 1, true);
   follaje(m, 0.5, 0.2, 0.12, 0.44, ['#93a493', '#f4f4f0'], 2, true);
@@ -122,7 +134,7 @@ function junco() {
 
 const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S = new T.Vector3(), C = new T.Color();
 /** `lista`: [x, y, z, escala, color, alto]. */
-function siembra(geo, mat, lista, { sombra = true, capa = 0, ladeo = 0.05 } = {}) {
+export function siembra(geo, mat, lista, { sombra = true, capa = 0, ladeo = 0.05 } = {}) {
   // Con los vértices iguales juntos, la gráfica calcula cada uno una vez: una mata de pasto, 80 en vez de 144. (490)
   const az = semilla(lista.length + 3), im = new T.InstancedMesh(mergeVertices(geo), mat, lista.length);
   lista.forEach(([x, y, z, s, c, alto = 1], i) => {
@@ -275,7 +287,7 @@ export function vegetacion(franjas = 1) {
   // (530) En la época seca el pasto se dora entero, las matas a medias y los árboles redondos un poco; los pinos y el cafetal siguen verdes.
   const pi = mate(), ho = hojasMate(), nor = hojasMate(), pasto = hojasMate({ seco: 1 }), monte = hojasMate({ seco: 0.62 }), copa = hojasMate({ seco: 0.34 }), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), copa, l), franjas)), arbol = siembra(florido(), ho, [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
   const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(mata(true), ho, cafe, { ladeo: 0.4 }), franjas), siembra(maguey(), nor, mag)];
-  G.add(...menudo, enFranjas(siembra(pino(9), ho, pinos), franjas), enFranjas(siembra(pino(9), ho, cerca), franjas), ...copas, siembra(junco(), nor, juncos, { capa: 0 }), ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
+  G.add(...menudo, enFranjas(junta(siembra(pino(9), ho, pinos), siembra(pino(9), ho, cerca)), franjas), ...copas, siembra(junco(), nor, juncos, { capa: 0 }), ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
   const h = enFranjas(siembra(hierba(), pasto, hierbas, { sombra: false, capa: 1 }), franjas), f = siembra(flor(), nor, flores, { sombra: false, capa: 1 });
   G.add(h, f, arbol, suelo);
   let florea = '';
@@ -290,6 +302,7 @@ export function vegetacion(franjas = 1) {
     suelo.visible = Boolean(tonos);
     if (tonos) suelo.material.color.set(tonos[1]);
   };
+  G.userData.despeja = despejador(G); // (631)
   G.userData.menudo = menudo;
   G.userData.troncos = [...pinos, ...cerca, ...arboles.flat()];
   G.userData.bajos = [...matas, ...piedras.flat(), ...mag];

@@ -8,7 +8,7 @@ export const U = {
   // El tiempo (clima.js), de 0 a 1: lo que llueve, lo mojado que está el suelo, el viento y la niebla baja del amanecer.
   uLluvia: { value: 0 }, uMojado: { value: 0 }, uViento: { value: 0 }, uMar: { value: 0 },
   // La neblina de las mañanas frías, entre las casas, y la nieve que baja por la montaña (detalles.js).
-  uNeblina: { value: 0 }, uNevada: { value: 0 },
+  uNeblina: { value: 0 }, uNevada: { value: 0 }, uMesa: { value: 0 }, // uMesa: 1 en la maqueta (622), que tiene los cohetes encima y no detrás
   uSeca: { value: 0 }, // (530) lo seco que está el zacate: 0, verde; 1, dorado (epoca.js)
   // Las luces del pueblo (luces.js): cuánto alumbra cada farol de la plaza, y las ventanas, la de la maestra y el horno.
   uFarol: { value: [1, 1, 1, 1, 1, 1] }, uPueblo: { value: new T.Vector4(1, 1, 0, 0) },
@@ -27,7 +27,7 @@ float prendido(vec3 p, float claro, float suerte){
   if (p.z > 200.) return 1.; // la orilla
   if (p.x > -19. && p.x < -4.5 && p.z > 70. && p.z < 88.) return smoothstep(suerte*.9, suerte*.9 + .08, uPueblo.x); // la biblioteca (obra.js)
   if (p.x > 9. && p.x < 28. && p.z > 68. && p.z < 81.) return smoothstep(suerte*.9, suerte*.9 + .08, uPueblo.x); // la escuela (escuela.js)
-  if (p.x > -8. || p.z < 60.) return distance(p.xz, vec2(-7.6, 45.9)) < 4.6 ? uIza.x : distance(p.xz, vec2(5.1, 24.)) < 4.4 ? uIza.y : 1.;
+  if (p.x > -8. || (p.z < 60. && (p.x > -16. || p.z < 44.8))) return distance(p.xz, vec2(-7.6, 45.9)) < 4.6 ? uIza.x : distance(p.xz, vec2(5.1, 24.)) < 4.4 ? uIza.y : 1.;
   // El farol que tenga más cerca, en el orden de la ronda.
   float f = p.x > -20.8 ? uFarol[0] : p.x > -25.5 ? uFarol[1] : p.x > -33. ? uFarol[2] : p.x > -42.2 ? uFarol[3] : p.x > -51.6 ? uFarol[4] : uFarol[5];
   float v = smoothstep(suerte*.9, suerte*.9 + .08, uPueblo.x);
@@ -40,8 +40,10 @@ float prendido(vec3 p, float claro, float suerte){
 const LUMBRE = /* glsl */ `
 if (uFaroles > .01) {
   vec3 nl = normalize((vec4(normal, 0.)*viewMatrix).xyz), suma = vec3(0.); bool orilla = vMundo.z > 200., villa = (vMundo.x < -8. && vMundo.z > 56.) || (vMundo.x < 31. && vMundo.z > 93.) || (vMundo.x > 9. && vMundo.x < 28. && vMundo.z > 68. && vMundo.z < 84.); // el prado de la fogata y del circo, y la escuela, también
+  // La novena de la villa: la que más cerca le quede de la del momento (16) y la que anda de mano en mano (11, el farol del último viaje); así su luz no se corta al pasar de una zona a la otra.
+  int nona = villa && length(uLamp[11].xyz - vMundo)/uLamp[11].w < length(uLamp[16].xyz - vMundo)/uLamp[16].w ? 11 : 16;
   for (int k = 0; k < (orilla ? 12 : villa ? 9 : 8); k++) {
-    int i = orilla ? k + 17 : villa ? (k < 8 ? k : 16) : k + 8;
+    int i = orilla ? k + 17 : villa ? (k < 8 ? k : nona) : k + 8;
     vec3 l = uLamp[i].xyz - vMundo; float d = length(l);
     if (d < uLamp[i].w) { float a = 1. - d/uLamp[i].w; suma += vec3(1., .56, .22)*a*a*(.35 + .65*max(dot(nl, l/d), 0.)); }
   }
@@ -62,8 +64,9 @@ float fbm(vec2 p){ return .5*ruido(p)+.25*ruido(p*2.03+7.1)+.125*ruido(p*4.1+3.7
 export const NIEBLA = /* glsl */ `
 uniform vec3 uNiebla, uNieblaSol, uSolVista, uTinte; uniform float uNieblaD, uTiempo, uNoche, uFaroles, uMar, uMojado, uNeblina; uniform vec4 uFaro; uniform vec2 uHaz;
 vec3 conNiebla(vec3 c, vec3 p){
-  // (550) La luz del faro, que pasa por encima de todo lo que toca.
-  if (uFaro.w > .004) { vec2 q = p.xz - uFaro.xz; float l = length(q), a = dot(q, uHaz)/max(l, .1); c += (c*6.5 + .035)*vec3(1., .88, .62)*(smoothstep(.988, .9992, a) + .45*smoothstep(.988, .9992, -a))*exp(-l*.0042)*smoothstep(9., 22., l)*(1. - .9*smoothstep(18., 42., p.y))*uFaro.w; }
+  // (550) La luz del faro, que pasa por encima de todo lo que toca. (561) En el pueblo y el prado entra y sale despacio, y a lo que ya está claro o alumbrado
+  // (las casas, los osos, la nieve) apenas le suma: se nota pasar y no deslumbra.
+  if (uFaro.w > .004) { vec2 q = p.xz - uFaro.xz; float l = length(q), a = dot(q, uHaz)/max(l, .1), cerca = smoothstep(46., 84., p.z), bajo = mix(.988, .95, cerca), k = mix(6.5, .6, max(cerca, smoothstep(.04, .3, dot(c, vec3(.2126, .7152, .0722))))); c += (c*k + mix(.035, .008, cerca))*vec3(1., .88, .62)*(smoothstep(bajo, .9992, a) + .45*smoothstep(bajo, .9992, -a))*exp(-l*.0042)*smoothstep(9., 22., l)*(1. - .9*smoothstep(18., 42., p.y))*uFaro.w; }
   vec3 v = p - cameraPosition; float d = length(v); v /= d;
   float f = 1. - exp(-pow(max(d - 70., 0.)*uNieblaD, 1.2));
   float baja = exp(-max(p.y, 0.)*.05);

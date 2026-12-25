@@ -9,7 +9,7 @@ import { enPared } from '../valle3d/fuente/escuela.js';
 import { cabeAnimal, DIARIO } from '../valle3d/fuente/guiones.js';
 import { VUELTA } from '../valle3d/fuente/laguna.js';
 import { MOMENTO } from '../valle3d/fuente/momentos.js';
-import { estorbos } from '../valle3d/fuente/paseo.js';
+import { estorbos, POSTES } from '../valle3d/fuente/paseo.js';
 import { patos } from '../valle3d/fuente/patos.js';
 import { TROPA } from '../valle3d/fuente/rutas.js';
 import { AGUA, altura } from '../valle3d/fuente/terreno.js';
@@ -36,13 +36,20 @@ function vuelta(rec, g, mira) {
 
 const males = [], peor = { dura: 0, quieto: 0 };
 for (const [cual, lugar] of Object.entries(CLAROS)) for (const k of Object.keys(TROPA)) {
-  if (cual !== 'ancho' && DE_LA_PLAZA.includes(k)) continue; // la plaza es la misma en los tres encuadres
+  if (cual === 'circo' && DE_LA_PLAZA.includes(k)) continue; // la plaza es la misma en los tres encuadres
   const R = TROPA[k](cual, lugar).flatMap((t) => t.recs ?? [t.rec]), [tope, parte] = REGLA[k] ?? [SEGUNDOS, PARTE], E = estorbos(cual, lugar), e = lugar[2];
   const V = R.map((rec) => Array.from({ length: rec.cuantos }, (_, g) => vuelta(rec, g, !DE_TIERRA.includes(k) ? undefined : (o, t) => {
     // A pie no se atraviesa nada: al tocón y a la piedra se sube uno, y a la flor solo se arrima.
     E.forEach(([x, z, r], i) => { const d = Math.hypot(o.x - x, o.z - z) - r; if (d < -0.15 && !(i === 0 || i === 2)) males.push(`${cual}, ${k}, vuelta ${g}: a los ${t.toFixed(1)} s está dentro de lo que hay en ${x.toFixed(1)}, ${z.toFixed(1)}`); });
     if (enPared(o.x, o.z, 0.5)) males.push(`${cual}, ${k}, vuelta ${g}: a los ${t.toFixed(1)} s atraviesa la escuela en ${o.x.toFixed(1)}, ${o.z.toFixed(1)}`);
   })));
+  // (520) En vertical, el letrero de la próxima parada está en el prado, en uno de sus dos sitios: nadie lo atraviesa, ni a pie ni volando bajo.
+  if (cual === 'alto') for (const [x, z] of POSTES) R.forEach((rec, q) => {
+    const o = {}, y = altura(x, z);
+    let d = 99, en = 0;
+    for (let t = 0; t < rec.ciclo * rec.cuantos; t += PASO / 2) { rec.en(t, o); const m = Math.hypot(o.x - x, o.z - z); if (!o.fuera && o.y - y < 6.6 && m < d) { d = m; en = t; } }
+    if (d < 1) males.push(`${cual}, ${nombre(k, q, R.length)}: a los ${en.toFixed(1)} s atraviesa el letrero (${d.toFixed(2)} m)`);
+  });
   V.forEach((W, q) => W.forEach((v, g) => {
     const quien = `${cual}, ${nombre(k, q, R.length)}, vuelta ${g}`, larga = v.paradas.reduce((a, p) => (p.dura > a.dura ? p : a), { dura: 0, t: 0 });
     assert.ok(v.visto > 45, `${quien}: se le ve ${v.visto.toFixed(0)} s`);

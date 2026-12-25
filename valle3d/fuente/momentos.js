@@ -117,7 +117,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     const [u] = ciclo(t + fase, 6.4);
     return { manos: mano(V.chispa), brinca: u > 3.8 && u < 5.6 ? ((u - 3.8) % 0.6) / 0.6 : 0, mece: 0.6 * Math.sin(t * 2.3 + fase), cielo: 0.15, propio: true };
   };
-  const { pasaFuente, bajoElParaguas, enHombros } = juntos({ cosas, lleva, extra: (o) => G.add(o) });
+  const { pasaFuente, bajoElParaguas, enRonda } = juntos({ cosas, lleva, extra: (o) => G.add(o) });
   const copas = (...qs) => qs.map((q) => lleva(q, 'copa', 1, EN_MANO.copa, V.vaso));
 
   // ── La misa: frente a la iglesia abierta, con sus velas ──
@@ -238,7 +238,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   GUION.retrato = fotoDeAno({ pieza });
   Object.assign(GUION, patio({ pieza, lleva, hoy }));
   GUION.finde = finDeAno({ pieza, lleva, chispa, conChispa, abraza, brasas, reloj });
-  Object.assign(GUION, delAnio({ bajoElParaguas, enHombros, pieza, lleva, farolito, chispa, copas, mano, brinda, canta, pasa, barre, cosas, de, LARGO, RUTA, MESA, puertaDeLaIglesia: () => pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2), extra: (o) => G.add(o) }));
+  Object.assign(GUION, delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, chispa, copas, mano, brinda, canta, pasa, barre, cosas, de, LARGO, RUTA, MESA, puertaDeLaIglesia: () => pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2), extra: (o) => G.add(o) }));
   Object.assign(GUION, farolitos({ pieza, lleva, de }), patria({ pieza, lleva, de, cosas, reloj }), concurso({ pieza, lleva, de, reloj }), palmas({ pieza, lleva, de, reloj }), cuentos({ pieza, lleva, copas }), cine({ pieza, lleva })); // (580 a 585)
   conVisitas(GUION, { invita, brinda, copas });
   GUION.barquitos = () => barquitos({ pieza, de, charcos: GUION.charcos() });

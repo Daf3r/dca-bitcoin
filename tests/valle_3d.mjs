@@ -108,7 +108,9 @@ async function losVecinos(b) {
     for (let i = 0; i < 365; i++) for (let h = 0; h < 24; h += 0.5) turnos.add(C.turno(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), h));
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), sabe = V.TURNOS, pesa = {}, tapados = [], toca = [], CARA = 3, QUIENES = ['La panadera', 'La abuela', 'El globero', 'La maestra', 'El músico', 'El cartero', 'La osezna', 'El osezno'];
     document.body.append(lienzo);
-    const v = await V.montar(lienzo, { caja: () => [320, 180], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: {} });
+    // Todo se mide con el pueblo que crece ya lleno (631): es lo más que va a pesar.
+    const lleno = { n: 16, parte: null, nuevo: '', recien: '', obras: 6, lleva: 0, arbol: 12 };
+    const v = await V.montar(lienzo, { caja: () => [320, 180], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { hoy: '2027-02-03', pueblo: lleno } });
     const uno = {};
     for (const [t, m] of Object.entries(sabe)) uno[m] ??= t; // un turno por cada momento
     for (const [m, turno] of [...Object.entries(uno), ...['fresco', 'abrigo', 'aire', 'plaza'].map((a) => [a, '']), ...['intermedia', 'campamento', 'millon'].map((a) => [`meta ${a}`, '']), ...['panadera', 'abuela', 'maestra', 'osezno', 'cartero', 'musico', 'globero', 'pescador'].map((q) => [`cumple ${q}`, 'cumple'])]) {
@@ -157,6 +159,13 @@ async function losVecinos(b) {
       try { v.ponDia({ turno, obra: 24, huerto: { mes: 1, fase: 0 }, circo: { alza } }); for (const t of ts) v.cuadro({ t, horas: ['noche'] }); campo[`circo ${turno} ${alza}`] = v.info.calls; } catch (e) { malos.push(`circo ${turno}: ${e.message}`); }
     }
     v.ponDia({ turno: '', obra: 0, huerto: undefined, circo: undefined });
+    // (634) El pueblo que crece, con un vecino y con los once en la calle: se dibujan todos de una vez, así que once cuestan como uno.
+    for (const [k, n] of [['solo uno', 1], ['los once', 16]]) {
+      v.ponDia({ pueblo: { ...lleno, n, obras: 0, arbol: 0 } });
+      v.cuadro({ t: 150, horas: ['dia'], aguja: 16 });
+      campo[`pueblo ${k}`] = v.info.calls;
+    }
+    v.ponDia({ pueblo: lleno });
     // (465) Por dónde va el tren, para quien lo oye y quien lo mira: una vuelta entera, segundo a segundo.
     const trenes = [];
     for (let t = 20; t < 84; t++) { v.cuadro({ t, horas: ['dia'] }); const { tren, falta } = v.suena; trenes.push([tren, falta]); }
@@ -187,6 +196,8 @@ async function losVecinos(b) {
   if (process.env.PESA) console.log(Object.entries(pesa).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${n}`).join(" · "));
   assert.ok(cuantas <= 320, `el momento que más dibuja (${mas}) pasa de 320 llamadas por cuadro: ${cuantas}`);
   assert.ok(campo.siembra > campo[''] && Object.values(campo).every((n) => n <= 320), JSON.stringify(campo));
+  assert.ok(campo['pueblo los once'] - campo['pueblo solo uno'] < 8, `los once vecinos se dibujan cada uno por su lado: ${campo['pueblo solo uno']} y ${campo['pueblo los once']}`);
+  if (process.env.PESA) console.log(JSON.stringify(campo));
   // (553) Desde la cumbre se ven las tres cabezas enteras y separadas, y al acomodarse ninguno se le encima a otro.
   const tres = await p.evaluate(async () => {
     const V = await import('/valle-3d.js'), T = ['El guía', 'El de la camisita', 'El chiquitín'], sale = {};

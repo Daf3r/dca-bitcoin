@@ -2,8 +2,11 @@
 // (`principal.js`) o la app (`app/static/paisaje-3d.js`).
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { aGatas } from './a-gatas.js';
 import { agua, UA } from './agua.js';
 import { ajuste, NIVELES } from './ajuste.js';
+import { barrio } from './barrio.js';
+import { dondeJuegan, miraLaCalle } from './barrio-plano.js';
 import { caminoEncendido, halos, refugios, rio } from './camino.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
@@ -23,6 +26,8 @@ import { daLaHora, huellas, nevada, relojDeTorre, vaho } from './detalles.js';
 import { enRueda } from './en-rueda.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
 import { cofreEnterrado, FUERA } from './cofre.js';
+import { aLaVista, encaja } from './encaja.js';
+import { esFranja, franja, marco } from './franjas.js';
 import { letrasDeEscuela } from './escuela.js';
 import { familia } from './familia.js';
 import { LISTAS, mezclaHoras, luzDelPaso } from './horas.js';
@@ -35,12 +40,17 @@ import { fugaces, mirador } from './geminidas.js';
 import { LAMPARAS, mate, U } from './materiales.js';
 import { PISO, pueblo } from './pueblo.js';
 import { MIRA_PESCA, pesca } from './pesca.js';
+import { resorte } from './resorte.js';
 import { miraRockola, ROCKOLA, rockola } from './rockola.js';
 import { rockolaCalla } from '../../app/static/rockola.js';
 import { materialSuelo } from './suelo.js';
 import { poste } from './poste.js';
 import { guardaSombras } from './sombras.js';
 import { enElCable, ESTACION, teleferico } from './teleferico.js';
+import { enCabina } from './en-cabina.js';
+import { ultimoViaje } from './ultimo-viaje.js';
+import { enGlobo } from './en-globo.js';
+import { globo } from './globo.js';
 import { temporada } from './temporada.js';
 import { AGUA, altura, camino, enCamino, enLargo, largos, mallaTerreno, PARADAS, rellanos } from './terreno.js';
 import { estacion, MIRADOR_ANDEN } from './forasteros.js';
@@ -59,10 +69,14 @@ import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
 import { calidad } from './osos.js';
 import { acompana, chispas, PIE, salida } from './pelicula.js';
 import { arranca, mezcla, Modelo, obra, olvida, paso, tope } from './util.js';
+import { enUna } from './una-pieza.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
+import { POSTES } from './paseo.js';
+import { cabeEnLaPlaza, vecindad } from './vecindad.js';
 import { visitas } from './visitas.js';
 import { letreros } from './letreros.js';
+import { ALCANCE_MAQUETA, maqueta, mirada } from './maqueta.js';
 import { orilla, X0, Z0 } from './orilla.js';
 
 const reposo = matchMedia('(prefers-reduced-motion: reduce)');
@@ -94,11 +108,12 @@ export async function montar(lienzo, op) {
   /** Lo pequeño no hace falta en el espejo del agua. */
   const sinEspejo = (...l) => l.forEach((o) => o.traverse((h) => { if (!h.isLight) h.layers.set(1); }));
   const tiempo = clima();
-  e.add(cielo(), nubes(), tiempo);
+  const lejanias = [cielo(), nubes(), lejania()]; // lo que no cabe en una mesa (622)
+  e.add(...lejanias.slice(0, 2), tiempo);
   const suelo = new T.Mesh(mallaTerreno(), materialSuelo());
   suelo.castShadow = suelo.receiveShadow = true;
   const ref = refugios(), enc = caminoEncendido(), linternas = delSendero(), ri = rio();
-  e.add(suelo, lejania(), enc, linternas, ri, ref.malla, ref.vidrio, ref.banderas, halos(ref.halos, '#ffb04a', 0.6));
+  e.add(suelo, lejanias[2], enc, linternas, ri, ref.malla, ref.vidrio, ref.banderas, halos(ref.halos, '#ffb04a', 0.6));
   await espera();
   const veg = vegetacion(LIGERO ? 5 : 3);
   e.add(veg);
@@ -120,17 +135,28 @@ export async function montar(lienzo, op) {
   e.add(rel0, nev, vah, hue, compa.grupo, roc.grupo, pes.grupo);
   const vis = visitas(osos, lag.userData), tel = teleferico(), epo = temporada(), bib = solar(), hue2 = huerto(), cir = circo(), est = estacion(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
   e.add(vis.grupo, tel, epo.grupo, bib.grupo, hue2.grupo, cir.grupo, est.grupo);
+  const gat = aGatas({ osos: { get todos() { return [...osos.todos, ...vec.todos]; } }, vis, estorbos: () => mom?.estorbos ?? [], seVe: (p) => { v3.set(...p).project(cam); return v3.z < 1 && Math.abs(v3.x) < 1.06 && Math.abs(v3.y) < 1.1; } }); // (560)
+  e.add(gat.grupo);
   // (517) La orilla de las paradas, al otro lado del lago. Se arma a ratos y solo se ve al ir a ella.
   const ori = orilla({ ligero: LIGERO, foto: FOTO, alQuitar: (o) => { fino?.olvida(o); sombras?.olvida(o); } });
   e.add(ori.grupo);
+  const bar = barrio({ alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } }); // (631) el pueblo que crece
+  const vec = vecindad({ alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } }); // (634) y su gente
+  e.add(bar.grupo, vec.grupo);
   // (521) Quién más hay allá: los tres que bajan a saludar, la carpa de la noche en que se llega y quien sube con «Tú».
   const alla = enLaOrilla(ori, osos, (o) => sombras?.olvida(o));
   const far = isla(); // (550) el faro, en su isla
   e.add(far.grupo);
   const gru = gruta({ r, cam, alListo: () => pide() }); // (552) la cueva: una escena aparte, que se arma al entrar
   gru.pon(op.cristales ?? { hechos: 0, sigue: true });
-  op.alArmar?.({ e, osos, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
-  sinEspejo(pue, osos.grupo, tel, ref.vidrio, ...veg.userData.menudo);
+  op.alArmar?.({ e, osos, vec, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
+  const cabi = enCabina({ tel, arboles: veg.userData.troncos, alPoner: sinEspejo }), ult = ultimoViaje({ tel, osos, pueblo: pue.userData.hojas, estorbos: () => mom?.estorbos ?? [], mascotas: () => Object.values(vis.mascotas(reloj)), alPoner: sinEspejo }); // (561)
+  const glo = globo({ alPoner: sinEspejo }), eng = enGlobo({ glo, arboles: veg.userData.troncos, cumbre: rellanos.cumbre }); // (562)
+  e.add(glo.grupo, ult.grupo);
+  /** Quién va en la cabina amarilla. Con alguien subido no se cambia de vecino. */
+  const vecino = (q) => { if (cabi.fase === 'no') sinEspejo(...(tel.userData.lleva(q) ?? [])); };
+  vecino('tallador');
+  sinEspejo(pue, osos.grupo, gat.grupo, tel, ref.vidrio, ...veg.userData.menudo);
   const lago = agua(16, 16);
   const otra = otraOrilla(lago); // (553) lo que solo se ve desde la cumbre
   e.add(lago, otra.grupo);
@@ -141,7 +167,7 @@ export async function montar(lienzo, op) {
 
   const faroles = luces(osos, () => mom?.estorbos ?? []);
   e.add(faroles.grupo);
-  const LAMPARA6 = LAMPARAS[6].toArray(), LAMPARA7 = LAMPARAS[7].toArray();
+  const FAROL_DEL_TREN = LAMPARAS[11].clone(), LAMPARA6 = LAMPARAS[6].toArray(), LAMPARA7 = LAMPARAS[7].toArray();
 
   // ── «Tú»: hasta dónde llega lo recorrido ──
   const luzTu = LAMPARAS[15], campos = Math.min(3, Math.max(1, op.campos ?? 3));
@@ -285,7 +311,7 @@ export async function montar(lienzo, op) {
     for (let k = 0; k < 400 && paso1 > 0.01; k++) { q.addScaledVector(va, paso1); if (altura(q.x, q.z) > q.y) { q.addScaledVector(va, -paso1); paso1 /= 4; } }
     const s = alto / 100 / Math.max(0.1, enPantalla(q)[1] - enPantalla(q, 0, 1)[1]), malla = poste({ x: q.x, y: q.y - 1.5 * s, z: q.z }, s, Math.atan2(cam.position.x - q.x, cam.position.z - q.z));
     e.add(malla);
-    letreroPrado = { malla, firma };
+    letreroPrado = { malla, firma, en: [q.x, q.z, s] };
     luzPoste.set(q.x, q.y + 70 * s, q.z + 34 * s, 110 * s);
     pide();
   }
@@ -298,6 +324,8 @@ export async function montar(lienzo, op) {
   let gem = 0, desfase = 0, ultimo = null;
   /** Los segundos de la hora, para que todos vean la misma estrella: los del reloj de la app, sin los saltitos de preguntarlo cada poco. */
   const segundo = () => (((reloj + desfase) % 3600) + 3600) % 3600;
+  /** Los segundos del día a la hora `h`: la hora la da la app y el segundero, el reloj de la escena. */
+  const delDia = (/** @type {number} */ h) => { const s = Math.floor(h) * 3600 + segundo(), d = s - h * 3600; return d > 1800 ? s - 3600 : d < -1800 ? s + 3600 : s; };
   e.add(cieloAbierto.grupo, lluviaE);
 
   // ── La época: se arma la primera vez que hace falta; el resto del año no pesa ──
@@ -320,7 +348,7 @@ export async function montar(lienzo, op) {
   const EN_GRANDE = new Set(['meta', 'posada', 'cena', 'misa', 'doce', 'finde', 'desfile', 'farolitos', 'ahuachapan', 'antorcha', 'calabiuza', 'velitas', 'boda', 'aniversario', 'cine', 'baile', 'plaza', 'musicos', 'fotografo', 'retrato', 'fogata', 'inaugura', 'heroe']);
   /** Los momentos que se van de la plaza a otro sitio, y desde dónde se miran. */
   const AFUERA = { fogata: MIRADOR, obra: MIRADOR_OBRA, inaugura: MIRADOR_OBRA, cosecha: MIRADOR_HUERTO, siembra: MIRADOR_HUERTO, carpa: MIRADOR_CIRCO, ensayo: MIRADOR_CIRCO, funcion: MIRADOR_CIRCO, anden: MIRADOR_ANDEN, barquitos: MIRADOR_BARQUITOS, concurso: MIRADOR_CONCURSO, palmas: MIRADOR_PALMAS, cuentos: MIRADOR_CUENTOS, cine: MIRADOR_CINE,
-    mide: () => ({ p: [14.7, 12.1, 100], o: [14.3, 8.6, 77], fov: 24 }), pinta: () => ({ p: [22.6, 11.8, 93.5], o: [23.1, 8.4, 71], fov: 23 }),
+    mide: () => ({ p: [14.7, 12.1, 100], o: [14.3, 8.6, 77], fov: 24, alto: 10.6 }), pinta: () => ({ p: [22.6, 11.8, 93.5], o: [23.1, 8.4, 71], fov: 23 }),
     pizarra: () => (as < 1 ? { p: [-35.8, 6.4, 120], o: [-35.8, 2.7, 101], fov: 18 } : { p: [-36.1, 6.4, 122], o: [-36.3, 2.7, 101], fov: 28 }), capsula: () => (as < 1 ? { p: [-37.2, 9.4, 134], o: [-37, 2.3, 99.5], fov: 16.4 } : { p: [-37.4, 6, 117.5], o: [-37.2, 2.5, 99], fov: 33 }) };
   const loSuyo = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
   /** Mientras suena la rockola se baila, si lo que toca cede el paso. */
@@ -362,7 +390,7 @@ export async function montar(lienzo, op) {
     // Si se está mirando la plaza y el pueblo se va a otro lado (al prado, a la obra, a la escuela) o vuelve, la cámara lo sigue.
     const va = mirador1(momento), venia = miraba;
     miraba = va;
-    if (va !== venia && cual === 'plaza' && !libre && cuadro && !FOTO) ve('plaza', 2.2);
+    if (va !== venia && (cual === 'plaza' || cual === 'historia') && !libre && cuadro && !FOTO) ve(cual, 2.2);
     if (nav) {
       nav.visible = Boolean(dia.navidad);
       nav.regalos.visible = Boolean(dia.regalos);
@@ -390,6 +418,9 @@ export async function montar(lienzo, op) {
     if (bib.pon(dia.obra)) sinEspejo(bib.grupo);
     if (hue2.pon(dia.huerto)) sinEspejo(hue2.grupo);
     if (cir.pon(dia.circo)) sinEspejo(cir.grupo);
+    if (bar.pon(dia.pueblo, { deUna: FOTO || reposo.matches || !!dia.deUna })) { sinEspejo(bar.grupo); veg.userData.despeja(bar.estorba); }
+    bar.festeja(Boolean(dia.navidad));
+    if (vec.pon(dia.pueblo, { deUna: FOTO || reposo.matches || !!dia.deUna })) sinEspejo(vec.grupo);
     hayCirco(Boolean(dia.circo));
     revisa = true; // si se está en la orilla, lo que acaba de llegar al pueblo también se ve de lejos
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
@@ -410,8 +441,8 @@ export async function montar(lienzo, op) {
   sol.shadow.bias = -0.0004;
   sol.shadow.radius = 2.4;
   /** Hasta dónde llegan las sombras: el valle, o también la orilla cuando la cámara va para allá. */
-  const ALCANCE = { valle: [[0, 5, 45], 260, { left: -125, right: 125, top: 95, bottom: -75, near: 10, far: 520 }], orilla: [[8, 5, 118], 330, { left: -140, right: 140, top: 128, bottom: -128, near: 20, far: 640 }] };
-  let alcance = '';
+  const ALCANCE = { valle: [[0, 5, 45], 260, { left: -125, right: 125, top: 95, bottom: -75, near: 10, far: 520 }], orilla: [[8, 5, 118], 330, { left: -140, right: 140, top: 128, bottom: -128, near: 20, far: 640 }], maqueta: ALCANCE_MAQUETA };
+  let alcance = '', maq = /** @type {ReturnType<typeof maqueta> | null} */ (null);
   function abarca(cual) {
     if (cual === alcance) return;
     const [en, , caja] = ALCANCE[alcance = cual];
@@ -424,6 +455,8 @@ export async function montar(lienzo, op) {
   e.add(sol, sol.target, cen, rel);
   // (490) Lo que no cambia no se vuelve a dibujar en las sombras, y lo que no cabe en un punto de la pantalla no se dibuja.
   const sombras = FOTO || op.entero ? null : guardaSombras(r, sol), fino = FOTO || op.entero ? null : detalles(e, cam, op.hilo);
+  // (631) El tren, lo que cada quien lleva en la mano y lo que se saca a la plaza: lo que comparte material se dibuja de una vez.
+  const juntas = op.entero ? null : enUna(e, () => [tr, osos.grupo, bar.grupo, ult.grupo, glo.grupo, ...(mom ? [mom.grupo] : [])], { bichos: () => [tiempo, vis.grupo], deUna: FOTO, compila: FOTO ? undefined : (l) => compila(l), alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } });
 
   // ── La hora ──
   function ilumina(h) {
@@ -435,6 +468,7 @@ export async function montar(lienzo, op) {
     sol.color.copy(h.luz); sol.intensity = h.luzF; sol.position.copy(sol.target.position).addScaledVector(h.luzDe, ALCANCE[alcance][1]);
     cen.color.copy(h.cenit); cen.groundColor.copy(h.suelo); cen.intensity = h.cenitF; rel.color.copy(h.relleno); rel.intensity = h.rellenoF;
     U.uNiebla.value.copy(h.niebla); U.uNieblaSol.value.copy(h.nieblaSol); U.uNieblaD.value = h.nieblaD; U.uSolVista.value.copy(h.astroEn); U.uNoche.value = h.noche; U.uFaroles.value = h.faroles; U.uLuz.value.copy(h.luz); U.uLuzDe.value.copy(h.luzDe); U.uTinte.value.copy(h.tinte);
+    if (maq?.dentro) maq.luz(true, h);
   }
   let pasa = null; // la hora de «Un día en medio minuto», o null
   let hora = LISTAS[op.hora] ? op.hora : 'tarde', deHora = null, aHora = null, tHora = 1, actual = LISTAS[hora];
@@ -687,6 +721,7 @@ export async function montar(lienzo, op) {
     // Los viernes por la noche el pueblo está en el prado, y otros días en la obra o en la escuela: la vista de la plaza se va con ellos.
     get plaza() { return afuera(momentoDe(dia)) ?? { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
     milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
+    get calle() { return miraLaCalle(as); }, // (636)
     // (570) La escuela y su mural, a la altura de los ojos de quien llega.
     escuela: { p: [20, 12.3, 100], o: [19.2, 9.1, 77], fov: 24 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
@@ -884,29 +919,55 @@ export async function montar(lienzo, op) {
     };
     tAdelanta = setTimeout(sigue, 1200);
   }
+  // (563) En Historia, que nadie salga partido: se mira a quién hay delante al llegar, y después si alguien queda cortado.
+  const laFranja = () => ({ an, al, pie, franja: op.franja?.() || al }), quepan = encaja();
+  const acomoda = (dt, llega) => quepan.mira(dt, (a) => franja('historia', laFranja(), tu.p, afuera(momentoDe(dia)), a), () => [...aLaVista(osos.todos, vis.mascotas(reloj), reloj, mom?.grupo), ...vec.paradas()], marco(laFranja()), llega);
   const vista = (k) => {
+    if (VIVAS[k]) return VIVAS[k].pose;
     const v = VISTAS[k];
-    if (!v) return portada();
     if (k === 'orilla') return deOrilla();
     if (k === 'cueva') return frente(as);
     if (k === 'arriba') return asiento(as);
+    if (k === 'calle') return { p: new T.Vector3(...v.p), o: new T.Vector3(...v.o), fov: v.fov, aire: 0.3 };
+    if (!v) return franja(k, laFranja(), tu.p, afuera(momentoDe(dia)), k === 'historia' ? quepan.ajuste : undefined) ?? portada(); // (563)
     const ancho = Math.max(1, (k === 'plaza' || k === 'tren' || k === 'escuela' ? 1.5 : 1.05) / as);
     const p = new T.Vector3(...v.p), o = new T.Vector3(...v.o), fov = Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho));
     // En vertical sobra alto: se sube la mirada para que haya más cielo (ahí va el cartel) y menos prado.
     if (as < 1) o.y += p.distanceTo(o) * 2 * Math.tan((fov * Math.PI) / 360) * 0.13;
     return { p, o, fov, aire: 0.3 };
   };
+  /** Las vistas que se mueven solas: la cámara va con alguien. `empieza` y `acaba` los llama `ve`. */
+  const VIVAS = { gato: gat, teleferico: cabi, globo: eng };
   let nadan = 0, rodea = false, porSoltar = false; // `rodea`: la cámara va o viene de la cumbre, dándole la vuelta (553); `porSoltar`: al llegar abajo queda libre
-  let saleDe = '', cual = VISTAS[op.vista] ? op.vista : 'portada', pose = vista(cual), deP = null, aP = null, tP = 1, dura = 1, libre = false;
+  let saleDe = '', cual = VISTAS[op.vista] && !VIVAS[op.vista] ? op.vista : 'portada', pose = vista(cual), deP = null, aP = null, tP = 1, dura = 1, libre = false;
   const raton = new T.Vector2(), suave = new T.Vector2(), ctl = new OrbitControls(cam, lienzo);
   // Mientras la cámara es fija, el dedo mueve la página.
   lienzo.style.touchAction = 'pan-y';
   Object.assign(ctl, { enabled: false, enableDamping: true, dampingFactor: 0.07, minPolarAngle: 0.72, maxPolarAngle: 1.53, minAzimuthAngle: -0.95, maxAzimuthAngle: 0.95, minDistance: 14, maxDistance: 175, zoomSpeed: 0.7, rotateSpeed: 0.55, panSpeed: 0.7, screenSpacePanning: false, zoomToCursor: true });
   ctl.addEventListener('change', () => pide());
+  maq = maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren: tr, laguna: lag, lago, faro: far.grupo, fuera: [...lejanias, ...tiempo.userData.lejos, lluviaE, lago], estorba: () => { const q = bar.estorba; return q && ((x, z, r) => q(x, z, r) || dondeJuegan(x, z, r)); }, quieto: () => reposo.matches, aire: () => (op.margen?.() ?? [24, 16]).map((v) => v / (al - pie)) }); // (622)
+  /** (622) Pone el valle sobre la mesa (maqueta.js), o lo devuelve a su sitio. Es de una vez: el fundido lo hace la página. */
+  function enLaMesa(si) {
+    if (si === maq.dentro) return;
+    if (si) { VIVAS[cual]?.acaba(); cortaCaminata(); sueltaLetrero(true); if (gru.dentro || cual === 'cueva') gru.corta(); }
+    maq.ve(si);
+    libre = ctl.enabled = si;
+    lienzo.style.touchAction = si ? 'none' : 'pan-y';
+    [cual, saleDe, tP, rodea, porSoltar] = [si ? 'maqueta' : 'portada', '', 1, false, false];
+    abarca(si ? 'maqueta' : 'valle');
+    if (si) maq.abre(as); else pose = portada();
+    alumbra();
+    espejo = 0;
+    alCambiar?.();
+    pide();
+  }
   /** Vuela a otra vista. `calma`: cuántas veces más despacio. */
   function ve(k, calma = 1) {
+    if (k === 'maqueta') { enLaMesa(true); return; }
+    enLaMesa(false);
     if (k === 'cueva') { gru.prepara(as); antes = 0; if (gru.dentro) { cual = k; gru.entra(); pide(); return; } }
-    if (k !== 'orilla') { cortaCaminata(); alza.a = 0; } else if (cual !== 'orilla') alza.k = alza.a = 0;
+    // (563) La que aún no empieza sigue en pie: al guardar desde una pestaña se pasa por la portada antes de ir a la orilla. Si no se va, la quita `deja`.
+    if (k !== 'orilla') { if (cual === 'orilla') cortaCaminata(); alza.a = 0; } else if (cual !== 'orilla') alza.k = alza.a = 0;
     if (libre) {
       libre = ctl.enabled = false;
       lienzo.style.touchAction = 'pan-y';
@@ -915,14 +976,23 @@ export async function montar(lienzo, op) {
     rodea = k === 'arriba' || cual === 'arriba' || (rodea && tP < 1);
     if (rodea && otra.prepara()) { const l = []; otra.grupo.traverse((o) => { if (/** @type {any} */ (o).material) l.push(o); }); compila(l); }
     porSoltar = false;
+    // (561) De la cabina se sale mientras ella sigue andando; por qué ventana, lo escoge ella según a dónde se va y lo que se tarda.
+    const cambia = cual !== k, sale = gru.dentro ? vista('cueva') : cambia && tP === 1 && VIVAS[cual]?.pose.boca ? VIVAS[cual].pose : pose, tarda = (p) => (reposo.matches ? 0.01 : rodea ? 2.7 * calma : (1.1 + Math.min(1.1, sale.p.distanceTo(p) / 120)) * calma);
+    const alSalir = cambia && VIVAS[cual]?.acaba(vista(k).p, tarda(vista(k).p)), alEntrar = VIVAS[k]?.empieza(reloj, sale.p, tarda(vista(k).p));
     saleDe = tP < 1 && saleDe === 'orilla' ? saleDe : cual;
+    // (563) El letrero del prado y su luz se van con su texto: en vertical está plantado justo enfrente de la plaza.
+    if (letreroPrado && (esFranja(k) || esFranja(cual))) { letreroPrado.malla.visible = !esFranja(k); luzPoste.w = esFranja(k) ? 1 : 110 * letreroPrado.en[2]; }
     cual = k;
-    deP = pose;
+    vira = null;
+    deP = sale;
     if (k !== 'orilla') sueltaLetrero(); // se sale desde donde esté la cámara
     letra.k = 0;
+    if (k === 'historia') acomoda(0, true);
     aP = vista(k);
-    if (gru.dentro) { gru.sale(); deP = vista('cueva'); }
-    dura = reposo.matches ? 0.01 : rodea ? 2.7 * calma : (1.1 + Math.min(1.1, deP.p.distanceTo(aP.p) / 120)) * calma;
+    // (563) Entre las pestañas y la portada la lleva un resorte: se puede cambiar de idea a medio camino.
+    if (calma > 0.1 && !reposo.matches && [k, saleDe].every((q) => q === 'portada' || esFranja(q))) tira.empieza(pose, calma); else tira.deja();
+    if (gru.dentro) gru.sale();
+    dura = Math.max(tarda(aP.p), alSalir || 0, alEntrar || 0);
     tP = 0;
     alCambiar?.();
     pide();
@@ -960,8 +1030,35 @@ export async function montar(lienzo, op) {
     pide();
   }
   const LIM = new T.Box3(new T.Vector3(-85, 0, 10), new T.Vector3(75, 52, 118));
+  /** Cuánto se gira, siempre por el lado por el que se empezó: aunque la mirada de llegada se siga moviendo, no cambia de lado a medio vuelo. */
+  let vira = null;
+  const tira = resorte(); // (563)
+  /** Desde la canasta o la cabina se ve hasta donde acaba el agua. */
+  const enAire = () => [cual, tP < 1 && saleDe].some((k) => k === 'globo' || k === 'teleferico');
+  const porAqui = (d) => { vira = vira === null ? Math.atan2(Math.sin(d), Math.cos(d)) : d + 2 * Math.PI * Math.round((vira - d) / (2 * Math.PI)); return vira; };
   /** Entre dos encuadres. */
-  function entrePoses(a, b, k) { return { p: a.p.clone().lerp(b.p, k), o: a.o.clone().lerp(b.o, k), fov: mezcla(a.fov, b.fov, k), aire: mezcla(a.aire, b.aire, k) }; }
+  function entrePoses(a, b, k) {
+    const p = a.p.clone().lerp(b.p, k);
+    // (561) En la cabina se entra y se sale por la ventana: la curva llega derecho a ella por `boca`.
+    if (a.boca || b.boca) {
+      const q = 1 - k, x = v5.copy(a.p), y = v6.copy(b.p);
+      if (a.boca) x.add(a.boca);
+      if (b.boca) y.add(b.boca);
+      p.copy(a.p).multiplyScalar(q ** 3).addScaledVector(x, 3 * q * q * k).addScaledVector(y, 3 * q * k * k).addScaledVector(b.p, k ** 3);
+    }
+    // (560) Donde se aterriza entre la gente se baja al final, y de ahí se sale para arriba: así no se cruza por en medio de nadie.
+    const n = Math.min(24, Math.max(6, Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z) * 0.4));
+    if (b.posa) p.y = mezcla(a.p.y, b.p.y, k ** n);
+    if (a.posa) p.y = mezcla(a.p.y, b.p.y, 1 - (1 - k) ** n);
+    let o = a.o.clone().lerp(b.o, k);
+    // (562) Y la mirada gira pareja de un lado al otro, a lo largo de todo el vuelo: con el punto de mira en línea recta, al pasarle cerca daba un latigazo.
+    if (a.boca || b.boca) {
+      const t = k < 0.5 ? Math.cbrt(k / 4) : 1 - Math.cbrt((1 - k) * 2) / 2, da = v5.copy(a.o).sub(a.p), db = v6.copy(b.o).sub(b.p), la = da.length(), lb = db.length(), hacia = (d) => [Math.atan2(d.x, d.z), Math.atan2(d.y, Math.hypot(d.x, d.z))];
+      const [ya, pa] = hacia(da), [yb, pb] = hacia(db), s = paso(0, 1, t), y = ya + porAqui(yb - ya) * s, c = mezcla(pa, pb, s);
+      o = new T.Vector3(Math.sin(y) * Math.cos(c), Math.sin(c), Math.cos(y) * Math.cos(c)).multiplyScalar(mezcla(la, lb, s)).add(p);
+    }
+    return { p, o, fov: mezcla(a.fov, b.fov, k), aire: mezcla(a.aire, b.aire, k), cerca: mezcla(a.cerca ?? 4, b.cerca ?? 4, k), pisa: mezcla(a.pisa ?? 1.5, b.pisa ?? 1.5, k), posa: k > 0.99 && b.posa };
+  }
   /** `real`: lo que de verdad pasó desde el cuadro anterior; en un aparato lento, `dt` se queda corto. */
   function encuadra(dt, real = dt) {
     if (paseo.t < 1) {
@@ -973,8 +1070,9 @@ export async function montar(lienzo, op) {
     }
     if (caminata && cual === 'orilla' && tP === 1) sigueCaminata(real);
     // En la orilla, lo que falte se arma ya; si se está saliendo hacia ella, la cámara espera a que esté. Con una compra recién guardada, mientras sale el recibo.
-    else if (caminata && cual === 'portada') ori.prepara(LIGERO ? 9 : 14);
+    else if (caminata && (cual === 'portada' || esFranja(cual))) ori.prepara(LIGERO ? 9 : 14);
     if (cual === 'orilla' && !FOTO && !ori.prepara(tP === 0 ? 24 : 6) && tP === 0) return;
+    if (maq.dentro) { maq.encuadra(real); return; }
     if (libre) {
       ctl.target.clamp(LIM.min, LIM.max);
       ctl.update(dt);
@@ -994,11 +1092,16 @@ export async function montar(lienzo, op) {
       alza.k = Math.abs(falta) < 0.0008 || reposo.matches ? alza.a : alza.k + falta * cerca1(real, 5);
       pose = deOrilla();
     }
+    if (cual === 'historia' && !libre && !guia && !tira.va && tP === 1 && !reposo.matches && acomoda(real, false)) tira.empieza(pose, 2.4);
     if (guia) pose = entrePoses(pose, tomaDe(guia), cerca1(real, guia.deprisa ? 4.5 : 2.6));
-    else if (tP < 1) {
+    else if (tira.va) {
+      pose = tira.da(dt > 1 ? dt : Math.min(real, 0.12), vista(cual));
+      tP = tira.va ? 0.5 : 1;
+    } else if (tP < 1 || VIVAS[cual]) {
+      if (VIVAS[cual]) aP = vista(cual);
       tP = Math.min(1, tP + dt / dura);
       const k = tP < 0.5 ? 4 * tP ** 3 : 1 - (-2 * tP + 2) ** 3 / 2;
-      pose = rodea ? vuelo(deP, aP, paso(0, 1, tP), cual === 'arriba') : entrePoses(deP, aP, k);
+      pose = rodea && tP < 1 ? { ...vuelo(deP, aP, paso(0, 1, tP), cual === 'arriba'), cerca: aP.cerca, pisa: aP.pisa } : entrePoses(deP, aP, k);
       if (!rodea && (cual === 'playa' || saleDe === 'playa')) pose.p.y += 9 * Math.sin(Math.PI * k); // (554) por encima de los techos y del tren
       if (tP === 1 && porSoltar) { porSoltar = false; suelta(); return; }
     }
@@ -1006,24 +1109,26 @@ export async function montar(lienzo, op) {
     suave.lerp(raton, a);
     // Un vaivén mínimo, para que el volumen se note sin tocar nada.
     const vx = (suave.x * 5.2 + Math.sin(reloj * 0.16) * 0.9) * pose.aire * m, vy = (-suave.y * 1.7 + Math.sin(reloj * 0.11) * 0.25) * pose.aire * m;
-    cam.position.set(pose.p.x + vx, Math.max(pose.p.y + vy, altura(pose.p.x + vx, pose.p.z) + 1.5), pose.p.z);
-    if (cam.fov !== pose.fov) {
+    cam.position.set(pose.p.x + vx, Math.max(pose.p.y + vy, altura(pose.p.x + vx, pose.p.z) + (pose.pisa ?? 1.5)), pose.p.z);
+    if (cam.fov !== pose.fov || cam.near !== (pose.cerca ?? 4)) {
       cam.fov = pose.fov;
+      cam.near = pose.cerca ?? 4;
       cam.updateProjectionMatrix();
     }
     cam.lookAt(pose.o);
   }
 
   // ── Dónde cae cada cosa en la pantalla ──
-  const v3 = new T.Vector3(), v4 = new T.Vector3(), lado = new T.Vector3();
+  const v3 = new T.Vector3(), v4 = new T.Vector3(), v5 = new T.Vector3(), v6 = new T.Vector3(), lado = new T.Vector3();
   /** Desde la orilla, el pueblo queda a ciento cincuenta metros: los ositos y lo pequeño no dan sombra ni se reflejan, y ni ellos ni
-   * sus prendas llevan contorno. A esa distancia no llega a verse. */
+   * sus prendas llevan contorno. A esa distancia no llega a verse. `raso`: lo que es grande pero bajito, como las matas del prado, tampoco da sombra. */
   const radio = (o) => { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return g.boundingSphere.radius; };
   /** Una mecha, una llamita, una copa: hasta setenta centímetros, unos seis puntos de pantalla. Su resplandor sí se queda. Lo que empieza a crecer no cuenta: aún no se sabe cuánto medirá. */
   const chispa = (o) => { const k = o.matrixWorld.getMaxScaleOnAxis(); return k > 0.02 && o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o.material.isShaderMaterial && Boolean(o.geometry.attributes.position) && radio(o) * k < 0.36; };
   let lejos = false, revisa = false, ibaAlgo = false, sinSombra = [], sinReflejo = [], sinLinea = [];
   function deLejos(si) {
     lejos = si;
+    juntas?.para(si);
     revisa = false;
     pla.grupo.visible = enPlaya.grupo.visible = yo.obj.visible = compa.grupo.visible = vah.visible = hue.visible = !si;
     for (const o of sinSombra) o.castShadow = true;
@@ -1038,7 +1143,7 @@ export async function montar(lienzo, op) {
     e.traverse((o) => {
       if (o.userData.fina || (o.isSkinnedMesh && o.material.side === T.BackSide) || chispa(o)) { sinLinea.push([o, o.layers.mask]); o.layers.set(31); return; }
       if (!o.isMesh || !(o.castShadow || o.layers.mask === 1)) return;
-      if (!o.isSkinnedMesh) {
+      if (!o.isSkinnedMesh && !o.userData.raso) {
         if (o.material.isShaderMaterial || !o.geometry.attributes.position || radio(o) * o.matrixWorld.getMaxScaleOnAxis() > (o.isInstancedMesh ? 1.7 : 3)) return;
       }
       if (o.castShadow) { o.castShadow = false; sinSombra.push(o); }
@@ -1058,13 +1163,15 @@ export async function montar(lienzo, op) {
     const [p, dx, dy] = ANCLAS[k];
     return enPantalla(p ?? tu.p, dx, dy);
   };
-  /** La caja que ocupa un sitio: la plaza, la laguna o el claro de la visita. */
+  /** La caja que ocupa un sitio: la plaza, la laguna, el claro de la visita o, en vertical, el pie del letrero (520). */
   const CAJAS = { osos: [-1, 1].flatMap((s) => [0.4, 5.4].map((h) => rellanos.osos.clone().add(new T.Vector3(4.6 * s, h, 0)).toArray())), estacion: [-1, 1].flatMap((s) => [ESTACION.clone().add(new T.Vector3(4.6 * s, 0, 2)).toArray(), ESTACION.clone().add(new T.Vector3(2.4 * s, 7.4, 2)).toArray()]), plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
   /** La caja de un oso en la pantalla, esté donde esté. */
   const cajaDe = (s) => { const p = s.obj.position, m = s.alto; return [...enPantalla(p, -m * 0.4, m), ...enPantalla(p, m * 0.4, 0)]; };
+  /** (520) El pie del letrero en vertical: el sitio de la derecha, si ahí cabe entero en la pantalla. */
+  const pieDelPoste = () => { const l = POSTES.map(([x, z]) => [x, altura(x, z), z]); return enPantalla(new T.Vector3(...l[0]))[0] < an - 30 ? l[0] : l[1]; };
   const caja = (k) => {
     if (k === 'visita' && vis.cedido) return null; // (532) el claro es de otros por un rato
-    const q = (k === 'visita' ? vis.esquinas : k === 'claro' ? vis.claro : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
+    const q = (k === 'visita' ? vis.esquinas : k === 'claro' ? vis.claro : k === 'letrero' ? [pieDelPoste()] : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   };
 
@@ -1084,6 +1191,7 @@ export async function montar(lienzo, op) {
     [an, al] = op.caja();
     pie = op.pie?.() ?? 0;
     as = an / (al - pie);
+    glo.corto = as >= 1.3 && ((op.margen?.()?.[0] ?? 34) - 34) / al > 0.37; // (562) el saldo queda a media pantalla: el globo no pasa por detrás
     vis.ponLugar(as < 1.07);
     if (caminata) { midesCaminata(); if (caminata.t <= 0) paseaA(caminata.c0); } else if (paseo.d) { paseo.fijo = null; paseaA(centro()); }
     colocaMundos();
@@ -1091,6 +1199,7 @@ export async function montar(lienzo, op) {
     lago.getRenderTarget().setSize(Math.round(Math.min(1280, an * 0.55)), Math.round(Math.min(1280, al * 0.55)));
     cam.setViewOffset(an, al - pie, 0, 0, an, al);
     if (guia) pose = tomaDe(guia);
+    else if (maq.dentro) maq.mide(as);
     else if (!libre) {
       if (tP < 1) aP = vista(cual);
       else pose = vista(cual);
@@ -1195,11 +1304,18 @@ export async function montar(lienzo, op) {
     if (est.mueve(reloj, y, dia.visita?.anden === 'sale', tr.userData.vagon)) { sinEspejo(est.grupo); revisa = true; }
     nadan += (Number(Boolean(mom?.nada)) - nadan) * (FOTO || !cuadro ? 1 : Math.min(1, dt * 0.35));
     lag.userData.mueve(reloj, nadan, !/^(charcos|barquitos)$/.test(momentoDe(dia)));
-    tel.userData.mueve(reloj, FOTO ? 0 : dt, dia.teleferico !== false);
+    const seg = ult.mira(reloj, !FOTO && op.doce ? ((op.doce() % 86400) + 86400) % 86400 : null, { hoy: dia.cabinas, anda: dia.teleferico !== false, alguien: cabi.fase !== 'no' });
+    tel.userData.mueve(reloj, FOTO || seg !== null ? 0 : Math.max(dt, 1e-6), ult.corre || cabi.dentro, seg ?? (FOTO ? reloj : segundo()));
+    if (typeof dia.teleferico === 'string') vecino(dia.teleferico);
+    cabi.mueve(reloj, dt, { alto: as, raton: suave, deUna: reposo.matches });
+    ult.mueve(reloj, { foto: FOTO, calma: reposo.matches, sola: FOTO && U.uNoche.value > 0.5 && !dia.teleferico }); // en una foto de noche, vacías
+    eng.mueve(reloj, dt, { hoy: dia.globo, doce: op.doce ? op.doce() : dia.globo?.s === undefined ? laHora() * 3600 : (dia.globo.sale ?? 0) + dia.globo.s, seg: segundo(), alto: as, raton: suave, deUna: reposo.matches, ojo: tP === 1 && cual !== 'portada' && !libre ? cam.position : null }); // (562)
     roc.mueve(reloj, dt);
+    gat.mueve(reloj, dt, { alto: as, llueve: tiempo.hoy.lluvia, deUna: reposo.matches, vigila: cual !== 'portada' });
     vis.mueve(reloj, dt, tr.userData.va(reloj).falta, tiempo.hoy.lluvia);
     const h = elFrio(dt, !cuadro || reposo.matches);
     rel0.pon(h);
+    bar.mueve(reloj, h, cam);
     tiempo.aves(reloj, dt, U.uNoche.value < 0.6 && !reposo.matches, { deUna: FOTO || !cuadro, lleva: FOTO ? dia.escampo : undefined });
     miran(dt);
     const deGolpe = FOTO || !cuadro || reposo.matches;
@@ -1246,8 +1362,12 @@ export async function montar(lienzo, op) {
     pes.mueve(reloj, dt);
     osos.anima(reloj, [suave.x, suave.y], reposo.matches, cam.position);
     pes.remata(reloj, dt);
+    vec.mueve(reloj, { s: delDia(h), fecha: dia.hoy ?? '2026-12-24', cabe: !mom?.deCamino && cabeEnLaPlaza(momentoDe(dia), dia), llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position, obra: bar.obra });
     if (!estaAlla) compa.mueve(reloj, dt, { s: tu.s, h, saluda: yo.saluda ?? 0, deUna: deGolpe });
     mom?.remata(reloj);
+    if (!cabi.luz(LAMPARAS[11])) { if (ult.luz) LAMPARAS[11].set(...ult.luz); else LAMPARAS[11].copy(FAROL_DEL_TREN); } // ese farol queda al otro lado de la montaña: desde la cabina, o con el último viaje, no se ve
+    if (maq.dentro) maq.mueve(reloj);
+    juntas?.mueve(cam.position);
   }
   function pinta(ahora) {
     pedido = false;
@@ -1278,9 +1398,11 @@ export async function montar(lienzo, op) {
     if (guia) subePelicula(seguido);
     chi.va(dt);
     encuadra(dt, seguido);
-    if (!FOTO) otra.ve(cual === 'arriba' || (rodea && tP < 1));
+    const arriba = cual === 'arriba' || Boolean(rodea && tP < 1);
+    if (!FOTO) otra.ve(arriba, arriba || enAire());
     otra.mueve(reloj, dt, { sube: altitud, llega: enCumbre, deUna: reposo.matches });
     mueve(vive);
+    if (VIVAS[cual]?.pose.boca || (tP < 1 && deP?.boca)) encuadra(0); // va dentro de algo que se acaba de mover
     // Rehacer las sombras y el espejo unas 45 veces por segundo basta: en un monitor de 240 Hz no hace falta en uno de cada dos cuadros.
     const cada = Math.max(CALIDAD[ritmo.nivel][1], conAhorro ? Math.round(fps / 45) : 0);
     cuadro++;
@@ -1304,12 +1426,13 @@ export async function montar(lienzo, op) {
         ventana = n60 = 0;
       }
     }
-    if (!quieto || tHora < 1 || tP < 1 || sube) pide();
+    // En reposo no hay más cuadros que los pedidos: al llegar a la cascada con la cueva ya lista hace falta uno más para entrar.
+    if (!quieto || tHora < 1 || tP < 1 || sube || (cual === 'cueva' && gru.lista && !gru.dentro)) pide();
   }
   // Tocar un osito: saluda y dice quién es.
   const quien = (x, y, holgura = 0) => {
     let mejor = null, d0 = 1e9;
-    for (const s of osos.todos) {
+    for (const s of [...osos.todos, ...vec.todos]) {
       if (!s.obj.visible) continue; // quien ya se fue a casa no se toca donde estuvo
       const c = osos.cabeza(s, 0.5), lejos = c.distanceTo(cam.position), rad = ((s.alto * 0.62) / lejos / Math.tan((cam.fov * Math.PI) / 360)) * ((al - pie) / 2) + 6 + holgura;
       v3.copy(c).project(cam);
@@ -1383,6 +1506,8 @@ export async function montar(lienzo, op) {
     /** La cámara va hasta el letrero `i`. */
     veLetrero(i, calma) { cualAviso = i; ve('letrero', calma); },
     get hayOrilla() { return Boolean(paseo.d); },
+    /** (520) Dónde está plantado el letrero del prado: [x, z, cuánto mide su pie]. Lo usan las pruebas. */
+    get posteEn() { return letreroPrado?.en ?? null; },
     ponOrilla, orilla: ori, paseaA, miraA, volteaLetrero,
     /** (519) Lo que se toca en la orilla, en la pantalla: [izquierda, arriba, derecha, abajo], o null si no está. */
     cajaOrilla(k, m) {
@@ -1396,7 +1521,10 @@ export async function montar(lienzo, op) {
       const { x, oso } = ori.tu;
       return oso ? [...enPantalla(ori.enMundo(x, undefined, oso.alto), -oso.alto * 0.42, 0), ...enPantalla(ori.enMundo(x), oso.alto * 0.42, 0)] : null;
     },
-    mide, ve, suelta, gira, retrata, rodaje, postal, fotoDelDia, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, caja, quien, pide,
+    mide, ve, suelta, gira, retrata,
+    /** (622) La maqueta: `prepara` la arma y deja listos sus sombreadores, sin enseñarla; `sola`, a cuántos grados por segundo gira si nadie la toca. */
+    maqueta: { prepara: () => maq.alista(compila), sola: (v) => { maq.gira(v); pide(); }, mueve: (...a) => { maq.empuja(...a); pide(); } },
+    rodaje, postal, fotoDelDia, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
     /** Un punto del cable del teleférico: 0 abajo, 1 arriba. */
@@ -1404,7 +1532,7 @@ export async function montar(lienzo, op) {
     /** (520) Lleva el letrero del prado a donde diga `op.poste`, si cambió. */
     plantaPoste,
     /** Dónde está la cabeza del osito que acaba de saludar. */
-    cabezaDe: (nombre) => { if (gru.dentro) return gru.tocado && enPantalla(v4.copy(gru.tocado)); if (nombre === 'El gato escondido') return vis.oculto.cabeza ? enPantalla(v4.copy(vis.oculto.cabeza), 0, 1.1) : undefined; if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; if (nombre.startsWith('casa:')) { const q = gente.donde(nombre); return q && enPantalla(v4.set(q[0], q[1] + 1.3, q[2])); } const s = osos.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
+    cabezaDe: (nombre) => { if (gru.dentro) return gru.tocado && enPantalla(v4.copy(gru.tocado)); if (nombre === 'El gato escondido') { const c = gat.cabeza ?? vis.oculto.cabeza; return c ? enPantalla(v4.copy(c), 0, 1.1) : undefined; } if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; if (nombre.startsWith('casa:')) { const q = gente.donde(nombre); return q && enPantalla(v4.set(q[0], q[1] + 1.3, q[2])); } const s = osos.todos.find((o) => o.nombre === nombre) ?? vec.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
     /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */
     sube(a, ms = 0) {
       if (ms > 0 && !reposo.matches) sube = { de: altitud, a, t: 0, dura: ms / 1000 };
@@ -1468,6 +1596,8 @@ export async function montar(lienzo, op) {
     get momento() { return momentoDe(dia); },
     /** (572) Lo que hoy dice la pizarra, para quien lo lea fuera del lienzo. */
     get renglones() { return dia.pizarra; },
+    /** (636) Si ya hay algo en la calle nueva, y quién de allá anda en la plaza. */
+    get hayCalle() { return bar.hay; }, get asoma() { return vec.asomado; },
     /** (573) Las cintas del cofre de la ceiba, si se ve. */
     get cofre() { return dia.capsula; },
     /** Lo que se oye y se ve pasar ahora mismo, para el altavoz y para quien mueve la cámara: si el músico toca, cuántos cohetes hay, por dónde va
@@ -1477,6 +1607,8 @@ export async function montar(lienzo, op) {
       return { t: reloj, ...(FOTO ? {} : { h: laHora() }), musica: Boolean(ve('musico')?.toca), cohetes: Math.max(nav?.fuerza.value ?? 0, fiesta.value), ...tr.userData.va(reloj), estrellas: cieloAbierto.abajo, cumbre: enCumbre, clavados: mom?.clavados ?? -1, pesca: Boolean(pesca && (!pesca.fiesta || pesca.fiesta[4]?.casa)) };
     },
     get hora() { return hora; }, get vista() { return cual; }, get libre() { return libre; }, get enPortada() { return cual === 'portada' && !libre && tP >= 0.5; },
+    /** Si la cámara ya llegó: a medio vuelo, nada está donde va a quedar. */
+    get llego() { return tP === 1 && !tira.va; },
     get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel: ritmo.nivel }; },
     /** El ratón, de -1 a 1 en cada eje. */
     raton(x, y) { if (helado) return; raton.set(x, y); if (Math.hypot(x - donde.x, y - donde.y) > 0.012) { donde.set(x, y); quieto1 = 0; } },
@@ -1494,9 +1626,11 @@ export async function montar(lienzo, op) {
      * Un cuadro suelto, para grabar un video: el segundo `t`, la cámara (`p` y `o`, o la portada si faltan), la hora como mezcla de dos
      * y hasta dónde va «Tú». Con los mismos datos sale siempre el mismo cuadro.
      */
-    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja, pasa: seguida, banderas, ligera = false, dt = 0, ver = true, cueva, arriba, desde = 'portada' }) {
+    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja, pasa: seguida, banderas, ligera = false, dt = 0, ver = true, cueva, arriba, mesa = false, desde = 'portada', vuela = false }) {
       horaFoto = aguja ?? { amanecer: 6.18, lluvia: 15.6, dia: 10.17, tarde: 17.6, noche: 20.1 }[k < 0.5 ? a : b] ?? 10.17;
       reloj = t;
+      enLaMesa(mesa);
+      if (mesa && !p) { const v = mirada(as); [p, o, fov] = [v.p.toArray(), v.o.toArray(), v.fov]; } // (622)
       actual = seguida === undefined ? mezclaHoras(LISTAS[a], LISTAS[b], k) : luzDelPaso(seguida);
       alumbra();
       // (552) La cueva, a los `cueva` segundos de entrar.
@@ -1512,7 +1646,7 @@ export async function montar(lienzo, op) {
         const q = vuelo(vista(desde), vista('arriba'), arriba, true);
         [p, o, fov] = [p ?? q.p.toArray(), o ?? q.o.toArray(), fov ?? q.fov];
       }
-      otra.ve(arriba !== undefined);
+      otra.ve(arriba !== undefined, arriba !== undefined || enAire());
       enFoto = arriba ?? 0;
       otra.mueve(t, 1, { sube: alt ?? altitud, llega: enCumbre, deUna: true });
       if (alt !== undefined) {
@@ -1522,12 +1656,14 @@ export async function montar(lienzo, op) {
       banderas?.forEach((v, i) => ponBandera(i, v)); // 0, plegada: así están antes de llegar (484)
       if (p) {
         cam.position.set(...p);
-        cam.position.y = Math.max(cam.position.y, altura(p[0], p[2]) + 1.5);
+        cam.position.y = Math.max(cam.position.y, mesa ? maq.alto(p[0], p[2]) : altura(p[0], p[2]) + 1.5);
         cam.fov = fov;
         cam.updateProjectionMatrix();
         cam.lookAt(...o);
-      } else encuadra(9);
+        if (mesa) maq.luz(false);
+      } else encuadra(vuela ? dt : 9);
       mueve(dt);
+      if (!p && (VIVAS[cual]?.pose.boca || (tP < 1 && deP?.boca))) encuadra(0);
       if (!ver) return; // un paso de algo que no se puede saltar (606), sin pintarlo
       r.shadowMap.needsUpdate = sombras;
       espejo = 0;
@@ -1546,6 +1682,10 @@ export async function montar(lienzo, op) {
       }
       if (pes.activa) { pes.toca(); pide(); return 'La pesca'; } // (606) en plena partida, tocar es lanzar o jalar
       const s = quien(x, y);
+      if (gat.cabeza && !(s && s.obj.position.distanceTo(cam.position) < gat.cabeza.distanceTo(cam.position))) {
+        const [a, b] = enPantalla(v4.copy(gat.cabeza), 0, -0.5), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
+        if (Math.hypot(a - x, b - y) < Math.max(14, m * 1.3)) { gat.toca(reloj); pide(); return 'El gato escondido'; }
+      }
       // Quien sube con «Tú» es más chico: si el dedo cae en él, es para él.
       if (compa.cabeza && (!s || s === yo)) {
         const [a, b] = enPantalla(v4.copy(compa.cabeza), 0, -0.5), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
@@ -1560,6 +1700,18 @@ export async function montar(lienzo, op) {
       if (!s && (cual === 'plaza' || libre)) {
         const [a, b] = enPantalla(v4.set(ROCKOLA[0], PISO + 1.4, ROCKOLA[1])), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
         if (Math.hypot(a - x, (b - y) * 0.7) < Math.max(22, m * 1.15)) return 'La rockola';
+      }
+      // (561) Una cabina del teleférico: se sube a la amarilla, que es donde hay sitio.
+      if (!s && !cabi.dentro && ult.puede) for (const c of tel.userData.cabinas) {
+        const [a, b] = enPantalla(v4.copy(c.position), 0, -2.6), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
+        v3.copy(c.position).project(cam);
+        if (v3.z < 1 && Math.hypot(a - x, b - y) < Math.max(20, m * 2)) return 'El teleférico';
+      }
+      // (562) El globo.
+      if (!s && !eng.dentro && eng.hay) {
+        const [a, b] = enPantalla(v4.copy(glo.grupo.position), 0, 10), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]), [, c] = enPantalla(v4.copy(glo.grupo.position), 0, 1);
+        v3.copy(glo.grupo.position).project(cam);
+        if (v3.z < 1 && (Math.hypot(a - x, b - y) < Math.max(20, m * 5.6) || (Math.abs(a - x) < Math.max(20, m * 2.2) && Math.abs(c - y) < Math.max(20, m * 2.4)))) return 'El globo';
       }
       if (!s) {
         const casa = gente.toca(x, y, cam, (p) => enPantalla(p), (p) => Math.abs(enPantalla(p, 1, 0)[0] - enPantalla(p)[0]));
@@ -1588,7 +1740,15 @@ export async function montar(lienzo, op) {
     /** Cuánto han subido las banderas de la cabaña y de la torre, de 0 a 1. Lo usan las pruebas. */
     get izadas() { return [iza.x, iza.y]; },
     /** (600) Dónde está ahora el gato, con la cabeza en metros del valle; nulo si ahora no está: fue al claro, se mojaba o la plaza está de fiesta. */
-    get gato() { const c = vis.oculto.cabeza; return c && { id: vis.oculto.cual, cabeza: c.toArray(), pantalla: enPantalla(v4.copy(c)) }; },
+    get gato() { const c = gat.cabeza && vis.oculto.quiere === 'banca' ? gat.cabeza : vis.oculto.cabeza; return c && { id: vis.oculto.cual, cabeza: c.toArray(), pantalla: enPantalla(v4.copy(c)) }; },
+    /** (561) La cabina amarilla: si anda, por dónde va y quién va en ella; y, si alguien se subió, la cámara y el vecino. */
+    /** El último viaje del teleférico (561), para las pruebas. */
+    get ultimo() { return ult.va; },
+    get enCabina() { return { fase: cabi.fase, anda: ult.puede, quien: cabi.quien, ...cabi.va }; },
+    /** (562) El globo: si ahora se puede subir, por dónde va y dónde está. */
+    get enGlobo() { return { ella: glo.ella?.huesos[7].getWorldPosition(v3).toArray(), fase: eng.fase, hay: eng.hay, tramo: eng.tramo, s: eng.s, roces: eng.roces, corto: glo.corto, lleno: glo.lleno, sitio: glo.grupo.position.toArray(), camara: [...eng.pose.p.toArray(), ...eng.pose.o.toArray()] }; },
+    /** (560) El gato, mientras se le sigue: en qué va, dónde está y dónde está la cámara. Lo usan el cartel y las pruebas. */
+    get aGatas() { return { fase: gat.fase, ...gat.va, camara: [...gat.pose.p.toArray(), ...gat.pose.o.toArray()], pantalla: gat.cabeza && enPantalla(v4.copy(gat.cabeza), 0, -0.5) }; },
     /** (601) Suena `id` y la plaza baila al compás de `segundos()`, lo que lleva la canción; sin nada, cada quien vuelve a lo suyo. */
     rockola(id = '', segundos, mas = {}) { const antes = momentoDe(dia); roc.toca(id, segundos, reloj); ponDia(mas, antes); },
     /** (606) Un minuto con el pescador: la cámara baja al muelle y él hace lo que diga la partida (app/static/pesca.js). Sin ella, la deja. */
@@ -1607,9 +1767,9 @@ export async function montar(lienzo, op) {
     /** Si va con el dibujo ligero del teléfono. */
     ligero: LIGERO,
     /** Con `false`, el valle dibuja todo cada vez, como antes del 490: para comparar. */
-    ahorra(si) { conAhorro = si; sombras?.usa(si); fino?.usa(si); },
+    ahorra(si) { conAhorro = si; juntas?.para(!si || lejos); sombras?.usa(si); fino?.usa(si); },
     /** Lo que se ahorra: triángulos que no se dibujan, piezas por calcular, y las sombras guardadas. */
-    get ahorro() { return { ...fino?.cuenta, ...sombras?.cuenta }; },
+    get ahorro() { return { ...fino?.cuenta, ...sombras?.cuenta, juntas: juntas?.cuenta }; },
     destruye() {
       cortaCaminata();
       gru.destruye();
@@ -1618,6 +1778,7 @@ export async function montar(lienzo, op) {
       ori.destruye();
       viva = false;
       destruido = true;
+      juntas?.cierra();
       fino?.cierra();
       sombras?.vacia();
       pausado = true;

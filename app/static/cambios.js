@@ -12,16 +12,51 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
-    id: '2026-12-wc-lugares-nuevos',
+    id: '2026-12-wg-el-pueblo-crece',
     items: [
-      'En el lago hay una isla con su faro, que da un destello con cada bloque de Bitcoin.',
-      'Detrás de la cascada hay una cueva: un cristal por cada campamento alcanzado.',
-      'Toca la cumbre y te sientas con los tres. Enfrente, entre las nubes, asoma la montaña que sigue.',
-      'Detrás del puente hay una playa. En Semana Santa y en agosto, medio pueblo se va para allá en tren.',
+      'El pueblo crece: con cada etapa llega un vecino a su casa, o una obra nueva.',
+      'Lo que ya se alcanzó llega poco a poco: un vecino por semana.',
+      'Cada seis paradas se estrena una obra, y un árbol crece con los años del libro.',
+      'En la plaza, toca «Ir a la calle nueva» y mira quién llegó y quién sigue.',
     ],
   },
   {
-    id: '2026-12-wb-la-orilla',
+    id: '2026-12-wf-paseos-por-el-valle',
+    items: [
+      'Cada pestaña tiene su lugar arriba: la laguna, la plaza o el viaducto.',
+      'Súbete al teleférico: toca una cabina. A las diez, los osos van a casa.',
+      'Algunas mañanas sale un globo del prado. Tócalo y das la vuelta en él.',
+      'En «Recorrer el valle», Plaza, puedes seguir al gato a su altura.',
+    ],
+  },
+  {
+    id: '2026-12-we-la-maqueta',
+    items: [
+      'El valle entero, sobre una mesa: en «Recorrer el valle», toca Maqueta.',
+      'Gírala con el dedo o el ratón y acércate: todos siguen en lo suyo.',
+      'La montaña ya tiene espalda, con su bosque, y cada casa, su patio.',
+      'En el Modo ambiental, la maqueta gira sola, despacio.',
+    ],
+  },
+  {
+    id: '2026-12-wc-lugares-nuevos',
+    items: [
+      'En el lago hay una isla con su faro: un destello con cada bloque de Bitcoin.',
+      'Detrás de la cascada hay una cueva, con un cristal por campamento alcanzado.',
+      'Toca la cumbre y siéntate con los tres. Enfrente asoma la montaña que sigue.',
+      'Detrás del puente hay una playa. En Semana Santa y en agosto se va en tren.',
+    ],
+  },
+  {
+    id: '2026-12-wc-los-farolitos-del-lago',
+    items: [
+      'En Gráficos, cada compra es un farolito en el lago: más alto si hoy vale más. Toca uno y míralo.',
+      'El reloj del precio da la vuelta a las últimas 24 horas. Pasa el dedo y lee cada hora.',
+      'La luna del halving se llena poco a poco y tarda unos cuatro años.',
+    ],
+  },
+  {
+    id: '2026-12-wc-la-orilla',
     items: [
       'Las paradas están al otro lado del lago. Toca el letrero del prado y pasea por ellas con las flechas.',
       'Al anotar, la cámara cruza a la orilla y ves cuánto caminas hacia la que sigue. Se puede saltar.',
