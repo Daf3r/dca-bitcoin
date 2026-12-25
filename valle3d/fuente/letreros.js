@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mate } from './materiales.js';
+import { LETREROS } from './mundo.js';
 import { altura, camino, lejosDelCamino, lejosDelRio, lejosDeRellanos } from './terreno.js';
 import { Modelo, semilla } from './util.js';
 
@@ -13,18 +14,18 @@ const CELDA = [352, 152], COLS = 4;
 /** Dónde cabe el de la etapa que está a `s` metros: a un lado del camino, sin pisar nada ni quedar tras un árbol. Si «Tú» está parado ahí mismo, un poco
  * más abajo, a su espalda: que no se le monte encima. */
 function sitio(q, largos, troncos, puestos, tu) {
-  const junto = Math.abs(tu.s - q) < 5, abajo = junto ? 8 : 2;
+  const junto = Math.abs(tu.s - q) < 5, abajo = junto ? 8 : LETREROS.lejos;
   let mejor = null;
   for (let i = 1; i < camino.length - 1; i++) {
     const ds = largos[i] - q;
-    if (ds > 2 || ds < -abajo) continue;
+    if (ds > LETREROS.cerca || ds < -abajo || camino[i].que) continue; // ni en un puente ni sobre un muro
     const { p, w } = camino[i], n = Math.hypot(w.x, w.z) || 1;
-    for (const l of [-1, 1]) for (const d of junto ? [2, 2.5, 3.1, 3.8] : [2, 2.5, 3.1]) {
+    for (const l of [-1, 1]) for (const d of junto ? LETREROS.junto : LETREROS.lados) {
       const x = p.x + (w.x / n) * d * l, z = p.z + (w.z / n) * d * l;
-      if (lejosDelCamino(x, z) < 1.6 || lejosDelRio(x, z) < 1.3) continue;
+      if (lejosDelCamino(x, z) < LETREROS.aire || lejosDelRio(x, z) < 1.3) continue;
       const y = altura(x, z), delante = z > p.z;
       // Mejor del lado de la ladera: así no tapa el camino ni a quien va por él.
-      let c = Math.abs(ds) * 0.9 + (d - 2) + (delante ? 2.2 : 0) + Math.abs(y - p.y) * 0.7 + (lejosDeRellanos(x, z) < 1 ? 5 : 0);
+      let c = Math.abs(ds) * 0.9 + (d - 2) + (delante ? 2.2 : 0) + LETREROS.cae(Math.abs(y - p.y)) + (lejosDeRellanos(x, z) < 1 ? 5 : 0);
       // Que la roca no se coma las tablas por delante ni por los lados.
       for (const a of [-1.4, 0, 1.4]) for (const b of [0.3, 1.4]) c += Math.max(0, altura(x + a, z + b) - y - 1.5) * 9;
       for (const [a, , b, t] of troncos) {

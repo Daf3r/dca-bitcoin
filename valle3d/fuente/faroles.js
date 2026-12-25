@@ -3,8 +3,9 @@
 import * as T from 'three';
 import { brillo, halos } from './camino.js';
 import { mate, U } from './materiales.js';
-import { altura, camino, largos, lejosDelCamino } from './terreno.js';
-import { Modelo, paso } from './util.js';
+import { poste, sitios } from './postes.js';
+import { largos } from './terreno.js';
+import { paso } from './util.js';
 
 const FIN = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>';
 /** Cuántos se avivan a la vez, lo que dura un destello, y a qué altura del poste va el vidrio. */
@@ -12,15 +13,6 @@ const VIVOS = 14, DURA = 1.5, ALTO = 0.98;
 /** Lo que ocupa la peana de «Tú», en metros de camino a cada lado: ahí no cabe un poste. */
 const PEANA = 2.5;
 
-/** Dónde cabe un poste: a los dos lados del camino, menos en la arista, donde el suelo se escapa. De la salida a la cumbre. */
-function sitios() {
-  const en = [];
-  for (let i = 3; i < camino.length - 2; i += 4) for (const l of [-1, 1]) {
-    const q = camino[i], x = q.p.x + q.w.x * 1.38 * l, z = q.p.z + q.w.z * 1.38 * l;
-    if (altura(x, z) > q.p.y - 0.75 && lejosDelCamino(x, z) > 1.25) en.push({ x, y: q.p.y + q.k * 1.38 * l * 0.9, z, s: largos[i] });
-  }
-  return en;
-}
 /** El resplandor de los que se avivan: se ve también de día. */
 function resplandor() {
   const g = new T.InstancedBufferGeometry(), b = new T.PlaneGeometry(1, 1), en = new T.InstancedBufferAttribute(new Float32Array(VIVOS * 4), 4);
@@ -42,8 +34,7 @@ function resplandor() {
 
 export function faroles() {
   const G = new T.Group(), en = sitios(), N = en.length, M = new T.Matrix4(), vidrio = new T.SphereGeometry(0.19, 8, 6).translate(0, ALTO, 0);
-  const poste = new Modelo().cil(0.12, 0.075, 1.75, '#2c3d4d', { y: -0.1, n: 6 }).cil(0.17, 0.17, 0.07, '#22303d', { y: 0.8, n: 6 }).geometria();
-  const P = new T.InstancedMesh(poste, mate(), N), L = new T.InstancedMesh(vidrio, brillo({ dia: '#ffe2a6', noche: '#ffc062', fuerza: 1.5 }), N), A = new T.InstancedMesh(vidrio, mate({ vertexColors: false, color: '#76828c' }), N);
+  const P = new T.InstancedMesh(poste(), mate(), N), L = new T.InstancedMesh(vidrio, brillo({ dia: '#ffe2a6', noche: '#ffc062', fuerza: 1.5 }), N), A = new T.InstancedMesh(vidrio, mate({ vertexColors: false, color: '#76828c' }), N);
   en.forEach((q, i) => P.setMatrixAt(i, M.makeTranslation(q.x, q.y, q.z)));
   P.castShadow = true;
   P.frustumCulled = L.frustumCulled = A.frustumCulled = false;

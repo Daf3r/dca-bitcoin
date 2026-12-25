@@ -84,8 +84,8 @@ jobs:
           }
           npm ci --prefix valle3d --ignore-scripts --no-audit
           npm run app --prefix valle3d
-          git diff --quiet -- app/static/valle-3d.js || {
-            echo "::error::Reconstruye el valle con npm run app --prefix valle3d y guarda app/static/valle-3d.js"
+          git diff --quiet -- 'app/static/valle-3d*.js' app/static/reino.bin valle3d/cocidos.json || {
+            echo "::error::Reconstruye el valle con npm run app --prefix valle3d y guarda lo que cambie: app/static/valle-3d*.js, app/static/reino.bin y valle3d/cocidos.json"
             exit 1
           }
       - name: Revisión del JavaScript con Biome

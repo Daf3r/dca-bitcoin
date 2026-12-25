@@ -9,11 +9,11 @@
 // `pie` es lo que tapa la barra de abajo en la app: el encuadre se hace con lo de encima y el prado sigue por detrás.
 // O { todo, con: [actores], luces }: el cuadro entero con solo esos actores y las luces a la fuerza; de la diferencia sale cada capa con su
 // sombra (capas.py). Una lámina puede llevar su propia cámara (`p`, `o`, `fov`), también contada desde el centro del valle (`suelta`).
-import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), [, , lista, carpeta] = process.argv;
 const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');

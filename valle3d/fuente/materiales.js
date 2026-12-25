@@ -3,7 +3,7 @@ import * as T from 'three';
 
 /** Valores que comparten todos los sombreadores. Cambiar de hora es cambiar estos números. */
 export const U = {
-  uTiempo: { value: 0 }, uNoche: { value: 0 }, uFaroles: { value: 0 }, uNiebla: { value: new T.Color() }, uNieblaSol: { value: new T.Color() },
+  uTiempo: { value: 0 }, uReloj: { value: 0 }, uNoche: { value: 0 }, uFaroles: { value: 0 }, uNiebla: { value: new T.Color() }, uNieblaSol: { value: new T.Color() },
   uSolVista: { value: new T.Vector3(0, 0, -1) }, uNieblaD: { value: 0.001 }, uSat: { value: 1 }, uLuz: { value: new T.Color() }, uLuzDe: { value: new T.Vector3(1, 1, 1) }, uTinte: { value: new T.Vector3(1, 1, 1) },
   // El tiempo (clima.js), de 0 a 1: lo que llueve, lo mojado que está el suelo, el viento y la niebla baja del amanecer.
   uLluvia: { value: 0 }, uMojado: { value: 0 }, uViento: { value: 0 }, uMar: { value: 0 },

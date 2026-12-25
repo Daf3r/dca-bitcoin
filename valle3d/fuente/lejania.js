@@ -4,6 +4,7 @@ import { LEJOS } from './geometria.js';
 import { F, HORIZONTE, OJO, rayo } from './encuadre.js';
 import { EPOCA } from './epoca.js';
 import { mate, RUIDO } from './materiales.js';
+import { OTRA_DETRAS } from './mundo.js';
 import { materialSuelo } from './suelo.js';
 import { fbm, mezcla, paso, ruido, semilla, tabla, tinta } from './util.js';
 
@@ -50,7 +51,8 @@ export function lejania() {
     im.setColorAt(i, c.set('#ffffff').multiplyScalar(0.75 + az() * 0.6));
   }
   im.frustumCulled = false;
-  G.add(im, segunda());
+  G.add(im);
+  if (OTRA_DETRAS) G.add(segunda());
   return G;
 }
 /** La montaña nevada de detrás, a la derecha. */

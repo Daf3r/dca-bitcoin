@@ -4,6 +4,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { roca } from './camino.js';
 import { aLienzo, enPlano, F, OJO } from './encuadre.js';
 import { mate } from './materiales.js';
+import { sinMatas } from './monte.js';
 import { follaje, hoja, hojasMate } from './pueblo.js';
 import { enEscuela, enLosas } from './escuela.js';
 import { estorba } from './teleferico.js';
@@ -193,7 +194,7 @@ export function vegetacion(franjas = 1) {
     const d = OJO.z - z, [px, abajo] = aLienzo(V.set(x, y, z)), arriba = abajo - (alto / d) * F, w = (ancho / d) * F;
     return vistos.some(([a, b, e, m]) => e > d + 0.5 && Math.abs(a - px) < w + m * 0.6 && b > arriba - m * 0.7 && b < abajo);
   };
-  const libre = (x, z, r) => lejosDelCamino(x, z) > 2.6 + r && lejosDelRio(x, z) > 1.4 + r && lejosDeRellanos(x, z) > 0.8 + r && aLaguna(x, z) > 2.6 + r;
+  const libre = (x, z, r) => !sinMatas(x, z) && lejosDelCamino(x, z) > 2.6 + r && lejosDelRio(x, z) > 1.4 + r && lejosDeRellanos(x, z) > 0.8 + r && aLaguna(x, z) > 2.6 + r;
   // La ladera: pinos en grupos, más chicos y sueltos al llegar a la roca; árboles redondos abajo.
   for (let i = 0; i < 5200; i++) {
     const x = mezcla(-46, 92, az()), z = mezcla(-8, 112, az()), y = altura(x, z);

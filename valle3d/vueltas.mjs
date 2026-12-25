@@ -1,11 +1,11 @@
 // La hoja de revisión de un modelo: cada oso o animal por seis lados, en un solo PNG. `node vueltas.mjs <hoja.png> <quien[+prenda…]> …`,
 // por ejemplo `node vueltas.mjs /tmp/hoja.png guia+bonete osezno+gorro caminante-nido animal:gato`. Con `--cuerpo`, de cuerpo entero.
 // Qué se mira en ella está en LEEME.md, «Revisión de un modelo». Necesita Playwright (o PLAYWRIGHT), como retratos.mjs.
-import { build } from 'esbuild';
 import { writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), cuerpo = process.argv.includes('--cuerpo');
 const [salida, ...quienes] = process.argv.slice(2).filter((a) => a !== '--cuerpo');

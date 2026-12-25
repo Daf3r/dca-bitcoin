@@ -17,6 +17,11 @@ export const paso = (a, b, v) => {
   const t = tope((v - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
+/** El mayor de los dos, con la esquina redondeada en `k` metros. */
+export const suave = (a, b, k) => {
+  const h = tope(0.5 + (0.5 * (a - b)) / k);
+  return mezcla(b, a, h) + k * h * (1 - h);
+};
 const dado = (x, y) => {
   let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
   h = Math.imul(h ^ (h >>> 13), 1274126177);

@@ -36,8 +36,6 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
   for (const n of [lienzo, capa]) n.setAttribute('aria-hidden', 'true');
   capa.append(dice);
   host.after(lienzo, capa, cartel);
-  const url = new URL('./valle-3d.js', import.meta.url);
-  url.search = new URL(import.meta.url).search;
   let valle, dia, lugar = 'portada', dicho = '', antes = ['portada'], desde = 0, toca = 60, porContar = false, reloj = 0, tCartel = 0, tDice = 0, tSuelta = 0, quieto = false, alto = alturaDeHoy();
   const fuera = () => { for (const n of [lienzo, capa, cartel, boton]) n.remove(); $('am-lente').hidden = false; if ($('am-foto')) $('am-foto').hidden = true; raiz.removeAttribute('data-tresd'); };
 
@@ -160,7 +158,7 @@ export async function montarAmbiente({ host, avisar, alPerder }) {
     fuera();
   }
   try {
-    const { montar } = await import(url.href), alta = () => host.clientWidth < host.clientHeight;
+    const { montar } = await import(window.libroEfectos.moduloDelValle(import.meta.url)), alta = () => host.clientWidth < host.clientHeight;
     dia = diaDelValle({ fauna: $('m-fauna')?.dataset.visita });
     valle = await montar(lienzo, {
       hilo: hiloDelDetalle, nivel: calidad.nivel, alAjustar: calidad.alAjustar,

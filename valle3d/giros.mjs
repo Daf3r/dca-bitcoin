@@ -8,12 +8,12 @@
 //   --maqueta        con la maqueta puesta (622)         --de 0 --a 360  desde qué ángulo y hasta cuál
 //   --limpio         sin el rótulo de cada foto            --ligero       como en un teléfono
 //   --tomas '[{ "p":[..], "o":[..], "fov":30, "nombre":".." }]'  en vez de la vuelta, estas cámaras
-import { build } from 'esbuild';
 import { writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { build } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
 const s = { type: /** @type {const} */ ('string') };

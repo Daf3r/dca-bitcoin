@@ -3,7 +3,6 @@
 // mano con `node valle3d/movimiento.mjs --reales 1/4`. Necesita npm ci --prefix valle3d.
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +25,7 @@ try {
   // (649) En la maqueta, los azacuanes cruzan por encima de la cumbre y no salen sobre la mesa.
   const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
   /** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
-  const { build } = createRequire(join(VALLE, 'x.js'))('esbuild'), { outputFiles } = await build({ stdin: { contents: "export { temporada } from './temporada.js'; export { BORDE } from './maqueta-corte.js'; export { altura, PICO } from './terreno.js'; export { paseo } from './camina.js'; export * as T from 'three';", resolveDir: join(VALLE, 'fuente') }, write: false, bundle: true, format: 'esm', platform: 'browser' });
+  const { build } = await import('../valle3d/mundos.mjs'), { outputFiles } = await build({ stdin: { contents: "export { temporada } from './temporada.js'; export { BORDE } from './maqueta-corte.js'; export { altura } from './terreno.js'; export { PICO } from './monte.js'; export { paseo } from './camina.js'; export * as T from 'three';", resolveDir: join(VALLE, 'fuente') }, write: false, bundle: true, format: 'esm', platform: 'browser' });
   const { temporada, BORDE, PICO, T, altura, paseo } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`), epo = temporada(), M = new T.Matrix4(), W = new T.Vector3();
   epo.pon({ milpa: '', azacuanes: 'norte' });
   const aves = epo.grupo.children.find((/** @type {any} */ o) => o.isInstancedMesh && o.count === 27);

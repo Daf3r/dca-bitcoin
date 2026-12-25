@@ -1,10 +1,10 @@
 // El estudio de los osos: `node retratos.mjs <lista.json> <carpeta>`. La lista son tomas [{ nombre, osos, vista }]; cada una sale en PNG con
 // el fondo transparente. Lo usan el farolero de la barra y la portada de «Tu cuenta». Necesita Playwright (o CHROME).
-import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), [, , lista, carpeta] = process.argv;
 const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');

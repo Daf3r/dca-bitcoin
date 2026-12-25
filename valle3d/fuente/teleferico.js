@@ -4,11 +4,12 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, halos } from './camino.js';
 import { mate } from './materiales.js';
+import { CABLE_ARRIBA as ARRIBA } from './mundo.js';
 import { estatua, pielYLinea } from './osos.js';
 import { altura } from './terreno.js';
 import { mezcla, Modelo, paso } from './util.js';
 
-const ABAJO = [51.2, 64.6], ARRIBA = [39.2, 31.6], DX = ABAJO[0] - ARRIBA[0], DZ = ABAJO[1] - ARRIBA[1], LARGO = Math.hypot(DX, DZ), RUMBO = Math.atan2(DX, DZ);
+const ABAJO = [51.2, 64.6], DX = ABAJO[0] - ARRIBA[0], DZ = ABAJO[1] - ARRIBA[1], LARGO = Math.hypot(DX, DZ), RUMBO = Math.atan2(DX, DZ);
 /** Del pie (0) a lo alto (1), con `l` metros hacia un lado. */
 const enLinea = (u, l = 0) => [ABAJO[0] - DX * u + (DZ / LARGO) * l, ABAJO[1] - DZ * u - (DX / LARGO) * l];
 /** Distancia en planta al cable: ahí no crece nada alto. */

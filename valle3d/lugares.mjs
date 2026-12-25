@@ -1,10 +1,10 @@
 // Las fotos de los seis lugares de antes del paseo (el faro y el molino de hoy salen del valle, `postales.mjs orilla.json`): `node lugares.mjs <carpeta> [horas] [lugares]` (con `NAVIDAD=1`, sus luces). Cada una mide un tramo de la franja
 // (fuente/lugares.js) y encaja con la siguiente. Salen en PNG con nombre `foto-lugar-<lugar>-<hora>.png`; `fotos.py` las pasa a WebP.
-import { build } from 'esbuild';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from './mundos.mjs';
 
 const LUGARES = ['faro', 'molino', 'tren', 'cristal', 'nido', 'cabina'], HORAS = { amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde', noche: 'noche' };
 const aqui = dirname(fileURLToPath(import.meta.url)), [, , carpeta, horas = Object.keys(HORAS).join(), cuales = LUGARES.join()] = process.argv;

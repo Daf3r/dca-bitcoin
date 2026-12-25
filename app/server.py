@@ -1181,7 +1181,7 @@ ESCRITURA = ("POST", "PUT", "DELETE", "PATCH")
 PUBLICAS = {"/healthz", "/login", "/api/login", "/api/login/codigo", "/api/estado"}  # entrar con un código es entrar (campamento 21B)
 # El código de la página no es secreto: módulos, estilos, fuentes e icono se sirven sin sesión.
 DIBUJOS_SVG = ("curvas", "relieve", "orillas", "tiendas")
-RECURSO_PUBLICO = re.compile(rf"/(?:[\w-]+\.js|(?:inicio|entrada|styles|lente|tipos)\.css|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|grano)\.png|arranque-\d+x\d+\.jpg|(?:{'|'.join(DIBUJOS_SVG)})\.svg|(?:latveria|observatorio-polar)(?:-mini)?\.webp|insignias\.webp|(?:foto-(?:entrada|espera|porton)|porton-(?:hojas|marco))(?:-alta)?-(?:dia|tarde|noche|alba)\.webp|(?:osito-entrada|oso-[a-z-]+)\.webp|fonts/[\w.-]+)")
+RECURSO_PUBLICO = re.compile(rf"/(?:[\w-]+\.js|reino\.bin|(?:inicio|entrada|styles|lente|tipos)\.css|manifest\.webmanifest|(?:icon-[\w-]+|apple-touch-icon|grano)\.png|arranque-\d+x\d+\.jpg|(?:{'|'.join(DIBUJOS_SVG)})\.svg|(?:latveria|observatorio-polar)(?:-mini)?\.webp|insignias\.webp|(?:foto-(?:entrada|espera|porton)|porton-(?:hojas|marco))(?:-alta)?-(?:dia|tarde|noche|alba)\.webp|(?:osito-entrada|oso-[a-z-]+)\.webp|fonts/[\w.-]+)")
 
 
 # ------------------------------------------- registros estructurados, métricas y errores del navegador (ideas 95, 96, 74)
@@ -1459,6 +1459,13 @@ _TEXTO_CACHE: dict[tuple[str, str], str] = {}
 _GZ_CACHE: dict[tuple[str, str], bytes] = {}
 
 
+def _cuerpo(nombre: str, patron: re.Pattern[str] | None) -> bytes:
+    if nombre.endswith(".bin"):  # (650) las mallas de un mapa: van tal cual
+        with open(os.path.join(ESTATICOS, nombre), "rb") as f:
+            return f.read()
+    return _texto_servido(nombre, patron).encode()
+
+
 def _texto_servido(nombre: str, patron: re.Pattern[str] | None) -> str:
     clave = (VERSION, nombre)
     if clave not in _TEXTO_CACHE:
@@ -1487,13 +1494,12 @@ def _servir_versionado(nombre: str, tipo: str, patron: re.Pattern[str] | None, c
     if comprimido:
         clave = (VERSION, nombre)
         if clave not in _GZ_CACHE:
-            original = _texto_servido(nombre, patron).encode()
-            _GZ_CACHE[clave] = gzip.compress(original, compresslevel=9, mtime=0)
+            _GZ_CACHE[clave] = gzip.compress(_cuerpo(nombre, patron), compresslevel=9, mtime=0)
         resp = Response(_GZ_CACHE[clave], mimetype=tipo)
         resp.headers["Content-Encoding"] = "gzip"
         etag += "-gz"
     else:
-        resp = Response(_texto_servido(nombre, patron), mimetype=tipo)
+        resp = Response(_cuerpo(nombre, patron), mimetype=tipo)
     resp.headers["Cache-Control"] = cache
     resp.vary.add("Accept-Encoding")
     resp.set_etag(etag)
@@ -1517,6 +1523,12 @@ def modulo(nombre: str) -> Any:
     if not re.fullmatch(r"[\w-]+", nombre) or not os.path.isfile(os.path.join(ESTATICOS, f"{nombre}.js")):
         return jsonify(error="No existe."), 404
     return _servir_versionado(f"{nombre}.js", "text/javascript", _REF_JS, _cache_recurso())
+
+
+@app.get("/reino.bin")
+def mallas_del_reino() -> Any:
+    """(650) La peña del reino ya esculpida (valle3d/cuece.mjs). Es forma, no datos: la piden también las visitas, que no tienen sesión."""
+    return _servir_versionado("reino.bin", "application/octet-stream", None, _cache_recurso())
 
 
 @app.get(f"/<any({','.join(DIBUJOS_SVG)}):nombre>.svg")

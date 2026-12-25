@@ -1,10 +1,10 @@
 // Dónde cae cada cosa del río de los meses (493) en su lámina de 640 × 480: `node puertos.mjs <tomas.json>` escribe, con la cámara de la toma
 // `foto-gal-rio`, la luz de cada farol, el centro de cada letrero, por dónde baja el agua y en qué parte del recorrido queda cada muelle. Es lo
 // que lleva `app/static/arte-viajes.js`; con `--canoas` da las doce tomas de la canoa, una por muelle.
-import { build } from 'esbuild';
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), toma = JSON.parse(await readFile(process.argv[2], 'utf8')).find((t) => t.nombre === 'foto-gal-rio').vista;
 const { outputFiles } = await build({ stdin: { contents: "export * from './galeria.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente') }, write: false, bundle: true, format: 'esm', platform: 'node', logLevel: 'warning' });

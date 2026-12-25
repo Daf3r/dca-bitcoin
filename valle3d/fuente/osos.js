@@ -8,6 +8,7 @@ import { AGARRE, gestos } from './gestos.js';
 import { vistenAeronauta } from './ropa-aeronauta.js';
 import { vistenForasteros } from './ropa-forasteros.js';
 import { vistenCuento } from './ropa-cuento.js';
+import { vistenMundo } from './ropa-mundo.js';
 import { vistenPatria } from './ropa-patria.js';
 import { vistenVecinos } from './ropa-vecinos.js';
 import { mezcla, Modelo, paso, tabla, tope } from './util.js';
@@ -1113,6 +1114,7 @@ Object.assign(VESTIR, vistenAeronauta({ base, prenda, bufanda, boton, correa, en
 const COSE = { base, prenda, falda, sombrero, gorra, lentes, bigote, panuelo, correa, boton, flor, sabana, enRopa, enTorso, enCofia, anchoTorso, FONDO, CUERPO, CABEZA, PIE_I, PIE_D };
 Object.assign(VESTIR, vistenPatria(COSE), vistenCuento({ ...COSE, PELO })); // (581, 584)
 Object.assign(VESTIR, vistenVecinos({ ...COSE, PELO, pano, tela, saco, SUELTO, MANO_D, ala, rayada, peto, OREJA, HOCICO, NARIZ, RUBOR, ROJO, ORO, reparte })); // (633)
+Object.assign(VESTIR, vistenMundo({ ...COSE, PELO, ORO, SUELTO, pano, ala })); // (650)
 const SENTADOS = new Set(['guia', 'camisita', 'chiquitin']);
 for (const t of Object.keys(ATUENDO)) for (const [q, peana] of [['tu', true], ['caminante', false]]) VESTIR[`${q}-${t}`] = (m) => VESTIR.tu(m, peana, ATUENDO[t]);
 /** Lo suelto: de qué hueso cuelga y por dónde se mece. */
@@ -1191,4 +1193,14 @@ export const QUIENES = Object.keys(VESTIR);
 export function estatua(quien, ...prendas) {
   const l = [molde(quien), ...prendas.map((p) => molde(quien, ...p))], junta = (i) => mergeGeometries(l.map((x) => { const c = x[i].clone(); for (const k of ['skinIndex', 'skinWeight']) c.deleteAttribute(k); return c; }));
   return [junta(0), junta(1)];
+}
+/** (651) La misma, con menos puntos: a más de cien metros no hacen falta los de quien saluda en la plaza. Solo la usa cuece.mjs. */
+export function estatuaLigera(quien, cuanto = 0.26) {
+  const detalle = calidad.detalle, de = moldes.get(quien);
+  calidad.detalle = cuanto;
+  moldes.delete(quien);
+  const r = estatua(quien);
+  calidad.detalle = detalle;
+  if (de) moldes.set(quien, de); else moldes.delete(quien);
+  return r;
 }

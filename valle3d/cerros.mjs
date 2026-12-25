@@ -1,10 +1,10 @@
 // La sierra de los años de Historia (488): `node cerros.mjs <carpeta> [horas] [formas]`. Cada cerro sale en PNG sin fondo (`foto-cerro-<forma>-<hora>.png`),
 // con su base en la misma línea, y el llano aparte (`foto-llano-<hora>.png`). Después, `python3 cerros.py <carpeta>`. Necesita Playwright (o CHROME).
-import { build } from 'esbuild';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from './mundos.mjs';
 
 const HORAS = { dia: 'dia', tarde: 'tarde', noche: 'noche' }, FORMAS = ['loma-a', 'loma-b', 'cerro-a', 'cerro-b', 'pico-a', 'pico-b', 'llano'];
 const aqui = dirname(fileURLToPath(import.meta.url)), [, , carpeta, horas = Object.keys(HORAS).join(), cuales = FORMAS.join()] = process.argv, K = Number(process.env.ESCALA ?? 2);

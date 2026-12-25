@@ -1,12 +1,12 @@
 // (622) La cámara de la maqueta: que se mueva pareja y que nunca quede dentro de nada.
 //   node camara-maqueta.mjs [--n 900] [--dia '{...}'] [--altitud 0.6]    movimiento: por cada gesto, la velocidad y el cambio más brusco entre dos cuadros;
 //                                                                        dentro: en `n` sitios al azar, en qué cayó la cámara (con 1 m de aire)
-import { build } from 'esbuild';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { build } from './mundos.mjs';
 
 const s = { type: /** @type {const} */ ('string') }, { values: o } = parseArgs({ options: { n: { ...s, default: '900' }, dia: { ...s, default: '{}' }, altitud: { ...s, default: '0.6' }, solo: { ...s, default: '' } } });
 const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');

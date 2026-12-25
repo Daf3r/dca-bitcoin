@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 import { pagina, raiz, servidor } from './segunda_base.mjs';
 
 // El navegador entrega varios avisos de golpe, del más viejo al más nuevo. Quien lee solo el primero se queda con el estado anterior.
-for (const f of (await readdir(raiz+'app/static')).filter(n=>n.endsWith('.js') && !['pixi-valle.js','valle-3d.js'].includes(n))) {
+for (const f of (await readdir(raiz+'app/static')).filter(n=>n.endsWith('.js') && !/^(pixi-valle|valle-3d.*)\.js$/.test(n))) {
   const texto=await readFile(raiz+'app/static/'+f,'utf8');
   assert.doesNotMatch(texto,/IntersectionObserver\(\s*\(\s*\[/,f+': usa el último aviso (`avisos.at(-1)`), no el primero');
 }

@@ -1,6 +1,7 @@
 // (553) Cuando uno sube a sentarse en la cumbre, los tres se acomodan en rueda, de cara a la montaña que sigue: en su repisa están tan juntos que, vistos
 // desde atrás, uno tapaba a otro. Se corren a brinquitos, sentados, y al irse vuelven a su puesto por el mismo camino.
 // Los puntos de caída están medidos: nadie roza a otro, ni el farol, ni el regalo que hay ahí en Navidad.
+import { rellanos } from './terreno.js';
 import { mezcla, paso } from './util.js';
 
 const { exp, min, max, PI, sin } = Math;
@@ -10,6 +11,8 @@ const BRINCOS = [
   ['chiquitin', [[0.05, 26.78, 10.73, -0.5], [1.36, 26.12, 10.13, -0.42], [1.78, 25.03, 9.34, -0.74]]],
   ['guia', [[0.4, 23.74, 10.92, 0.22], [0.84, 23.9, 11.64, 0.27], [1.28, 24.35, 12.96, -0.54]]],
 ];
+/** Se midieron con la repisa ahí: si en este mundo está en otro lado, van con ella (651). */
+const DX = rellanos.osos.x - 22.79, DZ = rellanos.osos.z - 11.23;
 /** Lo que dura un brinco y lo que tardan todos. */
 const DURA = 0.4, TOTAL = 2.18, RITMO = 0.72;
 
@@ -42,7 +45,7 @@ export function enRueda(osos, compa) {
           if (!f) break;
           // Cada brinco: se encoge, avanza en el aire y cae.
           const w = paso(0.16, 0.84, f);
-          x = mezcla(x, a, w); z = mezcla(z, b, w); r = mezcla(r, mira, w);
+          x = mezcla(x, a + DX, w); z = mezcla(z, b + DZ, w); r = mezcla(r, mira, w);
           if (f < 1) { alza = 0.55 * sin(PI * w); q = 0.05 * (paso(0, 0.14, f) - paso(0.14, 0.3, f) + paso(0.7, 0.86, f) - paso(0.86, 1, f)); }
         }
         s.obj.position.set(x, p.y + alza, z);

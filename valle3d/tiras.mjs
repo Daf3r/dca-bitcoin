@@ -3,13 +3,13 @@
 //   node tiras.mjs clip.mp4 posada --quien jose --desde 26 --dura 6               un clip corto
 //   … --contra <carpeta fuente>     lo mismo con el código de antes, encima (o a la izquierda en un clip)
 // `--solo` quita a los demás y las cosas; `--pies` baja la cámara a las patas; `--de otro` llega andando desde otro momento; `--lado` pone la cámara a un lado del que anda; `--ancho 8`, metros que se ven.
-import { build } from 'esbuild';
 import { spawnSync } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : arg.splice(i, 2)[1]; }, hay = (k) => { const i = arg.indexOf(k); return i >= 0 && Boolean(arg.splice(i, 1)); };
 const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');

@@ -1,65 +1,18 @@
 // El terreno: la montaña de siempre con volumen, el valle, la orilla del lago y la laguna.
-// La silueta sale de MONTE; el camino y el río, de RUTA y RIO, proyectados desde la cámara de la portada sobre la ladera.
+// La montaña, su camino y su río los pone `monte.js`, que cambia con el mundo (mundos.mjs).
 import Delaunator from 'delaunator';
 import * as T from 'three';
-import { LAGO, MONTE, PLAYA, RIO, RUTA, SALIDA } from './geometria.js';
-import { aLienzo, enPlano, F, HORIZONTE, OJO, parejo, puntosDe, rayo } from './encuadre.js';
-import { espalda as talla, tallado } from './talla.js';
-import { fbm, mezcla, paso, ruido, semilla, tabla, tope } from './util.js';
+import { toca } from './cintas.js';
+import { aLienzo, enPlano, parejo, puntosDe, rayo } from './encuadre.js';
+import { LAGO, PLAYA, SALIDA } from './geometria.js';
+import { alPieDelCamino, conDetalle, finura, monteEn, OCULTOS, trazaCamino, trazaRellanos, trazaRioAlto, trazaRioBajo } from './monte.js';
+import { fbm, mezcla, paso, ruido, semilla, suave, tabla, tope } from './util.js';
 
-const monte = puntosDe(MONTE).slice(0, -2);
-const cima = monte.reduce((a, b) => (b[1] < a[1] ? b : a));
-export const PICO = rayo(cima[0], cima[1], OJO.z);
-const lado = (izq) => {
-  const p = monte.filter(([x]) => (izq ? x < cima[0] : x > cima[0])).map(([x, y]) => rayo(x, y, OJO.z)).map((v) => [Math.abs(v.x - PICO.x), v.y]);
-  return tabla([[0, PICO.y], ...p.sort((a, b) => a[0] - b[0])]);
-};
-const izquierda = lado(true), derecha = lado(false);
-const frente = tabla([[0, PICO.y], [4, 53.4], [9, 46.5], [16, 38.5], [27, 29.2], [40, 20.6], [55, 13], [70, 7.2], [84, 3.2], [96, 0.6], [104, -0.6], [130, -4]]);
-const espalda = tabla([[0, PICO.y], [20, 36], [45, 14], [72, -3], [110, -9]]);
 export const AGUA = -0.42;
 
-const filoDe = (() => {
-  const p = monte.map(([x, y]) => [x, y]);
-  return (px) => {
-    if (px <= p[0][0]) return 1200;
-    for (let i = 1; i < p.length; i++) if (px <= p[i][0]) return mezcla(p[i - 1][1], p[i][1], (px - p[i - 1][0]) / (p[i][0] - p[i - 1][0]));
-    return 1200;
-  };
-})();
-/** Lo más alto que puede llegar un punto sin salirse de la silueta de siempre, visto desde la portada. */
-const techo = (x, z) => {
-  const d = OJO.z - z, c = Math.max(filoDe(960 + (x / d) * F), 0);
-  return OJO.y + ((HORIZONTE - c) / F) * d;
-};
-
 const loma = tabla([[30, 2.0], [41, 3.1], [50, 2.9], [60, 2.0], [70, 1.35], [80, 0.85], [88, 0.42], [93, 0.34], [118, 0.34], [125, 0.5], [150, 0.2]]);
-const suave = (a, b, k) => {
-  const h = tope(0.5 + (0.5 * (a - b)) / k);
-  return mezcla(b, a, h) + k * h * (1 - h);
-};
 /** Cuánto manda el pueblo (1) en un punto: ahí el suelo es suyo y la montaña no entra. */
 const pueblo = (x, z) => paso(-17, -27, x) * paso(44, 58, z);
-
-function monteEn(x, z) {
-  const dx = x - PICO.x, r = Math.hypot(dx, z);
-  if (r > 128) return -9;
-  const s = r < 1e-4 ? 0 : (z * z) / (r * r), t = s ** 1.25;
-  let h = mezcla(dx < 0 ? izquierda(r) : derecha(r), z > 0 ? frente(r) : espalda(r), t);
-  // Contrafuertes de roca que bajan en abanico desde la cumbre. En el filo casi no se notan: la silueta es la de siempre.
-  const abanico = dx / (9 + (PICO.y - h) * 0.72), filo = mezcla(0.22, 1, paso(0.02, 0.4, s));
-  const roca = paso(11, 26, h) * paso(56, 44, h);
-  if (roca > 0) {
-    const a = abanico * 6.2 + ruido(x * 0.06, z * 0.06) * 1.4;
-    const cresta = 1 - Math.abs(2 * ruido(a, h * 0.035 + 3.1) - 1), fina = 1 - Math.abs(2 * ruido(a * 2.7 + 9, h * 0.07) - 1);
-    h += roca * filo * ((cresta - 0.5) * 6.4 + (fina - 0.5) * 2.4);
-  }
-  // Lomas redondas en el pie.
-  const prado = paso(24, 14, h) * paso(-0.5, 4, h);
-  h += prado * mezcla(0.35, 1, filo) * ((fbm(x * 0.062 + 4, z * 0.062, 2) - 0.5) * 7.4 + (ruido(x * 0.16, z * 0.16) - 0.5) * 1.3);
-  if (z < -7) h = Math.min(talla(dx, z, h), Math.max(h, techo(x, z) - 0.4)); // (621) nunca asoma por encima de la silueta
-  return z > -40 ? -suave(-h, -techo(x, z), 0.7) : h;
-}
 
 /**
  * (517) La orilla de acá: hasta dónde llega el prado antes de que siga el lago, con la franja de las paradas al otro lado (orilla.js). Pasa por
@@ -89,61 +42,6 @@ const base = (x, z) => {
   return suave(v, monteEn(x, z) - 9 * q, mezcla(2.2, 0.4, q));
 };
 
-/** Dónde toca la ladera el rayo (px, py). */
-function toca(px, py, h, desde = 96, hasta = 236) {
-  const y = (d) => rayo(px, py, d);
-  let a = desde;
-  for (let d = desde; d < hasta; d += 0.6) {
-    const p = y(d);
-    if (p.y < h(p.x, p.z)) {
-      let b = d;
-      for (let i = 0; i < 12; i++) {
-        const m = (a + b) / 2, q = y(m);
-        if (q.y < h(q.x, q.z)) b = m;
-        else a = m;
-      }
-      return b;
-    }
-    a = d;
-  }
-  return hasta;
-}
-
-/** Una cinta sobre la ladera: puntos, dirección, y cuánto se inclina a lo ancho. */
-function cinta(px, cada, alisa, h, extra = 0, radio = 1) {
-  const p2 = parejo(px, 3), d = p2.map(([x, y]) => toca(x, y, h));
-  const n = alisa, D = d.map((_, i) => {
-    let s = 0, w = 0;
-    for (let k = -n; k <= n; k++) {
-      const j = tope(i + k, 0, d.length - 1), q = 1 - Math.abs(k) / (n + 1);
-      s += d[j] * q;
-      w += q;
-    }
-    return s / w;
-  });
-  const pts = p2.map(([x, y], i) => rayo(x, y, D[i]));
-  // A pasos iguales en el mundo, no en el lienzo.
-  const curva = new T.CatmullRomCurve3(pts.filter((_, i) => i % 2 === 0 || i === pts.length - 1), false, 'centripetal');
-  const L = curva.getLength(), N = Math.round(L / cada), q = curva.getSpacedPoints(N);
-  // Las curvas cerradas se abren hasta un radio que el ancho del camino pueda dar sin doblarse sobre sí mismo.
-  for (let v = 0; v < 160; v++) for (let i = 2; i < N - 1; i++) {
-    const a = q[i - 1], b = q[i], c = q[i + 1], ux = b.x - a.x, uz = b.z - a.z, wx = c.x - b.x, wz = c.z - b.z, lu = Math.hypot(ux, uz) || 1, lw = Math.hypot(wx, wz) || 1;
-    const giro = Math.acos(tope((ux * wx + uz * wz) / (lu * lw), -1, 1));
-    if (giro > (lu + lw) / 2 / radio) b.lerp(new T.Vector3().addVectors(a, c).multiplyScalar(0.5), 0.35);
-  }
-  const r = q.map((v, i) => {
-    const t = new T.Vector3().subVectors(q[Math.min(N, i + 1)], q[Math.max(0, i - 1)]);
-    t.y = 0;
-    t.normalize();
-    const w = new T.Vector3(-t.z, 0, t.x); // hacia un lado, en horizontal
-    const k = (h(v.x + w.x * 1.8, v.z + w.z * 1.8) - h(v.x - w.x * 1.8, v.z - w.z * 1.8)) / 3.6;
-    return { p: v, t, w, k: tope(k, -0.85, 0.85) };
-  });
-  for (let v = 0; v < 12; v++) for (let i = 1; i < r.length - 1; i++) r[i].k = (r[i - 1].k + r[i].k * 2 + r[i + 1].k) / 4;
-  for (const c of r) c.k += Math.sign(c.w.z || 1) * -extra; // un poco más de cara a la cámara
-  r.largo = L;
-  return r;
-}
 /** Busca el punto más cercano de una cinta, con una rejilla para no recorrerla entera. */
 function cerca(c, alcance) {
   const lado = alcance, rej = new Map();
@@ -171,29 +69,20 @@ function cerca(c, alcance) {
 }
 
 export const ANCHO = 1.15; // medio ancho del camino
-export const camino = cinta(puntosDe(RUTA), 0.8, 9, base, 0.1, 1.75);
+export const camino = trazaCamino(base);
 const caminoCerca = cerca(camino, 5);
 const conCamino = (x, z, h) => {
   const c = caminoCerca(x, z);
-  return c ? mezcla(c.y - 0.12, h, paso(ANCHO * 0.98, 3.8, c.d)) : h;
+  return c ? alPieDelCamino(c, camino[c.i], h, ANCHO) : h;
 };
-const trozos = RIO.match(/^M[^L]*/)[0];
-const orillaRio = puntosDe(trozos), medio = orillaRio;
 const conC = (x, z) => conCamino(x, z, base(x, z));
 /** Los rellanos: discos planos tallados en la ladera. */
 export const rellanos = {};
 const listaRellanos = [];
-function rellano(nombre, px, py, r, orla = 2.2, largo = 1) {
-  const p = rayo(px, py, toca(px, py, conC));
+for (const { nombre, p, r, orla, largo, suelto } of trazaRellanos(conC)) {
   rellanos[nombre] = p;
-  listaRellanos.push({ p, r, orla, largo });
+  if (!suelto) listaRellanos.push({ p, r, orla, largo });
 }
-rellano('cabana', 872, 560, 4.0, 2.4, 1.5);
-rellano('torre', 1012, 362, 3.3, 2, 1.5);
-rellano('cumbre', 1163, 150, 3.5, 1.5, 1.25);
-rellano('osos', 1180, 220, 3.1, 1.5, 1.4);
-rellano('poza', 1281, 536, 3.2, 1.6, 1.2);
-rellano('mirador', 1252, 352, 2.7, 1.5, 1.12);
 const conRellanos = (x, z) => {
   let h = conC(x, z);
   for (const { p, r, orla, largo } of listaRellanos) {
@@ -203,10 +92,7 @@ const conRellanos = (x, z) => {
   }
   return h;
 };
-/** El río, en dos tramos: del nevero al salto, y de la poza a la laguna. */
-const corte = medio.findIndex(([, y]) => y > 503), sigue = medio.findIndex(([, y]) => y > 541);
-export const rioAlto = cinta(medio.slice(0, corte + 1), 0.9, 6, conC, 0.05);
-export const rioBajo = cinta(medio.slice(sigue), 0.9, 7, conRellanos, 0.05);
+export const rioAlto = trazaRioAlto(conC), rioBajo = trazaRioBajo(conRellanos);
 const altoCerca = cerca(rioAlto, 4), bajoCerca = cerca(rioBajo, 5);
 
 // La laguna y su playa, en planta.
@@ -263,12 +149,14 @@ export const largos = camino.reduce((l, n, i) => (l.push(i ? l[i - 1] + camino[i
 const junto = ({ x, z }) => camino.reduce((m, n, i) => { const d = Math.hypot(n.p.x - x, n.p.z - z); return d < m[0] ? [d, i] : m; }, [1e9, 0])[1];
 /** A cuántos metros de la salida están la cabaña, la torre y la cumbre. */
 export const PARADAS = [0, ...['cabana', 'torre', 'cumbre'].map((k) => largos[junto(rellanos[k])])];
+/** Los metros de camino a la vista hasta `s`, y al revés: los que tapa algo (`OCULTOS`) no se reparten, así que ninguna altitud cae ahí. */
+const visto = (s) => OCULTOS.reduce((q, [a, b]) => q - Math.min(b - a, Math.max(0, s - a)), s), deVisto = (q) => OCULTOS.reduce((s, [a, b]) => (s >= a ? s + b - a : s), q);
 /**
  * El punto del camino de una altitud de 0 a 1 (`lib.js: altitud`). Los campamentos se reparten a partes iguales esa altitud, así que
  * cada tramo del camino, de un refugio al siguiente, es una potencia de diez. Con menos de tres, los refugios son los de más arriba.
  */
 export function enCamino(altitud, campos = 3) {
-  const p = campos >= 3 ? PARADAS : [0, ...PARADAS.slice(4 - campos)], v = Math.min(1, Math.max(0, altitud)) * campos, k = Math.min(campos - 1, Math.floor(v)), s = mezcla(p[k] + (k ? 4.5 : 1.5), p[k + 1], v - k); // pasado un refugio, ya no lo tapa
+  const p = campos >= 3 ? PARADAS : [0, ...PARADAS.slice(4 - campos)], v = Math.min(1, Math.max(0, altitud)) * campos, k = Math.min(campos - 1, Math.floor(v)), s = deVisto(mezcla(visto(p[k] + (k ? 4.5 : 1.5)), visto(p[k + 1]), v - k)); // pasado un refugio, ya no lo tapa
   return enLargo(s);
 }
 /** El punto del camino que queda a `s` metros de la salida. */
@@ -311,13 +199,13 @@ export function mallaTerreno() {
   let alli = 0; // la altura que ya calculó `paso1`
   const paso1 = (x, z) => {
     alli = NaN;
-    if (x < -112 || x > 132 || z > 134 || (z < -30 && !tallado(x - PICO.x, z))) return 6.5;
+    if (x < -112 || x > 132 || z > 134 || (z < -30 && !conDetalle(x, z))) return 6.5;
     const l = Math.abs(aLaguna(x, z));
     if (l < 2.4 || (arroyoCerca(x, z)?.d ?? 9) < 3.4) return 0.9;
     const h = (alli = altura(x, z));
     if (h < -3.5) return 5;
-    if (h > 42) return 1.05;
-    if (h > 16) return 1.75;
+    const fina = finura(h);
+    if (fina) return fina;
     return l < 8 ? 1.6 : 2.3;
   };
   const { x0, x1, z0, z1 } = LIMITE;
@@ -339,7 +227,7 @@ export function mallaTerreno() {
     // Zonas que pinta el sombreador: arena, tierra apisonada y huerto.
     const l = aLaguna(x, z), o = alt[i];
     const arena = Math.max(paso(2.6, 0.9, l), paso(AGUA + 1.1, AGUA + 0.35, o) * paso(52, 44, z), z > 134 ? paso(-2.4, -0.6, z - costa(x)) : 0, paso(2.2, 1.3, arroyoCerca(x, z)?.d ?? 9));
-    const c = caminoCerca(x, z), senda = paso(3.1, 1.5, c?.d ?? 9), farol = c ? paso(4.8, 0.6, c.d) : 0;
+    const c1 = caminoCerca(x, z), c = c1 && camino[c1.i].que && c1.y - o > 2.2 ? null : c1, senda = paso(3.1, 1.5, c?.d ?? 9), farol = c ? paso(4.8, 0.6, c.d) : 0;
     senderos[i] = c ? largos[c.i] : 0;
     const huerto = paso(-30, -40, x) * paso(38.5, 41, z) * paso(57, 53, z);
     // La orilla mojada del río va en el mismo dato que la senda, con signo contrario.
