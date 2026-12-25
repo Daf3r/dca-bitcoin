@@ -18,3 +18,17 @@ Orden: `musica.mjs`, `textos.mjs`, `graba.mjs cv 1080x1920 0 1`, `monta.sh v v.m
 - Antes de grabar se mira cada escena en una tira, de principio a fin: ningún oso encima de otro, un solo sombrero por oso, las manos con lo que hacen y todo parejo.
 - En vertical, los letreros van arriba y lejos de los bordes: los botones de cada aplicación tapan abajo y a la derecha.
 - Nunca salen cifras, nombres ni nada de la familia.
+
+## `ano-nuevo/` · «Ya huele a Año Nuevo», 16 s, con voces (borrador)
+El primero para el canal del valle: la osezna habla a la cámara, llega la abuela y el pueblo baila. Letreros palabra por palabra, cumbia propia y cohetes.
+
+- `guion.json`: lo que dice cada oso, con su voz, tono y ritmo. `voces.py`: las saca con [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (Apache 2.0, español latino) y les sube el tono.
+- `sonido.py`: la música (notas propias, instrumentos de FluidR3, licencia MIT), las voces encima, los cohetes y `bocas.json`, cuánto abre la boca cada oso en cada cuadro.
+- `planos.js` y `graba.mjs`: la escena y los cuadros. La boca se pinta sobre el hocico y solo vale para quien la tiene cerrada (osezna, abuela, cartero). Los cohetes son de aquí, cerca de la cámara.
+- `letreros.mjs` (con los tiempos de cada palabra) y `arma.py`: el video.
+
+Hace falta, además de lo de siempre: `pip install kokoro-onnx soundfile numpy mido pillow`, `apt install fluidsynth fluid-soundfont-gm` y los dos archivos del modelo (`kokoro-v1.0.onnx` y `voices-v1.0.bin`, en sus descargas de GitHub).
+
+Orden: `voces.py guion.json modelo/ obra/`, `sonido.py obra/`, `graba.mjs obra 540x960 0 1`, `letreros.mjs obra`, `arma.py obra 540 borrador.mp4`. En grande, `1080x1920`.
+
+Lo que se aprendió: los signos como «¡Psst!» se leen letra por letra; conviene volver a escuchar cada voz (o pasarla por Whisper) antes de grabar. En vertical caben tres osos grandes: el más chico va adelante y en medio, para que nadie tape una cara.

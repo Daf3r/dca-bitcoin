@@ -1,0 +1,4 @@
+[
+  { "id": "1", "quien": "osezna", "voz": "ef_dora", "tono": 1.3, "ritmo": 0.98, "dice": "¡Oigan! ¿Ya lo sintieron? En este valle… ¡ya huele a Año Nuevo!" },
+  { "id": "2", "quien": "abuela", "voz": "ef_dora", "tono": 1.02, "ritmo": 0.92, "dice": "¡Y también huele a tamales, mi amor!" }
+]
