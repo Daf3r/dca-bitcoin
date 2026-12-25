@@ -142,6 +142,7 @@ export function vida() {
   const vuelta = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
   function voltea(s, t) {
     const y = s.obj.rotation.y, g = s.giro ??= { t: -99, va: y, v: 0, sale: y, vs: 0, d: 0, ini: -99, dura: 1 }, dt = t - g.t;
+    if (dt === 0 && s.alla) { s.obj.rotation.y = g.sale; return; } // el mismo instante otra vez: como iba
     if (dt > 0 && dt < 0.2 && s.alla) {
       const paso1 = vuelta(y - g.va);
       if (Math.abs(paso1 - g.v * dt) > 0.13 + 9 * dt * dt) { g.d = vuelta(g.sale + g.vs * dt - y); g.ini = t; g.dura = 0.3 + 0.12 * Math.abs(g.d); g.v = 0; } else g.v = paso1 / dt;

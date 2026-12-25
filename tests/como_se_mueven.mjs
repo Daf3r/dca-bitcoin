@@ -25,8 +25,8 @@ try {
   // (649) En la maqueta, los azacuanes cruzan por encima de la cumbre y no salen sobre la mesa.
   const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
   /** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
-  const { build } = await import('../valle3d/mundos.mjs'), { outputFiles } = await build({ stdin: { contents: "export { temporada } from './temporada.js'; export { BORDE } from './maqueta-corte.js'; export { altura } from './terreno.js'; export { PICO } from './monte.js'; export { paseo } from './camina.js'; export * as T from 'three';", resolveDir: join(VALLE, 'fuente') }, write: false, bundle: true, format: 'esm', platform: 'browser' });
-  const { temporada, BORDE, PICO, T, altura, paseo } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`), epo = temporada(), M = new T.Matrix4(), W = new T.Vector3();
+  const { build } = await import('../valle3d/mundos.mjs'), { outputFiles } = await build({ stdin: { contents: "export { temporada } from './temporada.js'; export { vida } from './vida.js'; export { momentos } from './momentos.js'; export { BORDE } from './maqueta-corte.js'; export { altura } from './terreno.js'; export { PICO } from './monte.js'; export { paseo } from './camina.js'; export * as T from 'three';", resolveDir: join(VALLE, 'fuente') }, write: false, bundle: true, format: 'esm', platform: 'browser' });
+  const { temporada, vida, momentos, BORDE, PICO, T, altura, paseo } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`), epo = temporada(), M = new T.Matrix4(), W = new T.Vector3();
   epo.pon({ milpa: '', azacuanes: 'norte' });
   const aves = epo.grupo.children.find((/** @type {any} */ o) => o.isInstancedMesh && o.count === 27);
   let fuera = 0, vuelan = 0, bajo = Infinity;
@@ -45,6 +45,26 @@ try {
   let sube = 0;
   for (let u = 0; u < sale.dura; u += 1 / 60) { const [a, b] = [u, u + 0.1].map((v) => { const [x, z] = sale.en(v); return altura(x, z); }); sube = Math.max(sube, b - a); }
   cumple(sube < 0.15, `al salir de la laguna se sube ${Math.round(sube * 100)} cm por décima (hasta 15)`);
+  // (649) La pose de una hora fija no guarda nada de lo de antes, y con el reloj parado (el modo foto) nadie se mueve.
+  const pose = (/** @type {string} */ k, /** @type {number[]} */ horas) => {
+    const g = vida(); g.crecen('2026-12-25');
+    const m = momentos(g, false, (/** @type {number} */ t) => 36000 + t, () => ({ hoy: '2026-12-25', hora: 10 })); m.pon(k, true, '');
+    for (const t of horas) { m.mueve(t); g.anima(t, [0, 0], false, null); m.remata(t); }
+    g.grupo.updateMatrixWorld(true);
+    return g.todos.filter((/** @type {any} */ s) => s.obj.visible).flatMap((/** @type {any} */ s) => s.huesos.flatMap((/** @type {any} */ b) => b.matrixWorld.elements.slice()));
+  };
+  const lejos = (/** @type {number[]} */ a, /** @type {number[]} */ b2) => a.length === b2.length ? Math.max(...a.map((v, i) => Math.abs(v - b2[i]))) : Infinity;
+  const vivos = (/** @type {number} */ n) => [40, ...Array.from({ length: n }, (_, i) => 40 + (i + 1) * 0.033)];
+  let fija = 0, parada = 0;
+  for (const k of ['', 'boda', 'gloria', 'despedida']) {
+    const sola = pose(k, [40, 40, 40]);
+    for (const n of [5, 40, 250]) {
+      const v = vivos(n), fin = v[n];
+      fija = Math.max(fija, lejos(sola, pose(k, [...v, 40, 40, 40])));
+      parada = Math.max(parada, lejos(pose(k, v), pose(k, [...v, fin, fin])));
+    }
+  }
+  cumple(fija < 1e-6 && parada < 1e-6, `a una hora fija, la misma pose venga de donde venga (${(fija * 100).toFixed(1)} cm de diferencia), y con el reloj parado nadie se mueve (${(parada * 100).toFixed(1)} cm)`);
   // (649) Los tres de la orilla se van de noche sin pegar un tirón.
   const peor = Math.max(0, ...[...cabezas.matchAll(/cabeza da un salto \(m\): (\d\.\d+)/g)].map((x) => Number(x[1])));
   cumple(cabezas.includes('orilla=faro') && peor <= 0.14 && !/dentro de|en la cabeza/.test(cabezas), `en la orilla, la cabeza no pasa de ${peor.toFixed(2)} m de tirón (hasta 0.14) y nadie se roza`);
