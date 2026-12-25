@@ -35,15 +35,15 @@ engañaba: la lluvia, la nieve, los faroles, los gorros y once vecinos suman poc
 
 | Lo que más dibuja | 1920 × 1080, antes | ahora | 390 × 844, antes | ahora |
 |---|---|---|---|---|
-| Un día corriente, de día | 316 | **275** | 301 | **269** |
+| Un día corriente, de día | 316 | **277** | 301 | **271** |
 | Lluvia | 300 | **272** | 284 | **267** |
-| Nieve en la cumbre | 376 | **301** | 365 | **300** |
+| Nieve en la cumbre | 376 | **301** | 365 | **296** |
 | De noche, con los faroles | 376 | **300** | 365 | **296** |
-| 24 de diciembre | 345 | **292** | 334 | **292** |
-| 31 de diciembre | 376 | **298** | 365 | **296** |
-| Fin de semana | 355 | **301** | 343 | **300** |
-| Con la carpa del circo | 309 | **283** | 291 | **274** |
-| **El peor cuadro del año** | 376 | **308** | 365 | **304** |
+| 24 de diciembre | 345 | **301** | 334 | **295** |
+| 31 de diciembre | 376 | **295** | 365 | **295** |
+| Fin de semana | 355 | **300** | 343 | **296** |
+| Con la carpa del circo | 309 | **279** | 291 | **270** |
+| **El peor cuadro del año** | 376 | **301** | 365 | **296** |
 
 La Navidad ya pasaba del tope sin el pueblo nuevo (359 en la espera del 31): el pueblo sumaba doce. Es la cuenta de una foto, con todas las sombras rehechas. Con el valle andando se guardan las quietas y sale menos: en el teléfono, el
 cuadro que más dibuja la noche del 31 baja de 242 a 208. Lo que se hizo, sin cambiar lo que se ve:
@@ -53,6 +53,8 @@ cuadro que más dibuja la noche del 31 baja de 242 a 208. Lo que se hizo, sin ca
 - **Los once vecinos, también** (`vecindad-junta.js`, en el [634](634-el-dia-de-los-vecinos-nuevos.md)): tres dibujos en vez de treinta y tres.
 - **Los ocho pájaros, en uno**: cada uno costaba tres dibujos (cuerpo, sombra y trazo). Ahora el cuerpo y la sombra de todos van juntos (`una-pieza.js: bichos`).
 - **Los resplandores apagados no se dibujan** (`camino.js: halos`): de día valían cero y se dibujaban igual, los de todo el valle.
+
+Lo que comparte material se junta unos segundos después de abrir, cuando su sombreador está listo; hasta entonces, la noche del 31 puede pasar del tope.
 
 Se comparó punto por punto en veintiún momentos, de lejos y de cerca: cambian como mucho siete puntos de medio millón, en un borde. `tests/un_dibujo.mjs` lo cuida: mide los días que más pesan (`ANO=1`, el año entero), exige 312 o menos en un
 día corriente y comprueba, en vivo y pasando de la cena del 31 a las uvas, al paseo y a los Reyes, que junto se vea igual que por separado.
