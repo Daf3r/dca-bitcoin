@@ -32,7 +32,7 @@ Lote 11, idea 63. Con el valle en 3D, cada pestaña tiene su sitio del pueblo ar
 ## Medido
 - Del toque al contenido nuevo ya pintado, mediana de 12 cambios, sin contar el trabajo de la tarjeta gráfica: en el teléfono, con el procesador frenado cuatro veces, de 142 a 165 ms (antes, de 158 a 207); en el monitor, 45 ms (antes, 39). Los cuadros por segundo y las tareas largas quedan igual.
 - Once viajes en el monitor y once en el teléfono, cuatro de ellos con cambios de idea a los 0.2, 0.3 y 0.35 segundos: ninguno atraviesa nada, todos están al 97 % antes de 1.1 s, y de un cuadro a otro la velocidad nunca cambia más de un 13 % de lo que corre a 60 cuadros por segundo. Entre pestañas giran 25° por segundo como mucho; al salir de la portada en el teléfono, 61, durante dos décimas y con la página aún en movimiento (ese viaje va un tercio más despacio por eso).
-- Llamadas de dibujo en el teléfono: 205 la que más (Historia en un fin de semana), de 320.
+- Llamadas de dibujo en el teléfono, en doce momentos del año: 278 la que más (Historia el 4 de enero, con los tres reyes), de 320; Gráficos, 237, y Resumen y Movimientos, 202. La portada, igual que antes.
 - Mientras se ve la franja, el valle sigue vivo: gasta como la portada, no menos. Pintar solo la parte que asoma dejaba un hueco negro al subir la página deprisa, y se descartó.
 - **A quién corta la franja de Historia**, en los 143 momentos distintos del año: a 390 × 844 cortaba en 43 y ahora en 3; a 320, en 2; a 1440, en 1; a 768, 1920 y 2560, en ninguno. Los que quedan son gente que va caminando. En dos minutos la cámara no se mueve en 142 de los 143, y en el otro se acomoda una vez.
 - Buscar la mirada cuesta de 1 a 6 ms al llegar, 26 la primera vez en frío, medido en este servidor.

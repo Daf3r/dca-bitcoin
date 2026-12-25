@@ -15,7 +15,7 @@ export const CAMBIOS = [
     id: '2026-12-wf-paseos-por-el-valle',
     items: [
       'Cada pestaña tiene su lugar arriba: la laguna, la plaza o el viaducto.',
-      'Súbete al teleférico: toca una cabina y ve el valle por la ventana.',
+      'Súbete al teleférico: toca una cabina. A las diez, los osos van a casa.',
       'Algunas mañanas sale un globo del prado. Tócalo y das la vuelta en él.',
       'En «Recorrer el valle», Plaza, puedes seguir al gato a su altura.',
     ],

@@ -31,6 +31,9 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   De la 56 está hecho lo que se ve; el viaje en tren y el valle nuevo quedan diseñados y esperan tres decisiones del dueño. [555]
 - **La maqueta que giras** (lote 17, campamentos 620 a 623, PR 259, en `main`): el valle entero sobre una mesa, desde «Recorrer el valle» y el Modo ambiental. La montaña tiene espalda, con su bosque,
   y las casas, patio. Idea 43. Cabe en el tope de dibujo también en Nochebuena; falta probarla en el iPhone. [622, 623]
+- **La cámara y los paseos** (lote 11, campamentos 560 a 563): cada pestaña tiene arriba su lugar del valle y la cámara vuela de uno a otro; en Historia, cada quien sale entero o no sale.
+  Se puede seguir al gato a su altura, subir al teleférico tocando una cabina y dar la vuelta en globo las mañanas que sale. Y a las 22:00 los del teleférico hacen su último viaje: se bajan y
+  vuelven andando a casa, así que de noche las cabinas quedan vacías (lo pidió el dueño). Ideas 71, 68, 33 y 63.
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -60,6 +63,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - Imprimir una hoja del calendario en la impresora de casa, y ver el portón en el iPhone. [507, 508]
 - Guardar una compra en el iPhone y ver si el viaje a la orilla va fluido y dura lo justo; y si al tocar el letrero por primera vez hay que esperar. [519, 521]
 - En el iPhone, abrir la maqueta («Recorrer el valle» → Maqueta), girarla con el dedo y acercarse con dos, y ver si va pareja. [622, 623]
+- En el iPhone, pasar de una pestaña a otra y ver si la cámara va pareja y no hace esperar; y subir al teleférico y al globo. [561, 562, 563]
 - Mandar un sticker y un clip desde el iPhone, y ver si WhatsApp los toma bien. [602, 605]
 - Lo que solo puede hacer el dueño: [pendientes.md](pendientes.md). De las cien ideas, lo que queda está en [proxima-version.md](proxima-version.md).
 
@@ -68,7 +72,6 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 
 | Lote | Qué es | Ideas | Ojo |
 |---|---|---|---|
-| 11 | La cámara y los paseos | 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
 | 18 | El pueblo crece | 56, su primer lote | Los pasos de 1.25M a 10M traen vecinos con su casa, las obras y el árbol de los años. No depende de la montaña nueva |
 | 19 | Animaciones y flujo | Lo pidió el dueño el 24 dic 2026: «mejores animaciones en todo y mejor flujo para todo como tal» | Lo que ya está en la app: cómo se mueven los osos y los animales, y el paso entre pantallas, ventanas y escenas. Es el único que toca el motor común (`gestos.js`, `vida.js`, `momentos.js`, `camina.js`) |
 
@@ -110,6 +113,8 @@ el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión 
 
 **Por afinar**:
 - La orilla sale sola en la tele; en el Modo ambiental todavía no. [519]
+- El 10 de mayo, hacia las 5:58, el gato pasa rozando los pies del tallador. [561]
+- En Historia, a quien va en una fila que da la vuelta a la plaza (el desfile, las palmas) la franja del teléfono lo ve cruzar el borde. [563]
 - Los tres del paseo brincan por el sendero de la orilla; al arrancar, una patita da un tironcito de un cuadro. [521]
 - Lote 13: al ir de una escena a otra, a veces una patita roza un instante a otro (de una a cuatro décimas de segundo), según la hora; por ejemplo camino de `cumple`, `clases`, `ensayo`, `arbol` y `desfile`. Dos cabezas se rozan una o dos décimas en `posada` (maestra y globero) y al volver de `cumple` (cartero y panadera). [546]
 
