@@ -148,6 +148,8 @@ Llamadas de dibujo, medidas con `MIDE=1` y **sin tarjeta gráfica** (tope: 320).
 **Las casas nuevas van en una sola malla** (`piezas/negocios.js: barrio`): sueltas se pasan del tope. Cada osito son unas 4 llamadas.
 
 ## Lo que decide el dueño
+**Aprobado el 24 dic 2026**, según la sesión del lote 7, que habló con él: «Si apruebo todo pero siento que la montaña se podría hacer mejor». Lo que vio fue la **segunda versión**. Faltan por confirmar dos cosas que cambiaron en la tercera: las montañas de 10M también después del bitcoin (antes, de 1 BTC) y ocho vecinos de otros valles (antes, tres). **La montaña está en análisis: [LA-MONTANA.md](LA-MONTANA.md)**, que también corrige los lotes de arriba.
+
 - **Para empezar**: por dónde empezar, cuántas montañas (reabre «campamento = potencia de 10») y qué ositos llegan al pueblo.
 - **Puede esperar**: qué camino, qué cara lleva el segundo valle, cuánto trabajo por valle, quién se muda, si la app se viste, qué vecinos en los otros valles y qué extras entran.
 
@@ -160,6 +162,7 @@ MIDE=1 node bocetos.mjs postales hoy tomas/crece.json /tmp/crece   # dice tambi�
 ```
 - `app-vestida.mjs`: la app con otro valle. Necesita Python con Flask (`PYTHON=…`) y las fotos de `tomas/app-fotos.json` y `tomas/borde.json` en webp (`FOTOS=carpeta`). Con `TEMA=oscuro HORA=20` sale de noche, y con `TIRA=4`, la portada cada cinco segundos para escoger el momento.
 - `clip.mjs` y `clip.sh`: los dos clips, cuadro por cuadro. `node clip.mjs vecina /tmp/clip` y `node clip.mjs viaje /tmp/clip`, y después `bash clip.sh /tmp/clip pagina/img` (necesita ffmpeg). Los cuadros ya hechos no se repiten.
+- `medir-montana.mjs`: solo números, para [LA-MONTANA.md](LA-MONTANA.md): cuánto se aparta un camino del de hoy y cuánto se ve desde el monitor y el teléfono.
 - `recetas.mjs`: `node recetas.mjs 5 6 7` dice cómo es cada montaña; el vestido `receta-12` la fotografía.
 - `vestidos.mjs`: qué cambia en cada valle. Reemplaza texto de `valle3d/fuente` al vuelo, **sin tocar esos archivos**; si la fuente cambia y no encuentra su texto, falla y lo dice.
 - `piezas/`: la montaña de enfrente, las palmas, los vecinos, sus objetos, los negocios, los edificios de cada plaza, lo de cada montaña y los transportes, el árbol, el estante y la tira de pino. Sirven de punto de partida, no son el modelo final.
