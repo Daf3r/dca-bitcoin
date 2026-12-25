@@ -1,5 +1,5 @@
 // Las piezas de «La flota», segunda vuelta: la nave con su mástil, sus velas y su molino; las islas de paso; los cristales en racimo; el muelle y las amarras; y quienes viven arriba.
-const { cuerpo, I, H, CUERDAS, CAIDAS, SUELTAS, RACIMOS, MASTIL, PROA, BAUPRES, MOLINO, CASA } = SUYO, NAVE = I[2];
+const { cuerpo, I, H, CUERDAS, CAIDAS, ARROYO, SUELTAS, RACIMOS, MASTIL, PROA, BAUPRES, MOLINO, CASA } = SUYO, NAVE = I[2], EJE = [MOLINO[0], MOLINO[2] + MOLINO[3], MOLINO[1] + 2.15], POPA = { x: -2.1, y: 40.3, z: -9.2 };
 const CREMA = ['#f3e3c3', '#e6d0a6', '#fbf0d8'], SOGA = '#e9c98b', SOGAS = '#c99a55', CORAL = '#e2735a', TURQ = '#3fa9a5', SOL = '#f7c65b', LILA = '#a88be0', ROBLE = '#7a4a32';
 const llega = (y) => alturasDe(y);
 /** Un árbol de copa en nube: tronco y tres bolas. */
@@ -12,8 +12,10 @@ function prismaDe(m, [x, y, z], v, r, L) { const q = new T.Quaternion().setFromU
 function racimo(m, x, y, z, n, r, L, az) { prismaDe(m, [x, y, z], new T.Vector3((az() - 0.5) * 0.16, -1, 0.06), r, L); for (let i = 1; i < n; i++) { const g = (i / (n - 1)) * ARO + az() * 0.7, ab = 0.36 + az() * 0.42, k = 0.42 + az() * 0.36; prismaDe(m, [x + Math.cos(g) * r * 1.15, y + r * 0.5, z + Math.sin(g) * r * 1.05], new T.Vector3(Math.cos(g) * ab, -1, Math.sin(g) * ab), r * (0.5 + az() * 0.28), L * k); } }
 /** Las piedras que hacen de escalón entre la isla de paso y la nave: [x, y, z, hacia dónde va]. */
 const PASOS = () => { const t = tramosDe('salto')[0], L = largoDe(t), n = Math.round(L / 2.1); return Array.from({ length: n + 1 }, (_, j) => { const p = enTramo(t, j / n, 0, 0), q = camino[Math.min(t[1], Math.round(mezcla(t[0], t[1], j / n)))]; return [...p, Math.atan2(q.t.x, q.t.z), j / n, t]; }); };
+/** Los ocho faroles que alumbran la tierra de arriba: [x, y, z, hasta dónde]. */
+const LUCES = () => [[POPA.x + 4.6, 41, -7.6, 6], [MOLINO[0] + 1, 42, MOLINO[1] + 3, 6.5], [22, 45.4, -6, 6], [rellanos.cumbre.x + 4.6, 48, rellanos.cumbre.z + 2, 7.5], [47.4, 43.4, -0.4, 7], [54.6, 42.4, -3, 6.5], [CASA[0] + 2, CASA[2] + 1, CASA[1] + 3, 6], [rellanos.osos.x, rellanos.osos.y + 0.6, rellanos.osos.z + 2.6, 5.5]];
 function islas() {
-  const quieta = [[rellanos.cabana, 3, 7, false], [rellanos.cumbre, 4, 9, false], [rellanos.osos, 4.8, 8, false], [{ x: MOLINO[0], y: MOLINO[2] - 0.2, z: MOLINO[1] }, 3.9, 8, false]], q = cuaja(conRepisa(cuerpo, { quieta }), [-24, 8, -30, 82, 52, 27], 1.16);
+  const quieta = [[rellanos.cabana, 3, 7, false], [rellanos.cumbre, 4, 9, false], [rellanos.osos, 4.8, 8, false], [{ x: MOLINO[0], y: MOLINO[2] - 0.2, z: MOLINO[1] }, 2.7, 8, false]], q = cuaja(conRepisa(cuerpo, { quieta }), [-24, 8, -30, 82, 52, 27], 1.16);
   const az = semilla(83), K = new Modelo(), DE = I.map((i) => llega(i.y + 1.5));
   for (const [x, z, n, r, L] of RACIMOS) { const i = I.reduce((a, b) => (b.q(x, z) < a.q(x, z) ? b : a)); racimo(K, x, i.bajo(i.q(x, z), x, z) + 1.5, z, n, r, L, az); }
   for (const [x, y, z, r] of SUELTAS) racimo(K, x, y - r * 0.5, z, 4, 0.36 * r, 1.9 * r, az);
@@ -21,7 +23,7 @@ function islas() {
   const cual = (x, y, z) => { let m = 9e9, j = 0; I.forEach((i, n) => { const d = Math.abs(i.d(x, y, z)); if (d < m) { m = d; j = n; } }); return j; };
   const R = new Modelo(); for (const [x, y, z, r] of SUELTAS) R.pon(tallada(new T.CylinderGeometry(r, r * 0.3, r * 1.5, 8, 2)), '#ffffff', { x, y: y - r * 0.4, z, ry: x }).pon(tallada(new T.ConeGeometry(r * 1.04, r * 0.5, 8, 1)), '#ffffff', { x, y: y + r * 0.55, z, ry: x }); for (const [x, y, z, ry] of pasos) R.pon(tallada(new T.CylinderGeometry(1.62, 0.7, 1.5, 8, 1)), '#ffffff', { x, y: y - 0.9, z, ry, sx: 1.1 });
   return mallaCon(q, (x, y, z) => [0, DE[cual(x, y, z)], 0, y], mate({}, {
-    cabezaV: 'attribute vec4 dato; varying vec4 vDato;', vertice: 'vDato = dato;', cabeza: `varying vec4 vDato; uniform float uReloj, uTu; ${RUIDO}\n${PENASCO}\n${BULTO}`,
+    cabezaV: 'attribute vec4 dato; varying vec4 vDato;', vertice: 'vDato = dato;', cabeza: `varying vec4 vDato; uniform float uReloj, uTu; ${RUIDO}\n${PENASCO}\n${BULTO}\nconst vec4 FAROL[8] = vec4[8](${LUCES().map((q) => `vec4(${q.map((n) => n.toFixed(2)).join(',')})`).join(', ')});`,
     color: `${CARA_VIVA} vec3 b; float cri = step(1.5, vDato.x);
       if (cri > .5) { float h = ruido(P.xz*.9 + 3.); b = mix(vec3(.06,.56,.66), vec3(.44,.26,.86), smoothstep(.35, .72, h)); b = mix(b, vec3(.70,.93,.98), .22*smoothstep(.2, 1., fn.x*.6 + fn.z*.5)); }
       else {
@@ -33,6 +35,8 @@ function islas() {
       diffuseColor.rgb = b*mix(1., .62, uNoche*(1. - cri));`,
     normal: 'nm = normalize(nm + bulto(vMundo, fn)*(1. - cri)*.8);',
     brillo: `${LUNA} { float on = smoothstep(-2., 6., uTu - vDato.y), va = .85 + .15*sin(uReloj*.6 + vMundo.x*.3); outgoingLight += cri*diffuseColor.rgb*mix(.16, mix(.30, 1.15*va, on), uNoche); outgoingLight += cri*diffuseColor.rgb*on*(1. - uNoche)*.22;
+      // Los faroles de barco alumbran la hierba a su alrededor.
+      { float fa = 0.; for (int i = 0; i < 8; i++) { vec4 q = FAROL[i]; float d = length(vMundo - q.xyz)/q.w; fa += exp(-d*d*2.2); } outgoingLight += (1. - cri)*diffuseColor.rgb*vec3(1.7,1.0,.48)*uFaroles*uNoche*min(fa, 1.2); }
       // Lo que alumbran los cristales: la panza de la isla, desde abajo.
       outgoingLight += (1. - cri)*diffuseColor.rgb*vec3(.42,.78,1.05)*uNoche*max(0., -fn.y + .1)*mix(.22, .80, on); }`,
   }), [[K.geometria(), (x, y, z) => [2, DE[cual(x, y, z)], 0, y]], [R.geometria(), (x, y) => [0, llega(y), 0, y]]]);
@@ -41,10 +45,12 @@ function islas() {
 function reflejos() {
   // La luz de cada racimo cae debajo de él; si queda sobre la orilla, se arrima al agua.
   const P = [], Q = [], X = []; for (const [x0, z0, , r] of RACIMOS) { const q = H.q(x0, z0); if (q > 1.2) continue; const k = Math.min(1, 0.66 / q), x = mezcla(H.c[0], x0, k), z = mezcla(H.c[1], z0, k), w = r * 5 + 3.6, y = H.agua + 0.12, b = P.length / 3; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(x + u * w, y, z + v * w * 0.8); Q.push(u, v); } X.push(b, b + 2, b + 1, b, b + 3, b + 2); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(Q, 2)); g.setIndex(X);
-  const o = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uNoche: U.uNoche, uReloj: U.uReloj }, vertexShader: 'varying vec2 vQ; varying vec3 vP; void main(){ vQ = uv; vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
-    fragmentShader: `varying vec2 vQ; varying vec3 vP; uniform float uNoche, uReloj; ${RUIDO}
-      void main(){ float t = ruido(vec2(vP.x*.42, vP.z*1.7 - uReloj*.7)), r = length(vQ + vec2((t - .5)*.5, 0.)), a = smoothstep(1., .05, r)*mix(.06, .95, uNoche)*(.30 + .95*smoothstep(.40, .60, t));
+  // La bruma de la cascada: cuatro velos suaves donde toca el agua. Van en el mismo dibujo; `clase` los distingue.
+  const K = Array(P.length / 3).fill(0); for (const [, [x, z, y]] of CAIDAS) for (const [dx, dy, dz, w, h] of [[-2.2, 1.7, 2.4, 4.6, 3.6], [2.4, 1.4, 2.6, 4.6, 3.2], [0, 3.4, 2, 3.8, 5.4], [0.2, 0.7, 3.6, 7.4, 2.2]]) { const b = P.length / 3; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(x + dx + u * w * 0.95, y + dy + v * h, z + dz + u * w * 0.3); Q.push(u, v); K.push(1); } X.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+  const g = new T.BufferGeometry(); g.setAttribute('clase', new T.Float32BufferAttribute(K, 1)); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(Q, 2)); g.setIndex(X);
+  const o = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uNoche: U.uNoche, uReloj: U.uReloj }, vertexShader: 'attribute float clase; varying vec2 vQ; varying vec3 vP; varying float vK; void main(){ vQ = uv; vP = position; vK = clase; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
+    fragmentShader: `varying vec2 vQ; varying vec3 vP; varying float vK; uniform float uNoche, uReloj; ${RUIDO}
+      void main(){ if (vK > .5) { float n = ruido(vec2(vP.x*.55 + uReloj*.12, vP.y*.6 - uReloj*.35))*.6 + ruido(vec2(vP.x*1.3 - uReloj*.2, vP.y*1.2 - uReloj*.6))*.4, a = smoothstep(1., .1, length(vQ))*smoothstep(.22, .72, n)*.85; gl_FragColor = vec4(mix(vec3(1.), vec3(.56,.66,.95), uNoche), a); return; } float t = ruido(vec2(vP.x*.42, vP.z*1.7 - uReloj*.7)), r = length(vQ + vec2((t - .5)*.5, 0.)), a = smoothstep(1., .05, r)*mix(.06, .95, uNoche)*(.30 + .95*smoothstep(.40, .60, t));
         gl_FragColor = vec4(mix(vec3(.30,.86,.95), vec3(.66,.50,1.), smoothstep(.2, .8, ruido(vP.xz*.3))), a); }` })); o.renderOrder = 6; return o;
 }
 // ── Lo de tela: las velas, los banderines, la ropa tendida, las cometas y las aspas. Una sola malla, que se mueve en el sombreador. ──
@@ -59,18 +65,18 @@ function telas() {
   { const a = [mx + 0.9, mt - 3.4, mz - 0.6]; vela([[mx + 2, my + 3.6, mz - 0.4], [mx + 15.6, my + 4.4, mz - 0.8], [mx + 15.3, my + 4.7, mz - 0.8], a], 1.4, [TURQ, TURQ, '#a6e0d8', TURQ, TURQ, TURQ, TURQ], 2.6, 9, 12); }
   // Los banderines: del tope a la popa y por la borda.
   const tiraDe = (a, b, cae, n, tonos, s = 0.8) => junto((m) => { for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = mezcla(a[0], b[0], t), y = mezcla(a[1], b[1], t) - cae * 4 * t * (1 - t), z = mezcla(a[2], b[2], t), f = new T.Shape([new T.Vector2(-0.42 * s, 0), new T.Vector2(0.42 * s, 0), new T.Vector2(0, -1.15 * s)]); m.pon(new T.ShapeGeometry(f), tonos[i % tonos.length], { x, y, z, rz: Math.atan2(b[1] - a[1], Math.hypot(b[0] - a[0], b[2] - a[2])) * Math.sign(b[0] - a[0] || 1) * 0.6 }); } }, (x, y) => [0, 0.1, x, 0.3]);
-  tiraDe([mx, mt - 0.6, mz], [MOLINO[0] - 1.6, MOLINO[2] + 1.6, MOLINO[1] - 4], 1.4, 26, [SOL, TURQ, '#f59a86', LILA], 1);
+  tiraDe([mx - 11, my + 14.9, mz + 1.1], [MOLINO[0] + 0.4, EJE[1] + 3.3, MOLINO[1]], 0.7, 9, [SOL, TURQ, '#f59a86', LILA], 0.9);
   // La ropa tendida, en la popa y en la proa.
   for (const [a, b] of TENDEDEROS) junto((m) => { ['#ffffff', '#f59a86', '#bfe3e8', SOL, '#ffffff', LILA].forEach((c, i) => { const t = (i + 0.7) / 6.4, w = [0.8, 0.5, 0.9, 0.55, 0.7, 0.5][i], h = [1.1, 0.9, 1.2, 0.8, 1, 0.95][i]; m.pon(new T.PlaneGeometry(w, h, 2, 3).translate(0, -h / 2, 0), c, { x: mezcla(a[0], b[0], t), y: mezcla(a[1], b[1], t) - 0.3 * 4 * t * (1 - t) - 0.04, z: mezcla(a[2], b[2], t), ry: -Math.atan2(b[2] - a[2], b[0] - a[0]) }); }); }, (x) => [0, 0.14, x * 2, 0.3]);
   // Las aspas del molino: cuatro velas de tela sobre su palo.
-  { const [x, z, y, s] = MOLINO; junto((m) => { for (let i = 0; i < 4; i++) m.en({ x, y: y + 5.35 * s, z: z + 2.3 * s, s, rz: 0.42 + (i * Math.PI) / 2 }, () => { m.caja(0.15, 4.7, 0.13, ROBLE, { y: 2.35 }).caja(1.36, 3.5, 0.06, [CORAL, '#fff1da', TURQ, LILA][i], { x: 0.72, y: 2.85 }); for (const h of [1.6, 2.5, 3.4, 4.3]) m.caja(1.42, 0.09, 0.1, ROBLE, { x: 0.72, y: h, z: 0.02 }); }); }, () => [1, 0, 0, 0]); }
+  { const r = MOLINO[4]; junto((m) => { for (let i = 0; i < 4; i++) m.en({ x: EJE[0], y: EJE[1], z: EJE[2], rz: 0.42 + (i * Math.PI) / 2 }, () => { m.caja(0.14, r, 0.12, ROBLE, { y: r / 2 }).caja(1.16, r * 0.74, 0.06, [CORAL, '#fff1da', TURQ, LILA][i], { x: 0.6, y: r * 0.6 }); for (const h of [0.25, 0.5, 0.75, 0.95]) m.caja(1.2, 0.08, 0.1, ROBLE, { x: 0.6, y: h * r, z: 0.02 }); }); }, () => [1, 0, 0, 0]); }
   // Las cometas, siempre más bajas que la bandera.
   for (const [p, q, c, d, f] of COMETAS) junto((m) => { const A = new T.Shape([[0, 1.5], [0.95, 0.3], [0, -1.5], [-0.95, 0.3]].map(([a, b]) => new T.Vector2(a, b))); m.en({ x: q[0], y: q[1], z: q[2], rz: -0.5, rx: -0.25, s: 1.15 }, () => { m.pon(new T.ShapeGeometry(A), c).caja(1.9, 0.07, 0.05, ROBLE, { y: 0.3, z: 0.03 }).caja(0.07, 3, 0.05, ROBLE, { z: 0.03 }); for (let i = 0; i < 4; i++) m.caja(0.42, 0.2, 0.03, i % 2 ? c : d, { x: -0.22 - i * 0.24, y: -2 - i * 0.55, rz: 0.6 - i * 0.4 }); });
       m.tubo(Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [mezcla(p[0], q[0], t), mezcla(p[1], q[1], t) - 4 * t * (1 - t) * 1.3, mezcla(p[2], q[2], t)]; }), 0.035, '#f3e3c3', { n: 4, tramos: 16, tapas: false }); }, (x, y) => [2, tope((y - p[1]) / (q[1] - p[1])), f, y]);
-  const [hx, hz, hy, s] = MOLINO, o = mallaCon({ P: [], N: [], I: [] }, () => [0, 0, 0, 0], mate({ side: T.DoubleSide }, {
+  const [hx, hy] = EJE, o = mallaCon({ P: [], N: [], I: [] }, () => [0, 0, 0, 0], mate({ side: T.DoubleSide }, {
     cabezaV: 'attribute vec4 dato; varying float vTela, vPie; uniform float uReloj;', cabeza: 'varying float vTela, vPie;',
     vertice: `vTela = 1.; vPie = dato.x < .5 ? clamp(dato.w, 0., 1.) : .2; if (dato.x < .5) { float w = sin(uReloj*1.7 + dato.z + position.x*.55 + position.y*.4)*.6 + sin(uReloj*2.9 + dato.z*2. + position.y*.9)*.4; transformed += normal*w*dato.y; }
-      else if (dato.x < 1.5) { float g = -uReloj*.42; vec2 e = position.xy - vec2(${hx.toFixed(2)}, ${(hy + 5.35 * s).toFixed(2)}); transformed.xy = vec2(${hx.toFixed(2)}, ${(hy + 5.35 * s).toFixed(2)}) + vec2(e.x*cos(g) - e.y*sin(g), e.x*sin(g) + e.y*cos(g)); }
+      else if (dato.x < 1.5) { float g = -uReloj*.42; vec2 e = position.xy - vec2(${hx.toFixed(2)}, ${hy.toFixed(2)}); transformed.xy = vec2(${hx.toFixed(2)}, ${hy.toFixed(2)}) + vec2(e.x*cos(g) - e.y*sin(g), e.x*sin(g) + e.y*cos(g)); }
       else { transformed.x += dato.y*(sin(uReloj*.7 + dato.z)*1.1 + sin(uReloj*1.9 + dato.z)*.25); transformed.y += dato.y*sin(uReloj*.9 + dato.z*1.7)*.6; }`,
     // La luz pasa por la tela.
     brillo: 'if (vTela > .5) outgoingLight = mix(outgoingLight, diffuseColor.rgb*mix(1.02, .30, uNoche), .62); outgoingLight += diffuseColor.rgb*vec3(1., .66, .36)*uFaroles*uNoche*mix(.20, 1.15, vPie*vPie);',
@@ -81,34 +87,48 @@ const TENDEDEROS = [[[41.8, 43.6, 2.4], [47.2, 43, 1.8]]], COMETAS = [[[54.4, 42
 function casita(m, v, x, y, z, ry, s, pared, techo, puerta = '#2f8f97') {
   m.en({ x, y, z, ry, s }, () => { m.bloque(3.5, 2.7, 3, pared, { y: 1.35, r: 0.18 }).bloque(3.62, 0.42, 3.1, '#a7564a', { y: 0.21, r: 0.06 }).bloque(0.86, 1.55, 0.16, puerta, { x: -0.72, y: 0.98, z: 1.5, r: 0.08 }).bloque(0.98, 0.98, 0.12, '#fff6e2', { x: 0.82, y: 1.5, z: 1.5, r: 0.06 });
     m.pon(new T.CylinderGeometry(1.86, 1.86, 3.9, 12, 1, false, Math.PI / 2, Math.PI).rotateX(Math.PI / 2).rotateY(Math.PI / 2), techo, { y: 2.55, sy: 0.98, sz: 1 }).bloque(4.1, 0.2, 3.9, '#fff6e2', { y: 2.58, r: 0.06 }).bloque(4.02, 0.2, 0.34, '#fff6e2', { y: 4.36, r: 0.06 }); });
-  v.en({ x, y, z, ry, s }, () => v.bloque(0.74, 0.74, 0.08, '#4c7f8a', { x: 0.82, y: 1.5, z: 1.55, r: 0.04 }));
+  v.en({ x, y, z, ry, s }, () => v.bloque(0.78, 0.78, 0.08, '#4c7f8a', { x: 0.82, y: 1.5, z: 1.55, r: 0.04 }).cil(0.34, 0.34, 0.08, '#4c7f8a', { y: 3.3, z: 1.94, rx: Math.PI / 2, n: 12 }).esfera(0.17, '#fff1da', { x: 0.02, y: 2.1, z: 1.66, n: 7 }));
 }
 /** Un huerto en bancales: surcos de tierra con sus matas. */
 function huerto(m, x, y, z, ry, w, n, az) { m.en({ x, y, z, ry }, () => { for (let i = 0; i < n; i++) { m.bloque(w, 0.34, 0.74, '#7a4a3a', { y: 0.12, z: i * 1.05, r: 0.08 }); for (let k = 0; k < w / 0.62 - 1; k++) m.pon(new T.IcosahedronGeometry(0.27 + az() * 0.1, 0), [['#4fa85a', '#8fd06f'], ['#4fa85a', '#8fd06f'], ['#e2735a', '#f7a98a'], ['#a77bd6', '#d6b5f2']][(i + (k % 5 === 0)) % 4], { x: -w / 2 + 0.6 + k * 0.62, y: 0.46, z: i * 1.05 }); } }); }
-/** El molino grande de la popa: torre de barco, balcón y su techo. Las aspas van con las telas. */
-function molino(m, v, x, y, z, s) {
-  m.en({ x, y, z, s }, () => { m.cil(2.15, 1.42, 5.7, ['#eccfa6', '#fff4de'], { y: 2.85, n: 14 }).cil(2.42, 2.3, 0.5, '#a7564a', { y: 0.25, n: 14 }).cil(2.1, 2.32, 0.24, ROBLE, { y: 2.5, n: 14 }).cil(1.6, 1.76, 0.34, CORAL, { y: 5.7, n: 14 }).cil(1.8, 0.1, 2.1, '#7a5bb0', { y: 6.9, n: 14 }).esfera(0.2, '#ffce5a', { y: 7.95, n: 8 }).bloque(1, 1.75, 0.24, '#7a5bb0', { y: 1.05, z: 2.02, r: 0.1 }).cil(0.34, 0.34, 1.4, ROBLE, { y: 5.35, z: 1.75, rx: Math.PI / 2, n: 8 }).esfera(0.46, '#ffce5a', { y: 5.35, z: 2.46, n: 10 });
-    for (let i = 0; i < 12; i++) { const a = (i / 12) * ARO; m.cil(0.05, 0.05, 0.8, '#fff1da', { x: Math.cos(a) * 2.2, y: 3, z: Math.sin(a) * 2.2, n: 4 }); } m.torno([[2.24, 0], [2.24, 0.1], [2.16, 0.1]], '#fff1da', { y: 3.38, n: 18 }); });
-  v.en({ x, y, z, s }, () => { v.bloque(0.72, 0.9, 0.1, '#4c7f8a', { x: 0.5, y: 3.6, z: 1.72, r: 0.04 }); });
+/** El molino es el palo de mesana: un palo con su caballete, una escala de cuerda y, en lo alto, la caseta con el eje. Las aspas giran por encima de las cabezas; van con las telas. */
+function molino(m, v) {
+  const [x, z, y, h] = MOLINO; m.en({ x, y, z }, () => {
+    m.cil(0.78, 0.5, h - 2.4, [ROBLE, '#a86a44'], { y: (h - 2.4) / 2, n: 10 }).cil(1.5, 1.2, 0.7, '#c98a6e', { y: 0.15, n: 10 }); for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) m.tubo([[a * 2.1, -0.3, c * 1.7], [a * 0.3, 5.6, c * 0.3]], 0.2, ROBLE, { n: 6, tramos: 1 });
+    for (const s of [-1, 1]) m.bloque(3, 0.2, 0.18, '#a86a44', { y: 2, z: s * 1.16, r: 0.04 }); for (const k of [6.2, 9.4]) m.cil(0.72, 0.72, 0.3, '#ffce5a', { y: k, n: 10 });
+    // La caseta: un barrilito de tablas, con su balcón, su techo y su ventana.
+    m.cil(1.9, 1.75, 0.26, ROBLE, { y: h - 2.5, n: 14 }).cil(1.34, 1.2, 4.1, ['#eccfa6', '#fff4de'], { y: h - 0.4, n: 12 }).cil(1.4, 1.4, 0.3, CORAL, { y: h + 1.7, n: 12 }).cil(1.62, 0.1, 1.9, '#7a5bb0', { y: h + 2.8, n: 12 }).esfera(0.22, '#ffce5a', { y: h + 3.85, n: 8 }).cil(0.24, 0.24, 1.3, ROBLE, { z: 1.5, rx: Math.PI / 2, n: 8 }).esfera(0.36, '#ffce5a', { z: 2.3, n: 10 });
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * ARO; m.cil(0.05, 0.05, 0.75, '#fff1da', { x: Math.cos(a) * 1.72, y: h - 2, z: Math.sin(a) * 1.72, n: 4 }); } m.pon(new T.TorusGeometry(1.72, 0.05, 4, 18).rotateX(Math.PI / 2), '#fff1da', { y: h - 1.62 });
+  });
+  v.en({ x, y, z }, () => { v.bloque(0.62, 0.8, 0.1, '#4c7f8a', { x: 0.55, y: h - 1.35, z: 1.16, r: 0.04 }).bloque(0.62, 0.8, 0.1, '#4c7f8a', { x: -0.55, y: h - 1.35, z: 1.16, r: 0.04 }); });
 }
+/** El balcón de popa: las tablas que salen de la punta, con su baranda. Ahí ondea la bandera, sola contra el cielo, con el fanal de popa al pie. */
+function balcon(m, v, ha) {
+  const { x, y, z } = POPA, D = 7.2, W = 3; m.bloque(D, 0.24, W, ROBLE, { x: x + D / 2 - 0.9, y: y - 0.2, z, r: 0.05 }); for (let i = 0; i < 13; i++) m.bloque(D / 13 - 0.05, 0.1, W + 0.1, ['#d8b083', '#c79a6a', '#e3bf94'][i % 3], { x: x - 0.9 + ((i + 0.5) * D) / 13, y: y - 0.04, z, r: 0.02 });
+  for (const s of [-1, 1]) { m.tubo([[x - 0.4, y - 0.3, z + s * 1.1], [x + 5.2, y - 3.4, z + s * 0.8]], 0.2, ROBLE, { n: 6, tramos: 1 }); for (let i = 0; i <= 3; i++) m.cil(0.09, 0.1, 1.15, '#fff1da', { x: x - 0.7 + i * 1.7, y: y + 0.5, z: z + s * 1.4, n: 5 }); m.tubo([[x - 0.7, y + 1.05, z + s * 1.4], [x + 4.4, y + 1.05, z + s * 1.4]], 0.08, SOGA, { n: 4, tramos: 1, tapas: false }); }
+  m.tubo([[x - 0.7, y + 1.05, z - 1.4], [x - 0.7, y + 1.05, z + 1.4]], 0.08, SOGA, { n: 4, tramos: 1, tapas: false }); farolDeBarco(m, v, ha, x + 1.4, y, z + 1.45, 2.1, 4.6);
+}
+/** Un farol de barco sobre su poste: jaula de latón y vidrio. `r`, hasta dónde alumbra su halo. */
+function farolDeBarco(m, v, ha, x, y, z, alto = 1.9, r = 3.4, s = 1) { m.cil(0.1, 0.08, alto, ROBLE, { x, y: y + alto / 2, z, n: 5 }).cil(0.3 * s, 0.24 * s, 0.12, '#c98a4e', { x, y: y + alto + 0.05, z, n: 8 }).cil(0.36 * s, 0.06, 0.3 * s, '#c98a4e', { x, y: y + alto + 0.78 * s, z, n: 8 }); v.cil(0.21 * s, 0.25 * s, 0.5 * s, '#fff1da', { x, y: y + alto + 0.36 * s, z, n: 7 }); ha.push([x, y + alto + 0.36 * s, z + 0.2, r]); }
 /** El campamento de la primera isla: la casa de quien cuida las amarras, con su torno. */
 function casaNudo(m, v, x, y, z) { casita(m, v, x, y - 0.3, z, 0.35, 1.22, '#fff1d6', CORAL); m.en({ x: x + 3.4, y, z: z + 2.4 }, () => { m.cil(0.5, 0.5, 1.5, SOGA, { y: 0.75, rz: Math.PI / 2, n: 10 }); for (const s of [-1, 1]) m.cil(0.72, 0.72, 0.16, ROBLE, { x: s * 0.82, y: 0.75, rz: Math.PI / 2, n: 10 }).bloque(0.2, 1, 0.9, ROBLE, { x: s * 1.05, y: 0.5, r: 0.04 }); }); }
 /** El gran mástil: el palo, la cofa, la botavara, el pico, los estayes y el bauprés. */
-function mastil(m, v) {
+function mastil(m, v, ha) {
   const [x, z, y, t] = MASTIL, [bx, bz, by] = BAUPRES, [px, pz, py] = PROA;
   m.cil(0.62, 0.34, t - y, [ROBLE, '#a86a44'], { x, y: (t + y) / 2, z, n: 10 }).cil(0.7, 1.3, 0.8, ROBLE, { x, y: t - 0.95, z, n: 12 }).cil(1.34, 1.34, 0.12, '#fff1da', { x, y: t - 0.5, z, n: 12 }).cil(1.4, 1, 0.9, '#c98a6e', { x, y: y + 0.2, z, n: 10 });
   m.tubo([[x - 0.2, y + 3.9, z + 0.1], [x - 15, y + 4.7, z + 1.7]], 0.24, ROBLE, { n: 7, tramos: 2 }).tubo([[x - 0.2, y + 13.5, z + 0.1], [x - 11, y + 14.9, z + 1.1]], 0.2, ROBLE, { n: 7, tramos: 2 });
   m.tubo([[px - 5, py - 0.6, pz], [bx, by, bz]], (k) => 0.66 - 0.26 * k, [ROBLE, '#a86a44'], { n: 8, tramos: 4 }).esfera(0.46, '#ffce5a', { x: bx, y: by, z: bz, n: 10 });
-  const cabo = (a, b, r = 0.07) => m.tubo([a, b], r, SOGA, { n: 4, tramos: 1, tapas: false }); cabo([x, t - 1, z], [bx, by, bz], 0.09); cabo([x, t - 0.8, z], [MOLINO[0] - 1.6, MOLINO[2] + 1.6, MOLINO[1] - 4], 0.08); cabo([x - 11, y + 14.9, z + 1.1], [x, t - 0.8, z]); cabo([x - 15, y + 4.7, z + 1.7], [x - 11, y + 14.9, z + 1.1], 0.05);
-  const luces = (a, b, n, cae) => { for (let i = 1; i < n; i++) { const t = i / n; v.esfera(0.2, '#fff1da', { x: mezcla(a[0], b[0], t), y: mezcla(a[1], b[1], t) - cae * 4 * t * (1 - t) - 0.24, z: mezcla(a[2], b[2], t), n: 6 }); } }; luces([x, t - 0.8, z], [bx, by, bz], 15, 0); luces([x, t - 0.8, z], [MOLINO[0] - 1.6, MOLINO[2] + 1.6, MOLINO[1] - 4], 11, 0);
+  const cabo = (a, b, r = 0.07) => m.tubo([a, b], r, SOGA, { n: 4, tramos: 1, tapas: false }); cabo([x, t - 1, z], [bx, by, bz], 0.09); cabo([x - 11, y + 14.9, z + 1.1], [MOLINO[0] + 0.4, EJE[1] + 3.3, MOLINO[1]], 0.07); cabo([MOLINO[0], EJE[1] + 3, MOLINO[1]], [3.4, 40, -15.4], 0.06); cabo([x - 11, y + 14.9, z + 1.1], [x, t - 0.8, z]); cabo([x - 15, y + 4.7, z + 1.7], [x - 11, y + 14.9, z + 1.1], 0.05);
+  const luces = (a, b, n, cae) => { for (let i = 1; i < n; i++) { const t = i / n; v.esfera(0.2, '#fff1da', { x: mezcla(a[0], b[0], t), y: mezcla(a[1], b[1], t) - cae * 4 * t * (1 - t) - 0.24, z: mezcla(a[2], b[2], t), n: 6 }); } }; luces([x, t - 0.8, z], [bx, by, bz], 15, 0); luces([x - 11, y + 14.9, z + 1.1], [MOLINO[0] + 0.4, EJE[1] + 3.3, MOLINO[1]], 6, 0.7);
   // La borda de la proa.
-  let antes = null; for (let g = -46; g <= 66; g += 9) { let k = 0; while (k < 9 && cuerpo(...((p) => [p[0], NAVE.cubierta(p[0]) - 1.2, p[1]])(NAVE.en(g, 0, -0.4 - k * 0.5))) > -0.4) k++; const [a, b] = NAVE.en(g, 0, -0.4 - k * 0.5), h = sobreNave(a, b); m.cil(0.11, 0.13, 1.9, '#fff1da', { x: a, y: h + 0.3, z: b, n: 5 }); if (antes) m.tubo([antes, [a, h + 1.1, b]], 0.08, SOGA, { n: 4, tramos: 1, tapas: false }); antes = [a, h + 1.1, b]; }
+  let antes = null, n = 0; for (let g = -46; g <= 66; g += 9) { let k = 0; while (k < 9 && cuerpo(...((p) => [p[0], NAVE.cubierta(p[0]) - 1.2, p[1]])(NAVE.en(g, 0, -0.4 - k * 0.5))) > -0.4) k++; const [a, b] = NAVE.en(g, 0, -0.4 - k * 0.5), h = sobreNave(a, b); m.cil(0.11, 0.13, 1.9, '#fff1da', { x: a, y: h + 0.3, z: b, n: 5 }); if (antes) m.tubo([antes, [a, h + 1.1, b]], 0.08, SOGA, { n: 4, tramos: 1, tapas: false }); antes = [a, h + 1.1, b]; if (n++ % 3 === 1) farolDeBarco(m, v, ha, a, h + 1.2, b, 0.7, 4.4, 1.25); }
 }
 /** La cumbre: la cubierta de mando. Un piso redondo de tablas y, al lado de quien llega, el timón de la nave. */
 function llegada(m, v, ha, b, o) {
-  void v; m.cil(3.5, 3.9, 0.5, ['#a86a44', '#d8b083'], { x: o.x, y: o.y - 0.18, z: o.z, n: 22 }).cil(3.7, 3.7, 0.06, '#e3bf94', { x: o.x, y: o.y + 0.1, z: o.z, n: 22 });
+  m.cil(3.5, 3.9, 0.5, ['#a86a44', '#d8b083'], { x: o.x, y: o.y - 0.18, z: o.z, n: 22 }).cil(3.7, 3.7, 0.06, '#e3bf94', { x: o.x, y: o.y + 0.1, z: o.z, n: 22 });
   m.en({ x: o.x + 4.4, y: o.y, z: o.z + 0.9, ry: 0.28 }, () => { m.cil(0.5, 0.28, 1.5, ROBLE, { y: 0.75, n: 8 }); m.en({ y: 2.1, z: 0.32 }, () => { m.pon(new T.TorusGeometry(1.12, 0.13, 6, 22), '#c98a4e').pon(new T.TorusGeometry(0.44, 0.1, 6, 14), '#ffce5a'); for (let i = 0; i < 8; i++) m.en({ rz: (i / 8) * ARO }, () => m.cil(0.06, 0.07, 1.62, ROBLE, { y: 0.81, n: 5 })); }); });
-  ha.push([o.x + 1, o.y + 2.4, o.z + 1.6, 4]); void b;
+  // El fanal del timón.
+  farolDeBarco(m, v, ha, o.x + 6.3, o.y - 0.5, o.z + 0.4, 3.4, 5.5, 1.5); ha.push([o.x + 1, o.y + 2.4, o.z + 1.6, 4]); void b;
 }
 /** El muelle sobre la laguna: tablas, pilotes y un farol en la punta; al final, la plataforma de la amarra. */
 function muelle(m, tr, v) {
@@ -124,15 +144,17 @@ function propio(m, v, ha, b) {
   { const l = PASOS(), t = l[0][5]; for (const [j, [x, y, z, ry, k]] of l.entries()) { m.hueso = LOSA(mezcla(largos[t[0]], largos[t[1]], k)); m.pon(new T.CylinderGeometry(1.55, 1.64, 0.26, 8), CREMA[j % 3], { x, y: y + 0.02, z, ry, sx: 1.1 }); m.hueso = 0; for (const s of [-1, 1]) { const [a, c, d] = enTramo(t, k, s * 1.5, 0.7); m.cil(0.08, 0.1, 1.5, '#a7664a', { x: a, y: c, z: d, n: 5 }); } } const n = l.length * 2 - 2; for (const s of [-1.5, 1.5]) m.tubo(Array.from({ length: n + 1 }, (_, i) => enTramo(t, i / n, s, 1.36 - (i % 2) * 0.2)), 0.06, SOGA, { n: 4, tramos: n * 2, tapas: false }); }
   for (const [a, q] of CUERDAS) { const L = Math.hypot(a[0] - q[0], a[1] - q[1], a[2] - q[2]); soga(m, a, q, L > 14 ? 0.3 : 0.2, 0.05); noray(m, a, 0.8); }
   { const p = camino[tramosDe('amarra')[0][0]].p; for (const s of [-2, 2]) noray(m, [p.x + 1.4, p.z + s * 0.9, p.y - 0.8], 0.85); }
+  // La guirnalda de la borda: focos pequeños que de noche dibujan la nave de popa a proa. Deja libres la subida y la cascada.
+  { let antes = null; for (let x = 3.4; x < 58; x += 1.9) { const y = NAVE.cubierta(x) - 0.9, z = frente(x, y); if (z == null || Math.abs(x - 40.8) < 1.7 || Math.abs(x - 29.6) < 3.6) { antes = null; continue; } const p = [x, y - 0.1, z + 0.34]; v.esfera(0.19, '#fff1da', { x, y: y - 0.34, z: z + 0.36, n: 6 }); if (antes) m.tubo([antes, [(antes[0] + p[0]) / 2, (antes[1] + p[1]) / 2 - 0.22, (antes[2] + p[2]) / 2 + 0.1], p], 0.05, SOGA, { n: 4, tramos: 2, tapas: false }); antes = p; } }
   // Los ojos de buey: en el casco también vive gente.
   for (const [x, y, r] of [[17.6, 33.4, 0.72], [22.4, 33, 0.72], [36.4, 33.2, 0.72], [44.6, 33.6, 0.72], [49.4, 34.4, 0.62], [28, 29.4, 0.6], [34, 28.6, 0.6]]) { const z = frente(x, y); if (z == null) continue; const e = 1.2, nx = cuerpo(x + e, y, z) - cuerpo(x - e, y, z), ny = cuerpo(x, y + e, z) - cuerpo(x, y - e, z), nz = cuerpo(x, y, z + e) - cuerpo(x, y, z - e), en = { x, y, z: z + 0.12, ry: Math.atan2(nx, nz), rx: 0 }, cae = Math.atan2(-ny, Math.hypot(nx, nz)); m.en(en, () => m.en({ rx: cae }, () => m.pon(new T.TorusGeometry(r, 0.2, 6, 14), ['#e8b64a', '#ffdf8e']).cil(r * 1.1, r * 1.1, 0.5, '#2b4a63', { z: -0.2, rx: Math.PI / 2, n: 12 }))); v.en(en, () => v.en({ rx: cae }, () => v.cil(r * 0.88, r * 0.88, 0.06, '#4c7f8a', { z: 0.08, rx: Math.PI / 2, n: 12 }))); ha.push([x, y, z + 1, 2.4]); }
-  mastil(m, v); molino(m, v, MOLINO[0], MOLINO[2], MOLINO[1], MOLINO[3]); casaNudo(m, v, CASA[0], CASA[2], CASA[1]);
+  mastil(m, v, ha); molino(m, v); balcon(m, v, ha); canal(m); casaNudo(m, v, CASA[0], CASA[2], CASA[1]);
   // El caserío de la proa, los huertos y los tendederos.
   for (const [x, z, ry, s, p, t] of CASERIO) casita(m, v, x, sobreNave(x, z) - 0.1, z, ry, s, p, t); for (const [x, z, ry, w, n] of HUERTOS) huerto(m, x, sobreNave(x, z) - 0.1, z, ry, w, n, az); huerto(m, 9.8, 26.5, 12.4, 0.1, 4.4, 2, az);
   for (const l of TENDEDEROS) { for (const [x, y, z] of l) m.cil(0.09, 0.11, 2.9, ROBLE, { x, y: y - 1.3, z, n: 5 }); m.tubo([l[0], [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2 - 0.3, (l[0][2] + l[1][2]) / 2], l[1]], 0.04, SOGA, { n: 4, tramos: 6, tapas: false }); }
-  b.push([CASA[0] - 1.1, CASA[2] - 1, CASA[1] - 2.2, 9.1, 1.25, '#ff9a2e'], [3.6, MOLINO[2] - 0.9, -4.4, 6.6, 1.25, '#ff9a2e'], [MASTIL[0], MASTIL[3] - 0.5, MASTIL[1], 4, 1.5, '#ffb43c']); ha.push([CASA[0] + 1, CASA[2] + 1.8, CASA[1] + 2.2, 4], [MOLINO[0], MOLINO[2] + 5, MOLINO[1] + 4, 5], [52, 44, 0, 5]);
+  b.push([CASA[0] - 1.1, CASA[2] - 1, CASA[1] - 2.2, 9.1, 1.25, '#ff9a2e'], [POPA.x, POPA.y, POPA.z, 8.8, 1.3, '#ff9a2e'], [MASTIL[0], MASTIL[3] - 0.5, MASTIL[1], 4, 1.5, '#ffb43c']); ha.push([CASA[0] + 1, CASA[2] + 1.8, CASA[1] + 2.2, 4], [MOLINO[0], EJE[1] - 1.3, EJE[2] + 0.4, 5], ...CASERIO.map(([x, z, ry, s]) => [x + 0.2 * s, sobreNave(x, z) + 1.9 * s, z + 2.2 * s, 4.6]));
   // Los árboles: pocos, y ninguno delante del camino.
-  const YA = [...CASERIO, ...HUERTOS, ...VECINOS().map(([, x, , z]) => [x, z + 0.6])].map(([x, z]) => [x, z]); for (let i = 0; i < 700; i++) { const n = i % 4, k = I[n], g = az() * 360, u = 0.35 + az() * 0.55, [cx, cz] = k.c, x = cx + Math.cos(g) * k.r[0] * u, z = cz + Math.sin(g) * k.r[1] * u, q = k.q(x, z), y = k.alto(q, x); if (q > 0.88 || !libre(x, z, y, 2.9) || Math.hypot(x - CASA[0], z - CASA[1]) < 4.8 || (n === 0 && x < -12 && z > 11) || Math.hypot(x - MOLINO[0], z - MOLINO[1]) < 6 || Math.hypot(x - 9.8, z - 13) < 4 || Object.values(rellanos).some((o) => Math.hypot(o.x - x, o.z - z) < 5 && Math.abs(o.y - y) < 9) || (n === 2 && Math.abs(x - 24) < 9 && z < -8) || YA.some(([a, c]) => Math.hypot(a - x, c - z) < 3)) continue; YA.push([x, z]); copa(m, x, y - 0.2, z, 0.6 + az() * 0.42, FLORES[Math.floor(az() * 5)], az); }
+  const YA = [...CASERIO, ...HUERTOS, ...VECINOS().map(([, x, , z]) => [x, z + 0.6]), ...ARROYO].map(([x, z]) => [x, z]); for (let i = 0; i < 700; i++) { const n = i % 4, k = I[n], g = az() * 360, u = 0.35 + az() * 0.55, [cx, cz] = k.c, x = cx + Math.cos(g) * k.r[0] * u, z = cz + Math.sin(g) * k.r[1] * u, q = k.q(x, z), y = k.alto(q, x); if (q > 0.88 || !libre(x, z, y, 2.9) || Math.hypot(x - CASA[0], z - CASA[1]) < 4.8 || (n === 0 && x < -12 && z > 11) || Math.hypot(x - MOLINO[0], z - MOLINO[1]) < 4 || Math.hypot(x - 9.8, z - 13) < 4 || Object.values(rellanos).some((o) => Math.hypot(o.x - x, o.z - z) < 5 && Math.abs(o.y - y) < 9) || (n === 2 && Math.abs(x - 24) < 9 && z < -8) || YA.some(([a, c]) => Math.hypot(a - x, c - z) < 3)) continue; YA.push([x, z]); copa(m, x, y - 0.2, z, 0.6 + az() * 0.42, FLORES[Math.floor(az() * 5)], az); }
 }
 /** La cara de delante de la roca en (x, y): su z. */
 const frente = (x, y, z = 20) => { for (let i = 0; i < 300; i++) { const d = cuerpo(x, y, z); if (d < 0.03) return z; z -= Math.max(0.05, d * 0.5); if (z < -30) return null; } return z; };
@@ -140,9 +162,11 @@ const sobreNave = (x, z) => NAVE.alto(Math.min(1, NAVE.q(x, z)), x);
 /** [x, z, giro, escala, pared, techo] */
 const CASERIO = [[49.8, -4.4, 0.16, 0.95, '#fff1d6', TURQ], [54.2, -8.8, -0.3, 0.85, '#fbd9c4', LILA], [44.8, -3, 0.3, 0.86, '#eaf3ea', CORAL], [48, -10.6, 0.1, 1, '#fff6e2', SOL]], HUERTOS = [[36.4, 3.6, 0.05, 4.4, 2]];
 /** Quienes viven aquí, por ahora con ropa prestada del pueblo: [quién, x, alto, z, hacia dónde mira, talla]. */
-const VECINOS = () => [['carpintero', -14.4, 22.95, 15.4, 0.3], ['campesino', 17.6, null, -8.8, -0.05], ['costurera', 49.4, null, 0, 0.1], ['osezno', 54, null, -4, 0.3, 0.74], ['florista', 12.4, 26.5, 13.2, 0]];
+const VECINOS = () => [['carpintero', -14.4, 22.95, 15.4, 0.3], ['campesino', 1.3, 40.32, -9, 0.15], ['costurera', 49.4, null, 0, 0.1], ['osezno', 54, null, -4, 0.3, 0.74], ['florista', 12.4, 26.5, 13.2, 0]];
 function vecinos() {
-  const [piel, linea] = pielYLinea(), K = 0.034, G = new T.Group(), pon = (g, mt) => { const o = new T.Mesh(g, mt); o.scale.setScalar(K); o.layers.set(1); G.add(o); }, q = cocidoDe(1);
+  // La misma piel de los osos, con un poco de la luz de los faroles: arriba, de noche, se perdían.
+  const [pielO, linea] = pielYLinea(), piel = pielO.clone(); piel.onBeforeCompile = (s, r) => { pielO.onBeforeCompile(s, r); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb*vec3(.86,.62,.42)*uNoche*.42;\n#include <opaque_fragment>'); }; piel.customProgramCacheKey = () => 'vecinos-de-arriba';
+  const K = 0.034, G = new T.Group(), pon = (g, mt) => { const o = new T.Mesh(g, mt); o.scale.setScalar(K); o.layers.set(1); G.add(o); }, q = cocidoDe(1);
   if (q) { const g = new T.BufferGeometry(), c = new T.BufferGeometry(); for (const [n, l] of [['position', q.P], ['normal', q.N], ['color', q.C]]) g.setAttribute(n, new T.Float32BufferAttribute(l, 3)); g.setIndex(q.I); for (const n of ['position', 'normal']) c.setAttribute(n, g.attributes[n]); c.setIndex(q.I.slice(0, q.borde)); pon(g, piel); pon(c, linea); return G; } // el contorno son los mismos puntos
   const l = VECINOS().map(([q, x, y, z, ry, k = 1]) => { const M = new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(k, k, k)).setPosition(x / K, (y ?? sobreNave(x, z) - 0.1) / K, z / K); return estatuaLigera(q).map((g) => g.applyMatrix4(M)); }), r = [0, 1].map((i) => mergeGeometries(l.map((g) => g[i])));
   globalThis.VECINDAD?.([r]); pon(r[0], piel); pon(r[1], linea); return G;
@@ -151,7 +175,23 @@ function agüita(G, m) {
   G.add(islas(), telas(), reflejos(), vecinos());
   const la = remanso(H.c[0], H.agua, H.c[1], H.r[0] * 0.99, H.r[1] * 0.99, 48), uv = la.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, Math.abs(uv.getY(i))); // sin la raya donde el círculo se cierra
   const L = [la]; for (const [a, b, w0, w1] of CAIDAS) L.push(cortina([a[0], a[2], a[1]], [b[0], b[2], b[1]], w0, w1, 0.9, { hebras: false }));
+  // La espuma del pie: un ruedo de bultos chatos alrededor de donde pega.
+  for (const [, [x, z, y]] of CAIDAS) { const az = semilla(37); for (let i = 0; i < 16; i++) { const g = (i / 16) * ARO, r = 2.5 + az() * 0.9, s = 0.34 + az() * 0.42, e = new T.IcosahedronGeometry(1, 1).scale(s * 1.4, s * 0.62, s).translate(x + Math.cos(g) * r, y + 0.04, z + Math.sin(g) * r * 0.62); L.push(deAgua([...e.attributes.position.array], [...e.attributes.uv.array], Array(e.attributes.position.count).fill(2), Array.from({ length: e.attributes.position.count }, (_, k) => k))); } }
+  L.push(regato());
   G.add(new T.Mesh(juntas(L), m));
+}
+/** La altura de la cubierta de verdad en (x, z): se baja hasta tocarla. */
+const suelaDe = (x, z) => { let y = sobreNave(x, z) + 3; for (let i = 0; i < 200 && cuerpo(x, y, z) > 0.02; i++) y -= Math.max(0.03, cuerpo(x, y, z) * 0.6); return y; };
+/** El arroyo de la cubierta, de la poza a la canal. Cada punto: [x, y, z, medio ancho]. */
+const PASO = () => { const c = new T.CatmullRomCurve3(ARROYO.map(([x, z]) => new T.Vector3(x, 0, z))), n = 22, L = []; let y = 99; for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n); y = Math.min(y - 0.02, suelaDe(p.x, p.z) + 0.16); L.push([p.x, y, p.z, mezcla(0.62, 0.46, i / n)]); } const u = L.at(-1), a = CAIDAS[0][0]; for (const t of [0.5, 1]) L.push([mezcla(u[0], a[0], t), mezcla(u[1], a[2], t), mezcla(u[2], a[1], t), 0.46]); return L; };
+function regato() { const P = [], uv = [], tipo = [], X = [], l = PASO(); let s = 0; l.forEach(([x, y, z, w], i) => { const q = l[Math.min(l.length - 1, i + 1)], p = l[Math.max(0, i - 1)], dx = q[0] - p[0], dz = q[2] - p[2], d = Math.hypot(dx, dz) || 1; if (i) s += Math.hypot(x - l[i - 1][0], y - l[i - 1][1], z - l[i - 1][2]); for (const k of [-1, 0, 1]) { P.push(x - (dz / d) * w * k, y, z + (dx / d) * w * k); uv.push(k, s); tipo.push(0.35); } if (i) { const b = i * 3; for (const j of [0, 1]) X.push(b + j - 3, b + j, b + j - 2, b + j - 2, b + j, b + j + 1); } }); const [x, y, z] = l[0]; return juntas([deAgua(P, uv, tipo, X), remanso(x, y + 0.02, z, 1.5, 1.05, 18)]); }
+/** Lo que lleva el agua: piedras a los dos lados, la poza y, en la borda, la canal de madera que la echa lejos de la roca. */
+function canal(m) {
+  const az = semilla(29), l = PASO(), [x, y, z] = l[0], PIE = ['#b9a08c', '#d8c0a4', '#a58a7c', '#e6d3b6']; for (let i = 0; i < 11; i++) { const a = 0.9 + (i / 11) * ARO * 0.88; m.pon(roca(i % 5), PIE[i % 4], { x: x + Math.cos(a + 1.1) * 1.6, y: y + 0.02, z: z + Math.sin(a + 1.1) * 1.12, s: 0.36 + az() * 0.16, ry: az() * 6 }); }
+  for (let i = 2; i < l.length - 5; i++) for (const s of [-1, 1]) if ((i + (s > 0)) % 2) m.pon(roca((i * 2) % 5), PIE[(i + s + 4) % 4], { x: l[i][0] + s * (l[i][3] + 0.2), y: l[i][1] - 0.02, z: l[i][2], s: 0.26 + az() * 0.14, ry: az() * 6 });
+  const a = l.at(-4), b = l.at(-1), D = Math.hypot(b[1] - a[1], b[2] - a[2]) + 0.3, en = { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 - 0.16, z: (a[2] + b[2]) / 2 - 0.05, rx: -Math.atan2(b[1] - a[1], b[2] - a[2]) };
+  m.en(en, () => { m.bloque(1.5, 0.16, D, '#a86a44', { r: 0.04 }); for (const s of [-1, 1]) m.bloque(0.18, 0.62, D, ROBLE, { x: s * 0.68, y: 0.24, r: 0.05 }); for (const k of [-0.36, 0.42]) m.bloque(1.72, 0.2, 0.2, '#e8b64a', { y: -0.1, z: k * D, r: 0.04 }); });
+  for (const s of [-1, 1]) m.tubo([[b[0] + s * 0.6, b[1] - 0.3, b[2] - 0.5], [b[0] + s * 0.5, b[1] - 2.6, b[2] - 3]], 0.13, ROBLE, { n: 5, tramos: 1 });
 }
 /** Una amarra: tres cabos torcidos que cuelgan un poco, con su nudo en cada punta. */
 function soga(m, a, b, r = 0.26, panza = 0.05) {
@@ -168,4 +208,4 @@ function amarra(m, tr) {
 }
 /** Un noray de piedra, donde se amarra. */
 const noray = (m, [x, z, y], s = 1) => { m.cil(1.05 * s, 1.35 * s, 2.1 * s, ['#8a5a50', '#c98a6e'], { x, y: y + 0.6 * s, z, n: 9 }).cil(1.5 * s, 1.3 * s, 0.6 * s, '#f0d3ac', { x, y: y + 1.8 * s, z, n: 9 }); };
-const nubesPropias = () => { const az = semilla(9); return algodon(Array.from({ length: 13 }, (_, i) => [mezcla(-330, 330, i / 12) + (az() - 0.5) * 30, 2 + az() * 8, -330 - az() * 160, 20 + az() * 13]), ['#cdc8ea', '#ffffff']); };
+const nubesPropias = () => new T.Group(); // los cúmulos van con los del cielo (montanas.mjs: CUMULOS)

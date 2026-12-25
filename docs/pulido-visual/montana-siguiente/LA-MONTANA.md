@@ -579,6 +579,22 @@ Hacen falta diez mapas de diez millones para llegar a un bitcoin. El orden alter
 ## 13. Las islas del cielo
 **Decidido por el dueño el 25 de diciembre de 2026: «Seguir con la A».** La B se guarda sin borrarla (`m-cielo-b`, `montes/cielo-b.js` y `montes/cielo-piezas.js`).
 
+### La A, tercera vuelta: seis correcciones
+La forma quedó cerrada. Fotos: `pagina/img/i-a3*.webp`. Lo que cuenta la segunda vuelta sigue valiendo, salvo esto:
+
+| Lo que se pidió | Cómo quedó |
+|---|---|
+| **El molino y la bandera de 1M se peleaban** | La bandera va en un balcón de tablas que sale de la punta de la popa, sola contra el cielo, con un fanal al pie y el vecino de 1M al lado. El molino ahora es el palo de mesana: un palo con su caseta arriba, y las aspas giran por encima de la cabeza de «Tú». El rótulo queda a la izquierda de la bandera, también en el teléfono |
+| **Las nubes de adelante parecían huevos** | Son siete cúmulos de la misma familia que los del cielo, con lóbulos y base plana (`montanas.mjs: CUMULOS`). Las bolas pálidas del faro eran sus árboles, que salían blancos: ya son verdes |
+| **La cascada nacía cortada** | En la cubierta nace un arroyo, baja entre piedras y sale por una canal de madera que la echa lejos de la roca. Cae angosta y se abre; abajo hay espuma y bruma. Se quitó el árbol que la tapaba a 1920 |
+| **De noche, arriba, oscuro** | Fanal de popa, faroles en la borda de proa y junto al timón, ventanas dobles, una guirnalda por toda la borda y la hierba alumbrada alrededor de cada farol. Los vecinos de arriba también reciben esa luz |
+| **La amarra delante de los tres amigos** | La de la proa y la del islote van por detrás. La del islote, además, terminaba en el aire sobre el mar: ahora llega a la orilla |
+| **El teleférico, ¿adónde lleva?** | Al islote de los tres amigos. Son dos globos con canasta que corren por su cabo guía, uno sube mientras el otro baja, con los mismos tiempos de hoy (`montes/cielo-a-barquilla.js`). Sin torres ni pórticos; las estaciones son andenes sin techo |
+
+**El peso**: baja 101 KB más que hoy (772 KB contra 671); 232 y 236 llamadas a 1920 (hoy, 238 y 242), 3724 mil triángulos (3768); en el teléfono, 204 y 211 (211 y 218) y 3275 mil (3316). La cara de «Tú» se ve entera en todo el camino, en los dos tamaños. A las canastas les quedan 0.7 m de aire en toda la vuelta.
+
+**Lo que falta de esto**: quien se sube al teleférico sigue viendo por dentro la cabina de hoy (`en-cabina.js` y `ultimo-viaje.js`); la canasta por dentro es trabajo del lote que lo construya.
+
 ### La A, segunda vuelta: la isla que navega
 Sigue siendo un borrador. Se construye con `m-cielo-a`: `montes/cielo-a.js` (la forma y el camino), `montes/cielo-a-piezas.js` (todo lo demás) y `montes/cielo-a.cocido` (la roca y los vecinos ya simplificados; `node cuece.mjs cielo-a 0.14 1.3`). Fotos: `pagina/img/i-a2*.webp`. Las `i-a*.webp` sin el 2 son la primera vuelta, para comparar.
 
