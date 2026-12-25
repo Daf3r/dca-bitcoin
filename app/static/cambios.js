@@ -14,10 +14,10 @@ export const CAMBIOS = [
   {
     id: '2026-12-wd-paseos-por-el-valle',
     items: [
-      'Ya se puede subir al teleférico: toca una cabina, o entra a la Laguna en «Recorrer el valle».',
-      'Se va por dentro con alguien del pueblo al lado, y a medio camino los de la otra cabina saludan.',
-      'En la Plaza, «Seguir al gato» baja la cámara al suelo y va detrás de él. Todo se ve enorme.',
-      'Algunas mañanas sale un globo del prado. Tócalo y das la vuelta en la canasta.',
+      'Cada pestaña tiene su lugar arriba: la laguna, la plaza o el viaducto.',
+      'Súbete al teleférico: toca una cabina y ve el valle por la ventana.',
+      'Algunas mañanas sale un globo del prado. Tócalo y das la vuelta en él.',
+      'En «Recorrer el valle», Plaza, puedes seguir al gato a su altura.',
     ],
   },
   {

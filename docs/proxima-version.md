@@ -119,7 +119,7 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 ### La escena, con más rincones
 
-- **63. Las pestañas son lugares**. Al cambiar de pestaña, la cámara viaja a otro sitio del pueblo y ese sitio queda arriba. Así cada parte de la app tiene su propio lugar y no siempre la misma portada.
+- **63. Las pestañas son lugares** (hecha en el [563](campamentos/563-las-pestanas-son-lugares.md)). Al cambiar de pestaña, la cámara viaja a otro sitio del pueblo y ese sitio queda arriba. Así cada parte de la app tiene su propio lugar y no siempre la misma portada.
 - **64. La isla del faro**. Una islita en el lago con su faro y la casa del farero. De noche la luz da vueltas despacio y pasa por el agua, el puente y la falda de la montaña.
 - **65. La cueva detrás de la cascada**. La cascada esconde una entrada. Adentro hay cristales de colores, uno por cada campamento que alcanzaste, y el farolero te alumbra el camino.
 - **66. Nieve en la cumbre** (hecha en el [468](campamentos/468-detalles-vivos.md)). De diciembre a enero nieva allá arriba, solo arriba. Los tres hacen un muñeco, le prestan un gorro y se tiran bolas de nieve.

@@ -2,17 +2,18 @@
 // cámara vuela al sitio de esa pestaña: por donde vas (Resumen), la laguna (Gráficos), la plaza (Historia) o el viaducto (Movimientos).
 // Arriba del todo sigue la portada, con el saldo. No se crea ni se mide nada nuevo: es el mismo lienzo, que asoma un poco. Desde dónde se
 // mira cada lugar está en `valle3d/fuente/franjas.js`. Sin 3D, con «Esenciales», en «Todo junto» o en la tele, las pestañas van como siempre.
-import { $ } from './estado.js';
+import { $, reducido } from './estado.js';
 import { asoma, enDock } from './pestanas.js';
 
-const raiz = document.documentElement;
+const raiz = document.documentElement, escena = /** @type {HTMLElement} */ (document.querySelector('.escena'));
 /** @type {any} el valle, mientras está en la portada */
 let valle = null;
 let presta = () => false, avisa = () => {};
 let pestana = $('principal').dataset.pestana || 'resumen', puesta = '', viene = 0, tope = 0, toca = false;
 
-/** Cuánto asoma, en píxeles. En una pantalla muy baja, nada: ahí hace falta todo el alto para leer. */
-export const altoFranja = () => (innerHeight < 560 ? 0 : Math.round(Math.min(200, Math.max(96, innerHeight * (innerHeight < 800 ? 0.145 : 0.17)))));
+/** Cuánto asoma, en píxeles. En una pantalla muy baja, nada: ahí hace falta todo el alto para leer. Se cuenta con el alto del documento:
+ * `innerHeight` cambia un instante en el teléfono, con la barra del navegador y mientras entra una pestaña. */
+export const altoFranja = () => { const h = raiz.clientHeight; return h < 560 ? 0 : Math.round(Math.min(200, Math.max(96, h * (h < 800 ? 0.145 : 0.17)))); };
 const cabe = () => Boolean(valle) && !presta() && enDock() && !raiz.hasAttribute('data-tv') && !raiz.hasAttribute('data-en-orilla') && altoFranja() > 0;
 /** Hasta dónde se baja al llegar a una pestaña: ahí se ve la franja entera. */
 const mide = () => { tope = $('principal').getBoundingClientRect().top + scrollY - $('minicab').offsetHeight - altoFranja(); };
@@ -77,6 +78,8 @@ new MutationObserver(() => {
   puesta = '';
   delete raiz.dataset.franja;
 }).observe(raiz, { attributeFilter: ['data-en-orilla'] });
+// Los botones de la portada siguen ahí con el teclado, aunque en la franja no se vean: al llegar a uno, la página sube a donde está.
+escena.addEventListener('focusin', () => { if (puesta) scrollTo({ top: 0, behavior: reducido() ? 'auto' : 'smooth' }); });
 const dedo = (/** @type {boolean} */ si) => () => { if (toca === si || !valle?.ligero) return; toca = si; avisa(); };
 $('principal').addEventListener('pointerdown', dedo(true), { passive: true });
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, dedo(false), { passive: true });

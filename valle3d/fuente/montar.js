@@ -20,7 +20,7 @@ import { MIRADOR_PALMAS } from './palmas.js';
 import { daLaHora, huellas, nevada, relojDeTorre, vaho } from './detalles.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
 import { cofreEnterrado, FUERA } from './cofre.js';
-import { franja } from './franjas.js';
+import { esFranja, franja } from './franjas.js';
 import { letrasDeEscuela } from './escuela.js';
 import { familia } from './familia.js';
 import { LISTAS, mezclaHoras, luzDelPaso } from './horas.js';
@@ -911,6 +911,8 @@ export async function montar(lienzo, op) {
     const otra = cual !== k, sale = otra && tP === 1 && VIVAS[cual]?.pose.boca ? VIVAS[cual].pose : pose, tarda = (p) => (reposo.matches ? 0.01 : (1.1 + Math.min(1.1, sale.p.distanceTo(p) / 120)) * calma);
     const alSalir = otra && VIVAS[cual]?.acaba(vista(k).p, tarda(vista(k).p)), alEntrar = VIVAS[k]?.empieza(reloj, sale.p, tarda(vista(k).p));
     saleDe = tP < 1 && saleDe === 'orilla' ? saleDe : cual;
+    // (563) El letrero del prado y su luz se van con su texto: en vertical está plantado justo enfrente de la plaza.
+    if (letreroPrado && (esFranja(k) || esFranja(cual))) { letreroPrado.malla.visible = !esFranja(k); luzPoste.w = esFranja(k) ? 1 : 110 * letreroPrado.en[2]; }
     cual = k;
     vira = null;
     deP = sale;
