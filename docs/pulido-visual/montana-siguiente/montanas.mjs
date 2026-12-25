@@ -1,6 +1,7 @@
 // Las montañas propias (bocetos): cada una cambia el camino, el agua, la roca y la llegada. `VESTIDOS['m-pinar']`, etc.; las lee bocetos.mjs.
 // Se cosen al vuelo en la copia, encima del vestido de cada valle. Nada de esto entra en la app.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { CONTORNOS } from './contornos.mjs';
 
 const lee = (n) => readFileSync(new URL(`./montes/${n}.js`, import.meta.url), 'utf8');
@@ -283,7 +284,10 @@ const DE_HOY = { cama: '#8d8a86', piedra: { nieve: 33, losa: ['#b9ad9c', '#a3998
 const LASCAS_JS = (q) => q.replace('/*LASCAS*/', LASCAS_DE);
 const esculpida = (n, { cama = '#8d8a86', piedra, observatorio = true, retoca = (q) => q }) => [
   (t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { SUYO } from './terreno.js';\nimport { ruido } from './util.js';"),
-  (t) => { const de = '  // La cumbre: el observatorio.', a = '  // El mirador del otro lado del río', i = t.indexOf(de), j = t.indexOf(a), obs = t.slice(i, j); t = piezas(`${n}-piezas`, { cama, piedra }, (q) => `${LASCAS_JS(lee('cuaja'))}\n${observatorio ? 'function llegada() {}\n' : ''}${retoca(q)}`)(t); return observatorio ? cambia(t, '  llegada(m, v, ha, b, rellanos.cumbre);\n', obs.replace('repisa(o, 4.3, 3.4, true)', 'repisa(o, 3.9, 3.1, true)')) : t; }];
+  (t) => { const de = '  // La cumbre: el observatorio.', a = '  // El mirador del otro lado del río', i = t.indexOf(de), j = t.indexOf(a), obs = t.slice(i, j); t = piezas(`${n}-piezas`, { cama, piedra }, (q) => `${cocida(n, LASCAS_JS(lee('cuaja')))}\n${observatorio ? 'function llegada() {}\n' : ''}${retoca(q)}`)(t); return observatorio ? cambia(t, '  llegada(m, v, ha, b, rellanos.cumbre);\n', obs.replace('repisa(o, 4.3, 3.4, true)', 'repisa(o, 3.9, 3.1, true)')) : t; }];
+/** Con qué se esculpió cada cuerpo: si cambia una de estas fuentes, lo cocido ya no vale y se vuelve a esculpir al abrir. */
+export const huellaDe = (n) => createHash('sha1').update(['cuerpo-comun', 'terreno-comun', n].map(lee).join()).update(lee('cuaja').split('/** Una malla con sus datos')[0].split('function cuaja(')[1]).update(n === 'reino' ? lee('reino-ropa') + lee('reino-piezas').match(/const VECINOS.*/)[0] : '').digest('hex').slice(0, 12);
+const cocida = (n, t) => { const f = new URL(`./montes/${n}.cocido`, import.meta.url); if (process.env.CRUDO || !existsSync(f)) return t.replace('/*COCIDO*/', ''); const [h, d] = readFileSync(f, 'utf8').split('\n'); if (h !== huellaDe(n)) { console.warn(`${n}: el cuerpo cambió; falta «node cuece.mjs ${n}»`); return t.replace('/*COCIDO*/', ''); } return t.replace('/*COCIDO*/', d); };
 const cuerpoDe = (n, retoca = (q) => q) => terreno(n, (q) => `${lee('cuerpo-comun')}\n${retoca(q)}`);
 export const montanas = (V) => {
   const con = (base, mas) => { const r = { ...V[base] }; for (const [k, l] of Object.entries(mas)) r[k] = [...(r[k] ?? []), ...l]; return r; };
@@ -445,10 +449,12 @@ export const rioBajo = cinta(`)],
   V['m-oso'] = PRIMERA('oso', { piedra: { losa: ['#cfd3d6', '#b9bfc5', '#e0e3e4'], grada: ['#c5cacf', '#b0b7be'], muro: ['#8f9aa3', '#a7b1b8', '#77838d', '#9aa5ad'], bordillo: ['#e6e9ea', '#cdd3d7'], canto: { tonos: ['#e6e9ea', '#cdd3d7', '#b4bcc3'], cubre: 0.6, alto: 0.24 }, fin: 3, mata: ['#4f9a48', '#77b356', '#3d8547'], hastaMata: 60 } });
   // El reino: en vez de la cabaña y la torre de troncos, su casa de guardia y su espadaña; y quienes viven ahí, de una pieza.
   V['m-reino'] = PRIMERA('reino', { observatorio: false, piedra: { losa: ['#d8cbb0', '#c7b897', '#e7dcc4'], grada: ['#d3c5a7', '#c2b290'], muro: ['#aba797', '#96968c', '#c2bba6', '#84867f'], bordillo: ['#f6edd8', '#e6d8b8'], canto: { tonos: ['#f6edd8', '#e2d3b2', '#cbbb98'], cubre: 0.6, alto: 0.24 }, fin: 3, mata: ['#4f9a48', '#77b356', '#3d8547'], hastaMata: 60 } });
+  // Las losas y los barandales no se repiten en el espejo del agua, como lo demás pequeño del valle; la peña y las murallas, sí.
+  V['m-reino']['camino.js'].push([/malla\.castShadow = malla\.receiveShadow = true;\n  return \{ malla, vidrio, halos/, 'malla.castShadow = malla.receiveShadow = true; malla.layers.set(1);\n  return { malla, vidrio, halos']);
   V['m-reino']['camino.js'].push((t) => cambia(t, "import { SUYO } from './terreno.js';", "import { PARADAS, SUYO } from './terreno.js';\nimport { estatua, estatuaLigera, pielYLinea } from './osos.js';\nimport { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';"),
     ['b.push([t.x + 2.7, t.y, t.z - 0.9, 8.8,', 'b.push([...((q) => [q[0], PENAS[1].piso(q[0]) + 1.7, q[1]])(en(1, 58, -0.5)), 8.6,'], ['  m.en({ x: c.x + 0.2, y: c.y + 0.14, z: c.z - 0.4, s: 1.12 }, () => cabana(m, v));\n', ''], (t) => entre(t, '  m.en({ x: t.x, y: t.y + 0.14, z: t.z - 0.3, s: 1.08 }, () => {', '  b.push([...((q)', ''));
   // Un vecino que se ve a más de cien metros no necesita los puntos de uno que saluda en la plaza.
-  V['m-reino']['osos.js'] = [...(V['m-reino']['osos.js'] ?? []), (t) => `${t}\nexport function estatuaLigera(quien, k = 0.42) { const d = calidad.detalle, de = moldes.get(quien); calidad.detalle = k; moldes.delete(quien); const r = estatua(quien); calidad.detalle = d; de ? moldes.set(quien, de) : moldes.delete(quien); return r; }`];
+  V['m-reino']['osos.js'] = [...(V['m-reino']['osos.js'] ?? []), (t) => `${t}\nexport function estatuaLigera(quien, k = 0.26) { const d = calidad.detalle, de = moldes.get(quien); calidad.detalle = k; moldes.delete(quien); const r = estatua(quien); calidad.detalle = d; de ? moldes.set(quien, de) : moldes.delete(quien); return r; }`];
   // ── El pueblo de abajo. «a»: el de hoy, con detalles del reino. «b»: vestido entero. Nadie se muda y no falta ningún lugar. ──
   const VALLE = readFileSync(new URL('./montes/reino-valle.js', import.meta.url), 'utf8'), [DETALLES, ENTERO] = VALLE.split('/*VESTIDO*/\n');
   const todosLos = (pares) => (t) => pares.reduce((q, [de, a]) => { if (!q.includes(de)) throw new Error(`reino: no encuentro «${de.slice(0, 80)}»`); return q.replaceAll(de, a); }, t);

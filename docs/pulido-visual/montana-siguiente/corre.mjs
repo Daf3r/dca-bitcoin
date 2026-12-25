@@ -26,20 +26,23 @@ try {
       p.setDefaultTimeout(600_000);
       await p.route('**/valle-3d.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: js }));
       await abrir('/?motor=svg');
+      await p.evaluate((q) => { window.QUE = q; }, Boolean(process.env.QUE));
       const r = await p.evaluate(async ({ an, al, ligero }) => {
         const { montar } = await import('/valle-3d.js'), { hiloDelDetalle } = await import('/dia-3d.js'), GL = WebGL2RenderingContext.prototype;
         for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) GL[k] = () => {};
         const lienzo = document.createElement('canvas'); document.body.append(lienzo); let X = null; const t0 = performance.now();
         const v = await montar(lienzo, { caja: () => [an, al], hora: 'dia', vista: 'portada', t: 40, fijo: true, ligero, altitud: 0.55, dia: { turno: '' }, alArmar: (x) => { X = x; }, hilo: hiloDelDetalle }), arma = performance.now() - t0;
         v.pausa(true);
-        const cuadro = (sombras) => { v.cuadro({ t: 40, horas: ['dia'], altitud: 0.55, sombras }); return { ...v.info }; };
+        const cuadro = (sombras) => { v.cuadro({ t: 40, horas: ['dia'], altitud: 0.55, sombras, ligera: true }); return { ...v.info }; };
         const de = cuadro(true); for (let i = 0; i < 9000 && (v.ahorro.faltan > 0 || i < 500); i++) { cuadro(false); await new Promise((s) => setTimeout(s, 1)); }
         const faltan = v.ahorro.faltan, con = cuadro(true), sin = cuadro(false), geos = new Set(); let oct = 0; X.e.traverse((o) => { if (o.geometry) geos.add(o.geometry); });
         const vistos = new Set(); for (const g of geos) for (const a of [...Object.values(g.attributes), g.index]) if (a?.array && !vistos.has(a.array)) { vistos.add(a.array); oct += a.array.byteLength; }
-        const m = X.r?.info.memory, antes = m && { ...m }; v.destruye(); return { arma, de: de.triangles, con, sin, antes, despues: m && { ...m }, oct, faltan };
+        const que = !window.QUE ? null : (() => { const l = []; X.e.traverseVisible((o) => { if (!o.isMesh) return; const g = o.geometry, u = g.userData.entera ?? g, n = (q) => (q.index?.count ?? q.attributes.position?.count ?? 0) / 3 * (o.isInstancedMesh ? o.count : 1); g.computeBoundingSphere(); const c = g.boundingSphere, by = Object.values(u.attributes).reduce((s, a) => s + (a.array?.byteLength ?? 0), u.index?.array.byteLength ?? 0); l.push([Math.round(n(u) / 1e3), Math.round(n(g) / 1e3), o.castShadow ? 'S' : '-', o.isSkinnedMesh ? 'oso' : o.isInstancedMesh ? `x${o.count}` : 'malla', o.material.type.slice(4, 12), (by / 1048576).toFixed(1), o.name || o.parent?.name || '', [...c.center.toArray(), c.radius].map((q) => Math.round(q)).join(',')]); }); return l.sort((a, b) => b[1] * (b[2] === 'S' ? 2 : 1) - a[1] * (a[2] === 'S' ? 2 : 1)).slice(0, 400).map((q) => q.join(' ')); })();
+        const m = X.r?.info.memory, antes = m && { ...m }; v.destruye(); return { arma, de: de.triangles, con, sin, antes, despues: m && { ...m }, oct, faltan, que };
       }, { an, al, ligero });
       const M = (n) => (n / 1e6).toFixed(2);
       console.log([k, nombre, `${kb.toFixed(0)} KB`, `llamadas ${r.con.calls}/${r.sin.calls}`, `triángulos ${M(r.de)} M al abrir, ${M(r.con.triangles)} con sombras, ${M(r.sin.triangles)} sin`, `arma ${Math.round(r.arma)} ms`, `formas ${(r.oct / 1048576).toFixed(1)} MB`, r.antes ? `geometrías ${r.antes.geometries}→${r.despues.geometries}, texturas ${r.antes.textures}→${r.despues.textures}` : '', r.faltan ? `faltan ${r.faltan}` : ''].join(' · '));
+      if (r.que) console.log(r.que.join('\n')); // enteros y simplificados en miles, si hace sombra, qué es, material, MB y dónde
       await cerrar().catch(() => {});
     }
   }

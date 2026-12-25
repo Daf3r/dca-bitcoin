@@ -4,7 +4,7 @@ const { cuerpo, obra, monte, cerro, PENAS, en, PUERTAS } = SUYO, PIEDRAS = ['#ef
 const REJA = new Modelo(), FLOR = new Modelo(), FUEGOS = [];
 const S = new Modelo(), MUROS = [0, 1, 2].map(() => new Modelo()), P = new Modelo(), TE = new Modelo(), VENTANAS = [], LAMPARAS = [], LIBROS = [];
 // Todo esto se ve de lejos: los bloques llevan bisel solo arriba (20 triángulos en vez de 108) y lo redondo, menos lados.
-for (const q of [S, P, TE, ...MUROS]) { q.detalle = 0.8; q.bloque = function (w, h, d, c, o = {}) { return this.pon(piedra(w, h, d, Math.min(o.r ?? 0.05, w * 0.3, h * 0.3, d * 0.3), true), c, o); }; }
+for (const q of [S, P, TE, ...MUROS]) { q.detalle = 0.8; q.bloque = function (w, h, d, c, o = {}) { return this.pon(piedra(w, h, d, Math.min(o.r ?? 0.05, w * 0.3, h * 0.3, d * 0.3), true, Math.max(w, h, d) < 1.3), c, o); }; }
 const LIBRERIA = [53, -7.4], caraPlana = (r0, r1, h, n) => tallada(new T.CylinderGeometry(r0, r1, h, n, 1));
 const todos = (donde, f) => { S.en(donde, () => P.en(donde, () => TE.en(donde, f))); };
 /** Una ventana con su arco: [dónde, ancho, alto]. Se prende cuando «Tú» pasó por esa altura. */
@@ -132,8 +132,13 @@ function mercado() { for (const [g, c, d] of [[44, '#d9382f', 0], [38, '#f0a216'
 /** Quienes viven aquí, quietos por ahora: [quién, anillo o sitio, grados, adentro, hacia dónde mira, alto]. */
 const VECINOS = () => { const a = (k, g, e, r) => { const [x, z] = en(k, g, e); return [x, PENAS[k].piso(x) + 0.05, z, r]; }; return [['forastera', 9.4, null, 33.6, -0.5], ['guarda', ...a(0, 108.5, 6.4, 0.2)], ['sombrerero', ...a(0, 47.5, 8.6, 0.5)], ['herrera', ...a(0, 69, 7.4, 0.3)], ['dama', ...a(1, 74, 5.8, 0.3)], ['galan', ...a(1, 70.5, 5.8, -0.15)], ['bibliotecaria', 27, 50.45, -8.7, -0.25], ['osezna', ...a(0, 72.4, 6.6, 0.9)]]; };
 function vecinos() {
-  const [PIEL, LINEA] = pielYLinea(), K = 0.034, A = [], B = []; for (const [q, x, y, z, ry] of VECINOS()) { const [p, c] = estatuaLigera(q), k = q === 'osezna' ? 0.72 : 1, M = new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(k, k, k)).setPosition(x / K, (y ?? altura(x, z)) / K, z / K); A.push(p.applyMatrix4(M)); B.push(c.applyMatrix4(M)); }
-  const G = new T.Group(); for (const [g, m] of [[A, PIEL], [B, LINEA]]) { const o = new T.Mesh(mergeGeometries(g), m); o.scale.setScalar(K); o.castShadow = m === PIEL; G.add(o); } return G;
+  const materiales = pielYLinea(), K = 0.034, G = new T.Group(), cocidos = cocidoDe(1);
+  const geos = cocidos ? [cocidos].map(({ P, N, C, I }) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); if (C.length) g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); return g; }) : (() => {
+    const A = [], B = []; for (const [q, x, y, z, ry] of VECINOS()) { const [p, c] = estatuaLigera(q), k = q === 'osezna' ? 0.72 : 1, M = new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(k, k, k)).setPosition(x / K, (y ?? altura(x, z)) / K, z / K); A.push(p.applyMatrix4(M)); B.push(c.applyMatrix4(M)); }
+    const l = [mergeGeometries(A), mergeGeometries(B)]; globalThis.VECINDAD?.(l); return l; })();
+  // Cocidos, el contorno sale de la misma piel: se baja una sola malla.
+  materiales.forEach((m, i) => { const o = new T.Mesh(geos[i] ?? geos[0], m); o.scale.setScalar(K); o.layers.set(1); G.add(o); });
+  return G;
 }
 /** La casa de la guardia, en vez de la cabaña de troncos, y su banca. */
 function guardia(c) { const az = semilla(5); casa(c.x + 0.1, c.y + 0.1, c.z - 0.9, 0.16, 5.6, 1, az); }

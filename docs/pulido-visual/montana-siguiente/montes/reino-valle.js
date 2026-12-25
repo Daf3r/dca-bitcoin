@@ -1,5 +1,13 @@
 // ── El pueblo del reino. Este texto entra en pueblo.js: la misma planta, las mismas puertas y los mismos vecinos, con la piedra, los techos y las telas de arriba. ──
 const RP = ['#d9ceb4', '#c6b999', '#e6dcc4', '#b3a88e'], ANILES = ['#2c4796', '#35539f', '#27408a', '#3f5fae', '#304c98'], ORO_R = '#e2ad45', VIGA = '#6b4a33';
+/** Una piedra vista de lejos: tapa, cuatro costados en talud y nada más. Diez triángulos; un bloque lleva ciento ocho. */
+const SILLARES = new Map();
+export function sillar(m, w, h, d, c, o = {}) {
+  const k = `${w.toFixed(2)},${h.toFixed(2)},${d.toFixed(2)}`; let g = SILLARES.get(k); if (!g) { const r = Math.min(o.r ?? 0.05, w * 0.3, d * 0.3), a = w / 2, b = d / 2, y = h / 2, p = [], q = [[-a, b], [a, b], [a, -b], [-a, -b]], i = [[-a + r, b], [a - r, b], [a - r, -b + r], [-a + r, -b + r]];
+    const cara = (...v) => { for (const j of [0, 1, 2, 0, 2, 3]) p.push(...v[j]); }; cara(...i.map(([x, z]) => [x, y, z])); for (let j = 0; j < 4; j++) { const n = (j + 1) % 4; cara([q[j][0], -y, q[j][1]], [q[n][0], -y, q[n][1]], [i[n][0], y, i[n][1]], [i[j][0], y, i[j][1]]); }
+    g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); SILLARES.set(k, g); }
+  return m.pon(g, c, o);
+}
 /** El pendón del reino: una tela añil con su filo y su rombo dorado, la insignia que ya lleva «Tú» en la gorra. */
 export function pendon(m, x, y, z, w = 0.6, h = 1.5, ry = 0) {
   const f = (a, b, p) => new T.Shape([[-a / 2, 0], [a / 2, 0], [a / 2, -b], [0, -b + p], [-a / 2, -b]].map((q) => new T.Vector2(...q)));
@@ -20,7 +28,7 @@ export function mojon(m, v, hal, x, z, alto = 2.5) {
 /** Un faldón de pizarra: cada laja es una cara apenas levantada, con su canto. Ocho triángulos donde la teja lleva veinticuatro. */
 const PIZARRAS = [['#ffffff', 0], ['#c9d2e6', 0.35], ['#8fc0c9', 0.4], ['#d3b8e0', 0.3]].map(([c, k]) => [new T.Color(c), k]);
 function lajas(w, largo, alto, az, tono = 0) {
-  const cols = Math.round(w / 0.42), L = Math.hypot(largo, alto), filas = Math.max(3, Math.round(L / 0.5)), ny = largo / L, nz = alto / L, pos = [], col = [], c = new T.Color();
+  const cols = Math.round(w / 0.54), L = Math.hypot(largo, alto), filas = Math.max(3, Math.round(L / 0.6)), ny = largo / L, nz = alto / L, pos = [], col = [], c = new T.Color();
   for (let f = 0; f < filas; f++) for (let k = -1; k < cols; k++) {
     c.set(ANILES[Math.floor(az() * 5)]).lerp(PIZARRAS[tono][0], PIZARRAS[tono][1]).multiplyScalar(0.86 + az() * 0.26);
     const u0 = f / filas, u1 = Math.min(1 + 0.05 / filas, (f + 1.06) / filas), d = f % 2 ? 0.5 : 0, x0 = Math.max(-w / 2, -w / 2 + ((k + d) * w) / cols + 0.012), x1 = Math.min(w / 2, -w / 2 + ((k + 1 + d) * w) / cols - 0.012); if (x1 - x0 < 0.03) continue;
@@ -39,18 +47,18 @@ export function tejado(m, w, d, alto, { a = 0.42, semi = 1 } = {}) {
   m.caja(W + 0.1, 0.2, 0.26, '#223873', { y: baja + H + 0.1 }); for (const s of [-1, 1]) m.pon(new T.ConeGeometry(0.13, 0.62, 6), ORO_R, { x: (s * W) / 2, y: baja + H + 0.5 }).esfera(0.13, ORO_R, { x: (s * W) / 2, y: baja + H + 0.2, n: 7 });
 }
 /** Una puerta de arco con su cerco de dovelas: las mismas seis partes que espera quien la pinta del color de cada vecino. */
-function cercoDePuerta(m, x, z, w, h) { const r = w / 2 + 0.14, n = 7; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) m.bloque(0.34 - (i % 2) * 0.08, (h - r) / 3 - 0.03, 0.2, RP[(i + (s > 0 ? 1 : 0)) % 4], { x: x + s * (r + 0.1), y: ((i + 0.5) * (h - r)) / 3, z: z + 0.06, r: 0.03 }); for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * Math.PI; m.bloque(0.3, i === 3 ? 0.44 : 0.32, 0.22, i === 3 ? RP[2] : RP[i % 2], { x: x + Math.cos(a) * (r + 0.1), y: h - r + Math.sin(a) * (r + 0.1), z: z + 0.07, rz: a - Math.PI / 2, r: 0.03 }); } }
+function cercoDePuerta(m, x, z, w, h) { const r = w / 2 + 0.14, n = 7; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) sillar(m, 0.34 - (i % 2) * 0.08, (h - r) / 3 - 0.03, 0.2, RP[(i + (s > 0 ? 1 : 0)) % 4], { x: x + s * (r + 0.1), y: ((i + 0.5) * (h - r)) / 3, z: z + 0.06, r: 0.03 }); for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * Math.PI; sillar(m, 0.3, i === 3 ? 0.44 : 0.32, 0.22, i === 3 ? RP[2] : RP[i % 2], { x: x + Math.cos(a) * (r + 0.1), y: h - r + Math.sin(a) * (r + 0.1), z: z + 0.07, rz: a - Math.PI / 2, r: 0.03 }); } }
 function casa(m, v, o) {
   const { x, z, ry = 0, w = 5.4, d = 4.6, h = 2.75, alto = 1.95, color, semi = 1, puertaEn = 0, pc = MAD, postigos, flores = true, chimenea, vidrios = [-1, 1], extra, vive } = o;
   const az = semilla(semi * 31 + 7), y = o.y ?? altura(x, z + (d / 2) * Math.cos(ry)) + 0.02, cal = mezclaColor(color, '#f4ead2', 0.42), lado = mezclaColor(cal, '#6b5a6e', 0.16), Z = d / 2, H2 = alto * 1.5;
   m.en({ x, y, z, ry }, () => v.en({ x, y, z, ry }, () => {
     m.caja(w + 0.16, 1.6, d + 0.16, '#978c78', { y: -0.72 }).pon(bloqueCasa(w, h, d), (px) => (Math.abs(px) > w / 2 - 0.02 ? lado : cal), { y: h / 2 }).caja(w + 0.12, 1.02, d + 0.12, RP[1], { y: 0.5 });
     // La piedra de abajo, sillar a sillar solo donde se ve; las vigas, arriba.
-    for (let f = 0; f < 2; f++) for (let i = 0; i < 7; i++) { const a = w / 7, cx = -w / 2 + (i + 0.5 + (f ? 0.25 : -0.05)) * a; if (Math.abs(cx - puertaEn) < 0.85 || Math.abs(cx) > w / 2 - 0.2) continue; m.bloque(a * 0.88, 0.42, 0.1, RP[Math.floor(az() * 4)], { x: cx, y: 0.27 + f * 0.47, z: Z + 0.07, r: 0.04 }); }
-    for (const s of [-1, 1]) m.bloque(0.22, h - 1, 0.2, VIGA, { x: s * (w / 2 - 0.08), y: 1 + (h - 1) / 2, z: Z - 0.02, r: 0.04 }); m.bloque(w + 0.1, 0.18, 0.16, VIGA, { y: 1.06, z: Z + 0.02, r: 0.03 }).bloque(w + 0.1, 0.2, 0.18, VIGA, { y: h - 0.14, z: Z + 0.02, r: 0.03 });
+    for (let f = 0; f < 2; f++) for (let i = 0; i < 7; i++) { const a = w / 7, cx = -w / 2 + (i + 0.5 + (f ? 0.25 : -0.05)) * a; if (Math.abs(cx - puertaEn) < 0.85 || Math.abs(cx) > w / 2 - 0.2) continue; sillar(m, a * 0.88, 0.42, 0.1, RP[Math.floor(az() * 4)], { x: cx, y: 0.27 + f * 0.47, z: Z + 0.07, r: 0.04 }); }
+    for (const s of [-1, 1]) sillar(m, 0.22, h - 1, 0.2, VIGA, { x: s * (w / 2 - 0.08), y: 1 + (h - 1) / 2, z: Z - 0.02, r: 0.04 }); m.bloque(w + 0.1, 0.18, 0.16, VIGA, { y: 1.06, z: Z + 0.02, r: 0.03 }).bloque(w + 0.1, 0.2, 0.18, VIGA, { y: h - 0.14, z: Z + 0.02, r: 0.03 });
     for (const s of [-1, 1]) {
       m.pon(prisma(d, H2, 0.02), lado, { x: (s * (w - 0.02)) / 2, y: h - 0.001, ry: Math.PI / 2 }).bloque(0.14, 0.2, d, VIGA, { x: s * (w / 2 + 0.02), y: h, r: 0.03 }).bloque(0.14, H2 * 0.92, 0.2, VIGA, { x: s * (w / 2 + 0.02), y: h + H2 * 0.45, r: 0.03 });
-      for (const k of [-1, 1]) m.bloque(0.12, H2 * 0.62, 0.16, VIGA, { x: s * (w / 2 + 0.02), y: h + H2 * 0.28, z: k * d * 0.19, rx: k * 0.62, r: 0.03 });
+      for (const k of [-1, 1]) sillar(m, 0.12, H2 * 0.62, 0.16, VIGA, { x: s * (w / 2 + 0.02), y: h + H2 * 0.28, z: k * d * 0.19, rx: k * 0.62, r: 0.03 });
       ventana(m, v, s * (w / 2 + 0.01), 1.75, 0, 0.8, 0.9, VIGA, { ry: (s * Math.PI) / 2 });
     }
     m.en({ y: h - 0.02 }, () => tejado(m, w, d, alto, { semi }));
@@ -79,8 +87,8 @@ function aguja(m, R, F) {
 function torreon(m, v, x, z, r, h, mira = 0) {
   const y = altura(x, z) - 0.6; m.en({ x, y, z, ry: mira }, () => v.en({ x, y, z, ry: mira }, () => {
     for (let f = 0; f < 6; f++) { const g = new T.CylinderGeometry(r * (1.02 - f * 0.012), r * (1.12 - f * 0.02), h / 6, 12, 1, true); m.pon(g, RP[(f * 2) % 4], { y: (f + 0.5) * (h / 6) }); }
-    for (let i = 0; i < 26; i++) { const a = i * 2.4, f = (i * 5) % 12; m.bloque(0.62, 0.34, 0.12, RP[i % 4], { x: Math.sin(a) * r * 1.03, y: 0.7 + (f / 12) * (h - 1.2), z: Math.cos(a) * r * 1.03, ry: a, r: 0.04 }); }
-    m.pon(new T.CylinderGeometry(r * 1.3, r * 1.02, 0.8, 12, 1), RP[2], { y: h + 0.3 }); for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283; m.bloque(0.6, 0.7, 0.32, RP[i % 2 ? 0 : 2], { x: Math.sin(a) * r * 1.2, y: h + 1, z: Math.cos(a) * r * 1.2, ry: a, r: 0.05 }); }
+    for (let i = 0; i < 26; i++) { const a = i * 2.4, f = (i * 5) % 12; sillar(m, 0.62, 0.34, 0.12, RP[i % 4], { x: Math.sin(a) * r * 1.03, y: 0.7 + (f / 12) * (h - 1.2), z: Math.cos(a) * r * 1.03, ry: a, r: 0.04 }); }
+    m.pon(new T.CylinderGeometry(r * 1.3, r * 1.02, 0.8, 12, 1), RP[2], { y: h + 0.3 }); for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283; sillar(m, 0.6, 0.7, 0.32, RP[i % 2 ? 0 : 2], { x: Math.sin(a) * r * 1.2, y: h + 1, z: Math.cos(a) * r * 1.2, ry: a, r: 0.05 }); }
     for (let i = 0; i < 6; i++) { const a = i / 6, b = (i + 1) / 6, q = (t) => r * 1.12 * (1 - t) + 0.03, g = new T.CylinderGeometry(q(b), q(a) + 0.09, 0.62, 10, 1, true).toNonIndexed(); g.computeVertexNormals(); m.pon(g, ANILES[i % 5], { y: h + 1.1 + i * 0.6 }); }
     m.pon(new T.ConeGeometry(0.12, 0.7, 6), ORO_R, { y: h + 5 }); ventanaArco(m, v, 0, h * 0.68, r * 1.03, 0.6, 1.2, RP[3], 0); pendon(m, 0, h * 0.5, r * 1.12, 0.8, 1.7);
   }));

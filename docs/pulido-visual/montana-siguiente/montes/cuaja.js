@@ -1,6 +1,16 @@
 // ── El cuerpo esculpido, hecho malla (borradores de la primera). Se cose en camino.js, detrás de lo común. ──
 /** Cuaja una función de distancia en una malla: cubos de `h` metros, y solo cerca de la superficie. `flojo`: cuánto puede mentir la distancia. */
+/** El cuerpo ya cocido (`cuece.mjs`): esculpirlo al abrir costaba seis segundos y siete de cada diez triángulos sobraban. Aquí solo se lee. */
+const COCIDO = '/*COCIDO*/'.split(' ');
+/** La malla cocida número `k` (0, la peña; 1, los vecinos), o `null`. Puntos en pasos de `paso`, normales y color en un octeto por cifra. */
+function cocidoDe(k) {
+  if (!COCIDO[k]) return null; const b = Uint8Array.from(atob(COCIDO[k]), (c) => c.charCodeAt(0)), [n, m, color, fino] = new Uint32Array(b.buffer.slice(0, 16)), P = [], N = [], C = [], I = []; let i = 16, a = 0;
+  const lee = () => { let v = 0, s = 0, q; do { q = b[i++]; v += (q & 127) * 2 ** s; s += 7; } while (q & 128); return v % 2 ? -(v + 1) / 2 : v / 2; };
+  for (let e = 0; e < 3; e++) { a = 0; for (let j = 0; j < n; j++) P[j * 3 + e] = (a += lee()) / fino; } for (let j = 0; j < n * 3; j++) N.push(((b[i++] << 24) >> 24) / 127);
+  if (color) for (let j = 0; j < n * 3; j++) C.push((b[i++] / 255) ** 2); a = 0; for (let j = 0; j < m; j++) I.push((a += lee())); return { P, N, C, I };
+}
 function cuaja(f, [x0, y0, z0, x1, y1, z1], h, flojo = 1.7) {
+  const hecho = cocidoDe(0); if (hecho) return hecho;
   const nx = Math.ceil((x1 - x0) / h) + 1, ny = Math.ceil((y1 - y0) / h) + 1, nz = Math.ceil((z1 - z0) / h) + 1, V = new Float32Array(nx * ny * nz).fill(9), B = 6, D = Math.sqrt(3) * (B / 2 + 1) * h * flojo, id = (i, j, k) => (k * ny + j) * nx + i;
   for (let c = 0; c < nz; c += B) for (let b = 0; b < ny; b += B) for (let a = 0; a < nx; a += B) {
     const m = f(x0 + (a + B / 2) * h, y0 + (b + B / 2) * h, z0 + (c + B / 2) * h), lejos = Math.abs(m) > D;
@@ -22,7 +32,7 @@ function cuaja(f, [x0, y0, z0, x1, y1, z1], h, flojo = 1.7) {
   // Cada punto se acerca a la superficie, y su normal sale de ella.
   const N = [], e = h * 0.35, g = (x, y, z) => { const a = f(x + e, y, z) - f(x - e, y, z), b = f(x, y + e, z) - f(x, y - e, z), c = f(x, y, z + e) - f(x, y, z - e), l = Math.hypot(a, b, c) || 1; return [a / l, b / l, c / l, l / (2 * e)]; };
   for (let i = 0; i < P.length; i += 3) { let q; for (let v = 0; v < 2; v++) { q = g(P[i], P[i + 1], P[i + 2]); const d = Math.max(-0.4 * h, Math.min(0.4 * h, f(P[i], P[i + 1], P[i + 2]) / Math.max(0.6, q[3]))); for (let u = 0; u < 3; u++) P[i + u] -= q[u] * d; } N.push(q[0], q[1], q[2]); }
-  return { P, N, I };
+  globalThis.CUAJADO?.({ P, N, I }); return { P, N, I };
 }
 /** El cuerpo con el camino cavado: por arriba se le quita la peña que estorba; por abajo, su repisa. `medio`: medio ancho del camino. */
 function conRepisa(f, { medio = 1.75, alto = 5, grueso = 2.1, quieta = null } = {}) {
@@ -57,20 +67,20 @@ function andador(m, tr, { losa, borde, poste = '#6e4026', cuerda = '#ecd9a8', ca
   for (let i = 0; i <= n; i++) {
     const t = i / n, q = ej(t), ry = Math.atan2(q.t.x, q.t.z), cu = sube(q, Math.round(mezcla(a, b, t))), [x, y, z] = enTramo(tr, t, 0, 0.14);
     const es = Math.abs(cu) > grada, rx = es ? 0 : -Math.atan(cu), gira = (az() - 0.5) * 0.06, al = es ? 0.36 + Math.abs(cu) * 0.6 : 0.36;
-    m.hueso = LOSA(mezcla(largos[a], largos[b], t)); m.pon(piedra(medio * 2, Math.round(al * 10) / 10, es ? 0.78 : 0.66, es ? 0.035 : 0.06), losa[Math.floor(az() * losa.length)], { x, y: y + 0.12 - Math.round(al * 10) / 20, z, ry: ry + (es ? 0 : gira), rx });
-    m.hueso = 0; for (const l of [-1, 1]) { const [u, v, w] = enTramo(tr, t, (medio + 0.16) * l, 0.2); m.pon(piedra(0.34, 0.62, 0.7, 0.08), borde[(i + l + 6) % borde.length], { x: u, y: v, z: w, ry, rx }); }
+    m.hueso = LOSA(mezcla(largos[a], largos[b], t)); m.pon(piedra(medio * 2, Math.round(al * 10) / 10, es ? 0.78 : 0.66, es ? 0.035 : 0.06, false, true), losa[Math.floor(az() * losa.length)], { x, y: y + 0.12 - Math.round(al * 10) / 20, z, ry: ry + (es ? 0 : gira), rx });
+    m.hueso = 0; if (i % 2 === 0 || es) for (const l of [-1, 1]) { const [u, v, w] = enTramo(tr, t, (medio + 0.16) * l, 0.2); m.pon(piedra(0.34, 0.62, es ? 0.7 : 1.4, 0.08, false, true), borde[(i + l + 6) % borde.length], { x: u, y: v, z: w, ry, rx }); }
   }
   if (!poste) return;
   // La baranda va por fuera: del lado que mira al valle.
   const k = Math.max(1, Math.round(L / cada)); let P = [];
-  for (let i = 0; i <= k; i++) { const q = ej(i / k), l = q.w.z >= 0 ? 1 : -1, p = enTramo(tr, i / k, l * (medio + 0.22), 0); m.cil(0.1, 0.12, 1.3, poste, { x: p[0], y: p[1] + 0.72, z: p[2], n: 7 }); if (P.length && Math.hypot(P.at(-1)[0] - p[0], P.at(-1)[2] - p[2]) > cada * 1.7) { if (P.length > 2) m.tubo(P, 0.055, cuerda, { n: 5, tramos: P.length * 3 }); P = []; } P.push([p[0], p[1] + 1.2, p[2]]); }
-  if (P.length > 1) m.tubo(P, 0.055, cuerda, { n: 5, tramos: P.length * 3 });
+  for (let i = 0; i <= k; i++) { const q = ej(i / k), l = q.w.z >= 0 ? 1 : -1, p = enTramo(tr, i / k, l * (medio + 0.22), 0); m.cil(0.1, 0.12, 1.3, poste, { x: p[0], y: p[1] + 0.72, z: p[2], n: 5, abierto: true }); if (P.length && Math.hypot(P.at(-1)[0] - p[0], P.at(-1)[2] - p[2]) > cada * 1.7) { if (P.length > 2) m.tubo(P, 0.06, cuerda, { n: 3, tramos: P.length * 2, tapas: false }); P = []; } P.push([p[0], p[1] + 1.2, p[2]]); }
+  if (P.length > 1) m.tubo(P, 0.06, cuerda, { n: 3, tramos: P.length * 2, tapas: false });
 }
 /** Un pino sencillo, con o sin nieve. */
 function pinito(m, x, y, z, s, az, nieve = 0) {
   const T1 = nieve ? ['#3f7d72', '#dceaf0'] : ['#1f5c46', '#4a9a5a'], g = az() * 6;
-  m.cil(0.12 * s, 0.17 * s, 1 * s, '#5b3b28', { x, y: y + 0.3 * s, z, n: 5, abierto: true });
-  for (const [r, h, u] of [[1.05, 1.5, 1], [0.82, 1.35, 1.8], [0.55, 1.2, 2.6]]) m.pon(new T.ConeGeometry(r * s, h * s, 7, 1, true), T1, { x, y: y + u * s, z, ry: g + u });
+  m.cil(0.12 * s, 0.17 * s, 1 * s, '#5b3b28', { x, y: y + 0.3 * s, z, n: 3, abierto: true });
+  for (const [r, h, u] of [[1.05, 1.5, 1], [0.82, 1.35, 1.8], [0.55, 1.2, 2.6]]) m.pon(new T.ConeGeometry(r * s, h * s, 6, 1, true), T1, { x, y: y + u * s, z, ry: g + u });
 }
 /** La roca de caras grandes: `P`, el punto; `fn`, la cara de verdad. Da el color de la piedra. */
 const PENASCO = `/*LASCAS*/
