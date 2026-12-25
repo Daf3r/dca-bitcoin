@@ -3,8 +3,9 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { circoDelDia, diaDelHuerto, huertoDelDia, obraDelDia, turnoDelCirco, turnoDelHuerto, turnoDeObra, turnoDeVisita, visitaDelDia } from '../app/static/en-el-pueblo.js';
 import { escenaSonora } from '../app/static/escenas-sonoras.js';
-import { fechaEspecial, frente, invierno, luces, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
+import { fechaEspecial, frente, invierno, laLuz, luces, momentoDelDia, tiempoDelValle } from '../app/static/fechas-3d.js';
 import { pagina, servidor } from './segunda_base.mjs';
 import { sinTarjeta } from './sin_tarjeta.mjs';
 
@@ -15,6 +16,23 @@ assert.equal(fechaEspecial('2027-02-15', 9), 'cafe');
 assert.equal(fechaEspecial('2027-02-16', 9), '', 'el café, cada tercer día');
 assert.equal(momentoDelDia('tarde', '2027-09-07', 15), 'moneda');
 assert.equal(momentoDelDia('tp-lluvia', '2027-09-07', 15), 'tp-lluvia', 'si llueve, llueve');
+// (580) La noche del 7, los farolitos: ningún poste se prende, el farolero no sale y a las diez vuelve la luz. Con cumpleaños, el pastel y con luz.
+assert.deepEqual([17.7, 17.75, 21.9, 22].map((h) => momentoDelDia(h < 22 ? 'fresca' : 'duerme', '2027-09-07', h)), ['moneda', 'ahuachapan', 'ahuachapan', 'duerme']);
+const sinApagon = { apagon: () => false }, papel = (f, h, otra) => { const l = luces(f, h, 'fresca', laLuz(sinApagon, f, h, otra)); return [l.sale, l.apagon ?? 0]; };
+assert.deepEqual([papel('2027-09-07', 17.6), papel('2027-09-07', 21), papel('2027-09-07', 22), papel('2027-09-07', 17.6, true), papel('2027-09-08', 17.6)], [[false, 0.01], [false, 0.01], [false, 0], [true, 0], [true, 0]]);
+assert.equal(luces('2027-09-07', 21.5, 'fresca', 'papel').ventanas, 1, 'esa noche nadie apaga su ventana');
+// (581) El 15 de septiembre, antes y después del desfile se van a casa a cambiarse.
+assert.deepEqual([['p15-banderitas', 6.6], ['p15-banderitas', 6 + 40 / 60], ['p15-banderitas', 6 + 50 / 60], ['desfile', 7], ['desfile', 11 + 50 / 60], ['desfile', 11 + 51 / 60], ['desfile', 11 + 54 / 60], ['p15-plaza', 12], ['p15-plaza', 12 + 10 / 60]].map(([t, h]) => momentoDelDia(t, '2027-09-15', h)),
+  ['p15-banderitas', 'visten', 'vistiendose', 'desfile', 'desfile', 'guardan', 'vistiendose', 'visten', 'p15-plaza']);
+// (583) Flores y Palmas: el primer domingo de mayo, de tres a cinco y tres cuartos; si alguien pide lluvia para ese día, no salen.
+assert.deepEqual([2027, 2028, 2029, 2030].map((y) => Array.from({ length: 31 }, (_x, i) => `${y}-05-${String(i + 1).padStart(2, '0')}`).filter((f) => momentoDelDia('tp-mejenga', f, 15.5) === 'palmas').join()), ['2027-05-02', '2028-05-07', '2029-05-06', '2030-05-05']);
+assert.deepEqual([['tarde', 14.9], ['vi-globos', 15], ['siembra', 17.7], ['pupusas', 17.75]].map(([t, h]) => momentoDelDia(t, '2028-05-07', h)), ['tarde', 'palmas', 'palmas', 'pupusas']);
+assert.equal(momentoDelDia('tp-lluvia', '2028-05-07', 15.5, false, 'lluvia'), 'tp-lluvia');
+// (582) El concurso de piscuchas: cuatro tardes al año, si no llueve ni hay otra cosa.
+const vuelan = (y) => Array.from({ length: 61 }, (_x, i) => new Date(Date.UTC(y, 9, 1 + i)).toISOString().slice(0, 10)).filter((f) => momentoDelDia('tarde', f, 15.5) === 'concurso');
+assert.deepEqual(vuelan(2026), ['2026-10-18', '2026-10-25', '2026-11-14', '2026-11-28']);
+assert.deepEqual(vuelan(2027), ['2027-10-24', '2027-10-31', '2027-11-13', '2027-11-27']);
+assert.deepEqual([['tarde', 14.4], ['tarde', 14.5], ['tp-mejenga', 16.9], ['vuelta', 17], ['vi-globos', 15.5], ['tp-lluvia', 15.5]].map(([t, h]) => momentoDelDia(t, '2026-10-25', h)), ['tarde', 'concurso', 'concurso', 'pizarra', 'vi-globos', 'tp-lluvia'], 'y el domingo, después, la pizarra');
 assert.equal(momentoDelDia('d-flores', '2027-11-01', 9), 'd-flores', 'la fiesta del calendario manda');
 assert.equal(momentoDelDia('pupusas', '2027-11-01', 18), 'calabiuza');
 assert.equal(momentoDelDia('siesta', '2027-03-02', 13), 'siesta');
@@ -29,6 +47,23 @@ assert.equal(momentoDelDia('fresca', '2027-03-05', 20.7, true), 'cumple');
 assert.ok(escenaSonora({ h: 20.7, lugar: 'plaza', momento: 'fogata' }).capas.brasas > 0.9);
 // El voceador, los domingos de diez a once y media, si la mañana está libre.
 assert.deepEqual([['mananaLibre', '2027-03-07', 10], ['mananaLibre', '2027-03-07', 7.2], ['mananaLibre', '2027-03-06', 10], ['misa', '2027-03-07', 10], ['tp-lluvia', '2027-03-07', 10.5]].map(([t, f, h]) => momentoDelDia(t, f, h)), ['voceador', 'mananaLibre', 'mananaLibre', 'misa', 'tp-lluvia']);
+// (540) La biblioteca: 24 tardes de febrero de 2027, de lunes a sábado; el domingo 28 se inaugura y ya se queda para siempre.
+assert.deepEqual([['2027-01-31', 20], ['2027-02-01', 17.7], ['2027-02-01', 17.8], ['2027-02-07', 12], ['2027-02-27', 17.7], ['2027-02-27', 18], ['2027-02-28', 9], ['2031-07-01', 3]].map(([f, h]) => obraDelDia(f, h)), [0, 0, 1, 6, 23, 24, 24, 24]);
+assert.deepEqual([['2027-02-01', 14], ['2027-02-01', 13.9], ['2027-02-07', 15], ['2027-02-28', 11], ['2027-02-28', 15], ['2027-03-01', 15], ['2027-01-30', 15]].map(([f, h]) => turnoDeObra(f, h)), ['obra', '', '', 'inaugura', '', '', '']);
+assert.deepEqual([['tarde', '2027-02-10', 15], ['tp-lluvia', '2027-02-10', 15], ['mananaLibre', '2027-02-28', 11]].map(([t, f, h]) => momentoDelDia(t, f, h)), ['obra', 'tp-lluvia', 'inaugura']);
+// (541) El huerto: se corta el primer día desde el 8 con la tarde libre; en abril no hay nada que cortar y en mayo se siembra desde el 3.
+const libre = (f, h) => !f.endsWith('-08') || h > 17;
+assert.deepEqual(['2027-06-01', '2027-05-20'].map((f) => diaDelHuerto(f, libre)), ['2027-06-09', '2027-05-03']);
+assert.deepEqual([['2027-06-09', 15.9], ['2027-06-09', 16], ['2027-06-09', 17], ['2027-06-09', 17.75], ['2027-06-10', 16.5], ['2027-05-03', 17.2], ['2027-04-08', 16.5]].map(([f, h]) => turnoDelHuerto(f, h, libre)), ['', 'cosecha', 'reparte', '', '', 'siembra', '']);
+assert.deepEqual([['2027-06-07', 9], ['2027-06-08', 9], ['2027-06-09', 17], ['2027-05-02', 9], ['2027-05-04', 9], ['2027-04-20', 9]].map(([f, h]) => huertoDelDia(f, h, libre).fase), [0, 1, 2, 0, 2, 0]);
+// (542) El circo, del 8 al 14 de enero: la carpa sube y baja a la vista, y la función empieza al anochecer.
+assert.deepEqual([['01-08', 13.9], ['01-08', 14], ['01-08', 15.5], ['01-08', 17], ['01-11', 9], ['01-14', 14], ['01-14', 15.5], ['01-14', 17.7], ['01-14', 17.8], ['01-15', 9]].map(([d, h]) => circoDelDia(`2027-${d}`, h)?.alza), [undefined, 0.05, 0.5, 1, 1, 1, 0.55, 0.05, undefined, undefined]);
+assert.deepEqual([['01-08', 14], ['01-09', 14.9], ['01-09', 15], ['01-09', 18], ['01-10', 17.75], ['01-13', 19.9], ['01-13', 20], ['01-14', 17.7], ['01-15', 16]].map(([d, h]) => turnoDelCirco(`2027-${d}`, h)), ['carpa', '', 'ensayo', '', 'funcion', 'funcion', '', 'carpa', '']);
+// (545) Al escampar, los charcos; desde las seis y cinco, los barquitos.
+assert.deepEqual([['tp-charcos', 18], ['tp-charcos', 18.1], ['tp-charcos', 18.45], ['pupusas', 18.1]].map(([t, h]) => momentoDelDia(t, '2027-09-08', h)), ['tp-charcos', 'barquitos', 'barquitos', 'pupusas']);
+// (543) Las visitas del tren: de jueves a domingo, cuatro veces al año. El domingo se van a las cuatro.
+assert.deepEqual([['01-21', 9.9], ['01-21', 10], ['01-21', 10.3], ['01-23', 5], ['01-24', 16], ['01-24', 16.3], ['01-14', 12], ['02-18', 12], ['05-23', 9], ['07-08', 11], ['11-21', 9]].map(([d, h]) => { const v = visitaDelDia(`2027-${d}`, h); return v && `${v.dia}${v.anden}`; }), [undefined, '0llega', '0', '2', '3sale', undefined, undefined, undefined, '3', '0', '3']);
+assert.deepEqual([['01-21', 10.1], ['01-21', 11], ['01-21', 11.5], ['01-22', 9], ['01-23', 14], ['01-23', 16], ['01-24', 15.5], ['01-24', 16.2], ['01-24', 17]].map(([d, h]) => turnoDeVisita(`2027-${d}`, h)), ['anden', 'bienvenida', '', '', 'sombreros', '', 'despedida', 'anden', '']);
 // La tormenta se ve venir: crece de la una y cuarto a las dos y, desde y media, el viento ya se nota en la plaza.
 assert.deepEqual([13, 13.25, 13.625, 13.99, 14].map((h) => Math.round(frente('frente', h) * 100)), [0, 2, 50, 99, 0]);
 assert.equal(frente('nubes', 13.6), 0, 'si no va a llover, no viene nada');
@@ -68,7 +103,7 @@ async function losVecinos(b) {
   // quince minutos a una gráfica simulada que no tenía nada que pintar. Los sombreadores se compilan de verdad en el primer tramo.
   await p.evaluate(sinTarjeta);
   // Todos los turnos de un año entero, cada media hora.
-  const { turnos, sabe, malos, pesa, tapados, campo, toca, trenes } = await p.evaluate(async () => {
+  const { turnos, sabe, malos, pesa, tapados, campo, toca, trenes, familia } = await p.evaluate(async () => {
     const C = window.libroCielo, turnos = new Set(), malos = [];
     for (let i = 0; i < 365; i++) for (let h = 0; h < 24; h += 0.5) turnos.add(C.turno(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), h));
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'), sabe = V.TURNOS, pesa = {}, tapados = [], toca = [], CARA = 3, QUIENES = ['La panadera', 'La abuela', 'El globero', 'La maestra', 'El músico', 'El cartero', 'La osezna', 'El osezno'];
@@ -76,10 +111,10 @@ async function losVecinos(b) {
     const v = await V.montar(lienzo, { caja: () => [320, 180], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: {} });
     const uno = {};
     for (const [t, m] of Object.entries(sabe)) uno[m] ??= t; // un turno por cada momento
-    for (const [m, turno] of [...Object.entries(uno), ...['fresco', 'abrigo', 'aire', 'plaza'].map((a) => [a, '']), ...['intermedia', 'campamento', 'millon'].map((a) => [`meta ${a}`, ''])]) {
+    for (const [m, turno] of [...Object.entries(uno), ...['fresco', 'abrigo', 'aire', 'plaza'].map((a) => [a, '']), ...['intermedia', 'campamento', 'millon'].map((a) => [`meta ${a}`, '']), ...['panadera', 'abuela', 'maestra', 'osezno', 'cartero', 'musico', 'globero', 'pescador'].map((q) => [`cumple ${q}`, 'cumple'])]) {
       try {
         const meta = m.startsWith('meta ') ? m.slice(5) : '';
-        v.ponDia({ navidad: /^(posada|nb-|n25-|f31-|e1-|e6-)/.test(turno), turno, animo: turno || meta ? '' : m, meta, tiempo: { lluvia: 0, gris: 0, viento: 0.1, charcos: 0, arco: 0, doble: 0, mar: 0, ...(m === 'lluvia' && { lluvia: 1, gris: 1 }), ...(m === 'charcos' && { charcos: 1, arco: 1 }) } });
+        v.ponDia({ sopla: m.startsWith('cumple ') ? m.slice(7) : undefined, navidad: /^(posada|nb-|n25-|f31-|e1-|e6-)/.test(turno), turno, animo: turno || meta ? '' : m, meta, obra: m === 'obra' ? 10 : 24, huerto: { mes: 10, fase: 1 }, circo: /^(carpa|ensayo|funcion)$/.test(m) ? { alza: 1 } : undefined, tiempo: { lluvia: 0, gris: 0, viento: 0.1, charcos: 0, arco: 0, doble: 0, mar: 0, ...(m === 'lluvia' && { lluvia: 1, gris: 1 }), ...(m === 'charcos' && { charcos: 1, arco: 1 }) } });
         const cerca = {};
         for (const t of [0.5, 6, 14]) {
           v.cuadro({ t, horas: ['dia'] });
@@ -92,6 +127,13 @@ async function losVecinos(b) {
         if (v.suena.musica) toca.push(m);
       } catch (e) { malos.push(`${m}: ${e.message}`); }
     }
+    // (574) Con los ositos de la familia no se dibuja nada más: cambian la ropa y el color de las puertas. Y al dejarlos libres, todo vuelve.
+    const familia = [];
+    for (const f of [[], [{ quien: 'maestra', ropa: 'lila', casa: 'libreria' }, { quien: 'cartero', ropa: 'rojo', casa: 'libreria' }, { quien: 'osezna', ropa: 'suya', casa: 'rosada' }], []]) {
+      v.ponDia({ turno: '', animo: '', meta: '', navidad: false, sopla: undefined, familia: f });
+      v.cuadro({ t: 3, horas: ['dia'] });
+      familia.push([v.info.calls, v.info.triangles, Boolean(v.cabezaDe('casa:libreria'))]);
+    }
     // (458) La milpa en sus cinco etapas, con quien la trabaja, los azacuanes y el pez que salta al tocar el agua.
     const campo = {};
     for (const [milpa, faena, azacuanes] of [['siembra', 'siembra', 'norte'], ['jilote', '', ''], ['doblada', 'dobla', 'sur'], ['tapisca', 'tapisca', ''], ['rastrojo', '', ''], ['', '', '']]) {
@@ -101,14 +143,30 @@ async function losVecinos(b) {
         campo[milpa] = v.info.calls;
       } catch (e) { malos.push(`milpa ${milpa}: ${e.message}`); }
     }
+    // (540) La obra, tarde a tarde: la cadena, la pintura y la biblioteca terminada.
+    for (let obra = 0; obra <= 24; obra++) {
+      try { v.ponDia({ turno: obra < 24 ? 'obra' : '', obra }); for (const t of [1, 9.5]) v.cuadro({ t, horas: ['dia'] }); campo[`obra ${obra}`] = v.info.calls; } catch (e) { malos.push(`obra ${obra}: ${e.message}`); }
+    }
+    // (541) El huerto, mes a mes y en sus tres estados, con quien lo trabaja.
+    for (let mes = 1; mes <= 12; mes++) for (const fase of [0, 1, 2]) {
+      const turno = ['', mes === 5 ? 'siembra' : 'cosecha', mes === 5 ? '' : 'reparte'][fase]; // en mayo no hay qué repartir (en-el-pueblo.js: turnoDelHuerto)
+      try { v.ponDia({ turno, obra: 24, huerto: { mes, fase } }); for (const t of [1.2, 12]) v.cuadro({ t, horas: ['dia'] }); campo[`huerto ${mes} ${fase}`] = v.info.calls; } catch (e) { malos.push(`huerto ${mes} ${fase}: ${e.message}`); }
+    }
+    // (542) El circo: la carpa a medio subir, el ensayo y la función entera.
+    for (const [turno, alza, ts] of [['carpa', 0.05, [2]], ['carpa', 0.6, [2, 4]], ['', 1, [1]], ['ensayo', 1, [1, 10, 13]], ['funcion', 1, [2, 14, 26, 43, 46]]]) {
+      try { v.ponDia({ turno, obra: 24, huerto: { mes: 1, fase: 0 }, circo: { alza } }); for (const t of ts) v.cuadro({ t, horas: ['noche'] }); campo[`circo ${turno} ${alza}`] = v.info.calls; } catch (e) { malos.push(`circo ${turno}: ${e.message}`); }
+    }
+    v.ponDia({ turno: '', obra: 0, huerto: undefined, circo: undefined });
     // (465) Por dónde va el tren, para quien lo oye y quien lo mira: una vuelta entera, segundo a segundo.
     const trenes = [];
     for (let t = 20; t < 84; t++) { v.cuadro({ t, horas: ['dia'] }); const { tren, falta } = v.suena; trenes.push([tren, falta]); }
-    return { turnos: [...turnos], sabe, malos, pesa, tapados, campo, toca, trenes };
+    return { turnos: [...turnos], sabe, malos, pesa, tapados, campo, toca, trenes, familia };
   });
   tramo('los momentos');
   assert.deepEqual(malos, [], 'cada momento se arma y se mueve sin errores');
   assert.deepEqual(tapados, [], 'un oso le tapa la cara a otro');
+  assert.deepEqual(familia[1], familia[0], 'los ositos de la familia no añaden nada que dibujar');
+  assert.deepEqual(familia[2], familia[0]);
   // (465) El sonido y el 3D cuentan el mismo día: cada turno suena como el momento que se ve.
   const suena = (d) => { const { capas, aire, campana } = escenaSonora({ h: 10, lugar: 'plaza', ...d }); return { capas, aire, campana }; };
   for (const [turno, momento] of Object.entries(sabe)) assert.deepEqual(suena({ turno }), suena({ turno, momento }), `${turno} se ve como ${momento} y suena distinto`);
@@ -156,8 +214,8 @@ async function losVecinos(b) {
     const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [64, 36], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: { navidad: true } });
     let t = 40, anduvo = 0;
     v.cuadro({ t, horas: ['dia'] });
-    for (const [turno, dura] of [['manana', 20], ['posada', 22], ['nb-cena', 22], ['nb-misa', 24], ['', 24], ['tp-lluvia', 20], ['tarde', 2], ['nb-cena', 24]]) {
-      v.ponDia({ navidad: true, turno, apie: true });
+    for (const [turno, dura] of [['manana', 20], ['posada', 22], ['nb-cena', 22], ['nb-misa', 24], ['', 24], ['tp-lluvia', 20], ['tarde', 2], ['nb-cena', 24], ['obra', 26], ['', 24], ['inaugura', 24], ['fogata', 26], ['', 26], ['cosecha', 24], ['reparte', 40], ['', 24], ['carpa', 24], ['funcion', 26], ['fogata', 24], ['mide', 34], ['pinta', 24], ['', 26]]) {
+      v.ponDia({ navidad: true, turno, apie: true, obra: turno === 'inaugura' ? 24 : 15, circo: /^(carpa|funcion|fogata)$/.test(turno) ? { alza: 1 } : undefined });
       let antes = null;
       for (let i = 0; i <= dura * 10; i++, t += 0.1) {
         v.cuadro({ t, horas: ['dia'] });
@@ -317,10 +375,10 @@ async function laOrilla(b) {
           const n = `${q.id}, ${forma}${navidad ? ', en Navidad' : ''}`;
           pesa[n] = v.info.calls;
           if (!v.orilla.listo()) lejos.push(n);
-          // Quién tapa a quién, vistos desde la cámara: la cara de uno contra la cabeza y el cuerpo de los que están más cerca.
+          // Quién tapa a quién, vistos desde la cámara (quien queda fuera del cuadro no se dibuja): la cara de uno contra la cabeza y el cuerpo de los que están más cerca.
           const cam = v.ojo(), en = (o, a, k) => cam.en(o.obj.getWorldPosition(cam.v()).setY(o.obj.getWorldPosition(cam.v()).y + a * o.alto), k * o.alto);
           for (const l of v.orilla.lista) {
-            const g = (l.O ? l.osos : []).map((o) => ({ o, cara: en(o, 0.62, 0.2), cabeza: en(o, 0.66, 0.33), cuerpo: en(o, 0.25, 0.24), mira: Math.cos(o.obj.rotation.y) > 0 }));
+            const g = (l.O ? l.osos : []).filter((o) => o.obj.visible).map((o) => ({ o, cara: en(o, 0.62, 0.2), cabeza: en(o, 0.66, 0.33), cuerpo: en(o, 0.25, 0.24), mira: Math.cos(o.obj.rotation.y) > 0 }));
             for (const u of g) for (const w of g) if (u !== w && w.mira && u.cabeza[2] < w.cara[2]) {
               let tapa = 0;
               for (let a = 0; a < 40; a++) { const d = w.cara[3] * Math.sqrt((a + 0.5) / 40), X = w.cara[0] + Math.cos(a * 2.4) * d, Y = w.cara[1] + Math.sin(a * 2.4) * d; if ([u.cabeza, u.cuerpo].some((c) => Math.hypot(X - c[0], Y - c[1]) < c[3])) tapa++; }
@@ -397,6 +455,30 @@ async function laApp(b) {
   assert.deepEqual(await q.evaluate(() => [document.activeElement.id, document.documentElement.hasAttribute('data-recorre')]), ['m-pueblo', false], 'al salir, el foco vuelve al pueblo');
   await q.waitForFunction(() => window.contextos.length === 1 && window.contextos[0].state === 'closed');
   assert.equal(await altavoz(), 'false', 'al salir se calla');
+  // (575) Se toca la puerta de la cabaña y se entra: por la ventana está el valle vivo, que al salir vuelve a la portada.
+  const tocaLaCasa = (donde) => q.waitForFunction((donde) => {
+    const c = document.querySelector(`${donde} > .valle-3d`), dice = document.querySelector('.v3-dice');
+    if (!c || document.getElementById('d-sala')?.open) return !!document.querySelector('#d-sala[open]');
+    const r = c.getBoundingClientRect();
+    for (let y = 0.3; y < 0.95; y += 0.03) for (let x = 0.2; x < 0.95; x += 0.02) {
+      c.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + r.width * x, clientY: r.top + r.height * y }));
+      if (dice.textContent === 'Tu casa') return true;
+    }
+    return false;
+  }, donde, { polling: 700 });
+  await tocaLaCasa('.escena');
+  await q.waitForSelector('#d-sala[data-lista] .sa-ventana:not([data-foto]) > .valle-3d', { state: 'attached' });
+  await q.keyboard.press('Escape');
+  await q.waitForFunction(() => document.querySelector('.escena > .valle-3d') && !document.querySelector('dialog[open]'));
+  // Y desde el sendero de «Recorrer», con su botón.
+  await q.evaluate(() => document.getElementById('m-pueblo').click());
+  await q.waitForSelector('#d-recorrido[open] > canvas');
+  await q.evaluate(() => document.querySelector('[data-lugar=tu]').click());
+  await q.locator('.rv-cartel button', { hasText: 'Entrar a tu casa' }).evaluate((x) => x.click());
+  await q.waitForSelector('#d-sala[data-lista] .sa-ventana > .valle-3d', { state: 'attached' });
+  assert.equal(await q.evaluate(() => document.getElementById('d-recorrido').open), false);
+  await q.keyboard.press('Escape');
+  await q.waitForFunction(() => document.querySelector('.escena > .valle-3d') && !document.querySelector('dialog[open]'));
   await app.cerrar();
   // La entrada (447): sin sesión, con la foto a su hora y el osito que se tapa los ojos mientras se escribe la clave. Sin montaña ni cifras.
   const fuera = await b.newContext({ viewport: { width: 1360, height: 800 } }), l = await fuera.newPage(), quejas = [];

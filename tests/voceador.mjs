@@ -15,10 +15,10 @@ try {
   await p.evaluate(() => document.getElementById('m-pueblo').click());
   await p.waitForSelector('#d-recorrido[open] .valle-3d', { state: 'attached' });
   await p.waitForFunction(() => document.getElementById('d-recorrido').innerText.includes('El periódico del domingo'));
-  // Se toca la plaza de lado a lado hasta dar con él: quien está debajo dice su nombre.
+  // Se toca la plaza de lado a lado hasta dar con él: quien está debajo dice su nombre. (Más arriba está la cabaña, que se abre al tocarla.)
   const tocado = await (await p.waitForFunction(() => {
     const c = document.querySelector('.valle-3d'), r = c.getBoundingClientRect(), dice = document.querySelector('.v3-dice');
-    for (let y = 0.4; y < 0.95; y += 0.05) for (let x = 0.1; x < 0.95; x += 0.04) {
+    for (let y = 0.6; y < 0.95; y += 0.05) for (let x = 0.1; x < 0.95; x += 0.04) {
       c.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + r.width * x, clientY: r.top + r.height * y }));
       if (dice.textContent.includes('Diario')) return dice.textContent;
     }

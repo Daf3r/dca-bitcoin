@@ -9,13 +9,14 @@ Con las paradas en [la orilla](519-la-ida-y-la-vuelta.md), la ventana de metas y
 | Porcentaje y desde dónde | La brasa del camino y el aro bajo el saldo |
 | Cuánto falta en sats | La cara del letrero |
 | BTC, dólares y plazo | El reverso del letrero |
-| Carta para esta meta | El buzón; solo quien administra |
+| Carta para esta meta | El buzón, y «Tus metas» para las etapas. Cada quien escribe la suya ([573](573-la-capsula-del-tiempo.md)) |
 | Lugares ya visitados | En la orilla (se ve ese día) y en Historia, «Llegadas» |
 | Ritmo y cómo se calcula | La próxima parada, en Resumen |
 | Simular aportes | Gráficos, con su puerta |
 | Llegadas, postal y película | Historia: el pliegue «Llegadas» y cada etapa de la línea del tiempo |
 | Cumbres, banderas y lugares | «Tus metas» |
 | Etapas lejanas | «Tus metas», debajo de las cumbres |
+| Tu casa por dentro ([575](575-tu-casa-por-dentro.md)) | La puerta de la cabaña y «Tus metas», junto a las etapas |
 | Equipo y guardarropa | Se abre tocando a «Tú» en la orilla |
 
 **«Tus metas»** se abre desde el Resumen o tocando la bandera de la cima en la orilla (con esa cumbre ya elegida). «Ver cuánto falta», en una cumbre propia, la elige en las etapas de abajo. «Simular aportes» lleva a Gráficos con esa meta puesta.

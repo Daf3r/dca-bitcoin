@@ -1,7 +1,7 @@
 // «Tus metas»: las cumbres que se escriben (cumbres.js) y, debajo, las etapas de la montaña, para mirar lejos. Solo consulta el libro. (522) Lo demás que
 // vivía aquí está donde pasa: las paradas, en la orilla (orilla-viva.js); simular aportes, en Gráficos (aportes.js); las llegadas, en Historia (llegada.js).
 import { explicarRitmo, plazoHablado, TOPE_SATS } from './rumbo.js';
-import { $, R, S, esAdmin, rutaCercana, traer } from './estado.js';
+import { $, R, S, rutaCercana, traer } from './estado.js';
 import { avanceEnTexto, distanciaMeta, entero, etapasFuturas, haceCuanto, rangoEtapa, textoMeta, usd } from './lib.js';
 import { alumbrarSendero, panoramaRuta } from './arte-ruta.js';
 import { avisar } from './avisar.js';
@@ -67,7 +67,7 @@ export function actualizarRuta() {
   const { titulo, detalle } = explicarRitmo(ruta), llegada = titulo || plazoHablado(d.falta, ruta.ritmo);
   // Es una región que se lee al cambiar: solo se toca si dice otra cosa.
   for (const [id, texto] of [['ru-llegada', llegada], ['ru-razon', titulo ? detalle : 'Al ritmo actual del libro.']]) if ($(id).textContent !== texto) $(id).textContent = texto;
-  $('ru-carta').hidden = !esAdmin() || propia;
+  $('ru-carta').hidden = propia;
   dibujar(m, R.sats / m);
 }
 /** Elige una meta y la deja a la vista: en el teléfono queda debajo de las cumbres. */
@@ -132,7 +132,7 @@ for (const [id, paso] of /** @type {[string, number][]} */ ([['ru-prev', -1], ['
   });
 }
 $('ru-carta').addEventListener('click', () => {
-  if (esAdmin() && Number(destino.value) > R.sats) escribirCarta(Number(destino.value));
+  if (Number(destino.value) > R.sats) escribirCarta(Number(destino.value));
 });
 
 // (522) «Simular aportes» está detrás de su puerta en Gráficos. Su módulo se pide al abrirla.

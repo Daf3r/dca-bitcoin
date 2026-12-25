@@ -67,6 +67,7 @@
 <link rel="modulepreload" href="/arte-pueblo.js">
 <link rel="modulepreload" href="/arte-osos.js">
 <link rel="modulepreload" href="/arte-osos-poses.js">
+<link rel="modulepreload" href="/ositos-familia.js">
 <link rel="modulepreload" href="/ositos.js">
 <link rel="modulepreload" href="/arte-valle.js">
 <link rel="modulepreload" href="/arte.js">
@@ -688,7 +689,7 @@
        (502) Aquí, a la vista, solo la que aún no se ha leído; las demás, bajo el Diario, con su botón «Cartas» (capsulas.js: colocarCartas). -->
   <section class="capsulas" id="capsulas" data-p="resumen" aria-labelledby="t-capsulas" hidden>
     <div class="sec-cab"><h2 id="t-capsulas">Cartas para el futuro</h2><button type="button" class="enlace" id="cap-nueva" aria-label="Escribir una carta" hidden>Escribir<span> una carta</span></button></div>
-    <p class="cap-pista" id="cap-pista" hidden><span>Escribe una carta que se abra sola en una fecha o al llegar a una etapa. Toda la familia podrá leerla cuando llegue el momento.</span></p>
+    <p class="cap-pista" id="cap-pista" hidden><span>Escribe una carta y ciérrala con lacre. Queda en el cofre, bajo la ceiba, y nadie la lee hasta su fecha o su etapa. Ese día el pueblo la desentierra.</span></p>
     <ul class="cap-lista" id="cap-lista"></ul>
   </section>
 
@@ -1782,6 +1783,7 @@
         <button type="button" data-cuenta="invitar" id="dc-invitar-btn" data-busca="visita enlace familia" hidden>Compartir el valle</button>
         <button type="button" data-cuenta="montana" id="dc-montana" hidden>Nombre de la montaña: sin nombre</button>
         <button type="button" data-cuenta="cumple" id="dc-cumple" data-busca="fecha pastel">Mi cumpleaños</button>
+        <button type="button" data-cuenta="osito" id="dc-osito" aria-haspopup="dialog" data-busca="vecino ropa casa pueblo personaje">Mi osito: sin escoger</button>
       </div>
       <div class="dc-sec" id="dc-sec-admin" data-de="seguridad">
         <h3 class="dc-grupo" id="dc-g-admin" tabindex="-1">Seguridad y datos</h3>
@@ -2374,6 +2376,7 @@
       <h3 id="pu-titulo"></h3>
       <p id="pu-texto"></p>
       <button id="pu-escuchar" class="enlace" type="button" aria-pressed="false" hidden>Escuchar</button>
+      <button id="pu-cuento" class="enlace" type="button" aria-haspopup="dialog" hidden>Leer un cuento</button>
       <button id="pu-fiestas" class="enlace" type="button" aria-haspopup="dialog">Almanaque del valle</button>
       <button id="pu-retrato" class="enlace" type="button" aria-haspopup="dialog">Estampas del valle</button>
     </div>
@@ -2525,6 +2528,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
             Escribir una carta
           </button>
+          <button id="ru-casa" type="button" class="secundario" aria-haspopup="dialog" data-libro="La casa del libro">Tu casa</button>
         </div>
       </div>
     </section>

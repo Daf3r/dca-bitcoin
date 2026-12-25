@@ -34,11 +34,21 @@ Si se llega a esa hora, primero saludan y siete segundos después se arma el cam
 - **Sin 3D no hay caminata** (dibujo, «esenciales» o «ninguno»): «Tú» sube por la montaña dibujada como siempre, cambia el letrero del prado y sale la tarjeta de la parada.
 - `valle3d/fuente/acampada.js`, que buscaba dónde caber en la ladera, se quitó con la caminata de la montaña.
 
+## Cómo se mueven
+Con la regla que llegó con el [546](546-moverse-parejo.md): nadie encima de nadie y todo parejo.
+- **Los tres llegan y se van en fila**, por el borde del cuadro, en un orden que no los hace cruzarse (`SALUDAN`, `FILA`). Al sentarse, quien va a la derecha pasa entre «Tú» y el fuego (`SE_SIENTAN`, `CARRIL`).
+- **A las diez, «Tú» rodea el fuego y entra a la carpa** caminando; al amanecer sale por el mismo camino (`A_LA_CARPA`). El letrero se queda a un lado mientras tanto.
+- **Todos arrancan y paran poco a poco** (`util.js: arranca`), y el escalón de un puente se sube como una rampa corta (`rampa`).
+- **El brazo que se iba subiendo** era un fallo del motor (`gestos.js`): al caminar rápido con pocos cuadros por segundo, tomaba el vaivén del brazo por un gesto brusco, y la mano acababa en la
+  cabeza. Ahora el vaivén se aparta antes de mirar si algo salta. Vale para todo el valle.
+- Se mide con `node valle3d/movimiento.mjs orilla` (los ocho lugares, con y sin Navidad: llegar, saludar, acampar, dormir y despertar) u `orilla=vado`. Con `QUIEN='chiquitin|patita der.' … --mira 55`
+  se ve dónde va una mano en ese momento.
+
 ## Lo que muerde
 - **El valle pregunta cada minuto si se acampa, no cada vez que cambian los datos.** Las fechas de llegada se vuelven a leer al guardar (`paisaje-3d.js: miraLlegadas`); si no, la noche de una
   compra recién anotada no se armaba.
 - **Cada pieza y cada sombra es una llamada.** Con la acampada, el vado en Navidad pasaba de 320 en una pantalla ancha. Los tres, el compañero y el fogón ya no echan sombra (tienen la redonda
-  del suelo) y quedó en 319. Un lugar nuevo se mide también de noche y con todos: `subida_3d` y `valle_3d` lo comprueban.
+  del suelo). Lo demás que se ahorra está en el [517](517-la-franja-en-el-valle.md). Un lugar nuevo se mide también de noche y con todos: `subida_3d` y `valle_3d` lo comprueban.
 - **El letrero alcanzado va a la derecha de «Tú»**, no en su lugar del camino: ahí tapaba la carpa.
 
 ## Pruebas

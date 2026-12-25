@@ -229,7 +229,7 @@ Lo decide `lib.js: animoDelValle` con los cierres diarios (`data-animo`). **Nunc
 |---|---|---|---|
 | `fresco` | la semana baja un poco | Se juntan a tomar algo caliente; la abuela reparte | una manta compartida |
 | `abrigo` | la semana baja más | Brasero en medio de la plaza: extienden las patitas, la maestra lee, se arriman | castañas, un cuento distinto cada noche |
-| `aire` | la semana sube un poco | Los oseznos vuelan dos piscuchas, con su hilo y su carrete | una tercera, que se enrede en la ceiba |
+| `aire` | la semana sube un poco | Los oseznos vuelan dos piscuchas, con su hilo y su carrete | la que se enreda en la ceiba ya sale en el `concurso` (582) |
 | `plaza` | la semana sube más | Música, dos parejas bailando y las piscuchas arriba | más parejas; el pescador se anima |
 
 ## La fiesta de una meta · `meta`
@@ -244,15 +244,15 @@ Van después del ánimo del precio (`DIARIO` en `guiones.js`). Los domingos por 
 |---|---|---|---|
 | `amanece` | 4:30 a 7:00 | La panadera sale con la canasta; pan francés y café; el osezno bosteza | que reparta de puerta en puerta |
 | `clases` | lunes a viernes, 7:00 a 11:30 | La maestra señala la pizarra (el cerro, el sol y 1 + 1 = dos manzanas); los oseznos levantan la patita por turnos | otra lección cada día |
-| `mercado` | sábados, 7:00 a 11:30 | Cuatro canastos en su manta: tomates, guineos, elotes y naranjas, con su balanza; los oseznos escogen | que cambie con la temporada |
+| `mercado` | sábados, 7:00 a 11:30 | Tres tratos seguidos con la abuela: la maestra compra tomates y el cartero, naranjas (preguntan, ella lo piensa, dice que no, le ofrecen, se dan la mano y sale la canasta); la osezna solo trae una moneda y se lleva sus guineos ([544](campamentos/544-regateo-en-el-mercado.md)) | que cambie con la temporada |
 | `sombra` | 11:30 a 12:30 | La abuela se pasa a la sombra de la ceiba y se echa aire con su soplador de palma, once segundos sí y cuatro no. Los demás, en lo suyo; el perro y el gato también | que alguien le lleve agua de tamarindo |
 | `siesta` | 12:30 a 14:00 | El osezno duerme en la hamaca y la abuela lo mece; el cartero cabecea de pie | que la osezna le ponga una mantita |
 | `trompo` | 14:00 a 18:00 (si no llueve) | Dos trompos que bailan y cabecean; los oseznos tiran de la pita | capirucho y chibolas otros días |
 | `pupusas` | 18:00 a 20:00 | La panadera palmea la masa; el comal humea y todos esperan con su vaso | que coman |
 | `fresca` | 20:00 a 22:00 | Chocolate, plática y música; los oseznos persiguen luciérnagas y no alcanzan ninguna | sillas en las puertas |
-| `cuentos` | luna llena, 20:00 a 21:00 | La maestra lee entre velitas y los oseznos escuchan | sombras de manos en la pared |
+| `cuentos` | los martes de 20:00 a 21:30 y las noches de luna llena desde las 20:00 | La maestra lee entre velitas, las luciérnagas dibujan al personaje del cuento de esa noche y el Cipitío se asoma dos veces detrás de la ceiba ([584](campamentos/584-noches-de-cuento.md)) | sombras de manos en la pared |
 | `luna` | la noche más llena del mes, 22:00 a 23:30 | El músico no se va a dormir: toca despacio y la abuela, la maestra y el cartero se quedan a oírlo mirando la luna. El lago está de plata ([531](campamentos/531-luna-llena.md)) | que alguien baile solo; un tecolote que conteste |
-| `apagon` | una o dos noches al año, 20:30 a 21:30 | Se va la luz: candelas en el suelo y en la mano, y la cara al cielo. La maestra señala la Vía Láctea y el farolero va de poste en poste; con cada uno que prende, los oseznos brincan ([533](campamentos/533-la-noche-que-se-va-la-luz.md)) | sombras de manos en la pared; el gato que se asusta |
+| `apagon` | una o dos noches al año, 20:30 a 21:30 | Se va la luz: candelas en el suelo y en la mano, y la cara al cielo. La maestra señala la Vía Láctea y el farolero va de poste en poste; con cada uno que prende, los oseznos brincan ([533](campamentos/533-la-noche-que-se-va-la-luz.md)). Si es martes, viene del cuento: siguen en la misma rueda y con las mismas velitas ([584](campamentos/584-noches-de-cuento.md)). | sombras de manos en la pared; el gato que se asusta |
 | `heroe` | esa misma noche, 21:30 a 22:00 | Volvió la luz: el farolero, en medio, saluda y hace su reverencia, y los demás le aplauden | que lo suban en hombros |
 | `gloria` | el Sábado de Gloria, 7:00 a 16:00, y el Domingo de Pascua, 10:00 a 16:00 | El pueblo se va a la laguna: el osezno se tira del muelle, de bomba y de cabeza; la osezna flota en un pato de hule y los patitos la siguen; el farolero, en su llanta; sandía bajo las sombrillas, la maestra lee y el músico toca. El pescador reclama por el ruido y la abuela cuida la plaza ([534](campamentos/534-verano-en-la-laguna.md)) | una guerra de agua; que el pescador acabe tirándose también |
 | `playa` | de lunes a miércoles Santo y del 1 al 4 de agosto, 8:00 a 17:00 (el domingo, desde las 10:00) | Medio pueblo se va en el tren a la playa, detrás del puente. El osezno les corre a las olas y sale huyendo cuando vuelven; la osezna le da palmaditas a un castillo que es la montaña; la panadera, con su coco bajo la sombrilla; la abuela, dormida en la hamaca; la maestra y el cartero, con la pelota; el globero saluda al tren desde el andén. En la plaza se quedan el músico y el pescador ([554](campamentos/554-un-dia-en-la-playa.md)) | que alguien entierre al cartero en la arena; una carrera de cangrejos |
@@ -275,9 +275,11 @@ Salen a la misma hora que en la escena dibujada (`cielo.js: turnoFiesta`).
 | `elotes` | agosto y 1 de octubre | Elote asado para todos | el puesto con su humo |
 | `baile` | 5 de agosto, noche | Tres parejas, música y papel picado | trajes de fiesta |
 | `patria` | 14 y 15 de septiembre | Banderitas azul y blanco | trajes típicos |
-| `antorcha` | 14 de septiembre, 16:00 | El cartero corre con la antorcha y los demás lo siguen | relevo |
+| `antorcha` | 14 de septiembre, 16:00 | La antorcha pasa de mano en mano: cuatro puestos y cinco que corren, así que en cada vuelta a cada quien le toca otro tramo | hecho (581) |
 | `farolitos` | 14 de septiembre, noche | Vuelta a la plaza en fila, cada quien con su farolito | farolitos con formas |
-| `desfile` | 15 de septiembre | Tambor, banderas y paso marcado | cachiporristas |
+| `desfile` | 15 de septiembre, 7:00 a 11:50 | La bandera, dos cachiporristas con su bastón, el redoblante, el bombo y una pareja de campo; la abuela y el músico miran | hecho (581) |
+| `visten`, `vistiendose` | 15 de septiembre, de 6:40 a 7:00 y de 11:54 a 12:10 | Se van a casa a cambiarse, primero tres y luego los demás; el músico afina | |
+| `guardan` | 15 de septiembre, 11:51 a 11:54 | Acabado el desfile se van los de adelante; la banda, la nahuizalca y el campesino esperan formados a que haya paso | |
 | `cuelga`, `pinata`, `dulces` | 1 de octubre | Se cuelga la piñata, le pegan por turnos y recogen dulces | vendar los ojos |
 | `difuntos` | 1 y 2 de noviembre | Flores y papel de colores, con calma | una foto en el tablón |
 | `velitas` | 2 de noviembre, noche | Velitas en el suelo; se quedan en silencio | que las encienda uno |
@@ -288,7 +290,7 @@ Salen a la misma hora que en la escena dibujada (`cielo.js: turnoFiesta`).
 | Momento | Quién y qué hace | Se puede mejorar |
 |---|---|---|
 | `paletero` | El carrito con su sombrilla; todos con su paleta | que se le derrita a uno |
-| `cine` | La sábana entre dos varas; una película de sombras y todos de espaldas | palomitas |
+| `cine` | En la sábana, la película del libro: «Tú» sube y el sendero se enciende; sin libro, las sombras. El osezno gira la manivela del proyector, dos comen palomitas y los demás aplauden al final (`cine.js`) | que alguien llegue tarde y se siente adelante |
 | `telescopio` | Luna nueva: la maestra mira por el telescopio y los demás esperan su turno | que se turnen |
 | `globos` | Un globo para cada osezno | uno que se escapa |
 | `fotografo` | Todos posan y él mira por la cámara de cajón | que la foto quede en el tablón |
@@ -308,11 +310,14 @@ La escena dibujada no las cuenta. Una fiesta, una visita o la lluvia de ese día
 | `amistad` | 14 de febrero, 8:00 a 20:00 | Banderines de corazones, tarjetas y abrazos | tarjetas al tablón |
 | `lectura` | 23 de abril, 8:00 a 13:00 | Cada quien con su libro, a la sombra de la ceiba | intercambiar libros |
 | `cruz` | 3 de mayo, 7:00 a 18:00 | La cruz de mayo con papel de China y fruta | frutas que se llevan |
-| `cumple` | el cumpleaños de cada quien, 15:00 a 21:00 | Mesa con pastel de dos pisos, banderines y regalos: cantan, la osezna sopla las velas y todos aplauden (18 s la vuelta) | el nombre en el pastel |
+| `cumple` | el cumpleaños de cada quien, 15:00 a 21:00 | Mesa con pastel de dos pisos, banderines y regalos: cantan, sopla las velas el osito de quien cumple ([574](campamentos/574-el-osito-de-cada-quien.md)) o, si no escogió, la osezna, y todos aplauden (18 s la vuelta) | el nombre en el pastel |
 | `pizza` | 22 de mayo, 11:00 a 20:00 | Las dos pizzas de 2010, en mantel de cuadros | diez mil granos de maíz |
 | `arbol` | 21 de junio, 7:00 a 13:00 | Siembran un arbolito y la osezna lo riega | que quede sembrado y crezca |
 | `maestro` | 22 de junio, 7:00 a 13:00 | Flores y manzana para la maestra | dibujos |
-| `moneda` | 7 de septiembre, 9:00 a 20:00 | La moneda grande en su pedestal (2021) | la estatua que gira |
+| `moneda` | 7 de septiembre, 9:00 a 17:45 | La moneda grande en su pedestal (2021) | la estatua que gira |
+| `ahuachapan` | 7 de septiembre, 17:45 a 22:00 | Los farolitos de Ahuachapán: ningún poste prendido y 125 faroles de papel. Tres pasean con el suyo en una vara, el osezno levanta una casita y la deja, y el cartero endereza la estrella del arco ([580](campamentos/580-la-noche-de-los-farolitos.md)) | que se vean los faroles también en la barra |
+| `concurso` | los dos últimos domingos de octubre y el segundo y el cuarto sábado de noviembre, 14:30 a 17:00 | Diez piscuchas en el aire: ocho desde la plaza y dos desde los patios. La del osezno se enreda en la ceiba y la suelta a tirones; al final sube la del ganador del año, da dos vueltas y la abuela alza la cinta con sus colores ([582](campamentos/582-el-concurso-de-piscuchas.md)) | una con otra forma, de estrella o de barrilete |
+| `palmas` | el primer domingo de mayo, 15:00 a 17:45 | Flores y Palmas, como en Panchimalco: ocho en fila, cada uno con su palma ensartada de flores, van de la iglesia al arco del pie del sendero, las alzan y vuelven por delante. La abuela va al frente, con su traje ([583](campamentos/583-flores-y-palmas.md)) | los historiantes, con sus espadas de madera y su capa |
 | `cartas` | 9 de octubre, 8:00 a 13:00 | El correo: hoy hay carta para todos | que el cartero reciba una |
 | `calabiuza` | 1 de noviembre, 17:45 a 21:00 | Ayotes con luz y ayote en miel junto al fuego. Sin sangre ni sustos | la carreta de papel |
 | `musicos` | 22 de noviembre, 16:00 a 20:00 | Guitarra, tambor y dos parejas | más instrumentos |
@@ -320,6 +325,23 @@ La escena dibujada no las cuenta. Una fiesta, una visita o la lluvia de ese día
 | `voceador` | Los domingos de 10:00 a 11:30, al salir de misa | El osezno levanta el periódico, lo anuncia y toma otro del cajón; la abuela, la maestra y el cartero leen el suyo; la osezna pide uno. Tocar al osezno abre el Diario ([480](campamentos/480-el-voceador.md)) | que siga habiendo un hueco entre misa y el almuerzo (`fechas-3d.js: voceador`) |
 | `chubasco` | De 13:30 a 14:00, las tardes que va a llover | La abuela y la maestra doblan una sábana y el viento se la vuelve a abrir; al cartero se le vuela una carta; la panadera y la osezna avisan ([482](campamentos/482-la-tormenta-se-ve-venir.md)) | que el perro se meta bajo la banca; que alguien recoja la ropa del tendedero |
 | `fogata` | Los viernes de 20:00 a 22:00 | En el prado: la abuela cuenta un cuento con susto, todos lo contestan, los oseznos asan bombones y al del osezno se le prende la punta ([471](campamentos/471-la-fogata-del-viernes.md)) | que se sienten en los troncos; un cuento distinto cada viernes |
+| `obra` | Febrero de 2027, de lunes a sábado, 14:00 a 17:45 | La biblioteca: una cadena pasa piedras, ladrillos, tejas o libros hasta el cartero, que los coloca; la última semana pintan. La maestra lleva el plano ([540](campamentos/540-la-obra-de-un-mes.md)) | que descansen a media tarde |
+| `inaugura` | 28 de febrero de 2027, 10:00 a 12:30 | La abuela corta el listón de la biblioteca y todos aplauden ([540](campamentos/540-la-obra-de-un-mes.md)) | que entren a ver los libros |
+| `cosecha` | Una tarde al mes, 16:00 a 17:00 (la primera libre desde el 8; en abril, ninguna) | En el huerto de la abuela: ella corta lo del mes y lo echa al canasto, la osezna enseña el suyo y el osezno riega ([541](campamentos/541-el-huerto-de-la-abuela.md)) | un fruto raro de vez en cuando |
+| `siembra` | Una tarde de mayo, 16:00 a 17:45 (la primera libre desde el 3) | La abuela abre el hoyo con el chuzo, la osezna echa la semilla y el osezno riega ([541](campamentos/541-el-huerto-de-la-abuela.md)) | que se vea caer la semilla |
+| `reparte` | El día de la cosecha, 17:00 a 17:45 | La abuela pasa con el canasto por la panadera, el cartero, la maestra y el globero, y a cada uno le da lo suyo de patita a patita ([541](campamentos/541-el-huerto-de-la-abuela.md)) | que alguien le devuelva el favor |
+| `carpa` | 8 y 14 de enero, 14:00 a 17:45 | En el prado, levantan la carpa o la recogen: el cartero y el globero tiran de las cuerdas, la panadera clava las estacas, el músico lleva el compás y los oseznos animan ([542](campamentos/542-llega-el-circo.md)) | que lleguen los baúles |
+| `ensayo` | 9 al 13 de enero, 15:00 a 17:45 | El globero hace malabares y a veces se le va una bola; el osezno camina sobre la pelota hasta que se cae; la osezna baila el aro; la abuela mira ([542](campamentos/542-llega-el-circo.md)) | que la abuela lo intente |
+| `funcion` | 10 al 13 de enero, 17:45 a 20:00 | Con las luces encendidas, cada quien hace su número por turnos, el pueblo aplaude y al final saludan entre papelillos ([542](campamentos/542-llega-el-circo.md)) | un presentador |
+| `anden` | Cuatro veces al año: jueves, 10:00 a 10:15, y domingo, 16:00 a 16:15 | El tren se para en el andén de piedra: el jueves bajan la maestra de visita y el sombrerero, esperan con sus maletas, despiden al tren y bajan la grada; el domingo suben y se van ([543](campamentos/543-el-tren-trae-visitas.md)) | que alguien vaya a encontrarlos |
+| `bienvenida` | Ese jueves, 10:15 a 11:30 | Las dos maestras se dan la mano y se presentan a los demás; el osezno se prueba un sombrero enorme que se le va hasta la nariz y el sombrerero se ríe ([543](campamentos/543-el-tren-trae-visitas.md)) | que abran la maleta |
+| `sombreros` | Ese sábado, 14:00 a 16:00 | El puesto del sombrerero: le tira tres al osezno, el enorme, el chiquito y el suyo; él los ataja con la cabeza y los devuelve ([543](campamentos/543-el-tren-trae-visitas.md)) | que la osezna también se pruebe uno |
+| `despedida` | Ese domingo, 15:30 a 16:00 | Se dan la mano otra vez, con las maletas hechas; el osezno saluda con su sombrero puesto ([543](campamentos/543-el-tren-trae-visitas.md)) | un regalo del pueblo para el camino |
+| `barquitos` | Los días que escampa por la tarde, 18:05 a 18:30 | En la quebrada: la osezna suelta barquitos de papel, bajan con la corriente hasta la laguna, el pescador los empuja de vuelta con su red y el osezno los recoge en la orilla y se los lleva corriendo ([545](campamentos/545-barquitos-de-papel.md)) | que un pato se quede con uno |
+| `mide` | El 15 de enero (o el lunes que sigue), 8:00 a 12:00 | En la puerta de la escuela: la maestra pone la regla sobre la cabeza de la osezna y después del osezno; el medido brinca, se aparta y mira su rayita. La abuela aplaude (34 s la vuelta) ([570](campamentos/570-los-oseznos-crecen.md)) | que se vea el lápiz haciendo la raya |
+| `pinta` | El último día de clases de cada mes (en diciembre, antes del 23), 9:30 a 12:00 | En la pared de la escuela: los oseznos pintan el cuadro del mes, que avanza con la hora, cada uno con su bote, y la maestra aplaude. De enero a junio, subidos en una banca ([571](campamentos/571-el-mural-de-la-escuela.md)) | una mancha de pintura en la nariz |
+| `pizarra` | Los domingos de 16:30 a 17:45, si no hay fiesta | La maestra señala con el puntero los tres renglones de la semana; la osezna pide la palabra y al final todos aplauden (18 s la vuelta). Con el libro, el primer renglón es suyo; sin él, los tres son del pueblo ([572](campamentos/572-la-pizarra-del-domingo.md)) | que un osezno pase a borrar |
+| `capsula` | El día que se abre una carta, de 17:00 a 21:00 (de 18:00 si hay cumpleaños) | El cartero cava de cara al hoyo y el cofre va saliendo; a la media hora está fuera, abierto y con luz, y él descansa a su lado: la maestra lee la carta, la abuela alumbra con el farol y todos aplauden (26 s la vuelta). Solo con el libro: el Modo ambiental y las visitas no saben de cartas ([573](campamentos/573-la-capsula-del-tiempo.md)) | que quien la escribió la saque con su propia patita |
 | `aniversario` | 23 de diciembre, 7:00 a 18:30 y 20:00 a 22:00 (en medio, la posada) | Una pareja vestida de fiesta (`dama` y `galan`) baila un vals frente al corazón de rosas; cada 24 s se detiene y se abraza de cara a la plaza, y todos aplauden. Guitarra, pétalos y banderines | un ramo que se entrega; otras fechas de la familia |
 
 ## Las fotos de las tarjetas

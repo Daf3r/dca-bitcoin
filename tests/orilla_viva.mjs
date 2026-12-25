@@ -28,9 +28,8 @@ async function conTeclado(p, quieta, admin = true) {
   assert.equal(await p.locator('.or-letrero').getAttribute('aria-pressed'), 'true');
   assert.match(await dice(p), /^Aproximadamente \$[\d,.]+\. [\d.]+ BTC\. /, 'el reverso: dólares, bitcoin y tiempo');
   // En 3D, el buzón se puede tocar cuando la cámara ya se acercó.
-  if (admin) await p.locator('.or-buzon').waitFor({ timeout: 60000 });
-  else assert.equal(await p.locator('.or-buzon').isVisible(), false, 'el buzón es solo de quien escribe el libro');
-  if (admin) assert.match(await p.locator('.or-buzon').getAttribute('aria-label'), /^Escribir una carta para cuando llegues a /);
+  await p.locator('.or-buzon').waitFor({ timeout: 60000 });
+  assert.match(await p.locator('.or-buzon').getAttribute('aria-label'), admin ? /^Escribir una carta para cuando llegues a / : /^Escribir una carta para cuando el libro llegue a /, 'cada quien escribe la suya (573)');
   await p.keyboard.press('Enter');
   assert.equal(await letrero(p), frente, 'otra vez de frente');
   // Hasta el final por la derecha y hasta el principio por la izquierda: cada lugar se dice, y en el extremo no hay más.
@@ -147,8 +146,8 @@ async function laCompra() {
     await p.waitForFunction(() => document.querySelector('#aviso').hidden, null, { timeout: 30000 });
     // Si mientras sale el recibo se empieza a anotar otra, la orilla no se abre encima de la hoja.
     await anota(1300, false);
-    await p.waitForFunction(() => document.querySelector('#hoja').hidden, null, { polling: 30 });
-    await p.click('#anotar');
+    // En cuanto se cierra la hoja, sin esperar a que el botón se quede quieto: el recibo dura poco más de un segundo.
+    await p.waitForFunction(() => { const libre = document.querySelector('#hoja').hidden; if (libre) document.querySelector('#anotar').click(); return libre; }, null, { polling: 30 });
     await p.waitForTimeout(6000);
     assert.equal(await p.locator('#d-orilla').evaluate((d) => d.open), false, 'la orilla no tapa la hoja');
     assert.equal(await p.locator('#hoja').isVisible(), true);

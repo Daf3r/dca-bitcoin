@@ -1,0 +1,10 @@
+[
+{"nombre": "casa-panaderia", "an": 880, "al": 550, "dia": {"hoy": "2027-02-03", "hora": 16, "turno": "cumple", "sopla": "panadera"}, "foto": {"t": 3, "p": [-34.61, 3.1, 100.03], "o": [-32.9, 2.15, 91.6], "fov": 42, "horas": ["dia"]}},
+{"nombre": "casa-plaza", "an": 880, "al": 550, "dia": {"hoy": "2027-02-03", "hora": 10.2, "turno": "sombra"}, "foto": {"t": 3, "p": [-23.54, 3.1, 100.63], "o": [-25.8, 2.15, 91.4], "fov": 34, "horas": ["dia"]}},
+{"nombre": "casa-libreria", "an": 880, "al": 550, "dia": {"hoy": "2027-02-03", "hora": 10.2, "turno": "sombra"}, "foto": {"t": 3, "p": [-24.28, 3.1, 98.23], "o": [-19.2, 2.15, 90.8], "fov": 34, "horas": ["dia"]}},
+{"nombre": "casa-amarilla", "an": 880, "al": 550, "dia": {"hoy": "2027-02-03", "hora": 10.2, "turno": "sombra"}, "foto": {"t": 3, "p": [-49.77, 4.08, 75.23], "o": [-52.6, 3.13, 64.6], "fov": 34, "horas": ["dia"]}},
+{"nombre": "casa-blanca", "an": 880, "al": 550, "dia": {"hoy": "2027-02-03", "hora": 10.2, "turno": "sombra"}, "foto": {"t": 3, "p": [-47.52, 4.4, 77.26], "o": [-44.8, 3.45, 66.6], "fov": 34, "horas": ["dia"]}},
+{"nombre": "casa-menta", "an": 880, "al": 550, "dia": {"hoy": "2027-02-03", "hora": 10.2, "turno": "sombra"}, "foto": {"t": 3, "p": [-34.61, 4.37, 74.96], "o": [-36.9, 3.42, 64.2], "fov": 34, "horas": ["dia"]}},
+{"nombre": "casa-celeste", "an": 880, "al": 550, "dia": {"hoy": "2027-02-03", "hora": 10.2, "turno": "sombra"}, "foto": {"t": 3, "p": [-27.87, 4.16, 77.09], "o": [-29.4, 3.21, 66.2], "fov": 34, "horas": ["dia"]}},
+{"nombre": "casa-rosada", "an": 880, "al": 550, "dia": {"hoy": "2027-02-03", "hora": 10.2, "turno": "sombra"}, "foto": {"t": 3, "p": [-22.82, 3.71, 79.6], "o": [-22.6, 2.76, 68.6], "fov": 34, "horas": ["dia"]}}
+]

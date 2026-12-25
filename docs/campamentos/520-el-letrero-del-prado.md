@@ -9,7 +9,7 @@ La carpa deja la montaña. En su lugar hay un poste de madera en el prado, con d
 - **Dónde va**: a la derecha, encima de la barra. En vertical, junto al claro del animal que visita, para no taparlo. El nombre usa hasta dos renglones.
 - **De noche se enciende su farolito**, y se apaga con la luz del día.
 - **Con el paisaje dibujado** es la foto de la misma pieza (`pz-poste`). En un teléfono no cabe el nombre: queda el poste, y el lector de pantalla lo dice completo.
-- El botón dice «Próxima parada: Molino del río, 3,940,000 sats. Faltan 48,377 sats. Ir a la orilla».
+- El botón se oye así: «Molino del río, faltan 48,377 sats para llegar a 3,940,000. Próxima parada: ir a la orilla». Empieza por lo mismo que se lee.
 
 ## Lo que se quitó
 - La carpa de la parada en la montaña, su luz y su botón, en los dos motores (`ponerPoste`, `ponParada`, `cajaParada`).

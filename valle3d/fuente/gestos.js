@@ -85,6 +85,11 @@ export const TOMA = {
   clavija: { en: [41, 50, 24], dedos: [0.5, 0.05, 0.75], palma: [0.1, -1, 0], polo: [44, 28, -2] },
   sopla: { en: [31, 38, 25], dedos: [-0.1, 0.25, 0.95], palma: [-1, 0.05, 0.1], polo: [42, 24, -2] },
   soplaB: { en: [26, 39.5, 30], dedos: [-0.55, 0.3, 0.8], palma: [-0.85, -0.05, -0.5], polo: [42, 24, 0] },
+  // Lo que cuelga del brazo (forasteros.js): la maleta y las cajas de sombreros; y el apretón de manos.
+  maleta: { en: [35, 21.5, 7], dedos: [0.06, -1, 0.12], palma: [-1, 0, 0.1], polo: [42, 28, -6] },
+  aprieta: { en: [1, 39, 40], dedos: [-0.3, 0.12, 0.95], palma: [-0.95, 0, -0.3], polo: [32, 22, 12] },
+  aprietaB: { en: [1, 32.5, 40], dedos: [-0.3, 0, 0.95], palma: [-0.95, 0, -0.3], polo: [32, 18, 12] },
+  asombra: { en: [31, 76, 13], dedos: [-0.35, 0.85, 0.3], palma: [-0.8, -0.2, -0.3], polo: [48, 48, 2] },
   reposa: { en: [19, 33, 28], dedos: [-0.4, 0.05, 0.9], palma: [-1, 0.2, -0.3], polo: [36, 24, 4] },
   abre: { en: [41, 44, 15], dedos: [0.75, 0.3, 0.5], palma: [-0.35, 0.65, 0.65], polo: [38, 26, -4] },
 };
@@ -101,7 +106,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       l, h, c, f, fija: a.fija, hombro: b[3 + i], codo: b[9 + i], mano: b[11 + i], L1: c.distanceTo(h), L2: f.distanceTo(c),
       u: c.clone().sub(h).normalize(), v: f.clone().sub(c).normalize(), meta: new T.Vector3(), pone: new T.Quaternion(), polo: new T.Vector3(),
       hola: gira([0.12 * l, 1, 0.05], [-0.12 * l, 0.06, 1]), arriba: gira([0.1 * l, 1, 0.1], [-0.5 * l, 0, 0.85]), dentro: gira([-0.25 * l, 0.55, 0.8], [-1, 0, 0].map((v) => v * l)),
-      baja: gira([-0.8 * l, 0.25, 0.25], [0, -1, -0.2]), pie: gira([-0.2 * l, 0.1, 1], [-0.6 * l, -0.7, 0]), punta: gira([0.75 * l, 0.5, 0.42], [-0.3 * l, -0.8, 0.3]), pagina: gira([-0.75, 0.45, 0.5].map((v, k) => (k ? v : v * l)), [0, -0.6, -0.8]),
+      baja: gira([-0.8 * l, 0.25, 0.25], [0, -1, -0.2]), pie: gira([-0.2 * l, 0.1, 1], [-0.6 * l, -0.7, 0]), punta: gira([0.75 * l, 0.5, 0.42], [-0.3 * l, -0.8, 0.3]), ofrece: gira([0.45 * l, 0.25, 0.85], [-0.2 * l, 0.95, -0.2]), pagina: gira([-0.75, 0.45, 0.5].map((v, k) => (k ? v : v * l)), [0, -0.6, -0.8]),
     };
   });
   const [zurdo, diestro] = brazos;
@@ -115,6 +120,69 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     }
     return c[i];
   };
+  /**
+   * Un gesto que cambia de golpe no se ve cortado: lo que falte para llegar se reparte en un momento. Lo que ya se mueve parejo pasa igual, sin
+   * retraso. Con el reloj parado o de un salto (una foto), manda el gesto tal cual. `trote`: cuánto avanzó el paso en este cuadro, en radianes. Corriendo, el
+   * brazo va y viene deprisa (`a.vaiven`): sin apartarlo, a 30 cuadros por segundo cada paso parecía un tirón y la patita se iba subiendo sola. (521)
+   */
+  function enlaza(a, t, dt, trote) {
+    const s = a.sigue ??= { va: new T.Vector3(), v: new T.Vector3(), meta: new T.Vector3(), polo: new T.Vector3(), pone: new T.Quaternion(), giro: new T.Quaternion(), p0: new T.Vector3(), v0: new T.Vector3(), vm: new T.Vector3(), vp: new T.Vector3(), vq: new T.Quaternion(), dm: new T.Vector3(), dp: new T.Vector3(), dq: new T.Quaternion(), ini: -99, dura: 1 };
+    if (dt > 0 && dt < 0.2) {
+      const suya = a.meta.clone().sub(a.vaiven), brusco = W.copy(suya).sub(s.va).addScaledVector(s.v, -dt).length() > 2.4 + 900 * dt * dt || P.copy(a.vaiven).sub(s.p0).addScaledVector(s.v0, -dt).length() > max(2.4 + 900 * dt * dt, 24 * trote * trote) || a.pone.angleTo(s.giro) > 0.3 + 5 * dt;
+      s.v.copy(suya).sub(s.va).divideScalar(dt);
+      s.v0.copy(a.vaiven).sub(s.p0).divideScalar(dt);
+      if (brusco) { // sigue por donde iba, con la velocidad que traía
+        s.v.set(0, 0, 0);
+        s.dm.copy(s.meta).addScaledVector(s.vm, dt).sub(a.meta);
+        s.dp.copy(s.polo).addScaledVector(s.vp, dt).sub(a.polo);
+        s.dq.copy(s.vq).multiply(s.pone).multiply(inv.copy(a.pone).invert());
+        s.ini = t;
+        s.dura = min(0.55, 0.24 + max(s.dm.length() / 210, s.dq.angleTo(UNO) * 0.09)); // una muñeca que da media vuelta necesita su tiempo
+      }
+    } else { s.ini = -99; s.v.set(0, 0, 0); s.v0.set(0, 0, 0); }
+    s.va.copy(a.meta).sub(a.vaiven);
+    s.p0.copy(a.vaiven);
+    s.giro.copy(a.pone);
+    const u = (t - s.ini) / s.dura;
+    if (u < 1) {
+      const k = 1 - suave(u), arco = sin(PI * k) * min(1, s.dm.length() / 34);
+      a.meta.addScaledVector(s.dm, k);
+      a.meta.x += a.l * 3.4 * arco;
+      a.meta.z += 3.4 * arco;
+      a.polo.addScaledVector(s.dp, k);
+      a.pone.premultiply(Q.copy(UNO).slerp(s.dq, k));
+    }
+    if (dt > 0 && dt < 0.2) {
+      s.vm.copy(a.meta).sub(s.meta).divideScalar(dt);
+      s.vp.copy(a.polo).sub(s.polo).divideScalar(dt);
+      s.vq.copy(a.pone).multiply(s.pone.invert());
+    } else { s.vm.set(0, 0, 0); s.vp.set(0, 0, 0); s.vq.identity(); }
+    s.meta.copy(a.meta);
+    s.polo.copy(a.polo);
+    s.pone.copy(a.pone);
+  }
+  /** Lo mismo para la cabeza, que va con tres ángulos. */
+  const cuello = { va: [0, 0, 0], v: [0, 0, 0], sale: [0, 0, 0], vs: [0, 0, 0], d: [0, 0, 0], ini: -99 };
+  function enlazaCuello(r, t, dt) {
+    const s = cuello, va = [r.x, r.y, r.z], sigue = dt > 0 && dt < 0.2;
+    if (sigue && va.some((x, i) => abs(x - s.va[i] - s.v[i] * dt) > 0.07 + 8 * dt * dt)) { s.d = s.sale.map((x, i) => x + s.vs[i] * dt - va[i]); s.ini = t; s.v = [0, 0, 0]; } else s.v = sigue ? va.map((x, i) => (x - s.va[i]) / dt) : [0, 0, 0];
+    if (!sigue) s.ini = -99;
+    s.va = va;
+    const k = 1 - suave((t - s.ini) / 0.42), sale = va.map((x, i) => x + s.d[i] * k);
+    s.vs = sigue ? sale.map((x, i) => (x - s.sale[i]) / dt) : [0, 0, 0];
+    s.sale = sale;
+    r.set(...sale);
+  }
+  /** Al pasar de un gesto a otro la patita rodea el cuerpo: si el camino corto lo atraviesa, sale por donde le quede más cerca. */
+  function rodea(m) {
+    const y = m.y - dy;
+    if (y < 11 || y > 50) return;
+    const x = m.x / 22, z = m.z / 20, e = Math.hypot(x, z, (y - 28) / 23), k = 1.02 - e;
+    if (k <= 0) return;
+    const l = Math.hypot(x, z + 0.35) || 1;
+    m.x += (22 * k * x) / l;
+    m.z += (20 * k * (z + 0.35)) / l;
+  }
   /** Lleva la patita a `meta`, dobla el codo hacia `polo` y la gira hasta `pone`. Si no alcanza, el brazo se estira un poco. */
   function llega(a) {
     D.copy(a.meta).sub(a.h);
@@ -137,6 +205,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
   function lleva(a, k, x, y, z, giroMano, { arco = 7, vaiven = 0, polo } = {}) {
     if (k <= 0.0005) return;
     a.meta.lerp(W.set(x, y + dy, z), k);
+    a.vaiven.multiplyScalar(1 - k);
     a.meta.x += a.l * arco * sin(PI * k) * 0.6;
     a.meta.z += arco * sin(PI * k) * 0.5;
     Q.copy(giroMano);
@@ -149,9 +218,9 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
 
   /** Lo suyo: el gesto del oficio de cada uno. `k` lo apaga mientras saluda o camina. Devuelve lo que hace la cabeza: [baja, gira, ladea]. */
   const OFICIO = {
-    guia(t, k) { // enseña el valle con la patita
+    guia(t, k) { // enseña el valle con la patita, delante del pecho: a los lados tiene las cabezas de los otros dos (546)
       const [g, u] = cada(t, 14, 9, 3.6, 0.8);
-      lleva(diestro, g * k, 37 + 3 * sin(u * 0.9), 55 + 3 * sin(u * 0.9 + 1), 20, diestro.punta, { polo: [34, 30, 0] });
+      lleva(diestro, g * k, 9.5 + 2.4 * sin(u * 0.9), 35 + 1.6 * sin(u * 0.9 + 1), 36, diestro.ofrece, { arco: 3, polo: [38, 22, 4] });
       return [0, g * k * 0.32, 0];
     },
     camisita(t, k) { // aplaude
@@ -235,7 +304,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     },
   }[quien] ?? (() => [0, 0, 0]);
   const ORO = new T.Quaternion();
-  let afina = 0;
+  let afina = 0, tAntes = -99, salto0 = 0, zanco0 = 0, trote0 = 0;
 
   /**
    * `anda` (0 a 1) y `zanco` (vueltas de paso) para caminar; `saluda` y `brinca` de 0 a 1; `brazo`: cuál saluda (-1, 1 o 0 para los
@@ -245,9 +314,17 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
    */
   const anima = (t, { anda = 0, zanco = 0, saluda = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0 } = {}) => {
     afina = af;
+    const dt = t - tAntes;
+    tAntes = t;
+    // Un brinco que se empieza se acaba, y a medias no se empieza.
+    if (dt > 0 && dt < 0.2) brinca = brinca < 0.02 && salto0 > 0.03 && salto0 < 0.97 ? min(1, salto0 + dt / 0.55) : brinca > 0.12 + 2 * dt && salto0 <= 0.01 ? 0 : brinca;
+    salto0 = brinca;
+    const va = Math.sqrt(anda) * min(1.6, abs(zanco - zanco0) * PI * 2), trote = min(max(va, trote0), trote0 * 1.2 + 0.03);
+    zanco0 = zanco;
+    trote0 = va;
     const f = t + fase * 7.3, res = sin(f * 1.9), w = zanco * PI * 2, s = sin(w) * anda, co = cos(w) * anda, quieto = 1 - anda;
-    // El brinco: se agacha, salta y cae blando.
-    const orilla = min(brinca, 1 - brinca), encoge = orilla > 0 && orilla < 0.2 ? sin((PI * orilla) / 0.2) : 0, sal = sin(PI * tope((brinca - 0.1) / 0.8)), pesa = sin(f * 0.43) * quieto;
+    // El brinco: sube, cae y dobla las rodillas con la misma velocidad que traía; de ahí mismo sale el siguiente, sin enderezarse de golpe en medio.
+    const encoge = brinca > 0.76 ? 0.5 * sin((PI * (1 - brinca)) / 0.24) : 0, sal = sin(PI * tope(brinca / 0.76)), vuela = sal * sal, pesa = sin(f * 0.43) * quieto;
     // El cuerpo: respira, pasa el peso de una pata a la otra y, al andar, se balancea sobre la que apoya.
     cu.position.set(base[1].x + (sentado ? 0 : pesa * 0.55) - co * 1.5, base[1].y + abs(cos(w)) * anda * 2.2 - anda * 0.8 + sal * 9 - encoge * 2.4, base[1].z);
     cu.scale.set(1 + res * 0.007 + encoge * 0.035 - sal * 0.012, 1 + res * 0.013 - encoge * 0.07 + sal * 0.03, 1 + res * 0.012 + encoge * 0.03);
@@ -287,8 +364,9 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
         a.meta.z = a.h.z + (y * S + z * C) + dobla * 0.5;
         inclina(a, g * 0.85);
       }
+      (a.vaiven ??= new T.Vector3()).copy(a.meta).sub(a.f);
       if (sacude) mueve(a, a.l * 3.4 * sacude, 3 * sacude + 0.6 * sin(t * 19) * sacude, 0);
-      if (!a.fija && !ocupado) mueve(a, a.l * sal * 9, res * 0.25 + sal * 12 - encoge * 1.5, sal * 3);
+      if (!a.fija && !ocupado) mueve(a, quien === 'guia' ? 0 : a.l * vuela * 9, res * 0.25 + vuela * (quien === 'guia' ? 4 : 12) - encoge * 1.5, vuela * 3);
     }
     const k = manos ? 0 : quieto * (1 - tope(saluda * 1.6)) * (1 - tope(sal * 3)), [cx, cy, cz] = OFICIO(t + fase * 3.1, k);
     if (manos) brazos.forEach((a, i) => {
@@ -300,11 +378,12 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       }
       mueve(a, ba * 5, res * 0.3 + abs(co) * 0.9 + sal * 5 - encoge * 2 + ba * ba * 1.5, 0);
     });
-    const alza = suave(saluda), n = t * 8.4;
+    const alza = tope(saluda), n = t * 8.4; // quien lo pide ya lo trae suave: suavizarlo dos veces era un tirón
     for (const a of brazos) {
       if (a.l !== cual && cual !== 0) continue;
-      // Hola: el antebrazo se mece y la patita llega un poco después.
-      if (cual) lleva(a, alza, a.l * (37.5 + 3.2 * brio * sin(n)), 66, 15, a.hola, { arco: 12, vaiven: -0.34 * brio * sin(n - 0.65), polo: [a.l * 40, 41, 2] });
+      // Hola: el antebrazo se mece y la patita llega un poco después. El guía, entre los otros dos, lo hace delante del pecho: con el brazo abierto les metía la mano en la cabeza. (546)
+      if (quien === 'guia') lleva(a, alza, a.l * (13.5 + 2.2 * brio * sin(n + (cual ? 0 : a.l))), 37, 33, a.hola, { arco: 3, vaiven: -0.3 * brio * sin(n - 0.65 + (cual ? 0 : a.l)), polo: [a.l * 38, 22, 4] });
+      else if (cual) lleva(a, alza, a.l * (37.5 + 3.2 * brio * sin(n)), 66, 15, a.hola, { arco: 12, vaiven: -0.34 * brio * sin(n - 0.65), polo: [a.l * 40, 41, 2] });
       else lleva(a, alza, a.l * (38 + 2.4 * sin(n * 0.8 + a.l)), 76 + 1.5 * sin(n * 0.6), 12, a.arriba, { arco: 14, vaiven: 0.2 * sin(n * 0.8 - 0.6 + a.l), polo: [a.l * 44, 52, 0] });
     }
     // Lo que apoya en el suelo (el bastón, la vara) no se mueve aunque el cuerpo respire.
@@ -315,9 +394,12 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
         a.meta.sub(cu.position).applyQuaternion(inv).divide(cu.scale).add(base[1]);
         a.pone.premultiply(inv);
       }
+      enlaza(a, t, dt, trote);
+      rodea(a.meta);
       llega(a);
     }
     ca.rotation.set(-0.02 + sin(f * 0.53) * 0.03 - mira[1] * 0.12 - alza * 0.04 - cielo * 0.26 + baja * 0.26 + cx + anda * (0.02 * cos(2 * w) - 0.05) + encoge * 0.05, giro + lado * 0.2 * (1 - anda * 0.6) * (1 - min(1, abs(cy) * 3)) + mira[0] * 0.28 + s * 0.1 + cy + gira - ba * 0.2, sin(f * 0.44 + 1.3) * 0.045 - alza * 0.1 * cual + cz - co * 0.06 + mece * 0.07 + ladea);
+    enlazaCuello(ca.rotation, t, dt);
     ca.position.y = base[2].y + res * 0.35 - encoge * 1.2;
     // Las orejas: un respingo de vez en cuando, y se quedan atrás al brincar.
     const [r1, u1] = cada(f, 6.1 + (fase % 1.9), 1.2, 0.55, 0.12), salto = r1 * sin(u1 * 26) * 0.16, cual2 = Math.floor(f / 6.1) % 2;

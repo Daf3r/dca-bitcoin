@@ -953,6 +953,20 @@ try {
       await auditar(p, `${nombre} ${esquema}`);
       await ctx.close();
     }
+    if (toca()) { // (574, 575) «Mi osito» y la casa por dentro, con «Tus metas» debajo
+      const { ctx, p } = await nuevo(anio, LECTOR, conPush);
+      await cerrarOferta(p);
+      await p.click('#nov-ok', { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(400);
+      await p.click('#cuenta-btn'); await p.waitForTimeout(300);
+      await tocarAjuste(p, '#dc-osito'); await p.waitForSelector('#d-osito[open]'); await p.waitForTimeout(500);
+      await auditar(p, `mi osito ${esquema}`);
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      await p.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.getElementById('t-ruta').click(); });
+      await p.waitForSelector('#d-ruta[open]');
+      await p.click('#ru-casa'); await p.waitForSelector('#d-sala[data-lista]'); await p.waitForTimeout(900);
+      await auditar(p, `la casa por dentro ${esquema}`);
+      await ctx.close();
+    }
     if (toca()) { // la oferta de avisos al entrar
       const { ctx, p } = await nuevo(hoy, ADMIN, conPush);
       await p.waitForSelector('#d-avisos[open]', { timeout: 8000 });

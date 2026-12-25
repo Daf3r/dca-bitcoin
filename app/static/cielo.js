@@ -660,7 +660,8 @@
     if (epoca(f) !== 'lluviosa' || canicula(f)) return false;
     // Las tardes de costumbre solo se quedan secas si el pueblo tiene su tarde de lluvia (`aguacero`): con esa línea en `false`, como antes.
     if (!COSTUMBRES.aguacero) return true;
-    return !atolada(f) && !(semana(f) === 0 && COSTUMBRES.mejenga) && ![14, 15, 16, 17].some((h) => turnoDelAnio(f, h));
+    // (580) Ni el 7 de septiembre: esa tarde se ponen los farolitos de papel por toda la plaza.
+    return !atolada(f) && !(semana(f) === 0 && COSTUMBRES.mejenga) && f.slice(5) !== '09-07' && ![14, 15, 16, 17].some((h) => turnoDelAnio(f, h));
   }
   // 81 · La estación es la regla por defecto. Se puede indicar manualmente
   // el cielo de hoy sin consultar la ubicación ni un servicio meteorológico.
@@ -738,7 +739,7 @@
    * Ocho al año (el cayuco nuevo, 245, y el nido del torogoz, 246, esperan su arte: con ellos serían diez).
    */
   const HISTORIAS = [
-    { id: 'circo', linea: 'circo', caps: ['lona', 'carpa', 'funcion', 'funcion', 'aserrin'], inicios: (a) => [`${a}-01-08`], plaza: true, frase: 'Llegó el circo al pueblo: estos días hay una carpa en la plaza.' },
+    { id: 'circo', linea: 'circo', caps: ['lona', 'carpa', 'funcion', 'funcion', 'aserrin'], inicios: (a) => [`${a}-01-08`], plaza: true, frase: 'Llegó el circo al pueblo: estos días hay una carpa.' },
     { id: 'casa', linea: 'casaPintada', caps: ['escalera', 'media', 'entera'], inicios: (a) => [enesimo(a, 2, 1, 1)], frase: 'En el pueblo están pintando una casa de otro color.' },
     { id: 'osezno', linea: 'osezno', caps: ['panales', 'visita', 'brazos'], inicios: (a) => [enesimo(a, 3, 1, 2)], frase: 'Nació un osezno en el pueblo: delante de su casa hay pañales tendidos.' },
     { id: 'ramada', linea: 'ramada', caps: ['horcones', 'techo', 'atolada', 'solos'], inicios: (a) => [masDias(enesimo(a, 7, 6, 2), -2), masDias(enesimo(a, 8, 6, 3), -2)], plaza: true, frase: 'En la plaza levantan la ramada para la atolada del sábado.' },
