@@ -524,3 +524,46 @@ Con el reino puesto, la cumbre, «Tú», la cueva, el teleférico y el globo se 
 - **Los vecinos de la montaña** faltaban un cuadro la primera vez que la cámara se acercaba: se arman a medio dibujo y hay que ponerlos en su sitio ahí mismo (`updateMatrixWorld`).
 
 Se repiten con `ve` y `lleva` en una toma de `bocetos.mjs`. Falta mirar la vista del letrero, que en el estudio no tiene letreros, y el paseo del gato, que no sale de la plaza.
+
+## 12. La crítica de los demás mapas, con la vara del reino
+25 dic 2026. Es mi opinión para decidir; **no se toca ninguno hasta que el lote 7 diga cuál.**
+
+**Ninguno es todavía un mundo completo.** Las ideas de montaña están; lo que las rodea se repite:
+- Hay **cuatro vestidos de pueblo para once montañas**. Pinares y ceiba comparten casas; también volcán y río, tortuga y acantilado, y ola e islas.
+- **Los campamentos son los mismos tres** en todas: la cabaña roja, la torre verde y la caseta. En el reino se vio que son lo que más hace que una montaña parezca otra.
+- **La loma de abajo es la misma**: el mismo prado y la misma vuelta del camino hasta los 100k. Es casi la mitad del cuadro.
+- **Arriba no vive nadie** y, de noche, casi todas se apagan.
+
+| | ¿Se lee sin texto? | Subida y cara de «Tú» | Peso, contra 3.9 M del reino | ¿Se distingue? | |
+|---|---|---|---|---|---|
+| **Las islas** | Sí, al instante | Bien: 98 % | 4.4 M | Silueta, la más distinta; el color es el de la ola | **Se rehace, y va primero** |
+| **El volcán** | A medias: las pozas sí, las dos torres negras no | 88 %, por el túnel; la regla de las puertas ya lo resuelve | 4.2 M | Sí | **Se rehace** |
+| **La ceiba** | Sí | Se ve entera, pero sube en línea recta sobre las hojas | 4.8 M | Sí, de día y de noche | **Se rehace** |
+| **La ola** | Sí: el mejor contorno | Bien; el lomo está vacío | 4.2 M | Sí; el color se cruza con las islas | **Se rehace** |
+| **Los pinares** | Sí | Bien, y con puentes | 4.6 M | De día sí; de noche se apaga | **Se queda la montaña**; falta quien la habite |
+| **La tortuga** | Sí | Bien, pero la cara de ella le gana | 4.8 M | Por la cabeza; el caparazón parece un cerro | **Se rehace** |
+| **El corazón de luz** | A medias: de día parece una vitrina | Los puentes cruzan por delante | 3 lotes | De noche sí; de día es una montaña nevada más | **Se rehace** como geoda |
+| **El acantilado** | Sí | Bien | 5.0 M, la más pesada | El contorno sí; es el tercer mapa de mar | **En reserva** |
+| **El oso** | Sí | Compite con otra cara de oso | 3 lotes | Se parece a la tortuga: otro gigante dormido | **Se guarda para el final** |
+| **El río que sube** | No: se ven piedras apiladas | Bien | 4.7 M | No: colores del volcán | **Se descarta**; su río pasa a las islas |
+| **El cuerno** | No dice nada | Bien | la más barata | No: es la de hoy vista al espejo | **Se descarta** |
+
+También se descartan **la montaña del pueblo** (ya es el reino), y **la costa y la nevada** de la primera ronda (las superan el acantilado y la ola). **Las de receta** no llegan a esta vara: sirven de cerros del fondo, no de mapa.
+
+### Qué lo haría un mundo, en el orden que propongo
+Hacen falta diez mapas de diez millones para llegar a un bitcoin. El orden alterna color y material, para que ninguno se parezca al anterior.
+
+1. **El reino.** En obra.
+2. **Las islas del cielo.** Dejan de ser hielo: prado y flores arriba, y debajo cristales azules que de noche alumbran. **El río del valle sube hasta ellas** y vuelve a caer en cascada; esa es la mejor idea que tenía «El río que sube». El pueblo es de velas, cometas y molinitos, y cada campamento es una isla con su gente. Es lo más lejos que se puede ir del reino: aquel es piedra maciza y este es aire. También es la que mejor queda en el teléfono.
+3. **El volcán y el pueblo de teja.** Aquí vuelve el pueblo que se guarda. Es tierra de café: terrazas de cafetal, un beneficio con sus patios, portales, y baños en las pozas turquesa. Es **el más barato**, porque la mitad ya existe, y el más de la familia. Le faltan una silueta que no parezca dos torres, y menos roca pelona.
+4. **La ceiba.** El pueblo se sube al árbol: casas en las ramas, puentes de cuerda, un taller en el tronco hueco. El camino da la vuelta al tronco en vez de cruzar las hojas.
+5. **La ola.** Un puerto que se heló en plena tormenta: las casas son cascos de barco volteados y la cumbre ya es un barco. La ola se queda como está; se llena el lomo.
+6. **Los pinares.** Aldea colgada de las torres de piedra, de madera oscura y tejados curvos, entre mar de nubes. De noche, una lámpara en cada puente.
+7. **La tortuga.** Que se note que está viva: placas de colores de coral, casas y huertos entre placa y placa, y la cabeza más baja y más lejos de «Tú».
+8. **La geoda.** El corazón de luz al revés: una montaña partida por la mitad y, adentro, una ciudad entre cristales violeta que se llena de luz hasta donde va «Tú».
+9. **El acantilado**, si para entonces no hay una idea mejor. Lo suyo son los caracoles que se encienden.
+10. **El oso**, el mapa del bitcoin entero: el gigante que siempre estuvo dormido. Con el pueblo en su regazo y sin competirle la cara a nadie.
+
+**Empezaría por las islas.** Primero, solo la composición: portada de día, de noche y en teléfono. Lo que hay que vigilar es que el camino entre isla e isla se crea, que «Tú» no se vea volando, y que tres o cuatro cuerpos sueltos no pesen más que uno: van horneados, como la peña del reino.
+
+**Lo que ya no hay que volver a resolver**, porque salió con el reino: el interruptor de mundos, las mallas horneadas, la regla de las puertas, los vecinos de la montaña, los campamentos propios y las medidas. Cada mapa sigue siendo un trabajo grande por su pueblo, su ropa y sus fotos: calculo dos PR en vez de tres.
