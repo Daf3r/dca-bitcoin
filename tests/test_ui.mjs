@@ -12590,6 +12590,7 @@ try {
       await p.click('#cuenta-btn');
       eq(await elegidos(p), ['metas', 'historia', 'sesiones'], '91 · reaparecen los accesos al abrir la cuenta');
       await p.click('[data-acceso="metas"]');
+      await p.waitForSelector('#d-cuenta', { state: 'hidden' });
       ok(await p.isVisible('#d-ruta') && !await p.isVisible('#d-cuenta'), '91 · Metas abre su ventana directamente');
       await p.keyboard.press('Escape');
       const l = await abrir(LECTOR);
