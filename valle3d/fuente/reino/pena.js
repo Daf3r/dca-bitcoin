@@ -49,7 +49,7 @@ export function pena() {
       diffuseColor.rgb *= .94 + .10*hf;
     }`,
     normal: 'if (vDato.x < 1.) nm = normalize(nm + bulto(vMundo, nm)*(ni > .5 ? .4 : .85)*(1. - mur)); else if (vDato.x > 4.5 && vDato.x < 5.5) nm = fn; else if (vDato.x > 6.5 && vDato.x < 8.5) nm = fn;',
-    brillo: `${LUNA} { float on = smoothstep(-2., 4., uTu - vDato.y), va = .92 + .08*sin(uReloj*1.0472 + vDato.y);
+    brillo: `${LUNA} { float on = smoothstep(-2., 4., uTu - vDato.y), onM = smoothstep(-30., 0., uTu - vDato.y + (ruido(vec2(P.x*.17 + P.z*.13, P.y*.15 - P.z*.09)) - .35)*26. + (hf - .5)*5.), /* en los muros la luz se va perdiendo en unos metros, a manchas: nunca en una raya */ va = .92 + .08*sin(uReloj*1.0472 + vDato.y);
       if (vDato.x > 1.5 && vDato.x < 2.5) { // Las ventanas: quien vive ahí prende al caer la noche. Arriba, más; y el vitral, lo más luminoso de la montaña.
         float vi = step(1.5, vDato.w), a = max(smoothstep(vDato.z*.5, vDato.z*.5 + .3, uNoche)*step(.10, vDato.z), vi*uNoche); vec3 lu = mix(vec3(1.,.64,.24)*1.35, vec3(1.,.80,.46)*1.6, smoothstep(33., 40., vDato.y)); if (vi > .5) lu = pow(diffuseColor.rgb, vec3(1.35))*mix(1.5, 1.7, va); outgoingLight = mix(outgoingLight*mix(1., .5, uNoche), lu, max(a, .10)); }
       else if (vDato.x > 8.5) outgoingLight += diffuseColor.rgb*vec3(1.,.62,.45)*uNoche*smoothstep(vDato.y - 6., vDato.y, uTu)*.55;
@@ -57,12 +57,12 @@ export function pena() {
       else if (vDato.x > 6.5) outgoingLight *= 1.;
       else if (vDato.x > 5.5) outgoingLight = mix(outgoingLight, vec3(1.,.72,.32)*1.7*va, on*uNoche);
       else if (vDato.x > 4.5) outgoingLight = mix(outgoingLight, diffuseColor.rgb*mix(vec3(.80), vec3(1.75,1.16,.52)*(.72 + .28*on), uNoche), mix(.35*vDato.w, .55 + .45*vDato.w, uNoche));
-      else if (vDato.x < 1. && vDato.w > .5) outgoingLight += diffuseColor.rgb*vec3(1.,.66,.22)*uNoche*on*(.24 + 1.05*exp(-max(vDato.z, 0.)*.30)*va);
-      else if (vDato.x > 2.5 && vDato.x < 3.5) outgoingLight += diffuseColor.rgb*vec3(1.,.62,.30)*uNoche*on*mix(.34, .10, vDato.w);
-      else if (vDato.x < 1.) outgoingLight += diffuseColor.rgb*vec3(1.,.55,.25)*uNoche*on*.10;
+      else if (vDato.x < 1. && vDato.w > .5) outgoingLight += diffuseColor.rgb*vec3(1.,.66,.22)*uNoche*onM*(.24 + 1.05*exp(-max(vDato.z, 0.)*.30)*va);
+      else if (vDato.x > 2.5 && vDato.x < 3.5) outgoingLight += diffuseColor.rgb*vec3(1.,.62,.30)*uNoche*onM*mix(.34, .10, vDato.w);
+      else if (vDato.x < 1.) outgoingLight += diffuseColor.rgb*vec3(1.,.55,.25)*uNoche*onM*.10;
       if (vDato.x < 1.5 || (vDato.x > 2.5 && vDato.x < 3.5)) { // Lo que mancha el vitral a su alrededor, y la luz de las antorchas al pie de la capital.
         vec3 vq = P - vec3(VX, VY, VZ); outgoingLight += diffuseColor.rgb*vec3(1.,.62,.30)*uNoche*(1.*exp(-dot(vq, vq)/14.) + .55*exp(-dot(vq.xy, vq.xy)/60.)*step(-.6, vq.z)); float base = smoothstep(36.5, 39., P.y)*(vDato.x < 1. ? step(.5, vDato.w) : 1.); outgoingLight += diffuseColor.rgb*vec3(1.,.70,.40)*uNoche*base*.26;
         float alto = smoothstep(30., 44., P.y), te = step(2.5, vDato.x)*vDato.w; outgoingLight += diffuseColor.rgb*vec3(1.,.60,.24)*uNoche*.95*exp(-pow(max(distance(P.xz, vec2(${LIBRERIA.map((q) => q.toFixed(2)).join(", ")})) - 2.4, 0.)/2.6, 2.))*smoothstep(37.4, 40., P.y)*smoothstep(51., 45., P.y);
-        outgoingLight += (diffuseColor.rgb*vec3(.22,.31,.56)*(.35 + .65*max(dot(fn, normalize(vec3(.8,.5,.3))), 0.)) + te*vec3(.10,.15,.30)*pow(1. - abs(dot(fn, normalize(cameraPosition - P))), 2.))*uNoche*alto*(1. - on); } }`,
+        outgoingLight += (diffuseColor.rgb*vec3(.22,.31,.56)*(.35 + .65*max(dot(fn, normalize(vec3(.8,.5,.3))), 0.)) + te*vec3(.10,.15,.30)*pow(1. - abs(dot(fn, normalize(cameraPosition - P))), 2.))*uNoche*alto*(1. - onM); } }`,
   }), echa);
 }

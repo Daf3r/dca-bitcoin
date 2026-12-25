@@ -1,18 +1,23 @@
 // (651) Los faroles del camino del reino. Toma el lugar de ../postes.js.
+import { OCULTOS } from './monte.js';
 import { camino, largos } from './terreno.js';
 import { Modelo } from './util.js';
 
 const CUANTOS = 76;
-/** Sobre el borde del camino, uno a cada lado por turno, a distancia pareja. Los que caerían en una vuelta, un puente o un túnel se corren al recto más cercano. */
+/** Metros de camino donde un farol quedaría detrás de algo, desde el monitor o desde el teléfono: las puertas, un torreón o las almenas de más abajo. */
+const TAPA = [...OCULTOS, [81.5, 88.8], [111, 112.6], [121, 134.6], [141, 153.5], [172.4, 186.5], [272.4, 278.4], [282, 288], [290.6, 293.4], [325, 330]];
+/** Y donde el antepecho tapa un lado: ahí van todos del otro (-1, el de adentro; 1, el de afuera). Lo comprueba tests/la_subida.mjs. */
+const DE_UN_LADO = [[90, 153.5, -1], [153.5, 160, 1], [160, 165, -1], [165, 168.5, 1], [168.5, 172.4, -1], [253, 294, -1], [313, 317, 1], [330, 342, 1], [366, 1e3, -1]];
+/** Sobre el borde del camino, uno a cada lado por turno, a distancia pareja. Los que caerían en una vuelta, un puente, un túnel o detrás de una puerta se corren al recto más cercano: cada uno es una semana, y se tiene que ver. */
 export function sitios() {
   const en = (i) => camino[Math.max(0, Math.min(camino.length - 1, i))];
   const curva = (i) => { const a = en(i - 2), b = en(i + 2); return Math.hypot(b.t.x - a.t.x, b.t.z - a.t.z) / (b.p.distanceTo(a.p) || 1); };
-  const cabe = (i) => i > 2 && i < camino.length - 3 && [i - 1, i, i + 1].every((k) => !en(k).que || en(k).que === 'rama') && curva(i) < 0.2;
+  const cabe = (i) => i > 2 && !TAPA.some(([a, b]) => largos[i] > a && largos[i] < b) && i < camino.length - 3 && [i - 1, i, i + 1].every((k) => !en(k).que || en(k).que === 'rama') && curva(i) < 0.2;
   /** Los metros de camino donde sí cabe uno: se reparten parejos sobre eso. */
   const rectos = []; let R = 0;
   camino.forEach((_, i) => { if (cabe(i)) { R += i ? largos[i] - largos[i - 1] : 0; rectos.push([R, i]); } });
   return Array.from({ length: CUANTOS }, (_, k) => {
-    const i = rectos.find(([m]) => m >= ((k + 0.5) / CUANTOS) * R)?.[1] ?? rectos.at(-1)[1], q = camino[i], l = k % 2 ? 1 : -1, d = 1.04 * q.a + 0.2;
+    const i = rectos.find(([m]) => m >= ((k + 0.5) / CUANTOS) * R)?.[1] ?? rectos.at(-1)[1], q = camino[i], l = DE_UN_LADO.find(([a, b]) => largos[i] > a && largos[i] < b)?.[2] ?? (k % 2 ? 1 : -1), d = 1.04 * q.a + 0.2;
     return { x: q.p.x + q.w.x * d * l, y: q.p.y + q.k * d * l + 0.06, z: q.p.z + q.w.z * d * l, s: largos[i] };
   });
 }

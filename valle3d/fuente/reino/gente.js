@@ -10,11 +10,13 @@ import { altura } from './terreno.js';
 /** [quién, x, a qué altura (sin ella, en el suelo), z, hacia dónde mira]. */
 const VECINOS = (() => {
   const a = (k, g, e, r) => { const [x, z] = en(k, g, e); return [x, PENAS[k].piso(x) + 0.05, z, r]; };
-  return [['guarda', 9.4, null, 31.4, 0], ['herrera', ...a(0, 69, 7.4, 0.3)], ['dama', 16.7, 28.95, 9.4, 0.25], ['galan', 20.2, 29.4, 9.2, -0.2], ['bibliotecaria', 27.6, 51.56, -6.2, 0.1],
+  return [['guarda', 9.4, null, 31.4, 0], ['herrera', ...a(0, 69, 7.4, 0.3)], ['dama', 16.7, 28.95, 9.4, 0.25], ['galan', 20.2, 29.4, 9.2, -0.2], ['bibliotecaria', 27.6, 51.56, -6.2, 0.1], ['jardinera', 1.9, 27.42, 11.75, -0.08],
     ['forastera', 13.6, null, 35.4, -0.75], ['sombrerero', ...a(0, 47.5, 8.6, 0.5)], ['osezna', ...a(0, 74.4, 6.8, 0.5)]];
 })();
 /** Los primeros viven solo aquí: van también en la versión ligera. */
-const PROPIOS = 5, K = 0.034;
+const PROPIOS = 6, K = 0.034;
+/** Sus caras, [x, y, z]: que nada se les ponga delante (tests/la_subida.mjs). */
+export const caras = () => VECINOS.map(([q, x, y, z]) => [x, (y ?? altura(x, z)) + (q === 'osezna' ? 1.6 : 2.2), z]);
 const donde = ([q, x, y, z, ry]) => { const k = q === 'osezna' ? 0.72 : 1; return new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(k, k, k)).setPosition(x / K, (y ?? altura(x, z)) / K, z / K); };
 
 /** Los vecinos quietos, en dos mallas (los propios y los demás), cada una con la suya de contorno: es lo que guarda cuece.mjs. */

@@ -19,7 +19,7 @@ export const alPieDelCamino = ({ y, d }, nodo, h, ancho) => {
   return h > y ? mezcla(y - 0.12, h, paso(a * 1.05 + 0.5, a * 1.05 + 1.7, d)) : mezcla(y - 0.12, h, paso(a * 1.12, a * 1.12 + 1.5, d));
 };
 /** Lo que tapan la puerta grande y la de la capital, en metros de camino: «Tú» lo cruza andando, pero ningún saldo lo deja ahí. */
-export const OCULTOS = [[89, 111], [240, 250]];
+export const OCULTOS = [[88.8, 111], [240, 250]];
 /** El claro delante de la peña. */
 export const sinMatas = (x, z) => Math.hypot((x - 24) / 1.35, z - 14) < 36;
 

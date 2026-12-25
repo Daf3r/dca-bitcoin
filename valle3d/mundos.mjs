@@ -39,4 +39,4 @@ export const delMundo = (mundo = process.env.MUNDO ?? '', { cocido = 'dentro', p
   },
 });
 /** El `build` de esbuild para las herramientas: el valle del mundo que diga `MUNDO`, con sus mallas dentro. */
-export const build = (op) => esbuild.build({ ...op, plugins: [delMundo(), ...(op.plugins ?? [])] });
+export const build = (op) => esbuild.build({ target: 'es2022', ...op, plugins: [delMundo(), ...(op.plugins ?? [])] });

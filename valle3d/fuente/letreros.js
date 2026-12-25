@@ -4,7 +4,7 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mate } from './materiales.js';
 import { LETREROS } from './mundo.js';
-import { altura, camino, lejosDelCamino, lejosDelRio, lejosDeRellanos } from './terreno.js';
+import { altura, camino, enLargo, lejosDelCamino, lejosDelRio, lejosDeRellanos } from './terreno.js';
 import { Modelo, semilla } from './util.js';
 
 const TABLA = '#a8683a', TABLA2 = '#96592f', POSTE = '#7a4526', TINTA = '#fff3dc', ORO = '#ffce5a';
@@ -16,9 +16,24 @@ const CELDA = [352, 152], COLS = 4;
 function sitio(q, largos, troncos, puestos, tu) {
   const junto = Math.abs(tu.s - q) < 5, abajo = junto ? 8 : LETREROS.lejos;
   let mejor = null;
+  /** Lo que cuesta de más ese sitio por los que ya están y por «Tú»; si es el mejor, se queda. */
+  const prueba = (c, x, y, z) => {
+    for (const o of puestos) { const lejos = Math.hypot(o.x - x, (o.y - y) * 0.8, o.z - z); if (lejos < 3) c += (3 - lejos) * 7; }
+    if (junto) {
+      const dx = Math.abs(tu.p.x - x), dz = tu.p.z - z, lejos = Math.hypot(Math.max(0, dx - AN / 2), dz);
+      if (lejos < 2.6) c += (2.6 - lejos) * 9;
+      if (dz > 0 && dx < 3.6) c += (3.6 - dx) * 2.5;
+    }
+    if (!mejor || c < mejor.c) mejor = { c, x, y, z };
+  };
+  for (const [s, d, sube] of LETREROS.sobre) {
+    if (Math.abs(s - q) > 16) continue;
+    const { p, i } = enLargo(s), { w } = camino[i], n = Math.hypot(w.x, w.z) || 1;
+    prueba(Math.abs(s - q) * 0.9, p.x + (w.x / n) * d, p.y + sube, p.z + (w.z / n) * d);
+  }
   for (let i = 1; i < camino.length - 1; i++) {
     const ds = largos[i] - q;
-    if (ds > LETREROS.cerca || ds < -abajo || camino[i].que) continue; // ni en un puente ni sobre un muro
+    if (ds > LETREROS.cerca || ds < -abajo || camino[i].que) continue; // sobre un muro, solo en los sitios de la lista (`sobre`)
     const { p, w } = camino[i], n = Math.hypot(w.x, w.z) || 1;
     for (const l of [-1, 1]) for (const d of junto ? LETREROS.junto : LETREROS.lados) {
       const x = p.x + (w.x / n) * d * l, z = p.z + (w.z / n) * d * l;
@@ -33,13 +48,7 @@ function sitio(q, largos, troncos, puestos, tu) {
         if (Math.hypot(dx, dz) < 0.9 + t * 0.5) c += 7;
         else if (dz > 0 && dz < 7 && dx < 1.1 + t * 0.6) c += 3;
       }
-      for (const o of puestos) { const lejos = Math.hypot(o.x - x, (o.y - y) * 0.8, o.z - z); if (lejos < 3) c += (3 - lejos) * 7; }
-      if (junto) {
-        const dx = Math.abs(tu.p.x - x), dz = tu.p.z - z, lejos = Math.hypot(Math.max(0, dx - AN / 2), dz);
-        if (lejos < 2.6) c += (2.6 - lejos) * 9;
-        if (dz > 0 && dx < 3.6) c += (3.6 - dx) * 2.5;
-      }
-      if (!mejor || c < mejor.c) mejor = { c, x, y, z };
+      prueba(c, x, y, z);
     }
   }
   return mejor;
@@ -48,7 +57,7 @@ function sitio(q, largos, troncos, puestos, tu) {
 /** Los que caben: los campamentos, las etapas principales y el último siempre; de los demás, los que no quedan pegados a otro. */
 function caben(lista) {
   const van = [];
-  for (const q of [...lista].sort((a, b) => b.rango - a.rango || a.s - b.s)) if (q.rango || van.every((o) => Math.abs(o.s - q.s) > 4.2)) van.push(q);
+  for (const q of [...lista].sort((a, b) => b.rango - a.rango || a.s - b.s)) if (q.rango || van.every((o) => Math.abs(o.s - q.s) > LETREROS.entre)) van.push(q);
   return van.sort((a, b) => a.s - b.s);
 }
 

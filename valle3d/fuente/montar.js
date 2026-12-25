@@ -9,7 +9,7 @@ import { barrio } from './barrio.js';
 import { dondeJuegan, miraLaCalle } from './barrio-plano.js';
 import { halos } from './camino.js';
 import { caminoEncendido, refugios, rio } from './ladera.js';
-import { acomodaRotulo, prepara, ROTULOS, SUELO } from './mundo.js';
+import { acomodaRotulo, CUMBRE, prepara, PRISA, ROTULOS, SUELO } from './mundo.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
 import { detalles } from './detalle.js';
@@ -238,7 +238,7 @@ export async function montar(lienzo, op) {
     if (deUna || (corre && reposo.matches)) { brio = 0; tu = enLargo(meta); }
     else {
       // Va andando: si una compra lo manda lejos, aprieta el paso, pero no vuela. Al mover el deslizador, sí llega enseguida.
-      const tanto = corre ? 400 : mezcla(11, 5, guia.plaza); // en la plaza sale despacio
+      const tanto = corre ? 400 : mezcla(11 * PRISA, 5, guia.plaza); // en la plaza sale despacio
       brio += (tope(falta * (corre ? 6 : 2.4), -tanto, tanto) - brio) * (1 - Math.exp(-dt * (corre ? 20 : 7)));
       const s = tu.s + brio * dt;
       if (Math.abs(falta) < 0.02 || (s - meta) * falta > 0) { tu = enLargo(meta); brio = 0; } else tu = enLargo(s);
@@ -697,7 +697,7 @@ export async function montar(lienzo, op) {
   const VISTAS = {
     // (532) La noche de las Gemínidas los tres están en el prado: se mira por encima de ellos, hacia el cielo.
     get cumbre() {
-      if (!cieloAbierto.abajo) return { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 };
+      if (!cieloAbierto.abajo) return CUMBRE ?? { p: [cu.x - 3.5, cu.y - 0.4, 50], o: [cu.x + 0.6, cu.y - 2, 8], fov: 28 };
       const [x, z, , g] = cieloAbierto.sitio, en = (a, b) => [x + a * Math.cos(g) + b * Math.sin(g), z + b * Math.cos(g) - a * Math.sin(g)], [px, pz] = en(-1.2, 16.5), [ox, oz] = en(0.4, -14);
       return { p: [px, altura(x, z) + 3.1, pz], o: [ox, altura(x, z) + 5.6, oz], fov: 38 };
     },
@@ -1573,7 +1573,12 @@ export async function montar(lienzo, op) {
     farolEn(x, y, holgura = 14) {
       let mejor = -1, d0 = holgura;
       if (guia || gru.dentro) return -1;
-      for (const q of linternas.todos()) { const [a, b] = enPantalla(v4.set(q.x, q.y + linternas.vidrio, q.z)), d = Math.hypot(a - x, b - y); if (d < d0) [mejor, d0] = [q.i, d]; }
+      // Manda el vidrio, y el poste también es suyo (652): donde el camino da la vuelta, el de uno queda pegado al vidrio de otro.
+      for (const q of linternas.todos()) {
+        const [a, b] = enPantalla(v4.set(q.x, q.y + linternas.vidrio, q.z)), [pa, pb] = enPantalla(v4.set(q.x, q.y, q.z)), dx = pa - a, dy = pb - b, k = Math.min(1, Math.max(0, ((x - a) * dx + (y - b) * dy) / (dx * dx + dy * dy || 1)));
+        const d = Math.min(Math.hypot(a - x, b - y), Math.hypot(a + dx * k - x, b + dy * k - y) + 2);
+        if (d < d0) [mejor, d0] = [q.i, d];
+      }
       return mejor;
     },
     /** Aviva un farol: un rato (`ms`) o mientras se mira. -1, ninguno. */

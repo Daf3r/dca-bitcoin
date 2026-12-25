@@ -5,15 +5,23 @@
 export const prepara = async () => {};
 /** El teleférico: dónde queda su estación de arriba. */
 export const CABLE_ARRIBA = [39.2, 31.6];
+/** Cuánto levantan el cable sus dos torres. */
+export const TORRES_ALTO = [7.7, 9.2];
 /** Los rótulos de la escena: metros a la derecha de la pantalla y hacia arriba, desde su campamento. */
 export const ROTULOS = { c1M: [-2.9, 4.3], cima: [-4.4, 5.4] };
 /** Dónde queda un rótulo, si en este mundo hay que correrlo: [x, y] en la pantalla de `an` de ancho. */
 export const acomodaRotulo = (_k, q, _an) => q;
-/** (489) Dónde se busca sitio a un letrero: `cerca`, hasta cuántos metros más arriba; `lejos`, los que puede bajar; `lados`, a cuánto del camino, y `junto`, con «Tú» parado ahí;
- * `aire`, lo menos que deja al camino, y `cae`, lo que cuesta cada metro de desnivel. */
-export const LETREROS = { cerca: 2, lejos: 2, lados: [2, 2.5, 3.1], junto: [2, 2.5, 3.1, 3.8], aire: 1.6, cae: (d) => d * 0.7 };
+/** (489) Dónde se busca sitio a un letrero: `entre`, metros de camino de uno a otro; `cerca`, hasta cuántos metros más arriba; `lejos`, los que puede bajar; `lados`, a cuánto del camino, y `junto`, con «Tú» parado ahí;
+ * `aire`, lo menos que deja al camino, y `cae`, lo que cuesta cada metro de desnivel. `sobre`: donde el camino va sobre un muro,
+ * los sitios que sí tienen piso, [metros, a qué lado y a cuánto, cuánto más alto que el camino]. */
+export const LETREROS = { entre: 4.2, cerca: 2, lejos: 2, lados: [2, 2.5, 3.1], junto: [2, 2.5, 3.1, 3.8], aire: 1.6, cae: (d) => d * 0.7, sobre: [] };
 /** La cumbre: a cuánto de los tres va su farolito, y si a los de los lados les cuelgan las patas de la repisa. */
 export const FAROLITO = 1.75, PATAS_CUELGAN = false;
+/** La vista de la cumbre, { p, o, fov }, si no basta con mirarla de frente: donde los tres quedan lejos de la bandera, caben ellos y ella. */
+export const CUMBRE = null;
+/** La película: por qué lado de «Tú» va la cámara a cada metro (radianes; a la izquierda, menos), en un camino de `L` metros. Al llegar a la cabaña y a la torre se
+ * pone a la derecha y, al pasar, a la izquierda: así él las tapa lo menos posible. Y cuánto aprieta el paso: con un camino más largo, más. */
+export const GIRO = (L) => [[0, -0.12], [24, 0.06], [48, 0.32], [59, 0.33], [81, -0.1], [92, 0], [110, 0.24], [133, -0.1], [152, -0.06], [L, -0.12]], PRISA = 1;
 /** La montaña nevada de detrás, a la derecha. */
 export const OTRA_DETRAS = true;
 /** Lo que cambia en el color del suelo del valle (suelo.js: `PIEL`): aquí, nada. */
