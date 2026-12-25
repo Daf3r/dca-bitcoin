@@ -5,11 +5,11 @@
 //   orejas   cuánto se quedan atrás al arrancar, parar o brincar (grados)
 //   tieso    lo más que alguien a la vista pasa sin mover nada que se note (segundos)
 // Uso: node peso.mjs [--segundos 60] [--json salida.json] [--llega] [--fuente carpeta] posada misa=…   (sin nombres, todos los momentos; `nada`, la plaza de siempre)
-import { build } from 'esbuild';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { build } from './mundos.mjs';
 globalThis.DE_CORRIDO = true; // el plan de cada cambio de escena, entero en el primer cuadro (momentos.js)
 
 const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : arg.splice(i, 2)[1]; };

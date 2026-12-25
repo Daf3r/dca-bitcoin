@@ -489,6 +489,12 @@ _zz = cl.get("/tipos.css", headers={"Accept-Encoding": "gzip"})
 with _parche.object(server, "_texto_servido", side_effect=AssertionError("el gzip ya está en caché")):
     _otra = cl.get("/tipos.css", headers={"Accept-Encoding": "br, gzip"})
     check(_otra.data == _zz.data and _otra.headers["ETag"] == _zz.headers["ETag"], "la versión comprimida se reutiliza directamente")
+# (650) La peña del reino ya esculpida: la piden también las visitas, así que sale sin sesión. Es forma, no datos.
+with open(os.path.join(APP, "static", "reino.bin"), "rb") as _f:
+    _malla = _f.read()
+_pena, _pena_z = anon.get("/reino.bin"), anon.get(f"/reino.bin?v={V}", headers={"Accept-Encoding": "gzip"})
+check(_pena.status_code == 200 and _pena.mimetype == "application/octet-stream" and _pena.get_data() == _malla, "/reino.bin: entera y sin sesión")
+check(_pena_z.headers.get("Content-Encoding") == "gzip" and _gz.decompress(_pena_z.get_data()) == _malla and "immutable" in _pena_z.headers["Cache-Control"], "/reino.bin: comprimida e inmutable con la versión vigente")
 check(cl.get("/styles.css", headers={"Accept-Encoding": "gzip;q=0, identity"}).headers.get("Content-Encoding") is None, "respeta gzip deshabilitado explícitamente")
 check(cl.get("/../server.js").status_code == 404 and cl.get("/nada.js").status_code == 404, "solo módulos existentes")
 # --- Pulido D: los comentarios se quedan en el código y no viajan (recorte.py; tests/comprobar_recorte.mjs compara el código en el CI)

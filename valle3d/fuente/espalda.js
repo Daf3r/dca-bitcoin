@@ -6,7 +6,8 @@ import { roca } from './camino.js';
 import { mate } from './materiales.js';
 import { alBorde, BORDE } from './maqueta-corte.js';
 import { hojasMate } from './pueblo.js';
-import { altura, lejosDelCamino, lejosDelRio, pendiente, PICO } from './terreno.js';
+import { PICO } from './monte.js';
+import { altura, lejosDelCamino, lejosDelRio, pendiente } from './terreno.js';
 import { fbm, mezcla, paso, semilla } from './util.js';
 import { mata, pino, redondo, siembra } from './vegetacion.js';
 

@@ -247,10 +247,8 @@ async function encender() {
   globo = Object.assign(document.createElement('span'), { className: 'v3-dice v3-farol' });
   for (const n of [lienzo, capa]) n.setAttribute('aria-hidden', 'true');
   host.after(lienzo, capa);
-  const url = new URL('./valle-3d.js', import.meta.url);
-  url.search = new URL(import.meta.url).search;
   try {
-    const { montar } = await import(url.href), { esc, alt } = sitio();
+    const { montar } = await import(window.libroEfectos.moduloDelValle(import.meta.url)), { esc, alt } = sitio();
     rotulos(esc);
     puesto = esc.campos.join();
     const v = await montar(lienzo, {

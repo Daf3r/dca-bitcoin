@@ -2,7 +2,7 @@
 // manchas de pincel, senda, arena y huerto. Así la malla puede ser sencilla y el dibujo sigue nítido de cerca.
 import { EPOCA } from './epoca.js';
 import { mate, RUIDO } from './materiales.js';
-import { PICO } from './terreno.js';
+import { PICO } from './monte.js';
 
 const LASCAS = /* glsl */ `
 varying vec4 vZona; varying float vSendero; uniform float uTu;
@@ -16,8 +16,15 @@ vec3 lascas(vec2 p){
 }
 float tono(float v, float a, float b){ return smoothstep(a, b, v); }
 `;
-/** `cen`: cumbre; `nieve` y `roca`: a qué altura empiezan; `k`: tamaño de las lascas. */
-export function materialSuelo({ cen = PICO, nieve = 38.2, roca = 19.5, k = 1 } = {}) {
+/** Dónde hay roca, cómo se gasta la hierba en la senda y cuánto conserva ahí su color. Un mundo puede traer lo suyo (mundo.js: `SUELO`). */
+const PIEL = {
+  roca: 'max(smoothstep(lin - .5, lin + .5, P.y), smoothstep(.40, .46, inc + (g2.x - .5)*.12)*smoothstep(1.2, 3., P.y))',
+  senda: 'c = mix(c, mix(c, vec3(.50,.36,.21), mix(.8, .25, roca)), smoothstep(.5, .75, sen + (hf - .5)*.35));',
+  claro: 'smoothstep(.5, .75, sen)',
+};
+/** `cen`: cumbre; `nieve` y `roca`: a qué altura empiezan; `k`: tamaño de las lascas; `piel`: lo que cambia de PIEL. */
+export function materialSuelo({ cen = PICO, nieve = 38.2, roca = 19.5, k = 1, piel } = {}) {
+  const suya = { ...PIEL, ...piel };
   const n = (v) => Number(v).toFixed(3);
   return mate({ vertexColors: false }, {
     cabezaV: 'attribute vec4 zona; attribute float sendero; varying vec4 vZona; varying float vSendero;',
@@ -33,7 +40,7 @@ export function materialSuelo({ cen = PICO, nieve = 38.2, roca = 19.5, k = 1 } =
       float hn = fbm(P.xz*.11), hf = ruido(P.xz*.9);
       // Dónde hay roca: en lo alto, y en lo muy empinado.
       float lin = ${n(roca)} + (hn - .5)*13. + (g1.x - .5)*5.;
-      float roca = max(smoothstep(lin - .5, lin + .5, P.y), smoothstep(.40, .46, inc + (g2.x - .5)*.12)*smoothstep(1.2, 3., P.y));
+      float roca = ${suya.roca};
       float nev = ${n(nieve)} + (g1.x - .5)*9. + (g2.x - .5)*3. - (P.x - cen.x)*.10 + inc*1.5 - uNevada*5.5;
       // En lo más frío del año la nieve baja un poco más y se queda en las repisas.
       float nieve = max(smoothstep(nev - .22, nev + .22, P.y), uNevada*smoothstep(.62, .80, nm.y + (g2.x - .5)*.2)*smoothstep(25., 33., P.y + (hn - .5)*8.));
@@ -64,8 +71,8 @@ export function materialSuelo({ cen = PICO, nieve = 38.2, roca = 19.5, k = 1 } =
       c = mix(c, mix(vec3(.10,.40,.42), arena*.55, smoothstep(-2.6, -.4, P.y)), step(P.y, -.44));
       float moj = max(-vZona.y, 0.); c = mix(c, mix(vec3(.24,.23,.17), vec3(.42,.39,.29), g2.y)*(.8 + .4*hf), smoothstep(.35, .62, moj + (hf - .5)*.3));
       float sen = max(vZona.y, 0.)*(1. - nieve);
-      c = mix(c, mix(c, vec3(.50,.36,.21), mix(.8, .25, roca)), smoothstep(.5, .75, sen + (hf - .5)*.35));
-      float claro = max(max(roca*.6, nieve), .8*max(smoothstep(.42, .62, are), max(smoothstep(.35, .62, moj), smoothstep(.5, .75, sen))));
+      ${suya.senda}
+      float claro = max(max(roca*.6, nieve), .8*max(smoothstep(.42, .62, are), max(smoothstep(.35, .62, moj), ${suya.claro})));
       diffuseColor.rgb = c*mix(uTinte, vec3(1.), claro);
       // Al atardecer la luz es muy rosa: el prado y la arena guardan algo de su color.
       float ocaso = 4.*uNoche*(1. - uNoche); diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.90,1.13,.78), vec3(1.,1.06,.72), step(.5, claro)), ocaso*(1. - max(roca, nieve)));`,

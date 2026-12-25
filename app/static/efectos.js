@@ -122,6 +122,22 @@
     if (q.has('valle') || q.has('motor')) return q.get('valle') ?? '2d';
     try { return localStorage.getItem('libro.tresd'); } catch { return null; }
   }
+  // (650) Qué mapa se ve en 3D: el valle de siempre o, con `?mundo=reino`, el reino. Vale mientras dure la pestaña, para que siga al pasar al Modo
+  // ambiental o a la tele; con `?mundo=valle` se vuelve. Cada mapa es otro archivo y solo se baja el que toca.
+  const MAPAS = { reino: { valle: 'valle-3d-reino', mallas: '/reino.bin' } };
+  const mapa = (() => {
+    const pedido = new URLSearchParams(location.search).get('mundo');
+    try {
+      if (pedido) sessionStorage.setItem('libro.mundo', pedido);
+      return MAPAS[pedido ?? sessionStorage.getItem('libro.mundo')];
+    } catch { return MAPAS[pedido]; }
+  })();
+  /** El módulo del valle en 3D (`montar`), con la versión de quien lo pide. @param {string} de su `import.meta.url` */
+  function moduloDelValle(de) {
+    const url = new URL(`./${mapa?.valle ?? 'valle-3d'}.js`, de);
+    url.search = new URL(de).search;
+    return url.href;
+  }
   // Mientras el valle en 3D llega se ve su foto, desde el primer pintado, y no el dibujo: `data-espera3d` (la quita tresd.js).
   /** ¿Se va a ver el valle en 3D en este aparato? En la entrada lo pregunta el portón, y solo cuando ya se está escribiendo (648). */
   function enTresD() {
@@ -132,9 +148,9 @@
     raiz.dataset.espera3d = '';
     // (506) El valle se va bajando desde ya, detrás de lo demás: antes no se pedía hasta tener la portada entera, y pesa.
     const v = new URL(document.currentScript.src).search;
-    for (const n of raiz.hasAttribute('data-solo-paisaje') ? ['valle-3d'] : ['valle-3d', 'paisaje-3d', 'dia-3d', 'fechas-3d', 'en-el-pueblo']) {
-      document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: `/${n}.js${v}`, fetchPriority: 'low' }));
-    }
+    const valle = mapa?.valle ?? 'valle-3d', adelanta = (que) => document.head.append(Object.assign(document.createElement('link'), { fetchPriority: 'low', ...que }));
+    for (const n of raiz.hasAttribute('data-solo-paisaje') ? [valle] : [valle, 'paisaje-3d', 'dia-3d', 'fechas-3d', 'en-el-pueblo']) adelanta({ rel: 'modulepreload', href: `/${n}.js${v}` });
+    if (mapa) adelanta({ rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: mapa.mallas + v });
   }
   // Una carga costosa puede ocupar más que la duración de la transición.
   // Esperar solo las entradas de este panel. Las animaciones ambientales
@@ -146,7 +162,7 @@
       Promise.allSettled(entradas.map(a => a.finished)).then(fin);
     });
   }
-  window.libroEfectos = { preferencia, efectivo, ligero, fijar, alTerminar, tarjeta, sinTarjeta: () => hay === false, valleElegido, enTresD };
+  window.libroEfectos = { preferencia, efectivo, ligero, fijar, alTerminar, tarjeta, sinTarjeta: () => hay === false, valleElegido, enTresD, moduloDelValle };
 
   // Pausar lo que no se ve.
   const alVisibilidad = () => {

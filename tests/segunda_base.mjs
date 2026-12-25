@@ -40,6 +40,8 @@ export async function servidor(escenario='anio', cwd=raiz, red='al-dia') {
 
 export async function pagina(browser,url,{width=390,height=844,escala=1,lector=false,muestra=false,tema='claro',hora='12',dia='2026-03-10',efectos='todos',config={},movil=width<500,diaReal=false,hoy=DIA_DATOS}={}){
   const ctx=calma(await browser.newContext({viewport:{width,height},deviceScaleFactor:escala,isMobile:movil,hasTouch:movil,timezoneId:'America/El_Salvador',locale:'es-SV'}));
+  // (650) `MUNDO=reino`: la misma prueba con otro mapa. Quien pide el valle de siempre recibe el de ese mundo (valle3d/mundos.mjs).
+  if(process.env.MUNDO)await ctx.route('**/valle-3d.js*',r=>r.continue({url:r.request().url().replace('/valle-3d.js',`/valle-3d-${process.env.MUNDO}.js`)}));
   const data=lector?{usuario:'Ana',clave:'lectora-de-prueba'}:{usuario:muestra?'Luna':'Daf3r',clave:'clave-de-prueba-12'};
   if(!diaReal)await ctx.addInitScript(diaDeLosDatos,hoy);
   assert.ok((await ctx.request.post(url+'/api/login',{headers:{Origin:url,'X-Libro':'1'},data})).ok());

@@ -2,6 +2,7 @@
 // campamento y las chispas de cada etapa. Aquí no hay reloj ni historia: quien la cuenta dice hasta dónde va «Tú» y qué toma toca.
 import * as T from 'three';
 import { U } from './materiales.js';
+import { GIRO as giros } from './mundo.js';
 import { enLargo, largos } from './terreno.js';
 import { mezcla, paso, semilla, tabla, tope } from './util.js';
 
@@ -18,8 +19,7 @@ function eje(s) {
   const v = tope(s, 0, L), i = Math.floor(v);
   return ejes[i].clone().lerp(ejes[i + 1], v - i);
 }
-/** Por qué lado va la cámara a cada metro. Al llegar a la cabaña y a la torre se pone a la derecha y, al pasar, a la izquierda: así él las tapa lo menos posible. */
-const GIRO = tabla([[0, -0.12], [24, 0.06], [48, 0.32], [59, 0.33], [81, -0.1], [92, 0], [110, 0.24], [133, -0.1], [152, -0.06], [L, -0.12]]);
+const GIRO = tabla(giros(L));
 /** La cámara que acompaña a «Tú» a `s` metros de la salida, siempre por delante de la ladera: por ahí no la tapa ningún pino. `as`: ancho entre alto. */
 export function acompana(s, as) {
   const c = eje(s), giro = GIRO(s), sube = 0.21, d = 44, o = c.clone();

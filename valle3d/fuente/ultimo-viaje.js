@@ -248,7 +248,7 @@ export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], mascotas =
     const saluda = prisa ? 0 : 3.6, prado = metros(centro, [33.8, 103.9]);
     // De la puerta hacia atrás: dónde se queda cada quien mientras se abre.
     const adentro = 1.3, frente = (s, m) => s.largo - adentro - m;
-    const salen = prisa ? 5.6 : 6.4;
+    const salen = prisa ? 5.6 : 7.4; // (652) con un segundo menos, el de adelante no alcanzaba a sacar sus dos metros y llegaba a la puerta casi pegado
     const abre = 0.9, dosAntes = final.par ? centro.largo : frente(centro, 4.5), dos = marcha(dosAntes, vel(centro), saluda ? [[prado, saluda]] : [], salen + 0.75);
     /** Cuánto más ha andado cada quien al llegar al puentecito: con eso se sabe quién va delante, aunque sus caminos no midan lo mismo. */
     const comun = metros(centro, [43.2, PUENTE.z]), restas = [B, null, C].map((s) => (s ? metros(s, [43.2, PUENTE.z]) - comun : 0));

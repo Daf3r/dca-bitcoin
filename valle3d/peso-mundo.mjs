@@ -1,0 +1,79 @@
+// (652) Lo que pesa cada mundo en la portada, al lado del valle de siempre: llamadas y triángulos (un cuadro entero, con sus sombras y su reflejo), lo que ocupan las formas
+// y lo que tarda en armarse, a 1920, 390 y 844 × 390, en un día corriente, en Nochebuena y con el pueblo lleno y lluvia. El tope son 320 llamadas.
+//   node peso-mundo.mjs [mundo…]      sin nombres, el de siempre y todos los demás
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as esbuild from 'esbuild';
+import { delMundo, MUNDOS } from './mundos.mjs';
+
+const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
+const quienes = process.argv.length > 2 ? process.argv.slice(2).map((m) => (m === 'valle' ? '' : m)) : ['', ...MUNDOS];
+const PANTALLAS = [[1920, 1080, false], [390, 844, true], [844, 390, true]];
+const lleno = { n: 16, parte: null, nuevo: '', recien: '', obras: 6, lleva: 0, arbol: 12 };
+const DIAS = {
+  corriente: { hora: 'dia', dia: { hoy: '2027-06-10', turno: '' } },
+  noche: { hora: 'noche', dia: { hoy: '2027-06-10', turno: '' } },
+  Nochebuena: { hora: 'noche', dia: { hoy: '2026-12-24', turno: '', navidad: true } },
+  'Nochebuena, pueblo lleno': { hora: 'noche', dia: { hoy: '2026-12-24', turno: '', navidad: true, pueblo: lleno } },
+  'pueblo lleno y lluvia': { hora: 'dia', dia: { hoy: '2027-06-10', turno: '', pueblo: lleno, tiempo: { lluvia: 1, gris: 1, charcos: 0.5 } } },
+};
+// Aquí no hay tarjeta gráfica y pintar tarda: como solo se cuenta, las órdenes de dibujo no hacen nada.
+const entrada = `for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {};
+import { montar } from './montar.js';
+window.mide = async (an, al, ligero, { solo, ...op }) => {
+  const c = document.createElement('canvas'), formas = new Set(); let e, tarda = performance.now(); document.body.replaceChildren(c); c.style.cssText = 'width:' + an + 'px;height:' + al + 'px';
+  const v = await montar(c, { caja: () => [an, al], altitud: 0.6, ligero, fijo: true, foto: !solo, alArmar: (a) => { e = a.e; }, ...op });
+  tarda = performance.now() - tarda;
+  let calls = 0, triangles = 0;
+  // Con «foto», cada cuadro lleva de una vez lo que la app reparte entre varios: el espejo del agua, las sombras y la escena. Es lo más caro que puede salir.
+  for (let i = 0; i < 3 && !solo; i++) { v.cuadro({ t: 40 + i }); calls = Math.max(calls, v.info.calls); triangles = Math.max(triangles, v.info.triangles); }
+  let bytes = 0; e.traverse((o) => { if (o.geometry) formas.add(o.geometry); });
+  for (const g of formas) for (const q of [...Object.values(g.attributes), g.index]) bytes += (q?.array ?? q?.data?.array)?.byteLength ?? 0;
+  v.destruye();
+  return { calls, triangles, bytes, tarda };
+};
+window.listo = true;`;
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const codigo = [];
+let pasa = 0;
+try {
+  const salen = await Promise.all(quienes.map(async (mundo) => {
+    const { outputFiles } = await esbuild.build({ stdin: { contents: entrada, resolveDir: join(aqui, 'fuente') }, plugins: [delMundo(mundo)], write: false, bundle: true, format: 'iife', target: 'es2022', minify: true, logLevel: 'warning' });
+    const guion = outputFiles[0].text;
+    codigo.push([mundo, guion]);
+    return Promise.all(PANTALLAS.map(async ([an, al, ligero]) => {
+      const p = await b.newPage({ viewport: { width: an, height: al } }), sale = {};
+      p.setDefaultTimeout(200000);
+      p.on('pageerror', (e) => console.error(e.stack.slice(0, 900)));
+      await p.setContent('<!doctype html><body style="margin:0"></body>');
+      await p.addScriptTag({ content: guion });
+      await p.waitForFunction(() => window.listo);
+      for (const [n, op] of Object.entries(DIAS)) sale[n] = await p.evaluate((q) => window.mide(...q), [an, al, ligero, op]);
+      await p.close();
+      return sale;
+    }));
+  }));
+  for (const [j, [an, al]] of PANTALLAS.entries()) {
+    console.log(`\n${an} × ${al}`);
+    for (const n of Object.keys(DIAS)) for (const [i, m] of quienes.entries()) {
+      const q = salen[i][j][n];
+      if (q.calls > 320) pasa++;
+      console.log(`  ${n.padEnd(25)} ${(m || 'valle').padEnd(6)} ${String(q.calls).padStart(4)} llamadas  ${(q.triangles / 1e6).toFixed(2)} M triángulos  ${(q.bytes / 1e6).toFixed(0)} MB de formas`);
+    }
+  }
+  // Lo que tarda en armarse se mide aparte y de a uno, para que no se estorben: el mejor de cuatro.
+  console.log('');
+  for (const [mundo, guion] of codigo) {
+    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    p.setDefaultTimeout(200000);
+    await p.setContent('<!doctype html><body style="margin:0"></body>');
+    await p.addScriptTag({ content: guion });
+    await p.waitForFunction(() => window.listo);
+    const l = [];
+    for (let i = 0; i < 4; i++) l.push((await p.evaluate((q) => window.mide(...q), [390, 844, true, { ...DIAS.corriente, solo: true }])).tarda);
+    console.log(`Armar ${mundo || 'valle'}: ${(Math.min(...l) / 1000).toFixed(1)} s, sin tarjeta gráfica`);
+    await p.close();
+  }
+} finally { await b.close(); }
+if (pasa) { console.error(`\n${pasa} por encima de 320 llamadas`); process.exitCode = 1; }

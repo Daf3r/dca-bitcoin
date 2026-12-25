@@ -1,0 +1,42 @@
+// (650) Los mundos del valle: un mismo código y, en su carpeta, lo que cada mapa pone distinto. `fuente/` es el valle de siempre; `fuente/<mundo>/x.js` toma
+// el lugar de `fuente/x.js` cuando se compila ese mundo. Quien importa `./x.js` no se entera. Reglas:
+// · Desde la carpeta de un mundo, `./x.js` es lo del mundo (o, si no lo tiene, lo común) y `../x.js`, literalmente el de siempre.
+// · A uno que tiene reemplazo solo lo puede pedir su reemplazo: así nunca hay dos copias del mismo módulo, cada una con su estado.
+// Las herramientas de esta carpeta (postales, giros, caras…) dibujan el mundo que diga `MUNDO`: `MUNDO=reino node postales.mjs …`.
+import { existsSync, readFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as esbuild from 'esbuild';
+
+const aqui = dirname(fileURLToPath(import.meta.url)), fuente = join(aqui, 'fuente'), app = join(aqui, '../app/static');
+/** Los mundos con su propio archivo en la app. El de siempre es `valle-3d.js`. */
+export const MUNDOS = ['reino'];
+export const archivoDe = (mundo) => join(app, mundo ? `valle-3d-${mundo}.js` : 'valle-3d.js');
+/** Las mallas ya esculpidas de un mundo (cuece.mjs). */
+export const cocidoDe = (mundo) => join(app, `${mundo}.bin`);
+
+/**
+ * El complemento de esbuild que arma un mundo. `cocido`: de dónde salen sus mallas: 'dentro' del propio archivo (las herramientas y las pruebas, que no tienen
+ * a quién pedírselas), 'aparte' (la app las baja) o 'crudo' (sin ellas: se esculpen ahí mismo; es como las hace cuece.mjs). `puestos` junta los que cambiaron.
+ */
+export const delMundo = (mundo = process.env.MUNDO ?? '', { cocido = 'dentro', puestos = new Set() } = {}) => ({
+  name: 'mundo', setup(b) {
+    if (!mundo) return;
+    const suya = join(fuente, mundo);
+    if (!existsSync(suya)) throw new Error(`No existe el mundo «${mundo}» en ${fuente}`);
+    b.onResolve({ filter: /^\.\.?\/[^/]*\.js$/ }, ({ path, importer, resolveDir }) => {
+      const p = resolve(resolveDir, path), dentro = dirname(importer) === suya, n = basename(p), de = join(suya, n);
+      if (dentro && path.startsWith('./')) return existsSync(p) ? undefined : { path: join(fuente, n) };
+      if (dirname(p) !== fuente || !existsSync(de)) return;
+      if (!dentro) { puestos.add(n); return { path: de }; }
+      if (basename(importer) !== n) return { errors: [{ text: `${mundo}/${basename(importer)} pide «${path}», pero este mundo tiene el suyo: usa «./${n}»` }] };
+    });
+    if (cocido === 'aparte') return;
+    // `cocido.js` (el que las baja) cede su lugar a uno que ya las trae.
+    b.onLoad({ filter: /\/cocido\.js$/ }, ({ path }) => (dirname(path) === suya ? { contents: cocido === 'crudo' ? 'export const prepara = async () => {}; export const mallas = () => null;' : `import b from 'mallas:${mundo}'; const l = b.buffer; export const prepara = async () => {}; export const mallas = () => l;`, loader: 'js', resolveDir: suya } : undefined));
+    b.onResolve({ filter: /^mallas:/ }, ({ path }) => ({ path, namespace: 'mallas' }));
+    b.onLoad({ filter: /.*/, namespace: 'mallas' }, () => ({ contents: readFileSync(cocidoDe(mundo)), loader: 'binary' }));
+  },
+});
+/** El `build` de esbuild para las herramientas: el valle del mundo que diga `MUNDO`, con sus mallas dentro. */
+export const build = (op) => esbuild.build({ target: 'es2022', ...op, plugins: [delMundo(), ...(op.plugins ?? [])] });

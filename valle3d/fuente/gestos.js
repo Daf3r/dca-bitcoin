@@ -1,6 +1,8 @@
 // Cómo se mueven los ositos. Cada brazo tiene hombro, codo y muñeca: aquí se dice dónde va la patita y hacia dónde mira la palma, y el
 // brazo se dobla solo para llegar. Al caminar, el brazo de un lado va con la pata del otro; el pie se apoya plano y empuja con la punta.
 import * as T from 'three';
+import { oficiosMundo } from './gestos-mundo.js';
+import { PATAS_CUELGAN } from './mundo.js';
 import { peso } from './peso.js';
 import { paso, tope } from './util.js';
 
@@ -303,6 +305,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       mueve(diestro, x * 0.93, x * 0.36, 0);
       return [0.05 * abs(sin(v / 2)), 0, 0.05 * sin(v / 2)];
     },
+    ...oficiosMundo({ cada, mueve, inclina, zurdo, diestro, su, casa: base[8] }), // (652)
   }[quien] ?? (() => [0, 0, 0]);
   const ORO = new T.Quaternion();
   const pesa = peso(b, base);
@@ -361,6 +364,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     } else {
       fi.rotation.set(0.05 * sin(f * 1.1) + 0.05, 0, 0.05 * sin(f * 0.7));
       fd.rotation.set(0.05 * sin(f * 1.1 + 2.2) + 0.05, 0, 0.05 * sin(f * 0.7 + 1.9));
+      if (PATAS_CUELGAN && quien !== 'guia') for (const [p, l, q] of [[pi, -1, 0], [pd, 1, 1.7]]) { const v = sin(f * 1.35 + q) * 0.5 + 0.5; p.rotation.set(0.4 + 0.34 * v * paso(-0.3, 0.5, sin(f * 0.21)), 0, 0); }
     }
     // Los brazos, de reposo.
     for (const a of brazos) {

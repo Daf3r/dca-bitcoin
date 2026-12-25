@@ -4,11 +4,12 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, halos } from './camino.js';
 import { mate } from './materiales.js';
+import { CABLE_ARRIBA as ARRIBA, TORRES_ALTO } from './mundo.js';
 import { estatua, pielYLinea } from './osos.js';
 import { altura } from './terreno.js';
 import { mezcla, Modelo, paso } from './util.js';
 
-const ABAJO = [51.2, 64.6], ARRIBA = [39.2, 31.6], DX = ABAJO[0] - ARRIBA[0], DZ = ABAJO[1] - ARRIBA[1], LARGO = Math.hypot(DX, DZ), RUMBO = Math.atan2(DX, DZ);
+const ABAJO = [51.2, 64.6], DX = ABAJO[0] - ARRIBA[0], DZ = ABAJO[1] - ARRIBA[1], LARGO = Math.hypot(DX, DZ), RUMBO = Math.atan2(DX, DZ);
 /** Del pie (0) a lo alto (1), con `l` metros hacia un lado. */
 const enLinea = (u, l = 0) => [ABAJO[0] - DX * u + (DZ / LARGO) * l, ABAJO[1] - DZ * u - (DX / LARGO) * l];
 /** Distancia en planta al cable: ahí no crece nada alto. */
@@ -26,7 +27,7 @@ const LADO = 1.62, CAE = 3.9, PISO_A = altura(...ABAJO) + 2.6 /* más bajo, la r
  * Los apoyos del cable: [cuánto del recorrido, altura]. En cada estación va parejo un trecho (561): si no, la cabina llegaba por debajo del
  * andén de arriba y lo atravesaba, y a la de abajo llegaba flotando. TORRES dice cuáles llevan torre y PORTICOS, cuáles un pórtico: ahí la cabina pasa por en medio.
  */
-const TORRES = [2, 3], PORTICOS = [1, 4], APOYOS = [[0, PISO_A + CAE + 0.1], [2.7 / LARGO, PISO_A + CAE + 0.45], ...[[0.41, 7.7], [0.73, 9.2]].map(([u, h]) => [u, altura(...enLinea(u)) + h]), [1 - 5.6 / LARGO, PISO_B + CAE + 0.1], [1, PISO_B + CAE + 0.1]];
+const TORRES = [2, 3], PORTICOS = [1, 4], APOYOS = [[0, PISO_A + CAE + 0.1], [2.7 / LARGO, PISO_A + CAE + 0.45], ...[0.41, 0.73].map((u, i) => [u, altura(...enLinea(u)) + TORRES_ALTO[i]]), [1 - 5.6 / LARGO, PISO_B + CAE + 0.1], [1, PISO_B + CAE + 0.1]];
 /** (561) En las torres los cables van más abiertos que en las poleas: con lo ancho de las estaciones, la cabina rozaba las patas. */
 const ABRE = [1, 1, 1.42, 1.42, 1, 1];
 function cable(u, l, p = new T.Vector3()) {
@@ -44,8 +45,8 @@ function carro(u, l, p) {
 /** (561) La estación de abajo, para quien anda por ella: de sus medidas (x a lo ancho, z hacia el valle) al valle; la altura de las tablas y cuánto está girada. */
 export const ANDEN = { y: PISO_A + 0.06, ry: RUMBO, x: -LADO, en: (a, b) => [ABAJO[0] + a * Math.cos(RUMBO) + b * Math.sin(RUMBO), ABAJO[1] - a * Math.sin(RUMBO) + b * Math.cos(RUMBO)] };
 export const ESTACION = new T.Vector3(ARRIBA[0], PISO_B, ARRIBA[1]);
-/** Un punto del cable: 0 abajo, 1 arriba. */
-export const enElCable = (u) => cable(u, 0);
+/** Un punto del cable: 0 abajo, 1 arriba. `lado`: 0, el del medio; -1 y 1, los que llevan cabina. */
+export const enElCable = (u, lado = 0) => cable(u, lado * LADO);
 
 const MAD = '#a9683a', MADO = '#6e4026', TEJA = '#1d7f80', FIERRO = '#2b3f4c', CREMA = '#fff4de', ROJO = '#dd4a34';
 /** Una estación, con la salida de las cabinas hacia -z. `suelo(x, z)` da la altura del terreno bajo ella, desde su piso. */

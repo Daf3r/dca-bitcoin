@@ -1,0 +1,41 @@
+// (650) Los mapas en la app: sin pedir nada se baja el valle de siempre y ni un byte del reino; con `?mundo=reino`, el reino y su peña, y el de siempre no.
+// Sigue al recargar, se vuelve con `?mundo=valle`, y si la peña no llega queda el dibujo: nunca un valle sin su montaña.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { pagina, servidor } from './segunda_base.mjs';
+
+delete process.env.MUNDO; // aquí el mapa se pide como lo pide una persona
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), s = await servidor('anio');
+try {
+  const { p, foto, cerrar } = await pagina(b, s.url, { width: 390, height: 844, hora: 10, config: { tresd: '3d' } });
+  p.setDefaultTimeout(150_000);
+  const pedidos = /** @type {string[]} */ ([]);
+  p.on('request', (r) => { const n = /\/(valle-3d(?:-\w+)?\.js|reino\.bin)\?v=\w/.exec(r.url())?.[1]; if (n) pedidos.push(n); });
+  /** Abre una dirección y dice qué va a bajar: lo que se adelanta desde la cabeza y el módulo que se va a montar. */
+  const abre = async (/** @type {string} */ ruta) => {
+    pedidos.length = 0;
+    await p.goto(`${s.url}${ruta}`, { waitUntil: 'domcontentloaded' });
+    return p.evaluate(() => {
+      const van = [...document.head.querySelectorAll('link')].map((l) => l.href), monta = /** @type {any} */ (window).libroEfectos.moduloDelValle(van.find((h) => h.includes('/paisaje-3d.js')));
+      return [...new Set([...van, monta].flatMap((h) => /\/(valle-3d(?:-\w+)?\.js|reino\.bin)\?v=\w/.exec(h)?.[1] ?? []))].sort();
+    });
+  };
+  const VALLE = ['valle-3d.js'], REINO = ['reino.bin', 'valle-3d-reino.js'];
+  assert.deepEqual(await abre('/'), VALLE, 'sin pedir nada, el valle de siempre');
+  assert.deepEqual(await abre('/?mundo=reino'), REINO, 'el reino, con su peña y sin el de siempre');
+  await p.waitForSelector('html[data-tresd] .escena > .valle-3d', { state: 'attached' });
+  assert.deepEqual(pedidos.toSorted(), REINO, 'montado, eso es lo que se bajó, y una sola vez');
+  await foto('reino-390');
+  assert.deepEqual(await abre('/'), REINO, 'sigue en el reino al volver a entrar');
+  assert.deepEqual(await abre('/?mundo=valle'), VALLE, 'y se vuelve al de siempre');
+  assert.deepEqual(await abre('/?mundo=otro'), VALLE, 'uno que no existe es el de siempre');
+  // La peña no llega: ni valle a medias ni app rota.
+  await p.route('**/reino.bin*', (r) => r.fulfill({ status: 503, body: '' }));
+  await p.goto(`${s.url}/?mundo=reino`);
+  await p.waitForSelector('html:not([data-espera3d]):not([data-tresd])', { state: 'attached' });
+  const queda = await p.evaluate(() => ({ dibujo: getComputedStyle(/** @type {Element} */ (document.querySelector('#montana > :first-child'))).visibility, lienzo: document.querySelectorAll('.escena > .valle-3d').length, saldo: document.getElementById('v-sats')?.innerText ?? document.querySelector('.escena')?.textContent?.trim().slice(0, 12) }));
+  assert.equal(queda.dibujo, 'visible', 'queda el dibujo');
+  assert.equal(queda.lienzo, 0, 'sin un lienzo vacío encima');
+  await cerrar();
+  console.log('Los mapas: cada uno se baja solo cuando toca, sigue al recargar, y sin la peña queda el dibujo.');
+} finally { await b.close(); s.parar(); }

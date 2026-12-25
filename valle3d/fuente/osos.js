@@ -8,6 +8,8 @@ import { AGARRE, gestos } from './gestos.js';
 import { vistenAeronauta } from './ropa-aeronauta.js';
 import { vistenForasteros } from './ropa-forasteros.js';
 import { vistenCuento } from './ropa-cuento.js';
+import { sueltosMundo } from './gestos-mundo.js';
+import { vistenMundo } from './ropa-mundo.js';
 import { vistenPatria } from './ropa-patria.js';
 import { vistenVecinos } from './ropa-vecinos.js';
 import { mezcla, Modelo, paso, tabla, tope } from './util.js';
@@ -1113,10 +1115,11 @@ Object.assign(VESTIR, vistenAeronauta({ base, prenda, bufanda, boton, correa, en
 const COSE = { base, prenda, falda, sombrero, gorra, lentes, bigote, panuelo, correa, boton, flor, sabana, enRopa, enTorso, enCofia, anchoTorso, FONDO, CUERPO, CABEZA, PIE_I, PIE_D };
 Object.assign(VESTIR, vistenPatria(COSE), vistenCuento({ ...COSE, PELO })); // (581, 584)
 Object.assign(VESTIR, vistenVecinos({ ...COSE, PELO, pano, tela, saco, SUELTO, MANO_D, ala, rayada, peto, OREJA, HOCICO, NARIZ, RUBOR, ROJO, ORO, reparte })); // (633)
+Object.assign(VESTIR, vistenMundo({ ...COSE, PELO, ORO, SUELTO, pano, ala })); // (650)
 const SENTADOS = new Set(['guia', 'camisita', 'chiquitin']);
 for (const t of Object.keys(ATUENDO)) for (const [q, peana] of [['tu', true], ['caminante', false]]) VESTIR[`${q}-${t}`] = (m) => VESTIR.tu(m, peana, ATUENDO[t]);
 /** Lo suelto: de qué hueso cuelga y por dónde se mece. */
-const SUELTOS = { globero: [MANO_D, [33, 52, 14]], osezno: [MANO_D, [31, 74, 21]], pescador: [MANO_D, [38, 80, 74]], panadera: [CUERPO, [0, 20, 22]], cartero: [MANO_D, [22.5, 37.4, 27.4]], farolero: [MANO_D, [40, 60, 19]] };
+const SUELTOS = { globero: [MANO_D, [33, 52, 14]], osezno: [MANO_D, [31, 74, 21]], pescador: [MANO_D, [38, 80, 74]], panadera: [CUERPO, [0, 20, 22]], cartero: [MANO_D, [22.5, 37.4, 27.4]], farolero: [MANO_D, [40, 60, 19]], ...sueltosMundo(MANO_D) };
 
 /**
  * Un oso listo para vivir: `obj` va a la escena y `anima(t, …)` lo mueve (gestos.js). `fase` evita que todos hagan lo mismo a la vez. `con`: las prendas
@@ -1191,4 +1194,14 @@ export const QUIENES = Object.keys(VESTIR);
 export function estatua(quien, ...prendas) {
   const l = [molde(quien), ...prendas.map((p) => molde(quien, ...p))], junta = (i) => mergeGeometries(l.map((x) => { const c = x[i].clone(); for (const k of ['skinIndex', 'skinWeight']) c.deleteAttribute(k); return c; }));
   return [junta(0), junta(1)];
+}
+/** (651) La misma, con menos puntos: a más de cien metros no hacen falta los de quien saluda en la plaza. Solo la usa cuece.mjs. */
+export function estatuaLigera(quien, cuanto = 0.26) {
+  const detalle = calidad.detalle, de = moldes.get(quien);
+  calidad.detalle = cuanto;
+  moldes.delete(quien);
+  const r = estatua(quien);
+  calidad.detalle = detalle;
+  if (de) moldes.set(quien, de); else moldes.delete(quien);
+  return r;
 }

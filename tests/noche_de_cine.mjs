@@ -9,7 +9,7 @@ const lee = (f) => readFile(new URL(`../app/static/${f}`, import.meta.url), 'utf
 const vistos = new Set(), carga = async (f) => {
   if (vistos.has(f)) return;
   vistos.add(f);
-  if (f !== 'valle-3d.js') for (const [, g] of (await lee(f)).matchAll(/(?:from|import)\s*\(?\s*'\.\/([\w-]+\.js)'/g)) await carga(g);
+  if (!/^valle-3d.*\.js$/.test(f)) for (const [, g] of (await lee(f)).matchAll(/(?:from|import)\s*\(?\s*'\.\/([\w-]+\.js)'/g)) await carga(g);
 };
 for (const f of ['ambiente.js', 'ambiente-3d.js', 'visita.js']) await carga(f);
 assert.ok(vistos.has('dia-3d.js'));

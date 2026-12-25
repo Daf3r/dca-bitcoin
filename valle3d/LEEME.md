@@ -9,7 +9,7 @@ La portada del Libro DCA en 3D de verdad: la misma montaña, el pueblo de los os
 cd valle3d
 npm ci
 node compilar.mjs          # la demostración, en salida/ (o en la carpeta que se le pase)
-node compilar.mjs --app    # app/static/valle-3d.js
+node compilar.mjs --app    # app/static/valle-3d.js, valle-3d-reino.js y reino.bin
 node compilar.mjs --grafica <carpeta>    # la página que mide una gráfica con este valle (490)
 ```
 
@@ -41,6 +41,7 @@ Para las capturas: `?foto` pinta un solo cuadro; se combina con `hora=dia|tarde|
 - `maqueta.js`: el valle sobre una mesa, para darle la vuelta ([622](../docs/campamentos/622-la-maqueta.md)). `maqueta-corte.js` lo recorta por el borde y hace el canto; `maqueta-cielo.js`, las nubes de algodón y la lluvia. Se arma la primera vez que se abre.
 - `talla.js`, `espalda.js` y `fondos.js`: la ladera de atrás de la montaña, su bosque y los patios de las casas ([621](../docs/campamentos/621-la-espalda-del-valle.md)).
 - `una-pieza.js`: lo pequeño que comparte material se dibuja de una vez ([631](../docs/campamentos/631-las-casas-y-la-calle-nueva.md), «Cuánto pesa»). Un enser nuevo entra solo si usa el material de `enseres.js: arma`, y entonces no cuesta un dibujo más; con un `mate()` propio cuesta dos o tres. Los pájaros van aparte (`bichos`): esos sí se juntan enteros, aunque lleven huesos. El tope, con los días de verdad y también en los paseos, lo mide `tests/un_dibujo.mjs`.
+- **Los mundos** ([650](../docs/campamentos/650-los-mundos-del-valle.md)): `fuente/reino/x.js` toma el lugar de `fuente/x.js` en el reino, que se ve con `?mundo=reino`. Lo que cambia de un mapa a otro va en su `mundo.js`, `ropa-mundo.js` o `gestos-mundo.js`, no con un `if`. **Todas las herramientas y pruebas dibujan el mundo de `MUNDO`** (`MUNDO=reino node postales.mjs …`); sin eso, el valle de siempre. `cuece.mjs` esculpe la peña y la guarda en `reino.bin`; `compilar.mjs --app` lo llama solo si hace falta. `peso-mundo.mjs` pesa un mapa al lado del otro. Un cambio en algo común se mira en los dos.
 - `grafica.html` y `grafica.js`: la página que mide una gráfica: el valle como estaba, como está y con cada vez más carga.
 
 **Mirar el valle por todos los lados** (620 a 623): `giros.mjs` saca una hoja con la vuelta completa o con las cámaras que se le den (`--tomas`), y con `--maqueta`, sobre su mesa; debajo de cada foto van las llamadas y los triángulos. `camara-maqueta.mjs` comprueba que su cámara va pareja y no se mete en nada, y `peso-maqueta.mjs`, lo que pesa en vivo.

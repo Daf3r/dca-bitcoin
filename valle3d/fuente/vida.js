@@ -5,8 +5,10 @@ import { antesDeIr } from './camina.js';
 import { brillo, halos } from './camino.js';
 import { juego } from './detalles.js';
 import { TOMA } from './gestos.js';
+import { enCampamento } from './gestos-mundo.js';
 import { MUELLE } from './laguna.js';
-import { mate } from './materiales.js';
+import { mate, U } from './materiales.js';
+import { FAROLITO } from './mundo.js';
 import { oso } from './osos.js';
 import { PISO } from './pueblo.js';
 import { rellanos } from './terreno.js';
@@ -73,7 +75,7 @@ export function vida() {
   pon('chiquitin', o.x + 3.05, o.y, o.z + 0.45, { alto: 4.5, ry: -0.2 }, conNieve('chiquitin', 0, saludo(17, 12.5, 1)));
   // «Tú», donde acaba lo recorrido.
   const quieto = saludo(13, 4), sube = { anda: 0, zanco: 0 };
-  const yo = pon('tu', 0, 0, 0, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, (t) => (sube.anda > 0.01 ? sube : quieto(t)));
+  const yo = pon('tu', 0, 0, 0, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, (t) => (sube.anda > 0.01 ? sube : { ...quieto(t), ...enCampamento(U.uTu.value, t) }));
   // El pueblo.
   const A = 3.55, N = talla('2026-12-24');
   pon('panadera', -33.4, PISO, 97.6, { alto: A, ry: 0.06 }, brinco(15, 6));
@@ -116,7 +118,7 @@ export function vida() {
   pon('osezno', 0, 0, 0, { alto: N * 1.04 }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 1.95, desde: 7.9 }));
 
   // El farolito de la cumbre y una sombra de contacto bajo cada uno.
-  const m = new Modelo(), v = new Modelo(), fx = o.x - 0.9, fz = o.z + 1.75;
+  const m = new Modelo(), v = new Modelo(), fx = o.x - 0.9, fz = o.z + FAROLITO;
   m.cil(0.34, 0.34, 0.14, '#22323f', { x: fx, y: o.y + 0.07, z: fz, n: 10 }).cil(0.36, 0.12, 0.26, '#22323f', { x: fx, y: o.y + 0.86, z: fz, n: 10 }).tubo([[fx - 0.24, o.y + 0.9, fz], [fx, o.y + 1.32, fz], [fx + 0.24, o.y + 0.9, fz]], 0.035, '#22323f', { n: 5 });
   v.cil(0.25, 0.25, 0.6, '#fff3d0', { x: fx, y: o.y + 0.43, z: fz, n: 12 });
   const far = new T.Mesh(m.geometria(), mate()), luz = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
