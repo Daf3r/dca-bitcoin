@@ -33,7 +33,7 @@ export const hoyDelValle = () => {
 };
 /** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js), cuenta la película (pelicula-3d.js) o posa (antes-y-hoy.js), quien tiene
  * el lienzo. `margen`: lo que dejan libre sus textos, arriba y abajo; `dia`: lo que se ve, si no es hoy; `quieto`: no se pinta solo, se retrata.
- * @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void, ventana?: Window, margen?: () => [number, number], dia?: () => object, quieto?: boolean } | null} */
+ * @type {{ marco: HTMLElement, pie: () => number, alApagar: () => void, ventana?: Window, margen?: () => number[] | undefined, dia?: () => object, quieto?: boolean } | null} */
 let fuera = null;
 /** (495) En la tele, la cámara pasea (tele-3d.js): cómo soltarla, y si ahora la pantalla enseña otra cosa. */
 let suelta = null, tapada = () => false, llega = false;

@@ -38,6 +38,9 @@ try {
   for (let i = 0; i < 9; i++) { await pulsa('am-lugar'); titulos.push((await cartel()).split('\n')[0]); }
   assert.deepEqual(titulos.slice(1), ['La escuela', 'El caminante', 'La cumbre', 'Desde la cumbre', 'La milpa', 'La laguna', 'La playa', 'El viaducto', 'Mira por donde quieras']);
   assert.ok(await p.evaluate(() => document.documentElement.hasAttribute('data-am-gira')));
+  await pulsa('am-lugar'); // (622) después de girar, la maqueta, y de ahí al valle entero
+  assert.match(await cartel(), /^La maqueta/);
+  assert.ok(await p.evaluate(() => document.documentElement.hasAttribute('data-am-maqueta')));
   await pulsa('am-lugar');
   assert.deepEqual([await cartel(), await p.evaluate(() => document.documentElement.hasAttribute('data-am-gira'))], ['', false], 'de lejos no hace falta cartel');
   assert.doesNotMatch(await p.innerText('body'), /sats|\$|\d{3,}/, 'ni una cifra del libro');

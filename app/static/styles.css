@@ -15020,7 +15020,7 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 #d-recorrido::backdrop { background: none; backdrop-filter: none; }
 #d-recorrido .valle-3d { opacity: 1; transition: none; }
 #d-recorrido .v3-dice { position: absolute; left: 0; top: 0; pointer-events: none; }
-#d-recorrido .cierre-libro, .rv-cartel > div, .rv-barra {
+#d-recorrido .cierre-libro, .rv-cartel > div, .rv-barra, .rv-mesa {
   background: linear-gradient(180deg, #17525bf2, #0a3640f2 46%, #082c36f2);
   box-shadow: inset 0 1px 0 #d8fff852, inset 0 0 0 1px #8fe6d62e, 0 2px 5px #0010187a, 0 18px 38px -14px #000f18c2;
 }
@@ -15052,23 +15052,26 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 #d-recorrido :is(.rv-toda, .rv-sonido)[aria-pressed="true"] { color: #ffd58c; }
 .rv-sonido[aria-pressed="true"] .rv-no, .rv-sonido[aria-pressed="false"] .rv-si { display: none; }
 @media (max-width: 480px), (max-width: 680px) and (min-height: 521px) { .rv-mandos { flex-direction: column-reverse; } .rv-cartel { width: min(23rem, calc(100vw - 100px)); } }
+/* Once lugares: columnas iguales mientras quepan; si no, cada una mide al menos su nombre con su aire, y las cortas ceden sitio. Con otra letra, desliza. */
 .rv-barra {
-  position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px;
-  width: min(50rem, calc(100vw - 20px)); padding: 7px; border-radius: 30px;
+  position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 2px;
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  width: min(55rem, calc(100vw - 20px)); padding: 7px; border-radius: 30px;
 }
-.rv-barra button { display: grid; justify-items: center; align-content: center; gap: 5px; min-width: 0; min-height: 62px; padding: 6px 2px; border: 0; border-radius: 23px; background: none; color: #d9efea; font: 640 .9375rem/1 var(--sans); letter-spacing: -.012em; cursor: pointer; }
+.rv-barra button { display: grid; justify-items: center; align-content: center; gap: 5px; min-width: 0; min-height: 62px; padding: 6px 5px; border: 0; border-radius: 23px; background: none; color: #d9efea; font: 640 .9375rem/1 var(--sans); letter-spacing: -.012em; cursor: pointer; }
 .rv-barra svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .rv-barra button[aria-pressed="true"] {
   color: #fff3d6; font-weight: 720; background: radial-gradient(74% 96% at 50% 0, #ffcf7a70, #ffb9531c 62%, transparent), #ffffff0f; box-shadow: inset 0 1.5px 0 #ffe3a6c9, inset 0 0 0 1px #ffd48a42;
 }
 #d-recorrido button:focus-visible { outline: 3px solid #ffd58c; outline-offset: 2px; }
 @media (hover: hover) { .rv-barra button[aria-pressed="false"]:hover { background: #ffffff14; color: #fff; } }
-@media (max-width: 900px) { .rv-barra button { font-size: .8125rem; } } /* diez lugares */
+@media (max-width: 900px) { .rv-barra button { font-size: .8125rem; } }
+@media (min-width: 681px) and (max-width: 900px) { .rv-barra button { font-size: min(.8125rem, 1.85vw); } }
+.rv-barra::-webkit-scrollbar { display: none; }
 /* En el teléfono, cada uno con su dibujo, y el nombre solo en el elegido, que se abre para que quepa con cualquier letra. (552) Como ya no caben todos con
    una zona de toque cómoda, la barra se desliza con el dedo y el elegido se trae solo a la vista. */
-@media (max-width: 680px), (max-height: 520px) and (max-width: 900px) {
-  .rv-barra { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-  .rv-barra::-webkit-scrollbar { display: none; }
+@media (max-width: 680px), (max-height: 520px) and (max-width: 1000px) {
+  .rv-barra { display: flex; }
   .rv-barra button { flex: 1 0 var(--toque); }
   .rv-barra button[aria-pressed="true"] { flex: 1.9 0 auto; padding-inline: 12px; }
   .rv-barra button[aria-pressed="false"] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -18140,5 +18143,23 @@ html #d-cuento button.cn-cerrar { position: absolute; right: 12px; top: 12px; z-
 #d-cuento .cn-pie { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 4px; }
 #d-cuento .cn-pie .enlace { min-height: var(--toque); }
 @media (max-height: 520px) { #d-cuento .cn-foto { display: none; } }
+
+/* 622 · La maqueta: sus mandos ocupan el sitio de la barra de los lugares, y el lienzo se funde al entrar y al salir. */
+.rv-mesa { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; gap: 4px; padding: 7px; border-radius: 30px; }
+.rv-mesa[hidden], #d-recorrido[data-maqueta] .rv-barra { display: none; }
+.rv-mesa button { display: grid; place-items: center; min-width: 56px; min-height: 56px; padding: 0; border: 0; border-radius: 23px; background: none; color: #d9efea; font: 680 1rem/1.1 var(--sans); cursor: pointer; touch-action: manipulation; }
+.rv-mesa svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rv-mesa .rv-vuelve { display: flex; align-items: center; justify-content: center; margin-left: 4px; white-space: nowrap; padding: 0 20px; background: #ffffff1f; color: #fff3d6; box-shadow: inset 0 1px 0 #ffffff3d; }
+@media (hover: hover) { .rv-mesa button:hover { background: #ffffff14; } .rv-mesa .rv-vuelve:hover { background: #ffffff33; } }
+@media (max-width: 480px) { .rv-mesa { gap: 0; width: max-content; max-width: calc(100vw - 16px); } .rv-mesa button { min-width: var(--toque); } .rv-mesa .rv-vuelve { padding: 0 13px; font-size: .9375rem; } }
+@media (max-width: 359px) { .rv-mesa .rv-vuelve span { display: none; } }
+@media (max-height: 520px) { .rv-mesa button { min-height: var(--toque); } }
+/* De día la pared es clara: la hora va en tinta. */
+html[data-tresd][data-am-maqueta]:not([data-cielo="noche"], [data-reposo]) #am-reloj { color: #2b2019; &, & button { text-shadow: 0 0 2px #fff6e4, 0 0 3px #fff6e4, 0 0 10px #fff6e4cc; } }
+html[data-tinta][data-am-maqueta] body.pag-ambiente .escena::before { content: none; }
+#d-recorrido[data-maqueta] .valle-3d, html[data-am-maqueta] .pag-ambiente .valle-3d { cursor: grab; }
+#d-recorrido[data-maqueta] .valle-3d:active, html[data-am-maqueta] .pag-ambiente .valle-3d:active { cursor: grabbing; }
+:is(#d-recorrido, .pag-ambiente) .valle-3d[data-funde] { opacity: 0; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"]) :is(#d-recorrido, .pag-ambiente) .valle-3d:is([data-funde], [data-llega]) { transition: opacity .28s ease-in-out; }
 
 :root { --fin-estilos: 1; }

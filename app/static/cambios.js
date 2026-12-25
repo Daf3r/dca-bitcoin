@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-we-la-maqueta',
+    items: [
+      'El valle entero, sobre una mesa: en «Recorrer el valle», toca Maqueta.',
+      'Gírala con el dedo o el ratón y acércate: todos siguen en lo suyo.',
+      'La montaña ya tiene espalda, con su bosque, y cada casa, su patio.',
+      'En el Modo ambiental, la maqueta gira sola, despacio.',
+    ],
+  },
+  {
     id: '2026-12-wc-lugares-nuevos',
     items: [
       'En el lago hay una isla con su faro: un destello con cada bloque de Bitcoin.',

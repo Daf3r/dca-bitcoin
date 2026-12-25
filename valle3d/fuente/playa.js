@@ -61,7 +61,7 @@ const BOCA = (() => { let m = 1e9, r = 0; for (let i = 0; i <= 200; i++) { const
 const en = (s) => via.getPointAt(tope(s / LARGO));
 const rumbo = (s) => { const t = via.getTangentAt(tope(s / LARGO)); return atan2(-t.z, t.x); };
 function ramal(m) {
-  const PI1 = '#cdbb98', PC = '#e4d6b6', PO = '#b09c78', R = 1.6, H = 2.95, y0 = RIEL - 0.25, b = en(BOCA), t = via.getTangentAt(BOCA / LARGO);
+  const PI1 = '#cdbb98', PC = '#e4d6b6', PO = '#b09c78', R = 1.6, H = 2.95, y0 = RIEL - 0.25, sale = BOCA + 3.6, b = en(sale), t = via.getTangentAt(sale / LARGO); // (621) más afuera: en su sitio de antes, la ladera le tapaba el arco
   // La boca, de los mismos sillares que la otra.
   m.en({ x: b.x, z: b.z, ry: atan2(t.x, t.z) }, () => {
     const f = new T.Shape();
@@ -172,8 +172,11 @@ function apeadero(m, v, az) {
   });
   // Piedras donde la arena toca la roca, y en la punta.
   const roca = ['#7d828c', '#92959b', '#6f747f', '#a09f9c'];
-  for (const [x, z, s] of [[-41.6, -29.6, 1.5], [-39.4, -26.4, 1.1], [-43.4, -31.8, 0.7], [-39.4, -21.6, 1.3], [-94, -55.2, 1.5], [-95.6, -52.4, 1.0], [-92.4, -57.6, 0.9], [-90.6, -44.8, 0.6], [-36.4, -43, 0.9], [-34, -46.4, 1.4], [-32, -49.6, 1.0], [-68.4, -64.2, 0.8]])
-    m.pon(new T.IcosahedronGeometry(s, 1), roca[floor(az() * 4)], { x, y: arena(x, z) + s * 0.18, z, sy: 0.72, sx: 1.15, ry: az() * 6, rx: az() * 0.5 });
+  for (const [x, z, s] of [[-41.6, -29.6, 1.5], [-39.4, -26.4, 1.1], [-43.4, -31.8, 0.7], [-39.4, -21.6, 1.3], [-94, -55.2, 1.5], [-95.6, -52.4, 1.0], [-92.4, -57.6, 0.9], [-90.6, -44.8, 0.6], [-36.4, -43, 0.9], [-34, -46.4, 1.4], [-32, -49.6, 1.0], [-68.4, -64.2, 0.8]]) {
+    const o = { x, y: min(arena(x - s, z), arena(x + s, z), arena(x, z - s), arena(x, z + s), arena(x, z) - s * 0.1) + s * 0.28, z, sy: 0.72, sx: 1.15 }, c = roca[floor(az() * 4)]; // asentadas también en la cuesta (621)
+    Object.assign(o, { ry: az() * 6, rx: az() * 0.5 });
+    if (aVia(x, z) > 1.5 + s) m.pon(new T.IcosahedronGeometry(s, 1), c, o);
+  }
   // En el médano, zacate y matas que se agarran a la arena.
   for (let i = 0; i < 74; i++) {
     const x = -90 + az() * 54, z = mezcla(ATRAS(x) + 2.5, orillaEn(x) - 10, az()), y = arena(x, z), f = az();

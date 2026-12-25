@@ -8,7 +8,7 @@ export const U = {
   // El tiempo (clima.js), de 0 a 1: lo que llueve, lo mojado que está el suelo, el viento y la niebla baja del amanecer.
   uLluvia: { value: 0 }, uMojado: { value: 0 }, uViento: { value: 0 }, uMar: { value: 0 },
   // La neblina de las mañanas frías, entre las casas, y la nieve que baja por la montaña (detalles.js).
-  uNeblina: { value: 0 }, uNevada: { value: 0 },
+  uNeblina: { value: 0 }, uNevada: { value: 0 }, uMesa: { value: 0 }, // uMesa: 1 en la maqueta (622), que tiene los cohetes encima y no detrás
   uSeca: { value: 0 }, // (530) lo seco que está el zacate: 0, verde; 1, dorado (epoca.js)
   // Las luces del pueblo (luces.js): cuánto alumbra cada farol de la plaza, y las ventanas, la de la maestra y el horno.
   uFarol: { value: [1, 1, 1, 1, 1, 1] }, uPueblo: { value: new T.Vector4(1, 1, 0, 0) },
