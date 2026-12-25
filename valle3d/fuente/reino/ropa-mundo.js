@@ -68,14 +68,14 @@ export function vistenMundo({ base, prenda, falda, lentes, bigote, correa, enRop
     /** Quien cuida el árbol del arco: sombrero ancho con su flor, delantal verde y la regadera. Vive solo en el reino. */
     jardinera(m) {
       const B = { manga: RC, largo: 0.62 };
-      base(m, { orejas: 'ala', pestanas: true, cejas: '#d2ab8c', pantalon: '#6b5a86', bota: '#4a3226', brazos: [{ ...B, codo: [-27, 34, 5], mano: [-22, 24, 12.5], dedos: [0.5, -0.6, 0.5], palma: [0.4, 0, -0.9], cierra: 0.3 }, { ...B, codo: [30, 33, 6], agarra: { p: [37, 25.4, 13], eje: [0, 0.1, 1] }, dedos: [0.2, -1, 0.2], palma: [-1, 0, 0] }] }, () => {
+      base(m, { orejas: 'ala', pestanas: true, cejas: '#d2ab8c', pantalon: '#6b5a86', bota: '#4a3226', brazos: [{ ...B, codo: [-27, 34, 5], mano: [-22, 24, 12.5], dedos: [0.5, -0.6, 0.5], palma: [0.4, 0, -0.9], cierra: 0.3 }, { ...B, codo: [32, 38, 1], agarra: { p: [36, 36.4, 14], eje: [0, 0.1, 1] }, dedos: [0.2, -1, 0.2], palma: [-1, 0, 0] }] }, () => {
         prenda(m, RC, 14); pano(m, -1.25, 1.25, (a) => mezcla(45, 29.6, paso(0.44, 0.74, Math.abs(a))), (a) => 12.4 + 5 * tope((Math.abs(a) - 0.75) / 0.5) ** 2, 1.4, HOJA, 40, 9); correa(m, [[-3.14, 29.2], [-2, 29.2], [-1, 29.2], [0, 29], [1, 29.2], [2, 29.2], [3.14, 29.2]], 1.6, HOJAO, 1.4);
         for (const l of [-1, 1]) correa(m, [[0.42 * l, 44], [0.62 * l, 47.4], [1.4 * l, 50.8], [2.3 * l, 50.2], [2.7 * l, 45], [3.02 * l, 37], [3.3 * l, 29.6]], 1.4, HOJAO, 0.9);
         pano(m, -0.42, 0.42, () => 26, () => 17.4, 2.6, HOJAO, 12, 5); // el bolsillo
       });
       m.hueso = CABEZA;
       m.en({ y: 84.4, z: -1, rx: -0.09 }, () => { ala(m, PAJA, { r0: 24, r1: 38, sz: 0.94, grueso: 1.9, alza: (_a, v) => -v * 3.4 }); m.torno([[25, 0], [25.6, 2], [24.4, 9], [19.6, 14.6], [10, 17.4], [0, 18]], PAJA, { sz: 0.94, n: 34 }).torno([[25.6, 1], [26.5, 2], [26.1, 5.4], [25, 6.2]], HOJAO, { sz: 0.94, n: 34 }); FLORECE(m, 14, 5.6, 21.4); });
-      m.hueso = SUELTO; m.en({ x: 37, y: 25.4, z: 13 }, () => {
+      m.hueso = SUELTO; m.en({ x: 36, y: 36.4, z: 14 }, () => {
         m.torno([[0, -21], [8.4, -21], [9, -19.4], [8.2, -7.4], [7.2, -6.4], [0, -6.4]], COBRE, { n: 22 }).torno([[8.3, -9.6], [9, -9], [8.7, -7.8], [8, -7.2]], COBREO, { n: 22 });
         m.tubo([[0, -8, -6.6], [0, -1.4, -6.4], [0, 0, -2.6], [0, 0, 3], [0, -1.6, 6.2], [0, -8, 6.4]], 1.3, COBREO, { n: 8, tramos: 20 });
         m.tubo([[0, -17, 8], [0, -13.6, 15], [0, -6.6, 21]], (t) => 2.3 - 0.9 * t, COBRE, { n: 9, tramos: 12 }).torno([[1.4, 0], [4.4, 3.2], [4.2, 4.2], [0, 4.2]], COBREO, { y: -7, z: 20.6, rx: 0.8, n: 14 });
