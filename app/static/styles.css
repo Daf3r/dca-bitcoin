@@ -14463,6 +14463,9 @@ html[data-tresd] :is(#montana, #m-laguna) * { animation-play-state: paused !impo
 /* El tablón y la visita del claro están modelados: aquí solo queda su botón, transparente. */
 html[data-tresd] #m-agua, html[data-tresd] #m-fauna > *, html[data-tresd] #m-fauna::after { display: none; }
 .v3-rotulos { pointer-events: none; overflow: hidden; }
+/* (648) Llegan fundiéndose con el valle, y también al volver de un viaje: antes aparecían de golpe sobre la foto. */
+html:not([data-efectos="ninguno"]) .v3-rotulos, html[data-tresd]:not([data-efectos="ninguno"]) #m-parada { animation: v3-asoma 0.9s ease-out backwards; }
+@keyframes v3-asoma { from { opacity: 0; } }
 .v3-rotulos > * { position: absolute; left: 0; top: 0; white-space: nowrap; }
 .v3-rotulos b { font: 700 1.125rem/1 var(--serif); color: #fff8e8; text-shadow: var(--v3-filo); }
 .v3-rotulos .v3-cima { font-size: 1.375rem; }
@@ -14636,26 +14639,26 @@ html[data-pestanas]:not([data-tv]) .pestanas button { font-weight: 640; letter-s
   }
 }
 /* 499 · Mientras el valle en 3D llega, su foto a la hora que es y con el mismo encuadre (valle3d/espera.json). El dibujo no se enseña. */
-html[data-espera3d] #montana, html[data-espera3d] #montana:empty { background: #63b9c4 url("foto-espera-alta-dia.webp") 50% 50% / cover no-repeat; }
-html[data-espera3d][data-cielo="amanecer"] #montana { background-image: url("foto-espera-alta-alba.webp"); background-color: #e7b483; }
-html[data-espera3d][data-cielo="atardecer"] #montana { background-image: url("foto-espera-alta-tarde.webp"); background-color: #8d4b77; }
-html[data-espera3d][data-cielo="noche"] #montana { background-image: url("foto-espera-alta-noche.webp"); background-color: #1b2a58; }
+html[data-espera3d] :is(#montana, .pt-llega), html[data-espera3d] #montana:empty { background: #63b9c4 url("foto-espera-alta-dia.webp") 50% 50% / cover no-repeat; }
+html[data-espera3d][data-cielo="amanecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-alta-alba.webp"); background-color: #e7b483; }
+html[data-espera3d][data-cielo="atardecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-alta-tarde.webp"); background-color: #8d4b77; }
+html[data-espera3d][data-cielo="noche"] :is(#montana, .pt-llega) { background-image: url("foto-espera-alta-noche.webp"); background-color: #1b2a58; }
 @media (min-aspect-ratio: 1/1) {
-  html[data-espera3d] #montana, html[data-espera3d] #montana:empty { background-image: url("foto-espera-dia.webp"); }
-  html[data-espera3d][data-cielo="amanecer"] #montana { background-image: url("foto-espera-alba.webp"); }
-  html[data-espera3d][data-cielo="atardecer"] #montana { background-image: url("foto-espera-tarde.webp"); }
-  html[data-espera3d][data-cielo="noche"] #montana { background-image: url("foto-espera-noche.webp"); }
+  html[data-espera3d] :is(#montana, .pt-llega), html[data-espera3d] #montana:empty { background-image: url("foto-espera-dia.webp"); }
+  html[data-espera3d][data-cielo="amanecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-alba.webp"); }
+  html[data-espera3d][data-cielo="atardecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-tarde.webp"); }
+  html[data-espera3d][data-cielo="noche"] :is(#montana, .pt-llega) { background-image: url("foto-espera-noche.webp"); }
 }
 /* 530 · De mediados de diciembre a mediados de mayo el zacate está dorado (cielo.js: `data-seca`), y su foto también (la misma lista). */
-html[data-espera3d][data-seca] #montana, html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-alta-dia.webp"); }
-html[data-espera3d][data-seca][data-cielo="amanecer"] #montana { background-image: url("foto-espera-seca-alta-alba.webp"); }
-html[data-espera3d][data-seca][data-cielo="atardecer"] #montana { background-image: url("foto-espera-seca-alta-tarde.webp"); }
-html[data-espera3d][data-seca][data-cielo="noche"] #montana { background-image: url("foto-espera-seca-alta-noche.webp"); }
+html[data-espera3d][data-seca] :is(#montana, .pt-llega), html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-alta-dia.webp"); }
+html[data-espera3d][data-seca][data-cielo="amanecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-alta-alba.webp"); }
+html[data-espera3d][data-seca][data-cielo="atardecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-alta-tarde.webp"); }
+html[data-espera3d][data-seca][data-cielo="noche"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-alta-noche.webp"); }
 @media (min-aspect-ratio: 1/1) {
-  html[data-espera3d][data-seca] #montana, html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-dia.webp"); }
-  html[data-espera3d][data-seca][data-cielo="amanecer"] #montana { background-image: url("foto-espera-seca-alba.webp"); }
-  html[data-espera3d][data-seca][data-cielo="atardecer"] #montana { background-image: url("foto-espera-seca-tarde.webp"); }
-  html[data-espera3d][data-seca][data-cielo="noche"] #montana { background-image: url("foto-espera-seca-noche.webp"); }
+  html[data-espera3d][data-seca] :is(#montana, .pt-llega), html[data-espera3d][data-seca] #montana:empty { background-image: url("foto-espera-seca-dia.webp"); }
+  html[data-espera3d][data-seca][data-cielo="amanecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-alba.webp"); }
+  html[data-espera3d][data-seca][data-cielo="atardecer"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-tarde.webp"); }
+  html[data-espera3d][data-seca][data-cielo="noche"] :is(#montana, .pt-llega) { background-image: url("foto-espera-seca-noche.webp"); }
 }
 html[data-espera3d] #montana:empty::before, html[data-espera3d] #montana:empty::after { content: none; }
 html[data-espera3d]:not([data-tresd]) :is(#montana > *, .m-bandera, #m-parada, #m-pueblo, #m-fauna, #m-laguna, #m-agua, #am-prado) { visibility: hidden; }
@@ -15176,6 +15179,9 @@ html:is([data-cielo="atardecer"], [data-cielo="amanecer"]) .pt { --pt-valle: url
 .pt .pt-marco { background-image: var(--pt-marco); }
 .pt .pt-hoja { inset: auto; left: calc(var(--pt-x) * 1%); top: calc(var(--pt-y) * 1%); width: calc(var(--pt-w) * .5%); height: calc(var(--pt-h) * 1%); background: var(--pt-hojas) 0 0 / 200% 100% no-repeat; transform-origin: 0 50%; }
 .pt .pt-hoja + .pt-hoja { left: calc((var(--pt-x) + var(--pt-w) / 2) * 1%); background-position: 100% 0; transform-origin: 100% 50%; }
+/* (648) La foto con la que abre la app, en el mismo sitio que allí: con el teléfono acostado acaba donde empieza la barra. */
+.pt-llega { position: fixed; inset: 0; opacity: 0; pointer-events: none; box-shadow: 0 0 0 100vmax var(--fondo); }
+@media (max-width: 1099px) and (max-height: 520px) and (min-aspect-ratio: 3/2) { .pt-llega { bottom: calc(66px + max(6px, env(safe-area-inset-bottom))); } }
 html[data-abre] {
   overflow: hidden;
   & .pt { opacity: 1; }

@@ -1,22 +1,33 @@
 // El portón de la entrada se abre (506): al aceptar la contraseña, las dos hojas giran y se entra caminando al valle. Mientras tanto la app
 // ya se va bajando, así que no se espera de más. La foto cerrada es la suma de estas tres láminas (valle3d/porton.py): al empezar no salta nada.
 const raiz = document.documentElement, $ = (q) => document.querySelector(q);
-const MS = 1250, HOJAS = 720, PASEO = 330; // todo, lo que tardan las hojas y cuándo se echa a andar
-let escenario = null;
+const MS = 1250, HOJAS = 720, PASEO = 330, FUNDE = 400; // todo, lo que tardan las hojas, cuándo se echa a andar y lo que tarda la foto de la app en llegar
+let escenario = null, llega = null;
+const lista = (e) => {
+  const foto = new Image();
+  foto.src = getComputedStyle(e).backgroundImage.slice(5, -2);
+  return foto.decode();
+};
 
 /** Baja las láminas y las deja listas, sin que se vean. */
 export async function prepara() {
   if (escenario || raiz.dataset.efectos === 'ninguno') return;
   const caja = document.createElement('div');
-  caja.innerHTML = '<div class="pt" aria-hidden="true"><div class="pt-paso"><i class="pt-fondo"></i><div class="pt-porton"><i class="pt-hoja"></i><i class="pt-hoja"></i><i class="pt-marco"></i></div></div></div>';
-  const pt = /** @type {HTMLElement} */ (caja.firstElementChild);
+  caja.innerHTML = '<div class="pt" aria-hidden="true"><div class="pt-paso"><i class="pt-fondo"></i><div class="pt-porton"><i class="pt-hoja"></i><i class="pt-hoja"></i><i class="pt-marco"></i></div></div></div><i class="pt-llega" aria-hidden="true"></i>';
+  const [pt, alli] = /** @type {HTMLElement[]} */ ([...caja.children]);
   $('.escena').prepend(pt);
-  await Promise.all([...pt.querySelectorAll('i')].map((e) => {
-    const foto = new Image();
-    foto.src = getComputedStyle(e).backgroundImage.slice(5, -2);
-    return foto.decode();
-  }));
+  await Promise.all([...pt.querySelectorAll('i')].map(lista));
   escenario = pt;
+  if (window.libroEfectos.enTresD()) llega = alli;
+}
+
+/** (648) Con el valle en 3D la app abre con su foto de espera: el paseo acaba en ella, y al cambiar de página no se nota el corte. Se pide ya con
+ * la sesión abierta, porque antes no se sirve. Si no llega a tiempo, se entra como siempre. */
+async function laFoto() {
+  if (!llega) return null;
+  raiz.dataset.espera3d = '';
+  $('.escena').after(llega); // delante del valle y detrás de la hoja, que sigue bajando
+  return lista(llega).then(() => llega, () => null);
 }
 
 /** Con la sesión abierta, lo que la app pide al empezar se va bajando durante el paseo. */
@@ -47,8 +58,8 @@ function coloca(pt) {
   return { valle: `translate(${tx}px, ${ty}px) scale(${s})`, porton: `translate(${vw / 2 - X - cx}px, ${vh * .58 - Y - cy}px) scale(${g})` };
 }
 
-/** Abre y entra. Acaba solo o al tocar; sin las láminas, o sin animaciones, no hace esperar. */
-export async function abre() {
+/** Abre y entra. Acaba solo o al tocar; sin las láminas, o sin animaciones, no hace esperar. @param {boolean} [portada] se va a la portada */
+export async function abre(portada = false) {
   const pt = escenario;
   if (!pt || raiz.dataset.efectos === 'ninguno') return;
   document.activeElement?.blur();
@@ -70,8 +81,13 @@ export async function abre() {
     anima($('#l-oso'), [{ opacity: 1 }, { opacity: 0, offset: .7 }, { opacity: 0 }], anda);
   }
   anima($('.escena .cima'), [{ opacity: 1 }, { opacity: 0 }], { duration: 380 });
-  await new Promise((listo) => {
-    setTimeout(listo, MS);
+  const foto = portada ? laFoto() : null;
+  /** @param {number} ms */
+  const hasta = (ms) => new Promise((listo) => {
+    setTimeout(listo, ms);
     for (const t of ['pointerdown', 'keydown']) addEventListener(t, listo, { once: true });
   });
+  // La foto sigue llegando aunque ya se esté cambiando de página: la vieja se ve hasta que la nueva pinta.
+  Promise.all([foto, hasta(MS - FUNDE)]).then(([f]) => { if (f) anima(f, [{ opacity: 0 }, { opacity: 1 }], { duration: FUNDE, easing: 'ease-out' }); });
+  await hasta(MS);
 }

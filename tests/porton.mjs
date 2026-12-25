@@ -6,12 +6,12 @@ import { servidor } from './segunda_base.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const b = await chromium.launch(), s = await servidor('hoy'), CAPTURAS = process.env.CAPTURAS;
 /** Una entrada nueva, con lo que se pidió y los errores a mano. */
-async function entrada(width, height, { hora = '10', efectos = 'todos', movil = false } = {}) {
+async function entrada(width, height, { hora = '10', efectos = 'todos', movil = false, valle = '' } = {}) {
   const c = await b.newContext({ viewport: { width, height }, isMobile: movil, hasTouch: movil }), p = await c.newPage(), errores = [], pedidas = [];
   p.on('pageerror', (e) => errores.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error' && !/401/.test(m.text())) errores.push(m.text()); });
   p.on('request', (r) => pedidas.push(new URL(r.url()).pathname));
-  await p.addInitScript(([h, e]) => { localStorage.setItem('libro.hora', h); localStorage.setItem('libro.efectos', e); }, [hora, efectos]);
+  await p.addInitScript(([h, e, v]) => { localStorage.setItem('libro.hora', h); localStorage.setItem('libro.efectos', e); if (v) localStorage.setItem('libro.tresd', v); }, [hora, efectos, valle]);
   await p.goto(`${s.url}/login`);
   return { p, errores, pedidas, cerrar: async () => { await c.close(); assert.deepEqual(errores, []); } };
 }
@@ -77,5 +77,26 @@ try {
     if (caso === 'ninguno') assert.ok(!pedidas.some((r) => /porton-(hojas|marco)/.test(r)), 'sin animaciones no se bajan las láminas');
     await cerrar();
   }
+  // (648) Con el valle en 3D, el paseo acaba en la foto con la que abre la app: la misma, en el mismo sitio. Se pide ya con la sesión abierta.
+  await Promise.all([[1920, 1080, '12'], [390, 844, '20'], [844, 390, '12']].map(async ([w, h, hora]) => {
+    const { p, pedidas, cerrar } = await entrada(w, h, { movil: w < 900, hora, valle: '3d' }), id = `${w}×${h}`;
+    // Lo que se ve al final del paseo se apunta en la propia página: mientras cambia a la otra ya no contesta.
+    const mira = ([q, opaca]) => { const e = document.querySelector(q); if (!e || (opaca && getComputedStyle(e).opacity !== '1')) return null; const c = e.getBoundingClientRect(), s = getComputedStyle(e), f = s.backgroundImage.split('/').at(-1); if (!f.includes('foto-espera')) return null; const r = `${[c.left, c.top, c.right, c.bottom].map(Math.round)} ${f} ${s.backgroundSize} ${s.backgroundPosition}`; if (opaca) sessionStorage.setItem('alli', r); return r; };
+    await escribe(p);
+    await p.waitForLoadState('networkidle');
+    assert.ok(!pedidas.some((r) => r.includes('foto-espera')), `${id}: antes de entrar no se pide la foto de la app`);
+    // La página espera al final del paseo, para poder mirarla.
+    await p.route('**/valle-3d.js*', () => {}); // basta con su foto: sin tarjeta gráfica, montarlo tarda mucho
+    let sigue = () => {};
+    const mirada = new Promise((f) => { sigue = f; });
+    await p.route((u) => u.pathname === '/', async (r) => { if (r.request().isNavigationRequest()) await mirada; await r.continue(); });
+    await p.click('#l-entrar');
+    await p.waitForFunction(mira, ['.pt-llega', true]);
+    sigue();
+    await dentro(p);
+    const aqui = await (await p.waitForFunction(mira, ['#montana', false])).jsonValue();
+    assert.equal(aqui, await p.evaluate(() => sessionStorage.getItem('alli')), `${id}: la app abre con la misma foto, sin moverse`);
+    await cerrar();
+  }));
   console.log('506 · El portón se abre, se salta con una tecla y nunca hace esperar.');
 } finally { await b.close(); s.parar(); }

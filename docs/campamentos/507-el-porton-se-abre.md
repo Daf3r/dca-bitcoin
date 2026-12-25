@@ -11,6 +11,7 @@ Lote 6, idea 98. La entrada es el portón del valle, con el farolero esperando a
 - Las láminas se bajan al tocar un campo, o a los 2.5 segundos. Tarda 1.25 segundos en total; una tecla o un toque lo saltan.
 - **Nunca hace esperar**: con «Ninguno», o si las láminas no llegaron, se entra directo. Mientras se abre, la app ya se va bajando (`adelanta`), porque en ese momento ya hay sesión.
 - En el teléfono la hoja del formulario baja al mismo paso con que el valle llena la pantalla.
+- Desde el [648](648-de-la-entrada-al-valle.md), con el valle en 3D el paseo acaba en la foto con la que abre la app.
 
 ## Una hoja de estilos para la entrada
 La entrada bajaba los estilos de toda la app, y por eso su Lighthouse había caído de 99 a 90. Ahora carga `/entrada.css`: el servidor la saca de `styles.css` (`recorte.estilos_entrada`) y quita solo las reglas que nombran una clase o un id que la página no tiene. No hay nada que mantener a mano. La foto también se pide antes (`cielo.js`).
