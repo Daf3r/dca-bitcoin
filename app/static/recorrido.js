@@ -1,10 +1,12 @@
 // (446) Recorrer el valle en 3D: la escena ocupa toda la pantalla y la cámara vuela de un lugar a otro, con un cartel que cuenta qué pasa
 // ahí. Se pide al tocar el pueblo (puertas.js) y solo existe con el valle en 3D encendido. Lo que ocurre lo decide el valle de siempre.
-import { R, reducido, rutaCercana, vozLibro } from './estado.js';
+import { R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from './lib.js';
-import { cartelDeLaguna, cartelDeMilpa, GEMINIDAS, MOMENTOS } from './dia-3d.js';
-import { etapasPasadas, mudar } from './paisaje-3d.js';
 import { paseosDelRecorrido } from './paseos.js';
+import { quienEsQuien } from './ositos-familia.js';
+import { cartelDeEscuela, cartelDeLaguna, cartelDeMilpa, GEMINIDAS } from './dia-3d.js';
+import { cartelConCine } from './cine-del-valle.js';
+import { aLaCasa, alCofre, etapasPasadas, mudar } from './paisaje-3d.js';
 import { pescaDelRecorrido } from './pesca-juego.js';
 import { rockolaDelRecorrido } from './rockola-hoja.js';
 import { sonidoValle } from './sonidos-valle.js';
@@ -16,6 +18,7 @@ const I = {
   cumbre: '<path d="M2.5 20 10 8l3.6 5.6L16 10.5 21.5 20ZM10 8V2.8l5 1.8-5 1.8"/>',
   laguna: '<path d="M3 15.5c1.5-1.4 3-1.4 4.5 0s3 1.4 4.5 0 3-1.4 4.5 0 3 1.4 4.5 0M3 20c1.5-1.4 3-1.4 4.5 0s3 1.4 4.5 0 3-1.4 4.5 0 3 1.4 4.5 0M8 11.5h8l-1.6-3H12V4"/>',
   milpa: '<path d="M12 21V5m0 4.5C8.6 9.5 7 7.4 7 4.5c3 0 5 1.6 5 5Zm0 5c3.4 0 5-2.1 5-5-3 0-5 1.6-5 5Zm0 5c-3.4 0-5-2.1-5-5 3 0 5 1.6 5 5ZM12 5c-1-.8-1-2.2 0-3 1 .8 1 2.2 0 3Z"/>',
+  escuela: '<path d="M4 20V11l8-5 8 5v9ZM12 6V2.5l4 1.3-4 1.4M10 20v-5h4v5M7.2 13.5h.01M16.8 13.5h.01M12 10.4h.01"/>',
   tren: '<rect x="5" y="4" width="14" height="12.5" rx="3"/><path d="M5 10.5h14M8.6 13.6h.01M15.4 13.6h.01M8 20l1.6-3.5M16 20l-1.6-3.5"/>',
   gira: '<path d="M20 11a8 8 0 0 0-14.3-3.6L3.5 9.6M3.5 4.6v5h5M4 13a8 8 0 0 0 14.3 3.6l2.2-2.2m0 5v-5h-5"/>',
 };
@@ -30,7 +33,8 @@ function cartelDelLetrero({ m, fecha }) {
 }
 /** Cada lugar: su botón, su cartel y lo que dice. @type {[string, string, () => [string, string]][]} */
 const LUGARES = [
-  ['plaza', 'Plaza', () => (rocola.suena ? rocola.cartel() : MOMENTOS[valle.momento] ?? MOMENTOS[''])],
+  ['plaza', 'Plaza', () => (rocola.suena ? rocola.cartel() : cartelConCine(valle))],
+  ['escuela', 'Escuela', cartelDeEscuela],
   ['tu', '', () => {
     const q = pasadas()[aviso];
     if (q) return cartelDelLetrero(q);
@@ -59,21 +63,27 @@ document.body.append(ventana);
 const cartel = ventana.querySelector('.rv-cartel'), barra = /** @type {HTMLElement} */ (ventana.querySelector('.rv-barra')), botones = [...barra.children].map((b) => /** @type {HTMLButtonElement} */ (b));
 let valle, dicho = '';
 
+/** (573) El cofre de la ceiba: hoy se abrió una carta, o cuántas guarda. */
+function cofreDeLaPlaza() {
+  const n = S.capsulas.filter((c) => !c.abierta).length;
+  return valle.cofre?.abierto ? 'Leer la carta' : n ? `${n} ${n === 1 ? 'carta' : 'cartas'} en el cofre` : '';
+}
 /** El cartel cambia si cambia lo que pasa: la hora sigue corriendo mientras se mira. */
 function cuenta() {
   const lugar = LUGARES.find(([k]) => k === ventana.dataset.lugar);
   if (!valle || !lugar) return;
   // (606) Mientras se pesca, el cartel es suyo y no se rehace.
   if (pesca.activa) { if (dicho !== 'pesca') { dicho = 'pesca'; cartel.replaceChildren(pesca.hoja); } return; }
-  const [titulo, linea] = paseos.va ? paseos.cartel() : lugar[2](), pescar = lugar[0] === 'laguna' ? pesca.boton() : null, clave = titulo + linea + rocola.clave + Boolean(pescar) + paseos.va + paseos.clave(lugar[0]);
-  if (dicho === clave) return;
+  const plaza = lugar[0] === 'plaza', [titulo, linea] = paseos.va ? paseos.cartel() : lugar[2](), pescar = lugar[0] === 'laguna' ? pesca.boton() : null;
+  const cartas = plaza ? cofreDeLaPlaza() : '', ellos = plaza && !paseos.va && !rocola.suena ? quienEsQuien(S.ositos) : '', clave = lugar[0] + titulo + linea + cartas + ellos + rocola.clave + Boolean(pescar) + paseos.va + paseos.clave(lugar[0]);
+  if (dicho === clave) return; // el mismo texto puede salir en la plaza y en la escuela
   dicho = clave;
   if (rocola.abierta) { cartel.replaceChildren(rocola.hoja()); return; }
   const texto = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
   const conFoco = /** @type {HTMLElement | null} */ (document.activeElement)?.dataset.paseo;
   h.textContent = titulo;
   p.textContent = linea;
-  texto.append(h, p);
+  texto.append(h, p, ...(ellos ? [Object.assign(document.createElement('p'), { className: 'rv-ellos', textContent: ellos })] : []));
   if (paseos.va) {
     texto.append(paseos.regreso());
     cartel.replaceChildren(texto);
@@ -81,13 +91,29 @@ function cuenta() {
     return;
   }
   if (lugar[0] === 'plaza') {
-    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: 'Entrar a las casas' });
-    b.setAttribute('aria-haspopup', 'dialog');
-    b.addEventListener('click', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); });
-    const pie = document.createElement('div');
-    pie.className = 'rv-pie';
-    pie.append(...rocola.botones(), ...(rocola.suena ? [] : [...paseos.botones('plaza'), b]));
-    texto.append(pie);
+    const abre = (/** @type {string} */ que, /** @type {() => void} */ fn) => {
+      const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: que });
+      b.setAttribute('aria-haspopup', 'dialog');
+      b.addEventListener('click', fn);
+      return b;
+    }, puertas = document.createElement('div');
+    puertas.className = 'rv-puertas';
+    if (valle.momento === 'cuentos') puertas.append(abre('Leer el cuento', () => { import('./cuentos-del-valle.js').then((m) => m.abrirCuento()).catch(() => {}); }));
+    puertas.append(...rocola.botones());
+    // Mientras suena una canción, el pie es de la rockola.
+    if (!rocola.suena) puertas.append(...paseos.botones('plaza'), abre('Entrar a las casas', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); }));
+    if (cartas && !rocola.suena) {
+      const q = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: cartas });
+      q.addEventListener('click', () => { calla(); alCofre(); });
+      puertas.append(q);
+    }
+    texto.append(puertas);
+  }
+  // (575) En el sendero está la cabaña: se entra por aquí o tocando su puerta.
+  if (lugar[0] === 'tu' && aviso < 0) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: vozLibro() ? 'Entrar a la casa' : 'Entrar a tu casa' });
+    b.addEventListener('click', () => { calla(); aLaCasa(); });
+    texto.append(b);
   }
   if (lugar[0] !== 'plaza') {
     const pie = document.createElement('div'), van = [...(pescar ? [pescar] : []), ...paseos.botones(lugar[0])];
@@ -204,7 +230,7 @@ export function recorrer(lugar = 'plaza', paseo = '') {
     return;
   }
   const raiz = document.documentElement;
-  botones[1].lastElementChild.textContent = vozLibro() ? 'Sendero' : 'Tú';
+  botones.find((b) => b.dataset.lugar === 'tu').lastElementChild.textContent = vozLibro() ? 'Sendero' : 'Tú';
   // Primero se retiran las cifras y los botones; después la escena pasa a ocuparlo todo.
   raiz.setAttribute('data-recorre', '');
   setTimeout(() => {

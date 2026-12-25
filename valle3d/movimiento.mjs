@@ -4,6 +4,7 @@
 // Uso: node movimiento.mjs [--segundos 60] [--fino] [--llega] ensayo funcion obra=10 cosecha=5   (sin nombres, todos)
 //      node movimiento.mjs --seguidos 24 nada obra=15 nada reparte=5 nada   (uno tras otro, a pie: nadie se encima ni salta; `nada` es la plaza de siempre)
 //      node movimiento.mjs cumbre ronda ronda=obra geminidas   (lo que no es un momento de la plaza: `SUELTOS`)
+//      --talla 2035-09-15 lo mide con los oseznos de ese día, que crecen (570): una escena nueva se mira con la de hoy y con esa.
 //      `=dato` es lo que ese momento necesita saber (el mes del huerto, las tardes de obra); `--llega`, cómo caminan hasta su puesto.
 import { build } from 'esbuild';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -13,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : Number(arg.splice(i, 2)[1]); };
 const MIRA = lee('--mira', 0), DURA = lee('--segundos', 60), SEGUIDOS = lee('--seguidos', 0), llega = arg.includes('--llega') && Boolean(arg.splice(arg.indexOf('--llega'), 1)), PASO = 1 / 30;
+const TALLA = arg.includes('--talla') ? arg.splice(arg.indexOf('--talla'), 2)[1] : '2026-12-24';
 /** Lo que se perdona: metros de salto en un cuadro (en un adulto), cuánto se estira un brazo (el motor llega a 1.3) y grados que gira de golpe una patita.
  * Con `--fino`, lo que se le pide a algo nuevo; sin él, lo que no se le perdona a nada. */
 const TOPE = arg.includes('--fino') && arg.splice(arg.indexOf('--fino'), 1) ? { salto: 0.1, cosa: 0.25, estira: 1.31, tuerce: 34, roce: 0.12, mano: 0.1, pico: 9 } : { salto: 0.3, cosa: 0.6, estira: 1.31, tuerce: 45, roce: 0.3, mano: 0.25, pico: 9 };
@@ -31,11 +33,13 @@ await rm(casa, { recursive: true });
 
 const PARTES = { cabeza: 2, 'patita izq.': 11, 'patita der.': 12, 'pie izq.': 13, 'pie der.': 14 }, V = () => new T.Vector3(), Q = () => new T.Quaternion(), q1 = Q(), pos = V(), esc = V();
 const DE_DOCE = { finde: -400, doce: -100 }, DE_CIRCO = /^(carpa|ensayo|funcion)$/;
+/** Los oseznos, de la talla de ese día. @param {any} g */
+const deTalla = (g) => { g.crecen(TALLA); return g; };
 /** Pone un momento, lo deja correr y apunta lo peor de cada quien y de cada cosa. */
 function mide(k, dato) {
   if (k === 'anden') return mide2(dato);
   if (SUELTOS[k]) return mide3(SUELTOS[k], dato);
-  const gente = vida(), m = momentos(gente, false, (t) => (DE_DOCE[k] ?? 36000) + t), raiz = new T.Group(), antes = new Map(), malo = new Map(), t0 = 100;
+  const gente = deTalla(vida()), m = momentos(gente, false, (t) => (DE_DOCE[k] ?? 36000) + t, () => ({ hoy: TALLA, hora: 12 })), raiz = new T.Group(), antes = new Map(), malo = new Map(), t0 = 100;
   hayCirco(DE_CIRCO.test(k));
   raiz.add(gente.grupo, m.grupo);
   const apunta = (quien, que, cuanto, t, tope) => { const c = `${quien} · ${que}`, x = malo.get(c) ?? { n: 0, peor: 0, t: 0 }; if (cuanto > tope) x.n++; if (cuanto > x.peor) { x.peor = cuanto; x.t = t; } x.tope = tope; malo.set(c, x); };
@@ -111,8 +115,9 @@ const SUELTOS = {
   ronda: { dura: 150, quienes: (q) => ![...TRES, 'tu'].includes(q), foco: 'farolero', arma: (g, dato) => {
     const m = momentos(g, false, (t) => 36000 + t), L = luces(g, () => m.estorbos ?? []);
     U.uFaroles.value = 1;
-    m.pon(dato ?? '', true, '');
-    return (u, t, dt) => { m.mueve(t); L.mueve(dt, t, { sale: true, apagon: dato === 'apagon' ? 0.01 : 0, faroles: 1 }, {}); };
+    const [k = '', con = ''] = (dato ?? '').split(':'); // `ronda=apagon:cuento`, con lo que ese momento necesita saber
+    m.pon(k, true, con);
+    return (u, t, dt) => { m.mueve(t); L.mueve(dt, t, { sale: true, apagon: k === 'apagon' ? 0.01 : 0, faroles: 1 }, {}); };
   } },
   geminidas: { dura: 170, quienes: (q) => TRES.includes(q), arma: (g) => { const c = mirador(g); return (u, t, dt) => c.mueve(t, dt, u > 3 && u < 90, { s: t % 3600, yo: 60, alto: false, deUna: false }); } },
 };
@@ -187,7 +192,7 @@ const DATO = { obra: 10, cosecha: 10, reparte: 10, siembra: 5 }, lista = arg.len
 let mal = 0;
 /** Un momento tras otro, caminando de uno al siguiente: nadie salta ni pisa el sitio de otro. */
 function seguidos() {
-  const gente = vida(), k0 = lista.map((x) => x.split('=')), m = momentos(gente, false, (t) => (DE_DOCE[k0.find(([k]) => DE_DOCE[k])?.[0]] ?? 36000) + t), malos = [];
+  const gente = deTalla(vida()), k0 = lista.map((x) => x.split('=')), m = momentos(gente, false, (t) => (DE_DOCE[k0.find(([k]) => DE_DOCE[k])?.[0]] ?? 36000) + t, () => ({ hoy: TALLA, hora: 12 })), malos = [];
   let t = 40, antes = {};
   hayCirco(false);
   m.pon('', true, '');

@@ -13,7 +13,11 @@ const NADA = { x: 0, y: 0, z: 0, ry: 0, rx: 0, rz: 0, fuera: true, anda: 0, zanc
 export const estado = () => ({ ...NADA });
 
 /** Una línea suave y medida: dónde está y hacia dónde va a los `s` metros. */
-function linea(P) {
+function traza(P) {
+  if (P.length === 2) { // casi todos los paseos son así: una recta, sin más cuentas
+    const [p, q] = P.map((v) => new T.Vector3(...v)), L = max(0.01, p.distanceTo(q));
+    return { L, en: (s, o) => o.lerpVectors(p, q, tope(s / L)), va: (_s, o) => o.subVectors(q, p) };
+  }
   const c = new T.CatmullRomCurve3(P.map((p) => new T.Vector3(...p)), false, 'centripetal');
   c.arcLengthDivisions = max(80, P.length * 60);
   const L = max(0.01, c.getLength()), N = max(12, Math.ceil(L * 5)), Q = c.getSpacedPoints(N);
@@ -36,39 +40,62 @@ function marcha(L, v, a, b, v0 = 0, v1 = 0) {
  *  { vuela: [x, y, z], ry, por: [[x, y, z]…], v, cielo }         llega mirando a `ry`; `cielo`: es un punto del aire y no frena
  *  { anda: [[x, z]…], v, llano }                                 a pie, por donde pisa; `llano`: a esa altura y no a la del terreno
  *  { brinca: [[x, z] o [x, y, z]…], largo, alto, aire, pausa }   a saltos
- *  { para: peso, hace, mira, fijo, muestra, oculto }             quieto; lo que dura sale de repartir el tiempo que sobra, o `fijo` segundos
+ *  { para: peso, hace, mira, fijo, muestra, oculto, ramo }       quieto; lo que dura sale de repartir el tiempo que sobra, o `fijo` segundos; `ramo`, lo que tarda en ponerse a ello
  *  { desliza: [x, y, z], dura }                                 despacio y sin volverse, para quien flota
  *  { hasta: segundo }                                           lo de antes se reparte para acabar justo en ese segundo: así tres salen a la vez
  * Cualquiera puede llevar `da`: lo que se le cuenta al modelo mientras dura. `flota`: vive en el aire (un colibrí, una abeja): no despega ni se posa.
- * `tope`: lo más que se queda en un sitio al que hubo que subirse (el tocón, una rama). `vaga`: quien anda por el suelo no se queda clavado; si una
- * parada pasa de `cada` segundos, la parte en dos y da unos pasos a otro punto de por ahí (`va(punto)`), a la distancia `radio` y donde esté `libre(de, a, y de ahí al paso que sigue)`;
- * `luego`, lo que hace allí en vez de repetir.
+ * `tope`: lo más que se queda en un sitio al que hubo que subirse (el tocón, una rama). `vaga` (paseo.js): quien anda por el suelo no se queda
+ * clavado. Mientras una parada pase de `cada` segundos, o esté quieto más de la parte `quieto` del rato, la más larga se parte en dos y en medio va
+ * a otro punto (`va(punto)`), a la distancia `radio` y donde esté `libre(de, a, y de ahí al paso que sigue)`, sin partir las de menos de `corto`; `luego`, lo que hace allí en vez de repetir. `rodea(de, a)`: por dónde se pasa para no atravesar nada.
  * `zancada`: lo que avanza en un ciclo de patas. `giro`: a cuánto gira parado (rad/s). `ciclo`: lo que tiene que durar todo, con `falta` segundos sin nadie al final.
  */
 export function guion(pasos, op = {}) {
-  const { vaga } = op;
-  let l = pasos, g = arma(l, op);
+  const { vaga } = op, hechas = new Map();
+  let l = pasos, g = arma(l, op, hechas);
   if (!vaga) return g;
-  const { cada = 9 } = vaga, az = semilla(vaga.semi ?? 7), ya = new Set();
-  for (let n = 0; n < 60; n++) {
+  const { cada, quieto } = vaga, az = semilla(vaga.semi), ya = new Set(), vistos = [];
+  for (let n = 0; n < 70; n++) {
     // Lo que se queda en cada sitio: una parada, o dos seguidas sin moverse entre una y otra.
-    const P = g.paradas.filter((q) => q.suelo && !ya.has(l[q.i])), [p] = P.map((q) => { const s = P.find((r) => r.i === q.i + 1); return { ...q, dos: Boolean(s), dura: q.dura + (s?.dura ?? 0) }; }).filter((q) => q.dura > cada).sort((a, b) => b.dura - a.dura);
-    if (!p) break;
+    const P = g.paradas.filter((q) => q.suelo && !ya.has(l[q.i])), [p] = P.map((q) => { const s = P.find((r) => r.i === q.i + 1); return { ...q, dos: Boolean(s), dura: q.dura + (s?.dura ?? 0) }; }).sort((a, b) => b.dura - a.dura);
+    if (!p || p.dura < (vaga.corto ?? 2.4) || (p.dura <= cada && g.quieto <= quieto)) break;
     const w = l.slice(p.i + (p.dos ? 2 : 1)).find((r) => !r.hasta), w0 = w?.anda?.[0] ?? w?.brinca?.[0], sig = w0?.length === 3 ? [w0[0], w0[2]] : w0, aqui = [p.x, p.z];
-    let a = null;
-    for (let k = 0; k < 160 && !a; k++) { const w1 = az() * 2 * PI, r = mezcla(...vaga.radio, az()), b = [p.x + sin(w1) * r, p.z + cos(w1) * r]; if (vaga.libre(aqui, b, sig)) a = b; }
+    // De los puntos a los que se puede ir, el que queda más lejos de donde ya estuvo. Si desde ninguno se puede seguir, va y vuelve.
+    let a = null, vuelve = false;
+    for (const s of [sig, null]) {
+      let mejor = -1;
+      for (let k = 0, van = 0; k < 160 && van < 7; k++) {
+        const w1 = az() * 2 * PI, r = mezcla(...vaga.radio, az()), b = [p.x + sin(w1) * r, p.z + cos(w1) * r];
+        if (!vaga.libre(aqui, b, s)) continue;
+        const d = min(6, ...vistos.map((v) => hypot(v[0] - b[0], v[1] - b[1])));
+        van++;
+        if (d > mejor) { mejor = d; a = b; }
+      }
+      if (a || !sig) break;
+      vuelve = true;
+    }
     if (!a) { ya.add(l[p.i]); continue; }
-    if (p.dos) l = [...l.slice(0, p.i + 1), vaga.va(a), ...l.slice(p.i + 1)];
+    vistos.push(a);
+    const regresa = vuelve ? [vaga.va(aqui)] : [];
+    if (p.dos) l = [...l.slice(0, p.i + 1), vaga.va(a), l[p.i + 1], ...regresa, ...l.slice(p.i + 2)];
     else {
       const { muestra, ...q } = l[p.i], otra = vaga.luego?.[q.hace];
       q.para /= 2;
-      l = [...l.slice(0, p.i), { ...q, muestra }, vaga.va(a), { ...q, ...(q.mira !== undefined && { mira: q.mira + (az() - 0.5) * 0.9 }), ...(otra && { hace: otra, mira: undefined }) }, ...l.slice(p.i + 1)];
+      l = [...l.slice(0, p.i), { ...q, muestra }, vaga.va(a), { ...q, ...(q.mira !== undefined && { mira: q.mira + (az() - 0.5) * 0.9 }), ...(otra && { hace: otra, mira: undefined }) }, ...regresa, ...l.slice(p.i + 1)];
     }
-    g = arma(l, op);
+    g = arma(l, op, hechas);
   }
   return g;
 }
-function arma(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, acelera = 3, flota = false, tope: lomas = Infinity } = {}) {
+function arma(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, acelera = 3, flota = false, tope: lomas = Infinity, vaga, rodea: evita = vaga?.rodea } = {}, hechas = new Map()) {
+  /** La línea por unos puntos, hecha una sola vez aunque el guion se arme varias. */
+  const linea = (P) => { const k = P.join(' '); if (!hechas.has(k)) hechas.set(k, traza(P)); return hechas.get(k); };
+  /** El camino desde donde está, rodeando lo que haya en medio (paseo.js). Los saltos a lo alto van derechos. */
+  const rodea = (via) => {
+    if (!evita || via.some((w) => w.length > 2)) return via;
+    const k = `r ${q.x},${q.z} ${via.join(' ')}`;
+    if (!hechas.has(k)) { let de = [q.x, q.z]; hechas.set(k, via.flatMap((b) => { const r = evita(de, b); de = b; return r; })); }
+    return hechas.get(k);
+  };
   const inicio = Object.assign({}, ...pasos.map((p) => Object.fromEntries(Object.keys(p.da ?? {}).map((k) => [k, 0]))));
   const S = [], cortes = [], q = { x: 0, y: 0, z: 0, ry: 0 }, V = new T.Vector3(), D = new T.Vector3();
   let zanco = 0;
@@ -80,10 +107,10 @@ function arma(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, acelera = 
     if (abs(d) < 0.12) { q.ry = de + d; return; }
     if (flota) { const dura = max(0.25, abs(d) / giro); pon({ dura, en: (t, o) => { o.x = x; o.y = y; o.z = z; o.ry = de + d * paso(0, 1, t / dura); o.vuela = 1; } }); } else if (brinca) { // a brinquitos de menos de un cuarto de vuelta
       const n = Math.ceil(abs(d) / 1.1), T1 = 0.3, T2 = 0.14;
-      pon({ dura: n * (T1 + T2), en: (t, o) => { const i = min(n - 1, Math.floor(t / (T1 + T2))), u = tope((t - i * (T1 + T2)) / T1); o.x = x; o.z = z; o.salto = u < 1 ? u : 0; o.y = y + 0.14 * 4 * u * (1 - u); o.ry = de + (d * (i + paso(0, 1, u))) / n; } });
+      pon({ parada: true, dura: n * (T1 + T2), en: (t, o) => { const i = min(n - 1, Math.floor(t / (T1 + T2))), u = tope((t - i * (T1 + T2)) / T1); o.x = x; o.z = z; o.salto = u < 1 ? u : 0; o.y = y + 0.14 * 4 * u * (1 - u); o.ry = de + (d * (i + paso(0, 1, u))) / n; } });
     } else {
       const dura = max(0.35, abs(d) / giro), pasos1 = max(1, round((abs(d) * 0.42) / zancada));
-      pon({ dura, en: (t, o) => { const u = tope(t / dura), k = paso(0, 1, u); o.x = x; o.y = y; o.z = z; o.ry = de + d * k; o.zanco += pasos1 * k; o.anda = 0.6 * sin(PI * u); } });
+      pon({ parada: true, dura, en: (t, o) => { const u = tope(t / dura), k = paso(0, 1, u); o.x = x; o.y = y; o.z = z; o.ry = de + d * k; o.zanco += pasos1 * k; o.anda = 0.6 * sin(PI * u); } });
       zanco += pasos1;
     }
     q.ry = de + d;
@@ -94,9 +121,9 @@ function arma(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, acelera = 
     if (p.hasta !== undefined) { cortes.push([S.length, p.hasta]); continue; }
     if (p.para !== undefined || p.fijo !== undefined) {
       if (p.mira !== undefined) voltea(p.mira, p.brinca);
-      const { x, y, z, ry } = q, sube = abs(y - suelo(x, z)) > 0.12, s = { i, x, z, suelo: !sube && p.para !== undefined, tope: p.tope ?? (sube ? lomas : Infinity), flexible: p.fijo === undefined ? p.para : 0, dura: p.fijo ?? 0, muestra: p.muestra, en: null };
+      const { x, y, z, ry } = q, { ramo = 0.7 } = p, sube = abs(y - suelo(x, z)) > 0.12, s = { i, x, z, suelo: !sube && p.para !== undefined, tope: p.tope ?? (sube ? lomas : Infinity), flexible: p.fijo === undefined ? p.para : 0, dura: p.fijo ?? 0, parada: true, oculto: p.oculto, muestra: p.muestra, en: null };
       if (!p.sigue) q.v = 0; // `sigue`: espera en el aire, escondido, y sale ya volando
-      s.en = (t, o) => { o.x = x; o.y = y; o.z = z; o.ry = ry; o.fuera = Boolean(p.oculto); o.hace = p.hace ?? ''; o.k = paso(0, 0.7, t) * (1 - paso(s.dura - 0.7, s.dura, t)); o.u = t; o.rama = p.rama ?? 0; o.vuela = flota ? 1 : 0; };
+      s.en = (t, o) => { o.x = x; o.y = y; o.z = z; o.ry = ry; o.fuera = Boolean(p.oculto); o.hace = p.hace ?? ''; o.k = paso(0, ramo, t) * (1 - paso(s.dura - ramo, s.dura, t)); o.u = t; o.rama = p.rama ?? 0; o.vuela = flota ? 1 : 0; };
       pon(s);
       continue;
     }
@@ -144,7 +171,7 @@ function arma(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, acelera = 
       Object.assign(q, { x, y, z, ry, v: p.cielo ? v : 0 });
       continue;
     }
-    const via = p.anda ?? p.brinca, P = [[q.x, q.y, q.z], ...via.map((w) => (w.length === 3 ? w : [w[0], suelo(w[0], w[1]), w[1]]))];
+    const via = rodea(p.anda ?? p.brinca), P = [[q.x, q.y, q.z], ...via.map((w) => (w.length === 3 ? w : [w[0], suelo(w[0], w[1]), w[1]]))];
     const l = linea(P);
     q.v = 0;
     if (p.anda) {
@@ -205,6 +232,8 @@ function arma(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, acelera = 
   const dura = t0, luce = S.find((s) => s.muestra) ?? S.find((s) => s.flexible);
   return {
     dura, ciclo, sobra, tramos: S, paradas: F,
+    /** Qué parte del rato que se le ve está parado. */
+    get quieto() { let q = 0, v = 0; for (const s of S) if (!s.oculto) { v += s.dura; if (s.parada) q += s.dura; } return q / v; },
     /** Dónde anda a los `t` segundos de empezar. */
     en(t, o) {
       Object.assign(o, NADA, inicio);
@@ -220,13 +249,13 @@ function arma(pasos, { zancada = 1, giro = 4, ciclo = 150, falta = 5, acelera = 
   };
 }
 /**
- * Los guiones de un animal, uno tras otro según el reloj. Se arman la primera vez que hacen falta. `huye(o, u)`: por dónde se va si hay que irse ya (cómo está y los segundos que lleva).
+ * Los guiones de un animal, uno tras otro según el reloj. Se arman la primera vez que hacen falta. `huye(o, u, i)`: por dónde se va si hay que irse ya (cómo está, los segundos que lleva y en cuál de sus vueltas).
  * @param {(() => ReturnType<typeof guion>)[]} haz @param {(o: any) => ReturnType<typeof guion>} huye
  */
 export function recorrido(haz, ciclo, huye) {
   const G = [], cual = (t) => ((Math.floor(t / ciclo) % haz.length) + haz.length) % haz.length;
   const dame = (i) => (G[i] ??= haz[i]());
-  return { ciclo, cuantos: haz.length, guion: dame, huye, u: (t) => ((t % ciclo) + ciclo) % ciclo, en(t, o) { return dame(cual(t)).en(this.u(t), o); }, luce: (t, o, foto) => dame(0).en(dame(0).luce(t, foto), o) };
+  return { ciclo, cuantos: haz.length, guion: dame, cual, huye, u: (t) => ((t % ciclo) + ciclo) % ciclo, en(t, o) { return dame(cual(t)).en(this.u(t), o); }, luce: (t, o, foto) => dame(0).en(dame(0).luce(t, foto), o) };
 }
 /** Alguien que sigue su recorrido: entra y sale por donde debe, aunque lo llamen a media vuelta. */
 export function andante(rec) {
@@ -245,7 +274,7 @@ export function andante(rec) {
       if (modo === 'fuera' || modo === 'sale') return;
       if (!yaEsta) this.mueve(t);
       if (yaEsta || o.fuera) { modo = 'fuera'; o.fuera = true; return; }
-      sale = rec.huye({ ...o }, modo === 'suyo' ? t - desde : rec.u(t)); modo = 'sale'; desde = t;
+      sale = rec.huye({ ...o }, ...(modo === 'suyo' ? [t - desde, 0] : [rec.u(t), rec.cual(t)])); modo = 'sale'; desde = t;
     },
     mueve(t) {
       if (modo === 'reloj') return rec.en(t, o);

@@ -95,17 +95,17 @@ function canasta() {
 /** Cuánto dura una vuelta y cuánto de ella se está en tierra, en segundos. Cabe justo diez veces en una hora: el reloj dice por dónde va. */
 export const VUELTA = 360, TIERRA = 44;
 /**
- * Por dónde va, [x, z]: sale del prado, junto a la milpa, y pasa frente a la plaza; rodea la iglesia, vuelve por el lago, se arrima a la montaña
+ * Por dónde va, [x, z]: sale del claro del prado (el de la fogata, lejos de la escuela y de los caminos) y pasa frente a la plaza; rodea la iglesia, vuelve por el lago, se arrima a la montaña
  * y baja. En una pantalla acostada y de poca altura el saldo queda a media escena, y por ahí pasaría detrás del texto: da la vuelta corta.
  */
-const LARGA = [[17, 102], [14, 107], [6, 110.5], [-9, 112], [-27, 112], [-41, 108], [-46, 96], [-46, 80], [-47, 63], [-42, 46], [-28, 34], [-15, 43], [-8, 60], [2, 78], [12, 91]];
-const CORTA = [[17, 102], [14, 107], [7, 110.5], [0, 110], [-8, 106], [-14, 96], [-17, 82], [-19, 67], [-20, 54], [-18, 45], [-12, 47], [-7, 60], [2, 78], [12, 91]];
+const LARGA = [[-7, 102.4], [-8.5, 107], [-14, 111], [-27, 112], [-41, 108], [-46, 96], [-46, 80], [-47, 63], [-42, 46], [-28, 34], [-15, 43], [-6, 58], [3, 75], [3, 90], [-3, 98.6]];
+const CORTA = [[-7, 102.4], [-10, 104.6], [-13, 102], [-15, 95], [-17, 82], [-19, 67], [-20, 54], [-18, 45], [-12, 47], [-4, 58], [4, 75], [4, 90], [-2.5, 98.6]];
 const LINEAS = [LARGA, CORTA].map((R) => { const l = new T.CatmullRomCurve3(R.map(([x, z]) => new T.Vector3(x, 0, z)), true, 'centripetal'); l.arcLengthDivisions = 600; return l; });
 export const SALE = LARGA[0];
 /** A qué altura va el piso de la canasta, según los segundos de la vuelta: en la larga y en la corta. */
 const ALTURAS = [
-  [[0, 0], [TIERRA, 0], [62, 4], [84, 8], [112, 8.6], [138, 9.2], [158, 12.4], [205, 12.8], [226, 13.4], [246, 17.2], [280, 19.6], [300, 18], [322, 11.6], [340, 5], [352, 1.1], [357, 0.12], [VUELTA, 0]],
-  [[0, 0], [TIERRA, 0], [62, 4], [84, 7.8], [108, 8.8], [136, 13.4], [170, 15.4], [205, 16.8], [250, 18.6], [280, 19], [300, 17.4], [322, 11.6], [340, 5], [352, 1.1], [357, 0.12], [VUELTA, 0]],
+  [[0, 0], [TIERRA, 0], [62, 4], [84, 8], [112, 9], [138, 10.4], [158, 12.5], [205, 12.8], [226, 13.4], [246, 17.2], [280, 19.6], [300, 18], [322, 11.6], [340, 5], [352, 1.1], [357, 0.12], [VUELTA, 0]],
+  [[0, 0], [TIERRA, 0], [62, 4], [84, 8.6], [108, 9.8], [136, 13.4], [170, 15.4], [205, 16.8], [250, 18.6], [280, 19], [300, 17.4], [322, 11.6], [340, 5], [352, 1.1], [357, 0.12], [VUELTA, 0]],
 ];
 const PENDIENTES = ALTURAS.map((A) => A.map(([t, y], i) => {
   const a = A[i - 1], b = A[i + 1];

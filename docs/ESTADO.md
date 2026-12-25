@@ -8,16 +8,20 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   de 9 a 3 y Movimientos en 3. Van dentro las ideas 77 y 84. Ningún dato se perdió: cada documento dice a dónde se fue lo demás.
 - **Abrir más rápido, el portón y el calendario** (lote 6, campamentos 506 a 508, PR 249, en `main`): el valle llega antes y ajusta su calidad solo;
   la entrada es el portón del valle, que se abre al poner la contraseña; y el almanaque trae el calendario de 2027 para imprimir. Ideas 31, 32, 98, 49 y 19 (esta ya venía del 495).
-- **Anotar y subir** (lote 7, campamentos 509 a 515, rama `claude/lote-7-anotar-y-subir`): al guardar sale el recibo y la cámara sube contigo; cada farol es una
+- **Anotar y subir** (lote 7, campamentos 509 a 515, PR 250, en `main`): al guardar sale el recibo y la cámara sube contigo; cada farol es una
   semana; se elige un compañero; el día que llegas a una meta se acampa ahí, y los avisos los trae el cartero. Ideas 7, 8, 54, 55, 86 y 94.
   Y «Resultado», en Gráficos, es un lago: la barca flota a la altura de lo que vale el saldo. Lo pidió el dueño ese día. [515]
   El tablón de Doomsday se quitó de la plaza (tapaba al cartero); las estampas siguen en Historia. [501]
-- **El cielo y las estaciones** (lote 9, campamentos 530 a 535, rama `claude/lote-9-cielo-y-estaciones`): el suelo reverdece en mayo y se dora de noviembre a abril; la luna llena de plata, con serenata;
+- **El cielo y las estaciones** (lote 9, campamentos 530 a 535, PR 251, en `main`): el suelo reverdece en mayo y se dora de noviembre a abril; la luna llena de plata, con serenata;
   las Gemínidas desde el prado; la noche que se va la luz; el Sábado de Gloria y la canícula en la laguna, y las tarjetas con lo de cada época en el borde. Ideas 10, 11, 12, 13, 40 y 100.
-- **Pasa algo en el pueblo** (lote 13, campamentos 540 a 546, rama `claude/lote-13-pasa-algo-en-el-pueblo`): una obra que dura un mes (la biblioteca), el huerto de la abuela, el circo, las visitas
+- **Tu casa y la familia** (lote 12, campamentos 570 a 575, PR 253, en `main`): la escuela, donde los oseznos se miden y pintan un mural cada mes; la pizarra del domingo;
+  cada quien sella su carta y el día que se abre la desentierran bajo la ceiba; cada persona escoge su osito, su ropa y su casa; y se entra a la cabaña, con un recuerdo por meta. Ideas 22, 50, 51, 52, 53 y 75.
+- **Pasa algo en el pueblo** (lote 13, campamentos 540 a 546, PR 252, en `main`): una obra que dura un mes (la biblioteca), el huerto de la abuela, el circo, las visitas
   del tren, el regateo del sábado y los barquitos de papel. Ideas 6, 34, 37, 38, 41 y 74. Y una regla nueva del dueño: todo lo que se mueve en 3D se mide y se mira en movimiento, y nadie queda encima de nadie. [546]
-- **Jugar y compartir** (lote 16, campamentos 600 a 606, rama `claude/lote-16-jugar-y-compartir`): el gato que cada día amanece en otro sitio, la rockola de la plaza, un clip de diez segundos,
-  la foto del día, láminas que se mueven, veinticuatro stickers y un minuto de pesca. Ideas 42, 47, 23, 24, 25, 48 y 46.
+- **Las fiestas que faltan** (lote 14, campamentos 580 a 585, PR 255, en `main`): los farolitos de Ahuachapán, el desfile del 15 con trajes típicos y banda de paz, el concurso
+  de piscuchas, las flores y palmas de Panchimalco, las noches de cuento (26, y se leen en la app) y el cine, que proyecta el libro sin una cifra. Ideas 27, 28, 29, 30, 35 y 36.
+- **Jugar y compartir** (lote 16, campamentos 600 a 614, rama `claude/lote-16-jugar-y-compartir`): el gato que cada día amanece en otro sitio, la rockola de la plaza, un clip de diez segundos, la foto del día,
+  láminas que se mueven, veinticuatro stickers y un minuto de pesca. Ideas 42, 47, 23, 24, 25, 48 y 46. Y los animales, sueltos, como pidió el dueño: cruzan el valle, pasean y se vuelven al monte. [610]
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -42,6 +46,7 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 ## Qué falta
 - Medir los cuadros por segundo del lote 3 en el PC del dueño («Tu cuenta» → «Medir este aparato», con el cargador puesto).
 - Oír el sonido del valle: nadie lo ha escuchado todavía.
+- Que cada quien escoja su osito en «Tu cuenta» → «Mi osito», y que alguien más que el dueño selle su primera carta. [573, 574]
 - Probar en la tele de la sala que el valle va fluido (idea 19): ahora baja la calidad solo si le cuesta, y «Medir este aparato» dice en qué nivel quedó. [506]
 - Imprimir una hoja del calendario en la impresora de casa, y ver el portón en el iPhone. [507, 508]
 - Guardar una compra en el iPhone y ver si el paseo de la cámara va fluido y dura lo justo. [510]
@@ -56,9 +61,6 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 | 8 | La orilla: tus paradas, al otro lado del lago | No es de las cien ideas: la pensó el dueño aparte | Ver «El lote 8», debajo de la tabla |
 | 10 | Lugares nuevos | 64 La isla del faro · 82 El faro late con cada bloque · 65 La cueva detrás de la cascada · 39 Un día en la playa · 70 La vista desde arriba · 56 La montaña siguiente | La 82 necesita el faro de la 64 |
 | 11 | La cámara y los paseos | 43 La maqueta que giras · 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
-| 12 | Tu casa y la familia | 50 Tu casa por dentro · 51 La cápsula del tiempo · 52 Los oseznos crecen · 22 El osito de cada quien · 53 La pizarra del domingo · 75 El mural de la escuela |  |
-| 13 | Pasa algo en el pueblo | 6 Una obra que dura un mes · 34 El tren trae visitas · 37 Regateo en el mercado · 38 Barquitos de papel · 74 El huerto de la abuela · 41 Llega el circo |  |
-| 14 | Las fiestas que faltan | 27 El desfile con sus trajes · 28 Los farolitos de septiembre · 29 Noches de cuento · 30 Flores y palmas · 35 El cine proyecta tu película · 36 Concurso de piscuchas | La 30 es de mayo; la 27 y la 28, de septiembre |
 | 15 | Gráficos y Resumen | 78 Los farolitos del lago · 79 El reloj del precio · 80 La luna del halving · 83 La mesa del guía | Antes de la 83, mirar si aún hace falta con el Resumen nuevo |
 
 **El lote 8, La orilla.** Lo decidió el dueño el 24 dic 2026: va antes de «El cielo y las estaciones» y en su propio lote. Las paradas pasan a ser un paseo junto al lago: 36 lugares en
@@ -79,26 +81,24 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
 
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
-**de uno en uno, con tres o cuatro trabajando a la vez**. En marcha: 8, 9 y 13. Después, en este orden: 12, que casi no choca con nadie; 14, cuando entre el 13; y 15, 10, 11 y 16, cuando entre el 8.
+**con cuatro sesiones trabajando siempre** (lo pidió así ese día): en cuanto una entrega y solo espera su turno, se abre la siguiente. En marcha: 8, 10 y 11; el 9, el 12, el 13 y el 14 ya están en
+`main`, el 16 ya entregó y es el siguiente en entrar, y el 15 espera al 8. El 10 y el 15 partieron de la rama del 8: uno por su faro y el paseo del lago, el otro por lo que mudó a Gráficos. El 11 partió de la del 16, por el gato. **Entran en este orden: 16, 8, 15, 10 y 11.** Una sesión que solo espera su turno o un detalle del CI no cuenta entre las cuatro. Ya no queda ninguno por abrir. Lo que falle en el CI lo arregla la que organiza; lo que sea del código de un lote, la sesión de ese lote.
 
 | Lote | Rama | Campamentos | Con quién roza |
 |---|---|---|---|
 | 8 | `claude/lote-8-la-orilla` | 516 a 529 | Con todos los del lago: es suya la otra orilla |
-| 9 | `claude/lote-9-cielo-y-estaciones` | 530 a 539 | 8 (suelo y agua) y 15 (la luna) |
-| 13 | `claude/lote-13-pasa-algo-en-el-pueblo` | 540 a 549 | 8 (tren y prado) y 14 (la plaza) |
 | 10 | `claude/lote-10-lugares-nuevos` | 550 a 559 | 8: el faro (64 y 82) y la otra orilla (56) |
 | 11 | `claude/lote-11-camara-y-paseos` | 560 a 569 | 8 (el viaje de la cámara y el globo) y 16 (el gato) |
-| 12 | `claude/lote-12-tu-casa-y-la-familia` | 570 a 579 | 14 (la maestra) y 16 (el cuaderno) |
-| 14 | `claude/lote-14-fiestas-que-faltan` | 580 a 589 | 13 (la plaza) y 9 (la noche sin postes) |
 | 15 | `claude/lote-15-graficos-y-resumen` | 590 a 599 | 8 (lo que muda a Gráficos y Resumen) y 9 (la luna) |
-| 16 | `claude/lote-16-jugar-y-compartir` | 600 a 609 | 8 (la pesca) y 11 (el gato) |
 
 - **Las demás sesiones no abren otra.** Cada lote parte de la rama del 7, o de `main` si el 7 ya entró, y no toca la rama de otro.
 - **Para chocar poco**: lo nuevo va en archivos propios y en los compartidos (`montar.js`, `paisaje-3d.js`, `terreno.js`, `agua.js`, `styles.css`, `index.html`, `app.js`) queda solo la línea que lo llama.
   En esta página cada lote cambia solo su renglón y añade el suyo en «Qué quedó listo». Si dos lotes necesitan lo mismo, se escriben y lo hace uno.
-- **A `main` se entra de uno en uno.** Con el lote listo y el CI de su PR en verde, la sesión le pide turno a la del lote 7, que lleva la fila por orden de llegada. Con el turno: trae `main`, recompila
-  `valle-3d.js` (es generado: un conflicto ahí nunca se resuelve a mano), pone su entrada de `CAMBIOS` arriba con un `id` mayor que el último, renumera su migración si otro lote usó ese número, sube,
-  espera el CI en verde, mezcla con commit de mezcla y avisa que terminó. Con el CI en rojo no entra nada.
+- **Los PR los lleva la sesión que organiza**, no la del lote (lo aclaró el dueño). El lote termina así: trae `main`, recompila `valle-3d.js` (es generado: un conflicto ahí nunca se resuelve a mano), pone su
+  entrada de `CAMBIOS` arriba con un `id` mayor que el último, sube todo con sus pruebas locales en verde y avisa con un resumen. La que organiza abre el PR, sigue su CI, arregla lo que salga o se lo
+  pasa al lote si es suyo, y lo mezcla con commit de mezcla. **A `main` se entra de uno en uno**, y con el CI en rojo no entra nada. Cuando el lote ya está en `main`, y no antes, archiva su sesión.
+- **Todo lo 3D, bien colocado, o no entra.** El dueño, el 24 dic 2026: «todo el modelaje o cosas 3d debe quedar de buena forma no deben quedar como osos encima o raros, etc. el movimiento de las manos acorde».
+  El lote dice qué escenas miró y en qué momentos, y la que organiza las mira por tiras, de principio a fin, antes de mezclar.
 - **Lo que quede por afinar no detiene el lote**: se apunta aquí debajo, en «Por afinar», y el dueño lo verá en una sesión aparte. Un fallo de verdad (algo roto, un dato mal, una prueba en rojo) sí se arregla antes.
 
 **Por afinar**:

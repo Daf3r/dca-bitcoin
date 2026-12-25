@@ -8,17 +8,18 @@ import { arco, PISO } from './pueblo.js';
 import { mezcla, Modelo, semilla } from './util.js';
 
 const ROJO = '#d93a32', ORO = '#ffc94d', CREMA = '#fff4de', VERDE = '#2f8f5b', AZUL = '#3f7fd0', MAD = '#8a5230';
-let MATE, LUZ, OROV;
+let MATE, LUZ, OROV, FUEGO;
 const materiales = () => {
   MATE ??= mate();
   LUZ ??= brillo({ vertexColors: true, dia: '#ffffff', noche: '#ffd79a', fuerza: 1.35 });
+  FUEGO ??= brillo({ vertexColors: true, dia: '#ffffff', noche: '#ffd79a', fuerza: 1.35, cuerda: -1 }); // la llama de una vela sigue cuando se va la luz
   OROV ??= oroVivo();
 };
 /** De un modelo quieto, otro que alumbra y otro de oro, un grupo. Los oseznos y el espejo del lago no necesitan verlo: va en la capa 1. */
-export function arma(m, v, o, sombra = true) {
+export function arma(m, v, o, sombra = true, fuego = false) {
   materiales();
   const G = new T.Group();
-  for (const [x, mat] of [[m, MATE], [v, LUZ], [o, OROV]]) if (x?.partes.length) {
+  for (const [x, mat] of [[m, MATE], [v, fuego ? FUEGO : LUZ], [o, OROV]]) if (x?.partes.length) {
     const h = new T.Mesh(x.geometria(), mat);
     h.castShadow = h.receiveShadow = sombra && mat === MATE;
     G.add(h);
@@ -61,7 +62,7 @@ export const EN_MANO = {
     const m = new Modelo(), v = new Modelo();
     m.cil(2.5, 2.7, 22, '#fff6e2', { y: 5, n: 12 }).torno([[0, 0], [5.4, 0.4], [7, 2.2], [6.6, 2.6], [2.6, 1.2]], '#e9ae3c', { y: -5, n: 16 });
     v.torno([[0, 0], [1.7, 1.6], [1.9, 3.4], [1, 6.4], [0, 8.6]], '#ffe7a8', { y: 16.4, n: 10 });
-    const G = arma(m, v);
+    const G = arma(m, v, undefined, true, true);
     G.add(halos([[0, 21, 2, 0.8]], '#ffb04a', 0.7));
     return enCapa(G);
   },

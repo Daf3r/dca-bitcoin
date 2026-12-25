@@ -66,7 +66,7 @@ export function caminoEncendido() {
   return G;
 }
 
-/** Vidrios y bombillas: de día, un color mate; de noche, encendidos. `vertexColors` da el color de día; `cuerda`: si se apaga con la corriente. */
+/** Vidrios y bombillas: de día, un color mate; de noche, encendidos. `vertexColors` da el color de día; `cuerda`: 1 si se apaga con la corriente; -1 si es fuego, que no sabe de faroles ni de cortes. */
 export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vertexColors = false, side = T.FrontSide, cuerda = 0 } = {}) {
   const m = new T.MeshBasicMaterial({ color: dia, vertexColors, side, fog: false });
   const uNocheC = { value: new T.Color(noche).multiplyScalar(fuerza) };
@@ -80,7 +80,7 @@ export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vert
         #ifdef USE_COLOR
           claro = smoothstep(.42, .62, max(vColor.r, vColor.g)); enc = mix(enc, vColor.rgb*vec3(1.35, 1.02, .62)*1.1, claro);
         #endif
-        en *= prendido(vMundo, claro, vAz)*(1. - uCuerda*uPueblo.w); // (533) las bombillas de colores van con la corriente
+        if (uCuerda > -.5) en *= prendido(vMundo, claro, vAz)*(1. - uCuerda*uPueblo.w); // (533) las bombillas de colores van con la corriente
         outgoingLight = mix(outgoingLight*mix(vec3(1.), uLuz, .35)*mix(vec3(1.), vec3(.24,.28,.42), uNoche), enc, en); // de noche, apagado es oscuro
         #include <opaque_fragment>
         gl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);

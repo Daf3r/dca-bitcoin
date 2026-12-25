@@ -149,10 +149,10 @@ const cosecha = () => {
   return o;
 };
 
-const N = 27, SALTO = 1.5, CADA = 46, AGUAS = [[33.6, 96.9], [35.4, 98.6], [32.4, 98.9]];
+const N = 27, SALTO = 1.5, CADA = 46, AGUAS = [[33.6, 96.9], [35.4, 98.6], [32.4, 98.9], [33.4, 94.4]];
 export function temporada() {
   const G = new T.Group(), M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), W = new T.Vector3(), campo = new T.Group(), sombra = sombras(2);
-  let etapa = '', faena = '', peon = null, cosas = null, pasan = false, bandada = null, toque = -99, suelo = null, matas = null, mono = null;
+  let etapa = '', faena = '', peon = null, cosas = null, pasan = false, bandada = null, toque = -99, brinco = NaN, salto = AGUAS[0], suelo = null, matas = null, mono = null;
   G.add(campo);
   const pinta = (g, capa = 0) => { const o = new T.Mesh(g, mate({ side: T.DoubleSide })); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; if (capa) o.layers.set(capa); return o; };
   // El pez y sus dos anillos en el agua.
@@ -223,7 +223,8 @@ export function temporada() {
     /** Lo que ocupa quien trabaja la milpa: el muelle queda solo mientras tanto. */
     get enFaena() { return Boolean(faena); },
     salta(t) { toque = t; },
-    mueve(t) {
+    /** @param {(sitios: number[][]) => number} [lejos] en cuál de esos sitios del agua no hay patos (patos.js) */
+    mueve(t, lejos) {
       if (peon?.obj.visible) {
         // Sembrando, clava el chuzo y espera a que caiga el grano; en la dobla y la tapisca, mira lo que falta y se da un respiro.
         const c = t % 3.4, hinca = paso(0.2, 0.9, c) * (1 - paso(1.2, 1.9, c)), r = t % 9, frente = paso(5, 5.8, r) * (1 - paso(7.4, 8.2, r));
@@ -242,7 +243,10 @@ export function temporada() {
         bandada.instanceMatrix.needsUpdate = true;
       }
       // El pez: solo de vez en cuando, o cuando tocan el agua.
-      const n = Math.floor(t / CADA), solo = t - n * CADA - 21, s = t - toque < SALTO + 1.2 && t >= toque ? t - toque : solo, [ax, az] = AGUAS[(toque > -9 && s === t - toque ? Math.floor(toque) : n) % AGUAS.length], q = s / SALTO;
+      const n = Math.floor(t / CADA), solo = t - n * CADA - 21, s = t - toque < SALTO + 1.2 && t >= toque ? t - toque : solo, cual = toque > -9 && s === t - toque ? toque : n + 0.5, q = s / SALTO;
+      // (613) Salta en el sitio que les quede más lejos a los patos, y ahí se queda hasta acabar.
+      if (cual !== brinco && q > 0) { brinco = cual; salto = AGUAS[lejos ? lejos(AGUAS) : Math.floor(cual) % AGUAS.length]; }
+      const [ax, az] = salto;
       p.visible = q > 0 && q < 1;
       if (p.visible) {
         const alto = 2.1 * (4 * q * (1 - q)) - 0.3;

@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brillo, halos, prisma, roca, ventana } from './camino.js';
+import { escuela } from './escuela.js';
 import { EPOCA } from './epoca.js';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { UA } from './agua.js';
@@ -12,6 +13,8 @@ import { Modelo, mezcla, mezclaColor, paso, ruido, semilla } from './util.js';
 export const PISO = 0.4; // altura de la plaza
 /** Dónde quedaron el alero de cada casa ([punta, punta]) y su puerta ([x, y, z, giro]), para adornarlos. */
 export const ALEROS = [], PUERTAS = [];
+/** (574) Las casas donde puede vivir alguien de la familia (`app/static/ositos-familia.js`): las partes de su puerta y dónde está. */
+let VIVEN = {};
 const CREMA = '#fdf0d6', TEJA = ['#d4573a', '#c84a32', '#dd6a48', '#b9422e', '#e07b56'], MAD = '#8a5230', MADO = '#5d331d', MARCO = '#fff4de', NAR = '#e5793c', TEAL = '#1f8f8c';
 
 /** Un faldón de teja: canales curvos y filas que se montan unas sobre otras. El alero queda en y = 0, z = largo. */
@@ -109,7 +112,7 @@ export function hoja() {
 }
 
 function casa(m, v, o) {
-  const { x, z, ry = 0, w = 5.4, d = 4.6, h = 2.75, alto = 1.95, color, zoc, semi = 1, puertaEn = 0, pc = MAD, arcoP = false, postigos, flores = true, chimenea, vidrios = [-1, 1], extra } = o;
+  const { x, z, ry = 0, w = 5.4, d = 4.6, h = 2.75, alto = 1.95, color, zoc, semi = 1, puertaEn = 0, pc = MAD, arcoP = false, postigos, flores = true, chimenea, vidrios = [-1, 1], extra, vive } = o;
   const az = semilla(semi * 31 + 7), y = o.y ?? altura(x, z + (d / 2) * Math.cos(ry)) + 0.02, lado = mezclaColor(color, '#6b4a6e', 0.16);
   m.en({ x, y, z, ry }, () => v.en({ x, y, z, ry }, () => {
     m.caja(w + 0.12, 1.6, d + 0.12, '#a89f8d', { y: -0.72 }); // cimiento: en la ladera, la casa se apoya entera
@@ -128,7 +131,9 @@ function casa(m, v, o) {
     const punto = (px, py, pz) => new T.Vector3(px, py, pz).applyMatrix4(m.m).toArray(), za = d / 2 + 0.62;
     ALEROS.push([punto(-w / 2 - 0.4, h - 0.46, za), punto(w / 2 + 0.4, h - 0.46, za)]);
     PUERTAS.push([...punto(puertaEn, 1.42, d / 2 + 0.2), ry]);
+    const de = m.partes.length;
     puerta(m, puertaEn, d / 2, 0.95, 1.85, pc, { enArco: arcoP });
+    if (vive) VIVEN[vive] = { partes: [0, 1, 2, 3, 4].map((i) => [de + i, 0]), en: punto(puertaEn, 1.1, d / 2 + 0.1) };
     for (const s of vidrios) {
       const vx = puertaEn * 0.2 + s * (w / 2 - 1.05);
       ventana(m, v, vx, 1.58, d / 2 + 0.01, 0.92, 0.95, MARCO);
@@ -467,6 +472,7 @@ function letrero(m, y, z, dibujo, fondo, marco, ovalado) {
 }
 
 export function pueblo() {
+  VIVEN = {};
   ALEROS.length = PUERTAS.length = 0; // al montar el valle otra vez en la misma página, las bombillas y las coronas salían repetidas
   const m = new Modelo(), v = new Modelo(), h = new Modelo(), hal = [], az = semilla(17), G = new T.Group();
   const camp = new Modelo();
@@ -478,15 +484,15 @@ export function pueblo() {
     m.pon(new T.SphereGeometry(0.62, 18, 10), '#e09a48', { sy: 0.5, sz: 0.3, sx: 1.05 });
     for (const x of [-0.3, 0, 0.3]) m.tubo([[x - 0.06, 0.2, 0.13], [x + 0.02, 0, 0.2], [x + 0.08, -0.16, 0.14]], 0.045, '#ffd894', { n: 5, tramos: 6 });
   };
-  casa(m, v, { x: -32.9, y: PISO, z: 91.6, w: 6.0, d: 4.9, h: 2.9, alto: 2.1, color: '#4f9fd6', zoc: '#2f6cab', semi: 2, postigos: '#fff4de', pc: '#8a5230', chimenea: 1.5, flores: false, extra: ({ w, d, h: H }) => {
+  casa(m, v, { vive: 'panaderia', x: -32.9, y: PISO, z: 91.6, w: 6.0, d: 4.9, h: 2.9, alto: 2.1, color: '#4f9fd6', zoc: '#2f6cab', semi: 2, postigos: '#fff4de', pc: '#8a5230', chimenea: 1.5, flores: false, extra: ({ w, d, h: H }) => {
     letrero(m, H + 1.35, d / 2 - 0.35, pan, '#c13f2c', '#f0b94e', true);
     for (const s of [-1, 1]) for (const k of [-0.22, 0.22]) m.esfera(0.2, '#e7a653', { x: s * (w / 2 - 1.05) + k, y: 1.3, z: d / 2 + 0.12, sx: 1.05, sy: 0.6, sz: 0.5, n: 10 });
     maceta(m, w / 2 - 0.35, 0, d / 2 + 0.55, 1, az); // (560) estaba en la boca del callejón, y quien salía por ahí la atravesaba
   } });
-  casa(m, v, { x: -25.8, y: PISO, z: 91.4, w: 5.3, d: 4.6, h: 2.75, color: '#f2bd4c', zoc: '#c97434', semi: 3, arcoP: true, pc: TEAL, extra: ({ d }) => {
+  casa(m, v, { vive: 'plaza', x: -25.8, y: PISO, z: 91.4, w: 5.3, d: 4.6, h: 2.75, color: '#f2bd4c', zoc: '#c97434', semi: 3, arcoP: true, pc: TEAL, extra: ({ d }) => {
     maceta(m, 2.45, 0, d / 2 + 0.55, 0.95, az);
   } });
-  casa(m, v, { x: -19.2, y: PISO, z: 90.8, ry: -0.18, w: 5.0, d: 4.5, h: 2.75, color: '#fbeedb', zoc: '#1d7f80', semi: 4, puertaEn: -1.65, pc: TEAL, vidrios: [], extra: ({ d, h: H }) => {
+  casa(m, v, { vive: 'libreria', x: -19.2, y: PISO, z: 90.8, ry: -0.18, w: 5.0, d: 4.5, h: 2.75, color: '#fbeedb', zoc: '#1d7f80', semi: 4, puertaEn: -1.65, pc: TEAL, vidrios: [], extra: ({ d, h: H }) => {
     letrero(m, H + 1.25, d / 2 - 0.35, () => {
       for (const s of [-1, 1]) m.en({ x: 0.33 * s, ry: -0.28 * s }, () => { m.bloque(0.62, 0.66, 0.07, '#fff6e2', { r: 0.03 }); for (const k of [-0.14, 0, 0.14]) m.caja(0.4, 0.035, 0.02, '#d08a4a', { y: k, z: 0.045 }); });
     }, '#1b7f78', '#f0b94e', false);
@@ -504,7 +510,7 @@ export function pueblo() {
     [-60.5, 67, 0.1, '#e98f6f', '#8f4a3a', 5], [-52.6, 64.6, 0.02, '#f2bd4c', '#b0683a', 6], [-44.8, 66.6, 0.05, '#fbeedb', '#4c8f8a', 7], [-36.9, 64.2, -0.03, '#7fcdb4', '#8a6242', 8], [-29.4, 66.2, -0.1, '#5fa8dc', '#8a6242', 9], [-22.6, 68.6, -0.26, '#e58f8a', '#7d3a4c', 10],
     [-69, 71, 0.18, '#8fc3d8', '#4f6f8a', 11], [-74, 88, 0.2, '#f2bd4c', '#a85a34', 12], [-67.2, 86, 0.12, '#e98f6f', '#7d3a2c', 13], [-79, 76, 0.2, '#fbeedb', '#1d7f80', 14],
   ];
-  fila.forEach(([x, z, ry, color, zoc, semi], i) => casa(m, v, { x, z, ry, w: 5 + (i % 3) * 0.3, d: 4.4, color, zoc, semi, arcoP: i % 2 === 1, pc: i % 3 === 1 ? TEAL : i % 3 ? '#7d3a4c' : MAD, postigos: i % 2 ? null : '#fff4de', chimenea: i % 3 === 1 ? 1.4 : 0 }));
+  fila.forEach(([x, z, ry, color, zoc, semi], i) => casa(m, v, { vive: ['', 'amarilla', 'blanca', 'menta', 'celeste', 'rosada'][i], x, z, ry, w: 5 + (i % 3) * 0.3, d: 4.4, color, zoc, semi, arcoP: i % 2 === 1, pc: i % 3 === 1 ? TEAL : i % 3 ? '#7d3a4c' : MAD, postigos: i % 2 ? null : '#fff4de', chimenea: i % 3 === 1 ? 1.4 : 0 }));
   // Losas que bajan de cada casa a la plaza.
   for (const [x, z, ry] of fila.slice(1, 6)) for (let i = 0; i < 9; i++) {
     const zz = z + 3.6 + i * 1.75, xx = x + Math.sin(i * 0.9 + x) * 0.35 + ry * i;
@@ -530,25 +536,29 @@ export function pueblo() {
     for (const s of [-1, 1]) m.bloque(0.12, 0.62, 0.62, '#22323f', { x: s * 0.9, y: 0.31, z: -0.02, r: 0.03 }).bloque(0.1, 1.0, 0.1, '#22323f', { x: s * 0.9, y: 0.92, z: -0.42, rx: -0.16, r: 0.03 });
   });
   bici(m, -24.1, 97.0, 0.12);
+  escuela(m, v, hal, { tejado, maceta });
   // Macetas y matas a la orilla de la plaza.
   for (const [x, z, s] of [[-20.4, 108.8, 1.15], [-19.6, 94.9, 0.9], [-54.6, 99, 1], [-41.8, 94.6, 0.8]]) maceta(m, x, PISO, z, s, az);
+  const suelo = plaza(m);
+  // De qué vértice a qué vértice va cada puerta, para pintarla del color de quien vive ahí (familia.js).
+  const van = [0];
+  for (const g of m.partes) van.push(van.at(-1) + g.attributes.position.count);
+  for (const q of Object.values(VIVEN)) q.partes = q.partes.map(([i]) => [van[i], van[i + 1]]);
   const quieto = new T.Mesh(m.geometria(), mate()), vid = new T.Mesh(v.geometria(), brillo({ vertexColors: true })), verde = new T.Mesh(h.geometria(), hojasMate());
   quieto.castShadow = quieto.receiveShadow = verde.castShadow = verde.receiveShadow = true;
-  const bor = new Modelo(), suelo = plaza(bor);
-  const bordillo = new T.Mesh(bor.geometria(), mate());
-  bordillo.receiveShadow = true;
   // Las bombillas de colores.
   const BC = ['#ffd27a', '#ff9e6b', '#fff0c0', '#ffb84d'], bm = new Modelo();
   focos.forEach(([x, y, z], i) => bm.esfera(0.1, BC[i % 4], { x, y, z, sy: 1.3, n: 7, m: 6 }));
   const bomb = new T.Mesh(bm.geometria(), brillo({ vertexColors: true, noche: '#ffcf7a', fuerza: 1.5, cuerda: 1 }));
   const agua = new T.Mesh(junta(fu), aguaViva());
-  G.add(quieto, vid, verde, suelo, bordillo, bomb, agua, halos([...hal, ...focos.filter((_, i) => i % 2 === 0).map(([x, y, z]) => [x, y, z, 0.85]), [-44.2, PISO + 2.9, 96.6, 3], [-32.6, 2.2, 95.2, 3.4], [-25.9, 2.2, 94.8, 3], [-19.2, 2.4, 94.2, 3.2], [-51.2, 6, 96.6, 3.4], ...fila.map(([x, z]) => [x, altura(x, z) + 1.7, z + 3.4, 2.8])], '#ffae4a', 0.5));
+  G.add(quieto, vid, verde, suelo, bomb, agua, halos([...hal, ...focos.filter((_, i) => i % 2 === 0).map(([x, y, z]) => [x, y, z, 0.85]), [-44.2, PISO + 2.9, 96.6, 3], [-32.6, 2.2, 95.2, 3.4], [-25.9, 2.2, 94.8, 3], [-19.2, 2.4, 94.2, 3.2], [-51.2, 6, 96.6, 3.4], ...fila.map(([x, z]) => [x, altura(x, z) + 1.7, z + 3.4, 2.8])], '#ffae4a', 0.5));
   void roca;
   const campana = new T.Mesh(camp.geometria(), mate());
   campana.position.set(-51.2 - 5.1, PISO + 8.85, 95.2 - 1.2);
   campana.castShadow = true;
   G.add(campana);
   G.userData.campana = campana;
+  G.userData.casas = { malla: quieto, puertas: VIVEN };
   return G;
 }
 function bici(m, x, z, ry) {

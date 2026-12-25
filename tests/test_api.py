@@ -829,7 +829,7 @@ with sqlite3.connect(":memory:") as copia, server.connect() as original:
     copia.execute("DROP TABLE consultas_envio")
     copia.execute("DELETE FROM esquema WHERE version >= 25")
     copia.commit()
-    check(server.migrar(copia) == [25, 26, 27], "desde la versión 24 migran consulta, recibo de retiro y pases del valle")
+    check(server.migrar(copia) == [25, 26, 27, 28], "desde la versión 24 migran consulta, recibo de retiro, pases del valle y ositos")
     check(server.migrar(copia) == [], "las migraciones de recibos son idempotentes")
     check(not copia.execute("SELECT * FROM consultas_envio").fetchall() and not copia.execute("SELECT * FROM recibos_retiro").fetchall(),
           "la actualización no fabrica recibos para envíos anteriores")
@@ -2534,7 +2534,7 @@ check(adm.put(f"/api/mensajes/{_arriba}", json={"texto": ""}).status_code == 200
 
 check(adm.get("/api/capsulas").get_json() == [] and luz.get("/api/capsulas").status_code == 200 and anon.get("/api/capsulas").status_code == 401, "al principio no hay cartas; las ven todos con sesión")
 _fut = (date.today() + timedelta(days=30)).isoformat()
-check(luz.post("/api/capsulas", json={"texto": "hola", "abre_fecha": _fut}).status_code == 403 and luz.delete("/api/capsulas/1").status_code == 403, "un lector no sella ni anula cartas")
+check(anon.post("/api/capsulas", json={"texto": "hola", "abre_fecha": _fut}).status_code == 401 and luz.delete("/api/capsulas/1").status_code == 404, "sin sesión no se sella nada, y no se anula lo que no hay")
 for malo in ({}, {"texto": "hola"}, {"texto": "hola", "abre_fecha": _fut, "abre_sats": _saldo + 5}, {"texto": "", "abre_fecha": _fut}, {"texto": "   ", "abre_fecha": _fut},
              {"texto": 5, "abre_fecha": _fut}, {"texto": "x" * 1001, "abre_fecha": _fut}, {"texto": "hola", "abre_fecha": today},
              {"texto": "hola", "abre_fecha": "2020-01-01"}, {"texto": "hola", "abre_fecha": "ayer"}, {"texto": "hola", "abre_fecha": (date.today() + timedelta(days=366 * 41)).isoformat()},
@@ -2543,14 +2543,16 @@ for malo in ({}, {"texto": "hola"}, {"texto": "hola", "abre_fecha": _fut, "abre_
 _carta = "Querida familia:\n\n\n\nSi leen esto, ya llegamos lejos.\nCon cariño, papá"
 r = adm.post("/api/capsulas", json={"texto": _carta, "abre_fecha": _fut})
 c_f = r.get_json()
-check(r.status_code == 201 and c_f["abierta"] is False and c_f["texto"].count("\n\n\n") == 0 and "Con cariño" in c_f["texto"], f"se sella una carta con fecha {r.data}")
+check(r.status_code == 201 and c_f["abierta"] is False and c_f["texto"] is None and c_f["mia"] and c_f["anota"], f"se sella una carta con fecha {r.data}")
 r = adm.post("/api/capsulas", json={"texto": "Para cuando llegues a esa altura", "abre_sats": _saldo + 1000})
 c_s = r.get_json()
 check(r.status_code == 201 and c_s["abierta"] is False and c_s["abre_sats"] == _saldo + 1000, f"y otra con un saldo {r.data}")
 _l = {c["id"]: c for c in luz.get("/api/capsulas").get_json()}
 check(_l[c_f["id"]]["texto"] is None and _l[c_s["id"]]["texto"] is None and _l[c_f["id"]]["abierta"] is False, "un lector ve que hay cartas selladas pero no lo que dicen")
 check("querida familia" not in luz.get("/api/capsulas").get_data(as_text=True).lower() and "Para cuando llegues" not in luz.get("/api/capsulas").get_data(as_text=True), "el texto no viaja en la respuesta")
-check({c["id"]: c["texto"] for c in adm.get("/api/capsulas").get_json()}[c_f["id"]].startswith("Querida familia"), "el dueño sí lee las suyas")
+check(all(c["texto"] is None for c in adm.get("/api/capsulas").get_json()) and "familia" not in adm.get("/api/capsulas").get_data(as_text=True), "ni a quien la escribió: sellada está sellada (573)")
+_g = sql("SELECT texto FROM capsulas WHERE id = ?", (c_f["id"],))[0][0]
+check(_g.count("\n\n\n") == 0 and "Con cariño" in _g, "y se guarda entera, sin renglones vacíos de más")
 _au = [dict(a) for a in audit("capsula_sellada")]
 check(len(_au) == 2 and all("largo" in a["despues"] and "Querida" not in a["despues"] for a in _au), "la auditoría guarda el largo, no la carta")
 # una carta que ya llegó a su fecha, y otra a cuyo saldo ya llegaste, se abren y se leen
@@ -2565,6 +2567,23 @@ check(adm.delete(f"/api/capsulas/{next(c['id'] for c in _l if c['texto'] == 'Ya 
 check(adm.delete("/api/capsulas/99999").status_code == 404, "anular una carta que no existe")
 check(adm.delete(f"/api/capsulas/{c_f['id']}").status_code == 204 and c_f["id"] not in {c["id"] for c in adm.get("/api/capsulas").get_json()}, "una carta aún sellada sí se anula")
 check(sql("SELECT anulada_ts FROM capsulas WHERE id = ?", (c_f["id"],))[0][0] is not None and len(audit("capsula_anulada")) == 1, "queda la fila y el rastro")
+# (573) cada quien con la suya: un lector sella, y solo quien la selló la anula y la vuelve a sellar
+r = luz.post("/api/capsulas", json={"texto": "Una carta de la lectora", "abre_fecha": _fut})
+c_l = r.get_json()
+check(r.status_code == 201 and c_l["mia"] and not c_l["anota"] and c_l["texto"] is None, f"un lector sella la suya {r.data}")
+_v = {c["id"]: c for c in adm.get("/api/capsulas").get_json()}
+check(_v[c_l["id"]]["mia"] is False and _v[c_l["id"]]["autor"] == c_l["autor"] and "lectora" not in adm.get("/api/capsulas").get_data(as_text=True), "los demás ven de quién es, no lo que dice")
+check(adm.delete(f"/api/capsulas/{c_l['id']}").status_code == 403 and luz.delete(f"/api/capsulas/{c_s['id']}").status_code == 403, "nadie anula la de otro, tampoco el dueño")
+check(luz.delete(f"/api/capsulas/{c_l['id']}").status_code == 204, "la suya sí")
+check(adm.post(f"/api/capsulas/{c_l['id']}/sellar").status_code == 404 and luz.post(f"/api/capsulas/{c_s['id']}/sellar").status_code == 404, "ni la vuelve a sellar otro, ni se repite una que no se anuló")
+r = luz.post(f"/api/capsulas/{c_l['id']}/sellar")
+check(r.status_code == 201 and r.get_json()["id"] != c_l["id"] and r.get_json()["texto"] is None and r.get_json()["abre_fecha"] == _fut, "deshacer: se sella otra igual sin que el texto viaje")
+check(sql("SELECT texto FROM capsulas WHERE id = ?", (r.get_json()["id"],))[0][0] == "Una carta de la lectora", "con el mismo texto")
+_cx = server.connect()
+_cx.execute("UPDATE capsulas SET anulada_ts = anulada_ts - 700 WHERE id = ?", (c_l["id"],))
+_cx.commit(); _cx.close()
+check(luz.post(f"/api/capsulas/{c_l['id']}/sellar").status_code == 404, "pasado un rato ya no")
+check(luz.delete(f"/api/capsulas/{r.get_json()['id']}").status_code == 204, "y se anula otra vez")
 # el tope de cartas selladas a la vez
 _n = 0
 while _n < 30:
@@ -2573,6 +2592,7 @@ while _n < 30:
         break
     _n += 1
 check(r.status_code == 400 and "selladas" in r.get_json()["error"] and 15 <= _n <= server.MAX_CAPSULAS, f"hay un tope de cartas selladas a la vez ({_n})")
+check(luz.post("/api/capsulas", json={"texto": "otra", "abre_fecha": _fut}).status_code == 201, "el tope es de cada quien")
 check(server.version_esquema(server.connect()) >= 13, "la base está al menos en la migración 13")
 
 # --- Campamento 15B: la apacheta (piedritas de los lectores) y los cumpleaños
@@ -2614,6 +2634,31 @@ check(adm.put("/api/yo/cumple", json={"cumple": "02-29"}).status_code == 200, "e
 check(adm.get("/api/cumples").get_json() == [{"nombre": "Daf3r", "cumple": "02-29"}, {"nombre": "Luz", "cumple": "03-14"}] and anon.get("/api/cumples").status_code == 401, "la familia ve los cumpleaños (solo nombre, mes y día)")
 check(luz.put("/api/yo/cumple", json={"cumple": None}).status_code == 200 and luz.get("/api/yo").get_json()["cumple"] is None and len(adm.get("/api/cumples").get_json()) == 1, "se puede quitar")
 check(server.version_esquema(server.connect()) >= 15, "la base está al menos en la migración 15")
+
+# --- Campamento 574: el osito de cada quien (idea 22). Cada persona escoge un vecino del pueblo, su ropa y su casa; un vecino es de una sola.
+_js_o = open(os.path.join(server.ESTATICOS, "ositos-familia.js"), encoding="utf-8").read()
+def _claves(nombre: str) -> list[str]:
+    return re.findall(r"(\w+): (?:\[|')", re.search(rf"export const {nombre} = \{{(.*?)\n\}};", _js_o, re.S).group(1))
+check(_claves("OSITOS") == list(server.OSITOS) and _claves("ROPAS") == list(server.ROPAS) and _claves("CASAS") == list(server.CASAS), "(574) el servidor y la app conocen los mismos ositos, ropas y casas")
+check(adm.get("/api/ositos").get_json() == [] and anon.get("/api/ositos").status_code == 401 and anon.put("/api/yo/osito", json={"quien": "abuela"}).status_code == 401, "(574) al principio nadie escogió, y sin sesión no se ve")
+_o = {"quien": "maestra", "ropa": "lila", "casa": "rosada"}
+for malo in ({}, [], {"ropa": "lila"}, {**_o, "quien": "guia"}, {**_o, "quien": 3}, {**_o, "quien": ["maestra"]}, {**_o, "ropa": "<b>"}, {**_o, "ropa": None}, {**_o, "ropa": ["lila"]}, {**_o, "casa": "iglesia"}, {"quien": "maestra"}):
+    check(luz.put("/api/yo/osito", json=malo).status_code == 400, f"(574) osito rechazado: {malo!r}")
+r = luz.put("/api/yo/osito", json=_o)
+check(r.status_code == 200 and r.get_json() == _o and adm.get("/api/ositos").get_json() == [{"nombre": "Luz", **_o}], f"(574) una lectora escoge el suyo y lo ve la familia {r.data}")
+r = adm.put("/api/yo/osito", json={"quien": "maestra", "casa": "blanca"})
+check(r.status_code == 409 and r.get_json()["error"] == "La maestra ya es de Luz. Escoge otro osito." and len(adm.get("/api/ositos").get_json()) == 1, f"(574) un vecino es de una sola persona {r.data}")
+check(adm.put("/api/yo/osito", json={"quien": "cartero", "casa": "rosada"}).get_json() == {"quien": "cartero", "ropa": "suya", "casa": "rosada"}, "(574) sin ropa, la de siempre; y una casa puede ser de dos")
+check(luz.put("/api/yo/osito", json={**_o, "quien": "osezna"}).status_code == 200 and [x["quien"] for x in adm.get("/api/ositos").get_json()] == ["cartero", "osezna"], "(574) se cambia de osito sin dejar el anterior ocupado")
+check(luz.put("/api/yo/osito", json={**_o, "quien": "cartero"}).status_code == 409 and [x["quien"] for x in adm.get("/api/ositos").get_json()] == ["cartero", "osezna"], "(574) si el nuevo ya es de alguien, conserva el suyo")
+_cx = server.connect(); _cx.execute("UPDATE usuarios SET activo = 0 WHERE nombre = 'Luz'"); _cx.commit()
+check([x["nombre"] for x in adm.get("/api/ositos").get_json()] == ["Daf3r"], "(574) una cuenta inactiva no sale en el pueblo")
+check(adm.put("/api/yo/osito", json={"quien": "osezna", "casa": "plaza"}).status_code == 200, "(574) y su osito queda libre")
+_cx.execute("UPDATE usuarios SET activo = 1 WHERE nombre = 'Luz'"); _cx.commit()
+check(sql("PRAGMA table_info(ositos)") and [c[1] for c in sql("PRAGMA table_info(ositos)")] == ["usuario_id", "quien", "ropa", "casa"] and not [x for x in audit() if "osito" in x["accion"]], "(574) no se guarda cuándo se escogió")
+check(adm.put("/api/yo/osito", json={"quien": None}).get_json() == {"quien": None} and adm.get("/api/ositos").get_json() == [], "(574) se puede dejar libre")
+_cx.execute("DROP TABLE ositos"); _cx.execute("DELETE FROM esquema WHERE version = 28"); _cx.commit()
+check(server.migrar(_cx) == [28] and server.migrar(_cx) == [] and adm.get("/api/ositos").get_json() == [], "(574) la migración 28 es idempotente"); _cx.close()
 
 # --- Campamento 19 (1/4): el Diario llega el domingo (idea 20). Para todos, apagado por defecto, a las 18:00 del domingo y sin cifras.
 check("diario" in push.categorias_de("lector") and "diario" in push.categorias_de("admin") and push.CATEGORIAS["diario"]["defecto"] is False,

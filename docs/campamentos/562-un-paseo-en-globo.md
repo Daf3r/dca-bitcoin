@@ -1,6 +1,6 @@
 # 562 · Un paseo en globo
 
-Lote 11, idea 33. Algunas mañanas sale un globo desde el prado, con una aeronauta y el chiquitín, que saludan desde la canasta. Pasa frente al pueblo, da la vuelta por detrás, se arrima a la montaña y vuelve. También se puede subir: se toca el globo, o en «Recorrer el valle», cartel de la **Milpa**, botón **Subir al globo**.
+Lote 11, idea 33. Algunas mañanas sale un globo desde el claro del prado, donde de noche va la fogata, con una aeronauta y el chiquitín, que saludan desde la canasta. Pasa frente al pueblo, da la vuelta por detrás, se arrima a la montaña y vuelve. También se puede subir: se toca el globo, o en «Recorrer el valle», cartel de la **Milpa**, botón **Subir al globo**.
 
 ## Qué pasa
 - **Qué mañanas**: unas tres por semana, según la fecha (`app/static/globo.js: hayGlobo`). Ese día lo ven todos y no se guarda nada. No sale con lluvia ni viento, la semana del circo (la carpa ocupa el prado), Jueves y Viernes Santo, ni los días en que ya anda otro globo: el de la historia o los del vendedor. **Nunca hay dos a la vez.**
@@ -21,9 +21,9 @@ Lote 11, idea 33. Algunas mañanas sale un globo desde el prado, con una aeronau
 - `recorrido.js`: el cartel de cualquier lugar puede llevar el botón de un paseo; antes solo la plaza y la laguna.
 
 ## Medido
-- 128 vuelos de subida y bajada, en horizontal y en vertical: ninguno toca nada.
+- 110 vuelos de subida y bajada, en horizontal y en vertical: ninguno toca nada. Al juntar los otros lotes, el aterrizaje se corrió de junto a la milpa al claro de la fogata: la vista de la Escuela (570) quedaba justo encima del globo inflado, y el camino a la escuela pasaba al lado.
 - Una vuelta entera por dentro: giro de menos de 32° por segundo y tirón de menos de 2 m/s².
-- La canasta pasa a más de 4 m de techos y copas en toda la vuelta, también con el árbol de Navidad y las fiestas de la plaza.
+- La canasta pasa a 1 m o más de lo que tiene debajo en toda la vuelta (lo más justo, una copa junto a la plaza en la vuelta corta), también con el árbol de Navidad y las fiestas de la plaza.
 - Suma 14 llamadas de dibujo. La mañana que más dibuja queda en 275 de 320.
 - `tests/los_paseos.mjs` repite en el CI ocho subidas y bajadas, una vuelta entera, el rodeo a la cámara de «Tú» y el botón de la milpa.
 - Mirado a 1920 × 1080 (solo la escena), 1280 × 720, 768 × 1024, 390 × 844, 320 × 640 y 844 × 390. Sin tarjeta gráfica aquí, en la app va en cámara lenta: su velocidad real no la pude ver.

@@ -120,7 +120,7 @@ function enFila(ids) {
 /** @param {{ osos: { todos: any[] } }} de */
 export function pesca({ osos }) {
   const G = new T.Group(), P = new T.Vector3(), B = new T.Vector3(), H = new T.Vector3(), Q = new T.Vector3(), tip = new T.Vector3(), ancla = new T.Vector3(), inv = new T.Matrix4();
-  let s = null, vara, boy, linea, bajo, sombra, chof, agua, chap, cubo, juego = null, sale = 0, ry0 = 0, doblo = [0, 0], antes = '', carga = 0, desde = new T.Vector3(), piso = [], salto = [], lado = 0.5;
+  let s = null, vara, boy, linea, bajo, sombra, chof, agua, chap, cubo, juego = null, sale = 0, ry0 = 0, doblo = [0, 0], antes = '', carga = 0, desde = new T.Vector3(), piso = [], salto = [], lado = 0.5, recien = false;
   /** Cuánto pesa cada postura ahora mismo; se acerca a lo que pide la fase. */
   const w = { mano: 0, atras: 0, lanza: 0, jala: 0, baja: 0, lejos: 0, dos: 0, otra: 0 }, rapidez = {}, hechas = new Map(), cuerpo = { gira: 0, baja: 0, cielo: 0, mece: 0, vuelve: 0 };
   /** Se acerca a `meta` arrancando y frenando suave; `o` es la velocidad con que lo hace. */
@@ -209,13 +209,15 @@ export function pesca({ osos }) {
     remata(t, dt) {
       if (!G.visible) return;
       const f = juego?.fase ?? 'lista', u = juego?.u ?? 0;
-      if (f !== antes) { desde.copy(antes ? B : tip); antes = f; if (f === 'fin') salto = enFila(juego.saco.filter(NADA).slice(-9)); }
       vara.updateWorldMatrix(true, false);
+      // Al empezar, la boya ya cuelga de la punta, y la sigue mientras él levanta la caña.
+      if (!antes) { vara.userData.punta(doblo[0], doblo[1], tip).applyMatrix4(vara.matrixWorld); B.copy(tip).setY(tip.y - CUELGA); }
+      if (f !== antes) { desde.copy(B); recien = !antes; antes = f; if (f === 'fin') salto = enFila(juego.saco.filter(NADA).slice(-9)); }
       const peso = f === 'muerde' ? 13 + 3 * sin(t * 21) : f === 'sale' ? (u < 3.5 ? mezcla(juego.pieza === 'guapote' ? 34 : 25, juego.pieza === 'guapote' ? 15 : 7, paso(0.25, 1.1, u)) : 0) : f === 'lanza' ? -15 * entre(u, 0.42, 0.5, 0.54, 0.7) + 5 * entre(u, 0.1, 0.3, 0.38, 0.44) : f === 'tantea' ? 2 + 2.5 * this.pica : 1.2;
       // Hacia dónde tira el hilo, visto desde la caña.
       vara.userData.punta(doblo[0], doblo[1], tip).applyMatrix4(vara.matrixWorld);
       inv.copy(vara.matrixWorld).invert();
-      Q.copy(antes && B.lengthSq() ? B : tip).setY((B.lengthSq() ? B.y : tip.y) - 0.6).applyMatrix4(inv).sub(P.copy(tip).applyMatrix4(inv));
+      Q.copy(B).setY(B.y - 0.6).applyMatrix4(inv).sub(P.copy(tip).applyMatrix4(inv));
       const d = Math.hypot(Q.x, Q.z) || 1, k = min(1, dt * 16);
       carga += (peso - carga) * k;
       doblo = [doblo[0] + ((Q.x / d) * carga - doblo[0]) * k, doblo[1] + ((Q.z / d) * carga - doblo[1]) * k];
@@ -226,7 +228,7 @@ export function pesca({ osos }) {
       /** Colgada de la punta, meciéndose. */
       const cuelga = (l, v = 1) => H.set(tip.x + 0.1 * v * sin(t * 2.3) * l, tip.y - l, tip.z + 0.07 * v * sin(t * 1.9 + 1) * l);
       let cae = 0, toca = 0;
-      if (f === 'lista') B.copy(desde).lerp(cuelga(CUELGA), paso(0, 0.5, u));
+      if (f === 'lista') B.copy(desde).lerp(cuelga(CUELGA), recien ? 1 : paso(0, 0.5, u));
       else if (f === 'lanza') {
         if (u < 0.54) { B.lerp(cuelga(CUELGA * (1 - 0.35 * paso(0, 0.4, u)), 0), min(1, dt * 14)); desde.copy(B); } else {
           const v = tope((u - 0.54) / 0.4);
@@ -260,7 +262,7 @@ export function pesca({ osos }) {
       const id = f === 'sale' ? juego.pieza : '', de = id && pez(id), bajoB = 0.34;
       bajo.visible = Boolean(id && u < 3.62);
       if (id) {
-        const suelta = 3.55, k0 = escala(id, { guapote: 1.95, cangrejo: 1.2, bagre: 1.75, plateada: 1.1, bota: 1.05, otrabota: 1.05 }[id] ?? 1.5), nada = NADA(id), hacia = atan2(MIRA_PESCA.p[0] - B.x, MIRA_PESCA.p[2] - B.z), dentro = paso(suelta - 0.3, suelta, u);
+        const suelta = 3.55, k0 = escala(id, { guapote: 1.95, cangrejo: 1.2, bagre: 1.75, plateada: 1.1, bota: 1.05, otrabota: 1.05, camaron: 0.9 }[id] ?? 1.5), nada = NADA(id), hacia = atan2(MIRA_PESCA.p[0] - B.x, MIRA_PESCA.p[2] - B.z), dentro = paso(suelta - 0.3, suelta, u);
         const inquieto = nada ? 1 - 0.55 * paso(1, 2.4, u) : 0.12;
         P.set(B.x, B.y - bajoB, B.z);
         de.visible = u > 0.06 && (u < suelta || !nada);

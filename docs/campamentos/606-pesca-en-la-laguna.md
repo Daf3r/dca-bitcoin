@@ -29,7 +29,8 @@ Los diez modelos por seis lados. La escena, fase por fase (reposo, atrás, lance
 - el lance, que daba un tirón (de 802 a 353 medidas por segundo, en la mano que lanza);
 - el pez, que bajaba rozando la cubeta: ahora primero queda encima y después baja;
 - el saludo, que rozaba el ala del sombrero;
-- el tamaño del cangrejo, que tapaba la mano.
+- el tamaño del cangrejo y el del camarón (al 60 %), que tapaban la mano;
+- el hilo, que en el primer medio segundo salía recto por encima del sombrero: la boya cuelga de la punta desde el primer cuadro.
 
 ## Prueba
 `tests/la_pesca.mjs`: las reglas en sesenta partidas; el pescador durante un minuto en el valle, menos de 320 llamadas de dibujo y que la lluvia lo libera; y en la app, del cuaderno a la laguna, una partida con el teclado y el botón, y la foto en el cuaderno.

@@ -10,7 +10,7 @@ const C = 0.5, X0 = -64, Z0 = 84, NX = 98, NZ = 66, CUERPO = 0.8, { hypot, max, 
 /** Lo de siempre: redondo [x, z, radio] o recto [x0, x1, z0, z1]. */
 export const FIJOS = [
   [-45.6, 104.2, 2.75], [-44.2, 96.6, 2.45], [-39.2, 91.2, 2], [-51.6, 110.2, 0.9], [-37.5, 111.7, 0.9], [-29.6, 111.4, 0.9], [-17.4, 97.1, 1.5], [-24.1, 97, 0.7], [-52.2, 112.6, 1.4], [-57.5, 114.2, 1.6],
-  [-47.6, 95.6, 0.15], [-36.9, 95.7, 0.15], [-29.1, 95.6, 0.15], [-22.4, 97.3, 0.15], [-55.6, 107.5, 0.15], [-19.2, 105.4, 0.15], [-20.4, 108.8, 0.35], [-54.6, 99, 0.45], [-65.6, 91, 1.2], [-24.3, 98.3, 0.85],
+  [-47.6, 95.6, 0.15], [-36.9, 95.7, 0.15], [-29.1, 95.6, 0.15], [-22.4, 97.3, 0.15], [-55.6, 107.5, 0.15], [-19.2, 105.4, 0.15], [-20.4, 108.8, 0.35], [-54.6, 99, 0.45], [-65.6, 91, 1.2], [-24.3, 98.3, 0.85], [-39.5, 94.9, 0.4],
   [-58.4, -47.8, 70, 97.2], [-35.9, -16.4, 70, 94.1], [-31, -27.9, 96.7, 98.1], [-42.8, -40.4, 97.9, 98.9],
 ];
 /**
@@ -23,6 +23,10 @@ export const SALIDAS = [
 ];
 /** De la plaza al muelle se va por el prado, se cruza el puentecito y se da la vuelta por la orilla. */
 const PRADO = { es: (x) => x > -15.5, x: -16.6, z: 105.2, sigue: [[-10, 106], [0, 105.4], [10, 104.9], [20, 105.4], [32, 104], [41, 103], [43.4, PUENTE.z], [45.5, PUENTE.z], [48.7, PUENTE.z], [50.8, PUENTE.z], [51.4, 98.8], [50.2, 95.4], [47.6, 95.2], [MUELLE.x, 95.4]] };
+/** (570) A la escuela se va por el prado, por delante de la milpa, y se sube a la loma. */
+const LOMA = { es: (x, z) => x > 4.5 && x < 28.5 && z > 66 && z < (x > 20 ? 82 : 95.4), x: -16, z: 105.9, sigue: [[-10, 106], [0, 104.4], [5.4, 99], [7.6, 94], [11.4, 90], [14.2, 86], [14.9, 81]] };
+/** (571) Al mural, sin cortar por la esquina de la escuela. */
+const PINTURA = { es: (x, z) => x > 18.9 && x < 28.5 && z > 66 && z < 76, x: LOMA.x, z: LOMA.z, sigue: [...LOMA.sigue.slice(0, 5), [15.4, 87], [20, 84], [21, 79.8], [21.4, 75.4]] };
 /** (540) A la biblioteca se sube por el arranque del sendero y se dobla a la izquierda. */
 const OBRA = { es: (x, z) => x > -18.2 && x < 4 && z < 94.2, x: -17.1, z: 101.6, sigue: [[-14.9, 99.2], [-12, 95.6], [-10.2, 92.6], [-9.6, 89.8]] };
 /** (542) Mientras hay circo, la pista queda en medio del prado: hacia el muelle se pasa por delante. */
@@ -37,7 +41,7 @@ const enAgua = (x, z) => (Math.abs(z - 95.4) > 1.2 || x < 37) && aLaguna(x, z) <
 const LAGUNA = { es: enAgua, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 5), [35.9, 101.4], [34.4, 97]] }, PONIENTE = { es: (x, z) => x > 22 && x < 33 && z < 98, x: -16.6, z: 105.2, sigue: [...DERECHO.slice(0, 4), [23.4, 99], [24.4, 96]] };
 export const hayCirco = (si) => { PRADO.sigue = si ? RODEO : DERECHO; };
 /** Los caminos que salen de la plaza: `es`, qué sitios quedan en cada uno. El primero que lo reconoce manda. */
-const RAMALES = [OBRA, CIRCO, CIRCO_ALLA, QUEBRADA, LAGUNA, PONIENTE, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
+const RAMALES = [PINTURA, LOMA, OBRA, CIRCO, CIRCO_ALLA, QUEBRADA, LAGUNA, PONIENTE, PRADO], ramal = ([x, z]) => RAMALES.find((r) => r.es(x, z));
 const casilla = (x, z) => tope(Math.round((x - X0) / C), 0, NX - 1) + NX * tope(Math.round((z - Z0) / C), 0, NZ - 1);
 const enPlaza = (x, z) => {
   let si = false;

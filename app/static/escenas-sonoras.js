@@ -5,6 +5,7 @@
 const DESDE = {
   portada: { brisa: 0.75, fuente: 0.42, lago: 0.4, hojas: 0.12, aves: 1, grillos: 1, ranas: 0.4, lluvia: 1, tejas: 0.45, brasas: 0.12, guitarra: 0.5, tambor: 0.5, campana: 0.75, cohetes: 1, tren: 0.62 },
   plaza: { brisa: 0.35, fuente: 1, lago: 0.1, aves: 0.8, grillos: 0.7, ranas: 0.12, lluvia: 0.85, tejas: 1, brasas: 1, guitarra: 1, tambor: 0.9, campana: 1, cohetes: 0.9, tren: 0.42 },
+  escuela: { brisa: 0.5, fuente: 0.4, lago: 0.12, hojas: 0.2, aves: 1, grillos: 0.9, ranas: 0.15, lluvia: 1, tejas: 0.8, brasas: 0.1, guitarra: 0.45, tambor: 0.5, campana: 0.85, cohetes: 0.95, tren: 0.45 },
   tu: { brisa: 0.9, fuente: 0.12, lago: 0.25, hojas: 0.2, aves: 0.9, grillos: 0.8, ranas: 0.2, lluvia: 1, tejas: 0.12, guitarra: 0.3, tambor: 0.35, campana: 0.6, cohetes: 1, tren: 0.5 },
   cumbre: { brisa: 1.35, lago: 0.12, aves: 0.4, grillos: 0.35, lluvia: 0.9, guitarra: 0.14, tambor: 0.2, campana: 0.42, cohetes: 1.1, tren: 0.38 },
   laguna: { brisa: 0.55, fuente: 0.08, lago: 1, hojas: 0.2, aves: 0.8, grillos: 0.9, ranas: 1, lluvia: 1, tejas: 0.12, brasas: 0.06, guitarra: 0.3, tambor: 0.3, campana: 0.55, cohetes: 0.9, tren: 0.5 },
@@ -27,13 +28,13 @@ const DE_TURNO = {
   'ag-almuerzo': 'almuerzo', 'ag-elotes': 'elotes', 'n1-plaza': 'elotes', 'ag-plaza': 'baile', 'p14-farolitos': 'farolitos', 'vi-boda': 'boda', 'd-velitas': 'velitas', 'tp-atolada': 'atolada', 'tp-cuentos': 'cuentos', duerme: 'noche', 'sg-lago': 'gloria', 'sg-solo': 'gloria',
 };
 /** Con qué aire toca la guitarra; lo demás, suave. */
-const ALEGRE = new Set(['posada', 'cena', 'doce', 'finde', 'retrato', 'recalentado', 'mananitas', 'almuerzo', 'elotes', 'baile', 'farolitos', 'boda', 'aniversario', 'plaza', 'meta', 'musicos', 'cumple', 'amistad', 'pizza', 'moneda', 'cruz', 'mercado', 'gloria', 'inaugura', 'carpa', 'ensayo', 'funcion', 'bienvenida', 'sombreros']);
+const ALEGRE = new Set(['posada', 'cena', 'doce', 'finde', 'retrato', 'recalentado', 'mananitas', 'almuerzo', 'elotes', 'baile', 'farolitos', 'boda', 'aniversario', 'plaza', 'meta', 'musicos', 'cumple', 'amistad', 'pizza', 'moneda', 'ahuachapan', 'cruz', 'mercado', 'gloria', 'inaugura', 'carpa', 'ensayo', 'funcion', 'bienvenida', 'sombreros', 'concurso', 'palmas']);
 /** Los ratos en que hay música aunque nadie diga si el músico está (en el valle dibujado no siempre se le ve). */
 const CON_MUSICA = new Set([...ALEGRE, 'misa', 'domingo', 'ramos', 'velitas', 'fresca', 'cuentos', 'fogata', 'luna', 'apagon', 'heroe']);
 const CON_FUEGO = { pupusas: 1, tamales: 0.8, elotes: 1, abrigo: 1, calabiuza: 1, atolada: 0.8, fresco: 0.4, fogata: 1 };
 const CON_TAMBOR = new Set(['desfile', 'meta', 'musicos', 'funcion']);
 /** Cómo repica: llamando a misa o de fiesta. */
-const CON_CAMPANA = { misa: 'misa', domingo: 'misa', ramos: 'misa', boda: 'fiesta', doce: 'fiesta', meta: 'fiesta', inaugura: 'fiesta' };
+const CON_CAMPANA = { misa: 'misa', domingo: 'misa', ramos: 'misa', boda: 'fiesta', doce: 'fiesta', meta: 'fiesta', inaugura: 'fiesta', palmas: 'fiesta' };
 
 /** (534) Cuánto se oye un clavado desde cada lugar; lo demás, demasiado lejos. @type {Record<string, number>} */
 export const CLAVADO = { laguna: 1, portada: 0.45, tren: 0.3, tu: 0.2, plaza: 0.12 };

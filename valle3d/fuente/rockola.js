@@ -166,10 +166,11 @@ export function bailes() {
     return { x: x + sin(a) * r * lado, z: z + cos(a) * r * lado, ry: corto(a + (lado > 0 ? PI : 0)), anda: 0.12 + 0.28 * k, zanco: b / 3 + (lado > 0 ? 0.5 : 0), mece: 1.1 * sin((2 * PI * b) / 6), ladea: 0.05 * lado, manos: [V.pareja, V.pareja] };
   }, -0.1 * lado);
 
-  // El tren: en fila, los brazos como las bielas. El primero jala el pito cada dieciséis golpes. Arranca y para en el mismo sitio, delante, tras tres vueltas.
-  const VIA = new T.CatmullRomCurve3([[-38.6, 104.6], [-36.8, 102.9], [-33.4, 102.3], [-29.6, 102.9], [-26.4, 104.6], [-26.2, 106.6], [-28.8, 107.8], [-32.6, 108.2], [-36.4, 107.6], [-38.6, 106.4]].map(([x, z]) => new T.Vector3(x, 0, z)), true, 'centripetal'), LV = VIA.getLength(), VA = (LV * 3) / arranca(96, 10, 10);
+  // El tren: en fila, los brazos como las bielas. El primero jala el pito cada dieciséis golpes. Arranca y para en el mismo sitio, delante, tras dos
+  // vueltas. La vía es ancha y ladeada para que, desde `miraRockola`, los pequeños no queden detrás de los grandes al dar la vuelta ni la fila delante de la abuela.
+  const VIA = new T.CatmullRomCurve3([[-25.4, 103.4], [-25, 105], [-25.7, 106.8], [-27.6, 108.4], [-30.2, 109.4], [-33.3, 109.8], [-35.9, 109.3], [-37.5, 108], [-37.8, 106.3], [-36.7, 104.5], [-34.5, 102.9], [-31.4, 101.7], [-28.7, 101.5], [-26.6, 102.1]].map(([x, z]) => new T.Vector3(x, 0, z)), true, 'centripetal'), LV = VIA.getLength(), VA = (LV * 2) / arranca(96, 10, 10), SALE = 15.8;
   const tren = (i, detras) => lleva((b) => {
-    const an = arranca(b, 10, 10) * VA, d = (((an + LV - 2.7 - detras) % LV) + LV) % LV, p = VIA.getPointAt(d / LV), q = VIA.getTangentAt(d / LV), w = (an / VA) * PI, u = b % 16, pito = i ? 0 : paso(11.2, 12, u) * (1 - paso(15, 15.8, u));
+    const an = arranca(b, 10, 10) * VA, d = (an + LV + SALE - detras) % LV, p = VIA.getPointAt(d / LV), q = VIA.getTangentAt(d / LV), w = (an / VA) * PI, u = b % 16, pito = i ? 0 : paso(11.2, 12, u) * (1 - paso(15, 15.8, u));
     const bielas = [0, 1].map((l) => [B.atras, B.delante, 0.5 + 0.5 * sin(w + (l ? PI : 0))]);
     // Jala el pito con la mano del lado de atrás, para que se le vea la cara.
     const alza = (l) => pito * paso(-0.35, 0.35, l ? q.x : -q.x);
@@ -207,5 +208,6 @@ export function bailes() {
     estan: { ...Object.fromEntries(Object.entries((REPARTO[id] ?? REPARTO.cumbia)()).map(([q, f]) => [q, [0, 0, 0, f]])), musico },
   });
 }
-/** El lugar de la cámara mientras se baila: caben los bailarines, el músico y la rockola. */
-export const MIRA_ROCKOLA = { p: [-31.6, 9.4, 130], o: [-31.6, 3.2, 100.8], fov: 32 };
+/** El lugar de la cámara mientras se baila: caben los bailarines, el músico y la rockola. El tren se mira más desde arriba, para ver la fila entera. */
+const MIRA = { p: [-31.6, 9.4, 130], o: [-31.6, 3.2, 100.8], fov: 32 }, MIRA_ALTA = { p: [-31.6, 9.8, 134.8], o: MIRA.o, fov: 32 }, MIRA_TREN = { p: [-31.6, 15.4, 128], o: [-31.6, 2.6, 102.6], fov: 32 }, MIRA_TREN_ALTA = { p: [-31.6, 17.6, 131.6], o: MIRA_TREN.o, fov: 32 };
+export const miraRockola = (id, de_pie = false) => (id === 'tren' ? (de_pie ? MIRA_TREN_ALTA : MIRA_TREN) : de_pie ? MIRA_ALTA : MIRA);

@@ -149,6 +149,7 @@ function ilustrar(conservar = false) {
     return;
   }
   mostrar(opciones, paisaje);
+  $('pu-cuento').hidden = indice !== 2; // (584) en la escuela, el último que leyó la maestra
   $('pu-fiestas').hidden = indice !== 0;
   $('pu-retrato').hidden = indice !== 0;
   $('pu-fiestas').textContent = acto ? `Hoy · ${acto.titulo}` : 'Almanaque del valle';
@@ -255,6 +256,7 @@ export function abrirPueblo() {
   reloj.observe(html, { attributeFilter: ['data-media-hora', 'data-cielo', 'data-suelo', 'data-lluvia', 'data-tarde', 'data-flor', 'data-luces', 'data-turno', 'data-navidad'] });
 }
 
+$('pu-cuento').addEventListener('click', () => { import('./cuentos-del-valle.js').then((m) => m.abrirCuento()).catch(() => {}); });
 $('pu-lente').addEventListener('click',e=>{
   detenerGuia();
   abrirLente(e.currentTarget,{zona:'plaza'});

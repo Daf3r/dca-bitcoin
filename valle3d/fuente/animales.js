@@ -190,7 +190,7 @@ function cabezaDeGato(pieza, padre) {
     collar(m, 53.4, 18.4, 17.6, -5, '#1d8f92', ORO);
   });
   const ojos = pieza(cabeza, [0, 73.6, 20], (m) => { for (const l of [-1, 1]) ojo(m, 10.8 * l, 73.6, enBola(0, 72, 3, 26, 21.5, 22)(10.8, 73.6) - 0.4, 4.3, 0.42 * l); });
-  return { cabeza, ojos };
+  return { cabeza, ojos, mira: [10.8, 73.6, enBola(0, 72, 3, 26, 21.5, 22)] };
 }
 function cabezaDePerro(pieza, padre) {
   const C = '#b8703c', O = '#7c4326';
@@ -215,7 +215,7 @@ function cabezaDePerro(pieza, padre) {
   });
   const orejas = [-1, 1].map((l) => pieza(cabeza, [18 * l, 90, 1], (m) => m.en({ x: 17.4 * l, y: 88, z: 0, rz: (Math.PI - 0.24) * -l }, () => hoja(m, 33, [[0, 0], [0.08, 6.4], [0.28, 9], [0.6, 10.6], [0.84, 9], [0.95, 5.4], [1, 0]], 5.4, O, { ry: 1.12 * l, n: 20 }))));
   const ojos = pieza(cabeza, [0, 77, 20], (m) => { for (const l of [-1, 1]) ojo(m, 10.6 * l, 77, enBola(0, 75, 2, 24.5, 22, 22)(10.6, 77) - 0.4, 4.3, 0.42 * l); });
-  return { cabeza, orejas, ojos };
+  return { cabeza, orejas, ojos, mira: [10.6, 77, enBola(0, 75, 2, 24.5, 22, 22)] };
 }
 /**
  * Un animalito de cuatro patas que anda y se sienta. El tronco gira por la cadera, las patas por su hombro y la cabeza va aparte, para que no
@@ -264,14 +264,21 @@ function ovillo({ obj, pieza }, color, haz, listas) {
     m.tubo([[-29, 9, -14], [-37, 7, 2], [-29, 6, 17], [-13, 5.6, 24]], (t) => mezcla(5.8, 4.8, t), color, { n: 12, tramos: 24 });
     m.tubo([[-19, 5.7, 22.4], [-13, 5.6, 24], [-8, 5.6, 24.4]], (t) => mezcla(5.1, 4, t), CREMA, { n: 12, tramos: 6 });
   });
-  const { cabeza, ojos } = haz(pieza, cuerpo);
+  const { cabeza, ojos, mira: [mx, my, cara] } = haz(pieza, cuerpo);
+  // Los párpados: una curva hacia abajo, de quien duerme a gusto.
+  const parpados = pieza(cabeza, [0, my, 20], (m) => {
+    for (const l of [-1, 1]) m.sin(() => linea(m, [-1, -0.55, 0, 0.55, 1].map((u) => { const x = mx + 5 * u, y = my + 1.6 - 3.4 * (1 - u * u); return [x * l, y, cara(x, y) + 0.35]; }), 0.85));
+  });
   // (600) `despierta`: levanta la cabeza y abre los ojos, sin pararse.
   return (t, f, { despierta: d = 0 } = {}) => {
     const a = Math.sin(t * 1.5 + f);
     cuerpo.scale.set(1 + 0.006 * a, 1 + 0.03 * a, 1);
     cabeza.position.set(17, 13 + 5 * d, 15); // aquí y no al armarlo: la barbilla, sobre las patitas
     cabeza.rotation.set(0.1 - 0.16 * d, 0.16 - 0.1 * d, (-0.2 + 0.015 * a) * (1 - d));
-    ojos.scale.y = 0.13 + 0.87 * d;
+    // Una pieza se guarda encogida, dentro de la cabeza.
+    const abre = d > 0.3;
+    ojos.scale.set(abre ? 1 : 0.001, abre ? 0.13 + 0.87 * d : 0.001, abre ? 1 : 0.001);
+    parpados.scale.setScalar(abre ? 0.001 : 1);
   };
 }
 /** Un par de alas abiertas, de dos tramos y con las plumas en la punta. `k`: su tamaño (1, las del zanate); `c`: el ala y sus dos plumas. */

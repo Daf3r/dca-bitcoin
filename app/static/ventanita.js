@@ -5,7 +5,7 @@ import { consultarPrecio } from './datos.js';
 import { usd0 } from './lib.js';
 import { mudar } from './paisaje-3d.js';
 
-const LUGARES = [['plaza', 'La plaza'], ['tu', 'El camino'], ['cumbre', 'La cumbre'], ['laguna', 'La laguna'], ['milpa', 'La milpa'], ['tren', 'El tren'], ['portada', 'El valle']];
+const LUGARES = [['plaza', 'La plaza'], ['escuela', 'La escuela'], ['tu', 'El camino'], ['cumbre', 'La cumbre'], ['laguna', 'La laguna'], ['milpa', 'La milpa'], ['tren', 'El tren'], ['portada', 'El valle']];
 const HORA = new Intl.DateTimeFormat('es-SV', { timeZone: 'America/El_Salvador', hour: 'numeric', minute: '2-digit', hour12: true });
 const ESTILO = `html, body { height: 100%; margin: 0; overflow: hidden; background: #7fb9bd; }
 .vt-marco { position: fixed; inset: 0; color: #fffaf0; font: 600 15px/1.2 "Bricolage", system-ui, sans-serif; }

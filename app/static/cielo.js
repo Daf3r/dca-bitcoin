@@ -660,7 +660,8 @@
     if (epoca(f) !== 'lluviosa' || canicula(f)) return false;
     // Las tardes de costumbre solo se quedan secas si el pueblo tiene su tarde de lluvia (`aguacero`): con esa línea en `false`, como antes.
     if (!COSTUMBRES.aguacero) return true;
-    return !atolada(f) && !(semana(f) === 0 && COSTUMBRES.mejenga) && ![14, 15, 16, 17].some((h) => turnoDelAnio(f, h));
+    // (580) Ni el 7 de septiembre: esa tarde se ponen los farolitos de papel por toda la plaza.
+    return !atolada(f) && !(semana(f) === 0 && COSTUMBRES.mejenga) && f.slice(5) !== '09-07' && ![14, 15, 16, 17].some((h) => turnoDelAnio(f, h));
   }
   // 81 · La estación es la regla por defecto. Se puede indicar manualmente
   // el cielo de hoy sin consultar la ubicación ni un servicio meteorológico.
