@@ -57,8 +57,10 @@ jobs:
         run: python tests/test_push_real.py
       - name: Reglas del dinero con miles de operaciones aleatorias (y comparadas con lib.js)
         run: python tests/test_aleatorio.py
-      - name: Cálculos del frontend (las pruebas sin navegador, varias a la vez)
-        run: node tests/expediciones.mjs calculos
+      - name: Cálculos del frontend (las pruebas sin navegador, varias a la vez; los recorridos de los animales usan Three.js)
+        run: |
+          npm ci --prefix valle3d --ignore-scripts --no-audit
+          node tests/expediciones.mjs calculos
 
   javascript:
     name: JavaScript (revisión)

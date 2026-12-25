@@ -29,7 +29,10 @@ import { MIRADOR_OBRA } from './cuadrilla.js';
 import { MIRADOR } from './fogata.js';
 import { fugaces, mirador } from './geminidas.js';
 import { LAMPARAS, mate, U } from './materiales.js';
-import { pueblo, PISO } from './pueblo.js';
+import { PISO, pueblo } from './pueblo.js';
+import { MIRA_PESCA, pesca } from './pesca.js';
+import { miraRockola, ROCKOLA, rockola } from './rockola.js';
+import { rockolaCalla } from '../../app/static/rockola.js';
 import { materialSuelo } from './suelo.js';
 import { poste } from './poste.js';
 import { guardaSombras } from './sombras.js';
@@ -40,7 +43,7 @@ import { estacion, MIRADOR_ANDEN } from './forasteros.js';
 import { MIRADOR_BARQUITOS } from './barquitos.js';
 import { tren, viaducto } from './tren.js';
 import { papelillos } from './enseres-ano.js';
-import { DIARIO } from './guiones.js';
+import { cabeAnimal, DIARIO } from './guiones.js';
 import { MOMENTO, momentos } from './momentos.js';
 import { hayCirco } from './camina.js';
 import { circo, MIRADOR_CIRCO } from './circo.js';
@@ -104,8 +107,11 @@ export async function montar(lienzo, op) {
   // (511) Quien sube con «Tú».
   const yo = osos.todos.find((s) => s.quien === 'tu'), compa = companero(yo);
   sinEspejo(nev, vah, hue, compa.grupo);
-  e.add(rel0, nev, vah, hue, compa.grupo);
-  const vis = visitas(osos), tel = teleferico(), epo = temporada(), bib = solar(), hue2 = huerto(), cir = circo(), est = estacion(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
+  const roc = rockola(); // (601)
+  sinEspejo(roc.grupo);
+  const pes = pesca({ osos }); // (606)
+  e.add(rel0, nev, vah, hue, compa.grupo, roc.grupo, pes.grupo);
+  const vis = visitas(osos, lag.userData), tel = teleferico(), epo = temporada(), bib = solar(), hue2 = huerto(), cir = circo(), est = estacion(), delMuelle = osos.todos.find((s) => s.quien === 'pescador').obj;
   e.add(vis.grupo, tel, epo.grupo, bib.grupo, hue2.grupo, cir.grupo, est.grupo);
   // (517) La orilla de las paradas, al otro lado del lago. Se arma a ratos y solo se ve al ir a ella.
   const ori = orilla({ ligero: LIGERO, foto: FOTO, alQuitar: (o) => { fino?.olvida(o); sombras?.olvida(o); } });
@@ -287,8 +293,8 @@ export async function montar(lienzo, op) {
   /**
    * Lo que toca hoy: `cohetes`, de 0 a 1, entra poco a poco; `turno`, el momento del pueblo (cielo.js); `tren` y `reyes`, lo que dura días;
    * `tiempo`, la lluvia, el viento y lo demás de clima.js; `luna`, su fase (0 nueva, 0.5 llena);
-   * `fauna`, la visita del claro; `animal`, el que marca la hora en la plaza, y `teleferico`, si viaja.
-   * @param {{ fauna?: string, animal?: string, teleferico?: boolean, navidad?: boolean, regalos?: boolean, cohetes?: boolean | number, turno?: string, tren?: boolean, reyes?: number | null }} d
+   * `gato`, dónde se escondió hoy (gato.js); `fauna`, la visita del claro; `animal`, el que marca la hora en la plaza, y `teleferico`, si viaja.
+   * @param {{ gato?: string, fauna?: string, animal?: string, teleferico?: boolean, navidad?: boolean, regalos?: boolean, cohetes?: boolean | number, turno?: string, tren?: boolean, reyes?: number | null }} d
    */
   const ajustaNav = () => {
     altoPunto.value = r.domElement.height / 2;
@@ -303,9 +309,14 @@ export async function montar(lienzo, op) {
   const AFUERA = { fogata: MIRADOR, obra: MIRADOR_OBRA, inaugura: MIRADOR_OBRA, cosecha: MIRADOR_HUERTO, siembra: MIRADOR_HUERTO, carpa: MIRADOR_CIRCO, ensayo: MIRADOR_CIRCO, funcion: MIRADOR_CIRCO, anden: MIRADOR_ANDEN, barquitos: MIRADOR_BARQUITOS, concurso: MIRADOR_CONCURSO, palmas: MIRADOR_PALMAS, cuentos: MIRADOR_CUENTOS, cine: MIRADOR_CINE,
     mide: () => ({ p: [14.7, 12.1, 100], o: [14.3, 8.6, 77], fov: 24 }), pinta: () => ({ p: [22.6, 11.8, 93.5], o: [23.1, 8.4, 71], fov: 23 }),
     pizarra: () => (as < 1 ? { p: [-35.8, 6.4, 120], o: [-35.8, 2.7, 101], fov: 18 } : { p: [-36.1, 6.4, 122], o: [-36.3, 2.7, 101], fov: 28 }), capsula: () => (as < 1 ? { p: [-37.2, 9.4, 134], o: [-37, 2.3, 99.5], fov: 16.4 } : { p: [-37.4, 6, 117.5], o: [-37.2, 2.5, 99], fov: 33 }) };
-  const momentoDe = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
-  function ponDia(d) {
-    const antes = momentoDe(dia), antesPlata = dia.plata;
+  const loSuyo = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
+  /** Mientras suena la rockola se baila, si lo que toca cede el paso. */
+  const momentoDe = (d) => { const m = loSuyo(d); return roc.id && d === dia && !rockolaCalla({ momento: m, h: 12, lluvia: d.tiempo?.lluvia }) ? 'rockola' : m; };
+  /** De qué sitio se va y a cuál: la canción de la rockola también cuenta. */
+  const mirador1 = (m) => (m === 'rockola' ? miraRockola(roc.id, as < 1) : AFUERA[m]), afuera = (m) => { const v = mirador1(m); return typeof v === 'function' ? v() : v; };
+  let miraba; // desde dónde se mira la plaza ahora: entre dos canciones también puede cambiar
+  function ponDia(d, antes = momentoDe(dia)) {
+    const antesPlata = dia.plata;
     dia = { ...dia, ...d };
     if (dia.navidad && !nav) {
       nav = navidad(veg.userData.pinos);
@@ -327,14 +338,17 @@ export async function montar(lienzo, op) {
       mom = momentos(osos, FOTO, op.doce ?? ((t) => (dia.doce ?? (dia.turno === 'f31-doce' ? 45 : -600)) + t), () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12, pizarra: dia.pizarra, capsula: dia.capsula }));
       sinEspejo(mom.grupo);
       e.add(mom.grupo);
+      mom.mueve(reloj); // (601) que sepa la hora: si no, al primer momento llegaban todos de golpe
       ajustaNav();
     }
     if (mom) {
-      mom.pon(momento, d.apie ? false : d.deUna || FOTO || !cuadro || reposo.matches, dia.meta || (/^(retrato|concurso)$/.test(momento) ? String(dia.anio ?? '') : momento === 'cumple' ? dia.sopla ?? '' : momento === 'obra' ? String(dia.obra ?? 0) : momento === 'cuentos' ? String(dia.cuento ?? 0) : momento === 'apagon' ? (dia.trasCuento ? 'cuento' : '') : momento === 'cine' ? dia.peli ?? '' : /^(cosecha|reparte)$/.test(momento) ? String(dia.huerto?.mes ?? 2) : dia.visita && /^(clases|pupusas|fresca)$/.test(momento) ? 'visita' : ''), dia.navidad); // `apie`: también en una foto (los videos)
+      mom.pon(momento, d.apie ? false : d.deUna || FOTO || !cuadro || reposo.matches, dia.meta || (/^(retrato|concurso)$/.test(momento) ? String(dia.anio ?? '') : momento === 'rockola' ? roc.id : momento === 'cumple' ? dia.sopla ?? '' : momento === 'obra' ? String(dia.obra ?? 0) : momento === 'cuentos' ? String(dia.cuento ?? 0) : momento === 'apagon' ? (dia.trasCuento ? 'cuento' : '') : momento === 'cine' ? dia.peli ?? '' : /^(cosecha|reparte)$/.test(momento) ? String(dia.huerto?.mes ?? 2) : dia.visita && /^(clases|pupusas|fresca)$/.test(momento) ? 'visita' : ''), dia.navidad); // `apie`: también en una foto (los videos)
       mom.ponDias(dia.navidad ? dia : {});
     }
     // Si se está mirando la plaza y el pueblo se va a otro lado (al prado, a la obra, a la escuela) o vuelve, la cámara lo sigue.
-    if (antes !== momento && AFUERA[antes] !== AFUERA[momento] && cual === 'plaza' && !libre && cuadro && !FOTO) ve('plaza', 2.2);
+    const va = mirador1(momento), venia = miraba;
+    miraba = va;
+    if (va !== venia && cual === 'plaza' && !libre && cuadro && !FOTO) ve('plaza', 2.2);
     if (nav) {
       nav.visible = Boolean(dia.navidad);
       nav.regalos.visible = Boolean(dia.regalos);
@@ -369,7 +383,8 @@ export async function montar(lienzo, op) {
     if (FOTO || !cuadro || antesPlata !== dia.plata) alumbra();
     alla.abriga(dia.navidad);
     if (paseo.d && paseo.nav !== Boolean(dia.navidad)) ponOrilla(paseo.d);
-    vis.pon({ fauna: dia.fauna, animal: dia.animal, solos: !momento || momento === 'sombra', venada: dia.venada }, FOTO || !cuadro, FOTO || reposo.matches);
+    vis.ponLugar(undefined, Boolean(dia.circense));
+    vis.pon({ fauna: dia.fauna, animal: cabeAnimal(momento, dia.animal) ? dia.animal : '', solos: !momento || momento === 'sombra', venada: dia.venada, gato: dia.gato, andan: dia.andan }, FOTO || !cuadro, FOTO || reposo.matches);
     pide();
   }
 
@@ -464,14 +479,52 @@ export async function montar(lienzo, op) {
    * @returns {Promise<Blob | null>}
    */
   const retrata = (ancho, alto, marco) => enGrande(ancho, alto, marco, (c) => new Promise((f) => c.toBlob(f, 'image/jpeg', 0.95)));
-  /** Pinta un cuadro de otro tamaño, se lo da a `toma` y deja todo como estaba. */
-  function enGrande(ancho, alto, [x, y, w, h], toma) {
-    const k = alto / h, reflejo = lago.getRenderTarget();
+  /** El lienzo a otro tamaño, para un trozo de pantalla de `w` × `h`. */
+  function alTamano(ancho, alto, w, h) {
     r.setPixelRatio(1);
     r.setSize(ancho, alto, false);
-    tiempo.mide(w, h, k);
+    tiempo.mide(w, h, alto / h);
     altoPunto.value = alto / 2;
-    reflejo.setSize(Math.min(2048, ancho), Math.min(2048, alto));
+    lago.getRenderTarget().setSize(Math.min(2048, ancho), Math.min(2048, alto));
+  }
+  /** (602) Mientras se graba, el valle no se pinta solo: lo mueve la grabación. */
+  let graba = false;
+  /**
+   * Un video de lo que se ve dentro de un marco: `cuadros` pasos iguales, sin mirar el reloj, y la cámara se acerca apenas. `toma` recibe el
+   * lienzo recién pintado; si devuelve `false`, se deja a medias. Dice si llegó al final.
+   * @param {{ ancho: number, alto: number, marco: [number, number, number, number], cuadros?: number, por?: number, acerca?: number }} op
+   * @param {(lienzo: HTMLCanvasElement, i: number) => any} toma
+   */
+  async function rodaje({ ancho, alto, marco: [x, y, w, h], cuadros = 300, por = 30, acerca = 0.06 }, toma) {
+    const estaba = helado, dt = 1 / por, medio = [an, al - pie];
+    graba = true;
+    helado = false;
+    try {
+      alTamano(ancho, alto, w, h);
+      for (let i = 0; i < cuadros; i++) {
+        const u = i / Math.max(1, cuadros - 1), k = 1 - acerca * u * u * (3 - 2 * u);
+        reloj += dt;
+        cuadro++;
+        if (tiempo.va(dt)) alumbra();
+        mueve(dt);
+        cam.setViewOffset(...medio, x + (w * (1 - k)) / 2, y + (h * (1 - k)) / 2, w * k, h * k);
+        espejo = 0;
+        r.shadowMap.needsUpdate = true;
+        r.info.reset();
+        r.render(e, cam);
+        fino?.mira(alto, true);
+        if ((await toma(r.domElement, i)) === false || destruido) return false;
+      }
+      return true;
+    } finally {
+      graba = false;
+      helado = estaba;
+      if (!destruido) { mide(); antes = 0; pide(); }
+    }
+  }
+  /** Pinta un cuadro de otro tamaño, se lo da a `toma` y deja todo como estaba. */
+  function enGrande(ancho, alto, [x, y, w, h], toma) {
+    alTamano(ancho, alto, w, h);
     cam.setViewOffset(an, al - pie, x, y, w, h);
     espejo = 0;
     r.shadowMap.needsUpdate = true;
@@ -493,6 +546,48 @@ export async function montar(lienzo, op) {
     const { width, height } = papel.canvas;
     enGrande(width, height, [0, 0, an, al], (c) => papel.drawImage(c, 0, 0));
   }
+  /**
+   * (603) La foto de un día: la plaza desde el sitio de siempre, a la hora `h` y con el reloj del valle en `t`. La misma fecha da siempre la misma
+   * foto. Ocupa todo el papel, tenga la forma que tenga. Con `sigue`, la que ya está puesta unos instantes después: así la foto se mueve (604).
+   * @param {CanvasRenderingContext2D} papel @param {{ dia: object, alto: number, h: number, t: number, sigue?: number }} op `sigue`, los segundos desde el cuadro anterior
+   */
+  function fotoDelDia(papel, { dia: d, alto, h, t, sigue = 0 }) {
+    const { width, height } = papel.canvas, ve = al - pie, ancho = (ve * width) / height, luzDe = actual, relojDe = reloj, pasaDe = pasa;
+    pasa = horaDelDia = h;
+    actual = luzDelPaso(h);
+    const yo = osos.todos.find((x) => x.quien === 'tu')?.obj, estaba = yo?.visible;
+    if (avisos) avisos.G.visible = false; // los letreros llevan cifras
+    if (yo) yo.visible = false; // en el sendero va a otra escala: desde la plaza parecería un gigante
+    if (!sigue) {
+      reloj = t - 12; // que lleven un rato en lo suyo
+      otroDia(d, enCamino(alto, campos), false);
+    }
+    reloj = t;
+    cam.position.set(...FOTOGRAFO.p);
+    cam.fov = FOTOGRAFO.fov;
+    cam.updateProjectionMatrix();
+    cam.lookAt(...FOTOGRAFO.o);
+    mueve(sigue);
+    tiempo.va(sigue || 99);
+    alumbra();
+    if (!sigue) alTamano(width, height, ancho, ve);
+    cam.setViewOffset(an, ve, (an - ancho) / 2, 0, ancho, ve);
+    espejo = 0;
+    r.shadowMap.needsUpdate = true;
+    r.render(e, cam);
+    if (!sigue) {
+      fino?.mira(height, true);
+      r.shadowMap.needsUpdate = true;
+      r.render(e, cam);
+    }
+    papel.drawImage(r.domElement, 0, 0);
+    if (avisos) avisos.G.visible = true;
+    if (yo) yo.visible = estaba;
+    horaDelDia = null;
+    pasa = pasaDe;
+    actual = luzDe;
+    reloj = relojDe;
+  }
   /** Pone un día entero de golpe: la gente en su sitio, el tiempo, la nieve, «Tú» y las banderas que ya estaban. */
   function otroDia(d, donde, hoy) {
     cuadro = 0; // como en el primer cuadro: nada llega andando
@@ -507,7 +602,12 @@ export async function montar(lienzo, op) {
     mueve(0);
   }
   /** Se acabaron las postales: vuelve a ser hoy. */
-  const alHoy = (d) => { otroDia(d, enCamino(altitud, campos), true); pide(); };
+  const alHoy = (d) => { mide(); alumbra(); otroDia(d, enCamino(altitud, campos), true); pide(); };
+
+  /** La hora de la foto que se está tomando. @type {number | null} */
+  let horaDelDia = null;
+  /** Dónde pone su cámara el fotógrafo del pueblo: siempre en el mismo sitio, para que al pasar las hojas se vea cambiar el valle. */
+  const FOTOGRAFO = { p: [-35, 9.4, 131], o: [-36.4, 5, 100], fov: 35 };
 
   // ── La cámara ──
   let an = 1, al = 1, as = 1, pie = 0; // `pie`: lo que tapa la barra de abajo; el encuadre se hace con lo de encima y el prado sigue por detrás
@@ -570,11 +670,12 @@ export async function montar(lienzo, op) {
       return { ...lados.reduce((a, b) => (b.c < a.c ? b : a)), o };
     },
     // Los viernes por la noche el pueblo está en el prado, y otros días en la obra o en la escuela: la vista de la plaza se va con ellos.
-    get plaza() { const v = AFUERA[momentoDe(dia)]; return (typeof v === 'function' ? v() : v) ?? { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
+    get plaza() { return afuera(momentoDe(dia)) ?? { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
     milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
     // (570) La escuela y su mural, a la altura de los ojos de quien llega.
     escuela: { p: [20, 12.3, 100], o: [19.2, 9.1, 77], fov: 24 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
+    pesca: MIRA_PESCA,
     tren: { p: [-70, 15, 70], o: [-60, 6.3, 30], fov: 40 },
     // (517) La orilla: «Tú» a la izquierda, el letrero de la siguiente parada a la derecha y la montaña detrás. Su toma la da `deOrilla`.
     orilla: {},
@@ -931,7 +1032,7 @@ export async function montar(lienzo, op) {
   const cajaDe = (s) => { const p = s.obj.position, m = s.alto; return [...enPantalla(p, -m * 0.4, m), ...enPantalla(p, m * 0.4, 0)]; };
   const caja = (k) => {
     if (k === 'visita' && vis.cedido) return null; // (532) el claro es de otros por un rato
-    const q = (k === 'visita' ? vis.esquinas : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
+    const q = (k === 'visita' ? vis.esquinas : k === 'claro' ? vis.claro : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   };
 
@@ -947,6 +1048,7 @@ export async function montar(lienzo, op) {
     ajustaNav();
   }
   function mide() {
+    if (graba) return; // al acabar se vuelve a medir
     [an, al] = op.caja();
     pie = op.pie?.() ?? 0;
     as = an / (al - pie);
@@ -970,7 +1072,7 @@ export async function montar(lienzo, op) {
   let conAhorro = true, espejo = 0, cuadro = 0, repica = 0, horaFoto = op.aguja ?? 10.17, pregunta = 0, hAhora = 10.17, inv = {};
   const frio = { nevada: 0, nieva: 0, frio: 0 };
   /** La hora del reloj de la torre: la de la app o, sin ella, la de El Salvador. En una foto, una que vaya con su luz. */
-  const laHora = () => (FOTO ? horaFoto : guia && pasa !== null ? pasa : op.doce ? (op.doce() / 3600 + 24) % 24 : globalThis.libroCielo?.hora?.() ?? (((Date.now() / 3.6e6 - 6) % 24) + 24) % 24);
+  const laHora = () => horaDelDia ?? (FOTO ? horaFoto : guia && pasa !== null ? pasa : op.doce ? (op.doce() / 3600 + 24) % 24 : globalThis.libroCielo?.hora?.() ?? (((Date.now() / 3.6e6 - 6) % 24) + 24) % 24);
   /** La hora y lo que toca con el frío (fechas-3d.js: `invierno`), dos veces por segundo; lo demás se acerca poco a poco. */
   function elFrio(dt, deUna) {
     if (FOTO || deUna || pasa !== null || (pregunta -= dt) <= 0) {
@@ -994,10 +1096,10 @@ export async function montar(lienzo, op) {
   /** (478) La ventanita que tiene el lienzo: sus cuadros y su reloj son los de ella. @type {any} */
   let ventanita = null;
   const pide = () => {
-    if (!pedido && !FOTO && viva) {
+    if (!pedido && !FOTO && viva && !graba) {
       pedido = true;
       // Si se pausa con un cuadro ya pedido, ese tampoco se pinta: al volver se pide otro.
-      (ventanita ?? window).requestAnimationFrame((t) => { if (viva) pinta(t); else pedido = false; });
+      (ventanita ?? window).requestAnimationFrame((t) => { if (viva && !graba) pinta(t); else pedido = false; });
     }
   };
   /** Una huella por paso (2.1 metros), a un lado y al otro, por donde acaba de pasar «Tú». */
@@ -1057,9 +1159,10 @@ export async function montar(lienzo, op) {
     tr.userData.mueve(reloj);
     if (est.mueve(reloj, y, dia.visita?.anden === 'sale', tr.userData.vagon)) { sinEspejo(est.grupo); revisa = true; }
     nadan += (Number(Boolean(mom?.nada)) - nadan) * (FOTO || !cuadro ? 1 : Math.min(1, dt * 0.35));
-    lag.userData.mueve(reloj, nadan);
+    lag.userData.mueve(reloj, nadan, !/^(charcos|barquitos)$/.test(momentoDe(dia)));
     tel.userData.mueve(reloj, FOTO ? 0 : dt, dia.teleferico !== false);
-    vis.mueve(reloj, dt, tr.userData.va(reloj).falta);
+    roc.mueve(reloj, dt);
+    vis.mueve(reloj, dt, tr.userData.va(reloj).falta, tiempo.hoy.lluvia);
     const h = elFrio(dt, !cuadro || reposo.matches);
     rel0.pon(h);
     tiempo.aves(reloj, dt, U.uNoche.value < 0.6 && !reposo.matches, { deUna: FOTO || !cuadro, lleva: FOTO ? dia.escampo : undefined });
@@ -1084,7 +1187,7 @@ export async function montar(lienzo, op) {
     // (533) Con el pueblo a oscuras sale la Vía Láctea; al volver la luz se va despacio.
     const via = inv.luces?.apagon ? U.uNoche.value * (1 - tiempo.hoy.gris) : 0;
     UC.uVia.value = deGolpe ? via : UC.uVia.value + tope(via - UC.uVia.value, -dt / 5, dt / 5);
-    epo.mueve(reloj);
+    epo.mueve(reloj, lag.userData.patos.lejos);
     if (mom) {
       mom.mueve(reloj);
       if (ibaAlgo && !mom.deCamino) revisa = true; // ya llegaron todos y sus cosas miden lo que miden
@@ -1101,7 +1204,9 @@ export async function montar(lienzo, op) {
     const suena = mom?.campana ?? 0, da = !suena && !FOTO && pasa === null ? daLaHora(h % 1 > 0.9998 || h % 1 < 0.012 ? laHora() : h, dia.santo) : null;
     repica = FOTO ? suena : repica + (suena - repica) * Math.min(1, dt * 0.6);
     pue.userData.campana.rotation.x = mom?.golpe ?? da ?? repica * 0.62 * Math.sin(reloj * 3.1);
+    pes.mueve(reloj, dt);
     osos.anima(reloj, [suave.x, suave.y], reposo.matches, cam.position);
+    pes.remata(reloj, dt);
     if (!estaAlla) compa.mueve(reloj, dt, { s: tu.s, h, saluda: yo.saluda ?? 0, deUna: deGolpe });
     mom?.remata(reloj);
   }
@@ -1157,6 +1262,7 @@ export async function montar(lienzo, op) {
   const quien = (x, y, holgura = 0) => {
     let mejor = null, d0 = 1e9;
     for (const s of osos.todos) {
+      if (!s.obj.visible) continue; // quien ya se fue a casa no se toca donde estuvo
       const c = osos.cabeza(s, 0.5), lejos = c.distanceTo(cam.position), rad = ((s.alto * 0.62) / lejos / Math.tan((cam.fov * Math.PI) / 360)) * ((al - pie) / 2) + 6 + holgura;
       v3.copy(c).project(cam);
       const d = Math.hypot((v3.x * 0.5 + 0.5) * an - x, (0.5 - v3.y * 0.5) * al - y);
@@ -1242,7 +1348,7 @@ export async function montar(lienzo, op) {
       const { x, oso } = ori.tu;
       return oso ? [...enPantalla(ori.enMundo(x, undefined, oso.alto), -oso.alto * 0.42, 0), ...enPantalla(ori.enMundo(x), oso.alto * 0.42, 0)] : null;
     },
-    mide, ve, suelta, gira, retrata, postal, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, caja, quien, pide,
+    mide, ve, suelta, gira, retrata, rodaje, postal, fotoDelDia, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
     enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
     /** Un punto del cable del teleférico: 0 abajo, 1 arriba. */
@@ -1250,7 +1356,7 @@ export async function montar(lienzo, op) {
     /** (520) Lleva el letrero del prado a donde diga `op.poste`, si cambió. */
     plantaPoste,
     /** Dónde está la cabeza del osito que acaba de saludar. */
-    cabezaDe: (nombre) => { if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; if (nombre.startsWith('casa:')) { const q = gente.donde(nombre); return q && enPantalla(v4.set(q[0], q[1] + 1.3, q[2])); } const s = osos.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
+    cabezaDe: (nombre) => { if (nombre === 'El gato escondido') return vis.oculto.cabeza ? enPantalla(v4.copy(vis.oculto.cabeza), 0, 1.1) : undefined; if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; if (nombre.startsWith('casa:')) { const q = gente.donde(nombre); return q && enPantalla(v4.set(q[0], q[1] + 1.3, q[2])); } const s = osos.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
     /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */
     sube(a, ms = 0) {
       if (ms > 0 && !reposo.matches) sube = { de: altitud, a, t: 0, dura: ms / 1000 };
@@ -1316,11 +1422,13 @@ export async function montar(lienzo, op) {
     get pajaros() { return tiempo.posados(); },
     /** Por dónde andan el perro y el gato en el segundo `t`, y la venada y su cría a los `t` segundos de asomar. Lo usan las pruebas. */
     animales: (t) => ({ ...vis.mascotas(t), ...vis.familia(t) }),
+    /** (610) Los animales sueltos, en el claro y en la plaza (sueltos.js), y quien los manda ir y venir (visitas.js). Los usan las pruebas. */
+    sueltos: vis.sueltos, visitas: vis,
     /**
      * Un cuadro suelto, para grabar un video: el segundo `t`, la cámara (`p` y `o`, o la portada si faltan), la hora como mezcla de dos
      * y hasta dónde va «Tú». Con los mismos datos sale siempre el mismo cuadro.
      */
-    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja, pasa: seguida, banderas, ligera = false }) {
+    cuadro({ t, p, o, fov, horas: [a, b = a, k = 0] = [hora], altitud: alt, anda = 0, sombras = true, aguja, pasa: seguida, banderas, ligera = false, dt = 0, ver = true }) {
       horaFoto = aguja ?? { amanecer: 6.18, lluvia: 15.6, dia: 10.17, tarde: 17.6, noche: 20.1 }[k < 0.5 ? a : b] ?? 10.17;
       reloj = t;
       actual = seguida === undefined ? mezclaHoras(LISTAS[a], LISTAS[b], k) : luzDelPaso(seguida);
@@ -1337,7 +1445,8 @@ export async function montar(lienzo, op) {
         cam.updateProjectionMatrix();
         cam.lookAt(...o);
       } else encuadra(9);
-      mueve();
+      mueve(dt);
+      if (!ver) return; // un paso de algo que no se puede saltar (606), sin pintarlo
       r.shadowMap.needsUpdate = sombras;
       espejo = 0;
       if (ligera) fino?.mira(al * r.getPixelRatio(), true);
@@ -1348,11 +1457,22 @@ export async function montar(lienzo, op) {
     donde: (k) => (k === 'tu' ? tu.p.toArray() : k === 'portada' ? { p: pose.p.toArray(), o: pose.o.toArray(), fov: pose.fov } : rellanos[k].toArray()),
     /** El osito de (x, y) saluda; devuelve su nombre. */
     toca(x, y) {
+      if (pes.activa) { pes.toca(); pide(); return 'La pesca'; } // (606) en plena partida, tocar es lanzar o jalar
       const s = quien(x, y);
       // Quien sube con «Tú» es más chico: si el dedo cae en él, es para él.
       if (compa.cabeza && (!s || s === yo)) {
         const [a, b] = enPantalla(v4.copy(compa.cabeza), 0, -0.5), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
         if (Math.hypot(a - x, b - y) < Math.max(12, m * (compa.cual === 'perro' ? 2.2 : 1.4))) { compa.toca(reloj); pide(); return NOMBRES[compa.cual]; }
+      }
+      // (600) El gato, en su escondite (el que acompaña a «Tú» es otro, y se llama «El gato»): el dedo tiene más holgura que él, que es chico.
+      if (vis.oculto.cabeza && !s) {
+        const [a, b] = enPantalla(v4.copy(vis.oculto.cabeza), 0, -0.4), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
+        if (Math.hypot(a - x, b - y) < Math.max(14, m * 1.3)) { vis.oculto.toca(reloj); pide(); return 'El gato escondido'; }
+      }
+      // (601) La rockola, si se mira la plaza o se anda por libre.
+      if (!s && (cual === 'plaza' || libre)) {
+        const [a, b] = enPantalla(v4.set(ROCKOLA[0], PISO + 1.4, ROCKOLA[1])), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]);
+        if (Math.hypot(a - x, (b - y) * 0.7) < Math.max(22, m * 1.15)) return 'La rockola';
       }
       if (!s) {
         const casa = gente.toca(x, y, cam, (p) => enPantalla(p), (p) => Math.abs(enPantalla(p, 1, 0)[0] - enPantalla(p)[0]));
@@ -1380,6 +1500,16 @@ export async function montar(lienzo, op) {
     },
     /** Cuánto han subido las banderas de la cabaña y de la torre, de 0 a 1. Lo usan las pruebas. */
     get izadas() { return [iza.x, iza.y]; },
+    /** (600) Dónde está ahora el gato, con la cabeza en metros del valle; nulo si ahora no está: fue al claro, se mojaba o la plaza está de fiesta. */
+    get gato() { const c = vis.oculto.cabeza; return c && { id: vis.oculto.cual, cabeza: c.toArray(), pantalla: enPantalla(v4.copy(c)) }; },
+    /** (601) Suena `id` y la plaza baila al compás de `segundos()`, lo que lleva la canción; sin nada, cada quien vuelve a lo suyo. */
+    rockola(id = '', segundos, mas = {}) { const antes = momentoDe(dia); roc.toca(id, segundos, reloj); ponDia(mas, antes); },
+    /** (606) Un minuto con el pescador: la cámara baja al muelle y él hace lo que diga la partida (app/static/pesca.js). Sin ella, la deja. */
+    pesca(j, queda = false) { pes.pon(j ?? null); if (!queda) ve(j ? 'pesca' : 'laguna', j ? 1.1 : 1.3); pide(); },
+    /** Si el pescador está en su muelle y en lo suyo: ni de fiesta, ni con paraguas, ni dormido. */
+    get muelle() { return pes.libre; },
+    /** Lo que habría en la plaza sin la rockola: con eso se sabe si puede sonar (rockola.js: `rockolaCalla`). */
+    get sinRockola() { return loSuyo(dia); },
     /** Todos quietos, como en una foto; la cámara y la luz siguen. */
     congela(si) { helado = si; pide(); },
     pausa(si) { pausado = si; alVer(); },

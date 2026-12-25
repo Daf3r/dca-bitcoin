@@ -57,6 +57,8 @@ export function circoDelDia(f, h) {
   if (md < CIRCO.sube || md > CIRCO.baja || (md === CIRCO.sube && h < CIRCO.de) || (md === CIRCO.baja && h >= CIRCO.a + 0.05)) return undefined;
   return { alza: Math.round(1000 * (md === CIRCO.sube ? v : md === CIRCO.baja ? Math.min(1, 1.05 - v) : 1)) / 1000 };
 }
+/** (612) Si es la semana del circo, desde la primera hora: el claro de los animales se corre de noche, cuando nadie lo ve. @param {string} f */
+export const semanaDelCirco = (f) => f.slice(5) >= CIRCO.sube && f.slice(5) <= CIRCO.baja;
 /** Qué pasa en el circo a esta hora. @param {string} f @param {number} h @returns {'' | 'carpa' | 'ensayo' | 'funcion'} */
 export function turnoDelCirco(f, h) {
   const md = f.slice(5);

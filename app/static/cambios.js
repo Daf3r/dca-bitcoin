@@ -29,6 +29,15 @@ export const CAMBIOS = [
     ],
   },
   {
+    id: '2026-12-wb-jugar-y-compartir',
+    items: [
+      'En «Recorrer el valle» puedes pescar en la laguna y poner una canción en la rockola.',
+      'El gato amanece cada día en otro sitio. Si lo encuentras, queda en el cuaderno de campo.',
+      'Los animales ya no se quedan en su sitio: cruzan el valle, pasean y se vuelven al monte.',
+      'En Historia hay stickers y la foto de cada día. En el Modo ambiental, un clip de diez segundos.',
+    ],
+  },
+  {
     id: '2026-12-wa-las-fiestas-que-faltaban',
     items: [
       'En septiembre hay noche de farolitos, como en Ahuachapán, y desfile con trajes típicos.',

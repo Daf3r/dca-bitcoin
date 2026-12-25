@@ -5,6 +5,7 @@
 // distancia a qué distancia de la cámara), con `cielo` si es la del fondo, o { solo: [actores] } para recortar a los osos sin suelo.
 // Con `lugar`, la cámara y los osos se cuentan desde un sitio de la orilla (518); `cada: { horas, navidad }` saca una foto por cada hora y, si se pide,
 // otra con sus luces, con el nombre `<nombre>-<hora>[-navidad]`.
+// Con `tren: 'solo'` sale nada más el tren, y con `tren: 'sin'`, todo lo demás: en el libro va en su propia lámina, detrás del puente (604).
 // `pie` es lo que tapa la barra de abajo en la app: el encuadre se hace con lo de encima y el prado sigue por detrás.
 // O { todo, con: [actores], luces }: el cuadro entero con solo esos actores y las luces a la fuerza; de la diferencia sale cada capa con su
 // sombra (capas.py). Una lámina puede llevar su propia cámara (`p`, `o`, `fov`), también contada desde el centro del valle (`suelta`).
@@ -117,8 +118,18 @@ window.abre = async (an, al, dia, capas, pie = 0, orilla = false) => {
   lienzo = document.createElement('canvas');
   document.body.append(lienzo);
   const gl = capas ? lienzo.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: true }) : undefined;
-  v = await montar(lienzo, { caja: () => [an, al], pie: () => pie, hora: 'dia', vista: orilla ? 'orilla' : 'portada', orilla: orilla ? { lugares: LUGARES, tu: -99 } : undefined, t: 0, foto: true, fijo: true, dia, gl, alArmar: (a) => { armado = a; } });
+  v = await montar(lienzo, { caja: () => [an, al], pie: () => pie, hora: 'dia', vista: orilla ? 'orilla' : 'portada', orilla: orilla ? { lugares: LUGARES, tu: -99 } : undefined, t: 0, foto: true, fijo: true, dia, gl, alArmar: (a) => {
+    armado = a;
+    // Con «vuelta», las banderas repiten justo cada 2.03 s (sus dos ondas llevan ritmos distintos): así una tira de cuadros cierra sin salto (604).
+    a.e.traverse((o) => {
+      const m = o.material;
+      if (!m?.isMeshLambertMaterial || !m.customProgramCacheKey().includes('uTiempo*2.2')) return;
+      const arma = m.onBeforeCompile;
+      m.onBeforeCompile = (s) => { arma(s); s.uniforms.uVuelta = vuelta; s.vertexShader = s.vertexShader.replace('uniform float uTiempo', 'uniform float uVuelta, uTiempo').replace('uTiempo*2.2', '(uTiempo*2.2 + uVuelta)'); };
+    });
+  } });
 };
+const vuelta = { value: 0 };
 // \`junto\`: la cámara y lo que mira, contados desde un sitio del valle («tu», un refugio) en vez de desde el centro.
 /** Una cabina del teleférico: se busca por cómo gira. */
 const cabina = () => { let c; armado.e.traverse((o) => { if (!c && o.isGroup && o.rotation.order === 'YXZ' && o.parent.userData.focos) c = o; }); return c.position.toArray(); };
@@ -153,6 +164,7 @@ window.toma = ({ junto, lugar, brasa, reparto = {}, ...q }) => {
     for (const x of [...(reparto.osos ?? []), ...(reparto.cosas ?? [])]) x.p = x.p.map((n, i) => (n === null ? null : n + d[i]));
   }
   reparte(reparto);
+  vuelta.value = q.vuelta === undefined ? 0 : (q.t - q.vuelta) * (3.1 - 2.2);
   v.ponIncursion(q.horas?.[0] === 'incursion'); // (501) la noche de «Doomsday»
   armado.cam.near = q.cerca ?? 0.5; // «cerca»: desde qué distancia se ve (deja fuera la orilla de este lado)
   v.cuadro(q);
@@ -160,7 +172,7 @@ window.toma = ({ junto, lugar, brasa, reparto = {}, ...q }) => {
   if (reparto.firmes) { for (const [i, ...l] of reparto.lamparas) LAMPARAS[i].set(...l); armado.r.render(armado.e, armado.cam); }
   if (!q.capas) return lienzo.toDataURL('image/png');
   const { e, r, cam } = armado, [cerca, lejos] = [cam.near, cam.far];
-  const luz = U.uFaroles.value, laminas = q.capas.map(({ de = cerca, a = lejos, cielo = false, solo, todo, con = [], luces, t, p = q.p, o = q.o, fov = q.fov }) => {
+  const luz = U.uFaroles.value, laminas = q.capas.map(({ de = cerca, a = lejos, cielo = false, solo, todo, con = [], luces, t, tren, p = q.p, o = q.o, fov = q.fov }) => {
     if (t !== undefined) v.cuadro({ ...q, t });
     cam.position.set(...p);
     cam.fov = fov;
@@ -171,6 +183,7 @@ window.toma = ({ junto, lugar, brasa, reparto = {}, ...q }) => {
     if (todo) UC.uAstroR.value = UC.uLuna.value > 0.5 ? 0 : UC.uAstroR.value; // la luna la pone la app, con la fase de hoy
     for (const o of e.children) {
       if (o.isLight) continue;
+      if (tren && Boolean(o.userData.va) === (tren === 'sin')) { quita(o); continue; }
       if (todo ? puestosDe.includes(o) && !estos.has(o) : solo ? !suyos.has(o) : (puestosDe.includes(o) || (!cielo && o === e.children[0]) || (!cielo && (o === e.children[1] || o === e.children[2])))) quita(o);
     }
     // Los halos suman luz sobre lo de atrás: sin nada atrás serían cuadros negros. El agua no se deja cortar.

@@ -97,6 +97,24 @@ if all(map(os.path.exists, rutas)):
     foto.save(os.path.join(APP, 'foto-antes.webp'), quality=76, method=6)
     print('antes', foto.size)
 
+# (603) «La foto del día»: tres fotos sueltas sobre una hoja del álbum, con su borde de papel.
+rutas = [os.path.join(sys.argv[1], f'foto-del-dia-{k}.png') for k in ('lluvia', 'posada', 'mercado')]
+if all(map(os.path.exists, rutas)):
+    G, hoja = 2, Image.new('RGB', (1600, 1030), '#e9d6b0')
+    for ruta, ancho, (x, y), giro in zip(rutas, (800, 800, 940), ((400, 300), (1190, 330), (790, 640)), (7, -6, -2)):
+        foto = ImageEnhance.Brightness(Image.open(ruta).convert('RGB')).enhance(1.14 if 'posada' in ruta else 1)
+        an, al = ancho, ancho * 2 // 3
+        copia = Image.new('RGBA', (an + 44, al + 44), '#fffaf0')
+        copia.paste(foto.resize((an, al), Image.LANCZOS), (22, 22))
+        copia = copia.rotate(giro, Image.BICUBIC, expand=True)
+        sombra = Image.new('L', hoja.size, 0)
+        sombra.paste(copia.getchannel('A').point(lambda a: a * 90 // 255), (x - copia.width // 2 + 6, y - copia.height // 2 + 14))
+        hoja.paste(Image.new('RGB', hoja.size, '#5a3a1c'), (0, 0), sombra.filter(ImageFilter.GaussianBlur(14)))
+        hoja.paste(copia, (x - copia.width // 2, y - copia.height // 2), copia)
+    hoja = hoja.resize((800, 515), Image.LANCZOS)
+    hoja.save(os.path.join(APP, 'foto-del-dia.webp'), quality=78, method=6)
+    print('del-dia', hoja.size)
+
 # El sendero encendido del mapa de metas, solo: lo que cambia entre la foto con el camino apagado y la misma con el camino en dorado.
 for hora in ('dia', 'tarde', 'noche'):
     rutas = [os.path.join(sys.argv[1], f'foto-ruta-{hora}{x}.png') for x in ('', '-luz')]
@@ -139,6 +157,29 @@ if all(os.path.exists(os.path.join(sys.argv[1], f'foto-fauna-{n}.png')) for n in
         tira.paste(Image.open(os.path.join(APP, f'foto-fauna-{n}.webp')).convert('RGB').crop(caja).resize((250, 200), Image.LANCZOS), (250 * i, 0))
     tira.save(os.path.join(APP, 'foto-especies.webp'), quality=76, method=6)
     print('especies', tira.size)
+
+# (600) Los catorce escondites del gato (gato.json), en el orden de `gato.js`, en una tira de 300 × 240.
+GATO = 'banca puesto fuente kiosco ceiba maceta toldo tejado muelle barca milpa estacion cabana rosada'.split()
+if all(os.path.exists(os.path.join(sys.argv[1], f'gato-{n}.png')) for n in GATO):
+    tira = Image.new('RGB', (300 * len(GATO), 240))
+    for i, n in enumerate(GATO):
+        tira.paste(Image.open(os.path.join(sys.argv[1], f'gato-{n}.png')).convert('RGB').resize((300, 240), Image.LANCZOS), (300 * i, 0))
+    tira.save(os.path.join(APP, 'foto-gatos.webp'), quality=76, method=6)
+    print('gatos', tira.size)
+
+# (606) Lo que sale de la laguna (pesca.json, con `retratos.mjs`), en el orden de `pesca.js`: arriba la foto y abajo su sombra bajo el agua.
+PECES = 'mojarra plateada tilapia guapote bagre camaron cangrejo dorada bota otrabota'.split()
+if all(os.path.exists(os.path.join(sys.argv[1], f'pez-{n}.png')) for n in PECES):
+    tira = Image.new('RGBA', (300 * len(PECES), 480))
+    for i, n in enumerate(PECES):
+        foto = Image.open(os.path.join(sys.argv[1], f'pez-{n}.png')).convert('RGBA')
+        foto = foto.crop(foto.getbbox())
+        foto.thumbnail((276, 212), Image.LANCZOS)
+        x, y = 300 * i + (300 - foto.width) // 2, (240 - foto.height) // 2
+        tira.paste(foto, (x, y))
+        tira.paste(Image.merge('RGBA', [Image.new('L', foto.size, c) for c in (12, 66, 84)] + [foto.getchannel('A')]), (x, y + 240))
+    tira.save(os.path.join(APP, 'foto-peces.webp'), quality=80, method=6)
+    print('peces', tira.size)
 
 # Los tres osos de «Pulso de la red», el de la cabecera del Observatorio y el guía de los refugios (red.json, con `retratos.mjs`), recortados a lo que se ve en cada dibujo.
 for k, caja, ancho in (('carga', (108, 112, 768, 840), 240), ('telescopio', (192, 156, 924, 790), 300),

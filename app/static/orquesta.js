@@ -121,6 +121,18 @@ export function orquesta(c, { salida = c.destination, azar = Math.random } = {})
     (en, t) => { const f = entre(2900, 3500); for (let i = 0; i < 11; i++) tono(en, t + i * 0.052, f, f * (i % 2 ? 1.14 : 0.93), 0.045, 0.34 * Math.sin((Math.PI * (i + 1)) / 12)); },
     (en, t) => { const f = entre(430, 500); for (const [i, d] of [[0, 0.16], [0.24, 0.4], [0.86, 0.36]]) tono(en, t + i, f, f * 0.93, d, 0.75, { sube: 0.05 }); },
   ];
+  /** (600) Un maullido: la boca se abre y se cierra (el filtro) mientras la voz sube y cae. */
+  function miau(en, t) {
+    const o = c.createOscillator(), f = filtro('bandpass', 700, 2.4), g = c.createGain(), D = 0.62;
+    o.type = 'sawtooth';
+    [[o.frequency, 470, 690, 430], [f.frequency, 700, 1750, 620]].forEach(([p, a, b, z]) => { p.setValueAtTime(a, t); p.exponentialRampToValueAtTime(b, t + D * 0.38); p.exponentialRampToValueAtTime(z, t + D); });
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.85, t + 0.07);
+    g.gain.setTargetAtTime(0, t + D * 0.55, 0.11);
+    pasa(o, f, g, en);
+    o.start(t);
+    o.stop(t + D * 1.6);
+  }
   function cohete(en, t, v = 1) {
     const p = aLado(en, entre(-0.55, 0.55)), sube = entre(0.7, 1);
     tono(p, t, 620, entre(1300, 1700), sube, 0.05 * v, { sube: 0.2 });
@@ -272,6 +284,8 @@ export function orquesta(c, { salida = c.destination, azar = Math.random } = {})
     q.lado.disconnect();
   }
   return {
+    /** (601) Los instrumentos sueltos, para la banda de la rockola (rockola-musica.js). */
+    voces: { c, tono, soplo, cuerda, silbato, gan, filtro, pasa, nota, bus, eco },
     /** Pone la escena desde `t`: cada cosa va a su volumen y a su lado despacio. @param {ReturnType<typeof import('./escenas-sonoras.js').escenaSonora>} e */
     pon(e, t = c.currentTime, tarda = CAMBIO) {
       const de = lejos !== e.lejos;
@@ -323,6 +337,7 @@ export function orquesta(c, { salida = c.destination, azar = Math.random } = {})
       else if (que === 'tren') silbato(en, t, 2.2);
       else if (que === 'aves') PAJAROS[Math.floor(azar() * 3)](en, t);
       else if (que === 'perro') { tono(en, t, 270, 150, 0.15, 0.5, { tipo: 'triangle' }); tono(en, t + 0.29, 310, 180, 0.13, 0.36, { tipo: 'triangle' }); }
+      else if (que === 'gato') miau(en, t);
       else if (que === 'fogata') for (let i = 0; i < 9; i++) soplo(en, t + azar() * 0.9, 'bandpass', entre(900, 3000), 1.3, 0.03, 0.9, { sube: 0.002 });
       else if (que === 'lago') [0, 0.09, 0.21].forEach((d, i) => tono(en, t + d, 310 + 76 * i, 970, 0.14, 0.5));
       else if (que === 'chapuzon') { // el golpe en el agua, la cortina que cae y unas burbujas

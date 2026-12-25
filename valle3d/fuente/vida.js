@@ -185,7 +185,7 @@ export function vida() {
     anima(t, mira, quieto, ojo) {
       todos.forEach((s, i) => {
         if (!s.obj.visible) { S.setMatrixAt(i, NADA); s.alla = false; return; }
-        const h = s.hace(t, s), w = t - s.toque;
+        const h = (s.suple ?? s.hace)(t, s), w = t - s.toque; // `suple`: lo que hace mientras juega con alguien (pesca.js)
         voltea(s, t);
         // Si alguien lo toca, deja lo que hace y saluda.
         if (w >= 0 && w < 2.6 && !quieto) {
