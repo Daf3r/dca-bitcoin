@@ -137,6 +137,9 @@ footer{padding:26px 0 60px;color:var(--mut);font-size:15px}
 @media(max-width:700px){.cal{grid-template-columns:minmax(0,1fr)}.lado .cinco{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:8px 16px 10px;scrollbar-width:none}.lado .cinco>*{flex:0 0 44%;scroll-snap-align:center}.linea li{grid-template-columns:minmax(0,1fr) auto}.linea li>div{grid-column:1/-1;grid-row:2}.ahora{padding:18px 16px 2px}#zoom-img{max-width:none;height:62vh;max-height:none}#zoom-pie{flex-basis:100%}.dos,.tres,.pantallas{grid-template-columns:minmax(0,1fr)}.pantallas .tel{width:min(100%,300px);margin-inline:auto}.cuatro,.cinco{gap:16px 12px}.cinco{grid-template-columns:repeat(2,minmax(0,1fr))}.mando{grid-template-columns:auto auto;justify-content:space-between}.mando input{grid-column:1/-1;grid-row:1}.osos{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.oso{padding:8px 12px 14px;font-size:14.5px}fieldset,.pasos li,.ops{grid-template-columns:minmax(0,1fr)}.osos .mut{display:none}.anos li{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.anos .l{grid-column:1/-1}.peso div{grid-template-columns:minmax(0,1fr) 40px}.peso div span:first-child{grid-column:1/-1;margin-bottom:-8px}.meta{padding:14px}.foto{border-radius:16px}.crece img{aspect-ratio:4/3;object-fit:cover;object-position:38% 50%}.ancha{overflow-x:auto}.ancha img{width:760px;max-width:none}.ban{height:12px}.ban::after{border-left-width:6px;border-block-width:3.5px}.seg{font-size:12.5px}
 table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{font-size:15px}th,td{padding-right:8px}
 .stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-top:1px solid var(--line)}.stack th{display:block;border:0;padding:0 0 4px}.stack td{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;border:0;padding:3px 0;line-height:1.4}.stack td::before{content:attr(data-l);color:var(--mut);font-size:14px}}
+/* las montañas, otra vez */
+.ancha{width:min(1720px,100% - 32px);margin-inline:auto;display:grid;gap:clamp(40px,4vw,68px)}.pre{display:grid;gap:12px}.monte{display:grid;gap:14px 20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.monte>:first-child{grid-column:1/-1}.monte figcaption{font-size:clamp(16px,1.25vw,20px)}.monte figcaption b{font:560 clamp(24px,2.2vw,34px)/1.15 Fraunces,Georgia,serif;color:var(--ink);display:block;margin-bottom:3px}
+@media(max-width:700px){.ancha{width:100%;gap:44px}.monte{gap:14px;grid-template-columns:minmax(0,1fr)}.monte .foto{border-radius:0}.monte .foto img{width:100%;max-width:100%;height:auto;aspect-ratio:auto;margin:0;transform:none;object-fit:cover}.monte>:first-child .foto img{aspect-ratio:1/1.06;object-position:80% 50%}.monte figcaption,.ancha>.pre{padding-inline:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -155,8 +158,21 @@ table.num,#tabla{font-size:13.5px}.corta tr>:nth-child(4){display:none}.corta{fo
   </div>
   <div class="cielo"><img class="dia" src="img/hero-dia.webp" width="2000" height="1200" alt="El valle nuevo de día: vecinos nuevos en la plaza, una montaña de dos picos detrás y, al otro lado del lago, la montaña de hoy con su camino encendido"><img class="noche" src="img/hero-noche.webp" width="2000" height="1200" alt="El valle nuevo de noche, con la montaña de hoy encendida al otro lado del lago"></div>
 </header>
-<nav aria-label="Secciones"><div class="w scroll"><a href="#recorrido">El recorrido</a><a href="#ritmo">El ritmo</a><a href="#crece">El pueblo crece</a><a href="#ositos">Los ositos</a><a href="#valle">El valle nuevo</a><a href="#valles">Cuatro valles</a><a href="#montanas">A largo plazo</a><a href="#bitcoin">El bitcoin</a><a href="#app">La app</a><a href="#tiempo">Los años</a><a href="#hacerlo">Los lotes</a><a href="#decide">Lo que decides</a></div></nav>
+<nav aria-label="Secciones"><div class="w scroll"><a href="#otravez">Las montañas</a><a href="#recorrido">El recorrido</a><a href="#ritmo">El ritmo</a><a href="#crece">El pueblo crece</a><a href="#ositos">Los ositos</a><a href="#valle">El valle nuevo</a><a href="#valles">Cuatro valles</a><a href="#montanas">A largo plazo</a><a href="#bitcoin">El bitcoin</a><a href="#app">La app</a><a href="#tiempo">Los años</a><a href="#hacerlo">Los lotes</a><a href="#decide">Lo que decides</a></div></nav>
 <main>
+
+<!--otravez-->
+<section id="otravez" class="campo"><div class="ancha">
+  <div class="pre"><h2>Las montañas, otra vez</h2>
+  <p class="lead">De la ladera para arriba, cada una es otra: su camino, su agua, su roca y su llegada. Son bocetos, nada de esto está en la app. Toca una foto para verla en grande.</p></div>
+  <article class="monte">
+    <figure><div class="foto"><img src="img/otra-pinar.webp" width="1920" height="1080" alt="Los pinares: torres de granito con pinos en lo alto, unidas por puentes colgantes"></div><figcaption><b>Los pinares</b>Se sube de torre en torre, por puentes colgantes y escalones de piedra.</figcaption></figure>
+    <figure><div class="foto"><img src="img/otra-pinar-cerca.webp" width="1280" height="900" loading="lazy" alt="Los pinares de cerca: los dos puentes colgantes y el segundo refugio"></div></figure>
+    <figure><div class="foto"><img src="img/otra-pinar-cima.webp" width="1280" height="900" loading="lazy" alt="Los pinares: la llegada, con su kiosco entre los pinos"></div></figure>
+  </article>
+  <p class="pre mut" id="faltan">Faltan la piedra negra, la costa, la nevada y la de hoy mejorada. Se van sumando aquí.</p>
+</div></section>
+<!--/otravez-->
 
 <section id="recorrido" class="claro"><div class="w">
   <h2>Mueve el saldo y mira el pueblo</h2>

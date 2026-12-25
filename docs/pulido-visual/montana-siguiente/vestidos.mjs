@@ -1,6 +1,7 @@
 // Los valles de prueba. Cada vestido dice, por archivo de valle3d/fuente, qué texto se cambia por cuál (o una función que recibe el archivo entero).
 // «hoy» es el valle de siempre. Nada de esto entra en la app: son bocetos para decidir.
 import { readFileSync } from 'node:fs';
+import { montanas } from './montanas.mjs';
 import { receta } from './recetas.mjs';
 
 const extra = (n) => readFileSync(new URL(`./piezas/${n}.js`, import.meta.url), 'utf8');
@@ -187,3 +188,6 @@ VESTIDOS['vecina-llega'] = { ...nuevos, 'osos.js': [...vecinos['osos.js'], (t) =
   if (i < 0 || sin.length > h.length - 300) throw new Error('la heladera cambió');
   return t.slice(0, i) + sin + t.slice(f);
 }] };
+
+// Las montañas con su propia subida.
+montanas(VESTIDOS);
