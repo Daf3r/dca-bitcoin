@@ -2319,6 +2319,13 @@ html:not([data-efectos="ninguno"]) .pino-nuevo { transform-box: fill-box; transf
 #m-parada small { font:680 .9375rem/1.1 var(--sans); font-variant-numeric:tabular-nums; color:#ffe2ab; white-space:nowrap; }
 #m-parada .pz { --pz:auto; width:auto; height:100%; }
 #m-parada[data-corto] span { display:none; }
+/* En vertical, con el valle en 3D: las letras al pie del poste, sobre el zacate. Si el nombre no cabe junto a «Anotar», sobresale por la izquierda. */
+#m-parada[data-al-pie] { align-items:flex-end; justify-content:flex-end; min-height:48px; text-align:center; }
+#m-parada[data-al-pie] span { flex:none; gap:1px; width:max-content; max-width:none; pointer-events:none; }
+#m-parada[data-al-pie] b { font-size:min(.9375rem, 17px); line-height:1.05; }
+#m-parada[data-al-pie] small { font-size:min(.8125rem, 15px); line-height:1.05; }
+html[data-tresd] #m-parada[data-al-pie] .pz { position:absolute; }
+@media(min-width:700px) { #m-parada[data-al-pie] b { font-size:1.125rem; } #m-parada[data-al-pie] small { font-size:.9375rem; } }
 #m-parada:focus-visible { outline:3px solid #fff1c5; outline-offset:2px; box-shadow:0 0 0 6px #102932; }
 @media(hover:hover) { #m-parada:hover b { text-decoration:underline 2px #ffb95d; text-underline-offset:4px; } }
 @media(min-width:1345px) { #m-parada span { max-width:9rem; } #m-parada b { font-size:1.25rem; } #m-parada small { font-size:1.0625rem; } }

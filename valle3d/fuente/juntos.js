@@ -1,4 +1,4 @@
-// Gestos entre dos (470): la fuente de pan que pasa de mano en mano por la mesa, el paraguas para dos y el pequeño en hombros. Cada gesto
+// Gestos entre dos (470): la fuente de pan que pasa de mano en mano por la mesa, el paraguas para dos y la ronda tomados de las manos. Cada gesto
 // se dice una sola vez para los dos, así la mano de uno y la del otro llegan siempre al mismo sitio y a la misma hora.
 import * as T from 'three';
 import { arma } from './enseres.js';
@@ -71,36 +71,51 @@ export function juntos({ cosas, lleva, extra }) {
     return { propio: true, manos: [V.rodea, { capas: [[V.junta, 1], [V.recibe, saca], [V.bandeja, ve]] }], ladea: 0.12 * (1 - saca), cielo: 0.4 * saca, baja: 0.7 * ve, gira: 0.3 * saca + 0.12 * ve, mece: 0.5 * sin(t * 1.3), brinca: u > 5 && u < 5.6 ? (u - 5) / 0.6 : 0 };
   };
 
-  // ── En hombros ──
+  // ── En ronda ──
   /**
-   * Primero se abrazan; después el pequeño sube de un brinco, y cada tanto dan una vuelta con los brazos abiertos, como un avión. Con estas cabezas
-   * no hay hombros donde quepa: se sienta arriba, en la gorra, y el de abajo se la sujeta con las dos manos.
+   * Un adulto y un pequeño: se abrazan, se toman de las dos manos, dan dos vueltas en el suelo con dos brinquitos del pequeño, se miran, se abrazan otra
+   * vez y saluda cada uno por su lado. El adulto da las palmas por debajo y el pequeño las pone encima: las dos medidas salen de la talla de cada uno.
    */
-  const SUBE = 14, BRINCO = 1.9, GIRA = 15, GORRA = 3.77, ASIENTO = 0.15;
-  /** Las patitas en la gorra, delante de él. */
-  const APOYA = { en: [14, 21, 25], dedos: [0.1, -0.5, 0.85], palma: [0, -1, -0.2], polo: [38, 20, 0] };
-  function enHombros([x, z], [abraza, seAbraza], alLado) {
-    const arriba = (t) => paso(SUBE, SUBE + BRINCO, t), vuela = (t) => { const [u, k] = ciclo(t - SUBE - 4, GIRA); return k < 0 ? [0, 0] : [entre(u, 3.4, 4.4, 9.2, 10.4), paso(4, 10, u)]; };
-    const rumbo = (t) => mezcla(0.16, 0.05, arriba(t)) + 2 * PI * vuela(t)[1], meneo = (t) => paso(SUBE + BRINCO, SUBE + BRINCO + 1, t) * 0.7 * sin(t * 1.7);
+  const RONDA = 38, SUELTA = 8, EMPIEZA = 10.2, PARA = 21.8, VUELVE = 23.2, BRINCOS = [14.6, 15.24], DICE = 31, VUELTAS = 2;
+  /** Las manos del adulto, y lo que suben con el brinco del otro. */
+  const DEBAJO = { en: [20, 31, 33], dedos: [-0.12, 0.1, 1], palma: [-0.1, 1, 0], polo: [40, 20, 2] }, SALTA = 15;
+  const conBrinco = new Map(); // por talla, para que `gestos` calcule cada postura una sola vez
+  function manosEnRonda(e, f) {
+    const c = `${e.toFixed(4)} ${f.toFixed(4)}`;
+    if (!conBrinco.has(c)) {
+      const [x, y, z] = DEBAJO.en, alto = (y * e + 0.17 * (e / 0.0355) + 0.06) / f, encima = { en: [(x * e) / f, alto, 33], dedos: [-0.12, 0.05, 1], palma: [0.1, -1, 0], polo: [44, alto - 12, 2] };
+      conBrinco.set(c, { encima, sube: { ...DEBAJO, en: [x, y + (SALTA * f) / e, z] }, aparte: z * e + 33 * f + 4.6 * (e + f) });
+    }
+    return conBrinco.get(c);
+  }
+  /** `alLado`: dónde está el pequeño en el abrazo. `quienes`: los dos osos, el grande y el pequeño. */
+  function enRonda([x, z], alLado, quienes) {
+    const PHI = atan2(...alLado), sx = sin(PHI), sz = cos(PHI), largo = Math.hypot(...alLado), abre = PARA - EMPIEZA, r = 1.6; // `r`: lo que tarda en arrancar y en parar
+    /** Dónde van: el abrazo, de cara, las manos tomadas, el ángulo, el brinco y el saludo. */
+    const va = (t) => {
+      const [u] = ciclo(t, RONDA), w = tope(u - EMPIEZA, 0, abre), q = w < r ? (w * w) / (2 * r) : w > abre - r ? abre - r - ((abre - w) * (abre - w)) / (2 * r) : w - r / 2;
+      const b = BRINCOS.find((c) => u >= c && u < c + 0.6);
+      return { abrazo: 1 - paso(SUELTA, SUELTA + 1.2, u) * (1 - paso(VUELVE + 0.7, VUELVE + 2.2, u)), cara: paso(SUELTA + 0.2, SUELTA + 1.8, u) * (1 - paso(VUELVE, VUELVE + 1.7, u)), toman: paso(SUELTA + 1, SUELTA + 2.1, u) * (1 - paso(VUELVE - 0.5, VUELVE + 0.4, u)), gira: (2 * PI * VUELTAS * q) / (abre - r), corre: min(1, w / r, (abre - w) / r), brinca: b ? (u - b) / 0.6 : 0, dice: entre(u, DICE, DICE + 0.7, DICE + 4.6, DICE + 5.4) };
+    };
+    const pone = (s, t, lado) => {
+      const [A, B] = quienes(), g = B.crecio, v = va(t), m = manosEnRonda(A.alto / 100, B.alto / 100), D = m.aparte, r1 = 0.42 * D, a = PHI + v.gira, mx = x + sx * (r1 - (D - largo * g) / 2), mz = z + sz * (r1 - (D - largo * g) / 2), R = lado > 0 ? -r1 : D - r1;
+      const h = lado > 0 ? [x, z] : [x + alLado[0] * g, z + alLado[1] * g];
+      s.obj.position.set(mezcla(h[0], mx + sin(a) * R, v.cara), PISO, mezcla(h[1], mz + cos(a) * R, v.cara));
+      s.obj.rotation.set(0, lado > 0 ? mezcla(0.16, PHI, v.cara) + v.gira : mezcla(-0.2, PHI - PI, v.cara) + v.gira, 0);
+      return { v, m, anda: 0.34 * v.corre + 0.16 * entre(v.cara, 0.05, 0.3, 0.7, 0.95), zanco: ((v.gira + v.cara) * Math.abs(R)) / (lado > 0 ? 1.15 : 0.85) };
+    };
+    const abrazo = (lado, v, t) => ({ propio: true, ladea: -0.13 * lado * v.abrazo, mece: 0.8 * v.abrazo * sin(t * 1.8), saluda: v.dice, brazo: -lado });
     return {
-      lleva: (t, s) => {
-        const k = arriba(t), [a, v] = vuela(t), h = abraza(t, s), agacha = entre(t, SUBE - 0.9, SUBE - 0.1, SUBE + 0.4, SUBE + BRINCO - 0.1);
-        s.obj.position.set(x, PISO, z);
-        s.obj.rotation.y = rumbo(t);
-        const sujeta = (i) => ({ capas: [[Array.isArray(h.manos[i]) ? h.manos[i][1] : h.manos[i], 1 - k], [V.sube, k]] });
-        return { ...h, manos: [sujeta(0), sujeta(1)], ladea: h.ladea * (1 - k), gira: h.gira * (1 - k), mece: mezcla(h.mece, meneo(t), k), baja: 0.6 * agacha, anda: 0.5 * a * (v > 0 && v < 1 ? 1 : 0), zanco: v * 4, cielo: 0.25 * k * (1 - a) };
+      grande: (t, s) => {
+        const { v, m, anda, zanco } = pone(s, t, 1), sal = v.brinca ? sin(PI * tope(v.brinca / 0.76)) : 0;
+        const mano = (a) => ({ capas: [[V.junta, 1], [a, v.abrazo], [DEBAJO, v.toman], [m.sube, v.toman * sal]] });
+        return { ...abrazo(1, v, t), anda, zanco, manos: [mano(V.cruza), mano(V.rodea)], baja: 0.35 * v.cara };
       },
-      monta: (t, s) => {
-        const w = t - SUBE, k = arriba(t), h = seAbraza(t, s), g = s.crecio, [a] = vuela(t), r = rumbo(t), m = -0.05 * meneo(t), A = GORRA - ASIENTO * g, d = 0.3; // (570) según su talla
-        // Sube por fuera, sin pasar por la cabeza del otro, y se posa.
-        const sale = 0.75 * g * entre(w, 0, 0.55 * BRINCO, 0.45 * BRINCO, BRINCO), kx = paso(0.45 * BRINCO, BRINCO, w), ky = paso(0, 0.8 * BRINCO, w), L = Math.hypot(...alLado);
-        const h0 = { x: x + alLado[0] * g + (alLado[0] / L) * sale, z: z + alLado[1] * g + (alLado[1] / L) * sale }, h1 = { x: x - sin(r) * d + cos(r) * m * A, z: z - cos(r) * d - sin(r) * m * A };
-        s.obj.position.set(mezcla(h0.x, h1.x, kx), PISO + A * ky + 0.5 * sin(PI * paso(0, 1, tope(w / BRINCO))), mezcla(h0.z, h1.z, kx));
-        s.obj.rotation.set(0, mezcla(-0.2, r, kx), m, 'YXZ');
-        const saluda = entre(ciclo(t, 9)[0], 5, 5.6, 8, 8.6) * k * (1 - a), mano = (i) => ({ capas: [[Array.isArray(h.manos[i]) ? h.manos[i][1] : h.manos[i], 1 - k], [APOYA, k], [V.alas, a], ...(i ? [[V.brindis, saluda]] : [])] });
-        return { ...h, manos: [mano(0), mano(1)], ladea: h.ladea * (1 - k) + 0.16 * sin(t * 1.7) * a, gira: h.gira * (1 - k), mece: h.mece * (1 - k), cielo: 0.3 * a, monta: k, aire: tope(k * 3) };
+      chico: (t, s) => {
+        const { v, m, anda, zanco } = pone(s, t, -1), mano = (a) => ({ capas: [[V.junta, 1], [a, v.abrazo], [m.encima, v.toman]] });
+        return { ...abrazo(-1, v, t), anda, zanco, brinca: v.brinca, manos: [mano(V.rodea), mano(V.cruza)], cielo: 0.5 * v.cara };
       },
     };
   }
-  return { pasaFuente, bajoElParaguas, enHombros };
+  return { pasaFuente, bajoElParaguas, enRonda };
 }

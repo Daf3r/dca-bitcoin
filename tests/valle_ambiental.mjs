@@ -73,5 +73,5 @@ try {
   await tele.p.waitForTimeout(1500);
   assert.equal(await tele.p.locator('.valle-3d').count(), 0);
   await tele.cerrar();
-  console.log('453 · Modo ambiental en 3D: ocho lugares, pausa, luz y vuelta al dibujo, sin un dato del libro');
+  console.log('453 · Modo ambiental en 3D: diez lugares, pausa, luz y vuelta al dibujo, sin un dato del libro');
 } finally { srv.parar(); await b.close(); }

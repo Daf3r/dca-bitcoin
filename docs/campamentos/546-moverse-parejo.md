@@ -33,7 +33,7 @@ El mismo día el dueño lo hizo condición para entrar a `main`: «todo el model
 - **El borde de la plaza** se sube en un paso corto, sin salto (`camina.js: suelo`).
 - **De un gesto a otro**, la patita rodea el cuerpo en vez de atravesarlo (`gestos.js: rodea`).
 - **Los puños de las mangas**: al levantar el brazo les salía un pico blanco, a todos los osos con manga larga. El puño se repartía entre brazo y antebrazo vértice por vértice; ahora, por anillos (`osos.js: brazo`).
-- **Subir a los hombros** (`juntos.js: enHombros`) es más lento y con un arco limpio. El roce que aquí se dio por bueno no lo era: el osezno iba dentro de la gorra. Corregido en el [470](470-juntos.md).
+- **El osezno en hombros** se dio aquí por bueno y no lo era: iba dentro de la gorra. Hoy es una ronda en el suelo ([470](470-juntos.md)).
 - **La puerta del vagón** tiene fondo: antes, al salir, la nariz asomaba por un panel oscuro. Mientras está abierta se cambia por un vagón con hueco (`tren.js: vagon`). Los visitantes entran y salen por un lado del hueco, y saludan con la patita libre, no con la de la maleta.
 - **Repartir la cosecha**: la abuela rodeaba a cada vecino caminando de lado, y volvía por la ruta de los oseznos en la fuente. Ahora mira hacia donde pisa y empieza la vuelta más al frente.
 - **El camino al circo** da la vuelta por delante de la pista, y los **patos** rodean el bote de remos.

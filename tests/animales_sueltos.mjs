@@ -9,7 +9,7 @@ import { enPared } from '../valle3d/fuente/escuela.js';
 import { cabeAnimal, DIARIO } from '../valle3d/fuente/guiones.js';
 import { VUELTA } from '../valle3d/fuente/laguna.js';
 import { MOMENTO } from '../valle3d/fuente/momentos.js';
-import { estorbos, POSTE } from '../valle3d/fuente/paseo.js';
+import { estorbos, POSTES } from '../valle3d/fuente/paseo.js';
 import { patos } from '../valle3d/fuente/patos.js';
 import { TROPA } from '../valle3d/fuente/rutas.js';
 import { AGUA, altura } from '../valle3d/fuente/terreno.js';
@@ -43,9 +43,9 @@ for (const [cual, lugar] of Object.entries(CLAROS)) for (const k of Object.keys(
     E.forEach(([x, z, r], i) => { const d = Math.hypot(o.x - x, o.z - z) - r; if (d < -0.15 && !(i === 0 || i === 2)) males.push(`${cual}, ${k}, vuelta ${g}: a los ${t.toFixed(1)} s está dentro de lo que hay en ${x.toFixed(1)}, ${z.toFixed(1)}`); });
     if (enPared(o.x, o.z, 0.5)) males.push(`${cual}, ${k}, vuelta ${g}: a los ${t.toFixed(1)} s atraviesa la escuela en ${o.x.toFixed(1)}, ${o.z.toFixed(1)}`);
   })));
-  // (520) En vertical, el letrero de la próxima parada está en medio del prado: nadie lo atraviesa, ni a pie ni volando bajo.
-  if (cual === 'alto') R.forEach((rec, q) => {
-    const [x, z] = POSTE, o = {}, y = altura(x, z);
+  // (520) En vertical, el letrero de la próxima parada está en el prado, en uno de sus dos sitios: nadie lo atraviesa, ni a pie ni volando bajo.
+  if (cual === 'alto') for (const [x, z] of POSTES) R.forEach((rec, q) => {
+    const o = {}, y = altura(x, z);
     let d = 99, en = 0;
     for (let t = 0; t < rec.ciclo * rec.cuantos; t += PASO / 2) { rec.en(t, o); const m = Math.hypot(o.x - x, o.z - z); if (!o.fuera && o.y - y < 6.6 && m < d) { d = m; en = t; } }
     if (d < 1) males.push(`${cual}, ${nombre(k, q, R.length)}: a los ${en.toFixed(1)} s atraviesa el letrero (${d.toFixed(2)} m)`);

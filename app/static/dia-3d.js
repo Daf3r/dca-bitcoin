@@ -193,7 +193,7 @@ export const MOMENTOS = {
   difuntos: ['Flores para los que no están', 'Papel de colores, flores frescas y mucha calma.'],
   velitas: ['Las velitas', 'Una luz por cada recuerdo.'],
   mangos: ['Temporada de mangos', 'El canasto ya está lleno y siguen cayendo.'],
-  padre: ['Día del padre', 'Un abrazo bien apretado para el cartero y, después, una vuelta en hombros.'],
+  padre: ['Día del padre', 'Un abrazo bien apretado para el cartero y, después, una ronda tomados de las manos.'],
   paletero: ['Llegó el paletero', 'Suena la campanita y todos escogen sabor.'],
   cine: ['Cine en la plaza', 'Una sábana entre dos varas y una película de sombras.'],
   telescopio: ['Noche de telescopio', 'Sin luna se ven más estrellas. Se mira por turnos.'],

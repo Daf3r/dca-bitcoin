@@ -57,6 +57,8 @@ FOTOS = {
     **{f'mas-{k}-{h}': (74, {'dia': 1, 'tarde': 1.04, 'noche': 1.14}[h], 1, None) for k in ('bajo', 'alto') for h in ('dia', 'tarde', 'noche')},
     # El lago de «Resultado» (515).
     'lago-dia': (70, 1, 1.02, None), 'lago-tarde': (70, 1.04, 1, None), 'lago-noche': (70, 1.16, 1.02, None),
+    # «Los farolitos del lago» (592): un poco más oscuro, para que manden las luces.
+    'farolitos-lago': (70, 0.96, 1.04, None),
     # «Año por año» (464): el prado junto al lago; los pinos van aparte.
     'prado-dia': (76, 1, 1, None), 'prado-tarde': (76, 1.04, 1, None), 'prado-noche': (76, 1.14, 1.02, None),
     # Fondos de pantalla (fondos.json): van a tamaño completo porque se descargan.

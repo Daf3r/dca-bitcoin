@@ -10,6 +10,8 @@ Segundo paso del lote 5 (el primero, el [Resumen](502-el-resumen-de-un-vistazo.m
 
 «Resultado» sale entre los dos y las puertas, y solo si hay ventas; desde el [515](515-resultado-es-un-lago.md) es un lago. En el teléfono es el mismo orden, en una columna, y el gráfico va sin tarjeta para usar todo el ancho.
 
+El lote 15 añadió tres entre «Resultado» y las puertas: [los farolitos del lago](592-los-farolitos-del-lago.md), a todo lo ancho, y [el reloj del precio](591-el-reloj-del-precio.md) junto a [la luna del halving](590-la-luna-del-halving.md).
+
 ## A dónde se fue cada cosa
 | Antes | Ahora |
 |---|---|

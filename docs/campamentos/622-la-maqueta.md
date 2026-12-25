@@ -47,6 +47,8 @@ Idea 43 de las cien. El valle entero sobre una mesa: se le da la vuelta completa
 ## Que quepa en cada pantalla
 La distancia no es fija: `mirada` calcula la más corta con la que cabe la pieza entera entre lo que dejan libre el cartel y la barra. La página le dice cuánto es (`maqueta-3d.js: margen`).
 - A lo ancho cabe también la isla del faro, con 24 px de aire sobre la barra.
+- Si el cartel llega hasta la isla del faro (1440 × 900, 1024 × 768 o el teléfono acostado), se abre un poco más de esquina, hasta que queda a su derecha con 24 px de aire (`llegada`).
+  Al cambiar el tamaño de la ventana se acomoda igual, salvo que alguien ya la haya girado.
 - De pie, la pieza toma casi todo el ancho y va al centro entre el cartel y la barra; si los botones van en columna, baja lo justo para que no pisen el lago. El faro se ve entero al girar.
 - Con el dedo, el cartel dice «Dale la vuelta con el dedo y acércate con dos dedos».
 

@@ -171,13 +171,24 @@ export function mirada(as, [arriba, abajo] = [0.03, 0.03], gira = null) {
   return { p: o.clone().addScaledVector(de, L), o, fov, aire: 0 };
 }
 
+/** Lo mismo, al llegar: si el cartel llega hasta `izq` (en partes del alto), se da un poco más de vuelta hasta que la pieza del faro queda a su derecha. */
+function llegada(as, [arriba, abajo, izq = 0]) {
+  let v = mirada(as, [arriba, abajo]);
+  const libra = () => {
+    const l = v.p.distanceTo(v.o), de = v.p.clone().sub(v.o).divideScalar(l), k = tan((v.fov * PI) / 360), lado = new T.Vector3(de.z, 0, -de.x).normalize();
+    return [BORDE_FARO.x0 - 3, BORDE_FARO.x1 + 3].every((x) => [BORDE_FARO.z0 - 3, BORDE_FARO.z1 + 3].every((z) => { const q = new T.Vector3(x, 0, z).sub(v.o); return (q.dot(lado) / ((l - q.dot(de)) * k) + as) / 2 > izq; }));
+  };
+  for (let g = 0.5; izq && g < 1 && !libra(); g += 0.04) v = mirada(as, [arriba, abajo], g);
+  return v;
+}
+
 /**
  * @param {{ e: T.Scene, cam: T.PerspectiveCamera, ctl: any, rel: T.Light, suelo: T.Mesh, veg: T.Object3D, pue: T.Object3D, via: T.Object3D, tren: T.Object3D, laguna: T.Object3D, lago: any, faro: T.Group,
- *   fuera: T.Object3D[], quieto: () => boolean, aire: () => [number, number] }} op `fuera`: lo que no cabe en una mesa; `aire`: lo que tapan el cartel y la barra
+ *   fuera: T.Object3D[], quieto: () => boolean, aire: () => number[] }} op `fuera`: lo que no cabe en una mesa; `aire`: lo que tapan arriba, abajo y a la izquierda el cartel y la barra
  */
 export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, lago, faro, fuera, quieto, aire }) {
   const G = new T.Group(), copias = [], apagadas = [], antes = new Map(), libre1 = {};
-  let armada = false, dentro = false, techo = null, llueve = null, nubes = null, gira = 0, hace = 99, llega = 1, desde = 0, cabe0 = 1, centro = 0;
+  let armada = false, dentro = false, techo = null, llueve = null, nubes = null, gira = 0, hace = 99, llega = 1, desde = 0, cabe0 = 1, centro = 0, suya = false;
   G.visible = false;
   /** Todo lo que estorba un árbol: el claro de los animales, la milpa, la escuela, el circo, la vía… */
   const ocupado = (x, z, r) => enClaro(x, z, r) || enMilpa(x, z, r) || enEscuela(x, z, r, true) || enLosas(x, z) || enSolar(x, z, r) || enHuerto(x, z, r) || enCirco(x, z, r) || enEstacion(x, z, r) || bajoElCable(x, altura(x, z), z, r, 5) || (z > 14 && z < 40 && x < -26);
@@ -238,7 +249,7 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
     cam.updateProjectionMatrix();
   }
   // Al tocarla deja de girar sola; si nadie la toca un rato, sigue.
-  ctl.addEventListener('start', () => { hace = 0; llega = 1; });
+  ctl.addEventListener('start', () => { hace = 0; llega = 1; suya = true; });
   const S = new T.Spherical(), D = new T.Vector3();
   /** Da la vuelta a la cámara alrededor de lo que mira, `a` radianes, se acerca `k` veces y sube o baja `b` radianes. */
   function rueda(a, k = 1, b = 0) {
@@ -258,25 +269,27 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
     rueda(a, exp(k), b);
     for (const q of ['a', 'b', 'k']) falta[q] -= paso1[q];
   }
+  /** La cámara, donde se llega. */
+  function pon(as) { const v = llegada(as, aire()); centro = v.o.y; cam.position.copy(v.p); cam.fov = v.fov; cam.updateProjectionMatrix(); ctl.target.copy(v.o); cabe0 = v.p.distanceTo(v.o); ctl.maxDistance = cabe0 * 1.25; para(); ctl.update(); return v; }
   return {
     grupo: G, prepara, ve,
     /** Lo más abajo que puede estar la cámara en ese sitio. */
     alto: (x, z) => techo(x, z),
-    /** Cambió la forma de la ventana (el teléfono se acostó): se ve lo mismo, más cerca o más lejos. */
-    mide(as) { const v = mirada(as, aire(), ctl.getAzimuthalAngle()), d = v.p.distanceTo(v.o); centro = v.o.y; ctl.maxDistance = d * 1.25; rueda(0, d / cabe0); cabe0 = d; cam.fov = v.fov; cam.updateProjectionMatrix(); },
+    /** Cambió la forma de la ventana (el teléfono se acostó): se ve lo mismo, más cerca o más lejos. Si nadie la ha movido, se acomoda como al llegar. */
+    mide(as) { if (!suya && !gira) { pon(as); if (llega < 1) rueda(-0.55 * (1 - desde), 1.16 ** (1 - desde)); return; } const v = mirada(as, aire(), ctl.getAzimuthalAngle()), d = v.p.distanceTo(v.o); centro = v.o.y; ctl.maxDistance = d * 1.25; rueda(0, d / cabe0); cabe0 = d; cam.fov = v.fov; cam.updateProjectionMatrix(); },
     get dentro() { return dentro; },
     /** (622) Para el Modo ambiental: `v`, grados por segundo; 0, quieta. */
     gira(v) { gira = (v * PI) / 180; hace = 99; },
     /** Con las teclas o los botones: radianes hacia un lado y hacia arriba, y cuántas veces más lejos. Al acercarse va hacia el lugar que queda delante; al
      * alejarse, vuelve al centro. */
     empuja(a, b = 0, k = 1) {
-      llega = 1; hace = 0;
+      llega = 1; hace = 0; suya = true;
       falta.a = tope(falta.a + a, -2.2, 2.2); falta.b = tope(falta.b + b, -0.8, 0.8); falta.k = tope(falta.k + Math.log(k), -1.4, 1.4);
       if (k > 1) [falta.x, falta.z] = [CX, CZ];
       if (k < 1) [falta.x, falta.z] = SITIOS.reduce((m, q) => (hypot(q[0] - cam.position.x, q[1] - cam.position.z) < hypot(m[0] - cam.position.x, m[1] - cam.position.z) ? q : m));
     },
     /** Se acaba de abrir: la cámara llega dando un cuarto de vuelta despacio. */
-    abre(as) { const v = mirada(as, aire()); centro = v.o.y; cam.position.copy(v.p); cam.fov = v.fov; cam.updateProjectionMatrix(); ctl.target.copy(v.o); cabe0 = v.p.distanceTo(v.o); ctl.maxDistance = cabe0 * 1.25; para(); llega = quieto() ? 1 : 0; desde = 0; hace = 99; if (!llega) rueda(-0.55, 1.16); ctl.update(); return v; },
+    abre(as) { suya = false; const v = pon(as); llega = quieto() ? 1 : 0; desde = 0; hace = 99; if (!llega) rueda(-0.55, 1.16); ctl.update(); return v; },
     /** La cámara en cada cuadro: gira si toca, mira a ras del suelo que tiene delante y nunca se mete en una casa ni en un árbol. */
     encuadra(dt) {
       if (llega < 1) { llega = min(1, llega + dt / 2.6); const u = 1 - (1 - llega) ** 3, d = u - desde; desde = u; rueda(0.55 * d, 1.16 ** -d); }
