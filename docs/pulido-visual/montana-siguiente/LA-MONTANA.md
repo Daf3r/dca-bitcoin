@@ -638,7 +638,7 @@ Los otros once escondites no se mueven. **Caminando** (`puerto-gato-tira.webp`):
 
 **Para el lote que lo construya**: el paseo en globo necesita **su propia canasta por dentro**. Hoy, quien se sube ve la cabina del teleférico (`en-cabina.js` y `ultimo-viaje.js`).
 
-**Lo que falta**: las casas de los vecinos que llegan con las etapas y las paradas de la orilla.
+**Lo que falta**: las casas de los vecinos que llegan con las etapas.
 
 **Sin comprobar**: la fluidez con tarjeta gráfica, un iPhone y la tele.
 
@@ -712,13 +712,50 @@ En la app solo llueve de tarde, así que no hay versión de noche. Las piezas vi
 | Teléfono | 217 · 3105 | 212 · 3098 |
 | Teléfono acostado | 251 · 3673 | 247 · 3622 |
 
-Baja 124 KB más que hoy, 2 por la lluvia. Dentro de la app se miró a 1920 y a 390 (`islas-lluvia-app*.webp`): «Tú» lleva su impermeable amarillo y las tarjetas quedan libres.
+Con todo (puerto, ropa, fiestas, lluvia y orilla) baja 129 KB más que hoy; 2 son de la lluvia y 1 de la orilla. Dentro de la app se miró a 1920 y a 390 (`islas-lluvia-app*.webp`): las tarjetas quedan libres.
 
 **Lo que se corrigió al mirarlo**: la lona del andén chocaba con el timón del barco; las de la popa y la primera isla quedaban pegadas a sus banderas; la de los tres amigos estaba un metro alta; los hilos de agua eran columnas blancas, y son la mitad de anchos; y las lonas, aun guardadas, hacían sombra y agrisaban las caras de los tres amigos.
 
 **Un detalle de la app de hoy**, visto al medir los aleros: la quinta hilera de gotas (`detalles.js: ALEROS`, `[-20.4, -14.6, 3.2, 98.8]`) cuelga del aire, a la derecha de la librería. El alero de verdad está en z = 93.2 a 94.
 
 **Sin comprobar**: el rato entero dentro de la app, del primer goteo al arcoíris; la fluidez con tarjeta gráfica, un iPhone y la tele.
+
+### La orilla en las islas
+Los mismos ocho lugares, con sus nombres, su orden y su sitio: lo ya caminado no se toca. Cambia la piel de lo que es obra de alguien. El código está en `puerto-orilla.mjs` (los parches) y `montes/cielo-a-orilla.js` (las piezas). Tomas: `tomas/islas-orilla.json`. Fotos: `pagina/img/islas-orilla*.webp`.
+
+| Lugar | Qué cambia |
+|---|---|
+| **El camino y los faroles** | Tablas entre dos maderos, y faroles de barco. La brasa de lo ya caminado se enciende encima, igual que hoy |
+| **Los letreros** | El techito es un bote boca abajo. Las letras y las tablas son las mismas |
+| **Mirador del faro** | Una cubierta redonda sobre piedra rosada, con los postes en coral y crema |
+| **Molino del río** | Un casco por techo, un manguerote de latón por chimenea y palas de lona en la rueda |
+| **El embarcadero** | Toldos coral y crema, un mástil con la vela recogida y, en vez del velero, **un bote que cuelga de su globo**, amarrado al muelle |
+| **El arco de las campanas** | De tablas, con dos velas de franjas a los lados. Las campanas y los osos, en su sitio |
+| **La gran escalinata** | El templo lleva un casco volteado, los braseros son fanales y las banderas, amarilla y turquesa: en naranja parecían de campamento |
+| **La isla de las garzas, El vado, Las ninfas** | **Nada**: son naturaleza |
+
+**Medido con la prueba de la app** (`tests/valle_3d.mjs`, parte `orilla`): los ocho lugares, de pie y a lo ancho, un día corriente y en Navidad. Ninguna cara tapada, los letreros en su sitio y ninguna fuga de memoria. Lo más cargado es la escalinata, a lo ancho y en Navidad: 275 dibujos, contra 264 hoy, de 320. En las cinco tomas que se compararon, de 5 a 12 dibujos más que hoy.
+
+**Lo que se corrigió al mirarlo**: el globo del bote quedaba escondido tras el toldo de la lancha; la guirnalda le cruzaba el casco; el camino seguía siendo una pista de asfalto; y en Navidad las lucecitas colgaban debajo de las copas redondas, así que el arbolito de cada lugar vuelve a ser un pino; y la cifra de la cumbre («faltan…») tapaba la bandera al mirarla desde la orilla.
+
+**Dentro de la app** se miró a 1920 (de día y en Navidad), a 390 y a 320. A 320 la cifra de la cumbre se esconde para no pisar el saldo, que es la regla de la app.
+
+**Seis paradas propias, para cuando el dueño abra este mapa.** Una por clase, sin repetir ninguna de las 36 de hoy. Es una propuesta: no hay nada modelado.
+
+| Clase | Lugar | Qué se ve | El gesto |
+|---|---|---|---|
+| Descanso | **La red entre dos mástiles** | Una red de cabos tendida sobre el agua | Se echa y la red se mece |
+| Oficio | **El taller de velas** | Una lona larguísima que sale por la puerta y llega al camino | Dos cosen, uno de cada lado |
+| Viaje | **La rampa de los botes** | Un bote en globo que sale rodando sobre troncos y sube | Le sueltan el cabo y saludan |
+| Animales | **La cofa de las gaviotas** | Un palo de barco clavado en la orilla, con tres nidos en la cofa | Mira arriba con la mano de visera |
+| Cruce | **El puente de barriles** | Tablas sobre barriles que se hunden un poco al pisarlos | Cruza con los brazos abiertos |
+| Naturaleza | **La islita amarrada** | Un pedazo de isla flota atado a una argolla, con su cascadita y cristales que brillan de noche | Mete la mano en el agua que cae |
+
+Como hitos de etapa: **la gran proa** (media proa de barco, de pie, con su escalera por dentro) y **el molino de seis velas**.
+
+**Al construirlo, con cuidado**: `orilla.js` elige el lugar con el resto de dividir el turno entre 36. Si se añade una región al final de esa lista, a quien pasó del turno 36 le cambian de nombre lugares ya caminados. Cada mapa necesita **su propia lista, contada desde el turno en que se llegó a él**.
+
+**Sin comprobar**: la fluidez con tarjeta gráfica, un iPhone, la tele y la orilla con lluvia.
 
 ### La A, tercera vuelta: seis correcciones
 La forma quedó cerrada. Fotos: `pagina/img/i-a3*.webp`. Lo que cuenta la segunda vuelta sigue valiendo, salvo esto:

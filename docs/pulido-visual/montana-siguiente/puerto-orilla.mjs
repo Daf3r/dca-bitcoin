@@ -10,6 +10,8 @@ export const orillaDelPuerto = ({ todosLos, entre, lee }) => ({
     ["import { CAMPO, LUGARES } from './lago.js';", "import { CAMPO, farolDePaseo, LUGARES } from './lago.js';"],
     ["      m.cil(0.13, 0.1, 0.18, F, { x, y: y + 0.06, z, n: 10 }).cil(0.055, 0.045, 2.1, F, { x, y: y + 1.05, z, n: 8 }).cil(0.13, 0.19, 0.05, F, { x, y: y + 2.12, z, n: 6 }).cil(0.26, 0.06, 0.2, F, { x, y: y + 2.6, z, n: 6 }).esfera(0.055, '#ffce5a', { x, y: y + 2.74, z, n: 8 });\n      v.cil(0.12, 0.19, 0.38, '#fff3d0', { x, y: y + 2.32, z, n: 6 });\n", '      farolDePaseo(m, v, x, y, z);\n'],
     ["const { m, v, h } = c, F = '#2b3f4c', pts", 'const { m, v, h } = c, pts'],
+    // El arbolito de Navidad de cada lugar sigue siendo un pino: en una copa redonda, las lucecitas quedaban colgando debajo.
+    ['P.pino(h, x, y, z, 1.05, () => 0.5);', 'P.pinoDeLuces(h, x, y, z, 1.05);'],
     // El sendero, de tablas entre dos maderos. Las tablas quedan por debajo de la brasa, que se enciende encima como hoy.
     ["PIEDRA = tonos('#3d5468', '#7d8f9c')", "PIEDRA = tonos('#a0683f', '#c98a5a')"],
   ]), (t) => entre(t, '      const raya = barrido(', '    }\n    const brasas', "      for (let i = a; i < b; i++) { const o = pts[i], d = pts[i + 1].p; c.m.caja(PASO - 0.03, 0.04, 1.36 * K, ['#d8b083', '#d2a676', '#deb98d', '#cda06f'][(i * 7 + (i >> 2) + (q.azar % 4)) % 4], { x: (o.p.x + d.x) / 2, y: (o.p.y + d.y) / 2 + 0.086, z: (o.p.z + d.z) / 2, ry: -Math.atan2(o.t.z, o.t.x) }); }\n")],
@@ -17,6 +19,11 @@ export const orillaDelPuerto = ({ todosLos, entre, lee }) => ({
   'carteles.js': [todosLos([
     ["import { Modelo } from './util.js';", "import { casco } from './pueblo.js';\nimport { Modelo } from './util.js';"],
     ["  for (const k of [-1, 1]) m.bloque(AN + 0.5, 0.12, 0.62, k > 0 ? '#2f8a72' : '#246b5a', { y: 3.86, z: k * 0.24 - 0.1, rx: k * 0.62, r: 0.04 });", "  m.en({ y: 3.62, z: -0.1 }, () => casco(m, AN / 2 + 0.12, 0.5, 0.62, '#e2735a', '#b5503f', 1, { filas: 4, timon: false, t0: 0.62, lanza: 0.5 }));\n  for (const a of [-1.75, 1.75]) m.cil(0.19, 0.19, 0.22, '#e9c98b', { x: a, y: 0.55, z: -0.2, n: 9 });"],
+  ])],
+  'vegetacion.js': [(t) => t.replace('function pinoDeSiempre(', 'export function pinoDeSiempre(')],
+  'plantas.js': [todosLos([
+    ["import { pino, redondo } from './vegetacion.js';", "import { pino, pinoDeSiempre, redondo } from './vegetacion.js';"],
+    ['export const P = {', "export const P = {\n  pinoDeLuces(m, x, y, z, s) { pega(m, una('pinoDeLuces', () => pinoDeSiempre(11)), '#d4e6d0', { x, y: y - 0.06, z, sx: s, sy: s * 1.125, sz: s, ry: 3.15 }); },"],
   ])],
   // El mirador: la terraza es una cubierta redonda; el muro, de la piedra rosada de las islas.
   'mirador-faro.js': [todosLos([
@@ -42,7 +49,9 @@ export const orillaDelPuerto = ({ todosLos, entre, lee }) => ({
     ["for (const l of [-1, 1]) m.bloque(3.3, 0.11, 0.95, l > 0 ? '#2f8a72' : '#246b5a', { y: Y + 3.86, z: l * 0.38, rx: l * 0.55, r: 0.03 });", 'm.en({ y: Y + 3.56 }, () => lona(m, 3.6, 0.98, 0.62, VCORAL));'],
     ['[[-1.6, Y + 3.62, 0.82], [0, Y + 3.62, 0.82], [1.6, Y + 3.62, 0.82]]', '[[-1.7, Y + 3.5, 1.04], [0, Y + 3.5, 1.04], [1.7, Y + 3.5, 1.04]]'],
     ["m.cil(0.13, 0.08, 6.6, '#fff4de', { x: -5.9, y: Y + 3.2, z: -2.6, n: 10 }).esfera(0.17, ORO, { x: -5.9, y: Y + 6.6, z: -2.6, n: 12 }).bloque(1.7, 0.1, 0.1, '#fff4de', { x: -5.9, y: Y + 5.1, z: -2.6, r: 0.03 });", "paloDeOrilla(m, -5.9, Y, -2.6, 6.5, 0.14); m.cil(0.07, 0.07, 2.7, VROBLE, { x: -5.9, y: Y + 5.2, z: -2.44, rz: PI / 2, n: 7 }).cil(0.18, 0.18, 2.3, VLONA, { x: -5.9, y: Y + 5, z: -2.4, rz: PI / 2, n: 9 }); for (let i = 0; i < 5; i++) m.cil(0.2, 0.2, 0.08, VSOGA, { x: -5.9 + (i / 4 - 0.5) * 2, y: Y + 5, z: -2.4, rz: PI / 2, n: 9 });"],
-    ["m.cil(0.1, 0.07, 3.6, '#fff4de', { x: 5.3, y: Y + 1.9, z: -2.75, n: 9 }).esfera(0.13, ORO, { x: 5.3, y: Y + 3.75, z: -2.75, n: 10 });", 'paloDeOrilla(m, 5.3, Y, -2.75, 3.7, 0.11);'],
+    ["m.cil(0.1, 0.07, 3.6, '#fff4de', { x: 5.3, y: Y + 1.9, z: -2.75, n: 9 }).esfera(0.13, ORO, { x: 5.3, y: Y + 3.75, z: -2.75, n: 10 });", 'paloDeOrilla(m, 0.85, Y, -2.75, 3.7, 0.11);'],
+    // La guirnalda acaba antes del bote: si llegaba al palo del fondo, le cruzaba el casco.
+    ['[5.3, Y + 3.6, -2.75], 0.75, 17)', '[0.85, Y + 3.6, -2.75], 0.5, 11)'],
     ["m.cil(0.06, 0.05, 1.9, FIERRO, { x, y: Y + 0.95, z: -2.7, n: 8 }).cil(0.24, 0.06, 0.18, FIERRO, { x, y: Y + 2.36, z: -2.7, n: 6 }).cil(0.12, 0.18, 0.05, FIERRO, { x, y: Y + 1.92, z: -2.7, n: 6 }); v.cil(0.11, 0.18, 0.34, '#fff3d0', { x, y: Y + 2.11, z: -2.7, n: 6 });", 'm.cil(0.08, 0.06, 1.9, VROBLE, { x, y: Y + 0.95, z: -2.7, n: 7 }).cil(0.11, 0.11, 0.2, VSOGA, { x, y: Y + 1.5, z: -2.7, n: 8 }); fanal(m, v, x, Y + 2.11, -2.7, 0.92);'],
     ["< 0.42 ? '#e2492f' : '#fff6e4')", '< 0.42 ? VCORAL : VLONA)'], ["i % 2 ? '#fff4de' : '#1f8f8c'", 'i % 2 ? VLONA : VCORAL'],
     ["const vl = velero(); m.pon(vl, vl.attributes.color.array, { x: -2.6, y: -0.2, z: -6.1, s: 0.56, ry: 0.12 });", 'boteDelPaseo(c, 2.75, Y + 0.06, -2.72);'],

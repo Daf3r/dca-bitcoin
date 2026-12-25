@@ -17,7 +17,9 @@ const plugin = (cambios) => ({ name: 'vestido', setup(b) { b.onLoad({ filter: /v
   return { contents: t, loader: 'js' };
 }); } });
 const compila = async (cambios) => (await build({ entryPoints: [join(valle, 'fuente/montar.js')], write: false, bundle: true, format: 'esm', target: 'es2022', minify: true, legalComments: 'none', supported: { 'template-literal': false }, plugins: [plugin(cambios)] })).outputFiles[0].text;
-const js = await compila(VESTIDOS[vestido]), base = await compila({}), kb = (t) => gzipSync(t, { level: 6 }).length / 1024;
+// Sin tarjeta gráfica la cámara tarda minutos en cruzar el lago: para la foto de la orilla llega de una vez.
+const cambios = VESTIDOS[vestido], DEUNA = { ...cambios, 'montar.js': [...(cambios['montar.js'] ?? []), ['tP = Math.min(1, tP + dt / dura);', 'tP = 1;']] };
+const js = await compila(process.env.ORILLA ? DEUNA : cambios), base = await compila({}), kb = (t) => gzipSync(t, { level: 6 }).length / 1024;
 console.log(`${vestido}: la escena baja ${kb(js).toFixed(0)} KB; ${(kb(js) - kb(base)).toFixed(1)} KB más que la de hoy sola`);
 if (process.env.SOLO_PESO) process.exit();
 await mkdir(sale, { recursive: true });
@@ -30,6 +32,12 @@ try {
     await v.abrir('/?valle=3d');
     await v.p.waitForFunction(() => document.querySelector('canvas')?.isConnected && document.documentElement.innerHTML.includes('canvas'), null, { timeout: 60000 }).catch(() => console.log('sin lienzo'));
     await v.p.waitForTimeout(6000);
+    // `ORILLA=1` va a la orilla, como quien toca el letrero del prado; `ORILLA=3`, además, pasa dos lugares con la flecha.
+    if (process.env.ORILLA) {
+      await v.p.evaluate(async () => { const u = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /\/tresd\.js/.test(n)); await (await import(u)).irALaOrilla(); });
+      await v.p.waitForTimeout(an > 1000 ? 45000 : 15000);
+      for (let i = 1; i < Number(process.env.ORILLA); i++) { await v.p.keyboard.press('ArrowRight'); await v.p.waitForTimeout(an > 1000 ? 30000 : 12000); }
+    }
     // El nombre de la cuenta de prueba no hace falta en una foto.
     await v.p.evaluate(() => { const w = document.createTreeWalker(document.body, 4); for (let n = w.nextNode(); n; n = w.nextNode()) if (/Daf3r/.test(n.data)) n.data = n.data.replace(/Daf3r/g, 'Ejemplo'); });
     await v.p.screenshot({ path: join(sale, `app-${an}${hora === '12' ? '' : `-${hora}`}${process.env.EFECTOS ? `-${process.env.EFECTOS}` : ''}.png`) });
