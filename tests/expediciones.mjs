@@ -29,7 +29,7 @@ const CALCULOS = [
 /** Las que se corren a mano: diagnósticos, capturas y comparaciones. No están en el CI. */
 const A_MANO = [
   'arranque_segunda', 'cuarta_historial', 'cuarta_inicio', 'daltonismo', 'diagnostico_decima', 'diagnostico_duodecima', 'diagnostico_graficos',
-  'diagnostico_novena', 'diagnostico_pueblo', 'diagnostico_undecima', 'paridad_dinero', 'paridad_ritmo', 'portafolio', 'quinta_tabla',
+  'diagnostico_novena', 'diagnostico_pueblo', 'diagnostico_undecima', 'flujo', 'paridad_dinero', 'paridad_ritmo', 'portafolio', 'quinta_tabla',
   'resistencia_expedicion', 'segunda_auditoria', 'segunda_comparar', 'segunda_formularios', 'segunda_libro', 'segunda_noche', 'segunda_paisaje',
   'segunda_sala', 'segunda_valle', 'sexta_historia', 'sexta_traza', 'tercera_bosques', 'tercera_fondos', 'tercera_meses', 'tercera_pasos', 'tercera_precio',
   'tercera_recorrido', 'tercera_ritmo',

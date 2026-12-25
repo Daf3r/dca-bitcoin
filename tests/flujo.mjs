@@ -1,6 +1,5 @@
 // 640 · El flujo de la app: qué se ve, cuadro por cuadro, al abrir, cerrar, cambiar y guardar. Apunta lo que aparece o se corta de golpe, lo que brinca
-// y lo que empuja a lo demás. `--inventario` lo enseña todo sin juzgar; sin él, falla si vuelve algo que ya se había arreglado.
-import assert from 'node:assert/strict';
+// y lo que empuja a lo demás. Solo mide, no falla nunca (se corre a mano); `--inventario` lo enseña todo. Las que avisan son `ventanas` y `relevo`.
 import { writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
@@ -112,4 +111,3 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (process.env.SALIDA) await writeFile(process.env.SALIDA, JSON.stringify(todo));
 }
 export { graba };
-void assert;
