@@ -110,9 +110,10 @@ async function laPlaya(b, url) {
   assert.match(await p.innerText('.rv-cartel'), /^Se fueron a la playa/);
   await p.click('[data-lugar=playa]');
   assert.match(await p.innerText('.rv-cartel'), /^Un día en la playa\s+Medio pueblo llegó en el tren/);
-  // Con nueve lugares, ningún nombre se sale de su botón ni el cartel pisa los mandos, en ningún ancho.
-  for (const [width, height] of [[1920, 1080], [1024, 768], [700, 900], [640, 900], [500, 900], [320, 568], [844, 390], [667, 375]]) {
+  // Con diez lugares, ningún nombre se sale de su botón ni el cartel pisa los mandos, en ningún ancho.
+  for (const [width, height, letra = ''] of [[1920, 1080], [1024, 768, 'muy-grande'], [768, 1024, 'muy-grande'], [700, 900], [640, 900], [500, 900, 'grande'], [320, 568], [932, 430], [844, 390, 'grande'], [667, 375]]) {
     await p.setViewportSize({ width, height });
+    await p.evaluate((l) => { document.documentElement.dataset.letra = l; }, letra);
     await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     assert.deepEqual(await p.evaluate(() => {
       const caja = (e) => e.getBoundingClientRect(), choca = (a, c) => a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom;
@@ -124,8 +125,9 @@ async function laPlaya(b, url) {
         if (l.width > 2 && (l.left < r.left || l.right > r.right)) mal.push(`${e.dataset.lugar}: el nombre se sale`);
       }
       return mal;
-    }), [], `${width} × ${height}`);
+    }), [], `${width} × ${height} ${letra}`);
   }
+  await p.evaluate(() => { delete document.documentElement.dataset.letra; });
   await p.click('[data-lugar=gira]');
   await p.waitForSelector('#d-recorrido[data-lugar=gira]');
   await p.keyboard.press('Escape');

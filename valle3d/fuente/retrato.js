@@ -2,12 +2,15 @@
 // manos y movimientos. No entra en la app: `node retratos.mjs`.
 import * as T from 'three';
 import { animal } from './animales.js';
+import { arma } from './enseres.js';
 import { BODEGA } from './bodega.js';
 import { CASA } from './casa.js';
 import { CUARTOS } from './cuartos.js';
+import { EN_MANO_ANO } from './enseres-ano.js';
 import { pinoDelMes } from './bosque.js';
 import { GALERIA } from './galeria.js';
 import { PELO } from './companero.js';
+import { LARGO, PECES } from './peces.js';
 import { cabinaDeCable, locomotora, tolva, vagonDeBloque, vapor } from './graficos.js';
 import { BORDES } from './guirnaldas.js';
 import { MOSTRADOR } from './mostrador.js';
@@ -60,6 +63,17 @@ const pieza = (k) => {
   obj.userData.corta?.(corte * 25 * K);
   return { obj, anima() { if (obj.userData.luz) obj.userData.luz.intensity = 9 * U.uNoche.value; } };
 };
+/** Lo que sale de la laguna (606), a la altura de un oso: así se retrata y se le da la vuelta como a los demás. */
+const pescado = (id) => {
+  const obj = new T.Group(), o = arma(PECES[id]());
+  o.position.y = LARGO[id];
+  const g = new T.Group();
+  g.add(o);
+  g.scale.setScalar((92 * K) / LARGO[id]);
+  g.position.y = 4 * K;
+  obj.add(g);
+  return { obj, anima() { /* cuelga quieto */ } };
+};
 /** La luz del estudio: la de siempre o la de una noche de luna. */
 const luces = (noche) => {
   cielo.color.set(noche ? '#6f86cf' : '#f4f7ff');
@@ -72,7 +86,7 @@ const luces = (noche) => {
 const dame = (quien, fase, prendas = []) => {
   const k = quien + fase + prendas.join();
   if (!hechos.has(k)) {
-    const o = quien.startsWith('grafico:') ? pieza(quien.slice(8)) : quien.startsWith('bosque:') ? arbol(Number(quien.slice(7))) : quien.startsWith('animal:') ? animal(quien.split(':')[1], { alto: 100 * K, fase, pelo: quien.endsWith(':suyo') ? PELO[quien.split(':')[1]] : undefined }) : oso(quien, { alto: 100 * K, fase });
+    const o = quien.startsWith('grafico:') ? pieza(quien.slice(8)) : quien.startsWith('pesca:') ? pescado(quien.slice(6)) : quien.startsWith('bosque:') ? arbol(Number(quien.slice(7))) : quien.startsWith('animal:') ? animal(quien.split(':')[1], { alto: 100 * K, fase, pelo: quien.endsWith(':suyo') ? PELO[quien.split(':')[1]] : undefined }) : oso(quien, { alto: 100 * K, fase });
     for (const p of prendas) o.viste(...[p].flat());
     hechos.set(k, o);
   }
@@ -82,7 +96,9 @@ const dame = (quien, fase, prendas = []) => {
 const toma = (q) => (typeof q === 'string' ? TOMA[q] : q);
 const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 }) => {
   const g = new T.Group();
-  g.add((UTILERIA[que] ?? CASA[que] ?? RECUERDO[que] ?? MUELLE[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que] ?? BORDES[que])(...con));
+  // `mano:ramo`: lo que un vecino lleva en la patita en sus fiestas (605).
+  if (que.startsWith('mano:')) g.add(EN_MANO_ANO[que.slice(5)](...con)(1));
+  else g.add((UTILERIA[que] ?? CASA[que] ?? RECUERDO[que] ?? MUELLE[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que] ?? BORDES[que])(...con));
   g.position.set(x, y, z);
   g.rotation.set(rx, ry, rz);
   g.scale.setScalar(s);
@@ -125,6 +141,7 @@ window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.
     o.talla ??= o.obj.scale.x;
     o.obj.scale.setScalar(o.talla * (q.s ?? 1));
     o.obj.rotation.y = q.ry ?? 0;
+    o.obj.rotation.z = q.rz ?? 0; // acostado: los peces del cuaderno (606)
     const manos = q.manos?.map(toma), puestas = [];
     if (q.guarda) o.guarda(true);
     for (const [l, c] of q.da ?? []) puestas.push(o.da(l, cosa(c), manos[l]));

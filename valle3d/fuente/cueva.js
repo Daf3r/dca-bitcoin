@@ -7,7 +7,7 @@ import { paseo } from './camina.js';
 import { UA } from './agua.js';
 import { roca } from './camino.js';
 import { TOMA } from './gestos.js';
-import { U, mate, NIEBLA, RUIDO } from './materiales.js';
+import { U, mate, RUIDO } from './materiales.js';
 import { oso } from './osos.js';
 import { rellanos } from './terreno.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla, tabla, tope } from './util.js';

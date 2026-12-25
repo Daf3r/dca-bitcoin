@@ -9,6 +9,8 @@ import { aLaCasa, alCofre, etapasPasadas, mudar } from './paisaje-3d.js';
 import { cartelDeArriba } from './arriba-3d.js';
 import { cartelDeLaCueva } from './cueva-3d.js';
 import { cartelDePlaya } from './playa-3d.js';
+import { pescaDelRecorrido } from './pesca-juego.js';
+import { rockolaDelRecorrido } from './rockola-hoja.js';
 import { sonidoValle } from './sonidos-valle.js';
 import { abrirVentanita, hayVentanita } from './ventanita.js';
 
@@ -35,7 +37,7 @@ function cartelDelLetrero({ m, fecha }) {
 }
 /** Cada lugar: su botón, su cartel y lo que dice. @type {[string, string, () => [string, string]][]} */
 const LUGARES = [
-  ['plaza', 'Plaza', () => cartelConCine(valle)],
+  ['plaza', 'Plaza', () => (rocola.suena ? rocola.cartel() : cartelConCine(valle))],
   ['escuela', 'Escuela', cartelDeEscuela],
   ['tu', '', () => {
     const q = pasadas()[aviso];
@@ -79,9 +81,13 @@ function cofreDeLaPlaza() {
 function cuenta() {
   const lugar = [...LUGARES, ARRIBA].find(([k]) => k === ventana.dataset.lugar);
   if (!valle || !lugar) return;
-  const [titulo, linea] = lugar[2](), cartas = lugar[0] === 'plaza' ? cofreDeLaPlaza() : '', ellos = lugar[0] === 'plaza' ? quienEsQuien(S.ositos) : '';
-  if (dicho === lugar[0] + titulo + linea + cartas + ellos) return; // el mismo texto puede salir en la plaza y en la escuela
-  dicho = lugar[0] + titulo + linea + cartas + ellos;
+  // (606) Mientras se pesca, el cartel es suyo y no se rehace.
+  if (pesca.activa) { if (dicho !== 'pesca') { dicho = 'pesca'; cartel.replaceChildren(pesca.hoja); } return; }
+  const plaza = lugar[0] === 'plaza', [titulo, linea] = lugar[2](), pescar = lugar[0] === 'laguna' ? pesca.boton() : null;
+  const cartas = plaza ? cofreDeLaPlaza() : '', ellos = plaza && !rocola.suena ? quienEsQuien(S.ositos) : '', clave = lugar[0] + titulo + linea + cartas + ellos + rocola.clave + Boolean(pescar);
+  if (dicho === clave) return; // el mismo texto puede salir en la plaza y en la escuela
+  dicho = clave;
+  if (rocola.abierta) { cartel.replaceChildren(rocola.hoja()); return; }
   const texto = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
   h.textContent = titulo;
   p.textContent = linea;
@@ -95,8 +101,10 @@ function cuenta() {
     }, puertas = document.createElement('div');
     puertas.className = 'rv-puertas';
     if (valle.momento === 'cuentos') puertas.append(abre('Leer el cuento', () => { import('./cuentos-del-valle.js').then((m) => m.abrirCuento()).catch(() => {}); }));
-    puertas.append(abre('Entrar a las casas', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); }));
-    if (cartas) {
+    puertas.append(...rocola.botones());
+    // Mientras suena una canción, el pie es de la rockola.
+    if (!rocola.suena) puertas.append(abre('Entrar a las casas', () => { calla(); import('./puertas.js').then((m) => m.abrirPueblo()); }));
+    if (cartas && !rocola.suena) {
       const q = Object.assign(document.createElement('button'), { type: 'button', className: 'enlace', textContent: cartas });
       q.addEventListener('click', () => { calla(); alCofre(); });
       puertas.append(q);
@@ -115,6 +123,7 @@ function cuenta() {
     b.addEventListener('click', () => ir(a ? 'cumbre' : 'arriba'));
     texto.append(b);
   }
+  if (pescar) { const pie = document.createElement('div'); pie.className = 'rv-pie'; pie.append(pescar); texto.append(pie); }
   // De letrero en letrero, sendero abajo; pasado el último, se vuelve a donde va «Tú».
   const n = lugar[0] === 'tu' ? pasadas().length : 0, tenia = /** @type {HTMLElement | null} */ (document.activeElement)?.dataset.paso;
   if (n) {
@@ -135,6 +144,8 @@ function cuenta() {
 }
 function ir(k, letrero = -1) {
   if (!valle) return;
+  rocola.cierra();
+  pesca.para(true);
   aviso = letrero;
   if (aviso >= 0) valle.veLetrero(aviso, 1.3);
   else if (k === 'gira') { if (!valle.libre) valle.suelta(); } else valle.ve(k, 1.7);
@@ -179,20 +190,27 @@ mini.addEventListener('click', async () => {
 });
 // (465) El mismo altavoz del Modo ambiental: apagado hasta que se toca, y otra vez al salir o al dejar la página.
 const altavoz = /** @type {HTMLButtonElement} */ (ventana.querySelector('.rv-sonido')), sonido = sonidoValle(() => (valle ? { lugar: ventana.dataset.lugar, momento: valle.momento, ...valle.suena } : {}));
+// (601) La rockola: suena por el mismo altavoz, y calla con él.
+const rocola = rockolaDelRecorrido({ valle: () => valle, sonido, altavoz: (si) => altavoz.setAttribute('aria-pressed', String(si)), pinta: () => { dicho = ''; cuenta(); } });
+const pesca = pescaDelRecorrido({ ventana, valle: () => valle, sonido, pinta: () => { dicho = ''; cuenta(); } }); // (606)
+document.addEventListener('libro:rockola', () => { if (ventana.open) rocola.abre(); });
 function calla() {
+  rocola.para();
   sonido.parar();
   altavoz.setAttribute('aria-pressed', 'false');
 }
 altavoz.addEventListener('click', async () => {
-  if (sonido.activo()) { calla(); return; }
+  if (sonido.activo()) { calla(); cuenta(); return; }
   altavoz.setAttribute('aria-pressed', 'true');
   try { await sonido.empezar(); } catch { altavoz.hidden = true; }
   if (!sonido.activo() || document.hidden || !ventana.open) calla();
 });
+document.addEventListener('libro:gato', () => sonido.sonido('gato'));
 document.addEventListener('visibilitychange', () => { if (document.hidden) calla(); });
 ventana.querySelector('.rv-cerrar').addEventListener('click', () => ventana.close());
 ventana.addEventListener('close', () => {
   clearInterval(reloj);
+  pesca.para(true);
   calla();
   document.documentElement.removeAttribute('data-recorre');
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -211,7 +229,7 @@ export function recorrer(lugar = 'plaza') {
   setTimeout(() => {
     dicho = '';
     ventana.showModal();
-    valle = mudar({ marco: ventana, pie: () => barra.offsetHeight + 26, alApagar: () => ventana.close() });
+    valle = mudar({ marco: ventana, pie: () => (pesca.activa ? pesca.alto : barra.offsetHeight) + 26, alApagar: () => ventana.close() });
     if (!valle) { ventana.close(); return; }
     ir(lugar);
     botones.find((b) => b.getAttribute('aria-pressed') === 'true')?.focus({ preventScroll: true });

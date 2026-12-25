@@ -786,6 +786,11 @@ $('const-postal').addEventListener('click',e=>{
   verFondos(e.currentTarget,({amanecer:2,atardecer:2,noche:4})[cielo] ?? 1);
 });
 $('dh-fondos').addEventListener('click',e=>verFondos(e.currentTarget,2));
+$('dh-stickers').addEventListener('click', async (e) => {
+  const boton = /** @type {HTMLElement} */ (e.currentTarget), url = new URL('./stickers.js', import.meta.url), texto = boton.querySelector('span');
+  url.search = new URL(import.meta.url).search;
+  try { (await import(url.href)).abrir(boton); texto.textContent = 'Stickers'; } catch { texto.textContent = 'Reintentar'; }
+});
 $('dr-fondos').addEventListener('click',e=>{
   const luz=luces.querySelector('[aria-pressed="true"]')?.value;
   verFondos(e.currentTarget,({'6':0,'12':1,'17.6':2,'22':4})[luz] ?? 2,diaRecuerdo.value);

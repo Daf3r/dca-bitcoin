@@ -17,6 +17,8 @@ export const ESCUELA = [14.8, 75.4, 0.02], PISO_E = 6.78, FRENTE = 2.95, MARCO =
 export const PARED = [23.4, 70, -0.08], BASE = 6.62;
 /** Lo que ocupan la escuela, su patio y la pared: ahí no crece nada alto. `alto` también cuida que nada las tape desde la portada. */
 export const enEscuela = (x, z, r = 0, alto = false) => x > 9.8 - r && x < 28.6 + r && z > 67.4 - r && z < (alto ? 95 : 82.6) + r;
+/** Lo que un animal no puede atravesar, con `r` de cuerpo: la casa con su escalón, la pared del mural con sus botes y las dos cercas de lápices (610). */
+export const enPared = (x, z, r = 0) => [[11, 18.6, 73, 79.6], [19.8, 27, 69.6, 71], [9.6, 12.9, 82, 82.3], [16.7, 19, 82, 82.3]].some(([a, b, c, d]) => x > a - r && x < b + r && z > c - r && z < d + r);
 /** Las losas de la entrada: entre ellas no sale pasto. */
 export const enLosas = (x, z) => Math.abs(x - 14.95) < 1.15 && z > 79.6 && z < 86.2;
 /** De un punto de la escuela (local) al valle. */
