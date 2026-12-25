@@ -1234,14 +1234,15 @@ export async function montar(lienzo, op) {
   };
 
   // ── El bucle ──
-  let tAntes = 1, antes = 0, pedido = false, viva = !document.hidden, ventana = 0, n60 = 0, fps = 0, estreno = 5, otroNivel = false;
+  let tAntes = 1, antes = 0, pedido = 0, pedidos = 0, viva = !document.hidden, ventana = 0, n60 = 0, fps = 0, estreno = 5, otroNivel = false;
   /** (478) La ventanita que tiene el lienzo: sus cuadros y su reloj son los de ella. @type {any} */
   let ventanita = null;
   const pide = () => {
     if (!pedido && !FOTO && viva && !graba) {
-      pedido = true;
+      const mio = pedido = ++pedidos;
       // Si se pausa con un cuadro ya pedido, ese tampoco se pinta: al volver se pide otro.
-      (ventanita ?? window).requestAnimationFrame((t) => { if (viva && !graba) pinta(t); else pedido = false; });
+      // (649) Uno a la vez: el primer cuadro se pinta a mano con otro ya pedido, y quedaban dos bucles. Todo se pintaba doble, y el segundo, con el reloj parado.
+      (ventanita ?? window).requestAnimationFrame((t) => { if (mio !== pedido) return; pedido = 0; if (viva && !graba) pinta(t); });
     }
   };
   /** Una huella por paso (2.1 metros), a un lado y al otro, por donde acaba de pasar «Tú». */
@@ -1370,7 +1371,6 @@ export async function montar(lienzo, op) {
     juntas?.mueve(cam.position);
   }
   function pinta(ahora) {
-    pedido = false;
     if (ahora < antes) antes = 0; // el reloj de los cuadros puede volver atrás (al pasar a la ventanita, que cuenta desde que se abrió): el valle no
     if ((LIGERO || ventanita) && antes && ahora - antes < 30) { pide(); return; }
     // Cambiar de tamaño borra el lienzo: se hace justo antes de pintar, y no se nota.
@@ -1763,7 +1763,7 @@ export async function montar(lienzo, op) {
     get cueva() { return { dentro: gru.dentro, cristales: gru.cuantos }; },
     pausa(si) { pausado = si; alVer(); },
     /** Con el lienzo en otra ventana se pinta a su ritmo, aunque la página esté tapada. `null` al volver. */
-    enVentanita(w) { ventanita = w; pedido = false; alVer(); },
+    enVentanita(w) { ventanita = w; pedido = 0; alVer(); },
     /** Si va con el dibujo ligero del teléfono. */
     ligero: LIGERO,
     /** Con `false`, el valle dibuja todo cada vez, como antes del 490: para comparar. */

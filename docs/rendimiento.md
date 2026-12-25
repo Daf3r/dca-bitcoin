@@ -125,3 +125,7 @@ Para comparar en el mismo equipo y con los mismos efectos, abrir `/medir?sin=` y
 ## El valle en 3D en el teléfono (campamento 473, 23 dic 2026)
 - **Nada que haga falta para abrir corre dentro de `requestIdleCallback`**: con el 3D puede no haber ratos libres, y un `scheduler.yield()` desde ahí hereda prioridad de fondo. Si el rato libre decide cuándo empezar, el trabajo va en un `setTimeout`. [522]
 Detalle y cifras: [campamentos/473-el-valle-ligero-del-telefono.md](campamentos/473-el-valle-ligero-del-telefono.md). En un teléfono el valle dibuja lo mismo con menos: 2.76 → 2.00 millones de triángulos por cuadro y ocho veces menos puntos de sombra, a treinta cuadros parejos. En el PC no cambia.
+
+## Un solo bucle en el valle en 3D (campamento 649, 25 dic 2026)
+- **Cada cuadro se pinta una vez.** Un cuadro se pide siempre con `montar.js: pide`, que solo deja uno pendiente; pintar a mano con otro ya pedido dejaba dos bucles, y la computadora y la tele trabajaban el doble. Lo vigila `tests/tele_3d.mjs`.
+- Para medir nuestro código sin tarjeta gráfica se anulan los `draw…` de WebGL2: aquí dibujar por software cuesta unos dos segundos por cuadro y tapa todo lo demás.

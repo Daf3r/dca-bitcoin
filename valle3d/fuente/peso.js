@@ -27,11 +27,13 @@ export function peso(b, base) {
 
   /** Mira cuánto se movió desde el cuadro anterior. Devuelve el paso que toca: `w`, la vuelta, sin saltos; y `anda`, cuánto, sin escalones. */
   function mide(dt, anda, zanco) {
+    if (dt === 0 && vivo) return { w: (zanco - fase) * PI * 2, anda: K }; // el mismo instante otra vez (el modo foto): se queda como iba
     const o = raiz.parent, p = o.position, e = o.scale.x || 1, g = o.rotation.y, dx = (p.x - x0) / e, dy = (p.y - y0) / e, dz = (p.z - z0) / e, dg = corto(g - g0), da = zanco - zanca0;
     vivo = dt > 0 && dt < 0.2 && hypot(dx, dz) < 45 && abs(dy) < 45;
     x0 = p.x; y0 = p.y; z0 = p.z; g0 = g; zanca0 = zanco;
     if (!vivo) {
       for (const m of Object.values(M)) m.x = m.v = 0;
+      raiz.rotation.y = 0; // a otra hora de un salto, de frente: si no, se quedaba girado como iba
       vx = vy = vz = vg = ax = ay = az = 0; fase = ritmo = 0; K = anda; Zx = 0; Zz = VUELTA; Wx = VUELTA * sin(g); Wz = VUELTA * cos(g); sabe = false;
       return { w: zanco * PI * 2, anda };
     }
@@ -110,6 +112,7 @@ export function peso(b, base) {
     fa.rotation.set(cae, tope(M.faldaG.x, -0.3, 0.3), tope(M.faldaL.x, -0.14, 0.14) - 0.5 * cuerpo.z);
   }
   function despues(dt, cabeza, cuerpo, alto) {
+    if (dt === 0 && vivo) return;
     if (!vivo) { cuelgaTela(cuerpo); ca.r = [cabeza.x, cabeza.y, cabeza.z, alto]; ca.v = [0, 0, 0, 0]; return; }
     const r = [cabeza.x + cuerpo.x, cabeza.y + cuerpo.y, cabeza.z + cuerpo.z, alto], k = 1 - Math.exp(-dt / 0.035), a = r.map((v, i) => { const u = (v - ca.r[i]) / dt, c = (u - ca.v[i]) / 0.035; ca.v[i] += (u - ca.v[i]) * k; return c; });
     ca.r = r;

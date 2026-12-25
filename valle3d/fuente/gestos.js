@@ -123,7 +123,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
   };
   /**
    * Un gesto que cambia de golpe no se ve cortado: lo que falte para llegar se reparte en un momento. Lo que ya se mueve parejo pasa igual, sin
-   * retraso. Con el reloj parado o de un salto (una foto), manda el gesto tal cual. `trote`: cuánto avanzó el paso en este cuadro, en radianes. Corriendo, el
+   * retraso. De un salto a otra hora (una foto), manda el gesto tal cual; el mismo instante otra vez (`dt` 0, el modo foto) se queda como iba. `trote`: cuánto avanzó el paso en este cuadro, en radianes. Corriendo, el
    * brazo va y viene deprisa (`a.vaiven`): sin apartarlo, a 30 cuadros por segundo cada paso parecía un tirón y la patita se iba subiendo sola. (521)
    */
   function enlaza(a, t, dt, trote) {
@@ -140,7 +140,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
         s.ini = t;
         s.dura = min(0.55, 0.24 + max(s.dm.length() / 210, s.dq.angleTo(UNO) * 0.09)); // una muñeca que da media vuelta necesita su tiempo
       }
-    } else { s.ini = -99; s.v.set(0, 0, 0); s.v0.set(0, 0, 0); }
+    } else if (dt) { s.ini = -99; s.v.set(0, 0, 0); s.v0.set(0, 0, 0); }
     s.va.copy(a.meta).sub(a.vaiven);
     s.p0.copy(a.vaiven);
     s.giro.copy(a.pone);
@@ -157,7 +157,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       s.vm.copy(a.meta).sub(s.meta).divideScalar(dt);
       s.vp.copy(a.polo).sub(s.polo).divideScalar(dt);
       s.vq.copy(a.pone).multiply(s.pone.invert());
-    } else { s.vm.set(0, 0, 0); s.vp.set(0, 0, 0); s.vq.identity(); }
+    } else if (dt) { s.vm.set(0, 0, 0); s.vp.set(0, 0, 0); s.vq.identity(); }
     s.meta.copy(a.meta);
     s.polo.copy(a.polo);
     s.pone.copy(a.pone);
@@ -166,11 +166,11 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
   const cuello = { va: [0, 0, 0], v: [0, 0, 0], sale: [0, 0, 0], vs: [0, 0, 0], d: [0, 0, 0], ini: -99 };
   function enlazaCuello(r, t, dt) {
     const s = cuello, va = [r.x, r.y, r.z], sigue = dt > 0 && dt < 0.2;
-    if (sigue && va.some((x, i) => abs(x - s.va[i] - s.v[i] * dt) > 0.07 + 8 * dt * dt)) { s.d = s.sale.map((x, i) => x + s.vs[i] * dt - va[i]); s.ini = t; s.v = [0, 0, 0]; } else s.v = sigue ? va.map((x, i) => (x - s.va[i]) / dt) : [0, 0, 0];
-    if (!sigue) s.ini = -99;
+    if (sigue && va.some((x, i) => abs(x - s.va[i] - s.v[i] * dt) > 0.07 + 8 * dt * dt)) { s.d = s.sale.map((x, i) => x + s.vs[i] * dt - va[i]); s.ini = t; s.v = [0, 0, 0]; } else if (dt) s.v = sigue ? va.map((x, i) => (x - s.va[i]) / dt) : [0, 0, 0];
+    if (!sigue && dt) s.ini = -99;
     s.va = va;
     const k = 1 - suave((t - s.ini) / 0.42), sale = va.map((x, i) => x + s.d[i] * k);
-    s.vs = sigue ? sale.map((x, i) => (x - s.sale[i]) / dt) : [0, 0, 0];
+    if (dt) s.vs = sigue ? sale.map((x, i) => (x - s.sale[i]) / dt) : [0, 0, 0];
     s.sale = sale;
     r.set(...sale);
   }
@@ -306,7 +306,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
   }[quien] ?? (() => [0, 0, 0]);
   const ORO = new T.Quaternion();
   const pesa = peso(b, base);
-  let afina = 0, tAntes = -99, salto0 = 0, zanco0 = 0, trote0 = 0;
+  let afina = 0, tAntes = -99, salto0 = 0, zanco0 = 0, trote0 = 0, trote = 0;
 
   /**
    * `anda` (0 a 1) y `zanco` (vueltas de paso) para caminar; `saluda` y `brinca` de 0 a 1; `brazo`: cuál saluda (-1, 1 o 0 para los
@@ -319,11 +319,17 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     const dt = t - tAntes;
     tAntes = t;
     // Un brinco que se empieza se acaba, y a medias no se empieza.
-    if (dt > 0 && dt < 0.2) brinca = brinca < 0.02 && salto0 > 0.03 && salto0 < 0.97 ? min(1, salto0 + dt / 0.55) : brinca > 0.12 + 2 * dt && salto0 <= 0.01 ? 0 : brinca;
+    // (649) El mismo instante otra vez (el modo foto) se queda como iba; a otra hora de un salto, sin nada de lo de antes.
+    const sigue = dt > 0 && dt < 0.2;
+    if (dt === 0) brinca = salto0;
+    else if (sigue) brinca = brinca < 0.02 && salto0 > 0.03 && salto0 < 0.97 ? min(1, salto0 + dt / 0.55) : brinca > 0.12 + 2 * dt && salto0 <= 0.01 ? 0 : brinca;
     salto0 = brinca;
-    const va = Math.sqrt(anda) * min(1.6, abs(zanco - zanco0) * PI * 2), trote = min(max(va, trote0), trote0 * 1.2 + 0.03);
+    if (sigue) {
+      const va = Math.sqrt(anda) * min(1.6, abs(zanco - zanco0) * PI * 2);
+      trote = min(max(va, trote0), trote0 * 1.2 + 0.03);
+      trote0 = va;
+    } else if (dt) trote = trote0 = 0;
     zanco0 = zanco;
-    trote0 = va;
     // (641) Lo que de verdad avanza dice cómo pisa y cuánto pesa (peso.js).
     const pisada = pesa.mide(dt, anda, zanco), { w } = pisada;
     anda = pisada.anda;
