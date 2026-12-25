@@ -120,10 +120,12 @@ try {
   for (const [width, height] of [[1920, 1080], [390, 844]]) {
     const { p, cerrar } = await abre({ width, height, diaReal: true });
     let sats = 1200;
-    for (const cual of ['resumen', 'graficos', 'historia', 'movimientos']) {
+    // Con «otra», mientras sale el recibo se abre otra vez la hoja: no se va a la orilla, y la compra que sigue sí camina.
+    for (const cual of ['resumen', 'graficos', 'otra', 'historia', 'movimientos']) {
       if (cual === 'resumen') await ve(p, 'graficos'); // ya se está en ella, arriba: se llega desde otra
-      await ve(p, cual);
-      await p.waitForFunction((c) => document.documentElement.dataset.franja === c, cual);
+      const va = cual === 'otra' ? 'movimientos' : cual;
+      await ve(p, va);
+      await p.waitForFunction((c) => document.documentElement.dataset.franja === c, va);
       sats += 100;
       await p.click('#anotar');
       await p.fill('#h-sats', String(sats));
@@ -134,10 +136,23 @@ try {
       await p.click('#guardar');
       const confirmar = p.locator('#hoja.abierta #guardar:enabled', { hasText: /^Sí, guardar así$/ });
       if (await confirmar.isVisible()) await confirmar.click();
+      if (cual === 'otra') {
+        await p.waitForFunction(() => document.querySelector('#hoja').hidden);
+        await p.click('#anotar');
+        await p.waitForTimeout(3500);
+        assert.equal(await p.locator('#d-orilla').evaluate((d) => d.open), false, 'la orilla no se abre encima de la hoja');
+        await p.keyboard.press('Escape');
+        await p.waitForFunction(() => document.querySelector('#hoja').hidden);
+        continue;
+      }
       await p.locator('#d-orilla[open]').waitFor({ timeout: 20000 });
       assert.ok(await p.locator('#d-orilla').evaluate((d) => d.hasAttribute('data-anda')), `${cual} a ${width}: al guardar, «Tú» no camina por la orilla`);
       await p.keyboard.press('Escape');
       await p.waitForFunction(() => !document.querySelector('#d-orilla').open && !document.documentElement.hasAttribute('data-en-orilla'));
+      // De vuelta, la portada: arriba del todo, sin franja y con sus botones.
+      await p.waitForFunction(() => document.querySelector('.v3-rotulos') && !document.querySelector('.v3-rotulos').hidden);
+      const m = await mira(p);
+      assert.deepEqual([m.y, m.franja, m.pestana], [0, '', 'resumen'], `${cual} a ${width}: al saltarse el paseo se vuelve a la portada`);
     }
     await cerrar();
   }

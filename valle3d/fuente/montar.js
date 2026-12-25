@@ -1054,7 +1054,7 @@ export async function montar(lienzo, op) {
     }
     if (caminata && cual === 'orilla' && tP === 1) sigueCaminata(real);
     // En la orilla, lo que falte se arma ya; si se está saliendo hacia ella, la cámara espera a que esté. Con una compra recién guardada, mientras sale el recibo.
-    else if (caminata && cual === 'portada') ori.prepara(LIGERO ? 9 : 14);
+    else if (caminata && (cual === 'portada' || esFranja(cual))) ori.prepara(LIGERO ? 9 : 14);
     if (cual === 'orilla' && !FOTO && !ori.prepara(tP === 0 ? 24 : 6) && tP === 0) return;
     if (maq.dentro) { maq.encuadra(real); return; }
     if (libre) {
