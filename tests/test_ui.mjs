@@ -5490,7 +5490,7 @@ try {
     try {
       const a = await ent(sHis, ADMIN);
       await a.p.click('#pestanas [data-pestana="historia"]'); await a.p.waitForTimeout(800);
-      const hoy = await a.p.evaluate(() => ({ visible: !document.getElementById('dh-hoy').hidden, nombre: document.getElementById('dh-hoy-t').textContent, vh: document.getElementById('dh-hoy').dataset.vh, svg: document.querySelectorAll('#dh-hoy-lienzo svg').length, desc: document.getElementById('dh-hoy-desc').textContent, y: document.getElementById('dh-hoy').getBoundingClientRect().top, ySel: document.getElementById('dh-vistas').getBoundingClientRect().top }));
+      const hoy = await a.p.evaluate(() => ({ visible: !document.getElementById('dh-hoy').hidden, nombre: document.getElementById('dh-hoy-t').textContent, vh: document.getElementById('dh-hoy').dataset.vh, svg: document.querySelectorAll('#dh-hoy-lienzo > svg').length, desc: document.getElementById('dh-hoy-desc').textContent, y: document.getElementById('dh-hoy').getBoundingClientRect().top, ySel: document.getElementById('dh-vistas').getBoundingClientRect().top }));
       const compras = await datos(a.p, '/api/compras');
       const esperado = L.objetoDeHoy(compras.map((c) => ({ ...c, sats: Number(c.sats) })), hoySV());
       ok(hoy.visible && hoy.svg === 1 && hoy.vh === esperado.vh && hoy.nombre === esperado.nombre && hoy.desc.length > 30 && hoy.y < hoy.ySel, `20·historia: arriba, el dibujo de hoy (${hoy.nombre}), el mismo que dice la cuenta del día`);
