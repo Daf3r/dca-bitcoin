@@ -1779,11 +1779,12 @@ async function dibujarRecuerdos(){
     if(lista.length) {
       libroVivo=presentar(portadaLinea,$('dh-indice'),lista,abrirLibro,mostrarEnLinea,leerAnio);
       libroVivo.irAnio(album[pagina].anio);
-    } else portadaLinea.hidden=true;
+    } else { portadaLinea.hidden=true; $('dh-indice').replaceChildren(); }
   } catch (error) {
     // La línea completa sigue disponible aunque falle la descarga del dibujo.
     if(trabajo!==pendienteLinea)return;
     portadaLinea.hidden=true;
+    $('dh-indice').replaceChildren();
     console.warn('Recuerdos sin ilustrar.',error.name);
   }
   pendienteLinea=null;
@@ -1815,7 +1816,9 @@ function colocarRecuerdos(eventos) {
   // La plantilla inicial nunca contiene datos. Al cambiar de libro se
   // retiran tanto el dibujo anterior como sus eventos y controles.
   libroVivo=null;
-  $('dh-indice').replaceChildren();
+  // (647) El índice llega con el dibujo: mientras tanto tiene guardados sus renglones, y lo de abajo no se corre.
+  const anio=String(album[pagina]?.anio), suyos=eventos.filter(e=>e.clase!=='hoy'&&e.fecha?.startsWith(anio)).length;
+  $('dh-indice').replaceChildren(...Array.from({length:Math.min(6,suyos)},()=>{ const i=document.createElement('i'); i.className='rv-hueco'; return i; }));
   portadaLinea.replaceChildren(plantillaRecuerdos.content.cloneNode(true));
   portadaLinea.hidden=!eventos.length;
   pendienteLinea=eventos.length?{eventos}:null;

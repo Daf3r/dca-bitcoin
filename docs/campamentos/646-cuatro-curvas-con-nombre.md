@@ -18,4 +18,4 @@ Los tiempos siguen siendo tres: `--m-corto` (160 ms), `--m-medio` (260) y `--m-l
 - **La escena.** Lo que va con `--t-gesto`, `--t-accion` o `--t-ambiente` lleva su tempo propio [39b] y no se toca: la fogata que prende, la bandera que se iza, el brinco de los osos.
 - **Los trenes, los portones y la moneda que se hunde en el lago.** Aceleran y frenan como lo que son.
 - **Dos adornos muy largos** (9 y 26 segundos): el acercamiento de la entrada y el de una lámina.
-- **El farol del dock y el osito que camina hasta él.** Van con el paso entre pestañas, que se afina cuando entre el lote 11.
+- El farol del dock y el osito que camina hasta él ya usan `--m-cambia` [[647](647-de-una-pestana-a-otra.md)].

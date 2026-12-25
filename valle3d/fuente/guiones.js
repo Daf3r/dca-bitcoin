@@ -274,7 +274,7 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
       lleva: () => ['osezna', 'osezno'].map((q) => lleva(q, 'elote', 1, M.elote, V.vaso)),
     }),
     patria: () => ({
-      estan: { osezna: [-34.9, 104.8, 0.2, ondea(0)], osezno: [-31.2, 104.9, -0.2, ondea(1.5)], maestra: [-28.4, 102.6, -0.3, ondea(3)], abuela: [-39.4, 101.4, 0.3, ondea(4)], panadera: [-36.6, 101.2, 0.15, aplaude(2)], cartero: [-33.0, 101.6, 0, aplaude(1)] },
+      estan: { osezna: [-34.9, 104.8, 0.2, ondea(0)], osezno: [-31.2, 104.9, -0.2, ondea(1.5)], maestra: [-29.4, 102.2, -0.3, ondea(3)], abuela: [-39.4, 101.4, 0.3, ondea(4)], panadera: [-36.6, 101.2, 0.15, aplaude(2)], cartero: [-33.0, 101.6, 0, aplaude(1)] },
       saca: () => [adorna('patria')],
       lleva: () => ['osezna', 'osezno', 'maestra', 'abuela'].map((q) => lleva(q, 'banderita', 1, M.banderita(), V.vara)),
     }),
@@ -433,7 +433,7 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
     arbol: () => ({
       estan: {
         osezna: [-36.2, 105.2, 1.05, (t) => ({ manos: [null, [V.vaso, V.caja, 0.5 + 0.3 * sin(t * 1.2)]], baja: 0.2, mece: 0.3 * sin(t * 1.2) })], cartero: [-31.4, 103.6, -0.75, (t) => { const k = 0.5 + 0.5 * sin(t * 1.5); return { manos: [[V.escobaB, V.junta, 0.3 * k], [V.escobaA, V.vaso, 0.4 * k]], baja: 0.35 - 0.2 * k, mece: 0.4 * sin(t * 1.5) }; }],
-        osezno: [-31.4, 107.2, -0.6, salta(0.3)], maestra: [-37.4, 101.8, 0.5, aplaude(0)], abuela: [-40.2, 103.4, 0.8, aplaude(1)], panadera: [-28.45, 101.7, -0.45, aplaude(2)],
+        osezno: [-31.4, 107.2, -0.6, salta(0.3)], maestra: [-38.2, 101.4, 0.5, aplaude(0)], abuela: [-40.9, 103.4, 0.8, aplaude(1)], panadera: [-35.7, 100.6, 0.15, aplaude(2)],
       },
       saca: () => [pieza('arbolito', arbolito, -34.0, PISO, 104.8)],
       lleva: () => [lleva('osezna', 'regadera', 1, M.regadera, V.vaso), lleva('cartero', 'pala', 1, M.pala, V.escobaA)],
@@ -481,7 +481,7 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
     // 9 de octubre, el correo: hoy hay carta para todos.
     cartas: () => ({
       estan: {
-        cartero: [-33.8, 105.4, 0, (t) => ({ saluda: entre(ciclo(t, 8)[0], 1, 1.6, 4, 4.6), brazo: -1, mece: 0.4 * sin(t * 1.4) }), { suyo: true }], osezna: [-37.4, 105.4, 0.6, ofrece(0)], osezno: [-31.0, 105.4, -0.6, ofrece(2.2)], maestra: [-29.4, 102.6, -0.4, ofrece(4)], abuela: [-38.9, 102.4, 0.4, ofrece(5.4)], panadera: [-31.8, 100.6, -0.1, ofrece(1.2)],
+        cartero: [-33.8, 105.4, 0, (t) => ({ saluda: entre(ciclo(t, 8)[0], 1, 1.6, 4, 4.6), brazo: -1, mece: 0.4 * sin(t * 1.4) }), { suyo: true }], osezna: [-37.4, 105.4, 0.6, ofrece(0)], osezno: [-31.0, 105.4, -0.6, ofrece(2.2)], maestra: [-29.4, 102.6, -0.4, ofrece(4)], abuela: [-39.4, 102.2, 0.4, ofrece(5.4)], panadera: [-31.8, 100.6, -0.1, ofrece(1.2)],
       },
       lleva: () => [['osezna', ROSA], ['osezno', AZUL], ['maestra', ROJO], ['abuela', MORADO], ['panadera', '#4fae62']].map(([q, c]) => lleva(q, 'tarjeta', 1, M.tarjeta(c), V.caja)),
     }),

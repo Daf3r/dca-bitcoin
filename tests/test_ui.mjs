@@ -9036,12 +9036,14 @@ try {
       // ronda de la abuela (la misma duración que el actor), las estrellitas y el que camina al cambiar de turno (0.4 s por paso).
       ['svg.v-actor-cruza', 'vo-cruza', '40s'], ['svg.v-actor-palmea', 'vo-palmea', '1s'], ['svg.v-capa-campana', 'vo-campana', '2s'], ['svg.v-actor-hamaca', 'vo-hamaca', '3s'], ['svg.v-actor-mece', 'vo-mece', '4s'], // (42) la piñata del Día del Niño
       ['svg.v-ronda', 'vo-ronda-barre', '7.2s'], ['svg.v-ronda', 'vo-ronda-pelota', '9s'], ['svg.v-amb-estrellitas', 'vo-titila', '12s'], ['svg.v-capa-camina', 'vo-camina', '3.2s'],
+      // (646) Las llegadas largas de adorno: no llevan un tempo, solo su curva (`--t-sale`).
+      ['.an-bosque i:not(.an-vacio)::before', 'an-crece', '1.4s'], ['.tv-sismo.arranca .sm-tira', 'sm-arranca', '1.2s'], ['.cotizacion[data-estado', 'cot-acunar', '0.8s'],
+      ['#cam-cabin', 'cam-llegada', '0.95s'], ['.med-moneda', 'med-subir', '1.5s'], ['.sa-sala', 'sa-entra', '0.7s'],
     ];
     // Lo que no se alarga: la interfaz, que responde a tu dedo, y el paso de «Tú» al anotar (decisión del dueño: la subida sigue en 1.4 s).
     const INTERFAZ = [
       // (Campamento 449) El guía del Equipo y los tres vigías: tiras de retratos, que saludan al abrir o al tocarlos.
       ['.eq-guia[data-listo] > b', 'eq-parpadea, eq-saluda', '5.4s, 2.1s'], ['.vg-oso > b', 'vg-parpadea', '5.7s'], ['.vg-chiquitin > b', 'vg-saluda', '1.9s'],
-      ['.tv-sismo.arranca .sm-tira', 'sm-arranca', '1.2s'],
       ['.mes-cab details[open] .mes-sierra i','mes-asoma','1.9s'],
       ['.m-tarjeta:not([hidden])', 'dlg-entra', '0.22s'], ['.lista li.entra', 'fila-entra', '0.35s'], ['.lista li.sale', 'fila-sale', '0.3s'], ['.lista li.resalte', 'fila-resalte', '2.4s'],
       ['.g-entra', 'g-entra', '0.34s'], ['.g-sale', 'g-sale', '0.26s'], ['::view-transition-group(grafico)', '', '0.28s'], ['.cuerpo.entra >', 'tarjeta-entra', '0.5s'], ['.semanas.entra i', 'sem-entra', '0.45s'],
@@ -12160,6 +12162,7 @@ try {
       await p.selectOption('#ru-destino', '750000');
       await p.click('#ru-simular');
       await p.waitForFunction(() => document.querySelector('#ap-destino').value === '750000');
+      await p.waitForSelector('#d-ruta', { state: 'hidden' }); // (642) se va mientras lo nuevo llega
       ok(!await p.isVisible('#d-ruta') && await p.isVisible('#aportes'), '522 · de una meta se pasa a simular los aportes que pide, en Gráficos');
       await p.selectOption('#ap-unidad', 'sats');
       await p.fill('#ap-aporte', '100000');
@@ -13283,7 +13286,7 @@ try {
       });
       for (let i = 0; i < 4 && await p.locator('dialog[open]').count(); i++) await p.keyboard.press('Escape');
       await p.click('#pestanas [data-pestana="graficos"]');
-      await p.waitForSelector('#vistas [data-vista="valor"]:visible');
+      await p.waitForSelector('#vistas [data-vista="valor"]:enabled');
       await p.click('#ob-abrir');
       const foco = () => p.evaluate(() => document.activeElement.id);
       const dato = () => p.textContent('#ob-dato');

@@ -41,6 +41,7 @@ La medida de los roces no veía esto: dos osos a dos metros no se tocan, pero de
 - **Las sombrillas de la lluvia** van un poco ladeadas, para que el palo no cruce la cara.
 - **Quien está en alto** (una escalera, un andamio) también cuenta: si le tapan lo que lo sostiene, parece subido en el hombro del de adelante. En los adornos de agosto pasaba con el cartero y el globero. La escalera es ahora una de tijera baja, con su tablita y los peldaños hacia la plaza; la de antes le atravesaba el cuerpo.
 - **El cartero de todos los días** se detiene donde no tapa al globero, y su vuelta pasa un poco más afuera.
+- **La escoba** parecía un pincel: las patitas tapaban casi todo el palo. Ahora la cabeza es más baja y una cuarta parte más ancha, el palo se ve y su punta ya no llega a la cara.
 - **A propósito se tapan** las filas que pasan (el desfile, las palmas, los farolitos, la Calabiuza), la abuela que reparte de casa en casa, la que mece la hamaca y la panadera bajo el toldo de su puesto. Van apuntados en `APOSTA`, con su porqué. Quien baila da vueltas y no llega a los cinco segundos.
 - **No va en el CI**: necesita pintar cada escena y son unos 15 segundos por cada una. Se pasa a mano al mover a alguien, con el nombre de su escena.
 

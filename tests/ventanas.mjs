@@ -4,7 +4,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 
-const SUELTAS = 10;
+const SUELTAS = 7;
 // Los tiempos con nombre dicen lo mismo en la hoja de estilos y en el módulo.
 {
   const css = await readFile(new URL('../app/static/styles.css', import.meta.url), 'utf8'), js = await readFile(new URL('../app/static/movimiento.js', import.meta.url), 'utf8');
@@ -13,7 +13,7 @@ const SUELTAS = 10;
     const enCss = new RegExp(`--m-${variable}:\\s*([^;]+);`).exec(css)?.[1], enJs = new RegExp(`\\b${nombre} = ('[^']+'|\\d+)`).exec(js)?.[1].replaceAll("'", '');
     assert.equal(junto(String(enCss)).replace(/ms$/, ''), junto(String(enJs)), `--m-${variable} y ${nombre} no dicen lo mismo`);
   }
-  // (646) Una animación nueva de la interfaz usa esos nombres. A mano quedan las de la escena (`--t-…`), los trenes, dos adornos largos y el paso entre pestañas.
+  // (646) Una animación nueva de la interfaz usa esos nombres. A mano quedan las de la escena (`--t-…`), los trenes y dos adornos largos.
   let sueltas = 0;
   for (const f of await readdir(new URL('../app/static/', import.meta.url))) if (f.endsWith('.css')) {
     for (const l of (await readFile(new URL(`../app/static/${f}`, import.meta.url), 'utf8')).split('\n')) if (!/var\(--t-(gesto|accion|ambiente)\)/.test(l)) sueltas += l.replace(/--[\w-]+:\s*cubic-bezier/g, '').split('cubic-bezier(').length - 1;

@@ -84,8 +84,9 @@ export const EN_MANO = {
     const m = new Modelo();
     // De la mano de arriba al suelo, inclinada hacia delante.
     m.en({ rx: -0.2, rz: -0.34 }, () => {
-      m.cil(1.4, 1.4, 48, '#c98d4b', { y: -10, n: 8 }).cil(4, 2.1, 5, ROJO, { y: -34, n: 12 });
-      for (let i = 0; i < 15; i++) { const a = i * 2.4, k = Math.sqrt(i / 15) * 4.6; m.tubo([[Math.cos(a) * k * 0.55, -35, Math.sin(a) * k * 0.4], [Math.cos(a) * k * 1.9, -47, Math.sin(a) * k * 0.85]], 1.7, i % 3 ? '#e3b95e' : '#cf9c42', { n: 5, tramos: 1 }); }
+      // La cabeza, baja y ancha: entre ella y las patitas se ve el palo, y de lejos no parece un pincel.
+      m.cil(1.5, 1.5, 49, '#c98d4b', { y: -13.5, n: 8 }).cil(5.2, 2.2, 4, ROJO, { y: -38, n: 12 });
+      for (let i = 0; i < 18; i++) { const a = i * 2.4, k = Math.sqrt(i / 18) * 5.8; m.tubo([[Math.cos(a) * k * 0.7, -39, Math.sin(a) * k * 0.4], [Math.cos(a) * k * 1.9, -47.2, Math.sin(a) * k * 0.8]], 1.7, i % 3 ? '#e3b95e' : '#cf9c42', { n: 5, tramos: 1 }); }
     });
     return enCapa(arma(m));
   },

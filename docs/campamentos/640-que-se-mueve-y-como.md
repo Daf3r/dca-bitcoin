@@ -56,7 +56,7 @@ Por cuánto se ven en el uso diario del dueño: la app abierta en un monitor de 
 | 4 | El cuerpo voltea sin que antes mire la cabeza | 0.00 s | 641 |
 | 5 | Al arrancar y al pararse, nadie carga ni asienta el peso | 1 a 6 centésimas de su alto | 641 |
 | 6 | «Anotar» se borra a medio cerrar | 260 de 500 ms | 642 |
-| 7 | Entre pestañas, lo de antes se corta, lo nuevo empuja y «Resumen» brinca | 0.039 y 14 px | cuando entre el lote 11 |
+| 7 | Entre pestañas, lo de antes se corta, lo nuevo empuja y «Resumen» brinca | 0.039 y 14 px | 647 |
 | 8 | Guardar una compra es una fila de esperas | 4.5 s | 643 |
 | 9 | El gráfico cambia de rango de golpe y empuja | 0.032 | 644 |
 | 10 | Orejas, ropa y lo que llevan, clavados al cuerpo | 0 a 3° | 641 |

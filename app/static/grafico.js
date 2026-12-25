@@ -15,6 +15,8 @@ export function soltarGrafico(host) {
 }
 let primeraVez = true;
 
+/** El alto del dibujo, sin sus rótulos. Lo usa también el hueco de la espera (647): así, al llegar el histórico, nada empuja lo de abajo. */
+export const altoPara = (W) => (W < 560 ? 250 : W < 900 ? 300 : 340);
 /**
  * serie: [{fecha, p}] con el precio en vivo al final; compras: items de resumen();
  * rango: días visibles (0 = todo). `log`: escala logarítmica. `alto`: alto fijo (pantalla completa). `tarjeta` y `sr`: la tarjeta
@@ -71,7 +73,7 @@ export function dibujarGrafico(host, lectura, { serie, compras, ventas = [], pro
   const dosFilas = costo && maximo && W < 72 + (costo.length + maximo.length) * 6.5;
   const cabecera = (costo || maximo ? 34 : 14) + (dosFilas ? 21 : 0);
   const m = { t: cabecera + (etiqueta ? 18 : 0), r: 12, b: 28, l: 12 };
-  const H = alto ? Math.max(200, Math.round(alto)) : (W < 560 ? 250 : W < 900 ? 300 : 340) + m.t - 22;
+  const H = alto ? Math.max(200, Math.round(alto)) : altoPara(W) + m.t - 22;
   const t0 = Date.parse(pts[0].fecha), t1 = Date.parse(pts.at(-1).fecha);
   const x = (f) => m.l + ((Date.parse(f) - t0) / Math.max(1, t1 - t0)) * (W - m.l - m.r);
   const y = (p) => m.t + (1 - (f(p) - lo) / (hi - lo)) * (H - m.t - m.b);
