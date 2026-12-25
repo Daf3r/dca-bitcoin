@@ -347,7 +347,8 @@ function alDiario() {
   irAPestana('resumen', { desplazar: false });
   const t = $('t-diario');
   t.tabIndex = -1;
-  requestAnimationFrame(() => { $('diario').scrollIntoView({ block: 'start', behavior: reducido() ? 'instant' : 'smooth' }); t.focus({ preventScroll: true }); });
+  t.focus({ preventScroll: true });
+  requestAnimationFrame(() => $('diario').scrollIntoView({ block: 'start', behavior: reducido() ? 'instant' : 'smooth' }));
 }
 /** (501) La noche de la incursión, si alguien la activó en los retratos: el valle se queda en ella a cualquier hora. */
 const incursion = () => $('montana').hasAttribute('data-incursion');

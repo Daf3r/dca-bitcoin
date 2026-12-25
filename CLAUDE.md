@@ -99,6 +99,7 @@ Valen para cualquier cambio. Entre corchetes, el campamento con el detalle. El t
 - **El tempo**: lo que vive en la escena usa `--t-gesto`, `--t-accion` o `--t-ambiente`, con su pausa dentro del ciclo. La interfaz no los usa: es rápida. Si alargas una animación, alarga también el temporizador de JS que la retira. [39b]
 - **Mejores animaciones y mejor flujo en todo** (el dueño, 24 dic 2026: «tenemos que tener mejores animaciones en todo y mejor flujo para todo como tal»). Nada aparece ni se corta de golpe: lo que se mueve arranca y frena suave, una cosa lleva a la otra (la cámara, la ventana, el gesto) y nunca hace esperar. Se mira en una tira de cuadros, también la interfaz.
 - **Solo se anima `transform` y `opacity`.** Sin `mix-blend-mode`, `backdrop-filter` ni desenfoques nuevos.
+- **El foco se mueve en el mismo toque**, nunca dentro de un `requestAnimationFrame`: un cuadro después se lo quita a quien ya se movió, y su tecla se pierde. Lo que sí espera al cuadro es el desplazamiento.
 - WCAG 2.1 AA, zonas de toque de 48 px (`--toque`), foco visible y nunca tapado por el dock ni la mini cabecera, `aria-hidden` en lo decorativo. Nada interactivo dentro de un `role="img"`. Los atajos de teclado se pueden apagar.
 
 **Escena y arte** (texto completo, con medidas, al final de [docs/escena.md](docs/escena.md))

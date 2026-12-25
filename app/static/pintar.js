@@ -354,8 +354,10 @@ function prepararPueblos(lista,lectura) {
     const foco=zona.contains(document.activeElement) && document.activeElement.value;
     const rotulo=document.createElement('span');
     rotulo.textContent='Después';
-    zona.replaceChildren(...lista.map((p)=>{
-      const b=document.createElement('button');
+    // Los botones se reaprovechan: si la lista cambia con la orilla abierta, al salir el foco todavía tiene a dónde volver.
+    const estaban=[...zona.querySelectorAll('button')];
+    zona.replaceChildren(...lista.map((p,i)=>{
+      const b=estaban[i]??document.createElement('button');
       b.type='button';
       b.setAttribute('aria-haspopup','dialog');
       b.value=String(p.m);

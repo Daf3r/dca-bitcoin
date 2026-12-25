@@ -31,7 +31,7 @@ async function mostrar(p,datos) {
   },datos);
 }
 
-/** Al salir de la orilla, el foco regresa a quien la abrió. Falló una vez en GitHub (25 dic 2026) sin que se pudiera repetir: si vuelve a pasar, dice quién lo tenía. */
+/** Al salir de la orilla, el foco regresa a quien la abrió. Falló una vez en GitHub (25 dic 2026) y no se supo por qué: si vuelve a pasar, dice quién lo tenía. */
 async function vuelveElFoco(p,selector) {
   await p.waitForFunction(s=>document.activeElement===document.querySelector(s),selector).catch(async e=>{
     const estaba=await p.evaluate(s=>{
@@ -226,8 +226,13 @@ async function sendero(p,lector) {
   await cercanas.last().press('Enter');
   await p.waitForSelector('#d-orilla[open]');
   assert.match(await p.getAttribute('.or-letrero','aria-label'),/3,500,000 sats/);
+  // Con la orilla abierta llega otra compra y las paradas son otras: el foco vuelve igual a su sitio.
+  const eran=await cercanas.evaluateAll(l=>l.map(b=>b.value));
+  await pintar([{...apertura,sats:2563300},...habitual]);
+  assert.notDeepEqual(await cercanas.evaluateAll(l=>l.map(b=>b.value)),eran,'las paradas ya son otras');
   await p.keyboard.press('Escape');
   await vuelveElFoco(p,'#t-paradas button:last-child');
+  await pintar();
   // El ritmo y cómo se calcula, junto a la parada que se mide con él.
   await p.locator('#t-ritmo').press('Enter');
   await p.waitForFunction(()=>document.querySelector('#t-media').innerText);
