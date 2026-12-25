@@ -12,7 +12,7 @@ import { mezcla, Modelo, paso, tope } from './util.js';
 const { sin, cos, PI, floor, max, min, atan2, hypot } = Math;
 const ciclo = (t, c) => ((t % c) + c) % c, entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u));
 /** Desde dónde se mira. */
-export const MIRADOR_BARQUITOS = { p: [24.6, 8.6, 113.4], o: [32.9, 0.9, 89.8], fov: 31 };
+export const MIRADOR_BARQUITOS = { p: [24.6, 8.6, 113.4], o: [32.9, 0.9, 89.8], fov: 31, alto: 11.5 };
 
 /** Cada cuánto sale uno y cuántos son: el recorrido dura CADA × SON. */
 const CADA = 16, SON = 4, TODO = CADA * SON;

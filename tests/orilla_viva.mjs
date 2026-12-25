@@ -145,9 +145,14 @@ async function laCompra() {
     assert.equal(await p.evaluate(() => document.querySelector('#principal').dataset.pestana), 'resumen');
     await p.waitForFunction(() => document.querySelector('#aviso').hidden, null, { timeout: 30000 });
     // Si mientras sale el recibo se empieza a anotar otra, la orilla no se abre encima de la hoja.
+    // El segundo toque queda puesto antes de guardar y ocurre al cerrarse la hoja: el recibo dura menos de dos segundos, y mirando desde fuera, en una
+    // máquina lenta, se llegaba cuando ya había acabado.
+    await p.evaluate(() => {
+      const h = document.querySelector('#hoja');
+      new MutationObserver((_, o) => { if (h.hidden) { o.disconnect(); document.querySelector('#anotar').click(); h.dataset.otra = ''; } }).observe(h, { attributes: true, attributeFilter: ['hidden'] });
+    });
     await anota(1300, false);
-    // En cuanto se cierra la hoja, sin esperar a que el botón se quede quieto: el recibo dura poco más de un segundo.
-    await p.waitForFunction(() => { const libre = document.querySelector('#hoja').hidden; if (libre) document.querySelector('#anotar').click(); return libre; }, null, { polling: 30 });
+    await p.locator('#hoja[data-otra]').waitFor();
     await p.waitForTimeout(6000);
     assert.equal(await p.locator('#d-orilla').evaluate((d) => d.open), false, 'la orilla no tapa la hoja');
     assert.equal(await p.locator('#hoja').isVisible(), true);

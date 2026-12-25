@@ -81,7 +81,7 @@ export function luciernagas(N = 11) {
 /** @param {any} osos el pueblo (vida.js) @param {{ barca: any }} lleva lo que se mueve y puede llevar al gato encima */
 export function visitas(osos, lleva) {
   const G = new T.Group(), claros = new Map(), S = sombras(14), M = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), luces = luciernagas(), hechos = new Map(), prados = new Map();
-  let encuadre = '', lugar = CLAROS.ancho, toca = '', cede = false, brillan = 0, solo = true, ahora = 0, deGolpe = true, conCirco = false;
+  let encuadre = '', lugar = CLAROS.ancho, toca = '', cede = false, brillan = 0, solo = true, ahora = 0, deGolpe = true, conCirco = false, pasea = false, gatoYa = false, pisa = null;
   const dame = (k, alto, fase) => {
     const c = `${k},${alto.toFixed(3)},${fase}`;
     if (!hechos.has(c)) { const a = animal(k, { alto, fase }); a.obj.visible = false; G.add(a.obj); hechos.set(c, a); }
@@ -119,7 +119,7 @@ export function visitas(osos, lleva) {
       oculto.pon(gato, yaEsta);
       // En una foto o con todo quieto, cada uno está ya a lo suyo (`venada`: los segundos que lleva; `andan`: como en la app).
       const foto = quieta && !andan ? { venada } : null;
-      visita.pon(cede ? '' : toca, ahora, yaEsta, foto);
+      visita.pon(cede || (pasea && toca === 'gato') ? '' : toca, ahora, yaEsta, foto);
       marca.pon(a, ahora, yaEsta, foto);
       deGolpe ||= yaEsta || quieta;
       if (yaEsta) brillan = toca === 'luciernagas' && !cede ? 1 : 0;
@@ -128,6 +128,23 @@ export function visitas(osos, lleva) {
     /** (532) El claro es de otros por un rato: la visita se va y después vuelve. */
     cede(si) { if (si !== cede) { cede = si; visita.pon(si ? '' : toca, ahora); } },
     get cedido() { return cede; },
+    /** (560) El gato sale de paseo con quien mira desde su altura (a-gatas.js), o ya volvió: mientras, no está en ningún otro sitio. */
+    gatoFuera(si) { pasea = si; gatoYa = false; pisa = null; if (toca === 'gato') visita.pon(si || cede ? '' : toca, ahora); },
+    /** Por dónde lo toma quien lo lleva: los días de banca, desde donde está; si no, `true` cuando ya nadie lo ve. Nulo: todavía no. */
+    gatoDeja(seVe) {
+      if (toca !== 'gato' && oculto.cual === 'banca' && oculto.quiere === 'banca') {
+        const d = deCasa.gato;
+        if (d?.vuela && d.y < PISO + 0.6) return null; // va en el aire: que caiga
+        gatoYa = true;
+        return d ? { ...d } : true;
+      }
+      if (oculto.cabeza && seVe(oculto.cabeza.toArray())) return null;
+      if (visita.cual === 'gato') { if (visita.aqui.some((o) => seVe([o.x, o.y + 1, o.z]))) return null; visita.pon('', ahora, true); }
+      return (gatoYa = true);
+    },
+    /** Su sombra, mientras pasea. */
+    gatoPisa(...en) { pisa = en; },
+    get perro() { return deCasa.perro; },
     /** `falta`: los segundos que faltan para que asome el tren; `lluvia`, cuánto llueve. */
     mueve(t, dt, falta = 30, lluvia = 0) {
       ahora = t;
@@ -142,9 +159,10 @@ export function visitas(osos, lleva) {
       luces.visible = brillan > 0;
       if (luces.visible) luces.userData.mueve(t, x, altura(x, z), z, e, 1, brillan, encuadre === 'alto' ? 0.5 : 1);
       // El gato vive en la banca o en su escondite; si le toca el claro, la plaza está de fiesta o cambia de sitio, se va a pie y luego vuelve.
-      const enBanca = toca !== 'gato' && solo && oculto.quiere === 'banca' && oculto.cual === 'banca';
-      deCasa.mueve(t, { perro: toca !== 'perro' && solo, gato: enBanca, falta, salto: oculto.salto, yaEsta: deGolpe }, sombra);
-      oculto.mueve(t, { claro: toca === 'gato', lluvia, banca: deCasa.gato, yaEsta: deGolpe }, sombra);
+      const enBanca = !pasea && toca !== 'gato' && solo && oculto.quiere === 'banca' && oculto.cual === 'banca';
+      deCasa.mueve(t, { perro: toca !== 'perro' && solo, gato: enBanca, falta, salto: oculto.salto, yaEsta: deGolpe, gatoYa }, sombra);
+      oculto.mueve(t, { claro: pasea || toca === 'gato', lluvia, banca: deCasa.gato, yaEsta: deGolpe || gatoYa }, sombra);
+      if (pasea && pisa) sombra({ position: { x: pisa[0], y: pisa[1] - 0.04, z: pisa[2] } }, pisa[3]);
       deGolpe = false;
       while (n < 14) S.setMatrixAt(n++, NADA);
       S.instanceMatrix.needsUpdate = true;

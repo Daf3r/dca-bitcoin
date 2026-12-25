@@ -9,15 +9,26 @@ export const cartelDeMaqueta = () => ['La maqueta', conDedo() ? 'Dale la vuelta 
 const espera = (/** @type {number} */ ms) => new Promise((f) => { setTimeout(f, ms); });
 /** Dos cuadros: el primero, ya con lo nuevo puesto. */
 const pintado = () => new Promise((f) => { requestAnimationFrame(() => requestAnimationFrame(f)); });
+let turno = 0;
 /**
- * Cambia lo que se ve con el lienzo apagado: de una vista a otra que no se puede volar.
+ * Cambia lo que se ve con el lienzo apagado: de una vista a otra que no se puede volar. Si llega otro cambio a medias, lo enciende el último, cuando su
+ * vista ya está puesta: el primero lo destaparía antes de tiempo.
  * @param {HTMLElement} lienzo @param {() => unknown} cambia
  */
 export async function fundido(lienzo, cambia) {
-  const quieto = sinMovimiento();
-  lienzo.dataset.funde = '';
+  const quieto = sinMovimiento(), mio = String(++turno);
+  lienzo.dataset.funde = mio;
   if (!quieto) await espera(280);
-  try { await cambia(); if (!quieto) await pintado(); } finally { delete lienzo.dataset.funde; lienzo.dataset.llega = ''; setTimeout(() => { delete lienzo.dataset.llega; }, 400); }
+  try {
+    await cambia();
+    if (!quieto) await pintado();
+  } finally {
+    if (lienzo.dataset.funde === mio) {
+      delete lienzo.dataset.funde;
+      lienzo.dataset.llega = '';
+      setTimeout(() => { delete lienzo.dataset.llega; }, 400);
+    }
+  }
 }
 
 /** Lo que mueve cada tecla: hacia los lados, hacia arriba y cuántas veces más lejos. @type {Record<string, [number, number, number]>} */
@@ -87,8 +98,9 @@ export function maquetaDelRecorrido({ ventana, valle, vuelve }) {
       de = desde === 'maqueta' ? 'plaza' : desde;
       pon(true);
       salir.focus({ preventScroll: true });
+      const lista = v.maqueta.prepara(); // se arma por pasos mientras el lienzo se apaga
       await fundido(lienzo(), async () => {
-        await v.maqueta.prepara();
+        await lista;
         if (mia !== vez || !dentro || valle() !== v) return;
         v.mide();
         v.ve('maqueta');

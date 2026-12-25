@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wf-paseos-por-el-valle',
+    items: [
+      'Cada pestaña tiene su lugar arriba: la laguna, la plaza o el viaducto.',
+      'Súbete al teleférico: toca una cabina. A las diez, los osos van a casa.',
+      'Algunas mañanas sale un globo del prado. Tócalo y das la vuelta en él.',
+      'En «Recorrer el valle», Plaza, puedes seguir al gato a su altura.',
+    ],
+  },
+  {
     id: '2026-12-we-la-maqueta',
     items: [
       'El valle entero, sobre una mesa: en «Recorrer el valle», toca Maqueta.',
