@@ -66,7 +66,7 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 
 | Lote | Qué es | Ideas | Ojo |
 |---|---|---|---|
-| 11 | La cámara y los paseos | 43 La maqueta que giras · 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
+| 11 | La cámara y los paseos | 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
 | 15 | Gráficos y Resumen | 78 Los farolitos del lago · 79 El reloj del precio · 80 La luna del halving · 83 La mesa del guía | Antes de la 83, mirar si aún hace falta con el Resumen nuevo |
 
 **La orilla, región por región.** El lote 8 hizo el lago y sus cuentas; faltan cinco regiones. Son 36 lugares en

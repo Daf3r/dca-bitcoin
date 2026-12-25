@@ -18,6 +18,11 @@ Ya tenían techo y pared por los cuatro lados, pero la pared de atrás era lisa.
 
 Los rótulos (la escuela, los letreros del sendero, las paradas) se leen solo de frente. Por detrás se ve la madera, como en un letrero de verdad.
 
+## La plaza, por el poniente
+Acababa en un corte recto a los noventa metros: desde la portada no se ve, y desde el globo o la maqueta, sí. Ahora se redondea y sigue en **una calle con su bordillo que cruza el prado y baja
+hasta la arena del lago** (`calle-del-prado.js`). Es del valle, no solo de la maqueta, que la corta en su borde. Hasta los 75 metros los filos no se movieron: la portada quedó igual a
+1920 × 1080, 2560 × 1080 y 390 × 844, salvo 7, 38 y 11 puntos sueltos en las juntas de los adoquines.
+
 ## De paso
 **El túnel de la playa** ([554](554-un-dia-en-la-playa.md)) estaba medio enterrado y una roca pisaba la vía. Venía del lote 10: se veía también en su rama. La boca salió 3.6 metros, las
 rocas se asentaron y ninguna queda sobre los rieles.

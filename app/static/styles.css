@@ -18146,6 +18146,7 @@ html #d-cuento button.cn-cerrar { position: absolute; right: 12px; top: 12px; z-
 @media (max-height: 520px) { .rv-mesa button { min-height: var(--toque); } }
 /* De día la pared es clara: la hora va en tinta. */
 html[data-tresd][data-am-maqueta]:not([data-cielo="noche"], [data-reposo]) #am-reloj { color: #2b2019; &, & button { text-shadow: 0 0 2px #fff6e4, 0 0 3px #fff6e4, 0 0 10px #fff6e4cc; } }
+html[data-tinta][data-am-maqueta] body.pag-ambiente .escena::before { content: none; }
 #d-recorrido[data-maqueta] .valle-3d, html[data-am-maqueta] .pag-ambiente .valle-3d { cursor: grab; }
 #d-recorrido[data-maqueta] .valle-3d:active, html[data-am-maqueta] .pag-ambiente .valle-3d:active { cursor: grabbing; }
 :is(#d-recorrido, .pag-ambiente) .valle-3d[data-funde] { opacity: 0; }

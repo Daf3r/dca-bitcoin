@@ -5,13 +5,17 @@ distancia y las sombras guardadas andando, como en la app; `--valle` da lo mismo
 
 | | Al abrirla, con todo | A los 15 segundos |
 |---|---|---|
-| Computadora, un día cualquiera | 234 llamadas, 2.8 M de triángulos | 170 a 182 y 1.6 M |
+| Computadora, un día cualquiera | 235 llamadas, 2.9 M de triángulos | 158 a 181 y 1.2 a 1.5 M |
 | Computadora, Nochebuena con cohetes | 272 y 3.2 M | 206 a 218 y 1.9 M |
 | **Teléfono**, un día cualquiera | 252 y 2.6 M | 157 a 192 y 1.2 a 1.4 M |
 | **Teléfono**, Nochebuena con cohetes | 228 y 1.8 M | 187 a 228 y 1.4 a 1.7 M |
 | Teléfono, la portada (para comparar) | 206 y 2.3 M | 125 a 172 y 1.0 a 1.5 M |
+| Computadora y teléfono, la portada en Nochebuena | 259 y 209 | 201 y 158 a 209 |
 
-Otros días, con todo a la vez: lluvia 239, playa 232, piscuchas 244, desfile 249, apagón 240, Gemínidas 240.
+Las 327 del [620](620-el-valle-por-los-doce-lados.md) en Nochebuena no eran de la portada, sino del valle mirado desde lejos, con su espejo y todo a la vez. **La isla del faro en su propia pieza
+cuesta dos llamadas**, porque reúne su bandeja y su canto con los de la maqueta.
+
+Otros días, con todo a la vez: lluvia 240, playa 232, piscuchas 244, desfile 249, apagón 240, Gemínidas 240.
 
 ## De dónde sale
 - **Sin espejo en el lago**: el agua de la maqueta es resina. Son 65 llamadas y medio millón de triángulos menos, lo mismo que pesa todo lo nuevo.

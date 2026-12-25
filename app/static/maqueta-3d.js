@@ -72,11 +72,11 @@ export function maquetaDelRecorrido({ ventana, valle, vuelve }) {
     get dentro() { return dentro; },
     get alto() { return dentro ? mandos.offsetHeight : 0; },
     /** Lo que dejan libre arriba el cartel y abajo la barra, con 24 px de aire. A lo ancho, el cartel queda a un lado de la montaña. De pie, la pieza va
-     * al centro entre los dos; si los botones van en columna, baja lo justo para que no pisen la esquina del lago (un quinto de la pieza más abajo). */
+     * al centro entre los dos; si los botones van en columna, baja lo justo para que no pisen la esquina del lago, que queda casi a un tercio del ancho por encima del centro. */
     margen() {
       if (!dentro) return undefined;
       const W = ventana.clientWidth, H = ventana.clientHeight, abajo = (/** @type {string} */ q) => ventana.querySelector(q)?.getBoundingClientRect().bottom ?? 0;
-      return [W < H ? Math.max(abajo('.rv-cartel') + 12, 2 * (abajo('.rv-mandos') + 8 + W * 0.2) - (H - mandos.offsetHeight - 18)) : 24, 16];
+      return [W < H ? Math.max(abajo('.rv-cartel') + 12, 2 * (abajo('.rv-mandos') + 8 + W * 0.3) - (H - mandos.offsetHeight - 18)) : 24, 16];
     },
     cartel: cartelDeMaqueta,
     /** @param {string} [desde] el lugar donde se estaba, para volver a él */

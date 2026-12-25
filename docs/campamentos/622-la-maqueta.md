@@ -35,9 +35,20 @@ Idea 43 de las cien. El valle entero sobre una mesa: se le da la vuelta completa
   cortado por la mitad. El canto enseña la tierra por capas y el agua como resina.
 - **El tren sale de una peña** en el borde del poniente, con su túnel, su bosquecito encima y su corte de piedra. No desaparece en el aire.
 - **El cielo** (`maqueta-cielo.js`): nubes de algodón que dan vueltas sobre la cumbre. Con lluvia llegan tres más y llueve solo sobre la mesa. Los cohetes de Nochebuena estallan encima.
-- **Lo que no cabe en una mesa se guarda**: el cielo, los cerros, el espejo del lago, la isla del faro y la montaña que sigue. La luna y las Gemínidas tampoco salen, pero la familia que
+- **La isla del faro va en su propia pieza**, más cerca que en el valle (`maqueta-faro.js`): de noche su luz barre la mesa, y con cada bloque da su destello. Al salir vuelve a su sitio.
+- **Lo que no cabe en una mesa se guarda**: el cielo, los cerros, el espejo del lago y la montaña que sigue. La luna y las Gemínidas tampoco salen, pero la familia que
   las mira sí está en el prado.
-- **La mesa y el cuarto**: tablas de madera y una penumbra del color de la hora.
+- **La mesa y el cuarto**: tablas de madera y una pared lisa con luz, que cambia con la hora (`cuarto`, en `horas.js`): crema de día, durazno al atardecer, azul hondo de noche y azul gris
+  claro con lluvia. De día, la hora del Modo ambiental va en tinta oscura para que se lea sobre el crema.
+- **El agua es resina**, con destellos finos y sueltos. Un brillo ancho dejaba una mancha blanca al mirarla desde el poniente.
+- **El camino bajo la torre de la cumbre es la mitad más ancho en la maqueta** (`camino.js: ensancha`). De cerca y desde abajo se veía angosto y torcido, como una cinta. En la portada no
+  cambia: solo se ensancha con `uMesa`.
+
+## Que quepa en cada pantalla
+La distancia no es fija: `mirada` calcula la más corta con la que cabe la pieza entera entre lo que dejan libre el cartel y la barra. La página le dice cuánto es (`maqueta-3d.js: margen`).
+- A lo ancho cabe también la isla del faro, con 24 px de aire sobre la barra.
+- De pie, la pieza toma casi todo el ancho y va al centro entre el cartel y la barra; si los botones van en columna, baja lo justo para que no pisen el lago. El faro se ve entero al girar.
+- Con el dedo, el cartel dice «Dale la vuelta con el dedo y acércate con dos dedos».
 
 ## Decisiones
 - **El director del Modo ambiental no va solo a la maqueta**: el paseo encadena vuelos, y un fundido a una mesa lo rompería. Se va a mano y a los dos minutos el paseo sigue.

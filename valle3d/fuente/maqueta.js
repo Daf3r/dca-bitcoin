@@ -5,6 +5,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { enEstacion } from './anden.js';
+import { losaDePlaza } from './calle-del-prado.js';
 import { enCirco } from './circo.js';
 import { enEscuela, enLosas } from './escuela.js';
 import { bosqueDeAtras } from './espalda.js';
@@ -12,17 +13,16 @@ import { fondos } from './fondos.js';
 import { enHuerto } from './huerto.js';
 import { aguacero, algodon } from './maqueta-cielo.js';
 import { alBorde, BORDE, cabe, canto, CENTRO, contorno, fondoDeAtras, HONDO, materialCanto, parte, resina, soloDonde } from './maqueta-corte.js';
+import { BORDE_FARO, cantoDelFaro, mudaElFaro } from './maqueta-faro.js';
 import { mate, RUIDO, U } from './materiales.js';
 import { enSolar } from './obra.js';
-import { losaDePlaza } from './calle-del-prado.js';
 import { boca } from './otra-orilla.js';
 import { materialSuelo } from './suelo.js';
 import { enElCable, estorba as bajoElCable } from './teleferico.js';
 import { enMilpa } from './temporada.js';
-import { BORDE_FARO, cantoDelFaro, mudaElFaro } from './maqueta-faro.js';
-import { AGUA, altura, LIMITE, rellanos } from './terreno.js';
+import { AGUA, altura, LIMITE } from './terreno.js';
 import { enVia, VIA } from './tren.js';
-import { mezcla, Modelo, paso, ruido, tope } from './util.js';
+import { mezcla, paso, ruido, tope } from './util.js';
 import { enClaro } from './visitas.js';
 
 const { abs, atan2, cos, exp, floor, hypot, max, min, PI, sin, tan } = Math;
@@ -86,8 +86,8 @@ function madera() {
     pone(new T.ExtrudeGeometry(s, { depth: y1 - y0 - bisel * 2, bevelSize: bisel, bevelThickness: bisel, bevelSegments: 2, curveSegments: 1 }).rotateX(-PI / 2).translate(0, y0 + bisel, 0), color, veta);
   };
   for (const [B, k] of [[BORDE, 1], [BORDE_FARO, 0.6]]) {
-  placa(5.2 * k, HONDO - 6.4, HONDO - 1.6, '#6d4128', [90, 1, 0], 0.9, null, B);
-  placa(3.0 * k, HONDO - 1.8, HONDO + 1.5, '#8a5634', [90, 2, 0], 0.5, -0.2, B);
+    placa(5.2 * k, HONDO - 6.4, HONDO - 1.6, '#6d4128', [90, 1, 0], 0.9, null, B);
+    placa(3.0 * k, HONDO - 1.8, HONDO + 1.5, '#8a5634', [90, 2, 0], 0.5, -0.2, B);
   }
   // La mesa: tablas anchas y las esquinas redondas.
   const w = 212, d = 196, r = 46, l = [];
