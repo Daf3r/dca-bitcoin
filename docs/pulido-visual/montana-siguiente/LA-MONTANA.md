@@ -145,3 +145,20 @@ Aprobada por el dueño: se mejora por dentro. **Su silueta, su cumbre y su bande
 3. **Valen los nueve lotes**, con las cuatro hechas a mano.
 4. **Las montañas son siempre de 10 millones**, también después del bitcoin.
 5. **Los pinares son la vara para todas**: «exacto eso es lo que buscamos para nuevas montanas creatividad y mejores cosas». Cada montaña lleva una idea que solo existe ahí y que se lee en la portada sin texto.
+
+## 8. Las montañas, en cifras y en movimiento
+
+Modeladas enteras y probadas en una copia de la app. **Dibujos**: los de la portada a 1920 con el pueblo de diario; la app de hoy hace 272 en esa misma foto, y el fin de semana llega a 317 de 320. Una montaña que no pase de 272 no empeora nada. **Baja de más**: lo que pesa el código comprimido, encima de los 581 KB de hoy (dentro de la app se pediría aparte, solo cuando toque). El saldo se probó con la cifra más larga a 1920, 390 y 320.
+
+| | Dibujos | Triángulos | Baja de más | «Tú» se ve (monitor · teléfono) | El saldo |
+|---|---|---|---|---|---|
+| La de hoy, pulida | 260 | 3.98 M | 5 KB | 100 % · 100 % | Se lee |
+| Los pinares | 267 | 4.60 M | 28 KB | 100 % · 100 % | Se lee |
+| El volcán de la laguna | 271 | 4.22 M | 30 KB | 88 % · 86 % (en el túnel no) | Se lee |
+
+**Cómo se mueve cada una.** Todo sale del reloj.
+
+- **Los pinares**: «Tú» pasa por los puentes colgantes a su paso de siempre, y las tablas se mecen un poco; las copas de los pinos van con el viento del día.
+- **El volcán**: la laguna rebosa por la mella y baja en hilos por cuatro terrazas de cal hasta el río; el reflejo del agua baila en la pared. «Tú» cruza por las lajas, entra al tubo de lava (se deja de ver 18 metros) y sale por el otro lado.
+
+**Qué hay que rehacer del mapa**, igual en todas: el camino (con sus paradas), las tres banderas, los 76 faroles, los letreros, el teleférico, el asiento de los tres y la maqueta. Está hecho en el boceto menos la maqueta, el globo y los paseos de la cámara. La del fondo es la que ya se subió: el mismo terreno de hoy a escala, con su camino prendido (`piezas/de-hoy.js`, 4 dibujos).

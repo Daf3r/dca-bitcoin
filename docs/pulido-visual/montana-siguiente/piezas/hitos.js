@@ -82,7 +82,7 @@ const cabinaDe = (m, v, c, o, techo) => {
   v.bloque(0.06, 0.72, 1.62, '#7fb9c4', { x: 1.55, y: 2.74, r: 0.03 });
   for (let i = 0; i < 5; i++) m.bloque(0.08, 0.72, 0.13, '#e9edf0', { x: 3.12, y: 1.5, z: -0.44 + i * 0.22, r: 0.03 });
 };
-const TRANSPORTE = {
+export const TRANSPORTE = {
   /** Una vagoneta de madera, con sus troncos, sobre un tramo de vía. */
   vagoneta(m, v, h, hal) {
     for (const s of [-1, 1]) m.bloque(9.4, 0.2, 0.18, '#8b98a3', { y: 0.32, z: s * 0.95, r: 0.03 });

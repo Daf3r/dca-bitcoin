@@ -86,7 +86,7 @@ function empedrado(P, M) {
         if (c.p.y > (P.nieve ?? 99)) continue; // arriba ya hay nieve: no hace falta nada suelto
         if (P.mata && h < (P.hastaMata ?? 19) && az() < 0.62) { const t = P.mata[Math.floor(az() * P.mata.length)], k = 0.6 + az() * 0.7; for (let j = 0; j < 5; j++) { const b = az() * ARO, e = 0.36 + az() * 0.3; m.cil(0.05 * k, 0.008, e * k, t, { x: x + Math.cos(b) * 0.09 * k, y: h + e * 0.4 * k, z: z + Math.sin(b) * 0.09 * k, rx: Math.sin(b) * 0.42, rz: -Math.cos(b) * 0.42, n: 4 }); } }
         else if (az() < 0.16) m.pon(roca(i + 1), K.tonos[Math.floor(az() * K.tonos.length)], { x, y: h, z, s: 0.14 + az() * 0.24, ry: az() * 6 });
-        if (P.musgo && az() < 0.3) { const p = dan(i, orilla(i, l) - 0.12 - az() * 0.3, l, 0.1); m.esfera(1, P.musgo[Math.floor(az() * P.musgo.length)], { ...p, sx: 0.24 + az() * 0.25, sy: 0.07, sz: 0.3 + az() * 0.3, n: 8 }); }
+        if (P.musgo && az() < 0.3) { const p = dan(i, orilla(i, l) - 0.12 - az() * 0.3, l, 0.1); m.esfera(1, P.musgo[Math.floor(az() * P.musgo.length)], { ...p, sx: 0.16 + az() * 0.2, sy: 0.09, sz: 0.2 + az() * 0.24, ry: az() * 3, n: 20 }); }
         if (P.concha && az() < 0.34) { const p = dan(i, orilla(i, l) * (0.35 + az() * 0.6), l, 0.12); m.pon(tallada(new T.ConeGeometry(0.17, 0.12, 7, 1)), P.concha[Math.floor(az() * P.concha.length)], { ...p, ry: az() * 6, rx: (az() - 0.5) * 0.5, s: 0.7 + az() * 0.8 }); }
       }
     }
