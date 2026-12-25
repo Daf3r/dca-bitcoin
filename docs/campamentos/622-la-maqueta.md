@@ -12,7 +12,10 @@ Idea 43 de las cien. El valle entero sobre una mesa: se le da la vuelta completa
   donde se estaba. Escape sale primero de la maqueta; otra vez, del recorrido.
 - **En el Modo ambiental**, con el botón de los lugares, después de «Girar», o con `/ambiente?lugar=maqueta`. Da la vuelta sola, a 3 grados por segundo; si alguien la mueve, espera ocho
   segundos y sigue. El mismo botón dice ahí «Volver al valle».
-- Se entra y se sale con el lienzo fundido, en poco más de medio segundo. Volar desde la portada obligaría a ver el valle recortarse a medio camino.
+- Se entra y se sale con el lienzo fundido, en poco más de medio segundo. Volar desde la portada obligaría a ver el valle recortarse a medio camino. Si se entra y se sale seguido, lo
+  enciende el último cambio (`fundido`): antes el primero destapaba el lienzo con la vista vieja.
+- **La barra tiene once lugares**: las columnas miden lo mismo mientras los nombres quepan; si no, cada una mide al menos su nombre con 5 px de aire a cada lado y las cortas ceden sitio. Vale con
+  cualquier letra.
 
 ## Cómo se mueve
 | | |
@@ -60,6 +63,7 @@ La distancia no es fija: `mirada` calcula la más corta con la que cabe la pieza
 
 ## Dónde está cada cosa
 `valle3d/fuente/maqueta.js` la arma y lleva su cámara; `montar.js` solo la llama (`maqueta: { prepara, sola, mueve }`). En la app, `maqueta-3d.js` tiene los mandos, las teclas y el fundido; lo
-usan `recorrido.js` y `ambiente-3d.js`. La prueba es `tests/la_maqueta.mjs`.
+usan `recorrido.js` y `ambiente-3d.js`. La prueba es `tests/la_maqueta.mjs`; en el CI va en tres
+partes, de una en una, porque sin tarjeta gráfica el primer cuadro de la maqueta tarda unos diez segundos.
 
 **Falta probar en aparatos de verdad**: los dos dedos en el iPhone, y si ahí va pareja ([623](623-la-maqueta-ligera.md)).

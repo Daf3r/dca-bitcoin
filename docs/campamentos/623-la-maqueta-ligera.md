@@ -22,7 +22,9 @@ Otros días, con todo a la vez: lluvia 240, playa 232, piscuchas 244, desfile 24
 - **Menos detalle de lejos**: `detalle.js` (490) ya daba a cada pieza los triángulos que se ven. En la maqueta casi todo está lejos, así que trabaja más que en la portada; al acercarse vuelve
   la forma entera.
 - **Lo repetido, en instancias**: el bosque de atrás entra en las mismas mallas que el de delante, y los patios son una sola pieza por material.
-- **Se arma al abrirla**: 0.8 segundos con el lienzo a oscuras. Quien no la abre no paga nada, y la portada no carga ni un triángulo más. `valle-3d.js` crece 37 KB, un 2 %.
+- **Se arma al abrirla, por pasos**: el corte del suelo, la peña, la mesa, el bosque y los patios van uno por cuadro mientras el lienzo se apaga (`maqueta.js: arma` y `alista`), y los
+  sombreadores, de cuatro en cuatro. Antes era un tirón de unos 230 ms seguidos con la CPU de un servidor; ahora ningún paso llega a 100. Quien no la abre no paga nada, y la portada no carga ni
+  un triángulo más. `valle-3d.js` crece 37 KB, un 2 %.
 - **La calidad se ajusta sola**, como en el resto del valle (506): si el aparato no da, baja la nitidez antes que los cuadros.
 
 **Lo que no se puede medir aquí** es un iPhone de verdad. Por peso queda como la portada, que en el 15 Pro Max va a 59 cuadros por segundo.
