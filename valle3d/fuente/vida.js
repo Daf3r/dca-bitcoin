@@ -1,6 +1,7 @@
 // Quién vive dónde y qué hace. Todo sale del tiempo: no hay estado que guardar ni que se desordene.
 import * as T from 'three';
 import { LLEVA, talla } from '../../app/static/escuela-3d.js';
+import { antesDeIr } from './camina.js';
 import { brillo, halos } from './camino.js';
 import { juego } from './detalles.js';
 import { TOMA } from './gestos.js';
@@ -97,7 +98,9 @@ export function vida() {
       s.obj.rotation.y = r * (1 - parado) + -0.12 * parado;
       // Se voltea dando pasitos, no como en una peana.
       const pasitos = 4 * parado * (1 - parado) * Math.min(1, Math.abs(r + 0.12) / 1.4), andando = Math.max(u < anda ? Math.min(1, f * 14, (1 - f) * 14) : 0, 0.45 * pasitos), sal = paso(0.4, 0.8, w) * (1 - paso(pausa - 1.1, pausa - 0.6, w));
-      return { anda: andando, zanco: dist / (zancada * s.crecio) + (r * parado * 0.5) / Math.PI, ...(brinca ? { brinca: w > 0.6 && w < pausa - 0.95 ? ((w - 0.6) % 0.62) / 0.62 : 0 } : sacude && k % 2 ? alSacudir(w) : { saluda: sal, brazo: -1 }) };
+      // Mira hacia donde sigue y se encoge un poco antes de salir; y al llegar, la cara se vuelve antes que el cuerpo.
+      const n = u < 0.8 ? -u : ciclo - u, { gira } = antesDeIr(r + 0.12, n - 0.35), { prepara } = antesDeIr(0, n), llega = paso(anda - 0.55, anda - 0.15, u) * (1 - paso(anda + 0.1, anda + 0.6, u));
+      return { gira: gira - Math.max(-0.7, Math.min(0.7, r + 0.12)) * llega, prepara, anda: andando, zanco: dist / (zancada * s.crecio) + (r * parado * 0.5) / Math.PI, ...(brinca ? { brinca: w > 0.6 && w < pausa - 0.95 ? ((w - 0.6) % 0.62) / 0.62 : 0 } : sacude && k % 2 ? alSacudir(w) : { saluda: sal, brazo: -1 }) };
     };
     // Por dónde va, sin moverlo: para el perro que lo sigue (mascotas.js).
     hace.vuelta = ciclo * paradas;

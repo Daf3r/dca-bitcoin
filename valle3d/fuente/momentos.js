@@ -3,7 +3,7 @@
 // estos ratos, cada osito vuelve a lo suyo.
 import * as T from 'three';
 import { ALTO_AGUA } from './enseres-ano.js';
-import { aire, conGente, entre, gira, largoDe, mapa, paseo, rodea, ruta, SALIDAS, suelo } from './camina.js';
+import { aire, antesDeIr, conGente, entre, gira, largoDe, mapa, paseo, rodea, ruta, SALIDAS, suelo } from './camina.js';
 import { cajones, chisporroteo, EN_MANO, escalera, mesa, olla, pelota, puertaAbierta, reyes, trencito } from './enseres.js';
 import { finDeAno } from './fin-de-ano.js';
 import { capsula } from './cofre.js';
@@ -385,6 +385,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       }
       Object.assign(v, mejor, { zancada: 2 * (v.s.alto / 3.55) * Math.sqrt(mejor.vel / 2.3 || 1) });
       // Si su puesto se mueve (el cartero en su ronda), lo que falte para dar justo con él se reparte en los últimos pasos.
+      if (v.via) { v.trae = v.a && velocidad(v.s, v.a, v.t0); v.sigue = v.b && velocidad(v.s, v.b, v.T); }
       if (v.via && v.b) { const [x, z] = sitioEn(v.s, v.b, v.T), [x2, z2] = v.via.donde(v.via.dura); v.resto = [x - x2, z - z2]; }
       v.pasos = Array.from({ length: Math.max(72, Math.ceil((v.T - t) * 4) + 1) }, (_, m) => pasoDe(v, t + m / 4));
       hechos.push(v);
@@ -417,6 +418,16 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     ahora = nueva;
     puesto = k;
   }
+  /** Lo que dura el impulso de quien ya venía andando. */
+  const IMPULSO = 0.9;
+  /** Los metros que de verdad lleva andados, con sus pasos a un lado y su impulso: las patas dan vueltas con ellos y no con los del camino. */
+  function metros(v, u) {
+    const n = Math.max(1, Math.ceil(v.via.dura / 0.05)), h = v.via.dura / n, i = tope((u - v.t0) / v.via.dura) * n, k = Math.min(n - 1, Math.floor(i));
+    if (!v.metros) { v.metros = [0]; for (let j = 1, a = pisa(v, v.t0); j <= n; j++) { const b = pisa(v, v.t0 + j * h); v.metros.push(v.metros[j - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); a = b; } }
+    return mezcla(v.metros[k], v.metros[k + 1], i - k);
+  }
+  /** A qué velocidad lo lleva un papel en ese momento, si es que anda: [x, z, metros por segundo]. */
+  const velocidad = (s, p, t) => { const a = sitioEn(s, p, t - 0.05), b = sitioEn(s, p, t + 0.05), x = (b[0] - a[0]) / 0.1, z = (b[1] - a[1]) / 0.1, v = Math.hypot(x, z); return v > 0.3 && v < 6 ? [x, z, v] : null; };
   /** Dónde pisa alguien en el segundo `u` de su viaje: su camino y, si iba a toparse con otro, un paso a un lado. */
   /** Dónde está en ese momento: antes de salir, donde lo tenga lo que hacía; luego, por su camino; y al llegar, donde lo tenga lo nuevo. */
   const pasoDe = (v, u) => { const q = u < v.t0 ? v.a : !v.via || u > v.T ? v.b : null; return q ? sitioEn(v.s, q, u) : v.via ? v.via.donde(tope(u - v.t0, 0, v.via.dura)) : v.hacia ?? v.de; };
@@ -425,6 +436,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   const pisa = (v, u) => {
     if (!v.via) return v.hacia ?? v.de;
     const l = v.via.en(tope(u - v.t0, 0, v.via.dura));
+    // Quien venía andando no se frena en seco para empezar otro camino: gasta lo que traía mientras arranca; y si a donde llega ya se anda, entra al paso.
+    for (const [w, n] of [[v.trae, u - v.t0], [v.sigue, v.T - u]]) if (w && n > 0 && n < IMPULSO) { const k = n * (1 - n / IMPULSO) ** 2; l[0] += w[0] * k; l[1] += w[1] * k; l[4] = Math.max(l[4], tope((w[2] * (1 - n / IMPULSO)) / v.vel)); }
     if (v.resto) { const k = paso(Math.max(v.t0, v.T - Math.max(1.6, Math.hypot(...v.resto) / 1.4)), v.T, u); l[0] += v.resto[0] * k; l[1] += v.resto[1] * k; }
     for (const { t: c, x, z } of v.aparta ?? []) { const k = paso(c - 1.7, c - 0.1, u) * (1 - paso(c + 0.1, c + 1.7, u)) * paso(v.t0, v.t0 + 0.8, u) * (1 - paso(v.T - 0.8, v.T, u)); l[0] += x * k; l[1] += z * k; }
     return l;
@@ -466,11 +479,13 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       return entre(h1, h2, k);
     }
     const h0 = a && t < t0 + 1.2 ? a.hace(Math.min(t, t0), s) : null, r0 = o.rotation.y, y0 = o.position.y;
-    if (a && t < t0 - 0.4) return h0;
+    // Antes de echar a andar mira hacia donde va y se encoge un poco; quien ya venía andando, no.
+    const sale = a && !v.trae && t < t0 + 0.4 ? antesDeIr(pisa(v, t0 + 0.3)[2] - r0, t0 - t) : null;
+    if (a && t < t0 - 0.4) return sale ? { ...h0, gira: (h0.gira ?? 0) + sale.gira, prepara: sale.prepara } : h0;
     const [x, z, rumbo, d, brio] = pisa(v, t), dx = 0.4 * Math.sin(rumbo), dz = 0.4 * Math.cos(rumbo), piso = (suelo(x - dx, z - dz) + suelo(x, z) + suelo(x + dx, z + dz)) / 3, y = porEscalera(v, d, piso), gA = a ? paso(t0 - 0.25, t0 + 0.6, t) : 1, gB = b ? paso(T - 0.5, T + 0.4, t) : 0;
     // De camino lleva en la mano lo que va a usar.
     const cargan = v.lleva.length && b ? (v.postura ??= postura(v)) : null, giro = (gA < 1 ? Math.sin(Math.PI * gA) : 0) + (gB > 0 && gB < 1 ? Math.sin(Math.PI * gB) : 0);
-    let h = { anda: Math.max(brio, 0.4 * giro), zanco: d / v.zancada + 0.5 * gA + 0.5 * gB, toca: h0?.toca, propio: true, ...(cargan && { manos: cargan }) };
+    let h = { anda: Math.max(brio, 0.4 * giro), zanco: metros(v, t) / v.zancada + 0.5 * gA + 0.5 * gB, toca: h0?.toca, propio: true, ...(cargan && { manos: cargan }) };
     for (const { t: c, con } of v.saludos) {
       const k = paso(c - 1.5, c - 0.9, t) * (1 - paso(c + 0.15, c + 0.75, t));
       if (k <= 0) continue;
@@ -478,6 +493,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       h = { ...h, gira: tope(l, -0.85, 0.85) * k, ...(libre && s.quien !== 'musico' && { saluda: 0.92 * k, brazo: libre }) };
     }
     if (h0) h = entre(h0, h, paso(t0 - 0.4, t0 + 0.3, t));
+    if (sale) h = { ...h, gira: (h.gira ?? 0) + sale.gira, prepara: sale.prepara };
     let rf = rumbo, yb = v.hacia?.[2] ?? y, xf = x, zf = z;
     if (b && t > T - 0.6) {
       const h2 = b.hace(t, s);
@@ -485,8 +501,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       if (!v.brinca && (h2.brinca ?? 0) > 0.12) h2.brinca = 0; else v.brinca = true;
       const k = paso(T - 0.4, T + 0.45, t), pie = h.zanco;
       h = entre(h, h2, k);
-      // Si llega a una fila en marcha, no cambia de pie de golpe.
-      if (h2.anda > 0.05) { v.pie ??= Math.round((h2.zanco ?? 0) - pie); h.zanco = mezcla(pie, (h2.zanco ?? 0) - v.pie, k); }
+      // Si llega a una fila en marcha sigue con el pie que iba, y el motor lo pone al paso de los demás poco a poco (peso.js).
+      h.zanco = t > T && h2.anda > 0.05 ? h2.zanco ?? 0 : pie;
       rf = o.rotation.y;
       yb = o.position.y;
       if (t > T) { xf = o.position.x; zf = o.position.z; }

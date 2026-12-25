@@ -191,9 +191,11 @@ export function paseo(P, vel) {
   };
 }
 
+/** (641) Antes de voltear, la cara: cuánto mira ya hacia donde va a ir, y cuánto se encoge para tomar impulso. `falta`, lo que le queda por voltear; `n`, los segundos hasta que sale. */
+export const antesDeIr = (falta, n) => ({ gira: tope(falta - 2 * PI * Math.round(falta / (2 * PI)), -0.7, 0.7) * paso(0.75, 0.35, n) * paso(-0.35, 0.05, n), prepara: paso(0.6, 0.2, n) * paso(-0.22, 0.08, n) });
 /** Gira de un ángulo a otro por el lado corto. Con `lado` (1 o -1), si es media vuelta sigue por donde empezó y no cambia de idea a medio giro. */
 export const gira = (a, b, k, lado = 0) => { let d = (b - a) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; if (lado && d * lado < -2) d += lado * 2 * PI; return a + d * k; };
-const NUMEROS = ['mece', 'baja', 'gira', 'ladea', 'cielo', 'saluda', 'duerme', 'barre', 'anda'];
+const NUMEROS = ['mece', 'baja', 'gira', 'ladea', 'cielo', 'saluda', 'duerme', 'barre', 'anda', 'prepara'];
 /** De lo que hacía a lo que va a hacer, sin saltos: las posturas de las manos se funden una con otra (gestos.js: `capas`). */
 export function entre(a, b, k) {
   if (k <= 0) return a;

@@ -2,7 +2,7 @@
 //   node tiras.mjs hoja.png nada --quien panadera --desde 4 --cada 0.1 --n 12     una tira de cuadros
 //   node tiras.mjs clip.mp4 posada --quien jose --desde 26 --dura 6               un clip corto
 //   … --contra <carpeta fuente>     lo mismo con el código de antes, encima (o a la izquierda en un clip)
-// `--de otro` llega andando desde otro momento; `--lado` pone la cámara a un lado del que anda; `--ancho 8`, metros que se ven.
+// `--solo` quita a los demás y las cosas; `--pies` baja la cámara a las patas; `--de otro` llega andando desde otro momento; `--lado` pone la cámara a un lado del que anda; `--ancho 8`, metros que se ven.
 import { build } from 'esbuild';
 import { spawnSync } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : arg.splice(i, 2)[1]; }, hay = (k) => { const i = arg.indexOf(k); return i >= 0 && Boolean(arg.splice(i, 1)); };
 const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
-const op = { quien: lee('--quien', ''), desde: Number(lee('--desde', 2)), ancho: Number(lee('--ancho', 7)), de: lee('--de', ''), lado: hay('--lado'), fijo: hay('--fijo') }, contra = lee('--contra', ''), dura = Number(lee('--dura', 0)), FPS = 30;
+const op = { quien: lee('--quien', ''), desde: Number(lee('--desde', 2)), ancho: Number(lee('--ancho', 7)), de: lee('--de', ''), lado: hay('--lado'), fijo: hay('--fijo'), solo: hay('--solo'), pies: hay('--pies') }, contra = lee('--contra', ''), dura = Number(lee('--dura', 0)), FPS = 30;
 const cada = dura ? 1 / FPS : Number(lee('--cada', 0.1)), n = dura ? Math.round(dura * FPS) : Number(lee('--n', 12)), AN = Number(lee('--an', dura ? 640 : 300)), AL = Number(lee('--al', dura ? 480 : 300)), [sale, momento] = arg;
 const entrada = `import * as T from 'three';
 import { U } from './materiales.js'; import { vida } from './vida.js'; import { momentos } from './momentos.js'; import { hayCirco } from './camina.js';
@@ -35,7 +35,10 @@ window.pinta = (op, primero) => {
   const s = g.todos.find((x) => x.quien === op.quien) ?? g.todos.find((x) => x.obj.visible), p = s.obj.position;
   if (primero || !op.fijo) { if (primero) blanco.copy(p); else blanco.lerp(p, 0.25); if (primero) rumbo = s.obj.rotation.y + (op.lado ? Math.PI / 2 : 0.6); }
   const d = op.ancho / 2 / Math.tan((c.fov * Math.PI) / 360) / Math.max(1, c.aspect * 0.8), a = op.lado ? rumbo : 0;
-  c.position.set(blanco.x + Math.sin(a) * d, blanco.y + d * 0.2 + 1.2, blanco.z + Math.cos(a) * d); c.lookAt(blanco.x, blanco.y + 1.6, blanco.z); r.render(e, c);
+  c.position.set(blanco.x + Math.sin(a) * d, blanco.y + d * 0.2 + 1.2, blanco.z + Math.cos(a) * d); c.lookAt(blanco.x, blanco.y + 1.6, blanco.z);
+  if (op.pies) { c.position.y = blanco.y + 0.9; c.lookAt(blanco.x, blanco.y + 0.55, blanco.z); }
+  if (op.solo) { for (const x of g.todos) if (x !== s) x.obj.visible = false; m.grupo.visible = false; }
+  r.render(e, c);
 };`;
 const casa = await mkdtemp(join(tmpdir(), 'tiras-')), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), hojas = [];
 try {

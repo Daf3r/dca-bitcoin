@@ -4,20 +4,20 @@
 //   asienta  al pararse, cuánto sigue moviéndose en el medio segundo que sigue, en centésimas de su alto
 //   orejas   cuánto se quedan atrás al arrancar, parar o brincar (grados)
 //   tieso    lo más que alguien a la vista pasa sin mover nada que se note (segundos)
-// Uso: node peso.mjs [--segundos 60] [--json salida.json] [--llega] posada misa=…   (sin nombres, todos los momentos; `nada`, la plaza de siempre)
+// Uso: node peso.mjs [--segundos 60] [--json salida.json] [--llega] [--fuente carpeta] posada misa=…   (sin nombres, todos los momentos; `nada`, la plaza de siempre)
 import { build } from 'esbuild';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : arg.splice(i, 2)[1]; };
-const DURA = Number(lee('--segundos', 60)), JSON_EN = lee('--json', ''), PARTE = lee('--parte', ''), LLEGA = arg.includes('--llega') && Boolean(arg.splice(arg.indexOf('--llega'), 1)), PASO = 1 / 30;
+const DURA = Number(lee('--segundos', 60)), JSON_EN = lee('--json', ''), PARTE = lee('--parte', ''), FUENTE = lee('--fuente', ''), LLEGA = arg.includes('--llega') && Boolean(arg.splice(arg.indexOf('--llega'), 1)), PASO = 1 / 30;
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 const { outputFiles } = await build({
-  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { hayCirco } from './camina.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'peso.js' },
-  write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
+  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { hayCirco } from './camina.js'; export * as T from 'three';", resolveDir: FUENTE ? resolve(FUENTE) : join(aqui, 'fuente'), sourcefile: 'medida.js' },
+  nodePaths: [join(aqui, 'node_modules')], write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'peso-')), archivo = join(casa, 'm.mjs');
 await writeFile(archivo, outputFiles[0].text);
@@ -42,7 +42,7 @@ function corre(k, dato) {
       if (!s.obj.visible) { H.delete(s.quien); continue; }
       const e = s.obj.matrixWorld.getMaxScaleOnAxis(), de = (i) => s.huesos[i].getWorldPosition(v).toArray(), p = s.obj.getWorldPosition(v).toArray();
       if (!H.has(s.quien)) H.set(s.quien, []);
-      H.get(s.quien).push({ e, p, cu: rumbo(s.huesos[1]), ca: rumbo(s.huesos[2]), pies: [13, 14].map((i) => { v.set(0, -6, 3).applyMatrix4(s.huesos[i].matrixWorld); return v.toArray(); }), cabeza: de(2), manos: [de(11), de(12)], oreja: [s.huesos[15].rotation.x, s.huesos[15].rotation.z, s.huesos[16].rotation.z] });
+      H.get(s.quien).push({ e, p, cu: rumbo(s.huesos[1]), ca: rumbo(s.huesos[2]), pies: [13, 14].map((i) => [-3.5, 3, 8].map((z) => { v.set(0, -6, z).applyMatrix4(s.huesos[i].matrixWorld); return v.toArray(); })), cabeza: de(2), manos: [de(11), de(12)], oreja: [s.huesos[15].rotation.x, s.huesos[15].rotation.z, s.huesos[16].rotation.z] });
     }
   }
   return H;
@@ -55,8 +55,8 @@ function mide(H) {
     let quieto = 0;
     for (let i = 1; i < N; i++) {
       const u = L[i], a = L[i - 1], alto = u.e * 100;
-      // El pie que apoya: el de más abajo de los dos.
-      if (va[i] > 0.35) { const j = u.pies[0][1] < u.pies[1][1] ? 0 : 1; mio.patina.push(min(2, vel(i, (x) => x.pies[j]) / va[i])); }
+      // El pie que apoya: el de más abajo de los dos; y de él, la parte que pisa (el talón, la planta o la punta), que es la que no debe correrse.
+      if (va[i] > 0.35) { const bajo = u.pies.map((p) => min(...p.map((x) => x[1]))), j = bajo[0] < bajo[1] ? 0 : 1; mio.patina.push(min(2, min(...[0, 1, 2].filter((n) => u.pies[j][n][1] < bajo[j] + 0.03 * alto).map((n) => vel(i, (x) => x.pies[j][n]))) / va[i])); }
       const d = max(...[(x) => x.cabeza, ...[0, 1].map((j) => (x) => x.manos[j])].map((f) => hypot(...[0, 1, 2].map((j) => f(u)[j] - f(a)[j])))) / PASO / alto;
       quieto = d < 0.0016 && abs(corto(u.ca - a.ca)) / PASO < 0.02 ? quieto + PASO : 0;
       mio.tieso = max(mio.tieso, quieto);

@@ -14,11 +14,11 @@ const PELO = '#fffaf2', HOCICO = '#fff1e3', NARIZ = '#2a1512', RUBOR = '#f7a68e'
 const NAVY = '#1c4d70', NARANJA = '#ff8f2e', ROJO = '#d8432f', ORO = '#ffce5a', CUERO = '#7a4526';
 /**
  * Huesos: 0 fijo, 1 cuerpo, 2 cabeza, 3 y 4 brazos (izquierda y derecha de quien mira), 5 y 6 patas, 7 ojos, 8 lo que lleva y se mece,
- * 9 y 10 antebrazos, 11 y 12 manos, 13 y 14 pies, 15 y 16 orejas. Un vértice entre el brazo y el antebrazo lleva los dos: la parte
+ * 9 y 10 antebrazos, 11 y 12 manos, 13 y 14 pies, 15 y 16 orejas, 17 la falda, de la cintura al ruedo. Un vértice entre el brazo y el antebrazo lleva los dos: la parte
  * decimal de `hueso` es cuánto obedece al siguiente (`HIJO`), y así el codo se dobla sin quebrarse.
  */
-const [FIJO, CUERPO, CABEZA, BRAZO_I, BRAZO_D, PATA_I, PATA_D, OJOS, SUELTO, MANO_I, MANO_D, PIE_I, PIE_D, OREJA_I, OREJA_D] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16];
-const HIJO = { [BRAZO_I]: 9, [BRAZO_D]: 10 };
+const [FIJO, CUERPO, CABEZA, BRAZO_I, BRAZO_D, PATA_I, PATA_D, OJOS, SUELTO, MANO_I, MANO_D, PIE_I, PIE_D, OREJA_I, OREJA_D, FALDA] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 17], CINTURA = 33;
+const HIJO = { [CUERPO]: FALDA, [BRAZO_I]: 9, [BRAZO_D]: 10 };
 
 const elipse = (cx, cy, cz, rx, ry, rz) => (x, y) => cz + rz * Math.sqrt(Math.max(0, 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2));
 const mofle = (y) => 0.05 * Math.exp(-((((y - 71) / 26.5 + 0.38) / 0.3) ** 2));
@@ -284,6 +284,8 @@ function manto(m, color, filo) {
 }
 const falda = (m, color, o = {}) => {
   const y0 = o.y ?? 7, r = o.r ?? 29, c = o.capas;
+  m.falda = y0;
+  m.vuelo = r;
   m.torno([[0, y0 + 1.5], [r - 1, y0], [r, y0 + 1.4], [r - 2.4, y0 + 8], [Math.max(r - 6, 25), y0 + 17], [23.4, 33], [21, 36]], color, { sz: 0.9, n: 36 });
   for (const [y, alto, tinte] of c ?? []) {
     const en = tabla([[y0, r], [y0 + 8, r - 2.4], [y0 + 17, Math.max(r - 6, 25)], [33, 23.4]]);
@@ -1076,7 +1078,12 @@ function molde(quien, prenda, ...tonos) {
     m.tinte = null;
   }
   for (const k of con ?? []) PRENDAS[k](m, baja);
-  const g = m.geometria(), h = g.attributes.hueso, n = h.count, si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
+  const g = m.geometria(), h = g.attributes.hueso, n = h.count, alto = g.attributes.position;
+  // (641) De la cintura para abajo, la tela y lo que lleva encima (un delantal, el manto) obedecen cada vez más a la falda. Un abrigo corto (el del
+  // faro, el del teleférico) no: es tieso y de él cuelgan la mochila y lo demás; con él solo se acorta el paso (peso.js).
+  Object.assign(g.userData, prenda && !con ? molde(quien)[0].userData : { falda: m.falda, vuelo: m.vuelo });
+  if (g.userData.falda < 9) for (let i = 0; i < h.count; i++) if (h.getX(i) % 100 === CUERPO && alto.getY(i) < CINTURA) h.setX(i, h.getX(i) + 0.98 * tope((CINTURA - alto.getY(i)) / (CINTURA - g.userData.falda - 2)));
+  const si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
     const v = h.getX(i) % 100, a = Math.floor(v + 1e-4), r = Math.max(0, v - a);
     si[i * 4] = a;
@@ -1116,8 +1123,8 @@ export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0, con = null }
   const pata = (l) => (art.sentado ? [11 * l, 13, 4] : [9.6 * l, 19, 0]), pie = (l) => (art.sentado ? [19 * l, 9, 17] : [9.6 * l, 6, 0]);
   const puntos = [
     [0, 0, 0], [0, 12 + dy, 0], [0, 49 + dy, 0], baja(ai.h.toArray()), baja(ad.h.toArray()), pata(-1), pata(1), [0, 73.2 + dy, OJO_Z], baja(porDonde),
-    baja(ai.c.toArray()), baja(ad.c.toArray()), baja(ai.f.toArray()), baja(ad.f.toArray()), pie(-1), pie(1), baja(art.orejas[0]), baja(art.orejas[1]),
-  ], padre = [-1, 0, 1, 1, 1, 0, 0, 2, deQuien, 3, 4, 9, 10, 5, 6, 2, 2];
+    baja(ai.c.toArray()), baja(ad.c.toArray()), baja(ai.f.toArray()), baja(ad.f.toArray()), pie(-1), pie(1), baja(art.orejas[0]), baja(art.orejas[1]), [0, CINTURA + dy, 0],
+  ], padre = [-1, 0, 1, 1, 1, 0, 0, 2, deQuien, 3, 4, 9, 10, 5, 6, 2, 2, 1];
   const b = puntos.map(() => new T.Bone());
   b.forEach((h, i) => {
     const p = padre[i] < 0 ? [0, 0, 0] : puntos[padre[i]];
@@ -1134,6 +1141,7 @@ export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0, con = null }
   cuerpo.boundingSphere = linea.boundingSphere = CABE;
   linea.layers.set(1);
   obj.scale.setScalar(alto / 100);
+  b[FALDA].userData.tela = g.userData.vuelo;
   const anima = gestos(quien, b, puntos, art, { fase, giro, dy });
   anima(0);
   /** Le pone una prenda de temporada y la devuelve, para enseñarla o guardarla. */
@@ -1169,7 +1177,7 @@ export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0, con = null }
     return g;
   };
   /** Se cambia de ropa sin dejar lo que hace: el mismo esqueleto con otra piel. */
-  const cambia = (otro) => { [cuerpo.geometry, linea.geometry] = molde(otro); };
+  const cambia = (otro) => { [cuerpo.geometry, linea.geometry] = molde(otro); b[FALDA].userData.tela = cuerpo.geometry.userData.vuelo; };
   return { obj, anima, viste, guarda, suelta, da, cambia, quien, alto, suelto: b[SUELTO], huesos: b };
 }
 export const QUIENES = Object.keys(VESTIR);
