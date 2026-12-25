@@ -44,7 +44,7 @@ function empedrado(P) {
     m.pon(g, `#${caro.getHexString()}`);
     for (let f = Math.floor(Math.min(...pie.map((p) => p.s)) / H); f <= Math.max(...pie.map((p) => p.y)) / H; f++) for (let i = f & 1; i < pie.length - 1; i += 2) {
       const p = pie[i], n = pie[Math.min(pie.length - 1, i + 1)], b = pie[Math.max(0, i - 1)], y0 = f * H, tapa = Math.min(p.y, n.y, b.y);
-      if (y0 + H > tapa + 0.1 || y0 + H * 0.6 < Math.min(p.s, n.s, b.s) || p.alto < 0.7) continue;
+      if (y0 + H > tapa + 0.1 || y0 + H * 0.6 < Math.min(p.s, n.s, b.s) || p.alto < 0.7 || p.y > (P.muroHasta ?? 99)) continue;
       const w = Math.hypot(n.x - b.x, n.z - b.z) || 1.4;
       m.bloque(w * (0.93 + az() * 0.04), H * 0.94, 0.34 + az() * 0.1, P.muro[Math.floor(az() * P.muro.length)], { x: p.x + p.c.w.x * 0.1 * l, y: y0 + H / 2, z: p.z + p.c.w.z * 0.1 * l, ry: Math.atan2(-(n.z - b.z), n.x - b.x), r: 0.05 });
     }

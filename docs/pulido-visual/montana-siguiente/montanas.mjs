@@ -63,7 +63,7 @@ const LETREROS = [(t) => {
   return cambia(t, 'Math.abs(y - p.y) * 0.7', 'Math.max(0, Math.abs(y - p.y) - 0.35) * 6');
 }];
 /** En el teléfono, el nombre de un campamento no se sale por la izquierda. */
-const ROTULOS = [(t) => cambia(t, '    return enPantalla(p ?? tu.p, dx, dy);', "    const r = enPantalla(p ?? tu.p, dx, dy);\n    if (an < 600 && /^c/.test(k)) r[0] = Math.max(r[0], k === 'cima' ? 112 : 99);\n    return r;")];
+const ROTULOS = [(t) => cambia(t, '    return enPantalla(p ?? tu.p, dx, dy);', "    const r = enPantalla(p ?? tu.p, dx, dy);\n    if (an < 600 && /^c/.test(k)) { const x = k === 'cima' ? Math.min(133, Math.max(112, an * 0.342)) : 99; if (k === 'cima' && r[0] < x - 6) r[1] -= 21; r[0] = Math.max(r[0], x); }\n    return r;")];
 /** Lo de todas: las patas que cuelgan, el farolito, los letreros y los rótulos. */
 const CLAROS = [(t) => cambia(cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { sinMatas } from './terreno.js';"), 'const libre = (x, z, r) => lejos', 'const libre = (x, z, r) => !sinMatas(x, z) && lejos')];
 const COMUN = { 'gestos.js': CUELGAN, 'vida.js': FAROLITO, 'letreros.js': LETREROS, 'montar.js': ROTULOS, 'vegetacion.js': CLAROS };
@@ -147,7 +147,7 @@ const CONCHA = {
       float da = 9., db = 9., cual = 0.; vec2 dl = vec2(0.);
       for (int i = 0; i < 19; i++) { vec2 e = UV - CT[i]; float d = length(e); if (d < da) { db = da; da = d; cual = float(i); dl = e; } else if (d < db) db = d; }
       float gi = (atan(UV.y, UV.x)/3.14159)*13., gg = fract(gi), orla = smoothstep(.755, .765, qf), canto = mix(min(db - da, .76 - qf), min(qf - .76, min(gg, 1. - gg)*.22), orla);
-      cual = mix(cual, 20. + floor(gi), orla); float az1 = azar1(vec2(cual, 7.));
+      canto = mix(canto, .2, smoothstep(12.5, 10.5, length((P.xz - vec2(15., -3.))*vec2(.85, 1.15)))*smoothstep(33., 35., P.y)); cual = mix(cual, 20. + floor(gi), orla); float az1 = azar1(vec2(cual, 7.));
       float onda = canto + (ruido(UV*9.) - .5)*.010, k1 = smoothstep(.052, .057, onda), k2 = smoothstep(.098, .103, onda), k3 = smoothstep(.150, .155, onda);
       vec3 piedra = mix(vec3(.030,.165,.105), vec3(.050,.215,.115), az1);
       if (orla < .5) { piedra = mix(piedra, piedra*vec3(1.42,1.26,1.12), k1); piedra = mix(piedra, piedra*vec3(1.42,1.24,1.10), k2); piedra = mix(piedra, piedra*vec3(1.55,1.24,1.02), k3); }
@@ -226,7 +226,7 @@ export const rioBajo = cinta(`)],
   };
   V['m-piedra'] = con('piedra', {
     'terreno.js': [terreno('piedra')],
-    'camino.js': [(t) => cambia(t, "from './util.js';\nimport { UA }", "from './util.js';\nimport { ruido } from './util.js';\nimport { UA }"), piezas('piedra-piezas', { cama: '#e6d2b2', piedra: { losa: ['#dcc8a8', '#cdb795', '#e8d8bb', '#bfa888'], grada: ['#e8d8bb', '#cdb795'], borde: ['#5a525c', '#665a60', '#4a4550'], muro: ['#8d7f80', '#7a6e73', '#9c8d8b', '#6b6068'] } }, (q) => q.replace('/*POZAS*/', () => lee('piedra').match(/const POZAS = (\[\[.*?\]\]);/)[1]))],
+    'camino.js': [(t) => cambia(t, "from './util.js';\nimport { UA }", "from './util.js';\nimport { ruido } from './util.js';\nimport { UA }"), piezas('piedra-piezas', { cama: '#e6d2b2', piedra: { losa: ['#dcc8a8', '#cdb795', '#e8d8bb', '#bfa888'], grada: ['#e8d8bb', '#cdb795'], borde: ['#5a525c', '#665a60', '#4a4550'], muro: ['#8d7f80', '#7a6e73', '#9c8d8b', '#6b6068'], muroHasta: 38 } }, (q) => q.replace('/*POZAS*/', () => lee('piedra').match(/const POZAS = (\[\[.*?\]\]);/)[1]))],
     ...COMUN,
     'suelo.js': [roca(BASALTO)],
     'teleferico.js': [teleferico([70, 26])],

@@ -3,14 +3,16 @@ import { readFile, writeFile } from 'node:fs/promises';
 const P = new URL('pagina/index.html', import.meta.url);
 /** v: 1 entra · 2 entra con cambios · 3 no conviene. ve: [monitor, teléfono]. */
 export const M = [
-  { k: 'pinar', n: 'Los pinares', sube: 'Se sube de torre en torre, por puentes colgantes y escalones de piedra.', fotos: ['otra-pinar', 'otra-pinar-cerca', 'otra-pinar-cima'], ve: [100, 100], llamadas: 300, kb: 22, lotes: '1', v: 1, por: 'Es la que mejor se ve por todos lados, y el camino no se esconde nunca.', saldo: 'Se lee' },
-  { k: 'piedra', n: 'El volcán de la laguna', sube: 'Se cruza la caída de agua, se pasa por un túnel de lava y se rodea la laguna por dentro.', fotos: ['m-piedra', 'm-piedra-cerca', 'm-piedra-cima'], ve: [88, 86], llamadas: 297, kb: 22, lotes: '1', v: 2, por: 'Falta pasar el rótulo de la cumbre al otro lado de la bandera: en el teléfono se corta.', saldo: 'Se lee' },
+  { k: 'pinar', n: 'Los pinares', sube: 'Se sube de torre en torre, por puentes colgantes y escalones de piedra.', vivo: 'El viento mece las copas de los pinos y los puentes.', ve: [100, 100], llamadas: 306, kb: 25, lotes: '1', v: 1, por: 'Es la que mejor se ve por todos lados, y el camino no se esconde nunca.', saldo: 'Se lee' },
+  { k: 'piedra', n: 'El volcán de la laguna', sube: 'Se cruza el agua por un paso de lajas, se entra en un túnel de lava y se rodea la laguna por dentro.', vivo: 'El agua rebosa de poza en poza, y su luz baila en la pared.', ve: [88, 86], llamadas: 302, kb: 27, lotes: '1', v: 1, por: 'Es la que más cosas tiene por ver de cerca. En el túnel, «Tú» se esconde un momento.', saldo: 'Se lee' },
+  { k: 'tortuga', n: 'La tortuga dormida', sube: 'El caparazón es la montaña: se sube de placa en placa, en tres vueltas.', vivo: 'Respira despacio y, cada medio minuto, abre un ojo.', ve: [100, 100], llamadas: 302, kb: 26, lotes: '1', v: 2, por: 'En el teléfono, la cabeza sale cortada por la mitad: hay que acercarla al caparazón o correr la cámara.', saldo: 'Se lee' },
 ];
 const V = { 1: 'Entra', 2: 'Entra con cambios', 3: 'No conviene' };
 const foto = (f, w, h, alt) => `<div class="foto"><img src="img/${f}.webp" width="${w}" height="${h}" loading="lazy" alt="${alt}"></div>`;
 const articulo = (m) => `  <article class="monte" id="m-${m.k}">
-    <figure>${foto(m.fotos[0], 1920, 1080, `${m.n}, con todo el valle`)}<figcaption><b>${m.n}</b>${m.sube}</figcaption></figure>
-    <div class="tres"><figure>${foto(m.fotos[1], 1280, 900, `${m.n}, de cerca`)}<figcaption>De cerca</figcaption></figure><figure>${foto(m.fotos[2], 1280, 900, `${m.n}: la llegada`)}<figcaption>La llegada</figcaption></figure><figure class="tel">${foto(`m-${m.k}-tel`, 780, 1688, `${m.n} en la app, en el teléfono`)}<figcaption>En la app, con cifras de prueba</figcaption></figure></div>
+    <figure>${foto(`m-${m.k}`, 1920, 1080, `${m.n}, con todo el valle`)}<figcaption><b>${m.n}</b>${m.sube} ${m.vivo}</figcaption></figure>
+    <div class="tres"><figure>${foto(`m-${m.k}-cerca`, 1280, 900, `${m.n}, de cerca`)}<figcaption>De cerca</figcaption></figure><figure>${foto(`m-${m.k}-cima`, 1280, 900, `${m.n}: la llegada`)}<figcaption>La llegada</figcaption></figure><figure class="tel">${foto(`m-${m.k}-tel`, 780, 1688, `${m.n} en la app, en el teléfono`)}<figcaption>En la app, con cifras de prueba</figcaption></figure></div>
+    <figure class="noc">${foto(`m-${m.k}-noche`, 1920, 1080, `${m.n}, de noche`)}<figcaption>De noche</figcaption></figure>
     <p class="vere"><b class="v${m.v}">${V[m.v]}.</b> ${m.por}</p>
   </article>`;
 const tabla = `  <div class="pre" id="comparadas"><h3>¿Se pueden llevar a la app?</h3><p class="lead">Las probé dentro de la app de verdad, en una copia. El límite de exigencia es 320, y «Tú» tiene que verse en el 85 % del camino o más.</p></div>
