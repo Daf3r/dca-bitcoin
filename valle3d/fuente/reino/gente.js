@@ -3,7 +3,9 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cocida } from './cuaja.js';
 import { en, PENAS } from './forma.js';
-import { estatua, estatuaLigera, pielYLinea } from './osos.js';
+import { contesta } from './gestos-mundo.js';
+import { U } from './materiales.js';
+import { estatuaLigera, oso, pielYLinea } from './osos.js';
 import { LIGERA } from './taller.js';
 import { altura } from './terreno.js';
 
@@ -24,13 +26,20 @@ export function vecindad() {
   const l = VECINOS.map((q) => estatuaLigera(q[0]).map((g) => g.applyMatrix4(donde(q)))), junta = (i, a, b) => mergeGeometries(l.slice(a, b).map((g) => g[i]));
   return [[0, PROPIOS], [PROPIOS]].map((r) => [junta(0, ...r), junta(1, ...r)]);
 }
-/** Desde la portada van en una sola malla; al acercarse la cámara (el teleférico, el globo, el gato, el Modo foto), los osos de verdad, con los moldes de la plaza, que se arman
- * esa primera vez. */
+/** Los de verdad, con huesos, cada quien en su sitio. */
+export const deVerdad = () => VECINOS.map(([q, x, y, z, ry], i) => {
+  const s = oso(q, { alto: (q === 'osezna' ? 72 : 100) * K, fase: i * 1.37 + 0.4 });
+  s.obj.position.set(x, y ?? altura(x, z), z);
+  s.obj.rotation.y = ry;
+  return s;
+});
+/** Desde la portada van en una sola malla; al acercarse la cámara (el teleférico, el globo, el gato, el Modo foto), los osos de verdad, con los moldes de la plaza y
+ * cada quien con su gesto, que se arman esa primera vez. */
 export function vecinos() {
   const [piel, linea] = pielYLinea(), malla = (g, m) => { const o = new T.Mesh(g, m); o.scale.setScalar(K); o.layers.set(1); return o; };
   const lejos = new T.Group(), cerca = new T.Group(), G = new T.LOD(), aqui = VECINOS.map(([, x, y, z]) => new T.Vector3(x, (y ?? altura(x, z)) + 2, z));
   // El contorno son los mismos puntos, sin ojos ni nariz.
-  const filo = []; let de = 0;
+  const filo = [], vivos = []; let de = 0;
   const g = mergeGeometries((LIGERA() ? [1] : [1, 2]).map((k) => {
     const { P, N, C, I, borde } = cocida(k), q = new T.BufferGeometry();
     for (let i = 0; i < borde; i++) filo.push(I[i] + de);
@@ -46,8 +55,12 @@ export function vecinos() {
   G.update = (cam) => {
     // Lo grande que se ve, no solo lo cerca que está: así también cuenta el zoom.
     const d = Math.min(...aqui.map((p) => p.distanceTo(cam.position))) * Math.tan(((cam.fov ?? 40) * Math.PI) / 360), si = d < 34;
-    if (si && !cerca.children.length) for (const q of VECINOS) { const [a, b] = estatua(q[0]), M = donde(q), p = malla(a.applyMatrix4(M), piel); p.castShadow = true; cerca.add(p, malla(b.applyMatrix4(M), linea)); }
-    if (si) cerca.updateMatrixWorld(true); // recién armados, ya en su sitio: sin esto faltan un cuadro
+    if (si) {
+      if (!vivos.length) for (const s of deVerdad()) { s.obj.traverse((o) => o.layers.set(1)); cerca.add(s.obj); vivos.push(s); }
+      const t = U.uTiempo.value;
+      for (const s of vivos) s.anima(t, contesta(s.quien, U.uTu.value, t));
+      cerca.updateMatrixWorld(true); // ya en su sitio este mismo cuadro
+    }
     cerca.visible = si; lejos.visible = !si;
   };
   return G;

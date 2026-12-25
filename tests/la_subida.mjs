@@ -1,5 +1,5 @@
 // (652) La subida al reino se cree y se ve: ningún saldo deja a «Tú» detrás de una puerta, su cara y los 76 faroles se ven en todo el camino, desde el monitor y
-// desde el teléfono, y ni el globo ni las cabinas rozan la montaña. Sin navegador: rayos contra las mallas de verdad. Necesita npm ci --prefix valle3d.
+// desde el teléfono, y ni el globo ni las cabinas rozan la montaña; y sus vecinos se mueven sin tirones. Sin navegador: rayos contra las mallas de verdad. Necesita npm ci --prefix valle3d.
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,7 +11,7 @@ const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { conso
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 /** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 const { build } = await import('../valle3d/mundos.mjs'), { outputFiles } = await build({
-  stdin: { contents: `${process.env.MUNDO ? `export { caras } from './${process.env.MUNDO}/gente.js';` : ''} export { LETREROS } from './mundo.js';` + "export * from './terreno.js'; export { OCULTOS } from './monte.js'; export { refugios, caminoEncendido, rio } from './ladera.js'; export { sitios } from './postes.js'; export * as G from './globo.js'; export { CABINA, enElCable } from './teleferico.js'; export * as T from 'three';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
+  stdin: { contents: `${process.env.MUNDO ? `export { caras, deVerdad } from './${process.env.MUNDO}/gente.js'; export { contesta } from './gestos-mundo.js';` : ''} export { GATO, LETREROS } from './mundo.js';` + "export * from './terreno.js'; export { OCULTOS } from './monte.js'; export { refugios, caminoEncendido, rio } from './ladera.js'; export { sitios } from './postes.js'; export * as G from './globo.js'; export { CABINA, enElCable, ESTACION } from './teleferico.js'; export * as T from 'three';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
   write: false, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'subida-')), archivo = join(casa, 'm.mjs');
@@ -106,6 +106,11 @@ if (v.LETREROS.sobre.length) {
     for (const k of vistas) for (const t of casillas.get(k) ?? []) if (ray.intersectTriangle(A.fromArray(t), B.fromArray(t, 3), C.fromArray(t, 6), false, O)) m = Math.min(m, O.distanceTo(ray.origin));
     return m;
   };
+  // (600) Los escondites del gato que en este mundo quedan en otra parte.
+  for (const [id, { en: [x, y, z] }] of Object.entries(v.GATO)) {
+    const piso = id === 'estacion' ? y - v.ESTACION.y - 0.06 /* las tablas del andén */ : toca([x, y + 1, z], [0, -1, 0], 3) - 1, ve = cams.map((o) => [0.5, 0.9, 1.3].flatMap((h) => [-0.35, 0, 0.35].map((a) => libre(o, W.set(x + a, y + h, z).clone()))).filter(Boolean).length);
+    cumple(abs(piso) < 0.2 && ve[0] > 5, `el gato, en «${id}», pisa firme (${piso.toFixed(2)} m) y se ve (${ve.join(' y ')} de 9)`);
+  }
   const caras = v.caras().map((/** @type {number[]} */ c) => new T.Vector3(...c)), malos = [];
   for (const [s, lado, sube] of v.LETREROS.sobre) {
     const { p, i } = enLargo(s), { w } = v.camino[i], n = hypot(w.x, w.z), x = p.x + (w.x / n) * lado, y = p.y + sube, z = p.z + (w.z / n) * lado;
@@ -151,6 +156,33 @@ for (const cual of [0, 1]) {
   }
   // Lo más justo es la ladera junto a la estación de abajo, igual que en el valle de siempre (0.4 m).
   cumple(cab[0] > 0.25, `teleférico: ${cab[0].toFixed(1)} m a las cabinas (al ${(cab[1] * 100).toFixed(0)} % del recorrido, junto a ${junto(cab[2])})`);
+}
+// ── Los vecinos, de cerca: un minuto y medio de gestos, a treinta cuadros por segundo. Ni la cabeza ni las patitas dan un tirón (la que saluda se agita a propósito, como en la plaza), y lo que llevan va en la mano ──
+if (v.deVerdad) {
+  const w = new T.Vector3(), peor = [0, ''], suelta = [0, ''];
+  for (const s of v.deVerdad()) {
+    const piel = s.obj.children.find((/** @type {any} */ q) => q.isSkinnedMesh), h = piel.skeleton.bones, antes = new Map();
+    let agarra = null, saludo = -9;
+    for (let i = 0; i < 2700; i++) {
+      const t = 40 + i / 30;
+      const hace = v.contesta(s.quien, PARADAS[1], t);
+      if (hace.saluda) saludo = i;
+      s.anima(t, hace);
+      s.obj.updateMatrixWorld(true);
+      for (const k of [2, 11, 12]) {
+        const p = h[k].getWorldPosition(w).clone(), [a, b] = antes.get(k) ?? [], tiron = a && b ? p.clone().sub(a).sub(a.clone().sub(b)).length() * 30 : 0;
+        if (tiron > peor[0] && !(k === 11 && i - saludo < 3)) peor.splice(0, 2, tiron, `${s.quien}, hueso ${k}, segundo ${t.toFixed(1)}`);
+        antes.set(k, [p, a]);
+      }
+      if (['guarda', 'herrera', 'jardinera'].includes(s.quien)) { // lo suelto, visto desde la palma: no se mueve
+        const q = h[8].getWorldPosition(new T.Vector3()); h[12].worldToLocal(q);
+        agarra ??= q.clone();
+        const d = q.distanceTo(agarra); if (d > suelta[0]) suelta.splice(0, 2, d, `${s.quien}, segundo ${t.toFixed(1)}`);
+      }
+    }
+  }
+  cumple(peor[0] < 0.6, `los ${v.deVerdad().length} vecinos, de cerca, se mueven sin tirones (${peor[0].toFixed(2)} m/s de un cuadro a otro: ${peor[1]})`);
+  cumple(suelta[0] < 0.001, `lo que llevan no se despega de la mano (${(suelta[0] * 1000).toFixed(1)} mm)`);
 }
 console.log(mal ? `${mal} mal` : 'OK');
 process.exit(mal ? 1 : 0);

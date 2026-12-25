@@ -26,7 +26,7 @@ window.mide = async (an, al, ligero, { solo, ...op }) => {
   const v = await montar(c, { caja: () => [an, al], altitud: 0.6, ligero, fijo: true, foto: !solo, alArmar: (a) => { e = a.e; }, ...op });
   tarda = performance.now() - tarda;
   let calls = 0, triangles = 0;
-  // Con `foto`, cada cuadro lleva de una vez lo que la app reparte entre varios: el espejo del agua, las sombras y la escena. Es lo más caro que puede salir.
+  // Con «foto», cada cuadro lleva de una vez lo que la app reparte entre varios: el espejo del agua, las sombras y la escena. Es lo más caro que puede salir.
   for (let i = 0; i < 3 && !solo; i++) { v.cuadro({ t: 40 + i }); calls = Math.max(calls, v.info.calls); triangles = Math.max(triangles, v.info.triangles); }
   let bytes = 0; e.traverse((o) => { if (o.geometry) formas.add(o.geometry); });
   for (const g of formas) for (const q of [...Object.values(g.attributes), g.index]) bytes += (q?.array ?? q?.data?.array)?.byteLength ?? 0;

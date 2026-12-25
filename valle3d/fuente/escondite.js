@@ -5,12 +5,15 @@ import * as T from 'three';
 import { ESCONDITES } from '../../app/static/gato.js';
 import { animal } from './animales.js';
 import { alCallejon, delCallejon, FONDO } from './mascotas.js';
+import { GATO } from './mundo.js';
 import { PISO } from './pueblo.js';
 import { altura } from './terreno.js';
 import { paso } from './util.js';
 import { irse, llegar, vaiven } from './vaiven.js';
 
 const ALTO = 1.75, DURA = 1.9, salta = (p, alto = 0.5, aire = 0.6) => ({ brinca: [p], largo: 99, alto, aire, pausa: 0.05 }), anda = (v, ...via) => ({ anda: via, v }), suelo = ([x, z]) => [x, altura(x, z), z];
+/** Su sitio: el de la app o, si en este mundo ese lugar queda en otra parte, el del mundo. */
+const sitioDe = (id) => (GATO[id] ? { ...ESCONDITES[id], en: GATO[id].en } : ESCONDITES[id]);
 /** El monte de este lado de la laguna. */
 const MONTE = [[22.4, 111.3], [25.6, 110.9]];
 /**
@@ -41,7 +44,7 @@ export function escondite({ barca, gente = () => [] }) {
   };
   /** Dónde está su sitio ahora mismo: la barca se mece. */
   const mira = () => {
-    const s = ESCONDITES[id];
+    const s = sitioDe(id);
     if (!s.sobre) return Object.assign(casa, { x: s.en[0], y: s.en[1], z: s.en[2], ry: s.en[3] });
     barca.updateMatrixWorld();
     barca.localToWorld(V.set(s.en[0], s.en[1], s.en[2]));
@@ -50,10 +53,10 @@ export function escondite({ barca, gente = () => [] }) {
   const muda = () => {
     for (const a of hechos.values()) a.obj.visible = false;
     id = quiere;
-    const s = ESCONDITES[id];
+    const s = sitioDe(id);
     if (!s?.en) { va = null; return; }
     const plan = () => {
-      const { baja = [], via, llano, v = 2.3 } = s.sobre && casa.x < 29.4 ? REMANSO : SALE[id], c = [casa.x, casa.y, casa.z], pie = baja.at(-1) ?? c;
+      const { baja = [], via, llano, v = 2.3 } = s.sobre && casa.x < 29.4 ? REMANSO : (GATO[id] ?? SALE[id]), c = [casa.x, casa.y, casa.z], pie = baja.at(-1) ?? c;
       const lejos = (p, i) => { const q = baja[i - 1] ?? c; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
       return { baja, via, llano, v, c, a: [pie[0], pie[2]], brincos: baja.map((p, i) => salta(p, i ? 0.35 : 0.5, 0.4 + 0.07 * lejos(p, i))) };
     };

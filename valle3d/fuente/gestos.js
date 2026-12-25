@@ -1,6 +1,7 @@
 // Cómo se mueven los ositos. Cada brazo tiene hombro, codo y muñeca: aquí se dice dónde va la patita y hacia dónde mira la palma, y el
 // brazo se dobla solo para llegar. Al caminar, el brazo de un lado va con la pata del otro; el pie se apoya plano y empuja con la punta.
 import * as T from 'three';
+import { oficiosMundo } from './gestos-mundo.js';
 import { PATAS_CUELGAN } from './mundo.js';
 import { peso } from './peso.js';
 import { paso, tope } from './util.js';
@@ -304,6 +305,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       mueve(diestro, x * 0.93, x * 0.36, 0);
       return [0.05 * abs(sin(v / 2)), 0, 0.05 * sin(v / 2)];
     },
+    ...oficiosMundo({ cada, mueve, inclina, zurdo, diestro, su, casa: base[8] }), // (652)
   }[quien] ?? (() => [0, 0, 0]);
   const ORO = new T.Quaternion();
   const pesa = peso(b, base);

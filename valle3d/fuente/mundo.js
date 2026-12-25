@@ -22,6 +22,8 @@ export const CUMBRE = null;
 /** La película: por qué lado de «Tú» va la cámara a cada metro (radianes; a la izquierda, menos), en un camino de `L` metros. Al llegar a la cabaña y a la torre se
  * pone a la derecha y, al pasar, a la izquierda: así él las tapa lo menos posible. Y cuánto aprieta el paso: con un camino más largo, más. */
 export const GIRO = (L) => [[0, -0.12], [24, 0.06], [48, 0.32], [59, 0.33], [81, -0.1], [92, 0], [110, 0.24], [133, -0.1], [152, -0.06], [L, -0.12]], PRISA = 1;
+/** (600) Los escondites del gato que aquí quedan en otra parte: `en`, dónde se pone, y cómo se va (escondite.js: `SALE`). */
+export const GATO = {};
 /** La montaña nevada de detrás, a la derecha. */
 export const OTRA_DETRAS = true;
 /** Lo que cambia en el color del suelo del valle (suelo.js: `PIEL`): aquí, nada. */

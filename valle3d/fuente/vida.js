@@ -5,8 +5,9 @@ import { antesDeIr } from './camina.js';
 import { brillo, halos } from './camino.js';
 import { juego } from './detalles.js';
 import { TOMA } from './gestos.js';
+import { enCampamento } from './gestos-mundo.js';
 import { MUELLE } from './laguna.js';
-import { mate } from './materiales.js';
+import { mate, U } from './materiales.js';
 import { FAROLITO } from './mundo.js';
 import { oso } from './osos.js';
 import { PISO } from './pueblo.js';
@@ -74,7 +75,7 @@ export function vida() {
   pon('chiquitin', o.x + 3.05, o.y, o.z + 0.45, { alto: 4.5, ry: -0.2 }, conNieve('chiquitin', 0, saludo(17, 12.5, 1)));
   // «Tú», donde acaba lo recorrido.
   const quieto = saludo(13, 4), sube = { anda: 0, zanco: 0 };
-  const yo = pon('tu', 0, 0, 0, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, (t) => (sube.anda > 0.01 ? sube : quieto(t)));
+  const yo = pon('tu', 0, 0, 0, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, (t) => (sube.anda > 0.01 ? sube : { ...quieto(t), ...enCampamento(U.uTu.value, t) }));
   // El pueblo.
   const A = 3.55, N = talla('2026-12-24');
   pon('panadera', -33.4, PISO, 97.6, { alto: A, ry: 0.06 }, brinco(15, 6));

@@ -22,6 +22,11 @@ export const FAROLITO = 1.12, PATAS_CUELGAN = true;
 export const CUMBRE = { p: [82, 45, 44], o: [44.2, 47, -2.6], fov: 30 };
 /** Por la izquierda no lo tapan los torreones ni las torres; solo desaparece, un paso, al cruzar cada puerta. */
 export const GIRO = (L) => [[0, -0.12], [60, -0.16], [112, -0.24], [160, -0.4], [235, -0.4], [290, -0.24], [L, -0.2]], PRISA = 1.5;
+/** El gato: el andén del teleférico está más abajo, y su primera puerta es la de la casa de guardia. */
+export const GATO = {
+  estacion: { en: [47.65, 12.75, 32, 0.35], baja: [[50.2, 12.75, 30.4], [52.8, 11.7, 27.3]], via: [] },
+  cabana: { en: [-8.3, 12.46, 39.6, 0.1], via: [[-10.4, 39.8], [-14.2, 39], [-15.2, 36.4], [-15.2, 33]], llano: 12.42 },
+};
 /** La sierra nevada de detrás asomaría por los huecos de esta silueta. */
 export const OTRA_DETRAS = false;
 /** Al pie de la peña la hierba se vuelve tierra pisada, y la roca del suelo no se ve: la de verdad es la peña. */
