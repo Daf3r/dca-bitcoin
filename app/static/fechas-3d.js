@@ -52,12 +52,12 @@ const chubasco = (turno, h, tiempo) => turno === 'siesta' && h >= 13.5 && tiempo
 const serenata = (turno, h, plena) => plena && turno === 'duerme' && h >= 22 && h < 23.5;
 /** (534) En la canícula, del 15 de julio al 15 de agosto, las tardes no traen lluvia: de dos a cinco los oseznos se van a la laguna (valle3d/fuente/verano.js). */
 const canicula = (turno, f, h, tiempo) => (turno === 'tarde' || turno === 'vuelta') && h < 17 && f.slice(5) >= '07-15' && f.slice(5) <= '08-15' && !(tiempo in LLUEVE);
-/** (554) Un día en la playa: de lunes a miércoles Santo y del 1 al 4 de agosto, de ocho a cinco (el domingo, después de misa), medio pueblo se va en el tren
+/** (554) Un día en la playa: de lunes a miércoles Santo y del 1 al 4 de agosto, de ocho a cinco (el domingo, después de misa; si toca pintar el mural, después de pintarlo), medio pueblo se va en el tren
  * (valle3d/fuente/playa-gente.js). El jueves y el viernes hay silencio, el Sábado de Gloria van a la laguna y el 5 y el 6 la fiesta es en la plaza.
  * @param {string} f @param {number} h @param {string} pascua el Domingo de Pascua de ese año (AAAA-MM-DD) */
 export function diaDePlaya(f, h, pascua) {
   const md = f.slice(5), faltan = (Date.parse(`${pascua}T12:00:00Z`) - Date.parse(`${f}T12:00:00Z`)) / 864e5;
-  return ((md >= '08-01' && md <= '08-04') || (faltan >= 4 && faltan <= 6)) && h >= (new Date(`${f}T12:00:00Z`).getUTCDay() ? 8 : 10) && h < 17;
+  return ((md >= '08-01' && md <= '08-04') || (faltan >= 4 && faltan <= 6)) && h >= (!new Date(`${f}T12:00:00Z`).getUTCDay() ? 10 : sePinta(f, 10) ? 12 : 8) && h < 17;
 }
 /** (583) Flores y Palmas, como en Panchimalco: el primer domingo de mayo, con la procesión a las tres (valle3d/fuente/palmas.js). Va antes que la visita o el partido de ese domingo. */
 const palmas = (f, h, tiempo) => h >= 15 && h < 17.75 && /-05-0[1-7]$/.test(f) && new Date(`${f}T12:00:00Z`).getUTCDay() === 0 && !(tiempo in LLUEVE);

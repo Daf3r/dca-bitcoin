@@ -15067,7 +15067,7 @@ html[data-cielo="noche"] #d-recorrido { background: #14213f; }
   .rv-barra button[aria-pressed="false"] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 480px) { .rv-barra button { flex-basis: max(var(--toque), 15.6%); font-size: .8125rem; min-height: 56px; } /* el último que se ve queda a medias: así se nota que hay más */ .rv-cartel > div { padding: 13px 16px 14px; border-radius: 20px; } .rv-cartel h2 { font-size: 1.1875rem; } .rv-cartel p { font-size: .9375rem; } }
-@media (max-height: 520px) { .rv-barra button { grid-auto-flow: column; place-content: center; align-items: center; gap: 5px; min-height: var(--toque); font-size: .8125rem; } .rv-barra svg { width: 20px; height: 20px; } .rv-cartel { width: min(18rem, 42vw); } .rv-cartel p { font-size: .875rem; } }
+@media (max-height: 520px) { .rv-barra button { grid-auto-flow: column; place-content: center; align-items: center; gap: 5px; min-height: var(--toque); font-size: .8125rem; } .rv-barra svg { width: 20px; height: 20px; } .rv-cartel { width: min(18rem, 42vw); } .rv-cartel > div { padding: 10px 16px 11px; border-radius: 20px; } .rv-cartel h2 { font-size: 1.1875rem; } .rv-cartel p { margin-top: 3px; font-size: .875rem; line-height: 1.36; } }
 @media (prefers-reduced-motion: no-preference) {
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) .rv-cartel > div { animation: rv-llega .5s cubic-bezier(.2, .9, .3, 1) .25s backwards; }
   html:is([data-efectos="todos"], [data-efectos="esenciales"]) #d-recorrido[open] :is(.rv-barra, .cierre-libro) { animation: rv-sube .45s cubic-bezier(.2, .9, .3, 1) backwards; }
