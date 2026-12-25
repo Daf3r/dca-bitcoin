@@ -111,7 +111,8 @@ function algodon(l, tonos = ['#c9dfe6', '#ffffff']) {
 }
 
 // ── Lo que se mueve: cada vértice lleva en `hueso` cuánto lo mece el viento (0, nada). Todo sale del reloj. ──
-const MECE = { cabezaV: 'attribute float hueso;', vertice: 'transformed.x += hueso*.42*sin(uTiempo*1.05 + position.z*.22 + position.x*.05); transformed.z += hueso*.24*sin(uTiempo*.83 + position.x*.31); transformed.y += hueso*.10*sin(uTiempo*1.6 + position.x*.55 + position.z*.5);' };
+/** Cuando nieva arriba, también se blanquea lo de encima de las piezas: copas, peñas, tejados y barandas. */
+const MECE = { cabeza: 'uniform float uNevada;', color: 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.84,.90,1.), uNevada*smoothstep(.35,.7,nm.y)*smoothstep(25.,32.,vMundo.y));', cabezaV: 'attribute float hueso;', vertice: 'transformed.x += hueso*.42*sin(uTiempo*1.05 + position.z*.22 + position.x*.05); transformed.z += hueso*.24*sin(uTiempo*.83 + position.x*.31); transformed.y += hueso*.10*sin(uTiempo*1.6 + position.x*.55 + position.z*.5);' };
 /** Piezas que se mecen: `peso(x, y, z)` dice cuánto en cada punto. */
 function mecido(m, peso, haz) {
   const w = new Modelo(); w.m = m.m.clone(); w.detalle = m.detalle; haz(w);

@@ -16,7 +16,7 @@ const terreno = (forma, retoca = (q) => q) => (t) => {
   t = entre(t, '  const c = caminoCerca(x, z);\n  return c ?', '};\nconst trozos', `  const c = caminoCerca(x, z);
   if (!c || camino[c.i].que) return h;
   const a = ANCHO * camino[c.i].a;
-  return h > c.y ? mezcla(c.y - 0.12, h, paso(a * 1.05, a * 1.05 + 1.3, c.d)) : mezcla(c.y - 0.12, h, paso(a * 1.12, a * 1.12 + (FORMA.talud ?? 1.9), c.d));\n`);
+  return h > c.y ? mezcla(c.y - 0.12, h, paso(a * 1.05 + 0.5, a * 1.05 + 1.7, c.d)) : mezcla(c.y - 0.12, h, paso(a * 1.12, a * 1.12 + (FORMA.talud ?? 1.9), c.d));\n`);
   t = entre(t, "rellano('cabana', 872", 'const conRellanos', `for (const [n, [x, z, r, orla, largo]] of Object.entries(FORMA.rellanos)) { const p = new T.Vector3(x, FORMA.piso?.[n] ?? conC(x, z), z); rellanos[n] = p; listaRellanos.push({ p, r, orla, largo }); }\n`);
   t = cambia(t, 'export const rioAlto = cinta(medio.slice(0, corte + 1), 0.9, 6, conC, 0.05);', 'void corte;\nexport const rioAlto = cintaPlanta(FORMA.rioAlto, 0.9, conC, { suave1: 5 });');
   t = cambia(t, 'export const rioBajo = cinta(medio.slice(sigue), 0.9, 7, conRellanos, 0.05);', 'void sigue;\nexport const rioBajo = cintaPlanta(FORMA.rioBajo, 0.9, conRellanos, { suave1: 5 });');
@@ -57,7 +57,18 @@ const empiedra = ({ cama, piedra }) => (t) => {
 const CUELGAN = [(t) => cambia(t, "      fi.rotation.set(0.05 * sin(f * 1.1) + 0.05, 0, 0.05 * sin(f * 0.7));", "      if (quien !== 'guia') for (const [p, l, q] of [[pi, -1, 0], [pd, 1, 1.7]]) { const v = sin(f * 1.35 + q) * 0.5 + 0.5; p.rotation.set(0.4 + 0.34 * v * paso(-0.3, 0.5, sin(f * 0.21)), 0, 0); }\n      fi.rotation.set(0.05 * sin(f * 1.1) + 0.05, 0, 0.05 * sin(f * 0.7));")];
 /** El farolito de los tres, más adentro de su asiento. */
 const FAROLITO = [(t) => cambia(t, 'fz = o.z + 1.75;', 'fz = o.z + 1.12;')];
-const piezas = (cuales, { cama, piedra }, retoca = (q) => q) => (t) => {
+/** Los letreros de las etapas, siempre al filo del camino: antes que clavarlo lejos en la pared, se corre unos metros. */
+const LETREROS = [(t) => {
+  t = cambia(t, 'if (ds > 2 || ds < -abajo) continue;', 'if (ds > 6 || ds < -Math.max(abajo, 6) || camino[i].que) continue;');
+  t = cambia(t, 'for (const d of junto ? [2, 2.5, 3.1, 3.8] : [2, 2.5, 3.1]) {', 'for (const d of junto ? [1.5, 2, 2.5, 3.1] : [1.5, 1.9, 2.4]) {');
+  t = cambia(t, 'lejosDelCamino(x, z) < 1.6', 'lejosDelCamino(x, z) < 1.42');
+  return cambia(t, 'Math.abs(y - p.y) * 0.7', 'Math.max(0, Math.abs(y - p.y) - 0.35) * 6');
+}];
+/** En el teléfono, el nombre de un campamento no se sale por la izquierda. */
+const ROTULOS = [(t) => cambia(t, '    return enPantalla(p ?? tu.p, dx, dy);', "    const r = enPantalla(p ?? tu.p, dx, dy);\n    if (an < 600 && /^c/.test(k)) r[0] = Math.max(r[0], k === 'cima' ? 112 : 99);\n    return r;")];
+/** Lo de todas: las patas que cuelgan, el farolito, los letreros y los rótulos. */
+const COMUN = { 'gestos.js': CUELGAN, 'vida.js': FAROLITO, 'letreros.js': LETREROS, 'montar.js': ROTULOS };
+const piezas = (cuales, { cama, piedra, bandera }, retoca = (q) => q) => (t) => {
   t = cambia(t, "import { Modelo, mezcla, paso, semilla } from './util.js';", "import { Modelo, mezcla, paso, semilla, tope } from './util.js';");
   t = cambia(t, "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : 1;", "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : (q.a ?? 1);");
   t = empiedra({ cama, piedra })(t);
@@ -67,6 +78,7 @@ const piezas = (cuales, { cama, piedra }, retoca = (q) => q) => (t) => {
   // Las terrazas de los refugios, de la piedra del valle y más ceñidas.
   t = t.replaceAll("'#b9b7a4'", `'${piedra.losa[1]}'`).replaceAll("'#9aa6a8' : '#84959c'", `'${piedra.muro[1]}' : '${piedra.muro[3]}'`);
   t = cambia(t, 'repisa(t, 5, 3.3);', 'repisa(t, 3.7, 2.7);');
+  if (bandera) t = cambia(t, 'b.push([t.x + 2.7, t.y, t.z - 0.9, 8.8,', `b.push([t.x + ${bandera[0]}, t.y, t.z + ${bandera[1]}, ${bandera[2]},`);
   t = cambia(t, "function puente(m, a, b) {", "export function puente(m, a, b) {");
   t = cambia(t, '  void arroyo;\n  return G;', '  void arroyo;\n  agüita(G, m);\n  return G;');
   return `${t}\n${lee('camino-comun')}\n${retoca(lee(cuales))}\nexport { nubesPropias };`;
@@ -214,7 +226,7 @@ export const rioBajo = cinta(`)],
   V['m-piedra'] = con('piedra', {
     'terreno.js': [terreno('piedra')],
     'camino.js': [(t) => cambia(t, "from './util.js';\nimport { UA }", "from './util.js';\nimport { ruido } from './util.js';\nimport { UA }"), piezas('piedra-piezas', { cama: '#e6d2b2', piedra: { losa: ['#dcc8a8', '#cdb795', '#e8d8bb', '#bfa888'], grada: ['#e8d8bb', '#cdb795'], borde: ['#5a525c', '#665a60', '#4a4550'], muro: ['#8d7f80', '#7a6e73', '#9c8d8b', '#6b6068'] } }, (q) => q.replace('/*POZAS*/', () => lee('piedra').match(/const POZAS = (\[\[.*?\]\]);/)[1]))],
-    'gestos.js': CUELGAN, 'vida.js': FAROLITO,
+    ...COMUN,
     'suelo.js': [roca(BASALTO)],
     'teleferico.js': [teleferico([70, 26])],
     'faroles.js': faroles,
@@ -224,6 +236,7 @@ export const rioBajo = cinta(`)],
   V['m-tortuga'] = con('costa', {
     'terreno.js': [terreno('tortuga')],
     'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { pendiente } from './terreno.js';\nimport { pielYLinea } from './osos.js';"), piezas('tortuga-piezas', { cama: '#f3e2c2', piedra: { losa: ['#ecdcbd', '#dcc8a4', '#f5e8cf', '#cfba96'], grada: ['#f5e8cf', '#dcc8a4'], borde: ['#a99b80', '#bfb193', '#8f866f'], muro: ['#e4d3b0', '#d2bf9a', '#f0e2c6', '#c2ae8a'] } })],
+    ...COMUN,
     'suelo.js': [roca(CONCHA)],
     'teleferico.js': [teleferico([31, 37])],
     'faroles.js': faroles,
@@ -232,7 +245,8 @@ export const rioBajo = cinta(`)],
   });
   V['m-pinar'] = con('pinar', {
     'terreno.js': [terreno('pinar')],
-    'camino.js': [piezas('pinar-piezas', { cama: '#f3e4cc', piedra: { losa: ['#e9d9c0', '#d9c6ab', '#f3e6d0', '#cdb99f'], grada: ['#f3e6d0', '#d9c6ab'], borde: ['#9b8c86', '#b3a398', '#857873'], muro: ['#efdfc6', '#dccbb0', '#f6ead4', '#cfbda2'] } })],
+    'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { filos } from './terreno.js';"), piezas('pinar-piezas', { cama: '#f3e4cc', piedra: { losa: ['#e9d9c0', '#d9c6ab', '#f3e6d0', '#cdb99f'], grada: ['#f3e6d0', '#d9c6ab'], borde: ['#9b8c86', '#b3a398', '#857873'], muro: ['#b9a698', '#a59286', '#c8b6a5', '#94827a'] }, bandera: [-2.5, -1.6, 9.6] })],
+    ...COMUN,
     'suelo.js': [roca(GRANITO), (t) => cambia(t, 'nieve = 47', 'nieve = 99')],
     'teleferico.js': [teleferico([62, 25])],
     'faroles.js': faroles,

@@ -35,14 +35,18 @@ function montanaLejos({ px, d, k, en, monte = MONTE_HOY, ruta = RUTA_HOY, suelo 
     if (k) { x = top[0] + Math.sign(x - t0[0]) * s * a1; y = y1; }
     let u = (x - top[0]) * esc, z = W * 0.6;
     const h = (pie - y) * esc;
-    for (let v = 0; v < 60 && alza(u, 0) < h + 2.4 * Q; v++) u *= 0.96; // siempre por dentro del filo
+    for (let v = 0; v < 60 && alza(u, 0) < h * 1.045 + 2.4 * Q; v++) u *= 0.96; // siempre por dentro del filo
     while (z > 0 && alza(u, z) < h) z -= 0.4;
     return [u, h, z];
   // Lo que se sale de la falda, no; y de ahí en adelante, siempre por delante de la roca, sin saltos: así no se corta a media ladera.
   }).filter(([u, h]) => alza(u, 0) > h + 2 * Q && h > 2.5 * Q), V = 9, alFrente = crudo.map((_, i) => Math.max(...crudo.slice(Math.max(0, i - V), i + V + 1).map((q) => q[2]))), pts = crudo.map(([u, h], i) => {
     const l = alFrente.slice(Math.max(0, i - V), i + V + 1);
-    return [cen.x + u, h - 1.5 + 0.5 * Q, cen.z + l.reduce((a, b) => a + b, 0) / l.length + 2.2 * Q];
-  }), corte = Math.max(1, Math.round((pts.length - 1) * hasta));
+    // Va por delante de la ladera: visto desde la portada se corre hacia afuera. Se trae adentro hasta que quede sobre la roca y no contra el cielo.
+    const zf = l.reduce((a, b) => a + b, 0) / l.length + 2.2 * Q, S = (OJO.z - cen.z) / (OJO.z - cen.z - zf), alla = (w) => alza((cen.x + w) * S - cen.x, 0) - 1.5 - (OJO.y + (h - 1.5 - OJO.y) * S);
+    let w = u;
+    for (let v = 0; v < 120 && alla(w) < 3 * Q; v++) w += (0.3 * Q - w) * 0.03;
+    return [cen.x + w, h - 1.5 + 0.5 * Q, cen.z + zf];
+  }).filter((_, i) => crudo[i][1] < alto * 0.93), corte = Math.max(1, Math.round((pts.length - 1) * hasta));
   if (hasta > 0) { luz.tubo(pts.slice(0, corte + 1), 0.8 * Q, '#ffc66a', { n: 5, tramos: 260, tapas: false }); G.add(new T.Mesh(luz.geometria(), brillo({ vertexColors: true, noche: '#ffb648', fuerza: 1.7 }))); }
   if (hasta < 1) { gris.tubo(pts.slice(corte), 0.62 * Q, '#4a5966', { n: 5, tramos: 200, tapas: false }); G.add(new T.Mesh(gris.geometria(), mate())); }
   // Su pueblo, al pie: casitas y ventanas.

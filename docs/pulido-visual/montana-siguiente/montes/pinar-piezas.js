@@ -1,6 +1,10 @@
 // Las piezas de los pinares: el pino de la peña, la terraza de la cumbre y lo que va en las torres.
 /** El pino viejo de la peña: tronco torcido y copas planas, como mesas, todas hacia un lado. De 6 metros. */
 function pinoViejo(m, s = 1) {
+  const o = new T.Vector3().applyMatrix4(m.m), alto = 6 * new T.Vector3().setFromMatrixScale(m.m).x;
+  mecido(m, (_x, y) => 1.25 * Math.max(0, (y - o.y) / alto - 0.3) ** 1.4, (q) => pinoQuieto(q, s));
+}
+function pinoQuieto(m, s) {
   const az = semilla(Math.round(s * 1000)), V = ['#1f5f49', '#2c7a55', '#3f9360', '#64ad68'], T1 = '#6b4029';
   const e = 0.75 + az() * 0.5, tr = [[0, -0.8, 0], [0.12, 0.8, 0.05], [-0.25 * e, 2, 0.1], [0.35 * e, 3.4, 0], [0.75 * e, 4.7, 0.05], [0.6 * e, 5.6, 0]];
   m.tubo(tr, (t) => 0.36 - 0.26 * t, T1, { n: 7, tramos: 12 });
@@ -29,11 +33,19 @@ function llegada(m, v, ha, b, o) {
   b.push([o.x - 3.6, y - 0.1, o.z + 0.6, 7.6, 1.35, '#ffb43c']);
 }
 function propio(m, v, ha) {
-  const P = [[16.4, -9.6, 1.36], [20.6, -10, 0.8], [29.8, -8.6, 1.02], [38.6, 0, 0.84], [31.6, 0.4, 0.7], [12.8, -1.4, 0.92], [-3.4, -1.6, 1.16], [1.6, -0.6, 0.74], [5.2, -5, 0.86], [-8.4, -1.6, 0.92], [55.4, -4.4, 1.3], [52, -2, 0.74], [48, 1, 0.94], [61.4, 0.4, 1], [66.4, -4.4, 1.02], [54.6, 6.4, 0.8], [61.8, 7, 0.86], [-18.8, -6, 1.12], [-24.2, -8, 0.8], [74.6, -8, 1], [80.4, -6, 0.8], [37.2, 8.4, 0.76], [-9.4, 8, 0.7]];
+  const P = [[28.2, -4.6, 1.16], [16.4, -8.4, 0.8], [29.8, -8.6, 1.02], [38.6, 0, 0.84], [31.6, 0.4, 0.7], [12.8, -1.4, 0.92], [-3.4, -1.6, 1.16], [1.6, -0.6, 0.74], [5.2, -5, 0.86], [-8.4, -1.6, 0.92], [55.4, -4.4, 1.3], [52, -2, 0.74], [48, 1, 0.94], [61.4, 0.4, 1], [66.4, -4.4, 1.02], [54.6, 6.4, 0.8], [61.8, 7, 0.86], [-18.8, -6, 1.12], [-24.2, -8, 0.8], [74.6, -8, 1], [80.4, -6, 0.8], [37.2, 8.4, 0.76], [-9.4, 8, 0.7]];
   for (const [i, [x, z, s]] of P.entries()) m.en({ x, y: altura(x, z), z, s, ry: i % 2 ? 0.3 : Math.PI + 0.2 }, () => pinoViejo(m, s + i * 0.01));
   // Los peñascos caídos al pie de las torres.
   const az = semilla(83);
   for (let i = 0; i < 60; i++) { const [x0, x1] = i % 3 === 0 ? [-14, 7] : i % 3 === 1 ? [10, 40] : [44, 70], x = mezcla(x0, x1, az()), z = 13 + az() * 9, y = altura(x, z), s = 0.5 + az() ** 2 * 1.5; if (y > 24 || camino.some((c) => Math.hypot(c.p.x - x, c.p.z - z) < 2.2 + s) || Math.hypot(x - 41.4, z - 14) < 4) continue; m.pon(roca(i), ['#b3a398', '#9b8c86', '#c9b8a8'][i % 3], { x, y: y + s * 0.15, z, s, ry: az() * 6 }); }
+  // Peñas en el filo de cada torre y matas entre ellas: el borde se quiebra contra el cielo.
+  for (const l of filos) for (let i = 0; i < l.p.length * 2; i++) {
+    const [ax, az1] = l.p[i >> 1], [bx, bz] = l.p[((i >> 1) + 1) % l.p.length], t = (i % 2) * 0.5 + az() * 0.4, x = mezcla(mezcla(ax, bx, t), l.c[0], 0.2), z = mezcla(mezcla(az1, bz, t), l.c[1], 0.2), y = altura(x, z), s = 0.55 + az() * 0.95;
+    if (y < 23 || Math.abs(y - l.y) > 2.8 || camino.some((c) => Math.hypot(c.p.x - x, c.p.z - z) < 1.5 + s) || Object.values(rellanos).some((r) => Math.hypot(r.x - x, r.z - z) < 4.4)) continue;
+    if (az() < 0.3) { for (const [u, w, k] of [[0, 0, 0.8], [0.6, 0.2, 0.55], [-0.5, 0.3, 0.5]]) m.pon(tallada(new T.IcosahedronGeometry(k * s, 1)), ['#2c7a55', '#58a35f'], { x: x + u * s, y: y + k * s * 0.4, z: z + w * s, sy: 0.8, ry: i }); continue; }
+    m.pon(roca(i), ['#a99a90', '#bcab9c', '#8f8078'][i % 3], { x, y: y + s * 0.12, z, s, sy: s * (0.7 + az() * 0.7), ry: az() * 6, rz: (az() - 0.5) * 0.4 });
+  }
+  asiento(m, rellanos.osos, { arriba: '#b9a594', tapa: ['#cbb8a6', '#b9a594'], canto: ['#a08c80', '#b7a496', '#8d7a72'], pie: ['#8a776f', '#9d8a80', '#78675f'], ancho: [5.2, 5] });
   const T1 = tramosDe('puente');
   T1.forEach((t, i) => (i < 2 ? puenteTroncos : puenteColgante)(m, t));
 }
