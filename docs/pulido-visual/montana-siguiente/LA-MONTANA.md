@@ -579,6 +579,26 @@ Hacen falta diez mapas de diez millones para llegar a un bitcoin. El orden alter
 ## 13. Las islas del cielo
 **Decidido por el dueño el 25 de diciembre de 2026: «Seguir con la A».** La B se guarda sin borrarla (`m-cielo-b`, `montes/cielo-b.js` y `montes/cielo-piezas.js`).
 
+### La mitad de abajo: el puerto del cielo (composición, sin pulir)
+Se construye con `m-puerto`, que es `m-cielo-a` más `montes/cielo-a-puerto.js`. Fotos: `pagina/img/puerto*.webp`. La planta es la de hoy: las mismas casas, puertas, colores y vecinos.
+
+**La idea**: el pueblo se hizo con lo que sobró de los barcos. Los techos son cascos volteados o lonas de vela; la plaza, una cubierta de tablas; la piedra del viaducto, la misma roca de las islas. Arriba navega la montaña; abajo está el puerto de donde salen los barcos.
+
+| Lo de hoy | En el puerto |
+|---|---|
+| Techos de teja | Seis cascos de tablas, con proa, timón y su franja clara, y siete lonas a rayas. Dos casas vecinas nunca llevan lo mismo |
+| Ventanas y chimeneas | Ojos de buey de latón y mangas de aire |
+| Iglesia y kiosco | La cúpula es de gajos, como un globo; la nave, un casco. El kiosco lleva medio globo inflado encima |
+| Plaza de adoquín y faroles de hierro | Cubierta de tablas con norays; faroles de barco |
+| Estación | Toldo a rayas. Junto a la grada, una torre de amarre con su pasarela y **el barco del puerto**, que cuelga de un globo largo. Quien llega en tren sube ahí |
+| Detrás de las casas | Tres palos con cofa y gallardete, y un bote que flota amarrado a uno de ellos |
+| La loma del río | Dos velas puestas a secar |
+| Escuela, casa del faro y vagones | Casco volteado en las dos casas; los vagones, en coral, turquesa y amarillo, los colores de las velas |
+
+**El peso**: 233 y 237 llamadas a 1920 y 205 y 212 en el teléfono, por debajo de hoy en las cuatro vistas. Triángulos, 3642 mil a 1920 (hoy 3768) y 3193 mil en el teléfono (3316). Baja 106 KB más que hoy.
+
+**Lo que falta**: la ropa de los vecinos, el gato y los pájaros que se posan en los tejados (sus sitios se midieron con la teja), las casas de los vecinos que llegan con las etapas, las fiestas y la lluvia.
+
 ### La A, tercera vuelta: seis correcciones
 La forma quedó cerrada. Fotos: `pagina/img/i-a3*.webp`. Lo que cuenta la segunda vuelta sigue valiendo, salvo esto:
 
