@@ -31,6 +31,7 @@ function pon(deUna = false) {
   if (va) raiz.dataset.franja = va; else delete raiz.dataset.franja;
   // De pie, entre la portada y un lugar la cámara gira bastante más: va un poco más despacio.
   valle.ve(va || 'portada', deUna || !seVe ? 0.01 : valle.ligero && !(va && de) ? 1.35 : 1);
+  if (encima) avisa();
 }
 asoma.alto = () => (cabe() ? altoFranja() : 0);
 asoma.va = () => {
@@ -58,12 +59,24 @@ export function apaga() {
 export function regresa() {
   puesta = '';
   delete raiz.dataset.franja;
+  if (encima) avisa();
   requestAnimationFrame(() => { mide(); pon(); });
 }
 /** Si la página va camino de una pestaña: entonces el valle no se para al deslizar, y los dos llegan juntos. */
 export const yendo = () => viene > 0;
 /** En el teléfono, con el dedo sobre el contenido (un gráfico, una fila), el valle espera: todo el aparato es para lo que se toca. */
 export const conElDedo = () => toca && Boolean(puesta);
+/** Con la hoja de anotar o una ventana encima, la franja no se mira: el valle espera, como cuando quedaba fuera de la vista, y retoma donde iba. */
+export const tapada = () => encima && Boolean(puesta);
+let encima = false, tEncima = 0;
+const miraEncima = () => {
+  clearTimeout(tEncima);
+  const si = Boolean(document.querySelector('dialog[open], .hoja.abierta')), cambia = () => { if (encima === si) return; encima = si; avisa(); };
+  // Se para cuando lo de atrás ya se oscureció, y se despierta en el acto.
+  if (si) tEncima = setTimeout(cambia, 320); else cambia();
+};
+new MutationObserver(miraEncima).observe(document.body, { subtree: true, attributeFilter: ['open'] });
+new MutationObserver(miraEncima).observe($('hoja'), { attributeFilter: ['class'] });
 
 document.addEventListener('libro:pestana', (e) => {
   pestana = /** @type {CustomEvent} */ (e).detail.pestana || 'resumen';
@@ -79,6 +92,7 @@ new MutationObserver(() => {
   viene = 0;
   puesta = '';
   delete raiz.dataset.franja;
+  avisa();
 }).observe(raiz, { attributeFilter: ['data-en-orilla'] });
 // Los botones de la portada siguen ahí con el teclado, aunque en la franja no se vean: al llegar a uno, la página sube a donde está.
 escena.addEventListener('focusin', () => { if (puesta) scrollTo({ top: 0, behavior: reducido() ? 'auto' : 'smooth' }); });

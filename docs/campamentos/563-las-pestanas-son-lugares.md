@@ -28,6 +28,8 @@ Lote 11, idea 63. Con el valle en 3D, cada pestaña tiene su sitio del pueblo ar
 - `pestanas.js` solo pregunta cuánto asoma (`asoma.alto`) y avisa de que se va a una pestaña (`asoma.va`). `paisaje-3d.js` lo enciende y lo apaga con el valle.
 - `html[data-franja]` lleva el nombre de la pestaña mientras se está en ella.
 - Si se va a la orilla (517) o se anota una compra desde una pestaña (521), la cámara queda libre; al volver se mira otra vez dónde quedó la página.
+- Al guardar desde una pestaña la página sube, y a medio camino la franja se suelta y pide la portada. Eso no quita el paseo que ya está armado: `ve()` corta la caminata solo si se sale de la orilla. Antes, en un aparato lento, se llegaba a la orilla y «Tú» no caminaba.
+- Con la hoja de anotar o una ventana encima, el valle espera (`lugares.tapada`), como cuando la pestaña lo dejaba fuera de la vista. Se para a los 320 ms, con lo de atrás ya oscuro, y retoma donde iba al cerrarse.
 
 ## Medido
 - Del toque al contenido nuevo ya pintado, mediana de 12 cambios, sin contar el trabajo de la tarjeta gráfica: en el teléfono, con el procesador frenado cuatro veces, de 142 a 165 ms (antes, de 158 a 207); en el monitor, 45 ms (antes, 39). Los cuadros por segundo y las tareas largas quedan igual.
@@ -36,5 +38,5 @@ Lote 11, idea 63. Con el valle en 3D, cada pestaña tiene su sitio del pueblo ar
 - Mientras se ve la franja, el valle sigue vivo: gasta como la portada, no menos. Pintar solo la parte que asoma dejaba un hueco negro al subir la página deprisa, y se descartó.
 - **A quién corta la franja de Historia**, en los 143 momentos distintos del año: a 390 × 844 cortaba en 43 y ahora en 3; a 320, en 2; a 1440, en 1; a 768, 1920 y 2560, en ninguno. Los que quedan son gente que va caminando. En dos minutos la cámara no se mueve en 142 de los 143, y en el otro se acomoda una vez.
 - Buscar la mirada cuesta de 1 a 6 ms al llegar, 26 la primera vez en frío, medido en este servidor.
-- `tests/pestanas_lugares.mjs`: las cuatro pestañas en tres tamaños, el punto de lectura, el teclado, los cinco casos sin franja y cinco viajes cuadro a cuadro, tres con cambio de idea; y en ocho momentos y dos tamaños, que en Historia nadie parado salga partido.
+- `tests/pestanas_lugares.mjs`: las cuatro pestañas en tres tamaños, el punto de lectura, el teclado, los cinco casos sin franja y cinco viajes cuadro a cuadro, tres con cambio de idea; y en ocho momentos y dos tamaños, que en Historia nadie parado salga partido. Además, se guarda una compra desde las cuatro pestañas, a 1920 y a 390, con la página subiendo tarde: el valle espera con la hoja encima y «Tú» camina por la orilla.
 - Mirado en la app a 320, 360, 390, 768, 1280 y 1440 px, de día, de noche, en oscuro, con letra muy grande y alto contraste, y acostado; a 1920 y 2560, solo la escena. Aquí no hay tarjeta gráfica: la velocidad real del vuelo no la pude ver.

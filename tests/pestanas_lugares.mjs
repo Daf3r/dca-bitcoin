@@ -114,6 +114,33 @@ try {
     return malos;
   });
   await h.cerrar();
+
+  // Al guardar una compra desde cualquier pestaña, la página sube, se pasa por la portada y se va a la orilla: «Tú» camina igual (521). Y con la
+  // hoja encima, el valle espera. La página sube tarde, como en un aparato lento: entonces la portada se pide cuando el paseo ya está armado.
+  for (const [width, height] of [[1920, 1080], [390, 844]]) {
+    const { p, cerrar } = await abre({ width, height, diaReal: true });
+    let sats = 1200;
+    for (const cual of ['resumen', 'graficos', 'historia', 'movimientos']) {
+      if (cual === 'resumen') await ve(p, 'graficos'); // ya se está en ella, arriba: se llega desde otra
+      await ve(p, cual);
+      await p.waitForFunction((c) => document.documentElement.dataset.franja === c, cual);
+      sats += 100;
+      await p.click('#anotar');
+      await p.fill('#h-sats', String(sats));
+      await p.fill('#h-usd', (sats * 0.0007).toFixed(2));
+      const espera = await p.evaluate(async () => { const { tapada } = await import(performance.getEntriesByType('resource').find((r) => r.name.includes('/lugares-pestana.js')).name); for (let i = 0; i < 100 && !tapada(); i++) await new Promise((f) => { setTimeout(f, 20); }); return tapada(); });
+      assert.ok(espera, `${cual} a ${width}: con la hoja encima, el valle espera`);
+      await p.evaluate(() => { const sube = window.scrollTo.bind(window); window.scrollTo = (/** @type {any} */ ...a) => { if (a[0]?.behavior === 'smooth') { window.scrollTo = sube; setTimeout(() => sube(...a), 1100); } else sube(...a); }; });
+      await p.click('#guardar');
+      const confirmar = p.locator('#hoja.abierta #guardar:enabled', { hasText: /^Sí, guardar así$/ });
+      if (await confirmar.isVisible()) await confirmar.click();
+      await p.locator('#d-orilla[open]').waitFor({ timeout: 20000 });
+      assert.ok(await p.locator('#d-orilla').evaluate((d) => d.hasAttribute('data-anda')), `${cual} a ${width}: al guardar, «Tú» no camina por la orilla`);
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(() => !document.querySelector('#d-orilla').open && !document.documentElement.hasAttribute('data-en-orilla'));
+    }
+    await cerrar();
+  }
   assert.deepEqual(cortes, [], 'en Historia, cada quien sale entero o no sale');
   // Quien no quiere el viaje no lo ve, y en una pantalla muy baja hace falta todo el alto para leer.
   for (const [porque, op] of Object.entries({

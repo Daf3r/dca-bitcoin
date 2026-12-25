@@ -950,7 +950,8 @@ export async function montar(lienzo, op) {
     if (k === 'maqueta') { enLaMesa(true); return; }
     enLaMesa(false);
     if (k === 'cueva') { gru.prepara(as); antes = 0; if (gru.dentro) { cual = k; gru.entra(); pide(); return; } }
-    if (k !== 'orilla') { cortaCaminata(); alza.a = 0; } else if (cual !== 'orilla') alza.k = alza.a = 0;
+    // (563) La que aún no empieza sigue en pie: al guardar desde una pestaña se pasa por la portada antes de ir a la orilla. Si no se va, la quita `deja`.
+    if (k !== 'orilla') { if (cual === 'orilla') cortaCaminata(); alza.a = 0; } else if (cual !== 'orilla') alza.k = alza.a = 0;
     if (libre) {
       libre = ctl.enabled = false;
       lienzo.style.touchAction = 'pan-y';
