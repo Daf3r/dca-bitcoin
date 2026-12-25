@@ -11,8 +11,8 @@ import { maceta } from './pueblo.js';
 import { mezcla, Modelo, paso, semilla, tope } from './util.js';
 
 const { sin, cos, PI, floor, abs, max, min } = Math, F = SOLAR.al / 2;
-/** Desde dónde se mira cuando el pueblo está aquí (montar.js: `VISTAS`). */
-export const MIRADOR_OBRA = { p: [-0.4, 14.6, 111], o: [-10.6, 2.3, 84.3], fov: 27 };
+/** Desde dónde se mira cuando el pueblo está aquí (montar.js: `VISTAS`). `gira` y `alto`: en la franja de Historia, para que quepa quien está en el andamio y no tape el árbol (franjas.js). */
+export const MIRADOR_OBRA = { p: [-0.4, 14.6, 111], o: [-10.6, 2.3, 84.3], fov: 27, gira: 0.3, alto: 10.4 };
 const ANIL = '#4f78c8', BLANCO = '#fffaf0', MAD = '#a9683a', MADC = '#d39a5b', LADRILLO = ['#c9774f', '#bf6b45', '#d1845c'], LOMOS = ['#e8573c', '#ffd05e', '#2f9ba0', '#f58db0', '#7fb552', '#8a5fd0'];
 const ciclo = (t, c) => t - floor(t / c) * c, entre = (u, a, b, c, d) => paso(a, b, u) * (1 - paso(c, d, u));
 /** La patita estirada hacia la pared, abajo y arriba; y la que sostiene un pincel por delante. */

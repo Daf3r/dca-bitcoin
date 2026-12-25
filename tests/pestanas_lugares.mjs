@@ -86,6 +86,35 @@ try {
     assert(falta < 0.06, `${van}: al segundo aún falta el ${Math.round(falta * 100)} % del camino`);
     assert(salto < 0.2, `${van}: de un cuadro a otro la velocidad cambia un ${Math.round(salto * 100)} % de lo que corre`);
   }
+  // En Historia se ve al pueblo: quien está parado sale entero o no sale, y la cámara no anda acomodándose a cada rato.
+  const h = await abre({ width: 390, height: 844 });
+  const cortes = await h.p.evaluate(async () => {
+    const V = await import('/valle-3d.js'), { otroDia } = await import('/dia-3d.js'), malos = [];
+    for (const [an, al, alto] of [[390, 844, 143], [1920, 1080, 184]]) for (const [dia, hora] of [['2027-06-20', 20.75], ['2027-06-18', 9.75], ['2027-06-25', 11.75], ['2027-06-10', 18.75], ['2027-06-15', 20.75], ['2027-02-13', 17.25], ['2027-01-15', 10.25], ['2026-12-24', 19.25]]) {
+      const lienzo = document.createElement('canvas');
+      let e = null, t = 0, veces = 0, iba = false, fov = 0, giro = 0;
+      const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [an, al], franja: () => alto, pie: () => 100, hora: hora > 18 ? 'noche' : 'dia', vista: 'portada', t: 0, fijo: true, doce: () => hora * 3600 + t, dia: otroDia(dia, hora), alArmar: (x) => { e = x; } });
+      const da = (s) => { for (let k = 0; k < s / 0.2; k++) { t += 0.2; v.cuadro({ t, dt: 0.2, ver: false, vuela: true }); if (t < 5) continue; e.cam.updateMatrixWorld(); const m = e.cam.matrixWorld.elements, g = Math.atan2(m[8], m[10]), va = Math.abs(g - giro) + Math.abs(e.cam.fov - fov) / 60 > 0.0015; if (va && !iba && giro) veces++; iba = va; giro = g; fov = e.cam.fov; } };
+      const donde = () => e.osos.todos.filter((s) => s.obj.visible && s.obj.parent && s.obj.position.z > 60).map((s) => [s, s.obj.position.x, s.obj.position.z]);
+      v.cuadro({ t, dt: 0.1, ver: false });
+      v.ve('historia', 0.01);
+      da(24);
+      const antes = donde();
+      da(3);
+      for (const [s, x, z] of donde()) {
+        const a = antes.find((q) => q[0] === s), q = s.obj.position.clone(), en = (m, dx = 0) => { q.copy(s.obj.position); q.y += s.alto * m; q.x += s.alto * dx; q.project(e.cam); return [((q.x + 1) / 2) * an, ((1 - q.y) / 2) * al]; };
+        if (!a || Math.hypot(a[1] - x, a[2] - z) > 0.1) continue; // va de paso
+        const [cx, arriba] = en(1), w = Math.abs(en(0.7, 0.3)[0] - en(0.7)[0]), pies = en(0)[1], hoja = al - 17, techo = al - alto;
+        if (cx + w < 3 || cx - w > an - 3 || arriba > hoja - 3 || pies < techo + 3) continue; // no sale
+        if (cx - w < -3 || cx + w > an + 3 || arriba < techo - 3 || pies - hoja > (pies - arriba) * 0.25) malos.push(`${s.quien}, el ${dia} a las ${hora} en ${an}`);
+      }
+      if (veces > 1) malos.push(`la cámara se acomoda ${veces} veces el ${dia} a las ${hora} en ${an}`);
+      v.destruye();
+    }
+    return malos;
+  });
+  await h.cerrar();
+  assert.deepEqual(cortes, [], 'en Historia, cada quien sale entero o no sale');
   // Quien no quiere el viaje no lo ve, y en una pantalla muy baja hace falta todo el alto para leer.
   for (const [porque, op] of Object.entries({
     'con «Esenciales»': { efectos: 'esenciales', sin3d: true }, 'sin efectos': { efectos: 'ninguno', sin3d: true }, 'sin 3D': { config: { tresd: '2d' }, sin3d: true },

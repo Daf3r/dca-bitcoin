@@ -308,6 +308,6 @@ export function reyes() {
       else if (i === 1) o.torno([[0, 0], [0.08, 0], [0.04, 0.06], [0.12, 0.16], [0.1, 0.22], [0.03, 0.3], [0, 0.32]], ORO, { y: 0.66, z: 0.52, n: 12 });
       else m.torno([[0, 0], [0.09, 0], [0.13, 0.1], [0.09, 0.2], [0.05, 0.22], [0.07, 0.27], [0, 0.27]], '#fff4de', { y: 0.66, z: 0.52, n: 12 });
     }));
-    return enCapa(arma(m, null, o));
+    return Object.assign(enCapa(arma(m, null, o)), { name: 'rey' });
   });
 }
