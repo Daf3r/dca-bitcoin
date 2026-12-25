@@ -60,8 +60,9 @@ Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por l
 |---|---|---|---|
 | 8 | La orilla: tus paradas, al otro lado del lago | No es de las cien ideas: la pensó el dueño aparte | Ver «El lote 8», debajo de la tabla |
 | 10 | Lugares nuevos | 64 La isla del faro · 82 El faro late con cada bloque · 65 La cueva detrás de la cascada · 39 Un día en la playa · 70 La vista desde arriba · 56 La montaña siguiente | La 82 necesita el faro de la 64 |
-| 11 | La cámara y los paseos | 43 La maqueta que giras · 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
+| 11 | La cámara y los paseos | 63 Las pestañas son lugares · 68 Súbete al teleférico · 71 A la altura del gato · 33 Un paseo en globo | La 63 parte del orden nuevo de las pestañas |
 | 15 | Gráficos y Resumen | 78 Los farolitos del lago · 79 El reloj del precio · 80 La luna del halving · 83 La mesa del guía | Antes de la 83, mirar si aún hace falta con el Resumen nuevo |
+| 17 | La maqueta que giras | 43 La maqueta que giras | Era del 11; se apartó para avanzar en paralelo. Hay que construir la espalda de la montaña, sin cambiar su silueta desde la portada |
 
 **El lote 8, La orilla.** Lo decidió el dueño el 24 dic 2026: va antes de «El cielo y las estaciones» y en su propio lote. Las paradas pasan a ser un paseo junto al lago: 36 lugares en
 seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí sí se nota una compra pequeña.
@@ -81,8 +82,8 @@ seis regiones, 18 metros por parada, y un hito de 36 metros en cada etapa. Ahí 
 
 ### Varios lotes a la vez
 Vale mientras dure la excepción del 24 dic 2026. **La sesión del lote 7 es la que organiza**, por pedido del dueño: sigue los PR y su CI, da el turno para entrar a `main` y abre los lotes que faltan,
-**con cuatro sesiones trabajando siempre** (lo pidió así ese día). En marcha: 8, 10, 11 y 15; el 9, el 12, el 13, el 14 y el 16 ya están en `main`. El 10 y el 15 partieron de la rama del 8: uno por su
-faro y el paseo del lago, el otro por lo que mudó a Gráficos. El 11 partió de la del 16, por el gato. **Entran en este orden: 8, 15, 10 y 11.** Ya no queda ninguno por abrir. Lo que falle en el CI lo arregla la
+**con cuatro sesiones trabajando siempre** (lo pidió así ese día). En marcha: 8, 10, 11 y 17; el 15 ya entregó y espera al 8, y el 9, el 12, el 13, el 14 y el 16 ya están en `main`. El 10 y el 15 partieron de la rama del 8: uno por su
+faro y el paseo del lago, el otro por lo que mudó a Gráficos. El 11 partió de la del 16, por el gato, y el 17 de la del 10, por los lugares que se ven desde atrás. **Entran en este orden: 8, 15, 10, 11 y 17.** Ya no queda ninguno por abrir. Lo que falle en el CI lo arregla la
 que organiza; lo que sea del código de un lote, la sesión de ese lote.
 
 | Lote | Rama | Campamentos | Con quién roza |
@@ -91,6 +92,7 @@ que organiza; lo que sea del código de un lote, la sesión de ese lote.
 | 10 | `claude/lote-10-lugares-nuevos` | 550 a 559 | 8: el faro (64 y 82) y la otra orilla (56) |
 | 11 | `claude/lote-11-camara-y-paseos` | 560 a 569 | 8 (el viaje de la cámara y el globo) y 16 (el gato) |
 | 15 | `claude/lote-15-graficos-y-resumen` | 590 a 599 | 8 (lo que muda a Gráficos y Resumen) y 9 (la luna) |
+| 17 | `claude/lote-17-la-maqueta` | 620 a 629 | 11 (la cámara, en `montar.js`) y 10 (lo que se ve desde atrás) |
 
 - **Las demás sesiones no abren otra.** Cada lote parte de la rama del 7, o de `main` si el 7 ya entró, y no toca la rama de otro.
 - **Para chocar poco**: lo nuevo va en archivos propios y en los compartidos (`montar.js`, `paisaje-3d.js`, `terreno.js`, `agua.js`, `styles.css`, `index.html`, `app.js`) queda solo la línea que lo llama.
