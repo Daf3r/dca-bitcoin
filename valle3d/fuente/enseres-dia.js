@@ -17,15 +17,15 @@ export function pan() {
   return enCapa(arma(m));
 }
 /** La hamaca entre sus dos horcones; se mece en `grupo.userData.cama`. El oso va acostado dentro de ella. */
-export function hamaca(L = 8, H = 3.3) {
+export function hamaca(L = 8, H = 3.3, { plana = 1, cuna = 0.62 } = {}) {
   const m = new Modelo(), t = new Modelo(), G = new T.Group(), A = [ROJO, CREMA, TEAL, CREMA, ORO, CREMA];
   for (const s of [-1, 1]) {
     m.cil(0.13, 0.17, H + 0.35, MAD, { x: (s * L) / 2, y: (H + 0.35) / 2, n: 12 }).cil(0.26, 0.3, 0.16, '#6b3f24', { x: (s * L) / 2, y: 0.08, n: 14 }).esfera(0.16, '#a86a3c', { x: (s * L) / 2, y: H + 0.36, sy: 0.6, n: 12 });
     m.pon(new T.TorusGeometry(0.17, 0.045, 7, 18), CREMA, { x: (s * L) / 2, y: H, rx: PI / 2 });
   }
   // La tela, colgada de y = 0 (el eje en que se mece): una cuna honda en medio que se cierra hacia las puntas.
-  const W = L * 0.7, honda = (u) => -0.75 - 1.2 * sin(PI * mezcla(0.1, 0.9, u)), ancho = (u) => 0.18 + 1.08 * sin(PI * mezcla(0.03, 0.97, u)) ** 0.7;
-  const punto = (u, v) => { const a = mezcla(-1.32, 1.2, v), r = ancho(u); return [(u - 0.5) * W, honda(u) + r * 0.62 * (1 - cos(a)), sin(a) * r]; };
+  const W = L * 0.7, honda = (u) => -0.75 - 1.2 * sin(PI * mezcla(0.1, 0.9, u)) ** plana, ancho = (u) => 0.18 + 1.08 * sin(PI * mezcla(0.03, 0.97, u)) ** 0.7;
+  const punto = (u, v) => { const a = mezcla(-1.32, 1.2, v), r = ancho(u); return [(u - 0.5) * W, honda(u) + r * cuna * (1 - cos(a)), sin(a) * r]; };
   lamina(t, 40, 18, punto, (_u, v) => A[floor(v * 17.99) % 6], 0.05);
   for (const v of [0, 1]) t.tubo(Array.from({ length: 22 }, (_, i) => punto(i / 21, v)), 0.045, CREMA, { n: 6, tramos: 42 });
   // Los hilos de cada punta y los flecos de la orilla.

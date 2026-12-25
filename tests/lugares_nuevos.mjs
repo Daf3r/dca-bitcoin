@@ -81,10 +81,30 @@ async function laCumbre(p) {
   await p.waitForFunction(() => !document.querySelector('#d-recorrido[open]') && document.querySelector('.escena canvas'));
 }
 
+/** (554) El Lunes Santo medio pueblo está en la playa: lo dice su cartel, y el de la plaza. Al girar desde ahí, la cámara vuelve primero a la portada. */
+async function laPlaya(b, url) {
+  const { p, abrir, cerrar } = await pagina(b, url, { width: 800, height: 500, hora: '11', dia: '2027-03-22', config: { tresd: '3d' } });
+  await p.emulateMedia({ reducedMotion: 'reduce' }); // la cámara llega de una vez
+  await abrir('/?valle=3d');
+  await p.waitForFunction(() => document.documentElement.hasAttribute('data-tresd'));
+  await p.evaluate(() => document.getElementById('m-pueblo').click());
+  await p.waitForSelector('#d-recorrido[open][data-lugar=plaza] > canvas');
+  assert.match(await p.innerText('.rv-cartel'), /^Se fueron a la playa/);
+  await p.click('[data-lugar=playa]');
+  assert.match(await p.innerText('.rv-cartel'), /^Un día en la playa\s+Medio pueblo llegó en el tren/);
+  await p.click('[data-lugar=gira]');
+  await p.waitForSelector('#d-recorrido[data-lugar=gira]');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(() => !document.querySelector('#d-recorrido[open]') && document.querySelector('.escena canvas'));
+  await cerrar();
+}
+
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), [s, anio] = await Promise.all([servidor('hoy'), servidor('anio')]);
 try {
   await Promise.all([elFaroYLosBloques(b, s.url), laCueva(b, anio.url)]);
+  await laPlaya(b, s.url); // aparte: tres valles en 3D a la vez son demasiados sin tarjeta
   console.log('550 a 555 · El faro da un destello con cada bloque que llega, y solo entonces.');
   console.log('552 · A la cueva se entra por la cascada; un cristal por campamento, y el que sigue duerme.');
   console.log('553 · En la cumbre uno se sienta con los tres; se llega tocándola o desde su cartel.');
+  console.log('554 · El Lunes Santo, medio pueblo está en la playa.');
 } finally { await b.close(); s.parar(); anio.parar(); }

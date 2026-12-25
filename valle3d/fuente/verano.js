@@ -145,8 +145,8 @@ function llanta() {
 }
 
 /** Una sombrilla de playa: gajos de dos colores con la orilla en ondas, el palo clavado un poco de lado. */
-function sombrilla(m, x, z, a, b, { r = 2.25, alto = 5.85, ladea = 0.1, ry = 0 } = {}) {
-  m.en({ x, y: altura(x, z), z, ry, rz: ladea }, () => {
+export function sombrilla(m, x, z, a, b, { r = 2.25, alto = 5.85, ladea = 0.1, ry = 0, y = altura(x, z) } = {}) {
+  m.en({ x, y, z, ry, rz: ladea }, () => {
     m.cil(0.055, 0.06, alto + 0.3, '#f4ead6', { y: alto / 2 - 0.15, n: 10 }).esfera(0.12, a, { y: alto + 0.13, n: 12 }).cil(0.3, 0.42, 0.16, '#d9b87c', { y: 0.08, n: 14 });
     const GAJOS = 10, g = new T.LatheGeometry([[0.02, 0], [0.55, -0.07], [1.15, -0.26], [1.75, -0.58], [r, -1.02], [r + 0.02, -1.24]].map(([px, py]) => new T.Vector2(px, py)), GAJOS * 8), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const an = atan2(p.getZ(i), p.getX(i)), q = abs(sin((an * GAJOS) / 2)), d = Math.hypot(p.getX(i), p.getZ(i)) / r; p.setY(i, p.getY(i) + (p.getY(i) < -1.1 ? 0.13 * (1 - q) : 0) - 0.05 * d * d * (1 - q)); }

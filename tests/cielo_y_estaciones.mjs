@@ -62,6 +62,15 @@ assert.deepEqual([13.9, 14, 16.9, 17].map((h) => enAgua('2027-07-20', h) === 'ca
 assert.equal(enAgua('2027-07-18', 15.5), 'tp-mejenga', 'el domingo hay partido');
 for (const momento of ['gloria', 'canicula']) assert.equal(planoSiguiente({ h: 15, momento, tren: null, falta: 99 }, { antes: ['portada'], lleva: 200, toca: 100 }).lugar, 'laguna', `${momento}: la cámara va al agua`);
 
+// ── 554 · Un día en la playa ──
+const enPlaya = dias(2027).filter((f) => enAgua(f, 12) === 'playa');
+assert.deepEqual(enPlaya, ['2027-03-22', '2027-03-23', '2027-03-24', '2027-08-01', '2027-08-02', '2027-08-03', '2027-08-04'], 'de lunes a miércoles Santo y del 1 al 4 de agosto');
+assert.deepEqual([[22, 7.9], [22, 8], [22, 16.9], [22, 17], [25, 12], [26, 12], [27, 12]].map(([d, h]) => enAgua(`2027-03-${d}`, h) === 'playa'), [false, true, true, false, false, false, false], 'de ocho a cinco; jueves y viernes hay silencio, y el sábado van a la laguna');
+assert.ok(enAgua('2027-08-01', 9) === 'misa' && enAgua('2027-08-01', 10) === 'playa' && enAgua('2027-08-05', 12) === 'ag-almuerzo' && enAgua('2027-08-04', 15) !== 'canicula', 'el domingo, después de misa; el 5, la fiesta es en la plaza');
+assert.ok(enAgua('2028-04-10', 10) === 'playa' && otroDia('2027-03-22', 12).playaHasta === 17 && !otroDia('2027-03-10', 12).playaHasta, 'la fecha sale de la Pascua, y se sabe a qué hora se vuelven');
+for (const f of enPlaya) for (let h = 8; h < 22; h += 0.25) assert.ok(enAgua(f, h) !== 'playa' || !/^(ss|sg|ag)-/.test(C.turno(f, h)), `${f} ${h}`);
+assert.equal(planoSiguiente({ h: 11, momento: 'playa', tren: null, falta: 99 }, { antes: ['portada'], lleva: 200, toca: 100 }).lugar, 'playa');
+
 // ── 535 · Los menús cambian con la estación ──
 assert.deepEqual(['2027-01-06', '2027-01-07', '2027-04-30', '2027-05-01', '2027-07-14', '2027-07-20', '2027-08-01', '2027-08-06', '2027-08-07', '2027-08-16', '2027-10-31', '2027-11-01', '2027-11-30', '2027-12-01'].map(C.adorno),
   ['luces', '', '', 'gotas', 'gotas', '', 'picado', 'picado', '', 'gotas', 'gotas', 'hojas', 'hojas', 'luces']);

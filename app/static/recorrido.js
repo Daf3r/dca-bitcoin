@@ -5,6 +5,7 @@ import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from
 import { cartelDeLaguna, cartelDeMilpa, GEMINIDAS, MOMENTOS } from './dia-3d.js';
 import { cartelDeArriba } from './arriba-3d.js';
 import { cartelDeLaCueva } from './cueva-3d.js';
+import { cartelDePlaya } from './playa-3d.js';
 import { etapasPasadas, mudar } from './paisaje-3d.js';
 import { sonidoValle } from './sonidos-valle.js';
 import { abrirVentanita, hayVentanita } from './ventanita.js';
@@ -15,6 +16,7 @@ const I = {
   cumbre: '<path d="M2.5 20 10 8l3.6 5.6L16 10.5 21.5 20ZM10 8V2.8l5 1.8-5 1.8"/>',
   cueva: '<path d="M3 20c0-9 3.4-15 9-15s9 6 9 15M8.6 20v-5l1.7-2.6L12 15v5m0-3.4 1.9-2.2 1.8 2.2V20M6.5 20h11"/>',
   laguna: '<path d="M3 15.5c1.5-1.4 3-1.4 4.5 0s3 1.4 4.5 0 3-1.4 4.5 0 3 1.4 4.5 0M3 20c1.5-1.4 3-1.4 4.5 0s3 1.4 4.5 0 3-1.4 4.5 0 3 1.4 4.5 0M8 11.5h8l-1.6-3H12V4"/>',
+  playa: '<path d="M11.6 20.5c.2-4.7.9-8.5 2.3-11.5M13.9 9c-2.3-3-5.7-3.1-8-.7 2.9-.7 5.5-.3 8 .7ZM13.9 9c-.8-3.5 1-5.8 4-6-1.2 1.8-2.5 3.8-4 6ZM13.9 9c2.7-1.8 5.7-1 7 1.8-2.3-1.3-4.6-1.9-7-1.8ZM13.9 9c1.8 1.7 2.2 4 1.2 6.2-.2-2.2-.5-4.2-1.2-6.2ZM3 20.5h18"/>',
   milpa: '<path d="M12 21V5m0 4.5C8.6 9.5 7 7.4 7 4.5c3 0 5 1.6 5 5Zm0 5c3.4 0 5-2.1 5-5-3 0-5 1.6-5 5Zm0 5c-3.4 0-5-2.1-5-5 3 0 5 1.6 5 5ZM12 5c-1-.8-1-2.2 0-3 1 .8 1 2.2 0 3Z"/>',
   tren: '<rect x="5" y="4" width="14" height="12.5" rx="3"/><path d="M5 10.5h14M8.6 13.6h.01M15.4 13.6h.01M8 20l1.6-3.5M16 20l-1.6-3.5"/>',
   gira: '<path d="M20 11a8 8 0 0 0-14.3-3.6L3.5 9.6M3.5 4.6v5h5M4 13a8 8 0 0 0 14.3 3.6l2.2-2.2m0 5v-5h-5"/>',
@@ -41,6 +43,7 @@ const LUGARES = [
   ['cueva', 'Cueva', cartelDeLaCueva],
   ['milpa', 'Milpa', cartelDeMilpa],
   ['laguna', 'Laguna', () => cartelDeLaguna(valle.suena.pesca, valle.momento)],
+  ['playa', 'Playa', () => cartelDePlaya(valle.momento)],
   ['tren', 'Tren', () => ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.']],
   ['gira', 'Girar', () => ['Mira por donde quieras', matchMedia('(pointer: coarse)').matches ? 'Arrastra para girar y pellizca para acercarte.' : 'Arrastra para girar y usa la rueda para acercarte.']],
 ];

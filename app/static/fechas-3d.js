@@ -42,13 +42,20 @@ const chubasco = (turno, h, tiempo) => turno === 'siesta' && h >= 13.5 && tiempo
 const serenata = (turno, h, plena) => plena && turno === 'duerme' && h >= 22 && h < 23.5;
 /** (534) En la canícula, del 15 de julio al 15 de agosto, las tardes no traen lluvia: de dos a cinco los oseznos se van a la laguna (valle3d/fuente/verano.js). */
 const canicula = (turno, f, h, tiempo) => (turno === 'tarde' || turno === 'vuelta') && h < 17 && f.slice(5) >= '07-15' && f.slice(5) <= '08-15' && !(tiempo in LLUEVE);
+/** (554) Un día en la playa: de lunes a miércoles Santo y del 1 al 4 de agosto, de ocho a cinco (el domingo, después de misa), medio pueblo se va en el tren
+ * (valle3d/fuente/playa-gente.js). El jueves y el viernes hay silencio, el Sábado de Gloria van a la laguna y el 5 y el 6 la fiesta es en la plaza.
+ * @param {string} f @param {number} h @param {string} pascua el Domingo de Pascua de ese año (AAAA-MM-DD) */
+export function diaDePlaya(f, h, pascua) {
+  const md = f.slice(5), faltan = (Date.parse(`${pascua}T12:00:00Z`) - Date.parse(`${f}T12:00:00Z`)) / 864e5;
+  return ((md >= '08-01' && md <= '08-04') || (faltan >= 4 && faltan <= 6)) && h >= (new Date(`${f}T12:00:00Z`).getUTCDay() ? 8 : 10) && h < 17;
+}
 /** (533) La noche que se va la luz (cielo.js: `apagon`): de 20:30 a 21:30 el pueblo está a oscuras y el farolero va de poste en poste; al volver, le aplauden.
  * @param {boolean} es si es esa noche @param {number} h @returns {'' | 'apagon' | 'heroe'} */
 export const sinLuz = (es, h) => (!es || h < 20.5 || h >= 22 ? '' : h < 21.5 ? 'apagon' : 'heroe');
 /** Lo que se cuenta en la plaza: el turno de la app o, si no es de fiesta, el pastel de quien cumple hoy (de 15:00 a 21:00) o el momento de la fecha.
  * @param {string | undefined} turno @param {string} f @param {number} h @param {boolean} [cumple] @param {string} [tiempo] el de `cielo.js` @param {boolean} [plena] la noche más llena del mes
- * @param {string} [oscuras] lo de `sinLuz` */
-export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '', plena = false, oscuras = '') => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || (turno === 'fresca' && oscuras ? oscuras : fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : serenata(turno, h, plena) ? 'luna' : canicula(turno, f, h, tiempo) ? 'canicula' : turno));
+ * @param {string} [oscuras] lo de `sinLuz` @param {string} [pascua] el Domingo de Pascua de ese año, por si toca playa */
+export const momentoDelDia = (turno, f, h, cumple = false, tiempo = '', plena = false, oscuras = '', pascua = '') => (turno === 'f31-estreno' && h >= FOTO ? 'f31-foto' : MANDA.test(turno ?? '') ? turno : cumple && h >= 15 && h < 21 ? 'cumple' : fechaEspecial(f, h) || (pascua && diaDePlaya(f, h, pascua) && !(tiempo in LLUEVE) ? 'playa' : turno === 'fresca' && oscuras ? oscuras : fogata(turno, f) ? 'fogata' : voceador(turno, f, h) ? 'voceador' : chubasco(turno, h, tiempo) ? 'chubasco' : serenata(turno, h, plena) ? 'luna' : canicula(turno, f, h, tiempo) ? 'canicula' : turno));
 
 /** El tiempo que hace, de 0 a 1 cada cosa, a partir de lo que `cielo.js` deja en `<html>`. */
 export function tiempoDelValle({ tiempo = '', viento = '', arcos = '0', suelo = '' }, mar = 0) {

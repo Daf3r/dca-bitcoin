@@ -31,6 +31,8 @@ import { guardaSombras } from './sombras.js';
 import { enElCable, ESTACION, teleferico } from './teleferico.js';
 import { temporada } from './temporada.js';
 import { AGUA, altura, camino, enCamino, enLargo, largos, mallaTerreno, PARADAS, rellanos } from './terreno.js';
+import { playa } from './playa.js';
+import { gentePlaya } from './playa-gente.js';
 import { tren, viaducto } from './tren.js';
 import { papelillos } from './enseres-ano.js';
 import { DIARIO } from './guiones.js';
@@ -87,7 +89,8 @@ export async function montar(lienzo, op) {
   e.add(pue);
   await espera();
   const via = viaducto(), tr = tren(), lag = vidaDelAgua(), osos = vida();
-  e.add(via, tr, lag, osos.grupo, halos([via.userData.farol], '#ffb04a', 0.6));
+  const pla = playa(tr), enPlaya = gentePlaya(osos, pla); // (554) la playa, detrás del puente
+  e.add(via, tr, pla.grupo, enPlaya.grupo, lag, osos.grupo, halos([via.userData.farol], '#ffb04a', 0.6));
   await espera();
   const altoPunto = { value: 900 }, rel0 = relojDeTorre(), nev = nevada(altoPunto, Object.fromEntries(osos.todos.map((s) => [s.quien, s]))), vah = vaho(osos.todos), hue = huellas(camino);
   // (511) Quien sube con «Tú».
@@ -314,6 +317,7 @@ export async function montar(lienzo, op) {
       e.add(mom.grupo);
       ajustaNav();
     }
+    enPlaya.pon(momento === 'playa');
     if (mom) {
       mom.pon(momento, d.apie ? false : d.deUna || FOTO || !cuadro || reposo.matches, dia.meta || (momento === 'retrato' ? String(dia.anio ?? '') : ''), dia.navidad); // `apie`: también en una foto (los videos)
       mom.ponDias(dia.navidad ? dia : {});
@@ -555,6 +559,7 @@ export async function montar(lienzo, op) {
     milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
     tren: { p: [-70, 15, 70], o: [-60, 6.3, 30], fov: 40 },
+    playa: { p: [-60.4, 8.2, -7.2], o: [-65.6, 4.1, -48], fov: 33.5 }, // (554) detrás del puente
     // (517) La orilla: «Tú» a la izquierda, el letrero de la siguiente parada a la derecha y la montaña detrás. Su toma la da `deOrilla`.
     orilla: {},
     // (552) La cascada de frente, sin nada más: detrás está la cueva (cueva.js), que tiene su propia cámara.
@@ -791,7 +796,7 @@ export async function montar(lienzo, op) {
   }
   function suelta() {
     if (libre) return ve('portada');
-    if (cual === 'arriba' || (rodea && tP < 1)) { ve('portada', 1.7); porSoltar = true; return; }
+    if (cual === 'arriba' || cual === 'playa' || (rodea && tP < 1)) { ve('portada', 1.7); porSoltar = true; return; }
     if (gru.dentro || cual === 'cueva') { gru.corta(); cual = 'portada'; pose = portada(); }
     cortaCaminata();
     libre = ctl.enabled = true;
@@ -861,6 +866,7 @@ export async function montar(lienzo, op) {
       tP = Math.min(1, tP + dt / dura);
       const k = tP < 0.5 ? 4 * tP ** 3 : 1 - (-2 * tP + 2) ** 3 / 2;
       pose = rodea ? vuelo(deP, aP, paso(0, 1, tP), cual === 'arriba') : entrePoses(deP, aP, k);
+      if (!rodea && (cual === 'playa' || saleDe === 'playa')) pose.p.y += 9 * Math.sin(Math.PI * k); // (554) por encima de los techos y del tren
       if (tP === 1 && porSoltar) { porSoltar = false; suelta(); return; }
     }
     const m = reposo.matches ? 0 : 1, a = 1 - Math.exp(-dt * 3.2);
@@ -882,7 +888,7 @@ export async function montar(lienzo, op) {
   let lejos = false, sinSombra = [], sinReflejo = [], sinLinea = [];
   function deLejos(si) {
     lejos = si;
-    yo.obj.visible = compa.grupo.visible = vah.visible = hue.visible = !si;
+    pla.grupo.visible = enPlaya.grupo.visible = yo.obj.visible = compa.grupo.visible = vah.visible = hue.visible = !si;
     for (const o of sinSombra) o.castShadow = true;
     for (const o of sinReflejo) o.layers.set(0);
     for (const o of sinLinea) o.layers.set(1);
@@ -1045,6 +1051,7 @@ export async function montar(lienzo, op) {
     }
     if (mundos?.grupo.visible) mundos.mueve(reloj);
     tr.userData.mueve(reloj);
+    pla.mueve(reloj);
     nadan += (Number(Boolean(mom?.nada)) - nadan) * (FOTO || !cuadro ? 1 : Math.min(1, dt * 0.35));
     lag.userData.mueve(reloj, nadan);
     tel.userData.mueve(reloj, FOTO ? 0 : dt, dia.teleferico !== false);
@@ -1077,6 +1084,7 @@ export async function montar(lienzo, op) {
     far.mueve(segundo(), reloj);
     if (mom) {
       mom.mueve(reloj);
+      enPlaya.mueve(reloj, { libre: !mom.deCamino, deUna: FOTO || !cuadro || reposo.matches, hace: dia.hace, queda: FOTO ? dia.queda : op.doce && dia.playaHasta ? (((dia.playaHasta * 3600 - op.doce()) % 86400) + 86400) % 86400 : undefined });
       LAMPARAS[16].copy(mom.luz);
       if (cielos) {
         // En lo mejor de la fiesta, cohetes detrás de la montaña y la cumbre con los brazos arriba.
@@ -1304,6 +1312,8 @@ export async function montar(lienzo, op) {
     get sitios() { return Object.fromEntries(osos.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)).map((s) => [s.quien, [s.obj.position.x, s.obj.position.y, s.obj.position.z, s.obj.rotation.y]])); },
     /** Lo que pasaría en la plaza con ese turno. Con esto se arma la agenda de un día (viaje.js). */
     momentoDe: (turno, navidad) => momentoDe({ turno, navidad }),
+    /** (554) Quiénes están en la playa ahora mismo. */
+    get enPlaya() { return enPlaya.estan; },
     /** Lo que pasa en la plaza, o vacío si cada quien está en lo suyo. */
     get momento() { return momentoDe(dia); },
     /** Lo que se oye y se ve pasar ahora mismo, para el altavoz y para quien mueve la cámara: si el músico toca, cuántos cohetes hay, por dónde va

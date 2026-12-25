@@ -1,6 +1,6 @@
 // Lo que el valle en 3D necesita saber del día, y lo que se cuenta de él. Lo usan la portada (paisaje-3d.js), el recorrido (recorrido.js) y
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
-import { acampada, frente, invierno, luces, momentoDelDia, sinLuz, tiempoDelValle } from './fechas-3d.js';
+import { acampada, diaDePlaya, frente, invierno, luces, momentoDelDia, sinLuz, tiempoDelValle } from './fechas-3d.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
 export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde' };
@@ -29,6 +29,14 @@ export function otroDia(f, h) {
     fauna: '', invierno: () => hoy, acampa: '',
   };
 }
+/** (554) A qué hora se vuelven de la playa los que hoy fueron: a las cinco, o antes si a la plaza le toca otra cosa. */
+const finDePlaya = (f, h, cumple) => {
+  const C = window.libroCielo, p = C.pascua(Number(f.slice(0, 4))), va = (x) => momentoDelDia(C.turno(f, x), f, x, cumple, C.tiempo(f, x).estado, false, '', p) === 'playa';
+  if (!diaDePlaya(f, h, p)) return 0;
+  let x = Math.floor(h * 4) / 4 + 0.25;
+  while (x < 17 && va(x)) x += 0.25;
+  return x;
+};
 /** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
 function arma(f, h, marcas, cumple = false) {
   const { festivo, turno, mueve, mueve2, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
@@ -39,7 +47,7 @@ function arma(f, h, marcas, cumple = false) {
     animal: C.animalDelPueblo(f, h), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
-    turno: momentoDelDia(turno, f, h, cumple, tiempo, C.plenilunio(f), sinLuz(C.apagon(f) && !cumple, h)), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
+    turno: momentoDelDia(turno, f, h, cumple, tiempo, C.plenilunio(f), sinLuz(C.apagon(f) && !cumple, h), C.pascua(Number(f.slice(0, 4)))), playaHasta: finDePlaya(f, h, cumple), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(f), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(f, h).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
     tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, seca: C.sequia(f), plata: C.plata(f, h), geminidas: C.geminidas(f, h), luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
@@ -94,6 +102,7 @@ export const MOMENTOS = {
   fogata: ['La fogata del viernes', 'La abuela cuenta algo que da un poquito de miedo. Los oseznos asan bombones.'],
   fresca: ['Chocolate y plática', 'Los mayores conversan y los oseznos persiguen luciérnagas. No alcanzan ninguna.'],
   gloria: ['Todos en la laguna', 'La plaza se quedó sola. La abuela dice que alguien tiene que cuidar las bancas.'],
+  playa: ['Se fueron a la playa', 'Medio pueblo tomó el tren tempranito. El músico se quedó cuidando la plaza.'],
   canicula: ['Tarde de canícula', 'Los oseznos se fueron a la laguna. Los demás aprovechan el silencio.'],
   luna: ['La noche de luna llena', 'Se ve sin farol. El músico dijo que solo una más, y de eso hace rato.'],
   apagon: ['Se fue la luz', 'Salieron las candelas y se ven más estrellas que nunca. El farolero ya va de poste en poste.'],

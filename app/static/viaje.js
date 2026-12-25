@@ -19,10 +19,10 @@ export const relojDe = (h) => { const m = Math.round(h * 60) % 1440, x = Math.fl
 /** Lo que pasa en la plaza a lo largo de un día: [hora, momento], con las reglas de siempre. `plaza` dice qué momento es cada turno (montar.js).
  * @param {string} f @param {(turno: string, navidad: boolean) => string} plaza */
 export function agendaDe(f, plaza) {
-  const navidad = cielo.navidad(f), r = [];
+  const navidad = cielo.navidad(f), pascua = cielo.pascua(Number(f.slice(0, 4))), r = [];
   for (let c = 60; c < 288; c++) {
     // Cada cinco minutos, y las horas como decimales limpios: 5.5 y no 5.499.
-    const h = Math.round((c / 12) * 1000) / 1000, m = plaza(momentoDelDia(cielo.turno(f, h), f, h, false, cielo.tiempo(f, h).estado), navidad);
+    const h = Math.round((c / 12) * 1000) / 1000, m = plaza(momentoDelDia(cielo.turno(f, h), f, h, false, cielo.tiempo(f, h).estado, false, '', pascua), navidad);
     if (r.at(-1)?.[1] !== m) r.push([h, m]);
   }
   return r.filter(([, m]) => m && MOMENTOS[m]);
@@ -36,10 +36,10 @@ export function especialesDe(anio, plaza) {
     for (const e of diasDelValle(anio, cielo.pascua(anio))) if (!r.has(e.desde)) r.set(e.desde, [10, '', e.titulo]);
     return r;
   }
-  const dias = [], veces = {};
+  const dias = [], veces = {}, pascua = cielo.pascua(anio);
   for (let n = 1; n <= diasDelAnio(anio); n++) {
     const f = enFecha(anio, n), navidad = cielo.navidad(f), l = [];
-    for (let h = 5; h < 24; h += 0.5) { const m = plaza(momentoDelDia(cielo.turno(f, h), f, h, false, cielo.tiempo(f, h).estado), navidad); if (m && !l.some((x) => x[1] === m)) l.push([h, m]); }
+    for (let h = 5; h < 24; h += 0.5) { const m = plaza(momentoDelDia(cielo.turno(f, h), f, h, false, cielo.tiempo(f, h).estado, false, '', pascua), navidad); if (m && !l.some((x) => x[1] === m)) l.push([h, m]); }
     for (const [, m] of l) veces[m] = (veces[m] ?? 0) + 1;
     dias.push([f, l]);
   }

@@ -25,10 +25,10 @@ const media = (l, k) => { const x = l.filter((p) => p.lugar === k).map((p) => p.
 const DIAS = {
   'un día cualquiera': { h: 10, milpa: 'jilote' }, 'sin milpa': { h: 10 }, 'el rastrojo': { h: 10, milpa: 'rastrojo' }, 'una fiesta': { h: 10, momento: 'desfile', milpa: 'jilote' }, 'la noche': { h: 20.5 }, 'la madrugada': { h: 2, momento: 'noche' },
   'la lluvia': { h: 15, momento: 'lluvia', lluvia: 0.7, milpa: 'jilote' }, 'la tapisca': { h: 8, milpa: 'tapisca', faena: 'tapisca' }, 'el alba': { h: 5.8, milpa: 'jilote' }, 'las doce': { h: 23.9, momento: 'doce', cohetes: 1 },
-  'el arcoíris': { h: 16, momento: 'charcos', arco: 1, milpa: 'jilote' }, 'los azacuanes': { h: 9, milpa: 'doblada', azacuanes: 'sur' }, 'el Viernes Santo': { h: 10, momento: 'silencio' },
+  'el arcoíris': { h: 16, momento: 'charcos', arco: 1, milpa: 'jilote' }, 'los azacuanes': { h: 9, milpa: 'doblada', azacuanes: 'sur' }, 'un día de playa': { h: 11, momento: 'playa', milpa: 'rastrojo' }, 'el Viernes Santo': { h: 10, momento: 'silencio' },
 };
 const P = Object.fromEntries(Object.entries(DIAS).map(([k, d]) => [k, paseo(d)]));
-const PERMITE = { portada: ['plaza', 'tu', 'cumbre', 'laguna', 'milpa', 'tren'], plaza: ['portada'], tren: ['portada'], tu: ['cumbre', 'portada'], cumbre: ['tu', 'portada'], laguna: ['milpa', 'portada'], milpa: ['laguna', 'portada'] };
+const PERMITE = { portada: ['plaza', 'tu', 'cumbre', 'laguna', 'playa', 'milpa', 'tren'], playa: ['portada'], plaza: ['portada'], tren: ['portada', 'playa'], tu: ['cumbre', 'portada'], cumbre: ['tu', 'portada'], laguna: ['milpa', 'portada'], milpa: ['laguna', 'portada'] };
 for (const [k, l] of Object.entries(P)) {
   assert.ok(l.length > 25, `${k}: ${l.length} planos en una hora`);
   for (let i = 1; i < l.length; i++) assert.ok(PERMITE[l[i - 1].lugar].includes(l[i].lugar), `${k}: de ${l[i - 1].lugar} a ${l[i].lugar}`);
@@ -39,7 +39,8 @@ for (const [k, l] of Object.entries(P)) {
   assert.deepEqual(paseo(DIAS[k]), l, 'con lo mismo, el mismo paseo');
 }
 const dia = P['un día cualquiera'];
-assert.deepEqual([...new Set(dia.map((p) => p.lugar))].sort(), ['cumbre', 'laguna', 'milpa', 'plaza', 'portada', 'tren', 'tu'], 'un día cualquiera se ve todo');
+assert.deepEqual([...new Set(dia.map((p) => p.lugar))].sort(), ['cumbre', 'laguna', 'milpa', 'playa', 'plaza', 'portada', 'tren', 'tu'], 'un día cualquiera se ve todo');
+assert.ok(parte(P['un día de playa'], 'playa') > 0.35 && parte(P['un día de playa'], 'playa') > 4 * parte(dia, 'playa') && parte(P['un día de playa'], 'plaza') < 0.15, 'si el pueblo está en la playa, a la playa (554)');
 assert.ok(parte(P['una fiesta'], 'plaza') > 0.45 && parte(dia, 'plaza') < 0.2 && media(P['una fiesta'], 'plaza') > 1.7 * media(dia, 'plaza'), 'con fiesta, a la plaza, y se queda más');
 assert.ok(parte(P['la noche'], 'portada') > parte(dia, 'portada') + 0.1 && parte(P['la noche'], 'laguna') > 1.7 * parte(dia, 'laguna') && !P['la noche'].some((p) => p.lugar === 'milpa'), 'de noche, de lejos y al lago');
 assert.ok(parte(P['la madrugada'], 'portada') + parte(P['la madrugada'], 'laguna') > 0.8);

@@ -11,6 +11,8 @@ const DESDE = {
   // (552) Dentro de la cueva solo llega el agua, y de lejos la campana.
   cueva: { brisa: 0.05, fuente: 1.2, lago: 0.35, lluvia: 0.15, campana: 0.14, cohetes: 0.18 },
   laguna: { brisa: 0.55, fuente: 0.08, lago: 1, hojas: 0.2, aves: 0.8, grillos: 0.9, ranas: 1, lluvia: 1, tejas: 0.12, brasas: 0.06, guitarra: 0.3, tambor: 0.3, campana: 0.55, cohetes: 0.9, tren: 0.5 },
+  // (554) En la playa mandan las olas; el pueblo queda del otro lado del puente.
+  playa: { brisa: 0.8, lago: 1.6, hojas: 0.14, aves: 0.45, grillos: 0.35, lluvia: 1, guitarra: 0.06, tambor: 0.12, campana: 0.3, cohetes: 0.8, tren: 0.8 },
   milpa: { brisa: 0.65, fuente: 0.12, lago: 0.4, hojas: 1, aves: 1, grillos: 1, ranas: 0.45, lluvia: 1, tejas: 0.15, brasas: 0.06, guitarra: 0.34, tambor: 0.35, campana: 0.6, cohetes: 0.9, tren: 0.42 },
   tren: { brisa: 0.8, fuente: 0.14, lago: 0.6, aves: 0.55, grillos: 0.8, ranas: 0.5, lluvia: 1, tejas: 0.15, guitarra: 0.28, tambor: 0.35, campana: 0.65, cohetes: 1, tren: 1 },
 };
@@ -21,6 +23,7 @@ const LADO = {
   laguna: { guitarra: -0.55, fuente: -0.6, campana: -0.6, tambor: -0.6, hojas: -0.45, tren: -0.6 },
   milpa: { guitarra: -0.6, fuente: -0.6, campana: -0.65, tambor: -0.6, lago: 0.4, ranas: 0.4, tren: -0.55 },
   arriba: { lago: -0.4, tren: 0.6 },
+  playa: { campana: 0.3, tambor: 0.3, guitarra: 0.3, tren: 0.4 },
   tren: { guitarra: 0.35, fuente: 0.4, campana: 0.35, tambor: 0.35, tren: -0.2 },
 };
 /** El momento de la plaza de los turnos del calendario que se oyen. Es el mismo reparto de `valle3d/fuente` (`valle_3d.mjs` los compara);

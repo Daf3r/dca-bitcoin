@@ -130,6 +130,7 @@ export function tren() {
     const tt = (t + 14) % CICLO, k = (INI + tt * VEL - ASOMA) / (BOCA - ASOMA), asoma = (ASOMA - INI) / VEL;
     return { tren: k >= 0 && k <= 1 ? k : null, falta: (asoma - tt + CICLO) % CICLO };
   };
+  G.userData.taller = { piezas, humo: hg, tt: (t) => (t + 14) % CICLO }; // (554) para el ramal de la playa
   G.userData.mueve = (t) => {
     const tt = (t + 14) % CICLO, s = INI + tt * VEL;
     piezas.forEach(([g, d]) => {
