@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { brillo } from './camino.js';
 import { mate, U } from './materiales.js';
-import { PISO } from './pueblo.js';
+import { ALEROS, PISO } from './pueblo.js';
 import { rellanos } from './terreno.js';
 import { mezcla, Modelo, paso, semilla } from './util.js';
 
@@ -47,15 +47,17 @@ const TOQUE = 2.3;
 export const meneo = (f) => 0.72 * Math.exp(-1.15 * f) * Math.sin(4.6 * f);
 
 // ── Los tejados que gotean ──
-/** Los aleros que dan a la plaza: [x de un cabo, x del otro, alto, z]. */
-const ALEROS = [[-36.2, -29.7, 3.35, 94.55], [-57.6, -54.9, 7.35, 95.95], [-31.1, -27.8, 2.75, 98.4], [-46.2, -42.2, 4.0, 99.1], [-20.4, -14.6, 3.2, 98.8]];
-/** Gotas que cuelgan del alero, se sueltan y salpican abajo; `cuanto`, de 0 a 1. */
+/** Además de los aleros de las tres casas de la plaza (pueblo.js): la torre, el toldo del puesto y el kiosco. [de aquí, hasta aquí], en su borde de verdad. */
+const BORDES = [[[-57.9, 7.16, 95.75], [-54.7, 7.16, 95.75]], [[-30.7, 2.5, 98.42], [-27.95, 2.5, 98.28]], [[-46.3, 3.84, 98.62], [-44.55, 3.84, 99.52]], [[-44.5, 3.84, 99.52], [-43.6, 3.84, 99.52]], [[-43.5, 3.84, 99.5], [-42.1, 3.84, 98.62]]];
+/** Gotas que cuelgan del alero, se sueltan y salpican abajo; `cuanto`, de 0 a 1. Se ponen en fila la primera vez que hacen falta (`cuelga`), con el pueblo ya armado. */
 export function goteras(alto, cuanto) {
-  const az = semilla(77), p = [], k = [], largo = ALEROS.reduce((s, a) => s + a[1] - a[0], 0);
-  for (const [a, b, y, z] of ALEROS) for (let i = 0, n = Math.round((150 * (b - a)) / largo); i < n; i++) for (const que of [0, 1]) { p.push(mezcla(a, b, (i + az() * 0.6) / n), y, z + az() * 0.12); k.push(az(), i * 0.37, que); }
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3));
-  g.setAttribute('k', new T.BufferAttribute(new Float32Array(k), 3));
+  const g = new T.BufferGeometry(), cuelga = () => {
+    if (g.attributes.position) return;
+    const az = semilla(77), p = [], k = [], filas = [...ALEROS.slice(0, 3).map((l) => l.map(([x, y, z]) => [x, y, z - 0.04])), ...BORDES], de = ([a, b]) => Math.hypot(b[0] - a[0], b[2] - a[2]), largo = filas.reduce((s, f) => s + de(f), 0);
+    for (const f of filas) for (let i = 0, n = Math.round((150 * de(f)) / largo); i < n; i++) for (const que of [0, 1]) { const u = (i + az() * 0.6) / n; p.push(...f[0].map((v, j) => mezcla(v, f[1][j], u))); k.push(az(), i * 0.37, que); }
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3));
+    g.setAttribute('k', new T.BufferAttribute(new Float32Array(k), 3));
+  };
   const m = enCapa(new T.Points(g, new T.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { ...U, uAlto: alto, uCuanto: cuanto },
     vertexShader: `attribute vec3 k; uniform float uTiempo, uAlto, uCuanto; varying float vA, vQ, vU; void main(){
@@ -71,7 +73,7 @@ export function goteras(alto, cuanto) {
       gl_FragColor = vec4(mix(vec3(.90, .97, 1.), vec3(.62, .74, .98), uNoche), a*vA*.9); ${FIN} }`,
   })));
   m.renderOrder = 25;
-  return m;
+  return Object.assign(m, { cuelga });
 }
 
 // ── El vaho ──
