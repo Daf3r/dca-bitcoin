@@ -309,3 +309,22 @@ Pedido por el dueño el 25 dic 2026. Para esto levantó la regla de no tocar la 
 **Lo que se miró**: la portada de día y de noche a 1920, el teléfono, el contorno en negro junto a las otras nueve, los doce lados y la app de verdad a 1920, 390 y 320 con la cifra más larga (el saldo queda libre en las cuatro).
 
 **Lo que falta**, para la que quede: el bosque de la espalda, tramos empinados del camino (0.85 la luz, 0.88 el cuerno, 1.17 el oso, por la mejilla), que «Tú» no tape a los tres en el teléfono con el cuerno, el rótulo de los tres con la luz y con el oso, y verla en movimiento. **Sin comprobar**: un teléfono de verdad, la fluidez, y el teleférico y el globo en marcha junto a las laderas nuevas.
+
+### Lo que se pidió después (25 dic 2026), y en qué va
+**1. El reino de la montaña** (idea del dueño; va primero y sustituye a la montaña del pueblo, de la que se quedan las terrazas y las ventanas). Tres anillos de muralla; la puerta de cada uno es un campamento y, en lo alto, la capital con la bandera de siempre. El camino entra por cada puerta. Las ventanas y las almenas se encienden anillo por anillo hasta donde va «Tú». Lo que solo hay ahí: la torre de los libros, con libros abiertos flotando alrededor, que alumbran de noche y giran con el reloj. Opcional: un oso guardián de piedra con musgo, si no compite. **Cuidados**: diseño propio, sin nada reconocible de otra obra; que siga siendo una montaña, con la roca a la vista entre anillos; otra piedra, otros techos y otro tamaño que el pueblo de abajo; casas y murallas en una sola malla; que se lea en el teléfono. **Crítica, mínimo dos vueltas**, con el antes y el después: que se lea en dos segundos, que los muros nazcan de la roca, puertas donde quepa un oso, que se vea quién vive ahí y que el camino pase por puertas, rampas, escaleras y adarves.
+
+**2. La subida, para todas.** Caminando, hasta unos 30°. De 30° a 45°, gradas de verdad, con su pisada. Más de 45°, escalera o cuerda, y «Tú» sube con las manos. Cada montaña, con su manera de subir. En los borradores: una tira de «Tú» a 12, 30, 45, 60, 75 y 90 % y el dato de la pendiente. En la que se escoja, un clip del tramo más difícil. Lo que falla en las otras, medido por el lote 7 en tramos de 1.5 m (**se arregla en el lote de cada una, no ahora**):
+
+| Montaña | Lo peor | Dónde |
+|---|---|---|
+| La de hoy, mejorada | 54°; un 13 % pasa de 40° | al 79 % |
+| La tortuga | 59°; un 13 % pasa de 40° | al 57 % |
+| Las islas | 53°, un escalón al pasar del suelo a la primera isla | al 51 % |
+| La ola | 48° | al 83 % |
+| El volcán | 46° | al 26 % |
+| El arco | 44° | al 90 % |
+| Pinares, ceiba y río | de 30° a 37°: bien | |
+
+**3. Las paradas del reino.** En la montaña: cada campamento y cada sitio donde «Tú» se detiene es un lugar suyo, distinto a simple vista, con espacio y con su bandera limpia. En la orilla (`orilla.js`, el 516): los lugares ya caminados no cambian de nombre ni de sitio; se dice cuáles necesitan otra piel frente al reino y cuáles no.
+
+**4. Cada mapa, con sus propias paradas** (después del reino). Para las ocho que siguen: seis propias, una por clase (descanso, oficio, viaje, animales, cruce y naturaleza), que solo puedan existir ahí; por dónde se llega; dos hitos de etapa; el gesto del oso; cuántos lugares hacen falta para que no canse y en qué lote va cada cosa; y cómo queda en el código sin mover lo ya caminado. Por ahora: una tabla por mapa y un borrador en 3D de una sola parada de cada uno, en una lámina de ocho.
