@@ -1201,7 +1201,7 @@ def registrar(nivel: str, evento: str, **campos: Any) -> None:
 
 def _ruta_de_la_peticion() -> str | None:
     """La regla de la ruta («/api/compras/<int:cid>»), no la URL con sus datos; None para los archivos estáticos y /healthz."""
-    if request.path == "/healthz" or RECURSO_PUBLICO.fullmatch(request.path):
+    if request.path == "/healthz" or request.path.endswith(".css") or RECURSO_PUBLICO.fullmatch(request.path):
         return None
     regla = request.url_rule.rule if request.url_rule else None
     if regla in (None, "/<path:filename>"):

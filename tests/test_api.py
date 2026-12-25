@@ -2433,9 +2433,12 @@ activos = [t for t in adm_t.get("/api/tokens").get_json() if not t["revocado"]]
 adm_t.delete(f"/api/tokens/{activos[0]['id']}")
 check(adm_t.post("/api/tokens", json={"nombre": "otra vez"}).status_code == 201, "al revocar uno se libera un lugar")
 # Las llaves no se cuentan por URL en las métricas ni en el registro: solo la regla de la ruta
+hojas = [r.rule for r in server.app.url_map.iter_rules() if r.rule.endswith(".css")]
+check(len(hojas) > 5 and all(adm_t.get(h).status_code == 200 for h in hojas), f"las hojas de estilos se sirven {hojas}")
 server.vaciar_metricas()
 rutas_met = [r[0] for r in server.connect().execute("SELECT ruta FROM metricas")]
 check("/api/token/<token>/<archivo>" in rutas_met and not any("a" * 20 in x or tk["token"] in x for x in rutas_met), f"las métricas usan la regla, no el token {rutas_met}")
+check(not any(x.endswith(".css") for x in rutas_met), "una hoja de estilos no ocupa un lugar entre las rutas")
 # Frenar a quien prueba tokens al azar (por proceso y por minuto)
 server._TOKEN_FALLOS.clear()
 for i in range(server.TOKEN_FALLOS_MAX):
