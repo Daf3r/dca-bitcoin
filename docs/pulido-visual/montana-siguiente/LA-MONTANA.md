@@ -156,7 +156,7 @@ Modeladas enteras y probadas en una copia de la app. **Dibujos**: los de la port
 | Los pinares | 267 | 4.60 M | 28 KB | 100 % · 100 % | Se lee |
 | El volcán de la laguna | 271 | 4.22 M | 30 KB | 88 % · 86 % (en el túnel no) | Se lee |
 | La tortuga dormida | 272 | 4.77 M | 30 KB | 100 % · 100 % | Se lee |
-| La ola congelada | 270 | 4.14 M | 28 KB | 100 % · 100 % | Se lee |
+| La ola congelada | 272 | 4.21 M | 29 KB | 100 % · 100 % | Se lee |
 | La ceiba | 270 | 4.67 M | 29 KB | 100 % · 100 % | Se lee |
 
 **Cómo se mueve cada una.** Todo sale del reloj.

@@ -48,11 +48,29 @@ function adornos(m) {
   // La cornisa: donde el lomo nevado se vuelve hielo, un rollo de nieve cubre la unión. Mide lo mismo arriba que en la punta.
   m.pon(...manta(9, N, (i, j) => { const z = mezcla(-45, 35, i / N), k = tallaDe(z), g = mezcla(0.5, 1, paso(0, 0.4, k)), q = ruido(i * 0.23, 5), a = [2.3 + q * 0.5, 1.8 + q * 0.4, 1.1, 0.3, -0.5, -1.1 - q * 0.5, -1.6 - q * 1, -2 - q * 1.6, -2.1 - q * 1.7][j] * g, h = [-0.4, 0.05, 0.36 + q * 0.2, 0.62 + q * 0.4, 0.6 + q * 0.4, 0.5 + q * 0.3, 0.42, 0.16, -0.4][j] * g, [cx, cy] = enCorte([32.6, 57.5], z), x = cx - 0.5 - a; return [x, (a > 1 ? Math.min(cy, altura(x, z) + 0.1) : cy + Math.min(1.7, (0.5 - a) * 0.36) * mezcla(0.5, 1, k)) + h, z, j > 6 ? '#dcedf6' : '#fbfdff']; }));
 }
+/** El hielo que lo agarró: sube por el casco en lenguas desiguales, le ganó la borda en dos sitios y quedó en costras. Va en las medidas del barco. */
+function atrapado(m, L, alto, media) {
+  const N = 84, F = FUERA.getPoints(80), cresta = (x) => { if (x < 34) return mezcla(57, 57.8, paso(30, 34, x)); const k = F.findIndex((p) => p.x > x), a = F[k - 1] ?? F[0], b = F[k] ?? F.at(-1); return mezcla(a.y, b.y, (x - a.x) / (b.x - a.x || 1)); };
+  // La altura del hielo debajo de cada punto, en las medidas del barco (que va ladeado y con la proa en alto).
+  const hielo = (x, z) => (cresta(41.6 + 1.26 * (x * 0.92 - z * 0.35)) - 60.2) / 1.26 - x * 0.12 + z * 0.169;
+  // Cuánto trepa a cada lado: poco en la popa, una lengua grande en la amura que da al frente y otra por atrás.
+  const trepa = (a) => { const l = (c, w) => Math.exp(-(((((a - c + 9.4248) % ARO) - Math.PI) / w) ** 2)); return 0.22 + 0.4 * r(a, 2.2, 4) + 1.5 * l(0.92, 0.17) + 0.8 * l(1.55, 0.1) + 1.1 * l(2.2, 0.13) + 1.4 * l(4.9, 0.3) + 0.8 * l(3.5, 0.16); }, r = (a, k, s) => ruido(Math.cos(a) * k + s, Math.sin(a) * k + s);
+  m.pon(...manta(8, N, (i, j) => {
+    const a = ARO - (i / N) * ARO, u = Math.min(0.985, Math.max(0.015, 0.5 + 0.5 * Math.cos(a))), k = j / 7, s = Math.sign(Math.sin(a)), b = Math.max(0.1, media(u)) * Math.min(1, Math.abs(Math.sin(a)) * 2.4) * s, q = r(a, 3.4, j * 0.7) - 0.5;
+    const fuera = (1 - k) ** 1.6 * (1.5 + 1.6 * r(a, 1.5, 8)) + (j === 7 ? -0.1 : 0.13 + 0.12 * (1 - k)), x = (u - 0.5) * L + Math.cos(a) * fuera, z = b + Math.sin(a) * fuera, abajo = hielo(x, z), fondo = alto(u) - 2.7 * (1 - 0.75 * Math.max(0, (u - 0.6) / 0.4) ** 2);
+    const h = Math.min(Math.max(trepa(a), fondo - hielo((u - 0.5) * L, b) + 0.2 + 0.75 * trepa(a)), alto(u) + 0.12 - hielo((u - 0.5) * L, b));
+    return [x, abajo - 0.3 + (h + 0.3) * k ** 1.5 + q * 0.12, z, j > 5 ? '#ffffff' : j > 3 ? '#dff1f9' : j > 2 ? '#a9d9ee' : j > 1 ? '#6fb6da' : '#3f8fc0'];
+  }));
+  // Costras que saltaron con el golpe y se quedaron pegadas, y lo que chorreó de la borda.
+  for (const [i, [u, y, s]] of [[0.8, 0.9, 0.42], [0.72, 0.35, 0.3], [0.36, 0.25, 0.34], [0.2, 0.55, 0.26]].entries()) m.pon(roca(i + 3), (_x, q) => (q > 0.1 ? '#f4fbff' : '#a9d8ec'), { x: (u - 0.5) * L, y, z: media(u) + 0.02, sx: s, sy: s * 1.3, sz: s * 0.6, rz: i });
+  for (let i = 0; i < 9; i++) { const u = 0.3 + i * 0.055, g = 0.3 + 0.5 * ruido(i * 1.7, 3); m.cil(0.008, 0.06, g, '#e4f5fc', { x: (u - 0.5) * L, y: alto(u) - 0.05 - g / 2, z: media(u) + 0.1, n: 6 }); }
+}
 /** El barco: se lo llevó la ola y ahí se quedó, clavado en la cresta. Es el refugio de la cumbre. */
 function barco(m, v, ha) {
   const L = 13.4, B = 2.35, W = ['#8a5232', '#9c6240', '#7a4529'], N = 26, K = 12;
   const alto = (u) => 0.55 + 1.5 * Math.max(0, u * 2 - 1.15) ** 1.6 * 2 + 1.1 * Math.max(0, 0.42 - u) ** 1.4 * 3, media = (u) => B * Math.min(1, 1 - Math.max(0, (u - 0.42) / 0.58) ** 2.5) * (0.8 + 0.2 * paso(0, 0.3, u)), hondo = (u) => 2.7 * (1 - 0.75 * Math.max(0, (u - 0.6) / 0.4) ** 2);
-  m.en({ x: 42.4, y: 61.2, z: -8.4, ry: -0.36, rz: 0.1, rx: 0.12, s: 1.26 }, () => {
+  m.en({ x: 41.6, y: 60.2, z: -8.4, ry: -0.36, rz: 0.12, rx: 0.17, s: 1.26 }, () => {
+    atrapado(m, L, alto, media);
     m.pon(...manta(K * 2 + 1, N, (i, j) => { const u = i / N, a = ((j - K) / K) * Math.PI * 0.5, s = Math.sin(a), c = Math.cos(a), y = alto(u) - hondo(u) * c ** 0.75, z = media(u) * Math.sign(s) * Math.abs(s) ** 0.7, f = Math.abs(j - K) / K; return [(u - 0.5) * L, y, z, Math.abs(j - K) >= K - 1 ? '#f3dfb6' : Math.abs(j - K) === K - 2 ? '#2f8a80' : W[(Math.abs(j - K) + (i % 7 === 0 ? 1 : 0)) % 3]]; }));
     // La popa, la cubierta y la borda.
     m.pon(...manta(2, 14, (i, j) => { const a = (i / 14 - 0.5) * Math.PI, y = alto(0) - (j ? hondo(0) * Math.cos(a) ** 0.75 : 0); return [-0.5 * L, y, media(0) * Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.7, j ? '#7a4529' : '#a56b41']; }));

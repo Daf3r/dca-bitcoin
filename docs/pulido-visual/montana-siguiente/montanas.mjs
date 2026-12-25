@@ -352,15 +352,21 @@ export const rioBajo = cinta(`)],
     'lejania.js': conNubes,
     'pueblo.js': [sinHito('pino')],
   });
+  // El frío llega hasta el fondo: el cafetal escarchado, las lomas de la otra orilla pálidas y azuladas, y el pie de la montaña que ya se subió, nevado.
+  const HELADA = {
+    suelo: [(t) => t.replaceAll('mix(vec3(.42,.27,.12), vec3(.30,.47,.12), smoothstep(.3, .5, s))', 'mix(vec3(.60,.71,.76), vec3(.88,.94,.96), smoothstep(.3, .5, s))'),
+      (t) => { const i = t.indexOf('function suelo_hoy'), j = t.indexOf('\nfunction ', i + 9), f = t.slice(i, j); return t.slice(0, i) + [['mix(vec3(.150,.335,.120), vec3(.235,.430,.130)', 'mix(vec3(.52,.68,.70), vec3(.66,.79,.80)'], ['vec3(.36,.52,.16)', 'vec3(.80,.89,.90)'], ['mix(vec3(.050,.190,.140), vec3(.085,.255,.150)', 'mix(vec3(.36,.55,.60), vec3(.50,.67,.71)']].reduce((q, [a, b]) => cambia(q, a, b), f) + t.slice(j); }],
+    lejos: [["abajo: '#6f9c86', arriba: '#87a7a4'", "abajo: '#a3c0cf', arriba: '#c6d9e3'"], ["abajo: '#4f8a72', arriba: '#6aa286'", "abajo: '#93b5c6', arriba: '#bcd3de'"], ["abajo: '#3d7a5c', arriba: '#5b9a70'", "abajo: '#86acbd', arriba: '#b4cfda'"], ["abajo: '#5c9a55', arriba: '#3f7f52'", "abajo: '#d6e5eb', arriba: '#a2c2cc'"], ["color: '#2f6f55' }), n)", "color: '#6b9aa0' }), n)"]],
+  };
   V['m-ola'] = con('nieve', {
     'terreno.js': [terreno('ola')],
     'camino.js': [(t) => cambia(t, "from './util.js';\nimport { UA }", "from './util.js';\nimport { ruido } from './util.js';\nimport { UA }"), // Tablones del barco sobre la nieve pisada.
       piezas('ola-piezas', { cama: '#b9c9d3', piedra: { losa: ['#e6d2b0', '#d3bb95', '#f1e2c6'], grada: ['#c99a62', '#b88650', '#d8ab74'], muro: ['#c3dbe8', '#a9cbdd', '#dbeaf2', '#93bbd2'], muroPie: '#6fa9cb', bordillo: ['#f4f8fa', '#e8eff3', '#fdfefe'], canto: { tonos: ['#ffffff', '#e9f2f7', '#d3e4ee'], cubre: 0.6, alto: 0.2 }, tablas: [13, 9.6], fin: 3, mata: ['#cfe0e4', '#e6f1f4'], hastaMata: 14 } }, (q) => q.replace('/*FRANJAS*/', () => `${LASCAS_DE()}\nuniform float uReloj;\n${FRANJAS}`))],
     ...COMUN,
-    'suelo.js': [roca(OLEAJE), ...TIERRA],
+    'suelo.js': [roca(OLEAJE), ...TIERRA, ...HELADA.suelo],
     'teleferico.js': [teleferico([62, 22])],
     'faroles.js': FAROLES,
-    'lejania.js': conNubes,
+    'lejania.js': [...HELADA.lejos, ...conNubes],
     'pueblo.js': [sinHito('cristales')],
   });
   V['m-ceiba'] = con('pinar', {
