@@ -233,14 +233,15 @@ export function cohetes(fuerza, ancho, cuantos = 9, ramas = 84, cola = 9) {
   g.setAttribute('k', new T.BufferAttribute(k, 4));
   const p = new T.Points(g, new T.ShaderMaterial({
     transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { ...U, uAlto: alto, uFuerza: fuerza, uAncho: ancho },
-    vertexShader: `attribute vec4 k; uniform vec2 uAncho; uniform float uTiempo, uAlto, uFuerza; varying vec3 vC; varying float vA;
+    vertexShader: `attribute vec4 k; uniform vec2 uAncho; uniform float uTiempo, uAlto, uFuerza, uMesa; varying vec3 vC; varying float vA;
       float h(float n){ return fract(sin(n*91.345)*4358.54); }
       vec3 tono(float n){ return n < .2 ? vec3(1.,.22,.14) : n < .4 ? vec3(1.,.62,.12) : n < .6 ? vec3(.16,.85,.42) : n < .8 ? vec3(.2,.5,1.) : vec3(1.,.28,.62); }
       void main(){
         float ciclo = 5.2, t0 = uTiempo + k.x*ciclo/${cuantos.toFixed(1)}, vez = floor(t0/ciclo), t = t0 - vez*ciclo, s = k.x*7.3 + vez*3.1;
         // Dónde se abre: sobre el lago, a un lado y otro de la montaña.
         vec3 c = vec3(mix(uAncho.x, uAncho.y, fract(k.x*.618 + h(s)*.25)), mix(48., 82., h(s + 1.7)), mix(-150., -85., h(s + 2.9)));
-        float sube = 1.3, w = t - sube, clase = h(s + 5.3), sauce = step(.72, clase), R = mix(17., 27., h(s + 4.1)), a; vec3 p; float gordo = 1.;
+        c = mix(c, vec3(mix(-74., 78., fract(k.x*.618 + h(s)*.25)), mix(76., 104., h(s + 1.7)), mix(-52., 74., h(s + 2.9))), uMesa); // (622) sobre la maqueta
+        float sube = 1.3, w = t - sube, clase = h(s + 5.3), sauce = step(.72, clase), R = mix(17., 27., h(s + 4.1))*(1. - .3*uMesa), a; vec3 p; float gordo = 1.;
         if (w < 0.) { // la estela de subida
           float q = k.y, u = clamp((t - q*.4)/sube, 0., 1.), e = 1. - (1. - u)*(1. - u);
           p = vec3(c.x + sin(e*9. + s)*.7, mix(3., c.y, e), c.z); a = step(k.z, .01)*step(.03, u)*pow(1. - q, 1.6)*.55*smoothstep(0., .25, -w); vC = vec3(1., .66, .28); gordo = .75;

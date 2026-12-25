@@ -10,6 +10,7 @@ import { enEscuela, enLosas } from './escuela.js';
 import { bosqueDeAtras } from './espalda.js';
 import { fondos } from './fondos.js';
 import { enHuerto } from './huerto.js';
+import { aguacero, algodon } from './maqueta-cielo.js';
 import { alBorde, BORDE, cabe, canto, CENTRO, contorno, fondoDeAtras, HONDO, materialCanto, parte, resina, soloDonde } from './maqueta-corte.js';
 import { mate, RUIDO, U } from './materiales.js';
 import { enSolar } from './obra.js';
@@ -91,7 +92,7 @@ function madera() {
   pone(new T.ExtrudeGeometry(forma(l), { depth: 7, bevelSize: 1.6, bevelThickness: 1.6, bevelSegments: 3, curveSegments: 1 }).rotateX(-PI / 2).translate(0, HONDO - 6.4 - 8.6, 0), '#a87a52', [27, 3, 0]);
   const g = new T.BufferGeometry();
   for (const k of ['position', 'normal', 'color', 'veta']) g.setAttribute(k, new T.BufferAttribute(Float32Array.from(partes.flatMap((p) => [...p.attributes[k].array])), 3));
-  const m = new T.Mesh(g, mate({}, { cabezaV: 'attribute vec3 veta; varying vec3 vV;', vertice: 'vV = veta;', cabeza: `varying vec3 vV;\n${RUIDO}`, color: MADERA, seco: true }));
+  const m = new T.Mesh(g, mate({}, { cabezaV: 'attribute vec3 veta; varying vec3 vV;', vertice: 'vV = veta;', cabeza: `varying vec3 vV;\n${RUIDO}`, color: MADERA, seco: true, brillo: 'float gris = dot(outgoingLight, vec3(.3, .5, .2)); outgoingLight = mix(outgoingLight, gris*vec3(1.45, 1., .62), .55)*mix(1., .66, smoothstep(110., 250., length(vMundo.xz - vec2(1., 24.))));' }));
   m.receiveShadow = m.castShadow = true;
   return m;
 }
@@ -114,35 +115,6 @@ function cuarto() {
   m.frustumCulled = false;
   return m;
 }
-/** La lluvia que cae dentro de la maqueta: hilitos que bajan hasta el suelo, y nada fuera del borde. */
-function aguacero() {
-  const n = 1500, p = new Float32Array(n * 6), k = new Float32Array(n * 6), g = new T.BufferGeometry();
-  let s = 7;
-  const az = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < n; i++) {
-    let x, z;
-    do { x = mezcla(BORDE.x0, BORDE.x1, az()); z = mezcla(BORDE.z0, BORDE.z1, az()); } while (alBorde(x, z) < 1.5);
-    const y = max(AGUA, altura(x, z)), a = az(), b = az();
-    p.set([x, y, z, x, y, z], i * 6);
-    k.set([0, a, b, 1, a, b], i * 6);
-  }
-  g.setAttribute('position', new T.BufferAttribute(p, 3));
-  g.setAttribute('k', new T.BufferAttribute(k, 3));
-  const m = new T.LineSegments(g, new T.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { ...U },
-    vertexShader: `attribute vec3 k; uniform float uTiempo, uLluvia; varying float vA; void main(){
-      float alto = 74. - position.y, u = fract(uTiempo*(.62 + k.y*.22) + k.z), y = position.y + alto*(1. - u) + k.x*3.4; vA = step(k.y, uLluvia*.9 + .1)*uLluvia*smoothstep(0., .1, u)*(.35 + .65*k.x);
-      gl_Position = projectionMatrix*viewMatrix*vec4(position.x + (y - position.y)*.05, y, position.z, 1.); }`,
-    fragmentShader: `varying float vA; void main(){ gl_FragColor = vec4(.86, .93, 1., vA*.55);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-    }`,
-  }));
-  m.frustumCulled = false;
-  m.renderOrder = 40;
-  return m;
-}
-
 /** La plaza, que en el encuadre de siempre acaba en un corte: aquí se angosta hasta ser el camino que sale del pueblo, con su bordillo. */
 function plazaConCamino(malla) {
   const norte = [[-104, 102.2], [-94, 102.3], [-84, 101.9], [-77, 100.4], [-71.5, 97.4], [-66, 94.9], [-60, 94], [-48, 93.8]], sur = [[-60, 115.8], [-66, 114.4], [-71.5, 111.4], [-77, 108.4], [-84, 107.0], [-94, 106.6], [-104, 106.7]];
@@ -203,7 +175,7 @@ export function mirada(as) {
  */
 export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, lago, fuera, quieto }) {
   const G = new T.Group(), copias = [], apagadas = [], antes = new Map(), libre1 = {};
-  let armada = false, dentro = false, techo = null, llueve = null, gira = 0, hace = 99, llega = 1, desde = 0;
+  let armada = false, dentro = false, techo = null, llueve = null, nubes = null, gira = 0, hace = 99, llega = 1, desde = 0;
   G.visible = false;
   /** Todo lo que estorba un árbol: el claro de los animales, la milpa, la escuela, el circo, la vía… */
   const ocupado = (x, z, r) => enClaro(x, z, r) || enMilpa(x, z, r) || enEscuela(x, z, r, true) || enLosas(x, z) || enSolar(x, z, r) || enHuerto(x, z, r) || enCirco(x, z, r) || enEstacion(x, z, r) || bajoElCable(x, altura(x, z), z, r, 5) || (z > 14 && z < 40 && x < -26);
@@ -221,12 +193,13 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
     const mesa = madera();
     mesa.userData.mesa = true;
     llueve = aguacero();
+    nubes = algodon();
     // Lo que el borde corta: del bosque, lo que cabe entero; del puente, hasta la peña.
     veg.traverse((o) => { if (!o.isInstancedMesh) return; const n = cabe(o, 0.95, (x, y, z) => !(x < BOCA + 1 && z < 45 && z > 17)); if (n) { copias.push(n); apagadas.push(o); } });
     via.traverse((o) => { if (!o.isMesh || o.geometry.attributes.position.count < 60) return; const n = soloDonde(o, (x) => x > BOCA - 3); copias.push(n); apagadas.push(o); });
     apagadas.push(suelo, pue.userData.plaza);
     const plantados = [...veg.userData.troncos, ...veg.userData.bajos].map(([x, , z, s]) => ({ x, z, r: s * 0.9 })), bosque = bosqueDeAtras(plantados, ocupado, copa.map(([x, z, s]) => [x, alturaPeña(x, z), z, s]));
-    G.add(...tierra, roca, tunel, corte, mesa, cuarto(), llueve, resina(lago), bosque, ...fondos(), ...plazaConCamino(pue.userData.plaza), ...copias);
+    G.add(...tierra, roca, tunel, corte, mesa, cuarto(), llueve, nubes, resina(lago), bosque, ...fondos(), ...plazaConCamino(pue.userData.plaza), ...copias);
     e.add(G);
     G.updateMatrixWorld(true);
     techo = techos(e, [...veg.userData.troncos, ...bosque.userData.troncos].filter(([x, , z]) => alBorde(x, z) > 0));
@@ -238,6 +211,7 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
     if (si === dentro) return;
     if (si) prepara();
     dentro = G.visible = si;
+    U.uMesa.value = si ? 1 : 0;
     for (const o of apagadas) o.visible = !si;
     if (si) {
       for (const c of copias) c.userData.copia?.();
@@ -301,6 +275,7 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
       ve1.rotation.y = atan2(-cos(u) * rz, -sin(u) * rx);
       ve1.scale.setScalar(1.3);
       llueve.visible = U.uLluvia.value > 0.01;
+      nubes.va(t, cam);
     },
   };
 }
