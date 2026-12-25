@@ -19,12 +19,14 @@ Idea 70 de las cien. Uno se sienta en la cumbre con los tres y mira lo que ellos
 ## Cómo está hecho
 - **Solo existe allá arriba.** Se arma la primera vez que se sube y se dibuja mientras se está o se va de camino. Las demás vistas no pagan nada. El espejo del lago se alarga hacia el sur por ese rato.
 - **La cámara no cruza la montaña**: se acerca y le da la vuelta por el naciente sin dejar de mirar a los tres (`vuelo`).
-- **El acomodo** (`en-rueda.js`) dura 2.2 s y va por puntos de caída medidos: el chiquitín se aparta, el guía pasa entre él y el farol, y él se sienta atrás. Nadie roza a otro. `vida.js` no se tocó: solo se mueve el cuerpo; los gestos siguen siendo los suyos. Mientras tanto no se tiran bolas de nieve.
+- **El acomodo** (`en-rueda.js`) dura 3 s y va por puntos de caída medidos: el chiquitín se aparta, el guía pasa entre él y el farol, y él se sienta atrás. Nadie roza a otro. `vida.js` no se tocó: solo se mueve el cuerpo; los gestos siguen siendo los suyos. Mientras tanto no se tiran bolas de nieve.
 - El regalo verde de Navidad se corrió un paso: le queda entre los pies al guía en los dos acomodos.
 - Con «Girar», primero baja al valle y ahí queda libre.
 - Llamadas: 269 un día cualquiera y 300 en Navidad (tope, 320), ya con la montaña que sigue. En el teléfono, 234 y 268.
 
 ## Se miró en imagen
 El vuelo de ida y de vuelta en tira de cuadros; el acomodo, de frente y desde arriba, también con los regalos; de día, al amanecer, de tarde y de noche; en Navidad y con las Gemínidas; con «Tú» en ocho alturas del camino; en 1920 × 1080, 1100 × 1000, tableta, teléfono de pie y acostado, tableta, cuadrada y ultraancha (2560 × 1080).
+
+El acomodo se mide con `node valle3d/movimiento.mjs rueda`.
 
 Pruebas: `tests/lugares_nuevos.mjs`, `tests/director_camara.mjs` y `tests/valle_3d.mjs` (las tres cabezas, en cuatro tamaños).

@@ -61,6 +61,7 @@ import { acompana, chispas, PIE, salida } from './pelicula.js';
 import { arranca, mezcla, Modelo, obra, olvida, paso, tope } from './util.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
+import { POSTE } from './paseo.js';
 import { visitas } from './visitas.js';
 import { letreros } from './letreros.js';
 import { ALCANCE_MAQUETA, maqueta, mirada } from './maqueta.js';
@@ -287,7 +288,7 @@ export async function montar(lienzo, op) {
     for (let k = 0; k < 400 && paso1 > 0.01; k++) { q.addScaledVector(va, paso1); if (altura(q.x, q.z) > q.y) { q.addScaledVector(va, -paso1); paso1 /= 4; } }
     const s = alto / 100 / Math.max(0.1, enPantalla(q)[1] - enPantalla(q, 0, 1)[1]), malla = poste({ x: q.x, y: q.y - 1.5 * s, z: q.z }, s, Math.atan2(cam.position.x - q.x, cam.position.z - q.z));
     e.add(malla);
-    letreroPrado = { malla, firma };
+    letreroPrado = { malla, firma, en: [q.x, q.z, s] };
     luzPoste.set(q.x, q.y + 70 * s, q.z + 34 * s, 110 * s);
     pide();
   }
@@ -1039,7 +1040,7 @@ export async function montar(lienzo, op) {
   // ── Dónde cae cada cosa en la pantalla ──
   const v3 = new T.Vector3(), v4 = new T.Vector3(), lado = new T.Vector3();
   /** Desde la orilla, el pueblo queda a ciento cincuenta metros: los ositos y lo pequeño no dan sombra ni se reflejan, y ni ellos ni
-   * sus prendas llevan contorno. A esa distancia no llega a verse. */
+   * sus prendas llevan contorno. A esa distancia no llega a verse. `raso`: lo que es grande pero bajito, como las matas del prado, tampoco da sombra. */
   const radio = (o) => { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return g.boundingSphere.radius; };
   /** Una mecha, una llamita, una copa: hasta setenta centímetros, unos seis puntos de pantalla. Su resplandor sí se queda. Lo que empieza a crecer no cuenta: aún no se sabe cuánto medirá. */
   const chispa = (o) => { const k = o.matrixWorld.getMaxScaleOnAxis(); return k > 0.02 && o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o.material.isShaderMaterial && Boolean(o.geometry.attributes.position) && radio(o) * k < 0.36; };
@@ -1060,7 +1061,7 @@ export async function montar(lienzo, op) {
     e.traverse((o) => {
       if (o.userData.fina || (o.isSkinnedMesh && o.material.side === T.BackSide) || chispa(o)) { sinLinea.push([o, o.layers.mask]); o.layers.set(31); return; }
       if (!o.isMesh || !(o.castShadow || o.layers.mask === 1)) return;
-      if (!o.isSkinnedMesh) {
+      if (!o.isSkinnedMesh && !o.userData.raso) {
         if (o.material.isShaderMaterial || !o.geometry.attributes.position || radio(o) * o.matrixWorld.getMaxScaleOnAxis() > (o.isInstancedMesh ? 1.7 : 3)) return;
       }
       if (o.castShadow) { o.castShadow = false; sinSombra.push(o); }
@@ -1080,13 +1081,13 @@ export async function montar(lienzo, op) {
     const [p, dx, dy] = ANCLAS[k];
     return enPantalla(p ?? tu.p, dx, dy);
   };
-  /** La caja que ocupa un sitio: la plaza, la laguna o el claro de la visita. */
+  /** La caja que ocupa un sitio: la plaza, la laguna, el claro de la visita o, en vertical, el pie del letrero (520). */
   const CAJAS = { osos: [-1, 1].flatMap((s) => [0.4, 5.4].map((h) => rellanos.osos.clone().add(new T.Vector3(4.6 * s, h, 0)).toArray())), estacion: [-1, 1].flatMap((s) => [ESTACION.clone().add(new T.Vector3(4.6 * s, 0, 2)).toArray(), ESTACION.clone().add(new T.Vector3(2.4 * s, 7.4, 2)).toArray()]), plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
   /** La caja de un oso en la pantalla, esté donde esté. */
   const cajaDe = (s) => { const p = s.obj.position, m = s.alto; return [...enPantalla(p, -m * 0.4, m), ...enPantalla(p, m * 0.4, 0)]; };
   const caja = (k) => {
     if (k === 'visita' && vis.cedido) return null; // (532) el claro es de otros por un rato
-    const q = (k === 'visita' ? vis.esquinas : k === 'claro' ? vis.claro : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
+    const q = (k === 'visita' ? vis.esquinas : k === 'claro' ? vis.claro : k === 'letrero' ? [[POSTE[0], altura(...POSTE), POSTE[1]]] : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   };
 
@@ -1328,7 +1329,8 @@ export async function montar(lienzo, op) {
         ventana = n60 = 0;
       }
     }
-    if (!quieto || tHora < 1 || tP < 1 || sube) pide();
+    // En reposo no hay más cuadros que los pedidos: al llegar a la cascada con la cueva ya lista hace falta uno más para entrar.
+    if (!quieto || tHora < 1 || tP < 1 || sube || (cual === 'cueva' && gru.lista && !gru.dentro)) pide();
   }
   // Tocar un osito: saluda y dice quién es.
   const quien = (x, y, holgura = 0) => {
@@ -1407,6 +1409,8 @@ export async function montar(lienzo, op) {
     /** La cámara va hasta el letrero `i`. */
     veLetrero(i, calma) { cualAviso = i; ve('letrero', calma); },
     get hayOrilla() { return Boolean(paseo.d); },
+    /** (520) Dónde está plantado el letrero del prado: [x, z, cuánto mide su pie]. Lo usan las pruebas. */
+    get posteEn() { return letreroPrado?.en ?? null; },
     ponOrilla, orilla: ori, paseaA, miraA, volteaLetrero,
     /** (519) Lo que se toca en la orilla, en la pantalla: [izquierda, arriba, derecha, abajo], o null si no está. */
     cajaOrilla(k, m) {

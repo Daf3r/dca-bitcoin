@@ -3,7 +3,7 @@
 // cuadros se mira aparte, porque hay cosas que solo se ven.
 // Uso: node movimiento.mjs [--segundos 60] [--fino] [--llega] ensayo funcion obra=10 cosecha=5   (sin nombres, todos)
 //      node movimiento.mjs --seguidos 24 nada obra=15 nada reparte=5 nada   (uno tras otro, a pie: nadie se encima ni salta; `nada` es la plaza de siempre)
-//      node movimiento.mjs cumbre ronda ronda=obra geminidas   (lo que no es un momento de la plaza: `SUELTOS`)
+//      node movimiento.mjs cumbre ronda ronda=obra geminidas rueda playa   (lo que no es un momento de la plaza: `SUELTOS`)
 //      node movimiento.mjs orilla orilla=garzas   (llegar a un lugar de la orilla, que saluden, acampar y recoger; sin lugar, uno tras otro)
 //      --talla 2035-09-15 lo mide con los oseznos de ese día, que crecen (570): una escena nueva se mira con la de hoy y con esa.
 //      `=dato` es lo que ese momento necesita saber (el mes del huerto, las tardes de obra); `--llega`, cómo caminan hasta su puesto.
@@ -24,12 +24,12 @@ const TOPE = arg.includes('--fino') && arg.splice(arg.indexOf('--fino'), 1) ? { 
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 const { outputFiles } = await build({
-  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { hayCirco } from './camina.js'; export { estacion } from './forasteros.js'; export { tren, ALTO } from './tren.js'; export { luces } from './luces.js'; export { mirador } from './geminidas.js'; export { orilla } from './orilla.js'; export { gente as genteOrilla } from './gente-orilla.js'; export { LUGARES } from './lago.js'; export { arranca } from './util.js'; export { U } from './materiales.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'movimiento.js' },
+  stdin: { contents: "export { vida } from './vida.js'; export { momentos, MOMENTO } from './momentos.js'; export { hayCirco } from './camina.js'; export { estacion } from './forasteros.js'; export { tren, ALTO } from './tren.js'; export { luces } from './luces.js'; export { mirador } from './geminidas.js'; export { orilla } from './orilla.js'; export { gente as genteOrilla } from './gente-orilla.js'; export { LUGARES } from './lago.js'; export { playa } from './playa.js'; export { gentePlaya } from './playa-gente.js'; export { enRueda } from './en-rueda.js'; export { arranca } from './util.js'; export { U } from './materiales.js'; export * as T from 'three';", resolveDir: join(aqui, 'fuente'), sourcefile: 'movimiento.js' },
   write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'movimiento-')), archivo = join(casa, 'm.mjs');
 await writeFile(archivo, outputFiles[0].text);
-const { vida, momentos, MOMENTO, hayCirco, estacion, tren, ALTO, luces, mirador, orilla, genteOrilla, LUGARES, arranca, U, T } = await import(pathToFileURL(archivo).href);
+const { vida, momentos, MOMENTO, hayCirco, estacion, tren, ALTO, luces, mirador, orilla, genteOrilla, LUGARES, playa, gentePlaya, enRueda, arranca, U, T } = await import(pathToFileURL(archivo).href);
 await rm(casa, { recursive: true });
 
 const PARTES = { cabeza: 2, 'patita izq.': 11, 'patita der.': 12, 'pie izq.': 13, 'pie der.': 14 }, V = () => new T.Vector3(), Q = () => new T.Quaternion(), q1 = Q(), pos = V(), esc = V();
@@ -111,7 +111,7 @@ function mide2(sale) {
 }
 const TRES = ['guia', 'camisita', 'chiquitin'];
 /** Lo que no es un momento de la plaza: los tres de la cumbre (el saludo, un toque y las doce), la ronda del farolero (`ronda=fresca`, con quien esté) y
- * la noche de las Gemínidas, que bajan y vuelven a subir. Cada uno: `arma(gente, dato)` da lo que mueve en el segundo `u`; `quienes`, a quién se mira; `solo`, qué. */
+ * la noche de las Gemínidas, que bajan y vuelven a subir, el acomodo de los tres cuando alguien sube a sentarse (553) y el día en la playa, de la llegada a la vuelta (554). Cada uno: `arma(gente, dato)` da lo que mueve en el segundo `u`; `quienes`, a quién se mira; `solo`, qué. */
 const SUELTOS = {
   cumbre: { dura: 240, quienes: (q) => TRES.includes(q), solo: /^patita/, arma: (g) => (u, t) => { g.festeja(u > 150); if (Math.abs(u - 60) < PASO / 2) for (const s of g.todos) if (TRES.includes(s.quien)) s.toque = t; } },
   ronda: { dura: 150, quienes: (q) => ![...TRES, 'tu'].includes(q), foco: 'farolero', arma: (g, dato) => {
@@ -120,6 +120,13 @@ const SUELTOS = {
     const [k = '', con = ''] = (dato ?? '').split(':'); // `ronda=apagon:cuento`, con lo que ese momento necesita saber
     m.pon(k, true, con);
     return (u, t, dt) => { m.mueve(t); L.mueve(dt, t, { sale: true, apagon: k === 'apagon' ? 0.01 : 0, faroles: 1 }, {}); };
+  } },
+  rueda: { dura: 12, quienes: (q) => TRES.includes(q), arma: (g) => { const c = enRueda(g, { visible: false }); return (u, t, dt) => c.mueve(dt, u > 2 && u < 7); } },
+  playa: { dura: 150, quienes: (q) => ![...TRES, 'tu', 'musico', 'pescador'].includes(q), arma: (g) => {
+    const tr = tren(), pla = playa(tr), alla = gentePlaya(deTalla(g), pla);
+    for (const s of g.todos) s.obj.visible = false;
+    alla.pon(true);
+    return (u, t) => { pla.mueve(t); alla.mueve(t, { libre: true, deUna: false, queda: 145 - u }); };
   } },
   geminidas: { dura: 170, quienes: (q) => TRES.includes(q), arma: (g) => { const c = mirador(g); return (u, t, dt) => c.mueve(t, dt, u > 3 && u < 90, { s: t % 3600, yo: 60, alto: false, deUna: false }); } },
 };

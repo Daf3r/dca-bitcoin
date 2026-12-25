@@ -27,7 +27,7 @@ La prueba es `tests/escuela.mjs`.
 
 ## La talla nueva, en las escenas de siempre
 Se revisaron todas con la talla de hoy y con la de 2035 (1.19 veces más altos). Donde uno de los dos va pegado a alguien, la distancia sale de su talla (`s.crecio`): bajo el paraguas de la
-abuela y en los hombros del cartero. En el desfile, la antorcha y los farolitos van más separados, y el globero mira desde un lado en vez de cruzarse. Una escena nueva con los
+abuela y en la gorra del cartero. En el desfile, la antorcha y los farolitos van más separados, y el globero mira desde un lado en vez de cruzarse. Una escena nueva con los
 oseznos se mira con las dos.
 
 ## De paso: nadie se topa al caminar

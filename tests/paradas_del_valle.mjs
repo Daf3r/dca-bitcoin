@@ -183,7 +183,7 @@ async function senal(p) {
   assert.match(await b.getAttribute('aria-label'),/Molino del río/);
   // (520) El letrero del prado dice adónde y cuánto falta, y no abre ningún menú: lleva a la orilla.
   if (await b.locator('b').isVisible()) assert.match(await b.innerText(),/^Molino\s+del río\s+faltan 94,393$/);
-  assert.match(await b.getAttribute('aria-label'),/3,150,000 sats\. Faltan 94,393 sats\. Ir a la orilla$/);
+  assert.match(await b.getAttribute('aria-label'),/faltan 94,393 sats para llegar a 3,150,000 sats\. Próxima parada: ir a la orilla$/);
   await b.click();
   await p.waitForSelector('#d-orilla[open]');
   assert.equal(await p.locator('#d-ruta').evaluate(d=>d.open),false);

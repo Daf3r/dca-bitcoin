@@ -37,6 +37,9 @@ Si se llega a esa hora, primero saludan y siete segundos después se arma el cam
 ## Cómo se mueven
 Con la regla que llegó con el [546](546-moverse-parejo.md): nadie encima de nadie y todo parejo.
 - **Los tres llegan y se van en fila**, por el borde del cuadro, en un orden que no los hace cruzarse (`SALUDAN`, `FILA`). Al sentarse, quien va a la derecha pasa entre «Tú» y el fuego (`SE_SIENTAN`, `CARRIL`).
+- **El sendero lo hacen a brinquitos**, uno por zancada (`b.sube` y la pose `brinca` del 546), con la sombra en el suelo. Al pasar junto a «Tú» casi no se alzan, para no darle con la cabeza.
+- **Por afinar**: al arrancar o al llegar, una patita da un tironcito de un cuadro (0.37 m en la escala de `movimiento.mjs`, que avisa desde 0.3; antes de los brinquitos no avisaba). A la distancia
+  de la orilla no se nota. No viene de `rodea` ni de la altura del brinco: es el empalme del brazo (`gestos.js: enlaza`) cuando el brinco empieza.
 - **A las diez, «Tú» rodea el fuego y entra a la carpa** caminando; al amanecer sale por el mismo camino (`A_LA_CARPA`). El letrero se queda a un lado mientras tanto.
 - **Todos arrancan y paran poco a poco** (`util.js: arranca`), y el escalón de un puente se sube como una rampa corta (`rampa`).
 - **El brazo que se iba subiendo** era un fallo del motor (`gestos.js`): al caminar rápido con pocos cuadros por segundo, tomaba el vaivén del brazo por un gesto brusco, y la mano acababa en la

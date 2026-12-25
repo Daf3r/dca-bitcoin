@@ -45,6 +45,7 @@ seco** es un tronco sin hojas junto al claro, para que se posen las aves. **Las 
 - **Los pericos** tienen tres vueltas por el valle entero (puente, milpa, palo seco, claro, ceiba, almendro) y dan una ronda por el aire antes de posarse. En el suelo van a brinquitos de un bocado a otro. Levanta el vuelo
   primero el que está más cerca de a donde van, para que ninguno pase por encima de otro.
 - El cuerpo se ladea en las curvas, aletean al subir, al arrancar y al frenar, y planean a ratos. El torogoz sale tras un bichito, lo coge en el aire y vuelve a su rama por el otro lado.
+- En vertical, el palo seco está a la derecha del tocón, algo atrás: a la izquierda va el letrero de la próxima parada ([520](520-el-letrero-del-prado.md)), que todos rodean.
 - La semana del circo (542) el claro se corre hacia el pueblo y las aves no vuelan por encima de la carpa.
 
 ## 612 · Los de tierra salen del monte, y nadie se queda plantado

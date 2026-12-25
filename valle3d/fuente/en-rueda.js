@@ -11,7 +11,7 @@ const BRINCOS = [
   ['guia', [[0.4, 23.74, 10.92, 0.22], [0.84, 23.9, 11.64, 0.27], [1.28, 24.35, 12.96, -0.54]]],
 ];
 /** Lo que dura un brinco y lo que tardan todos. */
-const DURA = 0.4, TOTAL = 2.18;
+const DURA = 0.4, TOTAL = 2.18, RITMO = 0.72;
 
 /** @param {{ todos: any[] }} osos el pueblo (vida.js) @param {any} compa el grupo de quien sube con «Tú» (companero.js) */
 export function enRueda(osos, compa) {
@@ -31,7 +31,7 @@ export function enRueda(osos, compa) {
     get hay() { return va > 0; },
     /** `si`: alguien está arriba o va de camino. `u`: en una foto, por dónde van, de 0 a 1. */
     mueve(dt, si, { deUna = false, u = si ? 1 : 0 } = {}) {
-      va = deUna ? u * TOTAL : si ? min(TOTAL, va + dt) : max(0, va - dt);
+      va = deUna ? u * TOTAL : si ? min(TOTAL, va + dt * RITMO) : max(0, va - dt * RITMO);
       if (!va && !puesto) return;
       puesto = va > 0;
       for (const { s, van } of tres) {
@@ -43,7 +43,7 @@ export function enRueda(osos, compa) {
           // Cada brinco: se encoge, avanza en el aire y cae.
           const w = paso(0.16, 0.84, f);
           x = mezcla(x, a, w); z = mezcla(z, b, w); r = mezcla(r, mira, w);
-          if (f < 1) { alza = 0.55 * sin(PI * w); q = 0.055 * (exp(-(((f - 0.1) / 0.09) ** 2)) + exp(-(((f - 0.9) / 0.09) ** 2))); }
+          if (f < 1) { alza = 0.55 * sin(PI * w); q = 0.05 * (paso(0, 0.14, f) - paso(0.14, 0.3, f) + paso(0.7, 0.86, f) - paso(0.86, 1, f)); }
         }
         s.obj.position.set(x, p.y + alza, z);
         s.obj.rotation.set(0, r, 0);

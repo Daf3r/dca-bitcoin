@@ -22,6 +22,15 @@ ningún punto fijo del valle ni se ve desde la portada. La isla sí: se ve desde
 - En Navidad, la torre y la casa llevan sus luces.
 - La noche que se va la luz (533) el faro sigue encendido: tiene su propia lámpara.
 
+## Las fotos de la app
+Al haber isla y playa, las fotos del valle que las enseñan se hicieron otra vez, ya con la escuela del lote 12: las de espera, la entrada con su portón, los fondos, los miradores, el dólar, los bosques, el andén y el mirador del faro.
+- Para saber cuáles, se pintó cada toma con la isla y la playa y sin ellas, y se contó lo que cambiaba. Con menos del 0.5 % (un puntito detrás de las casas) no se rehicieron.
+- **`foto-via-*`** («Pulso de la red») mira el puente 26 metros más a la izquierda: donde estaba, el andén y el trencito de la playa chocaban con el tren de los bloques. El faro queda entre el número y el sol, sin taparlos.
+- **`foto-lago-*`** («Resultado») mira un poco más a la derecha y deja fuera la isla: con el agua del dibujo subida, el faro parecía hundido.
+- `foto-red-lago` se queda con el lago de antes: el faro saldría cortado por abajo.
+- En los bosques se quitó la piedra que tapaba los pies del chiquitín.
+- De noche se busca un segundo en que el haz va de lado: de frente es una mancha blanca. La vuelta dura 16 segundos.
+
 ## Lo que pesa
 Tres llamadas de dibujo: la obra con sus plantas, las luces y el haz. La portada pasa de 258 a 261 de noche. El caso que más pesa es la escalinata de la orilla en Navidad, con 319; el límite es 320.
 Por eso las plantas de la isla van en la misma pieza que la tierra y, desde la orilla, la isla no se refleja en el lago (`refleja`): allá el pueblo tapa ese reflejo.

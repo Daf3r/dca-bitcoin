@@ -74,7 +74,7 @@ Lo pidió el dueño el 24 dic 2026, después de ver el gato de la mochila mal pu
 3. **Las manos hacen lo que hace el oso**: lo que sostiene está en la mano y la sigue, la mano llega a lo que toca, y no se mete en el cuerpo ni se dobla al revés. Quien lleva algo saluda con la otra (`brazo: -1` o `1`; con `0` saludan las dos).
 4. **El movimiento es parejo**, sin tirones ni deformaciones.
 
-`movimiento.mjs` ya mide casi todo: cabezas y torsos que se enciman, patitas dentro de un cuerpo, picos en la malla (un puño o una falda que se estira al mover el brazo) y tirones. `--seguidos` lo mide también de camino, y `cumbre`, `ronda`, `geminidas` y `orilla`, lo que no es un momento de la plaza. No ve lo que tapa una cara ni si un gesto se entiende: eso se mira en imagen.
+`movimiento.mjs` ya mide casi todo: cabezas y torsos que se enciman, patitas dentro de un cuerpo, picos en la malla (un puño o una falda que se estira al mover el brazo) y tirones. `--seguidos` lo mide también de camino, y `cumbre`, `rueda`, `playa`, `ronda`, `geminidas` y `orilla`, lo que no es un momento de la plaza. No ve lo que tapa una cara ni si un gesto se entiende: eso se mira en imagen.
 
 ## Lo que falta
 

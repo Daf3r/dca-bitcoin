@@ -162,14 +162,24 @@ function sigueLaVisita() {
   b.style.left = b.style.top = '0';
   b.style.transform = `translate(${Math.min(Math.max(x, 0), W - w).toFixed(0)}px, ${Math.min(Math.max(y, 0), H - h).toFixed(0)}px)`;
 }
-/** (520) El letrero del prado: abajo a la derecha, encima de la barra. El poste está plantado en el valle (`plantaPoste`), en el hueco que le deja el
- * botón; el nombre y lo que falta van a su izquierda. En vertical queda junto al claro, donde está el animal que visita. */
+/** (520) El letrero del prado: abajo a la derecha. El poste está plantado en el valle (`plantaPoste`), en el hueco que le deja el botón; el nombre y
+ * lo que falta van a su izquierda. Al lado de la barra si cabe, que ahí no tapa el claro donde está el animal que visita; si no, encima de ella. En
+ * vertical va siempre en el mismo punto del prado (`paseo.js: POSTE`), que los animales rodean. */
 function letrero(W, H) {
   const b = $('m-parada'), parada = rutaCercana().paradas[0];
   ponerLetrero(b, parada, R.sats);
   b.removeAttribute('data-corto');
-  const ancho = W >= 1100 && ALTA.matches, alto = ancho ? Math.round(Math.min(112, H * 0.105)) : W >= 700 ? 78 : 60, barra = $('barra').getBoundingClientRect(), base = pie() ? $('pestanas').getBoundingClientRect().top - host.getBoundingClientRect().top - (ancho ? 10 : 15) : H - 10;
-  Object.assign(b.style, { left: '', width: '', right: `${Math.round(ancho && pie() ? W - barra.right + 6 : W < H * 1.07 ? Math.max(10, W - valle.caja('claro')[0] + 2) : 18)}px`, top: `${Math.round(base - alto)}px`, height: `${alto}px` });
+  const ancho = W >= 1100 && ALTA.matches, alto = ancho ? Math.round(Math.min(112, H * 0.105)) : W >= 700 ? 78 : 60, barra = $('barra').getBoundingClientRect(), dock = $('pestanas').getBoundingClientRect(), arriba = host.getBoundingClientRect().top;
+  Object.assign(b.style, { left: '', width: '', right: '18px', top: '', height: `${alto}px` });
+  const libre = W - barra.right - 22, alLado = ancho && pie() && libre >= b.offsetWidth;
+  if (W < H * 1.07) {
+    const [x, y] = valle.caja('letrero'), i = b.lastElementChild;
+    Object.assign(b.style, { right: `${Math.round(W - x - b.offsetWidth + i.offsetLeft + i.offsetWidth / 2)}px`, top: `${Math.round(Math.min(y + 3, dock.top - arriba) - alto)}px` });
+    return;
+  }
+  if (alLado) b.style.right = `${Math.round(libre - b.offsetWidth + 6)}px`;
+  else if (ancho && pie()) b.style.right = `${Math.round(W - barra.right + 6)}px`;
+  b.style.top = `${Math.round((alLado ? dock.bottom - arriba : pie() ? dock.top - arriba - (ancho ? 10 : 15) : H - 10) - alto)}px`;
 }
 /** Dónde se planta el poste, en píxeles de la escena: el centro del pie y lo que mide de alto. */
 const sitioPoste = () => {

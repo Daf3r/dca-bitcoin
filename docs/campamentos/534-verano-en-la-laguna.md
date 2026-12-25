@@ -8,6 +8,8 @@ Idea 12 de las cien. El Sábado de Gloria y la canícula de julio pasan al agua:
 - **El clavado** (`verano.js: clavado`): el osezno toma carrera por el muelle y se tira, una vez de bomba y otra de cabeza. Sale riéndose, nada a la escalera, sube, se sacude como un perrito y vuelve a la
   fila. La vuelta dura 18 segundos.
 - **Sin saltos**: al cambiar de fase (carrera, vuelo, nado, escalera, sacudida) la postura nueva entra poco a poco, con la misma función que usa quien camina (`camina.js: entre`).
+  **Corregido el 25 dic 2026:** quedaban saltos de medio metro al despegar, al salir del agua con el brazo bajo la barbilla y al sacudirse. Ninguno era un brinco a
+  propósito: ahora se impulsa durante 0.2 s (`IMPULSO`) desde donde iba corriendo, sale con los brazos abiertos y se sacude más despacio.
 - **El agua**: la corona, las gotas y los aros se dibujan solo mientras duran.
 - **El flotador de pato** va en la cintura de la osezna desde que sale de la plaza. En la laguna, los patitos de verdad la siguen a ella, cada uno a su distancia
   (`laguna.js: enRonda`): dan una vuelta más corta junto al río (`RONDA`). La barca, mientras hay baño, espera en el remanso del poniente.
