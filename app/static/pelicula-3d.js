@@ -4,6 +4,7 @@
 import { R } from './estado.js';
 import { altitud, escalaMontana } from './lib.js';
 import { otroDia } from './dia-3d.js';
+import { puebloDePelicula } from './el-pueblo.js';
 import { hoyDelValle, mudar } from './paisaje-3d.js';
 import { pista } from './pelicula-3d-cuentas.js';
 
@@ -13,9 +14,9 @@ const SALIDA = 2_600;
 /** Lo que se nota al pasar los meses: las flores, la Navidad, la milpa y la nieve de la cumbre. El tiempo de cada día no: cambiaría cada segundo. */
 function temporada(f) {
   const { navidad, flor, temporada: t, luna, invierno } = otroDia(f, 12), { nevada } = invierno();
-  return { navidad, flor, luna, regalos: false, cohetes: false, tren: false, reyes: null, temporada: { ...t, faena: '', azacuanes: '' }, invierno: () => ({ nevada, luces: { faroles: 1, ventanas: 1, maestra: 1, horno: 0, humo: 0, sale: false } }) };
+  return { pueblo: puebloDePelicula(f), navidad, flor, luna, regalos: false, cohetes: false, tren: false, reyes: null, temporada: { ...t, faena: '', azacuanes: '' }, invierno: () => ({ nevada, luces: { faroles: 1, ventanas: 1, maestra: 1, horno: 0, humo: 0, sale: false } }) };
 }
-const clave = (t) => [t.navidad, t.flor, t.temporada.milpa, t.invierno().nevada].join();
+const clave = (t) => [t.navidad, t.flor, t.temporada.milpa, t.invierno().nevada, t.pueblo?.n, t.pueblo?.obras, t.pueblo?.arbol].join();
 
 /**
  * Muda el valle a la película. Devuelve `null` si no está.

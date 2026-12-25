@@ -54,7 +54,11 @@ try {
     await ve(p, 'graficos');
     await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     await p.waitForFunction(() => !document.documentElement.dataset.franja);
+    // Con la cámara subiendo se vuelve a medir (como al irse la barra del navegador) y se cambia de pestaña: los botones de la portada siguen en su sitio.
+    const plaza = () => p.evaluate(() => { const b = /** @type {HTMLElement} */ (document.querySelector('#m-pueblo')); return b.hidden ? 'escondido' : ['left', 'top', 'width', 'height'].map((k) => b.style[k]).join(' '); }), estaba = await plaza();
+    await p.evaluate(async () => { const h = /** @type {HTMLElement} */ (document.querySelector('#montana')); h.style.height = `${h.offsetHeight + 1}px`; await new Promise((f) => { setTimeout(f, 160); }); h.style.height = ''; });
     await ve(p, 'historia');
+    assert.equal(await plaza(), estaba, `${width}: a medio vuelo se movió el botón de la plaza`);
     assert.equal((await mira(p)).franja, 'historia');
     await p.evaluate(() => document.querySelector('#m-pueblo').focus({ preventScroll: true }));
     await p.waitForFunction(() => scrollY === 0 && !document.documentElement.dataset.franja);
@@ -90,12 +94,14 @@ try {
   const h = await abre({ width: 390, height: 844 });
   const cortes = await h.p.evaluate(async () => {
     const V = await import('/valle-3d.js'), { otroDia } = await import('/dia-3d.js'), malos = [];
-    for (const [an, al, alto] of [[390, 844, 143], [1920, 1080, 184]]) for (const [dia, hora] of [['2027-06-20', 20.75], ['2027-06-18', 9.75], ['2027-06-25', 11.75], ['2027-06-10', 18.75], ['2027-06-15', 20.75], ['2027-02-13', 17.25], ['2027-01-15', 10.25], ['2026-12-24', 19.25]]) {
+    for (const [an, al, alto] of [[390, 844, 143], [1920, 1080, 184]]) for (const [dia, hora, crece] of /** @type {[string, number, any?][]} */ ([['2027-06-20', 20.75], ['2027-06-18', 9.75], ['2027-06-25', 11.75], ['2027-06-10', 18.75], ['2027-06-15', 20.75], ['2027-02-13', 17.25], ['2027-01-15', 10.25], ['2026-12-24', 19.25],
+      // (637) Y con el pueblo que crece: los primeros, con quien acaba de llegar presentándose en la plaza, y los once.
+      ['2027-01-08', 9.25, { n: 2, nuevo: 'costura' }], ['2027-03-23', 14.25, { n: 4, nuevo: 'heladera' }], ['2027-06-10', 9.25, { n: 16, nuevo: '' }], ['2027-03-20', 17.4, { n: 16, nuevo: '' }]])) {
       const lienzo = document.createElement('canvas');
       let e = null, t = 0, veces = 0, iba = false, fov = 0, giro = 0;
-      const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [an, al], franja: () => alto, pie: () => 100, hora: hora > 18 ? 'noche' : 'dia', vista: 'portada', t: 0, fijo: true, doce: () => hora * 3600 + t, dia: otroDia(dia, hora), alArmar: (x) => { e = x; } });
+      const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [an, al], franja: () => alto, pie: () => 100, hora: hora > 18 ? 'noche' : 'dia', vista: 'portada', t: 0, fijo: true, doce: () => hora * 3600 + t, dia: { ...otroDia(dia, hora), pueblo: crece && { parte: null, recien: '', obras: 6, lleva: 0, arbol: 9, ...crece } }, alArmar: (x) => { e = x; } });
       const da = (s) => { for (let k = 0; k < s / 0.2; k++) { t += 0.2; v.cuadro({ t, dt: 0.2, ver: false, vuela: true }); if (t < 5) continue; e.cam.updateMatrixWorld(); const m = e.cam.matrixWorld.elements, g = Math.atan2(m[8], m[10]), va = Math.abs(g - giro) + Math.abs(e.cam.fov - fov) / 60 > 0.0015; if (va && !iba && giro) veces++; iba = va; giro = g; fov = e.cam.fov; } };
-      const donde = () => e.osos.todos.filter((s) => s.obj.visible && s.obj.parent && s.obj.position.z > 60).map((s) => [s, s.obj.position.x, s.obj.position.z]);
+      const donde = () => [...e.osos.todos, ...e.vec.todos].filter((s) => s.obj.visible && s.obj.parent && s.obj.position.z > 60).map((s) => [s, s.obj.position.x, s.obj.position.z]);
       v.cuadro({ t, dt: 0.1, ver: false });
       v.ve('historia', 0.01);
       da(24);

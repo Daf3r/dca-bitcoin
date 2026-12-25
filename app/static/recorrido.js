@@ -81,6 +81,25 @@ function cofreDeLaPlaza() {
   const n = S.capsulas.filter((c) => !c.abierta).length;
   return valle.cofre?.abierto ? 'Leer la carta' : n ? `${n} ${n === 1 ? 'carta' : 'cartas'} en el cofre` : '';
 }
+/** (637) En el teléfono, los botones del cartel van en una sola fila que se desliza, con su nombre corto. Se lee entero en voz alta. @type {Record<string, string>} */
+const CORTO = {
+  'Poner una canción': 'Canción', 'Otra canción': 'Otra', 'Parar la música': 'Parar', 'Leer el cuento': 'Cuento', 'Seguir al gato': 'Gato', 'Ir a la calle nueva': 'Calle nueva',
+  'Entrar a las casas': 'Casas', 'Leer la carta': 'La carta', 'Pescar un minuto': 'Pescar', 'Subir al teleférico': 'Teleférico', 'Subir al globo': 'Globo',
+};
+function enFila(/** @type {HTMLElement} */ fila) {
+  for (const b of fila.children) {
+    const todo = b.textContent ?? '', corto = CORTO[todo] ?? todo.replace(' en el cofre', '');
+    if (corto === todo) continue;
+    b.setAttribute('aria-label', todo);
+    b.replaceChildren(...[['rv-todo', todo], ['rv-breve', corto]].map(([className, textContent]) => Object.assign(document.createElement('span'), { className, textContent })));
+  }
+  // El que tiene el foco se trae a la vista: al volver de un paseo puede quedar fuera de la fila.
+  fila.addEventListener('focusin', (e) => {
+    const b = /** @type {HTMLElement} */ (e.target).getBoundingClientRect(), f = fila.getBoundingClientRect();
+    if (b.left < f.left || b.right > f.right) fila.scrollLeft += b.left - f.left - (f.width - b.width) / 2;
+  });
+  return fila;
+}
 /** El cartel cambia si cambia lo que pasa: la hora sigue corriendo mientras se mira. */
 function cuenta() {
   const lugar = [...LUGARES, ARRIBA].find(([k]) => k === ventana.dataset.lugar);
@@ -93,10 +112,10 @@ function cuenta() {
   dicho = clave;
   if (rocola.abierta) { cartel.replaceChildren(rocola.hoja()); return; }
   const texto = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
-  const conFoco = /** @type {HTMLElement | null} */ (document.activeElement)?.dataset.paseo;
+  const conFoco = /** @type {HTMLElement | null} */ (document.activeElement)?.dataset.paseo, iba = cartel.querySelector('.rv-tira')?.scrollLeft ?? 0;
   h.textContent = titulo;
   p.textContent = linea;
-  texto.append(h, p, ...(ellos ? [Object.assign(document.createElement('p'), { className: 'rv-ellos', textContent: ellos })] : []));
+  texto.append(h, p, ...(ellos ? [Object.assign(document.createElement('p'), { className: linea.length + ellos.length > 100 ? 'rv-ellos rv-largo' : 'rv-ellos', textContent: ellos })] : []));
   if (paseos.va) {
     texto.append(paseos.regreso());
     cartel.replaceChildren(texto);
@@ -110,7 +129,7 @@ function cuenta() {
       b.addEventListener('click', fn);
       return b;
     }, puertas = document.createElement('div');
-    puertas.className = 'rv-puertas';
+    puertas.className = 'rv-puertas rv-tira';
     if (valle.momento === 'cuentos') puertas.append(abre('Leer el cuento', () => { import('./cuentos-del-valle.js').then((m) => m.abrirCuento()).catch(() => {}); }));
     puertas.append(...rocola.botones());
     // Mientras suena una canción, el pie es de la rockola.
@@ -120,7 +139,7 @@ function cuenta() {
       q.addEventListener('click', () => { calla(); alCofre(); });
       puertas.append(q);
     }
-    texto.append(puertas);
+    texto.append(enFila(puertas));
   }
   // (575) En el sendero está la cabaña: se entra por aquí o tocando su puerta.
   if (lugar[0] === 'tu' && aviso < 0) {
@@ -136,9 +155,9 @@ function cuenta() {
   }
   if (lugar[0] !== 'plaza') {
     const pie = document.createElement('div'), van = [...(pescar ? [pescar] : []), ...paseos.botones(lugar[0])];
-    pie.className = 'rv-pie';
+    pie.className = 'rv-pie rv-tira';
     pie.append(...van);
-    if (van.length) texto.append(pie);
+    if (van.length) texto.append(enFila(pie));
   }
   // De letrero en letrero, sendero abajo; pasado el último, se vuelve a donde va «Tú».
   const n = lugar[0] === 'tu' ? pasadas().length : 0, tenia = /** @type {HTMLElement | null} */ (document.activeElement)?.dataset.paso;
@@ -156,6 +175,8 @@ function cuenta() {
     texto.append(pasos);
   }
   cartel.replaceChildren(texto);
+  const fila = texto.querySelector('.rv-tira');
+  if (fila && iba) fila.scrollLeft = iba; // cambió la línea, no la fila: sigue donde se dejó
   if (tenia) (texto.querySelector(`[data-paso="${tenia}"]:not(:disabled)`) ?? texto.querySelector('[data-paso]:not(:disabled)'))?.focus({ preventScroll: true });
 }
 function ir(k, letrero = -1) {

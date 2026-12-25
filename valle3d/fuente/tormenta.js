@@ -49,7 +49,7 @@ export function frente() {
           ${FIN}
         }`,
     }));
-    m.scale.set(3600, 240, 1);
+    m.scale.set(5600, 240, 1); // desde la calle nueva, con el teléfono acostado, se le veía el borde (636)
     m.frustumCulled = false;
     m.renderOrder = -6 + i * 0.1;
     return m;

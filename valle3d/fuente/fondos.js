@@ -13,18 +13,18 @@ import { Modelo, semilla } from './util.js';
 const { cos, max, PI, sin } = Math;
 const MARCO = '#fff1d8', PALO = '#8a5a36', FIERRO = '#22323f';
 /** Cada casa, en el orden en que se levantan (pueblo.js: `PUERTAS`): el fondo que tiene, cuánto se corrió su puerta de adelante, qué hay en el patio y el
- * color de la puerta de atrás. */
+ * color de la puerta de atrás; y en la primera de la calle de atrás, cuánto mide de largo la cuerda, para que se pase por al lado (631). */
 const CASAS = [
   [4.9, 0, 'lenia', '#8a5230'], [4.6, 0, 'pila', '#1d7f80'], [4.5, -1.65, 'huerto', '#1d7f80'],
-  [4.4, 0, 'ropa', '#8a5230'], [4.4, 0, 'huerto', '#1d7f80'], [4.4, 0, 'pila', '#7d3a4c'], [4.4, 0, 'ropa', '#8a5230'], [4.4, 0, 'lenia', '#1d7f80'],
-  [4.4, 0, 'pila', '#7d3a4c'], [4.4, 0, 'huerto', '#8a5230'], [4.4, 0, 'lenia', '#1d7f80'], [4.4, 0, 'ropa', '#7d3a4c'], [4.4, 0, 'ropa', '#8a5230'],
+  [4.4, 0, 'ropa', '#8a5230', 1.5], [4.4, 0, 'repisa', '#1d7f80'], [4.4, 0, 'pila', '#7d3a4c'], [4.4, 0, 'repisa', '#8a5230'], [4.4, 0, 'lenia', '#1d7f80'],
+  [4.4, 0, 'pila', '#7d3a4c'], [4.4, 0, 'huerto', '#8a5230'], [4.4, 0, 'lenia', '#1d7f80'], [4.4, 0, 'repisa', '#7d3a4c'], [4.4, 0, 'ropa', '#8a5230'],
 ];
 
 /** Lo que hay en el patio. En estas medidas, +z se aleja de la pared y `en(x, z)` es la altura del suelo. */
 const PATIO = {
   // Dos palos, la cuerda que cuelga un poco y la ropa de la semana.
-  ropa(m, en, az) {
-    const a = [-1.9, 2.5], b = [2.0, 2.2], y = (p) => en(...p) + 1.95, cuerda = (u) => [a[0] + (b[0] - a[0]) * u, y(a) + (y(b) - y(a)) * u - 0.52 * u * (1 - u), a[1] + (b[1] - a[1]) * u];
+  ropa(m, en, az, _h, l = 2) {
+    const a = [-l * 0.95, 2.5], b = [l, 2.2], y = (p) => en(...p) + 1.95, cuerda = (u) => [a[0] + (b[0] - a[0]) * u, y(a) + (y(b) - y(a)) * u - 0.52 * u * (1 - u), a[1] + (b[1] - a[1]) * u];
     for (const p of [a, b]) m.cil(0.07, 0.055, 2.5, PALO, { x: p[0], y: en(...p) + 0.85, z: p[1], n: 7 }).caja(0.5, 0.06, 0.06, PALO, { x: p[0], y: y(p), z: p[1], ry: 0.1 });
     m.tubo([0, 0.25, 0.5, 0.75, 1].map(cuerda), 0.016, '#e9e2d0', { n: 5, tramos: 16 });
     [['#ffffff', 0.72, 0.86], ['#e8573c', 0.42, 0.5], ['#4f8fd4', 0.46, 0.62], ['#ffd05e', 0.4, 0.46], ['#ffffff', 0.34, 0.66]].forEach(([c, w, h], i) => {
@@ -35,6 +35,14 @@ const PATIO = {
         for (const s of [-1, 1]) m.caja(0.045, 0.13, 0.07, '#c98d4e', { x: s * w * 0.38, y: 0.01 });
       });
     });
+  },
+  // (631) Donde el patio da a la calle de atrás, todo arrimado a la pared: por ahí pasan los vecinos. Una banca con macetas bajo la ventana y la tina colgada.
+  repisa(m, en, az, _h, _l, s) {
+    const x = -s * 1.3, y = en(x, 0.3);
+    m.bloque(1.9, 0.08, 0.36, '#8a5230', { x, y: y + 0.52, z: 0.25, r: 0.02 });
+    for (const d of [-0.72, 0.72]) m.bloque(0.09, 0.56, 0.3, PALO, { x: x + d, y: y + 0.24, z: 0.25, r: 0.02 });
+    for (const [d, t] of [[-0.6, 0.52], [0, 0.44], [0.58, 0.56]]) maceta(m, x + d, y + 0.56, 0.25, t, az);
+    m.cil(0.44, 0.36, 0.2, '#9aa7ad', { x: 0.02 * s, y: 1.72, z: 0.12, rx: PI / 2, n: 18 }).cil(0.36, 0.36, 0.03, '#7d8b92', { x: 0.02 * s, y: 1.72, z: 0.215, rx: PI / 2, n: 18 }).cil(0.03, 0.03, 0.1, FIERRO, { x: 0.02 * s, y: 2.16, z: 0.06, rx: PI / 2, n: 6 });
   },
   // Leña apilada contra la pared, bajo su techito.
   lenia(m, en, az) {
@@ -70,7 +78,7 @@ const PATIO = {
 export function fondos() {
   const m = new Modelo(), v = new Modelo(), h = new Modelo(), hal = [], az = semilla(622);
   PUERTAS.forEach(([x, y, z, ry], i) => {
-    const [d, corre, patio, color] = CASAS[i] ?? CASAS[3], s = i % 2 ? 1 : -1;
+    const [d, corre, patio, color, largo] = CASAS[i] ?? CASAS[3], s = i % 2 ? 1 : -1;
     // Del umbral de adelante a la pared de atrás, y media vuelta: aquí +z es hacia el patio.
     const de = (a, b) => [x - cos(ry) * (corre + a) - sin(ry) * (d + 0.2 + b), z + sin(ry) * (corre + a) - cos(ry) * (d + 0.2 + b)], [X, Z] = de(0, 0), Y = y - 1.42, en = (a, b) => altura(...de(a, b)) - Y;
     const donde = { x: X, y: Y, z: Z, ry: ry + PI };
@@ -80,8 +88,9 @@ export function fondos() {
       const a = -s * 1.2;
       if (patio !== 'lenia' || s < 0) ventana(m, v, a, 1.62, 0.02, 0.86, 0.86, MARCO);
       else m.cil(0.4, 0.4, 0.12, MARCO, { x: a, y: 1.95, z: 0.03, rx: PI / 2, n: 18 }) && v.cil(0.29, 0.29, 0.08, '#3f7480', { x: a, y: 1.95, z: 0.07, rx: PI / 2, n: 16 });
-      // La leña va siempre al lado que no es el de la puerta.
-      m.en({ sx: patio === 'lenia' && s < 0 ? -1 : 1 }, () => PATIO[patio](m, patio === 'lenia' && s < 0 ? (p, q) => en(-p, q) : en, az, h));
+      // La leña y la pila van siempre al lado que no es el de la puerta.
+      const otro = s < 0 && ['lenia', 'pila'].includes(patio);
+      m.en({ sx: otro ? -1 : 1 }, () => PATIO[patio](m, otro ? (p, q) => en(-p, q) : en, az, h, largo, s));
     })));
     const [e, f] = de(-s * 1.2, 0.5);
     hal.push([e, Y + 1.62, f, 3.2]);

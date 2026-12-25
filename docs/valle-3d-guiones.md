@@ -443,6 +443,24 @@ y dónde) y `fotos.py` las pasa a `app/static/foto-*.webp`. Para repetirlas toda
 - La cámara lo mira de medio lado (`MIRA_PESCA`): de frente, la caña le tapa la cara.
 - El gato, si amanece en el muelle, está junto a la cubeta y no estorba.
 
+## Los vecinos que llegan (cada día, según la etapa) · [634](campamentos/634-el-dia-de-los-vecinos-nuevos.md)
+
+| Quién | Por la mañana | Desde las 10 | Qué lleva o hace |
+|---|---|---|---|
+| Costurera | Ante su casa morada | En la calle, frente al árbol | Una tela doblada, que levanta |
+| Heladera y florista | En su negocio | Ahí mismo | El cono, y la canasta de flores |
+| Relojero | Ante la relojería | Ahí mismo | Mira la hora en su reloj de bolsillo |
+| Doctora | Ante la clínica | Ahí mismo | Su maletín; saluda |
+| La mamá del rebozo | Ante la casa turquesa | En la pérgola | Mece y arrulla a su bebé |
+| Los gemelos | Junto a su casa | En los juegos | Una pelota; ella brinca |
+| Carpintero | Ante su taller | Junto a los caballitos | Su mazo; saluda |
+| Locutor | Ante la radio | En la calle | El micrófono: a ratos va al aire |
+| Bombera | Ante el cuartel | Junto al pozo | Su balde; saluda |
+
+- Uno solo se asoma a la plaza, en (−43.4, 113.2) y en un día corriente. No sale en ningún guion.
+- **El desfile** (el día de los 10M, a las 10, 16 y 18): los once forman, dan ocho vueltas a los caballitos y vuelven a lo suyo.
+- Con lluvia, y de 21 a 6, cada quien en su casa.
+
 ## Lo que falta pasar al 3D
 | Qué | Su guion de hoy |
 |---|---|

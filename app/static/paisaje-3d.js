@@ -18,6 +18,7 @@ import { calidad, companero, irALaOrilla, orilla3d, paseo, sigueLaTarjeta, tresD
 import { peliculaDeHoy } from './cine-del-valle.js';
 import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
 import { encontrados, encuentra, SITIOS } from './gato.js';
+import { elPueblo, noticiaDelPueblo } from './el-pueblo.js';
 import * as lugares from './lugares-pestana.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement, CAMPOS = 3;
@@ -30,7 +31,7 @@ const miraLlegadas = () => { llegadas = [rutaCercana().ultima?.fecha, ...(R.cami
 export const hoyDelValle = () => {
   miraLlegadas();
   return { ...diaDelValle({ fauna: $('m-fauna').dataset.visita, traje: trajeActual(rutaCercana()), cumple: cumpleDeHoy(), llegadas: () => llegadas, cumbres: () => (R.camino ?? []).filter((q) => q.fecha && rangoEtapa(q.m) === 'campamento').map((q) => q.fecha), familia: S.ositos, sopla: quienSopla(S.ositos, cumpleHoy(S.cumples, window.libroCielo.dia())) },
-    fuera?.ventana ? undefined : cofre(S.capsulas, window.libroCielo.dia(), window.libroCielo.hora(), (ms) => dfHoy.format(ms), cumpleDeHoy())), peli: peliculaDeHoy(raiz.dataset.turno) };
+    fuera?.ventana ? undefined : cofre(S.capsulas, window.libroCielo.dia(), window.libroCielo.hora(), (ms) => dfHoy.format(ms), cumpleDeHoy())), peli: peliculaDeHoy(raiz.dataset.turno), pueblo: fuera?.ventana ? undefined : elPueblo() };
 };
 /** Mientras se recorre el valle (recorrido.js), está en su ventanita (ventanita.js), cuenta la película (pelicula-3d.js) o posa (antes-y-hoy.js), quien tiene
  * el lienzo. `margen`: lo que dejan libre sus textos, arriba y abajo; `dia`: lo que se ve, si no es hoy; `quieto`: no se pinta solo, se retrata.
@@ -82,7 +83,10 @@ function coloca() {
   capa.hidden = !valle.enPortada && !raiz.dataset.franja;
   if (alVolver && valle.enPortada) { alVolver(); alVolver = null; cuadro = 0; }
   if (raiz.dataset.franja) return; // (563) en la franja de una pestaña no hay cifras ni botones que seguir
-  const toca = cuadro++ % 45 === 0;
+  // Con la cámara en camino se quedan donde estaban, y se colocan al llegar: medidos a medio vuelo, el de la plaza se escondía, y si justo
+  // entonces se iba a otra pestaña, ahí no había manera de llegar a él con el teclado.
+  if (!valle.llego) cuadro = 0;
+  const toca = valle.llego && cuadro++ % 45 === 0;
   if (toca) ladoTu();
   for (const b of capa.children) {
     if (b === dice || b === globo || b.dataset.k === 'etapa') continue;
@@ -90,7 +94,7 @@ function coloca() {
     else lleva(b, valle.proyecta(b.dataset.k), '-100%');
   }
   if (toca) botones();
-  if (toca || performance.now() - tVisita > 160) sigueLaVisita();
+  if (toca || (valle.llego && performance.now() - tVisita > 160)) sigueLaVisita();
   const etapa = capa.querySelector('.v3-etapa');
   if (etapa?.lado) lleva(etapa, valle.enAltitud(etapa.value, etapa.lado * 2.1, 0.6), etapa.lado > 0 ? '0%' : '-100%');
 }
@@ -359,6 +363,7 @@ function alDia() {
   const otro = fuera?.dia?.();
   valle.ponDia(conPizarra(otro ?? hoyDelValle(), alDia, otro || fuera?.ventana ? undefined : R.items));
   valle.ponOrilla(datosOrilla());
+  noticiaDelPueblo();
   descansa();
 }
 /** Entra o sale de la tele. */

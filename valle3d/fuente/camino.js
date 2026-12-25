@@ -117,6 +117,7 @@ export function halos(lista, color, fuerza = 0.5, brasa = null) {
   m.frustumCulled = false;
   m.renderOrder = 20;
   m.layers.set(1);
+  m.onBeforeRender = () => { g.instanceCount = m.material.uniforms.uFaroles.value > 0.004 ? lista.length : 0; }; // (631) apagados no se ven: de día no se dibujan
   return m;
 }
 
