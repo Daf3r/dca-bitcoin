@@ -40,8 +40,10 @@ float prendido(vec3 p, float claro, float suerte){
 const LUMBRE = /* glsl */ `
 if (uFaroles > .01) {
   vec3 nl = normalize((vec4(normal, 0.)*viewMatrix).xyz), suma = vec3(0.); bool orilla = vMundo.z > 200., villa = (vMundo.x < -8. && vMundo.z > 56.) || (vMundo.x < 31. && vMundo.z > 93.) || (vMundo.x > 9. && vMundo.x < 28. && vMundo.z > 68. && vMundo.z < 84.); // el prado de la fogata y del circo, y la escuela, también
+  // La novena de la villa: la que más cerca le quede de la del momento (16) y la que anda de mano en mano (11, el farol del último viaje); así su luz no se corta al pasar de una zona a la otra.
+  int nona = villa && length(uLamp[11].xyz - vMundo)/uLamp[11].w < length(uLamp[16].xyz - vMundo)/uLamp[16].w ? 11 : 16;
   for (int k = 0; k < (orilla ? 12 : villa ? 9 : 8); k++) {
-    int i = orilla ? k + 17 : villa ? (k < 8 ? k : 16) : k + 8;
+    int i = orilla ? k + 17 : villa ? (k < 8 ? k : nona) : k + 8;
     vec3 l = uLamp[i].xyz - vMundo; float d = length(l);
     if (d < uLamp[i].w) { float a = 1. - d/uLamp[i].w; suma += vec3(1., .56, .22)*a*a*(.35 + .65*max(dot(nl, l/d), 0.)); }
   }
@@ -62,8 +64,9 @@ float fbm(vec2 p){ return .5*ruido(p)+.25*ruido(p*2.03+7.1)+.125*ruido(p*4.1+3.7
 export const NIEBLA = /* glsl */ `
 uniform vec3 uNiebla, uNieblaSol, uSolVista, uTinte; uniform float uNieblaD, uTiempo, uNoche, uFaroles, uMar, uMojado, uNeblina; uniform vec4 uFaro; uniform vec2 uHaz;
 vec3 conNiebla(vec3 c, vec3 p){
-  // (550) La luz del faro, que pasa por encima de todo lo que toca.
-  if (uFaro.w > .004) { vec2 q = p.xz - uFaro.xz; float l = length(q), a = dot(q, uHaz)/max(l, .1); c += (c*6.5 + .035)*vec3(1., .88, .62)*(smoothstep(.988, .9992, a) + .45*smoothstep(.988, .9992, -a))*exp(-l*.0042)*smoothstep(9., 22., l)*(1. - .9*smoothstep(18., 42., p.y))*uFaro.w; }
+  // (550) La luz del faro, que pasa por encima de todo lo que toca. (561) En el pueblo y el prado entra y sale despacio, y a lo que ya está claro o alumbrado
+  // (las casas, los osos, la nieve) apenas le suma: se nota pasar y no deslumbra.
+  if (uFaro.w > .004) { vec2 q = p.xz - uFaro.xz; float l = length(q), a = dot(q, uHaz)/max(l, .1), cerca = smoothstep(46., 84., p.z), bajo = mix(.988, .95, cerca), k = mix(6.5, .6, max(cerca, smoothstep(.04, .3, dot(c, vec3(.2126, .7152, .0722))))); c += (c*k + mix(.035, .008, cerca))*vec3(1., .88, .62)*(smoothstep(bajo, .9992, a) + .45*smoothstep(bajo, .9992, -a))*exp(-l*.0042)*smoothstep(9., 22., l)*(1. - .9*smoothstep(18., 42., p.y))*uFaro.w; }
   vec3 v = p - cameraPosition; float d = length(v); v /= d;
   float f = 1. - exp(-pow(max(d - 70., 0.)*uNieblaD, 1.2));
   float baja = exp(-max(p.y, 0.)*.05);

@@ -149,7 +149,7 @@ function hojaDe(malla, [de, a], bisagra) {
  */
 export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], alPoner }) {
   const G = new T.Group(), D = tel.userData, [roja, amarilla] = D.cabinas, S4 = sombras(4), M4 = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), v3 = new T.Vector3();
-  let S0 = null, tS = 0, dentro = false, eventos = [], clave = '', tarde = {}, gente = null, plan = null, cual = '', viva = false, corre = true, luzEn = null, sabe = false;
+  let S0 = null, tS = 0, dentro = false, eventos = [], clave = '', tarde = {}, gente = null, plan = null, cual = '', viva = false, corre = true, luzEn = null, sabe = false, cuadros = 0;
   G.visible = false;
 
   // ── Cuándo ──
@@ -514,6 +514,7 @@ export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], alPoner })
     /** Después de mover las cabinas. `foto`: en una captura no hay paseo; `sola`: las cabinas salen vacías, que es como quedan de noche. */
     mueve(t, { foto = false, calma = false, sola = false } = {}) {
       let w = null, e = null;
+      cuadros++;
       if (sabe && !foto && !calma && !dentro) for (const q of eventos) {
         const x = q.sale ? q.t + 6 - S0 : S0 - cierra(q);
         if (x < -MEDIO - 57 || x > 400) continue;
@@ -521,8 +522,12 @@ export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], alPoner })
         if (q.sale ? x > 330 : x < -MEDIO - 37) { if (porHacer.length) junta(true); else vecino(quienVa(q.t)); continue; }
         // Al volver hace falta saber cuánto tardan: el plan de esa mañana se traza un poco antes.
         const c = `${clave}|${q.s}`;
-        // De noche se traza otra vez al ir llegando, con quien de verdad siga en la plaza.
-        if (cual !== c) { junta(); plan = traza(q, x > 50 || Boolean(q.sale)); cual = c; } else if (plan.aCasa && !plan.conPlaza && x > plan.dos.fin - 32) plan = traza(q, true, true);
+        // Se traza otra vez con quien de verdad esté en la plaza: de noche, al ir llegando; por la mañana, justo antes de salir. Y al abrir la app,
+        // cuando ya cada quien está en su sitio, que en el primer cuadro todavía no.
+        if (cual !== c) { junta(); plan = traza(q, x > 50 || Boolean(q.sale)); cual = c; plan.aCiegas = cuadros < 3; plan.pronto = Boolean(q.sale) && x > plan.fin + 6; } else if (plan.aCasa) {
+          if (plan.aCiegas && cuadros >= 3) plan = Object.assign(traza(q, plan.conPlaza, true), { pronto: plan.pronto });
+          else if ((!plan.conPlaza && x > plan.dos.fin - 32) || (plan.pronto && x < plan.fin + 6)) plan = traza(q, true, true);
+        }
         if (x < plan.fin) { w = x; e = q; }
       }
       if (e) {
