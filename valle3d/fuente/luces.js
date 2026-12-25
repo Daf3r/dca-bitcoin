@@ -11,7 +11,7 @@ import { altura } from './terreno.js';
 import { mezcla, paso, tope } from './util.js';
 
 /** Los faroles en el orden de la ronda, de derecha a izquierda: cuál de `LAMPARAS` es, dónde está y dónde se para él: antes de llegar, para alzar la luz de cara a quien mira. */
-const RONDA = [[5, -19.2, 105.4, -17.9, 106.2], [3, -22.4, 97.3, -20.7, 97.7], [2, -29.1, 95.6, -26.8, 97.4], [1, -36.9, 95.7, -36.1, 97.7], [0, -47.6, 95.6, -47.6, 97.7], [4, -55.6, 107.5, -54.1, 108.3]];
+const RONDA = [[5, -19.2, 105.4, -17.9, 106.2], [3, -22.4, 97.3, -20.7, 97.7], [2, -29.1, 95.6, -26.8, 97.4], [1, -36.9, 95.7, -36.1, 97.7], [0, -47.6, 95.6, -47.6, 97.7], [4, -58.4, 107.5, -56.9, 108.3]];
 /** Por dónde sube y por dónde vuelve: el prado de delante, que tapa la barra de abajo. */
 const ABAJO = [[-6, 127], [-8.5, 120], [-13.4, 113]], VEL = 2.5, PARA = 2.5, SUBE = 0.95;
 /** Al caminar lleva el farolito bajo, para que el brazo no le tape la cara; con alguien al lado, se lo arrima al pecho. Solo lo alza para prender. */

@@ -433,7 +433,7 @@ export function pueblo() {
     m.bloque(1.5, 0.22, 0.85, i % 2 ? '#e3d3ad' : '#d3c19a', { x: xx, y: altura(xx, zz) + 0.05, z: zz, ry: (az() - 0.5) * 0.2, r: 0.07 });
   }
   const fu = viste('fuente', [m], () => fuente(m, -45.6, 104.2));
-  for (const [x, z] of [[-47.6, 95.6], [-36.9, 95.7], [-29.1, 95.6], [-22.4, 97.3], [-55.6, 107.5], [-19.2, 105.4]]) farol(m, v, x, z, hal);
+  for (const [x, z] of [[-47.6, 95.6], [-36.9, 95.7], [-29.1, 95.6], [-22.4, 97.3], [-58.4, 107.5], [-19.2, 105.4]]) farol(m, v, x, z, hal);
   // Guirnaldas de luces entre el kiosco, la ceiba y los faroles.
   const Y = PISO, focos = [
     ...guirnalda(m, [-42.2, Y + 4.1, 97.2], [-36.9, Y + 3.9, 95.7], 0.55, 9), ...guirnalda(m, [-36.9, Y + 3.9, 95.7], [-29.1, Y + 3.9, 95.6], 0.75, 12), ...guirnalda(m, [-29.1, Y + 3.9, 95.6], [-22.4, Y + 3.9, 97.3], 0.65, 11), ...guirnalda(m, [-46.2, Y + 4.1, 97.2], [-47.6, Y + 3.9, 95.6], 0.2, 4),

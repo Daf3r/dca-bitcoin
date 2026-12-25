@@ -16,7 +16,7 @@ export function palmera(m, x, z, largo, _cae, _hacia, az, arena) {
 export function maguey() {
   const m = new Modelo(), az = semilla(14);
   for (let i = 0; i < 15; i++) {
-    const g = i * 2.4, c = 0.1 + (i / 15) * 0.62, h = 1.25 + az() * 0.35, X = sin(g) * sin(c), Z = cos(g) * sin(c), Y = cos(c);
+    const g = i * 2.4, c = 0.1 + (i / 15) * 0.62, h = 0.84 + az() * 0.26, X = sin(g) * sin(c), Z = cos(g) * sin(c), Y = cos(c);
     m.tubo([[X * 0.1, 0, Z * 0.1], [X * h, Y * h, Z * h]], 0.03, '#7f9f78', { n: 4, tramos: 1, tapas: false });
     for (let k = 0; k < 3; k++) m.pon(new T.OctahedronGeometry(0.115 - k * 0.022, 0), ['#8f7ad0', '#a58be0', '#7763ba'][(i + k) % 3], { x: X * (h + k * 0.15), y: Y * (h + k * 0.15), z: Z * (h + k * 0.15), sy: 1.5 });
   }

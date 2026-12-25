@@ -79,7 +79,7 @@ export function vida() {
   // El pueblo.
   const A = 3.55, N = talla('2026-12-24');
   pon('panadera', -33.4, PISO, 97.6, { alto: A, ry: 0.06 }, brinco(15, 6));
-  pon('abuela', -38.6, PISO, 98.6, { alto: A * 0.9, ry: -0.1 }, saludo(19, 9));
+  pon('abuela', -38.8, PISO, 97.9, { alto: A * 0.9, ry: -0.1 }, saludo(19, 9));
   pon('globero', -25.9, PISO, 101.2, { alto: A, ry: -0.1 }, saludo(16, 2));
   pon('maestra', -21.7, PISO, 100.2, { alto: A * 0.96, ry: -0.28 }, () => ({}));
   // Cada canción dura un minuto; antes de la siguiente, afina.
