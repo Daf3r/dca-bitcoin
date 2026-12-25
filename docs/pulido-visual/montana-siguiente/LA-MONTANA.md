@@ -159,6 +159,7 @@ Modeladas enteras y probadas en una copia de la app. **Dibujos**: los de la port
 | La ola congelada | 272 | 4.21 M | 29 KB | 100 % · 100 % | Se lee |
 | La ceiba | 270 | 4.80 M | 30 KB | 100 % · 100 % | Se lee |
 | Las islas de hielo | 272 | 4.40 M | 29 KB | 98 % · 98 % | Se lee |
+| El río que sube | 270 | 4.84 M | 30 KB | 100 % · 100 % | Se lee |
 
 **Cómo se mueve cada una.** Todo sale del reloj.
 
@@ -166,8 +167,9 @@ Modeladas enteras y probadas en una copia de la app. **Dibujos**: los de la port
 - **El volcán**: la laguna rebosa por la mella y baja en hilos por cuatro terrazas de cal hasta el río; el reflejo del agua baila en la pared. «Tú» cruza por las lajas, entra al tubo de lava (se deja de ver 18 metros) y sale por el otro lado.
 - **La tortuga**: respira cada 9 segundos y abre un ojo cada 30, con un parpadeo; las dos cosas salen de la hora de verdad (`U.uReloj`, los segundos dentro de la hora), así que todos los aparatos la ven igual. De noche no lo abre: duerme. «Tú» sube por el caparazón, que no se mueve.
 - **La ola**: no se mueve, está helada; lo que se mueve es la luz que guarda, que cada 30 segundos la recorre del pie al labio (`vuelta` en `montanas.mjs`, con la hora de verdad). De noche se ve mucho; de día, apenas. «Tú» sube en zigzag por el lomo y, al final, está la plancha del barco.
-- **La ceiba**: cada 40 segundos un soplo cruza la copa de izquierda a derecha y, de noche, cada 20, las luciérnagas se encienden de abajo hacia arriba; las dos con la hora de verdad y dentro del mismo material (`ceibaMate`), sin partículas. «Tú» sube por la raíz grande, que es una pared de corteza hasta el suelo, y de ahí todo es pasarela de tablas (`que: 'rama'`): no corta el terreno, sí lleva faroles, y debajo no deja tierra pisada ni luz.
+- **La ceiba**: cada 40 segundos un soplo cruza la copa de izquierda a derecha y, de noche, cada 20, las luciérnagas se encienden de abajo hacia arriba; las dos con la hora de verdad y dentro del mismo material (`ceibaMate`), sin partículas. «Tú» sube por la raíz grande, que es una pared de corteza hasta el suelo, y de ahí todo es pasarela de tablas (`que: 'rama'`): no corta el terreno, sí lleva faroles, y debajo no deja tierra pisada ni luz. El borde de hojas de la copa (racimos de cinco hojas que salen de la superficie, en `copaCeiba`) va en la misma malla y no suma dibujos: sirve también para los árboles del valle de hoy.
 - **Las islas**: las cuatro grandes no se mueven, porque llevan el camino, a los tres y los refugios; suben y bajan los ocho islotes sueltos, cada 12 segundos. La cascada sale de la isla mayor y de su poza nace el río del valle; son hilos con el borde transparente, ondas y rocío en una sola malla (`cascadaIsla`), y de noche toma el azul de las islas. De noche, cada 40 segundos, se encienden una tras otra. «Tú» pasa de una a otra por escalones sueltos con cuerda (`escalera` en `montes/islas-piezas.js`); el terreno solo llega hasta el primer pico.
+- **El río que sube**: las piedras son una malla y el agua, los peces y las gotas, otra (`aguaQueSube` en `montes/rio-piezas.js`). Una vuelta dura 80 segundos con la hora de verdad: hay diez peces, cada uno sube por el río 36 segundos y sale al cielo dentro de su gota; nace una cada 8. Todo se calcula en la tarjeta gráfica, sin mover nada desde el código. El río del valle también corre al revés, de la laguna a la montaña. El camino va cavado en la cara de cada piedra (`talla`).
 
 **Los tres no se tapan.** `medir-tu.mjs` avisa ahora si «Tú» se les cruza por delante: en la ola están en la frente de la cresta, a la derecha del barco, por donde el camino no pasa; en los pinares y la tortuga se corrieron un poco.
 

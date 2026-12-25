@@ -392,6 +392,19 @@ export const rioBajo = cinta(`)],
     'lejania.js': [...HELADA.lejos, ...conNubes],
     'pueblo.js': [sinHito('cristales')],
   });
+  V['m-rio'] = con('piedra', {
+    'terreno.js': [terreno('rio')],
+    'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { SUYO } from './terreno.js';\nimport { ruido } from './util.js';"), // Guijarros claros de río, con su bordillo de cantos.
+      piezas('rio-piezas', { cama: '#8d7a5c', piedra: { losa: ['#e9d8b8', '#d8c39c', '#f4e8d0', '#c9b48e'], grada: ['#d8c39c', '#c9b48e'], muro: ['#b9a98f', '#a3937a', '#cbbca2', '#8f8069'], muroPie: '#6f6450', bordillo: ['#f0e2c6', '#e2cfab'], canto: { tonos: ['#f8efdc', '#e2cfab', '#cfc6b8'], cubre: 0.7, alto: 0.24 }, fin: 3, mata: ['#5f9a3f', '#8abf50', '#4a8436'], hastaMata: 60 }, bandera: [2.8, -1, 8] }),
+      // Aquí todo el río va al revés: de la laguna para arriba.
+      (t) => { const i = t.indexOf('export function rio()'), j = t.indexOf('const cinta', i); return t.slice(0, i) + t.slice(i, j).replaceAll('- uTiempo', '+ uTiempo') + t.slice(j); }],
+    ...COMUN,
+    'suelo.js': [roca(CERRO), ...TIERRA],
+    'teleferico.js': [teleferico([74, 26])],
+    'faroles.js': FAROLES,
+    'lejania.js': conNubes,
+    'pueblo.js': [sinHito('arco')],
+  });
   V['m-ceiba'] = con('pinar', {
     'terreno.js': [terreno('ceiba')],
     'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { SUYO } from './terreno.js';\nimport { ruido } from './util.js';"), // Rodajas de tronco sobre la tierra; de la raíz para arriba, tablas.
