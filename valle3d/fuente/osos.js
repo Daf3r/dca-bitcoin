@@ -5,6 +5,7 @@ import { ROPAS } from '../../app/static/ositos-familia.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mate, NIEBLA, U } from './materiales.js';
 import { AGARRE, gestos } from './gestos.js';
+import { vistenAeronauta } from './ropa-aeronauta.js';
 import { vistenForasteros } from './ropa-forasteros.js';
 import { vistenCuento } from './ropa-cuento.js';
 import { vistenPatria } from './ropa-patria.js';
@@ -567,12 +568,14 @@ const VESTIR = {
       for (const l of [-1, 1]) m.torno([[0, -1.3], [4.4, -0.6], [4.4, 0.6], [0, 1.3]], BLANCO, { x: 5 * l, y: 49.4, z: 13.6, rx: 1.15, rz: 0.5 * l, sz: 0.62, n: 12 });
     });
   },
-  chiquitin(m) {
-    base(m, { sentado: true, boca: 'diente', copete: 'rizo', cejas: '#d2ab8c', brazos: [-1, 1].map((l) => ({ codo: [25.5 * l, 33, 5], mano: [18 * l, 25, 15.5], dedos: [-0.72 * l, -0.2, 0.62], palma: [0, -0.8, -0.5], cierra: 0.3 })) }, () => m.sin(() => {
+  chiquitin(m, sentado = true) {
+    base(m, { sentado, boca: 'diente', copete: 'rizo', cejas: '#d2ab8c', brazos: [-1, 1].map((l) => (sentado ? { codo: [25.5 * l, 33, 5], mano: [18 * l, 25, 15.5], dedos: [-0.72 * l, -0.2, 0.62], palma: [0, -0.8, -0.5], cierra: 0.3 } : {})) }, () => m.sin(() => {
       ovalo(m, 0, 29, 12.5, 12.5, torsoZ(), 0.4, '#fff0e2');
       ovalo(m, 0, 24.5, 1.3, 1.5, torsoZ(), 0.7, '#e9bfa6');
     }));
   },
+  /** (561) El mismo chiquitín, de pie: para cuando tiene que caminar. */
+  andariego(m) { this.chiquitin(m, false); },
   /** Sin la peana de ficha, para las fotos en que se le ven los pies. */
   caminante(m) { this.tu(m, false); },
   /** Quien maneja la locomotora de «Pulso de la red»: el traje del tren, sin la vara. */
@@ -1098,6 +1101,7 @@ function molde(quien, prenda, ...tonos) {
 /** (517) Lo que ocupa un oso haga lo que haga, en sus medidas: con esto, a quien queda fuera del cuadro no se lo dibuja. */
 const CABE = new T.Sphere(new T.Vector3(0, 55, 0), 125);
 Object.assign(VESTIR, vistenForasteros({ base, prenda, falda, tela, saco, sombrero, bigote, boton, enRopa, enTorso, anchoTorso, FONDO, CABEZA })); // (543)
+Object.assign(VESTIR, vistenAeronauta({ base, prenda, bufanda, boton, correa, enTorso, anchoTorso, FONDO, CABEZA })); // (562)
 const COSE = { base, prenda, falda, sombrero, gorra, lentes, bigote, panuelo, correa, boton, flor, sabana, enRopa, enTorso, enCofia, anchoTorso, FONDO, CUERPO, CABEZA, PIE_I, PIE_D };
 Object.assign(VESTIR, vistenPatria(COSE), vistenCuento({ ...COSE, PELO })); // (581, 584)
 const SENTADOS = new Set(['guia', 'camisita', 'chiquitin']);

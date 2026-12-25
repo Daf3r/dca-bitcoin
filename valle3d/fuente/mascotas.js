@@ -159,15 +159,17 @@ export function mascotas(osos) {
      * `perro` y `gato`: si les toca estar en la plaza; si no, se van a pie. `yaEsta`: de golpe. `salto`: lo que brinca el gato si lo tocan (600).
      * `falta`: los segundos que faltan para que asome el tren; el perro lo oye antes que nadie y el gato, ni se inmuta.
      */
-    mueve(t, { perro: hayPerro, gato: hayGato, falta, salto = 0, yaEsta = false }, sombra) {
+    mueve(t, { perro: hayPerro, gato: hayGato, falta, salto = 0, yaEsta = false, gatoYa = false }, sombra) {
       // Seis segundos antes de que asome y hasta que ya se ve.
       const oye = falta < 32 ? paso(6.5, 5.7, falta) : paso(61.2, 62.4, falta);
-      const p = mueve(perro, t, hayPerro, yaEsta, (d) => ({ oye: oye * (1 - d.anda), hacia: tope(cerca(-1.75, d.ry), -1, 1) })), g = mueve(gato, t, hayGato, yaEsta, undefined, salto);
+      const p = mueve(perro, t, hayPerro, yaEsta, (d) => ({ oye: oye * (1 - d.anda), hacia: tope(cerca(-1.75, d.ry), -1, 1) })), g = mueve(gato, t, hayGato, yaEsta || gatoYa, undefined, salto);
       if (p) sombra(p, perro.suelo);
       if (g) sombra(g, gato.suelo);
     },
     /** Dónde anda el gato ahora mismo, o nulo si se fue. */
     get gato() { return gato.ahora; },
+    /** Si el perro está a la vista. */
+    get perro() { return Boolean(perro.ahora); },
     get modos() { return [perro.va.modo, gato.va.modo]; },
     /** Dónde anda cada uno, para las pruebas y para no tropezar con ellos. */
     sitio: (t) => ({ perro: { ...sitio(perro, t) }, gato: { ...sitio(gato, t) } }),

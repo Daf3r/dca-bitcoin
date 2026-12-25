@@ -46,6 +46,10 @@ $('ru-casa').addEventListener('click', () => abrirSala($('d-ruta')));
 export function abrirPueblo() { entrar(pueblo, m => m.abrirPueblo()); }
 // (446) Con el valle en 3D, el pueblo se visita con la cámara; desde ahí se entra a las casas.
 $('m-pueblo').addEventListener('click', () => { if (document.documentElement.hasAttribute('data-tresd')) entrar(recorrido, m => m.recorrer()); else abrirPueblo(); });
+// (561) Tocaron una cabina del teleférico, en la portada o ya recorriendo el valle: se sube.
+document.addEventListener('libro:teleferico', () => entrar(recorrido, m => m.recorrer('laguna', 'teleferico')));
+// (562) O tocaron el globo.
+document.addEventListener('libro:globo', () => entrar(recorrido, m => m.recorrer('milpa', 'globo')));
 document.addEventListener('libro:cueva', () => entrar(recorrido, m => m.recorrer('cueva'))); // (552) se tocó la cascada
 document.addEventListener('libro:cumbre', () => entrar(recorrido, m => m.recorrer('arriba'))); // (553) se tocó la cumbre
 document.addEventListener('libro:refugio', e => {
