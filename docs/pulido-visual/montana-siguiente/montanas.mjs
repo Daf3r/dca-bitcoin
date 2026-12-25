@@ -80,7 +80,9 @@ const LETREROS = [(t) => {
 const ROTULOS = [(t) => cambia(t, '    return enPantalla(p ?? tu.p, dx, dy);', "    const r = enPantalla(p ?? tu.p, dx, dy);\n    if (an < 600 && /^c/.test(k)) { const x = k === 'cima' ? Math.min(141, Math.max(112, an * 0.362)) : 99; if (k === 'cima' && r[0] < x - 6) r[1] -= 21; r[0] = Math.max(r[0], x); }\n    return r;")];
 /** Lo de todas: las patas que cuelgan, el farolito, los letreros y los rótulos. */
 const CLAROS = [(t) => cambia(cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { sinMatas } from './terreno.js';"), 'const libre = (x, z, r) => lejos', 'const libre = (x, z, r) => !sinMatas(x, z) && lejos')];
-const COMUN = { 'gestos.js': CUELGAN, 'vida.js': FAROLITO, 'letreros.js': LETREROS, 'montar.js': ROTULOS, 'vegetacion.js': CLAROS };
+/** La hora de verdad, en segundos dentro de la hora: lo suyo de cada montaña se mueve igual en todos los aparatos, sin importar cuándo se abrió la app. */
+const RELOJ = { m: [(t) => cambia(t, '  uTiempo: { value: 0 },', '  uTiempo: { value: 0 }, uReloj: { value: 0 },')], v: [(t) => cambia(t, '    U.uTiempo.value = reloj;', '    U.uTiempo.value = reloj;\n    U.uReloj.value = (((reloj + desfase) % 3600) + 3600) % 3600;')] };
+const COMUN = { 'materiales.js': RELOJ.m, 'gestos.js': CUELGAN, 'vida.js': FAROLITO, 'letreros.js': LETREROS, 'montar.js': [...ROTULOS, ...RELOJ.v], 'vegetacion.js': CLAROS };
 const piezas = (cuales, { cama, piedra, bandera }, retoca = (q) => q) => (t) => {
   t = cambia(t, "import { Modelo, mezcla, paso, semilla } from './util.js';", "import { Modelo, mezcla, paso, semilla, tope } from './util.js';");
   t = cambia(t, "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : 1;", "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : (q.a ?? 1);");
@@ -189,8 +191,8 @@ const BASALTO = {
 const CONCHA = {
   musgo: '0.',
   talla: '0.',
-  donde: 'step(length((P.xz - vec2(14., -4.))/vec2(P.x < 14. ? 56. : 36., 40.)), 1.085)*smoothstep(7., 9.5, P.y)',
-  color: `      vec2 qv = (P.xz - vec2(14., -4.))/vec2(P.x < 14. ? 56. : 36., 40.); float q0 = clamp(length(qv), .0001, .9999), ee = mix(.72, .95, smoothstep(0., 1., clamp(-qv.x/q0, 0., 1.)));
+  donde: 'step(length((P.xz - vec2(14., -4.))/vec2(P.x < 14. ? 56. : 32., 40.)), 1.085)*smoothstep(7., 9.5, P.y)',
+  color: `      vec2 qv = (P.xz - vec2(14., -4.))/vec2(P.x < 14. ? 56. : 32., 40.); float q0 = clamp(length(qv), .0001, .9999), ee = mix(.72, .95, smoothstep(0., 1., clamp(-qv.x/q0, 0., 1.)));
       // En los cortes del camino la planta engaña: se promedia con lo que diría la altura, y la junta no sale en zigzag.
       float qh = sqrt(max(0., 1. - pow(clamp((P.y - 9.4)/42., 0., 1.), 1./ee))), qR = clamp(mix(q0, qh, .78*smoothstep(1.02, .96, q0)*smoothstep(.22, .40, q0)), .0001, .9999), qf = asin(qR)/1.5708; vec2 UV = qv/length(qv)*qf;
       const vec2 CT[19] = vec2[19](vec2(-0.619, 0.000), vec2(-0.310, 0.000), vec2(0.000, 0.000), vec2(0.310, 0.000), vec2(0.619, 0.000), vec2(-0.464, 0.267), vec2(-0.155, 0.267), vec2(0.155, 0.267), vec2(0.464, 0.267), vec2(-0.464, -0.267), vec2(-0.155, -0.267), vec2(0.155, -0.267), vec2(0.464, -0.267), vec2(-0.310, 0.533), vec2(0.000, 0.533), vec2(0.310, 0.533), vec2(-0.310, -0.533), vec2(0.000, -0.533), vec2(0.310, -0.533));
@@ -198,15 +200,39 @@ const CONCHA = {
       for (int i = 0; i < 19; i++) { vec2 e = UV - CT[i]; float d = length(e); if (d < da) { db = da; da = d; cual = float(i); dl = e; } else if (d < db) db = d; }
       float gi = (atan(UV.y, UV.x)/3.14159)*13., gg = fract(gi), orla = smoothstep(.755, .765, qf), canto = mix(min(db - da, .76 - qf), min(qf - .76, min(gg, 1. - gg)*.22), orla);
       canto = mix(canto, .2, smoothstep(12.5, 10.5, length((P.xz - vec2(15., -3.))*vec2(.85, 1.15)))*smoothstep(33., 35., P.y)); cual = mix(cual, 20. + floor(gi), orla); float az1 = azar1(vec2(cual, 7.));
-      float onda = canto + (ruido(UV*9.) - .5)*.010, k1 = smoothstep(.052, .057, onda), k2 = smoothstep(.098, .103, onda), k3 = smoothstep(.150, .155, onda);
-      vec3 piedra = mix(vec3(.030,.165,.105), vec3(.050,.215,.115), az1);
-      if (orla < .5) { piedra = mix(piedra, piedra*vec3(1.42,1.26,1.12), k1); piedra = mix(piedra, piedra*vec3(1.42,1.24,1.10), k2); piedra = mix(piedra, piedra*vec3(1.55,1.24,1.02), k3); }
-      else { piedra = mix(piedra*1.15, vec3(.16,.36,.15), smoothstep(.040, .046, onda)); piedra = mix(piedra, vec3(.24,.45,.17), smoothstep(.075, .081, onda)); piedra = mix(piedra, vec3(.62,.62,.30), smoothstep(1.012, 1.02, length(qv))); piedra = mix(piedra, vec3(.07,.20,.12), muro*smoothstep(1.02, 1.03, length(qv))*step(fract(P.y*.5), .5)*.0); }
-      piedra *= .93 + .14*ruido(UV*34.);
-      piedra = mix(vec3(.52,.60,.27), piedra, smoothstep(.022, .027, canto)); piedra = mix(vec3(.010,.060,.042), piedra, smoothstep(.011, .015, canto));
-      // El musgo: en lo plano y en las juntas, por manchas.
-      float mus = smoothstep(.86, .94, nm.y + (hn - .5)*.40 + (hf - .5)*.10)*smoothstep(30., 40., P.y + (hn - .5)*14.);
-      roca *= 1. - mus;
+      float onda = canto + (ruido(UV*9.) - .5)*.012 + (ruido(UV*31.) - .5)*.004;
+      // Cada placa, de un verde aceituna distinto, más dorada en el centro, con sus años en líneas finas y desiguales y vetas que salen del medio.
+      vec3 piedra = mix(vec3(.066,.150,.074), vec3(.130,.190,.066), az1); piedra = mix(piedra, mix(vec3(.300,.310,.095), vec3(.200,.285,.105), azar1(vec2(cual, 3.))), smoothstep(.03, .17, onda)*.75);
+      float ano = onda*(orla > .5 ? 70. : 46.) + az1*3., linea = smoothstep(.16, .02, abs(fract(ano) - .5))*smoothstep(.02, .05, onda)*(.35 + .65*step(.42, azar1(vec2(floor(ano), cual + 1.))));
+      piedra *= 1. - .30*linea; piedra *= .84 + .32*ruido(UV*22. + az1*9.); piedra = mix(piedra, piedra*vec3(1.35,1.22,.92), smoothstep(.56, .80, ruido(vec2(atan(dl.y, dl.x)*3.2 + cual, length(dl)*7.)))*.5);
+      if (orla > .5) piedra = mix(piedra, vec3(.40,.42,.20), smoothstep(1.005, 1.02, length(qv))*.8);
+      // El borde de cada placa, apenas más claro; la junta, un surco con tierra.
+      piedra = mix(mix(piedra, vec3(.46,.50,.22), .78), piedra, smoothstep(.020, .033, canto)); piedra = mix(vec3(.040,.070,.034), piedra, smoothstep(.009, .014, canto));
+      // La vida: musgo en las juntas, a tramos; manchas en lo plano; y arriba, zacate de verdad, que es lo primero que se ve de un cerro.
+      float jun = smoothstep(.034, .006, canto + (hf - .5)*.020)*smoothstep(.40, .60, ruido(UV*7. + 2.) + (hn - .5)*.4), man = smoothstep(.60, .70, ruido(UV*5.4 + 11.)*.72 + hn*.34 + (hf - .5)*.10)*smoothstep(.55, .75, nm.y);
+      float lomo = smoothstep(33., 45., P.y + (hn - .5)*15. + (hf - .5)*5.), mus = max(max(jun, man), lomo);
+      piedra = mix(piedra, mix(vec3(.105,.225,.060), vec3(.200,.330,.085), hf), max(jun, man*.85)*(1. - lomo));
+      roca *= 1. - lomo;
+`,
+};
+// El hielo de la ola: franjas que siguen su curva, una dentro de otra, con su línea blanca; grietas finas, nieve en lo plano y una luz que sube por dentro cada medio minuto.
+const FRANJAS = `float vuelta(float f){ float t = fract(uReloj/30.)*34. - 5.; return smoothstep(3.4, .0, abs(26. - t - f)); }
+vec3 franjas(vec3 P, float f, float ny){
+  float w = f + (ruido(P.xz*.11 + P.y*.07) - .5)*.9 + (ruido(P.xy*.45) - .5)*.18, c = floor(w), q = fract(w), a = azar1(vec2(c, 5.));
+  vec3 h = a < .30 ? vec3(.10,.36,.62) : a < .56 ? vec3(.24,.56,.78) : a < .80 ? vec3(.46,.74,.88) : vec3(.05,.24,.48);
+  h = mix(h, h*1.35 + .03, smoothstep(.2, .95, q)*.6); h = mix(h, vec3(.86,.95,.99), smoothstep(.13, .07, q)); h = mix(h, vec3(.74,.89,.96), smoothstep(.05, .0, abs(q - .34))*step(.45, azar1(vec2(c, 9.)))*.8);
+  vec3 l = lascas(P.xy*vec2(.16,.13) + P.z*.09); h = mix(h, vec3(.90,.97,1.), smoothstep(.030, .008, l.z)*.62); h *= .93 + .14*l.x;
+  h = mix(h, vec3(.93,.96,.99), smoothstep(.70, .86, ny + (ruido(P.xz*.6) - .5)*.34));
+  return h; }`;
+const LASCAS_DE = () => { const t = readFileSync(new URL('../../../valle3d/fuente/suelo.js', import.meta.url), 'utf8'), i = t.indexOf('vec3 lascas('); if (i < 0) throw new Error('no encuentro lascas'); return t.slice(i, t.indexOf('\n}', i) + 2); };
+const OLEAJE = {
+  musgo: '0.',
+  talla: '0.',
+  cabeza: `uniform float uReloj;\n${FRANJAS}`,
+  donde: 'smoothstep(2.0, 2.6, P.y - 12. + (hn - .5)*1.6)*step(-46., P.z)*smoothstep(35., 32.5, P.z + (hn - .5)*3.)*smoothstep(-33., -24., P.x + (hn - .5)*8.)*step(P.x, 40.)',
+  color: `      float tz = P.z > -2. ? 1. - pow(clamp((P.z + 2.)/37., 0., 1.), 1.3) : 1.; float fr = (1. - tz)*25. + max(0., -2. - P.z)*.34 + ((P.x - 6.)/max(tz, .05))*-.028;
+      vec3 piedra = franjas(P, fr, 0.);
+      piedra = mix(piedra, vec3(.92,.955,.985), smoothstep(.60, .78, nm.y + (hn - .5)*.42 + (hf - .5)*.10));
 `,
 };
 // La de hoy, sin tocar su perfil: caras grandes con zonas rotas, y la nieve solo donde se puede posar.
@@ -291,10 +317,12 @@ export const rioBajo = cinta(`)],
   });
   V['m-tortuga'] = con('costa', {
     'terreno.js': [terreno('tortuga')],
-    'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { pendiente } from './terreno.js';\nimport { pielYLinea } from './osos.js';"), // Arena apisonada con conchas, y piedritas de playa en el canto.
+    'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { pendiente } from './terreno.js';\nimport { pielYLinea } from './osos.js';\nimport { ruido } from './util.js';"), // Arena apisonada con conchas, y piedritas de playa en el canto.
       piezas('tortuga-piezas', { cama: '#e9d3a2', piedra: { arena: true, losa: ['#ecdcbd', '#dcc8a4', '#f5e8cf', '#cfba96'], grada: ['#f0dfbb', '#e0ca9c'], muro: ['#d3c089', '#c9b384', '#e6d4a8', '#b8a273'], muroPie: '#2f6b4a', fin: 3, canto: { tonos: ['#fbf0dc', '#e9c9a8', '#cdb48c', '#f4d9cc', '#b9a27c'], cubre: 0.42, alto: 0.2 }, concha: ['#fff4e4', '#f6b9a2', '#ffd9b8', '#f3e0f0'], mata: ['#57a84c', '#86c25a', '#3f8f45'], hastaMata: 60 } })],
     ...COMUN,
-    'suelo.js': [roca(CONCHA), ...TIERRA],
+    'suelo.js': [roca(CONCHA), ...TIERRA,
+      // La luz de las losas, corta y dorada: sobre el verde, la naranja de siempre dejaba una mancha café.
+      (t) => cambia(t, 'vec3(1.,.42,.10)*vZona.w*vZona.w*', 'vec3(1.,.74,.26)*pow(vZona.w, 5.)*')],
     'teleferico.js': [teleferico([31, 37])],
     'faroles.js': FAROLES,
     'lejania.js': conNubes,
@@ -310,6 +338,17 @@ export const rioBajo = cinta(`)],
     'faroles.js': FAROLES,
     'lejania.js': conNubes,
     'pueblo.js': [sinHito('pino')],
+  });
+  V['m-ola'] = con('nieve', {
+    'terreno.js': [terreno('ola')],
+    'camino.js': [(t) => cambia(t, "from './util.js';\nimport { UA }", "from './util.js';\nimport { ruido } from './util.js';\nimport { UA }"), // Tablones del barco sobre la nieve pisada.
+      piezas('ola-piezas', { cama: '#b9c9d3', piedra: { losa: ['#e6d2b0', '#d3bb95', '#f1e2c6'], grada: ['#c99a62', '#b88650', '#d8ab74'], muro: ['#c3dbe8', '#a9cbdd', '#dbeaf2', '#93bbd2'], muroPie: '#6fa9cb', bordillo: ['#f4f8fa', '#e8eff3', '#fdfefe'], canto: { tonos: ['#ffffff', '#e9f2f7', '#d3e4ee'], cubre: 0.6, alto: 0.2 }, tablas: [13, 9.6], fin: 3, mata: ['#cfe0e4', '#e6f1f4'], hastaMata: 14 } }, (q) => q.replace('/*FRANJAS*/', () => `${LASCAS_DE()}\nuniform float uReloj;\n${FRANJAS}`))],
+    ...COMUN,
+    'suelo.js': [roca(OLEAJE), ...TIERRA],
+    'teleferico.js': [teleferico([62, 22])],
+    'faroles.js': FAROLES,
+    'lejania.js': conNubes,
+    'pueblo.js': [sinHito('cristales')],
   });
   // Los contornos: un recorte plano de cada idea, con el valle de fondo.
   const CLARA = { cama: '#f3e4cc', piedra: { losa: ['#e9d9c0', '#d9c6ab', '#f3e6d0', '#cdb99f'], grada: ['#f3e6d0', '#d9c6ab'], borde: ['#9b8c86', '#b3a398', '#857873'], muro: ['#efdfc6', '#dccbb0', '#f6ead4', '#cfbda2'] } };

@@ -33,6 +33,12 @@ function puenteColgante(m, tr, C = { tabla: ['#c08a54', '#a8733f'], poste: '#6e4
     for (let i = 1; i < k; i++) m.tubo([enTramo(tr, i / k, l, 0), enTramo(tr, i / k, l, cae(i / k))], 0.032, C.cuerda, { n: 4, tramos: 1, tapas: false });
   }
 }
+/** Una malla de filas por columnas, con su color por punto. */
+const manta = (filas, cols, f) => {
+  const p = [], ix = [], col = [], c = new T.Color();
+  for (let i = 0; i <= cols; i++) for (let j = 0; j < filas; j++) { const [x, y, z, k] = f(i, j); p.push(x, y, z); c.set(k).toArray(col, col.length); if (i < cols && j < filas - 1) { const b = i * filas + j; ix.push(b, b + filas, b + 1, b + 1, b + filas, b + filas + 1); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return [g, new Float32Array(col)];
+};
 /** Una caída de agua de `a` a `b`: el labio redondo, la lámina del medio y unas hebras a los lados, cada una de su ancho, y al pie la espuma. */
 function cortina(a, b, w0, w1, sale = 1.1, { hebras = true, espuma = true } = {}) {
   const pos = [], uv = [], ix = [], tipo = [], alto = a[1] - b[1], d = new T.Vector3(b[0] - a[0], 0, b[2] - a[2]).normalize(), l = new T.Vector3(-d.z, 0, d.x);

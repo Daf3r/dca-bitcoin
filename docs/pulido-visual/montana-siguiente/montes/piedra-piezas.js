@@ -96,12 +96,6 @@ const RECUESTA = 0.37, aguaDe = (p, z) => p.y - (z - p.z) * RECUESTA - 0.1 * ((z
 const radioDe = (p, a) => 1 + (ruido(Math.cos(a) * 1.5 + p.s, Math.sin(a) * 1.5 + 5) - 0.5) * 0.3 + (ruido(Math.cos(a) * 4 + p.s, Math.sin(a) * 4 + 9) - 0.5) * 0.12;
 const dentroDe = (p, x, z) => { const u = (x - p.x) / p.rx, v = (z - p.z) / p.rz, a = Math.atan2(v, u); return Math.hypot(u, v) / radioDe(p, a); };
 const enBorde = (p, a, sale) => { const r = radioDe(p, a), nx = Math.cos(a) / p.rx, nz = Math.sin(a) / p.rz, n = Math.hypot(nx, nz); return [p.x + Math.cos(a) * p.rx * r + (nx / n) * sale, p.z + Math.sin(a) * p.rz * r + (nz / n) * sale]; };
-/** Una malla de filas por columnas, con su color por punto. */
-const manta = (filas, cols, f) => {
-  const p = [], ix = [], col = [], c = new T.Color();
-  for (let i = 0; i <= cols; i++) for (let j = 0; j < filas; j++) { const [x, y, z, k] = f(i, j); p.push(x, y, z); c.set(k).toArray(col, col.length); if (i < cols && j < filas - 1) { const b = i * filas + j; ix.push(b, b + filas, b + 1, b + 1, b + filas, b + filas + 1); } }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return [g, new Float32Array(col)];
-};
 function agüita(G) {
   const m = new Modelo(), az = semilla(31), y = 29.72, A = new T.Color('#0fa0ab'), B = new T.Color('#5fe0d0'), O = new T.Color('#c8fbee'), c = new T.Color(), tono = (q) => (q < 0.72 ? c.lerpColors(A, B, paso(0.2, 0.72, q)) : c.lerpColors(B, O, paso(0.72, 0.99, q))).getHex(), brumas = [];
   // La laguna: turquesa en el centro y casi blanca en la orilla. Por la mella se sale: una lengua de agua cruza el borde y cae a la primera poza.
@@ -139,6 +133,9 @@ function agüita(G) {
       const u = R.at(-1); brumas.push([u[0], u[1] + 0.15, u[2] + 0.2, 0.7 + w * 1.5]);
     }
   });
+  // El pie de la poza de abajo: cal caída y piedras del volcán que tapan la rendija contra el suelo.
+  m.hueso = 0;
+  for (let i = 0; i < 34; i++) { const a = -0.55 + (i / 33) * 1.75, [x, z] = enBorde(FORMA_POZAS[3], a, 0.5 + az() * 1.1), g = altura(x, z), s = 0.5 + az() * 0.75, cal = az() < 0.6; m.pon(roca(i), cal ? (_x, q) => (q > 0.1 ? '#f3dfbd' : '#c9a27a') : (_x, q) => (q > 0.2 ? '#7a6f74' : '#4c454c'), { x, y: g + s * 0.3, z, sx: s * 1.3, sy: s * (0.8 + az() * 0.7), sz: s, ry: i * 1.9 }); }
   const o = new T.Mesh(m.geometria(), mate({ side: T.DoubleSide }, AGUA_POZAS));
   o.receiveShadow = true;
   G.add(o);
