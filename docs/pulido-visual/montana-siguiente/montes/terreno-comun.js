@@ -33,7 +33,7 @@ function monteEn(x, z) {
 }
 /** Una cinta trazada en planta: [x, z, y]. Sin `y`, posada en el suelo. Un cuarto dato: 'puente' o 'tunel', de ahí al punto que sigue. */
 function cintaPlanta(k, cada, h, { ancho = () => 1, suave1 = 0, ladea = () => 0 } = {}) {
-  const P = k.map(([x, z, y]) => new T.Vector3(x, y ?? h(x, z), z)), curva = new T.CatmullRomCurve3(P, false, 'centripetal');
+  const P = k.map(([x, z, y]) => new T.Vector3(x, y ?? h(x, z) + (z < 40 ? FORMA.alza ?? 0 : 0), z)), curva = new T.CatmullRomCurve3(P, false, 'centripetal');
   const L = curva.getLength(), N = Math.round(L / cada), q = curva.getSpacedPoints(N);
   for (let v = 0; v < suave1; v++) for (let i = 1; i < N; i++) q[i].y = (q[i - 1].y + q[i].y * 2 + q[i + 1].y) / 4;
   const cual = (v) => { let m = 1e9, j = 0; P.forEach((p, i) => { const d = p.distanceTo(v); if (d < m) [m, j] = [d, i]; }); return j; };
