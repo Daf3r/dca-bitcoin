@@ -17,6 +17,7 @@ export const CAMBIOS = [
       'Ya se puede subir al teleférico: toca una cabina, o entra a la Laguna en «Recorrer el valle».',
       'Se va por dentro con alguien del pueblo al lado, y a medio camino los de la otra cabina saludan.',
       'En la Plaza, «Seguir al gato» baja la cámara al suelo y va detrás de él. Todo se ve enorme.',
+      'Algunas mañanas sale un globo del prado. Tócalo y das la vuelta en la canasta.',
     ],
   },
   {

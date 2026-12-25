@@ -89,8 +89,8 @@ function cuenta() {
     pie.append(...rocola.botones(), ...(rocola.suena ? [] : [...paseos.botones('plaza'), b]));
     texto.append(pie);
   }
-  if (lugar[0] === 'laguna') {
-    const pie = document.createElement('div'), van = [...(pescar ? [pescar] : []), ...paseos.botones('laguna')];
+  if (lugar[0] !== 'plaza') {
+    const pie = document.createElement('div'), van = [...(pescar ? [pescar] : []), ...paseos.botones(lugar[0])];
     pie.className = 'rv-pie';
     pie.append(...van);
     if (van.length) texto.append(pie);

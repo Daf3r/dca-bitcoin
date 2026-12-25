@@ -44,6 +44,8 @@ export function abrirPueblo() { entrar(pueblo, m => m.abrirPueblo()); }
 $('m-pueblo').addEventListener('click', () => { if (document.documentElement.hasAttribute('data-tresd')) entrar(recorrido, m => m.recorrer()); else abrirPueblo(); });
 // (561) Tocaron una cabina del teleférico, en la portada o ya recorriendo el valle: se sube.
 document.addEventListener('libro:teleferico', () => entrar(recorrido, m => m.recorrer('laguna', 'teleferico')));
+// (562) O tocaron el globo.
+document.addEventListener('libro:globo', () => entrar(recorrido, m => m.recorrer('milpa', 'globo')));
 document.addEventListener('libro:refugio', e => {
   const boton = $('m-interior');
   entrar(refugio, m => {

@@ -3,6 +3,7 @@
 import { circoDelDia, huertoDelDia, obraDelDia, semanaDelCirco, visitaDelDia } from './en-el-pueblo.js';
 import { acampada, frente, invierno, luces, momentoEn, sinLuz, tardeLibre, tiempoDelValle } from './fechas-3d.js';
 import { dondeEstaElGato } from './gato.js';
+import { globoDelDia } from './globo.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
 export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde' };
@@ -42,12 +43,12 @@ function cabinaDelDia(h, mueve, tiempo) {
 }
 /** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
 function arma(f, h, marcas, cumple = false) {
-  const { festivo, turno, mueve, mueve2, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
+  const { festivo, turno, mueve, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
   const md = f.slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
   // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
   const fiestas = md >= '12-25' || md <= '01-06';
   return {
-    animal: C.animalDelPueblo(f, h), gato: dondeEstaElGato(f), teleferico: cabinaDelDia(h, mueve, tiempo),
+    animal: C.animalDelPueblo(f, h), gato: dondeEstaElGato(f), teleferico: cabinaDelDia(h, mueve, tiempo), globo: globoDelDia(f),
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
     turno: momentoEn(C, f, h, { turno, cumple, tiempo }), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),

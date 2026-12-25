@@ -1,6 +1,6 @@
 // (560) Los paseos de «Recorrer el valle». A la altura del gato: la cámara no atraviesa nada ni marea, él no se le echa encima a nadie, y al
-// acabar todo queda como estaba. (561) En el teleférico: el viaje entero desde la cabina, parejo y con quien va al lado en su sitio. Y en la app,
-// su botón en el cartel de la plaza y de la laguna.
+// acabar todo queda como estaba. (561) En el teleférico: el viaje entero desde la cabina, parejo y con quien va al lado en su sitio. (562) En
+// globo: subir y bajar en cualquier momento de la vuelta. Y en la app, su botón en el cartel de la plaza, de la laguna y de la milpa.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
@@ -87,11 +87,55 @@ try {
       da(12, null, true);
       q.fase = v.enCabina.fase;
     }
+    // (562) El globo: subir y bajar en ocho momentos de su vuelta, y una vuelta entera. El reloj del día lo lleva la prueba.
+    let seg = 0;
     v.destruye();
-    return { ...r, viajes };
+    const w = await V.montar(lienzo, { caja: () => [640, 360], hora: 'dia', vista: 'portada', t: 0, fijo: true, doce: () => 28800 + seg, dia: { globo: { infla: 23040, sale: 23400, vuelve: 34200, guarda: 34560 } }, alArmar: (e) => { cam = e.cam; } });
+    const vuelta = { roces: 0, corto: w.enGlobo.corto, tramos: new Set(), giro: 0, tiron: 0, alto: 0 }, aire = (s, f, salto = dt) => { for (let k = 0; k < s / salto; k++) { seg += salto; w.cuadro({ t: seg, dt: salto, ver: false, vuela: true }); f?.(); } };
+    for (let s = 4; s < 360; s += 45) {
+      seg = Math.ceil(seg / 360) * 360 + s;
+      aire(0.2);
+      w.ve('globo', 2.2);
+      vuelta.roces += w.enGlobo.roces;
+      aire(6);
+      w.ve('milpa', 1.6);
+      vuelta.roces += w.enGlobo.roces;
+      aire(6);
+    }
+    vuelta.fase = w.enGlobo.fase;
+    w.ve('globo', 2.2);
+    aire(12);
+    let c0 = null, m0 = null, u0 = null;
+    aire(360, () => {
+      const c = cam.position.clone(), d = cam.getWorldDirection(c.clone()), g = w.enGlobo;
+      vuelta.tramos.add(g.tramo);
+      vuelta.alto = Math.max(vuelta.alto, g.sitio[1]);
+      if (c0) {
+        const u = c.clone().sub(c0).divideScalar(0.1);
+        if (u0) vuelta.tiron = Math.max(vuelta.tiron, u.distanceTo(u0) / 0.1);
+        u0 = u;
+        vuelta.giro = Math.max(vuelta.giro, (d.angleTo(m0) / 0.1) * 57.3);
+      }
+      c0 = c; m0 = d;
+    }, 0.1);
+    vuelta.tramos = [...vuelta.tramos].sort().join();
+    // Con la cámara de «Tú» en su camino, le pasa al lado.
+    w.ve('portada');
+    aire(6);
+    vuelta.lejos = 99;
+    seg = Math.ceil(seg / 360) * 360;
+    w.cuadro({ t: seg, dt, altitud: 0.5, ver: false });
+    w.ve('tu');
+    aire(3);
+    aire(350, () => { const [x, , z] = w.enGlobo.sitio; vuelta.lejos = Math.min(vuelta.lejos, Math.hypot(x - cam.position.x, z - cam.position.z)); }, 0.19);
+    w.destruye();
+    return { ...r, viajes, vuelta };
   }, FIJOS);
-  const { viajes } = paseos;
+  const { viajes, vuelta } = paseos;
   delete paseos.viajes;
+  delete paseos.vuelta;
+  assert.deepEqual([vuelta.roces, vuelta.fase, vuelta.tramos], [0, 'no', 'baja,montana,pueblo,tierra,vuelta'], `el globo: ${JSON.stringify(vuelta)}`);
+  assert(vuelta.giro < 32 && vuelta.tiron < 2 && vuelta.alto > 15 && vuelta.lejos > 11, `el globo: ${JSON.stringify(vuelta)}`);
   for (const [n, q] of Object.entries(viajes)) {
     assert.deepEqual([q.quien, q.en, q.fase], [n, 'abajo,arriba,baja,sube', 'no'], `${n}: ${JSON.stringify(q)}`);
     assert(q.dentro < 1.05 && q.cabeza > 0.55 && q.manos === 0, `${n}: en la cabina, ${JSON.stringify(q)}`);
@@ -135,6 +179,35 @@ try {
   await p.evaluate(() => document.dispatchEvent(new Event('libro:teleferico')));
   await p.waitForFunction(() => /En el teleférico/.test(document.querySelector('.rv-cartel')?.textContent ?? ''));
   assert.equal(await p.locator('button[data-lugar="laguna"]').getAttribute('aria-pressed'), 'true');
+  // (562) Qué mañanas sale el globo: unas tres por semana, nunca con el circo ni con el globo de la historia.
+  const salidas = await p.evaluate(async () => {
+    const v = new URL(document.querySelector('script[type="module"][src]').src).search, { hayGlobo } = await import(`/globo.js${v}`), { semanaDelCirco } = await import(`/en-el-pueblo.js${v}`), C = window.libroCielo, si = [];
+    for (let i = 0; i < 365; i++) { const f = new Date(Date.UTC(2026, 11, 12) + i * 864e5).toISOString().slice(0, 10); if (hayGlobo(f)) si.push([f, Boolean(semanaDelCirco(f)) || C.historiaDelDia(f)?.id === 'globo']); }
+    return si;
+  });
+  assert(salidas.length > 130 && salidas.length < 200 && salidas.every(([, otro]) => !otro), `${salidas.length} mañanas con globo`);
   await cerrar();
-  console.log('OK 560 y 561 · los paseos: a la altura del gato y en el teleférico, sin atravesar nada ni marear');
+  // Una de esas mañanas se sube desde el cartel de la milpa; a mediodía ya no está.
+  for (const [hora, sube] of [['8', 1], ['12', 0]]) {
+    const q = await pagina(b, srv.url, { width: 390, height: 844, dia: salidas[0][0], hora, config: { tresd: '3d' } });
+    await q.p.addInitScript(sinTarjeta);
+    await q.p.addInitScript(appSinTarjeta);
+    await q.abrir();
+    await q.p.waitForSelector('html[data-tresd] .escena > .valle-3d', { state: 'attached' });
+    await q.p.evaluate(() => document.getElementById('m-pueblo').click());
+    await q.p.locator('#d-recorrido[open] [data-lugar="milpa"]').click();
+    await q.p.waitForFunction(() => /milpa/i.test(document.querySelector('.rv-cartel h2')?.textContent ?? ''));
+    if (!sube) {
+      // El cartel se repasa cada pocos segundos: si fuera a salir, ya habría salido.
+      await q.p.waitForTimeout(4500);
+      assert.equal(await q.p.locator('[data-paseo="globo"]').count(), 0, 'A mediodía el globo ya se guardó');
+    } else {
+      await q.p.locator('[data-paseo="globo"]').click();
+      assert.match(await q.p.locator('.rv-cartel').innerText(), /En globo\s+\S/);
+      await q.p.locator('[data-paseo="vuelve"]').click();
+      assert(await q.p.locator('[data-paseo="globo"]').evaluate((e) => e === document.activeElement));
+    }
+    await q.cerrar();
+  }
+  console.log('OK 560 a 562 · los paseos: a la altura del gato, en el teleférico y en globo, sin atravesar nada ni marear');
 } finally { srv.parar(); await b.close(); }

@@ -126,6 +126,12 @@ suyo. Dura cuatro segundos. No insiste hasta que el ratón pase por otro. En el 
 - **Cuándo**: de 6:00 a 22:00 (`dia-3d.js: cabinaDelDia`). Con aguacero, cuando pasan los azacuanes y de noche termina el viaje y espera abajo.
 - **Qué pasa**: dos cabinas a la vez, por el reloj; mientras la roja sube con tres oseznos, la amarilla baja con el tallador (desde las 17:00, el astrónomo). Esperan 6 s y viajan 34 s. Se mecen un poco al andar.
 - **Por dentro** (`en-cabina.js`): se toca una cabina, o «Subir al teleférico» en el cartel de la laguna. Al cruzarse, todos saludan. [561](campamentos/561-subete-al-teleferico.md)
+
+### El globo (`globo.js`) [562](campamentos/562-un-paseo-en-globo.md)
+- **Cuándo**: unas tres mañanas por semana, de 6:24 a 9:36 (`app/static/globo.js`). Una vuelta cada seis minutos.
+- **Quiénes**: la aeronauta (gorro de cuero, gafas y bufanda) y el chiquitín, con su bufanda, parado en un cajoncito. Nadie más del pueblo falta de su sitio.
+- **Qué hacen**: ella tira del cordón cuando hay fuego, saluda con la patita de afuera y se apoya en el borde. Él saluda más seguido.
+- **Por dentro** (`en-globo.js`): se toca el globo, o «Subir al globo» en el cartel de la milpa. Los dos se voltean y saludan a quien llega; de regreso, ella señala la plaza.
 - *Se puede mejorar*: que un osito se baje y suba otro; la polea que gire.
 
 ## La Navidad (1 de diciembre al 6 de enero)

@@ -1,4 +1,4 @@
-// (560, 561) Los paseos de «Recorrer el valle»: a la altura del gato y en el teleférico. Cada uno sale de un lugar, y ahí mismo, en su cartel, está el botón que lo
+// (560 a 562) Los paseos de «Recorrer el valle»: a la altura del gato, en el teleférico y en globo. Cada uno sale de un lugar, y ahí mismo, en su cartel, está el botón que lo
 // empieza; mientras dura, el cartel cuenta por dónde se va y deja volver. Lo que se ve lo hace el valle (valle3d/fuente); aquí no se guarda nada.
 
 /** Lo que se cuenta en cada tramo, según quién va en la cabina. @type {Record<string, Record<string, string>>} */
@@ -12,6 +12,11 @@ const CABINA = {
     baja: 'De bajada con el astrónomo. Al fondo se ven la laguna y el pueblo.', abajo: 'En la estación de la laguna. La cabina sale otra vez en un momento.',
   },
 };
+/** Lo que se cuenta en cada tramo del globo. @type {Record<string, string>} */
+const GLOBO = {
+  tierra: 'En el prado. La aeronauta le da un poco de fuego y ya casi sale.', pueblo: 'Pasa frente al pueblo. Abajo, alguien siempre levanta la patita.',
+  vuelta: 'Da la vuelta por detrás del pueblo, despacio y sin ruido.', montana: 'Junto a la montaña. Desde aquí se ve la cumbre casi de frente.', baja: 'De regreso al prado. El chiquitín ya pregunta si hay otra vuelta.',
+};
 /**
  * `en`: el lugar de donde sale; `vista`: la cámara del valle; `hay`: si ahora se puede; `cartel`: título y línea, según por dónde va.
  * @type {{ id: string, en: string, vista: string, boton: string, vuelve: string, hay: (v: any) => boolean, cartel: (v: any) => [string, string] }[]}
@@ -24,6 +29,10 @@ const PASEOS = [
   {
     id: 'teleferico', en: 'laguna', vista: 'teleferico', boton: 'Subir al teleférico', vuelve: 'Volver a la laguna', hay: (v) => v.enCabina.anda,
     cartel: (v) => ['En el teleférico', CABINA[v.enCabina.quien]?.[v.enCabina.en] ?? ''],
+  },
+  {
+    id: 'globo', en: 'milpa', vista: 'globo', boton: 'Subir al globo', vuelve: 'Volver a la milpa', hay: (v) => v.enGlobo.hay,
+    cartel: (v) => ['En globo', GLOBO[v.enGlobo.tramo] ?? ''],
   },
 ];
 

@@ -32,6 +32,8 @@ import { carpa, sitioParada } from './parada.js';
 import { guardaSombras } from './sombras.js';
 import { enElCable, ESTACION, teleferico } from './teleferico.js';
 import { enCabina } from './en-cabina.js';
+import { enGlobo } from './en-globo.js';
+import { globo } from './globo.js';
 import { temporada } from './temporada.js';
 import { AGUA, altura, camino, enCamino, enLargo, largos, mallaTerreno, PARADAS, rellanos } from './terreno.js';
 import { estacion, MIRADOR_ANDEN } from './forasteros.js';
@@ -111,6 +113,8 @@ export async function montar(lienzo, op) {
   e.add(gat.grupo);
   op.alArmar?.({ e, osos, r, cam }); // el estudio de las fotos (postales.mjs) añade aquí lo suyo
   const cabi = enCabina({ tel, arboles: veg.userData.troncos, alPoner: sinEspejo }); // (561)
+  const glo = globo({ alPoner: sinEspejo }), eng = enGlobo({ glo, arboles: veg.userData.troncos, cumbre: rellanos.cumbre }); // (562)
+  e.add(glo.grupo);
   /** Quién va en la cabina amarilla. Con alguien subido no se cambia de vecino. */
   const vecino = (q) => { if (cabi.fase === 'no') sinEspejo(...(tel.userData.lleva(q) ?? [])); };
   vecino('tallador');
@@ -795,7 +799,7 @@ export async function montar(lienzo, op) {
     return { p, o, fov, aire: 0.3 };
   };
   /** Las vistas que se mueven solas: la cámara va con alguien. `empieza` y `acaba` los llama `ve`. */
-  const VIVAS = { gato: gat, teleferico: cabi };
+  const VIVAS = { gato: gat, teleferico: cabi, globo: eng };
   let nadan = 0;
   let cual = VISTAS[op.vista] && !VIVAS[op.vista] ? op.vista : 'portada', pose = vista(cual), deP = null, aP = null, tP = 1, dura = 1, libre = false;
   const raton = new T.Vector2(), suave = new T.Vector2(), ctl = new OrbitControls(cam, lienzo);
@@ -815,6 +819,7 @@ export async function montar(lienzo, op) {
     const otra = cual !== k, sale = otra && tP === 1 && VIVAS[cual]?.pose.boca ? VIVAS[cual].pose : pose, tarda = (p) => (reposo.matches ? 0.01 : (1.1 + Math.min(1.1, sale.p.distanceTo(p) / 120)) * calma);
     const alSalir = otra && VIVAS[cual]?.acaba(vista(k).p, tarda(vista(k).p)), alEntrar = VIVAS[k]?.empieza(reloj, sale.p, tarda(vista(k).p));
     cual = k;
+    vira = null;
     deP = sale;
     aP = vista(k);
     dura = Math.max(tarda(aP.p), alSalir || 0, alEntrar || 0);
@@ -852,6 +857,9 @@ export async function montar(lienzo, op) {
     pide();
   }
   const LIM = new T.Box3(new T.Vector3(-85, 0, 10), new T.Vector3(75, 52, 118));
+  /** Cuánto se gira, siempre por el lado por el que se empezó: aunque la mirada de llegada se siga moviendo, no cambia de lado a medio vuelo. */
+  let vira = null;
+  const porAqui = (d) => { vira = vira === null ? Math.atan2(Math.sin(d), Math.cos(d)) : d + 2 * Math.PI * Math.round((vira - d) / (2 * Math.PI)); return vira; };
   /** Entre dos encuadres. */
   function entrePoses(a, b, k) {
     const p = a.p.clone().lerp(b.p, k);
@@ -866,7 +874,14 @@ export async function montar(lienzo, op) {
     const n = Math.min(24, Math.max(6, Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z) * 0.4));
     if (b.posa) p.y = mezcla(a.p.y, b.p.y, k ** n);
     if (a.posa) p.y = mezcla(a.p.y, b.p.y, 1 - (1 - k) ** n);
-    return { p, o: a.o.clone().lerp(b.o, k), fov: mezcla(a.fov, b.fov, k), aire: mezcla(a.aire, b.aire, k), cerca: mezcla(a.cerca ?? 4, b.cerca ?? 4, k), pisa: mezcla(a.pisa ?? 1.5, b.pisa ?? 1.5, k), posa: k > 0.99 && b.posa };
+    let o = a.o.clone().lerp(b.o, k);
+    // (562) Y la mirada gira pareja de un lado al otro, a lo largo de todo el vuelo: con el punto de mira en línea recta, al pasarle cerca daba un latigazo.
+    if (a.boca || b.boca) {
+      const t = k < 0.5 ? Math.cbrt(k / 4) : 1 - Math.cbrt((1 - k) * 2) / 2, da = v5.copy(a.o).sub(a.p), db = v6.copy(b.o).sub(b.p), la = da.length(), lb = db.length(), hacia = (d) => [Math.atan2(d.x, d.z), Math.atan2(d.y, Math.hypot(d.x, d.z))];
+      const [ya, pa] = hacia(da), [yb, pb] = hacia(db), s = paso(0, 1, t), y = ya + porAqui(yb - ya) * s, c = mezcla(pa, pb, s);
+      o = new T.Vector3(Math.sin(y) * Math.cos(c), Math.sin(c), Math.cos(y) * Math.cos(c)).multiplyScalar(mezcla(la, lb, s)).add(p);
+    }
+    return { p, o, fov: mezcla(a.fov, b.fov, k), aire: mezcla(a.aire, b.aire, k), cerca: mezcla(a.cerca ?? 4, b.cerca ?? 4, k), pisa: mezcla(a.pisa ?? 1.5, b.pisa ?? 1.5, k), posa: k > 0.99 && b.posa };
   }
   /** `real`: lo que de verdad pasó desde el cuadro anterior; en un aparato lento, `dt` se queda corto. */
   function encuadra(dt, real = dt) {
@@ -940,6 +955,7 @@ export async function montar(lienzo, op) {
     [an, al] = op.caja();
     pie = op.pie?.() ?? 0;
     as = an / (al - pie);
+    glo.corto = as >= 1.3 && ((op.margen?.()[0] ?? 34) - 34) / al > 0.37; // (562) el saldo queda a media pantalla: el globo no pasa por detrás
     vis.ponLugar(as < 1.07);
     colocaMundos();
     nitidez();
@@ -1041,6 +1057,7 @@ export async function montar(lienzo, op) {
     tel.userData.mueve(reloj, FOTO ? 0 : Math.max(dt, 1e-6), dia.teleferico !== false || cabi.dentro, FOTO ? reloj : segundo());
     if (typeof dia.teleferico === 'string') vecino(dia.teleferico);
     cabi.mueve(reloj, dt, { alto: as, raton: suave, deUna: reposo.matches });
+    eng.mueve(reloj, dt, { hoy: dia.globo, doce: op.doce ? op.doce() : (dia.doce ?? dia.globo?.sale ?? 0) + (dia.globo?.s ?? reloj), seg: segundo(), alto: as, raton: suave, deUna: reposo.matches, ojo: tP === 1 && cual !== 'portada' && !libre ? cam.position : null }); // (562)
     roc.mueve(reloj, dt);
     gat.mueve(reloj, dt, { alto: as, llueve: tiempo.hoy.lluvia, deUna: reposo.matches, vigila: cual !== 'portada' });
     vis.mueve(reloj, dt, tr.userData.va(reloj).falta, tiempo.hoy.lluvia);
@@ -1340,6 +1357,12 @@ export async function montar(lienzo, op) {
         v3.copy(c.position).project(cam);
         if (v3.z < 1 && Math.hypot(a - x, b - y) < Math.max(20, m * 2)) return 'El teleférico';
       }
+      // (562) El globo.
+      if (!s && !eng.dentro && eng.hay) {
+        const [a, b] = enPantalla(v4.copy(glo.grupo.position), 0, 10), m = Math.abs(enPantalla(v4, 1, 0)[0] - enPantalla(v4)[0]), [, c] = enPantalla(v4.copy(glo.grupo.position), 0, 1);
+        v3.copy(glo.grupo.position).project(cam);
+        if (v3.z < 1 && (Math.hypot(a - x, b - y) < Math.max(20, m * 5.6) || (Math.abs(a - x) < Math.max(20, m * 2.2) && Math.abs(c - y) < Math.max(20, m * 2.4)))) return 'El globo';
+      }
       if (!s) {
         // El agua de la laguna: salta un pez.
         v3.set(33.8, AGUA, 97.8).project(cam);
@@ -1359,6 +1382,8 @@ export async function montar(lienzo, op) {
     get gato() { const c = gat.cabeza && vis.oculto.quiere === 'banca' ? gat.cabeza : vis.oculto.cabeza; return c && { id: vis.oculto.cual, cabeza: c.toArray(), pantalla: enPantalla(v4.copy(c)) }; },
     /** (561) La cabina amarilla: si anda, por dónde va y quién va en ella; y, si alguien se subió, la cámara y el vecino. */
     get enCabina() { return { fase: cabi.fase, anda: tel.userData.anda, quien: cabi.quien, ...cabi.va }; },
+    /** (562) El globo: si ahora se puede subir, por dónde va y dónde está. */
+    get enGlobo() { return { fase: eng.fase, hay: eng.hay, tramo: eng.tramo, s: eng.s, roces: eng.roces, corto: glo.corto, lleno: glo.lleno, sitio: glo.grupo.position.toArray(), camara: [...eng.pose.p.toArray(), ...eng.pose.o.toArray()] }; },
     /** (560) El gato, mientras se le sigue: en qué va, dónde está y dónde está la cámara. Lo usan el cartel y las pruebas. */
     get aGatas() { return { fase: gat.fase, ...gat.va, camara: [...gat.pose.p.toArray(), ...gat.pose.o.toArray()], pantalla: gat.cabeza && enPantalla(v4.copy(gat.cabeza), 0, -0.5) }; },
     /** (601) Suena `id` y la plaza baila al compás de `segundos()`, lo que lleva la canción; sin nada, cada quien vuelve a lo suyo. */

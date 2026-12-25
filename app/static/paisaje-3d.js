@@ -231,8 +231,9 @@ function saluda(e) {
   if (nombre === 'La pesca') return; // (606) tocar el agua fue lanzar o jalar
   if (nombre === 'El gato escondido') { maulla(); return; }
   if (nombre === 'La rockola') { document.dispatchEvent(new Event('libro:rockola')); return; } // (601) recorrido.js
-  // (561) Tocaron una cabina: se sube (puertas.js). Donde no se puede recorrer el valle, solo dice qué es.
-  if (nombre === 'El teleférico' && (fuera ? fuera.marco.id === 'd-recorrido' : $('m-pueblo') && !raiz.hasAttribute('data-tv'))) { document.dispatchEvent(new Event('libro:teleferico')); return; }
+  // (561, 562) Tocaron una cabina o el globo: se sube (puertas.js). Donde no se puede recorrer el valle, solo dice qué es.
+  const paseo = { 'El teleférico': 'teleferico', 'El globo': 'globo' }[nombre];
+  if (paseo && (fuera ? fuera.marco.id === 'd-recorrido' : $('m-pueblo') && !raiz.hasAttribute('data-tv'))) { document.dispatchEvent(new Event(`libro:${paseo}`)); return; }
   dice.textContent = nombre === 'Tú' && vozLibro() ? 'Vamos aquí' : nombre;
   dice.dataset.ver = nombre;
   clearTimeout(tDice);
