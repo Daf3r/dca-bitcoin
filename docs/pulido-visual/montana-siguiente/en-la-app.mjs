@@ -1,5 +1,5 @@
 // La app de verdad con otra montaña, sin tocarla: compila la escena con un vestido, la pone en lugar de valle-3d.js en un navegador y toma fotos.
-// `node en-la-app.mjs <vestido> <carpeta> [escenario]`; `HORAS=12,20` y `TAMANOS=1920x1080,390x844`, si no se quieren todas; `EFECTOS=esenciales`, para otro nivel. Dice cuánto pesa el código, cuánto tarda en salir y si el saldo toca la montaña.
+// `node en-la-app.mjs <vestido> <carpeta> [escenario]`; `HORAS=12,20` y `TAMANOS=1920x1080,390x844`, si no se quieren todas; `DIA=2026-12-24`, para una fiesta; `EFECTOS=esenciales`, para otro nivel. Dice cuánto pesa el código, cuánto tarda en salir y si el saldo toca la montaña.
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -25,7 +25,7 @@ const { servidor, pagina } = await import(pathToFileURL(join(raiz, 'tests/segund
 const s = await servidor(escenario, raiz), b = await chromium.launch({ executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium' });
 try {
   for (const hora of (process.env.HORAS ?? '12').split(',')) for (const [an, al] of (process.env.TAMANOS ?? '1920x1080,390x844,320x640').split(',').map((q) => q.split('x').map(Number))) {
-    const v = await pagina(b, s.url, { width: an, height: al, escala: an < 500 ? 2 : 1, hora, dia: '2026-11-10', config: { tresd: '3d', ...(process.env.EFECTOS ? { efectos: process.env.EFECTOS } : {}) } });
+    const v = await pagina(b, s.url, { width: an, height: al, escala: an < 500 ? 2 : 1, hora, dia: process.env.DIA ?? '2026-11-10', config: { tresd: '3d', ...(process.env.EFECTOS ? { efectos: process.env.EFECTOS } : {}) } });
     await v.p.route('**/valle-3d.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: js }));
     await v.abrir('/?valle=3d');
     await v.p.waitForFunction(() => document.querySelector('canvas')?.isConnected && document.documentElement.innerHTML.includes('canvas'), null, { timeout: 60000 }).catch(() => console.log('sin lienzo'));

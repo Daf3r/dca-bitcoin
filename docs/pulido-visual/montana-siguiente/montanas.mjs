@@ -495,6 +495,9 @@ function pinoDeSiempre(n = 9) {`), ['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 
   for (const [x, z] of [[-11.5, 93.9], [-7.6, 97.4]]) mojon(m, v, hal, x, z);
   // El puesto de frutas, bancas y una bicicleta.`];
   const ESTACION = (t) => todosLos([["TEJA = '#1d7f80'", "TEJA = '#2c4796'"], ["'#1a7274' : '#23908f'", "'#27408a' : '#3a59aa'"], ["'#125a5e'", "'#1f3672'"], ["const C = '#c9553a'", "const C = '#6d7688'"], ["'#a8432e'", "'#565f70'"], ["ROJO = '#dd4a34'", "ROJO = '#35539f'"], ["ROJA = [ROJO, '#9d2f24']", "ROJA = [ROJO, '#e2ad45']"], ["AMARILLO = ['#f0b04a', '#b8742a']", "AMARILLO = ['#8a2f45', '#e2ad45']"]])(t);
+  // Las fiestas en la montaña (reino-fiestas.js): se cuelgan según la fecha.
+  V['m-reino']['navidad.js'] = [...(V['m-reino']['navidad.js'] ?? []), (t) => `${cambia(cambia(t, "import { brillo, halos } from './camino.js';", "import { ANCLAS, brillo, halos } from './camino.js';"), "from './terreno.js';", "from './terreno.js';\nimport { SUYO } from './terreno.js';")}\n${lee('reino-fiestas')}`];
+  V['m-reino']['montar.js'] = [...(V['m-reino']['montar.js'] ?? []), (t) => cambia(cambia(cambia(t, "import { ARBOL, cohetes, NACE, navidad } from './navidad.js';", "import { ARBOL, cohetes, fiestasDelReino, NACE, navidad } from './navidad.js';"), '  const fiesta = { value: 0 }, ancho', '  const fie = fiestasDelReino(); e.add(fie);\n  const fiesta = { value: 0 }, ancho'), '    far.pon(Boolean(dia.navidad));', '    far.pon(Boolean(dia.navidad));\n    fie.pon(dia);')];
   // Las cifras: la del millón va en el muro, debajo de «Tú», que al costado no cabe a 390 ni a 320 («1,000 BTC»); la de la meta deja libre el asta.
   V['m-reino']['montar.js'] = [...(V['m-reino']['montar.js'] ?? []), (t) => cambia(cambia(t, 'c1M: [rellanos.torre, -2.9, 4.3]', 'c1M: [rellanos.torre, 3.9, -2.5]'), 'cima: [rellanos.cumbre, -4.4, 5.4]', 'cima: [rellanos.cumbre, -5.8, 5]')];
   V['m-reino-a'] = { ...V['m-reino'], 'pueblo.js': [...(V['m-reino']['pueblo.js'] ?? []), (t) => `${todosLos([KIOSCO, LUCES])(t)}\n${DETALLES}`], 'teleferico.js': [...V['m-reino']['teleferico.js'], ESTACION] };
@@ -520,7 +523,9 @@ function pinoDeSiempre(n = 9) {`), ['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 
     enTraje('osezno', [["'#e0503a'", "'#35539f'"], ["'#178489'", "'#8a2f45'"], ["'#12696e'", "'#6d2436'"]]),
     enTraje('pescador', [["'#2f6f9a'", "'#35539f'"], ["'#efb63c'", "'#7d5a3a'"], ["'#e9ad33'", "'#7d5a3a'"], ["'#d99a26'", "'#5f4229'"], ["cinta: '#3f8a63'", "cinta: '#8a2f45'"]]),
   ];
-  V['m-reino-b'] = { ...V['m-reino'],
+  // El juego de piezas del reino, para su lámina: se suma a las casitas, que `postales.mjs` sabe poner en una foto.
+  const enseres = (t) => `${cambia(t, "import { saco } from './bodega.js';", "import { saco } from './bodega.js';\nimport { arma } from './enseres.js';\nimport { fuego as fuegoReal } from './enseres-ano.js';\nimport { mezcla } from './util.js';")}\n${lee('reino-enseres')}`;
+  V['m-reino-b'] = { 'casitas.js': [enseres], ...V['m-reino'],
     'pueblo.js': [...(V['m-reino']['pueblo.js'] ?? []), (t) => {
       t = sinFuncion(t, 'function casa(m, v, o) {', 'const bloqueCasa = (() => {'); t = sinFuncion(t, '/** Tejado a dos aguas con cumbrera', 'export const arco = (w, h)');
       t = entre(t, '    m.torno([[R, 0], [R, 0.3]', '    m.cil(0.26, 0.2, 0.3, F, { y: 12.05', '    aguja(m, R, F);\n');

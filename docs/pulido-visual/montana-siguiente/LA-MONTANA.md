@@ -594,3 +594,78 @@ Son bloques, sin pulir. Las dos responden lo mismo de dos maneras: **por qué fl
 **Escojo la A.** Flota de verdad: el cielo pasa por debajo, y en negro no se parece ni al reino ni a la de hoy. La B, de lejos, es un pastel de pisos, que es justo lo que se le criticó al pueblo, y sus cuerdas cruzan por delante del camino. De la B me quedo con una idea: coser con cuerda la grieta de la isla grande.
 
 **Lo que no convence de la A**: pasa el peso de hoy en triángulos (10 % en el monitor, 6 % en el teléfono), y hay que bajarlo con los árboles y los cristales; el camino es un tercio más corto que el del reino, aunque más largo que el de hoy; el cristal de abajo todavía parece una lámpara; los campos de flores se cortan en ángulo, y el pueblo sigue siendo el de hoy. **Sin comprobar**: el movimiento, la fluidez y un iPhone.
+
+## 14. El reino en fiestas (regla 0e; lo necesita el PR 2 del lote 20)
+Las tradiciones, sus fechas, sus trajes, sus guiones y sus sitios en la plaza **no cambian**. Aquí está con qué y dónde se celebran en el reino. Se construye con `m-reino-b`; las tomas están en `tomas/reino-fiestas.json` y `tomas/reino-enseres.json`, y las fotos, en `pagina/img/f-*.webp`.
+
+### Las seis grandes
+Lo que se cuelga sale **de la fecha, no del turno**: está puesto el día entero y no aparece ni se quita a media tarde. La plaza sigue con sus turnos.
+
+| Fiesta | Cuándo se viste la montaña | Murallas y torres | Puertas y campamentos | El camino | Lo que solo pasa ahí |
+|---|---|---|---|---|---|
+| **Navidad y Año Nuevo** | `dia.navidad`, como hoy | Luces de almena en almena: de colores abajo, cálidas en medio, de oro arriba. Cada techo de torre, con su espiral | Guirnalda y corona en la puerta grande; paños rojos; el árbol del arco, encendido | Las luces de hoy | **La estrella, en la torre más alta del castillo**, siempre más baja que la bandera |
+| **Semana Santa** | De Ramos a Pascua | Mantos morados; el domingo de Pascua, todo de blanco | De Ramos al miércoles y en Pascua, palmas alzadas y arcos de palma | Jueves y viernes, **la alfombra de aserrín sube de la plaza a la puerta grande** | **Jueves y viernes el reino calla**: los libros se guardan en su torre y las telas casi no se mueven. No hay palmas, luces ni gallardetes |
+| **Agosto** | Del 1 al 6 | Papel picado en los tres anillos; paños de cuatro colores | Pompones en los dos arcos | Papel picado de poste en poste | **Gallardetes en las torres**, al viento |
+| **14 y 15 de septiembre** | Del 7 al 15 | Banderines y paños azul y blanco | Paños de tres franjas en la puerta grande | **Un río de farolitos**, de la plaza a la puerta | **Un farolito de papel en las almenas**: la noche del 14 alumbran la muralla |
+| **Los difuntos** | 1 y 2 de noviembre | Coronas de ciprés y cadenas de flores de papel; ayotitos con luz, colgados | Arco de flores en las dos puertas | Ayotes con su cara de luz | **Una vela en cada ventana** del reino |
+| **La fiesta de una meta** | Mientras dura (`dia.meta`) | Luces de oro y paños crema con franja naranja | Pompones naranja y oro | Luces de oro de poste en poste | **Los libros salen de la torre más alto y más lejos**, en ronda. Los cohetes son los de hoy |
+
+Si una meta cae en una fiesta, se suman: los paños y gallardetes de la meta, con las guirnaldas de la fiesta.
+
+### Las medianas: el juego de piezas
+Doce piezas (`montes/reino-enseres.js`), con **las medidas de las de hoy**, para que ningún guion se toque: la mesa, 7.6 × 1.28 × 1.7; el toldo, 4.1 × 2.1. Son roble, hierro, piedra clara y tela azul, crema y granate, con filo de oro.
+
+| Pieza | Sustituye a | Dónde sale |
+|---|---|---|
+| Mesa larga con camino de tela y candelabros | `mesa` | Cena de Nochebuena, cumpleaños, boda, tamales, café |
+| Toldo de feria con ondas | el toldo del comal y del mercado | Mercado, pupusas, dulces, pizza, atol |
+| Pabellón redondo | nada: es nueva | Boda, cuentos, el cuarto de la fotografía. La carpa del circo (`circo.js`) sigue en su prado y con su tamaño; solo toma las franjas azul y crema y el gallardete |
+| Tablado con faldón y banderines | nada: es nueva | De fondo en el cine, el concurso y la música. **Nadie se sube**: los guiones ponen a los osos en el suelo |
+| Estandarte de pie, en cuatro telas | los faroles con cinta | A los lados de lo que se celebra: el color dice la fiesta |
+| Arco de flores sobre piedra | `arco` | Boda, Flores y Palmas, amistad |
+| Cruz de Mayo en gradas de piedra | `cruzDeMayo` | Cruz de Mayo |
+| Brasero de hierro en rueda de piedra | `brasero`, la fogata | Fogata, maíz, fin de año |
+| Farol de hierro, de poste o de mano | `farolito` de poste | Todas las de noche |
+| Banca de roble y piedra | la banca | Cine, cuentos, clases |
+| Barril, cajones y saco | los cajones | Mercado, cosecha |
+| Banderines de pico | `banderines` | Todas; el color lo pone `COLOR`, como hoy |
+
+Se quedan como están las piscuchas, la piñata, el pastel, los juguetes, el portal, la alfombra de la plaza y todo lo que se lleva en la mano. La pantalla del cine tampoco cambia de tamaño ni de sitio.
+
+### El tiempo
+| | Qué hace el reino |
+|---|---|
+| **Lluvia fuerte** (más de 0.25) | **Escupe la muralla**: nueve gárgolas de piedra, la cascada crece y bajan tres hilos por el risco de los tres amigos. Ningún chorro cae en el camino ni en una puerta. Las gárgolas están siempre; el agua, solo con lluvia |
+| **Niebla** | La de hoy: sube por la loma y deja fuera las torres. Sin nada nuevo |
+| **La seca y la lluviosa** | Cambian la loma y el musgo de la muralla, como el resto del valle. La piedra no |
+| **Luna llena** | La de hoy, detrás de la torre de los libros. En la app de prueba (24 de diciembre) no tapa ni confunde nada |
+| **Apagón** | Se apagan las luces eléctricas. **Los farolitos y los ayotes siguen**, porque son fuego. Las velas de las ventanas también deben seguir: aquí usan las bombillas de Navidad, y en la app van con la llama de `enseres.js` (`FUEGO`) |
+
+### Las reglas, y cómo se miden
+- **Nada entre la cámara y una cara.** `estorba()` traza la línea desde las dos cámaras hasta la cara de cada vecino y la de «Tú» en todo el camino; ahí no se pone farolito ni ayote.
+- **Nada metido en la piedra ni en el aire.** `node colgado.mjs m-reino-b` mide cada paño y cada guirnalda contra el muro. El primer boceto tenía casi todos los paños rozando; se vio al mirarlo en movimiento, no en la foto. Hoy: 16 paños y 45 tramos, ninguno roza. **Si la obra cambia de sitio, se vuelve a medir** y se ponen los números nuevos en `SEPARA` y `PANZAS`.
+- Las telas se mecen hacia afuera del muro, nunca hacia adentro, cada seis segundos.
+- Ningún paño naranja junto a una bandera de campamento, ni un paño debajo de una cifra: la de la segunda puerta cae sobre el tambor, y ahí se quitó uno.
+- La estrella, más baja que la bandera.
+- Los copos de diciembre (`detalles.js: copos`) caen a la altura de la bandera de hoy; en el reino quedan como puntitos alrededor de ella. En el PR 2 conviene bajarlos o quitarlos.
+
+### Lo que pesa en Nochebuena
+Con las mismas tomas, el valle de hoy y el reino. El tope es 320 llamadas.
+
+| | Hoy | Reino | Triángulos, hoy → reino (miles) |
+|---|---|---|---|
+| Cena, a 1920 | 261 | **257** | 3876 → 3961 (+2 %) |
+| Las doce, con cohetes, a 1920 | 258 | **254** | 3832 → 3962 (+3 %) |
+| Cena, en el teléfono | 240 | **234** | 3583 → 3699 (+3 %) |
+| Cena, teléfono acostado | 267 | **261** | 3991 → 4088 (+2 %) |
+
+Las otras cinco fiestas, a 1920: de 215 a 239 llamadas. La tarde de lluvia, 236. Lo que se baja crece 7.6 KB, de 194.4 a 202.0 KB más que hoy.
+
+### De qué archivo a cuál
+- `montes/reino-fiestas.js` → un módulo nuevo, `reino-fiestas.js`, que `montar.js` llama en `ponDia` con `fie.pon(dia)`. Se arma al llegar la fiesta y se suelta al terminar; **conviene pedirlo aparte** (`import(url.href)`), porque son 28 KB de fuente que once meses al año no hacen falta.
+- `montes/reino-piezas.js`: `ANCLAS` (muros, filos, puntas, ventanas, pinos, techos, caras) dice de dónde se cuelga; `gargolas()` y `ANCLAS.chorros`, el agua.
+- `montes/reino-enseres.js` → `reino-enseres.js`, con los mismos nombres que `enseres.js`; el guion pide la pieza y el mapa dice cuál.
+- `PASCUA` está repetida solo para el boceto: la app ya la tiene (`lib.js` y `cielo.js: pascua`), y también sabe qué temporada toca (`cielo.js`: `agostinas` y las demás). La fiesta sale de ahí, no de otra cuenta.
+
+### Sin comprobar
+La fluidez con tarjeta gráfica, un iPhone, la tele y la noche entera en movimiento (solo se miraron ocho cuadros de las telas de agosto). El apagón no se miró en imagen: sale de leer el código. Los doce muebles se vieron en la lámina, no dentro de cada guion: al construirlos hay que mirar que ningún oso quede encima.
