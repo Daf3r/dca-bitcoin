@@ -40,7 +40,7 @@ try {
       assert.equal(await p.locator('#dh-hoy-lienzo .hp-semana').count(),0,'la portada no ofrece tocar una semana');
     }
     assert.equal(await vistas.locator('button svg').count(),6);
-    assert.equal(await p.locator('#dh-v-linea > details').count(),3,'el bosque del año, el pasaporte y el camino, dentro del libro (504)');
+    assert.equal(await p.locator('#dh-v-linea > details').count(),4,'el bosque del año, el pasaporte, las llegadas y el camino, dentro del libro (504, 522)');
     const actual = () => vistas.locator('[aria-pressed="true"]').getAttribute('data-vh');
     const accesible = async () => {
       // El contenedor de la pestaña se desliza y pasa de 0 a 1 de opacidad.
