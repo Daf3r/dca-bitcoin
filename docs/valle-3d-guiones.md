@@ -229,7 +229,7 @@ Lo decide `lib.js: animoDelValle` con los cierres diarios (`data-animo`). **Nunc
 |---|---|---|---|
 | `fresco` | la semana baja un poco | Se juntan a tomar algo caliente; la abuela reparte | una manta compartida |
 | `abrigo` | la semana baja más | Brasero en medio de la plaza: extienden las patitas, la maestra lee, se arriman | castañas, un cuento distinto cada noche |
-| `aire` | la semana sube un poco | Los oseznos vuelan dos piscuchas, con su hilo y su carrete | una tercera, que se enrede en la ceiba |
+| `aire` | la semana sube un poco | Los oseznos vuelan dos piscuchas, con su hilo y su carrete | la que se enreda en la ceiba ya sale en el `concurso` (582) |
 | `plaza` | la semana sube más | Música, dos parejas bailando y las piscuchas arriba | más parejas; el pescador se anima |
 
 ## La fiesta de una meta · `meta`
@@ -250,9 +250,9 @@ Van después del ánimo del precio (`DIARIO` en `guiones.js`). Los domingos por 
 | `trompo` | 14:00 a 18:00 (si no llueve) | Dos trompos que bailan y cabecean; los oseznos tiran de la pita | capirucho y chibolas otros días |
 | `pupusas` | 18:00 a 20:00 | La panadera palmea la masa; el comal humea y todos esperan con su vaso | que coman |
 | `fresca` | 20:00 a 22:00 | Chocolate, plática y música; los oseznos persiguen luciérnagas y no alcanzan ninguna | sillas en las puertas |
-| `cuentos` | luna llena, 20:00 a 21:00 | La maestra lee entre velitas y los oseznos escuchan | sombras de manos en la pared |
+| `cuentos` | los martes de 20:00 a 21:30 y las noches de luna llena desde las 20:00 | La maestra lee entre velitas, las luciérnagas dibujan al personaje del cuento de esa noche y el Cipitío se asoma dos veces detrás de la ceiba ([584](campamentos/584-noches-de-cuento.md)) | sombras de manos en la pared |
 | `luna` | la noche más llena del mes, 22:00 a 23:30 | El músico no se va a dormir: toca despacio y la abuela, la maestra y el cartero se quedan a oírlo mirando la luna. El lago está de plata ([531](campamentos/531-luna-llena.md)) | que alguien baile solo; un tecolote que conteste |
-| `apagon` | una o dos noches al año, 20:30 a 21:30 | Se va la luz: candelas en el suelo y en la mano, y la cara al cielo. La maestra señala la Vía Láctea y el farolero va de poste en poste; con cada uno que prende, los oseznos brincan ([533](campamentos/533-la-noche-que-se-va-la-luz.md)) | sombras de manos en la pared; el gato que se asusta |
+| `apagon` | una o dos noches al año, 20:30 a 21:30 | Se va la luz: candelas en el suelo y en la mano, y la cara al cielo. La maestra señala la Vía Láctea y el farolero va de poste en poste; con cada uno que prende, los oseznos brincan ([533](campamentos/533-la-noche-que-se-va-la-luz.md)). Si es martes, viene del cuento: siguen en la misma rueda y con las mismas velitas ([584](campamentos/584-noches-de-cuento.md)). | sombras de manos en la pared; el gato que se asusta |
 | `heroe` | esa misma noche, 21:30 a 22:00 | Volvió la luz: el farolero, en medio, saluda y hace su reverencia, y los demás le aplauden | que lo suban en hombros |
 | `gloria` | el Sábado de Gloria, 7:00 a 16:00, y el Domingo de Pascua, 10:00 a 16:00 | El pueblo se va a la laguna: el osezno se tira del muelle, de bomba y de cabeza; la osezna flota en un pato de hule y los patitos la siguen; el farolero, en su llanta; sandía bajo las sombrillas, la maestra lee y el músico toca. El pescador reclama por el ruido y la abuela cuida la plaza ([534](campamentos/534-verano-en-la-laguna.md)) | una guerra de agua; que el pescador acabe tirándose también |
 | `canicula` | del 15 de julio al 15 de agosto, 14:00 a 17:00 | Lo mismo en chico: los oseznos, el farolero y la panadera con su sandía. En la plaza, cada quien en lo suyo | que un día vaya el cartero con todo y bolsa |
@@ -274,9 +274,11 @@ Salen a la misma hora que en la escena dibujada (`cielo.js: turnoFiesta`).
 | `elotes` | agosto y 1 de octubre | Elote asado para todos | el puesto con su humo |
 | `baile` | 5 de agosto, noche | Tres parejas, música y papel picado | trajes de fiesta |
 | `patria` | 14 y 15 de septiembre | Banderitas azul y blanco | trajes típicos |
-| `antorcha` | 14 de septiembre, 16:00 | El cartero corre con la antorcha y los demás lo siguen | relevo |
+| `antorcha` | 14 de septiembre, 16:00 | La antorcha pasa de mano en mano: cuatro puestos y cinco que corren, así que en cada vuelta a cada quien le toca otro tramo | hecho (581) |
 | `farolitos` | 14 de septiembre, noche | Vuelta a la plaza en fila, cada quien con su farolito | farolitos con formas |
-| `desfile` | 15 de septiembre | Tambor, banderas y paso marcado | cachiporristas |
+| `desfile` | 15 de septiembre, 7:00 a 11:50 | La bandera, dos cachiporristas con su bastón, el redoblante, el bombo y una pareja de campo; la abuela y el músico miran | hecho (581) |
+| `visten`, `vistiendose` | 15 de septiembre, de 6:40 a 7:00 y de 11:54 a 12:10 | Se van a casa a cambiarse, primero tres y luego los demás; el músico afina | |
+| `guardan` | 15 de septiembre, 11:51 a 11:54 | Acabado el desfile se van los de adelante; la banda, la nahuizalca y el campesino esperan formados a que haya paso | |
 | `cuelga`, `pinata`, `dulces` | 1 de octubre | Se cuelga la piñata, le pegan por turnos y recogen dulces | vendar los ojos |
 | `difuntos` | 1 y 2 de noviembre | Flores y papel de colores, con calma | una foto en el tablón |
 | `velitas` | 2 de noviembre, noche | Velitas en el suelo; se quedan en silencio | que las encienda uno |
@@ -287,7 +289,7 @@ Salen a la misma hora que en la escena dibujada (`cielo.js: turnoFiesta`).
 | Momento | Quién y qué hace | Se puede mejorar |
 |---|---|---|
 | `paletero` | El carrito con su sombrilla; todos con su paleta | que se le derrita a uno |
-| `cine` | La sábana entre dos varas; una película de sombras y todos de espaldas | palomitas |
+| `cine` | En la sábana, la película del libro: «Tú» sube y el sendero se enciende; sin libro, las sombras. El osezno gira la manivela del proyector, dos comen palomitas y los demás aplauden al final (`cine.js`) | que alguien llegue tarde y se siente adelante |
 | `telescopio` | Luna nueva: la maestra mira por el telescopio y los demás esperan su turno | que se turnen |
 | `globos` | Un globo para cada osezno | uno que se escapa |
 | `fotografo` | Todos posan y él mira por la cámara de cajón | que la foto quede en el tablón |
@@ -311,7 +313,10 @@ La escena dibujada no las cuenta. Una fiesta, una visita o la lluvia de ese día
 | `pizza` | 22 de mayo, 11:00 a 20:00 | Las dos pizzas de 2010, en mantel de cuadros | diez mil granos de maíz |
 | `arbol` | 21 de junio, 7:00 a 13:00 | Siembran un arbolito y la osezna lo riega | que quede sembrado y crezca |
 | `maestro` | 22 de junio, 7:00 a 13:00 | Flores y manzana para la maestra | dibujos |
-| `moneda` | 7 de septiembre, 9:00 a 20:00 | La moneda grande en su pedestal (2021) | la estatua que gira |
+| `moneda` | 7 de septiembre, 9:00 a 17:45 | La moneda grande en su pedestal (2021) | la estatua que gira |
+| `ahuachapan` | 7 de septiembre, 17:45 a 22:00 | Los farolitos de Ahuachapán: ningún poste prendido y 125 faroles de papel. Tres pasean con el suyo en una vara, el osezno levanta una casita y la deja, y el cartero endereza la estrella del arco ([580](campamentos/580-la-noche-de-los-farolitos.md)) | que se vean los faroles también en la barra |
+| `concurso` | los dos últimos domingos de octubre y el segundo y el cuarto sábado de noviembre, 14:30 a 17:00 | Diez piscuchas en el aire: ocho desde la plaza y dos desde los patios. La del osezno se enreda en la ceiba y la suelta a tirones; al final sube la del ganador del año, da dos vueltas y la abuela alza la cinta con sus colores ([582](campamentos/582-el-concurso-de-piscuchas.md)) | una con otra forma, de estrella o de barrilete |
+| `palmas` | el primer domingo de mayo, 15:00 a 17:45 | Flores y Palmas, como en Panchimalco: ocho en fila, cada uno con su palma ensartada de flores, van de la iglesia al arco del pie del sendero, las alzan y vuelven por delante. La abuela va al frente, con su traje ([583](campamentos/583-flores-y-palmas.md)) | los historiantes, con sus espadas de madera y su capa |
 | `cartas` | 9 de octubre, 8:00 a 13:00 | El correo: hoy hay carta para todos | que el cartero reciba una |
 | `calabiuza` | 1 de noviembre, 17:45 a 21:00 | Ayotes con luz y ayote en miel junto al fuego. Sin sangre ni sustos | la carreta de papel |
 | `musicos` | 22 de noviembre, 16:00 a 20:00 | Guitarra, tambor y dos parejas | más instrumentos |

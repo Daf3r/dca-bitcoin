@@ -25,7 +25,7 @@ FOTOS = {
     **{f'mes-{k}': (72, 1.12 if k in ('nuevo', 'mercado') else 1.06 if k == 'viento' else 1, 1.02, None) for k in 'nuevo flor santa alba madre padre lluvia feria patria nino viento mercado'.split()},
     **{f'cima-{k}': (72, 1.1 if 'noche' in k else 1, 1, None) for k in 'dia tarde noche lluvia navidad navidad-tarde navidad-noche'.split()},
     **{f'album-{k}': (72, 1.1 if k == 'noche' else 1, 1, None) for k in 'oro tarde lluvia noche'.split()},
-    'arbol': (72, 1, 1, None),
+    'arbol': (72, 1, 1, None), 'cuento': (72, 1.08, 1.02, None),
     # Las dos casitas de «Dónde están tus sats» (casitas.json, 505).
     'casitas-dia': (68, 1.06, 1.02, None), 'casitas-tarde': (68, 1.06, 1, None), 'casitas-noche': (68, 1.16, 1.02, None),
     # La foto de fin de año: a tamaño completo para guardarla; su miniatura sale de la misma (abajo).

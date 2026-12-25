@@ -12,12 +12,21 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
-    id: '2026-12-w-la-orilla',
+    id: '2026-12-wb-la-orilla',
     items: [
       'Las paradas están al otro lado del lago. Toca el letrero del prado y pasea por ellas con las flechas.',
       'Al anotar, la cámara cruza a la orilla y ves cuánto caminas hacia la que sigue. Se puede saltar.',
       'Cada letrero dice lo que falta. Si lo tocas, enseña el otro lado: los dólares y el tiempo.',
       'Toca a «Tú» en la orilla para abrir «Equipo». «Simular aportes» está en Gráficos y las postales, en Historia.',
+    ],
+  },
+  {
+    id: '2026-12-wa-las-fiestas-que-faltaban',
+    items: [
+      'En septiembre hay noche de farolitos, como en Ahuachapán, y desfile con trajes típicos.',
+      'En octubre y noviembre, concurso de piscuchas. En mayo, las palmas de Panchimalco.',
+      'Los martes hay cuento en la plaza, cada vez uno distinto, y se puede leer.',
+      'El cine cuenta el libro: el sendero se enciende desde la primera compra.',
     ],
   },
   {

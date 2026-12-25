@@ -2,7 +2,8 @@
 // el Modo ambiental (ambiente-3d.js), que no conoce el libro: aquí no entra ningún dato suyo.
 import { circoDelDia, huertoDelDia, obraDelDia, visitaDelDia } from './en-el-pueblo.js';
 import { diaDePintar, mural, seMide, sePinta } from './escuela-3d.js';
-import { acampada, frente, invierno, luces, momentoEn, sinLuz, tardeLibre, tiempoDelValle } from './fechas-3d.js';
+import { acampada, frente, invierno, laLuz, luces, momentoEn, tardeLibre, tiempoDelValle } from './fechas-3d.js';
+import { cuentoDe, TITULOS } from './noches-de-cuento.js';
 
 /** La luz del 3D para cada franja de `cielo.js`. */
 export const HORA = { noche: 'noche', amanecer: 'amanecer', dia: 'dia', atardecer: 'tarde' };
@@ -15,7 +16,7 @@ export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor
  * cumple años y qué días se llegó a una meta. `capsula`: el cofre de las cartas (fechas-3d.js: cofre), que solo manda la portada
  * @param {{ cintas: number[], abre: number, abierto: boolean }} [capsula] */
 export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = () => [], familia = [], sopla } = {}, capsula) {
-  const raiz = document.documentElement, C = window.libroCielo, oscuras = () => sinLuz(C.apagon(C.dia()) && !cumple && !capsula?.abre && !raiz.dataset.fiestaHito, C.hora());
+  const raiz = document.documentElement, C = window.libroCielo, oscuras = () => laLuz(C, C.dia(), C.hora(), cumple || Boolean(capsula?.abre) || Boolean(raiz.dataset.fiestaHito));
   return {
     ...arma(C.dia(), C.hora(), { ...raiz.dataset, navidad: raiz.hasAttribute('data-navidad'), cohetes: raiz.hasAttribute('data-cohetes') }, cumple, capsula?.abre), fauna, traje, familia, sopla, capsula: capsula && { ...capsula, hora: () => C.hora() },
     // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
@@ -26,7 +27,7 @@ export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = () =
 /** (484) Lo mismo para otro día y a otra hora, sin mover la fecha de la app: la película del ascenso y «El mismo lugar» miran el valle de entonces.
  * @param {string} f @param {number} h */
 export function otroDia(f, h) {
-  const C = window.libroCielo, aire = C.tiempo(f, h), turno = C.turno(f, h), hoy = { ...invierno(f, h), frente: frente(aire.estado, h), luces: luces(f, h, turno, sinLuz(C.apagon(f), h)) };
+  const C = window.libroCielo, aire = C.tiempo(f, h), turno = C.turno(f, h), hoy = { ...invierno(f, h), frente: frente(aire.estado, h), luces: luces(f, h, turno, laLuz(C, f, h)) };
   return {
     ...arma(f, h, { festivo: C.festivo(f), turno, mueve: C.mueve(f, h), mueve2: C.mueve2(f, h), flor: C.flor(f), navidad: C.navidad(f), cohetes: C.cohetes(f, h), tiempo: aire.estado, viento: aire.viento, arcos: String(aire.arcos), suelo: aire.suelo }),
     fauna: '', invierno: () => hoy, acampa: '',
@@ -37,13 +38,13 @@ function arma(f, h, marcas, cumple = false, carta = 0) {
   const { festivo, turno, mueve, mueve2, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
   const md = f.slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
   // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
-  const fiestas = md >= '12-25' || md <= '01-06';
+  const fiestas = md >= '12-25' || md <= '01-06', momento = momentoEn(C, f, h, { turno, cumple, tiempo, carta });
   return {
     hoy: f, hora: h, vinieron: C.visitaDelDia, // la escuela: la talla de los oseznos, sus rayitas y el mural (escuela-3d.js)
     animal: C.animalDelPueblo(f, h), teleferico: mueve === 'teleferico' || mueve2 === 'teleferico',
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
-    turno: momentoEn(C, f, h, { turno, cumple, tiempo, carta }), animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4),
+    turno: momento, trasCuento: momento === 'apagon' && momentoEn(C, f, 20.4) === 'cuentos', animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4), cuento: cuentoDe(f),
     // La milpa del mes (recién sembrada en mayo y crecida en junio), quién la trabaja y los azacuanes de octubre y abril.
     temporada: { milpa: C.milpa(f), brote: md < '05-01' || md > '06-30' ? 1 : (Number(md.slice(3)) + (md < '06-01' ? 0 : 31)) / 61, faena: C.temporadaDelPueblo(f, h).milpa, azacuanes: mueve === 'azacuanes' ? (md < '06-01' ? 'norte' : 'sur') : '' },
     tiempo: { ...tiempoDelValle(marcas, C.marNiebla(h, f)), frente: frente(tiempo, h) }, seca: C.sequia(f), plata: C.plata(f, h), geminidas: C.geminidas(f, h), luna: C.faseLunar(f === C.dia() ? undefined : new Date(`${f}T18:00:00Z`)),
@@ -100,8 +101,9 @@ export function conPizarra(dia, llega, items) {
   import(url.href).then((m) => { semanas = m; llega(); }).catch(() => {});
   return dia;
 }
-/** El cartel de la plaza: el momento que se ve y, si hay pizarra, lo que dice. @param {{ momento: string, renglones?: string[] }} valle @returns {[string, string]} */
-export const cartelDePlaza = ({ momento, renglones }) => (momento === 'pizarra' && renglones ? [MOMENTOS.pizarra[0], `${renglones.join('. ')}.`] : MOMENTOS[momento] ?? MOMENTOS['']);
+/** El cartel de la plaza: el momento que se ve; si hay pizarra, lo que dice, y en las noches de cuento, cuál toca (584). @param {{ momento: string, renglones?: string[] }} valle @returns {[string, string]} */
+export const cartelDePlaza = ({ momento, renglones }) => (momento === 'pizarra' && renglones ? [MOMENTOS.pizarra[0], `${renglones.join('. ')}.`]
+  : momento === 'cuentos' ? [MOMENTOS.cuentos[0], `Hoy toca «${TITULOS[cuentoDe(window.libroCielo.dia())]}». Alguien con un sombrerote lo oye desde la ceiba.`] : MOMENTOS[momento] ?? MOMENTOS['']);
 
 const NUMERO = ['', 'un dibujo', 'dos dibujos', 'tres dibujos', 'cuatro dibujos', 'cinco dibujos', 'seis dibujos', 'siete dibujos', 'ocho dibujos', 'nueve dibujos', 'diez dibujos', 'once dibujos', 'doce dibujos'];
 /** (570, 571) La escuela: las rayitas de la puerta y cómo va el mural. @returns {[string, string]} */
@@ -137,7 +139,7 @@ export const MOMENTOS = {
   heroe: ['El héroe de la noche', 'Volvió la luz y le aplauden al farolero, que dice que no fue para tanto.'],
   noche: ['La ronda de la noche', 'Casi todos duermen. El cartero da la vuelta con su farolito.'],
   pupusas: ['Pupusas al comal', 'La panadera palmea la masa y el comal humea. Todos esperan con su vaso.'],
-  cuentos: ['Cuentos a la luz de la luna', 'La maestra lee entre velitas y nadie hace ruido.'],
+  cuentos: ['Noche de cuento', 'La maestra lee entre velitas y nadie hace ruido.'],
   mejenga: ['La mejenga del domingo', 'Partido con la pelota nueva. Los mayores animan desde la orilla.'],
   atolada: ['Atol de elote', 'La olla está lista y hay un vaso para cada quien.'],
   chubasco: ['Ya viene el agua', 'La abuela y la maestra doblan la sábana y el viento se la vuelve a abrir. Al cartero se le voló una carta.'],
@@ -168,9 +170,14 @@ export const MOMENTOS = {
   elotes: ['Elotes asados', 'Del brasero a la mano. Queman un poquito.'],
   baile: ['Las fiestas agostinas', 'Tres parejas, música y la plaza llena de color.'],
   patria: ['Mes de la patria', 'Banderitas azul y blanco por todas partes.'],
-  antorcha: ['La antorcha', 'El cartero la lleva corriendo y los demás van detrás.'],
+  antorcha: ['La antorcha', 'Va de mano en mano, dando la vuelta a la plaza. Cada quien la corre un tramo.'],
   farolitos: ['Los farolitos', 'Una vuelta a la plaza en fila, cada quien con su luz.'],
-  desfile: ['El desfile', 'Tambor, banderas y paso marcado.'],
+  visten: ['Se están cambiando', 'En la plaza quedan las banderitas. Casi todos están en casa, con el traje.'],
+  guardan: ['Acabó el desfile', 'Unos ya van a cambiarse. Los demás esperan su turno, con los tambores callados.'],
+  vistiendose: ['Se están cambiando', 'En la plaza quedan las banderitas. Casi todos están en casa, con el traje.'],
+  palmas: ['Flores y Palmas', 'Las palmas van cargadas de flores, de la iglesia al pie de la montaña, como en Panchimalco.'],
+  concurso: ['Concurso de piscuchas', 'Hay diez en el aire. La del osezno se enreda en la ceiba, y la abuela ya tiene lista la cinta.'],
+  desfile: ['El desfile', 'La bandera, las cachiporristas, la banda de paz y los trajes de Panchimalco, Nahuizalco y volcaneña.'],
   cuelga: ['Día de los niños', 'Primero hay que colgar la piñata.'],
   pinata: ['¡Dale a la piñata!', 'Uno por turno. Todavía no se rompe.'],
   dulces: ['Lluvia de dulces', 'Se rompió la piñata y nadie se queda sin nada.'],
@@ -197,6 +204,7 @@ export const MOMENTOS = {
   arbol: ['Un árbol nuevo', 'Lo siembran entre todos y la osezna lo riega.'],
   maestro: ['Día del maestro', 'Una manzana y muchas flores para la maestra.'],
   moneda: ['La moneda en la plaza', 'Un 7 de septiembre, en 2021, bitcoin empezó a circular en El Salvador.'],
+  ahuachapan: ['La noche de los farolitos', 'Como en Ahuachapán: esta noche no se prende ningún poste. Alumbra el papel de colores.'],
   cartas: ['Hoy hay carta', 'El cartero vació el bolso: una para cada quien.'],
   calabiuza: ['La Calabiuza', 'Ayotes con luz y ayote en miel junto al fuego.'],
   obra: ['La obra del pueblo', 'Una cadena de patitas y la biblioteca sube un poco más cada tarde.'],

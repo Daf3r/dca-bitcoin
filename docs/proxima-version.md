@@ -63,10 +63,10 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 ### Fiestas que faltan
 
 - **26. Doce uvas y doce campanadas** (hecha en el [466](campamentos/466-las-doce-uvas-y-las-manos.md)). La del 31 de diciembre, y es la única con prisa. La mesa ya existe. Faltan las uvas, la campana que da las doce y que todos coman una con cada golpe.
-- **27. El desfile con sus trajes**. El 15 de septiembre con trajes típicos completos, cachiporristas y la antorcha pasando de mano en mano. Hoy desfilan con su ropa de siempre.
-- **28. Los farolitos de septiembre**. La noche del 7, como en Ahuachapán: el pueblo entero con farolitos de papel en puertas, ventanas y suelo, con la luz de los postes apagada.
-- **29. Noches de cuento**. La maestra ya cuenta cuentos con velas. Que cada noche sea uno distinto y se pueda leer. Y que el Cipitío, con su sombrerote, se asome detrás de la ceiba.
-- **30. Flores y palmas**. En mayo, como en Panchimalco: palmas cargadas de flores de colores, en procesión desde la iglesia hasta el pie de la montaña.
+- **27. El desfile con sus trajes** (hecha en el [581](campamentos/581-el-desfile-con-sus-trajes.md)). El 15 de septiembre con trajes típicos completos, cachiporristas y la antorcha pasando de mano en mano. Hoy desfilan con su ropa de siempre.
+- **28. Los farolitos de septiembre** (hecha en el [580](campamentos/580-la-noche-de-los-farolitos.md)). La noche del 7, como en Ahuachapán: el pueblo entero con farolitos de papel en puertas, ventanas y suelo, con la luz de los postes apagada.
+- **29. Noches de cuento** (hecha en el [584](campamentos/584-noches-de-cuento.md)). La maestra ya cuenta cuentos con velas. Que cada noche sea uno distinto y se pueda leer. Y que el Cipitío, con su sombrerote, se asome detrás de la ceiba.
+- **30. Flores y palmas** (hecha en el [583](campamentos/583-flores-y-palmas.md)). En mayo, como en Panchimalco: palmas cargadas de flores de colores, en procesión desde la iglesia hasta el pie de la montaña.
 
 ### Por dentro
 
@@ -77,8 +77,8 @@ cada escena se termina, se mira por todos los lados y se prueba antes de empezar
 
 - **33. Un paseo en globo**. Algunas mañanas sale un globo desde el prado. Va despacio sobre el pueblo, pasa junto a la montaña y desde la canasta te saludan. En el monitor se vería cruzar la pantalla entera.
 - **34. El tren trae visitas** (hecha en el [543](campamentos/543-el-tren-trae-visitas.md)). Hoy el tren solo pasa. Aquí se detiene y baja gente nueva con sus maletas: una maestra de otro pueblo, un abuelo que vende sombreros. Se quedan unos días, conocen a los vecinos y se van en el mismo tren.
-- **35. El cine proyecta tu película**. La noche de cine ya existe, con sombras en la sábana. La idea es que ahí pasen tu historia: el sendero que se enciende desde la primera compra, con todo el pueblo mirando.
-- **36. Concurso de piscuchas**. En octubre y noviembre, cuando sopla. Diez piscuchas en el aire, una que se enreda en la ceiba y un ganador distinto cada año.
+- **35. El cine proyecta tu película** (hecha en el [585](campamentos/585-el-cine-proyecta-tu-pelicula.md)). La noche de cine ya existe, con sombras en la sábana. La idea es que ahí pasen tu historia: el sendero que se enciende desde la primera compra, con todo el pueblo mirando.
+- **36. Concurso de piscuchas** (hecha en el [582](campamentos/582-el-concurso-de-piscuchas.md)). En octubre y noviembre, cuando sopla. Diez piscuchas en el aire, una que se enreda en la ceiba y un ganador distinto cada año.
 - **37. Regateo en el mercado** (hecha en el [544](campamentos/544-regateo-en-el-mercado.md)). El mercado del sábado ya se pone. Falta que compren de verdad: uno pregunta, la otra lo piensa, cierran el trato con un apretón de manos y se llevan la canasta.
 - **38. Barquitos de papel** (hecha en el [545](campamentos/545-barquitos-de-papel.md)). Después de la lluvia los oseznos sueltan barquitos en la quebrada. Bajan con la corriente hasta la laguna y el pescador los va devolviendo.
 - **39. Un día en la playa**. Un lugar nuevo, detrás del puente: arena oscura, palmeras y olas. En Semana Santa y en agosto el pueblo se va para allá en tren y la plaza se queda tranquila.
