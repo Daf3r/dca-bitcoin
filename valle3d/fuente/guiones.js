@@ -140,9 +140,9 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
     // En la rueda miran al centro, un poco hacia donde caminan. La vuelta se da siempre por el mismo lado, sin pasar de golpe de un giro al contrario.
     const al = Math.atan2(CENTRO[0] - x, CENTRO[1] - z), recto = g + Math.PI, hacia = k > 0.5 ? recto + ((((al - recto) % 6.2832) + 9.4248) % 6.2832) - 3.1416 : recto, otra = 6.2832 * Math.round((0.63 + EN_RUEDA.indexOf(q) * 0.8976 + Math.PI - fr) / 6.2832);
     s.obj.rotation.y = fr + (recto - otra + (hacia - recto) * paso(0.5, 1, k) + 0.45 * va - fr) * k;
-    const alto = r > 90 ? sube : entre(t, a + 0.6, a + 1.2, c - 0.5, c + 0.4), alza = max(alto, sale * (1 - k) * entre(ciclo(t + i * 0.45, 3.2)[0], 0.2, 0.6, 1.9, 2.4)), copa = tibio * (0.5 + 0.5 * sin(t * 1.1 + i)), f = i * 0.29;
+    const alto = r > 90 ? sube : entre(t, a + 0.6, a + 1.2, c - 0.5, c + 0.4), alza = max(alto, sale * (1 - paso(r - 1.8, r - 0.6, t)) * entre(ciclo(t + i * 0.45, 3.2)[0], 0.2, 0.6, 1.9, 2.4)), abre = paso(0.35, 0.95, k), copa = tibio * (0.5 + 0.5 * sin(t * 1.1 + i)), f = i * 0.29;
     return {
-      anda, zanco: anduvo / (1.95 * s.crecio), manos: [{ capas: [[V.abre, k]] }, { capas: [[V.abre, k], [[V.vaso, V.brindis, copa * 0.8], i < 5 ? tibio : 0]] }], saluda: alza, brazo: 0, cielo: 0.55 * alto + 0.2 * sale * (1 - k) + 0.35 * copa,
+      anda, zanco: anduvo / (1.95 * s.crecio), manos: [{ capas: [[V.abre, abre]] }, { capas: [[V.abre, abre], [[V.vaso, V.brindis, copa * 0.8], i < 5 ? tibio : 0]] }], saluda: alza, brazo: 0, cielo: 0.55 * alto + 0.2 * sale * (1 - k) + 0.35 * copa,
       brinca: brincos(t, f, r > 90 ? 1.4 : a + 0.9, c - 0.3) || (i % 2 ? brincos(t, f, 0.5, r > 90 ? 1.4 : r - 0.9) : 0), mece: 0.5 * sin(t * 2.4 + i) * (1 - 0.5 * anda), propio: true,
     };
   };

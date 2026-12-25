@@ -21,6 +21,8 @@ Al medirla salió algo peor, que ya estaba en `main`: al pasar de la fila a la r
 
 ![La ronda, cada medio segundo](../pulido-visual/655/la-ronda.webp)
 
+Para abrirse en rueda bajan antes la patita con la que saludan: si no, la panadera se la metía en la cabeza a la abuela al girar.
+
 ## Lo demás
 - **Las gotas cuelgan de los aleros.** Había una lista de sitios de cuando las casas eran otras, y algunas quedaban en el aire. Ahora salen del borde de cada tejado y de cada toldo. (`detalles.js: BORDES`)
 - **Quien cuida el árbol riega de verdad** (solo en el reino): se acerca a una maceta con un retoño, inclina la regadera, cae el agua y mira el árbol. Antes regaba el aire.
@@ -31,3 +33,6 @@ Al medirla salió algo peor, que ya estaba en `main`: al pasar de la fila a la r
 - `node valle3d/caras.mjs --todo`: quién le tapa la cara a quién, un minuto de cada escena. **Ahora también mira la fiesta de la meta** (`meta`), que antes no salía, y un día corriente de diciembre (`navidad`); los turnos de Navidad se miden con el portal puesto; y la calabiuza y los farolitos dejan de estar entre las excepciones. Siguen el desfile, las palmas, la hamaca y la abuela que reparte: ahí pasan en fila o van juntos. En diciembre sale además el cartero, que al cruzar la plaza pasa 6 segundos por delante del de los globos: va de paso, y se deja.
 - `node valle3d/movimiento.mjs --fino meta=campamento calabiuza farolitos plaza`: nadie dentro de nadie.
 - `node tests/el_reino.mjs`: con «Esenciales» y con «Ninguno», aunque se pida el reino, se ve el dibujo entero y no se baja nada del valle en 3D.
+- Las seis fiestas grandes se miraron cada cuarto de segundo, 4 segundos cada una (Navidad, Semana Santa, agosto, los farolitos, los difuntos y la meta). Aquí, el primer segundo de cada una:
+
+![Las seis fiestas grandes, cada cuarto de segundo](../pulido-visual/655/las-seis-fiestas.webp)
