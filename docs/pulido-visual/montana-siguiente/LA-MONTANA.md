@@ -158,6 +158,7 @@ Modeladas enteras y probadas en una copia de la app. **Dibujos**: los de la port
 | La tortuga dormida | 272 | 4.77 M | 30 KB | 100 % · 100 % | Se lee |
 | La ola congelada | 272 | 4.21 M | 29 KB | 100 % · 100 % | Se lee |
 | La ceiba | 270 | 4.67 M | 29 KB | 100 % · 100 % | Se lee |
+| Las islas de hielo | 270 | 4.40 M | 28 KB | 98 % · 98 % | Se lee |
 
 **Cómo se mueve cada una.** Todo sale del reloj.
 
@@ -166,6 +167,7 @@ Modeladas enteras y probadas en una copia de la app. **Dibujos**: los de la port
 - **La tortuga**: respira cada 9 segundos y abre un ojo cada 30, con un parpadeo; las dos cosas salen de la hora de verdad (`U.uReloj`, los segundos dentro de la hora), así que todos los aparatos la ven igual. De noche no lo abre: duerme. «Tú» sube por el caparazón, que no se mueve.
 - **La ola**: no se mueve, está helada; lo que se mueve es la luz que guarda, que cada 30 segundos la recorre del pie al labio (`vuelta` en `montanas.mjs`, con la hora de verdad). De noche se ve mucho; de día, apenas. «Tú» sube en zigzag por el lomo y, al final, está la plancha del barco.
 - **La ceiba**: cada 40 segundos un soplo cruza la copa de izquierda a derecha y, de noche, cada 20, las luciérnagas se encienden de abajo hacia arriba; las dos con la hora de verdad y dentro del mismo material (`ceibaMate`), sin partículas. «Tú» sube por la raíz grande, que es una pared de corteza hasta el suelo, y de ahí todo es pasarela de tablas (`que: 'rama'`): no corta el terreno, sí lleva faroles, y debajo no deja tierra pisada ni luz.
+- **Las islas**: las cuatro grandes no se mueven, porque llevan el camino, a los tres y los refugios; suben y bajan los ocho islotes sueltos, cada 12 segundos. La cascada sale de la isla mayor y de su poza nace el río del valle. De noche, cada 40 segundos, se encienden una tras otra. «Tú» pasa de una a otra por escalones sueltos con cuerda (`escalera` en `montes/islas-piezas.js`); el terreno solo llega hasta el primer pico.
 
 **Los tres no se tapan.** `medir-tu.mjs` avisa ahora si «Tú» se les cruza por delante: en la ola están en la frente de la cresta, a la derecha del barco, por donde el camino no pasa; en los pinares y la tortuga se corrieron un poco.
 

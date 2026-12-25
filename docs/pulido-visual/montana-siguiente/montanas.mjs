@@ -222,6 +222,15 @@ const CONCHA = {
 };
 // El cerro de la ceiba: tierra y pasto; de roca, nada.
 const CERRO = { musgo: '0.', talla: '0.', donde: '0.', color: '      vec3 piedra = vec3(.16,.22,.09);\n' };
+// Los picos bajo las islas: pizarra azul en caras grandes y la nieve donde se puede posar.
+const PICOS = {
+  musgo: '0.', talla: 'roca*.85',
+  donde: 'smoothstep(14.5, 16.5, P.y + (hn - .5)*4.)*smoothstep(.26, .40, inc + (g2.x - .5)*.22 + (hf - .5)*.10)',
+  color: `      float ca = floor(fn.x*2.6)*7.3 + floor(fn.z*2.1)*3.1; vec3 g3 = lascas(vec2(uu*.20 + ca, P.y*.13 + ca)), g4 = lascas(vec2(uu*.7 - ca, P.y*.4 + 3.*ca));
+      vec3 piedra = mix(vec3(.085,.170,.290), vec3(.270,.430,.590), g3.y); piedra = mix(piedra, mix(vec3(.06,.13,.24), vec3(.40,.56,.68), g4.y), .3); piedra *= .82 + .18*smoothstep(.0, .06, g3.z);
+      piedra *= mix(vec3(.70,.76,.92), vec3(1.22,1.16,1.06), smoothstep(-.35, .8, fn.x*.7 + fn.z*.35));
+`,
+};
 // El hielo de la ola: franjas que siguen su curva, una dentro de otra, con su línea blanca; grietas finas, nieve en lo plano y una luz que sube por dentro cada medio minuto.
 const FRANJAS = `float vuelta(float f){ float t = fract(uReloj/30.)*40. - 7.; return smoothstep(4.2, .0, abs(26. - t - f)); }
 vec3 franjas(vec3 P, float f, float ny){
@@ -365,6 +374,17 @@ export const rioBajo = cinta(`)],
     ...COMUN,
     'suelo.js': [roca(OLEAJE), ...TIERRA, ...HELADA.suelo],
     'teleferico.js': [teleferico([62, 22])],
+    'faroles.js': FAROLES,
+    'lejania.js': [...HELADA.lejos, ...conNubes],
+    'pueblo.js': [sinHito('cristales')],
+  });
+  V['m-islas'] = con('nieve', {
+    'terreno.js': [terreno('islas')],
+    'camino.js': [(t) => cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { SUYO } from './terreno.js';\nimport { ruido } from './util.js';"), // Losas de hielo azul en los picos; en el aire, un témpano por escalón.
+      piezas('islas-piezas', { cama: '#b9c9d3', piedra: { losa: ['#9ccde4', '#84bfdb', '#b5dced', '#74b2d2'], grada: ['#b5dced', '#8fc8e2'], muro: ['#5f9fc6', '#79b3d3', '#4a89b4', '#8cc0dc'], muroPie: '#3f7dab', bordillo: ['#f4f8fa', '#e0eef5', '#fdfefe'], canto: { tonos: ['#ffffff', '#d3ecf8', '#a9d8ec'], cubre: 0.6, alto: 0.24 }, nieve: 14, fin: 3, mata: ['#cfe0e4', '#e6f1f4'], hastaMata: 14 }, bandera: [2.8, -1, 8] })],
+    ...COMUN,
+    'suelo.js': [roca(PICOS), ...TIERRA, ...HELADA.suelo],
+    'teleferico.js': [teleferico([66, 26])],
     'faroles.js': FAROLES,
     'lejania.js': [...HELADA.lejos, ...conNubes],
     'pueblo.js': [sinHito('cristales')],
