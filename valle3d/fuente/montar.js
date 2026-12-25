@@ -61,7 +61,7 @@ import { acompana, chispas, PIE, salida } from './pelicula.js';
 import { arranca, mezcla, Modelo, obra, olvida, paso, tope } from './util.js';
 import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
-import { POSTE } from './paseo.js';
+import { POSTES } from './paseo.js';
 import { visitas } from './visitas.js';
 import { letreros } from './letreros.js';
 import { orilla, X0, Z0 } from './orilla.js';
@@ -1063,9 +1063,11 @@ export async function montar(lienzo, op) {
   const CAJAS = { osos: [-1, 1].flatMap((s) => [0.4, 5.4].map((h) => rellanos.osos.clone().add(new T.Vector3(4.6 * s, h, 0)).toArray())), estacion: [-1, 1].flatMap((s) => [ESTACION.clone().add(new T.Vector3(4.6 * s, 0, 2)).toArray(), ESTACION.clone().add(new T.Vector3(2.4 * s, 7.4, 2)).toArray()]), plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
   /** La caja de un oso en la pantalla, esté donde esté. */
   const cajaDe = (s) => { const p = s.obj.position, m = s.alto; return [...enPantalla(p, -m * 0.4, m), ...enPantalla(p, m * 0.4, 0)]; };
+  /** (520) El pie del letrero en vertical: el sitio de la derecha, si ahí cabe entero en la pantalla. */
+  const pieDelPoste = () => { const l = POSTES.map(([x, z]) => [x, altura(x, z), z]); return enPantalla(new T.Vector3(...l[0]))[0] < an - 30 ? l[0] : l[1]; };
   const caja = (k) => {
     if (k === 'visita' && vis.cedido) return null; // (532) el claro es de otros por un rato
-    const q = (k === 'visita' ? vis.esquinas : k === 'claro' ? vis.claro : k === 'letrero' ? [[POSTE[0], altura(...POSTE), POSTE[1]]] : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
+    const q = (k === 'visita' ? vis.esquinas : k === 'claro' ? vis.claro : k === 'letrero' ? [pieDelPoste()] : CAJAS[k]).map((c) => enPantalla(new T.Vector3(...c))), xs = q.map((c) => c[0]), ys = q.map((c) => c[1]);
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   };
 
