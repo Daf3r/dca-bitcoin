@@ -21,7 +21,8 @@ function empedrado(P, M) {
   const m = new Modelo(), az = semilla(77);
   m.detalle = 0.5;
   /** El tono de una pieza: hacia arriba, cada vez más nevadas. */
-  const tonoDe = (l, y) => (P.nieve && az() < paso(P.nieve - 5, P.nieve + 9, y) * 0.62 ? ['#f2f6f8', '#e4ecf0', '#fbfdfe'] : P.nieve && y > P.nieve - 5 ? ['#aab3b7', '#969fa5', '#bcc2c3'] : l)[Math.floor(az() * 3)] ?? l[0];
+  // Arriba la piedra sigue tibia, para que se lea sobre la nieve y la peña; solo una que otra losa queda nevada.
+  const tonoDe = (l, y) => (P.nieve && az() < paso(P.nieve - 3, P.nieve + 9, y) * 0.14 ? ['#f2f6f8', '#e4ecf0', '#fbfdfe'] : l)[Math.floor(az() * 3)] ?? l[0];
   const dan = (n, x, l, y = 0) => { const c = camino[n]; return { x: c.p.x + c.w.x * x * l, y: c.p.y + c.k * x * l + y, z: c.p.z + c.w.z * x * l }; };
   /** Una cinta de `de` a `a` con las secciones que diga `f(i)`: [[lado, metros, altura]…]. `h(i)`: su dato. */
   const faja = (de, a, f, h, color) => {
@@ -38,7 +39,9 @@ function empedrado(P, M) {
       const hunde = (i) => -Math.min(0.08, Math.max(0, cuestaDe(i, de, a) - 0.12) * 0.4); // bajo los escalones, la cama se esconde
       faja(de, a, (i) => [[-1, orilla(i, -1) - 0.09, hunde(i)], [1, orilla(i, 1) - 0.09, hunde(i)]], (i) => JUNTA(largos[i]), P.cama);
       // El bordillo: una franja angosta de piedra, que no se enciende y le dibuja la orilla a la luz.
-      for (const l of [-1, 1]) faja(de, a, (i) => (l < 0 ? [[-1, orilla(i, -1) + 0.05, 0.05], [-1, orilla(i, -1) - 0.13, 0.05]] : [[1, orilla(i, 1) - 0.13, 0.05], [1, orilla(i, 1) + 0.05, 0.05]]), () => 0, (_x, _y, _z, n) => { const b = P.bordillo ?? P.muro; return b[Math.floor(n / 4) % b.length]; });
+      // Donde hay nieve, la nieve se apoya en él: más ancho, más alto y blanco, y el camino se sigue con la vista hasta arriba.
+      const nv = (i) => (P.nieve ? paso(P.nieve - 7, P.nieve - 2, camino[i].p.y) : 0);
+      for (const l of [-1, 1]) faja(de, a, (i) => { const q = nv(i), A = orilla(i, l) + 0.05 + q * 0.07, B = orilla(i, l) - 0.13 - q * (0.16 + 0.06 * Math.sin(i * 1.3 + l) * Math.sin(i * 0.47)), h = 0.05 + q * 0.13; return l < 0 ? [[-1, A, h - q * 0.1], [-1, B, h]] : [[1, B, h], [1, A, h - q * 0.1]]; }, () => 0, (_x, y, _z, n) => { const b = P.nieve && y > P.nieve - 4.5 ? ['#f4f8fa', '#e8eff3', '#fdfefe'] : (P.bordillo ?? P.muro); return b[Math.floor(n / 4) % b.length]; });
     }
     for (let i = de; i <= a; i++) {
       const c = camino[i], n = camino[Math.min(a, i + 1)], cu = cuestaDe(i, de, a), s = largos[i], ry = Math.atan2(c.t.x, c.t.z), wl = orilla(i, -1), wr = orilla(i, 1), medio = (wl + wr) / 2 - (P.canto?.cubre && !P.arena ? 0.1 : 0), cen = (wr - wl) / 2, dl = Math.max(0.3, Math.hypot(n.p.x - c.p.x, n.p.z - c.p.z)), abre = 1 + ORILLAS[i].curva * medio * 0.8, nieva = c.p.y > (P.nieve ?? 99), rz = -Math.atan(c.k); // la calzada va ladeada, como la ladera
