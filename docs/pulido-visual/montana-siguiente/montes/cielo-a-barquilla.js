@@ -45,7 +45,8 @@ function barquilla(tonos, borde, quienes, alza) {
   for (let i = 0; i < 6; i++) { const a = 0.5 + (i * Math.PI) / 3; m.esfera(0.2, '#e6d0a6', { x: Math.cos(a) * 1.5, y: y1 - 0.42, z: Math.sin(a) * 1.5, sy: 1.35, n: 7 }); }
   // El globo, de gajos; su falda, el quemador y los ocho cabos.
   const [g, c] = GAJOS([[0.62, 1.15], [1.3, 2.1], [1.95, 3.2], [2.26, 4.3], [2.2, 5.2], [1.75, 6.15], [0.95, 6.8], [0, 7]], 16, tonos); m.pon(g, c); m.pon(new T.TorusGeometry(0.64, 0.09, 5, 14).rotateX(Math.PI / 2), borde, { y: 1.12 }).cil(0.3, 0.12, 0.3, borde, { y: 7.05, n: 10 }).esfera(0.16, ORO, { y: 7.3, n: 8 });
-  for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; m.tubo([[Math.cos(a) * 1.4, y1, Math.sin(a) * 1.4], [Math.cos(a) * 0.62, 1.15, Math.sin(a) * 0.62]], 0.045, CABO, { n: 4, tramos: 1, tapas: false }); }
+  // Los cabos van a los lados y atrás: ninguno pasa por delante de una cara.
+  for (const a of [0.35, Math.PI - 0.35, Math.PI + 1.05, -1.05]) m.tubo([[Math.cos(a) * 1.4, y1, Math.sin(a) * 1.4], [Math.cos(a) * 0.62, 1.15, Math.sin(a) * 0.62]], 0.045, CABO, { n: 4, tramos: 1, tapas: false });
   // La roldana que corre por el cabo guía, debajo del piso: por arriba, el cabo cruzaba la cara de quien viaja.
   m.pon(new T.TorusGeometry(0.2, 0.07, 6, 12).rotateY(Math.PI / 2), ORO, { y: ROLDANA }).pon(new T.TorusGeometry(0.86, 0.05, 4, 14).rotateX(Math.PI / 2), '#7a4a32', { y: 0.1 }); for (const l of [-1, 1]) m.tubo([[l * 0.8, y0 - 0.04, 0], [l * 0.1, ROLDANA + 0.12, 0]], 0.05, '#7a4a32', { n: 4, tramos: 1, tapas: false });
   v.cil(0.2, 0.34, 0.4, '#fff3d0', { y: 1, n: 8 });

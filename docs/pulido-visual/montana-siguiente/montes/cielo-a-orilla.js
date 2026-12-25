@@ -1,4 +1,4 @@
-// ── La orilla del puerto del cielo. Este texto entra en lago.js: los mismos lugares, en su orden y en su sitio; solo cambia la piel de lo que es obra de alguien. Las garzas, el vado y las ninfas no se tocan. ──
+// ── La orilla del puerto del cielo. Este texto entra en lago.js: los mismos lugares, en su orden y en su sitio; solo cambia la piel de lo que es obra de alguien. El mirador, las garzas, el vado, las ninfas y la escalinata se arman aparte (cielo-a-mirador.js y cielo-a-lugares.js). ──
 const VCORAL = '#e2735a', VCORALO = '#b5503f', VTURQ = '#3fa9a5', VTURQO = '#2a7f80', VSOL = '#f7c65b', VLONA = '#fff1da', VROBLE = '#7a4a32', VTABLA = '#c98a5a', VTABLAO = '#a86a44', VSOGA = '#e9c98b', VLATON = '#ffce5a', VCUB = ['#d8b083', '#cf9f70', '#e2b88a', '#c79a6a'];
 /** El farol de barco del sendero, con las medidas del de hierro de hoy: la luz queda donde estaba. */
 export function farolDePaseo(m, v, x, y, z) {
@@ -37,6 +37,7 @@ function boteDelPaseo(c, x, y, z) {
     m.bloque(0.9, 0.06, 0.5, VCORAL, { x: -0.6, y: 0.04, r: 0.02 });
   });
   m.tubo([[0, 0.05, 0], [0.05, 1.1, -0.8], [X - 0.5, Y - 0.1, Z + 0.6]], 0.035, VSOGA, { n: 5, tramos: 10 });
+  c.hal(x + X, y + Y + 3.1, z + Z + 1.5, 2.6); // de noche el globo se alumbra por dentro
   const o = c.extra(new T.Mesh(m.geometria(), c.obra)); o.position.set(x, y, z);
   c.vive((t) => { o.rotation.set(0.016 * sin(t * 0.62 + 0.6), 0, 0.022 * sin(t * 0.5)); });
 }
