@@ -284,7 +284,7 @@ Salen a la misma hora que en la escena dibujada (`cielo.js: turnoFiesta`).
 | `difuntos` | 1 y 2 de noviembre | Flores y papel de colores, con calma | una foto en el tablón |
 | `velitas` | 2 de noviembre, noche | Velitas en el suelo; se quedan en silencio | que las encienda uno |
 | `mangos` | marzo y abril | Mangos en la plaza y un canasto lleno | cortarlos con vara |
-| `padre` | 17 de junio | El osezno abraza al cartero, se le sube a la gorra y dan la vuelta del avión; tarjetas y aplausos | que otros pequeños pidan turno |
+| `padre` | 17 de junio | El osezno abraza al cartero, se toman de las manos y dan dos vueltas en ronda, con dos brinquitos; tarjetas y aplausos | que otros se sumen a la ronda |
 
 ### Las visitas · `cielo.js: visitaDelDia`
 | Momento | Quién y qué hace | Se puede mejorar |

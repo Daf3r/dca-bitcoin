@@ -412,7 +412,7 @@
     gloria: 'Es Sábado de Gloria: los oseznos se van al lago con su llanta.',
     pascua: 'Es Domingo de Pascua: después de misa, los oseznos van al lago con su llanta.',
     madre: 'Es 10 de mayo: en el pueblo hay mañanitas y oseznos con su flor.',
-    padre: 'Es Día del Padre: por la tarde hay oseznos en hombros en el pueblo.',
+    padre: 'Es Día del Padre: por la tarde, abrazos y juegos con los oseznos en el pueblo.',
     agosto5: 'Son las fiestas de agosto: el pueblo se adorna y por la tarde hay elotes locos.',
     agosto6: 'Es 6 de agosto, día del Divino Salvador del Mundo: fiesta en el pueblo.',
     antorcha: 'Es 14 de septiembre: llega la antorcha y al anochecer salen los farolitos.',
