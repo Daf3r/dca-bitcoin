@@ -387,7 +387,7 @@ export function follaje(m, x, y, z, r, colores, semi = 0, chica = false) {
   m.pon(copas[semi], colores, { x, y, z, s: r, ry: semi * 1.3 });
 }
 
-function farol(m, v, x, z, hal) {
+export function farol(m, v, x, z, hal) {
   const y = PISO, H = '#22323f';
   m.torno([[0.34, 0], [0.34, 0.16], [0.2, 0.3], [0.15, 0.7], [0.085, 0.85], [0.075, 3.55], [0.16, 3.65], [0.16, 3.75], [0, 3.75]], H, { x, y, z, n: 12 }).cil(0.05, 0.05, 0.85, H, { x, y: y + 3.25, z, rz: Math.PI / 2, n: 6 });
   m.cil(0.2, 0.32, 0.08, H, { x, y: y + 3.78, z, n: 6 }).cil(0.44, 0.1, 0.34, H, { x, y: y + 4.66, z, n: 6 }).esfera(0.09, '#ffce5a', { x, y: y + 4.9, z, n: 8 });

@@ -4,6 +4,7 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { agua, UA } from './agua.js';
 import { ajuste, NIVELES } from './ajuste.js';
+import { barrio } from './barrio.js';
 import { caminoEncendido, halos, refugios, rio } from './camino.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
@@ -124,6 +125,8 @@ export async function montar(lienzo, op) {
   // (517) La orilla de las paradas, al otro lado del lago. Se arma a ratos y solo se ve al ir a ella.
   const ori = orilla({ ligero: LIGERO, foto: FOTO, alQuitar: (o) => { fino?.olvida(o); sombras?.olvida(o); } });
   e.add(ori.grupo);
+  const bar = barrio({ alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } }); // (631) el pueblo que crece
+  e.add(bar.grupo);
   // (521) Quién más hay allá: los tres que bajan a saludar, la carpa de la noche en que se llega y quien sube con «Tú».
   const alla = enLaOrilla(ori, osos, (o) => sombras?.olvida(o));
   const far = isla(); // (550) el faro, en su isla
@@ -391,6 +394,7 @@ export async function montar(lienzo, op) {
     if (bib.pon(dia.obra)) sinEspejo(bib.grupo);
     if (hue2.pon(dia.huerto)) sinEspejo(hue2.grupo);
     if (cir.pon(dia.circo)) sinEspejo(cir.grupo);
+    if (bar.pon(dia.pueblo)) { sinEspejo(bar.grupo); veg.userData.despeja(bar.estorba); }
     hayCirco(Boolean(dia.circo));
     revisa = true; // si se está en la orilla, lo que acaba de llegar al pueblo también se ve de lejos
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
@@ -1203,6 +1207,7 @@ export async function montar(lienzo, op) {
     vis.mueve(reloj, dt, tr.userData.va(reloj).falta, tiempo.hoy.lluvia);
     const h = elFrio(dt, !cuadro || reposo.matches);
     rel0.pon(h);
+    bar.mueve(reloj, h);
     tiempo.aves(reloj, dt, U.uNoche.value < 0.6 && !reposo.matches, { deUna: FOTO || !cuadro, lleva: FOTO ? dia.escampo : undefined });
     miran(dt);
     const deGolpe = FOTO || !cuadro || reposo.matches;

@@ -27,7 +27,7 @@ float prendido(vec3 p, float claro, float suerte){
   if (p.z > 200.) return 1.; // la orilla
   if (p.x > -19. && p.x < -4.5 && p.z > 70. && p.z < 88.) return smoothstep(suerte*.9, suerte*.9 + .08, uPueblo.x); // la biblioteca (obra.js)
   if (p.x > 9. && p.x < 28. && p.z > 68. && p.z < 81.) return smoothstep(suerte*.9, suerte*.9 + .08, uPueblo.x); // la escuela (escuela.js)
-  if (p.x > -8. || p.z < 60.) return distance(p.xz, vec2(-7.6, 45.9)) < 4.6 ? uIza.x : distance(p.xz, vec2(5.1, 24.)) < 4.4 ? uIza.y : 1.;
+  if (p.x > -8. || (p.z < 60. && (p.x > -16. || p.z < 44.8))) return distance(p.xz, vec2(-7.6, 45.9)) < 4.6 ? uIza.x : distance(p.xz, vec2(5.1, 24.)) < 4.4 ? uIza.y : 1.;
   // El farol que tenga más cerca, en el orden de la ronda.
   float f = p.x > -20.8 ? uFarol[0] : p.x > -25.5 ? uFarol[1] : p.x > -33. ? uFarol[2] : p.x > -42.2 ? uFarol[3] : p.x > -51.6 ? uFarol[4] : uFarol[5];
   float v = smoothstep(suerte*.9, suerte*.9 + .08, uPueblo.x);

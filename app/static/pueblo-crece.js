@@ -12,7 +12,7 @@ const CADA = 7;
  * @type {{ id: string, m: number, quien?: string[], cuenta: string, sigue: string, obra?: string, va?: string[] }[]}
  */
 export const PASOS = [
-  { id: 'calle', m: 1_250_000, cuenta: 'Se abrió la calle nueva, con sus faroles.', sigue: 'la calle nueva', obra: 'La calle nueva', va: ['ya tiene sus estacas', 'ya se ve por dónde pasa', 'ya tiene su orilla de piedra', 'ya le ponen los faroles', 'ya casi está'] },
+  { id: 'calle', m: 1_250_000, cuenta: 'Se abrió la calle nueva, con sus faroles.', sigue: 'la calle nueva', obra: 'La calle nueva', va: ['ya tiene sus estacas', 'ya va por la mitad', 'ya tiene todas sus piedras', 'ya le ponen los faroles', 'ya casi está'] },
   { id: 'costura', m: 1_500_000, quien: ['costurera'], cuenta: 'Llegó la costurera a la casa morada.', sigue: 'la costurera', obra: 'La casa morada' },
   { id: 'heladeria', m: 1_750_000, cuenta: 'Quedó lista la heladería.', sigue: 'la heladería', obra: 'La heladería' },
   { id: 'heladera', m: 2_000_000, quien: ['heladera'], cuenta: 'Llegó la heladera y abrió la heladería.', sigue: 'la heladera' },

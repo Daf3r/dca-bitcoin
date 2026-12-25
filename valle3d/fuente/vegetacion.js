@@ -12,6 +12,7 @@ import { enEstacion } from './anden.js';
 import { enVia, VIA } from './tren.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla } from './util.js';
 import { enCirco } from './circo.js';
+import { despejador } from './despeje.js';
 import { enHuerto } from './huerto.js';
 import { enSolar } from './obra.js';
 import { enMilpa } from './temporada.js';
@@ -290,6 +291,7 @@ export function vegetacion(franjas = 1) {
     suelo.visible = Boolean(tonos);
     if (tonos) suelo.material.color.set(tonos[1]);
   };
+  G.userData.despeja = despejador(G); // (631)
   G.userData.menudo = menudo;
   G.userData.troncos = [...pinos, ...cerca, ...arboles.flat()];
   G.userData.bajos = [...matas, ...piedras.flat(), ...mag];
