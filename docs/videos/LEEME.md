@@ -32,3 +32,5 @@ Hace falta, además de lo de siempre: `pip install kokoro-onnx soundfile numpy m
 Orden: `voces.py guion.json modelo/ obra/`, `sonido.py obra/`, `graba.mjs obra 540x960 0 1`, `letreros.mjs obra`, `arma.py obra 540 borrador.mp4`. En grande, `1080x1920`.
 
 Lo que se aprendió: los signos como «¡Psst!» se leen letra por letra; conviene volver a escuchar cada voz (o pasarla por Whisper) antes de grabar. En vertical caben tres osos grandes: el más chico va adelante y en medio, para que nadie tape una cara.
+
+Narrador: `ano-nuevo/narrador.py` saca voces mucho mejores que las de Kokoro (unos 45 a 70 s de cómputo por frase, sin tarjeta gráfica). Cada vez que se diseña una voz sale otra: la elegida hay que guardarla y repetirla desde ese audio con el modelo «Base» de la misma familia.
