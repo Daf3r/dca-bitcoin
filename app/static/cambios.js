@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wc-lugares-nuevos',
+    items: [
+      'En el lago hay una isla con su faro. De noche su luz da vueltas, y con cada bloque de Bitcoin da un destello.',
+      'Detrás de la cascada hay una cueva: un cristal por cada campamento alcanzado.',
+      'Toca la cumbre y te sientas con los tres. Enfrente, entre las nubes, asoma la montaña que sigue.',
+      'Detrás del puente hay una playa. En Semana Santa y en agosto, medio pueblo se va para allá en tren.',
+    ],
+  },
+  {
     id: '2026-12-w-la-orilla',
     items: [
       'Las paradas están al otro lado del lago. Toca el letrero del prado y pasea por ellas con las flechas.',
