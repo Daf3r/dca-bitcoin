@@ -96,9 +96,11 @@ function palmon(m, x, y, z, ry, s) {
   const en = (t) => [t * t * 1.5 * s, (t * 5.2 - t * t * 1.1) * s, 0]; m.hueso = 0;
   m.en({ x, y, z, ry }, () => { m.tubo([0, 0.25, 0.5, 0.75, 1].map(en), (t) => 0.1 * s * (1 - t * 0.7), '#8a9a3e', { n: 4, tramos: 8 }); for (let i = 3; i < 15; i++) for (const l of [-1, 1]) { const t = i / 15, [a, b] = en(t), L = (1.5 - Math.abs(t - 0.5) * 1.3) * s; m.pon(new T.ConeGeometry(0.13 * s, L, 3).translate(0, L / 2, 0), ['#6f9a3a', '#d8cf78'], { x: a, y: b, rz: -t * 0.7 - l * 0.95, rx: l * 0.25, sz: 0.4 }); } });
 }
-/** La alfombra de aserrín: sube por todo el camino, de la plaza a la puerta grande. Las orillas quedan libres: ahí se ven las losas y los faroles. */
+/** La alfombra de aserrín: una sola, de la que se hace en la plaza a la puerta grande. Las orillas quedan libres: ahí se ven las losas y los faroles. */
+const DE_LA_PLAZA = () => { const q = camino[0], c = new T.CubicBezierCurve3(new T.Vector3(-29, 0.2, 105.45), new T.Vector3(-25, 0.2, 105.4), new T.Vector3(q.p.x, 0.2, q.p.z).addScaledVector(DIR(), -4), new T.Vector3(q.p.x, q.p.y, q.p.z)); return Array.from({ length: 12 }, (_, i) => { const t = i / 12, d = c.getTangent(t), l = Math.sign(q.w.x * -DIR().z + q.w.z * DIR().x) || 1; return { p: c.getPoint(t), w: new T.Vector3(-d.z * l, 0, d.x * l).normalize(), k: q.k * t }; }); };
+const DIR = () => new T.Vector3().subVectors(camino[1].p, camino[0].p).setY(0).normalize();
 function alfombra(m) {
-  const C = camino.filter((c) => c.p.z < 88 && c.p.z > 29.4 && c.p.y < 13.4), W = 1.06, F = 8, p = [], col = []; let s = 0, ant = null; const c = new T.Color();
+  const C = [...DE_LA_PLAZA(), ...camino.filter((c) => c.p.z > 29.4 && c.p.y < 13.4)], W = 1.06, F = 8, p = [], col = []; let s = 0, ant = null; const c = new T.Color();
   const tinta = (u, v) => { const a = Math.abs(u), k = ((v % 5.2) + 5.2) % 5.2, d = Math.abs(k - 2.6), o = Math.floor(v / 5.2) % 2; if (a > 0.8) return Math.floor(v / 0.65) % 2 ? '#f3c63a' : '#c2314a'; if (a > 0.66) return '#fbf4e2'; const r = a * 2.1 + d * 0.72; return r < 0.42 ? '#ffd23f' : r < 0.95 ? (o ? '#d8413a' : '#e76aa8') : r < 1.3 ? '#fbf4e2' : r < 1.75 ? (o ? '#3f7fd0' : '#7d4fb0') : d > 2.2 ? '#fbf4e2' : '#2f9a5a'; };
   const L = []; for (const q of C) { if (ant) s += q.p.distanceTo(ant); ant = q.p; L.push([q, s]); }
   const en = (i, t, u) => { const [a, sa] = L[i], [b, sb] = L[i + 1], X = (k) => mezcla(a.p[k], b.p[k], t) + mezcla(a.w[k], b.w[k], t) * u * W; return [X('x'), mezcla(a.p.y + a.k * u * W, b.p.y + b.k * u * W, t) + 0.3, X('z'), mezcla(sa, sb, t)]; };
@@ -161,7 +163,7 @@ const ARMA = {
   },
   // La fiesta de una meta: paños naranja, gallardetes en cada torre y luces de oro. Los libros abren la ronda.
   meta(m, lu, extra, { de }) {
-    const P = ['#f2862a', '#ffd873']; if (!de) { let k = 0; for (const [a, b] of colgaderos()) { const en = cuerda(m, a, b, 0.42), n = Math.max(3, Math.round(Math.hypot(a[0] - b[0], a[2] - b[2]) / 1)); for (let i = 0; i < n; i++) { const [x, y, z] = en((i + 0.5) / n); lu.push([x, y - 0.12, z, 0.15, k++ % 3 ? '#ffcf6a' : '#ff8f3a', 6.5]); } } delCamino(m, (a, b) => { const en = cuerda(m, a, b, 0.45); for (let i = 0; i < 7; i++) { const [x, y, z] = en((i + 0.5) / 7); lu.push([x, y - 0.12, z, 0.17, k++ % 3 ? '#ffcf6a' : '#ff8f3a', 6]); } }); }
+    const P = ['#fff1d6', '#e8b64a']; if (!de) { let k = 0; for (const [a, b] of colgaderos()) { const en = cuerda(m, a, b, 0.42), n = Math.max(3, Math.round(Math.hypot(a[0] - b[0], a[2] - b[2]) / 1)); for (let i = 0; i < n; i++) { const [x, y, z] = en((i + 0.5) / n); lu.push([x, y - 0.12, z, 0.15, k++ % 3 ? '#ffcf6a' : '#ff8f3a', 6.5]); } } delCamino(m, (a, b) => { const en = cuerda(m, a, b, 0.45); for (let i = 0; i < 7; i++) { const [x, y, z] = en((i + 0.5) / 7); lu.push([x, y - 0.12, z, 0.17, k++ % 3 ? '#ffcf6a' : '#ff8f3a', 6]); } }); }
     sitiosDePano(!de).forEach((q) => pano(m, q, TELAS.meta[0])); ANCLAS.puntas.forEach(([x, y, z]) => gallardete(m, x, y, z, P, 4.2));
     ARCOS().forEach((q) => arcada(m, q, '#ffd873', 0.7, (x, y, z, j) => { m.pon(new T.IcosahedronGeometry(0.34, 0), j % 2 ? '#f2862a' : '#fff3dc', { x, y, z }); }));
   },

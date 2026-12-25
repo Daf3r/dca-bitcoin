@@ -647,17 +647,24 @@ Se quedan como están las piscuchas, la piñata, el pastel, los juguetes, el por
 - Las telas se mecen hacia afuera del muro, nunca hacia adentro, cada seis segundos.
 - Ningún paño naranja junto a una bandera de campamento, ni un paño debajo de una cifra: la de la segunda puerta cae sobre el tambor, y ahí se quitó uno.
 - La estrella, más baja que la bandera.
-- Los copos de diciembre (`detalles.js: copos`) caen a la altura de la bandera de hoy; en el reino quedan como puntitos alrededor de ella. En el PR 2 conviene bajarlos o quitarlos.
+- Los copos de diciembre (`detalles.js: copos`) no caen en el reino: a esa distancia eran puntitos junto a la bandera. La nieve del suelo y el muñeco siguen.
+
+### Corregido el 25 de diciembre (tarde)
+1. **El árbol de Navidad se ve entero.** Lo tapaba el árbol redondo de la plaza (`vegetacion.js: FLOR`); en el valle de hoy pasa igual. En el reino ese árbol está al otro lado de la curva, en `ARBOL_EN`, y con él los pericos (`rutas.js: ALMENDRO`). Donde estaba no crece nada (`ocupado`): sin eso nacían pinitos delante del de Navidad.
+2. **La alfombra es una sola**, de la que se hace en la plaza a la puerta grande (`DE_LA_PLAZA`).
+3. **Menos agua cuando llueve.** Por el risco baja un solo hilo, y los chorros de las gárgolas son la mitad de anchos. La de la casa amarilla y la del arco tienen cabeza de oso de piedra, y debajo una pila donde salpica.
+4. **En la meta, los farolitos suben por la izquierda**, sobre el lago, y se apagan antes de llegar a la altura de la tarjeta del saldo. No pasan por ninguna bandera (cambio en `guiones.js`).
+5. **Los gallardetes de la meta, en crema y oro.**
 
 ### Lo que pesa en Nochebuena
 Con las mismas tomas, el valle de hoy y el reino. El tope es 320 llamadas.
 
 | | Hoy | Reino | Triángulos, hoy → reino (miles) |
 |---|---|---|---|
-| Cena, a 1920 | 261 | **257** | 3876 → 3961 (+2 %) |
-| Las doce, con cohetes, a 1920 | 258 | **254** | 3832 → 3962 (+3 %) |
-| Cena, en el teléfono | 240 | **234** | 3583 → 3699 (+3 %) |
-| Cena, teléfono acostado | 267 | **261** | 3991 → 4088 (+2 %) |
+| Cena, a 1920 | 261 | **257** | 3876 → 3992 (+3 %) |
+| Las doce, con cohetes, a 1920 | 258 | **254** | 3832 → 4018 (+5 %) |
+| Cena, en el teléfono | 240 | **234** | 3583 → 3706 (+3 %) |
+| Cena, teléfono acostado | 267 | **261** | 3991 → 4051 (+2 %) |
 
 Las otras cinco fiestas, a 1920: de 215 a 239 llamadas. La tarde de lluvia, 236. Lo que se baja crece 7.6 KB, de 194.4 a 202.0 KB más que hoy.
 

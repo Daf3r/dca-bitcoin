@@ -336,13 +336,19 @@ function agüita(G, m) {
         outgoingLight += (diffuseColor.rgb*vec3(.22,.31,.56)*(.35 + .65*max(dot(fn, normalize(vec3(.8,.5,.3))), 0.)) + te*vec3(.10,.15,.30)*pow(1. - abs(dot(fn, normalize(cameraPosition - P))), 2.))*uNoche*alto*(1. - onM); } }`,
   }), echa));
   G.add(new T.Mesh(juntas([cortina([42.2, 32.4, -4], [42.6, 18.8, 2.4], 1.5, 1.9, 0.6, { hebras: false }), cortina([30.7, 14.4, 28.2], [30.4, 11.9, 32], 1, 1.25, 0.4, { hebras: false })]), m), vecinos());
-  ANCLAS.chorros = new T.Mesh(juntas(GARGOLAS.map(([a, b]) => cortina(a, b, 0.42, 0.85, 0.5, { hebras: false })).concat(cortina([42.2, 32.6, -3.8], [42.6, 18.9, 2.9], 2.3, 3.2, 0.9), RISCOS_DE_LLUVIA.map(([a, b, w]) => cortina(a, b, w, w * 1.9, 0.3, { hebras: false })))), Object.assign(m.clone(), { uniforms: m.uniforms })); ANCLAS.chorros.visible = false; ANCLAS.chorros.layers.set(1); G.add(ANCLAS.chorros);
+  ANCLAS.chorros = new T.Mesh(juntas(GARGOLAS.map(([a, b]) => cortina(a, b, 0.24, 0.46, 0.5, { hebras: false })).concat(cortina([42.2, 32.6, -3.8], [42.6, 18.9, 2.9], 2.3, 3.2, 0.9), RISCOS_DE_LLUVIA.map(([a, b, w]) => cortina(a, b, w, w * 1.9, 0.3, { hebras: false })))), Object.assign(m.clone(), { uniforms: m.uniforms })); ANCLAS.chorros.visible = false; ANCLAS.chorros.layers.set(1); G.add(ANCLAS.chorros);
 }
-/** Las gárgolas: un caño de piedra en cada contrafuerte de abajo, uno grande en el tambor de la puerta y otro en el muro de la atalaya. Cuando llueve fuerte, por ahí escupe la muralla; y por el risco de los tres bajan hilos de agua. Ninguno cae en el camino ni en una puerta. */
-const GARGOLAS = [], RISCOS_DE_LLUVIA = [[[51.6, 31.4, 1.8], [51.9, 19, 2.4], 0.5], [[56.4, 30.6, 2.2], [56.1, 19.4, 2], 0.42], [[60.6, 31.6, 3], [60.9, 17.6, 5], 0.6]];
+/** Las gárgolas: un caño de piedra en cada contrafuerte de abajo, uno grande en el tambor de la puerta y otro en el muro de la atalaya. Cuando llueve fuerte, por ahí escupe la muralla; y por el risco de los tres baja un hilo de agua, uno solo, que la cascada es otra. Ninguno cae en el camino ni en una puerta. */
+const GARGOLAS = [], RISCOS_DE_LLUVIA = [[[60.6, 31.6, 3], [60.9, 17.6, 5], 0.13]];
 function gargolas() {
   GARGOLAS.length = 0; for (const g of [156, 141, 104, 98, 67.5, 41, 33]) { const [x, z] = en(0, g, 0.5), [a, b] = en(0, g, -0.5), L = Math.hypot(a - x, b - z), u = (a - x) / L, w = (b - z) / L, y = PENAS[0].piso(x) - 0.55, X = x + u * 3.2, Z = z + w * 3.2;
     todos({ x, y, z, ry: Math.atan2(u, w) }, () => S.bloque(0.62, 0.5, 2, '#f6edd8', { z: 1.2, r: 0.08 }).bloque(0.8, 0.7, 0.5, PIEDRAS[1], { y: 0.02, z: 2.1, r: 0.1 })); GARGOLAS.push([[x + u * 2.3, y + 0.1, z + w * 2.3], [X, altura(X, Z) + 0.1, Z]]); }
-  for (const [x, y, z, u, w, abajo] of [[-7.05, 25.9, 21.6, 0.06, 1, 13.1], [5.2, 43.3, -2.3, -0.67, 0.74, 28.1]]) { todos({ x, y, z, ry: Math.atan2(u, w) }, () => S.bloque(0.9, 0.7, 2.6, '#f6edd8', { z: 1, r: 0.12 }).bloque(1.15, 1, 0.8, PIEDRAS[1], { y: 0.06, z: 2.2, r: 0.16 })); GARGOLAS.push([[x + u * 2.6, y + 0.1, z + w * 2.6], [x + u * 3.6, abajo, z + w * 3.6]]); }
+  for (const [x, y, z, u, w, abajo] of [[-6.5, 25.7, 21.6, 0.06, 1, 13.1], [5.2, 43.3, -2.3, -0.67, 0.74, 28.1]]) {
+    // Una cabeza de oso de piedra oscura, con sus orejas y la boca abierta: que se vea de dónde sale el agua.
+    todos({ x, y, z, ry: Math.atan2(u, w) }, () => { S.bloque(0.95, 0.85, 2.7, '#a39c8c', { z: 1, r: 0.12 }).esfera(0.98, '#7f8088', { y: 0.36, z: 2.2, sy: 0.92, n: 12 }).bloque(0.86, 0.36, 0.85, '#8f9098', { y: 0.36, z: 3.05, r: 0.14 }).bloque(0.74, 0.22, 0.7, '#6d6e77', { y: -0.26, z: 2.95, r: 0.09 }); for (const l of [-1, 1]) S.esfera(0.36, '#6d6e77', { x: l * 0.72, y: 1.12, z: 2.05, sz: 0.6, n: 9 }).esfera(0.12, '#2a2b33', { x: l * 0.36, y: 0.66, z: 3.02, n: 7 }); });
+    // Y abajo, una pila redonda donde cae.
+    const X = x + u * 4, Z = z + w * 4; todos({ x: X, y: abajo - 0.1, z: Z }, () => S.pon(new T.TorusGeometry(1.35, 0.34, 7, 18), ['#c9bfa6', '#efe5cb'], { y: 0.36, rx: Math.PI / 2 }).cil(1.4, 1.3, 0.5, '#b9b09a', { y: 0.1, n: 18 }).cil(1.18, 1.18, 0.08, '#5fb3d6', { y: 0.42, n: 18 }));
+    GARGOLAS.push([[x + u * 3.2, y, z + w * 3.2], [X, abajo + 0.36, Z]]);
+  }
 }
 const nubesPropias = () => new T.Group();
