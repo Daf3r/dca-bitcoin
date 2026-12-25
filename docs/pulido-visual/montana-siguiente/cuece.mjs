@@ -10,14 +10,14 @@ import { gzipSync } from 'node:zlib';
 process.env.CRUDO = '1';
 const [n, aparta = '0.16', gente = '1.7'] = process.argv.slice(2), raiz = fileURLToPath(new URL('../../../', import.meta.url)), { build } = createRequire(join(raiz, 'valle3d/package.json'))('esbuild');
 const { VESTIDOS } = await import('./vestidos.mjs'), { huellaDe } = await import('./montanas.mjs'), { simplifica } = await import(pathToFileURL(join(raiz, 'app/static/detalle-3d.js')));
-const cambios = VESTIDOS[`m-${n}`], sale = join(tmpdir(), `cuece-${process.pid}.mjs`);
+const cambios = VESTIDOS[`m-${n}-b`] ?? VESTIDOS[`m-${n}`], sale = join(tmpdir(), `cuece-${process.pid}.mjs`);
 await build({ stdin: { contents: "export { refugios, rio } from './camino.js';", resolveDir: join(raiz, 'valle3d/fuente') }, bundle: true, format: 'esm', platform: 'node', outfile: sale, logLevel: 'error', plugins: [{ name: 'v', setup(b) { b.onLoad({ filter: /valle3d\/fuente\/[^/]+\.js$/ }, async ({ path }) => {
   const l = cambios[path.split('/').at(-1)]; if (!l) return; let t = await readFile(path, 'utf8');
   for (const c of l) { if (typeof c === 'function') { t = c(t); continue; } const [de, a, todos] = c; t = todos ? t.replaceAll(de, a) : t.replace(de, typeof a === 'string' && typeof de === 'string' ? () => a : a); }
   return { contents: t, loader: 'js' };
 }); } }] });
 let q = null, vecinos = []; globalThis.CUAJADO = ({ P, N, I }) => { q ??= { P: [...P], N: [...N], I: [...I] }; };
-globalThis.VECINDAD = (l) => { vecinos = l.slice(0, 1).map((g) => ({ P: g.attributes.position.array, N: g.attributes.normal.array, C: g.attributes.color?.array, I: g.index?.array ?? Uint32Array.from({ length: g.attributes.position.count }, (_, i) => i) })); };
+globalThis.VECINDAD = (l) => { vecinos = l.map((g) => ({ P: g.attributes.position.array, N: g.attributes.normal.array, C: g.attributes.color?.array, I: g.index?.array ?? Uint32Array.from({ length: g.attributes.position.count }, (_, i) => i) })); };
 const v = await import(pathToFileURL(sale)); v.refugios(); v.rio(); await rm(sale);
 /** Se simplifica por la forma y el color, sin mirar normales: la luz de la peña la da la cara, y a un vecino de cuarenta puntos de alto no se le nota. */
 function guarda({ P, N, C, I: ix }, eps, fino) {

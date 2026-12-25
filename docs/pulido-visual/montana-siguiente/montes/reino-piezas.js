@@ -1,5 +1,7 @@
 // Las piezas del reino (borrador): las murallas que nacen de la peña, las tres puertas, las casas, la capital, la torre de los libros y quienes viven ahí.
 const { cuerpo, obra, monte, cerro, PENAS, en, PUERTAS } = SUYO, PIEDRAS = ['#efe2c6', '#e6d6b4', '#f4ead3'], ANIL = [['#22356f', '#4d6bb8'], ['#2b3f88', '#6081cc'], ['#1d3a6a', '#43699f']], CREMAS = ['#fbf1dc', '#f6e6c6', '#fff7e8', '#f3dcc0'], PORTON = ['#2f8a7c', '#b9482f', '#d08a2c', '#7a4526', '#8a3c62'];
+/** La versión ligera, la del teléfono y la de la calidad automática: está todo, con menos vecinos, pinos y libros, y losas más largas. */
+const LIGERA = () => new Modelo().detalle < 1;
 /** Lo que se va juntando: `s`, de sillares; `p`, pintado; `t`, los techos. Las ventanas, las lámparas y los libros llevan lo suyo. */
 const REJA = new Modelo(), FLOR = new Modelo(), FUEGOS = [];
 const S = new Modelo(), MUROS = [0, 1, 2].map(() => new Modelo()), P = new Modelo(), TE = new Modelo(), VENTANAS = [], LAMPARAS = [], LIBROS = [];
@@ -24,7 +26,7 @@ function torre(x, z, y0, y1, r, { techo = 0, n = 10, almenas = !techo, luces = 3
 /** La muralla del anillo `k`, de `g0` a `g1` grados: talud de piedra que sale de la peña, cordón, antepecho y almenas. */
 function muralla(k, g0, g1, { baja = 3.6, sube = 1.25, entra = 0.5 } = {}) {
   const l = []; let ant = null; for (let g = g0; g >= g1; g -= 0.5) { const [x, z] = en(k, g, entra); if (ant && Math.hypot(x - ant[0], z - ant[1]) < 1.7 && g > g1) continue; ant = [x, z]; const [u, w] = en(k, g, entra - 1), L = Math.hypot(u - x, w - z); l.push([x, PENAS[k].piso(x), z, (u - x) / L, (w - z) / L]); }
-  const PER = [[0.9, -baja], [0.1, -0.25], [0.34, -0.12], [0.34, 0.2], [0.1, 0.32], [0.1, sube], [-0.8, sube], [-0.8, -0.6]], p = [], az = semilla(k * 7 + g0);
+  const PER = [[-2, -baja], [0.5, -baja * 0.6], [0.1, -0.25], [0.34, -0.12], [0.34, 0.2], [0.1, 0.32], [0.1, sube], [-0.8, sube], [-0.8, -0.6]], p = [], az = semilla(k * 7 + g0);
   const v = (i, j) => { const [x, y, z, a, b] = l[i], [o, h] = PER[j]; return [x + a * o, y + h, z + b * o]; };
   for (let i = 0; i + 1 < l.length; i++) for (let j = 0; j + 1 < PER.length; j++) { const a = v(i, j), b = v(i + 1, j), c = v(i + 1, j + 1), d = v(i, j + 1); p.push(...a, ...b, ...c, ...a, ...c, ...d); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); MUROS[k].pon(g, PIEDRAS[0]);
@@ -88,7 +90,7 @@ const lejosDe = (x, y, z, r, alto = 5) => !camino.some((c) => Math.hypot(c.p.x -
 function caserio() {
   const az = semilla(23), l = [];
   // [anillo, grados, cuánto adentro, ancho, pisos]: en grupos, con su hueco de roca entre uno y otro.
-  for (const q of [[0, 99, 9.2, 5.4, 1], [0, 89.5, 9.3, 6, 1], [0, 153, 6.6, 5.4, 2], [0, 143, 6.8, 5.6, 1], [0, 21, 8, 5.8, 2], [0, 9, 7.4, 5.4, 1], [0, -3, 7, 5.2, 1], [1, 77, 8.8, 6.2, 2], [1, 64.5, 8.4, 5.4, 1], [2, 158, 5, 5, 1]]) { const [k, g, e, w, n] = q, [x, z] = en(k, g, e), [xa, za] = en(k, g + 3, e), [xb, zb] = en(k, g - 3, e); l.push([x, PENAS[k].piso(x) + 0.05, z, Math.atan2(-(zb - za), xb - xa), w, n]); }
+  for (const q of [[0, 99, 8.4, 5, 1], [0, 90, 8.2, 5, 1], [0, 153, 6.6, 5.4, 2], [0, 143, 6.8, 5.6, 1], [0, 21, 8, 5.8, 2], [0, 9, 7.4, 5.4, 1], [0, -3, 7, 5.2, 1], [1, 77, 8.8, 6.2, 2], [1, 64.5, 8.4, 5.4, 1], [2, 158, 5, 5, 1]]) { const [k, g, e, w, n] = q, [x, z] = en(k, g, e), [xa, za] = en(k, g + 3, e), [xb, zb] = en(k, g - 3, e); l.push([x, PENAS[k].piso(x) + 0.05, z, Math.atan2(-(zb - za), xb - xa), w, n]); }
   for (const q of l) casa(...q, az); return l;
 }
 /** La capital: la nave grande con su techo, las torres de atrás y la terraza de la bandera. */
@@ -108,8 +110,8 @@ function libreria() {
     P.bloque(2, 3.2, 0.3, '#fff7e8', { y: 1.6, z: 3.2, r: 0.05 }).bloque(1.5, 2.9, 0.4, '#7a4526', { y: 1.45, z: 3.24, r: 0.04 });
   });
   const TAPAS = ['#b9482f', '#2f8a7c', '#d08a2c', '#8a3c62', '#2c4796', '#4f7a3a'], az = semilla(61);
-  for (let i = 0; i < 14; i++) { const t = i / 14, a = i * 2.4, r = mezcla(7.4, 5.2, t) + (az() - 0.5) * 0.8, h = mezcla(9.6, 19.4, t), k = mezcla(1.75, 1.2, az());
-    LIBROS.push([new T.Matrix4().compose(new T.Vector3(x + Math.sin(a) * r, y + h, z + Math.cos(a) * r), new T.Quaternion().setFromEuler(new T.Euler(1 + (az() - 0.5) * 0.5, a + (az() - 0.5) * 0.7, (az() - 0.5) * 0.5, 'YXZ')), new T.Vector3(k, k, k)), TAPAS[i % 6], i / 14]); }
+  const NL = LIGERA() ? 9 : 14; for (let i = 0; i < NL; i++) { const t = i / NL, a = i * 2.4, r = mezcla(7.4, 5.2, t) + (az() - 0.5) * 0.8, h = mezcla(9.6, 19.4, t), k = mezcla(1.75, 1.2, az());
+    LIBROS.push([new T.Matrix4().compose(new T.Vector3(x + Math.sin(a) * r, y + h, z + Math.cos(a) * r), new T.Quaternion().setFromEuler(new T.Euler(1 + (az() - 0.5) * 0.5, a + (az() - 0.5) * 0.7, (az() - 0.5) * 0.5, 'YXZ')), new T.Vector3(k, k, k)), TAPAS[i % 6], i / NL]); }
 }
 /** El patio del segundo anillo: el pozo con su cubo y su puesto. */
 function patio() {
@@ -131,13 +133,16 @@ function puesto(x, y, z, ry, c, d) {
 function mercado() { for (const [g, c, d] of [[44, '#d9382f', 0], [38, '#f0a216', 1], [32, '#2f8a7c', 2]]) { const [x, z] = en(0, g, 7.4); puesto(x, PENAS[0].piso(x) + 0.05, z, Math.atan2(PENAS[0].cx - x, PENAS[0].cz - z) + Math.PI, c, d); } }
 /** Quienes viven aquí, quietos por ahora: [quién, anillo o sitio, grados, adentro, hacia dónde mira, alto]. */
 const VECINOS = () => { const a = (k, g, e, r) => { const [x, z] = en(k, g, e); return [x, PENAS[k].piso(x) + 0.05, z, r]; }; return [['forastera', 9.4, null, 33.6, -0.5], ['guarda', ...a(0, 108.5, 6.4, 0.2)], ['sombrerero', ...a(0, 47.5, 8.6, 0.5)], ['herrera', ...a(0, 69, 7.4, 0.3)], ['dama', ...a(1, 74, 5.8, 0.3)], ['galan', ...a(1, 70.5, 5.8, -0.15)], ['bibliotecaria', 27, 50.45, -8.7, -0.25], ['osezna', ...a(0, 72.4, 6.6, 0.9)]]; };
+/** Quienes viven solo aquí; van también en la versión ligera. */
+const PROPIOS = ['guarda', 'herrera', 'bibliotecaria', 'dama', 'galan'];
 function vecinos() {
-  const materiales = pielYLinea(), K = 0.034, G = new T.Group(), cocidos = cocidoDe(1);
-  const geos = cocidos ? [cocidos].map(({ P, N, C, I }) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); if (C.length) g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); return g; }) : (() => {
-    const A = [], B = []; for (const [q, x, y, z, ry] of VECINOS()) { const [p, c] = estatuaLigera(q), k = q === 'osezna' ? 0.72 : 1, M = new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(k, k, k)).setPosition(x / K, (y ?? altura(x, z)) / K, z / K); A.push(p.applyMatrix4(M)); B.push(c.applyMatrix4(M)); }
-    const l = [mergeGeometries(A), mergeGeometries(B)]; globalThis.VECINDAD?.(l); return l; })();
+  const materiales = pielYLinea(), K = 0.034, G = new T.Group(), cocidos = cocidoDe(1) && (LIGERA() ? [cocidoDe(1)] : [cocidoDe(1), cocidoDe(2)]);
+  const geos = cocidos ? cocidos.map(({ P, N, C, I }) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); if (C.length) g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); return g; }) : (() => {
+    const A = [], B = []; for (const [q, x, y, z, ry] of VECINOS().sort((a, b) => PROPIOS.includes(b[0]) - PROPIOS.includes(a[0]))) { const [p, c] = estatuaLigera(q), k = q === 'osezna' ? 0.72 : 1, M = new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(k, k, k)).setPosition(x / K, (y ?? altura(x, z)) / K, z / K); A.push(p.applyMatrix4(M)); B.push(c.applyMatrix4(M)); }
+    globalThis.VECINDAD?.([mergeGeometries(A.slice(0, PROPIOS.length)), mergeGeometries(A.slice(PROPIOS.length))]); return [mergeGeometries(A), mergeGeometries(B)]; })();
   // Cocidos, el contorno sale de la misma piel: se baja una sola malla.
-  materiales.forEach((m, i) => { const o = new T.Mesh(geos[i] ?? geos[0], m); o.scale.setScalar(K); o.layers.set(1); G.add(o); });
+  const pieles = cocidos ? [cocidos.length > 1 ? mergeGeometries(geos) : geos[0]] : geos;
+  materiales.forEach((m, i) => { const o = new T.Mesh(pieles[i] ?? pieles[0], m); o.scale.setScalar(K); o.layers.set(1); G.add(o); });
   return G;
 }
 /** La casa de la guardia, en vez de la cabaña de troncos, y su banca. */
@@ -155,7 +160,7 @@ function llegada(m, v, ha, b, o) {
   b.push([o.x - 2.9, o.y, o.z + 1.1, 7.4, 1.35, '#ffb43c']); ha.push([o.x, o.y + 1.6, o.z + 1, 4]);
 }
 function propio(m, v, ha) {
-  const az = semilla(17); for (const t of tramosDe('rama')) andador(m, t, { losa: ['#d8cbb0', '#c7b897', '#e7dcc4'], borde: ['#f6edd8', '#e2d3b2', '#fbf4e4'], poste: null });
+  const az = semilla(17); for (const t of tramosDe('rama')) andador(m, t, { losa: ['#d8cbb0', '#c7b897', '#e7dcc4'], borde: ['#f6edd8', '#e2d3b2', '#fbf4e4'], poste: null, medio: 1.78, canto: 0.12, alza: 0.24 });
   asiento(m, rellanos.osos, { arriba: '#efe2c6', tapa: ['#f6edd8', '#e2d3b2'], canto: ['#7e8590', '#9aa0a8', '#6a717d'], pie: ['#666d79', '#7d848f', '#565d69'], ancho: [5.1, 4.7] });
   guardia(rellanos.cabana); puertaUno(PUERTAS[0]); puertaDos(PUERTAS[1]); puertaTres(PUERTAS[2]);
   muralla(0, 163, 131, { baja: 4.4 }); muralla(0, 112, 81, { baja: 4.4 }); muralla(0, 74, 60, { baja: 4.4 }); muralla(0, 60, 47, { baja: 0.4 }); muralla(0, 47, 22, { baja: 4.8 }); muralla(0, 22, -8, { baja: 0.4 }); muralla(1, 166, 129); muralla(1, 108, 68); muralla(1, 68, 44, { baja: 0.4 }); muralla(1, 44, 20);
@@ -164,10 +169,10 @@ function propio(m, v, ha) {
   for (const [k, g, h, r] of [[0, 148, 5.4, 2], [0, 92, 1.7, 2.3], [0, 50, 1.7, 2.4], [0, 14, 5.4, 2.1], [1, 145, 5, 1.8], [1, 58, 1.6, 2.1]]) { const [x, z] = en(k, g, -0.5), y = PENAS[k].piso(x); torre(x, z, y - 5.4, y + h, r, { luces: h > 3 ? 1 : 0, tono: k + g, techo: g === 148 || g === 14 || g === 145 ? 3.8 : 0, mira: Math.atan2(x - PENAS[k].cx, z - PENAS[k].cz) }); }
   for (const [k, g, b] of [[0, 104, 4.6], [0, 98, 4.6], [0, 67.5, 4.6], [0, 41, 5], [0, 33, 5], [1, 100, 4.4], [1, 88, 5], [1, 76, 4.6], [1, 34, 4.4], [2, 128, 5], [2, 114, 5]]) contrafuerte(k, g, b);
   caserio(); capital(); libreria(); patio(); mercado();
-  arbol(-8.8, 27.3, 3.4, 1.3, ['#2f6f3a', '#7dbb55'], az); { const [x, z] = en(0, 28, 7); arbol(x, PENAS[0].piso(x), z, 1.1, ['#c4472f', '#ff9a5c'], az); } { const [x, z] = en(0, 115.5, 8); arbol(x, PENAS[0].piso(x), z, 1, ['#2f6f3a', '#7dbb55'], az); } { const [x, z] = en(1, 48, 7); arbol(x, PENAS[1].piso(x), z, 0.9, ['#2f6f3a', '#8cc45c'], az); }
+  arbol(-8.8, 27.3, 3.4, 1.3, ['#2f6f3a', '#7dbb55'], az); { const [x, z] = en(0, 28, 7); arbol(x, PENAS[0].piso(x), z, 1.1, ['#c9558c', '#ffb0d2'], az); } { const [x, z] = en(0, 115.5, 8); arbol(x, PENAS[0].piso(x), z, 1, ['#2f6f3a', '#7dbb55'], az); } { const [x, z] = en(1, 48, 7); arbol(x, PENAS[1].piso(x), z, 0.9, ['#2f6f3a', '#8cc45c'], az); }
   for (const [k, g, e, s] of [[0, 70, 8, 1.35], [0, 66, 9.4, 1.1], [0, 74, 9.8, 1.2], [0, 48, 9.6, 1.2], [1, 52, 7.4, 1.2], [1, 47.5, 8.6, 1.4], [1, 108, 7.6, 1.2], [1, 26, 7.4, 1], [2, 150, 2.6, 1]]) { const [x, z] = en(k, g, e); if (lejosDe(x, PENAS[k].piso(x), z, 2.6)) pinito(m, x, PENAS[k].piso(x) - 0.2, z, s, az, k === 2); }
   // El bosque de los riscos: ralo, y donde no estorba.
-  for (let i = 0; i < 1500; i++) { const x = mezcla(-30, 82, az()), z = mezcla(-46, 26, az()), y = cerro(x, z); if (y < 12.4 || az() < (y - 18) / 24 || obra(x, y, z) < 1.5 || !lejosDe(x, y, z, 3.2, 8) || PENAS.some((t) => { const p = t.piso(x); return Math.hypot((x - t.cx) / t.rx, (z - t.cz) / t.rz) < 1.02 && y < p + 2; }) || Object.values(rellanos).some((c) => Math.hypot(c.x - x, c.z - z) < 7 && Math.abs(c.y - y) < 9)) continue; const h = altoDe(x, z, y); if (h != null) pinito(m, x, h - 0.2, z, mezcla(1.25, 0.8, tope((h - 12) / 24)) * mezcla(0.8, 1.2, az()), az, h > 32); }
+  for (let i = 0, N = LIGERA() ? 1000 : 1500; i < N; i++) { const x = mezcla(-30, 82, az()), z = mezcla(-46, 26, az()), y = cerro(x, z); if (y < 12.4 || az() < (y - 18) / 24 || obra(x, y, z) < 1.5 || !lejosDe(x, y, z, 3.2, 8) || PENAS.some((t) => { const p = t.piso(x); return Math.hypot((x - t.cx) / t.rx, (z - t.cz) / t.rz) < 1.02 && y < p + 2; }) || Object.values(rellanos).some((c) => Math.hypot(c.x - x, c.z - z) < 7 && Math.abs(c.y - y) < 9)) continue; const h = altoDe(x, z, y); if (h != null) pinito(m, x, h - 0.2, z, mezcla(1.25, 0.8, tope((h - 12) / 24)) * mezcla(0.8, 1.2, az()), az, h > 32); }
   void v; void ha;
 }
 /** La altura de la roca en (x, z), buscándola desde un poco más arriba de `y`. */
@@ -175,7 +180,7 @@ function altoDe(x, z, y) { for (let q = y + 5; q > y - 7; q -= 0.14) if (monte(x
 /** Un libro abierto: dos tapas y sus hojas, que se levantan hacia el lomo. */
 function libro(m, hojas, c) { for (const l of [-1, 1]) { if (hojas) for (let i = 0; i < 3; i++) m.caja(0.94 - i * 0.05, 0.09, 1.3, '#fff8e6', { x: l * 0.5, y: 0.1 + i * 0.075, rz: l * (0.2 + i * 0.05) }); else m.caja(1.06, 0.09, 1.5, c, { x: l * 0.53, y: 0.02, rz: l * 0.2 }); } if (!hojas) m.caja(0.22, 0.1, 1.5, c, { y: -0.08 }); }
 function agüita(G, m) {
-  const quieta = [[rellanos.torre, 3.4, 9], [rellanos.cumbre, 4, 9], [rellanos.osos, 4.8, 9]], q = cuaja(conRepisa(cuerpo, { medio: 1.7, alto: 9, grueso: 1.6, quieta }), [-40, 8, -52, 88, 57, 34], 0.8), echa = [];
+  const quieta = [[rellanos.torre, 3.4, 9], [rellanos.cumbre, 4, 9], [rellanos.osos, 4.8, 9]], q = cuaja(conRepisa(cuerpo, { medio: 2.5, alto: 9, grueso: 1.6, quieta }), [-40, 8, -52, 88, 57, 34], 0.8), echa = [];
   const deY = (x, y) => alturasDe(y);
   MUROS.forEach((w, k) => echa.push([w.geometria(), (x, y) => [0, deY(x, y), y - PENAS[k].piso(x) + 2.7, 1]]));
   echa.push([S.geometria(), (x, y, z) => [0, deY(x, y), monte(x, y, z), 1]], [P.geometria(), (x, y) => [3, deY(x, y), 0, 0]], [TE.geometria(), (x, y) => [3, deY(x, y), 0, 1]], [REJA.geometria(), [7, PARADAS[1], 0, 0]], [FLOR.geometria(), [9, PARADAS[2], 0, 0]]);
@@ -205,7 +210,7 @@ function agüita(G, m) {
     } else if (vDato.x > 8.5) { // El árbol: en hoja; cuando «Tú» llega, florece.
       diffuseColor.rgb = mix(mix(vec3(.07,.20,.08), vec3(.26,.44,.14), clamp(dot(diffuseColor.rgb, vec3(.6)), 0., 1.)), diffuseColor.rgb, smoothstep(vDato.y - 6., vDato.y, uTu))*(.90 + .18*hf);
     } else if (vDato.x > 2.5 && vDato.x < 3.5) {
-      if (vDato.w > .5) { vec2 tg = normalize(vec2(-fn.z, fn.x) + 1e-4); float fi = floor(P.y/.42), u = dot(P.xz, tg)/.5 + .5*mod(fi, 2.); diffuseColor.rgb *= mix(.80, 1.14, azar1(vec2(floor(u), fi)))*mix(.78, 1., smoothstep(.0, .22, fract(P.y/.42))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.88,.93,.99), smoothstep(.50, .56, ruido(vec2(dot(P.xz, tg)*.55, P.y*.34) + 7.) + (azar1(vec2(floor(u) + 3., fi)) - .5)*.10 + .30*smoothstep(.0, .22, fract(P.y/.42)) - .24)*smoothstep(38., 46., P.y)*step(.1, fn.y)); }
+      if (vDato.w > .5) { vec2 tg = normalize(vec2(-fn.z, fn.x) + 1e-4); float fi = floor(P.y/.42), u = dot(P.xz, tg)/.5 + .5*mod(fi, 2.); diffuseColor.rgb *= mix(.80, 1.14, azar1(vec2(floor(u), fi)))*mix(.78, 1., smoothstep(.0, .22, fract(P.y/.42))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.88,.93,.99), smoothstep(.50, .56, ruido(vec2(dot(P.xz, tg)*.55, P.y*.34) + 7.) + (azar1(vec2(floor(u) + 3., fi)) - .5)*.10 + .09*smoothstep(.0, .3, fract(P.y/.42)) - .07)*smoothstep(38., 46., P.y)*step(.1, fn.y)); }
       diffuseColor.rgb *= .94 + .10*hf;
     }`,
     normal: 'if (vDato.x < 1.) nm = normalize(nm + bulto(vMundo, fn)*(ni > .5 ? .4 : .85)*(1. - mur)); else if (vDato.x > 4.5 && vDato.x < 5.5) nm = fn; else if (vDato.x > 6.5 && vDato.x < 8.5) nm = fn;',

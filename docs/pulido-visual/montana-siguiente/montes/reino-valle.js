@@ -28,7 +28,7 @@ export function mojon(m, v, hal, x, z, alto = 2.5) {
 /** Un faldón de pizarra: cada laja es una cara apenas levantada, con su canto. Ocho triángulos donde la teja lleva veinticuatro. */
 const PIZARRAS = [['#ffffff', 0], ['#c9d2e6', 0.35], ['#8fc0c9', 0.4], ['#d3b8e0', 0.3]].map(([c, k]) => [new T.Color(c), k]);
 function lajas(w, largo, alto, az, tono = 0) {
-  const cols = Math.round(w / 0.54), L = Math.hypot(largo, alto), filas = Math.max(3, Math.round(L / 0.6)), ny = largo / L, nz = alto / L, pos = [], col = [], c = new T.Color();
+  const cols = Math.round(w / (obra.detalle < 1 ? 0.8 : 0.54)), L = Math.hypot(largo, alto), filas = Math.max(3, Math.round(L / (obra.detalle < 1 ? 0.85 : 0.6))), ny = largo / L, nz = alto / L, pos = [], col = [], c = new T.Color();
   for (let f = 0; f < filas; f++) for (let k = -1; k < cols; k++) {
     c.set(ANILES[Math.floor(az() * 5)]).lerp(PIZARRAS[tono][0], PIZARRAS[tono][1]).multiplyScalar(0.86 + az() * 0.26);
     const u0 = f / filas, u1 = Math.min(1 + 0.05 / filas, (f + 1.06) / filas), d = f % 2 ? 0.5 : 0, x0 = Math.max(-w / 2, -w / 2 + ((k + d) * w) / cols + 0.012), x1 = Math.min(w / 2, -w / 2 + ((k + 1 + d) * w) / cols - 0.012); if (x1 - x0 < 0.03) continue;

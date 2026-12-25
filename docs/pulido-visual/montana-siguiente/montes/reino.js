@@ -42,7 +42,7 @@ const FORMA = (() => {
   const bajo = (l, y0, medio, ojos = null) => { const L = []; let s = 0; for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i], d = hypot(b[0] - a[0], b[1] - a[1]); L.push([a, b, s, d]); s += d; }
     return (x, y, z) => { let m = 99, yy = 0, u = 0; for (const [a, b, de, d] of L) { const ex = b[0] - a[0], ez = b[1] - a[1], t = tope(((x - a[0]) * ex + (z - a[1]) * ez) / (d * d)), h = hypot(x - a[0] - ex * t, z - a[1] - ez * t); if (h < m) { m = h; yy = mezcla(a[2], b[2], t); u = de + d * t; } }
       let q = max(m - medio, y - yy + 0.25, y0 - y); if (ojos) for (const [c, w, k] of ojos) q = max(q, w - hypot(u - c * s, max(0, y - (yy - k - w)))); return q; }; };
-  const PUENTES = [bajo([[36, -0.2, 31.3], [42, -0.4, 32.7], [47.6, -0.6, 34]], 19, 1.9, [[0.5, 3.4, 1.5]]), bajo([[48.6, -5, 36.3], [42, -5.2, 37.9], [36, -4, 39]], 22, 1.8, [[0.5, 3.6, 1.5]])];
+  const PUENTES = [bajo([[36, -0.2, 31.3], [42, -0.4, 32.7], [47.6, -0.6, 34]], 19, 2.6, [[0.5, 3.4, 1.5]]), bajo([[48.6, -5, 36.3], [42, -5.2, 37.9], [36, -4, 39]], 22, 2.55, [[0.5, 3.6, 1.5]])];
   const obra = (x, y, z) => { let d = 99; for (const f of PUENTES) d = min(d, f(x, y, z)); return d; };
   const cuerpo = (x, y, z) => min(obra(x, y, z), monte(x, y, z));
   void frenteDe; void pegados; void resta; void huevo; void hueso; void une;

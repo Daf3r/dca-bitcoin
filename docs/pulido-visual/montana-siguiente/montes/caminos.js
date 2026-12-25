@@ -31,7 +31,7 @@ function piedra(w, h, d, r, fondo = false, chata = false) {
  * nieve en las orillas), mata: [tonos] (hierba entre las piedras del borde), musgo: [tonos], tablas: [cada, largo] (tramos de tablones), arena: true }.
  */
 function empedrado(P, M) {
-  const m = new Modelo(), az = semilla(77);
+  const m = new Modelo(), az = semilla(77), ligera = m.detalle < 1;
   m.detalle = 0.5;
   /** El tono de una pieza: hacia arriba, cada vez más nevadas. */
   // Arriba la piedra sigue tibia, para que se lea sobre la nieve y la peña; solo una que otra losa queda nevada.
@@ -90,6 +90,7 @@ function empedrado(P, M) {
       }
     }
     m.hueso = 0;
+    if (ligera) continue; // en el teléfono, sin las piedras sueltas ni la hierba de la orilla: miden un punto
     // El canto: piedras de todos los tamaños, unas juntas y otras no, con tramos sin ninguna. Van apoyadas en el borde del muro.
     const K = { tonos: P.losa, cubre: 0.55, alto: 0.2, ...P.canto };
     for (const l of [-1, 1]) {
