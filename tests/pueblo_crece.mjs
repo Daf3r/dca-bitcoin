@@ -1,6 +1,6 @@
 // (631) El pueblo que crece: quién llega y cuándo, con libros de mentira. Solo cuentas; cómo se ve está en tests/el_pueblo_crece.mjs.
 import assert from 'node:assert/strict';
-import { cuentaDelPueblo, edad, llegadas, OBRAS, PASOS, puebloDelDia, SALIDA } from '../app/static/pueblo-crece.js';
+import { cuentaDelPueblo, edad, llegadas, OBRAS, PASOS, puebloDeHoy, puebloDelDia, SALIDA } from '../app/static/pueblo-crece.js';
 import { etapaSiguiente } from '../app/static/lib.js';
 
 const libro = (...l) => { let s = 0; return { items: l.map(([fecha, sats]) => { s += sats; return { fecha, satsAcum: s }; }) }; };
@@ -42,6 +42,13 @@ assert.equal(puebloDelDia(vende, '2027-05-01', op).parte, puebloDelDia(vende, '2
 // Una compra anulada no está entre los movimientos: es como si no hubiera pasado.
 assert.equal(puebloDelDia({ items: vende.items.slice(0, 0) }, '2027-05-01', op), undefined);
 assert.equal(puebloDelDia(libro(['2027-02-01', 6e5]), '2027-05-01', op).n, 0);
+
+// Durante su primera semana, quien llegó es «recién llegado»: baja a la plaza a presentarse. Y el día en que algo cambia va también el pueblo de ayer, para verlo pasar de uno a otro.
+assert.deepEqual([6, 7, 13, 14, 700].map((n) => puebloDelDia(cinco, dia(n), op).recien), ['calle', 'costura', 'costura', 'heladeria', '']);
+assert.equal(puebloDeHoy(cinco, dia(7), op).antes.n, 1);
+assert.equal(puebloDeHoy(cinco, dia(7), op).n, 2);
+assert.equal(puebloDeHoy(cinco, dia(700), op).antes, undefined, 'si nada cambió, no hay nada que ver subir');
+assert.equal(puebloDeHoy(cinco, dia(-1), op), undefined);
 
 // Un día viejo enseña el pueblo de ese día, se mire desde cuando se mire.
 for (const f of [dia(3), dia(20), dia(50)]) assert.deepEqual(puebloDelDia({ items: [...cinco.items, { fecha: '2027-12-01', satsAcum: 9e6 }] }, f, op), puebloDelDia(cinco, f, op));
