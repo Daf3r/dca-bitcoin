@@ -33,11 +33,11 @@ function llegada(m, v, ha, b, o) {
   b.push([o.x - 3.6, y - 0.1, o.z + 0.6, 7.6, 1.35, '#ffb43c']);
 }
 function propio(m, v, ha) {
-  const P = [[28.2, -4.6, 1.16], [16.4, -8.4, 0.8], [29.8, -8.6, 1.02], [38.6, 0, 0.84], [31.6, 0.4, 0.7], [12.8, -1.4, 0.92], [-3.4, -1.6, 1.16], [1.6, -0.6, 0.74], [5.2, -5, 0.86], [-8.4, -1.6, 0.92], [55.4, -4.4, 1.3], [52, -2, 0.74], [48, 1, 0.94], [61.4, 0.4, 1], [66.4, -4.4, 1.02], [54.6, 6.4, 0.8], [61.8, 7, 0.86], [-18.8, -6, 1.12], [-24.2, -8, 0.8], [74.6, -8, 1], [80.4, -6, 0.8], [37.2, 8.4, 0.76], [-9.4, 8, 0.7]];
+  const P = [[28.2, -4.6, 1.16], [16.4, -8.4, 0.8], [29.8, -8.6, 1.02], [38.6, 0, 0.84], [31.6, 0.4, 0.7], [12.8, -1.4, 0.92], [-3.4, -1.6, 1.16], [1.6, -0.6, 0.74], [5.2, -5, 0.86], [-8.4, -1.6, 0.92], [55.4, -4.4, 1.3], [52, -2, 0.74], [51, 1, 0.94], [61.4, 0.4, 1], [66.4, -4.4, 1.02], [54.6, 6.4, 0.8], [61.8, 7, 0.86], [-18.8, -6, 1.12], [-24.2, -8, 0.8], [74.6, -8, 1], [80.4, -6, 0.8], [37.2, 8.4, 0.76], [-9.4, 8, 0.7]];
   for (const [i, [x, z, s]] of P.entries()) m.en({ x, y: altura(x, z), z, s, ry: i % 2 ? 0.3 : Math.PI + 0.2 }, () => pinoViejo(m, s + i * 0.01));
   // Los peñascos caídos al pie de las torres.
   const az = semilla(83);
-  for (let i = 0; i < 60; i++) { const [x0, x1] = i % 3 === 0 ? [-14, 7] : i % 3 === 1 ? [10, 40] : [44, 70], x = mezcla(x0, x1, az()), z = 13 + az() * 9, y = altura(x, z), s = 0.5 + az() ** 2 * 1.5; if (y > 24 || camino.some((c) => Math.hypot(c.p.x - x, c.p.z - z) < 2.2 + s) || Math.hypot(x - 41.4, z - 14) < 4) continue; m.pon(roca(i), ['#b3a398', '#9b8c86', '#c9b8a8'][i % 3], { x, y: y + s * 0.15, z, s, ry: az() * 6 }); }
+  for (let i = 0; i < 60; i++) { const [x0, x1] = i % 3 === 0 ? [-14, 7] : i % 3 === 1 ? [10, 40] : [44, 70], x = mezcla(x0, x1, az()), z = 13 + az() * 9, y = altura(x, z), s = 0.5 + az() ** 2 * 1.5; if (y > 24 || camino.some((c) => Math.hypot(c.p.x - x, c.p.z - z) < 2.2 + s) || Math.hypot(x - 42.6, z - 14) < 4) continue; m.pon(roca(i), ['#b3a398', '#9b8c86', '#c9b8a8'][i % 3], { x, y: y + s * 0.15, z, s, ry: az() * 6 }); }
   // Peñas en el filo de cada torre y matas entre ellas: el borde se quiebra contra el cielo.
   for (const l of filos) for (let i = 0; i < l.p.length * 2; i++) {
     const [ax, az1] = l.p[i >> 1], [bx, bz] = l.p[((i >> 1) + 1) % l.p.length], t = (i % 2) * 0.5 + az() * 0.4, x = mezcla(mezcla(ax, bx, t), l.c[0], 0.2), z = mezcla(mezcla(az1, bz, t), l.c[1], 0.2), y = altura(x, z), s = 0.55 + az() * 0.95;
@@ -51,8 +51,8 @@ function propio(m, v, ha) {
 }
 function agüita(G, m) {
   const f = (g) => G.add(new T.Mesh(g, m));
-  f(cortina([42, 38.3, -1.9], [42, 24.7, 2.6], 0.7, 1.3));
-  f(remanso(42, 24.75, 4.9, 2.6, 2.1));
-  f(cortina([41.8, 24.72, 6.6], [41.4, altura(41.3, 11.6) + 0.4, 10], 1, 1.2, 0.5));
+  f(cortina([44.6, 38.3, -1.9], [44.6, 24.7, 2.6], 0.7, 1.3));
+  f(remanso(44.6, 24.75, 4.9, 2.6, 2.1));
+  f(cortina([44.4, 24.72, 6.6], [43.9, altura(43.8, 11.6) + 0.4, 10], 1, 1.2, 0.5));
 }
 const nubesPropias = () => { const az = semilla(19), l = []; for (let i = 0; i < 36; i++) { const x = -13 + i * 3.6 + az() * 3, u = Math.sin(i * 0.9) + Math.sin(i * 0.37 + 1); l.push([x, 24.5 + u * 1.5 + az() * 1.4 - Math.max(0, x - 70) * 0.16, -27 - az() * 9, 3.3 + az() * 2.6]); } return algodon(l); };

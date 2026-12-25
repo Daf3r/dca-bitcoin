@@ -30,8 +30,6 @@ const terreno = (forma, retoca = (q) => q) => (t) => {
     }
   }
   for (const { p, r, orla, largo } of listaRellanos) for (const R of`);
-  // `claros`: [x, z, radio] donde no crece nada (delante de una cascada, por ejemplo).
-  t = cambia(t, 'bajoCerca(x, z)?.d ?? 9, arroyoCerca(x, z)?.d ?? 9);', 'bajoCerca(x, z)?.d ?? 9, arroyoCerca(x, z)?.d ?? 9, ...(FORMA.claros ?? []).map(([a, b, r]) => Math.max(0, Math.hypot(x - a, z - b) - r)));');
   t = cambia(t, 'if (h > 42) return 1.05;\n    if (h > 16) return 1.75;', 'if (h > 15) return 1.12;');
   return t;
 };
@@ -67,7 +65,8 @@ const LETREROS = [(t) => {
 /** En el teléfono, el nombre de un campamento no se sale por la izquierda. */
 const ROTULOS = [(t) => cambia(t, '    return enPantalla(p ?? tu.p, dx, dy);', "    const r = enPantalla(p ?? tu.p, dx, dy);\n    if (an < 600 && /^c/.test(k)) r[0] = Math.max(r[0], k === 'cima' ? 112 : 99);\n    return r;")];
 /** Lo de todas: las patas que cuelgan, el farolito, los letreros y los rótulos. */
-const COMUN = { 'gestos.js': CUELGAN, 'vida.js': FAROLITO, 'letreros.js': LETREROS, 'montar.js': ROTULOS };
+const CLAROS = [(t) => cambia(cambia(t, "from './terreno.js';", "from './terreno.js';\nimport { sinMatas } from './terreno.js';"), 'const libre = (x, z, r) => lejos', 'const libre = (x, z, r) => !sinMatas(x, z) && lejos')];
+const COMUN = { 'gestos.js': CUELGAN, 'vida.js': FAROLITO, 'letreros.js': LETREROS, 'montar.js': ROTULOS, 'vegetacion.js': CLAROS };
 const piezas = (cuales, { cama, piedra, bandera }, retoca = (q) => q) => (t) => {
   t = cambia(t, "import { Modelo, mezcla, paso, semilla } from './util.js';", "import { Modelo, mezcla, paso, semilla, tope } from './util.js';");
   t = cambia(t, "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : 1;", "puntas === 'inicio' ? 1 : (a - i + 0.15) / 1.4) : (q.a ?? 1);");
@@ -140,17 +139,19 @@ const BASALTO = {
 // La concha: las mismas placas que levanta el terreno (montes/tortuga.js), con sus anillos, sus rayas de miel y musgo en lo plano.
 const CONCHA = {
   talla: '0.',
-  donde: 'step(length((P.xz - vec2(14., -4.))/vec2(P.x < 14. ? 56. : 36., 40.)), 1.03)*smoothstep(7., 9.5, P.y)',
-  color: `      vec2 qv = (P.xz - vec2(14., -4.))/vec2(P.x < 14. ? 56. : 36., 40.); float qR = clamp(length(qv), .0001, .9999), qf = asin(qR)/1.5708; vec2 UV = qv/qR*qf;
-      const vec2 CT[19] = vec2[19](vec2(-0.72, 0.00), vec2(-0.36, 0.00), vec2(0.00, 0.00), vec2(0.36, 0.00), vec2(0.72, 0.00), vec2(-0.54, 0.31), vec2(-0.18, 0.31), vec2(0.18, 0.31), vec2(0.54, 0.31), vec2(-0.54, -0.31), vec2(-0.18, -0.31), vec2(0.18, -0.31), vec2(0.54, -0.31), vec2(-0.36, 0.62), vec2(0.00, 0.62), vec2(0.36, 0.62), vec2(-0.36, -0.62), vec2(0.00, -0.62), vec2(0.36, -0.62));
+  donde: 'step(length((P.xz - vec2(14., -4.))/vec2(P.x < 14. ? 56. : 36., 40.)), 1.085)*smoothstep(7., 9.5, P.y)',
+  color: `      vec2 qv = (P.xz - vec2(14., -4.))/vec2(P.x < 14. ? 56. : 36., 40.); float q0 = clamp(length(qv), .0001, .9999), ee = mix(.72, .95, smoothstep(0., 1., clamp(-qv.x/q0, 0., 1.)));
+      // En los cortes del camino la planta engaña: se promedia con lo que diría la altura, y la junta no sale en zigzag.
+      float qh = sqrt(max(0., 1. - pow(clamp((P.y - 9.4)/42., 0., 1.), 1./ee))), qR = clamp(mix(q0, qh, .78*smoothstep(1.02, .96, q0)*smoothstep(.22, .40, q0)), .0001, .9999), qf = asin(qR)/1.5708; vec2 UV = qv/length(qv)*qf;
+      const vec2 CT[19] = vec2[19](vec2(-0.619, 0.000), vec2(-0.310, 0.000), vec2(0.000, 0.000), vec2(0.310, 0.000), vec2(0.619, 0.000), vec2(-0.464, 0.267), vec2(-0.155, 0.267), vec2(0.155, 0.267), vec2(0.464, 0.267), vec2(-0.464, -0.267), vec2(-0.155, -0.267), vec2(0.155, -0.267), vec2(0.464, -0.267), vec2(-0.310, 0.533), vec2(0.000, 0.533), vec2(0.310, 0.533), vec2(-0.310, -0.533), vec2(0.000, -0.533), vec2(0.310, -0.533));
       float da = 9., db = 9., cual = 0.; vec2 dl = vec2(0.);
       for (int i = 0; i < 19; i++) { vec2 e = UV - CT[i]; float d = length(e); if (d < da) { db = da; da = d; cual = float(i); dl = e; } else if (d < db) db = d; }
-      float gi = (atan(UV.y, UV.x)/3.14159)*13., gg = fract(gi), orla = smoothstep(.845, .855, qf), canto = mix(min(db - da, .85 - qf), min(qf - .85, min(gg, 1. - gg)*.22), orla);
+      float gi = (atan(UV.y, UV.x)/3.14159)*13., gg = fract(gi), orla = smoothstep(.755, .765, qf), canto = mix(min(db - da, .76 - qf), min(qf - .76, min(gg, 1. - gg)*.22), orla);
       cual = mix(cual, 20. + floor(gi), orla); float az1 = azar1(vec2(cual, 7.));
       float onda = canto + (ruido(UV*9.) - .5)*.010, k1 = smoothstep(.052, .057, onda), k2 = smoothstep(.098, .103, onda), k3 = smoothstep(.150, .155, onda);
       vec3 piedra = mix(vec3(.030,.165,.105), vec3(.050,.215,.115), az1);
       if (orla < .5) { piedra = mix(piedra, piedra*vec3(1.42,1.26,1.12), k1); piedra = mix(piedra, piedra*vec3(1.42,1.24,1.10), k2); piedra = mix(piedra, piedra*vec3(1.55,1.24,1.02), k3); }
-      else piedra = mix(piedra*1.25, vec3(.25,.42,.17), smoothstep(.022, .027, onda));
+      else { piedra = mix(piedra*1.15, vec3(.16,.36,.15), smoothstep(.040, .046, onda)); piedra = mix(piedra, vec3(.24,.45,.17), smoothstep(.075, .081, onda)); piedra = mix(piedra, vec3(.62,.62,.30), smoothstep(1.012, 1.02, length(qv))); piedra = mix(piedra, vec3(.07,.20,.12), muro*smoothstep(1.02, 1.03, length(qv))*step(fract(P.y*.5), .5)*.0); }
       piedra *= .93 + .14*ruido(UV*34.);
       piedra = mix(vec3(.52,.60,.27), piedra, smoothstep(.022, .027, canto)); piedra = mix(vec3(.010,.060,.042), piedra, smoothstep(.011, .015, canto));
       // El musgo: en lo plano y en las juntas, por manchas.

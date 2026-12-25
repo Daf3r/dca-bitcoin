@@ -28,6 +28,8 @@ const altoDe = (l, x, z) => {
   return d <= -b ? l.arriba(x, z) : d <= 0 ? l.arriba(x, z) - (d + b) * 0.85 : l.arriba(x, z) - b * 0.85 - d * l.w;
 };
 /*FORMA*/
+/** Donde no crece nada: [x, z, radio, cuánto más ancho que hondo]. */
+export const sinMatas = (x, z) => (FORMA.claros ?? []).some(([a, b, r, L = 1]) => Math.hypot((x - a) / L, z - b) < r);
 /** Las plantas de las losas, para poner piezas en sus filos. */
 export const filos = FORMA.losas.map((l) => ({ p: l.p, c: l.c ?? l.p[0], y: l.arriba(...(l.c ?? l.p[0])) }));
 function monteEn(x, z) {

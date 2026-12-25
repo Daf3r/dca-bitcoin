@@ -46,11 +46,10 @@ function tortuga() {
       // Las escamas de la frente y de las sienes.
       escama(m, S, 0, 1.18, 0.3); for (let i = 0; i < 5; i++) escama(m, S, -1.24 + i * 0.62, 0.74 - (i % 2 ? 0 : 0.03), 0.21);
       for (const s of [-1, 1]) { escama(m, S, s * 1.5, 0.22, 0.23); escama(m, S, s * 1.62, -0.28, 0.2); escama(m, S, s * 2.05, 0.42, 0.24); escama(m, S, s * 2.15, -0.1, 0.22); escama(m, S, s * 2.7, 0.2, 0.26); }
-      // Los ojos cerrados: un arco tranquilo, con sus pestañas.
+      // Los ojos cerrados: un arco tranquilo.
       for (const s of [-1, 1]) {
         const q = (u) => { const x = s * 4.6 + u * 2.3, y = 1.9 - (1 - u * u) * 1.2, k = Math.sqrt(Math.max(0.05, 1 - ((x - s * 4.5) / 2.9) ** 2 * 0.86 - ((y - 2) / 2.5) ** 2 * 0.86)); return [x, y, 5 + 3 * k + 0.14]; };
-        m.tubo(Array.from({ length: 9 }, (_, i) => q(i / 4 - 1)), 0.27, TINTA, { n: 8, tramos: 30 });
-        for (const u of [-0.72, 0, 0.72]) { const [x, y, z] = q(u); m.tubo([[x, y, z], [x + u * 0.55, y - 0.95, z + 0.05]], 0.17, TINTA, { n: 6, tramos: 3 }); }
+        m.tubo(Array.from({ length: 9 }, (_, i) => q(i / 4 - 1)), 0.24, TINTA, { n: 8, tramos: 30 });
         bolaT(m, '#f7a68e', s * 5.7, -2.3, 7.1, 1.6, 1.1, 0.7, { ry: s * 0.75, n: 16, k: 10 });
         bolaT(m, TINTA, s * 1.05, -0.2, 10.75, 0.36, 0.46, 0.3, { n: 10, k: 8 });
       }
@@ -70,10 +69,22 @@ function tortuga() {
   for (let i = 0; i < ix.length; i += 3) if (h.getX(ix[i]) < 100) fuera.push(ix[i], ix[i + 1], ix[i + 2]);
   g.deleteAttribute('hueso'); g.scale(1 / K, 1 / K, 1 / K);
   c.setAttribute('position', g.attributes.position); c.setAttribute('normal', g.attributes.normal); c.setIndex(fuera);
-  const [PIEL, LINEA] = pielYLinea(), G = new T.Group(), a = new T.Mesh(g, PIEL), l = new T.Mesh(c, LINEA);
+  const [PIEL, LINEA] = pielYLinea(), G = new T.Group(), R = new T.Group(), a = new T.Mesh(g, PIEL), l = new T.Mesh(c, LINEA), ojo = new T.Mesh(ojito(), mate({ side: T.DoubleSide }, { vertice: `float ta = fract(uTiempo/31. + .32), ab = smoothstep(.0, .022, ta)*smoothstep(.17, .14, ta)*(1. - smoothstep(.095, .1, ta)*smoothstep(.11, .105, ta))*(1. - uNoche); transformed.y = .2 + (transformed.y - .2)*ab; transformed.z -= 3.*step(ab, .03);` }));
   a.castShadow = a.receiveShadow = true;
-  G.add(a, l); G.scale.setScalar(K);
-  return G;
+  // Respira: la cabeza sube y baja despacio, y las aletas con ella. El eje, dentro del caparazón.
+  const E = [34, 9, 2];
+  G.scale.setScalar(K); G.add(a, l); G.position.set(-E[0], -E[1], -E[2]);
+  const cara = new T.Group(); cara.position.set(58.4 - E[0], 28.4 - E[1], 16.4 - E[2]); cara.rotation.set(0.08, 0.1, -0.06); cara.scale.setScalar(1.12); cara.add(ojo);
+  R.position.set(...E); R.add(G, cara);
+  a.onBeforeRender = () => { const t = U.uTiempo.value; R.rotation.z = 0.021 * Math.sin(t * 0.72); R.rotation.x = 0.006 * Math.sin(t * 0.36 + 1); };
+  return R;
+}
+/** El ojo que se abre un momento: un óvalo oscuro con su brillo, posado en el bulto. Cerrado se aplasta sobre su línea y no se ve. */
+function ojito() {
+  const m = new Modelo(), S = -4.6, F = (x, y, d) => 5 + 3 * Math.sqrt(Math.max(0.05, 1 - ((x + 4.5) / 2.9) ** 2 * 0.86 - ((y - 2) / 2.5) ** 2 * 0.86)) + d;
+  const disco = (cx, cy, a, b, c, d) => { const g = new T.CircleGeometry(1, 30), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = cx + p.getX(i) * a, y = cy + p.getY(i) * b; p.setXYZ(i, x, y, F(x, y, d)); } g.computeVertexNormals(); m.pon(g, c); };
+  disco(S, 1.75, 1.75, 1.5, '#fffaf0', 0.1); disco(S + 0.15, 1.7, 1.2, 1.32, TINTA, 0.2); disco(S + 0.6, 2.2, 0.36, 0.4, '#ffffff', 0.3); disco(S - 0.3, 1.1, 0.18, 0.2, '#ffffff', 0.3);
+  return m.geometria();
 }
 /** Una palmera, con el tronco inclinado y nueve hojas. */
 function palmera(m, s, i) {
@@ -105,9 +116,9 @@ function llegada(m, v, ha, b, o) {
 }
 function propio(m) {
   // Palmeras y matas en el lomo, lejos del camino.
-  const P = [[-30, 6, 1.1], [-26, 2, 1.35], [-21, 6, 1], [-16, 0, 1.4], [-11, 4, 1.05], [-6, -2, 1.3], [-1, -6, 1], [22, -7, 1.2], [36, 2, 1.3], [39.5, 7, 1.05], [33, -4, 1], [20, 5.4, 0.9], [-28, 13, 0.95], [40, 15, 0.9], [8, 17.6, 0.85], [-4, 15.4, 0.8], [18.6, 26.6, 0.95], [23, 27.4, 0.8], [-9, 30.6, 0.9]], az = semilla(29);
+  const P = [[-30, 6, 1.1], [-26, 2, 1.35], [-21, 6, 1], [-19, -1, 1.4], [-1.6, -5, 1.1], [22, -7, 1.2], [36, 2, 1.3], [39.5, 7, 1.05], [33, -4, 1], [-28, 13, 0.95]], az = semilla(29);
   for (const [i, [x, z, s]] of P.entries()) m.en({ x, y: altura(x, z), z, s: s * 1.1, ry: i * 2.4 }, () => palmera(m, s, i));
-  for (let i = 0; i < 90; i++) { const x = -36 + az() * 82, z = -14 + az() * 46, y = altura(x, z), s = 0.5 + az() * 0.9; if (y < 14 || pendiente(x, z) > 1.5 || camino.some((c) => Math.hypot(c.p.x - x, c.p.z - z) < 1.9 + s) || Math.hypot(x - 14, z) < 6 || Math.hypot(x - 28.6, z - 2.4) < 5) continue; m.pon(roca(i), i % 6 === 0 ? '#ff8fb8' : ['#3f9360', '#57a85c', '#7dbf56'][i % 3], { x, y: y + s * 0.3, z, s: s * 0.95, sy: 0.8, ry: az() * 6 }); }
+  asiento(m, rellanos.osos, { arriba: '#4f9a55', tapa: ['#5aa75c', '#4f9a55'], canto: ['#2f7a4c', '#3f8f58', '#286b43'], pie: ['#20583a', '#2b6b45', '#1b4d33'], ancho: [5.2, 5] });
 }
 function agüita(G, m) {
   G.add(tortuga());
