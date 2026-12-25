@@ -29,6 +29,26 @@ function aleta(m, eje, ancho, grueso, color) {
 const ALETA = [[34.6, 6.6, 20], [43.6, 6, 29], [52.6, 2.6, 37], [62.6, 0.1, 40], [71.6, -0.7, 38]], anchoAleta = (t) => 1.2 + 6.4 * Math.sin(Math.PI * Math.min(1, 0.2 + t * 0.8)) ** 0.8;
 /** Dónde va la cabeza: junto al caparazón y vuelta hacia el pueblo, para que la cara salga entera también en el teléfono. */
 const CAB = { x: 51.4, y: 26.8, z: 15.6, ry: -0.34, rz: -0.05, rx: 0.09, s: 1.02 };
+/** Su piel: musgo donde da el cielo, pliegues en el cuello, la panza en placas anchas, y de noche la luna de un lado y el pueblo en la barbilla. */
+const pielVieja = () => mate({}, {
+  cabezaV: 'varying vec3 vObj;', vertice: 'vObj = position*.12;', cabeza: `varying vec3 vObj;\n${RUIDO}`,
+  color: `vec3 O = vObj; float n1 = ruido(O.xz*.32 + O.y*.21), pl = smoothstep(.45, .8, abs(nm.y)), n2 = mix(ruido(vec2(O.x + O.z*.5, O.y)*1.25), ruido(O.xz*1.25), pl), n3 = mix(ruido(vec2(O.x + O.z*.5, O.y)*3.3), ruido(O.xz*3.3), pl), rj = diffuseColor.r;
+    float vie = smoothstep(.72, .84, rj), cue = (1. - smoothstep(.015, .035, abs(rj - .205)))*step(4., O.y), verde = smoothstep(.10, .24, diffuseColor.g)*(1. - vie)*step(diffuseColor.r, diffuseColor.g);
+    // Manchas de años, y pecas.
+    diffuseColor.rgb *= .86 + .26*n1; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.70,.78,.66), smoothstep(.60, .74, n2)*verde*.75); diffuseColor.rgb *= 1. - .10*smoothstep(.66, .78, n3)*verde;
+    // Los pliegues: van atravesados al cuello, más juntos cerca de la cabeza. En la panza, más anchos, como las placas de abajo.
+    float s = dot(O - vec3(34., 9., 4.), normalize(vec3(.72, .62, .30))) + (n1 - .5)*1.5, w = mix(s/2.1, s/3.3, vie), f = fract(w), p = smoothstep(.0, .13, f)*smoothstep(1., .90, f);
+    diffuseColor.rgb *= 1. - (1. - p)*mix(.34*cue, .22, vie)*smoothstep(.25, .5, n2 + .25); diffuseColor.rgb *= mix(1., .90 + .16*f, max(cue, vie));
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.80,.86,.66), vie*smoothstep(.50, .78, n1)*.8);
+    // El musgo, donde da el cielo.
+    float mu = smoothstep(.58, .68, nm.y*.62 + n1*.30 + (n2 - .5)*.42 + (n3 - .5)*.14 - .16*smoothstep(31.5, 28.5, O.y)*step(44., O.x)*step(17., O.y) - .10*step(O.y, 12.))*(1. - vie)*step(.05, diffuseColor.g);
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.085,.200,.050), vec3(.215,.350,.085), n3), mu*.92);`,
+  brillo: `float borde = pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 2.6); vec3 nw = normalize((vec4(normal, 0.)*viewMatrix).xyz);
+    outgoingLight = max(outgoingLight, diffuseColor.rgb*vec3(.42,.43,.44)*(1. - uNoche)); outgoingLight += diffuseColor.rgb*vec3(.30,.27,.2)*borde*(.4 + .6*max(nw.y*.5 + .5, 0.))*(1. - uNoche);
+    // De noche: la luna le da por su lado; el otro se queda en sombra, y el pueblo le entibia la barbilla.
+    float lu = smoothstep(-.10, .95, dot(nw, normalize(vec3(.80, .52, .30)))), ba = smoothstep(.15, 1., dot(nw, normalize(vec3(-.50, -.50, .70))))*smoothstep(36., 14., vMundo.y);
+    outgoingLight = mix(outgoingLight, diffuseColor.rgb*(vec3(.115,.155,.300) + lu*vec3(.46,.62,.98) + ba*vec3(1.05,.52,.18)*.46) + diffuseColor.rgb*vec3(.34,.48,.8)*borde*lu, uNoche*.94);`,
+});
 /** La tortuga, en una sola piel. Medidas en metros. */
 function tortuga() {
   const m = new Modelo(), K = 0.12, sin = (f) => { m.hueso = 100; f(); m.hueso = 0; };
@@ -50,6 +70,11 @@ function tortuga() {
       // Las escamas de la frente y de las sienes.
       escama(m, S, 0, 1.18, 0.3); for (let i = 0; i < 5; i++) escama(m, S, -1.24 + i * 0.62, 0.74 - (i % 2 ? 0 : 0.03), 0.21);
       for (const s of [-1, 1]) { escama(m, S, s * 1.5, 0.22, 0.23); escama(m, S, s * 1.62, -0.28, 0.2); escama(m, S, s * 2.05, 0.42, 0.24); escama(m, S, s * 2.15, -0.1, 0.22); escama(m, S, s * 2.7, 0.2, 0.26); }
+      // En la coronilla le creció un jardín: cojines de musgo, zacate y tres florecitas.
+      const en = (lon, lat, f) => { const n = [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)], p = [S[3] * n[0], S[4] * n[1], S[5] * n[2]]; m.en({ x: p[0], y: p[1], z: p[2], rx: (Math.PI / 2 - lat) * Math.cos(lon), rz: -(Math.PI / 2 - lat) * Math.sin(lon) }, f); };
+      const zj = semilla(77);
+      for (const [lon, lat, s] of [[-0.9, 1.1, 1.5], [0.5, 1.22, 1.9], [1.5, 0.92, 1.3], [-1.9, 1.02, 1.4], [2.6, 1, 1.6], [-0.2, 0.86, 0.8], [1.95, 0.6, 0.9]]) en(lon, lat, () => { m.esfera(1, '#5d9a3c', { sx: s * 1.25, sy: s * 0.3, sz: s, y: 0.02, n: 14 }).esfera(1, '#79b14a', { sx: s * 0.7, sy: s * 0.34, sz: s * 0.6, x: s * 0.4, z: s * 0.2, n: 12 }); for (let i = 0; i < 5; i++) { const a = zj() * ARO, L = 0.7 + zj() * 0.8; m.cil(0.1, 0.01, L, ['#3b7433', '#8cc152'], { x: Math.cos(a) * s * 0.6, z: Math.sin(a) * s * 0.5, y: L * 0.45, rz: -Math.cos(a) * 0.4, rx: Math.sin(a) * 0.4, n: 4 }); } });
+      for (const [lon, lat, h, c] of [[0.34, 1.02, 1.5, '#ff8f6b'], [0.78, 0.98, 1.15, '#ffd35a'], [-0.62, 0.98, 1.3, '#fff3e0']]) en(lon, lat, () => { m.tubo([[0, 0, 0], [0.1, h * 0.5, 0], [0.02, h, 0.06]], 0.055, '#4f8f3c', { n: 5, tramos: 6 }); for (let i = 0; i < 6; i++) { const a = (i / 6) * ARO; m.esfera(0.24, c, { x: 0.02 + Math.cos(a) * 0.27, y: h + 0.05, z: 0.06 + Math.sin(a) * 0.27, sy: 0.55, n: 8 }); } m.esfera(0.2, '#e8a13a', { x: 0.02, y: h + 0.12, z: 0.06, n: 8 }); });
       // Los ojos cerrados: un arco tranquilo.
       for (const s of [-1, 1]) {
         const q = (u) => { const x = s * 4.6 + u * 2.3, y = 1.9 - (1 - u * u) * 1.2, k = Math.sqrt(Math.max(0.05, 1 - ((x - s * 4.5) / 2.9) ** 2 * 0.86 - ((y - 2) / 2.5) ** 2 * 0.86)); return [x, y, 5 + 3 * k + 0.14]; };
@@ -62,9 +87,6 @@ function tortuga() {
       m.tubo(Array.from({ length: 13 }, (_, i) => b(i / 6 - 1)), 0.25, TINTA, { n: 8, tramos: 40 });
     });
   });
-  sin(() => {
-    for (const [t, k] of [[0.42, 1], [0.6, 1], [0.76, 1]]) { const c = new T.CatmullRomCurve3(C.map((q) => new T.Vector3(...q))), q = c.getPointAt(t), d = c.getTangentAt(t), l = new T.Vector3(0, 0, 1).cross(d).normalize(), f = new T.Vector3().crossVectors(d, l).normalize(), r = mezcla(9.8, 6.5, Math.sin(t * Math.PI / 2)) * 1.008; m.tubo(Array.from({ length: 9 }, (_, i) => { const a = -0.9 + (i / 8) * 1.8; return q.clone().addScaledVector(f, Math.cos(a) * r).addScaledVector(l, Math.sin(a) * r).toArray(); }), 0.16 * k, '#5b9a6a', { n: 6, tramos: 18 }); }
-  });
   // La aleta de adelante, tendida sobre el agua, y la de atrás.
   aleta(m, ALETA, anchoAleta, (t) => mezcla(3, 0.55, t), [VIENTRE, PIELT[0]]);
   aleta(m, [[44, 5, -16], [56, 3.4, -24], [70, 0, -28]], (t) => 1.2 + 5 * Math.sin(Math.PI * Math.min(1, 0.2 + t * 0.8)) ** 0.8, (t) => mezcla(2.6, 0.5, t), [VIENTRE, PIELT[1]]);
@@ -73,7 +95,7 @@ function tortuga() {
   g.deleteAttribute('hueso'); g.scale(1 / K, 1 / K, 1 / K);
   void c; void h;
   // Sin contorno: es un cerro, no un personaje. El ojo se abre un momento cada medio minuto, por la hora de verdad: el mismo en todos los aparatos.
-  const [PIEL] = pielYLinea(), G = new T.Group(), R = new T.Group(), a = new T.Mesh(g, PIEL), ojo = new T.Mesh(ojito(), mate({ side: T.DoubleSide }));
+  const PIEL = pielVieja(), G = new T.Group(), R = new T.Group(), a = new T.Mesh(g, PIEL), ojo = new T.Mesh(ojito(), mate({ side: T.DoubleSide }));
   a.castShadow = a.receiveShadow = true;
   // Respira: la cabeza sube y baja despacio, y las aletas con ella. El eje, dentro del caparazón.
   const E = [34, 9, 2];
@@ -123,13 +145,6 @@ function llegada(m, v, ha, b, o) {
   ha.push([o.x + 2.3, y + 1.7, o.z + 0.2, 2.6]);
   b.push([o.x - 4.4, y - 0.2, o.z + 0.8, 7.2, 1.35, '#ffb43c']);
 }
-const PLACAS_T = [[-0.619, 0], [-0.31, 0], [0, 0], [0.31, 0], [0.619, 0], [-0.464, 0.267], [-0.155, 0.267], [0.155, 0.267], [0.464, 0.267], [-0.464, -0.267], [-0.155, -0.267], [0.155, -0.267], [0.464, -0.267], [-0.31, 0.533], [0, 0.533], [0.31, 0.533], [-0.31, -0.533], [0, -0.533], [0.31, -0.533]];
-/** Qué tan cerca de una junta queda un punto del caparazón (0 es la junta) y qué tan afuera (1 es el borde). */
-function enConcha(x, z) {
-  const u = (x - 14) / (x < 14 ? 56 : 32), v = (z + 4) / 40, q = Math.hypot(u, v), f = Math.asin(Math.min(1, q)) / (Math.PI / 2), U0 = (u / (q || 1)) * f, V0 = (v / (q || 1)) * f; let a = 9, b = 9;
-  for (const [pu, pv] of PLACAS_T) { const d = Math.hypot(U0 - pu, V0 - pv); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
-  const o = f - 0.76, g = (((Math.atan2(V0, U0) / Math.PI) * 13) % 1 + 1) % 1; return { q, junta: o > 0 ? Math.min(o, Math.min(g, 1 - g) * 0.22) : Math.min(b - a, -o) };
-}
 const lejosDe = (x, z, r) => !camino.some((c) => Math.hypot(c.p.x - x, c.p.z - z) < r), libreT = (x, z, r) => lejosDe(x, z, r) && Object.values(rellanos).every((p) => Math.hypot(p.x - x, p.z - z) > r + 3.2);
 /** Una mata de zacate: hojas en punta, abiertas; de vez en cuando, con una flor. */
 function mataT(m, x, z, s, az, flor) {
@@ -144,10 +159,10 @@ function propio(m) {
   for (const [i, [x, z, s]] of P.entries()) m.en({ x, y: altura(x, z), z, s: s * 1.1, ry: i * 2.4 }, () => palmera(m, s, i));
   const V = ['#3f8a45', '#5aa64a', '#2f7440', '#77b64f'];
   for (const [gx, gz, n, R] of [[-29, 4, 7, 3.4], [-18.6, 1.4, 5, 2.6], [21.8, -6.4, 6, 2.8], [36.4, 4.6, 5, 2.4], [-6.6, 15.4, 5, 2.4], [14.8, 16.6, 4, 2], [-21.6, 27, 6, 3], [22.6, 25.4, 5, 2.4], [2, 31, 4, 2], [-36.6, 15.4, 5, 2.8], [31.6, 21.8, 4, 1.8]])
-    for (let i = 0; i < n; i++) { const a = az() * ARO, d = R * Math.sqrt(az()), x = gx + Math.cos(a) * d, z = gz + Math.sin(a) * d * 0.7, s = 0.42 + az() * 0.7; if (!libreT(x, z, 1.7 + s) || enConcha(x, z).q > 0.93) continue; m.esfera(1, [V[Math.floor(az() * 2) * 2], V[1 + Math.floor(az() * 2) * 2]], { x, y: altura(x, z) + s * 0.34, z, sx: s * (1 + az() * 0.4), sy: s * 0.82, sz: s, ry: az() * 3, n: 9 }); if (az() < 0.4) mataT(m, x + s * 1.2, z + s * 0.6, 0.9, az, ['#ff8f6b', '#ffd35a', '#fff3e0', '#f07aa0'][Math.floor(az() * 4)]); }
+    for (let i = 0; i < n; i++) { const a = az() * ARO, d = R * Math.sqrt(az()), x = gx + Math.cos(a) * d, z = gz + Math.sin(a) * d * 0.7, s = 0.42 + az() * 0.7; if (!libreT(x, z, 1.7 + s) || junta(x, z).q > 0.93) continue; m.esfera(1, [V[Math.floor(az() * 2) * 2], V[1 + Math.floor(az() * 2) * 2]], { x, y: altura(x, z) + s * 0.34, z, sx: s * (1 + az() * 0.4), sy: s * 0.82, sz: s, ry: az() * 3, n: 9 }); if (az() < 0.4) mataT(m, x + s * 1.2, z + s * 0.6, 0.9, az, ['#ff8f6b', '#ffd35a', '#fff3e0', '#f07aa0'][Math.floor(az() * 4)]); }
   // Zacate en las juntas, a tramos, como en las grietas de una acera vieja.
   let puestas = 0;
-  for (let i = 0; i < 9000 && puestas < 230; i++) { const x = -42 + az() * 88, z = -14 + az() * 50, c = enConcha(x, z); if (c.q > 0.985 || c.junta > 0.016 || ruido(x * 0.13 + 4, z * 0.13) < 0.42 || !libreT(x, z, 1.9)) continue; puestas++; mataT(m, x, z, 0.8 + az() * 0.75, az, az() < 0.13 ? ['#ff8f6b', '#ffd35a', '#fff3e0'][Math.floor(az() * 3)] : null); }
+  for (let i = 0; i < 9000 && puestas < 300; i++) { const x = -42 + az() * 88, z = -14 + az() * 50, c = junta(x, z); if (c.q > 0.985 || c.junta > 1 || ruido(x * 0.13 + 4, z * 0.13) < 0.42 || !libreT(x, z, 1.9)) continue; puestas++; mataT(m, x, z, 0.8 + az() * 0.75, az, az() < 0.13 ? ['#ff8f6b', '#ffd35a', '#fff3e0'][Math.floor(az() * 3)] : null); }
   // Percebes, en racimos, abajo del borde: hasta ahí llegó la marea.
   for (let i = 0; i < 20; i++) { const a = -0.12 + (i / 19) * 3.3, k = 0.9 + az() * 0.07, x0 = 14 + Math.cos(a) * k * (Math.cos(a) < 0 ? 56 : 32), z0 = -4 + Math.sin(a) * k * 40; if (!lejosDe(x0, z0, 3.4) || az() < 0.18) continue;
     for (let j = 0, n = 3 + Math.floor(az() * 5); j < n; j++) { const x = x0 + (az() - 0.5) * 2.2, z = z0 + (az() - 0.5) * 1.6, s = 0.28 + az() * 0.34, y = altura(x, z); m.cil(s, s * 0.5, s * 1.1, ['#a3947c', '#dccfb6'], { x, y: y + s * 0.4, z, rx: 0.35, rz: (az() - 0.5) * 0.5, n: 7 }).cil(s * 0.36, s * 0.36, 0.05, '#4c4038', { x, y: y + s * 0.95, z: z + s * 0.2, rx: 0.35, n: 6 }); } }
