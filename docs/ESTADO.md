@@ -1,4 +1,4 @@
-# Estado del proyecto (24 dic 2026)
+# Estado del proyecto (26 dic 2026)
 
 Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md](../CLAUDE.md) y el detalle, en [el índice](indice.md).
 
@@ -39,6 +39,8 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   La gente empieza a llegar el 28 dic 2026 (`SALIDA`, en `app/static/pueblo-crece.js`), después del despliegue, para que el dueño vea la primera llegada. [635]
 - **Animaciones y flujo** (lote 19, campamentos 640 a 649): los osos miran antes de girar, pisan sin patinar y se asientan al parar; de una escena a otra nadie se encima, y en ninguna le tapan la cara a nadie. (PR 263, en `main`)
   En la app, las ventanas salen de donde se tocó y vuelven ahí, las pestañas se relevan sin hueco, el recibo sale antes y del portón se pasa a la app sin corte. Una prueba avisa si vuelve un salto. [645, 647, 649]
+- **El reino de la montaña** (lote 20, campamentos 650 a 659; PR 264, 265, 266, 268, 269, 271 y 273, en `main`, y la del encendido): la primera montaña nueva de la idea 56, con su pueblo, su orilla, sus fiestas y todas sus fotos.
+  **Es el mapa que ve la familia.** Cada aparato puede escoger otro en «Tu cuenta» → Apariencia, y el valle de siempre sigue entero ahí. Para volver todos a él sin otra versión: `MUNDO=valle` en el servidor. [656]
 - **Toda la app en 3D**: la portada, el modo TV, la película, el Modo ambiental, la entrada, los iconos y cada tarjeta, ventana y lámina. La lista, con lo que se revisó y cómo: [todo-en-3d.md](todo-en-3d.md).
 - **Más ligero**: en el monitor de 240 Hz el valle pasó de 134 a 200 cuadros por segundo con el lote 1, y el lote 3 dibuja un tercio de los triángulos. El iPhone 15 Pro Max va a 59.
 
@@ -62,8 +64,8 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
   Los lugares a los que ya se llegó no cambian, y las cinco regiones de la orilla que faltan (bosque, cafetal, talleres, cañón y cerro) son de este valle. Hoy `orilla.js: lugarDeParada` da los mismos 36 para siempre.
 - **Cada mapa es un mundo completo** (el dueño, 25 dic 2026: «cada parte debe ser digna representación de su paisaje, osos, casas y todo lo que lleva dicho valle»). Campamentos, paradas, casas, plaza, ropa y oficio de los osos,
   plantas, animales, escuela, transportes y luz de noche se diseñan para él; no se acomodan ni se repintan. Los osos siguen siendo blancos, la plaza conserva su tamaño y sus sitios, y las tradiciones se celebran en todos. Se hacen de uno en uno. Y corren bien en PC y en teléfono: cada mapa se descarga solo cuando toca, con su peso y sus llamadas medidos junto al valle de hoy, y con versión ligera.
-- **La montaña de hoy se rediseña como «El reino de la montaña»**: el dueño vio las fotos el 25 dic 2026 y lo aprobó («está perfecto el reino»). **Es el lote 20, solo eso y en su propia sesión**, en tres PR; hasta el tercero solo se ve con `/?mundo=reino`,
-  y antes de ese el dueño lo prueba en su monitor y en su iPhone. El encargo está en `LA-MONTANA.md`, apartado 11 (rama `claude/bocetos-montana-siguiente`). En todos los mapas, «Tú» sube de forma creíble y siempre se le ve la cara.
+- **La montaña de hoy se rediseña como «El reino de la montaña»**: el dueño vio las fotos el 25 dic 2026 y lo aprobó («está perfecto el reino»). **Fue el lote 20, solo eso y en su propia sesión**, y se encendió para la familia
+  después de que el dueño lo probó. El encargo está en `LA-MONTANA.md`, apartado 11 (rama `claude/bocetos-montana-siguiente`). En todos los mapas, «Tú» sube de forma creíble y siempre se le ve la cara.
 - **Los demás mapas, de uno en uno y con la vara del reino.** El orden, aprobado ese día: las islas del cielo, el volcán (con el pueblo de teja de hoy, que se guarda), la ceiba, la ola, los pinares, la tortuga y la geoda; el acantilado queda en reserva y el oso, para el bitcoin entero.
   Se descartan el río que sube y el cuerno, sin borrarlos. La sesión de bocetos los dibuja; construir cada uno es un lote aparte.
 - **Cada mapa lleva también la ambientación de los eventos del valle** (el dueño, 25 dic 2026: «habrá que ver también la ambientación para los diferentes eventos que ocurren en el valle»). Las tradiciones, sus fechas, sus trajes y sus guiones son los mismos en todos; cambia con qué y dónde se celebran.
@@ -84,17 +86,17 @@ Una página para seguir sin leer todo lo demás. Las reglas están en [CLAUDE.md
 - En el iPhone, pasar de una pestaña a otra y ver si la cámara va pareja y no hace esperar; y subir al teleférico y al globo. [561, 562, 563]
 - Mirar en el iPhone y en el monitor que el valle sigue igual de fluido con el lote 19 («Medir este aparato»; antes, 59 y unos 200 cuadros por segundo), y que abrir ventanas y cambiar de pestaña va parejo. [649]
 - Mandar un sticker y un clip desde el iPhone, y ver si WhatsApp los toma bien. [602, 605]
+- En la tele de la sala y en los teléfonos de la familia, ver que el reino va fluido y que al escoger mapa las nubes pasan sin corte. [656]
 - Lo que solo puede hacer el dueño: [pendientes.md](pendientes.md). De las cien ideas, lo que queda está en [proxima-version.md](proxima-version.md).
 
 ## Los lotes que faltan
 Lo pidió el dueño el 24 dic 2026: las 57 ideas que quedaban ese día van por lotes, **una sesión por lote**. El reparto es una propuesta: él puede cambiar el orden cuando quiera. Qué es cada idea está en [proxima-version.md](proxima-version.md).
 
-Los de ese reparto ya están todos hechos. Faltan la orilla, que va por regiones, y las montañas nuevas de la idea 56, que se cuentan más abajo:
+Los de ese reparto ya están todos hechos. Faltan la orilla, que va por regiones, y las demás montañas nuevas de la idea 56:
 
 | Lote | Qué es | Ideas | Ojo |
 |---|---|---|---|
-| 20 | El reino de la montaña | 56, la primera | En marcha desde el 25 dic 2026, en tres PR. **El primero, en `main`** (#264): el interruptor y la montaña (650, 651, 652). **El segundo, en `main`** (#265): el pueblo, la orilla y las fiestas (653, 654). Los dos solo se ven con `/?mundo=reino`; el valle de siempre sale idéntico. **Lo que dejó su revisión, en `main`** (#266): la plaza sin taparse, en los dos mapas (655). El dueño ya lo probó y lo quiere de mapa principal. Quedaba en tres partes: **A**, en `main` (#268), lo que estaba mal (656 y 657): piezas en el aire, el río cortado, la sombra del faro, el gato, el saldo y el paraguas; **B**, en `main` (#269), la segunda revisión del paisaje, diez lugares (658 y 659); **C**, hecho y por mezclar (#271), el selector de mapa en «Tu cuenta» → Apariencia, las fotos del reino y el camino sin nada cruzado. **Falta encenderlo para todos**: una línea y su aviso (656), en un PR aparte, cuando el dueño lo haya probado en su computadora, su teléfono y su tele. Campamentos 650 a 659 |
-| 21 | El mundo remendado | 56, la segunda | En marcha desde el 26 dic 2026; el dueño le dio prioridad sobre los demás mapas. En cuatro PR: **A**, en `main` (#270), lo que comparten los mapas y la malla apretada (660); **B**, hecho y por mezclar (#272), el mundo: montaña, camino, campamentos y cielo (661), pueblo (662), lugares y letreros (663) y orilla (664); **C**, su gente y las fiestas; **D**, el encendido, después de que el dueño lo pruebe. Hasta el D solo se ve con `/?mundo=remiendo`. El encargo, en `LA-MONTANA.md`, apartado 18. Campamentos 660 a 669 |
+| 21 | El mundo remendado | 56, la segunda | En marcha desde el 26 dic 2026; el dueño le dio prioridad sobre los demás mapas. En cuatro PR: **A**, en `main` (#270), lo que comparten los mapas y la malla apretada (660); **B**, en `main` (#272), el mundo: montaña, camino, campamentos y cielo (661), pueblo (662), lugares y letreros (663) y orilla (664); **C**, su gente y las fiestas; **D**, el encendido, después de que el dueño lo pruebe. Hasta el D solo se ve con `/?mundo=remiendo`. El encargo, en `LA-MONTANA.md`, apartado 18. Campamentos 660 a 669 |
 | 22 | Los tres hermanos | – | En marcha desde el 26 dic 2026: los tres osos de la cumbre andan por el mapa según la hora. En tres PR: **A**, hecho y por mezclar, el valle de siempre; **B**, el reino, la tele, el Modo ambiental, los clips y encenderlo para todos; **C**, el mundo remendado. Hasta el B solo se ve con `/?hermanos=1`. El encargo, en `LA-MONTANA.md`, apartado 17. Campamentos 670 a 679 |
 
 **La orilla, región por región.** El lote 8 hizo el lago y sus cuentas; faltan cinco regiones. Son 36 lugares en

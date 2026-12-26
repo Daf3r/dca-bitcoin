@@ -1,17 +1,19 @@
 # 656 · El día del cambio
 
-Cada aparato ya puede escoger el reino, con todas sus fotos, y **quien no escoge sigue viendo el valle de siempre**. Así el dueño lo prueba en su computadora, su teléfono y su tele. Que sea el mapa de todos es un PR aparte, de una línea, cuando él dé el visto bueno.
+**La familia ve el reino de la montaña**, y cada aparato puede escoger otro mapa. Fue en dos pasos: primero se pudo escoger, con todas sus fotos, para que el dueño lo probara en su computadora, su teléfono y su tele; con su visto bueno pasó a ser el de todos.
 
 ## Encenderlo y volver
 | Para | Qué se hace |
 |---|---|
-| Que la familia vea el reino | En `app/static/mapa.js: MAPAS`, el reino sube al primer renglón: la familia ve el primero. En ese mismo cambio va su entrada en «Qué hay de nuevo», `2026-12-wk-el-reino-de-la-montana`, y el orden que espera `elegir_mapa.mjs` |
-| Volver al valle sin esperar otra versión | `MUNDO=valle` en el `.env` del servidor y `docker compose up -d` |
+| Que la familia vea un mapa | En `app/static/mapa.js: MAPAS`, sube al primer renglón: la familia ve el primero. En ese mismo cambio va su entrada en «Qué hay de nuevo». Las pruebas toman el orden de esa lista |
+| Que un aparato vuelva al valle | «Tu cuenta» → Apariencia → «Mapa» |
+| Volver todos al valle sin esperar otra versión | `MUNDO=valle` en el `.env` del servidor y `docker compose up -d` |
 | Ver uno u otro en una pestaña, sin cambiar nada | `/?mundo=reino` o `/?mundo=valle`, como en el [650](650-los-mundos-del-valle.md) |
 
 - **Lo decide el servidor, para todos a la vez.** Pone `data-mundo` en la página antes de pintar, y de ahí sale qué valle en 3D se baja. Un nombre que no existe da el de la familia y deja un aviso en el registro.
 - **Nada se queda a medias en los aparatos**: el mapa entra en la huella de la versión, así que al cambiar se piden de nuevo las hojas y los módulos. Las fotos también, porque llevan su huella.
-- **Las pruebas siguen con el valle de hoy** (`servidor_prueba.py` y `test_api.py` ponen `MUNDO=valle` si nadie dice otra cosa). El reino tiene las suyas: `el_reino.mjs`, `la_subida.mjs` y `la_foto_fija.mjs`.
+- **Quien ya había escogido se queda con lo suyo**: su cookie vence al orden de la lista.
+- **Las pruebas de siempre siguen con el valle de siempre** (`servidor_prueba.py` y `test_api.py` ponen `MUNDO=valle` si nadie dice otra cosa): es el único que tiene dibujo, y muchas lo miden. El reino tiene las suyas: `el_reino.mjs`, `la_subida.mjs`, `la_foto_fija.mjs` y `elegir_mapa.mjs`, que parte del mapa de la familia.
 
 ## Cada aparato escoge el suyo
 «Tu cuenta» → Apariencia, **«Mapa»**: una tarjeta por mapa, con su foto y su nombre. Lo pidió el dueño después de probar el reino. Es de cada aparato, como el tema; quien no escoge ve el de la familia, también en la tele y en las visitas.
@@ -106,12 +108,12 @@ Se midió el camino entero de cada mapa, cada 25 cm y a cinco anchos. Había cua
 
 ![Antes y después: el toldo, la entrada de la calle y la mano del mundo remendado](../pulido-visual/656/la-calle.webp)
 
-- **El toldo del metro 175**: el tercer puesto del mercado quedaba debajo de la subida y su toldo la atravesaba, a la altura de la barriga de «Tú». Entre la calle y la subida solo caben dos puestos: el verde se quitó y el amarillo se separó del muro. (`reino/casas.js: mercado`)
+- **El toldo del metro 175**: el tercer puesto del mercado quedaba debajo de la subida y su toldo la atravesaba, a la altura de la barriga de «Tú». Entre la calle y la subida solo caben dos puestos: el amarillo se separó del muro y el verde se mudó al patio de arriba, al otro lado del pozo. Se probó cada medio metro de la calle y en todos los giros, y no hay otro sitio. (`reino/casas.js: mercado`, `patio`)
 - **La entrada de la calle, en el metro 93**: la primera losa colgaba en el aire. Ahora hay dos gradas de lado a lado y su base. (`reino/ladera.js: gradas`)
 - **Los pies**: las losas de la calle son 28 cm más altas que las del prado, y «Tú», el perro y sus huellas iban medio hundidos en ellas. `mundo.js: PISA` dice cuánto más alto se pisa en cada metro; en los otros dos mapas, nada.
 - **La espuma de la cascada** invadía la subida en el metro 179. La caída termina ahora sobre el pasto. (`reino/cascada.js`)
 - **En el mundo remendado**, el dorso de la mano que descansa salía metro y medio por encima del camino y «Tú» la cruzaba con las piernas dentro. El camino va cavado también en ella. (`remiendo/moldes.js`)
-- Ninguna foto enseña de cerca el puesto que se quitó, así que no se repitió ninguna.
+- Ninguna foto enseña de cerca el puesto que se mudó ni ese patio, así que no se repitió ninguna.
 
 ## El río se hundía
 Al sacar las fotos seguidas, la boca del río en la laguna salía cortada, y más cortada en cada una. **Pasaba también en la app, en los dos mapas**: cada vez que el valle se arma otra vez en la misma página (al volver de la película, la tele o el Modo ambiental), `camino.js: rio` hundía el último tramo en la misma lista de puntos con que se hace el terreno. Ahora trabaja sobre una copia. La primera vez se ve como antes.
@@ -130,7 +132,9 @@ De la revisión del 655: a cuatro vecinos **el palo del paraguas les cruzaba la 
 Colgaba tan alto que le tapaba media cara a la abuela en la portada. Cuelga 65 cm más abajo y ella se paró un poco más atrás: el osezno, al levantarse, ya no la roza.
 
 ## El letrero de la parada, sin barra y sin 3D
-Dos errores que salieron al correr las pruebas grandes con el reino puesto.
+Salió al correr las pruebas grandes con el reino de mapa principal.
+
+![Antes y después: el letrero en la foto, en «Todo junto» y el patio del pozo](../pulido-visual/656/el-letrero-y-el-puesto.webp)
 
 - **En «Todo junto», en un teléfono, el letrero y el botón de la plaza quedaban fuera de la pantalla, por arriba.** Pasaba en todos los mapas y desde antes: se colocaban según la barra de pestañas, que ahí no existe. Ahora van por encima de «Anotar compra», y la cámara deja abajo el mismo sitio que con la barra. (`rotulos-3d.js: pie`, `letreroAlPie`)
 - **Donde se ve la foto del reino, el poste le tapaba la cara al globero.** En la foto no está plantado y sube hasta que caben sus letras. Si llega a la plaza va al claro de la derecha, y las letras tampoco le pasan por encima. (`foto-fija.js: caja('globero')`)
@@ -145,4 +149,6 @@ Dos errores que salieron al correr las pruebas grandes con el reino puesto.
 - `node valle3d/caras.mjs --todo` en todas las escenas, con el paraguas y los sombreros ya contados: solo queda la fila de la calabiuza, que pasa por delante del músico. La lluvia y la siesta, también en el reino.
 - `node valle3d/movimiento.mjs --reales 1/1` de la lluvia y la siesta: nadie se encima ni salta.
 - Las fotos, miradas por parejas, la de hoy junto a la del reino: [los lugares](../pulido-visual/656/parejas-lugares.webp), [el calendario](../pulido-visual/656/parejas-calendario.webp) y [los sellos](../pulido-visual/656/parejas-sellos.webp). La foto fija no tiene pareja.
+- **Con el reino de mapa principal**, las pruebas grandes que miran el valle: `MUNDO=reino node tests/tele_3d.mjs` y `MUNDO=reino node tests/pelicula_3d.mjs`, que ya van en el CI.
+- **`test_ui` se queda en el valle.** Se corrió entera con el reino: 85 de sus 124 bloques pasan igual. De los otros 39, uno fue por tiempo y 38 miden el dibujo (estrellas, gallinas, gestos de «Tú»…), que en el reino no se ve porque está la foto. Con el dibujo a la vista, los 39 pasan.
 - **Aquí no se puede probar** un iPhone ni una tele de verdad.

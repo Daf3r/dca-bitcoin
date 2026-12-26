@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wk-el-reino-de-la-montana',
+    items: [
+      'La familia estrena mapa: el reino de la montaña, con sus murallas, sus torres y su camino de piedra.',
+      'Con él cambian el pueblo, la orilla y todas las fotos. El saldo, las metas y los recuerdos siguen igual.',
+      'El valle de siempre sigue ahí. Para volver a él, entra a «Tu cuenta», Apariencia, y tócalo en «Mapa».',
+      'Cada aparato escoge el suyo y lo recuerda.',
+    ],
+  },
+  {
     id: '2026-12-wj-cada-quien-escoge-su-mapa',
     items: [
       'Ya puedes escoger el mapa que se ve en este aparato: está en «Tu cuenta», en Apariencia.',

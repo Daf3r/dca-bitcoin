@@ -5,8 +5,8 @@
  * todavía se está haciendo: se ve solo con `?mundo=<id>`, no sale en Apariencia y el servidor no deja escogerlo.
  * @type {{ id: string, nombre: string, obra?: true }[]} */
 export const MAPAS = [
-  { id: 'valle', nombre: 'El valle de siempre' },
   { id: 'reino', nombre: 'El reino de la montaña' },
+  { id: 'valle', nombre: 'El valle de siempre' },
   { id: 'remiendo', nombre: 'El mundo remendado', obra: true },
 ];
 /** Los que se pueden escoger. */
