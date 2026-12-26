@@ -1,6 +1,7 @@
 // (681) El vuelo de la compra, en la tele: la cámara va hasta «Tú», donde sea que vaya, lo deja a un lado de la pantalla y al otro queda el cielo para la cifra. Desde dónde
 // se mira en cada metro de camino está medido de antemano (`vuelo-plano.js`, que escribe vuelos.mjs); aquí se escoge y se encuadra.
 import * as T from 'three';
+import { tope } from './util.js';
 import { PLANO } from './vuelo-plano.js';
 
 const { abs, atan, atan2, cos, hypot, max, min, PI, sin, tan } = Math;
@@ -34,16 +35,18 @@ export function pisados(p, { p: o }, cosas) {
     return lejos > l - 1.5 && SILUETA.some(([x0, x1, y0, y1]) => px + an > x0 && px - an < x1 && py + al > y0 && py - al < y1) ? [i] : [];
   });
 }
-/** A cuántos de los que andan por ahí les parte la cara el borde, les cae encima la cifra o se la tapa «Tú». `caras`: el centro de cada una y su radio, [x, y, z, r]. Vale para quien sea: los de la cumbre se mueven. */
-function malVistos(p, { p: o, o: mira, fov, lado }, as, caras) {
+/** Cuánto se pierde de las caras que andan por ahí, sumado: de 0 a 1 cada una, y lo peor es la mitad cortada por el borde, porque la que casi no asoma no se echa de menos. Cuenta también la que queda bajo la cifra o detrás de «Tú». `caras`: el centro de cada una y su radio, [x, y, z, r]. Vale para quien sea: los de la cumbre se mueven. */
+export function malVistos(p, { p: o, o: mira, fov, lado }, as, caras) {
   const f = mira.clone().sub(o).normalize(), x = new T.Vector3(-f.z, 0, f.x).normalize(), y = new T.Vector3().crossVectors(x, f), t = tan((fov * PI) / 360), v = new T.Vector3(p.x, p.y, p.z).sub(o), tu = v.dot(f), tx = v.dot(x), ty = v.dot(y);
-  return caras.filter(([a, b, c, r]) => {
+  return caras.reduce((suma, [a, b, c, r]) => {
     v.set(a, b, c).sub(o);
     const lejos = v.dot(f), py = v.dot(y) / lejos / t, px = v.dot(x) / lejos / t / as, ry = r / lejos / t, rx = ry / as, k = tu / lejos;
-    if (lejos < 1.5 || ry < 0.02 || abs(px) > 1 + rx || abs(py) > 1 + ry) return false;
+    if (lejos < 1.5 || ry < 0.02 || abs(px) > 1 + rx * 1.5 || abs(py) > 1 + ry * 1.5) return suma; // las orejas y los hombros salen de la cara
     const enLaCifra = as > 1.2 && -px * lado > 0.02 - rx && py > 0.1 - ry, x0 = v.dot(x) * k - tx, y0 = v.dot(y) * k - ty;
-    return abs(px) > 1 - rx || abs(py) > 1 - ry || enLaCifra || (lejos > tu - 1 && SILUETA.some(([q, w, e, g]) => x0 + r * k * 0.6 > q && x0 - r * k * 0.6 < w && y0 + r * k * 0.6 > e && y0 - r * k * 0.6 < g));
-  }).length;
+    const fuera = max(tope((abs(px) + rx * 1.1 - 1) / (rx * 2.6)), tope((abs(py) + ry - 1) / (ry * 2.5))), m = r * k * 0.8;
+    const detras = lejos > tu - 1 ? SILUETA.reduce((n, [q, w, e, g]) => n + (max(0, min(x0 + m, w) - max(x0 - m, q)) * max(0, min(y0 + m, g) - max(y0 - m, e))) / (4 * m * m), 0) : 0;
+    return suma + min(1, 4 * fuera * (1 - fuera) + detras + (enLaCifra ? 1 : 0));
+  }, 0);
 }
 /** Desde dónde mirar a «Tú» en el metro `s` del camino: la cámara, de qué lado queda él, si detrás de la cifra hay cielo y, si no hay toma sin eso, los letreros que quedarían a medias. */
 export function haciaTu(p, s, as, cosas = [], gorro = GORRO, caras = []) {

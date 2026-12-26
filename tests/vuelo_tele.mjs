@@ -1,5 +1,5 @@
 // (681) El vuelo de la compra, medido: en todo el camino de los tres mapas y con cada cosa que «Tú» puede llevar puesta, cabe entero en la pantalla, la cifra no le cae
-// encima ni a él ni a la cara de los tres de la cumbre, ningún letrero del camino se queda medio escondido detrás de él, y el del prado queda por encima de lo que recorta una tele.
+// encima ni a él ni a la cara de los tres de la cumbre, la toma cuida las de los tres hermanos cuando andan a su lado, ningún letrero del camino se queda medio escondido detrás de él, y el del prado queda por encima de lo que recorta una tele.
 // Todo con la patita en alto, que es como se le ve mientras se lee la cifra. Sin pintar un píxel.
 //   node tests/vuelo_tele.mjs            · MUNDO=reino, para uno solo
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,8 @@ let mal = 0;
 const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { console.log(`${si ? '✓' : '✗'} ${que}`); if (!si) mal++; };
 const entrada = `import * as T from 'three';
 import { montar } from './montar.js';
-import { enCamino, largos } from './terreno.js';
+import { enCamino, enLargo, largos } from './terreno.js';
+import { haciaTu, malVistos } from './vuelo-tele.js';
 const ROPA = ['senda', 'faro', 'molino', 'tren', 'cristal', 'nido', 'cabina'];
 /** Todos los puntos de un osito, en la pantalla: [izquierda, arriba, derecha, abajo], de -1 a 1. */
 const caja = (obj, cam) => {
@@ -67,8 +68,15 @@ window.mide = async (an, al, libros) => {
     yo.obj.updateMatrixWorld(true);
     yo.obj.traverseVisible((o) => { const p = o.isSkinnedMesh && o.geometry.attributes.position; if (p && tablas.length) for (let i = 0; i < p.count; i += 5) { w.fromBufferAttribute(p, i); o.applyBoneTransform(i, w); w.applyMatrix4(o.matrixWorld).project(a.cam); if (tablas.some(([, x, y, r, h]) => Math.abs(w.x - x) < r && Math.abs(w.y - y) < h)) { medias.push(s); return; } } });
   }
+  // Con los tres hermanos a su lado, que es donde lo saludan: el de la camisita a unos seis metros y el guía, con el chiquitín a hombros, a once. Cuánto se pierde de sus caras, de 0 a 3, con la toma que se escoge y con la primera de la lista.
+  const ellos = [];
+  for (let m = 12; m < L - 16; m += L / 60) for (const lado of [1, -1]) {
+    const p = enLargo(m).p, c = enLargo(m + lado * 6).p, g = enLargo(m + lado * 11).p, caras = [[c.x, c.y + 4.1, c.z, 1.8], [g.x, g.y + 5.1, g.z, 2.2], [g.x, g.y + 7.1, g.z, 1.5]];
+    const toma = haciaTu(p, m, an / al, [], undefined, caras), fija = haciaTu(p, m, an / al);
+    ellos.push([malVistos(p, toma, an / al, caras), malVistos(p, fija, an / al, caras)]);
+  }
   v.destruye();
-  return { alza, roca, sale, letrero, alto, medias: [...new Set(medias)] };
+  return { ellos, alza, roca, sale, letrero, alto, medias: [...new Set(medias)] };
 };`;
 /** Libros que acaban de pasar una etapa, o un poco después. */
 const LIBROS = [101e3, 107e3, 115e3, 251e3, 262e3, 28e4, 5e5, 505e3, 52e4, 5756e2, 76e4, 8e5].map((s) => {
@@ -83,10 +91,12 @@ try {
     const p = await b.newPage(); p.on('pageerror', (e) => { mal++; console.error(e.stack?.slice(0, 600)); }); p.setDefaultTimeout(160_000);
     await p.evaluate(sinTarjeta);
     await p.addScriptTag({ content: outputFiles[0].text });
-    const { alza, roca, sale, letrero, alto, medias } = await p.evaluate((l) => window.mide(1920, 1080, l), LIBROS), n = mundo || 'valle';
+    const { ellos, alza, roca, sale, letrero, alto, medias } = await p.evaluate((l) => window.mide(1920, 1080, l), LIBROS), n = mundo || 'valle';
     if (process.env.DICE) console.log(n, JSON.stringify(alto), JSON.stringify(letrero.map((x) => +x.toFixed(3))), `\n${sale.map((q) => `${q.m} ${q.traje} lado ${q.lado} ${q.tu} | ${q.caras.map((f) => f.map((x) => x.toFixed(2)))}`).join('\n')}`);
     cumple(!roca.length, `${n}: detrás del saldo, con su aire y corrido adonde se corre, solo hay cielo${roca.length ? `: a ${roca} no` : ''}`);
     cumple(!alza.pisa && alza.cima[1] > 0.08 && alza.cima[1] < 0.5 && alza.tu[3] > -0.6, `${n}: al llegar a una meta se ven la cumbre y «Tú», y la cifra tiene solo cielo detrás${process.env.DICE || alza.pisa ? `: ${JSON.stringify(alza)}` : ''}`);
+    const pierde = (/** @type {number} */ k) => ellos.reduce((/** @type {number} */ suma, /** @type {number[]} */ q) => suma + q[k], 0) / ellos.length;
+    cumple(ellos.length > 90 && pierde(0) < 1.1 && pierde(0) < pierde(1) * 0.6, `${n}: con los tres hermanos a su lado, la toma cuida sus caras: se pierde ${pierde(0).toFixed(2)} de tres (con la primera de la lista, ${pierde(1).toFixed(2)})`);
     const corta = sale.filter((q) => q.tu[1] > 0.985 || q.tu[0] < -0.98 || q.tu[2] > 0.98);
     cumple(!corta.length, `${n}: «Tú» cabe entero en ${sale.length} puntos del camino, lleve lo que lleve${corta.length ? `: se corta en ${corta.map((q) => `${q.m} (${q.traje}, ${q.tu[1]})`)}` : ''}`);
     // La cifra ocupa, del lado contrario, de un 2.5 % de la orilla al centro, y de 0.86 a 0.18 de alto.
