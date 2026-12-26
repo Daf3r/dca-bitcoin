@@ -37,6 +37,25 @@ try {
   assert.equal(queda.dibujo, 'visible', 'queda el dibujo');
   assert.equal(queda.lienzo, 0, 'sin un lienzo vacío encima');
   await cerrar();
+  // (656) En el monitor, la cifra y su renglón se acaban antes de la montaña con cualquier importe: en el reino empieza unos 60 px a la izquierda del centro, y su bandera, unos 100.
+  const mil = await servidor('mil');
+  for (const mundo of ['valle', 'reino']) for (const width of [1100, 1366, 1440, 1600, 1920, 2560]) {
+    const q = await pagina(b, mil.url, { width, height: Math.round(width * 0.5625), hora: 10 });
+    await q.p.goto(`${mil.url}/?mundo=${mundo}`);
+    await q.p.waitForFunction(() => document.querySelector('.sd-gan') && document.querySelector('.sd-rt'));
+    for (const [v, g, r] of [['$925', '+$31 (+3.5%)', '+$12'], ['$88,420.15', '+$12,310.40 (+16.2%)', '+$1,204.10'], ['$108,234,567.89', '+$42,310,400.12 (+166.2%)', '+$1,204,100.55']]) {
+      const m = await q.p.evaluate(([v, g, r]) => {
+        const de = (/** @type {string} */ k) => /** @type {HTMLElement} */ (document.querySelector(k)), pon = (/** @type {Element} */ e, /** @type {string} */ t) => { const n = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let u = null; while (n.nextNode()) if (/\d/.test(n.currentNode.nodeValue ?? '')) u = n.currentNode; if (u) u.nodeValue = t; };
+        pon(de('.sd-v'), v); pon(de('.sd-gan'), g); pon(de('.sd-rt'), r);
+        const der = (/** @type {string} */ k) => Math.max(...[...document.querySelectorAll(k)].map((e) => e.getBoundingClientRect().right));
+        return { linea: der('.saldo-d > :not([hidden])'), sats: der('.saldo-v *'), centro: innerWidth / 2 };
+      }, [v, g, r]);
+      assert.ok(m.linea <= m.centro - 90, `${mundo} a ${width}, con ${v}: el renglón acaba en ${m.linea} y la montaña empieza en ${m.centro - 90}`);
+      if (mundo === 'reino' && width < 1800) assert.ok(m.sats <= m.centro - 60, `${mundo} a ${width}: «sats» acaba en ${m.sats}, encima de la bandera (${m.centro - 60})`);
+    }
+    await q.cerrar();
+  }
+  mil.parar();
   // Con «Esenciales» y «Ninguno» no hay 3D: aunque se pida el reino, se ve el dibujo entero y no se baja nada suyo.
   for (const efectos of ['esenciales', 'ninguno']) {
     const q = await pagina(b, s.url, { width: 390, height: 844, hora: 10, efectos }), baja = /** @type {string[]} */ ([]);
@@ -49,5 +68,5 @@ try {
     await q.foto(`reino-${efectos}`);
     await q.cerrar();
   }
-  console.log('Los mapas: cada uno se baja solo cuando toca, sigue al recargar, y sin la peña queda el dibujo.');
+  console.log('Los mapas: cada uno se baja solo cuando toca, sigue al recargar, sin la peña queda el dibujo, y el saldo no toca la montaña.');
 } finally { await b.close(); s.parar(); }

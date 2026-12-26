@@ -132,7 +132,9 @@
       cual ??= sessionStorage.getItem('libro.mundo');
     } catch { /* sin memoria, lo que diga la dirección */ }
     cual ??= raiz.dataset.mundo;
-    return Object.hasOwn(MAPAS, cual ?? '') ? MAPAS[cual] : undefined;
+    if (!Object.hasOwn(MAPAS, cual ?? '')) return undefined;
+    raiz.dataset.mapa = cual; // para los estilos: su montaña no empieza donde la del valle
+    return MAPAS[cual];
   })();
   /** El módulo del valle en 3D (`montar`), con la versión de quien lo pide. @param {string} de su `import.meta.url` */
   function moduloDelValle(de) {

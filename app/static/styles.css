@@ -1604,6 +1604,11 @@ html:is([data-efectos="todos"], [data-efectos="esenciales"]) .aviso[data-sello] 
 @media (min-width: 1100px) {
   .escena { height: 86vh; min-height: 620px; max-height: 880px; }
   .saldo { top: 110px; left: max(48px, calc(50% - var(--medio-ancho))); right: auto; width: min(52%, calc(var(--medio-ancho) * 1.2)); }
+  /* (656) El renglón de abajo se acaba antes de la montaña, que en los dos mapas empieza unos 90 px a la izquierda del centro: lo que no cabe baja entero. */
+  html:not([data-tv]) .saldo-d { max-width: calc(50vw - max(48px, 50vw - var(--medio-ancho)) - 116px); }
+  /* La cifra y su «sats», igual: en el reino, de 1100 a 1799 px, tapaban la bandera de la torre. */
+  @media (max-width: 1799px) { html[data-mapa="reino"]:not([data-tv]) .saldo { width: calc(50vw - max(48px, 50vw - var(--medio-ancho)) - 72px); } }
+  @media (max-width: 1239px) { html[data-mapa="reino"] .saldo #esc-datos button { padding-inline: 9px; } }
   /* Deja sitio a «sats» en la misma línea sin invadir la montaña. */
   .cifra-grande { font-size: clamp(1.25rem, min(max(2.25rem, 80cqi / (var(--n, 7) * 0.575)), var(--cg-cabe)), 8rem); }
   .cima { padding-inline: max(48px, calc(50vw - var(--medio-ancho))); }
