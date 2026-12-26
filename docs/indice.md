@@ -276,5 +276,6 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [677-la-siesta-de-los-tres.md](campamentos/677-la-siesta-de-los-tres.md): la siesta con la abuela, los trompos y el paquete del cartero.
 - [678-buscan-al-gato.md](campamentos/678-buscan-al-gato.md): buscan al gato, que está encima del mural.
 - [679-el-atardecer.md](campamentos/679-el-atardecer.md): el atardecer en la playa de atrás, y **qué se revisó en todo el lote**.
+- [690-la-sombra-ligera.md](campamentos/690-la-sombra-ligera.md): **la sombra ligera**: lo muy pequeño se ve igual pero no se dibuja otra vez para la sombra; cuánto ahorra en los tres mapas, qué conserva toda su sombra y por qué lo de detrás del cerro no hizo falta.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

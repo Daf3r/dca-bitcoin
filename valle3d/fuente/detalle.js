@@ -60,6 +60,16 @@ export function detalles(e, cam, abre) {
     if (!I) return;
     const l = new T.BufferGeometry();
     for (const [n, a] of Object.entries(q.g.attributes)) l.setAttribute(n, a); // los mismos datos: en la gráfica no ocupan dos veces
+    // (690) También en esta lo chico va al final. Los puntos son los mismos: se mira de cuál de las dos mitades es cada triángulo.
+    const { grandes } = q.g.userData;
+    if (grandes) {
+      const x = q.g.index.array, es = new Uint8Array(q.g.attributes.position.count), chicos = [];
+      for (let i = 0; i < grandes; i++) es[x[i]] = 1;
+      let v = 0;
+      for (let i = 0; i < I.length; i += 3) if (es[I[i]]) { I[v++] = I[i]; I[v++] = I[i + 1]; I[v++] = I[i + 2]; } else chicos.push(I[i], I[i + 1], I[i + 2]);
+      if (v && v < I.length) l.userData.grandes = v;
+      I.set(chicos, v);
+    }
     l.setIndex(new T.BufferAttribute(q.g.attributes.position.count < 65536 ? Uint16Array.from(I) : I, 1));
     l.boundingSphere = q.g.boundingSphere;
     l.boundingBox = q.g.boundingBox;

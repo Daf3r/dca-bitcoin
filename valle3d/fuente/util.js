@@ -94,6 +94,16 @@ const giro = new T.Matrix3();
 /** La matriz de lo que se pone en `donde`, dentro de `m`. */
 const puesta = (m, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, sx = s, sy = s, sz = s }) => m.clone().multiply(new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3(sx, sy, sz)));
 
+/** (690) Lo que mide la pieza `g`, de punta a punta, al cuadrado. */
+const talla2 = ({ attributes: { position: { array: P } } }) => {
+  let s = 0;
+  for (let k = 0; k < 3; k++) { let a = Infinity, b = -Infinity; for (let i = k; i < P.length; i += 3) { if (P[i] < a) a = P[i]; if (P[i] > b) b = P[i]; } s += (b - a) ** 2; }
+  return s;
+};
+// (690) La sombra ligera: al dibujar la sombra de una malla se para donde empieza lo chico, que va al final (`geometria`). Lo que se enseña a trozos (los letreros, las uvas) no lleva `grandes`.
+T.Mesh.prototype.onBeforeShadow = (_r, _o, _c, _s, g) => { if (g.userData.grandes) g.setDrawRange(0, g.userData.grandes); };
+T.Mesh.prototype.onAfterShadow = (_r, _o, _c, _s, g) => { if (g.userData.grandes) g.setDrawRange(0, Infinity); };
+
 /** Cuánto se redondea todo lo que se modela. En un teléfono, menos (montar.js: `LIGERO`). */
 export const obra = { detalle: 1 };
 /**
@@ -105,6 +115,7 @@ export class Modelo {
   constructor(de) {
     this.tinte = de ? tintura(de) : null;
     this.partes = [];
+    this.chica = 0.4; // lo que mide menos no hace sombra: está en `geometria`
     this.m = new T.Matrix4();
     this.hueso = 0;
     this.detalle = obra.detalle; // menos de 1 quita cortes a todo lo redondo
@@ -201,7 +212,11 @@ export class Modelo {
     const g = new T.ExtrudeGeometry(forma, { depth: fondo, bevelEnabled: !!o.bisel, bevelSize: o.bisel || 0, bevelThickness: o.bisel || 0, bevelSegments: 2, curveSegments: o.curva ?? 10 });
     return this.pon(g, color, o);
   }
-  geometria() {
+  /**
+   * (690) `chica`: la pieza que mide menos, de punta a punta, se ve igual pero no hace sombra, que a ese tamaño no se nota: 40 cm, o lo que valgan en las medidas de quien la pide. Tampoco la que
+   * lleva `sinSombra`, porque debajo tiene otra que ya la hace. `0`: todo hace sombra y las piezas quedan en el orden en que se pusieron.
+   */
+  geometria(chica = this.chica) {
     const de = this.partes, junta = new T.BufferGeometry();
     this.partes = [];
     let n = 0, m = 0;
@@ -213,14 +228,37 @@ export class Modelo {
       junta.setAttribute(k, new T.BufferAttribute(todo, cada));
     }
     const orden = new (n > 65535 ? Uint32Array : Uint16Array)(m);
-    let v = 0, base = 0;
-    for (const { attributes: a, index: { array: x } } of de) {
-      for (let i = 0; i < x.length; i++) orden[v++] = x[i] + base;
-      base += a.position.count;
+    let v = 0;
+    const chicas = de.map((g) => chica > 0 && (g.sinSombra || talla2(g) < chica * chica));
+    for (const vuelta of [false, true]) {
+      let base = 0;
+      de.forEach(({ attributes: a, index: { array: x } }, k) => {
+        if (chicas[k] === vuelta) for (let i = 0; i < x.length; i++) orden[v++] = x[i] + base;
+        base += a.position.count;
+      });
+      if (!vuelta && v && v < m) junta.userData.grandes = v;
     }
     junta.setIndex(new T.BufferAttribute(orden, 1));
     return junta;
   }
+}
+/** (690) `junta` es la suma de `de`, en ese orden: lo chico de cada una pasa al final, como en `geometria`. */
+export function sombraLigera(junta, de) {
+  if (!de.some((g) => g.userData.grandes)) return junta;
+  const x = junta.index.array, orden = x.slice();
+  let v = 0;
+  for (const chico of [false, true]) {
+    let ini = 0;
+    for (const { index: { count: n }, userData: { grandes = n } } of de) {
+      const trozo = chico ? x.subarray(ini + grandes, ini + n) : x.subarray(ini, ini + grandes);
+      orden.set(trozo, v);
+      v += trozo.length;
+      ini += n;
+    }
+    if (!chico) junta.userData.grandes = v;
+  }
+  junta.index.array.set(orden);
+  return junta;
 }
 const guardadas = new Map();
 /** Una forma que se repite se hace una vez. */

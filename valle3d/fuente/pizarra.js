@@ -94,7 +94,7 @@ export function tejado(m, w, d, alto, { a = 0.42, semi = 1, lajas, lomo = '#2238
   const az = semilla(semi * 97 + 5), largo = d / 2 + a, H = alto * (largo / (d / 2)), baja = -(H - alto), W = w + a * 1.5, an = atan2(H, largo), L = hypot(largo, H);
   for (const s of [1, -1]) {
     const { g, col } = faldon(W, largo, H, null, az, 1, lajas ? 0 : semi % 4, lajas), ry = s > 0 ? 0 : PI;
-    m.en({ y: baja + 0.06, ry }, () => m.pon(g, new Float32Array(col)));
+    m.en({ y: baja + 0.06, ry }, () => { m.pon(g, new Float32Array(col)).partes.at(-1).sinSombra = true; }); // la hace la losa de debajo
     m.en({ y: baja, ry }, () => {
       m.caja(W, 0.12, L + 0.02, '#5a4636', { y: H / 2 - 0.02, z: largo / 2, rx: an });
       for (const x of [-1, 1]) m.bloque(0.2, 0.26, L + 0.16, VIGA, { x: (x * (W + 0.1)) / 2, y: H / 2 + 0.04, z: largo / 2, rx: an, r: 0.05 });

@@ -64,7 +64,7 @@ function armazon() {
     return h;
   };
   const cierra = () => {
-    const [PIEL, LINEA] = pielYLinea(), g = m.geometria(), h = g.attributes.hueso, n = h.count, si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4), ix = g.index.array, fuera = [], c = new T.BufferGeometry();
+    const [PIEL, LINEA] = pielYLinea(), g = m.geometria(0), h = g.attributes.hueso, n = h.count, si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4), ix = g.index.array, fuera = [], c = new T.BufferGeometry();
     for (let i = 0; i < n; i++) { si[i * 4] = h.getX(i) % 100; sw[i * 4] = 255; }
     g.setAttribute('skinIndex', new T.BufferAttribute(si, 4));
     g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4, true));
