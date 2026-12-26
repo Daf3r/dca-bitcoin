@@ -7,6 +7,7 @@ import { CONTORNOS } from './contornos.mjs';
 import { orillaDelPuerto } from './puerto-orilla.mjs';
 import { ceibas } from './ceiba.mjs';
 import { remiendos } from './remiendo.mjs';
+import { llegadasDelRemiendo } from './remiendo-llegadas.mjs';
 import { paradasDelRemiendo } from './remiendo-paradas.mjs';
 import { volcanes } from './volcan.mjs';
 
@@ -520,7 +521,7 @@ function pinoDeSiempre(n = 9) {`), ['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 
     'lejania.js': [conNubes[0], [/G\.add\(im, segunda\(\)\);/, 'G.add(im); G.add(nubesPropias()); void segunda;'], ...MAR] });
   volcanes(V, { PUERTAS, con, lee, terreno, piezas, roca, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre });
   remiendos(V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre, MAR, CUMULOS });
-  paradasDelRemiendo(V, { lee, cambia });
+  paradasDelRemiendo(V, { lee, cambia }); llegadasDelRemiendo(V, { lee, cambia });
   ceibas(V, { PUERTAS, con, lee, terreno, esculpida, roca, CERRO, COMUN, TIERRA, FAROLES, conNubes, teleferico, cambia, entre });
   // ── El pueblo de abajo. «a»: el de hoy, con detalles del reino. «b»: vestido entero. Nadie se muda y no falta ningún lugar. ──
   const VALLE = readFileSync(new URL('./montes/reino-valle.js', import.meta.url), 'utf8'), [DETALLES, ENTERO] = VALLE.split('/*VESTIDO*/\n');

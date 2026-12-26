@@ -1342,3 +1342,18 @@ Piezas en `montes/remiendo-hitos.js`; mismo vestido. Cada uno ocupa 36 metros. F
 - **`dedal`** (3.29 millones): una torre de plata. «Tú» entra por la puerta, se ve subir por dos ventanas inclinadas y saluda desde el balcón. Por dentro, la escalera le da la vuelta a un carrete. El sombrero cabe debajo de la cúpula en todo el recorrido: al principio se salía.
 - **`puntada`** (3.26 millones): un arco de hilo de tres cabos que entra y sale del lago por botones que flotan. «Tú» jala la punta y una perla de luz recorre el arco entero.
 - **Lo que les critico**: de día, el arco es de un verde muy parejo; donde luce es de noche.
+
+### Bloque 3: lo que se enciende al llegar
+
+Vestido `m-remiendo-l`; piezas en `montes/remiendo-llegadas.js`. En la app, `avanzaLlegadas(s, dt)` corre en cada cuadro con los metros andados; en una foto, `llegaHace` dice hace cuántos segundos llegó «Tú». Fotos en `tomas/remiendo-llegadas.json` y su tira: `pagina/img/m-l-<campamento>.webp`.
+
+| Campamento | Sin llegar | Al llegar | «Tú», parado ahí |
+|---|---|---|---|
+| **100k**, el taller | La cortina de retazos, abajo, y sin luz | Sube la cortina, se prende el taller y el hilo sale del carrete, cruza y pasa por la hebilla | Jala hilo del carrete, una mano tras otra |
+| **1M**, la palma | La esfera gira despacio, apagada | Se prende y suelta un aro de luz | Mira el otro mundo, con una mano abierta |
+| **10M**, la cumbre | La capucha, con su pespunte de siempre; la nieve, sin huellas | El hilo le cose el borde a la capucha, desde arriba y por los dos lados, hasta el botón | El de siempre en la cumbre |
+
+- **Ya pasado**, se queda encendido. Si el saldo baja de un campamento, se apaga como se prendió, sin aviso ni color de alarma.
+- El gesto se repite cada 34 segundos y no se guarda nada. Si los efectos están en «esenciales» o «ninguno», debe quedar de una vez en el estado final (`deUna`): eso no se ha visto en imagen.
+- Los halos del taller y de la esfera salieron de la lista fija y ahora dependen de `uLlega`: por eso hay cambios de una línea en `camino.js`, hechos desde `remiendo-llegadas.mjs`.
+- **Sin comprobar**: las huellas en la nieve de la cumbre no se alcanzan a ver desde ninguna de estas cámaras.
