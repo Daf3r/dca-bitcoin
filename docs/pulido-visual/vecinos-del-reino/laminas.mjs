@@ -1,0 +1,52 @@
+// Las láminas de los vecinos del reino. Desde `valle3d/`, con MUNDO=reino y `--import …/con-los-diez.mjs`:
+//   node …/laminas.mjs seis <hoja.png> quien[:alto[:lejos]]…      seis lados de cada quien, a su talla
+//   node …/laminas.mjs fila <hoja.png> quien[:alto[:giro[:ancho]]]…  todos juntos: a color, en negro y al tamaño del teléfono
+//   node …/laminas.mjs tira <hoja.png> quien[:alto[:giro[:gesto]]]…  ocho cuadros de cada quien: `anda` o `esconde`
+//   node …/laminas.mjs pesa - quien…                               cuántos dibujos y triángulos lleva cada quien, con su contorno
+import { writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+
+const valle = process.cwd(), { build } = await import(join(valle, 'mundos.mjs'));
+const [que, salida, ...quienes] = process.argv.slice(2), { chromium } = createRequire(join(valle, '../tests/'))('playwright');
+const { outputFiles } = await build({ entryPoints: [join(valle, 'fuente/retrato.js')], write: false, bundle: true, format: 'iife', minify: true, logLevel: 'warning' });
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+try {
+  const p = await b.newPage();
+  p.on('pageerror', (e) => console.error(e.stack.slice(0, 600)));
+  await p.setContent('<!doctype html><body></body>');
+  await p.addScriptTag({ content: outputFiles[0].text });
+  await p.waitForFunction(() => window.listo);
+  if (que === 'pesa') { for (const q of quienes) { const [n, t] = await p.evaluate((q) => window.pesa(q), q); console.log(q.padEnd(16), String(n).padStart(3), 'dibujos', String(t).padStart(7), 'triángulos'); } }
+  const url = que !== 'pesa' && await p.evaluate(async ([que, l]) => {
+    const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), foto = async (q, v) => { const i = new Image(); i.src = window.retrata(q, v); await i.decode(); return i; };
+    if (que === 'seis') {
+      const A = 400, H = 440, LADOS = [0, 0.8, 1.571, 2.5, 3.1416, -1.571];
+      c.width = A * 6; c.height = H * l.length; g.fillStyle = '#7fa26a'; g.fillRect(0, 0, c.width, c.height);
+      for (const [y, [quien, s = 1, lejos = 1]] of l.entries()) for (const [x, ry] of LADOS.entries()) g.drawImage(await foto([{ quien, t: 1.4, ry, s: +s, fase: 0.0012 }], { an: A, al: H, x: 0, y: 62 * lejos, d: 470 * lejos, sube: 0.12, linea: 0.0017 }), x * A, y * H, A, H);
+    } else if (que === 'tira') {
+      const A = 300, H = 330;
+      c.width = A * 8; c.height = H * l.length; g.fillStyle = '#7fa26a'; g.fillRect(0, 0, c.width, c.height);
+      for (const [y, [quien, s = 1, giro = 0.6, gesto = 'anda']] of l.entries()) for (let i = 0; i < 8; i++) {
+        const u = i / 8, sube = Math.sin(Math.PI * Math.min(1, u * 1.3)), pose = gesto === 'esconde' ? { esconde: sube ** 0.6 } : { anda: 1, zanco: u, va: u * 1.904 };
+        g.drawImage(await foto([{ quien, t: 1.4 + u * 1.2, ry: +giro, s: +s, fase: 0.0012, pose }], { an: A, al: H, x: 0, y: 60, d: 500, sube: 0.12, linea: 0.0017 }), i * A, y * H, A, H);
+      }
+    } else {
+      // Cada quien a su talla, con los pies en la misma línea. Abajo, en negro; y las dos filas, como se ven en un teléfono.
+      const A = 300, H = 430, chico = 0.19, anchos = l.map((q) => +(q[3] ?? 1)), total = anchos.reduce((a, b) => a + b, 0), fila = async (y, k, negro) => {
+        let va = 0.1;
+        for (const [i, [quien, s = 1, giro = 0.35]] of l.entries()) {
+          va += anchos[i];
+          const im = await foto([{ quien, t: 1.4, ry: +giro, s: +s, fase: 0.0012 }], { an: Math.round(A * k * 1.9), al: Math.round(H * k * 1.2), x: 0, y: 66, d: 560, sube: 0.1, linea: k < 1 ? 0.0012 : 0.0015 }), t = document.createElement('canvas'), h = t.getContext('2d');
+          t.width = im.width; t.height = im.height; h.drawImage(im, 0, 0);
+          if (negro) { h.globalCompositeOperation = 'source-in'; h.fillStyle = '#1c1a22'; h.fillRect(0, 0, t.width, t.height); }
+          g.drawImage(t, (va - anchos[i] / 2) * A * k - t.width / 2 + (k < 1 ? 30 : 0), y - t.height * 0.02);
+        }
+      };
+      c.width = A * (total + 0.2); c.height = H * 2.5 + 60; g.fillStyle = '#b9c79c'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#efe6d2'; g.fillRect(0, H * 1.2, c.width, H * 1.2);
+      await fila(0, 1, false); await fila(H * 1.2, 1, true); await fila(H * 2.42, chico, false);
+    }
+    return c.toDataURL('image/png');
+  }, [que, quienes.map((q) => q.split(':'))]);
+  if (url) await writeFile(salida, Buffer.from(url.split(',')[1], 'base64'));
+} finally { await b.close(); }
