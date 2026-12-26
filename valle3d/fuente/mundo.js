@@ -33,6 +33,8 @@ export const MAR = { cabeza: '', borde: '', fondo: '', espuma: '' };
 export const LETREROS = { entre: 4.2, cerca: 2, lejos: 2, lados: [2, 2.5, 3.1], junto: [2, 2.5, 3.1, 3.8], aire: 1.6, cae: (d) => d * 0.7, sobre: [] };
 /** La cumbre: a cuánto de los tres va su farolito, y si a los de los lados les cuelgan las patas de la repisa. */
 export const FAROLITO = 1.75, PATAS_CUELGAN = false;
+/** (666) Cuánto más tardan los tres en bajar y subir en las Gemínidas: aquí el camino mide 178 m. */
+export const BAJADA = 1;
 /** La vista de la cumbre, { p, o, fov }, si no basta con mirarla de frente: donde los tres quedan lejos de la bandera, caben ellos y ella. */
 export const CUMBRE = null;
 /** (661) ¿Se quita del espejo del agua lo que apenas se nota en él? (montar.js) */

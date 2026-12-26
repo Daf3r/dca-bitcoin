@@ -37,6 +37,8 @@ export const AHORRA = true;
 export const RUTA_GLOBO = [[-7, 102.4], [-8.5, 107], [-14, 111], [-27, 112], [-41, 108], [-46, 96], [-46, 80], [-47, 65], [-41, 54], [-29, 50], [-16, 52], [-5, 62], [3, 75], [3, 90], [-3, 98.6]];
 /** El rey es más alto que la montaña de siempre: un poco más de cielo, para que su bandera no quede cortada (en 1920 × 1080, con la barra de abajo). */
 export const ENCUADRE = 924;
+/** (666) Cuánto más tardan los tres en bajar y subir en las Gemínidas: aquí el camino mide 331 m, contra 178 del valle. */
+export const BAJADA = 1.86;
 export const CUMBRE = { p: [21.7, 51.5, 76], o: [23.3, 51.3, 8], fov: 27 };
 export const GIRO = (L) => [[0, -0.12], [60, -0.1], [120, 0.1], [180, 0.2], [L, -0.1]], PRISA = 1.5;
 export const VISTAS = { escuela: { p: [13.6, 11, 107.4], o: [12.9, 7.5, 77], fov: 26.6 }, plaza: { p: [-32.2, 12.2, 131.5], o: [-37, 2.7, 100], fov: 34 } };

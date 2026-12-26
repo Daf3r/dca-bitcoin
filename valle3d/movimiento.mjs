@@ -139,7 +139,7 @@ const SUELTOS = {
     alla.pon(true);
     return (u, t) => { pla.mueve(t); alla.mueve(t, { libre: true, deUna: false, queda: 145 - u }); };
   } },
-  geminidas: { dura: 170, quienes: (q) => TRES.includes(q), arma: (g) => { const c = mirador(g); return (u, t, dt) => c.mueve(t, dt, u > 3 && u < 90, { s: t % 3600, yo: 60, alto: false, deUna: false }); } },
+  geminidas: { dura: 210, quienes: (q) => TRES.includes(q), arma: (g) => { const c = mirador(g); return (u, t, dt) => c.mueve(t, dt, u > 3 && u < 90, { s: t % 3600, yo: 60, alto: false, deUna: false }); } },
 };
 function mide3({ dura, quienes, solo, foco, arma }, dato) {
   const g = vida(), mueve = arma(g, dato), antes = new Map(), malo = new Map();
