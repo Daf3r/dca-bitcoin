@@ -25,7 +25,7 @@ export const cumbreSola = (q) => (!q?.mira ? '' : q.van ? (q.fuera ? 'Los tres v
 /** El cartel de donde andan los tres. @param {Tres} q @returns {[string, string]} */
 export function cartelDeLosTres(q) {
   if (!q?.mira) return ['De vuelta en la cumbre', 'Los tres ya están en su manta.'];
-  if (q.van) return q.fuera ? ['Van de camino', 'El guía, el de la camisita y el chiquitín, uno detrás de otro.'] : ['Ya se van a su nieve', 'Suben por su atajo, uno detrás de otro.'];
+  if (q.van) return q.fuera ? ['Van de camino', 'El guía, el de la camisita y el chiquitín, uno detrás de otro.'] : ['Ya van de regreso', 'Suben por su atajo, uno detrás de otro.'];
   const [, titulo, linea] = ANDAN[q.rato];
   return [titulo, linea];
 }

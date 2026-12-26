@@ -1,6 +1,6 @@
 // (673) Los tres hermanos andan por el valle (con `?hermanos=0` se quedan en la cumbre): bajan de la cumbre por el atajo, caminan entre los vecinos y vuelven. Con el valle de verdad y sin pintar un píxel, cuadro a cuadro en cada
 // viaje, se mira que nunca se vean a la vez de grandes y de chicos, que nadie se meta en nadie ni salte de un sitio a otro, que lleguen a la hora y que los de siempre no estén de más.
-//   MUNDO=reino node tests/los_tres_hermanos.mjs     en el reino
+//   MUNDO=reino node tests/los_tres_hermanos.mjs     en el reino (680); y MUNDO=remiendo, en el mundo remendado (686)
 //   node tests/los_tres_hermanos.mjs [AAAA-MM-DD[@altitud] …]     otros días
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
