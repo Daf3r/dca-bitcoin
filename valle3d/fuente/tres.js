@@ -230,6 +230,13 @@ export function tres({ alCambiar, viejos, vecino }) {
     },
     /** Para las pruebas: dónde está cada uno, de qué tamaño y en qué anda (`dentro`: ya cayendo al hoyo o en lo oscuro de la bodega). */
     get sitios() { return Object.fromEntries(todos.filter((o) => o.obj.visible).map((o) => { const { g, d } = donde(plan, o.quien, seg), p = o.obj.position; return [o.quien, { p: p.toArray(), alto: o.alto, rato: g.rato ?? g.clase, montado: (d?.monta ?? -1) >= 0, dentro: d?.hunde > 0.2 || (g.talla === 'abajo' && dentroDe(p.x, p.z)) }]; })); },
+    /** (673) Lo que ocupan junto a «Tú» mientras lo saludan, desde que salen hacia él: [dónde se paran, cuánto miden]. Sus letreros no les caen encima. */
+    get junto() {
+      const i = mandan ? plan.viajes.findIndex(([, , r]) => r === 'saludan') : -1;
+      if (i < 0 || seg < plan.viajes[i][0] || seg > (plan.viajes[i + 1]?.[0] ?? 0) + 2) return [];
+      const r = saludar(corrido?.va ?? planTu, corrido?.lejos ?? planLejos ?? undefined);
+      return r ? [['camisita', TALLA.arriba.camisita], ['guia', 9.7]].map(([q, m]) => [new T.Vector3(r.estan[q][0], r.altos[q], r.estan[q][1]), m]) : [];
+    },
     /** Los viajes de hoy: [cuándo sale el primero, cuándo llega el último, a qué]. */
     get viajes() { return plan?.viajes ?? []; },
   };

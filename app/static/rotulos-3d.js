@@ -4,6 +4,7 @@ import { $, R, rutaCercana, vozLibro } from './estado.js';
 import { enDock } from './pestanas.js';
 import { ponerLetrero } from './arte-paradas.js';
 import { altitud, nombreHito } from './lib.js';
+import { CORTO, MEDIO, sinMovimiento } from './movimiento.js';
 
 const raiz = document.documentElement, host = $('montana'), escena = host.parentElement;
 /** Las etapas grandes del camino. */
@@ -70,28 +71,37 @@ export function rotulero(capa, elValle, mas = []) {
   }
   /** Dónde va una cifra, `[x, y, corrida]`: en casi todos los mapas acaba en `x`; el que la quiera centrada o que empiece ahí lo dice (662). Y de qué a qué píxel llega. */
   const deLado = (q) => q[2] ?? '-100%', tramo = (q, n) => { const x = q[0] + (n.offsetWidth * Number.parseInt(deLado(q), 10)) / 100; return [x, x + n.offsetWidth]; };
+  /** (673) Se cambia de lado sin brincar: se va, y aparece en el otro. */
+  function alLado(b, lado) {
+    const va = lado !== undefined, estaba = b.lado !== undefined && !b.hidden, pon = () => { b.lado = lado; b.hidden = !va; };
+    if (lado === b.lado || !estaba || sinMovimiento()) { pon(); return; }
+    if (b.sale) return;
+    b.sale = b.animate({ opacity: [1, 0] }, { duration: CORTO, fill: 'forwards' });
+    b.sale.onfinish = () => { pon(); b.sale.cancel(); b.sale = null; if (va) b.animate({ opacity: [0, 1] }, { duration: MEDIO }); };
+  }
   function ladoTu() {
     const b = capa.querySelector('.v3-tu'), w = b.offsetWidth, h = b.offsetHeight / 2, W = host.clientWidth, tapan = valle.cajasOsos();
     for (const c of campos) { const q = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`), [x0, x1] = tramo(q, n); tapan.push([x0 - 4, q[1] - n.offsetHeight / 2, x1 + 4, q[1] + n.offsetHeight / 2]); }
-    b.lado = Math.max(0, [0, 1, 2, 3, 4].findIndex((i) => {
+    alLado(b, Math.max(0, [0, 1, 2, 3, 4].findIndex((i) => {
       const [[x, y], ax] = sitioTu(i), x0 = x + (w * Number.parseInt(ax, 10)) / 100;
       return x0 > 6 && x0 + w < W - 6 && !tapan.some(([a, c, d, e]) => x0 < d && x0 + w > a && y - h < e && y + h > c);
-    }));
+    })));
   }
   /** La cifra de la próxima etapa va a la derecha del camino, o a la izquierda, donde no pise a «Tú», su letrero ni otra cifra; si no cabe, no se escribe. */
   function ladoEtapa() {
     const b = capa.querySelector('.v3-etapa');
     if (!b) return;
+    const oculta = b.hidden;
     b.hidden = false;
     const w = b.offsetWidth, h = b.offsetHeight, [ox, oy] = valle.proyecta('punto'), k = valle.proyecta('tu')[0] - ox, aqui = host.getBoundingClientRect(), t = capa.querySelector('.v3-tu').getBoundingClientRect();
     const tapan = [[ox - k * 1.2, oy - k * 3.1, ox + k * 1.2, oy + 4], [t.left - aqui.left - 4, t.top - aqui.top - 3, t.right - aqui.left + 4, t.bottom - aqui.top + 3]];
     for (const c of campos) { const q = valle.proyecta(c.k), n = capa.querySelector(`[data-k="${c.k}"]`), [x0, x1] = tramo(q, n); tapan.push([x0 - 6, q[1] - n.offsetHeight / 2 - 3, (q[2] ? x1 : q[0]) + k * (q[2] ? 0.3 : 1.8), q[1] + n.offsetHeight / 2 + 3]); }
     tapan.push(...valle.cajasOsos());
-    b.lado = [1, -1].find((s) => {
+    b.hidden = oculta;
+    alLado(b, [1, -1].find((s) => {
       const [x, y] = valle.enAltitud(b.value, s * 2.1, 0.6), x0 = s > 0 ? x : x - w;
       return x0 > 8 && x0 + w < host.clientWidth - 8 && !tapan.some(([a, c, d, e]) => x0 < d && x0 + w > a && y - h / 2 < e && y + h / 2 > c);
-    });
-    b.hidden = !b.lado;
+    }));
   }
   function botones() {
     if (!valle.enPortada) return;
