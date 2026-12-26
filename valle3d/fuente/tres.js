@@ -6,8 +6,8 @@ import { arma } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { oso, pielTocada } from './osos.js';
 import { alero, BISAGRA, bodega, hoja, HUECO, manta, NIEVE, nieveDeEscalera, osoDeNieve, penumbra, pescado, porton, salpicadura, tablita, trampilla } from './tres-cosas.js';
-import { ANDAN, dentroDe, ESCALERA, HOLA, HOMBROS, NIDO, PUESTOS, RATOS, saludar, separa, TALA, TALLA } from './tres-lugares.js';
-import { abierta, aHombros, cargando, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
+import { ANDAN, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, NIDO, PUESTOS, RATOS, saludar, separa, TALA, TALLA } from './tres-lugares.js';
+import { abierta, aHombros, cargando, conCarta, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
 import { utiles } from './tres-utiles.js';
 import { Modelo, mezcla, paso, tope } from './util.js';
 
@@ -122,16 +122,17 @@ export function tres({ alCambiar, viejos, vecino }) {
     } else if (g.clase !== 'trepa') {
       const r = g.rato && ratoEn(g.rato, planTu, planLejos), k = min(g.t0 > 0 ? paso(0.1, 1.3, u) : 1, sig ? paso(0, 1.1, queda) : 1);
       if (r) {
-        const cc = s0 - g.c0, h = r.hace[q](cc, g.dura), a = r.asiento?.[q];
+        const cc = s0 - g.c0, fin = r.fin?.[g.sigue]?.[q], hace = (u1) => ({ ...r.hace[q](u1, g.dura), ...(fin && g.dura - u1 < 12 ? fin.hace(g.dura - u1) : {}) }), h = hace(cc), a = r.asiento?.[q];
         const M = H.manos;
         Object.assign(H, aMedias(h, k));
+        if (fin && queda < 9) H.rumbo = h.rumbo; // se va desde donde quedó volteado
         H.manos = [0, 1].map((i) => H.manos?.[i] ?? M[i]);
         if (r.en && q !== 'chiquitin' && corrido) { const e = saludar(corrido.va, corrido.lejos), [x, z] = e.estan[q]; { p.x = x; p.z = z; p.y = e.altos[q]; H.anda = tope(abs(corrido.v) / 1.6); H.zanco = corrido.d / (0.577 * L); } }
         // Saluda con la patita que le queda lejos de la cara: la del otro lado de hacia donde mira.
         if (r.en) H.brazo = p.ry > 0 ? -1 : 1;
         p.ry += H.rumbo ?? 0;
         // Se voltea dando pasitos.
-        if (h.rumbo !== undefined && !h.sienta) { const v = abs((r.hace[q](cc + 0.12, g.dura).rumbo ?? 0) - (r.hace[q](cc - 0.12, g.dura).rumbo ?? 0)) / 0.24; H.anda = 0.42 * tope(v / 1.1); H.zanco = (h.rumbo * 0.55) / (0.577 * L) * 1.6; }
+        if (h.rumbo !== undefined && !h.sienta) { const v = abs((hace(cc + 0.12).rumbo ?? 0) - (hace(cc - 0.12).rumbo ?? 0)) / 0.24; H.anda = 0.42 * tope(v / 1.1); H.zanco = (h.rumbo * 0.55) / (0.577 * L) * 1.6; }
         if (a) { const w = H.sienta ?? 0; p.x = mezcla(p.x, a[0], w); p.z = mezcla(p.z, a[2], w); p.y = mezcla(p.y, a[1] - 0.115 * L, w) + 4 * (r.brinca ?? 0) * w * (1 - w); H.anda = 1.6 * w * (1 - w) * (w < 1 ? 1 : 0); H.zanco = w * 1.5; }
       }
       // Recién salido del atajo se sacude la nieve, de la cabeza a los pies.
@@ -139,7 +140,10 @@ export function tres({ alCambiar, viejos, vecino }) {
       // Antes de irse mira por dónde va.
       if (sig?.P) H.gira = (H.gira ?? 0) * paso(0, 1, queda) + tope(porVoltear(g, sig), -0.6, 0.6) * (1 - paso(0.1, 0.9, queda));
     }
-    if (q === 'guia') { const k = cargando(plan, s0); if (k > 0.01) H.manos = [0, 1].map((i) => ({ capas: [...(H.manos[i]?.capas ?? (H.manos[i] ? [[H.manos[i], 1]] : [])).map(([m, w]) => [m, w * (1 - k)]), [V.sube, k]].filter(([, w]) => w > 0.01) })); }
+    /** Lo que lleva en esa mano manda sobre lo que estuviera haciendo con ella. */
+    const ocupa = (i, toma, k) => { const m = H.manos[i]; if (k > 0.01) H.manos[i] = { capas: [...(m?.capas ?? (m ? [[m, 1]] : [])).map(([n, w]) => [n, w * (1 - k)]), [toma, k]].filter(([, w]) => w > 0.01) }; };
+    if (q === 'guia') { const k = cargando(plan, s0); ocupa(0, V.sube, k); ocupa(1, V.sube, k); }
+    if (q === 'camisita') ocupa(0, LLEVA, conCarta(plan, s0));
     // La nieve: la trae puesta al salir y se le cae al sacudirse.
     const nieve = g.sacude !== undefined ? u : g.talla === 'abajo' && g.clase === 'anda' && sig?.sacude !== undefined ? -1 : null;
     return { h: H, p, g, L, nieve };
@@ -242,7 +246,7 @@ export function tres({ alCambiar, viejos, vecino }) {
       }
       // El lápiz, el paquete y lo que comen.
       const reparto = plan.reparto;
-      util.mueve((q) => { if (!mandan) return null; const { g } = donde(plan, q, seg); return g.rato ? { rato: g.rato, c: seg - g.c0, dura: g.dura } : null; }, { seg, reparto: mandan && reparto && seg > reparto.desde && seg < reparto.hasta ? reparto : null });
+      util.mueve((q) => { if (!mandan) return null; const { g } = donde(plan, q, seg); return g.rato ? { rato: g.rato, c: seg - g.c0, dura: g.dura } : null; }, { seg, carta: mandan ? plan.carta : null, reparto: mandan && reparto && seg > reparto.desde && seg < reparto.hasta ? reparto : null });
       const pz = cosas?.pescado, sa = cosas?.salpica;
       c.pescado.visible = Boolean(pz);
       if (pz) { c.pescado.position.set(...pz.p); c.pescado.rotation.set(...pz.r); c.pescado.scale.setScalar(pz.s); }
@@ -258,6 +262,8 @@ export function tres({ alCambiar, viejos, vecino }) {
       const r = saludar(corrido?.va ?? planTu, corrido?.lejos ?? planLejos ?? undefined);
       return r ? [['camisita', TALLA.arriba.camisita], ['guia', 9.7]].map(([q, m]) => [new T.Vector3(r.estan[q][0], r.altos[q], r.estan[q][1]), m]) : [];
     },
+    /** La última carta de hoy (tres-plan.js), para el cartero y la maestra. */
+    get carta() { return mandan ? plan.carta : null; },
     /** Los viajes de hoy: [cuándo sale el primero, cuándo llega el último, a qué]. */
     get viajes() { return plan?.viajes ?? []; },
   };

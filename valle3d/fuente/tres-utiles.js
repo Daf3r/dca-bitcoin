@@ -1,10 +1,10 @@
-// (675) Lo que los tres hermanos llevan en las manos y sueltan: la bandeja del té, el lápiz de la escuela, el paquete del cartero y lo que comen. Cada cosa sale de un sitio (la banda del guía, el plato, la canasta de la panadera),
+// (675) Lo que los tres hermanos llevan en las manos y sueltan: la bandeja del té, el lápiz de la escuela, el paquete y la última carta del cartero y lo que comen. Cada cosa sale de un sitio (la banda del guía, el plato, la canasta de la panadera),
 // pasa a una mano y ahí se queda; de una mano a otra va por el aire un momento. Dónde está cada una lo dice el reloj, como todo lo demás.
 import * as T from 'three';
 import { arma, EN_MANO } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { bandeja } from './tres-cosas.js';
-import { bocado, conBandeja, delPan, MESA, MUERDE, PAN, pisoAbajo, PUESTOS, RATOS } from './tres-lugares.js';
+import { bocado, CARTA, conBandeja, delPan, lectura, MESA, MUERDE, PAN, pisoAbajo, PUESTOS, RATOS } from './tres-lugares.js';
 import { mezcla, Modelo, paso } from './util.js';
 
 const { PI, max, sin } = Math, P1 = new T.Vector3(), Q1 = new T.Quaternion(), S1 = new T.Vector3(), M1 = new T.Matrix4(), ARRIBA = new T.Vector3(0, 1, 0);
@@ -21,6 +21,10 @@ export function panDulce(m, k = 0.034) {
 /** Una pupusa recién hecha. En metros. */
 export const pupusa = (m) => m.cil(0.25, 0.26, 0.07, '#e3ab52', { n: 20 }).esfera(0.06, '#a86a2a', { x: 0.09, y: 0.03, z: 0.07, sy: 0.25, n: 8 }).esfera(0.045, '#a86a2a', { x: -0.08, y: 0.03, z: -0.05, sy: 0.25, n: 8 });
 
+/** El sobre, como los del cartero (osos.js), y la hoja que lleva dentro. En medidas de oso. */
+const sobre = (m) => m.bloque(17, 11.5, 1, '#fffaf0', { r: 0.4 }).sin(() => m.tubo([[-7.6, 5, 0.6], [0, -1.4, 0.6], [7.6, 5, 0.6]], 0.45, '#c9ab8a', { n: 5, tramos: 8 }).esfera(1, '#d9432f', { y: -1.4, z: 0.8, sx: 1.9, sy: 1.9, sz: 0.5, n: 10 }));
+const pliego = (m) => m.sin(() => { m.bloque(15, 10, 0.4, '#fff1d0', { r: 0.15 }); for (let i = 0; i < 4; i++) m.bloque(i === 3 ? 6 : 12, 0.7, 0.15, '#b9a583', { x: i === 3 ? 3 : 0, y: 3.6 - i * 1.9, z: -0.25, r: 0.05 }); });
+
 /**
  * @param {(q: string) => any} quien uno de los tres por su nombre
  * @param {(q: string) => any} vecino uno del pueblo
@@ -33,6 +37,9 @@ export function utiles(quien, vecino) {
   caja.position.copy(centro).negate();
   caja.traverse((o) => o.layers.set(0));
   paquete.add(caja);
+  const carta = suelta(new T.Group()), hoja = hecho(pliego);
+  carta.add(hecho(sobre), hoja);
+  carta.scale.setScalar(0.0355);
   te.scale.setScalar(0.92);
   G.add(te);
   const enManos = new T.Group(), elLapiz = hecho(lapiz);
@@ -61,10 +68,36 @@ export function utiles(quien, vecino) {
     o.rotation.set(0.9 * paso(0.3, 1, sube), s.obj.rotation.y, 0);
     o.scale.setScalar(max(0.01, paso(0, 0.5, queda) * mezcla(0.42, 1, queda)));
   }
+  // ── La última carta ──
+  const DE = [new T.Vector3(), new T.Quaternion()], A1 = [new T.Vector3(), new T.Quaternion()], E1 = new T.Euler(), Q2 = new T.Quaternion();
+  /** En la patita `i` de `s`: derecha, delante de los dedos, mirando hacia donde mira quien la lleva; `l`, cuántos metros hacia el centro de su cuerpo. */
+  const enPata = (s, i, [p, q], l = 0) => { mano(s, i, p).y += 0.17; const r = s.obj.rotation.y, d = i ? -l : l; p.x += 0.04 * sin(r) + d * Math.cos(r); p.z += 0.04 * Math.cos(r) - d * sin(r); q.setFromEuler(E1.set(-0.2, r, i ? -0.1 : 0.1, 'YXZ')); };
+  /** En lo que lleva siempre ese vecino: el sobre del cartero, o el libro de la maestra, con la carta asomada entre las páginas. */
+  const enLoSuyo = (s, [p, q], x, y, z, rx, ry, rz) => { s.obj.updateMatrixWorld(true); s.suelto.getWorldQuaternion(q).multiply(Q2.setFromEuler(E1.set(rx, ry, rz))); s.suelto.localToWorld(p.set(x, y, z)); };
+  function mueveCarta(c, seg) {
+    const k = vecino('cartero'), a = vecino('maestra'), m = quien('camisita');
+    // Se queda en el libro hasta que la maestra se va a almorzar.
+    carta.visible = Boolean(c && k && a) && seg >= c.sale && seg < 14 * 3600 && (seg < c.llega || a.obj.visible);
+    if (!carta.visible) return;
+    const u = seg - c.c0, l = lectura(u, c.dura), cede = paso(c.llega, c.llega + CARTA.pasa, seg), recibe = paso(c.sale, c.sale + CARTA.pasa, seg);
+    if (cede < 1) {
+      if (recibe < 1) enLoSuyo(k, DE, 0, 0, 0, -0.2, -0.2, -0.12);
+      enPata(m, 0, A1);
+      if (recibe < 1) { A1[0].lerpVectors(DE[0], A1[0], recibe); A1[1].slerpQuaternions(DE[1], A1[1].clone(), recibe); }
+      if (cede > 0) { DE[0].copy(A1[0]); DE[1].copy(A1[1]); enPata(a, 1, A1); A1[0].lerpVectors(DE[0], A1[0], cede); A1[1].slerpQuaternions(DE[1], A1[1].clone(), cede); }
+    } else {
+      const en = u > c.dura ? 0 : l.mano;
+      enPata(a, 1, A1, 0.14);
+      if (en < 1) { enLoSuyo(a, DE, -4.6, 28.6, 25.2, -0.35, 0.2, 0.08); A1[0].lerpVectors(DE[0], A1[0], en); A1[1].slerpQuaternions(DE[1], A1[1].clone(), en); }
+    }
+    carta.position.copy(A1[0]);
+    carta.quaternion.copy(A1[1]);
+    hoja.position.y = 6.6 * l.abierta;
+  }
   return {
     grupo: G,
-    /** @param {(q: string) => { rato: string, c: number, dura: number } | null} en en qué rato va cada uno y cuánto lleva @param {{ paquete: { a: number, c: number, fin: number } | null, seg: number }} hoy */
-    mueve(en, { seg, reparto }) {
+    /** @param {(q: string) => { rato: string, c: number, dura: number } | null} en en qué rato va cada uno y cuánto lleva @param {{ reparto: any, carta: any, seg: number }} hoy */
+    mueve(en, { seg, reparto, carta: c }) {
       const g = en('guia'), k = en('chiquitin'), m = en('camisita');
       if (reparto || g?.rato === 'escuela') viste();
       const saca = g?.rato === 'escuela' ? RATOS.escuela.hace.guia(g.c, g.dura).lapiz : 0;
@@ -89,6 +122,7 @@ export function utiles(quien, vecino) {
         paquete.quaternion.copy(Q1);
         paquete.scale.setScalar(L * max(0.01, e));
       }
+      mueveCarta(c, seg);
       // El té: en la manta y, en casa, en las manos del guía.
       const lleva = g?.rato === 'arriba' ? conBandeja(g.c, g.dura) : 0, [bx, by, bz, br] = PUESTOS.bandeja;
       te.position.set(bx, by, bz);

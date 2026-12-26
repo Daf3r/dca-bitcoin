@@ -9,7 +9,8 @@ const RATOS = [
   ['saludan', 7.5, 8.25, [...CORRIENTE, 'misa', 'ss-silencio']],
   ['pesca', 8.5, 9.75, CORRIENTE],
   ['escuela', 10, 11.25, CORRIENTE],
-  ['cartero', 11.5, 12, ['manana', 'mananaLibre', 'voceador', 'tortillas']],
+  ['cartero', 11.5, 11.75, ['manana', 'mananaLibre', 'voceador', 'tortillas']],
+  ['libreria', 11.8, 12.2, ['manana', 'mananaLibre', 'voceador', 'tortillas']],
   ['comen', 12.25, 13.25, ['tortillas', 'salida', 'siesta', 'ss-silencio']],
 ];
 const MOJA = /^(llovizna|lluvia|aguacero)$/;
