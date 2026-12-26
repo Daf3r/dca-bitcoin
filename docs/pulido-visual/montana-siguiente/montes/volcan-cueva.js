@@ -18,3 +18,20 @@ function raices(m, az) {
   const helecho = (x, z, s) => m.en({ x: x * an, y: suelo(x * an, z) - 0.03, z, s, ry: az() * 6 }, () => { for (let i = 0; i < 7; i++) hojaDe(m, 0.95, [[0, 0.05], [0.25, 0.14], [0.7, 0.1], [1, 0]], 0.015, i % 2 ? ['#2f7d45', '#6fbf58'] : ['#3d8a48', '#8acb62'], { y: 0, ry: i * 0.9, rx: 0.75 + (i % 3) * 0.12, dobla: 0.9, lleno: 0.1, n: 7 }); });
   for (const [x, z, s] of [[-2.5, 1.0, 0.85], [2.2, 1.3, 0.75], [-3.9, 4.4, 0.8], [1.05, 8.3, 0.62], [7.4, 9.9, 0.9], [6.4, 12.6, 0.85], [-5.6, 11.2, 0.8]]) helecho(x, z, s);
 }
+/** Las columnas: la lava se partió en seis lados al enfriarse. Contra las paredes suben hasta el techo, como un órgano; hacia adentro van quebradas, en gradas. En el techo asoman las puntas de otras. */
+function columnas(m, az) {
+  const TC = ['#584c58', '#665a64', '#4c424e', '#726672', '#5f5058'], CAMA = ['#94868c', '#a3949a', '#887a82'], R = 0.46, an = angosta;
+  const lejosDe = (x, z, d) => !NACEN.some(([a, , b]) => hypot(a - x, (b - z) * 0.8) < d);
+  const una = (x, z, y0, y1, r) => { const h = y1 - y0, k = floor(az() * 5); if (h > 0.15) m.pon(plana(new T.CylinderGeometry(r, r * 1.03, h, 6, 1)), (_x, y) => (y > h / 2 - 0.01 ? CAMA[k % 3] : TC[k]), { x, y: (y0 + y1) / 2, z, ry: 0.26 }); };
+  for (const l of [-1, 1]) for (let f = 0; f < 5; f++) for (let k = 0; k < 18; k++) {
+    const z = 1.6 + k * R * 1.74 + (f % 2) * R * 0.87, x = l * (ANCHA(z) * bulto(l < 0 ? 3 : 21, z) * 0.95 - f * R * 1.5), v = az(), sube = az();
+    if (abs(x) < 2.75 * max(an, 0.75) || alCamino(x, z) < 1.5 || enPoza(x, z) < 0.9 || !lejosDe(x, z, 1.05 + f * 0.1)) continue;
+    const y0 = suelo(x, z) - 0.7, alto = [99, 99, 5.2, 2.2, 0.8][f] * (0.66 + 0.6 * v) * (0.7 + 0.3 * sin(z * 0.9 + l));
+    una(x, z, y0, min(techo(x, z) + 0.5, suelo(x, z) + alto), R * (0.94 + sube * 0.08));
+  }
+  // Las del techo, cortadas a distinta altura.
+  for (let i = -4; i <= 4; i++) for (let j = 0; j < 9; j++) {
+    const z = 2.6 + j * R * 1.55, x = (i + (j % 2) * 0.5) * R * 1.8, c = az(), l = az(); if (c > 0.62 || !lejosDe(x, z, 1.5)) continue;
+    const y = techo(x, z); m.pon(plana(new T.CylinderGeometry(R, R * 0.98, 1.6, 6, 1)), (_x, yy) => (yy < -0.79 ? CAMA[i & 1] : TC[(j + i + 9) % 5]), { x, y: y + 0.62 - l * 0.55, z, ry: 0.26 });
+  }
+}

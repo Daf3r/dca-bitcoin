@@ -1,14 +1,16 @@
 // «El volcán y el pueblo de teja»: tres composiciones, en bloques. `m-volcan-a`, el volcán que rebosa; `m-volcan-b`, el que florece; `m-volcan-c`, el agua de la A con las flores de la B.
 // El pueblo es el de hoy, tal cual: lo que le falta está dicho en LA-MONTANA.md.
+import { readFileSync } from 'node:fs';
 import { LUGARES } from './volcan-lugares.mjs';
+import { SOMBRA_LIGERA } from './sombra-ligera.mjs';
 /** La tierra del volcán: por fuera, rojiza y poca; por dentro (`a`), la pared pintada en capas, con el musgo y los helechos que cuelgan donde baja el agua. */
 const TIERRA_ROJA = (dentro) => ({
   musgo: '0.', talla: 'roca*.7',
   donde: `smoothstep(.50, .60, inc + (hf - .5)*.16)*smoothstep(11., 14., P.y)*(1. - smoothstep(.1, .4, -vZona.z))${dentro ? '*(1. - smoothstep(0., 4., P.z)*smoothstep(37., 33., P.y))' : ''}${dentro === 'c' ? `*(1. - smoothstep(1., 3., P.z)*step(abs(P.x - 27.4), 24.));
       // La lava vieja: la lengua que bajó por la espalda hasta el lago, y los farallones de basalto donde la falda toca el agua.
-      float lx = 25. + (-24. - P.z)*.20 + sin(P.z*.11)*3., lw = mix(3.4, 12.5, smoothstep(-24., -62., P.z));
+      float lx = 25. + (-24. - P.z)*.20 + sin(P.z*.11)*3., lw = mix(mix(3.4, 12.5, smoothstep(-24., -62., P.z)), 16.5, smoothstep(-56., -74., P.z));
       float lava = smoothstep(1.12, .86, abs(P.x - lx)/lw + (ruido(P.xz*.34) - .5)*.55 + (hf - .5)*.14)*smoothstep(-21., -27., P.z);
-      float faral = smoothstep(.40, .56, inc + (hf - .5)*.18)*max(smoothstep(-20., -27., P.x)*smoothstep(46., 38., P.z), smoothstep(-34., -46., P.z))*smoothstep(26., 15., P.y);
+      float faral = smoothstep(.40, .56, inc + (hf - .5)*.18)*max(smoothstep(-20., -27., P.x)*smoothstep(46., 38., P.z), smoothstep(-34., -46., P.z))*smoothstep(26., 15., P.y)*smoothstep(1.2, 2.6, P.y + max(P.z + 48., 0.));
       roca = max(roca, max(lava*.96, faral))` : ''}`,
   color: `      float ca = floor(fn.x*3.1 + .37)*7.3 + floor(fn.z*2.3 + .41)*3.1; vec3 g3 = lascas(vec2(uu*.30 + ca, P.y*.14 + ca));
       vec3 piedra = mix(vec3(.23,.115,.085), vec3(.44,.245,.165), g3.y); piedra *= mix(.80, 1., smoothstep(.0, .08, g3.z));
@@ -19,7 +21,7 @@ const TIERRA_ROJA = (dentro) => ({
       piedra = mix(piedra, tibia, adentro);
       // El basalto: casi negro, partido en columnas en lo empinado y en cordones donde corrió; en lo llano ya le salió musgo.
       { float col = abs(fract(uu*.62 + floor(P.y*.13)*.37) - .5)*2., cor = ruido(vec2(P.x*.55 + sin(P.z*.4)*1.2, P.z*.16)); vec3 ba = mix(vec3(.105,.098,.118), vec3(.245,.228,.25), g3.y*.55 + smoothstep(.15, .9, col)*.45*inc + cor*.35*(1. - inc));
-        ba = mix(ba, mix(vec3(.13,.26,.09), vec3(.33,.45,.14), hf), smoothstep(.52, .66, ruido(P.xz*.42 + 3.) + (hf - .5)*.2)*smoothstep(.45, .2, inc)*mix(.85, .10, lava)); piedra = mix(piedra, ba, max(lava, faral)); }` : dentro ? `vec2 qv = vec2((P.x - 27.)/19.5, (P.z + 4.)/(P.z < -4. ? 19. : 13.)); float adentro = smoothstep(1.03, .97, length(qv));
+        ba = mix(ba, mix(vec3(.13,.26,.09), vec3(.33,.45,.14), hf), smoothstep(.52, .66, ruido(P.xz*.42 + 3.) + (hf - .5)*.2)*smoothstep(.45, .2, inc)*mix(.85, .10, lava)); ba *= mix(1., .55 + .5*smoothstep(.30, .62, cor), lava); piedra = mix(piedra, ba, max(lava, faral)); }` : dentro ? `vec2 qv = vec2((P.x - 27.)/19.5, (P.z + 4.)/(P.z < -4. ? 19. : 13.)); float adentro = smoothstep(1.03, .97, length(qv));
       float capa = P.y*.40 + (hn - .5)*1.2 + sin(uu*.10)*.4, n1 = fract(sin(floor(capa)*91.7 + 3.1)*437.5), bo = smoothstep(.0, .14, fract(capa));
       vec3 capas = n1 < .26 ? vec3(.78,.47,.22) : n1 < .50 ? vec3(.90,.74,.52) : n1 < .74 ? vec3(.70,.33,.22) : vec3(.86,.60,.36); capas *= mix(.80, 1., bo)*mix(.90, 1.08, g3.y);
       piedra = mix(piedra, capas, adentro);` : ''}
@@ -38,6 +40,7 @@ const VARIADO = `const e = az(), s = e < 0.3 ? 0.6 + az() * 0.15 : e < 0.78 ? 0.
 /** (C) Los ríos de flores, tupidos: entre las matas grandes, bolitas de flor, más ralas arriba. */
 const TUPIDAS = `
     for (let i = 0, n = 0; i < 9000 && n < 340; i++) { const x = mezcla(-24, 76, az()), z = mezcla(-6, 48, az()); if (SUYO.colada(x, z) < 0.35 + az() * 0.6 || !libre(x, z, -0.7)) continue; FLORIDAS.push([x, altura(x, z) + 0.05, z, 0.26 + az() * 0.4, ['#ff7ab4', '#f2559e', '#ff9fca', '#ffc2dd', '#ff8a6a', '#7cc05a'][Math.floor(az() * 6)]]); n++; }`;
+const ATRAS = readFileSync(new URL('montes/volcan-espalda.js', import.meta.url), 'utf8');
 const RACIMOS = `
 /** Los granos rojos del café, en la cara de cada mata que mira al valle, y las flores de los ríos: bolitas de veinte caras. */
 function racimos(l, flor) {
@@ -53,8 +56,10 @@ const LUZ_DE_LAGUNA = ['    brillo: `outgoingLight +=', '    brillo: `if (uNoche
 const CAFETAL = {
   suelo: [(t) => { for (const [de, a] of [['vZona.z*.85)', 'max(vZona.z, 0.)*.85)']]) { if (!t.includes(de)) throw new Error(`no encuentro «${de}»`); t = t.replace(de, a); } return t.replace('      // Huerto: surcos de tierra y hojas.', `      { float k = max(-vZona.z, 0.), f = fract(P.y/2.1 + (hf - .5)*.10); vec3 llano = mix(vec3(.27,.36,.12), vec3(.40,.46,.17), hf), talud = mix(vec3(.17,.31,.09), vec3(.40,.24,.13), smoothstep(.50, .68, ruido(P.xz*.35 + 7.)));
         prado = mix(prado, mix(llano, talud, smoothstep(.16, .30, f)*smoothstep(1., .94, f)), k); }
-      // Huerto: surcos de tierra y hojas.`); }, ['nieve = 38.2', 'nieve = 99']],
-  terreno: [(t) => t.replace('const huerto = paso(-30, -40, x) * paso(38.5, 41, z) * paso(57, 53, z);', 'const huerto = paso(-30, -40, x) * paso(38.5, 41, z) * paso(57, 53, z) - FORMA.suyo.cafetal(x, z);'), (t) => t.replace('if (h > 15) return 1.12;', 'if (h > 15) return FORMA.suyo.cafetal(x, z) > 0.5 ? 1.34 : 1.12;')],
+      // La caleta de atrás: arena negra, mojada junto al agua.
+      { float cn = smoothstep(15., 10., P.y + (hf - .5)*2. + (ruido(P.xz*.5) - .5)*4.)*smoothstep(-44., -49., P.z); prado = mix(prado, mix(vec3(.045,.043,.052), vec3(.135,.125,.140), smoothstep(-.2, 1.5, P.y + hf*.5)*(.6 + .4*hf)), cn); }
+      // Huerto: surcos de tierra y hojas.`); }, ['nieve = 38.2', 'nieve = 99'], ['vec3 arena = mix(vec3(.80,.62,.36), vec3(.93,.79,.52), smoothstep(-.3, .7, P.y + hf*.3));', 'vec3 arena = mix(vec3(.80,.62,.36), vec3(.93,.79,.52), smoothstep(-.3, .7, P.y + hf*.3)); arena = mix(arena, mix(vec3(.045,.043,.052), vec3(.135,.125,.140), smoothstep(-.3, 1.2, P.y + hf*.5)), smoothstep(-30., -36., P.z));']],
+  terreno: [(t) => t.replace('const huerto = paso(-30, -40, x) * paso(38.5, 41, z) * paso(57, 53, z);', 'const huerto = paso(-30, -40, x) * paso(38.5, 41, z) * paso(57, 53, z) - (FORMA.suyo.terrazas ?? FORMA.suyo.cafetal)(x, z);'), (t) => t.replace('if (h > 15) return 1.12;', 'if (h > 15) return FORMA.suyo.cafetal(x, z) > 0.5 ? 1.34 : 1.12;')],
   matas: (flores, c) => [["from './terreno.js';", "from './terreno.js';\nimport { SUYO } from './terreno.js';"],
     ['const g = fbm(x * 0.06 + 2, z * 0.07 + 5, 3), alto = paso(17, 27, y), inc = pendiente(x, z);', 'const g = fbm(x * 0.06 + 2, z * 0.07 + 5, 3), alto = paso(17, 27, y), inc = pendiente(x, z);\n    if (SUYO.cafetal(x, z) > 0.2) continue;'],
     ['  // Matas sueltas por la ladera y al pie de los árboles.', `  const MADUROS = [], FLORIDAS = [];
@@ -67,7 +72,7 @@ const CAFETAL = {
     if (SUYO.jardin) for (let i = 0; i < 5000; i++) { const x = mezcla(${c ? '3, 52' : '6, 50'}, az()), z = mezcla(-24, ${c ? 31 : 6}, az()); if (SUYO.jardin(x, z) < 0.3 + az() * 0.5 || hay(x, z) || ${c ? '(z < 9 ? !libre(x, z, -0.7) : lejosDelCamino(x, z) < 2.2)' : '!libre(x, z, -0.7)'}) continue; const q = k(x, z); if (!ya.has(q)) ya.set(q, []); ya.get(q).push([x, z]); cafe.push([x, altura(x, z) - 0.15, z, ${c ? '(z < 9 ? 0.8 : 0.5)' : '0.8'} + az() * 0.6, ['#58a84c', '#7cc05a', '#3f9150', '#ff7ab4', '#ffb03c'][Math.floor(az() * 4.6)]]); }
     // Los ríos de flores.
     if (SUYO.colada) for (let i = 0; i < 9000; i++) { const x = mezcla(${c ? '-22, 74' : '-10, 74'}, az()), z = mezcla(-6, 46, az()); if (SUYO.colada(x, z) < ${c ? '0.4 + az() * 0.6' : '0.5'} || (hay(x, z) && az() < ${c ? 0.8 : 0.88}) || !libre(x, z, -0.7)) continue; const q = k(x, z); if (!ya.has(q)) ya.set(q, []); ya.get(q).push([x, z]); cafe.push([x, altura(x, z) - 0.15, z, ${c ? '0.6 + az() ** 1.6 * 0.95' : '1 + az() * 0.45'}, ['#ff7ab4', '#f2559e', '#ff9fca', '#ff8a6a'${c ? ", '#6fae4a'" : ''}][Math.floor(az() * ${c ? 5 : 3.4})]]); }${c ? TUPIDAS : ''} }
-  // Matas sueltas por la ladera y al pie de los árboles.`], ...(c ? [['  G.add(...menudo,', '  G.add(racimos(MADUROS, FLORIDAS), ...menudo,'], ['  // (530) En la época seca', '  flores.splice(0, flores.length, ...flores.filter(([, , z], i) => z > 62 && i % 7)); hierbas.splice(0, hierbas.length, ...hierbas.filter((h, i) => h[2] > 62 ? i % 7 : i % 3 === 0)); // en la ladera no se ven, y pesan\n  // (530) En la época seca'], (t) => `${t}\n${RACIMOS}`] : [])],
+  // Matas sueltas por la ladera y al pie de los árboles.`], ...(c ? [['  G.add(...menudo,', '  G.add(racimos(MADUROS, FLORIDAS), laEspalda(), ...menudo,'], ['  // (530) En la época seca', '  flores.splice(0, flores.length, ...flores.filter(([, , z], i) => z > 62 && i % 7)); hierbas.splice(0, hierbas.length, ...hierbas.filter((h, i) => h[2] > 62 ? i % 7 : i % 3 === 0)); // en la ladera no se ven, y pesan\n  // (530) En la época seca'], (t) => `import { brillo, halos } from './camino.js';\nimport { U } from './materiales.js';\n${t}\n${RACIMOS}\n${ATRAS}`] : [])],
 };
 /** En vez de pinos, árboles de copa ancha: los de un cafetal. */
 export const COPAS = [
@@ -174,4 +179,6 @@ export const volcanes = (V, { PUERTAS, con, lee, terreno, piezas, roca, COMUN, T
   if (!process.env.PUEBLO_DE_HOY) for (const k of 'abc') for (const [f, l] of Object.entries(PUEBLO(cambia, lee))) V[`m-volcan-${k}`][f] = [...(V[`m-volcan-${k}`][f] ?? []), ...l];
   // Los sitios del Modo ambiental, ya con el diseño de este mapa: solo en la que se escogió. Con `SITIOS_DE_HOY=1`, sin ellos.
   if (!process.env.SITIOS_DE_HOY) for (const [f, l] of Object.entries(LUGARES({ cambia, entre, lee }))) V['m-volcan-c'][f] = [...(V['m-volcan-c'][f] ?? []), ...l];
+  // Lo chico no se dibuja otra vez para la sombra. Con `SOMBRA_DE_HOY=1`, como hoy.
+  if (!process.env.SOMBRA_DE_HOY) for (const [f, l] of Object.entries(SOMBRA_LIGERA)) V['m-volcan-c'][f] = [...(V['m-volcan-c'][f] ?? []), ...l];
 };

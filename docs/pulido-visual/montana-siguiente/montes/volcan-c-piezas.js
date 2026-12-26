@@ -185,4 +185,4 @@ function petalos(n = 70) {
       }` }));
   m.frustumCulled = false; return m;
 }
-const nubesPropias = () => algodon([[-34, 20, -34, 4], [-28, 21.5, -38, 5], [92, 19, -34, 6]]);
+const nubesPropias = () => new T.Group(); // ninguna propia: a la altura del cerro parecían témpanos en el agua. Quedan las del cielo

@@ -1,6 +1,7 @@
 // Los valles de prueba. Cada vestido dice, por archivo de valle3d/fuente, qué texto se cambia por cuál (o una función que recibe el archivo entero).
 // «hoy» es el valle de siempre. Nada de esto entra en la app: son bocetos para decidir.
 import { conHermanos } from './hermanos.mjs';
+import { conSombraLigera } from './sombra-ligera.mjs';
 import { readFileSync } from 'node:fs';
 import { montanas } from './montanas.mjs';
 import { receta } from './recetas.mjs';
@@ -194,3 +195,5 @@ VESTIDOS['vecina-llega'] = { ...nuevos, 'osos.js': [...vecinos['osos.js'], (t) =
 montanas(VESTIDOS);
 // Los tres de la cumbre, para que anden por el valle.
 conHermanos(VESTIDOS);
+// La sombra ligera en otros mapas, para comparar.
+conSombraLigera(VESTIDOS);

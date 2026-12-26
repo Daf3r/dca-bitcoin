@@ -24,14 +24,10 @@ function buganvilia(m, x, y, z, az) {
   for (let i = 0; i < 15; i++) { const u = i / 14, a = x - 0.25 + u * 2.3 + (az() - 0.5) * 0.35, sube = Math.sin(u * 2.4), r = 0.3 + az() * 0.2; m.pon(g, C1[i % 3], { x: a, y: y - 0.25 + sube * 0.55 + az() * 0.15, z: z + 0.12 - sube * 0.55 + (az() - 0.5) * 0.3, s: r, sy: r * 0.72, ry: az() * 6 }); }
   for (let i = 0; i < 6; i++) m.pon(g, i % 3 ? C1[i % 3] : ['#3b8746', '#74b757'], { x: x + (az() - 0.5) * 0.3, y: 1.3 + i * 0.36, z: z + 0.1, s: 0.19 + az() * 0.08, ry: az() * 6 });
 }
-/** Los andenes de la loma: muritos de piedra de lava siguiendo la ladera, con un arriate de flores detrás. Dejan libres la entrada, y los dos caminos por donde suben los osos (camina.js: LOMA y PINTURA). */
-export const ANDENES = [[[2.6, 87.2], [6.6, 86.2], [11.2, 86.6]], [[19.4, 86.8], [23.6, 86.2], [27.4, 87.4]], [[1.8, 92.6], [4.8, 91.6], [7.2, 91.5]], [[18.4, 91.6], [22.4, 91.2], [25.8, 92.2]], [[23.7, 77.3], [26.2, 76.7], [29, 77]]];
-function andenesDeLava(m, az) {
-  const bola = new T.IcosahedronGeometry(1, 0);
-  for (const k of ANDENES) {
-    const cu = new T.CatmullRomCurve3(k.map(([x, z]) => new T.Vector3(x, 0, z))), n = Math.round(cu.getLength() / 0.62), q = cu.getSpacedPoints(n);
-    for (let i = 0; i < n; i++) { const a = q[i], b = q[i + 1], x = (a.x + b.x) / 2, z = (a.z + b.z) / 2, y = altura(x, z), ry = -Math.atan2(b.z - a.z, b.x - a.x); for (const f of [0, 1]) m.pon(new T.BoxGeometry(0.56 + az() * 0.05, 0.31, 0.44), f && az() < 0.45 ? ['#7f9450', '#93a35a'][Math.floor(az() * 2)] : LAVA_E[Math.floor(az() * 5)], { x: x + f * 0.12, y: y + 0.08 + f * 0.3, z, ry: ry + (az() - 0.5) * 0.14, rz: (az() - 0.5) * 0.06 }); }
-    // El arriate: matitas y flores del mismo color que los ríos de la ladera.
-    for (let i = 0; i < n * 2; i++) { const p = q[Math.floor(az() * n)], x = p.x + (az() - 0.5) * 0.6, z = p.z - 0.5 - az() * 0.75, r = 0.2 + az() * 0.17; m.pon(bola, az() < 0.4 ? ['#4a9650', '#6fae4a'][Math.floor(az() * 2)] : ['#ff7ab4', '#f2559e', '#ff9fca', '#ffb03c', '#ff8a6a'][Math.floor(az() * 5)], { x, y: altura(x, z) + r * 0.7, z, s: r, ry: az() * 6 }); }
-  }
-}
+/** Los andenes de la loma: tres muros de piedra seca, a nivel, con su arriate sembrado. Dejan libres la entrada y los dos caminos por donde suben los osos (camina.js: LOMA y PINTURA). */
+export const ANDENES = [[[0.4, 82.6], 1, 8.6], [[20.8, 87.4], 1, 8.4], [[25.2, 78.8], 1, 5.4]];
+const FLORES_ANDEN = [['#ff7ab4', '#f2559e', '#ffd0e4'], ['#ffb03c', '#ff8a4a', '#ffe08a'], ['#ff7ab4', '#ffb03c', '#fff0f6']];
+let trazos = null; const trazaAndenes = () => (trazos ??= ANDENES.map((q) => aNivel(...q)));
+/** Ni grama alta ni matas donde va un andén. */
+export const enAnden = (x, z, r = 0) => trazaAndenes().some((l) => l.some((q, i) => i % 3 === 0 && Math.hypot(q.x - q.bx * 0.7 - x, q.z - q.bz * 0.7 - z) < 1.25 + r));
+function andenesDeLava(m, az) { for (const l of trazaAndenes()) muroSeco(m, l, az, { flores: FLORES_ANDEN, mata }); }

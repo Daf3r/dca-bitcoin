@@ -45,16 +45,31 @@ const FORMA = (() => {
   const alMar = (x, z, hoy, r) => mezcla(r, Math.min(r, hoy), paso(-24, -31, x + (fbm(z * 0.13 + 4, x * 0.05, 2) - 0.5) * 5) * paso(56, 50, z));
   // Detrás del beneficio queda un prado: ahí ondea la bandera de los 100 mil, fuera del cafetal.
   const prado = (x, z) => paso(1.15, 0.85, Math.hypot((x - 1) / 11, (z - 31) / 9.4));
+  // ── Lo de atrás, que se ve al dar la vuelta ──
+  /** Por dónde bajó la lava: del borde al lago, cada vez más ancha. Los mismos números están en el sombreador del suelo (volcan.mjs: TIERRA_ROJA). */
+  const enColada = (x, z) => Math.abs(x - (25 + (-24 - z) * 0.2 + Math.sin(z * 0.11) * 3)) / mezcla(mezcla(3.4, 12.5, paso(-24, -62, z)), 16.5, paso(-56, -74, z)) + (fbm(x * 0.13 + 5, z * 0.13, 2) - 0.5) * 0.5;
+  /** La falda de atrás: el espolón que baja de cada repisa del borde (sin él, la repisa queda sobre un pilar), la lava que llega al agua y, a su lado, la caleta. */
+  const atras = (x, z, h) => {
+    if (z > -14) return h;
+    for (const [px, pz, r, y] of [[8.2, -14.8, 3.2, 54.2], [14.2, -24.6, 2.8, 53.4], [28.6, -26.2, 2, 45], [36.6, -25, 1.8, 44]]) { const d = Math.max(0, Math.hypot((x - px) * 1.35, z - pz) - r - 0.8), n = fbm(x * 0.2 + 1, z * 0.2, 2) - 0.5; h = Math.max(h, mezcla(h, y - 0.8 - d * 1.2 - n * Math.min(d, 12) * 0.5, paso(0.5, 4, pz - z))); }
+    const q = enColada(x, z), c = Math.hypot((x - 2) / 16, (z + 60) / 12) + (fbm(x * 0.12, z * 0.12 + 7, 2) - 0.5) * 0.35;
+    const playa = 1.7 - Math.max(0, -53 - z) * 0.13;
+    if (c < 1.25 && z < -47) h = mezcla(Math.min(h, playa), h, paso(0.86, 1.1, c)), h = Math.max(h, mezcla(playa, -5, paso(0.95, 1.25, c)));
+    if (z < -42 && q < 1.5) { const t = tope((-42 - z) / 29), r = mezcla(26.6, 1.1, t ** 0.9) + (fbm(x * 0.24, z * 0.1, 3) - 0.5) * 3.4 - Math.max(0, -71.6 - z + (fbm(x * 0.2 + 2, 3, 2) - 0.5) * 9) * 1.6; h = mezcla(r, h, Math.max(paso(0.82, 1.28, q), x < 25 ? paso(1.3, 1.05, c) * paso(0.55, 0.8, q) : 0)); }
+    return h;
+  };
+  /** Las terrazas de atrás: el café sigue dando la vuelta, y se corta en la lava y antes del farallón. */
+  const vuelta = (x, z, h) => paso(-15, -21, z) * paso(18.6, 20.4, h) * paso(1.3, 1.62, enColada(x, z)) * paso(44, 39, h + (fbm(x * 0.09, z * 0.09, 2) - 0.5) * 6) * paso(1.5, 4, boca(x, z).d) * paso(-27, -23, x);
   const mancha = (x, z, h) => { const { d } = boca(x, z); return paso(1.5, 4, d) * paso(43, 37, h + (fbm(x * 0.09, z * 0.09, 2) - 0.5) * 8) * paso(10.6, 12.2, h) * paso(54, 49, z) * paso(-27, -22, x) * paso(18, 21, Math.abs(x - 27.4) + Math.max(0, 8 - z) * 0.9) * paso(-26, -18, z) * (1 - prado(x, z)) * (colada(x, z, h) > 0.12 ? 0 : 1); };
   const aLaguna = (x, z) => Math.hypot((x - LAGUNA.x) / LAGUNA.rx, (z - LAGUNA.z) / LAGUNA.rz);
   return {
     losas: [], crudo,
     suelo(x, z, hoy) {
       const tapa = 13 + (fbm(x * 0.05 + 2, z * 0.05, 2) - 0.5) * 4, r = alMar(x, z, hoy, Math.hypot(x - C[0], z - C[1]) < 100 ? crudo(x, z) : -9), k = enPozas(x, z);
-      const h = Math.max(-suave(-hoy, -tapa, 2.4), aTerrazas(r, mancha(x, z, r) * 0.9) - colada(x, z, r) * 0.5);
+      const h = Math.max(-suave(-mezcla(hoy, -9, paso(-46, -54, z) * paso(-24, -16, x)), -tapa, 2.4), aTerrazas(atras(x, z, r), Math.max(mancha(x, z, r), z < -14 ? vuelta(x, z, r) : 0) * 0.9) - colada(x, z, r) * 0.5);
       return Math.abs(x - 27) < 26 && z > 1 && z < 48 ? acuna(x, z, k > 0 ? mezcla(h, rampa(x, z), k) : h) : h;
     },
-    suyo: { POZAS, radio, paso: POR_TERRAZA, borde, boca, C, LAGUNA, cafetal: (x, z) => mancha(x, z, crudo(x, z)), fase: (x, z) => { const u = crudo(x, z) / POR_TERRAZA; return u - Math.floor(u); }, colada: (x, z) => colada(x, z, crudo(x, z)),
+    suyo: { POZAS, radio, paso: POR_TERRAZA, borde, boca, C, LAGUNA, cafetal: (x, z) => mancha(x, z, crudo(x, z)), enColada, terrazas: (x, z) => { const h = crudo(x, z); return Math.max(mancha(x, z, h), z < -14 ? vuelta(x, z, h) : 0); }, faseDeAtras: (x, z) => { const u = atras(x, z, crudo(x, z)) / POR_TERRAZA; return u - Math.floor(u); }, fase: (x, z) => { const u = crudo(x, z) / POR_TERRAZA; return u - Math.floor(u); }, colada: (x, z) => colada(x, z, crudo(x, z)),
       // Dónde se agarra algo verde: al pie de la pared, junto al agua, en el filo del borde y en la tierra que queda entre poza y poza.
       jardin: (x, z) => { const { d } = boca(x, z), l = aLaguna(x, z); if (z < 6 && d < -0.4 && l > 1.06) return Math.max(mezcla(0.34, 1, paso(1.5, 1.1, l)), paso(-3, -0.8, d)); if (z < 9 || z > 31 || Math.abs(x - 27.4) > 20) return 0;
         for (let i = 1; i < POZAS.length; i++) { const p = POZAS[i], u = (x - p.x) / p.rx, v = (z - p.z) / p.rz, e = Math.hypot(u, v) / radio(p, Math.atan2(v, u)); if (Math.hypot(x - p.x, z - p.z) * (1 - 1 / Math.max(0.01, e)) < 1.7) return 0; } return 0.85; } },
