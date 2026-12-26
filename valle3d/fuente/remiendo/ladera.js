@@ -18,7 +18,7 @@ import { mezcla, Modelo, semilla } from './util.js';
 
 export { rio } from './cascada.js';
 /** (657) Las caras de quienes viven en la montaña: aquí, solo los de la cumbre. @returns {number[][]} */
-export const caras = () => [];
+export const caras = () => [-2.7, 0, 2.7].flatMap((x) => [-2.9, 0, 2.9].map((y) => [27 + x, 46.4 + y, 8.6])); // (663) la máscara: ningún letrero se le pone encima
 
 /** Los peldaños del puente de luz. */
 function peldanos(m) {

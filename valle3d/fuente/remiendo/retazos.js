@@ -43,6 +43,8 @@ export function puntadas() {
 }
 /** Por aquí pasa la calle del pueblo cuando crece: sin edificios desde el principio, que uno no se quita de un día para otro. */
 const EN_LA_CALLE = [[-32, 55.2], [-21, 57], [-39.8, 54.2], [-37.3, 46.6]];
+/** Por encima de una torre pasa la canasta del globo en su vuelta larga: esa no sube de aquí. */
+const BAJO_EL_GLOBO = 13.4;
 /** Dónde quedó cada edificio, para que no nazca un árbol dentro (posa.js). */
 export const EDIFICIOS = [];
 /** La ciudad: torres de cuerpos que se meten, todas en una malla; las ventanas las prende el sombreador. */
@@ -51,7 +53,7 @@ export function ciudad(libre) {
   const m = new Modelo(), az = semilla(911), C = ['#f3e3c3', '#86b9d0', '#ecca92', '#5f9ab6', '#d79a72', '#b5dcd8'];
   for (let i = 0, n = 0; i < 900 && n < 32; i++) { const x = Math.round((-36 + az() * 50) / 3.4) * 3.4, z = Math.round((30 + az() * 44) / 3.4) * 3.4, y = sobre(x, z), p = pedazoEn(x, y, z); if (p.T !== 9 || p.d < 1.7 || y < 1.6 || EN_LA_CALLE.some(([a, b]) => Math.hypot(x - a, z - b) < 5.6) || !libre(x, z, 1.3)) continue; n++; EDIFICIOS.push([x, z]);
     // Cinco clases de edificio, para que ninguna cuadra se repita: el escalonado, el de cúpula, el ancho con su tanque, la hoja y el de dos torres.
-    const k = n % 5, alto = Math.max(1.3, Math.min((k === 2 ? 1.6 : 2.2) + az() ** 1.5 * (k === 2 ? 2 : 5.6) * tope(p.d / 6 + 0.35), (maxAlto(x, z, 1.3) - y - 0.3 - [1.9, 1.7, 1.7, 2.2, 0.2][k]) / [1.35, 1.15, 1, 1.25, 1.22][k])), c = C[(n * 5 + (n >> 2)) % 6], B = '#fff3d8', O = '#e9b95a', w = [1.9, 1.7, 2.5, 1.5, 2.4][k], d = [1.8, 1.7, 1.9, 1.9, 1.5][k], y0 = y + 0.3, caja = (a, h, e, q, dx, dy, dz = 0) => m.caja(a, h, e, q, { x: x + dx, y: y0 + dy, z: z + dz });
+    const k = n % 5, alto = Math.max(1.3, Math.min((k === 2 ? 1.6 : 2.2) + az() ** 1.5 * (k === 2 ? 2 : 5.6) * tope(p.d / 6 + 0.35), (Math.min(maxAlto(x, z, 1.3), Math.hypot(x + 27.2, z - 47.6) < 1 ? BAJO_EL_GLOBO : 99) - y - 0.3 - [1.9, 1.7, 1.7, 2.2, 0.2][k]) / [1.35, 1.15, 1, 1.25, 1.22][k])), c = C[(n * 5 + (n >> 2)) % 6], B = '#fff3d8', O = '#e9b95a', w = [1.9, 1.7, 2.5, 1.5, 2.4][k], d = [1.8, 1.7, 1.9, 1.9, 1.5][k], y0 = y + 0.3, caja = (a, h, e, q, dx, dy, dz = 0) => m.caja(a, h, e, q, { x: x + dx, y: y0 + dy, z: z + dz });
     caja(w + 0.1, 1.6, d + 0.1, '#7d8890', 0, -0.7);
     if (k === 0) { const e = [[1, 0.52], [0.74, 0.28], [0.46, 0.2]]; let q = 0; for (const [a, b] of e) { const h = alto * 1.35 * b; caja(w * a, h, d * a, c, 0, q + h / 2); caja(w * a + 0.14, 0.13, d * a + 0.14, B, 0, q + h); q += h; } m.cil(0.26, 0.02, 1.9, O, { x, y: y0 + q + 0.95, z, n: 6 }); }
     else if (k === 1) { m.cil(w / 2, w / 2, alto * 1.15, c, { x, y: y0 + alto * 0.575, z, n: 14 }).cil(w / 2 + 0.1, w / 2 + 0.1, 0.14, B, { x, y: y0 + alto * 1.15, z, n: 14 }).pon(new T.SphereGeometry(w * 0.44, 12, 6, 0, ARO, 0, Math.PI / 2), '#2a8a60', { x, y: y0 + alto * 1.15 + 0.06, z, sy: 1.15 }).cil(0.05, 0.02, 0.8, O, { x, y: y0 + alto * 1.15 + w * 0.5 + 0.4, z, n: 5 }); }

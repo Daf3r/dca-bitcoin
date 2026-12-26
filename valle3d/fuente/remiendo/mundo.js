@@ -12,6 +12,7 @@ export const POSTES = [[0.41, 9.4], [0.73, 10.4]], ALTO_ANDEN = 5.2, ALTO_ABAJO 
 export const ROTULOS = { c100k: [5.4, 7.2], c1M: [-0.3, 10.4], b1M: [0, 3], cima: [-4.4, 5.4] };
 /** 1M, encima de su bandera, que a los lados están la mano y «Tú»; 100k, a la derecha de la suya. El tercero dice por dónde se toma la cifra, para que una larga («100 BTC») no pise la bandera. En un teléfono, la cumbre va cerca de su bandera. */
 export const acomodaRotulo = (k, q, an, en) => {
+  if (k === 'c1M' && an < 380) { const [x, y] = en(3.4, 11.6); return [Math.min(an - 40, x + 3), y, '0%']; } // en lo más angosto, a la derecha, que encima no deja sitio a «Tú»
   if (k === 'c1M') { const [x, y] = en(-0.3, 10.4); return [Math.min(an - 26, x), y - 9, '-50%']; }
   if (k === 'c100k') { const [x, y] = en(an < 600 ? 5.4 : 8.3, 7.2); return [x + 7, y, '0%']; }
   return an < 600 && k === 'cima' ? en(-3.4, 6.4) : q;
@@ -29,7 +30,7 @@ export const RUTA_GLOBO = [[-7, 102.4], [-8.5, 107], [-14, 111], [-27, 112], [-4
 export const ENCUADRE = 924;
 export const CUMBRE = { p: [21.7, 51.5, 76], o: [23.3, 51.3, 8], fov: 27 };
 export const GIRO = (L) => [[0, -0.12], [60, -0.1], [120, 0.1], [180, 0.2], [L, -0.1]], PRISA = 1.5;
-export const VISTAS = { escuela: { p: [13.6, 11, 107.4], o: [12.9, 7.5, 77], fov: 26.6 }, plaza: { p: [-29.5, 12.2, 131.5], o: [-37, 2.7, 100], fov: 34 } };
+export const VISTAS = { escuela: { p: [13.6, 11, 107.4], o: [12.9, 7.5, 77], fov: 26.6 }, plaza: { p: [-32.2, 12.2, 131.5], o: [-37, 2.7, 100], fov: 34 } };
 /** El cielo que se rompe: de día, más hondo arriba. A la derecha viene el otro mundo y tapa al sol; la luna y el claro de la lluvia pasan a lo alto del medio. */
 export const AIRE = { dia: { cielo: ['#3a97c6', '#6fc3d6', '#b4e4da', '#fdeabc', '#ffcf94'] }, lluvia: { astro: [960, 96] }, noche: { astro: [960, 84] } };
 /** Los cúmulos de delante, sobre el mar de nubes (cielo.js: `B`). */
