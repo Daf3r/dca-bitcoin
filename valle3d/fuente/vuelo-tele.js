@@ -7,13 +7,13 @@ const { abs, atan, atan2, cos, hypot, max, min, PI, sin, tan } = Math;
 /** La toma que aprobó el dueño, con «Tú» en 500k: a la altura de sus ojos y casi de frente. Las demás se le parecen lo más que deja la montaña. */
 export const DE_PIE = { giro: 0.08, lejos: 19.55, alto: 1.4 };
 /** La abertura, y dónde queda el centro de «Tú» en la pantalla, de −1 a 1. */
-const FOV = 37, A_UN_LADO = 0.354, ARRIBA = 0.21, MEDIO = 4.2, GORRO = 8.7, TECHO = 0.9;
+const FOV = 37, A_UN_LADO = 0.354, ARRIBA = 0.21, MEDIO = 4.2, GORRO = 8.7, TECHO = 0.9, ABERTURAS = [37, 35, 39, 33, 41];
 
 /** De una toma a una cámara, con «Tú» parado en `p`. `lado`: 1, él a la derecha y la cifra a la izquierda; −1, al revés. En una pantalla de pie, la cifra va arriba. */
-export function encuadre(p, { giro, lejos, alto, lado = 1, gorro = GORRO }, as) {
-  const parado = as < 1.2, d = parado ? lejos * 1.35 : lejos, t = tan((FOV * PI) / 360), o = new T.Vector3(p.x + sin(giro) * d, p.y + alto, p.z + cos(giro) * d);
+export function encuadre(p, { giro, lejos, alto, lado = 1, gorro = GORRO, fov = FOV }, as) {
+  const parado = as < 1.2, d = parado ? lejos * 1.35 : lejos, t = tan((fov * PI) / 360), o = new T.Vector3(p.x + sin(giro) * d, p.y + alto, p.z + cos(giro) * d);
   const g = PI + giro + (parado ? 0 : lado * atan(A_UN_LADO * t * min(as, 1.9))), c = parado ? atan2(MEDIO - alto, d) + atan(0.3 * t) : max(atan2(MEDIO - alto, d) - atan(ARRIBA * t), atan2(gorro - alto, d) - atan(TECHO * t)); // de cerca, que el gorro no se salga por arriba
-  return { p: o, o: new T.Vector3(sin(g) * cos(c), sin(c), cos(g) * cos(c)).multiplyScalar(d).add(o), fov: FOV };
+  return { p: o, o: new T.Vector3(sin(g) * cos(c), sin(c), cos(g) * cos(c)).multiplyScalar(d).add(o), fov };
 }
 /** ¿Se cruza algo entre la cámara y él? `cosas`: lo que cambia de un libro a otro y no está en el plano, [x, y, z, medio ancho, alto]. */
 function tapa(p, q, cosas) {
@@ -34,12 +34,28 @@ export function pisados(p, { p: o }, cosas) {
     return lejos > l - 1.5 && SILUETA.some(([x0, x1, y0, y1]) => px + an > x0 && px - an < x1 && py + al > y0 && py - al < y1) ? [i] : [];
   });
 }
+/** A cuántos de los que andan por ahí les parte la cara el borde, les cae encima la cifra o se la tapa «Tú». `caras`: el centro de cada una y su radio, [x, y, z, r]. Vale para quien sea: los de la cumbre se mueven. */
+function malVistos(p, { p: o, o: mira, fov, lado }, as, caras) {
+  const f = mira.clone().sub(o).normalize(), x = new T.Vector3(-f.z, 0, f.x).normalize(), y = new T.Vector3().crossVectors(x, f), t = tan((fov * PI) / 360), v = new T.Vector3(p.x, p.y, p.z).sub(o), tu = v.dot(f), tx = v.dot(x), ty = v.dot(y);
+  return caras.filter(([a, b, c, r]) => {
+    v.set(a, b, c).sub(o);
+    const lejos = v.dot(f), py = v.dot(y) / lejos / t, px = v.dot(x) / lejos / t / as, ry = r / lejos / t, rx = ry / as, k = tu / lejos;
+    if (lejos < 1.5 || ry < 0.02 || abs(px) > 1 + rx || abs(py) > 1 + ry) return false;
+    const enLaCifra = as > 1.2 && -px * lado > 0.02 - rx && py > 0.1 - ry, x0 = v.dot(x) * k - tx, y0 = v.dot(y) * k - ty;
+    return abs(px) > 1 - rx || abs(py) > 1 - ry || enLaCifra || (lejos > tu - 1 && SILUETA.some(([q, w, e, g]) => x0 + r * k * 0.6 > q && x0 - r * k * 0.6 < w && y0 + r * k * 0.6 > e && y0 - r * k * 0.6 < g));
+  }).length;
+}
 /** Desde dónde mirar a «Tú» en el metro `s` del camino: la cámara, de qué lado queda él, si detrás de la cifra hay cielo y, si no hay toma sin eso, los letreros que quedarían a medias. */
-export function haciaTu(p, s, as, cosas = [], gorro = GORRO) {
-  const [, ...tomas] = PLANO.reduce((a, b) => (abs(b[0] - s) < abs(a[0] - s) ? b : a)), l = tomas.map(([giro, lejos, alto, lado, cielo]) => ({ giro, lado, cielo: Boolean(cielo), ...encuadre(p, { giro, lejos, alto, lado, gorro: min(10.4, max(GORRO, gorro + 0.32)) }, as) }));
-  const libres = l.filter((q) => !tapa(p, q, cosas));
-  const toma = libres.find((q) => !pisados(p, q, cosas).length) ?? libres[0] ?? l[0];
+export function haciaTu(p, s, as, cosas = [], gorro = GORRO, caras = []) {
+  const [, ...tomas] = PLANO.reduce((a, b) => (abs(b[0] - s) < abs(a[0] - s) ? b : a)), g = min(10.4, max(GORRO, gorro + 0.32));
+  // La primera del plano que valga y, si parte a alguien por la mitad, un poco más abierta o más cerrada: la cámara no se mueve de donde está medido.
+  let toma = null, peor = Infinity;
+  for (const [i, [giro, lejos, alto, lado, cielo]] of tomas.entries()) for (const fov of caras.length ? ABERTURAS : [FOV]) {
+    const q = { giro, lado, cielo: Boolean(cielo), ...encuadre(p, { giro, lejos, alto, lado, gorro: g, fov }, as) };
+    const nota = (tapa(p, q, [...cosas, ...caras.map(([x, y, z, r]) => [x, y - r * 2.2, z, r, r * 3.2])]) ? 100 : 0) + malVistos(p, q, as, caras) * 10 + (pisados(p, q, cosas).length ? 5 : 0) + i * 2 + abs(fov - FOV) * 0.1;
+    if (nota < peor) [toma, peor] = [q, nota];
+  }
   // Hasta dónde queda libre el lado de la cifra, en partes del ancho: de una orilla a la patita en alto o, si él está a la izquierda, al bastón.
-  const f = toma.o.clone().sub(toma.p).normalize(), x = new T.Vector3(-f.z, 0, f.x).normalize(), v = new T.Vector3(p.x, p.y + 4.6, p.z).sub(toma.p), libre = 0.5 + (toma.lado * (v.dot(x) - (toma.lado > 0 ? 4.8 : -3.9))) / v.dot(f) / tan((FOV * PI) / 360) / as / 2;
+  const f = toma.o.clone().sub(toma.p).normalize(), x = new T.Vector3(-f.z, 0, f.x).normalize(), v = new T.Vector3(p.x, p.y + 4.6, p.z).sub(toma.p), libre = 0.5 + (toma.lado * (v.dot(x) - (toma.lado > 0 ? 4.8 : -3.9))) / v.dot(f) / tan((toma.fov * PI) / 360) / as / 2;
   return { ...toma, libre, guarda: pisados(p, toma, cosas) };
 }

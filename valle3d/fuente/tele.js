@@ -9,9 +9,9 @@ import { DE_PIE, haciaTu } from './vuelo-tele.js';
 /** Cuánto baja la mirada de la portada, en partes del alto de la pantalla: el letrero acaba así por encima del 5 % que recortan muchas teles. */
 const BAJA = 82 / 1080, FRENTE = 0.26;
 
-/** @param {{ e: any, sinEspejo: (...l: any[]) => void, osos: any, plaza: any, cosas: () => number[][], gorro: () => number }} valle `plaza`: lo que el cartero mira para no toparse con nada (cartero-tele.js); `cosas`: los letreros del camino, que cambian con cada libro; `gorro`: lo que mide «Tú»
+/** @param {{ e: any, sinEspejo: (...l: any[]) => void, osos: any, vecinas: number[][], plaza: any, cosas: () => number[][], gorro: () => number }} valle `vecinas`: las caras de quienes viven quietos en la montaña; `plaza`: lo que el cartero mira para no toparse con nada (cartero-tele.js); `cosas`: los letreros del camino, que cambian con cada libro; `gorro`: lo que mide «Tú»
  * con lo que hoy lleva en la cabeza */
-export function enLaTele({ e, sinEspejo, osos, plaza, cosas, gorro }) {
+export function enLaTele({ e, sinEspejo, osos, vecinas, plaza, cosas, gorro }) {
   /** @type {any} */
   let letrero = null, cartero = null, lado = null, frente = FRENTE, si = false;
   return {
@@ -33,7 +33,11 @@ export function enLaTele({ e, sinEspejo, osos, plaza, cosas, gorro }) {
       return true;
     },
     /** La cámara de la compra, con «Tú» en ese punto del camino. */
-    toma(tu, as) { lado = haciaTu(tu.p, tu.s, as, cosas(), gorro()); return lado; },
+    toma(tu, as) {
+      const caras = osos.todos.filter((s) => s.quien !== 'tu' && s.obj.visible && s.obj.position.distanceTo(tu.p) < 70).map((s) => [...osos.cabeza(s, 0.76).toArray(), s.alto * 0.33]);
+      lado = haciaTu(tu.p, tu.s, as, cosas(), gorro(), [...caras, ...vecinas.filter(([x, y, z]) => Math.hypot(x - tu.p.x, y - tu.p.y, z - tu.p.z) < 70)]);
+      return lado;
+    },
     /** Dónde queda la cifra: `lado`, 1 si «Tú» está a la derecha; `cielo`, si detrás de ella no hay montaña; `libre`, cuánto de la pantalla hay hasta él, de 0 a 1. */
     get donde() { return lado && { lado: lado.lado, cielo: lado.cielo, libre: lado.libre }; },
     /** Los letreros del camino que se guardan mientras tanto. */

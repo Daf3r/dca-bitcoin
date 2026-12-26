@@ -29,7 +29,7 @@ Sale del reloj: a la misma hora, todas las teles dicen lo mismo. Cada minuto son
 Una tele que pasa el día encendida se quema donde la letra no se mueve. **La hora y el precio se cambian de lado cada hora, y las letras se corren unos 4 puntos cada diez minutos**, con un fundido corto. El saldo ya se corría.
 
 ## Si el letrero no cabe
-En una pantalla de pie, en el teléfono o sin 3D, la hora, el precio y el turno van en dos renglones bajo el saldo. En el paseo de la cámara el letrero queda atrás y vuelven la hora y el precio, en la placa del saldo.
+En una pantalla de pie o en el teléfono, la hora, el precio y el turno van en dos renglones bajo el saldo. Sin 3D, el letrero es [su foto](686-el-letrero-sin-3d.md). En el paseo de la cámara el letrero queda atrás y vuelven la hora y el precio, en la placa del saldo.
 
 ## Lo que pesa
 Medido con `node valle3d/peso-mundo.mjs`, a 1920 × 1080 y sin tarjeta gráfica.

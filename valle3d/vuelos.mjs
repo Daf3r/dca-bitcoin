@@ -133,7 +133,10 @@ window.busca = (s, cada) => {
   l.sort((x, y) => x.nota - y.nota);
   // La segunda, para cuando un letrero del camino se cruza en la primera: tiene que mirar desde otro lado.
   const dos = l.find((x) => x.lado !== l[0].lado || M.abs(x.giro - l[0].giro) > 0.35);
-  return dos ? [l[0], dos] : l.slice(0, 1);
+  const van = dos ? [l[0], dos] : l.slice(0, 1);
+  // Y hasta cuatro más, cada una de otro lado o de más arriba: para cuando algún hermano anda junto a él y se cruza en las primeras.
+  for (const x of l) if (van.length && van.length < 6 && van.every((y) => x.lado !== y.lado ? M.abs(x.giro - y.giro) > 0.2 || M.abs(x.alto - y.alto) > 2 : M.abs(x.giro - y.giro) > 0.35 || M.abs(x.alto - y.alto) > 3)) van.push(x);
+  return van;
 };
 window.foto = (s, toma, [an, al] = [960, 540], hora = 'dia') => {
   const p = enLargo(s).p, { p: o, o: m, fov } = encuadre(p, toma, an / al), alt = altitudDe(s);
@@ -158,7 +161,7 @@ try {
   for (const [s, l, dice] of plan) console.log(`${s.toFixed(1).padStart(6)}  ${l.length ? l.map((t) => `${t.nota.toFixed(2)} [giro ${t.giro} lejos ${t.lejos} alto ${t.alto} lado ${t.lado}] cara ${(t.cara * 100).toFixed(0)} cuerpo ${(t.cuerpo * 100).toFixed(0)} cielo ${(t.cielo * 100).toFixed(0)} delante ${(t.delante * 100).toFixed(0)}`).join('  ·  ') : `— ${dice}`}`);
   if (!MIRA) {
     const filas = plan.filter(([, l]) => l.length).map(([s, l]) => `  [${+s.toFixed(1)}, ${l.map((t) => `[${t.giro}, ${t.lejos}, ${t.alto}, ${t.lado}, ${t.cielo > 0.84 ? 1 : 0}]`).join(', ')}],`);
-    await writeFile(join(aqui, 'fuente', MUNDO, 'vuelo-plano.js'), `// (681) Lo escribe \`${MUNDO ? `MUNDO=${MUNDO} ` : ''}node vuelos.mjs\`: no se edita a mano. Desde dónde se mira a «Tú» en cada tramo del camino: [metro, toma, otra], y cada toma,\n// [por qué lado, a cuántos metros, cuánto más alto, de qué lado de la pantalla queda él, si detrás de la cifra hay cielo]. Cómo se usa, en vuelo-tele.js.\nexport const PLANO = [\n${filas.join('\n')}\n];\n`);
+    await writeFile(join(aqui, 'fuente', MUNDO, 'vuelo-plano.js'), `// (681) Lo escribe \`${MUNDO ? `MUNDO=${MUNDO} ` : ''}node vuelos.mjs\`: no se edita a mano. Desde dónde se mira a «Tú» en cada tramo del camino: [metro, toma, otras…], y cada toma,\n// [por qué lado, a cuántos metros, cuánto más alto, de qué lado de la pantalla queda él, si detrás de la cifra hay cielo]. Cómo se usa, en vuelo-tele.js.\nexport const PLANO = [\n${filas.join('\n')}\n];\n`);
   }
   // `TOMA=giro,lejos,alto,lado`: esa, para mirar un sitio que no salió.
   const [giro, lejos, alto, lado] = (process.env.TOMA ?? '').split(',').map(Number), una = process.env.TOMA && [{ giro, lejos, alto, lado }];

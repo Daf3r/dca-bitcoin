@@ -14,7 +14,7 @@ import { altitud, cumpleHoy, escalaMontana, fechaCorta, nombreHito, rangoEtapa }
 import { CAMBIAN, conPizarra, desdeLasDoce, diaDelValle, hiloDelDetalle, HORA } from './dia-3d.js';
 import { cristales, delCristal } from './cueva-3d.js';
 import { datosOrilla, fijarLlegada } from './orilla-datos.js';
-import { calidad, companero, irALaOrilla, orilla3d, paseo, sigueLaTarjeta, tresD } from './tresd.js';
+import { calidad, companero, irALaOrilla, orilla3d, paseo, sigueLaTarjeta, tele, tresD } from './tresd.js';
 import { peliculaDeHoy } from './cine-del-valle.js';
 import { escuchaFaroles, listaDeFaroles } from './faroles-3d.js';
 import { encontrados, encuentra, SITIOS } from './gato.js';
@@ -238,8 +238,31 @@ function alaTele() {
     llega = false;
     if (!valle || suelta || !raiz.hasAttribute('data-tv')) return;
     tapada = m.tapada;
-    suelta = m.enTele(valle);
+    suelta = m.enTele(valle, puesto);
   }).catch(() => { llega = false; });
+}
+/** (687) Al llegar a un campamento la montaña crece: se arma otra, con su cumbre más arriba. En la tele se espera a que «Tú» llegue a la de siempre y acabe la fiesta, y de una a
+ * otra se pasa con un fundido: su foto se queda encima mientras se arma la nueva. */
+let espera = 0;
+function creceLuego(ms = 0) {
+  clearTimeout(espera);
+  tele.crece = true;
+  espera = setTimeout(async () => {
+    if (valle && suelta && (raiz.hasAttribute('data-tv-vuela') || raiz.hasAttribute('data-fiesta-hito'))) { creceLuego(500); return; }
+    let foto = null;
+    if (valle && suelta && !document.hidden) {
+      const { width, height, clientWidth, clientHeight } = lienzo;
+      foto = Object.assign(document.createElement('canvas'), { className: 'v3-calco', width, height });
+      const v = valle, cuadro = await v.retrata(width, height, [0, 0, clientWidth, clientHeight]).then(createImageBitmap).catch(() => null);
+      if (cuadro && valle === v) { foto.getContext('2d')?.drawImage(cuadro, 0, 0); foto.setAttribute('aria-hidden', 'true'); capa.after(foto); } else foto = null;
+    }
+    if (valle && sitio().esc.campos.join() !== puesto) { apagar(); encender(); } // al apagar se dibuja la montaña, y con eso ya se enciende
+    for (let i = 0; i < 1200 && lienzo && !(valle && suelta) && raiz.hasAttribute('data-tv'); i++) await new Promise((ya) => { setTimeout(ya, 50); });
+    tele.alCambiar?.(); // el letrero sale ya plantado, debajo de la foto
+    tele.crece = false;
+    foto?.classList.add('va');
+    setTimeout(() => foto?.remove(), 1800);
+  }, ms);
 }
 /** El valle se para si no se ve. En un teléfono, también mientras la página se desliza, como el dibujo (efectos.js: `data-desliza`): retoma
  * donde iba al soltar. En el PC sigue vivo, que va sobrado. */
@@ -322,7 +345,7 @@ function sinPaseo() { if (pedido) suelta1(pedido); pedido = null; }
 document.addEventListener('libro:montana', ({ detail: desde }) => {
   if (!valle) { sinPaseo(); encender(); return; }
   const { esc, alt } = sitio();
-  if (esc.campos.join() !== puesto) { sinPaseo(); apagar(); encender(); return; }
+  if (esc.campos.join() !== puesto) { sinPaseo(); if (suelta) creceLuego(); else { apagar(); encender(); } return; }
   rot.rotulos(esc);
   miraLlegadas(); // si se llegó con esta compra, esta noche se acampa
   rot.otraVez();

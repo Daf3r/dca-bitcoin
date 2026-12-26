@@ -1,4 +1,4 @@
-// (680) La tele sin valle en 3D: el saldo, la hora con el precio y un renglón que se turna. En todos los tamaños, con cada turno y en los nueve sitios a los que se corre el saldo
+// (680, 686) La tele sin valle en 3D: el saldo y, en la foto del letrero o en dos renglones, la hora con el precio y lo que se turna. En todos los tamaños, con cada turno y en los nueve sitios a los que se corre el saldo
 // no se tapa nada; se dice todo lo que se sabe y nada de lo que no; y lo que se está leyendo al llegar una compra se quita al salir. Sustituye a 357, 358, 363 y 364.
 //   node tests/tele_despejada.mjs
 import assert from 'node:assert/strict';
@@ -29,6 +29,8 @@ try {
     await quieta(p, width);
     const r = await sinTapar(p, true), falta = TODO.filter((q) => !r.dichos.some((x) => q.test(x)));
     assert.deepEqual([r.fallos, r.vistas], [[], ['saldo', 'fija', 'turno']], `${width}×${height}: ${r.txt}`);
+    // (686) Apaisada y desde 1000 px, en la foto del letrero, si cabe (a 1024 × 570, justo no); más chica o de pie, bajo el saldo.
+    if (width !== 1024) assert.equal(await p.evaluate(() => document.documentElement.dataset.tvDatos), width > 1024 ? 'foto' : 'cielo', `${width}×${height}: dónde se lee`);
     assert.deepEqual(falta, [], `${width}×${height}: se dice todo (${r.dichos.join(' · ')})`);
     assert.match(r.fija, /^1:00 p\. m\.BTC \$[\d,]+$/);
     // Cada diez minutos el saldo se corre unos píxeles; en las esquinas de ese recorrido, tampoco.
@@ -109,7 +111,7 @@ try {
   // ── Un libro vacío: la tabla nunca queda en blanco ──
   const v = await servidor('vacio');
   try {
-    const q = await pagina(b, v.url, { width: 1920, height: 1080, hora: '10', lector: true });
+    const q = await pagina(b, v.url, { width: 1920, height: 1080, hora: '10', lector: true, efectos: 'ninguno' });
     await q.abrir('/?motor=svg#tv');
     await quieta(q.p, 1920);
     const r = await sinTapar(q.p, true);

@@ -26,6 +26,13 @@ export const sinTapar = (p, todos = false) => p.evaluate(async (todos) => {
   const mira = () => {
     const l = [['saldo', '#s-saldo-v'], ['fija', '#tv-fija'], ['turno', '#tv-turno']].filter(([, s]) => vis(q(s))).map(([id, s]) => ({ id, r: (id === 'turno' ? turno() : q(s)).getBoundingClientRect() }));
     vistas = l.map((o) => o.id);
+    // (686) Con el letrero en foto, las letras caben en sus tablas y es él quien no tapa nada: se mide sin el aire que lleva alrededor.
+    if (raiz.dataset.tvDatos === 'foto') {
+      const e = getComputedStyle(q('.escena > .saldo'), '::before'), [x, y, w, h] = [e.left, e.top, e.width, e.height].map(Number.parseFloat), tabla = { fija: [0.194, 0.931, 0.293, 0.573], turno: [0.2, 0.924, 0.602, 0.882] };
+      for (const { id, r } of l) if (id in tabla) { const [a, b, c, d] = tabla[/** @type {'fija' | 'turno'} */ (id)]; if (r.left < x + a * w - 1 || r.right > x + b * w + 1 || r.top < y + c * h - 2 || r.bottom > y + d * h + 2) fallos.add(`${id} se sale de su tabla (${turno().textContent})`); }
+      if (y + h > innerHeight * 0.955) fallos.add('el letrero cae donde muchas teles recortan');
+      l.splice(1, 2, { id: 'letrero', r: new DOMRect(x + w * 0.1, y + h * 0.17, w * 0.9, h * 0.83) });
+    }
     for (const [i, { id, r }] of l.entries()) {
       for (const [b, o] of botones) if (cruza(r, o)) fallos.add(`${id} sobre ${b}`);
       if (pts.some(([x, y]) => x > r.left - 6 && x < r.right + 6 && y > r.top - 6 && y < r.bottom + 6)) fallos.add(`${id} sobre el sendero`);

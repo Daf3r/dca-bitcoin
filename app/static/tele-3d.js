@@ -28,7 +28,7 @@ function cartelDeOrilla() {
   return p ? [`Próxima parada: ${p.nombre}`, `${p.abajo} para ${p.cifra}.`] : ['La orilla del lago', ''];
 }
 /** @type {any} */
-let valle = null;
+let valle = null, escala = '';
 /** Segundos de verdad, no los del valle: si un aparato va lento, el cartel no espera a los cuadros. */
 const ahora = () => performance.now() / 1000;
 /** @type {number[] | null} */
@@ -121,7 +121,9 @@ async function alCielo({ hasta, dura }, { alAlzar, alLlegar, alVolver }) {
 /** La cámara va con «Tú», que anda lo que subió con esta compra y saluda; al otro lado sale la cifra; y vuelve. Si con ella se llegó a una meta, `meta` sale antes de volver. Devuelve si pudo. */
 function compra({ antes, alSalir, alLlegar, alVolver, alTerminar, meta = null }) {
   if (!puede()) return false;
-  const esc = escalaMontana(R.sats, 3), de = altitud(antes, esc), a = altitud(R.sats, esc), t = tanda(), { hasta, dura, hace } = t, v = valle, anda = Math.min(3.6, Math.max(1.6, v.tele.metros(de, a) / 3));
+  const esc = escalaMontana(antes, 3); // la montaña que se ve: si con esta compra crece, crece después (paisaje-3d.js: creceLuego)
+  if (esc.campos.join() !== escala) return false;
+  const de = altitud(antes, esc), a = altitud(R.sats, esc), t = tanda(), { hasta, dura, hace } = t, v = valle, anda = Math.min(3.6, Math.max(1.6, v.tele.metros(de, a) / 3));
   v.sube(de);
   hace(async () => {
     alSalir();
@@ -170,9 +172,10 @@ function meta(m) {
 /** (683) El cartero sale a colgar su carta, si la cámara está en la portada y el pueblo no está en otra cosa. Devuelve si salió. */
 const reparte = (/** @type {() => void} */ alColgar) => puede() && lugar === 'portada' && !raiz.hasAttribute('data-tv-pasea') && valle.enPortada && ahora() - desde > 5 && valle.tele.reparte(alColgar);
 
-/** El valle ya está en la tele: se le presta la cámara. Devuelve cómo soltarla. @param {any} suyo */
-export function enTele(suyo) {
+/** El valle ya está en la tele: se le presta la cámara. Devuelve cómo soltarla. @param {any} suyo @param {string} campos los campamentos de su montaña */
+export function enTele(suyo, campos) {
   valle = suyo;
+  escala = campos;
   antes = ['portada'];
   lugar = 'portada';
   desde = ahora();

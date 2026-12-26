@@ -1,5 +1,5 @@
 // (680) La tele, despejada: en el cielo, solo el saldo; lo demás lo dice el letrero del prado (valle3d/fuente/letrero-tele.js), que se turna. Donde el letrero no cabe o no hay
-// valle en 3D, los mismos datos van en dos renglones bajo el saldo. Aquí se decide qué se lee y dónde; los textos salen de tv-datos.js. Lo pide tv.js al entrar en la tele.
+// valle en 3D, va su foto con las letras encima (686) o, si tampoco cabe, los mismos datos en dos renglones bajo el saldo. Aquí se decide qué se lee y dónde; los textos salen de tv-datos.js. Lo pide tv.js al entrar en la tele.
 import { $, avisoPrecio, R, S } from './estado.js';
 import { etapaCelebrada, hora as horaDe, medianocheSV, muestrasSismo, nombreHito, satsConUnidad, textoReloj, usd0, variacionDelDia } from './lib.js';
 import { redParaTele } from './red.js';
@@ -7,7 +7,7 @@ import { horaReloj } from './reloj-tv.js';
 import { tele } from './tresd.js';
 import { enLinea, turnoDe, turnoDeCompra, turnoDeMeta, turnosTele } from './tv-datos.js';
 
-const raiz = document.documentElement, dia = () => window.libroCielo?.dia() ?? new Date().toISOString().slice(0, 10);
+const raiz = document.documentElement, ANCHA = () => innerWidth / innerHeight > 1.2 && innerWidth >= 1000, dia = () => window.libroCielo?.dia() ?? new Date().toISOString().slice(0, 10);
 /** Lo que se queda puesta la compra que acaba de entrar, y lo que tiene que pasar para volver a volar. */
 const FIJA_MS = 40_000, META_MS = 20_000, OTRO_VUELO_MS = 10 * 60_000;
 /** El precio que se ha visto desde que se abrió la tele (o desde medianoche): de ahí sale entre cuánto y cuánto ha andado. @type {{ t: number, p: number }[]} */
@@ -31,8 +31,37 @@ const datos = () => ({
   ultimo: R.items?.at(-1), rango: rango(), nodo: redParaTele(), montana: S.montana,
 });
 
-/** Dónde se leen: en el letrero, si está plantado; si no, bajo el saldo. */
-const enPrado = () => Boolean(tele.letrero?.puesto);
+/** Dónde se leen: en el letrero, si está plantado; si no, en su foto o bajo el saldo. */
+const enPrado = () => Boolean(tele.crece || tele.letrero?.puesto);
+
+/** (686) Donde no hay valle en 3D, el letrero es su foto. Va siempre en el mismo sitio (lo dice styles.css) y solo si ahí no pisa el camino, a «Tú» ni un rótulo. Se mide al cambiar la pantalla o el saldo. */
+let mirado = '', cabe = false, otra = 0, empieza = 0;
+/** Aún no se sabe: se mira enseguida otra vez. Mientras, nada (dos renglones que salen y se van estorban), pero sin quedarse esperando: a los seis segundos se dice en el cielo. */
+function aunNo() {
+  empieza ||= Date.now();
+  clearTimeout(otra);
+  otra = setTimeout(pintaLetrero, 200);
+  return Date.now() - empieza < 6000 ? null : false;
+}
+function enFoto() {
+  if (tele.letrero || !ANCHA() || innerWidth / innerHeight > 1.95) return false; // más ancha, la foto o el dibujo se recortan y ahí ya no hay prado
+  const fija = raiz.hasAttribute('data-fija'), host = $('montana'), camino = /** @type {SVGPathElement | null} */ (host.querySelector('#m-sendero'));
+  if (raiz.hasAttribute('data-tresd') || (raiz.hasAttribute('data-espera3d') && !fija)) return aunNo(); // el valle en 3D ya viene, con el suyo
+  const clave = `${innerWidth}×${innerHeight} ${R.sats} ${fija || host.querySelector('svg[role="img"]')?.getAttribute('viewBox')}`;
+  if (clave === mirado) return cabe;
+  const caja = $('s-saldo-v').closest('.saldo'), e = getComputedStyle(caja, '::before'), [x0, y0, w, h] = [e.left, e.top, e.width, e.height].map(Number.parseFloat), m = camino?.getScreenCTM();
+  if (!w || !(fija ? document.querySelector('.ff-yo')?.getClientRects().length : m)) return aunNo();
+  mirado = clave;
+  const puesto = Number.parseFloat(caja.style.getPropertyValue('--tv-lx')) || 0, u = innerWidth / 1920, /** @type {number[][]} */ pts = [];
+  // Sin el aire que la foto lleva alrededor del farolito y del tejado.
+  const y = y0 + h * 0.17, cajas = [...document.querySelectorAll('#m-etiquetas > *, #m-yo .yo-anillo, #montana .campo-ico, #montana .banderin, .ff-yo, #tv-salir, #tv-visitas, #tv-album')].map((o) => o.getBoundingClientRect()).filter((r) => r.width && r.bottom > y);
+  if (!fija && camino && m) for (let l = 0, largo = camino.getTotalLength(); l <= largo; l += 6) { const o = camino.getPointAtLength(l), b = m.b * o.x + m.d * o.y + m.f; if (b > y - 8) pts.push([m.a * o.x + m.c * o.y + m.e, b]); }
+  const libre = (/** @type {number} */ dx) => { const x = x0 + (dx - puesto) * u + w * 0.1, x2 = x + w * 0.9; return !cajas.some((r) => r.right > x && r.left < x2) && !pts.some(([a]) => a > x - 8 && a < x2 + 8); };
+  const dx = [0, 30, 60, 90, 110].find(libre); // en una pantalla baja la primera curva del camino le queda más cerca: se corre un poco
+  cabe = dx !== undefined;
+  caja.style.setProperty('--tv-lx', String(dx ?? 0));
+  return cabe;
+}
 
 /** La cifra, tan grande como quepa en su columna y nunca más ancha: así no llega a la montaña con ningún saldo. Se mide solo si cambió ella o la pantalla. */
 let medida = '';
@@ -45,12 +74,19 @@ function mideSaldo() {
   if (k < 1) caja.style.setProperty('--tv-cifra', `${Math.floor(Number.parseFloat(getComputedStyle(v).fontSize) * k * 10) / 10}px`);
 }
 
+/** En la foto, una frase larga se escribe un poco más pequeña: que quepa en su tabla. */
+function encoge(/** @type {HTMLElement} */ tabla, /** @type {HTMLElement} */ frase) {
+  const k = (tabla.clientWidth * 0.96) / frase.offsetWidth;
+  if (k < 1) frase.style.fontSize = `${Math.floor(k * 100) / 100}em`;
+}
+
 /** Pone al día la hora, el precio y lo que toca. `deUna`: sin girar. */
 export function pintaLetrero(ahora = Date.now(), deUna = false) {
   if (!S.cargado || !R.items || !raiz.hasAttribute('data-tv')) return;
   planta();
-  const { h, m } = horaReloj(ahora), t = textoReloj(h, m), precio = S.precio ? usd0(S.precio) : '—', prado = enPrado(), donde = prado ? 'prado' : 'cielo';
+  const { h, m } = horaReloj(ahora), t = textoReloj(h, m), precio = S.precio ? usd0(S.precio) : '—', prado = enPrado(), foto = !prado && enFoto(), donde = prado ? 'prado' : foto ? 'foto' : foto === null ? '' : 'cielo';
   const letrero = tele.letrero;
+  if (donde !== enCielo) { enCielo = donde; raiz.dataset.tvDatos = donde; }
   letrero?.fijo(t.hora, t.sufijo, precio, h * 60 + m);
   const manda = mandado(ahora), turno = manda?.turno ?? turnoDe(ahora, turnosTele(datos())), linea = enLinea(turno);
   // Mientras la cámara sale, la tabla se queda como estaba: cambiarla con prisa se vería.
@@ -63,19 +99,23 @@ export function pintaLetrero(ahora = Date.now(), deUna = false) {
     viejo?.setAttribute('aria-hidden', 'true');
     setTimeout(() => viejo?.remove(), 900);
     dicho = `${donde}${linea}`;
+    if (foto) encoge(p, nuevo);
   }
   // Al decir lo que falta se encienden en la montaña el rótulo de la cumbre y el de «Tú».
   if (!espera) raiz.toggleAttribute('data-tv-rotula', turno.k === 'falta');
-  const f = `${t.hora}${t.sufijo}${precio}`;
-  if (f !== fijo) { fijo = f; $('tv-fija').replaceChildren(el('b', '', t.hora), ' ', el('small', '', t.sufijo), el('i', ''), el('small', '', 'BTC'), ' ', el('b', '', precio)); }
-  if (donde !== enCielo) { enCielo = donde; raiz.dataset.tvDatos = donde; }
+  const f = `${t.hora}${t.sufijo}${precio}${h % 2}`;
+  if (f !== fijo) {
+    fijo = f;
+    $('tv-fija').replaceChildren(el('span', '', el('b', '', t.hora), ' ', el('small', '', t.sufijo)), el('i', ''), el('span', '', el('small', '', 'BTC'), ' ', el('b', '', precio)));
+    $('tv-fija').toggleAttribute('data-alla', h % 2 === 1); // en la foto, como en el letrero, se cambian de tabla cada hora
+  }
   mideSaldo();
   laCarta();
 }
 
 /** El letrero, en el claro que le toque: el valle dice cuál está libre. `null`: se guarda. */
 function planta(deUna = false) {
-  tele.letrero?.ve(innerWidth / innerHeight > 1.2 && innerWidth >= 1000 ? tele.claro?.() ?? null : null, deUna);
+  tele.letrero?.ve(ANCHA() ? tele.claro?.() ?? null : null, deUna);
 }
 
 /** Escribe en el cielo lo grande: qué es, la cifra (con su unidad en `em`) y un renglón debajo. `libre`: hasta dónde llega, en partes del ancho. */
@@ -140,13 +180,15 @@ export const compraReciente = () => Boolean(mandado());
 
 /** Se entra en la tele, o el valle acaba de llegar o de irse. */
 export function abreLetrero() {
-  planta(!tele.letrero || document.hidden);
+  planta(!tele.letrero || tele.crece || document.hidden);
   pintaLetrero(Date.now(), true);
 }
 export function cierraLetrero() {
-  dicho = fijo = enCielo = medida = '';
-  document.querySelector('.saldo').style.removeProperty('--tv-cifra');
+  dicho = fijo = enCielo = medida = mirado = '';
+  for (const v of ['--tv-cifra', '--tv-lx']) document.querySelector('.saldo').style.removeProperty(v);
   mandados = [];
+  clearTimeout(otra);
+  empieza = 0;
   delete raiz.dataset.tvDatos;
   raiz.removeAttribute('data-tv-rotula');
   $('tv-vuelo').classList.remove('vis');
@@ -154,5 +196,6 @@ export function cierraLetrero() {
   $('tv-turno').replaceChildren();
 }
 tele.alCambiar = abreLetrero;
+document.addEventListener('libro:montana', () => { if (raiz.hasAttribute('data-tv') && !tele.letrero) pintaLetrero(); }); // la montaña se volvió a dibujar: puede que ahí ya no quepa
 addEventListener('resize', () => { if (raiz.hasAttribute('data-tv')) pintaLetrero(); });
 document.fonts?.ready.then(() => { medida = ''; if (raiz.hasAttribute('data-tv')) mideSaldo(); });

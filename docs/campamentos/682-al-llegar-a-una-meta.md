@@ -9,6 +9,7 @@ Si con la compra se llega a una meta, el [vuelo](681-el-vuelo-de-la-compra.md) n
 - Una compra que llega a una meta vuela siempre, aunque la anterior haya sido hace menos de diez minutos.
 - **Si la tele se abre más tarde ese día**, no hay vuelo a «Tú»: la fiesta empieza y la cámara alza la mirada. Con lo de la red (el halving, el bloque un millón) hace lo mismo.
 - Sin 3D, con «Esenciales» o con «Ninguno», la meta tiene su turno: «Se llegó a 500k» 20 segundos, y después la compra 40.
+- Si la meta es un campamento (1M, 10M, 1 BTC), después de la fiesta [la montaña crece](687-la-montana-crece.md).
 - La tele ya no lleva tarjetas: la de la meta y la de la compra eran la misma y se fueron con las demás.
 
 ## Dónde está

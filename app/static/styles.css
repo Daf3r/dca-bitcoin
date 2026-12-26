@@ -17869,6 +17869,7 @@ html[data-tv] {
   & .tv-fija {
     display: flex; align-items: baseline; gap: calc(15 * var(--tu)); width: fit-content; margin: calc(20 * var(--tu)) 0 0; font-size: max(15px, 38 * var(--tu)); font-weight: 640; letter-spacing: -0.015em; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums;
     & b { font-weight: inherit; }
+    & > span { display: inline-flex; align-items: baseline; gap: inherit; }
     & small { font-size: 0.74em; font-weight: 500; letter-spacing: 0; color: var(--tv-tinta2); }
     & i { align-self: center; width: max(1px, 2 * var(--tu)); height: 0.82em; margin: 0 calc(10 * var(--tu)); background: currentColor; opacity: 0.32; }
   }
@@ -17881,8 +17882,26 @@ html[data-tv] {
   }
   & :is(.tv-fija, .tv-turno) { transition: opacity 0.7s ease; }
   /* En el prado ya lo dice el letrero: aquí queda para quien lo oye. De paseo, el letrero se queda atrás y vuelven la hora y el precio. */
-  &:not([data-tv-datos="cielo"]) .tv-turno, &:not([data-tv-datos="cielo"], [data-tv-pasea]) .tv-fija, &[data-tv-pasea] .tv-turno { opacity: 0; }
+  &:not([data-tv-datos="cielo"], [data-tv-datos="foto"]) .tv-turno, &:not([data-tv-datos="cielo"], [data-tv-datos="foto"], [data-tv-pasea]) .tv-fija, &[data-tv-pasea] .tv-turno { opacity: 0; }
+  /* (686) Sin valle en 3D, el letrero es su foto y las letras van en sus tablas. Todo sale de estas cuatro medidas; tv-letrero.js mira si ahí no pisa nada. */
+  &:not([data-tresd]) .escena > .saldo {
+    --lx: calc((908 + var(--tv-lx, 0)) * var(--tu)); --ly: calc(100vh - 207 * var(--tu)); --lw: calc(490 * var(--tu)); --lh: calc(153 * var(--tu));
+    &::before { content: ""; position: fixed; z-index: -1; left: var(--lx); top: var(--ly); width: var(--lw); height: var(--lh); opacity: 0; background: url("/letrero-dia.webp") 0 0 / 100% 100% no-repeat; pointer-events: none; transition: opacity 0.7s ease; }
+  }
+  &:is([data-cielo="noche"], [data-cielo="atardecer"]) .escena > .saldo::before { background-image: url("/letrero-noche.webp"); }
+  &[data-tv-datos="foto"] {
+    & .escena > .saldo::before { opacity: 1; }
+    & :is(.tv-fija, .tv-turno) { position: fixed; margin: 0; font-size: calc(30 * var(--tu)); font-weight: 540; letter-spacing: -0.012em; line-height: 1; color: #f0dcb8; text-shadow: none; justify-items: center; align-items: center; & small { font-size: 0.8em; color: inherit; } & b { font-weight: 700; color: #fff3dc; } }
+    & .tv-fija { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--lw) * 0.018); left: calc(var(--lx) + var(--lw) * 0.194); top: calc(var(--ly) + var(--lh) * 0.293); width: calc(var(--lw) * 0.737); height: calc(var(--lh) * 0.28); & > i { display: none; } & > span { gap: calc(8 * var(--tu)); } }
+    & .tv-fija[data-alla] > span:first-child { order: 2; }
+    & .tv-turno { left: calc(var(--lx) + var(--lw) * 0.2); top: calc(var(--ly) + var(--lh) * 0.602); width: calc(var(--lw) * 0.724); height: calc(var(--lh) * 0.28); font-size: calc(32 * var(--tu)); }
+  }
+  /* «Tu historia» se sienta junto a «Modo visitas»: en medio de abajo está el letrero. */
+  @media (min-width: 1000px) and (min-aspect-ratio: 6/5) { &:not([data-sala]) #tv-album { left: calc(max(var(--tv-lado), env(safe-area-inset-left)) + 9.2em); transform: none; } }
   &[data-tv-vuela] .escena > .saldo { opacity: 0; }
+  /* (687) La última imagen de la montaña de antes, encima mientras se arma la que sigue. */
+  & .v3-calco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 1.6s ease-in-out; &.va { opacity: 0; } }
+  & .v3-calco ~ :is(#m-laguna, #m-agua, #m-fauna, #am-prado, .m-bandera, #m-parada, #m-pueblo) { visibility: hidden; } /* lo dibujado, que en 3D no va */
   & .v3-rotulos > b { opacity: 0; transition: opacity 0.9s ease; }
   &[data-tv-rotula]:not([data-tv-vuela], [data-tv-pasea]) .v3-rotulos > :is(.v3-cima, .v3-tu) { opacity: 1; }
   /* El nombre de la cumbre, con la tinta del cielo: el blanco se pierde de día. */
