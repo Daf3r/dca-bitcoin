@@ -245,7 +245,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   GUION.finde = finDeAno({ pieza, lleva, chispa, conChispa, abraza, brasas, reloj });
   Object.assign(GUION, delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, chispa, copas, mano, brinda, canta, pasa, barre, cosas, de, LARGO, RUTA, MESA, puertaDeLaIglesia: () => pieza('puerta', () => puertaAbierta(-51.2, 95.2), -51.2, PISO, 95.2), extra: (o) => G.add(o) }));
   Object.assign(GUION, farolitos({ pieza, lleva, de }), patria({ pieza, lleva, de, cosas, reloj }), concurso({ pieza, lleva, de, reloj }), palmas({ pieza, lleva, de, reloj }), cuentos({ pieza, lleva, copas }), cine({ pieza, lleva })); // (580 a 585)
-  Object.assign(GUION, conLosTres({ pieza, reloj, hoy, sombra: GUION.sombra }, PISO)); // (675) cuando los tres hermanos andan entre las casas
+  Object.assign(GUION, conLosTres({ pieza, reloj, hoy, sombra: GUION.sombra, meta: GUION.meta }, PISO)); // (675) cuando los tres hermanos andan entre las casas
   conVisitas(GUION, { invita, brinda, copas });
   GUION.barquitos = () => barquitos({ pieza, de, charcos: GUION.charcos() });
   /** Los de la pelota: la esperan con los brazos abiertos y la empujan. */

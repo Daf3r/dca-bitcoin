@@ -26,13 +26,14 @@ function anda(t0, talla, de, via, a, { vel = VEL[talla], piso, sin1 = false, sin
 }
 /** Se voltea sin moverse de su sitio. */
 const voltea = (t0, talla, s, r) => ({ clase: 'gira', t0, t1: t0 + 0.35 + 0.28 * abs(gira(0, r - s[2], 1)), talla, s: [s[0], s[1], r], de: s[2] });
-/** De su nieve al metro `s` del camino, o al revés. La altura sale de por dónde va: su nieve, los escalones o el camino. */
-function andaCamino(t0, sitio, s, fin, vuelve) {
-  const R = rutaACamino(sitio, s), l = vuelve ? [...R].reverse() : R, P = paseo(l.filter((_, i) => !i || i === l.length - 1 || i % 4 === 0).map(([x, z]) => [x, z]), VEL.arriba), n = Math.ceil(P.largo / 0.12), H = [];
+/** De su nieve al metro `s` del camino, o al revés. `prisa`, a qué paso si ya venían subiendo delante de «Tú». La altura sale de por dónde va: su nieve, los escalones o el camino. */
+function andaCamino(t0, sitio, s, fin, vuelve, prisa) {
+  const R = rutaACamino(sitio, s, prisa), l = vuelve ? [...R].reverse() : R, P = paseo(l.filter((_, i) => !i || i === l.length - 1 || i % 4 === 0).map(([x, z]) => [x, z]), prisa || VEL.arriba), n = Math.ceil(P.largo / 0.12), H = [];
   for (let i = 0, j = 0; i <= n; i++) { const [x, z] = P.punto((i / n) * P.largo), d = (k) => hypot(l[k][0] - x, l[k][1] - z); for (let k = j; k < min(l.length, j + 9); k++) if (d(k) < d(j)) j = k; H.push(l[j][2]); }
   // Los escalones se suben como una cuesta corta.
   const alto = (d) => { let y = 0; for (let k = -4; k <= 4; k++) { const u = tope(d / P.largo + (k * 0.12) / P.largo) * n, i = min(n - 1, Math.floor(u)); y += mezcla(H[i], H[i + 1], u - i) / 9; } return y; }, a = vuelve ? [...sitio.slice(0, 2), fin] : [l.at(-1)[0], l.at(-1)[1], fin], de = vuelve ? [l[0][0], l[0][1], fin] : sitio;
-  return { clase: 'anda', t0, t1: t0 + 2 * GIRA + P.dura, talla: 'arriba', de, a, P, antes: GIRA, luego: GIRA, piso: (_x, _z, d) => alto(d) };
+  const antes = prisa ? 0.25 : GIRA;
+  return { clase: 'anda', t0, t1: t0 + antes + GIRA + P.dura, talla: 'arriba', de, a, P, antes, luego: GIRA, piso: (_x, _z, d) => alto(d) };
 }
 /** Se tira al hoyo (o, con `vuelve`, sale de él de un brinco). */
 const tira = (q, t0, vuelve = false) => ({ clase: 'brinca', t0, t1: t0 + BRINCO.coge + BRINCO.dura * finDe(TALLA.arriba[q]) + (vuelve ? 0.3 : 0), talla: 'arriba', quien: q, vuelve });
@@ -105,7 +106,7 @@ const corre = (l, d) => l.map((g) => ({ ...g, t0: g.t0 + d, t1: g.t1 + d }));
 
 /** Un rato con sus sitios: los de saludar dependen de por dónde va «Tú» (`tu`, en metros de camino) y de a cuánto se le ponen (`lejos`). */
 export const ratoEn = (r, tu, lejos) => (r === 'saludan' ? saludar(tu, lejos) ?? RATOS.arriba : RATOS[r]);
-const conTu = (tu, lejos) => `${tu.toFixed(1)}${lejos ? ` ${lejos.camisita.toFixed(1)} ${lejos.guia.toFixed(1)}` : ''}`;
+const conTu = (tu, lejos) => `${tu.toFixed(1)}${lejos ? ` ${lejos.camisita.toFixed(1)} ${lejos.guia.toFixed(1)} ${lejos.casa ?? ''}` : ''}`;
 /** Cómo queda `q` al acabar un rato, si después va a `sig`: en su sitio, y a veces volteado hacia otro lado (`fin`, lo que giró). */
 export const alFinal = (R, sig, q) => { const [x, z, r] = R.estan[q]; return [x, z, r + (R.fin?.[sig]?.[q]?.gira ?? 0)]; };
 const viajes = new Map();
@@ -118,14 +119,14 @@ export function viaje(de, a, tu, lejos) {
   if (viajes.has(clave)) return viajes.get(clave);
   const A = ratoEn(de, tu, lejos), B = a in RATOS && RATOS[a].desde ? llegada(de, a) : ratoEn(a, tu, lejos), v = { tramos: {}, dura: 0, puerta: null };
   /** Junta una etapa detrás de otra: entre una y otra cada quien se queda donde está. */
-  const etapa = (f, t0, talla) => { for (const q of TRES) { const l = v.tramos[q] ??= [], t = l.at(-1)?.t1 ?? 0, nuevos = corre(f.l[q], t0 + f.espera[q]), g = nuevos[0]; if (g.t0 > t && !g.asoma) l.push(quieto(q, t, g.t0, talla, g.de ?? ATAJO.frente, l.at(-1)?.a === ATAJO.salen[q] ? { sacude: t } : !l.length && A.altos ? { y: A.altos[q] } : {})); else if (g.t0 > t) l.push({ clase: 'fuera', t0: t, t1: g.t0 }); l.push(...nuevos); } v.dura = t0 + f.fin; };
+  const etapa = (f, t0, talla) => { for (const q of TRES) { const l = v.tramos[q] ??= [], t = l.at(-1)?.t1 ?? 0, nuevos = corre(f.l[q], t0 + f.espera[q]), g = nuevos[0]; if (g.t0 > t && !g.asoma) l.push(quieto(q, t, g.t0, talla, g.clase === 'gira' ? [g.s[0], g.s[1], g.de] : g.de ?? ATAJO.frente, l.at(-1)?.a === ATAJO.salen[q] ? { sacude: t } : !l.length && A.altos ? { y: A.altos[q] } : {})); else if (g.t0 > t) l.push({ clase: 'fuera', t0: t, t1: g.t0 }); l.push(...nuevos); } v.dura = t0 + f.fin; };
   const { frente, dentro, puerta, salen, hoyo, bajan, suben, saltan } = ATAJO, casa = RATOS.arriba.estan;
   /** De dónde sale cada quien: de su sitio o, si ahí no caben para pasar uno delante de otro, de donde se juntan primero. */
   let desde = Object.fromEntries(TRES.map((q) => [q, alFinal(A, a, q)]));
   if (A.junta) { etapa(enFila(A.junta.fila, A.talla, (q) => [anda(0, A.talla, A.estan[q], A.junta.por?.[q] ?? [], A.junta.estan[q])]), 0, A.talla); desde = A.junta.estan; }
   // De vuelta del camino: arriba, el guía se pone de espaldas y el chiquitín se baja.
   if (A.en) {
-    const f = enFila(['guia', 'camisita'], 'arriba', (q) => [andaCamino(0, q === 'guia' ? HOMBROS.guia : casa.camisita, A.en[q], q === 'guia' ? HOMBROS.guia[2] : casa.camisita[2], true)]), g = f.l.guia[0], e = f.espera.guia;
+    const f = enFila(['guia', 'camisita'], 'arriba', (q) => [andaCamino(0, q === 'guia' ? HOMBROS.guia : casa.camisita, A.en[q], q === 'guia' ? HOMBROS.guia[2] : casa.camisita[2], true, lejos?.casa)]), g = f.l.guia[0], e = f.espera.guia;
     g.de = A.estan.guia; f.l.camisita[0].de = A.estan.camisita;
     f.l.chiquitin = [{ clase: 'monta', t0: 0, t1: g.t1, talla: 'arriba' }, { clase: 'trepa', t0: g.t1, t1: g.t1 + TREPA, talla: 'arriba', de: HOMBROS.chiquitin, vuelve: true }];
     f.espera.chiquitin = e;
@@ -178,18 +179,18 @@ export function viaje(de, a, tu, lejos) {
 
 const H = 3600, planes = new Map();
 /**
- * El plan de un día: por cada uno, sus tramos de las cero a las veinticuatro; cuándo se abre la trampilla y cuándo la puerta de la bodega. `ratos`: los que caben ese día, como `DIA`.
+ * El plan de un día: por cada uno, sus tramos de las cero a las veinticuatro; cuándo se abre la trampilla y cuándo la puerta de la bodega. `ratos`: los que caben ese día, como `DIA`; con `['arriba', null, null]`, en cuanto acaba el de antes se van a casa (`alaCasa`).
  */
 export function planDelDia(todos = DIA, tu = 0, lejos = undefined) {
   const ratos = todos.filter(([r]) => r !== 'libreria' || cabeLibreria(tu)), clave = JSON.stringify(ratos) + (ratos.some(([r]) => r === 'saludan') ? conTu(tu, lejos) : '');
   if (planes.has(clave)) return planes.get(clave);
-  const l = [['arriba', 0, null], ...ratos.map(([r, a, b]) => [r, a * H, b * H]), ['arriba', null, 24 * H]], tramos = Object.fromEntries(TRES.map((q) => [q, []])), puertas = [], portones = [], viajes = [], cargas = [];
+  const l = [['arriba', 0, null], ...ratos.map(([r, a, b]) => [r, a === null ? null : a * H, b === null ? null : b * H]), ['arriba', null, 24 * H]], tramos = Object.fromEntries(TRES.map((q) => [q, []])), puertas = [], portones = [], viajes = [], cargas = [];
   let desde = Object.fromEntries(TRES.map((q) => [q, 0]));
   for (let i = 0; i < l.length; i++) {
     const [r, a] = l[i], R = ratoEn(r, tu, lejos), sig = l[i + 1];
-    let sale = 24 * H, v = null;
-    if (sig) { v = viaje(r, sig[0], tu, lejos); sale = sig[1] === null ? l[i][2] : max(l[i][2] ?? 0, sig[1] - v.dura); }
     const empieza = a ?? max(...Object.values(desde));
+    let sale = 24 * H, v = null;
+    if (sig) { v = viaje(r, sig[0], tu, lejos); sale = sig[1] === null ? l[i][2] ?? empieza + 1 : max(l[i][2] ?? empieza, sig[1] - v.dura); }
     for (const q of TRES) {
       const g = quieto(q, desde[q], sale + (v?.tramos[q][0].clase === 'quieto' ? v.tramos[q][0].t1 : 0), R.talla, R.estan[q], { rato: r, sigue: sig?.[0], c0: empieza, dura: sale - empieza, ...(R.altos && { y: R.altos[q] }) });
       tramos[q].push(R.en && q === 'chiquitin' ? { ...g, clase: 'monta' } : g);
@@ -206,6 +207,8 @@ export function planDelDia(todos = DIA, tu = 0, lejos = undefined) {
   planes.set(clave, p);
   return p;
 }
+/** Los ratos de ese día si lo que hacen se corta en el segundo `s`: se van a su nieve por donde siempre, y salen a lo que siga. */
+export const alaCasa = (ratos, s) => ratos.flatMap(([r, a, b]) => (a * H <= s && b * H > s ? [[r, a, s / H], ['arriba', null, null]] : [[r, a, b]]));
 /** Dónde está `q` en el segundo `s` del día, y qué sigue: { g, d: { x, y, z, ry, … }, u: lo que lleva ahí, queda: lo que falta para irse, sig: el tramo que sigue }. */
 export function donde(p, q, s) {
   const l = p.tramos[q], i = max(0, l.findIndex((g) => s < g.t1)), g = l[i];

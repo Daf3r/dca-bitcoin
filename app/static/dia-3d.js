@@ -86,7 +86,7 @@ function arma(f, h, marcas, cumple = false, carta = 0) {
   const { festivo, turno, mueve, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
   const md = f.slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
   // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
-  const fiestas = md >= '12-25' || md <= '01-06', dePlaza = momentoEn(C, f, h, { turno, cumple, tiempo, carta }), ellos = ANDAN && !fiestaHito ? ratosDe(C, f, { cumple, carta }) : null, momento = ellos ? conEllos(dePlaza, ellos, h) : dePlaza;
+  const fiestas = md >= '12-25' || md <= '01-06', dePlaza = momentoEn(C, f, h, { turno, cumple, tiempo, carta }), ellos = ANDAN ? ratosDe(C, f, { cumple, carta }) : null, momento = ellos ? conEllos(dePlaza, ellos, h) : dePlaza;
   return {
     hoy: f, hora: h, vinieron: C.visitaDelDia, // la escuela: la talla de los oseznos, sus rayitas y el mural (escuela-3d.js)
     animal: C.animalDelPueblo(f, h), gato: dondeEstaElGato(f), teleferico: cabinaDelDia(h, mueve, tiempo), cabinas: cambiosDeCabina(f, C), globo: globoDelDia(f),

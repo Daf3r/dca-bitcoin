@@ -7,13 +7,12 @@ import { arma } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { oso, pielTocada } from './osos.js';
 import { alero, BISAGRA, bodega, hoja, HUECO, manta, NIEVE, nieveDeEscalera, osoDeNieve, penumbra, pescado, porton, salpicadura, tablita, trampilla } from './tres-cosas.js';
-import { ANDAN, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, NIDO, PUESTOS, RATOS, saludar, separa, TALA, TALLA } from './tres-lugares.js';
-import { abierta, aHombros, cargando, conCarta, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
+import { ANDAN, ARRIBA, BAJADA, cuestaArriba, dentroDe, ESCALERA, HOLA, HOMBROS, LLEVA, NIDO, PUESTOS, RATOS, saludar, separa, TALA, TALLA } from './tres-lugares.js';
+import { abierta, aHombros, alaCasa, cargando, conCarta, donde, entornada, planDelDia, porVoltear, ratoEn } from './tres-plan.js';
 import { utiles } from './tres-utiles.js';
-import { enLargo, largos } from './terreno.js';
 import { Modelo, mezcla, paso, tope } from './util.js';
 
-const { PI, abs, atan2, exp, max, min, sin } = Math, CIMA = largos.at(-1);
+const { PI, abs, atan2, exp, max, min, sin } = Math;
 const CUERPO = { guia: 'guiaPie', camisita: 'camisitaPie', chiquitin: 'andariego' }, FASE = { guia: 0.4, camisita: 1.8, chiquitin: 3.1 };
 /** Al caer al hoyo, las dos manos juntas por encima de la cabeza: así caben. */
 const ZAMBULLE = { en: [13, 91, 9], dedos: [-0.2, 1, 0.05], palma: [-0.9, 0, 0.3], polo: [40, 62, 0] };
@@ -131,8 +130,8 @@ export function tres({ alCambiar, viejos, vecino }) {
         H.manos = [0, 1].map((i) => H.manos?.[i] ?? M[i]);
         if (r.en && q !== 'chiquitin' && corrido) {
           // Va subiendo con «Tú»: si es un paso o dos, sin dejar de mirarlo; si es más, se voltea y camina.
-          const e = saludar(corrido.va, corrido.lejos), [x, z] = e.estan[q], { v, d: anduvo } = corrido.pasos[q], { t: T1 } = enLargo(tope(e.en[q], 0, CIMA)), va = paso(0.5, 1.5, abs(v));
-          Object.assign(p, { x, y: e.altos[q], z, ry: gira(e.estan[q][2], atan2(T1.x * v, T1.z * v), va) });
+          const e = saludar(corrido.va, corrido.lejos), [x, z] = e.estan[q], { v, d: anduvo } = corrido.pasos[q], va = paso(0.5, 1.5, abs(v));
+          Object.assign(p, { x, y: e.altos[q], z, ry: gira(e.estan[q][2], cuestaArriba(e.en[q], corrido.lejos.casa) + (v < 0 ? PI : 0), va) });
           Object.assign(H, { anda: tope(abs(v) / 1.6), zanco: anduvo / (0.577 * L), saluda: (H.saluda ?? 0) * (1 - va), brinca: va > 0.02 ? 0 : H.brinca, prepara: (H.prepara ?? 0) * (1 - va) });
         }
         // Saluda con la patita que le queda lejos de la cara: la del otro lado de hacia donde mira.
@@ -155,11 +154,28 @@ export function tres({ alCambiar, viejos, vecino }) {
     const nieve = g.sacude !== undefined ? u : g.talla === 'abajo' && g.clase === 'anda' && sig?.sacude !== undefined ? -1 : null;
     return { h: H, p, g, L, nieve };
   }
+  // ── La fiesta de una meta ──
+  /** Cuánto celebran, de 0 a 1, y desde cuándo. La fiesta dura de 6 a 24 segundos: no les da tiempo de volver a su nieve, y la celebran donde estén. */
+  let alegria = 0, brincan = -1;
+  function celebra(o, H, g, t, sigue) {
+    const k = paso(0, 1, alegria), i = todos.indexOf(o), carga = H.manos.some((m) => m?.capas?.some(([p, w]) => (p === V.caja || p === LLEVA) && w > 0.05));
+    if (!g.rato && g.clase !== 'monta') return; // quien va de camino, sigue
+    H.cielo = mezcla(H.cielo ?? 0, 0.4, k); H.baja = (H.baja ?? 0) * (1 - k); H.gira = (H.gira ?? 0) * (1 - k); H.saluda = (H.saluda ?? 0) * (1 - k); H.mece = (H.mece ?? 0) * (1 - k) + 0.45 * k * sin(t * 2.4 + i * 2);
+    if (H.sienta) H.patalea = mezcla(H.patalea ?? 0, 1, k);
+    if (!carga && !(o.quien === 'guia' && cargando(plan, seg) > 0)) H.manos = H.manos.map((m, j) => ({ capas: [...(m?.capas ?? (m ? [[m, 1]] : [])).map(([p, w]) => [p, w * (1 - k)]), [V.sube, k * (0.8 + 0.2 * sin(t * 5.2 + j * 1.4 + i))]].filter(([, w]) => w > 0.01) }));
+    // Brincos enteros: el que ya va en el aire cae, aunque la fiesta se acabe.
+    if (H.sienta > 0.02 || H.monta || carga || H.anda > 0.05) { o.brinco = 0; return; }
+    const n = (t - brincan - 0.5) * 1.6 + i * 0.31, u = n - Math.floor(n);
+    if (sigue && n > 0 && u < 0.12 && Math.floor(n + i) % 3) o.brinco = 1;
+    else if (u < (o.va ?? 0)) o.brinco = 0;
+    o.va = u;
+    H.brinca = o.brinco ? u : k > 0.02 ? 0 : H.brinca;
+  }
   // ── «Tú» se mueve ──
   /** Con qué metro de «Tú» se hizo el plan de hoy. Si él sube con una compra mientras lo están saludando, van subiendo delante de él (`corrido`); si no, el plan se vuelve a hacer cuando nadie va de camino hacia él. */
-  let planTu = 0, planLejos, corrido = null, tuAntes = NaN, estrena = true;
+  let planTu = 0, planLejos, corrido = null, tuAntes = NaN, estrena = true, corte = null;
   /** El plan, con «Tú» en el metro `tu`. */
-  const replantea = (tu, lejos) => { planTu = tu; planLejos = lejos; corrido = null; plan = planDelDia(hoy.ratos, tu, lejos); };
+  const replantea = (tu, lejos) => { planTu = tu; planLejos = lejos; corrido = null; plan = planDelDia(corte?.de === JSON.stringify(hoy.ratos) ? corte.ratos : hoy.ratos, tu, lejos); };
   function sigueATu(tu, dt, salta) {
     const van = plan.viajes.find(([, , r]) => r === 'saludan'), vuelven = van && plan.viajes[plan.viajes.indexOf(van) + 1], ahi = van && seg >= van[1] && seg < (vuelven?.[0] ?? 0) - 1, ocupados = van && seg > van[0] - 2 && seg < (vuelven?.[1] ?? 0);
     const para = abs(tu - tuAntes) < 1e-4;
@@ -172,11 +188,14 @@ export function tres({ alCambiar, viejos, vecino }) {
     if (!ahi) return;
     const antes = planLejos ?? separa(planTu);
     if (!antes) return;
+    // Va a pasar de su escalera, y más arriba no caben los cuatro: suben corriendo delante de él, se meten por ella y lo saludan desde su nieve.
+    const huyen = corrido?.lejos.casa || (antes.guia > 0 && !separa(tu) && tu + antes.guia > BAJADA - 4);
     // Donde ya no caben sin taparse, siguen a la distancia que llevaban.
     let lejos = separa(tu);
-    if (!lejos || lejos.guia * antes.guia < 0) lejos = antes;
+    if (huyen || !lejos || lejos.guia * antes.guia < 0) lejos = antes;
     corrido ??= { va: planTu, lejos: { ...antes }, pasos: { camisita: { v: 0, d: 0, va: 0 }, guia: { v: 0, d: 0, va: 0 } } };
-    const va = tope((tu - corrido.va) * 4, -16, 16);
+    if (huyen) corrido.lejos.casa = 3;
+    const va = tope((tu - corrido.va) * 9, -24, 24);
     corrido.va += va * dt;
     // Cada uno se acomoda, a su paso, a la distancia que toca más arriba: arranca y frena poco a poco.
     let faltan = 0;
@@ -188,7 +207,9 @@ export function tres({ alCambiar, viejos, vecino }) {
       e.d += abs(va + e.va) * dt;
       faltan = max(faltan, abs(f), abs(e.v) * 0.3);
     }
-    if (para && faltan < 0.02 && abs(tu - corrido.va) < 0.02) replantea(tu, lejos === antes ? antes : undefined);
+    if (huyen) {
+      if ((para && abs(tu - corrido.va) < 0.3) || corrido.va + corrido.lejos.guia > ARRIBA()) { corte = { de: JSON.stringify(hoy.ratos), ratos: alaCasa(hoy.ratos, seg) }; replantea(corrido.va, { ...corrido.lejos, guia: min(corrido.lejos.guia, ARRIBA() - corrido.va) }); }
+    } else if (para && faltan < 0.02 && abs(tu - corrido.va) < 0.02) replantea(tu, lejos === antes ? antes : undefined);
   }
   return {
     grupo: G, todos,
@@ -200,14 +221,14 @@ export function tres({ alCambiar, viejos, vecino }) {
     pon(dia) {
       if (!dia || !ANDAN) { if (hoy) { hoy = plan = null; G.visible = false; } return false; }
       hoy = dia;
-      plan = planDelDia(dia.ratos, planTu, planLejos);
+      replantea(planTu, planLejos);
       if (todos.length) return false;
       levanta();
       alCambiar?.(G);
       return true;
     },
-    /** @param {number} t el reloj de la escena @param {{ s: number, cede?: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3 }} op `s`, los segundos del día; `cede`, si los de siempre están en lo suyo (la acampada, las Gemínidas) */
-    mueve(t, { s, tu = 0, cede = false, deUna, mira, quieto: calma, ojo }) {
+    /** @param {number} t el reloj de la escena @param {{ s: number, fiesta?: boolean, cede?: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3 }} op `s`, los segundos del día; `fiesta`, si se celebra una meta; `cede`, si los de siempre están en lo suyo (la acampada, las Gemínidas) */
+    mueve(t, { s, tu = 0, fiesta = false, cede = false, deUna, mira, quieto: calma, ojo }) {
       const era = mandan;
       mandan = Boolean(plan) && !cede;
       G.visible = Boolean(plan);
@@ -226,6 +247,8 @@ export function tres({ alCambiar, viejos, vecino }) {
       c.oscuro.visible = e > 0;
       c.puertas.forEach((h, i) => { h.rotation.y = (i ? 1 : -1) * 1.95 * e; });
       let cosas = null;
+      alegria = tope(alegria + (fiesta ? dt : -dt) / 0.7);
+      if (!fiesta && !alegria) brincan = -1; else if (brincan < 0) brincan = t;
       for (const o of todos) {
         const x = mandan ? gesto(o, seg, t) : null;
         o.obj.visible = Boolean(x);
@@ -238,6 +261,7 @@ export function tres({ alCambiar, viejos, vecino }) {
         o.obj.position.set(p.x, p.y, p.z);
         o.obj.rotation.y = p.ry;
         if (H.monta > 0) o.obj.rotation.y = p.ry;
+        if (alegria > 0) celebra(o, H, g, t, fiesta);
         const w = t - o.toque, v = t - o.mirado;
         if (w >= 0 && w < 2.6 && !calma && !(H.anda > 0.3) && g.clase !== 'brinca') { const q = paso(0, 0.3, w) * (1 - paso(2.1, 2.6, w)); if (!(H.saluda > q)) { H.saluda = q; H.brazo = -1; } }
         if (ojo && v >= 0 && v < 4 && !calma && g.clase !== 'brinca') { const q = paso(0, 0.55, v) * (1 - paso(3.3, 4, v)), a = corto(atan2(ojo.x - p.x, ojo.z - p.z) - p.ry); H.gira = (H.gira ?? 0) * (1 - q) + tope(a, -1.05, 1.05) * q; H.cielo = mezcla(H.cielo ?? 0, 0.3, q); }

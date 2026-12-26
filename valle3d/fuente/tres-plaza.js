@@ -30,8 +30,8 @@ function banca() {
   return arma(m);
 }
 
-/** @param {{ pieza: any, lleva: any, reloj: (t: number) => number, hoy: () => any, sombra: () => any }} con `hoy().carta`, a qué hora pasa la última carta de una mano a otra (tres-plan.js); `sombra`, lo que hace el pueblo a esa hora cualquier otro día */
-export function conLosTres({ pieza, reloj, hoy, sombra }, PISO) {
+/** @param {{ pieza: any, lleva: any, reloj: (t: number) => number, hoy: () => any, sombra: () => any, meta: (cual: string) => any }} con `hoy().carta`, a qué hora pasa la última carta de una mano a otra (tres-plan.js); `sombra`, lo que hace el pueblo a esa hora cualquier otro día; `meta`, la fiesta de una meta */
+export function conLosTres({ pieza, reloj, hoy, sombra, meta }, PISO) {
   const seg = (t) => ((reloj(t) % 86400) + 86400) % 86400;
   /** El cartero, en la calle de atrás: reparte lo que le queda y, de vez en cuando, los saluda. A la hora de la última carta se la da al de la camisita y saca otra de su bolsón. */
   const enLaCalle = [CALLE[0], CALLE[1], 0.35, (t, s) => {
@@ -48,6 +48,13 @@ export function conLosTres({ pieza, reloj, hoy, sombra }, PISO) {
     // Lee, levanta la vista para verlos y sigue; al final se ríen los cuatro.
     return { manos: [null, capas([PASA.toma, toma], [HOJEA, l.saca], [LEE, mano * (1 - toma)])], saluda: 0, gira: v * (0.45 - 0.3 * lee), baja: 0.36 * lee + 0.24 * l.saca, cielo: 0.05 * v, mece: 0.25 * sin(t * 0.9) + 0.5 * l.rien * sin(t * 6), ladea: 0.05 * lee * sin(t * 1.9) + 0.08 * l.piden };
   }, { suyo: true }];
+  /** La mesa con su banca. */
+  const servida = () => [pieza('mesa de los tres', mesa, MESA.x, PISO, MESA.z), pieza('banca de los tres', banca, MESA.x, PISO, MESA.z - 1.95)];
+  /** Festeja sin moverse de su sitio, encima de lo que estuviera haciendo: los brazos arriba y brincos enteros. `f`, para que no brinquen todos a la vez; `trae`, si lleva algo en las manos. */
+  const festeja = (f, hace, trae = false) => (t, s) => {
+    const h = hace?.(t, s) ?? {}, k = paso(0.5 + f, 1.3 + f, t), p = (t - 1.2 - f) * 1.6;
+    return { ...h, manos: trae ? h.manos : [0, 1].map((i) => capas(...(h.manos?.[i]?.capas ?? []).map(([q, w]) => [q, w * (1 - k)]), [V.sube, k * (0.75 + 0.25 * sin(t * 5 + i + f * 7))])), saluda: 0, baja: (h.baja ?? 0) * (1 - k), gira: (h.gira ?? 0) * (1 - k), cielo: 0.4 * k, mece: 0.5 * sin(t * 2.4 + f * 5), brinca: p > 0 && Math.floor(p) % 3 < 2 ? p % 1 : 0, propio: true };
+  };
   return {
     reparten: () => { const s = sombra(); return { ...s, estan: { ...s.estan, cartero: enLaCalle, maestra: enSuPuerta } }; },
     comen: () => ({
@@ -60,7 +67,18 @@ export function conLosTres({ pieza, reloj, hoy, sombra }, PISO) {
           return { manos: [{ capas: [[V.junta, max(0.02, 1 - da) * (1 - saca)], [V.vaso, saca * (1 - da)], [PASA.da, da]].filter(([, k]) => k > 0.01) }, null], baja: 0.45 * saca + 0.12 * da, gira: 0.1 * sin(t * 0.4) * (1 - da), ladea: 0.08 * rie, mece: 0.25 * sin(t * 1.1) + 0.3 * rie * sin(t * 5), saluda: 0 };
         }, { suyo: true }],
       },
-      saca: () => [pieza('mesa de los tres', mesa, MESA.x, PISO, MESA.z), pieza('banca de los tres', banca, MESA.x, PISO, MESA.z - 1.95)],
+      saca: servida,
     }),
+    /**
+     * La fiesta de una meta (de 6 a 24 segundos) cuando ellos andan entre las casas: nadie desaparece. Si reparten, el cartero y la maestra la celebran con ellos, cada uno donde está, y los demás hacen la rueda. Si comen, la
+     * mesa se queda y el pueblo llega a los lados: así se les ve la cara a los tres.
+     */
+    meta(cual) {
+      const g = meta(cual), con = hoy().turno;
+      if (con === 'reparten') return { ...g, estan: { ...g.estan, cartero: [...enLaCalle.slice(0, 3), festeja(0.4, null, true), enLaCalle[4]], maestra: [...enSuPuerta.slice(0, 3), festeja(0.2, enSuPuerta[3], true), enSuPuerta[4]] } };
+      if (con !== 'comen') return g;
+      const { pescador } = g.estan;
+      return { ...g, estan: { cartero: [...enLaCalle.slice(0, 3), festeja(0.4, null, true), enLaCalle[4]], abuela: [-42, 102.8, 0.24, festeja(0.1)], osezna: [-40.4, 105.6, 0.2, festeja(0.3)], musico: [-39.6, 100.9, 0.12, (t) => ({ toca: 1, mece: sin(t * 3), propio: true })], panadera: [-27.75, 103.35, -0.3, festeja(0)], osezno: [-26, 106, -0.15, festeja(0.5)], maestra: [-23.7, 101.3, -0.2, festeja(0.2, null, true)], globero: [-20, 101.8, -0.35, festeja(0.35)], pescador }, saca: () => [...g.saca(), ...servida()] };
+    },
   };
 }
