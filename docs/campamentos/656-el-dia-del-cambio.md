@@ -75,12 +75,15 @@ Y cinco de encuadre, porque en el reino las cosas están en otro sitio: el mes d
 
 | Baja al abrir | El valle | El reino |
 |---|---|---|
-| Computadora (1920), con 3D | 2,845 KB | 3,061 KB |
-| Teléfono (390), con 3D | 2,750 KB | 2,971 KB |
-| Computadora, sin 3D | 1,877 KB | 2,107 KB |
-| Teléfono, sin 3D | 1,832 KB | 2,022 KB |
+| Computadora (1920), con 3D | 2,784 KB | 2,988 KB |
+| Teléfono (390), con 3D | 2,689 KB | 2,892 KB |
+| Computadora, sin 3D | 1,895 KB | 2,158 KB |
+| Teléfono, sin 3D | 1,851 KB | 2,069 KB |
 
-Con 3D, lo de más es la peña ya esculpida (159 KB) y su código. Sin 3D, la foto fija y el camino encendido en vez del dibujo.
+Con 3D, lo de más es la peña ya esculpida (99 KB) y su código. Sin 3D, la foto fija y el camino encendido en vez del dibujo.
+
+## El río se hundía
+Al sacar las fotos seguidas, la boca del río en la laguna salía cortada, y más cortada en cada una. **Pasaba también en la app, en los dos mapas**: cada vez que el valle se arma otra vez en la misma página (al volver de la película, la tele o el Modo ambiental), `camino.js: rio` hundía el último tramo en la misma lista de puntos con que se hace el terreno. Ahora trabaja sobre una copia. La primera vez se ve como antes.
 
 ## El paraguas
 De la revisión del 655: a cuatro vecinos **el palo del paraguas les cruzaba la cara**, y atravesaba el ala de los sombreros. Vale para los dos mapas.
@@ -99,6 +102,7 @@ Colgaba tan alto que le tapaba media cara a la abuela en la portada. Cuelga 65 c
 - `node tests/elegir_mapa.mjs`: las tarjetas (también con ocho mapas y uno en obra), ir y volver, la cookie, qué fotos se piden, la entrada sin sesión, sin red, con «Ninguno», y que las nubes lo tapan todo a cada tamaño.
 - `node tests/un_mapa_en_todas_partes.mjs`: con el 3D encendido, la tele, el Modo ambiental y su pantalla son del mapa que escogió el aparato, con sus fotos y sin bajar nada del otro; una visita ve el de la familia.
 - `node tests/la_foto_fija.mjs`: sin 3D, cada tamaño ve la foto de su hora; ni el dibujo ni un byte del 3D; «Tú» sube con el saldo; la tele y la película van con ella.
+- `node tests/nada_flota.mjs`: armar el valle otra vez en la misma página da las mismas piezas, en los dos mapas.
 - `tests/test_api.py`: cada mapa sirve su foto, lo que no cambia sale de la carpeta de siempre, nada se escapa de ella, y un nombre que no existe da el de la familia.
 - `node valle3d/caras.mjs --todo` en todas las escenas, con el paraguas y los sombreros ya contados: solo queda la fila de la calabiuza, que pasa por delante del músico. La lluvia y la siesta, también en el reino.
 - `node valle3d/movimiento.mjs --reales 1/1` de la lluvia y la siesta: nadie se encima ni salta.
