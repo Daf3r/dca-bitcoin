@@ -68,17 +68,17 @@ MUNDO=reino python3 todas.py <carpeta> [--mira]       # los revela y guarda solo
 
 En las fotos del valle de hoy se repitió solo lo que estaba mal; lo demás es lo mismo que había.
 
-Y cinco de encuadre, porque en el reino las cosas están en otro sitio: el mes de la flor y el árbol familiar del Anuario salían sin su árbol rosado, el cartero le tapaba la cara a la abuela en el diario, el perro y los pericos quedaban cortados o muy lejos, y el claro de «el mirador», en las dos cumbres, caía entre la escuela y las ruinas: en el reino está más arriba, junto a la cascada (`cumbres.mjs`).
+Y seis de encuadre, porque en el reino las cosas están en otro sitio: el mes de la flor y el árbol familiar del Anuario salían sin su árbol rosado, el cartero le tapaba la cara a la abuela en el diario, el perro y los pericos quedaban cortados o muy lejos, y el claro de «el mirador», en las dos cumbres, caía entre la escuela y las ruinas: en el reino está más arriba, junto a la cascada (`cumbres.mjs`). En la postal de «la estación», un pino pegado a la cámara tapaba la orilla.
 
 ### Cuántas son y cuánto pesan
-**627 fotos, 42 MB** en el repositorio; la app tiene 974 en total. Cada quien baja solo las de su mapa y solo las que mira. Al abrir la app por primera vez, comprimido, con 52 compras:
+**639 fotos, 43.7 MB** en el repositorio, además de las 979 de siempre. Cada quien baja solo las de su mapa y solo las que mira. Al abrir la app por primera vez, comprimido, con 52 compras:
 
 | Baja al abrir | El valle | El reino |
 |---|---|---|
 | Computadora (1920), con 3D | 2,784 KB | 2,988 KB |
 | Teléfono (390), con 3D | 2,689 KB | 2,892 KB |
 | Computadora, sin 3D | 1,895 KB | 2,158 KB |
-| Teléfono, sin 3D | 1,851 KB | 2,069 KB |
+| Teléfono, sin 3D | 1,852 KB | 2,069 KB |
 
 Con 3D, lo de más es la peña ya esculpida (99 KB) y su código. Sin 3D, la foto fija y el camino encendido en vez del dibujo.
 
@@ -106,5 +106,5 @@ Colgaba tan alto que le tapaba media cara a la abuela en la portada. Cuelga 65 c
 - `tests/test_api.py`: cada mapa sirve su foto, lo que no cambia sale de la carpeta de siempre, nada se escapa de ella, y un nombre que no existe da el de la familia.
 - `node valle3d/caras.mjs --todo` en todas las escenas, con el paraguas y los sombreros ya contados: solo queda la fila de la calabiuza, que pasa por delante del músico. La lluvia y la siesta, también en el reino.
 - `node valle3d/movimiento.mjs --reales 1/1` de la lluvia y la siesta: nadie se encima ni salta.
-- Las 627 fotos, miradas por parejas, la de hoy junto a la del reino: [los lugares](../pulido-visual/656/parejas-lugares.webp), [el calendario](../pulido-visual/656/parejas-calendario.webp) y [los sellos](../pulido-visual/656/parejas-sellos.webp). La foto fija no tiene pareja.
+- Las 639 fotos, miradas por parejas, la de hoy junto a la del reino: [los lugares](../pulido-visual/656/parejas-lugares.webp), [el calendario](../pulido-visual/656/parejas-calendario.webp) y [los sellos](../pulido-visual/656/parejas-sellos.webp). La foto fija no tiene pareja.
 - **Aquí no se puede probar** un iPhone ni una tele de verdad.
