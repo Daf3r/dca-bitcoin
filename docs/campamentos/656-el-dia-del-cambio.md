@@ -39,16 +39,33 @@ MUNDO=reino python3 todas.py <carpeta> [--mira]       # los revela y guarda solo
 
 - `todas.mjs` recorre las listas con su herramienta (`--de tomas,libro` para unas pocas). `todas.py` revela sobre una copia, compara con la foto de siempre y **guarda solo la que cambia**.
 - **Una toma que en un mapa pide otro encuadre** va en `tomas-<mapa>.json`, por su nombre: solo lo que cambia. Las fotos que se mueven, en `vivas-<mapa>.json`.
-- `SOLO='<nombre>'` repite una sola.
+- `SOLO='<nombre>'` repite una sola toma, y `todas.py … --solo laminas.py`, un solo paso.
+- **Un oso de la familia, el pino, el trencito o un farol, solos sobre fondo liso, son los mismos en los dos mapas** y no se copian, aunque al repetirlos caigan un punto más allá (`todas.py: IGUALES`).
 - **Se miran una por una.** Es lo que más tiempo lleva y lo que no se puede saltar.
 
-### Cuatro fallos que salieron al repetirlas
+### Seis fallos que salieron al repetirlas
 - **El guía ya no levantaba los brazos al celebrar**: desde el 546 lleva siempre algo en la mano. En una foto se pide con `enAlto`.
 - **Un oso salía a medio gesto del de la foto anterior**: los gestos se enlazan desde el 641. Ahora cada toma lo pone antes en otra hora.
 - **Dos listas con piezas del mismo nombre se confundían** (la caja de los recuerdos y la del correo): cada lista mira primero las suyas (`retrato.js: SUYA`).
 - **Una toma que no dice cuánto se ha subido heredaba la altura de la anterior**, y «Tú» podía cruzarse delante. Si no lo dice, todo.
+- **La lámina del tren salía sin tren**, solo con el humo: desde el 631 los vagones se dibujan en una pieza que cuelga aparte. Con `capas`, `postales.mjs` pone cada uno por su lado.
+- **El faro y el molino salían con la foto de antes del paseo**, porque dos listas usan el mismo nombre. Los de hoy son los de `orilla.json`; `todas.mjs` ya no pide los otros.
 
 En las fotos del valle de hoy se repitió solo lo que estaba mal; lo demás es lo mismo que había.
+
+Y uno de encuadre: el mes de la flor salía sin su árbol rosado, porque en el reino está en otro sitio. Ahora los oseznos y la abuela posan junto a él.
+
+### Cuántas son y cuánto pesan
+**627 fotos, 42 MB** en el repositorio; la app tiene 974 en total. Cada quien baja solo las de su mapa y solo las que mira. Al abrir la app por primera vez, comprimido, con 52 compras:
+
+| Baja al abrir | El valle | El reino |
+|---|---|---|
+| Computadora (1920), con 3D | 2,845 KB | 3,061 KB |
+| Teléfono (390), con 3D | 2,750 KB | 2,971 KB |
+| Computadora, sin 3D | 1,877 KB | 2,107 KB |
+| Teléfono, sin 3D | 1,832 KB | 2,022 KB |
+
+Con 3D, lo de más es la peña ya esculpida (159 KB) y su código. Sin 3D, la foto fija y el camino encendido en vez del dibujo.
 
 ## El paraguas
 De la revisión del 655: a cuatro vecinos **el palo del paraguas les cruzaba la cara**, y atravesaba el ala de los sombreros. Vale para los dos mapas.
@@ -59,3 +76,14 @@ De la revisión del 655: a cuatro vecinos **el palo del paraguas les cruzaba la 
 - Con la copa más arriba se tapaban entre ellos, así que en la lluvia cada quien tiene otro sitio: se les ve la cara a los siete desde la portada, la plaza y el teléfono. La osezna va junto a la abuela, con el palo entre las dos.
 - También el último viaje con aguacero y las seis fotos donde sale (la época lluviosa, el mes, la familia y la lámina del libro). En las fotos es el mismo de la plaza: `"que": "mano:paraguas"`.
 - **`caras.mjs` no lo había visto** porque escondía lo que llevan en la mano y en la cabeza, que se dibuja junto en una pieza aparte. Ya cuenta.
+
+## La hamaca de la siesta
+Colgaba tan alto que le tapaba media cara a la abuela en la portada. Cuelga 65 cm más abajo y ella se paró un poco más atrás: el osezno, al levantarse, ya no la roza. Lo que queda anotado es *la abuela que reparte*, que pasa seis segundos delante de la panadera.
+
+## Cómo se comprueba
+- `node tests/la_foto_fija.mjs`: sin 3D, cada tamaño ve la foto de su hora; ni el dibujo ni un byte del 3D; «Tú» sube con el saldo; la tele y la película van con ella.
+- `tests/test_api.py`: cada mapa sirve su foto, lo que no cambia sale de la carpeta de siempre, nada se escapa de ella, y un nombre que no existe da el de la familia.
+- `node valle3d/caras.mjs --todo` en todas las escenas, con el paraguas y los sombreros ya contados: solo queda la fila de la calabiuza, que pasa por delante del músico. La lluvia y la siesta, también en el reino.
+- `node valle3d/movimiento.mjs --reales 1/1` de la lluvia y la siesta: nadie se encima ni salta.
+- Las 627 fotos, miradas por parejas, la de hoy junto a la del reino: [los lugares](../pulido-visual/656/parejas-lugares.webp), [el calendario](../pulido-visual/656/parejas-calendario.webp) y [los sellos](../pulido-visual/656/parejas-sellos.webp). La foto fija no tiene pareja.
+- **Aquí no se puede probar** un iPhone ni una tele de verdad.
