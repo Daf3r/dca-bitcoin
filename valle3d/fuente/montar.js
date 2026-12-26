@@ -455,6 +455,7 @@ export async function montar(lienzo, op) {
     bar.festeja(Boolean(dia.navidad));
     if (vec.pon(dia.pueblo, { deUna: FOTO || reposo.matches || !!dia.deUna })) sinEspejo(vec.grupo);
     if (her.pon(dia.hermanos)) { sinEspejo(her.grupo); veg.userData.despeja(estorba); }
+    if (her.abriga(Boolean(dia.navidad))) sinEspejo(her.grupo);
     hayCirco(Boolean(dia.circo));
     revisa = true; // si se está en la orilla, lo que acaba de llegar al pueblo también se ve de lejos
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
@@ -1417,7 +1418,7 @@ export async function montar(lienzo, op) {
     repica = FOTO ? suena : repica + (suena - repica) * Math.min(1, dt * 0.6);
     pue.userData.campana.rotation.x = mom?.golpe ?? da ?? repica * 0.62 * Math.sin(reloj * 3.1);
     pes.mueve(reloj, dt);
-    her.mueve(reloj, { s: delDia(h), tu: tu.s, sube: sube ? enCamino(sube.a, campos).s : tu.s, fiesta: Boolean(dia.meta), cede: Boolean((alla.abajo && estaAlla) || cieloAbierto.abajo), llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
+    her.mueve(reloj, { s: delDia(h), tu: tu.s, sube: sube ? enCamino(sube.a, campos).s : tu.s, fiesta: Boolean(dia.meta), cohetes: dia.navidad ? Boolean(dia.cohetes) : mom.cohetes > 0.4, cede: Boolean((alla.abajo && estaAlla) || cieloAbierto.abajo), llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
     osos.anima(reloj, [suave.x, suave.y], reposo.matches, cam.position);
     pes.remata(reloj, dt);
     vec.mueve(reloj, { s: delDia(h), fecha: dia.hoy ?? '2026-12-24', cabe: !mom?.deCamino && cabeEnLaPlaza(momentoDe(dia), dia), llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position, obra: bar.obra });

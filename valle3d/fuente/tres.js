@@ -251,6 +251,19 @@ export function tres({ alCambiar, viejos, vecino }) {
     }
     if (para && faltan < 0.02 && abs(tu - corrido.va) < 0.02) replantea(tu, lejos === antes ? antes : undefined);
   }
+  /** Los de siempre, que son de una pieza y están sentados, los relevan para lo que ya sabían hacer: bajar al prado la noche de las Gemínidas. Salen de donde estos están sentados en la manta y con el gesto en que quedaron, para que el cambio no se note. */
+  const eran = new Map();
+  let abrigo = null;
+  function prestan(si = true) {
+    for (const o of viejos()) {
+      if (si && !eran.has(o)) eran.set(o, { ...o.casa, p: o.casa.p.clone() });
+      const e = eran.get(o), R = RATOS.descansan, yo = () => todos.find((s) => s.quien === o.quien)?.ultimo;
+      if (si) { o.casa.p.set(...R.asiento[o.quien]); o.casa.ry = R.estan[o.quien][2]; o.casa.hace = () => ({ ...yo(), sienta: 0, patalea: 0 }); } else if (e) { o.casa.p.copy(e.p); o.casa.ry = e.ry; o.casa.hace = e.hace; }
+      o.obj.position.copy(o.casa.p);
+      o.obj.rotation.set(0, o.casa.ry, 0);
+      o.hace = o.casa.hace;
+    }
+  }
   return {
     grupo: G, todos,
     /** Cuántos segundos tiene que tardar «Tú» en subir del metro `de` al `a` para que alcancen a meterse en su casa antes de que él pase. 0, si no le estorban. */
@@ -261,13 +274,22 @@ export function tres({ alCambiar, viejos, vecino }) {
       const tardan = 1.1 + max(0, faltaParaCasa(de, lejos)) / CORREN.va + 1.7, k = tope((BAJADA - 6 - de) / (a - de), 0.05, 0.98), u = k < 0.5 ? Math.sqrt(k / 2) : 1 - Math.sqrt((1 - k) / 2);
       return min(12, tardan / u);
     },
+    /** La ropa de Navidad, la misma que llevan los de siempre (vida.js: `abriga`). Devuelve si hay algo nuevo que vestir. */
+    abriga(si) {
+      if (!todos.length || (!si && !abrigo)) return false;
+      const nuevo = !abrigo;
+      abrigo ??= todos.map((o) => (o.quien === 'guia' ? o.viste('gorro') : o.quien === 'camisita' ? o.viste('bufanda', '#d9382f', '#fff1dc') : o.viste('bufanda', '#2f8f5b', '#fff1dc')));
+      abrigo.forEach((p) => { p.visible = Boolean(si); });
+      return nuevo;
+    },
     /** Si hoy mandan ellos: entonces los tres de siempre no se ven. */
     get activo() { return mandan; },
     /** Lo sembrado que estorba. */
     estorba: (x, z, r) => Boolean(hoy) && TALA.some(([a, b, k]) => (x - a) ** 2 + (z - b) ** 2 < (k + r * 0.4) ** 2),
     /** Lo de hoy (dia-3d.js: `hermanos`: la fecha y sus ratos), o nada. Devuelve si hay algo nuevo que vestir. */
     pon(dia) {
-      if (!dia || !ANDAN) { if (hoy) { hoy = plan = null; G.visible = false; } return false; }
+      if (!dia || !ANDAN) { if (hoy) { hoy = plan = null; G.visible = false; prestan(false); } return false; }
+      if (!hoy) prestan();
       hoy = dia;
       conCirco(dia.circo);
       replantea(planTu, planLejos);
@@ -276,8 +298,8 @@ export function tres({ alCambiar, viejos, vecino }) {
       alCambiar?.(G);
       return true;
     },
-    /** @param {number} t el reloj de la escena @param {{ s: number, tu?: number, sube?: number, fiesta?: boolean, cede?: boolean, llueve?: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3 }} op `s`, los segundos del día; `tu`, por qué metro va «Tú», y `sube`, hasta cuál va a subir; `fiesta`, si se celebra una meta; `cede`, si los de siempre están en lo suyo (la acampada, las Gemínidas); `llueve`, si hace falta el paraguas */
-    mueve(t, { s, tu = 0, sube = tu, fiesta = false, cede = false, llueve = false, deUna, mira, quieto: calma, ojo }) {
+    /** @param {number} t el reloj de la escena @param {{ s: number, tu?: number, sube?: number, fiesta?: boolean, cohetes?: boolean, cede?: boolean, llueve?: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3 }} op `s`, los segundos del día; `tu`, por qué metro va «Tú», y `sube`, hasta cuál va a subir; `fiesta`, si se celebra una meta; `cede`, si los de siempre están en lo suyo (la acampada, las Gemínidas); `llueve`, si hace falta el paraguas */
+    mueve(t, { s, tu = 0, sube = tu, fiesta = false, cohetes = false, cede = false, llueve = false, deUna, mira, quieto: calma, ojo }) {
       const era = mandan;
       mandan = Boolean(plan) && !cede;
       G.visible = Boolean(plan);
@@ -300,6 +322,8 @@ export function tres({ alCambiar, viejos, vecino }) {
         p.hojas.forEach((h, i) => { h.rotation.y = (i ? 1 : -1) * 1.95 * e; });
       }
       let cosas = null;
+      // Los cohetes de Nochebuena y de fin de año duran un buen rato: los celebran por ratitos, y entre uno y otro siguen en lo suyo.
+      fiesta ||= cohetes && t % 17 < 6;
       alegria = tope(alegria + (fiesta ? dt : -dt) / 0.7);
       if (!fiesta && !alegria) brincan = -1; else if (brincan < 0) brincan = t;
       for (const o of todos) {
@@ -326,7 +350,7 @@ export function tres({ alCambiar, viejos, vecino }) {
           H.ladea = (H.ladea ?? 0) - 0.08 * H.saluda * (i ? 1 : -1);
           H.saluda = 0;
         }
-        o.anima(t, { ...H, brazo: H.brazo ?? -1, mira });
+        o.anima(t, o.ultimo = { ...H, brazo: H.brazo ?? -1, mira });
         if (o.quien === 'chiquitin') marcaToque(o, H.monta ?? 0);
         o.nieve(x.nieve !== null, x.nieve ?? -1, L);
         // La sombra de los pies se queda en el suelo aunque brinque; quien cae al hoyo no la tiene.

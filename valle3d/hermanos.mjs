@@ -31,7 +31,7 @@ window.abre = async (an, al, op) => {
   v = await montar(c, { caja: () => [an, al], hora: 'dia', altitud: op.altitud, fijo: true, foto: false, doce: () => s, dia: elDia(op, s), alArmar: (x) => { a = x; } });
   avanza(4, op);
 };
-const avanza = window.avanza = (d, op) => { for (let n = Math.max(1, Math.round(d * 30)), i = 0; i < n; i++) { s += d / n; t += d / n; const q = elDia(op, Math.floor(s / 300) * 300, s), k = q.turno + q.meta + q.gato; if (k !== turno) { if (turno) v.ponDia(q); turno = k; } if (op.sube && s > op.t0 + 2 && de === 0) { de = 1; v.sube(op.sube, 2600); } v.cuadro({ t, dt: d / n, ver: false, horas: [op.luz], ...(de ? {} : { altitud: op.altitud }) }); } };
+const avanza = window.avanza = (d, op) => { for (let n = Math.max(1, Math.round(d * 30)), i = 0; i < n; i++) { s += d / n; t += d / n; const q = elDia(op, Math.floor(s / 300) * 300, s), k = q.turno + q.meta + q.gato + (q.geminidas ? 'g' : ''); if (k !== turno) { if (turno) v.ponDia(q); turno = k; } if (op.sube && s > op.t0 + 2 && de === 0) { de = 1; v.sube(op.sube, 2600); } v.cuadro({ t, dt: d / n, ver: false, horas: [op.luz], ...(de ? {} : { altitud: op.altitud }) }); } };
 window.pinta = (op) => {
   let q = {};
   if (op.sigue) {
