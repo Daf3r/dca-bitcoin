@@ -55,15 +55,17 @@ Los diez son más anchos que un vecino: llevan capa, escudo, martillo o cuernos.
 - **En «Tu casa»**, el tejado de siempre se llamará «Azul», como en el reino. Mientras el mapa lleve `obra: true` se ven las fotos del valle y sigue diciendo «Barro».
 
 ## Cuánto pesa una fiesta
-Llamadas y millones de triángulos a 1920, de cuerpo entero y **con los diez**. «Lleno»: con todos los que van a llegar y las seis obras.
+Llamadas y millones de triángulos a 1920, al abrir, **con los diez** y con la sombra ligera ([690](690-la-sombra-ligera.md)). «Lleno»: con todos los que van a llegar y las seis obras.
 
 | | El valle | Este mapa | La maqueta del valle | La de este mapa |
 |---|---|---|---|---|
-| Un día corriente | 238 · 3.36 | 230 · 2.95 | 204 · 2.85 | 214 · 2.93 |
-| Nochebuena | 258 · 3.62 | 256 · 3.14 | 224 · 3.08 | 240 · 3.09 |
-| Nochebuena, lleno | 271 · 4.45 | 274 · 4.26 | 248 · 4.42 | 270 · 4.73 |
-| Las doce uvas, lleno | 272 · 4.45 | 279 · 4.36 | 248 · 4.42 | 275 · 4.83 |
-| Una meta, lleno | 243 · 4.52 | 248 · 4.44 | 217 · 4.08 | 240 · 4.50 |
-| Agosto, lleno | 240 · 4.53 | 236 · 4.35 | 215 · 4.10 | 229 · 4.41 |
+| Un día corriente | 238 · 3.16 | 230 · 2.79 | 204 · 2.65 | 214 · 2.75 |
+| Nochebuena | 258 · 3.38 | 256 · 2.94 | 224 · 2.83 | 240 · 2.87 |
+| Nochebuena, lleno | 271 · 4.02 | 274 · 3.86 | 248 · 3.98 | 270 · 4.31 |
+| Las doce uvas, lleno | 272 · 4.01 | 279 · 3.94 | 248 · 3.97 | 275 · 4.39 |
+| Una meta, lleno | 243 · 4.13 | 248 · 4.08 | 217 · 3.69 | 240 · 4.12 |
+| Agosto, lleno | 240 · 4.15 | 236 · 4.01 | 215 · 3.71 | 229 · 4.05 |
 
-Con el pueblo de hoy, la orilla llega a 3.47 millones y 282 llamadas. En la maqueta los diez suman hasta un 10 %.
+- **La portada pesa menos que el valle en todas las fechas.** Con el pueblo de hoy, la orilla llega a 3.37 millones y 282 llamadas.
+- **La maqueta con el pueblo lleno pesa más**: de un 8 a un 12 %. Ahí la montaña se ve entera, también por detrás.
+- Se mide con `node valle3d/peso-mundo.mjs valle remiendo`; ya abierta y aligerada, con `VIVO=1`.
