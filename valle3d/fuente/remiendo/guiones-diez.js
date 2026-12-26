@@ -62,8 +62,8 @@ const van = (...qs) => qs.map((q) => [q, { alto: TALLA[q] }]);
 export const invitan = { primercafe: van('garras'), ciencias: van('inventor'), travesura: van('disfraz'), paso: van('escudo'), siesta: van('trepa'), torres: van('trepa'), poda: van('garras'), trono: van('rey', 'rey-trono'), rasgadura: van('hechicero'), faroles: van('visor', 'farolero'), martillo: van('martillo'), fresca: van('escudo', 'armadura'), trueno: van('martillo') };
 /** Los ratos en que los faroles los prende alguien de la plaza (momentos.js: `prende`). */
 export const prenden = ['faroles'];
-/** Los de capa: caminando le dan más vuelta a los postes (camina.js: `POSTES`). */
-export const capas = ['hechicero', 'martillo', 'cuernos', 'rey'];
+/** (669) Lo que cada uno abre al caminar, en metros de más a cada lado: con eso le queda medio metro libre a cualquiera y a los muebles (holgura.mjs). */
+export const anchos = { ...Object.fromEntries(Object.keys(TALLA).filter((q) => q !== 'farolero').map((q) => [q, 0.85])), 'visor-quieto': 1.3, visor: 1, garras: 1, inventor: 1.05, hechicero: 1.1, cuernos: 1.1, rey: 1.2, escudo: 1.35, martillo: 1.5 };
 
 /** @param {any} c las manos del motor (momentos.js: `suma`) */
 export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUION, prestado, extra, foto, hoy, luz, reloj: delDia }) {
@@ -78,17 +78,18 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
 
   // ── Los que llegan por el aire: salen de detrás de los tejados, pasan por encima y bajan a su sitio. Al irse, lo mismo al revés. ──
   const SALE = [-33.4, 1.2, 86.6], SUBE = [-32, 13, 88.5];
-  const volando = {
+  /** `por`: a qué lado, qué tan alto y qué tan atrás va al bajar, para no pasar por un farol ni por el chorro de la fuente. */
+  const volandoPor = (...por) => ({
     dura: 4.6, pisa: true,
     va(s, k, h, t) {
-      const e = suave(k), a = (1 - e) ** 3, b = 3 * (1 - e) ** 2 * e, c = 3 * (1 - e) * e * e, d = e ** 3, p = s.obj.position, { x, y, z } = p, C = [x + 0.8, y + 6.6, z - 3.4], ya = paso(0.86, 0.99, k), ry = s.obj.rotation.y;
+      const e = suave(k), a = (1 - e) ** 3, b = 3 * (1 - e) ** 2 * e, c = 3 * (1 - e) * e * e, d = e ** 3, p = s.obj.position, { x, y, z } = p, C = [x + por[0], y + por[1], z + por[2]], ya = paso(0.86, 0.99, k), ry = s.obj.rotation.y;
       p.set(a * SALE[0] + b * SUBE[0] + c * C[0] + d * x, a * SALE[1] + b * SUBE[1] + c * C[1] + d * y, a * SALE[2] + b * SUBE[2] + c * C[2] + d * z);
       s.obj.rotation.set(0.2 * sin(PI * e), mezcla(0.12, ry, paso(0.35, 0.95, k)), 0);
       const alza = p.y - suelo(p.x, p.z), vuela = max(h.vuela ?? 0, 1 - ya);
       s.fuego?.(t, vuela * paso(0, 0.05, k));
       return { ...h, propio: true, brinca: 0, saluda: (h.saluda ?? 0) * ya, vuela, viento: mezcla(0.9, h.viento ?? 0, ya), aire: tope((alza - 0.4) / 9), suelo: PISO, manos: [0, 1].map((i) => ({ capas: [[P.vuela, 1 - (h.manos?.[i] ? 0 : ya)], ...enCapas(h.manos?.[i], ya)] })) };
     },
-  };
+  }), volando = volandoPor(0.8, 6.6, -3.4);
   /** El fuego de la armadura: bajo cada bota. Se apaga al posarse. */
   const conFuego = (q) => {
     const l = [-1, 1].map((n) => pega(q, `llama ${n}`, () => llama(6), [10.5 * n, -1, -4])), b = pega(q, 'brasa', () => destello('#6fc4ff', 24, 0), [0, -9, 2]), pecho = pega(q, 'pecho', () => destello('#a8ecff', 20, 0), [0, 34, 25]);
@@ -254,7 +255,7 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
     }),
     // De 16:00 a 17:00: el rey toma café con pajilla y nadie se le acerca. Hasta que llega el osezno con una flor.
     trono: () => {
-      const C = reloj.trono = cuenta(), N = 2.3, K = {}, W = enMundo([-31, 21, 38], TRONO), R1 = 0.92, c1 = cos(R1), s1 = sin(R1), FL = [6, 0, 31], SITIO = [W[0] - (FL[0] * c1 + FL[2] * s1) * (N / 100), W[2] - (FL[2] * c1 - FL[0] * s1) * (N / 100)], BANCO = [-35.75, 103.62], BANCA = [-32.1, 103.46], ELLA = [-31.25, 104.9], SENTADO = 0.42, LLEGA = [-42.6, 107.4], ESPERA = [-38.3, 105.7], VIENE = [-26.4, 106], T0 = 5.05;
+      const C = reloj.trono = cuenta(), N = 2.3, K = {}, W = enMundo([-31, 21, 38], TRONO), R1 = 0.92, c1 = cos(R1), s1 = sin(R1), FL = [6, 0, 31], SITIO = [W[0] - (FL[0] * c1 + FL[2] * s1) * (N / 100), W[2] - (FL[2] * c1 - FL[0] * s1) * (N / 100)], BANCO = [-35.75, 103.62], BANCA = [-32.1, 103.46], ELLA = [-31.25, 104.9], SENTADO = 0.42, LLEGA = [-42.2, 106.6], ESPERA = [-38.3, 105.7], VIENE = [-26.4, 106], T0 = 5.05;
       const DA = { en: [6, (W[1] - GRADA) / (N / 100) - 5, 31], dedos: [-0.35, 0.1, 0.93], palma: [-0.93, 0.05, -0.35], polo: [38, 44, 4] }, va = [paseo([LLEGA, ESPERA], 2.3), paseo([ESPERA, SITIO], 2), paseo([VIENE, ELLA], 2.3)];
       /** En qué va el clip: empieza cuando el rey ya se acomodó. */
       const clip = (u) => { const w = C.w(u); return w < 0 ? -9 : w - SIENTA - 1.4; };
@@ -283,7 +284,7 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
         fuera: ['panadera', 'cartero'],
         estan: {
           rey: [PIE[0], PIE[1], TRONO.ry, (u, s) => { const w = C.w(u); return seSienta(s, tope(max(0, w) / SIENTA)); }, SUYO],
-          'rey-trono': [-34, 102, TRONO.ry, rey, { ...SUYO, y: TRONO.p[1], aire: { dura: 0.02, va: (_s, _k, h) => h }, relevo: { quien: 'rey', dura: 0.6, alza: (_s, k, h) => ({ ...h, sienta: max(h.sienta, paso(0.05, 1, 1 - k)), manos: [{ capas: [...enCapas(h.manos[0], 1), [P.apoya, 1 - k]] }, { capas: [...enCapas(h.manos[1], 1), [P.tazaBaja, 1 - k]] }] }), hace(t, s) { sale ??= t; return seSienta(s, 1 - tope((t - sale) / 2.6)); } } }],
+          'rey-trono': [-34, 102, TRONO.ry, rey, { ...SUYO, y: TRONO.p[1], aire: { dura: 0.02, va: (_s, _k, h) => h }, relevo: { quien: 'rey', dura: 3.6, alza: (_s, k, h) => ({ ...h, sienta: max(h.sienta, paso(0.05, 1, 1 - k)), manos: [{ capas: [...enCapas(h.manos[0], 1), [P.apoya, 1 - k]] }, { capas: [...enCapas(h.manos[1], 1), [P.tazaBaja, 1 - k]] }] }), hace(t, s) { sale ??= t; return seSienta(s, 1 - tope((t - sale) / 2.6)); } } }],
           osezno: [...LLEGA, 1.2, osezno], osezna: [...VIENE, -1.35, osezna],
           maestra: [-27.2, 102.8, -0.5, (t) => juntas(t, 1, { gira: -0.2 })], abuela: [-41.6, 102, 0.5, (t) => ({ mece: 0.25 * sin(t * 0.8), gira: 0.25 }), SUYO], globero: [-22.8, 103.6, -0.6, (t) => ({ mece: 0.3 * sin(t * 0.9), gira: -0.15 }), SUYO],
         },
@@ -417,7 +418,7 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
     },
   };
   // (669) Las fechas del pueblo, y lo que cambia con ellas en los ratos de todos los días: la bufanda de esas semanas, el hilo del que trepa y el día que anduvo de pie.
-  const { F, viste, foquitos, seCuelga } = fiestas({ GUION, P, TALLA, invita, lleva, enCabeza, cinne, cosas, de, hoy, reloj: delDia, foto, pieza, pega, taza, aMedidas, enMundo, volando, conFuego, cuelga, porSuHilo, DEL_HILO, RAMA, baja: () => { bajado = 1; }, aplaude });
+  const { F, viste, foquitos, seCuelga } = fiestas({ GUION, P, TALLA, invita, lleva, enCabeza, cinne, cosas, de, hoy, reloj: delDia, foto, pieza, pega, taza, aMedidas, enMundo, volando, volandoPor, conFuego, cuelga, porSuHilo, DEL_HILO, RAMA, baja: () => { bajado = 1; }, aplaude });
   const siesta = G.siesta;
   G.siesta = () => (seCuelga() ? siesta() : GUION.siesta());
   for (const [k, hace] of Object.entries(G)) G[k] = (dato) => { const g = hace(dato), lleva = g.lleva; return Object.assign(g, { lleva: () => { viste(Object.keys(g.estan)); if (g.estan.trepa) foquitos(false); return lleva?.call(g) ?? []; } }); };

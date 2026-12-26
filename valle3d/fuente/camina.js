@@ -14,8 +14,10 @@ export const FIJOS = [
   [-47.6, 95.6, 0.15], [-36.9, 95.7, 0.15], [-29.1, 95.6, 0.15], [-22.4, 97.3, 0.15], [-58.4, 107.5, 0.15], [-19.2, 105.4, 0.15], [-20.4, 108.8, 0.35], [-54.6, 99, 0.45], [-65.6, 91, 1.2], [-24.3, 98.3, 0.85], [-39.5, 94.9, 0.4],
   [-58.4, -47.8, 70, 97.2], [-35.9, -16.4, 70, 94.1], [-31, -27.9, 96.7, 98.1], [-42.8, -40.4, 97.9, 98.9],
 ];
-/** (669) Los postes, con sitio para que una capa no se enrede en ellos. */
-export const POSTES = FIJOS.filter((e) => e[2] === 0.15).map(([x, z]) => [x, z, 1.75]);
+/** (669) Los muebles y lo que saque la escena, con `mas` metros de más: para quien lleva capa, martillo o escudo. A las dos bancas de delante, menos: así cruza por el centro y no por el césped. */
+export const holgados = (mas, estorbos = []) => [...FIJOS, ...estorbos].filter((e) => e.length === 3).map(([x, z, r]) => [x, z, r + CUERPO + (r === 0.9 && z > 111 ? mas - 0.7 : mas)]);
+/** Y por dónde entran y salen: por el lado de la iglesia, que en el callejón de la ceiba caben justo los de siempre. */
+export const ANCHA = [{ x: -61.4, z: 99.5, sigue: [[-61.4, 93.4], [-59.6, 89.6], [-55.4, 87.6]] }];
 /**
  * Por dónde se sale del pueblo cuando a uno no le toca estar: por detrás de la iglesia o por el callejón de la ceiba. `x`, `z`: hasta dónde se
  * busca camino; `sigue`: lo que falta para quedar tapado por las casas.

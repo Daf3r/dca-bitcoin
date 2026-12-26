@@ -17,7 +17,7 @@ const R = '#d9382f', B = '#fff1dc', SUYO = { suyo: true };
 const vive = (f, t) => ({ mece: 0.2 * sin(t * 0.9 + f), gira: 0.16 * sin(t * 0.33 + f * 2), baja: 0.05 + 0.04 * sin(t * 0.52 + f) });
 
 /** @param {any} c las manos del motor (momentos.js: `suma`) y lo que ya tienen los ratos de todos los días (guiones-diez.js) */
-export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas, de, hoy, reloj, foto, pieza, pega, taza, aMedidas, enMundo, volando, conFuego, cuelga, porSuHilo, DEL_HILO, RAMA, baja, aplaude }) {
+export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas, de, hoy, reloj, foto, pieza, pega, taza, aMedidas, enMundo, volando, volandoPor, conFuego, cuelga, porSuHilo, DEL_HILO, RAMA, baja, aplaude }) {
   const F = {}, dia = () => hoy().hoy.slice(5), seg = (t) => (foto ? t : hoy().s ?? t);
   /** Le suma a un guion de siempre lo que diga `mas`; si ese día no toca, se queda igual. */
   const con = (k, mas) => {
@@ -78,9 +78,9 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
     return {
       fuera: ['globero'], // esos días está con sus globos donde el inventor se para
       estan: {
-        cuernos: [-42.2, 102.7, 0.3, (t) => { const u = mod(t, C), k = entre(u, 2.4, 3.4, 7.4, 8.6), r = entre(u, 9.4, 10, 11.6, 12.4); return { manos: [P.cae, [P.enPanza, P.cae, 0.5 * r]], gira: 0.22 * k - 0.2 * r + 0.06 * sin(t * 0.4), baja: 0.34 * k + 0.1 * r, ladea: 0.07 * r, cielo: 0.25 * r, mece: 0.2 * sin(t * 0.9) * (1 - k) }; }, SUYO],
-        osezno: [-39.6, 103.2, -1.15, (t) => { const u = mod(t, C), k = entre(u, 1.6, 3.2, 7.2, 8.6), j = entre(u, 10, 10.5, 12.6, 13.2); return { manos: [[P.llevaBola, P.cuelgaBola, k], [V.junta, V.abre, j * (0.3 + 0.25 * sin(t * 6))]], cielo: 0.25 + 0.35 * k, brinca: j > 0.6 ? mod(u - 10.6, 0.65) / 0.65 : 0, prepara: 0.2 * entre(u, 3.4, 4, 6.6, 7.2), mece: 0.35 * sin(t * 1.4) * (1 - k) }; }],
-        osezna: [-44, 108.6, 0.5, (t) => { const u = mod(t, C), k = entre(u, 8.2, 8.8, 12.4, 13.2), p = aplaude(0)(t); return { manos: p.manos.map((m) => ({ capas: [[V.junta, 1], [m, k]] })), cielo: 0.42, brinca: k > 0.7 ? mod(u - 9, 0.7) / 0.7 : 0, mece: 0.4 * sin(t * 1.5), gira: 0.1 }; }],
+        cuernos: [-46.4, 108.8, 0.35, (t) => { const u = mod(t, C), k = entre(u, 2.4, 3.4, 7.4, 8.6), r = entre(u, 9.4, 10, 11.6, 12.4); return { manos: [P.cae, [P.enPanza, P.cae, 0.5 * r]], gira: 0.22 * k - 0.2 * r + 0.06 * sin(t * 0.4), baja: 0.34 * k + 0.1 * r, ladea: 0.07 * r, cielo: 0.25 * r, mece: 0.2 * sin(t * 0.9) * (1 - k) }; }, SUYO],
+        osezno: [-43.8, 109.3, -1.1, (t) => { const u = mod(t, C), k = entre(u, 1.6, 3.2, 7.2, 8.6), j = entre(u, 10, 10.5, 12.6, 13.2); return { manos: [[P.llevaBola, P.cuelgaBola, k], [V.junta, V.abre, j * (0.3 + 0.25 * sin(t * 6))]], cielo: 0.25 + 0.35 * k, brinca: j > 0.6 ? mod(u - 10.6, 0.65) / 0.65 : 0, prepara: 0.2 * entre(u, 3.4, 4, 6.6, 7.2), mece: 0.35 * sin(t * 1.4) * (1 - k) }; }],
+        osezna: [-41.6, 107.7, -1.1, (t) => { const u = mod(t, C), k = entre(u, 8.2, 8.8, 12.4, 13.2), p = aplaude(0)(t); return { manos: p.manos.map((m) => ({ capas: [[V.junta, 1], [m, k]] })), cielo: 0.42, brinca: k > 0.7 ? mod(u - 9, 0.7) / 0.7 : 0, mece: 0.4 * sin(t * 1.5), gira: 0.1 }; }],
         // Estira el brazo, endereza la estrella y lo recoge para verla.
         inventor: [-8.6, 97.6, -0.5, (t) => { const u = mod(t, 19), k = paso(1, 4.6, u) * (1 - paso(11, 14.2, u)); ESTRELLA.en[0] = ESTRELLA.x0 ??= ESTRELLA.en[0]; ESTRELLA.en[1] = (ESTRELLA.y0 ??= ESTRELLA.en[1]) + 3 * entre(u, 5.4, 6, 6.6, 7.2) - 2.4 * entre(u, 7.6, 8.2, 8.8, 9.4); return { alarga: { ...ESTRELLA, k }, manos: [P.cae, [P.cae, P.ofrece, 0.5 * entre(u, 14, 14.8, 16.6, 17.6)]], cielo: 0.4 * max(k, entre(u, 13.6, 14.4, 17, 18)) + 0.06, ladea: 0.08 * sin(u * 1.5) * entre(u, 14, 14.6, 16.6, 17.4), mece: 0.2 * sin(t * 0.9) * (1 - k) }; }, { ...SUYO, y: YO.p[1] }],
       },
@@ -93,7 +93,7 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
     // Llega a cenar con un regalo en las manos y no dice de quién es.
     return {
       estan: {
-        rey: [-44.6, 108.6, 0.6, (t) => { const u = mod(t, 21), k = entre(u, 3, 3.8, 6, 7), r = entre(u, 11, 12, 15.6, 16.8); return { manos: [V.caja, V.caja], baja: 0.42 * k + 0.05, gira: 0.28 * r - 0.1 * (1 - r) * (1 - k), cielo: 0.05 * r, mece: 0.16 * sin(t * 0.8), viento: 0.06 }; }, SUYO],
+        rey: [-44.6, 108.75, 0.6, (t) => { const u = mod(t, 21), k = entre(u, 3, 3.8, 6, 7), r = entre(u, 11, 12, 15.6, 16.8); return { manos: [V.caja, V.caja], baja: 0.42 * k + 0.05, gira: 0.28 * r - 0.1 * (1 - r) * (1 - k), cielo: 0.05 * r, mece: 0.16 * sin(t * 0.8), viento: 0.06 }; }, SUYO],
         trepa: enSuHilo(CERCA, (t) => { const u = mod(t, 23), k = entre(u, 5, 5.8, 8.4, 9.2); return { manos: [{ capas: [[P.hiloA, 1], [P.saluda, 0.85 * k * (0.8 + 0.2 * sin(t * 6))]] }, P.hiloB], gira: 0.3 * sin(t * 0.36), baja: 0.1 }; }),
       },
       lleva: () => [tocado('rey', 'ribete', 88, 'ribeteR'), caja('rey', 0, '#8c3b3b', '#f0bd45', V.caja)],
@@ -175,7 +175,7 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
     for (let i = 1; i <= D * 10; i++) PIERDE.push(PIERDE[i - 1] + (1 - brio(i / 10 - 0.05)) * 0.1);
     const suyo = { value: 0 };
     return {
-      estan: { hechicero: [-49.2, 107.6, 0.6, (_u, _s, t) => { const u = mod(t, D), k = entre(u, 3.2, 5.8, 16.4, 18.8), a = entre(u, 2.2, 3.4, 3.6, 5.8); P.alza.en[1] = 82 + 1.6 * sin(u * 1.5) * k; const m = { capas: [[P.cae, 1], [P.palmaArriba, a], [P.alza, k]] }; return { manos: [m, m], cielo: 0.42 * k, viento: 0.14 + 0.2 * k, mece: 0.15 * sin(t * 1.2), baja: 0.05 * (1 - k) + 0.02 * sin(t * 0.7) }; }, { ...SUYO, aire: volando }] },
+      estan: { hechicero: [-49.2, 107.6, 0.6, (_u, _s, t) => { const u = mod(t, D), k = entre(u, 3.2, 5.8, 16.4, 18.8), a = entre(u, 2.2, 3.4, 3.6, 5.8); P.alza.en[1] = 82 + 1.6 * sin(u * 1.5) * k; const m = { capas: [[P.cae, 1], [P.palmaArriba, a], [P.alza, k]] }; return { manos: [m, m], cielo: 0.42 * k, viento: 0.14 + 0.2 * k, mece: 0.15 * sin(t * 1.2), baja: 0.05 * (1 - k) + 0.02 * sin(t * 0.7) }; }, { ...SUYO, aire: volandoPor(-1.2, 8, -2) }] },
       remata(_u, t) {
         const m = cosas.get('petalos')?.material.uniforms, u = mod(t, D) * 10, i = min(D * 10 - 1, floor(u));
         if (!m) return;
@@ -243,10 +243,10 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
   // ── De junio a noviembre ──
   con('padre', () => {
     ven('martillo');
-    const YO = { p: [-44.6, PISO, 108.6], ry: 0.6, alto: 3.7 }, [x, , z] = enMundo([35, 0, 36], YO);
+    const YO = { p: [-44.6, PISO, 108.75], ry: 0.6, alto: 3.7 }, [x, , z] = enMundo([35, 0, 36], YO);
     // Con el martillo parado en el suelo, ve al osezno a hombros y asiente.
     return {
-      estan: { martillo: [-44.6, 108.6, 0.6, (t) => { const u = mod(t, 13), k = entre(u, 5, 5.4, 7.2, 7.8); return { manos: [P.puno, P.sobreMango], baja: 0.04 + 0.3 * k * max(0, sin((u - 5) * 4.6)), gira: 0.16 + 0.12 * sin(t * 0.33) * (1 - k), cielo: 0.06, mece: 0.12 * sin(t * 0.8), viento: 0.1 }; }, SUYO] },
+      estan: { martillo: [-44.6, 108.75, 0.6, (t) => { const u = mod(t, 13), k = entre(u, 5, 5.4, 7.2, 7.8); return { manos: [P.puno, P.sobreMango], baja: 0.04 + 0.3 * k * max(0, sin((u - 5) * 4.6)), gira: 0.16 + 0.12 * sin(t * 0.33) * (1 - k), cielo: 0.06, mece: 0.12 * sin(t * 0.8), viento: 0.1 }; }, SUYO] },
       saca: () => [pieza('mazo del padre', () => { const g = COSAS.martilloR(), o = g.clone(false); o.geometry = g.geometry.clone().rotateX(PI); o.scale.setScalar(0.037); return o; }, x, PISO + 1.12, z, 0.6)],
     };
   });
@@ -300,7 +300,7 @@ export function fiestas({ GUION, P, invita, TALLA, lleva, enCabeza, cinne, cosas
   con('antorcha', () => {
     ven('armadura'); conFuego('armadura');
     // Podría volar, y mira correr: aplaude cuando el relevo le pasa cerca.
-    return { estan: { armadura: [-29.8, 97.8, 0, (t, s) => { const k = 0.3 + 0.7 * pasan(['osezna', 'osezno', 'maestra', 'cartero', 'panadera'], -29.8, 97.8, 6, 10), p = aplaude(2)(t); s.pecho(t, 0.4 + 0.3 * k); s.fuego(t, 0); return { manos: p.manos.map((m) => ({ capas: [[V.junta, 1], [m, k]] })), mece: 0.4 * sin(t * 1.8), gira: 0.3 * sin(t * 0.3), baja: 0.04, propio: true }; }, { ...SUYO, aire: volando }] } };
+    return { estan: { armadura: [-30, 97.8, 0, (t, s) => { const k = 0.3 + 0.7 * pasan(['osezna', 'osezno', 'maestra', 'cartero', 'panadera'], -30, 97.8, 6, 10), p = aplaude(2)(t); s.pecho(t, 0.4 + 0.3 * k); s.fuego(t, 0); return { manos: p.manos.map((m) => ({ capas: [[V.junta, 1], [m, k]] })), mece: 0.4 * sin(t * 1.8), gira: 0.3 * sin(t * 0.3), baja: 0.04, propio: true }; }, { ...SUYO, aire: volandoPor(-3.4, 7.4, -2.8) }] } };
   });
   con('farolitos', () => {
     ven('visor');

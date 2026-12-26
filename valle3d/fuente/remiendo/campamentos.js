@@ -22,8 +22,8 @@ export function campamentos(m, v, ha) {
   // 1M: en la palma, el mundo chiquito que la mano ofrece: una esfera armilar sobre su casita de hierro (esferaArmilar).
   m.en({ x: ESFERA.x, y: t.y + 0.02, z: ESFERA.z }, () => { m.cil(1.3, 1.5, 1.35, ['#41524d', '#6d7f79'], { y: 0.68, n: 8 }).cil(1.62, 1.62, 0.18, '#e9c98a', { y: 1.4, n: 8 }).cil(0.2, 1.3, 0.75, '#2a8a60', { y: 1.86, n: 8 }).bloque(0.7, 1, 0.12, '#5b3b28', { y: 0.52, z: 1.34, r: 0.04 }); }); v.en({ x: ESFERA.x, y: t.y + 0.02, z: ESFERA.z }, () => { for (const a of [-0.78, 0.78]) v.caja(0.42, 0.5, 0.06, '#8dffc8', { x: Math.sin(a) * 1.32, y: 0.8, z: Math.cos(a) * 1.32, ry: a }); });
 }
-/** Dónde van la bandera de 100k, junto a la hebilla, y la esfera de la palma. */
-export const TALLER = { x: 32, y: 23.7, z: 6.9 }, ESFERA = { x: 54.4, y: 51.4, z: 4.4 };
+/** Dónde van la bandera de 100k, junto a la hebilla, y la esfera de la palma: hacia la izquierda, que recién llegado a 1M «Tú» la tapaba (669). */
+export const TALLER = { x: 32, y: 23.7, z: 6.9 }, ESFERA = { x: 53.1, y: 51.4, z: 4.2 };
 /** La esfera armilar: tres aros de oro y, en medio, un mundo de retazos. Gira despacio. (668) Apagada hasta que se llega a la palma: entonces da dos vueltas y se prende. Una llamada. */
 export function esferaArmilar() {
   const m = new Modelo(), O = '#e9b95a', az = semilla(12), C = ['#2f7fa8', '#2f7fa8', '#4f9a5f', '#d08a4a', '#e8f3f8', '#6d5abb', '#2a8a60', '#c4574a'], S = Array.from({ length: 16 }, () => [az() * 2 - 1, az() * 2 - 1, az() * 2 - 1].map((q, _i, l) => q / Math.hypot(...l)));

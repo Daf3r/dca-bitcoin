@@ -3,7 +3,7 @@
 // estos ratos, cada osito vuelve a lo suyo.
 import * as T from 'three';
 import { ALTO_AGUA } from './enseres-ano.js';
-import { aire, antesDeIr, conGente, entre, gira, largoDe, mapa, paseo, POSTES, rodea, ruta, SALIDAS, suelo, porElMedio } from './camina.js';
+import { ANCHA, aire, antesDeIr, conGente, entre, gira, holgados, largoDe, mapa, paseo, rodea, ruta, SALIDAS, suelo, porElMedio } from './camina.js';
 import { cajones, chisporroteo, EN_MANO, escalera, mesa, olla, pelota, puertaAbierta, reyes, trencito } from './enseres.js';
 import { finDeAno } from './fin-de-ano.js';
 import { capsula } from './cofre.js';
@@ -252,8 +252,10 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     return { manos: [[V.abre, V.caja, k], [V.abre, V.caja, k]], brinca: !mia && u > 0.5 && u < 1.1 ? (u - 0.5) / 0.6 : 0, cielo: 0.3, propio: true };
   }
 
+  /** (669) Metros de más que deja a cada lado quien lleva capa, martillo o escudo (guiones-diez.js: `anchos`). */
+  const ANCHO = {}, ancho = (s) => ANCHO[s.quien] ?? 0;
   /** (666) Los momentos en que los faroles no los prende solo el farolero (luces.js). */
-  const conFaroles = new Set(), conCapa = new Set(), APAGADOS = [0, 0, 0, 0, 0, 0];
+  const conFaroles = new Set(), APAGADOS = [0, 0, 0, 0, 0, 0];
   let ahora = null, puesto = '', suman = '', viaje = null, tren = null, mags = null, dato = '', reloj0 = 0, enNavidad = false;
   const dueno = (o) => duenos.get(o) ?? gente.todos.find((s) => s.obj === o.parent), nombreDe = (o) => { for (const [k, v] of cosas) if (v === o) return k; return ''; };
   /** Prepara un momento sin enseñarlo: el guion, lo que se saca a la plaza y lo que lleva cada quien en la mano. */
@@ -346,7 +348,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     const nuevas = nueva.cosas.filter((o) => !vieja.cosas.includes(o) || (!suman && SUELTAS.test(nombreDe(o)))), viejas = vieja.cosas.filter((o) => !nueva.cosas.includes(o)), pisan = [...viejas, ...nueva.cosas].filter((o) => estorbo(nombreDe(o))).map(huella).filter(Boolean);
     // (666) Donde se posa o despega quien vuela no pasa nadie.
     for (const s of gente.todos) for (const e of [vieja, nueva]) if (e.guion.estan[s.quien]?.[4]?.aire?.pisa) { const [x, z] = (enNavidad && e.guion.aparta?.[s.quien]) || e.guion.estan[s.quien]; pisan.push([x, z, 1.5]); }
-    const M = mapa([...pisan, ...(enNavidad ? [[NACE[0], NACE[1], 2.1], ...(mags ?? []).filter((m) => m.visible).map((m) => [m.position.x, m.position.z, 0.6])] : [])]), van = [], quedan = [], rondan = [], vuelan = [], relevan = new Set(gente.todos.map((s) => s.obj.visible && s.papel?.relevo && !nueva.guion.estan[s.quien] ? s.papel.relevo.quien : null).filter(Boolean));
+    const ocupan = enNavidad ? [...pisan, [NACE[0], NACE[1], 2.1], ...(mags ?? []).filter((m) => m.visible).map((m) => [m.position.x, m.position.z, 0.6])] : pisan, M = mapa(ocupan), van = [], quedan = [], rondan = [], vuelan = [], relevan = new Set(gente.todos.map((s) => s.obj.visible && s.papel?.relevo && !nueva.guion.estan[s.quien] ? s.papel.relevo.quien : null).filter(Boolean));
     for (const s of gente.todos) {
       if (ARRIBA.has(s.quien)) continue;
       // Lo que venía haciendo: su papel de antes, lo de siempre si aún no ha tenido otro, o nada si no estaba (los invitados, como María y José).
@@ -375,7 +377,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     for (const v of van) { v.de = v.a && sitioEn(v.s, v.a, t + 1); v.hacia = v.b && sitioEn(v.s, v.b, t + 7); }
     // Los de más cerca eligen primero; los demás se acomodan a ellos.
     const lejos = (v) => (v.de && v.hacia ? Math.hypot(v.de[0] - v.hacia[0], v.de[1] - v.hacia[1]) : 30), hechos = rondan.map((v) => ({ ...v, siempre: true, pasos: Array.from({ length: 96 }, (_, m) => pasoDe(v, t + m / 4)) }));
-    const junto = (s, p, yo) => [p[0], p[1], aire(s, yo) + (nueva.guion.estan[s.quien]?.[4]?.ancho ?? 0)];
+    const junto = (s, p, yo) => [p[0], p[1], aire(s, yo) + (nueva.guion.estan[s.quien]?.[4]?.ancho ?? 0) + Math.max(ancho(s), ancho(yo))];
     /** Con quién se toparía `w` por ese camino: se mira cada cuarto de segundo. `con`, con quién más. */
     const choca = (w) => {
       // Si lo suyo se mueve y no se da con él a tiempo, lo que falte se correría en los últimos pasos: mejor salir en otro momento.
@@ -389,7 +391,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
         const u = t + m / 4, [x, z] = pasoDe(w, u), suyo = enLoSuyo(w, u);
         for (const h of hechos) {
           if (h.s === w.s || (suyo && (h.siempre || enLoSuyo(h, u) === suyo)) || (!h.b && u > h.T - 0.9) || (!h.a && u < h.t0 + 0.9)) continue;
-          const l = h.pasos[Math.min(m, h.pasos.length - 1)], falta = aire(h.s, w.s) + 0.1 - Math.hypot(x - l[0], z - l[1]);
+          const l = h.pasos[Math.min(m, h.pasos.length - 1)], falta = aire(h.s, w.s) + 0.1 + Math.max(ancho(h.s), ancho(w.s)) - Math.hypot(x - l[0], z - l[1]);
           topa += Math.max(0, falta);
           if (falta > peor) { peor = falta; donde = junto(h.s, l, w.s); con = h; }
         }
@@ -407,7 +409,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       let sitio = '', N = null;
       const camino = (de, al, por) => {
         const c = `${sitio}|${de}|${al}|${por ? (por.sale ?? por.entra).x : ''}`;
-        if (!caminos.has(c)) caminos.set(c, ruta(N ??= conGente(M, [...otros, ...esquiva, ...(conCapa.has(v.s.quien) ? POSTES : [])]), de, al, por));
+        if (!caminos.has(c)) caminos.set(c, ruta(N ??= conGente(M, [...otros, ...esquiva, ...(ancho(v.s) ? holgados(ancho(v.s) + 0.8, ocupan) : [])]), de, al, por));
         return caminos.get(c).map((q) => [...q]);
       };
       const esquiva = [], enFila = !v.a || !v.b, vueltas = prisa ? 2 : enFila || otra ? 18 : 8;
@@ -425,7 +427,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
           if (ya && Math.hypot(w.de[0] - ya[0], w.de[1] - ya[1]) < 0.4) { w.via = null; w.T = t0; w.hacia = ya; break; }
           if (k2 && (!w.hacia || Math.hypot(antes[0] - w.hacia[0], antes[1] - w.hacia[1]) < 0.02)) break;
           const de = w.a?.sube?.pie ?? w.de ?? [0, 0], al = w.b?.sube?.pie ?? w.hacia ?? [0, 0];
-          const P = w.a && w.b ? camino(de, al) : SALIDAS.map((x) => camino(de, al, w.a ? { sale: x } : { entra: x })).sort((p, q) => largoDe(p) - largoDe(q))[n > 9 && n % 3 === 0 ? 1 : 0]; // y si hay mucha fila, por la otra salida
+          const P = w.a && w.b ? camino(de, al) : (ancho(v.s) ? ANCHA : SALIDAS).map((x) => camino(de, al, w.a ? { sale: x } : { entra: x })).sort((p, q) => largoDe(p) - largoDe(q))[n > 9 && n % 3 === 0 && !ancho(v.s) ? 1 : 0]; // y si hay mucha fila, por la otra salida
           rodea(P, otros);
           if (w.a?.sube) P.unshift(w.de);
           if (w.b?.sube) P.push(w.hacia);
@@ -713,7 +715,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       }
     },
     /** (665) Los ratos que llegan después, en su propio archivo (aparte.js), con sus invitados. Reciben los de siempre, para sumarse a ellos en vez de copiarlos. */
-    suma({ guiones, invitan, prenden = [], capas = [] }) { for (const k of prenden) conFaroles.add(k); for (const q of capas) conCapa.add(q); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && mas[puesto]) suman = puesto; },
+    suma({ guiones, invitan, prenden = [], anchos = {} }) { for (const k of prenden) conFaroles.add(k); Object.assign(ANCHO, anchos); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && mas[puesto]) suman = puesto; },
     /** (666) Si en lo que toca los faroles los prende alguien de la plaza: cuánto alumbra cada uno, en el orden de la ronda (luces.js). */
     get prende() { return !conFaroles.has(puesto) ? null : ahora?.guion.prende?.() ?? APAGADOS; },
     /** De camino de un momento a otro. */

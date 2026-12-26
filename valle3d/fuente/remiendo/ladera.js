@@ -50,7 +50,7 @@ export function refugios() {
   mundos(m, v, ha); campamentos(m, v, ha); pliegue(m); ribete(m); carrete(m, ha);
   asiento(m, rellanos.osos, { arriba: '#1d6b4a', tapa: ['#2a8a60', '#1d6b4a'], canto: ['#b98f52', '#e9c98a', '#a57c42'], pie: ['#124a33', '#1a5c40', '#0e3b29'], ancho: [5.2, 4.6] });
   ha.push([o.x, o.y + 2, o.z + 1, 6]);
-  const b = [[TALLER.x, TALLER.y, TALLER.z - 0.5, 8, 1.2, ORO], [t.x - 1.4, t.y, t.z - 2.8, 9.6, 1.2, ORO], [o.x - 2.5, o.y + 0.2, o.z + 1.3, 11.3, 1.3, '#ffb43c']];
+  const b = [[TALLER.x, TALLER.y, TALLER.z - 0.5, 8, 1.2, ORO], [t.x - 2.7, t.y, t.z - 2.6, 12.3, 1.2, ORO], [o.x - 2.5, o.y + 0.2, o.z + 1.3, 11.3, 1.3, '#ffb43c']];
   const malla = new T.Mesh(m.geometria(), mate({}, MECE)), vidrio = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
   malla.castShadow = malla.receiveShadow = true;
   malla.layers.set(1); // lo pequeño no se repite en el espejo del agua; la capa y el rey, sí
