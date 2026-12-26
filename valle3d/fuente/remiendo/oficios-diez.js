@@ -48,7 +48,7 @@ const maquinaEn = (c) => (c < 2.1 - VEL / 2.9 ? PARADA - VEL ** 2 / 5.8 - (2.1 -
 const torcida = (c) => (c < 3.2 ? 0.44 + 0.05 * sin(c * 7) * (1 - paso(1.8, 2.8, c)) : mezcla(0.44, 0, paso(3.2, 4.2, c)) - 0.05 * entre(c, 4, 4.2, 4.25, 4.5));
 /** El humo que salió en el segundo `c`: cuánto y de qué color. Negro mientras está torcida; en cuanto queda, una bocanada grande y ya sale blanco. */
 const humo = (c) => [max(0.75 * (1 - paso(1.4, 2.2, c)), 0.15, 0.72 * entre(c, 6.2, 6.4, 6.9, 7.4), paso(7.6, 8.6, c)), mezcla(0.3, 1, paso(5.95, 6.25, c))];
-const APRIETA = [4.85, 5.4, 5.95], BAJA = -5.2, SEVA = 14.5, FIN = 21;
+const APRIETA = [4.85, 5.4, 5.95], BAJA = -7, SEVA = 14.5, FIN = 22.5;
 // Sale de detrás de los tejados, pasa por encima del pueblo y llega por la derecha; al terminar vuelve por lo alto.
 const VIENE = [[-36.5, 1.5, 84.5], [-34, 25, 80], [-52, 17, 33], [-57.5, 12.6, 28.6]], JUNTO = [-66.36, 15.02 - RIEL + 0.02, 30.56], LEJOS = [-63.6, 8.6, 31.6], SUELO = [-65, 7.02, 34];
 /** El jefe de estación: sale de detrás de la casita de los boletos, sube la grada y espera donde se para la máquina. */

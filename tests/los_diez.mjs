@@ -41,7 +41,7 @@ const C = ctx.libroCielo, { momentoEn } = await import('../app/static/fechas-3d.
 const piezas = async (mundo) => {
   process.env.MUNDO = mundo; // mundos.mjs lo lee al empezar
   const { outputFiles } = await build({
-    stdin: { contents: "export { vida } from './vida.js'; export { hay } from './aparte.js'; export { llegan } from './osos.js'; export * from './guiones-mundo.js'; export { momentos, MOMENTO } from './momentos.js'; export { DIARIO } from './guiones.js'; export { camino } from './terreno.js';", resolveDir: new URL('../valle3d/fuente', import.meta.url).pathname },
+    stdin: { contents: "export { vida } from './vida.js'; export { hay } from './aparte.js'; export { llegan } from './osos.js'; export * from './guiones-mundo.js'; export { momentos, MOMENTO } from './momentos.js'; export { DIARIO } from './guiones.js'; export { camino } from './terreno.js'; export { tren } from './tren.js';", resolveDir: new URL('../valle3d/fuente', import.meta.url).pathname },
     write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
   });
   return import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
@@ -134,6 +134,29 @@ const RATOS = Object.keys(R.MOMENTO_MUNDO), lista = (/** @type {any[]} */ l) => 
   const EN = { tren: 'armadura', taller: 'trepa', palma: 'hechicero' };
   for (const f of DIAS) for (const h of [6.5, 7, 7.5, 8, 8.5, 20, 20.5, 21, 21.5]) { const d = datos(f, h), q = /** @type {keyof typeof EN | ''} */ (diez.oficioDe(d, h)); if (q) assert.ok(!enPlaza(R.ratoMundo(d) || deSiempre(d.turno), d.navidad).some((/** @type {any} */ s) => s.quien === EN[q]), `${f} ${h}: ${EN[q]} está en la plaza y en ${q}`); }
   ok(`en la montaña, «Tú» no pasa a menos de ${libre.toFixed(1)} m de nadie: le dejan el paso; y nadie está en dos sitios a la vez`);
+}
+
+// La avería del tren, entera y cuadro por cuadro: el tren se para, nadie da un salto, y al terminar no queda nada suelto.
+{
+  const tr = R.tren(), ofi = diez.oficios(tr), dibujos = tr.children[0].children.length, antes = new Map(), dia = { oficio: undefined, ...datos('2027-03-09', 6.5) }, vistos2 = new Set();
+  let salto = 0, para = 0, tuerce = 0, humoNegro = 1, xMaquina = NaN, junta = Infinity;
+  for (let n = 0; n < 30 * 175; n++) {
+    const t = 70 + n / 30;
+    ofi.mueve(t, { h: 6.5 + t / 36e3, dia: n < 30 * 60 ? dia : { ...dia, turno: 'x' }, deUna: false }); // al rato ya no son las 6:30: la avería sigue hasta el final
+    tr.userData.para(t, null, false); tr.userData.mueve(t);
+    const [g] = tr.children, [chimenea] = g.children.slice(dibujos), color = tr.children.at(-1).instanceColor;
+    if (g.visible) { if (Math.abs(g.position.x - xMaquina) < 1e-4) para++; xMaquina = g.position.x; }
+    if (chimenea) tuerce = Math.max(tuerce, -chimenea.rotation.z);
+    if (color) humoNegro = Math.min(humoNegro, ...color.array);
+    const osos = ofi.grupo.children.filter((/** @type {any} */ o) => o.visible);
+    for (const o of osos) { vistos2.add(o); const p = o.position.toArray(), l = antes.get(o) ?? []; if (l.length === 2) salto = Math.max(salto, Math.hypot(...p.map((/** @type {number} */ v, /** @type {number} */ i) => v - 2 * l[1][i] + l[0][i]))); antes.set(o, [...l, p].slice(-2)); }
+    for (const o of antes.keys()) if (!osos.includes(o)) antes.delete(o);
+    if (osos.length === 2) junta = Math.min(junta, osos[0].position.distanceTo(osos[1].position));
+  }
+  assert.ok(vistos2.size === 2 && para / 30 > 5 && tuerce > 0.4 && humoNegro < 0.5, `la avería no salió entera: ${vistos2.size} osos, ${(para / 30).toFixed(1)} s parado, ${tuerce.toFixed(2)} de chimenea, humo ${humoNegro.toFixed(2)}`);
+  assert.ok(salto < 0.1 && junta > 1.5, `alguien da un salto de ${salto.toFixed(2)} m o quedan a ${junta.toFixed(1)} m`);
+  assert.ok(!ofi.grupo.children.length && tr.children[0].children.length === dibujos, 'al irse el tren queda algo suelto');
+  ok(`la avería del tren: parado ${(para / 30).toFixed(1)} s, nadie salta (lo peor, ${(salto * 100).toFixed(0)} cm) y al final no queda nada suelto`);
 }
 
 // 5 y 6. Un solo sombrero, y la fuente libre.
