@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { NIEBLA, RUIDO, U } from './materiales.js';
+import { MAR } from './mundo.js';
 import { AGUA, LIMITE, mapaAlturas } from './terreno.js';
 
 export const UA = { uAgua: { value: new T.Color() }, uAguaBaja: { value: new T.Color() }, uBrillo: { value: new T.Color() }, uRio: { value: new T.Color() }, uRioBajo: { value: new T.Color() }, uEspuma: { value: new T.Color() }, uPlata: { value: 0 } }; // `uPlata`: (531) el camino de la luna llena, de 0 a 1
@@ -16,8 +17,9 @@ export function agua(w, h) {
         uniform sampler2D tDiffuse, uAlturas; uniform vec4 uLim; uniform vec3 uAgua, uAguaBaja, uBrillo, uLuz; uniform float uPlata; varying vec4 vUv; varying vec3 vMundo;
         ${NIEBLA}
         ${RUIDO}
+        ${MAR.cabeza}
         void main(){
-          vec3 P = vMundo, v = P - cameraPosition; float d = length(v); v /= d;
+          vec3 P = vMundo; ${MAR.borde} vec3 v = P - cameraPosition; float d = length(v); v /= d;
           float t = uTiempo, lejos = smoothstep(60., 620., d);
           vec2 q = P.xz*mix(vec2(.55, 1.5), vec2(.05, .34), lejos);
           vec2 o = vec2(ruido(q + vec2(t*.22, t*.13)) + .5*ruido(q*2.3 - vec2(t*.31, .0)), ruido(q*1.1 + 7. - vec2(t*.17, t*.21)) + .5*ruido(q*2.1 + 3. + vec2(.0, t*.27))) - .75;
@@ -28,6 +30,7 @@ export function agua(w, h) {
           float fr = .12 + .58*pow(1. - max(-v.y, 0.), 4.);
           vec3 fondo = mix(uAguaBaja, uAgua, smoothstep(.1, 2.6, hondo));
           vec3 c = mix(fondo, ref, clamp(fr, 0., .62));
+          ${MAR.fondo}
           // Rayitas de luz horizontales, como las del dibujo.
           float r = ruido(vec2(P.x*mix(.32,.05,lejos) + t*.10, P.z*mix(1.9,.30,lejos) - t*.05));
           c += uBrillo*smoothstep(.80, .90, r)*mix(.16, .13, lejos)*mix(1., .3, smoothstep(.12, .45, -v.y))*smoothstep(.3, 1.2, hondo);
@@ -41,6 +44,7 @@ export function agua(w, h) {
           float e = hondo + (ruido(P.xz*1.7 + t*.15) - .5)*.22 + sin(t*.7 + P.x*.25)*.05;
           c = mix(c, uBrillo*.55 + c*.5, smoothstep(.30, .12, e)*.72*step(0., hondo));
           c = mix(c, uBrillo*.4 + c*.65, smoothstep(.07, .0, abs(e - .62))*.35);
+          ${MAR.espuma}
           gl_FragColor = vec4(conNiebla(c, P), 1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>

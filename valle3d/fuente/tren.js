@@ -4,7 +4,8 @@ import { baranda } from './aldea.js';
 import { anden } from './anden.js';
 import { brillo } from './camino.js';
 import { mate } from './materiales.js';
-import { viste } from './tinta.js';
+import { tela, viste } from './tinta.js';
+import { boca, luzDeBoca } from './tunel.js';
 import { Modelo, paso, semilla } from './util.js';
 
 export const VIA = 6.5; // altura del riel
@@ -58,24 +59,14 @@ export function viaducto() {
   // La boca del túnel, de sillares, con su farol.
   const b = en(BOCA), rb = rumbo(BOCA), v = new Modelo();
   m.en({ x: b.x, y: 0, z: b.z, ry: rb - Math.PI / 2 }, () => {
-    // En este marco, +z mira hacia fuera del túnel... la vía entra por -z.
-    const R = 1.6, H = 2.95, y0 = VIA - 0.25, f = new T.Shape();
-    f.moveTo(-3.0, -4).lineTo(-3.0, y0 + H + 1.15).lineTo(3.0, y0 + H + 1.15).lineTo(3.0, -4).lineTo(R, -4).lineTo(R, y0 + H - R).absarc(0, y0 + H - R, R, 0, Math.PI, false).lineTo(-R, -4).lineTo(-3.0, -4);
-    m.placa(f, 3.2, P, { z: -3.0, curva: 16, bisel: 0.03 });
-    m.bloque(6.7, 0.42, 3.6, PC, { y: y0 + H + 1.3, z: -1.3, r: 0.08 }).bloque(1.6, 0.8, 1.5, PC, { y: y0 + H + 1.75, z: -0.4, r: 0.1 });
-    for (let k = 0; k < 15; k++) {
-      const a = ((k + 0.5) / 15) * Math.PI;
-      m.bloque(0.42, k === 7 ? 0.95 : 0.66, 0.2, k % 2 ? PC : PO, { x: Math.cos(a) * (R + 0.3), y: y0 + H - R + Math.sin(a) * (R + 0.3), z: 0.28, rz: a - Math.PI / 2, r: 0.05 });
-    }
-    for (const l of [-1, 1]) for (let k = 0; k < 9; k++) m.bloque(0.5 + (k % 2) * 0.24, 0.5, 0.16, k % 2 ? PC : PO, { x: l * 2.68, y: y0 - 1.4 + k * 0.56, z: 0.26, r: 0.05 });
-    m.placa((() => { const s = new T.Shape(); s.moveTo(-R, y0 - 0.3).lineTo(-R, y0 + H - R).absarc(0, y0 + H - R, R, Math.PI, 0, true).lineTo(R, y0 - 0.3).lineTo(-R, y0 - 0.3); return s; })(), 0.05, '#0d0a14', { z: -0.42, curva: 16 });
-    m.cil(0.08, 0.08, 0.5, '#22323f', { y: y0 + H + 2.35, z: -0.4, n: 6 }).cil(0.36, 0.08, 0.26, '#22323f', { y: y0 + H + 3.15, z: -0.4, n: 6 });
-    v.en({ x: b.x, y: 0, z: b.z, ry: rb - Math.PI / 2 }, () => v.cil(0.17, 0.26, 0.5, '#fff3d0', { y: y0 + H + 2.78, z: -0.4, n: 6 }));
+    boca(m, v, { x: b.x, y: 0, z: b.z, ry: rb - Math.PI / 2 }, { VIA, P, PO, PC });
   });
   const focos = viste('anden', [m], () => anden(m, v)); // (543)
   const g = new T.Mesh(m.geometria(), mate()), w = new T.Mesh(v.geometria(), brillo({ vertexColors: true })), G = new T.Group();
   g.castShadow = g.receiveShadow = true;
   G.add(g, w);
+  const luz = luzDeBoca([b.x, VIA + 1.75, b.z, rb - Math.PI / 2]);
+  if (luz) G.add(luz);
   G.userData.farol = [b.x, VIA + 5.6, b.z, 4.2];
   G.userData.focos = focos;
   return G;
@@ -156,7 +147,7 @@ const viene = (y) => {
 export function tren() {
   const G = new T.Group(), mm = mate(), mv = brillo({ vertexColors: true }), piezas = [];
   let atras = 0;
-  for (const [m, v, largo] of [maquina(), vagon('#e0563a', '#8f2f2a'), vagon('#1f8f8c', '#155f66'), vagon('#e0563a', '#8f2f2a')]) {
+  for (const [m, v, largo] of [maquina(), vagon('#e0563a', '#8f2f2a'), vagon('#1f8f8c', '#155f66'), vagon(tela('ultimoCoche', '#e0563a'), tela('ultimoCoche', '#8f2f2a'))]) {
     const a = new T.Mesh(m.geometria(), mm), b = new T.Mesh(v.geometria(), mv), g = new T.Group();
     a.castShadow = a.receiveShadow = true;
     g.add(a, b);

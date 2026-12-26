@@ -122,9 +122,9 @@
     if (q.has('valle') || q.has('motor')) return q.get('valle') ?? '2d';
     try { return localStorage.getItem('libro.tresd'); } catch { return null; }
   }
-  // (650, 656) Qué mapa se ve en 3D: el que diga el servidor (`data-mundo`; sin él, el valle de siempre) o, en esta pestaña, el de `?mundo=reino` o
-  // `?mundo=valle`, que siguen al pasar al Modo ambiental o a la tele. Cada mapa es otro archivo y solo se baja el que toca.
-  const MAPAS = { reino: { valle: 'valle-3d-reino', mallas: '/reino.bin' } };
+  // (650, 656) Qué mapa se ve en 3D: el que diga el servidor (`data-mundo`; sin él, el valle de siempre) o, en esta pestaña, el de `?mundo=reino`,
+  // `?mundo=remiendo` (661) o `?mundo=valle`, que siguen al pasar al Modo ambiental o a la tele. Cada mapa es otro archivo y solo se baja el que toca.
+  const MAPAS = { reino: { valle: 'valle-3d-reino', mallas: '/reino.bin' }, remiendo: { valle: 'valle-3d-remiendo', mallas: '/remiendo.bin' } };
   const mapa = (() => {
     let cual = new URLSearchParams(location.search).get('mundo');
     try {

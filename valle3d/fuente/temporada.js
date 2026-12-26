@@ -3,6 +3,7 @@
 // cada cosa lo dice la app (`cielo.js: milpa, faenaDelDia, azacuanes`); aquí, cómo se ve.
 import * as T from 'three';
 import { hoja } from './animales.js';
+import { CAMISA, gala, luzDelEspantajo, MANGAS } from './espantajo.js';
 import { TOMA as POSE } from './gestos.js';
 import { BORDE } from './maqueta-corte.js';
 import { U, mate } from './materiales.js';
@@ -20,14 +21,15 @@ function espanta() {
   const m = new Modelo(), paja = (o, n = 7) => m.en(o, () => { for (let i = 0; i < n; i++) m.tubo([[0, 0, 0], [Math.cos(i * 0.9) * 0.05, 0.12, Math.sin(i * 0.9) * 0.05], [Math.cos(i * 0.9) * 0.12, 0.26, Math.sin(i * 0.9) * 0.12]], 0.022, i % 2 ? '#e8c56a' : '#d3a848', { n: 5, tramos: 4 }); });
   m.cil(0.09, 0.075, 2.5, '#8a5a34', { y: 1.1, n: 9 }).cil(0.06, 0.06, 2.5, '#9b6840', { y: 1.82, rz: Math.PI / 2, n: 9 });
   // La camisa: cuerpo que se ensancha y dos mangas sobre el palo.
-  m.torno([[0, 0.78], [0.16, 0.76], [0.3, 0.68], [0.33, 0.4], [0.4, -0.08], [0.43, -0.12], [0.38, -0.1], [0, 0]], '#c8513c', { y: 1.28, sz: 0.72, n: 22 });
+  m.torno([[0, 0.78], [0.16, 0.76], [0.3, 0.68], [0.33, 0.4], [0.4, -0.08], [0.43, -0.12], [0.38, -0.1], [0, 0]], CAMISA, { y: 1.28, sz: 0.72, n: 22 });
   for (const l of [-1, 1]) {
-    m.torno([[0, 0], [0.16, 0], [0.17, 0.2], [0.21, 0.74], [0.18, 0.75], [0, 0.6]], '#c8513c', { x: l * 0.22, y: 1.83, rz: -l * 1.57, n: 14 });
+    m.torno([[0, 0], [0.16, 0], [0.17, 0.2], [0.21, 0.74], [0.18, 0.75], [0, 0.6]], MANGAS[+(l > 0)], { x: l * 0.22, y: 1.83, rz: -l * 1.57, n: 14 });
     paja({ x: l * 0.93, y: 1.82, rz: -l * 1.57 });
   }
   paja({ y: 1.24, rx: Math.PI, s: 1.3 }, 11);
   m.bloque(0.22, 0.24, 0.03, '#f2c14e', { x: 0.13, y: 1.62, z: 0.265, rz: 0.12, r: 0.02 });
   for (const y of [1.88, 1.7, 1.52]) m.esfera(0.028, '#fff3d6', { x: -0.05, y, z: 0.245 + (1.88 - y) * 0.09, n: 8 });
+  gala(m);
   // La cabeza de costal, con botones por ojos y la sonrisa cosida.
   m.esfera(0.31, ['#d9bb84', '#edd6a6'], { y: 2.34, sy: 1.06, sz: 0.94, n: 20 }).torno([[0.17, -0.05], [0.2, 0], [0.17, 0.05]], '#8a5a2c', { y: 2.06, n: 14 });
   for (const l of [-1, 1]) m.esfera(0.05, '#3a2a28', { x: l * 0.115, y: 2.38, z: 0.262, sz: 0.5, n: 10 });
@@ -89,7 +91,7 @@ export function temporada() {
       matas.castShadow = matas.receiveShadow = true;
       matas.frustumCulled = false;
       campo.add(matas);
-      mono ??= (() => { const o = pinta(espanta()), [x, z] = aqui(0.4, -0.6); o.position.set(x, altura(x, z), z); o.rotation.y = 0.05; o.scale.setScalar(1.24); campo.add(o); return o; })();
+      mono ??= (() => { const o = pinta(espanta()), [x, z] = aqui(0.4, -0.6); o.position.set(x, altura(x, z), z); o.rotation.y = 0.05; o.scale.setScalar(1.24); const luz = luzDelEspantajo(); if (luz) o.add(luz); campo.add(o); return o; })();
     }
     if (mono) mono.visible = cual !== 'rastrojo';
   }

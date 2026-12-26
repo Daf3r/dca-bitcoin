@@ -17,19 +17,24 @@ function sitio(q, largos, troncos, puestos, tu) {
   const junto = Math.abs(tu.s - q) < 5, abajo = junto ? 8 : LETREROS.lejos;
   let mejor = null;
   /** Lo que cuesta de más ese sitio por los que ya están y por «Tú»; si es el mejor, se queda. */
-  const prueba = (c, x, y, z) => {
+  const prueba = (c, x, y, z, raiz = 2, en = q) => {
     for (const o of puestos) { const lejos = Math.hypot(o.x - x, (o.y - y) * 0.8, o.z - z); if (lejos < 3) c += (3 - lejos) * 7; }
     if (junto) {
       const dx = Math.abs(tu.p.x - x), dz = tu.p.z - z, lejos = Math.hypot(Math.max(0, dx - AN / 2), dz);
       if (lejos < 2.6) c += (2.6 - lejos) * 9;
       if (dz > 0 && dx < 3.6) c += (3.6 - dx) * 2.5;
     }
-    if (!mejor || c < mejor.c) mejor = { c, x, y, z };
+    // Donde el sitio puede quedar lejos de su etapa, «Tú» se cuida siempre: ninguno delante de él ni escondido a su espalda.
+    if (LETREROS.cuida && Math.abs(tu.p.y - y) < 6) {
+      const dx = Math.abs(tu.p.x - x), dz = tu.p.z - z;
+      if (dx < 3.6 && dz > -9 && dz < 6) c += dz < 0 ? 14 : 6;
+    }
+    if (!mejor || c < mejor.c) mejor = { c, x, y, z, raiz, s: en };
   };
   for (const [s, d, sube] of LETREROS.sobre) {
     if (Math.abs(s - q) > 16) continue;
     const { p, i } = enLargo(s), { w } = camino[i], n = Math.hypot(w.x, w.z) || 1;
-    prueba(Math.abs(s - q) * 0.9, p.x + (w.x / n) * d, p.y + sube, p.z + (w.z / n) * d);
+    prueba(Math.abs(s - q) * 0.9 + (LETREROS.cuida && puestos.some((o) => o.s > s) ? 9 : 0), p.x + (w.x / n) * d, p.y + sube, p.z + (w.z / n) * d, LETREROS.raiz, s);
   }
   for (let i = 1; i < camino.length - 1; i++) {
     const ds = largos[i] - q;
@@ -54,6 +59,11 @@ function sitio(q, largos, troncos, puestos, tu) {
   return mejor;
 }
 
+/** Cómo brota cada uno cuando «Tú» pasa. Va sobre una pasarela en los mapas con `raiz`: ahí lo que aún no sale no puede asomar por debajo, así que se queda a ras de lo que
+ * pisa. Para saberlo, el hueso lleva las dos cosas: los decímetros del camino y, en la fracción, la altura entre cien. */
+const FINO = LETREROS.raiz !== undefined, hueso = (s, y) => (FINO ? Math.round(s * 10) + (y - LETREROS.raiz) / 100 : s);
+const BROTA = FINO ? 'transformed.y = max(transformed.y - 4.2*(1. - smoothstep(-.4, 1.8, uTu - floor(hueso)*.1)), fract(hueso)*100.);' : 'transformed.y -= 4.2*(1. - smoothstep(-.4, 1.8, uTu - hueso));';
+
 /** Los que caben: los campamentos, las etapas principales y el último siempre; de los demás, los que no quedan pegados a otro. */
 function caben(lista) {
   const van = [];
@@ -73,12 +83,12 @@ export function letreros(todos, largos, troncos, tu) {
   k.textAlign = 'center';
   k.fillStyle = TINTA;
   lista.forEach((q, i) => {
-    const p = sitio(q.s, largos, troncos, sitios, tu) ?? { x: 0, y: -50, z: 0 }, ry = -Math.sign(p.x - 6) * 0.12 + (az() - 0.5) * 0.16;
+    const p = sitio(q.s, largos, troncos, sitios, tu) ?? { x: 0, y: -50, z: 0, raiz: 2 }, ry = -Math.sign(p.x - 6) * 0.12 + (az() - 0.5) * 0.16;
     sitios.push({ ...p, i: q.i });
-    m.hueso = q.s;
+    m.hueso = hueso(q.s, p.y);
     m.en({ x: p.x, y: p.y, z: p.z, ry, rz: (az() - 0.5) * 0.05 }, () => {
       const arriba = ALTO + AL / 2 + (q.rango === 3 ? 0.34 : 0.16);
-      m.cil(0.13, 0.17, arriba + 2, POSTE, { y: arriba / 2 - 1, z: -0.16, n: 9 });
+      m.cil(0.13, 0.17, arriba + p.raiz, POSTE, { y: (arriba - p.raiz) / 2, z: -0.16, n: 9 });
       if (q.rango === 3) m.esfera(0.21, ORO, { y: arriba + 0.12, z: -0.16, n: 14 });
       else m.cil(0.15, 0.03, 0.14, POSTE, { y: arriba + 0.06, z: -0.16, n: 9 });
       // Dos tablas, una un poco más larga, con la punta hacia arriba del camino.
@@ -92,7 +102,7 @@ export function letreros(todos, largos, troncos, tu) {
       if (cuesta < 1.2) for (const [x, z, r] of [[-0.24, 0.1, 0.2], [0.22, 0.16, 0.16], [0.05, -0.36, 0.18]]) m.pon(new T.IcosahedronGeometry(r, 0), '#8f9b9c', { x, y: altura(p.x + x, p.z + z) - p.y + 0.05, z, sy: 0.75, ry: x * 9 });
       const g = new T.PlaneGeometry(AN, AL), u = g.attributes.uv, col = i % COLS, fila = Math.floor(i / COLS);
       for (let j = 0; j < u.count; j++) u.setXY(j, (col + u.getX(j)) / COLS, 1 - (fila + 1 - u.getY(j)) / filas);
-      g.setAttribute('hueso', new T.Float32BufferAttribute(new Float32Array(4).fill(q.s), 1));
+      g.setAttribute('hueso', new T.Float32BufferAttribute(new Float32Array(4).fill(hueso(q.s, p.y)), 1));
       caras.push(g.translate(0, ALTO, 0.185).applyMatrix4(m.m));
     });
     fin.push(m.partes.reduce((n, g) => n + g.index.count, 0));
@@ -103,7 +113,7 @@ export function letreros(todos, largos, troncos, tu) {
     k.fillText(q.dia, x, y + 128, CELDA[0] - 60);
   });
   if (!lista.length) return { G, sitios, hasta() {}, destruye() {} };
-  const mapa = new T.CanvasTexture(c), sale = { cabezaV: 'attribute float hueso; uniform float uTu;', vertice: 'transformed.y -= 4.2*(1. - smoothstep(-.4, 1.8, uTu - hueso));' };
+  const mapa = new T.CanvasTexture(c), sale = { cabezaV: 'attribute float hueso; uniform float uTu;', vertice: BROTA };
   mapa.colorSpace = T.SRGBColorSpace;
   mapa.anisotropy = 8;
   const obra = new T.Mesh(m.geometria(), mate({}, sale));

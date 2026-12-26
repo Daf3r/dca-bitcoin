@@ -9,7 +9,7 @@ import { barrio } from './barrio.js';
 import { dondeJuegan, miraLaCalle } from './barrio-plano.js';
 import { halos } from './camino.js';
 import { caminoEncendido, caras, refugios, rio } from './ladera.js';
-import { acomodaRotulo, COPOS, CUMBRE, LUCE, prepara, PRISA, ROTULOS, SUELO } from './mundo.js';
+import { acomodaRotulo, AHORRA, COPOS, CUMBRE, ENCUADRE, LUCE, NO_TAPA, prepara, PRISA, ROTULOS, SUELO, VISTAS as SUYAS } from './mundo.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
 import { detalles } from './detalle.js';
@@ -28,6 +28,8 @@ import { daLaHora, huellas, nevada, relojDeTorre, vaho } from './detalles.js';
 import { enRueda } from './en-rueda.js';
 import { F, HORIZONTE, OJO } from './encuadre.js';
 import { cofreEnterrado, FUERA } from './cofre.js';
+import { alMedir } from './acomoda.js';
+import { posa } from './posa.js';
 import { aLaVista, encaja } from './encaja.js';
 import { engalana } from './engalana.js';
 import { esFranja, franja, marco } from './franjas.js';
@@ -69,7 +71,7 @@ import { circo, MIRADOR_CIRCO } from './circo.js';
 import { huerto, MIRADOR_HUERTO } from './huerto.js';
 import { solar } from './obra.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
-import { calidad } from './osos.js';
+import { calidad, pielYLinea } from './osos.js';
 import { acompana, chispas, PIE, salida } from './pelicula.js';
 import { arranca, mezcla, Modelo, obra, olvida, paso, tope } from './util.js';
 import { enUna } from './una-pieza.js';
@@ -121,6 +123,7 @@ export async function montar(lienzo, op) {
   const pue = pueblo(); // antes que lo sembrado, que no crece delante de una puerta
   await espera();
   const veg = vegetacion(LIGERO ? 5 : 3);
+  posa?.(suelo.geometry, veg);
   e.add(veg);
   await espera();
   const aula = letrasDeEscuela(), cofre = cofreEnterrado(PISO);
@@ -162,6 +165,23 @@ export async function montar(lienzo, op) {
   const vecino = (q) => { if (cabi.fase === 'no') sinEspejo(...(tel.userData.lleva(q) ?? [])); };
   vecino('tallador');
   sinEspejo(pue, osos.grupo, gat.grupo, tel, ref.vidrio, ...veg.userData.menudo);
+  // (661) Un mapa que pesa más (AHORRA) quita del espejo del agua lo que desde el valle no se nota en él (`pesado`: vuelve al mirarlo desde la otra orilla,
+  // donde sí se ve entero) y las sombras de lo menudo.
+  const pesado = [], alFondo = [];
+  if (AHORRA) {
+    // Y la playa, la isla y lo que va pegado al suelo (`rasa`) no dan sombra mientras se mira la portada: desde ahí no se distingue (`mueve`).
+    for (const g of [pla.grupo, far.grupo]) g.traverse((o) => { if (o.castShadow) alFondo.push(o); });
+    e.traverse((o) => { if (o.userData.pesa) pesado.push(o); if (o.userData.rasa) alFondo.push(o); });
+    sinEspejo(...[4, 5].map((i) => veg.children[i].children[0])); // las franjas de más a la izquierda, detrás del pueblo
+    for (const g of [lejanias[2], ...veg.children.flatMap((q) => (q.isGroup ? q.children.slice(0, -1) : []))]) g.traverse((o) => { if (o.layers.mask !== 1) return; if (o.userData.seco) sinEspejo(o); else pesado.push(o); });
+    sinEspejo(...pesado);
+    // Esto, desde ninguna de las dos orillas: el puente y la playa quedan detrás del pueblo, y lo del camino, en el agua, son manchas (664).
+    for (const g of [via, tr, pla.grupo, linternas, ref.malla]) g.traverse((o) => { if (o.layers.mask === 1) sinEspejo(o); });
+    // Y desde la otra orilla no se ven (`deLejos`) ni el contorno de quien va en las cabinas ni las matas de más a la derecha, detrás del bosque.
+    tel.traverse((o) => { if (o.material === pielYLinea()[1]) o.userData.fina = true; });
+    veg.children[1].children.at(-1).userData.fina = true;
+    for (const o of [veg.children[1], linternas, via]) o.traverse((h) => { h.castShadow = false; });
+  }
   const lago = agua(16, 16);
   const otra = otraOrilla(lago); // (553) lo que solo se ve desde la cumbre
   e.add(lago, otra.grupo);
@@ -692,7 +712,7 @@ export async function montar(lienzo, op) {
   }
   function portada() {
     // A lo ancho, el encuadre de la app.
-    const H = as >= 1.6 ? Math.max(1710 / as, 890) : 1069 * (1.6 / as) ** 0.35, cy = 872 + Math.max(0, H - 1069) * 0.42 - H / 2;
+    const H = as >= 1.6 ? Math.max(1710 / as, ENCUADRE) : 1069 * (1.6 / as) ** 0.35, cy = 872 + Math.max(0, H - 1069) * 0.42 - H / 2;
     const ancha = { p: OJO.clone(), o: new T.Vector3((-85 / F) * 170, OJO.y + ((HORIZONTE - cy) / F) * 170, 50), fov: grados(H / 2 / F), aire: 1 }, v = paso(1.3, 0.85, as);
     if (!v) return ancha;
     const alta = erguida();
@@ -727,11 +747,11 @@ export async function montar(lienzo, op) {
       return { ...lados.reduce((a, b) => (b.c < a.c ? b : a)), o };
     },
     // Los viernes por la noche el pueblo está en el prado, y otros días en la obra o en la escuela: la vista de la plaza se va con ellos.
-    get plaza() { return afuera(momentoDe(dia)) ?? { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
+    get plaza() { return afuera(momentoDe(dia)) ?? SUYAS.plaza ?? { p: [-35, 10.5, 133], o: [-37.2, 3.1, 100], fov: 34 }; },
     milpa: { p: [10.4, 5.4, 122], o: [12.6, 2.1, 97], fov: 32 },
     get calle() { return miraLaCalle(as); }, // (636)
     // (570) La escuela y su mural, a la altura de los ojos de quien llega.
-    escuela: { p: [20, 12.3, 100], o: [19.2, 9.1, 77], fov: 24 },
+    escuela: SUYAS.escuela ?? { p: [20, 12.3, 100], o: [19.2, 9.1, 77], fov: 24 },
     laguna: { p: [33, 8.2, 121], o: [36.6, 1.5, 95], fov: 36 },
     pesca: MIRA_PESCA,
     tren: { p: [-70, 15, 70], o: [-60, 6.3, 30], fov: 40 },
@@ -1129,7 +1149,7 @@ export async function montar(lienzo, op) {
   // ── Dónde cae cada cosa en la pantalla ──
   const v3 = new T.Vector3(), v4 = new T.Vector3(), v5 = new T.Vector3(), v6 = new T.Vector3(), lado = new T.Vector3();
   /** Desde la orilla, el pueblo queda a ciento cincuenta metros: los ositos y lo pequeño no dan sombra ni se reflejan, y ni ellos ni
-   * sus prendas llevan contorno. A esa distancia no llega a verse. `raso`: lo que es grande pero bajito, como las matas del prado, tampoco da sombra. */
+   * sus prendas llevan contorno. A esa distancia no llega a verse. `raso`: lo que es grande pero bajito, como las matas del prado, tampoco da sombra. (664) En un mapa que pesa más (AHORRA), nada del valle la da mientras se está allá. */
   const radio = (o) => { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return g.boundingSphere.radius; };
   /** Una mecha, una llamita, una copa: hasta setenta centímetros, unos seis puntos de pantalla. Su resplandor sí se queda. Lo que empieza a crecer no cuenta: aún no se sabe cuánto medirá. */
   const chispa = (o) => { const k = o.matrixWorld.getMaxScaleOnAxis(); return k > 0.02 && o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o.material.isShaderMaterial && Boolean(o.geometry.attributes.position) && radio(o) * k < 0.36; };
@@ -1151,16 +1171,14 @@ export async function montar(lienzo, op) {
     e.traverse((o) => {
       if (o.userData.fina || (o.isSkinnedMesh && o.material.side === T.BackSide) || chispa(o)) { sinLinea.push([o, o.layers.mask]); o.layers.set(31); return; }
       if (!o.isMesh || !(o.castShadow || o.layers.mask === 1)) return;
-      if (!o.isSkinnedMesh && !o.userData.raso) {
-        if (o.material.isShaderMaterial || !o.geometry.attributes.position || radio(o) * o.matrixWorld.getMaxScaleOnAxis() > (o.isInstancedMesh ? 1.7 : 3)) return;
-      }
-      if (o.castShadow) { o.castShadow = false; sinSombra.push(o); }
-      if (o.layers.mask === 1) { o.layers.set(1); sinReflejo.push(o); }
+      const chico = o.isSkinnedMesh || o.userData.raso || !(o.material.isShaderMaterial || !o.geometry.attributes.position || radio(o) * o.matrixWorld.getMaxScaleOnAxis() > (o.isInstancedMesh ? 1.7 : 3));
+      if (o.castShadow && (chico || AHORRA)) { o.castShadow = false; sinSombra.push(o); }
+      if (chico && o.layers.mask === 1) { o.layers.set(1); sinReflejo.push(o); }
     });
     e.add(ori.grupo);
   }
   /** [punto del mundo, metros a la derecha de la pantalla, metros hacia arriba] */
-  const ANCLAS = { c100k: [rellanos.cabana, -3.3, 2.6], c1M: [rellanos.torre, ...ROTULOS.c1M], cima: [rellanos.cumbre, ...ROTULOS.cima], tu: [null, 3.7, 3.1], b100k: [rellanos.cabana, 1.2, 2.4], b1M: [rellanos.torre, ...ROTULOS.b1M], bcima: [rellanos.cumbre, 0, 3], sobre: [rellanos.cumbre, 0, 11], punto: [null, 0, 0] };
+  const ANCLAS = { c100k: [rellanos.cabana, ...ROTULOS.c100k], c1M: [rellanos.torre, ...ROTULOS.c1M], cima: [rellanos.cumbre, ...ROTULOS.cima], tu: [null, 3.7, 3.1], b100k: [rellanos.cabana, 1.2, 2.4], b1M: [rellanos.torre, ...ROTULOS.b1M], bcima: [rellanos.cumbre, 0, 3], sobre: [rellanos.cumbre, 0, 11], punto: [null, 0, 0] };
   const enPantalla = (p, dx = 0, dy = 0) => {
     v3.copy(p).addScaledVector(lado.setFromMatrixColumn(cam.matrixWorld, 0), dx);
     v3.y += dy;
@@ -1169,8 +1187,19 @@ export async function montar(lienzo, op) {
   };
   const proyecta = (k) => {
     const [p, dx, dy] = ANCLAS[k];
-    return acomodaRotulo(k, enPantalla(p ?? tu.p, dx, dy), an);
+    return acomodaRotulo(k, enPantalla(p ?? tu.p, dx, dy), an, (u, w) => enPantalla(p ?? tu.p, u, w));
   };
+  /** (661) Dónde cabe la cifra de la próxima etapa sin pisar el camino ni lo que diga el mundo (`NO_TAPA`): al lado, arriba o abajo. Se busca una vez por altura y por ancho de pantalla. */
+  const LUGAR = new Map();
+  function lugarDeEtapa(a, dx, dy) {
+    const k = [a.toFixed(3), dx > 0, an, cual].join();
+    if (!LUGAR.has(k)) {
+      const p = enCamino(a, campos).p, w = an < 600 ? 62 : 88, l = [...camino.map((c) => enPantalla(c.p, 0, 0.3)), ...NO_TAPA.map((q) => enPantalla(new T.Vector3(...q)))];
+      const pisa = ([u, v]) => { const [x, y] = enPantalla(p, u, v), x0 = dx > 0 ? x : x - w; return l.filter(([b, c]) => b > x0 - 5 && b < x0 + w + 5 && c > y - 14 && c < y + 14).length; };
+      LUGAR.set(k, [[dx, dy], [dx * 0.5, 3.4], [dx, 4.4], [dx * 0.5, -3], [dx, -4], [dx * 3, dy], [dx * 2, 5.6], [dx * 0.5, 7.5], [dx, 9.5]].map((q) => ({ q, n: pisa(q) })).sort((b, c) => b.n - c.n)[0].q);
+    }
+    return LUGAR.get(k);
+  }
   /** La caja que ocupa un sitio: la plaza, la laguna, el claro de la visita o, en vertical, el pie del letrero (520). */
   const CAJAS = { osos: [-1, 1].flatMap((s) => [0.4, 5.4].map((h) => rellanos.osos.clone().add(new T.Vector3(4.6 * s, h, 0)).toArray())), estacion: [-1, 1].flatMap((s) => [ESTACION.clone().add(new T.Vector3(4.6 * s, 0, 2)).toArray(), ESTACION.clone().add(new T.Vector3(2.4 * s, 7.4, 2)).toArray()]), plaza: [[-60, 0.4, 112], [-19, 0.4, 112], [-60, 8, 95], [-19, 6, 95]], laguna: [[24, 0, 92], [54, 0, 92], [30, 0, 104], [50, 0, 106]] };
   const CARAS = caras().map((c) => new T.Vector3(...c));
@@ -1204,6 +1233,11 @@ export async function montar(lienzo, op) {
     vis.ponLugar(as < 1.07);
     if (caminata) { midesCaminata(); if (caminata.t <= 0) paseaA(caminata.c0); } else if (paseo.d) { paseo.fijo = null; paseaA(centro()); }
     colocaMundos();
+    if (alMedir) {
+      const c = cam.clone(), v = portada(), q = new T.Vector3();
+      c.fov = v.fov; c.setViewOffset(an, al - pie, 0, 0, an, al); c.updateProjectionMatrix(); c.position.copy(v.p); c.lookAt(v.o); c.updateMatrixWorld();
+      alMedir({ an, al, abajo: Math.max(0, (op.margen?.()?.[0] ?? 0) - 34), en: (x, y, z) => { q.set(x, y, z).project(c); return [(q.x * 0.5 + 0.5) * an, (0.5 - q.y * 0.5) * al]; } });
+    }
     nitidez();
     lago.getRenderTarget().setSize(Math.round(Math.min(1280, an * 0.55)), Math.round(Math.min(1280, al * 0.55)));
     cam.setViewOffset(an, al - pie, 0, 0, an, al);
@@ -1289,10 +1323,14 @@ export async function montar(lienzo, op) {
     if (ori.grupo.visible !== enOrilla) {
       ori.grupo.visible = enOrilla;
       far.refleja(!enOrilla);
+      for (const o of pesado) o.layers[enOrilla ? 'enable' : 'disable'](0);
+      if (AHORRA) lag.children[0].layers[enOrilla ? 'disable' : 'enable'](0); // la obra del muelle, al revés: solo se refleja de este lado
       lluviaE.layers.set(enOrilla ? 1 : 0); // desde allá no se reflejan en el lago: con la acampada en Navidad se pasaba de 320 llamadas
       abarca(enOrilla ? 'orilla' : 'valle');
       alumbra();
     }
+    const enCasa = cual === 'portada' && tP >= 1 && !guia && !libre && !maq.dentro;
+    if (alFondo.length && !enOrilla && alFondo[0].castShadow === enCasa) for (const o of alFondo) o.castShadow = !enCasa;
     // «Tú» es uno solo: a medio vuelo deja de estar en la montaña y está en la orilla.
     const estaAlla = enOrilla && (cual === 'orilla' ? tP > 0.5 || saleDe === 'orilla' : tP < 0.5);
     if (lejos !== estaAlla || (lejos && revisa)) deLejos(estaAlla);
@@ -1538,7 +1576,7 @@ export async function montar(lienzo, op) {
     maqueta: { prepara: () => maq.alista(compila), sola: (v) => { maq.gira(v); pide(); }, mueve: (...a) => { maq.empuja(...a); pide(); } },
     rodaje, postal, fotoDelDia, alHoy, rueda, cambiaHora, ponIncursion, pasaElDia, ponDia, proyecta, caja, quien, pide,
     /** El punto del camino de otra altitud, con el mismo desplazamiento que un ancla. */
-    enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, dx, dy),
+    enAltitud: (a, dx = 0, dy = 0) => enPantalla(enCamino(a, campos).p, ...(NO_TAPA && dx ? lugarDeEtapa(a, dx, dy) : [dx, dy])),
     /** Un punto del cable del teleférico: 0 abajo, 1 arriba. */
     enCable: (u) => enPantalla(enElCable(u)),
     /** (520) Lleva el letrero del prado a donde diga `op.poste`, si cambió. */
