@@ -6,9 +6,9 @@ import { casaDeAdobe, casaDelPuerto, casaDeNieve, casaDeRama, torreDeCiudad } fr
 import { casa as casaDePizarra } from './pizarra.js';
 import { altura } from './terreno.js';
 import { traduce, viste } from './tinta.js';
-import { mezcla } from './util.js';
+import { mezcla, semilla } from './util.js';
 
-export { baranda, chimeneaDe, cocheDeBomberos, cuerpo, EMPINA, faldon, ojo, portal, puntaDeVigia, torreDeVigia } from '../aldea.js';
+export { baranda, chimeneaDe, cocheDeBomberos, cuerpo, EMPINA, faldon, ojo, portal } from '../aldea.js';
 const VERDES = ['#2a7a58', '#236b4c', '#338a66', '#1d5c41', '#3d9a74'], MORADAS = ['#5b4aa8', '#6d5abb', '#4c3d92', '#7a68c8', '#54439c'], HILO = '#7dffc0';
 /** De qué mundo es cada casa, por su semilla. La fila de atrás se ve por encima de la de adelante: ahí van las altas. */
 const BARRIO = { 2: casaDeAdobe, 3: casaDelPuerto, 5: casaDelPuerto, 6: casaDeNieve, 7: torreDeCiudad, 8: torreDeCiudad, 9: casaDeRama, 11: casaDeAdobe, 13: casaDeRama, 14: casaDeNieve };
@@ -42,3 +42,17 @@ function capitas(m) {
   ['#c4423a', '#2a8a60', '#3d62b4', '#e9b95a', '#7a55b0'].forEach((c, i) => { const [x, y, z] = en((i + 0.8) / 5.6); m.placa(capa, 0.05, c, { x, y, z, ry: hacia }); });
 }
 export const adornaPlaza = (m, v, _hal) => { cosidas(m, v); capitas(m); }, adornaEscuela = (_m, _W, _D) => {};
+
+/** Piedra y pizarra del reino: el cuartel, su torre y el palomar (669). */
+export const PIEDRA = ['#c9c2b0', '#b9b1a0', '#d6cfbd', '#aba392'], PIZARRA = ['#3f5f94', '#4a6da6', '#36527f', '#5479b2'];
+/** Los sillares que se ven en las esquinas. */
+export function esquinas(m, { w, d, h }, tonos, az) { for (const a of [-1, 1]) for (const b of [-1, 1]) for (let i = 0; i < h / 0.52; i++) m.bloque(i % 2 ? 0.7 : 0.46, 0.46, i % 2 ? 0.46 : 0.7, tonos[Math.floor(az() * tonos.length)], { x: a * (w / 2 - (i % 2 ? 0.2 : 0.09)), y: 0.26 + i * 0.52, z: b * (d / 2 - (i % 2 ? 0.09 : 0.2)), r: 0.06 }); }
+/** (669) La torre del cuartel, hasta la altura `y`: de piedra, con su pendón rojo; y su punta de pizarra. */
+export function torreDeVigia(m, y) {
+  const crema = '#fff4de', forma = (l) => new T.Shape(l.map((q) => new T.Vector2(...q)));
+  m.caja(2.1, y + 1.5, 2.1, PIEDRA[1], { y: (y - 1.5) / 2 });
+  esquinas(m, { w: 2.1, d: 2.1, h: y - 0.2 }, PIEDRA, semilla(77));
+  m.placa(forma([[-0.42, 0], [0.42, 0], [0.42, -1.5], [0, -1.95], [-0.42, -1.5]]), 0.05, '#d9402f', { y: 5.4, z: 1.1 }).placa(forma([[-0.42, 0], [0.42, 0], [0.42, -0.2], [-0.42, -0.2]]), 0.08, '#ffc94d', { y: 5.5, z: 1.1 });
+  m.bloque(2.4, 0.3, 2.4, crema, { y: 8.1, r: 0.06 }).bloque(2.3, 0.26, 2.3, crema, { y: 5.7, r: 0.06 });
+}
+export const puntaDeVigia = (m) => m.pon(new T.ConeGeometry(1.9, 1.5, 4, 1), '#3f5f94', { y: 10.5, ry: Math.PI / 4 });

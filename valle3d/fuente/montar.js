@@ -6,11 +6,12 @@ import { aGatas } from './a-gatas.js';
 import { agua, UA } from './agua.js';
 import { ajuste, NIVELES } from './ajuste.js';
 import { barrio } from './barrio.js';
+import { pideCalle } from './barrio-mundo.js';
 import { dondeJuegan, miraLaCalle } from './barrio-plano.js';
 import { halos } from './camino.js';
 import { caminoEncendido, caras, refugios, rio } from './ladera.js';
-import { acomodaRotulo, AHORRA, COPOS, CUMBRE, ENCUADRE, LUCE, NO_TAPA, prepara, PRISA, ROTULOS, SUELO, VISTAS as SUYAS } from './mundo.js';
 import { avanzaLlegadas } from './llegadas.js';
+import { acomodaRotulo, AHORRA, COPOS, CUMBRE, ENCUADRE, LUCE, NO_TAPA, prepara, PRISA, ROTULOS, SUELO, VISTAS as SUYAS } from './mundo.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
 import { detalles } from './detalle.js';
@@ -400,6 +401,14 @@ export async function montar(lienzo, op) {
       ponDia({}, antes);
     }).catch(() => { vienen = false; }); // no llegó: se intenta otra vez cuando cambie la hora
   };
+  // (669) Y la calle de quienes llegan, si en este mundo las casas y las obras son otras: se arma con ellas en cuanto están, entre una obra que sube y la siguiente (`cuadro`).
+  let calle = '';
+  const calleTrae = () => {
+    const viene = calle || destruido ? null : pideCalle(dia.pueblo);
+    if (!viene) return;
+    calle = 'viene';
+    viene.then(() => { calle = 'llega'; if (!destruido) pide(); }).catch(() => { calle = ''; });
+  };
   let miraba; // desde dónde se mira la plaza ahora: entre dos canciones también puede cambiar
   function ponDia(d, antes = momentoDe(dia)) {
     const antesPlata = dia.plata;
@@ -477,7 +486,7 @@ export async function montar(lienzo, op) {
     alla.abriga(dia.navidad);
     if (paseo.d && paseo.nav !== Boolean(dia.navidad)) ponOrilla(paseo.d);
     vis.ponLugar(undefined, Boolean(dia.circense));
-    if (sirve) losTrae();
+    if (sirve) { losTrae(); calleTrae(); }
     vis.pon({ fauna: dia.fauna, animal: cabeAnimal(momento, dia.animal) ? dia.animal : '', solos: !momento || momento === 'sombra', venada: dia.venada, gato: dia.gato, andan: dia.andan }, FOTO || !cuadro, FOTO || reposo.matches);
     pide();
   }
@@ -1338,6 +1347,7 @@ export async function montar(lienzo, op) {
       if (u === 1) sube = null;
     }
     U.uTiempo.value = reloj;
+    avanzaLlegadas(tu.s, dt, { foto: FOTO, hace: dia.llegaHace, deUna: reposo.matches || !dt || Boolean(guia?.deprisa) }); // (668) lo que se enciende en cada campamento
     U.uReloj.value = segundo(); // los segundos de esta hora: lo que se mueve igual en todos los aparatos (650)
     // La orilla se dibuja solo si la cámara está en ella, va o viene.
     const enOrilla = Boolean(paseo.d) && (cual === 'orilla' || (tP < 1 && saleDe === 'orilla'));
@@ -1347,7 +1357,6 @@ export async function montar(lienzo, op) {
       for (const o of pesado) o.layers[enOrilla ? 'enable' : 'disable'](0);
       if (AHORRA) lag.children[0].layers[enOrilla ? 'disable' : 'enable'](0); // la obra del muelle, al revés: solo se refleja de este lado
       lluviaE.layers.set(enOrilla ? 1 : 0); // desde allá no se reflejan en el lago: con la acampada en Navidad se pasaba de 320 llamadas
-    avanzaLlegadas(tu.s, dt, { foto: FOTO, hace: dia.llegaHace, deUna: reposo.matches || !dt || Boolean(guia?.deprisa) }); // (668) lo que se enciende en cada campamento
       abarca(enOrilla ? 'orilla' : 'valle');
       alumbra();
     }
@@ -1388,6 +1397,7 @@ export async function montar(lienzo, op) {
     vis.mueve(reloj, dt, tr.userData.va(reloj).falta, tiempo.hoy.lluvia);
     const h = elFrio(dt, !cuadro || reposo.matches);
     rel0.pon(h);
+    if (calle === 'llega' && bar.obra !== 'sube') { const ya = bar.llega(cam, reposo.matches); if (ya !== undefined) calle = 'ya'; if (ya) { sinEspejo(bar.grupo); veg.userData.despeja(bar.estorba); revisa = true; } }
     bar.mueve(reloj, h, cam);
     tiempo.aves(reloj, dt, U.uNoche.value < 0.6 && !reposo.matches, { deUna: FOTO || !cuadro, lleva: FOTO ? dia.escampo : undefined });
     miran(dt);
@@ -1564,7 +1574,7 @@ export async function montar(lienzo, op) {
     pinta(performance.now());
     const sigue = () => {
       if (destruido) return;
-      if (!luego.length) { sirve = true; losTrae(); adelanta(); return; }
+      if (!luego.length) { sirve = true; losTrae(); calleTrae(); adelanta(); return; }
       if (viva) prepara(luego.splice(0, 5));
       setTimeout(sigue, viva ? 60 : 1000);
     };
