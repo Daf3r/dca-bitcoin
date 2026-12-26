@@ -57,7 +57,9 @@ const conBichos = (stdin) => stdin && { ...stdin, contents: stdin.contents.inclu
 export const build = (op) => de.build({ ...op, stdin: conBichos(op.stdin), plugins: [complemento(), ...(op.plugins ?? [])] });
 registerHooks({
   load(url, contexto, sigue) {
-    if (url !== pathToFileURL(join(valle, 'mundos.mjs')).href) return sigue(url, contexto);
+    // El peso «como corre» mide también la Nochebuena con el pueblo lleno, que allá solo se mide con todo el detalle. PANTALLA=1, solo el teléfono; 0, solo la computadora.
+    if (url === pathToFileURL(join(valle, 'peso-mundo.mjs')).href) return { format: 'module', shortCircuit: true, source: readFileSync(new URL(url), 'utf8').replace("'Nochebuena', 'agosto", "'Nochebuena', 'Nochebuena, pueblo lleno', 'agosto").replace('.slice(0, VIVO ? 2 : 3)', process.env.PANTALLA ? `.slice(${+process.env.PANTALLA}, ${+process.env.PANTALLA + 1})` : '.slice(0, VIVO ? 2 : 3)') };
+    if (process.env.MUNDO !== 'reino' || url !== pathToFileURL(join(valle, 'mundos.mjs')).href) return sigue(url, contexto);
     const texto = readFileSync(new URL(url), 'utf8').replace("from 'esbuild'", `from '${import.meta.url}'`).replace('APARTE = {', "APARTE = { reino: ['los-diez'],");
     return { format: 'module', source: texto, shortCircuit: true };
   },

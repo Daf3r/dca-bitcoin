@@ -41,15 +41,17 @@ export function visten(c) {
       }
     });
   }
-  /** La canasta del pan, colgada de la patita: mimbre, su asa y tres barras. */
+  /** La canasta del pan: cuelga del puño por lo alto del asa, que corre de atrás adelante. Las barras asoman a los lados de la patita, nunca por ella. */
   function canasta(m, x, y, z) {
     m.hueso = MANO_I;
     m.en({ x, y, z }, () => {
-      m.torno([[0, -13], [8, -13], [9.6, -11], [11.6, -2], [12.2, 0], [10.8, 0.4], [10, -2], [0, -4]], (px, py, pz) => ((Math.floor((Math.atan2(px, pz) / V) * 18 + 40) + Math.floor(py / 2.6 + 40)) % 2 ? '#c08a4a' : '#a87236'), { n: 26, sz: 0.86 });
-      m.tubo(serie(28, (t) => [sin(t * V) * 11.8, 0.4, cos(t * V) * 10.2]), 1, '#8a5a2c', { n: 5, tramos: 30 });
-      m.tubo([[-11.4, 0, 0], [-9.8, 9, 0], [0, 15, 0], [9.8, 9, 0], [11.4, 0, 0]], 1.15, '#8a5a2c', { n: 6, tramos: 18 });
-      barraDePan(m, { x: -4.2, y: -8, z: 3.4, rz: 0.3, rx: 0.16 }, 30, 3.1); barraDePan(m, { x: 2.6, y: -8, z: -4.4, rz: -0.12, rx: -0.2 }, 33, 3.1); barraDePan(m, { x: 5.4, y: -8, z: 4, rz: -0.42, rx: 0.2 }, 27, 3);
-      m.sin(() => m.pon(sabana(12, 3, (u, v) => { const a = mezcla(-1.5, 1.5, u) + 0.3; return [sin(a) * (12.8 + v * 0.8), mezcla(1, -6.4 + 2.4 * cos(a * 2.4), v), cos(a) * (11.2 + v * 0.8)]; }), '#fffaf0'));
+      m.en({ ry: PI / 2 }, () => {
+        m.torno([[0, -13], [8, -13], [9.6, -11], [11.6, -2], [12.2, 0], [10.8, 0.4], [10, -2], [0, -4]], (px, py, pz) => ((Math.floor((Math.atan2(px, pz) / V) * 18 + 40) + Math.floor(py / 2.6 + 40)) % 2 ? '#c08a4a' : '#a87236'), { n: 26, sz: 0.86 });
+        m.tubo(serie(28, (t) => [sin(t * V) * 11.8, 0.4, cos(t * V) * 10.2]), 1, '#8a5a2c', { n: 5, tramos: 30 });
+        m.tubo([[-11.4, 0, 0], [-10.4, 9, 0], [-6, 15.2, 0], [0, 16.6, 0], [6, 15.2, 0], [10.4, 9, 0], [11.4, 0, 0]], 1.3, '#8a5a2c', { n: 7, tramos: 22 });
+      });
+      barraDePan(m, { x: -5.4, y: -8, z: 4.4, rz: 0.4, rx: 0.2 }, 26, 3.1); barraDePan(m, { x: -5, y: -8, z: -4.6, rz: 0.3, rx: -0.22 }, 31, 3.1); barraDePan(m, { x: 5.2, y: -8, z: 0.6, rz: -0.3, rx: 0.04 }, 24, 3);
+      m.sin(() => m.pon(sabana(12, 3, (u, v) => { const a = mezcla(-1.2, 1.2, u) - 0.9; return [sin(a) * (11.4 + v * 0.8), mezcla(1, -6.4 + 2.4 * cos((a + 0.9) * 2.4), v), cos(a) * (13 + v * 0.8)]; }), '#fffaf0'));
     });
   }
   /** El vestido: campana de crema bordada, y encima la bata de vino, abierta al frente. */
@@ -98,8 +100,8 @@ export function visten(c) {
       }
       m.tubo([[0, 1.4, -24.4], [0, 1.6, 0], [0, 1.4, 24.4]], 2.1, tapa, { n: 8, tramos: 8 });
       for (const z of [-16, -5.4, 5.4, 16]) m.torno([[2.2, -0.8], [2.9, 0], [2.2, 0.8]], filo, { y: 1.5, z, rx: PI / 2, n: 10 });
-      // La cinta que marca la página, por delante.
-      m.tubo([[0, 0.4, 23], [0.6, -1.4, 26], [2.4, -7, 27.4], [1.2, -11.4, 28]], 0.9, VINO, { n: 5, tramos: 10 });
+      // La cinta que marca la página: sale por el canto, del lado contrario a la red, y cuelga junto a la oreja.
+      m.tubo([[-30, -10.6, 12], [-34.6, -13.4, 12.4], [-36.8, -18, 13], [-36, -23, 13.6], [-37.4, -27, 13.4]], tabla([[0, 0.9], [0.75, 1], [1, 1.5]]), VINO, { n: 6, tramos: 12 });
     });
   }
   /** Un libro que aletea: las dos tapas abiertas y sus hojas en abanico. */
@@ -154,13 +156,13 @@ export function visten(c) {
     reina(m) {
       const B = { manga: VINO, puno: CREMA, largo: 0.9 };
       base(m, { orejas: 'lado', pestanas: true, cejas: '#bdb3c4', cola: false, bota: VINOO, brazos: carga('reina', [
-        { ...B, codo: [-31, 37, 4], agarra: { p: [-41, 34, 17], eje: [1, 0.05, 0] }, dedos: [-0.3, -0.6, 0.6], palma: [0, -0.3, -1] },
+        { ...B, codo: [-31.5, 35.5, 3], agarra: { p: [-39, 34.6, 16], eje: [0, 0, 1] }, dedos: [0.12, -1, 0], palma: [1, 0, 0] },
         { ...B, codo: [29, 33.5, 5], mano: [18.5, 31, 23], dedos: [-0.9, 0.15, 0.45], palma: [-0.2, 0, -1] },
       ]) }, () => {
         campana(m);
         prenda(m, VINO, 26);
         // El peto, en punta hasta la cintura, con sus lazos.
-        pano(m, -0.62, 0.62, () => 46.6, (a) => 28 + 9 * abs(a), 0.7, CREMA, 14, 6);
+        pano(m, -0.6, 0.6, () => 46.6, (a) => 27.6 + 19.4 * max(0, (abs(a) / 0.62 - 0.3) / 0.7), 0.7, CREMA, 18, 6);
         for (const l of [-1, 1]) m.tubo(serie(8, (t) => enRopa(0.62 * l * (0.3 + 0.7 * t), mezcla(27.4, 46.8, t), 0.9)), 0.9, ORO, { n: 5, tramos: 12 });
         m.sin(() => { for (let i = 0; i < 3; i++) { const y = 33 + i * 4.4, p = enRopa(0, y, 1.1); for (const l of [-1, 1]) m.esfera(1, VINO, { x: p[0] + 2.4 * l, y, z: p[2], sx: 2.6, sy: 1.5, sz: 0.7, rz: 0.35 * l, n: 9 }); m.esfera(1.2, ORO, { x: p[0], y, z: p[2] + 0.5, n: 7 }); } });
         // El collar de perlas.
@@ -168,14 +170,14 @@ export function visten(c) {
         abanico(m);
       });
       for (const l of [-1, 1]) bombacho(m, l, VINO, CREMA);
-      corona(m); canasta(m, -41, 18.6, 17);
+      corona(m); canasta(m, -39, 18, 16);
     },
     /** Quien atrapa los libros que se escapan de la torre. */
     pescalibros(m) {
       const VE = '#2f6b57', VEO = '#22503f', B = { manga: VE, puno: '#d7a24a', largo: 0.86 };
       base(m, { orejas: 'no', boca: 'abierta', cola: false, pantalon: '#c79a4c', bota: '#5a3a26', canaMas: 7, brazos: carga('pescalibros', [
         { ...B, codo: [-27.5, 35, 6], mano: [-17, 35.6, 23], dedos: [0.75, 0.3, 0.6], palma: [0.3, 0, -1] },
-        { ...B, codo: [30, 33, 9], agarra: { p: [31, 38, 21], eje: [0.3, 0.84, -0.45] }, dedos: [-1, 0, 0.3], palma: [0, 0, -1] },
+        { ...B, codo: [30.5, 30, 6], agarra: { p: [25.6, 35.4, 15.4], eje: [0.2, 0.7, -0.66] }, dedos: [-1, 0, 0.2], palma: [0, -0.3, -1] },
       ]) }, () => {
         prenda(m, CREMA, 14);
         // El gabán, abierto al frente, con vuelo abajo y su doblez en el pecho.
@@ -195,7 +197,7 @@ export function visten(c) {
       });
       orejas(m, { x: 33.4, y: 78.5, giro: 1.2, cejas: '#8a6a58' });
       libroSombrero(m, AZULO, ORO);
-      const p = red(m, [25, 17, 32.4], [50.5, 93, -9]);
+      const p = red(m, [21.6, 26, 24.2], [41, 93.4, -40]);
       m.hueso = MANO_D; libroVuela(m, { x: p[0], y: p[1], z: p[2], rx: 0.5, rz: -0.25, ry: 0.5 }, VINO, 0.6);
     },
     /** La escudera del caracol: una olla de cobre por casco y, en vez de lanza, el cepillo de tallar la concha. */

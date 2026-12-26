@@ -2,6 +2,7 @@
 //   node …/laminas.mjs seis <hoja.png> quien[:alto[:lejos]]…      seis lados de cada quien, a su talla
 //   node …/laminas.mjs fila <hoja.png> quien[:alto[:giro[:ancho]]]…  todos juntos: a color, en negro y al tamaño del teléfono
 //   node …/laminas.mjs tira <hoja.png> quien[:alto[:giro[:gesto]]]…  ocho cuadros de cada quien: `anda`, `esconde` o `mira` (gira, ladea, ve al cielo, se inclina y saluda)
+//   node …/laminas.mjs cerca <hoja.png> quien:giro:y:lejos[:pose]…  de cerca, cuatro por fila; la pose, en JSON sin dos puntos: {gira=0.4}
 //   node …/laminas.mjs roza -                                      cuánto le falta a la cabeza de la reina para tocar su cuello, al girarla
 //   node …/laminas.mjs pesa - quien…                               cuántos dibujos y triángulos lleva cada quien, con su contorno
 import { writeFile } from 'node:fs/promises';
@@ -26,6 +27,11 @@ try {
       const A = 400, H = 440, LADOS = [0, 0.8, 1.571, 2.5, 3.1416, -1.571];
       c.width = A * 6; c.height = H * l.length; g.fillStyle = '#7fa26a'; g.fillRect(0, 0, c.width, c.height);
       for (const [y, [quien, s = 1, lejos = 1]] of l.entries()) for (const [x, ry] of LADOS.entries()) g.drawImage(await foto([{ quien, t: 1.4, ry, s: +s, fase: 0.0012 }], { an: A, al: H, x: 0, y: 62 * lejos, d: 470 * lejos, sube: 0.12, linea: 0.0017 }), x * A, y * H, A, H);
+    } else if (que === 'cerca') {
+      for (const [quien] of l) await foto([{ quien, fase: 0.0012 }], { an: 9, al: 9 });
+      const A = 600, H = 600, F = Math.ceil(l.length / 4);
+      c.width = A * Math.min(4, l.length); c.height = H * F; g.fillStyle = '#7fa26a'; g.fillRect(0, 0, c.width, c.height);
+      for (const [i, [quien, giro = 0, y = 60, d = 300, pose]] of l.entries()) g.drawImage(await foto([{ quien, t: 1.4, ry: +giro, s: 1, fase: 0.0012, pose: pose ? { manos: window.LLEVA[quien], ...Object.fromEntries(pose.split(';').map((q) => { const [k, v] = q.split('='); return [k, +v]; })) } : undefined }], { an: A, al: H, x: 0, y: +y, d: +d, sube: 0.1, linea: 0.0012 }), (i % 4) * A, Math.floor(i / 4) * H, A, H);
     } else if (que === 'tira') {
       const POSES = [{ gira: 0.7 }, { gira: -0.7 }, { ladea: 0.2, gira: 0.4 }, { ladea: -0.2, gira: -0.4 }, { cielo: 1 }, { baja: 2 }, { saluda: 1, brazo: 1 }, { saluda: 1, brazo: -1 }];
       for (const [quien] of l) await foto([{ quien, fase: 0.0012 }], { an: 9, al: 9 }); // así ya está cosido, con lo que lleva

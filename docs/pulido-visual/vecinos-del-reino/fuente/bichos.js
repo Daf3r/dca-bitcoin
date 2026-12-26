@@ -51,14 +51,14 @@ function armado(clave, haz, huesos, alto) {
 // ── El caracol de la muralla ──
 const CARA = '#d9cdf0', CARAO = '#b7a5dd', LOMO = '#c6b6e6', SILLAR = '#ecdfc4', SILLARO = '#cdbb98';
 /** El lomo, de la cola a la cara: [z, y del eje, medio ancho, medio alto]. */
-const EJE = [[-74, 1.4, 1.2, 1.2], [-62, 4.4, 7.6, 4.2], [-42, 8, 15, 8], [-16, 10.4, 19.4, 10.6], [10, 11.4, 19.6, 11.4], [30, 13, 17.4, 12.4], [44, 17.4, 14.6, 12.6], [54, 25, 13, 12.2], [62, 33.6, 12.6, 11.4]];
+const EJE = [[-86, 1.5, 1.3, 1.3], [-76, 2.6, 3.8, 2.6], [-62, 5, 8, 5], [-42, 8.4, 14, 8.4], [-16, 10.4, 19.4, 10.6], [10, 11.4, 19.6, 11.4], [30, 13, 17.4, 12.4], [44, 17.4, 14.6, 12.6], [54, 25, 13, 12.2], [62, 33.6, 12.6, 11.4]];
 /** La espiral: dónde va el centro del tubo y cuánto mide, según lo que lleva girado. */
 const CONCHA = [0, 42.4, -15], VUELTAS = 2.35, espiral = (t) => { const a = t * VUELTAS * V, k = Math.exp(-0.118 * a), R = 23.5 * k; return { a: -0.62 + a, R, r: 16.4 * k, w: 17.6 * k ** 0.62 }; };
 const enConcha = (t, q, mas = 0) => { const { a, R, r, w } = espiral(t), d = R + (r + mas) * cos(q); return [CONCHA[0] + (w + mas) * sin(q), CONCHA[1] + sin(a) * d, CONCHA[2] + cos(a) * d]; };
 const caracol = (riendas) => (m) => {
   // El cuerpo: anillos perpendiculares al eje, planos por debajo. La orilla del pie, con su olita.
   const P = EJE.length - 1, eje = new T.CatmullRomCurve3(EJE.map(([z, y]) => new T.Vector3(0, y, z)), false, 'centripetal'), wa = tabla(EJE.map((e, i) => [i / P, e[2]])), ha = tabla(EJE.map((e, i) => [i / P, e[3]]));
-  const en = (u, v) => { const c = eje.getPoint(u), tg = eje.getTangent(u), q = v * V, s = sin(q), co = cos(q), y = co * ha(u); const pie = 1 - paso(0.6, 0.8, u), x = co < 0 ? Math.sign(s) * abs(s) ** mezcla(1, 0.42, pie) : s; return [x * wa(u) * (1 + 0.07 * pie * paso(0.3, -0.5, co)), max(0.5, c.y + tg.z * y), c.z - tg.y * y]; };
+  const en = (u, v) => { const c = eje.getPoint(u), tg = eje.getTangent(u), q = v * V, s = sin(q), co = cos(q), y = co * ha(u); const pie = 1 - paso(0.6, 0.8, u), x = co < 0 ? Math.sign(s) * abs(s) ** mezcla(1, 0.7, pie) : s; return [x * wa(u) * (1 + 0.07 * pie * paso(0.3, -0.5, co)), max(0.5, c.y + tg.z * y), c.z - tg.y * y]; };
   m.pon(sabana(44, 26, (u, v) => en(u, 1 - v)), (x, y, z) => (z > 34 || y > 8 ? CARA : LOMO));
   const g = m.partes.at(-1), h = g.attributes.hueso, p = g.attributes.position;
   /** Quién manda en cada tramo: la cola, el medio, el frente, el cuello y la cabeza. */
@@ -66,9 +66,12 @@ const caracol = (riendas) => (m) => {
   for (let i = 0; i < p.count; i++) h.setX(i, manda(p.getZ(i), p.getY(i)));
   // La orilla del pie, más oscura y con su olita: da la vuelta entera, también por debajo del pecho.
   const anchoZ = (z) => { let a = 0, b = 0.8; for (let i = 0; i < 18; i++) { const c = (a + b) / 2; if (eje.getPoint(c).z < z) a = c; else b = c; } return wa(a) * 1.05; };
-  const vuelta = (t) => { const q = t * V, z = mezcla(-73, 43, 0.5 + 0.5 * cos(q)), l = Math.sign(sin(q)) || 1, w = z > 24 ? anchoZ(24) * Math.sqrt(max(0, 1 - ((z - 24) / 19.4) ** 2)) : anchoZ(z); return [l * (w + 0.5 * sin(q * 17) * tope(w / 8)), 3.1, z]; };
-  m.tubo(serie(80, vuelta).slice(0, -1), (t) => 2.3 - 1.1 * paso(0.42, 0.5, t) * (1 - paso(0.5, 0.58, t)), CARAO, { n: 7, tramos: 150, cerrado: true });
-  { const q = m.partes.at(-1), a = q.attributes; for (let i = 0; i < a.position.count; i++) a.hueso.setX(i, manda(a.position.getZ(i), 2)); }
+  const vuelta = (t) => { const q = t * V, z = mezcla(-86, 43, 0.5 + 0.5 * cos(q)), l = Math.sign(sin(q)) || 1, w = z > 24 ? anchoZ(24) * Math.sqrt(max(0, 1 - ((z - 24) / 19.4) ** 2)) : anchoZ(z); const o = tope(w / 11) * (1 - 0.45 * paso(20, 36, z)); return [l * (w + 1.5 * o + 1.7 * o * sin(q * 19)), 2.5 + 0.9 * o * sin(q * 19 + 1.2) + 0.5 * (1 - o), z]; };
+  m.tubo(serie(152, vuelta).slice(0, -1), (t) => 2.5 - 1.3 * paso(0.36, 0.5, t) * (1 - paso(0.5, 0.64, t)), CARAO, { n: 7, tramos: 190, cerrado: true });
+  const pisa = () => { const a = m.partes.at(-1).attributes; for (let i = 0; i < a.position.count; i++) a.hueso.setX(i, manda(a.position.getZ(i), 2)); };
+  pisa();
+  m.sin(() => m.pon(sabana(96, 2, (u, v) => { const [x, y, z] = vuelta(1 - u), k = mezcla(0.5, 1, v); return [x * k, mezcla(6.4, y + 1.2, v), (z + 21) * mezcla(0.86, 1, v) - 21]; }), CARAO)); pisa();
+  m.esfera(3.5, CARA, { y: 2.6, z: -80, sz: 2.5, n: 12 }); pisa();
   // La cabeza: redonda, con su hociquito, la sonrisa y los rubores.
   const todo = m.m; m.m = todo.clone().multiply(new T.Matrix4().makeTranslation(0, -10, 6.4));
   m.hueso = 5;
