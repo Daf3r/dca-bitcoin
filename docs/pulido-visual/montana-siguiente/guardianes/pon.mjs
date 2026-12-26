@@ -68,7 +68,7 @@ const CAMBIOS = {
             cede += .042*F*ab*smoothstep(.55, 1., r); toca += K*F*(exp(-pow((r - .985)*42., 2.))*ab*(i == 2 ? .95 : .70) + smoothstep(.45, 1., sin(D*(i == 0 ? 40. : 30.) - t*2.2))*exp(-D*(i == 2 ? 5. : 5.2))*.32*viva*step(r, 1.) + exp(-D*D*(i == 2 ? 9. : 13.))*(i == 2 ? .24 : .10));
             toca += K*min(F, 1.3)*exp(-pow((D - uGesto.x*1.7)*8., 2.))*.55*uGesto.x*(1. - uGesto.x)*4.*step(r, 1.);
           }
-          float vu = fract(.25 - atan(l.y, l.x)/6.28318 - uGesto.y*1.6 + 1.6), cola = pow(1. - vu, 5.)*smoothstep(0., .08, uGesto.y)*smoothstep(1., .8, uGesto.y); toca += vec3(1., .78, .32)*cola*(exp(-pow((r - .985)*30., 2.))*1.5 + exp(-max(1. - r, 0.)*9.)*.35*step(r, 1.));
+          float vu = fract(.25 - atan(l.y, l.x)/6.28318 - uGesto.y*1.6 + 1.6), cola = pow(1. - vu, 5.)*smoothstep(0., .07, vu)*1.25*smoothstep(0., .08, uGesto.y)*smoothstep(1., .8, uGesto.y); toca += vec3(1., .78, .32)*cola*(exp(-pow((r - .985)*30., 2.))*1.5 + exp(-max(1. - r, 0.)*9.)*.35*step(r, 1.));
           l *= 1. + cede; r *= 1. + cede;
 `],
     ['c *= 1. - .62*smoothstep(-.17, .0, e);\n', 'l = l0; r = r0; c += toca*smoothstep(.0, -.08, e);\n          c *= 1. - .62*smoothstep(-.17, .0, e);\n'],

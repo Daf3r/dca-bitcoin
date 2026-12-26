@@ -19,8 +19,8 @@ const ALTO = 8;
  */
 export const PUESTOS = [
   { quien: 'aros', p: [61.8, 29.4, 8.4], tel: [62.2, 31.7, 8.4], ry: [0.68, 0.68], fase: 0.4, llega: [[40, 24, -26], [58, 30, -34], [80, 42, -6]], tarda: 1.6 },
-  { quien: 'metal', p: [75.8, 25.6, 2], tel: [77, 23, 2], ry: [-0.42, -0.86], fase: 1.7, llega: [[40, 22, -26], [60, 22, -36], [84, 34, -16]], tarda: 0.8 },
-  { quien: 'sol', p: [43.6, 59.6, -8], tel: [43.6, 65.6, -8], ry: [1.12, 0.62], fase: 2.9, llega: [[40, 26, -26], [40, 48, -34], [38, 66, -24]], tarda: 0 },
+  { quien: 'metal', p: [75.8, 25.6, 2], tel: [77, 23, 2], ry: [-0.42, -0.86], fase: 1.7, llega: [[40, 10, -22], [64, 11, -26], [82, 17, -8]], tarda: 0.8 },
+  { quien: 'sol', p: [43.6, 59.6, -8], tel: [43.6, 65.6, -8], ry: [1.12, 0.62], fase: 2.9, llega: [[44, 26, -26], [48, 48, -34], [46, 64, -22]], tarda: 0 },
 ];
 /** Lo que tardan en llegar o en irse, en segundos. */
 const DURA = 5.4;
@@ -43,7 +43,7 @@ const P = {
     empuja: [mano([33, 34, -8], [0.35, 0.35, 0.85], [-0.2, -0.95, 0.25], [46, 26, -26]), mano([33, 66, 32], [0.2, 0.86, -0.3], [0.1, 0.3, 0.95], [52, 40, 2])],
     carga: [mano([34, 38, -2], [0.45, 0.3, 0.8], [-0.2, -0.95, 0.2], [48, 28, -24]), mano([29, 44, 25], [0.1, 0.92, 0.36], [-0.1, -0.35, 0.95], [48, 24, -4])],
     guardia: [mano([31, 32, 6], [0.3, 0.3, 0.9], [-0.35, -0.9, 0.2], [46, 22, -18]), mano([26, 48, 34], [0.05, 0.85, 0.5], [-0.35, -0.35, 0.9], [48, 28, 6])],
-    alza: par([37, 72, 14], [0.4, 0.88, 0.2], [-0.45, -0.1, 0.9], [50, 48, 0]),
+    alza: par([39, 78, 3], [0.4, 0.88, 0.2], [-0.45, -0.1, 0.9], [52, 50, -6]),
     vuela: par([43, 42, 6], [0.9, 0.1, 0.4], [0, -1, 0.1], [44, 30, -10]),
   },
   metal: {
@@ -52,8 +52,8 @@ const P = {
     vuela: par([39, 28, -2], [0.6, -0.72, 0.2], [-0.2, -0.5, -0.8], [48, 30, -14]),
   },
   sol: {
-    empuja: [mano([31, 47, 44], [0.16, 0.86, 0.42], [-0.08, -0.4, 1], [50, 36, 16]), mano([33, 43, 44], [0.16, 0.86, 0.42], [-0.08, -0.4, 1], [50, 26, 16])],
-    alza: par([30, 82, 24], [0.14, 0.94, 0.28], [-0.3, -0.05, 0.95], [50, 56, 6]),
+    empuja: [mano([31, 40, 45], [0.16, 0.86, 0.42], [-0.08, -0.4, 1], [50, 28, 14]), mano([33, 37, 45], [0.16, 0.86, 0.42], [-0.08, -0.4, 1], [50, 22, 14])],
+    alza: par([41, 80, -3], [0.36, 0.9, 0.1], [-0.4, -0.05, 0.92], [54, 52, -10]),
     vuela: par([39, 28, -2], [0.6, -0.72, 0.2], [-0.2, -0.5, -0.8], [48, 30, -14]),
   },
 };
@@ -67,14 +67,14 @@ const corre = (l, k) => { l.forEach((q, i) => { const n = i ? 1 : 0.6; q.en[0] =
 // ── La fuerza ──
 const COLOR = [[1, 0.74, 0.26], [0.72, 0.44, 1], [1, 0.82, 0.42]];
 /**
- * Lo que sale de cada uno hacia el otro mundo, en un solo dibujo. Cada punto dice de quién es (`dato.x`), por dónde va (`dato.y`, de la mano, 0, al borde del otro mundo, 1), de qué lado (`dato.z`) y qué
- * pieza es (`dato.w`): 0, una línea del campo; 1, el velo; 2, la luz; 4, el resplandor de una mano. Va siempre a donde esté el otro mundo, mida lo que mida. Los aros no llevan nada: van ellos.
- */
-/**
  * Dónde toca cada uno, en el monitor y en el teléfono. Los aros van a un punto fijo del otro mundo, contado desde su centro (`en`: a la derecha y arriba, en radios): llegan hasta ahí y lo empujan de frente. Los
  * otros dos lo sostienen por el borde que les queda enfrente, corrido `gira` radianes. Así la fila de los aros sube entre la pasarela y los hilos violetas sin cruzarse con ninguno.
  */
 const TOCA = [{ en: [[0.5, -0.36], [0.77, -0.33]] }, { gira: [0.5, 0.62] }, { gira: [0, 0] }];
+/**
+ * Lo que sale de cada uno hacia el otro mundo, en un solo dibujo. Cada punto dice de quién es (`dato.x`), por dónde va (`dato.y`, de la mano, 0, al borde del otro mundo, 1), de qué lado (`dato.z`) y qué
+ * pieza es (`dato.w`): 0, una línea del campo; 1, el velo; 2, la luz; 4, el resplandor de una mano. Va siempre a donde esté el otro mundo, mida lo que mida. Los aros no llevan nada: van ellos.
+ */
 function fuerza() {
   const V = [], D = [], I = [], punto = (x, y, z, ...d) => { V.push(x, y, z); D.push(...d); return V.length / 3 - 1; };
   const cinta = (de, que, n, lado) => { let a = null; for (let i = 0; i <= n; i++) { const b = [-1, 1].map((k) => punto(lado, k, 0, de, i / n, k, que)); if (a) I.push(a[0], b[0], a[1], a[1], b[0], b[1]); a = b; } };
@@ -170,7 +170,7 @@ export function guardianes() {
       const va = !noche || toca === i;
       o.k = G.esta ?? (deUna ? Number(va) : espera < o.tarda && !o.k ? 0 : tope(o.k + ((va ? 1 : -1) * dt) / DURA));
       o.obj.visible = o.k > 0 && !G.fuera?.includes(o.quien);
-      o.desc = (G.descansa ? Number(G.descansa === o.quien) : noche || meta ? 0 : descansa(i, seg)) * (1 - max(recoge, empuja, alza));
+      o.desc = (G.descansa ? Number(G.descansa === o.quien) : noche || meta ? 0 : descansa(i, seg)) * (1 - max(entre(uc, 0, 1.4, 3.1, COMPRA) * vivo, alza)); // el que descansa también arrima el hombro
       o.puesto = paso(0.84, 1, o.k);
       o.da = o.obj.visible ? o.puesto * (1 - o.desc) * (i ? 1 : mezcla(0.4, 1, max(kAros * (1 - o.desc), alza))) : 0;
       suma += o.da;
@@ -205,7 +205,7 @@ export function guardianes() {
         const listo = max(entre(c, 1.4, 2.6, 2.9, 3.9), 0.7 * entre(c, 16.4, 17.8, 20, 21.4)) * (1 - max(recoge, empuja)), floja = (paso(20.6, 22.2, c) + 1 - paso(1.2, 2.4, c)) * (1 - max(recoge, empuja));
         o.anima(t, { ...comun, manos: capas([firme, pesa], [q.guardia, pesa * floja], [q.carga, pesa * listo], [q.alza, alza], [q.vuela, vuelo], [q.calla, cal * ya]), planta: mezcla(1, 0.55, max(o.desc, cal)), inclina: (0.1 + 0.05 * empuja - 0.05 * recoge) * pesa * vivo * (1 - alza), mira: [0.1 * pesa, 0.5 * pesa * vivo], gira: comun.gira - 0.06 * pesa,
           aros: { k, prende, hacia: H.toArray(), lado: L.toArray(), eje: Z.toArray(), sale: 18, paso: (fin - 18 - 12) / 4, abre: 12, crece: [1.1, 2.4], corona: alza, pies: vuelo, gira: t * 0.35, placa } });
-      } else o.anima(t, { ...comun, manos: capas([firme, pesa], [q.alza, alza], [q.vuela, vuelo], [q.calla, cal * ya]), vuela: 1, viento: mezcla((0.38 + 0.1 * e) * (1 - 0.3 * o.desc), 0.95, vuelo) * mezcla(1, 0.4, cal), inclina: (i === 1 ? -0.05 : 0.12) * pesa * vivo * (1 - alza), mira: i === 1 ? [0, 0.75 * pesa * vivo] : [-0.25 * pesa * vivo, 0.3 * pesa * vivo], metales: { gira: (calla ? 0 : (seg * PI) / 20) + 0.4, halo: alza, calma: cal } });
+      } else o.anima(t, { ...comun, manos: capas([firme, pesa], [q.alza, alza], [q.vuela, vuelo], [q.calla, cal * ya]), vuela: 1, viento: mezcla((0.38 + 0.1 * e) * (1 - 0.3 * o.desc), 0.62, vuelo) * mezcla(1, 0.4, cal), inclina: (i === 1 ? -0.05 : 0.12) * pesa * vivo * (1 - alza), mira: i === 1 ? [0, 0.75 * pesa * vivo] : [-0.25 * pesa * vivo, 0.3 * pesa * vivo], metales: { gira: (calla ? 0 : (seg * PI) / 20) + 0.4, halo: alza, calma: cal } });
       j.updateMatrixWorld(true);
       if (!i) palma(o, 1, PA[2]); else if (i === 1) apunta(1, palma(o, 1, PA[3]), ojo, R, pie, TO[1]); else { palma(o, 0, PA[0]); palma(o, 1, PA[1]); apunta(2, L.addVectors(PA[0], PA[1]).multiplyScalar(0.5), ojo, R, pie, TO[2]); U.uSombra.value = ya; }
       FU.setComponent(i, luces ? mezcla(o.da * carga * (0.93 + 0.07 * e) * (1 + 0.55 * empuja - 0.4 * recoge) * (1 + 0.3 * alza), 0.22, cal) * ya : 0.22 * ya);

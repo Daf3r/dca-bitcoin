@@ -122,7 +122,7 @@ function melenaS(m) {
   const K = careta({ g: 2.4, hocico: null, bulto: (d) => { const e = Math.asin(tope(d.y, -1, 1)), a = Math.atan2(d.x, d.z); return 2.4 * paso(0.4, 1.1, e) + 0.5 * Math.sin(d.x * 21) * paso(0.5, 0.9, e) + 2 * paso(1.3, 2, Math.abs(a)) * (1 - paso(0.6, 1.1, e)); } });
   // La frente, despejada y con entradas; la patilla, corta y recta, en escuadra; detrás, todo pelo.
   const nace = (x, y, z) => { const a = Math.atan2(x, z), b = Math.abs(a), l = b < 0.62 ? 91 - 2.2 * Math.exp(-((a / 0.14) ** 2)) + 1.6 * Math.exp(-(((b - 0.4) / 0.16) ** 2)) : b < 1.16 ? mezcla(92, 65, paso(0.95, 1.16, b)) : b < 1.34 ? 65 + 6 * paso(1.2, 1.34, b) : mezcla(71, 54, paso(1.5, 1.85, b)); return l - y; };
-  K.malla(m, RUB, { az: [-Math.PI, Math.PI], el: [-0.55, 1.5], nu: 62, nv: 20, queda: nace });
+  m.sin(() => K.malla(m, RUB, { az: [-Math.PI, Math.PI], el: [-0.55, 1.5], nu: 62, nv: 20, queda: nace }));
   // Hacia atrás: ondas anchas que se levantan en la frente y bajan por la coronilla. Van sin contorno, para que se lean como una sola melena.
   m.sin(() => {
     for (const [f, t0, t1, alto, g, tu, c] of [[-0.64, 0.98, 2.6, 2, 5.4, 0.1, RUB], [-0.36, 0.88, 2.8, 4.2, 7, 0.05, RUB_M], [-0.03, 0.84, 2.9, 5.6, 7.6, 0, RUB], [0.31, 0.88, 2.8, 4.4, 7, -0.04, RUB_M], [0.61, 0.98, 2.6, 2.2, 5.4, -0.1, RUB]]) m.tubo(hebra(K, f, t0, t1, alto, tu), tabla([[0, 1.4], [0.14, g * 0.8], [0.42, g], [0.8, g * 0.8], [1, 0.6]]), c, { n: 9, tramos: 13 });
@@ -209,12 +209,13 @@ Object.assign(VESTIR, {
       p(0.16, [[7, 4.6], [8.6, 4], [9.2, 2], [8.9, -1.4], [7.2, -4.6], [4, -6.4], [0, -7]].reverse(), ORO_S);
       p(0.92, [[6.2, 4.4], [7.3, 3.8], [7.4, 0], [8.2, -3.6], [9.6, -7.4], [8.4, -7.6], [6.6, -2]].reverse(), AZ_SC, 'mano', (q, r) => q.torno([[8.8, -0.7], [10, 0], [8.8, 0.7]].map(([a, b]) => [r + a - 6, b]), ORO_S, { y: -7, n: 13 }));
     } };
-    base(m, { traje: true, orejas: 'melena', cejas: false, cola: false, sinMechones: true, tapada: true, bigote: true, pantalon: '#eaa722', bota: '#e0981c', suela: '#8d560d', canaMas: 8, calcetin: '#1f4fae', brazos: [B, { ...B }] }, () => {
+    base(m, { traje: true, orejas: 'melena', cejas: false, cola: false, sinMechones: true, tapada: true, bigote: true, pantalon: '#eaa722', bota: '#e0981c', suela: '#8d560d', canaMas: 8, calcetin: '#eaa722', brazos: [B, { ...B }] }, () => {
       prenda(m, ORO_SB, 10.6);
       // El peto: dos láminas que se abren al cuello, con su costura.
       for (const l of [-1, 1]) m.pon(sabana(10, 5, (u, v) => { const a = l * mezcla(0.05, 1.12, l > 0 ? u : 1 - u), q = Math.abs(a) / 1.12; return enRopa(a, mezcla(46.8 - 2 * q, 30.6 + 6 * q, v), 0.95); }), ORO_S);
       m.sin(() => { for (const l of [-1, 1]) rayaR(m, [[0.05 * l, 30.6], [0.5 * l, 33.4], [0.92 * l, 35.6], [1.12 * l, 37]], 0.5, ORO_SO, 1); });
-      m.torno([10.6, 12.6, 15, 17.4].map((y) => [anchoTorso(y) + (y < 12 ? 2.6 : 3.5), y]), AZ_S, { sz: FONDO + 0.02, n: 30 });
+      m.torno([10.6, 12.6, 15, 17.4].map((y) => [anchoTorso(y) + (y < 12 ? 2.6 : 3.5), y]), '#eaa722', { sz: FONDO + 0.02, n: 30 });
+
       // El cinto ancho, azul, con vivos de oro y la hebilla lisa.
       faja(m, 16.6, 25.4, 2.3, AZ_SC, 1.4); for (const y of [16.2, 24.4]) faja(m, y, y + 1.6, 3, ORO_S, 2);
       enPecho(m, 0, 21, 3.2, () => { redondel(m, 6.4, ORO_S, 1.9, 20); m.sin(() => redondel(m, 4, AZ_SC, 2.3, 16)); });

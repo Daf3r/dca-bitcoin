@@ -9,13 +9,13 @@ const turnoDeAro = (k, i) => tope(k * 1.56 - (4 - i) * 0.14);
 /** Dónde pisa cada tobillo, en medidas de oso. */
 const HUELLAS = [[-20.5, 3.5], [18.5, -5]];
 export function conPiezas(anima, quien, b, art) {
-  const suyas = b.slice(NACEN), base = b.map((h) => h.position.clone()), M = new T.Matrix4(), N = new T.Matrix4(), P1 = new T.Vector3(), P2 = new T.Vector3(), P3 = new T.Vector3(), S1 = new T.Vector3(), Q1 = new T.Quaternion(), Q3 = new T.Quaternion(), H = new T.Vector3(), L = new T.Vector3(), Y = new T.Vector3(0, 1, 0), D = new T.Vector3(), A = new T.Vector3(), PALMA = new T.Vector3(), E = new T.Euler();
+  const suyas = b.slice(NACEN), base = b.map((h) => h.position.clone()), M = new T.Matrix4(), N = new T.Matrix4(), P1 = new T.Vector3(), P2 = new T.Vector3(), P3 = new T.Vector3(), S1 = new T.Vector3(), Q1 = new T.Quaternion(), Q3 = new T.Quaternion(), H = new T.Vector3(), L = new T.Vector3(), Y = new T.Vector3(0, 1, 0), D = new T.Vector3(), A = new T.Vector3(), PALMA = new T.Vector3(), EJE = new T.Vector3(), E = new T.Euler();
   suyas.forEach((h) => { h.matrixAutoUpdate = false; });
   const casa = (art.piezas ?? []).map((m) => ({ m, inv: m.clone().invert() }));
   const pon = (n, m) => { suyas[n].matrix.copy(m).multiply(casa[n].inv); suyas[n].matrixWorldNeedsUpdate = true; };
   /**
    * `k`, cuántos han salido (0 a 1); `prende`, cuántos alumbran, del codo a la muñeca; `hacia` y `lado`, a dónde apuntan las dos filas, y `eje`, hacia dónde mira cada aro; `sale`, `paso` y `abre`, sus distancias; `crece`: [el primero, el
-   * último]; `corona`, cuánto forman el círculo que lleva detrás; `pies`, cuánto se le ponen debajo para llevarlo; `placa`, dónde está la plancha que pisa, vista desde él.
+   * último]; `corona`, cuánto se cierran las dos filas en un solo círculo; `pies`, cuánto se le ponen debajo para llevarlo; `placa`, dónde está la plancha que pisa, vista desde él.
    */
   const aros = (t, { k = 0, prende = 0, hacia = [0, 0.6, 0.8], lado: L0 = [1, 0, 0], eje: E0 = hacia, sale = 20, paso: cada1 = 17, abre = 9, crece = [1.35, 2.6], corona = 0, pies = 0, gira = t * 0.35, placa = null } = {}) => {
     H.set(...hacia).normalize(); L.set(...L0).normalize();
@@ -28,15 +28,17 @@ export function conPiezas(anima, quien, b, art) {
         const u = turnoDeAro(k, i), v = u * u * (3 - 2 * u), n = lado * 10 + i;
         M.multiplyMatrices(codo, casa[n].m).decompose(P1, Q1, S1);
         if (v > 0) {
-          const eje = P2.set(0, 1, 0).applyQuaternion(Q1), l = lado ? -1 : 1, enFila = (1 - corona) * (1 - pies), enCorona = corona * (1 - pies), g = ((lado * 5 + i) / 10 + gira * 0.12) * 2 * PI;
+          const eje = EJE.set(0, 1, 0).applyQuaternion(Q1), l = lado ? -1 : 1, enFila = (1 - corona) * (1 - pies), enCorona = corona * (1 - pies), g = ((lado * 5 + i) / 10 + gira * 0.12) * 2 * PI;
           // Su lugar afuera: en su fila, en la corona o bajo los pies.
           D.copy(PALMA).addScaledVector(H, sale + cada1 * i).addScaledVector(L, l * abre * (1 + 0.12 * i)).multiplyScalar(enFila);
-          D.x += enCorona * 60 * cos(g) - pies * -HUELLAS[lado][0]; D.y += enCorona * (66 + 60 * sin(g)) - pies * (8.6 + 5.4 * i); D.z += -20 * enCorona + pies * (HUELLAS[lado][1] + 2);
-          A.set(...E0).multiplyScalar(enFila); A.z += enCorona; A.y += pies; A.normalize();
-          const s = mezcla(crece[0], crece[1], i / 4) * enFila + 1.75 * enCorona + (1.35 - 0.1 * i) * pies;
+          if (enCorona) D.addScaledVector(PALMA, enCorona).addScaledVector(H, enCorona * (72 + 50 * cos(g))).addScaledVector(L, enCorona * 50 * sin(g));
+          D.x += pies * HUELLAS[lado][0]; D.y -= pies * (8.6 + 5.4 * i); D.z += pies * (HUELLAS[lado][1] + 2);
+          A.set(...E0).multiplyScalar(1 - pies); A.y += pies; A.normalize();
+          const s = mezcla(crece[0], crece[1], i / 4) * enFila + 1.4 * enCorona + (1.35 - 0.1 * i) * pies;
           // Primero corre por el antebrazo y pasa por encima de la patita; ya afuera, toma su lugar.
           P3.copy(P1).addScaledVector(eje, 26 + 8 * (4 - i));
-          P1.multiplyScalar((1 - v) ** 2).addScaledVector(P3, 2 * v * (1 - v)).addScaledVector(D, v * v);
+          if (lado || enFila < 0.5) P1.multiplyScalar((1 - v) ** 2).addScaledVector(P3, 2 * v * (1 - v)).addScaledVector(D, v * v);
+          else { P2.set(PALMA.x, 22, PALMA.z + 74); P1.multiplyScalar((1 - v) ** 3).addScaledVector(P3, 3 * v * (1 - v) ** 2).addScaledVector(P2, 3 * v * v * (1 - v)).addScaledVector(D, v ** 3); } // los de la mano de la cintura van primero adelante y luego suben: no le pasan por la cara
           Q3.setFromUnitVectors(eje, P3.copy(eje).lerp(A, paso(0.25, 0.9, v)).normalize()); Q1.premultiply(Q3);
           // Se ladean un poco, cada uno a su tiempo, como lo que da vueltas en el aire.
           Q3.setFromAxisAngle(P3.set(cos(gira * 6.2832 + i * 1.3 + lado), 0, sin(gira * 6.2832 + i * 1.3 + lado)), 0.12 * v * (1 - 0.6 * pies)); Q1.multiply(Q3);
@@ -58,7 +60,7 @@ export function conPiezas(anima, quien, b, art) {
     if (i === 1) { pon(i, M.compose(P1.set(0, -13.5 + 0.8 * m * sin(t * 0.7), -3), Q1.setFromEuler(E.set(0.05 * m * sin(t * 0.5), -gira, 0.05 * m * sin(t * 0.41 + 1), 'ZXY')), S1.set(2.7, 2.5, 2.7))); return; }
     const a = a0 + gira, c = ((i > 1 ? i - 1 : i) / 6) * 2 * PI + gira;
     P1.set(sin(a) * r, 22 - 44 * cos(a - 0.35) + y + 2.4 * m * sin(t * 0.7 + i * 1.9), cos(a) * r * 0.9 - 3);
-    if (halo) P1.multiplyScalar(1 - halo).addScaledVector(P2.set(50 * cos(c), 84 + 50 * sin(c), -26), halo); // detrás de la cabeza, de pie
+    if (halo) P1.multiplyScalar(1 - halo).addScaledVector(P2.set(60 * cos(c), 88 + 56 * sin(c), -24), halo); // detrás de la cabeza, de pie
     pon(i, M.compose(P1, Q1.setFromEuler(E.set(0.5 + 0.35 * sin(gira * 2 + i * 1.5), a + 0.5 + 0.3 * i, 0.5 * sin(gira * 3 + i * 2.3), 'YXZ')), S1.setScalar(s)));
   });
   /** Los pies plantados y abiertos: baja la cadera y cada pata va del costado a su huella. `k`, cuánto. */
