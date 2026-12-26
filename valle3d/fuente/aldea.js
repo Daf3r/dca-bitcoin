@@ -38,7 +38,7 @@ export function tejado(m, w, d, alto, { a = 0.42, tonos = TEJA, orilla = '#a83c2
   const az = semilla(semi * 97 + 5), largo = d / 2 + a, H = alto * (largo / (d / 2)), baja = -(H - alto), W = w + a * 1.5;
   for (const s of [1, -1]) {
     const { g, col } = faldon(W, largo, H, tonos, az);
-    m.en({ y: baja + 0.06, ry: s > 0 ? 0 : Math.PI }, () => m.pon(g, new Float32Array(col)));
+    m.en({ y: baja + 0.06, ry: s > 0 ? 0 : Math.PI }, () => { m.pon(g, new Float32Array(col)).partes.at(-1).sinSombra = true; }); // la hace la losa de debajo
     // La losa de debajo cierra el tejado y le da canto.
     const an = Math.atan2(H, largo), L = Math.hypot(largo, H);
     m.en({ y: baja, ry: s > 0 ? 0 : Math.PI }, () => {

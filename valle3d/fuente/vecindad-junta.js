@@ -3,6 +3,7 @@
 // en total, y cada quien se sigue moviendo por su cuenta con sus propios huesos (gestos.js no se entera).
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { sombraLigera } from './util.js';
 
 /** Quien no está se encoge hasta no verse. No a cero: el contorno necesita saber hacia dónde mira cada cara. */
 const NADA = 1e-4;
@@ -36,7 +37,7 @@ export function juntos(G, K) {
         huesos.push(...s.partes[0].skeleton.bones);
         dan.push(...s.partes[0].skeleton.boneInverses);
       }
-      const esq = new T.Skeleton(huesos, dan), piel = mergeGeometries(van), borde = new T.BufferGeometry();
+      const esq = new T.Skeleton(huesos, dan), piel = sombraLigera(mergeGeometries(van), van), borde = new T.BufferGeometry();
       for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) borde.setAttribute(k, piel.attributes[k]); // los mismos puntos: en la gráfica no ocupan dos veces
       borde.setIndex(linea);
       piezas = [piel, borde].map((g, i) => {
