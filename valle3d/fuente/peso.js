@@ -1,6 +1,7 @@
 // El peso de los ositos (641): el pie que apoya se queda donde pisó, la cabeza voltea antes que el cuerpo, el cuerpo carga al arrancar y se
 // asienta al parar, y las orejas, la falda y lo que cuelga llegan un instante después. Todo va encima de lo que pide cada guion (gestos.js) y se mide de
 // lo que el oso de verdad avanza, así que sirve igual andando, bailando o de lado. En una foto, con el reloj parado, queda el paso de siempre.
+import { sientaFalda } from './huesos-de-mas.js';
 import { paso, tope } from './util.js';
 
 const { PI, abs, atan2, ceil, cos, hypot, max, min, round, sin } = Math;
@@ -110,6 +111,7 @@ export function peso(b, base) {
     k = min(k, 1.3);
     fa.scale.set(k, 1, k);
     fa.rotation.set(cae, tope(M.faldaG.x, -0.3, 0.3), tope(M.faldaL.x, -0.14, 0.14) - 0.5 * cuerpo.z);
+    if (fa.userData.sienta !== undefined) sientaFalda(fa, b[18], fa.userData.sienta);
   }
   function despues(dt, cabeza, cuerpo, alto) {
     if (dt === 0 && vivo) return;

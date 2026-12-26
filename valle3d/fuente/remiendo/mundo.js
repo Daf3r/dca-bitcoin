@@ -81,3 +81,5 @@ export const SUELO = {
 /** El huerto de la abuela, en el prado de este lado del camino: en el sitio de siempre pasa la calle. Y por dónde se llega a él desde la plaza (camina.js). */
 export const HUERTO = { x: -2.2, z: 97.2, ry: 0.04, an: 6, al: 4.8, claro: 4 }, MIRADOR_HUERTO = { p: [3, 9, 120], o: [-2.4, 2, 98], fov: 27 };
 export const A_HUERTO = { es: (x, z) => x > -6.6 && x < 3 && z > 93 && z < 102, x: -16, z: 105.9, sigue: [[-10, 106], [-4.4, 104.8], [-0.1, 103.2]] };
+/** Quién de los de falda se sienta en el suelo en este mundo: lleva un hueso más, el del regazo (huesos-de-mas.js). */
+export const SE_SIENTAN = ['osezna'];

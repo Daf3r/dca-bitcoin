@@ -64,14 +64,16 @@ import { playa } from './playa.js';
 import { gentePlaya } from './playa-gente.js';
 import { tren, viaducto } from './tren.js';
 import { papelillos } from './enseres-ano.js';
+import { hay, trae } from './aparte.js';
 import { cabeAnimal, DIARIO } from './guiones.js';
+import { losEspera, MOMENTO_MUNDO, ratoMundo } from './guiones-mundo.js';
 import { MOMENTO, momentos } from './momentos.js';
 import { hayCirco } from './camina.js';
 import { circo, MIRADOR_CIRCO } from './circo.js';
 import { huerto, MIRADOR_HUERTO } from './huerto.js';
 import { solar } from './obra.js';
 import { ARBOL, cohetes, NACE, navidad } from './navidad.js';
-import { calidad, pielYLinea } from './osos.js';
+import { calidad, llegan, pielYLinea } from './osos.js';
 import { acompana, chispas, PIE, salida } from './pelicula.js';
 import { arranca, mezcla, Modelo, obra, olvida, paso, tope } from './util.js';
 import { enUna } from './una-pieza.js';
@@ -87,7 +89,7 @@ import { orilla, X0, Z0 } from './orilla.js';
 const reposo = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Los momentos que sabe contar la plaza, por turno de la app: los del calendario y los de un día corriente. */
-export const TURNOS = { ...MOMENTO, ...DIARIO };
+export const TURNOS = { ...MOMENTO, ...DIARIO, ...MOMENTO_MUNDO };
 
 /**
  * Monta el valle en un lienzo. Quien lo llama pone la página: el tamaño (`caja`), los rótulos y los controles.
@@ -377,11 +379,26 @@ export async function montar(lienzo, op) {
   const AFUERA = { fogata: MIRADOR, obra: MIRADOR_OBRA, inaugura: MIRADOR_OBRA, cosecha: MIRADOR_HUERTO, siembra: MIRADOR_HUERTO, carpa: MIRADOR_CIRCO, ensayo: MIRADOR_CIRCO, funcion: MIRADOR_CIRCO, anden: MIRADOR_ANDEN, barquitos: MIRADOR_BARQUITOS, concurso: MIRADOR_CONCURSO, palmas: MIRADOR_PALMAS, cuentos: MIRADOR_CUENTOS, cine: MIRADOR_CINE,
     mide: () => ({ p: [14.7, 12.1, 100], o: [14.3, 8.6, 77], fov: 24, alto: 10.6 }), pinta: () => ({ p: [22.6, 11.8, 93.5], o: [23.1, 8.4, 71], fov: 23 }),
     pizarra: () => (as < 1 ? { p: [-35.8, 6.4, 120], o: [-35.8, 2.7, 101], fov: 18 } : { p: [-36.1, 6.4, 122], o: [-36.3, 2.7, 101], fov: 28 }), capsula: () => (as < 1 ? { p: [-37.2, 9.4, 134], o: [-37, 2.3, 99.5], fov: 16.4 } : { p: [-37.4, 6, 117.5], o: [-37.2, 2.5, 99], fov: 33 }) };
-  const loSuyo = (d) => (d.meta ? 'meta' : MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || '');
+  const loSuyo = (d) => (d.meta ? 'meta' : (diez && ratoMundo(d)) || (MOMENTO[d.turno] && (d.navidad || !['posada'].includes(MOMENTO[d.turno])) ? MOMENTO[d.turno] : d.animo || DIARIO[d.turno] || ''));
   /** Mientras suena la rockola se baila, si lo que toca cede el paso. */
   const momentoDe = (d) => { const m = loSuyo(d); return roc.id && d === dia && !rockolaCalla({ momento: m, h: 12, lluvia: d.tiempo?.lluvia }) ? 'rockola' : m; };
   /** De qué sitio se va y a cuál: la canción de la rockola también cuenta. */
   const mirador1 = (m) => (m === 'rockola' ? miraRockola(roc.id, as < 1) : AFUERA[m]), afuera = (m) => { const v = mirador1(m); return typeof v === 'function' ? v() : v; };
+  // (665) Quienes solo viven en un mundo se bajan con el valle ya pintado y asentado (aparte.js): mientras llegan manda lo de siempre, y entran caminando, como en cualquier cambio de turno.
+  let diez = hay('los-diez'), vienen = false;
+  if (diez) llegan(diez.visten);
+  const losTrae = () => {
+    if (diez || vienen || destruido || !losEspera(dia)) return;
+    vienen = true;
+    trae('los-diez').then((m) => {
+      if (destruido) return;
+      const antes = momentoDe(dia);
+      llegan(m.visten);
+      diez = m;
+      mom?.suma(m);
+      ponDia({}, antes);
+    }).catch(() => { vienen = false; }); // no llegó: se intenta otra vez cuando cambie la hora
+  };
   let miraba; // desde dónde se mira la plaza ahora: entre dos canciones también puede cambiar
   function ponDia(d, antes = momentoDe(dia)) {
     const antesPlata = dia.plata;
@@ -404,6 +421,7 @@ export async function montar(lienzo, op) {
     cofre.pon(dia.capsula, momento === 'capsula');
     if ((momento || dia.navidad) && !mom) {
       mom = momentos(osos, FOTO, op.doce ?? ((t) => (dia.doce ?? (dia.turno === 'f31-doce' ? 45 : -600)) + t), () => ({ hoy: dia.hoy ?? '2026-12-24', hora: dia.hora ?? 12, pizarra: dia.pizarra, capsula: dia.capsula }));
+      if (diez) mom.suma(diez);
       sinEspejo(mom.grupo);
       e.add(mom.grupo);
       mom.mueve(reloj); // (601) que sepa la hora: si no, al primer momento llegaban todos de golpe
@@ -458,6 +476,7 @@ export async function montar(lienzo, op) {
     alla.abriga(dia.navidad);
     if (paseo.d && paseo.nav !== Boolean(dia.navidad)) ponOrilla(paseo.d);
     vis.ponLugar(undefined, Boolean(dia.circense));
+    if (sirve) losTrae();
     vis.pon({ fauna: dia.fauna, animal: cabeAnimal(momento, dia.animal) ? dia.animal : '', solos: !momento || momento === 'sombra', venada: dia.venada, gato: dia.gato, andan: dia.andan }, FOTO || !cuadro, FOTO || reposo.matches);
     pide();
   }
@@ -1540,7 +1559,7 @@ export async function montar(lienzo, op) {
     pinta(performance.now());
     const sigue = () => {
       if (destruido) return;
-      if (!luego.length) { sirve = true; adelanta(); return; }
+      if (!luego.length) { sirve = true; losTrae(); adelanta(); return; }
       if (viva) prepara(luego.splice(0, 5));
       setTimeout(sigue, viva ? 60 : 1000);
     };
@@ -1646,7 +1665,7 @@ export async function montar(lienzo, op) {
     /** Dónde está cada vecino del pueblo que se ve: { quien: [x, y, z, hacia dónde mira] }. Lo usan las pruebas. */
     get sitios() { return Object.fromEntries(osos.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)).map((s) => [s.quien, [s.obj.position.x, s.obj.position.y, s.obj.position.z, s.obj.rotation.y]])); },
     /** Lo que pasaría en la plaza con ese turno. Con esto se arma la agenda de un día (viaje.js). */
-    momentoDe: (turno, navidad) => momentoDe({ turno, navidad }),
+    momentoDe: (turno, navidad, mas) => momentoDe({ turno, navidad, ...mas }),
     /** (554) Quiénes están en la playa ahora mismo. */
     get enPlaya() { return enPlaya.estan; },
     /** Lo que pasa en la plaza, o vacío si cada quien está en lo suyo. */

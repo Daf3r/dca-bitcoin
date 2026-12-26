@@ -54,3 +54,5 @@ export const SUELO = {
   senda: 'float pis = smoothstep(.30, 1.25, sen + (hf - .5)*.55 + (fbm(P.xz*.55 + 4.) - .5)*.9); c = mix(c, mix(c, mix(vec3(.44,.36,.20), prado, .30), mix(.72, .04, roca)), pis); { vec2 e = P.xz - vec2(4.4, 60.8); e = vec2(e.x*.987 + e.y*.159, e.y*.987 - e.x*.159); float d = length(max(abs(e) - vec2(3.35, 2.95), 0.)), l = length(max(abs(e + vec2(1.6, -1.5)) - vec2(3., 2.7), 0.)); c = mix(c, vec3(.17,.27,.09), .5*smoothstep(.8, .1, d + (hf - .5)*.7)); c *= mix(.66, 1., smoothstep(0., .55, d))*mix(.70, 1., smoothstep(0., .7, l)); }',
   claro: '.7*pis',
 };
+/** Quién de los de falda se sienta en el suelo en este mundo: lleva un hueso más, el del regazo (huesos-de-mas.js). */
+export const SE_SIENTAN = [];

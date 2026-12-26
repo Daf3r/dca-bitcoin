@@ -78,6 +78,8 @@ export function galaDelDia(f) {
   if (md >= '09-07' && md <= '09-15') return 'patria';
   return md === '11-01' || md === '11-02' ? 'difuntos' : '';
 }
+/** (665) Lo que decide qué toca en la plaza además del turno: hay mapas con ratos suyos (valle3d/fuente/guiones-mundo.js). @param {string} f @param {number} h */
+export const delCalendario = (f, h) => ({ hoy: f, hora: h, escuela: window.libroCielo.escuela(f), gala: galaDelDia(f) });
 /** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
 function arma(f, h, marcas, cumple = false, carta = 0) {
   const { festivo, turno, mueve, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
@@ -85,9 +87,8 @@ function arma(f, h, marcas, cumple = false, carta = 0) {
   // Del 25 de diciembre (1) al 6 de enero (13): el trencito da vueltas al árbol y los Reyes se acercan al portal.
   const fiestas = md >= '12-25' || md <= '01-06', momento = momentoEn(C, f, h, { turno, cumple, tiempo, carta });
   return {
-    hoy: f, hora: h, vinieron: C.visitaDelDia, // la escuela: la talla de los oseznos, sus rayitas y el mural (escuela-3d.js)
+    ...delCalendario(f, h), vinieron: C.visitaDelDia, // la escuela: la talla de los oseznos, sus rayitas y el mural (escuela-3d.js)
     animal: C.animalDelPueblo(f, h), gato: dondeEstaElGato(f), teleferico: cabinaDelDia(h, mueve, tiempo), cabinas: cambiosDeCabina(f, C), globo: globoDelDia(f),
-    gala: galaDelDia(f),
     navidad, regalos: festivo === 'navidad' || (festivo === 'nochebuena' && cohetes), cohetes, tren: fiestas, reyes: fiestas ? (n - 1) / 12 : null,
     // El momento de la plaza: la fiesta de una meta, lo que toca en el calendario o, si es un día cualquiera, el ánimo del precio.
     turno: momento, trasCuento: momento === 'apagon' && momentoEn(C, f, 20.4) === 'cuentos', animo: animo ?? '', meta: fiestaHito ?? '', flor: marcas.flor ?? '', anio: f.slice(0, 4), cuento: cuentoDe(f), playaHasta: momento === 'playa' ? finDePlaya(f, h, cumple, carta) : 0,

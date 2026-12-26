@@ -2,6 +2,7 @@
 // brazo se dobla solo para llegar. Al caminar, el brazo de un lado va con la pata del otro; el pie se apoya plano y empuja con la punta.
 import * as T from 'three';
 import { oficiosMundo } from './gestos-mundo.js';
+import { brazoLargo, capaQueCuelga, SIENTA } from './huesos-de-mas.js';
 import { PATAS_CUELGAN } from './mundo.js';
 import { peso } from './peso.js';
 import { paso, tope } from './util.js';
@@ -113,6 +114,8 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     };
   });
   const [zurdo, diestro] = brazos;
+  if (art.demas) for (const a of brazos) if (art.brazos[a.l < 0 ? 0 : 1].elastico) { a.giro0 = art.brazos[a.l < 0 ? 0 : 1].giro; a.tiras = brazoLargo(a, b, dy); }
+  const capa = art.demas ? capaQueCuelga(b) : null, fal = b[17];
   /** El giro de la patita de ese lado en una postura (se calcula una vez). */
   const giros = new Map(), giroDe = (i, p) => {
     const c = giros.get(p) ?? [];
@@ -317,7 +320,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
    * postura de `TOMA`, o [postura, otra, cuánto de la otra], o `{ capas: [[postura, peso]…] }` para ir de una a otra (camina.js); `barre` mueve la escoba; `ladea` recuesta la cabeza; `duerme` cierra los ojos;
    * `monta`, cuánto lleva las patas abiertas, a hombros de otro (juntos.js); `afina`, cuánto deja de tocar para afinar; `sacude`, cuánto levanta la `pata` (0 o 1) para sacudirle el polvo.
    */
-  const anima = (t, { anda = 0, zanco = 0, saluda = 0, enAlto = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, prepara = 0 } = {}) => {
+  const anima = (t, { anda = 0, zanco = 0, saluda = 0, enAlto = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, prepara = 0, sienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0 } = {}) => {
     afina = af;
     const dt = t - tAntes;
     tAntes = t;
@@ -359,13 +362,19 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
         }
       });
       if (monta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set(-1.05 * monta, 0, 0.62 * l * monta); pie.rotation.set(0.35 * monta + 0.12 * sin(f * 2.3 + l) * monta, 0, 0); }
+      if (sienta) { cu.position.y -= SIENTA.baja * sienta; for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set(-1.32 * sienta, 0, 0.2 * l * sienta); p.position.set((9.6 + SIENTA.abre * sienta) * l, p.position.y - SIENTA.pata * sienta, (fal.userData.tela ? SIENTA.falda : SIENTA.sale) * sienta); pie.rotation.set((0.2 + 0.1 * sin(f * 1.7 + l)) * sienta, 0, 0); } }
+      if (fal.userData.tela) fal.userData.sienta = sienta;
+      b[0].rotation.z = Math.PI * voltea;
+      if (flota) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((l < 0 ? 0.16 : -0.1) * flota + 0.05 * sin(t * 1.7 + l) * flota, 0, 0.05 * l * flota); pie.rotation.set((0.5 + 0.06 * sin(t * 2.1 + l)) * flota, 0, 0); }
+      if (bota) fd.rotation.x -= 0.6 * bota; // la punta, al compás; el talón, en el suelo
       // En una sola pata: el peso se va a la otra.
       if (sacude) { cu.position.x += (pata ? -2.6 : 2.6) * sacude; cu.rotation.z += (pata ? 0.075 : -0.075) * sacude; }
     } else {
       fi.rotation.set(0.05 * sin(f * 1.1) + 0.05, 0, 0.05 * sin(f * 0.7));
       fd.rotation.set(0.05 * sin(f * 1.1 + 2.2) + 0.05, 0, 0.05 * sin(f * 0.7 + 1.9));
-      if (PATAS_CUELGAN && quien !== 'guia') for (const [p, q] of [[pi, 0], [pd, 1.7]]) { const v = sin(f * 1.35 + q) * 0.5 + 0.5; p.rotation.set(0.4 + 0.34 * v * paso(-0.3, 0.5, sin(f * 0.21)), 0, 0); }
+      if (PATAS_CUELGAN && quien !== 'guia' && quien !== 'rey-trono') for (const [p, q] of [[pi, 0], [pd, 1.7]]) { const v = sin(f * 1.35 + q) * 0.5 + 0.5; p.rotation.set(0.4 + 0.34 * v * paso(-0.3, 0.5, sin(f * 0.21)), 0, 0); }
     }
+    if (quien === 'rey-trono') for (const [p, q] of [[pi, 0], [pd, 2.4]]) p.rotation.set(-0.17 * paso(-0.2, 1, sin(f * 0.9 + q)), 0, 0);
     // Los brazos, de reposo.
     for (const a of brazos) {
       const v = -a.l * s, suelto = a === diestro && ['cartero', 'osezno', 'farolero', 'jose'].includes(quien) ? 0.22 : 1, x = -v * 0.62 * suelto; // delante cuando la pata de su lado va detrás
@@ -414,13 +423,16 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       }
       enlaza(a, t, dt, trote);
       rodea(a.meta);
+      if (a.tiras) a.tiras.alarga(alarga && alarga.lado === (a.l < 0 ? 0 : 1) ? alarga : null, a, dy);
       llega(a);
+      a.tiras?.sigue(a, E, W, dy);
     }
     ca.rotation.set(-0.02 + sin(f * 0.53) * 0.03 - mira[1] * 0.12 - alza * 0.04 - cielo * 0.26 + baja * 0.26 + cx + anda * (0.02 * cos(2 * w) - 0.05) + encoge * 0.05, giro + lado * 0.2 * (1 - anda * 0.6) * (1 - min(1, abs(cy) * 3)) + mira[0] * 0.28 + s * 0.1 + cy + gira - ba * 0.2, sin(f * 0.44 + 1.3) * 0.045 - alza * 0.1 * cual + cz - co * 0.06 + mece * 0.07 + ladea);
     enlazaCuello(ca.rotation, t, dt);
     ca.rotation.x -= pesa.carga * 0.55;
     ca.rotation.y += pesa.mira; // la cara ya está donde va; el cuerpo la sigue
     ca.rotation.z -= pesa.ladea * 0.6;
+    capa?.(t + fase, { anda, viento, gira: cu.rotation.y, cae: sal });
     ca.position.y = base[2].y + res * 0.35 - encoge * 1.2;
     // Las orejas: un respingo de vez en cuando, y se quedan atrás al brincar.
     const [r1, u1] = cada(f, 6.1 + (fase % 1.9), 1.2, 0.55, 0.12), salto = r1 * sin(u1 * 26) * 0.16, cual2 = Math.floor(f / 6.1) % 2;

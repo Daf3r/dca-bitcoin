@@ -675,6 +675,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
         if (deYa) sigue(sale);
       }
     },
+    /** (665) Los ratos que llegan después, en su propio archivo (aparte.js), con sus invitados. Reciben los de siempre, para sumarse a ellos en vez de copiarlos. */
+    suma({ guiones, invitan }) { Object.assign(GUION, guiones({ pieza, lleva, enCabeza, cosas, de, copas, chispa, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto })); Object.assign(INVITA, invitan); },
     /** De camino de un momento a otro. */
     get deCamino() { return Boolean(viaje || piensa); },
     /** Lo que ha sacado a la plaza, para quien pase por ahí (luces.js). */
