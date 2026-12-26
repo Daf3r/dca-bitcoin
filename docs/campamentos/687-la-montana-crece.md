@@ -9,5 +9,9 @@ Al pasar de 100 mil, de 1M, de 10M o de 1 BTC la montaña se rehace: la cumbre e
 - Si no hubo vuelo (la tele dormía, o había otra cosa a la vista), la montaña cambia enseguida, con el mismo fundido.
 - Fuera de la tele todo sigue igual.
 
+## Lo que apareció al mirarlo
+- **Al llegar a 1 BTC la fiesta se cortaba al empezar**, y quedaba como ya vista: la familia no la veía. El saldo, con una cifra más, cambia de alto, y la escena se vuelve a dibujar cuando acaba la subida; ese aviso no volvía a mirar si mientras tanto había empezado la fiesta. Ahora espera (`pintar.js: redibujar`).
+- **El fundido duraba un cuarto de segundo**, y el del saldo también: una regla de «Recorrer el valle» pesaba más que las de la tele. Ahora duran 1.6 y 0.9 segundos.
+
 ## Dónde está
-`app/static/paisaje-3d.js: creceLuego` y `tele.crece` (`tresd.js`), que le dice al letrero que se espere.
+`app/static/paisaje-3d.js: creceLuego` y `tele.crece` (`tresd.js`), que le dice al letrero que se espere. `tests/crece_tele.mjs` llega a 1 BTC con la tele encendida y comprueba el orden: vuelo, meta, fiesta entera, foto y montaña nueva.

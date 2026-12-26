@@ -14633,7 +14633,7 @@ html[data-cielo="noche"] .foto-anotar { background-color: #26406b; background-im
 
 /* 446 · Recorrer el valle en 3D: la escena sola, un cartel arriba y los lugares en la barra de abajo. */
 html[data-recorre] :is(.escena > :not(.valle-3d, #montana), .barra, .anotar, #minicab) { opacity: 0; pointer-events: none; }
-html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-tresd] .escena > :not(.valle-3d, #montana) { transition: opacity .24s ease-out; }
+html:is([data-efectos="todos"], [data-efectos="esenciales"])[data-tresd] .escena > :not(.valle-3d, .v3-calco, .tv-vuelo, #montana) { transition: opacity .24s ease-out; }
 #d-recorrido { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: #7fb9bd; color: #f4fffb; }
 html[data-cielo="noche"] #d-recorrido { background: #14213f; }
 #d-recorrido::backdrop { background: none; backdrop-filter: none; }
@@ -17899,6 +17899,7 @@ html[data-tv] {
   /* «Tu historia» se sienta junto a «Modo visitas»: en medio de abajo está el letrero. */
   @media (min-width: 1000px) and (min-aspect-ratio: 6/5) { &:not([data-sala]) #tv-album { left: calc(max(var(--tv-lado), env(safe-area-inset-left)) + 9.2em); transform: none; } }
   &[data-tv-vuela] .escena > .saldo { opacity: 0; }
+  &:not([data-efectos="ninguno"]) .escena > .saldo:not(#montana) { transition: opacity 0.9s ease; } /* con el peso de un id: la regla del 446 lo lleva y se quedaba en un cuarto de segundo */
   /* (687) La última imagen de la montaña de antes, encima mientras se arma la que sigue. */
   & .v3-calco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 1.6s ease-in-out; &.va { opacity: 0; } }
   & .v3-calco ~ :is(#m-laguna, #m-agua, #m-fauna, #am-prado, .m-bandera, #m-parada, #m-pueblo) { visibility: hidden; } /* lo dibujado, que en 3D no va */
