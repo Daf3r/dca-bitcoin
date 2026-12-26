@@ -14,10 +14,10 @@ export const CAMBIOS = [
   {
     id: '2026-12-wi-zz-todos-se-ven-en-diciembre',
     items: [
+      'Al anotar una compra, el osito sube girando con el camino. Antes se volteaba de golpe.',
+      'En el paseo del gato, el vecino que queda muy cerca se hace a un lado.',
       'En diciembre, el portal ya no le tapa la cara a nadie en la plaza.',
-      'El de los globos espera junto al árbol, al pie del camino.',
       'En la posada, la maestra canta delante con la estrella.',
-      'Los domingos, frente a la iglesia y con el periódico, también se ve a todos.',
     ],
   },
   {
