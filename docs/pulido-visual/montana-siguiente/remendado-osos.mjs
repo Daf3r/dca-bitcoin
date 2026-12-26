@@ -50,9 +50,14 @@ const OSOS = [
     ['w.setX(i, e >= 0.995 ? HIJO[B] : B + e);', 'w.setX(i, o.elastico ? (l < 0 ? 20 : 30) + 9.98 * u : e >= 0.995 ? HIJO[B] : B + e);\n      // Al estirarse, lo que la normal tenga a lo largo del brazo crece con él y el contorno se perdía: se deja solo la que mira hacia fuera.\n      if (o.elastico) { const N3 = g.attributes.normal, tg = cur.getTangentAt(u).transformDirection(m.m); for (let i = a; i < a + n; i++) { q.fromBufferAttribute(N3, i); q.addScaledVector(tg, -q.dot(tg)).normalize(); N3.setXYZ(i, q.x, q.y, q.z); } }'],
     ['{ h, c, f: F, giro, fija: o.fija };', '{ h, c, f: F, giro, fija: o.fija, elastico: o.elastico };\n  if (o.elastico) m.demas = true;'],
     ['const v = h.getX(i) % 100, a = Math.floor(v + 1e-4)', 'const v = h.getX(i) % 100;\n    if (v >= 20) { reparteDeMas(v, si, sw, i * 4); continue; }\n    const a = Math.floor(v + 1e-4)'],
-    ['{ brazos: m.brazos, orejas: m.orejas, sentado: m.sentado }', '{ brazos: m.brazos, orejas: m.orejas, sentado: m.sentado, demas: m.demas }'],
-    ['  const obj = new T.Group(), cuerpo = new T.SkinnedMesh(g, PIEL)', '  if (art.demas) huesosDeMas(b, art, dy);\n  const obj = new T.Group(), cuerpo = new T.SkinnedMesh(g, PIEL)'],
-    ["import { AGARRE, gestos } from './gestos.js';", "import { AGARRE, gestos } from './gestos.js';\nimport { huesosDeMas, reparteDeMas } from './gestos.js';"],
+    ['{ brazos: m.brazos, orejas: m.orejas, sentado: m.sentado }', '{ brazos: m.brazos, orejas: m.orejas, sentado: m.sentado, demas: m.demas, vuelo: m.vuelo }'],
+    ['  const obj = new T.Group(), cuerpo = new T.SkinnedMesh(g, PIEL)', '  if (art.demas) huesosDeMas(b, art, dy);\n  else if (art.vuelo) huesosDeFalda(b);\n  const obj = new T.Group(), cuerpo = new T.SkinnedMesh(g, PIEL)'],
+    // Sentada, las suelas quedan a la vista: claras, como las del osezno; oscuras parecían dos hoyos.
+    ["bota: '#b03a5a', cejas: '#d2ab8c'", "bota: '#b03a5a', suela: '#ffe9e4', cejas: '#d2ab8c'"],
+    // La falda que se dobla al sentarse (remendado-motor.js): lo que queda por fuera del torso, de la cintura al ruedo, obedece también a sus dos huesos.
+    ['  const y0 = o.y ?? 7, r = o.r ?? 29, c = o.capas;', '  const y0 = o.y ?? 7, r = o.r ?? 29, c = o.capas;\n  m.vuelo = [y0, r];'],
+    ['    const a = Math.floor(v + 1e-4)', '    if (m.vuelo && !m.demas && v === CUERPO && reparteFalda(g.attributes.position, i, m.vuelo, si, sw)) continue;\n    const a = Math.floor(v + 1e-4)'],
+    ["import { AGARRE, gestos } from './gestos.js';", "import { AGARRE, gestos } from './gestos.js';\nimport { huesosDeFalda, huesosDeMas, reparteDeMas, reparteFalda } from './gestos.js';"],
     ['const SUELTOS = { globero:', 'const SUELTOS = { ...SUELTOS_R, globero:'],
     ['const SENTADOS = new Set([', `${lee('remendado-gente')}\nconst SENTADOS = new Set(['rey-trono', `],
   ]),
@@ -60,9 +65,11 @@ const OSOS = [
 const GESTOS = [
   pares([
     ['monta = 0 } = {}) => {', 'monta = 0, sienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0 } = {}) => {'],
-    ['      // En una sola pata: el peso se va a la otra.', "      if (sienta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set(-1.32 * sienta, 0, 0.2 * l * sienta); pie.rotation.set((0.2 + 0.1 * sin(f * 1.7 + l)) * sienta, 0, 0); }\n      b[0].rotation.z = Math.PI * voltea;\n      if (flota) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((l < 0 ? 0.16 : -0.1) * flota + 0.05 * sin(t * 1.7 + l) * flota, 0, 0.05 * l * flota); pie.rotation.set((0.5 + 0.06 * sin(t * 2.1 + l)) * flota, 0, 0); }\n      // En una sola pata: el peso se va a la otra."],
+    ['      // En una sola pata: el peso se va a la otra.', "      if (sienta) { cu.position.y -= SIENTA.baja * sienta; for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set(-1.32 * sienta, 0, 0.2 * l * sienta); p.position.set((9.6 + SIENTA.abre * sienta) * l, p.position.y - SIENTA.pata * sienta, (vuelo ? SIENTA.falda : SIENTA.sale) * sienta); pie.rotation.set((0.2 + 0.1 * sin(f * 1.7 + l)) * sienta, 0, 0); } } else pi.position.z = pd.position.z = 0;\n      vuelo?.(sienta);\n      b[0].rotation.z = Math.PI * voltea;\n      if (flota) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((l < 0 ? 0.16 : -0.1) * flota + 0.05 * sin(t * 1.7 + l) * flota, 0, 0.05 * l * flota); pie.rotation.set((0.5 + 0.06 * sin(t * 2.1 + l)) * flota, 0, 0); }\n      // En una sola pata: el peso se va a la otra."],
+    // El rey, en su trono: las botas se mecen despacio y solo hacia adelante; detrás está el asiento.
+    ['    // Los brazos, de reposo.', "    if (quien === 'rey-trono') for (const [p, q] of [[pi, 0], [pd, 2.4]]) p.rotation.set(-0.17 * paso(-0.2, 1, sin(f * 0.9 + q)), 0, 0);\n    // Los brazos, de reposo."],
     ['      rodea(a.meta);\n      llega(a);', '      rodea(a.meta);\n      if (a.tiras) a.tiras.alarga(alarga && alarga.lado === (a.l < 0 ? 0 : 1) ? alarga : null, a, dy);\n      llega(a);\n      a.tiras?.sigue(a, E, W, dy);'],
-    ['  const [zurdo, diestro] = brazos;', '  const [zurdo, diestro] = brazos;\n  if (art.demas) for (const a of brazos) if (art.brazos[a.l < 0 ? 0 : 1].elastico) { a.giro0 = art.brazos[a.l < 0 ? 0 : 1].giro; a.tiras = brazoLargo(a, b, dy); }\n  const capa = art.demas ? capaQueCuelga(b) : null;'],
+    ['  const [zurdo, diestro] = brazos;', '  const [zurdo, diestro] = brazos;\n  if (art.demas) for (const a of brazos) if (art.brazos[a.l < 0 ? 0 : 1].elastico) { a.giro0 = art.brazos[a.l < 0 ? 0 : 1].giro; a.tiras = brazoLargo(a, b, dy); }\n  const capa = art.demas ? capaQueCuelga(b) : null, vuelo = art.vuelo && !art.demas ? faldaQueSeDobla(b) : null;'],
     ['    ca.position.y = base[2].y + res * 0.35', '    capa?.(t + fase, { anda, viento, gira: cu.rotation.y, cae: sal });\n    ca.position.y = base[2].y + res * 0.35'],
   ]),
   (t) => `${t}\n${lee('remendado-motor')}`,

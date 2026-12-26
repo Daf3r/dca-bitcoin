@@ -90,3 +90,21 @@ function capaQueCuelga(b) {
     });
   };
 }
+// ── La falda, al sentarse. Dos huesos: el ruedo (17), que baja al suelo y se abre a los lados y atrás, y el regazo (18), que la sube por delante encima de las patas:
+// así los zapatos salen por debajo del ruedo. Cuánto obedece cada punto sale de dónde está; de pie, los dos quietos y la falda es la de siempre. ──
+/** Sentado en el suelo, en medidas de oso: cuánto baja el cuerpo, cuánto bajan, se abren y salen las patas (y con falda, que es más ancha, cuánto más). */
+const SIENTA = { baja: 8.6, pata: 6.6, abre: 2.4, sale: 7, falda: 13 };
+/** Un punto del cuerpo que queda por fuera del torso es de la falda. Devuelve si lo era. */
+export function reparteFalda(pos, i, [y0, r], si, sw) {
+  const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i) / 0.9, R = Math.hypot(x, z), en = y > y0 + 17 ? mezclaN(23.4, Math.max(r - 6, 25), tope((33 - y) / (16 - y0))) : mezclaN(Math.max(r - 6, 25), r, tope((y0 + 17 - y) / 17) ** 1.3);
+  if (y > 33 || R < en - 1.4) return false;
+  const h = tope((33 - y) / (33 - y0)), a = Math.abs(Math.atan2(x, z)), sube = h * paso(1.25, 0.66, a) * (1 - 0.85 * paso(0.5, 0.1, a)), w = [h - sube, sube].map((k) => Math.round(k * 255));
+  si.set([1, DESDE, DESDE + 1, 0], i * 4); sw.set([255 - w[0] - Math.min(w[1], 255 - w[0]), w[0], Math.min(w[1], 255 - w[0]), 0], i * 4);
+  return true;
+}
+export function huesosDeFalda(b) { for (const p of [[0, 33 - 12, 0], [0, 8 - 12, 25]]) { const h = new T.Bone(); h.position.set(...p); b[1].add(h); b.push(h); } }
+/** `k`, cuánto se ha sentado. */
+function faldaQueSeDobla(b) {
+  const [ruedo, regazo] = b.slice(DESDE), casa = regazo.position.clone();
+  return (k) => { ruedo.scale.set(1 + 0.13 * k, 1 - 0.1 * k, 1 + 0.13 * k); regazo.position.set(casa.x, casa.y + 25 * k ** 0.8, casa.z + 4 * k); regazo.rotation.x = -0.5 * k; };
+}

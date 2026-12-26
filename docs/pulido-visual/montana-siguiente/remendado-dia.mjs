@@ -1,5 +1,5 @@
 // El día de los diez en su mundo: quién está en la plaza en cada rato, con los vecinos de siempre en su guion de verdad (guiones.js) y esta gente en el sitio de quien ese rato no está.
-//   node remendado-dia.mjs /tmp/dia            una foto de cada rato, mirada desde la portada, y la revisión: cuántos hay, si dos se encima y si alguien le tapa la cara a otro
+//   node remendado-dia.mjs /tmp/dia            una foto de cada rato, mirada desde la portada, y la revisión: cuántos hay, si dos se encima, si alguien le tapa la cara a otro y si a alguien le tocan más de dos descansos seguidos
 //   CERCA=-28,2,105,2 SOLO=martillo node remendado-dia.mjs /tmp/x     de cerca: qué se mira y con qué abertura
 //   SOLO=siesta node remendado-dia.mjs /tmp/dia     un rato nada más
 // La ficha, con las horas y lo que hace cada quien, está en remendado-guion.md.
@@ -27,31 +27,32 @@ const PIZARRA = ((yo) => ({ en: aMedidas([-36.35, 3.35, 102.75], yo), via: [[-39
 /** `turno`, el de la app; `sin`, los de siempre que ese rato no están (o que se dibujan aquí, en otra pose). */
 export const RATOS = [
   { id: 'cafe', turno: 'amanece', horas: ['amanecer'], sin: ['maestra'], osos: [de('garras', 3.3, -40, 103.6, 0.5, { da: [[1, { que: 'cafeR' }]], manos: [CAE, TAZA], pose: { mira: [0.1, 0] } })] },
-  { id: 'ciencias', turno: 'manana', horas: ['dia'], sin: ['maestra', 'cartero', 'abuela', 'globero'], osos: [
+  { id: 'ciencias', turno: 'manana', horas: ['dia'], sin: ['maestra', 'cartero', 'abuela', 'globero', 'musico'], osos: [
     de('inventor', 3.4, -41.2, 103.2, 0.75, { manos: [CAE, OFRECE], pose: { alarga: { lado: 1, k: 1, firme: 1, ...PIZARRA }, mira: [0.3, 0.25] } }),
-    de('maestra', 3.4, -25.2, 104, -0.7, { guarda: true, manos: ['junta', 'junta'], pose: { cielo: 0.15 } })] },
-  { id: 'travesura', turno: '', horas: ['dia'], sin: ['panadera', 'cartero', 'maestra', 'globero', ...AMBOS], osos: [
+    de('maestra', 3.4, -25.6, 104.2, -0.7, { guarda: true, manos: ['junta', 'junta'], pose: { cielo: 0.15 } }), de('globero', 3.5, -21.6, 102.4, -0.6), de('abuela', 3.2, -50.8, 103, 0.8)] },
+  { id: 'travesura', turno: '', horas: ['dia'], sin: ['panadera', 'cartero', 'maestra', 'globero', 'abuela', ...AMBOS], osos: [
     de('panadera', 3.4, -34.6, 103, 0.75, { pose: { mira: [0.35, 0.2], ladea: 0.08 } }), de('disfraz', 3.4, -30.6, 103, -0.12, { t: 1.7, pose: { mira: [-0.35, 0.05], ladea: 0.1 } }),
-    nino('osezno', -27.4, 104.2, -0.95, { cielo: 0.6 }, { manos: [{ en: [33, 60, 24], dedos: [0.1, 0.75, 0.65], palma: [-0.95, 0.1, 0], polo: [46, 36, 0] }, null] })] },
+    nino('osezno', -27.4, 104.2, -0.95, { cielo: 0.6 }, { manos: [{ en: [33, 60, 24], dedos: [0.1, 0.75, 0.65], palma: [-0.95, 0.1, 0], polo: [46, 36, 0] }, null] }),
+    de('cartero', 3.4, -40.6, 103.8, 0.6, { pose: { ladea: 0.06 } }), de('globero', 3.5, -23.6, 101.8, -0.5), de('maestra', 3.4, -44.4, 101.4, 0.6, { guarda: true, manos: ['junta', 'junta'] })] },
   { id: 'paso', turno: 'salida', horas: ['dia'], sin: ['panadera', 'cartero', 'globero', 'maestra', ...AMBOS], osos: [
     de('escudo', 3.5, -33.4, 104.6, 0.62, { da: [[1, { que: 'escudoR', p: [2, 2, 9] }]], manos: [{ en: [38, 40, 2], dedos: [0.8, -0.2, -0.35], palma: [0, -0.3, 1], polo: [46, 30, -8] }, { en: [47, 42, 20], dedos: [-0.85, 0.2, 0.3], palma: [-0.1, -0.05, -1], polo: [48, 30, 2] }], pose: { mira: [0.1, 0.05] } }),
     nino('osezna', -36.6, 103.4, -1.15, { anda: 0.8, zanco: 0.42 }), nino('osezno', -39, 103.8, -1.1, { anda: 0.8, zanco: 2.31 }, { t: 4.1 }),
-    de('panadera', 3.3, -27.9, 104, -0.9, { t: 2, manos: Array(2).fill({ en: [17, 38, 32], dedos: [-0.1, -0.2, 1], palma: [-0.3, -0.9, 0], polo: [40, 24, 4] }) }), de('maestra', 3.4, -44.2, 101.6, 0.8, { guarda: true, manos: [CAE, SALUDA] })], cosas: [{ que: 'bicipan', p: [-28.7, PISO, 105.9], r: [0, 0, 0], s: 1 }] },
+    de('panadera', 3.3, -26.2, 104.2, -0.75, { t: 2, manos: Array(2).fill({ en: [17, 38, 32], dedos: [-0.1, -0.2, 1], palma: [-0.3, -0.9, 0], polo: [40, 24, 4] }) }), de('maestra', 3.4, -44.2, 101.6, 0.8, { guarda: true, manos: [CAE, SALUDA] }), de('cartero', 3.4, -22, 102.2, -0.6)], cosas: [{ que: 'bicipan', p: [-28.3, PISO, 105.9], r: [0, Math.PI, 0], s: 1 }] },
   { id: 'siesta', turno: 'siesta', horas: ['dia'], osos: [], trepa: { p: [-39.6, 6, 96.8], ry: 0.2, duerme: 1 } },
-  { id: 'cartas', turno: 'tarde', horas: ['dia'], sin: ['cartero', 'globero', 'maestra', 'panadera'], osos: [de('cartero', 3.4, -32.2, 98.8, -0.3, { guarda: true, da: [[0, { que: 'papel', p: [0, 12, 0], r: [0, 1.4, 0], s: 0.8 }]], manos: [ALCANZA, CAE], pose: { cielo: 0.3 } }), de('maestra', 3.4, -27.6, 102, -0.4, { guarda: true, manos: ['junta', 'junta'] })], trepa: { p: [-35.4, 4.1, 98], ry: 0.5 } },
-  { id: 'poda', turno: '', horas: ['dia'], sin: ['globero', 'maestra', 'cartero', 'abuela', ...AMBOS], osos: [
+  { id: 'cartas', turno: 'tarde', horas: ['dia'], sin: ['cartero', 'maestra', 'panadera', 'globero'], osos: [de('globero', 3.5, -23.4, 101.8, -0.4), de('cartero', 3.4, -32.2, 98.8, -0.3, { guarda: true, da: [[0, { que: 'papel', p: [0, 12, 0], r: [0, 1.4, 0], s: 0.8 }]], manos: [ALCANZA, CAE], pose: { cielo: 0.3 } }), de('maestra', 3.4, -27.6, 102, -0.4, { guarda: true, manos: ['junta', 'junta'] })], trepa: { p: [-35.4, 4.1, 98], ry: 0.5 } },
+  { id: 'poda', turno: '', horas: ['dia'], sin: ['globero', 'maestra', 'cartero', 'abuela', 'panadera', ...AMBOS], osos: [
     de('garras', 3.3, -32.4, 105.2, -1, { manos: [{ en: [25, 56, 33], dedos: [-0.2, 0.5, 0.85], palma: [-0.7, -0.6, 0.2], polo: [44, 34, 2] }, { en: [32, 45, 33], dedos: [-0.2, 0.1, 1], palma: [-0.8, -0.4, 0], polo: [46, 30, 2] }], pose: { mira: [-0.05, 0.1] } }),
-    nino('osezna', -28.9, 105.8, -1, { cielo: 0.35, aplaude: 1 }), nino('osezno', -42.6, 106.2, 0.9, { cielo: 0.3 }), de('abuela', 3.2, -44.4, 101.2, 0.7), de('cartero', 3.4, -23.6, 104, -0.7)], cosas: [{ que: 'setoR', con: [0], p: [-39.4, PISO, 104.6], s: 0.034 }, { que: 'setoR', con: [0.7], p: [-35.6, PISO, 105.2], s: 0.034 }, { que: 'hojasR', con: [16, 0.8, 34], p: [-34.6, 2.5, 106.2], s: 0.034 }] },
+    nino('osezna', -28.9, 105.8, -1, { cielo: 0.35, aplaude: 1 }), nino('osezno', -42.6, 106.2, 0.9, { cielo: 0.3 }), de('abuela', 3.2, -44.4, 101.2, 0.7), de('cartero', 3.4, -25, 102.4, -0.6), de('globero', 3.5, -21, 103.4, -0.7)], cosas: [{ que: 'setoR', con: [0], p: [-39.4, PISO, 104.6], s: 0.034 }, { que: 'setoR', con: [0.7], p: [-35.6, PISO, 105.2], s: 0.034 }, { que: 'hojasR', con: [16, 0.8, 34], p: [-34.6, 2.5, 106.2], s: 0.034 }] },
   { id: 'trono', turno: '', horas: ['dia', 'tarde', 0.3], sin: ['panadera', 'cartero', 'globero', 'abuela', 'maestra', ...AMBOS], rey: 1, osos: [
-    nino('osezno', -35.75, 103.62, 0.12, { sienta: 1, gira: 0.4 }), nino('osezna', -32.1, 103.46, -0.02, { sienta: 1, gira: -0.4 }), de('panadera', 3.4, -27.4, 102.6, -0.5), de('abuela', 3.2, -41.6, 102, 0.5), de('cartero', 3.4, -22.8, 104.6, -0.6)] },
-  { id: 'rasgadura', turno: '', horas: ['tarde', 'noche', 0.3], sin: ['panadera', 'cartero', 'globero', 'abuela', 'maestra', ...AMBOS], faroles: 0, costura: 1, osos: [
-    nino('osezno', -42, 106.9, 0.85, { cielo: 0.55 }), nino('osezna', -29.6, 106.6, -0.9, { cielo: 0.4 }), de('abuela', 3.2, -21, 104.8, -0.6), de('panadera', 3.4, -27.4, 103.6, -0.5), de('maestra', 3.4, -24.2, 103, -0.7, { guarda: true, manos: ['junta', 'junta'] })] },
+    nino('osezno', -35.75, 103.62, 0.12, { sienta: 1, gira: 0.4 }), nino('osezna', -32.1, 103.46, -0.02, { sienta: 1, gira: -0.4 }), de('maestra', 3.4, -27.2, 102.8, -0.5, { guarda: true, manos: ['junta', 'junta'] }), de('abuela', 3.2, -41.6, 102, 0.5), de('globero', 3.5, -22.8, 103.6, -0.6)] },
+  { id: 'rasgadura', turno: '', horas: ['tarde', 'noche', 0.3], sin: ['panadera', 'cartero', 'globero', 'abuela', 'maestra', 'musico', ...AMBOS], faroles: 0, costura: 1, osos: [
+    nino('osezno', -42, 106.9, 0.85, { cielo: 0.55 }), nino('osezna', -29.6, 106.6, -0.9, { cielo: 0.4 }), de('abuela', 3.2, -21, 104.8, -0.6), de('panadera', 3.4, -27.4, 103.6, -0.5), de('cartero', 3.4, -23.7, 104.2, -0.7), de('globero', 3.5, -51, 102.8, 0.7)] },
   { id: 'faroles', turno: '', horas: ['tarde', 'noche', 0.75], sin: ['panadera', 'cartero', 'globero', 'abuela', 'maestra', ...AMBOS], faroles: [0.6, 0, 1, 1, 1, 1], rayo: 1, osos: [
-    nino('osezno', -37.7, 99.6, 1.1, { cielo: 0.5 }), nino('osezna', -33.4, 106.6, 0.6, { cielo: 0.5 }), de('farolero', 3.4, -45.4, 108.4, 0.7), de('abuela', 3.2, -29.9, 107, -0.2, { pose: { cielo: 0.25 } }), de('maestra', 3.4, -25.8, 106.8, -0.3, { guarda: true, manos: ['junta', 'junta'], pose: { cielo: 0.25 } })] },
-  { id: 'martillo', turno: 'pupusas', horas: ['noche'], sin: ['abuela', 'globero', 'osezno', 'musico'], martillo: 1, osos: [de('musico', 3.5, -52.4, 101.2, 0.5, { pose: { toca: 1 } }), de('martillo', 3.7, -23.4, 102.8, 0.12, { da: [[1, { que: 'cafeR', s: 1.4 }]], manos: [PUNO, TAZA], pose: { mira: [-0.4, -0.05] } })] },
+    nino('osezno', -37.7, 99.6, 1.1, { cielo: 0.5 }), nino('osezna', -33.4, 106.6, 0.6, { cielo: 0.5 }), de('farolero', 3.4, -45.4, 108.4, 0.7), de('cartero', 3.4, -29.9, 107, -0.2, { pose: { cielo: 0.25 } }), de('maestra', 3.4, -25.8, 106.8, -0.3, { guarda: true, manos: ['junta', 'junta'], pose: { cielo: 0.25 } })] },
+  { id: 'martillo', turno: 'pupusas', horas: ['noche'], sin: ['abuela', 'osezna', 'globero', 'osezno', 'musico'], martillo: 1, osos: [de('globero', 3.5, -42.2, 103.8, 0.6), de('musico', 3.5, -52.4, 101.2, 0.5, { pose: { toca: 1 } }), de('martillo', 3.7, -23.4, 102.8, 0.12, { da: [[1, { que: 'cafeR', s: 1.4 }]], manos: [PUNO, TAZA], pose: { mira: [-0.4, -0.05] } })] },
   { id: 'fresca', turno: 'fresca', horas: ['noche'], sin: ['cartero', 'globero'], osos: [
     de('escudo', 3.5, -27.4, 101.8, -0.45, { da: [[0, { que: 'cafeR' }]], manos: [TAZA, CAE] }), de('armadura', 3.4, -23.4, 103.4, -0.1, { manos: [SALUDA, CAE], pose: { cielo: 0.1 } })], luzPecho: 'armadura' },
-  { id: 'lluvia', turno: 'tp-lluvia', horas: ['lluvia'], sin: ['cartero', 'globero', 'musico', 'maestra'], tiempo: { lluvia: 1, gris: 1, viento: 0.6, charcos: 0.8, arco: 0, doble: 0, mar: 0 }, osos: [de('maestra', 3.4, -29.4, 101.6, -0.3, { guarda: true, da: [[1, { que: 'paraguas' }]], manos: [CAE, 'parasol'] }), de('martillo', 3.7, -25.2, 104.6, -0.3, { da: [[1, { que: 'martilloR' }]], manos: [PUNO, ALTO], pose: { cielo: 0.7, viento: 0.6 } })] },
+  { id: 'lluvia', turno: 'tp-lluvia', horas: ['lluvia'], sin: ['cartero', 'globero', 'musico', 'maestra'], tiempo: { lluvia: 1, gris: 1, viento: 0.6, charcos: 0.8, arco: 0, doble: 0, mar: 0 }, osos: [de('maestra', 3.4, -29.4, 101.6, -0.3, { guarda: true, da: [[1, { que: 'paraguas' }]], manos: [CAE, 'parasol'] }), de('globero', 3.5, -50.8, 103, 0.7, { guarda: true, da: [[1, { que: 'paraguas' }]], manos: [CAE, 'parasol'] }), de('martillo', 3.7, -25.2, 104.6, -0.3, { da: [[1, { que: 'martilloR' }]], manos: [PUNO, ALTO], pose: { cielo: 0.7, viento: 0.6 } })] },
 ];
 
 const toma = (r) => {
@@ -99,6 +100,26 @@ const revisa = (nombre, sitios) => {
   return { mal: malos.length + (G.length > 8 ? 1 : 0) };
 };
 
+// ── Los descansos: que ninguno de los ocho falte más de dos ratos seguidos ──
+const OCHO = ['panadera', 'abuela', 'cartero', 'maestra', 'globero', 'musico', 'osezna', 'osezno'], EN_CASA = { siesta: ['maestra'], 'tp-lluvia': ['musico'] };
+const DIAS = {
+  'De lunes a viernes': 'cafe clases ciencias travesura paso siesta cartas trono rasgadura faroles martillo fresca',
+  Sábado: 'cafe mercado sombra siesta poda trono rasgadura faroles martillo fresca',
+  'De lunes a viernes, con lluvia': 'cafe clases ciencias travesura paso siesta lluvia faroles martillo fresca',
+};
+/** Quién falta en un rato: a quien se saca y no se vuelve a poner, y a quien el guion de la app deja en casa. Los ratos que son de la app tal cual están completos. */
+const faltan = (id) => { const r = RATOS.find((q) => q.id === id); return r ? OCHO.filter((q) => ((r.sin ?? []).includes(q) || EN_CASA[r.turno]?.includes(q)) && !r.osos.some((o) => o.quien === q) && !(r.martillo && q === 'osezno')) : []; };
+const descansos = () => {
+  let mal = 0;
+  for (const [dia, l] of Object.entries(DIAS)) {
+    const ratos = l.split(' '), seguidos = (q) => { let n = 0, m = 0; for (const id of [...ratos, ...ratos]) { n = faltan(id).includes(q) ? n + 1 : 0; m = Math.max(m, n); } return m; };
+    console.log(`${dia}, ratos que falta cada uno (y seguidos): ${OCHO.map((q) => `${q} ${ratos.filter((id) => faltan(id).includes(q)).length} (${seguidos(q)})`).join(' · ')}`);
+    for (const id of ratos) if (faltan(id).length) console.log(`  ${id}: descansa ${faltan(id).join(', ')}`);
+    mal += OCHO.filter((q) => seguidos(q) > 2).length;
+  }
+  return mal;
+};
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await mkdir(carpeta, { recursive: true });
   const cuales = RATOS.filter((r) => !process.env.SOLO || r.id.match(process.env.SOLO));
@@ -107,7 +128,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const h = spawn(process.execPath, [join(aqui, 'remendado-osos.mjs'), 'postales', 'g-remendado', lista, carpeta], { env: { ...process.env, DONDE: '1', SOLO: `^dia-(${cuales.map((r) => r.id).join('|')})$` } });
   let t = ''; h.stdout.on('data', (d) => { t += d; }); h.stderr.on('data', (d) => process.stderr.write(d));
   await new Promise((s) => h.on('close', s));
-  let fallos = 0;
+  let fallos = descansos();
   for (const l of t.split('\n')) { const m = l.match(/^(dia-\w+) (\[\[.*)$/); if (m) fallos += revisa(m[1], JSON.parse(m[2])).mal; }
   console.log(fallos ? `${fallos} por arreglar` : 'todo en su sitio');
 }
