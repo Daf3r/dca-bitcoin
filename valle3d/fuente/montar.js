@@ -220,7 +220,7 @@ export async function montar(lienzo, op) {
   }
   /** (509) Las semanas del libro, de la más vieja a la de ahora: 1 si hubo compra, 0 si no. Cada una tiene su farol, repartidas por lo subido. */
   let semanas = op.semanas;
-  const reparte = () => linternas.reparte(semanas, enCamino(sube?.a ?? altitud, campos).s);
+  const reparte = () => linternas.reparte(semanas, sube?.hasta ?? enCamino(altitud, campos).s);
   /** Enciende el camino hasta «Tú». Con `t`, los faroles que se prenden dan un destello. */
   function enciende(t) {
     U.uTu.value = tu.s;
@@ -1356,7 +1356,7 @@ export async function montar(lienzo, op) {
       const u = sube.t, k = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
       altitud = mezcla(sube.de, sube.a, k);
       const desde = tu.s;
-      tu = enCamino(altitud, campos);
+      tu = enLargo(mezcla(sube.s, sube.hasta, k)); // (669) por metros de camino y no por altitud: ahí, pasar un campamento son 4.5 m de golpe, y una puerta, veinte
       ponTu(paso(0, 0.08, u) * (1 - paso(0.92, 1, u)), sube.a < sube.de);
       pisadas(desde, tu.s, sube.a < sube.de);
       if (u === 1) sube = null;
@@ -1461,7 +1461,7 @@ export async function montar(lienzo, op) {
     repica = FOTO ? suena : repica + (suena - repica) * Math.min(1, dt * 0.6);
     pue.userData.campana.rotation.x = mom?.golpe ?? da ?? repica * 0.62 * Math.sin(reloj * 3.1);
     pes.mueve(reloj, dt);
-    her.mueve(reloj, { s: delDia(h), tu: tu.s, sube: sube ? enCamino(sube.a, campos).s : tu.s, fiesta: Boolean(dia.meta), cohetes: dia.navidad ? Boolean(dia.cohetes) : (mom?.cohetes ?? 0) > 0.4, cede: Boolean((alla.abajo && estaAlla) || cieloAbierto.abajo), llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
+    her.mueve(reloj, { s: delDia(h), tu: tu.s, sube: sube?.hasta ?? tu.s, fiesta: Boolean(dia.meta), cohetes: dia.navidad ? Boolean(dia.cohetes) : (mom?.cohetes ?? 0) > 0.4, cede: Boolean((alla.abajo && estaAlla) || cieloAbierto.abajo), llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
     osos.anima(reloj, [suave.x, suave.y], reposo.matches, cam.position);
     pes.remata(reloj, dt);
     vec.mueve(reloj, { s: delDia(h), fecha: dia.hoy ?? '2026-12-24', cabe: !mom?.deCamino && cabeEnLaPlaza(momentoDe(dia), dia), llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position, obra: bar.obra });
@@ -1636,7 +1636,8 @@ export async function montar(lienzo, op) {
     cabezaDe: (nombre) => { if (gru.dentro) return gru.tocado && enPantalla(v4.copy(gru.tocado)); if (nombre === 'El gato escondido') { const c = gat.cabeza ?? vis.oculto.cabeza; return c ? enPantalla(v4.copy(c), 0, 1.1) : undefined; } if (nombre === NOMBRES[compa.cual]) return compa.cabeza ? enPantalla(v4.copy(compa.cabeza), 0, 1.4) : undefined; if (nombre.startsWith('casa:')) { const q = gente.donde(nombre); return q && enPantalla(v4.set(q[0], q[1] + 1.3, q[2])); } const s = osos.todos.find((o) => o.nombre === nombre) ?? vec.todos.find((o) => o.nombre === nombre); return s?.obj.visible ? enPantalla(osos.cabeza(s, 1.12)) : undefined; },
     /** Lleva a «Tú» a otra altitud: andando en `ms`, o de una vez. */
     sube(a, ms = 0) {
-      if (ms > 0 && !reposo.matches) sube = { de: altitud, a, t: 0, dura: Math.max(ms / 1000, her.alMenos(tu.s, enCamino(a, campos).s)) }; // (673) si los tres lo saludan y va a pasar de su casa, les da tiempo de entrar
+      const hasta = enCamino(a, campos).s;
+      if (ms > 0 && !reposo.matches) sube = { de: altitud, a, s: tu.s, hasta, t: 0, dura: Math.max(ms / 1000, her.alMenos(tu.s, hasta)) }; // (673) si los tres lo saludan y va a pasar de su casa, les da tiempo de entrar
       else {
         sube = null;
         altitud = a;
