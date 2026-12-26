@@ -9,7 +9,7 @@ import { maxAlto } from './sendero.js';
 import { alCable } from './teleferico.js';
 import { mundoEn, pedazoEn, REMIENDOS } from './tela.js';
 import { altura, camino, rellanos } from './terreno.js';
-import { GRADAS, HOMBRERA } from './tres-plano.js';
+import { GRADAS, HOMBRERA, porBolsillo } from './tres-plano.js';
 import { mezcla, Modelo, semilla, tope } from './util.js';
 
 /** Las puntadas: trozos de cuerda gruesa, sueltos e inclinados, que cruzan cada costura siguiendo el relieve. Se busca por dónde pasa la costura, triángulo a triángulo. */
@@ -115,6 +115,6 @@ export function mundos(m, v, ha) {
       if (Q === 2) { m.cil(0.18 * s, 0.28 * s, 2.6 * s + 0.8, '#6b4a33', { x, y: y + 1 * s - 0.4, z, n: 5 }); for (const [a, b, d, r] of [[0, 2.8, 0, 1.3], [0.8, 2.4, 0.3, 0.8]]) m.pon(new T.IcosahedronGeometry(r * s, 0), ["#1f6b3a", "#5fae55"], { x: x + a * s, y: y + b * s, z: z + d * s, sy: 0.62 }); }
     } }
   // La piedra que rompió la tela al posarse.
-  for (let i = 0; i < 40; i++) { const a = -1.5 + az() * 3, r = 74 + az() * 7, x = CX + Math.sin(a) * r, z = -5 + Math.cos(a) * r, s = 0.3 + az() * 0.9; if (altura(x, z) < 1.4 || Math.hypot(x - 11, z - 82) < 9 || (z > 60 && x > 22 && x < 36) || camino.some((c) => Math.hypot(c.p.x - x, c.p.z - z) < 2.6)) continue; m.pon(new T.IcosahedronGeometry(s, 0).scale(1.3, 0.8, 1), ['#75857c', '#a0ada2'], { x, y: altura(x, z) + s * 0.2, z, ry: az() * 6, rx: az() }); }
+  for (let i = 0; i < 40; i++) { const a = -1.5 + az() * 3, r = 74 + az() * 7, x = CX + Math.sin(a) * r, z = -5 + Math.cos(a) * r, s = 0.3 + az() * 0.9; if (altura(x, z) < 1.4 || Math.hypot(x - 11, z - 82) < 9 || (z > 60 && x > 22 && x < 36) || camino.some((c) => Math.hypot(c.p.x - x, c.p.z - z) < 2.6)) continue; const [a1, l1] = porBolsillo(x, z); (a1 > -1.5 && a1 < 9 && Math.abs(l1) < 6.5 ? quitado : m).pon(new T.IcosahedronGeometry(s, 0).scale(1.3, 0.8, 1), ['#75857c', '#a0ada2'], { x, y: altura(x, z) + s * 0.2, z, ry: az() * 6, rx: az() }); }
 }
 export { libreEn };

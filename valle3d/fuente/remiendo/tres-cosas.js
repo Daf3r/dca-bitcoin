@@ -41,7 +41,10 @@ export function bolsillo(m, luz, solo = false) {
   for (const [k, y, z, d] of solo ? [[0.97, ALTO - 0.2, -1.6, 1.3], [0.86, ALTO - 0.75, -2.7, 1.2], [0.62, ALTO - 1.7, -3.5, 1]] : [[0.97, ALTO - 0.2, -1.6, 1.3], [0.88, ALTO - 0.6, -2.5, 1.1]]) m.pon(new T.ExtrudeGeometry(sil(k, -0.9, y), { depth: d, bevelEnabled: true, bevelSize: 0.16, bevelThickness: 0.2, bevelSegments: 2, curveSegments: 5 }), TELA[1], { z });
   // Lo oscuro de adentro, y el piso de la entrada: un retazo.
   const fondo = new T.Shape(); fondo.moveTo(-W - 0.1, -0.4); fondo.lineTo(W + 0.1, -0.4); fondo.lineTo(W + 0.1, H - W); fondo.absarc(0, H - W, W + 0.1, 0, PI, false);
-  m.pon(new T.ShapeGeometry(fondo, 12), '#1a1020', { z: -0.62 }).bloque(W * 2 + 0.1, 0.9, 2.1, '#e9d3a0', { y: -0.34, z: 0.32, r: 0.08 });
+  m.pon(new T.ShapeGeometry(fondo, 12), '#1a1020', { z: -0.62 });
+  // Dos gradas enteras, más anchas que la puerta: se ve por dónde se pisa.
+  if (solo) m.bloque(W * 2 + 0.1, 0.9, 2.1, '#e9d3a0', { y: -0.34, z: 0.32, r: 0.08 });
+  else m.bloque(W * 2 + 0.3, 0.9, 1.9, '#e9d3a0', { y: -0.34, z: 0.22, r: 0.07 }).bloque(W * 2 + 0.5, 0.8, 2.4, '#d9bd84', { x: 0.1, y: -0.48, z: 0.47, r: 0.07 });
   // El dobladillo de arriba, la solapa y su botón.
   m.bloque(A * 2 + 0.34, 0.62, 1, TELA[2], { y: ALTO - 0.22, z: -0.06, r: 0.16 });
   const sol = new T.Shape(); sol.moveTo(-1.5, 0); sol.lineTo(1.5, 0); sol.lineTo(1.42, -0.5); sol.lineTo(0, -1.12); sol.lineTo(-1.42, -0.5); sol.closePath();

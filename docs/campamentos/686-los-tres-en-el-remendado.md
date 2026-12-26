@@ -21,11 +21,16 @@ Lote 22, PR C. El mismo día de [670](670-los-tres-hermanos.md), a las mismas ho
 ## El atajo
 Arriba, un bolsillo con dos solapas en la hombrera. Abajo, un bolsillo de parche en la ladera, con su farolito prendido. De ahí al prado van derecho, y a la plaza cruzan la calle por **un paso de cebra**.
 
+La puerta de abajo tiene dos gradas enteras y el suelo parejo delante. Al ir al prado pasan **por delante** de las ventanas redondas, nunca por detrás.
+
 ![Salen del bolsillo](../pulido-visual/tres-hermanos/686-salen-del-bolsillo.webp)
 
 ## Lo que no se nota y conviene no romper
-- **Las medidas que comparten varios archivos van en `tres-plano.js`**, que no importa nada: la hombrera, las gradas y el lazo. Si `aldea.js` o `retazos.js` importaran `tres-lugares.js` habría un ciclo y el valle no abriría.
+- **Las medidas que comparten varios archivos van en `tres-plano.js`**, que no importa nada: la hombrera, las gradas, el lazo y el bolsillo de abajo. Si `aldea.js` o `retazos.js` importaran `tres-lugares.js` habría un ciclo y el valle no abriría.
 - **Lo sembrado que estorba se quita en `posa.js: FUERA`**; el tercer número es el radio. Los pinitos de la hombrera se arman aparte y no se ponen (`retazos.js: aqui`): así el azar se gasta igual y lo demás sale como siempre.
+- **El suelo de delante del bolsillo lo empareja `tres-plano.js: llano`**, desde `monte.js`. La loma subía 1.3 m de una hoja a la otra. Ahí tampoco se ponen las piedras de la tela rota (`retazos.js`).
+- **La ventana de la playa se corrió dos metros** (`portales.js`, del [661](661-el-mundo-remendado-en-pie.md)), para que se les vea salir. Flota, como las otras dos.
+- **Las cuatro capitas chicas van junto a su poste**: más al centro, la amarilla le caía en la cabeza al chiquitín.
 - **El telar va en llano**, en (9, 98.2). Donde iba primero, el suelo hacía cuesta y quedaba torcido. El palo seco de al lado es de los animales.
 - **Una puntada es una caja sin redondear**: no se nota y pesa mucho menos.
 - **«El telar de los puentes»** ([667](667-las-paradas-remendadas.md)) es otro: está en la orilla.
