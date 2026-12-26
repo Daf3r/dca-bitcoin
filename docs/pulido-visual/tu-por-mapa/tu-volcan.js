@@ -1,11 +1,13 @@
 // «Tú» en el volcán: botas gruesas de suela ancha, sombrero de ala corta contra la ceniza, un pañuelo grande al cuello, el tecomate al cinto y una vara con su farol. Su mapa todavía no existe.
 import * as T from 'three';
+import { HUESOS, lleva } from './tu-motor.js';
 import { alumbra, metal, palo, pieza, PIES, visteTu } from './tu-comun.js';
 
 const LONA = '#e3b877', LONAO = '#b98645', HOLLIN = '#3f3947', HOLLINO = '#2c2733', CENIZA = '#6d6678', AGUA = '#1fa39b', AGUAO = '#157a76', BRASA = '#ff7b2e', ORO = '#ffce5a', CUERO = '#7a4526';
 export const tuVolcan = (c) => {
   const { prenda, sombrero, enRopa, enTorso, anchoTorso, FONDO, tela, linea, boton } = c, SZ = FONDO + 0.02;
   return {
+    gesto,
     base: { pantalon: '#574a5c', bota: HOLLIN, suela: BRASA, canaMas: 8, orejas: 'ala' }, mangas: [LONA], puno: HOLLIN,
     encima(m) {
       // La cobija, gris con sus rayas de brasa.
@@ -52,11 +54,17 @@ export const tuVolcan = (c) => {
         alumbra(m, () => m.cil(5.2, 5.4, 12.6, '#fff', { y: -13.2, n: 14 }), '#ffb648', 1.1);
         alumbra(m, () => m.torno([[0, -17.6], [2.6, -16], [2.9, -13.6], [1.5, -10.4], [0, -8]], '#fff', { z: 3.4, n: 10 }), '#fff3c4', 1.15);
       }));
-      m.hueso = 0;
       m.tubo([palo(56, -1.8, 1.2), palo(54, 1.4, 2.8), palo(47, 2.8, 2.8), palo(42, 1.4, 2.6)], (t) => 1.3 - 0.4 * t, '#ff8f2e', { n: 6, tramos: 10 });
     },
   };
 };
-/** La luz que da de noche: el farol. [dónde, tamaño], color y fuerza. */
-export const luzVolcan = [[...palo(64, 19, 7), 48], '#ffb24a', 0.85];
+/** De dónde cuelga el farol. */
+const GANCHO = palo(78, 16.4, 7);
+/** El farol cuelga a plomo del gancho y se mece: poco parado, más al andar. */
+const gesto = (b) => {
+  const F = b[HUESOS + 1], M = new T.Matrix4(), N = new T.Matrix4(), P = new T.Vector3(), I = new T.Matrix4().makeTranslation(-GANCHO[0], -GANCHO[1], -GANCHO[2]);
+  return { antes: (_t, op) => ({ op }), despues(t, op, { M: vara, K }) { P.set(...GANCHO).applyMatrix4(vara); const w = (op.zanco ?? 0) * 2 * Math.PI; lleva(F, M.makeRotationX(0.05 * Math.sin(t * 1.7) + 0.2 * K * Math.sin(w * 2 + 0.6)).multiply(N.makeRotationZ(0.05 * Math.sin(t * 1.3 + 1) + 0.12 * K * Math.sin(w))).setPosition(P), I); } };
+};
+/** La luz que da de noche: en qué hueso va (el farol), dónde, de qué tamaño y de qué color. */
+export const luzVolcan = [HUESOS + 1, [GANCHO[0], GANCHO[1] - 14, GANCHO[2], 48], '#ffb24a', 0.85], POSA_VOLCAN = [36, 76, 23];
 export const vistenTuVolcan = (c) => ({ 'tu-volcan': (m) => visteTu(m, c, tuVolcan(c)), 'camina-volcan': (m) => visteTu(m, c, tuVolcan(c), false) });

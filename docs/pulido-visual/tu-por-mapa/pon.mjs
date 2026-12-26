@@ -11,34 +11,101 @@ const fuente = join(repo, 'valle3d/fuente'), NOMBRE = { valle: 'Valle', reino: '
 /** Archivo → pares [lo que hay, lo que queda]. Lo que ya trajeron los guardianes (las piezas con hueso propio) no se repite. */
 const CAMBIOS = {
   'osos.js': [
-    ["import { vistenPatria } from './ropa-patria.js';", "import { vistenPatria } from './ropa-patria.js';\nimport { vistenTu } from './tu-mapa.js';"],
+    ["import { vistenPatria } from './ropa-patria.js';", "import { vistenPatria } from './ropa-patria.js';\nimport { deCamino, vistenTu } from './tu-mapa.js';"],
     ['    if (v >= 20) { reparteDeMas(', '    if (v >= 50) { si[i * 4] = v - 50 + (m.demas ? 41 : 18); sw[i * 4] = 255; continue; } // una pieza suelta, con su propio hueso (guardianes)\n    if (v >= 20) { reparteDeMas('],
     ['    if (vColor.r < -5.) outgoingLight', '    if (vColor.r < -20.) outgoingLight = vec3(vColor.r + 30., vColor.gb); else if (vColor.r < -5.) outgoingLight'], // lo que alumbra siempre
     ['demas: m.demas, regazo }]', 'demas: m.demas, regazo, piezas: m.piezas, mueve: m.mueve, holgura: m.holgura }]'],
     ['  else if (art.regazo) huesoDelRegazo(b);\n', '  else if (art.regazo) huesoDelRegazo(b);\n  for (const _ of art.piezas ?? []) { const h = new T.Bone(); b[0].add(h); b.push(h); }\n'],
     ['const anima = gestos(quien, b, puntos, art, { fase, giro, dy });', 'const suyos = gestos(quien, b, puntos, art, { fase, giro, dy }), anima = art.mueve?.(suyos, quien, b, art) ?? suyos;'],
 ['VESTIR[`${q}-${t}`] = (m) => VESTIR.tu(m, peana, ATUENDO[t]);', 'VESTIR[`${q}-${t}`] = (m) => VESTIR.tu(m, peana, ATUENDO[t]);\nObject.assign(VESTIR, vistenTu({ ...COSE, PELO, ORO, tela, linea, pano, ala, visera })); // «Tú», con lo de este mapa'],
+    ['    VESTIR[q](m);\n', '    (deCamino(q) ?? VESTIR[q])(m);\n'],
+  ],
+  'gestos.js': [
+    ['return Object.assign(anima, { giroDe });', 'return Object.assign(anima, { giroDe, brazos, llega });'],
   ],
   'vida.js': [
-    ["import { brillo, halos } from './camino.js';", "import { brillo, halos } from './camino.js';\nimport { luzTu } from './tu-mapa.js';"],
-    ['  // El farolito de la cumbre y una sombra', "  // De noche, «Tú» lleva su luz: la del casco, la del libro o la del hilo.\n  if (luzTu) yo.obj.add(halos([luzTu[0].map((x, i) => (i < 3 ? x : x * 0.076))], ...luzTu.slice(1)));\n  // El farolito de la cumbre y una sombra"],
+    ["import { brillo, halos } from './camino.js';", "import { brillo, halos } from './camino.js';\nimport { alLlegar, luzTu } from './tu-mapa.js';"],
+    ["sube = { anda: 0, zanco: 0 }, mira = volteador();", "sube = { anda: 0, zanco: 0 }, mira = volteador(), llegada = alLlegar();"],
+    ['return sube.anda > 0.01 ? (c?.va ? { ...sube, ...c.va } : sube) : { ...de, ...c };', 'return llegada(t, sube, sube.anda > 0.01 ? (c?.va ? { ...sube, ...c.va } : sube) : { ...de, ...c }, c);'],
+    ['      sube.anda = anda;\n', '      sube.anda = anda;\n      sube.baja = baja;\n'],
+    ['  // El farolito de la cumbre y una sombra', "  // De noche, «Tú» lleva su luz, en el hueso de lo que alumbra: la del casco, la del libro o la del hilo.\n  if (luzTu) { const [h, p, ...c] = luzTu; yo.huesos[h].add(halos([p.map((x, i) => (i < 3 ? x : x * 0.076))], ...c)); }\n  // El farolito de la cumbre y una sombra"],
+  ],
+  // En la orilla, lo mismo: al llegar de una compra hace su gesto, y de noche alumbra.
+  'orilla.js': [
+    ["import { sombras } from './vida.js';", "import { alLlegar, luzTu } from './tu-mapa.js';\nimport { sombras } from './vida.js';"],
+    ["    yo.sombra = sombras(1);\n", "    yo.sombra = sombras(1);\n    if (luzTu) { const [h, p, ...c] = luzTu, s = yo.cual.endsWith('-suelta') || yo.cual.endsWith('-echado'); (yo.oso.huesos[s && h > 18 ? 17 : h]).add(halos([p.map((x, i) => (i < 3 ? x : x * 0.033))], ...c)); }\n"],
+    ['yo.oso?.anima(t, yo.pose || hace ? { ...pasos, ...hace, ...(hace?.manos ? null : yo.pose?.(t)) } : pasos);', 'yo.oso?.anima(t, (yo.llegada ??= alLlegar())(t, pasos, yo.pose || hace ? { ...pasos, ...hace, ...(hace?.manos ? null : yo.pose?.(t)) } : pasos, hace && { manos: 1 }));'],
+  ],
+  // El búho se posa en la vara, y va con ella.
+  'companero.js': [
+    ["import { mezcla, paso", "import { posaTu } from './tu-mapa.js';\nimport { mezcla, paso"],
+    ["k === 'posado' ? yo.huesos[0] : G", "k === 'posado' ? yo.huesos[yo.anima.cargando >= 0 ? 18 + yo.anima.cargando : 17] : G"],
+    ['35.2 + 60 * (1 - k), 69.5 + 90 * (1 - k) + brinca * 6, 22.9 - 30 * (1 - k)', 'posaTu[0] + 60 * (1 - k), posaTu[1] + 90 * (1 - k) + brinca * 6, posaTu[2] - 30 * (1 - k)'],
+  ],
+  // En la orilla del mundo remendado la aguja a veces se guarda: donde esté, va con la patita.
+  'remiendo/detenido.js': [
+    ['M.copy(b[1].matrix).invert().multiply(M2', 'M.copy(b[1].matrix).invert().multiply(yo.oso.anima.vara).multiply(M2'],
+  ],
+  // Los recuerdos de la mochila, de la app al osito: van donde iba el traje de la última parada.
+  '../../app/static/orilla.js': [
+    ['/** La última llegada a cada lugar, de la más antigua', `/** Los recuerdos que «Tú» lleva en la mochila (tu-recuerdos.js): una cuenta por región completa o por etapa y, después de los dos puntos, lo de la región donde va. Las paradas de antes del paseo no dejan. */
+export function claveRecuerdos(ruta) {
+  const cuentas = [];
+  let van = [], donde = null;
+  const junta = () => { if (van.length) cuentas.push(donde); van = []; };
+  for (const p of ruta.pasadas) {
+    if (p.turno == null) continue;
+    const { id, clase, region } = lugarDeParada(p);
+    if (clase === 'hito') { cuentas.push('oro'); continue; }
+    if (region !== donde) { junta(); donde = region; }
+    van.push(\`\${clase}_\${id}_\${region}\`);
+    if (van.length === 6) junta();
+  }
+  return \`\${cuentas.slice(-18).join('.')}:\${van.join('.')}\`;
+}
+/** La última llegada a cada lugar, de la más antigua`],
+  ],
+  '../../app/static/paisaje-3d.js': [
+    ["import { trajeActual } from './equipo.js';", "import { claveRecuerdos } from './orilla.js';"],
+    ['traje: trajeActual(rutaCercana())', 'traje: claveRecuerdos(rutaCercana())'],
+  ],
+  '../../app/static/orilla-datos.js': [
+    ["import { trajeActual } from './equipo.js';\n", ''],
+    ["import { metros, paseo } from './orilla.js';", "import { claveRecuerdos, metros, paseo } from './orilla.js';"],
+    ['traje: trajeActual(ruta)', 'traje: claveRecuerdos(ruta)'],
   ],
 };
 const sale = new Map();
 for (const [archivo, pares] of Object.entries(CAMBIOS)) {
   let t = readFileSync(join(fuente, archivo), 'utf8').replace('si[i * 4] = v - 9; sw', 'si[i * 4] = v - 50 + (m.demas ? 41 : 18); sw'); // los guardianes solo contaban con los osos de más huesos
   for (const [a, b] of pares) {
-    if (t.includes(b)) continue; // ya lo trajeron los guardianes
+    if (b && t.includes(b)) continue; // ya lo trajeron los guardianes
     if (t.split(a).length !== 2) { console.error(`${archivo}: no encuentro una sola vez «${a.slice(0, 90)}»`); process.exit(1); }
     t = t.replace(a, () => b);
   }
   sale.set(archivo, t);
 }
-const LUCES = new Set(['valle', 'reino', 'remiendo', 'volcan']);
-// El traje del mapa ocupa el lugar de las siete ropas de las paradas: así se ve en la app sea cual sea la parada.
-const mapa = (ids, de) => `// Quién es «Tú» en este mapa.\n${ids.map((i) => `import { vistenTu${NOMBRE[i]}${LUCES.has(i) ? `, luz${NOMBRE[i]}` : ''} } from '${de}tu-${i}.js';`).join('\n')}\nexport const vistenTu = (c) => { const v = { ${ids.map((i) => `...vistenTu${NOMBRE[i]}(c)`).join(', ')} }; for (const t of ['', '-tren', '-senda', '-faro', '-molino', '-cristal', '-nido', '-cabina']) { v['tu' + t] = v['tu-${ids[0]}']; v['caminante' + t] = v['camina-${ids[0]}']; } return v; };\nexport const luzTu = ${LUCES.has(ids[0]) ? `luz${NOMBRE[ids[0]]}` : 'null'};\n`;
-for (const f of ['tu-comun.js', 'tu-remiendo-sombreros.js', ...Object.keys(NOMBRE).map((i) => `tu-${i}.js`)]) copyFileSync(join(aqui, f), join(fuente, f));
+// El traje del mapa ocupa el lugar de las siete ropas de las paradas; lo que cambia con el camino son los recuerdos de la mochila, que van en el nombre: `tu-lago.oro:descanso_casa_bosque` (tu-recuerdos.js).
+const mapa = (ids, de) => `// Quién es «Tú» en este mapa.
+${ids.map((i) => `import { luz${NOMBRE[i]}, POSA_${i.toUpperCase()}, tu${NOMBRE[i]} } from '${de}tu-${i}.js';`).join('\n')}
+import { visteTu } from '${de}tu-comun.js';
+import { leeRecuerdos } from '${de}tu-recuerdos.js';
+
+export { alLlegar } from '${de}tu-motor.js';
+const TRAJES = { ${ids.map((i) => `${i}: tu${NOMBRE[i]}`).join(', ')} };
+let cose = null;
+/** «tu», en la montaña, con su peana; «caminante», en la orilla. Después, los recuerdos de la mochila y, en la orilla del mundo remendado, cómo lleva la vara. */
+const haz = (q) => {
+  const [, quien, resto, como] = /^(tu|caminante)(?:-(.*?))?(-suelta|-echado)?$/.exec(q), traje = TRAJES[resto] ?? TRAJES.${ids[0]};
+  return (m) => visteTu(m, cose, traje(cose), quien === 'tu', { suelta: Boolean(como), echado: como === '-echado', recuerdos: leeRecuerdos(resto) });
+};
+export const vistenTu = (c) => { cose = c; return { tu: haz('tu'), caminante: haz('caminante') }; };
+/** Con qué ropa se arma, si es «Tú» y lo de su mochila cambió. */
+export const deCamino = (q) => (/^(tu|caminante)-/.test(q) ? haz(q) : null);
+export const luzTu = luz${NOMBRE[ids[0]]}, posaTu = POSA_${ids[0].toUpperCase()};
+`;
+for (const f of ['tu-comun.js', 'tu-motor.js', 'tu-recuerdos.js', ...Object.keys(NOMBRE).map((i) => `tu-${i}.js`)]) copyFileSync(join(aqui, f), join(fuente, f));
 for (const [archivo, t] of sale) writeFileSync(join(fuente, archivo), t);
 writeFileSync(join(fuente, 'tu-mapa.js'), mapa(todos ? Object.keys(NOMBRE) : ['valle'], './'));
-for (const i of ['reino', 'remiendo']) writeFileSync(join(fuente, i, 'tu-mapa.js'), mapa([i], './'));
+for (const i of ['reino', 'remiendo']) writeFileSync(join(fuente, i, 'tu-mapa.js'), mapa([i], '../'));
 console.log('Listo.');

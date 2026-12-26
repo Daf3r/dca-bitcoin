@@ -1,6 +1,8 @@
 // «Tú» en el reino: aprendiz de mago. Sombrero de punta doblada, túnica, capa corta por detrás de los brazos, un bastón enroscado y un libro que flota a su lado y le alumbra. Sin emblemas.
 import * as T from 'three';
-import { alumbra, CABEZA, CUERPO, mece, metal, mezcla, palo, pieza, telaDoble, visteTu } from './tu-comun.js';
+import { COMPRA, conLaOtra, entre, HUESOS, lleva, vuelta } from './tu-motor.js';
+import { alumbra, CABEZA, caja, cajita, CUERPO, mece, metal, mezcla, palo, pieza, telaDoble, visteTu } from './tu-comun.js';
+import { paso, tope } from './util.js';
 
 const VIO = '#6b48b8', VIOO = '#4d3390', LILA = '#9a7fe0', ORO = '#ffce5a', OROO = '#d99b2b', FORRO = '#f2b94a', CUERO = '#7a4526', MADERA = '#86603c', MADERAO = '#6a4527', TAPA = '#1f8a8c', TAPAO = '#15696d';
 /** La capa: `s`, de un lado al otro (-1 a 1); `v`, del cuello al ruedo. Pasa por detrás de los brazos y se abre a los lados de la mochila. */
@@ -9,20 +11,74 @@ const capa = (s, v) => {
   return [x, mezcla(49.6, 8.4, v) + 1.4 * k * v, mezcla(hondo, orilla, k) + 1.5 * v * Math.cos(s * 14)];
 };
 /** El libro que flota: dónde queda su lomo. Va afuera del brazo y mira hacia delante: así se lee como libro también en el teléfono, que lo ve de lado, y no le tapa el cachete. */
-export const LIBRO = [-55, 61, -3];
+export const LIBRO = [-59, 95, 0];
+/** Cómo flota: su giro y cuánto va abierto (0, de par en par; 1.5, cerrado). */
+const GIRO = new T.Euler(-0.3, 0.02, 0.1), ABIERTO = 0.52;
+/** Cuatro chispas que salen de él con cada compra, y la hoja que se pasa sola. */
+const CHISPAS = 4;
+const NADA = new T.Matrix4(), UNO = new T.Vector3(1, 1, 1);
+/** Dónde está hecha cada mitad: el lomo, con su giro. */
+const casaDe = (l) => new T.Matrix4().compose(new T.Vector3(...LIBRO), new T.Quaternion().setFromEuler(GIRO), UNO).multiply(new T.Matrix4().makeRotationY(-ABIERTO * l));
+/** La palma debajo del libro: cuando lo lee y cuando se abre. */
+const LEE = { en: [15, 25.5, 36], dedos: [-0.25, 0.1, 1], palma: [0.1, 1, -0.1], polo: [40, 22, 2] }, OFRECE = { en: [36, 43, 31], dedos: [0.3, 0.15, 0.9], palma: [0, 1, 0], polo: [44, 26, -2] };
+/** Dónde queda el libro cuando lo lee, de cara a él, y cuando se abre de par en par con una compra, de cara a quien mira. [x, y, z], giro y cuánto va abierto. */
+const LEYENDO = [[-14, 42, 43.5], [0.86, Math.PI + 0.22, 0], 0.3], ENSENA = [[-37, 63, 34], [-0.2, 0.12, 0.05], 0.1];
+/** Cada cuánto lee y en qué rato: cae entre un saludo y otro (vida.js: `saludo`, cada 13 segundos). */
+const LECTURA = 26, RATO = [8.6, 9.8, 15.2, 16.4];
+/** Lee un rato y le pasa la hoja; con una compra, el libro se abre delante de quien mira, las hojas corren solas y suelta sus chispas mientras el bastón da dos golpes. */
+function gesto(b, art) {
+  const H = b.slice(HUESOS), casa = art.piezas.slice(0, 3).map((x) => x.clone().invert()), P = new T.Vector3(), P2 = new T.Vector3(), Q = new T.Quaternion(), Q2 = new T.Quaternion(), E = new T.Euler(), M = new T.Matrix4(), R = new T.Matrix4(), MANO = new T.Vector3();
+  let k1 = 0, k2 = 0;
+  const hacia = ([p, e], k) => { P.lerp(P2.set(...p), k); Q.slerp(Q2.setFromEuler(E.set(...e)), k); };
+  return {
+    antes(t, op, quieto) {
+      const u = op.compra ?? 99, s = vuelta(t, LECTURA), libre = quieto * (1 - tope((op.saluda ?? 0) * 3)) * (op.manos?.[0] ? 0 : 1);
+      k2 = entre(u, 0.1, 0.95, 3.3, COMPRA - 0.1) * quieto;
+      k1 = entre(s, ...RATO) * libre * (1 - paso(0, 0.05, k2));
+      const golpe = Math.sin((u - 0.6) * Math.PI / 0.6) ** 2 * Number(u > 0.6 && u < 1.8), alza = 0.55 * golpe * quieto;
+      // Con el libro no se acomoda el sombrero: `manos` va siempre, aunque sea vacía.
+      let q = { ...op, manos: op.manos ?? [{ capas: [] }, null] };
+      q = conLaOtra(conLaOtra(q, LEE, paso(0, 1, k1)), OFRECE, k2);
+      return { op: { ...q, baja: (op.baja ?? 0) + 1.15 * k1, gira: (op.gira ?? 0) - 0.16 * k1 - 0.3 * entre(u, 0.3, 0.9, 1.5, 2) * quieto, cielo: Math.max(op.cielo ?? 0, 0.9 * entre(u, 1.5, 2.1, 3.1, 3.8) * quieto) }, alza, en: [31, 41, 20], eje: [0.2, 0.96, 0.1] };
+    },
+    despues(t, op, { K }) {
+      const u = op.compra ?? 99, a = 1 - Math.max(k1, k2);
+      // Flota: sube y baja despacio, y andando se queda un poco atrás.
+      P.set(LIBRO[0] - 2.5 * K, LIBRO[1] + (1.7 * Math.sin(t * 1.25) + 1.2 * K * Math.sin(t * 5)) * a, LIBRO[2] - 7 * K);
+      Q.setFromEuler(E.set(GIRO.x + 0.05 * Math.sin(t * 0.9), GIRO.y + 0.1 * Math.sin(t * 0.6), GIRO.z + 0.05 * Math.sin(t * 0.8 + 1)));
+      hacia(LEYENDO, k1); hacia(ENSENA, k2);
+      const s1 = Math.sin(Math.PI * k1), s2 = Math.sin(Math.PI * k2);
+      P.x -= 13 * s1 + 11 * s2; P.y -= 5 * s1 + 3 * s2; P.z += 9 * s1 + 3 * s2;
+      const abre = ABIERTO + (LEYENDO[2] - ABIERTO) * k1 + (ENSENA[2] - ABIERTO) * k2 + 0.05 * Math.sin(t * 1.1) * a;
+      M.compose(P, Q, UNO);
+      for (const l of [-1, 1]) lleva(H[l < 0 ? 0 : 1], R.makeRotationY(-abre * l).premultiply(M), casa[l < 0 ? 0 : 1]);
+      // La hoja va de un lado al otro: una vez mientras lee, y corriendo con una compra.
+      const s = vuelta(t, LECTURA), pasa = k2 > 0.3 ? (u > 1 && u < 2.9 ? ((u - 1) / 0.38) % 1 : 0) : paso(12.1, 13.1, s) * Number(k1 > 0), ang = mezcla(-abre, -Math.PI + abre, pasa * pasa * (3 - 2 * pasa));
+      lleva(H[2], R.makeRotationY(ang).setPosition(0, 0, 3.7 / Math.cos(abre)).premultiply(M), casa[2]);
+      // Las chispas salen del libro y le dan la vuelta al sombrero.
+      for (let i = 0; i < CHISPAS; i++) {
+        const v = tope((u - 1.05 - i * 0.24) / 1.7), w = v > 0 && v < 1 ? Math.sin(Math.PI * v) ** 0.6 : 0, g = -2.2 + 4.6 * v + i * 0.35;
+        P2.set(Math.sin(g) * 50, 118, Math.cos(g) * 46 + 4); P2.lerp(P, (1 - v) ** 3); P2.y += 16 * Math.sin(Math.PI * v);
+        lleva(H[3 + i], w ? R.makeRotationY(t * 5 + i).scale(MANO.setScalar(1.5 * w)).setPosition(P2) : R.makeScale(1e-4, 1e-4, 1e-4).setPosition(0, 30, 0), SUBIDA);
+      }
+    },
+  };
+}
+const SUBIDA = new T.Matrix4().makeTranslation(0, -30, 0);
 /** Media parte del libro, de un lado del lomo: la tapa, sus esquinas de oro y las hojas, que alumbran. */
 function mitad(m, l) {
-  m.en({ ry: -0.52 * l }, () => {
+  m.en({ ry: -ABIERTO * l }, () => {
     m.bloque(14.4, 19.4, 1.5, TAPA, { x: 7.4 * l, r: 0.6 });
-    m.bloque(13, 17.4, 2.4, '#e9d8ad', { x: 7 * l, z: 1.7, r: 0.8 });
+    cajita(m, 13, 17.4, 2.4, '#e9d8ad', { x: 7 * l, z: 1.7 });
     metal(m, () => { for (const y of [-8.4, 8.4]) m.bloque(3.4, 3.4, 2.1, '#fff', { x: 13.2 * l, y, z: 0, r: 0.5 }); }, ['#a86c14', '#dda032', '#ffd877', '#fff4cf']);
-    alumbra(m, () => m.bloque(11.8, 16, 0.6, '#fff', { x: 6.8 * l, z: 2.9, r: 0.2 }), '#fff0c4', 1);
-    m.sin(() => { for (const y of [5.4, 2.6, -0.2, -3, -5.8]) m.bloque(y === 5.4 && l < 0 ? 5 : 8.4, 0.75, 0.3, '#c69a57', { x: 6.8 * l, y, z: 3.3, r: 0.1 }); });
+    alumbra(m, () => caja(m, 11.8, 16, 0.6, '#fff', { x: 6.8 * l, z: 2.9 }), '#fff0c4', 1);
+    m.sin(() => { for (const y of [5.4, 2.6, -0.2, -3, -5.8]) caja(m, y === 5.4 && l < 0 ? 5 : 8.4, 0.75, 0.3, '#c69a57', { x: 6.8 * l, y, z: 3.3 }); });
   });
 }
 export const tuReino = (c) => {
   const { prenda, enRopa, anchoTorso, FONDO, sabana, ala } = c, SZ = FONDO + 0.02;
   return {
+    gesto,
     base: { pantalon: '#3a2b63', bota: '#5a3826', suela: '#2a1a14', calcetin: ORO, canaMas: 6, orejas: 'ala' }, mangas: [VIO], puno: ORO,
     encima(m) {
       // Encima de la mochila, dos pergaminos y la manta.
@@ -50,11 +106,14 @@ export const tuReino = (c) => {
       metal(m, () => m.esfera(1, '#fff', { y: 44.6, z: 20.2, sx: 3.5, sy: 3.5, sz: 1.6, n: 14 }), ['#a86c14', '#dda032', '#ffd877', '#fff4cf']);
       m.sin(() => m.esfera(1, '#37c4b4', { y: 44.7, z: 21.5, sx: 1.9, sy: 1.9, sz: 0.9, n: 10 }));
       // El libro: dos mitades, cada una con su hueso, para abrirse y cerrarse (y flotar) sin costar un dibujo más.
-      for (const l of [-1, 1]) pieza(m, new T.Matrix4().makeTranslation(...LIBRO), () => m.en({ x: LIBRO[0], y: LIBRO[1], z: LIBRO[2], rx: -0.3, ry: 0.02, rz: 0.1 }, () => {
+      const enLibro = { x: LIBRO[0], y: LIBRO[1], z: LIBRO[2], rx: GIRO.x, ry: GIRO.y, rz: GIRO.z };
+      for (const l of [-1, 1]) pieza(m, casaDe(l), () => m.en(enLibro, () => {
         mitad(m, l);
         if (l < 0) m.cil(1.7, 1.7, 19.6, TAPAO, { z: -0.2, n: 10 });
         else m.sin(() => m.tubo([[1, -8, 3.2], [1.6, -13, 3.6], [0.6, -16.4, 3], [1.8, -19.6, 3.4]], 0.85, '#d8432f', { n: 5, tramos: 10 }));
       }));
+      pieza(m, casaDe(1), () => m.en(enLibro, () => m.en({ ry: -ABIERTO }, () => m.sin(() => caja(m, 11.6, 15.6, 0.35, '#fff3d2', { x: 6.9 })))));
+      for (let i = 0; i < CHISPAS; i++) pieza(m, NADA, () => alumbra(m, () => m.pon(new T.OctahedronGeometry(1, 0), '#fff', { y: 30, sx: 1.5, sy: 2.6, sz: 1.5 }), i % 2 ? '#ffe08a' : '#c9b2ff', 1.2));
       m.hueso = CUERPO;
     },
     gorro(m) {
@@ -76,6 +135,8 @@ export const tuReino = (c) => {
     },
   };
 };
-/** La luz que da de noche: dónde (en las medidas del oso), de qué tamaño y de qué color. */
-export const luzReino = [[LIBRO[0] + 4, LIBRO[1], LIBRO[2] + 6, 44], '#ffd27a', 0.8];
+/** La luz que da de noche: en qué hueso va (el libro), dónde, de qué tamaño y de qué color. */
+export const luzReino = [HUESOS, [LIBRO[0], LIBRO[1], LIBRO[2] + 6, 44], '#ffd27a', 0.8];
+/** Dónde se posa el búho: en la vuelta del bastón. */
+export const POSA_REINO = [48, 77, 24.8];
 export const vistenTuReino = (c) => ({ 'tu-reino': (m) => visteTu(m, c, tuReino(c)), 'camina-reino': (m) => visteTu(m, c, tuReino(c), false) });

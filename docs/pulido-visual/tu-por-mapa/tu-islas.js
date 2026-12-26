@@ -1,5 +1,6 @@
 // «Tú» en las islas: viajero del aire. Gafas en la frente, una bufanda que el viento se lleva, el planeador plegado a la espalda y una caña con su rehilete, que dice de dónde sopla. Su mapa todavía no existe.
 import * as T from 'three';
+import { HUESOS, lleva, vuelta } from './tu-motor.js';
 import { CABEZA, CUERPO, metal, mezcla, palo, pieza, telaDoble, visteTu } from './tu-comun.js';
 
 const AZUL = '#1f6f8f', AZULO = '#164f69', CREMA = '#fff3dc', CORAL = '#f0604d', CORALO = '#c74434', SOL = '#ffc93c', CUERO = '#7a4526', BAMBU = '#d9b05a', BAMBUO = '#a97c33', ORO = '#ffce5a', AGUA = '#57d3cf', PELO = '#fffaf2';
@@ -18,6 +19,7 @@ export const tuIslas = (c) => {
     m.torno([[7, -1.9], [8.4, 0], [7, 1.9]], CUERO, { x: 3.6 * l, y: 21, z: -1.6, rz: -0.16 * l, sz: 0.62, n: 18 });
   });
   return {
+    gesto,
     base: { pantalon: '#caa368', bota: '#6b3f26', suela: '#2a1a14', calcetin: CREMA, canaMas: 7, orejas: 'arriba' }, mangas: [AZUL], puno: CREMA,
     encima(m) { for (const l of [-1, 1]) ala1(m, l); m.bloque(30, 5, 4, CUERO, { y: 33, z: -39.6, r: 1.4 }); },
     ropa(m) {
@@ -61,10 +63,18 @@ export const tuIslas = (c) => {
         for (let i = 0; i < 4; i++) m.en({ rz: (i * Math.PI) / 2 + 0.3 }, () => telaDoble(m, sabana, 6, 5, (u, v) => { const a = mezcla(0, 1.42, v), r = 14 * u; return [Math.sin(a) * r * mezcla(1, 0.78, v), Math.cos(a) * r, 4.2 * Math.sin(v * 1.9) * u * (1 - 0.35 * u)]; }, C4[i], '#fff8ea', -0.35));
         metal(m, () => m.esfera(2.1, '#fff', { z: 2.6, n: 12 }), ['#a86c14', '#dda032', '#ffd877', '#fff4cf']);
       }));
-      m.hueso = 0;
       m.tubo([palo(72, 7, 0.4), palo(72, 7, 4.4)], 1, BAMBUO, { n: 6, tramos: 2 });
       m.tubo([palo(56, -0.6, 1.2), palo(54.6, 2.6, 2.8), palo(48, 3, 2.8), palo(43, 1.4, 2.6)], (t) => 1.3 - 0.4 * t, '#ff8f2e', { n: 6, tramos: 10 });
     },
   };
 };
+/** El eje del rehilete. */
+const EJE = (() => { const [x, y, z] = palo(72, 7); return [x, y, z + 4]; })();
+/** El rehilete da vueltas con el viento, a rachas, y más aprisa cuando camina. Lo que lleva girado sale del reloj y de lo andado, así que nunca brinca. */
+const gesto = (b) => {
+  const F = b[HUESOS + 1], M = new T.Matrix4(), N = new T.Matrix4(), P = new T.Matrix4().makeTranslation(...EJE).multiply(new T.Matrix4().makeRotationY(0.16)), I = P.clone().invert();
+  return { antes: (_t, op) => ({ op }), despues(t, op, { M: vara }) { lleva(F, M.copy(vara).multiply(P).multiply(N.makeRotationZ(-vuelta(t, 1000) * 2.2 - 1.3 * Math.sin(t * 0.55) - (op.zanco ?? 0) * 7)), I); } };
+};
+/** De noche alumbra el eje del rehilete, con una luz de mar: en qué hueso va (la vara, que no da vueltas), dónde, de qué tamaño y de qué color. */
+export const luzIslas = [HUESOS, [EJE[0], EJE[1], EJE[2] + 3, 30], '#8fe9ff', 0.6], POSA_ISLAS = [30, 60, 24];
 export const vistenTuIslas = (c) => ({ 'tu-islas': (m) => visteTu(m, c, tuIslas(c)), 'camina-islas': (m) => visteTu(m, c, tuIslas(c), false) });

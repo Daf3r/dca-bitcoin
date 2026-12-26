@@ -1,10 +1,12 @@
 // Lo que «Tú» lleva en todos los mapas: su cara, su talla y su mochila naranja. Cada mapa pone la ropa, lo que lleva en la mano y lo que va encima de la mochila (tu-valle.js, tu-reino.js…).
 import * as T from 'three';
+import { conVara } from './tu-motor.js';
+import { ponRecuerdos } from './tu-recuerdos.js';
 import { mezcla, paso, tope } from './util.js';
 
 const CUERO = '#7a4526', ORO = '#ffce5a', NARANJA = '#ff8f2e', BLANCO = '#ffffff';
 /** Los huesos que usa: 0 fijo (lo que apoya en el suelo), 1 cuerpo, 2 cabeza, 5 y 6 patas, 13 y 14 pies. De 50 en adelante, una pieza con hueso propio (osos.js: molde). */
-export const FIJO = 0, CUERPO = 1, CABEZA = 2, PATAS = [5, 6], PIES = [13, 14], PIEZA = 50;
+export const FIJO = 0, CUERPO = 1, CABEZA = 2, PATAS = [5, 6], SUELTO = 8, PIES = [13, 14], FALDA = 17, PIEZA = 50;
 /** Por dónde pasa lo que lleva en la mano, a `y` de alto; `l` y `f` lo apartan hacia afuera y hacia delante. La patita derecha se cierra ahí. */
 export const palo = (y, l = 0, f = 0) => [28.2 + (y - 32.6) * 0.2047 + l, y, 18.6 + (y - 32.6) * 0.125 + f];
 
@@ -28,6 +30,17 @@ export const alumbra = (m, f, c, k = 1.3, noche = false) => m.sin(() => {
   q.r -= noche ? 10 : 30;
   for (const { attributes: { color } } of m.partes.slice(n)) for (let i = 0; i < color.count; i++) q.toArray(color.array, i * 3);
 });
+/** Una cajita sin orillas redondas: en lo muy chico o muy delgado no se notan, y pesa la vigésima parte. */
+export const caja = (m, x, y, z, color, o = {}) => m.pon(new T.BoxGeometry(x, y, z), color, o);
+/** La misma, para lo que lleva contorno: sus ocho esquinas miran hacia afuera, y así la línea no se abre en las orillas. */
+export function cajita(m, x, y, z, color, o = {}) {
+  const g = new T.BufferGeometry(), p = [], n = [], k = 1 / Math.sqrt(3);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) for (const c of [-1, 1]) { p.push((a * x) / 2, (b * y) / 2, (c * z) / 2); n.push(a * k * 0.7, b * k * 0.7, c * k * 1.4); }
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+  g.setAttribute('normal', new T.Float32BufferAttribute(n, 3));
+  g.setIndex([0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3]);
+  return m.pon(g, color, o);
+}
 /** Una pieza con hueso propio, en la misma malla: no cuesta un dibujo más. `donde`, por dónde gira. Devuelve su número. */
 export function pieza(m, donde, f) {
   const n = (m.piezas ??= []).length, h = m.hueso;
@@ -74,11 +87,18 @@ export function mochila(m, { encima, rollo = ['#8fae5a', '#a9c474'] } = {}) {
   m.cil(6.2, 6.2, 47, rollo[0], { y: 55.4, z: -30, rz: Math.PI / 2, n: 20 }).sin(() => [-1, 1].forEach((l) => m.cil(4.2, 4.2, 0.6, rollo[1], { x: 23.6 * l, y: 55.4, z: -30, rz: Math.PI / 2, n: 18 }).cil(2.1, 2.1, 0.8, rollo[0], { x: 23.8 * l, y: 55.4, z: -30, rz: Math.PI / 2, n: 14 })));
   for (const x of [-11, 11]) m.torno([[6.2, -1.5], [7.1, 0], [6.2, 1.5]], CUERO, { x, y: 55.4, z: -30, rz: Math.PI / 2, n: 18 });
 }
+/** Lo que en `f` se pone en el hueso `de`, va en `a`: el sombrero que se resbala al recostarse. */
+function enOtroHueso(m, de, a, f) {
+  let h = m.hueso;
+  Object.defineProperty(m, 'hueso', { configurable: true, get: () => h, set: (v) => { h = v === de ? a : v; } });
+  f();
+  Object.defineProperty(m, 'hueso', { configurable: true, enumerable: true, writable: true, value: h });
+}
 /**
  * «Tú» vestido. `t`: { base (lo que cambia del cuerpo: botas, pantalón, orejas), mangas: [izquierda, derecha], puno, ropa, gorro, mano (lo que lleva), encima (de la mochila), manga (lo larga que es) }.
  * @param {any} m @param {any} c con qué se cose (osos.js: COSE)
  */
-export function visteTu(m, { base, enRopa }, t, peana = true) {
+export function visteTu(m, { base, enRopa }, t, peana = true, { suelta = false, echado = false, recuerdos = null } = {}) {
   m.hueso = FIJO;
   if (peana) m.cil(24.5, 25.5, 6.4, NARANJA, { y: -4.2, z: 2, n: 56 }).torno([[23.2, -1], [26.4, -1.4], [26.6, 0.2], [25.6, 1], [23.4, 0.8]], BLANCO, { z: 2, n: 56 }).cil(23.6, 23.6, 1.4, NARANJA, { y: -0.5, z: 2, n: 56 });
   const [a, b = a] = t.mangas, brazo = (manga) => ({ manga, puno: t.puno, ...(t.manga && { largo: t.manga }) });
@@ -86,9 +106,12 @@ export function visteTu(m, { base, enRopa }, t, peana = true) {
     t.ropa(m);
     for (const l of [-1, 1]) cinta(m, enRopa, [[1.18 * l, 28], [0.9 * l, 34], [0.8 * l, 42], [0.98 * l, 48.6], [1.6 * l, 50.8], [2.3 * l, 48.6], [2.6 * l, 44]], 1.8, '#c4622a', 0.9, 24, 7);
     mochila(m, t);
+    if (recuerdos) ponRecuerdos(m, recuerdos);
   });
-  t.gorro(m);
-  m.hueso = FIJO;
-  t.mano(m);
+  if (echado) enOtroHueso(m, CABEZA, SUELTO, () => t.gorro(m)); else t.gorro(m);
+  // En la orilla del mundo remendado a veces la guarda: ahí va en el hueso de la falda, que con pantalón no se usa (remiendo/detenido.js).
+  m.hueso = suelta ? FALDA : FIJO;
+  const vara = suelta ? (t.mano(m), -1) : pieza(m, new T.Matrix4(), t.mano);
+  m.mueve = (anima, _quien, b, art) => conVara(anima, b, art, { vara, suelta, gesto: t.gesto, mejilla: t.mejilla, gira: t.gira });
 }
 export { mezcla, paso, tope };

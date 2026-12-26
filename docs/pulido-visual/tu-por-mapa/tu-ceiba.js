@@ -1,6 +1,7 @@
 // «Tú» en la ceiba: sube por el árbol más grande. Arnés de cintas, la cuerda enrollada sobre la mochila, una cinta tejida en la frente con su flor y una hoja gigante de sombrilla. Su mapa todavía no existe.
 import * as T from 'three';
-import { CABEZA, cinta, metal, mezcla, mosqueton, palo, telaDoble, visteTu } from './tu-comun.js';
+import { HUESOS } from './tu-motor.js';
+import { alumbra, CABEZA, cinta, metal, mezcla, mosqueton, palo, telaDoble, visteTu } from './tu-comun.js';
 
 const CREMA = '#fbe6bd', FUCSIA = '#d6336c', FUCSIAO = '#a3224f', VERDE = '#3f9c55', VERDEC = '#86cc6e', NERVIO = '#d3ec9a', TALLO = '#6fae4a', CUERDA = '#f0cf86', CUERDAO = '#cda255', ORO = '#ffce5a', AGUA = '#29b3a6';
 /** La hoja, de las grandes de orilla de río, con forma de corazón: `u`, de donde la sostiene el tallo a la orilla; `a`, hacia dónde (0, la punta). Cae por la orilla, como un paraguas. */
@@ -58,4 +59,6 @@ export const tuCeiba = (c) => {
     },
   };
 };
+/** De noche, dos cocuyos posados en la orilla de la hoja: en qué hueso va (la vara), dónde, de qué tamaño y de qué color. */
+export const luzCeiba = [HUESOS, [18, 97, 20, 32], '#d8ff8a', 0.6], POSA_CEIBA = [34, 104, -8];
 export const vistenTuCeiba = (c) => ({ 'tu-ceiba': (m) => visteTu(m, c, tuCeiba(c)), 'camina-ceiba': (m) => visteTu(m, c, tuCeiba(c), false) });

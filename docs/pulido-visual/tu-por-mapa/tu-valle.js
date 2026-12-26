@@ -1,11 +1,14 @@
 // «Tú» en el valle: montañista. Casco con su linterna, chaqueta roja, arnés, la cuerda cruzada al pecho y el piolet por vara.
 import * as T from 'three';
+import { brinquitos, COMPRA, conLaOtra, entre } from './tu-motor.js';
 import { alumbra, CABEZA, cinta, metal, mezcla, mosqueton, palo, visteTu } from './tu-comun.js';
 
 const ROJO = '#d63f2e', ROJOO = '#a92c22', NAVY = '#27355c', AMARILLO = '#ffc42e', AMARILLOO = '#e39a17', CUERDA = '#28a79d', CUERDAO = '#1a7f79', CINTA = '#f3e9d6', MADERA = '#c98d4c', CUERO = '#6b3d22', ORO = '#ffce5a';
 export const tuValle = (c) => {
   const { prenda, enRopa, enTorso, anchoTorso, FONDO, visera } = c, SZ = FONDO + 0.02;
   return {
+    gesto,
+    gira: 1.1,
     base: { pantalon: NAVY, bota: '#7a4425', suela: '#2a1a14', calcetin: AMARILLO, canaMas: 7 }, mangas: [ROJO], puno: NAVY,
     ropa(m) {
       prenda(m, ROJO, 16.5);
@@ -62,6 +65,19 @@ function pala() {
   const f = new T.Shape([[0, 1.6], [-4, 1.9], [-8.4, 4.4], [-9.4, -0.2], [-8.4, -4.2], [-4, -1.8], [0, -1.6]].map((p) => new T.Vector2(...p)));
   return new T.ExtrudeGeometry(f, { depth: 1.3, bevelEnabled: true, bevelSize: 0.5, bevelThickness: 0.5, bevelSegments: 1, curveSegments: 4 }).rotateX(Math.PI / 2).translate(0, 0.9, 0);
 }
-/** La luz que da de noche: dónde (en las medidas del oso), de qué tamaño y de qué color. */
-export const luzValle = [[0, 90, 34, 34], '#ffe6b0', 0.75];
+/** El puño arriba, por fuera de la oreja. */
+const PUNO = { en: [50, 77, 5], dedos: [-0.35, 0.75, 0.5], palma: [-0.8, 0, 0.35], polo: [48, 44, -2] };
+/** Una compra: levanta el piolet, con el otro puño arriba y dos brinquitos, y lo vuelve a plantar. */
+const gesto = () => ({
+  antes(t, op, quieto) {
+    const u = op.compra ?? 99, k = entre(u, 0.15, 0.85, 3.2, COMPRA - 0.1) * quieto, bombea = Math.sin((u - 0.8) * 7.6) * entre(u, 0.8, 1.1, 2.7, 3.1);
+    if (!k) return { op };
+    return { op: { ...conLaOtra(op, PUNO, entre(u, 0.35, 1, 3, COMPRA - 0.3) * quieto), brinca: brinquitos(u, 0.95), cielo: 0.45 * k }, alza: k, en: [38.5, 57 + 3.2 * bombea, 16], eje: [0.4, 0.9, -0.02 + 0.06 * bombea] };
+  },
+  despues() {},
+});
+/** La luz que da de noche: en qué hueso va (la cabeza: mira hacia donde él mira), dónde, de qué tamaño y de qué color. */
+export const luzValle = [CABEZA, [0, 41, 34, 34], '#ffe6b0', 0.75];
+/** Dónde se posa el búho: en la cabeza del piolet. */
+export const POSA_VALLE = [36, 67, 22.8];
 export const vistenTuValle = (c) => ({ 'tu-valle': (m) => visteTu(m, c, tuValle(c)), 'camina-valle': (m) => visteTu(m, c, tuValle(c), false) });
