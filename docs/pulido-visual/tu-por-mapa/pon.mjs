@@ -25,8 +25,10 @@ const CAMBIOS = {
   ],
   'vida.js': [
     // El capote, cuando llueve. No se quita el sombrero.
-    ["  let abrigo = null, puesto = 'tren',", "  let abrigo = null, capote = null, puesto = 'tren',"],
-    ['    grupo: G, todos,\n', '    grupo: G, todos,\n    /** «Tú» se pone el capote mientras llueve. */\n    llueve(si) { if (si) capote ??= yo.viste(\'capote\'); if (capote) capote.visible = si; },\n'],
+    ["  let abrigo = null, puesto = 'tren',", "  let abrigo = null, capote = null, mojado = false, lleva = '', puesto = 'tren',"],
+    ['    grupo: G, todos,\n', '    grupo: G, todos,\n    /** «Tú» se pone el capote mientras llueve. */\n    llueve(si) { if (si === mojado) return; mojado = si; if (si) capote ??= yo.viste(\'capote\'); if (capote) capote.visible = si; this.vistelo(); },\n'],
+    // El capote tapa la mochila: mientras llueve, los recuerdos ni se arman.
+    ['vistelo(traje) { if (traje && traje !== puesto) yo.cambia(`tu-${puesto = traje}`); },', 'vistelo(traje) { if (traje) lleva = traje; const q = mojado ? \':\' : lleva; if (q && q !== puesto) yo.cambia(`tu-${puesto = q}`); },'],
     ["import { brillo, halos } from './camino.js';", "import { brillo, halos } from './camino.js';\nimport { alLlegar, luzTu } from './tu-mapa.js';"],
     ["sube = { anda: 0, zanco: 0 }, mira = volteador();", "sube = { anda: 0, zanco: 0 }, mira = volteador(), llegada = alLlegar();"],
     ['return sube.anda > 0.01 ? (c?.va ? { ...sube, ...c.va } : sube) : { ...de, ...c };', 'return llegada(t, sube, sube.anda > 0.01 ? (c?.va ? { ...sube, ...c.va } : sube) : { ...de, ...c }, c);'],

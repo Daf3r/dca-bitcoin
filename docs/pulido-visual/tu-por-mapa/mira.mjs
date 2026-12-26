@@ -1,6 +1,6 @@
 // «Tú» en cada mapa: fotos sueltas y tiras de cuadros. Corre sobre una carpeta donde ya se puso con `pon.mjs`.
 //   MUNDO=<'', reino o remiendo> node mira.mjs <carpeta del repositorio> <lista.json> <salida> [nombre…]
-// Cada toma: { nombre, an, al, doce (el segundo del día en que empieza), dia, noche, alt (por dónde va «Tú», de 0 a 1), cam: { p, o, fov }, cerca: [grados, alto, metros, fov] (la cámara junto a él, que lo sigue), sube (cuánto anda con la compra; así se le ve andar), antes (segundos que corren primero), n, cada (segundos entre
+// Cada toma: { nombre, an, al, doce (el segundo del día en que empieza), dia, noche, alt (por dónde va «Tú», de 0 a 1), cam: { p, o, fov }, cerca: [grados, alto, metros, fov] (la cámara junto a él, que lo sigue), sube (cuánto anda con la compra; así se le ve andar), companero ('perro', 'gato' o 'buho'), antes (segundos que corren primero), n, cada (segundos entre
 // cuadros), col, rec: [x0, y0, x1, y1] (qué parte se guarda, de 0 a 1), compra (a qué segundo de la tira entra una), k (puntos por punto), efectos ('esenciales', 'ninguno'), margen: [arriba, abajo] (lo que dejan libre los textos en una pantalla de pie) }.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -19,7 +19,7 @@ const tuyo = () => { const yo = a.osos.todos.find((o) => o.quien === 'tu').obj.p
 window.pon = async (toma) => {
   q = toma; document.documentElement.dataset.efectos = q.efectos ?? 'todos'; seg = q.doce ?? 43200 + 12; const dia = { hoy: '2027-02-10', turno: '', ...q.dia };
   if (!v) { const c = document.createElement('canvas'); document.body.append(c); v = await montar(c, { caja: () => [q.an, q.al], hora: q.noche ? 'noche' : 'dia', altitud: q.alt ?? 0.6, fijo: true, foto: false, doce: () => seg, dia, alArmar: (x) => { a = x; }, ligero: q.ligero ?? q.an < 600, ...(q.margen && { margen: () => q.margen, pie: () => q.pie ?? 0 }) }); window.v = v; window.a = a; }
-  t += 50; v.ponDia({ ...dia, deUna: true }); v.sube(q.alt ?? 0.6, 0); da(1 / 30, false);
+  t += 50; v.ponDia({ ...dia, deUna: true }); v.sube(q.alt ?? 0.6, 0); v.ponCompanero(q.companero ?? ''); da(1 / 30, false);
   for (let s = q.antes ?? 0.5; s > 0; s -= 1 / 30) da(1 / 30, false);
 };
 window.sigue = (s, compra) => { for (let n = Math.round(s * 30); n-- > 0; ) { da(1 / 30, false); } if (compra !== undefined) v.sube(compra, 2600); };

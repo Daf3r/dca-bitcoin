@@ -103,13 +103,13 @@ export function capote(m, { sabana, enRopa }, { tela, forro, orilla, sube = 0, p
   const frente = (s, v) => enRopa(s * mezcla(0.72, 1.02, v), mezcla(50.2, 20.5 + 3.5 * s * s, v), mezcla(1.4, 5.6, v ** 0.7) + pecho * paso(0, 0.2, v) * (1 - 0.6 * v) + 0.5 * v * Math.cos(s * 11));
   const ruedo = (f, u0, u1, n) => Array.from({ length: n + 1 }, (_, i) => f(mezcla(u0, u1, i / n), 1)), canto = (f, s, n, al) => Array.from({ length: n }, (_, i) => f(s, al ? 1 - (i + 1) / n : i / n));
   m.hueso = CUERPO;
-  telaDoble(m, sabana, 26, 12, (u, v) => atras(2 * u - 1, v), forro, tela, 1);
-  telaDoble(m, sabana, 14, 6, (u, v) => frente(1 - 2 * u, v), forro, tela, 1);
-  m.tubo([...canto(atras, -1, 8), ...ruedo(atras, -1, 1, 26), ...canto(atras, 1, 8, true)], 0.85, orilla, { n: 5, tramos: 54 });
-  m.tubo([...canto(frente, -1, 5), ...ruedo(frente, -1, 1, 14), ...canto(frente, 1, 5, true)], 0.85, orilla, { n: 5, tramos: 36 });
-  m.torno([[13.2, 47.6], [17.6, 47.8], [19, 50.2], [17.6, 52.8], [13.6, 53.4]], tela, { sz: 0.97, n: 30 });
+  telaDoble(m, sabana, 18, 8, (u, v) => atras(2 * u - 1, v), forro, tela, 1);
+  telaDoble(m, sabana, 10, 4, (u, v) => frente(1 - 2 * u, v), forro, tela, 1);
+  m.sin(() => m.tubo([...canto(atras, -1, 8), ...ruedo(atras, -1, 1, 18), ...canto(atras, 1, 8, true)], 1.05, orilla, { n: 5, tramos: 40 })
+    .tubo([...canto(frente, -1, 5), ...ruedo(frente, -1, 1, 10), ...canto(frente, 1, 5, true)], 1.05, orilla, { n: 5, tramos: 24 }));
+  m.torno([[13.2, 47.6], [17.6, 47.8], [19, 50.2], [17.6, 52.8], [13.6, 53.4]], tela, { sz: 0.97, n: 18 });
   // Dos broches más, por el pecho.
-  m.sin(() => { for (const v of [0.36, 0.68]) { const [x, y, z] = frente(0, v); m.esfera(1.5, orilla, { x, y, z: z + 1.5, sz: 0.5, n: 10 }); } });
+  m.sin(() => { for (const v of [0.36, 0.68]) { const [x, y, z] = frente(0, v); m.esfera(1.5, orilla, { x, y, z: z + 1.5, sz: 0.5, n: 7 }); } });
   cose?.(m, { atras, frente });
   if (broche) m.en({ y: 48.6, z: 19.6, rx: -0.1 }, () => broche(m));
 }

@@ -1,80 +1,176 @@
-# Un «Tú» propio para cada mapa (bocetos, primera vuelta)
+# Un «Tú» propio para cada mapa
 
-Lo pidió el dueño: «pensaba mejorar el oso escalador, siempre es el mismo en todos los mapas». Aquí está el modelo de los seis y los tres primeros puestos en su mapa. **Falta su visto bueno**; el movimiento va en la segunda vuelta.
+Ficha para ponerlos en la app (26 dic 2026). Segunda vuelta terminada: modelos, movimiento, recuerdos, lluvia, orilla y la app con sus textos. El dueño aprobó los seis en la primera.
 
-**Lo que no cambia**: la cara, la talla, el pelo blanco, la mochila naranja, la peana y la cinta naranja en lo que lleva en la mano. Un solo sombrero.
+Lo pidió así: «pensaba mejorar el oso escalador, siempre es el mismo en todos los mapas». Valle, reino y mundo remendado quedan listos. Islas, volcán y ceiba esperan en modelo hasta que exista su mapa.
+
+**Decidido, no se vuelve a preguntar**
+- En el mundo remendado lleva **boina de retazos**.
+- **Manda el traje del mapa.** Cada parada deja un recuerdo prendido en la mochila, en lugar de cambiarle la ropa.
+
+**Lo que no cambia**: la cara, la talla, el pelo blanco, la mochila naranja, la peana y la cinta naranja en lo que lleva en la mano. Un solo sombrero, siempre.
+
+## Cómo se ponen
+
+```bash
+node docs/pulido-visual/montana-siguiente/guardianes/pon.mjs .   # si también van los guardianes, primero ellos
+node docs/pulido-visual/tu-por-mapa/pon.mjs .                    # si algo no está como espera, no toca nada
+node valle3d/compilar.mjs --app
+```
+
+Se probaron los dos juntos el 26 dic sobre el `main` de ese día (`c0655639`, con el lote 21). Entran sin conflictos.
+
+| Archivo nuevo en `valle3d/fuente/` | Qué es |
+|---|---|
+| `tu-valle.js`, `tu-reino.js`, `tu-remiendo.js` | el traje de cada mapa, sus gestos y su luz |
+| `tu-comun.js` | lo que comparten: mochila, vara, capote, telas |
+| `tu-motor.js` | cómo mueve la vara: el paso, la compra, el saludo |
+| `tu-recuerdos.js` | los recuerdos de la mochila |
+| `tu-mapa.js` (uno por mapa; lo escribe `pon.mjs`) | quién es «Tú» aquí. Cada mapa baja solo el suyo |
+
+Lo que cambia en los demás, con su porqué dentro de `pon.mjs`:
+- `osos.js`, `gestos.js`, `vida.js`: un oso puede llevar piezas con hueso propio, y «Tú» se viste de su mapa.
+- `montar.js`: se voltea en medio segundo (hoy tarda dos décimas y se ve como un tirón) y le avisa que llueve.
+- `orilla.js`, `companero.js`: lo mismo junto al lago, y el búho se posa en la vara nueva.
+- `remiendo/gestos-mundo.js`, `remiendo/detenido.js`: primero termina el gesto de la compra y luego hace lo del lugar. Si no, uno corta al otro.
+- En la app, `orilla.js` (`claveRecuerdos`), `paisaje-3d.js` y `orilla-datos.js`: mandan los recuerdos donde antes mandaban la ropa de la última parada.
+
+## Quiénes son
 
 ![Los seis, por seis lados](img/seis-lados.webp)
 
-| Mapa | Quién es | En la cabeza | En la mano | En la mochila | De noche alumbra |
+| Mapa | Quién es | En la cabeza | En la mano | Sobre la mochila | De noche alumbra |
 |---|---|---|---|---|---|
-| Valle | Montañista: chaqueta roja, arnés y la cuerda cruzada al pecho | Casco amarillo | Piolet | La manta enrollada | La linterna del casco |
-| Reino | Aprendiz de mago: túnica y capa corta, por detrás de los brazos | Sombrero de punta doblada | Bastón enroscado | Pergaminos y manta | **El libro que flota a su lado** |
-| Remendado | Aventurero: chaqueta de retazos, **un parche por mundo cruzado** (en el pecho y en la mochila) | **Boina de retazos** (propuesta; ver abajo) | Aguja larga, con el hilo del camino en el ojo | Un carrete de hilo | El hilo |
-| Islas | Viajero del aire: chaqueta cruzada y bufanda al viento | Gafas en la frente | Caña con rehilete | El planeador plegado | Por decidir |
-| Volcán | Abrigo de lona, pañuelo grande, botas gruesas y tecomate | Sombrero de fieltro | Vara de gancho | Una cobija | **El farol**, que cuelga de la vara |
-| Ceiba | Arnés de cintas y mosquetones | Cinta tejida con una flor | Hoja gigante de sombrilla | La cuerda enrollada | Por decidir |
+| Valle | Montañista: chaqueta roja, arnés y la cuerda al pecho | Casco amarillo | Piolet | La manta enrollada | La linterna del casco |
+| Reino | Aprendiz de mago: túnica y capa corta | Sombrero de punta doblada | Bastón enroscado | Pergaminos y manta | El libro que flota a su lado |
+| Remendado | Aventurero: chaqueta de retazos, un parche por mundo cruzado | Boina de retazos | Aguja larga, con el hilo del camino | Un carrete de hilo | El hilo |
 
-## En su mapa
+## Cómo se mueve
 
-| | Día | Noche |
+| | En tiras | En su mapa, de día y de noche |
 |---|---|---|
-| Valle | ![](img/valle-pc-dia.webp) | ![](img/valle-pc-noche.webp) |
-| Reino | ![](img/reino-pc-dia.webp) | ![](img/reino-pc-noche.webp) |
-| Remendado | ![](img/remiendo-pc-dia.webp) | ![](img/remiendo-pc-noche.webp) |
+| Valle | [mov-valle](img/mov-valle.webp) | [vivo-valle](img/vivo-valle.webp) |
+| Reino | [mov-reino](img/mov-reino.webp) | [vivo-reino](img/vivo-reino.webp) |
+| Remendado | [mov-remiendo](img/mov-remiendo.webp) | [vivo-remiendo](img/vivo-remiendo.webp) |
 
-En el teléfono (390 × 844), donde mide unos 55 px de alto: [las seis juntas](img/telefono.webp). De cerca: [img/de-cerca.webp](img/de-cerca.webp).
+- **El paso**: se echa a la cuesta, planta la vara con el pie contrario y se apoya en ella. La punta no resbala.
+- **Al entrar una compra** (4.4 segundos, al llegar): en el valle alza el piolet y brinca; en el reino el libro se abre sobre su patita y suelta chispas; en el remendado da dos puntadas y el hilo corre.
+- **En reposo**: saluda; en el valle se acomoda la correa del casco, en el remendado la bufanda, y en el reino baja el libro, lee y pasa la hoja.
+- Todo sale del reloj y de lo andado: a la misma hora se ve igual en todos los aparatos.
 
-## Lo que propongo distinto del encargo
+## Los recuerdos de la mochila
 
-- **El sombrero del remendado.** El dedal dorado de la primera vuelta se leía como un colador (sigue en `seis-lados`, `de-cerca`, `telefono` y `remiendo-*`, que son de antes). Hay tres opciones en `img/remendado-sombreros.webp` y en `tu-remiendo-sombreros.js`; se elige con `cabeza` en `tu-remiendo.js`, que hoy trae la boina:
-  - **a · Boina de retazos: la recomendada.** Es la que mejor se reconoce de lejos: ancha, ladeada y de color, se separa de la cara blanca y va con la chaqueta. Tapa media oreja derecha. 53,142 triángulos.
-  - **b · Dedal de plata.** Más bajo, con hoyuelos finos y borde liso, y aun así de lejos parece un colador; de noche se confunde con los edificios. 52,292.
-  - **c · Capucha corta.** Deja libres las orejas y se ve bonita de lado, pero de frente casi solo se ve la cara: pierde los retazos. 52,982.
-- **El rehilete** (islas): dice de dónde sopla el viento y puede girar más rápido el día que entra una compra.
-- **Cada uno lleva su luz**: así de noche también se distinguen.
+![Con uno, con seis y llena](img/recuerdos.webp)
+
+- Cada clase de lugar tiene su sitio fijo: descanso, oficio y viaje bajo la tapa; animales, cruce y naturaleza en la bolsa. Así siempre van ordenados.
+- **Al completar una región**, sus seis se juntan en una cuenta de su color, en el cordón de la tapa, y los sitios quedan libres. **Una etapa** deja una cuenta de oro.
+- **Nunca hay más de seis recuerdos y 18 cuentas**, por mucho que se camine. Si hay más, quedan las últimas.
+- Tienen dibujo propio los seis del lago y los seis de la costura. Los de otras regiones llevan la figura de su clase, del color de la región.
+- Las paradas de antes del paseo no dejan recuerdo.
+- Van cosidos en la misma malla: no cuestan un dibujo más.
+
+## La boina
+
+![Por seis lados y a su tamaño](img/boina.webp)
+
+Siete gajos de otro color, cosidos con el hilo del camino. Pesa unos 3,000 triángulos menos que el dedal.
+
+## Un solo sombrero
+
+![Con lluvia y en Navidad](img/sombreros.webp)
+
+| Cuándo | Qué lleva |
+|---|---|
+| Siempre | el sombrero de su mapa y ningún otro |
+| Llueve | encima, el capote de su mapa, **sin capucha**: cubre la mochila y deja libres los brazos. Amarillo en el valle, verde azulado en el reino, mostaza con retazos en el remendado ([en su mapa](img/lluvia.webp)) |
+| Navidad | la bufanda de siempre. Ningún gorro. En el remendado, ese día sin pañuelo, porque el nudo asomaba |
+| Fiestas | nada en la cabeza: el gorrito es de los otros osos |
+
+El capote y la bufanda no coinciden: la lluvia solo cae de mayo a octubre (`cielo.js: epoca`).
+
+## Junto al lago
+
+[Valle y reino](img/orilla-valle-reino.webp) · [remendado](img/orilla-remiendo.webp). En el mundo remendado guarda la aguja y las ocho paradas siguen funcionando: se recuesta en el alfiletero, ayuda en el telar, carga al gatito, jala el cierre. La mochila y sus recuerdos van puestos.
+
+## Los tres compañeros
+
+[En los tres mapas](img/companeros.webp). El gato va en su alforja, el búho se posa en la punta de la vara y el perro se sienta a su lado.
+
+## En la app, con sus textos
+
+Saldos de ejemplo: 28,000, 154,000 y 560,000. A 1920 × 1080 y a 390 × 844: [valle](img/app-valle.webp) · [reino](img/app-reino.webp) · [remendado, con sus guardianes](img/app-remiendo.webp). Los trajes [de cerca](img/de-cerca.webp).
+
+Sin textos: [los tres en el teléfono](img/telefono.webp) y, a 1920, valle [de día](img/valle-pc-dia.webp) y [de noche](img/valle-pc-noche.webp), reino [de día](img/reino-pc-dia.webp) y [de noche](img/reino-pc-noche.webp), remendado [de día](img/remiendo-pc-dia.webp) y [de noche](img/remiendo-pc-noche.webp).
 
 ## Medido
 
-Triángulos con su contorno, al mismo detalle que usa la app. El «Tú» de hoy tiene 40,488; el tope del encargo es 52,634.
+Triángulos con su contorno, al detalle que usa la app. El «Tú» de hoy tiene 40,488; el tope del encargo es 52,634.
 
-| Mapa | Triángulos | Respecto al de hoy | Lo que suma a la descarga (comprimido) |
-|---|---|---|---|
-| Valle | 48,996 | +21 % | 2.8 KB |
-| Reino | 50,832 | +26 % | 3.0 KB |
-| Remendado (con el dedal dorado) | 52,638 | +30 % | 3.0 KB |
-| Islas | 51,292 | +27 % | ~3 KB |
-| Volcán | 42,876 | +6 % | ~3 KB |
-| Ceiba | 50,952 | +26 % | ~3 KB |
+| Mapa | Vacía | Con seis | Llena | El capote, aparte | Lo que suma a la descarga (comprimido) |
+|---|---|---|---|---|---|
+| Valle | 48,996 | 50,472 | 52,140 | 2,760 | 8.4 KB |
+| Reino | 48,572 | 50,048 | 51,716 | 2,820 | 9.2 KB |
+| Remendado | 49,668 | 51,806 | 52,296 | 2,964 | 9.4 KB |
 
-Se ve un solo traje a la vez. De noche suma un dibujo más por el halo de su luz. Los KB de islas, volcán y ceiba son un cálculo, porque su mapa no existe.
+El capote solo se arma si llueve, y tapa la mochila: mientras llueve, los recuerdos ni se dibujan. Así, con capote, son 51,756, 51,392 y 52,632: dentro del tope. La excepción es junto al lago, donde los recuerdos se quedan puestos: con lluvia y la mochila llena llega a 55,260 en el remendado.
 
-**Sin comprobar**: la app completa con los trajes puestos (las fotos son de la escena sola, sin textos encima), una tarjeta gráfica real, un iPhone y la tele, la orilla y el movimiento.
+Ponerse o quitarse el capote rehace el traje una vez (unas 25 milésimas de segundo). Es un dibujo más mientras llueve; de noche, el halo de su luz es otro.
 
-## Lo que ya se ganó y el clima
+| Medida fina, los tres mapas | Hoy | Nuevo |
+|---|---|---|
+| La patita se despega de la vara | 12 y 40° | 0 y menos de 0.8° |
+| La punta resbala al apoyarse (mediana) | 44.7 por segundo | 0 |
+| La vara entra en el cuerpo o la cabeza | — | 0.8 como mucho, al alzar el piolet |
+| La patita izquierda entra en la ropa | 6.7 | 4.6 |
+| La patita entra en la cabeza | 5.9 | 0 al saludar; 2.4 en la compra |
 
-En la escena en 3D de hoy **no están** el capote, ni la cuerda, el piolet y los parches del campamento 48: solo existen en el dibujo. La bufanda de Navidad sí está. Así quedaría cada cosa:
+(En centésimas de su altura. Entre 1 y 5 es el pelo tocando la tela: no se ve.)
 
-- **Bufanda de Navidad**: la misma de hoy encima de la ropa, probada en los tres primeros. En el remendado ese día se le quita el pañuelo, porque el nudo asomaba. En islas y volcán ocupa el lugar de su bufanda y de su pañuelo.
-- **Capote**: del color de cada mapa y siempre por encima de la mochila. En la ceiba no hace falta: la hoja es el paraguas.
-- **Cuerda, piolet y parches**: en el valle ya son parte del traje, así que lo ganado se nota en que son dorados; en los otros, la cuerda va enrollada a un lado de la mochila y los parches, en su bolsillo.
-- **Las siete ropas de las paradas** (`arte-paradas.js: trajeDeRuta`): ver la pregunta de abajo.
+Pasan con los trajes puestos: `test_api` (2,346 comprobaciones), `la_subida` en el reino y en el remendado, `trajes_del_valle` y la parte del valle de `subida_3d`. En `movimiento.mjs --fino orilla` no hay ningún aviso de «Tú» que no salga ya hoy.
 
-## Falta decidir
+## Qué no hay que romper
 
-1. **Las ropas de las paradas.** Hoy «Tú» se cambia de ropa en cada parada. Propongo que mande el traje del mapa y que la parada solo deje un recuerdo prendido en la mochila.
-2. **Boina, dedal o capucha** en el remendado. La boina y la capucha pasan el tope por 508 y 348 triángulos: en la segunda vuelta se baja con la que se elija.
+- **Una sola pieza por vara, y siempre en el mismo orden** en todas las variantes de un mapa: el hueso se cuenta por orden.
+- **La patita sigue a la vara, no al revés** (`conVara`). Un gesto nuevo dice dónde está la vara.
+- **Primero la compra, después lo del lugar.**
+- **El libro del reino va por fuera de la oreja** (`LIBRO`): más cerca, en el teléfono se pierde contra la mochila.
+- **Los recuerdos van en el nombre del traje**, sin comas ni guiones dentro.
+- **El capote no lleva capucha**: con capucha serían dos sombreros.
 
-## Segunda vuelta, con el visto bueno
+## Lo que le toca al lote
 
-El paso con peso y apoyo en la vara, la compra (el libro se abre, el hilo corre, el piolet se levanta), el reposo y la noche de cada uno, en tiras de cuadros; y las variantes sentadas y sin vara que usa la orilla. El libro, el rehilete y el farol ya tienen su propio hueso para moverse.
+1. **`equipo.js`, las perchas con las siete ropas**: ya no cambian nada en 3D. Pasan a enseñar los recuerdos, o se quitan. En el dibujo de respaldo todo sigue igual.
+2. **Las fotos donde sale «Tú»** (`foto-visita-*`, `foto-cerro-tu-*` y las demás donde aparezca) hay que volver a tomarlas. En las de visita del reino conviene correr un poco al hermano de la izquierda: el libro le queda encima.
+3. **El rótulo de la cima en el mundo remendado**: entre 500k y 1M, a 1920, la boina roza el «1M». Con unos 8 px más a la izquierda basta.
+4. **El capote aparece de una vez** cuando empieza a llover. Si se quiere ver cómo se lo pone, falta ese gesto.
+5. Una entrada en `CAMBIOS`, y `verificar_todo.mjs` completo con Lighthouse.
+
+## Islas, volcán y ceiba
+
+![Con su luz de noche](img/sin-mapa.webp)
+
+| Mapa | Quién es | En la cabeza | En la mano | Sobre la mochila | De noche alumbra | Triángulos |
+|---|---|---|---|---|---|---|
+| Islas | Viajero del aire: chaqueta cruzada y bufanda al viento | Gafas en la frente | Caña con rehilete, que gira con el viento | El planeador plegado | El eje del rehilete, con luz de mar | 51,292 |
+| Volcán | Abrigo de lona, pañuelo grande, botas gruesas y tecomate | Sombrero de fieltro | Vara de gancho | Una cobija | El farol que cuelga de la vara | 42,876 |
+| Ceiba | Arnés de cintas y mosquetones | Cinta tejida con una flor | Hoja gigante de sombrilla, inclinada hacia adelante | La cuerda enrollada | Dos cocuyos posados en la hoja | 51,180 |
+
+Cuando exista su mapa:
+- Con la mochila llena, islas y ceiba pasarían el tope por unos 1,700 triángulos: hay que bajarles algo.
+- Les falta el capote de islas y volcán. **La ceiba no lleva**: la hoja es el paraguas.
+- Falta revisarlos andando; las piezas que se mueven solas ya tienen su hueso.
+- Se prueban hoy mismo en el valle con `pon.mjs <copia> --solo=islas` (o `volcan`, `ceiba`).
+
+## Sin comprobar
+
+Una tarjeta gráfica real, un iPhone y la tele: aquí todo se pinta por software. Tampoco Lighthouse ni `verificar_todo.mjs` completo, que van con el lote.
 
 ## Cómo se prueba
 
-`pon.mjs` pone los trajes en una copia del repositorio, `mira.mjs` saca las fotos de `tomas.json` y `hoja.mjs`, la hoja de seis lados. Cada mundo compila solo su traje. Si también van los guardianes, primero su `pon.mjs` y después este: se probó con los dos en el mapa remendado.
-
 ```bash
-node pon.mjs <copia del repositorio>           # cada mapa, con el suyo
-node pon.mjs <copia del repositorio> --todos   # los seis en el valle, para la hoja
-MUNDO=reino node mira.mjs <copia> tomas.json <salida> reino-pc-noche
+node pon.mjs <copia del repositorio>                      # cada mapa, con el suyo
+node pon.mjs <copia> --todos                              # los seis en el valle, para la hoja de seis lados
+MUNDO=reino node mira.mjs <copia> tomas.json <salida> reino-pc-noche   # en su mapa
+MUNDO=reino node tira.mjs <copia> <lista.json> <salida>                # tiras de cuadros
+MUNDO=reino node choques.mjs <copia> tu                                # la medida fina
 ```

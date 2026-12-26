@@ -7,7 +7,7 @@ const ROJO = '#d63f2e', ROJOO = '#a92c22', NAVY = '#27355c', AMARILLO = '#ffc42e
 export const tuValle = (c) => {
   const { prenda, enRopa, enTorso, anchoTorso, FONDO, visera } = c, SZ = FONDO + 0.02;
   return {
-    capote: { tela: '#f6c22f', forro: '#c98a12', orilla: '#2b3f73', pecho: 2.6, broche: (m) => m.esfera(2.6, '#2b3f73', { sz: 0.55, n: 12 }) },
+    capote: { tela: '#f6c22f', forro: '#c98a12', orilla: '#2b3f73', sube: 4, pecho: 2.6, broche: (m) => m.esfera(2.6, '#2b3f73', { sz: 0.55, n: 12 }) },
     gesto,
     gira: 1.1, fuera: 7,
     base: { pantalon: NAVY, bota: '#7a4425', suela: '#2a1a14', calcetin: AMARILLO, canaMas: 7 }, mangas: [ROJO], puno: NAVY,
@@ -80,5 +80,5 @@ const gesto = () => ({
 /** La luz que da de noche: en qué hueso va (la cabeza: mira hacia donde él mira), dónde, de qué tamaño y de qué color. */
 export const luzValle = [CABEZA, [0, 41, 34, 34], '#ffe6b0', 0.75];
 /** Dónde se posa el búho: en la cabeza del piolet. */
-export const POSA_VALLE = [36, 67, 22.8];
+export const POSA_VALLE = [40, 67, 22.8];
 export const vistenTuValle = (c) => ({ 'tu-valle': (m) => visteTu(m, c, tuValle(c)), 'camina-valle': (m) => visteTu(m, c, tuValle(c), false) });
