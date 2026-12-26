@@ -74,7 +74,8 @@ function cosidas(m, v) {
 const CARRETE = [-15.6, 100.6];
 function carrete(m, v, hal) {
   const [x, z] = CARRETE, y = altura(x, z) + 0.02; m.en({ x, y, z, ry: 0.5 }, () => { for (const h of [0.14, 2.5]) m.cil(1.12, 1.12, 0.24, '#b98f52', { y: h, n: 22 }).cil(0.86, 0.86, 0.08, '#e9c98a', { y: h + (h > 1 ? 0.15 : 0.14), n: 22 }); m.cil(0.4, 0.4, 2.4, '#8a5f3a', { y: 1.3, n: 12 }); });
-  m.tubo([[x + 1.9, y - 0.4, z - 0.5], [x + 2.5, y + 3.4, z - 0.9], [x + 2.9, y + 5.4, z - 1.1]], (t) => 0.05 + 0.1 * Math.sin(Math.min(1, t * 1.2 + 0.1) * 2.4), '#d5e0dc', { n: 7, tramos: 12 }); m.pon(new T.TorusGeometry(0.26, 0.08, 6, 14).scale(0.7, 1.5, 1), '#d5e0dc', { x: x + 3, y: y + 5.7, z: z - 1.14, rz: -0.18 });
+  // La aguja, clavada en el pasto: gruesa, de acero, con su ojo largo por donde pasa el hilo.
+  { const A = [x + 2.7, y - 0.5, z - 0.5], B = [x + 3.4, y + 7.2, z - 0.86], D = [x + 3.58, y + 8.9, z - 0.94], e = (k, s) => { const t = k / 10, f = Math.sin(t * Math.PI) * 0.34 * s; return [mezcla(B[0], D[0], t) + f, mezcla(B[1], D[1], t), mezcla(B[2], D[2], t) + f * 0.35]; }; m.tubo([A, [mezcla(A[0], B[0], 0.5), mezcla(A[1], B[1], 0.5), mezcla(A[2], B[2], 0.5)], B], (t) => 0.05 + 0.22 * Math.min(1, t * 2.6), ['#8fa3a6', '#f1f6f5'], { n: 9, tramos: 14 }); for (const s of [-1, 1]) m.tubo(Array.from({ length: 11 }, (_, k) => e(k, s)), 0.15, '#e3ecea', { n: 7, tramos: 14 }); m.esfera(0.2, '#e3ecea', { x: D[0], y: D[1], z: D[2], n: 9 }).esfera(0.27, '#e3ecea', { x: B[0], y: B[1], z: B[2], n: 9 }); }
   hal.push([x, y + 1.4, z, 4.2]); void v;
 }
 /** La plaza, de retazos: un piso de cada mundo, y entre uno y otro la costura. */
@@ -85,8 +86,8 @@ vec3 retazos(vec3 P, vec3 c){ vec2 q = P.xz + (vec2(ruido(P.xz*.22), ruido(P.xz*
   vec3 u = t == 0 ? vec3(.60,.62,.66) : t == 1 ? vec3(.90,.62,.40) : t == 2 ? vec3(.30,.50,.42) : t == 3 ? vec3(.93,.80,.56) : t == 4 ? vec3(.42,.36,.40) : t == 5 ? vec3(.50,.68,.76) : vec3(.86,.72,.88); c = mix(c, u*g*1.72, .72); c *= 1. - .35*smoothstep(.8, .1, d); pzL = max(hi, pu); return mix(c, mix(vec3(.66,1.,.78), vec3(.30,1.,.60), uNoche), pzL*.9); }`;
 /** Los colores del techo del kiosco: un gajo de cada mundo. */
 const GAJOS = ['#2a8a60', '#f3e2bd', '#3d62b4', '#f3e2bd', '#e2735a', '#f3e2bd', '#7a55b0', '#f3e2bd', '#3fa9a5', '#f3e2bd', '#e9b95a', '#f3e2bd', '#4a4048', '#f3e2bd', '#5d8a3a', '#f3e2bd'];
-/** El patio de la escuela: los oseznos con poderes practican aquí. Tres aros para pasar volando, su colchón y las capitas tendidas. */
+/** El patio de la escuela: los oseznos con poderes practican aquí. Aquí, las capitas tendidas; los tres portales van en remiendo-a-piezas.js. */
 function patioDePoderes(m, v, hal) {
-  for (const [x, z, h, r, g] of [[4.6, 84.6, 3.4, 1.15, 0.5], [1.6, 80.6, 5.6, 1.25, 0.35], [4.4, 75.6, 8, 1.35, 0.2]]) { const y = altura(x, z); m.cil(0.13, 0.1, h - r + 0.4, '#8a5f3a', { x, y: y + (h - r) / 2, z, n: 7 }); v.pon(new T.TorusGeometry(r, 0.13, 8, 30), '#8dffc8', { x, y: y + h, z, ry: g }); m.pon(new T.TorusGeometry(r + 0.17, 0.09, 6, 30), '#e9b95a', { x, y: y + h, z, ry: g }); hal.push([x, y + h, z, 2.6]); }
+  void v; void hal;
   { const A = [20.2, 84.4], B = [26.4, 81.2], C = ['#c4423a', '#2a8a60', '#3d62b4', '#e9b95a', '#7a55b0'], ya = altura(...A), yb = altura(...B); for (const [[x, z], y] of [[A, ya], [B, yb]]) m.cil(0.09, 0.07, 2.5, '#8a5f3a', { x, y: y + 1.2, z, n: 6 }); m.tubo([[A[0], ya + 2.3, A[1]], [(A[0] + B[0]) / 2, (ya + yb) / 2 + 2, (A[1] + B[1]) / 2], [B[0], yb + 2.3, B[1]]], 0.03, '#f3e2bd', { n: 4, tramos: 10 }); C.forEach((c, i) => { const t = (i + 0.8) / 5.6, x = mezcla(A[0], B[0], t), z = mezcla(A[1], B[1], t), y = mezcla(ya, yb, t) + 2.3 - 1.2 * t * (1 - t); m.placa(new T.Shape([[-0.22, 0], [0.22, 0], [0.46, -1.02], [0.16, -0.92], [-0.14, -1.06], [-0.46, -0.96]].map((q) => new T.Vector2(...q))), 0.05, c, { x, y, z, ry: Math.atan2(-(B[1] - A[1]), B[0] - A[0]) }); }); }
 }
