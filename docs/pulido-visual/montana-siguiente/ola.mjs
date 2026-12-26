@@ -162,6 +162,14 @@ ${FIN}`;
     (t) => { const q = t.match(/ceiba\(m, h, (-?[\d.]+), (-?[\d.]+)\)/); if (!q) throw new Error('no encuentro la ceiba de la plaza'); return t.replace('[CEIBA_,', `[[${q[1]}, ${q[2]}, 2.5],`); }, deTabla],
   // El oficio de cada quien, junto a los de los vecinos. Las que llevan algo con las dos patitas no mueven los brazos al respirar.
   'gestos.js': [['  const OFICIO = {\n', `  const OFICIO = {\n${lee('ola-oficios')}`], ["['panadera', 'maestra', 'musico'].includes(quien), bajo", "['panadera', 'maestra', 'musico', 'velera', 'hielera'].includes(quien), bajo"]],
+  // Sus animales: la gallina y el gallo son aquí frailecillos; los zanates, gaviotas; el garrobo y el cusuco, la foca; y el perro del pueblo tira del trineo (gris, de orejas paradas y arnés rojo).
+  'animales.js': [["const HACER = {", `${lee('ola-animales')}\nconst HACER = {\n  foca: focaDeAqui, frailecillo: frailecilloDeAqui,`],
+    [/  gallina: \(a\) => corral\(.*/, '  gallina: frailecilloDeAqui,'], [/  gallo: \(a\) => corral\(.*/, '  gallo: frailecilloDeAqui,'],
+    [/  zanate: \(a\) => corral\(.*/, "  zanate: (a) => corral(a, { cuerpo: '#fffaf0', ala: '#9fb4c2', cola: ['#fffaf0', '#dfe8ec'], cuello: '#fffaf0', arco: 0, sin: true }),"], ["const patas = sin ? '#3a3f55'", "const patas = sin ? '#f0a23a'"], ["sin ? '#3a3f55' : '#f5a62e'", "sin ? '#f0a23a' : '#f5a62e'"],
+    ["'#b8703c'", "'#7f8f9d'", true], ["'#7c4326'", "'#4d5c69'", true], ["collar(m, 55, 17.8, 17.4, -5, '#d8432f', ORO);", "collar(m, 55, 17.8, 17.4, -5, '#d8432f', ORO); for (const l of [-1, 1]) bola(m, CREMA, 10.6 * l, 66, 14, 10.4, 10, 10);"],
+    (t) => t.replace(/const orejas = \[-1, 1\]\.map\(\(l\) => pieza\(cabeza, \[18 \* l, 90, 1\][\s\S]*?\)\)\);\n/, "const orejas = [-1, 1].map((l) => pieza(cabeza, [15 * l, 91, 0], (m) => oreja(m, l, 14.6, 88, 0, 27, 10.4, C, '#f4b5a0', 0.26)));\n")],
+  // Sus cosas, en la utilería.
+  'utileria.js': [['export const UTILERIA = {', `${lee('ola-cosas')}\nexport const UTILERIA = {\n  ...DE_LA_OLA,`]],
   // El farol de latón que alguien lleva en la mano se enciende de noche: la piel de los osos reconoce ese color.
   'osos.js': [(t) => `${t}\n${lee('ola-gente')}\n${lee('ola-gente-2')}`, ["uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));`", "uNoche)*borde*(.4 + .6*max(normal.y*.5 + .5, 0.));\n    outgoingLight = mix(outgoingLight, vec3(1.25, .82, .34)*(.86 + .24*max(normal.z, 0.)), (1. - smoothstep(.015, .045, distance(diffuseColor.rgb, vec3(1., .716, .254))))*uNoche);`"]],
   'prado.js': V['m-ola-b']['prado.js'].slice(-2), 'anden.js': V['m-ola-a']['anden.js'].slice(-2),
