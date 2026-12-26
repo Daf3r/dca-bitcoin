@@ -33,8 +33,9 @@ export function sueltaLetrero() {
 }
 const ALTA = matchMedia('(min-height: 560px)'); // lo mismo que pide el CSS para que la escena llegue abajo
 /** Con la barra flotando sobre el prado, lo que ella tapa no cuenta para encuadrar. También mientras se espera (499): la escena ya mide lo mismo
- * y nadie volvería a medir al llegar el valle. */
-export const pie = () => ((raiz.hasAttribute('data-tresd') || raiz.hasAttribute('data-espera3d')) && enDock() && ALTA.matches ? $('pestanas').offsetHeight + 22 : 0);
+ * y nadie volvería a medir al llegar el valle. En «Todo junto», en vertical, no hay barra: ahí flota «Anotar» y la escena se desvanece en la página. */
+export const pie = () => (!(raiz.hasAttribute('data-tresd') || raiz.hasAttribute('data-espera3d')) || !ALTA.matches ? 0 : enDock() ? $('pestanas').offsetHeight + 22 : juntoDePie() ? 94 : 0);
+const juntoDePie = () => !raiz.hasAttribute('data-pestanas') && !raiz.hasAttribute('data-tv') && host.clientWidth < host.clientHeight * 1.07;
 /** Lo que dejan libre los textos de arriba y de abajo. */
 export function margen() {
   const suelo = host.getBoundingClientRect(), n = escena.querySelector(':scope > .saldo'), saldo = n.getBoundingClientRect();
@@ -134,9 +135,12 @@ export function rotulero(capa, elValle, mas = []) {
   /** (520) En vertical, el poste va en uno de sus dos sitios del prado (`paseo.js: POSTES`), que los animales rodean, y las letras debajo, entre el
    * poste y la barra: ahí no tapan la fuente ni a nadie. Devuelve lo que ocupan el poste y las letras. */
   function letreroAlPie(b, W) {
-    const [texto, poste] = b.children, [x, y] = valle.caja('letrero'), arriba = host.getBoundingClientRect().top, techo = $('pestanas').getBoundingClientRect().top - arriba - 2, mas = $('anotar').getBoundingClientRect();
+    const [texto, poste] = b.children, [x0, y] = valle.caja('letrero'), arriba = host.getBoundingClientRect().top, mas = $('anotar').getBoundingClientRect();
+    let techo = juntoDePie() ? Math.min(host.clientHeight - 80, mas.width ? mas.top - arriba - 4 : 1e4) : $('pestanas').getBoundingClientRect().top - arriba - 2;
     const alto = W >= 700 ? 78 : W < 360 ? 48 : 60, medio = alto * 0.385;
-    // En la foto (656) el poste no está plantado: si el prado queda bajo la barra, sube hasta que quepan las letras.
+    // En la foto (656) el poste no está plantado: si el prado queda bajo la barra, sube hasta que quepan las letras, y ellas no pisan al globero.
+    const cara = valle.suelto ? valle.caja('globero') : null;
+    if (cara && techo > cara[1] && techo - texto.offsetHeight < cara[3]) techo = cara[1] - 3;
     const hasta = () => Math.min(y + 3, valle.suelto ? techo - texto.offsetHeight - 3 : techo);
     Object.assign(b.style, { left: '0', right: '', width: '', height: '' });
     // El nombre, en un renglón a la derecha de «Anotar». Si se pasa por poco, ese renglón le va por encima al círculo; si no, en dos.
@@ -144,7 +148,9 @@ export function rotulero(capa, elValle, mas = []) {
     texto.style.maxWidth = '';
     const largo = texto.offsetWidth, encima = largo > cabe && largo < cabe + 46 && Math.min(hasta() + texto.offsetHeight, techo) - texto.lastElementChild.offsetHeight <= mas.top - arriba + 1;
     if (largo > cabe && !encima) texto.style.maxWidth = `${cabe}px`;
-    const pie = hasta();
+    const pie = hasta(), plaza = valle.caja('plaza');
+    // Si en la foto el poste sube hasta la plaza, va al claro de la derecha: en su sitio de siempre le tapaba la cara al globero.
+    const x = x0 + (valle.suelto && pie < y && pie > plaza[1] ? (plaza[2] - plaza[0]) * 0.128 : 0);
     const w = Math.min(cabe, Math.max(48, texto.offsetWidth)), h = Math.max(48, texto.offsetHeight), izq = Math.round(Math.max(desde, Math.min(x - w / 2, orilla - w))), sube = Math.round(Math.min(pie + texto.offsetHeight, techo) - h);
     b.style.width = `${w}px`;
     Object.assign(b.style, { left: `${izq}px`, top: `${sube}px` });

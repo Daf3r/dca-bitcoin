@@ -453,6 +453,7 @@ export function velitas(donde) {
 /** Coronas y macetas de flores de papel. [x, z, radio, tonos] */
 export function flores(donde) {
   const m = new Modelo(), az = semilla(51);
+  m.chica = 0.25; // (690) los pétalos hacen sombra: sin ella, en el suelo solo quedaba la de la maceta
   for (const [x, z, r, ...tonos] of donde) m.en({ x, z, ry: az() * 0.6 - 0.3 }, () => {
     m.torno([[0, 0], [0.34 * r, 0], [0.46 * r, 0.5 * r], [0.52 * r, 0.52 * r], [0.5 * r, 0.6 * r], [0.4 * r, 0.56 * r]], '#c9673a', { n: 18 });
     for (let i = 0; i < 16; i++) {

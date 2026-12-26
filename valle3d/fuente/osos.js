@@ -1111,10 +1111,11 @@ function molde(quien, prenda, ...tonos) {
     m.tinte = null;
   }
   for (const k of con ?? []) PRENDAS[k](m, baja);
-  const g = m.geometria(), h = g.attributes.hueso, n = h.count, alto = g.attributes.position;
+  const g = m.geometria(17), h = g.attributes.hueso, n = h.count, alto = g.attributes.position;
   // (641) De la cintura para abajo, la tela y lo que lleva encima (un delantal, el manto) obedecen cada vez más a la falda. Un abrigo corto (el del
   // faro, el del teleférico) no: es tieso y de él cuelgan la mochila y lo demás; con él solo se acorta el paso (peso.js).
-  Object.assign(g.userData, prenda && !con ? molde(quien)[0].userData : { falda: m.falda, vuelo: m.vuelo });
+  const { falda, vuelo } = prenda && !con ? molde(quien)[0].userData : m;
+  Object.assign(g.userData, { falda, vuelo });
   if (g.userData.falda < 9) for (let i = 0; i < h.count; i++) if (h.getX(i) % 100 === CUERPO && alto.getY(i) < CINTURA) h.setX(i, h.getX(i) + 0.98 * tope((CINTURA - alto.getY(i)) / (CINTURA - g.userData.falda - 2)));
   const si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
