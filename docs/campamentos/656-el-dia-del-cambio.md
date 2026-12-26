@@ -1,11 +1,11 @@
 # 656 · El día del cambio
 
-Cada aparato ya puede escoger el reino, con todas sus fotos, y **quien no escoge sigue viendo el valle de siempre**. Así el dueño lo prueba en su computadora, su teléfono y su tele. Que sea el mapa de todos es un PR aparte, de una línea, cuando él dé el visto bueno.
+Cada aparato ya puede escoger el reino, con todas sus fotos, y **quien no escoge sigue viendo el valle de siempre**. **Decidido el 26 dic 2026, no se vuelve a preguntar:** cada quien escoge su mapa, el reino no pasa a ser el de la familia, y lo escogido se recuerda por aparato y no por persona. Si algún día cambiara, así se hace:
 
 ## Encenderlo y volver
 | Para | Qué se hace |
 |---|---|
-| Que la familia vea el reino | En `app/static/mapa.js: MAPAS`, el reino sube al primer renglón: la familia ve el primero. En ese mismo cambio va su entrada en «Qué hay de nuevo», `2026-12-wk-el-reino-de-la-montana`, y el orden que espera `elegir_mapa.mjs` |
+| Que la familia viera el reino | En `app/static/mapa.js: MAPAS`, el reino sube al primer renglón: la familia ve el primero. En ese mismo cambio va su entrada en «Qué hay de nuevo», `2026-12-wk-el-reino-de-la-montana`, y el orden que espera `elegir_mapa.mjs` |
 | Volver al valle sin esperar otra versión | `MUNDO=valle` en el `.env` del servidor y `docker compose up -d` |
 | Ver uno u otro en una pestaña, sin cambiar nada | `/?mundo=reino` o `/?mundo=valle`, como en el [650](650-los-mundos-del-valle.md) |
 
@@ -106,7 +106,7 @@ Se midió el camino entero de cada mapa, cada 25 cm y a cinco anchos. Había cua
 
 ![Antes y después: el toldo, la entrada de la calle y la mano del mundo remendado](../pulido-visual/656/la-calle.webp)
 
-- **El toldo del metro 175**: el tercer puesto del mercado quedaba debajo de la subida y su toldo la atravesaba, a la altura de la barriga de «Tú». Entre la calle y la subida solo caben dos puestos: el verde se quitó y el amarillo se separó del muro. (`reino/casas.js: mercado`)
+- **El toldo del metro 175**: el tercer puesto del mercado quedaba debajo de la subida y su toldo la atravesaba, a la altura de la barriga de «Tú». Entre la calle y la subida solo caben dos puestos: el verde se quitó y el amarillo se separó del muro. El verde está ahora en el patio del pozo, pegado a la peña, donde la ronda de los tres hermanos le pasa por delante (680). (`reino/casas.js: mercado` y `patio`)
 - **La entrada de la calle, en el metro 93**: la primera losa colgaba en el aire. Ahora hay dos gradas de lado a lado y su base. (`reino/ladera.js: gradas`)
 - **Los pies**: las losas de la calle son 28 cm más altas que las del prado, y «Tú», el perro y sus huellas iban medio hundidos en ellas. `mundo.js: PISA` dice cuánto más alto se pisa en cada metro; en los otros dos mapas, nada.
 - **La espuma de la cascada** invadía la subida en el metro 179. La caída termina ahora sobre el pasto. (`reino/cascada.js`)
