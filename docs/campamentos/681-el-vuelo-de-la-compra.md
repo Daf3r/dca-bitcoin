@@ -20,7 +20,11 @@ Al entrar una compra con la tele puesta, la cámara va hasta «Tú», sale la ci
 - Una toma vale si se ve al menos el 95 % de la cara y el 66 % del cuerpo, si la cámara tiene 2.2 m libres alrededor y si el vuelo recto desde la portada pasa a 1.8 m de todo.
 - **La cifra no cae sobre la cara de los tres de la cumbre**, estén o no ese rato.
 - De las que valen, gana la que más se parece a la que aprobó el dueño, con cielo detrás de la cifra y nada por delante. Cada fila guarda además hasta cinco tomas de otro lado o de más arriba, para cuando algo que no está en la medida se cruza en la primera: un letrero del camino, que cambia con cada libro, o un oso.
-- **No le parte la cara a nadie.** Al salir se mira dónde están los tres hermanos y los vecinos de la montaña. Se descarta la toma en la que alguno tapa a «Tú», y de las demás se escoge la que menos caras deja cortadas por el borde, bajo la cifra o detrás de él. Si hace falta, la cámara se abre o se cierra unos grados, sin moverse de su sitio. Con los tres pegados a él, alguno puede quedar cortado; la cara de «Tú» se ve siempre.
+- **Cuida las caras de los demás.** Al salir se mira quién va a quedar cerca de «Tú» y, para cada toma, cuánto de cada cara se perdería cortada por el borde, bajo la cifra o detrás de él. Gana la que menos pierde. Si hace falta, la cámara se abre o se cierra unos grados, sin moverse de su sitio. La cara de «Tú» se ve siempre.
+- **Los tres hermanos** (`?hermanos=1`) lo saludan a su lado y andan con él: la toma se escoge por dónde van a quedar cuando él llegue (`tres.js: caras`), no por dónde estaban. Al de la camisita se le ve entero y vuelto hacia «Tú»; el guía, que se para más lejos, casi siempre queda fuera del cuadro. Si la compra es tan grande que lo tienen que esperar en su casa, el vuelo dura lo que él tarda en subir, doce segundos como mucho.
+
+![Los tres hermanos junto a «Tú», en cuatro puntos del camino](../pulido-visual/680/hermanos.webp)
+
 - En el valle, del metro 9 al 11, la copa de un árbol roza la mejilla de «Tú» desde cualquier lado (hoy también pasa en la portada). Ahí se ve el 80 % de la cara.
 - **Un letrero del camino que caiga detrás de «Tú» se guarda en la tierra mientras dura la toma** (`letreros.js: guarda`) y vuelve a salir cuando la cámara se va: ni la patita lo pisa ni se queda a medias en el borde.
 - La altura del encuadre sale de lo que «Tú» lleva ese día en la cabeza: con la gorra de cabina o el sombrero de lluvia se salía por arriba.

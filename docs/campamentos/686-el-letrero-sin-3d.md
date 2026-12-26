@@ -12,4 +12,4 @@ Donde no hay valle en 3D (sin tarjeta gráfica, con «Esenciales», con «Ningun
 - «Tu historia» se sienta ahora junto a «Modo visitas», abajo a la izquierda: en medio está el letrero, con 3D y sin él.
 
 ## Dónde está
-`app/static/tv-letrero.js: enFoto` (si cabe), `styles.css` (dónde va cada letra) y `valle3d/letrero.mjs` con `letrero.py` (la foto: se retrata sobre negro y sobre blanco, y de la diferencia sale la transparencia). **Si cambia la piel de un mapa, se vuelve a sacar su foto**: `MUNDO=reino node valle3d/letrero.mjs carpeta` y `FOTOS_A=app/static/reino python3 valle3d/letrero.py carpeta`. `tests/tele_despejada.mjs` lo comprueba en doce tamaños, con cada turno.
+`app/static/tv-letrero.js: enFoto` (si cabe), `styles.css` (dónde va cada letra) y `valle3d/letrero.mjs` con `letrero.py` (la foto: se retrata sobre negro y sobre blanco, y de la diferencia sale la transparencia). **Si cambia la piel de un mapa, se vuelve a sacar su foto**: `MUNDO=reino node valle3d/letrero.mjs carpeta` y `FOTOS_A=app/static/reino python3 valle3d/letrero.py carpeta`. `tests/tele_despejada.mjs` lo comprueba en trece tamaños, con cada turno.

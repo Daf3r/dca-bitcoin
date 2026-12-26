@@ -71,10 +71,10 @@ try {
     await cerrar();
     s.parar();
   }
-  // Sin el valle en 3D no hay letrero ni cartel: lo mismo, por turnos, bajo el saldo.
+  // Sin el valle en 3D no hay cartel, y el letrero es su foto con las mismas letras encima (686).
   const s = await servidor('anio'), { p, abrir, cerrar } = await pagina(b, s.url, { width: 1920, height: 1080, hora: 10 });
   await abrir('/#tv');
-  await p.waitForSelector('html[data-tv-datos="cielo"] #tv-turno > *');
+  await p.waitForSelector('html[data-tv-datos="foto"] #tv-turno > *');
   assert.equal(await p.locator('#tv-cartel').count(), 0);
   const r = await sinTapar(p, true);
   assert.deepEqual([r.fallos, r.vistas], [[], ['saldo', 'fija', 'turno']], r.txt);

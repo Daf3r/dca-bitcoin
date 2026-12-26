@@ -269,7 +269,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [670-los-tres-hermanos.md](campamentos/670-los-tres-hermanos.md): **los tres osos de la cumbre andan por el valle**, con `?hermanos=1`: su día hora por hora, de qué archivo es cada cosa y cómo se mira.
 - [671-de-pie-y-de-dos-tallas.md](campamentos/671-de-pie-y-de-dos-tallas.md): sus cuerpos de pie, las dos tallas, los gestos `sienta` y `patalea`, y el abrigo de Navidad.
 - [672-el-atajo-y-los-caminos.md](campamentos/672-el-atajo-y-los-caminos.md): **por dónde bajan y suben**: la trampilla, la bodega y la puerta del mar; cómo rodean a «Tú» y al circo.
-- [673-saludan-a-tu.md](campamentos/673-saludan-a-tu.md): saludan a «Tú» en el camino, qué hacen si entra una compra y lo pendiente con la tele.
+- [673-saludan-a-tu.md](campamentos/673-saludan-a-tu.md): saludan a «Tú» en el camino, qué hacen si entra una compra, y cómo los mira la tele.
 - [674-quien-manda.md](campamentos/674-quien-manda.md): **qué pasa con ellos en una fiesta**, una meta cruzada, Semana Santa, las Gemínidas o con lluvia.
 - [675-con-los-vecinos.md](campamentos/675-con-los-vecinos.md): el muelle, la escuela, las cartas y la comida en la plaza.
 - [676-la-noche-de-los-tres.md](campamentos/676-la-noche-de-los-tres.md): los descansos en la manta, el cuento, cómo se duermen y cómo se despiertan.

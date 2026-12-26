@@ -17885,7 +17885,7 @@ html[data-tv] {
   &:not([data-tv-datos="cielo"], [data-tv-datos="foto"]) .tv-turno, &:not([data-tv-datos="cielo"], [data-tv-datos="foto"], [data-tv-pasea]) .tv-fija, &[data-tv-pasea] .tv-turno { opacity: 0; }
   /* (686) Sin valle en 3D, el letrero es su foto y las letras van en sus tablas. Todo sale de estas cuatro medidas; tv-letrero.js mira si ahí no pisa nada. */
   &:not([data-tresd]) .escena > .saldo {
-    --lx: calc((908 + var(--tv-lx, 0)) * var(--tu)); --ly: calc(100vh - 207 * var(--tu)); --lw: calc(490 * var(--tu)); --lh: calc(153 * var(--tu));
+    --lx: calc((908 + var(--tv-lx, 0)) * var(--tu)); --ly: calc(min(100vh - 54 * var(--tu), 95vh) - 153 * var(--tu)); --lw: calc(490 * var(--tu)); --lh: calc(153 * var(--tu));
     &::before { content: ""; position: fixed; z-index: -1; left: var(--lx); top: var(--ly); width: var(--lw); height: var(--lh); opacity: 0; background: url("/letrero-dia.webp") 0 0 / 100% 100% no-repeat; pointer-events: none; transition: opacity 0.7s ease; }
   }
   &:is([data-cielo="noche"], [data-cielo="atardecer"]) .escena > .saldo::before { background-image: url("/letrero-noche.webp"); }

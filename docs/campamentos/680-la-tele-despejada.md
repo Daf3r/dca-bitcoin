@@ -1,6 +1,6 @@
 # 680 · La tele, despejada
 
-El dueño sentía la tele muy llena: doce cosas a la vez, el precio y la hora en dos sitios cada uno. El 26 dic 2026 aprobó la versión del letrero, con el [vuelo de la compra](681-el-vuelo-de-la-compra.md). **En el cielo queda solo el saldo; lo demás lo dice un letrero plantado en el prado.** La portada, el Modo ambiental y las visitas no cambian.
+El dueño sentía la tele muy llena: doce cosas a la vez, el precio y la hora en dos sitios cada uno. El 26 dic 2026 aprobó la versión del letrero, con el [vuelo de la compra](681-el-vuelo-de-la-compra.md). Ese mismo día vio cómo quedó («se ve más limpia»): **el letrero con el vuelo está decidido y no se vuelve a preguntar.** **En el cielo queda solo el saldo; lo demás lo dice un letrero plantado en el prado.** La portada, el Modo ambiental y las visitas no cambian.
 
 ![El valle, de día](../pulido-visual/680/valle-dia.webp)
 ![El reino, de noche](../pulido-visual/680/reino-noche.webp)
@@ -10,7 +10,7 @@ El dueño sentía la tele muy llena: doce cosas a la vez, el precio y la hora en
 - Mide un quinto del ancho y tiene la altura de un oso. La cámara de la tele mira 82 puntos más abajo que la portada, y así el letrero queda por encima del 5 % que recortan muchas teles.
 - **Tiene tres claros en el prado** (`letrero-tele.js: CLAROS`), y no le tapa medio cuerpo a nadie: al del globo de diciembre se le ve entero, con prado de por medio. Cuál toca en cada fiesta, en [684](684-el-letrero-en-las-fiestas.md).
 - Al entrar brota del prado, y al salir se hunde.
-- **Una piel por mapa** (`piel-letrero.js`): madera, zunchos y tejas en el valle; sillares, azul y oro en el reino.
+- **Una piel por mapa** (`piel-letrero.js`): madera, zunchos y tejas en el valle; sillares, azul y oro en el reino; piedra y madera cosidas en el mundo remendado. [685](685-el-letrero-en-cada-mapa.md)
 
 ## Qué se turna
 Sale del reloj: a la misma hora, todas las teles dicen lo mismo. Cada minuto son tres turnos de 20 segundos:
@@ -50,6 +50,6 @@ El primer letrero llevaba 28 mil triángulos, casi todos en el pasto del pie y e
 Las cinco tarjetas (el último movimiento, el reloj, la traza del precio, la red y la fiesta), con el código que les buscaba sitio, la vía de los bloques y sus estampas. `tv.js` pasó de 1300 a 730 líneas. Todo lo que decían está en los turnos.
 
 - `tests/tele_leida.mjs: sinTapar` es la medida de ahora: el saldo, los dos renglones y cada turno contra el camino, «Tú», los rótulos, los botones y los bordes. La usan `test_ui` (15B, 21B, 25, 43, 60, 89 y D), `la_foto_fija` y `tele_despejada`.
-- `tests/tele_despejada.mjs` ocupa el lugar de `dieciseis_anden`, `dieciseis_correo` y `dieciseis_sala`, que solo miraban las tarjetas: doce tamaños, de 320 × 568 a 3840 × 2160, con todos los turnos y el saldo en las esquinas de su recorrido.
+- `tests/tele_despejada.mjs` ocupa el lugar de `dieciseis_anden`, `dieciseis_correo` y `dieciseis_sala`, que solo miraban las tarjetas: trece tamaños, de 320 × 568 a 3840 × 2160, con todos los turnos y el saldo en las esquinas de su recorrido.
 - `tests/vuelo_tele.mjs` comprueba con rayos que detrás del saldo solo hay cielo, con sus 8 px y corrido adonde se corre, en cinco formas de pantalla y en los tres mapas.
 - `tests/tele_3d.mjs` comprueba el letrero, el paseo y la vuelta con el valle montado.

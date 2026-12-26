@@ -86,12 +86,14 @@ const ESQUEMAS = process.env.ESQUEMA ? [process.env.ESQUEMA] : ['light', 'dark']
 if (!ESQUEMAS.every((e) => ['light', 'dark'].includes(e))) throw new Error(`ESQUEMA=${process.env.ESQUEMA}: se espera light o dark`);
 // PARTE=1/2 o 2/2: solo esa mitad de los apartados (hasta CORTE, o los de después). Van seguidos porque comparten servidor. TIEMPOS=1 dice a
 // qué segundo empieza cada uno: con eso se elige CORTE. Un apartado nuevo lleva delante su `if (toca())`; si se olvida, corre en las dos.
-const PARTE = process.env.PARTE || '', CORTE = 16;
+// APARTADO=9,11: solo esos, para repetir a mano lo que se tocó.
+const PARTE = process.env.PARTE || '', CORTE = 16, SOLO = (process.env.APARTADO || '').split(',').filter(Boolean).map(Number);
 if (PARTE && !['1/2', '2/2'].includes(PARTE)) throw new Error(`PARTE=${PARTE}: se espera 1/2 o 2/2`);
 let apartado = 0;
 const toca = () => {
   apartado++;
   if (process.env.TIEMPOS) console.log(`apartado ${apartado}: ${Math.round(performance.now() / 1000)} s`);
+  if (SOLO.length) return SOLO.includes(apartado);
   return !PARTE || (apartado <= CORTE) === (PARTE === '1/2');
 };
 const navegador = conCalma(await chromium.launch());

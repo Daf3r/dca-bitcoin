@@ -24,6 +24,7 @@ export const sinTapar = (p, todos = false) => p.evaluate(async (todos) => {
   /** @type {string[]} */
   let vistas = [];
   const mira = () => {
+    for (const x of turno()?.getAnimations() ?? []) x.finish(); // donde queda, no mientras entra
     const l = [['saldo', '#s-saldo-v'], ['fija', '#tv-fija'], ['turno', '#tv-turno']].filter(([, s]) => vis(q(s))).map(([id, s]) => ({ id, r: (id === 'turno' ? turno() : q(s)).getBoundingClientRect() }));
     vistas = l.map((o) => o.id);
     // (686) Con el letrero en foto, las letras caben en sus tablas y es él quien no tapa nada: se mide sin el aire que lleva alrededor.

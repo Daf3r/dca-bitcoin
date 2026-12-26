@@ -16,7 +16,7 @@ const presta = (p) => p.evaluate(async () => {
 const quieta = (p, width) => p.waitForFunction((w) => document.querySelector('#montana > svg[role="img"]')?.getAttribute('viewBox')?.split(' ')[2] === String(w) && !document.querySelector('#m-yo.anda') && document.querySelector('#tv-turno > *'), width);
 const b = await chromium.launch(), s = await servidor('portafolio');
 try {
-  // ── Un libro de día, en doce tamaños: del teléfono a una tele de 4K ──
+  // ── Un libro de día, en trece tamaños: del teléfono a una tele de 4K ──
   const { p, abrir, cerrar } = await pagina(b, s.url, { width: 390, height: 844, dia: '2026-12-14', hora: '13', lector: true, efectos: 'ninguno' });
   await p.clock.setFixedTime(new Date('2026-12-14T19:12:00Z'));
   await abrir('/?motor=svg#tv');
@@ -24,7 +24,7 @@ try {
   await presta(p);
   await p.waitForFunction(() => /** @type {any} */ (window).prueba.S.red?.bloque && document.fonts.status === 'loaded');
   const TODO = [/^Hoy valen \$/, /^Compra \+[\d,]+ sats$/, /^Faltan [\d,]+/, /^Resultado [+−]\$/, /^Bloque [\d,]+$/, /^Lunes 14 dic$/, /^El bloque llegó/, /^Compra del /, /en una hora$/, /^Resultado [+−][\d.]+%$/, /^Ajuste /, /^Bloque 1M/, /^Halving /];
-  for (const [width, height] of [[390, 844], [320, 568], [360, 740], [768, 1024], [844, 390], [568, 320], [1024, 570], [1280, 720], [1366, 768], [1920, 1080], [2560, 1440], [3840, 2160]]) {
+  for (const [width, height] of [[390, 844], [320, 568], [360, 740], [768, 1024], [844, 390], [568, 320], [1024, 570], [1024, 768], [1280, 720], [1366, 768], [1920, 1080], [2560, 1440], [3840, 2160]]) {
     await p.setViewportSize({ width, height });
     await quieta(p, width);
     const r = await sinTapar(p, true), falta = TODO.filter((q) => !r.dichos.some((x) => q.test(x)));
@@ -40,7 +40,7 @@ try {
     }
     await p.evaluate(() => { for (const v of ['--tv-dx', '--tv-dy']) document.documentElement.style.removeProperty(v); });
   }
-  console.log('680 · doce tamaños, todos los turnos y las cuatro esquinas: nada tapa nada');
+  console.log('680 · trece tamaños, todos los turnos y las cuatro esquinas: nada tapa nada');
 
   // ── Lo que se sabe se dice; lo que no, no tiene turno ──
   await p.setViewportSize({ width: 1280, height: 720 });
