@@ -1,11 +1,11 @@
 # 656 · El día del cambio
 
-Todo lo que hace falta para que la familia abra la app y vea el reino, **listo pero sin encender**. Las fotos ya se hicieron y se miraron una vez, pero **todavía no están en el repositorio**: el paisaje cambia con el [657](657-cada-cosa-en-su-sitio.md) y con su segunda revisión, y se repiten una sola vez, al final, junto con `la_foto_fija.mjs`, que las necesita. El encendido es un PR aparte, de una línea, y lo decide el dueño después de probarlo.
+Cada aparato ya puede escoger el reino, con todas sus fotos, y **quien no escoge sigue viendo el valle de siempre**. Así el dueño lo prueba en su computadora, su teléfono y su tele. Que sea el mapa de todos es un PR aparte, de una línea, cuando él dé el visto bueno.
 
 ## Encenderlo y volver
 | Para | Qué se hace |
 |---|---|
-| Que la familia vea el reino | En `app/static/mapa.js: MAPAS`, el reino sube al primer renglón: la familia ve el primero. En ese mismo cambio va su entrada en «Qué hay de nuevo» |
+| Que la familia vea el reino | En `app/static/mapa.js: MAPAS`, el reino sube al primer renglón: la familia ve el primero. En ese mismo cambio va su entrada en «Qué hay de nuevo», `2026-12-wk-el-reino-de-la-montana`, y el orden que espera `elegir_mapa.mjs` |
 | Volver al valle sin esperar otra versión | `MUNDO=valle` en el `.env` del servidor y `docker compose up -d` |
 | Ver uno u otro en una pestaña, sin cambiar nada | `/?mundo=reino` o `/?mundo=valle`, como en el [650](650-los-mundos-del-valle.md) |
 
@@ -26,6 +26,7 @@ Todo lo que hace falta para que la familia abra la app y vea el reino, **listo p
 - **El cambio no corta**: se cierran las nubes, la página nueva se pinta ya debajo de ellas y se abren cuando el valle está puesto (`nubes.js`). Mientras se cierran se va adelantando lo que hará falta. Con «Ninguno», directo; sin red, no se mueve nada y se dice.
 - Las nubes son tres piezas modeladas, una por luz (`valle3d/nubes.json`, `fuente/nubarron.js`), y las tarjetas, dos fotos (`mapas.json`). Las revela `mapas.py`.
 - **Un mapa nuevo es una línea en `static/mapa.js: MAPAS` y su foto**, `mapa-<nombre>.webp`: la tarjeta, la cookie, el servidor y lo que se baja salen de ahí. Lo suyo se busca por su nombre: `valle-3d-<nombre>.js`, `<nombre>.bin` y la carpeta `<nombre>/`. Con ocho mapas, las tarjetas siguen cabiendo.
+- **Uno que aún se está haciendo lleva `obra: true`** en su línea: se ve solo con `?mundo=<nombre>`, no sale en Apariencia y `/api/mapa` lo rechaza. Se quita al terminarlo.
 
 ## Lo que cada mapa retrata distinto
 Las fotos del reino están en `app/static/reino/`, **con el mismo nombre** que las de siempre. Quien pide `foto-vista-dia.webp?v=…` recibe la del mapa de esa versión y, si ahí no hay, la de siempre (`server.py: Libro.send_static_file`). Las del valle no se tocan ni se borran: hacen falta para volver.
@@ -67,7 +68,7 @@ MUNDO=reino python3 todas.py <carpeta> [--mira]       # los revela y guarda solo
 
 En las fotos del valle de hoy se repitió solo lo que estaba mal; lo demás es lo mismo que había.
 
-Y cuatro de encuadre, porque en el reino las cosas están en otro sitio: el mes de la flor y el árbol familiar del Anuario salían sin su árbol rosado, el cartero le tapaba la cara a la abuela en el diario, y el perro y los pericos quedaban cortados o muy lejos.
+Y cinco de encuadre, porque en el reino las cosas están en otro sitio: el mes de la flor y el árbol familiar del Anuario salían sin su árbol rosado, el cartero le tapaba la cara a la abuela en el diario, el perro y los pericos quedaban cortados o muy lejos, y el claro de «el mirador», en las dos cumbres, caía entre la escuela y las ruinas: en el reino está más arriba, junto a la cascada (`cumbres.mjs`).
 
 ### Cuántas son y cuánto pesan
 **627 fotos, 42 MB** en el repositorio; la app tiene 974 en total. Cada quien baja solo las de su mapa y solo las que mira. Al abrir la app por primera vez, comprimido, con 52 compras:
@@ -95,7 +96,8 @@ De la revisión del 655: a cuatro vecinos **el palo del paraguas les cruzaba la 
 Colgaba tan alto que le tapaba media cara a la abuela en la portada. Cuelga 65 cm más abajo y ella se paró un poco más atrás: el osezno, al levantarse, ya no la roza.
 
 ## Cómo se comprueba
-- `node tests/elegir_mapa.mjs`: las tarjetas, ir y volver, la cookie, qué fotos se piden, la entrada sin sesión, sin red, con «Ninguno», y que las nubes lo tapan todo a cada tamaño.
+- `node tests/elegir_mapa.mjs`: las tarjetas (también con ocho mapas y uno en obra), ir y volver, la cookie, qué fotos se piden, la entrada sin sesión, sin red, con «Ninguno», y que las nubes lo tapan todo a cada tamaño.
+- `node tests/un_mapa_en_todas_partes.mjs`: con el 3D encendido, la tele, el Modo ambiental y su pantalla son del mapa que escogió el aparato, con sus fotos y sin bajar nada del otro; una visita ve el de la familia.
 - `node tests/la_foto_fija.mjs`: sin 3D, cada tamaño ve la foto de su hora; ni el dibujo ni un byte del 3D; «Tú» sube con el saldo; la tele y la película van con ella.
 - `tests/test_api.py`: cada mapa sirve su foto, lo que no cambia sale de la carpeta de siempre, nada se escapa de ella, y un nombre que no existe da el de la familia.
 - `node valle3d/caras.mjs --todo` en todas las escenas, con el paraguas y los sombreros ya contados: solo queda la fila de la calabiuza, que pasa por delante del músico. La lluvia y la siesta, también en el reino.

@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wj-cada-quien-escoge-su-mapa',
+    items: [
+      'Ya puedes escoger el mapa que se ve en este aparato: está en «Tu cuenta», en Apariencia.',
+      'Hay uno nuevo, el reino de la montaña, con sus murallas, sus torres y su camino de piedra.',
+      'Al cambiar de mapa cambian el pueblo, la orilla y las fotos de toda la app.',
+      'El valle de siempre sigue ahí, y vuelves cuando quieras.',
+    ],
+  },
+  {
     id: '2026-12-wi-zz-todos-se-ven-en-diciembre',
     items: [
       'Al anotar una compra, el osito sube girando con el camino. Antes se volteaba de golpe.',

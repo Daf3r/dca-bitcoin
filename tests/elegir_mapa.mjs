@@ -2,7 +2,7 @@
 // una cookie de este aparato y nada más; las fotos llevan la dirección de su mapa; con «Ninguno», directo; si la red falla, no se mueve nada.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { MAPAS } from '../app/static/mapa.js';
+import { LISTOS } from '../app/static/mapa.js';
 import { pagina, servidor } from './segunda_base.mjs';
 
 const b = await chromium.launch(), s = await servidor('anio');
@@ -24,9 +24,9 @@ try {
     const deValle = await version(p);
     await abreApariencia(p);
     const cartas = await p.$$eval('#dc-mapa button', (l) => l.map((e) => { const r = e.getBoundingClientRect(), f = /** @type {HTMLElement} */ (e.firstElementChild); return { nombre: /** @type {HTMLElement} */ (e).innerText, puesta: e.getAttribute('aria-pressed'), ancho: r.width, alto: r.height, foto: getComputedStyle(f).backgroundImage, cabe: e.scrollWidth <= e.clientWidth }; }));
-    assert.deepEqual(cartas.map((c) => c.nombre), MAPAS.map((m) => m.nombre), 'una tarjeta por mapa, con su nombre');
+    assert.deepEqual(cartas.map((c) => c.nombre), LISTOS.map((m) => m.nombre), 'una tarjeta por mapa, con su nombre');
     assert.deepEqual(cartas.map((c) => c.puesta), ['true', 'false'], 'la puesta es la que se ve');
-    assert.ok(cartas.every((c, i) => c.ancho >= 48 && c.alto >= 48 && c.cabe && c.foto.includes(`/mapa-${MAPAS[i].id}.webp?v=`)), JSON.stringify(cartas));
+    assert.ok(cartas.every((c, i) => c.ancho >= 48 && c.alto >= 48 && c.cabe && c.foto.includes(`/mapa-${LISTOS[i].id}.webp?v=`)), JSON.stringify(cartas));
     // Tocar el que ya está no hace nada.
     await p.click('#dc-mapa [data-op="valle"]');
     assert.ok(await p.isVisible('#dc-mapa'), 'el de ahora no cierra la ventana');
@@ -87,14 +87,15 @@ try {
     for (const n of orillas) assert.ok(n.alto >= h && n.corre === 'none' && n.ancho - 0.4 * Math.max(n.ancho, n.alto * 0.92) >= w / 2 - 1 && /nubes-\w+\.webp\?v=/.test(n.foto), `${w}×${h}: ${JSON.stringify(n)}`);
   }
   await cerrar();
-  // Los mapas que vienen: con ocho en la lista, las tarjetas caben a cada tamaño y con la letra grande, sin tocar nada más.
+  // Los mapas que vienen: con ocho en la lista, las tarjetas caben a cada tamaño y con la letra grande, sin tocar nada más. El que está en obra no sale.
   for (const [width, height] of [[320, 640], [390, 844], [1920, 1080]]) {
     const q = await pagina(b, s.url, { width, height, config: { letra: 'muy-grande' } });
-    await q.p.route('**/mapa.js*', async (r) => { const t = await (await r.fetch()).text(); await r.fulfill({ contentType: 'text/javascript', body: t.replace(/ {2}\{ id: 'reino'.*\n/, (l) => l + ['Las islas del cielo', 'El mundo remendado', 'El volcán', 'La ceiba', 'La gran ola', 'La tortuga'].map((n) => l.replace('El reino de la montaña', n)).join('')) }); });
+    await q.p.route('**/mapa.js*', async (r) => { const t = await (await r.fetch()).text(); await r.fulfill({ contentType: 'text/javascript', body: t.replace(/ {2}\{ id: 'reino'.*\n/, (l) => l + ['Las islas del cielo', 'El mundo remendado', 'El volcán', 'La ceiba', 'La gran ola', 'La tortuga'].map((n) => l.replace('El reino de la montaña', n)).join('') + l.replace('El reino de la montaña', 'El que falta').replace(' }', ', obra: true }')) }); });
     await q.abrir('/?motor=svg');
     await abreApariencia(q.p);
     const l = await q.p.$$eval('#dc-mapa button', (l) => l.map((e) => { const r = e.getBoundingClientRect(), f = /** @type {HTMLElement} */ (e.firstElementChild), t = /** @type {Element} */ (e.lastElementChild).getBoundingClientRect(); return { x: r.x, foto: (f.offsetParent === e ? /** @type {HTMLElement} */ (e).offsetTop : 0) + f.offsetTop, w: r.width, h: r.height, cabe: t.width <= r.width + 0.5 && t.bottom <= r.bottom + 0.5 }; }));
     assert.equal(l.length, 8);
+    assert.ok(!(await q.p.innerText('#dc-mapa')).includes('El que falta'), 'el que está en obra no se ofrece');
     assert.ok(l.every((c, i) => i % 2 || Math.abs(c.foto - l[i + 1].foto) < 1), `de dos en dos y a la misma altura, a ${width}: ${JSON.stringify(l)}`);
     const panel = await q.p.evaluate(() => { const e = /** @type {Element} */ (document.getElementById('dc-mapa')).getBoundingClientRect(); return [e.left, e.right, document.documentElement.scrollWidth - innerWidth]; });
     assert.ok(l.every((c) => c.cabe && c.x >= panel[0] - 1 && c.x + c.w <= panel[1] + 1 && Math.abs(c.w - l[0].w) < 1) && panel[2] <= 0, `ocho mapas a ${width}: ${JSON.stringify(l)}`);

@@ -47,13 +47,19 @@ mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 # (656) Los mapas salen de una sola lista, la que ve la persona: `static/mapa.js: MAPAS`. **Quien no elige ve el primero**; `MUNDO=` en el entorno pone otro sin
 # tocar nada. Lo que un mapa retrata distinto va en `static/<mapa>/` con el mismo nombre; lo que no esté ahí es igual en todos.
+def mapas_de(lista: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Todos los mapas de la lista y los que se pueden escoger: el que lleva `obra: true` aún se está haciendo y se ve solo con `?mundo=`."""
+    filas = re.findall(r"^  \{ id: '([a-z]+)', nombre: '[^']+'(.*)$", lista, re.M)
+    return tuple(m for m, _ in filas), tuple(m for m, resto in filas if "obra: true" not in resto)
+
+
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "mapa.js"), encoding="utf-8") as _lista:
-    MAPAS: tuple[str, ...] = tuple(re.findall(r"^  \{ id: '([a-z]+)', nombre: '", _lista.read(), re.M))
+    MAPAS, LISTOS = mapas_de(_lista.read())
 COOKIE_MAPA = "__Host-mapa"  # (656) lo que eligió este aparato: solo el nombre de un mapa. No da ningún permiso
-MUNDO = os.environ.get("MUNDO") or MAPAS[0]
+MUNDO = os.environ.get("MUNDO") or LISTOS[0]
 if MUNDO not in MAPAS:
-    print(f"aviso: no hay un mapa «{MUNDO}»; se ve «{MAPAS[0]}»", flush=True)
-    MUNDO = MAPAS[0]
+    print(f"aviso: no hay un mapa «{MUNDO}»; se ve «{LISTOS[0]}»", flush=True)
+    MUNDO = LISTOS[0]
 
 
 class Libro(Flask):
@@ -1485,8 +1491,8 @@ def mapa_pedido() -> str:
             if v == version_de(m):
                 return m
     g.segun_cookie = True  # y la respuesta lo dice (`Vary`, en `cabeceras`)
-    pedidos = (request.args.get("mundo"), request.cookies.get(COOKIE_MAPA))
-    return next((p for p in pedidos if p is not None and p in MAPAS), MUNDO)
+    prueba, elegido = request.args.get("mundo"), request.cookies.get(COOKIE_MAPA)
+    return prueba if prueba in MAPAS else elegido if elegido in LISTOS else MUNDO
 
 
 def _leer_version_git(v: str) -> str:
@@ -1581,7 +1587,7 @@ def elegir_mapa() -> Any:
     los siete días las que escribe la página."""
     cuerpo: Any = request.get_json(silent=True)
     mapa = cuerpo.get("mapa") if isinstance(cuerpo, dict) else None
-    if not isinstance(mapa, str) or mapa not in MAPAS:
+    if not isinstance(mapa, str) or mapa not in LISTOS:
         return jsonify(error="Ese mapa no existe."), 400
     resp = jsonify(mapa=mapa, version=version_de(mapa))
     resp.set_cookie(COOKIE_MAPA, mapa, max_age=400 * 86400, path="/", secure=True, httponly=True, samesite="Lax")

@@ -4303,9 +4303,21 @@ check(_r.status_code == 200 and _r.get_json() == {"mapa": "reino", "version": _v
 check(all(x in _puesta for x in ("Secure", "HttpOnly", "SameSite=Lax", "Path=/", "Max-Age=34560000")) and "Domain" not in _puesta, "(656) la cookie: segura, larga y solo de este sitio")
 check(_html_de(_ana, "/")[0] == "reino" and _huella() == _huella0, "(656) su app abre con él y no queda escrito en ninguna parte")
 check(_ana.post("/api/mapa", json={"mapa": "valle"}).status_code == 200 and _html_de(_ana, "/")[0] == "valle", "(656) y vuelve al de siempre")
+# Uno en obra: se prueba con `?mundo=`, y ni la cookie ni Apariencia lo dan.
+_todos, _listos = server.mapas_de("const X = [\n  { id: 'valle', nombre: 'El valle' },\n  { id: 'nuevo', nombre: 'El de mañana', obra: true },\n  { id: 'reino', nombre: 'El reino' },\n];\n")
+check((_todos, _listos) == (("valle", "nuevo", "reino"), ("valle", "reino")), f"(656) un mapa en obra está en la lista y no se puede escoger {_todos} {_listos}")
+_antes, server.MAPAS = server.MAPAS, (*server.MAPAS, "nuevo")
+try:
+    _mira = lambda c, u: re.search(r'data-mundo="([a-z]+)"', c.get(u).get_data(as_text=True).split("<head")[0] + 'data-mundo="valle"').group(1)
+    _r = _ana.post("/api/mapa", json={"mapa": "nuevo"})
+    check(_r.status_code == 400 and "Set-Cookie" not in _r.headers, "(656) el que está en obra no se guarda")
+    _nadie.set_cookie(_eleccion, "nuevo", domain="localhost")
+    check(_mira(_nadie, "/login") == "valle" and _mira(_nadie, "/login?mundo=nuevo") == "nuevo", "(656) ni vale en la cookie: solo se ve pidiéndolo en la dirección")
+finally:
+    server.MAPAS = _antes
 _nombres = re.findall(r"id: '([a-z-]+)', nombre: '([^']+)'", open(os.path.join(APP, "static", "mapa.js"), encoding="utf-8").read())
 check([n for n, _ in _nombres] == list(server.MAPAS), f"(656) una sola lista: el servidor lee la que ve la persona {_nombres}")
-check("valle" in server.MAPAS, "(656) el valle de siempre está siempre en la lista")
+check("valle" in server.LISTOS, "(656) el valle de siempre está siempre en la lista")
 check(_sin_sesion().get("/reino.bin").status_code == 200 and _ana.get("/valle.bin").status_code == 404 and _ana.get("/otro.bin").status_code == 404, "(656) la montaña de cada mapa, por su nombre")
 check(all(os.path.isfile(os.path.join(APP, "static", f"mapa-{n}.webp")) for n in server.MAPAS), "(656) cada mapa tiene su foto para elegirlo")
 

@@ -18,7 +18,7 @@ import { abrirMontana, etiquetaMontana } from './bautizo.js';
 import { avatar, ico } from './iconos.js';
 import { OSITOS } from './ositos-familia.js';
 import { osito } from './ositos.js';
-import { MAPAS } from './mapa.js';
+import { LISTOS, MAPAS } from './mapa.js';
 import { fijarValleSiguePrecio, valleSiguePrecio } from './montana.js';
 import { avisar } from './avisar.js';
 import { $, R, S, ajustarRol, api, vozLibro } from './estado.js';
@@ -354,7 +354,7 @@ const suya = (n) => { const u = new URL(n, import.meta.url); u.search = new URL(
 function etiquetaMapa(cual = document.documentElement.dataset.mapa ?? 'valle') {
   const caja = $('dc-mapa').lastElementChild;
   if (!caja.childElementCount) {
-    for (const { id, nombre } of MAPAS) {
+    for (const { id, nombre } of LISTOS) {
       const b = document.createElement('button'), foto = document.createElement('i'), t = document.createElement('span');
       Object.assign(b, { type: 'button' }).dataset.op = id;
       foto.setAttribute('aria-hidden', 'true');
