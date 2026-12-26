@@ -1,7 +1,8 @@
 // El reino en la página: escribe en pagina/index.html el reino, sus fiestas, las islas y los mapas que siguen. `node reino.mjs`. Las cifras salen de corre.mjs, bocetos.mjs (MIDE=1) y medir-tu.mjs, y están en reino.json.
 import { readFile, writeFile } from 'node:fs/promises';
+import { CSS_HERMANOS, hermanos } from './hermanos-pagina.mjs';
 const P = new URL('pagina/index.html', import.meta.url), c = JSON.parse(await readFile(new URL('reino.json', import.meta.url), 'utf8'));
-const foto = (k, w, h, alt, pie = '', clase = '') => `<figure${clase ? ` class="${clase}"` : ''}><div class="foto"><img src="img/${/^([cfiv]-|puerto|islas-)/.test(k) ? k : `r-b-${k}`}.webp" width="${w}" height="${h}" loading="lazy" alt="${alt}"></div>${pie ? `<figcaption>${pie}</figcaption>` : ''}</figure>`;
+const foto = (k, w, h, alt, pie = '', clase = '') => `<figure${clase ? ` class="${clase}"` : ''}><div class="foto"><img src="img/${/^([cfivh]-|puerto|islas-)/.test(k) ? k : `r-b-${k}`}.webp" width="${w}" height="${h}" loading="lazy" alt="${alt}"></div>${pie ? `<figcaption>${pie}</figcaption>` : ''}</figure>`;
 /** Los once sitios del Modo ambiental en el volcán: [foto, nombre, qué tiene del mapa, qué sigue como hoy]. */
 const SITIOS = [
   ['plaza', 'Plaza', 'Adoquín de lava, un maquilishuat en flor y el kiosco de teja. La cámara se aleja un poco para que entre el patio del café.', 'las casas, la iglesia, la fuente y la gente.'],
@@ -113,6 +114,7 @@ const reino = `<section id="reino" class="campo"><div class="ancha">
   <div class="nueve"><div class="critica"><article><h4>Lo que le critico a la montaña</h4><p>Los pétalos caen igual todo el año. De febrero a abril tienen que caer más.</p><p>La bandera de 100 mil está al pie del cerro, contra el café, y no contra el cielo.</p></article><article><h4>Lo que le critico al pueblo</h4><p>En el teléfono, los botones de abajo tapan el patio: solo se ve al ir a la plaza.</p><p>El portal queda detrás de los vecinos, así que se nota más por el techo que por las columnas.</p></article></div></div>
   <div class="nueve"><h3>Las otras dos que no se escogieron</h3><div class="hoja dos">${foto('v-a', 1920, 1080, 'La versión A: el volcán abierto, con la laguna turquesa que baja en nueve pozas', 'A. El volcán que rebosa')}${foto('v-b', 1920, 1080, 'La versión B: el volcán cubierto de café, con un bosque rosado en el cráter', 'B. El volcán que florece')}</div></div>
 </div></section>
+${hermanos(foto)}
 <section id="ceiba" class="claro"><div class="ancha">
   <div class="pre"><h2>La cuarta: la ceiba</h2>
   <p class="lead">Aquí no hay cerro: la montaña es el árbol. Escogida: la versión A, la ceiba hueca. La retomo cuando termine el volcán. Son bocetos y solo está la montaña: el pueblo es el de hoy. El saldo de las fotos es de ejemplo.</p></div>
@@ -146,7 +148,7 @@ const reino = `<section id="reino" class="campo"><div class="ancha">
   <p class="mut">Descartaría el río que sube, porque se ven piedras apiladas y su idea pasa a las islas, y el gran cuerno, que en negro es casi la montaña de hoy.</p>
 </div></section>`;
 let t = await readFile(P, 'utf8');
-t = t.replace(/(<a href="#islas">Las islas<\/a>).*?(<a href="#siguen">)/, '$1<a href="#volcan">El volcán</a><a href="#ceiba">La ceiba</a>$2');
+t = t.replace(/(<a href="#islas">Las islas<\/a>).*?(<a href="#siguen">)/, '$1<a href="#volcan">El volcán</a><a href="#hermanos">Los tres hermanos</a><a href="#ceiba">La ceiba</a>$2');
 const a = '<!--reino-->', b = '<!--/reino-->';
 if (!t.includes(a)) t = t.replace('<!--primera-->', `${a}\n${b}\n\n<!--primera-->`).replace('<a href="#primera">La primera</a>', '<a href="#reino">El reino</a><a href="#fiestas">Sus fiestas</a><a href="#islas">Las islas</a><a href="#siguen">Los que siguen</a><a href="#primera">Los borradores</a>')
   .replace('<h2>¿Y si la primera se rediseña entera?</h2>', '<h2>Los cuatro borradores de antes del reino</h2>')
@@ -163,6 +165,8 @@ if (!t.includes(a)) t = t.replace('<!--primera-->', `${a}\n${b}\n\n<!--primera--
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`);
 // Lo decidido, al día.
 if (!t.includes('<b>La tercera es el volcán,</b>')) t = t.replace(/(<li><b>La segunda son las islas del cielo,<\/b>[^\n]*\n)/, '$1    <li><b>La tercera es el volcán,</b> en la versión C (26 de diciembre).</li>\n    <li><b>La cuarta es la ceiba,</b> en la versión A, la hueca (26 de diciembre).</li>\n');
+// Los tres hermanos.
+if (!t.includes('.vinetas{')) t = t.replace('@media(max-width:1100px){.mapas{', `${CSS_HERMANOS}@media(max-width:1100px){.mapas{`);
 // Los once sitios, de dos en dos.
 if (!t.includes('.sitios{')) t = t.replace('@media(max-width:1100px){.mapas{', `.sitios{display:grid;gap:34px 24px;grid-template-columns:repeat(2,minmax(0,1fr))}.sitios article{display:grid;gap:8px;align-content:start}.sitios p{margin:0;max-width:62ch}.sitios h4{margin:6px 0 0}
 @media(max-width:800px){.sitios{grid-template-columns:minmax(0,1fr)}}

@@ -1052,3 +1052,57 @@ El cuerpo va cocido (`node cuece.mjs ceiba-a 0.08`): de 74 mil triángulos queda
 - El globo de los paseos rozaba el techo de la casa de los 100 mil en la A, y las cabinas del teleférico, el suelo. Se abrió la vuelta y se subió el cable: ahora quedan 5.7 m y 60 cm (hoy, 40 cm).
 - La copa y la flor de la A se miraron en cuatro cuadros seguidos, y los campamentos, de cerca y de lado.
 - **Sin comprobar**: la fluidez, un iPhone, la tele y la lluvia.
+
+## 17. Un día de los tres hermanos
+
+Idea del dueño (26 de diciembre), para todos los mapas: que los tres osos de la cumbre anden por el mapa y por el valle. Es un guion con bocetos; con su visto bueno será un lote aparte, después del reino, y vale también para el valle de siempre.
+
+**Dónde está**: `guion-hermanos.mjs` tiene cada escena como una función del tiempo, casi como las pide `momentos.js`; `hermanos.mjs` pone de pie al guía y al de la camisita (mismos cuerpos, otra pose) y añade los gestos `sienta` y `patalea`; `montes/hermanos-cosas.js`, sus objetos. Las tomas, en `tomas/hermanos-volcan.json` y `tomas/hermanos-reino.json`.
+
+### Quién es cada uno
+
+| Quién | Cómo se mueve | Dónde va |
+|---|---|---|
+| El guía, el mayor | Despacio, con pasos largos; casi siempre lleva algo | De último: mira que no falte nadie |
+| El de la camisita | Brinca mientras espera; prueba lo que ve hacer | De primero |
+| El chiquitín | Se queda atrás, levanta los brazos para que lo carguen, se duerme donde le toca | En medio, o a hombros del guía |
+
+### El horario
+
+Lo general se escribe una vez. Cada mapa solo dice los lugares.
+
+| Hora | Cómo andan | Volcán | Reino | Con quién |
+|---|---|---|---|---|
+| 5:45 | Juntos | Despiertan en su cornisa | Despiertan en el balcón de los libros | — |
+| 7:30 | Juntos | Saludan desde el puesto más cercano a «Tú» | Saludan junto a la casa de la guardia o desde el balcón | «Tú» |
+| 8:30 | Juntos | Las pozas | La ronda por la muralla | el guardia, en el reino |
+| 10:00 | Juntos | El patio del café | La puerta del castillo | quien rastrilla, en el volcán |
+| 11:30 | El guía ayuda; los otros dos lo siguen | Acompañan el café al tren | Las cartas por la primera calle | el cartero |
+| 12:15 | Juntos | Comen en la plaza | Comen en la plaza | la panadera |
+| 13:30 | Cada quien por su lado | La siesta en la banca | La misma escena | la abuela, el cartero, los oseznos |
+| 15:00 | Cada quien busca por su lado | El gato, entre el café | El gato, junto al pozo | el gato |
+| 17:20 | Juntos | El borde del cráter | Lo alto del castillo | — |
+| 19:30 | Juntos | Cuento en la cornisa | Cuento en el balcón | — |
+| 21:00 | Juntos | Duermen en su manta | Duermen en su manta | — |
+
+### Lo que había que resolver
+
+- **La talla.** Arriba miden 6.7, 5.4 y 4.5; abajo, 3.5, 2.85 y 2.4 (la de los vecinos). No se encogen por el camino como en el 532: **toman un atajo**. Entran de grandes por una boca y salen chicos por otra, unos segundos después. Las dos tallas nunca van en el mismo cuadro. Volcán, un tubo de lava (de la cornisa al pie del cerro). Reino, la escalera de adentro de la torre. Valle de hoy, la cabaña. De paso, no se cruzan con «Tú» en el camino angosto.
+- **Regla de la talla.** Grandes en su cornisa, las pozas y el beneficio. De la talla de los vecinos en la plaza, el patio, el cafetal, la calle del reino y la puerta y lo alto del castillo.
+- **La cumbre sola.** Se quedan la manta, las tazas, el farol y una tablita con tres huellas sobre un mapa: dice por dónde anda cada uno. En el volcán la cuida el torogoz.
+- **«Cumbre» en la barra.** Sigue llevando a la cumbre. Si andan abajo, un segundo toque lleva a donde están. Sentarse con ellos usa el sitio donde estén.
+- **El director.** Son vida diaria, lo último de la lista: meta cruzada, fiestas, acampada y Gemínidas van primero. Si algo de eso empieza, vuelven por el atajo. Uno hace lo principal; los otros dos acompañan.
+- **Si el saldo baja**, su día no cambia: sale del reloj. «Tú» baja, y lo saludan desde el puesto que le quede cerca.
+- **Con lluvia**, la mañana es en el portal y el cuento, más temprano y bajo techo. De Jueves y Viernes Santo quedan los ratos tranquilos: saludar, comer, la siesta y el atardecer.
+
+### Lo que se midió y lo que no
+
+- De 136 a 231 llamadas y hasta 3.33 millones de triángulos en las viñetas. En el volcán, la portada con las dos bocas llega a 250 llamadas y **3.763 millones, a 5 mil del tope**: antes de construir hay que quitar de otro lado.
+- El movimiento se miró cuadro a cuadro, a 15 por segundo, en tres escenas: el salto a la poza, la ronda y el atajo. Ahí salieron dos fallas que en la foto no se veían: las patas del guía se le despegaban (el gesto `sienta` sumaba en cada cuadro) y la caja del cartero iba suelta. Las dos quedaron corregidas.
+- **Sin comprobar**: las demás escenas en movimiento, los caminos de una a otra, los cruces con los vecinos, la lluvia, la noche completa, el teléfono, el valle de hoy y la fluidez con tarjeta gráfica.
+
+### Lo que les critico
+
+- En la calle del reino se ven chicos: la calle es angosta y la cámara queda lejos.
+- La ronda se entiende en movimiento; en foto es solo una fila.
+- Al salir del atajo, abajo, la boca queda en un prado vacío. Le falta algo alrededor.
