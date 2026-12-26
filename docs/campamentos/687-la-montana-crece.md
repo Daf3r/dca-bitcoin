@@ -11,7 +11,8 @@ Al pasar de 100 mil, de 1M, de 10M o de 1 BTC la montaña se rehace: la cumbre e
 
 ## Lo que apareció al mirarlo
 - **Al llegar a 1 BTC la fiesta se cortaba al empezar**, y quedaba como ya vista: la familia no la veía. El saldo, con una cifra más, cambia de alto, y la escena se vuelve a dibujar cuando acaba la subida; ese aviso no volvía a mirar si mientras tanto había empezado la fiesta. Ahora espera (`pintar.js: redibujar`).
+- **Los textos del letrero se encimaban en el fundido, y la escena caía 21 px más abajo.** La montaña nueva se armaba con el letrero en otro turno, sin contar la franja de los botones y con el vaivén de la cámara desde cero. Ahora la tabla no gira mientras dura (`tele.quieta`), la nueva dice lo mismo que la vieja, y el encuadre y el reloj pasan de una a otra: caen a menos de dos píxeles.
 - **El fundido duraba un cuarto de segundo**, y el del saldo también: una regla de «Recorrer el valle» pesaba más que las de la tele. Ahora duran 1.6 y 0.9 segundos.
 
 ## Dónde está
-`app/static/paisaje-3d.js: creceLuego` y `tele.crece` (`tresd.js`), que le dice al letrero que se espere. `tests/crece_tele.mjs` llega a 1 BTC con la tele encendida y comprueba el orden: vuelo, meta, fiesta entera, foto y montaña nueva.
+`app/static/paisaje-3d.js: creceLuego` y `tele.crece` (`tresd.js`), que le dice al letrero que se espere. `tests/crece_tele.mjs` llega a 1 BTC con la tele encendida y comprueba el orden: vuelo, meta, fiesta entera, foto y montaña nueva. También que los dos letreros digan lo mismo, que las dos montañas caigan en el mismo sitio y que la hora y el precio nunca se lean a la vez en el cielo y en el letrero.

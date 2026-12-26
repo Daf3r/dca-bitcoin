@@ -14,7 +14,7 @@ export const CAMBIOS = [
   {
     id: '2026-12-wm-la-tele-despejada',
     items: [
-      'La tele está más despejada: en el cielo queda solo el saldo, y lo demás lo dice un letrero de madera en el prado.',
+      'La tele está más despejada: en el cielo queda solo el saldo; lo demás, en un letrero del prado.',
       'Al entrar una compra, la cámara vuela hasta «Tú», que saluda, y sale la cifra en grande.',
       'Si con ella se llega a una meta, la cámara alza la mirada y se lee en el cielo.',
       'Una vez por hora, el cartero cuelga un sobre en el letrero con la última compra.',

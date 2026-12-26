@@ -211,7 +211,8 @@ export async function montar(lienzo, op) {
   const tv = enLaTele({ e, sinEspejo, osos, vecinas: caras().filter((c) => c[3]), hermanos: (s) => her.caras(s), plaza: {
     estorbos: () => mom?.estorbos ?? [], quietos: () => !mom?.deCamino,
     otros: (u) => [...Object.values({ ...vis.mascotas(u), ...vis.familia(u) }).map(({ x, z }) => ({ x, z, r: 1.35 })), ...vec.todos.filter((o) => o.obj.visible).map((o) => ({ x: o.obj.position.x, z: o.obj.position.z, r: 2.15 }))],
-  }, cosas: () => avisos.sitios.slice(0, avisos.van).map((q) => [q.x, q.y, q.z, 1.3, 3.4]), gorro: () => { yo.obj.traverse((o) => { if (o.isSkinnedMesh) o.boundingBox = null; }); return new T.Box3().setFromObject(yo.obj).max.y - yo.obj.position.y; } }); // (680)
+  }, cosas: () => avisos.sitios.slice(0, avisos.van).map((q) => [q.x, q.y, q.z, 1.3, 3.4]), gorro: () => { yo.obj.traverse((o) => { if (o.isSkinnedMesh) o.boundingBox = null; }); return new T.Box3().setFromObject(yo.obj).max.y - yo.obj.position.y; },
+    globo: () => (glo.lleno > 0.05 ? Array.from({ length: 13 }, (_, i) => glo.estara(i, new T.Vector3())) : []) }); // (680)
   let avisos = null, deAvisos = '';
   /** (489) Los letreros de las etapas que se pasaron: a qué altitud, la cifra y el día. */
   function ponLetreros(lista = []) {

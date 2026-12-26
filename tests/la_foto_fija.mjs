@@ -93,6 +93,16 @@ try {
     const r = await sinTapar(q.p, true);
     assert.deepEqual([r.fallos, r.vistas], [[], ['saldo', 'fija', 'turno']], `la tele a ${width}: nada tapado (${r.txt})`);
     await q.foto(`fija-tele-${width}`);
+    // La frase más larga, medida cuando aún no había llegado la letra de la casa: al llegar, se encoge hasta caber.
+    const sobra = await q.p.evaluate(() => {
+      const p = /** @type {HTMLElement} */ (document.getElementById('tv-turno')), f = /** @type {HTMLElement} */ (p.querySelector('.tvt-llega'));
+      f.style.fontSize = '';
+      f.textContent = 'Faltan 98,788,231 para 100M y un poco más';
+      const antes = f.offsetWidth - p.clientWidth;
+      document.fonts.dispatchEvent(new Event('loadingdone'));
+      return [antes > 0, f.offsetWidth <= p.clientWidth];
+    });
+    assert.deepEqual(sobra, [true, true], `la tele a ${width}: con la letra que llega tarde, la frase cabe en su tabla`);
     await q.cerrar();
   }
 

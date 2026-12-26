@@ -10,6 +10,7 @@ El dueño sentía la tele muy llena: doce cosas a la vez, el precio y la hora en
 - Mide un quinto del ancho y tiene la altura de un oso. La cámara de la tele mira 82 puntos más abajo que la portada, y así el letrero queda por encima del 5 % que recortan muchas teles.
 - **Tiene tres claros en el prado** (`letrero-tele.js: CLAROS`), y no le tapa medio cuerpo a nadie: al del globo de diciembre se le ve entero, con prado de por medio. Cuál toca en cada fiesta, en [684](684-el-letrero-en-las-fiestas.md).
 - Al entrar brota del prado, y al salir se hunde.
+- **Nada se lee dos veces.** Mientras el valle en 3D se arma, la hora, el precio y el turno van bajo el saldo; cuando está, primero se van esos renglones y después brota el letrero. En un aparato lento salían a la vez durante varios segundos.
 - **Una piel por mapa** (`piel-letrero.js`): madera, zunchos y tejas en el valle; sillares, azul y oro en el reino; piedra y madera cosidas en el mundo remendado. [685](685-el-letrero-en-cada-mapa.md)
 
 ## Qué se turna

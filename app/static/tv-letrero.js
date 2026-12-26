@@ -81,6 +81,7 @@ function mideSaldo() {
 
 /** En la foto, una frase larga se escribe un poco más pequeña: que quepa en su tabla. */
 function encoge(/** @type {HTMLElement} */ tabla, /** @type {HTMLElement} */ frase) {
+  frase.style.fontSize = '';
   const k = (tabla.clientWidth * 0.96) / frase.offsetWidth;
   if (k < 1) frase.style.fontSize = `${Math.floor(k * 100) / 100}em`;
 }
@@ -218,4 +219,13 @@ export function cierraLetrero() {
 tele.alCambiar = abreLetrero;
 document.addEventListener('libro:montana', () => { if (raiz.hasAttribute('data-tv') && !tele.letrero) pintaLetrero(); }); // la montaña se volvió a dibujar: puede que ahí ya no quepa
 addEventListener('resize', () => { if (raiz.hasAttribute('data-tv')) pintaLetrero(); });
-document.fonts?.ready.then(() => { medida = ''; if (raiz.hasAttribute('data-tv')) mideSaldo(); });
+/** Con la letra de la casa todo mide distinto que con la de reserva: al llegar, se mide otra vez. */
+function conSuLetra() {
+  medida = '';
+  if (!raiz.hasAttribute('data-tv')) return;
+  mideSaldo();
+  const p = $('tv-turno'), frase = /** @type {HTMLElement | null} */ (p.querySelector('.tvt-llega'));
+  if (frase && raiz.dataset.tvDatos === 'foto') encoge(p, frase);
+}
+document.fonts?.ready.then(conSuLetra);
+document.fonts?.addEventListener('loadingdone', conSuLetra);
