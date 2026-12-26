@@ -73,19 +73,19 @@ const tormenta = (t) => {
 };
 
 // ── El que se estira pasa el pan de un lado al otro de la plaza ──
-const RECIBE = { en: [12, 41, 37], dedos: [-0.15, 0.1, 1], palma: [-0.1, 1, -0.05], polo: [38, 24, 8] }, ESPERA = { en: [13, 34, 28], dedos: [-0.3, -0.1, 0.9], palma: [-0.6, 0.6, 0], polo: [38, 24, 4] }, SOSTIENE = { en: [24, 40, 30], dedos: [0, 0.05, 1], palma: [0, 1, 0], polo: [38, 24, 6] };
+const RECIBE = { en: [12, 32, 38], dedos: [-0.15, 0.1, 1], palma: [-0.1, 1, -0.05], polo: [38, 24, 8] }, ESPERA = { en: [13, 28, 29], dedos: [-0.3, -0.1, 0.9], palma: [-0.6, 0.6, 0], polo: [38, 24, 4] }, SOSTIENE = { en: [24, 40, 30], dedos: [0, 0.05, 1], palma: [0, 1, 0], polo: [38, 24, 6] };
 const aMedidas = (w, { p, ry, alto }) => { const s = alto / 100, d = [(w[0] - p[0]) / s, (w[1] - PISO) / s, (w[2] - p[2]) / s], c = Math.cos(ry), n = Math.sin(ry); return [d[0] * c - d[2] * n, d[1], d[0] * n + d[2] * c]; };
 const estira = (t) => {
   const e = 0.035, x = -36.4, va = paso(0.7, 2.6, t), viene = paso(3.25, 4.9, t), k = va * (1 - viene), yo = { p: [x - 118 * e, null, 105], ry: 0.3, alto: 3.5 }, ella = { p: [x + 118 * e, null, 105], ry: -0.95, alto: 3.5 }, tiene = t >= 2.9, pide = paso(1.6, 2.4, t), suyo = paso(3.3, 3.9, t);
-  // La patita de él acaba justo encima de las de ella, con los dedos hacia ella: el pan queda atravesado, como se recibe.
-  const PAN = [0, 51, 41], dy = ella.ry - yo.ry, dedos = [-Math.sin(dy), -0.03, -Math.cos(dy)], en = aMedidas(enMundo(PAN, ella), yo).map((n, i) => n - 4.6 * dedos[i] - (i === 1 ? 5.8 : 0)), via = [[42, 54, 20], [66, 94, 32], [106, 101, 48], suma(suma(en, por(dedos, -30)), [0, 24, 4])], MIO = { ...RECIBE, en: [12, 36, 32] };
+  // El brazo pasa por encima del osezno, baja antes de llegar a ella y le entra de frente, a la altura de la barriga: el pan nunca le pasa por la cara, ni al llegar ni al soltarlo.
+  const PAN = [0, 42, 42], dy = ella.ry - yo.ry, dedos = [-Math.sin(dy), -0.03, -Math.cos(dy)], en = aMedidas(enMundo(PAN, ella), yo).map((n, i) => n - 4.6 * dedos[i] - (i === 1 ? 5.8 : 0)), via = [[42, 54, 20], [66, 94, 32], [104, 103, 46], suma(suma(en, por(dedos, -44)), [0, 22, 0]), suma(suma(en, por(dedos, -24)), [0, 1, 0])], MIO = { ...RECIBE, en: [12, 33, 34] };
   return {
     t: 5 + t, p: [-36.4, 3.9, 121], o: [-36.4, 2.5, 105], fov: 29, horas: ['dia'], altitud: 1,
     reparto: {
       sin: 'todos', quita: [[-29, 111, 5.5]], borra: [[-37.8, 112, 2.8]],
       osos: [
         { quien: 'inventor', ...yo, t: 1 + t, fase: 0, ...(!tiene && { da: [[1, { que: 'panR', p: [0, 1, 0] }]] }), manos: [CAE, tiene ? postura(SOSTIENE, CAE, paso(4.5, 5.2, t)) : SOSTIENE], pose: { alarga: { lado: 1, k, firme: 1, en, via, dedos, palma: [0, 1, 0] }, gira: 0.3 * paso(0.1, 0.6, t) * (1 - paso(5, 5.6, t)), mira: [0.6, 0.1], brinca: 0, saluda: 0, mece: 0.2 * Math.sin(t * 1.7) } },
-        { quien: 'abuela', ...ella, t: 1 + t, fase: 0.3, guarda: true, ...(tiene && { junto: [{ que: 'panR', p: punto(PAN, [0, 46, 36], suyo) }] }), manos: Array(2).fill(tiene ? postura(RECIBE, MIO, suyo) : postura(ESPERA, RECIBE, pide)), pose: { mira: [-0.2, 0.1], baja: 0.4 * entre(t, 3.3, 3.8, 4.4, 5), mece: 0 } },
+        { quien: 'abuela', ...ella, t: 1 + t, fase: 0.3, guarda: true, ...(tiene && { junto: [{ que: 'panR', p: punto(PAN, [0, 43, 38], suyo) }] }), manos: Array(2).fill(tiene ? postura(RECIBE, MIO, suyo) : postura(ESPERA, RECIBE, pide)), pose: { mira: [-0.2, 0.1], baja: 0.4 * entre(t, 3.3, 3.8, 4.4, 5), mece: 0 } },
         { quien: 'osezno', alto: 2.2, p: [x, null, 105.4], ry: 0, t: 3 + t, fase: 0.4, guarda: true, pose: { gira: mezcla(-0.75, 0.75, paso(1.1, 2.7, t) * (1 - paso(3.5, 4.6, t))), cielo: 0.9 * entre(t, 0.9, 1.6, 4.2, 5), brinca: 0.8 * entre(t, 4.9, 5.1, 5.6, 6) } },
       ],
     },

@@ -129,12 +129,24 @@ Cada quien lleva su `[x, z]`. Quien no se nombra está en su puesto de hoy: el m
 - **Cuidado**: solo sale si ya toca lluvia. Él no la decide.
 - *Se puede mejorar*: que al escampar lo levante otra vez y salga el arcoíris.
 
+## En la montaña
+No cuentan en la plaza: están lejos, uno a la vez, y «Tú» pasa por el camino sin toparse con ellos. Las fotos salen de `tomas/remendado-monte.json`.
+
+| Hora | Lugar | Quién | Qué hace | Se puede mejorar |
+|---|---|---|---|---|
+| 7:00 a 9:00, de lunes a viernes | `taller`, en la hebilla del cinturón (100k) | El que trepa (29.3, 8.1, a 28 m) | Cuelga de cabeza del palo del toldo y se cose el traje con su aguja. Detrás, la pared de carretes | Que cambie el hilo de color con la fiesta; que la costura que le falta se vea en el traje |
+| 20:00 a 22:00 | `palma`, en la mano abierta (1M) | El hechicero (58.3, 6.2, a 50.7 m) | Flota junto al mundito que gira y busca dónde se va a abrir la próxima rasgadura. La que encuentra es la de mañana a las cinco | Que se encienda en el mundito el punto donde va a abrirse |
+
+**Cuidado**: en la palma él va del lado del mar, donde no hay camino; en el taller, el hilo cuelga del palo y no del cielo.
+
 ## Cómo llegan y cómo se van
 | Quién | Por dónde |
 |---|---|
 | El de la armadura y el hechicero | Volando, desde fuera del cuadro. Nunca aparecen en el aire |
 | El que trepa | Baja de la ceiba por su hilo y por ahí mismo sube |
 | Los otros siete | A pie, por detrás de la iglesia o por el callejón de la ceiba, como los vecinos (`camina.js: SALIDAS`) |
+
+Los dos de la montaña suben solos: el que trepa, por su hilo; el hechicero, volando.
 
 Los tiempos de cada vuelta (19 s, 24 s, 40 s…) son una propuesta: aquí solo hay fotos fijas y los seis clips.
 
@@ -147,16 +159,16 @@ Medido con `node remendado-corre.mjs`: el mundo remendado, desde la portada, con
 
 | | Teléfono, 390 × 844 | Monitor, 1920 × 1080 |
 |---|---|---|
-| La plaza vacía | 137 dibujos · 1.15 M | 171 dibujos · 1.49 M |
-| Con los ocho de siempre | 156 dibujos · 1.28 M | 189 dibujos · 1.64 M |
-| Con los diez a la vez y todo lo suyo | 193 dibujos · 1.48 M | 224 dibujos · 1.85 M |
+| La plaza vacía | 120 dibujos · 0.98 M | 150 dibujos · 1.26 M |
+| Con los ocho de siempre | 139 dibujos · 1.11 M | 168 dibujos · 1.42 M |
+| Con los diez a la vez y todo lo suyo | 176 dibujos · 1.31 M | 203 dibujos · 1.63 M |
 
-En los cuadros en que se vuelve a dibujar la sombra, en el teléfono son 232 dibujos con los de siempre y 277 con los diez.
+En los cuadros en que se vuelve a dibujar la sombra, en el teléfono son 209 dibujos con los de siempre y 254 con los diez.
 
 - **Uno de ellos en lugar de un vecino**: de lejos, unos 20 mil triángulos contra 17 mil. Los dos llevan dos dibujos. En un día corriente casi no se nota.
-- **El código** crece 32 KB comprimido (de 914 a 946 KB).
+- **El código** crece 32 KB comprimido (de 922 a 954 KB).
 
 **Qué se simplifica de lejos**
-- *Ya está hecho*: las luces de una misma cosa van en una sola pieza. Cada círculo del hechicero eran 36 dibujos; con eso los diez bajaron de 581 a 277, y la imagen sale idéntica. También los rayos, las llamas, la hebra y la rasgadura.
+- *Ya está hecho*: las luces de una misma cosa van en una sola pieza. Cada círculo del hechicero eran 36 dibujos; con eso los diez bajaron de 581 a 277 (medido con la montaña de antes), y la imagen sale idéntica. También los rayos, las llamas, la hebra y la rasgadura.
 - *Lo hace la app sola*: cada oso baja a la mitad de sus triángulos a la distancia de la portada (los diez, de 404 mil a 203 mil en el teléfono), y vuelve entero al acercarse.
 - *Falta, en el lote*: desde la portada del teléfono, los círculos con un solo aro (`anilloR`, con `lejos` en 0.5) y sin chispas; y con «esenciales» o con ahorro de datos, sin círculos, llamas ni destellos.
