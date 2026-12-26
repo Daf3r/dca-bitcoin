@@ -71,7 +71,7 @@ En las fotos del valle de hoy se repitió solo lo que estaba mal; lo demás es l
 Y seis de encuadre, porque en el reino las cosas están en otro sitio: el mes de la flor y el árbol familiar del Anuario salían sin su árbol rosado, el cartero le tapaba la cara a la abuela en el diario, el perro y los pericos quedaban cortados o muy lejos, y el claro de «el mirador», en las dos cumbres, caía entre la escuela y las ruinas: en el reino está más arriba, junto a la cascada (`cumbres.mjs`). En la postal de «la estación», un pino pegado a la cámara tapaba la orilla.
 
 ### Cuántas son y cuánto pesan
-**639 fotos, 43.7 MB** en el repositorio, además de las 979 de siempre. Cada quien baja solo las de su mapa y solo las que mira. Al abrir la app por primera vez, comprimido, con 52 compras:
+**640 fotos, 43.8 MB** en el repositorio, además de las 979 de siempre. Cada quien baja solo las de su mapa y solo las que mira. Al abrir la app por primera vez, comprimido, con 52 compras:
 
 | Baja al abrir | El valle | El reino |
 |---|---|---|
@@ -81,6 +81,25 @@ Y seis de encuadre, porque en el reino las cosas están en otro sitio: el mes de
 | Teléfono, sin 3D | 1,852 KB | 2,069 KB |
 
 Con 3D, lo de más es la peña ya esculpida (99 KB) y su código. Sin 3D, la foto fija y el camino encendido en vez del dibujo.
+
+## Lo que se escoge se ve
+En el reino, escoger el tejado de «Mi casa» no cambiaba nada: la pizarra no hacía caso del color. Al buscar si pasaba en otro sitio salieron más.
+
+- **El tejado**: pizarra azul (la de siempre), café y verde pino, distintas de día, de tarde y de noche. La primera opción se llama «Azul» en el reino y «Barro» en el valle; lo guardado es lo mismo (`barro`), así que cada quien conserva su elección al cambiar de mapa. (`calles.js: LAJAS`, `casa.js`)
+- **La ropa de «Mi osito»**: en el reino, los nueve colores del músico daban la misma foto, y el «Azul» del cartero salía vino. (`osos.js: tinte`, `reino/ropa-mundo.js`)
+- **«La de siempre»**: su muestra y la puerta de esa casa llevan el color que ese vecino usa en cada mapa. (`ositos-familia.js: EN_EL_REINO`)
+- **El fotógrafo del árbol de las estaciones** seguía con la ropa del valle: `fotos.py` lo pegaba antes de revelarlo. Es la foto de más.
+- Las paredes, el patio, la mascota y los nombres de las casas ya cambiaban bien. La casa por dentro no tiene nada que escoger.
+
+## Ninguna cara tapada en las fotos
+Veintiuna fotos se repitieron **en los dos mapas**, porque a alguien le tapaban la cara el portal, un farol, unas chispas u otro oso:
+
+![Las veintiuna, valle y reino, y los tejados](../pulido-visual/656/las-caras-y-los-tejados.webp)
+
+- Las dos del mercado de diciembre, las tres del Año Nuevo, las cuatro del álbum (el perro pasa ahora por el claro), la del millón (el rótulo del pan parecía un segundo sombrero) y la de la ardilla (la cola parecía un gorro).
+- Y las que encontró la medida nueva: el día del niño, el halving, el café, los juegos, los músicos, la primera posada, las perseidas y tres fondos de pantalla. En la de los músicos, la maestra baila de espaldas: es la pareja que gira.
+- **La medida**: `CARAS=1 node postales.mjs <lista> <carpeta>` dice en cada foto a quién le tapa la cara algo, cuánto y qué. `CARAS=0.12` es más estricto. Lo transparente (chispas, chorros de agua) no lo cuenta: eso se mira.
+- Solo cambia la cámara o el momento de la foto. Las escenas de la app son las mismas.
 
 ## El río se hundía
 Al sacar las fotos seguidas, la boca del río en la laguna salía cortada, y más cortada en cada una. **Pasaba también en la app, en los dos mapas**: cada vez que el valle se arma otra vez en la misma página (al volver de la película, la tele o el Modo ambiental), `camino.js: rio` hundía el último tramo en la misma lista de puntos con que se hace el terreno. Ahora trabaja sobre una copia. La primera vez se ve como antes.
@@ -100,11 +119,12 @@ Colgaba tan alto que le tapaba media cara a la abuela en la portada. Cuelga 65 c
 
 ## Cómo se comprueba
 - `node tests/elegir_mapa.mjs`: las tarjetas (también con ocho mapas y uno en obra), ir y volver, la cookie, qué fotos se piden, la entrada sin sesión, sin red, con «Ninguno», y que las nubes lo tapan todo a cada tamaño.
+- `node tests/cada_opcion_se_ve.mjs`: en cada mapa abre «Mi casa» y «Mi osito», retrata cada opción (la casa, con sus cuatro luces) y comprueba que no hay dos iguales y que cada muestra es del color de su foto. Con las fotos de antes falla en el tejado.
 - `node tests/un_mapa_en_todas_partes.mjs`: con el 3D encendido, la tele, el Modo ambiental y su pantalla son del mapa que escogió el aparato, con sus fotos y sin bajar nada del otro; una visita ve el de la familia.
 - `node tests/la_foto_fija.mjs`: sin 3D, cada tamaño ve la foto de su hora; ni el dibujo ni un byte del 3D; «Tú» sube con el saldo; la tele y la película van con ella.
 - `node tests/nada_flota.mjs`: armar el valle otra vez en la misma página da las mismas piezas, en los dos mapas.
 - `tests/test_api.py`: cada mapa sirve su foto, lo que no cambia sale de la carpeta de siempre, nada se escapa de ella, y un nombre que no existe da el de la familia.
 - `node valle3d/caras.mjs --todo` en todas las escenas, con el paraguas y los sombreros ya contados: solo queda la fila de la calabiuza, que pasa por delante del músico. La lluvia y la siesta, también en el reino.
 - `node valle3d/movimiento.mjs --reales 1/1` de la lluvia y la siesta: nadie se encima ni salta.
-- Las 639 fotos, miradas por parejas, la de hoy junto a la del reino: [los lugares](../pulido-visual/656/parejas-lugares.webp), [el calendario](../pulido-visual/656/parejas-calendario.webp) y [los sellos](../pulido-visual/656/parejas-sellos.webp). La foto fija no tiene pareja.
+- Las fotos, miradas por parejas, la de hoy junto a la del reino: [los lugares](../pulido-visual/656/parejas-lugares.webp), [el calendario](../pulido-visual/656/parejas-calendario.webp) y [los sellos](../pulido-visual/656/parejas-sellos.webp). La foto fija no tiene pareja.
 - **Aquí no se puede probar** un iPhone ni una tele de verdad.

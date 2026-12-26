@@ -9358,6 +9358,9 @@ html[data-tv] #m-pueblo { display: none; }
 [data-teja="barro"] { --pu-teja: #cf5535; }
 [data-teja="cafe"] { --pu-teja: #88473f; }
 [data-teja="pino"] { --pu-teja: #15736b; }
+html[data-mundo="reino"] [data-teja="barro"] { --pu-teja: #5a80b4; }
+html[data-mundo="reino"] [data-teja="cafe"] { --pu-teja: #8a5a3c; }
+html[data-mundo="reino"] [data-teja="pino"] { --pu-teja: #2f6e48; }
 #montana[data-pared] .v-hogar { fill: color-mix(in oklab, var(--pu-pared) var(--v-luz), var(--monte)); }
 #montana[data-teja] .v-hogar-cubierta { fill: color-mix(in oklab, var(--pu-teja) var(--v-luz), var(--monte)); }
 /* 231 · La visita ocurre en primer plano. El SVG de la montaña conserva

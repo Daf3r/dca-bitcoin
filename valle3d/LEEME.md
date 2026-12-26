@@ -82,7 +82,7 @@ Lo pidió el dueño el 24 dic 2026, después de ver el gato de la mochila mal pu
 
 `movimiento.mjs` ya mide casi todo: cabezas y torsos que se enciman, patitas dentro de un cuerpo, picos en la malla (un puño o una falda que se estira al mover el brazo) y tirones. `--seguidos` lo mide también de camino, y `cumbre`, `rueda`, `playa`, `ronda`, `geminidas` y `orilla`, lo que no es un momento de la plaza. No ve si un gesto se entiende: eso se mira en imagen.
 
-`node caras.mjs <escena>` dice **quién le tapa la cara a quién**, un minuto entero y desde las cámaras de la app; cuenta también lo que cada quien lleva en la mano y en la cabeza, suyo o de otro. [656] Se pasa siempre que se mueve a alguien, junto con `node movimiento.mjs --reales 1/1 <escena>`, que dice si el sitio nuevo hace que se rocen al llegar o al irse. [645]
+`node caras.mjs <escena>` dice **quién le tapa la cara a quién**, un minuto entero y desde las cámaras de la app; cuenta también lo que cada quien lleva en la mano y en la cabeza, suyo o de otro. [656] Se pasa siempre que se mueve a alguien, junto con `node movimiento.mjs --reales 1/1 <escena>`, que dice si el sitio nuevo hace que se rocen al llegar o al irse. [645] En una foto lo dice `CARAS=1 node postales.mjs <lista> <carpeta>`, con el portal y los faroles también; las chispas no las cuenta. [656]
 
 ## Lo que falta
 

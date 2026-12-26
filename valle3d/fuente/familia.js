@@ -2,8 +2,11 @@
 // la ropa es otra piel del mismo oso y la puerta, otro color de los mismos vértices de la malla del pueblo.
 import * as T from 'three';
 import { tonoDe } from '../../app/static/ositos-familia.js';
+import { tela } from './tinta.js';
 import { mezclaColor } from './util.js';
 
+/** El tono de su puerta: el de la ropa que escogió o, con la de siempre, el que su osito lleva en este mapa. */
+const suTono = (o) => (o.ropa === 'suya' ? tela(o.quien, tonoDe(o)) : tonoDe(o));
 /** Las partes de una puerta (`pueblo.js: puerta`): el marco, la hoja y las tres juntas de las tablas. */
 const HOJA = 1, JUNTAS = [2, 3, 4], MARCO = 0, c = new T.Color(), a = new T.Vector3(), rayo = new T.Raycaster();
 
@@ -31,9 +34,9 @@ export function familia(osos, { malla, puertas }) {
         const [uno, dos] = suyos[k] = l.filter((o) => o.casa === k);
         if (!uno) continue;
         pintadas.set(k, color.array.slice(P[0][0] * 3, P.at(-1)[1] * 3));
-        pinta(P[HOJA], tonoDe(uno));
-        for (const i of JUNTAS) pinta(P[i], mezclaColor(tonoDe(uno), '#1a0d08', 0.4));
-        if (dos) pinta(P[MARCO], tonoDe(dos)); // si viven dos, la hoja es de uno y el marco, del otro
+        pinta(P[HOJA], suTono(uno));
+        for (const i of JUNTAS) pinta(P[i], mezclaColor(suTono(uno), '#1a0d08', 0.4));
+        if (dos) pinta(P[MARCO], suTono(dos)); // si viven dos, la hoja es de uno y el marco, del otro
       }
       color.needsUpdate = true;
     },

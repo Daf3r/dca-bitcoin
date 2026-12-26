@@ -36,7 +36,7 @@ export const TINTES = {
   abuela: { '#8f2f4b': LILAO, '#b04263': LILA, '#2d3163': ANIL3, '#e06a86': '#c9bdf0', '#c74f6e': '#b3a3e4', '#9e3655': '#6f5cae', '#d8432f': ORO },
   maestra: { '#f2a32c': VINO, '#d8432f': ORO, '#2f8fd0': '#fff1d8', '#f0574a': '#fff6e6' },
   globero: { '#d8432f': VINO, '#fff6e6': CREMA, '#e0503a': ANIL2, '#b93a28': ORO, '#1c7280': VINO },
-  musico: { '#232b52': VINO },
+  musico: { '#2a3263': VINO, '#232b52': VINO },
   cartero: { '#3f78c4': VINO, '#27406f': '#4a5168', '#2d5fa6': ORO },
   osezna: { '#f389ab': '#b3a3e4', '#f0608c': ORO, '#d8436f': '#c8902f', '#ffce5a': '#fff6e6', '#b03a5a': '#6f5cae' },
   osezno: { '#e0503a': ANIL2, '#178489': VINO, '#12696e': '#6d2436' },

@@ -12,7 +12,7 @@ import { sueltosMundo } from './gestos-mundo.js';
 import { vistenMundo } from './ropa-mundo.js';
 import { vistenPatria } from './ropa-patria.js';
 import { vistenVecinos } from './ropa-vecinos.js';
-import { tintura, traduce } from './tinta.js';
+import { tela as deAqui, tintura, traduce } from './tinta.js';
 import { mezcla, Modelo, paso, tabla, tope } from './util.js';
 
 const PELO = '#fffaf2', HOCICO = '#fff1e3', NARIZ = '#2a1512', RUBOR = '#f7a68e', OREJA = '#ee9f88', CEJA = '#b98a66', ALMOHADA = '#f0a58c', BLANCO = '#ffffff';
@@ -1085,14 +1085,15 @@ const TELA = {
   panadera: ['#178489'], abuela: ['#b04263', '#8f2f4b', '#c74f6e', '#9e3655', '#e06a86'], maestra: ['#f2a32c'], osezna: ['#f389ab', '#f0608c', '#d8436f', '#b03a5a'], osezno: ['#178489', '#12696e'],
   cartero: ['#3f78c4', '#4a8ad4', '#2d5fa6', '#27406f', '#26406f', '#26355a', '#1f3058'], musico: ['#2a3263', '#232b52'], globero: ['#e0503a', '#b93a28'], pescador: ['#efb63c', '#e9ad33', '#d99a26'],
 };
-/** De un tono al otro guardando la luz de cada sombra. @param {string} quien @param {string} ropa */
+/** De un tono al otro guardando la luz de cada sombra; lo que no es su tela, con los tonos de este mapa. (656) Lo que escogió la familia no se vuelve a teñir: en el reino, el azul del
+ * cartero es también el tono de siempre de su camisa, y salía vino. @param {string} quien @param {string} ropa */
 function tinte(quien, ropa) {
   const hsl = (c) => new T.Color(c).getHSL({ h: 0, s: 0, l: 0 }, T.SRGBColorSpace), a = hsl(TELA[quien][0]), b = hsl(ROPAS[ropa][1]), M = new Map();
   for (const c of TELA[quien]) {
     const q = hsl(c);
     M.set(c, `#${new T.Color().setHSL(b.h, tope((b.s * q.s) / a.s), tope(b.l + (q.l - a.l) * 0.8, 0.1, 0.9), T.SRGBColorSpace).getHexString(T.SRGBColorSpace)}`);
   }
-  return traduce((c) => M.get(c) ?? c);
+  return traduce((c) => M.get(c) ?? deAqui(quien, c));
 }
 const moldes = new Map();
 /** `quien` puede llevar otra ropa: `maestra~lila`. `prenda`: una sola, aparte; o una lista `con`, cosida al oso en la misma malla. */
@@ -1105,8 +1106,7 @@ function molde(quien, prenda, ...tonos) {
   if (prenda && !con) PRENDAS[prenda](m, baja, tonos.length ? tonos : undefined);
   else {
     const [q, ropa] = quien.split('~');
-    const suya = ropa && tinte(q, ropa), deAqui = tintura(q); // (653) primero la que eligió la familia; lo demás, con los tonos de este mapa
-    m.tinte = suya && deAqui ? (c) => deAqui(suya(c)) : suya || deAqui;
+    m.tinte = ropa ? tinte(q, ropa) : tintura(q); // (574) la que eligió la familia, o (653) la de siempre con los tonos de este mapa
     VESTIR[q](m);
     m.tinte = null;
   }
