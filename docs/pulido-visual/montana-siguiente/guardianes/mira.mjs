@@ -1,0 +1,56 @@
+// Los tres guardianes vivos, en su mapa: tiras de cuadros seguidos, fotos sueltas y la medida de su movimiento. Corre sobre una carpeta donde ya los puso `pon.mjs`.
+//   node mira.mjs <carpeta del repositorio> <lista.json> <salida> [nombre…]
+// Cada toma: { nombre, an, al, doce (el segundo del día en que empieza), dia, noche, alt (por dónde va «Tú», de 0 a 1), cam: { p, o, fov }, antes (segundos que corren primero), n, cada (segundos entre
+// cuadros), col, rec: [x0, y0, x1, y1] (qué parte se guarda, de 0 a 1), compra (a qué segundo de la tira entra una), k (puntos por punto), guardia (lo que se le dice a la escena), mide: true }.
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { join, resolve } from 'node:path';
+
+process.env.MUNDO = 'remiendo';
+const [, , repo, lista, salida, ...cuales] = process.argv, valle = resolve(repo, 'valle3d'), { build } = await import(join(valle, 'mundos.mjs'));
+const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(resolve(repo), 'tests/'))('playwright');
+const entrada = `import * as T from 'three'; import { montar } from './montar.js';
+globalThis.DE_CORRIDO = true;
+let v, a, t = 100, seg = 0, q;
+const da = (dt, ver, extra) => { t += dt; seg += dt; v.cuadro({ t, dt, ver, horas: [q.noche ? 'noche' : 'dia'], altitud: q.sube ? undefined : q.alt ?? 0.6, ...q.cam, ...extra }); };
+window.pon = async (toma) => {
+  q = toma; seg = q.doce ?? 43200 + 12; const dia = { hoy: '2026-12-24', turno: '', ...q.dia, guardia: q.guardia };
+  if (!v) { const c = document.createElement('canvas'); document.body.append(c); v = await montar(c, { caja: () => [q.an, q.al], hora: q.noche ? 'noche' : 'dia', altitud: q.alt ?? 0.6, fijo: true, foto: false, doce: () => seg, dia, alArmar: (x) => { a = x; }, ligero: q.an < 600, ...(q.margen && { margen: () => q.margen, pie: () => q.pie ?? 0 }) }); window.v = v; window.a = a; }
+  t += 50; v.ponDia({ ...dia, deUna: true }); v.sube(q.alt ?? 0.6, 0); da(1 / 30, false);
+  for (let s = q.antes ?? 0.5; s > 0; s -= 1 / 30) da(1 / 30, false);
+};
+window.sigue = (s, compra) => { for (let n = Math.round(s * 30); n-- > 0; ) { da(1 / 30, false); } if (compra !== undefined) v.sube(compra, 2600); };
+window.ve = () => { da(1 / 30, true); return a.r.domElement.toDataURL('image/png'); };
+const gua = () => { let g; a.e.traverse((o) => { if (o.name?.startsWith('guardian-')) (g ??= {})[o.name.slice(9)] = o; }); return g; };
+// Cada hueso de los tres, treinta veces por segundo: el paso más grande de un cuadro a otro y el tirón más grande (cuánto cambia ese paso), en centímetros del valle y en grados.
+window.mide = (s) => {
+  const g = gua(), sale = {}, V = new T.Vector3(), Q = new T.Quaternion(), S = new T.Vector3();
+  for (const k in g) { const m = []; g[k].traverse((h) => { if (h.isBone) m.push({ h, i: m.length, p: null, v: null, q: null }); }); sale[k] = { m, paso: [0], tiron: [0], giro: [0] }; }
+  for (let n = Math.round(s * 30); n-- > 0; ) {
+    da(1 / 30, false);
+    for (const k in g) { const r = sale[k]; g[k].updateMatrixWorld(true); if (!g[k].visible) { r.m.forEach((b) => { b.p = b.v = b.q = null; }); continue; }
+      for (const b of r.m) { b.h.matrixWorld.decompose(V, Q, S); if (S.x < 1e-5) { b.p = b.v = b.q = null; continue; }
+        if (b.p) { const w = V.clone().sub(b.p), d = w.length() * 100, gi = (Q.angleTo(b.q) * 180) / Math.PI; if (d > r.paso[0]) r.paso = [d, b.i, seg]; if (gi > r.giro[0]) r.giro = [gi, b.i, seg]; if (b.v) { const j = w.clone().sub(b.v).length() * 100; if (j > r.tiron[0]) r.tiron = [j, b.i, seg]; } b.v = w; }
+        b.p = V.clone(); b.q = Q.clone(); } }
+  }
+  return Object.fromEntries(Object.entries(sale).map(([k, r]) => [k, ['paso', 'tiron', 'giro'].map((n) => n + ' ' + r[n][0].toFixed(2) + ' (hueso ' + r[n][1] + ', s ' + (r[n][2] ?? 0).toFixed(1) + ')').join(' · ')]));
+};`;
+const { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: join(valle, 'fuente'), sourcefile: 'mira.js' }, nodePaths: [join(valle, 'node_modules')], write: false, bundle: true, format: 'iife', target: 'es2022', logLevel: 'error' });
+await mkdir(salida, { recursive: true });
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), hojas = new Map();
+try {
+  for (const q of JSON.parse(await readFile(lista, 'utf8'))) {
+    if (cuales.length && !cuales.some((c) => q.nombre.startsWith(c))) continue;
+    const { an = 1920, al = 980, k = 1 } = q, clave = [an, al, k].join();
+    if (!hojas.has(clave)) { const p = await b.newPage({ viewport: { width: an, height: al }, deviceScaleFactor: k }); p.on('pageerror', (e) => console.error(e.stack.slice(0, 900))); p.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 1500))); await p.setContent('<style>body{margin:0}canvas{display:block}</style>'); await p.addScriptTag({ content: outputFiles[0].text }); hojas.set(clave, p); }
+    const p = hojas.get(clave); await p.evaluate((t) => window.pon(t), { ...q, an, al });
+    if (q.mide) { console.log(q.nombre, JSON.stringify(await p.evaluate((s) => window.mide(s), q.dura ?? 30), null, 1)); continue; }
+    const n = q.n ?? 1, cada = q.cada ?? 0.5, col = q.col ?? Math.min(n, 6), [x0, y0, x1, y1] = q.rec ?? [0, 0, 1, 1]; let hecha = 0;
+    await p.evaluate(([w, h]) => { window.hoja = Object.assign(document.createElement('canvas'), { width: w, height: h }); }, [Math.round(col * an * k * (x1 - x0)), Math.round(Math.ceil(n / col) * al * k * (y1 - y0))]);
+    for (let i = 0; i < n; i++) {
+      if (i) await p.evaluate(([s, c]) => window.sigue(s, c), [cada - 1 / 30, q.compra !== undefined && i * cada >= q.compra && !hecha++ ? (q.alt ?? 0.6) + 0.012 : undefined]);
+      await p.evaluate(async ([i, col, r, texto]) => { const im = new Image(); im.src = window.ve(); await im.decode(); const g = window.hoja.getContext('2d'), w = im.width * (r[2] - r[0]), h = im.height * (r[3] - r[1]), x = (i % col) * w, y = Math.floor(i / col) * h; g.drawImage(im, im.width * r[0], im.height * r[1], w, h, x, y, w, h); if (texto) { g.font = '600 14px sans-serif'; g.fillStyle = 'rgba(20,24,34,.7)'; g.fillRect(x, y, g.measureText(texto).width + 12, 20); g.fillStyle = '#fff'; g.fillText(texto, x + 6, y + 15); } }, [i, col, [x0, y0, x1, y1], n > 1 ? `${(i * cada).toFixed(1)} s` : '']);
+    }
+    await writeFile(join(salida, `${q.nombre}.png`), Buffer.from((await p.evaluate(() => window.hoja.toDataURL('image/png'))).split(',')[1], 'base64')); console.log(q.nombre);
+  }
+} finally { await b.close(); }
