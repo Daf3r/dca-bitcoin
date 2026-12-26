@@ -1,6 +1,6 @@
 # Bocetos del modo TV
 
-El dueño siente que la tele está muy llena. Aquí se mide lo que sale hoy y se proponen tres versiones montadas sobre la app de verdad, con el valle en 3D. **Nada de esto está en la app**: cuando se escoja una, otra sesión la construye. Todas las cifras son de ejemplo (`tests/servidor_prueba.py`).
+El dueño siente que la tele está muy llena. Aquí se mide lo que sale hoy y se proponen dos maneras de despejarla, montadas sobre la app de verdad, con el valle en 3D: **la B, el letrero** (la que recomiendo), y **la D, el renglón**. **Nada de esto está en la app**: cuando se escoja una, otra sesión la construye. Todas las cifras son de ejemplo (`tests/servidor_prueba.py`).
 
 ## Lo que sale hoy
 

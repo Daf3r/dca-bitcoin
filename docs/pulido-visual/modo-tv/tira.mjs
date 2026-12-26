@@ -22,6 +22,10 @@ for (const q of i === undefined ? todo : [todo[+i]]) {
     await new Promise((f) => setTimeout(f, 400));
     let casa, r = 60;
     window.__tomaTV = (a) => (casa = a);
+    // Los relojes marcan el segundo de la tira y no el de verdad: pintar tarda, y la agenda del pueblo se adelantaría (ver pelicula.mjs).
+    const p0 = performance.now(), d0 = Date.now();
+    performance.now = () => p0 + (r - 60) * 1000;
+    Date.now = () => d0 + (r - 60) * 1000;
     v.ve('tv', 0.001);
     const pinta = (ver, dt = 0.05) => v.cuadro({ t: (r += dt), dt, horas: [luz], p: casa.p.toArray(), o: casa.o.toArray(), fov: casa.fov, ver });
     pinta(true); // la primera deja todo en su sitio
