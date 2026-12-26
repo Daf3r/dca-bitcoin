@@ -590,17 +590,20 @@ const PIEZAS = {
 };
 /** Cada vecino: qué se pone y qué lleva. */
 const VESTIR = {
-  guia(m) {
-    base(m, { sentado: true, bota: '#6f3f24', pantalon: '#b98b54', copete: true, brazos: [-1, 1].map((l) => ({ manga: NAVY, puno: NARANJA, codo: [26 * l, 33, 5], mano: [22 * l, 23.5, 14], dedos: [-0.35 * l, -0.42, 0.84], palma: [0, -1, -0.3], cierra: 0.34 })) }, () => {
-      m.esfera(1, '#b98b54', { y: 16, z: 1, sx: 24, sy: 10, sz: 20, n: 22 });
+  // (670) Los mismos tres, de pie: la misma ropa y la misma cara. El chiquitín de pie es `andariego`.
+  guiaPie(m) { this.guia(m, false); },
+  camisitaPie(m) { this.camisita(m, false); },
+  guia(m, sentado = true) {
+    base(m, { sentado, bota: '#6f3f24', pantalon: '#b98b54', copete: true, brazos: [-1, 1].map((l) => (!sentado ? { manga: NAVY, puno: NARANJA } : { manga: NAVY, puno: NARANJA, codo: [26 * l, 33, 5], mano: [22 * l, 23.5, 14], dedos: [-0.35 * l, -0.42, 0.84], palma: [0, -1, -0.3], cierra: 0.34 })) }, () => {
+      if (sentado) m.esfera(1, '#b98b54', { y: 16, z: 1, sx: 24, sy: 10, sz: 20, n: 22 });
       prenda(m, NAVY, 19, { borde: NARANJA });
       correa(m, [[-1.1, 50.4], [-0.6, 48.4], [0, 43], [0.46, 35], [0.98, 26.5], [1.7, 25], [2.5, 31], [3.2, 39], [4, 46.5], [4.7, 50.4], [5.18, 50.4]], 3, ROJO, -0.6);
       m.sin(() => montanita(m, -8.5, 32, 0.78, enTorso(), 0.45, NARANJA, '#ffe9c8'));
       m.torno([[12, 47.5], [16.8, 48.5], [16.6, 50.6], [12, 52]], '#153a56', { sz: 0.95, n: 24 });
     });
   },
-  camisita(m) {
-    base(m, { sentado: true, boca: 'abierta', brazos: [-1, 1].map((l) => ({ manga: '#79c4e8', puno: BLANCO, largo: 0.4, codo: [26 * l, 33, 5], mano: [20 * l, 24, 15], dedos: [-0.6 * l, -0.3, 0.7], palma: [0, -0.9, -0.4], cierra: 0.3 })) }, () => {
+  camisita(m, sentado = true) {
+    base(m, { sentado, boca: 'abierta', brazos: [-1, 1].map((l) => (!sentado ? { manga: '#79c4e8', puno: BLANCO, largo: 0.4 } : { manga: '#79c4e8', puno: BLANCO, largo: 0.4, codo: [26 * l, 33, 5], mano: [20 * l, 24, 15], dedos: [-0.6 * l, -0.3, 0.7], palma: [0, -0.9, -0.4], cierra: 0.3 })) }, () => {
       prenda(m, '#79c4e8', 21, { borde: '#5fb0d8' });
       m.sin(() => {
         tela(m, [-7, -3.5, 0, 3.5, 7], () => 35.5, (x) => 25 + 0.03 * x * x, enTorso(), 0.45, BLANCO);

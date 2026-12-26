@@ -79,6 +79,8 @@ export function galaDelDia(f) {
   return md === '11-01' || md === '11-02' ? 'difuntos' : '';
 }
 /** @param {string} f @param {number} h @param {Record<string, any>} marcas lo que `cielo.js` dice de ese día */
+/** (670) Los tres hermanos andan por el valle. Mientras se construye, solo con `?hermanos=1`: sin eso, la cumbre y el pueblo salen como siempre. */
+const ANDAN = typeof location !== 'undefined' && new URLSearchParams(location.search).get('hermanos') === '1';
 function arma(f, h, marcas, cumple = false, carta = 0) {
   const { festivo, turno, mueve, animo, fiestaHito, navidad, cohetes, tiempo } = marcas, C = window.libroCielo;
   const md = f.slice(5), n = Number(md.slice(3)) + (md < '02' ? 7 : -24);
@@ -99,6 +101,7 @@ function arma(f, h, marcas, cumple = false, carta = 0) {
     circo: circoDelDia(f, h), circense: semanaDelCirco(f), // (542) la carpa del prado, y cuánto lleva subida; esa semana entera, los animales se corren hacia el pueblo
     visita: visitaDelDia(f, h), // (543) quienes llegaron en el tren, y si está en el andén
     santo: ['jueves', 'viernes'].includes(C.fiestaDelAnio(f)), // la campana calla
+    ...(ANDAN && { hermanos: {} }),
   };
 }
 

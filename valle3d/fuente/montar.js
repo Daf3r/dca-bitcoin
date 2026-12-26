@@ -77,6 +77,7 @@ import { vegetacion } from './vegetacion.js';
 import { vida } from './vida.js';
 import { POSTES } from './paseo.js';
 import { cabeEnLaPlaza, vecindad } from './vecindad.js';
+import { tres } from './tres.js';
 import { visitas } from './visitas.js';
 import { letreros } from './letreros.js';
 import { ALCANCE_MAQUETA, maqueta, mirada } from './maqueta.js';
@@ -148,6 +149,10 @@ export async function montar(lienzo, op) {
   const bar = barrio({ alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } }); // (631) el pueblo que crece
   const vec = vecindad({ alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } }); // (634) y su gente
   e.add(bar.grupo, vec.grupo);
+  const her = tres({ viejos: () => osos.todos.filter((s) => /^(guia|camisita|chiquitin)$/.test(s.quien)), alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } }); // (670) los tres hermanos, cuando andan por el valle
+  e.add(her.grupo);
+  /** Lo sembrado que hoy se quita: lo que estorba a las casas nuevas y a la puerta del atajo. */
+  const estorba = (x, z, r) => Boolean((x < -14 && z > 40 && bar.estorba?.(x, z, r)) || her.estorba(x, z, r));
   // (521) Quién más hay allá: los tres que bajan a saludar, la carpa de la noche en que se llega y quien sube con «Tú».
   const alla = enLaOrilla(ori, osos, (o) => sombras?.olvida(o));
   const far = isla(); // (550) el faro, en su isla
@@ -426,9 +431,10 @@ export async function montar(lienzo, op) {
     if (bib.pon(dia.obra)) sinEspejo(bib.grupo);
     if (hue2.pon(dia.huerto)) sinEspejo(hue2.grupo);
     if (cir.pon(dia.circo)) sinEspejo(cir.grupo);
-    if (bar.pon(dia.pueblo, { deUna: FOTO || reposo.matches || !!dia.deUna })) { sinEspejo(bar.grupo); veg.userData.despeja(bar.estorba); }
+    if (bar.pon(dia.pueblo, { deUna: FOTO || reposo.matches || !!dia.deUna })) { sinEspejo(bar.grupo); veg.userData.despeja(estorba); }
     bar.festeja(Boolean(dia.navidad));
     if (vec.pon(dia.pueblo, { deUna: FOTO || reposo.matches || !!dia.deUna })) sinEspejo(vec.grupo);
+    if (her.pon(dia.hermanos)) { sinEspejo(her.grupo); veg.userData.despeja(estorba); }
     hayCirco(Boolean(dia.circo));
     revisa = true; // si se está en la orilla, lo que acaba de llegar al pueblo también se ve de lejos
     if (dia.luna !== undefined) UC.uFase.value = dia.luna;
@@ -464,7 +470,7 @@ export async function montar(lienzo, op) {
   // (490) Lo que no cambia no se vuelve a dibujar en las sombras, y lo que no cabe en un punto de la pantalla no se dibuja.
   const sombras = FOTO || op.entero ? null : guardaSombras(r, sol), fino = FOTO || op.entero ? null : detalles(e, cam, op.hilo);
   // (631) El tren, lo que cada quien lleva en la mano y lo que se saca a la plaza: lo que comparte material se dibuja de una vez.
-  const juntas = op.entero ? null : enUna(e, () => [tr, osos.grupo, bar.grupo, ult.grupo, glo.grupo, ...(mom ? [mom.grupo] : [])], { bichos: () => [tiempo, vis.grupo], deUna: FOTO, compila: FOTO ? undefined : (l) => compila(l), alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } });
+  const juntas = op.entero ? null : enUna(e, () => [tr, osos.grupo, her.grupo, bar.grupo, ult.grupo, glo.grupo, ...(mom ? [mom.grupo] : [])], { bichos: () => [tiempo, vis.grupo], deUna: FOTO, compila: FOTO ? undefined : (l) => compila(l), alCambiar: (o) => { fino?.olvida(o); sombras?.olvida(o); } });
 
   // ── La hora ──
   function ilumina(h) {
@@ -1347,7 +1353,7 @@ export async function montar(lienzo, op) {
     cieloAbierto.mueve(reloj, dt, estrellas && !acampa && !alla.abajo, { s: segundo(), yo: tu.s, alto: as < 1.07, deUna: deGolpe, va: FOTO ? dia.geminidas : 1 });
     vis.cede(as < 1.07 && cieloAbierto.abajo);
     linternas.mueve(reloj, dt);
-    nev.mueve(reloj, frio.nevada, COPOS ? frio.nieva : 0, Boolean(alla.abajo || cieloAbierto.abajo || ronda.hay || dia.meta || (dia.navidad && dia.cohetes)));
+    nev.mueve(reloj, frio.nevada, COPOS ? frio.nieva : 0, Boolean(her.activo || alla.abajo || cieloAbierto.abajo || ronda.hay || dia.meta || (dia.navidad && dia.cohetes)));
     vah.mueve(reloj, frio.frio, frio.nevada > 0.6 ? 1 : 0);
     faroles.mueve(dt, reloj, inv.luces, { deUna: FOTO || !cuadro || reposo.matches, puede: !mom?.deCamino && !EN_GRANDE.has(momentoDe(dia)) && !tiempo.hoy.lluvia, avisa: op.alFarolero, animales: Object.values(vis.mascotas(reloj)) });
     // (533) Con el pueblo a oscuras sale la Vía Láctea; al volver la luz se va despacio.
@@ -1376,6 +1382,7 @@ export async function montar(lienzo, op) {
     osos.anima(reloj, [suave.x, suave.y], reposo.matches, cam.position);
     pes.remata(reloj, dt);
     vec.mueve(reloj, { s: delDia(h), fecha: dia.hoy ?? '2026-12-24', cabe: !mom?.deCamino && cabeEnLaPlaza(momentoDe(dia), dia), llueve: tiempo.hoy.lluvia > 0.3, deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position, obra: bar.obra });
+    her.mueve(reloj, { s: delDia(h), cede: Boolean(alla.abajo || cieloAbierto.abajo), deUna: deGolpe, mira: [suave.x, suave.y], quieto: reposo.matches, ojo: cam.position });
     if (!estaAlla) compa.mueve(reloj, dt, { s: tu.s, h, saluda: yo.saluda ?? 0, deUna: deGolpe });
     mom?.remata(reloj);
     if (!cabi.luz(LAMPARAS[11])) { if (ult.luz) LAMPARAS[11].set(...ult.luz); else LAMPARAS[11].copy(FAROL_DEL_TREN); } // ese farol queda al otro lado de la montaña: desde la cabina, o con el último viaje, no se ve
@@ -1444,7 +1451,7 @@ export async function montar(lienzo, op) {
   // Tocar un osito: saluda y dice quién es.
   const quien = (x, y, holgura = 0) => {
     let mejor = null, d0 = 1e9;
-    for (const s of [...osos.todos, ...vec.todos]) {
+    for (const s of [...osos.todos, ...vec.todos, ...her.todos]) {
       if (!s.obj.visible) continue; // quien ya se fue a casa no se toca donde estuvo
       const c = osos.cabeza(s, 0.5), lejos = c.distanceTo(cam.position), rad = ((s.alto * 0.62) / lejos / Math.tan((cam.fov * Math.PI) / 360)) * ((al - pie) / 2) + 6 + holgura;
       v3.copy(c).project(cam);
@@ -1605,6 +1612,8 @@ export async function montar(lienzo, op) {
     /** (652) Lo que luce en este mapa y no se tapa, en la pantalla: [x, y, x, y] de cada cosa. */
     luce: () => LUCE.map(([a, b, c, d, z]) => [...enPantalla(new T.Vector3(a, d, z)), ...enPantalla(new T.Vector3(b, c, z))]),
     cajaTu: () => cajaDe(yo),
+    /** (673) Dónde anda cada uno de los tres hermanos y en qué. Lo usan las pruebas. */
+    get hermanos() { return her.activo ? { sitios: her.sitios, viajes: her.viajes } : null; },
     /** Dónde está cada vecino del pueblo que se ve: { quien: [x, y, z, hacia dónde mira] }. Lo usan las pruebas. */
     get sitios() { return Object.fromEntries(osos.todos.filter((s) => s.obj.visible && !['guia', 'camisita', 'chiquitin', 'tu'].includes(s.quien)).map((s) => [s.quien, [s.obj.position.x, s.obj.position.y, s.obj.position.z, s.obj.rotation.y]])); },
     /** Lo que pasaría en la plaza con ese turno. Con esto se arma la agenda de un día (viaje.js). */

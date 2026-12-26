@@ -199,6 +199,8 @@ export function paseo(P, vel) {
   const punto = (d) => { let i = 1; const e = tope(d, 0, largo); while (i < L.length - 1 && L[i] < e) i++; const k = (e - L[i - 1]) / (L[i] - L[i - 1] || 1); return [mezcla(P[i - 1][0], P[i][0], k), mezcla(P[i - 1][1], P[i][1], k)]; };
   return {
     largo, dura,
+    /** Dónde queda el metro `d` de su camino. */
+    punto,
     /** Solo el sitio, sin el rumbo: para mirar si se topa con alguien. */
     donde: (u) => punto(lleva(tope(u, 0, dura))),
     en(u) {
