@@ -69,6 +69,17 @@ Corriendo como en la app, el peor cuadro medido fue de 307 llamadas y 3.41 M. Co
 
 No se apagó nada y la imagen sale idéntica, punto por punto. Las piezas que comparten material se dibujan de una vez en la portada ([631](631-las-casas-y-la-calle-nueva.md)), pero al llegar a la orilla se separaban y así se quedaban. Ahora se vuelven a juntar cuando la cámara llega (`montar.js: deLejos`). Vale para los tres mapas. Lo cuidan `sombras_vuelven` y `un_dibujo`.
 
+**Queda pendiente, para el D2 del lote 21** (donde se mide este mapa antes de encenderlo). Ya pasaba en `main` sin ellos:
+
+| Qué | Dónde y cuándo | Sin ellos | Con ellos |
+|---|---|---|---|
+| Triángulos en la orilla | La escalinata, Nochebuena a las 20:00, 1920 × 1080 | 3.66 M | 3.69 M |
+| Peor cuadro del vuelo a la orilla | Portada → escalinata en 2 s, Nochebuena a las 20:00, 844 × 390 | 366 llamadas | 371 llamadas |
+
+Cómo se midió, sin tarjeta gráfica:
+- **La orilla**: como `peso-mundo.mjs` (`foto: true`, «Tú» en 0.6, lugar por lugar), pero con el día que arma la app (`dia-3d.js: otroDia`) y con los hermanos. `peso-mundo.mjs` solo usa un día más simple y no los cuenta: ahí, esa orilla da 3.37 M a 1920.
+- **El vuelo**: en vivo (`foto: false`), a 30 cuadros por segundo, contando `v.info.calls` en cada uno. Es la primera ida; la de `main` se midió sin ellos.
+
 ## Qué se revisó
 - Cada rato al principio, en medio y al final, de cerca, por varios lados y desde la portada, a 1920 × 1080 y en teléfono, de día y de noche.
 - En tiras: [el telar](../pulido-visual/tres-hermanos/686-tira-el-telar.webp), [las capitas](../pulido-visual/tres-hermanos/686-tira-las-capitas.webp), [salen del bolsillo](../pulido-visual/tres-hermanos/686-tira-salen-del-bolsillo.webp) y [cruzan la calle](../pulido-visual/tres-hermanos/686-tira-cruzan-la-calle.webp).
