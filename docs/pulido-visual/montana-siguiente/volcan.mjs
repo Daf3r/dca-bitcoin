@@ -1,22 +1,31 @@
 // «El volcán y el pueblo de teja»: tres composiciones, en bloques. `m-volcan-a`, el volcán que rebosa; `m-volcan-b`, el que florece; `m-volcan-c`, el agua de la A con las flores de la B.
 // El pueblo es el de hoy, tal cual: lo que le falta está dicho en LA-MONTANA.md.
+import { LUGARES } from './volcan-lugares.mjs';
 /** La tierra del volcán: por fuera, rojiza y poca; por dentro (`a`), la pared pintada en capas, con el musgo y los helechos que cuelgan donde baja el agua. */
 const TIERRA_ROJA = (dentro) => ({
   musgo: '0.', talla: 'roca*.7',
-  donde: `smoothstep(.50, .60, inc + (hf - .5)*.16)*smoothstep(11., 14., P.y)*(1. - smoothstep(.1, .4, -vZona.z))${dentro ? '*(1. - smoothstep(0., 4., P.z)*smoothstep(37., 33., P.y))' : ''}${dentro === 'c' ? '*(1. - smoothstep(1., 3., P.z)*step(abs(P.x - 27.4), 24.))' : ''}`,
+  donde: `smoothstep(.50, .60, inc + (hf - .5)*.16)*smoothstep(11., 14., P.y)*(1. - smoothstep(.1, .4, -vZona.z))${dentro ? '*(1. - smoothstep(0., 4., P.z)*smoothstep(37., 33., P.y))' : ''}${dentro === 'c' ? `*(1. - smoothstep(1., 3., P.z)*step(abs(P.x - 27.4), 24.));
+      // La lava vieja: la lengua que bajó por la espalda hasta el lago, y los farallones de basalto donde la falda toca el agua.
+      float lx = 25. + (-24. - P.z)*.20 + sin(P.z*.11)*3., lw = mix(3.4, 12.5, smoothstep(-24., -62., P.z));
+      float lava = smoothstep(1.12, .86, abs(P.x - lx)/lw + (ruido(P.xz*.34) - .5)*.55 + (hf - .5)*.14)*smoothstep(-21., -27., P.z);
+      float faral = smoothstep(.40, .56, inc + (hf - .5)*.18)*max(smoothstep(-20., -27., P.x)*smoothstep(46., 38., P.z), smoothstep(-34., -46., P.z))*smoothstep(26., 15., P.y);
+      roca = max(roca, max(lava*.96, faral))` : ''}`,
   color: `      float ca = floor(fn.x*3.1 + .37)*7.3 + floor(fn.z*2.3 + .41)*3.1; vec3 g3 = lascas(vec2(uu*.30 + ca, P.y*.14 + ca));
       vec3 piedra = mix(vec3(.23,.115,.085), vec3(.44,.245,.165), g3.y); piedra *= mix(.80, 1., smoothstep(.0, .08, g3.z));
       ${dentro === 'c' ? `vec2 qv = vec2((P.x - 27.)/(P.x < 27. ? 23. : 19.5), (P.z + 4.)/(P.z < -4. ? 19. : 13.)); float adentro = smoothstep(1.03, .97, length(qv));
       // La pared: tierra tibia y pareja, con apenas dos vetas, más oscura y húmeda cuanto más cerca del agua.
       float capa = P.y*.23 + (hn - .5)*1.1 + sin(uu*.10)*.35, veta = smoothstep(.62, .70, fract(capa))*smoothstep(.98, .90, fract(capa));
       vec3 tibia = mix(vec3(.40,.25,.15), vec3(.60,.40,.24), g3.y); tibia = mix(tibia, vec3(.74,.52,.33), veta*.55)*mix(.86, 1., smoothstep(.0, .08, g3.z))*mix(vec3(.50,.58,.56), vec3(1.), smoothstep(29., 41., P.y));
-      piedra = mix(piedra, tibia, adentro);` : dentro ? `vec2 qv = vec2((P.x - 27.)/19.5, (P.z + 4.)/(P.z < -4. ? 19. : 13.)); float adentro = smoothstep(1.03, .97, length(qv));
+      piedra = mix(piedra, tibia, adentro);
+      // El basalto: casi negro, partido en columnas en lo empinado y en cordones donde corrió; en lo llano ya le salió musgo.
+      { float col = abs(fract(uu*.62 + floor(P.y*.13)*.37) - .5)*2., cor = ruido(vec2(P.x*.55 + sin(P.z*.4)*1.2, P.z*.16)); vec3 ba = mix(vec3(.105,.098,.118), vec3(.245,.228,.25), g3.y*.55 + smoothstep(.15, .9, col)*.45*inc + cor*.35*(1. - inc));
+        ba = mix(ba, mix(vec3(.13,.26,.09), vec3(.33,.45,.14), hf), smoothstep(.52, .66, ruido(P.xz*.42 + 3.) + (hf - .5)*.2)*smoothstep(.45, .2, inc)*mix(.85, .10, lava)); piedra = mix(piedra, ba, max(lava, faral)); }` : dentro ? `vec2 qv = vec2((P.x - 27.)/19.5, (P.z + 4.)/(P.z < -4. ? 19. : 13.)); float adentro = smoothstep(1.03, .97, length(qv));
       float capa = P.y*.40 + (hn - .5)*1.2 + sin(uu*.10)*.4, n1 = fract(sin(floor(capa)*91.7 + 3.1)*437.5), bo = smoothstep(.0, .14, fract(capa));
       vec3 capas = n1 < .26 ? vec3(.78,.47,.22) : n1 < .50 ? vec3(.90,.74,.52) : n1 < .74 ? vec3(.70,.33,.22) : vec3(.86,.60,.36); capas *= mix(.80, 1., bo)*mix(.90, 1.08, g3.y);
       piedra = mix(piedra, capas, adentro);` : ''}
       piedra *= mix(vec3(.74,.70,.86), vec3(1.14,1.08,1.02), smoothstep(-.35, .75, fn.x*.6 + fn.z*.4));
       // El musgo cuelga en cortinas: más cerca del borde y donde escurre.
-      float giro = atan(P.z + 6., P.x - 28.)*18., cu = smoothstep(${dentro === 'c' ? '.43, .52' : '.50, .58'}, ruido(vec2(giro*.34 + 3., P.y*.055)) + (ruido(vec2(giro*1.3, P.y*.12)) - .5)*.35 + (hf - .5)*.12 + smoothstep(.62, .40, inc)*.3); piedra = mix(piedra, mix(vec3(.11,.27,.09), vec3(.30,.47,.14), hf), cu*.92);
+      float giro = atan(P.z + 6., P.x - 28.)*18., cu = smoothstep(${dentro === 'c' ? '.43, .52' : '.50, .58'}, ruido(vec2(giro*.34 + 3., P.y*.055)) + (ruido(vec2(giro*1.3, P.y*.12)) - .5)*.35 + (hf - .5)*.12 + smoothstep(.62, .40, inc)*.3); piedra = mix(piedra, mix(vec3(.11,.27,.09), vec3(.30,.47,.14), hf), cu*.92${dentro === 'c' ? '*(1. - .86*max(lava, faral*.6))' : ''});
 `,
   bulto: '',
 });
@@ -67,7 +76,7 @@ export const COPAS = [
   // Los árboles redondos, con dos bolas al lado en vez de cuatro, y la de en medio con un tercio menos de caras: hacen la misma sombra y pesan un 40 % menos.
   ["  follaje(m, 0, 2.05, 0, 0.98, ['#9aa79a', '#ffffff'], semi);", "  { const g = new T.SphereGeometry(1, 11, 7), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getY(i), c = p.getZ(i), k = 0.84 + 0.32 * ruido(a * 2.3 + semi * 7 + b + 9, c * 2.3 + b * 2.1 + 9); p.setXYZ(i, a * k, Math.max(b * k * 0.86, -0.62), c * k); } g.computeVertexNormals(); for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getY(i) + 0.1, c = p.getZ(i), l = Math.hypot(a, b, c), v = new T.Vector3(a / l * 0.7 + n.getX(i), b / l * 0.7 + n.getY(i), c / l * 0.7 + n.getZ(i)).normalize(); n.setXYZ(i, v.x, v.y, v.z); } m.pon(g, ['#9aa79a', '#ffffff'], { y: 2.05, s: 0.98 }); }"],
   ["(t) => 0.17 - 0.06 * t, '#7a5438', { n: 7, tramos: 5 }", "(t) => 0.17 - 0.06 * t, '#7a5438', { n: 5, tramos: 3, tapas: false }"], ['for (let i = 0; i < 4; i++) {\n    const a = i * 1.57 + az();\n    follaje(m, Math.cos(a) * 0.62, 1.72 + az() * 0.5, Math.sin(a) * 0.55, 0.52 + az() * 0.18,', 'for (let i = 0; i < 2; i++) {\n    const a = i * 2.9 + az();\n    follaje(m, Math.cos(a) * 0.66, 1.78 + az() * 0.5, Math.sin(a) * 0.55, 0.62 + az() * 0.18,'],
-  ["  const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(mata(true), ho, cafe, { ladeo: 0.4 }), franjas)", "  const cafeto = new Modelo(); { const g = new T.SphereGeometry(0.74, 6, 3, 0, 6.2832, 0, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.86 + 0.28 * ruido(p.getX(i) * 3 + 4, p.getZ(i) * 3 + p.getY(i)); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.86 + 0.34, p.getZ(i) * k); } cafeto.pon(g, ['#93a493', '#ffffff']); }\n  const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(cafeto.geometria(), ho, cafe, { ladeo: 0.4 }), franjas)"], ['export function pino(n = 9) {', `export function pino() { const m = new Modelo(); m.cil(0.12, 0.2, 2.1, '#8a6a52', { y: 0.8, n: 5, abierto: true }); for (const [u, v, w, r] of [[0, 2.7, 0, 1.2], [0.86, 2.2, 0.2, 0.86], [-0.8, 2.3, -0.14, 0.8]]) m.pon(v > 2.5 ? new T.SphereGeometry(r, 7, 5, 0, 6.2832, 0, 2.5) : new T.IcosahedronGeometry(r, 0), ['#a9b9a0', '#ffffff'], { x: u, y: v, z: w, sy: 0.72 }); return m.geometria(); }
+  ["  const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(mata(true), ho, cafe, { ladeo: 0.4 }), franjas)", "  const cafeto = new Modelo(); { const g = new T.SphereGeometry(0.74, 6, 3, 0, 6.2832, 0, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.86 + 0.28 * ruido(p.getX(i) * 3 + 4, p.getZ(i) * 3 + p.getY(i)); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.86 + 0.34, p.getZ(i) * k); } cafeto.pon(g, ['#93a493', '#ffffff']); }\n  const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(cafeto.geometria(), ho, cafe, { ladeo: 0.4 }), franjas)"], ['export function pino(n = 9) {', `export function pino(n = 9) { const m = new Modelo(), verde = n === 9 ? ['#a9b9a0', '#ffffff'] : ['#3f8450', '#98c860']; m.cil(0.12, 0.2, 2.1, '#8a6a52', { y: 0.8, n: 5, abierto: true }); for (const [u, v, w, r] of [[0, 2.7, 0, 1.2], [0.86, 2.2, 0.2, 0.86], [-0.8, 2.3, -0.14, 0.8]]) m.pon(v > 2.5 ? new T.SphereGeometry(r, 7, 5, 0, 6.2832, 0, 2.5) : new T.IcosahedronGeometry(r, 0), verde, { x: u, y: v, z: w, sy: 0.72 }); return m.geometria(); }
 function pinoDeSiempre(n = 9) {`], ['C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 0.12, 0.60 + az() * 0.22).getStyle()', "C.set(['#5fa24a', '#7ab552', '#4c9150', '#93c25a'][Math.floor(az() * 4)]).multiplyScalar(0.8 + az() * 0.25).getStyle()"], ['C.setHSL(0.41 + az() * 0.05, 0.24, 0.50 + az() * 0.22)', "C.set(['#4c9150', '#5fa24a', '#7ab552', '#3f8450'][Math.floor(az() * 4)]).multiplyScalar(0.75 + az() * 0.25)"]];
 /** El suelo de los ríos de flores: pétalos sobre la tierra (los mismos números de montes/volcan-b.js). */
 const COLADAS = [(t) => t.replace('      // Huerto: surcos de tierra y hojas.', `      { float h = P.y + .5, tt = clamp((46. - h)/34., 0., 1.), k = 0.; vec4 C[3] = vec4[3](vec4(19.,3.,2.4,19.), vec4(30.,29.,2.,22.), vec4(39.,58.,2.2,17.));
@@ -117,7 +126,7 @@ const PUEBLO = (cambia, lee) => {
     'osos.js': [(t) => `${cambia(t, '  m.detalle = calidad.detalle;', "  m.detalle = quien === 'rastrilla' ? 0.48 : calidad.detalle;")}\n${lee('volcan-ropa')}`],
     'vida.js': [pares([["import { mate } from './materiales.js';", "import { EN_MANO_ANO } from './enseres-ano.js';\nimport { mate, U } from './materiales.js';"], ["import { rellanos } from './terreno.js';", "import { altura, rellanos } from './terreno.js';"], ["import { Modelo, paso, tope } from './util.js';", "import { mezcla, Modelo, paso, tope } from './util.js';"], ["const NOMBRE = { farolero:", "const NOMBRE = { rastrilla: 'Quien seca el café', farolero:"],
       ['  // Los que caminan: andan,', `  // Al lado del café y no encima: parado en la grama, entre la plaza y el patio, con el palo cruzado por delante. Jala hacia sí con el rastrillo apoyado y lo vuelve a estirar en el aire.
-  const PALO = { n: new T.Vector3(-0.60, 0.236, -0.70).normalize(), largo: 100 }, MANO = [0, 1].map((i) => { const l = i ? 1 : -1, q = new T.Vector3(-l, 0.12, i ? -0.75 : -0.1), c = q.addScaledVector(PALO.n, -q.dot(PALO.n)).normalize(), d = new T.Vector3().crossVectors(PALO.n, c); if (d.z < 0) d.negate(); return { en: [0, 0, 0], dedos: [d.x * l, d.y, d.z], palma: [c.x * l, c.y, c.z], polo: i ? [40, 22, 6] : [42, 26, -10], c, d }; }), PUNO = new T.Vector3(), EJE_X = new T.Vector3(1, 0, 0), EN = new T.Vector3();
+  const PALO = { n: new T.Vector3(-0.60, 0.236, -0.70).normalize(), largo: 100 }, MANO = [0, 1].map((i) => { const l = i ? 1 : -1, q = i ? new T.Vector3(-1, 0.5, 0.2) : new T.Vector3(1, 0.12, -0.1), c = q.addScaledVector(PALO.n, -q.dot(PALO.n)).normalize(), d = new T.Vector3().crossVectors(PALO.n, c); if (d.z < 0) d.negate(); return { en: [0, 0, 0], dedos: [d.x * l, d.y, d.z], palma: [c.x * l, c.y, c.z], polo: i ? [40, 22, 6] : [42, 26, -10], c, d }; }), PUNO = new T.Vector3(), EJE_X = new T.Vector3(1, 0, 0), EN = new T.Vector3();
   const rastrillo = EN_MANO_ANO.rastrilloLargo(PALO);
   const rastrilla = pon('rastrilla', -46.3, altura(-46.3, 116.95) + 0.02, 116.95, { alto: A, ry: -0.12 }, (t, s) => {
     s.obj.position.y = U.uNoche.value > 0.45 || U.uLluvia.value > 0.25 ? -99 : s.casa.p.y; // de noche y con lluvia, el café se junta y se tapa, y aquí no queda nadie
@@ -127,7 +136,7 @@ const PUEBLO = (cambia, lee) => {
     s.obj.rotation.order = 'YXZ'; s.obj.rotation.x = inclina; // se va con el palo al estirarlo
     rastrillo.position.set(...arriba); rastrillo.rotation.x = giro; EN.copy(PALO.n).applyAxisAngle(EJE_X, giro);
     // La mano de abajo se desliza por el palo: lejos de la otra al jalar, un poco más cerca al estirar.
-    MANO.forEach((m, i) => { PUNO.set(...arriba).addScaledVector(EN, -(i ? 37 - e * 9 : 5)).addScaledVector(m.d, -4.6).addScaledVector(m.c, -4.8); m.en[0] = PUNO.x * (i ? 1 : -1); m.en[1] = PUNO.y; m.en[2] = PUNO.z; });
+    MANO.forEach((m, i) => { PUNO.set(...arriba).addScaledVector(EN, -(i ? 30 - e * 9 : 5)).addScaledVector(m.d, i ? -2 : -4.6).addScaledVector(m.c, i ? -3.2 : -4.8); m.en[0] = PUNO.x * (i ? 1 : -1); m.en[1] = PUNO.y; m.en[2] = PUNO.z; });
     return { manos: MANO, baja: 0.55 * (1 - para), gira: 0.32 * (1 - para) + 0.12, cielo: 0.2 * para, mece: 0.5 * (e - 0.5) * (1 - para) };
   });
   rastrilla.obj.add(rastrillo);
@@ -163,4 +172,6 @@ export const volcanes = (V, { PUERTAS, con, lee, terreno, piezas, roca, COMUN, T
   });
   // El pueblo va después, encima de cada una. Con `PUEBLO_DE_HOY=1`, sin vestir: para el antes y el después.
   if (!process.env.PUEBLO_DE_HOY) for (const k of 'abc') for (const [f, l] of Object.entries(PUEBLO(cambia, lee))) V[`m-volcan-${k}`][f] = [...(V[`m-volcan-${k}`][f] ?? []), ...l];
+  // Los sitios del Modo ambiental, ya con el diseño de este mapa: solo en la que se escogió. Con `SITIOS_DE_HOY=1`, sin ellos.
+  if (!process.env.SITIOS_DE_HOY) for (const [f, l] of Object.entries(LUGARES({ cambia, entre, lee }))) V['m-volcan-c'][f] = [...(V['m-volcan-c'][f] ?? []), ...l];
 };

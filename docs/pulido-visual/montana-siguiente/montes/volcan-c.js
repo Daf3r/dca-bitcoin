@@ -26,12 +26,14 @@ const FORMA = (() => {
   // Los ríos de flores, por fuera del cono: [x arriba, x abajo, de qué altura, hasta cuál, medio ancho arriba, abajo].
   const COLADAS = [[4.6, -15.4, 47.5, 16.4, 1.4, 4.4], [51, 67, 34, 17.6, 1, 2.6]];
   const colada = (x, z, h) => { if (z < -6) return 0; let m = 0; COLADAS.forEach(([a, b, de, a0, w0, w1], i) => { const t = (de - h) / (de - a0); if (t < 0 || t > 1.06) return; const c = mezcla(a, b, t) + Math.sin(t * 7 + i * 2) * 1.5 * t, w = mezcla(w0, w1, t); m = Math.max(m, paso(w * 1.25, w * 0.6, Math.abs(x - c)) * mezcla(0.5, 1, paso(0, 0.55, t)) * paso(1.06, 0.96, t)); }); return m; };
+  /** Lo más bajo de la falda: por delante se junta con el prado; por la espalda y por el poniente llega al lago y ahí se corta en farallón. */
+  const baja = (x, z, d) => { const at = paso(-8, -44, z), q = d + (fbm(x * 0.07 + 3, z * 0.07 + 8, 2) - 0.5) * 16; return 8 - 24 * paso(mezcla(52, 33, at), mezcla(92, 50, at), q) * paso(24, 6, z); };
   const crudo = (x, z) => {
     const { g, d, u, v } = boca(x, z), y = borde(g) + (fbm(u * 5 + 3, v * 5, 2) - 0.5) * 1.2;
     if (d > 0) {
       // Por fuera, la falda de un volcán: empinada arriba y muy tendida abajo, con barrancas suaves.
       const c = fbm(u * 3.4 + 9, v * 3.4 + d * 0.01, 2) - 0.5;
-      return 8 + (y - 8) * Math.exp(-d / 31) + c * Math.min(5, d * 0.24) - Math.max(0, z - 46) * 0.5;
+      return baja(x, z, d) + (y - 8) * Math.exp(-d / 31) + c * Math.min(5, d * 0.24) - Math.max(0, z - 46) * 0.5;
     }
     // Por dentro, la pared: baja del borde a la orilla de la laguna, más tendida cuanto más abajo.
     const agua = orillaDe(x, z), l = Math.hypot((x - LAGUNA.x) / LAGUNA.rx, (z - LAGUNA.z) / LAGUNA.rz);
@@ -39,14 +41,16 @@ const FORMA = (() => {
     const k = Math.max(0.001, Math.hypot(x - LAGUNA.x, z - LAGUNA.z) * (1 - 1.03 / l)), t = tope(k / (k - d));
     return mezcla(agua + 0.1, y, t ** 1.15) + (fbm(x * 0.3, z * 0.3, 2) - 0.5) * 2.2 * t * (1 - t) * 4;
   };
+  /** Del lado del lago la falda se corta en un farallón: ahí siguen, donde siempre, el túnel del tren, su bodega, la escalera del andén y la playa. */
+  const alMar = (x, z, hoy, r) => mezcla(r, Math.min(r, hoy), paso(-24, -31, x + (fbm(z * 0.13 + 4, x * 0.05, 2) - 0.5) * 5) * paso(56, 50, z));
   // Detrás del beneficio queda un prado: ahí ondea la bandera de los 100 mil, fuera del cafetal.
   const prado = (x, z) => paso(1.15, 0.85, Math.hypot((x - 1) / 11, (z - 31) / 9.4));
-  const mancha = (x, z, h) => { const { d } = boca(x, z); return paso(1.5, 4, d) * paso(43, 37, h + (fbm(x * 0.09, z * 0.09, 2) - 0.5) * 8) * paso(10.6, 12.2, h) * paso(54, 49, z) * paso(-36, -30, x) * paso(18, 21, Math.abs(x - 27.4) + Math.max(0, 8 - z) * 0.9) * paso(-26, -18, z) * (1 - prado(x, z)) * (colada(x, z, h) > 0.12 ? 0 : 1); };
+  const mancha = (x, z, h) => { const { d } = boca(x, z); return paso(1.5, 4, d) * paso(43, 37, h + (fbm(x * 0.09, z * 0.09, 2) - 0.5) * 8) * paso(10.6, 12.2, h) * paso(54, 49, z) * paso(-27, -22, x) * paso(18, 21, Math.abs(x - 27.4) + Math.max(0, 8 - z) * 0.9) * paso(-26, -18, z) * (1 - prado(x, z)) * (colada(x, z, h) > 0.12 ? 0 : 1); };
   const aLaguna = (x, z) => Math.hypot((x - LAGUNA.x) / LAGUNA.rx, (z - LAGUNA.z) / LAGUNA.rz);
   return {
     losas: [], crudo,
     suelo(x, z, hoy) {
-      const tapa = 13 + (fbm(x * 0.05 + 2, z * 0.05, 2) - 0.5) * 4, r = Math.hypot(x - C[0], z - C[1]) < 100 ? crudo(x, z) : -9, k = enPozas(x, z);
+      const tapa = 13 + (fbm(x * 0.05 + 2, z * 0.05, 2) - 0.5) * 4, r = alMar(x, z, hoy, Math.hypot(x - C[0], z - C[1]) < 100 ? crudo(x, z) : -9), k = enPozas(x, z);
       const h = Math.max(-suave(-hoy, -tapa, 2.4), aTerrazas(r, mancha(x, z, r) * 0.9) - colada(x, z, r) * 0.5);
       return Math.abs(x - 27) < 26 && z > 1 && z < 48 ? acuna(x, z, k > 0 ? mezcla(h, rampa(x, z), k) : h) : h;
     },
